@@ -84,13 +84,19 @@ lemma rightDerivedSingleResolutionIso_unit {X : C} (I : InjectiveResolution X) :
     rw [← RF.map_comp, ← Category.assoc, e.inv_hom_id, Category.id_comp]
   change ε.app _ ≫ RF.map e.inv ≫
     (RF.map (e.hom ≫ DerivedCategory.Q.map I.ι') ≫ CategoryTheory.inv (ε.app I.cochainComplex)) = _
+  have hnat :
+      (Functor.mapHomologicalComplex F (ComplexShape.up ℤ) ⋙ DerivedCategory.Q).map I.ι' ≫
+          ε.app I.cochainComplex =
+        ε.app ((CochainComplex.singleFunctor C 0).obj X) ≫
+          RF.map (DerivedCategory.Q.map I.ι') := ε.naturality I.ι'
   calc
     _ = ε.app _ ≫ RF.map (DerivedCategory.Q.map I.ι') ≫ CategoryTheory.inv (ε.app I.cochainComplex)
         := by
       rw [← Category.assoc (RF.map e.inv), hc]
     _ = ((Functor.mapHomologicalComplex F (ComplexShape.up ℤ) ⋙ DerivedCategory.Q).map I.ι' ≫ ε.app
         I.cochainComplex) ≫ CategoryTheory.inv (ε.app I.cochainComplex) := by
-      rw [← Category.assoc, ← ε.naturality I.ι']
+      rw [← Category.assoc]
+      exact congrArg (fun g => g ≫ CategoryTheory.inv (ε.app I.cochainComplex)) hnat.symm
     _ = (Functor.mapHomologicalComplex F (ComplexShape.up ℤ) ⋙ DerivedCategory.Q).map I.ι' := by rw
         [Category.assoc, IsIso.hom_inv_id, Category.comp_id]
 
@@ -112,17 +118,27 @@ lemma rightDerivedSingleResolutionIso_naturality
     (s.hom.app X ≫ DerivedCategory.Q.map I.ι') ≫ DerivedCategory.Q.map φ.hom' := by
     calc
       _ = (s.hom.app X ≫ DerivedCategory.Q.map ((CochainComplex.singleFunctor C 0).map f)) ≫
-          DerivedCategory.Q.map J.ι' := by rw [← Category.assoc, s.hom.naturality]
+          DerivedCategory.Q.map J.ι' := by
+            rw [← Category.assoc, s.hom.naturality]
+            rfl
       _ = s.hom.app X ≫ DerivedCategory.Q.map
           ((CochainComplex.singleFunctor C 0).map f ≫ J.ι') := by
         rw [Category.assoc, ← DerivedCategory.Q.map_comp]
       _ = s.hom.app X ≫ DerivedCategory.Q.map (I.ι' ≫ φ.hom') := by
         rw [φ.ι'_comp_hom']
       _ = _ := by rw [DerivedCategory.Q.map_comp, Category.assoc]
-  have hr := congrArg RF.map hs
-  simp only [Functor.map_comp] at hr
+  have hr : RF.map ((DerivedCategory.singleFunctor C 0).map f) ≫
+      RF.map (s.hom.app Y ≫ DerivedCategory.Q.map J.ι') =
+    RF.map (s.hom.app X ≫ DerivedCategory.Q.map I.ι') ≫
+      RF.map (DerivedCategory.Q.map φ.hom') :=
+    (RF.map_comp _ _).symm.trans ((congrArg RF.map hs).trans (RF.map_comp _ _))
+  have hnat :
+      (Functor.mapHomologicalComplex F (ComplexShape.up ℤ) ⋙ DerivedCategory.Q).map φ.hom' ≫
+          ε.app J.cochainComplex =
+        ε.app I.cochainComplex ≫ RF.map (DerivedCategory.Q.map φ.hom') :=
+    ε.naturality φ.hom'
   have hu := congrArg (fun g => CategoryTheory.inv (ε.app I.cochainComplex) ≫ g ≫
-      CategoryTheory.inv (ε.app J.cochainComplex)) (ε.naturality φ.hom').symm
+      CategoryTheory.inv (ε.app J.cochainComplex)) hnat.symm
   simp only [Category.assoc, IsIso.inv_hom_id_assoc, IsIso.hom_inv_id,
     Category.comp_id] at hu
   change RF.map ((DerivedCategory.singleFunctor C 0).map f) ≫
@@ -161,7 +177,18 @@ private lemma mappedExtendedHomologyIso_naturality
   have hn := (F.mapHomologicalComplexExtendIso ComplexShape.embeddingUpNat).inv.naturality f
   have hh := congrArg (HomologicalComplex.homologyFunctor D (ComplexShape.up ℤ) (n : ℤ)).map hn
   simp only [Functor.map_comp] at hh
-  dsimp only [mappedExtendedHomologyIso, Iso.trans_hom, Functor.mapIso_hom]
+  change homologyMap ((F.mapHomologicalComplex (ComplexShape.up ℤ)).map
+      (HomologicalComplex.extendMap f ComplexShape.embeddingUpNat)) (n : ℤ) ≫
+      ((HomologicalComplex.homologyFunctor D (ComplexShape.up ℤ) (n : ℤ)).map
+        ((F.mapHomologicalComplexExtendIso ComplexShape.embeddingUpNat).inv.app L) ≫
+        (((F.mapHomologicalComplex (ComplexShape.up ℕ)).obj L).extendHomologyIso
+          ComplexShape.embeddingUpNat rfl).hom) =
+    ((HomologicalComplex.homologyFunctor D (ComplexShape.up ℤ) (n : ℤ)).map
+        ((F.mapHomologicalComplexExtendIso ComplexShape.embeddingUpNat).inv.app K) ≫
+        (((F.mapHomologicalComplex (ComplexShape.up ℕ)).obj K).extendHomologyIso
+          ComplexShape.embeddingUpNat rfl).hom) ≫
+      homologyMap ((F.mapHomologicalComplex (ComplexShape.up ℕ)).map f) n
+  simp only [Functor.comp_map] at hh
   calc
     _ = ((HomologicalComplex.homologyFunctor D (ComplexShape.up ℤ) (n : ℤ)).map
         (((F.mapHomologicalComplexExtendIso ComplexShape.embeddingUpNat).inv.app K)) ≫
@@ -208,10 +235,12 @@ lemma rightDerivedSingleIsoOfResolution_naturality
     ((F.mapHomologicalComplex (ComplexShape.up ℤ)).map φ.hom')
   have h₃ := mappedExtendedHomologyIso_naturality F φ.hom n
   have h₄ := InjectiveResolution.isoRightDerivedObj_inv_naturality f I J φ.hom
-    (by simpa only [CochainComplex.single₀_map_f_zero] using φ.ι_f_zero_comp_hom_f_zero) F n
+    (by
+      change I.ι.f 0 ≫ φ.hom.f 0 = f ≫ J.ι.f 0
+      exact φ.ι_f_zero_comp_hom_f_zero) F n
   dsimp only [rightDerivedSingleIsoOfResolution, Iso.trans_hom, Iso.symm_hom,
-    Functor.mapIso_hom]
-  simp only [Category.assoc]
+    Functor.mapIso_hom, Iso.app_hom, Iso.app_inv]
+  simp only [Functor.comp_map, Category.assoc] at h₂ h₄ ⊢
   rw [reassoc_of% h₁, reassoc_of% h₂, reassoc_of% h₃]
   simp only [Category.assoc, reassoc_of% h₄]
 
@@ -235,27 +264,35 @@ private lemma resolution_zero_component {X : C} (I : InjectiveResolution X) :
         ComplexShape.embeddingUpNat (i := 0) (i' := 0) rfl).hom = F.map (I.ι.f 0) := by
   let s := HomologicalComplex.singleObjXSelf (ComplexShape.up ℤ) 0 X
   let x := I.cochainComplexXIso 0 0 rfl
-  let y := ((F.mapHomologicalComplex (ComplexShape.up ℕ)).obj I.cocomplex).extendXIso
-    ComplexShape.embeddingUpNat (i := 0) (i' := 0) rfl
-  let e := (HomologicalComplex.eval D (ComplexShape.up ℤ) 0).mapIso
-    ((F.mapHomologicalComplexExtendIso ComplexShape.embeddingUpNat).app I.cocomplex)
+  let y :
+      (((F.mapHomologicalComplex (ComplexShape.up ℕ)).obj I.cocomplex).extend
+        ComplexShape.embeddingUpNat).X 0 ≅ F.obj (I.cocomplex.X 0) :=
+    ((F.mapHomologicalComplex (ComplexShape.up ℕ)).obj I.cocomplex).extendXIso
+      ComplexShape.embeddingUpNat (i := 0) (i' := 0) rfl
+  let e :
+      (((F.mapHomologicalComplex (ComplexShape.up ℕ)).obj I.cocomplex).extend
+        ComplexShape.embeddingUpNat).X 0 ≅ F.obj (I.cochainComplex.X 0) :=
+    (HomologicalComplex.eval D (ComplexShape.up ℤ) 0).mapIso
+      ((F.mapHomologicalComplexExtendIso ComplexShape.embeddingUpNat).app I.cocomplex)
   have he : e.hom ≫ F.map x.hom = y.hom :=
     F.mapHomologicalComplexExtendIso_hom_app_f ComplexShape.embeddingUpNat I.cocomplex
       0 0 rfl
-  have hinv : e.inv ≫ y.hom = F.map x.hom := by
-    calc
-      _ = e.inv ≫ (e.hom ≫ F.map x.hom) := congrArg (fun f => e.inv ≫ f) he.symm
-      _ = _ := by rw [← Category.assoc, e.inv_hom_id, Category.id_comp]
-  have haug : s.inv ≫ I.ι'.f 0 = I.ι.f 0 ≫ x.inv := by
-    rw [I.ι'_f_zero]
-    simp only [Category.assoc, Iso.inv_hom_id_assoc]
+  have hinv : e.inv ≫ y.hom = F.map x.hom :=
+    (congrArg (fun f => e.inv ≫ f) he.symm).trans (e.inv_hom_id_assoc _)
+  have hcomponent : I.ι'.f 0 = s.hom ≫ I.ι.f 0 ≫ x.inv := I.ι'_f_zero
+  have haug : s.inv ≫ I.ι'.f 0 = I.ι.f 0 ≫ x.inv :=
+    (congrArg (fun f => s.inv ≫ f) hcomponent).trans (s.inv_hom_id_assoc _)
   change F.map s.inv ≫ F.map (I.ι'.f 0) ≫ e.inv ≫ y.hom = _
   calc
     _ = F.map (I.ι.f 0 ≫ x.inv) ≫ e.inv ≫ y.hom := by
-      rw [← F.map_comp, haug]
+      have hm : F.map s.inv ≫ F.map (I.ι'.f 0) = F.map (I.ι.f 0 ≫ x.inv) :=
+        (F.map_comp _ _).symm.trans (congrArg F.map haug)
+      exact (Category.assoc _ _ _).symm.trans
+        (congrArg (fun f => f ≫ e.inv ≫ y.hom) hm)
     _ = F.map (I.ι.f 0) ≫ (F.map x.inv ≫ (e.inv ≫ y.hom)) := by
       rw [F.map_comp, Category.assoc]
-    _ = F.map (I.ι.f 0) ≫ (F.map x.inv ≫ F.map x.hom) := by rw [hinv]
+    _ = F.map (I.ι.f 0) ≫ (F.map x.inv ≫ F.map x.hom) :=
+      congrArg (fun f => F.map (I.ι.f 0) ≫ F.map x.inv ≫ f) hinv
     _ = F.map (I.ι.f 0) := by
       rw [← F.map_comp, x.inv_hom_id, F.map_id, Category.comp_id]
 
@@ -267,7 +304,8 @@ private lemma resolution_zero_cycles {X : C} (I : InjectiveResolution X) :
         ComplexShape.embeddingUpNat (j := 0) (j' := 0) rfl).hom =
     I.toRightDerivedZero' F := by
   apply (cancel_mono (((F.mapHomologicalComplex (ComplexShape.up ℕ)).obj I.cocomplex).iCycles 0)).1
-  rw [Category.assoc, HomologicalComplex.extendCyclesIso_hom_iCycles]
+  simp only [Category.assoc]
+  rw [HomologicalComplex.extendCyclesIso_hom_iCycles]
   simp only [Category.assoc]
   rw [HomologicalComplex.cyclesMap_i_assoc, ← Category.assoc,
     singleCyclesHom_iCycles, I.toRightDerivedZero'_comp_iCycles]
@@ -294,11 +332,13 @@ lemma rightDerivedSingleZeroUnit_comp_comparison {X : C} (I : InjectiveResolutio
     rightDerivedSingleZeroUnit F RF ε X ≫
       (rightDerivedSingleIsoOfResolution F d hF ρ ι hι RF ε I 0).hom =
     F.toRightDerivedZero.app X := by
-  let S := (CochainComplex.singleFunctor C 0).obj X
-  let FS := (F.mapHomologicalComplex (ComplexShape.up ℤ)).obj S
-  let FI := (F.mapHomologicalComplex (ComplexShape.up ℤ)).obj I.cochainComplex
-  let g := (F.mapHomologicalComplex (ComplexShape.up ℤ)).map I.ι'
-  let t := (F.mapHomologicalComplexExtendIso ComplexShape.embeddingUpNat).inv.app I.cocomplex
+  let S : CochainComplex C ℤ := (CochainComplex.singleFunctor C 0).obj X
+  let FS : CochainComplex D ℤ := (F.mapHomologicalComplex (ComplexShape.up ℤ)).obj S
+  let FI : CochainComplex D ℤ := (F.mapHomologicalComplex (ComplexShape.up ℤ)).obj I.cochainComplex
+  let g : FS ⟶ FI := (F.mapHomologicalComplex (ComplexShape.up ℤ)).map I.ι'
+  let t : FI ⟶ ((F.mapHomologicalComplex (ComplexShape.up ℕ)).obj I.cocomplex).extend
+      ComplexShape.embeddingUpNat :=
+    (F.mapHomologicalComplexExtendIso ComplexShape.embeddingUpNat).inv.app I.cocomplex
   have hunit := congrArg (DerivedCategory.homologyFunctor D 0).map
     (rightDerivedSingleResolutionIso_unit F d hF ρ ι hι RF ε I)
   simp only [Functor.map_comp] at hunit
@@ -306,9 +346,13 @@ lemma rightDerivedSingleZeroUnit_comp_comparison {X : C} (I : InjectiveResolutio
       (DerivedCategory.homologyFunctorFactors D 0).inv.app FS ≫
         (DerivedCategory.homologyFunctor D 0).map (DerivedCategory.Q.map g) ≫
         (DerivedCategory.homologyFunctorFactors D 0).hom.app FI = homologyMap g 0 := by
-    rw [(DerivedCategory.homologyFunctorFactors D 0).hom.naturality,
-      Iso.inv_hom_id_app_assoc]
-    rfl
+    have hn :
+        (DerivedCategory.homologyFunctor D 0).map (DerivedCategory.Q.map g) ≫
+            (DerivedCategory.homologyFunctorFactors D 0).hom.app FI =
+          (DerivedCategory.homologyFunctorFactors D 0).hom.app FS ≫ homologyMap g 0 :=
+      (DerivedCategory.homologyFunctorFactors D 0).hom.naturality g
+    exact (congrArg (fun f => (DerivedCategory.homologyFunctorFactors D 0).inv.app FS ≫ f)
+      hn).trans (Iso.inv_hom_id_app_assoc _ _ _)
   have hπ : HomologicalComplex.homologyπ FS 0 ≫ homologyMap g 0 ≫ homologyMap t 0 ≫
       (((F.mapHomologicalComplex (ComplexShape.up ℕ)).obj I.cocomplex).extendHomologyIso
         ComplexShape.embeddingUpNat (j := 0) (j' := 0) rfl).hom =
@@ -316,13 +360,15 @@ lemma rightDerivedSingleZeroUnit_comp_comparison {X : C} (I : InjectiveResolutio
       (((F.mapHomologicalComplex (ComplexShape.up ℕ)).obj I.cocomplex).extendCyclesIso
         ComplexShape.embeddingUpNat (j := 0) (j' := 0) rfl).hom ≫
       HomologicalComplex.homologyπ _ 0 := by
+    simp only [Category.assoc]
     rw [HomologicalComplex.homologyπ_naturality_assoc,
       HomologicalComplex.homologyπ_naturality_assoc,
       HomologicalComplex.homologyπ_extendHomologyIso_hom,
       ← HomologicalComplex.cyclesMap_comp_assoc]
   dsimp only [rightDerivedSingleZeroUnit, rightDerivedSingleIsoOfResolution,
-    mappedExtendedHomologyIso, Iso.trans_hom, Iso.symm_hom, Functor.mapIso_hom]
-  simp only [Category.assoc]
+    mappedExtendedHomologyIso, Iso.trans_hom, Iso.symm_hom, Functor.mapIso_hom,
+    Iso.app_hom, Iso.app_inv]
+  simp only [Functor.map_comp, Functor.comp_map, Category.assoc]
   rw [reassoc_of% hunit, reassoc_of% hfactor, reassoc_of% hπ]
   rw [← Category.assoc, resolution_zero_cycles]
   exact (I.toRightDerivedZero_eq F).symm
@@ -355,7 +401,9 @@ lemma rightDerivedSingleZeroIsoOfResolution_inv {X : C} (I : InjectiveResolution
         (rightDerivedSingleIsoOfResolution F d hF ρ ι hι RF ε I 0).hom ≫
         (F.rightDerivedZeroIsoSelf).hom.app X := by
           rw [← Category.assoc, rightDerivedSingleZeroUnit_comp_comparison]
-    _ = rightDerivedSingleZeroUnit F RF ε X ≫ e.hom := (Category.assoc _ _ _)
+    _ = rightDerivedSingleZeroUnit F RF ε X ≫ e.hom := by
+      dsimp only [e, rightDerivedSingleZeroIsoOfResolution, Iso.trans_hom]
+      rfl
 
 end LeftExact
 
