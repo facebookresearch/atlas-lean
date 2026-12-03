@@ -22,7 +22,10 @@ ranked trees under the coalescent model*, Mathematical Biosciences 242 (2013), 1
 The size variable marks leaves, not internal vertices. There is no order on the two children.
 -/
 
-namespace MathlibExt.Biology.PopulationGenetics.Coalescent.RankedTreeCherries
+open MathlibExt.Biology.PopulationGenetics.Coalescent
+open Domains.Biology.PopulationGenetics.Coalescent.RankedTreeCherries
+
+namespace WantedExt.Biology.RankedTreeCherriesWanted
 
 /-- **Shape probability** (equation (2)). Sum the probabilities of all labeled histories
 projecting to one shape; forgetting the labels does not make shapes equiprobable. -/
@@ -61,4 +64,4 @@ polynomial at `1/2`, rather than squaring the masses of its cherry-count classes
 public theorem_wanted coincidence_eq_eval (n : ℕ) (hn : 2 ≤ n) :
     coincidence n = (2 : ℚ) ^ (n - 1) / (n - 1).factorial * (pgf n).eval (1 / 2)
 
-end MathlibExt.Biology.PopulationGenetics.Coalescent.RankedTreeCherries
+end WantedExt.Biology.RankedTreeCherriesWanted

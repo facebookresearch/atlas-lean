@@ -10,7 +10,12 @@ module
 
 import Domains.Biology.PopulationGenetics.Coalescent.RankedTreePitchforks
 
-open MathlibExt.Biology.PopulationGenetics.Coalescent RankedTreeCherries
+open MathlibExt.Biology.PopulationGenetics.Coalescent
+open Domains.Biology.PopulationGenetics.Coalescent.RankedTreeCherries
+
+-- Compatibility with counting three-leaf blocks after taking the union over all ranks.
+example {n : ℕ} (h : RankedHistory n) : h.pitchforks =
+    (((partitionsOf h).toFinset.biUnion id).filter (fun B => B.card = 3)).card := rfl
 
 -- There is only a cherry with two leaves. With three leaves its parent is a pitchfork.
 example : jointCount 1 1 0 = 1 ∧ jointCount 1 1 1 = 0 ∧ jointCount 2 1 1 = 1 := by decide +kernel

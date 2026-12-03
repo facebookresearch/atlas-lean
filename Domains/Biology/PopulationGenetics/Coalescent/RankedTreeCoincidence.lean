@@ -26,7 +26,9 @@ the coalescent model*, Proposition 1 and the examples preceding §3.1.2 (p. 10),
 
 public section
 
-namespace MathlibExt.Biology.PopulationGenetics.Coalescent.RankedTreeCherries
+open MathlibExt.Biology.PopulationGenetics.Coalescent
+
+namespace Domains.Biology.PopulationGenetics.Coalescent.RankedTreeCherries
 
 open Finset
 
@@ -89,4 +91,4 @@ theorem coincidence_six : coincidence 6 = 16 / 225 := by
   rw [hc]
   decide +kernel
 
-end MathlibExt.Biology.PopulationGenetics.Coalescent.RankedTreeCherries
+end Domains.Biology.PopulationGenetics.Coalescent.RankedTreeCherries

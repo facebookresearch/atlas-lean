@@ -25,7 +25,10 @@ Source: Disanto and Wiehe, *Exact enumeration of cherries and pitchforks in rank
 the coalescent model*, §3.2, [arXiv:1112.1295v3](https://arxiv.org/abs/1112.1295v3), pp. 14–15.
 -/
 
-namespace MathlibExt.Biology.PopulationGenetics.Coalescent.RankedTreeCherries
+open MathlibExt.Biology.PopulationGenetics.Coalescent
+open Domains.Biology.PopulationGenetics.Coalescent.RankedTreeCherries
+
+namespace WantedExt.Biology.RankedTreePitchforksWanted
 
 /-- **Pitchfork recursion** (Proposition 3), in the unweighted numerator basis. The initial
 polynomial is `P_1 = x`; here `x` marks cherries and `v` marks pitchforks. -/
@@ -47,4 +50,4 @@ public theorem_wanted randomJoining_joint_eq_coeff (m k j : ℕ) (hm : 0 < m) :
         (((jointPolynomial m).coeff (markDegrees k j) : ℚ) : ℝ) *
           (2 : ℝ) ^ (m - k) / m.factorial
 
-end MathlibExt.Biology.PopulationGenetics.Coalescent.RankedTreeCherries
+end WantedExt.Biology.RankedTreePitchforksWanted

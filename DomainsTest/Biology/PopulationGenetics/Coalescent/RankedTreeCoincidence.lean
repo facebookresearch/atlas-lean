@@ -10,7 +10,8 @@ module
 
 import Domains.Biology.PopulationGenetics.Coalescent.RankedTreeCoincidence
 
-open MathlibExt.Biology.PopulationGenetics.Coalescent RankedTreeCherries
+open MathlibExt.Biology.PopulationGenetics.Coalescent
+open Domains.Biology.PopulationGenetics.Coalescent.RankedTreeCherries
 
 -- Matching only the cherry counts of independent five-leaf draws gives 5/9, rather than
 -- the shape coincidence probability 2/9. Four of the five shapes have two cherries.
