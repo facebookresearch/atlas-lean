@@ -24,3 +24,9 @@ example : ∃ l₁ l₂ : C(I, I × I), l₁ 0 = l₂ 0 ∧ l₁ 1 ≠ l₂ 1 �
   refine ⟨.const _ (0, 0), (ContinuousMap.const I (0 : I)).prodMk (.id I), rfl, ?_,
     fun _ ↦ ⟨rfl, rfl⟩⟩
   exact fun e ↦ zero_ne_one (congrArg Prod.snd e)
+
+-- The identity path starts at zero but cannot lift through the inclusion of that point.
+example : ¬ (ContinuousMap.const PUnit (0 : I)).IsSerreFibration := by
+  intro hp
+  obtain ⟨l, _, hl⟩ := hp.exists_path_lift (ContinuousMap.id I) PUnit.unit rfl
+  exact zero_ne_one (hl 1)
