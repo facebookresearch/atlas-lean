@@ -62,7 +62,7 @@ states for the $L$-function of an elliptic curve with a zero of order $g$ at $s 
 
 ## Proof depends on
 
-The proof is Oesterlé's §§3.1–3.5, with the arithmetic inputs of §1: [the conditions give the hypotheses of the proof's steps](goldfeld-oesterle-class-number-criterion-proof/theorem-two-assembly/conditions-give-proof-hypotheses.md), and [closing the proof](goldfeld-oesterle-class-number-criterion-proof/theorem-two-assembly/closing-the-proof-of-theorem-two.md) gives the theorem with $c = \sup\bigl(\lambda, \frac{c_5}{|c_1|}(1 + c_7(\lambda))\kappa(\lambda)\bigr)$ for any $\lambda \ge \lambda_0$.
+The proof is Oesterlé's §§3.1–3.5, with the arithmetic inputs of §1: [the conditions give the hypotheses of the proof's steps](goldfeld-oesterle-class-number-criterion-proof/theorem-two-assembly/conditions-give-proof-hypotheses.md), and [closing the proof](goldfeld-oesterle-class-number-criterion-proof/theorem-two-assembly/closing-the-proof-of-theorem-two.md) gives the theorem with $c = \sup\bigl(\lambda, c_8(\lambda)\bigr)$ for any $\lambda \ge \lambda_0$, $c_8(\lambda)$ being a constant depending only on $\lambda$, $\Psi$ and $M$.
 
 - [The conditions of Théorème 2 give the hypotheses of its proof](goldfeld-oesterle-class-number-criterion-proof/theorem-two-assembly/conditions-give-proof-hypotheses.md), for (C1) in coefficient form, $|Q_d^{\mathrm{réd}}| = h(D)$ and the hypotheses of the fundamental identity and of the evaluation of $J(U)$
 - [Closing the proof of Théorème 2](goldfeld-oesterle-class-number-criterion-proof/theorem-two-assembly/closing-the-proof-of-theorem-two.md), for the case distinction $d \ge e^{\lambda h(D)}$ and the constant $c$

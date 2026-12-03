@@ -7,14 +7,16 @@ largest one and $P_U(d) = \{p \in P(d) : p < U\}$, and suppose the hypotheses of
 with $P = P_U(d)$, the primes of $P(d)$ below $U$, and those of
 [its logarithmic derivative at $1$](logarithmic-derivative-at-one.md) and [the partial Euler product on $\Delta$](partial-euler-product-on-the-path.md).
 
-**Lemma.** $|J(U)| \ge |c_1| \alpha_6 \log d \prod_{p \in P_U(d)} |G_p(1)|$, with
-$\alpha_6 = \alpha_2\bigl(1 + \bigl(\sum_{p \in P_U(d)} \operatorname{Re}(G_p'(1)/G_p(1)) - \alpha_3 + \operatorname{Re} c_2 - (c_3 \alpha_4/|c_1|)\prod_{p \in P_U(d)} (1 - p^{-1/4})^{-2}\bigr)(\log d)^{-1}\bigr)$,
+**Lemma.** There are a real constant $\kappa_1$ and a constant $\kappa_2 \ge 0$, depending only on $\Psi$, $M$ and $\Delta$, such that
+$|J(U)| \ge |c_1| \alpha_6 \log d \prod_{p \in P_U(d)} |G_p(1)|$, with
+$\alpha_6 = \alpha_2\bigl(1 + \bigl(\sum_{p \in P_U(d)} \operatorname{Re}(G_p'(1)/G_p(1)) - \alpha_3 - \kappa_1 - \kappa_2 \alpha_4 \prod_{p \in P_U(d)} (1 - p^{-1/4})^{-2}\bigr)(\log d)^{-1}\bigr)$,
 whenever $\alpha_6 \ge 0$ (Oesterlé's (3.5.6)).
 
 ## Proof
 
 By (3.2.1), $|J(U)| \ge |c_1||G(U, 1)|\bigl(\log d + \operatorname{Re}(G'(U, 1)/G(U, 1)) + \operatorname{Re} c_2\bigr) - |J_1(U)|$, using
-$|z| \ge \operatorname{Re} z$; bound $|J_1(U)|$ by (3.2.2) and then use (3.5.2)–(3.5.4).
+$|z| \ge \operatorname{Re} z$; bound $|J_1(U)|$ by (3.2.2) and then use (3.5.2)–(3.5.4). This gives the lemma with $\kappa_1 = -\operatorname{Re} c_2$ and
+$\kappa_2 = c_3/|c_1|$.
 
 ## Depends on
 
@@ -33,4 +35,4 @@ $|z| \ge \operatorname{Re} z$; bound $|J_1(U)|$ by (3.2.2) and then use (3.5.2)�
 
 - Joseph Oesterlé, *Nombres de classes des corps quadratiques imaginaires*, Séminaire Bourbaki, vol. 1983/84,
   exposé 631, Astérisque 121–122 (1985), 309–323, §3.5 (pp. 318–319),
-  [https://www.numdam.org/item/SB_1983-1984__26__309_0/](https://www.numdam.org/item/SB_1983-1984__26__309_0/): (3.5.6) and $\alpha_6$; with $\operatorname{Re} c_2$ for $c_2$ (recomputed).
+  [https://www.numdam.org/item/SB_1983-1984__26__309_0/](https://www.numdam.org/item/SB_1983-1984__26__309_0/): (3.5.6) and $\alpha_6$.

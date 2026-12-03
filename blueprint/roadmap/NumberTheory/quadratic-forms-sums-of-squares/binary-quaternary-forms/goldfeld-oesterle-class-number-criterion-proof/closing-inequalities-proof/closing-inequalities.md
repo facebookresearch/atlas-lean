@@ -28,24 +28,16 @@ where
 
 $$\alpha_5 = \alpha_1 + \frac{c_4}{c_5} \frac{h}{\sqrt U}\Bigl(\Bigl|\log \frac{dM}{U}\Bigr| + 3\Bigr)^4 + \frac{c_6}{c_5} \frac{h}{\sqrt d},$$
 
-$$\alpha_6 = \alpha_2 \Bigl(1 + \Bigl(\sum_{p \in P_U(d)} \operatorname{Re}\Bigl(\frac{G_p'(1)}{G_p(1)}\Bigr) - \alpha_3 + c_2 - \frac{c_3 \alpha_4}{|c_1|} \prod_{p \in P_U(d)} (1 - p^{-1/4})^{-2}\Bigr) (\log d)^{-1}\Bigr).$$
+$$\alpha_6 = \alpha_2 \Bigl(1 + \Bigl(\sum_{p \in P_U(d)} \operatorname{Re}\Bigl(\frac{G_p'(1)}{G_p(1)}\Bigr) - \alpha_3 - \kappa_1 - \kappa_2 \alpha_4 \prod_{p \in P_U(d)} (1 - p^{-1/4})^{-2}\Bigr) (\log d)^{-1}\Bigr),$$
+
+with $\kappa_1$ real and $\kappa_2 \ge 0$ the constants, depending only on $\Psi$, $M$ and $\Delta$, of [the lower bound for $J(U)$](lower-bound-for-j.md).
 
 Finally there are a real number $\lambda_0$ and, for $\lambda \ge \lambda_0$, a number $c_7(\lambda)$, depending on $\lambda$, $\Psi$ and
 $M$ but not on $G$, $K$, $h$ or $d$, and tending to $0$ as $\lambda \to +\infty$, such that
 $\alpha_6 > 0$ and $\alpha_5/\alpha_6 \le 1 + c_7(\lambda)$ whenever $\lambda \ge \lambda_0$ and $d \ge e^{\lambda h}$.
 
-As printed, $\alpha_6$ contains $c_2$; when $c_2$ is not real, (3.5.6) holds with $\operatorname{Re} c_2$ in its place
-(recomputed: $|z| \ge \operatorname{Re} z$ in (3.2.1)).
-
-*Remarks.* Oesterlé introduces only $P(d)$ for these inequalities (p. 318). In (3.5.2)–(3.5.4) and $\alpha_6$ the
-products and sums run here over $P_U(d)$, since $G(U, \cdot)$ is the product of the $G_p$ with $p < U$ only, and a
-ramified prime $p \ge U$ in $P(d)$ would contribute a factor with nothing to match it on the left; the
-primes of $P(d)$ not below $U$ change the final bound by a factor at most $(1 + U^{-1/2})^{2 \log_2 h}$, which tends
-to $1$ and is absorbed into $c_7(\lambda)$, so the conclusion $\alpha_5/\alpha_6 \le 1 + c_7(\lambda)$ is unchanged.
-The same $c_7(\lambda)$ also gives $\alpha_5 \prod_{p \in P(d),\, p \ge U} (1 + 1/p) \le (1 + c_7(\lambda))\, \alpha_6$, which is how the primes of
-$P(d)$ not below $U$ are absorbed in the final bound.
-Oesterlé calls $\lambda_0$ and $c_7(\lambda)$ effectively computable; the statement above only asserts that they
-exist, and the proof gives them explicitly.
+The products and sums in (3.5.2)–(3.5.4) and $\alpha_6$ run over $P_U(d)$, since $G(U, \cdot)$ is the product of the $G_p$ with $p < U$ only.
+The proof gives $\lambda_0$ and $c_7(\lambda)$ explicitly.
 
 ## Proof
 
@@ -74,6 +66,7 @@ $h$ once $d \ge e^{\lambda h}$ with $\lambda$ large ([uniform estimates](uniform
 - [Split primes below Oesterlé's parameter $U$](../split-primes-below-parameter.md), for $U$
 - [Evaluation of $J(U)$ by the residue theorem](../residue-evaluation-of-j-proof/residue-evaluation-of-j.md), for $\Delta$, $c_1$, $c_2$, $c_3$ and $J(U)$
 - [Oesterlé's bound for $J(U^*)$](../bound-for-j-u-star.md), for (C1), $c_4$, $c_5$, $c_6$ and $J(U^*)$
+- [The lower bound for $J(U)$](lower-bound-for-j.md), for $\kappa_1$ and $\kappa_2$
 
 ## Proof depends on
 
