@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "WantedExt/Complexity/NPComplete/BinaryCspWanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "3bf71d9e62b084b2c724ace60546e89a490cb3066f4a2b106592b4e219f00a6c", "rationale": "ATLAS proves binaryCsp_mem_NP in CSLibExt/Computability/Complexity/Karp/BinaryCspVerify.lean, so this Wanted module keeps only the SAT-reduction statement until the upstream entry is retired there.", "upstream_commit": "d357ed0ce076b046f9ec7e3bb57ad2a005a41fa9", "upstream_sha256": "b6e9abefe48693f039a9f98685ab73fc67b452db073458b5eb7ddf1c67b753be"}
+  ]
+}
