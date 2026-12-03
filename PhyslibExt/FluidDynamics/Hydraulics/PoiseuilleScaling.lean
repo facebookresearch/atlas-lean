@@ -15,6 +15,12 @@ import Mathlib.Tactic.Ring
 /-!
 # Vessel resistance under Poiseuille's law
 
+For laminar Poiseuille flow through a uniform circular tube, the resistance, the ratio of pressure
+drop to flow, is `8 μ L / (π r⁴)`, so at fixed viscosity and length it scales as the inverse fourth
+power of the radius.
+
+## i. Overview
+
 A blood vessel is modelled as a uniform horizontal circular tube `t : Tube` of length `L > 0` and
 radius `r > 0` carrying a fluid of viscosity `μ > 0` in laminar Poiseuille flow
 (`FluidDynamics.Hydraulics.PoiseuilleSeries.Tube`). Its inlet-minus-outlet pressure drop at the
@@ -24,21 +30,27 @@ resistance `R = Δp / Q`, for `Q ≠ 0`, is `Tube.resistance t = 8 μ L / (π r�
 fixed it scales as the inverse fourth power of the radius, and at a fixed pressure drop the flow
 scales as its fourth power.
 
-## Main results
+## ii. Key results
 
 * `poiseuille_resistance_scaling`: the resistance as the ratio of pressure drop to flow, its
   scaling with the radius, the flow at a fixed pressure drop, and the cases of halving and
   doubling the radius.
 
-## References
+## iii. Table of contents
+
+- A. Radius scaling of the resistance
+
+## iv. References
 
 * J. G. Betts et al., *Anatomy and Physiology 2e*, OpenStax (2022), Section 20.2,
   "Variables Affecting Blood Flow and Blood Pressure".
 -/
 
-namespace Domains.Biology.Physiology.VesselResistance
+namespace FluidDynamics.Hydraulics.PoiseuilleScaling
 
 open FluidDynamics.Hydraulics.PoiseuilleSeries
+
+/-! ## A. Radius scaling of the resistance -/
 
 -- The same viscosity and length with the radius scaled by `k` divide the resistance by `k⁴`.
 private lemma resistance_mul_pow (t t' : Tube) {k : ℝ} (hk : 0 < k)
@@ -97,4 +109,4 @@ public theorem poiseuille_resistance_scaling (t : Tube) :
     norm_num
     ring
 
-end Domains.Biology.Physiology.VesselResistance
+end FluidDynamics.Hydraulics.PoiseuilleScaling

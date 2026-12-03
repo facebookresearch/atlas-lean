@@ -7,23 +7,43 @@ LICENSE file in the root directory of this source tree.
 -/
 module
 
-import Domains.Biology.Physiology.VesselResistance
+import PhyslibExt.FluidDynamics.Hydraulics.PoiseuilleScaling
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.NormNum
 
 /-!
-# Tests for vessel resistance under Poiseuille's law
+# Tests of vessel resistance under Poiseuille's law
+
+Concrete resistances and flows for unit-length vessels of several radii.
+
+## i. Overview
 
 A unit-length vessel carrying a fluid of viscosity `π / 8` has resistance `1 / r⁴`, so the
 radius-one vessel has unit resistance. Its half-radius and double-radius versions satisfy the
 hypotheses of the scaling clauses, which then give concrete resistances and flows.
+
+## ii. Key results
+
+The ratio of drop to flow at a negative flow, the resistances `16`, `1 / 16` and `1 / 81` at the
+radii `1 / 2`, `2` and `3`, and, at the drop of the unit flow through the radius-one vessel, the
+flow `16` and not `2` through the radius-two vessel.
+
+## iii. Table of contents
+
+- A. Unit-length vessels
+
+## iv. References
+
+- J. G. Betts et al., *Anatomy and Physiology 2e*, OpenStax (2022), Section 20.2.
 -/
 
-namespace VesselResistanceTest
+namespace PoiseuilleScalingTest
 
-open FluidDynamics.Hydraulics.PoiseuilleSeries Domains.Biology.Physiology.VesselResistance
+open FluidDynamics.Hydraulics.PoiseuilleSeries FluidDynamics.Hydraulics.PoiseuilleScaling
 
--- A unit-length vessel of radius `r` carrying a fluid of viscosity `π / 8`.
+/-! ## A. Unit-length vessels -/
+
+/-- A unit-length vessel of radius `r` carrying a fluid of viscosity `π / 8`. -/
 private noncomputable def vessel (r : ℝ) (hr : 0 < r) : Tube :=
   ⟨Real.pi / 8, 1, r, div_pos Real.pi_pos (by norm_num), zero_lt_one, hr⟩
 
@@ -66,4 +86,4 @@ example : (vessel 2 two_pos).drop 16 = (vessel 1 one_pos).drop 1 ∧
     rfl rfl (by norm_num [vessel])).2 1
   exact ⟨(h 16).2 (by norm_num), fun h2 => absurd ((h 2).1 h2) (by norm_num)⟩
 
-end VesselResistanceTest
+end PoiseuilleScalingTest
