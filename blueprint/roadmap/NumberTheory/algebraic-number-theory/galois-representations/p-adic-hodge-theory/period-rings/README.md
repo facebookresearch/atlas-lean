@@ -16,9 +16,7 @@ The folder has pages for:
    $\Gamma$, the bijectivity of $\gamma - \lambda$ on $\hat K_\infty$ for a $1$-unit $\lambda$ that is not a $p$-power root of
    unity (Lemma 14.1.9, for an infinitely ramified $\mathbb{Z}_p$-extension); for $H = G_{K_\infty}$ and a $C$-representation $W$ of $G_K$, the vanishing of
    $H^n_{\mathrm{cont}}(H, W)$ for $n \ge 1$ and the inflation isomorphisms
-   $H^n_{\mathrm{cont}}(G_K/H, W^H) \cong H^n_{\mathrm{cont}}(G_K, W)$ for $n \ge 0$ (Propositions 14.3.2 and 14.3.3), proved by
-   hand in degrees $n \ge 2$, as there is no Hochschild–Serre spectral sequence for continuous cochains with such
-   coefficients (the preliminary version leaves the injectivity argument in those degrees unfinished, n. 8); the
+   $H^n_{\mathrm{cont}}(G_K/H, W^H) \cong H^n_{\mathrm{cont}}(G_K, W)$ for $n = 0, 1$ (Propositions 14.3.2 and 14.3.3); the
    inflation–restriction sequence in degree $1$ for continuous $1$-cocycles (Fontaine–Ouyang, §1.5, Proposition 1.113),
    and, for a continuous character $\eta$ of $G_K$ and a finite Galois extension $K'/K$ inside its splitting field, the restriction isomorphism
    $H^1_{\mathrm{cont}}(G_K, C(\eta)) \cong H^1_{\mathrm{cont}}(G_{K'}, C(\eta))^{\mathrm{Gal}(K'/K)}$ onto the $\mathrm{Gal}(K'/K)$-invariants of the
@@ -85,5 +83,4 @@ The folder has pages for:
   <https://math.stanford.edu/~conrad/papers/notes.pdf>: §14.1 (the Tate–Sen conditions, in Sen's situation for an
   infinitely ramified character whose image contains $\mathbb{Z}_p$ as an open subgroup, Lemma 14.1.3, and Lemma
   14.1.9 for an infinitely ramified $\mathbb{Z}_p$-extension with a topological generator of its Galois group), §14.3 (Propositions 14.3.2 and
-  14.3.3, "There is no Hochschild-Serre spectral sequence, due to the continuity conditions, but we can adapt the
-  idea by working 'by hand'", and the proof of Theorem 14.3.4), Lemma 3.2.6 (completed unramified descent).
+  14.3.3, and the proof of Theorem 14.3.4), Lemma 3.2.6 (completed unramified descent).

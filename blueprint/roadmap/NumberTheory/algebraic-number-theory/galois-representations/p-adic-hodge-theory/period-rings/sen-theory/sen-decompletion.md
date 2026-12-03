@@ -24,7 +24,7 @@ In terms of a $C$-representation $W$ of $G$ of dimension $d$ (a $d$-dimensional 
 - [Tate's normalized traces](tate-normalized-traces.md), for (4.10)–(4.11) and for Proposition 1.104 (2), through which $v(\gamma_r(T) - T) > v(T) + c_2$ forces $T = 0$ for $T$ with entries in $X_i$ (Lemma 4.22), and for the splitting $U_2 = R_r(U_2) + (1 - \gamma_r)V$ (Lemma 4.20)
 - [Inflation–restriction in degree one for continuous cocycles](inflation-restriction-in-degree-one-for-continuous-cocycles.md), for the exact sequences of pointed sets in the proofs of clauses 1 and 2
 - [Galois descent for semilinear actions](galois-descent-for-semilinear-actions.md), for Hilbert's Theorem 90 for $\mathrm{GL}_d$ over the finite Galois extension $C^{H_0}/C^{H}$ with group $H/H_0$ (Fontaine–Ouyang, Theorem 1.114 (3)), in the proof of clause 1
-- [Galois invariants of C for a p-adic field](galois-invariants-of-c-for-a-p-adic-field.md), for $C^H = \hat K_\infty$ (Fontaine–Ouyang invoke "Ax-Sen's Lemma"; the statement used is their Proposition 4.9)
+- [The Ax–Sen–Tate theorem for a closed subgroup, for a complete field of characteristic `0` and residue characteristic `p`, with no norm hypothesis](../../../galois-invariants-of-the-p-adic-complex-numbers/forall-mem-map-eq-iff-mem-closure-fixed-2.md), for $C^H = \hat K_\infty$ (Fontaine–Ouyang invoke "Ax-Sen's Lemma"; the statement used is their Proposition 4.9)
 - the correspondence between isomorphism classes of $d$-dimensional $B$-representations and $H^1_{\mathrm{cont}}(G, \mathrm{GL}_d(B))$ (Fontaine–Ouyang, Proposition 3.7), through which clauses 1–3 are restated for $W$ (Theorems 4.25–4.26); Lemma 4.22 again gives $W_\infty = K_\infty \otimes_{K_r} W_r$ (Proposition 4.28)
 
 ## Sources

@@ -12,7 +12,7 @@ Let $K$ be a field complete for a discrete valuation, with valuation ring $\math
 - [Composita of finite unramified extensions](../../../../../../../discriminants-ramification/maximal-unramified-subextension/sup.md), for a finite compositum $E_1 \cdots E_n$ of finite unramified extensions being finite unramified
 - [A totally ramified and an unramified extension meet in the base](../../../../../../../discriminants-ramification/maximal-unramified-subextension/inf-eq-bot-of-ramification-idx-eq-finran.md), for $L \cap E_1 \cdots E_n = K$
 
-An element $x$ of $L \cap K^{\mathrm{ur}}$ lies in the compositum of finitely many finite unramified extensions $E_1, \dots, E_n$ of $K$ in $K^s$ (Mathlib's `IntermediateField.exists_finset_of_mem_iSup`), so $x \in L \cap E_1 \cdots E_n = K$.
+An element $x$ of $L \cap K^{\mathrm{ur}}$ lies in the compositum of finitely many finite unramified extensions $E_1, \dots, E_n$ of $K$ in $K^s$, so $x \in L \cap E_1 \cdots E_n = K$.
 
 ## Sources
 

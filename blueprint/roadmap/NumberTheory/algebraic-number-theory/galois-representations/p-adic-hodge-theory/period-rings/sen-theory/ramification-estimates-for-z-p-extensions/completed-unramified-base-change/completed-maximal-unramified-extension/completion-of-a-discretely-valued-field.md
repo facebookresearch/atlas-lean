@@ -2,7 +2,15 @@
 
 Let $K$ be a field with a discrete valuation $v$, valuation ring $A$, maximal ideal $\mathfrak{m}$ and uniformizer $\pi$, and let $\hat K$ be the completion of $K$ for $v$, with $\hat A = \{a \in \hat K : v(a) \ge 0\}$ and $\hat{\mathfrak{m}} = \{a \in \hat K : v(a) > 0\}$ for the extended valuation. Then $\hat K$ is complete and discretely valued, with the same value group as $K$, $\pi$ generates $\hat{\mathfrak{m}}$, and for every $n \ge 1$ the map $A/\mathfrak{m}^n \to \hat A/\hat{\mathfrak{m}}^n$ is an isomorphism. In particular $\hat K$ has the same residue field $A/\mathfrak{m}$ as $K$.
 
-The values $v(a_n)$ of a sequence in $K$ converging to $a \ne 0$ in $\hat K$ are eventually equal to $v(a)$, as the value group is discrete; so $v(\hat K^\times) = v(K^\times)$, and $\pi$, of valuation $1$, generates $\hat{\mathfrak{m}}$. The ring $\hat A$ is the closure of $A$, and $\hat{\mathfrak{m}}^n$ that of $\mathfrak{m}^n$. As $\mathfrak{m}^n$ is closed in $A$, the map $A/\mathfrak{m}^n \to \hat A/\hat{\mathfrak{m}}^n$ is injective, and as $\hat{\mathfrak{m}}^n$ is open, it is surjective (Milne, Lemma 7.25). Mathlib's `Valued.valueGroup₀_equiv_extensionValuation` identifies the value group of a valued field with that of the extension of its valuation to the completion, and `Valued.valueGroup₀_hom_extensionValuation` and `Valued.valuedCompletion_surjective_iff` are its neighbours. For the completion of a Dedekind domain at a height-one prime, `IsDedekindDomain.HeightOneSpectrum.completionResidueFieldEquiv` on `main` (`MathlibExt/RingTheory/DedekindDomain/AdicCompletionResidueField.lean`) is the isomorphism of residue fields.
+## Depends on
+
+None among the pages.
+
+## Proof depends on
+
+None among the pages.
+
+The values $v(a_n)$ of a sequence in $K$ converging to $a \ne 0$ in $\hat K$ are eventually equal to $v(a)$, as the value group is discrete; so $v(\hat K^\times) = v(K^\times)$, and $\pi$, of valuation $1$, generates $\hat{\mathfrak{m}}$. The ring $\hat A$ is the closure of $A$, and $\hat{\mathfrak{m}}^n$ that of $\mathfrak{m}^n$. As $\mathfrak{m}^n$ is closed in $A$, the map $A/\mathfrak{m}^n \to \hat A/\hat{\mathfrak{m}}^n$ is injective, and as $\hat{\mathfrak{m}}^n$ is open, it is surjective (Milne, Lemma 7.25).
 
 ## Sources
 

@@ -8,7 +8,7 @@ for all $n \ge 0$. The proof evaluates (1.54), $v_K(\mathfrak{D}_{K_n/K}) = \int
 
 ## Depends on
 
-None among the pages; the different is in Mathlib.
+- [Different and discriminant ideals](../../../../../../../RingTheory/ramification/different-and-discriminant-ideals/README.md), for the different $\mathfrak{D}_{K_n/K}$
 
 ## Proof depends on
 

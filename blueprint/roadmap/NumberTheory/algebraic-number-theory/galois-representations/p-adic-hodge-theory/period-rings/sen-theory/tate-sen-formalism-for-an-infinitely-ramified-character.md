@@ -20,7 +20,7 @@ The two clauses are kept together because both are proved by the same inputs, Ta
 
 - [Tate's trace theorem for a totally ramified Z_p-extension](ramification-estimates-for-z-p-extensions/tate-s-trace-theorem-for-a-totally-ramified-z-p-extension.md), for Tate's theorem that $\operatorname{Tr}_{M_1/M_2}(\mathcal{O}_{M_1}) \supseteq \mathfrak{m}_{M_2}$ for finite extensions $M_1/M_2$ with $M_2 = L_\infty$ for a finite extension $L$ of $K$ (Brinon–Conrad, Theorem 13.1.2; Fontaine–Ouyang, Proposition 1.95, after passing to a totally ramified layer), and for the existence of elements of $\mathfrak{m}_{M_2}$ of arbitrarily small positive valuation, $M_2/L$ being infinitely ramified (clause 1)
 - [Tate's normalized traces](tate-normalized-traces.md), for axiom (TS3) in Sen's situation (Brinon–Conrad, Proposition 14.1.7, from the normalized traces of Lemma 14.1.4): a $\Gamma$-stable splitting $\hat K_\infty = K \oplus X$ with $\gamma_0 - 1$ bijective on $X$ and $(\gamma_0 - 1)^{-1}$ of operator norm at most $p^{c_3}$, uniformly over the layers $K_n$ (clause 2); and a geometric series of bounded operators on the complete space $X$, applied to $\gamma_0^{p^r} - \lambda^{p^r}$ for large $r$, of which $\gamma_0 - \lambda$ is a commuting factor
-- [Galois invariants of C for a p-adic field](galois-invariants-of-c-for-a-p-adic-field.md), for $C^{G_{L_\infty}} = \hat L_\infty$ (Brinon–Conrad, Proposition 2.1.2)
+- [The Ax–Sen–Tate theorem for a closed subgroup, for a complete field of characteristic `0` and residue characteristic `p`, with no norm hypothesis](../../../galois-invariants-of-the-p-adic-complex-numbers/forall-mem-map-eq-iff-mem-closure-fixed-2.md), for $C^{G_{L_\infty}} = \hat L_\infty$ (Brinon–Conrad, Proposition 2.1.2)
 
 ## Sources
 

@@ -8,10 +8,11 @@ and hence
 
 $$v_K(\mathfrak{D}_{L/K}) = \int_{-1}^{\infty} (1 - |G^v|^{-1})\,dv. \qquad (1.54)$$
 
-The first equality is Fontaine–Ouyang's Proposition 1.80: if $L = K[x]$ with $\mathcal{O}_L = \mathcal{O}_K[x]$ and $f$ is the minimal polynomial of $x$, then $\mathfrak{D}_{L/K} = (f'(x))$; here $f = \prod_{s \in G}(X - s(x))$, so $f'(x) = \prod_{s \ne 1}(x - s(x))$. Mathlib proves Proposition 1.80 in the form `conductor_mul_differentIdeal` (the conductor of $\mathcal{O}_K[x]$ times the different is $(f'(x))$, and the conductor is the unit ideal when $\mathcal{O}_K[x] = \mathcal{O}_L$), with `aeval_derivative_mem_differentIdeal`. The last equality is the change of variables $v = \varphi_{L/K}(u)$.
+The first equality is Fontaine–Ouyang's Proposition 1.80: if $L = K[x]$ with $\mathcal{O}_L = \mathcal{O}_K[x]$ and $f$ is the minimal polynomial of $x$, then $\mathfrak{D}_{L/K} = (f'(x))$; here $f = \prod_{s \in G}(X - s(x))$, so $f'(x) = \prod_{s \ne 1}(x - s(x))$. The last equality is the change of variables $v = \varphi_{L/K}(u)$.
 
 ## Depends on
 
+- [Different and discriminant ideals](../../../../../../../RingTheory/ramification/different-and-discriminant-ideals/README.md), for the different $\mathfrak{D}_{L/K}$
 - [Ramification groups of a finite Galois extension of local fields](../../../../../../../RingTheory/ramification/ramification-groups-in-the-lower-numbering/ramification-groups-of-a-finite-galois-extension.md), for the groups $G_i$
 - [The Herbrand function of a finite Galois extension of local fields](../../../../../../../RingTheory/ramification/herbrand-s-function-and-the-upper-numbering/the-herbrand-function.md), for $G_u$
 - [Upper numbering of the ramification groups of a finite Galois extension](../../../../../../../RingTheory/ramification/herbrand-s-function-and-the-upper-numbering/upper-numbering-of-a-finite-galois-extension.md), for $G^v$
@@ -19,6 +20,7 @@ The first equality is Fontaine–Ouyang's Proposition 1.80: if $L = K[x]$ with $
 ## Proof depends on
 
 - [Monogenicity of extensions with separable residue field extension](../../../../../../../RingTheory/ramification/monogenic-extensions-of-discrete-valuation-rings/exists-adjoin-eq-top-of-separable-residu.md), for the generator $x$ of $\mathcal{O}_L$ over $\mathcal{O}_K$ (the residue extension is separable as the residue field of $K$ is perfect)
+- [The different of a monogenic extension](../../../../../../../RingTheory/ramification/different-and-discriminant-ideals/different-ideal-eq-span-derivative-of-ad.md), for $\mathfrak{D}_{L/K} = (f'(x))$ (Proposition 1.80), which gives the first equality of (1.53)
 - [Ramification groups through a generator of the ring of integers](../../../../../../../RingTheory/ramification/ramification-groups-in-the-lower-numbering/ramification-groups-through-a-generator.md), for $s \in G_i \iff v_L(s(x) - x) \ge i + 1$ when $x$ generates $\mathcal{O}_L$, which gives the second and third equalities of (1.53)
 - [Properties of the Herbrand function](../../../../../../../RingTheory/ramification/herbrand-s-function-and-the-upper-numbering/properties-of-the-herbrand-function.md), for $\varphi_{L/K}'(u) = (G_0 : G_u)^{-1}$ off the integers, in the change of variables of the last equality of (1.53)
 - [Upper numbering of the ramification groups of a finite Galois extension](../../../../../../../RingTheory/ramification/herbrand-s-function-and-the-upper-numbering/upper-numbering-of-a-finite-galois-extension.md), for $G^{\varphi_{L/K}(u)} = G_u$, in the same change of variables
