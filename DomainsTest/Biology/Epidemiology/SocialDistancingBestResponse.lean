@@ -58,12 +58,18 @@ theorem two_hyp : (0 : ℝ) < 1 ∧ (0 : ℝ) ≤ 1 ∧ ∀ k, 0 < twoI k := by
   refine ⟨one_pos, zero_le_one, fun k => ?_⟩
   fin_cases k <;> norm_num [twoI]
 
+-- The action `(1, 0)` is feasible for the two-period instance.
+theorem two_mem : (![1, 0] : Fin 2 → ℝ) ∈ actionSet 0 1 := by
+  simp only [actionSet, Set.mem_univ_pi, Fin.forall_fin_two, Set.mem_Icc]
+  norm_num
+
 -- The best response of the two-period instance for `b = 1` is `(1, 0)`, by Corollary 1.
 theorem two_isMinOn :
     IsMinOn (auxCost 1 1 twoI twoUbar) (actionSet 0 1) ![1, 0] := by
   obtain ⟨hr, hu, hI⟩ := two_hyp
-  have hcor := (bestResponse_bangBang_threshold (ubar := twoUbar) hr hu hI).2.2.2.2.2.2.2.2.1 1 zero_le_one (1 / 10)
-    (by simp [twoI, twoUbar])
+  obtain ⟨-, -, -, -, -, -, -, -, hcor1, -, -⟩ :=
+    bestResponse_bangBang_threshold (ubar := twoUbar) hr hu hI
+  have hcor := hcor1 1 zero_le_one (1 / 10) (by simp [twoI, twoUbar])
   have hthr : ∀ μ : ℝ, thresholdAction 0 1 μ twoI twoUbar =
       ![if μ < 3 then 1 else 0, if μ < 1 / 10 then 1 else 0] := by
     intro μ
@@ -80,7 +86,7 @@ theorem two_isMinOn :
   have h110 : thresholdAction 0 1 (1 / 10) twoI twoUbar = ![1, 0] := by
     rw [hthr]; norm_num
   rw [h110] at hcor
-  refine hcor fun μ hμ => ?_
+  refine (hcor fun μ hμ => ?_).2
   rw [hthr]
   simp only [twoI, twoUbar, Finset.mem_insert, Finset.mem_image, Finset.mem_univ, true_and,
     Fin.exists_fin_two, Matrix.cons_val_zero, Matrix.cons_val_one] at hμ
@@ -95,15 +101,17 @@ theorem two_isMinOn :
 example : ∃ lam : ℝ, ∀ k, (twoUbar k / twoI k ≤ lam → (![1, 0] : Fin 2 → ℝ) k = 0) ∧
     (lam < twoUbar k / twoI k → (![1, 0] : Fin 2 → ℝ) k = 1) := by
   obtain ⟨hr, hu, hI⟩ := two_hyp
-  exact (bestResponse_bangBang_threshold (ubar := twoUbar) hr hu hI).2.2.2.2.2.2.2.1 1 zero_le_one
-    (Or.inl one_pos) _ (by simp only [actionSet, Set.mem_univ_pi, Fin.forall_fin_two, Set.mem_Icc]; norm_num) two_isMinOn
+  obtain ⟨-, -, -, -, -, -, -, h5, -, -, -⟩ :=
+    bestResponse_bangBang_threshold (ubar := twoUbar) hr hu hI
+  exact h5 1 zero_le_one (Or.inl one_pos) _ two_mem two_isMinOn
 
 /-- For `b = 0` the best response of the two-period instance is `(1, 1)`, by Corollary 1 with
 the candidate `λ' = 0`. -/
 example : IsMinOn (auxCost 1 0 twoI twoUbar) (actionSet 0 1) ![1, 1] := by
   obtain ⟨hr, hu, hI⟩ := two_hyp
-  have hcor := (bestResponse_bangBang_threshold (ubar := twoUbar) hr hu hI).2.2.2.2.2.2.2.2.1 0 le_rfl 0
-    (by simp)
+  obtain ⟨-, -, -, -, -, -, -, -, hcor1, -, -⟩ :=
+    bestResponse_bangBang_threshold (ubar := twoUbar) hr hu hI
+  have hcor := hcor1 0 le_rfl 0 (by simp)
   have hthr : ∀ μ : ℝ, thresholdAction 0 1 μ twoI twoUbar =
       ![if μ < 3 then 1 else 0, if μ < 1 / 10 then 1 else 0] := by
     intro μ
@@ -112,7 +120,7 @@ example : IsMinOn (auxCost 1 0 twoI twoUbar) (actionSet 0 1) ![1, 1] := by
   have h0 : thresholdAction 0 1 0 twoI twoUbar = ![1, 1] := by
     rw [hthr]; norm_num
   rw [h0] at hcor
-  refine hcor fun μ hμ => ?_
+  refine (hcor fun μ hμ => ?_).2
   rw [hthr]
   simp only [twoI, twoUbar, Finset.mem_insert, Finset.mem_image, Finset.mem_univ, true_and,
     Fin.exists_fin_two, Matrix.cons_val_zero, Matrix.cons_val_one] at hμ
@@ -124,16 +132,18 @@ example (b₁ : ℝ) (hb₁ : 0 ≤ b₁) (hb : b₁ < 1) (u₁ : Fin 2 → ℝ)
     (hmin : IsMinOn (auxCost 1 b₁ twoI twoUbar) (actionSet 0 1) u₁) :
     1 * ∑ k, (![1, 0] : Fin 2 → ℝ) k * twoI k ≤ 1 * ∑ k, u₁ k * twoI k ∧ ![1, 0] ≤ u₁ := by
   obtain ⟨hr, hu, hI⟩ := two_hyp
-  exact (bestResponse_bangBang_threshold (ubar := twoUbar) hr hu hI).2.2.2.2.2.2.2.2.2.1 b₁ 1 u₁ ![1, 0] hb₁ hb
-    hu₁ (by simp only [actionSet, Set.mem_univ_pi, Fin.forall_fin_two, Set.mem_Icc]; norm_num) hmin two_isMinOn
+  obtain ⟨-, -, -, -, -, -, -, -, -, hp2, -⟩ :=
+    bestResponse_bangBang_threshold (ubar := twoUbar) hr hu hI
+  exact hp2 b₁ 1 u₁ ![1, 0] hb₁ hb hu₁ two_mem hmin two_isMinOn
 
 /-- A tie: with `I^f = (1, 2)` and `ū = (1, 2)` both ratios are `1`, so every best response for
 `b = 1` plays the same action in both periods (items (1) and (5)). -/
 example (u : Fin 2 → ℝ) (hu : u ∈ actionSet 0 1)
     (hmin : IsMinOn (auxCost 1 1 ![1, 2] ![1, 2]) (actionSet 0 1) u) : u 0 = u 1 := by
   have hI : ∀ k, (0 : ℝ) < (![1, 2] : Fin 2 → ℝ) k := fun k => by fin_cases k <;> norm_num
-  obtain ⟨lam, hlam⟩ := (bestResponse_bangBang_threshold (ubar := ![1, 2]) one_pos zero_le_one hI).2.2.2.2.2.2.2.1
-    1 zero_le_one (Or.inl one_pos) u hu hmin
+  obtain ⟨-, -, -, -, -, -, -, h5, -, -, -⟩ :=
+    bestResponse_bangBang_threshold (ubar := ![1, 2]) one_pos zero_le_one hI
+  obtain ⟨lam, hlam⟩ := h5 1 zero_le_one (Or.inl one_pos) u hu hmin
   have h0 := hlam 0
   have h1 := hlam 1
   norm_num at h0 h1
@@ -145,7 +155,8 @@ example (u : Fin 2 → ℝ) (hu : u ∈ actionSet 0 1)
 /-- Item (3): the exposure value function is `⊤` beyond `A_M = 2` and below `A_m = 0`. -/
 example : exposureValue 1 0 1 twoI twoUbar 3 = ⊤ ∧ exposureValue 1 0 1 twoI twoUbar (-1) = ⊤ := by
   obtain ⟨hr, hu, hI⟩ := two_hyp
-  have h := (bestResponse_bangBang_threshold (ubar := twoUbar) hr hu hI).2.2.2.2.1
+  obtain ⟨-, -, -, -, h, -, -, -, -, -, -⟩ :=
+    bestResponse_bangBang_threshold (ubar := twoUbar) hr hu hI
   refine ⟨h 3 ?_, h (-1) ?_⟩ <;> norm_num [twoI, Fin.sum_univ_two]
 
 /-- At `A_M = 2` the only feasible action is `(1, 1)`, so the exposure value is `-31/10`. -/
@@ -179,8 +190,10 @@ example (S₀ G s : ℝ) (hs : 0 < s) (u : Fin 1 → ℝ) (hu : u ∈ actionSet 
   have hpw : ∀ (v : Fin 1 → ℝ), ∀ τ ∈ Ioo (0 : ℝ) 1, piecewiseAction ![0, 1] v τ = v 0 := by
     intro v τ hτ
     simp [piecewiseAction, Set.indicator, Set.mem_Ico, hτ.1.le, hτ.2]
-  have hred := (bestResponse_bangBang_threshold (ubar := ![1]) one_pos zero_le_one hI).1
-    ![0, 1] (fun _ => 1) (fun _ => 1) G s S₀ (fun v τ => S₀ * Real.exp (-(v 0 * τ))) ht hs
+  obtain ⟨hred₀, -, -, -, -, -, -, -, -, -, -⟩ :=
+    bestResponse_bangBang_threshold (ubar := ![1]) one_pos zero_le_one hI
+  have hred := hred₀ ![0, 1] (fun _ => 1) (fun _ => 1) G s S₀
+    (fun v τ => S₀ * Real.exp (-(v 0 * τ))) ht hs
     (fun k => by fin_cases k; simp) (fun k => by fin_cases k; simp)
     (fun _ => continuousOn_const) (fun _ => intervalIntegrable_const)
     (fun _ => intervalIntegrable_const) (fun v _ => ⟨by simp, by fun_prop, fun k τ hτ => by
@@ -188,7 +201,9 @@ example (S₀ G s : ℝ) (hs : 0 < s) (u : Fin 1 → ℝ) (hu : u ∈ actionSet 
       rw [hpw v τ hτ]
       have := ((hasDerivAt_id τ).const_mul (v 0)).neg.exp.const_mul S₀
       convert this using 1 <;> simp; ring⟩)
-  simpa [hpw] using (hred.1 u hu).2.2
+  obtain ⟨hcost, -⟩ := hred
+  obtain ⟨-, -, hJ⟩ := hcost u hu
+  simpa [hpw] using hJ
 
 /-- The hypothesis "`b > 0` or every `ū_k ≠ 0`" of items (1), (4) and (5) is needed: for `b = 0`
 and `ū = 0` the auxiliary cost is constant, so the action `1/2`, which is not bang-bang, is

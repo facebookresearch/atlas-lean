@@ -71,7 +71,7 @@ equations for `I_i`, `R_i` and `D_i`, which do not enter `J_i`.
   function that is continuous, convex, affine on each piece of a subdivision into at most `N`
   pieces, and non-increasing when every `ū_k ≥ 0`;
 * for `b ≥ 0`, a threshold action with `λ' ∈ {ū_k / I^f_k} ∪ {0}` that is best among these
-  candidates is a minimizer (Corollary 1);
+  candidates lies in `[u_m, u_M]^N` and is a minimizer (Corollary 1);
 * for minimizers `u₁` of `J̃` with `b₁` and `u₂` of `J̃` with `b₂`, where `0 ≤ b₁ < b₂`: the
   exposure `r ∑ u₂_k I^f_k` is at most `r ∑ u₁_k I^f_k`, and `u₂ ≤ u₁` coordinatewise
   (Proposition 2).
@@ -289,6 +289,29 @@ private theorem ratio_lt_of_isMinOn (hr : 0 < r) (hI : ∀ k, 0 < I k) (hb : 0 �
     exact not_isMinOn_of_mem_Ioo hr hI hb (hpos.imp_right fun h => h j) hu'mem
       (by rw [hu'j, hj]; exact ⟨by linarith, by linarith⟩) hmin'
 
+/- The threshold of a bang-bang action that plays `u_m` in some period, when each period at `u_m`
+has a smaller ratio `ū_k / I^f_k` than each period at `u_M`: the largest ratio among the periods
+at `u_m`. -/
+private theorem threshold_of_sup' (hbb : ∀ k, u k = uMin ∨ u k = uMax)
+    (hratio : ∀ j k, u j = uMin → u k = uMax → ubar j / I j < ubar k / I k)
+    (hL : (Finset.univ.filter fun i => u i = uMin).Nonempty) (k : Fin N) :
+    (ubar k / I k ≤ (Finset.univ.filter fun i => u i = uMin).sup' hL (fun i => ubar i / I i) →
+        u k = uMin) ∧
+      ((Finset.univ.filter fun i => u i = uMin).sup' hL (fun i => ubar i / I i) < ubar k / I k →
+        u k = uMax) := by
+  refine ⟨fun hk => ?_, fun hk => ?_⟩
+  · rcases hbb k with h | h
+    · exact h
+    · obtain ⟨j, hj, hjeq⟩ := Finset.exists_mem_eq_sup' hL (fun i => ubar i / I i)
+      have := hratio j k (Finset.mem_filter.1 hj).2 h
+      rw [hjeq] at hk
+      exact absurd hk (not_le.2 this)
+  · rcases hbb k with h | h
+    · have := Finset.le_sup' (s := Finset.univ.filter fun i => u i = uMin)
+        (f := fun i => ubar i / I i) (Finset.mem_filter.2 ⟨Finset.mem_univ k, h⟩)
+      exact absurd hk (not_lt.2 this)
+    · exact h
+
 private theorem exists_threshold_of_isMinOn (hr : 0 < r) (hI : ∀ k, 0 < I k) (hb : 0 ≤ b)
     (hpos : 0 < b ∨ ∀ k, ubar k ≠ 0) (hu : u ∈ actionSet uMin uMax)
     (hmin : IsMinOn (auxCost r b I ubar) (actionSet uMin uMax) u) :
@@ -300,20 +323,9 @@ private theorem exists_threshold_of_isMinOn (hr : 0 < r) (hI : ∀ k, 0 < I k) (
       have := mem_actionSet.1 hu k
       constructor <;> linarith [this.1, this.2, not_lt.1 hlt]
     exact ⟨0, fun k => ⟨fun _ => (heq k).1, fun _ => (heq k).2⟩⟩
-  by_cases hL : (Finset.univ.filter fun k => u k = uMin).Nonempty
-  · refine ⟨(Finset.univ.filter fun k => u k = uMin).sup' hL (fun k => ubar k / I k),
-      fun k => ⟨fun hk => ?_, fun hk => ?_⟩⟩
-    · rcases hbb k with h | h
-      · exact h
-      · obtain ⟨j, hj, hjeq⟩ := Finset.exists_mem_eq_sup' hL (fun k => ubar k / I k)
-        have := ratio_lt_of_isMinOn hr hI hb hpos hu hmin hlt (Finset.mem_filter.1 hj).2 h
-        rw [hjeq] at hk
-        exact absurd hk (not_le.2 this)
-    · rcases hbb k with h | h
-      · have := Finset.le_sup' (s := Finset.univ.filter fun k => u k = uMin)
-          (f := fun k => ubar k / I k) (Finset.mem_filter.2 ⟨Finset.mem_univ k, h⟩)
-        exact absurd hk (not_lt.2 this)
-      · exact h
+  by_cases hL : (Finset.univ.filter fun i => u i = uMin).Nonempty
+  · exact ⟨_, threshold_of_sup' hbb
+      (fun j k hj hk => ratio_lt_of_isMinOn hr hI hb hpos hu hmin hlt hj hk) hL⟩
   · refine ⟨-(∑ k, |ubar k / I k|) - 1, fun k => ⟨fun hk => ?_, fun _ => ?_⟩⟩
     · have h1 : |ubar k / I k| ≤ ∑ k, |ubar k / I k| :=
         Finset.single_le_sum (fun i _ => abs_nonneg (ubar i / I i)) (Finset.mem_univ k)
@@ -341,6 +353,14 @@ private theorem thresholdAction_antitone (hu : uMin ≤ uMax) {lam μ : ℝ} (h 
   · exact absurd (h.trans_lt h1) h2
   · exact hu
   · exact le_rfl
+
+private theorem thresholdAction_mem (hu : uMin ≤ uMax) (lam : ℝ) :
+    thresholdAction uMin uMax lam I ubar ∈ actionSet uMin uMax := by
+  refine mem_actionSet.2 fun k => ?_
+  simp only [thresholdAction]
+  split_ifs
+  · exact right_mem_Icc.2 hu
+  · exact left_mem_Icc.2 hu
 
 private theorem exists_thresholdAction_eq (lam : ℝ) :
     ∃ μ ∈ insert (-(∑ k, |ubar k / I k|) - 1) (Finset.univ.image fun k => ubar k / I k),
@@ -435,31 +455,15 @@ private theorem exists_candidate_isMinOn (hr : 0 < r) (hu : uMin ≤ uMax) (hI :
   · obtain ⟨u, hu', hmin⟩ := exists_isMinOn_auxCost (r := r) (b := b) (I := I) (ubar := ubar) hu
     have hbb := bangBang_of_isMinOn hr hI hb (Or.inl hb') hu' hmin
     by_cases hlt : uMin < uMax
-    · by_cases hL : (Finset.univ.filter fun k => u k = uMin).Nonempty
-      · refine ⟨(Finset.univ.filter fun k => u k = uMin).sup' hL (fun k => ubar k / I k),
+    · by_cases hL : (Finset.univ.filter fun i => u i = uMin).Nonempty
+      · refine ⟨(Finset.univ.filter fun i => u i = uMin).sup' hL (fun i => ubar i / I i),
           Finset.mem_insert_of_mem ?_, ?_⟩
-        · obtain ⟨j, -, hjeq⟩ := Finset.exists_mem_eq_sup' hL (fun k => ubar k / I k)
+        · obtain ⟨j, -, hjeq⟩ := Finset.exists_mem_eq_sup' hL (fun i => ubar i / I i)
           rw [hjeq]
           exact Finset.mem_image_of_mem _ (Finset.mem_univ j)
         · convert hmin using 1
-          symm
-          apply eq_thresholdAction
-          intro k
-          constructor
-          · intro hk
-            rcases hbb k with h | h
-            · exact h
-            · obtain ⟨j, hj, hjeq⟩ := Finset.exists_mem_eq_sup' hL (fun k => ubar k / I k)
-              have := ratio_lt_of_isMinOn hr hI hb (Or.inl hb') hu' hmin hlt
-                (Finset.mem_filter.1 hj).2 h
-              rw [hjeq] at hk
-              exact absurd hk (not_le.2 this)
-          · intro hk
-            rcases hbb k with h | h
-            · have := Finset.le_sup' (s := Finset.univ.filter fun k => u k = uMin)
-                (f := fun k => ubar k / I k) (Finset.mem_filter.2 ⟨Finset.mem_univ k, h⟩)
-              exact absurd hk (not_lt.2 this)
-            · exact h
+          exact (eq_thresholdAction (threshold_of_sup' hbb (fun j k hj hk =>
+            ratio_lt_of_isMinOn hr hI hb (Or.inl hb') hu' hmin hlt hj hk) hL)).symm
       · refine ⟨0, Finset.mem_insert_self _ _, ?_⟩
         convert hmin using 1
         symm
@@ -1074,7 +1078,8 @@ the intervals as data: `I k = I^f_k > 0` and `ubar k = ū_k`. Write `U = [uMin, 
   whenever `ubar k / I k ≤ λ'` and `u k = uMax` whenever `λ' < ubar k / I k`.
 * **(Corollary 1)** If `0 ≤ b`, then for `λ'` in `Λ = {ubar k / I k} ∪ {0}` such that
   `J̃_b (thresholdAction uMin uMax λ' I ubar) ≤ J̃_b (thresholdAction uMin uMax μ I ubar)` for
-  every `μ ∈ Λ`, the action `thresholdAction uMin uMax λ' I ubar` minimizes `J̃_b` over `U`.
+  every `μ ∈ Λ`, the action `thresholdAction uMin uMax λ' I ubar` lies in `U` and minimizes
+  `J̃_b` over `U`.
 * **(Proposition 2)** If `0 ≤ b₁ < b₂` and `u₁, u₂ ∈ U` minimize `J̃_{b₁}` and `J̃_{b₂}` over
   `U`, then `r ∑ k, u₂ k * I k ≤ r ∑ k, u₁ k * I k` and `u₂ ≤ u₁` coordinatewise. If `u₁, u₂ ∈ U`
   both minimize `J̃_b` and the hypotheses of (1) hold, then `u₁ ≤ u₂` or `u₂ ≤ u₁`.
@@ -1085,11 +1090,14 @@ within `[uMin, uMax]` gives another minimizer. In the source's model `κ > 0` an
 every `ū_k > 0`; this gives that hypothesis and the hypothesis of the antitone clause of (3).
 
 Source: I. Kordonis, A.-R. Lagos, G. P. Papavassilopoulos, Dynamic Games and Applications 12
-(2022), 214–236, Equations (1), (6)–(10), Assumption 2, Propositions 1–2 and Corollary 1, for
-their model, in which every `ū_k > 0`. The cases with some `ubar k ≤ 0` and the regularity
-hypotheses on `IfF` and `ubarF`: standard; not stated in the cited source. The `EReal` values of
-`f` and the subdivision form of "piecewise affine with at most `N` pieces": original to this
-formalization. -/
+(2022), 214–236: Equations (1), (6) and (7), Assumption 2 and the remark before Equation (8) for
+the reduction; Equations (9) and (10) and Proposition 1 for (1)–(5), including in (3) that
+`f = ∞` outside `[A_m, A_M]` and that `f` has at most `N` affine pieces; Corollary 1;
+Proposition 2. The cases with some `ubar k ≤ 0`, the hypotheses "`0 < b` or every `ubar k ≠ 0`"
+and "every `ubar k ≥ 0`", and the regularity hypotheses on `IfF` and `ubarF`: not stated in the
+cited source, which takes `κ`, `u_m` and `u_M` positive, so that every `ū_k > 0`. Reading
+"piecewise affine with at most `N` pieces" as a monotone subdivision of `[A_m, A_M]` into
+`p ≤ N` intervals with `f` affine on each: standard. -/
 theorem bestResponse_bangBang_threshold {r uMin uMax : ℝ} {I ubar : Fin N → ℝ} (hr : 0 < r)
     (hu : uMin ≤ uMax) (hI : ∀ k, 0 < I k) :
     -- the reduction of the cost `J_i` to the auxiliary cost
@@ -1151,7 +1159,9 @@ theorem bestResponse_bangBang_threshold {r uMin uMax : ℝ} {I ubar : Fin N → 
       (∀ μ ∈ insert (0 : ℝ) (Finset.univ.image fun k => ubar k / I k),
         auxCost r b I ubar (thresholdAction uMin uMax lam I ubar) ≤
           auxCost r b I ubar (thresholdAction uMin uMax μ I ubar)) →
-      IsMinOn (auxCost r b I ubar) (actionSet uMin uMax) (thresholdAction uMin uMax lam I ubar)) ∧
+      thresholdAction uMin uMax lam I ubar ∈ actionSet uMin uMax ∧
+        IsMinOn (auxCost r b I ubar) (actionSet uMin uMax)
+          (thresholdAction uMin uMax lam I ubar)) ∧
     -- Proposition 2: monotone comparative statics
     (∀ b₁ b₂ (u₁ u₂ : Fin N → ℝ), 0 ≤ b₁ → b₁ < b₂ → u₁ ∈ actionSet uMin uMax →
       u₂ ∈ actionSet uMin uMax → IsMinOn (auxCost r b₁ I ubar) (actionSet uMin uMax) u₁ →
@@ -1250,7 +1260,8 @@ theorem bestResponse_bangBang_threshold {r uMin uMax : ℝ} {I ubar : Fin N → 
   · -- Corollary 1
     intro b hb lam _ hmin
     obtain ⟨lam₀, hlam₀, hopt⟩ := exists_candidate_isMinOn (ubar := ubar) hr hu hI hb
-    exact isMinOn_iff.2 fun v hv => (hmin lam₀ hlam₀).trans (isMinOn_iff.1 hopt v hv)
+    exact ⟨thresholdAction_mem hu lam,
+      isMinOn_iff.2 fun v hv => (hmin lam₀ hlam₀).trans (isMinOn_iff.1 hopt v hv)⟩
   · -- Proposition 2 for `b₁ < b₂`
     intro b₁ b₂ u₁ u₂ hb₁ hb₁₂ hu₁ hu₂ hmin₁ hmin₂
     have hE := exposure_antitone hb₁₂ hu₁ hu₂ hmin₁ hmin₂
