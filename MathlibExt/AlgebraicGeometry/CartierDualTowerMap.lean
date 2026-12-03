@@ -104,16 +104,10 @@ private theorem dualComponent_natural (n m : ℕ) (h : n ≤ m) :
           rw [dualComponent_spec, Category.assoc]
     _ = _ := by rw [Category.assoc, Category.assoc, DG.inclusions]
 
-end MathlibExt.AlgebraicGeometry.PDivisibleCartierGroupMaps
-
-namespace WantedExt.AlgebraicGeometry.PDivisibleCartierGroupMaps
-
-open _root_.CategoryTheory _root_.AlgebraicGeometry
-open MathlibExt.AlgebraicGeometry PDivisibleGroupSchemes PDivisibleCartierTowerModels
-open MathlibExt.AlgebraicGeometry.PDivisibleCartierGroupMaps
-open scoped CategoryTheory.MonObj
-
-/-- The map on Cartier dual towers induced contravariantly by a map of the original groups. -/
+/-- For a prime `p`, a commutative ring `R`, and a map `f : G ⟶ H` of `p`-divisible groups
+over `Spec R`, the chosen Cartier dual towers `DH` and `DG` admit a map from `DH` to `DG`.
+At each level its component is the finite Cartier dual of the component of `f`, transported
+along the specified identifications of both dual levels. -/
 noncomputable def cartierDualTowerMap (p : ℕ) [Fact p.Prime] (R : Type) [CommRing R]
     (G H : PDivisibleGroup (Spec (.of R)) p) (f : PDivisibleGroupMaps.Hom p G H)
     (DG : CartierDualTower p R G) (DH : CartierDualTower p R H) : DualHom p R f DG DH where
@@ -134,4 +128,4 @@ noncomputable def cartierDualTowerMap (p : ℕ) [Fact p.Prime] (R : Type) [CommR
       infer_instance }
   finite := fun n => dualComponent_spec p R f DG DH n
 
-end WantedExt.AlgebraicGeometry.PDivisibleCartierGroupMaps
+end MathlibExt.AlgebraicGeometry.PDivisibleCartierGroupMaps
