@@ -76,6 +76,7 @@
 {"subject": [{"type": "generic", "uri": "../roadmap/Biology/biochemistry/metabolism-and-bioenergetics/lipid-transport-and-ketone-bodies/daily-balance-of-the-bile-salt-pool.md"}], "id": "af_eef230f7199a63cb52fdf811", "extensions": {"org.atlas-wiki": {"kind": "lemma"}}}
 {"subject": [{"type": "generic", "uri": "../roadmap/Biology/biochemistry/metabolism-and-bioenergetics/chemiosmotic-coupling-of-electron-transport-and-atp-synthesis.md"}], "id": "af_6be6d63f8faa35a952bf58ef", "extensions": {"org.autoform": {"not_ready": true}}}
 {"subject": [{"type": "generic", "uri": "../roadmap/Biology/biochemistry/metabolism-and-bioenergetics/cost-of-adding-a-glucosyl-residue-to-glycogen.md"}], "id": "af_8cdd8df690200d66786da980", "extensions": {"org.atlas-wiki": {"kind": "lemma"}}}
+{"subject": [{"type": "generic", "uri": "../roadmap/Biology/biochemistry/metabolism-and-bioenergetics/net-reaction-of-alcoholic-fermentation-of-glucose.md"}], "id": "af_fc295867b0ce9b57ee099b37", "extensions": {"org.atlas-wiki": {"kind": "lemma"}}}
 {"subject": [{"type": "generic", "uri": "../roadmap/Biology/biochemistry/metabolism-and-bioenergetics/net-reaction-of-gluconeogenesis-from-pyruvate.md"}], "id": "af_fe65ab88d5a970b85a20dba3", "extensions": {"org.atlas-wiki": {"kind": "lemma"}}}
 {"subject": [{"type": "generic", "uri": "../roadmap/Biology/biochemistry/metabolism-and-bioenergetics/net-reaction-of-glycolysis.md"}], "id": "af_02e7f913f66036b80f400f16", "extensions": {"org.atlas-wiki": {"kind": "lemma"}}}
 {"subject": [{"type": "generic", "uri": "../roadmap/Biology/biochemistry/metabolism-and-bioenergetics/net-reaction-of-the-citric-acid-cycle.md"}], "id": "af_906036a08818812feae75e38", "extensions": {"org.atlas-wiki": {"kind": "lemma"}}}
@@ -12855,6 +12856,7 @@
 {"subject": [{"type": "generic", "uri": "../roadmap/Biology/physiology/respiration/README.md"}], "id": "af_3175a45655ebda1aa6cf6aa1"}
 {"subject": [{"type": "generic", "uri": "../roadmap/Biology/physiology/respiration/alveolar-gas-equation.md"}], "id": "af_63c1933fe8bae1e59d973f1e", "extensions": {"org.atlas-wiki": {"kind": "theorem"}}}
 {"subject": [{"type": "generic", "uri": "../roadmap/Biology/physiology/respiration/alveolar-ventilation-equation.md"}], "id": "af_f1653eeea2f213b2348dca53", "extensions": {"org.atlas-wiki": {"kind": "lemma"}}}
+{"subject": [{"type": "generic", "uri": "../roadmap/Biology/physiology/respiration/bicarbonate-buffer-of-blood.md"}], "id": "af_44048f0f52724d5e3d959163", "extensions": {"org.atlas-wiki": {"kind": "lemma"}}}
 {"subject": [{"type": "generic", "uri": "../roadmap/Biology/physiology/respiration/bohr-effect.md"}], "id": "af_28720aedb3338e68d722a304", "extensions": {"org.autoform": {"not_ready": true}}}
 {"subject": [{"type": "generic", "uri": "../roadmap/Biology/physiology/respiration/mathematical-respiratory-physiology/README.md"}], "id": "af_19486c0510e2240bb02d564b"}
 {"subject": [{"type": "generic", "uri": "../roadmap/Biology/physiology/respiration/mathematical-respiratory-physiology/acinar-gas-transport/README.md"}], "id": "af_19149e1b0d20e49746883960"}
