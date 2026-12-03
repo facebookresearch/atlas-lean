@@ -16,6 +16,7 @@ Curvature, tangents and global properties of curves and surfaces in Euclidean sp
 - [Optimal paper Möbius band](optimal-paper-m-bius-band/README.md)
 - [Paths on the round unit sphere](round-sphere-paths/README.md)
 - [Plane curves: tangent angles and congruence](plane-curves-tangent-angles-and-congruence/README.md)
+- [Rolling one embedded surface on another](rolling-surfaces/README.md)
 - [Saddle surfaces](saddle-surfaces/README.md)
 - [Smooth embedded surface patches](smooth-embedded-surface-patches/README.md)
 - [Space curves with a tangent line at every point](space-curves-with-a-tangent-line-at-every-point/README.md)
