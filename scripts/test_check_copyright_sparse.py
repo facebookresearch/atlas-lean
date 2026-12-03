@@ -408,10 +408,10 @@ class SparseCopyrightTest(unittest.TestCase):
             self.assertEqual(calls[0], ["git", "--no-lazy-fetch", "version"])
             self.assertEqual(len(calls), 3)
             for argv in calls[1:]:
-                command = argv.index("ls-files") if "ls-files" in argv else argv.index("cat-file")
-                options = argv[:command]
-                self.assertEqual(options[:len(prefix)], prefix, known)
-                self.assertEqual("--no-lazy-fetch" in options, known)
+                listing = "ls-files" in argv
+                options = argv[:argv.index("ls-files" if listing else "cat-file")]
+                expected = prefix if listing else ["git", "--no-lazy-fetch", "--no-replace-objects"]
+                self.assertEqual(options[:len(expected)], expected, (known, listing))
                 for setting in ("core.fsmonitor=false", "core.hooksPath=/dev/null", "protocol.allow=never"):
                     self.assertIn(setting, options)
 
@@ -430,19 +430,27 @@ class SparseCopyrightTest(unittest.TestCase):
         wrapper.chmod(0o755)
         return log
 
-    def test_git_without_no_lazy_fetch_checks_ordinary_and_sparse(self) -> None:
-        self.commit({"A/a.lean": META, "B/b.lean": META})
-        self.hide("B/b.lean")
+    def test_git_without_no_lazy_fetch_checks_an_ordinary_checkout(self) -> None:
+        self.commit({"A/a.lean": META, "B/b.lean": APACHE + "\n" + BODY})
         log = self.use_git_without_no_lazy_fetch()
         done = self.check("--all")
         self.assertEqual(done.returncode, 0, done.stderr)
-        self.assertEqual(done.stdout,
-                         "ok [copyright]: 2 file(s) checked (1 skip-worktree file(s) read from the index).\n")
-        reads = [line for line in log.read_text().splitlines() if "ls-files" in line or "cat-file" in line]
-        self.assertEqual(len(reads), 2)
-        for line in reads:
-            self.assertIn("protocol.allow=never", line)
-            self.assertIn("--no-replace-objects", line)
+        self.assertEqual(done.stdout, "ok [copyright]: 2 file(s) checked.\n")
+        listing = [line for line in log.read_text().splitlines() if "ls-files" in line]
+        self.assertEqual(len(listing), 1)
+        self.assertIn("protocol.allow=never", listing[0])
+        self.assertIn("--no-replace-objects", listing[0])
+        self.assertNotIn("cat-file", log.read_text())
+
+    def test_git_without_no_lazy_fetch_fails_left_out_files(self) -> None:
+        self.commit({"A/a.lean": META, "B/b.lean": META})
+        self.hide("B/b.lean")
+        self.use_git_without_no_lazy_fetch()
+        done = self.check("--all")
+        self.assertEqual(done.returncode, 1)
+        self.assertIn("B/b.lean: skip-worktree file absent from the working tree; "
+                      "its index entry could not be read as UTF-8 text\n", done.stderr)
+        self.assertIn("note [copyright]: 2 file(s) listed (1 could not be read from the index).", done.stderr)
 
     def test_git_without_no_lazy_fetch_still_fails_a_missing_object(self) -> None:
         self.commit({"A/a.lean": META})

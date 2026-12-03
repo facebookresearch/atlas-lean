@@ -50,8 +50,10 @@ def problem(text: str) -> str | None:
 
 
 # How --all reads the index and its blobs: locally only, with no replacement objects, no hooks, no
-# fsmonitor, and no transport (protocol.allow=never), so a lazy fetch of a missing object fails
-# instead of fetching, whatever the Git version. Where Git has --no-lazy-fetch, it is used too.
+# fsmonitor and no transport (protocol.allow=never). Listing the index reads no object in an
+# ordinary checkout, so it adds --no-lazy-fetch only if Git knows it; expanding a sparse index
+# without it can only fail, since no transport is allowed. Reading blobs always passes
+# --no-lazy-fetch: a Git without it fails those reads, and their files fail.
 GIT = ["git", "--no-replace-objects", "-c", "core.fsmonitor=false", "-c", "core.hooksPath=/dev/null",
        "-c", "protocol.allow=never"]
 _reader: list[str] = []
@@ -183,7 +185,7 @@ def read_blobs(oids: list[str]) -> dict[str, bytes | None]:
     """The content of each blob, or None when it is missing or not a blob. No object is fetched."""
     if not oids:
         return {}
-    done = subprocess.run(git_reader() + ["cat-file", "--batch"],
+    done = subprocess.run(GIT[:1] + ["--no-lazy-fetch"] + GIT[1:] + ["cat-file", "--batch"],
                           input="".join(oid + "\n" for oid in oids).encode(), capture_output=True)
     if done.returncode:
         return dict.fromkeys(oids)
