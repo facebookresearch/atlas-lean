@@ -36,24 +36,40 @@ private abbrev A := Polynomial k
 private abbrev B := ULift.{1} A
 private abbrev N := ULift.{2} A
 
-private instance groundModule : Module k N :=
+private instance groundModule : Module (ZMod 6) (ULift.{2} (Polynomial (ZMod 6))) :=
   inferInstanceAs (Module (ZMod 6) (ULift.{2} (Polynomial (ZMod 6))))
 
-private instance : Module B N :=
-  Module.compHom N (ULift.ringEquiv : B ≃+* A).toRingHom
+private instance targetModule :
+    Module (ULift.{1} (Polynomial (ZMod 6))) (ULift.{2} (Polynomial (ZMod 6))) :=
+  ULift.module (R := Polynomial (ZMod 6)) (M := ULift.{2} (Polynomial (ZMod 6)))
 
-private instance : SMulCommClass k B N where
-  smul_comm r b n := by
-    apply ULift.ext
-    change r • (b.down * n.down) = b.down * (r • n.down)
-    simp only [Algebra.smul_def]
-    ring
+private def targetSmulCommClass : SMulCommClass k B N := by
+  letI : Module k N := groundModule
+  letI : Module B N := targetModule
+  refine ⟨?_⟩
+  intro r b n
+  apply ULift.ext
+  change r • (b.down * n.down) = b.down * (r • n.down)
+  simp only [Algebra.smul_def]
+  ring
 
-private instance : IsScalarTower k B N where
-  smul_assoc r b n := by
-    apply ULift.ext
-    change (r • b.down) * n.down = r • (b.down * n.down)
-    simp only [Algebra.smul_def, mul_assoc]
+private def targetScalarTower : IsScalarTower k B N := by
+  letI : Module k N := groundModule
+  letI : Module B N := targetModule
+  refine ⟨?_⟩
+  intro r b n
+  apply ULift.ext
+  change (r • b.down) * n.down = r • (b.down * n.down)
+  simp only [Algebra.smul_def, mul_assoc]
+
+private def targetGroundSmulCommClass : SMulCommClass B k N := by
+  letI : Module k N := groundModule
+  letI : Module B N := targetModule
+  letI : SMulCommClass k B N := targetSmulCommClass
+  exact SMulCommClass.symm k B N
+
+attribute [local instance] groundModule targetModule
+  targetSmulCommClass targetScalarTower targetGroundSmulCommClass
 
 private def g : A →ₐ[k] B := (ULift.algEquiv : B ≃ₐ[k] A).symm.toAlgHom
 private def h : B →ₐ[k] A := (ULift.algEquiv : B ≃ₐ[k] A).toAlgHom
@@ -103,21 +119,23 @@ private lemma baseRead_word (m a : A) :
     exteriorPower.oneEquiv_ιMulti, Derivation.liftKaehlerDifferential_comp_D,
     smul_eq_mul]
 
-private def read : N ⊗[B] (⋀[B]^1 (KaehlerDifferential k B)) →ₗ[k] A :=
-  (baseRead.restrictScalars k).comp
+private def read : N ⊗[B] (⋀[B]^1 (KaehlerDifferential k B)) →ₗ[k] A := by
+  exact (baseRead.restrictScalars k).comp
     (coefficientFormAlgebraLinearMap h back backCompatible 1)
 
 private abbrev word : A ⊗[k] TensorPower k 1 A :=
   (1 : A) ⊗ₜ[k] PiTensorProduct.tprod k (fun _ : Fin 1 => (Polynomial.X : A))
 
-private def forwardImage : N ⊗[B] (⋀[B]^1 (KaehlerDifferential k B)) :=
-  coefficientFormAlgebraLinearMap g f compatible 1 (coefficientFormProjection k A A 1 word)
+private def forwardImage : N ⊗[B] (⋀[B]^1 (KaehlerDifferential k B)) := by
+  exact coefficientFormAlgebraLinearMap g f compatible 1
+    (coefficientFormProjection k A A 1 word)
 
-private def image : N ⊗[B] (⋀[B]^1 (KaehlerDifferential k B)) :=
-  coefficientFormProjection k B N 1
+private def image : N ⊗[B] (⋀[B]^1 (KaehlerDifferential k B)) := by
+  exact coefficientFormProjection k B N 1
     (ModuleCat.Algebra.Hochschild.linearMap g.toNonUnitalAlgHom f 1 word)
 
 private lemma square : forwardImage = image := by
+  dsimp only [forwardImage, image]
   simpa only [LinearMap.comp_apply] using
     LinearMap.congr_fun (coefficientFormProjection_algebra g f compatible 1) word
 
@@ -141,6 +159,7 @@ example :
   have bad := congrArg read hz
   simp only [hv, map_zero] at bad
   have hc := congrArg (fun a : A => a.coeff 0) bad
-  norm_num at hc
+  have hbad : (2 : ZMod 6) = 0 := by simpa using hc
+  exact (by decide : (2 : ZMod 6) ≠ 0) hbad
 
 end DifferentialFormAlgebraIndependentWorldTests

@@ -57,15 +57,10 @@ def fullQuotientFunctor : Over B ⥤ ChainComplex (ModuleCat.{max u v w} k) ℕ 
       𝟙 (positiveQuotient k P.left M)
     exact chainMap_id k
   map_comp {P Q S} f g := by
-    apply HomologicalComplex.hom_ext
-    intro n
-    apply ModuleCat.hom_ext
-    change quotientLinearMap k (g.left.hom.comp f.left.hom) (LinearMap.id : M →ₗ[k] M) n =
-      (quotientLinearMap k g.left.hom (LinearMap.id : M →ₗ[k] M) n).comp
-        (quotientLinearMap k f.left.hom (LinearMap.id : M →ₗ[k] M) n)
-    exact (by simpa only [LinearMap.id_comp] using
-      (quotientLinearMap_comp k f.left.hom g.left.hom (LinearMap.id : M →ₗ[k] M)
-        (LinearMap.id : M →ₗ[k] M) n).symm)
+    have hComp := chainMap_comp k f.left.hom g.left.hom
+      (LinearMap.id : M →ₗ[k] M) (LinearMap.id : M →ₗ[k] M)
+      (coefficientCompatibility k B M f) (coefficientCompatibility k B M g)
+    simpa only [LinearMap.id_comp] using hComp.symm
 
 /-- The natural full proper-shuffle quotient projection.
 
@@ -106,28 +101,28 @@ Restrict the coefficient Hochschild chain functor along `n ↦ n+1`, so its disp
 is full Hochschild degree `n+1`. -/
 def positiveHochschildFunctor : Over B ⥤ ChainComplex (ModuleCat.{max u v w} k) ℕ :=
   AugmentedCoefficients.functor k B M ⋙
-    ComplexShape.positiveNatEmbedding.restrictionFunctor (ModuleCat.{max u v w} k)
+    ChainComplex.kernelTailEmbedding.restrictionFunctor (ModuleCat.{max u v w} k)
 
 /-- The positive-index proper-shuffle quotient functor.
 
 Restrict the full proper-shuffle quotient functor along the same embedding `n ↦ n+1`. -/
 def positiveQuotientFunctor : Over B ⥤ ChainComplex (ModuleCat.{max u v w} k) ℕ :=
   fullQuotientFunctor k B M ⋙
-    ComplexShape.positiveNatEmbedding.restrictionFunctor (ModuleCat.{max u v w} k)
+    ChainComplex.kernelTailEmbedding.restrictionFunctor (ModuleCat.{max u v w} k)
 
 /-- The natural quotient projection after positive-index restriction.
 
 Restrict the full proper-shuffle projection degreewise along `n ↦ n+1`. -/
 def positiveProjectionNat : positiveHochschildFunctor k B M ⟶ positiveQuotientFunctor k B M :=
   Functor.whiskerRight (fullProjectionNat k B M)
-    (ComplexShape.positiveNatEmbedding.restrictionFunctor (ModuleCat.{max u v w} k))
+    (ChainComplex.kernelTailEmbedding.restrictionFunctor (ModuleCat.{max u v w} k))
 
 /-- The natural Eulerian section after positive-index restriction.
 
 Restrict the full Eulerian section degreewise along `n ↦ n+1`. -/
 def positiveSectionNat : positiveQuotientFunctor k B M ⟶ positiveHochschildFunctor k B M :=
   Functor.whiskerRight (fullSectionNat k B M)
-    (ComplexShape.positiveNatEmbedding.restrictionFunctor (ModuleCat.{max u v w} k))
+    (ChainComplex.kernelTailEmbedding.restrictionFunctor (ModuleCat.{max u v w} k))
 
 /-- The positive proper-shuffle functor as a positive Hochschild retract.
 
@@ -138,7 +133,7 @@ def positiveFunctorRetract :
   (fullFunctorRetract k B M).map
     ((CategoryTheory.Functor.whiskeringRight (Over B)
       (ChainComplex (ModuleCat.{max u v w} k) ℕ) (ChainComplex (ModuleCat.{max u v w} k) ℕ)).obj
-        (ComplexShape.positiveNatEmbedding.restrictionFunctor (ModuleCat.{max u v w} k)))
+        (ChainComplex.kernelTailEmbedding.restrictionFunctor (ModuleCat.{max u v w} k)))
 
 /-- The terminal algebra in an augmented proper-shuffle diagram.
 
