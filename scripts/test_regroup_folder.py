@@ -1996,7 +1996,7 @@ class LinksSignalsAndLedger(unittest.TestCase):
                     fixture.git("config", "branch.main.merge", "refs/heads/main")
                     self.assertEqual(fixture.git("rev-parse", "--symbolic-full-name", "@{upstream}").strip(),
                                      "refs/remotes/upstream/main")
-                    said = f"--fragment {name}: a fragment @{{upstream}} (upstream/main) has, published"
+                    said = f"--fragment {name}: a fragment upstream/main has, published"
                 before = self.snapshot(fixture)
                 for extra in (("--plan-only",), ("--dry-run",), (), ("--whole-vault",)):
                     result = fixture.tool("nest", "Algebra/groups/big-topic", "first-2.md", "--title", "Other",
@@ -2502,6 +2502,130 @@ class LinksSignalsAndLedger(unittest.TestCase):
                         check = subprocess.run([sys.executable, "scripts/card_moves.py", "check", "--base", published],
                                                cwd=fixture.root, capture_output=True, text=True)
                         self.assertEqual(check.returncode, 0, check.stdout + check.stderr)
+
+    def test_a_pull_request_s_own_pushed_branch_is_no_publication(self) -> None:
+        # The independent review's case: the topic branch tracks origin/topic; the first regroup is committed and
+        # pushed there, not on main. A second default run refuses (one fragment per pull request); with --fragment it
+        # adds to the pushed fragment, and card_moves.py check --base origin/main passes.
+        for extra in ((), ("--whole-vault",)):
+            with self.subTest(extra=extra):
+                fixture = Fixture(self)
+                old = fixture.base
+                fixture.git("checkout", "-q", "-b", "topic")
+                fixture.git("config", "remote.origin.url", str(fixture.root))
+                fixture.git("config", "remote.origin.fetch", "+refs/heads/*:refs/remotes/origin/*")
+                one = fixture.tool(*NEST, *extra)
+                self.assertEqual(one.returncode, 0, one.stdout + one.stderr)
+                fragment = next((fixture.root / "scripts/card-moves.d").iterdir())
+                pushed = fixture.commit("first regroup")
+                fixture.git("update-ref", "refs/remotes/origin/main", old)
+                fixture.git("update-ref", "refs/remotes/origin/topic", pushed)
+                fixture.git("branch", "--set-upstream-to", "origin/topic", "topic")
+                self.assertEqual(fixture.git("rev-parse", "--symbolic-full-name", "@{upstream}").strip(),
+                                 "refs/remotes/origin/topic")
+                second = ("nest", "Algebra/groups/big-topic", "first-2.md", "first-3.md", "--title", "Other", *extra)
+                before = self.snapshot(fixture)
+                refused = fixture.tool(*second)
+                self.assertEqual(refused.returncode, 1, refused.stdout + refused.stderr)
+                self.assertIn(f"the branch already has fragments that origin/main lacks: "
+                              f"scripts/card-moves.d/{fragment.name}.", refused.stderr)
+                self.assertEqual(self.snapshot(fixture), before)
+                two = fixture.tool(*second, "--fragment", fragment.name)
+                self.assertEqual(two.returncode, 0, two.stdout + two.stderr)
+                self.assertIn(f"ledger: the rows go to the fragment named by --fragment, "
+                              f"scripts/card-moves.d/{fragment.name},", two.stdout)
+                self.assertEqual(len(list(fragment.parent.iterdir())), 1)
+                self.assertEqual(len(fragment.read_text().splitlines()), 3)
+                check = subprocess.run([sys.executable, "scripts/card_moves.py", "check", "--base", "origin/main"],
+                                       cwd=fixture.root, capture_output=True, text=True)
+                self.assertEqual(check.returncode, 0, check.stdout + check.stderr)
+
+    def test_a_fork_s_upstream_main_is_still_a_publication(self) -> None:
+        # A fork: the branch tracks upstream/main (a main branch of another remote); origin/main is the fork's own,
+        # behind. A fragment upstream/main published, merged into the branch, is never the branch's: a default run
+        # writes a new fragment beside it, and --fragment naming it is refused. Likewise when only --base is taken
+        # from upstream (upstream/main~1) and the branch tracks a topic of origin.
+        for tracking in ("upstream/main", "origin/topic"):
+            with self.subTest(tracking=tracking):
+                fixture = Fixture(self)
+                old = fixture.base
+                name, text, upstream = self.upstream_with_a_fragment(fixture)
+                fixture.git("update-ref", "refs/remotes/origin/main", old)
+                fixture.git("remote", "add", "upstream", str(fixture.root))
+                fixture.git("config", "remote.origin.url", str(fixture.root))
+                fixture.git("config", "remote.origin.fetch", "+refs/heads/*:refs/remotes/origin/*")
+                fixture.git("merge", "--no-ff", "-q", "-m", "update with upstream main", "upstream/main")
+                if tracking == "origin/topic":
+                    fixture.git("update-ref", "refs/remotes/origin/topic", fixture.git("rev-parse", "HEAD").strip())
+                fixture.git("branch", "--set-upstream-to", tracking, "main")
+                base = ("--base", "upstream/main~1") if tracking == "origin/topic" else ("--base", old)
+                result = fixture.tool(*NEST, *base)
+                self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+                self.assertIn("ledger: the rows go to a new fragment", result.stdout)
+                self.assertEqual(fixture.read(f"scripts/card-moves.d/{name}"), text)
+                self.assertEqual(len(list((fixture.root / "scripts/card-moves.d").iterdir())), 2)
+                fixture.git("checkout", "-q", "--", ".")
+                fixture.git("clean", "-q", "-fd")
+                named = fixture.tool("nest", "Algebra/groups/big-topic", "first-2.md", "--title", "Other", "--plan-only",
+                                     *base, "--fragment", name)
+                self.assertEqual(named.returncode, 1, named.stdout + named.stderr)
+                self.assertIn(f"--fragment {name}: a fragment upstream/main has, published", named.stderr)
+
+    def test_a_second_regroup_on_a_pushed_pull_request_names_its_fragment(self) -> None:
+        # The independent review's fixture (topic-upstream.py): topic tracks origin/topic, the first regroup committed
+        # and pushed there, origin/main unchanged. A follow-up regroup, independent of the first or nested inside its
+        # new folder, is refused by default and plans with --fragment; the fragment keeps its bytes and the check
+        # against main passes.
+        for follow in (("nest", "Algebra/groups/big-topic", "first-3.md", "--title", "Other"),
+                       ("nest", "Algebra/groups/big-topic/nested", "first-1.md", "--title", "Deeper")):
+            with self.subTest(follow=follow):
+                fixture = Fixture(self)
+                main = fixture.base
+                fixture.git("switch", "-qc", "topic")
+                made = fixture.tool(*NEST)
+                self.assertEqual(made.returncode, 0, made.stderr)
+                fragment = next((fixture.root / "scripts/card-moves.d").glob("*.jsonl"))
+                before = fragment.read_bytes()
+                fixture.git("add", "-A")
+                fixture.git("commit", "-qm", "first regroup on PR")
+                fixture.git("remote", "add", "origin", str(fixture.root))
+                fixture.git("update-ref", "refs/remotes/origin/topic", fixture.git("rev-parse", "HEAD").strip())
+                fixture.git("branch", "--set-upstream-to", "origin/topic", "topic")
+                self.assertEqual(fixture.git("rev-parse", "origin/main").strip(), main)
+                named = fixture.tool(*follow, "--fragment", fragment.name, "--plan-only")
+                self.assertEqual(named.returncode, 0, named.stdout + named.stderr)
+                self.assertIn(f"the fragment named by --fragment, scripts/card-moves.d/{fragment.name},", named.stdout)
+                plan = fixture.tool(*follow, "--plan-only")
+                self.assertEqual(plan.returncode, 1, plan.stdout + plan.stderr)
+                self.assertIn(f"lacks: scripts/card-moves.d/{fragment.name}.", plan.stderr)
+                apply = fixture.tool(*follow)
+                self.assertEqual(apply.returncode, 1, apply.stdout + apply.stderr)
+                self.assertEqual(len(list(fragment.parent.glob("*.jsonl"))), 1)
+                self.assertEqual(fragment.read_bytes(), before)
+                check = subprocess.run([sys.executable, "scripts/card_moves.py", "check", "--base", main],
+                                       cwd=fixture.root, capture_output=True, text=True)
+                self.assertEqual(check.returncode, 0, check.stdout + check.stderr)
+
+    def test_an_unreadable_upstream_main_refuses_by_default_and_named(self) -> None:
+        # The independent review's fixture (topic-upstream.py): the branch tracks upstream/main, whose commit object
+        # is held away while the ref stays; its fragment is staged. The default plan and a named apply both refuse,
+        # naming upstream/main; the staged bytes stay.
+        fixture = Fixture(self)
+        base = fixture.base
+        name, text, tip = self.upstream_with_a_fragment(fixture)
+        fixture.git("update-ref", "refs/remotes/origin/main", base)
+        fixture.git("remote", "add", "upstream", str(fixture.root))
+        fixture.git("branch", "--set-upstream-to", "upstream/main", "main")
+        fixture.git("checkout", "upstream/main", "--", f"scripts/card-moves.d/{name}")
+        held = fixture.root / ".git" / "objects" / tip[:2] / tip[2:]
+        held.rename(held.with_suffix(".held"))
+        self.addCleanup(lambda: held.with_suffix(".held").rename(held))
+        for extra in (("--plan-only",), ("--fragment", name)):
+            with self.subTest(extra=extra):
+                result = fixture.tool(*NEST, "--base", base, *extra)
+                self.assertEqual(result.returncode, 1, result.stdout + result.stderr)
+                self.assertIn(f"upstream/main ({tip[:12]}): its commit cannot be read from Git", result.stderr)
+                self.assertEqual(fixture.read(f"scripts/card-moves.d/{name}"), text)
 
     def test_a_module_folder_up_to_120_entries_is_not_warned_about(self) -> None:
         fixture = Fixture(self)
