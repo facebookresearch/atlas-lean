@@ -34,8 +34,9 @@ schemes and rules. No TWJ⁺ relational laws are assumed. -/
 public theorem_wanted basic_complete :
     classLogic.{0} (fun _ => True) ⊆ {a | BasicDerives a}
 
-/-- The last three extensions in the positive hierarchy each separate theorem sets.
-The non-strict inclusions are `system_inclusions`. -/
+/-- The theorem sets satisfy the strict chain `C⁺ ⊊ T⁺ ⊊ E⁺ ⊊ R⁺`: at each of the three
+steps every theorem of the smaller calculus belongs to the larger, and at least one formula
+of the larger calculus does not belong to the smaller. -/
 public theorem_wanted properExtensions : System.c.logic ⊂ System.t.logic ∧
     System.t.logic ⊂ System.e.logic ∧ System.e.logic ⊂ System.r.logic
 
