@@ -613,4 +613,225 @@ lemma exchAct_keep {v u : ℕ} (h : v + u < n) (hv : 0 < v) (hu : 0 < u) :
       show ¬ (v + (n - v - u) < v) by omega, show ¬ (v + (n - v - u) < v + (n - v - u)) by omega,
       ite_true, ite_false]
 
+
+/-! ### Counting the actions with two cuts -/
+
+omit [NeZero n] in
+lemma eq_of_pair_eq_pair {a b c d : ℕ} (hab : a ≤ b) (hcd : c ≤ d)
+    (h : ({a, b} : Multiset ℕ) = {c, d}) : a = c ∧ b = d := by
+  have h' : (([a, b] : List ℕ) : Multiset ℕ) = (([c, d] : List ℕ) : Multiset ℕ) := h
+  have := List.Perm.eq_of_pairwise' (r := (· ≤ ·)) (List.pairwise_pair.2 hab)
+    (List.pairwise_pair.2 hcd) (Multiset.coe_eq_coe.1 h')
+  simpa using this
+
+lemma actionOf_inversion_compl {ℓ : ℕ} (hℓ : 0 < ℓ) (hℓn : ℓ < n) :
+    actionOf (inversion 0 ℓ hℓn.le) = actionOf (inversion 0 (n - ℓ) (by omega)) := by
+  have h' : n - ℓ ≤ n := by omega
+  have e := actionOf_segPerm (ℓ : ZMod n) (x := n - ℓ) (p := 0) (y := 0) (fx := true)
+    (fy := false) (by omega)
+  refine Eq.trans ?_ e
+  apply actionOf_eq_of_genome_eq
+  refine genome_eq_of_genomeCuts_eq ?_ ?_
+  · change cuts (inversion 0 ℓ hℓn.le).1 = cuts (inversion (ℓ : ZMod n) (n - ℓ) h').1
+    rw [cuts_inversion _ _ hℓ hℓn, cuts_inversion _ _ (by omega) (by omega)]
+    have e1 : (ℓ : ZMod n) + ((n - ℓ - 1 : ℕ) : ZMod n) = 0 - 1 := by
+      rw [← Nat.cast_add, show ℓ + (n - ℓ - 1) = n - 1 by omega, natCast_pred_eq_neg_one,
+        zero_sub]
+    have e2 : (ℓ : ZMod n) - 1 = 0 + ((ℓ - 1 : ℕ) : ZMod n) := by
+      rw [zero_add, Nat.cast_sub hℓ, Nat.cast_one]
+    rw [e1, e2, Finset.pair_comm]
+  · change allCut (cuts (inversion 0 ℓ hℓn.le).1).card = 1
+    rw [card_cuts_inversion _ _ hℓ hℓn, allCut_two]
+
+lemma card_cutCount_eq_two : Nat.card {a : Action n // a.cutCount = 2} = n / 2 := by
+  classical
+  have hn := NeZero.pos n
+  let f : Finset.Icc 1 (n / 2) → {a : Action n // a.cutCount = 2} := fun ℓ =>
+    ⟨actionOf (inversion 0 ℓ.1 (by have := Finset.mem_Icc.1 ℓ.2; omega)), by
+      have := Finset.mem_Icc.1 ℓ.2
+      rw [cutCount_actionOf]
+      exact card_cuts_inversion _ _ (by omega) (by omega)⟩
+  have hf : Function.Bijective f := by
+    constructor
+    · rintro ⟨ℓ, hℓ⟩ ⟨ℓ', hℓ'⟩ he
+      have h1 := Finset.mem_Icc.1 hℓ
+      have h2 := Finset.mem_Icc.1 hℓ'
+      have hd := congrArg (fun a : {a : Action n // a.cutCount = 2} => a.1.data.map Prod.fst) he
+      simp only [f, data_actionOf] at hd
+      rw [actionData_inversion (by omega) (by omega),
+        actionData_inversion (by omega) (by omega)] at hd
+      simp only [Multiset.insert_eq_cons, Multiset.map_cons, Multiset.map_singleton] at hd
+      exact Subtype.ext (eq_of_pair_eq_pair (by omega) (by omega) hd).1
+    · rintro ⟨a, ha⟩
+      obtain ⟨α, rfl⟩ : ∃ α, actionOf α = a := ⟨a.out, DoubleCoset.out_eq' a⟩
+      rw [cutCount_actionOf] at ha
+      obtain ⟨s, ℓ, h, hℓ, hℓn, hq⟩ := (card_cuts_eq_two_iff α).1 ha
+      have e : actionOf α = actionOf (inversion 0 ℓ hℓn.le) :=
+        (actionOf_eq_of_genome_eq hq).trans (actionOf_segPerm s (by omega))
+      by_cases hle : ℓ ≤ n / 2
+      · exact ⟨⟨ℓ, Finset.mem_Icc.2 ⟨hℓ, hle⟩⟩, Subtype.ext e.symm⟩
+      · refine ⟨⟨n - ℓ, Finset.mem_Icc.2 ⟨by omega, by omega⟩⟩, Subtype.ext ?_⟩
+        exact ((actionOf_inversion_compl hℓ hℓn).symm.trans e.symm)
+  rw [← Nat.card_congr (Equiv.ofBijective f hf), Nat.card_eq_fintype_card, Fintype.card_coe,
+    Nat.card_Icc, Nat.add_sub_cancel]
+
+/-! ### Counting the actions with three cuts -/
+
+-- The partitions `x ≤ y ≤ z` of `n` into three positive parts, by `(x, y)`.
+def pureParts (n : ℕ) : Finset (ℕ × ℕ) :=
+  (range n ×ˢ range n).filter fun q => 0 < q.1 ∧ q.1 ≤ q.2 ∧ q.2 ≤ n - q.1 - q.2
+
+-- The positive parts `v, u, w` of `n` with `u ≤ w`, by `(v, u)`.
+def oddParts (n : ℕ) : Finset (ℕ × ℕ) :=
+  (range n ×ˢ range n).filter fun q => 0 < q.1 ∧ 0 < q.2 ∧ q.2 ≤ n - q.1 - q.2
+
+omit [NeZero n] in
+lemma mem_pureParts {x y : ℕ} :
+    (x, y) ∈ pureParts n ↔ 0 < x ∧ x ≤ y ∧ y ≤ n - x - y := by
+  simp only [pureParts, Finset.mem_filter, Finset.mem_product, Finset.mem_range]
+  constructor
+  · exact fun h => h.2
+  · intro h; exact ⟨⟨by omega, by omega⟩, h⟩
+
+omit [NeZero n] in
+lemma mem_oddParts {v u : ℕ} :
+    (v, u) ∈ oddParts n ↔ 0 < v ∧ 0 < u ∧ u ≤ n - v - u := by
+  simp only [oddParts, Finset.mem_filter, Finset.mem_product, Finset.mem_range]
+  constructor
+  · exact fun h => h.2
+  · intro h; exact ⟨⟨by omega, by omega⟩, h⟩
+
+lemma cutCount_exchAct {x y : ℕ} {fx fy : Bool} (h : x + y < n) (hx : 0 < x) (hy : 0 < y)
+    (hf : ¬(fx = true ∧ fy = true)) : (exchAct x y fx fy : Action n).cutCount = 3 := by
+  rw [exchAct_eq h, cutCount_actionOf, cuts_exch h hx hy hf, card_cut3 h hx hy]
+
+lemma exists_pureParts {x y : ℕ} (h : x + y < n) (hx : 0 < x) (hy : 0 < y) :
+    ∃ q ∈ pureParts n, (exchAct x y false false : Action n) = exchAct q.1 q.2 false false := by
+  have r1 := exchAct_rotate h hx hy
+  have r2 := exchAct_rotate (n := n) (x := y) (y := n - x - y) (by omega) hy (by omega)
+  rw [show n - y - (n - x - y) = x by omega] at r2
+  have s1 := exchAct_swap h hx hy
+  have s2 := exchAct_swap (n := n) (x := y) (y := n - x - y) (by omega) hy (by omega)
+  have s3 := exchAct_swap (n := n) (x := n - x - y) (y := x) (by omega) (by omega) hx
+  by_cases hxy : x ≤ y <;> by_cases hyz : y ≤ n - x - y <;> by_cases hxz : x ≤ n - x - y
+  · exact ⟨(x, y), mem_pureParts.2 ⟨hx, hxy, hyz⟩, rfl⟩
+  · omega
+  · exact ⟨(x, n - x - y), mem_pureParts.2 ⟨hx, hxz, by omega⟩, r1.trans (r2.trans s3)⟩
+  · exact ⟨(n - x - y, x), mem_pureParts.2 ⟨by omega, by omega, by omega⟩, r1.trans r2⟩
+  · exact ⟨(y, x), mem_pureParts.2 ⟨hy, by omega, by omega⟩, s1⟩
+  · exact ⟨(y, n - x - y), mem_pureParts.2 ⟨hy, hyz, by omega⟩, r1⟩
+  · omega
+  · exact ⟨(n - x - y, y), mem_pureParts.2 ⟨by omega, by omega, by omega⟩, r1.trans s2⟩
+
+lemma exists_oddParts {v u : ℕ} (h : v + u < n) (hv : 0 < v) (hu : 0 < u) :
+    ∃ q ∈ oddParts n, (exchAct v u true false : Action n) = exchAct q.1 q.2 true false := by
+  by_cases huw : u ≤ n - v - u
+  · exact ⟨(v, u), mem_oddParts.2 ⟨hv, hu, huw⟩, rfl⟩
+  · exact ⟨(v, n - v - u), mem_oddParts.2 ⟨hv, by omega, by omega⟩, exchAct_keep h hv hu⟩
+
+lemma data_exchAct {x y : ℕ} {fx fy : Bool} (h : x + y < n) (hx : 0 < x) (hy : 0 < y)
+    (hf : ¬(fx = true ∧ fy = true)) :
+    (exchAct x y fx fy : Action n).data =
+      {(x, false), (x + y, xor fx fy), (n - x, fy), (y, false), (n - x - y, false),
+        (n - y, fx)} := by
+  rw [exchAct_eq h, data_actionOf, actionData_exch h hx hy hf]
+
+omit [NeZero n] in
+lemma pure_lengths_inj {x y x' y' : ℕ} (hP : 0 < x ∧ x ≤ y ∧ y ≤ n - x - y)
+    (hP' : 0 < x' ∧ x' ≤ y' ∧ y' ≤ n - x' - y')
+    (h : ({x, x + y, n - x, y, n - x - y, n - y} : Multiset ℕ) =
+      {x', x' + y', n - x', y', n - x' - y', n - y'}) : x = x' ∧ y = y' := by
+  have hx : x = x' := by
+    have h1 : x ∈ ({x', x' + y', n - x', y', n - x' - y', n - y'} : Multiset ℕ) := by
+      rw [← h]; simp
+    have h2 : x' ∈ ({x, x + y, n - x, y, n - x - y, n - y} : Multiset ℕ) := by
+      rw [h]; simp
+    simp only [Multiset.insert_eq_cons, Multiset.mem_cons, Multiset.mem_singleton] at h1 h2
+    omega
+  subst hx
+  have h' : ({x + y, n - x, y, n - x - y, n - y} : Multiset ℕ) =
+      {x + y', n - x, y', n - x - y', n - y'} := by
+    simpa only [Multiset.insert_eq_cons, Multiset.cons_inj_right] using h
+  have h1 : y ∈ ({x + y', n - x, y', n - x - y', n - y'} : Multiset ℕ) := by
+    rw [← h']; simp
+  have h2 : y' ∈ ({x + y, n - x, y, n - x - y, n - y} : Multiset ℕ) := by
+    rw [h']; simp
+  simp only [Multiset.insert_eq_cons, Multiset.mem_cons, Multiset.mem_singleton] at h1 h2
+  exact ⟨rfl, by omega⟩
+
+lemma card_cutCount_eq_three_aux :
+    Nat.card {a : Action n // a.cutCount = 3} = (pureParts n).card + (oddParts n).card := by
+  classical
+  let f : pureParts n ⊕ oddParts n → {a : Action n // a.cutCount = 3} := fun q =>
+    match q with
+    | .inl ⟨⟨x, y⟩, hq⟩ => ⟨exchAct x y false false, by
+        obtain ⟨h1, h2, h3⟩ := mem_pureParts.1 hq
+        exact cutCount_exchAct (by omega) h1 (by omega) (by simp)⟩
+    | .inr ⟨⟨v, u⟩, hq⟩ => ⟨exchAct v u true false, by
+        obtain ⟨h1, h2, h3⟩ := mem_oddParts.1 hq
+        exact cutCount_exchAct (by omega) h1 h2 (by simp)⟩
+  have hf : Function.Bijective f := by
+    constructor
+    · rintro (⟨⟨x, y⟩, hq⟩ | ⟨⟨x, y⟩, hq⟩) (⟨⟨x', y'⟩, hq'⟩ | ⟨⟨x', y'⟩, hq'⟩) he <;>
+        have hd := congrArg (fun a : {a : Action n // a.cutCount = 3} => a.1.data) he
+      · obtain ⟨h1, h2, h3⟩ := mem_pureParts.1 hq
+        obtain ⟨h1', h2', h3'⟩ := mem_pureParts.1 hq'
+        simp only [f] at hd
+        rw [data_exchAct (by omega) h1 (by omega) (by simp),
+          data_exchAct (by omega) h1' (by omega) (by simp)] at hd
+        have hm := congrArg (Multiset.map Prod.fst) hd
+        simp only [Multiset.insert_eq_cons, Multiset.map_cons, Multiset.map_singleton] at hm
+        obtain ⟨rfl, rfl⟩ := pure_lengths_inj ⟨h1, h2, h3⟩ ⟨h1', h2', h3'⟩ (by
+          simpa only [Multiset.insert_eq_cons] using hm)
+        rfl
+      · obtain ⟨h1, h2, h3⟩ := mem_pureParts.1 hq
+        obtain ⟨h1', h2', h3'⟩ := mem_oddParts.1 hq'
+        simp only [f] at hd
+        rw [data_exchAct (by omega) h1 (by omega) (by simp),
+          data_exchAct (by omega) h1' h2' (by simp)] at hd
+        have hm := congrArg (fun M : Multiset (ℕ × Bool) =>
+          (M.filter fun e => e.2 = true).card) hd
+        simp [Multiset.filter_cons, Multiset.filter_singleton] at hm
+      · obtain ⟨h1, h2, h3⟩ := mem_oddParts.1 hq
+        obtain ⟨h1', h2', h3'⟩ := mem_pureParts.1 hq'
+        simp only [f] at hd
+        rw [data_exchAct (by omega) h1 h2 (by simp),
+          data_exchAct (by omega) h1' (by omega) (by simp)] at hd
+        have hm := congrArg (fun M : Multiset (ℕ × Bool) =>
+          (M.filter fun e => e.2 = true).card) hd
+        simp [Multiset.filter_cons, Multiset.filter_singleton] at hm
+      · obtain ⟨h1, h2, h3⟩ := mem_oddParts.1 hq
+        obtain ⟨h1', h2', h3'⟩ := mem_oddParts.1 hq'
+        simp only [f] at hd
+        rw [data_exchAct (by omega) h1 h2 (by simp),
+          data_exchAct (by omega) h1' h2' (by simp)] at hd
+        have hm := congrArg (fun M : Multiset (ℕ × Bool) =>
+          (M.filter fun e => e.2 = true).map Prod.fst) hd
+        simp only [Multiset.insert_eq_cons, Multiset.filter_cons, Multiset.filter_singleton,
+          Bool.false_eq_true, Bool.true_xor, Bool.not_false, ite_true, ite_false,
+          Multiset.map_cons, Multiset.map_singleton, Multiset.map_zero] at hm
+        have := eq_of_pair_eq_pair (a := x + y) (b := n - y) (c := x' + y') (d := n - y')
+          (by omega) (by omega) hm
+        have hy : y = y' := by omega
+        have hx : x = x' := by omega
+        subst hx hy
+        rfl
+    · rintro ⟨a, ha⟩
+      obtain ⟨α, rfl⟩ : ∃ α, actionOf α = a := ⟨a.out, DoubleCoset.out_eq' a⟩
+      rw [cutCount_actionOf] at ha
+      obtain ⟨s, x, y, fx, fy, h, hx, hy, hxy, hf, hq⟩ := (card_cuts_eq_three_iff α).1 ha
+      have e : actionOf α = exchAct x y fx fy :=
+        ((actionOf_eq_of_genome_eq hq).trans (actionOf_segPerm s h)).trans (exchAct_eq hxy).symm
+      cases fx <;> cases fy
+      · obtain ⟨⟨a, b⟩, hq, hq'⟩ := exists_pureParts hxy hx hy
+        exact ⟨.inl ⟨(a, b), hq⟩, Subtype.ext (hq'.symm.trans e.symm)⟩
+      · obtain ⟨⟨a, b⟩, hq, hq'⟩ := exists_oddParts (n := n) (v := y) (u := x) (by omega) hy hx
+        exact ⟨.inr ⟨(a, b), hq⟩, Subtype.ext (hq'.symm.trans ((exchAct_flip hxy hx hy).symm.trans
+          e.symm))⟩
+      · obtain ⟨⟨a, b⟩, hq, hq'⟩ := exists_oddParts hxy hx hy
+        exact ⟨.inr ⟨(a, b), hq⟩, Subtype.ext (hq'.symm.trans e.symm)⟩
+      · exact absurd ⟨rfl, rfl⟩ hf
+  rw [← Nat.card_congr (Equiv.ofBijective f hf), Nat.card_sum, Nat.card_eq_fintype_card,
+    Nat.card_eq_fintype_card, Fintype.card_coe, Fintype.card_coe]
+
 end Domains.Biology.ComputationalBiology.CircularRearrangementActions
