@@ -82,6 +82,12 @@ example : spectralRadius ℂ ((fromBlocks 0 L M 0).map (algebraMap ℝ ℂ)) ^ 2
   rw [fromBlocks_map, Matrix.map_zero _ (map_zero _), Matrix.map_zero _ (map_zero _),
     spectralRadius_fromBlocks_zero_sq, ← Matrix.map_mul, spectralRadius_L_mul_M]
 
+/-- The spectral identity needs neither irreducibility nor nonnegativity: for `A = (1)` and
+`B = (0)`, the nilpotent matrix `[[0, 1], [0, 0]]` has `ρ² = ρ(A B) = ρ(0) = 0`. -/
+example : spectralRadius ℂ (fromBlocks 0 1 0 0 : Matrix (Fin 1 ⊕ Fin 1) (Fin 1 ⊕ Fin 1) ℂ) ^ 2 =
+    0 := by
+  rw [spectralRadius_fromBlocks_zero_sq, mul_zero, spectrum.spectralRadius_zero]
+
 /-- The eigenvector theorem applies to the star: `L M` has a positive right eigenvector, and `M L` a
 positive left one, for `ρ([[0, L], [M, 0]])²`. -/
 example :
