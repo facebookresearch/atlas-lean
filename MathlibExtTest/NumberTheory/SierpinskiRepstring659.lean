@@ -11,7 +11,7 @@ module
 import Mathlib.Algebra.BigOperators.Ring.Finset
 import MathlibExt.NumberTheory.SierpinskiRepstring659
 
-/-! # Tests for Sierpiński repstrings of 659 and repdigits of 41 -/
+/-! # Tests for Sierpiński and Riesel repstrings of 659 and Sierpiński repdigits of 41 -/
 
 open MetaMathlibExt
 
@@ -97,3 +97,35 @@ example : 241 < repstring 87 41 0 59 * 2 ^ 3 + 1 ∧
 
 example : IsSierpinskiNumber (repstring 11184897 41 0 179) :=
   isSierpinskiNumber_repstring_41 (by decide) (by decide)
+
+-- Table 1 gives the expected residues. The block recurrence also checks one repetition period.
+private theorem residue1369 : repstring 2 659 2 (1369 + 2730) % 11184810 = 1254341 :=
+  (show _ = blockResidue (1369 + 2730) % 11184810 from repstring_modEq_blockResidue _).trans
+    (by decide +kernel)
+
+private theorem residue2599 : repstring 2 659 2 (2599 + 2730) % 11184810 = 762701 :=
+  (show _ = blockResidue (2599 + 2730) % 11184810 from repstring_modEq_blockResidue _).trans
+    (by decide +kernel)
+
+-- Check the shifted covering triples directly, not the proof's search over the six primes.
+example : ∀ n : Fin 24, ∃ row : ℕ × ℕ × ℕ,
+    row ∈ [(1, 2, 3), (1, 3, 7), (0, 4, 5), (2, 8, 17), (2, 12, 13), (6, 24, 241)] ∧
+      n.val % row.2.1 = row.1 ∧ row.2.2.Prime ∧ row.2.2 ∣ 11184810 ∧
+      2 ^ row.2.1 % row.2.2 = 1 ∧
+      ((repstring 2 659 2 (1369 + 2730) % 11184810) * 2 ^ n.val - 1) % row.2.2 = 0 := by
+  rw [residue1369]
+  decide +kernel
+
+example : ∀ n : Fin 24, ∃ row : ℕ × ℕ × ℕ,
+    row ∈ [(1, 2, 3), (2, 3, 7), (0, 4, 5), (2, 8, 17), (10, 12, 13), (6, 24, 241)] ∧
+      n.val % row.2.1 = row.1 ∧ row.2.2.Prime ∧ row.2.2 ∣ 11184810 ∧
+      2 ^ row.2.1 % row.2.2 = 1 ∧
+      ((repstring 2 659 2 (2599 + 2730) % 11184810) * 2 ^ n.val - 1) % row.2.2 = 0 := by
+  rw [residue2599]
+  decide +kernel
+
+example : IsRieselNumber (repstring 2 659 2 (1369 + 2730)) :=
+  isRieselNumber_repstring_659 (Or.inl (by decide))
+
+example : IsRieselNumber (repstring 2 659 2 (2599 + 2730)) :=
+  isRieselNumber_repstring_659 (Or.inr (by decide))
