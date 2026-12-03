@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/Combinatorics/Enumerative/ReciprocalBinomialPolynomial.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "f9fee0c472783be8913ce44ef1e15374f1a30c34b18cc81fcb62c7eb9726f864", "rationale": "Move Adegoke’s reciprocal binomial polynomial identity from the wanted module and prove it using the reciprocal transform."}
+  ]
+}
