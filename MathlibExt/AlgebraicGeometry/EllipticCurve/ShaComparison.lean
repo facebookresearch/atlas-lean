@@ -8,41 +8,55 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-public import Mathlib.RepresentationTheory.Homological.ContCohomology.Sha
 public import MathlibExt.AlgebraicGeometry.EllipticCurve.PointTopRep
 public import MathlibExt.FieldTheory.Galois.AbsoluteGaloisGroupMap
+public import MathlibExt.RepresentationTheory.Homological.ContCohomology.TateShafarevichAlong
 
-/-! # The classical Tate-Shafarevich group of an elliptic curve
+/-! # The Tate-Shafarevich group of a Weierstrass curve with local algebraic closures
 
 Let `W` be a Weierstrass curve over a field `K` and let `f : V → Type u` be a family of field
 extensions of `K`. Mathlib's `ContinuousCohomology.tateShafarevich f W.galoisPoints 1` consists of
 the classes in `H¹(G_K, W(AlgebraicClosure K))` that vanish in
-`H¹(G_{f v}, W(AlgebraicClosure K))` for every `v`, the coefficients staying the points over
-`AlgebraicClosure K`, on which `G_{f v} = Field.absoluteGaloisGroup (f v)` acts through
-`Field.absoluteGaloisGroup.map (algebraMap K (f v))`. The classical group asks instead for the
-classes to vanish in `H¹(G_{f v}, W(AlgebraicClosure (f v)))`.
+`H¹(G_{f v}, W(AlgebraicClosure K))` for every `v`, the coefficients staying the nonsingular points
+(including the point at infinity) over `AlgebraicClosure K`, on which
+`G_{f v} = Field.absoluteGaloisGroup (f v)` acts through
+`Field.absoluteGaloisGroup.map (algebraMap K (f v))`. The group of this file asks instead for the
+classes to vanish after extending coefficients to the local algebraic closures, in
+`H¹(G_{f v}, W(AlgebraicClosure (f v)))`. For an elliptic curve `W`, when `K` and every `f v` are
+perfect, for example a number field and its completions, these algebraic closures are separable
+closures and the group is the classical Tate-Shafarevich group `Ш(K, W)`. Over imperfect fields,
+such as a global function field and its completions, the classical group is built with separable
+closures instead, and the two constructions can differ.
 
 For a field extension `L` of `K`, this file defines
 
-* `WeierstrassCurve.galoisPointsOver W L`: the points of `W` over `AlgebraicClosure L` as a discrete
-  `Field.absoluteGaloisGroup L`-module, `G_L` acting through `Gal(AlgebraicClosure L/K)`;
+* `WeierstrassCurve.galoisPointsOver W L`: the nonsingular points of `W` over `AlgebraicClosure L`
+  as a discrete `Field.absoluteGaloisGroup L`-module, `G_L` acting through
+  `Gal(AlgebraicClosure L/K)`;
 * `WeierstrassCurve.galoisPointsLocalMap W L`: the `G_L`-equivariant map from the points over
   `AlgebraicClosure K` to the points over `AlgebraicClosure L` induced by the embedding
   `Field.absoluteGaloisGroup.algebraicClosureAlgHom K L` behind `Field.absoluteGaloisGroup.map`;
-  it is injective (`WeierstrassCurve.galoisPointsLocalMap_injective`), and the map it induces on
-  continuous cohomology factors through Mathlib's restriction
-  (`WeierstrassCurve.map_galoisPointsLocalMap`);
-* `WeierstrassCurve.tateShafarevich W f`: the classical Tate-Shafarevich group, the classes in
-  `H¹(G_K, W(AlgebraicClosure K))` whose image under the maps induced by
-  `WeierstrassCurve.galoisPointsLocalMap W (f v)` vanishes for every `v`.
+  it is injective (`WeierstrassCurve.Affine.Point.map_injective` at the embedding), and the map it
+  induces on continuous cohomology is Mathlib's restriction followed by the change of coefficients
+  (`ContinuousCohomology.map_comp`);
+* `WeierstrassCurve.tateShafarevich W f`: the Tate-Shafarevich group with local coefficients
+  `W(AlgebraicClosure (f v))`, the Tate-Shafarevich group along the maps induced by
+  `WeierstrassCurve.galoisPointsLocalMap W (f v)`
+  (`WeierstrassCurve.tateShafarevich_eq_tateShafarevichAlong`): the classes in
+  `H¹(G_K, W(AlgebraicClosure K))` whose image under these maps vanishes for every `v`.
 
-Mathlib's group is contained in the classical one
+Mathlib's group is contained in `W.tateShafarevich f`
 (`WeierstrassCurve.tateShafarevich_galoisPoints_le`), and the two are equal when every local map
 `H¹(G_{f v}, W(AlgebraicClosure K)) → H¹(G_{f v}, W(AlgebraicClosure (f v)))` is injective
 (`WeierstrassCurve.tateShafarevich_eq_of_injective`). For an abelian variety over the field of
 fractions of an excellent henselian discrete valuation ring with finite residue field, the map from
-its `H¹` to that of the completion is an isomorphism (Milne, Remark I.3.10 (a)): this is the
-injectivity hypothesis at a finite place of a number field.
+its `H¹` to that of the completion is an isomorphism (Milne, Remark I.3.10 (a)). For a number field
+`K` and a finite place `v` of `K`, with `f v = K_v` the completion and `W` an elliptic curve, the
+remark applies to the henselization `K_v^h` of `K` at `v`, which is the algebraic closure of `K` in
+`K_v` and has completion `K_v`. The local map is induced by the restriction to `G_{K_v}` along
+`Field.absoluteGaloisGroup.map (algebraMap K K_v)`, which identifies `G_{K_v}` with
+`Gal(AlgebraicClosure K/K_v^h)`, so it is the map `H¹(K_v^h, W) → H¹(K_v, W)` of the remark and the
+injectivity hypothesis holds at `v`.
 
 ## References
 
@@ -62,8 +76,9 @@ namespace WeierstrassCurve
 variable {K : Type u} [Field K] (W : WeierstrassCurve K)
   (L : Type u) [Field L] [Algebra K L] [DecidableEq (AlgebraicClosure L)]
 
-/-- The points of the Weierstrass curve `W` over `K` with coordinates in `AlgebraicClosure L`, for a
-field extension `L` of `K`, as an object of `TopRep ℤ (Field.absoluteGaloisGroup L)`: the object
+/-- The nonsingular points (including the point at infinity) of the Weierstrass curve `W` over `K`
+with coordinates in `AlgebraicClosure L`, for a field extension `L` of `K`, as an object of
+`TopRep ℤ (Field.absoluteGaloisGroup L)`: the object
 `W.toAffine.pointsTopRep (AlgebraicClosure L)` of `TopRep ℤ Gal(AlgebraicClosure L/K)`, with the
 discrete topology, restricted along `AlgEquiv.restrictScalarsHom K`, so that
 `σ : Field.absoluteGaloisGroup L` acts by applying `σ` to the coordinates. -/
@@ -82,10 +97,10 @@ theorem galoisPointsOver_ρ_apply (σ : Field.absoluteGaloisGroup L)
 
 variable [DecidableEq (AlgebraicClosure K)]
 
-/-- The comparison of the points of the Weierstrass curve `W` over `AlgebraicClosure K` with its
-points over `AlgebraicClosure L`, for a field extension `L` of `K`: the map
-`P ↦ Point.map (Field.absoluteGaloisGroup.algebraicClosureAlgHom K L) P`, as a morphism in
-`TopRep ℤ (Field.absoluteGaloisGroup L)` from the restriction of `W.galoisPoints` along
+/-- The comparison of the nonsingular points of the Weierstrass curve `W` over
+`AlgebraicClosure K` with its nonsingular points over `AlgebraicClosure L`, for a field extension
+`L` of `K`: the map `P ↦ Point.map (Field.absoluteGaloisGroup.algebraicClosureAlgHom K L) P`, as a
+morphism in `TopRep ℤ (Field.absoluteGaloisGroup L)` from the restriction of `W.galoisPoints` along
 `Field.absoluteGaloisGroup.map (algebraMap K L)` to `W.galoisPointsOver L`. -/
 noncomputable def galoisPointsLocalMap :
     TopRep.res (Field.absoluteGaloisGroup.map (algebraMap K L) :
@@ -118,58 +133,62 @@ theorem galoisPointsLocalMap_apply (P : (W.toAffine⁄(AlgebraicClosure K)).Poin
       Affine.Point.map (Field.absoluteGaloisGroup.algebraicClosureAlgHom K L) P :=
   rfl
 
--- The comparison of points is injective.
-theorem galoisPointsLocalMap_injective : Function.Injective (W.galoisPointsLocalMap L).hom :=
-  fun _ _ h => Affine.Point.map_injective (Field.absoluteGaloisGroup.algebraicClosureAlgHom K L) h
-
--- The map induced on continuous cohomology is Mathlib's restriction along
--- `Field.absoluteGaloisGroup.map (algebraMap K L)` followed by the change of coefficients.
-theorem map_galoisPointsLocalMap (n : ℕ) :
-    ContinuousCohomology.map (Field.absoluteGaloisGroup.map (algebraMap K L))
-        (W.galoisPointsLocalMap L) n =
-      ContinuousCohomology.map (Field.absoluteGaloisGroup.map (algebraMap K L)) (𝟙 _) n ≫
-        ContinuousCohomology.map (ContinuousMonoidHom.id (Field.absoluteGaloisGroup L))
-          (X := TopRep.res (Field.absoluteGaloisGroup.map (algebraMap K L) :
-            Field.absoluteGaloisGroup L →* Field.absoluteGaloisGroup K) W.galoisPoints)
-          (Y := W.galoisPointsOver L) (W.galoisPointsLocalMap L) n :=
-  (ContinuousCohomology.map_comp (X := W.galoisPoints)
-    (Y := TopRep.res (Field.absoluteGaloisGroup.map (algebraMap K L) :
-      Field.absoluteGaloisGroup L →* Field.absoluteGaloisGroup K) W.galoisPoints)
-    (Z := W.galoisPointsOver L) (Field.absoluteGaloisGroup.map (algebraMap K L))
-    (ContinuousMonoidHom.id (Field.absoluteGaloisGroup L)) (𝟙 _) (W.galoisPointsLocalMap L) n)
-
 variable {V : Type v} (f : V → Type u) [∀ v, Field (f v)] [∀ v, Algebra K (f v)]
   [∀ v, DecidableEq (AlgebraicClosure (f v))]
 
 /-- The Tate-Shafarevich group of the Weierstrass curve `W` over `K` relative to a family
-`f : V → Type u` of field extensions of `K`, with the classical local groups: the classes in
-`H¹(G_K, W(AlgebraicClosure K))`, for `G_K = Field.absoluteGaloisGroup K`, whose image in
-`H¹(G_{f v}, W(AlgebraicClosure (f v)))` vanishes for every `v`, the map being induced by
+`f : V → Type u` of field extensions of `K`, with local coefficients in the nonsingular points over
+the algebraic closures `AlgebraicClosure (f v)`: the classes in `H¹(G_K, W(AlgebraicClosure K))`,
+for `G_K = Field.absoluteGaloisGroup K`, whose image in `H¹(G_{f v}, W(AlgebraicClosure (f v)))`
+vanishes for every `v`, the map being induced by
 `Field.absoluteGaloisGroup.map (algebraMap K (f v))` and by the comparison of points
-`W.galoisPointsLocalMap (f v)`. -/
+`W.galoisPointsLocalMap (f v)`. It is the Tate-Shafarevich group
+`ContinuousCohomology.tateShafarevichAlong` along these maps. For an elliptic curve `W`, when `K`
+and every `f v` are perfect, for example a number field and its completions, it is the classical
+Tate-Shafarevich group `Ш(K, W)`: the algebraic closure of a perfect field is a separable closure,
+so the coefficient modules are the classical ones. -/
 noncomputable def tateShafarevich : AddSubgroup (continuousCohomology 1 W.galoisPoints) :=
-  ⨅ v, (ContinuousCohomology.map (Field.absoluteGaloisGroup.map (algebraMap K (f v)))
-    (W.galoisPointsLocalMap (f v)) 1).hom.toAddMonoidHom.ker
+  ContinuousCohomology.tateShafarevichAlong
+    (fun v => Field.absoluteGaloisGroup.map (algebraMap K (f v)))
+    (fun v => W.galoisPointsLocalMap (f v)) 1
 
--- Membership in the classical Tate-Shafarevich group, by definition.
+/-- The Tate-Shafarevich group `W.tateShafarevich f` of the Weierstrass curve `W` over `K`,
+relative to a family `f` of field extensions of `K`, is the Tate-Shafarevich group of
+`W.galoisPoints` along the maps `Field.absoluteGaloisGroup.map (algebraMap K (f i))` and the
+comparisons of points `W.galoisPointsLocalMap (f i)`. -/
+theorem tateShafarevich_eq_tateShafarevichAlong :
+    W.tateShafarevich f = ContinuousCohomology.tateShafarevichAlong
+      (fun i => Field.absoluteGaloisGroup.map (algebraMap K (f i)))
+      (fun i => W.galoisPointsLocalMap (f i)) 1 :=
+  rfl
+
+-- Membership in `W.tateShafarevich f`, from membership in the Tate-Shafarevich group along the
+-- comparison maps.
 @[simp]
 theorem mem_tateShafarevich (x : continuousCohomology 1 W.galoisPoints) :
     x ∈ W.tateShafarevich f ↔
       ∀ v, (ContinuousCohomology.map (Field.absoluteGaloisGroup.map (algebraMap K (f v)))
         (W.galoisPointsLocalMap (f v)) 1).hom x = 0 :=
-  AddSubgroup.mem_iInf
+  ContinuousCohomology.mem_tateShafarevichAlong _ _ 1 x
 
 /-- Mathlib's Tate-Shafarevich group `ContinuousCohomology.tateShafarevich f W.galoisPoints 1` of
 the Weierstrass curve `W` over `K`, whose local groups keep the coefficients
-`W(AlgebraicClosure K)`, is contained in the classical Tate-Shafarevich group
-`W.tateShafarevich f`, whose local groups have coefficients `W(AlgebraicClosure (f v))`. -/
+`W(AlgebraicClosure K)`, is contained in the Tate-Shafarevich group `W.tateShafarevich f`, whose
+local groups have coefficients `W(AlgebraicClosure (f v))`. -/
 theorem tateShafarevich_galoisPoints_le :
     ContinuousCohomology.tateShafarevich f W.galoisPoints 1 ≤ W.tateShafarevich f := by
   intro x hx
   rw [ContinuousCohomology.mem_tateShafarevich] at hx
   rw [mem_tateShafarevich]
   intro v
-  rw [map_galoisPointsLocalMap]
+  rw [show ContinuousCohomology.map (Field.absoluteGaloisGroup.map (algebraMap K (f v)))
+      (W.galoisPointsLocalMap (f v)) 1 = _ from
+    ContinuousCohomology.map_comp (X := W.galoisPoints)
+      (Y := TopRep.res (Field.absoluteGaloisGroup.map (algebraMap K (f v)) :
+        Field.absoluteGaloisGroup (f v) →* Field.absoluteGaloisGroup K) W.galoisPoints)
+      (Z := W.galoisPointsOver (f v)) (Field.absoluteGaloisGroup.map (algebraMap K (f v)))
+      (ContinuousMonoidHom.id (Field.absoluteGaloisGroup (f v))) (𝟙 _)
+      (W.galoisPointsLocalMap (f v)) 1]
   change (ContinuousCohomology.map (ContinuousMonoidHom.id (Field.absoluteGaloisGroup (f v)))
       (X := TopRep.res (Field.absoluteGaloisGroup.map (algebraMap K (f v)) :
         Field.absoluteGaloisGroup (f v) →* Field.absoluteGaloisGroup K) W.galoisPoints)
@@ -180,15 +199,19 @@ theorem tateShafarevich_galoisPoints_le :
 
 /-- Let `W` be a Weierstrass curve over `K` and `f` a family of field extensions of `K`. If for
 every `v` the map `H¹(G_{f v}, W(AlgebraicClosure K)) → H¹(G_{f v}, W(AlgebraicClosure (f v)))`
-induced by the comparison of points `W.galoisPointsLocalMap (f v)` is injective, then the classical
-Tate-Shafarevich group `W.tateShafarevich f` equals Mathlib's
-`ContinuousCohomology.tateShafarevich f W.galoisPoints 1`.
+induced by the comparison of points `W.galoisPointsLocalMap (f v)` is injective, then the
+Tate-Shafarevich group `W.tateShafarevich f` with local coefficients `W(AlgebraicClosure (f v))`
+equals Mathlib's `ContinuousCohomology.tateShafarevich f W.galoisPoints 1`.
 
-At a finite place `v` of a number field `K`, with `f v` the completion, the injectivity comes from
-Milne, *Arithmetic Duality Theorems*, 2nd ed., Chapter I, Remark 3.10 (a), pp. 47–48: for an
-abelian variety `A` over the field of fractions of an excellent henselian discrete valuation ring
-with finite residue field, the map from `H¹` of that field with coefficients in `A` to `H¹` of its
-completion is an isomorphism. -/
+For a number field `K` and a finite place `v` of `K`, with `f v = K_v` the completion and `W` an
+elliptic curve, the injectivity at `v` comes from Milne, *Arithmetic Duality Theorems*, 2nd ed.,
+Chapter I, Remark 3.10 (a), pp. 47–48: for an abelian variety `A` over the field of fractions of an
+excellent henselian discrete valuation ring with finite residue field, the map from `H¹` of that
+field with coefficients in `A` to `H¹` of its completion is an isomorphism. The remark applies to
+the henselization `K_v^h` of `K` at `v`, which is the algebraic closure of `K` in `K_v` and has
+completion `K_v`. The map in the hypothesis is induced by the restriction to `G_{K_v}` along
+`Field.absoluteGaloisGroup.map (algebraMap K K_v)`, which identifies `G_{K_v}` with
+`Gal(AlgebraicClosure K/K_v^h)`, so it is the map `H¹(K_v^h, W) → H¹(K_v, W)` of the remark. -/
 theorem tateShafarevich_eq_of_injective
     (h : ∀ v, Function.Injective (ContinuousCohomology.map
       (ContinuousMonoidHom.id (Field.absoluteGaloisGroup (f v)))
@@ -201,7 +224,14 @@ theorem tateShafarevich_eq_of_injective
   rw [ContinuousCohomology.mem_tateShafarevich]
   intro v
   have hv := hx v
-  rw [map_galoisPointsLocalMap] at hv
+  rw [show ContinuousCohomology.map (Field.absoluteGaloisGroup.map (algebraMap K (f v)))
+      (W.galoisPointsLocalMap (f v)) 1 = _ from
+    ContinuousCohomology.map_comp (X := W.galoisPoints)
+      (Y := TopRep.res (Field.absoluteGaloisGroup.map (algebraMap K (f v)) :
+        Field.absoluteGaloisGroup (f v) →* Field.absoluteGaloisGroup K) W.galoisPoints)
+      (Z := W.galoisPointsOver (f v)) (Field.absoluteGaloisGroup.map (algebraMap K (f v)))
+      (ContinuousMonoidHom.id (Field.absoluteGaloisGroup (f v))) (𝟙 _)
+      (W.galoisPointsLocalMap (f v)) 1] at hv
   apply h v
   rw [map_zero]
   exact hv

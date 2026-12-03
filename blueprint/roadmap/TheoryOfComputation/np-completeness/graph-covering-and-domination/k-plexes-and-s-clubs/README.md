@@ -12,4 +12,6 @@
 - [Well-formed instances of s-CLUB](sclub-well-formed.md)
 - [Feasible instances of s-CLUB](sclub-feasible.md)
 - [s-CLUB as a decision problem](sclub-s-club-dec.md)
+- [s-CLUB belongs to NP for every fixed `s ≥ 2`](s-club-mem-np.md)
+- [SAT reduces to s-CLUB for every fixed `s ≥ 2`](sat-dec-poly-many-one-red-s-club.md)
 - [s-CLUB is NP-complete for every fixed s ≥ 2](sclub-s-club-np-complete.md)

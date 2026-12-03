@@ -54,19 +54,15 @@ Wanted statements:
 * `norm_sub_chebProj_le_of_analytic`, `norm_sub_chebInterp_le_of_analytic` (ATAP Theorem 8.2):
   under the hypotheses of Theorem 8.1, `‖f - f_n‖ ≤ 2 M ρ^{-n} / (ρ - 1)` and
   `‖f - p_n‖ ≤ 4 M ρ^{-n} / (ρ - 1)` on `[-1, 1]`.
-* `exists_equioscillates_of_continuousOn` (ATAP Theorem 10.1, the existence and necessity half
-  of Chebyshev's equioscillation theorem): a continuous function on `[a, b]` has a polynomial
-  approximation of degree `≤ n` that equioscillates at `n + 2` points. The sufficiency and
-  uniqueness halves are proved in `MathlibExt.Analysis.Approximation.Equioscillation`
-  (`not_lt_of_equioscillates`, `eq_of_equioscillates`).
 * `abs_sub_chebInterp_le_of_near_best` (ATAP Theorem 16.1): Chebyshev interpolants are near-best,
   `‖f - p_n‖ ≤ (2 + (2/π) log(n + 1)) ‖f - q‖` for every polynomial `q` of degree `≤ n`.
 
 The interpolation statements are recorded for `n ≥ 1`, where the Chebyshev points are distinct.
 
 For the minimax property `2^{1-n} T_n` that underlies these bounds see
-`MathlibExt.Analysis.Approximation.ChebyshevMinimax` (proved), and for best approximation
-`MathlibExt.Analysis.Approximation.Equioscillation`.
+`MathlibExt.Analysis.Approximation.ChebyshevMinimax` (proved). The existence theorem
+`exists_equioscillates_of_continuousOn` is proved in
+`MathlibExt.Analysis.Approximation.Equioscillation` and re-exported here under its original name.
 
 ## References
 
@@ -83,26 +79,6 @@ open Polynomial Real
 
 namespace MathlibExt.Analysis.Approximation.ChebyshevInterpolationWanted
 
-
-/-- **Convergence of Chebyshev interpolants for analytic functions** (ATAP Theorem 8.2, second
-bound): under the hypotheses of Theorem 8.1, `|f(x) - p_n(x)| ≤ 4 M ρ^{-n} / (ρ - 1)` on
-`[-1, 1]`, for `n ≥ 1`. -/
-theorem_wanted norm_sub_chebInterp_le_of_analytic {ρ M : ℝ} (hρ : 1 < ρ) {f : ℂ → ℂ}
-    (hf : DifferentiableOn ℂ f (bernsteinEllipse ρ))
-    (hM : ∀ z ∈ bernsteinEllipse ρ, ‖f z‖ ≤ M) {n : ℕ} (hn : 1 ≤ n) {x : ℝ}
-    (hx : x ∈ Set.Icc (-1) 1) :
-    ‖f x - (chebInterp (fun y => f y) n).eval (x : ℂ)‖ ≤ 4 * M * (ρ ^ n)⁻¹ / (ρ - 1)
-
-/-- **Existence and equioscillation of the best approximation** (ATAP Theorem 10.1, the
-existence and necessity half of Chebyshev's equioscillation theorem): if `f` is continuous on
-`[a, b]` with `a < b`, there are a polynomial `p` of degree `≤ n`, an amplitude `E`, a sign
-`σ = ±1` and points `x_0 < ⋯ < x_{n+1}` in `[a, b]` at which `f - p` equioscillates with
-`|f - p| ≤ E` on `[a, b]`. By `Equioscillation.not_lt_of_equioscillates` and
-`Equioscillation.eq_of_equioscillates`, this `p` is the unique best approximation. -/
-theorem_wanted exists_equioscillates_of_continuousOn {f : ℝ → ℝ} {a b : ℝ} (hab : a < b)
-    (hf : ContinuousOn f (Set.Icc a b)) (n : ℕ) :
-    ∃ (p : ℝ[X]) (E σ : ℝ) (x : ℕ → ℝ),
-      MathlibExt.Analysis.Approximation.Equioscillation.Equioscillates f a b n p E σ x
 
 
 end MathlibExt.Analysis.Approximation.ChebyshevInterpolationWanted

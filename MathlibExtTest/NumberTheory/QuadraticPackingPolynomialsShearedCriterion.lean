@@ -9,6 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 import MathlibExt.NumberTheory.QuadraticPackingPolynomialsShearedCriterion
+import Mathlib.Data.ZMod.Basic
 import Mathlib.Tactic.NormNum
 import Mathlib.Tactic.Ring
 
@@ -84,20 +85,34 @@ example : (12 / Nat.gcd (7 - 1) 12) ∣ Nat.gcd (7 - 1) 12 ∧
   dsimp only [slopeTwelveSevenths]
   ring
 
-example : slopeTwelveSevenths 0 0 = 2 := by
-  have h : IsQuadraticPackingPolynomial (sectorLatticePoints (((12 : ℕ) : ℝ) / (7 : ℕ)))
+private theorem qpp_twelve_sevenths :
+    IsQuadraticPackingPolynomial (sectorLatticePoints (((12 : ℕ) : ℝ) / (7 : ℕ)))
       slopeTwelveSevenths := by
-    apply (isQuadraticPackingPolynomial_image_shear_iff (1 / 2)).mp
-    norm_num only [Nat.cast_ofNat]
-    convert isQuadraticPackingPolynomial_sheared_example_twelve_sevenths using 1
-    funext x y
-    dsimp only [slopeTwelveSevenths]
-    ring
+  apply (isQuadraticPackingPolynomial_image_shear_iff (1 / 2)).mp
+  norm_num only [Nat.cast_ofNat]
+  convert isQuadraticPackingPolynomial_sheared_example_twelve_sevenths using 1
+  funext x y
+  dsimp only [slopeTwelveSevenths]
+  ring
+
+example : slopeTwelveSevenths 0 0 = 2 := by
   have hF := quadraticPackingPolynomial_constant_term (m := 7) (n := 12) (k := 3)
-    (by decide) (by decide) (by decide) h (by decide)
+    (by decide) (by decide) (by decide) qpp_twelve_sevenths (by decide)
     consecutiveStepDifference_example_twelve_sevenths
   norm_num [show Nat.gcd (7 - 1) 12 = 6 by decide] at hF
   exact hF
+
+-- At slope 12/7, the first height solves 3 + v = 0 modulo 2 with v < 2.
+-- Compute the height and n / gcd(m - 1, n) - 1 separately, without the height theorem.
+example : staircaseFirstHeight 7 12 3 = 1 ∧ 12 / Nat.gcd (7 - 1) 12 - 1 = 1 := by
+  refine ⟨QuadraticPackingConstantTerm.first_height_eq_of_zmod (m := 7) (n := 12)
+    (by decide) (by decide) (by decide) (by decide) ?_, by decide⟩
+  change (3 : ZMod 2) + 1 * 1 = 0
+  decide
+
+example : staircaseFirstHeight 7 12 3 = 12 / Nat.gcd (7 - 1) 12 - 1 :=
+  quadraticPackingPolynomial_staircaseFirstHeight (by decide) (by decide) (by decide)
+    qpp_twelve_sevenths (by decide) consecutiveStepDifference_example_twelve_sevenths
 
 private noncomputable def slopeOne (x y : ℝ) : ℝ := 1 / 2 * x * (x - 1) + x + y
 

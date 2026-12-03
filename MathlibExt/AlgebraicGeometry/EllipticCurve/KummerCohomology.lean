@@ -13,6 +13,7 @@ public import MathlibExt.AlgebraicGeometry.EllipticCurve.PointGaloisInvariants
 public import MathlibExt.AlgebraicGeometry.EllipticCurve.PointsDiscreteDivisible
 public import MathlibExt.FieldTheory.Galois.AbsoluteGaloisGroupTopology
 public import MathlibExt.RepresentationTheory.Homological.ContCohomology.DeltaNaturality
+public import MathlibExt.RepresentationTheory.Homological.ContCohomology.KummerMap
 public import MathlibExt.RepresentationTheory.Homological.ContCohomology.LongExactSequence
 public import MathlibExt.RepresentationTheory.Homological.ContCohomology.ZeroIsoNaturality
 
@@ -79,10 +80,12 @@ private noncomputable def cohomologyTorsionByIso (m n : ℕ) :
       (W.galoisPointsTorsionByIso m).inv_hom_id).trans (ContinuousCohomology.map_id _ n))
 
 /-- Let `W` be an elliptic curve over a field `K` such that `Field.absoluteGaloisGroup K` is
-locally compact, and let `m ≠ 0`. Then the connecting map of the generic Kummer sequence of the
-discrete divisible representation `W.galoisPoints`, followed by the map on cohomology induced by
-the isomorphism `W.galoisPointsTorsionByIso m` of the generic `m`-torsion with the `m`-torsion
-points, is the connecting map of the Kummer sequence of `W`. -/
+locally compact, and let `m ≠ 0`. Then in every degree, for natural numbers `i` and `j = i + 1`,
+the connecting map `Hⁱ(G_K, W(AlgebraicClosure K)) → Hʲ(G_K, W.galoisPoints.torsionBy m)` of the
+generic Kummer sequence of the discrete divisible representation `W.galoisPoints`, followed by the
+map on `Hʲ` induced by the isomorphism `W.galoisPointsTorsionByIso m` of the generic `m`-torsion
+with the `m`-torsion points, is the connecting map `Hⁱ(G_K, W(AlgebraicClosure K)) → Hʲ(G_K, W[m])`
+of the Kummer sequence of `W`. -/
 theorem δ_galoisPoints_comp_map_galoisPointsTorsionByIso_hom
     [LocallyCompactSpace (Field.absoluteGaloisGroup K)] [W.IsElliptic] (hm : m ≠ 0)
     (i j : ℕ) (hij : i + 1 = j) :
@@ -102,8 +105,8 @@ theorem δ_galoisPoints_comp_map_galoisPointsTorsionByIso_hom
 
 variable [DecidableEq K] [PerfectField K]
 
-/-- The points of the Weierstrass curve `W` over the perfect field `K` are the invariant points of
-`W.galoisPoints`: the additive equivalence from the points of `W` over `K` to the invariants of the
+/-- The additive equivalence, for a perfect field `K`, from the group of nonsingular points
+(including the point at infinity) of the Weierstrass curve `W` over `K` to the invariants of the
 representation `W.galoisPoints` of `Field.absoluteGaloisGroup K` that sends a point `P` to its base
 change `Point.baseChange K (AlgebraicClosure K) P`. -/
 noncomputable def pointsAddEquivInvariants :

@@ -4,3 +4,5 @@ Boolean gene network models in which a Boolean function of a target's regulators
 
 - [Time-delay Boolean networks with prerequisite and similarity relations](time-delay-boolean-networks-with-prerequisite-and-similarity-relations.md)
 - [Sample complexity of identifying time-delay Boolean networks](sample-complexity-of-identifying-time-delay-boolean-networks.md)
+- [Asynchronous Boolean network dynamics](asynchronous-boolean-network-dynamics/README.md)
+- [SAT-based attractor detection in Boolean networks](sat-based-attractor-detection-in-boolean-networks/README.md)

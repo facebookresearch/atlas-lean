@@ -13,10 +13,10 @@ import MathlibExt.RepresentationTheory.Homological.ContCohomology.SelmerGroup
 /-!
 # Selmer groups of a discrete divisible representation
 
-Membership in the Tate-Shafarevich group along comparison maps, the case of Mathlib's
-Tate-Shafarevich group, and the exact sequence `0 → M^G/m → Sel_m → Ш[m] → 0` read pointwise: the
-kernel of the Kummer map into the Selmer group, the injectivity of the induced map on the quotient,
-exactness in the middle as `Function.Exact`, and the surjectivity onto the `m`-torsion.
+Membership in the Selmer group, the value of the Kummer map into the Selmer group, and the exact
+sequence `0 → M^G/m → Sel_m → Ш[m] → 0` read pointwise: the kernel of the Kummer map into the Selmer
+group, the injectivity of the induced map on the quotient, exactness in the middle as
+`Function.Exact`, and the surjectivity onto the `m`-torsion.
 -/
 
 open CategoryTheory
@@ -34,16 +34,15 @@ variable {G : Type v} [Group G] [TopologicalSpace G] [IsTopologicalGroup G]
 example (m : ℕ) (c : (continuousCohomology 1 (M.torsionBy m)).toModuleCat) :
     c ∈ M.selmerGroup φ loc m ↔ ∀ i, (ContinuousCohomology.map (φ i) (loc i) 1).hom
       ((ContinuousCohomology.map (X := M.torsionBy m) (.id _) (M.torsionByι m) 1).hom c) = 0 :=
-  ContinuousCohomology.mem_tateShafarevichAlong _ _ _ _
-
-example {K : Type v} [Field K] (f : V → Type v) [∀ i, Field (f i)] [∀ i, Algebra K (f i)]
-    (A : TopRep.{v} ℤ (Field.absoluteGaloisGroup K)) (x : continuousCohomology 1 A) :
-    x ∈ ContinuousCohomology.tateShafarevich f A 1 ↔ ∀ i, (ContinuousCohomology.map
-      (Field.absoluteGaloisGroup.map (algebraMap K (f i))) (𝟙 _) 1).hom x = 0 := by
-  rw [ContinuousCohomology.tateShafarevich_eq_tateShafarevichAlong]
-  exact ContinuousCohomology.mem_tateShafarevichAlong _ _ _ _
+  (M.mem_selmerGroup φ loc m c).trans (ContinuousCohomology.mem_tateShafarevichAlong _ _ _ _)
 
 variable [LocallyCompactSpace G] [DiscreteTopology M] [M.IsDiscreteDivisible {m | m ≠ 0}] {m : ℕ}
+
+example (hm : m ≠ 0) (w : (TopRep.invariantsFunctor ℤ G).obj M) :
+    (M.kummerMapSelmer (𝓜 := {m | m ≠ 0}) φ loc hm w :
+      (continuousCohomology 1 (M.torsionBy m)).toModuleCat) =
+        M.kummerMap (𝓜 := {m | m ≠ 0}) hm w :=
+  M.coe_kummerMapSelmer_apply φ loc hm w
 
 example (hm : m ≠ 0) (w : (TopRep.invariantsFunctor ℤ G).obj M) :
     M.kummerMapSelmer (𝓜 := {m | m ≠ 0}) φ loc hm w = 0 ↔
