@@ -80,6 +80,7 @@ private theorem shuffleCutEnd_linear_naturality (g : A →ₗ[k] B) {n : ℕ}
   rcases z with ⟨⟨p, q⟩, h⟩
   subst n
   rw [TensorPower.shuffleCutEnd_eq_cast, TensorPower.shuffleCutEnd_eq_cast]
+  simp only [TensorPower.cast_refl]
   change (PiTensorProduct.map (fun _ : Fin (p + q) => g)).comp
       (TensorPower.signedShuffleEnd (k := k) (V := A) p q) =
     (TensorPower.signedShuffleEnd (k := k) (V := B) p q).comp
@@ -87,9 +88,36 @@ private theorem shuffleCutEnd_linear_naturality (g : A →ₗ[k] B) {n : ℕ}
   apply PiTensorProduct.ext
   apply MultilinearMap.ext
   intro a
-  simp only [LinearMap.comp_apply, TensorPower.signedShuffleEnd, LinearMap.sum_apply,
-    ← Int.cast_smul_eq_zsmul k, LinearMap.smul_apply, map_sum, map_smul,
-    LinearEquiv.coe_toLinearMap, PiTensorProduct.reindex_tprod, PiTensorProduct.map_tprod]
+  simp only [LinearMap.compMultilinearMap_apply, LinearMap.comp_apply,
+    TensorPower.signedShuffleEnd, LinearMap.sum_apply, map_sum]
+  apply Finset.sum_congr rfl
+  intro s hs
+  have hA :
+      (AlgebraicTopology.EilenbergZilber.shuffleSignZ s •
+        (PiTensorProduct.reindex k (fun _ : Fin (p + q) => A) s.perm).toLinearMap)
+          (PiTensorProduct.tprod k a) =
+        AlgebraicTopology.EilenbergZilber.shuffleSignZ s •
+          (PiTensorProduct.reindex k (fun _ : Fin (p + q) => A) s.perm)
+            (PiTensorProduct.tprod k a) :=
+    map_zsmul
+      (LinearMap.evalAddMonoidHom (PiTensorProduct.tprod k a) :
+        Module.End k (TensorPower k (p + q) A) →+ TensorPower k (p + q) A)
+      (AlgebraicTopology.EilenbergZilber.shuffleSignZ s)
+      (PiTensorProduct.reindex k (fun _ : Fin (p + q) => A) s.perm).toLinearMap
+  have hB :
+      (AlgebraicTopology.EilenbergZilber.shuffleSignZ s •
+        (PiTensorProduct.reindex k (fun _ : Fin (p + q) => B) s.perm).toLinearMap)
+          (PiTensorProduct.tprod k (fun i => g (a i))) =
+        AlgebraicTopology.EilenbergZilber.shuffleSignZ s •
+          (PiTensorProduct.reindex k (fun _ : Fin (p + q) => B) s.perm)
+            (PiTensorProduct.tprod k (fun i => g (a i))) :=
+    map_zsmul
+      (LinearMap.evalAddMonoidHom (PiTensorProduct.tprod k (fun i => g (a i))) :
+        Module.End k (TensorPower k (p + q) B) →+ TensorPower k (p + q) B)
+      (AlgebraicTopology.EilenbergZilber.shuffleSignZ s)
+      (PiTensorProduct.reindex k (fun _ : Fin (p + q) => B) s.perm).toLinearMap
+  simp only [hA, hB, map_zsmul, LinearEquiv.coe_toLinearMap,
+    PiTensorProduct.reindex_tprod, PiTensorProduct.map_tprod]
 
 private theorem coefficientShuffleCutEnd_linear_naturality (g : A →ₗ[k] B)
     (f : M →ₗ[k] N) {n : ℕ} (z : TensorPower.ShuffleDegreeCut n) :
@@ -98,7 +126,7 @@ private theorem coefficientShuffleCutEnd_linear_naturality (g : A →ₗ[k] B)
       (coefficientShuffleCutEnd k B N z).comp
         (TensorProduct.map f (PiTensorProduct.map (fun _ : Fin n => g))) := by
   rw [coefficientShuffleCutEnd_eq_map, coefficientShuffleCutEnd_eq_map]
-  apply TensorProduct.ext
+  apply TensorProduct.ext'
   intro m t
   simp only [LinearMap.comp_apply, TensorProduct.map_tmul, LinearMap.id_apply]
   exact congrArg (fun y => f m ⊗ₜ[k] y)
@@ -222,7 +250,16 @@ private theorem signedRawShuffle_compatible_naturality (g : A →ₐ[k] B)
   apply PiTensorProduct.ext
   apply MultilinearMap.ext
   intro b
-  simp only [LinearMap.comp_apply, TensorProduct.map_tmul, linearMap_tprod]
+  change linearMap g.toNonUnitalAlgHom f (p + q)
+      (signedRawShuffle k A M p q
+        ((a₀ ⊗ₜ[k] PiTensorProduct.tprod k a) ⊗ₜ[k]
+          (m ⊗ₜ[k] PiTensorProduct.tprod k b))) =
+    signedRawShuffle k B N p q
+      ((linearMap g.toNonUnitalAlgHom
+        (regularCoefficientMap g.toNonUnitalAlgHom : ULift.{w} A →ₗ[k] ULift.{w'} B) p
+          (a₀ ⊗ₜ[k] PiTensorProduct.tprod k a)) ⊗ₜ[k]
+        (linearMap g.toNonUnitalAlgHom f q (m ⊗ₜ[k] PiTensorProduct.tprod k b)))
+  rw [linearMap_tprod, linearMap_tprod]
   rw [signedRawShuffle_tprod_eq_cut, signedRawShuffle_tprod_eq_cut]
   let x := (a₀.down • m) ⊗ₜ[k]
     TensorPower.mulEquiv (PiTensorProduct.tprod k a ⊗ₜ[k] PiTensorProduct.tprod k b)
@@ -240,6 +277,7 @@ private theorem signedRawShuffle_compatible_naturality (g : A →ₐ[k] B)
         TensorPower.mulEquiv
           (PiTensorProduct.tprod k (fun i => g (a i)) ⊗ₜ[k]
             PiTensorProduct.tprod k (fun i => g (b i))) := by
+    rw [← TensorPower.gMul_def, ← TensorPower.gMul_def]
     simp only [TensorPower.tprod_mul_tprod, PiTensorProduct.map_tprod]
     congr 1
     funext i
@@ -399,8 +437,6 @@ theorem originalBoundary_naturality (g : A →ₐ[k] B) (f : M →ₗ[k] N)
       h).trans
     (congrArg (linearMap g.toNonUnitalAlgHom f n) (originalBoundary_value k n x))
 
-end IndependentWorlds
-
 section Complexes
 
 variable (k : Type u) [CommRing k]
@@ -442,10 +478,25 @@ by
       (pairing k A M).f n ≫ F₂.f n
     apply HomologicalComplex.mapBifunctor.hom_ext
       (K₁ := chainComplex k A (ULift.{w} A)) (K₂ := chainComplex k A M)
-      (F := curriedTensor (ModuleCat.{max u v w} k)) (c := ComplexShape.down ℕ)
+      (F := MonoidalCategory.curriedTensor (ModuleCat.{max u v w} k))
+      (c := ComplexShape.down ℕ)
     intro p q h
-    rw [← Category.assoc, HomologicalComplex.ιTensorObj_tensorHom, Category.assoc]
-    change (F₁.f p ⊗ₘ F₂.f q) ≫
+    have hι : HomologicalComplex.ιMapBifunctor
+        (chainComplex k A (ULift.{w} A)) (chainComplex k A M)
+        (MonoidalCategory.curriedTensor (ModuleCat.{max u v w} k))
+        (ComplexShape.down ℕ) p q n h ≫ (HomologicalComplex.tensorHom F₁ F₂).f n =
+      MonoidalCategory.tensorHom (F₁.f p) (F₂.f q) ≫
+        HomologicalComplex.ιMapBifunctor
+          (chainComplex k B (ULift.{w} B)) (chainComplex k B N)
+          (MonoidalCategory.curriedTensor (ModuleCat.{max u v w} k))
+          (ComplexShape.down ℕ) p q n h := by
+      simpa only [HomologicalComplex.tensorHom, MonoidalCategory.curriedTensor,
+        ← MonoidalCategory.tensorHom_def_assoc] using
+        (HomologicalComplex.ι_mapBifunctorMap (f₁ := F₁) (f₂ := F₂)
+          (F := MonoidalCategory.curriedTensor (ModuleCat.{max u v w} k))
+          (c := ComplexShape.down ℕ) p q n h)
+    rw [← Category.assoc, hι, Category.assoc]
+    change (MonoidalCategory.tensorHom (F₁.f p) (F₂.f q)) ≫
         HomologicalComplex.ChainGradedPairing.pairAt (pairing k B N) p q n h =
       HomologicalComplex.ChainGradedPairing.pairAt (pairing k A M) p q n h ≫ F₂.f n
     subst n
@@ -461,7 +512,7 @@ by
       show (F₂.f (p + q)).hom = linearMap g.toNonUnitalAlgHom f (p + q) from
         originalAlgebraCoefficientChainMap_f k g f hf (p + q),
       pairing_pair_signedRawShuffle, pairing_pair_signedRawShuffle]
-    exact (signedRawShuffle_compatible_naturality k g f hf p q).symm
+    exact private_decl% ((signedRawShuffle_compatible_naturality k g f hf p q).symm)
   exact HomologicalComplex.ChainGradedPairing.positiveImageQuotientMap
     (pairing k A M) (boundary_one_zero k A (ULift.{w} A)) (boundary_one_zero k A M)
     (pairing k B N) (boundary_one_zero k B (ULift.{w} B)) (boundary_one_zero k B N)
@@ -520,8 +571,12 @@ theorem chainMap_id :
   apply HomologicalComplex.hom_ext
   intro n
   apply ModuleCat.hom_ext
-  change quotientLinearMap k (AlgHom.id k A) (LinearMap.id : M →ₗ[k] M) n = LinearMap.id
-  exact quotientLinearMap_id k n
+  apply LinearMap.ext
+  intro x
+  change ((chainMap k (AlgHom.id k A) (LinearMap.id : M →ₗ[k] M) _).f n).hom x = x
+  exact (DFunLike.congr_fun (chainMap_f k (AlgHom.id k A)
+    (LinearMap.id : M →ₗ[k] M) (by intro a m; rfl) n) x).trans
+      (DFunLike.congr_fun (quotientLinearMap_id k (A := A) (M := M) n) x)
 
 /-- Let k be commutative, A,B,C commutative k-algebras and M,N,P modules over them with induced
 k-actions. Given algebra maps g,h and compatible k-linear coefficient maps f,f′, the quotient
@@ -538,12 +593,37 @@ theorem chainMap_comp {C : Type v} [CommRing C] [Algebra k C]
         intro a m
         change f' (f (a • m)) = h (g a) • f' (f m)
         rw [hf, hf']) := by
+  have hc : ∀ a m, (f'.comp f) (a • m) = (h.comp g) a • (f'.comp f) m := by
+    intro a m
+    change f' (f (a • m)) = h (g a) • f' (f m)
+    rw [hf, hf']
+  have hRaw :
+      originalAlgebraCoefficientChainMap k g f hf ≫
+        originalAlgebraCoefficientChainMap k h f' hf' =
+      originalAlgebraCoefficientChainMap k (h.comp g) (f'.comp f) hc := by
+    apply HomologicalComplex.hom_ext
+    intro n
+    apply ModuleCat.hom_ext
+    change (((originalAlgebraCoefficientChainMap k h f' hf').f n).hom).comp
+        (((originalAlgebraCoefficientChainMap k g f hf).f n).hom) =
+      ((originalAlgebraCoefficientChainMap k (h.comp g) (f'.comp f) hc).f n).hom
+    rw [originalAlgebraCoefficientChainMap_f, originalAlgebraCoefficientChainMap_f,
+      originalAlgebraCoefficientChainMap_f]
+    exact linearMap_comp g.toNonUnitalAlgHom h.toNonUnitalAlgHom f f' n
+  have hProjection :
+      properShuffleProjection k A M ≫ (chainMap k g f hf ≫ chainMap k h f' hf') =
+        properShuffleProjection k A M ≫ chainMap k (h.comp g) (f'.comp f) hc := by
+    rw [← Category.assoc, chainMap_projection, Category.assoc, chainMap_projection,
+      ← Category.assoc, hRaw, chainMap_projection]
   apply HomologicalComplex.hom_ext
   intro n
-  apply ModuleCat.hom_ext
-  change (quotientLinearMap k h f' n).comp (quotientLinearMap k g f n) =
-    quotientLinearMap k (h.comp g) (f'.comp f) n
-  exact quotientLinearMap_comp k g h f f' n
+  haveI : Epi ((properShuffleProjection k A M).f n) := by
+    apply (ModuleCat.epi_iff_surjective _).mpr
+    change Function.Surjective (rawPositiveRelations k A M n).mkQ
+    exact Submodule.mkQ_surjective _
+  apply (cancel_epi ((properShuffleProjection k A M).f n)).1
+  exact congrArg
+    (fun t : chainComplex k A M ⟶ positiveQuotient k C P => t.f n) hProjection
 
 /-- Let k be a commutative ring, A and B commutative k-algebras, M a left A-module and N a left
 B-module, with their k-actions induced by the algebra maps. Let g : A → B be a k-algebra map and
@@ -552,7 +632,7 @@ restriction of chainMap(g,f) along n ↦ n+1. It maps properCotangentComplex(A,M
 properCotangentComplex(B,N), whose degree-n terms are the proper quotient terms in degree n+1. -/
 def cotangentChainMap (g : A →ₐ[k] B) (f : M →ₗ[k] N) (hf : ∀ a m, f (a • m) = g a • f m) :
     properCotangentComplex k A M ⟶ properCotangentComplex k B N :=
-  HomologicalComplex.restrictionMap (chainMap k g f hf) ComplexShape.positiveNatEmbedding
+  HomologicalComplex.restrictionMap (chainMap k g f hf) ChainComplex.kernelTailEmbedding
 
 /-- Let k be a commutative ring, A and B commutative k-algebras, M a left A-module and N a left
 B-module, with their k-actions induced by the algebra maps. Let g : A → B be a k-algebra map and
@@ -561,7 +641,9 @@ cotangentChainMap(g,f) is quotientLinearMap(g,f,n+1). Thus its tensor representa
 by f⊗g^{⊗(n+1)}. -/
 theorem cotangentChainMap_f (g : A →ₐ[k] B) (f : M →ₗ[k] N)
     (hf : ∀ a m, f (a • m) = g a • f m) (n : ℕ) :
-    ((cotangentChainMap k g f hf).f n).hom = quotientLinearMap k g f (n + 1) := rfl
+    ((cotangentChainMap k g f hf).f n).hom = quotientLinearMap k g f (n + 1) := by
+  change ((chainMap k g f hf).f (n + 1)).hom = quotientLinearMap k g f (n + 1)
+  exact chainMap_f k g f hf (n + 1)
 
 /-- Let k be a commutative ring, A and B commutative k-algebras, M a left A-module and N a left
 B-module, with their k-actions induced by the algebra maps. Let g : A → B be a k-algebra map and
@@ -587,6 +669,7 @@ theorem degreeMap_naturality (g : A →ₐ[k] B) (f : M →ₗ[k] N) (hf : ∀ a
   let D₁ := (properCotangentDegreeMap k B N).hom
   let D₀ := (properCotangentDegreeMap k A M).hom
   let F₁ := ((coefficientFormAlgebraComplexMap k g f hf).f 1).hom
+  simp only [ModuleCat.hom_comp, chainMap_f]
   change D₁.comp (quotientLinearMap k g f 1) = F₁.comp D₀
   refine LinearMap.ext (fun z : (M ⊗[k] TensorPower k 1 A) ⧸ rawPositiveRelations k A M 1 => ?_)
   refine Quotient.inductionOn' z (fun x : M ⊗[k] TensorPower k 1 A => ?_)
@@ -644,8 +727,14 @@ theorem augmentation_naturality (g : A →ₐ[k] B) (f : M →ₗ[k] N)
       (ChainComplex.single₀ (ModuleCat.{max u v w} k)).map (cotangentModuleMap k g f hf)).f 0)
   simp only [HomologicalComplex.comp_f, properShuffleCotangentMap_f_zero,
       ChainComplex.single₀_map_f_zero]
-  exact scalarAugmentation_naturality k g f hf
+  have hzero : (cotangentChainMap k g f hf).f 0 = (chainMap k g f hf).f 1 := by
+    apply ModuleCat.hom_ext
+    exact (cotangentChainMap_f k g f hf 0).trans (chainMap_f k g f hf 1).symm
+  exact (congrArg (fun t => t ≫ properCotangentScalarAugmentation k B N) hzero).trans
+    (scalarAugmentation_naturality k g f hf)
 
 end Complexes
+
+end IndependentWorlds
 
 end ModuleCat.Algebra.Hochschild.Symmetric.RationalProperShuffle
