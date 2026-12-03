@@ -156,7 +156,7 @@ private lemma vertical_one : ((B.verticalHomologyComplexOfShapes 0).d 1 0).hom c
     have he := _root_.map_zsmul eval (3 : ℤ)
       (LinearMap.id : L.homology 0 →ₗ[ℤ] L.homology 0)
     simpa only [ModuleCat.hom_zsmul, ModuleCat.hom_id, eval,
-      LinearMap.evalAddMonoidHom, LinearMap.id_apply] using he.trans class_three
+      LinearMap.evalAddMonoidHom_apply, LinearMap.id_apply] using he.trans class_three
   exact hv.trans h3
 
 example : (2 : ℤ) • c₁ = 0 ∧ c₁ ≠ 0 := ⟨class_two, class_ne_zero⟩
