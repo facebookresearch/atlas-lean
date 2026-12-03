@@ -245,7 +245,14 @@ lemma rightDerivedSingleIsoOfResolution_naturality
     Functor.mapIso_hom, Iso.app_hom, Iso.app_inv]
   simp only [Functor.comp_map, Category.assoc] at h₂ h₄ ⊢
   erw [reassoc_of% h₁, reassoc_of% h₂, reassoc_of% h₃]
-  erw [reassoc_of% h₄]
+  exact congrArg (fun α :
+      ((F.mapHomologicalComplex (ComplexShape.up ℕ)).obj I.cocomplex).homology n ⟶
+        (F.rightDerived n).obj Y =>
+    (DerivedCategory.homologyFunctor D (n : ℤ)).map
+        (rightDerivedSingleResolutionIso F d hF ρ ι hι RF ε I).hom ≫
+      (DerivedCategory.homologyFunctorFactors D (n : ℤ)).hom.app
+        ((F.mapHomologicalComplex (ComplexShape.up ℤ)).obj I.cochainComplex) ≫
+      (mappedExtendedHomologyIso F I.cocomplex n).hom ≫ α) h₄.symm
 
 private def singleCyclesHom (X : C) :
     F.obj X ⟶ ((F.mapHomologicalComplex (ComplexShape.up ℤ)).obj
@@ -308,10 +315,9 @@ private lemma resolution_zero_cycles {X : C} (I : InjectiveResolution X) :
     I.toRightDerivedZero' F := by
   apply (cancel_mono (((F.mapHomologicalComplex (ComplexShape.up ℕ)).obj I.cocomplex).iCycles 0)).1
   erw [Category.assoc, Category.assoc, HomologicalComplex.extendCyclesIso_hom_iCycles]
-  simp only [Category.assoc]
-  rw [HomologicalComplex.cyclesMap_i_assoc, ← Category.assoc,
+  erw [HomologicalComplex.cyclesMap_i_assoc, ← Category.assoc,
     singleCyclesHom_iCycles, I.toRightDerivedZero'_comp_iCycles]
-  simp only [HomologicalComplex.comp_f]
+  erw [HomologicalComplex.comp_f, Category.assoc]
   exact resolution_zero_component F I
 
 /-- The actual map from `F(X)` to degree-zero cohomology of the unbounded
@@ -370,8 +376,9 @@ lemma rightDerivedSingleZeroUnit_comp_comparison {X : C} (I : InjectiveResolutio
   dsimp only [rightDerivedSingleZeroUnit, rightDerivedSingleIsoOfResolution,
     mappedExtendedHomologyIso, Iso.trans_hom, Iso.symm_hom, Functor.mapIso_hom,
     Iso.app_hom, Iso.app_inv]
-  simp only [Functor.map_comp, Functor.comp_map, Category.assoc]
+  simp only [Functor.map_comp, Category.assoc]
   erw [reassoc_of% hunit, reassoc_of% hfactor]
+  erw [Iso.trans_hom, Functor.mapIso_hom, Category.assoc]
   change singleCyclesHom F X ≫ FS.homologyπ 0 ≫ homologyMap g 0 ≫ homologyMap t 0 ≫
       (((F.mapHomologicalComplex (ComplexShape.up ℕ)).obj I.cocomplex).extendHomologyIso
         ComplexShape.embeddingUpNat (j := 0) (j' := 0) rfl).hom ≫
