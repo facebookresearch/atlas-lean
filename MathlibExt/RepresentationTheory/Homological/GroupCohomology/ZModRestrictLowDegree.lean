@@ -45,83 +45,45 @@ variable {G : Type} [Group G]
 /-- Let n∈ℕ, G be a group, A a ZMod n-representation and Res(A)
 its scalar restriction to ℤ. The coefficient group and G-action are
 unchanged, including n=0.
-The underlying coefficient comparison A≅+Res(A) is the identity
-on the additive group. It preserves the values of all G-actions. -/
-private noncomputable def zmodRestrictIntCoefficientAddEquiv
-    (n : ℕ) (A : Rep (ZMod n) G) :
-    A ≃+ Rep.zmodRestrictInt n A := AddEquiv.refl A
-
-@[simp]
-private theorem zmodRestrictIntCoefficientAddEquiv_apply
-    (n : ℕ) (A : Rep (ZMod n) G) (x : A) :
-    zmodRestrictIntCoefficientAddEquiv n A x = x :=
-  rfl
-
-@[simp]
-private theorem zmodRestrictIntCoefficientAddEquiv_symm_apply
-    (n : ℕ) (A : Rep (ZMod n) G)
-    (x : Rep.zmodRestrictInt n A) :
-    (zmodRestrictIntCoefficientAddEquiv n A).symm x = x :=
-  rfl
-
-@[simp]
-private theorem zmodRestrictIntCoefficientAddEquiv_action
-    (n : ℕ) (A : Rep (ZMod n) G) (g : G) (x : A) :
-    zmodRestrictIntCoefficientAddEquiv n A (A.ρ g x) =
-      (Rep.zmodRestrictInt n A).ρ g
-        (zmodRestrictIntCoefficientAddEquiv n A x) :=
-  rfl
-
-@[simp]
-private theorem zmodRestrictIntCoefficientAddEquiv_symm_action
-    (n : ℕ) (A : Rep (ZMod n) G) (g : G)
-    (x : Rep.zmodRestrictInt n A) :
-    (zmodRestrictIntCoefficientAddEquiv n A).symm
-        ((Rep.zmodRestrictInt n A).ρ g x) =
-      A.ρ g ((zmodRestrictIntCoefficientAddEquiv n A).symm x) :=
-  rfl
-
-/-- Let n∈ℕ, G be a group, A a ZMod n-representation and Res(A)
-its scalar restriction to ℤ. The coefficient group and G-action are
-unchanged, including n=0.
 The pointwise coefficient map identifies one-cocycles:
 Z¹(G,A)≅+Z¹(G,Res(A)). The condition
 x(gh)=x(g)+g•x(h) is unchanged. -/
 noncomputable def cocycles₁ZModRestrictIntEquiv
     (n : ℕ) (A : Rep (ZMod n) G) :
     cocycles₁ A ≃+ cocycles₁ (Rep.zmodRestrictInt n A) where
-  toFun z := ⟨fun g => zmodRestrictIntCoefficientAddEquiv n A (z g), by
+  toFun z := ⟨fun g => (AddEquiv.refl A : A ≃+ Rep.zmodRestrictInt n A) (z g), by
     rw [mem_cocycles₁_iff]
     intro g h
-    simpa only [map_add, zmodRestrictIntCoefficientAddEquiv_action] using congrArg
-      (zmodRestrictIntCoefficientAddEquiv n A)
+    simpa only [map_add, Rep.zmodRestrictInt_action, AddEquiv.refl_apply] using congrArg
+      ((AddEquiv.refl A : A ≃+ Rep.zmodRestrictInt n A))
       ((mem_cocycles₁_iff z).mp z.property g h)⟩
   invFun z := ⟨fun g =>
-      (zmodRestrictIntCoefficientAddEquiv n A).symm (z g), by
+      ((AddEquiv.refl A : A ≃+ Rep.zmodRestrictInt n A)).symm (z g), by
     rw [mem_cocycles₁_iff]
     intro g h
-    simpa only [map_add, zmodRestrictIntCoefficientAddEquiv_symm_action] using congrArg
-      (zmodRestrictIntCoefficientAddEquiv n A).symm
+    simpa only [map_add, Rep.zmodRestrictInt_action, AddEquiv.symm_refl,
+      AddEquiv.refl_apply] using congrArg
+      ((AddEquiv.refl A : A ≃+ Rep.zmodRestrictInt n A)).symm
       ((mem_cocycles₁_iff z).mp z.property g h)⟩
   left_inv z := by
     apply cocycles₁_ext
     intro g
-    change (zmodRestrictIntCoefficientAddEquiv n A).symm
-      (zmodRestrictIntCoefficientAddEquiv n A (z g)) = z g
-    exact (zmodRestrictIntCoefficientAddEquiv n A).symm_apply_apply (z g)
+    change ((AddEquiv.refl A : A ≃+ Rep.zmodRestrictInt n A)).symm
+      ((AddEquiv.refl A : A ≃+ Rep.zmodRestrictInt n A) (z g)) = z g
+    exact ((AddEquiv.refl A : A ≃+ Rep.zmodRestrictInt n A)).symm_apply_apply (z g)
   right_inv z := by
     apply cocycles₁_ext
     intro g
-    change zmodRestrictIntCoefficientAddEquiv n A
-      ((zmodRestrictIntCoefficientAddEquiv n A).symm (z g)) = z g
-    exact (zmodRestrictIntCoefficientAddEquiv n A).apply_symm_apply (z g)
+    change (AddEquiv.refl A : A ≃+ Rep.zmodRestrictInt n A)
+      (((AddEquiv.refl A : A ≃+ Rep.zmodRestrictInt n A)).symm (z g)) = z g
+    exact ((AddEquiv.refl A : A ≃+ Rep.zmodRestrictInt n A)).apply_symm_apply (z g)
   map_add' x y := by
     apply cocycles₁_ext
     intro g
-    change zmodRestrictIntCoefficientAddEquiv n A ((x + y) g) =
-      zmodRestrictIntCoefficientAddEquiv n A (x g) +
-        zmodRestrictIntCoefficientAddEquiv n A (y g)
-    exact map_add (zmodRestrictIntCoefficientAddEquiv n A) (x g) (y g)
+    change (AddEquiv.refl A : A ≃+ Rep.zmodRestrictInt n A) ((x + y) g) =
+      (AddEquiv.refl A : A ≃+ Rep.zmodRestrictInt n A) (x g) +
+        (AddEquiv.refl A : A ≃+ Rep.zmodRestrictInt n A) (y g)
+    exact map_add ((AddEquiv.refl A : A ≃+ Rep.zmodRestrictInt n A)) (x g) (y g)
 
 @[simp]
 theorem cocycles₁ZModRestrictIntEquiv_apply
@@ -145,38 +107,39 @@ and underlying values. -/
 noncomputable def cocycles₂ZModRestrictIntEquiv
     (n : ℕ) (A : Rep (ZMod n) G) :
     cocycles₂ A ≃+ cocycles₂ (Rep.zmodRestrictInt n A) where
-  toFun z := ⟨fun gh => zmodRestrictIntCoefficientAddEquiv n A (z gh), by
+  toFun z := ⟨fun gh => (AddEquiv.refl A : A ≃+ Rep.zmodRestrictInt n A) (z gh), by
     rw [mem_cocycles₂_iff]
     intro g h j
-    simpa only [map_add, zmodRestrictIntCoefficientAddEquiv_action] using congrArg
-      (zmodRestrictIntCoefficientAddEquiv n A)
+    simpa only [map_add, Rep.zmodRestrictInt_action, AddEquiv.refl_apply] using congrArg
+      ((AddEquiv.refl A : A ≃+ Rep.zmodRestrictInt n A))
       ((mem_cocycles₂_iff z).mp z.property g h j)⟩
   invFun z := ⟨fun gh =>
-      (zmodRestrictIntCoefficientAddEquiv n A).symm (z gh), by
+      ((AddEquiv.refl A : A ≃+ Rep.zmodRestrictInt n A)).symm (z gh), by
     rw [mem_cocycles₂_iff]
     intro g h j
-    simpa only [map_add, zmodRestrictIntCoefficientAddEquiv_symm_action] using congrArg
-      (zmodRestrictIntCoefficientAddEquiv n A).symm
+    simpa only [map_add, Rep.zmodRestrictInt_action, AddEquiv.symm_refl,
+      AddEquiv.refl_apply] using congrArg
+      ((AddEquiv.refl A : A ≃+ Rep.zmodRestrictInt n A)).symm
       ((mem_cocycles₂_iff z).mp z.property g h j)⟩
   left_inv z := by
     apply cocycles₂_ext
     intro g h
-    change (zmodRestrictIntCoefficientAddEquiv n A).symm
-      (zmodRestrictIntCoefficientAddEquiv n A (z (g, h))) = z (g, h)
-    exact (zmodRestrictIntCoefficientAddEquiv n A).symm_apply_apply (z (g, h))
+    change ((AddEquiv.refl A : A ≃+ Rep.zmodRestrictInt n A)).symm
+      ((AddEquiv.refl A : A ≃+ Rep.zmodRestrictInt n A) (z (g, h))) = z (g, h)
+    exact ((AddEquiv.refl A : A ≃+ Rep.zmodRestrictInt n A)).symm_apply_apply (z (g, h))
   right_inv z := by
     apply cocycles₂_ext
     intro g h
-    change zmodRestrictIntCoefficientAddEquiv n A
-      ((zmodRestrictIntCoefficientAddEquiv n A).symm (z (g, h))) = z (g, h)
-    exact (zmodRestrictIntCoefficientAddEquiv n A).apply_symm_apply (z (g, h))
+    change (AddEquiv.refl A : A ≃+ Rep.zmodRestrictInt n A)
+      (((AddEquiv.refl A : A ≃+ Rep.zmodRestrictInt n A)).symm (z (g, h))) = z (g, h)
+    exact ((AddEquiv.refl A : A ≃+ Rep.zmodRestrictInt n A)).apply_symm_apply (z (g, h))
   map_add' x y := by
     apply cocycles₂_ext
     intro g h
-    change zmodRestrictIntCoefficientAddEquiv n A ((x + y) (g, h)) =
-      zmodRestrictIntCoefficientAddEquiv n A (x (g, h)) +
-        zmodRestrictIntCoefficientAddEquiv n A (y (g, h))
-    exact map_add (zmodRestrictIntCoefficientAddEquiv n A) (x (g, h)) (y (g, h))
+    change (AddEquiv.refl A : A ≃+ Rep.zmodRestrictInt n A) ((x + y) (g, h)) =
+      (AddEquiv.refl A : A ≃+ Rep.zmodRestrictInt n A) (x (g, h)) +
+        (AddEquiv.refl A : A ≃+ Rep.zmodRestrictInt n A) (y (g, h))
+    exact map_add ((AddEquiv.refl A : A ≃+ Rep.zmodRestrictInt n A)) (x (g, h)) (y (g, h))
 
 @[simp]
 theorem cocycles₂ZModRestrictIntEquiv_apply
@@ -192,52 +155,52 @@ image is. Both are of the form x(g)=g•a-a for a coefficient a. -/
 theorem mem_coboundaries₁_zmodRestrictInt_iff
     (n : ℕ) (A : Rep (ZMod n) G) (f : G → A) :
     f ∈ coboundaries₁ A ↔
-      (fun g => zmodRestrictIntCoefficientAddEquiv n A (f g)) ∈
+      (fun g => (AddEquiv.refl A : A ≃+ Rep.zmodRestrictInt n A) (f g)) ∈
         coboundaries₁ (Rep.zmodRestrictInt n A) := by
   constructor
   · rintro ⟨x, hx⟩
-    refine ⟨zmodRestrictIntCoefficientAddEquiv n A x, ?_⟩
+    refine ⟨(AddEquiv.refl A : A ≃+ Rep.zmodRestrictInt n A) x, ?_⟩
     funext g
     have hxg := congrFun hx g
     change A.ρ g x - x = f g at hxg
     change (Rep.zmodRestrictInt n A).ρ g
-        (zmodRestrictIntCoefficientAddEquiv n A x) -
-      zmodRestrictIntCoefficientAddEquiv n A x =
-        zmodRestrictIntCoefficientAddEquiv n A (f g)
+        ((AddEquiv.refl A : A ≃+ Rep.zmodRestrictInt n A) x) -
+      (AddEquiv.refl A : A ≃+ Rep.zmodRestrictInt n A) x =
+        (AddEquiv.refl A : A ≃+ Rep.zmodRestrictInt n A) (f g)
     calc
       (Rep.zmodRestrictInt n A).ρ g
-            (zmodRestrictIntCoefficientAddEquiv n A x) -
-          zmodRestrictIntCoefficientAddEquiv n A x =
-        zmodRestrictIntCoefficientAddEquiv n A (A.ρ g x) -
-          zmodRestrictIntCoefficientAddEquiv n A x := by
-            rw [zmodRestrictIntCoefficientAddEquiv_action]
-      _ = zmodRestrictIntCoefficientAddEquiv n A (A.ρ g x - x) :=
-        (map_sub (zmodRestrictIntCoefficientAddEquiv n A) _ _).symm
-      _ = zmodRestrictIntCoefficientAddEquiv n A (f g) :=
-        congrArg (zmodRestrictIntCoefficientAddEquiv n A) hxg
+            ((AddEquiv.refl A : A ≃+ Rep.zmodRestrictInt n A) x) -
+          (AddEquiv.refl A : A ≃+ Rep.zmodRestrictInt n A) x =
+        (AddEquiv.refl A : A ≃+ Rep.zmodRestrictInt n A) (A.ρ g x) -
+          (AddEquiv.refl A : A ≃+ Rep.zmodRestrictInt n A) x := by
+            rw [Rep.zmodRestrictInt_action, AddEquiv.refl_apply]
+      _ = (AddEquiv.refl A : A ≃+ Rep.zmodRestrictInt n A) (A.ρ g x - x) :=
+        (map_sub ((AddEquiv.refl A : A ≃+ Rep.zmodRestrictInt n A)) _ _).symm
+      _ = (AddEquiv.refl A : A ≃+ Rep.zmodRestrictInt n A) (f g) :=
+        congrArg ((AddEquiv.refl A : A ≃+ Rep.zmodRestrictInt n A)) hxg
   · rintro ⟨x, hx⟩
-    refine ⟨(zmodRestrictIntCoefficientAddEquiv n A).symm x, ?_⟩
+    refine ⟨((AddEquiv.refl A : A ≃+ Rep.zmodRestrictInt n A)).symm x, ?_⟩
     funext g
     have hxg := congrFun hx g
     change (Rep.zmodRestrictInt n A).ρ g x - x =
-      zmodRestrictIntCoefficientAddEquiv n A (f g) at hxg
-    change A.ρ g ((zmodRestrictIntCoefficientAddEquiv n A).symm x) -
-      (zmodRestrictIntCoefficientAddEquiv n A).symm x = f g
+      (AddEquiv.refl A : A ≃+ Rep.zmodRestrictInt n A) (f g) at hxg
+    change A.ρ g (((AddEquiv.refl A : A ≃+ Rep.zmodRestrictInt n A)).symm x) -
+      ((AddEquiv.refl A : A ≃+ Rep.zmodRestrictInt n A)).symm x = f g
     calc
-      A.ρ g ((zmodRestrictIntCoefficientAddEquiv n A).symm x) -
-          (zmodRestrictIntCoefficientAddEquiv n A).symm x =
-        (zmodRestrictIntCoefficientAddEquiv n A).symm
+      A.ρ g (((AddEquiv.refl A : A ≃+ Rep.zmodRestrictInt n A)).symm x) -
+          ((AddEquiv.refl A : A ≃+ Rep.zmodRestrictInt n A)).symm x =
+        ((AddEquiv.refl A : A ≃+ Rep.zmodRestrictInt n A)).symm
             ((Rep.zmodRestrictInt n A).ρ g x) -
-          (zmodRestrictIntCoefficientAddEquiv n A).symm x := by
-            rw [zmodRestrictIntCoefficientAddEquiv_symm_action]
-      _ = (zmodRestrictIntCoefficientAddEquiv n A).symm
+          ((AddEquiv.refl A : A ≃+ Rep.zmodRestrictInt n A)).symm x := by
+            rw [Rep.zmodRestrictInt_action, AddEquiv.symm_refl, AddEquiv.refl_apply]
+      _ = ((AddEquiv.refl A : A ≃+ Rep.zmodRestrictInt n A)).symm
           ((Rep.zmodRestrictInt n A).ρ g x - x) :=
-        (map_sub (zmodRestrictIntCoefficientAddEquiv n A).symm _ _).symm
-      _ = (zmodRestrictIntCoefficientAddEquiv n A).symm
-          (zmodRestrictIntCoefficientAddEquiv n A (f g)) :=
-        congrArg (zmodRestrictIntCoefficientAddEquiv n A).symm hxg
+        (map_sub ((AddEquiv.refl A : A ≃+ Rep.zmodRestrictInt n A)).symm _ _).symm
+      _ = ((AddEquiv.refl A : A ≃+ Rep.zmodRestrictInt n A)).symm
+          ((AddEquiv.refl A : A ≃+ Rep.zmodRestrictInt n A) (f g)) :=
+        congrArg ((AddEquiv.refl A : A ≃+ Rep.zmodRestrictInt n A)).symm hxg
       _ = f g :=
-        (zmodRestrictIntCoefficientAddEquiv n A).symm_apply_apply (f g)
+        ((AddEquiv.refl A : A ≃+ Rep.zmodRestrictInt n A)).symm_apply_apply (f g)
 
 /-- Let n∈ℕ, G be a group, A a ZMod n-representation and Res(A)
 its scalar restriction to ℤ. The coefficient group and G-action are
@@ -247,64 +210,64 @@ image is. The coboundary formula g•x(h)-x(gh)+x(g) is unchanged. -/
 theorem mem_coboundaries₂_zmodRestrictInt_iff
     (n : ℕ) (A : Rep (ZMod n) G) (f : G × G → A) :
     f ∈ coboundaries₂ A ↔
-      (fun gh => zmodRestrictIntCoefficientAddEquiv n A (f gh)) ∈
+      (fun gh => (AddEquiv.refl A : A ≃+ Rep.zmodRestrictInt n A) (f gh)) ∈
         coboundaries₂ (Rep.zmodRestrictInt n A) := by
   constructor
   · rintro ⟨x, hx⟩
-    refine ⟨fun g => zmodRestrictIntCoefficientAddEquiv n A (x g), ?_⟩
+    refine ⟨fun g => (AddEquiv.refl A : A ≃+ Rep.zmodRestrictInt n A) (x g), ?_⟩
     funext gh
     have hxgh := congrFun hx gh
     change A.ρ gh.1 (x gh.2) - x (gh.1 * gh.2) + x gh.1 = f gh at hxgh
     change (Rep.zmodRestrictInt n A).ρ gh.1
-          (zmodRestrictIntCoefficientAddEquiv n A (x gh.2)) -
-        zmodRestrictIntCoefficientAddEquiv n A (x (gh.1 * gh.2)) +
-      zmodRestrictIntCoefficientAddEquiv n A (x gh.1) =
-        zmodRestrictIntCoefficientAddEquiv n A (f gh)
+          ((AddEquiv.refl A : A ≃+ Rep.zmodRestrictInt n A) (x gh.2)) -
+        (AddEquiv.refl A : A ≃+ Rep.zmodRestrictInt n A) (x (gh.1 * gh.2)) +
+      (AddEquiv.refl A : A ≃+ Rep.zmodRestrictInt n A) (x gh.1) =
+        (AddEquiv.refl A : A ≃+ Rep.zmodRestrictInt n A) (f gh)
     calc
       (Rep.zmodRestrictInt n A).ρ gh.1
-            (zmodRestrictIntCoefficientAddEquiv n A (x gh.2)) -
-          zmodRestrictIntCoefficientAddEquiv n A (x (gh.1 * gh.2)) +
-        zmodRestrictIntCoefficientAddEquiv n A (x gh.1) =
-        zmodRestrictIntCoefficientAddEquiv n A (A.ρ gh.1 (x gh.2)) -
-          zmodRestrictIntCoefficientAddEquiv n A (x (gh.1 * gh.2)) +
-            zmodRestrictIntCoefficientAddEquiv n A (x gh.1) := by
-              rw [zmodRestrictIntCoefficientAddEquiv_action]
-      _ = zmodRestrictIntCoefficientAddEquiv n A
+            ((AddEquiv.refl A : A ≃+ Rep.zmodRestrictInt n A) (x gh.2)) -
+          (AddEquiv.refl A : A ≃+ Rep.zmodRestrictInt n A) (x (gh.1 * gh.2)) +
+        (AddEquiv.refl A : A ≃+ Rep.zmodRestrictInt n A) (x gh.1) =
+        (AddEquiv.refl A : A ≃+ Rep.zmodRestrictInt n A) (A.ρ gh.1 (x gh.2)) -
+          (AddEquiv.refl A : A ≃+ Rep.zmodRestrictInt n A) (x (gh.1 * gh.2)) +
+            (AddEquiv.refl A : A ≃+ Rep.zmodRestrictInt n A) (x gh.1) := by
+              rw [Rep.zmodRestrictInt_action, AddEquiv.refl_apply]
+      _ = (AddEquiv.refl A : A ≃+ Rep.zmodRestrictInt n A)
           (A.ρ gh.1 (x gh.2) - x (gh.1 * gh.2) + x gh.1) := by
         rw [map_add, map_sub]
-      _ = zmodRestrictIntCoefficientAddEquiv n A (f gh) :=
-        congrArg (zmodRestrictIntCoefficientAddEquiv n A) hxgh
+      _ = (AddEquiv.refl A : A ≃+ Rep.zmodRestrictInt n A) (f gh) :=
+        congrArg ((AddEquiv.refl A : A ≃+ Rep.zmodRestrictInt n A)) hxgh
   · rintro ⟨x, hx⟩
     refine ⟨fun g =>
-      (zmodRestrictIntCoefficientAddEquiv n A).symm (x g), ?_⟩
+      ((AddEquiv.refl A : A ≃+ Rep.zmodRestrictInt n A)).symm (x g), ?_⟩
     funext gh
     have hxgh := congrFun hx gh
     change (Rep.zmodRestrictInt n A).ρ gh.1 (x gh.2) -
       x (gh.1 * gh.2) + x gh.1 =
-        zmodRestrictIntCoefficientAddEquiv n A (f gh) at hxgh
+        (AddEquiv.refl A : A ≃+ Rep.zmodRestrictInt n A) (f gh) at hxgh
     change A.ρ gh.1
-          ((zmodRestrictIntCoefficientAddEquiv n A).symm (x gh.2)) -
-        (zmodRestrictIntCoefficientAddEquiv n A).symm (x (gh.1 * gh.2)) +
-      (zmodRestrictIntCoefficientAddEquiv n A).symm (x gh.1) = f gh
+          (((AddEquiv.refl A : A ≃+ Rep.zmodRestrictInt n A)).symm (x gh.2)) -
+        ((AddEquiv.refl A : A ≃+ Rep.zmodRestrictInt n A)).symm (x (gh.1 * gh.2)) +
+      ((AddEquiv.refl A : A ≃+ Rep.zmodRestrictInt n A)).symm (x gh.1) = f gh
     calc
       A.ρ gh.1
-            ((zmodRestrictIntCoefficientAddEquiv n A).symm (x gh.2)) -
-          (zmodRestrictIntCoefficientAddEquiv n A).symm (x (gh.1 * gh.2)) +
-        (zmodRestrictIntCoefficientAddEquiv n A).symm (x gh.1) =
-        (zmodRestrictIntCoefficientAddEquiv n A).symm
+            (((AddEquiv.refl A : A ≃+ Rep.zmodRestrictInt n A)).symm (x gh.2)) -
+          ((AddEquiv.refl A : A ≃+ Rep.zmodRestrictInt n A)).symm (x (gh.1 * gh.2)) +
+        ((AddEquiv.refl A : A ≃+ Rep.zmodRestrictInt n A)).symm (x gh.1) =
+        ((AddEquiv.refl A : A ≃+ Rep.zmodRestrictInt n A)).symm
             ((Rep.zmodRestrictInt n A).ρ gh.1 (x gh.2)) -
-          (zmodRestrictIntCoefficientAddEquiv n A).symm (x (gh.1 * gh.2)) +
-            (zmodRestrictIntCoefficientAddEquiv n A).symm (x gh.1) := by
-              rw [zmodRestrictIntCoefficientAddEquiv_symm_action]
-      _ = (zmodRestrictIntCoefficientAddEquiv n A).symm
+          ((AddEquiv.refl A : A ≃+ Rep.zmodRestrictInt n A)).symm (x (gh.1 * gh.2)) +
+            ((AddEquiv.refl A : A ≃+ Rep.zmodRestrictInt n A)).symm (x gh.1) := by
+              rw [Rep.zmodRestrictInt_action, AddEquiv.symm_refl, AddEquiv.refl_apply]
+      _ = ((AddEquiv.refl A : A ≃+ Rep.zmodRestrictInt n A)).symm
           ((Rep.zmodRestrictInt n A).ρ gh.1 (x gh.2) -
             x (gh.1 * gh.2) + x gh.1) := by
         rw [map_add, map_sub]
-      _ = (zmodRestrictIntCoefficientAddEquiv n A).symm
-          (zmodRestrictIntCoefficientAddEquiv n A (f gh)) :=
-        congrArg (zmodRestrictIntCoefficientAddEquiv n A).symm hxgh
+      _ = ((AddEquiv.refl A : A ≃+ Rep.zmodRestrictInt n A)).symm
+          ((AddEquiv.refl A : A ≃+ Rep.zmodRestrictInt n A) (f gh)) :=
+        congrArg ((AddEquiv.refl A : A ≃+ Rep.zmodRestrictInt n A)).symm hxgh
       _ = f gh :=
-        (zmodRestrictIntCoefficientAddEquiv n A).symm_apply_apply (f gh)
+        ((AddEquiv.refl A : A ≃+ Rep.zmodRestrictInt n A)).symm_apply_apply (f gh)
 
 /-!
 # First cohomology classes
@@ -356,9 +319,9 @@ theorem H1ZModRestrictIntToFun_H1π
     (H1π_eq_iff _ _).mp (H1Representative_spec A (H1π A z))
   have htarget := (mem_coboundaries₁_zmodRestrictInt_iff n A
     (⇑(H1Representative A (H1π A z)) - ⇑z)).mp hsource
-  change (fun g => zmodRestrictIntCoefficientAddEquiv n A
+  change (fun g => (AddEquiv.refl A : A ≃+ Rep.zmodRestrictInt n A)
       (H1Representative A (H1π A z) g) -
-    zmodRestrictIntCoefficientAddEquiv n A (z g)) ∈
+    (AddEquiv.refl A : A ≃+ Rep.zmodRestrictInt n A) (z g)) ∈
       coboundaries₁ (Rep.zmodRestrictInt n A)
   simpa only [Pi.sub_apply, map_sub] using htarget
 
@@ -414,32 +377,32 @@ theorem H1ZModRestrictIntInvToFun_H1π
       (H1Representative_spec (Rep.zmodRestrictInt n A)
         (H1π (Rep.zmodRestrictInt n A) z))
   rcases hsource with ⟨x, hx⟩
-  refine ⟨(zmodRestrictIntCoefficientAddEquiv n A).symm x, ?_⟩
+  refine ⟨((AddEquiv.refl A : A ≃+ Rep.zmodRestrictInt n A)).symm x, ?_⟩
   funext g
   have hxg := congrFun hx g
   change (Rep.zmodRestrictInt n A).ρ g x - x =
     H1Representative (Rep.zmodRestrictInt n A)
         (H1π (Rep.zmodRestrictInt n A) z) g - z g at hxg
-  change A.ρ g ((zmodRestrictIntCoefficientAddEquiv n A).symm x) -
-      (zmodRestrictIntCoefficientAddEquiv n A).symm x =
-    (zmodRestrictIntCoefficientAddEquiv n A).symm
+  change A.ρ g (((AddEquiv.refl A : A ≃+ Rep.zmodRestrictInt n A)).symm x) -
+      ((AddEquiv.refl A : A ≃+ Rep.zmodRestrictInt n A)).symm x =
+    ((AddEquiv.refl A : A ≃+ Rep.zmodRestrictInt n A)).symm
         (H1Representative (Rep.zmodRestrictInt n A)
           (H1π (Rep.zmodRestrictInt n A) z) g) -
-      (zmodRestrictIntCoefficientAddEquiv n A).symm (z g)
+      ((AddEquiv.refl A : A ≃+ Rep.zmodRestrictInt n A)).symm (z g)
   calc
-    A.ρ g ((zmodRestrictIntCoefficientAddEquiv n A).symm x) -
-        (zmodRestrictIntCoefficientAddEquiv n A).symm x =
-      (zmodRestrictIntCoefficientAddEquiv n A).symm
+    A.ρ g (((AddEquiv.refl A : A ≃+ Rep.zmodRestrictInt n A)).symm x) -
+        ((AddEquiv.refl A : A ≃+ Rep.zmodRestrictInt n A)).symm x =
+      ((AddEquiv.refl A : A ≃+ Rep.zmodRestrictInt n A)).symm
         ((Rep.zmodRestrictInt n A).ρ g x) -
-          (zmodRestrictIntCoefficientAddEquiv n A).symm x := by
-            rw [zmodRestrictIntCoefficientAddEquiv_symm_action]
-    _ = (zmodRestrictIntCoefficientAddEquiv n A).symm
+          ((AddEquiv.refl A : A ≃+ Rep.zmodRestrictInt n A)).symm x := by
+            rw [Rep.zmodRestrictInt_action, AddEquiv.symm_refl, AddEquiv.refl_apply]
+    _ = ((AddEquiv.refl A : A ≃+ Rep.zmodRestrictInt n A)).symm
         ((Rep.zmodRestrictInt n A).ρ g x - x) :=
-      (map_sub (zmodRestrictIntCoefficientAddEquiv n A).symm _ _).symm
-    _ = (zmodRestrictIntCoefficientAddEquiv n A).symm
+      (map_sub ((AddEquiv.refl A : A ≃+ Rep.zmodRestrictInt n A)).symm _ _).symm
+    _ = ((AddEquiv.refl A : A ≃+ Rep.zmodRestrictInt n A)).symm
           (H1Representative (Rep.zmodRestrictInt n A)
             (H1π (Rep.zmodRestrictInt n A) z) g) -
-        (zmodRestrictIntCoefficientAddEquiv n A).symm (z g) := by
+        ((AddEquiv.refl A : A ≃+ Rep.zmodRestrictInt n A)).symm (z g) := by
       rw [hxg, map_sub]
 
 /-- Let n∈ℕ, G be a group, A a ZMod n-representation and Res(A)
@@ -551,9 +514,9 @@ theorem H2ZModRestrictIntToFun_H2π
     (H2π_eq_iff _ _).mp (H2Representative_spec A (H2π A z))
   have htarget := (mem_coboundaries₂_zmodRestrictInt_iff n A
     (⇑(H2Representative A (H2π A z)) - ⇑z)).mp hsource
-  change (fun gh => zmodRestrictIntCoefficientAddEquiv n A
+  change (fun gh => (AddEquiv.refl A : A ≃+ Rep.zmodRestrictInt n A)
       (H2Representative A (H2π A z) gh) -
-    zmodRestrictIntCoefficientAddEquiv n A (z gh)) ∈
+    (AddEquiv.refl A : A ≃+ Rep.zmodRestrictInt n A) (z gh)) ∈
       coboundaries₂ (Rep.zmodRestrictInt n A)
   simpa only [Pi.sub_apply, map_sub] using htarget
 
@@ -611,7 +574,7 @@ theorem H2ZModRestrictIntInvToFun_H2π
         (H2π (Rep.zmodRestrictInt n A) z))
   rcases hsource with ⟨x, hx⟩
   refine ⟨fun g =>
-    (zmodRestrictIntCoefficientAddEquiv n A).symm (x g), ?_⟩
+    ((AddEquiv.refl A : A ≃+ Rep.zmodRestrictInt n A)).symm (x g), ?_⟩
   funext gh
   have hxgh := congrFun hx gh
   change (Rep.zmodRestrictInt n A).ρ gh.1 (x gh.2) -
@@ -619,35 +582,35 @@ theorem H2ZModRestrictIntInvToFun_H2π
     H2Representative (Rep.zmodRestrictInt n A)
         (H2π (Rep.zmodRestrictInt n A) z) gh - z gh at hxgh
   change A.ρ gh.1
-          ((zmodRestrictIntCoefficientAddEquiv n A).symm (x gh.2)) -
-        (zmodRestrictIntCoefficientAddEquiv n A).symm (x (gh.1 * gh.2)) +
-      (zmodRestrictIntCoefficientAddEquiv n A).symm (x gh.1) =
-    (zmodRestrictIntCoefficientAddEquiv n A).symm
+          (((AddEquiv.refl A : A ≃+ Rep.zmodRestrictInt n A)).symm (x gh.2)) -
+        ((AddEquiv.refl A : A ≃+ Rep.zmodRestrictInt n A)).symm (x (gh.1 * gh.2)) +
+      ((AddEquiv.refl A : A ≃+ Rep.zmodRestrictInt n A)).symm (x gh.1) =
+    ((AddEquiv.refl A : A ≃+ Rep.zmodRestrictInt n A)).symm
         (H2Representative (Rep.zmodRestrictInt n A)
           (H2π (Rep.zmodRestrictInt n A) z) gh) -
-      (zmodRestrictIntCoefficientAddEquiv n A).symm (z gh)
+      ((AddEquiv.refl A : A ≃+ Rep.zmodRestrictInt n A)).symm (z gh)
   calc
-    A.ρ gh.1 ((zmodRestrictIntCoefficientAddEquiv n A).symm (x gh.2)) -
-          (zmodRestrictIntCoefficientAddEquiv n A).symm (x (gh.1 * gh.2)) +
-        (zmodRestrictIntCoefficientAddEquiv n A).symm (x gh.1) =
-      (zmodRestrictIntCoefficientAddEquiv n A).symm
+    A.ρ gh.1 (((AddEquiv.refl A : A ≃+ Rep.zmodRestrictInt n A)).symm (x gh.2)) -
+          ((AddEquiv.refl A : A ≃+ Rep.zmodRestrictInt n A)).symm (x (gh.1 * gh.2)) +
+        ((AddEquiv.refl A : A ≃+ Rep.zmodRestrictInt n A)).symm (x gh.1) =
+      ((AddEquiv.refl A : A ≃+ Rep.zmodRestrictInt n A)).symm
           ((Rep.zmodRestrictInt n A).ρ gh.1 (x gh.2)) -
-        (zmodRestrictIntCoefficientAddEquiv n A).symm (x (gh.1 * gh.2)) +
-          (zmodRestrictIntCoefficientAddEquiv n A).symm (x gh.1) := by
-            rw [zmodRestrictIntCoefficientAddEquiv_symm_action]
-    _ = (zmodRestrictIntCoefficientAddEquiv n A).symm
+        ((AddEquiv.refl A : A ≃+ Rep.zmodRestrictInt n A)).symm (x (gh.1 * gh.2)) +
+          ((AddEquiv.refl A : A ≃+ Rep.zmodRestrictInt n A)).symm (x gh.1) := by
+            rw [Rep.zmodRestrictInt_action, AddEquiv.symm_refl, AddEquiv.refl_apply]
+    _ = ((AddEquiv.refl A : A ≃+ Rep.zmodRestrictInt n A)).symm
         ((Rep.zmodRestrictInt n A).ρ gh.1 (x gh.2) -
           x (gh.1 * gh.2) + x gh.1) := by
       rw [map_add, map_sub]
-    _ = (zmodRestrictIntCoefficientAddEquiv n A).symm
+    _ = ((AddEquiv.refl A : A ≃+ Rep.zmodRestrictInt n A)).symm
           (H2Representative (Rep.zmodRestrictInt n A)
             (H2π (Rep.zmodRestrictInt n A) z) gh - z gh) :=
-      congrArg (zmodRestrictIntCoefficientAddEquiv n A).symm hxgh
-    _ = (zmodRestrictIntCoefficientAddEquiv n A).symm
+      congrArg ((AddEquiv.refl A : A ≃+ Rep.zmodRestrictInt n A)).symm hxgh
+    _ = ((AddEquiv.refl A : A ≃+ Rep.zmodRestrictInt n A)).symm
           (H2Representative (Rep.zmodRestrictInt n A)
             (H2π (Rep.zmodRestrictInt n A) z) gh) -
-        (zmodRestrictIntCoefficientAddEquiv n A).symm (z gh) :=
-      map_sub (zmodRestrictIntCoefficientAddEquiv n A).symm _ _
+        ((AddEquiv.refl A : A ≃+ Rep.zmodRestrictInt n A)).symm (z gh) :=
+      map_sub ((AddEquiv.refl A : A ≃+ Rep.zmodRestrictInt n A)).symm _ _
 
 /-- Let n∈ℕ, G be a group, A a ZMod n-representation and Res(A)
 its scalar restriction to ℤ. The coefficient group and G-action are
