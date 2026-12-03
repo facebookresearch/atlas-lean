@@ -15,6 +15,11 @@ public import MathlibExt.Probability.DirichletForm.SpectralGap
 /-!
 # Absolute spectral gap of a finite reversible chain
 
+This file defines the absolute spectral gap, contraction factors, and relaxation time
+for finite-state chains. It also defines the lazy transition `lazyTransition` and proves
+that the absolute spectral gap is nonnegative for reversible stochastic matrices with
+nonnegative weights.
+
 The Rayleigh quotients use the prescribed weighted pairing. For strictly positive stationary
 weights, the norm ratios use that pairing's norm rather than the unweighted Euclidean norm.
 The absolute Rayleigh supremum can distinguish the absolute gap from the ordinary gap when
@@ -32,7 +37,19 @@ open scoped ENNReal
 
 namespace MathlibExt.Probability.AbsoluteSpectralGap
 
-variable {S : Type*} [Fintype S]
+variable {S : Type*}
+
+/-- The lazy version `(1 / 2) • (1 + P)` of a square matrix `P`. -/
+noncomputable def lazyTransition [DecidableEq S]
+    (P : Matrix S S ℝ) : Matrix S S ℝ :=
+  (1 / 2 : ℝ) • ((1 : Matrix S S ℝ) + P)
+
+/-- The lazy transition matrix is the average of the identity and the original transition. -/
+theorem lazyTransition_eq [DecidableEq S] (P : Matrix S S ℝ) :
+    lazyTransition P = (1 / 2 : ℝ) • ((1 : Matrix S S ℝ) + P) := by
+  rfl
+
+variable [Fintype S]
 
 /-- The real pairing of two functions on a finite state space, with weights `π`. -/
 noncomputable def weightedPairing (π f g : S → ℝ) : ℝ := ∑ x, π x * f x * g x
@@ -41,6 +58,18 @@ noncomputable def weightedPairing (π f g : S → ℝ) : ℝ := ∑ x, π x * f 
 theorem weightedPairing_eq_sum (π f g : S → ℝ) :
     weightedPairing π f g = ∑ x, π x * f x * g x := by
   rw [weightedPairing]
+
+/-- The self-pairing is nonnegative when the weights `π` are nonnegative. -/
+theorem weightedPairing_self_nonneg
+    {π : S → ℝ}
+    (hπ : ∀ x, 0 ≤ π x)
+    (f : S → ℝ) :
+    0 ≤ weightedPairing π f f := by
+  unfold weightedPairing
+  apply Finset.sum_nonneg
+  intro x hx
+  simpa [pow_two, mul_assoc] using
+    (mul_nonneg (hπ x) (sq_nonneg (f x)))
 
 /-- The nonzero functions with zero mean under the weights `π`. -/
 abbrev MeanZeroVector (π : S → ℝ) := {f : S → ℝ // f ≠ 0 ∧ ∑ x, π x * f x = 0}
@@ -117,5 +146,162 @@ theorem weightedPairing_mulVec_self_le [DecidableEq S] {π : S → ℝ} {P : Mat
     (f : S → ℝ) : weightedPairing π (P *ᵥ f) (P *ᵥ f) ≤ weightedPairing π f f := by
   simpa only [weightedPairing, pow_two, mul_assoc] using
     PoincareMixing.sum_mul_sq_mulVec_le hπ hP hrev f
+
+/-- The Dirichlet form of a reversible stochastic matrix is the
+weighted pairing of `f` with `(I - P)f`. -/
+theorem dirichletForm_eq_weightedPairing_sub
+    [DecidableEq S] {π : S → ℝ} {P : Matrix S S ℝ}
+    (hP : P ∈ rowStochastic ℝ S)
+    (hrev : IsDetailedBalance π P) (f : S → ℝ) :
+    DirichletForm.form π (P - 1) f f =
+      weightedPairing π f f - weightedPairing π f (P *ᵥ f) := by
+  have hrow : ∀ x, ∑ y, P x y = 1 :=
+    sum_row_of_mem_rowStochastic hP
+  rw [DirichletForm.form_sub_one_self_eq_sum_mul_sub_mulVec hrow hrev f]
+  simp only [weightedPairing]
+  simp_rw [mul_sub]
+  rw [Finset.sum_sub_distrib]
+
+/-- The weighted pairing of `f` with `lazyTransition P *ᵥ f` is the
+average of its self-pairing and its pairing with `P *ᵥ f`. -/
+theorem weightedPairing_lazyTransition_mulVec
+    [DecidableEq S]
+    (π : S → ℝ) (P : Matrix S S ℝ) (f : S → ℝ) :
+    weightedPairing π f (lazyTransition P *ᵥ f) =
+      (1 / 2 : ℝ) *
+        (weightedPairing π f f + weightedPairing π f (P *ᵥ f)) := by
+  simp only [lazyTransition, Matrix.smul_mulVec,
+    Matrix.add_mulVec, Matrix.one_mulVec,
+    weightedPairing, Pi.smul_apply, smul_eq_mul]
+  calc
+    (∑ x, π x * f x * ((1 / 2 : ℝ) * (f + P *ᵥ f) x))
+        = ∑ x, (1 / 2 : ℝ) *
+            (π x * f x * f x + π x * f x * (P *ᵥ f) x) := by
+          apply Finset.sum_congr rfl
+          intro x hx
+          simp only [Pi.add_apply]
+          ring
+    _ = (1 / 2 : ℝ) *
+          (∑ x, π x * f x * f x +
+            ∑ x, π x * f x * (P *ᵥ f) x) := by
+          rw [← Finset.mul_sum, Finset.sum_add_distrib]
+
+/-- For nonnegative weights `π` and a stochastic matrix `P` in
+detailed balance with `π`, the weighted pairing of `f` with
+`lazyTransition P *ᵥ f` is nonnegative. -/
+theorem weightedPairing_lazyTransition_mulVec_nonneg
+    [DecidableEq S] {π : S → ℝ} {P : Matrix S S ℝ}
+    (hπ : ∀ x, 0 ≤ π x)
+    (hP : P ∈ rowStochastic ℝ S)
+    (hrev : IsDetailedBalance π P)
+    (f : S → ℝ) :
+    0 ≤ weightedPairing π f (lazyTransition P *ᵥ f) := by
+  rw [weightedPairing_lazyTransition_mulVec]
+  let g := P *ᵥ f
+  have hquad :
+    0 ≤ weightedPairing π (f + g) (f + g) :=
+  weightedPairing_self_nonneg hπ (f + g)
+  have hcross :
+      (∑ x, π x * g x * f x) =
+        (∑ x, π x * f x * g x) := by
+    apply Finset.sum_congr rfl
+    intro x hx
+    ring
+  have hexpand :
+      weightedPairing π (f + g) (f + g) =
+        weightedPairing π f f +
+          2 * weightedPairing π f g +
+          weightedPairing π g g := by
+    unfold weightedPairing
+    simp only [Pi.add_apply]
+    calc
+      (∑ x, π x * (f x + g x) * (f x + g x))
+          = ∑ x, (π x * f x * f x +
+              π x * f x * g x +
+              π x * g x * f x +
+              π x * g x * g x) := by
+            apply Finset.sum_congr rfl
+            intro x hx
+            ring
+      _ = (∑ x, π x * f x * f x) +
+            (∑ x, π x * f x * g x) +
+            (∑ x, π x * g x * f x) +
+            (∑ x, π x * g x * g x) := by
+            simp only [Finset.sum_add_distrib]
+      _ = (∑ x, π x * f x * f x) +
+            2 * (∑ x, π x * f x * g x) +
+            (∑ x, π x * g x * g x) := by
+            rw [hcross]
+            ring
+  have hbound := weightedPairing_mulVec_self_le hπ hP hrev f
+  rw [hexpand] at hquad
+  dsimp [g] at hbound hquad
+  linarith
+
+/-- The absolute weighted pairing with `P *ᵥ f` is bounded by the
+self-pairing for nonnegative weights and a reversible stochastic matrix. -/
+theorem abs_weightedPairing_mulVec_le
+    [DecidableEq S] {π : S → ℝ} {P : Matrix S S ℝ}
+    (hπ : ∀ x, 0 ≤ π x)
+    (hP : P ∈ rowStochastic ℝ S)
+    (hrev : IsDetailedBalance π P)
+    (f : S → ℝ) :
+    |weightedPairing π f (P *ᵥ f)| ≤ weightedPairing π f f := by
+  let A := weightedPairing π f f
+  let B := weightedPairing π f (P *ᵥ f)
+  have hrow : ∀ x, ∑ y, P x y = 1 :=
+    sum_row_of_mem_rowStochastic hP
+  have hform :=
+    DirichletForm.form_sub_one_self_nonneg hπ hP.1 hrow f
+  rw [dirichletForm_eq_weightedPairing_sub hP hrev f] at hform
+  have hB : B ≤ A := by
+    dsimp [A, B]
+    linarith
+  have hN :=
+    weightedPairing_lazyTransition_mulVec_nonneg hπ hP hrev f
+  rw [weightedPairing_lazyTransition_mulVec] at hN
+  have hlower : -A ≤ B := by
+    dsimp [A, B]
+    linarith
+  exact abs_le.mpr ⟨hlower, hB⟩
+
+/-- For nonnegative weights `π` and a stochastic matrix `P` in
+detailed balance with `π`, the absolute Rayleigh quotient of
+`lazyTransition P` at `f` equals its signed Rayleigh quotient. -/
+theorem absRayleigh_lazyTransition_eq
+    [DecidableEq S] {π : S → ℝ} {P : Matrix S S ℝ}
+    (hπ : ∀ x, 0 ≤ π x)
+    (hP : P ∈ rowStochastic ℝ S)
+    (hrev : IsDetailedBalance π P)
+    (f : S → ℝ) :
+    absRayleigh π (lazyTransition P) f =
+      weightedPairing π f (lazyTransition P *ᵥ f) /
+        weightedPairing π f f := by
+  unfold absRayleigh
+  have hnonneg :=
+    weightedPairing_lazyTransition_mulVec_nonneg hπ hP hrev f
+  rw [abs_of_nonneg hnonneg]
+
+/-- The absolute spectral gap is nonnegative for nonnegative weights
+and a reversible stochastic matrix. -/
+theorem absoluteGap_nonneg
+    [DecidableEq S] {π : S → ℝ} {P : Matrix S S ℝ}
+    (hπ : ∀ x, 0 ≤ π x)
+    (hP : P ∈ rowStochastic ℝ S)
+    (hrev : IsDetailedBalance π P) :
+    0 ≤ absoluteGap π P := by
+  rw [absoluteGap_eq_one_sub, contractionFactor_eq_sSup]
+  apply sub_nonneg.mpr
+  apply Real.sSup_le
+  · intro x hx
+    rcases hx with ⟨f, rfl⟩
+    change absRayleigh π P (f : S → ℝ) ≤ 1
+    rw [absRayleigh_eq]
+    have hpair :=
+      abs_weightedPairing_mulVec_le hπ hP hrev f.val
+    have hA : 0 ≤ weightedPairing π f.val f.val :=
+      weightedPairing_self_nonneg hπ f.val
+    exact div_le_one_of_le₀ hpair hA
+  · norm_num
 
 end MathlibExt.Probability.AbsoluteSpectralGap

@@ -1,4 +1,4 @@
-# Muscle contraction
+# Muscle and tissue biomechanics
 
 A striated muscle fiber shortens because each of its sarcomeres shortens as thin filaments slide past thick filaments,
 the filaments themselves keeping their lengths; the active tension a sarcomere can develop depends on how much the two
@@ -9,3 +9,4 @@ power on the pages [Shortening velocity under Hill's law](../../../Physics/class
 
 - [Sliding-filament model of sarcomere shortening](sliding-filament-model.md)
 - [Active length–tension relation of a sarcomere](sarcomere-length-tension-relation.md)
+- [Mathematical biomechanics](mathematical-biomechanics/README.md): crossbridge kinetics, active contraction, soft-tissue constitutive laws, benchmark data and numerical methods.
