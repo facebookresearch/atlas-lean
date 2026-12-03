@@ -8,7 +8,6 @@ The partition calculus for colourings of the finite subsets of infinite cardinal
 - [Dushnik–Miller theorem](dushnik-miller-theorem.md)
 - [Erdős–Rado theorem](erdos-rado-theorem.md)
 - [No homogeneous set of size $\kappa^+$ for a colouring of pairs from $2^\kappa$](negative-partition-relation-at-two-to-the-kappa.md)
-- [Partition relation for cardinals](partition-relation-2.md)
 
 ## Related topics
 

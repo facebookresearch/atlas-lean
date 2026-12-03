@@ -17,6 +17,7 @@ public import Mathlib.Logic.Relation
 public import Mathlib.Order.Lattice.Nat
 public import MathlibExt.NumberTheory.CommaSequence
 public import MathlibExt.NumberTheory.Digits.CommaDangerFinal
+public import MathlibExt.NumberTheory.Digits.CommaDangerIntervalCount
 public import MathlibExt.NumberTheory.Digits.CommaNotReachShift
 
 namespace MetaMathlibExt
@@ -31,24 +32,6 @@ Source: Dougherty, *Comma Sequences*, JIS 28, lines 134–137. -/
 public theorem_wanted commaSequence_terminates_of_base_le_633
     (b v : ℕ) (hb1 : 3 ≤ b) (hb2 : b ≤ 633) (hv : 0 < v) :
     IsCommaTerminating b v
-
-open Classical in
-/-- For `b ≥ 2` and `m ≥ 3`, the number `D(b)` of initial values in the danger interval
-`[b^m - b², b^m)` whose base-`b` comma sequence never reaches `b^m` is independent of `m` and has
-generating function `∑ D(b) t^b = (1 - t)⁻¹ (∑_{n ≥ 1} t^{n(n+3)/2} / (1 - t^n) - t²)`; stated
-through the coefficient of `t^b`: `D(b) + 1 = #{(n, j) : n ≥ 1, j ≥ 0, n(n + 3)/2 + j n ≤ b}`. The
-source states Theorem 2 for `m ≥ 2`, but it fails at `m = 2`: in base `3` the values `3` and `4` of
-`[0, 9)` never reach `9` (from `3` the sequence is `3, 4`, and `4` has no comma successor), while
-`D(3) = 1`.
-
-Source: Robert Dougherty-Bliss and Natalya Ter-Saakov, *The Comma Sequence is Finite in Other
-Bases*, Journal of Integer Sequences 28 (2025), Article 25.5.5,
-Theorem 2 (`jis-2025-25.5.5-thm-2`). -/
-public theorem_wanted commaDangerInterval_card_not_reach (b m : ℕ) (hb : 2 ≤ b) (hm : 3 ≤ m) :
-    ((Finset.Ico (b ^ m - b ^ 2) (b ^ m)).filter fun v =>
-        ∀ t, Relation.ReflTransGen (IsCommaSucc b) v t → t < b ^ m).card + 1 =
-      ((Finset.Icc 1 b ×ˢ Finset.range (b + 1)).filter fun p =>
-        p.1 * (p.1 + 3) / 2 + p.2 * p.1 ≤ b).card
 
 /-- For each base `b ≥ 2` there are `L(b) > 0` and a threshold `K` such that, for `1 ≤ d < b`,
 `0 < u ≤ b²` and `k ≥ K`, the comma map `(d, u, k) → (d', u', k')` depends on `k` only through
