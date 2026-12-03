@@ -57,14 +57,15 @@ def Window.history (w : Window) (c t : ℝ) : ℝ :=
 
 /-- The finite pairwise coalescence-time law: the inverse size is locally integrable on
 nonnegative time, and `P(τ > t) = exp(-∫₀ᵗ 1/N)` for every `t ≥ 0`. With a probability
-measure on `ℝ`, the equation at zero excludes mass on nonpositive times, and the tail at
-infinity necessarily tends to zero. -/
+measure on `ℝ`, the equation at zero excludes mass on nonpositive times. The total cumulative
+rate must diverge: if `∫₀ᵗ 1/N → D < ∞` as `t → ∞`, this tail tends to `exp(-D) > 0`, whereas
+the tail of every probability law on `ℝ` tends to zero. -/
 structure IsPairTimeLaw (N : ℝ → ℝ) (P : Measure ℝ) [IsProbabilityMeasure P] : Prop where
   integrable_inv : ∀ t, 0 ≤ t → IntervalIntegrable (fun s => (N s)⁻¹) volume 0 t
   survival : ∀ t, 0 ≤ t → P.real (Ioi t) = Real.exp (-cumRate N t)
 
-/-- The probability of reaching the start depends on the common pre-window history, not on
-which constant size is used from the start onwards. -/
+/-- For a pair with coalescence time `τ`, the probability of surviving to the window start `T`
+is `P(τ > T) = exp(−∫₀ᵀ 1/N(t) dt)`, where `N` is the common background size before `T`. -/
 theorem survival_at_start (w : Window) {c : ℝ} {P : Measure ℝ} [IsProbabilityMeasure P]
     (hP : IsPairTimeLaw (w.history c) P) :
     P.real (Ioi w.start) = Real.exp (-cumRate w.size w.start) := by
@@ -102,7 +103,8 @@ theorem survival_in_window (w : Window) {c t : ℝ} {P : Measure ℝ} [IsProbabi
 abbrev sampleLaw (P : Measure ℝ) (L : ℕ) : Measure (Fin L → ℝ) :=
   Measure.pi (fun _ => P)
 
-/-- Ascertainment event for conditioning on a count, not on the identities of the survivors. -/
+/-- Among `L` pair times, the event of seeing exactly `ℓ` survivors at time `T` is
+`{x | #{i | T < xᵢ} = ℓ}`. This conditions on the count, not on the survivors' identities. -/
 def countEvent (L : ℕ) (T : ℝ) (ell : ℕ) : Set (Fin L → ℝ) :=
   {x | ∑ i, (if T < x i then 1 else 0 : ℕ) = ell}
 
@@ -159,21 +161,6 @@ theorem countEvent_mass_eq (w : Window) {P Q : Measure ℝ} [IsProbabilityMeasur
     ext x
     simp [A, F, flag, countEvent]
   simpa only [Measure.map_apply hF hA, pre] using congrArg (fun μ : Measure _ => μ A) he
-
-/-- The equal-prior error when `A` is the region in which the test decides for the second law. -/
-def testError {X : Type*} [MeasurableSpace X] (P Q : Measure X) (A : Set X) : ℝ :=
-  (P.real A + Q.real Aᶜ) / 2
-
-/-- The optimal error is `(1 - TV)/2`: it bounds every measurable test and is attained. -/
-theorem optimal_testError {X : Type*} [MeasurableSpace X] (P Q : Measure X)
-    [IsProbabilityMeasure P] [IsProbabilityMeasure Q] :
-    IsLeast {e | ∃ A, MeasurableSet A ∧ testError P Q A = e}
-      ((1 - totalVariationDist P Q) / 2) := by
-  constructor
-  · obtain ⟨A, hA, he⟩ := exists_add_compl_eq_one_sub_totalVariationDist (μ := P) (ν := Q)
-    exact ⟨A, hA, by rw [testError, he]⟩
-  · rintro _ ⟨A, hA, rfl⟩
-    exact div_le_div_of_nonneg_right (one_sub_totalVariationDist_le_add_compl hA) (by norm_num)
 
 private lemma common_Iic (w : Window) {P Q : Measure ℝ} [IsProbabilityMeasure P]
     [IsProbabilityMeasure Q] (hP : IsPairTimeLaw (w.history w.a) P)
@@ -261,12 +248,15 @@ theorem constant_background_loci_lower_bound (w : Window) {n : ℝ} (hN : w.size
     δ * Real.exp (w.start / n) ≤ L := by
   simpa [cumRate, hN, div_eq_mul_inv] using exponential_loci_lower_bound w hP hQ hA hpower
 
-/-- The finite-window factor of (1.1), without the common pre-window survival probability. -/
+/-- For window length `S`, background size `N₀ = N(0)` and size multipliers `a,b`, the
+finite-window contrast is `(1 − exp(−S(a+b)/(2N₀ab))) (√a − √b)²/(a+b)`. -/
 def Window.windowFactor (w : Window) : ℝ :=
   (1 - Real.exp (-(w.width / (2 * w.size 0) * ((w.a + w.b) / (w.a * w.b))))) *
     ((√w.a - √w.b) ^ 2 / (w.a + w.b))
 
-/-- Removing the exponential from the finite-window factor gives the minimum in (1.2). -/
+/-- The finite-window contrast satisfies
+`windowFactor ≤ min{S/(2N₀), ab/(a+b)} (√a − √b)²/(ab)`, where `S` is the window length,
+`N₀ = N(0)` and `a,b` are the size multipliers. This is the relaxation in (1.2). -/
 theorem Window.windowFactor_le_min (w : Window) :
     w.windowFactor ≤ min (w.width / (2 * w.size 0)) (w.a * w.b / (w.a + w.b)) *
       ((√w.a - √w.b) ^ 2 / (w.a * w.b)) := by
@@ -286,8 +276,10 @@ theorem Window.windowFactor_le_min (w : Window) :
     field_simp
   · field_simp
 
-/-- A test with success at least `(1+δ)/2` requires `L` of order `exp(depth)` if its squared
-advantage is bounded by (1.1). The division-free form also covers equal window sizes. -/
+/-- Let `D = ∫₀ᵀ 1/N(t) dt`, `F = windowFactor`, and `TV` be the total variation distance
+between the two `L`-sample laws. If `δ ≥ 0`, a measurable equal-prior test succeeds with
+probability at least `(1+δ)/2`, and `TV² ≤ 2L exp(−D) F`, then `δ² exp(D) ≤ 2L F`.
+This division-free form also covers equal window sizes (`F = 0`). -/
 theorem required_loci_of_sq_bound (w : Window) {P Q : Measure ℝ} [IsProbabilityMeasure P]
     [IsProbabilityMeasure Q] {L : ℕ} {A : Set (Fin L → ℝ)} (hA : MeasurableSet A)
     {δ : ℝ} (hδ : 0 ≤ δ) (hpower : (1 + δ) / 2 ≤ 1 - testError (sampleLaw P L) (sampleLaw Q L) A)

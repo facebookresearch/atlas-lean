@@ -17,6 +17,7 @@ public section
 
 open MeasureTheory ProbabilityTheory Set
 open MathlibExt.Biology.PopulationGenetics.Coalescent.VariableSFS (cumRate)
+open MathlibExt.InformationTheory.MeasurePinsker (testError)
 open Domains.Biology.PopulationGenetics.Coalescent.AncientSizeChange
 
 namespace DomainsTest.Biology.PopulationGenetics.Coalescent.AncientSizeChange
