@@ -1,5 +1,7 @@
 # Flatness and étaleness criteria for homomorphisms of group schemes
 
+This node is still to be broken down: the statement is precise, but its proof is not.
+
 Let $S$ be a scheme.
 
 1. (Fibrewise criterion of flatness.) Let $X$ and $Y$ be $S$-schemes locally of finite presentation,
@@ -22,10 +24,13 @@ Let $S$ be a scheme.
 
 **Proof sketch.** Item 1 is the [fibrewise criterion of flatness](fibrewise-criterion-of-flatness.md); item 2 is
 [étaleness at a point through flatness and the fibre](etaleness-at-a-point-through-flatness-and-the-fibre.md)
-and [étaleness through the fibres](etaleness-through-the-fibres.md); item 3 is
+and [étaleness through the fibres](etaleness-through-the-fibres.md); the flatness in item 3 is
 [the flatness of surjective homomorphisms onto reduced groups](surjective-homomorphisms-onto-reduced-groups-are-flat.md)
-(a smooth group scheme is reduced), [étale homomorphisms of smooth groups](etale-homomorphisms-of-smooth-groups.md)
-and [the differential of a product](differential-of-a-product-of-morphisms.md).
+(a smooth group scheme is reduced). For the étaleness and the differentials in item 3,
+[étaleness of multiplication by n on an abelian variety](etale-homomorphisms-of-smooth-groups.md)
+and [the differential of a sum of homomorphisms of abelian varieties](differential-of-a-product-of-morphisms.md)
+state the cases of multiplication by $n$ and of sums of homomorphisms of abelian varieties; the
+general forms are listed under Expansion.
 
 ## Depends on
 
@@ -49,10 +54,27 @@ and [the differential of a product](differential-of-a-product-of-morphisms.md).
   for the flatness in item 3
 - [Smooth schemes over a field are reduced](../../schemes-and-morphisms/smooth-morphisms/is-reduced-of-smooth-over-field.md),
   for the reducedness of a smooth target in item 3
-- [Étale homomorphisms of smooth group schemes](etale-homomorphisms-of-smooth-groups.md), for the
-  étaleness in item 3
-- [Differential of a product of morphisms](differential-of-a-product-of-morphisms.md), for the
-  differentials in item 3
+- [Étaleness of multiplication by n on an abelian variety](etale-homomorphisms-of-smooth-groups.md),
+  for the étaleness of multiplication by $n$ on an abelian variety in item 3
+- [Differential of a sum of homomorphisms of abelian varieties](differential-of-a-product-of-morphisms.md),
+  for the differentials of sums of homomorphisms of abelian varieties in item 3
+
+Its other inputs are listed under Expansion.
+
+## Expansion
+
+A good expansion has pages for the general forms of the last two sentences of item 3: for a
+homomorphism $f \colon G \to H$ of smooth group schemes of finite type over a field $k$, that $f$ is
+étale if and only if $df_e$ is an isomorphism, from the criterion for étaleness at a $k$-rational
+point through the map on tangent spaces (the Stacks project, Varieties, Section 33.16, Tag 0B28)
+and translations after base change to an algebraic closure; and, for morphisms
+$\alpha, \beta \colon G \to H$ of $k$-schemes preserving the identity, that
+$d(\alpha \beta)_e = d\alpha_e + d\beta_e$, through the decomposition
+$T_{(e, e)}(H \times_k H) = T_e H \oplus T_e H$ (Lemma 33.16.7, Tag 0BEB), on which the
+differential of $m_H$ is the addition, with its case of multiplication by $n$ on a commutative $G$.
+[Étaleness of multiplication by n on an abelian variety](etale-homomorphisms-of-smooth-groups.md)
+and [the differential of a sum of homomorphisms of abelian varieties](differential-of-a-product-of-morphisms.md)
+state only the cases of abelian varieties in Milne's proof of Theorem I.7.2.
 
 ## Sources
 
