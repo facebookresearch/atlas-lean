@@ -25,6 +25,14 @@ The composite trapezoidal rule $T_N(f; a, b) = h\bigl(\tfrac12 f(a) + f(a + h) +
 - [Error of Gaussian quadrature](gaussian-quadrature-error.md)
 - [Convergence of Gaussian quadrature](convergence-of-gaussian-quadrature.md)
 
+## Weighted quadrature rules
+
+- [Integrable weight](integrable-weight.md)
+- [Weighted Integral eq set Integral](weighted-integral-eq-set-integral.md)
+- [Integrable mul weight of continuous On](integrable-mul-weight-of-continuous-on.md)
+- [Integrable eval mul weight](integrable-eval-mul-weight.md)
+- [Exact Up To iff moments](exact-up-to-iff-moments.md)
+
 ## Related topics
 
 - [Polynomial and spline interpolation](../polynomial-and-spline-interpolation/README.md): the interpolation error formulas behind the quadrature errors.
