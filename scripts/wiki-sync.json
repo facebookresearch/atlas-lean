@@ -22994,6 +22994,8 @@
 "Cslib.Automata.EncodedNFA.tm2Decidable_mem_language": "4aae7cc1038f6c65",
 "Cslib.Automata.EncodedNFA.toεNFA": "58a80b9a89f58437",
 "Cslib.Automata.GroundTreePosition": "c5b49f52596d8007",
+"Cslib.Automata.IntegerWeightedAutomataWanted.IntegerWeightedAutomatonSemantics": "4d8cb2ea62364cbd",
+"Cslib.Automata.IntegerWeightedAutomataWanted.integerWeightedAutomatonSemantics": "39d3f844a306d416",
 "Cslib.Automata.IsAutomatonAlgebra": "6021d2fa22ad7537",
 "Cslib.Automata.IsRationalFunction": "7b01d19fa5f0c9b6",
 "Cslib.Automata.IsRationalFunction.eq_of_mem": "e195ae05b98d11e9",

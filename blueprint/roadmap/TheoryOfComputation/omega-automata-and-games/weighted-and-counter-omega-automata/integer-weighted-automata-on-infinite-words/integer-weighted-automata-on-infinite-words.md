@@ -10,14 +10,6 @@ $$
 
 In *reverse acceptance* the weight is computed on the reversed prefix $p^R$, still with $R(p) \in F$; this gives the language $L_R(\mathcal A)$. The *universality problem* asks whether $L(\mathcal A)=A^\omega$.
 
-## Depends on
-
-None.
-
-## Proof depends on
-
-None.
-
 ## Expansion
 
 Acceptance asks for a single zero-weight prefix, so it is a reachability condition along infinite runs rather than a Büchi condition.
