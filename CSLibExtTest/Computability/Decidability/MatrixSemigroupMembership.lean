@@ -23,10 +23,10 @@ private def lower : IntMatrix 2 := !![0, 0; 1, 0]
 example : upper * lower ≠ lower * upper := by decide
 
 example : membership ([upper, lower], upper * lower) :=
-  (membership_iff_exists_fold _ _).2 ⟨0, [1], rfl⟩
+  (Matrix.mem_generatedSemigroup_iff ([upper, lower] : List (IntMatrix 2)).get).2 ⟨0, [1], rfl⟩
 
 example : membership ([upper, lower], lower * upper) :=
-  (membership_iff_exists_fold _ _).2 ⟨1, [0], rfl⟩
+  (Matrix.mem_generatedSemigroup_iff ([upper, lower] : List (IntMatrix 2)).get).2 ⟨1, [0], rfl⟩
 
 example : membership ([upper, lower], upper * lower) ↔
     membership ([lower, upper, upper], upper * lower) := by
@@ -38,4 +38,5 @@ example : membership ([upper], 0) ↔ MatrixMortal ([upper].toFinset) :=
   membership_zero_iff_matrixMortal _
 
 example : membership ([upper], 0) :=
-  (membership_iff_exists_fold _ _).2 ⟨0, [0], by decide⟩
+  (Matrix.mem_generatedSemigroup_iff ([upper] : List (IntMatrix 2)).get).2
+    ⟨0, [0], by decide⟩
