@@ -4,7 +4,9 @@ A **relational signature** $\tau$ is a finite set of relation symbols $R$, each 
 
 For a fixed finite structure $\mathbb{A}$ (the **template**), the **constraint satisfaction problem** $\mathrm{CSP}(\mathbb{A})$ is the decision problem: given a finite $\tau$-structure $\mathbb{X}$, decide whether $\mathbb{X}\to\mathbb{A}$. Equivalently, the input is a conjunction of atomic formulas $R(x_{i_1},\dots,x_{i_r})$ over variables, and the question is whether some assignment of values in $A$ satisfies all of them. Since a candidate homomorphism is a polynomial-size certificate, $\mathrm{CSP}(\mathbb{A})\in\mathsf{NP}$ for every finite $\mathbb{A}$. Graph $H$-colouring is $\mathrm{CSP}(\mathbb{H})$ for a single binary symmetric relation, and $k$-colouring is $\mathrm{CSP}(\mathbb{K}_k)$.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [The complexity class NP](../../../complexity-classes/the-classes-p-np-and-conp/np.md)
 - [GRAPH HOMOMORPHISM as a decision problem](../../graph-coloring-and-partitioning/graph-homomorphism/graph-homomorphism-dec.md)

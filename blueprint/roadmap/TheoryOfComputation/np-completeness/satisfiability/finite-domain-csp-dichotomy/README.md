@@ -1,5 +1,14 @@
 # The Finite-Domain CSP Dichotomy
 
+- [Relational signatures](rel-sig.md)
+- [Signature well-formedness](sig-well-formed.md)
+- [Finite relational structures](fin-rel-struct.md)
+- [Well-formed finite structures](struct-well-formed.md)
+- [Well-formed templates](template-well-formed.md)
+- [Homomorphisms](is-hom.md)
+- [Existence of homomorphisms](hom-exists.md)
+- [The constraint satisfaction problem CSP(A)](csp-dec.md)
+- [Graph targets as single-binary-relation templates](graph-template.md)
 - [Finite relational templates and the homomorphism problem CSP(A)](finite-templates-and-csp-of-a.md)
 - [Cores of finite relational structures](cores-of-finite-relational-structures.md)
 - [Polymorphisms of a finite structure and its polymorphism clone Pol(A)](polymorphism-clone-of-a-finite-structure.md)
