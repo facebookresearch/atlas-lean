@@ -179,7 +179,8 @@ lemma rightDerivedFunctorialInjectiveModelIso_hom_app (K : CochainComplex C ℤ)
   dsimp only [rightDerivedFunctorialInjectiveModelIso, Iso.trans_hom, Iso.symm_hom,
     NatTrans.comp_app, Functor.leftUnitor, Functor.associator,
     whiskerRight_app, whiskerLeft_app, asIso_hom, asIso_inv]
-  simp only [Category.id_comp, Category.comp_id, NatIso.isIso_inv_app]
+  simp only [Category.id_comp, Category.comp_id, NatIso.isIso_inv_app,
+    whiskerLeft_app, Functor.comp_obj]
 
 include d hF ρ ι hι in
 /-- The map from termwise application to the derived model, followed by the
@@ -189,6 +190,12 @@ lemma rightDerivedFunctorialInjectiveModelIso_unit_app (K : CochainComplex C ℤ
       (Functor.mapHomologicalComplex F (ComplexShape.up ℤ) ⋙ DerivedCategory.Q).map (ι.app K) := by
   letI := isIso_unit_of_functorialInjectiveResolutions F d hF ρ ι hι RF ε (ρ.obj K)
   rw [rightDerivedFunctorialInjectiveModelIso_hom_app]
+  have hnat :
+      (Functor.mapHomologicalComplex F (ComplexShape.up ℤ) ⋙ DerivedCategory.Q).map (ι.app K) ≫
+          ε.app ((Functor.mapHomologicalComplex (InjectiveObject.ι C)
+            (ComplexShape.up ℤ)).obj (ρ.obj K)) =
+        ε.app K ≫ RF.map (DerivedCategory.Q.map (ι.app K)) :=
+    ε.naturality (ι.app K)
   calc
     ε.app K ≫ RF.map (DerivedCategory.Q.map (ι.app K)) ≫
         CategoryTheory.inv (ε.app ((Functor.mapHomologicalComplex (InjectiveObject.ι C)
@@ -200,7 +207,10 @@ lemma rightDerivedFunctorialInjectiveModelIso_unit_app (K : CochainComplex C ℤ
         CategoryTheory.inv (ε.app ((Functor.mapHomologicalComplex (InjectiveObject.ι C)
             (ComplexShape.up ℤ)).obj
             (ρ.obj K))) := by
-          rw [← Category.assoc, ← ε.naturality (ι.app K)]
+          rw [← Category.assoc]
+          exact congrArg (fun f => f ≫ CategoryTheory.inv
+            (ε.app ((Functor.mapHomologicalComplex (InjectiveObject.ι C)
+              (ComplexShape.up ℤ)).obj (ρ.obj K)))) hnat.symm
     _ = (Functor.mapHomologicalComplex F (ComplexShape.up ℤ) ⋙ DerivedCategory.Q).map (ι.app K) :=
         by
       rw [Category.assoc, IsIso.hom_inv_id, Category.comp_id]
