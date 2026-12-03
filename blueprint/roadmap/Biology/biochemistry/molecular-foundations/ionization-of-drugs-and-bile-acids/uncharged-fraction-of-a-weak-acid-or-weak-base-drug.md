@@ -1,19 +1,19 @@
 # Uncharged fraction of a weak-acid or weak-base drug
 
-For a drug with one ionizable group of acid dissociation constant $pK_a$, the uncharged fraction at a given pH is $1/(1+10^{\,\mathrm{pH}-pK_a})$ if the drug is a weak acid and $1/(1+10^{\,pK_a-\mathrm{pH}})$ if it is a weak base; the first falls and the second rises as the pH goes up.
+For a drug with one ionizable group, measure the pH from $pK_a$ toward the side where the uncharged form dominates: below $pK_a$ for a weak acid, above it for a weak base. At a distance of $d$ pH units on that side the uncharged fraction is $10^{d}/(1+10^{d})$ for both kinds of drug, so it is at least $10/11$ one unit past $pK_a$ and at least $100/101$ two units past it.
 
 **Setting.** A drug has one ionizable group and is one of two kinds:
 
 - a *weak acid*: the protonated form HA is uncharged, and it can release a proton to form a charged anion $\mathrm A^-$;
 - a *weak base*: the protonated form $\mathrm{BH^+}$ is usually charged, and loss of a proton gives the uncharged base B.
 
-The ionizable group is at equilibrium in a solution of the given pH, with ideal activities, as in the [Henderson–Hasselbalch equation](../amino-acid-acid-base-chemistry/henderson-hasselbalch-equation.md), whose notation ($pK_a$ of the pair, pH of the solution, total concentration $C>0$) is used here. For the weak base, the charges of both forms are shifted by the same constant, as that page allows. The *uncharged fraction* $u$ is the concentration of the uncharged form divided by $C$.
+The ionizable group is at equilibrium in a solution of the given pH, with ideal activities, as in the [Henderson–Hasselbalch equation](../amino-acid-acid-base-chemistry/henderson-hasselbalch-equation.md), whose notation ($pK_a$ of the pair, pH of the solution, total concentration $C>0$) is used here. For the weak base, the charges of both forms are shifted by the same constant, as that page allows. The *uncharged fraction* $u$ is the concentration of the uncharged form divided by $C$, and the *distance to the uncharged side* is $d=pK_a-\mathrm{pH}$ for a weak acid and $d=\mathrm{pH}-pK_a$ for a weak base, a real number of either sign.
 
 **Statement.**
 
-1. For a weak acid, $u_{\mathrm{acid}}(\mathrm{pH})=[\mathrm{HA}]/C=\dfrac{1}{1+10^{\,\mathrm{pH}-pK_a}}$.
-2. For a weak base, $u_{\mathrm{base}}(\mathrm{pH})=[\mathrm B]/C=\dfrac{1}{1+10^{\,pK_a-\mathrm{pH}}}$.
-3. $u_{\mathrm{acid}}$ is strictly decreasing and $u_{\mathrm{base}}$ strictly increasing in pH. Both equal $1/2$ exactly at $\mathrm{pH}=pK_a$. The uncharged form is the larger part, $u>1/2$, exactly when $\mathrm{pH}<pK_a$ for a weak acid and exactly when $\mathrm{pH}>pK_a$ for a weak base.
+1. For both kinds of drug, $u=\dfrac{10^{d}}{1+10^{d}}=\dfrac{1}{1+10^{-d}}$.
+2. $u$ is strictly increasing in $d$, and $u>1/2$, $u=1/2$ or $u<1/2$ exactly when $d>0$, $d=0$ or $d<0$.
+3. For every real $k$, $u\ge 10^{k}/(1+10^{k})$ if and only if $d\ge k$. In particular $u\ge10/11$ (about 91%) exactly when $d\ge1$, and $u\ge100/101$ (about 99%) exactly when $d\ge2$.
 
 ## Context
 
@@ -29,9 +29,7 @@ Undergraduate biochemistry and pharmacology. The source says that drugs are best
 
 ## Expansion
 
-Item 1 is $1-\alpha$ of the [Henderson–Hasselbalch equation](../amino-acid-acid-base-chemistry/henderson-hasselbalch-equation.md), item 2 of that page, with $\alpha$ the deprotonated fraction. Item 2 is $\alpha$ itself, read for a weak base (the page allows the charges of both forms to be shifted by the same constant). Item 3 follows from item 3 of that page.
-
-If the pH is moved by $d$ units away from $pK_a$ toward the uncharged side, the uncharged fraction is $10^{d}/(1+10^{d})$: so $u=10/11\approx0.91$ at $d=1$ and $u=100/101\approx0.99$ at $d=2$. For a weak acid this is item 1 at $\mathrm{pH}=pK_a-d$, and for a weak base it is item 2 at $\mathrm{pH}=pK_a+d$.
+By the [Henderson–Hasselbalch equation](../amino-acid-acid-base-chemistry/henderson-hasselbalch-equation.md), item 2, with $\alpha$ the deprotonated fraction: for a weak acid the uncharged form is HA, so $u=1-\alpha=1/(1+10^{\,\mathrm{pH}-pK_a})=1/(1+10^{-d})$; for a weak base the pair is $\mathrm{BH^+}\rightleftharpoons\mathrm B$ with the charges shifted by one, as that page allows, the uncharged form is B, so $u=\alpha=1/(1+10^{\,pK_a-\mathrm{pH}})=1/(1+10^{-d})$. Multiplying numerator and denominator by $10^{d}$ gives item 1. Item 2: $10^{-d}$ is strictly decreasing in $d$ and equals $1$ exactly at $d=0$. Item 3 follows from item 2, since $u$ at $d=k$ is $10^{k}/(1+10^{k})$; at $k=1$ and $k=2$ this is $10/11$ and $100/101$.
 
 ## Sources
 

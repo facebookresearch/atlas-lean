@@ -1,6 +1,6 @@
 # Molecular foundations of biochemistry
 
-Mathematical models of molecular biochemistry from undergraduate to graduate level: amino-acid charge and titration, the ionization of drugs and bile acids, ligand binding and depletion, cooperativity and allostery, folding and hybridization thermodynamics, membrane equilibria and permeation, optical measurement and laboratory techniques.
+Mathematical models of molecular biochemistry from undergraduate to graduate level: amino-acid charge and titration, ligand binding and depletion, cooperativity and allostery, folding and hybridization thermodynamics, membrane equilibria and permeation, optical measurement and laboratory techniques.
 
 - [Amino-acid acid-base chemistry](amino-acid-acid-base-chemistry/README.md)
 - [Ionization of drugs and bile acids](ionization-of-drugs-and-bile-acids/README.md)
