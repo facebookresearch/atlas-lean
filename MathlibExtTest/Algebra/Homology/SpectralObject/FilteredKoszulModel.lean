@@ -203,8 +203,10 @@ private theorem rawCone_cycle : rawConeRepresentative ≫ rawCone.d (-1) 0 = 0 :
         (CochainComplex.mappingCone.fst inclusion).1.v 0 1 (by rfl) = 0 := by
       rw [CochainComplex.mappingCone.d_fst_v inclusion (-1) 0 1 (by rfl) (by rfl),
         HomologicalComplex.single_obj_d]
-      exact CategoryTheory.Limits.comp_zero
-        (f := -(CochainComplex.mappingCone.fst inclusion).1.v (-1) 0 (by rfl))
+      have hz := CategoryTheory.Limits.comp_zero
+        (f := (CochainComplex.mappingCone.fst inclusion).1.v (-1) 0 (by rfl))
+        (Z := F₀.X 1)
+      exact (congrArg (fun a : rawCone.X (-1) ⟶ F₀.X 1 => -a) hz).trans neg_zero
     simpa only [Category.assoc, hd, comp_zero, zero_comp]
   · have hs : rawConeRepresentative ≫ rawCone.d (-1) 0 ≫
         (CochainComplex.mappingCone.snd inclusion).v 0 0 (add_zero _) = 0 := by
@@ -276,7 +278,7 @@ private theorem native_boundary_on_raw :
     F₀.liftCycles lowerRepresentative 1 next_zero (by
       rw [HomologicalComplex.single_obj_d]
       exact CategoryTheory.Limits.comp_zero) ≫ F₀.homologyπ 0 := by
-  let e : (CategoryTheory.shiftFunctor (CochainComplex C ℤ) 1) ⋙
+  let e : (CategoryTheory.shiftFunctor (CochainComplex C ℤ) (1 : ℤ)) ⋙
       HomologicalComplex.homologyFunctor C (ComplexShape.up ℤ) (-1) ≅
         HomologicalComplex.homologyFunctor C (ComplexShape.up ℤ) 0 :=
     CochainComplex.ShiftSequence.shiftIso C 1 (-1) 0 (by decide)
@@ -315,12 +317,34 @@ private theorem native_boundary_desc :
       HomologicalComplex.homologyMap (CochainComplex.mappingCone.descShortComplex S) (-1) ≫
         shortExact.δ (-1) 0 (by rfl) ≫
           (HomotopyCategory.homologyFunctorFactors C c 0).inv.app F₀
-  have h := hn.symm.trans hs
-  have hshift (n : ℤ) : (HomotopyCategory.homologyFunctor C c 0).shift n =
-      HomotopyCategory.homologyFunctor C c n := rfl
-  dsimp only [nativeConeBoundary, c, Functor.comp_obj] at h ⊢
-  rw [hshift (-1), hshift 0] at h
-  simpa only [Category.assoc] using h
+  let E : (CategoryTheory.shiftFunctor (CochainComplex C ℤ) (1 : ℤ)) ⋙
+      HomologicalComplex.homologyFunctor C (ComplexShape.up ℤ) (-1) ≅
+        HomologicalComplex.homologyFunctor C (ComplexShape.up ℤ) 0 :=
+    CochainComplex.ShiftSequence.shiftIso C 1 (-1) 0 (by decide)
+  let b : rawCone.homology (-1) ⟶ F₀.homology 0 :=
+    HomologicalComplex.homologyMap (CochainComplex.mappingCone.triangle inclusion).mor₃
+      (-1) ≫ E.hom.app F₀
+  have hb : nativeConeBoundary = b := rfl
+  have hn' :
+      (HomotopyCategory.homologyFunctor C c 0).homologySequenceδ
+          ((HomotopyCategory.quotient C c).mapTriangle.obj
+            (CochainComplex.mappingCone.triangle inclusion)) (-1) 0 (by rfl) =
+        e₀.hom ≫ b ≫ e₁.inv := by
+    exact hn
+  have hs' :
+      (HomotopyCategory.homologyFunctor C c 0).homologySequenceδ
+          (CochainComplex.mappingCone.triangleh inclusion) (-1) 0 (by rfl) =
+        e₀.hom ≫ HomologicalComplex.homologyMap
+          (CochainComplex.mappingCone.descShortComplex S) (-1) ≫
+            shortExact.δ (-1) 0 (by rfl) ≫ e₁.inv := by
+    exact hs
+  have htyped : e₀.hom ≫ b ≫ e₁.inv = e₀.hom ≫
+      HomologicalComplex.homologyMap (CochainComplex.mappingCone.descShortComplex S) (-1) ≫
+        shortExact.δ (-1) 0 (by rfl) ≫ e₁.inv := hn'.symm.trans hs'
+  have hstart : (e₀.hom ≫ nativeConeBoundary) ≫ e₁.inv = e₀.hom ≫ b ≫ e₁.inv :=
+    (congrArg (fun a : rawCone.homology (-1) ⟶ F₀.homology 0 =>
+      (e₀.hom ≫ a) ≫ e₁.inv) hb).trans (Category.assoc _ _ _)
+  exact hstart.trans htyped
 
 private theorem represented_boundary :
     Q.liftCycles quotientRepresentative 0 next_neg_one quotient_cycle ≫ Q.homologyπ (-1) ≫
