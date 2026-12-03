@@ -54,16 +54,16 @@ every site changes state on exactly one edge (Kimmel and Shamir, Definition 1; G
 This is `Cslib.Bioinformatics.Phylogenetics.Splits.IsPerfectPhylogeny`, reused: an unrooted binary
 phylogenetic tree on the haplotypes in which the split of every non-constant column is an edge
 split (a constant column changes state on no edge). Its four-gamete characterization
-(`exists_perfectPhylogeny_iff`: no two columns show all four gametes `00, 01, 10, 11`) is the
-standard test for Definition 1. Identical haplotypes, for instance the two haplotypes of a
-genotype without entries `2`, are distinct leaves separated only by edges on which no site
-changes; Definition 1 read literally cannot place two identical rows (every edge carries a
-site), and identifying identical rows gives the same yes-instances.
+(`exists_perfectPhylogeny_iff`: on at least two leaves, no two columns show all four gametes
+`00, 01, 10, 11`) is the standard test for this predicate. Identical haplotypes, for instance the
+two haplotypes of a genotype without entries `2`, are distinct leaves separated only by edges on
+which no site changes; Definition 1 read literally cannot place two identical rows (every edge
+carries a site).
 
 Hardness: Kimmel and Shamir prove the rooted version (a root haplotype is part of the input)
 NP-complete (Theorems 1 and 2, from 3-SAT through a mixed-graph completion problem). They note
-that the unrooted version, stated here, follows from Steel's NP-completeness of compatibility of
-partial binary characters. The instances without entries `2` are such character matrices:
+that the unrooted version follows from Steel's NP-completeness of compatibility of partial
+binary characters. The instances without entries `2` are such character matrices:
 completing a `?` by `2` only splits one genotype into two haplotypes, and keeping one of them
 preserves a perfect phylogeny, so such an instance is a yes-instance exactly when its `?`
 entries can be replaced by `0`s and `1`s to give a matrix with a perfect phylogeny. Membership

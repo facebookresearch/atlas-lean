@@ -65,7 +65,8 @@ noncomputable def notYetHit {n : ℕ} (P : Matrix (Fin n) (Fin n) ℝ) (A : Fins
 /-- The sum `∑_{t ≥ 0} notYetHit P A x t` in `[0, ∞]`, where `ENNReal.ofReal` takes the positive
 part of each survival term before summing, so it is defined for an arbitrary real matrix `P`. For
 a transition matrix (nonnegative entries, rows summing to `1`) each term is `P_x(τ_A > t)` and the
-sum is the expected hitting time `E_x[τ_A] = ∑_{t ≥ 0} P_x(τ_A > t)`. -/
+sum is the expected hitting time `E_x[τ_A] = ∑_{t ≥ 0} P_x(τ_A > t)`, by the tail-sum formula (not
+proved here). -/
 noncomputable def expectedHittingTime {n : ℕ} (P : Matrix (Fin n) (Fin n) ℝ)
     (A : Finset (Fin n)) (x : Fin n) : ℝ≥0∞ :=
   ∑' t, ENNReal.ofReal (notYetHit P A x t)
@@ -74,7 +75,8 @@ noncomputable def expectedHittingTime {n : ℕ} (P : Matrix (Fin n) (Fin n) ℝ)
 `∑_{y ∈ A} π y ≥ 1/2` (`0` when no pair qualifies), for an arbitrary real matrix `P` and weights
 `π`. For the transition matrix `P` of an irreducible chain and its stationary probability vector
 `π` it is the source's `T(1/2) = max {E_x[τ_A] : x a state, A a set of states with π(A) ≥ 1/2}`
-(Griffiths-Kang-Oliveira-Patel, §1). Outside that setting the formula stays defined: for the
+(Griffiths-Kang-Oliveira-Patel, §1), as `expectedHittingTime P A x` is then `E_x[τ_A]` by the
+tail-sum formula (not proved here). Outside that setting the formula stays defined: for the
 two-state identity matrix and its stationary `π = δ₀`, state `1` never hits `{0}`, so the value
 is `∞`. A different probability vector can change the maximum: for `P(0, 1) = 1/4` and
 `P(1, 0) = 1/2`, the stationary `π = (2/3, 1/3)` and the point mass at `0` have the same
