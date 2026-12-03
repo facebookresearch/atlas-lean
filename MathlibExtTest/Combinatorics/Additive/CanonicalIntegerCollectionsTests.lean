@@ -14,6 +14,25 @@ open MathlibExt.Combinatorics.Additive
 
 namespace MathlibExtTest.Combinatorics.Additive.CanonicalIntegerCollections
 
+-- Constructing from residue sets preserves the chosen representatives, not just their residues.
+private theorem zeroThree_residues (n : ℤ) : ∃! d : ℤ, d ∈ ({0, 3} : Set ℤ) ∧ d ≡ n [ZMOD 2] := by
+  have h (d : ℤ) : d ∈ ({0, 3} : Set ℤ) ∧ d ≡ n [ZMOD 2] ↔
+      (d = 0 ∨ d = 3) ∧ d % 2 = n % 2 := Iff.rfl
+  by_cases hn : n % 2 = 0
+  · refine ⟨0, (h 0).mpr ⟨Or.inl rfl, by omega⟩, fun d hd => ?_⟩
+    rcases (h d).mp hd with ⟨hmem, hmod⟩
+    omega
+  · refine ⟨3, (h 3).mpr ⟨Or.inr rfl, by omega⟩, fun d hd => ?_⟩
+    rcases (h d).mp hd with ⟨hmem, hmod⟩
+    omega
+
+private noncomputable def zeroThree : CanonicalIntegerData :=
+  CanonicalIntegerData.ofDigitSets (fun _ => 2) (fun _ => by decide)
+    (fun _ => {0, 3}) (fun _ => Or.inl rfl) (fun _ => zeroThree_residues)
+
+example (i : ℕ) : zeroThree.digitSet i = ({0, 3} : Set ℤ) :=
+  CanonicalIntegerData.digitSet_ofDigitSets _ _ _ _ _ i
+
 private def standard (b : ℕ → ℤ) (hb : ∀ i, 1 < b i) : CanonicalIntegerData where
   base := b
   one_lt_base := hb
