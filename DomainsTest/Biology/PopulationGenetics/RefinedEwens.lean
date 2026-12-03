@@ -18,7 +18,8 @@ import Mathlib.Tactic.Ring
 /-!
 # Tests for the refined Ewens sampling formula
 
-With one class the formula is the Ewens sampling formula. For two classes and samples of two
+With one class the formula is the Ewens sampling formula, and it need not vanish at a matrix that
+is the allele-count matrix of no sample. For two classes and samples of two
 genes, the five allelic compositions (one allele of class `0` or `1` carried by both genes, two
 alleles of class `0`, two of class `1`, one of each class) have the weights
 `θ_l / (θ (θ + 1))`, `θ_l² / (θ (θ + 1))` and `2 θ_0 θ_1 / (θ (θ + 1))`, with `θ = θ_0 + θ_1`,
@@ -41,10 +42,25 @@ open MathlibExt.Biology.PopulationGenetics.Ewens MathlibExt.Biology.PopulationGe
 
 /-! ### One class -/
 
-/-- With one class, the refined Ewens sampling formula is the Ewens sampling formula. -/
+/-- With one class, the refined Ewens sampling formula on matrices is the Ewens sampling formula
+on allele-count configurations. -/
 example (t : ℝ) (n : ℕ) (b : ℕ → ℕ) :
     refinedEwensConfigProb (fun _ : Fin 1 => t) n (fun _ => b) = ewensConfigProb t n b := by
   simp [refinedEwensConfigProb, ewensConfigProb]
+
+/-- … and on multiple partitions it is the Ewens sampling formula on partitions: the composition
+of three genes with one allele carried by two of them and one by the third. -/
+example (t : ℝ) :
+    refinedEwensProb (fun _ : Fin 1 => t)
+        (⟨![{2, 1}], by decide, by decide⟩ : MultiPartition 1 3) =
+      ewensProb t (⟨{2, 1}, by decide, by decide⟩ : Nat.Partition 3) := by
+  rw [refinedEwensProb_one]
+  rfl
+
+/-- The formula need not vanish at a matrix that is the allele-count matrix of no sample: with one
+class, `θ_1 = 1`, `n = 1` and the zero matrix it is `1`. -/
+example : refinedEwensConfigProb (fun _ : Fin 1 => (1 : ℝ)) 1 (fun _ _ => 0) = 1 := by
+  simp [refinedEwensConfigProb]
 
 /-! ### Two classes -/
 

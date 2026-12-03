@@ -19,9 +19,9 @@ For `k ≥ 1` and parameters `θ_1, …, θ_k > 0`, the **multiple Poisson–Dir
 sequences `x^{(l)} = δ_l y^{(l)}`, where `δ = (δ_1, …, δ_k)` has the Dirichlet law
 `Dir(θ_1, …, θ_k)` (`dirichletMeasure`) and `y^{(1)}, …, y^{(k)}` are independent sequences with
 the Poisson–Dirichlet laws `PD(θ_1), …, PD(θ_k)` (`pdMeasure`), independent of `δ`. Almost surely
-`x^{(l)}` is a decreasing sequence of nonnegative numbers with sum `δ_l`, and all the entries sum
-to one (`ae_multiplePDMeasure`): in population genetics, the ranked frequencies of the alleles of
-each of `k` classes of mutations (Strahov 2026, Proposition 4.1). For `k = 1` it is `PD(θ_1)`.
+each `x^{(l)}` is a decreasing sequence of nonnegative numbers, and all the entries sum to one
+(`ae_multiplePDMeasure`): in population genetics, the ranked frequencies of the alleles of each of
+`k` classes of mutations (Strahov 2026, §4).
 
 `dirichletMeasure` is indexed by `Fin (n + 1)`; here `n = k - 1` and the indices are transported
 to `Fin k` along `finCongr`.

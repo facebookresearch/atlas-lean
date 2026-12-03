@@ -31,7 +31,7 @@ number of alleles of class `l` carried by exactly `j` genes of the sample, or eq
 `M(Λ) = n! / (θ)_n · ∏_{l=1}^k ∏_{j=1}^n (θ_l / j) ^ {a^{(l)}_j} / a^{(l)}_j!`,
 
 with `θ = θ_1 + ⋯ + θ_k` and `(θ)_n = θ (θ + 1) ⋯ (θ + n - 1)` (`refinedEwensProb`). For `k = 1`
-it is the Ewens sampling formula `ewensProb`.
+it is the Ewens sampling formula `ewensProb` (`refinedEwensProb_one`).
 
 This file proves the combinatorial properties of the formula that Strahov establishes:
 
@@ -62,8 +62,8 @@ from given allele frequencies `x` have composition `Λ`.
 
 The proofs go through one identity: removing a uniformly chosen gene and adding one gene by the
 urn are dual, `M_{n+1}(Λ) · deleteProb Λ Λ' = M_n(Λ') · coloredHoppeStep θ Λ' Λ`
-(`refinedEwensProb_mul_deleteProb`). With the stochasticity of either step it gives the other
-step's statement.
+(`refinedEwensProb_mul_deleteProb`). With the row sums of either step (`sum_coloredHoppeStep`,
+`sum_deleteProb`) it gives the other step's statement.
 
 ## References
 
@@ -168,27 +168,19 @@ number of alleles of class `l` carried by exactly `j` genes),
 `n! / (θ)_n · ∏_{l=1}^k ∏_{j=1}^n (θ_l / j) ^ {a^{(l)}_j} / a^{(l)}_j!`,
 
 where `(θ)_n = θ (θ + 1) ⋯ (θ + n - 1)` is the rising factorial (`ascPochhammer`). Only the
-entries with `1 ≤ j ≤ n` enter. It is defined for all real `θ_l`, with `x / 0 = 0` when
-`(θ)_n = 0`. For `θ_l > 0` and `∑_l ∑_{j=1}^n j a^{(l)}_j = n` it is the probability, under the
-law `refinedEwensProb θ` on the allelic compositions of `n` genes, that the composition agrees
-with `a` at `1, …, n` (`sum_refinedEwensProb_count_eq`); otherwise no composition agrees with `a`
-there, although the formula need not vanish. By Strahov (2026, Theorem 1.1) it is the limit law
-of the allelic composition of a sample of `n` genes from a stationary Wright–Fisher population
-of `2N` genes with mutation probabilities `θ_l / (4N)`, as `N → ∞`. -/
+entries with `1 ≤ j ≤ n` enter, and no condition is put on them. It is defined for all real
+`θ_l`, with `x / 0 = 0` when `(θ)_n = 0`. -/
 def refinedEwensConfigProb (θ : Fin k → ℝ) (n : ℕ) (a : Fin k → ℕ → ℕ) : ℝ :=
   (n ! : ℝ) / (ascPochhammer ℝ n).eval (∑ l, θ l) *
     ∏ l, ∏ j ∈ Icc 1 n, (θ l / j) ^ a l j / ((a l j)! : ℝ)
 
 /-- **The refined Ewens sampling formula on multiple partitions** (Strahov 2026, (2.6)): the
-weight of the allelic composition `Λ` of `n` genes is `refinedEwensConfigProb θ n` at its matrix
+weight of the allelic composition `Λ` of `n` genes, `refinedEwensConfigProb θ n` at its matrix
 `a^{(l)}_j = Λ.count l j`,
 
 `n! / (θ)_n · ∏_{l=1}^k ∏_{j=1}^n (θ_l / j) ^ {a^{(l)}_j} / a^{(l)}_j!`,
 
-with `θ = θ_1 + ⋯ + θ_k`. It is defined for all real `θ_l`. For `k = 1` it is the Ewens sampling
-formula with parameter `θ_1`, written on the allele counts `Λ.count 0`; for `θ_l ≥ 0` it is
-nonnegative (`refinedEwensProb_nonneg`), and for `θ_1 + ⋯ + θ_k > 0` it sums to one over the
-multiple partitions of `n` (`sum_refinedEwensProb`). -/
+with `θ = θ_1 + ⋯ + θ_k`. It is defined for all real `θ_l`, and meant for `θ_l > 0`. -/
 def refinedEwensProb (θ : Fin k → ℝ) (Λ : MultiPartition k n) : ℝ :=
   refinedEwensConfigProb θ n Λ.count
 
@@ -241,6 +233,15 @@ private lemma classWeight_cons (t : ℝ) (s : Multiset ℕ) {a : ℕ} (ha : a �
   have hf : ((s.count a)! : ℝ) ≠ 0 := by positivity
   have hc : (s.count a : ℝ) + 1 ≠ 0 := by positivity
   field_simp
+
+/-- **With one class, the refined Ewens sampling formula is the Ewens sampling formula**: for
+`k = 1`, every real `t` and every multiple partition `Λ` of `n` into one component,
+`refinedEwensProb (fun _ => t) Λ = ewensProb t Λ.merge`, where the union `Λ.merge` of the
+components is the partition of `n` given by the only component. -/
+theorem refinedEwensProb_one (t : ℝ) (Λ : MultiPartition 1 n) :
+    refinedEwensProb (fun _ => t) Λ = ewensProb t Λ.merge := by
+  rw [refinedEwensProb_eq_weight]
+  simp [weight, classWeight, ewensProb, MultiPartition.merge]
 
 /-! ### Adding one gene and removing one gene -/
 
@@ -367,13 +368,12 @@ compositions: the urn holds, for each class `l`, a black ball of mass `θ_l` and
 with probability proportional to its mass. Drawing the black ball of class `l`, with probability
 `θ_l / (θ + n)`, where `θ = θ_1 + ⋯ + θ_k`, adds a gene carrying a new allele of class `l`; drawing
 a ball of an allele of class `l` with `i` copies, with probability `i / (θ + n)`, adds one more
-copy of that allele. The value is the probability of going from the composition `Λ'` of `n`
-genes to the composition `Λ` of `n + 1` genes: the sum over the classes `l` and the sizes `i`
-(`i = 0` for a new allele) with `Λ` equal to `Λ'` with one part `i` of the `l`-th component
-replaced by `i + 1`, of `θ_l / (θ + n)` for `i = 0` and of `i a^{(l)}_i / (θ + n)` for `i ≥ 1`,
-where `a^{(l)}_i = Λ'.count l i`. For `θ_l ≥ 0` with `θ + n > 0` it is a transition probability:
-its entries are nonnegative (`coloredHoppeStep_nonneg`) and its rows sum to one
-(`sum_coloredHoppeStep`). -/
+copy of that allele. The value at `Λ'` and `Λ`, the probability of going from the composition
+`Λ'` of `n` genes to the composition `Λ` of `n + 1` genes, is the sum over the classes `l` and
+the sizes `i` (`i = 0` for a new allele) with `Λ` equal to `Λ'` with one part `i` of the `l`-th
+component replaced by `i + 1`, of `θ_l / (θ + n)` for `i = 0` and of `i a^{(l)}_i / (θ + n)` for
+`i ≥ 1`, where `a^{(l)}_i = Λ'.count l i`. It is defined for all real `θ_l`, and meant for masses
+`θ_l ≥ 0` with `θ + n > 0`. -/
 def coloredHoppeStep (θ : Fin k → ℝ) (Λ' : MultiPartition k n) (Λ : MultiPartition k (n + 1)) :
     ℝ :=
   ∑ l, ∑ i ∈ insert 0 (Λ'.parts l).toFinset,
@@ -383,9 +383,8 @@ def coloredHoppeStep (θ : Fin k → ℝ) (Λ' : MultiPartition k n) (Λ : Multi
 
 /-- The law of the allelic composition after `n` draws from the urn of Hoppe with `k` black balls
 (`coloredHoppeStep`), started from the empty urn:
-`coloredHoppeLaw θ (n + 1) Λ = ∑ Λ', coloredHoppeLaw θ n Λ' * coloredHoppeStep θ Λ' Λ`. For
-`θ_l ≥ 0` with `θ_1 + ⋯ + θ_k > 0` it is a probability distribution on the multiple partitions
-of `n`, the refined Ewens sampling formula (`coloredHoppeLaw_eq_refinedEwensProb`). -/
+`coloredHoppeLaw θ (n + 1) Λ = ∑ Λ', coloredHoppeLaw θ n Λ' * coloredHoppeStep θ Λ' Λ`. It is
+defined for all real `θ_l`, and meant for `θ_l ≥ 0` with `θ_1 + ⋯ + θ_k > 0`. -/
 def coloredHoppeLaw (θ : Fin k → ℝ) : (n : ℕ) → MultiPartition k n → ℝ
   | 0, _ => 1
   | n + 1, Λ => ∑ Λ' : MultiPartition k n, coloredHoppeLaw θ n Λ' * coloredHoppeStep θ Λ' Λ
@@ -397,8 +396,7 @@ probability `(i + 1) a^{(l)}_{i+1} / (n + 1)`, where `a^{(l)}_{i+1} = Λ.count l
 removal leaves that allele with `i` copies (removes it for `i = 0`). The value is the sum, over
 the classes `l` and the sizes `i` with `Λ` equal to `Λ'` with one part `i` of the `l`-th
 component replaced by `i + 1` (`i = 0`: one new part `1`), of `(i + 1) a^{(l)}_{i+1} / (n + 1)`.
-It is a transition probability: its entries are nonnegative (`deleteProb_nonneg`) and its rows
-sum to one (`sum_deleteProb`). -/
+-/
 def deleteProb (Λ : MultiPartition k (n + 1)) (Λ' : MultiPartition k n) : ℝ :=
   ∑ l, ∑ i ∈ insert 0 (Λ'.parts l).toFinset,
     if Λ.parts = Function.update Λ'.parts l ((i + 1) ::ₘ (Λ'.parts l).erase i) then
@@ -543,9 +541,11 @@ theorem sum_coloredHoppeStep (θ : Fin k → ℝ) (hθ : ∑ l, θ l + n ≠ 0) 
 /-- **The refined Ewens sampling formula defines a multiple partition structure** (Strahov 2026,
 Proposition 2.3, in the form (2.10)): for `θ = θ_1 + ⋯ + θ_k` with `θ + n ≠ 0`,
 `∑_Λ deleteProb Λ Λ' · M_{n+1}(Λ) = M_n(Λ')`, where `M = refinedEwensProb θ` and `deleteProb` is
-the removal of a uniformly chosen gene (Strahov's (2.11)). So for `θ_l > 0`, removing a uniformly
-chosen gene from a sample of `n + 1` genes whose allelic composition has the law `M_{n+1}` gives
-a sample of `n` genes whose composition has the law `M_n`. -/
+the removal of a uniformly chosen gene (Strahov's (2.11)). So, for `θ_l > 0`, the laws `M_n`
+(`refinedEwensProb_nonneg`, `sum_refinedEwensProb`) form a multiple partition structure (Strahov
+2026, Definition 2.2): removing a uniformly chosen gene (`deleteProb_nonneg`, `sum_deleteProb`)
+from a sample of `n + 1` genes whose allelic composition has the law `M_{n+1}` gives a sample of
+`n` genes whose composition has the law `M_n`. -/
 theorem sum_deleteProb_mul_refinedEwensProb (θ : Fin k → ℝ) (hθ : ∑ l, θ l + n ≠ 0)
     (Λ' : MultiPartition k n) :
     ∑ Λ : MultiPartition k (n + 1), deleteProb Λ Λ' * refinedEwensProb θ Λ =
@@ -870,8 +870,9 @@ private lemma count_eq_zero_of_notMem (Λ : MultiPartition k n) (l : Fin k) {j :
     (hj : j ∉ Icc 1 n) : Λ.count l j = 0 :=
   Multiset.count_eq_zero.mpr fun h => hj (mem_Icc.mpr ⟨Λ.parts_pos l j h, Λ.le_of_mem_parts h⟩)
 
--- A composition accounts for every gene: `∑_l ∑_{j=1}^n j a^{(l)}_j = n`.
-private lemma sum_mul_count (Λ : MultiPartition k n) :
+/-- **Every gene is counted once**: the allele-count matrix `a^{(l)}_j = Λ.count l j` of a
+multiple partition `Λ` of `n` satisfies `∑_l ∑_{j=1}^n j a^{(l)}_j = n`. -/
+theorem MultiPartition.sum_mul_count (Λ : MultiPartition k n) :
     ∑ l, ∑ j ∈ Icc 1 n, j * Λ.count l j = n := by
   classical
   refine Eq.trans (sum_congr rfl fun l _ => ?_) Λ.parts_sum
@@ -885,9 +886,9 @@ private lemma sum_mul_count (Λ : MultiPartition k n) :
 
 open scoped Classical in
 /-- **The refined Ewens sampling formula as the law of the matrix** (Strahov 2026, (1.3) and
-(2.5)): if `∑_l ∑_{j=1}^n j a l j = n`, exactly one multiple partition of `n` has the entries
-`a l j` for `1 ≤ j ≤ n`, and its weight is `refinedEwensConfigProb θ n a`, for all real `θ_l`.
-So, for `θ_l > 0`, if the allelic composition of a sample of `n` genes has the law
+(2.5)): if `∑_l ∑_{j=1}^n j a l j = n`, the refined Ewens weights of the multiple partitions of
+`n` whose entries agree with `a` at `1 ≤ j ≤ n` sum to `refinedEwensConfigProb θ n a`, for all
+real `θ_l`. So, for `θ_l > 0`, if the allelic composition of a sample of `n` genes has the law
 `refinedEwensProb θ`, the probability that its entries `A^{(l)}_j` equal `a l j` for every class
 `l` and every `1 ≤ j ≤ n` is `n! / (θ)_n · ∏_l ∏_{j=1}^n (θ_l / j) ^ {a l j} / (a l j)!`. -/
 theorem sum_refinedEwensProb_count_eq (θ : Fin k → ℝ) {a : Fin k → ℕ → ℕ}
@@ -911,10 +912,11 @@ theorem sum_refinedEwensProb_count_eq (θ : Fin k → ℝ) {a : Fin k → ℕ �
   exact prod_congr rfl fun l _ => prod_congr rfl fun j hj => by rw [h₀ l j hj]
 
 open scoped Classical in
-/-- A matrix with `∑_l ∑_{j=1}^n j a l j ≠ n` agrees at `1 ≤ j ≤ n` with no allelic composition
-of `n` genes, so the refined Ewens weights of the matching compositions sum to zero (the
-probability of such a matrix, for `θ_l > 0`); `refinedEwensConfigProb θ n a` itself need not
-vanish. -/
+/-- A matrix with `∑_l ∑_{j=1}^n j a l j ≠ n` agrees at `1 ≤ j ≤ n` with the allele-count matrix
+of no multiple partition of `n` (`MultiPartition.sum_mul_count`), so the refined Ewens weights of
+the matching multiple partitions sum to zero, for all real `θ_l`: for `θ_l > 0`, the allelic
+composition of a sample of `n` genes with the law `refinedEwensProb θ` agrees with such a matrix
+with probability `0`. -/
 theorem sum_refinedEwensProb_count_eq_zero (θ : Fin k → ℝ) {a : Fin k → ℕ → ℕ}
     (ha : ∑ l, ∑ j ∈ Icc 1 n, j * a l j ≠ n) :
     ∑ Λ : MultiPartition k n with ∀ l, ∀ j ∈ Icc 1 n, Λ.count l j = a l j,
@@ -922,7 +924,7 @@ theorem sum_refinedEwensProb_count_eq_zero (θ : Fin k → ℝ) {a : Fin k → �
   refine sum_eq_zero fun Λ hΛ => absurd ?_ ha
   simp only [mem_filter, mem_univ, true_and] at hΛ
   exact (sum_congr rfl fun l _ => sum_congr rfl fun j hj => by rw [hΛ l j hj]).trans
-    (sum_mul_count Λ)
+    Λ.sum_mul_count
 
 /-! ### Samples of labelled genes -/
 

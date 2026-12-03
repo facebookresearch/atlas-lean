@@ -28,9 +28,9 @@ with probability `μ_l`. Each allele thus carries the class of the mutation that
 
 The state of the population is a function `x : Fin M → Fin M × Fin k`: gene `i` carries the allele
 `x i`, so two genes carry the same allele iff they have the same value, and `(x i).2` is the class
-of that allele. After each generation the alleles are relabelled by the smallest gene that carries
-them (`offspring`), so a new allele never takes the label of an old one and the state space is
-finite. `wrightFisherKernel M μ` is the one-generation transition kernel; it is a Markov kernel
+of that allele. After each generation each allele is labelled by the smallest gene that carries it
+(`offspring`), so that the state space is the finite type `Fin M → Fin M × Fin k`.
+`wrightFisherKernel M μ` is the one-generation transition kernel; it is a Markov kernel
 (`isMarkovKernel_wrightFisherKernel`) and has an invariant probability measure, the law of the
 population "at statistical equilibrium" (`exists_invariant_wrightFisherKernel`), for `M ≥ 1`,
 `k ≥ 1`, `μ_l ≥ 0` and `μ_1 + ⋯ + μ_k ≤ 1`.
@@ -64,8 +64,8 @@ variable {M k : ℕ}
 has the parent `p` and the mutation outcome `m`: the parent is uniform among the `M` genes of the
 current generation, and independently the gene keeps the allele of its parent (`m = none`) with
 probability `1 - (μ_1 + ⋯ + μ_k)` or mutates to a new allele of class `l` (`m = some l`) with
-probability `μ_l`. The values are `(1 - ∑_l μ_l) / M` and `μ_l / M`; they form a probability
-distribution for `M ≥ 1`, `μ_l ≥ 0` and `∑_l μ_l ≤ 1` (`geneProb_nonneg`, `sum_geneProb`). -/
+probability `μ_l`. The values are `(1 - ∑_l μ_l) / M` and `μ_l / M`, meant for `M ≥ 1`, `μ_l ≥ 0`
+and `∑_l μ_l ≤ 1`. -/
 def geneProb (M : ℕ) (μ : Fin k → ℝ) : Fin M × Option (Fin k) → ℝ
   | (_, none) => (1 - ∑ l, μ l) / M
   | (_, some l) => μ l / M
@@ -87,8 +87,8 @@ def offspring (x : Fin M → Fin M × Fin k) (g : Fin M → Fin M × Option (Fin
 transition kernel of one generation of a population of `M` genes with mutation probabilities
 `μ_1, …, μ_k` per gene and per generation. From the state `x`, the genes of the next generation
 choose their parents and mutation outcomes independently, gene `i` the pair `g i` with probability
-`geneProb M μ (g i)`, and the next state is `offspring x g`. It is a Markov kernel for `M ≥ 1`,
-`μ_l ≥ 0` and `μ_1 + ⋯ + μ_k ≤ 1` (`isMarkovKernel_wrightFisherKernel`). -/
+`geneProb M μ (g i)`, and the next state is `offspring x g`. It is meant for `M ≥ 1`, `μ_l ≥ 0`
+and `μ_1 + ⋯ + μ_k ≤ 1`. -/
 def wrightFisherKernel (M : ℕ) (μ : Fin k → ℝ) :
     Kernel (Fin M → Fin M × Fin k) (Fin M → Fin M × Fin k) :=
   Kernel.ofFunOfCountable fun x =>
