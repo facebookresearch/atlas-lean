@@ -15,7 +15,8 @@ public import MathlibExt.Probability.Process.PoissonProcess
 
 `PoissonProcess.thinning N B t` keeps the `i`-th point of the counting process `N` in `[0, t]`
 when the mark `B i` is `true`. If every mark is `true` with probability `p` and is independent of
-`N t`, the thinning keeps on average the fraction `p` of the points of `N` in `[0, t]`.
+`N t`, the thinning keeps on average the fraction `p` of the points of `N` in `[0, t]`
+(`PoissonProcess.lintegral_thinning`).
 
 ## Main results
 
@@ -39,9 +40,10 @@ namespace ProbabilityTheory
 variable {Ω : Type*} {mΩ : MeasurableSpace Ω} {P : Measure Ω}
 
 /-- **Expected number of points of a thinning.** Let `N` be a counting process and `B` marks, with
-`N t` and every `B i` almost everywhere measurable, such that every `B i` is `true` with
-probability `p` and is independent of `N t`. The thinning `PoissonProcess.thinning N B t`, which
-keeps the `i`-th point of `N` in `[0, t]` iff `B i`, has expectation `p E[N t]`. -/
+`N t` and every `B i` almost everywhere measurable, such that `P {B i = true} = p` and `B i` is
+independent of `N t` for every `i`. Then the lower integral of the thinning
+`PoissonProcess.thinning N B t`, which keeps the `i`-th point of `N` in `[0, t]` iff `B i`, is `p`
+times that of `N t`: for a probability measure `P`, `E[thinning N B t] = p E[N t]`. -/
 theorem PoissonProcess.lintegral_thinning {N : ℝ≥0 → Ω → ℕ} {B : ℕ → Ω → Bool} {p : ℝ≥0∞}
     {t : ℝ≥0} (hN : AEMeasurable (N t) P) (hB : ∀ i, AEMeasurable (B i) P)
     (hp : ∀ i, P {ω | B i ω = true} = p) (hind : ∀ i, IndepFun (N t) (B i) P) :

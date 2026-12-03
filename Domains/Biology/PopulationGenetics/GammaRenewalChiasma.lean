@@ -26,18 +26,19 @@ so of mean `1 / 2` Morgan (`50` cM), and by resolving each chiasma on one sister
 homolog, chosen independently for each chiasma; one chromatid of each bivalent then goes to a
 haploid product. Without an obligate chiasma, the chiasmata are the points of a renewal process
 started before the chromosome: Wong et al. place its first point `10^5` base pairs before the
-chromosome. `IsGammaChiasmaModel` takes the process started far enough before the chromosome to be
-stationary along it: the distance from the left end to the first chiasma has the equilibrium
-residual law of the gamma law, the law of the residual life of a renewal process observed long
-after its start (Gallager 2011, §4.8.3). For this stationary process the calibration below is
-exact.
+chromosome. `IsGammaChiasmaModel` starts the process instead in equilibrium, as an idealization of
+a start far before the chromosome: the distance from the left end to the first chiasma has the
+equilibrium residual law of the gamma law, which, for a non-arithmetic interarrival law, is the
+limit law as `t → ∞` of the time from `t` to the next renewal of a renewal process (Gallager 2011,
+§4.8.3). For this process the calibration below is exact.
 
 The model is calibrated to the Morgan: there are on average `2` chiasmata per Morgan, a fixed
 chromatid is involved in each chiasma with probability `1 / 2`, so its crossovers form the
 `1 / 2`-thinning of the chiasma process, with on average `1` crossover per Morgan
-(`IsGammaChiasmaModel.morgan_calibration`). The shape `v ≥ 1` is an interference parameter: the
-coefficient of variation of the distance between successive chiasmata is `v ^ (-1 / 2)`, which is
-`1` at `v = 1`, where the distances are exponential, and below `1` for `v > 1`
+(`IsGammaChiasmaModel.morgan_calibration`). The shape `v ≥ 1` measures crossover interference,
+shape `1` meaning none (Wong, Wenger, Hartl and Wirth 2018, legend of Fig. 1): the coefficient of
+variation of the distance between successive chiasmata is `v ^ (-1 / 2)`, which is `1` at `v = 1`,
+where the distances are exponential, and below `1` for `v > 1`
 (`IsGammaChiasmaModel.interference_parameter`). At `v = 1` the chiasmata form a Poisson process of
 rate `2` per Morgan and the crossovers of a chromatid a Poisson process of rate `1`, so the number
 of crossovers between two loci `d` Morgans apart is Poisson of mean `d` and the recombination
@@ -99,14 +100,13 @@ Hartl and Wirth (2018, Methods), who start the renewal process at a chiasma `10^
 the chromosome, with the process started instead in equilibrium.
 
 * The shape is `v ≥ 1`.
-* The chiasmata are the points of the equilibrium renewal process, which starts in steady state
-  (Gallager 2011, §4.8.3), whose distances between successive chiasmata have the gamma law of
-  shape `v` and scale `1 / (2 v)`, of density `(2v)^v / Γ(v) d^(v-1) e^{-2 v d}` on `d > 0`
-  (`gammaMeasure v (2 * v)`, of rate `2 v`): the distance `T 0` from the left end to the first
-  chiasma has the equilibrium residual law of that gamma law, of density `P(d > x) / E d` on
-  `[0, ∞)` for `d` of that gamma law, the distances `T (n + 1)` between successive chiasmata have
-  the gamma law, and all of them are independent. The chiasma numbered `i` (from `0`, in
-  order along the map) lies at `T 0 + ⋯ + T i`.
+* The chiasmata are the points of an equilibrium renewal process (Gallager 2011, §4.8.3): the
+  distance `T 0` from the left end to the first chiasma has the equilibrium residual law of the
+  gamma law of shape `v` and scale `1 / (2 v)`, of density `P(d > x) / E d` on `[0, ∞)` for `d`
+  of that gamma law; the distances `T (n + 1)` between successive chiasmata have that gamma law,
+  of density `(2v)^v / Γ(v) d^(v-1) e^{-2 v d}` on `d > 0` (`gammaMeasure v (2 * v)`, of rate
+  `2 v`); and all of them are independent. The chiasma numbered `i` (from `0`, in order along the
+  map) lies at `T 0 + ⋯ + T i`.
 * The chiasma numbered `i` involves the sister chromatid `C i h` of each homolog `h`: the choices
   `C i` are measurable, uniform on `Fin 2 → Fin 2`, and independent of each other.
 * The chromatid `G = (h, j)`, the sister chromatid `j` of the homolog `h`, that goes to the haploid
@@ -302,10 +302,9 @@ theorem morgan_calibration (h : IsGammaChiasmaModel v T C G P) (ℓ : ℝ≥0) (
 with shape `v`, whose shape measures crossover interference, shape `1` meaning none (Wong, Wenger,
 Hartl and Wirth 2018, legend of Fig. 1), the distance `T (n + 1)` between two successive chiasmata
 has mean `1 / 2` Morgan, variance `1 / (4 v)` and coefficient of variation `v ^ (-1 / 2)`. At
-`v = 1` it has the exponential law of rate `2`, whose interarrival times make a Poisson process
-of rate `2` (`PoissonProcess.isPoissonProcess_count`), and its coefficient of variation is `1`.
-For `v > 1` its coefficient of variation is below `1`: the chiasmata are spaced more regularly
-than the points of a Poisson process. -/
+`v = 1` it has the exponential law of rate `2` and coefficient of variation `1`. For `v > 1` its
+coefficient of variation is below `1`, its value at `v = 1`: relative to their mean, the distances
+between successive chiasmata vary less than exponential distances. -/
 theorem interference_parameter (h : IsGammaChiasmaModel v T C G P) (n : ℕ) :
     P[T (n + 1)] = 1 / 2 ∧ Var[T (n + 1); P] = 1 / (4 * v) ∧
       √(Var[T (n + 1); P]) / P[T (n + 1)] = v ^ (-(1 / 2) : ℝ) ∧
@@ -331,7 +330,8 @@ theorem interference_parameter (h : IsGammaChiasmaModel v T C G P) (n : ℕ) :
     exact Real.rpow_lt_one_of_one_lt_of_neg hv1 (by norm_num)
 
 /-- **No interference at shape one: Haldane's map function** (Haldane 1919). In the gamma renewal
-model of chiasma placement with shape `v = 1`:
+model of chiasma placement with shape `v = 1`, the shape of no crossover interference (Wong,
+Wenger, Hartl and Wirth 2018, legend of Fig. 1):
 * the chiasmata form a Poisson process of rate `2` per Morgan;
 * the crossovers on every chromatid `c` form a Poisson process of rate `1` per Morgan, the
   `1 / 2`-thinning of the chiasma process;
