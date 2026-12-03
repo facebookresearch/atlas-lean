@@ -43,7 +43,6 @@ The strict thresholds distinguish $C_2\times C_2$, $Q_8$, $S_3$, $A_4$ and $A_5$
 
 ## Sums of element orders
 
-- [Sum of element orders of a finite group](sum-of-element-orders-2.md)
 - [Positivity of the sum of element orders](sum-of-element-orders-pos.md)
 - [Sum of element orders of the trivial group](sum-of-element-orders-eq-one-of-subsingl.md)
 - [Sum of element orders of a group of order two](sum-of-element-orders-eq-three-of-card-e.md)

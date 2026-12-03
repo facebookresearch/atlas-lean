@@ -206,37 +206,6 @@ private theorem expApprox_at_optimum_eq_exp {m n : ℕ} (hm : 0 < m) (hn : 0 < n
   rw [BloomFilter.expApprox_at_optimum hm hn, Real.rpow_def_of_pos (by norm_num), one_div,
     Real.log_inv]
 
--- The minimiser of the exponential approximation over positive reals is unique.
-private theorem eq_of_expApprox_eq {m n : ℕ} (hm : 0 < m) (hn : 0 < n) {κ : ℝ} (hκ : 0 < κ)
-    (heq : BloomFilter.expApprox m n κ = BloomFilter.expApprox m n (m / n * Real.log 2)) :
-    κ = m / n * Real.log 2 := by
-  have hmR : (0 : ℝ) < m := by exact_mod_cast hm
-  have hnR : (0 : ℝ) < n := by exact_mod_cast hn
-  set t : ℝ := Real.exp (-κ * n / m) with ht
-  have ht0 : 0 < t := Real.exp_pos _
-  have ht1 : t < 1 := by
-    rw [ht, Real.exp_lt_one_iff]
-    have : 0 < κ * n / m := by positivity
-    linarith [show -κ * n / m = -(κ * n / m) by ring]
-  have hlogt : Real.log t = -κ * n / m := by rw [ht, Real.log_exp]
-  rw [expApprox_at_optimum_eq_exp hm hn, BloomFilter.expApprox, ← ht,
-    Real.rpow_def_of_pos (by linarith), Real.exp_eq_exp] at heq
-  have hprod : Real.log t * Real.log (1 - t) = Real.log 2 ^ 2 := by
-    have hκ' : κ = -Real.log t * m / n := by
-      rw [hlogt]
-      field_simp
-    rw [hκ'] at heq
-    have h2 : Real.log (1 - t) * (-Real.log t * m / n) * (n / m) =
-        -Real.log 2 * (m / n * Real.log 2) * (n / m) := by rw [heq]
-    field_simp at h2
-    linarith
-  have hhalf : t = 1 / 2 := (BloomFilter.log_mul_log_one_sub_eq_iff ht0 ht1).1 hprod
-  have hlog : -κ * n / m = -Real.log 2 := by
-    rw [← hlogt, hhalf, one_div, Real.log_inv]
-  field_simp at hlog
-  field_simp
-  linarith
-
 -- The standard Bloom filter optimum: a real number `κ > 0` of hash functions minimises the
 -- exponential approximation for `m` bits and `n` elements, with minimum `p > 0`, iff
 -- `m = -n log p / (log 2) ^ 2` and `κ = -log p / log 2`.
@@ -253,7 +222,7 @@ private theorem isOptimum_iff {m n : ℕ} (hm : 0 < m) (hn : 0 < n) {p : ℝ} (h
   · rintro ⟨hmin, hval⟩
     have hle := BloomFilter.expApprox_optimal hm hn hκ
     have hge := hmin _ hopt_pos
-    have hκopt := eq_of_expApprox_eq hm hn hκ (le_antisymm hge hle)
+    have hκopt := BloomFilter.eq_of_expApprox_eq hm hn hκ (le_antisymm hge hle)
     rw [hκopt, expApprox_at_optimum_eq_exp hm hn] at hval
     have hlogp : Real.log p = -Real.log 2 * (m / n * Real.log 2) := by
       rw [← hval, Real.log_exp]
