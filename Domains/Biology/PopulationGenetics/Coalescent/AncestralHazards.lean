@@ -203,7 +203,7 @@ theorem integral_backwardRate_affine {ι : Type*} (ν : ι → ℝ → ℝ) (m :
     let F := fun x => A * x + B * x ^ 2 / 2 + C / q * Real.log (p + q * x)
     (∫ x in u..v, backwardRate ν m i j x) = F v - F u := by
   apply (intervalIntegral.integral_congr _).trans
-    (intervalIntegral.integral_affine_reciprocal _ _ _ p q u v hq hp)
+    (integral_affine_reciprocal _ _ _ p q u v hq hp)
   intro x hx
   exact backwardRate_affine ν m i j a b c d p q hq x (hm x hx) (hj x hx) (hi x hx)
     ((hi x hx).trans_ne (hp x hx).ne')
@@ -217,7 +217,7 @@ theorem integral_backwardRate_const_size {ι : Type*} (ν : ι → ℝ → ℝ) 
     (hi : ∀ x ∈ uIcc u v, ν i x = p) :
     let F := fun x => a * c / p * x + ((a * d + b * c) / p) * x ^ 2 / 2 + b * d / p * x ^ 3 / 3
     (∫ x in u..v, backwardRate ν m i j x) = F v - F u := by
-  apply (intervalIntegral.integral_congr _).trans (intervalIntegral.integral_quadratic _ _ _ u v)
+  apply (intervalIntegral.integral_congr _).trans (integral_quadratic _ _ _ u v)
   intro x hx
   exact (backwardRate_const_size (hm x hx) (hj x hx) (hi x hx) hp).1
 

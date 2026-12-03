@@ -16,7 +16,7 @@ import Mathlib.Tactic.Linarith
 
 public section
 
-open Set MeasureTheory intervalIntegral
+open Set MeasureTheory
 
 example : (∫ t in (1 : ℝ)..2, 1 + 2 * t + 3 / (2 + t)) = 4 + 3 * Real.log 4 - 3 * Real.log 3 := by
   have he := integral_affine_reciprocal 1 2 3 2 1 1 2 one_ne_zero (fun x hx => by
