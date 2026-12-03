@@ -583,8 +583,9 @@ private theorem ch8Entry15_p_sq_isBigO :
     rw [ch8Entry15_p_eq]
     ring
 
-/-- If `A =O[atTop] Q`, `B =O[atTop] Q` and `A - B =O[atTop] Q ^ 2`, then
-`A ^ 3 - B ^ 3 =O[atTop] Q ^ 4`, via `A ^ 3 - B ^ 3 = (A - B) * (A ^ 2 + A * B + B ^ 2)`. -/
+/-- If `A =O[atTop] ch8Entry15Q`, `B =O[atTop] ch8Entry15Q` and
+`A - B =O[atTop] ch8Entry15Q ^ 2`, then `A ^ 3 - B ^ 3 =O[atTop] ch8Entry15Q ^ 4`, via
+`A ^ 3 - B ^ 3 = (A - B) * (A ^ 2 + A * B + B ^ 2)`. -/
 private theorem ch8Entry15_cube_sub_isBigO {A B : ℝ → ℂ} (hA : A =O[atTop] ch8Entry15Q)
     (hB : B =O[atTop] ch8Entry15Q)
     (hAB : (fun x => A x - B x) =O[atTop] (fun x => ch8Entry15Q x ^ 2)) :
