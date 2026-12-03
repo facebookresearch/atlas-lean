@@ -13,18 +13,14 @@ $S_W = \{ s \in \mathbb{N}^{\mathbb{N}} : W(s(0), \dots, s(m-1)) = \mathrm{A} \}
 
 By a theorem of Kalmár, building on Zermelo and Kőnig, exactly one of the two players has a winning strategy in every such game; here every move has infinitely many options, unlike Zermelo's finite case. In the formulation above, $S_W$ is a union of cylinders of length $m$, hence open, so at least one player wins by the [Gale–Stewart theorem for open payoff sets](../../../SetTheory/determinacy/gale-stewart-games/determined-of-is-open.md), and [at most one player wins](../../../SetTheory/determinacy/gale-stewart-games/not-i-wins-and-ii-wins.md).
 
-## Depends on
-
-- [Player I wins a game](../../../SetTheory/determinacy/gale-stewart-games/iwins.md)
-- [Player II wins a game](../../../SetTheory/determinacy/gale-stewart-games/iiwins.md)
-
-## Proof depends on
-
-None.
-
 ## Expansion
 
 Many games of no chance with perfect information and a bounded number of moves fit this framework after the moves are coded by natural numbers.
+
+Statement prerequisites:
+
+- [Player I wins a game](../../../SetTheory/determinacy/gale-stewart-games/iwins.md)
+- [Player II wins a game](../../../SetTheory/determinacy/gale-stewart-games/iiwins.md)
 
 ## Sources
 
