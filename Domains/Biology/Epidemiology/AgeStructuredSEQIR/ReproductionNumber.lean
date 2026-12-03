@@ -39,11 +39,11 @@ namespace Domains.Biology.Epidemiology.AgeStructuredSEQIR
 variable {p : Rates} {U k₁ k₂ : ℝ → ℝ}
 
 /-- **Basic reproduction number of the age-structured SEQIR model** (Kumar and Abbas 2020,
-Sections 3, 3.1 and 3.2). Let the rates `μ₁, q₁, γ₁, γ₂, γ` be nonnegative; let the stationary
-age density `U` and the mixing factors `k₁, k₂` (contact kernel `k(a, b) = k₁(a) k₂(b)`) be
-continuous and nonnegative on `[0, ∞)`; let `k₂ U`, the weight `α₃ = lyapunovWeight₃ p U k₂` and
-the integrand `k₂ U î₀` of `R₀ = F(0)` (`î₀ = infectiousProfile p k₁ 0`) be integrable on
-`(0, ∞)`. Then:
+Section 3, with Section 3.2). Let the rates `μ₁, q₁, γ₁, γ₂, γ` be nonnegative; let the age
+density `U` and the mixing factors `k₁, k₂` (contact kernel `k(a, b) = k₁(a) k₂(b)`) be continuous
+on `ℝ` (only their values at ages `a ≥ 0` enter) and nonnegative on `[0, ∞)`; let `k₂ U`, the
+weight `α₃ = lyapunovWeight₃ p U k₂` and the integrand `k₂ U î₀` of `R₀ = F(0)`
+(`î₀ = infectiousProfile p k₁ 0`) be integrable on `(0, ∞)`. Then:
 
 1. Steady states (`IsSteadyState`) are exactly the profiles of the force of infection `H k₁`,
    where `H = ∫₀^∞ k₂ U i`: `s = susceptibleProfile k₁ H`, `e = H ê_H`, `q = H q̂_H`, `i = H î_H` on

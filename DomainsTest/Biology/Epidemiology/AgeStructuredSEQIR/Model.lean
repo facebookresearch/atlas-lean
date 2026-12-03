@@ -14,11 +14,11 @@ import Domains.Biology.Epidemiology.AgeStructuredSEQIR.Model
 # Tests for the age-structured SEQIR model
 
 The disease-free steady state and the disease-free solution (non-vacuity of `IsSteadyState` and
-`IsSolution`); closed forms of the profiles for `k₁ ≡ 1`; for constant mortality `μ` and
-homogeneous mixing `k₁ ≡ 1`, `k₂ ≡ κ`, the functional `F(h) = μ R₀ / (μ + h)`, so that the
-endemic level is `h = μ (R₀ - 1)`; with unit rates, `μ = 1` and `κ = 12`, the values
-`𝓡₁ = 2`, `𝓡₂ = 2 / 3`, `R₀ = 8 / 3`, an explicit endemic steady state at `h = 5 / 3`, and the
-hypotheses of `basic_reproduction_number` hold together.
+`IsSolution`), and the recovered fraction of a steady state; closed forms of the profiles for
+`k₁ ≡ 1`; for constant mortality `μ = 1`, homogeneous mixing `k₁ ≡ 1`, `k₂ ≡ 12` and unit rates,
+the values `𝓡₁ = 2`, `𝓡₂ = 2 / 3`, `R₀ = 8 / 3`, the functional `F(h) = 8 / (3 (1 + h))`, an
+explicit endemic steady state at its root `h = 5 / 3 = μ (R₀ - 1)`, and the hypotheses of
+`basic_reproduction_number` holding together.
 -/
 
 open MeasureTheory Set Filter Real
@@ -73,6 +73,12 @@ theorem lyapunovFunctional_diseaseFree (p : Rates) (U k₂ : ℝ → ℝ) (t : �
     lyapunovFunctional p U k₂ (fun _ _ => 0) (fun _ _ => 0) (fun _ _ => 0) t = 0 := by
   simp [lyapunovFunctional]
 
+/-- The recovered fraction of the disease-free steady state is `0` and does not change. -/
+theorem recovered_diseaseFree (p : Rates) (U k₁ k₂ : ℝ → ℝ) {a : ℝ} (ha : 0 < a) :
+    HasDerivAt (fun a => 1 - (fun _ => (1 : ℝ)) a - (fun _ => (0 : ℝ)) a - (fun _ => (0 : ℝ)) a -
+      (fun _ => (0 : ℝ)) a) 0 a := by
+  simpa using ((isSteadyState_diseaseFree p U k₁ k₂).hasDerivAt_recovered).2 a ha
+
 /-! ### Closed forms of the profiles -/
 
 /-- With `k₁ ≡ 1`, the susceptible fraction is `e^{-h a}`. -/
@@ -97,9 +103,7 @@ theorem exposedProfile_one (p : Rates) (hc : p.μ₁ + p.q₁ ≠ 0) (a : ℝ) :
   simp only [sub_self, mul_zero, exp_zero, zero_sub]
   rw [div_sub_div_same, mul_neg]
 
-/-! ### Constant mortality and homogeneous mixing -/
-
-/-! ### Unit rates, `μ = 1`, `κ = 12` -/
+/-! ### Constant mortality `μ = 1`, homogeneous mixing `k₂ ≡ 12`, unit rates -/
 
 /-- With unit rates, `μ = 1` and `κ = 12`: `𝓡₁ = 2`, `𝓡₂ = 2 / 3`, `R₀ = 8 / 3`. -/
 theorem reproduction_unitRates :
@@ -115,6 +119,17 @@ theorem reproduction_unitRates :
   · rw [h2]; norm_num [unitRates]
   · rw [h3]; norm_num [unitRates]
 
+/-- With unit rates, `μ = 1` and `κ = 12`, `F(h) = 8 / (3 (1 + h))` for `h ≥ 0`, so
+`F(5 / 3) = 1`. -/
+theorem reproductionFunctional_unitRates {h : ℝ} (hh : 0 ≤ h) :
+    reproductionFunctional unitRates (fun a => 1 * exp (-(1 * a))) (fun _ => 1) (fun _ => 12) h =
+      8 / (3 * (1 + h)) := by
+  rw [(reproductionFunctional_constant (p := unitRates) zero_le_one zero_le_one zero_le_one
+    zero_le_one zero_le_one one_pos hh 12).2]
+  have : (1 : ℝ) + h ≠ 0 := by linarith
+  field_simp
+  norm_num [unitRates]
+
 /-- With unit rates, `μ = 1` and `κ = 12`, the profiles of `h = 5 / 3 = μ (R₀ - 1)` form an
 endemic steady state: `F(5 / 3) = 1`, `i ≥ 0` and `i` is not identically zero. -/
 theorem endemic_unitRates :
@@ -127,9 +142,8 @@ theorem endemic_unitRates :
     ∃ a, 0 ≤ a ∧ 5 / 3 * infectiousProfile unitRates (fun _ => 1) (5 / 3) a ≠ 0 := by
   have hF : reproductionFunctional unitRates (fun a => 1 * exp (-(1 * a))) (fun _ => 1)
       (fun _ => 12) (5 / 3) = 1 := by
-    rw [(reproductionFunctional_constant (p := unitRates) zero_le_one zero_le_one zero_le_one
-      zero_le_one zero_le_one one_pos (by norm_num) 12).2]
-    norm_num [unitRates]
+    rw [reproductionFunctional_unitRates (by norm_num)]
+    norm_num
   refine (isSteadyState_endemic_iff (p := unitRates) zero_le_one zero_le_one zero_le_one
     continuous_const (fun _ _ => zero_le_one) (fun _ _ => by norm_num)
     (fun _ _ => by positivity)).2 ⟨5 / 3, by norm_num, hF, fun a _ => ⟨rfl, rfl, rfl, rfl⟩⟩
