@@ -166,6 +166,21 @@ Sequences 27 (2024), Article 24.6.6, Introduction. -/
 public def HasWeightedZeroSum {n k : ℕ} (A : Set (ZMod n)) (S : Fin k → ZMod n) : Prop :=
   ∃ a : Fin k → ZMod n, (∀ i, a i ∈ A) ∧ ∑ i, a i * S i = 0
 
+/-- **Weights on a nonempty support.** A tuple has an $A$-weighted zero-sum subsequence exactly
+when some nonempty set of its indices supports a sum equal to zero with weights in $A$. -/
+public theorem hasWeightedZeroSumSubseq_iff {n k : ℕ} {A : Set (ZMod n)} {S : Fin k → ZMod n} :
+    HasWeightedZeroSumSubseq A S ↔
+      ∃ J : Finset (Fin k), J.Nonempty ∧
+        ∃ a : Fin k → ZMod n, (∀ i ∈ J, a i ∈ A) ∧ ∑ i ∈ J, a i * S i = 0 := Iff.rfl
+
+/-- **A full zero sum gives a subsequence.** A nonempty tuple with an $A$-weighted zero sum has
+an $A$-weighted zero-sum subsequence, supported on all indices. -/
+public theorem HasWeightedZeroSum.hasWeightedZeroSumSubseq {n k : ℕ} {A : Set (ZMod n)}
+    {S : Fin k → ZMod n} (hk : 0 < k) (h : HasWeightedZeroSum A S) :
+    HasWeightedZeroSumSubseq A S := by
+  obtain ⟨a, ha, hs⟩ := h
+  exact ⟨Finset.univ, ⟨⟨0, hk⟩, Finset.mem_univ _⟩, a, fun i _ => ha i, hs⟩
+
 /-- **Consecutive weighted zero-sum subsequences.** Let $A \subseteq \mathbb{Z}/n\mathbb{Z}$ and let
 $S = (x_1, \dots, x_k)$ be a sequence in $\mathbb{Z}/n\mathbb{Z}$. Then $S$ has an $A$-weighted
 zero-sum consecutive subsequence if there are indices $1 \le l \le h \le k$ and weights
@@ -608,7 +623,11 @@ private theorem weightedConsecutiveDefiningSet_nonempty_of_one_mem {n : ℕ} [Ne
     exact (Finset.sum_congr rfl fun i hi => by
       rw [Set.mem_singleton_iff.mp (ha i hi), one_zsmul]).symm.trans hsum
 
-private theorem liftWeightsOnFinset {n m k : ℕ} {A : Set (ZMod n)} {B : Set (ZMod m)}
+/-- **Lifting weights on a set of indices.** Suppose every $B$-weighted zero sum obtained by
+casting a tuple from $\mathbb{Z}/n\mathbb{Z}$ to $\mathbb{Z}/m\mathbb{Z}$ lifts to an $A$-weighted
+zero sum on the original tuple. Then a $B$-weighted zero sum supported on any set of indices $J$
+in the cast tuple lifts to an $A$-weighted zero sum on those same indices. -/
+public theorem lift_weights_on_finset {n m k : ℕ} {A : Set (ZMod n)} {B : Set (ZMod m)}
     {S : Fin k → ZMod n}
     (lift : ∀ {k' : ℕ} (T : Fin k' → ZMod n),
       HasWeightedZeroSum B (fun i => ZMod.cast (T i)) → HasWeightedZeroSum A T)
@@ -638,7 +657,7 @@ private theorem hasConsecutiveWeightedZeroSumSubseq_of_primePower_reduction {n p
       (fun i => (ZMod.cast (S i) : ZMod (p ^ r)))) :
     HasConsecutiveWeightedZeroSumSubseq (squareSet n) S := by
   obtain ⟨J, hJ, hI, b, hb, hsum⟩ := h
-  obtain ⟨w, hw, hwSum⟩ := liftWeightsOnFinset
+  obtain ⟨w, hw, hwSum⟩ := lift_weights_on_finset
     (squareWeightedZeroSum_of_primePower_reduction n p r _ hn hp hpn hval) J hb hsum
   exact ⟨J, hJ, hI, w, hw, hwSum⟩
 
@@ -716,7 +735,7 @@ public theorem squareSet_constants_le_unitSquares_modSquare (p r : ℕ)
       (hz : ∑ i ∈ J, b i * (ZMod.cast (S i) : ZMod (p ^ 2)) = 0) :
       ∃ a : Fin k → ZMod (p ^ r),
         (∀ i ∈ J, a i ∈ squareSet (p ^ r)) ∧ ∑ i ∈ J, a i * S i = 0 :=
-    liftWeightsOnFinset (squareWeightedZeroSum_of_reduction_square p r _ hp hr0 hrEven) J hb hz
+    lift_weights_on_finset (squareWeightedZeroSum_of_reduction_square p r _ hp hr0 hrEven) J hb hz
   have liftBlock {k : ℕ} (S : Fin k → ZMod (p ^ r))
       (h : HasConsecutiveWeightedZeroSumSubseq (unitSquareSet (p ^ 2))
         (fun i => ZMod.cast (S i))) :
