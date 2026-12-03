@@ -70,6 +70,8 @@ theorem rightDerivedFunctorRestrictionUnit_app
     whiskerLeft_app, whiskerRight_app, Functor.associator_hom_app,
     Functor.associator_inv_app, DerivedCategory.Plus.QhCompιIsoιCompQh_inv_app,
     Functor.map_id, Category.id_comp, Category.comp_id]
+  exact (congrArg (fun f => α.app ((HomotopyCategory.Plus.ι C).obj K) ≫ f)
+    (RF.map_id ((DerivedCategory.Plus.Qh.obj K).obj))).trans (Category.comp_id _)
 
 variable [EnoughInjectives C]
 
@@ -106,22 +108,31 @@ theorem rightDerivedFunctorPlusInclusionUnit_app (K : HomotopyCategory.Plus C) :
     Functor.associator_inv_app, DerivedCategory.Plus.QhCompιIsoιCompQh_inv_app,
     mapHomotopyCategoryPlusCompι_inv_app, Functor.map_id,
     Category.id_comp, Category.comp_id]
+  have h := DerivedCategory.Qh.map_id (F.mapHomotopyCategoryPlus.obj K).obj
+  have hi : DerivedCategory.Qh.map (𝟙 (F.mapHomotopyCategoryPlus.obj K).obj) ≫
+      𝟙 (DerivedCategory.Plus.Qh.obj (F.mapHomotopyCategoryPlus.obj K)).obj = 𝟙 _ :=
+    (congrArg (fun f => f ≫
+      𝟙 (DerivedCategory.Plus.Qh.obj (F.mapHomotopyCategoryPlus.obj K)).obj) h).trans
+      (Category.id_comp _)
+  exact (congrArg (fun f => f ≫ (DerivedCategory.Plus.ι (C := D)).map
+    (F.rightDerivedFunctorPlusUnith.app K)) hi).trans (Category.id_comp _)
 
 /-- Inclusion in the unbounded derived category preserves computation on bounded
 injective models, so the included bounded functor is still a right derived functor. -/
 instance rightDerivedFunctorPlusInclusion_isRightDerivedFunctor :
     (F.rightDerivedFunctorPlus ⋙ DerivedCategory.Plus.ι).IsRightDerivedFunctor
       F.rightDerivedFunctorPlusInclusionUnit (HomotopyCategory.Plus.quasiIso C) := by
-  apply (HomotopyCategory.Plus.localizerMorphism_derives
-    (HomotopyCategory.Plus.ι C ⋙
-      (F.mapHomotopyCategory (ComplexShape.up ℤ) ⋙ DerivedCategory.Qh)))
-      .isRightDerivedFunctor_of_isIso F.rightDerivedFunctorPlusInclusionUnit
+  apply CategoryTheory.LocalizerMorphism.Derives.isRightDerivedFunctor_of_isIso
+    (HomotopyCategory.Plus.localizerMorphism_derives
+      (HomotopyCategory.Plus.ι C ⋙
+        (F.mapHomotopyCategory (ComplexShape.up ℤ) ⋙ DerivedCategory.Qh)))
+    F.rightDerivedFunctorPlusInclusionUnit
   intro I
   rw [rightDerivedFunctorPlusInclusionUnit_app]
   infer_instance
 
 private theorem isKInjective_bounded_injective (I : HomotopyCategory.Plus C)
-    [∀ n : ℤ, Injective (I.obj.as.X n)] : I.obj.as.IsKInjective := by
+    [∀ n : ℤ, Injective (I.obj.as.X n)] : CochainComplex.IsKInjective I.obj.as := by
   obtain ⟨n, hn⟩ := (HomotopyCategory.plus_quotient_obj_iff I.obj.as).1 I.property
   letI : I.obj.as.IsStrictlyGE n := hn
   exact CochainComplex.isKInjective_of_injective I.obj.as n
@@ -146,7 +157,7 @@ theorem rightDerivedFunctorRestriction_isRightDerivedFunctor
       (F.rightDerivedFunctorRestrictionUnit RF α)
   intro I
   let K := (InjectiveObject.ι C).mapHomotopyCategoryPlus.obj I
-  letI : K.obj.as.IsKInjective := isKInjective_bounded_injective K
+  letI : CochainComplex.IsKInjective K.obj.as := isKInjective_bounded_injective K
   have h : IsIso (α.app ((HomotopyCategory.Plus.ι C).obj K)) :=
     T.isIso_rightDerivedUnit_app_of_isKInjective DerivedCategory.Qh RF α K.obj.as
   simpa only [rightDerivedFunctorRestrictionUnit_app] using h
@@ -330,7 +341,23 @@ theorem rightDerivedFunctorPlusToUnbounded_cochain_unit (K : CochainComplex.Plus
           (F.quotientCompMapHomotopyCategoryPlusIso.inv.app K)) ≫
         (DerivedCategory.Plus.ι (C := D)).map (F.rightDerivedFunctorPlusUnith.app X) ≫
         (F.rightDerivedFunctorPlus ⋙ DerivedCategory.Plus.ι).map s := by
-    simpa only [Functor.map_comp] using congrArg (DerivedCategory.Plus.ι (C := D)).map h₀
+    have hmap : (DerivedCategory.Plus.ι (C := D)).map (F.rightDerivedFunctorPlusUnit.app K) =
+        (DerivedCategory.Plus.ι (C := D)).map
+            ((DerivedCategory.Plus.quotientCompQhIso D).inv.app Y) ≫
+          (DerivedCategory.Plus.ι (C := D)).map (DerivedCategory.Plus.Qh.map
+            (F.quotientCompMapHomotopyCategoryPlusIso.inv.app K)) ≫
+          (DerivedCategory.Plus.ι (C := D)).map (F.rightDerivedFunctorPlusUnith.app X) ≫
+          (DerivedCategory.Plus.ι (C := D)).map (F.rightDerivedFunctorPlus.map s) := by
+      simpa only [Functor.map_comp] using congrArg (DerivedCategory.Plus.ι (C := D)).map h₀
+    have hs : (DerivedCategory.Plus.ι (C := D)).map (F.rightDerivedFunctorPlus.map s) =
+        (F.rightDerivedFunctorPlus ⋙ DerivedCategory.Plus.ι).map s :=
+      (Functor.comp_map F.rightDerivedFunctorPlus (DerivedCategory.Plus.ι (C := D)) s).symm
+    exact hmap.trans (congrArg (fun f =>
+      (DerivedCategory.Plus.ι (C := D)).map
+          ((DerivedCategory.Plus.quotientCompQhIso D).inv.app Y) ≫
+        (DerivedCategory.Plus.ι (C := D)).map (DerivedCategory.Plus.Qh.map
+          (F.quotientCompMapHomotopyCategoryPlusIso.inv.app K)) ≫
+        (DerivedCategory.Plus.ι (C := D)).map (F.rightDerivedFunctorPlusUnith.app X) ≫ f) hs)
   have hn := e.hom.naturality s
   have hu := F.rightDerivedFunctorPlusUnboundedIso_unit_app hC RF α X
   have hfactor := comparison_fourFactors
