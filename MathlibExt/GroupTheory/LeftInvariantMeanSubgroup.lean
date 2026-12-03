@@ -17,9 +17,8 @@ public import MathlibExt.GroupTheory.LeftInvariantMean
 A set of representatives `T` for the right cosets of `H` gives a decomposition `g = h * r`,
 with `h ∈ H` and `r ∈ T`. Mathlib's `Subgroup.IsComplement.equiv` supplies these coordinates,
 and the subgroup coordinate is equivariant under left multiplication by `H`. Precomposition
-along it extends bounded real functions on `H` to bounded real functions on `G`, using the
-discrete copies of both groups. An invariant mean on `G` therefore gives one on `H`, without
-normality or finite index.
+with that coordinate pulls bounded real functions back from the discrete copy of `H` to that
+of `G`. An invariant mean on `G` therefore gives one on `H`, without normality or finite index.
 
 ## References
 
@@ -38,9 +37,10 @@ variable {G : Type*} [Group G]
 namespace LeftInvariantMean
 
 /-- **The mean induced on a subgroup by right-coset representatives.** If `T` is a set of
-representatives of the right cosets of `H`, extend each bounded real function on `H` by
-precomposing with the subgroup coordinate of the decomposition `g = h * r`, `r ∈ T`. The
-ambient mean applied to this extension defines a left-invariant mean on `H`. -/
+representatives of the right cosets of `H`, pull a bounded real function `f` on `H` back
+along the subgroup coordinate of `g = h * r`. The pullback has value `f(h)` at `h * r`
+for each `h ∈ H` and `r ∈ T`. In particular, it restricts to `f` on `H` if `1 ∈ T`.
+Applying the ambient mean to the pullback gives a left-invariant mean on `H`. -/
 noncomputable def ofSubgroup (m : LeftInvariantMean G) (H : Subgroup G) {T : Set G}
     (hT : Subgroup.IsComplement (H : Set G) T) : LeftInvariantMean H :=
     let coord : C(WithDiscreteTopology G, WithDiscreteTopology H) :=
@@ -70,8 +70,8 @@ noncomputable def ofSubgroup (m : LeftInvariantMean G) (H : Subgroup G) {T : Set
         rw [hcomp]
         exact m.invariant (k : G) (f.compContinuous coord) }
 
-/-- **Evaluation of an induced subgroup mean.** Apply the ambient mean to the function
-extended along the first coordinate of the right-coset decomposition. -/
+/-- **Evaluation of an induced subgroup mean.** Apply the ambient mean to the pullback of the
+subgroup function along the first coordinate of the right-coset decomposition. -/
 theorem ofSubgroup_apply (m : LeftInvariantMean G) (H : Subgroup G) {T : Set G}
     (hT : Subgroup.IsComplement (H : Set G) T) (f : WithDiscreteTopology H →ᵇ ℝ) :
     (m.ofSubgroup H hT).toPositiveLinearMap f = m.toPositiveLinearMap (f.compContinuous

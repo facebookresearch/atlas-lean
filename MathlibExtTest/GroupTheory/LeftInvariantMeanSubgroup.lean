@@ -23,8 +23,8 @@ example (hm : Nonempty (LeftInvariantMean (Equiv.Perm (Fin 3)))) :
     Nonempty (LeftInvariantMean (Subgroup.zpowers (Equiv.swap (0 : Fin 3) 1))) :=
   nonempty_leftInvariantMean_of_subgroup _ hm
 
--- Prescribe a representative `r`. On its right coset the extension must recover the
--- original function at `h` when evaluated at `h * r`. This uses the supplied transversal.
+-- Prescribe a representative `r`. The pullback takes the value at `h` on the subgroup when
+-- evaluated at `h * r`. This uses the supplied transversal, not the subgroup inclusion.
 example {G : Type*} [Group G] (m : LeftInvariantMean G) (H : Subgroup G) (r : G)
     (f : WithDiscreteTopology H →ᵇ ℝ) :
     ∃ (mH : LeftInvariantMean H) (extend : WithDiscreteTopology G →ᵇ ℝ),
