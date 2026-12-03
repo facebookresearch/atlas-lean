@@ -650,7 +650,10 @@ group before it merges:
   the base has its row is `check the cards`'s.
 - `source-diagnostics` (Source diagnostics).
 - `guard` (Bump guard): the Lean and Mathlib pin check. On a merge group it
-  checks a pin change again against the queue's base.
+  checks a pin change again against the queue's base. It also checks that the
+  author of the PR, and on a merge group of every PR in it, has signed the CLA:
+  the CLA app's `CLA Signed` label, or a successful `Meta CLA Check` of that
+  app on the head merged.
 
 The three workflows that report these five checks are configured for
 `pull_request` and `merge_group`, without branch or path filters. If a PR has a merge conflict, resolve it before expecting
@@ -710,6 +713,9 @@ In order to accept your pull request, we need you to submit a CLA. You only need
 to do this once to work on any of Meta's open source projects.
 
 Complete your CLA here: <https://code.facebook.com/cla>
+
+The required check `guard` fails until the CLA app has marked your pull request
+as signed; its label then runs the check again.
 
 ## Issues
 We use GitHub issues to track public bugs and the work listed under

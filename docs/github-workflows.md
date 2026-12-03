@@ -68,7 +68,7 @@ and there.
 | --- | --- | --- | --- |
 | CI | Compiles and checks the Lean libraries, the tools and the graph | Every pull request, merge group and change to `main` | Yes: three required checks |
 | Source diagnostics | Lists possible duplicate definitions and deferred statements | Every pull request, merge group and change to `main` | Only if it breaks: its lists are for information |
-| Bump guard | Checks changes to the versions of Lean and its libraries | Every pull request and merge group | Yes |
+| Bump guard | Checks changes to the versions of Lean and its libraries, and that each author has signed the CLA | Every pull request, again when its labels change, and every merge group | Yes |
 | Merge queue retry | Retries a queue test that failed for a technical reason | When a queue test fails; it acts only once switched on | No |
 | Build cache | Saves the queue's build for the next pull requests | Every change to `main` | No |
 | Blueprint Pages | Builds and publishes the website | Every six hours on `main`, which can publish once its wiki build succeeds; on every pull request, where it builds the site only if the change can affect it, and never publishes | No |
@@ -127,7 +127,11 @@ version settings: it must either move all of them forward to one new final
 release that they share, or add something at the current versions. In the
 merge queue it checks again against the latest `main`, so that two pull
 requests that change the versions cannot undo each other. It reads the pull
-request's files without running any of its code.
+request's files without running any of its code. The same check fails unless
+the author of the pull request, and in the merge queue of every pull request
+in the merge group, has signed the Contributor License Agreement, as the CLA
+app records it: with the label *CLA Signed*, or with a successful *Meta CLA
+Check* on the commit tested.
 
 ### Around the merge queue
 
