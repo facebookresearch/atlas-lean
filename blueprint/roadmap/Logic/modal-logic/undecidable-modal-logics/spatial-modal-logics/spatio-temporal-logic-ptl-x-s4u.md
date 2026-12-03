@@ -20,20 +20,16 @@ with $\mathcal S$ the mirror image towards the past; on a discrete flow the next
 
 **Fragments and restrictions.** $\mathrm{PTL} \circ \mathrm{S4}_u$ allows only $\bigcirc$ among the temporal operators in terms, $\tau ::= p \mid \overline{\tau} \mid \tau_1 \sqcap \tau_2 \mid \mathbb I\tau \mid \bigcirc\tau$, with the full formula language; $\mathrm{PTL}_\Box \times \mathrm{S4}_u$ allows only $\Box_F$ and its past counterpart $\Box_P$, both in terms and in formulas. $\mathrm{LTL} \times \mathrm{S4}_u$ denotes the future fragment over the flow $(\mathbb N, <)$, and $\mathrm{LTL}_\Box \times \mathrm{S4}_u$ its restriction to $\Box_F$ and $\Diamond_F$. A tt-model satisfies the *finite state assumption* (FSA) if every spatio-temporal term takes only finitely many distinct sets as its extensions over time (the journal paper's formulation; the survey states the assumption for spatial variables, the form used for $\mathrm{LTL} \times \mathrm{S4}_u$).
 
-## Depends on
+## Expansion
+
+$\mathrm{PTL} \times \mathrm{S4}_u$ contains propositional temporal logic and $\mathrm{S4}_u$, the logic of topological spaces with the universal modality, each of which is PSPACE-complete; its terms can describe how regions change over time, for example "the region where it will be raining ever and ever again", $\Box_F\Diamond_F\mathit{Rain}$. A $\mathrm{PTL} \times \mathrm{S4}_u$ formula is satisfiable in a tt-model with FSA based on a flow of time $\mathfrak F$ iff it is satisfiable in a tt-model based on the same flow of time $\mathfrak F$ and a finite (Aleksandrov) topological space (Proposition 3.4).
+
+Statement prerequisites:
 
 - [Topological space](../../../../Topology/topological-spaces/topological-space.md)
 - [Interior of a subset](../../../../Topology/topological-spaces/open-and-closed-sets/interior-of-subset.md)
 - [Formulas of linear temporal logic](../../../temporal-logic/linear-temporal-logic/formula.md)
 - [Strict total order](../../../../Order/ordered-sets/strict-total-orders/strict-total-order.md)
-
-## Proof depends on
-
-None.
-
-## Expansion
-
-$\mathrm{PTL} \times \mathrm{S4}_u$ contains propositional temporal logic and $\mathrm{S4}_u$, the logic of topological spaces with the universal modality, each of which is PSPACE-complete; its terms can describe how regions change over time, for example "the region where it will be raining ever and ever again", $\Box_F\Diamond_F\mathit{Rain}$. A $\mathrm{PTL} \times \mathrm{S4}_u$ formula is satisfiable in a tt-model with FSA based on a flow of time $\mathfrak F$ iff it is satisfiable in a tt-model based on the same flow of time $\mathfrak F$ and a finite (Aleksandrov) topological space (Proposition 3.4).
 
 ## Sources
 
