@@ -221,8 +221,8 @@ private theorem cross_step {A B a b m n D₁ D₂ : ℝ} (hBA : B < A) (hB : 0 <
   have := (mul_pos_iff_of_pos_right p₁).mp hpos
   linarith
 
-/-- Once the mutant is at least as fit as the wild type at a positive concentration, it is
-strictly fitter at every higher concentration. -/
+-- Once the mutant is at least as fit as the wild type at a positive concentration, it is strictly
+-- fitter at every higher concentration.
 theorem wildTypeR0_lt_mutantR0_of_le (hR00 : 0 < R00) (hIC50 : 0 < IC50) (hm : 0 < m)
     (hs : 0 < s) (hs1 : s < 1) (hρ : 0 < ρ) (hσ : -1 < σ) (hσ0 : σ ≤ 0) {D₁ D₂ : ℝ}
     (hD₁ : 0 < D₁) (hD : D₁ < D₂)
@@ -254,8 +254,8 @@ private theorem exists_crossing (hR00 : 0 < R00) (hIC50 : 0 < IC50) (hm : 0 < m)
     ⟨sub_neg.mpr (mutantR0_zero_lt_wildTypeR0_zero hR00 hm hs hσ), sub_pos.mpr h⟩
   exact ⟨Dx, hx0, hx1, sub_eq_zero.mp hx⟩
 
-/-- At a positive concentration `Dx` where the two ratios are equal, the mutant is fitter exactly
-above `Dx`. -/
+-- At a positive concentration `Dx` where the two ratios are equal, the mutant is fitter exactly
+-- above `Dx`.
 theorem wildTypeR0_lt_mutantR0_iff_of_crossing (hR00 : 0 < R00) (hIC50 : 0 < IC50) (hm : 0 < m)
     (hs : 0 < s) (hs1 : s < 1) (hρ : 0 < ρ) (hσ : -1 < σ) (hσ0 : σ ≤ 0) {Dx : ℝ} (hDx : 0 < Dx)
     (hx : mutantR0 R00 IC50 m s ρ σ Dx = wildTypeR0 R00 IC50 m Dx) (hD : 0 ≤ D) :
@@ -295,9 +295,9 @@ theorem mutantR0_lt_wildTypeR0_of_lt_crossing (hR00 : 0 < R00) (hIC50 : 0 < IC50
   · have hgt := wildTypeR0_lt_mutantR0_iff_of_crossing hR00 hIC50 hm hs hs1 hρ hσ hσ0 hDx hx hD
     exact absurd (hgt.mp h) (lt_asymm hlt)
 
-/-- Either the wild type is strictly fitter at every concentration, or there is a crossing
-concentration `Dx > 0` below which the wild type is strictly fitter and above which the mutant is.
--/
+-- Either the wild type is strictly fitter at every concentration, or there is a crossing
+-- concentration `Dx > 0` below which the wild type is strictly fitter and above which the mutant
+-- is.
 theorem fitness_dichotomy (hR00 : 0 < R00) (hIC50 : 0 < IC50) (hm : 0 < m) (hs : 0 < s)
     (hs1 : s < 1) (hρ : 0 < ρ) (hσ : -1 < σ) (hσ0 : σ ≤ 0) :
     (∀ D, 0 ≤ D → mutantR0 R00 IC50 m s ρ σ D < wildTypeR0 R00 IC50 m D) ∨
@@ -322,8 +322,8 @@ theorem fitness_dichotomy (hR00 : 0 < R00) (hIC50 : 0 < IC50) (hm : 0 < m) (hs :
         (wildTypeR0_lt_mutantR0_of_le hR00 hIC50 hm hs hs1 hρ hσ hσ0 hD0 (lt_add_one D) heq.symm.le)
     · exact (mutantR0_zero_lt_wildTypeR0_zero hR00 hm hs hσ).ne heq
 
-/-- The mutant is fitter than the wild type at some concentration exactly when its slope is lower
-(`σ < 0`) or `1 < ρ ^ m * (1 - s)`. -/
+-- The mutant is fitter than the wild type at some concentration exactly when its slope is lower (`σ
+-- < 0`) or `1 < ρ ^ m * (1 - s)`.
 theorem exists_fitter_iff (hR00 : 0 < R00) (hIC50 : 0 < IC50) (hm : 0 < m) (hs : 0 < s)
     (hs1 : s < 1) (hρ : 0 < ρ) (hσ : -1 < σ) (hσ0 : σ ≤ 0) :
     (∃ D, 0 ≤ D ∧ wildTypeR0 R00 IC50 m D < mutantR0 R00 IC50 m s ρ σ D) ↔
@@ -418,8 +418,8 @@ theorem one_lt_mutantR0_iff (hR00 : 0 < R00) (hIC50 : 0 < IC50) (hm : 0 < m) (hs
   · have := wildTypeR0_le (A := R00 * (1 - s)) (by nlinarith) (mul_pos hρ hIC50) hn hD
     exact ⟨fun h => absurd (h.trans_le this) hB, fun h => absurd h.1 hB⟩
 
-/-- The mutant selection window is nonempty exactly when the mutant grows without drug,
-`1 < R00 * (1 - s)`, and its growth threshold `Dmut` exceeds the wild type's, `Dwt`. -/
+-- The mutant selection window is nonempty exactly when the mutant grows without drug, `1 < R00 * (1
+-- - s)`, and its growth threshold `Dmut` exceeds the wild type's, `Dwt`.
 theorem mutantSelectionWindow_nonempty_iff (hR00 : 1 < R00) (hIC50 : 0 < IC50) (hm : 0 < m)
     (hs : 0 < s) (hs1 : s < 1) (hρ : 0 < ρ) (hσ : -1 < σ) (hσ0 : σ ≤ 0) {Dwt Dmut : ℝ}
     (hDwt : Dwt = IC50 * (R00 - 1) ^ (1 / m))
@@ -629,7 +629,7 @@ end Time
 
 /-! ### The selection ranges -/
 
-/-- **The four selection ranges of the mutant selection window model.** Let `R00 > 1`, `IC50 > 0`,
+/-- **Selection ranges of the mutant selection window model.** Let `R00 > 1`, `IC50 > 0`,
 `m > 0`, `0 < s < 1`, `ρ > 1` and `-1 < σ ≤ 0`. Write `R₀ D = wildTypeR0 R00 IC50 m D`, which is
 `response R00 (-R00) IC50 m D`, and `R₀' D = mutantR0 R00 IC50 m s ρ σ D`, which is
 `response (R00 * (1 - s)) (-(R00 * (1 - s))) (ρ * IC50) (m * (1 + σ)) D`, for the basic
