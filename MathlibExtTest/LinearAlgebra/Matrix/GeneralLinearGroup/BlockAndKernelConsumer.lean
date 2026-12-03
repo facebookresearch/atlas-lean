@@ -128,6 +128,8 @@ example :
   rw [Matrix.GeneralLinearGroup.ElementarySubgroup.mapRingHom_elementary]
   norm_num [Matrix.GeneralLinearGroup.ElementarySubgroup.coe_elementary,
     coe_elementary, Matrix.single]
+  change (3 : ZMod 2) = 1
+  decide
 
 /-- Subgroup stabilization retains the coefficient and adds the last identity entry. -/
 example :
@@ -139,6 +141,7 @@ example :
   simp [Matrix.GeneralLinearGroup.ElementarySubgroup.coe_stabilization,
     Matrix.GeneralLinearGroup.ElementarySubgroup.coe_elementary, stabilization_elementary,
     coe_elementary, Matrix.single]
+  norm_num [finSumFinEquiv]
 
 /-- The empty-index boundary is checked at the actual new matrix coordinate. -/
 example :
@@ -155,10 +158,11 @@ example :
     prodContinuousMulEquiv (ι := Fin 2) (R := ℝ) (S := ℝ)
       ((prodSemiringEquiv (R := ℝ) (S := ℝ) (Fin 2)).symm (realUpper, realLower)) =
       (realUpper, realLower) := by
-  change (prodContinuousMulEquiv (ι := Fin 2) (R := ℝ) (S := ℝ)).toMulEquiv
-    ((prodSemiringEquiv (R := ℝ) (S := ℝ) (Fin 2)).symm (realUpper, realLower)) = _
-  rw [toMulEquiv_prodContinuousMulEquiv]
-  exact (prodSemiringEquiv (R := ℝ) (S := ℝ) (Fin 2)).apply_symm_apply _
+  have h := congrArg
+    (fun e : GL (Fin 2) (ℝ × ℝ) ≃* GL (Fin 2) ℝ × GL (Fin 2) ℝ =>
+      e ((prodSemiringEquiv (R := ℝ) (S := ℝ) (Fin 2)).symm (realUpper, realLower)))
+    (toMulEquiv_prodContinuousMulEquiv (ι := Fin 2) (R := ℝ) (S := ℝ))
+  simpa only [MulEquiv.apply_symm_apply] using h
 
 /-- The continuous coefficient map uses the actual first projection on real products. -/
 example : Continuous (mapRingHom (n := Fin 2) (RingHom.fst ℝ ℝ)) :=
