@@ -910,4 +910,187 @@ theorem offsetWalk_unique : ∀ (W : List (List α)) (Ps Qs : List (List (List �
 
 end Walks
 
+section Spelling
+
+variable {K : Finset (List α)}
+
+private theorem kmers_cons_of_le (k : ℕ) (a : α) (s : List α) (hk : k ≤ s.length + 1) :
+    kmers k (a :: s) = (a :: s).take k :: kmers k s := by
+  apply List.ext_getElem
+  · simp only [kmers, List.length_cons, List.length_map, List.length_range]
+    omega
+  · intro i h1 h2
+    cases i with
+    | zero => simp [kmers]
+    | succ i => simp [kmers]
+
+private theorem kmers_of_length_eq (k : ℕ) (v : List α) (hv : v.length = k) : kmers k v = [v] := by
+  simp [kmers, hv]
+
+/-- A nonempty list of `k`-mers (`1 ≤ k`) whose consecutive members overlap in `k - 1` letters is
+the list of `k`-mers of the string it spells, and that string has `k + ℓ - 1` letters. -/
+theorem kmers_spell_of_isChain (k : ℕ) (hk : 1 ≤ k) : ∀ (W : List (List α)), W ≠ [] →
+    (∀ w ∈ W, w.length = k) → W.IsChain (fun u v => (kmerEdge u).2 = (kmerEdge v).1) →
+    kmers k (spell W) = W ∧ (spell W).length = k + W.length - 1
+  | [], h, _, _ => absurd rfl h
+  | [v], _, hl, _ => by
+    have hv := hl v (List.mem_singleton_self v)
+    simp only [spell, List.flatMap_nil, List.append_nil, List.length_singleton]
+    exact ⟨kmers_of_length_eq k v hv, by omega⟩
+  | v :: u :: T, _, hl, hch => by
+    have hv := hl v (List.mem_cons_self ..)
+    have hu := hl u (List.mem_cons_of_mem _ (List.mem_cons_self ..))
+    obtain ⟨hvu, hch'⟩ := List.isChain_cons_cons.1 hch
+    obtain ⟨ih1, ih2⟩ := kmers_spell_of_isChain k hk (u :: T) (List.cons_ne_nil _ _)
+      (fun w hw => hl w (List.mem_cons_of_mem _ hw)) hch'
+    simp only [kmerEdge] at hvu
+    obtain ⟨x, v', rfl⟩ :=
+      List.exists_cons_of_ne_nil (List.ne_nil_of_length_pos (show 0 < v.length by omega))
+    simp only [List.tail_cons] at hvu
+    have hune : u ≠ [] := List.ne_nil_of_length_pos (show 0 < u.length by omega)
+    have hsp : spell ((x :: v') :: u :: T) = x :: spell (u :: T) := by
+      simp only [spell, List.flatMap_cons, List.cons_append]
+      rw [hvu, List.getLast?_eq_some_getLast hune, Option.toList_some, ← List.append_assoc,
+        List.dropLast_concat_getLast hune]
+    have htake : (spell (u :: T)).take (k - 1) = v' := by
+      simp only [spell]
+      rw [List.take_append, show k - 1 - u.length = 0 by omega, List.take_zero, List.append_nil,
+        hvu, List.dropLast_eq_take, hu]
+    rw [hsp]
+    refine ⟨?_, ?_⟩
+    · have hlen : k ≤ (spell (u :: T)).length + 1 := by
+        rw [ih2, List.length_cons]
+        omega
+      rw [kmers_cons_of_le k x _ hlen, ih1]
+      congr 1
+      obtain ⟨k', rfl⟩ : ∃ k', k = k' + 1 := ⟨k - 1, by omega⟩
+      rw [List.take_succ_cons, ← htake, Nat.add_sub_cancel]
+    · simp only [List.length_cons] at ih2 ⊢
+      omega
+
+/-- The `k`-mers of the string spelled by a walk of the de Bruijn graph of a set of `k`-mers are
+the walk, and the string has `k + ℓ - 1` letters for a walk of `ℓ` `k`-mers. -/
+theorem IsWalk.kmers_spell {k : ℕ} (hk : 1 ≤ k) (hK : ∀ w ∈ K, w.length = k)
+    {W : List (List α)} (hW : IsWalk K W) :
+    kmers k (spell W) = W ∧ (spell W).length = k + W.length - 1 :=
+  kmers_spell_of_isChain k hk W hW.1 (fun w hw => hK w (hW.2.1 w hw))
+    (hW.2.2.imp fun _ _ h => h.2.2)
+
+/-- The steps of a walk of the de Bruijn graph of a set of `k`-mers are the de Bruijn edges of
+order `k + 1` of the string it spells. -/
+theorem IsWalk.zip_tail_eq {k : ℕ} (hk : 1 ≤ k) (hK : ∀ w ∈ K, w.length = k)
+    {W : List (List α)} (hW : IsWalk K W) :
+    W.zip W.tail = deBruijnEdges (k + 1) (spell W) := by
+  have h := zip_tail_kmers (k + 1) (by omega) (spell W)
+  simp only [Nat.add_sub_cancel] at h
+  rwa [(hW.kmers_spell hk hK).1] at h
+
+/-- The strings spelled by walks of the de Bruijn graph of a set `K` of `k`-mers are the strings
+with at least `k` letters whose `k`-mers all lie in `K`. -/
+theorem setOf_spell_isWalk {k : ℕ} (hk : 1 ≤ k) (hK : ∀ w ∈ K, w.length = k) :
+    {s | ∃ W, IsWalk K W ∧ spell W = s} = {s | k ≤ s.length ∧ ∀ w ∈ kmers k s, w ∈ K} := by
+  ext s
+  constructor
+  · rintro ⟨W, hW, rfl⟩
+    obtain ⟨h1, h2⟩ := hW.kmers_spell hk hK
+    have := List.length_pos_iff.2 hW.1
+    refine ⟨by omega, fun w hw => ?_⟩
+    rw [h1] at hw
+    exact hW.2.1 w hw
+  · rintro ⟨hs, hsK⟩
+    refine ⟨kmers k s, ⟨?_, hsK, ?_⟩, ?_⟩
+    · intro h
+      have := congrArg List.length h
+      simp only [kmers, List.length_map, List.length_range, List.length_nil] at this
+      omega
+    · rw [List.isChain_iff_getElem]
+      intro i hi
+      refine ⟨hsK _ (List.getElem_mem _), hsK _ (List.getElem_mem _), ?_⟩
+      have hz := zip_tail_kmers (k + 1) (by omega) s
+      simp only [Nat.add_sub_cancel] at hz
+      have hlen : i < ((kmers k s).zip (kmers k s).tail).length := by
+        simp only [List.length_zip, List.length_tail]
+        omega
+      have e := List.getElem_of_eq hz hlen
+      simp only [List.getElem_zip, List.getElem_tail, deBruijnEdges, List.getElem_map, kmerEdge,
+        Prod.mk.injEq] at e
+      simp only [kmerEdge]
+      rw [e.1, e.2, List.tail_dropLast]
+    · simpa using spell_kmers (k + 1) (by omega) s (by omega)
+
+end Spelling
+
+/-- **Compacted de Bruijn graph: unitigs partition the `k`-mers and compaction keeps walks.**
+Let `K` be a finite set of words of length `k` (`1 ≤ k`) over a linearly ordered alphabet, with de
+Bruijn graph `deBruijnAdj K`, unitigs `IsUnitig K` and compacted graph `compactedVertices K`,
+`compactedAdj K`.
+
+* A unitig `p` of `ℓ` `k`-mers spells a string `spell p` of `k + ℓ - 1` letters whose `k`-mers
+  (`kmers k`) are `p`.
+* The unitigs partition `K`: every element of `K` lies on exactly one vertex of the compacted
+  graph; every unitig is a rotation of a vertex of the compacted graph, and differs from it only if
+  it is circular (its last `k`-mer is joined to its first by an edge, with out-degree `1` and
+  in-degree `1`); two unitigs that share a `k`-mer are rotations of one another; the `k`-mers of a
+  circular unitig all have in- and out-degree `1`; and every cycle of pairwise distinct elements of
+  `K` of in- and out-degree `1`, each joined by an edge to the next and the last to the first, is a
+  circular unitig.
+* Compaction keeps the walks: for a walk `Ps` of the compacted graph and offsets `a`, `b` (`a`
+  less than the length of its first vertex, `b` less than that of its last, and `a + b` less than
+  the length of the vertex when the walk has only one), the list of the `k`-mers of its vertices
+  with `a` of them dropped at the front and `b` at the back (`reading Ps a b`) is a walk of the de
+  Bruijn graph (a nonempty list of elements of `K`, each joined by an edge to the next), and every
+  walk of the de Bruijn graph is obtained so from exactly one such walk with offsets. Hence the
+  strings spelled by walks of the de Bruijn graph are those spelled by walks of the compacted graph
+  read at `k`-mer resolution; they are the strings of at least `k` letters whose `k`-mers all lie
+  in `K`; and a walk `W` of the de Bruijn graph is the list of `k`-mers of its string, and its steps
+  are the de Bruijn edges of order `k + 1` of its string (`deBruijnEdges (k + 1) (spell W)`).
+* The compacted graph has at most as many vertices as the de Bruijn graph.
+
+Source: R. Chikhi, A. Limasset and P. Medvedev, *Compacting de Bruijn graphs from sequencing data
+quickly and in low memory*, Bioinformatics 32(12) (2016) i201–i208, Section 3 (the de Bruijn graph
+of a set of `k`-mers, unitigs and maximal unitigs) and Section 5, Lemma 2 (the maximal unitigs
+partition `K`, there for inputs without circular unitigs). -/
+theorem compactedDeBruijn_properties [LinearOrder α] (k : ℕ) (hk : 1 ≤ k) (K : Finset (List α))
+    (hK : ∀ w ∈ K, w.length = k) :
+    (∀ p, IsUnitig K p → (spell p).length = k + p.length - 1 ∧ kmers k (spell p) = p) ∧
+    (∀ v ∈ K, ∃! P, P ∈ compactedVertices K ∧ v ∈ P) ∧
+    (∀ p, IsUnitig K p → ∃ P ∈ compactedVertices K, p ~r P ∧ (p ≠ P → IsCircular K p)) ∧
+    (∀ p q, IsUnitig K p → IsUnitig K q → ∀ v ∈ p, v ∈ q → p ~r q) ∧
+    (∀ p, IsUnitig K p → IsCircular K p → ∀ v ∈ p, outDeg K v = 1 ∧ inDeg K v = 1) ∧
+    (∀ c : List (List α), c ≠ [] → c.Nodup → (∀ v ∈ c, v ∈ K ∧ outDeg K v = 1 ∧ inDeg K v = 1) →
+      (c ++ c.take 1).IsChain (deBruijnAdj K) → IsUnitig K c ∧ IsCircular K c) ∧
+    (∀ Ps a b, IsOffsetWalk K Ps a b → IsWalk K (reading Ps a b)) ∧
+    (∀ W, IsWalk K W → ∃ Ps a b, IsOffsetWalk K Ps a b ∧ reading Ps a b = W) ∧
+    (∀ Ps Qs a b c d, IsOffsetWalk K Ps a b → IsOffsetWalk K Qs c d →
+      reading Ps a b = reading Qs c d → Ps = Qs ∧ a = c ∧ b = d) ∧
+    {s | ∃ W, IsWalk K W ∧ spell W = s} =
+      {s | ∃ Ps a b, IsOffsetWalk K Ps a b ∧ spell (reading Ps a b) = s} ∧
+    {s | ∃ W, IsWalk K W ∧ spell W = s} = {s | k ≤ s.length ∧ ∀ w ∈ kmers k s, w ∈ K} ∧
+    (∀ W, IsWalk K W → kmers k (spell W) = W ∧ W.zip W.tail = deBruijnEdges (k + 1) (spell W)) ∧
+    (compactedVertices K).card ≤ K.card := by
+  refine ⟨fun p hp => ?_, fun v hv => ?_, fun p hp => exists_compactedVertex_isRotated hp,
+    fun p q hp hq v hvp hvq => ?_, fun p hp hc v hv => hp.degrees_of_isCircular hc hv,
+    fun c hne hnd hdeg hch => isUnitig_of_cycle hne hnd hdeg hch,
+    fun Ps a b h => h.isWalk, exists_offsetWalk,
+    fun Ps Qs a b c d hX hY h => offsetWalk_unique _ Ps Qs a b c d hX hY rfl h.symm,
+    ?_, setOf_spell_isWalk hk hK,
+    fun W hW => ⟨(hW.kmers_spell hk hK).1, hW.zip_tail_eq hk hK⟩, card_compactedVertices_le⟩
+  · obtain ⟨h1, h2⟩ := kmers_spell_of_isChain k hk p hp.1.ne_nil
+      (fun w hw => hK w (hp.1.mem hw)) (hp.1.2.2.2.imp fun _ _ h => h.1.2.2)
+    exact ⟨h2, h1⟩
+  · obtain ⟨P, hP, hvP⟩ := exists_compactedVertex hv
+    exact ⟨P, ⟨hP, hvP⟩, fun Q hQ => compactedVertex_unique hQ.1 hP hQ.2 hvP⟩
+  · obtain ⟨P, hP, hpP, -⟩ := exists_compactedVertex_isRotated hp
+    obtain ⟨Q, hQ, hqQ, -⟩ := exists_compactedVertex_isRotated hq
+    have e := compactedVertex_unique hP hQ (hpP.mem_iff.1 hvp) (hqQ.mem_iff.1 hvq)
+    subst e
+    exact hpP.trans hqQ.symm
+  · ext s
+    constructor
+    · rintro ⟨W, hW, rfl⟩
+      obtain ⟨Ps, a, b, hX, rfl⟩ := exists_offsetWalk W hW
+      exact ⟨Ps, a, b, hX, rfl⟩
+    · rintro ⟨Ps, a, b, hX, rfl⟩
+      exact ⟨_, hX.isWalk, rfl⟩
+
 end Cslib.Bioinformatics.Assembly.CompactedDeBruijn
