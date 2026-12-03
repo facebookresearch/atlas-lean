@@ -41507,6 +41507,8 @@
 "Cslib.ParityDeterminacyWanted.parity_positional_determinacy_wanted": "6188f2f7c131bd87",
 "Cslib.ParityGameComplexityWanted.parity_games_np_inter_coNP_wanted": "088b97e1e16b2c9a",
 "Cslib.PartrecToURMWanted.partrec_to_urm": "832755842f048bfa",
+"Cslib.PerfectSoundnessIPSubsetNPWanted.PerfectSoundnessIP": "fc2dc2504ffa06b1",
+"Cslib.PerfectSoundnessIPSubsetNPWanted.perfect_soundness_ip_subset_np": "4471505c2f465c54",
 "Cslib.PiCalculus.Barb": "0a2928f9358331a8",
 "Cslib.PiCalculus.Barb.of_offer": "dcd01bdf4dc06aad",
 "Cslib.PiCalculus.BarbedBisimilar": "63da43e07b2f5bfc",
