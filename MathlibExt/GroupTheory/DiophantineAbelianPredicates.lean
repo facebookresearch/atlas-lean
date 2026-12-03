@@ -25,7 +25,7 @@ in the abelianization.
 ## References
 
 * L. Ciobanu and A. Garreta, *Group equations with abelian predicates*, Int. Math. Res. Not. 2024,
-  no. 5, 4119–4159, [arXiv:2204.13946v1](https://arxiv.org/abs/2204.13946v1), §§2.1–2.3,
+  no. 5, 4119–4159, [arXiv:2204.13946v1](https://arxiv.org/abs/2204.13946v1), §§2.1–2.2,
   especially the abelianization constraint in §2.2(3).
 -/
 
