@@ -302,7 +302,8 @@ private lemma extra_degeneracy_zero_coordinate :
       EBarDegreeHomeomorph_apply G 1 z
     calc
       _ = Fin.cons (1 : G) (topMonadPowTupleHomeomorph (G := G) topPoint 1 y).1 := hc
-      _ = _ := congrArg (fun t : Fin 1 → G => Fin.cons (1 : G) t) (congrArg Prod.fst ht)
+      _ = _ :=
+        congrArg (@Fin.cons 1 (fun _ : Fin 2 => G) (1 : G)) (congrArg Prod.fst ht)
   letI instGTopMonObjForExtraClient : MonObj (GTop G) := GTopMonObj G
   rw [EBarExtraDegeneracy_s, BarRegularContraction.s_app]
   change EBarDegreeHomeomorph G 1 z = ![1, a]
