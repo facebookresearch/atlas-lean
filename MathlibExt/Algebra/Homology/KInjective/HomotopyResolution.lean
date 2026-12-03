@@ -49,7 +49,7 @@ abbrev weakEquivalences :
   HomotopyCategory.quasiIso C (ComplexShape.up ℤ)
 
 /-- The localizer induced by the inclusion of K-injective models. -/
-def localizer :
+abbrev localizer :
     LocalizerMorphism ((weakEquivalences C).inverseImage (inclusion C))
       (weakEquivalences C) where
   functor := inclusion C
@@ -136,6 +136,8 @@ def functor : HomotopyCategory C (ComplexShape.up ℤ) ⥤ Model C where
     change lift C (𝟙 X) = 𝟙 (objectResolution C X).X₁.obj
     apply ((model_isLocal C (objectResolution C X).X₁)
       (objectResolution C X).w (objectResolution C X).hw).injective
+    change (objectResolution C X).w ≫ lift C (𝟙 X) =
+      (objectResolution C X).w ≫ 𝟙 (objectResolution C X).X₁.obj
     rw [lift_fac]
     simp only [Category.id_comp, Category.comp_id]
   map_comp {X Y Z} f g := by
@@ -143,6 +145,8 @@ def functor : HomotopyCategory C (ComplexShape.up ℤ) ⥤ Model C where
     change lift C (f ≫ g) = lift C f ≫ lift C g
     apply ((model_isLocal C (objectResolution C Z).X₁)
       (objectResolution C X).w (objectResolution C X).hw).injective
+    change (objectResolution C X).w ≫ lift C (f ≫ g) =
+      (objectResolution C X).w ≫ (lift C f ≫ lift C g)
     calc
       (objectResolution C X).w ≫ lift C (f ≫ g) =
           (f ≫ g) ≫ (objectResolution C Z).w := lift_fac C (f ≫ g)
