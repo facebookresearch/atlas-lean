@@ -109,11 +109,11 @@ structure FunctorialKInjectiveResolution extends MathlibExt.FunctorialKInjective
   /-- Every term of the chosen target complex is an injective object. -/
   injective (M : CochainComplex C ℤ) (n : ℤ) : Injective ((functor.obj M).X n)
 
-/-- The historical inclusion accessor is the inherited canonical resolution unit. -/
+/-- The natural resolution inclusion is the unit of the underlying functorial K-injective model. -/
 abbrev FunctorialKInjectiveResolution.inclusion (R : FunctorialKInjectiveResolution C) :
     𝟭 (CochainComplex C ℤ) ⟶ R.functor := R.unit
 
-/-- The historical K-injectivity accessor is the inherited common-record guarantee. -/
+/-- Every complex produced by a functorial K-injective resolution is K-injective. -/
 theorem FunctorialKInjectiveResolution.isKInjective (R : FunctorialKInjectiveResolution C)
     (M : CochainComplex C ℤ) : (R.functor.obj M).IsKInjective := R.kInjective M
 
