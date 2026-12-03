@@ -34,12 +34,12 @@ converge to the discounted value (`HistoryPolicy.tendsto_truncatedDiscountedValu
 
 ## Main results
 
-* `HistoryPolicy.epsilon_horizon_truncation` (Kearns and Singh, Lemma 2): if the reward at each
-  state `i` is `R i` whatever the action, with `0 ≤ R i ≤ Rmax`, and `0 ≤ γ < 1`, `ε > 0`, then
-  for every history-dependent randomized policy and every initial state the `T`-step returns
-  converge to the discounted value, and once `Rmax ≤ ε * (1 - γ)` or `T` is at least the ε-horizon
-  time, the `T`-step return is at most the discounted value, which is at most the `T`-step return
-  plus `ε`.
+* `HistoryPolicy.epsilon_horizon_truncation` (Kearns and Singh, Lemma 2): let the reward at each
+  state `i` be `R i` whatever the action, with `0 ≤ R i ≤ Rmax`, and let `0 ≤ γ < 1`, `ε > 0`.
+  Then for every history-dependent randomized policy and every initial state the `T`-step returns
+  converge to the discounted value; and for every `T` with `Rmax ≤ ε * (1 - γ)` or `T` at least
+  the ε-horizon time, the `T`-step return from every state is at most the discounted value, which
+  is at most the `T`-step return plus `ε`.
 
 It rests on two bounds for rewards `r(s, a)` that may depend on the action,
 `HistoryPolicy.truncatedDiscountedValue_le_discountedValue` (for `r ≥ 0`) and
@@ -249,12 +249,12 @@ state $i$ is $R(i)$ whatever the action, with $0 \le R(i) \le R_{\max}$; let $0 
 $\varepsilon > 0$, and let $\pi$ be any history-dependent randomized policy. For a state $i$ and
 $T \in \mathbb{N}$ let $V^\pi(i, T)$ be the $T$-step discounted return of $\pi$ from $i$: the
 expectation of $R(i_1) + \gamma R(i_2) + \dots + \gamma^{T-1} R(i_T)$ over the paths
-$i_1 = i, i_2, i_3, \dots$ of $\pi$ started at $i$. Then for every state $i$ the limit
-$V^\pi(i) = \lim_{T \to \infty} V^\pi(i, T)$ exists and is the discounted value
-$\sum_{t \ge 0} \gamma^t \, \mathbb{E}[R(i_{t+1})]$ of $\pi$ from $i$; and if
-$R_{\max} \le \varepsilon(1-\gamma)$ or
+$i_1 = i, i_2, i_3, \dots$ of $\pi$ started at $i$. Then, with no condition on $T$, for every
+state $i$ the limit $V^\pi(i) = \lim_{T \to \infty} V^\pi(i, T)$ exists and is the discounted
+value $\sum_{t \ge 0} \gamma^t \, \mathbb{E}[R(i_{t+1})]$ of $\pi$ from $i$. Moreover, for every
+$T \in \mathbb{N}$ such that $R_{\max} \le \varepsilon(1-\gamma)$ or
 $$T \ge \frac{1}{1-\gamma}\,\log\frac{R_{\max}}{\varepsilon(1-\gamma)},$$
-the $\varepsilon$-horizon time with $\log$ the natural logarithm, then
+the $\varepsilon$-horizon time with $\log$ the natural logarithm, every state $i$ satisfies
 $$V^\pi(i, T) \le V^\pi(i) \le V^\pi(i, T) + \varepsilon.$$
 
 Source: M. Kearns and S. Singh, "Near-Optimal Reinforcement Learning in Polynomial Time",
@@ -266,16 +266,16 @@ Theorem 10, which applies the lemma to every state and policy with rewards in th
 $H = \frac{1}{1-\gamma}\ln\frac{1}{\varepsilon(1-\gamma)}$. -/
 theorem epsilon_horizon_truncation {R : S → ℝ} {Rmax γ ε : ℝ}
     (hR : ∀ s a, M.reward s a = R s) (hR0 : ∀ s, 0 ≤ R s) (hRmax : ∀ s, R s ≤ Rmax)
-    (hγ0 : 0 ≤ γ) (hγ1 : γ < 1) (hε : 0 < ε) {T : ℕ}
-    (hT : Rmax ≤ ε * (1 - γ) ∨ epsilonHorizonTime Rmax γ ε ≤ T) (i : S) :
-    Tendsto (fun n : ℕ => truncatedDiscountedValue M hM π i γ n) atTop
-        (𝓝 (discountedValue M hM π i γ)) ∧
-      truncatedDiscountedValue M hM π i γ T ≤ discountedValue M hM π i γ ∧
-      discountedValue M hM π i γ ≤ truncatedDiscountedValue M hM π i γ T + ε := by
+    (hγ0 : 0 ≤ γ) (hγ1 : γ < 1) (hε : 0 < ε) :
+    (∀ i : S, Tendsto (fun T : ℕ => truncatedDiscountedValue M hM π i γ T) atTop
+        (𝓝 (discountedValue M hM π i γ))) ∧
+      ∀ T : ℕ, (Rmax ≤ ε * (1 - γ) ∨ epsilonHorizonTime Rmax γ ε ≤ T) → ∀ i : S,
+        truncatedDiscountedValue M hM π i γ T ≤ discountedValue M hM π i γ ∧
+          discountedValue M hM π i γ ≤ truncatedDiscountedValue M hM π i γ T + ε := by
   have hr0 : ∀ s a, 0 ≤ M.reward s a := fun s a => (hR s a).symm ▸ hR0 s
   have hrmax : ∀ s a, M.reward s a ≤ Rmax := fun s a => (hR s a).symm ▸ hRmax s
-  refine ⟨tendsto_truncatedDiscountedValue M hM π i hγ0 hγ1,
-    truncatedDiscountedValue_le_discountedValue M hM π i hγ0 hγ1 hr0 T, ?_⟩
+  refine ⟨fun i => tendsto_truncatedDiscountedValue M hM π i hγ0 hγ1, fun T hT i =>
+    ⟨truncatedDiscountedValue_le_discountedValue M hM π i hγ0 hγ1 hr0 T, ?_⟩⟩
   calc discountedValue M hM π i γ
       ≤ truncatedDiscountedValue M hM π i γ T + Rmax * γ ^ T / (1 - γ) :=
         discountedValue_le_truncatedDiscountedValue_add M hM π i hγ0 hγ1 hrmax T

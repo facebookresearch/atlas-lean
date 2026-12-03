@@ -102,16 +102,37 @@ private theorem horizon_two : epsilonHorizonTime 6 (1 / 2) (12 / Real.exp 1) = 2
   rw [epsilonHorizonTime, h, Real.log_exp]
   norm_num
 
+-- The hypotheses of `epsilon_horizon_truncation` for the chain, with `Rmax = 6`, `γ = 1 / 2` and
+-- `ε = 12 / e`.
+private theorem twoState_horizon {available : Bool → Set Unit} (π : HistoryPolicy available) :
+    (∀ i : Bool, Tendsto (fun T : ℕ =>
+        HistoryPolicy.truncatedDiscountedValue twoState twoState_stochastic π i (1 / 2) T) atTop
+        (𝓝 (HistoryPolicy.discountedValue twoState twoState_stochastic π i (1 / 2)))) ∧
+      ∀ T : ℕ, ((6 : ℝ) ≤ 12 / Real.exp 1 * (1 - 1 / 2) ∨
+          epsilonHorizonTime 6 (1 / 2) (12 / Real.exp 1) ≤ T) → ∀ i : Bool,
+        HistoryPolicy.truncatedDiscountedValue twoState twoState_stochastic π i (1 / 2) T ≤
+            HistoryPolicy.discountedValue twoState twoState_stochastic π i (1 / 2) ∧
+          HistoryPolicy.discountedValue twoState twoState_stochastic π i (1 / 2) ≤
+            HistoryPolicy.truncatedDiscountedValue twoState twoState_stochastic π i (1 / 2) T +
+              12 / Real.exp 1 :=
+  HistoryPolicy.epsilon_horizon_truncation twoState twoState_stochastic π
+    (R := fun s => if s then 6 else 2) (Rmax := 6) (γ := 1 / 2) (ε := 12 / Real.exp 1)
+    (fun _ _ => rfl) (fun s => by cases s <;> norm_num) (fun s => by cases s <;> norm_num)
+    (by norm_num) (by norm_num) (by positivity)
+
+-- The `T`-step returns converge to the discounted value, with no condition on the horizon.
+example {available : Bool → Set Unit} (π : HistoryPolicy available) :
+    Tendsto (fun T : ℕ =>
+        HistoryPolicy.truncatedDiscountedValue twoState twoState_stochastic π true (1 / 2) T)
+      atTop (𝓝 (HistoryPolicy.discountedValue twoState twoState_stochastic π true (1 / 2))) :=
+  (twoState_horizon π).1 true
+
 -- So for every policy the two-step return from `false` is within `12 / e` of the discounted value.
 private theorem twoState_truncation {available : Bool → Set Unit} (π : HistoryPolicy available) :
     HistoryPolicy.discountedValue twoState twoState_stochastic π false (1 / 2) ≤
       HistoryPolicy.truncatedDiscountedValue twoState twoState_stochastic π false (1 / 2) 2 +
         12 / Real.exp 1 :=
-  (HistoryPolicy.epsilon_horizon_truncation twoState twoState_stochastic π
-    (R := fun s => if s then 6 else 2) (Rmax := 6) (γ := 1 / 2) (ε := 12 / Real.exp 1)
-    (fun _ _ => rfl) (fun s => by cases s <;> norm_num) (fun s => by cases s <;> norm_num)
-    (by norm_num) (by norm_num) (by positivity) (T := 2)
-    (Or.inr (by rw [horizon_two]; norm_num)) false).2.2
+  ((twoState_horizon π).2 2 (Or.inr (by rw [horizon_two]; norm_num)) false).2
 
 example :
     HistoryPolicy.discountedValue twoState twoState_stochastic onlyAction false (1 / 2) ≤
