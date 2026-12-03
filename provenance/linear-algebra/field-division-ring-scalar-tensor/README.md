@@ -1,18 +1,25 @@
 # Field, division-ring and tensor source custody
 
-`files.jsonl` binds nine installed MathlibExt modules to their original sources
-and unchanged current exports. `source/manifest.txt` indexes nine selected
-original records in `source/source-originals.txt`. Each record retains its literal
-UTF-8 source text, original SHA-256, authors and JSON escaping.
+`files.jsonl` binds six installed MathlibExt modules to their original sources
+and current exports. `source/manifest.txt` still indexes all nine original records
+in `source/source-originals.txt`. Each original record retains its literal UTF-8
+source text, SHA-256, authors and JSON escaping.
 
-The modules are copied unchanged from the existing operator-measure-linear
-contribution. Their differences from the archived originals are the repository
-copyright/license header, mathematical documentation and whitespace. All
-non-comment Lean tokens, public types and proof bodies are preserved. Historical
-export ledgers are identified by the public commit links in the rows.
+`retired-reuse-files.jsonl` retains the three prior export records and maps all
+sixteen residue-specific declarations to existing canonical tensor APIs. The
+integer and lifted-residue comparisons use Mathlib's compatible-scalar maps and
+equivalence; naturality uses the existing general Atlas theorem. One-factor
+torsion uses the general tensor annihilation theorem. These routes include
+modulus zero, independent scalar and carrier universes, and the original integer
+module actions. Main's retired sync records and fingerprints remain unchanged.
 
-`consumer-files.jsonl` records a new public-API consumer for the real-to-complex
-finite-Galois tensor equivalence. It distinguishes the identity and conjugation
-coordinates, which tensor factor is conjugated, and the self-extension boundary.
-This consumer does not establish coverage of every module in the theme.
-Validation results belong to the pull request and its CI checks.
+The six installed source modules retain their original non-comment Lean tokens,
+public types and proof bodies; header, mathematical documentation and whitespace
+adaptations are recorded in their rows. Historical export ledgers are identified
+by public commit links.
+
+`consumer-files.jsonl` records the concrete importing consumers, including the
+real-to-complex finite-Galois coordinates and the integer/residue/lifted tensor
+values and naturality squares. The tensor consumer uses canonical APIs while
+retaining all nine existing concrete cases. Validation results belong to the
+pull request and its CI checks; source preparation supplies no new compile result.

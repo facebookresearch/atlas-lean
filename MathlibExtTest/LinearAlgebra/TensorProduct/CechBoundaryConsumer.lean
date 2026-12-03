@@ -81,16 +81,36 @@ example :
     overlapCoordinate (LinearMap.fst ℤ ℤ ℤ) (LinearMap.snd ℤ ℤ ℤ)
       (TensorProduct.cechDifference ℤ Coeff ℤ (((1, 0) : Coeff) ⊗ₜ[ℤ] (1 : ℤ))) = 1 := by
   rw [TensorProduct.cechDifference_tmul]
-  rw [map_sub, overlapCoordinate_tmul, overlapCoordinate_tmul]
-  norm_num
+  change overlapCoordinate (LinearMap.fst ℤ ℤ ℤ) (LinearMap.snd ℤ ℤ ℤ)
+    ((((1, 0) : Coeff) ⊗ₜ[ℤ] ((1 : Coeff) ⊗ₜ[ℤ] (1 : ℤ))) -
+      ((1 : Coeff) ⊗ₜ[ℤ] (((1, 0) : Coeff) ⊗ₜ[ℤ] (1 : ℤ)))) = 1
+  calc
+    _ = overlapCoordinate (LinearMap.fst ℤ ℤ ℤ) (LinearMap.snd ℤ ℤ ℤ)
+          (((1, 0) : Coeff) ⊗ₜ[ℤ] ((1 : Coeff) ⊗ₜ[ℤ] (1 : ℤ))) -
+        overlapCoordinate (LinearMap.fst ℤ ℤ ℤ) (LinearMap.snd ℤ ℤ ℤ)
+          ((1 : Coeff) ⊗ₜ[ℤ] (((1, 0) : Coeff) ⊗ₜ[ℤ] (1 : ℤ))) :=
+      (overlapCoordinate (LinearMap.fst ℤ ℤ ℤ) (LinearMap.snd ℤ ℤ ℤ)).map_sub _ _
+    _ = 1 := by
+      rw [overlapCoordinate_tmul, overlapCoordinate_tmul]
+      norm_num
 
 -- The opposite ordered coordinate is -1; swapping the overlap terms fails both checks.
 example :
     overlapCoordinate (LinearMap.snd ℤ ℤ ℤ) (LinearMap.fst ℤ ℤ ℤ)
       (TensorProduct.cechDifference ℤ Coeff ℤ (((1, 0) : Coeff) ⊗ₜ[ℤ] (1 : ℤ))) = -1 := by
   rw [TensorProduct.cechDifference_tmul]
-  rw [map_sub, overlapCoordinate_tmul, overlapCoordinate_tmul]
-  norm_num
+  change overlapCoordinate (LinearMap.snd ℤ ℤ ℤ) (LinearMap.fst ℤ ℤ ℤ)
+    ((((1, 0) : Coeff) ⊗ₜ[ℤ] ((1 : Coeff) ⊗ₜ[ℤ] (1 : ℤ))) -
+      ((1 : Coeff) ⊗ₜ[ℤ] (((1, 0) : Coeff) ⊗ₜ[ℤ] (1 : ℤ)))) = -1
+  calc
+    _ = overlapCoordinate (LinearMap.snd ℤ ℤ ℤ) (LinearMap.fst ℤ ℤ ℤ)
+          (((1, 0) : Coeff) ⊗ₜ[ℤ] ((1 : Coeff) ⊗ₜ[ℤ] (1 : ℤ))) -
+        overlapCoordinate (LinearMap.snd ℤ ℤ ℤ) (LinearMap.fst ℤ ℤ ℤ)
+          ((1 : Coeff) ⊗ₜ[ℤ] (((1, 0) : Coeff) ⊗ₜ[ℤ] (1 : ℤ))) :=
+      (overlapCoordinate (LinearMap.snd ℤ ℤ ℤ) (LinearMap.fst ℤ ℤ ℤ)).map_sub _ _
+    _ = -1 := by
+      rw [overlapCoordinate_tmul, overlapCoordinate_tmul]
+      norm_num
 
 -- A scalar unit has zero overlap difference in this nontrivial product algebra.
 example :
