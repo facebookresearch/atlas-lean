@@ -1,14 +1,14 @@
 # Noncommutative Burkholder–Gundy inequalities
 
-For 1<p<∞ and finite tracialL_p martingalesx, there arepositive constantsc_p,C_p
-depending only onp with $c_p||x||_{H_p}≤||x_N||_p≤C_p||x||_{H_p}$. The
-sum/intersectionHardy convention changes atp=2; no endpointp=1 norm equivalence is
+For 1<p<∞ and finite tracial L_p martingales x, there are positive constants c_p,C_p
+depending only on p with $c_p||x||_{H_p}≤||x_N||_p≤C_p||x||_{H_p}$. The
+sum/intersection Hardy convention changes at p=2; no endpoint p=1 norm equivalence is
 asserted.
 
 ## Proof sketch
 
-Pisier–Xu’s proof starts from square-function estimates atp=2 and uses a
-duality/interpolation argument to pass across the twoHardy regimes. The exact adapted
+Pisier–Xu’s proof starts from square-function estimates at p=2 and uses a
+duality/interpolation argument to pass across the two Hardy regimes. The exact adapted
 decomposition and row/column norms are retained.
 
 ## Depends on

@@ -17,4 +17,4 @@ left adjoint must be post-completed to obtain the induced complete-category adju
 
 ## Sources
 
-- Pstrągowski, “Synthetic spectra and the cellular motivic category, ” Inventiones mathematicae 232 (2023), 553–681 — [checked edition](https://doi.org/10.1007/s00222-022-01173-2), v3 §7.4, definition of p-complete objects; §7.5, induced completed adjunction before Theorem 7.34.
+- Pstrągowski, “Synthetic spectra and the cellular motivic category,” Inventiones mathematicae 232 (2023), 553–681 — [checked edition](https://doi.org/10.1007/s00222-022-01173-2), v3 §7.4, definition of p-complete objects; §7.5, induced completed adjunction before Theorem 7.34.

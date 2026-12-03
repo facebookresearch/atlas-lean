@@ -3,10 +3,17 @@
 An open set $\Omega\subseteq\mathbb R^n$, $n\ge 1$, is of class $C^1$ if
 every $x\in\partial\Omega$ has an open neighbourhood $U$ and a homeomorphism
 $\psi:Q\to U$, where
-$$Q=\{(y\prime,t)\in\mathbb R^{n-1}\times\mathbb R:\|y\prime\|<1,\ |t|<1\},$$
+
+$$
+Q=\{(y\prime,t)\in\mathbb R^{n-1}\times\mathbb R:\|y\prime\|<1,\ |t|<1\},
+$$
+
 such that $\psi$ and $\psi^{-1}$ are continuously differentiable on their open domains and
-$$\psi(Q\cap\{t>0\})=U\cap\Omega,\qquad
-\psi(Q\cap\{t=0\})=U\cap\partial\Omega.$$
+
+$$
+\psi(Q\cap\{t>0\})=U\cap\Omega,\qquad
+\psi(Q\cap\{t=0\})=U\cap\partial\Omega.
+$$
 
 ## Construction
 

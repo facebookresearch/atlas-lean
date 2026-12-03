@@ -21,5 +21,5 @@ exact triangles supply coherent paths between sums of twists.
 
 ## Sources
 
-- Déglise–Jin–Khan, “Fundamental classes in motivic homotopy theory, ” JEMS 23 (2021), 3935–3993 — [checked edition](https://doi.org/10.4171/jems/1094), §§2.1.4–2.1.5, including the sheaf/vector-bundle convention.
+- Déglise–Jin–Khan, “Fundamental classes in motivic homotopy theory,” JEMS 23 (2021), 3935–3993 — [checked edition](https://doi.org/10.4171/jems/1094), §§2.1.4–2.1.5, including the sheaf/vector-bundle convention.
 - Bachmann–Hoyois, Norms in motivic homotopy theory, Astérisque 425 (2021) — [checked edition](https://doi.org/10.24033/ast.1147), §16.2, motivic J-homomorphism.
