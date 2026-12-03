@@ -21,8 +21,12 @@ Homogeneity requires homogeneous factors and a common sum of factor degrees acro
 summands. This file defines the model, not a reduction to depth four or a lower bound.
 
 Source: Ankit Gupta, Pritish Kamath, Neeraj Kayal and Ramprasad Saptharishi,
-*Approaching the Chasm at Depth Four*, ECCC TR12-098, revision 3, pp. 1–3,
-<https://eccc.weizmann.ac.il/report/2012/098/>.
+*Approaching the Chasm at Depth Four*, ECCC TR12-098.
+[Revision 3](https://eccc.weizmann.ac.il/report/2012/098/revision/3/), p. 2, gives the layered
+form and the two product fan-in bounds.
+[Revision 2](https://eccc.weizmann.ac.il/report/2012/098/revision/2/), p. 2 (equation (1) and
+footnote 2), gives the homogeneity convention; §7, p. 13, defines formal degree by taking
+maxima at sums and adding degrees at products.
 -/
 
 open scoped BigOperators
