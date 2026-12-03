@@ -26,7 +26,7 @@ Quantitatively, for every $\alpha \in \big(0, a_{22}/\sqrt{a_{12}a_{21}}\big)$, 
 
 $$\frac{\lambda_{\max}'(a_{22} + \alpha c) - \lambda_{\max}'(a_{22} - \alpha c)}{\lambda_{\max}'(a_{22} - \alpha c) - \lambda_{\max}'(0)} \ge \frac{2\alpha}{\sqrt{4 + \alpha^2} - \alpha},$$
 
-and the same lower bound holds with the denominator replaced by $\lambda_{\max}'(2a_{22}) - \lambda_{\max}'(a_{22} + \alpha c)$. Consequently the in-school transmission rate has little influence on the epidemic growth rate below, and a strong influence above, the critical value
+and the same lower bound holds with the denominator replaced by $\lambda_{\max}'(2a_{22}) - \lambda_{\max}'(a_{22} + \alpha c)$. When $a_{22}^2$ is large compared with $a_{12}a_{21}$, the in-school transmission rate consequently has little influence on the epidemic growth rate below, and a strong influence above, the critical value
 
 $$\beta_{11}^* = \beta_{22}\, \frac{S_2(0)}{S_1(0)},$$
 
@@ -42,4 +42,4 @@ The formula for $\lambda_{\max}$ is the larger root of $\lambda^2 - (a_{11} + a_
 
 ## Sources
 
-- A. Gandolfi, A. Aspri, E. Beretta, K. Jamshad and M. Jiang, "A new threshold reveals the uncertainty about the effect of school opening on diffusion of Covid-19", Scientific Reports 12 (2022) 3012, Methods ("SIR model with two subclasses", "Linear approximation during the initial phase of an outbreak or new strain upsurge", "Dependence of the largest eigenvalue of 2×2 matrices from the first entry", "A phase transition for school opening during an outbreak": system (9), the linearized system (11)–(12), Lemma A.1, Theorem A.2 with Fig. 4, Corollary A.3) and Appendices A–D (their proofs and an application of Theorem A.2), <https://doi.org/10.1038/s41598-022-06540-w>; preprint arXiv:2104.04136v2 (2021), Methods A.2–A.5, with the same numbering and the proofs in Appendices B–E, <https://doi.org/10.48550/arXiv.2104.04136>.
+- A. Gandolfi, A. Aspri, E. Beretta, K. Jamshad and M. Jiang, "A new threshold reveals the uncertainty about the effect of school opening on diffusion of Covid-19", Scientific Reports 12 (2022) 3012, Methods ("SIR model with two subclasses", "Linear approximation during the initial phase of an outbreak or new strain upsurge", "Dependence of the largest eigenvalue of 2×2 matrices from the first entry", "A phase transition for school opening during an outbreak": system (9), the linearized system (11)–(12), Lemma A.1, Theorem A.2 with Fig. 4, Corollary A.3) and Appendices A–D (their proofs and an application of Theorem A.2), <https://doi.org/10.1038/s41598-022-06540-w>; preprint arXiv:2104.04136v2 (2021), Methods A.2–A.5, with the same numbering of Lemma A.1, Theorem A.2 and Corollary A.3 (its Fig. 6 is Fig. 4), the proofs in Appendices B–D and the application in Appendix E, <https://doi.org/10.48550/arXiv.2104.04136>.
