@@ -12,14 +12,6 @@ On an input $w\in\Sigma^*$, written $\vdash w\dashv$ on a realtime input tape, a
 
 Equivalently, a BAFA is a realtime private alternating finite automaton whose universal part only ever hands one fixed state to the existential part, so that an existential strategy is a single sequence of existential choices, the certificate.
 
-## Depends on
-
-None.
-
-## Proof depends on
-
-None.
-
 ## Expansion
 
 Blind alternation is the one-way analogue of a one-way interactive proof: the prover's messages do not depend on the verifier's universal choices, so they can be written in advance on a certificate tape. BAFAs recognize every regular language and some nonregular ones, such as $\{a^nb^n: n>0\}$, $\{w2w : w\in\{0,1\}^*\}$ and the unary squares $\{1^{n^2}: n\ge 0\}$.
