@@ -801,9 +801,10 @@ open-access preprint arXiv:2104.06872: Section 2 (the existence and uniqueness o
 for continuous margins, (2.2), the definitions of `h_{C|T}` and `h_{T|C}`, and (2.4) for
 `F_{C|T}`, `F_Y`, `f_{Y,Δ}(·, 1)` and `f_{Y,Δ}(·, 0)`), its Appendix (the derivation of (2.4)),
 and Section 3 (equation (3.1) and the formulas for `h_{T|C}` and `h_{C|T}` after it, for a
-generator `ψ` and `0 < u, v < 1`). The tie example of item 2, `P(T = C) = 0`, the exact hypotheses
-of items 3 and 4, the edges `u = 1` and `v = 1` of item 4 and the independence reduction of item 5
-are original to this formalization. -/
+generator `ψ` and `0 < u, v < 1`). The tie example of item 2, `P(T = C) = 0` under a joint density
+and the independence reduction of item 5, which the page calls classical, are standard and not
+stated in the source; the exact hypotheses of items 3 and 4 and the edges `u = 1` and `v = 1` of
+item 4 are original to this formalization. -/
 theorem copula_dependent_censoring_observed_density (μ : Measure (ℝ × ℝ)) [IsProbabilityMeasure μ]
     {fT fC : ℝ → ℝ} (hfT0 : ∀ t, 0 ≤ fT t) (hfC0 : ∀ c, 0 ≤ fC c) (hfTm : Measurable fT)
     (hfCm : Measurable fC) (hfT : μ.fst = volume.withDensity fun t => ENNReal.ofReal (fT t))

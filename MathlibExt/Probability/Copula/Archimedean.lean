@@ -17,8 +17,9 @@ import Mathlib.Topology.Order.IntermediateValue
 /-!
 # The Archimedean construction and its partial derivatives
 
-For any `ψ : ℝ → ℝ`, read on `(0, 1]`, `archimedeanCopula ψ u v = ψ^{[-1]}(ψ(u) + ψ(v))`, where
-`ψ^{[-1]} = generatorPseudoInv ψ` is the pseudo-inverse of `ψ`. When `ψ` is a generator in the
+For any `ψ : ℝ → ℝ`, `archimedeanCopula ψ u v = ψ^{[-1]}(ψ(u) + ψ(v))` for `u, v > 0`, where
+`ψ^{[-1]} = generatorPseudoInv ψ` is the pseudo-inverse of `ψ`, which reads `ψ` on `(0, 1]` only.
+When `ψ` is a generator in the
 sense of Czado and Van Keilegom (2023, Section 3), a continuous, strictly decreasing and convex
 function on `[0, 1]` with `ψ(1) = 0`, this is the Archimedean copula of `ψ` there, equation (3.1).
 
@@ -67,7 +68,7 @@ formula, for any `ψ`, is original to this formalization. -/
 noncomputable def generatorPseudoInv (ψ : ℝ → ℝ) (s : ℝ) : ℝ :=
   sSup {t ∈ Ioc (0 : ℝ) 1 | s ≤ ψ t}
 
-/-- **Archimedean construction from a function ψ.** For any `ψ : ℝ → ℝ`, read on `(0, 1]`,
+/-- **Archimedean construction from a function ψ.** For any `ψ : ℝ → ℝ`,
 `archimedeanCopula ψ u v = ψ^{[-1]}(ψ u + ψ v)`, with `ψ^{[-1]} = generatorPseudoInv ψ`, when
 `u > 0` and `v > 0`, and `archimedeanCopula ψ u v = 0` when `u ≤ 0` or `v ≤ 0`.
 
@@ -108,7 +109,7 @@ private theorem generatorPseudoInv_spec (hcont : ContinuousOn ψ (Ioc 0 1))
 /-- **Symmetry of the Archimedean construction.** For every `ψ : ℝ → ℝ` and all real `u` and
 `v`, `archimedeanCopula ψ u v = archimedeanCopula ψ v u`.
 
-Source: original to this formalization. -/
+Source: standard; it is immediate from the definition. -/
 theorem archimedeanCopula_comm (ψ : ℝ → ℝ) (u v : ℝ) :
     archimedeanCopula ψ u v = archimedeanCopula ψ v u := by
   simp only [archimedeanCopula, and_comm, add_comm]
@@ -135,8 +136,8 @@ theorem generator_archimedeanCopula (hcont : ContinuousOn ψ (Ioc 0 1))
   simp only [archimedeanCopula, hu.1, hv.1, and_self, ↓reduceIte]
   exact ⟨⟨hw.1.trans_le h.1.1, h.1.2⟩, h.2⟩
 
--- The derivative of `g` from that of `f ∘ g = h`, within sets: a one-dimensional form of
--- `HasFDerivWithinAt.of_comp_of_leftInverse`.
+-- The derivative of `g` from that of `f ∘ g = h`, within sets: the within-set form of Mathlib's
+-- `HasDerivAt.of_comp_left`, from `HasFDerivWithinAt.of_comp_of_leftInverse`.
 private theorem hasDerivWithinAt_of_comp_eq {f g h : ℝ → ℝ} {f' h' a : ℝ} {s t : Set ℝ}
     (hst : Tendsto g (𝓝[s] a) (𝓝[t] (g a))) (hf : HasDerivWithinAt f f' t (g a))
     (hh : HasDerivWithinAt h h' s a) (hf' : f' ≠ 0) (hcomp : f ∘ g =ᶠ[𝓝[s] a] h) (ha : a ∈ s) :
@@ -204,15 +205,15 @@ point `1`, ordinary at points of `(0, 1)`. If `ψ` is differentiable within `[0,
 `C(u, v)`, with derivative `ψ'(C(u, v)) ≠ 0` there, then `u' ↦ C(u', v)` has derivative
 `ψ'(u) / ψ'(C(u, v))` at `u`, within `[0, 1]`; symmetrically, if `ψ` is differentiable within
 `[0, 1]` at `v` and at `C(u, v)`, with `ψ'(C(u, v)) ≠ 0`, then `v' ↦ C(u, v')` has derivative
-`ψ'(v) / ψ'(C(u, v))` at `v`, within `[0, 1]`. When `C` is a copula these are its conditional
-distribution functions `h_{C|T}(v | u) = ∂C/∂u (u, v)` and `h_{T|C}(u | v) = ∂C/∂v (u, v)`. No
-convexity of `ψ` is assumed.
+`ψ'(v) / ψ'(C(u, v))` at `v`, within `[0, 1]`. No convexity of `ψ` is assumed. Czado and
+Van Keilegom write these partial derivatives `h_{C|T}(v | u) = ∂C/∂u (u, v)` and
+`h_{T|C}(u | v) = ∂C/∂v (u, v)`, and call them conditional distribution functions.
 
 Source: C. Czado and I. Van Keilegom, *Dependent censoring based on parametric copulas*,
 Biometrika 110 (2023), checked against the open-access preprint arXiv:2104.06872: Section 3, the
-formulas for `h_{T|C}` and `h_{C|T}` after equation (3.1), for a generator `ψ` and `0 < u, v < 1`
-where the derivatives and inverses exist; the edges `u = 1` and `v = 1`, the explicit conditions
-and the differentiability of `C` are original to this formalization. -/
+formulas for `h_{T|C}` and `h_{C|T}` after equation (3.1), for a generator `ψ` and `0 < u, v < 1`,
+provided the derivatives and inverses in them exist; the edges `u = 1` and `v = 1` and the
+explicit conditions under which the derivatives exist are original to this formalization. -/
 theorem hasDerivWithinAt_archimedeanCopula (hcont : ContinuousOn ψ (Ioc 0 1))
     (hanti : StrictAntiOn ψ (Ioc 0 1)) (h1 : ψ 1 = 0) {u v : ℝ} (hu : u ∈ Ioc (0 : ℝ) 1)
     (hv : v ∈ Ioc (0 : ℝ) 1) (hlt : ∃ w ∈ Ioc (0 : ℝ) 1, ψ u + ψ v < ψ w) :
