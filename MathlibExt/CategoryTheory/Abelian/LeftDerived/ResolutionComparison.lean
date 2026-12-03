@@ -275,12 +275,7 @@ theorem leftDerivedPrecompIsoWithResolution_naturality (n : ℕ)
   let bQ := H.mapIso ((χ.app Q.complex).symm)
   let cP := (U.mapProjectiveResolution P).isoLeftDerivedObj L n
   let cQ := (U.mapProjectiveResolution Q).isoLeftDerivedObj L n
-  let φ : ProjectiveResolution.Hom P Q f :=
-    { hom := ProjectiveResolution.lift f P Q
-      hom_f_zero_comp_π_f_zero := by
-        have h := ProjectiveResolution.lift_commutes_zero f P Q
-        exact h.trans (congrArg (fun g : X ⟶ Y => P.π.f 0 ≫ g)
-          (ChainComplex.single₀_map_f_zero f).symm) }
+  let φ : ProjectiveResolution.Hom P Q f := ProjectiveResolution.liftHom f P Q
   let ψ := U.mapProjectiveResolutionHom φ
   have hφ : φ.hom.f 0 ≫ Q.π.f 0 = P.π.f 0 ≫ f :=
     φ.hom_f_zero_comp_π_f_zero.trans (congrArg (fun g : X ⟶ Y => P.π.f 0 ≫ g)

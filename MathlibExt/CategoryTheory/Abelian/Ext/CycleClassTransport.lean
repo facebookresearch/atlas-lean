@@ -54,7 +54,7 @@ theorem rightDerivedCoyonedaCompIso_inv_extMk_cycleClass
     let R := injectiveResolution Y
     let K := (F.mapHomologicalComplex (ComplexShape.up ℕ)).obj R.cocomplex
     let U := AddCommGrpCat.uliftFunctor.{t, s}
-    ((F.rightDerivedCompIsoOfPreservesHomology U q).app Y).inv
+    ((F.rightDerivedCompIso U q).symm.app Y).inv
         ((NatTrans.rightDerived α q).app Y
           (((rightDerivedCoyonedaIsoExtFunctorObj Z q).app Y).inv
             (R.extMk f (q + 1) rfl hf))) =
@@ -71,7 +71,7 @@ theorem rightDerivedCoyonedaCompIso_inv_extMk_cycleClass
       F P α Y q hE c z hmiddle
   have hExt := rightDerivedCoyonedaIsoExtFunctorObj_inv_extMk.{max t s, u} Z Y q f hf
   exact (congrArg (fun x : (P.rightDerived q).obj Y =>
-    ((F.rightDerivedCompIsoOfPreservesHomology U q).app Y).inv
+    ((F.rightDerivedCompIso U q).symm.app Y).inv
       ((NatTrans.rightDerived α q).app Y x)) hExt).trans hTransport
 
 end CategoryTheory.Abelian

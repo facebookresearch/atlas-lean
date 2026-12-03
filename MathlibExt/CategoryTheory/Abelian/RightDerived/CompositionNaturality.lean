@@ -49,33 +49,22 @@ theorem rightDerivedCompIsoOfPreservesHomology_hom_app
     (n : ℕ) (X : C) :
     let R := injectiveResolution X
     let K := (F.mapHomologicalComplex (ComplexShape.up ℕ)).obj R.cocomplex
-    (F.rightDerivedCompIsoOfPreservesHomology U n).hom.app X =
+    (F.rightDerivedCompIso U n).symm.hom.app X =
       U.map (R.isoRightDerivedObj F n).hom ≫
         (HomologicalComplex.mapHomologyFunctorIso (c := ComplexShape.up ℕ) n U).inv.app K ≫
           (R.isoRightDerivedObj (F ⋙ U) n).inv := by
-  rfl
-
-/-- Let `C`, `D`, `E` be abelian, with injective resolutions in `C`,
-`F : C → D` additive and `U : D → E` additive and preserving homology.
-For the chosen injective resolution `I` of `X`, the inverse comparison
-`R^n(F ⋙ U)(X) → U(R^nF(X))` passes through
-`Hⁿ(U(F(I)))` and `U(Hⁿ(F(I)))` in that order. -/
-theorem rightDerivedCompIsoOfPreservesHomology_inv_app
-    (F : C ⥤ D) [F.Additive] (U : D ⥤ E) [U.Additive] [U.PreservesHomology]
-    (n : ℕ) (X : C) :
-    let R := injectiveResolution X
-    let K := (F.mapHomologicalComplex (ComplexShape.up ℕ)).obj R.cocomplex
-    (F.rightDerivedCompIsoOfPreservesHomology U n).inv.app X =
-      (R.isoRightDerivedObj (F ⋙ U) n).hom ≫
-        (HomologicalComplex.mapHomologyFunctorIso (c := ComplexShape.up ℕ) n U).hom.app K ≫
-          U.map (R.isoRightDerivedObj F n).inv := by
   let R := injectiveResolution X
   let K := (F.mapHomologicalComplex (ComplexShape.up ℕ)).obj R.cocomplex
-  let B := (HomologicalComplex.mapHomologyFunctorIso (c := ComplexShape.up ℕ) n U).app K
+  let I := R.isoRightDerivedObj F n
   let J := R.isoRightDerivedObj (F ⋙ U) n
-  change (J.hom ≫ B.hom) ≫ U.map (R.isoRightDerivedObj F n).inv =
-    J.hom ≫ B.hom ≫ U.map (R.isoRightDerivedObj F n).inv
-  exact Category.assoc _ _ _
+  let B := (HomologicalComplex.mapHomologyFunctorIso (c := ComplexShape.up ℕ) n U).app K
+  have he : (F.rightDerivedCompIso U n).app X = J ≪≫ B ≪≫ (U.mapIso I).symm := by
+    apply Iso.ext
+    simpa only [Iso.trans_hom, Iso.symm_hom, Functor.mapIso_inv, Category.assoc] using
+      rightDerivedCompIsoOfPreservesHomology_inv_app F U n X
+  change ((F.rightDerivedCompIso U n).app X).inv = _
+  rw [he]
+  simp only [Iso.trans_inv, Iso.symm_inv, Functor.mapIso_hom, Category.assoc]
 
 /-- Let `C`, `D`, `E` be abelian, with injective resolutions in `C`,
 `F : C → D` additive and `U,V : D → E` additive and preserving homology.
@@ -85,8 +74,8 @@ theorem rightDerivedCompIsoOfPreservesHomology_hom_naturality_target
     (F : C ⥤ D) [F.Additive] (U V : D ⥤ E)
     [U.Additive] [V.Additive] [U.PreservesHomology] [V.PreservesHomology]
     (τ : U ⟶ V) (n : ℕ) :
-    whiskerLeft (F.rightDerived n) τ ≫ (F.rightDerivedCompIsoOfPreservesHomology V n).hom =
-      (F.rightDerivedCompIsoOfPreservesHomology U n).hom ≫
+    whiskerLeft (F.rightDerived n) τ ≫ (F.rightDerivedCompIso V n).symm.hom =
+      (F.rightDerivedCompIso U n).symm.hom ≫
         NatTrans.rightDerived (whiskerLeft F τ) n := by
   apply NatTrans.ext
   funext X
@@ -144,10 +133,10 @@ theorem rightDerivedCompIsoOfPreservesHomology_inv_naturality_target
     [U.Additive] [V.Additive] [U.PreservesHomology] [V.PreservesHomology]
     (τ : U ⟶ V) (n : ℕ) :
     NatTrans.rightDerived (whiskerLeft F τ) n ≫
-        (F.rightDerivedCompIsoOfPreservesHomology V n).inv =
-      (F.rightDerivedCompIsoOfPreservesHomology U n).inv ≫ whiskerLeft (F.rightDerived n) τ := by
-  let e_U := F.rightDerivedCompIsoOfPreservesHomology U n
-  let e_V := F.rightDerivedCompIsoOfPreservesHomology V n
+        (F.rightDerivedCompIso V n).symm.inv =
+      (F.rightDerivedCompIso U n).symm.inv ≫ whiskerLeft (F.rightDerived n) τ := by
+  let e_U := (F.rightDerivedCompIso U n).symm
+  let e_V := (F.rightDerivedCompIso V n).symm
   let a := whiskerLeft (F.rightDerived n) τ
   let b := NatTrans.rightDerived (whiskerLeft F τ) n
   have h : a ≫ e_V.hom = e_U.hom ≫ b :=
@@ -167,8 +156,8 @@ theorem rightDerivedCompIsoOfPreservesHomology_hom_naturality_target_app
     (F : C ⥤ D) [F.Additive] (U V : D ⥤ E)
     [U.Additive] [V.Additive] [U.PreservesHomology] [V.PreservesHomology]
     (τ : U ⟶ V) (n : ℕ) (X : C) :
-    τ.app ((F.rightDerived n).obj X) ≫ (F.rightDerivedCompIsoOfPreservesHomology V n).hom.app X =
-      (F.rightDerivedCompIsoOfPreservesHomology U n).hom.app X ≫
+    τ.app ((F.rightDerived n).obj X) ≫ (F.rightDerivedCompIso V n).symm.hom.app X =
+      (F.rightDerivedCompIso U n).symm.hom.app X ≫
         (NatTrans.rightDerived (whiskerLeft F τ) n).app X :=
   congrArg (fun f => f.app X)
     (rightDerivedCompIsoOfPreservesHomology_hom_naturality_target F U V τ n)
@@ -182,8 +171,8 @@ theorem rightDerivedCompIsoOfPreservesHomology_inv_naturality_target_app
     [U.Additive] [V.Additive] [U.PreservesHomology] [V.PreservesHomology]
     (τ : U ⟶ V) (n : ℕ) (X : C) :
     (NatTrans.rightDerived (whiskerLeft F τ) n).app X ≫
-        (F.rightDerivedCompIsoOfPreservesHomology V n).inv.app X =
-      (F.rightDerivedCompIsoOfPreservesHomology U n).inv.app X ≫
+        (F.rightDerivedCompIso V n).symm.inv.app X =
+      (F.rightDerivedCompIso U n).symm.inv.app X ≫
         τ.app ((F.rightDerived n).obj X) :=
   congrArg (fun f => f.app X)
     (rightDerivedCompIsoOfPreservesHomology_inv_naturality_target F U V τ n)

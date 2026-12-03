@@ -321,7 +321,7 @@ private def liftedDerivedInput (n : ℤ) : (P.rightDerived 0).obj integerObject 
   (R.isoRightDerivedObj P 0).inv ((T.sc 0).homologyπ (hP.cyclesIso.inv (cP n)))
 
 private def actualLiftedValue (n : ℤ) : U.obj ((F.rightDerived 0).obj integerObject) :=
-  ((F.rightDerivedCompIsoOfPreservesHomology U 0).app integerObject).inv
+  ((F.rightDerivedCompIso U 0).symm.app integerObject).inv
     ((NatTrans.rightDerived (𝟙 P) 0).app integerObject (liftedDerivedInput n))
 
 private def expectedLiftedValue (n : ℤ) : U.obj ((F.rightDerived 0).obj integerObject) :=
@@ -357,7 +357,7 @@ private theorem liftedDecoder_zero : liftedDecoder 0 = 0 := by
   rw [map_zero, map_zero, map_zero]
 
 private def actualNegatedValue : U.obj ((F.rightDerived 0).obj integerObject) :=
-  ((F.rightDerivedCompIsoOfPreservesHomology U 0).app integerObject).inv
+  ((F.rightDerivedCompIso U 0).symm.app integerObject).inv
     ((NatTrans.rightDerived (-𝟙 P) 0).app integerObject (liftedDerivedInput 3))
 
 private theorem actualNegatedValue_eq : actualNegatedValue = expectedLiftedValue (-3) := by
