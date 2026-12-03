@@ -29,8 +29,8 @@ example : uniformRate (1 / 4) 3 2 1 = 1 / 4 ∧ uniformRate (1 / 4) 3 2 4 = 0 �
   norm_num [uniformRate, Set.indicator_apply]
 
 /-- Under the sequential schedule with `K = 3`, `v = 1 / 4` and `T = 3`, region `2` is vaccinated
-at rate `K v = 3 / 4` on `Icc 1 2` only, and regions `1` and `2` share the switching instant
-`t = 1`. -/
+at rate `K v = 3 / 4` at time `3 / 2` and not at all at times `1 / 2` and `5 / 2`, and regions `1`
+and `2` are both vaccinated at the switching instant `t = 1`. -/
 example : sequentialRate 3 (1 / 4) 3 2 (3 / 2) = 3 / 4 ∧ sequentialRate 3 (1 / 4) 3 2 (1 / 2) = 0 ∧
     sequentialRate 3 (1 / 4) 3 2 (5 / 2) = 0 ∧ sequentialRate 3 (1 / 4) 3 1 1 = 3 / 4 ∧
     sequentialRate 3 (1 / 4) 3 2 1 = 3 / 4 := by
@@ -42,14 +42,14 @@ example (v T : ℝ) : sequentialRate 1 v T 1 = uniformRate v T 1 := by
   simp [sequentialRate, uniformRate]
 
 /-- Under the uniform schedule with `v = 1 / 4` and `T = 3`, a region's coverage is `1 / 2` at time
-`2` and stays at the target `3 / 4` after time `3`. -/
+`2` and the target `3 / 4` at time `5`. -/
 example : coverage (uniformRate (1 / 4) 3) 2 2 = 1 / 2 ∧
     coverage (uniformRate (1 / 4) 3) 2 5 = 3 / 4 := by
   rw [coverage_uniformRate (by norm_num), coverage_uniformRate (by norm_num)]
   norm_num
 
 /-- Under the sequential schedule with `K = 3`, `v = 1 / 4` and `T = 3`, region `2` has coverage
-`0` at time `1 / 2`, `3 / 8` at time `3 / 2` and the target `3 / 4` from time `2` on. -/
+`0` at time `1 / 2`, `3 / 8` at time `3 / 2` and the target `3 / 4` at times `2` and `3`. -/
 example : coverage (sequentialRate 3 (1 / 4) 3) 2 (1 / 2) = 0 ∧
     coverage (sequentialRate 3 (1 / 4) 3) 2 (3 / 2) = 3 / 8 ∧
     coverage (sequentialRate 3 (1 / 4) 3) 2 2 = 3 / 4 ∧
@@ -58,8 +58,8 @@ example : coverage (sequentialRate 3 (1 / 4) 3) 2 (1 / 2) = 0 ∧
   norm_num
 
 /-- Under the sequential schedule with `K = 3`, `v = 1 / 4`, `T = 3` and target `3 / 4`, region `2`
-is infected at rate `h = 1 / 10` at time `3 / 2` and no longer from time `2` on, while region `3`
-is still infected at time `5 / 2`. -/
+is infected at rate `h = 1 / 10` at time `3 / 2` and not at time `2`, while region `3` is still
+infected at time `5 / 2`. -/
 example : infectionStream (1 / 10) (3 / 4) (sequentialRate 3 (1 / 4) 3) 2 (3 / 2) = 1 / 10 ∧
     infectionStream (1 / 10) (3 / 4) (sequentialRate 3 (1 / 4) 3) 2 2 = 0 ∧
     infectionStream (1 / 10) (3 / 4) (sequentialRate 3 (1 / 4) 3) 3 (5 / 2) = 1 / 10 := by
@@ -71,7 +71,7 @@ example : infectionStream (1 / 10) (3 / 4) (sequentialRate 3 (1 / 4) 3) 2 (3 / 2
   norm_num
 
 /-- Under the uniform schedule with `v = 1 / 4`, `T = 3` and target `3 / 4`, a region is infected
-at time `2` and no longer at time `3`. -/
+at rate `h = 1 / 10` at time `2` and not at time `3`. -/
 example : infectionStream (1 / 10) (3 / 4) (uniformRate (1 / 4) 3) 1 2 = 1 / 10 ∧
     infectionStream (1 / 10) (3 / 4) (uniformRate (1 / 4) 3) 1 3 = 0 := by
   rw [show (3 / 4 : ℝ) = 1 / 4 * 3 by norm_num]
