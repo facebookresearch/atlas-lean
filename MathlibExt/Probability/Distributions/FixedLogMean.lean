@@ -320,9 +320,10 @@ private theorem pair_center (i r : Fin q) (hir : i ≠ r) (m a : ℝ) (z : Fin q
   dsimp only [rest]
   linarith
 
-/-- Let `i ≠ r` index two of `q ≥ 2` log coordinates with fixed mean `m : ℝ` and scale
-`a : ℝ`. For almost every vector `y` of the retained coordinates, the conditional law of
-coordinate `i` is Gaussian with mean `(q * m - ∑ j, y j) / 2` and variance `a² / 2`. The sum
+/-- Let the `q ≥ 2` log coordinates have the joint Gaussian law `N(m·1, a²(I − 11ᵀ/q))`,
+where `m, a : ℝ` and `1` is the all-ones vector. Omit two distinct indices `i` and `r`. For
+almost every retained log vector `y` under its marginal law, the conditional law of coordinate
+`i` given `y` is Gaussian with mean `(q * m - ∑ j, y j) / 2` and variance `a² / 2`. The sum
 is over the retained coordinates only. Interchanging `i` and `r` gives the other conditional.
 For `q = 2` the sum is empty. -/
 theorem given_all_but_two (i r : Fin q) (hir : i ≠ r) (m a : ℝ) :
