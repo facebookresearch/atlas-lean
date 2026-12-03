@@ -16,11 +16,11 @@ Moreover some completion $t^*$ attains simultaneously the minimum number of dupl
 
 ## Depends on
 
-- [Is LCAReconciliation](../../../../not-yet-classified/lcareconciliation/is-lcareconciliation.md)
+- [Is LCAReconciliation](../lcareconciliation/is-lcareconciliation.md)
 
 ## Proof depends on
 
-- [Optimality of the LCA reconciliation](../../../../not-yet-classified/lcareconciliation/lca-optimal.md)
+- [Optimality of the LCA reconciliation](../lcareconciliation/lca-optimal.md)
 
 ## Expansion
 
