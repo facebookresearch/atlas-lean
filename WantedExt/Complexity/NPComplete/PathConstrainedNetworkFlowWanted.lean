@@ -93,8 +93,9 @@ def WellFormed (i : PathConstrainedNetworkFlowInstance) : Prop :=
       ∃ a b, DirectedTwoDisjointConnectingPaths.IsDirectedPath (arcs i) a b p) ∧
     0 < i.2.2.2.2.2
 
-/-- Some `g : P → ℤ₀⁺` induces a flow within the capacities, conserved at every vertex other than
-`s` and `t`, with net flow into `t` at least `R`. -/
+/-- `s` and `t` are vertices (`s, t < n`), and some `g : P → ℤ₀⁺` induces a flow within the
+capacities, conserved at every vertex other than `s` and `t`, with net flow into `t` at least
+`R`. -/
 def PathConstrainedNetworkFlowFeasible (i : PathConstrainedNetworkFlowInstance) : Prop :=
   ∃ (hs : i.2.2.1 < i.1) (ht : i.2.2.2.1 < i.1), ∃ g : ℕ → ℕ,
     IsFeasibleFlow (fun u v : Fin i.1 => (capacity i u v : ℝ)) ⟨i.2.2.1, hs⟩ ⟨i.2.2.2.1, ht⟩
