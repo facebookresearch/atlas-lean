@@ -22,7 +22,7 @@
   "files": [
     {
       "path": "MathlibExt/AlgebraicGeometry/Sites/SmallEtaleTotalDerivedSectionsComparison.lean",
-      "sha256": "d276242b1d07e59a6735249c8a459db2ed4a1c48467386cf12b093b1e751eada",
+      "sha256": "ef26a446ecb4a22607b7bc5a988dfe80d44343653c0cad7cdee2215823052f41",
       "source_kind": "new private application"
     },
     {

@@ -118,9 +118,9 @@ theorem smallEtaleTotalDerivedSectionsUnit_isIso
     [I.IsKInjective] :
     IsIso ((smallEtaleTotalDerivedSectionsUnit.{u, w, vSh, vAb} X).app
       ((HomotopyCategory.quotient _ (ComplexShape.up ℤ)).obj I)) :=
-  ((Sheaf.Γ X.smallEtaleTopology AddCommGrpCat.{max u w}).mapHomotopyCategory
-      (ComplexShape.up ℤ) ⋙ DerivedCategory.Qh)
-    .isIso_rightDerivedUnit_app_of_isKInjective DerivedCategory.Qh
+  Functor.isIso_rightDerivedUnit_app_of_isKInjective
+    ((Sheaf.Γ X.smallEtaleTopology AddCommGrpCat.{max u w}).mapHomotopyCategory
+      (ComplexShape.up ℤ) ⋙ DerivedCategory.Qh) DerivedCategory.Qh
       (smallEtaleTotalDerivedSections.{u, w, vSh, vAb} X)
       (smallEtaleTotalDerivedSectionsUnit.{u, w, vSh, vAb} X) I
 
@@ -137,14 +137,14 @@ theorem smallEtaleDerivedSectionsPlusTotalIso_unit
     (K : HomotopyCategory.Plus
       (Sheaf X.smallEtaleTopology AddCommGrpCat.{max u w})) :
     (DerivedCategory.Plus.ι (C := AddCommGrpCat.{max u w})).map
-        ((Sheaf.Γ X.smallEtaleTopology AddCommGrpCat.{max u w})
-          .rightDerivedFunctorPlusUnith.app K) ≫
+        ((Functor.rightDerivedFunctorPlusUnith
+          (Sheaf.Γ X.smallEtaleTopology AddCommGrpCat.{max u w})).app K) ≫
       (smallEtaleDerivedSectionsPlusTotalIso.{u, w, vSh, vAb} X).hom.app
         (DerivedCategory.Plus.Qh.obj K) =
       (smallEtaleTotalDerivedSectionsUnit.{u, w, vSh, vAb} X).app
         ((HomotopyCategory.Plus.ι _).obj K) :=
-  (Sheaf.Γ X.smallEtaleTopology AddCommGrpCat.{max u w})
-    .rightDerivedFunctorPlusTotalIso_unit_app K
+  Functor.rightDerivedFunctorPlusTotalIso_unit_app
+    (Sheaf.Γ X.smallEtaleTopology AddCommGrpCat.{max u w}) K
 
 /-- Actual maps of bounded derived sheaf complexes commute with the same comparison. -/
 @[reassoc]
@@ -165,7 +165,7 @@ def smallEtaleDerivedSectionsPlusTotalHomologyIso (n : ℤ) :
       DerivedCategory.Plus.ι ⋙ smallEtaleTotalDerivedSections.{u, w, vSh, vAb} X ⋙
         DerivedCategory.homologyFunctor AddCommGrpCat.{max u w} n :=
   (Functor.associator _ _ _).symm ≪≫
-    isoWhiskerRight (smallEtaleDerivedSectionsPlusTotalIso.{u, w, vSh, vAb} X)
+    Functor.isoWhiskerRight (smallEtaleDerivedSectionsPlusTotalIso.{u, w, vSh, vAb} X)
       (DerivedCategory.homologyFunctor AddCommGrpCat.{max u w} n) ≪≫
     Functor.associator _ _ _
 
