@@ -73,27 +73,6 @@ public theorem_wanted wythoffTerminal_two_pPositions :
       ∀ x, x ∉ wythoffTerminalPSet 2 →
         ∃ y, wythoffTerminalMove 2 x y ∧ y ∈ wythoffTerminalPSet 2
 
-/-- **Structure of the mex sequences of $K^\ell$.** Let $\ell \ge 1$. Let $a_n$ be the least
-natural number $m > \ell$ with $m \ne a_i$ and $m \ne b_i$ for all $i < n$, where
-$b_i = a_i + i + \ell + 1$ (the mex sequences of the game $K^\ell$). Then $(a_n)$ and $(b_n)$
-are strictly increasing; a natural number $j$ satisfies $j > \ell$ if and only if $j = a_n$ or
-$j = b_n$ for some $n$; $a_n \ne b_m$ for all $n$ and $m$; every $j > \ell$ equals $b_n - a_n$
-for exactly one $n$; and for every $n$, $a_{n+1} - a_n \in \{1, 2\}$,
-$b_{n+1} - b_n \in \{2, 3\}$ and $b_{n+1} - b_n = (a_{n+1} - a_n) + 1$.
-
-Source: Antoine Renard and Michel Rigo, *Variants of Wythoff Game With Terminal Positions
-or Blocking Maneuvers*, Journal of Integer Sequences 29 (2026), Article 26.1.6,
-Lemma 18 (`jis-2026-26.1.6-lem-18`). -/
-public theorem_wanted wythoffMex_properties (ℓ : ℕ) (hℓ : 1 ≤ ℓ) :
-    StrictMono (wythoffMexA ℓ) ∧ StrictMono (wythoffMexB ℓ) ∧
-    (∀ j, ℓ < j ↔ (∃ n, wythoffMexA ℓ n = j) ∨ ∃ n, wythoffMexB ℓ n = j) ∧
-    (∀ n m, wythoffMexA ℓ n ≠ wythoffMexB ℓ m) ∧
-    (∀ j, ℓ < j → ∃! n, j = wythoffMexB ℓ n - wythoffMexA ℓ n) ∧
-    (∀ n, wythoffMexA ℓ (n + 1) - wythoffMexA ℓ n ∈ ({1, 2} : Set ℕ) ∧
-      wythoffMexB ℓ (n + 1) - wythoffMexB ℓ n ∈ ({2, 3} : Set ℕ) ∧
-      wythoffMexB ℓ (n + 1) - wythoffMexB ℓ n =
-        wythoffMexA ℓ (n + 1) - wythoffMexA ℓ n + 1)
-
 /-- **Growth of the mex sequences of $K^\ell$.** Let $\ell \ge 1$. Let $a_n$ be the least natural
 number $m > \ell$ with $m \ne a_i$ and $m \ne b_i$ for all $i < n$, where
 $b_i = a_i + i + \ell + 1$ (the mex sequences of the game $K^\ell$), and let
