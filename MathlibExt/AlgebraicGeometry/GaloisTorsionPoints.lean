@@ -20,8 +20,8 @@ additively; a point lies in it exactly when multiplication by `n` on `A_K` kills
 
 Galois conjugation of points `b ↦ σb` (`galoisConjugatePoint`, which applies `σ` to coordinates)
 is a left action by group automorphisms (`galoisPointEquiv`), and so restricts to the action
-`s : A_n(K) ≃ A_n(K)` of `σ` (`galoisTorsionEquiv`). Translation by an `n`-torsion point commutes
-with multiplication by `n`: `n ∘ t_a = n` (`mulRight_comp_multiplication`).
+`s : A_n(K) ≃ A_n(K)` of `σ` (`galoisTorsionEquiv`). Multiplication by `n` is invariant under
+translation by an `n`-torsion point: `n ∘ t_a = n` (`mulRight_comp_multiplication`).
 
 These are the group-theoretic inputs of item 2 of the page on the Galois conjugation of the
 covering given by multiplication by `n`, in which `A_n(K)` acts on that covering by translations
@@ -155,8 +155,8 @@ theorem galoisTorsionEquiv_symm_apply (σ : K ≃ₐ[k] K) (n : ℤ) (b : torsio
       galoisConjugatePoint K A σ⁻¹ (b : Additive (pt)).toMul :=
   rfl
 
-/-- **Translation by an `n`-torsion point commutes with multiplication by `n`.** For a `K`-point
-`a` of `A_K` with `a ^ n = 1`, the translation `t_a` (`GrpObj.mulRight a`) satisfies
+/-- **Multiplication by `n` is invariant under translation by an `n`-torsion point.** For a
+`K`-point `a` of `A_K` with `a ^ n = 1`, the translation `t_a` (`GrpObj.mulRight a`) satisfies
 `n_{A_K} ∘ t_a = n_{A_K}`. -/
 theorem mulRight_comp_multiplication (n : ℤ) (a : pt) (ha : a ^ n = 1) :
     (GrpObj.mulRight a).hom ≫ nK n = nK n := by

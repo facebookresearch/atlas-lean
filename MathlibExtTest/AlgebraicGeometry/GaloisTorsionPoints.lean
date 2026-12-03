@@ -32,8 +32,21 @@ example (σ : K ≃ₐ[k] K) (n : ℤ) (b : torsionPoints K A n) :
     (galoisTorsionEquiv K A σ n).symm (galoisTorsionEquiv K A σ n b) = b :=
   (galoisTorsionEquiv K A σ n).symm_apply_apply b
 
+/-- `galoisPointEquiv` is Galois conjugation of points, `b ↦ σb`. -/
+example (σ : K ≃ₐ[k] K) (b : 𝟙_ (Over (Spec (.of K))) ⟶ (A.baseChange (fieldMap k K)).model) :
+    galoisPointEquiv K A σ b = galoisConjugatePoint K A σ b :=
+  rfl
+
+/-- The action `s` on an `n`-torsion point is Galois conjugation of the underlying `K`-point. -/
+example (σ : K ≃ₐ[k] K) (n : ℤ) (b : torsionPoints K A n) :
+    (galoisTorsionEquiv K A σ n b : Additive (𝟙_ (Over (Spec (.of K))) ⟶
+        (A.baseChange (fieldMap k K)).model)).toMul =
+      galoisConjugatePoint K A σ (b : Additive (𝟙_ (Over (Spec (.of K))) ⟶
+        (A.baseChange (fieldMap k K)).model)).toMul :=
+  galoisTorsionEquiv_apply K A σ n b
+
 open CategoryTheory.MonObj in
-/-- Translation by an `n`-torsion point is a symmetry of the covering `n_{A_K}`. -/
+/-- Translating by an `n`-torsion point leaves the multiplication map unchanged. -/
 example (n : ℤ) (a : 𝟙_ (Over (Spec (.of K))) ⟶ (A.baseChange (fieldMap k K)).model)
     (ha : Additive.ofMul a ∈ torsionPoints K A n) :
     (GrpObj.mulRight a).hom ≫ (A.baseChange (fieldMap k K)).multiplication n =
