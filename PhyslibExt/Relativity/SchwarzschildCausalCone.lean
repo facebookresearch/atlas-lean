@@ -74,7 +74,9 @@ private lemma cone_bound {M r w v : ℝ} (hM : 0 < M) (hr : 0 < r)
 
 /-! ## B. Propagation along a segment -/
 
-/-- In geometric units `G = c = 1`, the Schwarzschild vacuum metric of mass `M > 0` in ingoing
+/-- **No outward crossing of the Schwarzschild gravitational radius.**
+
+In geometric units `G = c = 1`, the Schwarzschild vacuum metric of mass `M > 0` in ingoing
 Painlevé–Gullstrand coordinates is `ds² = -dt² + (dr + √(2M/r) dt)² + r² dΩ²`.
 With the future tangent normalized by `dt = 1`, the radial velocity is `w = dr/dt` and the
 transverse speed is `v = r √((dθ/dt)² + sin²(θ) (dφ/dt)²)`.
