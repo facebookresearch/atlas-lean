@@ -238,6 +238,43 @@ example : -1 ≤ padicValRat 2 (harmonicElemSymm 2 2 2) := by
   have h := padicValRat_two_harmonicElemSymm_self_ge 2 2 (by decide) le_rfl
   exact (by decide : (-1 : ℤ) ≤ ∑ i ∈ Finset.Icc 1 2, (-(Nat.log 2 2 : ℤ) + Nat.log 2 i)).trans h.1
 
+/-! ### Equality in the logarithmic bound -/
+
+-- At the last index of a dyadic block the diagonal Stirling number is `1`.
+example : padicValRat 2 (harmonicElemSymm 3 3 3) =
+    ∑ i ∈ Finset.Icc 1 3, (-(Nat.log 2 3 : ℤ) + Nat.log 2 i) := by
+  rw [(harmonicElemSymm_self_eq_and_padicValRat_ge 3 3 (by decide) le_rfl).1,
+    Nat.stirlingFirst_self]
+  have hval : multiplicity 2 (Nat.factorial 3) = 1 := by
+    rw [multiplicity_factorial (b := 2) (by decide : Nat.log 2 3 < 2)]
+    decide
+  calc
+    padicValRat 2 (1 / (Nat.factorial 3 : ℚ)) = -1 := by
+      rw [padicValRat.div one_ne_zero (by decide), padicValRat.one, padicValRat.of_nat, hval]
+      rfl
+    _ = _ := by decide
+
+-- For `(n, k) = (6, 4)`, the numerator is the sum of the pairwise products of `1, …, 6`,
+-- namely `(21^2 - 91) / 2 = 175`; the valuation of `175 / 720` is `-4`.
+example : padicValRat 2 (harmonicElemSymm 6 6 4) =
+    ∑ i ∈ Finset.Icc 1 4, (-(Nat.log 2 6 : ℤ) + Nat.log 2 i) := by
+  rw [(harmonicElemSymm_self_eq_and_padicValRat_ge 6 4 (by decide) (by decide)).1,
+    show Nat.stirlingFirst (6 + 1) (4 + 1) = 175 by decide]
+  have hval : multiplicity 2 (Nat.factorial 6) = 4 := by
+    rw [multiplicity_factorial (b := 3) (by decide : Nat.log 2 6 < 3)]
+    decide
+  calc
+    padicValRat 2 (175 / (Nat.factorial 6 : ℚ)) = -4 := by
+      rw [padicValRat.div (by norm_num) (by decide),
+        show (175 : ℚ) = ((175 : ℕ) : ℚ) from rfl, padicValRat.of_nat, padicValRat.of_nat,
+        multiplicity_eq_zero_of_not_dvd (by decide : ¬ 2 ∣ (175 : ℕ)), hval]
+      rfl
+    _ = _ := by decide
+
+example : ∃ n, 4 ≤ n ∧ padicValRat 2 (harmonicElemSymm n n 4) =
+    ∑ i ∈ Finset.Icc 1 4, (-(Nat.log 2 n : ℤ) + Nat.log 2 i) :=
+  exists_padicValRat_two_harmonicElemSymm_self_eq 4 (by decide)
+
 /-! ### Axioms -/
 
 #print axioms weightedBinaryDigitSum_two
