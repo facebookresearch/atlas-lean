@@ -11,7 +11,7 @@ where $\lvert t \wedge t' \rvert$ is the length of the longest common prefix of 
 Two properties follow immediately.
 
 1. **Truncation.** $e(s,\kappa)$ is a prefix of $t^{(s)}$, with $e(s,\kappa) = t^{(s)}$ exactly when some other sequence of the training fold carries the full label $t^{(s)}$. A query that is a taxonomic singleton with respect to $D_{-\kappa}$ therefore has its expected label truncated to the deepest rank at which its clade is represented in the training data.
-2. **Upper bound.** Training and testing on the whole database, $D_{-\kappa} = D$ with the query itself included, gives $e(s) = t^{(s)}$ for every $s$ and an exact match in the reference set, so the resulting accuracy is an upper bound on what the database supports, attained in the unrealistic case where every query is already in the reference. Decreasing $K$ enlarges the held-out folds, increases the number of singletons, and so lowers the expected depth $d$, making the task harder.
+2. **Upper bound.** Training and testing on the whole database, $D_{-\kappa} = D$ with the query itself included, gives $e(s) = t^{(s)}$ for every $s$ and an exact match in the reference set, so the resulting accuracy is an upper bound on what the database supports, attained in the unrealistic case where every query is already in the reference.
 
 ## Remarks
 
@@ -22,6 +22,8 @@ The same construction explains what database comparisons are measuring. Reported
 $$H(X) = -\sum_{i=1}^{n} P(x_i)\,\log P(x_i)$$
 
 of label frequencies at each rank or of sequence and $k$-mer frequencies, quantify that redundancy directly, combining richness and evenness in one number.
+
+The number of folds sets how hard the cross-validated task is meant to be: lower values of $K$ give larger test sets and more uncertainty (RESCRIPt, Methods, "Reference database benchmarks", on the choice of $K$ for `evaluate-cross-validate`). This describes the split as a whole, not each query.
 
 ## Sources
 
