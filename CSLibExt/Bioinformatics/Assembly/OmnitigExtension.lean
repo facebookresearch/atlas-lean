@@ -14,8 +14,6 @@ import Mathlib.Data.List.Chain
 import Mathlib.Data.List.Infix
 import Mathlib.Data.List.Nodup
 import Mathlib.Data.Nat.Find
--- Reuse the private walk and omnitig lemmas of the Omnitig module in the proofs.
-import all CSLibExt.Bioinformatics.Assembly.Omnitig
 
 /-!
 # Extension property of omnitigs
@@ -51,12 +49,20 @@ stated, it needs two corrections (see the design notes).
 * The source assumes `G` finite and not a single closed path. Neither is needed: every node of a
   closed path has in-degree one, so a join arc already rules that case out.
 * The source's Theorem 6 states the equivalence of (1a) and (1b) for every omnitig `fW` and every
-  arc `g` of `G`. As written it fails in two ways, both in the multigraph with one node and two
-  loops `a`, `b`, with `f = a`. For `W = []` the walk `[a, b]` is an omnitig, although `a` itself
-  also leaves the end of `fW` and reaches `h(f)` in `G ∖ f` by the empty walk, so `g` must range
-  over the arcs other than `f`; with that change the forward implication (1a) holds for every
-  omnitig `fW`. For `W = [b]`, `b` is the only arc other than `f` that qualifies, yet `[a, b, b]`
-  is not an omnitig (the loop `a` is a forbidden path), so the converse needs a condition on `W`.
+  arc `g` of `G`. As written, both implications fail.
+  - The forward implication fails in the multigraph with one node and two loops `a`, `b`, with
+    `f = a` and `W = []`: the walk `[a, b]` is an omnitig, although `a` itself also leaves the end
+    of `fW` and reaches `h(f)` in `G ∖ f` by the empty walk. So `g` must range over the arcs other
+    than `f`; with that change the forward implication (1a) holds for every omnitig `fW`.
+  - The converse fails in the multigraph with nodes `p`, `q`, `r` and arcs `f : p → q`,
+    `y : q → r`, `f' : r → q`, `z : r → p`, with `W = [y, f', y]`. Then `fW` is an omnitig, and
+    `f'` is the only arc that leaves `r` and from whose head `q = h(f)` is reachable in `G ∖ f`;
+    yet `[z, f]` is a forbidden path for `fWf'`.
+  - With `g` ranging over the arcs other than `f`, the converse still fails in the one-node
+    multigraph for `W = [b]`: `b` is the only arc other than `f` that qualifies, yet `[a, b, b]`
+    is not an omnitig (the loop `a` is a forbidden path). So the converse needs a condition on
+    `W`.
+
   The source's proof of its Lemma 30 indexes the nodes of `W` as those of a path. When no arc of
   `W` has head `h(f)`, `W` is a prefix of every closed path through a sibling join arc of `f` (an
   argument of the source's Lemma 16), hence a path, and the argument goes through. This
@@ -122,10 +128,10 @@ private theorem exists_closedPath_sibling (hG : ∀ u v : V, ∃ p, WalkFrom G u
     rcases walkFrom_after_last G f hs with h | ⟨t, ht, htf, -⟩
     · exact ⟨s, hs, h⟩
     · exact ⟨t, ht, htf⟩
-  obtain ⟨q, hq, hqf, hqn, hqu⟩ := walkFrom_shortest G f _ _ s' hs' hfs'
+  obtain ⟨q, hq, hqf, hqn, hqu⟩ := hs'.exists_simple hfs'
   have hwalk : WalkFrom G (G.tgt f) (G.tgt f) (q ++ [f']) :=
-    walkFrom_append G _ _ _ q [f'] hq ⟨rfl, ht⟩
-  refine ⟨q ++ [f'], path_append_edge G _ _ q f' hwalk hqn hqu hqu ht, hwalk, ?_, by simp⟩
+    hq.append ⟨rfl, ht⟩
+  refine ⟨q ++ [f'], isPath_append_singleton hwalk hqn hqu hqu ht, hwalk, ?_, by simp⟩
   simp [hqf, Ne.symm hff]
 
 -- The edges of a path are distinct.
@@ -192,7 +198,7 @@ private theorem omnitig_tail_prefix {f : E} {W : List E} (hw : IsOmnitig G (f ::
   have hchain : ∀ k (hk : k + 1 < (f :: W).length),
       G.tgt (f :: W)[k] = G.src (f :: W)[k + 1] :=
     fun k hk => List.isChain_iff_getElem.mp hw.2.1 k hk
-  have hlastC : ∀ d ∈ C.getLast?, G.tgt d = G.tgt f := (walkFrom_endpoints G _ _ _ hCw).2
+  have hlastC : ∀ d ∈ C.getLast?, G.tgt d = G.tgt f := fun d hd => hCw.tgt_eq_of_mem_getLast? hd
   intro m
   induction m with
   | zero =>
@@ -201,7 +207,7 @@ private theorem omnitig_tail_prefix {f : E} {W : List E} (hw : IsOmnitig G (f ::
     refine ⟨hpos, ?_⟩
     by_contra hne
     have hsrc : G.src C[0] = G.tgt f :=
-      (walkFrom_endpoints G _ _ _ hCw).1 _ (by simp [List.head?_eq_getElem?])
+      hCw.src_eq_of_mem_head? (by simp [List.head?_eq_getElem?])
     obtain ⟨d, hd⟩ : ∃ d, d ∈ C.getLast? := ⟨_, List.getLast?_eq_some_getLast hC.1⟩
     have hdf : d ≠ f := fun h => hCf (h ▸ List.mem_of_getLast? hd)
     have h01 := hchain 0 (by simp; omega)
@@ -227,7 +233,7 @@ private theorem omnitig_tail_prefix {f : E} {W : List E} (hw : IsOmnitig G (f ::
       have hw1 := hchain (m + 1) (by simp; omega)
       simp only [List.getElem_cons_succ] at hw1
       rw [← hc, hCm, hw1]
-    have hdrop := path_drop G C hC (m + 1) hm1C
+    have hdrop := hC.drop (m + 1) hm1C
     have hhead : C[m + 1] ∈ (C.drop (m + 1)).head? := by
       simp [List.head?_eq_getElem?, List.getElem?_drop]
     obtain ⟨d, hd⟩ : ∃ d, d ∈ C.getLast? := ⟨_, List.getLast?_eq_some_getLast hC.1⟩
@@ -265,24 +271,25 @@ private theorem extension_imp (hG : ∀ u v : V, ∃ p, WalkFrom G u v p) {f f' 
     rw [getElem_ext_last]
   obtain ⟨C, hC, hCw, hCf, hCl⟩ := exists_closedPath_sibling G hG hff ht
   have hgC : g ∈ C := by
-    have := omnitig_cycle_contains G _ hw' 1 (W.length + 1) le_rfl (by omega) (by omega) C hC
-      (by rw [h1]; exact hCw) f' hCl (by simpa using hff)
+    have := hw'.getElem_mem_of_isPath 1 (W.length + 1) le_rfl (by omega) (by omega) hC
+      (by rw [h1]; exact hCw) hCl (by simpa using hff)
     simpa using this
   have hgf : g ≠ f := fun h => hCf (h ▸ hgC)
   refine ⟨hgf, hx, ?_, ?_⟩
   · obtain ⟨pre, post, hsplit⟩ := List.mem_iff_append.mp hgC
-    obtain ⟨z, -, hrest⟩ := walkFrom_split G _ _ pre (g :: post) (hsplit ▸ hCw)
+    have hCw' : WalkFrom G (G.tgt f) (G.tgt f) (pre ++ g :: post) := hsplit ▸ hCw
+    obtain ⟨z, -, hrest⟩ := hCw'.exists_of_append
     exact ⟨post, hrest.2, fun h => hCf (by rw [hsplit]; simp [h])⟩
   · rintro g' hg'f hg'x ⟨P, hP, hPf⟩
     by_contra hne
     by_cases hgP : g ∈ P
     · obtain ⟨P₁, hP₁, hgP₁, hP₁P⟩ := walkFrom_before_first G g hP hgP
       have hcl : WalkFrom G (G.src g) (G.src g) (g' :: P₁) := ⟨hg'x.trans hx.symm, hP₁⟩
-      obtain ⟨B, hB, hBlen, hBg, hBf⟩ := long_buffer G (G.src g) (g' :: P₁) hcl (by simp) g f
+      obtain ⟨B, hB, hBlen, hBg, hBf⟩ := hcl.exists_long_closed (by simp) (a := g) (b := f)
         (by simp [List.mem_cons, Ne.symm hne, hgP₁])
         (by simp only [List.mem_cons, not_or]; exact ⟨Ne.symm hg'f, fun h => hPf (hP₁P h)⟩)
         (W.length + 1)
-      obtain ⟨pre, hpre, -⟩ := omnitig_backward G _ hw' (W.length + 1) (by omega) (W.length + 1)
+      obtain ⟨pre, hpre, -⟩ := hw'.exists_eq_append_take (W.length + 1) (by omega) (W.length + 1)
         le_rfl B (by rw [hn]; exact hB) (by rw [getElem_ext_last]; exact hBg) hBlen
       apply hBf
       rw [hpre]
@@ -290,10 +297,9 @@ private theorem extension_imp (hG : ∀ u v : V, ∃ p, WalkFrom G u v p) {f f' 
     · have hs : WalkFrom G (G.src g) (G.tgt f) (g' :: P) := ⟨hg'x.trans hx.symm, hP⟩
       have hd : (g' :: P).getLast (List.cons_ne_nil _ _) ∈ (g' :: P).getLast? :=
         List.getLast?_eq_some_getLast _
-      have := omnitig_last_edge G _ hw' 1 (W.length + 1) le_rfl (by omega) (by omega) (g' :: P)
-        (by rw [hn, h1]; exact hs)
-        (by rw [getElem_ext_last]; simp [List.mem_cons, Ne.symm hne, hgP])
-        _ hd
+      have := hw'.eq_getElem_of_mem_getLast? 1 (W.length + 1) le_rfl (by omega) (by omega)
+        (g' :: P) (by rw [hn, h1]; exact hs)
+        (by rw [getElem_ext_last]; simp [List.mem_cons, Ne.symm hne, hgP]) hd
       have hmem := List.getLast_mem (List.cons_ne_nil g' P)
       rw [this] at hmem
       simp only [Nat.sub_self, getElem_ext_zero] at hmem
@@ -315,7 +321,7 @@ private theorem omnitig_tail_prefix' {f : E} {W : List E} (hw : IsOmnitig G (f :
       have hlast : C[W.length - 1] ∈ C.getLast? := by
         rw [List.getLast?_eq_getElem?]
         simp [show C.length - 1 = W.length - 1 by omega]
-      have h1 := (walkFrom_endpoints G _ _ _ hCw).2 _ hlast
+      have h1 := hCw.tgt_eq_of_mem_getLast? hlast
       rw [hCm] at h1
       exact hW _ (List.getElem_mem _) h1
   exact ⟨hlt, fun m hm => (hpre m hm).2⟩
@@ -339,14 +345,14 @@ private theorem no_forbidden_last (hG : ∀ u v : V, ∃ p, WalkFrom G u v p) {f
   have hfW : f ∉ W := fun h => hW f h rfl
   -- A walk from the `i`-th node to `h(f)` that avoids `f`.
   have hT : ∃ T, WalkFrom G (G.src ((f :: W ++ [g])[i]'(by simp; omega))) (G.tgt f) T ∧ f ∉ T := by
-    have hseg := walkFrom_segment G _ hwalk i (W.length + 1 - i) (by simp; omega)
+    have hseg := hwalk.walkFrom_take_drop i (W.length + 1 - i) (by simp; omega)
     have hend : ∀ k (hk : k = W.length + 1) (h : k < (f :: W ++ [g]).length),
         G.src ((f :: W ++ [g])[k]'h) = G.src g := by
       intro k hk h
       subst hk
       rw [getElem_ext_last]
     rw [hend (i + (W.length + 1 - i)) (by omega)] at hseg
-    refine ⟨_ ++ g :: S, walkFrom_append G _ _ _ _ _ hseg ⟨rfl, hS⟩, ?_⟩
+    refine ⟨_ ++ g :: S, hseg.append ⟨rfl, hS⟩, ?_⟩
     intro hmem
     rcases List.mem_append.mp hmem with h | h
     · have h' := List.mem_of_mem_take h
@@ -361,7 +367,7 @@ private theorem no_forbidden_last (hG : ∀ u v : V, ∃ p, WalkFrom G u v p) {f
   obtain ⟨T, hTw, hTf⟩ := hT
   -- The path as a walk.
   have hpw : WalkFrom G (G.src g) (G.src ((f :: W ++ [g])[i]'(by simp; omega))) p := by
-    apply walkFrom_of_walk G _ _ p hp.1 hp.2.1
+    apply IsWalk.walkFrom hp.2.1 hp.1
     · intro e he
       rw [Option.mem_unique he hf₁]
       exact hsrc
@@ -379,7 +385,7 @@ private theorem no_forbidden_last (hG : ∀ u v : V, ∃ p, WalkFrom G u v p) {f
         exact ⟨tl, by rw [hf₁]⟩
     have hf₁f : f₁ ≠ f := fun h => hfp (by simp [h])
     apply hf₁g
-    refine hU f₁ hf₁f (hsrc.trans hgx) ⟨tl ++ T, walkFrom_append G _ _ _ _ _ hpw.2 hTw, ?_⟩
+    refine hU f₁ hf₁f (hsrc.trans hgx) ⟨tl ++ T, WalkFrom.append hpw.2 hTw, ?_⟩
     simp only [List.mem_append, not_or]
     exact ⟨fun h => hfp (List.mem_cons_of_mem _ h), hTf⟩
   have h1src : ∀ (h : 1 < (f :: W ++ [g]).length),
@@ -391,7 +397,7 @@ private theorem no_forbidden_last (hG : ∀ u v : V, ∃ p, WalkFrom G u v p) {f
     have hi1 : i = 1 := by omega
     subst hi1
     have hlt' : G.tgt f = G.tgt l := by rw [htgt, h1src]
-    exact path_tgt_ne G p hp l f hl hlt' (fun h => hlne (by rw [← h]; rfl)) hfp
+    exact hp.not_mem_of_tgt_eq hl hlt' (fun h => hlne (by rw [← h]; rfl)) hfp
   -- Step 3: split the path at `f`; the part after `f` is nonempty.
   obtain ⟨p₁, p₂, hsplit⟩ := List.mem_iff_append.mp hfp
   have hprev : (f :: W ++ [g])[i - 1]'(by simp; omega) = W[i - 2]'(by omega) := by
@@ -411,7 +417,9 @@ private theorem no_forbidden_last (hG : ∀ u v : V, ∃ p, WalkFrom G u v p) {f
   have hfp₂ : f ∉ p₂ := by
     rw [hsplit] at hpnd
     exact (List.nodup_cons.mp (List.nodup_append.mp hpnd).2.1).1
-  obtain ⟨z, -, hz⟩ := walkFrom_split G _ _ p₁ (f :: p₂) (hsplit ▸ hpw)
+  have hpw' : WalkFrom G (G.src g) (G.src ((f :: W ++ [g])[i]'(by simp; omega))) (p₁ ++ f :: p₂) :=
+    hsplit ▸ hpw
+  obtain ⟨z, -, hz⟩ := hpw'.exists_of_append
   have hp₂w : WalkFrom G (G.tgt f) (G.src ((f :: W ++ [g])[i]'(by simp; omega))) p₂ := hz.2
   have hdrop₂ : p.drop (p₁.length + 1) = p₂ := by
     rw [hsplit, show p₁.length + 1 = p₁.length + 1 from rfl, List.drop_append]
@@ -420,7 +428,7 @@ private theorem no_forbidden_last (hG : ∀ u v : V, ∃ p, WalkFrom G u v p) {f
     rw [hsplit]; simp; omega
   have hp₂pos : 0 < p₂.length := List.length_pos_iff.mpr hp₂
   have hp₂path : IsPath G p₂ := by
-    rw [← hdrop₂]; exact path_drop G p hp _ (by omega)
+    rw [← hdrop₂]; exact hp.drop _ (by omega)
   have hl₂ : l ∈ p₂.getLast? := by
     rw [hsplit, List.getLast?_append_of_ne_nil _ (List.cons_ne_nil _ _), List.getLast?_cons,
       List.getLast?_eq_some_getLast hp₂, Option.getD_some] at hl
@@ -447,7 +455,7 @@ private theorem no_forbidden_last (hG : ∀ u v : V, ∃ p, WalkFrom G u v p) {f
     rcases Nat.eq_zero_or_pos W.length with h0 | hpos
     · have hWnil : W = [] := List.eq_nil_of_length_eq_zero h0
       subst hWnil
-      simpa using (walkFrom_endpoints G _ _ _ hCw).1 _ (by simp [List.head?_eq_getElem?])
+      simpa using hCw.src_eq_of_mem_head? (by simp [List.head?_eq_getElem?])
     · have hc := walk_chain_at G hC.2.1 (k := W.length) (by omega) hlt
       rw [hpre (W.length - 1) (by omega)] at hc
       rw [← hc, List.getLast_eq_getElem]
@@ -471,9 +479,9 @@ private theorem no_forbidden_last (hG : ∀ u v : V, ∃ p, WalkFrom G u v p) {f
     ∃ c, ∃ hc : c ≤ W.length, G.src (C[c]'(by omega)) = G.src p₂[q]
   have hP0 : P 0 := by
     refine ⟨List.length_pos_iff.mpr hp₂, 0, Nat.zero_le _, ?_⟩
-    have h1 := (walkFrom_endpoints G _ _ _ hCw).1 (C[0]'(by omega))
+    have h1 := hCw.src_eq_of_mem_head? (e := C[0]'(by omega))
       (by simp [List.head?_eq_getElem?])
-    have h2 := (walkFrom_endpoints G _ _ _ hp₂w).1 _
+    have h2 := hp₂w.src_eq_of_mem_head?
       (by simp [List.head?_eq_getElem?] : p₂[0]'(List.length_pos_iff.mpr hp₂) ∈ p₂.head?)
     rw [h1, h2]
   have hq₀ : P (Nat.findGreatest P p₂.length) := Nat.findGreatest_spec (Nat.zero_le _) hP0
@@ -487,8 +495,8 @@ private theorem no_forbidden_last (hG : ∀ u v : V, ∃ p, WalkFrom G u v p) {f
     · obtain rfl : a = W.length := by omega
       exact absurd (hasrc.symm.trans hCx) (hnotx q₀ hq₀lt)
   set PW := p₂.drop q₀ with hPWdef
-  have hPW : IsPath G PW := path_drop G p₂ hp₂path q₀ hq₀lt
-  have hPWw := walkFrom_suffix G _ _ p₂ hp₂w q₀ hq₀lt
+  have hPW : IsPath G PW := hp₂path.drop q₀ hq₀lt
+  have hPWw := hp₂w.drop q₀ hq₀lt
   have hPWhead : p₂[q₀] ∈ PW.head? := by
     simp [PW, List.head?_eq_getElem?, List.getElem?_drop]
   have hPWlast : l ∈ PW.getLast? := by
@@ -532,9 +540,9 @@ private theorem no_forbidden_last (hG : ∀ u v : V, ∃ p, WalkFrom G u v p) {f
     (List.isChain_iff_getElem.mp hw.2.1 0 (by simp; omega)).symm
   rcases Nat.lt_or_ge (a + 1) i with hai | hai
   · -- Step 6a: the forward case contradicts the omnitig `f :: W` at `(1, a + 1)`.
-    have hCd := walkFrom_suffix G _ _ C hCw (i - 1) (by omega)
+    have hCd := hCw.drop (i - 1) (by omega)
     have hZ : WalkFrom G (G.src p₂[q₀]) (G.tgt f) (PW ++ C.drop (i - 1)) := by
-      refine walkFrom_append G _ _ _ _ _ hPWw ?_
+      refine hPWw.append ?_
       rw [hnode i hi hin]
       exact hCd
     have hZa : (C[a]'(by omega)) ∉ PW ++ C.drop (i - 1) := by
@@ -548,9 +556,9 @@ private theorem no_forbidden_last (hG : ∀ u v : V, ∃ p, WalkFrom G u v p) {f
       have hne : C.drop (i - 1) ≠ [] := by simp; omega
       rw [List.getLast?_append_of_ne_nil _ hne]
       simpa [List.getLast?_drop, show ¬ C.length ≤ i - 1 by omega] using hCl
-    have := omnitig_last_edge G (f :: W) hw 1 (a + 1) le_rfl (by omega) (by simp; omega)
+    have := hw.eq_getElem_of_mem_getLast? 1 (a + 1) le_rfl (by omega) (by simp; omega)
       (PW ++ C.drop (i - 1)) (by rw [hh1]; simpa [← hpre a haW, hasrc] using hZ)
-      (by simpa [← hpre a haW] using hZa) f' hZl
+      (by simpa [← hpre a haW] using hZa) hZl
     exact hff (by simpa using this)
   · -- Step 6b: the backward case is a forbidden path of `f :: W` at `(i, a + 1)`.
     exact hw.2.2 i (a + 1) hi hai (by simp; omega) PW hPW p₂[q₀] hPWhead l hPWlast
@@ -600,13 +608,13 @@ theorem exists_walk_avoiding_iff {f : E} {u v : V} :
     (∃ p, WalkFrom G u v p ∧ f ∉ p) ↔ u = v ∨ ∃ p, IsPath G p ∧ WalkFrom G u v p ∧ f ∉ p := by
   constructor
   · rintro ⟨p, hp, hpf⟩
-    obtain ⟨q, hq, hqf, hqn, hqu⟩ := walkFrom_shortest G f u v p hp hpf
+    obtain ⟨q, hq, hqf, hqn, hqu⟩ := hp.exists_simple hpf
     by_cases hne : q = []
     · subst hne
       exact Or.inl hq
-    · refine Or.inr ⟨q, ⟨hne, walkFrom_walk G _ _ _ hq, hqn, ?_⟩, hq, hqf⟩
+    · refine Or.inr ⟨q, ⟨hne, hq.isWalk, hqn, ?_⟩, hq, hqf⟩
       intro e he hmem
-      rw [(walkFrom_endpoints G _ _ _ hq).1 e he] at hmem
+      rw [hq.src_eq_of_mem_head? he] at hmem
       exact hqu (List.mem_of_mem_dropLast hmem)
   · rintro (rfl | ⟨p, -, hp, hpf⟩)
     · exact ⟨[], rfl, by simp⟩

@@ -866,4 +866,95 @@ theorem isOmnitig_of_isSafe {w : List E} (hne : w ≠ []) (hwalk : IsWalk G w)
     (by simpa only [hsum] using hbj)
   exact hno hai
 
+/-! ### Walks, paths and omnitigs: facts for other modules
+
+Other modules use walks, paths and omnitigs through the lemmas below; the lemmas above that
+prove them stay private. -/
+
+section Interface
+
+variable {G}
+
+theorem WalkFrom.append {u v z : V} {s t : List E} (hs : WalkFrom G u v s)
+    (ht : WalkFrom G v z t) : WalkFrom G u z (s ++ t) :=
+  walkFrom_append G u v z s t hs ht
+
+theorem WalkFrom.exists_of_append {u v : V} {s t : List E} (h : WalkFrom G u v (s ++ t)) :
+    ∃ z, WalkFrom G u z s ∧ WalkFrom G z v t :=
+  walkFrom_split G u v s t h
+
+theorem WalkFrom.isWalk {u v : V} {s : List E} (h : WalkFrom G u v s) : IsWalk G s :=
+  walkFrom_walk G u v s h
+
+theorem WalkFrom.src_eq_of_mem_head? {u v : V} {s : List E} (h : WalkFrom G u v s) {e : E}
+    (he : e ∈ s.head?) : G.src e = u :=
+  (walkFrom_endpoints G u v s h).1 e he
+
+theorem WalkFrom.tgt_eq_of_mem_getLast? {u v : V} {s : List E} (h : WalkFrom G u v s) {e : E}
+    (he : e ∈ s.getLast?) : G.tgt e = v :=
+  (walkFrom_endpoints G u v s h).2 e he
+
+theorem WalkFrom.drop {u v : V} {s : List E} (h : WalkFrom G u v s) (k : ℕ)
+    (hk : k < s.length) : WalkFrom G (G.src s[k]) v (s.drop k) :=
+  walkFrom_suffix G u v s h k hk
+
+-- A walk from `u` to `v` that avoids `b` can be shortened to one whose targets are distinct and
+-- different from `u`.
+theorem WalkFrom.exists_simple {u v : V} {s : List E} (h : WalkFrom G u v s) {b : E}
+    (hb : b ∉ s) : ∃ q, WalkFrom G u v q ∧ b ∉ q ∧ (q.map G.tgt).Nodup ∧ u ∉ q.map G.tgt :=
+  walkFrom_shortest G b u v s h hb
+
+theorem WalkFrom.exists_long_closed {u : V} {D : List E} (h : WalkFrom G u u D) (hne : D ≠ [])
+    {a b : E} (ha : a ∉ D) (hb : b ∉ D) (n : ℕ) :
+    ∃ C, WalkFrom G u u C ∧ n ≤ C.length ∧ a ∉ C ∧ b ∉ C :=
+  long_buffer G u D h hne a b ha hb n
+
+theorem IsWalk.walkFrom {u v : V} {s : List E} (hw : IsWalk G s) (hne : s ≠ [])
+    (hh : ∀ e ∈ s.head?, G.src e = u) (hl : ∀ e ∈ s.getLast?, G.tgt e = v) :
+    WalkFrom G u v s :=
+  walkFrom_of_walk G u v s hne hw hh hl
+
+theorem IsWalk.walkFrom_take_drop {w : List E} (hw : IsWalk G w) (i n : ℕ)
+    (hn : i + n < w.length) : WalkFrom G (G.src w[i]) (G.src w[i + n]) ((w.drop i).take n) :=
+  walkFrom_segment G w hw i n hn
+
+theorem IsPath.drop {p : List E} (hp : IsPath G p) (k : ℕ) (hk : k < p.length) :
+    IsPath G (p.drop k) :=
+  path_drop G p hp k hk
+
+theorem IsPath.not_mem_of_tgt_eq {p : List E} (hp : IsPath G p) {l a : E} (hl : l ∈ p.getLast?)
+    (ha : G.tgt a = G.tgt l) (hal : a ≠ l) : a ∉ p :=
+  path_tgt_ne G p hp l a hl ha hal
+
+theorem isPath_append_singleton {u v : V} {q : List E} {d : E} (h : WalkFrom G u v (q ++ [d]))
+    (hn : (q.map G.tgt).Nodup) (hu : u ∉ q.map G.tgt) (hv : v ∉ q.map G.tgt)
+    (hd : G.tgt d = v) : IsPath G (q ++ [d]) :=
+  path_append_edge G u v q d h hn hu hv hd
+
+-- In an omnitig `w`, a closed path through `src w[i]` whose last edge is not `w[i - 1]`
+-- contains `w[j]` for every `j ≥ i`.
+theorem IsOmnitig.getElem_mem_of_isPath {w : List E} (hw : IsOmnitig G w) (i j : ℕ)
+    (hi : 1 ≤ i) (hij : i ≤ j) (hj : j < w.length) {c : List E} (hp : IsPath G c)
+    (hc : WalkFrom G (G.src w[i]) (G.src w[i]) c) {d : E} (hd : d ∈ c.getLast?)
+    (hda : d ≠ w[i - 1]) : w[j] ∈ c :=
+  omnitig_cycle_contains G w hw i j hi hij hj c hp hc d hd hda
+
+-- In an omnitig `w`, a walk from `src w[j]` to `src w[i]` (`1 ≤ i ≤ j`) that avoids `w[j]`
+-- ends with `w[i - 1]`.
+theorem IsOmnitig.eq_getElem_of_mem_getLast? {w : List E} (hw : IsOmnitig G w) (i j : ℕ)
+    (hi : 1 ≤ i) (hij : i ≤ j) (hj : j < w.length) (s : List E)
+    (hs : WalkFrom G (G.src w[j]) (G.src w[i]) s) (hb : w[j] ∉ s) {d : E}
+    (hd : d ∈ s.getLast?) : d = w[i - 1] :=
+  omnitig_last_edge G w hw i j hi hij hj s hs hb d hd
+
+-- In an omnitig `w`, a walk from `src w[j]` to `src w[i]` (`i ≤ j`) that avoids `w[j]` and has
+-- at least `i` edges ends with `w.take i`.
+theorem IsOmnitig.exists_eq_append_take {w : List E} (hw : IsOmnitig G w) (j : ℕ)
+    (hj : j < w.length) (i : ℕ) (hij : i ≤ j) (s : List E)
+    (hs : WalkFrom G (G.src w[j]) (G.src w[i]) s) (hb : w[j] ∉ s) (hlen : i ≤ s.length) :
+    ∃ pre, s = pre ++ w.take i ∧ WalkFrom G (G.src w[j]) (G.src w[0]) pre :=
+  omnitig_backward G w hw j hj i hij s hs hb hlen
+
+end Interface
+
 end Cslib.Bioinformatics.Assembly.Omnitig
