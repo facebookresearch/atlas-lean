@@ -22,20 +22,20 @@ import Mathlib.Tactic.Ring
 A fixed-point number of length $k$ with $f$ fractional bits is a rational $\bar x \cdot 2^{-f}$
 whose integer representation $\bar x$ lies in
 $\mathbb{Z}_{\langle k\rangle} = \{-2^{k-1}+1, \dots, 2^{k-1}-1\}$. The fixed-point type
-$\mathbb{Q}_{\langle k,f\rangle}$ is the set of these rationals, and
-$\mathrm{int}_f(\tilde x) = \tilde x \cdot 2^f$ gives back the representation. Catrina and Saxena
-encode $\bar x$ in a prime field as $\mathrm{fld}(\bar x) = \bar x \bmod q$ with $q > 2^k$; the
-results below hold for every modulus $q > 2^k$. A product of two fixed-point numbers is brought
-back to resolution $2^{-f}$ by truncating $f$ bits, and SecureML stores negative values in
+$\mathbb{Q}_{\langle k,f\rangle}$ is the set of these rationals, and multiplying by $2^f$ (the map
+$\mathrm{int}_f$ of Catrina and Saxena) gives back the representation. Catrina and Saxena encode
+$\bar x$ in a prime field as $\mathrm{fld}(\bar x) = \bar x \bmod q$ with $q > 2^k$; the results
+below hold for every modulus $q > 2^k$. A product of two fixed-point numbers is brought back to
+resolution $2^{-f}$ by truncating $f$ bits, and SecureML stores negative values in
 $\mathbb{Z}_{2^\ell}$ in two's complement, where its truncation rounds toward zero.
 
 ## Main definitions
 
+* `signedRange k`: the signed range $\mathbb{Z}_{\langle k\rangle}$.
 * `fixedPoint k f`: the fixed-point type $\mathbb{Q}_{\langle k,f\rangle}$.
 * `fld q`: the encoding $\bar x \mapsto \bar x \bmod q$, as a ring homomorphism `ℤ →+* ZMod q`.
-* `signedRange k`, `intF f`, `truncDown f` and `truncNearest f`: the set
-  $\mathbb{Z}_{\langle k\rangle}$, the map $\mathrm{int}_f$, and truncation by $f$ bits rounding
-  down or to the nearest integer with ties down.
+* `truncNearest f`: truncation by $f$ bits rounding to the nearest integer with ties down.
+  Truncation rounding down is the integer division `x / 2 ^ f`.
 
 ## Main statements
 
@@ -73,37 +73,34 @@ namespace Cslib.Crypto.PPML.FixedPointRingEncoding
 
 open Cslib.Crypto.PPML.DReLUFromMSB (toSigned)
 
--- The integers from `-2 ^ (k - 1) + 1` to `2 ^ (k - 1) - 1`, written `ℤ⟨k⟩` by Catrina and
--- Saxena. The subtraction `k - 1` is truncated, so `signedRange 0 = {0}`. This and the other
--- helpers below have no docstring, and so no page of their own.
-@[nolint docBlame]
+/-- **Fixed-point ring encoding: the signed range.** For `k : ℕ`, the set
+$\mathbb{Z}_{\langle k\rangle} = \{-2^{k-1}+1, \dots, 2^{k-1}-1\}$ of the integers $\bar x$ with
+$-2^{k-1} + 1 \le \bar x \le 2^{k-1} - 1$, where $k - 1$ is truncated subtraction, so that
+$\mathbb{Z}_{\langle 0\rangle} = \{0\}$.
+
+Source: Catrina and Saxena, *Secure Computation with Fixed-Point Numbers*, §2.2, for $k > 0$. -/
 def signedRange (k : ℕ) : Finset ℤ := Finset.Icc (1 - 2 ^ (k - 1)) (2 ^ (k - 1) - 1)
 
 /-- **Fixed-point ring encoding: the fixed-point type.** For `k f : ℕ`, the set
-$\mathbb{Q}_{\langle k,f\rangle}$ of the rationals $\bar x \cdot 2^{-f}$ for the integers $\bar x$
-with $-2^{k-1} + 1 \le \bar x \le 2^{k-1} - 1$, where $k - 1$ is truncated subtraction, so that
-$k = 0$ gives $\{0\}$. Source: Catrina and Saxena, *Secure Computation with Fixed-Point Numbers*,
-§2.2. -/
+$\mathbb{Q}_{\langle k,f\rangle}$ of the rationals $\bar x \cdot 2^{-f}$ for $\bar x$ in the
+signed range $\mathbb{Z}_{\langle k\rangle} = \{-2^{k-1}+1, \dots, 2^{k-1}-1\}$ (`signedRange k`),
+where $k - 1$ is truncated subtraction, so that $k = 0$ gives $\{0\}$.
+
+Source: Catrina and Saxena, *Secure Computation with Fixed-Point Numbers*, §2.2, for $k > 0$ and
+$0 \le f \le k$. -/
 def fixedPoint (k f : ℕ) : Set ℚ := (fun x : ℤ => (x : ℚ) / 2 ^ f) '' signedRange k
 
--- `int_f`, the rescaling `x̃ ↦ x̃ * 2 ^ f` of Catrina and Saxena (§2.2). It maps
--- `fixedPoint k f` bijectively onto `signedRange k` (`intF_bijOn`).
-@[nolint docBlame]
-def intF (f : ℕ) (x : ℚ) : ℚ := x * 2 ^ f
-
 /-- **Fixed-point ring encoding: the encoding map.** For `q : ℕ`, the ring homomorphism
-`ℤ →+* ZMod q` sending an integer $\bar x$ to its residue $\bar x \bmod q$. Source: Catrina and
-Saxena, *Secure Computation with Fixed-Point Numbers*, §2.2, where $q$ is a prime with
-$q > 2^k$. -/
+`ℤ →+* ZMod q` sending an integer $\bar x$ to its residue $\bar x \bmod q$. For $q = 0$,
+`ZMod 0` is `ℤ` and the residue is $\bar x$ itself.
+
+Source: Catrina and Saxena, *Secure Computation with Fixed-Point Numbers*, §2.2, which defines it
+on $\mathbb{Z}_{\langle k\rangle}$ for a prime $q > 2^k$. -/
 def fld (q : ℕ) : ℤ →+* ZMod q := Int.castRingHom (ZMod q)
 
--- Truncation by `f` bits rounding down, `⌊x̄ / 2 ^ f⌋`, which discards the low `f` bits
--- (`truncDown_eq_shiftRight`).
-@[nolint docBlame]
-def truncDown (f : ℕ) (x : ℤ) : ℤ := ⌊(x : ℚ) / 2 ^ f⌋
-
 -- Truncation by `f` bits rounding to the nearest integer with ties down, `⌈x̄ / 2 ^ f - 1 / 2⌉`
--- (`abs_sub_truncNearest_le`, `truncNearest_eq_of_eq_add_half`).
+-- (`abs_sub_truncNearest_le`, `truncNearest_eq_of_eq_add_half`). It has no docstring, and so no
+-- page of its own: the statements that use it give the formula.
 @[nolint docBlame]
 def truncNearest (f : ℕ) (x : ℤ) : ℤ := ⌈(x : ℚ) / 2 ^ f - 1 / 2⌉
 
@@ -137,8 +134,10 @@ theorem valMinAbs_fld {k q : ℕ} (hq : 2 ^ k < q) {x : ℤ} (hx : x ∈ signedR
   exact ⟨rfl, by linarith, by linarith⟩
 
 /-- **Fixed-point ring encoding: the encoding is injective.** For every $q > 2^k$, the map
-`fld q` is injective on $\mathbb{Z}_{\langle k\rangle}$. Catrina and Saxena (§2.2), who take $q$
-prime, use its inverse $\mathrm{fld}^{-1}$ on its image. -/
+`fld q` is injective on $\mathbb{Z}_{\langle k\rangle}$.
+
+Source: Catrina and Saxena, *Secure Computation with Fixed-Point Numbers*, §2.2, who take $q$
+prime and write $\mathrm{fld}^{-1}$ for the inverse on its image. -/
 theorem fld_injOn {k q : ℕ} (hq : 2 ^ k < q) : Set.InjOn (fld q) (signedRange k) := by
   intro x hx y hy hxy
   rw [← valMinAbs_fld hq hx, ← valMinAbs_fld hq hy, hxy]
@@ -155,10 +154,11 @@ $\circ \in \{+, -, \cdot\}$, if $\bar a \circ \bar b \in \mathbb{Z}_{\langle k\r
 $\bar a \circ \bar b$ is the only $\bar x \in \mathbb{Z}_{\langle k\rangle}$ with
 $\mathrm{fld}(\bar x) = \mathrm{fld}(\bar a) \circ \mathrm{fld}(\bar b)$, and the signed residue
 `ZMod.valMinAbs` of $\mathrm{fld}(\bar a) \circ \mathrm{fld}(\bar b)$ is $\bar a \circ \bar b$.
-Catrina and Saxena (§2.2) state the identity
-$\bar a \circ \bar b = \mathrm{fld}^{-1}(\mathrm{fld}(\bar a) \circ \mathrm{fld}(\bar b))$ for
-$\bar a, \bar b \in \mathbb{Z}_{\langle k\rangle}$ without the range condition; their §3.3
-computes a product "if overflow does not occur". -/
+
+Source: Catrina and Saxena, *Secure Computation with Fixed-Point Numbers*, §2.2, which states the
+identity $\bar a \circ \bar b = \mathrm{fld}^{-1}(\mathrm{fld}(\bar a) \circ \mathrm{fld}(\bar b))$
+for $\bar a, \bar b \in \mathbb{Z}_{\langle k\rangle}$ without the range condition, and §3.3,
+which computes a product "if overflow does not occur". -/
 theorem recover_of_mem {k q : ℕ} (hq : 2 ^ k < q) (a b : ℤ) :
     (a + b ∈ signedRange k → (fld q a + fld q b).valMinAbs = a + b ∧
       ∀ x ∈ signedRange k, fld q x = fld q a + fld q b ↔ x = a + b) ∧
@@ -180,7 +180,11 @@ $7 \cdot 7 = 49 \notin \mathbb{Z}_{\langle 4\rangle}$, and
 $\mathrm{fld}(7)\,\mathrm{fld}(7) = 15 = \mathrm{fld}(-2)$ in `ZMod 17` with
 $-2 \in \mathbb{Z}_{\langle 4\rangle}$. So $-2$, not $49$, is the only element of
 $\mathbb{Z}_{\langle 4\rangle}$ that `fld 17` sends to $\mathrm{fld}(7)\,\mathrm{fld}(7)$, and it
-is the signed residue `ZMod.valMinAbs` of $\mathrm{fld}(7)\,\mathrm{fld}(7)$. -/
+is the signed residue `ZMod.valMinAbs` of $\mathrm{fld}(7)\,\mathrm{fld}(7)$.
+
+Source: Catrina and Saxena, *Secure Computation with Fixed-Point Numbers*, §2.2, for
+$\mathbb{Z}_{\langle k\rangle}$, $\mathrm{fld}$ and the identity printed without the range
+condition; the instance is not in the source. -/
 theorem recover_mul_counterexample :
     2 ^ 4 < 17 ∧ (7 : ℤ) ∈ signedRange 4 ∧ 7 * 7 ∉ signedRange 4 ∧
       fld 17 7 * fld 17 7 = 15 ∧ fld 17 (-2) = 15 ∧ -2 ∈ signedRange 4 ∧
@@ -199,8 +203,10 @@ theorem recover_mul_counterexample :
 every $f$, let $e = k - f$ (an integer exponent). Then $\mathbb{Q}_{\langle k,f\rangle}$ is the set
 of rationals of the form $m \cdot 2^{-f}$ with $m \in \mathbb{Z}$ that lie in
 $[-2^{e-1} + 2^{-f}, 2^{e-1} - 2^{-f}]$, and both ends of this interval are in
-$\mathbb{Q}_{\langle k,f\rangle}$. Catrina and Saxena (§2.2) describe
-$\mathbb{Q}_{\langle k,f\rangle}$ this way for $f \le k$. -/
+$\mathbb{Q}_{\langle k,f\rangle}$.
+
+Source: Catrina and Saxena, *Secure Computation with Fixed-Point Numbers*, §2.2, which describes
+$\mathbb{Q}_{\langle k,f\rangle}$ this way for $k > 0$ and $f \le k$. -/
 theorem fixedPoint_samples_Icc {k : ℕ} (hk : 0 < k) (f : ℕ) :
     fixedPoint k f = {x : ℚ | (∃ m : ℤ, (m : ℚ) / 2 ^ f = x) ∧
         x ∈ Set.Icc (-(2 : ℚ) ^ ((k : ℤ) - f - 1) + 2 ^ (-(f : ℤ)))
@@ -239,47 +245,31 @@ theorem fixedPoint_samples_Icc {k : ℕ} (hk : 0 < k) (f : ℕ) :
   · rw [hhi]
     exact ⟨2 ^ (k - 1) - 1, mem_signedRange.2 ⟨by linarith, le_rfl⟩, rfl⟩
 
--- `int_f` undoes the scaling by `2 ^ f`.
-@[simp] theorem intF_div (f : ℕ) (x : ℤ) : intF f ((x : ℚ) / 2 ^ f) = x := by
-  simp [intF]
-
--- `int_f` maps `ℚ⟨k,f⟩` bijectively onto the image of `ℤ⟨k⟩` in `ℚ`.
-theorem intF_bijOn (k f : ℕ) :
-    Set.BijOn (intF f) (fixedPoint k f) (((↑) : ℤ → ℚ) '' (signedRange k : Set ℤ)) := by
-  refine ⟨?_, fun x _ y _ h => ?_, ?_⟩
-  · rintro _ ⟨x, hx, rfl⟩
-    exact ⟨x, hx, (intF_div f x).symm⟩
-  · simpa [intF] using h
-  · rintro _ ⟨x, hx, rfl⟩
-    exact ⟨(x : ℚ) / 2 ^ f, ⟨x, hx, rfl⟩, intF_div f x⟩
-
--- Rounding down is Euclidean division by `2 ^ f`.
-theorem truncDown_eq_ediv (f : ℕ) (x : ℤ) : truncDown f x = x / 2 ^ f := by
+-- The integer division `x / 2 ^ f` is the floor of `x / 2 ^ f` in `ℚ`.
+private theorem floor_div_two_pow (f : ℕ) (x : ℤ) : ⌊(x : ℚ) / 2 ^ f⌋ = x / 2 ^ f := by
   have h := Rat.floor_intCast_div_natCast x (2 ^ f)
   push_cast at h
   exact h
 
--- Rounding down discards the low `f` bits: it is the arithmetic right shift by `f`.
-theorem truncDown_eq_shiftRight (f : ℕ) (x : ℤ) : truncDown f x = x >>> f := by
-  rw [truncDown_eq_ediv, Int.shiftRight_eq_div_pow]
-  push_cast
-  rfl
-
 /-- **Fixed-point ring encoding: the truncation error.** For every integer $\bar x$ and every
 $f$, let $\delta_t = \bar x / 2^f - \mathrm{trunc}(\bar x, f)$. Rounding down,
-$\mathrm{trunc}(\bar x, f) = \lfloor \bar x / 2^f \rfloor$, gives $0 \le \delta_t < 1$; rounding to
-the nearest integer with ties down, $\mathrm{trunc}(\bar x, f) = \lceil \bar x / 2^f - 1/2 \rceil$,
-gives $-1/2 < \delta_t \le 1/2$. Source: Catrina and Saxena, *Secure Computation with Fixed-Point
-Numbers*, §3.1. -/
+$\mathrm{trunc}(\bar x, f) = \lfloor \bar x / 2^f \rfloor$ (the integer division `x / 2 ^ f`),
+gives $0 \le \delta_t < 1$; rounding to the nearest integer with ties down,
+$\mathrm{trunc}(\bar x, f) = \lceil \bar x / 2^f - 1/2 \rceil$, gives $-1/2 < \delta_t \le 1/2$.
+
+Source: Catrina and Saxena, *Secure Computation with Fixed-Point Numbers*, §3.1, for both bounds;
+it says "rounds to the nearest integer", and its bound $-0.5 < \delta_t \le 0.5$ is what makes
+ties go down. -/
 theorem trunc_error (f : ℕ) (x : ℤ) :
-    (0 ≤ (x : ℚ) / 2 ^ f - truncDown f x ∧ (x : ℚ) / 2 ^ f - truncDown f x < 1) ∧
+    (0 ≤ (x : ℚ) / 2 ^ f - ((x / 2 ^ f : ℤ) : ℚ) ∧ (x : ℚ) / 2 ^ f - ((x / 2 ^ f : ℤ) : ℚ) < 1) ∧
       (-(1 / 2) < (x : ℚ) / 2 ^ f - truncNearest f x ∧
         (x : ℚ) / 2 ^ f - truncNearest f x ≤ 1 / 2) := by
   have h1 := Int.floor_le ((x : ℚ) / 2 ^ f)
   have h2 := Int.lt_floor_add_one ((x : ℚ) / 2 ^ f)
   have h3 := Int.le_ceil ((x : ℚ) / 2 ^ f - 1 / 2)
   have h4 := Int.ceil_lt_add_one ((x : ℚ) / 2 ^ f - 1 / 2)
-  simp only [truncDown, truncNearest]
+  rw [floor_div_two_pow] at h1 h2
+  simp only [truncNearest]
   exact ⟨⟨by linarith, by linarith⟩, by linarith, by linarith⟩
 
 -- `truncNearest f x` is an integer nearest to `x / 2 ^ f`.
@@ -303,18 +293,19 @@ theorem truncNearest_eq_of_eq_add_half {f : ℕ} {x n : ℤ} (h : (x : ℚ) / 2 
 $\tilde x, \tilde y \in \mathbb{Q}_{\langle k,f\rangle}$. Then $\tilde x = \bar a \cdot 2^{-f}$ and
 $\tilde y = \bar b \cdot 2^{-f}$ with $\bar a, \bar b \in \mathbb{Z}_{\langle k\rangle}$, and
 $\tilde x \tilde y = \bar a \bar b \cdot 2^{-2f}$, of resolution $2^{-2f}$. With
-$\bar d = \lfloor \bar a \bar b / 2^f \rfloor$ (rounding down),
-$0 \le \tilde x \tilde y - \bar d \cdot 2^{-f} < 2^{-f}$; with
+$\bar d = \lfloor \bar a \bar b / 2^f \rfloor$ (rounding down, the integer division
+`a * b / 2 ^ f`), $0 \le \tilde x \tilde y - \bar d \cdot 2^{-f} < 2^{-f}$; with
 $\bar d = \lceil \bar a \bar b / 2^f - 1/2 \rceil$ (rounding to the nearest integer with ties
-down), $-2^{-f}/2 < \tilde x \tilde y - \bar d \cdot 2^{-f} \le 2^{-f}/2$. Catrina and Saxena
-(§3.3) state the resolution $2^{-2f}$ of the product and the absolute error
-$\delta_t \cdot 2^{-f}$ of its truncation, with the bounds on $\delta_t$ of their §3.1. -/
+down), $-2^{-f}/2 < \tilde x \tilde y - \bar d \cdot 2^{-f} \le 2^{-f}/2$.
+
+Source: Catrina and Saxena, *Secure Computation with Fixed-Point Numbers*, §3.3 (resolution
+$2^{-2f}$ and error $\delta_t \cdot 2^{-f}$), with the bounds on $\delta_t$ from §3.1. -/
 theorem mul_trunc_error {k f : ℕ} {x y : ℚ} (hx : x ∈ fixedPoint k f)
     (hy : y ∈ fixedPoint k f) :
     ∃ a ∈ signedRange k, ∃ b ∈ signedRange k, x = a / 2 ^ f ∧ y = b / 2 ^ f ∧
       x * y = ((a * b : ℤ) : ℚ) / 2 ^ (2 * f) ∧
-      (0 ≤ x * y - truncDown f (a * b) / 2 ^ f ∧
-        x * y - truncDown f (a * b) / 2 ^ f < 1 / 2 ^ f) ∧
+      (0 ≤ x * y - ((a * b / 2 ^ f : ℤ) : ℚ) / 2 ^ f ∧
+        x * y - ((a * b / 2 ^ f : ℤ) : ℚ) / 2 ^ f < 1 / 2 ^ f) ∧
       (-(1 / 2 / 2 ^ f) < x * y - truncNearest f (a * b) / 2 ^ f ∧
         x * y - truncNearest f (a * b) / 2 ^ f ≤ 1 / 2 / 2 ^ f) := by
   obtain ⟨a, ha, rfl⟩ := hx
@@ -341,17 +332,18 @@ theorem mul_trunc_error {k f : ℕ} {x y : ℚ} (hx : x ∈ fixedPoint k f)
 
 /-- **Fixed-point ring encoding: a truncated product can overflow.** For $k = 4$ and $f = 1$,
 $7 \in \mathbb{Z}_{\langle 4\rangle}$, and truncating $7 \cdot 7 = 49$ by one bit gives $24$
-both when rounding down and when rounding to the nearest integer with ties down, but
-$24 \notin \mathbb{Z}_{\langle 4\rangle}$. Catrina and Saxena (§3.3) note that the output of a
-fixed-point multiplication overflows once $\bar a \bar b$ reaches $k + f$ bits. -/
+both when rounding down, $\lfloor 49 / 2 \rfloor$ (the integer division `7 * 7 / 2 ^ 1`), and
+when rounding to the nearest integer with ties down, $\lceil 49 / 2 - 1/2 \rceil$, but
+$24 \notin \mathbb{Z}_{\langle 4\rangle}$.
+
+Source: Catrina and Saxena, *Secure Computation with Fixed-Point Numbers*, §3.3, which notes that
+the output overflows once $\bar a \bar b$ reaches $k + f$ bits; the instance is not theirs. -/
 theorem trunc_mul_overflow_example :
-    (7 : ℤ) ∈ signedRange 4 ∧ truncDown 1 (7 * 7) = 24 ∧ truncNearest 1 (7 * 7) = 24 ∧
+    (7 : ℤ) ∈ signedRange 4 ∧ (7 * 7 : ℤ) / 2 ^ 1 = 24 ∧ truncNearest 1 (7 * 7) = 24 ∧
       (24 : ℤ) ∉ signedRange 4 := by
-  refine ⟨by decide, ?_, ?_, by decide⟩
-  · rw [truncDown, Int.floor_eq_iff]
-    norm_num
-  · rw [truncNearest, Int.ceil_eq_iff]
-    norm_num
+  refine ⟨by decide, by decide, ?_, by decide⟩
+  rw [truncNearest, Int.ceil_eq_iff]
+  norm_num
 
 /-- **Fixed-point ring encoding: SecureML's truncation rounds toward zero.** Let $z < 0$ with
 $-2^\ell \le 2z$, stored in $\mathbb{Z}_{2^\ell}$ as $2^\ell - |z|$: its two's-complement reading
@@ -359,8 +351,12 @@ $-2^\ell \le 2z$, stored in $\mathbb{Z}_{2^\ell}$ as $2^\ell - |z|$: its two's-c
 $(2^\ell - \lfloor |z| / 2^{\ell_D} \rfloor) \bmod 2^\ell$, reads as `Int.tdiv z (2 ^ ℓD)`, the
 quotient $z / 2^{\ell_D}$ rounded toward zero. The arithmetic right shift `BitVec.sshiftRight` of
 the stored $\ell$-bit word by $\ell_D$ bits reads as `z >>> ℓD`, the quotient rounded down, and
-the truncation exceeds it by $1$ unless $2^{\ell_D}$ divides $z$. Source: Mohassel and Zhang,
-*SecureML*, §IV-A, for the storage $2^\ell - |z|$ and the truncation formula. -/
+the truncation exceeds it by $1$ unless $2^{\ell_D}$ divides $z$.
+
+Source: Mohassel and Zhang, *SecureML: A System for Scalable Privacy-Preserving Machine Learning*,
+§IV-A, for the storage $2^\ell - |z|$ of a negative $z$ and its truncation
+$2^\ell - \lfloor |z| / 2^{\ell_D} \rfloor$; the comparisons with rounding toward zero and with the
+arithmetic right shift are not in the source. -/
 theorem secureML_trunc_neg {ℓ ℓD : ℕ} {z : ℤ} (hz : z < 0) (hzℓ : -(2 : ℤ) ^ ℓ ≤ 2 * z) :
     toSigned ℓ (2 ^ ℓ - z.natAbs) = z ∧
       toSigned ℓ ((2 ^ ℓ - z.natAbs / 2 ^ ℓD) % 2 ^ ℓ) = z.tdiv (2 ^ ℓD) ∧
