@@ -2,7 +2,7 @@
 
 Let $g \ge 1$ be an integer and $r \ge 2$ an even integer. Let $K$ be a number field, $A$ an
 [abelian variety](../../abelian-schemes/abelian-schemes-and-relative-poincare-families/abelian-scheme.md) of dimension $g$ over $K$, and $L$ an ample line bundle on
-$A$ that is [symmetric](../../../not-yet-classified/canonical-polarization-data/is-symmetric.md) and
+$A$ that is [symmetric](../../fake-elliptic-curves/canonical-polarization-data/is-symmetric.md) and
 defines a principal [polarization](../../polarization.md). For every embedding
 $\sigma \colon K \to \mathbb{C}$ let $\tau_\sigma$ be a [period matrix](../period-matrices.md) of
 $(A_\sigma, L_\sigma)$ in Siegel's fundamental domain $\mathfrak{F}_g$, and let $h_\Theta(A, L)$ be
@@ -41,7 +41,7 @@ height, and does not by itself bound the period term by the theta height.
 - [Period matrices of principally polarized complex abelian varieties](../period-matrices.md), for
   $\tau_\sigma$
 - [Theta height](../theta-height.md), for $h_\Theta(A, L)$
-- [Is Symmetric](../../../not-yet-classified/canonical-polarization-data/is-symmetric.md), for
+- [Is Symmetric](../../fake-elliptic-curves/canonical-polarization-data/is-symmetric.md), for
   symmetric line bundles
 - [Polarization](../../polarization.md), for principal polarizations
 - [Abelian scheme](../../abelian-schemes/abelian-schemes-and-relative-poincare-families/abelian-scheme.md), for abelian varieties over a field
