@@ -154,11 +154,11 @@ private theorem uniformProfile_weights (i : Fin 2) (b : Bool) :
   cases b <;> simp [uniformProfile]
 
 /-- **Matching pennies has no pure Nash equilibrium.** In `matchingPennies`, where the payoffs
-are `(1, -1)` when the two players' choices match and `(-1, 1)` when they differ, every pure
-profile `σ` gives some player `i` a side `t` that strictly raises `i`'s payoff when `i` alone
-switches to it. Hence no pure profile is a pure Nash equilibrium (`IsPureNash` of the costs
-`StrategicGame.cost`, the negated payoffs). Among the mixed profiles, which give each player
-a mixed strategy in `StdSimplex ℝ Bool`, there is exactly one mixed Nash equilibrium
+(player `0`'s first) are `(1, -1)` when the two players' choices match and `(-1, 1)` when they
+differ, every pure profile `σ` gives some player `i` a side `t` that strictly raises `i`'s payoff
+when `i` alone switches to it. Hence no pure profile is a pure Nash equilibrium (`IsPureNash` of
+the costs `StrategicGame.cost`, the negated payoffs). Among the mixed profiles, which give each
+player a mixed strategy in `StdSimplex ℝ Bool`, there is exactly one mixed Nash equilibrium
 (`MixedNashExistence.IsMixedNash`), and a mixed profile is one exactly when each player plays
 each side with probability `1 / 2`.
 
