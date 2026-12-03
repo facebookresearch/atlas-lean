@@ -20,8 +20,8 @@ For `N ≥ 1` and a cusp form `f ∈ S₂(Γ₀(N))` with `f ∣[2] W_N = ε f`,
 series `L(f, s) = ∑ aₙ n^{-s}` converges absolutely, and `Λ(f, s) = -ε Λ(f, 2 - s)` for every `s`
 (`CuspForm.mellin_functional_equation_of_fricke_eq_smul`).
 
-* The convergence comes from the strong FE-pair `CuspForm.frickeFEPair`
-  (`IsStrongFEPair.hasMellin`), rescaled by `√N`.
+* The convergence is `IsStrongFEPair.hasMellin` for Mathlib's strong FE-pair of `f`
+  (`CuspForm.isStrongFEPair`), whose first function is `t ↦ f(it)`.
 * Entireness and the functional equation are `CuspForm.differentiable_completedLFunction` and
   `CuspForm.completedLFunction_eq_neg_smul_two_sub_of_fricke_eq_smul`, through
   `CuspForm.completedLFunction_eq_mellin`.
@@ -51,20 +51,6 @@ private lemma lowerSL_mem (N m : ℕ) : lowerSL N m ∈ Gamma0 N := by
   simp [lowerSL]
 
 variable {N : ℕ} [NeZero N]
-
--- `t ↦ f(it)` has an absolutely convergent Mellin transform at every `s`.
-private lemma mellinConvergent_ofComplex_I_mul (f : CuspForm (Gamma0 N) 2) (s : ℂ) :
-    MellinConvergent (fun t : ℝ ↦ f (ofComplex (I * t))) s := by
-  have hN : 0 < √(N : ℝ) :=
-    Real.sqrt_pos.2 (by exact_mod_cast Nat.pos_of_ne_zero (NeZero.ne N))
-  have h := (MellinConvergent.comp_mul_left (f := (frickeFEPair N f).f) (s := s) hN).2
-    ((isStrongFEPair_frickeFEPair N f).hasMellin s).1
-  have heq : (fun t : ℝ ↦ (frickeFEPair N f).f (√(N : ℝ) * t)) =
-      fun t : ℝ ↦ f (ofComplex (I * t)) := by
-    funext t
-    change f (ofComplex (I * (((√(N : ℝ))⁻¹ * (√(N : ℝ) * t) : ℝ) : ℂ))) = _
-    rw [inv_mul_cancel_left₀ hN.ne']
-  rwa [heq] at h
 
 omit [NeZero N] in
 -- If `∑ ‖aₙ‖` converges, then `‖f(τ)‖ ≤ ∑ ‖aₙ‖` on the upper half-plane.
@@ -201,7 +187,7 @@ theorem mellin_functional_equation_of_fricke_eq_smul (f : CuspForm (Gamma0 N) 2)
       ∀ s : ℂ, (N : ℂ) ^ (s / 2) * mellin (fun t : ℝ ↦ f (ofComplex (I * t))) s =
         -ε * ((N : ℂ) ^ ((2 - s) / 2) *
           mellin (fun t : ℝ ↦ f (ofComplex (I * t))) (2 - s)) := by
-  refine ⟨mellinConvergent_ofComplex_I_mul f, ?_,
+  refine ⟨fun s ↦ ((CuspForm.isStrongFEPair (by norm_num : (0 : ℤ) < 2) f).hasMellin s).1, ?_,
     fun s hs ↦ mellin_eq_LSeries_of_LSeriesSummable f hs, fun s ↦ ?_⟩
   · have h := differentiable_completedLFunction N f
     rwa [funext (completedLFunction_eq_mellin N f)] at h
