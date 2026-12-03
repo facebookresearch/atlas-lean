@@ -47,15 +47,15 @@ example (h : HMM (Fin 2) Bool ℝ) (x : ℕ → Bool) (hx : x 0 = true) :
   rw [emitPathSum_zero]
   simp [forward, hx]
 
--- With all weights `1 / 2`, each of the eight paths `(z₀, z₁, 1)` has weight `1 / 64`, and three
--- of them use the transition `0 → 1` once (`(0, 0, 1)`, `(0, 1, 1)`, `(1, 0, 1)`): the path sum
--- is `3 / 64`, here from the recurrence.
+-- With all weights `1 / 2`, every path `(z₀, z₁, z₂)` has weight `1 / 64`. Of the four paths that
+-- end in state `1`, three use the transition `0 → 1` once (`(0, 0, 1)`, `(0, 1, 1)`, `(1, 0, 1)`)
+-- and `(1, 1, 1)` never: the path sum is `3 / 64`, here from the recurrence.
 example (x : ℕ → Bool) : transPathSum halfHMM x 0 1 2 1 = 3 / 64 := by
   simp only [transPathSum_succ, transPathSum_zero]
   simp [forward, halfHMM]
   norm_num
 
--- The same value from the definition, enumerating the paths.
+-- The same value from the definition, enumerating all eight paths of length three.
 example (x : ℕ → Bool) : transPathSum halfHMM x 0 1 2 1 = 3 / 64 := by
   rw [transPathSum, sum_snoc]
   simp only [sum_snoc (t := 0)]
