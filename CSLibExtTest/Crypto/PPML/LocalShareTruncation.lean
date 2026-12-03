@@ -14,8 +14,9 @@ import CSLibExt.Crypto.PPML.LocalShareTruncation
 # Examples of local share truncation
 
 At width four, with `ℓx = 2` and `ℓD = 1`: the worked example `x = 15`, `r = 5`; party one's
-reading of the share `0` as `2 ^ ℓ`; the residues `r` that fail at the two ends of the range of
-`x`, which all lie outside `[2 ^ ℓx, 2 ^ ℓ - 2 ^ ℓx)`; and no truncation at `ℓD = 0`.
+reading of the share `0` as `2 ^ ℓ`; the two branches of the target, which truncates the signed
+value toward zero; the residues `r` that fail at the two ends of the range of `x`, which all lie
+outside `[2 ^ ℓx, 2 ^ ℓ - 2 ^ ℓx)`; and no truncation at `ℓD = 0`.
 -/
 
 @[expose] public section
@@ -37,6 +38,12 @@ private theorem share_one_zero : truncShare₁ 4 1 (0 : ZMod (2 ^ 4)) = 0 := by
 private theorem target_branches :
     truncTarget 4 2 1 (4 : ZMod (2 ^ 4)) = 2 ∧ truncTarget 4 2 1 (12 : ZMod (2 ^ 4)) = 14 := by
   decide
+
+-- The target truncates the signed value toward zero: `12` represents `-4`, truncated to `-2`.
+private theorem target_signed : (12 : ZMod (2 ^ 4)).valMinAbs = -4 ∧
+    truncTarget 4 2 1 (12 : ZMod (2 ^ 4)) =
+      (((12 : ZMod (2 ^ 4)).valMinAbs.tdiv (2 ^ 1) : ℤ) : ZMod (2 ^ 4)) :=
+  ⟨by decide, truncTarget_eq_tdiv_valMinAbs (by norm_num) (Or.inr (by decide))⟩
 
 -- At `x = 4` the residues that fail are exactly those from `12 = 2 ^ ℓ - 2 ^ ℓx` on, and at
 -- `x = 12` exactly those below `4 = 2 ^ ℓx`: four each, within the bound `2 ^ (ℓx + 1) = 8`.

@@ -9,7 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import CSLibExt.Crypto.Protocols.SecretSharing.Additive
-public import Mathlib.Data.ZMod.Basic
+public import Mathlib.Data.ZMod.ValMinAbs
 
 /-!
 # Local truncation of two-party additive shares
@@ -32,7 +32,8 @@ The lemmas below need neither $\ell > \ell_x + 1$ nor $\ell_D \le \ell_x$;
 ## Main definitions
 
 * `truncShare₀`, `truncShare₁`: the two parties' local truncations.
-* `truncTarget`: the truncation of $x$, read as a signed number.
+* `truncTarget`: the truncation of $x$, read as a signed number; in the range of $x$ it truncates
+  the signed representative `ZMod.valMinAbs x` toward zero (`truncTarget_eq_tdiv_valMinAbs`).
 
 ## Main statement
 
@@ -94,6 +95,27 @@ variable {ℓ ℓx ℓD : ℕ}
 private theorem natCast_two_pow_sub {n : ℕ} (hn : n ≤ 2 ^ ℓ) :
     ((2 ^ ℓ - n : ℕ) : ZMod (2 ^ ℓ)) = -(n : ZMod (2 ^ ℓ)) := by
   rw [Nat.cast_sub hn, ZMod.natCast_self, zero_sub]
+
+-- In the range of `x`, the target truncates the signed representative `ZMod.valMinAbs x`, which
+-- lies in `(-2 ^ ℓ / 2, 2 ^ ℓ / 2]`, toward zero by `ℓD` bits.
+theorem truncTarget_eq_tdiv_valMinAbs (hℓ : ℓx + 1 < ℓ) {x : ZMod (2 ^ ℓ)}
+    (hx : x.val ≤ 2 ^ ℓx ∨ 2 ^ ℓ - 2 ^ ℓx ≤ x.val) :
+    truncTarget ℓ ℓx ℓD x = ((x.valMinAbs.tdiv (2 ^ ℓD) : ℤ) : ZMod (2 ^ ℓ)) := by
+  have h4 : 2 ^ ℓx * 4 ≤ 2 ^ ℓ :=
+    calc 2 ^ ℓx * 4 = 2 ^ (ℓx + 2) := by ring
+      _ ≤ 2 ^ ℓ := Nat.pow_le_pow_right (by norm_num) (by omega)
+  have hxlt : x.val < 2 ^ ℓ := ZMod.val_lt x
+  rw [ZMod.valMinAbs_def_pos, truncTarget]
+  by_cases h : x.val ≤ 2 ^ ℓx
+  · rw [ite_eq_left h, ite_eq_left (by omega : x.val ≤ 2 ^ ℓ / 2), Int.natCast_tdiv_eq_ediv]
+    norm_cast
+  · have hneg : (x.val : ℤ) - ((2 ^ ℓ : ℕ) : ℤ) = -((2 ^ ℓ - x.val : ℕ) : ℤ) := by
+      rw [Nat.cast_sub hxlt.le]
+      ring
+    rw [ite_eq_right h, ite_eq_right (by omega : ¬x.val ≤ 2 ^ ℓ / 2), hneg, Int.neg_tdiv,
+      Int.natCast_tdiv_eq_ediv, natCast_two_pow_sub ((Nat.div_le_self _ _).trans (Nat.sub_le _ _))]
+    norm_cast
+    rw [Int.cast_neg, Int.cast_natCast]
 
 -- Party one truncates `-r` to `-⌊r / 2 ^ ℓD⌋`, for every `r`, including `r = 0`.
 theorem truncShare₁_neg (r : ZMod (2 ^ ℓ)) :
