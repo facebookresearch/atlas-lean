@@ -33,9 +33,10 @@ and a scalar nonvanishing criterion from a divergent reciprocal integral.
 * `le_of_drift`, `abs_le_of_drift`: if `d' ≤ h` wherever `d ≥ 0` (and `-d' ≤ h` wherever
   `d ≤ 0` for the two-sided form), with `H' = h`, `H(0) = 0` and `H ≥ 0`, then
   `d(t) ≤ |d(0)| + H(t)` (resp. `|d(t)| ≤ …`).
-* `ne_zero_of_lintegral_one_div_eq_top`: a positive scalar trajectory cannot reach zero
-  on a compact interval if its derivative is bounded below by `-K * a(y)` and `1/a` has
-  divergent integral at zero.
+* `ne_zero_of_lintegral_one_div_eq_top`: if `a` is positive and continuous on `(0, ∞)` and
+  `1/a` has divergent integral at zero, and `y` is continuous on `[s, T]` and positive on
+  `[s, T)`, with derivative `a (y r) * g` for some `g ≥ -K` at every `r ∈ (s, T)`, then
+  `y T ≠ 0`.
 
 ## References
 
