@@ -18,8 +18,10 @@ figures; witnesses that the hypotheses of every clause of
 `replicator_dynamics_of_self_restraint` are satisfiable: an interior asymptotically stable rest
 point `x̂_0 = 28/55` with the declaration lowering it to `x̂_1 = 26/95`, a bistable case with
 the unstable interior rest point `1/2`, and the degenerate case `η c = σ_ι ζ₁`; the criterion
-of the declaration failing outside the interior regime; the comparative statics; and the
-source's form of the declaration's effect and of the statics in `σ` and `ρ`.
+of the declaration failing outside the interior regime; the comparative statics; the source's
+form of the declaration's effect and of the statics in `σ` and `ρ`; and, with `ζ₀ < ζ₁`, an
+interior stable case in which the declaration raises the share and the derivatives in `σ` and `ρ`
+are positive.
 -/
 
 open Set MathlibExt.Dynamics.EquilibriumStability
