@@ -220,6 +220,24 @@ class SafeMathMarkdown(unittest.TestCase):
         with unittest.mock.patch.object(wiki, "site_refuses", return_value=True):
             self.assertEqual(wiki.safe_math_markdown("x {y}"), "x {y}")
 
+    def test_a_long_docstring_is_read_in_time(self) -> None:
+        # Deep indentation or many quote markers before no fence, and runs of marks nothing closes, are read in time
+        # linear in their length (or close to it), not in every way of splitting them.
+        import time
+        for text in (" " * 40 + "a diagram {x}", "> " * 40 + "a quote {x}", "\t1. " * 40 + "{x}",
+                     "{x}\n" + "    " * 20 + "code\n" * 2000, "`" * 20000 + " {x}", "<!--" * 5000 + " {x}",
+                     "\\begin{x}" * 5000 + " {y}", "$$a " * 5000 + "{x}", "```\n" * 5000 + "{x}",
+                     "".join("`" * (i % 7 + 1) + "a " for i in range(5000)) + "{x}"):
+            started = time.monotonic()
+            wiki.escaped_markdown(text)
+            wiki.kept_markdown(text)
+            self.assertLess(time.monotonic() - started, 2, text[:40])
+
+    def test_a_code_span_closes_at_a_run_of_its_own_length(self) -> None:
+        self.assertEqual(wiki.escaped_markdown("see ``a`b`` and {x}"), "see ``a`b`` and \\{x\\}")
+        # A run that none closes is text, and does not take a shorter run as its end.
+        self.assertEqual(wiki.escaped_markdown("``a` b_{x}"), "``a` b\\_\\{x\\}")
+
     def test_what_the_site_shows_or_follows_as_written_stays(self) -> None:
         # Links' destinations, reference definitions and URLs, which the site follows, and code in any block, which it
         # shows as typed.

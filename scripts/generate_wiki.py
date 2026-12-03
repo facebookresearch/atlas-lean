@@ -19,6 +19,7 @@ and adds pages for new declarations, and nothing here writes a file.
 
 from __future__ import annotations
 
+import functools
 import json
 import re
 import sys
@@ -242,7 +243,7 @@ def safe_math_markdown(text: str, heading: bool = False) -> str:
 # character reference. A text with none of them is not checked.
 MAYBE_REFUSED = re.compile(r"[{}]|<[A-Za-z/!?]|&#?[A-Za-z0-9]+;")
 # A code span, which the site shows as typed.
-CODE_SPAN = re.compile(r"(`+)(?:(?!\1).)+?\1", re.S)
+CODE_SPAN = re.compile(r"(?<!`)(`+)(?!`).+?(?<!`)\1(?!`)", re.S)
 
 
 def publishable(text: str, heading: bool = False) -> str:
@@ -315,16 +316,17 @@ def not_a_link(text: str) -> str:
 # The lines markdown_spans leaves as they are: a fence's lines, wherever it opens (after any indentation, quote or list
 # marker, as pymdownx.superfences opens fences), a line of indented code after a blank line, and a link reference
 # definition, whose destination is a URL. More is left as written than the renderer would leave, never less.
-_FENCE_LINE = re.compile(r"^(?:[ \t]*(?:>|[-+*]|\d{1,9}[.)])?)*[ \t]*(`{3,}|~{3,})")
+# Each repetition takes a marker, so a line of spaces is matched in linear time, not in every way of splitting it.
+_FENCE_LINE = re.compile(r"^(?:[ \t]*(?:>|[-+*]|\d{1,9}[.)]))*[ \t]*(`{3,}|~{3,})")
 _INDENTED_LINE = re.compile(r"^(?: {4}|\t)")
 _REFERENCE_LINE = re.compile(r"^ {0,3}\[[^\]\n]+\]:[ \t]*\S")
 # Display math, whole, before any line of it is read as code: $$...$$, \[...\] and a LaTeX environment.
 _DISPLAY = re.compile(r"(?<!\\)\$\$|\\\[|\\begin\{([A-Za-z]+\*?)\}")
 # Within a line, before the formulas: a code span, an HTML comment and an autolink (to a URL or an address), which
-# the site shows as written; after them, in what is left, a bare URL and a link's destination when it is one
-# (LINK_TARGET), with any title, which the site follows as written.
-_LITERAL = re.compile(
-    r"(`+)(?:(?!\1).)+?\1|<!--.*?-->|<[A-Za-z][A-Za-z0-9+.-]{1,31}:[^\s<>]*>|<[^\s<>@]+@[^\s<>@]+>", re.S)
+# the site shows as written (inline_literals); after them, in what is left, a bare URL and a link's destination when
+# it is one (LINK_TARGET), with any title, which the site follows as written.
+_LITERAL_START = re.compile(r"`+|<")
+_AUTOLINK = re.compile(r"<[A-Za-z][A-Za-z0-9+.-]{1,31}:[^\s<>]*>|<[^\s<>@]+@[^\s<>@]+>")
 _ADDRESS = re.compile(
     r"(?<![\w/])(?:https?|ftp)://[^\s<>\"'`]+"
     r"|(?<=\])\((?P<destination>[^()\s]*(?:\([^()\s]*\)[^()\s]*)*)(?:[ \t]+(?:\"[^\"\n]*\"|'[^'\n]*'))?\)")
@@ -369,21 +371,19 @@ def markdown_spans(text: str) -> list[tuple[str, str]]:
 
     display = []
     for start, stop in list(free(taken)):
-        at = start
+        at, environments, unclosed = start, {}, set()
         while (opened := _DISPLAY.search(text, at, stop)) is not None:
             end = None
-            if opened.group(1):
-                tags = re.compile(r"\\(begin|end)\{" + re.escape(opened.group(1)) + r"\}")
-                depth = 0
-                for tag in tags.finditer(text, opened.start(), stop):
-                    depth += 1 if tag.group(1) == "begin" else -1
-                    if depth == 0:
-                        end = tag.end()
-                        break
-            else:
+            if name := opened.group(1):
+                if name not in environments:
+                    environments[name] = environment_ends(text, name, start, stop)
+                end = environments[name].get(opened.start())
+            elif opened.group() not in unclosed:
                 close = re.compile(r"(?<!\\)\$\$" if opened.group() == "$$" else r"\\\]")
-                if (shut := close.search(text, opened.end(), stop)) is not None \
-                        and not _BLANK_LINE.search(text, opened.end(), shut.start()):
+                if (shut := close.search(text, opened.end(), stop)) is None:
+                    # No later opening of its kind closes either.
+                    unclosed.add(opened.group())
+                elif not _BLANK_LINE.search(text, opened.end(), shut.start()):
                     end = shut.end()
             if end is None:
                 at = opened.end()
@@ -392,9 +392,12 @@ def markdown_spans(text: str) -> list[tuple[str, str]]:
             at = end
     taken += display
     blank, code = True, False
-    spans = sorted(taken)
+    spans, covering = sorted(taken), 0
     for line, start, end in zip(lines, starts, starts[1:]):
-        inside = any(s < end and start < e for s, e, _ in spans)
+        # The spans are apart and in order: the first that ends after the line starts is the only one it may meet.
+        while covering < len(spans) and spans[covering][1] <= start:
+            covering += 1
+        inside = covering < len(spans) and spans[covering][0] < end
         if not inside and line.strip() and _INDENTED_LINE.match(line) and (blank or code):
             taken.append((start, end, "literal"))
             code = True
@@ -405,9 +408,7 @@ def markdown_spans(text: str) -> list[tuple[str, str]]:
             code = False
         blank = not line.strip()
     for start, stop in list(free(taken)):
-        for found in _LITERAL.finditer(text, start, stop):
-            if not _BLANK_LINE.search(found.group()):
-                taken.append((found.start(), found.end(), "literal"))
+        taken += [(begin, end, "literal") for begin, end in inline_literals(text, start, stop)]
     for start, stop in list(free(taken)):
         at = start
         while (formula := _FORMULA.search(text, at, stop)) is not None:
@@ -437,6 +438,51 @@ def markdown_spans(text: str) -> list[tuple[str, str]]:
         else:
             parts.append(("prose", text[at:]))
     return parts
+
+
+def environment_ends(text: str, name: str, start: int, stop: int) -> dict[int, int]:
+    """Where each LaTeX environment *name* that opens in text[start:stop] ends, environments of its name nested in it
+    included, by where it opens; an environment that does not end there is absent. Its tags are paired once, on a
+    stack, so the cost is that of reading them."""
+    ends, opened = {}, []
+    for tag in re.finditer(r"\\(begin|end)\{" + re.escape(name) + r"\}", text[start:stop]):
+        if tag.group(1) == "begin":
+            opened.append(start + tag.start())
+        elif opened:
+            ends[opened.pop()] = start + tag.end()
+    return ends
+
+
+@functools.cache
+def code_closer(length: int) -> re.Pattern[str]:
+    """The rest of a code span opened by a run of *length* backticks: some text, then a run of exactly that length."""
+    return re.compile(r".+?(?<!`)`{%d}(?!`)" % length, re.S)
+
+
+def inline_literals(text: str, start: int, stop: int) -> list[tuple[int, int]]:
+    """The code spans, HTML comments and autolinks in text[start:stop], as the site's Markdown reads them, none across
+    a blank line: a code span opens at a run of backticks and closes at the next run of the same length (a run that
+    none closes is text), and a comment closes at the first `-->`. In linear time but for code spans, whose runs that
+    nothing closes have lengths all different."""
+    found, at = [], start
+    last_close = text.rfind("-->", start, stop)
+    while (mark := _LITERAL_START.search(text, at, stop)) is not None:
+        begin, end = mark.start(), None
+        if text[begin] == "`":
+            if (span := code_closer(len(mark.group())).match(text, mark.end(), stop)) is None:
+                at = mark.end()
+                continue
+            end = span.end()
+        elif text.startswith("<!--", begin) and begin + 4 <= last_close:
+            end = text.index("-->", begin + 4, stop) + 3
+        elif autolink := _AUTOLINK.match(text, begin, stop):
+            end = autolink.end()
+        if end is None or _BLANK_LINE.search(text, begin, end):
+            at = mark.end() if text[begin] == "`" else begin + 1
+            continue
+        found.append((begin, end))
+        at = end
+    return found
 
 
 def plain_prose(text: str, left: str | None = "", right: str | None = "") -> str:
