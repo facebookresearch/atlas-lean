@@ -414,12 +414,12 @@ private theorem choose_strictAntiOn (hk : 1 ≤ k) (hkl : k ≤ l) :
 
 end Proofs
 
-/-- **Mismatch-profile formula for the gapped k-mer kernel.** Let `α` be a finite alphabet with
-`b` letters, `l` a word length and `k` a number of informative positions; let `K = gkmKernel l k`
-be the gkm-kernel and `f(S) = gkmFeature l k S` the feature vector of a sequence `S`; and for
-sequences `S₁, S₂` let `uᵢ = lmer l S₁ i` (`i < n₁ = |S₁| + 1 - l`) and `vⱼ = lmer l S₂ j`
-(`j < n₂ = |S₂| + 1 - l`) be their windows. The number of mismatches of two `l`-mers is their
-Hamming distance. Then:
+/-- **Mismatch-profile formula and properties of the gapped k-mer kernel.** Let `α` be a finite
+alphabet with `b` letters, `l` a word length and `k` a number of informative positions; let
+`K = gkmKernel l k` be the gkm-kernel and `f(S) = gkmFeature l k S` the feature vector of a
+sequence `S`; and for sequences `S₁, S₂` let `uᵢ = lmer l S₁ i` (`i < n₁ = |S₁| + 1 - l`) and
+`vⱼ = lmer l S₂ j` (`j < n₂ = |S₂| + 1 - l`) be their windows. The number of mismatches of two
+`l`-mers is their Hamming distance. Then:
 
 1. there are `C(l, k) b^k` gapped `k`-mers;
 2. `0 ≤ K(S₁, S₂) ≤ 1` for all sequences `S₁, S₂`;
