@@ -141,8 +141,9 @@ theorem intervalQuotientFunctorMapIso_naturality_coefficient
       congrArg (fun q => q ≫ eV.hom) hγ.symm
     _ = _ := Category.assoc _ _ _
 
-/-- Applying U to a quotient sequence and comparing its three interval objects gives
-an isomorphism with the quotient sequence of the mapped diagram. -/
+/-- If U preserves zero morphisms, kernels and cokernels, applying U to a quotient
+sequence and comparing its three interval objects gives an isomorphism with the quotient
+sequence of the mapped diagram. -/
 def intervalQuotientSequenceMapFunctorIso (F : ι ⥤ C) (S : ComposableArrows ι 2) :
     (intervalQuotientSequence F S).map U ≅ intervalQuotientSequence (F ⋙ U) S := by
   let A := (intervalQuotientSequence F S).map U
@@ -196,10 +197,13 @@ attribute [local instance] Functor.PreservesHomology.preservesCokernel
 /-- The mapped-complex functor of an additive homology-preserving coefficient functor
 preserves homology. Its finite-limit/colimit dictionaries come from the existing native
 consequences of the original preservation hypothesis. -/
-instance mapComplex_preservesHomology :
-    (U.mapHomologicalComplex (ComplexShape.up ℤ)).PreservesHomology := by
-  let : PreservesFiniteLimits U := Functor.preservesFiniteLimits_of_preservesHomology U
-  let : PreservesFiniteColimits U := Functor.preservesFiniteColimits_of_preservesHomology U
+instance _root_.CategoryTheory.Functor.preservesHomology_mapHomologicalComplex
+    {J : Type*} (c : ComplexShape J) :
+    (U.mapHomologicalComplex c).PreservesHomology := by
+  letI instFiniteLimitsCoefficient : PreservesFiniteLimits U :=
+    Functor.preservesFiniteLimits_of_preservesHomology U
+  letI instFiniteColimitsCoefficient : PreservesFiniteColimits U :=
+    Functor.preservesFiniteColimits_of_preservesHomology U
   infer_instance
 
 /-- An additive homology-preserving functor maps a monomorphic cochain diagram to a
@@ -213,8 +217,9 @@ theorem mapMonicComplexDiagram_mono (F : ι ⥤ CochainComplex C ℤ)
   change Mono ((U.mapHomologicalComplex (ComplexShape.up ℤ)).map (F.map f))
   infer_instance
 
-/-- Mapping the interval complex of a cochain diagram by U is canonically isomorphic
-to the interval complex formed after mapping the diagram. -/
+/-- If U is additive and preserves homology, mapping an interval complex of a cochain
+diagram by U is canonically isomorphic to the interval complex of the mapped diagram.
+The preserved cokernel supplies this comparison; additivity alone does not. -/
 def intervalComplexMapFunctorIso (F : ι ⥤ CochainComplex C ℤ)
     (S : ComposableArrows ι 1) :
     (U.mapHomologicalComplex (ComplexShape.up ℤ)).obj
@@ -223,9 +228,10 @@ def intervalComplexMapFunctorIso (F : ι ⥤ CochainComplex C ℤ)
         (F ⋙ U.mapHomologicalComplex (ComplexShape.up ℤ))).obj S :=
   (intervalQuotientFunctorMapIso (U.mapHomologicalComplex (ComplexShape.up ℤ)) F).app S
 
-/-- The degree-n interval cohomology comparison first compares homology after U with
-U of homology, then compares the actual mapped quotient complex with the mapped
-diagram's quotient. It is natural in every interval arrow. -/
+/-- For an additive functor U preserving homology, the degree-n interval comparison
+first compares homology after U with U of homology, then compares the actual mapped
+quotient complex with the mapped diagram's quotient. It is natural in every interval
+arrow. Preservation of the quotient and of cohomology is essential. -/
 def intervalHomologyMapFunctorIso (F : ι ⥤ CochainComplex C ℤ) (n : ℤ) :
     (intervalQuotientFunctor F ⋙
         HomologicalComplex.homologyFunctor C (ComplexShape.up ℤ) n) ⋙ U ≅
@@ -248,7 +254,7 @@ theorem intervalHomologyMapFunctorIso_hom_app (F : ι ⥤ CochainComplex C ℤ)
           ((intervalQuotientFunctor F).obj S) ≫
         HomologicalComplex.homologyMap (intervalComplexMapFunctorIso U F S).hom n := by
   dsimp [intervalHomologyMapFunctorIso, intervalComplexMapFunctorIso]
-  simp only [Category.id_comp, Category.comp_id]
+  simp only [Category.id_comp]
 
 /-- The inverse interval comparison is homology of the inverse quotient comparison,
 followed by the preserved-homology map. -/
@@ -259,7 +265,7 @@ theorem intervalHomologyMapFunctorIso_inv_app (F : ι ⥤ CochainComplex C ℤ)
         (HomologicalComplex.mapHomologyFunctorIso (c := ComplexShape.up ℤ) n U).hom.app
           ((intervalQuotientFunctor F).obj S) := by
   dsimp [intervalHomologyMapFunctorIso, intervalComplexMapFunctorIso]
-  simp only [Category.id_comp, Category.comp_id]
+  simp only [Category.comp_id]
 
 /-- The coefficient homology comparison is natural in an actual transformation of
 cochain diagrams, even before imposing monicity. Its two sides use the quotient map
@@ -382,16 +388,18 @@ theorem intervalHomologyMapFunctorIso_δ (F : ι ⥤ CochainComplex C ℤ)
           ((functorArrows ι 1 2 2).obj S) ≫
         (intervalQuotientSequence_shortExact
           (F ⋙ U.mapHomologicalComplex (ComplexShape.up ℤ))
-          (fun {i j} f => mapMonicComplexDiagram_mono U F hF f) S).δ n₀ n₁ hn := by
-  let : PreservesFiniteLimits U := Functor.preservesFiniteLimits_of_preservesHomology U
-  let : PreservesFiniteColimits U := Functor.preservesFiniteColimits_of_preservesHomology U
+          (fun f => mapMonicComplexDiagram_mono U F hF f) S).δ n₀ n₁ hn := by
+  letI instFiniteLimitsCoefficient : PreservesFiniteLimits U :=
+    Functor.preservesFiniteLimits_of_preservesHomology U
+  letI instFiniteColimitsCoefficient : PreservesFiniteColimits U :=
+    Functor.preservesFiniteColimits_of_preservesHomology U
   let UF := U.mapHomologicalComplex (ComplexShape.up ℤ)
   let A := intervalQuotientSequence F S
   let B := intervalQuotientSequence (F ⋙ UF) S
   let hS : A.ShortExact := intervalQuotientSequence_shortExact F hF S
   let hSU : (A.map UF).ShortExact := hS.map_of_exact UF
   let hT : B.ShortExact := intervalQuotientSequence_shortExact (F ⋙ UF)
-    (fun {i j} f => mapMonicComplexDiagram_mono U F hF f) S
+    (fun f => mapMonicComplexDiagram_mono U F hF f) S
   let e : A.map UF ≅ B := intervalQuotientSequenceMapFunctorIso UF F S
   have hrel : (ComplexShape.up ℤ).Rel n₀ n₁ := by change n₀ + 1 = n₁; exact hn
   let dS : A.X₃.homology n₀ ⟶ A.X₁.homology n₁ := hS.δ n₀ n₁ hrel
@@ -443,7 +451,7 @@ def ofMonicComplexDiagramMapFunctorIso (F : ι ⥤ CochainComplex C ℤ)
     (hF : ∀ {i j : ι} (f : i ⟶ j), Mono (F.map f)) :
     (ofMonicComplexDiagram F hF).mapFunctor U ≅
       ofMonicComplexDiagram (F ⋙ U.mapHomologicalComplex (ComplexShape.up ℤ))
-        (fun {i j} f => mapMonicComplexDiagram_mono U F hF f) where
+        (fun f => mapMonicComplexDiagram_mono U F hF f) where
   hom :=
     { hom n := (intervalHomologyMapFunctorIso U F n).hom
       comm := by
@@ -456,7 +464,7 @@ def ofMonicComplexDiagramMapFunctorIso (F : ι ⥤ CochainComplex C ℤ)
         let X := ofMonicComplexDiagram F hF
         let Y := ofMonicComplexDiagram
           (F ⋙ U.mapHomologicalComplex (ComplexShape.up ℤ))
-          (fun {i j} f => mapMonicComplexDiagram_mono U F hF f)
+          (fun f => mapMonicComplexDiagram_mono U F hF f)
         let e₀ : U.obj ((X.H n₀).obj (mk₁ g)) ≅ (Y.H n₀).obj (mk₁ g) :=
           (intervalHomologyMapFunctorIso U F n₀).app (mk₁ g)
         let e₁ : U.obj ((X.H n₁).obj (mk₁ f)) ≅ (Y.H n₁).obj (mk₁ f) :=
@@ -509,8 +517,8 @@ theorem ofMonicComplexDiagramMapFunctorIso_naturality
         (ofMonicComplexDiagramMapFunctorIso U G hG).hom =
       (ofMonicComplexDiagramMapFunctorIso U F hF).hom ≫
         ofMonicComplexDiagramMap
-          (fun {i j} f => mapMonicComplexDiagram_mono U F hF f)
-          (fun {i j} f => mapMonicComplexDiagram_mono U G hG f)
+          (fun f => mapMonicComplexDiagram_mono U F hF f)
+          (fun f => mapMonicComplexDiagram_mono U G hG f)
           (Functor.whiskerRight η (U.mapHomologicalComplex (ComplexShape.up ℤ))) := by
   apply Hom.ext
   funext n
@@ -531,12 +539,12 @@ theorem ofMonicComplexDiagramMapFunctorIso_naturality_coefficient
     {V : C ⥤ D} [V.Additive] [V.PreservesHomology] (γ : U ⟶ V)
     (F : ι ⥤ CochainComplex C ℤ)
     (hF : ∀ {i j : ι} (f : i ⟶ j), Mono (F.map f)) :
-    (γ.mapSpectralObject ι).app (ofMonicComplexDiagram F hF) ≫
+    (γ.coefficientChangeSpectralObject ι).app (ofMonicComplexDiagram F hF) ≫
         (ofMonicComplexDiagramMapFunctorIso V F hF).hom =
       (ofMonicComplexDiagramMapFunctorIso U F hF).hom ≫
         ofMonicComplexDiagramMap
-          (fun {i j} f => mapMonicComplexDiagram_mono U F hF f)
-          (fun {i j} f => mapMonicComplexDiagram_mono V F hF f)
+          (fun f => mapMonicComplexDiagram_mono U F hF f)
+          (fun f => mapMonicComplexDiagram_mono V F hF f)
           (Functor.whiskerLeft F (NatTrans.mapHomologicalComplex γ (ComplexShape.up ℤ))) := by
   apply Hom.ext
   funext n

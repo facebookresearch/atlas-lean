@@ -12,19 +12,23 @@ public import Mathlib.Algebra.Homology.HomologicalComplexAbelian
 public import Mathlib.Algebra.Homology.HomologySequence
 public import Mathlib.Algebra.Homology.HomologySequenceLemmas
 public import Mathlib.Algebra.Homology.SpectralObject.Basic
-public import Mathlib.CategoryTheory.Abelian.Refinements
+public import MathlibExt.CategoryTheory.Abelian.DiagramLemmas.CokernelCompShortExact
 public import Mathlib.CategoryTheory.ComposableArrows.One
 public import Mathlib.Order.WithBotTop
 
 /-!
 # Interval quotients of monomorphic complex diagrams
 
-For composable monomorphisms `A → B → D` in an abelian category, the quotients form the short
-exact sequence `B/A → D/A → D/B`. Its maps are the canonical cokernel maps. The proof uses
-epimorphism refinements, so the objects of the category need not be projective.
+For composable morphisms `f : A → B` and `g : B → D` in an abelian category, with `g`
+monic, the cokernels form the short exact sequence
+`cokernel f → cokernel (f ≫ g) → cokernel g`. Its maps and exactness come from
+Mathlib's kernel/cokernel composition sequence. No monicity of `f` or projectivity is needed.
 
 This quotient sequence supplies the interval short exact sequences of a monomorphic diagram
 of cochain complexes. Their cohomology boundaries give the spectral-object connecting maps.
+`FilteredComplexMappingCone` compares this quotient representation with Mathlib's canonical
+mapping-cone spectral object precomposed with the diagram. The interval comparisons are
+cone-to-cokernel quasi-isomorphisms and retain the native connecting-map sign.
 -/
 
 @[expose] public section
@@ -39,88 +43,10 @@ namespace CategoryTheory.Abelian
 
 variable {C : Type u} [Category.{v} C] [Abelian C]
 
-/-- For composable maps `f : A → B`, `g : B → D` in an abelian category, the canonical
-quotient sequence has objects `cokernel f`, `cokernel (f ≫ g)` and `cokernel g`. Its first
-map is induced by `g`, and its second by the identity of `D`. -/
-def cokernelCompositionSequence {A B D : C} (f : A ⟶ B) (g : B ⟶ D) : ShortComplex C :=
-  ShortComplex.mk
-    (cokernel.map f (f ≫ g) (𝟙 A) g (by simp only [Category.id_comp]))
-    (cokernel.map (f ≫ g) g f (𝟙 D) (by simp only [Category.comp_id])) (by
-      apply (cancel_epi (cokernel.π f)).1
-      simp only [Category.assoc, cokernel.map, cokernel.π_desc_assoc, cokernel.π_desc,
-        Category.id_comp, cokernel.condition, comp_zero])
-
-/-- For composable monomorphisms `f : A → B` and `g : B → D` in an abelian category, the
-canonical sequence `cokernel f → cokernel (f ≫ g) → cokernel g` is short exact. It is the
-quotient sequence `B/A → D/A → D/B`, with no projectivity hypothesis on any object. -/
-theorem cokernelCompositionSequence_shortExact {A B D : C}
-    (f : A ⟶ B) (g : B ⟶ D) [Mono f] [Mono g] :
-    (cokernelCompositionSequence f g).ShortExact := by
-  let u : cokernel f ⟶ cokernel (f ≫ g) :=
-    cokernel.map f (f ≫ g) (𝟙 A) g (by simp only [Category.id_comp])
-  let v : cokernel (f ≫ g) ⟶ cokernel g :=
-    cokernel.map (f ≫ g) g f (𝟙 D) (by simp only [Category.comp_id])
-  have huπ : cokernel.π f ≫ u = g ≫ cokernel.π (f ≫ g) := by
-    simp only [u, cokernel.map, cokernel.π_desc]
-  have hvπ : cokernel.π (f ≫ g) ≫ v = cokernel.π g := by
-    simp only [v, cokernel.map, cokernel.π_desc, Category.id_comp]
-  have hu : Mono u := by
-    apply Preadditive.mono_of_cancel_zero
-    intro T x hx
-    obtain ⟨T', π, hπ, y, hy⟩ :=
-      surjective_up_to_refinements_of_epi (cokernel.π f) x
-    let _ : Epi π := hπ
-    have hkill : (y ≫ g) ≫ cokernel.π (f ≫ g) = 0 := by
-      calc
-        _ = y ≫ (g ≫ cokernel.π (f ≫ g)) := Category.assoc _ _ _
-        _ = y ≫ (cokernel.π f ≫ u) := congrArg (fun q => y ≫ q) huπ.symm
-        _ = (y ≫ cokernel.π f) ≫ u := (Category.assoc _ _ _).symm
-        _ = (π ≫ x) ≫ u := congrArg (fun q => q ≫ u) hy.symm
-        _ = π ≫ (x ≫ u) := Category.assoc _ _ _
-        _ = 0 := by rw [hx, comp_zero]
-    let z : T' ⟶ A := Abelian.monoLift (f ≫ g) (y ≫ g) hkill
-    have hz : z ≫ f = y := by
-      apply (cancel_mono g).1
-      simpa only [z, Category.assoc] using
-        Abelian.monoLift_comp (f ≫ g) (y ≫ g) hkill
-    have hyzero : y ≫ cokernel.π f = 0 := by
-      calc
-        _ = (z ≫ f) ≫ cokernel.π f := congrArg (fun q => q ≫ cokernel.π f) hz.symm
-        _ = z ≫ (f ≫ cokernel.π f) := Category.assoc _ _ _
-        _ = 0 := by rw [cokernel.condition, comp_zero]
-    apply (cancel_epi π).1
-    simpa only [comp_zero] using hy.trans hyzero
-  have hv : Epi v := epi_of_epi_fac hvπ
-  have hExact : (cokernelCompositionSequence f g).Exact := by
-    apply ((cokernelCompositionSequence f g).exact_iff_exact_up_to_refinements).2
-    intro T x hx
-    change x ≫ v = 0 at hx
-    obtain ⟨T', π, hπ, y, hy⟩ :=
-      surjective_up_to_refinements_of_epi (cokernel.π (f ≫ g)) x
-    let _ : Epi π := hπ
-    have hkill : y ≫ cokernel.π g = 0 := by
-      calc
-        _ = y ≫ (cokernel.π (f ≫ g) ≫ v) := congrArg (fun q => y ≫ q) hvπ.symm
-        _ = (y ≫ cokernel.π (f ≫ g)) ≫ v := (Category.assoc _ _ _).symm
-        _ = (π ≫ x) ≫ v := congrArg (fun q => q ≫ v) hy.symm
-        _ = π ≫ (x ≫ v) := Category.assoc _ _ _
-        _ = 0 := by rw [hx, comp_zero]
-    let z : T' ⟶ B := Abelian.monoLift g y hkill
-    refine ⟨T', π, hπ, z ≫ cokernel.π f, ?_⟩
-    change π ≫ x = (z ≫ cokernel.π f) ≫ u
-    calc
-      _ = y ≫ cokernel.π (f ≫ g) := hy
-      _ = (z ≫ g) ≫ cokernel.π (f ≫ g) :=
-        congrArg (fun q => q ≫ cokernel.π (f ≫ g))
-          (Abelian.monoLift_comp g y hkill).symm
-      _ = z ≫ (g ≫ cokernel.π (f ≫ g)) := Category.assoc _ _ _
-      _ = z ≫ (cokernel.π f ≫ u) := congrArg (fun q => z ≫ q) huπ.symm
-      _ = _ := (Category.assoc _ _ _).symm
-  exact ShortComplex.ShortExact.mk' hExact hu hv
-
 /-- For a commutative triangle `f ≫ g = h`, the quotient maps give
 `cokernel f → cokernel h → cokernel g`. The middle object is the cokernel of the specified
-third arrow, so this construction is compatible with functors preserving composition. -/
+third arrow, accommodating the equality `F.map (f ≫ g) = F.map f ≫ F.map g`.
+Preservation of composition explains that equality; it does not by itself preserve the quotient. -/
 def cokernelTriangleSequence {A B D : C} (f : A ⟶ B) (g : B ⟶ D) (h : A ⟶ D)
     (w : f ≫ g = h) : ShortComplex C :=
   ShortComplex.mk
@@ -130,25 +56,13 @@ def cokernelTriangleSequence {A B D : C} (f : A ⟶ B) (g : B ⟶ D) (h : A ⟶ 
       simp only [Category.assoc, cokernel.map, cokernel.π_desc_assoc, cokernel.π_desc,
         Category.id_comp, cokernel.condition, comp_zero])
 
-/-- A commutative triangle of monomorphisms gives the short exact sequence of its three
-quotients. Only the two composable arrows are assumed monic; the third equals their composite. -/
+/-- A commutative triangle `f ≫ g = h` with `g` monic gives the short exact sequence
+of the three cokernels. Neither `f` nor the specified composite is assumed monic. -/
 theorem cokernelTriangleSequence_shortExact {A B D : C}
-    (f : A ⟶ B) (g : B ⟶ D) (h : A ⟶ D) (w : f ≫ g = h) [Mono f] [Mono g] :
+    (f : A ⟶ B) (g : B ⟶ D) (h : A ⟶ D) (w : f ≫ g = h) [Mono g] :
     (cokernelTriangleSequence f g h w).ShortExact := by
-  let e : cokernel (f ≫ g) ≅ cokernel h :=
-    cokernel.mapIso (f ≫ g) h (Iso.refl A) (Iso.refl D)
-      (by simpa only [Iso.refl_hom, Category.id_comp, Category.comp_id] using w)
-  let q : cokernelCompositionSequence f g ≅ cokernelTriangleSequence f g h w :=
-    ShortComplex.isoMk (Iso.refl _) e (Iso.refl _) (by
-      apply (cancel_epi (cokernel.π f)).1
-      simp only [cokernelCompositionSequence, cokernelTriangleSequence, e,
-        Iso.refl_hom, cokernel.mapIso_hom, Category.id_comp, Category.assoc,
-        cokernel.map, cokernel.π_desc_assoc, cokernel.π_desc]) (by
-      apply (cancel_epi (cokernel.π (f ≫ g))).1
-      simp only [cokernelCompositionSequence, cokernelTriangleSequence, e,
-        Iso.refl_hom, cokernel.mapIso_hom, Category.id_comp, Category.comp_id,
-        cokernel.map, cokernel.π_desc_assoc, cokernel.π_desc])
-  exact ShortComplex.shortExact_of_iso q (cokernelCompositionSequence_shortExact f g)
+  subst h
+  exact CategoryTheory.cokernelCompShortComplex_shortExact f g
 
 end CategoryTheory.Abelian
 
@@ -205,8 +119,7 @@ is short exact for every composable pair. -/
 theorem intervalQuotientSequence_shortExact (F : ι ⥤ C)
     (hMono : ∀ {i j : ι} (f : i ⟶ j), Mono (F.map f))
     (S : ComposableArrows ι 2) : (intervalQuotientSequence F S).ShortExact := by
-  let _ : Mono (F.map (S.map' 0 1)) := hMono _
-  let _ : Mono (F.map (S.map' 1 2)) := hMono _
+  letI instMonoSecondInterval : Mono (F.map (S.map' 1 2)) := hMono _
   exact Abelian.cokernelTriangleSequence_shortExact _ _ _ _
 
 /-- A morphism of composable pairs gives the corresponding morphism between their quotient
@@ -356,5 +269,13 @@ def ofMonicComplexDiagram (F : ι ⥤ CochainComplex C ℤ)
     rw [intervalQuotientSequence_g]
     have hExact := (intervalQuotientSequence_shortExact F hMono S).homology_exact₃ n₀ n₁ h
     exact hExact.exact_toComposableArrows
+
+/-- The connecting map of the quotient spectral representation is the native boundary
+of its actual short exact interval quotient sequence. -/
+theorem ofMonicComplexDiagram_δ (F : ι ⥤ CochainComplex C ℤ)
+    (hF : ∀ {i j : ι} (f : i ⟶ j), Mono (F.map f))
+    {i j k : ι} (f : i ⟶ j) (g : j ⟶ k) (n n' : ℤ) (hn : n + 1 = n') :
+    (ofMonicComplexDiagram F hF).δ f g n n' hn =
+      (intervalQuotientSequence_shortExact F hF (ComposableArrows.mk₂ f g)).δ n n' hn := rfl
 
 end CategoryTheory.Abelian.SpectralObject

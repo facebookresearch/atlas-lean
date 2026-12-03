@@ -13,14 +13,12 @@ Author: @toskua
 module
 
 import MathlibExt.Algebra.Homology.SpectralObject.FilteredComplex
+import MathlibExt.Algebra.Homology.SpectralObject.FilteredComplexMappingCone
 import Mathlib.Algebra.Category.ModuleCat.Abelian
 import Mathlib.Algebra.Homology.Single
 import Mathlib.Algebra.Homology.SingleHomology
 import Mathlib.CategoryTheory.Abelian.Exact
 import Mathlib.Data.ZMod.Basic
-import Mathlib.Algebra.Category.ModuleCat.Monoidal.Basic
-import Mathlib.Algebra.Homology.Monoidal
-import Mathlib.LinearAlgebra.BilinearMap
 
 /-!
 # A genuine torsion two-term filtered complex
@@ -29,13 +27,14 @@ The coefficient ring is ℤ/6. The complex has a degree−1 generator ε, a degr
 and differential dε=2. Its first nonzero filtration piece is the degree0 subcomplex;
 its final piece is the whole complex. The inclusions are proved monic, so the general
 quotient-complex factory supplies actual interval cohomology and exact sequences.
-This private source client does not assume an IntervalPairing or a boundary output.
+Raw cone and quotient cycle classes are constructed independently in this same complex.
 -/
 
 noncomputable section
 
 open CategoryTheory CategoryTheory.Limits CategoryTheory.ComposableArrows
-open scoped Classical ZeroObject TensorProduct
+open CategoryTheory.Preadditive
+open scoped Classical ZeroObject
 
 namespace FilteredKoszulModel
 
@@ -52,26 +51,26 @@ private abbrev K : CochainComplex C ℤ where
     by_cases h : i = -1 ∧ j = 0
     · obtain ⟨rfl, rfl⟩ := h
       exact False.elim (hij (by change (-1 : ℤ) + 1 = 0; omega))
-    · simp only [dif_neg h]
+    · simp only [dite_eq_right h]
   d_comp_d' i j k hij hjk := by
     by_cases h : i = -1 ∧ j = 0
     · obtain ⟨rfl, rfl⟩ := h
       have h' : ¬ ((0 : ℤ) = -1 ∧ k = 0) := by omega
-      simp only [dif_neg h', CategoryTheory.Limits.comp_zero]
-    · simp only [dif_neg h, CategoryTheory.Limits.zero_comp]
+      simp only [dite_eq_right h', CategoryTheory.Limits.comp_zero]
+    · simp only [dite_eq_right h, CategoryTheory.Limits.zero_comp]
 
 private abbrev F₀ : CochainComplex C ℤ := (HomologicalComplex.single C c 0).obj A
 private abbrev O : CochainComplex C ℤ := HomologicalComplex.zero
 
 private def inclusion : F₀ ⟶ K := HomologicalComplex.mkHomFromSingle
-  (eqToHom (by simp [K])) (by
+  (eqToHom (by simp)) (by
     intro j hj
     have h0 : K.d 0 j = 0 := by simp [K]
     rw [h0]
     exact CategoryTheory.Limits.comp_zero)
 
 private theorem inclusion_f_zero : inclusion.f 0 =
-    (HomologicalComplex.singleObjXSelf c 0 A).hom ≫ (eqToHom (by simp [K]) : A ⟶ K.X 0) := by
+    (HomologicalComplex.singleObjXSelf c 0 A).hom ≫ (eqToHom (by simp) : A ⟶ K.X 0) := by
   dsimp only [inclusion]
   exact HomologicalComplex.mkHomFromSingle_f _ _
 
@@ -149,7 +148,7 @@ private theorem shortExact : S.ShortExact where
   epi_g := inferInstance
   exact := CategoryTheory.ShortComplex.exact_cokernel inclusion
 
-private abbrev εMap : A ⟶ K.X (-1) := eqToHom (by simp [K])
+private abbrev εMap : A ⟶ K.X (-1) := eqToHom (by simp)
 private abbrev quotientRepresentative : A ⟶ Q.X (-1) := εMap ≫ π.f (-1)
 private abbrev lowerRepresentative : A ⟶ F₀.X 0 :=
   (2 • 𝟙 A) ≫ (HomologicalComplex.singleObjXSelf c 0 A).inv
@@ -158,7 +157,7 @@ private theorem quotient_cycle : quotientRepresentative ≫ Q.d (-1) 0 = 0 := by
   have hc := π.comm (-1) 0
   have hi : lowerRepresentative ≫ inclusion.f 0 = εMap ≫ K.d (-1) 0 := by
     rw [inclusion_f_zero]
-    simp [lowerRepresentative, εMap, inclusion, K]
+    simp [lowerRepresentative, εMap, K]
   have hz := HomologicalComplex.congr_hom (cokernel.condition inclusion) 0
   change inclusion.f 0 ≫ π.f 0 = 0 at hz
   calc
@@ -172,10 +171,133 @@ private theorem quotient_cycle : quotientRepresentative ≫ Q.d (-1) 0 = 0 := by
 private theorem boundary_lift :
     lowerRepresentative ≫ inclusion.f 0 = εMap ≫ K.d (-1) 0 := by
   rw [inclusion_f_zero]
-  simp [lowerRepresentative, εMap, inclusion, K]
+  simp [lowerRepresentative, εMap, K]
 
 private theorem next_neg_one : c.next (-1) = 0 := c.next_eq' rfl
 private theorem next_zero : c.next 0 = 1 := c.next_eq' rfl
+
+-- The cone cycle is fixed from the model before any comparison map is tested.
+private abbrev rawCone : CochainComplex C ℤ := CochainComplex.mappingCone inclusion
+
+private abbrev rawConeRepresentative : A ⟶ rawCone.X (-1) :=
+  (-lowerRepresentative) ≫ (CochainComplex.mappingCone.inl inclusion).v 0 (-1) (by rfl) +
+    εMap ≫ (CochainComplex.mappingCone.inr inclusion).f (-1)
+
+private theorem rawCone_first :
+    rawConeRepresentative ≫ (CochainComplex.mappingCone.fst inclusion).1.v (-1) 0
+      (by rfl) = -lowerRepresentative := by
+  simp only [rawConeRepresentative, add_comp, neg_comp, Category.assoc,
+    CochainComplex.mappingCone.inl_v_fst_v, CochainComplex.mappingCone.inr_f_fst_v,
+    Category.comp_id, comp_zero, add_zero]
+
+private theorem rawCone_second :
+    rawConeRepresentative ≫ (CochainComplex.mappingCone.snd inclusion).v (-1) (-1)
+      (add_zero _) = εMap := by
+  simp only [rawConeRepresentative, add_comp, neg_comp, Category.assoc,
+    CochainComplex.mappingCone.inl_v_snd_v, CochainComplex.mappingCone.inr_f_snd_v,
+    comp_zero, neg_zero, zero_add, Category.comp_id]
+
+private theorem rawCone_cycle : rawConeRepresentative ≫ rawCone.d (-1) 0 = 0 := by
+  apply CochainComplex.mappingCone.ext_to inclusion 0 1 (by rfl)
+  · have hd : rawCone.d (-1) 0 ≫
+        (CochainComplex.mappingCone.fst inclusion).1.v 0 1 (by rfl) = 0 := by
+      rw [CochainComplex.mappingCone.d_fst_v inclusion (-1) 0 1 (by rfl) (by rfl),
+        HomologicalComplex.single_obj_d]
+      exact comp_zero _
+    simpa only [Category.assoc, hd, comp_zero, zero_comp]
+  · have hs : rawConeRepresentative ≫ rawCone.d (-1) 0 ≫
+        (CochainComplex.mappingCone.snd inclusion).v 0 0 (add_zero _) = 0 := by
+      calc
+        _ = (rawConeRepresentative ≫
+              (CochainComplex.mappingCone.fst inclusion).1.v (-1) 0 (by rfl)) ≫
+                inclusion.f 0 +
+            (rawConeRepresentative ≫
+              (CochainComplex.mappingCone.snd inclusion).v (-1) (-1) (add_zero _)) ≫
+                K.d (-1) 0 := by
+          rw [Category.assoc, CochainComplex.mappingCone.d_snd_v inclusion (-1) 0
+            (by rfl), comp_add]
+          simp only [Category.assoc]
+        _ = (-lowerRepresentative) ≫ inclusion.f 0 + εMap ≫ K.d (-1) 0 := by
+          rw [rawCone_first, rawCone_second]
+        _ = 0 := by
+          rw [neg_comp, boundary_lift]
+          exact neg_add_cancel _
+    simpa only [Category.assoc, zero_comp] using hs
+
+private abbrev rawConeCycles : A ⟶ rawCone.cycles (-1) :=
+  rawCone.liftCycles rawConeRepresentative 0 next_neg_one rawCone_cycle
+
+private abbrev rawConeClass : A ⟶ rawCone.homology (-1) :=
+  rawConeCycles ≫ rawCone.homologyπ (-1)
+
+private theorem rawCone_quotient_representative :
+    rawConeRepresentative ≫
+      (CochainComplex.mappingCone.descShortComplex S).f (-1) = quotientRepresentative := by
+  simp only [rawConeRepresentative, add_comp, neg_comp, Category.assoc,
+    CochainComplex.mappingCone.inl_v_descShortComplex_f,
+    CochainComplex.mappingCone.inr_f_descShortComplex_f,
+    comp_zero, neg_zero, zero_add, S, quotientRepresentative]
+
+private theorem rawCone_to_quotient_class :
+    rawConeClass ≫ HomologicalComplex.homologyMap
+      (CochainComplex.mappingCone.descShortComplex S) (-1) =
+    Q.liftCycles quotientRepresentative 0 next_neg_one quotient_cycle ≫
+      Q.homologyπ (-1) := by
+  dsimp only [rawConeClass, rawConeCycles]
+  rw [HomologicalComplex.homologyπ_naturality,
+    HomologicalComplex.liftCycles_comp_cyclesMap_assoc]
+  simpa only [rawCone_quotient_representative]
+
+-- This is the actual native triangle component, decoded through the shift, not a
+-- user-supplied boundary output. Its cochain is Mathlib's negative first projection.
+private abbrev nativeMinusFirst : rawCone.X (-1) ⟶ F₀.X 0 :=
+  (CochainComplex.mappingCone.triangle inclusion).mor₃.f (-1) ≫
+    (F₀.shiftFunctorObjXIso 1 (-1) 0 (by rfl)).hom
+
+private theorem native_minus_first_of_raw :
+    rawConeRepresentative ≫ nativeMinusFirst = lowerRepresentative := by
+  simp only [nativeMinusFirst, rawConeRepresentative, add_comp, neg_comp,
+    Category.assoc, CochainComplex.mappingCone.inl_v_triangle_mor₃_f_assoc,
+    CochainComplex.mappingCone.inr_f_triangle_mor₃_f_assoc,
+    comp_neg, neg_neg, comp_zero, zero_comp, neg_zero, add_zero,
+    Iso.inv_hom_id, Category.comp_id]
+
+private abbrev nativeConeBoundary : rawCone.homology (-1) ⟶ F₀.homology 0 :=
+  (HomologicalComplex.homologyFunctor C c 0).shiftMap
+    (CochainComplex.mappingCone.triangle inclusion).mor₃ (-1) 0 (by decide)
+
+private theorem native_boundary_on_raw :
+    rawConeClass ≫ nativeConeBoundary =
+    F₀.liftCycles lowerRepresentative 1 next_zero (by
+      rw [HomologicalComplex.single_obj_d]
+      exact comp_zero _) ≫ F₀.homologyπ 0 := by
+  dsimp [rawConeClass, rawConeCycles, nativeConeBoundary, Functor.shiftMap,
+    CochainComplex.homologyFunctor_shift]
+  rw [HomologicalComplex.homologyπ_naturality_assoc,
+    HomologicalComplex.liftCycles_comp_cyclesMap_assoc,
+    F₀.liftCycles_shift_homologyπ_assoc _ _ _ _ 0 (by decide) 1 next_zero,
+    Iso.inv_hom_id_app]
+  have hr : rawConeRepresentative ≫
+      (CochainComplex.mappingCone.triangle inclusion).mor₃.f (-1) ≫
+        (F₀.shiftFunctorObjXIso 1 (-1) 0 (by rfl)).hom = lowerRepresentative :=
+    native_minus_first_of_raw
+  simpa only [hr]
+
+-- Only the existing native triangle comparison is used here. The connecting-map
+-- diagram chase remains in Mathlib; this client supplies no delta equation engine.
+private theorem native_boundary_desc :
+    nativeConeBoundary = HomologicalComplex.homologyMap
+      (CochainComplex.mappingCone.descShortComplex S) (-1) ≫
+        shortExact.δ (-1) 0 (by rfl) := by
+  let e₀ := (HomotopyCategory.homologyFunctorFactors C c (-1)).app rawCone
+  let e₁ := (HomotopyCategory.homologyFunctorFactors C c 0).app F₀
+  apply (cancel_epi e₀.hom).mp
+  apply (cancel_mono e₁.inv).mp
+  have hn := CochainComplex.homologySequenceδ_quotient_mapTriangle_obj
+    (CochainComplex.mappingCone.triangle inclusion) (-1) 0 (by rfl)
+  have hs := CochainComplex.mappingCone.homologySequenceδ_triangleh
+    shortExact (-1) 0 (by rfl)
+  simpa only [Category.assoc, nativeConeBoundary] using hn.symm.trans hs
 
 private theorem represented_boundary :
     Q.liftCycles quotientRepresentative 0 next_neg_one quotient_cycle ≫ Q.homologyπ (-1) ≫
@@ -184,8 +306,14 @@ private theorem represented_boundary :
       change lowerRepresentative ≫ F₀.d 0 1 = 0
       rw [HomologicalComplex.single_obj_d]
       exact CategoryTheory.Limits.comp_zero) ≫ F₀.homologyπ 0 := by
-  exact shortExact.δ_eq (-1) 0 (by rfl) quotientRepresentative quotient_cycle εMap rfl
-    lowerRepresentative boundary_lift 1 next_zero
+  calc
+    _ = (rawConeClass ≫ HomologicalComplex.homologyMap
+          (CochainComplex.mappingCone.descShortComplex S) (-1)) ≫
+        shortExact.δ (-1) 0 (by rfl) := by rw [rawCone_to_quotient_class]
+    _ = rawConeClass ≫ nativeConeBoundary := by
+      rw [native_boundary_desc]
+      simp only [Category.assoc]
+    _ = _ := native_boundary_on_raw
 
 private abbrev lowerHomologyIso := HomologicalComplex.singleObjHomologySelfIso c 0 A
 
@@ -330,53 +458,101 @@ example : (factoryCycleClass ≫ Y.δ f01 f12 (-1) 0 (by rfl)).hom (1 : R) ≠ 0
   rw [h, map_zero] at hc
   exact (by decide : (0 : R) ≠ 2) hc
 
-private def productValue (i j : ℤ) (a b : R) : R :=
-  if i = -1 ∧ j = -1 then 0 else a * b
+-- Independent controls distinguish the actual negative first projection from +fst.
+private theorem raw_first_coordinate :
+    rawConeRepresentative ≫ (CochainComplex.mappingCone.fst inclusion).1.v (-1) 0
+      (by rfl) ≫ (HomologicalComplex.singleObjXSelf c 0 A).hom = -(2 • 𝟙 A) := by
+  rw [← Category.assoc, rawCone_first]
+  simp only [lowerRepresentative, neg_comp, Category.assoc,
+    Iso.inv_hom_id, Category.comp_id]
 
-private def productBilinear (i j : ℤ) : R →ₗ[R] R →ₗ[R] R :=
-  LinearMap.mk₂ R (productValue i j)
-    (by intro a b z; unfold productValue; split_ifs <;> simp [add_mul])
-    (by intro r a b; unfold productValue; split_ifs <;> simp [mul_assoc])
-    (by intro a b z; unfold productValue; split_ifs <;> simp [mul_add])
-    (by intro r a b; unfold productValue; split_ifs <;> simp [mul_assoc, mul_left_comm])
+private theorem native_first_coordinate :
+    rawConeRepresentative ≫ nativeMinusFirst ≫
+      (HomologicalComplex.singleObjXSelf c 0 A).hom = 2 • 𝟙 A := by
+  rw [← Category.assoc, native_minus_first_of_raw]
+  simp only [lowerRepresentative, Category.assoc, Iso.inv_hom_id, Category.comp_id]
 
-private abbrev multiplication00 : MonoidalCategory.tensorObj A A ⟶ A :=
-  ModuleCat.ofHom (TensorProduct.lift (R := R) (productBilinear 0 0))
-private abbrev multiplication10 : MonoidalCategory.tensorObj A A ⟶ A :=
-  ModuleCat.ofHom (TensorProduct.lift (R := R) (productBilinear (-1) 0))
-private abbrev multiplication01 : MonoidalCategory.tensorObj A A ⟶ A :=
-  ModuleCat.ofHom (TensorProduct.lift (R := R) (productBilinear 0 (-1)))
-private abbrev multiplication11 : MonoidalCategory.tensorObj A A ⟶ A :=
-  ModuleCat.ofHom (TensorProduct.lift (R := R) (productBilinear (-1) (-1)))
+example : (rawConeRepresentative ≫ (CochainComplex.mappingCone.fst inclusion).1.v
+    (-1) 0 (by rfl) ≫ (HomologicalComplex.singleObjXSelf c 0 A).hom).hom
+      (1 : R) = (-2 : R) := by
+  rw [raw_first_coordinate]
+  rfl
 
-example : multiplication00.hom ((1 : R) ⊗ₜ[R] 1) = 1 := by rfl
-example : multiplication10.hom ((1 : R) ⊗ₜ[R] 1) = 1 := by rfl
-example : multiplication01.hom ((1 : R) ⊗ₜ[R] 1) = 1 := by rfl
-example : multiplication11.hom ((1 : R) ⊗ₜ[R] 1) = 0 := by rfl
+example : (rawConeRepresentative ≫ (CochainComplex.mappingCone.snd inclusion).v
+    (-1) (-1) (add_zero _)).hom (1 : R) = (1 : R) := by
+  rw [rawCone_second]
+  rfl
 
-private theorem odd_leibniz (a b : R) :
-    productValue 0 (-1) (2 * a) b - productValue (-1) 0 a (2 * b) = 0 := by
-  simp [productValue] <;> ring
+example : (rawConeRepresentative ≫ nativeMinusFirst ≫
+    (HomologicalComplex.singleObjXSelf c 0 A).hom).hom (1 : R) = (2 : R) := by
+  rw [native_first_coordinate]
+  rfl
 
-example : productValue 0 (-1) (2 * (1 : R)) 1 = 2 := by rfl
-example : productValue (-1) 0 (1 : R) (2 * 1) = 2 := by rfl
-example : productValue 0 (-1) (2 * (1 : R)) 1 ≠ 0 := by decide
-example : productValue (-1) 0 (1 : R) (2 * 1) ≠ 0 := by decide
-example : productValue 0 (-1) (2 * (1 : R)) 1 -
-    productValue (-1) 0 (1 : R) (2 * 1) = 0 := odd_leibniz 1 1
+example : (rawConeRepresentative ≫ nativeMinusFirst ≫
+    (HomologicalComplex.singleObjXSelf c 0 A).hom).hom (1 : R) ≠ (-2 : R) := by
+  rw [native_first_coordinate]
+  change (2 : R) ≠ (-2 : R)
+  decide
 
-private theorem odd_even_leibniz (a b : R) :
-    2 * productValue (-1) 0 a b = productValue 0 0 (2 * a) b := by
-  simp [productValue, mul_assoc]
+private abbrev nativeSpectralObject :
+    CategoryTheory.Abelian.SpectralObject C (Fin 3) :=
+  ((HomotopyCategory.spectralObjectMappingCone C).precomp diagram).mapHomologicalFunctor
+    (HomotopyCategory.homologyFunctor C c 0)
 
-private theorem even_odd_leibniz (a b : R) :
-    2 * productValue 0 (-1) a b = productValue 0 0 a (2 * b) := by
-  simp [productValue, mul_assoc, mul_left_comm]
+private abbrev bridgeIso : Y ≅ nativeSpectralObject :=
+  CategoryTheory.Abelian.SpectralObject.ofMonicComplexDiagramMappingConeIso
+    diagram (fun f => diagram_mono f)
 
-example : 2 * productValue (-1) 0 (1 : R) 1 = productValue 0 0 (2 * 1) 1 :=
-  odd_even_leibniz 1 1
+private abbrev nativeConeIntervalClass :
+    A ⟶ (nativeSpectralObject.H (-1)).obj (mk₁ f12) :=
+  rawConeClass ≫ (HomotopyCategory.homologyFunctorFactors C c (-1)).inv.app rawCone
 
-example : 2 * productValue 0 (-1) (1 : R) 1 = productValue 0 0 1 (2 * 1) :=
-  even_odd_leibniz 1 1
+-- The quotient class already existed above, from epsilon and the actual cokernel
+-- projection. It is not defined by applying the bridge to the cone class.
+private theorem bridge_maps_raw_to_independent_quotient :
+    nativeConeIntervalClass ≫ (bridgeIso.inv.hom (-1)).app (mk₁ f12) =
+      factoryCycleClass := by
+  dsimp only [nativeConeIntervalClass, bridgeIso]
+  rw [CategoryTheory.Abelian.SpectralObject.ofMonicComplexDiagramMappingConeIso_inv_hom_app
+    diagram (fun f => diagram_mono f) (-1) (mk₁ f12)]
+  rw [Iso.inv_hom_id_app_assoc]
+  exact rawCone_to_quotient_class
+
+example : nativeConeIntervalClass ≫ (bridgeIso.inv.hom (-1)).app (mk₁ f12) =
+    factoryCycleClass := bridge_maps_raw_to_independent_quotient
+
+private theorem bridge_native_boundary_coordinate :
+    nativeConeIntervalClass ≫ nativeSpectralObject.δ f01 f12 (-1) 0 (by rfl) ≫
+      (bridgeIso.inv.hom 0).app (mk₁ f01) ≫
+        lowerFactoryIso.inv ≫ lowerHomologyIso.hom = 2 • 𝟙 A := by
+  have hc := CategoryTheory.Abelian.SpectralObject.ofMonicComplexDiagramMappingConeIso_inv_δ
+    diagram (fun f => diagram_mono f) f01 f12 (-1) 0 (by rfl)
+  have h := congrArg (fun m => nativeConeIntervalClass ≫ m ≫
+    lowerFactoryIso.inv ≫ lowerHomologyIso.hom) hc
+  calc
+    _ = (nativeConeIntervalClass ≫ (bridgeIso.inv.hom (-1)).app (mk₁ f12)) ≫
+        Y.δ f01 f12 (-1) 0 (by rfl) ≫ lowerFactoryIso.inv ≫ lowerHomologyIso.hom := by
+      simpa only [Category.assoc, nativeSpectralObject, bridgeIso] using h
+    _ = factoryCycleClass ≫ Y.δ f01 f12 (-1) 0 (by rfl) ≫
+        lowerFactoryIso.inv ≫ lowerHomologyIso.hom := by
+      rw [bridge_maps_raw_to_independent_quotient]
+    _ = 2 • 𝟙 A := factory_boundary_coordinate
+
+example : (nativeConeIntervalClass ≫ nativeSpectralObject.δ f01 f12 (-1) 0 (by rfl) ≫
+    (bridgeIso.inv.hom 0).app (mk₁ f01) ≫ lowerFactoryIso.inv ≫ lowerHomologyIso.hom).hom
+      (1 : R) = (2 : R) := by
+  rw [bridge_native_boundary_coordinate]
+  rfl
+
+example : (nativeConeIntervalClass ≫ nativeSpectralObject.δ f01 f12 (-1) 0
+    (by rfl)).hom (1 : R) ≠ 0 := by
+  intro hz
+  let post := (bridgeIso.inv.hom 0).app (mk₁ f01) ≫
+    lowerFactoryIso.inv ≫ lowerHomologyIso.hom
+  have h := congrArg (fun m : A ⟶ A => m.hom (1 : R)) bridge_native_boundary_coordinate
+  change post.hom ((nativeConeIntervalClass ≫
+    nativeSpectralObject.δ f01 f12 (-1) 0 (by rfl)).hom (1 : R)) = (2 : R) at h
+  rw [hz, map_zero] at h
+  exact (by decide : (0 : R) ≠ 2) h
 
 end FilteredKoszulModel
