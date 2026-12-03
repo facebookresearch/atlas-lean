@@ -28,8 +28,9 @@ alone decides which of the two comparisons is constant in `a₁`.
 In two's complement at width `ℓ ≥ 1`, DReLU is the complement of bit `ℓ - 1` of the residue
 (`Cslib.Crypto.PPML.DReLUFromMSB.drelu_eq_not_msb`). For odd `n`, DReLU is the complement of one
 fixed bit of the lift exactly when `n + 1` is a power of two: it is bit `1` for `n = 3` and bit
-`2` for `n = 7`, while for `n = 5` no bit of the lift gives the sign. For odd `n`, `drelu a` is
-also the sign of Mathlib's centred representative `ZMod.valMinAbs a`.
+`2` for `n = 7`, while for `n = 5` no bit of the lift gives the sign. At `n = 2 ^ ℓ`, `drelu`
+agrees with the two's-complement DReLU, and for odd `n`, `drelu a` is the sign of Mathlib's
+centred representative `ZMod.valMinAbs a`.
 
 This is arithmetic correctness of the case split, not a construction or a security proof of the
 comparison protocols that evaluate it.
@@ -136,6 +137,17 @@ theorem exists_testBit_iff {n : ℕ} (hn : Odd n) :
     have hlt := a.val_lt
     rw [drelu, testBit_eq_decide (by rw [Nat.pow_succ]; omega), ← decide_not, decide_eq_decide]
     omega
+
+-- At `n = 2 ^ ℓ` with `ℓ ≥ 1`, `drelu` agrees with two's-complement DReLU
+-- (`DReLUFromMSB.drelu`) on every natural representative.
+theorem drelu_natCast_two_pow {ℓ : ℕ} (hℓ : 0 < ℓ) (x : ℕ) :
+    drelu (x : ZMod (2 ^ ℓ)) = DReLUFromMSB.drelu ℓ x := by
+  rw [DReLUFromMSB.drelu_eq_not_msb hℓ, DReLUFromMSB.msb_eq_testBit hℓ, drelu, ZMod.val_natCast]
+  obtain ⟨k, rfl⟩ : ∃ k, ℓ = k + 1 := ⟨ℓ - 1, by omega⟩
+  have hx : x % 2 ^ (k + 1) < 2 ^ (k + 1) := Nat.mod_lt _ (Nat.two_pow_pos _)
+  rw [Nat.add_sub_cancel, testBit_eq_decide hx, ← decide_not, decide_eq_decide, Nat.pow_succ]
+  rw [Nat.pow_succ] at hx
+  omega
 
 -- For odd `n`, `drelu a` is the sign of Mathlib's centred representative `ZMod.valMinAbs a`.
 theorem drelu_eq_decide_valMinAbs_nonneg {n : ℕ} (hn : Odd n) (a : ZMod n) :

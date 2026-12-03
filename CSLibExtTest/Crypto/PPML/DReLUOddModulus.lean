@@ -18,7 +18,8 @@ The kernel checks the case split for every pair of lifts when `n = 3, 5, 7, 9`, 
 comparison when `n = 5, 9`; compiled `#guard` checks repeat both for every odd `n < 40`. The sign
 is bit `1` of the lift for `n = 3` and bit `2` for `n = 7`; for `n = 5` no bit gives it, as `6`
 is no power of two. A `#guard` check compares the bit positions below `7` with the powers of two
-for every odd `n < 64`.
+for every odd `n < 64`. At `n = 16`, `drelu` agrees with the two's-complement DReLU of
+`DReLUFromMSB` on every residue.
 -/
 
 @[expose] public section
@@ -91,6 +92,11 @@ private theorem sign_bit_misses_five : ∀ i < 3, ∃ a : ZMod 5, drelu a ≠ !a
 -- The two's-complement case of item 3 at width `4`: DReLU of `9` is the complement of bit `3`.
 private theorem twos_complement_example : DReLUFromMSB.drelu 4 9 = !(9 % 2 ^ 4).testBit 3 :=
   (sign_test (n := 1) ⟨0, rfl⟩).2.2.1 4 (by decide) 9
+
+-- At `n = 2 ^ 4`, `drelu` agrees with two's-complement DReLU on every residue.
+private theorem agrees_sixteen :
+    ∀ x : ℕ, x < 16 → drelu (x : ZMod 16) = DReLUFromMSB.drelu 4 x := by
+  decide
 
 -- For odd `n`, DReLU is the sign of `ZMod.valMinAbs`; at `n = 9` for every residue.
 private theorem valMinAbs_nine : ∀ a : ZMod 9, drelu a = decide (0 ≤ a.valMinAbs) :=
