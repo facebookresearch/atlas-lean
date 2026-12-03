@@ -17,7 +17,7 @@ with value in mm/day, read as a depth of water per unit field area per day. The 
 
 ## Interpretation
 
-The factor $K_c$ collects the ways a crop differs from the reference grass: crop height, albedo, canopy resistance, and evaporation from the soil. The weather enters only through $\mathrm{ET}_o$. When $K_c > 1$, the crop uses more water than the reference surface under the same weather. When $K_c < 1$, it uses less. The output is a potential rate under standard conditions. It is not the actual rate of a crop under water stress or poor management.
+The factor $K_c$ collects the ways a crop differs from the reference grass: crop height, albedo, canopy resistance, and evaporation from the soil. Most weather effects enter through $\mathrm{ET}_o$; $K_c$ also varies with climate to a limited extent. When $K_c > 1$, the crop uses more water than the reference surface under the same weather. When $K_c < 1$, it uses less. The output is a potential rate under standard conditions. It is not the actual rate of a crop under water stress or poor management.
 
 ## Caveats
 
