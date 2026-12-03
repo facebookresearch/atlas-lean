@@ -15,15 +15,17 @@ import Mathlib.Analysis.Complex.ExponentialBounds
 import Mathlib.Analysis.SpecialFunctions.Gamma.BohrMollerup
 
 /-!
-# Tetrations as iterated Gamma values
+# Power towers: iterated Gamma values and iterated logarithms
 
 Every power tower whose base lies above the nontrivial fixed point of the Gamma
 function is an iterate of the Gamma function applied to a convergent, eventually
 strictly decreasing sequence of starting points
 (`MetaMathlibExt.exists_tetration_eq_iterate_Gamma`).
-For $e^{1/e}<a<b$, applying $n$ base-$a$ logarithms to the height-$n$ tower of base $b$
-produces a strictly increasing sequence with a finite limit. An affine comparison between the
-two exponential functions gives a uniform bound after taking the logarithms.
+
+For $e^{1/e}<a<b$, applying $n$ base-$a$ logarithms to the height-$n$ power tower with base $b$
+produces a strictly increasing sequence with a finite limit
+(`MetaMathlibExt.iterate_logb_tetration_strictMono_and_converges`). An affine comparison between
+exponential functions with bases $a$ and $b$ gives a uniform bound on the sequence.
 
 ## References
 
