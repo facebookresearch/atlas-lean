@@ -69,11 +69,12 @@ For a depth `H` that grows like `(log n) ^ a` with `a > 1`, the second term decr
 every power of `n`, so for large `n` the bound is the first term, of order `n ^ (-1 / d)` up to a
 power of `log n`. For `d = 0`, the bound of the loss of SOO applies.
 
-The hypothesis `n ≥ 1` is needed: for `n = 0`, `(n / H) ^ (-1 / d)` is `0` for `Real.rpow`, so the
-bound would be `c * γ ^ H`, which the loss of the root, the point returned with budget `0`, can
-exceed.
+The hypothesis `n ≥ 1` is needed: in the formal statement, `(n / H) ^ (-1 / d)` is a real power
+(`Real.rpow`), and the real power of `0` with a nonzero exponent is `0`, so for `n = 0` the bound
+would be `c * γ ^ H`, which the loss of the root, the point returned with budget `0`, can exceed.
 
-The statement allows every real `ν`; the sources take `ν > 0`. -/
+The statement allows every real `ν`, not only `ν > 0`. In the formal statement, `x(n)` is the center
+of the node that the run returns. -/
 theorem IsSOORun.loss_le_max_of_eq_mul_pow {ℓ : SemiMetric X} {f : X → ℝ}
     (hf : IsLocallySmoothAroundMax ℓ f) {δ : ℕ → ℝ} (hδ : P.BoundsDiameters ℓ δ) {ν d C : ℝ}
     (hshape : P.WellShaped ℓ δ ν) (hcond : NearOptimalityCondition ℓ f ν (δ 0) d C)
