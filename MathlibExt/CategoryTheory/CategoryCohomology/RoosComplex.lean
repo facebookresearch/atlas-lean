@@ -67,11 +67,16 @@ instance roosCosimplicialFunctor_additive :
       (((coefficientBarSimplicialFunctor (C := Iᵒᵖ) (A := Aᵒᵖ)).map
         (NatTrans.op g)).app (op Δ))
 
-/-- The full Roos cochain complex is the alternating-coface complex. -/
+/-- The alternating-coface complex of `roosCosimplicial M`, with degree-`n`
+object `(roosCosimplicial M).obj ⦋n⦌` and differential
+`∑ i : Fin (n + 2), (-1 : ℤ) ^ i.val • (roosCosimplicial M).map (SimplexCategory.δ i)`. -/
 abbrev roosComplex (M : I ⥤ A) : CochainComplex A ℕ :=
   AlgebraicTopology.AlternatingCofaceMapComplex.obj (roosCosimplicial M)
 
-/-- The Roos cochain maps, functorial in the coefficient diagram. -/
+/-- The functor taking `M` to the alternating-coface Roos complex and
+`α : M ⟶ N` to the induced cochain map. In degree `n` this map is
+`(roosMap α).app ⦋n⦌`, whose projected coefficient is `α.app (F.left.unop)` after the
+source projection. It is `roosCosimplicialFunctor ⋙ AlgebraicTopology.alternatingCofaceMapComplex A`. -/
 abbrev roosComplexFunctor : (I ⥤ A) ⥤ CochainComplex A ℕ :=
   roosCosimplicialFunctor ⋙ AlgebraicTopology.alternatingCofaceMapComplex A
 
@@ -99,12 +104,16 @@ theorem roosComplexFunctor_obj (M : I ⥤ A) :
 theorem roosComplex_X (M : I ⥤ A) (n : ℕ) :
     (roosComplex M).X n = (roosCosimplicial M).obj (SimplexCategory.mk n) := rfl
 
-/-- Every cochain-map component is the coefficient map. -/
+/-- The degree-`n` component of the cochain map induced by `α : M ⟶ N` is
+`((roosComplexFunctor).map α).f n = (roosMap α).app ⦋n⦌`; it keeps the weak chain and
+acts by `α.app (F.left.unop)` on the projected coefficient. -/
 theorem roosComplexFunctor_map_f {M N : I ⥤ A} (α : M ⟶ N) (n : ℕ) :
     ((roosComplexFunctor (I := I) (A := A)).map α).f n =
       (roosMap α).app (SimplexCategory.mk n) := rfl
 
-/-- Projecting an cochain-map component gives the covariant coefficient map. -/
+/-- For a weak `n`-chain `F`, projecting the cochain map induced by
+`α : M ⟶ N` gives the source projection followed by `α.app (F.left.unop)`:
+`((roosComplexFunctor).map α).f n ≫ roosπ N F = roosπ M F ≫ α.app (F.left.unop)`. -/
 @[reassoc]
 theorem roosComplexFunctor_map_f_π {M N : I ⥤ A} (α : M ⟶ N) {n : ℕ}
     (F : (nerve Iᵒᵖ).obj (op (SimplexCategory.mk n))) :
@@ -116,7 +125,9 @@ theorem roosComplexFunctor_map_f_π {M N : I ⥤ A} (α : M ⟶ N) {n : ℕ}
     (roosComplexFunctor_map_f α n)
   exact h.trans (roosMap_app_π α F)
 
-/-- The differential is the alternating sum of the cofaces. -/
+/-- The differential from degree `n` to `n + 1` is the alternating coface sum
+`(roosComplex M).d n (n + 1) =
+∑ i : Fin (n + 2), (-1 : ℤ) ^ i.val • (roosCosimplicial M).map (SimplexCategory.δ i)`. -/
 theorem roosComplex_d (M : I ⥤ A) (n : ℕ) :
     (roosComplex M).d n (n + 1) =
       ∑ i : Fin (n + 2), (-1 : ℤ) ^ i.val •
@@ -126,7 +137,12 @@ theorem roosComplex_d (M : I ⥤ A) (n : ℕ) :
   rw [CochainComplex.of_d]
   rfl
 
-/-- The signed differential on a weak-chain product projection. -/
+/-- For an `(n + 1)`-chain `F` in `Iᵒᵖ`, the differential followed by its
+projection is the alternating sum over `i : Fin (n + 2)` of the projection to `δᵢ F`
+followed by `M.map ((faceLeftHom i F).unop)`:
+`(roosComplex M).d n (n + 1) ≫ roosπ M F =
+∑ i : Fin (n + 2), (-1 : ℤ) ^ i.val •
+(roosπ M ((nerve Iᵒᵖ).δ i F) ≫ M.map ((faceLeftHom i F).unop))`. -/
 @[reassoc]
 theorem roosComplex_d_π (M : I ⥤ A) {n : ℕ}
     (F : ComposableArrows Iᵒᵖ (n + 1)) :
@@ -143,7 +159,12 @@ theorem roosComplex_d_π (M : I ⥤ A) {n : ℕ}
     (fun (f : (roosCosimplicial M).obj (SimplexCategory.mk n) ⟶
       M.obj (F.left.unop)) ↦ (-1 : ℤ) ^ i.val • f) (roos_coface_π M i F)
 
-/-- Degree zero compares the diagram action with the terminal projection. -/
+/-- For an arrow `f : X ⟶ Y` of `I`, displayed as the opposite one-chain `F`,
+the degree-zero differential projected to `F` is the `X`-projection followed by
+`M.map f`, minus the `Y`-projection: `π_X ≫ M.map f - π_Y`.
+For a general `F : ComposableArrows Iᵒᵖ 1`, this is
+`roosπ M (δ₀ F) ≫ M.map ((F.map' 0 1).unop) -
+roosπ M (δ₁ F) ≫ M.map ((faceLeftHom (1 : Fin 2) F).unop)`. -/
 @[reassoc]
 theorem roosComplex_d_zero_π (M : I ⥤ A)
     (F : ComposableArrows Iᵒᵖ 1) :
