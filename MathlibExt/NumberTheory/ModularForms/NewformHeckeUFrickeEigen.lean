@@ -74,7 +74,7 @@ theorem IsGamma0Newform.isNormalizedEigenform (hf : IsGamma0Newform f) :
 weight `2` and level `N` (`CuspForm.IsGamma0Newform`).
 1. For every prime `p ∣ N`, `U_p f = a_p f` (`CuspForm.heckeULin`); hence `f` is a normalized
    eigenform of weight `2` on `Γ₀(N)` (`CuspForm.IsNormalizedEigenform`), an eigenform of every
-   `T_ℓ` (`ℓ ∤ N`) and every `U_p` (`p ∣ N`) with `a₁ = 1`.
+   `T_ℓ` (primes `ℓ ∤ N`) and every `U_p` (primes `p ∣ N`) with `a₁ = 1`.
 2. There is `ε ∈ {-1, 1}` with `W_N f = -ε f`, where `(W_N f)(τ) = N⁻¹ τ⁻² f(-1/(Nτ))`
    (`CuspForm.fricke`); equivalently, `f(-1/(Nτ)) = -ε N τ² f(τ)` for all `τ` in the upper
    half-plane. -/
