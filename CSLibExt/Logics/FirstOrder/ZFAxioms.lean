@@ -10,7 +10,6 @@ module
 
 public import CSLibExt.Logics.FirstOrder.NaturalDeduction
 public import Mathlib.ModelTheory.Graph
-import CSLibExt.Logics.FirstOrder.Consistency
 
 /-!
 # Zermelo–Fraenkel set theory
@@ -30,7 +29,7 @@ sentences use `Cslib.Logic.FOL.Provable` on this set of sentences.
   His formulations of Infinity and Replacement differ from the ones used here.
 -/
 
-public section
+@[expose] public section
 
 namespace Cslib.Logic.FOL
 
@@ -41,21 +40,31 @@ local notation:50 i:51 " ∈ₒ " j:51 => Language.adj.boundedFormula₂ (#ₛ i
 local notation:50 i:51 " =ₒ " j:51 => Term.bdEqual (#ₛ i) (#ₛ j)
 local notation:50 x:51 " ∈ₛ " y:51 => Structure.RelMap Language.adj ![x, y]
 
+namespace ZFAxiom
+
 -- Bound variables are levels: the innermost binder consumes the highest index.
-private def extensionality : Language.graph.Sentence :=
+
+/-- **Extensionality.** Any two sets with the same members are equal. -/
+def extensionality : Language.graph.Sentence :=
   ((((2 ∈ₒ 0).iff (2 ∈ₒ 1) : Language.graph.BoundedFormula Empty 3).all).imp
     (0 =ₒ 1)).all.all
 
-private def pairing : Language.graph.Sentence :=
+/-- **Pairing.** For every `x` and `y` there is a set whose members are exactly `x` and `y`. -/
+def pairing : Language.graph.Sentence :=
   (((3 ∈ₒ 2).iff ((3 =ₒ 0) ⊔ (3 =ₒ 1)) : Language.graph.BoundedFormula Empty 4).all).ex.all.all
 
-private def union : Language.graph.Sentence :=
+/-- **Union.** For every `x` there is a set containing exactly the members of the members of
+`x`. -/
+def union : Language.graph.Sentence :=
   (((2 ∈ₒ 1).iff (((2 ∈ₒ 3) ⊓ (3 ∈ₒ 0) : Language.graph.BoundedFormula Empty 4).ex)).all).ex.all
 
-private def powerSet : Language.graph.Sentence :=
+/-- **Power Set.** For every `x` there is a set whose members are exactly the subsets of `x`. -/
+def powerSet : Language.graph.Sentence :=
   (((2 ∈ₒ 1).iff (((3 ∈ₒ 2).imp (3 ∈ₒ 0) : Language.graph.BoundedFormula Empty 4).all)).all).ex.all
 
-private def infinity : Language.graph.Sentence :=
+/-- **Infinity.** There is a set containing an empty set and, for each member `u`, a member
+whose members are exactly `u` and the members of `u`. -/
+def infinity : Language.graph.Sentence :=
   let hasEmpty : Language.graph.BoundedFormula Empty 1 :=
     ((1 ∈ₒ 0) ⊓ ((2 ∈ₒ 1).not : Language.graph.BoundedFormula Empty 3).all).ex
   let hasSuccessors : Language.graph.BoundedFormula Empty 1 :=
@@ -63,7 +72,8 @@ private def infinity : Language.graph.Sentence :=
       Language.graph.BoundedFormula Empty 4).all).ex).all
   (hasEmpty ⊓ hasSuccessors).ex
 
-private def foundation : Language.graph.Sentence :=
+/-- **Foundation.** Every nonempty set `x` has a member with no members in common with `x`. -/
+def foundation : Language.graph.Sentence :=
   (((1 ∈ₒ 0) : Language.graph.BoundedFormula Empty 2).ex.imp
     ((1 ∈ₒ 0) ⊓ ((2 ∈ₒ 1).imp (2 ∈ₒ 0).not : Language.graph.BoundedFormula Empty 3).all).ex).all
 
@@ -75,12 +85,19 @@ private def placeVariables {k l n : ℕ} (φ : Language.graph.Formula (Fin k ⊕
     (slots : Fin l → Fin n) : Language.graph.BoundedFormula (Fin k) n :=
   BoundedFormula.relabel (Sum.elim Sum.inl (Sum.inr ∘ slots)) φ
 
-private def separation {k : ℕ} (φ : Language.graph.Formula (Fin k ⊕ Fin 1)) :
+/-- **Separation.** For a formula `φ` with one distinguished variable `u` and `k` parameter
+slots, universally close the parameters over the sentence saying that for every `x` there is
+ a set with exactly the members `u` of `x` satisfying `φ`. -/
+@[no_expose] def separation {k : ℕ} (φ : Language.graph.Formula (Fin k ⊕ Fin 1)) :
     Language.graph.Sentence :=
   let body := placeVariables φ ![(2 : Fin 3)]
   closeParameters (((2 ∈ₒ 1).iff ((2 ∈ₒ 0) ⊓ body)).all.ex.all)
 
-private def replacement {k : ℕ} (φ : Language.graph.Formula (Fin k ⊕ Fin 2)) :
+/-- **Replacement.** For a formula `φ` with distinguished variables `u, v` and `k` parameter
+slots, universally close the parameters over the implication: if each `u` has at most one
+`v` satisfying `φ`, then every `x` has a set containing exactly the `v` for which `φ` holds
+for some `u` in `x`. -/
+@[no_expose] def replacement {k : ℕ} (φ : Language.graph.Formula (Fin k ⊕ Fin 2)) :
     Language.graph.Sentence :=
   let functional : Language.graph.Formula (Fin k) :=
     ((placeVariables φ ![0, 1] ⊓ placeVariables φ ![0, 2]).imp (1 =ₒ (2 : Fin 3))).all.all.all
@@ -88,13 +105,17 @@ private def replacement {k : ℕ} (φ : Language.graph.Formula (Fin k ⊕ Fin 2)
     (((2 ∈ₒ 1).iff ((3 ∈ₒ 0) ⊓ placeVariables φ ![(3 : Fin 4), 2]).ex).all).ex.all
   closeParameters (functional.imp image)
 
+end ZFAxiom
+
+open ZFAxiom
+
 /-- **Zermelo–Fraenkel set theory ZF as a first-order theory.** In the language with logical
  equality and one binary relation `∈` (Mathlib's `Language.graph`, with `adj` read as `∈`),
  `ZFTheory` contains exactly these sentences and schema instances:
 
  * Extensionality: sets with the same members are equal.
  * Pairing: for each `x, y` there is a set whose members are precisely `x` and `y`.
- * Union: for each `x` there is a set whose members are those of some member of `x`.
+ * Union: for each `x` there is a set containing exactly the members of the members of `x`.
  * Power Set: for each `x` there is a set whose members are precisely the subsets of `x`.
  * Infinity: some set contains an empty set and is closed under `u ↦ u ∪ {u}`.
  * Foundation: every inhabited set `x` has a member with no members in common with `x`.
@@ -118,6 +139,31 @@ def ZFTheory : Language.graph.Theory :=
     (⋃ k : ℕ, Set.range fun φ : {ψ : Language.graph.Formula (Fin k ⊕ Fin 2) //
       ∀ i : Fin k, Sum.inl i ∈ ψ.freeVarFinset} ↦ replacement φ.val)
 
+namespace ZFAxiom
+
+/- Membership facts for the six sentences and two schemata in `ZFTheory`. -/
+lemma extensionality_mem : extensionality ∈ ZFTheory := by simp [ZFTheory]
+
+lemma pairing_mem : pairing ∈ ZFTheory := by simp [ZFTheory]
+
+lemma union_mem : union ∈ ZFTheory := by simp [ZFTheory]
+
+lemma powerSet_mem : powerSet ∈ ZFTheory := by simp [ZFTheory]
+
+lemma infinity_mem : infinity ∈ ZFTheory := by simp [ZFTheory]
+
+lemma foundation_mem : foundation ∈ ZFTheory := by simp [ZFTheory]
+
+lemma separation_mem {k : ℕ} (φ : Language.graph.Formula (Fin k ⊕ Fin 1))
+    (hφ : ∀ i : Fin k, Sum.inl i ∈ φ.freeVarFinset) : separation φ ∈ ZFTheory :=
+  Set.mem_union_left _ (Set.mem_union_right _ (Set.mem_iUnion.mpr ⟨k, ⟨⟨φ, hφ⟩, rfl⟩⟩))
+
+lemma replacement_mem {k : ℕ} (φ : Language.graph.Formula (Fin k ⊕ Fin 2))
+    (hφ : ∀ i : Fin k, Sum.inl i ∈ φ.freeVarFinset) : replacement φ ∈ ZFTheory :=
+  Set.mem_union_right _ (Set.mem_iUnion.mpr ⟨k, ⟨⟨φ, hφ⟩, rfl⟩⟩)
+
+end ZFAxiom
+
 variable {M : Type*} [Language.graph.Structure M]
 
 private theorem realize_closeParameters {k : ℕ} (φ : Language.graph.Formula (Fin k)) :
@@ -137,9 +183,11 @@ private theorem realize_placeVariables {k l n : ℕ} (φ : Language.graph.Formul
 
 /-- **Semantic characterization of ZF.** An arbitrary structure of the single-binary-relation
  language is a model of `ZFTheory` exactly when its relation satisfies extensionality,
- pairing, union, power set, inductive-set existence, foundation, and every parameterized
- instance of separation and partial-function replacement. `φ.Realize` evaluates the formula
- at the displayed parameters and distinguished variables in that order. -/
+ pairing, union, power set, inductive-set existence, foundation, and every instance of
+ separation and partial-function replacement whose formula has all its listed parameters
+ occurring free. For each such formula, the conditions hold for every parameter assignment.
+ `φ.Realize` evaluates the formula with the parameter assignment on the left summand and
+ the distinguished variables on the right. -/
 theorem model_zfTheory_iff : M ⊨ ZFTheory ↔
     (∀ x y : M, (∀ z : M, z ∈ₛ x ↔ z ∈ₛ y) → x = y) ∧
     (∀ x y : M, ∃ z : M, ∀ u : M, u ∈ₛ z ↔ u = x ∨ u = y) ∧
@@ -172,15 +220,5 @@ theorem model_zfTheory_iff : M ⊨ ZFTheory ↔
     Matrix.head_cons, Matrix.tail_cons, realize_placeVariables, and_imp]
   simp only [Matrix.vecCons, Fin.comp_cons, Subsingleton.elim (_ ∘ (![] : Fin 0 → _)) (![])]
   rfl
-
-/-- **Extensionality is provable from ZF.** The axiom that equal members imply equal sets
- is derivable from `ZFTheory` in the first-order natural-deduction calculus. -/
-theorem provable_zfTheory_extensionality :
-    Provable ZFTheory
-      (((((2 ∈ₒ 0).iff (2 ∈ₒ 1) : Language.graph.BoundedFormula Empty 3).all).imp
-        (0 =ₒ 1)).all.all) := by
-  apply Provable.of_mem
-  change extensionality ∈ ZFTheory
-  simp [ZFTheory]
 
 end Cslib.Logic.FOL

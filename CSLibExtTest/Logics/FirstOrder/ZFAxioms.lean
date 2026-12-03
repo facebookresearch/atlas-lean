@@ -8,6 +8,7 @@ LICENSE file in the root directory of this source tree.
 
 module
 
+import CSLibExt.Logics.FirstOrder.Consistency
 import CSLibExt.Logics.FirstOrder.ZFAxioms
 import Mathlib.Tactic.FinCases
 
@@ -221,8 +222,18 @@ example : ¬ (Bool ⊨ ZFTheory) := by
 
 end OneEdge
 
--- A syntactic client can derive a ZF sentence using natural deduction, without a model.
-example : ∃ σ : Language.graph.Sentence, Provable ZFTheory σ :=
-  ⟨_, provable_zfTheory_extensionality⟩
+-- A syntactic client can use the axioms through `Provable.of_mem`, without unfolding `ZFTheory`.
+example : Provable ZFTheory ZFAxiom.extensionality ∧ Provable ZFTheory ZFAxiom.pairing ∧
+    Provable ZFTheory ZFAxiom.union ∧ Provable ZFTheory ZFAxiom.powerSet ∧
+    Provable ZFTheory ZFAxiom.infinity ∧ Provable ZFTheory ZFAxiom.foundation :=
+  ⟨Provable.of_mem ZFAxiom.extensionality_mem, Provable.of_mem ZFAxiom.pairing_mem,
+    Provable.of_mem ZFAxiom.union_mem, Provable.of_mem ZFAxiom.powerSet_mem,
+    Provable.of_mem ZFAxiom.infinity_mem, Provable.of_mem ZFAxiom.foundation_mem⟩
+
+example : Provable ZFTheory (ZFAxiom.separation filterBody) :=
+  Provable.of_mem (ZFAxiom.separation_mem _ filter_support)
+
+example : Provable ZFTheory (ZFAxiom.replacement mapBody) :=
+  Provable.of_mem (ZFAxiom.replacement_mem _ map_support)
 
 end Cslib.Logic.FOL
