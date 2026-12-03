@@ -33,18 +33,6 @@ namespace MathlibExt.Probability.AbsoluteSpectralGap
 
 variable {S : Type*} [Fintype S] [DecidableEq S]
 
-/-- For a stochastic matrix on at least two states and a strictly positive probability law
-satisfying detailed balance with it, the absolute Rayleigh supremum equals the weighted norm
-contraction factor and is the greatest modulus of a mean-zero eigenvalue. The absolute gap lies
-in `[0, 1]`. -/
-theorem_wanted contractionFactor_spec [Nontrivial S] (π : S → ℝ) (P : Matrix S S ℝ)
-    (hπ : ∀ x, 0 < π x) (hπ₁ : ∑ x, π x = 1)
-    (hP : P ∈ rowStochastic ℝ S) (hrev : IsDetailedBalance π P) :
-    contractionFactor π P = l2ContractionFactor π P ∧
-      IsGreatest {a : ℝ | ∃ r : ℝ, a = |r| ∧
-        ∃ f : MeanZeroVector π, P *ᵥ f.val = r • f.val} (contractionFactor π P) ∧
-      absoluteGap π P ∈ Set.Icc 0 1
-
 /-- For an irreducible stochastic matrix on at least two states and a strictly positive
 probability law satisfying detailed balance with it, `1` is a simple characteristic root.
 The spectrum on mean-zero functions consists exactly of the eigenvalues other than `1`.
