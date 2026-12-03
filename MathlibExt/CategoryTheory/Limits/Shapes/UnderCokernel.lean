@@ -207,30 +207,15 @@ def underCokernelAdjunction : underCokernel I ⊣ zeroUnder I where
     change cokernel.π (0 : I ⟶ Y) ≫ (underCokernelCounit I).app Y = 𝟙 Y
     exact underCokernelCounit_π I Y
 
-/-- Underlying unit component of the cokernel adjunction.
-
-For α : I → X in Under I, the unit of underCokernel I ⊣ zeroUnder I has right component
-cokernel.π α : X → Coker(α). -/
-@[simp]
-theorem underCokernelAdjunction_unit_app_right (X : Under I) :
-    (((underCokernelAdjunction I).unit).app X).right = cokernel.π X.hom := rfl
-
-/-- Counit component of the fixed-source cokernel adjunction.
-
-At Y : C, the counit of underCokernel I ⊣ zeroUnder I is the hom of the canonical isomorphism
-Coker(0 : I → Y) ≅ Y. -/
-@[simp]
-theorem underCokernelAdjunction_counit_app (Y : C) :
-    ((underCokernelAdjunction I).counit).app Y =
-      (cokernelZeroIsoTarget (X := I) (Y := Y)).hom := rfl
-
 /-- Forward hom equivalence of the cokernel adjunction.
 
 For α : I → X and m : Coker(α) → Y, the adjunction hom equivalence sends m to an under
 morphism α → (0 : I → Y) with right component cokernel.π α ≫ m. -/
 theorem underCokernelAdjunction_homEquiv_right (X : Under I) (Y : C)
     (f : (underCokernel I).obj X ⟶ Y) :
-    ((underCokernelAdjunction I).homEquiv X Y f).right = cokernel.π X.hom ≫ f := rfl
+    ((underCokernelAdjunction I).homEquiv X Y f).right = cokernel.π X.hom ≫ f := by
+  change ((underCokernelUnit I).app X).right ≫ f = cokernel.π X.hom ≫ f
+  rw [underCokernelUnit_app_right]
 
 set_option backward.isDefEq.respectTransparency false in
 /-- Inverse hom equivalence as a cokernel descendant.
