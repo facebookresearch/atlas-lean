@@ -21,6 +21,7 @@ puzzles", Master's thesis, University of Tokyo (2003), Section 3.1, Theorem 3.3.
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
@@ -66,11 +67,9 @@ Encoding: the instance is decoded from a bitstring with the repository's
 canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
 bitstrings decoding to malformed instances, are no-instances.
 
-NP-completeness is stated in the same form as the proved results in
-`CSLibExt.Computability.Complexity.Karp`: membership in
-`MetaMathlibExt.ComplexityTheory.NP`, plus a polynomial-time many-one
-reduction from every language in `NP`
-(`Cslib.CookLevin.PolyManyOneRed`).
+The module states the two halves of NP-completeness described in `WantedExt/README.md`: membership
+in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed`
+from SAT (`Cslib.CookLevin.satDec`).
 -/
 
 /-- An instance: the cells row by row; entry `k` of row `r` is `0` when cell `(r, k)` has no
@@ -120,12 +119,18 @@ noncomputable def slitherLinkDec : MetaMathlibExt.ComplexityTheory.DecisionProbl
   | some i => decide (WellFormed i ∧ SlitherLinkFeasible i)
   | none => false
 
-/-- **SLITHER LINK is NP-complete.** Source: Yato (2000); Yato and Seta (2003); Yato (2003),
-Theorem 3.3. -/
-public theorem_wanted slitherLink_npComplete :
-    slitherLinkDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L slitherLinkDec
+/-- **SLITHER LINK belongs to NP.** A yes-instance has a polynomially bounded certificate
+checkable in polynomial time. -/
+public theorem_wanted slitherLink_mem_NP :
+    slitherLinkDec ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to SLITHER LINK.** The reduction is polynomial-time and preserves the decision
+on every bit string.
+
+For the underlying NP-hardness result: Yato (2000); Yato and Seta (2003); Yato (2003), Theorem
+3.3. -/
+public theorem_wanted satDec_polyManyOneRed_slitherLink :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec slitherLinkDec
 
 end MetaMathlibExt.Complexity.NPComplete.SlitherLink

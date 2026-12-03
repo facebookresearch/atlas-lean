@@ -16,6 +16,7 @@ public import Mathlib.Data.Finset.Sigma
 public import Mathlib.Logic.Relation
 public import Mathlib.Order.Lattice.Nat
 public import MathlibExt.NumberTheory.CommaSequence
+public import MathlibExt.NumberTheory.Digits.CommaDangerFinal
 public import MathlibExt.NumberTheory.Digits.CommaNotReachShift
 
 namespace MetaMathlibExt
@@ -30,26 +31,6 @@ Source: Dougherty, *Comma Sequences*, JIS 28, lines 134–137. -/
 public theorem_wanted commaSequence_terminates_of_base_le_633
     (b v : ℕ) (hb1 : 3 ≤ b) (hb2 : b ≤ 633) (hv : 0 < v) :
     IsCommaTerminating b v
-
-/-- The set `U(b, d)` of minimal `u`'s: `u = (r, s)_b = r b + s` with digits `r, s < b`,
-`0 < s` and `r + s < b`, or `r + s = b` and `s < d`; for `d = 1` the condition is
-`r + s ≤ b`, `0 < s`.
-
-Source: Robert Dougherty-Bliss and Natalya Ter-Saakov, *The Comma Sequence is Finite in Other
-Bases*, Journal of Integer Sequences 28 (2025), Article 25.5.5, Lemma 6 (c), (d). -/
-public def commaDangerFinalSet (b d : ℕ) : Finset ℕ :=
-  ((Finset.range b ×ˢ Finset.range b).filter fun p =>
-      if d = 1 then p.1 + p.2 ≤ b ∧ 0 < p.2
-      else (p.1 + p.2 < b ∧ 0 < p.2) ∨ (p.1 + p.2 = b ∧ p.2 < d)).image
-    fun p => p.1 * b + p.2
-
-/-- Characteristic values: `U(3, 1) = {1, 2, 4, 5, 7}` and `U(3, 2) = {1, 2, 4, 7}`.
-
-Source: Robert Dougherty-Bliss and Natalya Ter-Saakov, *The Comma Sequence is Finite in Other
-Bases*, Journal of Integer Sequences 28 (2025), Article 25.5.5, the example after Lemma 6. -/
-public theorem commaDangerFinalSet_three :
-    commaDangerFinalSet 3 1 = {1, 2, 4, 5, 7} ∧ commaDangerFinalSet 3 2 = {1, 2, 4, 7} := by
-  decide
 
 /-- The sum `∑ S_b(d, u)` of the arithmetic-progression cycle
 `S_b(d, u) = ⟨((m d - u) mod b) b + d : 0 ≤ m < b / gcd(b, d)⟩` of comma differences.
@@ -136,19 +117,6 @@ public theorem_wanted commaDangerInterval_card_not_reach (b m : ℕ) (hb : 2 ≤
       ((Finset.Icc 1 b ×ˢ Finset.range (b + 1)).filter fun p =>
         p.1 * (p.1 + 3) / 2 + p.2 * p.1 ≤ b).card
 
-/-- For `1 ≤ d < b` and `k > 2`, the values `u` with `0 < u ≤ b²` such that `d b^k - u` is the
-final value of a comma sequence in the interval `[d b^k - b², d b^k)` (it is terminal or its
-successor is at least `d b^k`) are exactly `U(b, d)`.
-
-Source: Robert Dougherty-Bliss and Natalya Ter-Saakov, *The Comma Sequence is Finite in Other
-Bases*, Journal of Integer Sequences 28 (2025), Article 25.5.5,
-Lemma 6 (`jis-2025-25.5.5-lem-6`). -/
-public theorem_wanted commaDanger_final_iff_mem (b d k u : ℕ) (hb : 2 ≤ b) (hd : 1 ≤ d)
-    (hdb : d < b) (hk : 2 < k) :
-    (0 < u ∧ u ≤ b ^ 2 ∧ (IsCommaTerminal b (d * b ^ k - u) ∨
-        ∀ m, IsCommaSucc b (d * b ^ k - u) m → d * b ^ k ≤ m)) ↔
-      u ∈ commaDangerFinalSet b d
-
 /-- For each base `b ≥ 2` there are `L(b) > 0` and a threshold `K` such that, for `1 ≤ d < b`,
 `0 < u ≤ b²` and `k ≥ K`, the comma map `(d, u, k) → (d', u', k')` depends on `k` only through
 `k mod L(b)`.
@@ -188,24 +156,6 @@ Proposition 12 (`jis-2025-25.5.5-prop-12`). -/
 public theorem_wanted commaTerminating_of_no_cycle_through_zero (b : ℕ) (hb : 2 ≤ b)
     (h : ∀ d u, ¬ Relation.TransGen (commaReducedGraphEdge b) (d, u, 0) (d, u, 0)) :
     ∀ v, 0 < v → IsCommaTerminating b v
-
-/-- For `b ≥ 3` and `y > 0`, writing `overline{(x, y)}_c = c^k - c² + x c + y` (the base-`c` numeral
-`(c - 1, …, c - 1, x, y)_c` with `k` digits), `overline{(x, y)}_{b-1}` has comma successor
-`overline{(r, s)}_{b-1}` in base `b - 1` if and only if `overline{(x + 1, y)}_b` has comma successor
-`overline{(r + 1, s)}_b` in base `b`. Stated for `k ≥ 3`, so that the leading digit is `c - 1` as
-the proof uses; the paper's standing `k ≥ 2` fails at `k = 2`: for `b = 4`, `x = 0`, `y = 1`,
-`r = 1`, `s = 2`, the base-`3` successor of `1` is `5 = overline{(1, 2)}_3`, but the base-`4`
-successor of `5 = overline{(1, 1)}_4` is `11`, not `10 = overline{(2, 2)}_4`.
-
-Source: Robert Dougherty-Bliss and Natalya Ter-Saakov, *The Comma Sequence is Finite in Other
-Bases*, Journal of Integer Sequences 28 (2025), Article 25.5.5,
-Lemma 14 (`jis-2025-25.5.5-lem-14`). -/
-public theorem_wanted commaSucc_overline_iff (b k x y r s : ℕ) (hb : 3 ≤ b) (hk : 3 ≤ k)
-    (hx : x < b - 1) (hy : 0 < y) (hyb : y < b - 1) (hr : r < b - 1) (hs : s < b - 1) :
-    IsCommaSucc (b - 1) ((b - 1) ^ k - (b - 1) ^ 2 + x * (b - 1) + y)
-        ((b - 1) ^ k - (b - 1) ^ 2 + r * (b - 1) + s) ↔
-      IsCommaSucc b (b ^ k - b ^ 2 + (x + 1) * b + y) (b ^ k - b ^ 2 + (r + 1) * b + s)
-
 
 open Classical in
 /-- For `b ≥ 3`, the elements of `I_k(b)` (`k ≥ 3`) not covered by the injection of Lemma 15 are in

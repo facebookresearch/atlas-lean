@@ -35,6 +35,20 @@ example : hyperLucasLeonardoP 2 0 3 = 7 ∧ hyperLucasLeonardoP 2 3 0 = 10 := by
 example : (some (0, 3), []) ∈ leonardoPTilings 2 3 := by
   simp [leonardoPTilings]
 
+-- At p = 2, n = 7, r = 2 the maximal admissible k is 1. The binomial row gives
+-- 22 + 2 · 82 + 199, and the affine correction contributes 6.
+example : (∑ i ∈ Finset.range 3, ((2 : ℕ).choose i : ℚ) *
+      incompleteLucasLeonardoP 2 (7 + 2 * i) (1 + i)) = 385 ∧
+    incompleteLucasLeonardoP 2 13 3 = 391 := by
+  decide +kernel
+
+-- The n = p + r boundary allows k = 0 with a nontrivial binomial row.
+example : (∑ i ∈ Finset.range 4, ((3 : ℕ).choose i : ℚ) *
+      incompleteLucasLeonardoP 2 (5 + 2 * i) (0 + i)) + 14 = incompleteLucasLeonardoP 2 14 3 := by
+  convert sum_choose_mul_incompleteLucasLeonardoP 2 5 3 0 (by decide) (by decide) (by decide)
+    using 1
+  norm_num
+
 example : (.shortTile 0 1, []) ∈ lucasLeonardoBracelets 2 3 ∧
     (.longTile 0 3, []) ∉ lucasLeonardoBracelets 2 3 := by
   simp [lucasLeonardoBracelets, BraceletFirstTile.length]

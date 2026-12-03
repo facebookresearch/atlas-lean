@@ -15,3 +15,4 @@ Information-theoretic and causal measures of neural dynamics, statistical models
 - [Connectivity density estimation in random neural networks](connectivity-density-estimation-in-random-neural-networks/README.md)
 - [Neural coding, decision making and brain networks](part-04/README.md)
 - [Direct-method information estimates for spike trains](direct-method-information-estimates-for-spike-trains/README.md)
+- [Neural dynamics, connectivity inference and network statistics](neural-dynamics-connectivity-inference-and-network-statistics/README.md)

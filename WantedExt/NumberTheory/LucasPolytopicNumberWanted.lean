@@ -45,61 +45,6 @@ namespace MetaMathlibExt
 
 @[expose] public section
 
-
-/-- **Sum-of-cubes identities for Fibonacci, Pell, Jacobsthal and Mersenne numbers.** Let $F_n$
-be the Fibonacci numbers, $P_n$ the Pell numbers, and $J_n$ the Jacobsthal numbers, that is, the
-Lucas sequence $U(1, -2)$, with $J_0 = 0$, $J_1 = 1$ and $J_{n+2} = J_{n+1} + 2 J_n$. For every
-natural number $n$,
-$$\sum_{k=1}^{n} (F_{k+1} + F_{k-1}) F_k^3 = F_n^2 F_{n+1}^2,$$
-$$\sum_{k=1}^{n} (P_{k+1} + P_{k-1}) P_k^3 = \tfrac{1}{2} P_n^2 P_{n+1}^2,$$
-$$\sum_{k=1}^{n} 4^{n-k} (J_{k+1} + 2 J_{k-1}) J_k^3 = J_n^2 J_{n+1}^2,$$
-$$\sum_{k=1}^{n} 4^{n-k} (2^k + 1) (2^k - 1)^3 = \tfrac{1}{3} (2^n - 1)^2 (2^{n+1} - 1)^2,$$
-and, for every real number $q$ with $q \ne 1$ and $q \ne -1$ (Warnaar's identity),
-$$\sum_{k=1}^{n} q^{2(n-k)} \frac{1 - q^{2k}}{1 - q^2} \Big(\frac{1 - q^k}{1 - q}\Big)^2 =
-\Big(\frac{(1 - q^{n+1}) (1 - q^n)}{(1 - q) (1 - q^2)}\Big)^2.$$
-
-The numbers $2^k - 1$ are the Mersenne numbers, and the right side of the last identity is the
-square of the Gaussian binomial coefficient $\binom{n+1}{2}_q$.
-
-Source: Ronald Orozco López, *Simplicial d-Polytopic Numbers Defined on Lucas Sequences*,
-Journal of Integer Sequences 28 (2025), Article 25.5.6, Corollary 6
-(`jis-2025-25.5.6-cor-6`). -/
-public theorem_wanted sum_cubes_specializations (n : ℕ) :
-    ∑ k ∈ Finset.Icc 1 n, (Nat.fib (k + 1) + Nat.fib (k - 1)) * Nat.fib k ^ 3 =
-        Nat.fib n ^ 2 * Nat.fib (n + 1) ^ 2 ∧
-    (∑ k ∈ Finset.Icc 1 n, ((pellNumber (k + 1) + pellNumber (k - 1)) * pellNumber k ^ 3 : ℚ)) =
-        1 / 2 * pellNumber n ^ 2 * pellNumber (n + 1) ^ 2 ∧
-    ∑ k ∈ Finset.Icc 1 n, 4 ^ (n - k) *
-        (lucasU ⟨1, -2, by decide⟩ (k + 1) + 2 * lucasU ⟨1, -2, by decide⟩ (k - 1)) *
-          lucasU ⟨1, -2, by decide⟩ k ^ 3 =
-        lucasU ⟨1, -2, by decide⟩ n ^ 2 * lucasU ⟨1, -2, by decide⟩ (n + 1) ^ 2 ∧
-    (∑ k ∈ Finset.Icc 1 n, (4 ^ (n - k) * (2 ^ k + 1) * (2 ^ k - 1) ^ 3 : ℚ)) =
-        1 / 3 * (2 ^ n - 1) ^ 2 * (2 ^ (n + 1) - 1) ^ 2 ∧
-    ∀ q : ℝ, q ≠ 1 → q ≠ -1 →
-      ∑ k ∈ Finset.Icc 1 n, q ^ (2 * (n - k)) * ((1 - q ^ (2 * k)) / (1 - q ^ 2)) *
-          ((1 - q ^ k) / (1 - q)) ^ 2 =
-        ((1 - q ^ (n + 1)) * (1 - q ^ n) / ((1 - q) * (1 - q ^ 2))) ^ 2
-
-/-- **Generating function of the simplicial Lucas-polytopic numbers.** Let $(s, t)$ be
-nondegenerate Lucas parameters, let $\varphi, \varphi'$ be real numbers with
-$\varphi + \varphi' = s$ and $\varphi\varphi' = -t$, let $d$ be a natural number and write
-$\binom{n}{k}_{s,t}$ for the Lucasnomial coefficients, so that the $n$-th simplicial
-$d$-Lucas-polytopic number is $\binom{n+d-1}{d}_{s,t}$. Then, as formal power series in $x$ with
-real coefficients,
-$$\Big(\sum_{n\ge 1}\binom{n+d-1}{d}_{s,t}x^n\Big)\prod_{k=0}^{d}(1-\varphi^{d-k}\varphi'^k x)=x.$$
-
-This is the paper's identity $\sum_{n \ge 1} \binom{n+d-1}{d}_{s,t} x^n = x/(\varphi^d x; q)_{d+1}$
-with $q = \varphi'/\varphi$ and the denominator cleared.
-
-Source: Ronald Orozco López, *Simplicial d-Polytopic Numbers Defined on Lucas Sequences*,
-Journal of Integer Sequences 28 (2025), Article 25.5.6, Theorem 9
-(`jis-2025-25.5.6-thm-9`). -/
-public theorem_wanted lucasPolytopic_generatingFunction (P : LucasParameters) (φ φ' : ℝ)
-    (hsum : φ + φ' = P.s) (hprod : φ * φ' = -P.t) (d : ℕ) :
-    PowerSeries.mk (fun n => if n = 0 then 0 else lucasPolytopicNumber P n d) *
-        ∏ k ∈ Finset.range (d + 1), (1 - PowerSeries.C (φ ^ (d - k) * φ' ^ k) * PowerSeries.X) =
-      PowerSeries.X
-
 /-- **Generating function of the squared Lucas triangular numbers.** Let $(s, t)$ be nondegenerate
 Lucas parameters, with Lucas brackets $\{n\}_{s,t}$ and Lucasnomial coefficients
 $\binom{n}{k}_{s,t}$, and let $\varphi$ and $\varphi'$ be real numbers with
