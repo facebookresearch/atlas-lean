@@ -34,11 +34,13 @@ open scoped Pointwise
 
 namespace Cslib.Algorithms.Lean.Geometry.MinkowskiPolygons
 
-/-- **Minkowski sum of two convex polygons in linear work.** One tree and its output labels,
-fixed for the input lengths before the vertex coordinates are known, return the sum of the two
-filled convex polygons. The output is a counterclockwise convex boundary with at most `n + m`
-edges. Its directed edge sequence is the cyclic merge of the two input sequences, adding
-co-directed pairs. The reached nodes and the returned scalar slots together cost at most
+/-- **Minkowski sum of two convex polygons in linear work.** The inputs are strictly convex
+polygons with counterclockwise boundaries and with `n, m ≥ 3` vertices, respectively. There is one
+constant `C` for all input lengths `n, m`. For each pair of lengths a tree and its output labels
+are fixed before the coordinates are known. They return the vertices of the filled Minkowski sum
+in counterclockwise order, with at most `n + m` vertices and supporting edges and no recession
+rays. The directed edge sequence is the cyclic merge of the two input sequences, adding
+co-directed pairs. The reached nodes and returned scalar slots together cost at most
 `C * (n + m)`. -/
 theorem_wanted exists_minkowskiConvexPolygons_linear :
     ∃ C : ℕ, ∀ n m : ℕ,
