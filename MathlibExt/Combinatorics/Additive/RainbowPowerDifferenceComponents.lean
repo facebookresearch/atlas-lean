@@ -268,11 +268,9 @@ public theorem rainbowNumber_powDiff_of_odd (p k : ℕ) [Fact p.Prime] (hp : p �
       ∃ m : ℕ, p - 1 = 2 * m ∧ ∀ q : ℕ, q.Prime → q ∣ m → q ∣ k :=
     (card_powOrbitSetoid_eq_three_iff hp hk hk0).symm.trans
       (card_powMap_components_eq_three_iff_of_odd p k hk hk3)
-  have hleast {r : ℕ} (hr : r ∈ S) (hmin : ∀ n ∈ S, r ≤ n) : sInf S = r :=
-    le_antisymm (Nat.sInf_le hr) (hmin _ (Nat.sInf_mem ⟨r, hr⟩))
   constructor
   · intro h
-    refine hleast ⟨le_rfl, fun c hc => ?_⟩ (fun n hn => hn.1)
+    refine IsLeast.csInf_eq ⟨⟨le_rfl, fun c hc => ?_⟩, fun n hn => hn.1⟩
     by_contra hbad
     have hrf (x y z : ZMod p) (hsol : x - y = z ^ k) :
         ¬ (c x ≠ c y ∧ c y ≠ c z ∧ c x ≠ c z) :=
@@ -280,13 +278,8 @@ public theorem rainbowNumber_powDiff_of_odd (p k : ℕ) [Fact p.Prime] (hp : p �
     have hzero := eq_zero_of_color_eq_color_zero_of_rainbowFree_powDiff p k c hc hrf
     have hneg := color_neg_eq_of_rainbowFree_powDiff p k c hc hrf
     let f (a : ZMod p) := a ^ k
-    have hiter (a : ZMod p) (i : ℕ) : f^[i] a = a ^ k ^ i := by
-      induction i with
-      | zero => simp
-      | succ i ih =>
-        rw [Function.iterate_succ_apply', ih]
-        change (a ^ k ^ i) ^ k = a ^ k ^ (i + 1)
-        rw [← pow_mul, pow_succ]
+    have hiter (a : ZMod p) (i : ℕ) : f^[i] a = a ^ k ^ i :=
+      congrFun (pow_iterate (M := ZMod p) k i) a
     have hmono (a b : ZMod p) (hb : b ≠ 0) (i : ℕ) (hi : a ^ k ^ i = b) : c a = c b := by
       refine component_monochromatic_of_rainbowFree p 3 f c hc hrf b ?_ a b
         ⟨i, 0, by simpa only [hiter, pow_zero, pow_one] using hi⟩ ⟨0, 0, rfl⟩
@@ -380,10 +373,11 @@ public theorem rainbowNumber_powDiff_of_odd (p k : ℕ) [Fact p.Prime] (hp : p �
         rw [hsol, hpow]
       by_cases gx : good x <;> by_cases gy : good y <;> by_cases gz : good z <;>
         simp [c, hx, hy, hz, gx, gy, gz] at hxy hyz hxz
-    exact hleast h4 (fun n hn => by
-      have hle := hn.1
-      by_contra! hlt
-      have he : n = 3 := by omega
-      exact h3 (he ▸ hn))
+    refine IsLeast.csInf_eq ⟨h4, ?_⟩
+    intro n hn
+    have hle := hn.1
+    by_contra! hlt
+    have he : n = 3 := by omega
+    exact h3 (he ▸ hn)
 
 end MetaMathlibExt
