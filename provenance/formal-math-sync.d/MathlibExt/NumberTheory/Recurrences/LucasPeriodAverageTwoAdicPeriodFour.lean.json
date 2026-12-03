@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/NumberTheory/Recurrences/LucasPeriodAverageTwoAdicPeriodFour.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "828e30cd571d94824c4ab826319b42293835017b6848642de479a9baaa99279e", "rationale": "Prove the Formal-Math wanted statement lucasAverageSet_two_pow_of_p_zero_mod_four and retain its public name, statement, and source docstring."}
+  ]
+}
