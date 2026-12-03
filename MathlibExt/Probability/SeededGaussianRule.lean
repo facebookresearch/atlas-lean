@@ -92,14 +92,15 @@ structure Admissible (K : SeededGaussianRule Ξ d M T) (ρ : Measure Ξ) : Prop 
   joint : AEMeasurable (fun z : UnitSphere d × (Ξ × Rows d T) ↦ K.estimate z.2.1 z.1 z.2.2)
     ((sphereLaw d).prod (ρ.prod (SubsphereRegression.FixedStream.rowsLaw (Row d) T)))
 
-/-- Probability of angular success for a fixed unit signal under independent seed and rows. -/
+/-- Mass of the fixed-signal angular success event under independent seed and rows. For an
+admissible rule the event is null-measurable, giving its probability. -/
 noncomputable def fixedSuccess (K : SeededGaussianRule Ξ d M T) (ρ : Measure Ξ)
     [IsProbabilityMeasure ρ] (ε : ℝ) (s : UnitSphere d) : ℝ≥0∞ :=
   (ρ.prod (SubsphereRegression.FixedStream.rowsLaw (Row d) T))
     {z | angularError s (K.estimate z.1 s z.2) ≤ ε}
 
-/-- Success under the normalized sphere prior in positive dimension. Seed, signal, and the
-Gaussian rows are mutually independent in this experiment. -/
+/-- Mass of the angular success event under independent signal, seed, and Gaussian rows. The
+sphere prior is normalized in positive dimension; admissibility makes the event null-measurable. -/
 noncomputable def sphereSuccess (K : SeededGaussianRule Ξ d M T) (ρ : Measure Ξ)
     [IsProbabilityMeasure ρ] (ε : ℝ) : ℝ≥0∞ :=
   ((sphereLaw d).prod (ρ.prod (SubsphereRegression.FixedStream.rowsLaw (Row d) T)))
