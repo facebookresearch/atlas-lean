@@ -45,8 +45,15 @@ example :
   change diagonalMap.f (-3) ≫ (preliminaryEnlargement.inclusion.app originalComplex).f (-3) =
     (preliminaryEnlargement.inclusion.app originalComplex).f (-3) ≫
       (preliminaryEnlargement.functor.map diagonalMap).f (-3) at h
-  have hp := ConcreteCategory.congr_hom h rawPoint
-  simpa only [ModuleCat.comp_apply, diagonalMap_rawPoint] using hp.symm
+  have hlinear := congrArg
+    (fun k : originalComplex.X (-3) ⟶
+      (preliminaryEnlargement.functor.obj originalComplex).X (-3) => k.hom) h
+  simp only [ModuleCat.hom_comp] at hlinear
+  have hp := LinearMap.congr_fun hlinear rawPoint
+  change ((preliminaryEnlargement.functor.map diagonalMap).f (-3)).hom
+      (((preliminaryEnlargement.inclusion.app originalComplex).f (-3)).hom rawPoint) =
+    ((preliminaryEnlargement.inclusion.app originalComplex).f (-3)).hom (2, 6)
+  simpa only [LinearMap.comp_apply, diagonalMap_rawPoint] using hp.symm
 
 example :
     (preliminaryEnlargement.inclusion.app originalComplex).f (-1) rawPoint ≠
