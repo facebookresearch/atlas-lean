@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/NumberTheory/RepetendTable/LastDigit.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "2f9f1e1d5ba4c08dd5e0e151a7d11821a02be34595581a5f57f87a2842ab71de", "rationale": "Moved from WantedExt/NumberTheory/RepetendTableWanted.lean when repetend_last_digit_ne_zero was proved, preserving its name, statement and docstring. The earlier docstring restatement still awaits backport. Also: Move and prove repetend_columns_ne_of_le_two here, preserving its name and statement. The proof uses the last-digit nonvanishing theorem to distinguish the two columns. Also: Move and prove the one-or-three-row column theorem with its statement and docstring unchanged."}
+  ]
+}
