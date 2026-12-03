@@ -4,10 +4,11 @@ Let $L \supseteq M \supseteq K$ be local fields (complete discretely valued fiel
 
 $$v_K(\mathfrak{D}_{L/M}) = \int_{-1}^{\infty} \left( \frac{1}{|\operatorname{Gal}(M/K)^v|} - \frac{1}{|\operatorname{Gal}(L/K)^v|} \right) dv. \qquad (1.55)$$
 
-The proof applies (1.54) to $L/K$ and to $M/K$ and uses the transitivity of the different, $\mathfrak{D}_{L/K} = \mathfrak{D}_{L/M}\,\mathfrak{D}_{M/K}$ (Fontaine–Ouyang, Corollary 1.78), which Mathlib proves as `differentIdeal_eq_differentIdeal_mul_differentIdeal`.
+The proof applies (1.54) to $L/K$ and to $M/K$ and uses the transitivity of the different, $\mathfrak{D}_{L/K} = \mathfrak{D}_{L/M}\,\mathfrak{D}_{M/K}$ (Fontaine–Ouyang, Corollary 1.78).
 
 ## Depends on
 
+- [Different and discriminant ideals](../../../../../../../RingTheory/ramification/different-and-discriminant-ideals/README.md), for the different $\mathfrak{D}_{L/M}$
 - [Upper numbering of the ramification groups of a finite Galois extension](../../../../../../../RingTheory/ramification/herbrand-s-function-and-the-upper-numbering/upper-numbering-of-a-finite-galois-extension.md), for the groups $\operatorname{Gal}(M/K)^v$ and $\operatorname{Gal}(L/K)^v$
 
 ## Proof depends on

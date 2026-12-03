@@ -10,11 +10,11 @@ Let $K$, $v_K$, $e$, $K_\infty$, $\Gamma_n$ and $K_n$ be as on [Different of the
 
     $$v_K\bigl(p^{-1}\operatorname{Tr}_{K_{n+1}/K_n}(x)\bigr) \ge v_K(x) - ap^{-n}.$$
 
-Clause 1 follows from clause 2 by the transitivity of traces, $\operatorname{Tr}_{K_n/K} = \operatorname{Tr}_{K_1/K} \circ \dots \circ \operatorname{Tr}_{K_n/K_{n-1}}$ (Mathlib: `Algebra.trace_trace`), and the convergence of $\sum_n ap^{-n}$. In clause 2 the value of the different comes from (1.70) and the transitivity of the different (Mathlib: `differentIdeal_eq_differentIdeal_mul_differentIdeal`).
+Clause 1 follows from clause 2 by the transitivity of traces, $\operatorname{Tr}_{K_n/K} = \operatorname{Tr}_{K_1/K} \circ \dots \circ \operatorname{Tr}_{K_n/K_{n-1}}$, and the convergence of $\sum_n ap^{-n}$. In clause 2 the value of the different comes from (1.70) and the transitivity of the different.
 
 ## Depends on
 
-None among the pages; the different and the trace are in Mathlib.
+- [Different and discriminant ideals](../../../../../../../RingTheory/ramification/different-and-discriminant-ideals/README.md), for the different $\mathfrak{D}_{K_{n+1}/K_n}$
 
 ## Proof depends on
 

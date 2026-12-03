@@ -21,11 +21,9 @@ Then restriction to $L_1$ is an isomorphism $\operatorname{Gal}(L/K) \cong \oper
 
 A good expansion states and links:
 
-1. an algebraically closed field $k$ of characteristic $p$ is the algebraic closure of a quasi-finite subfield $k_0$;
-2. the descent of $L/K$ to a finite totally ramified extension $L_1/K_1$ with $K_1$ finite over $W(k_0)[1/p]$, $K/K_1$ unramified and $L_1K = L$;
-3. a finite extension of a quasi-finite field is quasi-finite.
-
-The inputs these steps need are missing: neither Mathlib nor `main` has a theory of quasi-finite fields (Mathlib's `Algebra.QuasiFinite` is the finite-fibre notion for algebras, a different one), and no source for steps 1–3 is cited on this page yet.
+1. an algebraically closed field $k$ of characteristic $p$ is the algebraic closure of a quasi-finite subfield $k_0$ (Fontaine–Ouyang, proof of Proposition 1.85, p. 33, citing Serre, *Local Fields*, Ex. 3, p. 192);
+2. the descent of $L/K$ to a finite totally ramified extension $L_1/K_1$ with $K_1$ finite over $W(k_0)[1/p]$, $K/K_1$ unramified and $L_1K = L$ (there, citing Serre, *Local Fields*, Lemma 7, p. 89);
+3. a finite extension of a quasi-finite field is quasi-finite (there).
 
 ## Sources
 
