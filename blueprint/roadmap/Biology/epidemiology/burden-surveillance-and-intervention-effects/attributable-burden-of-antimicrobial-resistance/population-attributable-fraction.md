@@ -10,16 +10,16 @@ $$\mathrm{PAF} = \frac{r_{\mathrm{pop}} - r_0}{r_{\mathrm{pop}}}, \qquad r_{\mat
 2. (Case-based form) If $p_c$ is the prevalence of exposure among cases, then $\displaystyle \mathrm{PAF} = p_c\,\frac{\mathrm{RR} - 1}{\mathrm{RR}}$.
 3. If $\mathrm{RR} \ge 1$ then $0 \le \mathrm{PAF} \le p_c$, with equality on the right only when $p_c = 0$; $\mathrm{PAF}/p_c = (\mathrm{RR} - 1)/\mathrm{RR}$ tends to $1$ as $\mathrm{RR} \to \infty$ without reaching it.
 
-For $0 < p < 1$, items 1 and 2 are the one-stratum case of [Levin's formula without confounding](../../../not-yet-classified/population-attributable-fraction/levin-crude-rr-eq-causal-paf.md) and [Levin equals Miettinen for the crude risk ratio](../../../not-yet-classified/population-attributable-fraction/levin-eq-miettinen.md); item 3 is this page's own statement.
+For $0 < p < 1$, items 1 and 2 are the one-stratum case of [Levin's formula without confounding](../population-attributable-fraction/levin-crude-rr-eq-causal-paf.md) and [Levin equals Miettinen for the crude risk ratio](../population-attributable-fraction/levin-eq-miettinen.md); item 3 is this page's own statement.
 
 ## Depends on
 
-- [Causal PAF](../../../not-yet-classified/population-attributable-fraction/causal-paf.md)
+- [Causal PAF](../population-attributable-fraction/causal-paf.md)
 
 ## Proof depends on
 
-- [Levin's formula without confounding](../../../not-yet-classified/population-attributable-fraction/levin-crude-rr-eq-causal-paf.md)
-- [Levin equals Miettinen for the crude risk ratio](../../../not-yet-classified/population-attributable-fraction/levin-eq-miettinen.md)
+- [Levin's formula without confounding](../population-attributable-fraction/levin-crude-rr-eq-causal-paf.md)
+- [Levin equals Miettinen for the crude risk ratio](../population-attributable-fraction/levin-eq-miettinen.md)
 
 ## Remarks
 

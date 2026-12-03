@@ -70,21 +70,6 @@ public theorem_wanted lacunary_union_avoids_integers (ℓ : ℕ) (hℓ : 0 < ℓ
     ∃ α ε : ℝ, 0 < ε ∧
       sInf ((fun s : ℕ => |α * (s : ℝ) - round (α * (s : ℝ))|) '' (⋃ i, S i)) = ε
 
-/-- **Two-colorings avoiding long $D$-progressions.** Let $D$ be a set of positive integers,
-let $\alpha$ be a real number and let $\varepsilon > 0$ be such that
-$\lVert \alpha d \rVert \ge \varepsilon$ for every $d \in D$, where $\lVert t \rVert$ denotes the
-distance from $t$ to the nearest integer. Then there is a $2$-coloring of the positive integers
-with no monochromatic $D$-arithmetic progression of length $\lceil 1/(2\varepsilon) \rceil + 1$.
-
-Source: Oscar Quester, *On Some Properties of Accessible Sets*, INTEGERS 25 (2025), Article A64,
-        Theorem 7. -/
-public theorem_wanted two_coloring_avoids_long_DAP (D : Set ℕ)
-    (hD : D ⊆ Set.Ioi 0) (α ε : ℝ) (hε : 0 < ε)
-    (hsep : ∀ d ∈ D, ε ≤ |α * (d : ℝ) - round (α * (d : ℝ))|) :
-    ∃ c : ℕ+ → Fin 2,
-      ¬ ∃ x : Fin (Nat.ceil ((2 * ε)⁻¹) + 1) → ℕ+,
-        IsMonochromatic c x ∧ IsDAP D (Nat.ceil ((2 * ε)⁻¹) + 1) x
-
 /-- **Finite unions of lacunary sets are not 2-large.** For every $n \ge 1$ and all lacunary sets
 $D_1, \dots, D_n$, the union $D_1 \cup \dots \cup D_n$ is not 2-large.
 

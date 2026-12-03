@@ -19,3 +19,8 @@ Selection dynamics, games and long-term coexistence: aspiration and transparent 
 - [Expected payoff in the one-shot transparent game](expected-payoff.md)
 - [The one-shot transparent game as a two-player strategic game](game.md)
 - [Payoff between player types with type-dependent visibility in a transparent game](type-payoff.md)
+- [Hawk Dove](hawk-dove/README.md)
+- [War Of Attrition](war-of-attrition/README.md)
+- [Bishop Cannings](bishop-cannings/README.md)
+- [Rock Paper Scissors](rock-paper-scissors/README.md)
+- [Ideal Free Distribution](ideal-free-distribution/README.md)
