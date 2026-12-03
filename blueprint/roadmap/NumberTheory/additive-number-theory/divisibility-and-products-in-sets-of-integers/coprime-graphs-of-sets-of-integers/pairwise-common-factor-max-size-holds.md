@@ -7,4 +7,4 @@ This resolves [Erdős Problem 534 (largest sets with pairwise common factors con
 ## Sources
 
 - T. F. Bloom, Erdős Problems, Problem #534, https://www.erdosproblems.com/534.
-- R. Ahlswede and L. H. Khachatrian, Sets of integers with pairwise common divisor and a factor from a specified set of primes, Acta Arith. (1996), 259–276.
+- R. Ahlswede and L. H. Khachatrian, Sets of integers with pairwise common divisor and a factor from a specified set of primes, Acta Arith. 75 (1996), no. 3, 259–276.

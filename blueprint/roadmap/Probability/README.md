@@ -53,6 +53,7 @@ Kaplan–Meier estimator and the Cox proportional hazards model.
 - [Hypothesis testing](hypothesis-testing/README.md)
 - [Linear models and multivariate analysis](linear-models-multivariate/README.md)
 - [Nonparametric statistics and survival analysis](nonparametric-survival/README.md)
+- [Causal inference and missing data](causal-inference/README.md)
 - [Bayesian statistics](bayesian-statistics/README.md)
 - [Not yet classified](not-yet-classified/README.md)
 
