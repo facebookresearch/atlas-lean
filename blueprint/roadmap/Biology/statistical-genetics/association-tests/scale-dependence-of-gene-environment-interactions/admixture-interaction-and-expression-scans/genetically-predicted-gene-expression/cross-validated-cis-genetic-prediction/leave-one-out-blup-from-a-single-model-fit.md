@@ -22,9 +22,9 @@ once $H$ is available.
 
 ## Depends on
 
-- [Best linear unbiased predictor of genetic effects](../../../../../bolt-lmm-mixed-model-association/blup.md): $y_{\mathrm{BLUP}} = \hat\sigma_g^2 K \hat V^{-1}(y - X\hat\beta)$
-- [Marginal phenotypic covariance matrix](../../../../../bolt-lmm-mixed-model-association/v.md): $V = \sigma_g^2 K + \sigma_\epsilon^2 I_N$
-- [Generalized least-squares estimator](../../../../../bolt-lmm-mixed-model-association/gls.md): the covariate effects $\hat\beta$
+- [Best linear unbiased predictor of genetic effects](../../../../../mixed-models-and-correction-for-confounding/bolt-lmm-mixed-model-association/blup.md): $y_{\mathrm{BLUP}} = \hat\sigma_g^2 K \hat V^{-1}(y - X\hat\beta)$
+- [Marginal phenotypic covariance matrix](../../../../../mixed-models-and-correction-for-confounding/bolt-lmm-mixed-model-association/v.md): $V = \sigma_g^2 K + \sigma_\epsilon^2 I_N$
+- [Generalized least-squares estimator](../../../../../mixed-models-and-correction-for-confounding/bolt-lmm-mixed-model-association/gls.md): the covariate effects $\hat\beta$
 
 ## Proof depends on
 
