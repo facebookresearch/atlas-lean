@@ -17,6 +17,7 @@ Under the linear model the true associations satisfy $\beta_{Mj} = \theta_1\beta
 ## Depends on
 
 - [Inverse-variance-weighted estimator](ivw.md)
+- [Multivariable inverse-variance weighted and MR-Egger estimators](multivariable-mr-ivw-and-egger.md)
 
 ## Sources
 

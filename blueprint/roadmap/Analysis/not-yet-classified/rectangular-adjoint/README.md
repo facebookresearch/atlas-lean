@@ -1,0 +1,16 @@
+# Rectangular Adjoint
+
+- [Is Adjoint Witness](is-adjoint-witness.md)
+- [Adjoint Domain](adjoint-domain.md)
+- [Mem adjoint Domain iff](mem-adjoint-domain-iff.md)
+- [Adjoint Domain right smul](adjoint-domain-right-smul.md)
+- [Uniqueness of the coefficient-valued adjoint witness](adjoint-witness-unique.md)
+- [Unique adjoint witness on the full adjoint domain](exists-unique-adjoint-witness.md)
+- [Adjoint Value](adjoint-value.md)
+- [Adjoint Value spec](adjoint-value-spec.md)
+- [Adjoint Value right smul](adjoint-value-right-smul.md)
+- [Adjoint](adjoint.md)
+- [Adjoint pairing](adjoint-pairing.md)
+- [Adjoint right smul](adjoint-right-smul.md)
+- [Adjoint graph eq](adjoint-graph-eq.md)
+- [Closed graph of the maximal rectangular adjoint](is-closed-adjoint-graph.md)
