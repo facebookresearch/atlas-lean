@@ -15,8 +15,11 @@ public import Mathlib.NumberTheory.Real.GoldenRatio
 public import Mathlib.RingTheory.PowerSeries.Basic
 public import MathlibExt.NumberTheory.NicomacheanAdjoinedProgression
 public import MathlibExt.NumberTheory.NicomacheanLargeTopGap
+public import MathlibExt.NumberTheory.NicomacheanSameQuadraticFactor
 public import MathlibExt.NumberTheory.NicomacheanTranslations
 public import MathlibExt.NumberTheory.NicomacheanTranslationsExistsGoldenRatioNicomacheanSequence
+public import MathlibExt.NumberTheory.NicomacheanTwoValuedLargeGap
+public import MathlibExt.NumberTheory.NicomacheanTranslationsNicomacheanAlphaPosIntRootIff
 
 /-!
 # Translations and extensions of the Nicomachean identity
@@ -69,19 +72,6 @@ public theorem_wanted nicomachean_bagSquare_root_secondDifference_tendsto :
         (𝓝 ((3 - Real.sqrt 105) / 12)) ∧
       Tendsto (fun m => ρ (m + 2) - 2 * ρ (m + 1) + ρ m) atTop (𝓝 ((3 + Real.sqrt 105) / 12))
 
-/-- **Two-valued Nicomachean sequences with a large gap.** Write
-$\nu(a_1, \dots, a_n) = (a_1 + \dots + a_n)^2 - (a_1^3 + \dots + a_n^3)$ for the Nicomachean defect
-of a finite sequence. For every real $\varepsilon > 0$ there are integers $0 < a < b$ and a finite
-sequence $\sigma$ whose entries all equal $a$ or $b$, in which both $a$ and $b$ occur, such that
-$\nu(\sigma) = 0$ and $(b - a)/L > 1 - \varepsilon$, where $L$ is the length of $\sigma$.
-
-Source: Seon-Hong Kim and Kenneth B. Stolarsky, *Translations and Extensions of the Nicomachean
-Identity*, Journal of Integer Sequences 27 (2024), Article 24.6.3, Proposition 4
-(`jis-2024-24.6.3-prop-4`). -/
-public theorem_wanted exists_two_valued_nicomachean_large_gap {ε : ℝ} (hε : 0 < ε) :
-    ∃ a b : ℤ, 0 < a ∧ a < b ∧ ∃ σ : List ℤ, (∀ x ∈ σ, x = a ∨ x = b) ∧ a ∈ σ ∧ b ∈ σ ∧
-      nicomacheanNu σ = 0 ∧ 1 - ε < ((b - a : ℤ) : ℝ) / σ.length
-
 /-- **Generating functions for run-and-repeat Nicomachean sequences.** For integers $j, m \ge 1$
 let $\sigma(j, m)$ be the integer sequence $(1, 2, \ldots, j + 1, m, \ldots, m)$ in which $m$ is
 repeated $2j$ times, and let $\nu$ denote the Nicomachean defect. Call $j \ge 1$ admissible if
@@ -117,47 +107,6 @@ public theorem_wanted nicomachean_run_repeat_generatingFunctions :
         X ^ 4 + X ^ 3 - 19 * X ^ 2 - 5 * X - 2 ∧
       (1 - X) * (1 - 6 * X + X ^ 2) * (1 + 6 * X + X ^ 2) * PowerSeries.mk (fun k => (M k : ℤ)) =
         6 * (1 + X) ^ 2
-
-/-- **Positive integer roots of the Nicomachean factor for $s = 1, 2$.** Let
-$\alpha(n, s, a) = 2n^2 + na - a^2 + n(n-1)(s - s^2)/2 - (n-1)as$ and let $F_0 = 0$, $F_1 = 1$,
-$F_{k+2} = F_{k+1} + F_k$ be the Fibonacci numbers. Let $n \ge 1$ be a natural number. Then
-$\alpha(n, 1, h) = 0$ for some positive integer $h$ if and only if $2n^2 = k(k+1)$ for some natural
-number $k$, that is, $n^2$ is a triangular number; $\alpha(n, 2, h) = 0$ for some positive integer
-$h$ if and only if $n = F_{2k}$ for some $k \ge 1$; and if $n = F_{2k}$ with $k \ge 1$, then every
-positive integer $h$ with $\alpha(n, 2, h) = 0$ equals $F_{2k-1} + 1$.
-
-By the factor theorem, $\alpha(n, s, h) = 0$ says that $a - h$ divides $\alpha(n, s, a)$ as a
-polynomial in $a$. The case $n = 0$ is excluded: $\alpha(0, 2, a)$ has the root $2$.
-
-Source: Seon-Hong Kim and Kenneth B. Stolarsky, *Translations and Extensions of the Nicomachean
-Identity*, Journal of Integer Sequences 27 (2024), Article 24.6.3, Proposition 9
-(`jis-2024-24.6.3-prop-9`). -/
-public theorem_wanted nicomacheanAlpha_posIntRoot_iff {n : ℕ} (hn : 1 ≤ n) :
-    ((∃ h : ℕ, 0 < h ∧ nicomacheanAlpha n 1 h = 0) ↔ ∃ k : ℕ, 2 * n ^ 2 = k * (k + 1)) ∧
-      ((∃ h : ℕ, 0 < h ∧ nicomacheanAlpha n 2 h = 0) ↔ ∃ k : ℕ, 1 ≤ k ∧ n = Nat.fib (2 * k)) ∧
-      ∀ k h : ℕ, 1 ≤ k → n = Nat.fib (2 * k) → 0 < h → nicomacheanAlpha n 2 h = 0 →
-        h = Nat.fib (2 * k - 1) + 1
-
-/-- **Nicomachean families sharing a quadratic factor.** Write
-$\nu(a_1, \dots, a_n) = (a_1 + \dots + a_n)^2 - (a_1^3 + \dots + a_n^3)$ for the Nicomachean defect
-of a finite sequence. For every natural number $N$ there are finite sequences
-$\sigma_1, \dots, \sigma_N$ of positive integers, pairwise distinct as multisets, and an integer
-$c$ such that for every $i$ we have $\nu(\sigma_i) = 0$ and, for all integers $a$ and $b$, the
-sequence $(\sigma_i, a, b)$ obtained by appending $a$ and $b$ to $\sigma_i$ satisfies
-$\nu(\sigma_i, a, b) = -(a + b)(a^2 - ab + b^2 - a - b - 2c)$.
-
-Since $\nu(\sigma_i) = 0$, the identity forces $c$ to be the sum of the entries of every
-$\sigma_i$. Positivity of the entries, the paper's setting, excludes trivial families such as
-$(k, -k, 1)$.
-
-Source: Seon-Hong Kim and Kenneth B. Stolarsky, *Translations and Extensions of the Nicomachean
-Identity*, Journal of Integer Sequences 27 (2024), Article 24.6.3, Proposition 12
-(`jis-2024-24.6.3-prop-12`). -/
-public theorem_wanted exists_nicomachean_family_same_quadratic_factor (N : ℕ) :
-    ∃ σ : Fin N → List ℤ, Function.Injective (fun i => (σ i : Multiset ℤ)) ∧ ∃ c : ℤ, ∀ i,
-      (∀ x ∈ σ i, 0 < x) ∧ nicomacheanNu (σ i) = 0 ∧
-        ∀ a b : ℤ, nicomacheanNu (σ i ++ [a, b]) =
-          -(a + b) * (a ^ 2 - a * b + b ^ 2 - a - b - 2 * c)
 
 end
 

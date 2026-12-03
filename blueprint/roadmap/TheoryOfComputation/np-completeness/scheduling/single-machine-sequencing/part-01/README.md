@@ -1,0 +1,12 @@
+# SINGLE-MACHINE MAKESPAN with chains, time lags and unit processing times belongs to NP to SAT reduces to EQUAL-PROCESSING-TIME WEIGHTED TARDINESS WITH RELEASE DATES (`1|p_i=p;r_i|Σw_iT_i`)
+
+- [SINGLE-MACHINE MAKESPAN with chains, time lags and unit processing times belongs to NP](chains-time-lags-unit-makespan-mem-np.md)
+- [SAT reduces to SINGLE-MACHINE MAKESPAN with chains, time lags and unit processing times](sat-dec-poly-many-one-red-chains-time-la.md)
+- [SINGLE-MACHINE WEIGHTED COMPLETION TIME with chains, unit processing times and release dates belongs to NP](chains-unit-release-weighted-completion-3-2.md)
+- [SAT reduces to SINGLE-MACHINE WEIGHTED COMPLETION TIME with chains, unit processing times and release dates](sat-dec-poly-many-one-red-chains-unit-re.md)
+- [SINGLE-MACHINE TOTAL TARDINESS with chains and unit processing times belongs to NP](chains-unit-task-tardiness-mem-np.md)
+- [SAT reduces to SINGLE-MACHINE TOTAL TARDINESS with chains and unit processing times](sat-dec-poly-many-one-red-chains-unit-ta.md)
+- [SEQUENCING TO MINIMIZE WEIGHTED COMPLETION TIME WITH DEADLINES belongs to NP](deadline-weighted-completion-mem-np.md)
+- [SAT reduces to SEQUENCING TO MINIMIZE WEIGHTED COMPLETION TIME WITH DEADLINES](sat-dec-poly-many-one-red-deadline-weigh.md)
+- [EQUAL-PROCESSING-TIME WEIGHTED TARDINESS WITH RELEASE DATES (`1|p_i=p;r_i|Σw_iT_i`) belongs to NP](equal-processing-time-release-weighted-t-3-2.md)
+- [SAT reduces to EQUAL-PROCESSING-TIME WEIGHTED TARDINESS WITH RELEASE DATES (`1|p_i=p;r_i|Σw_iT_i`)](sat-dec-poly-many-one-red-equal-processi.md)

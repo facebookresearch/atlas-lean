@@ -2,6 +2,7 @@
 
 Zeckendorf, base-φ, negative and signed bases, Cobham's theorem, base-recognizable sets, Mahler substitution, regular sequences.
 
+- [Basis-digit Zeckendorf collection](basis-digit-zeckendorf-collection/README.md)
 - [Cobham's theorems on recognizable sets](cobham-s-theorems-on-recognizable-sets/README.md)
 - [Constant terms of powers of Laurent polynomials](constant-terms-of-powers-of-laurent-polynomials/README.md)
 - [Distribution of Zeckendorf expressions](distribution-of-zeckendorf-expressions/README.md)
@@ -12,3 +13,4 @@ Zeckendorf, base-φ, negative and signed bases, Cobham's theorem, base-recogniza
 - [Shakov's 2-regular sequence](shakov-s-2-regular-sequence/README.md)
 - [Signed binary representations](signed-binary-representations/README.md)
 - [Zeckendorf sum of digits](zeckendorf-sum-of-digits/README.md)
+- [Truncated variation below the first digit](zeck-adic-trunc-variation-eq-zero-of-le.md)

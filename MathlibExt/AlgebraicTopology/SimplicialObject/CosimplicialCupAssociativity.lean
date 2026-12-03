@@ -11,7 +11,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import MathlibExt.AlgebraicTopology.SimplicialObject.AlexanderWhitney.Coherence
-public import Mathlib.AlgebraicTopology.SimplexCategory.MorphismProperty
+public import MathlibExt.AlgebraicTopology.SimplicialObject.CofaceComparison
 public import Mathlib.CategoryTheory.Monoidal.FunctorCategory
 
 /-!
@@ -43,19 +43,10 @@ theorem pairing_naturality_mono (A B D : CosimplicialObject C)
     (hm : ∀ n (i : Fin (n + 2)), (A.δ i ⊗ₘ B.δ i) ≫ m (n + 1) = m n ≫ D.δ i)
     {x y : SimplexCategory} (f : x ⟶ y) [Mono f] :
     (A.map f ⊗ₘ B.map f) ≫ m y.len = m x.len ≫ D.map f := by
-  let P : MorphismProperty SimplexCategory :=
-    fun x y f => (A.map f ⊗ₘ B.map f) ≫ m y.len = m x.len ≫ D.map f
-  apply SimplexCategory.mono_induction (motive := P) ?_ ?_ f
-  · intro x
-    dsimp only [P]
-    simp only [A.map_id, B.map_id, D.map_id, tensorHom_id, id_whiskerRight,
-      Category.id_comp, Category.comp_id]
-  · intro x y f i hf
-    dsimp only [P] at hf ⊢
-    have hδ : (A.map (SimplexCategory.δ i) ⊗ₘ B.map (SimplexCategory.δ i)) ≫
-        m (y.len + 1) = m y.len ≫ D.map (SimplexCategory.δ i) := hm y.len i
-    simp only [Functor.map_comp]
-    rw [← tensorHom_comp_tensorHom, Category.assoc, hδ, ← Category.assoc, hf, Category.assoc]
+  let e : CofaceComparison (A ⊗ B) D :=
+    { app := m
+      coface := hm }
+  exact e.naturality_mono f
 
 /-- Let C be monoidal, A,B,D cosimplicial objects, and m_n : Aⁿ⊗Bⁿ → Dⁿ any degreewise maps. For
 p,q,n ∈ ℕ with p+q=n, awPair is A^p⊗B^q → D^n obtained by applying A to the front inclusion [p]
@@ -68,22 +59,32 @@ def awPair (A B D : CosimplicialObject C)
   (A.map (AlexanderWhitney.frontInclusion p q n h) ⊗ₘ
     B.map (AlexanderWhitney.backInclusion p q n h)) ≫ m n
 
-private theorem front_mono (p q n : ℕ) (h : p + q = n) :
-    Mono (AlexanderWhitney.frontInclusion p q n h) := by
-  apply SimplexCategory.mono_iff_injective.mpr
-  intro i j hij
-  apply Fin.ext
-  have hh := congrArg Fin.val hij
-  simpa only [AlexanderWhitney.frontInclusion_toOrderHom] using hh
-
-private theorem back_mono (p q n : ℕ) (h : p + q = n) :
-    Mono (AlexanderWhitney.backInclusion p q n h) := by
-  apply SimplexCategory.mono_iff_injective.mpr
-  intro i j hij
-  apply Fin.ext
-  have hh := congrArg Fin.val hij
-  simp only [AlexanderWhitney.backInclusion_toOrderHom] at hh
-  omega
+set_option backward.isDefEq.respectTransparency.types false in
+/-- Let C be monoidal, A,A′,B,B′,D,D′ cosimplicial objects, and a,b,c coface comparisons between the
+respective pairs. Let m_n : Aⁿ⊗Bⁿ → Dⁿ and m′_n : A′ⁿ⊗B′ⁿ → D′ⁿ satisfy (a_n⊗b_n) ≫ m′_n = m_n ≫
+c_n in every degree. For p,q,n ∈ ℕ with p+q=n, the front/back pairings satisfy (a_p⊗b_q) ≫
+AW(m′)_{p,q} = AW(m)_{p,q} ≫ c_n. No coface law on m or m′ is required for this comparison. -/
+theorem awPair_cofaceComparison
+    {A A' B B' D D' : CosimplicialObject C}
+    (a : CofaceComparison A A') (b : CofaceComparison B B')
+    (c : CofaceComparison D D')
+    (m : ∀ n, A.obj (SimplexCategory.mk n) ⊗ B.obj (SimplexCategory.mk n) ⟶
+      D.obj (SimplexCategory.mk n))
+    (m' : ∀ n, A'.obj (SimplexCategory.mk n) ⊗ B'.obj (SimplexCategory.mk n) ⟶
+      D'.obj (SimplexCategory.mk n))
+    (hm : ∀ n, (a.app n ⊗ₘ b.app n) ≫ m' n = m n ≫ c.app n)
+    (p q n : ℕ) (h : p + q = n) :
+    (a.app p ⊗ₘ b.app q) ≫ awPair A' B' D' m' p q n h =
+      awPair A B D m p q n h ≫ c.app n := by
+  let f := AlexanderWhitney.frontInclusion p q n h
+  let g := AlexanderWhitney.backInclusion p q n h
+  let : Mono f := inferInstance
+  let : Mono g := inferInstance
+  have ha := a.naturality_mono f
+  have hb := b.naturality_mono g
+  unfold awPair
+  rw [← Category.assoc, tensorHom_comp_tensorHom, ← ha, ← hb,
+    ← tensorHom_comp_tensorHom, Category.assoc, hm n, ← Category.assoc]
 
 set_option backward.isDefEq.respectTransparency.types false in
 /-- Let C be monoidal and A,B,F,AB,BF,D_L,D_R cosimplicial objects, with degreewise maps m_AB : A⊗B
@@ -129,8 +130,8 @@ theorem awPair_assoc
   let fBq := AlexanderWhitney.backInclusion p q (p + q) rfl
   let fBq' := AlexanderWhitney.frontInclusion q r (q + r) rfl
   let fCr := AlexanderWhitney.backInclusion q r (q + r) rfl
-  let : Mono fAB := front_mono (p + q) r n h
-  let : Mono fBC := back_mono p (q + r) n (by omega)
+  let : Mono fAB := inferInstance
+  let : Mono fBC := inferInstance
   have hnL : (A.map fAB ⊗ₘ B.map fAB) ≫ mAB n = mAB (p + q) ≫ AB.map fAB :=
     pairing_naturality_mono A B AB mAB hmAB fAB
   have hnR : (B.map fBC ⊗ₘ C'.map fBC) ≫ mBC n = mBC (q + r) ≫ BC.map fBC :=

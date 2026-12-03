@@ -378,6 +378,25 @@ theorem log_mul_log_one_sub_eq_iff {t : ℝ} (ht0 : 0 < t) (ht1 : t < 1) :
 function of a real number `κ` of hash functions. -/
 noncomputable def expApprox (m n : ℕ) (κ : ℝ) : ℝ := (1 - Real.exp (-κ * n / m)) ^ κ
 
+-- For a nonnegative real number `κ` of hash functions, the approximation lies in `[0, 1]` (the
+-- quotient by `m` is `0` when `m = 0`).
+theorem expApprox_nonneg_le_one {κ : ℝ} (hκ : 0 ≤ κ) (m n : ℕ) :
+    0 ≤ expApprox m n κ ∧ expApprox m n κ ≤ 1 := by
+  unfold expApprox
+  have hκn : 0 ≤ κ * n := mul_nonneg hκ (Nat.cast_nonneg n)
+  have hx : -κ * n / m ≤ 0 :=
+    div_nonpos_of_nonpos_of_nonneg (by linarith [neg_mul κ (n : ℝ)]) (Nat.cast_nonneg m)
+  have h1 := Real.exp_le_one_iff.mpr hx
+  have h2 := Real.exp_pos (-κ * n / m)
+  exact ⟨Real.rpow_nonneg (by linarith) _, Real.rpow_le_one (by linarith) (by linarith) hκ⟩
+
+-- For a natural number `h` of hash functions, the approximation is the natural power
+-- `(1 - exp (-(h n / m))) ^ h`.
+theorem expApprox_natCast_eq (m n h : ℕ) :
+    expApprox m n h = (1 - Real.exp (-(h * n / m))) ^ h := by
+  unfold expApprox
+  rw [Real.rpow_natCast, neg_mul, neg_div]
+
 /-- At `κ = (m / n) log 2` half of the bits are expected to be set and the approximation is
 `(1 / 2) ^ κ`. -/
 theorem expApprox_at_optimum {m n : ℕ} (hm : 0 < m) (hn : 0 < n) :

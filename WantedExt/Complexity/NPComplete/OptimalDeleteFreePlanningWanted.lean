@@ -20,6 +20,7 @@ Section 3 (STRIPS actions, relaxed planning tasks without delete lists, plans) a
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
@@ -50,11 +51,9 @@ NP-complete decision version of computing the optimal relaxed plan length `h⁺`
 Encoding: the instance is decoded from a bitstring with the repository's
 canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings are no-instances.
 
-NP-completeness is stated in the same form as the proved results in
-`CSLibExt.Computability.Complexity.Karp`: membership in
-`MetaMathlibExt.ComplexityTheory.NP`, plus a polynomial-time many-one
-reduction from every language in `NP`
-(`Cslib.CookLevin.PolyManyOneRed`).
+The module states the two halves of NP-completeness described in `WantedExt/README.md`: membership
+in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed`
+from SAT (`Cslib.CookLevin.satDec`).
 -/
 
 /-- An instance: the actions `(pre(o), add(o))`, the initial state `I`, the goals `G`, and the
@@ -85,12 +84,17 @@ noncomputable def optimalDeleteFreePlanningDec :
   | some i => decide (OptimalDeleteFreePlanningFeasible i)
   | none => false
 
-/-- **OPTIMAL DELETE-FREE PLANNING is NP-complete.** Source: Bylander (1994); Hoffmann and Nebel
-(2001). -/
-public theorem_wanted optimalDeleteFreePlanning_npComplete :
-    optimalDeleteFreePlanningDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L optimalDeleteFreePlanningDec
+/-- **OPTIMAL DELETE-FREE PLANNING belongs to NP.** A yes-instance has a polynomially bounded
+certificate checkable in polynomial time. -/
+public theorem_wanted optimalDeleteFreePlanning_mem_NP :
+    optimalDeleteFreePlanningDec ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to OPTIMAL DELETE-FREE PLANNING.** The reduction is polynomial-time and
+preserves the decision on every bit string.
+
+For the underlying NP-hardness result: Bylander (1994); Hoffmann and Nebel (2001). -/
+public theorem_wanted satDec_polyManyOneRed_optimalDeleteFreePlanning :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec optimalDeleteFreePlanningDec
 
 end MetaMathlibExt.Complexity.NPComplete.OptimalDeleteFreePlanning
