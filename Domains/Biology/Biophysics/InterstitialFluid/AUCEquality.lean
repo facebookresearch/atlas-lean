@@ -133,7 +133,8 @@ Source: M. K. Erdal, T. E. Kippin, J. P. Hespanha and K. W. Plaxco, *Methods of 
 pharmacokinetics from minimally invasive, high temporal resolution measurements of interstitial
 fluid drug concentrations*, Clin. Transl. Sci. 18 (2025), e70248: Eq. (1) and Theorem 1 (item 4),
 proved in its Supporting Information through the variation-of-constants formula (S14) (item 1)
-and Fubini's theorem (S15). Items 2 and 3 follow from item 1 and from integrating Eq. (1). -/
+and an exchange of the order of integration (S15). Item 2 follows from item 1, and item 3 from
+integrating Eq. (1) from $0$ to $T$. -/
 theorem isf_auc_eq_plasma_auc (hkD : 0 < kD) (hCP : ∀ t, 0 ≤ t → 0 ≤ CP t)
     (hAUC : IntegrableOn CP (Ioi 0)) (hcont : ContinuousWithinAt CISF (Ici 0) 0)
     (h0 : CISF 0 = 0) (hode : ∀ t, 0 < t → HasDerivAt CISF (kD * (CP t - CISF t)) t) :
