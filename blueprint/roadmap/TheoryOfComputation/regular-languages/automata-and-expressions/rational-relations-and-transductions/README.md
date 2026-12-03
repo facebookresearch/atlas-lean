@@ -30,3 +30,6 @@ step are in [sequential transducers, Mealy and Moore machines](../sequential-tra
 - [Origin transducers and resynchronizers](origin-transducers-and-resynchronizers/README.md)
 - [Infinitary rational relations](infinitary-rational-relations/README.md)
 - [Regular and automatic relations](regular-and-automatic-relations/README.md)
+- [Finite graphs give rational transductions](of-finite-graph.md)
+- [Outputs of a rational function agree](eq-of-mem.md)
+- [Characterization by accepting paths](mem-realized-iff.md)
