@@ -12,14 +12,6 @@ where the third argument says whether the counter is zero ($0$) or nonzero ($\pm
 
 The computation on $w$ is a tree of configurations. A leaf is *true* when the computation ends, after reading $\dashv$, in the accepting state, and *false* otherwise; an existential node is true when some child is true and a universal node when all children are true. The automaton accepts $w$ when the root is true. The A1CA is *unary* when $|\Sigma|=1$. The *emptiness problem* asks, given an A1CA, whether it accepts no input.
 
-## Depends on
-
-None.
-
-## Proof depends on
-
-None.
-
 ## Expansion
 
 The A1CA extends the realtime AFA, a realtime form of [alternating automata on finite words](../../../omega-automata-and-games/alternating-automata/alternating-automata-on-finite-words.md), which recognizes only regular languages, by one counter; realtime A1CAs recognize some unary nonregular languages, while realtime nondeterministic one-counter automata on unary inputs recognize only regular ones. Acceptance is the usual bottom-up evaluation of an alternating computation tree, which is finite because the automaton is realtime.
