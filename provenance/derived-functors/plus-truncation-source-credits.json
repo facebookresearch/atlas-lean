@@ -44,7 +44,7 @@
     },
     {
       "path": "MathlibExt/Algebra/Homology/DerivedCategory/RightDerivedFunctorPlusSingle.lean",
-      "published_sha256": "812c94662f37c51052f1c1f89245231a6461cc2277f9d5e247ec91c3934b7507",
+      "published_sha256": "f082c717537574fa592cd6a9d17e762b22e8d4f4ca3074a5e0e924abacca1d91",
       "classification": "authored glue using native Mathlib APIs; Apache-adapted portions credited in retained file notices",
       "has_imported_legacy_origin_row": false
     },
