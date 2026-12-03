@@ -416,9 +416,14 @@ theorem fourGametes_withRoot_iff_conflict (A : C → P → Bool) (p q : P) :
     · exact ⟨some c₃, h₃p, h₃q⟩
 
 /-- **Directed and unrooted perfect phylogenies.** A complete binary matrix on a nonempty finite
-set of cells has a directed perfect phylogeny iff the matrix with an added all-zero root taxon
-has an unrooted binary perfect phylogeny: by the four-gamete test, both say that no two columns
-are in conflict. -/
+set of cells and finitely many columns has a directed perfect phylogeny iff the matrix with an
+added all-zero root taxon has an unrooted binary perfect phylogeny: by the four-gamete test,
+both say that no two columns are in conflict.
+
+Source: G. F. Estabrook, C. S. Johnson Jr. and F. R. McMorris, *A mathematical foundation for the
+analysis of cladistic character compatibility*, Math. Biosci. 29 (1976), 181–187 (the
+four-gamete test); D. Gusfield, *Efficient algorithms for inferring evolutionary trees*,
+Networks 21 (1991), 19–28 (directed perfect phylogenies with an all-zero root). -/
 theorem hasPerfectPhylogeny_iff_exists_isPerfectPhylogeny_withRoot [Fintype C] [DecidableEq C]
     [Nonempty C] [Finite P] (A : C → P → Bool) :
     HasPerfectPhylogeny A ↔ ∃ T, Splits.IsPerfectPhylogeny T (withRoot A) := by
@@ -709,8 +714,10 @@ def ConflictIndicators (E : C → P → Bool) (B : P → P → Bool → Bool →
     ∀ p q, (B p q false true).toNat + (B p q true false).toNat + (B p q true true).toNat ≤ 2
 
 /-- **The conflict-indicator constraints exclude exactly the conflicting column pairs.** For a
-complete binary matrix `E`, binary indicators satisfying Eqs. (7)–(10) exist iff no two columns
-show all of `(0,1)`, `(1,0)` and `(1,1)`.
+complete binary matrix `E`, binary indicators `B(p, q, a, b)` with, for every pair of columns
+`p, q` and every row `c`, `B(p, q, 0, 1) ≥ E[c, q] - E[c, p]`, `B(p, q, 1, 0) ≥ E[c, p] - E[c, q]`,
+`B(p, q, 1, 1) ≥ E[c, p] + E[c, q] - 1` and `B(p, q, 0, 1) + B(p, q, 1, 0) + B(p, q, 1, 1) ≤ 2`
+(`ConflictIndicators`) exist iff no two columns show all of `(0,1)`, `(1,0)` and `(1,1)`.
 
 Source: S. Ciccolella et al., BMC Bioinformatics 21 (Suppl. 1) (2020), 413, Methods, “The ILP
 formulation”, Eqs. (7)–(10) and the remark that `p` and `q` conflict iff the three indicators
@@ -764,18 +771,33 @@ theorem exists_conflictIndicators_iff_forall_not_conflict (E : C → P → Bool)
         by_cases h₃ : ∃ c, E c p = true ∧ E c q = true <;>
         simp [h₁, h₂, h₃] at hc ⊢
 
-/-- **Conflict indicators and directed perfect phylogenies.** A complete binary matrix with
-finitely many rows and columns admits indicators satisfying Eqs. (7)–(10) iff it has a directed
-perfect phylogeny. -/
+/-- **Conflict indicators and directed perfect phylogenies.** A complete binary matrix `E` with
+finitely many rows and columns admits binary indicators `B(p, q, a, b)` with, for all columns
+`p, q` and rows `c`, `B(p, q, 0, 1) ≥ E[c, q] - E[c, p]`, `B(p, q, 1, 0) ≥ E[c, p] - E[c, q]`,
+`B(p, q, 1, 1) ≥ E[c, p] + E[c, q] - 1` and `B(p, q, 0, 1) + B(p, q, 1, 0) + B(p, q, 1, 1) ≤ 2`
+(`ConflictIndicators`) iff it has a directed perfect phylogeny.
+
+Source: S. Ciccolella et al., BMC Bioinformatics 21 (Suppl. 1) (2020), 413, Methods, “The model
+of evolution” (directed perfect phylogeny iff no conflicting pair of columns) and “The ILP
+formulation”, Eqs. (7)–(10), https://doi.org/10.1186/s12859-020-03736-7. -/
 theorem exists_conflictIndicators_iff_hasPerfectPhylogeny [Finite C] [Finite P]
     (E : C → P → Bool) : (∃ B, ConflictIndicators E B) ↔ HasPerfectPhylogeny E :=
   (exists_conflictIndicators_iff_forall_not_conflict E).trans
     (hasPerfectPhylogeny_iff_forall_not_conflict E).symm
 
-/-- **Proposition 1 in ILP form.** For an incomplete binary matrix `M` with finitely many cells
-and mutations, `M` has a completion with a Dollo(k) phylogeny iff some completion `E` of the
-extended matrix admits conflict indicators satisfying Eqs. (7)–(10) and its inferred genotypes
-`F(c, m)` (Eq. (4)) equal `M[c, m]` on known entries and are nonnegative on missing ones. -/
+/-- **Dollo(k) completions through the conflict-indicator constraints.** For an incomplete binary
+matrix `M` with finitely many cells and mutations and any `k`, `M` has a completion with a
+Dollo(k) phylogeny iff some completion `E` of the extended matrix `M_e` admits binary indicators
+`B(p, q, a, b)` with, for all extended columns `p, q` and cells `c`,
+`B(p, q, 0, 1) ≥ E[c, q] - E[c, p]`, `B(p, q, 1, 0) ≥ E[c, p] - E[c, q]`,
+`B(p, q, 1, 1) ≥ E[c, p] + E[c, q] - 1` and `B(p, q, 0, 1) + B(p, q, 1, 0) + B(p, q, 1, 1) ≤ 2`
+(`ConflictIndicators`), and the inferred genotypes `F(c, m) = E[c, m⁺] - ∑ₗ E[c, m⁻ₗ]` satisfy
+`F(c, m) = M[c, m]` on known entries and `F(c, m) ≥ 0` on missing ones.
+
+Source: S. Ciccolella et al., *gpps: an ILP-based approach for inferring cancer progression with
+mutation losses from single cell data*, BMC Bioinformatics 21 (Suppl. 1) (2020), 413, Methods,
+Proposition 1 and “The ILP formulation”, Eqs. (4) and (7)–(10),
+https://doi.org/10.1186/s12859-020-03736-7. -/
 theorem exists_completion_hasDolloPhylogeny_iff_conflictIndicators [Finite C] [Finite Mu]
     (k : ℕ) (M : C → Mu → Option Bool) :
     (∃ A, IsCompletion M A ∧ HasDolloPhylogeny k A) ↔
