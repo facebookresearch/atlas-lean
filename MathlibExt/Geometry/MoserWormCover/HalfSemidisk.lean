@@ -10,6 +10,8 @@ module
 
 public import MathlibExt.Geometry.MoserWormCover
 import Mathlib.Analysis.SpecialFunctions.Complex.Arg
+import Mathlib.MeasureTheory.Measure.Lebesgue.Complex
+import MathlibExt.Geometry.MoserWormCover.UpperBoundPiOverFour
 
 /-!
 # The half-disk of diameter one covers every unit arc
@@ -19,11 +21,22 @@ Rotate the endpoint chord to be horizontal and put a lowest point on the real ax
 endpoints horizontally, so reflecting one endpoint across the real axis gives the negative of the
 other. The broken path through a test point and the lowest point bounds the sum of distances
 from the test point to a pair of opposite points, and hence bounds twice its norm.
+
+The half-disk is convex and has area `π / 8`, giving `upperBoundPiOverEight_holds`.
+
+## References
+
+* John E. Wetzel, *Sectorial Covers for Curves of Constant Length*, Canadian Mathematical
+  Bulletin **16** (1973), no. 3, 367–375. Theorem 1 (p. 367) gives A. Meir's closed semidisk
+  cover for every plane arc of length `L`; §1 (p. 368) records its area `π * L^2 / 8`.
+  https://doi.org/10.4153/CMB-1973-058-8
+* *Optimization Problems*, constant 13a (Moser's worm problem),
+  https://github.com/teorth/optimizationproblems/blob/2c1968cd520b60f1cf3cf50749f7285e800e4e15/constants/13a.md.
 -/
 
 @[expose] public section
 
-open Set ComplexConjugate
+open MeasureTheory Set ComplexConjugate
 
 namespace MoserConvexWormCoverConstant
 
@@ -113,5 +126,79 @@ theorem halfSemidiskCovers_holds : halfSemidiskCovers := by
         _ = -f 1 := by simp
     apply norm_le_of_reflected_chords hsreal hreverse
     linarith only [hlen h, dist_comm (f 1) (f t), dist_comm (f t) (f s), dist_comm (f s) (f 0)]
+
+/-- **Proposition: the convex worm cover constant is at most π/8.** A unit arc is a
+continuous curve $\gamma : [0, 1] \to \mathbb{C}$ of length exactly $1$. The convex worm cover
+constant is the infimum of the areas of the nonempty convex sets $\Omega \subseteq \mathbb{C}$
+that contain, for every unit arc $\gamma$, the image of $\gamma$ under some rotation followed by
+a translation. This proposition states that the convex worm cover constant is at most $\pi/8$.
+
+Source: Optimization Problems, constant 13a (frozen 2c1968cd); source-specific interval-arc
+adaptation.
+-/
+def upperBoundPiOverEight : Prop := convexWormCoverConstant ≤ Real.pi / 8
+
+/-- **The area of the upper half-disk is π/8.** The closed upper half of the disk
+of radius $1/2$ centred at the origin has Lebesgue measure $\pi/8$. -/
+theorem halfSemidisk_volume : volume halfSemidisk = ENNReal.ofReal (Real.pi / 8) := by
+  let lower := (fun z : ℂ => -z) ⁻¹' halfSemidisk
+  have hmeas : MeasurableSet halfSemidisk :=
+    ((isClosed_le continuous_norm continuous_const).inter
+      (isClosed_le continuous_const Complex.continuous_im)).measurableSet
+  have hunion : halfSemidisk ∪ lower = halfDisk := by
+    ext z
+    simp only [lower, halfSemidisk, halfDisk, mem_union, mem_preimage, mem_ofPred_eq,
+      norm_neg, Complex.neg_im, neg_nonneg, ← and_or_left, le_total, and_true]
+  have hline : volume {z : ℂ | z.im = 0} = 0 := by
+    have hrect : MeasurableSet ((univ : Set ℝ) ×ˢ ({0} : Set ℝ)) :=
+      MeasurableSet.univ.prod (measurableSet_singleton 0)
+    have hpre : Complex.measurableEquivRealProd ⁻¹' (univ ×ˢ ({0} : Set ℝ)) =
+        {z : ℂ | z.im = 0} := by
+      ext z
+      simp
+    rw [← hpre, Complex.volume_preserving_equiv_real_prod.measure_preimage hrect.nullMeasurableSet]
+    change ((volume : Measure ℝ).prod volume) _ = 0
+    rw [Measure.prod_prod, measure_singleton, mul_zero]
+  have hinter : volume (halfSemidisk ∩ lower) = 0 := by
+    refine measure_mono_null (fun z hz => ?_) hline
+    obtain ⟨⟨_, hup⟩, ⟨_, hdown⟩⟩ := hz
+    exact le_antisymm (by simpa only [Complex.neg_im, neg_nonneg] using hdown) hup
+  have hsum : volume halfDisk = volume halfSemidisk + volume halfSemidisk := by
+    have h := measure_union_add_inter (μ := volume) halfSemidisk (measurable_neg hmeas)
+    rw [show (fun z : ℂ => -z) ⁻¹' halfSemidisk = lower from rfl, hunion, hinter,
+      add_zero, show volume lower = volume halfSemidisk from
+        Measure.measure_preimage_neg volume halfSemidisk] at h
+    exact h
+  have hfinite : volume halfSemidisk ≠ ⊤ := by
+    refine ne_top_of_le_ne_top ?_ (measure_mono (fun z hz => hz.1) :
+      volume halfSemidisk ≤ volume halfDisk)
+    rw [halfDisk_volume]
+    exact ENNReal.ofReal_ne_top
+  have hreal := congrArg ENNReal.toReal hsum
+  rw [halfDisk_volume, ENNReal.toReal_ofReal (by positivity),
+    ENNReal.toReal_add hfinite hfinite] at hreal
+  rw [← ENNReal.ofReal_toReal hfinite]
+  congr 1
+  linarith
+
+/-- **The convex worm cover constant is at most π/8.** A unit arc is a continuous
+curve $\gamma : [0, 1] \to \mathbb{C}$ of length exactly $1$. The convex worm cover constant,
+the infimum of the areas of the nonempty convex sets $\Omega \subseteq \mathbb{C}$ that contain,
+for every unit arc $\gamma$, the image of $\gamma$ under some rotation followed by a translation,
+is at most $\pi/8$.
+
+Source: Optimization Problems, constant 13a, closed claim `upperBoundPiOverEight`.
+-/
+theorem upperBoundPiOverEight_holds : upperBoundPiOverEight := by
+  have hcover : CoversEveryUnitArc halfSemidisk := halfSemidiskCovers_holds
+  have hconv : Convex ℝ halfSemidisk := by
+    have heq : halfSemidisk =
+        Metric.closedBall (0 : ℂ) (1 / 2) ∩ Complex.imLm ⁻¹' Ici 0 := by
+      ext z
+      simp [halfSemidisk, Metric.mem_closedBall, dist_zero_right]
+    rw [heq]
+    exact (convex_closedBall _ _).inter ((convex_Ici _).linear_preimage Complex.imLm)
+  exact convexUpperBound_of_cover (by positivity)
+    ⟨halfSemidisk, ⟨hcover.nonempty, hconv, hcover⟩, halfSemidisk_volume.le⟩
 
 end MoserConvexWormCoverConstant
