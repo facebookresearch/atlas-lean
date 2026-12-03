@@ -10,7 +10,7 @@ where each $Q_{i,j}$ is given as a sum of monomials. Its **top fan-in** is the n
 
 ## Remarks
 
-Top fan-in and size are different parameters. Each summand has its own multiplication gate, so the top fan-in is at most the size, and so is the number of distinct monomials computed in the layer nearest the inputs; a single variable, as such a circuit, has top fan-in $1$ and size $4$.
+Top fan-in and size are different parameters. Each summand has its own multiplication gate, so the top fan-in is at most the size, and so is the number of distinct monomials computed in the layer nearest the inputs; a monomial listed twice counts twice, and a single variable, as such a circuit, has top fan-in $1$ and size $4$.
 
 ## Depends on
 
@@ -19,5 +19,5 @@ Top fan-in and size are different parameters. Each summand has its own multiplic
 ## Sources
 
 - M. Agrawal, V. Vinay, "Arithmetic circuits: a chasm at depth four", FOCS (2008).
-- A. Gupta, P. Kamath, N. Kayal, R. Saptharishi, "Approaching the chasm at depth four", Journal of the ACM 61 (2014); CCC (2013); ECCC TR12-098, revision 3, §1, "The model", equation (1).
-- R. Saptharishi, "A survey of lower bounds in arithmetic circuit complexity", version 9 (2021), github survey.
+- A. Gupta, P. Kamath, N. Kayal, R. Saptharishi, "Approaching the chasm at depth four", Journal of the ACM 61 (2014); CCC (2013); ECCC TR12-098, revision 3, §1, "The model", equation (1), and "Background" (size as the number of operations).
+- R. Saptharishi, "A survey of lower bounds in arithmetic circuit complexity", version 9.0.3 (2021), Chapter 19, Definition 19.1, <https://github.com/dasarpmar/lowerbounds-survey/releases/tag/v9.0.3>.
