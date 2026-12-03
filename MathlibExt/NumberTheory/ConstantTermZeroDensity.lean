@@ -20,7 +20,7 @@ import Mathlib.Tactic.Positivity
 import Mathlib.Tactic.Ring
 
 /-!
-# Density-one zeros and recurrence of constant terms modulo primes and prime powers
+# Density-one zeros modulo prime powers and recurrence modulo a prime
 
 If a prime divides the constant term of some power of a Laurent polynomial `P` with integer
 coefficients, the zeros of the constant terms of `P ^ n * Q` modulo that prime have density one
