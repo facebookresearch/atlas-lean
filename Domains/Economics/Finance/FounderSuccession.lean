@@ -50,13 +50,13 @@ and a legal diversion cap `cap ∈ [0, 1]` (a smaller cap gives stronger protect
 
 At date 3, `φ ∈ [0, cap]` is the gross fraction diverted. The family, with no date-1 acceptance
 or date-2 monitoring (`m = 0`), diverts at the cap if `α < 1` and can choose any eligible `φ`
-if `α = 1`. Its date-3 payoff is its retained dividends plus `φ * vF`; its welfare `V` adds the
-sale proceeds and `B`. The professional chooses `φ = cap` and keeps only `(cap - m) * vM` of
-private benefits in addition to wages; the founder gets none. The professional accepts at date 1
-if `(w + cap - m) * vM ≥ c`, including equality, anticipating date-2 monitoring
-`m = min cap (α * vM / k)`. Monitoring belongs to `[0, 1]` but cannot recover more than `cap * vM`
-and costs `k * m ^ 2 / 2`. Professional-branch welfare is retained dividends plus sale proceeds,
-net of monitoring cost, with no family amenity. No date-0 optimum is asserted.
+if `α = 1`. Its welfare is `V = α * (1 - φ) * vF + φ * vF + (1 - α) * (1 - φ) * vF + B`:
+retained dividends, private benefits, sale proceeds and the family amenity, respectively.
+For `some w`, the professional chooses `φ = cap`, monitoring is `m = min cap (α * vM / k)`,
+and participation requires `c ≤ (w + φ - m) * vM`, including equality. The founder's
+welfare is `V = α * (1 - w - φ + m) * vM + (1 - α) * (1 - w - φ + m) * vM - k * m ^ 2 / 2`:
+retained dividends plus sale proceeds, net of monitoring cost, with no family amenity or
+private benefits. No date-0 optimum is asserted.
 
 See Burkart, Panunzi and Shleifer, *Family Firms* (2003), §I (Figure 1 and Assumption 1) and
 §II.A–B (Lemma 1, participation, monitoring and Assumption 2), accepted manuscript. -/
@@ -98,9 +98,9 @@ theorem founderSuccessionOutcome_none_iff (hvF : 0 < vF) (hvM : 0 < vM) (hk : 0 
   simp [FounderSuccessionOutcome, hvF, hvM, hk, hrev, hcost, hcap, hα, hpay, hchoice]
 
 /-- **Feasible professional outcomes.** Assume `vF, vM, k > 0`, `vF < vM - c`,
-`vM / k + c / vM < 1`, and cap and retained stake in `[0, 1]`. At any real wage rate `w`, the
-professional diverts at the cap and must accept at the induced monitoring level. Fair sale
-proceeds and retained dividends sum to all net dividends before the founder pays for monitoring. -/
+`vM / k + c / vM < 1`, and cap and retained stake in `[0, 1]`. At any real wage rate `w`,
+a professional outcome is feasible exactly when `φ = cap`, `m = min cap (α * vM / k)`,
+`c ≤ (w + cap - m) * vM`, and `V = (1 - w - cap + m) * vM - k * m ^ 2 / 2`. -/
 theorem founderSuccessionOutcome_some_iff (hvF : 0 < vF) (hvM : 0 < vM) (hk : 0 < k)
     (hrev : vF < vM - c) (hcost : vM / k + c / vM < 1)
     (hcap : cap ∈ Icc 0 1) (hα : α ∈ Icc 0 1) :
@@ -117,9 +117,10 @@ theorem founderSuccessionOutcome_some_iff (hvF : 0 < vF) (hvM : 0 < vM) (hk : 0 
   · rintro ⟨rfl, hm, hc, hV⟩
     exact ⟨⟨hcap.1, le_rfl⟩, rfl, hm, hc, hV⟩
 
-/-- **Optimal date-2 monitoring.** In a feasible professional outcome, `m` maximizes the
-founder's retained dividends less monitoring cost over `[0, 1]`, with the dividend recovery
-capped at the legal limit. The earlier sale proceeds are not in this objective. -/
+/-- **Optimal date-2 monitoring.** In a feasible professional outcome, `m` maximizes
+`α * (1 - w - cap + min t cap) * vM - k * t ^ 2 / 2` over `t ∈ [0, 1]`, and `m ∈ [0, cap]`.
+The objective counts only the founder's retained dividends net of monitoring cost, not the
+proceeds of the earlier share sale. -/
 theorem FounderSuccessionOutcome.isMaxOn_monitoring
     (h : FounderSuccessionOutcome vF vM B c k cap (some w) α φ m V) :
     IsMaxOn (fun t : ℝ ↦ α * (1 - w - cap + min t cap) * vM - k * t ^ 2 / 2)
