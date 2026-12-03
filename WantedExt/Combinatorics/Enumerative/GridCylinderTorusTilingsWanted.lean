@@ -342,24 +342,6 @@ public theorem_wanted squareTorus_r3_odd {T : Type*} [Fintype T] [DecidableEq T]
     torusShiftSum n n (cellR3 n) σ =
       n ^ 2 * Fintype.card T ^ ((n ^ 2 - 1) / 4) * tileFixedCount σ 1
 
-/-- **Fixed tilings of the even square torus under a three-quarter turn.** Let $n$ be an even
-positive integer, $T$ a finite set of tile designs and $\sigma$ a permutation of $T$ with
-$\sigma^4 = 1$, and for $k = 1, 2$ write $t_k$ for the number of designs $d \in T$ with
-$\sigma^k(d) = d$. Let $S$ be the torus shift sum of the three-quarter-turn cell map
-$r^3(x, y) = (y, -1-x)$ on $(\mathbb{Z}/n\mathbb{Z})^2$, that is, the sum over all shifts
-$(a, b) \in (\mathbb{Z}/n\mathbb{Z})^2$ of the number of tilings
-$F : (\mathbb{Z}/n\mathbb{Z})^2 \to T$ with $F(r^3(c + (a, b))) = \sigma(F(c))$ for every cell
-$c$. Then $2S = n^2 \left(|T|^{n^2/4} + |T|^{(n^2-4)/4} \, t_1^2 \, t_2\right)$.
-
-Source: Peter Kagey, William Keehn, *Counting Tilings of the n × m Grid, Cylinder, and Torus*,
-        Journal of Integer Sequences 27 (2024), Article 24.6.1, Theorem 39. -/
-public theorem_wanted squareTorus_r3_even {T : Type*} [Fintype T] [DecidableEq T]
-    (n : ℕ) [NeZero n] (σ : Equiv.Perm T) (hσ : σ ^ 4 = 1) (hn : Even n) :
-    2 * torusShiftSum n n (cellR3 n) σ =
-      n ^ 2 * (Fintype.card T ^ (n ^ 2 / 4) +
-        Fintype.card T ^ ((n ^ 2 - 4) / 4) *
-          tileFixedCount σ 1 ^ 2 * tileFixedCount σ 2)
-
 -- Both square-torus diagonal reflection counts are proved in
 -- `MathlibExt.Combinatorics.Enumerative.SquareTorusDiagonalReflections`.
 
