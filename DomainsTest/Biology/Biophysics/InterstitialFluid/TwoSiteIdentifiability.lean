@@ -68,8 +68,8 @@ example : effectConc 1 0 bolus₂ = effectConc 2 0 bolus := by
   · simp only [bolus, bolus₂, not_lt.mpr ht, ↓reduceIte, effectConc_two_bolus ht]
     ring
 
-/-- The pair of rates `(2, 1)` and `(1, 2)` with these two profiles: one site cannot tell them
-apart, as item 2 says. -/
+/-- The two parameter values of the flip-flop differ, so with the example above they show that one
+site does not identify the rate and the plasma profile, as item 2 says. -/
 example : (2, bolus) ≠ ((1, bolus₂) : ℝ × (ℝ → ℝ)) := by
   simp [Prod.ext_iff]
 
