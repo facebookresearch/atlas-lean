@@ -11,7 +11,6 @@ module
 import MathlibExt.Algebra.Homology.VerticalHomologyComplex
 import MathlibExtTest.Algebra.Homology.SignedTotalizationFixture
 import Mathlib.CategoryTheory.Preadditive.AdditiveFunctor
-import Mathlib.Algebra.Module.LinearMap.End
 import Mathlib.Algebra.Homology.ShortComplex.Homology
 import Mathlib.Tactic.NormNum
 
@@ -152,12 +151,12 @@ private lemma vertical_one : ((B.verticalHomologyComplexOfShapes 0).d 1 0).hom c
   have hv := congrArg (fun f : L.homology 0 ⟶ L.homology 0 => f.hom c₁) hm
   have h3 : (((3 : ℤ) • 𝟙 (L.homology 0) :
       L.homology 0 ⟶ L.homology 0).hom c₁) = c₁ := by
-    let eval : (L.homology 0 →ₗ[ℤ] L.homology 0) →ₗ[ℤ] L.homology 0 :=
-      LinearMap.applyₗ (R := ℤ) c₁
+    let eval : (L.homology 0 →ₗ[ℤ] L.homology 0) →+ L.homology 0 :=
+      LinearMap.evalAddMonoidHom c₁
     have he := _root_.map_zsmul eval
       (LinearMap.id : L.homology 0 →ₗ[ℤ] L.homology 0) (3 : ℤ)
     simpa only [ModuleCat.hom_zsmul, ModuleCat.hom_id, eval,
-      LinearMap.applyₗ_apply_apply, LinearMap.id_apply] using he.trans class_three
+      LinearMap.evalAddMonoidHom, LinearMap.id_apply] using he.trans class_three
   exact hv.trans h3
 
 example : (2 : ℤ) • c₁ = 0 ∧ c₁ ≠ 0 := ⟨class_two, class_ne_zero⟩
