@@ -87,11 +87,13 @@ theorem DifferentiableOn.addHaar_image_eq_zero_of_dimH_lt_finrank {f : E → F} 
     (hf : DifferentiableOn ℝ f s) (hs : dimH s < finrank ℝ F) : μ (f '' s) = 0 :=
   addHaar_eq_zero_of_dimH_lt_finrank μ (hf.dimH_image_le.trans_lt hs)
 
+omit [FiniteDimensional ℝ F] in
 /-- **Images in higher dimension.** Let `E` and `F` be finite-dimensional real normed spaces with
 `finrank ℝ E < finrank ℝ F`, and `μ` an additive Haar measure on `F`. If `f : E → F` is
 differentiable on a set `s ⊆ E`, then `μ (f '' s) = 0`. -/
 theorem DifferentiableOn.addHaar_image_eq_zero_of_finrank_lt_finrank {f : E → F} {s : Set E}
     (hf : DifferentiableOn ℝ f s) (hdim : finrank ℝ E < finrank ℝ F) : μ (f '' s) = 0 :=
+  haveI : FiniteDimensional ℝ F := Module.finite_of_finrank_pos (Nat.zero_lt_of_lt hdim)
   hf.addHaar_image_eq_zero_of_dimH_lt_finrank μ <|
     (dimH_mono (subset_univ s)).trans_lt <| by
       rw [Real.dimH_univ_eq_finrank]
