@@ -15,7 +15,10 @@ public import MathlibExt.Logic.PositiveRelevant
 The three extra axiom schemes of TWJ⁺ characterize its frames, individually as well as jointly.
 For necessity we choose valuations built from the upward closure of a single point and its
 successive images under the ternary relation. This is a frame correspondence, not a canonical
-model construction for completeness. See Knudstorp, *Undecidability in relevant logic*,
+model construction for completeness. The two-point right-projection frame shows why the
+constant-free E⁺ schemes do not force a right normal witness. For the positive schemes and
+the comparison with the language containing the normality constant, see Knudstorp,
+*Undecidability in relevant logic*, §2.1, footnote 2, and
 [§2, Proposition 2.7](https://arxiv.org/abs/2605.29880v2).
 -/
 
@@ -54,7 +57,8 @@ private theorem from_image_cone {x y z : K} (hz : z ∈ (image F x (cone F y)).c
   obtain ⟨u, hu, h⟩ := hz
   exact F.weaken h (F.refl _) hu (F.refl _)
 
-/-- Hypothetical syllogism is valid on a frame iff `x · y ⊆ x · (x · y)`. -/
+/-- On a Routley–Meyer frame, every instance of `((a → b) ∧ (b → c)) → (a → c)` is valid iff
+`x · y ⊆ x · (x · y)` for all points `x, y`. -/
 theorem syll_iff : F.ValidScheme .syll ↔ F.Syll := by
   constructor
   · intro h x y z hr
@@ -68,7 +72,8 @@ theorem syll_iff : F.ValidScheme .syll ↔ F.Syll := by
     exact ⟨v, from_image_cone F hv, hvz⟩
   · exact F.validScheme_of_condition .syll
 
-/-- Prefixing is valid iff `(x · y) · z ⊆ x · (y · z)`, with no reverse inclusion assumed. -/
+/-- Every instance of prefixing, `(a → b) → ((c → a) → (c → b))`, is valid on a frame iff
+`(x · y) · z ⊆ x · (y · z)` for all points. The product inclusion is only in this direction. -/
 theorem prefix_iff : F.ValidScheme .prefixing ↔ F.Prefix := by
   constructor
   · intro h x y u z w hu hw
@@ -82,7 +87,8 @@ theorem prefix_iff : F.ValidScheme .prefixing ↔ F.Prefix := by
     exact ⟨v, from_image_cone F hv, hvw⟩
   · exact F.validScheme_of_condition .prefixing
 
-/-- Suffixing is valid iff `(x · y) · z ⊆ y · (x · z)`. -/
+/-- Every instance of suffixing, `(a → b) → ((b → c) → (a → c))`, is valid on a frame iff
+`(x · y) · z ⊆ y · (x · z)` for all points. -/
 theorem suffix_iff : F.ValidScheme .suffix ↔ F.Suffix := by
   constructor
   · intro h x y u z w hu hw
@@ -123,15 +129,18 @@ private theorem exchange_of_valid (h : F.ValidScheme .assertion) {x y z : K} (hr
   have hpq : F.Sat V (.imp p q) y := fun i j hij hi => ⟨i, hi, hij⟩
   exact from_image_cone F ((F.valid_imp_iff _ _).1 (h p q r) V x (F.refl x) hr hpq)
 
-/-- Pseudo-modus ponens is valid iff `x ∈ x · x` for every point. -/
+/-- Every instance of pseudo-modus ponens, `(a ∧ (a → b)) → b`, is valid on a frame iff
+`x ∈ x · x` for every point `x`. -/
 theorem pseudoMP_iff : F.ValidScheme .pseudoMP ↔ ∀ x, F.rel x x x :=
   ⟨pseudo_of_valid F, F.validScheme_of_condition .pseudoMP⟩
 
-/-- Contraction is valid iff `x · y ⊆ (x · y) · y`. -/
+/-- Every instance of contraction, `(a → (a → b)) → (a → b)`, is valid on a frame iff
+`x · y ⊆ (x · y) · y` for all points `x, y`. -/
 theorem contract_iff : F.ValidScheme .contract ↔ F.Condition .contract :=
   ⟨fun h _ _ _ hr => contract_of_valid F h hr, F.validScheme_of_condition .contract⟩
 
-/-- Assertion is valid iff the ternary product is commutative. -/
+/-- Every instance of assertion, `a → ((a → b) → b)`, is valid on a frame iff
+`x · y ⊆ y · x` for all points (equivalently, the product is commutative). -/
 theorem assertion_iff : F.ValidScheme .assertion ↔ F.Condition .assertion :=
   ⟨fun h _ _ _ hr => exchange_of_valid F h hr, F.validScheme_of_condition .assertion⟩
 
@@ -142,9 +151,10 @@ private theorem rightNormal_of_assertion (h : F.ValidScheme .assertion) (x : K) 
   obtain ⟨n, hn, hr⟩ := F.refl x
   exact ⟨n, hn, exchange_of_valid F h hr⟩
 
-/-- Except at the E⁺ stage, validity of the Hilbert theorems forces each of the defining frame
-laws. For R⁺ the right normal witness follows from assertion via exchange; positive E⁺ alone
-does not force it. -/
+/-- For `L` equal to TWJ⁺, C⁺, T⁺ or R⁺, a Routley–Meyer frame satisfies all the structural
+laws of `Frame.ForSystem L` **if and only if** every `L`-derivable formula is valid on the
+frame. The forward direction is soundness; in the reverse direction R⁺ assertion forces
+exchange and hence right normal witnesses. The equivalence does not include E⁺. -/
 theorem forSystem_iff_of_ne_e {L : System} (hne : L ≠ .e) :
     F.ForSystem L ↔ ∀ a, Derives L a → F.Valid a := by
   constructor
@@ -160,7 +170,9 @@ theorem forSystem_iff_of_ne_e {L : System} (hne : L ≠ .e) :
     have hR := (show L = .e ∨ L = .r from hs).resolve_left hne
     exact rightNormal_of_assertion F (ax .assertion hR)
 
-/-- The TWJ⁺ frame class consists exactly of frames validating all TWJ⁺ theorems. -/
+/-- Every TWJ⁺ theorem is valid on a frame iff all three structural inclusions hold there
+for all points: `x · y ⊆ x · (x · y)`, `(x · y) · z ⊆ x · (y · z)`, and
+`(x · y) · z ⊆ y · (x · z)`. -/
 theorem twj_frame_iff : F.ForSystem .twj ↔ ∀ a, Derives .twj a → F.Valid a :=
   F.forSystem_iff_of_ne_e (by decide)
 
@@ -196,5 +208,71 @@ theorem twj_ssubset_c : System.twj.logic ⊂ System.c.logic := by
   have valid : G.ValidScheme .pseudoMP := fun a b c => G.sound twj
     (h (show Derives .c _ from .ax .pseudoMP (by simp [System.includes]) a b c))
   exact Bool.noConfusion (pseudo_of_valid G valid true).1
+
+-- On the two-point right-projection frame every product x · y is {y}. Only false is normal.
+private def projectionData : FrameData Bool := ⟨fun _ y z => y = z, {false}⟩
+
+private theorem projection_below {x y : Bool} : projectionData.below x y ↔ x = y := by
+  change (∃ n : Bool, n ∈ ({false} : Set Bool) ∧ x = y) ↔ _
+  simp
+
+private def projectionFrame : Frame Bool where
+  toFrameData := projectionData
+  refl _ := projection_below.2 rfl
+  trans h k := projection_below.2 ((projection_below.1 h).trans (projection_below.1 k))
+  normal_up hn h := projection_below.1 h ▸ hn
+  weaken hr _ hy hz := (projection_below.1 hy).trans (hr.trans (projection_below.1 hz))
+
+private theorem projection_t : projectionFrame.ForSystem .t := by
+  constructor
+  · exact fun _ y _ hr => ⟨y, rfl, hr⟩
+  · exact fun _ _ _ z _ _ hw => ⟨z, rfl, hw⟩
+  · exact fun _ _ _ z _ _ hw => ⟨z, rfl, hw⟩
+  · exact fun _ _ => rfl
+  · exact fun _ _ y _ hr => ⟨y, rfl, hr⟩
+  · simp [System.includes]
+  · simp [System.includes]
+
+-- Implication means global entailment at every point, so □a means truth everywhere.
+private theorem projection_imp (V : projectionFrame.Valuation) (a b : Formula) (x : Bool) :
+    projectionFrame.Sat V (.imp a b) x ↔ ∀ y, projectionFrame.Sat V a y →
+      projectionFrame.Sat V b y := by
+  constructor
+  · exact fun h y hy => h (y := y) rfl hy
+  · rintro h y z (rfl : y = z) hy
+    exact h y hy
+
+private theorem projection_box (V : projectionFrame.Valuation) (a : Formula) (x : Bool) :
+    projectionFrame.Sat V a.box x ↔ ∀ y, projectionFrame.Sat V a y := by
+  rw [Formula.box, projection_imp]
+  exact ⟨fun h y => h y ((projection_imp V a a y).2 (fun _ ha => ha)), fun h y _ => h y⟩
+
+private theorem projection_e {a : Formula} (d : Derives .e a) : projectionFrame.Valid a := by
+  apply projectionFrame.valid_of_derives (L := .e) ?_ d
+  intro s hs
+  by_cases ht : System.t.includes s
+  · exact projectionFrame.validScheme_of_forSystem projection_t s ht
+  have extra : s = .elimE ∨ s = .meetE := by
+    cases s <;> simp_all [System.includes]
+  rcases extra with rfl | rfl
+  · intro a b c
+    apply (projectionFrame.valid_imp_iff _ _).2
+    intro V x hx
+    exact (projection_imp V _ b x).1 hx x ((projection_imp V a a x).2 (fun _ ha => ha))
+  · intro a b c
+    apply (projectionFrame.valid_imp_iff _ _).2
+    intro V x hx
+    exact (projection_box V (.conj a b) x).2 fun y =>
+      ⟨(projection_box V a x).1 hx.1 y, (projection_box V b x).1 hx.2 y⟩
+
+/-- There exists a Routley–Meyer frame on two points that validates every derivation of
+constant-free positive E⁺ but at `true` has no normal `n` with `R true n true`. Take
+`x · y = {y}` and `N = {false}`: then implication tests global entailment, so `□a` tests truth
+of `a` everywhere. Both positive E schemes hold, whereas `true ∉ true · N`. -/
+public theorem positiveE_without_rightNormal : ∃ F : Frame Bool,
+    (∀ a, Derives .e a → F.Valid a) ∧ ¬ ∃ n ∈ F.normal, F.rel true n true := by
+  refine ⟨projectionFrame, fun _ => projection_e, ?_⟩
+  rintro ⟨n, hn, hr⟩
+  exact Bool.noConfusion ((show n = false from hn).symm.trans (show n = true from hr))
 
 end MathlibExt.Logic.PositiveRelevant.Frame
