@@ -1,22 +1,20 @@
 # The infinity-category of motivic spaces
 
-For a quasi-compact quasi-separated scheme $S$, define $\mathcal
-H_\infty(S)=\operatorname{Shv}_{\mathrm{Nis}}(\mathrm{Sm}_S)\cap\operatorname{PSh}_{\mathbb
-A^1}(\mathrm{Sm}_S)$ inside presheaves of spaces. Its objects are Nisnevich sheaves of
-spaces that take $X\times\mathbb A^1\to X$ to equivalences. Let $L_{\mathrm{mot}}$ be
-the corresponding localization; its pointed version consists of pointed objects in
-$\mathcal H_\infty(S)$.
+For a quasi-compact quasi-separated scheme $S$, let $\mathcal H_\infty(S)$ be the full infinity-category of $\mathbb A^1$-invariant sheaves of spaces on $\mathrm{Sm}^{\mathrm{fp}}_S$ for the generalized Nisnevich topology. No hypercompletion condition is imposed. Let $L_{\mathrm{mot}}$ be the joint accessible localization, and let $\mathcal H_{\infty,\bullet}(S)$ be its pointed objects.
 
 ## Construction
 
-Take the accessible localization generated jointly by the Nisnevich covering sieves and
-the affine-line projections. The source uses sheaves of spaces; the classical model
-presentation is recorded separately.
+Localize jointly at the finite-presentation Nisnevich-square maps and affine-line projections. Equivalently use the source Nisnevich sheafification and affine-line singular construction with their required transfinite iteration. The result uses ordinary sheaves of spaces on the corrected general-base site.
 
 ## Depends on
 
 - [The Nisnevich site of smooth schemes](nisnevich-site-of-smooth-schemes.md)
 
+## Proof depends on
+
+- [Nisnevich sheaves and excision on the general smooth site](nisnevich-sheaf-excision-comparison.md)
+
 ## Sources
 
-- Bachmann–Hoyois, Norms in motivic homotopy theory, Astérisque 425 (2021) — [checked edition](https://doi.org/10.24033/ast.1147), §2.2, definitions of H(S), L_Nis, L_A1, L_mot and H_•(S).
+- Hoyois, “A quadratic refinement of the Grothendieck–Lefschetz–Verdier trace formula,” Algebraic & Geometric Topology14 (2014),3603–3659 — [source edition](https://doi.org/10.2140/agt.2014.14.3603), Definition of H(B) after PropositionC.5 and PropositionC.6, with its transfinite construction.
+- Bachmann–Hoyois, Norms in motivic homotopy theory, Astérisque 425 (2021) — [source edition](https://doi.org/10.24033/ast.1147), §2.2, H(S) and L_mot.
