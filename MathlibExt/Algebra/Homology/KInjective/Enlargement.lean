@@ -398,6 +398,8 @@ def enlargementι (M : CochainComplex C ℤ) :
     M ⟶ mappingCocone ((injectiveEnvelopeπ C).app M) :=
   mappingCocone.lift ((injectiveEnvelopeπ C).app M) ((injectiveEnvelopeι C).app M) 0 (by
     simp only [HomComplex.δ_zero, zero_add]
+    change HomComplex.Cochain.ofHom ((injectiveEnvelopeι C).app M ≫
+      cokernel.π ((injectiveEnvelopeι C).app M)) = 0
     rw [cokernel.condition ((injectiveEnvelopeι C).app M)]
     simp)
 
@@ -502,8 +504,10 @@ lemma enlargementι_comp_π (M : CochainComplex C ℤ) :
   refine mappingCocone_hom_ext _ _ _ (fun n => ?_) (fun n => ?_)
   · simp only [HomologicalComplex.comp_f, Category.assoc, enlargementπ_f_fst,
       enlargementι_f_fst_assoc, HomologicalComplex.zero_f, Limits.zero_comp]
-    rw [← HomologicalComplex.comp_f,
-      cokernel.condition ((injectiveEnvelopeι C).app M), HomologicalComplex.zero_f]
+    rw [← HomologicalComplex.comp_f]
+    change (((injectiveEnvelopeι C).app M ≫
+      cokernel.π ((injectiveEnvelopeι C).app M)).f n) = 0
+    rw [cokernel.condition ((injectiveEnvelopeι C).app M), HomologicalComplex.zero_f]
   · simp only [HomologicalComplex.comp_f, Category.assoc, enlargementπ_f_snd,
       enlargementι_f_snd, HomologicalComplex.zero_f, Limits.zero_comp]
 
