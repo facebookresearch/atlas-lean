@@ -74,9 +74,9 @@ namespace ProbabilityTheory
 
 /-- The negative binomial mass function with size `θ` and mean `μ`:
 `NB(k; θ, μ) = θ⁽ᵏ⁾ / k! · (θ / (θ + μ)) ^ θ · (μ / (θ + μ)) ^ k`, with the rising factorial
-`θ⁽ᵏ⁾ = Γ(θ + k) / Γ(θ)` and a real power `(θ / (θ + μ)) ^ θ`. The parameter domain is `θ > 0`,
-`μ ≥ 0`; at `μ = 0` it is the point mass at `0`. Outside the domain the formula is not a
-probability mass function. -/
+`θ⁽ᵏ⁾ = θ (θ + 1) ⋯ (θ + k - 1)` (`= Γ(θ + k) / Γ(θ)` for `θ > 0`) and a real power
+`(θ / (θ + μ)) ^ θ`. The parameter domain is `θ > 0`,
+`μ ≥ 0`; at `μ = 0` it is the point mass at `0` (`negBinomialReal_mean_zero`). -/
 noncomputable def negBinomialReal (θ μ : ℝ) (k : ℕ) : ℝ :=
   (ascPochhammer ℝ k).eval θ / k ! * (θ / (θ + μ)) ^ θ * (μ / (θ + μ)) ^ k
 
@@ -94,6 +94,14 @@ theorem negBinomialReal_eq_negBinomialPMF {θ μ : ℝ} (hθ : 0 < θ) (hμ : 0 
 /-- The negative binomial mass function is nonnegative on the parameter domain. -/
 theorem negBinomialReal_nonneg {θ μ : ℝ} (hθ : 0 < θ) (hμ : 0 ≤ μ) (k : ℕ) :
     0 ≤ negBinomialReal θ μ k := by
+  have h := ascPochhammer_pos k θ hθ
+  unfold negBinomialReal
+  positivity
+
+/-- For size `θ > 0` and mean `μ > 0` every count `k` has positive negative binomial mass
+`NB(k; θ, μ) > 0`, the count `0` included. -/
+theorem negBinomialReal_pos {θ μ : ℝ} (hθ : 0 < θ) (hμ : 0 < μ) (k : ℕ) :
+    0 < negBinomialReal θ μ k := by
   have h := ascPochhammer_pos k θ hθ
   unfold negBinomialReal
   positivity

@@ -54,16 +54,16 @@ every site changes state on exactly one edge (Kimmel and Shamir, Definition 1; G
 This is `Cslib.Bioinformatics.Phylogenetics.Splits.IsPerfectPhylogeny`, reused: an unrooted binary
 phylogenetic tree on the haplotypes in which the split of every non-constant column is an edge
 split (a constant column changes state on no edge). Its four-gamete characterization
-(`exists_perfectPhylogeny_iff`: no two columns show all four gametes `00, 01, 10, 11`) is the
-standard test for Definition 1. Identical haplotypes, for instance the two haplotypes of a
-genotype without entries `2`, are distinct leaves separated only by edges on which no site
-changes; Definition 1 read literally cannot place two identical rows (every edge carries a
-site), and identifying identical rows gives the same yes-instances.
+(`exists_perfectPhylogeny_iff`: on at least two leaves, no two columns show all four gametes
+`00, 01, 10, 11`) is the standard test for this predicate. Identical haplotypes, for instance the
+two haplotypes of a genotype without entries `2`, are distinct leaves separated only by edges on
+which no site changes; Definition 1 read literally cannot place two identical rows (every edge
+carries a site).
 
 Hardness: Kimmel and Shamir prove the rooted version (a root haplotype is part of the input)
 NP-complete (Theorems 1 and 2, from 3-SAT through a mixed-graph completion problem). They note
-that the unrooted version, stated here, follows from Steel's NP-completeness of compatibility of
-partial binary characters. The instances without entries `2` are such character matrices:
+that the unrooted version follows from Steel's NP-completeness of compatibility of partial
+binary characters. The instances without entries `2` are such character matrices:
 completing a `?` by `2` only splits one genotype into two haplotypes, and keeping one of them
 preserves a perfect phylogeny, so such an instance is a yes-instance exactly when its `?`
 entries can be replaced by `0`s and `1`s to give a matrix with a perfect phylogeny. Membership
@@ -80,8 +80,9 @@ reduction from every language in `NP`
 (`Cslib.CookLevin.PolyManyOneRed`).
 -/
 
-/-- An instance: the number `m` of sites and the genotypes, each a list of `m` entries in
-`{0, 1, 2, 3}` (`3` stands for the missing entry `?`). -/
+/-- An instance: the number `m` of sites and the genotypes, each a list of naturals (`3` stands
+for the missing entry `?`); that each has `m` entries in `{0, 1, 2, 3}` is checked by
+`WellFormed`. -/
 abbrev IncompletePerfectPhylogenyHaplotypingInstance := ℕ × List (List ℕ)
 
 /-- Well-formedness of an instance: there is at least one genotype, and every genotype has `m`
@@ -95,8 +96,11 @@ def Completes (g g' : List ℕ) : Prop :=
   g'.length = g.length ∧ (∀ x ∈ g', x ≤ 2) ∧
     ∀ k < g.length, g.getD k 0 ≠ 3 → g'.getD k 0 = g.getD k 0
 
-/-- Some completion `c` of the genotypes has an expansion `H` (two haplotypes `H (j, false)`
-and `H (j, true)` explaining each completed genotype `c j`) that admits a perfect phylogeny. -/
+/-- Some completion `c` of the genotypes has an expansion `H` (two haplotypes `H (j, false)` and
+`H (j, true)` explaining each completed genotype `c j`) that admits an unrooted binary perfect
+phylogeny whose leaves are the indexed haplotypes `(j, b)`, two per genotype: every nonconstant
+site changes on exactly one edge, constant sites impose nothing, and an edge need not carry a
+site, so equal haplotypes may sit at distinct leaves. -/
 def IncompletePerfectPhylogenyHaplotypingFeasible
     (i : IncompletePerfectPhylogenyHaplotypingInstance) : Prop :=
   ∃ c : Fin i.2.length → List ℕ, ∃ H : Fin i.2.length × Bool → Fin i.1 → Bool,

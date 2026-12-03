@@ -2,6 +2,10 @@
 
 - [Leaf count of a first-order term](leaf-count.md)
 - [Relabeling variables preserves the leaf count](leaf-count-relabel.md)
+- [Relation symbols for words with order](order-word-rel.md)
+- [First-order language for words with order](order-word-language.md)
+- [Order symbol of the word language](order-word-lt.md)
+- [Letter symbol of the word language](order-word-letter.md)
 - [Symbols of a term](term-symbols.md)
 - [Symbols of a formula](formula-symbols.md)
 - [Instantiating the outermost bound variable of a term](instantiate-term.md)
@@ -23,3 +27,5 @@
 - [Relabelling a formula is renaming](formula-relabel-eq-rename.md)
 - [Renaming that fixes the free variables](rename-congr.md)
 - [Free variables of a renamed formula](free-var-finset-rename.md)
+- [Variables have no language symbols](not-mem-term-symbols-var.md)
+- [Symbols in an application](mem-term-symbols-func-iff.md)

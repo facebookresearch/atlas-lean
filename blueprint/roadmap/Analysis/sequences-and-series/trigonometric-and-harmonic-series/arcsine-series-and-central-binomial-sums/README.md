@@ -1,6 +1,7 @@
 # Arcsine series and central binomial sums
 
 - [Lehmer's central binomial series for arcsin](arcsin-central-binomial-reciprocal-serie.md)
+- [Lehmer’s inverse central binomial series for the square of arcsine](has-sum-arcsin-sq-div-two.md)
 - [Normalized central binomial coefficient](central-binomial-coeff.md)
 - [Normalized central binomial coefficients are nonnegative](central-binomial-coeff-nonneg.md)
 - [Normalized central binomial coefficients are at most one](central-binomial-coeff-le-one.md)
