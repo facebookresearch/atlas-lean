@@ -53,7 +53,8 @@ open WantedExt.Biology.Ecology.ZeroDeterminantStrategyWanted
 `coop t h ∈ [0, 1]` of cooperating in round `t`. Outcomes are indexed `0 = CC`, `1 = CD`,
 `2 = DC`, `3 = DD`, with the strategy's own action first.
 
-Source: Hilbe, Traulsen and Sigmund (2015), Section 2. -/
+Source: C. Hilbe, A. Traulsen and K. Sigmund, Games and Economic Behavior 92 (2015), 41–52,
+Section 2. -/
 structure Strategy where
   /-- The probability of cooperating in round `t` after the history `h`. -/
   coop : (t : ℕ) → (Fin t → Fin 4) → ℝ
@@ -73,7 +74,8 @@ that cooperates in round `0` with probability `p₀` and in round `t + 1` with p
 where `a` is the outcome of round `t`, own action first. For vectors and initial probabilities
 written with the literals `0` and `1`, the two proofs are found automatically.
 
-Source: Hilbe, Traulsen and Sigmund (2015), Definition 1. -/
+Source: C. Hilbe, A. Traulsen and K. Sigmund, Games and Economic Behavior 92 (2015), 41–52,
+Definition 1. -/
 def memoryOne (p : Fin 4 → ℝ) (p₀ : ℝ)
     (hp : IsStrategy p := by
       apply isStrategy_vecCons <;>
@@ -108,7 +110,8 @@ both players act independently: player I cooperates with probability `σ.coop t 
 with probability `τ.coop t h'`, where `h'` is `h` with `CD` and `DC` exchanged; the weight of a
 history is the product of the weights of its outcomes. Outcomes are seen from player I's side.
 
-Source: Hilbe, Traulsen and Sigmund (2015), Eq. (3). -/
+Source: C. Hilbe, A. Traulsen and K. Sigmund, Games and Economic Behavior 92 (2015), 41–52,
+Eq. (3). -/
 def outcomeDist (σ τ : Strategy) (t : ℕ) (o : Fin 4) : ℝ :=
   ∑ h : Fin t → Fin 4, histProb σ τ t h * stepProb σ τ t h o
 
@@ -118,7 +121,8 @@ strategies `σ` of player I and `τ` of player II and a discount factor `δ`,
 value `discountedValue`; `∑'` is Mathlib's sum, which is `0` for a family that is not summable.
 Hilbe, Traulsen and Sigmund call it the (Abelian) mean distribution.
 
-Source: Hilbe, Traulsen and Sigmund (2015), Eq. (5). -/
+Source: C. Hilbe, A. Traulsen and K. Sigmund, Games and Economic Behavior 92 (2015), 41–52,
+Eq. (5). -/
 noncomputable def discountedDist (σ τ : Strategy) (δ : ℝ) (o : Fin 4) : ℝ :=
   (1 - δ) * MathlibExt.DiscountedSum.discountedValue δ fun t => outcomeDist σ τ t o
 
@@ -126,7 +130,8 @@ noncomputable def discountedDist (σ τ : Strategy) (δ : ℝ) (o : Fin 4) : ℝ
 first to defect: after every history in which both players cooperated in every round, the empty
 history included, it cooperates with probability `1`.
 
-Source: Hilbe, Traulsen and Sigmund (2015), Definition 2. -/
+Source: C. Hilbe, A. Traulsen and K. Sigmund, Games and Economic Behavior 92 (2015), 41–52,
+Definition 2. -/
 def IsNice (σ : Strategy) : Prop :=
   ∀ t (h : Fin t → Fin 4), (∀ i, h i = 0) → σ.coop t h = 1
 
@@ -238,9 +243,7 @@ section Swap
 
 variable (σ τ : Strategy)
 
-theorem swap_zero : Equiv.swap (1 : Fin 4) 2 0 = 0 := by decide
-
-theorem swap_three : Equiv.swap (1 : Fin 4) 2 3 = 3 := by decide
+private theorem swap_zero : Equiv.swap (1 : Fin 4) 2 0 = 0 := by decide
 
 private theorem swap_or_iff (o : Fin 4) :
     (Equiv.swap (1 : Fin 4) 2 o = 0 ∨ Equiv.swap (1 : Fin 4) 2 o = 1) ↔ (o = 0 ∨ o = 2) := by
@@ -490,7 +493,7 @@ variable {p q : Fin 4 → ℝ} {p₀ q₀ : ℝ} (hp : IsStrategy p) (hp₀ : p�
   (hq : IsStrategy q) (hq₀ : q₀ ∈ Set.Icc (0 : ℝ) 1)
 
 /- Player II's memory-one vector read in player I's outcome order is `yView q`. -/
-theorem yView_apply_eq (q : Fin 4 → ℝ) (a : Fin 4) : yView q a = q (Equiv.swap 1 2 a) := by
+private theorem yView_apply_eq (q : Fin 4 → ℝ) (a : Fin 4) : yView q a = q (Equiv.swap 1 2 a) := by
   fin_cases a <;> rfl
 
 /- The first round of two memory-one strategies:

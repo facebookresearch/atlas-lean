@@ -53,7 +53,8 @@ every strategy `τ` of player II, `π_I < R` implies `π_II < R`. Here `π_I = v
 `π_II = v · g_II`, with `v = discountedDist σ τ δ`, `g_I = (R, S, T, P)` (`payoffX`) and
 `g_II = (R, T, S, P)` (`payoffY`).
 
-Source: Hilbe, Traulsen and Sigmund (2015), Definition 3 (i). -/
+Source: C. Hilbe, A. Traulsen and K. Sigmund, Games and Economic Behavior 92 (2015), 41–52,
+Definition 3 (i). -/
 def IsPartner (R S T P δ : ℝ) (σ : Strategy) : Prop :=
   IsNice σ ∧ ∀ τ : Strategy,
     discountedDist σ τ δ ⬝ᵥ payoffX R S T P < R → discountedDist σ τ δ ⬝ᵥ payoffY R S T P < R
@@ -62,19 +63,21 @@ section Payoffs
 
 variable {R S T P δ : ℝ}
 
-theorem dotProduct_payoffX (v : Fin 4 → ℝ) :
+private theorem dotProduct_payoffX (v : Fin 4 → ℝ) :
     v ⬝ᵥ payoffX R S T P = v 0 * R + v 1 * S + v 2 * T + v 3 * P := by
   simp [dotProduct, Fin.sum_univ_four, payoffX]
 
-theorem dotProduct_payoffY (v : Fin 4 → ℝ) :
+private theorem dotProduct_payoffY (v : Fin 4 → ℝ) :
     v ⬝ᵥ payoffY R S T P = v 0 * R + v 1 * T + v 2 * S + v 3 * P := by
   simp [dotProduct, Fin.sum_univ_four, payoffY]
 
 /- Exchanging the players exchanges their payoffs. -/
 theorem payoffX_swap (σ τ : Strategy) :
     discountedDist τ σ δ ⬝ᵥ payoffX R S T P = discountedDist σ τ δ ⬝ᵥ payoffY R S T P := by
-  simp only [dotProduct_payoffX, dotProduct_payoffY, discountedDist_swap σ τ, swap_zero,
-    swap_three, Equiv.swap_apply_left, Equiv.swap_apply_right]
+  have e0 : Equiv.swap (1 : Fin 4) 2 0 = 0 := by decide
+  have e3 : Equiv.swap (1 : Fin 4) 2 3 = 3 := by decide
+  simp only [dotProduct_payoffX, dotProduct_payoffY, discountedDist_swap σ τ, e0, e3,
+    Equiv.swap_apply_left, Equiv.swap_apply_right]
   ring
 
 private theorem dist_facts (σ τ : Strategy) (hδ₀ : 0 ≤ δ) (hδ₁ : δ < 1) :
@@ -467,8 +470,9 @@ player II's is `π_II = v · g_II` with `g_II = (R, T, S, P)`. The memory-one st
    lose-shift `= (1, 0, 0, 1; 1)` if and only if `δ > (T - R) / (R - P)` and
    `δ > (T - R) / (T - S)`.
 
-Source: C. Hilbe, A. Traulsen and K. Sigmund, Games and Economic Behavior 92 (2015), 41–52,
-Lemmas 1–2, Definition 3 and the remarks after it, Proposition 1 and Corollary 1. -/
+Source: C. Hilbe, A. Traulsen and K. Sigmund, "Partners or rivals? Strategies for the iterated
+prisoner's dilemma", Games and Economic Behavior 92 (2015), 41–52: Lemma 1, Definition 3 and the
+remarks after it (which use Lemma 2), Proposition 1 and Corollary 1. -/
 theorem memoryOne_partner_strategies {R S T P δ : ℝ} (hTR : R < T) (hRP : P < R) (hPS : S < P)
     (h2R : T + S < 2 * R) (hδ₀ : 0 ≤ δ) (hδ₁ : δ < 1) :
     (∀ σ τ : Strategy, (∀ o, 0 ≤ discountedDist σ τ δ o) ∧ ∑ o, discountedDist σ τ δ o = 1) ∧
