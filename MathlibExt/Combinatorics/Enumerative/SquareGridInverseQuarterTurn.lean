@@ -9,23 +9,24 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import MathlibExt.Combinatorics.Enumerative.SquareGridQuarterTurnOdd
+import MathlibExt.Combinatorics.Enumerative.SquareTorusQuarterTurnEven
 
 /-!
 # Tilings fixed by the inverse quarter-turn of an even square grid
 
 For an even positive side length `n` and a permutation `σ` of a finite set `T` of designs
 with `σ ^ 4 = 1`, the inverse quarter-turn fixes `|T| ^ (n ^ 2 / 4)` tilings.
-Every orbit meets the lower-left quadrant exactly once. A choice of design there extends
-uniquely by applying `σ` along the inverse quarter-turn orbit, or equivalently
-by applying `σ⁻¹` in the forward direction.
+The coordinate swap conjugates the inverse quarter-turn to the forward quarter-turn.
+The forward count is the zero-shift case of the even square-torus formula.
 
 ## References
 
 * Peter Kagey and William Keehn, *Counting Tilings of the n × m Grid, Cylinder, and Torus*,
   Journal of Integer Sequences 27 (2024), Article 24.6.1, Theorem 24, equation (11) (pp. 15–16).
   <https://cs.uwaterloo.ca/journals/JIS/VOL27/Kagey/kagey6.pdf>
-* The forward orbit construction is `MetaMathlibExt.quarterTurnTilingsEquiv` in
-  `MathlibExt.Combinatorics.Enumerative.GridCylinderTorusTilings`.
+* The zero-shift count is `MetaMathlibExt.fixedTilingCount_shiftedQuarterTurn_even` in
+  `MathlibExt.Combinatorics.Enumerative.SquareTorusQuarterTurnEven`; the coordinate swap is also
+  used by `MetaMathlibExt.squareGrid_r3_odd` in `SquareGridQuarterTurnOdd`.
 -/
 
 namespace MetaMathlibExt
@@ -41,32 +42,12 @@ Source: Peter Kagey, William Keehn, *Counting Tilings of the n × m Grid, Cylind
 public theorem squareGrid_r3_even {T : Type*} [Fintype T] [DecidableEq T]
     (n : ℕ) [NeZero n] (σ : Equiv.Perm T) (hσ : σ ^ 4 = 1) (heven : Even n) :
     fixedTilingCount (cellR3 n) σ = Fintype.card T ^ (n ^ 2 / 4) := by
-  obtain ⟨k, hk⟩ := heven
-  have hn : n = 2 * k := by omega
-  clear hk
-  subst n
-  have hσinv : (σ⁻¹) ^ 4 = 1 := by rw [inv_pow, hσ, inv_one]
-  -- Reading a fixed-point equation in the opposite direction inverts both actions.
-  let reverse : {F : ZMod (2 * k) × ZMod (2 * k) → T //
-        ∀ c, F (cellR3 (2 * k) c) = σ (F c)} ≃
-      {F : ZMod (2 * k) × ZMod (2 * k) → T // ∀ c, F (-1 - c.2, c.1) = σ⁻¹ (F c)} :=
-    Equiv.subtypeEquivRight fun F => by
-      constructor
-      · intro h c
-        have hc := h (-1 - c.2, c.1)
-        simp only [cellR3_apply, sub_sub_cancel] at hc
-        simpa using (congrArg (fun t => σ⁻¹ t) hc).symm
-      · intro h c
-        have hc := h (cellR3 (2 * k) c)
-        simp only [cellR3_apply, sub_sub_cancel] at hc
-        simpa [cellR3_apply] using (congrArg (fun t => σ t) hc).symm
-  rw [fixedTilingCount_eq_card_filter, ← Fintype.card_subtype,
-    Fintype.card_congr (reverse.trans (quarterTurnTilingsEquiv k σ⁻¹ hσinv)),
-    Fintype.card_fun]
-  congr 1
-  have hcells : Fintype.card (Fin k × Fin k) * 4 = (2 * k) ^ 2 := by
-    simpa only [Fintype.card_prod, Fintype.card_fin, ZMod.card, sq] using
-      Fintype.card_congr (quarterTurnCellEquiv k)
-  omega
+  calc
+    fixedTilingCount (cellR3 n) σ = fixedTilingCount (cellR n) σ :=
+      Fintype.card_congr (fixedTilingsCongr (Equiv.prodComm (ZMod n) (ZMod n))
+        (cellR3 n) (cellR n) (fun _ => rfl) σ)
+    _ = _ := by
+      simpa only [add_zero, ZMod.val_zero, Nat.not_odd_zero, ↓reduceIte] using
+        fixedTilingCount_shiftedQuarterTurn_even n heven 0 0 σ hσ
 
 end MetaMathlibExt
