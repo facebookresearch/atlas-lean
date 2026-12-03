@@ -10,7 +10,9 @@ module
 
 import Batteries.Util.ProofWanted
 public import MathlibExt.GameTheory.ExactSlowNimRemoteness
+public import MathlibExt.GameTheory.ExactSlowNimA0Moves
 public import MathlibExt.GameTheory.ExactSlowNimCritical
+public import MathlibExt.GameTheory.ExactSlowNimMRuleSmithRemoteness
 public import WantedExt.Combinatorics.SlowANimWanted
 
 /-!
@@ -32,74 +34,6 @@ every `y < x`" is equivalent to the same condition for the componentwise (`Pi`) 
 namespace MetaMathlibExt
 
 @[expose] public section
-
-/-- **Unique critical-lowering move for odd parameter (Corollary 1 (ii)).** Let $k \ge 2$, let
-$m$ be odd, and let $x \in \mathbb{N}^{k+1}$ be an $m$-critical position of Slow$\{k\}$-Nim on
-$k + 1$ stacks. Then $x$ has exactly one even entry $x_i$. The position $x'$ obtained from $x$ by
-removing one token from every pile other than $i$ is an option of $x$, it is the only option of
-$x$ that is $(m - 1)$-critical, and it is the position reached from $x$ by the M-move.
-
-Source: Vladimir Gurvich, Denis Martynov, Vladislav Maximchuk, and Michael Vyalyi, *On
-Remoteness Functions of Exact Slow k-NIM with k+1 Piles*, INTEGERS 24 (2024), Article G1,
-Corollary 1 (ii). -/
-public theorem_wanted exactSlowNim_critical_of_odd {k m : ℕ} (hk : 2 ≤ k) (hm : Odd m)
-    (x : Fin (k + 1) → ℕ) (hx : IsExactSlowNimCritical k m x) :
-    ∃ i, Even (x i) ∧ (∀ j, Even (x j) → j = i) ∧
-      slowANimAfter x (Finset.univ.erase i) ∈ slowANimMoves {k} x ∧
-      (∀ y ∈ slowANimMoves {k} x,
-        IsExactSlowNimCritical k (m - 1) y ↔ y = slowANimAfter x (Finset.univ.erase i)) ∧
-      exactSlowNimMRuleMove x = slowANimAfter x (Finset.univ.erase i)
-
-/-- **Proposition 1 (odd P-positions of exact slow k-NIM).** Let $0 < k$ and let
-$\mathrm{NIM}(k + 1, k)$ be Slow$A$-Nim on $k + 1$ stacks with $A = \{k\}$. A position
-$x = (x_0, \dots, x_k)$ of $\mathrm{NIM}(k + 1, k)$ all of whose entries are odd is a P-position if
-and only if there is a natural number $m$ such that $x_0 + \dots + x_k = km + k - 1$, $x_i < m$
-for every $i$, and $m$ is even.
-
-Source: Vladimir Gurvich, Denis Martynov, Vladislav Maximchuk, and Michael Vyalyi, *On
-Remoteness Functions of Exact Slow k-NIM with k+1 Piles*, INTEGERS 24 (2024), Article G1,
-Proposition 1. -/
-public theorem_wanted exactSlowNim_odd_isP_iff {k : ℕ} (hk : 0 < k) (x : Fin (k + 1) → ℕ)
-    (hx : ∀ i, Odd (x i)) :
-    SpragueGrundy.IsP (slowANimGame (k + 1) {k}) x ↔
-      ∃ m, ∑ i, x i = k * m + k - 1 ∧ (∀ i, x i < m) ∧ Even m
-
-/-- **Theorem 2 (the M-rule realizes Smith's remoteness).** Let $0 < k$ and let
-$\mathrm{NIM}(k + 1, k)$ be exact slow $k$-NIM on $k + 1$ piles, that is, Slow$A$-Nim on $k + 1$
-stacks with $A = \{k\}$, where a move removes one stone from each of exactly $k$ nonempty piles.
-For every position $x$ of $\mathrm{NIM}(k + 1, k)$, the M-rule length $M(x)$ equals Smith's
-remoteness $R(x)$ of $x$ in $\mathrm{NIM}(k + 1, k)$.
-
-Source: Vladimir Gurvich, Denis Martynov, Vladislav Maximchuk, and Michael Vyalyi, *On
-Remoteness Functions of Exact Slow k-NIM with k+1 Piles*, INTEGERS 24 (2024), Article G1,
-Theorem 2. -/
-public theorem_wanted exactSlowNimMRuleLength_eq_smithRemoteness {k : ℕ} (hk : 0 < k)
-    (x : Fin (k + 1) → ℕ) :
-    exactSlowNimMRuleLength k x = SpragueGrundy.smithRemoteness (slowANimGame (k + 1) {k}) x
-
-/-- **Moves at a position supported by an (A0) basic vector (Lemma 2).** Let $k \ge 1$, let
-$B$ be the basic-vector value on $\mathbb{N}^{k+1}$, and let $x, z \in \mathbb{N}^{k+1}$ with
-$z \le x$ componentwise, where $z$ is a basic vector of type (A0) with parameter $B(x)$. Let $j$
-be a pile with $x_i > 0$ for every $i \ne j$, and let $x'$ be obtained from $x$ by removing one
-token from every pile other than $j$. Then $B(x') \le B(x) - 1$ and $B(x')$ is odd. Moreover, if
-$z_j < B(x)$, or if $z_j = B(x)$ and $z_i < \min(B(x), x_i)$ for some $i$, then
-$B(x') = B(x) - 1$. Here $B(x) - 1$ is truncated subtraction in $\mathbb{N}$.
-
-Source: Vladimir Gurvich, Denis Martynov, Vladislav Maximchuk, and Michael Vyalyi, *On
-Remoteness Functions of Exact Slow k-NIM with k+1 Piles*, INTEGERS 24 (2024), Article G1,
-Lemma 2. -/
-public theorem_wanted exactSlowNimBasicValue_of_supports_basicA0 {k : ℕ} (hk : 0 < k)
-    (x z : Fin (k + 1) → ℕ) (hzx : z ≤ x)
-    (hz : IsExactSlowNimBasicA0 k (exactSlowNimBasicValue k x) z) (j : Fin (k + 1))
-    (hj : ∀ i, i ≠ j → 0 < x i) :
-    exactSlowNimBasicValue k (slowANimAfter x (Finset.univ.erase j)) ≤
-        exactSlowNimBasicValue k x - 1 ∧
-      Odd (exactSlowNimBasicValue k (slowANimAfter x (Finset.univ.erase j))) ∧
-      (z j < exactSlowNimBasicValue k x ∨
-          (z j = exactSlowNimBasicValue k x ∧
-            ∃ i, z i < min (exactSlowNimBasicValue k x) (x i)) →
-        exactSlowNimBasicValue k (slowANimAfter x (Finset.univ.erase j)) =
-          exactSlowNimBasicValue k x - 1)
 
 /-- **Theorem 3 (Smith's remoteness of exact slow k-NIM is polynomial-time computable).** The map
 sending a list $(x_0, \dots, x_{n-1})$ of natural numbers of length $n$ to Smith's remoteness of

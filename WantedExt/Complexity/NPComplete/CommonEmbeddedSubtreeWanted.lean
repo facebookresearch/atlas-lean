@@ -21,6 +21,7 @@ the case `K = |T₁|`, is NP-complete).
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
@@ -49,11 +50,9 @@ Encoding: the instance is decoded from a bitstring with the repository's
 canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
 bitstrings decoding to malformed instances, are no-instances.
 
-NP-completeness is stated in the same form as the proved results in
-`CSLibExt.Computability.Complexity.Karp`: membership in
-`MetaMathlibExt.ComplexityTheory.NP`, plus a polynomial-time many-one
-reduction from every language in `NP`
-(`Cslib.CookLevin.PolyManyOneRed`).
+The module states the two halves of NP-completeness described in `WantedExt/README.md`: membership
+in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed`
+from SAT (`Cslib.CookLevin.satDec`).
 -/
 
 /-- An instance: the trees `T₁` and `T₂`, each a list of `(parent code, label)` pairs (code `0`
@@ -65,8 +64,9 @@ more steps. -/
 def IsAncestor (F : UnorderedTreeEditDistance.LabeledForest) (x y : Fin F.n) : Prop :=
   Relation.TransGen (fun a b => F.parent a = some b) y x
 
-/-- An embedding of `S` into `T`: an injective map of the nodes that preserves labels and
-ancestorship. -/
+/-- An embedding of `S` into `T`: an injective map `f` of the nodes that preserves labels, such
+that `x` is a proper ancestor of `y` in `S` exactly when `f x` is a proper ancestor of `f y` in
+`T`. -/
 def Embeds (S T : UnorderedTreeEditDistance.LabeledForest) : Prop :=
   ∃ f : Fin S.n → Fin T.n, Function.Injective f ∧ (∀ x, S.label x = T.label (f x)) ∧
     ∀ x y, IsAncestor S x y ↔ IsAncestor T (f x) (f y)
@@ -91,12 +91,18 @@ noncomputable def commonEmbeddedSubtreeDec :
   | some i => decide (WellFormed i ∧ CommonEmbeddedSubtreeFeasible i)
   | none => false
 
-/-- **COMMON EMBEDDED SUBTREE is NP-complete.** Source: Crescenzi and Kann, MAXIMUM COMMON EMBEDDED
-SUB-TREE; Zhang and Jiang (1994); Kilpeläinen and Mannila (1995). -/
-public theorem_wanted commonEmbeddedSubtree_npComplete :
-    commonEmbeddedSubtreeDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L commonEmbeddedSubtreeDec
+/-- **COMMON EMBEDDED SUBTREE belongs to NP.** A yes-instance has a polynomially bounded
+certificate checkable in polynomial time. -/
+public theorem_wanted commonEmbeddedSubtree_mem_NP :
+    commonEmbeddedSubtreeDec ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to COMMON EMBEDDED SUBTREE.** The reduction is polynomial-time and preserves the
+decision on every bit string.
+
+For the underlying NP-hardness result: Crescenzi and Kann, MAXIMUM COMMON EMBEDDED SUB-TREE; Zhang
+and Jiang (1994); Kilpeläinen and Mannila (1995). -/
+public theorem_wanted satDec_polyManyOneRed_commonEmbeddedSubtree :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec commonEmbeddedSubtreeDec
 
 end MetaMathlibExt.Complexity.NPComplete.CommonEmbeddedSubtree

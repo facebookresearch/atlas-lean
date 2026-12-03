@@ -40,6 +40,7 @@ households and other social structures. I. Definition and calculation of R₀", 
 module
 
 public import Batteries.Util.ProofWanted
+public import Domains.Biology.Epidemiology.HouseholdReproductionNumber
 public import MathlibExt.Probability.BranchingProcess.GaltonWatson
 public import Mathlib.Analysis.Normed.Algebra.Spectrum
 public import Mathlib.LinearAlgebra.Complex.Module
@@ -51,23 +52,9 @@ public import Mathlib.Data.Matrix.Mul
 namespace WantedExt.Biology.Epidemiology.HouseholdReproductionNumberWanted
 
 open Filter Topology MeasureTheory ProbabilityTheory MathlibExt.Probability
+open Domains.Biology.Epidemiology.HouseholdReproductionNumber
 
 variable {nH : ℕ}
-
-/-- The matrix `A_{n_H}` of Pellis, Ball and Trapman (2012, Eq. (3.2)): its first column is
-`(μ_G μ_0, …, μ_G μ_{n_H-1})`, it has ones on the superdiagonal, and zeros elsewhere. -/
-def householdMatrix (μG : ℝ) (μ : Fin nH → ℝ) : Matrix (Fin nH) (Fin nH) ℝ :=
-  fun i j => (if (j : ℕ) = 0 then μG * μ i else 0) + (if (j : ℕ) = (i : ℕ) + 1 then 1 else 0)
-
-/-- The expected number `x_n = ∑_i μ_i u_{n-i}` of cases in global generation `n`, where
-`(u_n, …, u_{n-n_H+1}) = e₀ A^n` are the expected numbers of households infected in the last
-`n_H` global generations (Lemmas 1–2). -/
-noncomputable def expectedCases (μG : ℝ) (μ : Fin nH → ℝ) (n : ℕ) : ℝ :=
-  ∑ i, μ i * (Matrix.vecMul (Pi.single ⟨0, Fin.pos i⟩ 1) (householdMatrix μG μ ^ n) i)
-
-/-- The spectral radius of `A_{n_H}`, as a real number. -/
-noncomputable def spectralRadiusReal (A : Matrix (Fin nH) (Fin nH) ℝ) : ℝ :=
-  (spectralRadius ℂ (A.map (algebraMap ℝ ℂ))).toReal
 
 /-- The household reproduction number `R* = μ_G ∑_i μ_i`: the mean number of households
 infected by the cases of one household. -/
@@ -84,27 +71,6 @@ theorem_wanted tendsto_expectedCases_rpow (hnH : 0 < nH) (μG : ℝ) (μ : Fin n
     (hμG : 0 < μG) (hμ0 : μ ⟨0, hnH⟩ = 1) (hμ : ∀ i, 0 ≤ μ i) :
     Tendsto (fun n : ℕ => expectedCases μG μ n ^ ((1 : ℝ) / n)) atTop
       (𝓝 (spectralRadiusReal (householdMatrix μG μ)))
-
-/-- **No global transmission** (Pellis, Ball and Trapman 2012, Section 3, the case `μ_G = 0`
-of Theorem 1). Let `n_H ≥ 1`, `μ_0 = 1` and `μ_i ≥ 0` for all `i`. If `μ_G = 0`, then
-`x_n^(1/n) → 0`, so the household `R₀` is `0`.
-
-Source: Pellis, Ball and Trapman (2012), Theorem 1. -/
-theorem_wanted tendsto_expectedCases_rpow_of_zero (hnH : 0 < nH) (μ : Fin nH → ℝ)
-    (hμ0 : μ ⟨0, hnH⟩ = 1) (hμ : ∀ i, 0 ≤ μ i) :
-    Tendsto (fun n : ℕ => expectedCases 0 μ n ^ ((1 : ℝ) / n)) atTop (𝓝 0)
-
-/-- **`R₀` as the root of the characteristic equation** (Pellis, Ball and Trapman 2012,
-Corollary 1). Let `n_H ≥ 1`, `μ_G > 0`, `μ_0 = 1` and `μ_i ≥ 0` for all `i`. Then
-`∑_{i < n_H} μ_G μ_i / λ^(i+1) = 1` has exactly one positive solution `λ`, and every positive
-solution equals the spectral radius `ρ(A_{n_H})`.
-
-Source: Pellis, Ball and Trapman (2012), Corollary 1, Eq. (3.3). -/
-theorem_wanted existsUnique_root_eq_spectralRadius (hnH : 0 < nH) (μG : ℝ) (μ : Fin nH → ℝ)
-    (hμG : 0 < μG) (hμ0 : μ ⟨0, hnH⟩ = 1) (hμ : ∀ i, 0 ≤ μ i) :
-    (∃! lam : ℝ, 0 < lam ∧ ∑ i, μG * μ i / lam ^ ((i : ℕ) + 1) = 1) ∧
-      ∀ lam : ℝ, 0 < lam → ∑ i, μG * μ i / lam ^ ((i : ℕ) + 1) = 1 →
-        lam = spectralRadiusReal (householdMatrix μG μ)
 
 /-- **`R₀` and `R*` have the same threshold** (Pellis, Ball and Trapman 2012, Section 2.3).
 Let `n_H ≥ 1`, `μ_G > 0`, `μ_0 = 1` and `μ_i ≥ 0` for all `i`. Then

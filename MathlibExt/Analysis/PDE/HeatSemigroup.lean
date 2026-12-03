@@ -131,9 +131,9 @@ theorem heatSolution_intervalIntegral_of_exp_growth {f : ℝ → ℝ → ℝ} {T
   rw [hi] at he
   exact he.trans (intervalIntegral.integral_congr (fun s hs => by rw [heq s hs]))
 
-/-- Applying additional nonnegative heat evolution to a Duhamel value adds that
-heat time inside the forcing integral. All integrability follows from continuity
-and uniform exponential growth of the forcing. -/
+/-- For nonnegative viscosity `ν`, applying additional nonnegative heat evolution to a
+Duhamel value adds that heat time inside the forcing integral. All integrability
+follows from continuity and uniform exponential growth of the forcing. -/
 theorem heatSolution_heatDuhamel {f : ℝ → ℝ → ℝ} {ν T t h : ℝ}
     (hν : 0 ≤ ν)
     (hf : ContinuousOn (Function.uncurry f) (Icc 0 T ×ˢ univ))

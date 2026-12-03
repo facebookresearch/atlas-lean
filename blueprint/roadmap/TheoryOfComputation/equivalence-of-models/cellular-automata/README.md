@@ -9,9 +9,22 @@ every dimension, and the elementary rule 110 and the Game of Life are computatio
 automata as continuous shift-commuting maps are in
 [full shift and cellular automata](../../../Dynamics/topological-symbolic-dynamics/full-shift-and-cellular-automata/README.md).
 
+## Foundations
+
+- [Cellular automata on groups](group-foundations/README.md): configurations, finite patterns, local rules,
+  the Curtis–Hedlund–Lyndon theorem, reversibility, and finite witnesses of information loss.
+
+- [The amenable Garden-of-Eden theorem](amenable-garden-of-eden/README.md): Følner sequences, pattern entropy,
+  the counting proof of surjectivity iff pre-injectivity, and surjunctivity.
+
+The group conventions specialize to the lattice model below.
+
+## Lattice automata and computation
+
 - [Cellular automata on $\mathbb{Z}^d$](cellular-automata-on-z-d.md)
 - [Finite, periodic and Garden-of-Eden configurations](finite-periodic-and-garden-of-eden-configurations.md)
 - [Elementary cellular automata and Wolfram numbers](elementary-cellular-automata-and-wolfram-numbers.md)
+- [Curtis–Hedlund–Lyndon theorem on $\mathbb{Z}^d$](curtis-hedlund-lyndon-theorem-on-z-d.md)
 - [Bijective cellular automata are reversible](bijective-cellular-automata-are-reversible.md)
 - [Garden-of-Eden theorem](garden-of-eden-theorem.md)
 - [Injective cellular automata are surjective](injective-cellular-automata-are-surjective.md)
@@ -21,3 +34,25 @@ automata as continuous shift-commuting maps are in
 - [Nilpotency of cellular automata is undecidable](nilpotency-of-cellular-automata-is-undecidable.md)
 - [The Game of Life is computationally universal](the-game-of-life-is-computationally-universal.md)
 - [Rule 110 is computationally universal](rule-110-is-computationally-universal.md)
+- [Communication-bounded cellular automata](communication-bounded-cellular-automata/README.md)
+- [Conjugacy of cellular automata is undecidable](conjugacy-of-cellular-automata-is-undecidable.md)
+- [Equality of stochastic cellular automata is undecidable in dimension two and higher](equality-of-stochastic-cellular-automata.md)
+- [Freezing and convergent cellular automata](freezing-and-convergent-cellular-automata/README.md)
+- [Whether a periodic configuration has a periodic preimage under the Game of Life is Σ⁰₁-complete](whether-a-periodic-configuration-has-a-periodic.md)
+- [Whether a periodic configuration has a preimage under the Game of Life is Π⁰₁-complete](whether-a-periodic-configuration-has-a-preimage.md)
+- [Cellular automata on finite graphs](cellular-automata-on-finite-graphs/README.md)
+- [Dynamical properties of cellular automata](dynamical-properties-of-cellular-automata/README.md)
+
+- [Memory can include the identity](exists-memory-set-one-mem.md)
+
+- [Dependence on the translated pattern](eq-of-mem-cylinder.md)
+
+- [Enlarge a memory set](mono.md)
+
+- [Right translation](exists-right-translation-subshift.md)
+
+- [Full-shift extension](is-cellular-automaton-iff-exists-full-sh.md)
+
+- [Memory of the identity](is-memory-set-id.md)
+
+- [A rule on an indexed neighborhood](is-memory-set-of-indexed-local-rule.md)
