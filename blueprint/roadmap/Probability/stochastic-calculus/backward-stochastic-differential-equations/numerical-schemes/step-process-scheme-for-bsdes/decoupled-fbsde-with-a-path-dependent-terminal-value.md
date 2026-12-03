@@ -5,7 +5,7 @@ Let $T > 0$, let $W$ be a real Brownian motion on a complete probability space $
 functional $\Phi : D^d \to \mathbb{R}$ is *$L^\infty$-Lipschitz* if there is $K$ with $|\Phi(x_1) - \Phi(x_2)| \le K\sup_{0 \le t \le T}|x_1(t) - x_2(t)|$ for
 all $x_1, x_2 \in D^d$; examples are $\Phi(x) = \max_{t \le T}|x(t)|$ (lookback) and $\Phi(x) = \int_0^T x(t)\,dt$ for $d = 1$ (Asian).
 
-Let $b : [0, T] \times \mathbb{R}^d \to \mathbb{R}^d$, $\sigma : [0, T] \times \mathbb{R}^d \to \mathbb{R}^d$ and $f : [0, T] \times \mathbb{R}^d \times \mathbb{R} \times \mathbb{R} \to \mathbb{R}$ be
+Let $b : [0, T] \times \mathbb{R}^d \to \mathbb{R}^d$, $\sigma : [0, T] \times \mathbb{R}^d \to \mathbb{R}^d$ and $f : [0, T] \times \mathbb{R}^d \times \mathbb{R} \times \mathbb{R}$ $\to \mathbb{R}$ be
 deterministic, $\frac12$-Hölder continuous in $t$ and Lipschitz continuous in the other variables, uniformly, and let $\Phi$ be
 $L^\infty$-Lipschitz; take one constant $K$ for all Lipschitz constants with
 

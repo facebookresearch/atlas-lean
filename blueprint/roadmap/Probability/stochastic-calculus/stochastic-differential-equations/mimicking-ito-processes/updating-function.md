@@ -14,7 +14,7 @@ A map $\Phi : \Omega_{E,d} \to C_E$ is an *updating function* if for all $e \in 
 
 Examples: $E = \mathbb{R}^d$ and $\Phi(e, x) = e + x$ (the process itself); $E = \mathbb{R}^2$, $d = 1$ and
 $\Phi_t(e_1, e_2; x) = (e_1 + x(t), e_2 + \int_0^t(e_1 + x(s))\,ds)$ (integral to date); $E = \{(e_1, e_2) \in \mathbb{R}^2 : e_1 \le e_2\}$, $d = 1$ and
-$\Phi_t(e_1, e_2; x) = (e_1 + x(t), e_2 \vee \max_{0 \le s \le t}(e_1 + x(s)))$ (maximum to date).
+$\Phi_t(e_1, e_2; x)$ $= (e_1 + x(t), e_2 \vee \max_{0 \le s \le t}(e_1 + x(s)))$ (maximum to date).
 
 ## Depends on
 

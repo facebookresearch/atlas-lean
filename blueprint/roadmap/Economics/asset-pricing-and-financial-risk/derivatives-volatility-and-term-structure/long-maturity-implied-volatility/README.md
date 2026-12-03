@@ -3,7 +3,11 @@
 Let a nonnegative price process $S$ with $S_0 = 1$ and zero interest rate be a local martingale under a locally equivalent measure $P$,
 with $P(S_t > 0) > 0$ for all $t$ and $S_t \to 0$ almost surely, and price calls by
 $C(0, \tau, e^{k}) = 1 - E[S_\tau \wedge e^{k}]$. Then the implied total variance satisfies
-$V(k, \tau) = -8\log E[S_\tau\wedge e^{k}] - 4\log\bigl(-\log E[S_\tau\wedge e^{k}]\bigr) + 4k - 4\log\pi + \varepsilon(k,\tau)$,
+
+$$
+V(k, \tau) = -8\log E[S_\tau\wedge e^{k}] - 4\log\bigl(-\log E[S_\tau\wedge e^{k}]\bigr) + 4k - 4\log\pi + \varepsilon(k,\tau),
+$$
+
 where $\varepsilon(\cdot, \tau)$ and its difference quotients tend to $0$ uniformly on compact sets of log-moneyness as
 $\tau \to \infty$.
 

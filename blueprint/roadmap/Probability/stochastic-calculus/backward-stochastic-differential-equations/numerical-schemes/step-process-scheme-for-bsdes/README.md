@@ -8,7 +8,12 @@ the driver evaluated at the left end of the next step and the $Z$-component aver
 ## Idea
 
 The driver is frozen on each interval, so each step only involves a BSDE with zero generator. The value
-$\frac{1}{\Delta t_{i+1}}E[\int_{t_i}^{t_{i+1}}Z^{\pi}_r\,dr \mid \mathcal F_{t_i}]$ is an $\mathcal F_{t_i}$-measurable average of $Z^{\pi}$ over the next
+
+$$
+\frac{1}{\Delta t_{i+1}}E[\int_{t_i}^{t_{i+1}}Z^{\pi}_r\,dr \mid \mathcal F_{t_i}]
+$$
+
+is an $\mathcal F_{t_i}$-measurable average of $Z^{\pi}$ over the next
 interval. Zhang's error analysis of the scheme is in the source (see Sources).
 
 ## Statements

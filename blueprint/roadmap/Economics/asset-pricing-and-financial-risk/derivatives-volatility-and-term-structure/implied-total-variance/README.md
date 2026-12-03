@@ -1,7 +1,11 @@
 # Implied total variance
 
 With interest rates zero and the spot normalized to $1$, the normalized Black–Scholes call price is
-$\mathrm{BS}(k, v) = \Phi\left(-\frac{k}{\sqrt v} + \frac{\sqrt v}{2}\right) - e^{k}\,\Phi\left(-\frac{k}{\sqrt v} - \frac{\sqrt v}{2}\right)$
+
+$$
+\mathrm{BS}(k, v) = \Phi\left(-\frac{k}{\sqrt v} + \frac{\sqrt v}{2}\right) - e^{k}\,\Phi\left(-\frac{k}{\sqrt v} - \frac{\sqrt v}{2}\right)
+$$
+
 for $v > 0$ and $\mathrm{BS}(k, 0) = (1 - e^{k})^{+}$, where $k$ is the log-moneyness and $v$ the total variance. For
 each real $k$ the map $v \mapsto \mathrm{BS}(k, v)$ is a strictly increasing bijection of $[0, \infty)$ onto
 $[(1 - e^{k})^{+}, 1)$, so a normalized call price $c$ with $(1 - e^{k})^{+} \le c < 1$ has exactly one implied total

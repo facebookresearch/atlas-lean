@@ -2,7 +2,7 @@
 
 A stochastically continuous time-homogeneous Markov process on the cone $S_d^+$ of positive semidefinite $d \times d$ matrices,
 possibly killed, is affine if its Laplace transform is exponential-affine in the initial state:
-$\int e^{-\langle u, \xi\rangle}p_t(x, d\xi) = e^{-\phi(t, u) - \langle\psi(t, u), x\rangle}$ for all $t \ge 0$ and $u, x \in S_d^+$, with
+$\int e^{-\langle u, \xi\rangle}p_t(x, d\xi)$ $= e^{-\phi(t, u) - \langle\psi(t, u), x\rangle}$ for all $t \ge 0$ and $u, x \in S_d^+$, with
 $\langle x, y\rangle = \mathrm{Tr}(xy)$. The card also defines the admissible parameter sets of Cuchiero, Filipović, Mayerhofer and Teichmann.
 
 ## Idea

@@ -14,9 +14,17 @@ Parameters $(a, \alpha, b, \beta, c, \gamma, m, \mu)$ are *admissible* if
 4. $\beta \in \mathbb{R}^{d \times d}$ with $\beta_{IJ} = 0$ and $\beta_{iI(i)} \in \mathbb{R}_+^{m-1}$ for all $i \in I$ (so $\beta_{II}$ has nonnegative off-diagonal
    entries);
 5. $c \in \mathbb{R}_+$ and $\gamma \in \mathbb{R}_+^m$;
-6. $m$ is a Borel measure on $D \setminus \{0\}$ with $\int_{D\setminus\{0\}}\bigl(\langle\chi_I(\xi), \mathbf 1\rangle + \|\chi_J(\xi)\|^2\bigr)m(d\xi) < \infty$;
+6. $m$ is a Borel measure on $D \setminus \{0\}$ with
+
+    $$
+    \int_{D\setminus\{0\}}\bigl(\langle\chi_I(\xi), \mathbf 1\rangle + \|\chi_J(\xi)\|^2\bigr)m(d\xi) < \infty;
+    $$
+
 7. $\mu = (\mu_1, \dots, \mu_m)$, where each $\mu_i$ is a Borel measure on $D \setminus \{0\}$ with
-   $\int_{D\setminus\{0\}}\bigl(\langle\chi_{I(i)}(\xi), \mathbf 1\rangle + \|\chi_{J(i)}(\xi)\|^2\bigr)\mu_i(d\xi) < \infty$.
+
+    $$
+    \int_{D\setminus\{0\}}\bigl(\langle\chi_{I(i)}(\xi), \mathbf 1\rangle + \|\chi_{J(i)}(\xi)\|^2\bigr)\mu_i(d\xi) < \infty.
+    $$
 
 ## Depends on
 

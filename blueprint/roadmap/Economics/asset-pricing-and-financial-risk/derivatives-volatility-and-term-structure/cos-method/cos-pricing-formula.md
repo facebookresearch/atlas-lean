@@ -18,12 +18,20 @@ $$
 
 where $\sum'$ weights the term $k = 0$ by one half. It arises from three approximations: truncating the integral to
 $[a, b]$; replacing $f(\cdot \mid x)$ on $[a, b]$ by its cosine series truncated after $N$ terms; and replacing the cosine
-coefficients $A_k(x) = \frac{2}{b-a}\int_a^b f(y \mid x)\cos(k\pi\frac{y-a}{b-a})\,dy$ by
-$F_k(x) = \frac{2}{b-a}\operatorname{Re}\{\varphi(\frac{k\pi}{b-a}; x)e^{-ik\pi a/(b-a)}\}$, which equals $A_k(x)$ when
+coefficients $A_k(x)$ $= \frac{2}{b-a}\int_a^b f(y \mid x)\cos(k\pi\frac{y-a}{b-a})\,dy$ by
+
+$$
+F_k(x) = \frac{2}{b-a}\operatorname{Re}\{\varphi(\frac{k\pi}{b-a}; x)e^{-ik\pi a/(b-a)}\},
+$$
+
+which equals $A_k(x)$ when
 $\varphi$ is replaced by the transform of the density restricted to $[a, b]$. When
 $\varphi(\omega; x) = \varphi_{\mathrm{levy}}(\omega)e^{i\omega x}$, as for exponential Lévy models with $x = \ln(S_0/K)$ and
 $y = \ln(S_T/K)$, the formula becomes
-$e^{-r\Delta t}\sum_{k=0}^{N-1}{}'\operatorname{Re}\{\varphi_{\mathrm{levy}}(\frac{k\pi}{b-a})e^{ik\pi\frac{x-a}{b-a}}\}V_k$.
+
+$$
+e^{-r\Delta t}\sum_{k=0}^{N-1}{}'\operatorname{Re}\{\varphi_{\mathrm{levy}}(\frac{k\pi}{b-a})e^{ik\pi\frac{x-a}{b-a}}\}V_k.
+$$
 
 ## Depends on
 

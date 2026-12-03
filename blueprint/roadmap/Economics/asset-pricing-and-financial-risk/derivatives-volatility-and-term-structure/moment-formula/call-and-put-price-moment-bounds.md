@@ -4,8 +4,17 @@ Let $B_0 > 0$ and let $S_T$ be a nonnegative random variable, with $C(K) = B_0E(
 $P(K) = B_0E(K - S_T)^{+}$. With the convention that $S_T^{-q} = \infty$ on $\{S_T = 0\}$ and that each bound holds
 trivially when its right-hand side is infinite:
 
-1. for every $p > 0$ and $K > 0$, $\displaystyle C(K) \le B_0\,\frac{E[S_T^{p+1}]}{p + 1}\Bigl(\frac{p}{p + 1}\Bigr)^{p}\frac{1}{K^{p}}$;
-2. for every $q > 0$ and $K > 0$, $\displaystyle P(K) \le B_0\,\frac{E[S_T^{-q}]}{1 + q}\Bigl(\frac{q}{1 + q}\Bigr)^{q}K^{1+q}$.
+1. for every $p > 0$ and $K > 0$,
+
+    $$
+    \displaystyle C(K) \le B_0\,\frac{E[S_T^{p+1}]}{p + 1}\Bigl(\frac{p}{p + 1}\Bigr)^{p}\frac{1}{K^{p}};
+    $$
+
+2. for every $q > 0$ and $K > 0$,
+
+    $$
+    \displaystyle P(K) \le B_0\,\frac{E[S_T^{-q}]}{1 + q}\Bigl(\frac{q}{1 + q}\Bigr)^{q}K^{1+q}.
+    $$
 
 Consequently $C(K) = O(K^{-p})$ as $K \to \infty$ if $E[S_T^{p+1}] < \infty$, and $P(K) = O(K^{1+q})$ as $K \to 0$ if
 $E[S_T^{-q}] < \infty$.

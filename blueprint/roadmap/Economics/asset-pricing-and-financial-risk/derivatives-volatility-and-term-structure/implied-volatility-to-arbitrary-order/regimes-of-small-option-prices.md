@@ -1,6 +1,6 @@
 # Regimes of small option prices
 
-For $\kappa \ge 0$ and $v > 0$ let $F(\kappa, v) = \frac{\kappa^2}{2v^2} - \frac{\kappa}{2} + \frac{v^2}{8}$ and
+For $\kappa \ge 0$ and $v > 0$ let $F(\kappa, v)$ $= \frac{\kappa^2}{2v^2} - \frac{\kappa}{2} + \frac{v^2}{8}$ and
 
 $$
 C_-(\kappa, v) = \Phi\Bigl(-\frac{\kappa}{v} + \frac v2\Bigr) - e^{\kappa}\Phi\Bigl(-\frac{\kappa}{v} - \frac v2\Bigr) = \frac{1}{\sqrt{2\pi}}\int_0^v e^{-F(\kappa, w)}\,dw,
@@ -26,7 +26,7 @@ asymptotic statements refer to $\theta \to \infty$, and $a = O(b)$ means $\limsu
 
 - [The volatility derivative of the Black–Scholes call is S0 φ(d₁) √T](../../part-01/black-scholes-delta-and-vega/has-deriv-at-black-scholes-call-sigma.md)
 
-With $S_0 = T = 1$, $r = 0$ and $K = e^{\kappa}$, that page gives $\partial_vC_-(\kappa, v) = \phi(-\kappa/v + v/2) = e^{-F(\kappa, v)}/\sqrt{2\pi}$, since $(-\kappa/v + v/2)^2/2 = F(\kappa, v)$. For $\kappa \ge 0$, $C_-(\kappa, v) \to 0$ as $v \downarrow 0$ (both arguments of $\Phi$ tend to $-\infty$ if $\kappa > 0$, and $C_-(0, v) = 2\Phi(v/2) - 1$), and $C_-(\kappa, v) \to 1$ as $v \to \infty$; integrating the derivative gives both integral formulas (Gao and Lee, (3.1)–(3.3)).
+With $S_0 = T = 1$, $r = 0$ and $K = e^{\kappa}$, that page gives $\partial_vC_-(\kappa, v) = \phi(-\kappa/v + v/2)$ $= e^{-F(\kappa, v)}/\sqrt{2\pi}$, since $(-\kappa/v + v/2)^2/2 = F(\kappa, v)$. For $\kappa \ge 0$, $C_-(\kappa, v) \to 0$ as $v \downarrow 0$ (both arguments of $\Phi$ tend to $-\infty$ if $\kappa > 0$, and $C_-(0, v) = 2\Phi(v/2) - 1$), and $C_-(\kappa, v) \to 1$ as $v \to \infty$; integrating the derivative gives both integral formulas (Gao and Lee, (3.1)–(3.3)).
 
 ## Sources
 

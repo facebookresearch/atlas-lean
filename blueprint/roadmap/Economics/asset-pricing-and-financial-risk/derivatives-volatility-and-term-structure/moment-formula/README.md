@@ -3,7 +3,7 @@
 For options on a nonnegative underlying $S_T$ with forward price $0 < E[S_T] < \infty$, the slope
 $\beta_R = \limsup_{x \to \infty} V(x)/|x|$ of the implied total variance $V$ in log-moneyness $x$ lies in $[0, 2]$ and is
 determined by the number of finite moments of $S_T$:
-$\sup\{p : E[S_T^{1+p}] < \infty\} = \frac{1}{2\beta_R} + \frac{\beta_R}{8} - \frac12$ (with $1/0 = \infty$). Symmetrically,
+$\sup\{p : E[S_T^{1+p}] < \infty\}$ $= \frac{1}{2\beta_R} + \frac{\beta_R}{8} - \frac12$ (with $1/0 = \infty$). Symmetrically,
 the small-strike slope $\beta_L$ is determined by $\sup\{q : E[S_T^{-q}] < \infty\}$ through the same formula. No model is
 assumed beyond the forward measure.
 

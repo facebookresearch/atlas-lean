@@ -14,7 +14,7 @@ $(W, B)$; in particular $E[F_t] \le F_0$ for all $t \ge 0$.
 - [Localized Itô integral and integrals up to stopping times](../../../../Probability/stochastic-calculus/it-integral/localized-ito-integral-and-integrals-up-to-stopp.md)
 - [Local martingales and localization](../../../../Probability/martingales/quadratic-variation-of-continuous-local-martingales/local-martingales-and-localization.md)
 
-For each integer $n \ge \sigma_0$, the continuity of $\sigma$ gives $\sigma_s \le n$ for all $s \le \tau_n$, so $\theta = \sigma\mathbf 1_{[0,\tau_n]}$ is progressive and bounded by $n$. The stopping identity of the localized Itô integral gives $\int_0^{t\wedge\tau_n}\sigma_s\,dW_s = \int_0^t\theta_s\,dW_s$, and $\int_0^{t\wedge\tau_n}\sigma_s^2\,ds = \int_0^t\theta_s^2\,ds$, so $F_{t\wedge\tau_n} = F_0\exp(\int_0^t\theta_s\,dW_s - \frac12\int_0^t\theta_s^2\,ds)$, a martingale by the first page. As $\tau_n \to \infty$, $F$ is a nonnegative local martingale, hence a supermartingale by the third page.
+For each integer $n \ge \sigma_0$, the continuity of $\sigma$ gives $\sigma_s \le n$ for all $s \le \tau_n$, so $\theta = \sigma\mathbf 1_{[0,\tau_n]}$ is progressive and bounded by $n$. The stopping identity of the localized Itô integral gives $\int_0^{t\wedge\tau_n}\sigma_s\,dW_s = \int_0^t\theta_s\,dW_s$, and $\int_0^{t\wedge\tau_n}\sigma_s^2\,ds = \int_0^t\theta_s^2\,ds$, so $F_{t\wedge\tau_n}$ $= F_0\exp(\int_0^t\theta_s\,dW_s - \frac12\int_0^t\theta_s^2\,ds)$, a martingale by the first page. As $\tau_n \to \infty$, $F$ is a nonnegative local martingale, hence a supermartingale by the third page.
 
 ## Sources
 

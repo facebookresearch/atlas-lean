@@ -10,9 +10,15 @@ neighbourhood of $0$. An *admissible parameter set* $(\alpha, b, \beta^{ij}, c, 
 4. a constant jump term: a Borel measure $m$ on $S_d^+ \setminus \{0\}$ with $\int_{S_d^+\setminus\{0\}}(\|\xi\| \wedge 1)\,m(d\xi) < \infty$;
 5. a linear jump coefficient: a $d \times d$ matrix $\mu = (\mu_{ij})$ of finite signed measures on $S_d^+ \setminus \{0\}$ with $\mu(E) \in S_d^+$ for every
    Borel set $E \subseteq S_d^+ \setminus \{0\}$, such that the kernel $M(x, d\xi) = \dfrac{\langle x, \mu(d\xi)\rangle}{\|\xi\|^2 \wedge 1}$ satisfies
-   $\int_{S_d^+\setminus\{0\}}\langle\chi(\xi), u\rangle M(x, d\xi) < \infty$ for all $x, u \in S_d^+$ with $\langle x, u\rangle = 0$;
+   $\int_{S_d^+\setminus\{0\}}\langle\chi(\xi), u\rangle M(x, d\xi)$ $< \infty$ for all $x, u \in S_d^+$ with $\langle x, u\rangle = 0$;
 6. a linear drift coefficient: a family $\beta^{ij} = \beta^{ji} \in S_d$ such that the linear map $B : S_d \to S_d$, $B(x) = \sum_{i,j}\beta^{ij}x_{ij}$,
-   satisfies $\langle B(x), u\rangle - \int_{S_d^+\setminus\{0\}}\langle\chi(\xi), u\rangle M(x, d\xi) \ge 0$ for all $x, u \in S_d^+$ with $\langle x, u\rangle = 0$.
+   satisfies
+
+    $$
+    \langle B(x), u\rangle - \int_{S_d^+\setminus\{0\}}\langle\chi(\xi), u\rangle M(x, d\xi) \ge 0
+    $$
+
+    for all $x, u \in S_d^+$ with $\langle x, u\rangle = 0$.
 
 ## Depends on
 

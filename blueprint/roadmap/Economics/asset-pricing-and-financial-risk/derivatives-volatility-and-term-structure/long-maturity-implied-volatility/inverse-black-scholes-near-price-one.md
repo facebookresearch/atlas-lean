@@ -26,4 +26,10 @@ None in ATLAS. The source proof (Lemmas 3.1 and 3.2) uses only the Mills-ratio b
 
 ## Sources
 
-- M. R. Tehranchi, "Asymptotics of implied volatility far from maturity", *Journal of Applied Probability* 46(3):629–650, 2009, <https://doi.org/10.1239/jap/1253279843>, Lemma 3.2 and its proof, which uses Lemma 3.1: $\log(1 - \mathrm{BS}(k, v))$ equals $-v/8 - \tfrac12\log v + k/2 + \tfrac12\log(8/\pi) + \varepsilon_1(k, v)$ with $\varepsilon_1 \to 0$ as $v \to \infty$ uniformly for $k \in [-\kappa, \kappa]$, proved from the bound $|xU(x) - 1| \le 1/x^{2}$ on Mills' ratio $U$.
+- M. R. Tehranchi, "Asymptotics of implied volatility far from maturity", *Journal of Applied Probability* 46(3):629–650, 2009, <https://doi.org/10.1239/jap/1253279843>, Lemma 3.2 and its proof, which uses Lemma 3.1: $\log(1 - \mathrm{BS}(k, v))$ equals
+
+    $$
+    -v/8 - \tfrac12\log v + k/2 + \tfrac12\log(8/\pi) + \varepsilon_1(k, v)
+    $$
+
+    with $\varepsilon_1 \to 0$ as $v \to \infty$ uniformly for $k \in [-\kappa, \kappa]$, proved from the bound $|xU(x) - 1| \le 1/x^{2}$ on Mills' ratio $U$.

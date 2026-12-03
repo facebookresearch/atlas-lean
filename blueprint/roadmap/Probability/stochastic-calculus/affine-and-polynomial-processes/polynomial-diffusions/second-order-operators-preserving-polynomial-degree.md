@@ -1,7 +1,7 @@
 # Second-order operators that preserve polynomial degree
 
 Let $E \subseteq \mathbb{R}^d$, let $\tilde a : \mathbb{R}^d \to \mathbb S^d$ and $\tilde b : \mathbb{R}^d \to \mathbb{R}^d$ be arbitrary maps, and let
-$\tilde{\mathcal G}f = \frac12\mathrm{Tr}(\tilde a\nabla^2f) + \tilde b^{\top}\nabla f$ be well defined on $\mathrm{Pol}(E)$, with the notation of
+$\tilde{\mathcal G}f$ $= \frac12\mathrm{Tr}(\tilde a\nabla^2f) + \tilde b^{\top}\nabla f$ be well defined on $\mathrm{Pol}(E)$, with the notation of
 [polynomial diffusion](polynomial-diffusion.md). The following are equivalent:
 
 1. $\tilde{\mathcal G}$ maps $\mathrm{Pol}_n(E)$ to itself for each $n \in \mathbb N$;

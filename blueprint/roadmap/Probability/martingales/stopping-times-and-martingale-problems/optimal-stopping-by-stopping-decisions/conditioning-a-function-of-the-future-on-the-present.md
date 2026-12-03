@@ -30,7 +30,7 @@ $B = \{h(X_n) < k(X_n)\}$). (ii) By the Doob–Dynkin lemma, a $\sigma(X_m)$-mea
    $n \le m < N$. We show by backward induction on $m = N, N - 1, \dots, n$ that there is a Borel $g_m : \mathbb{R}^d \to [0, 1]$ with
    $\int_B Z_m\,dP = \int_B g_m(X_m)\,dP$ for every $B \in \mathcal F_m$; for $m = N$ both sides are $P(B)$. Given the claim for $m + 1 \le N$, put
    $f = \mathbf 1_{A_{m+1}}g_{m+1}$, a Borel function with values in $[0, 1]$. For $B \in \mathcal F_m$ the set $B \cap \{X_{m+1} \in A_{m+1}\}$ lies in
-   $\mathcal F_{m+1}$ and $Z_m = \mathbf 1_{A_{m+1}}(X_{m+1})Z_{m+1}$, so $\int_B Z_m = \int_{B \cap \{X_{m+1} \in A_{m+1}\}} Z_{m+1} = \int_B f(X_{m+1})$. By the
+   $\mathcal F_{m+1}$ and $Z_m = \mathbf 1_{A_{m+1}}(X_{m+1})Z_{m+1}$, so $\int_B Z_m = \int_{B \cap \{X_{m+1} \in A_{m+1}\}} Z_{m+1}$ $= \int_B f(X_{m+1})$. By the
    one-step Markov property a version $Y$ of $E[f(X_{m+1}) \mid \sigma(X_m)]$ is also a version of $E[f(X_{m+1}) \mid \mathcal F_m]$, so
    $\int_B f(X_{m+1}) = \int_B Y$ for $B \in \mathcal F_m$. By (ii) $Y = g(X_m)$ for a Borel $g$; by (i) $0 \le Y \le 1$ almost surely, so
    $g_m = \min(\max(g, 0), 1)$ satisfies $g_m(X_m) = Y$ almost surely, and the claim holds for $m$. At $m = n$ it says that $Z_n$ has a present

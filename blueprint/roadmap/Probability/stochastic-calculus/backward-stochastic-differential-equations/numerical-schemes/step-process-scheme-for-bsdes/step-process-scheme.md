@@ -12,7 +12,13 @@ Z^{\pi, 1}_{t_{i-1}} = \frac{1}{\Delta t_i}E\Bigl[\int_{t_{i-1}}^{t_i}Z^{\pi}_r\
 $$
 
 where, on each interval, $(Y^{\pi}, Z^{\pi})$ is the solution on $[0, t_i]$, restricted to $[t_{i-1}, t_i)$, of the BSDE with generator $0$ and
-terminal value $\eta_i = Y^{\pi}_{t_i} + f(t_i, X^{\pi}_{t_i}, Y^{\pi}_{t_i}, Z^{\pi, 1}_{t_i})\Delta t_i$; this page assumes that each $\eta_i$ is square integrable (the source derives this under its Assumption 2.3), and then each step
+terminal value
+
+$$
+\eta_i = Y^{\pi}_{t_i} + f(t_i, X^{\pi}_{t_i}, Y^{\pi}_{t_i}, Z^{\pi, 1}_{t_i})\Delta t_i;
+$$
+
+this page assumes that each $\eta_i$ is square integrable (the source derives this under its Assumption 2.3), and then each step
 exists and is unique by the [existence and uniqueness theorem for Lipschitz generators](../../bsde-exists-unique.md), applied with
 generator $0$, horizon $t_i$ and the $\mathcal F_{t_i}$-measurable terminal value $\eta_i$. A partition is *$K$-uniform*, for a constant $K > 0$, if $\Delta t_i \ge |\pi|/K$ for $i = 1, \dots, n$.
 
