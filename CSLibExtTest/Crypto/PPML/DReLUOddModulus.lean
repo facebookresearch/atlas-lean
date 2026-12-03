@@ -19,7 +19,8 @@ comparison when `n = 5, 9`; compiled `#guard` checks repeat both for every odd `
 is bit `1` of the lift for `n = 3` and bit `2` for `n = 7`; for `n = 5` no bit gives it, as `6`
 is no power of two. A `#guard` check compares the bit positions below `7` with the powers of two
 for every odd `n < 64`. At `n = 16`, `drelu` agrees with the two's-complement DReLU of
-`DReLUFromMSB` on every residue, and at `n = 8` it says whether `Int.bmod` is nonnegative.
+`DReLUFromMSB` on every residue; at `n = 8` it says whether `Int.bmod` is nonnegative; and at
+`n = 7` and `n = 8` it is the complement of `ShareDivision.negBit`.
 -/
 
 @[expose] public section
@@ -102,6 +103,10 @@ private theorem agrees_sixteen :
 -- included, which both read as negative.
 private theorem bmod_eight : ∀ a : ZMod 8, drelu a = decide (0 ≤ Int.bmod (a.val : ℤ) 8) := by
   decide
+
+-- DReLU is the complement of `ShareDivision.negBit` at `n = 7` and at `n = 8`.
+private theorem negBit_seven_eight : (∀ a : ZMod 7, drelu a = decide (ShareDivision.negBit a = 0)) ∧
+    ∀ a : ZMod 8, drelu a = decide (ShareDivision.negBit a = 0) := by decide
 
 -- Items 1 and 2 for every odd `n < 40` and every pair of lifts.
 #guard (List.range 20).all fun j =>
