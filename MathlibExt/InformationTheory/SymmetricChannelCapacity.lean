@@ -164,21 +164,21 @@ public theorem bsc_finiteMutualInformation_max {δ : ℝ≥0∞} (hδ : δ ≤ 1
   rw [← hExact]
   exact hAll p
 
-/-- The erasure channel with probability `ε ≤ 1`. The output is `none` on erasure, and
-otherwise is `some x` for the transmitted symbol `x`. -/
-public noncomputable def erasureChannel {α : Type*} [Fintype α] [DecidableEq α]
+/-- The erasure channel with probability `ε ≤ 1` assigns mass `ε` to `none`, mass `1 - ε` to
+`some x` for the transmitted symbol `x`, and mass `0` to every `some a` with `a ≠ x`. -/
+@[expose] public noncomputable def erasureChannel {α : Type*} [Fintype α] [DecidableEq α]
     (ε : ℝ≥0∞) (hε : ε ≤ 1) (x : α) : PMF (Option α) :=
   PMF.ofFintype (fun y => match y with
     | none => ε
     | some a => if a = x then 1 - ε else 0) (by
       simpa [Fintype.sum_option] using (add_comm ε (1 - ε)).trans (tsub_add_cancel_of_le hε))
 
-/-- The conditional probability of erasure is independent of the transmitted symbol. -/
+/-- For every transmitted symbol, the erasure output `none` has mass `ε`. -/
 public theorem erasureChannel_none {α : Type*} [Fintype α] [DecidableEq α]
     (ε : ℝ≥0∞) (hε : ε ≤ 1) (x : α) : erasureChannel ε hε x none = ε := by
   simp [erasureChannel, PMF.ofFintype_apply]
 
-/-- On a non-erasure the channel output agrees with the input. -/
+/-- The mass of output `some a` is `1 - ε` if `a = x`, and `0` otherwise. -/
 public theorem erasureChannel_some {α : Type*} [Fintype α] [DecidableEq α]
     (ε : ℝ≥0∞) (hε : ε ≤ 1) (x a : α) :
     erasureChannel ε hε x (some a) = if a = x then 1 - ε else 0 := by
@@ -196,8 +196,9 @@ private theorem entropy_erased {α : Type*} [Fintype α] (ε : ℝ≥0∞) (p : 
     ← Finset.sum_mul, ← Finset.mul_sum, sum_toReal_mass, one_mul]
   rw [← add_assoc, add_div, mul_div_assoc]
 
-/-- Every input law retains its entropy with probability `1 - ε` and carries no
-information on the erasure event. The identity includes both endpoint probabilities. -/
+/-- For every input law `p` and `ε ≤ 1`, the joint law with mass `p x * erasureChannel ε hε x y`
+at `(x, y)` has mutual information `(1 - ε.toReal) * shannonEntropy p` in bits. This includes
+both endpoint probabilities. -/
 public theorem erasureChannel_finiteMutualInformation {α : Type*} [Fintype α] [DecidableEq α]
     (ε : ℝ≥0∞) (hε : ε ≤ 1) (p : PMF α) :
     finiteMutualInformation (p.bind fun a => (erasureChannel ε hε a).map (Prod.mk a)) =
