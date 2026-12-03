@@ -19,8 +19,6 @@ public section
 
 open MeasureTheory Set
 
-namespace intervalIntegral
-
 /-- For real constants with `q ≠ 0` and `p + q*x > 0` everywhere between `u` and `v`, the
 interval integral of `A + B*x + C/(p+q*x)` is `F(v)-F(u)`, where
 `F(x)=A*x + B*x²/2 + (C/q)*log(p+q*x)`. The endpoints may be in either order. -/
@@ -54,5 +52,3 @@ theorem integral_quadratic (A B C u v : ℝ) :
     dsimp
     ring
   · exact (by fun_prop : Continuous (fun x : ℝ => A + B * x + C * x ^ 2)).intervalIntegrable _ _
-
-end intervalIntegral
