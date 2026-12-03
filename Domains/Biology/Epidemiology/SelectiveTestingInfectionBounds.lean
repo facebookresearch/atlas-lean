@@ -49,8 +49,8 @@ untested and among the tested negatives lie in credible intervals,
 * `measureReal_mem_Icc_of_strata`: for a finite measure, measurable `T` and `R` with `R ⊆ T` and
   any `C`, the bound with `P(T ∩ Rᶜ)` in place of `P(Rᶜ | T) P(T)` under the assumptions
   multiplied by the probabilities of their strata, `P(C ∩ R) = P(R)`,
-  `L₀ P(Tᶜ) ≤ P(C ∩ Tᶜ) ≤ U₀ P(Tᶜ)` and `L₁₀ P(T ∩ Rᶜ) ≤ P(C ∩ T ∩ Rᶜ) ≤ U₁₀ P(T ∩ Rᶜ)`; these
-  need no conditional probability and also hold for strata of probability `0`.
+  `L₀ P(Tᶜ) ≤ P(C ∩ Tᶜ) ≤ U₀ P(Tᶜ)` and `L₁₀ P(T ∩ Rᶜ) ≤ P(C ∩ T ∩ Rᶜ) ≤ U₁₀ P(T ∩ Rᶜ)`, which
+  need no conditional probability and hold automatically on a stratum of probability `0`.
 
 ## References
 
@@ -136,12 +136,6 @@ private noncomputable def law (r n u p₀ p₁₀ : ℝ) : Measure (Bool × Bool
     (p₀ * u).toNNReal • Measure.dirac (true, false, false) +
     ((1 - p₀) * u).toNNReal • Measure.dirac (false, false, false)
 
-private lemma real_add_apply {α : Type*} [MeasurableSpace α] (μ₁ μ₂ : Measure α)
-    [IsFiniteMeasure μ₁] [IsFiniteMeasure μ₂] (s : Set α) :
-    (μ₁ + μ₂).real s = μ₁.real s + μ₂.real s := by
-  simp only [measureReal_def, add_apply]
-  exact ENNReal.toReal_add (measure_ne_top _ _) (measure_ne_top _ _)
-
 private lemma law_real_apply {r n u p₀ p₁₀ : ℝ} (hr : 0 ≤ r) (hn : 0 ≤ n) (hu : 0 ≤ u)
     (hp₀ : p₀ ∈ Icc (0 : ℝ) 1) (hp₁₀ : p₁₀ ∈ Icc (0 : ℝ) 1) (s : Set (Bool × Bool × Bool)) :
     (law r n u p₀ p₁₀).real s =
@@ -153,7 +147,9 @@ private lemma law_real_apply {r n u p₀ p₁₀ : ℝ} (hr : 0 ≤ r) (hn : 0 �
   have h₂ : 0 ≤ (1 - p₁₀) * n := mul_nonneg (sub_nonneg.2 hp₁₀.2) hn
   have h₃ : 0 ≤ p₀ * u := mul_nonneg hp₀.1 hu
   have h₄ : 0 ≤ (1 - p₀) * u := mul_nonneg (sub_nonneg.2 hp₀.2) hu
-  simp only [law, real_add_apply, measureReal_nnreal_smul_apply, Measure.dirac_real_apply,
+  rw [law, measureReal_add_apply, measureReal_add_apply, measureReal_add_apply,
+    measureReal_add_apply]
+  simp only [measureReal_nnreal_smul_apply, Measure.dirac_real_apply,
     Real.coe_toNNReal _ hr, Real.coe_toNNReal _ h₁, Real.coe_toNNReal _ h₂,
     Real.coe_toNNReal _ h₃, Real.coe_toNNReal _ h₄]
 
@@ -169,7 +165,6 @@ private lemma exists_law {r n u p₀ p₁₀ : ℝ} (hr : 0 < r) (hn : 0 ≤ n) 
       (law r n u p₀ p₁₀).real infectedSet = r + p₁₀ * n + p₀ * u := by
   have hmeas (s : Set (Bool × Bool × Bool)) : MeasurableSet s := s.toFinite.measurableSet
   have happ := law_real_apply hr.le hn hu hp₀ hp₁₀
-  have hfin : IsFiniteMeasure (law r n u p₀ p₁₀) := by unfold law; infer_instance
   refine ⟨⟨?_⟩, ?_, ?_, ?_, ?_, ?_, ?_⟩
   · have h : (law r n u p₀ p₁₀).real univ = 1 := by
       rw [happ]
