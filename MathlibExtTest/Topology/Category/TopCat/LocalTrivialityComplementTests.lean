@@ -172,7 +172,7 @@ def transportedBundle :=
 
 /-- Directly consume the reverse ambient-complement constructor. -/
 def reverseBundle :=
-  TopCat.trivialBundleWithFiberOverComplementOfAmbient productIdentitySquare
+  TopCat.trivialBundleWithFiberOverOfMapsTo productIdentitySquare
     transportedBundle (fun _ hx => hx)
 
 lemma transportedBundle_fiber :

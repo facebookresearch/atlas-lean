@@ -158,11 +158,10 @@ lemma image_eq_biUnion_image_comp_preimage
   · rintro ⟨j, z, hz, rfl⟩
     exact ⟨(c.ι.app j) z, hz, rfl⟩
 
-/-- Closed maps descend from a finite-object cocone whose underlying set cocone is colimiting.
-
-For every closed S in the vertex, f(S) is the finite union of the closed images of the leg
-preimages of S under the composite maps. Only continuity of the legs and the set colimit are
-needed. -/
+/-- If a cocone has finitely many objects, its underlying set cocone is colimiting and every
+composite `c.ι.app j ≫ f` is a closed map, then `f` is a closed map. For every closed subset of
+the vertex, its image is the finite union of the closed composite images of the leg preimages.
+No topological colimit or injectivity of the legs is needed. -/
 lemma isClosedMap_of_isColimit
     (hcType : IsColimit ((forget TopCat).mapCocone c))
     (hf : ∀ j, IsClosedMap (c.ι.app j ≫ f : F.obj j → Y)) :
