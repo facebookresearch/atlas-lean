@@ -54,7 +54,10 @@ theorem_wanted lengths_not_markov :
         (Kernel.trajMeasure (X := fun _ : ℕ => ℝ) (expMeasure 1)
           (fun n => markovLiftKernel (κ n) n)) treeMeasure
 
-/-- Theorem 1. The attachment records $(R_i,A_i)$ form a homogeneous Markov chain with
+/-- From the provisional lengths of labels $2,3,\ldots$, first take the label of the longest
+length, then the label of the longest strictly after the previous label. Write $A_i$ for
+the selected label and $R_i$ for the rank of its length among all lengths, largest first.
+These records $(R_i,A_i)$ form a homogeneous Markov chain with
 $R_1=1$. For $n\ge 2$, $P(A_1=n)=2/(n(n+1))$ and $P(A_1\ge n)=2/n$.
 From $(r,a)$ with $1\le r<a$, the next record $(r',a')$ satisfies $r<r'\le a<a'$.
 For $1\le x\le a-r$ the conditional survival of the rank increment is
@@ -65,7 +68,11 @@ $$
 
 Given also the next rank $r'$, the arrival survival for $y\ge 1$ is
 $P(a'\ge a+y\mid r,a,r')=(a+r')/(a+r'+y-1)$. The kernel identity multiplies this
-factor by the mass of $r'$ to avoid conditioning on a null event. -/
+factor by the mass of $r'$ to avoid conditioning on a null event.
+
+Source: Linglong Yuan, *On a Markov chain related to the individual lengths in the recursive
+construction of Kingman's coalescent*, [arXiv:2310.14882v3](https://arxiv.org/abs/2310.14882v3),
+§3, Theorem 1 and (3.2)–(3.5). -/
 theorem_wanted record_chain_law :
     (∀ᵐ ω ∂treeMeasure, (record 0 ω).1 = 1 ∧ ∀ i,
       (record i ω).1 < (record i ω).2 ∧
@@ -82,12 +89,22 @@ theorem_wanted record_chain_law :
           (κ (r, a)).real {z | z.1 = r' ∧ a + y ≤ z.2} =
             (κ (r, a)).real {z | z.1 = r'} * arrivalTail a r' y
 
-/-- Theorem 2. As $n$ tends to infinity, the rescaled pairs converge on every finite set of
-coordinates to $(\xi_i,\eta_i)$, where $\xi_i=(\xi_{i-1}+X_i)\eta_i$. The inputs are jointly
-independent: $\xi_0$ and the $X_i$ have rate-one exponential law, and each $\eta_i$ is uniform
-on $(0,1)$. The limit is Markov and its path law is invariant under every time shift.
-Each $\xi_i$ has rate-one exponential law. The joint density of $(\xi_1,\eta_1)$ at $(s,t)$
-is $(s/t^2)\exp(-s/t)$ for $s\ge 0$ and $0<t<1$, and zero elsewhere. -/
+/-- For source indices $i\ge 1$, the process of rescaled record pairs
+
+$$
+\left(R_{n+1+i}^{\,2}/A_{n+1+i},\ A_{n+i}/A_{n+1+i}\right)_{i\ge1}
+$$
+
+converges as $n$ tends to infinity on every finite set of coordinates to $(\xi_i,\eta_i)$,
+where $\xi_i=(\xi_{i-1}+X_i)\eta_i$. The inputs are jointly independent: $\xi_0$ and the
+$X_i$ have rate-one exponential law, and each $\eta_i$ is uniform on $(0,1)$. The limit
+is Markov and its path law is invariant under every time shift. Each $\xi_i$ has rate-one
+exponential law. The joint density of $(\xi_1,\eta_1)$ at $(s,t)$ is $(s/t^2)\exp(-s/t)$
+for $s\ge 0$ and $0<t<1$, and zero elsewhere.
+
+Source: Linglong Yuan, *On a Markov chain related to the individual lengths in the recursive
+construction of Kingman's coalescent*, [arXiv:2310.14882v3](https://arxiv.org/abs/2310.14882v3),
+§3, Theorem 2 and (3.6)–(3.7). -/
 theorem_wanted record_scaling_limit :
     (∀ J : Finset ℕ, TendstoInDistribution
       (fun n (ω : Clocks) (j : J) => rescale (fun i => record i ω) n j)
