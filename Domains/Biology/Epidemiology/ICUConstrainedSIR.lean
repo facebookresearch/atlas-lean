@@ -471,7 +471,7 @@ theorem i_nonneg (hu : IsAdmissible uMax u) (h : IsSolution β γ u s i) (hi0 : 
     (ht : 0 ≤ t) : 0 ≤ i t := by
   rw [h.i_eq_mul_exp hu ht]; positivity
 
-/-- **Integrated balance (Lemma 2.3).** Along a trajectory of an admissible control,
+/-- **Integrated balance.** Along a trajectory of an admissible control,
 `s(t) + i(t) = s(0) + i(0) - γ ∫₀ᵗ i` for `t ≥ 0`.
 Source: Freddi and Goreac, arXiv:2306.10513, Lemma 2.3, eq. (2.3). -/
 theorem add_eq (hu : IsAdmissible uMax u) (h : IsSolution β γ u s i) {t : ℝ} (ht : 0 ≤ t) :
@@ -491,8 +491,7 @@ theorem s_le (hu : IsAdmissible uMax u) (huβ : uMax ≤ β) (h : IsSolution β 
     mul_nonneg (by linarith [hu.le τ]) (h.i_nonneg hu hi0 hτ.1)
 
 /-- **Invariance of the triangle.** A trajectory of an admissible control (`γ ≥ 0`) that starts
-in `𝕋`
-stays in `𝕋`.
+in `𝕋` stays in `𝕋`.
 Source: Freddi and Goreac, arXiv:2306.10513, Theorem 2.1. -/
 theorem mem_triangle (hu : IsAdmissible uMax u) (hγ : 0 ≤ γ)
     (h : IsSolution β γ u s i) (hx : (s 0, i 0) ∈ triangle) {t : ℝ} (ht : 0 ≤ t) :
@@ -533,8 +532,8 @@ private theorem coeff_eq {c : ℝ} (hcβ : c < β) (v : ℝ) :
   field_simp
   ring
 
-/-- **Laminar-flow comparison, general form.** If `u ≤ c < β` everywhere and `γ ≥ 0`, then
-along a trajectory with `s(0) > 0`, `i(0) ≥ 0`, the first integral `s + i - σ_c log s` is
+/-- **Laminar-flow comparison, controls at most `c`.** If `u ≤ c < β` everywhere and `γ ≥ 0`,
+then along a trajectory with `s(0) > 0`, `i(0) ≥ 0`, the first integral `s + i - σ_c log s` is
 non-decreasing on `[0, ∞)`. -/
 theorem monotoneOn_firstIntegral (hu : IsAdmissible uMax u) (h : IsSolution β γ u s i)
     (hs0 : 0 < s 0) (hi0 : 0 ≤ i 0) (hγ : 0 ≤ γ) {c : ℝ} (hcβ : c < β) (huc : ∀ t, u t ≤ c) :
@@ -548,9 +547,9 @@ theorem monotoneOn_firstIntegral (hu : IsAdmissible uMax u) (h : IsSolution β �
       exact mul_nonneg (div_nonneg (mul_nonneg hγ (sub_nonneg.2 (huc t))) (sub_pos.2 hcβ).le)
         (h.i_nonneg hu hi0 ht))
 
-/-- **Laminar-flow comparison, general form.** If `c ≤ u` everywhere, `c < β` and `γ ≥ 0`,
-then along a trajectory with `s(0) > 0`, `i(0) ≥ 0`, the first integral `s + i - σ_c log s` is
-non-increasing on `[0, ∞)`. -/
+/-- **Laminar-flow comparison, controls at least `c`.** If `c ≤ u` everywhere, `c < β` and
+`γ ≥ 0`, then along a trajectory with `s(0) > 0`, `i(0) ≥ 0`, the first integral
+`s + i - σ_c log s` is non-increasing on `[0, ∞)`. -/
 theorem antitoneOn_firstIntegral (hu : IsAdmissible uMax u) (h : IsSolution β γ u s i)
     (hs0 : 0 < s 0) (hi0 : 0 ≤ i 0) (hγ : 0 ≤ γ) {c : ℝ} (hcβ : c < β) (hcu : ∀ t, c ≤ u t) :
     AntitoneOn (fun t => firstIntegral (threshold β γ c) (s t) (i t)) (Ici 0) :=
@@ -716,10 +715,10 @@ theorem asymptotics (hu : IsAdmissible uMax u) (huβ : uMax < β) (hγ : 0 < γ)
     linarith
   exact ⟨hstrict, sInf, hsl, hil, hpos, hlt1, hlt⟩
 
-/-- **Herd immunity under an integrable control.** Under the hypotheses of `asymptotics`, if
-moreover `u ∈ L¹(0, ∞)`, then the limit `s_∞` of `s` satisfies `s_∞ < σ₀ = γ / β`: the
-herd-immunity threshold is crossed. Source: Freddi and Goreac, arXiv:2306.10513,
-Theorem 2.6. -/
+/-- **Herd immunity under an integrable control.** Let `γ > 0`, let `u` be an admissible
+control with bound `uMax < β` and `u ∈ L¹(0, ∞)`, and let `(s, i)` be a trajectory starting in
+`𝕋` with `s(t) → s_∞` as `t → ∞`. Then `s_∞ < σ₀ = γ / β`: the herd-immunity threshold is
+crossed. Source: Freddi and Goreac, arXiv:2306.10513, Theorem 2.6. -/
 theorem limit_lt_threshold_zero (hu : IsAdmissible uMax u) (huβ : uMax < β) (hγ : 0 < γ)
     (h : IsSolution β γ u s i) (hx : (s 0, i 0) ∈ triangle) (hL1 : IntegrableOn u (Ioi 0))
     {sInf : ℝ} (hs : Tendsto s atTop (𝓝 sInf)) : sInf < threshold β γ 0 := by
