@@ -39,6 +39,7 @@ public import Mathlib.Order.Filter.AtTopBot.Basic
 public import Mathlib.RingTheory.Polynomial.Basic
 public import Mathlib.Topology.Basic
 public import MathlibExt.Probability.DiversityStatistics
+public import MathlibExt.Probability.DiversityShannonBounds
 public import MathlibExt.Probability.GiniSimpsonAsymptotics
 public import MathlibExt.Probability.GiniSimpsonTriangular
 
@@ -47,22 +48,6 @@ set_option autoImplicit false
 @[expose] public section
 
 namespace MathlibExt.Probability.DiversityStatisticsWanted
-
-/-- **The number of Shannon values grows faster than every polynomial.** Let $\sigma(N)$ be the
-number of distinct real numbers $-\sum_{i=1}^{k} (a_i / N) \log (a_i / N)$ over all finite sequences
-$(a_1, \dots, a_k)$ of natural numbers with $a_1 + \dots + a_k = N$, where a term with $a_i = 0$
-counts as $0$ (for $N \ge 1$, the number of possible values of the Shannon index across samples of
-size $N$). Then for every nonzero polynomial $q$ with real coefficients, $\sigma(N) / |q(N)| \to
-\infty$ as $N \to \infty$.
-
-Source: Bradley K. Moon and Noah A. Rosenberg,
-"Integer Sequences for Diversity Statistics",
-Theorem 9. -/
-theorem_wanted shannonCount_superpolynomial
-    (q : Polynomial ℝ) (hq : q ≠ 0) :
-    Filter.Tendsto
-      (fun N : ℕ => (shannonCount N : ℝ) / |q.eval (N : ℝ)|)
-      Filter.atTop Filter.atTop
 
 /-- **Proposition 1** (quoted from Rosenberg, Thm. 2.7): for a
 probability vector `p` on `I ≥ 2` cells with at least two
@@ -78,21 +63,5 @@ theorem_wanted diversityMmin_le_max_le_diversityMmax {I : ℕ} (hI : 2 ≤ I) (p
     (hp2 : ∃ i j, i ≠ j ∧ p i ≠ 0 ∧ p j ≠ 0)
     (M : ℝ) (hM : IsGreatest (Set.range p) M) :
     diversityMmin (∑ i, p i ^ 2) ≤ M ∧ M ≤ diversityMmax I (∑ i, p i ^ 2)
-
-/-- **Theorem 3**: for a probability vector `p` on `I ≥ 2`
-cells with at least two nonzero entries and Gini-Simpson index
-`H = 1 - ∑ p_i^2`, the Shannon index satisfies
-`S_min(M_max(1 - H)) ≤ S ≤ S_max(M_min(1 - H))`.
-
-Source: Bradley K. Moon and Noah A. Rosenberg,
-"Integer Sequences for Diversity Statistics", Journal of
-Integer Sequences 29 (2026), Article 26.1.5, Theorem 3 (`jis-2026-26.1.5-thm-3`). The paper's
-hypothesis `0 < H ≤ 1 - 1/I` holds for every such `p` and is
-not repeated; `1 - H` is written as `∑ p_i^2`. -/
-theorem_wanted diversitySmin_diversityMmax_le_shannon_le {I : ℕ} (hI : 2 ≤ I) (p : Fin I → ℝ)
-    (hp0 : ∀ i, 0 ≤ p i) (hp1 : ∑ i, p i = 1)
-    (hp2 : ∃ i j, i ≠ j ∧ p i ≠ 0 ∧ p j ≠ 0) :
-    diversitySmin (diversityMmax I (∑ i, p i ^ 2)) ≤ -∑ i, p i * Real.log (p i) ∧
-      -∑ i, p i * Real.log (p i) ≤ diversitySmax I (diversityMmin (∑ i, p i ^ 2))
 
 end MathlibExt.Probability.DiversityStatisticsWanted
