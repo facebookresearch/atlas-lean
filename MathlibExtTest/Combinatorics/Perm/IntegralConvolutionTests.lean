@@ -89,9 +89,27 @@ example : trueLambdaElement ℤ 2 2 (by decide) * trueLambdaElement ℤ 2 2 (by 
   simpa using trueLambdaElement_mul ℤ 2 2 2 (by decide) (by decide)
 
 example (m : ℕ) : integralConvolutionElement ℤ 0 m = 1 := by
-  exact integralConvolutionElement_degree_zero ℤ m
+  classical
+  let emptyLabel : Fin 0 → Fin m := Fin.elim0
+  have hs : Tuple.sort emptyLabel = (1 : Equiv.Perm (Fin 0)) := by
+    apply Equiv.ext
+    intro i
+    exact Fin.elim0 i
+  unfold integralConvolutionElement
+  calc
+    _ = MonoidAlgebra.single (Tuple.sort emptyLabel)
+        (((Tuple.sort emptyLabel).sign : ℤ) : ℤ) :=
+      Fintype.sum_eq_single emptyLabel (fun f hf =>
+        False.elim (hf (funext (fun i => Fin.elim0 i))))
+    _ = 1 := by
+      rw [hs]
+      simp only [Equiv.Perm.sign_one, Units.val_one, Int.cast_one,
+        ← MonoidAlgebra.one_def]
 
 example : integralConvolutionElement ℤ 3 0 = 0 := by
-  exact integralConvolutionElement_zero_parameter ℤ 3 (by decide)
+  classical
+  haveI : IsEmpty (Fin 3 → Fin 0) := ⟨fun f => Fin.elim0 (f 0)⟩
+  unfold integralConvolutionElement
+  rw [Finset.univ_eq_empty, Finset.sum_empty]
 
 end BinaryConvolutionTests

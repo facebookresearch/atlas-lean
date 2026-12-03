@@ -42,17 +42,35 @@ example : ((Sym.sortedTupleEquiv 3) word).val = ![0, 2, 2] := by
     exact (Sym.sortedTupleEquiv 3).apply_symm_apply ascending
   exact congrArg Subtype.val h
 
+private theorem empty_multiset (s : Multiset (Fin 0)) : s = 0 := by
+  refine Multiset.induction_on s rfl ?_
+  intro i t _
+  exact Fin.elim0 i
+
+example : (Sym.sortedTupleEquiv (α := Fin 0) 0).symm
+    (⟨Fin.elim0, by intro i j _; exact Fin.elim0 i⟩ :
+      {f : Fin 0 → Fin 0 // Monotone f}) = (⟨0, rfl⟩ : Sym (Fin 0) 0) := by
+  apply Subtype.ext
+  change (↑(List.ofFn (Fin.elim0 : Fin 0 → Fin 0)) : Multiset (Fin 0)) = 0
+  rfl
+
 example : ((Sym.sortedTupleEquiv (α := Fin 0) 0)
     (⟨0, rfl⟩ : Sym (Fin 0) 0)).val = Fin.elim0 := by
+  dsimp only [Sym.sortedTupleEquiv]
   funext i
   exact Fin.elim0 i
 
 example : Fintype.card (Sym (Fin 0) 0) = 1 := by
-  rw [Fintype.card_congr (Sym.sortedTupleEquiv (α := Fin 0) 0), Sym.card_monotone_fin]
-  decide
+  letI : Unique (Sym (Fin 0) 0) :=
+    { default := ⟨0, rfl⟩
+      uniq := fun s => Subtype.ext (empty_multiset s.val) }
+  exact Fintype.card_unique
 
 example : Fintype.card (Sym (Fin 0) 1) = 0 := by
-  rw [Fintype.card_congr (Sym.sortedTupleEquiv (α := Fin 0) 1), Sym.card_monotone_fin]
-  decide
+  letI : IsEmpty (Sym (Fin 0) 1) := ⟨fun s => by
+    have h : (0 : ℕ) = 1 := by
+      simpa only [empty_multiset s.val, Multiset.card_zero] using s.property
+    exact Nat.zero_ne_one h⟩
+  exact Fintype.card_eq_zero
 
 end SymmetricTupleBoundaryTests
