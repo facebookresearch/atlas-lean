@@ -20,8 +20,9 @@ import MathlibExt.MeasureTheory.Measure.PiWithDensity
 Forcing a finite edge pattern preserves null events at interior densities. Opening a box merges
 two infinite clusters meeting it. Lattice translations act ergodically in positive dimension.
 
-The finite-modification argument follows `BurtonKeaneMergeGeom` and `BurtonKeaneClose` in the
-archived ATLAS statistical mechanics development.
+The finite-modification argument follows `Code/Percolation/BurtonKeaneMergeGeom.lean` and
+`Code/Percolation/BurtonKeaneClose.lean` in the ATLAS statistical mechanics development
+`Atlas/StatisticalMechanics`, archived at revision `b3e6456f202e219dc2713f0ef14afb0f7a4c9c2d`.
 -/
 
 namespace MathlibExt.Probability.Percolation.BurtonKeaneWanted

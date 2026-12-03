@@ -4,3 +4,4 @@ Gene regulatory networks modeled as stochastic differential equations with state
 
 - [Stability in probability of regulatory networks with multiplicative noise](stability-in-probability-of-regulatory-networks-with-multiplicative-noise.md)
 - [H-infinity attenuation level of extrinsic noise in regulatory networks](h-infinity-attenuation-level-of-extrinsic-noise-in-regulatory-networks.md)
+- [Robustness–evolvability tradeoff in stochastic gene networks](robustness-evolvability-tradeoff-in-stochastic-gene-networks/README.md)

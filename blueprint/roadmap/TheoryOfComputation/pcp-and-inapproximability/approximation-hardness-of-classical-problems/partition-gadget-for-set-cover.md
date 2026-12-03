@@ -1,6 +1,10 @@
 # Partition gadget for Set Cover hardness
 
-Let $\gamma$ be a finite set and $t \ge 1$. A *partition gadget* over $\gamma$ is a finite universe $U$ with subsets $S_b \subseteq U$ for $b \in \gamma$. It *separates up to $t$ labels* if for all disjoint $P, Q \subseteq \gamma$ with $|P| + |Q| \le t$ some point of $U$ lies in every $S_b$ with $b \in P$ and in no $S_b$ with $b \in Q$. Equivalently, no family of at most $t$ sets, each of the form $S_b$ or $U \setminus S_{b'}$, with no index used both ways, covers $U$.
+Let $\Gamma$ be a finite set of labels, $U$ a finite universe and $t$ a natural number. A *partition gadget* over $\Gamma$ is a family of subsets $S_b \subseteq U$ for $b \in \Gamma$. It *separates up to $t$ labels* if for all disjoint $P, Q \subseteq \Gamma$ with $|P| + |Q| \le t$ some point of $U$ lies in every $S_b$ with $b \in P$ and in no $S_b$ with $b \in Q$.
+
+## Remarks
+
+Equivalently, no family of at most $t$ sets, each of the form $S_b$ or $U \setminus S_{b'}$, with no index used both ways, covers $U$. At $t = 0$ only $P = Q = \varnothing$ is tested, so a gadget that separates up to $0$ labels has a nonempty universe.
 
 ## Sources
 

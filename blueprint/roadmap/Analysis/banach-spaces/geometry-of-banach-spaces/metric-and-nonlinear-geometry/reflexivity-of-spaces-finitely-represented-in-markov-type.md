@@ -14,6 +14,8 @@ Suppose that for every finite-dimensional real linear subspace $E\subseteq Y$ an
 
 Finite reversible path expectation, near-isometric representations of finite-dimensional subspaces and the canonical map to the continuous bidual.
 
+- [Nontrivial Markov type and uniformly convex renorming](markov-type-and-uniformly-convex-renorming.md)
+
 ## Proof depends on
 
 The construction of an ordered finite-coordinate norm from failure of reflexivity in a finitely representable space, and the independent Markov-chain obstruction to representing that ordered norm when $p>1$.
