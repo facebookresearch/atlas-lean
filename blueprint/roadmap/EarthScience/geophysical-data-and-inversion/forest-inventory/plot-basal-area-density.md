@@ -1,6 +1,6 @@
 # Basal area per hectare on measured ground
 
-For a fully tallied fixed-area plot of horizontal area $a>0$ hectares, let $T$ be its eligible stems and $g_i$ the breast-height basal area of stem $i$ in m². The **plot basal-area density** is the sum of those areas divided by the surveyed land area:
+**Definition.** For a fully tallied fixed-area plot of horizontal area $a>0$ hectares, let $T$ be its eligible stems and $g_i$ the breast-height basal area of stem $i$ in m². Define the **plot basal-area density** by summing those areas and dividing by the surveyed land area:
 
 $$
 B=\sum_{i\in T}g_i,\qquad b=B/a.
@@ -21,7 +21,7 @@ Both totals survive redrawing a boundary. Averaging the $b_j$ with one vote per 
 
 ## Area is not volume
 
-Doubling a stem diameter quadruples its circular basal area. A diameter alone does not determine usable wood volume. In *Woodland Stewardship*, Table 2-1 gives **145** board feet for a 16-inch tree with two 16-foot merchantable logs and **180** for the same DBH with three. Read those cells as estimates under the table's log rule, not as cylinder geometry. Total tree height and merchantable height answer different questions; a local taper or volume model needs validation for its species, product and site.
+Doubling a stem diameter quadruples its circular basal area. A diameter alone does not determine usable wood volume. In *Woodland Stewardship*, Table 2-1 gives **180** board feet for a 16-inch tree with two 16-foot merchantable logs and **240** for the same DBH with three. Read those cells as estimates under the table's log rule, not as cylinder geometry. Total tree height and merchantable height answer different questions; a local taper or volume model needs validation for its species, product and site.
 
 ## Depends on
 

@@ -4,13 +4,13 @@ How much longleaf pine basal area is there per hectare on the mapped site? Use a
 
 ## Start with the tree map
 
-Platt, Evans and Rathbun's `longleaf` data contain 584 recorded longleaf pines in a 200 m by 200 m rectangle. Coordinates are meters and the marks are DBH in centimeters. Use **all recorded pines**, not just trees above the package's adult threshold. The target is the basal area of these recorded pines per hectare of this 4 ha window, not all species and not southern Georgia.
+Platt, Evans and Rathbun's `longleaf` data contain 584 recorded longleaf pines in a 200 m by 200 m rectangle. Coordinates are meters and the marks are DBH in centimeters. Use **all recorded pines**, not just trees above the package's adult threshold. The smallest recorded DBH is 2.0 cm; that observation does not establish the field crew's inclusion threshold. The package description identifies the study but does not give the measurement date. The target is the basal area of these recorded pines per hectare of this 4 ha window, not all species and not southern Georgia.
 
 Tile the map into sixteen 50 m by 50 m cells of 0.25 ha each. Number columns and rows from zero, west to east and south to north. Cell ID is four times the row plus the column. An internal grid line goes to the cell on its east or north; coordinates of 200 m stay in the last column or row. Thus every recorded stem has exactly one cell. Make the westernmost column (1 ha, four cells) one stratum and the rest (3 ha, twelve cells) the other.
 
 ## Estimate before seeing the full tally
 
-Draw two different cells uniformly without replacement in **each** stratum, independently between strata. Use this realized draw for comparison. For each plot sum the **squared individual diameters**, convert that sum to basal area by multiplying by $\pi/40000$, then divide by 0.25 ha. Keep unrounded values for the next step.
+Draw two different cells uniformly without replacement in **each** stratum, independently between strata. The draw below is one possible outcome. To reproduce it, use Python's `random.Random(251)` to sample two cell IDs from the sorted west list and then two from the sorted east list, without resetting the generator. For each plot sum the **squared individual diameters**, convert that sum to basal area by multiplying by $\pi/40000$, then divide by 0.25 ha. The squared-diameter sums in the table are exact for these records. Use them for the calculation; the density column is rounded for display.
 
 | Stratum | Cell | Recorded stems | Sum of squared DBHs (cm²) | Plot density (m²/ha) |
 | --- | ---: | ---: | ---: | ---: |

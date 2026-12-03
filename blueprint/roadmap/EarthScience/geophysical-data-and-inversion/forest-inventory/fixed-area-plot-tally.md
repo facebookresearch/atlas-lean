@@ -1,10 +1,10 @@
 # Which stems belong to a fixed-area plot?
 
-A fixed-area tally is the finite set of eligible stem IDs whose reference points lie in a specified horizontal ground footprint. The footprint is fixed before observing the stems; a big tree does not get a larger inclusion radius. Keep the plot ID and its area even when the tally is empty.
+**Definition.** A fixed-area tally is the finite set of eligible stem IDs whose reference points lie in a specified horizontal ground footprint. The footprint is fixed before observing the stems; a big tree does not get a larger inclusion radius. Keep the plot ID and its area even when the tally is empty.
 
 ## Mark the footprint, then tally
 
-For this course, divide a mapped stand into disjoint horizontal cells. Specify a reference point for each stem (here, its center at ground level), how to assign shared edges, and a common minimum over-bark diameter. Record each live stem meeting the cutoff once. An edge convention such as assigning the stem to the lower-numbered adjacent cell resolves ties; the exterior boundary belongs to the stand. Record plot ID, stem ID and diameter, not just a tick for each stem. A sampled cell without eligible stems is a measured zero; an inaccessible cell is an unobserved sampling unit, not a zero.
+For this course, divide a mapped stand into disjoint horizontal cells. Specify a reference point for each stem (here, its center at ground level), how to assign shared edges, and a common minimum over-bark diameter. Record each live stem meeting the cutoff once. On the numbered grid used here, a shared vertical edge belongs to the cell to its east, and a shared horizontal edge to the cell to its north. At a crossing apply both rules; include the exterior boundary in the adjacent last cell on the north or east. This assigns a boundary stem exactly once. Record plot ID, stem ID and diameter, not just a tick for each stem. A sampled cell without eligible stems is a measured zero; an inaccessible cell is an unobserved sampling unit, not a zero.
 
 Field exercise: stake a 20 m by 25 m **horizontal** rectangular plot. It has area 500 m², or 0.05 ha. On sloping ground, laying out 25 m along the slope is not the same as laying out 25 m on the map. For a straight uniform slope of angle $\theta$ to horizontal, slope length $L$ projects to $L\cos\theta$. Use the actual horizontal footprint in the denominator. A circle of fixed horizontal radius is another fixed-area footprint. A prism or angle gauge selects stems by a different rule; do not process its count as a fixed-area tally.
 

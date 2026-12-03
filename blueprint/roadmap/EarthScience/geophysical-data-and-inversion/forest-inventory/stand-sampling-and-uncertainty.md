@@ -31,6 +31,6 @@ For a different probability design with known positive [plot inclusion probabili
 
 ## Sources
 
-- Penn State, STAT 506, [Lesson 1 §1.3, “Properties of the sample mean,” including the estimated variance](https://online.stat.psu.edu/stat506/Lesson01); [Lesson 6 §6.1, “How to Use Stratified Sampling,” “Estimating the Population Total,” and Example 6.1](https://online.stat.psu.edu/stat506/Lesson06). Apply their finite units to equal-area forest cells and their independence assumption to the stratum draws.
+- Penn State, STAT 506, [Lesson 1 §1.3, properties of the sample mean under simple random sampling, including the estimated variance](https://online.stat.psu.edu/stat506/Lesson01); [Lesson 6 §6.1, “How to Use Stratified Sampling,” “Estimating the Population Total,” and Example 6.1](https://online.stat.psu.edu/stat506/Lesson06). Apply their finite units to equal-area forest cells and their independence assumption to the stratum draws.
 - Penn State, STAT 506, [Lesson 3 §3.3, Definition 3.2](https://online.stat.psu.edu/stat506/Lesson03), for weighting distinct sampled units by inverse inclusion probability. This is not weighting plot densities by their physical areas.
 - DuPlissis et al., [*Woodland Stewardship*, ch. 2, “Stand Measurements”](https://open.lib.umn.edu/woodlandstewardship/chapter/conducting-a-woodland-inventory/), for selecting plots rather than choosing convenient or apparently average parts of the stand.
