@@ -15,6 +15,7 @@ public import MathlibExt.GameTheory.NormalForm
 import Mathlib.Analysis.SpecificLimits.Basic
 import MathlibExt.GameTheory.CorrelatedEquilibrium
 import MathlibExt.GameTheory.PotentialGameNormalForm
+import MathlibExt.Order.FixedPoints.Finset
 
 @[expose] public section
 
@@ -22,19 +23,19 @@ import MathlibExt.GameTheory.PotentialGameNormalForm
 # Equilibria, Pigouvian taxation and tipping in interdependent security games
 
 In the interdependent security game `interdependentSecurityGame c L p q`, investing saves player
-`i` the amount `p i * L i * r - c i`, where `r` is the probability that no contagion reaches `i`.
-That probability never falls as more peers invest, so investing is a best response exactly when
-`c i ≤ p i * L i * r`, and the best responses are monotone in the profile (the investment choices
+`i` the amount `p i * L i * r - c i`, where `r` is the probability that no contagion reaches `i`,
+so investing is a best response exactly when `c i ≤ p i * L i * r`. That probability never falls
+as more peers invest, so the best responses are monotone in the profile (the investment choices
 are strategic complements). Hence the iterated best responses from the all-unprotected profile
 climb to a pure Nash equilibrium, in at most as many rounds as there are players.
 
 For identical players with transmission probability `q₀`, the no-contagion probability when `k`
 others do not invest is `(1 - q₀) ^ k`, which gives the range of costs where all-invest and
-none-invest are both equilibria, and shows that investing stops being dominant once there are
-enough players. A tax on non-investment above every investment cost makes investing strictly
-dominant, so that all-invest is the only Nash equilibrium and its point mass the only coarse
-correlated equilibrium. A coalition whose investment makes investing a best response for everyone
-else tips the game to all-invest.
+none-invest are both equilibria, and shows that, for a positive cost and a positive transmission
+probability, investing stops being dominant once there are enough players. A tax on non-investment
+above every investment cost makes investing strictly dominant, so that all-invest is the only Nash
+equilibrium and its point mass the only coarse correlated equilibrium. A coalition whose investment
+makes investing a best response for everyone else tips the game to all-invest.
 
 ## Main definitions
 
@@ -243,53 +244,29 @@ private theorem isNash_bot_iff (c L : ι → ℝ≥0) (p : ι → Set.Icc (0 : �
 
 /-! ### Monotone best-response dynamics -/
 
-omit [DecidableEq ι] in
-private theorem card_filter_lt_of_lt {a b : ι → Bool} (hab : a ≤ b) (hne : a ≠ b) :
-    (univ.filter fun i => a i = true).card < (univ.filter fun i => b i = true).card := by
-  refine card_lt_card ((ssubset_iff_of_subset fun i hi => ?_).mpr ?_)
-  · simp only [mem_filter, mem_univ, true_and] at hi ⊢
-    exact Bool.le_iff_imp.mp (hab i) hi
-  · obtain ⟨i, hi⟩ := Function.ne_iff.mp hne
-    have h : a i = true → b i = true := Bool.le_iff_imp.mp (hab i)
-    refine ⟨i, ?_, ?_⟩ <;> simp only [mem_filter, mem_univ, true_and] <;> revert h hi <;>
-      cases a i <;> cases b i <;> simp
-
 -- A monotone self-map of `ι → Bool` iterated from the all-`false` profile is fixed after
--- `card ι` steps: until it is fixed, every step adds a player.
+-- `card ι` steps: transported to the sets of investing players, this is `Finset.lfpFin_fixed`.
 omit [DecidableEq ι] in
 private theorem iterate_card_succ_eq (f : (ι → Bool) → (ι → Bool)) (hf : Monotone f) :
     f^[Fintype.card ι + 1] (fun _ => false) = f^[Fintype.card ι] (fun _ => false) := by
-  set x₀ : ι → Bool := fun _ => false
-  have hmono : Monotone fun n => f^[n] x₀ :=
-    hf.monotone_iterate_of_le_map fun i => Bool.false_le _
-  have hstep : ∀ n, f^[n + 1] x₀ = f (f^[n] x₀) := fun n => Function.iterate_succ_apply' f n x₀
-  have key : ∀ n, f^[n] x₀ ≠ f^[n + 1] x₀ →
-      n + 1 ≤ (univ.filter fun i => f^[n + 1] x₀ i = true).card := by
+  classical
+  let ofSet : Finset ι → ι → Bool := fun K i => decide (i ∈ K)
+  let F : Finset ι → Finset ι := fun K => univ.filter fun i => f (ofSet K) i = true
+  have hF : Monotone F := fun K K' h i hi => by
+    simp only [F, mem_filter, mem_univ, true_and] at hi ⊢
+    exact Bool.le_iff_imp.mp (hf (fun j => Bool.le_iff_imp.mpr fun hj => by
+      simp only [ofSet, decide_eq_true_eq] at hj ⊢
+      exact h hj) i) hi
+  have hiter : ∀ n, f^[n] (fun _ => false) = ofSet (F^[n] ∅) := by
     intro n
     induction n with
-    | zero =>
-      intro hne
-      have h : (univ.filter fun i => f^[0] x₀ i = true).card <
-          (univ.filter fun i => f^[0 + 1] x₀ i = true).card :=
-        card_filter_lt_of_lt (hmono (Nat.le_succ 0)) hne
-      omega
+    | zero => funext i; simp [ofSet]
     | succ n ih =>
-      intro hne
-      have hne' : f^[n] x₀ ≠ f^[n + 1] x₀ := by
-        intro heq
-        apply hne
-        calc f^[n + 1] x₀ = f (f^[n] x₀) := hstep n
-          _ = f (f^[n + 1] x₀) := by rw [heq]
-          _ = f^[n + 1 + 1] x₀ := (hstep (n + 1)).symm
-      have h1 := ih hne'
-      have h2 : (univ.filter fun i => f^[n + 1] x₀ i = true).card <
-          (univ.filter fun i => f^[n + 1 + 1] x₀ i = true).card :=
-        card_filter_lt_of_lt (hmono (Nat.le_succ (n + 1))) hne
-      omega
-  by_contra hne
-  have h1 := key (Fintype.card ι) (Ne.symm hne)
-  have h2 := card_le_univ (univ.filter fun i => f^[Fintype.card ι + 1] x₀ i = true)
-  omega
+      rw [Function.iterate_succ_apply', Function.iterate_succ_apply', ih]
+      funext i
+      simp [F, ofSet]
+  rw [hiter, hiter, Function.iterate_succ_apply']
+  exact congrArg ofSet (Finset.lfpFin_fixed hF)
 
 omit [DecidableEq ι] in
 private theorem iterate_eq_of_card_le (f : (ι → Bool) → (ι → Bool)) (hf : Monotone f) {k : ℕ}
@@ -547,23 +524,22 @@ pointwise, with `false < true`.
 
 Source: Howard Kunreuther and Geoffrey Heal, *Interdependent Security*, Journal of Risk and
 Uncertainty 26 (2003), 231–249, cited by section of its working paper (NBER Working Paper 8871,
-2002); Geoffrey Heal and Howard Kunreuther, *Interdependent Security: A General Model*, NBER
-Working Paper 10706 (2004), and *Modeling Interdependent Risks*, Risk Analysis 27 (2007),
-621–634. Clauses 1 and 2 are the critical cost `cᵢ(K) = pᵢ (Lᵢ - qᵢ(K, N))` of Working
-Paper 10706, §3, equations (2) and (3), below which an agent invests and which rises with the
-set `K` of investing agents (for identical agents, Working Paper 8871, §2, "Multiple agents").
-Clauses 3 and 4 are Theorem 2 of Working Paper 10706, whose algorithm descends from the
-all-invest profile; here the iteration ascends from the all-unprotected one. Clause 5 is the
-range `c*(n, 0) ≤ c ≤ c**` with two equilibria of Working Paper 8871, §2, where `c** = p L` and,
-for the independent transmissions of its §4 ("Computer Security"),
-`c*(n, 0) = p (L - X(n, 0)) = p L (1 - q) ^ (n - 1)`; Proposition 3 of Working Paper 10706 states
-it with strict inequalities for heterogeneous agents. Clause 6 is Proposition 3 of Working
-Paper 8871, §4. Clause 7 concerns the tax of Working Paper 8871, §3 ("Taxation"), which makes an
-agent invest when no one else does once `t > c - p (L - X(n, 0))`; a tax above every cost exceeds
-the corresponding bound at every profile, and the uniqueness of the coarse correlated equilibrium
-is the standard consequence of strict dominance. Clause 8 is the critical coalition of Working
-Paper 10706, Definition 4 (§3.1, "Tipping"); its members keep investing at all-invest exactly
-when `cᵢ ≤ cᵢ(A - i) = pᵢ Lᵢ`. -/
+2002); Geoffrey Heal and Howard Kunreuther, *Interdependent Security: A General Model*, NBER Working
+Paper 10706 (2004), and *Modeling Interdependent Risks*, Risk Analysis 27 (2007), 621–634. Clauses 1
+and 2 are the critical cost `cᵢ(K) = pᵢ (Lᵢ - qᵢ(K, N))` of Working Paper 10706, §3, equations (2)
+and (3), below which an agent invests and which rises with the set `K` of investing agents (for
+identical agents, Working Paper 8871, §2, "Multiple agents"). Clause 4 is Theorem 2 of Working Paper
+10706, whose proof descends from the all-invest profile; neither paper states the ascending
+iteration of clause 3 or its bound of `card ι` rounds. Clause 5 is the range `c*(n, 0) ≤ c ≤ c**`
+with two equilibria of Working Paper 8871, §2, where `c** = p L` and, for the independent
+transmissions of its §4 ("Computer Security"), `c*(n, 0) = p (L - X(n, 0)) = p L (1 - q) ^ (n - 1)`;
+Proposition 3 of Working Paper 10706 states it with strict inequalities for heterogeneous agents.
+Clause 6 is Proposition 3 of Working Paper 8871, §4. Clause 7 concerns the tax of Working Paper
+8871, §3 ("Taxation"), which makes an agent invest when no one else does once
+`t > c - p (L - X(n, 0))`; a tax above every cost exceeds the corresponding bound at every profile,
+and the uniqueness of the coarse correlated equilibrium is the standard consequence of strict
+dominance. Clause 8 is the critical coalition of Working Paper 10706, Definition 4 (§3.1,
+"Tipping"); its members keep investing at all-invest exactly when `cᵢ ≤ cᵢ(A - i) = pᵢ Lᵢ`. -/
 theorem equilibria_pigouvianTaxation_tipping
     (c L : ι → ℝ≥0) (p : ι → Set.Icc (0 : ℝ) 1) (q : ι → ι → Set.Icc (0 : ℝ) 1) :
     (∀ (i : ι) (s : ι → Bool), (interdependentSecurityGame c L p q).IsBestResponse i s true ↔
