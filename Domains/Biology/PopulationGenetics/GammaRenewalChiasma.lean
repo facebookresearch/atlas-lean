@@ -10,6 +10,7 @@ module
 
 public import Domains.Biology.PopulationGenetics.Linkage
 public import MathlibExt.Probability.Distributions.GammaMoments
+public import MathlibExt.Probability.Process.ThinningMean
 public import MathlibExt.Probability.Renewal.Equilibrium
 public import Mathlib.Probability.UniformOn
 
@@ -92,9 +93,10 @@ namespace Domains.Biology.PopulationGenetics.GammaRenewalChiasma
 
 variable {Ω : Type*} {mΩ : MeasurableSpace Ω} {P : Measure Ω}
 
-/-- The **gamma renewal model of chiasma placement**, without obligate chiasma, with shape `v`
-(Wong, Wenger, Hartl and Wirth 2018, Methods), on a bivalent whose genetic map is measured in
-Morgans from its left end `0`.
+/-- The **gamma renewal model of chiasma placement**, without obligate chiasma, with shape `v`, on a
+bivalent whose genetic map is measured in Morgans from its left end `0`: the model of Wong, Wenger,
+Hartl and Wirth (2018, Methods), who start the renewal process at a chiasma `10^5` base pairs before
+the chromosome, with the process started instead in equilibrium.
 
 * The shape is `v ≥ 1`.
 * The chiasmata are the points of the equilibrium renewal process, which starts in steady state
@@ -166,7 +168,7 @@ private lemma integral_id_gammaMeasure_two_mul {v : ℝ} (hv : 0 < v) :
 private lemma lintegral_ofReal_gammaMeasure_two_mul {v : ℝ} (hv : 0 < v) :
     ∫⁻ x, ENNReal.ofReal x ∂gammaMeasure v (2 * v) = 2⁻¹ := by
   have hint : Integrable (fun x : ℝ ↦ x) (gammaMeasure v (2 * v)) :=
-    Integrable.of_integral_ne_zero (by rw [integral_id_gammaMeasure_two_mul hv]; norm_num)
+    integrable_id_gammaMeasure hv (by positivity)
   have h0 : 0 ≤ᵐ[gammaMeasure v (2 * v)] fun x : ℝ ↦ x := by
     filter_upwards [ae_nonneg_gammaMeasure v (2 * v)] with x hx using hx
   rw [← ofReal_integral_eq_lintegral_ofReal hint h0, integral_id_gammaMeasure_two_mul hv,
@@ -267,9 +269,9 @@ theorem morgan_calibration (h : IsGammaChiasmaModel v T C G P) (ℓ : ℝ≥0) (
   have hm := lintegral_ofReal_gammaMeasure_two_mul hv
   -- Two chiasmata per Morgan.
   have hcount : ∫⁻ ω, (PoissonProcess.count T ℓ ω : ℝ≥0∞) ∂P = 2 * ℓ := by
-    rw [lintegral_count_of_hasLaw_equilibriumResidualMeasure (gammaMeasure_Iio_zero v)
-      (by rw [hm]; norm_num) (by rw [hm]; norm_num) h.hasLaw_first h.hasLaw_interChiasma
-      h.iIndepFun_dist ℓ, hm, div_eq_mul_inv, inv_inv, mul_comm]
+    rw [PoissonProcess.lintegral_count_of_hasLaw_equilibriumResidualMeasure
+      (gammaMeasure_Iio_zero v) (by rw [hm]; norm_num) (by rw [hm]; norm_num) h.hasLaw_first
+      h.hasLaw_interChiasma h.iIndepFun_dist ℓ, hm, div_eq_mul_inv, inv_inv, mul_comm]
   -- Each chromatid is involved in each chiasma with probability `1 / 2`.
   have hprob (i : ℕ) : P {ω | involves C c i ω = true} = 2⁻¹ := by
     have hmeas : MeasurableSet {f : Fin 2 → Fin 2 | f c.1 = c.2} :=

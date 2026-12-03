@@ -27,6 +27,10 @@ import Mathlib.Tactic.NormNum
   variation `1 / 2`.
 * Shape `1`: two loci `50` cM apart recombine with probability `(1 - e^{-1}) / 2`, between `0.31`
   and `0.32`, and the number of crossovers between them is `0` with probability `e^{-1/2}`.
+* Conventions, on one sample point: with all distances `0.4`, the chiasmata lie at `0.4, 0.8, …`,
+  so `2` lie in `[0, 1]`; when the chiasmata numbered `0, 2, …` involve sister chromatid `0` of
+  each homolog and the others sister chromatid `1`, each chromatid has `1` crossover in `[0, 1]`,
+  and in `[0, 0.5]` the sister chromatids `0` have `1` and the sister chromatids `1` none.
 -/
 
 set_option autoImplicit false
@@ -59,9 +63,7 @@ theorem isProbabilityMeasure_distLaw {v : ℝ} (hv : 0 < v) (n : ℕ) :
       simp only [not_le] at h
       exact h
     have hint : Integrable (fun x : ℝ ↦ x) (gammaMeasure v (2 * v)) :=
-      Integrable.of_integral_ne_zero (by
-        rw [integral_id_gammaMeasure hv (by positivity)]
-        positivity)
+      integrable_id_gammaMeasure hv (by positivity)
     have h0 : 0 ≤ᵐ[gammaMeasure v (2 * v)] fun x : ℝ ↦ x := by
       filter_upwards [ae_nonneg_gammaMeasure v (2 * v)] with x hx using hx
     have hm : ∫⁻ x, ENNReal.ofReal x ∂gammaMeasure v (2 * v) = ENNReal.ofReal (1 / 2) := by
@@ -204,5 +206,53 @@ example (c : Fin 2 × Fin 2) (x : ℝ≥0) :
     show {k : ℕ | k = 0} = {0} from rfl, measureReal_def, poissonMeasure_singleton,
     ENNReal.toReal_ofReal (by positivity)]
   norm_num
+
+/-! ### Conventions on one sample point -/
+
+/-- Distances all `0.4` Morgan: the chiasma numbered `i` lies at `0.4 (i + 1)`. -/
+noncomputable def sampleDist (_ : ℕ) (_ : Unit) : ℝ := 2 / 5
+
+/-- The chiasmata numbered `0, 2, …` involve sister chromatid `0` of each homolog, the others
+sister chromatid `1`. -/
+def sampleChoice (i : ℕ) (_ : Unit) : Fin 2 → Fin 2 := fun _ ↦ if Even i then 0 else 1
+
+-- The arrival times of the sample point.
+private lemma arrivalTime_sampleDist (k : ℕ) :
+    PoissonProcess.arrivalTime sampleDist k () = k * (2 / 5) := by
+  simp [PoissonProcess.arrivalTime, sampleDist]
+
+/-- Two chiasmata, at `0.4` and `0.8`, lie in `[0, 1]`. -/
+theorem count_sample_one : PoissonProcess.count sampleDist 1 () = 2 := by
+  refine PoissonProcess.count_of_gap _ _ _ (fun _ ↦ by norm_num [sampleDist]) 2 ?_
+  simp only [arrivalTime_sampleDist]
+  norm_num
+
+/-- One chiasma, at `0.4`, lies in `[0, 0.5]`. -/
+theorem count_sample_half : PoissonProcess.count sampleDist (1 / 2) () = 1 := by
+  refine PoissonProcess.count_of_gap _ _ _ (fun _ ↦ by norm_num [sampleDist]) 1 ?_
+  simp only [arrivalTime_sampleDist]
+  norm_num
+
+/-- Sister chromatid `0` of homolog `0` has one crossover in `[0, 1]`, at the chiasma numbered
+`0`. -/
+example : crossoverCount sampleDist sampleChoice (0, 0) 1 () = 1 := by
+  simp only [crossoverCount, PoissonProcess.thinning, count_sample_one]
+  decide
+
+/-- Sister chromatid `1` of homolog `1` has one crossover in `[0, 1]`, at the chiasma numbered
+`1`. -/
+example : crossoverCount sampleDist sampleChoice (1, 1) 1 () = 1 := by
+  simp only [crossoverCount, PoissonProcess.thinning, count_sample_one]
+  decide
+
+/-- In `[0, 0.5]`, sister chromatid `0` of homolog `1` has one crossover. -/
+example : crossoverCount sampleDist sampleChoice (1, 0) (1 / 2) () = 1 := by
+  simp only [crossoverCount, PoissonProcess.thinning, count_sample_half]
+  decide
+
+/-- In `[0, 0.5]`, sister chromatid `1` of homolog `0` has no crossover. -/
+example : crossoverCount sampleDist sampleChoice (0, 1) (1 / 2) () = 0 := by
+  simp only [crossoverCount, PoissonProcess.thinning, count_sample_half]
+  decide
 
 end DomainsTest.Biology.PopulationGenetics.GammaRenewalChiasma

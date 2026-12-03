@@ -14,19 +14,17 @@ import MathlibExt.Probability.Renewal.Equilibrium
 import Mathlib.MeasureTheory.Integral.Lebesgue.Countable
 import Mathlib.Probability.Independence.InfinitePi
 import Mathlib.Probability.ProductMeasure
-import Mathlib.Probability.UniformOn
 import Mathlib.Tactic.NormNum
 
 /-! # Tests for the equilibrium renewal process
 
 * A randomly shifted lattice: with interarrival times all equal to `1`, the equilibrium residual
   law is uniform on `[0, 1)`; the coordinates of a product space with these laws satisfy the
-  hypotheses of `lintegral_count_of_hasLaw_equilibriumResidualMeasure`, and the expected number of
-  points in `[0, t]` is `t`, for example `3` in `[0, 3]` and `1 / 2` in `[0, 1 / 2]`.
+  hypotheses of `PoissonProcess.lintegral_count_of_hasLaw_equilibriumResidualMeasure`, and the
+  expected number of points in `[0, t]` is `t`, for example `3` in `[0, 3]` and `1 / 2` in
+  `[0, 1 / 2]`.
 * Exponential interarrival times of rate `r`: the equilibrium residual law is the same exponential
   law, and the expected number of arrivals in `[0, t]` is `r t`, the mean of the Poisson count.
-* Thinning: keeping each of `3` points with probability `1 / 2`, independently, keeps `3 / 2`
-  points on average.
 -/
 
 set_option autoImplicit false
@@ -75,15 +73,15 @@ example (s : Set ℝ) (hs : MeasurableSet s) :
 def latticeTime (n : ℕ) (ω : ℕ → ℝ) : ℝ := ω n
 
 /-- **Non-vacuity.** The coordinates of the product space satisfy the hypotheses of
-`lintegral_count_of_hasLaw_equilibriumResidualMeasure` for the point mass at `1`, and the expected
-number of points in `[0, t]` is `t`. -/
+`PoissonProcess.lintegral_count_of_hasLaw_equilibriumResidualMeasure` for the point mass at `1`, and
+the expected number of points in `[0, t]` is `t`. -/
 theorem lintegral_count_lattice (t : ℝ≥0) :
     ∫⁻ ω, (PoissonProcess.count latticeTime t ω : ℝ≥0∞) ∂Measure.infinitePi latticeLaw = t := by
   have hlaw (n : ℕ) : HasLaw (latticeTime n) (latticeLaw n) (Measure.infinitePi latticeLaw) :=
     (measurePreserving_eval_infinitePi latticeLaw n).hasLaw
   have hind : iIndepFun latticeTime (Measure.infinitePi latticeLaw) :=
     (iIndepFun_iff_hasLaw_Pi_infinitePi hlaw measurable_id.aemeasurable).2 HasLaw.id
-  rw [lintegral_count_of_hasLaw_equilibriumResidualMeasure dirac_one_Iio_zero
+  rw [PoissonProcess.lintegral_count_of_hasLaw_equilibriumResidualMeasure dirac_one_Iio_zero
     (by rw [lintegral_ofReal_dirac_one]; norm_num) (by rw [lintegral_ofReal_dirac_one]; norm_num)
     (hlaw 0) (fun n ↦ hlaw (n + 1)) hind t, lintegral_ofReal_dirac_one, div_one]
 
@@ -117,28 +115,8 @@ example {Ω : Type*} {mΩ : MeasurableSpace Ω} {P : Measure Ω} {T : ℕ → Ω
   have h0 : HasLaw (T 0) (equilibriumResidualMeasure (expMeasure r)) P := by
     rw [equilibriumResidualMeasure_expMeasure hr]
     exact hT 0
-  rw [lintegral_count_of_hasLaw_equilibriumResidualMeasure hIio (by rw [hm]; simpa using hr)
-    (by rw [hm]; simp) h0 (fun n ↦ hT (n + 1)) hind t, hm, ENNReal.ofReal_inv_of_pos hr,
-    div_eq_mul_inv, inv_inv, mul_comm]
-
-/-! ### Thinning -/
-
-/-- Fair coins, as coordinates of a product space. -/
-def coin (i : ℕ) (ω : ℕ → Bool) : Bool := ω i
-
-/-- Keeping each of `3` points independently with probability `1 / 2` keeps `3 / 2` points on
-average. -/
-example (t : ℝ≥0) :
-    ∫⁻ ω, (PoissonProcess.thinning (fun _ _ ↦ 3) coin t ω : ℝ≥0∞)
-      ∂Measure.infinitePi (fun _ : ℕ ↦ (uniformOn univ : Measure Bool)) = 2⁻¹ * 3 := by
-  set P := Measure.infinitePi fun _ : ℕ ↦ (uniformOn univ : Measure Bool)
-  have hcoin (i : ℕ) : P {ω | coin i ω = true} = 2⁻¹ := by
-    have hlaw : HasLaw (coin i) (uniformOn univ) P :=
-      (measurePreserving_eval_infinitePi (fun _ : ℕ ↦ (uniformOn univ : Measure Bool)) i).hasLaw
-    rw [hlaw.measure_eq (p := fun b ↦ b = true) (measurableSet_singleton true), uniformOn_univ]
-    simp
-  rw [PoissonProcess.lintegral_thinning (N := fun _ _ ↦ 3) (B := coin) aemeasurable_const
-    (fun i ↦ (measurable_pi_apply i).aemeasurable) hcoin fun i ↦ indepFun_const_left _ _]
-  simp
+  rw [PoissonProcess.lintegral_count_of_hasLaw_equilibriumResidualMeasure hIio
+    (by rw [hm]; simpa using hr) (by rw [hm]; simp) h0 (fun n ↦ hT (n + 1)) hind t, hm,
+    ENNReal.ofReal_inv_of_pos hr, div_eq_mul_inv, inv_inv, mul_comm]
 
 end MathlibExtTest.Probability.Renewal.Equilibrium
