@@ -30,21 +30,21 @@ reserve `twoStateReserve δ μ (π - g) b n E t` with premium rate `π - g`.
 
 ## Main definitions
 
-* `twoStateFutureLoss δ b g π n E t x`: for `x > t`, the present value at `t` of the benefits less
-  the premiums paid after `t` when the life dies at `x`.
+* `twoStateFutureLoss δ b g π n E t x`: for `t ≤ n` and `x > t`, the present value at `t` of the
+  benefits less the premiums paid from `t` on when the life dies at `x`.
 
 ## Main results
 
-* `twoStateReserve_eq_integral_cond_twoStateFutureLoss`: for every `t ∈ [0, n]`, `P(τ > t) > 0` and
-  the conditional expectation of the future loss given `τ > t` is `V(t)`; `V` is continuous on
-  `[0, n]`, `V(n) = E` and `V` satisfies Thiele's equation `V' = δV + π - g - μ(b - V)` on
-  `(0, n)`; and every function continuous on `[0, n]` that satisfies it there, with terminal value
-  `E`, is that conditional expectation.
+* `integral_cond_twoStateFutureLoss_eq_twoStateReserve`: for every `t ∈ [0, n]`, `P(τ > t) > 0`,
+  the future loss is integrable given `τ > t`, and its conditional expectation given `τ > t` is
+  `V(t)`; `V` is continuous on `[0, n]`, `V(n) = E` and `V` satisfies Thiele's equation
+  `V' = δV + π - g - μ(b - V)` on `(0, n)`; and every function continuous on `[0, n]` that
+  satisfies it there, with terminal value `E`, is that conditional expectation.
 
-The proof shows that the law of `τ` given `τ > t` has the density `μ(s) exp (-∫ₜˢ μ)` on `(t, n]`
-(the continuous hazard is nonnegative there, as the survival function decreases), integrates the
-survival payments by parts, takes Thiele's equation from `thiele_differentialEquation`, and proves
-that its solution is unique with the mean value theorem.
+The proof shows that for `t ∈ [0, n]` the law of `τ` given `τ > t` has the density
+`μ(s) exp (-∫ₜˢ μ)` on `(t, n]` (the continuous hazard is nonnegative there, as the survival
+function decreases), integrates the survival payments by parts, takes Thiele's equation from
+`thiele_differentialEquation`, and proves that its solution is unique with the mean value theorem.
 
 ## References
 
@@ -65,8 +65,8 @@ loss at time `t` of a life that dies at time `x` is the sum `L_t(x)` of the disc
 `e^{-∫ₜˣ δ} b(x)` if `x ≤ n` (else `0`), the discounted survival payments less premiums
 `∫ₜ^{min(x, n)} e^{-∫ₜˢ δ} (g(s) - π(s)) ds`, and the discounted endowment `e^{-∫ₜⁿ δ} E` if
 `x > n` (else `0`). The integrals are oriented interval integrals, and the formula is read for all
-real `t` and `x`; for `x > t` it is the present value at `t` of the benefits less the premiums paid
-after `t`.
+real `t` and `x`; for `t ≤ n` and `x > t` it is the present value at `t` of the benefits less the
+premiums paid from `t` on.
 
 Source: the policies with continuous cash flows of D. C. M. Dickson, M. R. Hardy and H. R. Waters,
 *Actuarial Mathematics for Life Contingent Risks*, Cambridge University Press, Chapter 7. -/
@@ -152,15 +152,16 @@ private theorem setIntegral_Ioc_of_survival {ν : Measure ℝ} [IsProbabilityMea
   rw [ENNReal.toReal_ofReal (mul_nonneg (hμnn s (Ioc_subset_Icc_self hs)) (Real.exp_pos _).le)]
   ring
 
--- The expectation of the future loss for continuous rates, under a law of `τ` concentrated on
--- `(t, ∞)` with survival function `exp (-∫ u in t..s, μ u)` on `[t, n]`.
+-- The future loss is integrable and its expectation is the reserve, for continuous rates, under a
+-- law of `τ` concentrated on `(t, ∞)` with survival function `exp (-∫ u in t..s, μ u)` on `[t, n]`.
 private theorem integral_twoStateFutureLoss_of_survival {Ω : Type*} [MeasurableSpace Ω]
     {Q : Measure Ω} [IsProbabilityMeasure Q] {τ : Ω → ℝ} (hτ : Measurable τ)
     {δ μ b g π : ℝ → ℝ} (hδ : Continuous δ) (hμ : Continuous μ) (hb : Continuous b)
     (hg : Continuous g) (hπ : Continuous π) {t n : ℝ} (htn : t ≤ n) (E : ℝ)
     (hpos : ∀ᵐ ω ∂Q, t < τ ω)
     (hsurv : ∀ s ∈ Icc t n, Q {ω | s < τ ω} = ENNReal.ofReal (Real.exp (-∫ u in t..s, μ u))) :
-    ∫ ω, twoStateFutureLoss δ b g π n E t (τ ω) ∂Q = twoStateReserve δ μ (π - g) b n E t := by
+    Integrable (fun ω => twoStateFutureLoss δ b g π n E t (τ ω)) Q ∧
+      ∫ ω, twoStateFutureLoss δ b g π n E t (τ ω) ∂Q = twoStateReserve δ μ (π - g) b n E t := by
   set D : ℝ → ℝ := fun s => Real.exp (-∫ u in t..s, δ u) with hD
   set S : ℝ → ℝ := fun s => Real.exp (-∫ u in t..s, μ u) with hS
   set Φ : ℝ → ℝ := fun y => ∫ s in t..y, D s * (g s - π s) with hΦ
@@ -223,6 +224,7 @@ private theorem integral_twoStateFutureLoss_of_survival {Ω : Type*} [Measurable
   have h2 : ∫ ω, {ω | n < τ ω}.indicator (fun _ => c) ω ∂Q = S n * c := by
     rw [integral_indicator_const c hA, measureReal_def, hsurv n ⟨htn, le_rfl⟩,
       ENNReal.toReal_ofReal (Real.exp_pos _).le, smul_eq_mul]
+  refine ⟨(hint1.add hint2).congr hae.symm, ?_⟩
   rw [integral_congr_ae hae, integral_add hint1 hint2, h1, h2,
     setIntegral_Ioc_of_survival hμ φ htn hνsurv]
   -- Integrate the survival-payment term by parts.
@@ -382,9 +384,10 @@ at time `t` its future loss `L_t(τ)` (`twoStateFutureLoss`) is the sum of
 `V(t) = ∫ₜⁿ e^{-∫ₜˢ (δ + μ)} (μ(s) b(s) + g(s) - π(s)) ds + e^{-∫ₜⁿ (δ + μ)} E`, the two-state
 reserve with premium rate `π - g` (`twoStateReserve δ μ (π - g) b n E`). Then:
 
-* for every `t ∈ [0, n]`, `P(τ > t) > 0` and the conditional expected present value of the future
-  loss given `τ > t`, `𝔼[L_t(τ) | τ > t] = 𝔼[L_t(τ); τ > t] / P(τ > t)`, the integral of `L_t(τ)`
-  against `P` conditioned on `τ > t`, is `V(t)`;
+* for every `t ∈ [0, n]`, `P(τ > t) > 0`, `L_t(τ)` is integrable against `P` conditioned on
+  `τ > t`, and the conditional expected present value of the future loss given `τ > t`,
+  `𝔼[L_t(τ) | τ > t] = 𝔼[L_t(τ); τ > t] / P(τ > t)`, the integral of `L_t(τ)` against `P`
+  conditioned on `τ > t`, is `V(t)`;
 * `V` is continuous on `[0, n]`, `V(n) = E`, and at every `t ∈ (0, n)` it satisfies Thiele's
   differential equation `V'(t) = δ(t) V(t) + π(t) - g(t) - μ(t) (b(t) - V(t))`;
 * every function `W` continuous on `[0, n]` that satisfies Thiele's equation at every
@@ -396,7 +399,7 @@ conditional expected present value of the future loss.
 Source: D. C. M. Dickson, M. R. Hardy and H. R. Waters, *Actuarial Mathematics for Life Contingent
 Risks*, Cambridge University Press, Chapter 7 (policy values for policies with continuous cash
 flows, and Thiele's differential equation). -/
-theorem twoStateReserve_eq_integral_cond_twoStateFutureLoss {Ω : Type*} [MeasurableSpace Ω]
+theorem integral_cond_twoStateFutureLoss_eq_twoStateReserve {Ω : Type*} [MeasurableSpace Ω]
     {P : Measure Ω} [IsProbabilityMeasure P] {τ : Ω → ℝ} (hτ : Measurable τ)
     {δ μ b g π : ℝ → ℝ} {n : ℝ} (E : ℝ) (hδ : ContinuousOn δ (Icc 0 n))
     (hμ : ContinuousOn μ (Icc 0 n)) (hb : ContinuousOn b (Icc 0 n))
@@ -404,6 +407,7 @@ theorem twoStateReserve_eq_integral_cond_twoStateFutureLoss {Ω : Type*} [Measur
     (hsurv : ∀ t ∈ Icc 0 n, ∀ s ∈ Icc t n,
       P[{ω | s < τ ω} | {ω | t < τ ω}] = ENNReal.ofReal (Real.exp (-∫ u in t..s, μ u))) :
     (∀ t ∈ Icc 0 n, 0 < P {ω | t < τ ω} ∧
+      Integrable (fun ω => twoStateFutureLoss δ b g π n E t (τ ω)) P[|{ω | t < τ ω}] ∧
       ∫ ω, twoStateFutureLoss δ b g π n E t (τ ω) ∂P[|{ω | t < τ ω}] =
         twoStateReserve δ μ (π - g) b n E t) ∧
     twoStateReserve δ μ (π - g) b n E n = E ∧
@@ -444,6 +448,7 @@ theorem twoStateReserve_eq_integral_cond_twoStateFutureLoss {Ω : Type*} [Measur
     exact Icc_subset_Icc_left ht.1
   -- The conditional expectation of the future loss.
   have hEPV (t : ℝ) (ht : t ∈ Icc 0 n) : 0 < P {ω | t < τ ω} ∧
+      Integrable (fun ω => twoStateFutureLoss δ b g π n E t (τ ω)) P[|{ω | t < τ ω}] ∧
       ∫ ω, twoStateFutureLoss δ b g π n E t (τ ω) ∂P[|{ω | t < τ ω}] =
         twoStateReserve δ μ (π - g) b n E t := by
     have hA : MeasurableSet {ω | t < τ ω} := hτ measurableSet_Ioi
@@ -465,9 +470,12 @@ theorem twoStateReserve_eq_integral_cond_twoStateFutureLoss {Ω : Type*} [Measur
       refine intervalIntegral.integral_congr fun u hu => eμ ?_
       rw [uIcc_of_le hs.1] at hu
       exact ⟨ht.1.trans hu.1, hu.2.trans hs.2⟩
-    rw [integral_congr_ae (hpos.mono fun ω hω => twoStateFutureLoss_congr (E := E) ht.1 hω.le
-      ht.2 eδ eb eg eπ), integral_twoStateFutureLoss_of_survival hτ hδc hμc hbc hgc hπc ht.2 E
-      hpos hsurv', hV t ht]
+    have hae : (fun ω => twoStateFutureLoss δ b g π n E t (τ ω)) =ᵐ[P[|{ω | t < τ ω}]]
+        fun ω => twoStateFutureLoss (δ ∘ cl) (b ∘ cl) (g ∘ cl) (π ∘ cl) n E t (τ ω) :=
+      hpos.mono fun ω hω => twoStateFutureLoss_congr ht.1 hω.le ht.2 eδ eb eg eπ
+    obtain ⟨hint, heq⟩ :=
+      integral_twoStateFutureLoss_of_survival hτ hδc hμc hbc hgc hπc ht.2 E hpos hsurv'
+    exact ⟨hint.congr hae.symm, by rw [integral_congr_ae hae, heq, hV t ht]⟩
   refine ⟨hEPV, hVn, ?_, ?_, ?_⟩
   · -- Continuity: the reserve of the clamped rates is continuous.
     refine ContinuousOn.congr (f := twoStateReserve (δ ∘ cl) (μ ∘ cl) (π ∘ cl - g ∘ cl) (b ∘ cl)
@@ -506,6 +514,6 @@ theorem twoStateReserve_eq_integral_cond_twoStateFutureLoss {Ω : Type*} [Measur
       simp only [Pi.sub_apply, ← eδ hx', ← eμ hx', ← eπ hx', ← eg hx', ← eb hx']
       ring
     rw [eqOn_twoStateReserve_of_hasDerivAt hδc hμc (hπc.sub hgc) hbc hW hderiv' hWn ht,
-      ← hV t ht, (hEPV t ht).2]
+      ← hV t ht, (hEPV t ht).2.2]
 
 end Domains.Economics.Actuarial
