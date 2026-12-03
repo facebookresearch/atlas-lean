@@ -27,7 +27,8 @@ via `snd`: the `e`-component of an `fst`-embedded module is `⊤` and its
 `(R × S)`-module identifications `eSubmodule ≃ embeddingFst.obj (eComponent)`
 and `fSubmodule ≃ embeddingSnd.obj (fComponent)`, their functor and
 natural-isomorphism versions, and the component-after-embedding isomorphisms
-and zero-isomorphisms used downstream for decomposition and adjunctions.
+and zero-isomorphisms. Embedding followed by the corresponding component is
+naturally isomorphic to the identity; the other component is zero.
 -/
 
 @[expose] public section

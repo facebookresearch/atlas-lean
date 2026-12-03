@@ -289,4 +289,183 @@ example : ¬ Module.Flat ℤ (ZMod 4) := coefficient_not_flat
 
 example : ¬ Module.Flat K M := ambient_not_flat
 
+/-! The ambient submodule functors and embedding comparisons act on independently
+formed classes. The coefficient maps retain the distinct values `3` and `2`. -/
+
+private def firstEmbeddedClass :
+    ProdIdempotent.eSubmoduleAsModuleCat (R := ℤ) (S := ℤ) A :=
+  ⟨(1 : ZMod 4), by
+    rw [ProdIdempotent.eSubmodule_prodEmbeddingFst_eq_top (R := ℤ) (S := ℤ) Q]
+    trivial⟩
+
+private def secondEmbeddedClass :
+    ProdIdempotent.fSubmoduleAsModuleCat (R := ℤ) (S := ℤ) B :=
+  ⟨(3 : ZMod 4), by
+    rw [ProdIdempotent.fSubmodule_prodEmbeddingSnd_eq_top (R := ℤ) (S := ℤ) Q]
+    trivial⟩
+
+private def firstCoefficient : Q ⟶ Q :=
+  ModuleCat.ofHom ((3 : ℤ) • (LinearMap.id : ZMod 4 →ₗ[ℤ] ZMod 4))
+
+private def secondCoefficient : Q ⟶ Q :=
+  ModuleCat.ofHom ((2 : ℤ) • (LinearMap.id : ZMod 4 →ₗ[ℤ] ZMod 4))
+
+example : firstEmbeddedClass ≠ 0 := by
+  intro h
+  have hv := congrArg (fun x : ProdIdempotent.eSubmoduleAsModuleCat
+      (R := ℤ) (S := ℤ) A => (x : Q)) h
+  change (1 : ZMod 4) = 0 at hv
+  exact (by decide : (1 : ZMod 4) ≠ 0) hv
+
+example : secondEmbeddedClass ≠ 0 := by
+  intro h
+  have hv := congrArg (fun x : ProdIdempotent.fSubmoduleAsModuleCat
+      (R := ℤ) (S := ℤ) B => (x : Q)) h
+  change (3 : ZMod 4) = 0 at hv
+  exact (by decide : (3 : ZMod 4) ≠ 0) hv
+
+example : (ProdIdempotent.eSubmoduleFunctor.map coefficientHom).hom firstClass =
+    ProdIdempotent.map_eSubmodule coefficientMap firstClass := rfl
+
+example : (ProdIdempotent.fSubmoduleFunctor.map coefficientHom).hom secondClass =
+    ProdIdempotent.map_fSubmodule coefficientMap secondClass := rfl
+
+example : (((ProdIdempotent.eSubmoduleFunctor.map coefficientHom).hom
+    firstClass : M).1 : ZMod 4) = 3 := by
+  change (3 : ℤ) • (1 : ZMod 4) = (3 : ZMod 4)
+  decide
+
+example : (((ProdIdempotent.fSubmoduleFunctor.map coefficientHom).hom
+    secondClass : M).2 : ZMod 4) = 2 := by
+  change (2 : ℤ) • (3 : ZMod 4) = (2 : ZMod 4)
+  decide
+
+example : ((ProdIdempotent.eSubmoduleNatIsoEmbeddingFst
+    (R := ℤ) (S := ℤ)).hom.app M).hom firstClass = firstClass := by
+  apply Subtype.ext
+  rfl
+
+example : ((ProdIdempotent.eSubmoduleNatIsoEmbeddingFst
+    (R := ℤ) (S := ℤ)).inv.app M).hom firstClass = firstClass := by
+  apply Subtype.ext
+  rfl
+
+example : ((ProdIdempotent.fSubmoduleNatIsoEmbeddingSnd
+    (R := ℤ) (S := ℤ)).hom.app M).hom secondClass = secondClass := by
+  apply Subtype.ext
+  rfl
+
+example : ((ProdIdempotent.fSubmoduleNatIsoEmbeddingSnd
+    (R := ℤ) (S := ℤ)).inv.app M).hom secondClass = secondClass := by
+  apply Subtype.ext
+  rfl
+
+example : (((ProdIdempotent.eSubmoduleFunctor.map coefficientHom ≫
+    (ProdIdempotent.eSubmoduleNatIsoEmbeddingFst (R := ℤ) (S := ℤ)).hom.app M).hom
+      firstClass : M).1 : ZMod 4) = 3 := by
+  change (3 : ℤ) • (1 : ZMod 4) = (3 : ZMod 4)
+  decide
+
+example : (((ProdIdempotent.fSubmoduleFunctor.map coefficientHom ≫
+    (ProdIdempotent.fSubmoduleNatIsoEmbeddingSnd (R := ℤ) (S := ℤ)).hom.app M).hom
+      secondClass : M).2 : ZMod 4) = 2 := by
+  change (2 : ℤ) • (3 : ZMod 4) = (2 : ZMod 4)
+  decide
+
+example :
+    (ProdIdempotent.eSubmoduleFunctor.map coefficientHom ≫
+      (ProdIdempotent.eSubmoduleNatIsoEmbeddingFst (R := ℤ) (S := ℤ)).hom.app M).hom
+        firstClass =
+    ((ProdIdempotent.eSubmoduleNatIsoEmbeddingFst (R := ℤ) (S := ℤ)).hom.app M ≫
+      (ProdIdempotent.eComponentFunctor ⋙ ModuleCat.prodEmbeddingFst ℤ ℤ).map
+        coefficientHom).hom firstClass := by
+  exact congrArg (fun g :
+      (ProdIdempotent.eSubmoduleFunctor (R := ℤ) (S := ℤ)).obj M ⟶
+        (ProdIdempotent.eComponentFunctor ⋙ ModuleCat.prodEmbeddingFst ℤ ℤ).obj M =>
+      g.hom firstClass)
+    ((ProdIdempotent.eSubmoduleNatIsoEmbeddingFst (R := ℤ) (S := ℤ)).hom.naturality
+      coefficientHom)
+
+example :
+    (ProdIdempotent.fSubmoduleFunctor.map coefficientHom ≫
+      (ProdIdempotent.fSubmoduleNatIsoEmbeddingSnd (R := ℤ) (S := ℤ)).hom.app M).hom
+        secondClass =
+    ((ProdIdempotent.fSubmoduleNatIsoEmbeddingSnd (R := ℤ) (S := ℤ)).hom.app M ≫
+      (ProdIdempotent.fComponentFunctor ⋙ ModuleCat.prodEmbeddingSnd ℤ ℤ).map
+        coefficientHom).hom secondClass := by
+  exact congrArg (fun g :
+      (ProdIdempotent.fSubmoduleFunctor (R := ℤ) (S := ℤ)).obj M ⟶
+        (ProdIdempotent.fComponentFunctor ⋙ ModuleCat.prodEmbeddingSnd ℤ ℤ).obj M =>
+      g.hom secondClass)
+    ((ProdIdempotent.fSubmoduleNatIsoEmbeddingSnd (R := ℤ) (S := ℤ)).hom.naturality
+      coefficientHom)
+
+example : (ProdIdempotent.prodEmbeddingFst_eComponentIso (R := ℤ) (S := ℤ) Q).hom.hom
+    firstEmbeddedClass = (1 : ZMod 4) := rfl
+
+example : (ProdIdempotent.prodEmbeddingFst_eComponentIso (R := ℤ) (S := ℤ) Q).inv.hom
+    (1 : ZMod 4) = firstEmbeddedClass := by
+  apply Subtype.ext
+  rfl
+
+example : (ProdIdempotent.prodEmbeddingSnd_fComponentIso (R := ℤ) (S := ℤ) Q).hom.hom
+    secondEmbeddedClass = (3 : ZMod 4) := rfl
+
+example : (ProdIdempotent.prodEmbeddingSnd_fComponentIso (R := ℤ) (S := ℤ) Q).inv.hom
+    (3 : ZMod 4) = secondEmbeddedClass := by
+  apply Subtype.ext
+  rfl
+
+example : (ProdIdempotent.prodEmbeddingFst_fComponentZeroIso (R := ℤ) (S := ℤ) Q).hom.hom
+    0 = PUnit.unit := rfl
+
+example : ((ProdIdempotent.prodEmbeddingFst_fComponentZeroIso
+    (R := ℤ) (S := ℤ) Q).inv.hom PUnit.unit : Q) = 0 := rfl
+
+example : (ProdIdempotent.prodEmbeddingSnd_eComponentZeroIso (R := ℤ) (S := ℤ) Q).hom.hom
+    0 = PUnit.unit := rfl
+
+example : ((ProdIdempotent.prodEmbeddingSnd_eComponentZeroIso
+    (R := ℤ) (S := ℤ) Q).inv.hom PUnit.unit : Q) = 0 := rfl
+
+example : ((ProdIdempotent.eComponentEmbeddingFstNatIso
+    (R := ℤ) (S := ℤ)).hom.app Q).hom firstEmbeddedClass = (1 : ZMod 4) := rfl
+
+example : ((ProdIdempotent.eComponentEmbeddingFstNatIso
+    (R := ℤ) (S := ℤ)).inv.app Q).hom (1 : ZMod 4) = firstEmbeddedClass := by
+  apply Subtype.ext
+  rfl
+
+example : ((ProdIdempotent.fComponentEmbeddingSndNatIso
+    (R := ℤ) (S := ℤ)).hom.app Q).hom secondEmbeddedClass = (3 : ZMod 4) := rfl
+
+example : ((ProdIdempotent.fComponentEmbeddingSndNatIso
+    (R := ℤ) (S := ℤ)).inv.app Q).hom (3 : ZMod 4) = secondEmbeddedClass := by
+  apply Subtype.ext
+  rfl
+
+example : (((ModuleCat.prodEmbeddingFst ℤ ℤ ⋙ ProdIdempotent.eComponentFunctor).map
+    firstCoefficient ≫
+      (ProdIdempotent.eComponentEmbeddingFstNatIso (R := ℤ) (S := ℤ)).hom.app Q).hom
+        firstEmbeddedClass : ZMod 4) = 3 := by
+  change (3 : ℤ) • (1 : ZMod 4) = (3 : ZMod 4)
+  decide
+
+example : (((ProdIdempotent.eComponentEmbeddingFstNatIso (R := ℤ) (S := ℤ)).hom.app Q ≫
+    firstCoefficient).hom firstEmbeddedClass : ZMod 4) = 3 := by
+  change (3 : ℤ) • (1 : ZMod 4) = (3 : ZMod 4)
+  decide
+
+example : (((ModuleCat.prodEmbeddingSnd ℤ ℤ ⋙ ProdIdempotent.fComponentFunctor).map
+    secondCoefficient ≫
+      (ProdIdempotent.fComponentEmbeddingSndNatIso (R := ℤ) (S := ℤ)).hom.app Q).hom
+        secondEmbeddedClass : ZMod 4) = 2 := by
+  change (2 : ℤ) • (3 : ZMod 4) = (2 : ZMod 4)
+  decide
+
+example : (((ProdIdempotent.fComponentEmbeddingSndNatIso (R := ℤ) (S := ℤ)).hom.app Q ≫
+    secondCoefficient).hom secondEmbeddedClass : ZMod 4) = 2 := by
+  change (2 : ℤ) • (3 : ZMod 4) = (2 : ZMod 4)
+  decide
+
 end MathlibExtTest.ModuleCat.ProductDecomposition

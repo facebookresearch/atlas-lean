@@ -20,7 +20,7 @@ public import Mathlib.Algebra.Category.ModuleCat.Biproducts
 For `M : ModuleCat (R × S)` with idempotents `e = (1,0)` and `f = (0,1)` we have
 `M ≃ₗ eM × fM`.  Using the pinned `biprodIsoProd` and the ambient embedding
 identifications we obtain explicit `ModuleCat (R × S)` isomorphisms to binary
-biproducts and to the embedded `R`/`S` components, plus simp formulas for
+biproducts and to the embedded `R`/`S` components, plus formulas for
 their forward and inverse maps.
 -/
 
@@ -114,9 +114,8 @@ section ObjectwiseIso
 
 variable {R S : Type*} [Ring R] [Ring S]
 
-/-- Canonical objectwise iso built from `decompEquiv`,
-`eSubmoduleIsoEmbeddingFst`, `fSubmoduleIsoEmbeddingSnd`,
-and `biprodIsoProd`. -/
+/-- The product-ring module `M` is isomorphic to the biproduct of its `R`-component
+embedded via `fst` and its `S`-component embedded via `snd`. -/
 noncomputable def prodDecompositionIso (M : ModuleCat.{v} (R × S)) :
     M ≅ ((ModuleCat.prodEmbeddingFst R S).obj (eComponentFunctor.obj M) ⊞
           (ModuleCat.prodEmbeddingSnd R S).obj (fComponentFunctor.obj M)) :=

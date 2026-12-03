@@ -232,7 +232,7 @@ def eSubmodule : Submodule (R × S) M :=
 def fSubmodule : Submodule (R × S) M :=
   LinearMap.range (fEnd (R := R) (S := S) (M := M))
 
-/-- Membership in `eSubmodule` is fixed by `e`. -/
+/-- An element belongs to `eSubmodule` exactly when `e • m = m`. -/
 lemma mem_eSubmodule_iff (m : M) :
     m ∈ (eSubmodule (R := R) (S := S) (M := M)) ↔
       ProdIdempotent.e R S • m = m := by
@@ -248,7 +248,7 @@ lemma mem_eSubmodule_iff (m : M) :
   · intro hm
     exact ⟨m, hm⟩
 
-/-- Membership in `fSubmodule` is fixed by `f`. -/
+/-- An element belongs to `fSubmodule` exactly when `f • m = m`. -/
 lemma mem_fSubmodule_iff (m : M) :
     m ∈ (fSubmodule (R := R) (S := S) (M := M)) ↔
       ProdIdempotent.f R S • m = m := by
