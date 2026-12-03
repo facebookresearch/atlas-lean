@@ -22,7 +22,9 @@ public import Mathlib.Tactic.FinCases
 Endomorphisms of `Fin 2` carry the discrete topology and composition multiplication. The
 constant-zero map and the swap do not commute. Low-degree faces detect that order, while
 degeneracies distinguish insertion before and after the regular endpoint. A conjugation
-homomorphism gives a nonidentity continuous map of classifying bars.
+homomorphism gives a nonidentity continuous map of classifying bars. The extra degeneracy
+inserts the unit before the regular endpoint, and the augmented conjugation map acts on the
+degree-zero monoid coordinate while fixing the augmentation point.
 -/
 
 open CategoryTheory CategoryTheory.Monad Opposite
@@ -176,7 +178,7 @@ theorem conjugation_coordinate :
     rw [monadPowHom_succ_app, monadPowHom_zero_app]
     change 𝟙 _ ≫ (topTensorMonadHom G conjugate).app topPoint = _
     exact Category.id_comp _
-  rw [BBarMap_app_op_mk, hp]
+  rw [ClassifyingBar.classifyingBarMap_app_op_mk (GTopMonMap G conjugate) 1, hp]
   let z : (BBar G).obj (op (SimplexCategory.mk 1)) :=
     ((MonoidalCategory.tensorLeft topPoint).map
       ((topTensorMonadHom G conjugate).app topPoint)) y
@@ -275,5 +277,60 @@ example : (BBarDegreeHomeomorph G 1
       (1 : Fin 2) := by
   exact congrArg (fun t : Fin 1 → G => t (0 : Fin 1) (0 : Fin 2))
     (universal_bundle_one_coordinate aNonzero b)
+
+private lemma extra_degeneracy_zero_coordinate :
+    EBarDegreeHomeomorph G 1 ((EBarExtraDegeneracy G).s 0
+      ((EBarDegreeHomeomorph G 0).symm ![a])) = ![1, a] := by
+  let y := (EBarDegreeHomeomorph G 0).symm ![a]
+  have hy : y.1 = a := by
+    have h := congrFun ((EBarDegreeHomeomorph G 0).apply_symm_apply ![a]) (0 : Fin 1)
+    change y.1 = a at h
+    exact h
+  letI instGTopMonObjForExtraClient : MonObj (GTop G) := GTopMonObj G
+  rw [EBarExtraDegeneracy_s, BarRegularContraction.s_app]
+  change EBarDegreeHomeomorph G 1 ((1 : G), y) = ![1, a]
+  rw [EBarDegreeHomeomorph_apply, topMonadPowTupleHomeomorph_succ_apply,
+    topMonadPowTupleHomeomorph_zero_apply]
+  change Fin.cons (1 : G) (Fin.snoc (fun i : Fin 0 => Fin.elim0 i) y.1) = ![1, a]
+  rw [hy]
+  funext i
+  fin_cases i <;> rfl
+
+example : EBarDegreeHomeomorph G 1 ((EBarExtraDegeneracy G).s 0
+    ((EBarDegreeHomeomorph G 0).symm ![a])) = ![1, a] :=
+  extra_degeneracy_zero_coordinate
+
+example : EBarDegreeHomeomorph G 1 ((EBarExtraDegeneracy G).s 0
+    ((EBarDegreeHomeomorph G 0).symm ![a])) ≠ ![a, 1] := by
+  rw [extra_degeneracy_zero_coordinate]
+  intro h
+  have h1 := congrFun (congrFun h (0 : Fin 2)) (1 : Fin 2)
+  change (1 : Fin 2) = 0 at h1
+  exact (by decide : (1 : Fin 2) ≠ 0) h1
+
+example : EBarDegreeHomeomorph G 0
+    ((EBarAugmentedMap G conjugate).left.app (op (SimplexCategory.mk 0))
+      ((EBarDegreeHomeomorph G 0).symm ![a])) = ![b * a * b] := by
+  let y := (EBarDegreeHomeomorph G 0).symm ![a]
+  have hy : y.1 = a := by
+    have h := congrFun ((EBarDegreeHomeomorph G 0).apply_symm_apply ![a]) (0 : Fin 1)
+    change y.1 = a at h
+    exact h
+  letI instGTopMonObjForAugmentedClient : MonObj (GTop G) := GTopMonObj G
+  change EBarDegreeHomeomorph G 0
+    ((ClassifyingBar.universalBarMap (GTopMonMap G conjugate)).app
+      (op (SimplexCategory.mk 0)) y) = ![b * a * b]
+  rw [ClassifyingBar.universalBarMap_app_op_mk, monadPowHom_zero_app,
+    Functor.map_id, Category.comp_id]
+  rw [EBarDegreeHomeomorph_apply, topMonadPowTupleHomeomorph_zero_apply]
+  change Fin.cons (b * y.1 * b) (fun i : Fin 0 => Fin.elim0 i) = ![b * a * b]
+  rw [hy]
+  funext i
+  fin_cases i
+  rfl
+
+example : (EBarAugmentedMap G conjugate).right PUnit.unit = PUnit.unit := by
+  rw [EBarAugmentedMap_right]
+  rfl
 
 end TopologicalClassifyingBarTests
