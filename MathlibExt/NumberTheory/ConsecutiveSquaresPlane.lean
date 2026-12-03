@@ -13,6 +13,7 @@ public import MathlibExt.NumberTheory.ConsecutiveSquares
 
 import Mathlib.Algebra.GroupWithZero.Units.Fintype
 import Mathlib.Algebra.QuadraticAlgebra.Basic
+import Mathlib.Algebra.Squarefree.Basic
 import Mathlib.Data.Int.Lemmas
 import Mathlib.Data.ZMod.Basic
 import Mathlib.GroupTheory.OrderOfElement
@@ -20,24 +21,29 @@ import Mathlib.NumberTheory.Pell
 import Mathlib.RingTheory.Int.Basic
 
 /-!
-# Infinite families for the sum of consecutive squares equation
+# The Pell parameter and solution planes for sums of consecutive squares
 
-This module proves `MetaMathlibExt.soCS_infinite_family_plane`: the plane through a solution of
-the sum of consecutive squares problem and the diagonal contains infinitely many integer
-solutions of the equation with pairwise distinct coordinates whose spans have the parity of the
-given span.
+For a solution `(a, b, c)` of the sum of consecutive squares problem, write `p = b - a` and
+`q = c - b`. This module proves two results from Anderson, Woodall and Zaharescu, *Arithmetic
+Polygons and Sums of Consecutive Squares*, INTEGERS 26 (2026), Article A1:
+
+* `MetaMathlibExt.soCS_pell_param_pos_nonsquare` (Corollary 1): the Pell parameter is
+  `q² · 3 (12 p² q² - (p - q)⁴)`, a positive nonsquare integer.
+* `MetaMathlibExt.soCS_infinite_family_plane` (Proposition 1): the plane through the solution
+  and the diagonal contains infinitely many integer solutions of the equation with pairwise
+  distinct coordinates whose spans have the parity of the given span.
 
 ## Proof outline
 
-Write `p = b - a` and `q = c - b` for the solution `(a, b, c)`. In the plane, the equation becomes
-a generalized Pell equation with discriminant `3 (12 p² q² - (p - q)⁴)`. As in the source, the
-family comes from multiplying the given solution by powers of a unit of the Pell equation; here
-these are the powers congruent to `1` modulo `6 (p - q)`, which keep the coordinates integral. The
-Pell coordinate stays odd, so for either parity of the span the coordinates of each triple are
-pairwise distinct.
+In the plane, the equation becomes a generalized Pell equation with discriminant
+`3 (12 p² q² - (p - q)⁴)`. As in the source, the family comes from multiplying the given solution
+by powers of a unit of the Pell equation; here these are the powers congruent to `1` modulo
+`6 (p - q)`, which keep the coordinates integral. The Pell coordinate stays odd, so for either
+parity of the span the coordinates of each triple are pairwise distinct.
 
-The source deduces that the discriminant is not a square from the rational points of an elliptic
-curve (arXiv:2411.08398v2, Corollary 2.3). Here an elementary descent proves it instead. A square
+In the proof of Corollary 1 (Corollary 2.3 in arXiv:2411.08398v2), the source deduces that the
+discriminant is not a square from the rational points of an elliptic curve. Here an elementary
+descent proves it instead. A square
 discriminant would give a solution of `W² = u⁴ - 18u²v² - 27v⁴` with `u = p + q` and
 `v = (p - q) / 3 ≠ 0`. Such a solution gives a solution of `V² = α⁴ + 9α²β² + 27β⁴` with
 `|αβ| = |v|`, which in turn gives a solution of the first quartic with a smaller nonzero `|v|`.
@@ -516,7 +522,50 @@ private theorem ratio_bound_lt_four :
     exact pow_lt_pow_left₀ h (by positivity) (by decide)
   linarith only [h, h₂]
 
+private theorem solution_discriminant (a b c : ℤ) (h : IsSoCSSolution a b c) :
+    0 < c - b ∧ 0 < (b - a) - (c - b) ∧
+      0 < discriminant (b - a) (c - b) ∧ ¬ IsSquare (discriminant (b - a) (c - b)) := by
+  let p := b - a
+  let q := c - b
+  have hq : 0 < q := sub_pos.mpr h.2.2.1
+  have hqℝ : (0 : ℝ) < (q : ℝ) := by exact_mod_cast hq
+  have bounds := soCS_ratio_bounds a b c h
+  have hpq : q < p := by
+    have lower := (lt_div_iff₀ hqℝ).mp (by
+      simpa only [p, q, Int.cast_sub] using bounds.1)
+    rw [one_mul] at lower
+    exact_mod_cast lower
+  have hp : p < 4 * q := by
+    have upper := (div_lt_iff₀ hqℝ).mp (by
+      simpa only [p, q, Int.cast_sub] using bounds.2.trans ratio_bound_lt_four)
+    exact_mod_cast upper
+  exact ⟨hq, sub_pos.mpr hpq, discriminant_pos hq hpq hp, discriminant_nonsquare hpq.ne'⟩
+
 end soCS_infinite_family_plane
+
+open soCS_infinite_family_plane in
+/-- **The Pell-type parameter is a positive nonsquare.** For every solution $(a, b, c)$ of the
+sum of consecutive squares problem, the integer
+$A = 3(b - c)^2\bigl(12(b - a)^2(c - b)^2 - (a - 2b + c)^4\bigr)$ is positive and is not a
+perfect square.
+
+Source: Anderson, Woodall and Zaharescu, *Arithmetic Polygons and Sums of
+Consecutive Squares*, INTEGERS 26 (2026), Article A1, Corollary 1
+(`integers-2026-A1-cor-1`), verified against arXiv:2411.08398 (the formula
+is garbled in the statement extraction). -/
+public theorem soCS_pell_param_pos_nonsquare (a b c : ℤ)
+    (h : IsSoCSSolution a b c) :
+    0 < 3 * (b - c) ^ 2 * (12 * (b - a) ^ 2 * (c - b) ^ 2 - (a - 2 * b + c) ^ 4) ∧
+    ¬ IsSquare (3 * (b - c) ^ 2 * (12 * (b - a) ^ 2 * (c - b) ^ 2 - (a - 2 * b + c) ^ 4)) := by
+  obtain ⟨hq, -, hd, hn⟩ := solution_discriminant a b c h
+  have hparameter :
+      3 * (b - c) ^ 2 * (12 * (b - a) ^ 2 * (c - b) ^ 2 - (a - 2 * b + c) ^ 4) =
+        discriminant (b - a) (c - b) * (c - b) ^ 2 := by
+    unfold discriminant
+    ring
+  rw [hparameter]
+  refine ⟨mul_pos hd (pow_pos hq 2), fun hs ↦ hn ?_⟩
+  exact hs.of_mul_right (pow_ne_zero 2 hq.ne') ⟨c - b, pow_two _⟩
 
 open soCS_infinite_family_plane in
 /-- **Infinite families of solutions in a plane.** Let $(a, b, c)$ be a solution of the sum of
@@ -544,21 +593,8 @@ public theorem soCS_infinite_family_plane (a b c : ℤ)
   let q := c - b
   let k := p - q
   let d := discriminant p q
-  have hq : 0 < q := sub_pos.mpr h.2.2.1
-  have hqℝ : (0 : ℝ) < (q : ℝ) := by exact_mod_cast hq
-  have bounds := soCS_ratio_bounds a b c h
-  have hpq : q < p := by
-    have lower := (lt_div_iff₀ hqℝ).mp (by
-      simpa only [p, q, Int.cast_sub] using bounds.1)
-    rw [one_mul] at lower
-    exact_mod_cast lower
-  have hp : p < 4 * q := by
-    have upper := (div_lt_iff₀ hqℝ).mp (by
-      simpa only [p, q, Int.cast_sub] using bounds.2.trans ratio_bound_lt_four)
-    exact_mod_cast upper
-  have hk : 0 < k := sub_pos.mpr hpq
-  have hd : 0 < d := discriminant_pos hq hpq hp
-  have hn : ¬ IsSquare d := discriminant_nonsquare hpq.ne'
+  have hdisc : 0 < q ∧ 0 < k ∧ 0 < d ∧ ¬ IsSquare d := solution_discriminant a b c h
+  obtain ⟨hq, hk, hd, hn⟩ := hdisc
   -- Keep both Pell coordinates fixed modulo 6*k so the inverse substitution is integral.
   let m := (6 * k).toNat
   have hm : (m : ℤ) = 6 * k := Int.toNat_of_nonneg (by positivity)
