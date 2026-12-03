@@ -377,8 +377,10 @@ private abbrev R9 := ZMod 9
 private def reduction : R9 →+* ZMod 3 :=
   ZMod.castHom (by decide : 3 ∣ 9) (ZMod 3)
 
-local instance ternaryModule : Module R9 (ZMod 3) :=
+private def ternaryModule : Module R9 (ZMod 3) :=
   Module.compHom (ZMod 3) reduction
+
+attribute [local instance] ternaryModule
 
 private abbrev ternary : ModuleCat.{0} R9 := ModuleCat.of R9 (ZMod 3)
 private abbrev regular : ModuleCat.{0} R9 := ModuleCat.of R9 R9
