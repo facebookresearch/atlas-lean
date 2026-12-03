@@ -2,6 +2,7 @@
 
 Algorithms deciding questions about finite automata, regular expressions and context-free grammars given as data: emptiness, membership, universality, equivalence, and computable grammar reduction, together with the encodings of automata and grammars they operate on; and satisfiability of string constraints (word equations with regular membership and length bounds).
 
+- [A reading path through automated reasoning](automated-reasoning-reading-path.md)
 - [Encodings of context-free grammars](encodings-of-context-free-grammars/README.md)
 - [Primitive recursive list operations](primitive-recursive-list-operations/README.md)
 - [Emptiness of context-free grammars](emptiness-of-context-free-grammars/README.md)
@@ -14,3 +15,11 @@ Algorithms deciding questions about finite automata, regular expressions and con
 
 - [Presburger arithmetic and real addition](presburger-arithmetic-and-real-addition/README.md)
 - [Satisfiability modulo theories](satisfiability-modulo-theories/README.md)
+- [Incremental satisfiability](incremental-satisfiability/README.md)
+- [Decidability of Büchi arithmetic](decidability-of-b-chi-arithmetic/README.md)
+- [Decidability of WS1S](ws1s-decidable.md)
+- [Word equation algorithms](word-equation-algorithms/README.md)
+- [Word equations with length and regular constraints](word-equations-with-length/README.md)
+- [Regular intersection emptiness](regular-intersection-emptiness/README.md)
+- [Array theories](array-theories/README.md)
+- [String program constraints](string-program-constraints/README.md)
