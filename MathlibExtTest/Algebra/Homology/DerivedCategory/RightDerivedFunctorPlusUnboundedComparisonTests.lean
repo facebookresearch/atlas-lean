@@ -241,6 +241,10 @@ private theorem sourceHomologyIso_hom : sourceHomologyIso.hom.app P =
     Functor.whiskerLeft_app, Functor.whiskerRight_app, Functor.associator_hom_app,
     Functor.associator_inv_app, DerivedCategory.Plus.QCompιIso_hom_app,
     Functor.map_id, Category.id_comp, Category.comp_id]
+  exact (congrArg (fun f => f ≫
+    (DerivedCategory.homologyFunctorFactors D 0).hom.app R)
+      (H.map_id (DerivedCategory.Q.obj (F.mapCochainComplexPlus.obj P).obj))).trans
+        (Category.id_comp _)
 
 private def sourceOne : H.obj (Gsource.obj P) := (sourceHomologyIso.inv.app P).hom mappedOne
 private def sourceThree : H.obj (Gsource.obj P) :=
@@ -352,11 +356,24 @@ private theorem homology_comparison_component :
     (F.rightDerivedFunctorPlusUnboundedHomologyIso replacements RF α 0).hom.app
         (DerivedCategory.Plus.Q.obj P) =
       H.map (comparison.hom.app (DerivedCategory.Plus.Q.obj P)) := by
-  dsimp only [Functor.rightDerivedFunctorPlusUnboundedHomologyIso]
-  simp only [Iso.trans_hom, Iso.symm_hom,
-    NatTrans.comp_app, Functor.isoWhiskerRight_hom, Functor.whiskerRight_app,
-    Functor.associator_hom_app, Functor.associator_inv_app,
-    Category.id_comp, Category.comp_id]
+  let X := DerivedCategory.Plus.Q.obj P
+  let a : F.rightDerivedFunctorPlus ⋙ DerivedCategory.Plus.homologyFunctor D 0 ≅
+      (F.rightDerivedFunctorPlus ⋙ DerivedCategory.Plus.ι) ⋙ H :=
+    (Functor.associator F.rightDerivedFunctorPlus (DerivedCategory.Plus.ι (C := D)) H).symm
+  let b := Functor.isoWhiskerRight comparison H
+  let c := Functor.associator (DerivedCategory.Plus.ι (C := C)) RF H
+  have he : (F.rightDerivedFunctorPlusUnboundedHomologyIso replacements RF α 0).hom.app X =
+      a.hom.app X ≫ b.hom.app X ≫ c.hom.app X := by
+    exact show (a ≪≫ b ≪≫ c).hom.app X = _ from rfl
+  have ha : a.hom.app X = 𝟙 _ :=
+    Functor.associator_inv_app F.rightDerivedFunctorPlus (DerivedCategory.Plus.ι (C := D)) H X
+  have hb : b.hom.app X = H.map (comparison.hom.app X) := rfl
+  have hc : c.hom.app X = 𝟙 _ :=
+    Functor.associator_hom_app (DerivedCategory.Plus.ι (C := C)) RF H X
+  exact he.trans ((congrArg (fun f => f ≫ b.hom.app X ≫ c.hom.app X) ha).trans
+    ((Category.id_comp _).trans
+      ((congrArg (fun f => b.hom.app X ≫ f) hc).trans
+        ((Category.comp_id _).trans hb))))
 
 example : Injective A := inferInstance
 
