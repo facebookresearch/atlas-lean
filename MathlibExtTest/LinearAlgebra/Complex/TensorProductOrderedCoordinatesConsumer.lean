@@ -42,11 +42,11 @@ example :
       (-1 + Complex.I, 1 - Complex.I) ∧
     Complex.tensorProductRealEquiv ((1 + Complex.I) ⊗ₜ[ℝ] Complex.I) =
       (-1 + Complex.I, 1 - Complex.I) := by
-  letI : Module ℝ ℂ := Complex.ofRealHom.toModule
-  letI : Algebra ℝ ℂ := Complex.ofRealHom.toAlgebra
+  let : Module ℝ ℂ := Complex.ofRealHom.toModule
+  let : Algebra ℝ ℂ := Complex.ofRealHom.toAlgebra
   have hp : (((1 : ℂ) + Complex.I) * Complex.I, (1 + Complex.I) * -Complex.I) =
       (-1 + Complex.I, 1 - Complex.I) := by
-    apply Prod.ext <;> dsimp <;> ring_nf <;> simp [Complex.I_sq]
+    apply Prod.ext <;> dsimp <;> ring_nf <;> simp [Complex.I_sq] <;> ring
   simpa only [Complex.tensorProductRealAlgEquiv_tmul,
     Complex.tensorProductRealAddEquiv_tmul, Complex.tensorProductRealEquiv_tmul, Complex.conj_I] using
     (And.intro hp (And.intro hp hp))
@@ -57,14 +57,15 @@ example :
     letI : Algebra ℝ ℂ := Complex.ofRealHom.toAlgebra
     Complex.tensorProductRealEquiv.symm (2 + Complex.I, -Complex.I) =
       (1 : ℂ) ⊗ₜ[ℝ] (1 : ℂ) + (1 - Complex.I) ⊗ₜ[ℝ] Complex.I := by
-  letI : Module ℝ ℂ := Complex.ofRealHom.toModule
-  letI : Algebra ℝ ℂ := Complex.ofRealHom.toAlgebra
+  let : Module ℝ ℂ := Complex.ofRealHom.toModule
+  let : Algebra ℝ ℂ := Complex.ofRealHom.toAlgebra
   rw [Complex.tensorProductRealEquiv_symm_apply]
   have hp : ((2 + Complex.I) + -Complex.I) * (1 / 2 : ℂ) = 1 := by ring
   have hq : ((2 + Complex.I) - -Complex.I) * (-Complex.I * (1 / 2 : ℂ)) =
       1 - Complex.I := by
     ring_nf
     simp [Complex.I_sq]
+    ring
   rw [hp, hq]
 
 end TensorProductOrderedCoordinatesConsumer
