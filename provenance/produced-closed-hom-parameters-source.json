@@ -1,0 +1,292 @@
+{
+  "basis": {
+    "atlas_base_branch": "toskua/replacement-hom-stack-base-20261203-01",
+    "atlas_commit": "7426513888d276883f9142746fc2b59f3644a9b8",
+    "atlas_repository": "facebookresearch/atlas-lean",
+    "canonical_modules": [
+      {
+        "path": "MathlibExt/AlgebraicTopology/ModelCategory/BifibrantEnrichedHomComparison.lean",
+        "sha256": "198bae70194462eee1f820c73484e918d455f56d995cb92b75aa13a125b695b7"
+      },
+      {
+        "path": "MathlibExt/AlgebraicTopology/ModelCategory/BrownSourceFunctor.lean",
+        "sha256": "f4adc96e4b287f4326309e70d2f3d21d00fdb2236ea7a7b3eb57b4450599bfc3"
+      },
+      {
+        "path": "MathlibExt/AlgebraicTopology/ModelCategory/ChosenDerivedEnrichedComposition.lean",
+        "sha256": "ebd428b8e59bb667fdf4dfd2410b18d8f7ce963d657dfe07137017f0abe7b02c"
+      },
+      {
+        "path": "MathlibExt/AlgebraicTopology/ModelCategory/ChosenEnrichedHomLocalization.lean",
+        "sha256": "106102b9a45199aa5b22fa393d367a76800f71376e7b8f2bafc5ac750d561a77"
+      },
+      {
+        "path": "MathlibExt/AlgebraicTopology/ModelCategory/ChosenReplacementCoherence.lean",
+        "sha256": "0fc74280f813333232ef990cce0d4db3ba7d37a4578cafcf7947a993fc4fd403"
+      },
+      {
+        "path": "MathlibExt/AlgebraicTopology/ModelCategory/ChosenReplacementDerivedAdjunction.lean",
+        "sha256": "4ee84fe9bb4219d2a3dc3076333b864ea2a6977be58bb5cec1141b1c1d55e2d7"
+      },
+      {
+        "path": "MathlibExt/AlgebraicTopology/ModelCategory/ChosenReplacementHomComparison.lean",
+        "sha256": "c60a4f16db8a44678e5c18be84facbe122be30a5990ee0b0184e6a25a0d8d257"
+      },
+      {
+        "path": "MathlibExt/AlgebraicTopology/ModelCategory/CofibrantTensorPowers.lean",
+        "sha256": "a1a243a5a1c30eace71407d4ad6413d0eca2000a21d15bc6780f6e2d72fc761a"
+      },
+      {
+        "path": "MathlibExt/AlgebraicTopology/ModelCategory/DerivedCofibrantExt.lean",
+        "sha256": "dc109d33600857da0eb35f35914d9af605d7a03419fdae8a7b2b646cf003de2b"
+      },
+      {
+        "path": "MathlibExt/AlgebraicTopology/ModelCategory/DerivedEnrichedChoiceCoherence.lean",
+        "sha256": "2f5b27f2dfbaa7f83bac0c2ac921951490e4d93efb7e4e25cddd7b13ea07bd41"
+      },
+      {
+        "path": "MathlibExt/AlgebraicTopology/ModelCategory/DerivedTensorSourceAssociator.lean",
+        "sha256": "89af0b5384ebd4e6b413bfb6613204dada5f7fcbd586adfaa63eff2d10c70ac5"
+      },
+      {
+        "path": "MathlibExt/AlgebraicTopology/ModelCategory/DerivedTensorSourceCoherence.lean",
+        "sha256": "29e30a97b4086a767787ef74beb9da2a7880fcb9e75038081d720e201c37e98d"
+      },
+      {
+        "path": "MathlibExt/AlgebraicTopology/ModelCategory/DerivedTensorSourceComputation.lean",
+        "sha256": "0564ed89fac1641eaa269171485cd270e1d1e443850a4e9c73e8aed0ecab3cee"
+      },
+      {
+        "path": "MathlibExt/AlgebraicTopology/ModelCategory/DerivedTensorSourceConstructions.lean",
+        "sha256": "631f26525d1f3ce2e14ef8f5160bbb56e1aa1bf42dab803d3c37ebfe52474cfc"
+      },
+      {
+        "path": "MathlibExt/AlgebraicTopology/ModelCategory/DerivedTensorSourceCriteria.lean",
+        "sha256": "ca98d85dbfabad1badff5fcdeadfd62e7647f6fda5c51c579680d53e6acfb676"
+      },
+      {
+        "path": "MathlibExt/AlgebraicTopology/ModelCategory/DerivedTensorSourceUnit.lean",
+        "sha256": "dbb6de44f386c816d220abd4aec3db97fe62d31906fa0f811e50ec05843c2db4"
+      },
+      {
+        "path": "MathlibExt/AlgebraicTopology/ModelCategory/EnrichedHomClassesFromAdjunctions.lean",
+        "sha256": "e35e69196878bf53d0ec56e4a5ac836efc56fe7d78632fb13c588fa6bf21be93"
+      },
+      {
+        "path": "MathlibExt/AlgebraicTopology/ModelCategory/EnrichedReplacementChoiceIso.lean",
+        "sha256": "0f88c08d8cb9f74f710ad1276e0b602996b0a6f17acca196e3c3c0ab1fd46ec6"
+      },
+      {
+        "path": "MathlibExt/AlgebraicTopology/ModelCategory/Monoidal/Basic.lean",
+        "sha256": "511304f54ce312fd7dc19b11f22df3437becf147df75dd26e6997c102e70b273"
+      },
+      {
+        "path": "MathlibExt/AlgebraicTopology/ModelCategory/MonoidalUnitFromPushoutProduct.lean",
+        "sha256": "889c50f338083b4ac0a090b3a32953edb2bd76970e1865d58ea4783c8636eeeb"
+      },
+      {
+        "path": "MathlibExt/AlgebraicTopology/ModelCategory/MonoidalUnitReplacementComparison.lean",
+        "sha256": "5824cd9ee5c4ec53f4869e9592c48a8f3e0bd58ead14b6d32fc9c3fcb2b80104"
+      },
+      {
+        "path": "MathlibExt/AlgebraicTopology/ModelCategory/ProjectedEnrichedHomChange.lean",
+        "sha256": "69d0637b157564e47cec302c307b03d86d431c408daad2bfd8a48aafcaa174f0"
+      },
+      {
+        "path": "MathlibExt/AlgebraicTopology/ModelCategory/PushoutProductAxiom.lean",
+        "sha256": "a1870fa10fdb4a1e169c81a33318f9c369930b67ab679218a8e3777339eb2f52"
+      },
+      {
+        "path": "MathlibExt/AlgebraicTopology/ModelCategory/PushoutProductBrown.lean",
+        "sha256": "72a23d90722702e2de542a4c6d43d17b23f70416c18a260ab8770a2937aaa99e"
+      },
+      {
+        "path": "MathlibExt/AlgebraicTopology/ModelCategory/PushoutProductQuillen.lean",
+        "sha256": "7899f55cb06b79e53774fa0a9449fd368e4819b3187cf5ca598b44dfe326f396"
+      },
+      {
+        "path": "MathlibExt/AlgebraicTopology/ModelCategory/QuillenAdjunction.lean",
+        "sha256": "133ceeccb7d8037c6e12cbc62a50b205d137024f31b3f5c9bfb21bac6aa0d5df"
+      },
+      {
+        "path": "MathlibExt/AlgebraicTopology/ModelCategory/QuillenBrown.lean",
+        "sha256": "595f62ea12354939227060a6abcdfab67b47639db55c06f7b0b5d4a4caef519c"
+      },
+      {
+        "path": "MathlibExt/AlgebraicTopology/ModelCategory/ReplacementData.lean",
+        "sha256": "7213767895e976a19a85e7698ce3965eb5cea05f3ddeea1b8f20450d0220cdf7"
+      },
+      {
+        "path": "MathlibExt/AlgebraicTopology/ModelCategory/ReplacementEnrichedHomMap.lean",
+        "sha256": "115094a1291fac81ac107b20e916980db76b36ca48c2ccb284d4a22a8b122da7"
+      },
+      {
+        "path": "MathlibExt/CategoryTheory/Enriched/BivariantHomChange.lean",
+        "sha256": "c044ae7e6e818b0ab11bbd68a9c7d6ad7e5550da55d704933d699d9807421d3d"
+      },
+      {
+        "path": "MathlibExt/CategoryTheory/Enriched/HomFamilyTransport.lean",
+        "sha256": "10a5aafab65a6ef8e2e8afb9e073c03c59855aaf7065a20e0bc228893b64d557"
+      },
+      {
+        "path": "MathlibExt/CategoryTheory/Functor/BifunctorPowers.lean",
+        "sha256": "eca50852d5e3771eafb22b231401f4c00899ba3313635eec310774a2b91e5b4c"
+      },
+      {
+        "path": "MathlibExt/CategoryTheory/Localization/ParametrizedHomExtension.lean",
+        "sha256": "6d76109b68223297c243fa1a2989632ac0284c28f189b75cb9c00d001cf511c5"
+      },
+      {
+        "path": "MathlibExt/CategoryTheory/Monoidal/PushoutProductInitial.lean",
+        "sha256": "0c1711f39681a2b6ed889632be513cd7e61213b90cc262e9cdbe61c0fde9bfa1"
+      },
+      {
+        "path": "MathlibExt/CategoryTheory/Monoidal/TensorPowers.lean",
+        "sha256": "e3c73a27cefe8b6fd4030b49cbd2ab207ff9768acb79c83afac944be12dc552f"
+      },
+      {
+        "path": "MathlibExt/CategoryTheory/MorphismProperty/PushoutProductConditions.lean",
+        "sha256": "575720ff7d8b36dd47eb2d41bce46be0297684f6023b45f8b4a6aac811b4efe4"
+      }
+    ],
+    "lean_version": "4.36.0",
+    "mathlib_commit": "fc4f59e577feb1a4956671bc04ac18aaaf8cd842",
+    "prerequisite_pull_requests": [
+      {
+        "head": "501b9994df57fea616249452efc917a862b9a0eb",
+        "pr": 17705
+      },
+      {
+        "head": "be6c4fe266decc96d04f33e9213498d89b0bee9b",
+        "pr": 17756
+      }
+    ]
+  },
+  "clients": [
+    {
+      "examples": 3,
+      "lines": 89,
+      "path": "MathlibExtTest/AlgebraicTopology/ModelCategory/DerivedTensorSourceClosed.lean",
+      "sha256": "304aacf98aa7d30e9e2cef26192aeb3c11eaf58cffe0450883d87361cf3f0f15"
+    },
+    {
+      "examples": 5,
+      "lines": 99,
+      "path": "MathlibExtTest/AlgebraicTopology/ModelCategory/ProducedClosedEnrichedParameters.lean",
+      "sha256": "099be274b486105577b7d27d661f7bbfe6d01d67587a2552f5cf0e08145b1d37"
+    }
+  ],
+  "earlier_public_closed_sources": {
+    "adaptation": "The original four closed-Hom sources are ported to the canonical public chosen-replacement APIs and independent Q/R data.",
+    "files": [
+      {
+        "path": "MathlibExt/AlgebraicTopology/ModelCategory/DerivedTensorSourceAdjunction.lean",
+        "sha256": "4ef13834376a7a4f7460a591386dfebd3c9e0ddda29f07b151d95885b973c9d7"
+      },
+      {
+        "path": "MathlibExt/AlgebraicTopology/ModelCategory/DerivedTensorSourceAdjunctionSource.lean",
+        "sha256": "bcbd2d088b925abd25538b16c53866ad4fd8c33a838937ad1ebc1b847b4fcf83"
+      },
+      {
+        "path": "MathlibExt/AlgebraicTopology/ModelCategory/DerivedTensorSourceClosedStructure.lean",
+        "sha256": "0c63dece32ed39ac93dc7f7ab958dc8865cb7152d9945bd6f96659fa58c8942b"
+      },
+      {
+        "path": "MathlibExt/AlgebraicTopology/ModelCategory/DerivedTensorSourceHom.lean",
+        "sha256": "4522f6046f4e0f2e23341c9c92a01633b7b743c47e45e72623a2b02d4c8a9489"
+      }
+    ],
+    "head": "10e99f98522b55c3910c4828bb3b9ba5a57a02a7",
+    "pull_request": 14217
+  },
+  "formalization_credit": "Tsutomu Okano and Codex; the canonical public core is reused unchanged.",
+  "mathematical_sources": [
+    {
+      "author": "Mark Hovey",
+      "publication": "Mathematical Surveys and Monographs 63, AMS, 1999",
+      "scope": "Chapters 1 and 4: Quillen derived adjunctions and derived tensor/internal Hom.",
+      "title": "Model Categories"
+    },
+    {
+      "reference": "Mathlib.CategoryTheory.Adjunction.Mates",
+      "scope": "The existing conjugate-mate equations construct the left parameter functor."
+    }
+  ],
+  "preserved_data": {
+    "enriched_replacements": "The independently supplied qc.Q/qc.q and rc.R/rc.r.",
+    "projection": "The scalar unit comparison is the identity. Its tensorator is the actual derived comparison followed by the projection of both original q maps.",
+    "scalar_replacements": "The independently supplied qv.Q/qv.q and rv.R/rv.r.",
+    "source_tensor": "The original TensorCriteria and tensor/cotensor adjunctions and cofibration branches; no target monoidal, closed, enriched, or SM7 structure is supplied."
+  },
+  "schema": "produced-closed-hom-parameters-source-provenance/v1",
+  "scope": "Generic closed and enriched localization APIs. A native PointedCGWH instance still requires its own source model, tensor/cotensor geometry, and SM7 suppliers.",
+  "sources": [
+    {
+      "lines": 214,
+      "path": "MathlibExt/AlgebraicTopology/ModelCategory/DerivedTensorSourceHom.lean",
+      "sha256": "ecbacf8493dbf81f5ebbbf31387d7cb0398b4ecfcbb1a851608c3cf0e49c0947"
+    },
+    {
+      "lines": 296,
+      "path": "MathlibExt/AlgebraicTopology/ModelCategory/DerivedTensorSourceAdjunctionSource.lean",
+      "sha256": "ac40eed61590cb80e90635885593583bdbd3f7667e9f23d17dca00b22f798f99"
+    },
+    {
+      "lines": 143,
+      "path": "MathlibExt/AlgebraicTopology/ModelCategory/DerivedTensorSourceAdjunction.lean",
+      "sha256": "7726bc1e1565454b2c9e8573dbbc15f8f22c303100e2948b6bd97940b8a71669"
+    },
+    {
+      "lines": 143,
+      "path": "MathlibExt/AlgebraicTopology/ModelCategory/DerivedTensorSourceClosedStructure.lean",
+      "sha256": "1599dafe860f2d4d5ef2a31c13835b67ba76ca3e0d1b3e9327781fda07f73b90"
+    },
+    {
+      "lines": 100,
+      "path": "MathlibExt/CategoryTheory/Adjunction/ParametrizedFromRight.lean",
+      "sha256": "4f4311a9956827508366e8be324565a6410af2c68b43d7bbd5909a8db3ff2429"
+    },
+    {
+      "lines": 193,
+      "path": "MathlibExt/AlgebraicTopology/ModelCategory/ChosenEnrichedParameterAdjunction.lean",
+      "sha256": "a07874a4a90ec58f2f4922831a0378915c52c14ec303bc7660b86ba21b27446e"
+    },
+    {
+      "lines": 121,
+      "path": "MathlibExt/AlgebraicTopology/ModelCategory/ChosenEnrichedParametrizedLocalization.lean",
+      "sha256": "33d87c472543524ce9ff9038f485832683de832328fbb1406f43d54f928335f3"
+    },
+    {
+      "lines": 112,
+      "path": "MathlibExt/AlgebraicTopology/ModelCategory/DerivedTensorSourceProjection.lean",
+      "sha256": "3f5444f95b42d3b0ca63220fab49c2d14279d78c3a50c07d1699231e617feade"
+    },
+    {
+      "lines": 76,
+      "path": "MathlibExt/AlgebraicTopology/ModelCategory/ProducedDerivedEnrichedComposition.lean",
+      "sha256": "bd1236610429edd16e6e32e44a132b4d2027e4d96086fe72533a91848cd93995"
+    }
+  ],
+  "validation": {
+    "added_client_lean_lines": 188,
+    "added_lean_lines": 1586,
+    "added_production_lean_lines": 1398,
+    "axiom_union": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "canonical_provider_context_checks": 19,
+    "client_examples": 8,
+    "combined_public_client_checks": 2,
+    "compiler_profile": "Exact SDK36 sources and compatible direct artifact vectors; four shared slots with one slot reserved per narrow invocation.",
+    "full_repository_build": "Delegated to repository CI.",
+    "heap_limit_mib": 8192,
+    "kernel_checking_enabled": true,
+    "new_production_kernel_checks": 9,
+    "public_type_and_axiom_readbacks": 89,
+    "sorry_rejected": true,
+    "threads": 1,
+    "warnings_as_errors": true
+  }
+}
