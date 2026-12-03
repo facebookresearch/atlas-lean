@@ -190,7 +190,8 @@ example : ε.app K ≫ e.hom.app K = G.map (ι.app K) ∧ ε.app K ≠ 0 := by
     calc
       _ = G.map (ι.app K) ≫ inv (G.map (ι.app K)) := (IsIso.hom_inv_id _).symm
       _ = 0 :=
-        (congrArg (fun z => z ≫ inv (G.map (ι.app K))) hmap).trans (zero_comp _)
+        (congrArg (fun z => z ≫ inv (G.map (ι.app K))) hmap).trans
+          (zero_comp (f := inv (G.map (ι.app K))))
   exact sections_nonzero ((IsZero.iff_id_eq_zero _).2 hid)
 
 /-- The comparison also retains the actual nonidentity multiplication map. -/
