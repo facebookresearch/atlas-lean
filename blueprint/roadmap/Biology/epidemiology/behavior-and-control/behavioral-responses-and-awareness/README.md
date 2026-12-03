@@ -20,7 +20,6 @@ Epidemic models in which behaviour responds to the epidemic: behavioural feedbac
 - [Susceptible fraction `h` on the capacity line of the behavioral-feedback SIR model](susceptible-at-capacity.md)
 - [Solution of the controlled behavioral-feedback SIR model](is-controlled-solution.md)
 - [Capacity feedback policy of the behavioral-feedback SIR model](capacity-feedback.md)
-- [Invariant of motion and peak of the behavioral-feedback SIR model](invariant-of-motion-and-peak.md)
 - [Upper end of the domain of the peak map of the behavioral-feedback SIR model](peak-bound.md)
 - [Susceptible fraction on the curve `R = 1` of the behavioral-feedback SIR model](susceptible-at-threshold.md)
 - [Peak map of the behavioral-feedback SIR model](peak-map.md)
