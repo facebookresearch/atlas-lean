@@ -26,6 +26,11 @@ public import Mathlib.RingTheory.IntegralClosure.IntegralRestrict
   finite set `S`, is the image of an arithmetic Frobenius element at a prime `p ∉ S`; so the
   polynomials `det(1 - sT)` of the image have coefficients in any subfield containing those of the
   Frobenius elements.
+
+`ChebotarevFrob` is not proved here. For an open normal subgroup `U` and `g ∈ Gal(ℚ̄/ℚ)`, it
+follows from the Chebotarev density theorem for the finite Galois extension `L/ℚ` cut out by `U`
+(the primes whose Frobenius class in `Gal(ℚ̄/ℚ)/U` contains the image of `g` have positive
+density) and the existence of arithmetic Frobenius elements at the maximal ideals of `ℤ̄`.
 -/
 
 @[expose] public section
@@ -37,13 +42,12 @@ namespace MetaMathlibExt.FrobeniusFillsImage
 -- The absolute Galois group of `ℚ`, with its Krull topology (`DeligneSerre67.GQ` downstream).
 local notation "GQ" => AlgebraicClosure ℚ ≃ₐ[ℚ] AlgebraicClosure ℚ
 
--- The consequence of the Chebotarev density theorem for `ℚ` used here: for an open normal
--- subgroup `U` of `Gal(ℚ̄/ℚ)` (the Galois group of a finite Galois extension `L/ℚ`), a finite set
--- `S` of primes and `g ∈ Gal(ℚ̄/ℚ)`, there are a prime `p ∉ S`, a maximal ideal `𝔭` of `ℤ̄` over
--- `p` and an arithmetic Frobenius element `σ` at `𝔭` with `σ ∈ gU`. It follows from the
--- Chebotarev density theorem for `L/ℚ` (the primes whose Frobenius class contains the image of
--- `g` have positive density) and the existence of arithmetic Frobenius elements at the maximal
--- ideals of `ℤ̄`.
+/-- The consequence of the Chebotarev density theorem for `ℚ` used here, as a proposition: for
+every open normal subgroup `U` of `GQ = Gal(ℚ̄/ℚ)`, with fixed field `L`, so that `GQ/U` is the
+Galois group of the finite extension `L/ℚ`, every finite set `S` of natural numbers and every
+`g ∈ GQ`, there are a prime `p ∉ S`, a maximal ideal `𝔭` of `ℤ̄` (the integral closure of `ℤ` in
+`ℚ̄`) with `𝔭 ∩ ℤ = pℤ`, and an arithmetic Frobenius element `σ` at `𝔭` (`IsArithFrobAt ℤ σ 𝔭`)
+with `σ⁻¹ g ∈ U`, that is `σ ∈ gU`. -/
 def ChebotarevFrob : Prop :=
   ∀ U : Subgroup GQ, IsOpen (U : Set GQ) → U.Normal → ∀ (S : Finset ℕ) (g : GQ),
     ∃ p : ℕ, p.Prime ∧ p ∉ S ∧
