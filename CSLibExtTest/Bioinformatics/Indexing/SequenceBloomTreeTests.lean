@@ -81,7 +81,7 @@ private theorem coin_prob (i : Fin 2) (a : Fin 1) (j : Fin 2) (hji : j < i) :
 -- Every hypothesis of `union_filter_size_and_optimal_hash_count` holds for the coin with
 -- `p = 1 / 2`, and Lemma 1 gives `E|U| = 1 (1 - (1 / 2) ^ 2) / (1 / 2) = 3 / 2`.
 private theorem coin_expected : ∫ ω, (#(kmerUnion (coin ω)) : ℝ) ∂coinP = 3 / 2 := by
-  obtain ⟨-, ⟨h1, h2⟩, -⟩ := union_filter_size_and_optimal_hash_count (P := coinP)
+  obtain ⟨-, ⟨-, h1, h2⟩, -⟩ := union_filter_size_and_optimal_hash_count (P := coinP)
     (p := 1 / 2) (by norm_num) (by norm_num) coin (fun _ _ a b _ => Subsingleton.elim a b)
     (fun _ _ _ _ => MeasurableSet.of_discrete) coin_prob (fun _ _ => iIndep.of_subsingleton)
   rw [h1, h2]
