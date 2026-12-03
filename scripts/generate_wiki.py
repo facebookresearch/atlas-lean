@@ -223,14 +223,18 @@ def chunk(title: str, slug: str, children: list, ranges: bool = True) -> Contain
 def safe_math_markdown(text: str) -> str:
     """Keep TeX comparisons from opening raw-HTML tags inside site cards, plain-text math that
     reads as Markdown link syntax, such as [x^{λ+δ}](a_δ f), from becoming a link, and plain-text
-    math outside formulas and LaTeX environments from reading as markup the site refuses (plain_prose)."""
-
-    out, at = [], 0
-    for span in MATH_OR_ENVIRONMENT.finditer(text):
-        prose = plain_prose(not_a_link(text[at : span.start()]))
-        out += [prose, re.sub(r"<(?=[A-Za-z_\\])", r"\\lt ", span.group())]
-        at = span.end()
-    return "".join(out) + plain_prose(not_a_link(text[at:]))
+    math in prose from reading as markup the site refuses (plain_prose). Code, HTML comments and
+    autolinks are left as they are, and formulas and LaTeX environments to the math renderer
+    (markdown_spans)."""
+    out = []
+    for kind, part in markdown_spans(text):
+        if kind == "prose":
+            out.append(plain_prose(not_a_link(part)))
+        elif kind == "math":
+            out.append(re.sub(r"<(?=[A-Za-z_\\])", r"\\lt ", part))
+        else:
+            out.append(part)
+    return "".join(out)
 
 
 def not_a_link(text: str) -> str:
@@ -242,28 +246,85 @@ def not_a_link(text: str) -> str:
     return LINK_SYNTAX.sub(kept, text)
 
 
-# A code span, which the site shows as typed: its text is left as it is.
-CODE_SPAN = re.compile(r"(`+)(?:(?!\1).)+?\1", re.S)
-# A formula, or a LaTeX environment, which the math renderer reads as display math (\begin{env} ... \end{env}).
-MATH_OR_ENVIRONMENT = re.compile(
-    r"(?s)\\begin\{(?P<env>[A-Za-z]+\*?)\}.*?\\end\{(?P=env)\}|" + MATH_SPAN.pattern.removeprefix("(?s)"))
+# What markdown_spans looks at: a fence at the start of a line, a code span, an HTML comment or an autolink, the
+# start of a LaTeX environment, and a formula.
+_SPAN_START = re.compile(r"(?m)^ {0,3}(?:`{3,}|~{3,})|`|<|\\begin\{|\$|\\\(|\\\[")
+_FENCE = re.compile(r" {0,3}(`{3,}|~{3,})")
+# A code span, an HTML comment and an autolink (to a URL or an address), which the site shows as they are.
+_LITERAL = re.compile(r"(`+)(?:(?!\1).)+?\1|<!--.*?-->|<[A-Za-z][A-Za-z0-9+.-]{1,31}:[^\s<>]*>|<[^\s<>@]+@[^\s<>@]+>",
+                      re.S)
+_BEGIN = re.compile(r"\\begin\{([A-Za-z]+\*?)\}")
+
+
+def markdown_spans(text: str) -> list[tuple[str, str]]:
+    """*text* cut into its parts, each with its kind, in order: "literal" for a fenced code block, a code span, an
+    HTML comment or an autolink, which the site shows as they are; "math" for a formula or a LaTeX environment
+    (\\begin{env} ... \\end{env}, environments of its name nested in it included), which the math renderer reads; and
+    "prose" for the rest. Code is found before the formulas, as Markdown reads it before the math renderer does."""
+    spans, start, at = [], 0, 0
+    while (found := _SPAN_START.search(text, at)) is not None:
+        i, end, kind = found.start(), None, "literal"
+        if (i == 0 or text[i - 1] == "\n") and (fence := _FENCE.match(text, i)):
+            mark = fence.group(1)
+            close = re.compile(r"(?m)^ {0,3}" + re.escape(mark[0]) + "{" + str(len(mark)) + r",}[ \t]*$")
+            line = text.find("\n", i)
+            shut = close.search(text, line + 1) if line >= 0 else None
+            end = shut.end() if shut else len(text)
+        elif literal := _LITERAL.match(text, i):
+            end = literal.end()
+        elif begin := _BEGIN.match(text, i):
+            depth, kind = 0, "math"
+            for tag in re.finditer(r"\\(begin|end)\{" + re.escape(begin.group(1)) + r"\}", text[i:]):
+                depth += 1 if tag.group(1) == "begin" else -1
+                if depth == 0:
+                    end = i + tag.end()
+                    break
+        elif formula := MATH_SPAN.match(text, i):
+            end, kind = formula.end(), "math"
+        if end is None:
+            at = i + 1
+            continue
+        if i > start:
+            spans.append(("prose", text[start:i]))
+        spans.append((kind, text[i:end]))
+        start = at = end
+    if start < len(text):
+        spans.append(("prose", text[start:]))
+    return spans
 
 
 def plain_prose(text: str) -> str:
-    """Docstring prose outside formulas and code spans, kept from reading as markup the site
-    refuses, which would show the whole page as typed: a brace, as in plain-text math such as
-    z•_{rec}x or B_{n+1}, which reads as an attribute list, is escaped, and a `<` before a
-    letter, as in j<a or j>b, which reads as an HTML tag, takes a space after it. Both read the
-    same on the page."""
+    """Docstring prose, outside code, comments, autolinks and formulas (markdown_spans), kept from reading as markup
+    the site refuses, which would show the whole page as typed, or as emphasis it does not mean: a brace, as in
+    plain-text math such as z•_{rec}x or B_{n+1}, which reads as an attribute list, is escaped; a `<` before a
+    letter, as in j<a or j>b, which reads as an HTML tag, takes a space after it; and an underscore that cannot open
+    or close emphasis as prose writes it, as in ∑_{i}X_{i,j}, where it would, is escaped (literal_underscores). They
+    read the same on the page."""
+    return literal_underscores(re.sub(r"<(?=[A-Za-z/!?])", "< ", re.sub(r"(?<!\\)([{}])", r"\\\1", text)))
 
-    def escaped(prose: str) -> str:
-        return re.sub(r"<(?=[A-Za-z/!?])", "< ", re.sub(r"(?<!\\)([{}])", r"\\\1", prose))
 
-    out, at = [], 0
-    for span in CODE_SPAN.finditer(text):
-        out += [escaped(text[at : span.start()]), span.group()]
-        at = span.end()
-    return "".join(out) + escaped(text[at:])
+# Around an underscore that opens emphasis, as prose writes it: a space, the start, or an opening mark before it; and
+# around one that closes it, a space, the end, or a closing mark after it.
+_OPENS_AFTER = set(" \t\n([\"'")
+_CLOSES_BEFORE = set(" \t\n.,;:!?)]\"'")
+
+
+def literal_underscores(text: str) -> str:
+    """*text* with each underscore escaped that is not inside a word (snake_case, E_R) nor where prose opens or
+    closes emphasis (_word_, (_word_).), as math in plain text writes them (∑_{i}, X_\\{i\\}, (XB)_{ij}, z•_X):
+    there Markdown would take it for emphasis and drop it."""
+    out = []
+    for at, char in enumerate(text):
+        if char != "_" or (at and text[at - 1] == "\\"):
+            out.append(char)
+            continue
+        before = text[at - 1] if at else " "
+        after = text[at + 1] if at + 1 < len(text) else " "
+        word_before, word_after = before.isalnum() or before == "_", after.isalnum() or after == "_"
+        kept = (word_before and word_after) or (before in _OPENS_AFTER and word_after) \
+            or (word_before and after in _CLOSES_BEFORE)
+        out.append("_" if kept else "\\_")
+    return "".join(out)
 
 
 # Where something other than code may start: a block comment, a line comment, a string, a character, a raw string.
