@@ -10,7 +10,7 @@ module
 
 import MathlibExt.NumberTheory.GenLeonardoEvenBinomial
 
-/-! # A negative parameter in both generalized Leonardo binomial sums -/
+/-! # Generalized Leonardo binomial sums with signed parameters and shifted indices -/
 
 open MetaMathlibExt
 
@@ -22,3 +22,17 @@ example : (∑ i ∈ Finset.range 3, (Nat.choose 2 i : ℤ) * genLeonardoCompani
     -4 := by
   simpa [genLeonardoCompanion, genLeonardo] using
     (genLeonardo_binomial_sum_two_mul (-2) 1 0).2
+
+-- For k = 1 and r = 1 the fourth binomial row weights the indices 1, 3, 5, 7, 9.
+-- Compute both sums from the sequences, independently of the binomial theorem under test.
+example : (∑ i ∈ Finset.range 5, (Nat.choose 4 i : ℤ) * genLeonardo 1 (2 * i + 1)) = 384 ∧
+    (∑ i ∈ Finset.range 5, (Nat.choose 4 i : ℤ) * genLeonardoCompanion 1 (2 * i + 1)) = 868 := by
+  decide
+
+-- Specializing the theorem to order four keeps the offset arbitrary in both sequences.
+example (r : ℕ) :
+    (∑ i ∈ Finset.range 5, (Nat.choose 4 i : ℤ) * genLeonardo 1 (2 * i + r)) =
+        25 * genLeonardo 1 (4 + r) + 9 ∧
+    (∑ i ∈ Finset.range 5, (Nat.choose 4 i : ℤ) * genLeonardoCompanion 1 (2 * i + r)) =
+        25 * genLeonardoCompanion 1 (4 + r) + 18 := by
+  exact genLeonardo_binomial_sum_two_mul 1 2 r
