@@ -10,11 +10,11 @@ module
 
 public import Mathlib.Algebra.BigOperators.Group.Finset.Basic
 public import Mathlib.Analysis.SpecialFunctions.Complex.Circle
+public import Mathlib.Combinatorics.Enumerative.Composition
 public import Mathlib.Data.Fin.Tuple.NatAntidiagonal
 public import Mathlib.Order.Interval.Finset.Nat
 import Mathlib.Algebra.BigOperators.Field
 import Mathlib.Basic.Complex.BigOperators
-import Mathlib.Combinatorics.Enumerative.Composition
 import Mathlib.Data.Finset.Powerset
 import Mathlib.RingTheory.RootsOfUnity.Complex
 
@@ -264,8 +264,12 @@ public theorem circularCompositionCountMod_univ_one (n : ℕ) :
 private def compositionCuts (n : ℕ) : Composition (n + 1) ≃ Finset (Fin n) :=
   (compositionEquiv (n + 1)).trans (compositionAsSetEquiv (n + 1))
 
-private theorem compositionCuts_length (n : ℕ) (s : Finset (Fin n)) :
-    ((compositionCuts n).symm s).length = s.card + 1 := by
+/-- **Length from internal composition cuts.** Under Mathlib's cut-set equivalence, a set `s`
+of shifted internal cuts of a composition of `n + 1` gives a composition of length `s.card + 1`.
+-/
+public theorem compositionCuts_length (n : ℕ) (s : Finset (Fin n)) :
+    (((compositionEquiv (n + 1)).trans (compositionAsSetEquiv (n + 1))).symm s).length =
+      s.card + 1 := by
   let e : Fin n ↪ Fin (n + 2) := (Fin.succEmb n).trans Fin.castSuccEmb
   let c := (compositionAsSetEquiv (n + 1)).symm s
   change c.toComposition.length = _
@@ -307,8 +311,9 @@ private theorem card_circularCutSets_with_last (m q n : ℕ) :
     exact (Nat.ne_of_lt i.isLt) hi
   have hcard (c : Composition (n + 1)) : (toCuts c).card = c.length := by
     change (insert n ((e c).map Fin.valEmbedding)).card = _
-    rw [Finset.card_insert_of_notMem (notLast (e c)), Finset.card_map,
-      ← compositionCuts_length n (e c), e.symm_apply_apply]
+    have hlen : (e.symm (e c)).length = (e c).card + 1 := compositionCuts_length n (e c)
+    rw [e.symm_apply_apply] at hlen
+    rw [Finset.card_insert_of_notMem (notLast (e c)), Finset.card_map, hlen]
   symm
   refine Finset.card_bij (fun c _ => toCuts c) ?_ ?_ ?_
   · intro c hc
@@ -505,7 +510,8 @@ public theorem compositionCountMod_univ_succ_eq_sum_choose {m q : ℕ} (hq : q <
       refine card_bijective (compositionCuts r).symm (compositionCuts r).symm.bijective ?_
       intro s
       have hs : s.card ≤ r := by simpa using card_le_univ s
-      simp [cuts, sizes, hs, compositionCuts_length]
+      have hlen : ((compositionCuts r).symm s).length = s.card + 1 := compositionCuts_length r s
+      simp [cuts, sizes, hs, hlen]
     _ = ∑ j ∈ sizes, (cuts.filter (fun s => s.card = j)).card :=
       (sum_card_fiberwise_eq_card_filter cuts sizes card).symm
     _ = _ := by
