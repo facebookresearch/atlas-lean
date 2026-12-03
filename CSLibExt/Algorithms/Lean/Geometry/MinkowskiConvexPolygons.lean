@@ -19,8 +19,10 @@ public import Mathlib.Topology.Instances.Real.Lemmas
 
 A supporting edge can consist entirely of maximizers of a fixed linear functional, not just
 its two vertices. The identity for these maximizing sets is `ContinuousLinearMap.toExposed_add`.
-The boundary of the sum is specified by merging the directed edge vectors of the two polygons
-in angular order, adding the two vectors when they point along the same ray.
+For the strictly convex real polygons considered here, the boundary of the sum is specified by
+merging the directed edge vectors in angular order and adding pairs on the same directed ray.
+The generic predicates below also accept a field with an independent linear order; the geometric
+interpretation requires compatibility with the field operations.
 
 ## Reference
 
@@ -37,8 +39,9 @@ namespace Cslib.Algorithms.Lean.Geometry.MinkowskiPolygons
 
 variable {𝕜 : Type*} [Field 𝕜] [LinearOrder 𝕜] {n : ℕ}
 
-/-- A strictly convex cyclic boundary, oriented so that the other vertices lie to the left.
-One negative `direction` suffices to choose the counterclockwise alternative in `IsCyclicConvex`. -/
+/-- A cyclically convex boundary for which some `direction` is negative. When the order is
+compatible with the field operations, this selects the strictly convex orientation in which the
+other vertices lie to the left of each directed edge. -/
 def Counterclockwise (p : TangentPolygon 𝕜 n) : Prop :=
   p.IsCyclicConvex ∧ ∃ i j : Fin n, direction p[i] p[finRotate n i] p[j] < 0
 
@@ -50,23 +53,28 @@ def carrier (p : TangentPolygon ℝ n) : Set (ℝ × ℝ) :=
 def edgeVectors (p : TangentPolygon 𝕜 n) : List (𝕜 × 𝕜) :=
   List.ofFn fun i : Fin n ↦ p[finRotate n i] - p[i]
 
-/-- The half of the circle that starts at the positive horizontal ray and excludes the negative
-horizontal ray. This predicate is false at the zero vector. -/
+/-- The second coordinate is positive, or it is zero and the first is positive. For real vectors
+with the usual order this selects the half of the directions starting at the positive horizontal
+ray and excluding the negative horizontal ray. It is false at the zero vector. -/
 def upper (v : 𝕜 × 𝕜) : Prop := 0 < v.2 ∨ v.2 = 0 ∧ 0 < v.1
 
-/-- Strict polar angle order on nonzero vectors, starting at the positive horizontal ray.
-Within each half of the circle the sign of the determinant compares the two angles.
-At zero, `Earlier a 0` holds exactly when `upper a`, and `Earlier 0 b` is false. -/
+/-- Put `upper` vectors first; when the two vectors have the same `upper` status, use a positive
+determinant. On nonzero vectors with the usual real field and order, this compares polar angles
+measured from the positive horizontal ray. With an order incompatible with the field operations,
+the comparison need not be asymmetric. At zero, `Earlier a 0` holds exactly when `upper a`, and
+`Earlier 0 b` is false. -/
 def Earlier (a b : 𝕜 × 𝕜) : Prop :=
   (upper a ∧ ¬ upper b) ∨ ((upper a ↔ upper b) ∧ 0 < cross a b)
 
-/-- Two nonzero edges are co-directed when the second is a positive multiple of the first. -/
+/-- The first vector is nonzero and the second is a positive scalar multiple of it in the supplied
+order. With the usual real field and order, this means the two vectors lie on the same directed
+ray. -/
 def CoDirected (a b : 𝕜 × 𝕜) : Prop :=
   a ≠ 0 ∧ ∃ r : 𝕜, 0 < r ∧ b = r • a
 
-/-- Merge two edge lists by comparing just their heads: take the earlier one, or add and consume
-both when they are co-directed. When one input ends, copy the other. The relation does not itself
-check that the whole inputs are sorted or nonzero. -/
+/-- Merge two edge lists by comparing just their heads: take a head admitted by `Earlier`, or add
+and consume both when `CoDirected` holds. When one input ends, copy the other. The relation does
+not itself check that the whole inputs are sorted or nonzero. -/
 inductive Merges : List (𝕜 × 𝕜) → List (𝕜 × 𝕜) → List (𝕜 × 𝕜) → Prop
   | leftDone (bs : List (𝕜 × 𝕜)) : Merges [] bs bs
   | rightDone (as : List (𝕜 × 𝕜)) : Merges as [] as
@@ -82,8 +90,10 @@ theorem Merges.length_le {as bs cs : List (𝕜 × 𝕜)} (h : Merges as bs cs) 
     cs.length ≤ as.length + bs.length := by
   induction h <;> simp only [List.length_nil, List.length_cons] at * <;> omega
 
-/-- Rotate the boundary lists to the common angular cut, merge them there, and allow an arbitrary
-starting vertex in the cyclic output. Each input has at most one edge of any directed angle. -/
+/-- Up to cyclic rotation of each input and the output, both inputs are pairwise `Earlier`, and
+`Merges` relates them to the output. For nonzero real edges with the usual order, this requires
+strictly increasing polar angles in each rotated input, measured from the positive horizontal
+ray. -/
 def CyclicEdgeMerge (as bs cs : List (𝕜 × 𝕜)) : Prop :=
   ∃ ar br cr : List (𝕜 × 𝕜),
     ar.IsRotated as ∧ br.IsRotated bs ∧ cr.IsRotated cs ∧
