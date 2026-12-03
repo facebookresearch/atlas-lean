@@ -74,6 +74,7 @@ open Cslib.Algorithms.Lean WeierstrassCurve WeierstrassCurve.Affine
 
 -- The numbers of field multiplications (`mul`), squarings (`sq`) and divisions (`div`) that a
 -- computation performs, added up field by field.
+@[ext]
 structure FieldOpCount where
   mul : ℕ
   sq : ℕ
@@ -85,6 +86,17 @@ instance : Zero FieldOpCount :=
 
 instance : Add FieldOpCount :=
   ⟨fun c d ↦ ⟨c.mul + d.mul, c.sq + d.sq, c.div + d.div⟩⟩
+
+instance : SMul ℕ FieldOpCount :=
+  ⟨fun n c ↦ ⟨n * c.mul, n * c.sq, n * c.div⟩⟩
+
+-- Counts add up as triples of natural numbers do.
+instance : AddCommMonoid FieldOpCount :=
+  Function.Injective.addCommMonoid (fun c ↦ (c.mul, c.sq, c.div))
+    (fun c d h ↦ by
+      simp only [Prod.mk.injEq] at h
+      exact FieldOpCount.ext h.1 h.2.1 h.2.2)
+    rfl (fun _ _ ↦ rfl) fun _ _ ↦ rfl
 
 variable {F : Type*} [Field F]
 
