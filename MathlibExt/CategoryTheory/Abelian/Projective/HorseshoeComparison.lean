@@ -868,7 +868,6 @@ private theorem horseshoeComparisonCross_comp_leftAugmentation
         P₃.complex.d 1 0 ≫
           horseshoeComparisonRightAugmentationSource (H := H) (sH := sH) = 0 := by
   let π₂ : H.middle.complex.X 0 ⟶ S.X₂ := H.middle.π.f 0
-  have hπ := H.middle.π.comm 1 0
   have hzero : H.middle.complex.d 1 0 ≫
       π₂ = 0 := by
     exact H.middle.complex_d_comp_π_f_zero
