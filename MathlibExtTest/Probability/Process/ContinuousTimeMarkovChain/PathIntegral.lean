@@ -65,6 +65,23 @@ private theorem before_jump {a t : ℝ} (ht : 0 ≤ t) (hta : t < a) (j : Fin 1)
     rfl
   simp [occupationIntegral, intervalIntegral.integral_congr_Ioo_of_le ht h]
 
+-- The sharp coordinate bounds include both endpoints: a clock at zero spends the whole
+-- interval at −1, and a clock beyond the interval spends it at +1.
+private theorem signed_bounds (a : ℝ) :
+    let L := fun b ↦ occupationIntegral jump speed 2 b (0 : Fin 1)
+    (-2 ≤ L a ∧ L a ≤ 2) ∧ L 0 = -2 ∧ L 3 = 2 := by
+  intro L
+  have bounds := occupationIntegral_bounds measurable_jump speed
+    (m := fun _ ↦ -1) (M := fun _ ↦ 1)
+    (fun i j ↦ by unfold speed; split <;> norm_num)
+    (fun i j ↦ by unfold speed; split <;> norm_num)
+    (t := 2) (by norm_num) a (0 : Fin 1)
+  refine ⟨by simpa [L] using bounds, ?_, ?_⟩
+  · change occupationIntegral jump speed 2 0 0 = -2
+    rw [after_jump (by norm_num) (by norm_num)]
+    norm_num
+  · exact before_jump (by norm_num) (by norm_num) 0
+
 -- Inside the moving fronts only paths which have jumped contribute. Reversing either
 -- velocity, forgetting the endpoint, or reversing the orthant changes these answers.
 private theorem interiorCDF {t x : ℝ} (ht : 0 ≤ t) (hl : -t < x) (hu : x < t) :
@@ -159,7 +176,7 @@ private theorem incoming_flow : HasDerivAt
 
 -- Non-vacuity of the process hypotheses. On the one-point sample space a constant path has
 -- the identity transition function and a conservative zero generator, including on unused rows.
-private theorem absorbing_chain (i : Fin 2) : IsJumpChain (Measure.dirac ())
+private theorem absorbing_chain (i : Fin 2) : IsRegularMarkovJumpProcess (Measure.dirac ())
     (fun _ (_ : Unit) ↦ i) (fun _ ↦ (0 : Matrix (Fin 2) (Fin 2) ℝ)) := by
   refine ⟨measurable_const, ae_of_all _ (fun _ ↦ continuous_const.isCadlag),
     fun _ ↦ ⟨by simp, by simp⟩, fun _ _ ↦ continuous_const, ⟨0, by simp⟩,
@@ -195,7 +212,7 @@ private theorem front_at_zero :
 -- occupied state can lie strictly inside the region cut out by the global maximum.
 private theorem unreachable_maximum :
     let X := fun _ : ℝ≥0 ↦ fun _ : Unit ↦ (1 : Fin 2)
-    IsJumpChain (Measure.dirac ()) X (fun _ ↦ 0) ∧
+    IsRegularMarkovJumpProcess (Measure.dirac ()) X (fun _ ↦ 0) ∧
     (∀ᵐ ω ∂Measure.dirac (), Antitone (fun t ↦ speed (X t ω))) ∧
     ¬ContinuousAt (fun x : ℝ ↦ jointCDF (Measure.dirac ()) X speed (1, fun _ ↦ x) 1) (-1) := by
   intro X
@@ -330,7 +347,8 @@ private theorem integrated_hazard (s t : ℝ) :
     (∫ r in s..t, Real.exp (s - r)) = 1 - Real.exp (s - t) := by
   simp
 
-private theorem exponential_jump_chain : IsJumpChain (expMeasure 1) jump (fun _ ↦ rate) := by
+private theorem exponential_jump_chain :
+    IsRegularMarkovJumpProcess (expMeasure 1) jump (fun _ ↦ rate) := by
   refine ⟨measurable_jump, ae_of_all _ jump_cadlag, ?_, fun _ _ ↦ continuous_const,
     ⟨1, ?_⟩, ?_, ⟨transition, ?_, markov_law, ?_, ?_⟩⟩
   · intro t
@@ -365,7 +383,7 @@ private theorem exponential_jump_chain : IsJumpChain (expMeasure 1) jump (fun _ 
 -- same incoming row product as the transport equation. The spatial derivative vanishes
 -- above the upper front, so the full transport residual there is just the time derivative.
 private theorem one_way_transport :
-    IsJumpChain (expMeasure 1) jump (fun _ ↦ rate) ∧
+    IsRegularMarkovJumpProcess (expMeasure 1) jump (fun _ ↦ rate) ∧
     HasDerivAt (fun t ↦ jointCDF (expMeasure 1) jump speed (t, fun _ ↦ 2) 1)
       (jointRateFlow (expMeasure 1) jump speed (fun _ ↦ rate) (1, fun _ ↦ 2) 1) 1 ∧
     HasDerivAt (fun x : ℝ ↦ jointCDF (expMeasure 1) jump speed (1, fun _ ↦ x) 1) 0 2 ∧
