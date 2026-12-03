@@ -9,6 +9,7 @@ module
 
 public import MathlibExt.CategoryTheory.Monad.EilenbergMooreBaseChange
 public import Mathlib.CategoryTheory.Bicategory.FunctorBicategory.Lax
+public import Mathlib.CategoryTheory.Bicategory.Adjunction.Cat
 public import Mathlib.CategoryTheory.Bicategory.Functor.LocallyDiscrete
 public import Mathlib.CategoryTheory.Comma.Over.Pullback
 
@@ -22,7 +23,9 @@ Eilenberg–Moore algebras. Algebra semantics is a pseudofunctor to `Cat` whose 
 and composition constraints have identity carrier components. An indexed doctrine is a
 pseudofunctor into this bicategory whose evaluated comparisons are invertible; its slice
 form specifies fiber equivalences with `Over X` and identifies conjugated substitution with
-`Over.pullback`. No infinity-categorical or geometric coherence is asserted.
+`Over.pullback`. A doctrinal adjunction is a native adjunction in this bicategory, and
+algebra semantics carries it to an adjunction of algebra categories. No
+infinity-categorical or geometric coherence is asserted.
 -/
 
 @[expose] public section
@@ -342,6 +345,20 @@ def semantics : Pseudofunctor Object.{v, u} Cat.{v, max v u} where
     change 𝟙 _ = 𝟙 _ ≫ 𝟙 _ ≫ 𝟙 _
     simp
 
+
+/-- A doctrinal adjunction is a native adjunction between monadic doctrine arrows.
+Its algebra semantics is the adjunction `lift f ⊣ lift g` obtained by applying the semantic
+pseudofunctor to the native unit, counit, and triangle identities. -/
+abbrev DoctrinalAdjunction {X Y : Object.{v, u}} (f : OneCell X Y) (g : OneCell Y X) :=
+  Bicategory.Adjunction f g
+
+/-- Algebra semantics carries a native doctrinal adjunction to an adjunction of algebra
+transport functors. Its unit and counit are respectively
+`semantics.mapId.inv ≫ semantics.map₂ unit ≫ semantics.mapComp.hom` and
+`semantics.mapComp.inv ≫ semantics.map₂ counit ≫ semantics.mapId.hom`, evaluated in `Cat`. -/
+def DoctrinalAdjunction.lift {X Y : Object.{v, u}} {f : OneCell X Y} {g : OneCell Y X}
+    (A : DoctrinalAdjunction f g) : OneCell.lift f ⊣ OneCell.lift g :=
+  CategoryTheory.Adjunction.ofCat (semantics.mapAdjunction A)
 
 /-- A pseudofunctor from a bicategory `B` to the monadic doctrine such that, for every
 1-morphism `f`, the evaluated comparison `F ⋙ S ⟶ T ⋙ F` of `toPseudofunctor.map f`

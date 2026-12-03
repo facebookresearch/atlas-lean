@@ -251,4 +251,17 @@ example {C : Type u₁} [Category.{v₁} C] [Limits.HasPullbacks C] (D : SliceIn
         (D.reindexIso f).hom.app ((D.fiberEquivalence Y).functor.obj A) := by
   simp [SliceIndexedDoctrine.reindexCarrierIso]
 
+
+-- The lifted doctrinal adjunction's unit is the evaluated semantic unit.
+example {X Y : Object.{v₁, u₁}} {f : OneCell X Y} {g : OneCell Y X}
+    (A : DoctrinalAdjunction f g) (B : X.monad.Algebra) :
+    (A.lift.unit.app B).f =
+      (((semantics.mapId X).inv ≫ semantics.map₂ A.unit ≫
+        (semantics.mapComp f g).hom).toNatTrans.app B).f := rfl
+
+-- The identity native adjunction lifts to an adjunction on algebra categories.
+example (X : Object.{v₁, u₁}) :
+    OneCell.lift (𝟙 X) ⊣ OneCell.lift (𝟙 X) :=
+  DoctrinalAdjunction.lift (Bicategory.Adjunction.id X)
+
 end CategoryTheory.Monad.EMDoctrine
