@@ -1,8 +1,12 @@
 # The ideal-cache model
 
-The $(Z, L)$ ideal-cache model is a computer with a two-level memory hierarchy: a cache of $Z$ words and an arbitrarily large main memory, with words of a constant size. The cache is partitioned into cache lines of $L$ consecutive words, which are always moved together between cache and main memory. The processor can reference only words that reside in the cache: if the referenced word belongs to a line already in the cache, a *cache hit* occurs; otherwise a *cache miss* occurs and the line is fetched into the cache. The cache is fully associative, so a line can be stored anywhere in it, and when the cache is full it evicts the line whose next access is furthest in the future (the optimal offline replacement strategy).
+Let $Z$ and $L$ be natural numbers with $0 < L \le Z$. The $(Z, L)$ ideal cache has a budget of $Z$ words and lines of $L$ consecutive words: word addresses are natural numbers, so main memory has no size bound, and the word at address $a$ lies in the line $\lfloor a/L \rfloor$. The cache is fully associative, holds at most $\lfloor Z/L \rfloor$ lines (at least one, as $L \le Z$) and starts empty. It serves a finite sequence of word accesses $a_1, \dots, a_m$ as the line requests $\lfloor a_1/L \rfloor, \dots, \lfloor a_m/L \rfloor$, in this order. A request for a line in the cache is a *hit*, and the cache does not change. Otherwise it is a *miss*, and the line is brought into the cache: if the cache holds fewer than $\lfloor Z/L \rfloor$ lines, no line leaves it; otherwise the resident line whose next request comes furthest in the future is evicted, where a line never requested again counts as infinitely far and, among several such lines, the one brought in most recently is evicted. The *miss count* $Q(a_1, \dots, a_m; Z, L)$ of the access sequence is its number of misses.
 
-An algorithm with an input of size $n$ is measured by its *work* $W(n)$, its running time in a RAM model, and by its *cache complexity* $Q(n; Z, L)$, the number of cache misses it incurs. The cache is *tall* if $Z = \Omega(L^2)$. An algorithm is *cache aware* if it contains parameters, set at compile time or at run time, that can be tuned to optimize its cache complexity for a particular cache size and line length; otherwise it is *cache oblivious*.
+## Remarks
+
+By [Cache Misses le](cache-misses-le.md), no legal way of serving the same line requests from an empty cache with room for $\lfloor Z/L \rfloor$ lines has fewer misses, which is why the source calls this replacement strategy optimal.
+
+Algorithms are measured on this cache by their work $W(n)$ and their cache complexity $Q(n; Z, L)$, and are called cache aware or cache oblivious; these notions and the tall-cache assumption $Z = \Omega(L^2)$ are defined in [Cache complexity and cache-oblivious algorithms](cache-complexity-and-cache-oblivious-algorithms.md).
 
 ## Sources
 

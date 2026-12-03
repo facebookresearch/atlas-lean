@@ -26,7 +26,7 @@ mutation-selection interpretation of that function. It is the same
 with towards parameter $v$ and away parameter $u$.
 
 With positive fixed fitnesses $w$, write $S_w$ for the
-[selection map](../natural-selection-fisher-s-theorem-and-the-price/select.md).
+[selection map](../selection-theorems-and-social-evolution/natural-selection-fisher-s-theorem-and-the-price/select.md).
 Selection then mutation is $M_Q\circ S_w$; mutation then selection is
 $S_w\circ M_Q$. They need not commute. For counted-type frequency $1/2$,
 fitnesses $(2,1)$, $u=1/2$ and $v=0$, the two resulting frequencies are
@@ -37,7 +37,7 @@ constant fitness across types.
 
 - [Linear-step function](lin-step.md)
 - [Two-way mutated frequency](../diffusion-theory/wright-fisher-diffusion-with-mutation/mutated-freq.md)
-- [Selection map](../natural-selection-fisher-s-theorem-and-the-price/select.md)
+- [Selection map](../selection-theorems-and-social-evolution/natural-selection-fisher-s-theorem-and-the-price/select.md)
 
 ## Background
 

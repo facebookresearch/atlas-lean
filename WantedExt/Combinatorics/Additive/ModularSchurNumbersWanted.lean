@@ -17,6 +17,8 @@ public import MathlibExt.Combinatorics.Additive.SingletonSumFreeMod
 public import MathlibExt.Combinatorics.Additive.ModularSchurNumberPrime
 public import MathlibExt.Combinatorics.Additive.ModularSchurNumberTwo
 public import MathlibExt.Combinatorics.Additive.ModularSchurNumberPrimePowerLowerBound
+public import MathlibExt.Combinatorics.Additive.ModularSchurNumberThree
+public import MathlibExt.Combinatorics.Additive.ModularSchurNumberFour
 
 /-!
 # Wanted results on modular Schur numbers
@@ -42,34 +44,6 @@ public theorem_wanted modularSchurNumber_lt_of_modEq (m k l a : ℕ) (hk : 0 < k
 
 
 
-/-- **Modular Schur numbers modulo 3.** Let $k$ and $l$ be positive integers and let $S_3(k, l)$
-be the generalized Schur number modulo $3$. If $l \equiv 1 \pmod 3$, then $S_3(k, l) = 0$.
-Otherwise $S_3(1, l) = 1$, and $S_3(k, l) = 2$ for every $k \ge 2$.
-
-The paper quotes this result from Chappelon, Revuelta Marchena, and Sanz Domínguez,
-*Modular Schur numbers* (2013).
-
-Source: Jourdan D'orville, Kai An Sim, Kok Bin Wong, and Chee Kit Ho, *Modular
-Generalizations of Schur Numbers*, INTEGERS 25 (2025), Article A62, Theorem 2
-(`integers-2025-A62-thm-2`). -/
-public theorem_wanted modularSchurNumber_three (k l : ℕ) (hk : 0 < k) (hl : 0 < l) :
-    (l ≡ 1 [MOD 3] → modularSchurNumber 3 k l = 0) ∧
-      (¬ l ≡ 1 [MOD 3] →
-        (k = 1 → modularSchurNumber 3 k l = 1) ∧ (2 ≤ k → modularSchurNumber 3 k l = 2))
-
-/-- **Modular Schur numbers modulo 4.** Let $k$ and $l$ be positive integers and let $S_4(k, l)$
-be the generalized Schur number modulo $4$. If $l \equiv 1 \pmod 4$, then $S_4(k, l) = 0$.
-Otherwise, if $k = 1$, or if $k \ge 2$ and $l \equiv 3 \pmod 4$, then $S_4(k, l) = 1$; and if
-$k \ge 2$ and $l \equiv 0$ or $2 \pmod 4$, then $S_4(k, l) = 3$.
-
-Source: Jourdan D'orville, Kai An Sim, Kok Bin Wong, and Chee Kit Ho, *Modular
-Generalizations of Schur Numbers*, INTEGERS 25 (2025), Article A62, Theorem 6
-(`integers-2025-A62-thm-6`). -/
-public theorem_wanted modularSchurNumber_four (k l : ℕ) (hk : 0 < k) (hl : 0 < l) :
-    (l ≡ 1 [MOD 4] → modularSchurNumber 4 k l = 0) ∧
-      (¬ l ≡ 1 [MOD 4] →
-        ((k = 1 ∨ (2 ≤ k ∧ l ≡ 3 [MOD 4])) → modularSchurNumber 4 k l = 1) ∧
-        ((2 ≤ k ∧ (l ≡ 0 [MOD 4] ∨ l ≡ 2 [MOD 4])) → modularSchurNumber 4 k l = 3))
 
 /-- **Modular Schur numbers modulo 6.** Let $k$ and $l$ be positive integers and let $S_6(k, l)$
 be the generalized Schur number modulo $6$. If $l \equiv 1 \pmod 6$, then $S_6(k, l) = 0$.
