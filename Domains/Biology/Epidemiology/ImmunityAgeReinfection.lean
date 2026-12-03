@@ -40,32 +40,34 @@ susceptible individuals, and reinfection rate `β_r(τ) λ` of immune individual
 `τ`, where `β_r(τ) = β̄ β_{r0}(τ)` with `β_{r0}` increasing (immunity wanes) with values in
 `(0, 1]`. The scale `β̄` of reinfection is the bifurcation parameter, written `βbar` below.
 
-The disease-free equilibrium is `P₀ = (Λ / (α + u), 0, 0, 0, α Λ / (α + u) e^{-u τ})`, and, with
-`N₀ = S⁰ + ∫₀^∞ r⁰`,
+Their disease-free equilibrium is `P₀ = (Λ / (α + u), 0, 0, 0, α Λ / (α + u) e^{-u τ})`, and,
+with `N₀ = S⁰ + ∫₀^∞ r⁰`, their basic reproduction number is (§1)
 
   `R₀ = (β_s S⁰ + ∫₀^∞ β_r(τ) r⁰(τ) dτ) K / ((σ + u) N₀)`,
   `K = θ + (1 - ρ) σ ε / (γ_A + u) + ρ σ / (γ_I + μ + u)`.
 
-`R₀ = 1` at `β̄ = β̄* = ((σ + u) (α + u) / (u K) - β_s) / (α J)`, `J = ∫₀^∞ β_{r0}(τ) e^{-u τ} dτ`.
-The source's Theorem 1.1 says that at `R₀ = 1` the disease-free equilibrium undergoes a
-transcritical bifurcation, backward if the coefficient `a` of eq. (3), with its misprint corrected
-(`bifurcationCoefficient`), is positive and forward if it is negative.
+Under the source's hypotheses, `R₀ = 1` exactly at
+`β̄ = β̄* = ((σ + u) (α + u) / (u K) - β_s) / (α J)`, `J = ∫₀^∞ β_{r0}(τ) e^{-u τ} dτ`
+(`reproductionNumber_eq_one_iff`). The source's Theorem 1.1 says that at `R₀ = 1` the
+disease-free equilibrium undergoes a transcritical bifurcation, backward if the coefficient `a` of
+eq. (3), with its misprint corrected (`bifurcationCoefficient`), is positive and forward if it is
+negative.
 
 ## Conventions
 
 A state's immune density `r` is a function on `ℝ`; only its values on `[0, ∞)` enter the model.
 An equilibrium solves the stationary equations: the right-hand sides above vanish, and `r` is an
 integrable solution of `∂_τ r = -(β̄ β_{r0}(τ) λ + u) r` with `r(0) = α S + γ_A A + γ_I I`,
-written in integral form. The distance between states is the extended distance of
-`ℝ⁴ × L¹(0, ∞)`, the source's state space, with Mathlib's `L¹` seminorm `eLpNorm · 1` on `(0, ∞)`
-for the densities. With Lean's `x / 0 = 0`, `λ = 0` for a state with `N = 0`. Each result states
+written in integral form. The distance between states is that of `ℝ⁴ × L¹(0, ∞)`, the source's
+state space, with values in `[0, ∞]` and Mathlib's `L¹` seminorm `eLpNorm · 1` on `(0, ∞)` for
+the densities. With Lean's `x / 0 = 0`, `λ = 0` for a state with `N = 0`. Each result states
 the hypotheses its proof needs, mostly the source's standing hypotheses `Params.Admissible`.
 
 ## Main definitions
 
 * `Params`, `Params.Admissible`: the parameters and the source's hypotheses on them.
 * `State`, `State.total`, `State.l1Dist`, `State.Nonneg`: states, their total population, the
-  extended distance of `ℝ⁴ × L¹(0, ∞)` and nonnegativity.
+  distance of `ℝ⁴ × L¹(0, ∞)`, with values in `[0, ∞]`, and nonnegativity.
 * `infectiousFraction`, `IsEquilibrium`: the weighted infectious fraction `λ` and the equilibria.
 * `diseaseFreeEquilibrium`, `infectivity`, `reinfectionIntegral`, `reproductionNumber`,
   `criticalBeta`: `P₀`, `K`, `J`, `R₀` and `β̄*`.
@@ -75,6 +77,9 @@ the hypotheses its proof needs, mostly the source's standing hypotheses `Params.
 
 ## Main results
 
+* `State.l1Dist_eq_ofReal`, `State.l1Dist_eq_top_iff`: for densities integrable on `(0, ∞)` the
+  distance is `|S - S'| + |E - E'| + |A - A'| + |I - I'| + ∫₀^∞ |r - r'|`, and it is `∞` exactly
+  when `r - r'` is not integrable on `(0, ∞)`.
 * `isEquilibrium_diseaseFreeEquilibrium`: `P₀` is an equilibrium for every `β̄`.
 * `diseaseFreeEquilibrium_total`: `N₀ = Λ / u`.
 * `reproductionNumber_eq`, `reproductionNumber_eq_one_add`: `R₀ = u K (β_s + α β̄ J) / ((σ + u)
@@ -137,9 +142,9 @@ structure Params where
   βr0 : ℝ → ℝ
 
 /-- **Immunity-age reinfection model: admissible parameters.** The source's standing hypotheses
-on the parameters: `Λ, α, u, μ, σ, γ_A, γ_I, β_s > 0`, a proportion `0 < ρ ≤ 1`,
-`θ, ε ∈ (0, 1]`, and a profile `β_{r0}` with values in `(0, 1]` on `[0, ∞)` that is increasing
-there.
+on the parameters: `Λ, α, u, μ, σ, γ_A, γ_I, β_s > 0`, `θ, ε ∈ (0, 1]`, a profile `β_{r0}` with
+values in `(0, 1]` on `[0, ∞)` that is increasing there, and `0 < ρ ≤ 1`, as the source's
+`ρ > 0` is a proportion.
 
 Source: S. Jing, L. Xue and J. Yang, *Backward bifurcation arising from decline of immunity
 against emerging infectious diseases*, Applied Mathematics Letters 158 (2024), 109241 (preprint
@@ -194,12 +199,10 @@ arXiv:2406.01957), §1, after eq. (2). -/
 noncomputable def total (x : State) : ℝ :=
   x.S + x.E + x.A + x.I + ∫ τ in Ioi 0, x.r τ
 
-/-- **Immunity-age reinfection model: distance between states.** The extended distance
-`|S - S'| + |E - E'| + |A - A'| + |I - I'| + ‖r - r'‖` of two states in `ℝ⁴ × L¹(0, ∞)`, the
-state space of the model, where `‖r - r'‖` is Mathlib's `L¹` seminorm `eLpNorm (r - r') 1` on
-`(0, ∞)`. For densities integrable on `(0, ∞)` it is
-`|S - S'| + |E - E'| + |A - A'| + |I - I'| + ∫₀^∞ |r(τ) - r'(τ)| dτ` (`l1Dist_eq_ofReal`), and it
-is `∞` exactly when `r - r'` is not integrable on `(0, ∞)` (`l1Dist_eq_top_iff`).
+/-- **Immunity-age reinfection model: distance between states.** The distance
+`|S - S'| + |E - E'| + |A - A'| + |I - I'| + ‖r - r'‖` of two states, with values in `[0, ∞]`,
+where `‖r - r'‖ = eLpNorm (r - r') 1` is Mathlib's `L¹` seminorm, on `(0, ∞)`, of the difference
+of their densities: the distance of the source's state space `ℝ⁴ × L¹(0, ∞)`.
 
 Source: S. Jing, L. Xue and J. Yang, *Backward bifurcation arising from decline of immunity
 against emerging infectious diseases*, Applied Mathematics Letters 158 (2024), 109241 (preprint
@@ -249,9 +252,9 @@ namespace Params
 variable (p : Params)
 
 /-- **Immunity-age reinfection model: weighted infectious fraction.** The weighted infectious
-fraction `λ = (θ E + ε A + I) / N` of a state, `N` its total population (`λ = 0` when `N = 0`).
-Susceptible individuals are infected at rate `β_s λ`, and immune individuals of immunity age `τ`
-at rate `β̄ β_{r0}(τ) λ`.
+fraction `λ = (θ E + ε A + I) / N` of a state, `N` its total population (with Lean's convention
+`x / 0 = 0` when `N = 0`). In the model, susceptible individuals are infected at rate `β_s λ`, and
+immune individuals of immunity age `τ` at rate `β̄ β_{r0}(τ) λ`.
 
 Source: S. Jing, L. Xue and J. Yang, *Backward bifurcation arising from decline of immunity
 against emerging infectious diseases*, Applied Mathematics Letters 158 (2024), 109241 (preprint
@@ -284,9 +287,9 @@ structure IsEquilibrium (βbar : ℝ) (x : State) : Prop where
   immune : ∀ τ, 0 ≤ τ → x.r τ = p.α * x.S + p.γA * x.A + p.γI * x.I -
     ∫ h in (0 : ℝ)..τ, (βbar * p.βr0 h * p.infectiousFraction x + p.u) * x.r h
 
-/-- **Immunity-age reinfection model: disease-free equilibrium.** The disease-free equilibrium
-`P₀ = (S⁰, 0, 0, 0, r⁰)` of the model, with `S⁰ = Λ / (α + u)` and
-`r⁰(τ) = α Λ / (α + u) e^{-u τ}`.
+/-- **Immunity-age reinfection model: disease-free equilibrium.** The disease-free state
+`P₀ = (S⁰, 0, 0, 0, r⁰)` with `S⁰ = Λ / (α + u)` and `r⁰(τ) = α Λ / (α + u) e^{-u τ}`, which the
+source calls the disease-free equilibrium.
 
 Source: S. Jing, L. Xue and J. Yang, *Backward bifurcation arising from decline of immunity
 against emerging infectious diseases*, Applied Mathematics Letters 158 (2024), 109241 (preprint
@@ -316,10 +319,10 @@ arXiv:2406.01957), eq. (3). -/
 noncomputable def reinfectionIntegral : ℝ :=
   ∫ τ in Ioi 0, p.βr0 τ * exp (-p.u * τ)
 
-/-- **Immunity-age reinfection model: basic reproduction number.** The basic reproduction
-number at reinfection scale `βbar`,
+/-- **Immunity-age reinfection model: basic reproduction number.** The source's basic
+reproduction number at reinfection scale `βbar`,
 `R₀ = (β_s S⁰ + ∫₀^∞ β̄ β_{r0}(τ) r⁰(τ) dτ) K / ((σ + u) N₀)`, where `(S⁰, 0, 0, 0, r⁰)` is the
-disease-free equilibrium, `N₀ = S⁰ + ∫₀^∞ r⁰` its total population and `K` the `infectivity`.
+`diseaseFreeEquilibrium`, `N₀ = S⁰ + ∫₀^∞ r⁰` its total population and `K` the `infectivity`.
 
 Source: S. Jing, L. Xue and J. Yang, *Backward bifurcation arising from decline of immunity
 against emerging infectious diseases*, Applied Mathematics Letters 158 (2024), 109241 (preprint
@@ -331,8 +334,7 @@ noncomputable def reproductionNumber (βbar : ℝ) : ℝ :=
 
 /-- **Immunity-age reinfection model: critical reinfection scale.** The critical reinfection
 scale `β̄* = ((σ + u) (α + u) / (u K) - β_s) / (α J)`, with `K` the `infectivity` and `J` the
-`reinfectionIntegral`: under `Params.Admissible` it is the value of `β̄` at which `R₀ = 1`
-(`reproductionNumber_eq_one_iff`).
+`reinfectionIntegral`.
 
 Source: S. Jing, L. Xue and J. Yang, *Backward bifurcation arising from decline of immunity
 against emerging infectious diseases*, Applied Mathematics Letters 158 (2024), 109241 (preprint
@@ -340,10 +342,10 @@ arXiv:2406.01957), §1. -/
 noncomputable def criticalBeta : ℝ :=
   ((p.σ + p.u) * (p.α + p.u) / (p.u * p.infectivity) - p.βs) / (p.α * p.reinfectionIntegral)
 
-/-- **Immunity-age reinfection model: bifurcation coefficient.** The coefficient `a` of the
-quadratic nonlinearity at `(P₀, β̄*)`, given by eq. (3) with its misprint corrected: with `K`
-the `infectivity`, `J` the `reinfectionIntegral` and `β̄*` the `criticalBeta`, `a` is
-`(2 u / Λ) K` times
+/-- **Immunity-age reinfection model: bifurcation coefficient.** The source's coefficient `a`
+of the quadratic nonlinearity at `(P₀, β̄*)`, eq. (3), with its misprint corrected: with `K` the
+`infectivity`, `J` the `reinfectionIntegral` and `β̄*` the `criticalBeta`, `a` is `(2 u / Λ) K`
+times
 `β̄* J (α (σ + u) / (α + u) + γ_A (1 - ρ) σ / (γ_A + u) + γ_I ρ σ / (γ_I + μ + u))`
 `- u / (α + u) (β_s + α β̄* J) (1 + (1 - ρ) σ / u + (γ_I + u) ρ σ / (u (γ_I + μ + u)))`
 `- α u / (α + u) (β̄*)² K ∫₀^∞ β_{r0}(τ) e^{-u τ} ∫₀^τ β_{r0}(h) dh dτ`.
@@ -364,17 +366,15 @@ noncomputable def bifurcationCoefficient : ℝ :=
       p.α * p.u / (p.α + p.u) * p.criticalBeta ^ 2 * p.infectivity *
         ∫ τ in Ioi 0, p.βr0 τ * exp (-p.u * τ) * ∫ h in (0 : ℝ)..τ, p.βr0 h)
 
-/-- **Immunity-age reinfection model: transcritical bifurcation.** The disease-free equilibrium
-`P₀` undergoes a transcritical bifurcation at the critical reinfection scale `β̄*`
-(`criticalBeta`) along a branch of equilibria parametrized by the latent level `E`, whose
-reinfection scale has slope `slope ≠ 0` against `E` at `E = 0`: there are
+/-- **Immunity-age reinfection model: transcritical bifurcation.** The predicate that the
+disease-free equilibrium `P₀` undergoes a transcritical bifurcation at the critical reinfection
+scale `β̄*` (`criticalBeta`) along a branch of equilibria parametrized by the latent level `E`,
+whose reinfection scale has slope `slope ≠ 0` against `E` at `E = 0`: there are
 `δ > 0` and, for `0 < |s| < δ`, equilibria `φ s` with `E = s` at reinfection scales `b s`, where
 `b 0 = β̄*` and `b` has derivative `slope` at `0`; the equilibria with `s > 0` are nonnegative;
 `φ s` tends to `P₀` in `ℝ⁴ × L¹(0, ∞)` (`State.l1Dist`) as `s → 0`; and every equilibrium `x`
 with `E ≠ 0` within `δ` of `P₀`, at a reinfection scale `β̄` within `δ` of `β̄*`, has the branch's
-reinfection scale: `β̄ = b x.E`. Under `Params.Admissible`, a negative slope makes the bifurcation
-backward (endemic equilibria near `P₀` have `R₀ < 1`, `HasTranscriticalBifurcation.backward`), a
-positive one forward (`HasTranscriticalBifurcation.forward`).
+reinfection scale: `β̄ = b x.E`.
 
 Source: S. Jing, L. Xue and J. Yang, *Backward bifurcation arising from decline of immunity
 against emerging infectious diseases*, Applied Mathematics Letters 158 (2024), 109241 (preprint

@@ -16,13 +16,14 @@ public import Domains.Biology.Epidemiology.ImmunityAgeReinfection
 
 In the SEAIR model of Jing, Xue and Yang (2024) with immune individuals structured by immunity
 age (`Domains.Biology.Epidemiology.ImmunityAgeReinfection`), immune individuals of immunity age
-`τ` are reinfected at rate `β̄ β_{r0}(τ) λ`, with `λ = (θ E + ε A + I) / N`. The basic
-reproduction number `R₀` is an increasing affine function of the reinfection scale `β̄`, equal to
-`1` at the critical scale `β̄*` (`Params.criticalBeta`). Linearizing the stationary problem at the
-disease-free equilibrium `P₀` gives a simple zero eigenvalue at `β̄ = β̄*`, and a
+`τ` are reinfected at rate `β̄ β_{r0}(τ) λ`, with `λ = (θ E + ε A + I) / N`. Under the source's
+hypotheses, the basic reproduction number `R₀` is an increasing affine function of the
+reinfection scale `β̄`, equal to `1` at the critical scale `β̄*` (`Params.criticalBeta`,
+`Params.reproductionNumber_eq_one_add`). In the source's proof (§2), linearizing the stationary
+problem at the disease-free equilibrium `P₀` gives a simple zero eigenvalue at `β̄ = β̄*`, a
 Lyapunov–Schmidt reduction gives a scalar bifurcation equation whose quadratic coefficient is the
-coefficient `a` of eq. (3), with its misprint corrected (`Params.bifurcationCoefficient`); the
-transversality coefficient is positive (§2). Their Theorem 1.1: at `R₀ = 1` the disease-free
+coefficient `a` of eq. (3), with its misprint corrected (`Params.bifurcationCoefficient`), and the
+transversality coefficient is positive. Their Theorem 1.1: at `R₀ = 1` the disease-free
 equilibrium undergoes a transcritical bifurcation, backward if `a > 0` and forward if `a < 0`.
 
 The theorem below states the bifurcation as `Params.HasTranscriticalBifurcation`: near
@@ -54,12 +55,14 @@ open Domains.Biology.Epidemiology.ImmunityAgeReinfection
 Theorem 1.1). Assume the source's standing hypotheses (`Params.Admissible`: positive rates,
 `0 < ρ ≤ 1`, `θ, ε ∈ (0, 1]`, and a reinfection profile `β_{r0}` increasing on `[0, ∞)` with
 values in `(0, 1]`) and a positive critical reinfection scale `β̄*` (`Params.criticalBeta`, at
-which `R₀ = 1`). If the coefficient `a` of eq. (3), with its misprint corrected
-(`Params.bifurcationCoefficient`), is positive, the disease-free equilibrium undergoes at
-`β̄ = β̄*` a transcritical bifurcation (`Params.HasTranscriticalBifurcation`) along a branch of
-negative slope: it is backward, and the endemic equilibria near the disease-free equilibrium have
-`R₀ < 1`. If `a < 0`, it undergoes one along a branch of positive slope: it is forward, and those
-equilibria have `R₀ > 1`.
+which `R₀ = 1` by `Params.reproductionNumber_criticalBeta`). If the coefficient `a` of eq. (3),
+with its misprint corrected (`Params.bifurcationCoefficient`), is positive, the disease-free
+equilibrium undergoes at `β̄ = β̄*` a transcritical bifurcation
+(`Params.HasTranscriticalBifurcation`) along a branch of negative slope: it is backward, so that
+the endemic equilibria near the disease-free equilibrium have `R₀ < 1`
+(`Params.HasTranscriticalBifurcation.backward`). If `a < 0`, it undergoes one along a branch of
+positive slope: it is forward, so that those equilibria have `R₀ > 1`
+(`Params.HasTranscriticalBifurcation.forward`).
 
 Source: S. Jing, L. Xue and J. Yang, *Backward bifurcation arising from decline of immunity
 against emerging infectious diseases*, Applied Mathematics Letters 158 (2024), 109241 (preprint
