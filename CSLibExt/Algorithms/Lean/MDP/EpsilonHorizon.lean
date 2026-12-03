@@ -41,10 +41,12 @@ converge to the discounted value (`HistoryPolicy.tendsto_truncatedDiscountedValu
   time, the `T`-step return is at most the discounted value, which is at most the `T`-step return
   plus `ε`.
 
-It rests on two bounds for rewards `r(s, a)` that may depend on the action:
+It rests on two bounds for rewards `r(s, a)` that may depend on the action,
 `HistoryPolicy.truncatedDiscountedValue_le_discountedValue` (for `r ≥ 0`) and
 `HistoryPolicy.discountedValue_le_truncatedDiscountedValue_add` (for `r ≤ C`, the discounted tail
-after `T` steps is at most `C * γ ^ T / (1 - γ)`), and on `γ ^ T ≤ exp (-(1 - γ) * T)`.
+after `T` steps is at most `C * γ ^ T / (1 - γ)`), and on
+`mul_pow_div_le_of_epsilonHorizonTime_le`: `Rmax * γ ^ T / (1 - γ) ≤ ε` once `T` reaches the
+ε-horizon time, as `γ ^ T ≤ exp (-(1 - γ) * T)`.
 
 ## References
 
@@ -134,8 +136,8 @@ a state, $\gamma$ a real number and $T$ a natural number. The $T$-step discounte
 from $s_0$ is the expectation, over the histories $(s_0, a_0, s_1, \dots, a_{T-1}, s_T)$ of $T$
 transitions drawn from the trajectory law of $\pi$ started at $s_0$, which gives a history from
 $s_0$ the product of the policy's action probabilities and the transition probabilities along it,
-of the discounted return $\sum_{k=0}^{T-1} \gamma^k r(s_k, a_k)$ of their first $T$ steps; for
-$T = 0$ it is $0$.
+of the discounted return $\sum_{k=0}^{T-1} \gamma^k r(s_k, a_k)$ of their first $T$ steps, the
+empty sum $0$ when $T = 0$.
 
 Source: M. Kearns and S. Singh, "Near-Optimal Reinforcement Learning in Polynomial Time",
 *Machine Learning* 49 (2002), 209–232, Definitions 3 and 4, equations (4) and (6), where payoffs
