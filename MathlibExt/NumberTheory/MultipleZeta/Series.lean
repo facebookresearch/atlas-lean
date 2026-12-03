@@ -61,6 +61,32 @@ Source: arXiv:2307.09867, lines 60–63, and arXiv:2309.07569, lines 76–80. -/
 abbrev StrictDecreasingTuple (depth : ℕ) :=
   {m : Fin depth → PNat // StrictAnti m}
 
+/- The strict tuple associated to a function with the required order property. -/
+def StrictDecreasingTuple.ofFun {depth : ℕ} (f : Fin depth → PNat) (hf : StrictAnti f) :
+    StrictDecreasingTuple depth := ⟨f, hf⟩
+
+/- The function of entries, independent of the tuple's subtype representation. -/
+def StrictDecreasingTuple.toFun {depth : ℕ} (m : StrictDecreasingTuple depth) :
+    Fin depth → PNat := m.1
+
+/- The function of entries of a constructed tuple is the original function. -/
+@[simp]
+theorem StrictDecreasingTuple.toFun_ofFun {depth : ℕ} (f : Fin depth → PNat) (hf : StrictAnti f) :
+    (ofFun f hf).toFun = f := rfl
+
+/- The accessor agrees with the projection used in existing statements. -/
+theorem StrictDecreasingTuple.toFun_eq_val {depth : ℕ} (m : StrictDecreasingTuple depth) :
+    m.toFun = m.1 := rfl
+
+/- The function of entries has the tuple's order property. -/
+theorem StrictDecreasingTuple.strictAnti_toFun {depth : ℕ} (m : StrictDecreasingTuple depth) :
+    StrictAnti m.toFun := m.2
+
+/-- **Tuple extensionality.** Two strictly decreasing tuples of the same depth are equal if
+their functions of entries are equal. -/
+theorem StrictDecreasingTuple.ext_toFun {depth : ℕ} {m n : StrictDecreasingTuple depth}
+    (h : m.toFun = n.toFun) : m = n := Subtype.ext h
+
 /-- **Empty strictly decreasing tuple.** The unique strictly decreasing tuple of positive natural
 numbers of length zero, namely the empty tuple. -/
 def StrictDecreasingTuple.empty : StrictDecreasingTuple 0 :=
@@ -133,6 +159,32 @@ tuple $(m_0, \dots, m_{r-1})$ of positive integers with $m_0 \ge m_1 \ge \dots \
 Source: arXiv:2307.09867, lines 61–65, and arXiv:2309.07569v2, lines 84–87. -/
 abbrev WeaklyDecreasingTuple (depth : ℕ) :=
   {m : Fin depth → PNat // Antitone m}
+
+/- The weak tuple associated to a function with the required order property. -/
+def WeaklyDecreasingTuple.ofFun {depth : ℕ} (f : Fin depth → PNat) (hf : Antitone f) :
+    WeaklyDecreasingTuple depth := ⟨f, hf⟩
+
+/- The function of entries, independent of the tuple's subtype representation. -/
+def WeaklyDecreasingTuple.toFun {depth : ℕ} (m : WeaklyDecreasingTuple depth) :
+    Fin depth → PNat := m.1
+
+/- The function of entries of a constructed tuple is the original function. -/
+@[simp]
+theorem WeaklyDecreasingTuple.toFun_ofFun {depth : ℕ} (f : Fin depth → PNat) (hf : Antitone f) :
+    (ofFun f hf).toFun = f := rfl
+
+/- The accessor agrees with the projection used in existing statements. -/
+theorem WeaklyDecreasingTuple.toFun_eq_val {depth : ℕ} (m : WeaklyDecreasingTuple depth) :
+    m.toFun = m.1 := rfl
+
+/- The function of entries has the tuple's order property. -/
+theorem WeaklyDecreasingTuple.antitone_toFun {depth : ℕ} (m : WeaklyDecreasingTuple depth) :
+    Antitone m.toFun := m.2
+
+/-- **Tuple extensionality.** Two weakly decreasing tuples of the same depth are equal if
+their functions of entries are equal. -/
+theorem WeaklyDecreasingTuple.ext_toFun {depth : ℕ} {m n : WeaklyDecreasingTuple depth}
+    (h : m.toFun = n.toFun) : m = n := Subtype.ext h
 
 /-- **Empty weakly decreasing tuple.** The unique weakly decreasing tuple of positive natural
 numbers of length zero, namely the empty tuple. -/

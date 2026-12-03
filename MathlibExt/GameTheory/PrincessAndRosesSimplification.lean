@@ -8,10 +8,10 @@ LICENSE file in the root directory of this source tree.
 
 module
 
+public import Mathlib.Data.Fin.Tuple.Sort
 public import Mathlib.Data.Fin.VecNotation
 public import MathlibExt.GameTheory.SlowANim
 import Mathlib.Algebra.BigOperators.Fin
-import Mathlib.Data.Fin.Tuple.Sort
 import Mathlib.Tactic.FinCases
 
 /-!
@@ -39,6 +39,8 @@ that ordinary P&R itself is unchanged in value by the shift of the three largest
 - `MathlibExt.GameTheory.SlowANim` (`mem_slowANimGame_moves_one_two_iff`) and
   `MathlibExt.GameTheory.SpragueGrundy` (`mem_gameSum_moves_iff` and
   `impartialGame_equiv_iff_isP_gameSum`) supply the Lean move-count and game-sum results.
+- The transport from sorted options generalizes the former private `exists_move_of_sorted_option`
+  in `MathlibExt.GameTheory.PrincessRosesThreePiles`.
 -/
 
 namespace MetaMathlibExt
@@ -182,6 +184,29 @@ public theorem exists_antitone_comp_perm_of_le_add_one {k : ℕ} {p q : Fin k �
     have hj := hb (τ j)
     dsimp only [Function.comp_apply]
     omega
+
+/-- **Transport an option from sorted Princess and the Roses piles.** Let `p` give the
+heights of `k` labelled piles. If `r` is non-increasing and is a legal option of the
+non-increasing rearrangement of `p`, then `p` has a legal option whose non-increasing
+rearrangement is `r`. -/
+public theorem exists_princessRoses_move_of_sorted_option {k : ℕ} {p r : Fin k → ℕ}
+    (hr : Antitone r)
+    (hm : r ∈ (princessRoses (p ∘ Tuple.sortDesc p)).moves (p ∘ Tuple.sortDesc p)) :
+    ∃ q ∈ (princessRoses p).moves p, q ∘ Tuple.sortDesc q = r := by
+  obtain ⟨hb, hsum⟩ := mem_princessRoses_moves_iff.mp hm
+  let σ := Tuple.sortDesc p
+  let q := r ∘ σ.symm
+  have hq : q ∘ σ = r := by
+    ext i
+    simp only [q, Function.comp_apply, Equiv.symm_apply_apply]
+  have hqsum : ∑ i, q i = ∑ i, r i := σ.symm.sum_comp r
+  refine ⟨q, mem_princessRoses_moves_iff.mpr ⟨?_, ?_⟩, ?_⟩
+  · intro i
+    have hi := hb (σ.symm i)
+    change q i ≤ p (σ (σ.symm i)) ∧ p (σ (σ.symm i)) ≤ q i + 1 at hi
+    simpa only [Equiv.apply_symm_apply] using hi
+  · rwa [hqsum, ← Equiv.sum_comp σ p]
+  · exact (Tuple.unique_antitone (Tuple.antitone_sortDesc q) (hq.symm ▸ hr)).trans hq
 
 private theorem sort_one_two_move {p q : Fin 4 → ℕ}
     (h : q ∈ (slowANimGame 4 {1, 2}).moves p) :

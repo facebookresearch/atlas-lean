@@ -42,3 +42,5 @@
 - [EXPECTED RETRIEVAL COST with a fixed number `m ≥ 2` of sectors](expected-retrieval-cost-with-a-fixed-number-m-2/README.md)
 - [EXPECTED RETRIEVAL COST](expected-retrieval-cost/README.md)
 - [FEASIBLE REGISTER ASSIGNMENT](feasible-register-assignment/README.md)
+- [REGISTER SUFFICIENCY FOR LOOPS](register-sufficiency-for-loops/README.md)
+- [REGISTER SUFFICIENCY](register-sufficiency/README.md)
