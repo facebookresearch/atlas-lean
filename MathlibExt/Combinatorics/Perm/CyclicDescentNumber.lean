@@ -23,8 +23,10 @@ descent count zero.
 Rotating positions on the right and values on the left preserves this count: `c(ρ^r * σ *
 ρ^s)=c(σ)` for all natural `r,s`, where `ρ=finRotate(n+1)`.
 
-For the ordinary descent convention, see Stanley, *Enumerative Combinatorics*, Volume 1,
-§1.4. The closing comparison is the additional convention used here.
+This is Cellini's cyclic descent set, with the closing comparison as in equation (1.1) of
+R. M. Adin, V. Reiner and Y. Roichman, *On cyclic descents for tableaux*, arXiv:1710.06664.
+For ordinary descents, see Stanley, *Enumerative Combinatorics*, Volume 1, second edition,
+§1.4.
 -/
 
 @[expose] public section
