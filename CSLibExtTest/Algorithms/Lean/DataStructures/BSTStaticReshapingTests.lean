@@ -82,13 +82,18 @@ example : ¬ Access chain 0 [.left, .rotate] balanced := by
       cases done
       simp at hit
 
-example : ∃ cost, IsOfflineMinimum chain [0, 2, 0] cost ∧ 3 ≤ cost ∧ cost ≤ 18 :=
-  exists_offlineMinimum_static_bounds chain [0, 2, 0]
+example : ∃ target : Tree 3, target.tree.height ≤ 2 ∧ ReshapesWithin chain target 12 :=
+  exists_log_height_reshape chain
+
+example : ∃ cost, IsOfflineMinimum chain [0, 2, 0] cost ∧ 3 ≤ cost ∧ cost ≤ 18 := by
+  obtain ⟨cost, minimum⟩ := exists_offlineMinimum chain [0, 2, 0]
+  exact ⟨cost, minimum, isOfflineMinimum_static_bounds minimum⟩
 
 -- The empty sequence neither executes nor pays for setup.
-example : IsOfflineMinimum chain [] 0 := by
-  obtain ⟨cost, minimum, _⟩ := exists_offlineMinimum_static_bounds chain []
-  rwa [(isOfflineMinimum_nil_iff chain cost).mp minimum] at minimum
+example : IsOfflineMinimum chain [] 0 := (isOfflineMinimum_nil_iff chain 0).mpr rfl
+
+example (cost : ℕ) (minimum : IsOfflineMinimum chain [] cost) : cost = 0 :=
+  (isOfflineMinimum_nil_iff chain cost).mp minimum
 
 example : IsEmpty (Tree 0) := ⟨fun t => (Nat.lt_irrefl 0) t.positive⟩
 
@@ -96,8 +101,8 @@ example (start : Tree 1) : ∃ target : Tree 1, target.tree.height = 1 ∧
     ReshapesWithin start target 0 := exists_balanced_reshape start
 
 example (start : Tree 1) (m : ℕ) : IsOfflineMinimum start (List.replicate m 0) m := by
-  obtain ⟨cost, minimum, lower, upper⟩ :=
-    exists_offlineMinimum_static_bounds start (List.replicate m 0)
+  obtain ⟨cost, minimum⟩ := exists_offlineMinimum start (List.replicate m 0)
+  obtain ⟨lower, upper⟩ := isOfflineMinimum_static_bounds minimum
   have hcost : cost = m := by
     apply le_antisymm
     · exact upper.trans_eq (by simp)
