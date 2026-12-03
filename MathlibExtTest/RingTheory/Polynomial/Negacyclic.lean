@@ -31,12 +31,12 @@ noncomputable section
 private abbrev x : NegacyclicRing ℤ 2 := AdjoinRoot.root (X ^ 2 + 1 : ℤ[X])
 
 private lemma coeffEquiv_one : coeffEquiv ℤ 2 1 = ![1, 0] := by
-  rw [← pow_zero x, coeffEquiv_root_pow_of_lt ℤ 2 (by decide)]
+  rw [← pow_zero x, coeffEquiv_root_pow_of_lt ℤ (show 0 < 2 by decide)]
   ext i
   fin_cases i <;> rfl
 
 private lemma coeffEquiv_x : coeffEquiv ℤ 2 x = ![0, 1] := by
-  rw [← pow_one x, coeffEquiv_root_pow_of_lt ℤ 2 (by decide)]
+  rw [← pow_one x, coeffEquiv_root_pow_of_lt ℤ (show 1 < 2 by decide)]
   ext i
   fin_cases i <;> rfl
 
@@ -70,7 +70,7 @@ example : rot (1 + 2 * x) = !![1, -2; 2, 1] := by
 -- The negacyclic wrap-around: `X^3 = -1` in `ℤ[X]/(X^3 + 1)`.
 example : coeffEquiv ℤ 3 (AdjoinRoot.root (X ^ 3 + 1 : ℤ[X]) ^ 3) = ![-1, 0, 0] := by
   ext k
-  rw [coeffEquiv_root_pow ℤ 3 (by decide)]
+  rw [coeffEquiv_root_pow ℤ (show 3 < 2 * 3 by decide)]
   fin_cases k <;> simp
 
 -- Flattening and the expanded matrix index coefficient `t` of block `j` as `n j + t`.

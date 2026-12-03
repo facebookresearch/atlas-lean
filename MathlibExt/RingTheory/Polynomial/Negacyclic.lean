@@ -126,6 +126,21 @@ noncomputable def coeffEquiv : NegacyclicRing R n ≃ₗ[R] (Fin n → R) where
     rw [(modByMonic_eq_self_iff (monic_X_pow_add_one R n)).mpr hdeg]
     simp [coeff_monomial, Finsupp.single_apply, Fin.val_inj]
 
+-- The basis `1, X, …, X^(n-1)` of `R[X]/(X^n + 1)` over `R` (`basis_apply`), whose coordinates
+-- are the coefficient vector (`basis_equivFun`). It has no docstring, and so no page of its own.
+@[nolint docBlame]
+noncomputable def basis : Module.Basis (Fin n) R (NegacyclicRing R n) :=
+  Module.Basis.ofEquivFun (coeffEquiv R n)
+
+theorem basis_equivFun : (basis R n).equivFun = coeffEquiv R n :=
+  Module.Basis.equivFun_ofEquivFun _
+
+variable {R n}
+
+theorem basis_repr (a : NegacyclicRing R n) (i : Fin n) :
+    (basis R n).repr a i = coeffEquiv R n a i :=
+  Module.Basis.ofEquivFun_repr_apply _ _ _
+
 theorem coeffEquiv_apply (a : NegacyclicRing R n) (i : Fin n) :
     coeffEquiv R n a i = (AdjoinRoot.modByMonicHom (monic_X_pow_add_one R n) a).coeff i :=
   rfl
@@ -153,22 +168,10 @@ theorem mk_sum_monomial_eq_iff (a : NegacyclicRing R n) (c : Fin n → R) :
 
 theorem existsUnique_mk_sum_monomial_eq (a : NegacyclicRing R n) :
     ∃! c : Fin n → R, AdjoinRoot.mk (X ^ n + 1 : R[X]) (∑ i : Fin n, monomial (i : ℕ) (c i)) = a :=
-  ⟨coeffEquiv R n a, (mk_sum_monomial_eq_iff R n a _).mpr rfl,
-    fun c hc => (mk_sum_monomial_eq_iff R n a c).mp hc⟩
+  ⟨coeffEquiv R n a, (mk_sum_monomial_eq_iff a _).mpr rfl,
+    fun c hc => (mk_sum_monomial_eq_iff a c).mp hc⟩
 
--- The basis `1, X, …, X^(n-1)` of `R[X]/(X^n + 1)` over `R` (`basis_apply`), whose coordinates
--- are the coefficient vector (`basis_equivFun`). It has no docstring, and so no page of its own.
-@[nolint docBlame]
-noncomputable def basis : Module.Basis (Fin n) R (NegacyclicRing R n) :=
-  Module.Basis.ofEquivFun (coeffEquiv R n)
-
-theorem basis_repr (a : NegacyclicRing R n) (i : Fin n) :
-    (basis R n).repr a i = coeffEquiv R n a i :=
-  Module.Basis.ofEquivFun_repr_apply _ _ _
-
-theorem basis_equivFun : (basis R n).equivFun = coeffEquiv R n :=
-  Module.Basis.equivFun_ofEquivFun _
-
+variable (R) in
 theorem basis_apply (i : Fin n) : basis R n i = AdjoinRoot.root (X ^ n + 1 : R[X]) ^ (i : ℕ) := by
   classical
   simp only [basis, Module.Basis.coe_ofEquivFun]
@@ -181,24 +184,26 @@ theorem sum_coeffEquiv_smul (a : NegacyclicRing R n) :
     ∑ i : Fin n, coeffEquiv R n a i • AdjoinRoot.root (X ^ n + 1 : R[X]) ^ (i : ℕ) = a := by
   simpa [basis_equivFun, basis_apply] using (basis R n).sum_equivFun a
 
+variable (R) in
 theorem coeffEquiv_root_pow_of_lt {m : ℕ} (hm : m < n) :
     coeffEquiv R n (AdjoinRoot.root (X ^ n + 1 : R[X]) ^ m) = Pi.single ⟨m, hm⟩ 1 := by
   classical
   ext k
   rw [show AdjoinRoot.root (X ^ n + 1 : R[X]) ^ m = basis R n ⟨m, hm⟩ from
-      (basis_apply R n ⟨m, hm⟩).symm,
+      (basis_apply R ⟨m, hm⟩).symm,
     ← basis_equivFun, Module.Basis.equivFun_self, Pi.single_apply]
   exact if_congr eq_comm rfl rfl
 
 -- For `m < 2 n`, coefficient `k` of `X^m` is `1` if `m = k`, `-1` if `m = k + n`, and `0`
 -- otherwise, as `X^m = -X^(m-n)` for `m ≥ n`.
+variable (R) in
 theorem coeffEquiv_root_pow {m : ℕ} (hm : m < 2 * n) (k : Fin n) :
     coeffEquiv R n (AdjoinRoot.root (X ^ n + 1 : R[X]) ^ m) k =
       (if m = k then 1 else 0) - (if m = k + n then 1 else 0) := by
   classical
   rcases lt_or_ge m n with h | h
   · have hk : m ≠ k + n := by omega
-    rw [coeffEquiv_root_pow_of_lt R n h, Pi.single_apply]
+    rw [coeffEquiv_root_pow_of_lt R h, Pi.single_apply]
     simp only [hk, ite_false, sub_zero]
     exact if_congr (by simp [Fin.ext_iff, eq_comm]) rfl rfl
   · obtain ⟨l, rfl⟩ : ∃ l, m = n + l := ⟨m - n, by omega⟩
@@ -206,7 +211,7 @@ theorem coeffEquiv_root_pow {m : ℕ} (hm : m < 2 * n) (k : Fin n) :
     have hk : n + l ≠ k := by omega
     have hkl : (n + l = k + n) ↔ (k : ℕ) = l := by omega
     rw [pow_add, root_pow_eq_neg_one, neg_one_mul, map_neg, Pi.neg_apply,
-      coeffEquiv_root_pow_of_lt R n hl, Pi.single_apply]
+      coeffEquiv_root_pow_of_lt R hl, Pi.single_apply]
     simp only [hk, ite_false, zero_sub, neg_inj]
     exact if_congr (by simp [Fin.ext_iff, hkl]) rfl rfl
 
@@ -224,11 +229,11 @@ theorem coeffEquiv_mul (a b : NegacyclicRing R n) (k : Fin n) :
           if (i : ℕ) + j = k then coeffEquiv R n a i * coeffEquiv R n b j else 0) -
         ∑ i : Fin n, ∑ j : Fin n,
           if (i : ℕ) + j = k + n then coeffEquiv R n a i * coeffEquiv R n b j else 0 := by
-  conv_lhs => rw [← sum_coeffEquiv_smul R n a, ← sum_coeffEquiv_smul R n b]
+  conv_lhs => rw [← sum_coeffEquiv_smul a, ← sum_coeffEquiv_smul b]
   simp only [Finset.sum_mul_sum, smul_mul_smul_comm, ← pow_add, map_sum, map_smul,
     Finset.sum_apply, Pi.smul_apply, smul_eq_mul, ← Finset.sum_sub_distrib]
   refine Finset.sum_congr rfl fun i _ => Finset.sum_congr rfl fun j _ => ?_
-  rw [coeffEquiv_root_pow R n (by omega)]
+  rw [coeffEquiv_root_pow R (show (i : ℕ) + j < 2 * n by omega)]
   split_ifs <;> simp
 
 end Basic
@@ -265,7 +270,7 @@ ring element `a` is represented by a square matrix acting on coefficient vectors
 theorem coeffEquiv_mul_eq_rot_mulVec (a b : NegacyclicRing R n) :
     coeffEquiv R n (a * b) = rot a *ᵥ coeffEquiv R n b := by
   have h := Algebra.leftMulMatrix_mulVec_repr (basis R n) a b
-  have hrepr : ∀ x, ⇑((basis R n).repr x) = coeffEquiv R n x := fun x => funext (basis_repr R n x)
+  have hrepr : ∀ x, ⇑((basis R n).repr x) = coeffEquiv R n x := fun x => funext (basis_repr x)
   rw [← rot_eq_leftMulMatrix, hrepr, hrepr] at h
   exact h.symm
 
