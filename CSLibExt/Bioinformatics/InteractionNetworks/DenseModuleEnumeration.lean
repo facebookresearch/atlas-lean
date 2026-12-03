@@ -16,6 +16,7 @@ public import Mathlib.Data.Finset.Sort
 public import Mathlib.Data.Nat.Choose.Cast
 public import Mathlib.Logic.Function.Iterate
 public import Cslib.Algorithms.Lean.TimeM
+import Cslib.Foundations.Control.Monad.IsMonadHom.List
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Ring
 
@@ -38,7 +39,7 @@ each with the operation count of its test.
 For symmetric weights with values in `[0, 1]`, `reverse_search_tree_monotone_density` proves that
 deleting a node of minimum weighted degree from a module of at least three nodes does not lower the
 density; characterizes the children of a module; shows that the parent map makes the modules a
-tree rooted at `∅`, along which density does not increase away from the root from size two on; and
+tree rooted at `∅`, along which density does not increase away from the root from size one on; and
 shows that the traversal from `∅` outputs every module of density at least `θ > 0` exactly once,
 and nothing else, with polynomial delay: at most `3 (|V| + 1)^2 (|V|^2 + 1)` operations between
 two consecutive outputs, before the first and after the last. Between two outputs it rejects at
@@ -108,6 +109,10 @@ Source: E. Georgii, S. Dietmann, T. Uno, P. Pagel and K. Tsuda, Bioinformatics 2
 noncomputable def density (W : V → V → ℝ) (U : Finset V) : ℝ :=
   if #U = 1 then 1 else (∑ i ∈ U, ∑ j ∈ U with i < j, W i j) / (#U).choose 2
 
+-- The nodes of `U` of minimum weighted degree in `U`, among which `parent` deletes the least.
+noncomputable def minDegreeNodes (W : V → V → ℝ) (U : Finset V) : Finset V :=
+  U.filter fun u => ∀ x ∈ U, weightedDegree W U u ≤ weightedDegree W U x
+
 /-- **Parent of a module in the dense-module search tree.** For weights `W : V → V → ℝ` on the
 linearly ordered nodes `V` and a nonempty module `U : Finset V`, `parent W U` is `U` with one node
 deleted: the least node, in the order of `V`, among the nodes `u ∈ U` of minimum weighted degree
@@ -116,9 +121,7 @@ deleted: the least node, in the order of `V`, among the nodes `u ∈ U` of minim
 Source: E. Georgii, S. Dietmann, T. Uno, P. Pagel and K. Tsuda, Bioinformatics 25 (2009),
 933–940, Section 2.1, the remark after Definition 3. -/
 noncomputable def parent (W : V → V → ℝ) (U : Finset V) : Finset V :=
-  if h : (U.filter fun u => ∀ x ∈ U, weightedDegree W U u ≤ weightedDegree W U x).Nonempty then
-    U.erase ((U.filter fun u => ∀ x ∈ U, weightedDegree W U u ≤ weightedDegree W U x).min' h)
-  else ∅
+  if h : (minDegreeNodes W U).Nonempty then U.erase ((minDegreeNodes W U).min' h) else ∅
 
 section Density
 
@@ -218,10 +221,6 @@ end Density
 section Parent
 
 variable {W : V → V → ℝ}
-
-/-- The nodes of `U` of minimum weighted degree in `U`. -/
-private noncomputable def minDegreeNodes (W : V → V → ℝ) (U : Finset V) : Finset V :=
-  U.filter fun u => ∀ x ∈ U, weightedDegree W U u ≤ weightedDegree W U x
 
 private theorem minDegreeNodes_nonempty {U : Finset V} (hU : U.Nonempty) :
     (minDegreeNodes W U).Nonempty := by
@@ -391,7 +390,11 @@ node and `ρ = P / C(|S|, 2)` otherwise. It returns `true` iff every `u ∈ U` p
 Cost model: one operation for each weight `W x y` read; `2` for each `u ∈ U`, comparing `d v` with
 `d u` and `v` with `u`; `|S|` for each `i ∈ S`, comparing `i` with the nodes of `S` to select the
 `j > i`; and `1` for comparing `θ` with `ρ`. Additions, the division, set operations on modules,
-the iteration over nodes and the control flow are free. -/
+the iteration over nodes and the control flow are free.
+
+Source: E. Georgii, S. Dietmann, T. Uno, P. Pagel and K. Tsuda, Bioinformatics 25 (2009),
+933–940, Section 2.1: the weighted degree of Definition 2, the child condition of Definition 3,
+the density of Eq. (1) and the density test of Algorithm 1; the cost model is not the source's. -/
 noncomputable def candidateTest (W : V → V → ℝ) (θ : ℝ) (U : Finset V) (v : V) : TimeM ℕ Bool :=
   do
     let deg := fun x : V =>
@@ -410,11 +413,11 @@ noncomputable def candidateTest (W : V → V → ℝ) (θ : ℝ) (U : Finset V) 
     TimeM.tick 1
     pure (child && decide (θ ≤ if #(insert v U) = 1 then 1 else pairSum / (#(insert v U)).choose 2))
 
+/-- The value of a fold in `TimeM` is the fold of the values, by Cslib's
+`TimeM.isMonadHom_pure_ret`. -/
 private theorem ret_foldlM {α β : Type*} (l : List α) (f : β → α → TimeM ℕ β) (b : β) :
     (l.foldlM f b).ret = l.foldl (fun b x => (f b x).ret) b := by
-  induction l generalizing b with
-  | nil => rfl
-  | cons x l ih => simp [List.foldlM_cons, ih]
+  simpa using congrArg Id.run ((TimeM.isMonadHom_pure_ret (T := ℕ)).map_listFoldlM f b l)
 
 private theorem time_foldlM_le {α β : Type*} (l : List α) (f : β → α → TimeM ℕ β) (b : β) (c : ℕ)
     (h : ∀ b, ∀ x ∈ l, (f b x).time ≤ c) : (l.foldlM f b).time ≤ c * l.length := by
@@ -753,7 +756,7 @@ strict total order, the order of `V`, and let `W : V → V → ℝ` be symmetric
   `weightedDegree W (U ∪ {v}) v < weightedDegree W (U ∪ {v}) u`, or these two weighted degrees
   equal and `v < u`;
 * (rooted tree) applying `parent W` to a module `U` `|U|` times gives `∅`;
-* (monotone density) `density W U ≤ density W (parent W U)` whenever `|parent W U| ≥ 2`;
+* (monotone density) `density W U ≤ density W (parent W U)` whenever `|U| ≥ 2`;
 * (enumeration) for every `θ > 0`: for `v ∉ U`, `candidateTest W θ U v` returns `true` iff
   `U ∪ {v}` is a child of `U`, `parent W (U ∪ {v}) = U`, with `θ ≤ density W (U ∪ {v})`; the
   modules `C` with a step of value `some C` in `denseModuleSearch W θ ∅`, the outputs of the
@@ -782,7 +785,7 @@ theorem reverse_search_tree_monotone_density (W : V → V → ℝ) (hW : ∀ i j
         weightedDegree W (insert v U) v < weightedDegree W (insert v U) u ∨
           weightedDegree W (insert v U) v = weightedDegree W (insert v U) u ∧ v < u)) ∧
     (∀ U : Finset V, (parent W)^[#U] U = ∅) ∧
-    (∀ U : Finset V, 2 ≤ #(parent W U) → density W U ≤ density W (parent W U)) ∧
+    (∀ U : Finset V, 2 ≤ #U → density W U ≤ density W (parent W U)) ∧
     ∀ θ : ℝ, 0 < θ →
       (∀ (U : Finset V) (v : V), v ∉ U → ((candidateTest W θ U v).ret = true ↔
         parent W (insert v U) = U ∧ θ ≤ density W (insert v U))) ∧
@@ -794,10 +797,8 @@ theorem reverse_search_tree_monotone_density (W : V → V → ℝ) (hW : ∀ i j
   have hW1 : ∀ i j, W i j ≤ 1 := fun i j => (hW01 i j).2
   refine ⟨fun U v hv hU hmin => density_le_density_erase hW hv hU hmin,
     fun U hU => exists_parent_eq_erase hU, fun U v hv => parent_insert_eq_iff hv,
-    iterate_parent_card, fun U hU => ?_, fun θ hθ => ⟨fun U v hv => ret_candidateTest_eq_true hv,
-      nodup_reduceOption ∅, fun U => ?_, ?_⟩⟩
-  · rw [card_parent] at hU
-    exact density_le_density_parent hW hW1 (by omega)
+    iterate_parent_card, fun U hU => density_le_density_parent hW hW1 hU,
+    fun θ hθ => ⟨fun U v hv => ret_candidateTest_eq_true hv, nodup_reduceOption ∅, fun U => ?_, ?_⟩⟩
   · constructor
     · intro hU
       obtain ⟨k, -, hdense⟩ := exists_iterate_of_mem hU
