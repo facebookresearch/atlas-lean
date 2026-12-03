@@ -80,13 +80,13 @@ def U₂ : List (List Char) := ["ACG".toList, "CGT".toList, "GTA".toList, "TAC".
 
 -- The theorem, instantiated.
 example : (compactedVertices K₁).card ≤ K₁.card :=
-  (compactedDeBruijn_properties 4 (by decide) K₁ (by decide)).2.2.2.2.2.2.2.2.2.2.2.2
+  (compactedDeBruijn_properties 4 (by decide) K₁ (by decide)).2.2.2.2.2.2.2.2.2.2.2.2.2
 
 example (W : List (List Char)) (hW : IsWalk K₂ W) :
     ∃ Ps a b, IsOffsetWalk K₂ Ps a b ∧ reading Ps a b = W :=
-  (compactedDeBruijn_properties 3 (by decide) K₂ (by decide)).2.2.2.2.2.2.2.1 W hW
+  (compactedDeBruijn_properties 3 (by decide) K₂ (by decide)).2.2.2.2.2.2.2.2.1 W hW
 
 example (v : List Char) (hv : v ∈ K₂) : ∃! P, P ∈ compactedVertices K₂ ∧ v ∈ P :=
-  (compactedDeBruijn_properties 3 (by decide) K₂ (by decide)).2.1 v hv
+  (compactedDeBruijn_properties 3 (by decide) K₂ (by decide)).2.2.1 v hv
 
 end Cslib.Bioinformatics.Assembly.CompactedDeBruijn
