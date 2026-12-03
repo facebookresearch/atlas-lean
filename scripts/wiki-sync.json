@@ -82495,6 +82495,8 @@
 "MathlibExt.GameTheory.FiniteComputableGame.payoff": "336670413fbc7ac2",
 "MathlibExt.GameTheory.FiniteComputableGame.payoff_eq_iUnion_cylinder": "56013f0e4af99d0a",
 "MathlibExt.GameTheory.FiniteComputableGame.secondWins_iff_iiWins": "47f1342ad0489d04",
+"MathlibExt.GameTheory.FiniteGameComputableWanted.finiteGamePayoff": "8573db17deab99e0",
+"MathlibExt.GameTheory.FiniteGameComputableWanted.finiteGame_computable_xor_wins": "d4303ba25d25cb87",
 "MathlibExt.GameTheory.GenerosityEquilibrium.IsEquilibrium": "33c06311ab5405fd",
 "MathlibExt.GameTheory.GenerosityEquilibrium.equilibrium_eq_zero_of_lt_four": "c426800adb303a21",
 "MathlibExt.GameTheory.GenerosityEquilibrium.isEquilibrium_zero": "9d5bbc7f0ac04b13",

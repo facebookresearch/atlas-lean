@@ -15,3 +15,4 @@ Finite two-player games of perfect information with a computable winning functio
 - [First Wins iff i Wins](first-wins-iff-i-wins.md)
 - [Second Wins iff ii Wins](second-wins-iff-ii-wins.md)
 - [Exactly one wins](exactly-one-wins.md)
+- [Payoff set of a finite game](finite-game-payoff.md)
