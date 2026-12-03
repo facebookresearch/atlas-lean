@@ -1,4 +1,6 @@
-# Antithetic Integral Feedback
+# Antithetic integral feedback
+
+Antithetic integral feedback in stochastic reaction networks (Briat, Gupta and Khammash): controllers made of two species that annihilate each other, robust tracking of a set point by the mean of a regulated species, and ergodicity of the closed loop for unimolecular networks. The pages below state each result with its hypotheses.
 
 - [Total Rate](total-rate.md)
 - [Hold Rate](hold-rate.md)
