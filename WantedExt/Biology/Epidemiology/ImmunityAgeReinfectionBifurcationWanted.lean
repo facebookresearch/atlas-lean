@@ -21,9 +21,9 @@ reproduction number `R₀` is an increasing affine function of the reinfection s
 `1` at the critical scale `β̄*` (`Params.criticalBeta`). Linearizing the stationary problem at the
 disease-free equilibrium `P₀` gives a simple zero eigenvalue at `β̄ = β̄*`, and a
 Lyapunov–Schmidt reduction gives a scalar bifurcation equation whose quadratic coefficient is the
-coefficient `a` of eq. (3) (`Params.bifurcationCoefficient`); the transversality coefficient is
-positive (§2). Their Theorem 1.1: at `R₀ = 1` the disease-free equilibrium undergoes a
-transcritical bifurcation, backward if `a > 0` and forward if `a < 0`.
+coefficient `a` of eq. (3), with its misprint corrected (`Params.bifurcationCoefficient`); the
+transversality coefficient is positive (§2). Their Theorem 1.1: at `R₀ = 1` the disease-free
+equilibrium undergoes a transcritical bifurcation, backward if `a > 0` and forward if `a < 0`.
 
 The theorem below states the bifurcation as `Params.HasTranscriticalBifurcation`: near
 `(β̄*, P₀)`, the equilibria with `E ≠ 0` form one branch, parametrized by `E`, through `P₀`, whose
@@ -54,11 +54,16 @@ open Domains.Biology.Epidemiology.ImmunityAgeReinfection
 Theorem 1.1). Assume the source's standing hypotheses (`Params.Admissible`: positive rates,
 `0 < ρ ≤ 1`, `θ, ε ∈ (0, 1]`, and a reinfection profile `β_{r0}` increasing on `[0, ∞)` with
 values in `(0, 1]`) and a positive critical reinfection scale `β̄*` (`Params.criticalBeta`, at
-which `R₀ = 1`). If the coefficient `a` of eq. (3) (`Params.bifurcationCoefficient`) is positive,
-the disease-free equilibrium undergoes at `β̄ = β̄*` a transcritical bifurcation
-(`Params.HasTranscriticalBifurcation`) along a branch of negative slope: it is backward, and the
-endemic equilibria near the disease-free equilibrium have `R₀ < 1`. If `a < 0`, it undergoes one
-along a branch of positive slope: it is forward, and those equilibria have `R₀ > 1`. -/
+which `R₀ = 1`). If the coefficient `a` of eq. (3), with its misprint corrected
+(`Params.bifurcationCoefficient`), is positive, the disease-free equilibrium undergoes at
+`β̄ = β̄*` a transcritical bifurcation (`Params.HasTranscriticalBifurcation`) along a branch of
+negative slope: it is backward, and the endemic equilibria near the disease-free equilibrium have
+`R₀ < 1`. If `a < 0`, it undergoes one along a branch of positive slope: it is forward, and those
+equilibria have `R₀ > 1`.
+
+Source: S. Jing, L. Xue and J. Yang, *Backward bifurcation arising from decline of immunity
+against emerging infectious diseases*, Applied Mathematics Letters 158 (2024), 109241 (preprint
+arXiv:2406.01957), Theorem 1.1, eq. (3) and §2. -/
 theorem_wanted transcritical_bifurcation_criticalBeta (p : Params) (hp : p.Admissible)
     (hβ : 0 < p.criticalBeta) :
     (0 < p.bifurcationCoefficient → ∃ slope < 0, p.HasTranscriticalBifurcation slope) ∧
