@@ -1,12 +1,11 @@
 /-
-Author: @toskua
+Copyright (c) Meta Platforms, Inc. and affiliates.
+All rights reserved.
 
-The localization and derived-functor interfaces used here are from
-Mathlib/Algebra/Homology/DerivedCategory/RightDerivedFunctorPlus.lean and
-Mathlib/Algebra/Homology/DerivedCategory/Plus.lean.
-Copyright (c) 2026 Joël Riou. All rights reserved.
-Released under Apache 2.0 license as described in the file LICENSE.
+This source code is licensed under the license found in the
+LICENSE file in the root directory of this source tree.
 -/
+
 module
 
 public import Mathlib.Algebra.Homology.DerivedCategory.RightDerivedFunctorPlus
@@ -14,11 +13,18 @@ public import Mathlib.Algebra.Homology.DerivedCategory.RightDerivedFunctorPlus
 /-!
 # Computing bounded-below right-derived functors on injective models
 
-A native right resolution is an actual quasi-isomorphism from a bounded-below
-complex to a bounded-below complex of injective objects. The unit of the
-right-derived functor is invertible on the latter complex. Together these
-give the comparison between termwise application to the injective model and
-the right-derived object, including the map from the original termwise image.
+For a quasi-isomorphism `w : K → I` to a bounded-below complex of injective
+objects, the derived unit gives `Q(F(I)) ≅ R⁺F(Q(K))`. Composing this comparison
+with `R⁺F(Q(w))` recovers the unit on `I`; applying `F` to `w` and then the
+comparison recovers the unit on `K`. These identities hold naturally and
+induce the corresponding cohomology comparisons in every integer degree.
+
+## References
+
+* C. Weibel, *An Introduction to Homological Algebra* (1994), Chapter 10,
+  "The Derived Category".
+* The Stacks Project, "Derived Categories", revision
+  `a04446e57ec1fbc252a871afcec7752fb2807b14`.
 -/
 
 @[expose] public section
@@ -56,7 +62,8 @@ variable {C : Type u₁} [Category.{v₁} C] [Abelian C] [HasDerivedCategory.{w�
 variable {K : CochainComplex.Plus C}
   (R : (CochainComplex.Plus.localizerMorphism C).RightResolution K)
 
-/-- An injective model computes the actual bounded-below right-derived object. -/
+/-- For an injective model `w : K → I`, the comparison `Q(F(I)) ≅ R⁺F(Q(K))`
+is the invertible unit on `I` followed by the inverse of `R⁺F(Q(w))`. -/
 def rightDerivedFunctorPlusModelIso :
     DerivedCategory.Plus.Q.obj
         (F.mapCochainComplexPlus.obj
@@ -68,7 +75,7 @@ def rightDerivedFunctorPlusModelIso :
       (Localization.isoOfHom DerivedCategory.Plus.Q
         (CochainComplex.Plus.quasiIso C) R.w R.hw)).symm
 
-/-- The model comparison followed by the derived augmentation is the native unit on the model. -/
+/-- Composing the model comparison with `R⁺F(Q(w))` recovers the unit on the injective model. -/
 @[reassoc]
 theorem rightDerivedFunctorPlusModelIso_hom_fac :
     (F.rightDerivedFunctorPlusModelIso R).hom ≫
@@ -87,14 +94,13 @@ theorem rightDerivedFunctorPlusModelIso_hom_fac :
   exact Category.comp_id (F.rightDerivedFunctorPlusUnit.app
     ((InjectiveObject.ι C).mapCochainComplexPlus.obj R.X₁))
 
-/-- Applying the functor to the actual augmentation gives the canonical map from termwise
-application to right derivation. -/
+/-- Applying `F` to the augmentation and then the model comparison recovers the derived unit on `K`. -/
 @[reassoc]
 theorem rightDerivedFunctorPlusModelIso_termwise_fac :
     DerivedCategory.Plus.Q.map (F.mapCochainComplexPlus.map R.w) ≫
         (F.rightDerivedFunctorPlusModelIso R).hom =
       F.rightDerivedFunctorPlusUnit.app K := by
-  letI : IsIso (DerivedCategory.Plus.Q.map R.w) :=
+  haveI : IsIso (DerivedCategory.Plus.Q.map R.w) :=
     Localization.inverts DerivedCategory.Plus.Q (CochainComplex.Plus.quasiIso C) R.w R.hw
   apply (cancel_mono
     (F.rightDerivedFunctorPlus.map (DerivedCategory.Plus.Q.map R.w))).1
@@ -105,8 +111,7 @@ theorem rightDerivedFunctorPlusModelIso_termwise_fac :
     Functor.comp_map] at hn ⊢
   exact hn
 
-/-- The literal cohomology of the termwise image of an injective model computes cohomology
-of the bounded-below right-derived object in every integer degree. -/
+/-- Cohomology of `F(I)` is the cohomology of `R⁺F(Q(K))` in every integer degree. -/
 def rightDerivedFunctorPlusModelHomologyIso (n : ℤ) :
     (F.mapCochainComplexPlus.obj
         ((InjectiveObject.ι C).mapCochainComplexPlus.obj R.X₁)).obj.homology n ≅
@@ -117,7 +122,7 @@ def rightDerivedFunctorPlusModelHomologyIso (n : ℤ) :
         ((InjectiveObject.ι C).mapCochainComplexPlus.obj R.X₁)) ≪≫
     (DerivedCategory.Plus.homologyFunctor D n).mapIso (F.rightDerivedFunctorPlusModelIso R)
 
-/-- The cohomological model comparison retains the actual map from termwise application. -/
+/-- The cohomology comparison intertwines `Hⁿ(F(w))` with the cohomology of the derived unit on `K`. -/
 @[reassoc]
 theorem rightDerivedFunctorPlusModelHomologyIso_termwise_fac (n : ℤ) :
     HomologicalComplex.homologyMap (F.mapCochainComplexPlus.map R.w).hom n ≫

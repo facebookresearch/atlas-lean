@@ -7,14 +7,16 @@ LICENSE file in the root directory of this source tree.
 -/
 
 /-
-Author: @toskua
+Portions of this file are adapted from:
 
-Portions are adapted from AxiomMath/Stacks,
-StacksFrontier/Homology/DerivedIndexing/Extend.lean,
-commit ea58435651f8d008abd1b5ec5e534e75a56957bb.
-Licensed under the Apache License, Version 2.0.
-https://www.apache.org/licenses/LICENSE-2.0
+`StacksFrontier/Homology/DerivedIndexing/Extend.lean`
+(AxiomMath/Stacks, https://github.com/AxiomMath/Stacks,
+revision ea58435651f8d008abd1b5ec5e534e75a56957bb):
+Licensed under the Apache License, Version 2.0 (https://www.apache.org/licenses/LICENSE-2.0).
+The source files carry no individual author or copyright notice.
+Modification notice: descend the extension and homology comparisons through the homotopy quotient, retaining arbitrary shape embeddings and independent universes.
 -/
+
 module
 
 public import Mathlib.Algebra.Homology.Embedding.ExtendHomotopy
@@ -24,9 +26,17 @@ public import MathlibExt.Algebra.Homology.Embedding.ExtendHomologyFunctor
 /-!
 # Extension comparisons on homotopy categories
 
-The existing termwise-functor and homology comparisons for extension by zero
-descend along the quotient to homotopy categories. The constructions retain
-arbitrary embeddings of complex shapes and independent category universes.
+Extension by zero along an embedding of complex shapes commutes with an
+additive coefficient functor. Its homology at every degree in the image
+agrees naturally with the original complex's homology. The coefficient,
+index and morphism universes remain independent.
+
+## References
+
+* C. Weibel, *An Introduction to Homological Algebra* (1994), Chapter 10,
+  "The Derived Category".
+* The Stacks Project, "Derived Categories", revision
+  `a04446e57ec1fbc252a871afcec7752fb2807b14`.
 -/
 
 @[expose] public section
@@ -43,13 +53,6 @@ variable {I : Type w₁} {I' : Type w₂} {c : ComplexShape I} {c' : ComplexShap
   {C : Type u₁} [Category.{v₁} C] [Preadditive C] [HasZeroObject C]
   {D : Type u₂} [Category.{v₂} D] [Preadditive D] [HasZeroObject D]
   (F : C ⥤ D) [F.Additive] (e : c.Embedding c') [e.IsRelIff]
-
-private def mapHomotopyCategoryExtendIsoAux :
-    HomotopyCategory.quotient C c ⋙
-        (F.mapHomotopyCategory c ⋙ e.extendHomotopyFunctor D) ≅
-      HomotopyCategory.quotient C c ⋙
-        (e.extendHomotopyFunctor C ⋙ F.mapHomotopyCategory c') :=
-  Functor.isoWhiskerRight (F.mapHomologicalComplexExtendIso e) (HomotopyCategory.quotient D c')
 
 /-- Applying an additive functor commutes with extension by zero on homotopy categories. -/
 def mapHomotopyCategoryExtendIso :

@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "description": "Source credits for right-derived models and truncation comparisons. New glue declarations use the existing Mathlib categories and right-derived functor; adapted proof portions retain their Apache notices.",
+  "description": "Copied and adapted Apache code is recorded separately from original model/naturality/truncation mathematics and importing tests. File notices retain the actual source paths, revision, licence and modification notes.",
   "mathlib": {
     "repository": "https://github.com/leanprover-community/mathlib4",
     "commit": "fc4f59e577feb1a4956671bc04ac18aaaf8cd842",
@@ -13,57 +13,75 @@
   },
   "files": [
     {
-      "path": "MathlibExt/Algebra/Homology/DerivedCategory/RightDerivedFunctorPlusVerticalTruncation.lean",
-      "published_sha256": "0bae5b5664e416004e40793f0bd111c82a3874add856cca2f692337946545850",
-      "classification": "authored glue using native Mathlib APIs; Apache-adapted portions credited in retained file notices",
-      "has_imported_legacy_origin_row": false
-    },
-    {
-      "path": "MathlibExt/AlgebraicGeometry/Sites/SmallEtaleDerivedSectionsVerticalTruncation.lean",
-      "published_sha256": "a6e47aadf9bf3a707e24c2e02bd65d3f000e59a3f0ddd7c4fa09dd313a885a1e",
-      "classification": "authored glue using native Mathlib APIs; Apache-adapted portions credited in retained file notices",
-      "has_imported_legacy_origin_row": false
-    },
-    {
-      "path": "MathlibExtTest/AlgebraicGeometry/Sites/SmallEtaleDerivedSectionsVerticalTruncationTests.lean",
-      "published_sha256": "9a7e6a9b11f77fa7cbd1ca0d133c9386be240b8decb441e56c3787f87f817c9e",
-      "classification": "authored glue using native Mathlib APIs; Apache-adapted portions credited in retained file notices",
-      "has_imported_legacy_origin_row": false
-    },
-    {
       "path": "MathlibExt/Algebra/Homology/DerivedCategory/RightDerivedFunctorPlusLeftTExact.lean",
-      "published_sha256": "47964485638f551091883d79b8d8620a41681519e98865760545e76f030e32dc",
-      "classification": "authored glue using native Mathlib APIs; Apache-adapted portions credited in retained file notices",
-      "has_imported_legacy_origin_row": false
-    },
-    {
-      "path": "MathlibExt/Algebra/Homology/DerivedCategory/TruncGELTSingle.lean",
-      "published_sha256": "ebcd93f81645eb46bcfce41fb4347ad668ca74445eb0b3940c752eb6117b71dd",
-      "classification": "authored glue using native Mathlib APIs; Apache-adapted portions credited in retained file notices",
-      "has_imported_legacy_origin_row": false
-    },
-    {
-      "path": "MathlibExt/Algebra/Homology/DerivedCategory/RightDerivedFunctorPlusSingle.lean",
-      "published_sha256": "0e836a72d8d6a5974980c5a2a56587dcd3b2cc7786189c313c2ab0fa85ad4678",
-      "classification": "authored glue using native Mathlib APIs; Apache-adapted portions credited in retained file notices",
-      "has_imported_legacy_origin_row": false
-    },
-    {
-      "path": "MathlibExt/Algebra/Homology/Embedding/MapExtendHomotopy.lean",
-      "published_sha256": "0531e9c37bfb84cc0cca16ca684c38bddb719dfbab9f4b555597f067767fe89f",
-      "classification": "authored glue using native Mathlib APIs; Apache-adapted portions credited in retained file notices",
+      "published_sha256": "926f32dc04062eb0d3ce6550313c6ba24df9c1a92a2306d432c0935e78a9e43f",
+      "classification": "adapted lower-bound proof from AxiomMath/Stacks Leray; authored native API interface",
       "has_imported_legacy_origin_row": false
     },
     {
       "path": "MathlibExt/Algebra/Homology/DerivedCategory/RightDerivedFunctorPlusModelComparison.lean",
-      "published_sha256": "4505c1f7560f76c260ad838cad799b7590a8f09769e50011a3298b768ba3de28",
-      "classification": "authored glue using native Mathlib APIs; Apache-adapted portions credited in retained file notices",
+      "published_sha256": "30f2c70603e723eba515fdb42d251af00d529508c7fdb04c591280b98412f660",
+      "classification": "authored model-comparison mathematics using native Mathlib APIs",
       "has_imported_legacy_origin_row": false
     },
     {
       "path": "MathlibExt/Algebra/Homology/DerivedCategory/RightDerivedFunctorPlusModelNaturality.lean",
-      "published_sha256": "10e3f06c5ceb8e95350faf420bb004a035daf76c736ec07dd15e36a079fda9a5",
-      "classification": "authored glue using native Mathlib APIs; Apache-adapted portions credited in retained file notices",
+      "published_sha256": "42a9f96c7bbe8e9984fa6807b29cd9c6ccce1fd1d62cde37783ae8f653c68106",
+      "classification": "authored model and coefficient naturality using native Mathlib APIs",
+      "has_imported_legacy_origin_row": false
+    },
+    {
+      "path": "MathlibExt/Algebra/Homology/DerivedCategory/TruncGELTSingle.lean",
+      "published_sha256": "0cc9836b32ae6542c8cc3b6aed9c7312257401f2453b2dcbfa3ffec2d5772c78",
+      "classification": "copied AxiomMath/Stacks declaration and proof code; Meta/source notices and mathematical documentation updated",
+      "has_imported_legacy_origin_row": false
+    },
+    {
+      "path": "MathlibExt/Algebra/Homology/DerivedCategory/RightDerivedFunctorPlusSingleComparison.lean",
+      "published_sha256": "ed3bff2c490641c3e8bce5bc870a9a58b330d934461778798373a2abfa865b6f",
+      "classification": "adapted Basic and Exactness comparison proofs, with one public named helper chain",
+      "has_imported_legacy_origin_row": false
+    },
+    {
+      "path": "MathlibExt/Algebra/Homology/DerivedCategory/RightDerivedSingleUnit.lean",
+      "published_sha256": "9cc27b8162ca0a15be623d56b3d8b51dc66286624b661d8dc2ae3656e028d207",
+      "classification": "adapted generic cycle and unit normalization from the six credited AxiomMath/Stacks files",
+      "has_imported_legacy_origin_row": false
+    },
+    {
+      "path": "MathlibExt/Algebra/Homology/DerivedCategory/RightDerivedFunctorPlusSingle.lean",
+      "published_sha256": "2365e51f043502ff4e89358b1a483eeb7ad11db117eebf5b9371253fd5693451",
+      "classification": "public singleton interface with adapted degree-zero exactness argument and shared named helper constructors",
+      "has_imported_legacy_origin_row": false
+    },
+    {
+      "path": "MathlibExt/Algebra/Homology/DerivedCategory/RightDerivedFunctorPlusVerticalTruncation.lean",
+      "published_sha256": "c7f388994b68c33047d5e3a40439d6b1822f89373156b546e0ffaaeda2f355e3",
+      "classification": "authored lower-truncation and cohomology-edge mathematics using native Mathlib APIs",
+      "has_imported_legacy_origin_row": false
+    },
+    {
+      "path": "MathlibExt/Algebra/Homology/Embedding/MapExtendHomotopy.lean",
+      "published_sha256": "aee5b87da8ecec7335657dab5273f80706b516cbfe170f0d032307b1f590803c",
+      "classification": "adapted extension/homotopy comparison from AxiomMath/Stacks; typed native quotient components",
+      "has_imported_legacy_origin_row": false
+    },
+    {
+      "path": "MathlibExt/AlgebraicGeometry/Sites/SmallEtaleDerivedSectionsVerticalTruncation.lean",
+      "published_sha256": "3575f5c7951797b24f0381b6a19794f4a4c1157f8ff879cf054046683555a2fb",
+      "classification": "compatibility import shim; no duplicate site-specific mathematics or local finite-limit instance",
+      "has_imported_legacy_origin_row": false
+    },
+    {
+      "path": "MathlibExtTest/AlgebraicGeometry/Sites/SmallEtaleDerivedSectionsVerticalTruncationTests.lean",
+      "published_sha256": "68fa8a9077934132f5a774f3b33c0e2623a2aaf83a896f964fc29ad0949e1fd6",
+      "classification": "authored importing tests; original ten full abelian-sheaf statements migrated directly to general Gamma APIs",
+      "has_imported_legacy_origin_row": false
+    },
+    {
+      "path": "MathlibExtTest/Algebra/Homology/DerivedCategory/RightDerivedFunctorPlusModelResolutionTests.lean",
+      "published_sha256": "0c9da6755be6455ae136c02079bd3b1e11d0bfdd9bca8d08504a305a7c45be1b",
+      "classification": "authored native-chosen injective-model, independent-unit reader, scalar and universe inference tests",
       "has_imported_legacy_origin_row": false
     }
   ]

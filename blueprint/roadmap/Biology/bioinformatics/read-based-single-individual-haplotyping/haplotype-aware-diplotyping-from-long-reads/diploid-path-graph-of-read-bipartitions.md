@@ -2,7 +2,11 @@
 
 **Setting.** Let $M$ be an $m\times n$ alignment matrix of reads (rows) against variant sites (columns), with $M_{i,j} \in \Sigma_j \cup \{-\}$, where $-$ means read $i$ is uninformative at site $j$; no row or column is all gaps. Row $i$ is **active** at column $j$ if its first non-gap entry is at or before $j$ and its last at or after $j$; it is **terminal** at $j$ if its last non-gap entry is at $j$ (or $j = n$). Let $A_j$ be the active rows and $A'_j$ the active non-terminal rows of column $j$; $\mathcal B_j$ and $\mathcal C_j$ denote the sets of bipartitions $(B^1,B^2)$ of $A_j$ and of $A'_j$. Bipartitions $B, C$ are **compatible** if $B^1 \cap (C^1\cup C^2) \subseteq C^1$ and $B^2 \cap (C^1 \cup C^2) \subseteq C^2$.
 
-The directed graph $G$ has vertices $\{\mathrm{start},\mathrm{end}\} \cup \bigcup_j(\mathcal B_j \cup \mathcal C_j)$ and edges $B_j \to C_j$ and $C_j \to B_{j+1}$ between compatible bipartitions, plus $\mathrm{start} \to \mathcal B_1$ and $\mathcal B_n \to \mathrm{end}$. A start-to-end path $D$ is a **diploid path**; the unions of the first and second parts of its vertices form a bipartition $B_D$ of all rows.
+The directed graph $G$ has vertices $\{\mathrm{start},\mathrm{end}\} \cup \bigcup_j \mathcal B_j \cup \bigcup_{j<n} \mathcal C_j$ and edges $B_j \to C_j$ and $C_j \to B_{j+1}$ between compatible bipartitions, plus $\mathrm{start} \to \mathcal B_1$ and $\mathcal B_n \to \mathrm{end}$.
+
+## Remarks
+
+A start-to-end path $D$ is a **diploid path**; the unions of the first and second parts of its vertices form a bipartition $B_D$ of all rows.
 
 **Lemma.** The map $D \mapsto B_D$ is a bijection between diploid paths and the $2^m$ bipartitions of the rows of $M$.
 
