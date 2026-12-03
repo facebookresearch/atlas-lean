@@ -145,7 +145,13 @@ bar change. Its components apply `f` to the outer coordinate and the power map t
 noncomputable def universalBarRawMap (f : M ⟶ N) :
     universalBar (M := M.X) (Pt := 𝟙_ C) ⟶
       universalBar (M := N.X) (Pt := 𝟙_ C) :=
-  twoSidedBarHom (tensorMonadRegularRightModuleHom f) (pointLeftModuleHom f) ≫
+  twoSidedBarHom
+      (R := RightModule.regular (tensorMonad M.X))
+      (R' := (rightModuleRestrictAlongHom (tensorMonadHom f)).obj
+        (RightModule.regular (tensorMonad N.X)))
+      (L := pointLeftModule M)
+      (L' := (leftModuleRestrictAlongHom (tensorMonadHom f)).obj (pointLeftModule N))
+      (tensorMonadRegularRightModuleHom f) (pointLeftModuleHom f) ≫
     barChangeHom (tensorMonadHom f)
       (RightModule.regular (tensorMonad N.X)) (pointLeftModule N)
 
@@ -393,14 +399,15 @@ noncomputable def universalBundleNatTrans
     universalBarFunctor C ⟶ classifyingBarFunctor C where
   app M := universalBundleMap M
   naturality M N f := by
-    change universalBarMap f ≫ universalBundleMap N =
-      universalBundleMap M ≫ classifyingBarMap f
+    dsimp only [universalBarFunctor, classifyingBarFunctor, universalBundleMap]
     apply NatTrans.ext
     funext Δ
     obtain ⟨⟨n⟩⟩ := Δ
+    have hM := universalBundleMap_app_op_mk M n
+    have hN := universalBundleMap_app_op_mk N n
+    dsimp only [universalBundleMap, universalBarFunctor, classifyingBarFunctor] at hM hN
     rw [NatTrans.comp_app, universalBarMap_app_op_mk,
-      universalBundleMap_app_op_mk, universalBundleMap_app_op_mk,
-      classifyingBarMap_app_op_mk]
+      hN, hM, classifyingBarMap_app_op_mk]
     let X := (monadPow (tensorMonad M.X) n).obj (𝟙_ C)
     let Y := (monadPow (tensorMonad N.X) n).obj (𝟙_ C)
     let q : X ⟶ Y := (monadPowHom (tensorMonadHom f) n).app (𝟙_ C)
