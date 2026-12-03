@@ -17,7 +17,7 @@ Making one squalene, the 30-carbon precursor of cholesterol, from acetyl-CoA tak
 | 9 | (2E,6E)-farnesyl diphosphate synthase (EC 2.5.1.10) | geranyl diphosphate $+$ IPP $\to$ farnesyl diphosphate $+\ \mathrm{PP_i}$ | 2 |
 | 10 | squalene synthase (EC 2.5.1.21) | 2 farnesyl diphosphate $+$ NAD(P)H $\to$ squalene $+\ 2\,\mathrm{PP_i}+$ NAD(P)⁺ | 1 |
 
-Here HMG-CoA is (S)-3-hydroxy-3-methylglutaryl-CoA, mevalonate is (R)-mevalonate, IPP is isopentenyl diphosphate and DMAPP is dimethylallyl diphosphate.
+Here HMG-CoA is (S)-3-hydroxy-3-methylglutaryl-CoA, mevalonate is (R)-mevalonate, IPP is isopentenyl diphosphate and DMAPP is dimethylallyl diphosphate. For EC 5.3.3.2 these are synonyms of the names the IUBMB list prints, 3-methylbut-3-en-1-yl diphosphate and prenyl diphosphate.
 
 **Statement.** The sum of steps 1–10, each taken its count of times, is
 
@@ -35,11 +35,13 @@ Undergraduate biochemistry. The source counts squalene as six isoprenoid units a
 
 ## Depends on
 
+- [ATP-equivalent bookkeeping](atp-equivalent-count-of-a-reaction.md)
 - [Apparent equilibrium constant and transformed reaction Gibbs energy](../../../Chemistry/chemical-thermodynamics/biochemical-transformed-thermodynamics/apparent-equilibrium-constant.md)
 - [Balanced reaction for a composition matrix](../../../Chemistry/amounts-and-stoichiometry/balanced-reactions-and-stoichiometric-conservati/is-balanced.md)
 
 ## Proof depends on
 
+- [ATP-equivalent bookkeeping](atp-equivalent-count-of-a-reaction.md)
 - [Apparent equilibrium constant and transformed reaction Gibbs energy](../../../Chemistry/chemical-thermodynamics/biochemical-transformed-thermodynamics/apparent-equilibrium-constant.md)
 - [Balanced reaction for a composition matrix](../../../Chemistry/amounts-and-stoichiometry/balanced-reactions-and-stoichiometric-conservati/is-balanced.md)
 
