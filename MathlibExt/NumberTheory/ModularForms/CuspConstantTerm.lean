@@ -16,16 +16,17 @@ public import MathlibExt.NumberTheory.ModularForms.TypeKEpsilon
 /-!
 # Constant terms of a modular form on `Γ₁(N)` at the cusps
 
-For a modular form `f` of weight `k` on `Γ₁(N)` and `σ ∈ SL(2, ℤ)`, the function `f ∣[k] σ` has a
-limit at `i∞`, its constant term at the cusp `σ ∞`.
+For a modular form `f` of weight `k` on `Γ₁(N)` and `σ ∈ SL(2, ℤ)`, the constant term of `f` at the
+cusp `σ ∞`, with scaling matrix `σ`, is `UpperHalfPlane.valueAtInfty (f ∣[k] σ)`. For `N > 0` the
+function `f ∣[k] σ` has a limit at `i∞`, and the constant term is that limit.
 
-* `ModularForm.cuspConstTerm f σ`: that limit, `UpperHalfPlane.valueAtInfty (f ∣[k] σ)`, linear in
-  `f`.
+* `ModularForm.cuspConstTerm f σ`: the value `UpperHalfPlane.valueAtInfty (f ∣[k] σ)`, defined for
+  every `N`; for `N > 0` it is the limit of `f ∣[k] σ` at `i∞`, and it is linear in `f`.
 * `ModularForm.cuspConstTerm_eq_of_bottomRow`: it depends only on the bottom row of `σ` modulo `N`.
-* `ModularForm.cuspConstTerm_mul_of_hasNebentypus`: for `f` of type `(k, ε)` and `γ ∈ Γ₀(N)`, the
-  constant term at `γ σ ∞` is `ε(d_γ)` times that at `σ ∞`.
-* `ModularForm.exists_cuspForm_of_cuspConstTerm_eq_zero`: a modular form whose constant terms at all
-  the cusps vanish is a cusp form.
+* `ModularForm.cuspConstTerm_mul_of_hasNebentypus`: for `N > 0`, `f` of type `(k, ε)` and
+  `γ ∈ Γ₀(N)`, the constant term at `γ σ ∞` is `ε(d_γ)` times that at `σ ∞`.
+* `ModularForm.exists_cuspForm_of_cuspConstTerm_eq_zero`: for `N > 0`, a modular form whose constant
+  terms at all the cusps vanish is a cusp form.
 -/
 
 @[expose] public section
@@ -52,11 +53,12 @@ theorem tendsto_slash_of_upper {F : ℍ → ℂ} {L : ℂ} (hF : Tendsto F atImI
     Complex.ofReal_zero, zero_mul, zero_add, abs_of_pos hdet, ContinuousAlgEquiv.refl_apply]
   ring
 
-/-- **The constant term of a modular form on `Γ₁(N)` at the cusp `σ ∞`.** For a modular form $f$
-of weight $k$ on $\Gamma_1(N)$ and $\sigma \in \mathrm{SL}_2(\mathbb{Z})$, this is the value at
-$i\infty$ of $f|_k\sigma$, that is, the constant term $a_0(f|_k\sigma)$ of its $q$-expansion, the
-limit of $(f|_k\sigma)(\tau)$ as $\operatorname{Im}\tau \to \infty$
-(`ModularForm.tendsto_cuspConstTerm`). For $\sigma = 1$ it is the constant term of $f$.
+/-- **The constant term of a modular form on `Γ₁(N)` at the cusp `σ ∞`, with scaling matrix `σ`.**
+For a modular form $f$ of weight $k$ on $\Gamma_1(N)$ and $\sigma \in \mathrm{SL}_2(\mathbb{Z})$,
+this is the value `UpperHalfPlane.valueAtInfty` of $f|_k\sigma$ at $i\infty$, defined for every
+$N$. For $N > 0$ it is the limit of $(f|_k\sigma)(\tau)$ as $\operatorname{Im}\tau \to \infty$
+(`ModularForm.tendsto_cuspConstTerm`), that is, the constant term $a_0(f|_k\sigma)$ of the
+$q$-expansion of $f|_k\sigma$; for $\sigma = 1$ it is then the constant term of $f$.
 
 Source: P. Deligne and J.-P. Serre, *Formes modulaires de poids 1*, Ann. Sci. École Norm. Sup. (4)
 7 (1974), 507–530, §1.2, (1.2.3), p. 508, for the expansions of the $f|_k\sigma$ at the cusps. -/
@@ -76,41 +78,32 @@ theorem tendsto_cuspConstTerm [NeZero N] (f : ModularForm (Gamma1 N) k) (σ : SL
   rw [valueAtInfty, h.limUnder_eq]
   exact h
 
--- The value at `i∞` of a function with a limit there.
-theorem valueAtInfty_eq_of_tendsto {F : ℍ → ℂ} {L : ℂ} (h : Tendsto F atImInfty (𝓝 L)) :
-    valueAtInfty F = L :=
-  h.limUnder_eq
-
 -- The constant term is additive in `f`.
 theorem cuspConstTerm_add [NeZero N] (f g : ModularForm (Gamma1 N) k) (σ : SL(2, ℤ)) :
     cuspConstTerm (f + g) σ = cuspConstTerm f σ + cuspConstTerm g σ := by
-  refine valueAtInfty_eq_of_tendsto ?_
+  refine Tendsto.limUnder_eq ?_
   rw [FunLike.coe_add, SlashAction.add_slash]
   exact (tendsto_cuspConstTerm f σ).add (tendsto_cuspConstTerm g σ)
 
 -- The constant term is `ℂ`-homogeneous in `f`.
 theorem cuspConstTerm_smul [NeZero N] (c : ℂ) (f : ModularForm (Gamma1 N) k) (σ : SL(2, ℤ)) :
     cuspConstTerm (c • f) σ = c * cuspConstTerm f σ := by
-  refine valueAtInfty_eq_of_tendsto ?_
+  refine Tendsto.limUnder_eq ?_
   rw [FunLike.coe_smul, SL_smul_slash]
   exact (tendsto_cuspConstTerm f σ).const_mul c
-
--- `f ∣[k] γ = f` for `γ ∈ Γ₁(N)`.
-theorem slash_eq_self_of_mem_Gamma1 (f : ModularForm (Gamma1 N) k) {γ : SL(2, ℤ)}
-    (hγ : γ ∈ Gamma1 N) : ⇑f ∣[k] γ = ⇑f := by
-  funext τ
-  rw [SL_slash_apply, SlashInvariantForm.slash_action_eqn_SL'' f hγ τ, mul_comm, ← mul_assoc,
-    ← zpow_add₀ (denom_ne_zero _ τ), neg_add_cancel, zpow_zero, one_mul]
 
 -- The constant term at `γ σ ∞`, `γ ∈ Γ₁(N)`, is the one at `σ ∞`.
 theorem cuspConstTerm_mul_left (f : ModularForm (Gamma1 N) k) {γ : SL(2, ℤ)}
     (hγ : γ ∈ Gamma1 N) (σ : SL(2, ℤ)) : cuspConstTerm f (γ * σ) = cuspConstTerm f σ := by
-  rw [cuspConstTerm, cuspConstTerm, SlashAction.slash_mul, slash_eq_self_of_mem_Gamma1 f hγ]
+  rw [cuspConstTerm, cuspConstTerm, SlashAction.slash_mul, SL_slash (⇑f) γ,
+    SlashInvariantForm.slash_action_eqn (Γ := Gamma1 N) f
+      (Matrix.SpecialLinearGroup.toGL ((Matrix.SpecialLinearGroup.map (Int.castRingHom ℝ)) γ))
+      ⟨γ, hγ, rfl⟩]
 
 -- The constant term at `σ Tᵐ ∞` is the one at `σ ∞`: `Tᵐ` translates by `m`.
 theorem cuspConstTerm_mul_T_zpow [NeZero N] (f : ModularForm (Gamma1 N) k) (σ : SL(2, ℤ))
     (m : ℤ) : cuspConstTerm f (σ * ModularGroup.T ^ m) = cuspConstTerm f σ := by
-  refine valueAtInfty_eq_of_tendsto ?_
+  refine Tendsto.limUnder_eq ?_
   have e : ∀ i j, (Matrix.SpecialLinearGroup.mapGL ℝ (ModularGroup.T ^ m) :
       Matrix (Fin 2) (Fin 2) ℝ) i j = (((ModularGroup.T ^ m : SL(2, ℤ)) i j : ℤ) : ℝ) := by
     intro i j
@@ -141,7 +134,7 @@ theorem cuspConstTerm_mul_of_hasNebentypus [NeZero N] {ε : DirichletCharacter �
     have hD : ((γ 1 0 : ℤ) : ℂ) * (τ : ℂ) + ((γ 1 1 : ℤ) : ℂ) ≠ 0 := hd ▸ denom_ne_zero _ τ
     rw [SL_slash_apply, hf γ hγ τ, Pi.smul_apply, smul_eq_mul, hd, zpow_neg]
     field_simp
-  refine valueAtInfty_eq_of_tendsto ?_
+  refine Tendsto.limUnder_eq ?_
   rw [SlashAction.slash_mul, hslash, SL_smul_slash]
   exact (tendsto_cuspConstTerm f σ).const_mul _
 
@@ -189,9 +182,9 @@ theorem cuspConstTerm_eq_of_bottomRow (f : ModularForm (Gamma1 N) k) {σ σ' : S
   rw [← cuspConstTerm_mul_left f (mul_inv_mem_Gamma1_of_bottomRow h10 h11) σ,
     inv_mul_cancel_right]
 
-/-- **A modular form whose constant terms at all the cusps vanish is a cusp form.** Let $f$ be a
-modular form of weight $k$ on $\Gamma_1(N)$ such that $f|_k\sigma$ tends to $0$ at $i\infty$ for
-every $\sigma \in \mathrm{SL}_2(\mathbb{Z})$, that is, every constant term
+/-- **A modular form whose constant terms at all the cusps vanish is a cusp form.** Let $N > 0$ and
+let $f$ be a modular form of weight $k$ on $\Gamma_1(N)$ such that $f|_k\sigma$ tends to $0$ at
+$i\infty$ for every $\sigma \in \mathrm{SL}_2(\mathbb{Z})$, that is, every constant term
 `ModularForm.cuspConstTerm f σ` vanishes. Then $f$ is a cusp form: every cusp of $\Gamma_1(N)$ is
 $\sigma\infty$ for some $\sigma \in \mathrm{SL}_2(\mathbb{Z})$.
 
