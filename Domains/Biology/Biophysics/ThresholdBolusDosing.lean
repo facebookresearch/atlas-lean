@@ -70,7 +70,7 @@ namespace Domains.Biology.Biophysics.ThresholdBolusDosing
 at concentration $u$, with lower threshold `θlo` ($\underline\theta$, the minimum effective
 concentration), upper threshold `θhi` ($\overline\theta$, the maximum effective concentration)
 and slope $q$: it is $0$ if $u < \underline\theta$, otherwise $q (u - \underline\theta)$ if
-$u < \overline\theta$, and otherwise the maximal effect $q (\overline\theta - \underline\theta)$.
+$u < \overline\theta$, and otherwise $q (\overline\theta - \underline\theta)$.
 
 Source: X. Li, L. Qian, M. L. Bittner and E. R. Dougherty, *A systems biology approach in
 therapeutic response study for different dosing regimens: a modeling study of drug effects on
@@ -82,8 +82,7 @@ noncomputable def thresholdEffect (q θlo θhi u : ℝ) : ℝ :=
 bolus every $\tau$ resets it to $\zeta$, after which it is eliminated at rate `lam`
 ($\lambda_d$): the solution `amount lam 0 ζ` of the one-compartment washout equation
 $u' = -\lambda_d u$ with $u(0) = \zeta$, evaluated at $t - \tau \lfloor t / \tau \rfloor$, which for
-$\tau > 0$ is the time elapsed since the last multiple of $\tau$. With the convention $x / 0 = 0$,
-at $\tau = 0$ it is `amount lam 0 ζ t`.
+$\tau > 0$ is the time elapsed since the last multiple of $\tau$.
 
 Source: X. Li, L. Qian, M. L. Bittner and E. R. Dougherty, *A systems biology approach in
 therapeutic response study for different dosing regimens: a modeling study of drug effects on
