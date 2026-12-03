@@ -1,0 +1,53 @@
+/-
+Authors: Toskua
+Released under the Apache License, Version 2.0.
+-/
+module
+
+import MathlibExt.Algebra.Homology.KInjective.FunctorialResolution
+import MathlibExtTest.Algebra.Homology.KInjective.UnboundedIntegerComplex
+meta import Mathlib.Tactic.NormNum
+
+noncomputable section
+
+open CategoryTheory
+
+namespace CochainComplex.KInjectiveTests
+
+def resolvedComplex : CochainComplex (ModuleCat.{0} ℤ) ℤ :=
+  (kInjectiveResolutionFunctor (ModuleCat.{0} ℤ)).obj originalComplex
+
+def resolutionInclusion : originalComplex ⟶ resolvedComplex :=
+  (kInjectiveResolutionInclusion (ModuleCat.{0} ℤ)).app originalComplex
+
+example : resolvedComplex.IsKInjective := by
+  dsimp only [resolvedComplex]
+  infer_instance
+
+example : QuasiIso resolutionInclusion := by
+  dsimp only [resolutionInclusion]
+  infer_instance
+
+example (n : ℤ) : Injective (resolvedComplex.X n) := by
+  dsimp only [resolvedComplex]
+  infer_instance
+
+example :
+    ((kInjectiveResolutionFunctor (ModuleCat.{0} ℤ)).map diagonalMap).f 4
+        (resolutionInclusion.f 4 rawPoint) = resolutionInclusion.f 4 (2, 6) := by
+  have h := congrArg (fun f : originalComplex ⟶ resolvedComplex => f.f 4)
+    ((kInjectiveResolutionInclusion (ModuleCat.{0} ℤ)).naturality diagonalMap)
+  change diagonalMap.f 4 ≫ resolutionInclusion.f 4 = resolutionInclusion.f 4 ≫
+    ((kInjectiveResolutionFunctor (ModuleCat.{0} ℤ)).map diagonalMap).f 4 at h
+  have hp := ConcreteCategory.congr_hom h rawPoint
+  simpa only [ConcreteCategory.comp_apply, diagonalMap_rawPoint] using hp.symm
+
+example : resolutionInclusion.f 2 rawPoint ≠ resolutionInclusion.f 2 (2, 6) := by
+  intro h
+  have hinj := (ModuleCat.mono_iff_injective (resolutionInclusion.f 2)).1
+    (kInjectiveResolutionInclusion_f_mono (ModuleCat.{0} ℤ) originalComplex 2)
+  have hp : rawPoint = (2, 6) := hinj h
+  have hfirst : (1 : ℤ) = 2 := congrArg Prod.fst hp
+  norm_num at hfirst
+
+end CochainComplex.KInjectiveTests
