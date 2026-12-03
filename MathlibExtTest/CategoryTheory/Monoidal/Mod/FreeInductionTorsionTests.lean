@@ -168,14 +168,14 @@ private instance tensorPreservesReflexiveCoequalizers :
 private def moduleProjectionWord : (object (𝟙 A) M).X :=
   (π (𝟙 A) M).hom.hom rawWord
 
-private def relativeWord : relativeTensorCarrier (𝟙 A) M :=
+private def relativeWord : relativeTensorCarrier (C := C) (𝟙 A) M :=
   (relativeTensorπ (𝟙 A) M).hom ((2 : R) ⊗ₜ[R] (1 : R))
 
 private lemma projection_comparison :
     (carrierIso (𝟙 A) M).hom.hom moduleProjectionWord = relativeWord := by
   have h := π_carrierIso (𝟙 A) M
   have hv := congrArg
-    (fun f : (F.obj M.X).X ⟶ relativeTensorCarrier (𝟙 A) M => f.hom rawWord) h
+    (fun f : (F.obj M.X).X ⟶ relativeTensorCarrier (C := C) (𝟙 A) M => f.hom rawWord) h
   change (carrierIso (𝟙 A) M).hom.hom moduleProjectionWord = relativeWord at hv
   exact hv
 
@@ -191,8 +191,7 @@ private abbrev quotientRead := fromRestriction (𝟙 A) identityRestriction
 private lemma π_quotientRead : π (𝟙 A) M ≫ quotientRead = ε := by
   rw [π_fromRestriction]
   change ((Mod.freeForgetAdjunction A).homEquiv M.X M).symm (𝟙 M.X) = ε
-  simpa only [Functor.map_id, Category.id_comp] using
-    (Mod.freeForgetAdjunction A).homEquiv_counit M.X M (𝟙 M.X)
+  exact (Mod.freeForgetAdjunction A).homEquiv_symm_id M
 
 private lemma moduleProjection_read_value :
     quotientRead.hom.hom moduleProjectionWord = (2 : R) := by
@@ -215,7 +214,9 @@ private lemma rawWord_three_smul : (3 : R) • rawWord = 0 := by
     have h : (3 : R) * 2 = 0 := by decide
     rw [h, TensorProduct.zero_tmul]
   change (3 : R) • e.hom ((2 : R) ⊗ₜ[R] (1 : R)) = 0
-  rw [← e.hom.map_smul, ht, e.hom.map_zero]
+  have hs := e.hom.map_smul (3 : R) ((2 : R) ⊗ₜ[R] (1 : R))
+  have hz := (congrArg e.hom ht).trans e.hom.map_zero
+  exact hs.symm.trans hz
 
 example : (carrierIso (𝟙 A) M).hom.hom ((π (𝟙 A) M).hom.hom rawWord) =
     (relativeTensorπ (𝟙 A) M).hom ((2 : R) ⊗ₜ[R] (1 : R)) :=
@@ -289,12 +290,12 @@ example : twoStageWord ≠ 0 := by
 example : (3 : R) • twoStageWord = 0 := by
   let c : M.X →ₗ[R] (object (𝟙 A) (object (𝟙 A) M)).X :=
     (generator (𝟙 A) (object (𝟙 A) M)).hom.comp (generator (𝟙 A) M).hom
-  change (3 : R) • c (2 : R) = 0
-  rw [← c.map_smul]
-  have h : (3 : R) • (2 : R) = 0 := by
+  let x : M.X := (2 : R)
+  change (3 : R) • c x = 0
+  have hx : (3 : R) • x = 0 := by
     change (3 : R) * 2 = 0
     decide
-  rw [h, c.map_zero]
+  exact (c.map_smul (3 : R) x).symm.trans ((congrArg c hx).trans c.map_zero)
 
 -- A reflexive pair with a nonzero difference is constructed in ModuleCat first.
 private abbrev P : C := ModuleCat.of R (R × R)
@@ -316,6 +317,8 @@ private lemma ambientSection_left : ambientSection ≫ ambientLeft = 𝟙 M.X :=
 
 private lemma ambientSection_right : ambientSection ≫ ambientRight = 𝟙 M.X := by
   apply ModuleCat.hom_ext
+  change (LinearMap.fst R R R + (3 : R) • LinearMap.snd R R R).comp
+    (LinearMap.inl R R R) = LinearMap.id
   apply LinearMap.ext
   intro x
   change x + (3 : R) * 0 = x
