@@ -8,11 +8,15 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-public import MathlibExt.CategoryTheory.HermitianDuality.Equivalence
-public import MathlibExt.CategoryTheory.HermitianDuality.Kernels
-public import MathlibExt.CategoryTheory.HermitianDuality.Transport
-public import Mathlib.CategoryTheory.SingleObj
-public import Mathlib.Algebra.Group.Nat.Defs
+import MathlibExt.CategoryTheory.HermitianDuality.Equivalence
+import MathlibExt.CategoryTheory.HermitianDuality.Kernels
+import MathlibExt.CategoryTheory.HermitianDuality.Transport
+import Mathlib.CategoryTheory.SingleObj
+import Mathlib.Algebra.Group.Nat.Defs
+import Mathlib.Data.Matrix.Basic
+import Mathlib.LinearAlgebra.Matrix.Notation
+import Mathlib.Tactic.FinCases
+import Mathlib.Tactic.NormNum
 
 /-!
 # Consumers of categorical Hermitian objects
@@ -22,10 +26,10 @@ only a natural bidual map. The single-object category with endomorphism monoid
 `ℕ` supplies a degenerate test: the bidual map and Hermitian form are zero,
 specified adjoints need not be unique, and the ambient category has no zero
 object. Kernel and cokernel constructions still apply to the zero pair and
-retain arbitrary, distinct forward and adjoint components in their lifts.
+retain arbitrary, distinct forward and adjoint components in their lifts. A second fixture
+uses two-by-two rational matrices and the symmetric form `diag(1, 2)` to compute adjoints
+of noncommuting shears and the nonzero transported form.
 -/
-
-public section
 
 noncomputable section
 
@@ -333,5 +337,118 @@ example : pair 0 1 ≫ pair 1 0 = 0 :=
   (Hom.comp_eq_zero_iff (pair 0 1) (pair 1 0)).mpr ⟨Nat.mul_zero 1, Nat.zero_mul 1⟩
 
 end Degenerate
+
+namespace NonzeroForm
+
+-- Matrices use Mathlib's single-object category, so composition is reversed multiplication.
+private abbrev Mat := Matrix (Fin 2) (Fin 2) ℚ
+private abbrev MatrixCategory := SingleObj Mat
+
+private def dual : MatrixCategoryᵒᵖ ⥤ MatrixCategory where
+  obj X := X.unop
+  map f := (f.unop : Mat).transpose
+  map_id X := by
+    change (1 : Mat).transpose = 1
+    exact Matrix.transpose_one
+  map_comp f g := Matrix.transpose_mul (f.unop : Mat) (g.unop : Mat)
+
+private def bidual : 𝟭 MatrixCategory ⟶ dual.rightOp ⋙ dual where
+  app X := (1 : Mat)
+  naturality X Y f := by
+    change (1 : Mat) * (f : Mat) = (f : Mat).transpose.transpose * 1
+    simp
+
+private def form : HermitianObject dual bidual where
+  obj := SingleObj.star Mat
+  form := !![1, 0; 0, 2]
+  symmetric := by
+    change (!![1, 0; 0, 2] : Mat).transpose * 1 = !![1, 0; 0, 2]
+    rw [mul_one]
+    ext i j
+    fin_cases i <;> fin_cases j <;> rfl
+
+private def upper : form ⟶ form where
+  hom := !![1, 1; 0, 1]
+  adjoint := !![1, 0; 1 / 2, 1]
+  relation := by
+    change ((!![1, 0; 0, 2] : Mat) * !![1, 0; 1 / 2, 1] : Mat) =
+      ((!![1, 1; 0, 1] : Mat).transpose * !![1, 0; 0, 2] : Mat)
+    ext i j
+    fin_cases i <;> fin_cases j <;> norm_num [Matrix.mul_apply, Fin.sum_univ_two]
+
+private def lower : form ⟶ form where
+  hom := !![1, 0; 1, 1]
+  adjoint := !![1, 2; 0, 1]
+  relation := by
+    change ((!![1, 0; 0, 2] : Mat) * !![1, 2; 0, 1] : Mat) =
+      ((!![1, 0; 1, 1] : Mat).transpose * !![1, 0; 0, 2] : Mat)
+    ext i j
+    fin_cases i <;> fin_cases j <;> norm_num [Matrix.mul_apply, Fin.sum_univ_two]
+
+-- The symmetric form is nonzero and is not the identity form.
+example : form.form ≠ (0 : Mat) := by
+  intro equality
+  have h := congrArg (fun matrix : Mat ↦ matrix 0 0) equality
+  change (1 : ℚ) = 0 at h
+  exact one_ne_zero h
+
+example : form.form ≠ (1 : Mat) := by
+  intro equality
+  have h := congrArg (fun matrix : Mat ↦ matrix 1 1) equality
+  change (2 : ℚ) = 1 at h
+  norm_num at h
+
+-- For this nonidentity shear, the specified adjoint is genuinely different from the map.
+example : upper.adjoint ≠ upper.hom := by
+  intro equality
+  have h := congrArg (fun matrix : Mat ↦ matrix 1 0) equality
+  change (1 / 2 : ℚ) = 0 at h
+  norm_num at h
+
+example : upper.hom ≫ form.form = form.form ≫ dual.map upper.adjoint.op :=
+  upper.reverse_relation
+
+-- Noncommuting shears discriminate both composition orders and the adjoint order.
+example : (upper ≫ lower).hom = (!![1, 1; 1, 2] : Mat) := by
+  change (!![1, 0; 1, 1] : Mat) * !![1, 1; 0, 1] = !![1, 1; 1, 2]
+  ext i j
+  fin_cases i <;> fin_cases j <;> norm_num [Matrix.mul_apply, Fin.sum_univ_two]
+
+example : (upper ≫ lower).adjoint = (!![1, 2; 1 / 2, 2] : Mat) := by
+  change (!![1, 0; 1 / 2, 1] : Mat) * !![1, 2; 0, 1] = !![1, 2; 1 / 2, 2]
+  ext i j
+  fin_cases i <;> fin_cases j <;> norm_num [Matrix.mul_apply, Fin.sum_univ_two]
+
+example : (upper ≫ lower).hom ≠ (lower ≫ upper).hom := by
+  intro equality
+  have h := congrArg (fun matrix : Mat ↦ matrix 0 0) equality
+  change ((!![1, 0; 1, 1] : Mat) * !![1, 1; 0, 1] : Mat) 0 0 =
+    ((!![1, 1; 0, 1] : Mat) * !![1, 0; 1, 1] : Mat) 0 0 at h
+  norm_num [Matrix.mul_apply, Fin.sum_univ_two] at h
+
+private def shearIso : form.obj ≅ form.obj where
+  hom := upper.hom
+  inv := !![1, -1; 0, 1]
+  hom_inv_id := by
+    change (!![1, -1; 0, 1] : Mat) * !![1, 1; 0, 1] = (1 : Mat)
+    ext i j
+    fin_cases i <;> fin_cases j <;> norm_num [Matrix.mul_apply, Fin.sum_univ_two]
+  inv_hom_id := by
+    change (!![1, 1; 0, 1] : Mat) * !![1, -1; 0, 1] = (1 : Mat)
+    ext i j
+    fin_cases i <;> fin_cases j <;> norm_num [Matrix.mul_apply, Fin.sum_univ_two]
+
+-- Transport computes the nonzero, nondiagonal form Sᵀ H S, not H or S H Sᵀ.
+example : (induced form shearIso.hom).form = (!![1, 1; 1, 3] : Mat) := by
+  change ((!![1, 1; 0, 1] : Mat).transpose * !![1, 0; 0, 2]) *
+    !![1, 1; 0, 1] = (!![1, 1; 1, 3] : Mat)
+  ext i j
+  fin_cases i <;> fin_cases j <;> norm_num [Matrix.mul_apply, Fin.sum_univ_two]
+
+example : (inducedIso form shearIso).inv.hom = (!![1, -1; 0, 1] : Mat) := rfl
+
+example : (inducedIso form shearIso).hom.adjoint = (!![1, -1; 0, 1] : Mat) := rfl
+
+end NonzeroForm
 
 end HermitianDualityTests
