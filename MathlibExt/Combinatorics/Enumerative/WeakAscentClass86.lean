@@ -455,13 +455,7 @@ private theorem count_zero_map_succ (t : List ℕ) : (t.map Nat.succ).count 0 = 
 
 private theorem count_succ_map_succ (t : List ℕ) (a : ℕ) :
     (t.map Nat.succ).count a.succ = t.count a := by
-  induction t with
-  | nil => rfl
-  | cons b t ih =>
-    by_cases h : b = a
-    · subst b
-      simp [ih]
-    · simp [count_cons_of_ne h, count_cons_of_ne (Nat.succ_ne_succ_iff.mpr h), ih]
+  exact List.count_map_of_injective t Nat.succ (fun _ _ h => Nat.succ.inj h) a
 
 private def decodeQ (t : List ℕ) : List ℕ := (0 :: t.map Nat.succ) ++ [0]
 
