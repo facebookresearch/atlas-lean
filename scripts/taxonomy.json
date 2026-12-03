@@ -2163,6 +2163,7 @@
   "WantedExt/TheoryOfComputation/ChomskySchutzenbergerWanted": {"to": "TheoryOfComputation/context-free-languages", "title": "Chomsky–Schützenberger theorem"},
   "WantedExt/TheoryOfComputation/ChurchUndecidabilityWanted": {"to": "TheoryOfComputation/undecidable-problems", "title": "Church's theorem"},
   "WantedExt/TheoryOfComputation/CounterMachineEquivalence": {"to": "TheoryOfComputation/equivalence-of-models", "title": "Equivalence of counter machines"},
+  "WantedExt/TheoryOfComputation/DifferenceLogicWanted": {"to": "TheoryOfComputation/decision-procedures", "title": "Satisfiability modulo theories"},
   "WantedExt/TheoryOfComputation/FOLCutEliminationWanted": {"to": "Logic/proof-theory", "title": "Cut elimination for the classical sequent calculus"},
   "WantedExt/TheoryOfComputation/FriedbergMuchnik": {"to": "TheoryOfComputation/degrees-and-hierarchies", "title": "Friedberg–Muchnik theorem"},
   "WantedExt/TheoryOfComputation/GodelFirstIncompletenessWanted": {"to": "Logic/proof-theory", "title": "Gödel's incompleteness theorems"},

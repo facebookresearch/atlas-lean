@@ -26,3 +26,7 @@ Decision procedures for satisfiability of quantifier-free formulas modulo backgr
 - [Unions of stably infinite theories are stably infinite](unions-of-stably-infinite-theories.md)
 - [Unions of convex theories are convex](unions-of-convex-theories.md)
 - [Nelson–Oppen combination of decision procedures](nelsonoppen-combination-of-decision-procedures.md)
+- [Rational-weighted paths](is-rat-path.md)
+- [Weight of a rational-weighted path](rat-path-weight.md)
+- [Clearing denominators](scale-rat-atom.md)
+- [Integer edge list from rational atoms](scale-ratoms.md)
