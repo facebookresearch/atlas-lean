@@ -81,10 +81,6 @@ noncomputable def subspaceMap (f : X ⟶ Y) (h : Set.MapsTo f S T) :
         f.hom.continuous.comp continuous_subtype_val
       exact hcont.subtype_mk (fun x => h x.2)⟩
 
-/-- The restricted subspace map is independent of the proof that it preserves the subsets. -/
-theorem subspaceMap_proof_irrel (f : X ⟶ Y) (h₁ h₂ : Set.MapsTo f S T) :
-    subspaceMap f h₁ = subspaceMap f h₂ := rfl
-
 /-- For a subset `S` of a space `X` and any proof that the identity of
 `X` maps `S` into itself, its restriction is the identity of the subspace `S`. -/
 @[simp]
@@ -93,11 +89,6 @@ lemma subspaceMap_id (h : Set.MapsTo (𝟙 X) S S) :
   apply TopCat.hom_ext
   ext x
   rfl
-
-/-- Restricting the identity using its canonical subset-preservation proof gives the identity. -/
-lemma subspaceMap_id_of (S : Set X) :
-    subspaceMap (𝟙 X) (fun _ hx => hx : Set.MapsTo (𝟙 X) S S) = 𝟙 (TopCat.of S) :=
-  subspaceMap_id _
 
 /-- For continuous maps `f : X → Y`, `g : Y → Z` in the same universe and
 subsets `S`, `T`, `U` with `f(S) ⊆ T`, `g(T) ⊆ U`, restricting `f ≫ g`
@@ -145,71 +136,23 @@ end TopCat
 /-!
 ## Singular-homology interfaces
 
-The singular-homology subspace and excision modules use these names in `AlgebraicTopology`.
-Their maps are the canonical `TopCat` subspace maps above; the composition law keeps the
-independent proof of preservation for the composite, and proof irrelevance identifies it with
-the canonical composite proof.
+The singular-homology and excision modules use the canonical subspace maps through these
+namespace exports. The existing implicit composition interface allows an independently
+supplied proof that the composite preserves the subsets; proof irrelevance identifies it
+with the canonical composite proof.
 -/
 
 namespace AlgebraicTopology
 
 universe w
 
-/-- The canonical subspace inclusion used by singular homology. -/
-noncomputable abbrev subspaceIncl {X : TopCat.{w}} (S : Set X) : TopCat.of S ⟶ X :=
-  TopCat.subspaceIncl S
+export TopCat (subspaceIncl subspaceInclOfSubset subspaceInclOfSubset_comp
+  subspaceMap subspaceMap_id subspaceMap_comp_subspaceIncl)
 
-/-- The canonical inclusion of nested subspaces used by singular homology. -/
-noncomputable abbrev subspaceInclOfSubset {X : TopCat.{w}} {S T : Set X} (h : S ⊆ T) :
-    TopCat.of S ⟶ TopCat.of T := TopCat.subspaceInclOfSubset h
-
-/-- Nested subspace inclusions compose to the inclusion into the ambient space. -/
-@[reassoc]
-lemma subspaceInclOfSubset_comp {X : TopCat.{w}} {S T : Set X} (h : S ⊆ T) :
-    subspaceInclOfSubset (X := X) h ≫ subspaceIncl T = subspaceIncl S :=
-  TopCat.subspaceInclOfSubset_comp h
-
-/-- The canonical restriction of a continuous map used by singular homology. -/
-noncomputable abbrev subspaceMap {X Y : TopCat.{w}} {S : Set X} {T : Set Y}
-    (f : X ⟶ Y) (h : Set.MapsTo f S T) : TopCat.of S ⟶ TopCat.of T :=
-  TopCat.subspaceMap f h
-
-/-- The restricted map is independent of its subset-preservation proof. -/
-theorem subspaceMap_proof_irrel {X Y : TopCat.{w}} {S : Set X} {T : Set Y}
-    (f : X ⟶ Y) (h₁ h₂ : Set.MapsTo f S T) : subspaceMap f h₁ = subspaceMap f h₂ :=
-  TopCat.subspaceMap_proof_irrel f h₁ h₂
-
-/-- Restricting the identity using any subset-preservation proof gives the identity. -/
-@[simp]
-lemma subspaceMap_id {X : TopCat.{w}} {S : Set X} (h : Set.MapsTo (𝟙 X) S S) :
-    subspaceMap (𝟙 X) h = 𝟙 (TopCat.of S) := TopCat.subspaceMap_id h
-
-/-- Restricting the identity using its canonical proof gives the identity. -/
-lemma subspaceMap_id_of {X : TopCat.{w}} (S : Set X) :
-    subspaceMap (𝟙 X) (fun _ hx => hx : Set.MapsTo (𝟙 X) S S) = 𝟙 (TopCat.of S) :=
-  TopCat.subspaceMap_id_of S
-
-/-- Composition of restricted maps is independent of the supplied composite proof.
-
-The canonical `TopCat.subspaceMap_comp` supplies the opposite simplification direction. -/
 lemma subspaceMap_comp {X Y Z : TopCat.{w}} {S : Set X} {T : Set Y} {U : Set Z}
     {f : X ⟶ Y} {g : Y ⟶ Z} {hf : Set.MapsTo f S T} {hg : Set.MapsTo g T U}
     {hfg : Set.MapsTo (f ≫ g) S U} :
     subspaceMap (f ≫ g) hfg = subspaceMap f hf ≫ subspaceMap g hg :=
-  (TopCat.subspaceMap_proof_irrel (f ≫ g) hfg (fun _ hx => hg (hf hx))).trans
-    (TopCat.subspaceMap_comp_of f g hf hg)
-
-/-- Restriction of a composite with the canonical preservation proof is the composite. -/
-lemma subspaceMap_comp_of {X Y Z : TopCat.{w}} {S : Set X} {T : Set Y} {U : Set Z}
-    (f : X ⟶ Y) (g : Y ⟶ Z) (hf : Set.MapsTo f S T) (hg : Set.MapsTo g T U) :
-    subspaceMap (f ≫ g) (fun _ hx => hg (hf hx)) = subspaceMap f hf ≫ subspaceMap g hg :=
   TopCat.subspaceMap_comp_of f g hf hg
-
-/-- Restriction followed by subspace inclusion commutes with the ambient map. -/
-@[reassoc]
-lemma subspaceMap_comp_subspaceIncl {X Y : TopCat.{w}} {S : Set X} {T : Set Y}
-    (f : X ⟶ Y) (h : Set.MapsTo f S T) :
-    subspaceMap f h ≫ subspaceIncl T = subspaceIncl S ≫ f :=
-  TopCat.subspaceMap_comp_subspaceIncl f h
 
 end AlgebraicTopology
