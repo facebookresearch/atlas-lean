@@ -217,4 +217,165 @@ private theorem unreachable_maximum :
   rw [val, ite_eq_right (not_le.mpr hlt)] at hpos
   exact lt_irrefl _ hpos
 
+private def rate : Matrix (Fin 2) (Fin 2) ℝ :=
+  fun i k ↦ if i = 0 then (if k = 0 then -1 else 1) else 0
+
+private noncomputable def transition (s t : ℝ≥0) (i k : Fin 2) : ℝ :=
+  if i = 0 then (if k = 0 then Real.exp (s - (t : ℝ)) else 1 - Real.exp (s - (t : ℝ)))
+    else if k = 0 then 0 else 1
+
+-- All clocks still running at s give the very same history through s. In particular an
+-- arbitrary event of the natural filtration either contains the whole tail or none of it.
+private theorem past_tail {s : ℝ≥0} {A : Set ℝ}
+    (hA : MeasurableSet[(Filtration.natural jump (fun u ↦
+      (measurable_jump.comp (measurable_const.prodMk measurable_id) :
+        Measurable (jump u)).stronglyMeasurable)) s] A) {a b : ℝ}
+    (ha : (s : ℝ) < a) (hb : (s : ℝ) < b) : a ∈ A ↔ b ∈ A := by
+  have hmeas (u : ℝ≥0) : StronglyMeasurable (jump u) :=
+    (measurable_jump.comp (measurable_const.prodMk measurable_id) :
+      Measurable (jump u)).stronglyMeasurable
+  change MeasurableSet[(Filtration.natural jump hmeas) s] A at hA
+  rw [Filtration.natural_eq_comap jump hmeas s] at hA
+  obtain ⟨B, _, rfl⟩ := hA
+  have he : (fun j : Iic s ↦ jump j.val a) = fun j : Iic s ↦ jump j.val b := by
+    funext j
+    have h : (j.val : ℝ) ≤ s := j.property
+    simp [jump, not_le.mpr (h.trans_lt ha), not_le.mpr (h.trans_lt hb)]
+  exact (congrArg (· ∈ B) he).to_iff
+
+private theorem tail_mass {t : ℝ} (ht : 0 ≤ t) :
+    (expMeasure 1).real (Ioi t) = Real.exp (-t) := by
+  have : IsProbabilityMeasure (expMeasure 1) := isProbabilityMeasure_expMeasure one_pos
+  rw [← compl_Iic, measureReal_compl measurableSet_Iic, probReal_univ, ← cdf_eq_real]
+  simp [cdf_expMeasure_eq one_pos, ht]
+
+private theorem at_zero_iff (u : ℝ≥0) (a : ℝ) : jump u a = 0 ↔ (u : ℝ) < a := by
+  simp [jump]
+
+private theorem at_one_iff (u : ℝ≥0) (a : ℝ) : jump u a = 1 ↔ a ≤ (u : ℝ) := by
+  simp [jump]
+
+private theorem two_cases (i : Fin 2) : i = 0 ∨ i = 1 := by omega
+
+private theorem markov_law (s t : ℝ≥0) (hst : s ≤ t) (i k : Fin 2) (A : Set ℝ)
+    (hA : MeasurableSet[(Filtration.natural jump (fun u ↦
+      (measurable_jump.comp (measurable_const.prodMk measurable_id) :
+        Measurable (jump u)).stronglyMeasurable)) s] A) :
+    (expMeasure 1).real {a | a ∈ A ∧ jump s a = i ∧ jump t a = k} =
+      (expMeasure 1).real {a | a ∈ A ∧ jump s a = i} * transition s t i k := by
+  have : IsProbabilityMeasure (expMeasure 1) := isProbabilityMeasure_expMeasure one_pos
+  have hst' : (s : ℝ) ≤ t := hst
+  have ex : Real.exp (-(s : ℝ)) * Real.exp (s - (t : ℝ)) = Real.exp (-t : ℝ) := by
+    rw [← Real.exp_add]; congr 1; ring
+  rcases two_cases i with rfl | rfl
+  · by_cases h : ∃ a ∈ A, (s : ℝ) < a
+    · obtain ⟨a, ha, hs⟩ := h
+      have allTail {b : ℝ} (hb : (s : ℝ) < b) : b ∈ A := (past_tail hA hs hb).mp ha
+      have e : {b | b ∈ A ∧ jump s b = 0} = Ioi (s : ℝ) := by
+        ext b; simp only [mem_ofPred_eq, at_zero_iff, mem_Ioi]; tauto
+      simp only [e, tail_mass (t := (s : ℝ)) s.property]
+      rcases two_cases k with rfl | rfl
+      · have f : {b | b ∈ A ∧ jump s b = 0 ∧ jump t b = 0} = Ioi (t : ℝ) := by
+          ext b; simp only [mem_ofPred_eq, at_zero_iff, mem_Ioi]
+          exact ⟨fun h ↦ h.2.2, fun h ↦ ⟨allTail (hst'.trans_lt h), hst'.trans_lt h, h⟩⟩
+        simpa [f, tail_mass (t := (t : ℝ)) t.property, transition] using ex.symm
+      · have f : {b | b ∈ A ∧ jump s b = 0 ∧ jump t b = 1} = Ioi (s : ℝ) \ Ioi (t : ℝ) := by
+          ext b
+          simp only [mem_ofPred_eq, at_zero_iff, at_one_iff, Set.mem_sdiff, mem_Ioi, not_lt]
+          exact ⟨And.right, fun h ↦ ⟨allTail h.1, h⟩⟩
+        rw [f, measureReal_sdiff (Ioi_subset_Ioi hst') measurableSet_Ioi]
+        simp [tail_mass (t := (s : ℝ)) s.property, tail_mass (t := (t : ℝ)) t.property,
+          transition, mul_sub, ex]
+    · have none (a : ℝ) (ha : a ∈ A) : jump s a ≠ 0 := fun hz ↦ h ⟨a, ha, (at_zero_iff s a).mp hz⟩
+      have e : {a | a ∈ A ∧ jump s a = 0} = ∅ := eq_empty_iff_forall_notMem.mpr
+        (fun a ⟨ha,hz⟩ ↦ none a ha hz)
+      have f : {a | a ∈ A ∧ jump s a = 0 ∧ jump t a = k} = ∅ := eq_empty_iff_forall_notMem.mpr
+        (fun a ⟨ha,hz,_⟩ ↦ none a ha hz)
+      simp [e, f]
+  · have stay {a : ℝ} (hs : jump s a = 1) : jump t a = 1 :=
+      (at_one_iff t a).mpr (((at_one_iff s a).mp hs).trans hst')
+    rcases two_cases k with rfl | rfl
+    · have f : {a | a ∈ A ∧ jump s a = 1 ∧ jump t a = 0} = ∅ :=
+        eq_empty_iff_forall_notMem.mpr (fun a ⟨_,hs,ht⟩ ↦
+          (show (1 : Fin 2) ≠ 0 by decide) ((stay hs).symm.trans ht))
+      simp [f, transition]
+    · have f : {a | a ∈ A ∧ jump s a = 1 ∧ jump t a = 1} = {a | a ∈ A ∧ jump s a = 1} := by
+        ext; exact ⟨fun h ↦ ⟨h.1, h.2.1⟩, fun h ↦ ⟨h.1, h.2, stay h.2⟩⟩
+      simp [f, transition]
+
+private theorem jump_cadlag (a : ℝ) : IsCadlag (fun s ↦ jump s a) := by
+  constructor
+  · intro s
+    change Tendsto (fun u ↦ jump u a) (𝓝[>] s) (𝓝 (jump s a))
+    apply tendsto_const_nhds.congr'
+    by_cases ha : a ≤ (s : ℝ)
+    · filter_upwards [self_mem_nhdsWithin (s := Ioi s)] with u hu
+      have hu' : (s : ℝ) < u := hu
+      simp [jump, ha, ha.trans hu'.le]
+    · have he := (NNReal.continuous_coe.tendsto s).eventually (Iio_mem_nhds (lt_of_not_ge ha))
+      filter_upwards [he.filter_mono nhdsWithin_le_nhds] with u hu
+      simp [jump, ha, not_le.mpr (show (u : ℝ) < a from hu)]
+  · intro s
+    by_cases ha : a < (s : ℝ)
+    · refine ⟨1, tendsto_const_nhds.congr' ?_⟩
+      have he := (NNReal.continuous_coe.tendsto s).eventually (Ioi_mem_nhds ha)
+      filter_upwards [he.filter_mono nhdsWithin_le_nhds] with u hu
+      simp [jump, (show a < (u : ℝ) from hu).le]
+    · refine ⟨0, tendsto_const_nhds.congr' ?_⟩
+      filter_upwards [self_mem_nhdsWithin (s := Iio s)] with u hu
+      have hu' : (u : ℝ) < s := hu
+      simp [jump, not_le.mpr (hu'.trans_le (le_of_not_gt ha))]
+
+private theorem integrated_hazard (s t : ℝ) :
+    (∫ r in s..t, Real.exp (s - r)) = 1 - Real.exp (s - t) := by
+  simp
+
+private theorem exponential_jump_chain : IsJumpChain (expMeasure 1) jump (fun _ ↦ rate) := by
+  refine ⟨measurable_jump, ae_of_all _ jump_cadlag, ?_, fun _ _ ↦ continuous_const,
+    ⟨1, ?_⟩, ?_, ⟨transition, ?_, markov_law, ?_, ?_⟩⟩
+  · intro t
+    constructor
+    · intro i k hik
+      rcases two_cases i with rfl | rfl <;> rcases two_cases k with rfl | rfl <;> simp_all [rate]
+    · intro i
+      rcases two_cases i with rfl | rfl <;> norm_num [rate, Fin.sum_univ_two]
+  · intro t i k
+    rcases two_cases i with rfl | rfl <;> rcases two_cases k with rfl | rfl <;> norm_num [rate]
+  · intro i
+    rcases two_cases i with rfl | rfl
+    · right
+      norm_num [rate, Real.volume_Ici]
+    · left; simp [rate]
+  · intro s t hst i
+    have he : Real.exp (s - (t : ℝ)) ≤ 1 := Real.exp_le_one_iff.mpr (sub_nonpos.mpr hst)
+    rcases two_cases i with rfl | rfl
+    · refine ⟨fun k ↦ ?_, by simp [transition, Fin.sum_univ_two]⟩
+      rcases two_cases k with rfl | rfl <;> simp [transition, he, Real.exp_nonneg]
+    · exact ⟨fun k ↦ by rcases two_cases k with rfl | rfl <;> simp [transition],
+        by simp [transition, Fin.sum_univ_two]⟩
+  · intro t i k
+    rcases two_cases i with rfl | rfl <;> rcases two_cases k with rfl | rfl <;>
+      simp only [transition, ite_true, Fin.isValue, one_ne_zero, ite_false] <;> fun_prop
+  · intro s t hst i k
+    rcases two_cases i with rfl | rfl <;> rcases two_cases k with rfl | rfl <;>
+      simp [transition, rate, Fin.sum_univ_two, Finset.sum_erase_eq_sub, sub_eq_add_neg, add_comm]
+    simpa [sub_eq_add_neg, add_comm] using (integrated_hazard (s : ℝ) (t : ℝ)).symm
+
+-- This witness and this derivative use the same chain, its actual joint law and the very
+-- same incoming row product as the transport equation. The spatial derivative vanishes
+-- above the upper front, so the full transport residual there is just the time derivative.
+private theorem one_way_transport :
+    IsJumpChain (expMeasure 1) jump (fun _ ↦ rate) ∧
+    HasDerivAt (fun t ↦ jointCDF (expMeasure 1) jump speed (t, fun _ ↦ 2) 1)
+      (jointRateFlow (expMeasure 1) jump speed (fun _ ↦ rate) (1, fun _ ↦ 2) 1) 1 ∧
+    HasDerivAt (fun x : ℝ ↦ jointCDF (expMeasure 1) jump speed (1, fun _ ↦ x) 1) 0 2 ∧
+    0 < jointRateFlow (expMeasure 1) jump speed (fun _ ↦ rate) (1, fun _ ↦ 2) 1 := by
+  refine ⟨exponential_jump_chain, ?_, ?_, ?_⟩
+  · simpa [jointRateFlow, Matrix.vecMul, dotProduct, Fin.sum_univ_two, rate] using incoming_flow
+  · apply (hasDerivAt_const (2 : ℝ) (1 - Real.exp (-1))).congr_of_eventuallyEq
+    filter_upwards [Ioi_mem_nhds (show (1 : ℝ) < 2 by norm_num)] with x hx using
+      (exteriorCDF (t := 1) (x := x) (by norm_num) hx.le).1
+  · simpa [jointRateFlow, Matrix.vecMul, dotProduct, Fin.sum_univ_two, rate,
+      (exteriorCDF (t := 1) (x := 2) (by norm_num) (by norm_num)).2] using Real.exp_pos (-1)
+
 end FiniteStatePathTest

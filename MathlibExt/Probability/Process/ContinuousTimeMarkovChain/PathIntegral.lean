@@ -75,6 +75,12 @@ noncomputable def jointCDF (μ : Measure Ω) (X : ℝ≥0 → Ω → Fin n) (v :
     (z : ℝ × (Fin d → ℝ)) (k : Fin n) : ℝ :=
   μ.real {ω | X z.1.toNNReal ω = k ∧ occupationIntegral X v z.1 ω ≤ z.2}
 
+/-- Net rate of probability entering each endpoint state at a fixed path-integral threshold.
+The joint masses form a row vector; the diagonal term accounts for departures. -/
+noncomputable def jointRateFlow (μ : Measure Ω) (X : ℝ≥0 → Ω → Fin n) (v : Fin n → Fin d → ℝ)
+    (Q : ℝ≥0 → Matrix (Fin n) (Fin n) ℝ) (z : ℝ × (Fin d → ℝ)) : Fin n → ℝ :=
+  Matrix.vecMul (jointCDF μ X v z) (Q z.1.toNNReal)
+
 /-- At time zero the integral is zero, including at the boundary of the closed orthant. -/
 theorem jointCDF_zero (μ : Measure Ω) (X : ℝ≥0 → Ω → Fin n) (v : Fin n → Fin d → ℝ)
     (x : Fin d → ℝ) (k : Fin n) :
