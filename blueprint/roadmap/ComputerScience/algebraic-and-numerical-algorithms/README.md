@@ -21,6 +21,7 @@ Algorithms on numbers, polynomials and matrices: integer and polynomial multipli
 - [Babai's Nearest-Plane Algorithm and the LLL Potential](nearest-plane-and-lll-potential/README.md)
 - [Exact Rational Linear Algebra](exact-rational-linear-algebra/README.md)
 - [Exact Sampling from Coin Flips](exact-sampling-from-coin-flips/README.md)
+- [Exact values in Lean's binary32 model](exact-values-in-lean-s-binary32-model/README.md)
 - [Linear Programs as Symmetric Zero-Sum Games](linear-programs-as-symmetric-zero-sum-games/README.md)
 - [Reductions for 3SUM](three-sum-reductions/README.md)
 - [Simplex Dictionaries and Pivot Rules](simplex-dictionaries-and-pivot-rules/README.md)

@@ -19,6 +19,7 @@ module
 public import Batteries.Util.ProofWanted
 public import CSLibExt.Computability.Complexity.Defs
 public import CSLibExt.Complexity.NPComplete.MinTwoSatDefs
+public import CSLibExt.Computability.CookLevin
 
 @[expose] public section
 
@@ -34,31 +35,24 @@ Encoding: the instance is decoded from a bitstring with the repository's
 canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
 bitstrings decoding to malformed instances, are no-instances.
 
-NP-completeness is stated in the same form as the proved results in
-`CSLibExt.Computability.Complexity.Karp`: membership in
-`MetaMathlibExt.ComplexityTheory.NP`, plus a polynomial-time many-one
-reduction from every language in `NP`
-(`Cslib.CookLevin.PolyManyOneRed`).
+The module states the two halves of NP-completeness described in `WantedExt/README.md`: membership
+in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed`
+from SAT (`Cslib.CookLevin.satDec`).
 -/
 
-/-- **MINIMUM 2-SATISFIABILITY is NP-complete.** Let MINIMUM 2-SATISFIABILITY be the decision
-problem that accepts a bitstring $x$ exactly when $x$ decodes, under the canonical bitstring
-encoding, to a triple $(n, \varphi, K)$ of a natural number $n$, a CNF formula $\varphi$ with
-clauses $C_0, \dots, C_{m-1}$ and a natural number $K$ such that every clause has at most two
-literals, all with variables less than $n$, and some assignment of truth values to the variables
-$0, \dots, n-1$ satisfies $C_j$ for at most $K$ indices $j < m$. Then MINIMUM 2-SATISFIABILITY
-belongs to NP, and every decision problem $L$ in NP reduces to it by a polynomial-time many-one
-reduction: there is a polynomial-time computable map $f$ on bitstrings such that, for every
-bitstring $x$, $L$ accepts $x$ exactly when MINIMUM 2-SATISFIABILITY accepts $f(x)$.
+/-- **MINIMUM 2-SATISFIABILITY belongs to NP.** A yes-instance has a polynomially bounded
+certificate checkable in polynomial time. -/
+public theorem_wanted minTwoSat_mem_NP :
+    minTwoSatDec ∈ Cslib.Complexity.NP
 
-Source: M. R. Garey and D. S. Johnson,
-*Computers and Intractability: A Guide to the Theory of NP-Completeness* (1979), MINIMUM
-2-SATISFIABILITY; R. Kohli, R. Krishnamurti, and P. Mirchandani, "The minimum
-satisfiability problem" (1994). -/
-public theorem_wanted minTwoSat_npComplete :
-    minTwoSatDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L minTwoSatDec
+/-- **SAT reduces to MINIMUM 2-SATISFIABILITY.** The reduction is polynomial-time and preserves
+the decision on every bit string.
+
+For the underlying NP-hardness result: M. R. Garey and D. S. Johnson, *Computers and
+Intractability: A Guide to the Theory of NP-Completeness* (1979), MINIMUM 2-SATISFIABILITY; R.
+Kohli, R. Krishnamurti, and P. Mirchandani, "The minimum satisfiability problem" (1994). -/
+public theorem_wanted satDec_polyManyOneRed_minTwoSat :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec minTwoSatDec
 
 end MetaMathlibExt.Complexity.NPComplete.MinTwoSat
