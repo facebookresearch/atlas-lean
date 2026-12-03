@@ -6,4 +6,3 @@
 - [Is Detailed Balanced](is-detailed-balanced.md)
 - [Is Formally Balanced](is-formally-balanced.md)
 - [Complex balance as equality of flux sums](is-complex-balanced-iff.md)
-- [Complex balance under formal balance is detailed balance](is-formally-balanced-and-is-complex-bala.md)
