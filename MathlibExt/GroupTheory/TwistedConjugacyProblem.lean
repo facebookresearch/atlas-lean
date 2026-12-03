@@ -34,8 +34,8 @@ namespace MathlibExt.GroupTheory.TwistedConjugacy
 
 variable {G : Type*} [Group G] {n : ℕ}
 
-/-- **Fixed-automorphism twisted conjugacy problem.** For a generating word evaluation map `π`
-and a fixed automorphism `φ`, this problem is solvable if a computable predicate on pairs of
+/-- **Fixed-automorphism twisted conjugacy problem.** For a fixed automorphism `φ`, this problem
+is solvable if the word evaluation map `π` is surjective and a computable predicate on pairs of
 signed words decides whether their values lie in the same `φ`-twisted conjugacy class. -/
 def FixedProblemSolvable (π : FreeGroup (Fin n) →* G) (φ : MulAut G) : Prop :=
   Function.Surjective π ∧
@@ -43,18 +43,18 @@ def FixedProblemSolvable (π : FreeGroup (Fin n) →* G) (φ : MulAut G) : Prop 
       Quotient.mk (twistedConjugacySetoid φ) (π (FreeGroup.mk uv.1)) =
         Quotient.mk (twistedConjugacySetoid φ) (π (FreeGroup.mk uv.2))
 
-/-- **Uniform twisted conjugacy problem.** A single computable Boolean function on a list of
-signed generator-image words and a pair of signed input words decides twisted conjugacy for
-all automorphisms. For each automorphism, correctness is required on every code of length `n`
-whose word values give that automorphism's generator images. No answer is prescribed when
-there is no such automorphism. Surjectivity ensures the images determine the automorphism. -/
+/-- **Uniform twisted conjugacy problem.** This problem is solvable if `π` is surjective and
+one partial computable Boolean procedure decides twisted conjugacy for all automorphisms.
+For each automorphism, the procedure must return the correct answer on every code of length `n`
+whose word values give that automorphism's generator images, and on every pair of signed input
+words. The procedure need not halt or return any particular Boolean on an invalid code. -/
 def UniformProblemSolvable (π : FreeGroup (Fin n) →* G) : Prop :=
   Function.Surjective π ∧
-    ∃ decide : List (List (Fin n × Bool)) × (List (Fin n × Bool) × List (Fin n × Bool)) → Bool,
-      Computable decide ∧
+    ∃ solve : List (List (Fin n × Bool)) × (List (Fin n × Bool) × List (Fin n × Bool)) → Part Bool,
+      Partrec solve ∧
         ∀ (φ : MulAut G) (images : List (List (Fin n × Bool))), images.length = n →
           (∀ i : Fin n, π (FreeGroup.mk ((images[i.val]?).getD [])) = φ (π (FreeGroup.of i))) →
-          ∀ uv, decide (images, uv) = true ↔
+          ∀ uv, ∃ b ∈ solve (images, uv), b = true ↔
             Quotient.mk (twistedConjugacySetoid φ) (π (FreeGroup.mk uv.1)) =
               Quotient.mk (twistedConjugacySetoid φ) (π (FreeGroup.mk uv.2))
 

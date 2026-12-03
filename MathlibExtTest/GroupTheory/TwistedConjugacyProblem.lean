@@ -26,15 +26,20 @@ example {G : Type*} [Group G] (φ : MulAut G) (u v : G) :
   · rintro ⟨x, h⟩
     exact ⟨x⁻¹, by simpa only [map_inv, inv_inv] using h⟩
 
-/-- A single constant decider works for all valid automorphism codes of the trivial group. -/
+/-- The identity automorphism gives ordinary conjugacy. -/
+example {G : Type*} [Group G] (u v : G) :
+    Quotient.mk (twistedConjugacySetoid (1 : MulAut G)) u = Quotient.mk
+        (twistedConjugacySetoid (1 : MulAut G)) v ↔ ∃ x : G, x * u * x⁻¹ = v := by
+  simpa only [MulAut.one_apply] using mk_eq_mk_iff (1 : MulAut G) u v
+
+/-- A constant procedure returns the correct answer on every valid code in the trivial group. -/
 example : UniformProblemSolvable (1 : FreeGroup (Fin 1) →* PUnit.{1}) := by
-  refine ⟨?_, fun _ ↦ true, Computable.const true, ?_⟩
+  refine ⟨?_, fun _ ↦ Part.some true, Partrec.const' (Part.some true), ?_⟩
   · intro y
     exact ⟨1, Subsingleton.elim _ _⟩
   · intro φ images _ _ uv
-    refine ⟨fun _ ↦ congrArg (Quotient.mk (twistedConjugacySetoid φ)) (Subsingleton.elim _ _), ?_⟩
-    intro _
-    rfl
+    refine ⟨true, Part.mem_some _, fun _ ↦ ?_, fun _ ↦ rfl⟩
+    exact congrArg (Quotient.mk (twistedConjugacySetoid φ)) (Subsingleton.elim _ _)
 
 /-- Fixed-automorphism solvability uses the same signed-word representation. -/
 example : FixedProblemSolvable (1 : FreeGroup (Fin 1) →* PUnit.{1}) (1 : MulAut PUnit.{1}) := by
