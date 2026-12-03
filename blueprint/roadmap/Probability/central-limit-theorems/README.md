@@ -25,3 +25,4 @@ Convergence in law of normalized sums and their error terms: central limit theor
 - [Martingale central limit theorem for bounded increments](martingale-central-limit-theorem.md)
 - [Brownian adapter](exists-measurable-brownian-path-gaussian.md)
 - [Donsker conditions under uniform bracketing entropy](donsker-conditions-under-uniform-bracketing-entr/README.md)
+- [Chen–Stein Poisson approximation](chen-stein-poisson-approximation/README.md)
