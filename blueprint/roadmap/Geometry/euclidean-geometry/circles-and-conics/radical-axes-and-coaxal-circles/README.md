@@ -7,4 +7,4 @@ The radical axis of two circles, the radical center of three, coaxal families of
 - [Coaxal circles criterion](coaxal-circles-criterion.md)
 - [Circle of Apollonius](circle-of-apollonius.md)
 - [Radical Axis Point](radical-axis-point.md)
-- [Radical Axis](radical-axis.md)
+- [Radical axis of two spheres](radical-axis.md)
