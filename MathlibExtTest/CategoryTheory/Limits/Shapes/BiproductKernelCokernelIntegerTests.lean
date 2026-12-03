@@ -56,7 +56,7 @@ example (i : I) : kernelInput ≫ (biproductKernelIso f).hom ≫
     kernel.ι (biproduct.map f) ≫ biproduct.π X i = (biprod.inr : Z ⟶ B) := by
   rw [← Category.assoc (biproductKernelIso f).hom (kernel.ι (biproduct.map f))
     (biproduct.π X i), biproductKernelIso_hom_comp_ι]
-  simp only [biproductKernelInclusion, Category.assoc, biproduct.map_π,
+  simp only [biproductKernelInclusion, biproduct.map_π,
     biproduct.lift_π_assoc, componentKernel, kernel.lift_ι]
 
 example (i : I) : (kernelInput ≫ (biproductKernelIso f).hom ≫
@@ -89,7 +89,7 @@ private lemma quotient_value (i : I) : cokernelInput ≫ (biproductCokernelIso g
     (biproductCokernelIso g).hom
     (biproduct.π (fun j : I => cokernel (g j)) i ≫ componentDetector i),
     π_comp_biproductCokernelIso_hom]
-  simp only [biproductCokernelQuotient, Category.assoc, biproduct.map_π_assoc,
+  simp only [biproductCokernelQuotient, biproduct.map_π_assoc,
     rawQuotient, biproduct.lift_π_assoc, componentDetector, cokernel.π_desc,
     biprod.inr_snd]
 

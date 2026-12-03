@@ -72,59 +72,101 @@ example : (M.map g).hom (1 : ℤ) = 2 := by
 
 example : (coefficientBarι M F ≫ coefficientBarFace M (0 : Fin 3) ≫ detector 1).hom
     (1 : ℤ) = 2 := by
-  rw [coefficientBarι_face_zero_assoc, summand_detector, Category.comp_id]
-  change 2 ^ (2 - 1) * (1 : ℤ) = 2
-  norm_num
+  have hm : coefficientBarι M F ≫ coefficientBarFace M (0 : Fin 3) ≫ detector 1 =
+      M.map g := by
+    calc
+      coefficientBarι M F ≫ coefficientBarFace M (0 : Fin 3) ≫ detector 1 =
+          M.map g ≫ (coefficientBarι M ((nerve C).δ (0 : Fin 3) F) ≫ detector 1) :=
+        coefficientBarι_face_zero_assoc M F (detector 1)
+      _ = M.map g ≫ 𝟙 Z :=
+        congrArg (fun t : Z ⟶ Z => M.map g ≫ t)
+          (summand_detector (n := 1) ((nerve C).δ (0 : Fin 3) F))
+      _ = M.map g := Category.comp_id _
+  calc
+    (coefficientBarι M F ≫ coefficientBarFace M (0 : Fin 3) ≫ detector 1).hom (1 : ℤ) =
+        (M.map g).hom (1 : ℤ) := ConcreteCategory.congr_hom hm (1 : ℤ)
+    _ = 2 := by
+      change 2 ^ (2 - 1) * (1 : ℤ) = 2
+      norm_num
 
 example : (coefficientBarι M F ≫ coefficientBarFace M (2 : Fin 3) ≫ detector 1).hom
     (1 : ℤ) = 1 := by
-  rw [coefficientBarι_face_assoc, summand_detector, Category.comp_id]
   have hc : coefficientFaceHom M (2 : Fin 3) F = 𝟙 Z := by
     change M.map (F.map (𝟙 (0 : Fin 3))) = 𝟙 Z
     rw [F.map_id, M.map_id]
-  rw [hc]
-  rfl
+  have hm : coefficientBarι M F ≫ coefficientBarFace M (2 : Fin 3) ≫ detector 1 =
+      𝟙 Z := by
+    calc
+      coefficientBarι M F ≫ coefficientBarFace M (2 : Fin 3) ≫ detector 1 =
+          coefficientFaceHom M (2 : Fin 3) F ≫
+            (coefficientBarι M ((nerve C).δ (2 : Fin 3) F) ≫ detector 1) :=
+        coefficientBarι_face_assoc M (2 : Fin 3) F (detector 1)
+      _ = coefficientFaceHom M (2 : Fin 3) F ≫ 𝟙 Z :=
+        congrArg (fun t : Z ⟶ Z => coefficientFaceHom M (2 : Fin 3) F ≫ t)
+          (summand_detector (n := 1) ((nerve C).δ (2 : Fin 3) F))
+      _ = 𝟙 Z := (Category.comp_id _).trans hc
+  exact ConcreteCategory.congr_hom hm (1 : ℤ)
 
 example : (coefficientBarι M F ≫ coefficientBarDegeneracy M (0 : Fin 3) ≫ detector 3).hom
     (1 : ℤ) = 1 := by
-  rw [coefficientBarι_degeneracy_assoc, summand_detector, Category.comp_id]
   have hc : coefficientDegeneracyHom M (0 : Fin 3) F = 𝟙 Z := by
     change M.map (F.map (𝟙 (0 : Fin 3))) = 𝟙 Z
     rw [F.map_id, M.map_id]
-  rw [hc]
-  rfl
+  have hm : coefficientBarι M F ≫ coefficientBarDegeneracy M (0 : Fin 3) ≫ detector 3 =
+      𝟙 Z := by
+    calc
+      coefficientBarι M F ≫ coefficientBarDegeneracy M (0 : Fin 3) ≫ detector 3 =
+          coefficientDegeneracyHom M (0 : Fin 3) F ≫
+            (coefficientBarι M ((nerve C).σ (0 : Fin 3) F) ≫ detector 3) :=
+        coefficientBarι_degeneracy_assoc M (0 : Fin 3) F (detector 3)
+      _ = coefficientDegeneracyHom M (0 : Fin 3) F ≫ 𝟙 Z :=
+        congrArg (fun t : Z ⟶ Z => coefficientDegeneracyHom M (0 : Fin 3) F ≫ t)
+          (summand_detector (n := 3) ((nerve C).σ (0 : Fin 3) F))
+      _ = 𝟙 Z := (Category.comp_id _).trans hc
+  exact ConcreteCategory.congr_hom hm (1 : ℤ)
 
 private lemma first_prepend :
-    ((nerve C).δ (1 : Fin 4) (F.precomp f)).map' (n := 2) 0 1 = f ≫ g := by
-  rw [show (1 : Fin 4) = (0 : Fin 3).succ from rfl,
-    ComposableArrows.nerve_δ_succ_precomp, nerve.faceLeftHom_zero]
-  rfl
+    M.map (((nerve C).δ (1 : Fin 4) (F.precomp f)).map' (n := 2) 0 1) =
+      M.map (f ≫ g) := by
+  have hchain := ComposableArrows.nerve_δ_succ_precomp (n := 1) F f (0 : Fin 3)
+  have hscalar := congrArg (fun K : ComposableArrows C 2 =>
+    (2 : ℤ) ^ ((K.obj' 1).val - (K.obj' 0).val)) hchain
+  exact congrArg (fun a : ℤ => a • (𝟙 Z)) hscalar
 
 private lemma later_prepend :
-    ((nerve C).δ (2 : Fin 4) (F.precomp f)).map' (n := 2) 0 1 = f := by
-  rw [show (2 : Fin 4) = (1 : Fin 3).succ from rfl,
-    ComposableArrows.nerve_δ_succ_precomp]
-  change f ≫ F.map (𝟙 (0 : Fin 3)) = f
-  rw [F.map_id, Category.comp_id]
+    M.map (((nerve C).δ (2 : Fin 4) (F.precomp f)).map' (n := 2) 0 1) = M.map f := by
+  have hchain := ComposableArrows.nerve_δ_succ_precomp (n := 1) F f (1 : Fin 3)
+  have hscalar := congrArg (fun K : ComposableArrows C 2 =>
+    (2 : ℤ) ^ ((K.obj' 1).val - (K.obj' 0).val)) hchain
+  exact congrArg (fun a : ℤ => a • (𝟙 Z)) hscalar
 
 example : (M.map (((nerve C).δ (1 : Fin 4) (F.precomp f)).map' (n := 2) 0 1)).hom (1 : ℤ) = 4 := by
-  rw [first_prepend]
-  change 2 ^ (2 - 0) * (1 : ℤ) = 4
-  norm_num
+  calc
+    (M.map (((nerve C).δ (1 : Fin 4) (F.precomp f)).map' (n := 2) 0 1)).hom (1 : ℤ) =
+        (M.map (f ≫ g)).hom (1 : ℤ) := ConcreteCategory.congr_hom first_prepend (1 : ℤ)
+    _ = 4 := by
+      change 2 ^ (2 - 0) * (1 : ℤ) = 4
+      norm_num
 
 example : (M.map (((nerve C).δ (2 : Fin 4) (F.precomp f)).map' (n := 2) 0 1)).hom (1 : ℤ) = 2 := by
-  rw [later_prepend]
-  change 2 ^ (1 - 0) * (1 : ℤ) = 2
-  norm_num
+  calc
+    (M.map (((nerve C).δ (2 : Fin 4) (F.precomp f)).map' (n := 2) 0 1)).hom (1 : ℤ) =
+        (M.map f).hom (1 : ℤ) := ConcreteCategory.congr_hom later_prepend (1 : ℤ)
+    _ = 2 := by
+      change 2 ^ (1 - 0) * (1 : ℤ) = 2
+      norm_num
 
 example : coefficientBarι M F ≫ (coefficientBarComplex M).d 2 1 ≫
     (coefficientBarComplex M).d 1 0 = 0 := by
-  rw [Category.assoc, (coefficientBarComplex M).d_comp_d, comp_zero]
+  let ι : Z ⟶ (coefficientBarComplex M).X 2 := coefficientBarι M F
+  exact (congrArg (fun t : (coefficientBarComplex M).X 2 ⟶
+      (coefficientBarComplex M).X 0 => ι ≫ t)
+    ((coefficientBarComplex M).d_comp_d 2 1 0)).trans comp_zero
 
 private abbrev terminalFunctor : C ⥤ C := (Functor.const C).obj (3 : C)
 private def toTerminal : 𝟭 C ⟶ terminalFunctor where
   app x := homOfLE (Fin.le_last x)
-  naturality {x y} u := Subsingleton.elim _ _
+  naturality _ _ _ := Subsingleton.elim _ _
 
 example : (categoryHomologyFunctor A Z 0).map (𝟭 C).toCatHom =
     (categoryHomologyFunctor A Z 0).map terminalFunctor.toCatHom :=

@@ -148,7 +148,7 @@ abbrev sequentialCofreeUnit : 𝟭 (ℕᵒᵖ ⥤ C) ⟶ sequentialCofreeFunctor
 faithful. -/
 instance sequentialCofreeUnitMono (F : ℕᵒᵖ ⥤ C) :
     Mono ((sequentialCofreeUnit C).app F) := by
-  letI : ((Functor.whiskeringLeft (Discrete ℕᵒᵖ) ℕᵒᵖ C).obj
+  let : ((Functor.whiskeringLeft (Discrete ℕᵒᵖ) ℕᵒᵖ C).obj
       sequentialDiscreteInclusion).Faithful := sequentialRestrictionFaithful C
   exact Adjunction.unit_mono_of_L_faithful (sequentialDiscreteInclusion.ranAdjunction C) F
 
@@ -233,7 +233,7 @@ theorem sequentialCofreeTransition_π (F : ℕᵒᵖ ⥤ C) (n : ℕ) (i : Fin (
       (homOfLE (Nat.le_of_lt_succ i.isLt)).op =
       (homOfLE (Nat.le_of_lt_succ i.castSucc.isLt)).op := Subsingleton.elim _ _
   rw [← Category.assoc, ← Functor.map_comp, hf]
-  simpa only [Fin.val_castSucc]
+  simp only [Fin.val_castSucc]
 
 /-- Under the finite-prefix product comparisons, the cofree successor transition is the projection
 dropping the last coordinate. -/

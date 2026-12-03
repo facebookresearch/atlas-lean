@@ -12,6 +12,7 @@ import Batteries.Util.ProofWanted
 public import Mathlib.Analysis.Asymptotics.Theta
 public import Mathlib.Analysis.SpecialFunctions.Pow.Real
 public import MathlibExt.Combinatorics.Words.UlamWordsSierpinski
+public import MathlibExt.Combinatorics.Words.UlamWordsIsUlamWordZeros10101ZerosIff
 
 /-!
 # Ulam words — wishlist
@@ -52,28 +53,6 @@ Source: Adutwum, Clark, Emerson, A. Sheydvasser, A. Sheydvasser, and Tougouma,
 public theorem_wanted ulamWordCount_limsup_div_pow_eq_top (α : ℝ) (hα : 1 < α)
     (hα₀ : α < ((ulamWordCount 30 : ℝ) / (2 * 31)) ^ ((1 : ℝ) / 30)) (C : ℝ) (N : ℕ) :
     ∃ n ≥ N, C * α ^ n ≤ ulamWordCount n
-
-/-- **Ulam words with one 101 block.** For natural numbers $a$ and $b$ with $a + b \ge 2$, the
-binary word $0^a 101 0^b$ ($a$ zeros, then the letters $1, 0, 1$, then $b$ zeros) is an Ulam word
-if and only if $a + b$ is odd.
-
-Source: Adutwum, Clark, Emerson, A. Sheydvasser, A. Sheydvasser, and Tougouma,
-*Distributions of Ulam Words up to Length 30*, INTEGERS 25 (2025), Article A102, Theorem 7
-(Theorem 3.6 of Bade, Cui, Labelle, and Li). -/
-public theorem_wanted isUlamWord_zeros_one_zero_one_zeros_iff (a b : ℕ) (hab : 2 ≤ a + b) :
-    IsUlamWord (List.replicate a false ++ [true, false, true] ++ List.replicate b false) ↔
-      (a + b) % 2 = 1
-
-/-- **Padding the word 10101 with zeros.** For natural numbers $a$ and $b$ with $a + b \ge 1$, the
-word $0^a 10101 0^b$ ($a$ zeros, then $10101$, then $b$ zeros) is an Ulam word if and only if $a$
-and $b$ are both even and at least one of $a$ and $b$ is zero.
-
-Source: Adutwum, Clark, Emerson, A. Sheydvasser, A. Sheydvasser, and Tougouma,
-*Distributions of Ulam Words up to Length 30*, INTEGERS 25 (2025), Article A102, Theorem 10. -/
-public theorem_wanted isUlamWord_zeros_10101_zeros_iff (a b : ℕ) (hab : 1 ≤ a + b) :
-    IsUlamWord (List.replicate a false ++ [true, false, true, false, true] ++
-        List.replicate b false) ↔
-      Even a ∧ Even b ∧ (a = 0 ∨ b = 0)
 
 end
 

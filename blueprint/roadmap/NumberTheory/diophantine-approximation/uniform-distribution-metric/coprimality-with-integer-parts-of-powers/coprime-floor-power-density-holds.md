@@ -7,4 +7,4 @@ This resolves [Erdős Problem 1149 (density of n coprime to the integer part of 
 ## Sources
 
 - T. F. Bloom, Erdős Problems, Problem #1149, https://www.erdosproblems.com/1149.
-- V. Bergelson and F. K. Richter, On the density of coprime tuples of the form $(n, \lfloor f_1(n) \rfloor, \dots, \lfloor f_k(n) \rfloor)$, where $f_1, \dots, f_k$ are functions from a Hardy field, in Number Theory – Diophantine Problems, Uniform Distribution and Applications, Springer (2017).
+- V. Bergelson and F. K. Richter, On the density of coprime tuples of the form $(n, \lfloor f_1(n) \rfloor, \dots, \lfloor f_k(n) \rfloor)$, where $f_1, \dots, f_k$ are functions from a Hardy field, in Number Theory – Diophantine Problems, Uniform Distribution and Applications, Springer (2017), Theorem 1.
