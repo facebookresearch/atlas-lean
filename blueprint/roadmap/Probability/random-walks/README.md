@@ -21,6 +21,6 @@ Sums of i.i.d. steps as processes: the drift/oscillation dichotomy, limsup and l
 - [A universal factor of IID for the free uniform spanning forest](free-spanning-forest-factor.md)
 - [IID random environments](iid-random-environments/README.md)
 
-- [Free spanning-forest cylinder law](free-spanning-forest-cylinder-law.md)
+- [Free uniform spanning forest factor rule](free-spanning-forest-cylinder-law.md)
 - [The ladder Cramér identity for an i.i.d. integer score walk](the-ladder-cram-r-identity-for-an-i-i-d-integer/README.md)
 - [Variance of a random walk](variance-of-a-random-walk/README.md)
