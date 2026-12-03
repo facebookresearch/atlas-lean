@@ -641,8 +641,8 @@ private lemma cokernelReaderComparison :
     exact hcomm
   change eC.hom ≫ (EG₀.f ≫ eM₀.hom ≫ G.map lowerDecoder) =
     G.map (E₀.f ≫ lowerDecoder)
-  rw [← Category.assoc eC.hom EG₀.f (eM₀.hom ≫ G.map lowerDecoder), hs,
-    Category.assoc, Iso.inv_hom_id_assoc]
+  rw [← Category.assoc eC.hom EG₀.f (eM₀.hom ≫ G.map lowerDecoder), hs]
+  erw [Category.assoc, Iso.inv_hom_id_assoc]
   exact (G.map_comp E₀.f lowerDecoder).symm
 
 private lemma cokernelComparisonValue :
