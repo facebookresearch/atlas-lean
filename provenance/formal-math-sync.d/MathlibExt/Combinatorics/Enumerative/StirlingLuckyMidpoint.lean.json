@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/Combinatorics/Enumerative/StirlingLuckyMidpoint.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "8498571c39da334b3569f370518d1776eba203af3cda55c71f9b12a6c99e55f5", "rationale": "Move the second-lucky-car midpoint lemma from the wanted module and prove it using the first parking run and record-minimum parity."}
+  ]
+}
