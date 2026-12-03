@@ -9,6 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import MathlibExt.CategoryTheory.Monoidal.Cartesian.ModuleCarrierTransport
+public import Mathlib.CategoryTheory.Monoidal.Types.Basic
 
 /-!
 Consumers with independent category universes and no closedness, additional limits, cohesion or
@@ -222,5 +223,64 @@ example (P : Grp C) (M : ModuleObjCat R) (e : P.X ≅ M.X) (s : R ⊗ P.X ⟶ P.
   ModuleObjCat.ofGroupOperations_smul P M e s hadd hsmul
 
 end IsoPackaging
+
+section IntegerTranslation
+
+open ModuleObjCat
+
+@[instance_reducible]
+private def integerRingObj : RingObj (C := Type) Int where
+  zero := ↾fun _ ↦ 0
+  add := ↾fun p ↦ p.1 + p.2
+  neg := ↾fun x ↦ -x
+  one := ↾fun _ ↦ 1
+  mul := ↾fun p ↦ p.1 * p.2
+  zero_add := by ext p; exact _root_.zero_add p.2
+  add_zero := by ext p; exact _root_.add_zero p.1
+  add_assoc := by ext p; exact _root_.add_assoc p.1.1 p.1.2 p.2
+  left_neg := by ext x; exact neg_add_cancel x
+  right_neg := by ext x; exact add_neg_cancel x
+  add_comm := by ext p; exact _root_.add_comm p.2 p.1
+  one_mul := by ext p; exact _root_.one_mul p.2
+  mul_one := by ext p; exact _root_.mul_one p.1
+  mul_assoc := by ext p; exact _root_.mul_assoc p.1.1 p.1.2 p.2
+  mul_add := by ext p; exact _root_.mul_add p.1 p.2.1 p.2.2
+  add_mul := by ext p; exact _root_.add_mul p.1.1 p.1.2 p.2
+
+local instance : RingObj (C := Type) Int := integerRingObj
+
+private def shiftIso : (Int : Type) ≅ Int where
+  hom := ↾fun x ↦ x + 1
+  inv := ↾fun x ↦ x - 1
+  hom_inv_id := by ext x; exact add_sub_cancel_right x 1
+  inv_hom_id := by ext x; exact sub_add_cancel x 1
+
+/-- Translation pulls zero back to `-1`, not the ordinary zero integer. -/
+example :
+    (ofCarrierIso (regular (Int : Type)) shiftIso).moduleObj.toAddGrpObj.zero
+      PUnit.unit = -1 := rfl
+
+example (x y : Int) :
+    (ofCarrierIso (regular (Int : Type)) shiftIso).moduleObj.toAddGrpObj.add
+      (x, y) = (x + 1) + (y + 1) - 1 := rfl
+
+example (x : Int) :
+    (ofCarrierIso (regular (Int : Type)) shiftIso).moduleObj.toAddGrpObj.neg
+      x = -(x + 1) - 1 := rfl
+
+example (r x : Int) :
+    (ofCarrierIso (regular (Int : Type)) shiftIso).moduleObj.toModObj.smul
+      (r, x) = r * (x + 1) - 1 := rfl
+
+/-- The nonidentity comparison has forward `2 ↦ 3` and inverse `3 ↦ 2`. -/
+example :
+    (show Int ⟶ Int from
+      (ofCarrierIsoIso (regular (Int : Type)) shiftIso).hom.hom) 2 = 3 := rfl
+
+example :
+    (show Int ⟶ Int from
+      (ofCarrierIsoIso (regular (Int : Type)) shiftIso).inv.hom) 3 = 2 := rfl
+
+end IntegerTranslation
 
 end ModuleCarrierTransportTest

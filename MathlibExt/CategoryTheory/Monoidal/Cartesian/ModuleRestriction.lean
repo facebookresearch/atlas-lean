@@ -9,6 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import MathlibExt.CategoryTheory.Monoidal.Cartesian.ModulePreadditive
+public import MathlibExt.CategoryTheory.Monoidal.Cartesian.ModuleCarrierTransport
 public import Mathlib.CategoryTheory.Preadditive.AdditiveFunctor
 
 /-!
@@ -129,43 +130,20 @@ components satisfy the reverse naturality equation. -/
 def restrictScalarsIdIso (R : C) [RingObj R] :
     restrictScalars (𝟙 R) ≅ 𝟭 (ModuleObjCat R) :=
   NatIso.ofComponents (F := restrictScalars (𝟙 R)) (G := 𝟭 (ModuleObjCat R))
-    (fun M ↦
-      { hom :=
-          { hom := 𝟙 M.X
-            isModuleObjHom :=
-              { toIsAddMonHom :=
-                  { zero_hom := by
-                      change ζ[M.X] ≫ 𝟙 M.X = ζ[M.X]
-                      simp
-                    add_hom := by
-                      change σ[M.X] ≫ 𝟙 M.X = (𝟙 M.X ⊗ₘ 𝟙 M.X) ≫ σ[M.X]
-                      simp }
-                toIsModHom :=
-                  { smul_hom := by
-                      change ((𝟙 R ▷ M.X) ≫ γ[R, M.X]) ≫ 𝟙 M.X =
-                        (R ◁ 𝟙 M.X) ≫ γ[R, M.X]
-                      simp } } }
-        inv :=
-          { hom := 𝟙 M.X
-            isModuleObjHom :=
-              { toIsAddMonHom :=
-                  { zero_hom := by
-                      change ζ[M.X] ≫ 𝟙 M.X = ζ[M.X]
-                      simp
-                    add_hom := by
-                      change σ[M.X] ≫ 𝟙 M.X = (𝟙 M.X ⊗ₘ 𝟙 M.X) ≫ σ[M.X]
-                      simp }
-                toIsModHom :=
-                  { smul_hom := by
-                      change γ[R, M.X] ≫ 𝟙 M.X =
-                        (R ◁ 𝟙 M.X) ≫ (𝟙 R ▷ M.X) ≫ γ[R, M.X]
-                      simp } } }
-        hom_inv_id := hom_ext (by
-          change 𝟙 M.X ≫ 𝟙 M.X = 𝟙 M.X
-          simp)
-        inv_hom_id := hom_ext (by
-          change 𝟙 M.X ≫ 𝟙 M.X = 𝟙 M.X
-          simp) })
+    (fun M ↦ isoOfCarrier (M := (restrictScalars (𝟙 R)).obj M) (N := M) (Iso.refl M.X)
+      (linear :=
+        { toIsAddMonHom :=
+            { zero_hom := by
+                change ζ[M.X] ≫ 𝟙 M.X = ζ[M.X]
+                simp
+              add_hom := by
+                change σ[M.X] ≫ 𝟙 M.X = (𝟙 M.X ⊗ₘ 𝟙 M.X) ≫ σ[M.X]
+                simp }
+          toIsModHom :=
+            { smul_hom := by
+                change ((𝟙 R ▷ M.X) ≫ γ[R, M.X]) ≫ 𝟙 M.X =
+                  (R ◁ 𝟙 M.X) ≫ γ[R, M.X]
+                simp } }))
     (by
       intro M N g
       apply hom_ext
@@ -195,43 +173,21 @@ def restrictScalarsCompIso (f : R ⟶ S) (g : S ⟶ T) [IsRingHom f] [IsRingHom 
     restrictScalars (f ≫ g) ≅ restrictScalars g ⋙ restrictScalars f :=
   NatIso.ofComponents (F := restrictScalars (f ≫ g))
     (G := restrictScalars g ⋙ restrictScalars f)
-    (fun M ↦
-      { hom :=
-          { hom := 𝟙 M.X
-            isModuleObjHom :=
-              { toIsAddMonHom :=
-                  { zero_hom := by
-                      change ζ[M.X] ≫ 𝟙 M.X = ζ[M.X]
-                      simp
-                    add_hom := by
-                      change σ[M.X] ≫ 𝟙 M.X = (𝟙 M.X ⊗ₘ 𝟙 M.X) ≫ σ[M.X]
-                      simp }
-                toIsModHom :=
-                  { smul_hom := by
-                      change (((f ≫ g) ▷ M.X) ≫ γ[T, M.X]) ≫ 𝟙 M.X =
-                        (R ◁ 𝟙 M.X) ≫ (f ▷ M.X) ≫ (g ▷ M.X) ≫ γ[T, M.X]
-                      simp } } }
-        inv :=
-          { hom := 𝟙 M.X
-            isModuleObjHom :=
-              { toIsAddMonHom :=
-                  { zero_hom := by
-                      change ζ[M.X] ≫ 𝟙 M.X = ζ[M.X]
-                      simp
-                    add_hom := by
-                      change σ[M.X] ≫ 𝟙 M.X = (𝟙 M.X ⊗ₘ 𝟙 M.X) ≫ σ[M.X]
-                      simp }
-                toIsModHom :=
-                  { smul_hom := by
-                      change ((f ▷ M.X) ≫ (g ▷ M.X) ≫ γ[T, M.X]) ≫ 𝟙 M.X =
-                        (R ◁ 𝟙 M.X) ≫ ((f ≫ g) ▷ M.X) ≫ γ[T, M.X]
-                      simp } } }
-        hom_inv_id := hom_ext (by
-          change 𝟙 M.X ≫ 𝟙 M.X = 𝟙 M.X
-          simp)
-        inv_hom_id := hom_ext (by
-          change 𝟙 M.X ≫ 𝟙 M.X = 𝟙 M.X
-          simp) })
+    (fun M ↦ isoOfCarrier (M := (restrictScalars (f ≫ g)).obj M)
+      (N := (restrictScalars g ⋙ restrictScalars f).obj M) (Iso.refl M.X)
+      (linear :=
+        { toIsAddMonHom :=
+            { zero_hom := by
+                change ζ[M.X] ≫ 𝟙 M.X = ζ[M.X]
+                simp
+              add_hom := by
+                change σ[M.X] ≫ 𝟙 M.X = (𝟙 M.X ⊗ₘ 𝟙 M.X) ≫ σ[M.X]
+                simp }
+          toIsModHom :=
+            { smul_hom := by
+                change (((f ≫ g) ▷ M.X) ≫ γ[T, M.X]) ≫ 𝟙 M.X =
+                  (R ◁ 𝟙 M.X) ≫ (f ▷ M.X) ≫ (g ▷ M.X) ≫ γ[T, M.X]
+                simp } }))
     (by
       intro M N q
       apply hom_ext
