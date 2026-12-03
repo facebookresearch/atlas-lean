@@ -16,7 +16,6 @@
 - [Global attractor conjecture for strongly endotactic complex-balanced systems](strongly-endotactic-networks-are-permanent.md)
 - [Injectivity precludes multiple equilibria (Craciun–Feinberg)](injectivity-criterion-precludes-multistationarity-craciun-feinberg-i.md)
 - [Absolute concentration robustness (Shinar–Feinberg)](absolute-concentration-robustness-shinar-feinberg.md)
-- [Detailed balance and complex balance under formal balancing](detailed-balance-iff-complex-balance-under-formal-balancing-feinberg-c.md)
 - [Species–reaction graph criterion for unique equilibria (Craciun–Feinberg)](species-reaction-graph-theorem-craciun-feinberg-ii.md)
 - [Toric steady states of the multisite phosphorylation system](toric-steady-states-criterion-perez-millan-dickenstein-shiu-conradi.md)
 - [Relevant minimal siphons via primary decomposition of saturations](minimal-siphons-via-primary-decomposition-shiu-sturmfels.md)
