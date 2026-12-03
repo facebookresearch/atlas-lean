@@ -79,6 +79,16 @@ example (B : Background) (M : Model) : distance B M.reverseComplement M = 0 := b
   rw [distance, IsometryEquiv.orbitDist_eq_zero_iff _ (finite_distances _ _ _)]
   exact ⟨_, M.event_reverseComplement B⟩
 
+example (B : Background) (M N : Model) : distance B M N = distance B N M :=
+  (bindingModels_metric B).1.2.1 M N
+
+example (B : Background) (M : Model) :
+    dist (SeparationQuotient.mk (M.reverseComplement : Models B) : BindingModels B)
+      (SeparationQuotient.mk M) = 0 := by
+  refine ((bindingModels_metric B).2.1 M.reverseComplement M).trans ?_
+  rw [distance, IsometryEquiv.orbitDist_eq_zero_iff _ (finite_distances _ _ _)]
+  exact ⟨_, M.event_reverseComplement B⟩
+
 -- Empty-width words have score zero. A positive threshold would accept no word, and is
 -- excluded rather than assigning a value to the ratio 0/0.
 example (W : Fin 0 → Fin 4 → ℝ) : ¬ ∃ u, 1 ≤ score W u := by simp [score]
