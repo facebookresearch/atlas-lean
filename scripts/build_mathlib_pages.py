@@ -1,8 +1,9 @@
 #!/usr/bin/env python3
 """Pages for Mathlib's declarations, built from the Mathlib layer of the dependency graph.
 
-    python scripts/build_mathlib_pages.py build [--strict-links] [--report REPORT.json] SITE GRAPH OUT
-    python scripts/build_mathlib_pages.py check SITE GRAPH OUT
+    python scripts/build_mathlib_pages.py build [--strict-links] [--report REPORT.json] [--offline-replay]
+        SITE GRAPH OUT
+    python scripts/build_mathlib_pages.py check [--report REPORT.json] [--offline-replay] SITE GRAPH OUT
     python scripts/build_mathlib_pages.py moves (--base REV | --at COMMIT) (--graph GRAPH | --modules LIST)
         [--write SLUG [--now YYYYMMDDTHHMMSSZ]]
     python scripts/build_mathlib_pages.py check-moves --base REV (--graph GRAPH | --modules LIST)
@@ -16,11 +17,15 @@ makes, and every link `build` writes resolves to the declaration it names. docs/
 pages and the link scheme.
 
 Module pages never move; index pages move when the taxonomy changes. The record of scripts/mathlib-moves.d says where
-some of them went: `build` writes a notice at each recorded route that no page holds, and `check` checks the notices
-both ways and, on a pull request, its new rows. `moves` proposes rows for the index routes a change removes and writes
-them to a new fragment; `check-moves` judges the head commit's new rows as a pull request's check does, for a pull
-request that changes the record alone, which the workflow does not build: with --graph a verification of record (exit
-0, 1, or 4 when the record cannot be established), with --modules advice (exit 3)
+some of them went: `build` writes a notice at each route of a verified row that no page holds, the receipt of its
+notices next to OUT (OUT.notices.json), and its report (OUT.report.json), which names that receipt by its SHA-256;
+`check` holds OUT's notices to that receipt, requires the report to tell the receipt's decisions, reconciles the
+receipt's rows with the record as it reads it and, on a pull request that changes the record, checks its new rows. Both
+refuse a graph of another commit than the checkout's, unless --offline-replay, outside CI, which certifies nothing.
+`moves` proposes rows for the index routes a change removes and writes them to a new fragment; `check-moves` judges the
+head commit's new rows as a pull request's check does, for a pull request whose site CI did not build (a change to the
+record builds it, and its Mathlib pages job judges the new rows against the base): with --graph a verification of
+record (exit 0, 1, or 4 when the record cannot be established), with --modules advice (exit 3)
 (docs/mathlib-pages.md#moved-index-pages).
 
 The pages' chrome (header, navigation, footer) comes from MkDocs with the site's own theme: MkDocs renders a
@@ -49,6 +54,7 @@ import stat
 import subprocess
 import sys
 import tempfile
+import time
 import xml.etree.ElementTree as etree
 import zipfile
 from collections.abc import Collection, Iterable
@@ -59,7 +65,8 @@ from types import ModuleType, SimpleNamespace
 from urllib.parse import quote, unquote_to_bytes, urlsplit
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from card_moves import content_problem, name_problem  # noqa: E402  (the fragments' rules, docs/cards.md)
+# The fragments' rules (docs/cards.md), and Git's object format and blob ids, as the card move ledger reads them.
+from card_moves import blob_id, content_problem, name_problem, object_format  # noqa: E402
 
 ROOT = Path(__file__).resolve().parent.parent
 TAXONOMY = ROOT / "scripts" / "taxonomy.json"
@@ -936,17 +943,21 @@ def atlas_topic_pages(info: Site, plan: Plan) -> dict[tuple[str, str], tuple[str
 #
 # Module pages never move. Index pages do, when the taxonomy changes: the root, a scope's group page (a scope with a
 # module) and a topic's page (a topic with at least two modules). The record of scripts/mathlib-moves.d, one fragment
-# per change, says where some of them went; a notice stands at each recorded route that no page holds. A row is judged
-# where it was introduced, against plans of commits recomputed on the run's graph, and never against today's taxonomy.
-# What a run cannot read proves nothing: a row whose judgement needs it gets no authority.
+# per change, says where some of them went; a notice stands at each route of a verified row that no page holds. A row is
+# judged where it was introduced, against plans of commits recomputed on the run's graph, and never against today's
+# taxonomy. Only a verified row is honoured: a row whose plans cannot be recomputed on the run's graph, or whose
+# judgement needs what the run cannot read, proves nothing and keeps only a weak reservation, which never moves a live
+# page.
 
 
 MOVES = "scripts/mathlib-moves.d"
-# The commit that added the Mathlib pages: no index page existed before it, so no row's commit precedes it.
+# The commit that added the Mathlib pages: no index page existed before it, so no row's commit precedes it. It is also
+# the floor of the history the record reads, fixed here: no commit reachable from it has a scripts/mathlib-moves.d (the
+# record came later), so main's first-parent chain from it holds the first entry of every path the record ever had. A
+# later commit where the folder merely happens to be absent would not do: a path used and removed before it was still
+# used. Whatever needs that history, a pull request's new fragments or main's rows, needs the chain established from
+# the tip down to this commit.
 PAGES_SINCE = "ec55a0d979f8dbcf57878526b29adf4f1870b827"
-# How far back a shallow checkout fetches main's history, without blobs: a day before PAGES_SINCE, at midnight UTC, so
-# that the clock's time of day does not move it.
-HISTORY_SINCE = "2026-11-20T00:00:00Z"
 # What the Mathlib graph is computed from, as the Mathlib layer job keys its cache: a commit's plan is recomputed on the
 # run's graph only when these inputs are the run's. The `mathlib` entry of lake-manifest.json is compared as a value,
 # these files byte for byte.
@@ -974,9 +985,21 @@ NOTICE = '<div class="ml-moved"'
 RECORD_ROOT = ROOT
 # How long one git command may take: a fetch that hangs leaves the record unjudged, never the site unbuilt.
 GIT_TIMEOUT = 600
-# The exit statuses of check-moves (and of check, on a pull request): a verification of record that passes, a refusal
-# or a run that certifies nothing, a usage error, the result of a module list, which is advisory whatever its rows
-# give, and a record that cannot be established here, which is neither a pass nor a refusal.
+# How long the git commands that read main's history for one judgement (History) may take in all, whatever each one's
+# own limit: once it is spent, what remains unread leaves rows unresolved (docs/mathlib-pages.md#limits).
+HISTORY_BUDGET = 900
+# The receipt of the notices a build writes, next to OUT and outside it (OUT.notices.json): check holds OUT to it.
+RECEIPT_SUFFIX = ".notices.json"
+RECEIPT_SCHEMA = "atlas-mathlib-notices/1"
+# The build's report, next to OUT too (OUT.report.json), which names the receipt by its SHA-256: check takes the receipt
+# only when it is the one this report names (check --report gives another copy of the report).
+REPORT_SUFFIX = ".report.json"
+# A row's states, as Verdict.state names them.
+STATES = ("verified", "refused", "stored", "unresolved")
+SHA256 = re.compile(r"[0-9a-f]{64}")
+# The exit statuses of check-moves (and of check, on a pull request that changes the record): a verification of record
+# that passes, a refusal or a run that certifies nothing, a usage error, the result of a module list, which is advisory
+# whatever its rows give, and a record that cannot be established here, which is neither a pass nor a refusal.
 CERTIFIED, REFUSED, USAGE, ADVISORY, UNRESOLVED = 0, 1, 2, 3, 4
 # How check reports what leaves a pull request's record unresolved: such lines alone give UNRESOLVED.
 NOT_CERTIFIED = "not certified: "
@@ -1008,12 +1031,6 @@ def occupant(mode: str, kind: str) -> str:
     if kind == "commit":
         return "a submodule"
     return "a link" if mode == "120000" else "a file"
-
-
-def object_format(repo: Path) -> str:
-    """The object format of the repository ``repo``, `sha1` or `sha256`; `sha1` when it cannot be told."""
-    found = git_run(repo, "rev-parse", "--show-object-format").stdout.decode().strip()
-    return found if found in ("sha1", "sha256") else "sha1"
 
 
 def tree_id(path: Path, form: str) -> str:
@@ -1364,47 +1381,84 @@ def universe_pin(found: tuple) -> str | None:
     return rev if isinstance(rev, str) else None
 
 
-def git_run(repo: Path, *arguments: str, timeout: int = GIT_TIMEOUT) -> subprocess.CompletedProcess:
+# The status of a git command that could not run, did not finish in time or was refused for want of budget: unlike
+# git's own 1, which some commands give as an answer (merge-base --is-ancestor: no), it answers nothing.
+NOT_RUN = -1
+
+
+def git_run(repo: Path, *arguments: str, timeout: float | None = None) -> subprocess.CompletedProcess:
+    """A git command run in ``repo``, within ``timeout`` seconds, GIT_TIMEOUT by default; one that cannot run or does
+    not finish in time has the status NOT_RUN."""
     try:
-        return subprocess.run(["git", "-C", str(repo), *arguments], capture_output=True, timeout=timeout)
+        return subprocess.run(["git", "-C", str(repo), *arguments], capture_output=True,
+                              timeout=GIT_TIMEOUT if timeout is None else timeout)
     except (OSError, subprocess.TimeoutExpired) as error:
-        return subprocess.CompletedProcess(arguments, 1, b"", str(error).encode())
-
-
-def blob_id(data: bytes, form: str = "sha1") -> str:
-    """Git's id of a blob of ``data``, in the object format ``form``."""
-    return hashlib.new(form, b"blob %d\0" % len(data) + data).hexdigest()
+        return subprocess.CompletedProcess(arguments, NOT_RUN, b"", str(error).encode())
 
 
 class History:
     """main's first-parent chain from ``tip`` back to PAGES_SINCE (``since``), and the files of its commits, read from
-    the repository ``repo``. A shallow checkout, as CI's is, fetches what it lacks from `origin`, which needs no token:
-    a commit by its id, then the chain since HISTORY_SINCE without blobs, which holds every commit a row may name, Git
-    fetching a blob it lacks when it is read; a complete checkout fetches nothing. ``problem`` says why there is no
-    tip, and ``chain_problem()`` why there is no chain. What cannot be read raises Unavailable, never an empty result:
-    a path is absent only from a tree that was read."""
+    the repository ``repo``. A shallow checkout, as CI's is, reads first what it holds (CI's merge commit with its
+    parents), and fetches only what it lacks from `origin`, which needs no token: a commit by its id; then, when the
+    chain is needed and does not reach ``since``, main's whole history without blobs, Git fetching a blob it lacks when
+    it is read. No date bounds that fetch: Git stops a walk bounded by a date at any commit a merged branch with an
+    older commit forked from, however recent, so the chain such a fetch gives may stop short. A complete checkout
+    fetches nothing. Each command is bounded by GIT_TIMEOUT and all of them together by HISTORY_BUDGET: a chain they
+    do not establish is unresolved, never shorter. ``problem`` says why there is no tip, and ``chain_problem()`` why
+    there is no chain. What cannot be read raises Unavailable, never an empty result: a path is absent only from a tree
+    that was read."""
 
     def __init__(self, repo: Path, tip: str, since: str | None = None):
         self.repo, self.since = repo, since or PAGES_SINCE
-        self.shallow = git_run(repo, "rev-parse", "--is-shallow-repository").stdout.strip() == b"true"
+        self.spent, self.exhausted = 0.0, False
+        # The commits resolved so far: a revision once resolved is never read again, so a budget spent later cannot
+        # turn a commit already found into one that is not there.
+        self.known: dict[str, str] = {}
+        self.shallow = self.git("rev-parse", "--is-shallow-repository").stdout.strip() == b"true"
         self.problem: str | None = None
         self.tip = self.commit(tip)
         if self.tip is None:
-            self.problem = f"{tip} is no commit Git can read here"
+            self.problem = self.why(f"{tip} is no commit Git can read here")
         self.chain: list[str] = []
         self.position: dict[str, int] = {}
         self._chain_problem: str | None = None
         self._walked = False
 
+    def git(self, *arguments: str) -> subprocess.CompletedProcess:
+        """A git command, within what is left of HISTORY_BUDGET, the time all of this history's commands may take
+        together: once it is spent, a command fails unrun."""
+        left = HISTORY_BUDGET - self.spent
+        if left <= 0:
+            self.exhausted = True
+            return subprocess.CompletedProcess(arguments, NOT_RUN, b"", b"the history budget is spent")
+        started = time.monotonic()
+        found = git_run(self.repo, *arguments, timeout=min(GIT_TIMEOUT, left))
+        self.spent += time.monotonic() - started
+        self.exhausted = self.exhausted or (found.returncode != 0 and self.spent >= HISTORY_BUDGET)
+        return found
+
+    def why(self, problem: str) -> str:
+        """``problem``, saying so when the budget is spent."""
+        return (f"{problem} (the {HISTORY_BUDGET:g} s that reading main's history may take in all are spent)"
+                if self.exhausted else problem)
+
+    def fetch(self, *arguments: str) -> None:
+        """Fetch from `origin`, without tags."""
+        self.git("fetch", "--quiet", "--no-tags", *arguments)
+
     def commit(self, revision: str) -> str | None:
-        """The full id of ``revision``; a full id a shallow checkout lacks is fetched, without blobs."""
+        """The full id of ``revision``, as the checkout holds it; a full id a shallow checkout lacks is fetched, without
+        blobs. None when it cannot be found, which ``exhausted`` tells apart from a lookup the budget refused."""
+        if revision in self.known:
+            return self.known[revision]
         for attempt in (0, 1):
-            found = git_run(self.repo, "rev-parse", "--verify", "--quiet", f"{revision}^{{commit}}")
+            found = self.git("rev-parse", "--verify", "--quiet", f"{revision}^{{commit}}")
             if found.returncode == 0:
-                return found.stdout.decode().strip()
+                self.known[revision] = found.stdout.decode().strip()
+                return self.known[revision]
             if attempt or not FULL_COMMIT.fullmatch(revision) or not self.shallow:
                 return None
-            git_run(self.repo, "fetch", "--quiet", "--no-tags", "--depth=1", "--filter=blob:none", "origin", revision)
+            self.fetch("--depth=1", "--filter=blob:none", "origin", revision)
         return None
 
     def walk(self) -> None:
@@ -1412,17 +1466,16 @@ class History:
             return
         self._walked = True
         for attempt in (0, 1):
-            listing = git_run(self.repo, "rev-list", "--first-parent", self.tip, "--").stdout.decode().split()
+            listing = self.git("rev-list", "--first-parent", self.tip, "--").stdout.decode().split()
             if self.since in listing:
                 self.chain = listing[: listing.index(self.since) + 1][::-1]
                 self.position = {commit: n for n, commit in enumerate(self.chain)}
                 return
             if attempt or not self.shallow:
                 break
-            git_run(self.repo, "fetch", "--quiet", "--no-tags", "--filter=blob:none",
-                    f"--shallow-since={HISTORY_SINCE}", "origin", self.tip)
-        self._chain_problem = (f"{self.since[:12]}, where the Mathlib pages start, is not on the first-parent chain of "
-                               f"{self.tip[:12]} as this checkout has it")
+            self.fetch("--filter=blob:none", "--unshallow", "origin", self.tip)
+        self._chain_problem = self.why(f"{self.since[:12]}, where the Mathlib pages start, is not on the first-parent "
+                                       f"chain of {self.tip[:12]} as this checkout has it")
 
     def chain_problem(self) -> str | None:
         self.walk()
@@ -1435,9 +1488,9 @@ class History:
 
     def entries(self, treeish: str, *paths: str) -> list[tuple[str, str, str, str]]:
         """What `git ls-tree` lists: mode, type, object id and name; nothing for an absent path."""
-        listing = git_run(self.repo, "ls-tree", "-z", treeish, "--", *paths)
+        listing = self.git("ls-tree", "-z", treeish, "--", *paths)
         if listing.returncode != 0:
-            raise Unavailable(f"the tree of {treeish[:12]} cannot be read here")
+            raise Unavailable(self.why(f"the tree of {treeish[:12]} cannot be read here"))
         found = []
         for entry in filter(None, listing.stdout.split(b"\0")):
             head, _, name = entry.partition(b"\t")
@@ -1446,9 +1499,9 @@ class History:
         return found
 
     def blob(self, oid: str, what: str) -> bytes:
-        found = git_run(self.repo, "cat-file", "blob", oid)
+        found = self.git("cat-file", "blob", oid)
         if found.returncode != 0:
-            raise Unavailable(f"{what} cannot be read here")
+            raise Unavailable(self.why(f"{what} cannot be read here"))
         return found.stdout
 
     def read(self, commit: str, path: str) -> bytes | None:
@@ -1518,11 +1571,10 @@ class History:
         for path, identity in self.inventory(self.since).items():
             if path != MOVES:
                 occupy(path, self.since, identity)
-        listing = git_run(self.repo, "log", "--first-parent", "--diff-merges=first-parent", "-r", "-t", "--raw",
-                          "--no-renames", "--no-abbrev", "-z", "--format=commit %H", f"{self.since}..{self.tip}",
-                          "--", MOVES)
+        listing = self.git("log", "--first-parent", "--diff-merges=first-parent", "-r", "-t", "--raw", "--no-renames",
+                           "--no-abbrev", "-z", "--format=commit %H", f"{self.since}..{self.tip}", "--", MOVES)
         if listing.returncode != 0:
-            raise Unavailable(f"main's history from {self.since[:12]} to {self.tip[:12]} cannot be read here")
+            raise Unavailable(self.why(f"main's history from {self.since[:12]} to {self.tip[:12]} cannot be read here"))
         tokens = iter(listing.stdout.split(b"\0"))
         commit = ""
         for token in tokens:
@@ -1545,8 +1597,9 @@ class History:
         return {path: (commit, identity) for path, (_, commit, identity) in first.items()}
 
     def is_ancestor(self, ancestor: str, descendant: str) -> bool | None:
-        """Whether ``ancestor`` is an ancestor of ``descendant``, or itself; None when that cannot be read."""
-        found = git_run(self.repo, "merge-base", "--is-ancestor", ancestor, descendant)
+        """Whether ``ancestor`` is an ancestor of ``descendant``, or itself; None when that cannot be read, as when the
+        command did not run (NOT_RUN)."""
+        found = self.git("merge-base", "--is-ancestor", ancestor, descendant)
         return {0: True, 1: False}.get(found.returncode)
 
 
@@ -1565,11 +1618,17 @@ class Snapshot:
 
 @dataclass
 class Verdict:
-    """How a run takes a row: honoured or refused; where it was judged and how (its plans recomputed, or taken as
-    stored after a proved change of universe inputs); whether its target shared no module with it there; whether it
-    is a second honoured row for one topic route, which makes that route's notice plain; whether it is new (a pull
-    request's); where its fragment was introduced on main; why; and whether its judgement could not be established,
-    which is neither a pass nor a refusal."""
+    """How a run takes a row (docs/mathlib-pages.md#judging-rows), in one of four states. Verified: its witness, its
+    introducing commit and the run share universe inputs, and it passes there; only such a row is honoured, with a
+    notice where no page holds its route and a strong reservation. Refused: a check fails where its plans can be
+    recomputed, or its witness and its introducing commit have other universe inputs, so that it could never have been
+    verified where it was introduced; it has nothing. Stored: its witness and its introducing commit share universe
+    inputs that are provably not the run's, so that its plans cannot be recomputed on the run's graph. Unresolved: what
+    its judgement needs cannot be read. A stored or unresolved row proves nothing: it keeps only a weak reservation,
+    which never moves a live page (MoveRecord.admission), and it never verifies, reserves against or duplicates another
+    row. Also: where it was judged and how, whether its target shared no module with it there, whether it is a second
+    verified row for one topic route, which makes that route's notice plain, whether it is new (a pull request's), where
+    its fragment was introduced on main, and why."""
 
     row: MoveRow
     honoured: bool = False
@@ -1581,10 +1640,17 @@ class Verdict:
     position: int | None = None
     reason: str = ""
     unresolved: bool = False
+    stored: bool = False
 
     @property
     def state(self) -> str:
-        return "honoured" if self.honoured else "unresolved" if self.unresolved else "refused"
+        return ("verified" if self.honoured else "stored" if self.stored else "unresolved" if self.unresolved
+                else "refused")
+
+    @property
+    def weak(self) -> bool:
+        """Whether the row keeps a weak reservation: it is stored or unresolved."""
+        return not self.honoured and (self.stored or self.unresolved)
 
 
 @dataclass(frozen=True)
@@ -1600,26 +1666,173 @@ class Notice:
     reason: str = ""
 
 
+@dataclass
+class Admission:
+    """The live plan and what it reserves (MoveRecord.admission): the plan, its index routes with their owners, the
+    routes it reserves (the strong ones and the weak ones admitted), the weak routes admitted, the weak routes turned
+    away with why, and what the admission warns of."""
+
+    plan: object
+    routes: dict[str, Owner]
+    reserved: frozenset[str]
+    admitted: frozenset[str] = frozenset()
+    turned_away: dict[str, str] = field(default_factory=dict)
+    warnings: list[str] = field(default_factory=list)
+
+
+def resolve(verdicts: list[Verdict], at, live: dict[str, Owner],
+            hosted: Collection[str]) -> tuple[dict[str, Notice], list[str]]:
+    """The notice of each verified route of ``verdicts`` that no page holds, ``live`` being the index routes of the
+    site's plan, ``hosted`` the modules with a page and ``at`` a commit's position on main's chain, and what the
+    resolution warns of. From the route's row, the targets are followed through their own verified rows to a live
+    page: a stored, unresolved or refused row is no hop. The notice redirects there only when that page shares a
+    module with what the route held. A repeated route, an ambiguous row, a target that cannot be verified or no live
+    end gives a plain notice that leads to the nearest live index enclosing the last route reached."""
+    rows: dict[str, list[MoveRow]] = collections.defaultdict(list)
+    for verdict in verdicts:
+        if verdict.honoured:
+            rows[verdict.row.index].append(verdict.row)
+    warnings: list[str] = []
+    found: dict[str, Notice] = {}
+
+    def fallback(route: str, kind: str, last: str, problem: str) -> None:
+        parts = last.split("/") if last else []
+        for end in range(len(parts) - 1, -1, -1):
+            enclosing = "/".join(parts[:end])
+            if enclosing in live:
+                warnings.append(f"{route}: {problem}; its notice is plain and leads to {enclosing or 'the root'}")
+                found[route] = Notice(route, kind, False, route_path(enclosing), live[enclosing].title, problem)
+                return
+        warnings.append(f"{route}: {problem}, and no live index encloses it: it has no notice")
+
+    for route in sorted(rows):
+        if route in live:
+            held = live[route]
+            for row in rows[route]:
+                if (held.kind, held.title) != (row.kind, row.title):
+                    warnings.append(f"{route or 'the root'} keeps the page of the {held.kind} {held.title!r}; "
+                                    f"{row.where} records the {row.kind} {row.title!r}")
+            continue
+        chosen, problem = pick(route, rows, at)
+        kind = (chosen or rows[route][0]).kind
+        if chosen is None:
+            fallback(route, kind, route, problem)
+            continue
+        seen, row, end = [route], chosen, None
+        while end is None:
+            if MODULE_NAME.fullmatch(row.to):
+                if row.to not in hosted:
+                    problem = f"its target {row.to} has no page"
+                    break
+                end = (module_path(row.to), row.to, (row.to,))
+            elif row.to in live:
+                end = (route_path(row.to), live[row.to].title, live[row.to].modules)
+            elif row.to in seen:
+                problem = f"its targets go round at {row.to or 'the root'}"
+                seen.append(row.to)
+                break
+            else:
+                following, problem = pick(row.to, rows, at)
+                seen.append(row.to)
+                if following is None:
+                    problem = f"its target {problem}"
+                    break
+                row = following
+        if end is None:
+            fallback(route, kind, seen[-1], problem)
+            continue
+        automatic = bool(set(end[2]) & set(chosen.modules))
+        found[route] = Notice(route, kind, automatic, end[0], end[1],
+                              "" if automatic else f"{end[0]} shares no module with what {route} held")
+    return found, warnings
+
+
+def admit(verdicts: list[Verdict], make, routes_of) -> Admission:
+    """The live plan, P, of rows judged as ``verdicts``. P1, the plan with the strong reservations alone (the verified
+    rows' routes), is made first and kept as it is. A weak route (a stored or unresolved row's) is admitted only when no
+    index page of P1 holds it; one that a page holds is turned away, with a warning, as honouring it could move a live
+    page. P is the plan with the strong and the admitted weak reservations, and its index routes, each with its owner,
+    must be P1's: otherwise every weak reservation is dropped and P is P1, with a warning. ``make`` makes a plan from
+    reservations and ``routes_of`` gives a plan's index routes with their owners."""
+    strong = frozenset(v.row.index for v in verdicts if v.honoured)
+    first = make(strong)
+    first_routes = routes_of(first)
+    holders: dict[str, list[Verdict]] = collections.defaultdict(list)
+    for verdict in verdicts:
+        if verdict.weak and verdict.row.index not in strong:
+            holders[verdict.row.index].append(verdict)
+    if not holders:
+        return Admission(first, first_routes, strong)
+    turned_away: dict[str, str] = {}
+    warnings: list[str] = []
+    for route, holding in sorted(holders.items()):
+        if route in first_routes:
+            held = first_routes[route]
+            turned_away[route] = (f"the {held.kind} {held.title!r} holds it in the plan with the verified rows' "
+                                  "reservations alone: honouring it could move a live page")
+            rows = ", ".join(f"{verdict.row.where} ({verdict.state})" for verdict in holding)
+            warnings.append(f"{route or 'the root'}, weakly reserved by {rows}: {turned_away[route]}; not honoured")
+    admitted = frozenset(holders) - set(turned_away)
+    if not admitted:
+        return Admission(first, first_routes, strong, frozenset(), turned_away, warnings)
+    try:
+        plan = make(strong | admitted)
+        routes = routes_of(plan)
+    except Exception as error:  # noqa: BLE001  the record never fails the build
+        plan, routes = None, f"no plan: {error!r}"
+    if routes != first_routes:
+        why = "admitting them would change the live plan's index routes or their owners"
+        warnings.append(f"the weak reservations of {', '.join(sorted(route or 'the root' for route in admitted))}: "
+                        f"{why}; every weak reservation is dropped")
+        turned_away.update({route: why for route in admitted})
+        return Admission(first, first_routes, strong, frozenset(), turned_away, warnings)
+    return Admission(plan, routes, strong | admitted, admitted, turned_away, warnings)
+
+
+def pick(route: str, rows: dict[str, list[MoveRow]], at) -> tuple[MoveRow | None, str]:
+    """The row that says where ``route`` went, of the verified ``rows`` by route: its one topic row, or its group row
+    whose commit comes latest on main's first-parent chain (``at`` gives a commit's position); or why there is none."""
+    found = rows.get(route, [])
+    name = route or "the root"
+    if not found:
+        return None, f"{name} is neither live nor recorded"
+    if {row.kind for row in found} == {"topic"}:
+        return (found[0], "") if len(found) == 1 else (None, f"{name} has {len(found)} verified rows")
+    if {row.kind for row in found} != {"group"}:
+        return None, f"{name} has rows of both kinds"
+    if len(found) == 1:
+        return found[0], ""
+    positions = [at(row.existed_at) for row in found]
+    if None in positions:
+        return None, f"{name} has several rows whose order on main is not known"
+    if positions.count(max(positions)) > 1:
+        return None, f"{name} has two rows at one commit, {found[positions.index(max(positions))].existed_at[:12]}"
+    return found[positions.index(max(positions))], ""
+
+
 class MoveRecord:
     """The record of ``checkout``'s scripts/mathlib-moves.d judged for one run, on the modules of the run's graph:
 
     - each fragment main has (at ``base``, else at HEAD) at its introducing commit, the first of main's first-parent
-      chain that has it, as it was there, against the reservations of the fragments of that commit's parent: there a
-      failure is a warning and the row is not honoured, so it reserves nothing;
+      chain that has it, as it was there, against the reservations of the verified rows introduced before it: there a
+      failure is a warning, and the row is not honoured;
     - each new fragment, one main does not have, at the head (``head``, a commit whose tree is read, else the working
-      tree), against the reservations of main's: with ``strict``, as on a pull request or for check-moves, a failure is
-      an error.
+      tree), against the reservations of main's verified rows: when strict, a failure is an error.
+
+    ``strict`` is True for check-moves and False on main. A pull request's build and check give None: strict when the
+    change touches the record, adding, editing or removing anything under it, or when that cannot be told (``touched``
+    is then None); otherwise main's rows are judged as on main, with warnings alone.
 
     Each row is judged on its own, against the plan of its commit and P0, the plan of its judging commit with the
-    reservations accepted before its fragment; a refused row reserves nothing and makes no other row a duplicate. The
-    run's universe is that of the graph's producer commit (``producer``, its Mathlib pin ``pin`` checked against that
-    commit's manifest), else the head's. A row whose commit or judging commit has, provably, other universe inputs than
-    the run's cannot be recomputed: a new one is refused, one of main's is honoured as stored. A row whose judgement
-    needs what cannot be read gets no authority. ``errors`` fail the check; ``warnings`` fail nothing, and the record
-    never fails the build."""
+    reservations of the verified rows introduced before its fragment, and gets one of four states (Verdict). The run's
+    universe is that of the graph's producer commit (``producer``, its Mathlib pin ``pin`` checked against that commit's
+    manifest), else the head's. A row whose judgement needs what cannot be read is unresolved, and so is every row
+    judged after it, as the reservations it is judged against are then unknown, unless what decides it does not depend
+    on them. ``errors`` fail the check; ``warnings`` fail nothing, and the record never fails the build."""
 
     def __init__(self, modules: Iterable[str], checkout: Path | None = None, base: str | None = None,
-                 strict: bool = False, head: str | None = None, producer: str | None = None, pin: str | None = None):
+                 strict: bool | None = False, head: str | None = None, producer: str | None = None,
+                 pin: str | None = None):
         self.modules = sorted(set(modules))
         self.module_set = set(self.modules)
         self.checkout = RECORD_ROOT if checkout is None else checkout
@@ -1634,12 +1847,16 @@ class MoveRecord:
         # The new fragments, the ones main's record does not have; and whether that could be established.
         self.fresh: list[tuple[str, bytes]] = []
         self.fresh_known = False
+        # Whether the head's record differs from main's at the base: None when that cannot be told.
+        self.touched: bool | None = None
         self.history: History | None = None
         self.plans: dict[tuple, dict[str, Owner] | str] = {}
         self.snapshots: dict[str, Snapshot] = {}
         self.universe: tuple | None = None
         self.universe_problem: str | None = None
         self.universe_inconsistent = False
+        # The graph's producer as a full commit, once read (run_universe).
+        self.producer_commit: str | None = None
         self.head = self.snapshot(head)
         # The head's record folder: its fragments, and every entry's identity, whatever it holds.
         self.head_tree = RecordTree()
@@ -1647,6 +1864,7 @@ class MoveRecord:
             self.head_tree = (scan_move_folder(self.checkout / MOVES, self.checkout) if head is None
                               else self.main.scan(head))
         except (Unavailable, OSError) as error:
+            self.strict = True if self.strict is None else self.strict
             self.unresolve(f"the record cannot be read: {error}", True, -1)
             return
         if self.head_tree.entries or base is not None:
@@ -1654,10 +1872,13 @@ class MoveRecord:
                 self.universe = self.run_universe()
                 self.judge(self.head_tree.files, self.head_tree.messages())
             except Exception as error:  # noqa: BLE001  the record never fails the build; the check says why
+                self.strict = True if self.strict is None else self.strict
                 for verdict in self.verdicts:
-                    verdict.honoured, verdict.unresolved = False, True
+                    verdict.honoured, verdict.stored, verdict.unresolved = False, False, True
                     verdict.reason = f"the record cannot be judged: {error!r}"
                 self.unresolve(f"the record cannot be judged: {error!r}", True, -1)
+        # A pull request whose record is empty on both sides, and read on both, does not touch it.
+        self.strict = False if self.strict is None else self.strict
 
     @property
     def prior_unresolved(self) -> bool:
@@ -1715,6 +1936,7 @@ class MoveRecord:
                 self.universe_problem = f"the universe inputs of {self.head.label[:12]} cannot all be read"
             return self.head.universe
         commit = self.main.commit(self.producer) if FULL_COMMIT.fullmatch(self.producer) else None
+        self.producer_commit = commit
         if commit is None:
             self.universe_problem = (f"the graph's producer commit {self.producer or '(none)'} cannot be read here: "
                                      "the graph's universe is unknown")
@@ -1748,21 +1970,46 @@ class MoveRecord:
 
     @property
     def reserved_topics(self) -> frozenset[str]:
-        """The topic routes the honoured rows hold: no topic takes them again."""
+        """The topic routes the verified rows hold: no topic takes them again, and a second row for one is a
+        duplicate."""
         return frozenset(v.row.index for v in self.verdicts if v.honoured and v.row.kind == "topic")
 
     @property
     def reserved(self) -> frozenset[str]:
-        """The routes the honoured rows hold, topics' and groups' alike: no topic takes them (plan_pages)."""
+        """The strong reservations: the routes the verified rows hold, topics' and groups' alike, which no topic takes
+        (plan_pages)."""
         return frozenset(v.row.index for v in self.verdicts if v.honoured)
 
+    @property
+    def weak(self) -> frozenset[str]:
+        """The routes of the stored and unresolved rows that no verified row holds: weak reservations, which the live
+        plan admits only where they move no page (admission)."""
+        return frozenset(v.row.index for v in self.verdicts if v.weak) - self.reserved
+
+    @property
+    def reserved_on_main(self) -> frozenset[str]:
+        """The routes the verified rows of main's fragments hold, the base's strong reservations: every such row was
+        introduced on main's chain at or before the base, so they are known without reading that chain."""
+        return frozenset(v.row.index for v in self.verdicts if v.honoured and v.position is not None)
+
     def reserved_at(self, position: int | None) -> frozenset[str]:
-        """The routes of the honoured rows of main's fragments introduced at or before ``position``."""
+        """The routes of the verified rows of main's fragments introduced at or before ``position``."""
         return frozenset(v.row.index for v in self.verdicts if v.honoured and v.position is not None
                          and position is not None and v.position <= position)
 
     def at(self, commit: str) -> int | None:
         return self.history.at(commit) if self.history is not None else None
+
+    def admission(self, make=None, routes_of=None) -> Admission:
+        """The live plan with this record's reservations (admit); ``make`` makes a plan from reservations, by default
+        the head's on the run's modules, and ``routes_of`` gives a plan's index routes with their owners."""
+        if make is None:
+            def make(reserved: Collection[str]) -> dict[str, Owner] | str:
+                return self.plan(self.head, reserved)
+        if routes_of is None:
+            def routes_of(found) -> dict[str, Owner]:
+                return found if isinstance(found, dict) else {}
+        return admit(self.verdicts, make, routes_of)
 
     # Judging
 
@@ -1775,11 +2022,9 @@ class MoveRecord:
         """The record's rows judged: main's fragments at their introduction, the first commit of main's chain that
         has their path, as its first entry was there; the head's new ones at the head. Every entry of main's record at
         the base stays as it is, by its identity (path, mode, type and object id), whatever it holds; a new fragment is
-        a path main's record never had, by any kind of entry, at any point of its chain."""
-        if self.universe is None:
-            # A graph proved inconsistent is an error; one whose universe cannot be read leaves every row unresolved.
-            why = f"{self.universe_problem or 'the run universe is unknown'}: no row can be recomputed"
-            self.complain(why) if self.universe_inconsistent else self.unresolve(why, True, -1)
+        a path main's record never had, by any kind of entry, at any point of its chain. Main's history is read only
+        when there is a fragment, at the base or at the head: from the base, as the checkout holds it (CI's merge commit
+        with its parents), else fetched."""
         history = self.main
         published: list[tuple[str, bytes]] | None = None
         if history.problem:
@@ -1791,6 +2036,15 @@ class MoveRecord:
                 before = history.inventory(tip)
             except Unavailable as error:
                 published, unread = None, f"main's record at {tip[:12]} cannot be read: {error}"
+        after = self.head_tree.entries
+        # Whether the change touches the record: what cannot be told is taken as touching it, never as unrelated.
+        self.touched = None if published is None else before != after
+        if self.strict is None:
+            self.strict = self.touched is not False
+        if self.universe is None:
+            # A graph proved inconsistent is an error; one whose universe cannot be read leaves every row unresolved.
+            why = f"{self.universe_problem or 'the run universe is unknown'}: no row can be recomputed"
+            self.complain(why) if self.universe_inconsistent else self.unresolve(why, True, -1)
         if published is None:
             # Which fragments are new, and whether a malformed entry is main's or new, cannot be told: never as if
             # main had none.
@@ -1799,7 +2053,6 @@ class MoveRecord:
             self.unresolve(unread, True, -1)
             self.leave_unresolved(files, unread, self.strict)
             return
-        after = self.head_tree.entries
         # Every entry main's record has stays as it is, by its identity, whatever it holds: one that holds no fragment
         # introduced no row there, and none can be introduced through it later.
         for path in sorted(before, key=os.fsencode):
@@ -1816,8 +2069,9 @@ class MoveRecord:
                 self.complain(f"{MOVES} {problem}" if path == MOVES else f"{path}: {problem}")
         for problem in broken:
             self.warnings.append(f"the record at {tip[:12]}: {problem}")
-        # Which paths main's record has ever had, and the first entry of each: one rule for a pull request and for
-        # main. What cannot be established leaves the rows unresolved, and which fragments are new unknown.
+        # Which paths main's record has ever had, and the first entry of each, down to PAGES_SINCE, the floor: one rule
+        # for a pull request and for main. What cannot be established leaves the rows unresolved, and which fragments
+        # are new unknown.
         candidates = [(path, data) for path, data in files if path not in before]
         try:
             occupied = history.introductions() if published or candidates else {}
@@ -1879,37 +2133,43 @@ class MoveRecord:
         rows, bad = parse_rows(self.fresh)
         for problem in bad:
             self.complain(problem)
-        self.judge_batch(rows, self.head, history.at(tip), self.strict, None)
+        if rows:
+            # Only new rows need main's chain here: without them, nothing of it is read, so nothing is fetched.
+            self.judge_batch(rows, self.head, history.at(tip), self.strict, None)
 
     def p0(self, judging: Snapshot, reserved: Collection[str]) -> tuple[dict[str, Owner] | None, tuple | None]:
-        """P0, the plan of ``judging`` with the reservations ``reserved``; or why it cannot be made, as a state
-        ("changed", why), a proved change of universe inputs, or ("unavailable", why)."""
+        """P0, the plan of ``judging`` with the reservations ``reserved``; or why it cannot be made, as the state
+        ("unavailable", why)."""
         if judging.problem:
             return None, ("unavailable", f"{judging.label[:12]}: {judging.problem}")
-        if judging.universe is not None and self.universe is not None and judging.universe != self.universe:
-            return None, ("changed", f"the universe inputs of {judging.label[:12]} are not the run's "
-                                     f"({differences(judging.universe, self.universe)})")
-        if self.universe is None:
-            return None, ("unavailable", self.universe_problem or "the run's universe is unknown")
-        if judging.universe is None:
-            return None, ("unavailable", f"the universe inputs of {judging.label[:12]} cannot all be read")
         found = self.plan(judging, reserved)
         return (None, ("unavailable", found)) if isinstance(found, str) else (found, None)
 
     def assess(self, row: MoveRow, at: int, p0: dict[str, Owner] | None, state: tuple | None,
-               label: str) -> tuple[str, str, bool]:
-        """Checks 2 to 5 of a row whose commit is on the chain, on its own: ("accepted", why, plain), ("refused", why,
-        False), ("changed", why, False) when its commit or the judging commit provably has other universe inputs than
-        the run's, or ("unavailable", why, False) when what its judgement needs cannot be read."""
+               judging: Snapshot) -> tuple[str, str, bool]:
+        """Checks 2 to 5 of a row whose commit is on the chain, on its own, once what they need is known:
+        ("accepted", why, plain); ("refused", why, False) when a check fails; ("fixed", why, False) when its witness and
+        its introducing commit (``judging``) have other universe inputs, which refuses it whatever the reservations are,
+        as it could never have been verified where it was introduced; ("stored", why, False) when the two share universe
+        inputs that are provably not the run's, so that its plans cannot be recomputed on the run's graph; or
+        ("unavailable", why, False) when what its judgement needs cannot be read."""
         then = self.snapshot(row.existed_at)
-        if then.universe is not None and self.universe is not None and then.universe != self.universe:
-            return "changed", (f"the universe inputs of {row.existed_at[:12]} are not the run's "
-                               f"({differences(then.universe, self.universe)})"), False
+        for snapshot in (then, judging):
+            if snapshot.problem or snapshot.universe is None:
+                why = snapshot.problem or f"the universe inputs of {snapshot.label[:12]} cannot all be read"
+                return "unavailable", why, False
+        if then.universe != judging.universe:
+            return "fixed", (f"its witness {row.existed_at[:12]} and {judging.label[:12]}, where it is introduced, "
+                             f"have other universe inputs ({differences(then.universe, judging.universe)}), so its "
+                             "plans cannot be recomputed on one graph: it could never have been verified where it was "
+                             "introduced"), False
+        if self.universe is None:
+            return "unavailable", self.universe_problem or "the run's universe is unknown", False
+        if judging.universe != self.universe:
+            return "stored", (f"the universe inputs of {judging.label[:12]} are not the run's "
+                              f"({differences(judging.universe, self.universe)})"), False
         if state is not None:
             return state[0], state[1], False
-        if then.problem or then.universe is None:
-            why = then.problem or f"the universe inputs of {row.existed_at[:12]} cannot all be read"
-            return "unavailable", why, False
         witness = self.plan(then, self.reserved_at(at))
         if isinstance(witness, str):
             return "unavailable", witness, False
@@ -1925,11 +2185,12 @@ class MoveRecord:
                                f"{count(len(owner.modules), 'module')}"), False
         if row.index in p0:
             held = p0[row.index]
-            return "refused", f"{route} is live at {label[:12]}, the {held.kind} {held.title!r}: it did not move", False
+            return ("refused", f"{route} is live at {judging.label[:12]}, the {held.kind} {held.title!r}: it did not "
+                    "move", False)
         target = ((row.to,) if row.to in self.module_set else None) if MODULE_NAME.fullmatch(row.to) else (
             p0[row.to].modules if row.to in p0 else None)
         if target is None:
-            return "refused", f"its target {row.to or 'the root'} is not live at {label[:12]}", False
+            return "refused", f"its target {row.to or 'the root'} is not live at {judging.label[:12]}", False
         plain = not set(target) & set(row.modules)
         return "accepted", "its target shares no module with it: its notice is plain" if plain else "", plain
 
@@ -1937,14 +2198,16 @@ class MoveRecord:
                     position: int | None) -> None:
         """The rows of the fragments one commit introduces, judged together at ``judging``: each row's commit is on
         main's chain at or before ``limit``, and each row passes on its own against its commit's plan and P0, the plan
-        of ``judging`` with the reservations accepted before, none of these. Only the rows that pass are reserved, so
-        that no two rows justify one another, and a second row for a topic route is a duplicate only of an accepted
-        one: refused on a pull request, plain on main. A row whose judgement needs what cannot be read is unresolved,
-        and so is every row judged after an unresolved one, whose reservations are unknown, unless what it fails does
-        not depend on them: such rows are neither honoured nor refused."""
+        of ``judging`` with the reservations of the verified rows before, none of these. Only the rows that pass are
+        verified and reserve their routes, so that no two rows justify one another, and a second row for a topic route
+        is a duplicate only of a verified one: refused when strict, plain on main. A row whose plans cannot be
+        recomputed on the run's graph is stored, a refusal when strict; one whose judgement needs what cannot be read
+        is unresolved, and so is every row judged after an unresolved one, whose reservations are unknown, unless what
+        decides it does not depend on them: such rows are neither verified nor refused."""
         if not rows:
             return
-        p0, state = self.p0(judging, self.reserved)
+        recomputable = judging.problem is None and judging.universe is not None and judging.universe == self.universe
+        p0, state = self.p0(judging, self.reserved) if recomputable else (None, None)
         accepted = set(self.reserved_topics)
         # An established failure is an error for a new row only: main's rows that fail are warnings, and reserve
         # nothing (what is unresolved is kept apart, whichever rows it concerns).
@@ -1960,33 +2223,40 @@ class MoveRecord:
                                   f"{PAGES_SINCE[:12]} to before {judging.label[:12]}")
                 complain(f"{row.where}: {verdict.reason}")
                 continue
-            outcome, reason, plain = self.assess(row, at, p0, state, judging.label)
-            blocker = self.blocked(order)
-            if outcome == "changed" and strict:
+            outcome, reason, plain = self.assess(row, at, p0, state, judging)
+            if outcome == "stored" and strict:
+                outcome, reason = "fixed", f"it cannot be recomputed ({reason}), and a new row must be"
+            if outcome == "fixed":
                 # Refused whatever the reservations are.
-                verdict.reason = f"it cannot be recomputed ({reason}), and a new row must be"
+                verdict.reason = reason
                 complain(f"{row.where}: {verdict.reason}")
                 continue
+            if outcome == "stored":
+                # Proved, whatever the reservations are: a weak reservation, no notice.
+                verdict.stored = True
+                verdict.reason = f"stored, not recomputed: {reason}; it keeps a weak reservation and has no notice"
+                self.warnings.append(f"{row.where}: {verdict.reason}")
+                continue
+            blocker = self.blocked(order)
             if outcome == "unavailable" or blocker is not None:
                 verdict.unresolved = True
                 if outcome == "unavailable":
                     verdict.reason = f"it cannot be verified ({reason}): unresolved"
                 else:
-                    known = ("on what is known it passes" if outcome in ("accepted", "changed") else
+                    known = ("on what is known it passes" if outcome == "accepted" else
                              f"on what is known it is refused ({reason})")
                     verdict.reason = (f"unresolved, as the reservations it is judged against are unknown ({blocker}); "
                                       f"{known}")
                 self.unresolve(f"{row.where}: {verdict.reason}", position is not None, order)
                 continue
             duplicate = row.kind == "topic" and row.index in accepted
-            if outcome in ("accepted", "changed"):
+            if outcome == "accepted":
                 if duplicate and strict:
                     verdict.reason = f"{row.index} has a row already, and a recorded topic route is reserved for good"
                     complain(f"{row.where}: {verdict.reason}")
                     continue
                 verdict.honoured, verdict.plain, verdict.duplicate = True, plain, duplicate
-                verdict.how = "recomputed" if outcome == "accepted" else "as stored"
-                verdict.reason = reason if outcome == "accepted" else f"not recomputed: {reason}"
+                verdict.how, verdict.reason = "recomputed", reason
                 if duplicate:
                     verdict.reason = (f"a second row for the topic route {row.index}: its notice is plain"
                                       + (f"; {verdict.reason}" if verdict.reason else ""))
@@ -2001,88 +2271,11 @@ class MoveRecord:
     # Notices
 
     def pick(self, route: str, rows: dict[str, list[MoveRow]]) -> tuple[MoveRow | None, str]:
-        """The row that says where ``route`` went: its one topic row, or its group row whose commit comes latest on
-        main's first-parent chain; or why there is none."""
-        found = rows.get(route, [])
-        name = route or "the root"
-        if not found:
-            return None, f"{name} is neither live nor recorded"
-        if {row.kind for row in found} == {"topic"}:
-            return (found[0], "") if len(found) == 1 else (None, f"{name} has {len(found)} honoured rows")
-        if {row.kind for row in found} != {"group"}:
-            return None, f"{name} has rows of both kinds"
-        if len(found) == 1:
-            return found[0], ""
-        at = [self.at(row.existed_at) for row in found]
-        if None in at:
-            return None, f"{name} has several rows whose order on main is not known"
-        if at.count(max(at)) > 1:
-            return None, f"{name} has two rows at one commit, {found[at.index(max(at))].existed_at[:12]}"
-        return found[at.index(max(at))], ""
+        return pick(route, rows, self.at)
 
     def notices(self, live: dict[str, Owner], hosted: Collection[str]) -> tuple[dict[str, Notice], list[str]]:
-        """The notice of each honoured route that no page holds, ``live`` being the index routes of the site's plan and
-        ``hosted`` the modules with a page, and what the resolution warns of. From the route's row, the targets are
-        followed through their own honoured rows to a live page; the notice redirects there only when that page shares
-        a module with what the route held. A repeated route, an ambiguous row, a target that cannot be verified or no
-        live end gives a plain notice that leads to the nearest live index enclosing the last route reached."""
-        rows: dict[str, list[MoveRow]] = collections.defaultdict(list)
-        for verdict in self.verdicts:
-            if verdict.honoured:
-                rows[verdict.row.index].append(verdict.row)
-        warnings: list[str] = []
-        found: dict[str, Notice] = {}
-
-        def fallback(route: str, kind: str, last: str, problem: str) -> None:
-            parts = last.split("/") if last else []
-            for end in range(len(parts) - 1, -1, -1):
-                enclosing = "/".join(parts[:end])
-                if enclosing in live:
-                    warnings.append(f"{route}: {problem}; its notice is plain and leads to {enclosing or 'the root'}")
-                    found[route] = Notice(route, kind, False, route_path(enclosing), live[enclosing].title, problem)
-                    return
-            warnings.append(f"{route}: {problem}, and no live index encloses it: it has no notice")
-
-        for route in sorted(rows):
-            if route in live:
-                held = live[route]
-                for row in rows[route]:
-                    if (held.kind, held.title) != (row.kind, row.title):
-                        warnings.append(f"{route or 'the root'} keeps the page of the {held.kind} {held.title!r}; "
-                                        f"{row.where} records the {row.kind} {row.title!r}")
-                continue
-            chosen, problem = self.pick(route, rows)
-            kind = (chosen or rows[route][0]).kind
-            if chosen is None:
-                fallback(route, kind, route, problem)
-                continue
-            seen, row, end = [route], chosen, None
-            while end is None:
-                if MODULE_NAME.fullmatch(row.to):
-                    if row.to not in hosted:
-                        problem = f"its target {row.to} has no page"
-                        break
-                    end = (module_path(row.to), row.to, (row.to,))
-                elif row.to in live:
-                    end = (route_path(row.to), live[row.to].title, live[row.to].modules)
-                elif row.to in seen:
-                    problem = f"its targets go round at {row.to or 'the root'}"
-                    seen.append(row.to)
-                    break
-                else:
-                    following, problem = self.pick(row.to, rows)
-                    seen.append(row.to)
-                    if following is None:
-                        problem = f"its target {problem}"
-                        break
-                    row = following
-            if end is None:
-                fallback(route, kind, seen[-1], problem)
-                continue
-            automatic = bool(set(end[2]) & set(chosen.modules))
-            found[route] = Notice(route, kind, automatic, end[0], end[1],
-                                  "" if automatic else f"{end[0]} shares no module with what {route} held")
-        return found, warnings
+        """The notices of the verified rows (resolve)."""
+        return resolve(self.verdicts, self.at, live, hosted)
 
     # Reports
 
@@ -2095,18 +2288,35 @@ class MoveRecord:
             return f"{'automatic' if notice.automatic else 'plain'}, to {notice.target}"
         return "none: a page holds the route" if route in live else "none"
 
-    def receipt(self, notices: dict[str, Notice], warnings: list[str], live: Collection[str]) -> dict:
-        """The honoured, refused and unresolved rows, with their reasons and what their routes show in the built site,
-        what is unresolved, and the notices, for the build's report."""
+    def receipt(self, notices: dict[str, Notice], warnings: list[str], live: Collection[str],
+                admission: Admission | None = None) -> dict:
+        """The rows, each with its state, its reservation, its reason and what its route shows in the built site, the
+        reservations of the live plan, what is unresolved, and the notices, for the build's report."""
+        admitted = admission.admitted if admission is not None else frozenset()
+        turned_away = admission.turned_away if admission is not None else {}
+
+        def reservation(verdict: Verdict) -> str:
+            if verdict.honoured:
+                return "strong"
+            if not verdict.weak:
+                return "none"
+            if verdict.row.index in self.reserved:
+                return "weak, under a verified row's strong reservation"
+            if verdict.row.index in admitted:
+                return "weak"
+            return f"weak, turned away: {turned_away.get(verdict.row.index, 'not admitted')}"
+
         return {
             "rows": [{"row": v.row.where, "index": v.row.index, "to": v.row.to,
-                      "verdict": v.state, "judged_at": v.judged_at, "how": v.how,
-                      "duplicate": v.duplicate, "route_shows": self.notice_label(v.row.index, notices, live),
+                      "verdict": v.state, "judged_at": v.judged_at, "how": v.how, "duplicate": v.duplicate,
+                      "reservation": reservation(v), "route_shows": self.notice_label(v.row.index, notices, live),
                       "reason": v.reason}
                      for v in self.verdicts],
             "notices": [{"index": n.index, "path": route_path(n.index),
                          "notice": "automatic" if n.automatic else "plain", "to": n.target, "reason": n.reason}
                         for _, n in sorted(notices.items())],
+            "reservations": {"strong": sorted(self.reserved), "weak": sorted(admitted),
+                             "turned_away": sorted(turned_away)},
             "errors": list(self.errors),
             "unresolved": [f"{'prior record' if prior else 'new rows'}: {reason}" for prior, reason in self.unresolved],
             "warnings": self.warnings + warnings,
@@ -2121,7 +2331,7 @@ class MoveRecord:
         base = self.snapshot(tip)
         if base.universe is None or self.head.universe is None or base.universe != self.head.universe:
             return [f"advice: {tip[:12]} and the head do not share known universe inputs: the plans are not compared"]
-        before = self.plan(base, self.reserved_at(self.at(tip)))
+        before = self.plan(base, self.reserved_on_main)
         after = self.plan(self.head, self.reserved)
         if isinstance(before, str) or isinstance(after, str):
             return [f"advice: the plans are not compared: {before if isinstance(before, str) else after}"]
@@ -2394,34 +2604,257 @@ def write_moves(checkout: Path, slug: str, rows: list[dict], base: str, now: dat
 # build
 
 
-def resolve_notices(moves: MoveRecord, plan: Plan) -> tuple[dict[str, Notice], list[str]]:
-    """The notices of the record for the plan, and what the resolution warns of: none, with a warning, should the
-    resolution fail, as the record never fails the build; the check resolves them the same way."""
+def resolve_notices(moves: MoveRecord, live: dict[str, Owner],
+                    hosted: Collection[str]) -> tuple[dict[str, Notice], list[str]]:
+    """The notices of the record for the live plan's index routes ``live``, ``hosted`` being the modules with a page,
+    and what the resolution warns of: none, with a warning, should the resolution fail, as the record never fails the
+    build; the check resolves them the same way."""
     try:
-        return moves.notices(owners(plan), set(plan.members))
+        return moves.notices(live, hosted)
     except Exception as error:  # noqa: BLE001
         return {}, [f"the notices cannot be resolved: {error!r}"]
 
 
-def record_identity(moves: MoveRecord, graph: Graph) -> dict:
+def live_plan(verdicts: list[Verdict], graph: Graph, hosted: set[int], taxonomy: dict) -> Admission:
+    """The plan of the site's pages with the reservations of rows judged as ``verdicts``: the strong ones, and the weak
+    ones that move no page (admit). The build writes it, and the check makes it again from the build's receipt."""
+    return admit(verdicts, lambda reserved: plan_pages(graph, hosted, taxonomy, reserved=reserved), owners)
+
+
+def checkout_head(checkout: Path) -> str | None:
+    """The commit the checkout ``checkout`` has checked out; None when there is none."""
+    return git_run(checkout, "rev-parse", "--verify", "--quiet", "HEAD^{commit}").stdout.decode().strip() or None
+
+
+def record_identity(moves: MoveRecord, graph: Graph, offline: bool = False) -> dict:
     """What the record was judged at and on: the head, the base, and the graph, this run's own artifact when its
-    producer is the head."""
-    head = git_run(moves.checkout, "rev-parse", "--verify", "--quiet", "HEAD^{commit}").stdout.decode().strip()
-    return {"head": head or None, "base": moves.base,
-            "graph": {"producer": graph.atlas_commit, "mathlib_rev": graph.rev,
-                      "trust": "this run's own artifact" if head and head == graph.atlas_commit else "another commit's",
+    producer is the head, else another commit's, which only an offline replay takes."""
+    head = checkout_head(moves.checkout)
+    trust = ("this run's own artifact" if head and head == graph.atlas_commit else
+             "another commit's, in an offline replay that certifies nothing" if offline else
+             "not established: the checkout has no commit")
+    return {"head": head, "base": moves.base,
+            "graph": {"producer": graph.atlas_commit, "mathlib_rev": graph.rev, "trust": trust,
                       "modules": len(set(graph.module)), "modules_sha256": module_digest(graph.module)}}
 
 
+def receipt_path(out: Path) -> Path:
+    """Where the build writes the receipt of the notices of OUT: next to it, outside the published tree."""
+    return out.with_name(out.name + RECEIPT_SUFFIX)
+
+
+def report_path(out: Path) -> Path:
+    """Where the build writes its report, which names the receipt by its SHA-256: next to OUT, outside it."""
+    return out.with_name(out.name + REPORT_SUFFIX)
+
+
+def report_text(report: dict) -> str:
+    """The build's report as build writes and prints it."""
+    return json.dumps(report, indent=2, sort_keys=True, ensure_ascii=False) + "\n"
+
+
+def foreign_graph(head: str | None, graph: Graph) -> str | None:
+    """Why the graph is known not to be the checkout's own: its producer is another commit than the checkout's HEAD.
+    None when it is the checkout's own, or when the checkout has no commit to compare it with."""
+    if head is None or head == graph.atlas_commit:
+        return None
+    return f"the graph is of {graph.atlas_commit[:12]}, not of this checkout's HEAD {head[:12]}"
+
+
+def digest_of(value) -> str:
+    """The SHA-256 of a JSON value, written canonically."""
+    return hashlib.sha256(json.dumps(value, sort_keys=True, ensure_ascii=False).encode()).hexdigest()
+
+
+def plan_digest(routes: dict[str, Owner]) -> str:
+    """The SHA-256 of a plan's index routes, each with its owner."""
+    return digest_of(sorted([route, owner.kind, owner.title, list(owner.modules)] for route, owner in routes.items()))
+
+
+def entries_digest(entries: dict[str, tuple[str, str, str]]) -> str:
+    """The SHA-256 of the record folder's entries, each its path, mode, type and object id."""
+    return digest_of(sorted([path, *identity] for path, identity in entries.items()))
+
+
+def file_digest(path: Path) -> str | None:
+    try:
+        return hashlib.sha256(path.read_bytes()).hexdigest()
+    except OSError:
+        return None
+
+
+def notice_fields(notice: Notice) -> dict:
+    return {"index": notice.index, "path": route_path(notice.index), "kind": notice.kind,
+            "automatic": notice.automatic, "target": notice.target, "title": notice.title, "reason": notice.reason}
+
+
+def receipt_inputs(graph: Graph, graph_dir: Path, site_commit: str | None, taxonomy: bytes,
+                   hosted_modules: Iterable[str], record_entries: dict[str, tuple[str, str, str]], head: str | None,
+                   base: str | None, offline: bool) -> dict:
+    """What a build's notices are bound to: the checkout's head, the pull request's base, whether it is an offline
+    replay, the site's commit, the graph (producer, pin and the digests of the files the build reads), the taxonomy,
+    this script, the modules with a page and the record's entries. The check finds the same values or refuses the
+    receipt."""
+    hosted = sorted(set(hosted_modules))
+    return {"head": head, "base": base, "offline_replay": offline, "site_commit": site_commit,
+            "graph_producer": graph.atlas_commit, "graph_mathlib_rev": graph.rev,
+            "graph_stats_sha256": file_digest(graph_dir / "stats.json"),
+            "graph_nodes_sha256": file_digest(graph_dir / "nodes.jsonl.gz"),
+            "taxonomy_sha256": hashlib.sha256(taxonomy).hexdigest(),
+            "planner_sha256": hashlib.sha256(Path(__file__).read_bytes()).hexdigest(),
+            "hosted_modules": len(hosted), "hosted_modules_sha256": module_digest(hosted),
+            "record_entries_sha256": entries_digest(record_entries)}
+
+
+def notice_receipt(moves: MoveRecord, inputs: dict, live: Admission, notices: dict[str, Notice]) -> dict:
+    """The receipt of a build's notices, written outside OUT (receipt_path): its inputs, every row with its state and,
+    for a verified row, its witness's position on main's chain, the live plan's reservations, the count of its index
+    routes and the SHA-256 of those routes with their owners (plan_digest), and each notice with the SHA-256 of its
+    page. The check holds OUT to it, whatever it can read again of the record's history: this is the build's own
+    intent, not a verdict kept across builds."""
+    rows = []
+    for verdict in moves.verdicts:
+        row = verdict.row
+        position = moves.at(row.existed_at) if verdict.honoured else None
+        rows.append({"path": row.path, "number": row.number, "index": row.index, "existed_at": row.existed_at,
+                     "kind": row.kind, "title": row.title, "modules": list(row.modules), "to": row.to,
+                     "state": verdict.state, "witness_position": position})
+    return {"schema": RECEIPT_SCHEMA, "inputs": inputs, "rows": rows,
+            "reservations": {"strong": sorted(live.reserved - live.admitted), "weak": sorted(live.admitted),
+                             "turned_away": sorted(live.turned_away)},
+            "plan": {"index_routes": len(live.routes), "routes_sha256": plan_digest(live.routes)},
+            "notices": [{**notice_fields(notice), "sha256": hashlib.sha256(notice_bytes(notice)).hexdigest()}
+                        for _, notice in sorted(notices.items())]}
+
+
+def notice_bytes(notice: Notice) -> bytes:
+    """The bytes of the notice page build writes at ``notice``'s route."""
+    return notice_page(notice).encode("utf-8")
+
+
+def receipt_shape(data) -> str | None:
+    """Why ``data`` is no receipt of RECEIPT_SCHEMA, checked before anything in it is used or any path it names is
+    read: its fields and their types; each row's identity (a fragment path of the record and a line number), unique,
+    its content (row_problem) and its state, with a witness position for a verified row alone; the reservations'
+    routes; and each notice's route, path, kind, target and digest."""
+    fields = {"schema", "inputs", "rows", "reservations", "plan", "notices"}
+    if not isinstance(data, dict) or data.get("schema") != RECEIPT_SCHEMA or set(data) != fields:
+        return f"not a receipt of schema {RECEIPT_SCHEMA}"
+    if not (isinstance(data["inputs"], dict) and isinstance(data["rows"], list) and isinstance(data["notices"], list)
+            and isinstance(data["reservations"], dict) and isinstance(data["plan"], dict)):
+        return "its inputs, rows, reservations, plan or notices are of the wrong type"
+    seen: set[tuple[str, int]] = set()
+    for n, item in enumerate(data["rows"], 1):
+        if not isinstance(item, dict) or set(item) != {*ROW_FIELDS, "path", "number", "state", "witness_position"}:
+            return f"its row {n} is not a row of a receipt"
+        path, number, position = item["path"], item["number"], item["witness_position"]
+        name = path[len(MOVES) + 1:] if isinstance(path, str) and path.startswith(f"{MOVES}/") else ""
+        if not name or "/" in name or name_problem(name) is not None:
+            return f"its row {n}: {path!r} is no fragment of the record"
+        if not isinstance(number, int) or isinstance(number, bool) or number < 1:
+            return f"its row {n}: {number!r} is no line number"
+        if (path, number) in seen:
+            return f"its row {n}: {path}:{number} is listed twice"
+        seen.add((path, number))
+        if problem := row_problem({key: item[key] for key in ROW_FIELDS}):
+            return f"its row {n}: {problem}"
+        if item["state"] not in STATES:
+            return f"its row {n}: {item['state']!r} is no state of a row"
+        positioned = isinstance(position, int) and not isinstance(position, bool) and position >= 0
+        if positioned != (item["state"] == "verified") or (position is not None and not positioned):
+            return f"its row {n}: {position!r} is no witness position for a {item['state']} row"
+    if set(data["reservations"]) != {"strong", "weak", "turned_away"} or not all(
+            isinstance(routes, list) and all(route_problem(route) is None for route in routes)
+            for routes in data["reservations"].values()):
+        return "its reservations are not lists of routes"
+    plan = data["plan"]
+    if (set(plan) != {"index_routes", "routes_sha256"} or not isinstance(plan["index_routes"], int)
+            or not isinstance(plan["routes_sha256"], str) or not SHA256.fullmatch(plan["routes_sha256"])):
+        return "its plan is not an index route count and a SHA-256"
+    indices: set[str] = set()
+    for n, item in enumerate(data["notices"], 1):
+        keys = {"index", "path", "kind", "automatic", "target", "title", "reason", "sha256"}
+        if not isinstance(item, dict) or set(item) != keys:
+            return f"its notice {n} is not a notice of a receipt"
+        if route_problem(item["index"]) or item["index"] in indices or item["path"] != route_path(item["index"]):
+            return f"its notice {n}: {item['index']!r} is no route of its own, or not at its path"
+        indices.add(item["index"])
+        target = item["target"]
+        routed = isinstance(target, str) and target.startswith(f"{SECTION}/") and target.endswith("/index.html") and (
+            route_problem(route_of(target)) is None and route_path(route_of(target)) == target)
+        moduled = isinstance(target, str) and target.endswith(".html") and bool(MODULE_NAME.fullmatch(
+            "Mathlib." + target[len(SECTION) + 1:-len(".html")])) and module_path(
+            "Mathlib." + target[len(SECTION) + 1:-len(".html")]) == target
+        if (item["kind"] not in ("topic", "group") or not isinstance(item["automatic"], bool) or not (routed or moduled)
+                or not isinstance(item["title"], str) or not isinstance(item["reason"], str)
+                or not isinstance(item["sha256"], str) or not SHA256.fullmatch(item["sha256"])):
+            return f"its notice {n} at {item['index'] or 'the root'}: a field is of the wrong kind or type"
+    return None
+
+
+def receipt_verdicts(data: dict) -> tuple[list[Verdict], dict[str, int]]:
+    """The rows of a receipt as verdicts, each in its state, and the witness positions of its verified rows."""
+    verdicts, positions = [], {}
+    for item in data["rows"]:
+        row = MoveRow(item["path"], item["number"], item["index"], item["existed_at"], item["kind"], item["title"],
+                      tuple(item["modules"]), item["to"])
+        state = item["state"]
+        verdicts.append(Verdict(row, honoured=state == "verified", stored=state == "stored",
+                                unresolved=state == "unresolved"))
+        if state == "verified" and isinstance(item.get("witness_position"), int):
+            positions[row.existed_at] = item["witness_position"]
+    return verdicts, positions
+
+
+def build_collision(out: Path) -> str | None:
+    """Why a build cannot put OUT in place with the receipt and the report next to it: OUT is there, or a directory is
+    at the receipt's or the report's path. A file or a link there, an earlier build's, stays as it is until a build
+    succeeds, which then replaces it (the link itself, not its target)."""
+    if out.exists() or out.is_symlink():
+        return f"{out} exists"
+    for sidecar in (receipt_path(out), report_path(out)):
+        if sidecar.is_dir() and not sidecar.is_symlink():
+            return f"{sidecar} is a directory, which the build's own file cannot replace"
+    return None
+
+
 def build(site: Path, graph_dir: Path, out: Path, mkdocs: list[str], keep: set[str] | None = None,
-          record: Path | None = None, pull_request: str | None = None) -> dict:
-    if out.exists():
-        raise SystemExit(f"{out} exists")
+          record: Path | None = None, pull_request: str | None = None, offline: bool = False) -> dict:
+    """Write OUT, and the receipt and the report next to it, only once the build has succeeded: they are written under a
+    temporary name beside OUT, then put in place each in one rename, OUT first and the report, which names the receipt,
+    last. A build that refuses its inputs or fails before then writes no OUT and leaves a receipt or report already next
+    to it as it was, so an earlier build's is never taken for this one's."""
+    if problem := build_collision(out):
+        raise SystemExit(problem)
+    staged = out.with_name(f".{out.name}.{os.urandom(8).hex()}.partial")
+    try:
+        report = write_build(site, graph_dir, staged, mkdocs, keep, record, pull_request, offline)
+        if problem := build_collision(out):
+            raise SystemExit(problem)
+        staged.rename(out)
+        for sidecar in (receipt_path, report_path):
+            os.replace(sidecar(staged), sidecar(out))
+        return report
+    finally:
+        for sidecar in (receipt_path(staged), report_path(staged)):
+            if sidecar.exists() or sidecar.is_symlink():
+                sidecar.unlink()
+        if staged.exists():
+            shutil.rmtree(staged)
+
+
+def write_build(site: Path, graph_dir: Path, out: Path, mkdocs: list[str], keep: set[str] | None = None,
+                record: Path | None = None, pull_request: str | None = None, offline: bool = False) -> dict:
+    """The build at a path of its own, which build puts in place once this returns."""
     graph = load_graph(graph_dir)
     info = read_site(site)
     if info.commit != graph.atlas_commit:
         raise SystemExit(f"the site is ATLAS {info.commit or 'of an unknown revision'}, the Mathlib layer is ATLAS "
                          f"{graph.atlas_commit}")
+    foreign = foreign_graph(checkout_head(RECORD_ROOT if record is None else record), graph)
+    if foreign and not offline:
+        raise SystemExit(f"{foreign}: build and check a site on its own commit's graph, or compare older artifacts "
+                         "with --offline-replay, outside CI, which certifies nothing")
     if any(path.startswith(f"{SECTION}/") for path in info.pages):
         raise SystemExit(f"the site already has a {SECTION}/ folder")
     if keep is None:
@@ -2431,14 +2864,16 @@ def build(site: Path, graph_dir: Path, out: Path, mkdocs: list[str], keep: set[s
         if unknown:
             raise SystemExit(f"{len(unknown)} declarations to keep are not Mathlib nodes, such as {unknown[:3]}")
         hosted = {graph.index[name] for name in keep}
-    taxonomy = json.loads(TAXONOMY.read_text(encoding="utf-8"))
+    taxonomy_bytes = TAXONOMY.read_bytes()
+    taxonomy = json.loads(taxonomy_bytes)
     _, descriptions, _, _ = taxonomy_tree(taxonomy)
     # The record of moved index pages (``record``'s scripts/mathlib-moves.d, this checkout's by default), judged on this
-    # graph, as a pull request's check judges it when ``pull_request`` names its base: its honoured routes stay
-    # reserved.
-    moves = MoveRecord(graph.module, record, pull_request, strict=pull_request is not None,
+    # graph, as a pull request's check judges it when ``pull_request`` names its base: its verified routes stay
+    # reserved, and the weak reservations of its stored and unresolved rows are admitted only where they move no page.
+    moves = MoveRecord(graph.module, record, pull_request, strict=None if pull_request is not None else False,
                        producer=graph.atlas_commit, pin=graph.rev)
-    plan = plan_pages(graph, hosted, taxonomy, reserved=moves.reserved)
+    live = live_plan(moves.verdicts, graph, hosted, taxonomy)
+    plan = live.plan
     ctx = Context(graph, info, plan, hosted, scan_credits(site, info, graph), {})
     ctx.atlas_topics = atlas_topic_pages(info, plan)
     with tempfile.TemporaryDirectory() as work:
@@ -2453,12 +2888,12 @@ def build(site: Path, graph_dir: Path, out: Path, mkdocs: list[str], keep: set[s
         target.parent.mkdir(parents=True, exist_ok=True)
         target.write_text(chrome[page.path].replace(SLOT, body), encoding="utf-8")
     (out / STYLESHEET_PATH).write_bytes(STYLESHEET.read_bytes())
-    # A notice at each recorded route no page holds, out of the navigation, the search index and the counts.
-    notices, notice_warnings = resolve_notices(moves, plan)
+    # A notice at each verified route no page holds, out of the navigation, the search index and the counts.
+    notices, notice_warnings = resolve_notices(moves, live.routes, set(plan.members))
     for notice in notices.values():
         target = out / route_path(notice.index)
         target.parent.mkdir(parents=True, exist_ok=True)
-        target.write_text(notice_page(notice), encoding="utf-8")
+        target.write_bytes(notice_bytes(notice))
     index = json.loads((out / SEARCH_INDEX).read_text(encoding="utf-8"))
     index["docs"].extend(search)
     (out / SEARCH_INDEX).write_text(
@@ -2470,20 +2905,30 @@ def build(site: Path, graph_dir: Path, out: Path, mkdocs: list[str], keep: set[s
         if enriched != source:
             (out / path).write_text(enriched, encoding="utf-8")
             enricher.report["ATLAS pages changed"] += 1
-    return {
+    # The receipt of the notices, bound to the inputs, outside OUT: check holds OUT to it.
+    inputs = receipt_inputs(graph, graph_dir, info.commit, taxonomy_bytes, plan.members, moves.head_tree.entries,
+                            checkout_head(moves.checkout), pull_request, offline)
+    text = (json.dumps(notice_receipt(moves, inputs, live, notices), indent=1, sort_keys=True, ensure_ascii=False)
+            + "\n").encode()
+    receipt_path(out).write_bytes(text)
+    report = {
         "atlas_commit": graph.atlas_commit,
         "mathlib_rev": graph.rev,
         "declarations": len(hosted),
         "modules": len(plan.members),
         "mathlib_pages": len(plan.pages),
         "mathlib_notices": len(notices),
-        "moves": {**moves.receipt(notices, notice_warnings, owners(plan)), **record_identity(moves, graph)},
+        "moves": {**moves.receipt(notices, live.warnings + notice_warnings, live.routes, live),
+                  **record_identity(moves, graph, offline), "notice_receipt_sha256": hashlib.sha256(text).hexdigest()},
         "credited_declarations": len(ctx.credits),
         "bridge_names_not_in_the_site": sum(1 for name in graph.bridge if name not in info.by_lean),
         "catalog_articles_not_published": info.unpublished,
         "links": dict(sorted(enricher.report.items())),
         "problems": enricher.problems,
     }
+    # The report, next to OUT as well: it names the receipt by its SHA-256, which the check requires.
+    report_path(out).write_text(report_text(report), encoding="utf-8")
+    return report
 
 
 # ---------------------------------------------------------------------------------------------------------------
@@ -2521,11 +2966,21 @@ def restore(page: str, path: str, graph: Graph) -> str:
 
 
 def check(site: Path, graph_dir: Path, out: Path, record: Path | None = None, pull_request: str | None = None,
-          advice: list[str] | None = None) -> list[str]:
+          advice: list[str] | None = None, notes: list[str] | None = None, offline: bool = False,
+          same_run: bool = False, receipt: Path | None = None, report: Path | None = None) -> list[str]:
+    """What is wrong with OUT, the site that build wrote from SITE and the graph, its notices held to the build's
+    receipt (``receipt``, by default next to OUT), which must be the one the build's report (``report``, by default
+    next to OUT) names; ``advice`` gets the record's advice on a pull request, and ``notes`` its warnings, which fail
+    nothing. The graph must be the checkout's own unless ``offline``, an offline replay, which certifies nothing; with
+    ``same_run``, as in CI, or on a pull request (``pull_request``, its base), even a checkout with no commit fails."""
     graph = load_graph(graph_dir)
     resolver = Resolver(out)
-    expected = Expected(out, read_site(site), graph)
+    info = read_site(site)
+    expected = Expected(out, info, graph)
     errors: list[str] = []
+    if info.commit != graph.atlas_commit:
+        errors.append(f"the site is ATLAS {info.commit or 'of an unknown revision'}, the Mathlib layer is ATLAS "
+                      f"{graph.atlas_commit}")
     before = {p.relative_to(site).as_posix() for p in site.rglob("*") if p.is_file()}
     after = {p.relative_to(out).as_posix() for p in out.rglob("*") if p.is_file()}
     errors += [f"{path}: missing from the built site" for path in sorted(before - after)]
@@ -2580,38 +3035,68 @@ def check(site: Path, graph_dir: Path, out: Path, record: Path | None = None, pu
             page = (out / path).read_text(encoding="utf-8")
             errors += [error for m in REFERENCE.finditer(page) if (error := resolver.check(path, m.group()))]
             errors += expected.page(path, page)
-    return errors + check_notices(out, graph, after - before, record, pull_request, advice)
+    return errors + check_notices(out, graph, graph_dir, info, after - before, record, pull_request, advice, notes,
+                                  offline, same_run, receipt, report)
 
 
-def check_notices(out: Path, graph: Graph, added: set[str], record: Path | None, pull_request: str | None,
-                  advice: list[str] | None) -> list[str]:
-    """The notices both ways, from the record judged again: each honoured route that no page holds has its notice,
-    exactly as its row gives it, no other file is a notice, and each notice's link, refresh, canonical and script name
-    one address; no notice is in the search index. On a pull request (``pull_request``, its base), the graph is this
-    run's own artifact, its producer the checkout's HEAD, the pull request's new rows must pass, and the record must be
-    established: what is unresolved is reported on lines of its own (NOT_CERTIFIED); ``advice`` gets what the base's
-    and the head's plans show."""
-    moves = MoveRecord(graph.module, record, pull_request, strict=pull_request is not None,
+def check_notices(out: Path, graph: Graph, graph_dir: Path, info: Site, added: set[str], record: Path | None,
+                  pull_request: str | None, advice: list[str] | None, notes: list[str] | None = None,
+                  offline: bool = False, same_run: bool = False, receipt: Path | None = None,
+                  report: Path | None = None) -> list[str]:
+    """The notices of OUT held to the build's receipt, exactly, in every mode. The receipt must be the one the build's
+    report names by its SHA-256, and the report and the receipt must say the same of what the build decided
+    (verify_report); the receipt must be of this build's inputs, well formed and consistent (verify_receipt); each
+    notice it lists is in OUT byte for byte, no other file is a notice, no notice is in the search index, and each
+    notice's link, refresh, canonical and script name one address. None of that reads the record's history.
+
+    The receipt's rows are then reconciled with the record as this check reads it (reconcile). A definite contradiction,
+    one that no change of evidence explains (a row this check judges from complete evidence that the receipt omits,
+    lists in another state or reads otherwise, or a row the receipt lists that the record, read in full, does not
+    have), fails in every mode. A difference that a change of evidence explains, what the build or this check could not
+    read, is a warning on main and on a pull request that does not change the record, in ``notes``, and on one that
+    changes it, or whose change cannot be told, a line of its own (NOT_CERTIFIED), as is any of its record left
+    unresolved; its new rows must pass. The graph must be the checkout's HEAD's unless ``offline``; on a pull request,
+    or with ``same_run``, a checkout with no commit fails too. ``advice`` gets what the base's and the head's plans
+    show."""
+    notes = [] if notes is None else notes
+    moves = MoveRecord(graph.module, record, pull_request, strict=None if pull_request is not None else False,
                        producer=graph.atlas_commit, pin=graph.rev)
     errors = list(moves.errors)
-    if pull_request is not None:
+    head = checkout_head(moves.checkout)
+    foreign = foreign_graph(head, graph)
+    if offline:
+        compared = foreign or "the graph is taken as another commit's"
+        notes.append(f"offline replay: {compared}: this check compares other inputs and certifies nothing")
+    elif foreign:
+        errors.append(f"{foreign}: a site is checked on its own commit's graph; an offline replay (--offline-replay, "
+                      "outside CI) compares other inputs and certifies nothing")
+    elif head is None and (pull_request is not None or same_run):
+        errors.append(f"the checkout has no commit: whether the graph, of {graph.atlas_commit[:12]}, is its own cannot "
+                      "be told, and a pull request's site, and a CI run's, is checked on its own run's graph")
+    elif head is None:
+        notes.append("moved index pages: the checkout has no commit: whether the graph is its own is not checked")
+    notes += [f"moved index pages: {warning}" for warning in moves.warnings]
+    strict = pull_request is not None and moves.strict
+    if strict:
         # What cannot be established is neither a pass nor a refusal (main gives such lines alone UNRESOLVED).
         errors += [f"{NOT_CERTIFIED}{'prior record unresolved' if prior else 'unresolved'}: {reason}"
                    for prior, reason in moves.unresolved]
-        head = git_run(moves.checkout, "rev-parse", "--verify", "--quiet", "HEAD^{commit}").stdout.decode().strip()
-        if head != graph.atlas_commit:
-            errors.append(f"the graph is of {graph.atlas_commit[:12]}, not of this checkout's HEAD {head[:12] or '?'}: "
-                          "a pull request's rows are judged on its own run's graph")
+    elif pull_request is not None and moves.warnings:
+        notes.append(f"moved index pages: the pull request does not change {MOVES}: main's rows are judged as on main, "
+                     "and what they get wrong or leave unresolved is a warning")
     if advice is not None:
         advice += moves.advice(f"python scripts/build_mathlib_pages.py moves --base {pull_request} --graph GRAPH")
-    expected: dict[str, str] = {}
-    if any(verdict.honoured for verdict in moves.verdicts):
-        # The plan of the build that wrote OUT: its pages depend on which modules have hosted declarations alone.
-        hosted_modules = {module for module in set(graph.module) if (out / module_path(module)).is_file()}
-        hosted = {i for i, module in enumerate(graph.module) if module in hosted_modules}
-        plan = plan_pages(graph, hosted, json.loads(TAXONOMY.read_text(encoding="utf-8")), reserved=moves.reserved)
-        notices, _ = resolve_notices(moves, plan)
-        expected = {route_path(notice.index): notice_page(notice) for notice in notices.values()}
+    hosted_modules = {module for module in set(graph.module) if (out / module_path(module)).is_file()}
+    hosted = {i for i, module in enumerate(graph.module) if module in hosted_modules}
+    taxonomy_bytes = TAXONOMY.read_bytes()
+    taxonomy = json.loads(taxonomy_bytes)
+    inputs = receipt_inputs(graph, graph_dir, info.commit, taxonomy_bytes, hosted_modules, moves.head_tree.entries,
+                            head, pull_request, offline)
+    expected, problems, data, raw = verify_receipt(receipt or receipt_path(out), out, graph, hosted, hosted_modules,
+                                                   taxonomy, inputs)
+    errors += problems
+    errors += verify_report(report or report_path(out), raw, data)
+    # OUT against the build's notices, byte for byte, whatever this check can read again.
     found = set()
     for path in sorted(added):
         if path.startswith(f"{SECTION}/") and path.endswith(".html"):
@@ -2619,18 +3104,217 @@ def check_notices(out: Path, graph: Graph, added: set[str], record: Path | None,
             if NOTICE in page:
                 found.add(path)
                 if path not in expected:
-                    errors.append(f"{path}: a notice that no honoured row of the record leaves there")
+                    errors.append(f"{path}: a notice that the build's receipt does not list")
                 errors += notice_problems(path, page)
     for path, page in sorted(expected.items()):
         if path not in added:
-            errors.append(f"{path}: missing, the notice of its honoured row")
-        elif (out / path).read_text(encoding="utf-8") != page:
-            errors.append(f"{path}: not the notice its honoured row gives")
+            errors.append(f"{path}: missing, a notice of the build's receipt")
+        elif (out / path).read_bytes() != page:
+            errors.append(f"{path}: not the notice of the build's receipt, byte for byte")
     if found and (out / SEARCH_INDEX).is_file():
         docs = json.loads((out / SEARCH_INDEX).read_text(encoding="utf-8")).get("docs", [])
         errors += [f"{SEARCH_INDEX}: {doc['location']} is a notice, which stays out of search" for doc in docs
                    if str(doc.get("location", "")).split("#")[0] in found]
+    # The receipt's rows against the record as this check reads it.
+    if data is not None:
+        definite, variance = reconcile(data, moves, graph, hosted, hosted_modules, taxonomy)
+        errors += [f"the build's receipt contradicts the record as this check reads it: {line}" for line in definite]
+        if variance:
+            message = ("judged again on what this check can read, the record differs from the build's receipt in ways "
+                       f"that a change of evidence explains: {'; '.join(variance)}; the site is held to the receipt")
+            if strict:
+                errors.append(f"{NOT_CERTIFIED}unresolved: {message}")
+            else:
+                notes.append(f"moved index pages: {message}")
     return errors
+
+
+def row_fields(row: MoveRow) -> dict:
+    return {"index": row.index, "existed_at": row.existed_at, "kind": row.kind, "title": row.title,
+            "modules": list(row.modules), "to": row.to}
+
+
+def reconcile(data: dict, moves: MoveRecord, graph: Graph, hosted: set[int], hosted_modules: set[str],
+              taxonomy: dict) -> tuple[list[str], list[str]]:
+    """The receipt's rows, ``data``'s, reconciled with the rows of the record as this check reads and judges it
+    (``moves``), by identity (fragment path and line): the definite contradictions, which no change of evidence
+    explains, and the differences that one does. A row this check judges conclusively, in any state but unresolved,
+    must be in the receipt, with the same content and state and, verified, the same witness position on main's chain;
+    a row the receipt lists that this check does not see is definite when this check read the whole record and the
+    receipt judged it, as the build then read the same bytes. Where either side is unresolved, what it could not read
+    explains the difference: a fragment edited after its introduction is read at its introduction with main's history
+    and as it is without. When the rows agree, the notices this check's own judgement gives on its own live plan must
+    be the receipt's."""
+    complete = not moves.unresolved
+    theirs = {(item["path"], item["number"]): item for item in data["rows"]}
+    ours = {(verdict.row.path, verdict.row.number): verdict for verdict in moves.verdicts}
+    definite: list[str] = []
+    variance: list[str] = []
+    for key in sorted(set(theirs) | set(ours), key=lambda key: (os.fsencode(key[0]), key[1])):
+        where, item, verdict = f"{key[0]}:{key[1]}", theirs.get(key), ours.get(key)
+        if item is None:
+            (variance if verdict.unresolved else definite).append(
+                f"{where}, {verdict.state} here, is not in the build's receipt")
+            continue
+        if verdict is None:
+            (definite if complete and item["state"] != "unresolved" else variance).append(
+                f"{where}, {item['state']} in the build's receipt, is no row of the record as read here")
+            continue
+        unresolved = item["state"] == "unresolved" or verdict.unresolved
+        if {name: item[name] for name in ROW_FIELDS} != row_fields(verdict.row):
+            (variance if unresolved else definite).append(f"{where} reads otherwise in the build's receipt than here")
+        elif item["state"] != verdict.state:
+            (variance if unresolved else definite).append(
+                f"{where} is {item['state']} in the build's receipt and {verdict.state} here")
+        elif verdict.honoured and moves.at(verdict.row.existed_at) not in (None, item["witness_position"]):
+            definite.append(f"{where}: its witness is at position {item['witness_position']} of main's chain in the "
+                            f"build's receipt and at {moves.at(verdict.row.existed_at)} here")
+    if not definite and not variance:
+        mine = live_plan(moves.verdicts, graph, hosted, taxonomy)
+        notices, _ = resolve_notices(moves, mine.routes, hosted_modules)
+        if [notice_fields(notice) for _, notice in sorted(notices.items())] != [
+                {key: value for key, value in item.items() if key != "sha256"} for item in data["notices"]]:
+            (definite if complete else variance).append("its notices are not the ones this check's rows give")
+    return definite, variance
+
+
+def report_decisions(report: dict) -> dict:
+    """What the build's report says the build decided, in the form receipt_decisions gives a receipt's: how many
+    notices it counts and lists, how many rows it lists, each row by fragment and line with its route, target and
+    state, each notice by route with its path, kind (automatic or plain), target and reason, the reservations, the
+    number of modules with a page and the graph's Mathlib pin."""
+    moves = report["moves"]
+    kinds = {"automatic": True, "plain": False}
+    return {"notices counted": report["mathlib_notices"], "notices listed": len(moves["notices"]),
+            "rows listed": len(moves["rows"]), "modules with a page": report["modules"],
+            "Mathlib pin": report["mathlib_rev"],
+            "rows": {row["row"]: (row["index"], row["to"], row["verdict"]) for row in moves["rows"]},
+            "notices": {notice["index"]: (notice["path"], kinds[notice["notice"]], notice["to"], notice["reason"])
+                        for notice in moves["notices"]},
+            "reservations": {kind: sorted(moves["reservations"][kind]) for kind in ("strong", "weak", "turned_away")}}
+
+
+def receipt_decisions(data: dict) -> dict:
+    """What a receipt says the build decided, in the form report_decisions gives the report's."""
+    return {"notices counted": len(data["notices"]), "notices listed": len(data["notices"]),
+            "rows listed": len(data["rows"]), "modules with a page": data["inputs"].get("hosted_modules"),
+            "Mathlib pin": data["inputs"].get("graph_mathlib_rev"),
+            "rows": {f"{item['path']}:{item['number']}": (item["index"], item["to"], item["state"])
+                     for item in data["rows"]},
+            "notices": {item["index"]: (item["path"], item["automatic"], item["target"], item["reason"])
+                        for item in data["notices"]},
+            "reservations": {kind: sorted(data["reservations"][kind]) for kind in ("strong", "weak", "turned_away")}}
+
+
+def decision_differences(report: dict, data: dict) -> list[str]:
+    """Where the build's report and its receipt, two accounts of one build, say different things it decided
+    (report_decisions, receipt_decisions): no history is read, and no change of evidence explains a difference."""
+    ours, theirs = report_decisions(report), receipt_decisions(data)
+    lines = [f"{name}: {ours[name]!r} in the report, {theirs[name]!r} in the receipt"
+             for name in ("notices counted", "notices listed", "rows listed", "modules with a page", "Mathlib pin")
+             if ours[name] != theirs[name]]
+
+    def told(value: tuple | None, names: tuple[str, ...]) -> str:
+        return "absent" if value is None else ", ".join(f"{name} {item!r}" for name, item in zip(names, value))
+
+    shapes = {"row": ("route", "target", "state"), "notice": ("path", "automatic", "target", "reason")}
+    for kind, names in shapes.items():
+        a, b = ours[f"{kind}s"], theirs[f"{kind}s"]
+        lines += [f"the {kind} {key or 'at the root'}: {told(a.get(key), names)} in the report, "
+                  f"{told(b.get(key), names)} in the receipt"
+                  for key in sorted(set(a) | set(b), key=str) if a.get(key) != b.get(key)]
+    lines += [f"the {kind} reservations: {ours['reservations'][kind]} in the report, "
+              f"{theirs['reservations'][kind]} in the receipt" for kind in ("strong", "weak", "turned_away")
+              if ours["reservations"][kind] != theirs["reservations"][kind]]
+    return lines
+
+
+def verify_report(path: Path, receipt: bytes | None, data: dict | None) -> list[str]:
+    """Whether the receipt read, ``receipt``'s bytes, is the one the build's report at ``path`` names by its SHA-256,
+    the report is of the receipt's head, base and graph, and the two say the same of what the build decided
+    (decision_differences): the report is the build's own account of its notices, kept apart from the receipt (next to
+    OUT, or wherever build --report put a copy), and two accounts of one build that disagree fail in every mode,
+    whatever this check can read of the record's history."""
+    try:
+        report = json.loads(path.read_text(encoding="utf-8"))
+        named, moves = report["moves"]["notice_receipt_sha256"], report["moves"]
+    except (OSError, ValueError, KeyError, TypeError) as error:
+        return [f"{path}: the build's report, which names the receipt of its notices by its SHA-256, cannot be read "
+                f"({error!r}): build writes it next to OUT, and check --report takes another copy of it"]
+    if receipt is None:
+        return []
+    errors = []
+    found = hashlib.sha256(receipt).hexdigest()
+    if named != found:
+        errors.append(f"{path}: the receipt of the notices is not the one the build's report names: its SHA-256 is "
+                      f"{found}, the report's {named!r}")
+    if data is not None:
+        given = data["inputs"]
+        for name, value in (("head", moves.get("head")), ("base", moves.get("base")),
+                            ("graph_producer", report.get("atlas_commit"))):
+            if given.get(name) != value:
+                errors.append(f"{path}: the build's report is of {name} {value!r}, its receipt of {given.get(name)!r}")
+        try:
+            differences = decision_differences(report, data)
+        except (KeyError, TypeError, AttributeError) as error:
+            errors.append(f"{path}: the build's report cannot be read as an account of what the build decided "
+                          f"({error!r})")
+        else:
+            errors += [f"{path}: the build's report and its receipt disagree, which no change of evidence explains: "
+                       f"{line}" for line in differences]
+    return errors
+
+
+def verify_receipt(path: Path, out: Path, graph: Graph, hosted: set[int], hosted_modules: set[str], taxonomy: dict,
+                   inputs: dict) -> tuple[dict[str, bytes], list[str], dict | None, bytes | None]:
+    """The notice pages OUT must hold, by site path, as bytes, from the build's receipt at ``path``; what is wrong with
+    the receipt; the receipt; and its bytes. It must be well formed (receipt_shape) before anything in it is used, and
+    of this build's inputs (``inputs``); and consistent: the live plan made again from its verified and weak rows
+    (live_plan) has its reservations and index routes, every index page of that plan is in OUT and no notice, and the
+    notices its verified rows give on that plan (resolve) are its notices, each page's SHA-256 its page's. Consistency
+    does not make its rows the build's admitted rows: reconcile holds them to the record. A receipt that cannot be read
+    gives no notice, and every notice in OUT is then refused."""
+    try:
+        raw = path.read_bytes()
+        data = json.loads(raw.decode("utf-8"))
+        problem = receipt_shape(data)
+        if problem:
+            raise ValueError(problem)
+    except (OSError, ValueError) as error:
+        return {}, [f"{path}: the build's receipt of its notices cannot be read ({error}): build and check run on one "
+                    "OUT, and the receipt the build writes next to it is what the check holds OUT to"], None, None
+    verdicts, positions = receipt_verdicts(data)
+    listed = [(item, Notice(item["index"], item["kind"], item["automatic"], item["target"], item["title"],
+                            item["reason"])) for item in data["notices"]]
+    errors = []
+    for name in sorted(set(inputs) | set(data["inputs"])):
+        if data["inputs"].get(name) != inputs.get(name):
+            errors.append(f"{path}: not this build's receipt: its {name} is {data['inputs'].get(name)!r}, here "
+                          f"{inputs.get(name)!r}")
+    live = live_plan(verdicts, graph, hosted, taxonomy)
+    reservations = {"strong": sorted(live.reserved - live.admitted), "weak": sorted(live.admitted),
+                    "turned_away": sorted(live.turned_away)}
+    if data["reservations"] != reservations:
+        errors.append(f"{path}: its reservations are not what its rows give: {data['reservations']} against "
+                      f"{reservations}")
+    if data["plan"] != {"index_routes": len(live.routes), "routes_sha256": plan_digest(live.routes)}:
+        errors.append(f"{path}: its live plan is not the one its rows give")
+    for route in sorted(live.routes):
+        page = out / route_path(route)
+        if not page.is_file() or NOTICE in page.read_text(encoding="utf-8"):
+            errors.append(f"{route_path(route)}: an index page of the live plan, missing or a notice")
+    given, _ = resolve(verdicts, positions.get, live.routes, hosted_modules)
+    if [notice_fields(notice) for _, notice in sorted(given.items())] != [notice_fields(n) for _, n in listed]:
+        errors.append(f"{path}: its notices are not the ones its verified rows give on its live plan")
+    expected = {}
+    for item, notice in listed:
+        page = notice_bytes(notice)
+        if hashlib.sha256(page).hexdigest() != item["sha256"]:
+            errors.append(f"{path}: the notice at {notice.index or 'the root'} is not the page it names")
+        if notice.index in live.routes:
+            errors.append(f"{route_path(notice.index)}: a notice where the live plan has a page")
+        expected[route_path(notice.index)] = page
+    return expected, errors, data, raw
 
 
 ROW_LINK = re.compile(r'<a class="bp-ref bp-ref-mathlib" href="([^"]*)">([^<]*)</a>')
@@ -2775,7 +3459,7 @@ def moves_command(args: argparse.Namespace) -> int:
         recorded = {v.row.index for v in record.verdicts if v.position is not None and v.position <= record.at(commit)}
     else:
         parent = history.tip
-        before = record.plan(record.snapshot(parent), record.reserved_at(record.at(parent)))
+        before = record.plan(record.snapshot(parent), record.reserved_on_main)
         after = record.plan(record.head, record.reserved)
         recorded = {verdict.row.index for verdict in record.verdicts}
     for plan in (before, after):
@@ -2804,18 +3488,20 @@ def moves_command(args: argparse.Namespace) -> int:
 
 def check_moves_command(args: argparse.Namespace) -> int:
     """The pull request's check of its new rows, run by their author on the head commit, whose tree alone is read: the
-    receipt a pull request that changes the record alone carries, as the workflow does not build it.
+    receipt a pull request that changes the record carries when its site build, whose Mathlib pages job judges the new
+    rows against the base, did not run.
 
     With --graph, a verification of record: the graph is node-bearing, its producer commit is read and is the head or a
     commit of main's first-parent chain, its Mathlib pin is the one that commit's manifest pins, and its universe
     inputs are the head's; the base is a strict ancestor of the head, the head adds at least one row, and this script
     is the head's own. The receipt names the full head and base, the new fragments by blob and row count, and the
     graph by its digests and its sorted modules' count and digest, for reviewers to compare with the pull request and
-    with the CI artifact. Main's rows are judged as on main: one that fails is a warning. Exit 0 when it certifies that
-    every new row passes; 1 when a new row is refused, the change has another error, or something established makes
-    certifying impossible; 4 when what the judgement needs cannot be established here (main's record or a row of it, a
-    reservation, a witness, the base, which fragments are new), which is neither a pass nor a refusal. With --modules,
-    the same judgement on a module list, which establishes no graph: advisory, exit 3."""
+    with the CI artifact. Main's rows are judged as on main: one that is refused or stored is a warning. Exit 0 when it
+    certifies that every new row is verified; 1 when a new row is refused, the change has another error, or something
+    established makes certifying impossible; 4 when what the judgement needs cannot be established here (main's record
+    or a row of it, a reservation, a witness, the base, which fragments are new, main's history down to PAGES_SINCE),
+    which is neither a pass nor a refusal. With --modules, the same judgement on a module list, which establishes no
+    graph: advisory, exit 3."""
     found = git_run(RECORD_ROOT, "rev-parse", "--verify", "--quiet", "HEAD^{commit}")
     if found.returncode != 0:
         print("error: the checkout has no commit to judge", file=sys.stderr)
@@ -2875,9 +3561,13 @@ def check_moves_command(args: argparse.Namespace) -> int:
         if not graph.modules:
             blocking.append("the graph has no node")
         if record.universe is None:
-            blocking.append(record.universe_problem or "the graph's universe is unknown")
+            # Unread for want of budget is unknown, never a refusal.
+            (unknown if history.exhausted else blocking).append(record.universe_problem or
+                                                                "the graph's universe is unknown")
         else:
-            made = history.commit(producer)
+            # The producer as run_universe established it: never looked up again, so that a budget spent since cannot
+            # make it look off main's chain.
+            made = record.producer_commit
             if made != head and history.chain_problem():
                 unknown.append(f"whether the graph's producer {producer[:12]} is on main's first-parent chain cannot "
                                f"be established ({history.chain_problem()})")
@@ -2895,8 +3585,8 @@ def check_moves_command(args: argparse.Namespace) -> int:
                 blocking.append(f"the graph's producer {producer[:12]} has other universe inputs than the head "
                                 f"({differences(record.universe, record.head.universe)}): the graph cannot stand for "
                                 "the head's plans")
-    live = record.plan(record.head, record.reserved)
-    live = live if isinstance(live, dict) else {}
+    admission = record.admission()
+    live = admission.routes
     notices, _ = record.notices(live, record.module_set)
     print("check-moves receipt: "
           + ("ADVISORY, NOT A VERIFICATION OF RECORD" if advisory else "verification of record"))
@@ -2905,7 +3595,7 @@ def check_moves_command(args: argparse.Namespace) -> int:
     if advisory:
         print(f"modules: {source}, sorted list sha256 {module_digest(modules)}: a list establishes no graph")
     else:
-        made = history.commit(producer) if producer else None
+        made = record.producer_commit
         where = ("the head" if made == head else f"main's first-parent chain, position {history.at(made)}"
                  if made and history.at(made) is not None else "unknown")
         print(f"graph: {graph.source}" + (f", a ZIP of sha256 {graph.zip_sha256}" if graph.zip_sha256 else
@@ -2926,12 +3616,12 @@ def check_moves_command(args: argparse.Namespace) -> int:
         print(f"  {path}: blob {blob_id(data, history.form)}, sha256 {hashlib.sha256(data).hexdigest()}, "
               f"{count(rows_by_file[path], 'row')}")
     for verdict in new:
-        state = (f"honoured, {verdict.how}" if verdict.honoured else f"{verdict.state} ({verdict.reason})")
+        state = verdict.state if verdict.honoured else f"{verdict.state} ({verdict.reason})"
         print(f"row {verdict.row.where}: {verdict.row.index} -> {verdict.row.to}: {state}; its route at the head "
               f"shows: {MoveRecord.notice_label(verdict.row.index, notices, live)}")
     for line in record.advice(f"python scripts/build_mathlib_pages.py moves --base {base} --graph GRAPH"):
         print(line)
-    for warning in record.warnings:
+    for warning in record.warnings + admission.warnings:
         print(f"warning: {warning}")
     for error in record.errors:
         print(f"error: {error}")
@@ -2971,12 +3661,16 @@ def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     commands = parser.add_subparsers(dest="command", required=True)
     b = commands.add_parser("build", help="write the site with its Mathlib pages")
-    b.add_argument("--report", type=Path, help="also write the build report (JSON) here")
+    b.add_argument("--report", type=Path, help="also write the build report (JSON) here; build writes it next to OUT")
     b.add_argument("--strict-links", action="store_true",
                    help="fail when a Mathlib source link does not match its title")
     b.add_argument("--mkdocs", default=f"{sys.executable} -m mkdocs", help="the MkDocs command")
     c = commands.add_parser("check", help="check a site that build wrote")
+    c.add_argument("--report", type=Path,
+                   help="the build's report, which names the receipt of OUT's notices (default: next to OUT)")
     for command in (b, c):
+        command.add_argument("--offline-replay", action="store_true",
+                             help="take a graph of another commit than the checkout's, outside CI: certifies nothing")
         command.add_argument("site", type=Path, help="the built site")
         command.add_argument("graph", type=Path, help="the mathlib-graph artifact of the same revision")
         command.add_argument("out", type=Path, help="the site with its Mathlib pages")
@@ -2999,9 +3693,14 @@ def main(argv: list[str] | None = None) -> int:
     if args.command == "check-moves":
         return check_moves_command(args)
     pull_request, problem = pull_request_base()
+    offline = args.offline_replay
+    if offline and os.environ.get("GITHUB_ACTIONS") == "true":
+        print("error: --offline-replay compares other inputs and certifies nothing: it is not for CI", file=sys.stderr)
+        return USAGE
     if args.command == "build":
-        report = build(args.site, args.graph, args.out, args.mkdocs.split(), pull_request=pull_request)
-        text = json.dumps(report, indent=2, sort_keys=True, ensure_ascii=False) + "\n"
+        report = build(args.site, args.graph, args.out, args.mkdocs.split(), pull_request=pull_request,
+                       offline=offline)
+        text = report_text(report)
         if args.report:
             args.report.write_text(text, encoding="utf-8")
         print(text, end="")
@@ -3012,10 +3711,17 @@ def main(argv: list[str] | None = None) -> int:
             print(f"warning: moved index pages: {warning}", file=sys.stderr)
         return 1 if args.strict_links and report["problems"] else 0
     advice: list[str] = []
-    errors = ([problem] if problem else []) + check(args.site, args.graph, args.out, pull_request=pull_request,
-                                                    advice=advice)
+    notes: list[str] = []
+    # A pull request whose base cannot be read cannot tell whether it changes the record: not certified, never
+    # unrelated.
+    unknown = [f"{NOT_CERTIFIED}unresolved: {problem}: whether the pull request changes {MOVES} cannot be told"
+               ] if problem else []
+    errors = unknown + check(args.site, args.graph, args.out, pull_request=pull_request, advice=advice, notes=notes,
+                             offline=offline, same_run=os.environ.get("GITHUB_ACTIONS") == "true", report=args.report)
     for line in advice:
         print(line)
+    for note in notes:
+        print(f"warning: {note}", file=sys.stderr)
     for error in errors[:200]:
         print(error, file=sys.stderr)
     if errors:
@@ -3023,6 +3729,9 @@ def main(argv: list[str] | None = None) -> int:
         # A pull request whose record alone is unresolved is neither passed nor refused.
         return UNRESOLVED if all(error.startswith(NOT_CERTIFIED) for error in errors) else REFUSED
     print("Every page of the site is unchanged apart from its Mathlib links and additions, and every link resolves.")
+    if offline:
+        print("offline replay: the graph need not be this checkout's own; this check certifies nothing (exit 3)")
+        return ADVISORY
     return 0
 
 

@@ -505,6 +505,16 @@ included, makes it a graph PR in full.
   not also review proofs.
 - **Leave what the tools own alone** ([What the tools
   own](docs/BLUEPRINT.md#what-the-tools-own)).
+- **No row is added yet to the record of moved Mathlib index pages:** as an
+  interim policy, until a required check verifies each row where it merges,
+  `scripts/mathlib-moves.d/` stays empty. Once it takes rows, a change of
+  `scripts/taxonomy.json` that moves a topic's or a group's index page of the
+  Mathlib pages adds its row in the same pull request, written with
+  `python scripts/build_mathlib_pages.py moves --base origin/main --graph
+  <mathlib-graph> --write <slug>`, and, when CI does not build the site,
+  carries in its text the receipt of `check-moves --base <base> --graph
+  <mathlib-graph>` for its exact head
+  ([Moved index pages](docs/mathlib-pages.md#moved-index-pages)).
 - **A code owner approves it** (`.github/CODEOWNERS`), except the wiki files
   the sync writes, as above, **and Codex reviews it:**
   a maintainer comments `@codex` in the PR conversation to request it

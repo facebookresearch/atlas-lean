@@ -310,6 +310,17 @@ move its annotation to the new subject's links file, which `autoform move` does
 not do. A move into a card inside the page's topic leaves the taxonomy as it is;
 record it in the PR's fragment of the move ledger instead ([Cards](#cards)).
 
+A change of `scripts/taxonomy.json` can also move an index page of the
+[Mathlib pages](#mathlib-pages), a topic's or a group's. Such a change adds the
+page's row to `scripts/mathlib-moves.d/` in the same PR, with `python
+scripts/build_mathlib_pages.py moves --base origin/main --graph <mathlib-graph>
+--write <slug>`, and, when CI does not build the site, carries in its text the
+receipt of `check-moves --base <base> --graph <mathlib-graph>` for its exact
+head ([Moved index pages](mathlib-pages.md#moved-index-pages)). Not yet,
+though: as an interim policy, until a required check verifies each row where it
+merges, no row is added, the record stays empty, and the old address of a moved
+index page gets no notice.
+
 #### Expanding a node
 
 1. Add the new pages beside the node and list them on the folder page. Move
@@ -479,6 +490,18 @@ python -m unittest scripts.test_build_mathlib_pages
 python scripts/build_mathlib_pages.py build site mathlib-graph site-full
 python scripts/build_mathlib_pages.py check site mathlib-graph site-full
 ```
+
+Both take a site and a layer of the checkout's own commit. To compare artifacts
+of another commit, CI's say, pass `--offline-replay` to both, outside CI: the
+check then certifies nothing and exits with status 3.
+
+Module pages never move, but a taxonomy change can move an index page. A row
+of `scripts/mathlib-moves.d/`, verified on the run's graph where it was
+introduced, keeps a notice at the old address; a row that cannot be verified
+there keeps none and never moves a live page
+([Moved index pages](mathlib-pages.md#moved-index-pages)). As an interim
+policy, the record stays empty until a required check verifies each row where it
+merges ([Moving a page](#moving-a-page)).
 
 ## Maintaining articles
 
