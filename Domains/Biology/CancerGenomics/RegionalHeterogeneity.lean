@@ -66,7 +66,9 @@ theorem ReadCount.likelihood_le (r : ReadCount) (p : unitInterval) :
     · exact binomPmf_le_binomPmf_of_le_div r.variant_le p.2.1 h le_rfl
     · exact binomPmf_le_binomPmf_of_div_le r.variant_le le_rfl h p.2.2
 
-/-- The one-sided 95% upper limit for the binomial success probability. -/
+/-- The exact one-sided 95% Clopper–Pearson upper limit: the largest frequency in `[0, 1]` at
+which a binomial count is at most `r.variant` with probability at least 5%. Its coverage is at
+least 95% by `clopperPearsonUpper_coverage` with error budget `1 / 10`. -/
 noncomputable def ReadCount.upper95 (r : ReadCount) : ℝ :=
   clopperPearsonUpper r.depth r.variant (1 / 10)
 
@@ -78,14 +80,8 @@ theorem ReadCount.le_upper95_iff (r : ReadCount) (p : unitInterval) :
     (by norm_num) (by norm_num) p.2]
   norm_num
 
-/-- Under binomial sampling the upper limit covers the true frequency with probability at least
-95%; discreteness does not in general give equality. -/
-theorem upper95_coverage (n : ℕ) (p : unitInterval) :
-    19 / 20 ≤ (binomial n p).real {x | (p : ℝ) ≤ clopperPearsonUpper n x (1 / 10)} := by
-  convert clopperPearsonUpper_coverage (n := n) (p := p) HasLaw.id
-    (α := 1 / 10) (by norm_num) (by norm_num) using 1 <;> norm_num
-
-/-- Qualitative status of an observation, separate from the continuous index. -/
+/-- The three possible calls on an observation are present, absent, and indeterminate. These
+qualitative labels do not enter the continuous index. -/
 inductive MutationCall where
   | present | absent | indeterminate
   deriving DecidableEq
@@ -139,7 +135,8 @@ noncomputable def Panel.distance (s : Panel g b) (i : Fin g) (j k : Fin b) : ℝ
 lemma Panel.distance_nonneg (s : Panel g b) (i : Fin g) (j k : Fin b) : 0 ≤ s.distance i j k :=
   le_min (abs_nonneg _) (le_min (abs_nonneg _) (abs_nonneg _))
 
-/-- The two mixed comparisons exchange places when the samples are interchanged. -/
+/-- The purity-adjusted distance for a gene is symmetric in the two samples: swapping `j` and
+`k` leaves the point–point comparison unchanged and exchanges the two mixed comparisons. -/
 theorem Panel.distance_comm (s : Panel g b) (i : Fin g) (j k : Fin b) :
     s.distance i j k = s.distance i k j := by
   unfold Panel.distance
@@ -155,8 +152,8 @@ is `g` times `b.choose 2`, i.e. `g b (b - 1) / 2`. -/
 noncomputable def Panel.heterogeneityIndex (s : Panel g b) : ℝ :=
   (∑ i, ∑ j, ∑ k ∈ Iio j, s.distance i j k) / (g * (b.choose 2 : ℝ))
 
-/-- The mean has a positive divisor: the panel has at least one gene and at least one distinct
-sample pair. -/
+/-- The divisor `g * b.choose 2` of the heterogeneity index is positive: there is at least one
+observed gene and at least one unordered pair of distinct samples. -/
 lemma Panel.normalizer_pos (s : Panel g b) : 0 < (g : ℝ) * (b.choose 2 : ℝ) := by
   obtain ⟨i, _⟩ := s.signal ⟨0, lt_of_lt_of_le (by decide : 0 < 2) s.two_samples⟩
   exact mul_pos (by exact_mod_cast i.pos) (by exact_mod_cast Nat.choose_pos s.two_samples)
