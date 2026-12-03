@@ -24,10 +24,9 @@ proliferating cells of maturity `x ∈ [0, 1]` with density `Ω(x, t)`,
 
 with the reproduction threshold
 `ℛ = (1/ρd) ∫₀¹ α(x, 0) exp ((1/ρd) ∫₀ˣ (b - α(s, 0)) ds) dx`. If `ℛ ≤ 1`, the zero steady state
-is globally attractive among nonnegative solutions; if `ℛ > 1`, it is unstable. With the proved
-steady-state classification (`Model.steadyState_threshold`: a nonzero steady state exists, and is
-then unique, exactly when `ℛ > 1`), the zero state is stable exactly when it is the only steady
-state.
+is globally attractive among nonnegative solutions; if `ℛ > 1`, it is unstable. Since a nonzero
+steady state exists, and is then unique, exactly when `ℛ > 1` (`Model.steadyState_threshold`), the
+zero state is stable exactly when it is the only steady state.
 
 Solutions are the nonnegative solutions of `Model.IsSolution`: continuous, with the transport
 equation read along the characteristic direction `(ρd, 1)`. Global attractivity is the
@@ -50,9 +49,11 @@ open Domains.Biology.CancerGenomics.LeukaemicStemCellExtinction
 
 namespace WantedExt.Biology.CancerGenomics.LeukaemicStemCellExtinctionWanted
 
-/-- **Extinction below the threshold** (Doumic-Jauffret, Kim and Perthame, Proposition 5.5).
-In the leukaemic stem cell model, whose return rate `α(x, A)` is positive and strictly decreasing
-in `A`, if `ℛ = (1/ρd) ∫₀¹ α(x, 0) exp ((1/ρd) ∫₀ˣ (b - α(s, 0)) ds) dx ≤ 1`, then the zero
+/-- **Extinction below the threshold** (Doumic-Jauffret, Kim and Perthame, Proposition 5.5). In the
+leukaemic stem cell model (`Model`: maturation speed `ρd > 0`, net division rate `b > 0`, return
+rate `α(x, A)` continuous, positive, strictly decreasing in `A` and tending to `0`, and activation
+rate `ω(y)` continuous, positive, strictly decreasing in `y` and tending to `0`, on `x ∈ [0, 1]` and
+`A, y ≥ 0`), if `ℛ = (1/ρd) ∫₀¹ α(x, 0) exp ((1/ρd) ∫₀ˣ (b - α(s, 0)) ds) dx ≤ 1`, then the zero
 steady state is globally attractive: every nonnegative solution has `A(t) → 0` and
 `∫₀¹ Ω(x, t) dx → 0` as `t → ∞`.
 
@@ -61,7 +62,10 @@ theorem_wanted zeroGloballyAttractive_of_reproductionNumber_le_one (M : Model)
     (h : M.reproductionNumber ≤ 1) : M.ZeroGloballyAttractive
 
 /-- **Instability above the threshold** (Doumic-Jauffret, Kim and Perthame, Proposition 5.5).
-In the leukaemic stem cell model, if
+In the leukaemic stem cell model
+(`Model`: maturation speed `ρd > 0`, net division rate `b > 0`, return rate `α(x, A)` continuous,
+positive, strictly decreasing in `A` and tending to `0`, and activation rate `ω(y)` continuous,
+positive, strictly decreasing in `y` and tending to `0`, on `x ∈ [0, 1]` and `A, y ≥ 0`), if
 `ℛ = (1/ρd) ∫₀¹ α(x, 0) exp ((1/ρd) ∫₀ˣ (b - α(s, 0)) ds) dx > 1`, then the zero steady state is
 unstable: it is not Lyapunov stable among nonnegative solutions for the total population
 `A(t) + ∫₀¹ Ω(x, t) dx`.

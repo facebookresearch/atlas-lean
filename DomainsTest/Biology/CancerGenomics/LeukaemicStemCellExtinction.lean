@@ -112,17 +112,51 @@ example :
   exact (charFun_root_neg_iff (b := 1) one_pos one_pos continuousOn_const
     (fun _ _ => one_half_pos) hlam).2 hint
 
-/-- The conjugate rate lies on the other side of `ρd`: for `ρd = 1, b = 2` it is below `2`, and
-for `ρd = 2, b = 1` it is above `1`. -/
-example : conjugateRate 1 2 < 2 ∧ 1 < conjugateRate 2 1 := by
+/-- The conjugate rate lies on the other side of `ρd` from `b`: for `ρd = 1, b = 2` it is below
+`1`, since `∫₀¹ eˣ dx = e - 1 > 1`; for `ρd = 2, b = 1` it is above `2`, since
+`∫₀¹ 2 e^{-x/2} dx < 2`. -/
+example : conjugateRate 1 2 < 1 ∧ 2 < conjugateRate 2 1 := by
   constructor
-  · refine (lt_integral_const_iff one_pos two_pos 2).1 ?_
-    simp
-  · have hle : ¬ conjugateRate 2 1 < 1 := by
-      rw [← lt_integral_const_iff two_pos one_pos 1]
-      simp
-    rcases conjugateRate_spec (ρd := 2) (b := 1) two_pos one_pos with ⟨-, hne, -⟩ | ⟨-, h⟩
-    · exact lt_of_le_of_ne (not_lt.1 hle) (Ne.symm hne)
+  · refine (lt_integral_const_iff one_pos two_pos 1).1 ?_
+    have he : (2 : ℝ) < Real.exp 1 := by
+      have := Real.add_one_lt_exp (one_ne_zero (α := ℝ)); linarith
+    have : (∫ x in (0 : ℝ)..1, (1 : ℝ) * Real.exp ((1 / 1) * ∫ _ in (0 : ℝ)..x, ((2 : ℝ) - 1))) =
+        Real.exp 1 - 1 := by
+      simp only [intervalIntegral.integral_const, smul_eq_mul, sub_zero, one_mul, div_one,
+        show (2 : ℝ) - 1 = 1 by norm_num, mul_one]
+      rw [intervalIntegral.integral_eq_sub_of_hasDerivAt (fun x _ => Real.hasDerivAt_exp x)
+        (Real.continuous_exp.intervalIntegrable 0 1), Real.exp_zero]
+    rw [this]; linarith
+  · have hnot : ¬ conjugateRate 2 1 < 2 := by
+      rw [← lt_integral_const_iff two_pos one_pos 2, not_lt]
+      simp only [intervalIntegral.integral_const, smul_eq_mul, sub_zero]
+      have hlt : (∫ x in (0 : ℝ)..1, (2 : ℝ) * Real.exp ((1 / 2) * (x * (1 - 2)))) <
+          ∫ _ in (0 : ℝ)..1, (2 : ℝ) := by
+        refine intervalIntegral.integral_lt_integral_of_continuousOn_of_le_of_exists_lt zero_lt_one
+          (Continuous.continuousOn (by fun_prop)) continuousOn_const (fun x hx => ?_)
+          ⟨1, right_mem_Icc.2 zero_le_one, ?_⟩
+        · have : Real.exp ((1 / 2) * (x * (1 - 2))) ≤ 1 :=
+            Real.exp_le_one_iff.2 (by nlinarith [hx.1])
+          linarith
+        · have : Real.exp ((1 / 2) * (1 * (1 - 2))) < 1 := by
+            rw [← Real.exp_zero]; exact Real.exp_lt_exp.2 (by norm_num)
+          linarith
+      simp only [intervalIntegral.integral_const, smul_eq_mul, sub_zero, one_mul] at hlt
+      exact hlt.le
+    rcases conjugateRate_spec (ρd := 2) (b := 1) two_pos one_pos with ⟨-, -, hF⟩ | ⟨-, h⟩
+    · refine lt_of_le_of_ne (not_lt.1 hnot) fun h2 => ?_
+      rw [← h2] at hF
+      -- `2 e^{-1} = e^{-1/2}` would give `e^{1/2} = 2`, but `e^{1/2} < 2`
+      have hexp : Real.exp (1 / 2) < 2 := by
+        have h1 := Real.add_one_lt_exp (show (-1 / 2 : ℝ) ≠ 0 by norm_num)
+        have h2 : Real.exp (1 / 2) * Real.exp (-1 / 2) = 1 := by rw [← Real.exp_add]; norm_num
+        nlinarith [Real.exp_pos (1 / 2)]
+      have hsplit : Real.exp (-1 / 2) = Real.exp (-2 / 2) * Real.exp (1 / 2) := by
+        rw [← Real.exp_add]; norm_num
+      rw [one_mul, hsplit] at hF
+      have hpos := Real.exp_pos (-2 / 2)
+      have : Real.exp (1 / 2) = 2 := mul_left_cancel₀ hpos.ne' (by linarith)
+      linarith
     · norm_num at h
 
 /-- The zero steady state is a time-independent solution (`Model.isSolution_const_iff`). -/

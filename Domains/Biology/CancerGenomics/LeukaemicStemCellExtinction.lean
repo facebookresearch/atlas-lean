@@ -75,9 +75,6 @@ reproduction integral `ℛ(A) = (1/ρd) ∫₀¹ α(x, A) exp ((1/ρd) ∫₀ˣ 
 * `lt_integral_const_iff`, `Model.one_lt_reproductionNumber_iff_of_const`: for an
   `x`-independent return rate `a`, `ℛ > 1` iff `a > b*`.
 
-The global attractivity of zero for `ℛ ≤ 1` and its instability for `ℛ > 1` are stated in
-`WantedExt.Biology.CancerGenomics.LeukaemicStemCellExtinctionWanted`.
-
 ## References
 
 * M. Doumic-Jauffret, P. S. Kim and B. Perthame, "Stability Analysis of a Simplified Yet Complete
@@ -705,11 +702,12 @@ theorem eigenSolution_unique (hρ : 0 < ρd) (hω : 0 < ω) (hαc : ContinuousOn
   refine ⟨rfl, hA, fun x hx => ?_⟩
   rw [h₁.eq_eigenvector hρ hαc x hx, h₂.eq_eigenvector hρ hαc x hx, hA]
 
-/-- **Linearization (Proposition 5.3 of the source).** For `ρd > 0`, a constant `ω > 0` and a
-return rate `α` continuous and positive on `[0, 1]`, the eigenvalue problem (5.8)–(5.10) has a
-unique real eigenvalue `λ`: the unique root of `ρd (λ / ω + 1) = ∫₀¹ α(x) exp ((1/ρd) ∫₀ˣ (b - α(s)
-- λ) ds) dx`. It has a solution with `∫₀¹ Ω = 1`, `Ω > 0` on `[0, 1]` and `A > 0`, and
-`λ > 0` exactly when `∫₀¹ α(x) exp ((1/ρd) ∫₀ˣ (b - α(s)) ds) dx > ρd`.
+/-- **Linearization (Proposition 5.3 of the source).** For `ρd > 0`, a constant `ω > 0` and a return
+rate `α` continuous and positive on `[0, 1]`, the eigenvalue problem (5.8)–(5.10) has a unique real
+eigenvalue `λ`: the unique root of
+`ρd (λ / ω + 1) = ∫₀¹ α(x) exp ((1/ρd) ∫₀ˣ (b - α(s) - λ) ds) dx`. It has a solution with
+`∫₀¹ Ω = 1`, `Ω > 0` on `[0, 1]` and `A > 0`, and `λ > 0` exactly when
+`∫₀¹ α(x) exp ((1/ρd) ∫₀ˣ (b - α(s)) ds) dx > ρd`.
 
 Source: Doumic-Jauffret, Kim and Perthame, arXiv:0909.0637 (2009), Proposition 5.3. -/
 theorem linearization_eigenvalue (hρ : 0 < ρd) (hω : 0 < ω) (hαc : ContinuousOn α (Icc 0 1))
@@ -765,7 +763,8 @@ variable (M : Model)
 
 /-- The reproduction integral with `A` quiescent cells,
 `ℛ(A) = (1/ρd) ∫₀¹ α(x, A) exp ((1/ρd) ∫₀ˣ (b - α(s, A)) ds) dx`: the expected number of returns
-to quiescence of one activated cell when the return rate is frozen at `α(·, A)`. -/
+to quiescence of the descendants of one activated cell when the return rate is frozen at
+`α(·, A)`. -/
 noncomputable def reproductionIntegral (A : ℝ) : ℝ :=
   (1 / M.ρd) * ∫ x in (0 : ℝ)..1,
     M.α x A * Real.exp ((1 / M.ρd) * ∫ s in (0 : ℝ)..x, (M.b - M.α s A))
@@ -1015,7 +1014,11 @@ private theorem integrals_of_formula {A c : ℝ} {Ω : ℝ → ℝ}
     simp only [hf x hx]; ring
 
 variable {M} in
-/-- A nonzero steady state has `A > 0`, `Ω > 0` on `[0, 1]` and `ℛ(A) = 1`. -/
+/-- In the leukaemic stem cell model (`Model`: maturation speed `ρd > 0`, net division rate
+`b > 0`, return rate `α(x, A)` and activation rate `ω(y)` continuous, positive, strictly
+decreasing in `A` and in `y`, and tending to `0`, on `x ∈ [0, 1]` and `A, y ≥ 0`), with the
+reproduction integral `ℛ(A) = (1/ρd) ∫₀¹ α(x, A) exp ((1/ρd) ∫₀ˣ (b - α(s, A)) ds) dx`, a nonzero
+steady state `(A, Ω)` has `A > 0`, `Ω > 0` on `[0, 1]` and `ℛ(A) = 1`. -/
 theorem IsSteadyState.pos_of_nonzero {A : ℝ} {Ω : ℝ → ℝ} (h : M.IsSteadyState A Ω)
     (hne : ¬ (A = 0 ∧ ∀ x ∈ Icc (0 : ℝ) 1, Ω x = 0)) :
     0 < A ∧ (∀ x ∈ Icc (0 : ℝ) 1, 0 < Ω x) ∧ M.reproductionIntegral A = 1 := by
@@ -1064,8 +1067,11 @@ private theorem hInt_eq_of_nonzero {A : ℝ} {Ω : ℝ → ℝ} (h : M.IsSteadyS
   rw [reproductionIntegral_eq_one_iff, kInt_eq_iff M.ρd_pos (M.continuousOn_rateAt hA.le)] at hR
   exact ⟨hA, hR⟩
 
-/-- **Steady states (Proposition 5.2 of the source).** A nonzero steady state exists if and only
-if `ℛ > 1`.
+/-- **Steady states (Proposition 5.2 of the source).** In the leukaemic stem cell model (`Model`:
+maturation speed `ρd > 0`, net division rate `b > 0`, return rate `α(x, A)` and activation rate
+`ω(y)` continuous, positive, strictly decreasing in `A` and in `y`, and tending to `0`, on
+`x ∈ [0, 1]` and `A, y ≥ 0`), with `ℛ = (1/ρd) ∫₀¹ α(x, 0) exp ((1/ρd) ∫₀ˣ (b - α(s, 0)) ds) dx`, a
+nonzero steady state exists if and only if `ℛ > 1`.
 
 Source: Doumic-Jauffret, Kim and Perthame, arXiv:0909.0637 (2009), Proposition 5.2. -/
 theorem exists_nonzero_steadyState_iff :
@@ -1137,8 +1143,11 @@ theorem exists_nonzero_steadyState_iff :
       simp only [Ω, integral_same, mul_zero, Real.exp_zero, mul_one]
       exact hfix
 
-/-- **Uniqueness of the nonzero steady state.** Two nonzero steady states have the same number
-of quiescent cells and agree on `[0, 1]`.
+/-- **Uniqueness of the nonzero steady state.** In the leukaemic stem cell model (`Model`:
+maturation speed `ρd > 0`, net division rate `b > 0`, return rate `α(x, A)` and activation rate
+`ω(y)` continuous, positive, strictly decreasing in `A` and in `y`, and tending to `0`, on
+`x ∈ [0, 1]` and `A, y ≥ 0`), two nonzero steady states have the same number of quiescent cells
+and agree on `[0, 1]`.
 
 Source: Doumic-Jauffret, Kim and Perthame, arXiv:0909.0637 (2009), Proposition 5.2. -/
 theorem nonzero_steadyState_unique {A₁ A₂ : ℝ} {Ω₁ Ω₂ : ℝ → ℝ} (h₁ : M.IsSteadyState A₁ Ω₁)
@@ -1174,9 +1183,14 @@ theorem nonzero_steadyState_unique {A₁ A₂ : ℝ} {Ω₁ Ω₂ : ℝ → ℝ}
   refine ⟨rfl, fun x hx => ?_⟩
   rw [h₁.formula x hx, h₂.formula x hx, hc]
 
-/-- **Steady states and the threshold (Proposition 5.2 of the source).** Zero is always a steady
-state; a nonzero steady state exists if and only if `ℛ > 1`, and it is then unique, with `A > 0`,
-`Ω > 0` on `[0, 1]` and `ℛ(A) = 1`.
+/-- **Steady states and the threshold (Proposition 5.2 of the source).** In the leukaemic stem cell
+model (`Model`: maturation speed `ρd > 0`, net division rate `b > 0`, return rate `α(x, A)` and
+activation rate `ω(y)` continuous, positive, strictly decreasing in `A` and in `y`, and tending to
+`0`, on `x ∈ [0, 1]` and `A, y ≥ 0`), with
+`ℛ = (1/ρd) ∫₀¹ α(x, 0) exp ((1/ρd) ∫₀ˣ (b - α(s, 0)) ds) dx`, zero is always a steady state; a
+nonzero steady state exists if and only if `ℛ > 1`; two nonzero steady states agree; and a nonzero
+steady state `(A, Ω)` has `A > 0`, `Ω > 0` on `[0, 1]` and `ℛ(A) = 1`, where
+`ℛ(A) = (1/ρd) ∫₀¹ α(x, A) exp ((1/ρd) ∫₀ˣ (b - α(s, A)) ds) dx`.
 
 Source: Doumic-Jauffret, Kim and Perthame, arXiv:0909.0637 (2009), Proposition 5.2. -/
 theorem steadyState_threshold :
@@ -1185,12 +1199,18 @@ theorem steadyState_threshold :
         1 < M.reproductionNumber) ∧
       (∀ A₁ A₂ : ℝ, ∀ Ω₁ Ω₂ : ℝ → ℝ, M.IsSteadyState A₁ Ω₁ →
         ¬ (A₁ = 0 ∧ ∀ x ∈ Icc (0 : ℝ) 1, Ω₁ x = 0) → M.IsSteadyState A₂ Ω₂ →
-        ¬ (A₂ = 0 ∧ ∀ x ∈ Icc (0 : ℝ) 1, Ω₂ x = 0) → A₁ = A₂ ∧ EqOn Ω₁ Ω₂ (Icc 0 1)) :=
+        ¬ (A₂ = 0 ∧ ∀ x ∈ Icc (0 : ℝ) 1, Ω₂ x = 0) → A₁ = A₂ ∧ EqOn Ω₁ Ω₂ (Icc 0 1)) ∧
+      (∀ A : ℝ, ∀ Ω : ℝ → ℝ, M.IsSteadyState A Ω → ¬ (A = 0 ∧ ∀ x ∈ Icc (0 : ℝ) 1, Ω x = 0) →
+        0 < A ∧ (∀ x ∈ Icc (0 : ℝ) 1, 0 < Ω x) ∧ M.reproductionIntegral A = 1) :=
   ⟨M.isSteadyState_zero, M.exists_nonzero_steadyState_iff,
-    fun _ _ _ _ h₁ hne₁ h₂ hne₂ => M.nonzero_steadyState_unique h₁ hne₁ h₂ hne₂⟩
+    fun _ _ _ _ h₁ hne₁ h₂ hne₂ => M.nonzero_steadyState_unique h₁ hne₁ h₂ hne₂,
+    fun _ _ h hne => h.pos_of_nonzero hne⟩
 
-/-- **Linearization at zero.** With `α(x) := α(x, 0)` and `ω := ω(0)`, the eigenvalue `λ` of the
-linearized problem is positive exactly when `ℛ > 1`.
+/-- **Linearization at zero.** In the leukaemic stem cell model (`Model`: maturation speed `ρd > 0`,
+net division rate `b > 0`, return rate `α(x, A)` and activation rate `ω(y)` continuous, positive,
+strictly decreasing in `A` and in `y`, and tending to `0`, on `x ∈ [0, 1]` and `A, y ≥ 0`), with
+`ℛ = (1/ρd) ∫₀¹ α(x, 0) exp ((1/ρd) ∫₀ˣ (b - α(s, 0)) ds) dx`, the eigenvalue `λ` of the problem
+linearized at zero, the root of `charFun ρd b ω(0) α(·, 0)`, is positive exactly when `ℛ > 1`.
 
 Source: Doumic-Jauffret, Kim and Perthame, arXiv:0909.0637 (2009), Propositions 5.3 and 5.5. -/
 theorem zero_eigenvalue_pos_iff {lam : ℝ}
@@ -1200,9 +1220,12 @@ theorem zero_eigenvalue_pos_iff {lam : ℝ}
     (fun x hx => M.α_pos x hx 0 le_rfl) hlam, reproductionNumber, one_lt_reproductionIntegral_iff]
   rfl
 
-/-- **`x`-independent return rate.** If `α(x, 0) = a` for all `x ∈ [0, 1]`, then `ℛ > 1` exactly
-when `a > b*`, where `b* = conjugateRate ρd b` is the second root of
-`b exp (-b / ρd) = b* exp (-b* / ρd)` (with `b* = ρd` when `b = ρd`).
+/-- **`x`-independent return rate.** In the leukaemic stem cell model (`Model`: maturation speed
+`ρd > 0`, net division rate `b > 0`, return rate `α(x, A)` and activation rate `ω(y)` continuous,
+positive, strictly decreasing in `A` and in `y`, and tending to `0`, on `x ∈ [0, 1]` and
+`A, y ≥ 0`), with `ℛ = (1/ρd) ∫₀¹ α(x, 0) exp ((1/ρd) ∫₀ˣ (b - α(s, 0)) ds) dx`: if `α(x, 0) = a`
+for all `x ∈ [0, 1]`, then `ℛ > 1` exactly when `a > b*`, where `b* = conjugateRate ρd b` is the
+second root of `b exp (-b / ρd) = b* exp (-b* / ρd)` (with `b* = ρd` when `b = ρd`).
 
 Source: Doumic-Jauffret, Kim and Perthame, arXiv:0909.0637 (2009), Propositions 5.1 and 5.2. -/
 theorem one_lt_reproductionNumber_iff_of_const {a : ℝ} (ha : ∀ x ∈ Icc (0 : ℝ) 1, M.α x 0 = a) :
