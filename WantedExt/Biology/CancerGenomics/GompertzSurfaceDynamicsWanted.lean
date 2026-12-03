@@ -28,28 +28,31 @@ The equilibrium and jump properties are in `Domains.Biology.CancerGenomics.Gompe
 
 open Set MeasureTheory
 open Domains.Biology.CancerGenomics.GompertzSurfaceLoss
+open Domains.Biology.CancerGenomics.GompertzSurfaceDynamics
 
 namespace WantedExt.Biology.CancerGenomics.GompertzSurfaceDynamicsWanted
 
-/-- Theorem 2.1(i), small-volume form: for every sufficiently small positive initial volume,
-a nonnegative forward solution first hits zero no later than `6 (x a)^(1/3) / loss` time units
-later and remains zero. A negative drift at an arbitrary volume is not the hypothesis. -/
+/-- Theorem 2.1(i), for `r,K,loss > 0`: there is `d > 0` such that any nonnegative forward
+solution with `0 < x(a) < d` first hits zero within `6 x(a)^(1/3)/loss` time units and
+remains zero thereafter. Negative drift at an arbitrary volume is not the hypothesis. -/
 public theorem_wanted smallVolume_firstZero {r K loss : ℝ} (hr : 0 < r) (hK : 0 < K)
     (hloss : 0 < loss) : ∃ d > 0, ∀ (a : ℝ) (x : ℝ → ℝ),
     IsForwardVolume (growth r K loss) a x → x a ∈ Ioo 0 d →
     ∃ b ∈ Ioc a (a + 6 * (x a) ^ (1 / 3 : ℝ) / loss),
       (∀ t ∈ Ico a b, 0 < x t) ∧ ∀ t ∈ Ici b, x t = 0
 
-/-- Theorem 2.1(ii): the eventual gap below capacity depends on the coefficients, not on the
-solution; the time from which the bound holds may depend on the solution. -/
+/-- Theorem 2.1(ii): if `r,K,loss > 0`, then there is a gap `0 < d < K` such that each
+nonnegative forward solution with `0 < x(a) < K` satisfies `x(t) ≤ K − d` for every
+`t ≥ b`, for some `b ≥ a` depending on the solution. The gap itself is uniform. -/
 public theorem_wanted eventually_below_capacity {r K loss : ℝ} (hr : 0 < r) (hK : 0 < K)
     (hloss : 0 < loss) : ∃ d ∈ Ioo 0 K, ∀ (a : ℝ) (x : ℝ → ℝ),
     IsForwardVolume (growth r K loss) a x → x a ∈ Ioo 0 K →
     ∃ b ≥ a, ∀ t ≥ b, x t ≤ K - d
 
-/-- Proposition 2, upper-barrier implication: the boundary inequality, including equality,
-keeps an initially subthreshold nonnegative forward solution in the closed interval. It says
-nothing about an initial state above `b`. -/
+/-- Proposition 2, upper barrier: let `r,K,loss,b > 0` and `δ ≥ 0` with
+`δ ≥ r log(K/b) − loss b^(−1/3)`. A nonnegative forward solution of
+`x′ = growth(r,K,loss,x) − δ x` starting in `[0,b]` stays in `[0,b]` at every later time.
+The hypothesis includes equality and says nothing about trajectories starting above `b`. -/
 public theorem_wanted adjustedGrowth_forwardInvariant {r K loss δ b a : ℝ}
     (hr : 0 < r) (hK : 0 < K) (hloss : 0 < loss) (hδ : 0 ≤ δ) (hb : 0 < b)
     (hbar : r * Real.log (K / b) - loss * b ^ (-1 / 3 : ℝ) ≤ δ) (x : ℝ → ℝ)
@@ -67,15 +70,17 @@ public theorem_wanted earlyGrowth_absorbedProfile {r κ v₀ : ℝ} (hr : r ≠ 
     φ a = v₀ ∧ IsForwardVolume (earlyGrowth r κ) a φ ∧
       ∀ x, x a = v₀ → IsForwardVolume (earlyGrowth r κ) a x → EqOn x φ (Ici a)
 
-/-- Theorem 4.1(i): negative net rate gives the first-zero time (4.3); strict decrease is
-only up to extinction, not during the constant zero continuation. -/
+/-- Theorem 4.1(i): for `r < 0`, `κ > 0` and `x(a) > 0`, a nonnegative forward solution
+first reaches zero at `b = a + (3/|r|) log(1 + |r| x(a)^(1/3)/κ)`. It decreases strictly
+on `[a,b]`, stays positive on `[a,b)`, and is zero for `t ≥ b`. -/
 public theorem_wanted earlyGrowth_negativeRate_extinction {r κ a : ℝ} (hr : r < 0) (hκ : 0 < κ)
     (x : ℝ → ℝ) (hx : IsForwardVolume (earlyGrowth r κ) a x) (hstart : 0 < x a) :
     let b := a + 3 / |r| * Real.log (1 + |r| * (x a) ^ (1 / 3 : ℝ) / κ)
     a < b ∧ StrictAntiOn x (Icc a b) ∧ (∀ t ∈ Ico a b, 0 < x t) ∧ ∀ t ≥ b, x t = 0
 
-/-- Theorem 4.1(ii): for positive net rate the threshold `(κ/r)^3` separates strict regression
-up to a finite hit from strict growth. At equality the trajectory stays at the threshold. -/
+/-- Theorem 4.1(ii): suppose `r,κ,x(a) > 0` and `x` is a nonnegative forward solution.
+If `x(a) < (κ/r)³`, it decreases strictly to zero in finite time and stays there. At equality
+it stays constant, and if `x(a) > (κ/r)³` it increases strictly on `[a,∞)`. -/
 public theorem_wanted earlyGrowth_positiveRate_threshold {r κ a : ℝ} (hr : 0 < r) (hκ : 0 < κ)
     (x : ℝ → ℝ) (hx : IsForwardVolume (earlyGrowth r κ) a x) (hstart : 0 < x a) :
     let vStar := (κ / r) ^ 3

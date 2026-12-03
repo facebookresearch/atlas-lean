@@ -22,6 +22,8 @@ public section
 
 open Domains.Biology.CancerGenomics.GompertzSurfaceLoss
 
+namespace DomainsTest.Biology.CancerGenomics.GompertzSurfaceLoss
+
 -- The boundary equilibrium cannot be canceled. At capacity the growth term vanishes,
 -- but the loss term does not. The non-unit volume also checks the surface exponent.
 example : growth 1 8 3 0 = 0 := by norm_num [growth, Real.zero_rpow]
@@ -50,7 +52,7 @@ example : growth 1 (Real.exp 1) 1 1 = 0 ∧ resection (1 / 2) (1 / 2) 1 = 1 :=
 example : deriv (growth 1 (Real.exp 1) 1) 1 = -2 / 3 := by rw [slope]; norm_num
 
 /-- A positive root exactly at the cutoff has zero linearized rate. -/
-theorem DomainsTest.Biology.CancerGenomics.GompertzSurfaceLoss.atCutoff :
+theorem atCutoff :
     Real.exp 3 * Real.exp (-3) = 1 ∧ deriv (growth 1 (Real.exp 3) 3) 1 = 0 := by
   rw [← Real.exp_add, slope]; norm_num
 
@@ -75,3 +77,5 @@ example : dist (resection (2 / 3) 2 7) (resection (2 / 3) 2 1) = 2 := by
 -- At zero efficiency the extension is a translation, not a strict contraction; at one
 -- it is the constant residual map. Neither is an interior model efficiency.
 example : resection 0 2 3 = 5 ∧ resection 1 2 3 = 2 := by norm_num [resection]
+
+end DomainsTest.Biology.CancerGenomics.GompertzSurfaceLoss

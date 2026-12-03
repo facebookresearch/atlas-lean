@@ -16,6 +16,7 @@ import Mathlib.Tactic.NormNum
 /-! Boundary examples for absorbed forward trajectories and integral objectives. -/
 
 open Set MeasureTheory Domains.Biology.CancerGenomics.GompertzSurfaceLoss
+open Domains.Biology.CancerGenomics.GompertzSurfaceDynamics
 
 namespace DomainsTest.Biology.CancerGenomics.GompertzSurfaceDynamics
 
@@ -94,7 +95,7 @@ example (t : ℝ) : 0 < (max 0 (rootProfile (-1) 0 1 t)) ^ 3 := by
 example (t : ℝ) : rootProfile 0 1 1 t = 1 ∧ earlyGrowth 0 1 1 = -1 := by
   simp [rootProfile, earlyGrowth]
 
--- Two measurable controls have actual trajectories with the SAME initial state 2. With
+-- Two measurable controls have actual trajectories with the same initial state 2. With
 -- constant sensitivity 1, the zero control leaves it unchanged; control 1 yields strict decay.
 example : IsControlledState 1 2 (fun _ ↦ 1) (fun _ ↦ 0) (fun _ ↦ 2) ∧
     IsControlledState 1 2 (fun _ ↦ 1) (fun _ ↦ 1) (fun t ↦ 2 * Real.exp (-t)) ∧
@@ -107,5 +108,34 @@ example : IsControlledState 1 2 (fun _ ↦ 1) (fun _ ↦ 0) (fun _ ↦ 2) ∧
   · refine Filter.Eventually.of_forall fun t ↦ ?_
     simpa using ((hasDerivAt_id' t).neg.exp.const_mul (2 : ℝ))
   · nlinarith [Real.exp_lt_one_iff.mpr (show (-1 : ℝ) < 0 by norm_num)]
+
+-- The totalized formulas have defined values at zero volume and zero period. These values
+-- are not per-volume balance laws or a positive period for the model.
+example (r K loss α β t : ℝ) : surfaceRate r K loss 0 = -loss ∧ sensitivity α β 0 t = α := by
+  simp [surfaceRate, sensitivity]
+
+-- A total Bochner integral is zero for a nonintegrable integrand. The extended objective
+-- therefore returns the initial volume, not the terminal state of an admissible ODE.
+example {T v₀ : ℝ} {ψ u : ℝ → ℝ} (h : ¬ IntegrableOn (fun t ↦ ψ t * u t) (Icc 0 T)) :
+    terminalVolume T v₀ ψ u = v₀ := by
+  simp [terminalVolume, integral_undef h]
+
+-- A zero trajectory is allowed even at the initial time and after absorption in either field.
+example (r K loss κ a : ℝ) : IsForwardVolume (growth r K loss) a (fun _ ↦ 0) ∧
+    IsForwardVolume (earlyGrowth r κ) a (fun _ ↦ 0) := by
+  constructor <;> intro t ht <;> refine ⟨le_rfl, ?_⟩ <;>
+    simpa [growth, earlyGrowth, Real.zero_rpow (by norm_num : (2 / 3 : ℝ) ≠ 0)] using
+      (hasDerivAt_const t (0 : ℝ)).hasDerivWithinAt (s := Ici a)
+
+-- At positive initial volume and zero surface loss the whole exponential path solves the IVP,
+-- including its right derivative at `a`, regardless of the sign of `r`.
+example {v₀ : ℝ} (hv : 0 < v₀) (r a : ℝ) :
+    IsForwardVolume (earlyGrowth r 0) a (fun t ↦ v₀ * Real.exp (r * (t - a))) := by
+  intro t ht
+  refine ⟨(mul_pos hv (Real.exp_pos _)).le, ?_⟩
+  have hd := (((hasDerivAt_id' t).sub_const a).const_mul r).exp.const_mul v₀
+  apply hd.hasDerivWithinAt.congr_deriv
+  unfold earlyGrowth
+  ring
 
 end DomainsTest.Biology.CancerGenomics.GompertzSurfaceDynamics
