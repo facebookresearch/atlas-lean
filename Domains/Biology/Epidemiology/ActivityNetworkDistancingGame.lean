@@ -8,10 +8,10 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-public import MathlibExt.Analysis.Convex.StdSimplexWeights
 public import MathlibExt.GameTheory.MeanFieldEquilibrium
 public import MathlibExt.GameTheory.SymmetricGame
 public import Mathlib.LinearAlgebra.Matrix.Symmetric
+import MathlibExt.Analysis.Convex.StdSimplexWeights
 
 /-!
 # Nash equilibria of the activity-network social distancing game

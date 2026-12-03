@@ -9,6 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 import Domains.Biology.Epidemiology.ActivityNetworkDistancingGame
+import MathlibExt.Analysis.Convex.StdSimplexWeights
 
 /-!
 # Tests for the Nash equilibria of the activity-network distancing game
