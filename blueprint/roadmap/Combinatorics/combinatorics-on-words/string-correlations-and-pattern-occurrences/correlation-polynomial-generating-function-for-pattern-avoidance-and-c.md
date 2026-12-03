@@ -6,6 +6,10 @@ $$F(z) = \frac{z\, AA_z}{1 + (z - q)\, AA_z},$$
 
 by solving the relations $(z - q)F(z) + zF_A(z) = z$ and $F(z) = zAA_zF_A(z)$ (equations (4.4a)–(4.4b)) for the generating function $F_A$ of strings that end with their first occurrence of $A$; he notes that the formula appears, in a different form, in earlier work of Solov'ev. For fair coin tossing the expected number of tosses until $A$ first appears is $F(2) = 2AA_2$ (Section 5.1), and for i.i.d. uniform letters from $q$ symbols the same argument gives $F(q) = q\,AA_q$; for example $6$ for the pattern $HH$, where $AA = 11$ and $AA_2 = 3$. For two distinct nonempty patterns $A \ne B$ of the same length $|A| = |B| \ge 1$ in Penney's game, with fair coin tossing (so neither pattern is a subword of the other and the game ends almost surely with exactly one of them), the odds that the player choosing $B$ wins are $(AA_2 - AB_2)/(BB_2 - BA_2)$ (equation (5.3)), a formula first proved by Conway.
 
+## Remarks
+
+Related results: the pages of the [avoidance generating function](string-correlation/avoid-series-mul-eq.md), the [expected waiting time](string-correlation/lintegral-waiting-time.md) and [Conway's odds for Penney's game](string-correlation/conway-odds.md) state its three clauses for a different matching notion: an occurrence of $A$ in a word is a contiguous factor (`List.IsInfix`), and the waiting time is the one defined beside them, rather than the [pattern match at an offset](../../../ComputerScience/string-algorithms/string-matching-problem/match-at.md) used here. The first is a power-series identity in $x = 1/z$, equivalent to the closed form above, and the third holds for patterns of any lengths, neither a factor of the other.
+
 ## Depends on
 
 - [Pattern match at an offset](../../../ComputerScience/string-algorithms/string-matching-problem/match-at.md): an occurrence of a pattern as a match at a starting offset
