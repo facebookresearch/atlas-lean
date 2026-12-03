@@ -46,8 +46,9 @@ has exactly one copula on `[0, 1]²`, the joint distribution function of `(F_T(T
   existence and uniqueness of the copula of `(T, C)` for continuous margins, equation (2.2));
   checked against the open-access preprint arXiv:2104.06872.
 * L. Rüschendorf, *On the distributional transform, Sklar's theorem, and the empirical copula
-  process*, J. Statist. Plann. Inference 139 (2009), 3921–3927, Proposition 2.1, as cited in
-  `MathlibExt.Probability.DistributionalTransform`.
+  process*, J. Statist. Plann. Inference 139 (2009), 3921–3927, Proposition 2.1, as quoted in
+  F. Oertel, *An analysis of the Rüschendorf transform - with a view towards Sklar's Theorem*,
+  arXiv:1312.4997v3, §1.
 -/
 
 @[expose] public section
@@ -62,10 +63,10 @@ grounded, `C 0 v = 0` and `C u 0 = 0`, has uniform margins, `C 1 v = v` and `C u
 2-increasing: `0 ≤ C u₂ v₂ - C u₂ v₁ - C u₁ v₂ + C u₁ v₁` whenever `0 ≤ u₁ ≤ u₂ ≤ 1` and
 `0 ≤ v₁ ≤ v₂ ≤ 1`. Only the values of `C` on `[0, 1]²` are constrained.
 
-Source: C. Czado and I. Van Keilegom, *Dependent censoring based on parametric copulas*,
-Biometrika 110 (2023), checked against the open-access preprint arXiv:2104.06872: Section 2
-defines a copula as a bivariate distribution function on `[0, 1]²` with uniform margins; the
-conditions above are original to this formalization. -/
+Source: standard; C. Czado and I. Van Keilegom, *Dependent censoring based on parametric copulas*,
+Biometrika 110 (2023), Section 2 (checked against the open-access preprint arXiv:2104.06872),
+define a copula as a bivariate distribution function on `[0, 1]²` with uniform margins rather
+than by these conditions. -/
 structure IsCopula (C : ℝ → ℝ → ℝ) : Prop where
   zero_left : ∀ v ∈ Icc (0 : ℝ) 1, C 0 v = 0
   zero_right : ∀ u ∈ Icc (0 : ℝ) 1, C u 0 = 0
@@ -134,7 +135,7 @@ end IsCopula
 /-- **The product `u v` is a copula.** The function `(u, v) ↦ u v` satisfies `IsCopula`: it is
 grounded, has uniform margins and is 2-increasing on `[0, 1]²`.
 
-Source: original to this formalization. -/
+Source: standard; `u v` is known as the independence copula. -/
 theorem isCopula_mul : IsCopula fun u v : ℝ => u * v where
   zero_left _ _ := zero_mul _
   zero_right _ _ := mul_zero _
@@ -146,7 +147,7 @@ theorem isCopula_mul : IsCopula fun u v : ℝ => u * v where
 /-- **The minimum `min u v` is a copula.** The function `(u, v) ↦ min u v` satisfies `IsCopula`:
 it is grounded, has uniform margins and is 2-increasing on `[0, 1]²`.
 
-Source: original to this formalization. -/
+Source: standard; `min u v` is known as the comonotone copula. -/
 theorem isCopula_min : IsCopula fun u v : ℝ => min u v where
   zero_left _ hv := min_eq_left hv.1
   zero_right _ hu := min_eq_right hu.1
@@ -185,7 +186,8 @@ increasing, and is the case of a continuous `F` of `map_distribTransform_prod`.
 
 Source: the case of a continuous distribution function of L. Rüschendorf, *On the distributional
 transform, Sklar's theorem, and the empirical copula process*, J. Statist. Plann. Inference 139
-(2009), 3921–3927, Proposition 2.1, as cited in `hasLaw_distribTransform`. -/
+(2009), 3921–3927, Proposition 2.1, as quoted in F. Oertel, *An analysis of the Rüschendorf
+transform - with a view towards Sklar's Theorem*, arXiv:1312.4997v3, §1. -/
 theorem map_cdf_eq_uniform (m : Measure ℝ) [IsProbabilityMeasure m] (hm : Continuous (cdf m)) :
     m.map (fun x => cdf m x) = volume.restrict (Icc (0 : ℝ) 1) := by
   have h := map_distribTransform_prod m
