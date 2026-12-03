@@ -2359,6 +2359,20 @@ theorem test_mem_startPairsAt_slant :
     mem_faceQuadruples.mp test_mem_faceQuadruples_slant
   exact mem_startPairsAt.mpr ⟨he₁, he₂, hface.1⟩
 
+/-- The right slant edge pair starts a strip at the middle abscissa. -/
+theorem test_mem_startPairsAt_slant_right :
+    ((slB, slC), (slC, slA)) ∈ startPairsAt slantTriWorkspace 3 := by
+  have hedges : edges slantTriWorkspace =
+      [(slA, slB), (slB, slC), (slC, slA)] := by
+    simp [edges, slantTriWorkspace, slantTriPoly, slantTriVerts, cyclicEdges,
+      cyclicEdgesAux]
+  rw [mem_startPairsAt]
+  refine ⟨?_, ?_, test_startPair_slant_right⟩
+  · rw [hedges]
+    simp
+  · rw [hedges]
+    simp
+
 /-- No strip starts inside the open slab: the abscissa is not critical. -/
 theorem test_startPairsAt_slant_one_empty :
     startPairsAt slantTriWorkspace 1 = ∅ := by

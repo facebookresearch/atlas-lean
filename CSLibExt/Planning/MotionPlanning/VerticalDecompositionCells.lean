@@ -3652,7 +3652,7 @@ noncomputable def verticalTrapDecomp (W : Workspace)
         simp only [Set.mem_union, Set.mem_iUnion]
         exact Or.inr ⟨n, hps⟩
 
-/-- Critical abscissas are bounded by the vertex count. -/
+/-- There are at most `W.vertexCount` critical abscissas. -/
 theorem length_critX_le (W : Workspace) :
     (critX W).length ≤ W.vertexCount := by
   rw [← length_allVertices]
@@ -3678,7 +3678,7 @@ theorem length_faceTrapList (W : Workspace) :
   simp only [faceTrapList, List.length_map, Finset.length_toList,
     Finset.card_attach]
 
-/-- Distinct edges whose closed ranges cover `a`, with weak height
+/-- In general position, distinct edges whose closed ranges cover `a`, with weak height
 order both ways at `a` (so equal heights there), give a contradiction
 when the first edge has no endpoint on the line at `a`: the common
 point at `a` lies on both closed segments, and is either a vertex
@@ -3717,7 +3717,7 @@ private theorem order_flip_contra {W : Workspace} (hGP : W.GeneralPosition)
   · exact (hfg (eq_of_mem_segment_of_notMem_allVertices hf hg
       hsegf hsegg hqmem)).elim
 
-/-- Strict edge order transfers from the left sample to the right
+/-- In general position, strict edge order transfers from the left sample to the right
 sample across the middle line `a`, for distinct edges crossing both
 samples: a flip would force weak orders both ways at `a`, ruled out
 above. -/
@@ -3990,20 +3990,20 @@ theorem consecFreeAt_lower_unique {W : Workspace} {x : ℝ}
     (lt_of_le_of_lt (le_max_right _ _) hy1) hy2).1
 
 /-- Two maximal face strips from the same left abscissa straddling a
-common height share both edges. -/
+common height at that abscissa share both edges. -/
 theorem eq_of_isFaceTrap_straddle {W : Workspace}
-    {e₁ e₂ e₁' e₂' : plane × plane} {a b b' : ℝ} {v : plane}
+    {e₁ e₂ e₁' e₂' : plane × plane} {a b b' : ℝ} {y : ℝ}
     (h : IsFaceTrap W e₁ e₂ a b) (h' : IsFaceTrap W e₁' e₂' a b')
-    (hlo : edgeY e₁ a < v 1) (hhi : v 1 < edgeY e₂ a)
-    (hlo' : edgeY e₁' a < v 1) (hhi' : v 1 < edgeY e₂' a) :
+    (hlo : edgeY e₁ a < y) (hhi : y < edgeY e₂ a)
+    (hlo' : edgeY e₁' a < y) (hhi' : y < edgeY e₂' a) :
     e₁ = e₁' ∧ e₂ = e₂' := by
   have hab : a < b := h.2.1.2.2.1
   have hab' : a < b' := h'.2.1.2.2.1
   have hall : ∀ᶠ t in nhdsWithin a (Ioi a), a < t ∧ t < b ∧ t < b' ∧
-      edgeY e₁ t < v 1 ∧ v 1 < edgeY e₂ t ∧ edgeY e₁' t < v 1 ∧
-      v 1 < edgeY e₂' t := by
-    have hev : ∀ᶠ t in nhds a, t < b ∧ t < b' ∧ edgeY e₁ t < v 1 ∧
-        v 1 < edgeY e₂ t ∧ edgeY e₁' t < v 1 ∧ v 1 < edgeY e₂' t :=
+      edgeY e₁ t < y ∧ y < edgeY e₂ t ∧ edgeY e₁' t < y ∧
+      y < edgeY e₂' t := by
+    have hev : ∀ᶠ t in nhds a, t < b ∧ t < b' ∧ edgeY e₁ t < y ∧
+        y < edgeY e₂ t ∧ edgeY e₁' t < y ∧ y < edgeY e₂' t :=
       (Filter.Eventually.and (Iio_mem_nhds hab)
         (Filter.Eventually.and (Iio_mem_nhds hab')
         ((Filter.Tendsto.eventually_lt_const hlo
@@ -4015,94 +4015,24 @@ theorem eq_of_isFaceTrap_straddle {W : Workspace}
         (Filter.Tendsto.eventually_const_lt hhi'
           (continuous_edgeY e₂').continuousAt))))))
     have hev' : ∀ᶠ t in nhdsWithin a (Ioi a),
-        (t < b ∧ t < b' ∧ edgeY e₁ t < v 1 ∧ v 1 < edgeY e₂ t ∧
-          edgeY e₁' t < v 1 ∧ v 1 < edgeY e₂' t) ∧ a < t :=
+        (t < b ∧ t < b' ∧ edgeY e₁ t < y ∧ y < edgeY e₂ t ∧
+          edgeY e₁' t < y ∧ y < edgeY e₂' t) ∧ a < t :=
       (hev.filter_mono nhdsWithin_le_nhds).and self_mem_nhdsWithin
     filter_upwards [hev'] with t ht
     exact ⟨ht.2, ht.1.1, ht.1.2.1, ht.1.2.2.1, ht.1.2.2.2.1,
       ht.1.2.2.2.2.1, ht.1.2.2.2.2.2⟩
   obtain ⟨t, hat, htb, htb', ht1, ht2, ht3, ht4⟩ := hall.exists
-  have hp0 : ((!₂[t, v 1] : plane)) 0 = t := rfl
-  have hp1 : ((!₂[t, v 1] : plane)) 1 = v 1 := rfl
-  have hmem : (!₂[t, v 1] : plane) ∈ (faceTrapOf W e₁ e₂ a b h).carrier := by
+  have hp0 : ((!₂[t, y] : plane)) 0 = t := rfl
+  have hp1 : ((!₂[t, y] : plane)) 1 = y := rfl
+  have hmem : (!₂[t, y] : plane) ∈ (faceTrapOf W e₁ e₂ a b h).carrier := by
     rw [mem_faceTrapOf_carrier, hp0, hp1]
     exact ⟨hat, htb, ht1, ht2⟩
-  have hmem' : (!₂[t, v 1] : plane) ∈
+  have hmem' : (!₂[t, y] : plane) ∈
       (faceTrapOf W e₁' e₂' a b' h').carrier := by
     rw [mem_faceTrapOf_carrier, hp0, hp1]
     exact ⟨hat, htb', ht3, ht4⟩
   obtain ⟨he1, he2, -, -⟩ := eq_of_mem_faceTrap_carriers h h' hmem hmem'
   exact ⟨he1, he2⟩
-
-/-- An equality filter of a duplicate-free list has length at most one. -/
-private theorem length_filter_eq_le_one_of_nodup {α : Type*}
-    [DecidableEq α] {l : List α} (h : l.Nodup) (v : α) :
-    (l.filter (fun u => u = v)).length ≤ 1 := by
-  simpa only [List.filter_eq, List.length_replicate] using
-    (List.nodup_iff_count_le_one.mp h v)
-
-/-- An `∨`-filter length is bounded by the sum of the two filter lengths. -/
-private theorem length_filter_or_le {α : Type*} (p q : α → Prop)
-    [DecidablePred p] [DecidablePred q] (l : List α) :
-    (l.filter (fun a => p a ∨ q a)).length ≤
-      (l.filter p).length + (l.filter q).length := by
-  have h := congrArg Multiset.card
-    (Multiset.filter_add_filter p q (l : Multiset α))
-  simp only [Multiset.card_add, Multiset.filter_coe, Multiset.coe_card] at h
-  omega
-
-/-- For nonempty `vs`, second components of `cyclicEdgesAux` are the tail followed by `first`. -/
-private theorem map_snd_cyclicEdgesAux (first : plane) :
-    ∀ vs : List plane, vs ≠ [] →
-      (cyclicEdgesAux first vs).map Prod.snd = vs.tail ++ [first] := by
-  intro vs
-  induction vs with
-  | nil => intro h; exact absurd rfl h
-  | cons v vs ih =>
-    cases vs with
-    | nil => simp [cyclicEdgesAux]
-    | cons w ws => simp [cyclicEdgesAux, ih]
-
-/-- First-endpoint filter length over `cyclicEdges` matches the vertices. -/
-private theorem length_filter_fst_cyclicEdges (vs : List plane)
-    (v : plane) :
-    ((cyclicEdges vs).filter (fun e => e.1 = v)).length =
-      (vs.filter (fun u => u = v)).length := by
-  simp only [← List.countP_eq_length_filter]
-  conv_rhs => rw [← map_fst_cyclicEdges vs]
-  exact (List.countP_map (p := fun u => decide (u = v)) (f := Prod.fst)).symm
-
-/-- Second-endpoint filter length over `cyclicEdges` matches the vertices. -/
-private theorem length_filter_snd_cyclicEdges (vs : List plane)
-    (v : plane) :
-    ((cyclicEdges vs).filter (fun e => e.2 = v)).length =
-      (vs.filter (fun u => u = v)).length := by
-  cases vs with
-  | nil => simp [cyclicEdges]
-  | cons v₀ vs' =>
-    simp only [← List.countP_eq_length_filter]
-    have hMap : ((cyclicEdges (v₀ :: vs')).map Prod.snd) = vs' ++ [v₀] :=
-      map_snd_cyclicEdgesAux v₀ (v₀ :: vs') (List.cons_ne_nil _ _)
-    have hCount : List.countP (fun e => e.2 = v) (cyclicEdges (v₀ :: vs')) =
-        List.countP (fun u => u = v)
-          ((cyclicEdges (v₀ :: vs')).map Prod.snd) :=
-      (List.countP_map (p := fun u => decide (u = v)) (f := Prod.snd)).symm
-    rw [hCount, hMap]
-    exact (List.perm_append_singleton v₀ vs').countP_eq _
-
-/-- At most two edges are incident to a vertex in general position. -/
-theorem length_filter_incident_edges_le {W : Workspace}
-    (hGP : W.GeneralPosition) (v : plane) :
-    ((edges W).filter (fun e => e.1 = v ∨ e.2 = v)).length ≤ 2 := by
-  have hOr := length_filter_or_le (fun e : plane × plane => e.1 = v)
-    (fun e => e.2 = v) (edges W)
-  have h1 : ((W.allVertices).filter (fun u => u = v)).length ≤ 1 :=
-    length_filter_eq_le_one_of_nodup (allVertices_nodup_of_gp hGP) v
-  simp only [edges, Workspace.allVertices, List.filter_append,
-    List.length_append, List.filter_flatten, List.length_flatten,
-    List.map_map, Function.comp_def, length_filter_fst_cyclicEdges,
-    length_filter_snd_cyclicEdges] at hOr h1 ⊢
-  omega
 
 /-- Edge pairs that start a strip at `a`: both edges from `edges W` with
 `StartPair` holding there. -/
@@ -4391,8 +4321,9 @@ private theorem card_fiber_le_vertexCount (W : Workspace) {a₀ : ℝ} :
   · rw [Finset.not_nonempty_iff_eq_empty.mp hnonempty]
     exact Nat.zero_le _
 
-/-- A fiber over a non-least critical abscissa has at most five quadruples:
-a smaller critical abscissa supplies the left slab. -/
+/-- In a general-position workspace, a fiber over a non-least critical
+abscissa has at most five quadruples: a smaller critical abscissa
+supplies the left slab. -/
 private theorem card_fiber_le_five (W : Workspace)
     (hGP : W.GeneralPosition) {a₀ a : ℝ} (ha₀ : a₀ ∈ critX W)
     (ha : a ∈ critX W) (hlt : a₀ < a) :
@@ -4400,9 +4331,9 @@ private theorem card_fiber_le_five (W : Workspace)
   obtain ⟨a', hslab, -⟩ := exists_isSlab_left ha₀ ha hlt
   exact card_filter_faceQuadruples_le_five hGP hslab
 
-/-- The face quadruple count is at most six times the vertex count: the
-least fiber uses the vertex bound, the rest use five each, and critical
-abscissas number at most the vertices. -/
+/-- In a general-position workspace, the face quadruple count is at most
+six times the vertex count: the least fiber uses the vertex bound, the
+rest use five each, and critical abscissas number at most the vertices. -/
 private theorem card_faceQuadruples_le (W : Workspace)
     (hGP : W.GeneralPosition) :
     (faceQuadruples W).card ≤ W.vertexCount + 5 * W.vertexCount := by
