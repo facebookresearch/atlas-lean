@@ -9,6 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
@@ -34,9 +35,9 @@ Encoding: an instance is the number `r` of elements and a list of subsets of `0,
 decoded from a bitstring with the repository's canonical `MetaMathlibExt.BitstringEncoding`.
 Undecodable bitstrings, and bitstrings decoding to malformed instances, are no-instances.
 
-NP-completeness is stated in the same form as the proved results in
-`CSLibExt.Computability.Complexity.Karp`: membership in `MetaMathlibExt.ComplexityTheory.NP`, plus
-a polynomial-time many-one reduction from every language in `NP` (`Cslib.CookLevin.PolyManyOneRed`).
+The module states the two halves of NP-completeness described in `WantedExt/README.md`: membership
+in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed`
+from SAT (`Cslib.CookLevin.satDec`).
 -/
 
 /-- **An exact-hitting-set instance.** The number `r` of elements and a list of subsets of
@@ -62,14 +63,18 @@ noncomputable def exactHittingSetDec : MetaMathlibExt.ComplexityTheory.DecisionP
     | some i => decide (WellFormed i ∧ ExactHittingSetFeasible i)
     | none => false
 
-/-- **Karp's HITTING SET is NP-complete.** The exact hitting set decision problem lies in NP, and
-every problem in NP reduces to it by a polynomial-time many-one reduction (R. M. Karp,
-"Reducibility among combinatorial problems", 1972, Main Theorem, problem 15, by the reduction
-EXACT COVER ∝ HITTING SET on p. 99). -/
-public theorem_wanted exactHittingSet_npComplete :
-    exactHittingSetDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L exactHittingSetDec
+/-- **Karp's HITTING SET belongs to NP.** A yes-instance has a polynomially bounded certificate
+checkable in polynomial time. -/
+public theorem_wanted exactHittingSet_mem_NP :
+    exactHittingSetDec ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to Karp's HITTING SET.** The reduction is polynomial-time and preserves the
+decision on every bit string.
+
+For the underlying NP-hardness result: R. M. Karp, "Reducibility among combinatorial problems",
+1972, Main Theorem, problem 15, by the reduction EXACT COVER ∝ HITTING SET on p. 99. -/
+public theorem_wanted satDec_polyManyOneRed_exactHittingSet :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec exactHittingSetDec
 
 end MetaMathlibExt.Complexity.NPComplete.ExactHittingSet

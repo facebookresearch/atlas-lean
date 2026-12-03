@@ -207,34 +207,6 @@ public theorem_wanted SelbergClassFunction.logDeriv_aPoint_partialFraction
             (analyticOrderNatAt (fun z ↦ iteratedDeriv k F.toFun z - a) ρ : ℂ) / (s - ρ)‖ ≤
         C * Real.log s.im
 
-/-- **Lemma 6, case a ≠ 0 (expansion of the logarithmic derivative).** Let $F$ be a function in
-the Selberg class with Dirichlet coefficients $a(n)$, let $k \ge 1$ and let $a \in \mathbb{C}$ with
-$a \ne 0$. Then there is a real number $E$ such that for every $s \in \mathbb{C}$ with
-$\operatorname{Re} s \ge E$,
-$$
-\frac{F^{(k+1)}(s)}{F^{(k)}(s) - a} = \sum_{l \ge 0} \sum_{n_0, \dots, n_l \ge 1}
-\frac{(-1)^{k(l+1)}}{a^{l+1}} (\log n_0)^{k+1} (\log n_1 \cdots \log n_l)^k
-\frac{a(n_0) \cdots a(n_l)}{n_0^s \cdots n_l^s},
-$$
-where $F^{(k)}$ is the $k$-th derivative of $F$ and the sum over all pairs of $l \ge 0$ and
-positive integers $(n_0, \dots, n_l)$ converges unconditionally (equivalently, absolutely).
-
-The paper sums over $n_i \ge \ell$, where $\ell \ge 2$ is least with $a(\ell) \ne 0$; the added
-terms vanish because $\log 1 = 0$ and $a(n) = 0$ for $2 \le n < \ell$.
-
-Source: M. P. Chaudhary, Salem Guiben, Kamel Mazhouda and Mohammed Mekkaoui, *On the a-Points
-of the kth Derivative of an L-Function in the Selberg Class*, INTEGERS 24 (2024), Article A11,
-Lemma 6 (`integers-2024-A11-lem-6`). -/
-public theorem_wanted SelbergClassFunction.hasSum_logDeriv_aPoint_of_ne_zero
-    (F : SelbergClassFunction) (k : ℕ) (hk : 1 ≤ k) (a : ℂ) (ha : a ≠ 0) :
-    ∃ E : ℝ, ∀ s : ℂ, E ≤ s.re →
-      HasSum (fun p : (Σ l : ℕ, Fin (l + 1) → ℕ) ↦
-          if ∀ i, 1 ≤ p.2 i then
-            (-1) ^ (k * (p.1 + 1)) / a ^ (p.1 + 1) * (Real.log (p.2 0 : ℝ) : ℂ) ^ (k + 1) *
-              (∏ i : Fin p.1, (Real.log (p.2 i.succ : ℝ) : ℂ) ^ k) *
-              (∏ i, F.coeff (p.2 i)) / ∏ i, ((p.2 i : ℕ) : ℂ) ^ s
-          else 0)
-        (iteratedDeriv (k + 1) F.toFun s / (iteratedDeriv k F.toFun s - a))
 
 /-- **Expansion of the logarithmic derivative of the k-th derivative (Lemma 6, zeros case).**
 Let $F$ be a function in the Selberg class with Dirichlet coefficients $a(n)$, write $F^{(k)}$ for

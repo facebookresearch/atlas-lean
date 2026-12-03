@@ -21,6 +21,7 @@ NP-completeness for `k = 3` to Gottlob, Miklós and Schwentick).
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
@@ -55,11 +56,13 @@ Encoding: the instance is decoded from a bitstring with the repository's
 canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
 bitstrings decoding to malformed instances, are no-instances.
 
-NP-completeness is stated in the same form as the proved results in
-`CSLibExt.Computability.Complexity.Karp`: membership in
-`MetaMathlibExt.ComplexityTheory.NP`, plus a polynomial-time many-one
-reduction from every language in `NP`
-(`Cslib.CookLevin.PolyManyOneRed`).
+NP-completeness is split into the two statements that `WantedExt/README.md` ("Splitting an
+NP-completeness proof") describes: membership of `generalizedHypertreeWidthThreeDec` in
+`Cslib.Complexity.NP`, and a polynomial-time many-one reduction (`Cslib.Complexity.PolyManyOneRed`)
+to `generalizedHypertreeWidthThreeDec` from SAT (`Cslib.CookLevin.satDec`), which is already proved
+NP-complete. `Cslib.Complexity.NPHard.of_polyManyOneRed` with the proved hardness of SAT turns the
+reduction into NP-hardness, and `Cslib.Complexity.NPComplete.mk` combines it with membership into
+NP-completeness.
 -/
 
 /-- An instance: a natural number `n` and the hyperedges, each a list of natural labels that need
@@ -100,12 +103,18 @@ noncomputable def generalizedHypertreeWidthThreeDec :
   | some i => decide (WellFormed i ∧ GeneralizedHypertreeWidthThreeFeasible i)
   | none => false
 
-/-- **GENERALIZED HYPERTREE WIDTH AT MOST 3 is NP-complete.** Source: Gottlob, Miklós and
-Schwentick (2009); Fischl, Gottlob and Pichler (2018), Section 1. -/
-public theorem_wanted generalizedHypertreeWidthThree_npComplete :
-    generalizedHypertreeWidthThreeDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L generalizedHypertreeWidthThreeDec
+/-- **GENERALIZED HYPERTREE WIDTH AT MOST 3 belongs to NP.** A yes-instance has a polynomially
+bounded certificate checkable in polynomial time. -/
+public theorem_wanted generalizedHypertreeWidthThree_mem_NP :
+    generalizedHypertreeWidthThreeDec ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to GENERALIZED HYPERTREE WIDTH AT MOST 3.** The reduction is polynomial-time and
+preserves the decision on every bit string.
+
+For the underlying NP-hardness result: Gottlob, Miklós and Schwentick (2009); Fischl, Gottlob and
+Pichler (2018), Section 1. -/
+public theorem_wanted satDec_polyManyOneRed_generalizedHypertreeWidthThree :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec generalizedHypertreeWidthThreeDec
 
 end MetaMathlibExt.Complexity.NPComplete.GeneralizedHypertreeWidthThree

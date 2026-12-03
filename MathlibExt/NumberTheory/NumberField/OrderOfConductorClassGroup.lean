@@ -81,8 +81,7 @@ theorem intQuotientMapSpanNat_mk (n : ℕ) (m : ℤ) :
 
 variable [NumberField K]
 
-/-- `ℤ/nℤ → 𝒪_K/n𝒪_K` is injective: `n𝒪_K ∩ ℤ = nℤ`
-(`NumberField.comap_algebraMap_span_natCast`). -/
+/-- For a number field `K`, `ℤ/nℤ → 𝒪_K/n𝒪_K` is injective, that is, `n𝒪_K ∩ ℤ = nℤ`. -/
 theorem intQuotientMapSpanNat_injective (n : ℕ) :
     Function.Injective (intQuotientMapSpanNat K n) := by
   refine Ideal.quotientMap_injective' (le_of_eq ?_)
@@ -91,7 +90,7 @@ theorem intQuotientMapSpanNat_injective (n : ℕ) :
 variable (K) in
 /-- **The residue map to the class group of the order of conductor `n`.** For a number field `K`
 with `[K : ℚ] ≥ 2` and `n ≥ 1`, the homomorphism `(𝒪_K/n𝒪_K)ˣ → Cl(O)`, `O = ℤ + n𝒪_K`, which
-sends the residue of `α` to the class of `α𝒪_K ∩ O` (`NumberField.classGroupResidueHom_apply`):
+sends the residue of any `α ≠ 0` to the class of `α𝒪_K ∩ O`:
 Conrad's map `(𝒪_K/𝔠)ˣ → Cl(O)` (`NumberField.IsOrder.residueClassHom`) for the conductor
 `𝔠 = n𝒪_K` (`NumberField.conductorIdeal_orderOfConductor`). -/
 noncomputable def classGroupResidueHom (hK : 2 ≤ Module.finrank ℚ K) (n : ℕ) (hn : 0 < n) :
@@ -102,8 +101,8 @@ noncomputable def classGroupResidueHom (hK : 2 ≤ Module.finrank ℚ K) (n : �
     (Units.mapEquiv (Ideal.quotEquivOfEq
       (conductorIdeal_orderOfConductor (K := K) n hK)).toMulEquiv).symm.toMonoidHom
 
-/-- The value of `NumberField.classGroupResidueHom` at the residue of `α`: the class
-`NumberField.IsOrder.coprimeClass α` of `α𝒪_K ∩ O`. -/
+/-- The value of `NumberField.classGroupResidueHom` at the residue of `α`:
+`NumberField.IsOrder.coprimeClass α`, the class of `α𝒪_K ∩ O` when `α ≠ 0`. -/
 theorem classGroupResidueHom_apply (hK : 2 ≤ Module.finrank ℚ K) {n : ℕ} (hn : 0 < n)
     (t : (integralClosure ℤ K ⧸ Ideal.span {(n : integralClosure ℤ K)})ˣ)
     {α : integralClosure ℤ K}

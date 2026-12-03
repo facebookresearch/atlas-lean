@@ -47,7 +47,9 @@ private theorem H_eq {σ : ℝ} (hσ : 1 < σ) {z : ℝ} (hz : 0 < z) :
   rw [inv_inv] at h
   exact h
 
--- The antiderivative `B(u) = 8x log u - √(xu) (ℓ² + 12ℓ + 40)`, `ℓ = log (x/u)`, of `H(u/x)`.
+-- On `u > 0`, `B(u) = 8x log u - √(xu) (ℓ² + 12ℓ + 40)`, `ℓ = log (x/u)`, is an antiderivative of
+-- `8x/u - √(x/u) (ℓ + 4)²/2`; this equals `H(u/x)` only for `0 < u ≤ x` (`H = 0` beyond `x`),
+-- which is the range where it is used.
 private theorem hasDerivAt_B {x u : ℝ} (hx : 0 < x) (hu : 0 < u) :
     HasDerivAt (fun u => 8 * x * Real.log u -
         √(x * u) * (Real.log (x / u) ^ 2 + 12 * Real.log (x / u) + 40))

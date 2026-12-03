@@ -44,8 +44,8 @@ deviations `δ i j = domDev p w i j`, and the additive genetic variance in fitne
   partial-change form (Price 1972; Ewens 1989): the change in mean fitness attributable to the
   change of allele frequencies with the average effects held fixed,
   `2 ∑ i, α i Δp_i`, equals `V_A / w̄`.
-* `diploidMeanFitness_diploidSelect_sub_eq`: the total discrete change is not `V_A / w̄` in
-  general: `w̄(p') - w̄(p) = V_A / w̄ + (∑ i, ∑ j, p i p j α i α j δ i j) / w̄ ^ 2`.
+* `diploidMeanFitness_diploidSelect_sub_eq`: the total discrete change is `V_A / w̄` plus a
+  dominance term: `w̄(p') - w̄(p) = V_A / w̄ + (∑ i, ∑ j, p i p j α i α j δ i j) / w̄ ^ 2`.
 * `diploidMeanFitness_diploidSelect_sub_of_domDev_eq_zero`: with no dominance deviations the
   total change equals `V_A / w̄`.
 
@@ -190,8 +190,7 @@ private theorem selected_domDev_eq {ι : Type*} [Fintype ι] {p : ι → ℝ}
 
 /-- **Total change in mean fitness under diploid selection.** In the model domain, the total
 change in mean fitness over one generation is the additive term `V_A / w̄` plus a dominance term:
-`w̄(p') - w̄(p) = V_A / w̄ + (∑ i, ∑ j, p_i p_j α_i α_j δ_ij) / w̄ ^ 2`. In general the total
-discrete change is therefore not `V_A / w̄`. -/
+`w̄(p') - w̄(p) = V_A / w̄ + (∑ i, ∑ j, p_i p_j α_i α_j δ_ij) / w̄ ^ 2`. -/
 theorem diploidMeanFitness_diploidSelect_sub_eq {ι : Type*} [Fintype ι] {p : ι → ℝ}
     {w : ι → ι → ℝ} (hm : IsDiploidModel p w) :
     diploidMeanFitness (diploidSelect p w) w - diploidMeanFitness p w =
