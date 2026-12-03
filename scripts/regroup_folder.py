@@ -188,6 +188,8 @@ class Plan:
     taxonomy: str | None = None
     notes: list[str] = field(default_factory=list)
     source: Folder | None = None
+    #: scripts/taxonomy.json's text the new text was made from: the file must still read so when it is written.
+    taxonomy_base: str | None = None
 
 
 def roadmap_id(given: str) -> str:
@@ -514,7 +516,7 @@ def plan(mode: str, folder_path: str, options: argparse.Namespace) -> Plan:
     folder = read_folder(folder_path, taxonomy)
     kind = level(folder_path, taxonomy)
     notes: list[str] = []
-    taxonomy_text = None
+    taxonomy_text = taxonomy_base = None
     if mode == "nest":
         names = []
         for given in options.entries:
@@ -546,7 +548,7 @@ def plan(mode: str, folder_path: str, options: argparse.Namespace) -> Plan:
         group.children = folder.ordered(names)
         groups = [group]
         if kind == "field":
-            taxonomy_text = subfield_taxonomy(folder_path, group, folder, taxonomy, notes)
+            taxonomy_base, taxonomy_text = subfield_taxonomy(folder_path, group, folder, taxonomy, notes)
     elif mode == "parts":
         entries = folder.ordered(list(folder.entries))
         if len(entries) <= wiki.MAX_CHILDREN:
@@ -611,7 +613,7 @@ def plan(mode: str, folder_path: str, options: argparse.Namespace) -> Plan:
     if unlisted:
         notes.append(f"not listed on {folder_path}/README.md, now listed after the listed ones: {', '.join(unlisted)}")
     return Plan(mode, folder_path, options.base_sha, groups, moves, ledger, pages, new_rows, moved, taxonomy_text,
-                notes, folder)
+                notes, folder, taxonomy_base)
 
 
 def all_groups(group: Group):
@@ -708,7 +710,8 @@ def module_groups(folder: Folder, notes: list[str]) -> list[Group]:
     return groups
 
 
-def subfield_taxonomy(field_path: str, group: Group, folder: Folder, taxonomy: dict, notes: list[str]) -> str:
+def subfield_taxonomy(field_path: str, group: Group, folder: Folder, taxonomy: dict,
+                      notes: list[str]) -> tuple[str, str]:
     """scripts/taxonomy.json with *group* a new last subfield of the field *field_path*, and placed there every
     placement of the field that places a page it receives (by the module of the declaration the page's row credits) or
     names a topic folder it receives (by the slug of its title, as generate_wiki names a topic folder), with every
@@ -760,12 +763,14 @@ def subfield_taxonomy(field_path: str, group: Group, folder: Folder, taxonomy: d
                       f"place pages it leaves in the field: {', '.join(left[:8])}" + (" ..." if len(left) > 8 else "")
                       + "; nest them too, or regroup inside a topic instead")
     text = (wiki.ROOT / "scripts" / "taxonomy.json").read_text(encoding="utf-8")
+    if json.loads(text) != taxonomy:
+        raise Refused("scripts/taxonomy.json changed while this planned; run again")
     edited = with_subfield(text, subject, slug, {"slug": group.slug, "title": group.title,
                                                   "description": group.description})
     edited = with_places(edited, {key: {**placements[key], "to": group.path} for key in keys})
     notes.append(f"taxonomy: subfield {group.path} added; {len(keys)} placements moved there"
                  + (f" (topics: {', '.join(sorted(titles))})" if titles else ""))
-    return edited
+    return text, edited
 
 
 def page_modules(rows: dict[str, tuple[int, dict]]) -> dict[str, tuple[str, ...]]:
@@ -1198,10 +1203,11 @@ def run_moves_journaled(plan_: Plan, options: argparse.Namespace, log, journal: 
     return results
 
 
-def put(path: Path, data: bytes, journal: Journal | None) -> None:
-    """Write *path*: through the journal in the checkout, directly in the scratch copy (no journal)."""
+def put(path: Path, data: bytes, journal: Journal | None, base: bytes | None) -> None:
+    """Write *path*: through the journal in the checkout, only if it still holds *base*, the version *data* was made
+    from (None: no file); directly in the scratch copy (no journal)."""
     if journal is not None:
-        journal.write(path, data)
+        journal.write(path, data, base=base)
     else:
         path.parent.mkdir(parents=True, exist_ok=True)
         path.write_bytes(data)
@@ -1213,8 +1219,8 @@ def fix_subjects(vault: Path, plan_: Plan, journal: Journal | None = None) -> li
     fixed = []
     ids = {article_id: (old, new) for old, new, article_id in plan_.moved}
     for path in sorted((vault / "links").glob("*.jsonl")):
-        text = path.read_text(encoding="utf-8")
-        records, ends = sync.records(text)
+        base = path.read_bytes()
+        records, ends = sync.records(base.decode("utf-8"))
         changed = False
         for number, line in enumerate(records):
             if not line.strip():
@@ -1233,7 +1239,7 @@ def fix_subjects(vault: Path, plan_: Plan, journal: Journal | None = None) -> li
             changed = True
             fixed.append(new)
         if changed:
-            put(path, "".join(line + end for line, end in zip(records, ends)).encode("utf-8"), journal)
+            put(path, "".join(line + end for line, end in zip(records, ends)).encode("utf-8"), journal, base)
     return fixed
 
 
@@ -1241,18 +1247,24 @@ def placeholders(vault: Path, plan_: Plan, journal: Journal | None = None) -> No
     """Each new folder's page, its title alone, written before the moves so that each moves into a folder article."""
     for relative, text in plan_.pages.items():
         if relative != f"{plan_.folder}/README.md":
-            put(vault / "roadmap" / relative, (text.split("\n", 1)[0] + "\n").encode("utf-8"), journal)
+            put(vault / "roadmap" / relative, (text.split("\n", 1)[0] + "\n").encode("utf-8"), journal, None)
 
 
 def write_pages(vault: Path, plan_: Plan, folder: Folder, journal: Journal | None = None) -> None:
     """The new folders' pages, and the folder's page edited from what `autoform move` left of it."""
     readme = vault / "roadmap" / plan_.folder / "README.md"
-    text = readme.read_text(encoding="utf-8")
+    read = readme.read_bytes()
+    text = read.decode("utf-8")
     _, body = sync.split_frontmatter(text)
     plan_.pages[f"{plan_.folder}/README.md"] = text[: len(text) - len(body)] + edited_body(
         folder, body, plan_.groups, plan_.mode == "parts")
     for relative, text in plan_.pages.items():
-        put(vault / "roadmap" / relative, text.encode("utf-8"), journal)
+        path = vault / "roadmap" / relative
+        # The folder's page is edited from what it held just now; a new folder's page was this run's (its stand-in, as
+        # the moves left it): the last bytes the journal has this run leave in it.
+        last = journal.wrote.get(path) if journal is not None else None
+        put(path, text.encode("utf-8"), journal, read if relative == f"{plan_.folder}/README.md" else
+            (last[-1] if last else None))
 
 
 def changes_of(scratch: Scratch) -> tuple[dict[str, bytes], list[str]]:
@@ -1310,6 +1322,20 @@ def stage(path: Path, data: bytes, mode: int | None = None) -> str:
     return temporary
 
 
+class Changed(Refused):
+    """A file the apply was about to write or remove no longer holds the version the plan read: someone else changed it
+    during the run."""
+
+    def __init__(self, path: Path) -> None:
+        self.path = path
+        try:
+            shown = path.relative_to(wiki.ROOT)
+        except ValueError:
+            shown = path
+        super().__init__(f"{shown}: changed during the run, after this read it; it is left as it is, and nothing is "
+                         "written over it; run again")
+
+
 class Journal:
     """Every file the apply writes in the checkout: the bytes it had before the run (None for no file), and every
     content this run may leave in it (None for no file), recorded before the write that leaves it, so that a stop at any
@@ -1357,15 +1383,32 @@ class Journal:
             folder = folder.parent
         self.made += [folder for folder in reversed(missing) if folder not in self.made]
 
-    def write(self, path: Path, data: bytes, mode: int | None = None) -> None:
-        self.mark(path, data)
+    def write(self, path: Path, data: bytes, mode: int | None = None, *, base: bytes | None) -> None:
+        """Write *data* at *path*, whole, only if *path* still holds *base*, the version the data was made from (None:
+        no file): otherwise nothing is written and Changed is raised, for the apply to stop and roll back."""
         self.folder(path.parent)
-        install(path, data, mode)
+        temporary = stage(path, data, mode)
+        try:
+            self._act(path, data, base, lambda: os.replace(temporary, path))
+        finally:
+            unstage(temporary)
 
-    def remove(self, path: Path) -> None:
-        self.mark(path, None)
-        if path.exists():
-            path.unlink()
+    def remove(self, path: Path, *, base: bytes | None) -> None:
+        """Remove *path* only if it still holds *base*, the version the plan read; otherwise raise Changed."""
+        self._act(path, None, base, lambda: path.unlink() if base is not None else None)
+
+    def _act(self, path: Path, data: bytes | None, base: bytes | None, act) -> None:
+        self.mark(path, data)
+        # Read, compare, act, with nothing in between: the file is written or removed only if it still holds the version
+        # the plan read. A save landing after this read and before the os.replace or unlink, a window of two statements,
+        # is not seen: POSIX has no compare-and-replace on a path, so the window cannot be closed, only kept this small.
+        now = path.read_bytes() if path.is_file() else None
+        if now != base:
+            self.wrote[path].pop()
+            if not self.wrote[path]:
+                del self.wrote[path]
+            raise Changed(path)
+        act()
 
     def undo(self) -> tuple[list[str], list[str], list[str]]:
         """Put back, whole, each file this run wrote that holds what this run may have left in it, and remove the
@@ -1497,7 +1540,8 @@ def copy_back(scratch: Scratch, written: dict[str, bytes], removed: list[str], j
             after = [line for line in sync.records(data.decode("utf-8"))[0] if line.strip()]
             if len(after) != len(before):
                 raise RuntimeError(f"{relative}: autoform move added or removed rows in the copy; none is copied back")
-            records, ends = sync.records((real / relative).read_text(encoding="utf-8"))
+            current = (real / relative).read_bytes()
+            records, ends = sync.records(current.decode("utf-8"))
             for old, new in zip(before, after):
                 if old == new:
                     continue
@@ -1514,14 +1558,17 @@ def copy_back(scratch: Scratch, written: dict[str, bytes], removed: list[str], j
                     raise RuntimeError(f"{relative}: the row {article} changed in the checkout while the copy moved it; "
                                        "nothing is copied back")
                 records[found[0]] = new
-            journal.write(real / relative, "".join(line + end for line, end in zip(records, ends)).encode("utf-8"))
+            journal.write(real / relative, "".join(line + end for line, end in zip(records, ends)).encode("utf-8"),
+                          base=current)
             continue
         source = scratch.vault / relative
-        journal.write(real / relative, data, os.stat(source).st_mode)
+        # Each file only if it still holds what was copied (or is still absent): checked again just before each write,
+        # since a save may land while the files before it are written.
+        journal.write(real / relative, data, os.stat(source).st_mode, base=scratch.snapshot.get(relative))
     for relative in removed:
         if relative in scratch.rows:
             raise RuntimeError(f"{relative}: autoform move removed a links file in the copy")
-        journal.remove(real / relative)
+        journal.remove(real / relative, base=scratch.snapshot[relative])
     # Folders the moves emptied go, as `autoform move` removes them.
     for relative in sorted({str(PurePosixPath(path).parent) for path in removed}, key=lambda path: -path.count("/")):
         folder = real / relative
@@ -1608,7 +1655,9 @@ def insert_new_rows(plan_: Plan, journal: Journal) -> list[dict]:
         by_file.setdefault(sync.links_file(under(page)), []).append(row)
     for path, rows in by_file.items():
         # As sync_wiki.insert_rows writes them, through the journal.
-        journal.write(path, sync.inserted(path.read_bytes().decode("utf-8") if path.exists() else "", rows).encode("utf-8"))
+        base = path.read_bytes() if path.exists() else None
+        journal.write(path, sync.inserted(base.decode("utf-8") if base is not None else "", rows).encode("utf-8"),
+                      base=base)
     return plan_.rows
 
 
@@ -1784,7 +1833,9 @@ def main(argv: list[str]) -> int:
                           f"read them: {', '.join(named)}; run again")
         log("links: no page or row names what moved by its old path")
         if plan_.taxonomy is not None:
-            journal.write(wiki.ROOT / "scripts" / "taxonomy.json", plan_.taxonomy.encode("utf-8"))
+            # Only over the text the plan edited: a taxonomy changed since (another field's description, say) refuses.
+            journal.write(wiki.ROOT / "scripts" / "taxonomy.json", plan_.taxonomy.encode("utf-8"),
+                          base=plan_.taxonomy_base.encode("utf-8"))
             log("wrote scripts/taxonomy.json")
         fragment = write_fragment(slug, plan_.base, plan_.ledger, journal)
         writing = False
