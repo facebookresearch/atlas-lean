@@ -15,46 +15,12 @@ public import Mathlib.NumberTheory.Padics.PadicVal.Basic
 public import MathlibExt.NumberTheory.SPerfect
 public import MathlibExt.NumberTheory.SignedBinarySum
 public import MathlibExt.NumberTheory.SignedBinarySumExistsFinsetIsSPerfectAndNotIsSPerfectOfIsPrimePow
+public import MathlibExt.NumberTheory.SPerfectZeroMulSucc
 
 namespace MetaMathlibExt
 
 @[expose] public section
 
-
-/-- If `n` is `{0, m}`-perfect with `m ≥ 1`, then so is `(m + 1) * n`.
-
-Source: Ross, *A Perfect Number Generalization and Some Euclid-Euler Type Results*, JIS 27 (2024),
-Article 24.7.5, Lemma 5 (`jis-2024-24.7.5-lem-5`). No sign hypothesis is
-needed: a `{0, m}`-perfect number satisfies `n - 1 ≥ 0`. -/
-public theorem_wanted isSPerfect_zero_mul_succ (m : ℕ) (hm : 1 ≤ m) (n : ℤ)
-    (h : IsSPerfect {0, (m : ℤ)} n) : IsSPerfect {0, (m : ℤ)} ((m + 1) * n)
-
-/-- There are infinitely many (positive) `{0, m}`-perfect numbers for every
-`m ≥ 1`.
-
-Source: Ross, *A Perfect Number Generalization and Some Euclid-Euler Type Results*, JIS 27 (2024),
-Article 24.7.5, Theorem 6 (`jis-2024-24.7.5-thm-6`). -/
-public theorem_wanted setOf_isSPerfect_zero_infinite (m : ℕ) (hm : 1 ≤ m) :
-    {n : ℕ | IsSPerfect {0, (m : ℤ)} n}.Infinite
-
-/-- Characterization of `{-1, m}`-perfect numbers of the form `2^k p` along
-powers of two, for `m ≥ 1`: with `β = ν₂(m + 1)`, if `2^k p` and `2^(k+α) p` are both
-`{-1, m}`-perfect (`p` an odd prime, `k, α ≥ 1`) then
-`2^α ≡ 1 [(m + 1) / 2^β]`; conversely, if `2^k p` is `{-1, m}`-perfect with
-`k ≥ β` then so is `2^(k+α) p` whenever `2^α ≡ 1 [(m + 1) / 2^β]`.
-
-Source: Ross, *A Perfect Number Generalization and Some Euclid-Euler Type Results*, JIS 27 (2024),
-Article 24.7.5, Theorem 9 (`jis-2024-24.7.5-thm-9`). The converse is stated
-for every `α : ℕ` (the case `α = 0` is trivial). -/
-public theorem_wanted isSPerfect_neg_one_two_pow_mul_prime_iff (m : ℕ) (hm : 1 ≤ m)
-    (p : ℕ) (hp : p.Prime) (hp2 : p ≠ 2) :
-    (∀ k α : ℕ, 1 ≤ k → 1 ≤ α →
-      IsSPerfect {-1, (m : ℤ)} (2 ^ k * p) → IsSPerfect {-1, (m : ℤ)} (2 ^ (k + α) * p) →
-      2 ^ α ≡ 1 [ZMOD ((m + 1) / 2 ^ ((m + 1).factorization 2) : ℤ)]) ∧
-    (∀ k α : ℕ, (m + 1).factorization 2 ≤ k →
-      IsSPerfect {-1, (m : ℤ)} (2 ^ k * p) →
-      2 ^ α ≡ 1 [ZMOD ((m + 1) / 2 ^ ((m + 1).factorization 2) : ℤ)] →
-      IsSPerfect {-1, (m : ℤ)} (2 ^ (k + α) * p))
 
 /-- Construction of `{-1, m}`-perfect numbers `2^k p` for `m ≥ 1`: with `β = ν₂(m + 1)`
 and `α > β` such that `2^α ≡ 1 [(m + 1) / 2^β]`, every prime
@@ -76,18 +42,6 @@ Source: Ross, *A Perfect Number Generalization and Some Euclid-Euler Type Result
 Article 24.7.5, Corollary 11 (`jis-2024-24.7.5-cor-11`). -/
 public theorem_wanted setOf_isSPerfect_neg_one_infinite (m : ℕ) (hm : 1 ≤ m) :
     {n : ℕ | IsSPerfect {-1, (m : ℤ)} n}.Infinite
-
-/-- Prime-power lifting for `{-1, 1}`-perfect numbers: for a prime `p ∤ n`,
-(a) if `n` is `{-1, 1}`-perfect then so is `n p^k` for every `k ≥ 1`;
-(b) if `n p` is `{-1, 1}`-perfect then so is `n p^(2k-1)` for every `k ≥ 1`.
-
-Source: Ross, *A Perfect Number Generalization and Some Euclid-Euler Type Results*, JIS 27 (2024),
-Article 24.7.5, Lemma 13 (`jis-2024-24.7.5-lem-13`). -/
-public theorem_wanted isSPerfect_neg_one_one_mul_prime_pow (n : ℤ) (p : ℕ) (hp : p.Prime)
-    (hpn : ¬ (p : ℤ) ∣ n) :
-    (IsSPerfect {-1, 1} n → ∀ k, 1 ≤ k → IsSPerfect {-1, 1} (n * p ^ k)) ∧
-    (IsSPerfect {-1, 1} (n * p) → ∀ k, 1 ≤ k → IsSPerfect {-1, 1} (n * p ^ (2 * k - 1)))
-
 
 /-- Even `{-1, 1}`-perfect numbers: if `d ≥ 1` is odd and not a square, then
 `2^k d` is `{-1, 1}`-perfect for all sufficiently large `k`; conversely, if
