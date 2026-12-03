@@ -45,6 +45,7 @@ L. J. Guibas and A. M. Odlyzko, "Periods in strings", Journal of Combinatorial T
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Algorithms.Lean.StringMatching.Basic
 public import Mathlib.Probability.ProductMeasure
 public import Mathlib.RingTheory.PowerSeries.Basic
 public import Mathlib.Data.ENat.Lattice
@@ -79,10 +80,11 @@ def corr (A B : List α) (z : ℚ) : ℚ :=
 variable [Fintype α]
 
 open Classical in
-/-- `f(n)`: the number of words `w` of length `n` over `α` in which `A` is not a contiguous factor
-(`A <:+: w`, `List.IsInfix`). -/
+/-- `f(n)`: the number of words `w : Fin n → α` such that there is no offset `k` with
+`MatchAt A (List.ofFn w) k`. -/
 noncomputable def avoidCount (A : List α) (n : ℕ) : ℕ :=
-  (Finset.univ.filter fun w : Fin n → α => ¬ A <:+: List.ofFn w).card
+  (Finset.univ.filter fun w : Fin n → α =>
+    ¬ ∃ k, Cslib.Algorithms.Lean.StringMatching.MatchAt A (List.ofFn w) k).card
 
 /-- The polynomial `c(x) = ∑_{r border of A} x^{|A| - r}` as a power series. -/
 noncomputable def corrSeries (A : List α) : PowerSeries ℤ :=
