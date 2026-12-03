@@ -1,31 +1,31 @@
 # Global determinant criterion for a unique positive equilibrium in every class
 
-**Setting.** As in the [uniqueness criterion](../../../not-yet-classified/multistationarity-degree-criterion/exists-unique-equilibrium.md) and the
-[multistationarity criterion](../../../not-yet-classified/multistationarity-degree-criterion/multiple-equilibria.md) (Conradi, Feliu, Mincheva and Wiuf 2017,
-Theorem 1 (A′) and (B′)): an [admissible](../../../not-yet-classified/multistationarity-degree-criterion/admissible.md) [reaction system](../../../not-yet-classified/multistationarity-degree-criterion/reaction-system.md)
+**Setting.** As in the [uniqueness criterion](../../network-control-and-stability/multistationarity-and-uniqueness-of-equilibria/multistationarity-degree-criterion/exists-unique-equilibrium.md) and the
+[multistationarity criterion](../../network-control-and-stability/multistationarity-and-uniqueness-of-equilibria/multistationarity-degree-criterion/multiple-equilibria.md) (Conradi, Feliu, Mincheva and Wiuf 2017,
+Theorem 1 (A′) and (B′)): an [admissible](../../network-control-and-stability/multistationarity-and-uniqueness-of-equilibria/multistationarity-degree-criterion/admissible.md) [reaction system](../../network-control-and-stability/multistationarity-and-uniqueness-of-equilibria/multistationarity-degree-criterion/reaction-system.md)
 $\dot x = f(x) = N v(x)$ with stoichiometric matrix $N$ of rank $s$, a
-[row-reduced conservation matrix](../../../not-yet-classified/multistationarity-degree-criterion/is-row-reduced-conservation.md) $W$ with pivots, the classes
+[row-reduced conservation matrix](../../network-control-and-stability/multistationarity-and-uniqueness-of-equilibria/multistationarity-degree-criterion/is-row-reduced-conservation.md) $W$ with pivots, the classes
 $P_c = \{x \ge 0 : W x = c\}$ and $P_c^+ = P_c \cap \mathbb{R}^n_{>0}$, and the matrix
-[$M(x)$](../../../not-yet-classified/multistationarity-degree-criterion/m.md), the Jacobian of the system $\varphi_c$ obtained from $f$ by replacing its pivot
+[$M(x)$](../../network-control-and-stability/multistationarity-and-uniqueness-of-equilibria/multistationarity-degree-criterion/m.md), the Jacobian of the system $\varphi_c$ obtained from $f$ by replacing its pivot
 rows with the conservation laws $W x - c$ (it does not depend on $c$). For a class with
 $P_c^+ \ne \emptyset$, when the semiflow is dissipative and $P_c$ has no boundary equilibria, those
 criteria give exactly one positive equilibrium in $P_c$, nondegenerate, if
 $\operatorname{sign}\det M(x) = (-1)^s$ at every positive equilibrium $x \in P_c^+$, and at least
 two if $\operatorname{sign}\det M(x) = (-1)^{s+1}$ at some positive equilibrium in $P_c^+$.
 
-**Corollary.** Assume the semiflow is [dissipative](../../../not-yet-classified/multistationarity-degree-criterion/dissipative.md) and no class $P_c$ with
+**Corollary.** Assume the semiflow is [dissipative](../../network-control-and-stability/multistationarity-and-uniqueness-of-equilibria/multistationarity-degree-criterion/dissipative.md) and no class $P_c$ with
 $P_c^+ \ne \emptyset$ contains boundary equilibria. If $\operatorname{sign}\det M(x) = (-1)^s$ for
 all $x \in \mathbb{R}^n_{>0}$ (for instance, for injective networks), then every class with
 $P_c^+ \ne \emptyset$ contains exactly one positive equilibrium, and it is
-[nondegenerate](../../../not-yet-classified/multistationarity-degree-criterion/nondegenerate.md).
+[nondegenerate](../../network-control-and-stability/multistationarity-and-uniqueness-of-equilibria/multistationarity-degree-criterion/nondegenerate.md).
 
 ## Depends on
 
-- [Uniqueness criterion](../../../not-yet-classified/multistationarity-degree-criterion/exists-unique-equilibrium.md)
-- [Multistationarity criterion](../../../not-yet-classified/multistationarity-degree-criterion/multiple-equilibria.md)
-- [M](../../../not-yet-classified/multistationarity-degree-criterion/m.md)
-- [Dissipative](../../../not-yet-classified/multistationarity-degree-criterion/dissipative.md)
-- [Nondegenerate](../../../not-yet-classified/multistationarity-degree-criterion/nondegenerate.md)
+- [Uniqueness criterion](../../network-control-and-stability/multistationarity-and-uniqueness-of-equilibria/multistationarity-degree-criterion/exists-unique-equilibrium.md)
+- [Multistationarity criterion](../../network-control-and-stability/multistationarity-and-uniqueness-of-equilibria/multistationarity-degree-criterion/multiple-equilibria.md)
+- [M](../../network-control-and-stability/multistationarity-and-uniqueness-of-equilibria/multistationarity-degree-criterion/m.md)
+- [Dissipative](../../network-control-and-stability/multistationarity-and-uniqueness-of-equilibria/multistationarity-degree-criterion/dissipative.md)
+- [Nondegenerate](../../network-control-and-stability/multistationarity-and-uniqueness-of-equilibria/multistationarity-degree-criterion/nondegenerate.md)
 
 ## Expansion
 
