@@ -55,18 +55,6 @@ public theorem_wanted doublePerfect_ncard (n : ℕ) (hn : 4 ≤ n) :
         (orderedFactorizationCount (n - 1) : ℤ) - orderedFactorizationCount ((n - 1) / 4)
       else orderedFactorizationCount (n - 1)
 
-/-- **Double-perfect partitions from perfect partitions.** Let $N > 3$. A multiset $\lambda$ of
-natural numbers is a double-perfect partition of $N$ of order $1$ if and only if there is a
-perfect partition $\beta$ of $N - 2$ such that either $1$ occurs exactly once in $\beta$ and
-$\lambda$ is $\beta$ with two more parts equal to $1$, or $2$ is not a part of $\beta$ and
-$\lambda$ is $\beta$ with one more part equal to $2$.
-
-Source: Augustine O. Munagi, *Double Perfect Partitions of Higher Order*, INTEGERS 25 (2025),
-Article A109, Proposition 2 (`integers-2025-A109-prop-2`). -/
-public theorem_wanted isDoublePerfect_one_iff (N : ℕ) (hN : 3 < N) (l : Multiset ℕ) :
-    IsDoublePerfectOfOrder 1 N l ↔ ∃ β, IsPerfectPartition (N - 2) β ∧
-      ((β.count 1 = 1 ∧ l = β + {1, 1}) ∨ (2 ∉ β ∧ l = β + {2}))
-
 /-- **Lee's two forms of double-perfect partitions.** For an integer $B$, an integer $k \ge 2$ and
 integers $q_3, \dots, q_k \ge 1$, write $T_B(q_3, \dots, q_k)$ for the parts
 $B^{q_3}, (B(q_3+1))^{q_4}, \dots, (B(q_3+1) \cdots (q_{k-1}+1))^{q_k}$ (no parts when $k = 2$).
@@ -132,21 +120,6 @@ public theorem_wanted typeADoublePerfect_ncard (r N : ℕ) (hr : 1 ≤ r) (hN : 
             orderedFactorizationCount ((N - r) / (r + 1))
       else orderedFactorizationCount (N - r)
 
-/-- **Adding equal parts to a Type-A double-perfect partition.** Let $r \ge 1$ and
-$n \ge 2(r+1)$ be integers, and let $\lambda$ be a Type-A double-perfect partition of $n$ of
-order $r$. Then for every natural number $m$, the partition obtained from $\lambda$ by adding $m$
-parts equal to $n - r$ is a Type-A double-perfect partition of $n + m(n - r)$ of order $r$.
-
-The bound $n \ge 2(r+1)$ is needed: for $r = 1$ and $n = 2$, the partition $(1^2)$, obtained
-from the empty perfect partition of $0$ by adding two parts $1$, is Type-A double-perfect of
-order $1$, but adding $m = 2$ parts equal to $1$ gives $(1^4)$, which is not double-perfect of
-order $1$ because it contains only one partition of $2$.
-
-Source: Augustine O. Munagi, *Double Perfect Partitions of Higher Order*, INTEGERS 25 (2025),
-Article A109, Proposition 3 (`integers-2025-A109-prop-3`). -/
-public theorem_wanted isTypeADoublePerfect_add_replicate (r n : ℕ) (hr : 1 ≤ r)
-    (hn : 2 * (r + 1) ≤ n) (l : Multiset ℕ) (hl : IsTypeADoublePerfect r n l) (m : ℕ) :
-    IsTypeADoublePerfect r (n + m * (n - r)) (l + Multiset.replicate m (n - r))
 
 /-- **Adding a copy of the largest part to a double-perfect partition.** Let $r \ge 1$,
 $n \ge 2(r+1)$, and let $\lambda$ be a double-perfect partition of $n$ of order $r$ whose largest

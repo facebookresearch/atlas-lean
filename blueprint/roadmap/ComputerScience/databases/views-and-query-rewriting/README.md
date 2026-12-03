@@ -18,3 +18,4 @@
 - [Disjunctive mapping rewritability is undecidable](disjunctive-mapping-rewritability-undecidable.md)
 - [First-order queries over unary conjunctive views](first-order-unary-conjunctive-view-queries.md)
 - [Finite satisfiability of first-order queries over unary conjunctive views with inequalities is undecidable](ucv-queries-with-inequality-views-undecidable.md)
+- [Bidirectional lenses](bidirectional-lenses/README.md)

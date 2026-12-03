@@ -74,9 +74,9 @@ namespace ProbabilityTheory
 
 /-- The negative binomial mass function with size `θ` and mean `μ`:
 `NB(k; θ, μ) = θ⁽ᵏ⁾ / k! · (θ / (θ + μ)) ^ θ · (μ / (θ + μ)) ^ k`, with the rising factorial
-`θ⁽ᵏ⁾ = Γ(θ + k) / Γ(θ)` and a real power `(θ / (θ + μ)) ^ θ`. The parameter domain is `θ > 0`,
-`μ ≥ 0`; at `μ = 0` it is the point mass at `0`. Outside the domain the formula is not a
-probability mass function. -/
+`θ⁽ᵏ⁾ = θ (θ + 1) ⋯ (θ + k - 1)` (`= Γ(θ + k) / Γ(θ)` for `θ > 0`) and a real power
+`(θ / (θ + μ)) ^ θ`. The parameter domain is `θ > 0`,
+`μ ≥ 0`; at `μ = 0` it is the point mass at `0` (`negBinomialReal_mean_zero`). -/
 noncomputable def negBinomialReal (θ μ : ℝ) (k : ℕ) : ℝ :=
   (ascPochhammer ℝ k).eval θ / k ! * (θ / (θ + μ)) ^ θ * (μ / (θ + μ)) ^ k
 

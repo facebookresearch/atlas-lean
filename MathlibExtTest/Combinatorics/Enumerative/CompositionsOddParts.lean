@@ -92,4 +92,29 @@ example :
         circularCompositionCountMod (setMultiplicity Set.univ) 1 0 2 :=
   compositionCountMod_univ_eq_circular_sub (by decide) (by decide)
 
+-- In residue zero, deleting the last cut wraps the residue to two modulo three.
+example : compositionCountMod (setMultiplicity Set.univ) 3 0 4 = 3 := by
+  have hc : circularCompositionCountMod (setMultiplicity Set.univ) 3 2 3 = 3 := by decide
+  simpa [hc] using
+    (compositionCountMod_univ_eq_circular_pred (m := 3) (q := 0) (n := 4)
+      (by decide) (by decide) (by decide))
+
+-- The residue-one term includes both the singleton cut and the circle with three cuts.
+example : compositionCountMod (setMultiplicity Set.univ) 3 1 4 = 2 := by
+  have hc : circularCompositionCountMod (setMultiplicity Set.univ) 3 0 3 = 1 := by decide
+  simpa [hc] using
+    (compositionCountMod_univ_eq_circular_pred (m := 3) (q := 1) (n := 4)
+      (by decide) (by decide) (by decide))
+
+-- With four predecessor edges, residue one counts four singleton sets and the full set.
+example : compositionCountMod (setMultiplicity Set.univ) 3 2 5 = 5 := by
+  have hc : circularCompositionCountMod (setMultiplicity Set.univ) 3 1 4 = 5 := by decide
+  simpa [hc] using
+    (compositionCountMod_univ_eq_circular_pred (m := 3) (q := 2) (n := 5)
+      (by decide) (by decide) (by decide))
+
+-- Check the boundary directly, independently of the theorem.
+example : compositionCountMod (setMultiplicity Set.univ) 2 1 1 = 1 ∧
+    circularCompositionCountMod (setMultiplicity Set.univ) 2 0 0 = 0 := by decide
+
 end MathlibExtTest.CompositionsOddParts

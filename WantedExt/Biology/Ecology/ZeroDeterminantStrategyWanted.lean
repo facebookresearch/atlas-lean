@@ -41,6 +41,7 @@ public import Mathlib.Data.Matrix.Mul
 public import Mathlib.Order.Interval.Set.Basic
 public import Domains.Biology.Ecology.ZeroDeterminantStrategyDotProductEqDivPdDet
 public import Domains.Biology.Ecology.ZeroDeterminantStrategyEqualizerScore
+public import Domains.Biology.Ecology.ZeroDeterminantStrategyMarginals
 
 @[expose] public section
 
@@ -48,24 +49,6 @@ namespace WantedExt.Biology.Ecology.ZeroDeterminantStrategyWanted
 
 open Matrix Set
 
-/-- X's stage payoffs `S_X = (R, S, T, P)` over `cc, cd, dc, dd`. -/
-def payoffX (R S T P : ℝ) : Fin 4 → ℝ :=
-  ![R, S, T, P]
-
-/-- **Zero-determinant strategies** (Press and Dyson 2012, eq. (7)). Let `p` be a memory-one
-strategy with `p̃ = α S_X + β S_Y + γ 1` for reals `α, β, γ` and payoffs `R, S, T, P`. Then for
-every memory-one strategy `q` of Y and every stationary distribution `v` of `M(p, q)`, the long-run
-scores `s_X = v · S_X`, `s_Y = v · S_Y` satisfy `α s_X + β s_Y + γ = 0`. No nondegeneracy assumption
-`D(p, q, 1) ≠ 0` is needed: every stationary `v` satisfies `v · p̃ = 0`, since `p̃` is the sum of
-the first two columns of `M(p, q) - I`.
-
-Source: Press and Dyson (2012), "Zero-determinant strategies", eq. (7). -/
-public theorem_wanted zeroDeterminant_linear_relation {R S T P α β γ : ℝ} {p : Fin 4 → ℝ}
-    (hp : IsStrategy p)
-    (hzd : pTilde p = fun i => α * payoffX R S T P i + β * payoffY R S T P i + γ)
-    {q : Fin 4 → ℝ} (hq : IsStrategy q) {v : Fin 4 → ℝ}
-    (hv : IsStationary (markovMatrix p q) v) :
-    α * (v ⬝ᵥ payoffX R S T P) + β * (v ⬝ᵥ payoffY R S T P) + γ = 0
 
 /-- **In the Prisoner's Dilemma X can fix any score `P ≤ σ ≤ R` of Y** (Press and Dyson 2012,
 eqs. (8)–(9)). If `T > R > P > S`, then for every `σ` with `P ≤ σ ≤ R` there is a
@@ -87,14 +70,5 @@ public theorem_wanted exists_strategy_fixing_score {R S T P : ℝ} (hTR : R < T)
       ∀ q : Fin 4 → ℝ, IsStrategy q → ∀ v : Fin 4 → ℝ,
         IsStationary (markovMatrix p q) v → v ⬝ᵥ payoffY R S T P = σ
 
-/-- **X cannot fix her own score** (Press and Dyson 2012, eq. (10)). If `T > R > P > S` and a
-memory-one strategy `p` satisfies `p̃ = α S_X + γ 1` for reals `α, γ`, then `α = 0` and `p` is
-the singular strategy `(1, 1, 0, 0)`.
-
-Source: Press and Dyson (2012), "X tries to set her own score", eq. (10). -/
-public theorem_wanted own_score_singular {R S T P α γ : ℝ} (hTR : R < T) (hRP : P < R)
-    (hPS : S < P) {p : Fin 4 → ℝ} (hp : IsStrategy p)
-    (hzd : pTilde p = fun i => α * payoffX R S T P i + γ) :
-    α = 0 ∧ p = ![1, 1, 0, 0]
 
 end WantedExt.Biology.Ecology.ZeroDeterminantStrategyWanted
