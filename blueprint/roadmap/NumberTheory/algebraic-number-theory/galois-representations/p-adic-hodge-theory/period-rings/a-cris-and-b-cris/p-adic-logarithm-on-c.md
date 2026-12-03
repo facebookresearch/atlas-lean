@@ -2,6 +2,14 @@
 
 This node is still to be broken down. Let $K$ be a $p$-adic field in the sense of Fontaine–Ouyang and $C$ the completion of $\bar K$, with $v(p) = 1$. The series $\log x = \sum_{n \ge 1} (-1)^{n-1}(x - 1)^n/n$ converges for $x \in 1 + \mathfrak{m}_C$ and defines a continuous homomorphism $\log \colon 1 + \mathfrak{m}_C \to C$. It is surjective, its kernel is the group $\mu_{p^\infty}(C) = \mu_{p^\infty}(\bar K)$ of $p$-power roots of unity, and $\log x = p^{-m} \log(x^{p^m})$. It extends uniquely to a homomorphism $\log_p \colon C^\times \to C$ (the Iwasawa logarithm) that vanishes on the Teichmüller lifts of $\bar k^\times$ and with $\log_p p = 0$.
 
+## Depends on
+
+None among the pages.
+
+## Proof depends on
+
+None among the pages.
+
 ## Expansion
 
 A good expansion states and links:
