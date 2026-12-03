@@ -139,7 +139,8 @@ def functor : HomotopyCategory C (ComplexShape.up ℤ) ⥤ Model C where
     change (objectResolution C X).w ≫ lift C (𝟙 X) =
       (objectResolution C X).w ≫ 𝟙 (objectResolution C X).X₁.obj
     rw [lift_fac]
-    simp only [Category.id_comp, Category.comp_id]
+    exact (Category.id_comp (objectResolution C X).w).trans
+      (Category.comp_id (objectResolution C X).w).symm
   map_comp {X Y Z} f g := by
     apply ObjectProperty.hom_ext
     change lift C (f ≫ g) = lift C f ≫ lift C g
