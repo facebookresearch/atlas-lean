@@ -4,7 +4,7 @@ A self-dual weighted analytic center is an optimal solution of a weighted logari
 
 ## Idea
 
-Ye reduces the Arrow–Debreu exchange market with linear utilities to a fixed point of Fisher markets: for budgets $w$, the Eisenberg–Gale program gives prices $p(w)$, and an Arrow–Debreu equilibrium is a budget vector with $p(w) = w$. Abstracting the program as a weighted analytic center problem, he obtains such a fixed point from Kakutani's theorem, shows that the complementarity conditions follow from the others at a self-dual center, and notes that iterating $w \mapsto p(w)$ alone can cycle. His interior-point algorithms and their complexity bounds are not stated here.
+Ye reduces the Arrow–Debreu exchange market with linear utilities to a fixed point of Fisher markets: for budgets $w$, the Eisenberg–Gale program gives prices $p(w)$, and an Arrow–Debreu equilibrium is a budget vector with $p(w) = w$. Abstracting the program as a weighted analytic center problem, he obtains such a fixed point from Kakutani's theorem, shows that the complementarity conditions follow from the others at a self-dual center, notes that iterating $w \mapsto p(w)$ alone can cycle, and sets up a phase-one problem whose inflation of the supplies cannot be negative. His interior-point algorithms and their complexity bounds are not stated here.
 
 ## Statements
 
@@ -12,6 +12,7 @@ Ye reduces the Arrow–Debreu exchange market with linear utilities to a fixed p
 - [Weighted analytic center and self-dual weighted analytic center](weighted-analytic-center.md)
 - [Complementarity is implied at a self-dual center](complementarity-is-implied-at-a-self-dual-center.md)
 - [Budget adjustment by equilibrium prices can cycle](budget-adjustment-by-equilibrium-prices-can-cycle.md)
+- [The phase-one inflation is nonnegative](the-phase-one-inflation-is-nonnegative.md)
 
 ## Background
 
@@ -19,4 +20,4 @@ Ye reduces the Arrow–Debreu exchange market with linear utilities to a fixed p
 
 ## Sources
 
-- Y. Ye, "A path to the Arrow–Debreu competitive market equilibrium", *Mathematical Programming*, <https://doi.org/10.1007/s10107-006-0065-5>: Section 2.1 (problem (2) and conditions (3)) and Section 3.1 (problem (16), Theorem 4, Corollary 3 and the example after Corollary 2). The text read is the accepted manuscript, hosted at <https://web.stanford.edu/class/msande311/arrow-debreu7.pdf>. Locators are to the accepted manuscript dated February 20, 2004 and revised July 15, 2005, by its page numbers; the published pagination was not checked. Pages 4–5 and 15–18.
+- Y. Ye, "A path to the Arrow–Debreu competitive market equilibrium", *Mathematical Programming*, <https://doi.org/10.1007/s10107-006-0065-5>: Section 2.1 (problem (2) and conditions (3)) and Section 3.1 (problem (16), Theorem 4, Corollary 3 and the example after Corollary 2) and Section 3.2 (the phase-one problem (20) and Lemma 1). The text read is the accepted manuscript, hosted at <https://web.stanford.edu/class/msande311/arrow-debreu7.pdf>. Locators are to the accepted manuscript dated February 20, 2004 and revised July 15, 2005, by its page numbers; the published pagination was not checked. Pages 4–5 and 15–20.
