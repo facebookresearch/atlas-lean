@@ -23,6 +23,8 @@ import Mathlib.Tactic
 * On a one-node tree without chance nodes, the choice of the worse action is not subgame perfect
   in the sense of `PerfectInfoGame.Profile.IsSubgamePerfect` either, which follows through
   `isSubgamePerfect_ofPerfectInfoGame_iff`.
+* On every tree without chance nodes, a Nash equilibrium of `PerfectInfoGame.inducedGame` gives one
+  of the strategic form, through `strategyEquiv`.
 -/
 
 open MathlibExt.GameTheory PerfectInfoChanceGame
@@ -167,5 +169,12 @@ example : ¬ worse.IsSubgamePerfect := by
   have hle := h.1 1
   change (1 : ℝ) ≤ 0 at hle
   norm_num at hle
+
+-- A Nash equilibrium of the induced normal form gives one of the strategic form.
+example (t : PerfectInfoGame (Fin 2)) : ∃ σ, (strategicForm (ofPerfectInfoGame t)).IsNash σ := by
+  obtain ⟨ρ, hρ⟩ := PerfectInfoGame.exists_isNash_inducedGame t
+  refine ⟨fun i => (strategyEquiv t i).symm (ρ i), ?_⟩
+  rw [isNash_strategicForm_ofPerfectInfoGame_iff]
+  simpa only [Equiv.apply_symm_apply] using hρ
 
 end MathlibExtTest.GameTheory.SubgamePerfectEquilibrium
