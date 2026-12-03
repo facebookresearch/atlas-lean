@@ -13,6 +13,7 @@ Authors: @toskua, Avocado
 module
 
 public import Mathlib.Algebra.Homology.HomologicalBicomplex
+public import Mathlib.Algebra.Homology.Embedding.Restriction
 public import Mathlib.CategoryTheory.Preadditive.Projective.Resolution
 public import MathlibExt.Algebra.Homology.CartanEilenberg.BoundaryFunctor
 public import MathlibExt.Algebra.Homology.Embedding.DownNatToInt

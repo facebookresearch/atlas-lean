@@ -57,8 +57,8 @@ def verticalHomologyComplexMapFunctorIso
     (B : HomologicalComplex₂ C c₁ c₂) (q : I₂)
     (s : ∀ p : I₁, Splitting (B.X p))
     (F : C ⥤ D) [F.Additive] :
-    (((F.mapHomologicalComplex c₂).mapHomologicalComplex c₁).obj B)
-        .verticalHomologyComplexOfShapes q ≅
+    verticalHomologyComplexOfShapes
+        (((F.mapHomologicalComplex c₂).mapHomologicalComplex c₁).obj B) q ≅
       (F.mapHomologicalComplex c₁).obj (B.verticalHomologyComplexOfShapes q) :=
   HomologicalComplex.Hom.isoOfComponents (fun p => (s p).mapHomologyIso F q)
     (fun p p' _ => ((s p).mapHomologyIso_naturality (s p') (B.d p p') F q).symm)
@@ -103,16 +103,6 @@ section SignedIntegerRows
 
 variable {C : Type u} [Category.{v} C] [Preadditive C] [CategoryWithHomology C]
 
-private def signIso (X : C) (n : ℤ) : X ≅ X where
-  hom := n.negOnePow • 𝟙 X
-  inv := n.negOnePow • 𝟙 X
-  hom_inv_id := by
-    simp only [Linear.units_smul_comp, Linear.comp_units_smul, Category.id_comp,
-      smul_smul, Int.units_mul_self, one_smul]
-  inv_hom_id := by
-    simp only [Linear.units_smul_comp, Linear.comp_units_smul, Category.id_comp,
-      smul_smul, Int.units_mul_self, one_smul]
-
 /-- The row-homology complex with the resolution differential inherited
 from the original total, whose other coordinate is `q`. -/
 def signedVerticalHomologyComplex
@@ -121,12 +111,9 @@ def signedVerticalHomologyComplex
   { B.verticalHomologyComplexOfShapes q with
     d := fun p p' => q.negOnePow • (B.verticalHomologyComplexOfShapes q).d p p'
     shape := fun p p' h => by
-      change q.negOnePow • (B.verticalHomologyComplexOfShapes q).d p p' = 0
       rw [(B.verticalHomologyComplexOfShapes q).shape p p' h]
       exact smul_zero _
     d_comp_d' := fun p p' p'' _ _ => by
-      change (q.negOnePow • (B.verticalHomologyComplexOfShapes q).d p p') ≫
-        (q.negOnePow • (B.verticalHomologyComplexOfShapes q).d p' p'') = 0
       rw [Linear.units_smul_comp, Linear.comp_units_smul,
         HomologicalComplex.d_comp_d, smul_zero, smul_zero] }
 
@@ -168,7 +155,8 @@ def signedVerticalHomologyComplexIso
     (B : HomologicalComplex₂ C (ComplexShape.down ℤ) (ComplexShape.down ℤ))
     (q : ℤ) :
     signedVerticalHomologyComplex B q ≅ B.verticalHomologyComplexOfShapes q :=
-  HomologicalComplex.Hom.isoOfComponents (fun p => signIso _ (p * q)) (fun p p' hp => by
+  HomologicalComplex.Hom.isoOfComponents
+    (fun p => (p * q).negOnePow • Iso.refl _) (fun p p' hp => by
     obtain rfl : p' + 1 = p := hp
     change (((p' + 1) * q).negOnePow • 𝟙 _) ≫
         (B.verticalHomologyComplexOfShapes q).d (p' + 1) p' =
@@ -192,7 +180,9 @@ theorem signedVerticalHomologyComplexIso_inv_f
     (B : HomologicalComplex₂ C (ComplexShape.down ℤ) (ComplexShape.down ℤ))
     (q p : ℤ) :
     (signedVerticalHomologyComplexIso B q).inv.f p =
-      (p * q).negOnePow • 𝟙 ((B.X p).homology q) := rfl
+      (p * q).negOnePow • 𝟙 ((B.X p).homology q) := by
+  change ((p * q).negOnePow)⁻¹ • 𝟙 ((B.X p).homology q) = _
+  rw [Int.units_inv_eq_self]
 
 /-- The all-integer sign normalization commutes with the actual homology
 maps induced by bicomplex morphisms. -/
