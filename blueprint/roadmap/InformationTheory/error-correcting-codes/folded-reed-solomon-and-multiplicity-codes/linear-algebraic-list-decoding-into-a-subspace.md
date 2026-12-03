@@ -1,6 +1,6 @@
 # Guruswami-Wang: the list of folded RS and multiplicity codes lies in a low-dimensional subspace
 
-For folded Reed-Solomon codes and univariate multiplicity codes of order $s$ and rate $R$, the latter at $n$ distinct points of a field $\mathbb{F}_q$ of characteristic greater than $k$ with $s \le k < sn \le q$, and every $1 \le m \le s$, there is a polynomial-time algorithm that, given a received word, outputs an affine subspace of $\mathbb{F}_q[x]_{<k}$ of dimension at most $m - 1$ containing every message whose codeword is within relative distance
+For folded Reed-Solomon codes and univariate multiplicity codes of order $s$ and rate $R$, the latter, defined as on that page with $\mathbb F_q$ in place of $\mathbb F_p$, at $n$ distinct points of a field $\mathbb{F}_q$ of characteristic greater than $k$ with $s \le k < sn \le q$, and every $1 \le m \le s$, there is a polynomial-time algorithm that, given a received word, outputs an affine subspace of $\mathbb{F}_q[x]_{<k}$ of dimension at most $m - 1$ containing every message whose codeword is within relative distance
 
 $$
 \frac{m}{m+1}\left(1 - \frac{sR}{s - m + 1}\right)
