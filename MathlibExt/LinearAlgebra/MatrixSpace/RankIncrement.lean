@@ -26,7 +26,11 @@ is a reindexed shift sum D_C or a reindexed pencil A ⊗ I_q + tD_C for t ∈ S.
 ## References
 
 Ivanyos, Qiao and Subrahmanyam, *Non-commutative Edmonds' problem and matrix semi-invariants*,
-Fact 2.2 and Algorithm 2, lines 19–25.
+arXiv:1508.00690v2, Fact 2.2 and Algorithm 2, lines 19–25.
+
+IQS credits its two-dimensional pencil criterion to G. Ivanyos, M. Karpinski, Y. Qiao and
+M. Santha, *Generalized Wong sequences and their applications to Edmonds' problems*,
+J. Comput. Syst. Sci. 81 (2015), 1373–1386, Fact 11.
 -/
 
 @[expose] public section

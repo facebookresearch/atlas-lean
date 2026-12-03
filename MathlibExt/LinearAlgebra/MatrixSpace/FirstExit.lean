@@ -13,6 +13,7 @@ module
 
 public import MathlibExt.LinearAlgebra.MatrixSpace.Wong
 public import MathlibExt.LinearAlgebra.MatrixSpace.Blowup
+public import MathlibExt.LinearAlgebra.Matrix.KroneckerRank
 public import Mathlib.Algebra.Module.Projective
 public import Mathlib.Data.Fin.Tuple.Basic
 public import Mathlib.LinearAlgebra.Matrix.Rank
@@ -32,7 +33,7 @@ shift matrices lift the chain to A ⊗ I_q for q > r.
 ## References
 
 Gábor Ivanyos, Youming Qiao and K. V. Subrahmanyam, *Non-commutative Edmonds' problem and
-matrix semi-invariants*, §2.2 and Algorithm 2, lines 9–12.
+matrix semi-invariants*, arXiv:1508.00690v2, §2.2 and Algorithm 2, lines 9–12.
 -/
 
 @[expose] public section
@@ -364,7 +365,8 @@ theorem exists_secondWong_blowup_escape_chain [Nonempty d]
   obtain ⟨C, v, h0, hstep, hmem, hlast⟩ :=
     LinearMap.exists_secondWongSeq_escape_chain A.mulVecLin H k hprev hexit
   have hchoose : ∀ i : Fin (k + 1), ∃ M : Matrix (n × d) (n × d) K,
-      M ∈ kroneckerBlowup B d ∧ Matrix.mulVecBilin K K M = (C i : (n × d → K) →ₗ[K] (n × d → K)) := by
+      M ∈ kroneckerBlowup B d ∧ Matrix.mulVecBilin K K M = (C i : (n × d → K) →ₗ[K] (n × d → K))
+        := by
     intro i
     exact Submodule.mem_map.mp (C i).2
   let M : Fin (k + 1) → Matrix (n × d) (n × d) K := fun i => Classical.choose (hchoose i)
@@ -484,44 +486,21 @@ theorem wongShiftSum_columnInsert [Fintype n] (C : Fin (k + 1) → Matrix n n R)
   · intro i _ hij
     have hslot : Fin.castLE h i ≠ Fin.castLE h j := fun heq => hij (Fin.castLE_injective h heq)
     rw [wongShift, kronecker_single_mulVec]
-    have hproj : (fun a : n => LinearMap.columnInsert (Fin.castLE h j) x (a, Fin.castLE h i)) = 0 := by
+    have hproj : (fun a : n => LinearMap.columnInsert (Fin.castLE h j) x (a, Fin.castLE h i)) = 0
+      := by
       ext a
       simp [LinearMap.columnInsert_apply, hslot]
     rw [hproj, Matrix.mulVec_zero, map_zero]
   · intro hj
     exact False.elim (hj (Finset.mem_univ j))
 
-private theorem kronecker_one_project [Fintype n] (A : Matrix n n R)
-    (x : n × Fin q → R) (j : Fin q) :
-    (fun i : n => ((A ⊗ₖ (1 : Matrix (Fin q) (Fin q) R)) *ᵥ x) (i, j)) =
-      A *ᵥ (fun i : n => x (i, j)) := by
-  ext i
-  simp [Matrix.mulVec, dotProduct, Fintype.sum_prod_type, Matrix.one_apply]
-
-private theorem kronecker_one_insert [Fintype n] (A : Matrix n n R)
-    (j : Fin q) (x : n → R) :
-    (A ⊗ₖ (1 : Matrix (Fin q) (Fin q) R)) *ᵥ LinearMap.columnInsert j x =
-      LinearMap.columnInsert j (A *ᵥ x) := by
-  ext ⟨i, l⟩
-  have hc := congrFun (kronecker_one_project A (LinearMap.columnInsert j x) l) i
-  by_cases h : l = j
-  · subst l
-    simpa [LinearMap.columnInsert_apply] using hc
-  · have hp : (fun a : n => LinearMap.columnInsert j x (a, l)) = 0 := by
-      ext a
-      simp [LinearMap.columnInsert_apply, h]
-    rw [hp, Matrix.mulVec_zero] at hc
-    simpa [LinearMap.columnInsert_apply, h] using hc
-
 private theorem inserted_not_range_kronecker_one [Fintype n] (A : Matrix n n R)
     (x : n → R) (j : Fin q) (hx : x ∉ A.mulVecLin.range) :
     LinearMap.columnInsert j x ∉ (A ⊗ₖ (1 : Matrix (Fin q) (Fin q) R)).mulVecLin.range := by
-  rintro ⟨y, hy⟩
-  change (A ⊗ₖ (1 : Matrix (Fin q) (Fin q) R)) *ᵥ y = LinearMap.columnInsert j x at hy
-  have hc : (fun i : n => ((A ⊗ₖ (1 : Matrix (Fin q) (Fin q) R)) *ᵥ y) (i, j)) = x := by
-    rw [hy]
-    simp [LinearMap.columnInsert_apply]
-  exact hx ⟨fun i : n => y (i, j), (kronecker_one_project A y j).symm.trans hc⟩
+  rw [range_kronecker_one]
+  intro h
+  have hcol := (Submodule.mem_columnAmplification.mp h) j
+  exact hx (by simpa only [LinearMap.columnInsert_apply, if_pos rfl] using hcol)
 
 private theorem wongShift_lifts_escape [Fintype n] (A : Matrix n n R)
     (C : Fin (k + 1) → Matrix n n R) (v : Fin (k + 1) → (n → R)) (h : k + 1 ≤ q)
@@ -579,7 +558,8 @@ theorem exists_wongShift_blowup_escape (A : Matrix (n × d) (n × d) K)
   have h : k + 1 ≤ q := (Nat.succ_le_succ hk).trans (Nat.succ_le_of_lt hq)
   let M : Fin (k + 1) → Matrix (n × d) (n × d) K := fun i => C i
   have hM : ∀ i, M i ∈ kroneckerBlowup B d := fun i => (C i).2
-  let w : Fin (k + 1) → ((n × d) × Fin q → K) := fun i => LinearMap.columnInsert (Fin.castLE h i) (v i)
+  let w : Fin (k + 1) → ((n × d) × Fin q → K) := fun i => LinearMap.columnInsert (Fin.castLE h i)
+    (v i)
   have hlift := wongShift_lifts_escape A M v h h0 hstep hlast
   exact ⟨k, hk, C, h, kronecker_mem_kroneckerBlowup hA _,
     wongShiftSum_mem_kroneckerBlowup (kroneckerBlowup B d) M hM h, w, hlift⟩

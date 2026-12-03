@@ -38,13 +38,21 @@ section CommSemiring
 
 variable {R : Type u} [CommSemiring R]
 
-private theorem kronecker_one_project (A : Matrix i j R) (x : j × d → R) (a : d) :
+/-- Let R be a commutative semiring, i any row type, and j,d finite index types
+with decidable equality on d. For A : Matrix i j R, x : j × d → R and a : d,
+the a-column of (A ⊗ I_d)x is A applied to the a-column of x.
+The row, column, identity and scalar universes are independent. -/
+theorem kronecker_one_project (A : Matrix i j R) (x : j × d → R) (a : d) :
     (fun k : i => ((A ⊗ₖ (1 : Matrix d d R)) *ᵥ x) (k, a)) =
       A *ᵥ (fun k : j => x (k, a)) := by
   ext k
   simp [Matrix.mulVec, dotProduct, Fintype.sum_prod_type, Matrix.one_apply]
 
-private theorem kronecker_one_insert (A : Matrix i j R) (a : d) (x : j → R) :
+/-- Let R be a commutative semiring, i any row type, and j,d finite index types
+with decidable equality on d. For A : Matrix i j R, a : d and x : j → R,
+(A ⊗ I_d)(columnInsert a x) = columnInsert a (A x). No nonempty row or column
+type is required; the chosen identity coordinate is an explicit argument. -/
+theorem kronecker_one_insert (A : Matrix i j R) (a : d) (x : j → R) :
     (A ⊗ₖ (1 : Matrix d d R)) *ᵥ LinearMap.columnInsert a x =
       LinearMap.columnInsert a (A *ᵥ x) := by
   ext ⟨k, b⟩
