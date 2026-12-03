@@ -128,8 +128,8 @@ lemma cochainShift_pointwiseHomologyProjectionInclusion (s : Splitting K) (a i :
       s.cyclesRetraction (i + a) ≫ K.homologyπ (i + a) ≫
         s.homologyInclusionComponent (i + a) := by
   let := CochainComplex.hasHomology_shift K a i
-  rw [(s.cochainShift a).pointwiseHomologyProjectionInclusion i,
-    s.pointwiseHomologyProjectionInclusion (i + a),
+  rw [(s.cochainShift a).cyclesRetraction_homologyπ_homologyInclusionComponent i,
+    s.cyclesRetraction_homologyπ_homologyInclusionComponent (i + a),
     cochainShift_normalize_dNext, cochainShift_normalize_prevD]
   rfl
 
@@ -198,8 +198,8 @@ lemma cochainShift_outgoingCokernelSection (s : Splitting K) (a i : ℤ)
   let := CochainComplex.hasCokernel_iCycles_shift K a i
   apply (cancel_epi (cokernel.π ((K⟦a⟧).iCycles i))).1
   rw [← Category.assoc, CochainComplex.shiftOutgoingIso_π_hom,
-    s.outgoingCokernelProjectionSection (i + a),
-    (s.cochainShift a).outgoingCokernelProjectionSection i,
+    s.cokernel_π_outgoingCokernelSection_eq_dNext (i + a),
+    (s.cochainShift a).cokernel_π_outgoingCokernelSection_eq_dNext i,
     cochainShift_normalize_dNext]
 
 /--
