@@ -18,7 +18,7 @@ pullback.
 
 ## Sources
 
-- Déglise–Jin–Khan, “Fundamental classes in motivic homotopy theory, ” JEMS 23 (2021), 3935–3993 — [checked edition](https://doi.org/10.4171/jems/1094), §2.1.1 and §2.1.2(2)–(3).
+- Déglise–Jin–Khan, “Fundamental classes in motivic homotopy theory,” JEMS 23 (2021), 3935–3993 — [checked edition](https://doi.org/10.4171/jems/1094), §2.1.1 and §2.1.2(2)–(3).
 
 ## Expansion
 

@@ -1,9 +1,11 @@
 # Coherent nerve preserves derived mapping spaces
 
 For a locally Kan simplicial category $\mathcal C$ and objects $x,y$, the counit
+
 \[
 \mathfrak C[N_{\mathrm{hc}}(\mathcal C)](x,y)\longrightarrow\mathcal C(x,y)
 \]
+
 is a weak homotopy equivalence, where $\mathfrak C$ is coherent realization.
 Consequently $\operatorname{Map}_{N_{\mathrm{hc}}(\mathcal C)}(x,y)\simeq\mathcal C(x,y)$,
 and the homotopy category of $N_{\mathrm{hc}}(\mathcal C)$ is equivalent to the category

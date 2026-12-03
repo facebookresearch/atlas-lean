@@ -13,7 +13,7 @@ those families with CB(E,M_n(F*)).
 
 - [Operator-projective tensor product](operator-projective-tensor-product.md)
 - [Dual operator spaces](operator-space-dual.md)
-- [Jointly completely bounded bilinear forms](../../../../../banach-spaces/geometry-of-banach-spaces/grothendieck-inequalities/jointly-completely-bounded-form.md)
+- [Jointly completely bounded bilinear forms](../../../../../banach-spaces/tensor-products/grothendieck-inequalities/jointly-completely-bounded-form.md)
 
 ## Proof depends on
 

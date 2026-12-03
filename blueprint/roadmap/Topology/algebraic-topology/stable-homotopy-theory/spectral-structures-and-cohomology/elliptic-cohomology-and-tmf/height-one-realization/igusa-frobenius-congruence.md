@@ -14,12 +14,12 @@ operation modulo p with Frobenius and proves the congruence.
 
 ## Depends on
 
-- [Igusa level structure on an ordinary elliptic formal group](../../../../../../AlgebraicGeometry/elliptic-curves/moduli-of-elliptic-curves/elliptic-igusa-level-structure.md)
+- [Igusa level structure on an ordinary elliptic formal group](../../../../../../AlgebraicGeometry/algebraic-curves/moduli-of-elliptic-curves/elliptic-igusa-level-structure.md)
 - [Torsion-free height-one theta coefficient data](torsion-free-height-one-theta-algebra.md)
 
 ## Proof depends on
 
-- [Successive Igusa levels are finite étale torsors](../../../../../../AlgebraicGeometry/elliptic-curves/moduli-of-elliptic-curves/elliptic-igusa-tower-torsors.md)
+- [Successive Igusa levels are finite étale torsors](../../../../../../AlgebraicGeometry/algebraic-curves/moduli-of-elliptic-curves/elliptic-igusa-tower-torsors.md)
 
 ## Sources
 
