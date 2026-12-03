@@ -21,12 +21,12 @@ import Mathlib.MeasureTheory.Integral.Prod
 # State-resolved distributions of path integrals
 
 For a finite-state path `X`, integrate each real velocity along the path and retain both the
-endpoint state and the lower-orthant event. Real time arguments of the distribution are
-restricted to nonnegative times in the results; the integrand extends `X` constantly to the left
-of zero. No sign condition is imposed on velocities.
+endpoint state and the lower-orthant event. The process and the transport equation use
+nonnegative time. The definition on real time extends the state constantly before zero and
+uses the oriented time integral there. No sign condition is imposed on velocities.
 
-Source: A. Miroshnikov and M. Steinrücken, arXiv:1609.08880, Appendix A,
-Definitions A.1–A.3, Proposition A.8, and the first-jump law (A.12).
+Source: A. Miroshnikov and M. Steinrücken, arXiv:1609.08880v5, Appendix A,
+Definitions A.1–A.3, Proposition A.8, and the holding-time survival law (A.12).
 -/
 
 @[expose] public section
@@ -36,9 +36,33 @@ open scoped NNReal ENNReal
 
 namespace ProbabilityTheory.FiniteStatePath
 
-/-- A conservative inhomogeneous jump chain on a finite discrete state space. The transition
-probabilities describe the future given the natural past. Their first-jump decomposition
-uses only the holding hazards and destination rates, not a differential equation. -/
+/-- A jointly measurable finite-state process $X$ with almost surely càdlàg paths and a
+conservative rate matrix $Q(t)$: off-diagonal rates are nonnegative and every row sums to zero.
+The entries are continuous in nonnegative time and uniformly bounded across times and states.
+For each state $i$, the exit rate $q_i(t)=-Q_{ii}(t)$ is either identically zero (absorbing)
+or positive for all $t$ with $\int_0^\infty q_i(r)\,dr=\infty$.
+
+There is a transition matrix $P(s,t)$ with nonnegative rows of sum one for $0\le s\le t$;
+its entries are measurable in the starting time. For every event $A$ in the natural filtration
+of $X$ at $s$, the Markov law in terms of real-valued masses is
+
+$$
+\mu(A\cap\{X_s=i,X_t=k\})=\mu(A\cap\{X_s=i\})P_{ik}(s,t).
+$$
+
+With survival factor $S_i(s,r)=\exp(-\int_s^r q_i(u)\,du)$, the first-jump decomposition is
+
+$$
+P_{ik}(s,t)=\mathbf{1}_{i=k} S_i(s,t)
+ +\int_s^t S_i(s,r)\sum_{\ell\ne i}Q_{i\ell}(r)P_{\ell k}(r,t)\,dr.
+$$
+
+The first term is no jump; the integral conditions on the first jump time and destination.
+Neither law assumes an equation for a path integral. The predicate itself takes a measure;
+the transport theorem assumes that measure is a probability measure.
+
+Source: Miroshnikov–Steinrücken, arXiv:1609.08880v5, Appendix A, (A1)–(A2);
+(A.12) gives the holding-time survival law used in the decomposition. -/
 structure IsJumpChain {Ω : Type*} [MeasurableSpace Ω] {n : ℕ} (μ : Measure Ω)
     (X : ℝ≥0 → Ω → Fin n) (Q : ℝ≥0 → Matrix (Fin n) (Fin n) ℝ) : Prop where
   measurable : Measurable (Function.uncurry X)
@@ -65,23 +89,47 @@ structure IsJumpChain {Ω : Type*} [MeasurableSpace Ω] {n : ℕ} (μ : Measure 
 
 variable {Ω : Type*} [MeasurableSpace Ω] {n d : ℕ}
 
-/-- The signed path integrals, one Lebesgue time integral for each velocity coordinate. -/
+/-- Write $s_+=\max(s,0)$. The signed integral in coordinate $j$ is
+
+$$
+L_j(t,\omega)=\int_0^t v_j(X(s_+,\omega))\,ds.
+$$
+
+For $t\ge0$ this integrates along the path until $t$. For $t<0$ the oriented integral is
+$t\,v_j(X(0,\omega))$: it is the *state*, not the accumulated integral, that is held fixed
+before time zero. -/
 noncomputable def occupationIntegral (X : ℝ≥0 → Ω → Fin n) (v : Fin n → Fin d → ℝ)
     (t : ℝ) (ω : Ω) : Fin d → ℝ :=
   fun j ↦ ∫ s in 0..t, v (X s.toNNReal ω) j
 
-/-- Joint probability of the endpoint state and a closed lower orthant for the integral. -/
+/-- Under a probability measure, the closed lower-orthant CDF in endpoint state $k$ is
+
+$$
+F_k(t,x)=\mu\{\omega:X(t_+,\omega)=k,\ L(t,\omega)\le x\},
+$$
+
+where the comparison is coordinatewise and $t_+=\max(t,0)$. For $t<0$ this tests the initial
+state and compares $t\,v(X(0,\omega))$ with $x$, not zero with $x$. For a general measure the
+definition uses the real-valued mass `μ.real` of the same set. -/
 noncomputable def jointCDF (μ : Measure Ω) (X : ℝ≥0 → Ω → Fin n) (v : Fin n → Fin d → ℝ)
     (z : ℝ × (Fin d → ℝ)) (k : Fin n) : ℝ :=
   μ.real {ω | X z.1.toNNReal ω = k ∧ occupationIntegral X v z.1 ω ≤ z.2}
 
-/-- Net rate of probability entering each endpoint state at a fixed path-integral threshold.
-The joint masses form a row vector; the diagonal term accounts for departures. -/
+/-- Multiply the row of joint CDFs by the rate matrix at $t_+=\max(t,0)$:
+
+$$
+(FQ)_k(t,x)=\sum_i F_i(t,x)Q_{ik}(t_+).
+$$
+
+For a chain and $t\ge0$, this is the net rate term at a fixed integral threshold: each
+$i\ne k$ contributes arrivals to $k$, while $F_k Q_{kk}$ accounts for departures from $k$. -/
 noncomputable def jointRateFlow (μ : Measure Ω) (X : ℝ≥0 → Ω → Fin n) (v : Fin n → Fin d → ℝ)
     (Q : ℝ≥0 → Matrix (Fin n) (Fin n) ℝ) (z : ℝ × (Fin d → ℝ)) : Fin n → ℝ :=
   Matrix.vecMul (jointCDF μ X v z) (Q z.1.toNNReal)
 
-/-- At time zero the integral is zero, including at the boundary of the closed orthant. -/
+/-- At time zero and every threshold $x$, including points on the orthant boundary,
+$F_k(0,x)=\mathbf{1}_{\{0\le x\}}\,\mu\{X(0)=k\}$, with coordinatewise order and
+real-valued mass. This is the value at zero, not a limit at boundary points. -/
 theorem jointCDF_zero (μ : Measure Ω) (X : ℝ≥0 → Ω → Fin n) (v : Fin n → Fin d → ℝ)
     (x : Fin d → ℝ) (k : Fin n) :
     jointCDF μ X v (0, x) k = if 0 ≤ x then μ.real {ω | X 0 ω = k} else 0 := by
@@ -92,7 +140,9 @@ theorem jointCDF_zero (μ : Measure Ω) (X : ℝ≥0 → Ω → Fin n) (v : Fin 
   by_cases hx : 0 ≤ x <;> simp [jointCDF, hz, hx]
 
 omit [MeasurableSpace Ω] in
-/-- All paths obey the same linear bound at the origin, also for signed velocities. -/
+/-- For every path, every real time (including negative times), and each coordinate $j$,
+the signed displacement obeys $|L_j(t,\omega)|\le |t|\sum_i |v_j(i)|$. The sum ranges over
+the finite state space; neither monotonicity nor nonnegative velocities are assumed. -/
 theorem abs_occupationIntegral_le (X : ℝ≥0 → Ω → Fin n) (v : Fin n → Fin d → ℝ)
     (t : ℝ) (ω : Ω) (j : Fin d) :
     |occupationIntegral X v t ω j| ≤ (∑ i, |v i j|) * |t| := by
@@ -129,9 +179,12 @@ private theorem event_measurable {X : ℝ≥0 → Ω → Fin n}
     exact MeasurableSet.iInter (fun j ↦ measurableSet_le (hm j) measurable_const)
   exact hk.inter hle
 
-/-- **Initial trace (Miroshnikov–Steinrücken, Proposition A.8).** Away from the boundary
-of the nonnegative orthant, the joint CDF tends from the right to the initial state mass
-inside that orthant and to zero outside. No Markov or generator assumption is needed. -/
+/-- **Initial trace.** Suppose $X$ is jointly measurable on a probability space and almost
+every path is right-continuous at zero. For every $x$ off the boundary of the closed nonnegative
+orthant, $F_k(t,x)$ tends as $t\downarrow0$ to the initial state mass inside the orthant and
+to zero outside. No Markov or generator assumption is needed.
+
+Source: Miroshnikov–Steinrücken, arXiv:1609.08880v5, Appendix A, Proposition A.8. -/
 theorem tendsto_jointCDF_zero (μ : Measure Ω) [IsProbabilityMeasure μ]
     {X : ℝ≥0 → Ω → Fin n} (hX : Measurable (Function.uncurry X))
     (hr : ∀ᵐ ω ∂μ, ContinuousAt (fun s ↦ X s ω) 0)
