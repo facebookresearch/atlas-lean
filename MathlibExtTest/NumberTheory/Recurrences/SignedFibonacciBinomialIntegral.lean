@@ -8,6 +8,7 @@ LICENSE file in the root directory of this source tree.
 
 module
 
+import Mathlib.Data.Int.Fib.Basic
 import MathlibExt.NumberTheory.Recurrences.SignedFibonacciBinomialIntegral
 import Mathlib.Tactic.NormNum
 

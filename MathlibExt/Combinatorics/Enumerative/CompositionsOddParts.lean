@@ -78,6 +78,10 @@ Section 2 (`jis-2024-24.3.6-thm-3`). -/
 public def setMultiplicity (A : Set ℕ) [DecidablePred (· ∈ A)] (a : ℕ) : ℕ :=
   if a ∈ A then 1 else 0
 
+/- The defining equation for `setMultiplicity`. -/
+public theorem setMultiplicity_eq_ite (A : Set ℕ) [DecidablePred (· ∈ A)] (a : ℕ) :
+    setMultiplicity A a = if a ∈ A then 1 else 0 := rfl
+
 /-- `b(ℕ_[μ], m, q; n)`: the number of (linear) compositions of `n` with parts in the multiset
 `ℕ_[μ]` whose number of parts is congruent to `q` modulo `m`; a composition with `k` parts is a
 `k`-tuple of positive integers summing to `n`, weighted by its `∏ μ(part)` colorings. The empty
@@ -90,6 +94,13 @@ public def compositionCountMod (μ : ℕ → ℕ) (m q n : ℕ) : ℕ :=
   ∑ k ∈ (Finset.range (n + 1)).filter (fun k => k % m = q % m),
     ∑ c ∈ (Finset.Nat.antidiagonalTuple k n).filter (fun c => ∀ i, 0 < c i), ∏ i, μ (c i)
 
+/- The defining tuple sum for `compositionCountMod`. -/
+public theorem compositionCountMod_eq_sum (μ : ℕ → ℕ) (m q n : ℕ) :
+    compositionCountMod μ m q n =
+      ∑ k ∈ (Finset.range (n + 1)).filter (fun k => k % m = q % m),
+        ∑ c ∈ (Finset.Nat.antidiagonalTuple k n).filter (fun c => ∀ i, 0 < c i), ∏ i, μ (c i) :=
+  rfl
+
 /-- The size of the part of a circular composition of `n` that starts right after the removed
 edge `s`. The cycle graph `C_n` has vertices `0, …, n - 1` and edges `s = {s, s + 1 mod n}`;
 a circular composition is a nonempty set `S` of removed edges, and the part after edge `s`
@@ -100,6 +111,11 @@ Congruences*, Journal of Integer Sequences 27 (2024), Article 24.3.6,
 Section 2 (`jis-2024-24.3.6-thm-3`). -/
 public def circularPartSize (n : ℕ) (S : Finset ℕ) (s : ℕ) : ℕ :=
   (((Finset.Icc 1 n).filter fun d => (s + d) % n ∈ S).min).untopD 0
+
+/- The defining minimum for `circularPartSize`. -/
+public theorem circularPartSize_eq_min (n : ℕ) (S : Finset ℕ) (s : ℕ) :
+    circularPartSize n S s =
+      (((Finset.Icc 1 n).filter fun d => (s + d) % n ∈ S).min).untopD 0 := rfl
 
 /-- `c(ℕ_[μ], m, q; n)`: the number of circular compositions of `n` (nonempty sets of removed
 edges of the cycle graph `C_n`, one part per removed edge) with parts in `ℕ_[μ]` whose number
@@ -112,6 +128,12 @@ Section 3 (`jis-2024-24.3.6-thm-3`). -/
 public def circularCompositionCountMod (μ : ℕ → ℕ) (m q n : ℕ) : ℕ :=
   ∑ S ∈ (Finset.range n).powerset.filter (fun S => S.Nonempty ∧ S.card % m = q % m),
     ∏ s ∈ S, μ (circularPartSize n S s)
+
+/- The defining cut-set sum for `circularCompositionCountMod`. -/
+public theorem circularCompositionCountMod_eq_sum (μ : ℕ → ℕ) (m q n : ℕ) :
+    circularCompositionCountMod μ m q n =
+      ∑ S ∈ (Finset.range n).powerset.filter (fun S => S.Nonempty ∧ S.card % m = q % m),
+        ∏ s ∈ S, μ (circularPartSize n S s) := rfl
 
 private theorem sum_zpow_range_eq_ite {m : ℕ} {ζ : ℂ} (hζ : IsPrimitiveRoot ζ m) (a : ℤ) :
     ∑ k ∈ Finset.range m, (ζ ^ a) ^ k = if (m : ℤ) ∣ a then (m : ℂ) else 0 := by
@@ -207,9 +229,9 @@ private theorem compositionCountMod_univ_eq_card {m q : ℕ} (hq : q < m) (n : �
   calc
     compositionCountMod (setMultiplicity Set.univ) m q n =
         ∑ k ∈ lengths, (Finset.univ.filter (fun c : Composition n => c.length = k)).card := by
-      unfold compositionCountMod
+      rw [compositionCountMod_eq_sum]
       refine Finset.sum_congr rfl fun k _ => ?_
-      simpa [setMultiplicity] using card_positiveTuples n k
+      simpa [setMultiplicity_eq_ite] using card_positiveTuples n k
     _ = (Finset.univ.filter (fun c : Composition n => c.length ∈ lengths)).card :=
       Finset.sum_card_fiberwise_eq_card_filter Finset.univ lengths Composition.length
     _ = _ := by

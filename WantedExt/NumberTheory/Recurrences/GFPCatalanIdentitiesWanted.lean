@@ -42,6 +42,7 @@ public import MathlibExt.NumberTheory.GeneralizedFibonacciPolynomial
 public import MathlibExt.NumberTheory.Recurrences.EvenBinomialAlternatingSum
 public import MathlibExt.NumberTheory.Recurrences.FloorPowBinomialSum
 public import MathlibExt.NumberTheory.Recurrences.GFPFibCatalan
+public import MathlibExt.NumberTheory.Recurrences.GFPFibIntegral
 public import MathlibExt.NumberTheory.Recurrences.GFPFibSumChoose
 public import MathlibExt.NumberTheory.Recurrences.GFPLucasCatalan
 public import MathlibExt.NumberTheory.Recurrences.OddBinomialAlternatingSum
@@ -99,21 +100,6 @@ public theorem_wanted sectionBinomialSum_generatingFunction {R : Type*} [CommRin
         ((1 - PowerSeries.X) ^ ℓ - PowerSeries.C t * PowerSeries.X ^ ℓ) =
       ∑ k ∈ range ℓ, PowerSeries.C (∑ i ∈ range (k + 1), (-1 : R) ^ i * (ℓ.choose i : R) *
         ∑ r ∈ range (k + 1), ((k - i).choose (r * ℓ + s) : R) * t ^ r) * PowerSeries.X ^ k
-
-/-- **Integral representation of Fibonacci-type generalized Fibonacci polynomials.** Let $d$ and
-$g$ be polynomials with integer coefficients, and let $F_n$ be the generalized Fibonacci
-polynomials defined by $F_0 = 0$, $F_1 = 1$ and $F_{n+2} = d F_{n+1} + g F_n$. If $x$ is a real
-number with $d(x)^2 + 4 g(x) \ge 0$, then for every $n \ge 2$,
-$$F_n(x) = \frac{n}{2^n} \int_{-1}^{1} \left( d(x) + y \sqrt{d(x)^2 + 4 g(x)} \right)^{n-1} dy.$$
-
-Source: Maribel Diaz Noguera, Rigoberto Flórez, José L. Ramírez, and Martha Romero Rojas,
-*Catalan Identities for Generalized Fibonacci Polynomials*, The Fibonacci Quarterly 62 (2024),
-Article florez11012023, Proposition 5.1 (`fq-2024-florez11012023-prop-5.1`). -/
-public theorem_wanted gfp_fib_eval_eq_integral (d g : ℤ[X]) (x : ℝ)
-    (hx : 0 ≤ aeval x d ^ 2 + 4 * aeval x g) {n : ℕ} (hn : 2 ≤ n) :
-    aeval x (generalizedFibonacciPolynomial 0 1 d g n) =
-      n / 2 ^ n * ∫ y in (-1 : ℝ)..1,
-        (aeval x d + y * Real.sqrt (aeval x d ^ 2 + 4 * aeval x g)) ^ (n - 1)
 
 /-- **Stewart's integral formula for the Fibonacci numbers.** For every integer $n \ge 1$, the
 $n$-th Fibonacci number $F_n$ (with $F_0 = 0$ and $F_1 = 1$) satisfies
