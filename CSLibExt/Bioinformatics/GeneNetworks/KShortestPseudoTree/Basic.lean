@@ -498,10 +498,10 @@ section Dummy
 variable {G : Digraph V} {d : V → V → ℝ} {s : V} {k : ℕ}
 
 -- **Dummy-node structure** (Shih and Parthasarathy 2012, Theorem 1). If a top-`k` path `P` to `a`
--- passes through a dummy node, the tree node `P.take (i + 1)` with graph vertex `B = P[i]`, then every
--- top-`k` path `Q` to `B` meets the suffix `P.drop i` of `P` from `B` at a vertex other than `B`, or
--- is a prefix of a top-`k` path to `a`. No assumption on ties or signs of lengths is needed for the
--- top-`k` sets as defined here.
+-- passes through a dummy node, the tree node `P.take (i + 1)` with graph vertex `B = P[i]`, then
+-- every top-`k` path `Q` to `B` meets the suffix `P.drop i` of `P` from `B` at a vertex other than
+-- `B`, or is a prefix of a top-`k` path to `a`. No assumption on ties or signs of lengths is needed
+-- for the top-`k` sets as defined here.
 theorem exists_prefix_mem_topPaths_of_isDummyNode {a : V} {P : List V}
     (hP : P ∈ topPaths G d s k a) {i : ℕ} (hi : i < P.length)
     (hB : IsDummyNode G d s k (P.take (i + 1))) {Q : List V} (hQ : Q ∈ topPaths G d s k P[i]) :
@@ -776,10 +776,10 @@ theorem exists_mem_topPaths_one_of_mem_pseudoTree (hd : ∀ u v, G.Adj u v → 0
     exact ⟨P[i], (hPs.take hlen).2.1, take_mem_topPaths_one hd hP hlen⟩
 
 -- **The pseudo tree for `k = 1` is the shortest-path tree** (Shih and Parthasarathy 2012,
--- Definition 1). With nonnegative edge lengths and distinct lengths for distinct simple paths to the
--- same vertex, every tree-path is a shortest simple path to its last vertex, distinct tree nodes have
--- distinct graph vertices, every vertex reachable from `s` has a tree node, and the tree has exactly
--- `n` nodes when every vertex is reachable from `s`.
+-- Definition 1). With nonnegative edge lengths and distinct lengths for distinct simple paths to
+-- the same vertex, every tree-path is a shortest simple path to its last vertex, distinct tree
+-- nodes have distinct graph vertices, every vertex reachable from `s` has a tree node, and the tree
+-- has exactly `n` nodes when every vertex is reachable from `s`.
 theorem pseudoTree_one (hd : ∀ u v, G.Adj u v → 0 ≤ d u v)
     (hinj : ∀ a, Set.InjOn (pathLength d) (simplePaths G s a)) :
     (∀ p ∈ pseudoTree G d s 1, ∀ b, p.getLast? = some b →
