@@ -13,11 +13,12 @@ import Mathlib.Algebra.BigOperators.Intervals
 import Mathlib.Algebra.BigOperators.NatAntidiagonal
 import Mathlib.Data.Fin.Tuple.Basic
 import Mathlib.Tactic.LinearCombination
-import MathlibExt.Combinatorics.Enumerative.FibStepConvolutionCompProdSumEven
+import MathlibExt.Combinatorics.Enumerative.FibStepConvolutionCompProdSumPellFibTrib
+import MathlibExt.NumberTheory.PellNumberRecurrence
 
 /-! # Tests for the Pell–Fibonacci–tribonacci triple convolution -/
 
-namespace MathlibExtTest.Combinatorics.Enumerative.FibStepConvolutionPellFibTrib
+namespace MathlibExtTest.Combinatorics.Enumerative.FibStepConvolutionCompProdSumPellFibTrib
 
 open MathlibExt.Combinatorics.Enumerative.FibStepConvolutionWanted MetaMathlibExt PowerSeries
 
@@ -87,4 +88,4 @@ example : 2 * compProdSum (fun i k => ![fun t => (pellNumber t : ℤ), fibStep 2
     2 :=
   (two_mul_compProdSum_pell_fib_trib 3).trans rhs_at_three
 
-end MathlibExtTest.Combinatorics.Enumerative.FibStepConvolutionPellFibTrib
+end MathlibExtTest.Combinatorics.Enumerative.FibStepConvolutionCompProdSumPellFibTrib
