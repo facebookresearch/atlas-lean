@@ -29,10 +29,15 @@ open MeasureTheory
 
 namespace DirectedConfiguration
 
-/-- Under the uniform degree bounds (2.19), the fixed-graph laws at scale `ϑₙ n / 2` approach
-respectively `Exp(1)`, the full sum of Kingman holding times, and the sum above an independent
-Bernoulli-run cutoff. The conditional expected meeting time divided by this same scale
-converges to one in graph probability. No convergence of `ϑₙ` is assumed. -/
+/-- For balanced prescribed degrees on `n` vertices, suppose every out-degree is at least two
+and a common constant bounds all in- and out-degrees for every `n`. Sample a uniform stub
+matching. Conditional on that graph, divide each time by `ϑₙ n / 2`. For two independent
+stationary walks, the meeting law approaches `Exp(1)`; for walks coalescing from all vertices,
+the coalescence law approaches the sum of independent exponential times of rates `choose(k,2)`
+over `k ≥ 2`. For i.i.d. Bernoulli bits of fixed bias `0 < u < 1`, the consensus law approaches
+the sum over `k > K`, where the initial-run cutoff `K` is independent of those times.
+In each case the Wasserstein-1 distance tends to zero in probability over matchings, as does
+the deviation of the scaled conditional mean meeting time from one. No limit of `ϑₙ` is assumed. -/
 public theorem_wanted meeting_coalescence_consensus (d : (k : ℕ) → Degrees (k + 1))
     (hdeg : ∃ C : ℕ, 2 ≤ C ∧ ∀ k x,
       2 ≤ (d k).outDeg x ∧ (d k).outDeg x ≤ C ∧ (d k).inDeg x ≤ C) :

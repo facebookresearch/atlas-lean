@@ -131,7 +131,8 @@ example : ¬ ∃ μ, regular.ConsensusLaw loops ⟨1/2, by constructor <;> norm_
 
 -- On the realized all-loop matching the two walkers started at different sites never
 -- coalesce. A positive normalization cannot turn this into a finite absorption time.
-example (a : Set.Ioi (0 : ℝ)) : ¬ ∃ μ, regular.CoalescenceLaw loops a μ := by
+private theorem no_coalescence_law_loops (a : Set.Ioi (0 : ℝ)) :
+    ¬ ∃ μ, regular.CoalescenceLaw loops a μ := by
   rintro ⟨μ, h⟩
   let update := fun (s : Fin 2 → Fin 2) (x y : Fin 2) i => move x y (s i)
   have ha (x y : Fin 2) : regular.adjacency loops x y = if x = y then 2 else 0 := by
@@ -176,3 +177,90 @@ theorem MathlibExtTest.strict_kingman_cutoffs :
   · have hz (i : ℕ) : (if 2 < i + 2 then (if i = 0 then (1 : ℝ) else 0) else 0) = 0 := by
       by_cases h : i = 0 <;> simp [h]
     simp only [holdingTail, hz, tsum_zero]
+
+/-! ### Convergence in graph probability on a sequence of two-regular degree lists -/
+
+private def regularSequence (k : ℕ) : Degrees (k + 1) where
+  outDeg _ := 2
+  inDeg _ := 2
+  out_pos _ := by decide
+  balance := rfl
+
+-- A property satisfied by every matching has exceptional mass zero.
+private theorem typical_all {P : (k : ℕ) → (regularSequence k).Matching → Prop}
+    (h : ∀ k w, P k w) : Typical regularSequence P := by
+  simp [Typical, h]
+
+-- Conversely, if no matching qualifies, the exceptional mass is identically one, not zero.
+private theorem not_typical_none {P : (k : ℕ) → (regularSequence k).Matching → Prop}
+    (h : ∀ k w, ¬ P k w) : ¬ Typical regularSequence P := by
+  intro ht
+  have whole (k : ℕ) : (regularSequence k).matchingLaw.toOuterMeasure Set.univ = 1 :=
+    (PMF.toOuterMeasure_apply_eq_one_iff ..).2 (Set.subset_univ _)
+  simp [Typical, h, whole] at ht
+
+example : Typical regularSequence (fun _ _ => True) := typical_all fun _ _ => trivial
+
+example : ¬ Typical regularSequence (fun _ _ => False) := not_typical_none fun _ _ => id
+
+-- Typical does not require every matching to qualify: the identity matching exists at
+-- every size, but its mass is exactly 1/(2(k+1))!, which tends to zero.
+private def identityMatching (k : ℕ) : (regularSequence k).Matching := Equiv.refl _
+
+private theorem typical_not_identity :
+    Typical regularSequence (fun k w => w ≠ identityMatching k) := by
+  unfold Typical
+  have mass (k : ℕ) : (regularSequence k).matchingLaw.toOuterMeasure
+      {w | ¬ w ≠ identityMatching k} = (((k + 1) * 2).factorial : ℝ≥0∞)⁻¹ := by
+    have he : {w | ¬ w ≠ identityMatching k} = {identityMatching k} := by ext; simp
+    rw [he, PMF.toOuterMeasure_apply_singleton, Degrees.matchingLaw_apply]
+    simp [regularSequence]
+  simp only [mass]
+  have hfac : Tendsto (fun k : ℕ => ((k + 1) * 2).factorial) atTop atTop :=
+    tendsto_atTop_mono (fun k => le_trans (by omega : k ≤ (k + 1) * 2) (Nat.self_le_factorial _))
+      tendsto_id
+  exact ENNReal.tendsto_inv_nat_nhds_zero.comp hfac
+
+-- Fix the same law on every matching. Its distance to the target vanishes for every tolerance.
+open MathlibExt.MeasureTheory.OptimalTransport.Wasserstein in
+example (target : ProbabilityMeasure ℝ) :
+    QuenchedLimit regularSequence (fun _ _ μ => μ = target) target := by
+  intro ε hε
+  apply typical_all; intro k w
+  exact ⟨target, rfl, by simpa only [wasserstein_self one_pos] using ENNReal.coe_pos.mpr hε⟩
+
+-- If a fixed target law is absent only on that one matching at each size, the absence
+-- counts as an exception but does not prevent convergence.
+open MathlibExt.MeasureTheory.OptimalTransport.Wasserstein in
+example (target : ProbabilityMeasure ℝ) : QuenchedLimit regularSequence
+    (fun k w μ => w ≠ identityMatching k ∧ μ = target) target := by
+  intro ε hε
+  have good (k : ℕ) (w : (regularSequence k).Matching) :
+      (∃ μ : ProbabilityMeasure ℝ, (w ≠ identityMatching k ∧ μ = target) ∧
+        wasserstein 1 μ target < (ε : ℝ≥0∞)) ↔ w ≠ identityMatching k := by
+    refine ⟨fun ⟨_, h, _⟩ => h.1, fun hw => ⟨target, ⟨hw, rfl⟩, ?_⟩⟩
+    simpa only [wasserstein_self one_pos] using ENNReal.coe_pos.mpr hε
+  simpa only [Typical, good] using typical_not_identity
+
+-- A law may exist but be wrong: the two point masses are a unit apart even before the limit.
+private noncomputable def pointMass (x : ℝ) : ProbabilityMeasure ℝ :=
+  ⟨Measure.dirac x, inferInstance⟩
+
+open MathlibExt.MeasureTheory.OptimalTransport.Wasserstein in
+example : ¬ QuenchedLimit regularSequence (fun _ _ μ => μ = pointMass 0) (pointMass 1) := by
+  intro h
+  apply not_typical_none _ (h 1 one_pos)
+  intro k w ⟨μ, hμ, hclose⟩
+  change μ = pointMass 0 at hμ
+  rw [hμ] at hclose
+  norm_num [pointMass, wasserstein_dirac one_pos, edist_dist, Real.dist_eq] at hclose
+
+-- Repeat the already-tested two-vertex all-loop absorption predicate as a *fixed* law
+-- specification on every matching. This tests how missing witnesses are counted; it does
+-- not assert that all graphs of a two-regular degree sequence are disconnected.
+example (target : ProbabilityMeasure ℝ) : ¬ QuenchedLimit regularSequence
+    (fun _ _ μ => regular.CoalescenceLaw loops ⟨1, one_pos⟩ μ) target := by
+  intro h
+  apply not_typical_none _ (h 1 one_pos)
+  intro k w ⟨μ, hμ, _⟩
+  exact no_coalescence_law_loops ⟨1, one_pos⟩ ⟨μ, hμ⟩

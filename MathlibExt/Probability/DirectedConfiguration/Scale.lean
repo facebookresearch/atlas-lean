@@ -43,15 +43,20 @@ noncomputable def rho : ℝ := (∑ x, (d.inDeg x : ℝ) / d.outDeg x) / d.edges
 /-- Mean in/out-degree ratio seen from a uniform in-stub. -/
 noncomputable def gamma : ℝ := (∑ x, (d.inDeg x : ℝ) ^ 2 / d.outDeg x) / d.edges
 
-/-- The degree constant in (3.1) for the rescaled stationary diagonal mass. -/
+/-- The deterministic factor for the rescaled stationary diagonal mass is
+`p = ((γ − ρ) / (1 − ρ) + β − 1) / δ`, in terms of the prescribed degree statistics
+(Avena et al., (3.1)). -/
 noncomputable def diagonalFactor : ℝ :=
   ((d.gamma - d.rho) / (1 - d.rho) + d.beta - 1) / d.delta
 
-/-- The inhomogeneity parameter `q` of (3.2). -/
+/-- The inhomogeneity parameter of the prescribed degrees is
+`q = (γ − ρ) / (γ − ρ + (β − 1)(1 − ρ))` (Avena et al., (3.2)). -/
 noncomputable def q : ℝ :=
   (d.gamma - d.rho) / (d.gamma - d.rho + (d.beta - 1) * (1 - d.rho))
 
-/-- The degree constant `r` in (3.3) for short returns to the diagonal. -/
+/-- The deterministic factor for short returns to the diagonal is
+`r = ρ / (ρ − q(1 − √(1 − ρ)))`, where `q` is the inhomogeneity parameter
+(Avena et al., (3.3)). -/
 noncomputable def returnFactor : ℝ := d.rho / (d.rho - d.q * (1 - √(1 - d.rho)))
 
 /-- The coefficient `ϑₙ` of (3.6); it may vary with `n`. -/
@@ -167,8 +172,9 @@ private theorem sqrt_ratio {a : ℝ} (ha : 1 < a) :
   have h : a / (a - 1) = (1 - 1 / a)⁻¹ := by field_simp
   rw [h, Real.sqrt_inv]; simp only [one_div]
 
-/-- Constant out-degree gives the scale of Corollary 3.4. The upper bound is attained
-for constant in-degree, since `delta ≤ beta`. -/
+/-- On a nonempty vertex set with balanced degree sums, if every out-degree equals `k ≥ 2`,
+then `ϑ = √(k(k − 1)) / (β − 1)` and `0 < ϑ ≤ √(k / (k − 1))`. Here `β` is the sum of
+squared in-degrees divided by the number of edges (Avena et al., Corollary 3.4). -/
 theorem theta_out_regular [NeZero n] {k : ℕ} (hk : 2 ≤ k) (hout : ∀ x, d.outDeg x = k) :
     d.theta = √((k : ℝ) * (k - 1)) / (d.beta - 1) ∧
       0 < d.theta ∧ d.theta ≤ √((k : ℝ) / (k - 1)) := by
@@ -203,8 +209,8 @@ theorem theta_out_regular [NeZero n] {k : ℕ} (hk : 2 ≤ k) (hout : ∀ x, d.o
   rw [← hprod, mul_div_assoc]
   exact mul_le_of_le_one_right (Real.sqrt_nonneg _) ((div_le_one hb).2 (by linarith))
 
-/-- With both degree sequences constant, `ϑₙ` is the square root of `k / (k-1)`
-(Corollary 3.3), strictly greater than one and at most `√2`. -/
+/-- On a nonempty vertex set, if every in-degree and every out-degree equals the same
+integer `k ≥ 2`, then `ϑ = √(k / (k − 1))` and `1 < ϑ ≤ √2` (Avena et al., Corollary 3.3). -/
 theorem theta_regular [NeZero n] {k : ℕ} (hk : 2 ≤ k) (hout : ∀ x, d.outDeg x = k)
     (hin : ∀ x, d.inDeg x = k) :
     d.theta = √((k : ℝ) / (k - 1)) ∧ 1 < d.theta ∧ d.theta ≤ √2 := by
@@ -227,8 +233,10 @@ theorem theta_regular [NeZero n] {k : ℕ} (hk : 2 ≤ k) (hout : ∀ x, d.outDe
   · have : (2 : ℝ) ≤ k := by exact_mod_cast hk
     linarith
 
-/-- For Eulerian degree sequences, the scale only involves the mean degree and the
-size-biased mean in-degree (Corollary 3.6). -/
+/-- On a nonempty vertex set, if the in-degree equals the out-degree at every vertex
+and every out-degree is at least two, then `ϑ = (β / δ − 1 + √(1 − 1 / δ))⁻¹`. Here `δ` is
+the mean degree and `β` is the sum of squared in-degrees divided by the number of edges
+(Avena et al., Corollary 3.6). -/
 theorem theta_eulerian [NeZero n] (hmin : ∀ x, 2 ≤ d.outDeg x)
     (he : ∀ x, d.inDeg x = d.outDeg x) :
     d.theta = (d.beta / d.delta - 1 + √(1 - 1 / d.delta))⁻¹ := by

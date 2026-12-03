@@ -81,9 +81,9 @@ noncomputable def cutoffLaw (bias : Set.Ioo (0 : ℝ) 1) : ProbabilityMeasure �
   (bit.prod ((failures (unitInterval.symm u)).prod (failures u))).map
     fun (z : Bool × ℕ × ℕ) => (if z.1 then z.2.1 else z.2.2) + 1
 
-/-- The probability that the initial run has length one: the first two bits differ.
-This evaluates the cutoff distribution itself, including the coupling between the first
-bit and the success parameter of the selected geometric distribution. -/
+/-- For an independent Bernoulli sequence of bias `0 < u < 1`, the length `K` of its
+initial monochromatic run satisfies `P(K = 1) = 2u(1 − u)`: the run has length one if and only if
+its first two bits differ. -/
 theorem cutoffLaw_one (bias : Set.Ioo (0 : ℝ) 1) :
     (cutoffLaw bias : Measure ℕ).real {1} = 2 * bias.1 * (1 - bias.1) := by
   let u : unitInterval := ⟨bias.1, bias.2.1.le, bias.2.2.le⟩
