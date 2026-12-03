@@ -23,6 +23,10 @@ The unique augmentation M→I is compatible with multiplication and the right po
 data specialize the two-sided bar to the classifying and universal bar constructions. Evaluation
 at the chosen object of the one-object discrete category turns a point-indexed diagram into an
 object of C; this evaluation itself requires only a category.
+
+These are the classifying and universal bar constructions of J. P. May, The Geometry of
+Iterated Loop Spaces, LNM 271, Springer, 1972, Chapter 9, Construction 9.6 and Remark 9.12,
+https://doi.org/10.1007/BFb0067491.
 -/
 
 @[expose] public section

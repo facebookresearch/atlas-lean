@@ -59,7 +59,7 @@ example : tensorPowPrependMap u 0 (PUnit.unit, false) =
 example : tensorPowPrependMap u 1 ((PUnit.unit, false), true) =
     (((PUnit.unit, true), false), true) := rfl
 
-example : (tensorPowObjThreeRightIso (C := Type) Bool).hom (true, false, true) =
+example : (tensorPowObjRightSuccIso (C := Type) Bool 2).inv (true, false, true) =
     (((PUnit.unit, true), false), true) := rfl
 
 /-- The option monad. -/

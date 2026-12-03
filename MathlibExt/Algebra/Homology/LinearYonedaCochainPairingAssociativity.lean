@@ -68,8 +68,7 @@ private lemma linearYonedaCoefficientPairing_assoc
   rw [← hmu]
   rw [MonoidalCategory.tensorHom_comp_whiskerRight_assoc]
 
-/-- In a preadditive R-linear monoidal category C over a commutative ring
-R, with tensor product additive and R-linear in each variable, let
+/-- In a preadditive monoidal category C with tensor product additive in each variable, let
 K₁, K₂, K₃ be nonnegative chain complexes for which both binary and both
 parenthesized ternary tensor products exist. Suppose
 μ₁₂ : M₁ ⊗ M₂ → M₁₂, μₗ : M₁₂ ⊗ M₃ → Mₗ,
@@ -209,8 +208,7 @@ theorem linearYonedaPairingDesc_assoc
         ιTensorObj_comp_linearYonedaPairingDescOfEq_assoc]
       simp [hi, hij]
 
-/-- In a preadditive R-linear monoidal category C over a commutative ring
-R, with tensor product additive and R-linear in each variable, a chain map
+/-- In a preadditive R-linear category C over a commutative ring R, a chain map
 f : K → L between nonnegative complexes and a coefficient map a : M → N
 induce Hom_C(L; M) → Hom_C(K; N). In degree n, this cochain map sends
 φ : L_n → M to a ∘ φ ∘ f_n. -/
@@ -223,6 +221,7 @@ noncomputable def linearYonedaCochainComparison
     ((linearHomCochainComplexBifunctor R C).map a).app (op K)
 
 omit [MonoidalCategory C] [MonoidalPreadditive C] [MonoidalLinear R C] in
+/-- The degree-n comparison sends φ to f_n≫φ≫a, without using a tensor product. -/
 @[simp]
 theorem linearYonedaCochainComparison_f_apply
     {K L : ChainComplex C ℕ} {M N : C}
@@ -242,8 +241,10 @@ nonnegative complexes Kᵢ carry diagonals
 Δ₁₂ : K₁₂ → K₁ ⊗ K₂, Δₗ : Kₗ → K₁₂ ⊗ K₃,
 Δ₂₃ : K₂₃ → K₂ ⊗ K₃, and Δᵣ : Kᵣ → K₁ ⊗ K₂₃.
 Assume that these tensor products and both parenthesized tensors of K₁, K₂, K₃
-exist. Let c : Kᵣ → Kₗ and coefficient maps μ₁₂, μₗ, μ₂₃, μᵣ, a : Mₗ → Mᵣ
-satisfy α ∘ (Δ₁₂ ⊗ id) ∘ Δₗ ∘ c = (id ⊗ Δ₂₃) ∘ Δᵣ and
+exist. Let c : Kᵣ → Kₗ and coefficient maps
+μ₁₂ : M₁ ⊗ M₂ → M₁₂, μₗ : M₁₂ ⊗ M₃ → Mₗ,
+μ₂₃ : M₂ ⊗ M₃ → M₂₃ and μᵣ : M₁ ⊗ M₂₃ → Mᵣ be given,
+together with a : Mₗ → Mᵣ. Suppose they satisfy α ∘ (Δ₁₂ ⊗ id) ∘ Δₗ ∘ c = (id ⊗ Δ₂₃) ∘ Δᵣ and
 a ∘ μₗ ∘ (μ₁₂ ⊗ id) = μᵣ ∘ (id ⊗ μ₂₃) ∘ α.
 Then the left-associated degree (p + q) + r Hom pairing followed by
 φ ↦ a ∘ φ ∘ c and the degree identification equals the right-associated

@@ -27,10 +27,12 @@ open Filter MetaMathlibExt
 
 private lemma empty (p N : ℕ) (k : Fin 0 → ℕ) (a : Fin 0 → ZMod N) :
     coloredFiniteMZV p N k a = 1 := by
-  classical
-  rw [coloredFiniteMZV, Finset.filter_true_of_mem fun m _ =>
-    ⟨fun u => Fin.elim0 u, fun t => Fin.elim0 t⟩]
-  simp
+  rw [← finiteMZVColored_some, finiteMZVColored_eq_sum_ite]
+  have h (m : Fin 0 → Fin p) :
+      (∀ i j, i < j → m i < m j) ∧ (∀ i, 0 < (m i : ℕ)) ∧
+        some (fun i => ((m i : ℕ) : ZMod N)) = some a :=
+    ⟨fun i => i.elim0, fun i => i.elim0, congrArg some (Subsingleton.elim _ _)⟩
+  simp [h]
 
 private lemma mono_one {r : ℕ} (i : Fin 1 → Fin r) : Monotone i := by
   intro a b _
@@ -74,5 +76,49 @@ example : ∀ᶠ p in atTop, p.Prime →
   have h := coloredFiniteMZV_one_eq_pow_mul_sum_prod (N := 2) (by decide) [0]
   simpa [mono_one, sum_one, Fin.prod_univ_two, Fin.sum_univ_two, empty, Pi.zero_def,
     singleton_piece, add_comm] using h
+
+-- At level 2, the first open interval for p = 5 contains exactly 1 and 2.
+-- The sum of their inverses is 1 + 3 = 4 in ZMod 5.
+open scoped Classical in
+example :
+    (∑ m ∈ (Finset.univ : Finset (Fin 1 → Fin 5)).filter
+        (fun m : Fin 1 → Fin 5 => StrictMono m ∧
+          ∀ i, 0 < 2 * (m i : ℕ) ∧ 2 * (m i : ℕ) < 5),
+      ∏ i, (((m i : ℕ) : ZMod 5)⁻¹) ^ (1 : ℕ)) = 4 := by
+  rw [Finset.sum_filter, sum_one]
+  calc
+    _ = ∑ a : Fin 5, if 0 < 2 * (a : ℕ) ∧ 2 * (a : ℕ) < 5 then
+          ((a : ℕ) : ZMod 5)⁻¹ else 0 := by
+      apply Finset.sum_congr rfl
+      intro a _
+      have hmono : StrictMono (fun _ : Fin 1 => a) := fun i j hij =>
+        ((ne_of_lt hij) (Subsingleton.elim i j)).elim
+      apply if_congr
+      · simp [hmono]
+      · simp
+      · rfl
+    _ = 4 := by decide +kernel
+
+-- The color at j = 0 selects residues 2 and 4. Their inverses sum to 3 + 4 = 2 mod 5,
+-- so the factor 2¹ scales the colored sum to 4 independently of the interval theorem.
+example :
+    coloredFiniteMZV 5 2 (fun _ : Fin 1 => 1) (fun _ => -(0 : ZMod 2) * 5) = 2 ∧
+      (2 : ZMod 5) ^ (∑ _ : Fin 1, (1 : ℕ)) *
+        coloredFiniteMZV 5 2 (fun _ : Fin 1 => 1) (fun _ => -(0 : ZMod 2) * 5) = 4 := by
+  rw [← finiteMZVColored_some, finiteMZVColored_eq_sum_ite]
+  decide +kernel
+
+-- Client of the public interval theorem at depth one and at the first level-two block.
+open scoped Classical in
+example : ∀ᶠ p in atTop, p.Prime →
+    (∑ m ∈ (Finset.univ : Finset (Fin 1 → Fin p)).filter
+        (fun m : Fin 1 → Fin p => StrictMono m ∧
+          ∀ i, 0 < 2 * (m i : ℕ) ∧ 2 * (m i : ℕ) < p),
+      ((m 0 : ℕ) : ZMod p)⁻¹) =
+      2 * coloredFiniteMZV p 2 (fun _ : Fin 1 => 1) (fun _ => 0) := by
+  simpa only [Fin.sum_univ_one, Fin.prod_univ_one, pow_one, zero_mul, Nat.cast_zero, neg_zero,
+    zero_add, one_mul, Nat.cast_ofNat] using
+    sum_Ioo_eq_pow_mul_coloredFiniteMZV (N := 2) (j := 0) (by decide) (by decide)
+      (fun _ : Fin 1 => 1)
 
 end MathlibExtTest.NumberTheory.FiniteMultipleZetaLevelColoredFiniteMZVOneEqPowMulSumProd
