@@ -44,7 +44,9 @@ adapted to `(ℱₙ)` and, for every `n ∈ ℕ` and every measurable `B ⊆ S`,
 `P_μ(X_{n+1} ∈ B | ℱₙ) = κ(Xₙ, B)` `P_μ`-almost surely: `(Xₙ)` satisfies `IsMarkovChain` with
 transition kernel `κ`.
 
-Source: original to this formalization. -/
+Source: original to this formalization; it combines the conditional distributions of the
+canonical measure (`markovChainMeasure_condDistrib`, from Mathlib's
+`Kernel.condDistrib_trajMeasure`) with Mathlib's `condExp_ae_eq_integral_condDistrib`. -/
 theorem isMarkovChain_markovChainMeasure (κ : Kernel S S) [IsMarkovKernel κ] (μ : Measure S)
     [IsProbabilityMeasure μ] [StandardBorelSpace S] [Nonempty S] :
     IsMarkovChain (fun n (ω : ℕ → S) ↦ ω n) Filtration.piLE κ (markovChainMeasure κ μ) := by
