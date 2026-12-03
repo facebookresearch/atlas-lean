@@ -18,6 +18,7 @@ import Mathlib.MeasureTheory.Integral.MeanInequalities
 import Mathlib.MeasureTheory.Measure.Haar.Unique
 import Mathlib.MeasureTheory.Measure.Real
 import Mathlib.NumberTheory.Bertrand
+import MathlibExt.Algebra.Order.Floor.DivStep
 
 /-!
 # Continuous Turán numbers in finite dimensions
@@ -1156,15 +1157,6 @@ private theorem volume_le_of_free {t : ℕ} (ht : 2 ≤ t) {r c n : ℝ} (hr : 0
     _ = t * c * n ^ 2 + t * (4 * r) ^ (1 / t : ℝ) * n ^ (3 - 1 / t : ℝ) := by ring
 
 
-private theorem floor_lt_floor_of_add_le {a b u : ℝ} (hu : 0 < u) (ha : 0 ≤ a) (hab : a + u ≤ b) :
-    ⌊a / u⌋₊ < ⌊b / u⌋₊ := by
-  have h1 : a / u + 1 ≤ b / u := by
-    rw [div_add_one hu.ne', div_le_div_iff_of_pos_right hu]
-    exact hab
-  calc ⌊a / u⌋₊ < ⌊a / u⌋₊ + 1 := Nat.lt_succ_self _
-    _ = ⌊a / u + 1⌋₊ := (Nat.floor_add_one (div_nonneg ha hu.le)).symm
-    _ ≤ ⌊b / u⌋₊ := Nat.floor_le_floor h1
-
 /-- A set of cells `E ⊆ {0, …, M - 1}²` without a `t × t` grid (`t ≤ 3`) gives an open subset of
 `[0, M u]³`, made of boxes `(i u, (i + 1) u) × (0, M u) × (j u, (j + 1) u)` for `(i, j) ∈ E`, that
 avoids the stacked plus sign when the cell size `u` is at most `r` and at most `c`. -/
@@ -1256,7 +1248,7 @@ private theorem le_opxD_of_cells {t : ℕ} (ht : t ≤ 3) {r c u : ℝ} (hr : 0 
       have hlt : (((k : ℕ) : ℝ) - 1) * r < (((k' : ℕ) : ℝ) - 1) * r := by nlinarith
       have h := hf 0 (P k' k) (hP _ _) (P k k) (hP _ _) (by simpa [P] using hlt)
       simp only [P, Matrix.cons_val_zero] at h
-      refine floor_lt_floor_of_add_le hu (hcell k k).2.1.le ?_
+      refine Nat.floor_div_lt_floor_div_of_add_le hu (hcell k k).2.1.le ?_
       nlinarith
     have hmonoZ : StrictMono fun l : Fin t => ⌊f 2 ((((l : ℕ) : ℝ) + 1) * c) / u⌋₊ := by
       intro l l' hll
@@ -1264,7 +1256,7 @@ private theorem le_opxD_of_cells {t : ℕ} (ht : t ≤ 3) {r c u : ℝ} (hr : 0 
       have hlt : (((l : ℕ) : ℝ) + 1) * c < (((l' : ℕ) : ℝ) + 1) * c := by nlinarith
       have h := hf 2 (P l l') (hP _ _) (P l l) (hP _ _) (by simpa [P] using hlt)
       simp only [P, Matrix.cons_val_two, Matrix.tail_cons, Matrix.head_cons] at h
-      refine floor_lt_floor_of_add_le hu (hcell l l).2.2.le ?_
+      refine Nat.floor_div_lt_floor_div_of_add_le hu (hcell l l).2.2.le ?_
       nlinarith
     classical
     refine hfree (Finset.univ.image fun k : Fin t => ⌊f 0 ((((k : ℕ) : ℝ) - 1) * r) / u⌋₊)
@@ -1875,13 +1867,25 @@ private theorem exists_expanding_map_of_lt_volume {U : Set ℝ} {n c : ℝ} (hU 
   · exact hKU (hgK x ⟨h, hx.2⟩)
 
 open Set MeasureTheory in
-private theorem volume_horizontal_section_le {a b c n : ℝ} {S : Set (ℝ × ℝ)}
-    (hS : IsOpen S) (hSn : S ⊆ Icc 0 n ×ˢ Icc 0 n)
-    (hfree : ¬ PointSetContainsPattern S (Icc a (a + c) ×ˢ {b})) (y : ℝ) :
-    volume ((fun x : ℝ => (x, y)) ⁻¹' S) ≤ ENNReal.ofReal c := by
+/-- **Sections of open sets avoiding a horizontal segment.** Let $a, b, c, n$ be real numbers with
+$c \ge 0$, and let $S \subseteq [0, n]^2$ be an open set that does not contain the closed
+horizontal segment $[a, a + c] \times \{b\}$ in the sense of containment of planar point sets.
+Then for every $y \in [0, n]$ the horizontal section $\{x \in \mathbb{R} : (x, y) \in S\}$ has
+one-dimensional Lebesgue measure at most $c$.
+
+Source: Jesse Geneson, *Continuous Turán Numbers*, INTEGERS 24 (2024), Article A1, Lemma 2.8
+(`integers-2024-A1-lem-2-8`). -/
+public theorem volume_section_le_of_segment_free {a b c n : ℝ} (hc : 0 ≤ c) {S : Set (ℝ × ℝ)}
+    (hS : IsOpen S) (hSn : S ⊆ Set.Icc 0 n ×ˢ Set.Icc 0 n)
+    (hfree : ¬ PointSetContainsPattern S (Set.Icc a (a + c) ×ˢ {b})) :
+    ∀ y ∈ Set.Icc 0 n, MeasureTheory.volume {x : ℝ | (x, y) ∈ S} ≤ ENNReal.ofReal c := by
+  intro y _
   let U := (fun x : ℝ => (x, y)) ⁻¹' S
   have hU : IsOpen U := hS.preimage (continuous_id.prodMk continuous_const)
   have hUsub : U ⊆ Icc 0 n := fun _ hx => (hSn hx).1
+  change volume U ≤ ENNReal.ofReal c
+  rcases U.eq_empty_or_nonempty with hUempty | _
+  · simpa only [hUempty, measure_empty, ENNReal.ofReal_zero] using ENNReal.ofReal_le_ofReal hc
   by_contra! hvol
   obtain ⟨g, hgU, hg⟩ := exists_expanding_map_of_lt_volume hU hUsub hvol
   have hshift (x : ℝ) (hx : x ∈ Icc a (a + c)) : x - a ∈ Icc 0 c :=
@@ -1934,7 +1938,7 @@ public theorem opx_horizontal_segment {a b c n : ℝ} (hc : 0 ≤ c) (hcn : c �
         (Icc 0 n).indicator (fun _ => ENNReal.ofReal c) y := by
       by_cases hy : y ∈ Icc 0 n
       · rw [indicator_of_mem hy]
-        exact volume_horizontal_section_le hS hSn hfree y
+        exact volume_section_le_of_segment_free hc hS hSn hfree y hy
       · rw [indicator_of_notMem hy]
         have he : (fun x : ℝ => (x, y)) ⁻¹' S = ∅ :=
           eq_empty_of_forall_notMem fun _ hx => hy (hSn hx).2
