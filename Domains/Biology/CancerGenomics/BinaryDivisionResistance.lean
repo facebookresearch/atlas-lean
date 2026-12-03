@@ -30,8 +30,10 @@ where `α_(0) = (α_(0,0), …, α_(0,m))`, the multinomial vector counts how ma
 type-`0` cells take each outcome, `e₀` is the first standard basis vector and `∘` is the
 coordinatewise product (`transitionKernel`).
 
-For every such chain, on any probability space, the coordinates of `π(t)` are integrable and,
-for every `t ∈ ℕ`,
+Let `α_(0)` be a probability vector (`α_(0,q) ≥ 0` and `∑_q α_(0,q) = 1`) and let `π` be a
+process on a probability space that is a Markov chain with this kernel, with respect to some
+filtration, and satisfies `π(0) = e₀` almost surely. Then, for every `t ∈ ℕ`, the coordinates of
+`π(t)` are integrable,
 
 `E π₀(t) = (1 + α_(0,0))^t` and `E π_q(t + 1) = ∑_{k=0}^{t} 2^k α_(0,q) (1 + α_(0,0))^{t-k}`
 for `q ≥ 1` (`expected_counts`).
@@ -40,21 +42,22 @@ for `q ≥ 1` (`expected_counts`).
 
 * `transitionKernel α hα₀ hα₁`: the one-generation transition kernel on `Fin (m + 1) → ℕ`, built
   from the multinomial law `ProbabilityTheory.multinomial`.
-* `expected_counts`: for every Markov chain with this kernel started from one type-`0` cell,
-  the coordinates of `π(t)` are integrable and their expectations are as above.
+* `expected_counts`: for every Markov chain with this kernel that starts from one type-`0` cell
+  almost surely, the coordinates of `π(t)` are integrable and their expectations are as above.
 * `lintegral_pow_succ`, `integral_succ`: the linear recursion behind it,
   `E π₀(t + 1) = (1 + α_(0,0)) E π₀(t)` and `E π_q(t + 1) = 2 E π_q(t) + α_(0,q) E π₀(t)` for
   `q ≥ 1`, first for the `t`-step laws `(transitionKernel α hα₀ hα₁ ^ t) e₀`, then for the chain.
-* `integral_resistant_eq`, `tendsto_integral_resistant_div_two_pow`: when `α_(0,0) < 1`,
-  `E π_q(t) = α_(0,q) (2^t - (1 + α_(0,0))^t) / (1 - α_(0,0))` for `q ≥ 1`, so
-  `E π_q(t) / 2^t → α_(0,q) / (1 - α_(0,0))`.
+* `integral_resistant_eq`, `tendsto_integral_resistant_div_two_pow`: for such a chain with
+  `α_(0,0) < 1`, `E π_q(t) = α_(0,q) (2^t - (1 + α_(0,0))^t) / (1 - α_(0,0))` for `q ≥ 1` and
+  every `t ∈ ℕ`, so `E π_q(t) / 2^t → α_(0,q) / (1 - α_(0,0))` as `t → ∞`.
 
 ## Implementation notes
 
 The chain is any process `π` that satisfies `IsMarkovChain` with `transitionKernel α hα₀ hα₁`,
 for some filtration, under a probability measure, with `π 0 = e₀` almost surely. The canonical
 chain on path space (`MathlibExt.Probability.MarkovChainConstruction.markovChainMeasure`) is one,
-by `isMarkovChain_markovChainMeasure`. By the Chapman–Kolmogorov equation
+by `MathlibExt.Probability.MarkovChainConstruction.isMarkovChain_markovChainMeasure`. By the
+Chapman–Kolmogorov equation
 `IsMarkovChain.map_eq_bind_pow`, the law of `π t` is the `t`-step law
 `(transitionKernel α hα₀ hα₁ ^ t) e₀`, and the expectations follow from the multinomial mean
 `ProbabilityTheory.sum_mul_multinomialReal`.
@@ -79,12 +82,12 @@ variable {m : ℕ}
 
 /-- **Binary-division mutation branching process: one-generation transition kernel.** Fix
 `m ∈ ℕ` resistant types and a probability vector `α = (α_(0,0), …, α_(0,m))` on the cell types
-`Fin (m + 1)` (`0 ≤ α q` and `∑ q, α q = 1`, so `α_(0,0) = 1 - ∑_{q ≥ 1} α_(0,q)`). The kernel
-sends a vector of type counts `x : Fin (m + 1) → ℕ` (`x 0` type-`0` cells and `x q` cells of
-resistant type `q ≥ 1`) to the law of `n + 2 x - e₀ ∘ x`, where `n` has the multinomial law
-`Mult(x 0, α)` (`ProbabilityTheory.multinomial`), `e₀ = Pi.single 0 1` is the first standard
-basis vector, `e₀ ∘ x` is the coordinatewise product of `e₀` and `x`, and the sum and the
-difference are coordinatewise in `ℕ` (truncated subtraction).
+`Fin (m + 1)` (`0 ≤ α q` and `∑ q, α q = 1`). The kernel sends a vector of type counts
+`x : Fin (m + 1) → ℕ` (`x 0` type-`0` cells and `x q` cells of resistant type `q ≥ 1`) to the
+law of `n + 2 x - e₀ ∘ x`, where `n` has the multinomial law `Mult(x 0, α)`
+(`ProbabilityTheory.multinomial`), `e₀ = Pi.single 0 1` is the first standard basis vector,
+`e₀ ∘ x` is the coordinatewise product of `e₀` and `x`, and the sum and the difference are
+coordinatewise in `ℕ` (truncated subtraction).
 
 Source: T. Ajayi, S. Hosseinian, A. J. Schaefer and C. D. Fuller, "Combination Chemotherapy
 Optimization with Discrete Dosing", arXiv:2111.02000 (2021), e-companion, Appendix C: the update
@@ -307,10 +310,11 @@ theorem integral_succ (hπ : IsMarkovChain π ℱ (transitionKernel α hα₀ h�
 `m ∈ ℕ` resistant types and a probability vector `α = (α_(0,0), …, α_(0,m))` on the cell types
 `Fin (m + 1)` (`0 ≤ α q` and `∑ q, α q = 1`, so `α_(0,0) = 1 - ∑_{q ≥ 1} α_(0,q)`). Let
 `π = (π(t))_{t ∈ ℕ}` be a process of type-count vectors `π(t) : Fin (m + 1) → ℕ` on a probability
-space `(Ω, P)` that is a Markov chain, with respect to some filtration, with the one-generation
-transition kernel `π(t + 1) ∼ Mult(π₀(t), α) + 2 π(t) - e₀ ∘ π(t)` (`transitionKernel`), and
-starts from one type-`0` cell: `π(0) = e₀` almost surely. Then for every `t ∈ ℕ`, every
-coordinate `π_q(t)` is integrable,
+space `(Ω, P)` that is a Markov chain with the one-generation transition kernel
+`κ : π(t + 1) ∼ Mult(π₀(t), α) + 2 π(t) - e₀ ∘ π(t)` (`transitionKernel`) with respect to some
+filtration `(ℱ_t)` (`IsMarkovChain`: `π` is adapted and `P(π(t + 1) ∈ B | ℱ_t) = κ(π(t), B)`
+almost surely for every `t` and every measurable set `B`), and that starts from one type-`0`
+cell: `π(0) = e₀` almost surely. Then for every `t ∈ ℕ`, every coordinate `π_q(t)` is integrable,
 
 `E π₀(t) = (1 + α_(0,0))^t`, and
 `E π_q(t + 1) = ∑_{k=0}^{t} 2^k α_(0,q) (1 + α_(0,0))^{t-k}` for every `q ≥ 1`.
