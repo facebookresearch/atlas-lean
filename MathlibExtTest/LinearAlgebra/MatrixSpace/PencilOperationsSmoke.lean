@@ -30,17 +30,22 @@ private def initialCoefficient : Fin 1 → ℚ := fun _ => 1
 private def twoGrid : Fin 2 → ℚ := ![0, 1]
 private def zeroGrid : Fin 1 → ℚ := fun _ => 0
 
+private theorem selectedMinor_unitFamily (a : Fin 1 → ℚ) :
+    Matrix.selectedMinor unitFamily selector selector a = a 0 := by
+  rw [Matrix.selectedMinor, Matrix.det_fin_one]
+  simp [Fintype.linearCombination_apply, unitFamily, selector]
+
 -- These are evaluations of the executable definitions, not supplied search certificates.
 example :
     Matrix.selectedMinor unitFamily selector selector initialCoefficient = 1 := by
-  decide
+  simpa [initialCoefficient] using selectedMinor_unitFamily initialCoefficient
 
 example :
     Matrix.minorGridSearch unitFamily twoGrid selector selector initialCoefficient 0 [0, 1] =
       (some 1, [0, 1]) ∧
     Matrix.minorGridSearch unitFamily twoGrid selector selector initialCoefficient 0 [1, 0] =
       (some 1, [1]) := by
-  decide
+  norm_num [Matrix.minorGridSearch, selectedMinor_unitFamily, twoGrid]
 
 example :
     ((Matrix.reduceMinorGridWithTrace unitFamily twoGrid selector selector
@@ -49,7 +54,9 @@ example :
         initialCoefficient).2 = [(0, 0), (0, 1)] ∧
       (Matrix.reduceMinorGrid unitFamily twoGrid selector selector
         initialCoefficient).map (fun a => a 0) = some 1 := by
-  decide
+  norm_num [Matrix.reduceMinorGridWithTrace, Matrix.reduceMinorGrid,
+    Matrix.minorGridReduceOn, Matrix.minorGridSearch, selectedMinor_unitFamily,
+    twoGrid, List.finRange]
 
 -- Here N = r = 1: the initial minor is nonzero, but the sole grid point annihilates it.
 example :
@@ -59,16 +66,16 @@ example :
         initialCoefficient).1.map (fun a => a 0)) = none ∧
       (Matrix.reduceMinorGridWithTrace unitFamily zeroGrid selector selector
         initialCoefficient).2 = [(0, 0)] := by
-  decide
+  norm_num [Matrix.reduceMinorGridWithTrace, Matrix.minorGridReduceOn,
+    Matrix.minorGridSearch, selectedMinor_unitFamily, zeroGrid, List.finRange]
 
 noncomputable section
 
 example (q : ℚ) :
     (Matrix.coordinateMinorPolynomial unitFamily selector selector initialCoefficient 0).eval q =
       q := by
-  rw [Matrix.coordinateMinorPolynomial_eval]
-  simp [Matrix.selectedMinor, Fintype.linearCombination_apply, Fin.sum_univ_one,
-    Matrix.det_fin_one, unitFamily, selector]
+  rw [Matrix.coordinateMinorPolynomial_eval, selectedMinor_unitFamily]
+  simp
 
 private def rowOne : Fin 1 → ℚ := fun _ => 1
 private def rowSeven : Fin 1 → ℚ := fun _ => 7
@@ -84,7 +91,7 @@ private theorem firstLine_projected :
     have h := Submodule.column_mem_projectedColumnSpace
       (Submodule.subset_span (Set.mem_singleton
         (LinearMap.columnInsert (0 : Fin 2) rowOne))) (0 : Fin 2)
-    simpa [LinearMap.columnInsert_apply] using h
+    simpa [firstLine, LinearMap.columnInsert_apply] using h
   have hy : y = y 0 • rowOne := by
     funext i
     fin_cases i
@@ -212,12 +219,24 @@ example :
   constructor
   · have h := Matrix.wongShiftSum_columnInsert shiftCoefficients
       (by decide : 2 ≤ 2) (0 : Fin 2) rowSeven
-    simpa [Fin.castLE_rfl, h0, shiftCoefficients, rowSeven,
-      Matrix.smul_mulVec, Matrix.one_mulVec] using h
+    calc
+      _ = LinearMap.columnInsert (1 : Fin 2) ((2 : ℚ) • rowSeven) := by
+        simpa [Fin.castLE_rfl, h0, shiftCoefficients, Matrix.smul_mulVec,
+          Matrix.one_mulVec] using h
+      _ = LinearMap.columnInsert (1 : Fin 2) (fun _ : Fin 1 => (14 : ℚ)) := by
+        congr 1
+        funext i
+        norm_num [rowSeven]
   · have h := Matrix.wongShiftSum_columnInsert shiftCoefficients
       (by decide : 2 ≤ 2) (1 : Fin 2) rowSeven
-    simpa [Fin.castLE_rfl, h1, shiftCoefficients, rowSeven,
-      Matrix.smul_mulVec, Matrix.one_mulVec] using h
+    calc
+      _ = LinearMap.columnInsert (0 : Fin 2) ((3 : ℚ) • rowSeven) := by
+        simpa [Fin.castLE_rfl, h1, shiftCoefficients, Matrix.smul_mulVec,
+          Matrix.one_mulVec] using h
+      _ = LinearMap.columnInsert (0 : Fin 2) (fun _ : Fin 1 => (21 : ℚ)) := by
+        congr 1
+        funext i
+        norm_num [rowSeven]
 
 -- The same regular rational pencil with a singular base as PencilBoundarySmoke.
 private def base : Matrix (Fin 2) (Fin 2) ℚ := diagonal ![1, 0]
@@ -313,7 +332,12 @@ example :
   have hdeficiency :
       Module.finrank ℚ (Submodule.map₂ (Matrix.mulVecBilin ℚ ℚ) B escapeLine) + 1 ≤
         Module.finrank ℚ escapeLine := by
-    simp [hkill, escapeLine, finrank_span_singleton exit_ne_zero]
+    rw [hkill]
+    have hdim : Module.finrank ℚ escapeLine = 1 := by
+      rw [escapeLine]
+      exact finrank_span_singleton exit_ne_zero
+    rw [hdim]
+    norm_num
   have hmem : base ⊗ₖ (1 : Matrix (Fin 2) (Fin 2) ℚ) ∈
       Matrix.kroneckerBlowup B (Fin 2) :=
     Matrix.kronecker_mem_kroneckerBlowup
@@ -404,5 +428,7 @@ example :
       amplified_base_mem hRank amplified_wong_escape (by decide)
       ({0, 1, 2, 3, 4} : Finset ℚ) (by norm_num)
   exact ⟨M, hM, by simpa using hIncrease⟩
+
+end
 
 end PencilOperationsSmoke
