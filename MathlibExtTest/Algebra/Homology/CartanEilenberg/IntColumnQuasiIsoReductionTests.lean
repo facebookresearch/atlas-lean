@@ -240,13 +240,20 @@ example : (tripleColumnResolutionHom (-7)).hom ≠ 𝟙 (model.columnResolution 
   intro h
   have hv := triple_column_decode (-7)
   rw [h] at hv
-  norm_num [CartanEilenbergResolutionInt.columnResolution_π,
+  rw [CartanEilenbergResolutionInt.columnResolution_π,
     model.columnAugmentation_f_zero, augmentation_component] at hv
+  change ((𝟙 V ≫ 𝟙 V).hom) (1 : ℚ) = (3 : ℚ) at hv
+  rw [Category.id_comp] at hv
+  norm_num at hv
 
 example : (tripleColumnResolutionHom 11).hom ≠ 0 := by
   intro h
   have hv := triple_column_decode 11
   rw [h] at hv
+  rw [CartanEilenbergResolutionInt.columnResolution_π,
+    model.columnAugmentation_f_zero, augmentation_component] at hv
+  change (((0 : V ⟶ V) ≫ 𝟙 V).hom) (1 : ℚ) = (3 : ℚ) at hv
+  rw [zero_comp] at hv
   norm_num at hv
 
 #print axioms tripleColumnResolutionHom
