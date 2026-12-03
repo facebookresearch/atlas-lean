@@ -6,17 +6,13 @@ The free lattice $\mathbf{F}_\kappa$ on a set of $\kappa$ generators is the latt
 
 Lattices are treated as structures in the language $\{\leq\}$ of posets, in which $\vee$ and $\wedge$ are definable.
 
-## Depends on
-
-- [Partially ordered set](../../../../Order/ordered-sets/partial-order.md)
-
-## Proof depends on
-
-None.
-
 ## Expansion
 
 $\mathbf{F}_1$ has one element and $\mathbf{F}_2$ has four, while $\mathbf{F}_\kappa$ is infinite for $\kappa \geq 3$; $\mathbf{F}_3$ already contains $\mathbf{F}_\omega$ as a sublattice. Whitman's solution of the word problem decides $s \leq t$ for lattice terms recursively; its key clause, Whitman's condition, says that $s_1 \wedge s_2 \leq t_1 \vee t_2$ holds iff $s_1 \leq t_1 \vee t_2$, or $s_2 \leq t_1 \vee t_2$, or $s_1 \wedge s_2 \leq t_1$, or $s_1 \wedge s_2 \leq t_2$. Nation and Paolini showed that the universal theory of infinite free lattices is decidable.
+
+Statement prerequisites:
+
+- [Partially ordered set](../../../../Order/ordered-sets/partial-order.md)
 
 ## Sources
 
