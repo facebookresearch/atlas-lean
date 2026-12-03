@@ -6,7 +6,7 @@ $\lVert x \rVert_Y = \sqrt{{}^t x Y x}$ on $\mathbb{R}^g$. For real $t$ and $x \
 $$f_Y(t; x) = \sqrt{\det(Y)} \sum_{m \in \mathbb{Z}^g} \exp\bigl(-\pi t \lVert x - m
 \rVert_Y^2\bigr),$$
 
-the sum being taken as $0$ where the series does not converge. It is read for $t > 0$.
+the sum being taken as $0$ where the series does not converge. It is meant for $t > 0$, where the series converges.
 
 ## Remarks
 
