@@ -14,7 +14,7 @@ Restricting each generation's utility to two values does not restore measurabili
 
 *Step 3.* Choose $J \subseteq I$ in the product σ-algebra with $P(J) = 1$. Let $g : Z \to Z$ change the first coordinate, $g(w)_1 = 1 - w_1$ and $g(w)_n = w_n$ for $n \ne 1$, and let $F(z, w) = (z, g(w))$. Then $F$ is a measurable bijection equal to its own inverse, and it maps a product of cylinders to a product of cylinders of the same measure because $\gamma$ is uniform; so $F$ preserves $P$. For $(z, w) \in J$ we have $z \sim w$, and $g(w) > w$ or $w > g(w)$, so $g(w) \not\sim w$ by the strong Pareto property and hence $g(w) \not\sim z$ by transitivity. Thus $F(J)$ is disjoint from $J$, while $P(F(J)) = P(J) = 1$; the two sets would have total measure $2$, which is impossible.
 
-The general statement that Zame proves first on $Z$, without the measurability assumption, is false: [equitable, strongly Paretian orders that compare almost every pair](equitable-strongly-paretian-orders-comparing-almost-every-pair.md) give a counterexample on $Z$ as well. The argument above uses its idea only for measurable $R$, where it is valid.
+The result uses the measurability assumption; for relations on $Z$ that need not be measurable, see [equitable, strongly Paretian orders that compare almost every pair](equitable-strongly-paretian-orders-comparing-almost-every-pair.md). The argument above uses the idea of Zame's first theorem only for measurable $R$.
 
 ## Depends on
 

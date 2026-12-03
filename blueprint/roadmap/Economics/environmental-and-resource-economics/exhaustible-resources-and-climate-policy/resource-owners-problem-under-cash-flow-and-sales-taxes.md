@@ -14,7 +14,11 @@ $$
 \lambda = \theta^\ast(0)\big(\theta P - g(S)\big), \qquad \dot\lambda = (i + \pi - \hat\theta^\ast)\lambda + \theta^\ast(0)\, g'(S)\, R,
 $$
 
-which the source lists as necessary conditions for an optimum, together with the transversality condition $\lim_{t \to \infty} \theta^\ast(0) S(t)\lambda(t) e^{-(i + \pi - \hat\theta^\ast)t} = 0$.
+which the source lists as necessary conditions for an optimum, together with the transversality condition
+
+$$
+\lim_{t \to \infty} \theta^\ast(0) S(t)\lambda(t) e^{-(i + \pi - \hat\theta^\ast)t} = 0.
+$$
 
 ## Depends on
 

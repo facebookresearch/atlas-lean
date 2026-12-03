@@ -20,9 +20,21 @@ Consider the [abatement sector with endogenous innovation](abatement-innovation-
 
     If the abatement sector is maturing, $\theta_t/\tau_t$ is non-decreasing over time, so the relative gap between the efficient price and the Pigouvian tax narrows.
 
-The monotonicity statements assume the transversality condition $[\delta(1-\psi)]^n \varphi_t\varphi_{t+1}\cdots\varphi_{t+n-1}\, x_{t+n} \to 0$ as $n \to \infty$, where $x_t = \eta_t H_t/(\tau_t A_t)$.
+The strict inequality in part 2 and both monotonicity statements assume the transversality condition
 
-In the first best, where $\tau_t = \theta_t$, the knowledge condition $\eta_t H_t = \delta(1-\psi)\eta_{t+1}H_{t+1} + (1-\beta)\gamma\,\theta_t A_t$ reads $x_t = (1-\beta)\gamma + \delta(1-\psi)\varphi_t x_{t+1}$. Iterating it and using the transversality condition gives
+$$
+[\delta(1-\psi)]^n \varphi_t\varphi_{t+1}\cdots\varphi_{t+n-1}\, x_{t+n} \to 0
+$$
+
+as $n \to \infty$, where $x_t = \eta_t H_t/(\tau_t A_t)$.
+
+In the first best, where $\tau_t = \theta_t$, the knowledge condition
+
+$$
+\eta_t H_t = \delta(1-\psi)\eta_{t+1}H_{t+1} + (1-\beta)\gamma\,\theta_t A_t
+$$
+
+reads $x_t = (1-\beta)\gamma + \delta(1-\psi)\varphi_t x_{t+1}$. Iterating it and using the transversality condition gives
 
 $$
 x_t = (1 - \beta)\gamma\big\{1 + \delta(1-\psi)\varphi_t + [\delta(1-\psi)]^2 \varphi_t \varphi_{t+1} + \cdots\big\},

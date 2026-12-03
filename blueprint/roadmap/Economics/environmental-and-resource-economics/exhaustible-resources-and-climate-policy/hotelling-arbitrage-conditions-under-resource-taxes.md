@@ -14,7 +14,13 @@ In particular:
 2. *Constant sales tax, constant cash flow tax* ($\hat\theta^\ast = 0$): $i + \pi = \dot P/(P - g(S)/\theta)$.
 3. *No taxes* ($\theta = 1$, $\hat\theta^\ast = 0$): $i + \pi = \dot P/(P - g(S))$, the Hotelling rule with expropriation hazard; a cash flow tax at a constant rate leaves it unchanged.
 
-**Proof.** Differentiating the stationarity condition and using $\dot S = -R$ gives $\dot\lambda = \theta^\ast(0)\big(\theta \dot P + g'(S) R\big)$. Equating with the canonical equation and cancelling $\theta^\ast(0) g'(S) R$ gives $\theta^\ast(0)\theta\dot P = (i + \pi - \hat\theta^\ast)\lambda = (i + \pi - \hat\theta^\ast)\,\theta^\ast(0)\big(\theta P - g(S)\big)$. Dividing by $\theta^\ast(0)\theta > 0$ and by $P - g(S)/\theta \ne 0$ gives the identity.
+**Proof.** Differentiating the stationarity condition and using $\dot S = -R$ gives $\dot\lambda = \theta^\ast(0)\big(\theta \dot P + g'(S) R\big)$. Equating with the canonical equation and cancelling $\theta^\ast(0) g'(S) R$ gives
+
+$$
+\theta^\ast(0)\theta\dot P = (i + \pi - \hat\theta^\ast)\lambda = (i + \pi - \hat\theta^\ast)\,\theta^\ast(0)\big(\theta P - g(S)\big).
+$$
+
+Dividing by $\theta^\ast(0)\theta > 0$ and by $P - g(S)/\theta \ne 0$ gives the identity.
 
 The theorem is an identity for paths satisfying the stationarity system; it does not assert that an optimal plan exists or satisfies the system. For given $i$, $\pi$, $P$ and $S$ with $P - g(S) > 0$, the identity in case 1 requires a larger $\dot P$ when $\hat\theta^\ast < 0$, that is, when the cash flow tax rate rises over time; the source interprets this as steeper price and extraction paths, the *green paradox*. In case 2, if $i + \pi > 0$, $g(S) > 0$, $\theta < 1$ and $P - g(S)/\theta > 0$, then $0 < P - g(S)/\theta < P - g(S)$, so a constant sales tax requires a smaller $\dot P$ than no tax.
 

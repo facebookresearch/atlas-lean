@@ -456,7 +456,10 @@ theorem selection_eq_of_length_eq (U : Affinity Z J) (τ : StdSimplex ℝ J) {L 
 /-- Common positive effective lengths suffice to recover the directly weighted sampling law
 from the copy-abundance model at the same simplex vector of relative molecule counts. -/
 theorem copyLaw_eq_of_length_eq (U : Affinity Z J) (τ : StdSimplex ℝ J) {L : ℝ}
-    (hL : 0 < L) (hlen : ∀ j, U.length j = L) : U.copyLaw τ = fragmentLaw U.conditional τ := by
+    (hlen : ∀ j, U.length j = L) : U.copyLaw τ = fragmentLaw U.conditional τ := by
+  have hL : 0 < L := by
+    obtain ⟨j, _⟩ := τ.support_weights_nonempty
+    exact hlen j ▸ U.column_pos j
   rw [copyLaw, U.selection_eq_of_length_eq τ hL hlen]
 
 omit [Fintype J] in
@@ -500,7 +503,7 @@ using its conditional probabilities as unit-length affinities and its sampling p
 as relative copy fractions. -/
 theorem copyLaw_ofConditional (K : J → PMF Z) (τ : StdSimplex ℝ J) :
     (ofConditional K).copyLaw τ = fragmentLaw K τ := by
-  rw [copyLaw_eq_of_length_eq _ τ zero_lt_one (length_ofConditional K)]
+  rw [copyLaw_eq_of_length_eq _ τ (length_ofConditional K)]
   congr 1
   funext j
   apply PMF.ext

@@ -20,7 +20,19 @@ Part 5 is a statement about $V_\eta$ with the pairs $(\tau_i, w_i)$ held fixed a
 
 4. By part 2 an optimal set $S$ contains some $k$. If $i \notin S$, then $B_i \ge B_k$ and $K_i \le K_k$, so $S' = (S \setminus \{k\}) \cup \{i\}$ has $V(S') \ge V(S)$ and is optimal.
 
-5. Put $\alpha_i = 1 - w_i \in (0, 1]$, $\beta_i = 1 - \tau_i \in (0, 1)$ and $m = \eta - 1 > 0$, so that $V_\eta(S) = \big(1 - |S| + \sum_{i \in S} \alpha_i^{-m}\big) \prod_{i \in S} \beta_i^{m} > 0$. For a nonempty $S$ let $a_S = \max_{i \in S} 1/\alpha_i \ge 1$. Since every $\alpha_i^{-m} \ge 1$, $a_S^m \le 1 - |S| + \sum_{i \in S} \alpha_i^{-m} \le |S|\, a_S^m$, so $g_m(S) = V_\eta(S)^{1/m}$ satisfies $a_S \prod_{i \in S} \beta_i \le g_m(S) \le |S|^{1/m} a_S \prod_{i \in S}\beta_i$ and tends to $G(S) = a_S \prod_{i \in S} \beta_i$ as $m \to \infty$. For a singleton, $g_m(\{k\}) = \beta_k/\alpha_k = r_k$ exactly, and $g_m(\varnothing) = 1$. Let $r^\ast = \max_k r_k > 1$. If $|S| \ge 2$ and $k \in S$ attains $a_S$, then $G(S) = r_k \prod_{i \in S, i \ne k} \beta_i < r_k \le r^\ast$ because every $\beta_i < 1$; and $G(\{k\}) = r_k < r^\ast$ when $k$ is not a maximizer. As there are finitely many sets, there is $\varepsilon > 0$ with $G(S) < r^\ast - 2\varepsilon$ for every nonempty $S$ that is not a singleton of a maximizer, and also $1 < r^\ast - 2\varepsilon$. For all large $m$, therefore, $g_m(S) < r^\ast - \varepsilon$ for every such $S$ and for $\varnothing$, while $g_m(\{k\}) = r^\ast$ for every maximizer $k$. Since $V_\eta = g_m^m$ with $g_m > 0$, the maximizers of $V_\eta$ are exactly the singletons of maximizers of $r$.
+5. Put $\alpha_i = 1 - w_i \in (0, 1]$, $\beta_i = 1 - \tau_i \in (0, 1)$ and $m = \eta - 1 > 0$, so that
+
+    $$
+    V_\eta(S) = \big(1 - |S| + \sum_{i \in S} \alpha_i^{-m}\big) \prod_{i \in S} \beta_i^{m} > 0.
+    $$
+
+    For a nonempty $S$ let $a_S = \max_{i \in S} 1/\alpha_i \ge 1$. Since every $\alpha_i^{-m} \ge 1$, $a_S^m \le 1 - |S| + \sum_{i \in S} \alpha_i^{-m} \le |S|\, a_S^m$, so $g_m(S) = V_\eta(S)^{1/m}$ satisfies
+
+    $$
+    a_S \prod_{i \in S} \beta_i \le g_m(S) \le |S|^{1/m} a_S \prod_{i \in S}\beta_i
+    $$
+
+    and tends to $G(S) = a_S \prod_{i \in S} \beta_i$ as $m \to \infty$. For a singleton, $g_m(\{k\}) = \beta_k/\alpha_k = r_k$ exactly, and $g_m(\varnothing) = 1$. Let $r^\ast = \max_k r_k > 1$. If $|S| \ge 2$ and $k \in S$ attains $a_S$, then $G(S) = r_k \prod_{i \in S, i \ne k} \beta_i < r_k \le r^\ast$ because every $\beta_i < 1$; and $G(\{k\}) = r_k < r^\ast$ when $k$ is not a maximizer. As there are finitely many sets, there is $\varepsilon > 0$ with $G(S) < r^\ast - 2\varepsilon$ for every nonempty $S$ that is not a singleton of a maximizer, and also $1 < r^\ast - 2\varepsilon$. For all large $m$, therefore, $g_m(S) < r^\ast - \varepsilon$ for every such $S$ and for $\varnothing$, while $g_m(\{k\}) = r^\ast$ for every maximizer $k$. Since $V_\eta = g_m^m$ with $g_m > 0$, the maximizers of $V_\eta$ are exactly the singletons of maximizers of $r$.
 
 ## Depends on
 

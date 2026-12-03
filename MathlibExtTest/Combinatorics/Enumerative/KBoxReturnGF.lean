@@ -102,3 +102,44 @@ example : ((kBoxPaths 2 4).filter fun w =>
   secondCount ((card_tailed_kBoxPaths (k := 2) (n := 4) (by decide) (by decide)).2 (by decide))
 
 end MathlibExtTest.KBoxReturnGF.Tailed
+
+namespace MathlibExtTest.KBoxReturnGF.Structure
+
+open SkewDyckStep
+
+attribute [local irreducible] kBoxPaths skewDyckWords
+
+-- Independently verify membership by supplying the word itself to the finite enumeration.
+example : ∃ a : List ℕ, a.length = 2 ∧ (∀ x ∈ a, 0 < x) ∧
+    [U, U, U, D, L, D, U, U, D, L] = boxWord 1 a := by
+  let w : List SkewDyckStep := [U, U, U, D, L, D, U, U, D, L]
+  have hw : w ∈ kBoxPaths 1 2 := by
+    rw [kBoxPaths, Finset.mem_filter, skewDyckWords, Finset.mem_filter]
+    refine ⟨⟨?_, by decide⟩, by decide⟩
+    exact Finset.mem_image.mpr ⟨fun i : Fin w.length => w[i.val], Finset.mem_univ _,
+      List.ofFn_getElem⟩
+  exact (kBoxPaths_structure (k := 1) (n := 2) (by decide) (by decide)).1 w hw
+
+-- The two positive ascents use all five up steps and satisfy the prefix condition.
+example : [U, U, U, D, L, D, U, U, D, L] ∈ kBoxPaths 1 2 := by
+  rw [← boxWord_one_three_two]
+  have hw : IsSkewDyckWord (boxWord 1 [3, 2]) := by decide
+  exact (kBoxPaths_structure (k := 1) (n := 2) (by decide) (by decide)).2 [3, 2]
+    (by decide) (List.forall_mem_cons.mpr ⟨by decide, by simp⟩) (by decide) hw.2.2.2
+
+-- Swapping the ascents preserves positivity and the sum, but fails at the first box boundary.
+example : boxWord 1 [2, 3] ∉ kBoxPaths 1 2 := by
+  intro hw
+  rw [kBoxPaths, Finset.mem_filter, skewDyckWords, Finset.mem_filter] at hw
+  have hp := hw.1.2.2.2.2
+  exact (by decide : ¬ (((boxWord 1 [2, 3]).take 5).count D +
+    ((boxWord 1 [2, 3]).take 5).count L ≤ ((boxWord 1 [2, 3]).take 5).count U))
+    (hp 5 (by decide))
+
+-- With a zero final ascent, the final descent is not preceded by a `U`.
+example : boxWord 1 [5, 0] ∉ kBoxPaths 1 2 := by
+  intro hw
+  rw [kBoxPaths, Finset.mem_filter] at hw
+  exact (by decide : skewFactorCount (boxFactor 1) (boxWord 1 [5, 0]) ≠ 2) hw.2
+
+end MathlibExtTest.KBoxReturnGF.Structure

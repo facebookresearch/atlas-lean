@@ -10,11 +10,17 @@ $$
 dR_t = -E_t\,dt + \psi_0 R_t^{1-\psi_1} J_t^{\psi_1}\,dt + R_t \sigma_R \cdot dW_t, \qquad \psi_0 > 0,\ 0 < \psi_1 < 1,
 $$
 
-where $E_t$ is carbon emissions. Cumulative emissions $F_t$ satisfy $dF_t = E_t\,dt$, and temperature is approximated by $T_t - T_0 \approx \beta F_t$ with climate sensitivity $\beta$. The Hotelling case is $J_t \equiv 0$ and $\sigma_R = 0$.
+where $E_t$ is carbon emissions and $\sigma_K, \sigma_R \in \mathbb{R}^m$. Cumulative emissions $F_t$ satisfy $dF_t = E_t\,dt$, and temperature is approximated by $T_t - T_0 \approx \beta F_t$ with climate sensitivity $\beta$. The Hotelling case is $J_t \equiv 0$ and $\sigma_R = 0$.
 
 *Damages.* The logarithm of damages is $\log D = \Gamma(\beta F) + \zeta_D(Z) \cdot (F, 1)$, with $\zeta_D$ two-dimensional.
 
-In the source's illustration $\Gamma(y) = \gamma_1 y + \frac12\gamma_2 y^2$ for $0 \le y < \bar\gamma$ and $\Gamma(y) = \gamma_1 y + \frac12\gamma_2 y^2 + \frac12\gamma_2^+(y - \bar\gamma)^2$ for $y \ge \bar\gamma$, with $\gamma_2^+ \ge 0$.
+In the source's illustration $\Gamma(y) = \gamma_1 y + \frac12\gamma_2 y^2$ for $0 \le y < \bar\gamma$ and
+
+$$
+\Gamma(y) = \gamma_1 y + \frac12\gamma_2 y^2 + \frac12\gamma_2^+(y - \bar\gamma)^2
+$$
+
+for $y \ge \bar\gamma$, with $\gamma_2^+ \ge 0$.
 
 *Preferences.* With subjective discount rate $\delta > 0$ and $0 < \kappa < 1$, the instantaneous contribution to social utility is $\delta(1 - \kappa)(\log C_t - \log D_t) + \delta\kappa \log E_t$, so damages reduce the material consumption component.
 
@@ -24,7 +30,7 @@ $$
 0 = \max_{a \in \mathcal{A}} \Big\{-\delta V(x) + \delta(1 - \kappa)\big[\log(\alpha - i - j) + k - d\big] + \delta\kappa(\log e + r) + \frac{\partial V}{\partial x}(x) \cdot \mu_X(x, a) + \tfrac12 \operatorname{trace}\Big[\sigma_X(x)'\frac{\partial^2 V}{\partial x\,\partial x'}(x)\,\sigma_X(x)\Big]\Big\},
 $$
 
-where $k$, $r$, $d$ are realized values of $\log K$, $\log R$, $\log D$. The *social cost of carbon* is the marginal rate of substitution between emissions and consumption in this problem.
+where $k$, $r$, $d$ are realized values of $\log K$, $\log R$, $\log D$, and $\mathcal{A}$ is the set of actions $a = (i, j, e)$ on which the terms of the equation and of $\mu_X$ are defined: $\alpha - i - j > 0$, $1 + \phi_1 i > 0$, $j \ge 0$ and $e > 0$. The *social cost of carbon* is the marginal rate of substitution between emissions and consumption in this problem.
 
 ## Depends on
 

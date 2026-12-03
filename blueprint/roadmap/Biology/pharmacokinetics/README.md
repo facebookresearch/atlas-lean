@@ -22,6 +22,11 @@ models of concentration measurements. Enzyme kinetics as such is under Systems b
 - [Medication nonadherence](medication-nonadherence/README.md)
 - [Missed-dose protocols under random nonadherence](missed-dose-protocols-under-random-nonadherence/README.md)
 - [Optimality of metronomic chemotherapy](metronomic-chemotherapy-optimality/README.md)
+- [Allometric scaling of pharmacokinetic parameters](allometric-scaling-of-pharmacokinetic-parameters/README.md)
+- [Blood–brain barrier transport kinetics](blood-brain-barrier-transport-kinetics/README.md)
+- [MIRD internal dosimetry](mird-internal-dosimetry/README.md)
+- [Three-compartment pharmacokinetics](three-compartment-pharmacokinetics/README.md)
+- [Tracer kinetics and the central volume principle](tracer-kinetics-and-the-central-volume-principle/README.md)
 
 ## Further mathematical reading
 

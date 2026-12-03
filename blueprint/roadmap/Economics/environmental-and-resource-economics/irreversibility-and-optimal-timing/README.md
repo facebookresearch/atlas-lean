@@ -1,14 +1,14 @@
 # Optimal timing of an irreversible emission cut
 
-When the social cost of a non-decaying pollutant follows a geometric Brownian motion and its stock an arithmetic Brownian motion, explicit solutions of the two Bellman equations and an explicit threshold $\theta^\ast(M)$ satisfy value matching and smooth pasting at each stock level $M$, provided the sunk cost $K$ and $\beta E_0$ are positive and an explicit inequality guaranteeing $\gamma > 1$ holds.
+When the social cost of a non-decaying pollutant follows a geometric Brownian motion and its stock an arithmetic Brownian motion, the two Bellman equations of the adoption problem have explicit solutions, those of the no-adopt region subject to a characteristic equation.
 
 ## Idea
 
-The motivation is the tension between a sunk policy cost, which favors waiting, and the irreversibility of environmental damage, which favors acting early. The construction gives a candidate threshold, not a proof that the threshold rule is optimal.
+The motivation is the tension between a sunk policy cost, which favors waiting, and the irreversibility of environmental damage, which favors acting early. The explicit solutions are the building blocks of a candidate adoption threshold.
 
 ## Statements
 
-- [Candidate adoption threshold when the pollutant does not decay](candidate-adoption-threshold-without-pollutant-decay.md)
+- [Bellman solutions for adopting emission reduction when the pollutant does not decay](candidate-adoption-threshold-without-pollutant-decay.md)
 - [Optimal timing of an irreversible emission reduction under uncertainty](optimal-timing-of-emission-reduction-under-uncertainty.md)
 
 ## Sources

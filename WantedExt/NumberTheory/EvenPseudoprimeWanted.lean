@@ -15,6 +15,7 @@ public import Mathlib.NumberTheory.SmoothNumbers
 public import MathlibExt.NumberTheory.EvenPseudoprime
 public import MathlibExt.NumberTheory.EvenPseudoprimeResidueSixteen
 public import MathlibExt.NumberTheory.EvenPseudoprimeWieferich
+public import MathlibExt.NumberTheory.EvenPseudoprimeModSixteenReciprocals
 
 /-!
 # The reciprocal sum of even pseudoprimes
@@ -55,26 +56,6 @@ public theorem_wanted sum_inv_modEq_orderOf_le {p : ℕ} (hp : p.Prime) (hp2 : p
     ∑ N ∈ (Finset.Icc 1 ⌊Real.exp (k + 1)⌋₊).filter (fun N : ℕ =>
         Real.exp k < N ∧ N ≡ p [MOD p * orderOf (2 : ZMod p)] ∧ p < N), (1 : ℝ) / N ≤
       2 / (p * orderOf (2 : ZMod p))
-
-open scoped Classical in
-/-- **Reciprocal sum over a residue class restricted modulo 16.** Write $\ell_2(p)$ for the
-multiplicative order of $2$ modulo a prime $p$. Let $p$ be an odd prime with $\ell_2(p)$ odd,
-let $k$ be a natural number, and let $S$ be the sum of $1/N$ over the integers $N$ with
-$e^k < N \le e^{k+1}$, $N \equiv p \pmod{p\,\ell_2(p)}$ and $N \equiv \pm 2 \pmod{16}$. Then
-$S \le 1 / (4p\,\ell_2(p))$ whenever $16p\,\ell_2(p) \le e^k$, and in all cases
-$S \le (1/8 + 4e^{-k} p\,\ell_2(p)) / (p\,\ell_2(p))$.
-
-The paper's further clauses, involving $z_k$, $c_k$ and $d_k$, are not stated here.
-
-Source: Cheng, Kinlaw and Nguyen, *The Reciprocal Sum of Even Pseudoprimes*, Journal of
-Integer Sequences 29 (2026), Article 26.1.3, Proposition 12 (`jis-2026-26.1.3-prop-12`). -/
-public theorem_wanted sum_inv_modEq_orderOf_mod_sixteen_le {p : ℕ} (hp : p.Prime) (hpodd : Odd p)
-    (hl : Odd (orderOf (2 : ZMod p))) (k : ℕ) :
-    let S := ∑ N ∈ (Finset.Icc 1 ⌊Real.exp (k + 1)⌋₊).filter (fun N : ℕ =>
-        Real.exp k < N ∧ N ≡ p [MOD p * orderOf (2 : ZMod p)] ∧ (N % 16 = 2 ∨ N % 16 = 14)),
-      (1 : ℝ) / N
-    (16 * p * orderOf (2 : ZMod p) ≤ Real.exp k → S ≤ 1 / (4 * p * orderOf (2 : ZMod p))) ∧
-      S ≤ (1 / 8 + 4 * Real.exp (-k) * p * orderOf (2 : ZMod p)) / (p * orderOf (2 : ZMod p))
 
 
 /-- **Rankin's bound for reciprocal sums of smooth numbers.** Let $x, y, s$ be real numbers with

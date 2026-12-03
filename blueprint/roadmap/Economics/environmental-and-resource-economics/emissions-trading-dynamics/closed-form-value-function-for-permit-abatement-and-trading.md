@@ -46,4 +46,4 @@ None.
 
 ## Sources
 
-- K. Kollenberg and L. Taschini, "Emissions trading systems with cap adjustments", *Journal of Environmental Economics and Management* 80:20–36, 2016, <https://doi.org/10.1016/j.jeem.2016.09.003>; author's accepted manuscript on the LSE repository: Appendix A (cost function, state dynamics, equations (7)–(10), Lemma 1 and Theorem 2 with the feedback strategies).
+- S. Kollenberg and L. Taschini, "Emissions trading systems with cap adjustments", *Journal of Environmental Economics and Management* 80:20–36, 2016, <https://doi.org/10.1016/j.jeem.2016.09.003>; author's accepted manuscript on the LSE repository: Appendix A (cost function, state dynamics, equations (7)–(10), Lemma 1 and Theorem 2 with the feedback strategies).

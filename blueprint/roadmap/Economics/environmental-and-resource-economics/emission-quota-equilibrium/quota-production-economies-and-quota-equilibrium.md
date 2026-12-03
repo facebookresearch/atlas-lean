@@ -23,7 +23,27 @@ $$
 
 and the demand set $D_\omega(x, y, p)$ consists of the $z \in B_\omega(y, p)$ such that no $v \in B_\omega(y, p)$ is strictly preferred to $z$ under $P_\omega(x_{-\omega}, y, p)$.
 
-A *quota equilibrium* is $(\bar x, \bar y, \bar p) \in A \times Y \times \Delta$ with $\bar x(\omega) \in D_\omega(\bar x, \bar y, \bar p)$ for every agent, $\bar y(j) \in S_j(\bar p)$ for every firm, and $\sum_\omega \bar x(\omega) - \sum_\omega e(\omega) - \sum_j \bar y(j) \in Z(m)$. In particular, total net emissions of the regulated commodities equal the total quota.
+A *quota equilibrium* is $(\bar x, \bar y, \bar p) \in A \times Y \times \Delta$ with $\bar x(\omega) \in D_\omega(\bar x, \bar y, \bar p)$ for every agent, $\bar y(j) \in S_j(\bar p)$ for every firm, and
+
+$$
+\sum_\omega \bar x(\omega) - \sum_\omega e(\omega) - \sum_j \bar y(j) \in Z(m).
+$$
+
+In particular, total net emissions of the regulated commodities equal the total quota.
+
+The *associated unregulated economy* $E'$ of a quota production economy $E$ has the same commodities, agents, endowments, consumption sets, preference maps, firms and shareholdings, but no regulated commodities. Its compliance region is $Z = \mathbb{R}^k_{\le 0} \times \prod_{k < n \le \ell} Z(m)_n$, so the first $k$ commodities may be freely disposed. In $E'$, agent $\omega$'s budget set is
+
+$$
+\{z \in X_\omega : p\cdot z \le p\cdot e(\omega) + \sum_j\theta_{\omega j}\, p\cdot y(j)\},
+$$
+
+and demand sets are defined from it as above. A *$Z$-compliant equilibrium of $E'$* is $(\bar x, \bar y, \bar p) \in A \times Y \times \Delta$ with each $\bar x(\omega)$ in agent $\omega$'s demand set, each $\bar y(j) \in S_j(\bar p)$, and
+
+$$
+\sum_\omega\bar x(\omega) - \sum_\omega e(\omega) - \sum_j\bar y(j) \in Z.
+$$
+
+It is the benchmark against which the effect of quota regulation is measured.
 
 ## Depends on
 
@@ -35,4 +55,4 @@ None.
 
 ## Sources
 
-- R. M. Anderson and H. Duanmu, "Cap-and-trade and carbon tax meet Arrow–Debreu", *Econometrica* 93(2):357–393, 2025, <https://doi.org/10.3982/ECTA22923>; published version served by the Econometric Society: Section 3, Definitions 3.1, 3.2 and 3.5, Remark 3.3, the quota budget, demand and supply sets.
+- R. M. Anderson and H. Duanmu, "Cap-and-trade and carbon tax meet Arrow–Debreu", *Econometrica* 93(2):357–393, 2025, <https://doi.org/10.3982/ECTA22923>; published version served by the Econometric Society: Section 3, Definitions 3.1, 3.2, 3.4, 3.5 and 3.6, Remark 3.3, the quota budget, demand and supply sets.

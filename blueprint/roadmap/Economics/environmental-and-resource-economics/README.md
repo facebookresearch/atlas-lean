@@ -7,6 +7,7 @@ Mathematical models of natural resources and the environment: optimal extraction
 - [Exhaustible resources and climate policy](exhaustible-resources-and-climate-policy/README.md)
 - [Sustainability measurement](sustainability-measurement/README.md)
 - [Climate–economy models](climate-economy-models/README.md)
+- [Global and domestic social costs of carbon](global-and-domestic-social-costs-of-carbon/README.md)
 - [Averting multiple catastrophes](averting-multiple-catastrophes/README.md)
 - [Catastrophic risk and fat tails](catastrophic-risk-and-fat-tails/README.md)
 - [Structural uncertainty and fat tails](structural-uncertainty-and-fat-tails/README.md)

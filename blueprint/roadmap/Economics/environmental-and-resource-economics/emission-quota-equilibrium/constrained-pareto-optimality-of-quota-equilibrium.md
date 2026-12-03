@@ -1,6 +1,12 @@
 # Constrained Pareto optimality of quota equilibrium
 
-Let $E$ be a [quota production economy](quota-production-economies-and-quota-equilibrium.md). For $(x, y) \in A \times Y$ let $C(x, y) = \mathrm{proj}_k\big(\sum_\omega e(\omega) + \sum_j y(j) - \sum_\omega x(\omega)\big)$ be the total net emissions of the regulated commodities. *The only externality arises from total net emissions* if $P_\omega(x_{-\omega}, y, p) = P_\omega(x'_{-\omega}, y', p')$ for every agent whenever $C(x, y) = C(x', y')$; then each agent's global preference can be read as a relation $\succ_\omega$ on pairs (own consumption, total net emissions).
+Let $E$ be a [quota production economy](quota-production-economies-and-quota-equilibrium.md). For $(x, y) \in A \times Y$ let
+
+$$
+C(x, y) = \mathrm{proj}_k\big(\sum_\omega e(\omega) + \sum_j y(j) - \sum_\omega x(\omega)\big)
+$$
+
+be the total net emissions of the regulated commodities. *The only externality arises from total net emissions* if $P_\omega(x_{-\omega}, y, p) = P_\omega(x'_{-\omega}, y', p')$ for every agent whenever $C(x, y) = C(x', y')$; then each agent's global preference can be read as a relation $\succ_\omega$ on pairs (own consumption, total net emissions).
 
 A pair $(x, y)$ *Pareto dominates* $(x', y')$ if no agent strictly prefers $(x'(\omega), C(x', y'))$ to $(x(\omega), C(x, y))$ and some agent strictly prefers $(x(\omega), C(x, y))$ to $(x'(\omega), C(x', y'))$; it *strongly Pareto dominates* it if every agent strictly prefers it. A pair is *constrained (weakly) Pareto optimal* if no quota-compliant pair with the same total net emissions (strongly) Pareto dominates it.
 
@@ -11,7 +17,7 @@ A pair $(x, y)$ *Pareto dominates* $(x', y')$ if no agent strictly prefers $(x'(
 
 The no-free-disposal hypothesis cannot be dropped: with free disposal of an unregulated commodity, a quota equilibrium can fail to be constrained Pareto optimal. Equilibria at different quota levels can Pareto dominate one another, so quota equilibria need not be fully Pareto optimal.
 
-The proof sums the equilibrium budget inequalities over consumers. It compares the profits of a competing production plan with equilibrium profits through profit maximization, $\bar p \cdot \hat y(j) \le \bar p \cdot \bar y(j)$, a step the source leaves implicit.
+The proof sums the equilibrium budget inequalities over consumers. It compares the profits of a competing production plan with equilibrium profits through profit maximization, $\bar p \cdot \hat y(j) \le \bar p \cdot \bar y(j)$.
 
 ## Depends on
 

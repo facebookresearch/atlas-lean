@@ -14,7 +14,13 @@ $$
 Y = \Big(\gamma (NK)^{\frac{\sigma-1}{\sigma}} + (1-\gamma)(MR)^{\frac{\sigma-1}{\sigma}}\Big)^{\frac{\sigma}{\sigma-1}}, \qquad r = \beta N f_x(x), \qquad q = \beta M (1-\gamma) f(x)^{1/\sigma}, \qquad \frac{\dot q}{q} = r,
 $$
 
-where $x = NK/(MR)$ is the *augmented capital–resource ratio* and $f(x) = Y/(MR) = \big(\gamma x^{\frac{\sigma-1}{\sigma}} + 1 - \gamma\big)^{\frac{\sigma}{\sigma-1}}$. The last condition is the Hotelling rule. The rates $\dot N/N$ and $\dot M/M$ are the rates of capital-augmenting and resource-augmenting technical progress. A *balanced growth equilibrium* is a competitive equilibrium in which $Y$, $M$, $R$ and $x$ all grow at constant rates.
+where $x = NK/(MR)$ is the *augmented capital–resource ratio* and
+
+$$
+f(x) = Y/(MR) = \big(\gamma x^{\frac{\sigma-1}{\sigma}} + 1 - \gamma\big)^{\frac{\sigma}{\sigma-1}}.
+$$
+
+The last condition is the Hotelling rule. The rates $\dot N/N$ and $\dot M/M$ are the rates of capital-augmenting and resource-augmenting technical progress. A *balanced growth equilibrium* is a competitive equilibrium in which $Y$, $M$, $R$ and $x$ all grow at constant rates.
 
 ## Depends on
 
