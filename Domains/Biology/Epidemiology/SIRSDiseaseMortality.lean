@@ -8,6 +8,7 @@ LICENSE file in the root directory of this source tree.
 
 module
 
+public import Mathlib.Algebra.QuadraticDiscriminant
 public import Mathlib.Analysis.Calculus.Deriv.Basic
 public import Mathlib.Analysis.SpecialFunctions.Log.Basic
 public import Mathlib.Analysis.Real.Sqrt
@@ -45,7 +46,7 @@ sign. Each lemma below states the hypotheses it uses.
   `Δ > 0` (`discriminant_pos`), the smaller root `Î` lies in `(0, 1)` (`endemicI_pos`,
   `endemicI_lt_one`), `(Î, R̂)` is the only solution of the equilibrium equations with `I ≤ 1`
   (`eq_endemic_of_eq`), `R̂ > 0` (`endemicR_pos`) and `Î + R̂ < 1` (`endemic_add_lt_one`).
-* **Lyapunov function.** For `a = 𝓑 / (γ + δ R̂)` (`weight`) and
+* **Lyapunov function.** For `a = 𝓑 / (γ + δ R̂)` (`lyapunovWeight`) and
   `V(I, R) = (I - Î) + Î log (Î / I) + (a / 2) (R - R̂)²` (`lyapunov`),
   `(1 - Î / I) I' + a (R - R̂) R' = -(𝓑 - δ) (I - Î)² - a (ω - δ I) (R - R̂)²` for `I ≠ 0`, where
   `I'` and `R'` are the right-hand sides of the model at `(I, R)`. This identity
@@ -82,11 +83,10 @@ The scalar Volterra function `g(a, x) = x - a - a log (x / a)` and its bounds co
 
 ## References
 
-* J. Certório, N. C. Martins and R. J. La, *Epidemic population games with
-  nonnegligible disease death rate*, IEEE Control Systems Letters 6 (2022), 3229–3234;
-  arXiv:2204.00953, Section III.A (the model (7) and
-  Assumption 3), Section III.C ((10)–(13)), Section III.D ((14), (15) and Remark 3) and the
-  Appendix.
+* J. Certório, N. C. Martins and R. J. La, *Epidemic population games with nonnegligible disease
+  death rate*, IEEE Control Systems Letters 6 (2022), 3229–3234; arXiv:2204.00953: Section III.A
+  (the model (7) and Assumption 3), Section III.C ((10)–(13)), Section III.D ((14), (15) and
+  Remark 3) and the Appendix.
 -/
 
 @[expose] public section
@@ -140,8 +140,9 @@ variable (P : Parameters) (𝓑 : ℝ)
 -- `δ (𝓑 - δ) I² - b I + ω (𝓑 - σ)`.
 def bCoeff : ℝ := P.γ * 𝓑 + P.ω * (𝓑 - P.δ) + P.δ * (𝓑 - P.σ)
 
--- The discriminant `Δ = b ^ 2 - 4 δ ω (𝓑 - δ) (𝓑 - σ)` of the equilibrium quadratic.
-def discriminant : ℝ := bCoeff P 𝓑 ^ 2 - 4 * P.δ * P.ω * (𝓑 - P.δ) * (𝓑 - P.σ)
+-- The discriminant `Δ = b ^ 2 - 4 δ ω (𝓑 - δ) (𝓑 - σ)` of the equilibrium quadratic, Mathlib's
+-- `discrim` of its coefficients.
+def discriminant : ℝ := discrim (P.δ * (𝓑 - P.δ)) (-bCoeff P 𝓑) (P.ω * (𝓑 - P.σ))
 
 /-- **Endemic infectious fraction of the normalized SIRS model with disease mortality.** For
 parameters `P` and a transmission rate `𝓑`, `Î = (b - √Δ) / (2 δ (𝓑 - δ))`, where
@@ -189,7 +190,7 @@ private theorem quad_one_neg (hδ : 0 < P.δ) (hδω : P.δ < P.ω) (hδσ : P.�
 -- `Δ = b ^ 2 - 4 (δ (𝓑 - δ)) (ω (𝓑 - σ))` (any real parameters and `𝓑`).
 private theorem discriminant_eq :
     discriminant P 𝓑 = bCoeff P 𝓑 ^ 2 - 4 * (P.δ * (𝓑 - P.δ)) * (P.ω * (𝓑 - P.σ)) := by
-  simp only [discriminant]; ring
+  simp only [discriminant, discrim]; ring
 
 -- For `0 < δ < ω`, `δ < σ < 𝓑` and `γ ≥ 0`: `Δ > 0`.
 theorem discriminant_pos (hδ : 0 < P.δ) (hδω : P.δ < P.ω) (hδσ : P.δ < P.σ) (hγ : 0 ≤ P.γ)
@@ -240,22 +241,30 @@ theorem endemicI_lt_one (hδ : 0 < P.δ) (hδω : P.δ < P.ω) (hδσ : P.δ < P
   rw [endemicI, div_lt_one hA]
   linarith
 
--- For `0 < δ < ω`, `δ < σ < 𝓑` and `γ ≥ 0`: `Î` is a root of the equilibrium quadratic
--- `δ (𝓑 - δ) I² - b I + ω (𝓑 - σ)`.
-private theorem quad_endemicI (hδ : 0 < P.δ) (hδω : P.δ < P.ω) (hδσ : P.δ < P.σ)
+-- For `0 < δ < ω`, `δ < σ < 𝓑` and `γ ≥ 0`: the roots of the equilibrium quadratic
+-- `δ (𝓑 - δ) I² - b I + ω (𝓑 - σ)` are `(b + √Δ) / (2 δ (𝓑 - δ))` and `Î`
+-- (Mathlib's `quadratic_eq_zero_iff`).
+private theorem quad_eq_zero_iff (hδ : 0 < P.δ) (hδω : P.δ < P.ω) (hδσ : P.δ < P.σ)
+    (hγ : 0 ≤ P.γ) (hB : P.σ < 𝓑) (I : ℝ) :
+    P.δ * (𝓑 - P.δ) * I ^ 2 - bCoeff P 𝓑 * I + P.ω * (𝓑 - P.σ) = 0 ↔
+      I = (bCoeff P 𝓑 + √(discriminant P 𝓑)) / (2 * P.δ * (𝓑 - P.δ)) ∨ I = endemicI P 𝓑 := by
+  have hA : P.δ * (𝓑 - P.δ) ≠ 0 := (mul_pos hδ (sub_pos.2 (hδσ.trans hB))).ne'
+  have hs : discriminant P 𝓑 = √(discriminant P 𝓑) * √(discriminant P 𝓑) :=
+    (Real.mul_self_sqrt (discriminant_pos hδ hδω hδσ hγ hB).le).symm
+  have e : P.δ * (𝓑 - P.δ) * I ^ 2 - bCoeff P 𝓑 * I + P.ω * (𝓑 - P.σ) =
+      P.δ * (𝓑 - P.δ) * (I * I) + -bCoeff P 𝓑 * I + P.ω * (𝓑 - P.σ) := by ring
+  rw [e, quadratic_eq_zero_iff hA hs, neg_neg, endemicI, ← mul_assoc, sub_eq_add_neg]
+
+-- For `0 < δ < ω`, `δ < σ < 𝓑` and `γ ≥ 0`: the larger root `(b + √Δ) / (2 δ (𝓑 - δ))` of the
+-- equilibrium quadratic exceeds `1`.
+private theorem one_lt_large_root (hδ : 0 < P.δ) (hδω : P.δ < P.ω) (hδσ : P.δ < P.σ)
     (hγ : 0 ≤ P.γ) (hB : P.σ < 𝓑) :
-    P.δ * (𝓑 - P.δ) * endemicI P 𝓑 ^ 2 - bCoeff P 𝓑 * endemicI P 𝓑 + P.ω * (𝓑 - P.σ) = 0 := by
-  have hδ0 : P.δ ≠ 0 := hδ.ne'
-  have hBδ : 𝓑 - P.δ ≠ 0 := (sub_pos.2 (hδσ.trans hB)).ne'
-  have hs : √(discriminant P 𝓑) ^ 2 =
-      bCoeff P 𝓑 ^ 2 - 4 * (P.δ * (𝓑 - P.δ)) * (P.ω * (𝓑 - P.σ)) := by
-    rw [Real.sq_sqrt (discriminant_pos hδ hδω hδσ hγ hB).le, discriminant_eq]
-  have key : P.δ * (𝓑 - P.δ) * endemicI P 𝓑 ^ 2 - bCoeff P 𝓑 * endemicI P 𝓑 + P.ω * (𝓑 - P.σ) =
-      (√(discriminant P 𝓑) ^ 2 -
-        (bCoeff P 𝓑 ^ 2 - 4 * (P.δ * (𝓑 - P.δ)) * (P.ω * (𝓑 - P.σ)))) /
-        (4 * (P.δ * (𝓑 - P.δ))) := by
-    rw [endemicI]; field_simp; ring
-  rw [key, hs, sub_self, zero_div]
+    1 < (bCoeff P 𝓑 + √(discriminant P 𝓑)) / (2 * P.δ * (𝓑 - P.δ)) := by
+  have hA : 0 < 2 * P.δ * (𝓑 - P.δ) := by
+    have := mul_pos hδ (sub_pos.2 (hδσ.trans hB)); linarith
+  have := (abs_lt.1 (abs_sub_lt_sqrt_discriminant hδ hδω hδσ hγ hB)).1
+  rw [one_lt_div hA]
+  linarith
 
 -- For `𝓑 ≠ 0`: `𝓑 R̂ = (𝓑 - σ) - (𝓑 - δ) Î`.
 private theorem mul_endemicR (hB0 : 𝓑 ≠ 0) :
@@ -286,7 +295,7 @@ theorem endemic_eq_recovered (hδ : 0 < P.δ) (hδω : P.δ < P.ω) (hδσ : P.�
     (hγ : 0 ≤ P.γ) (hB : P.σ < 𝓑) :
     0 = P.γ * endemicI P 𝓑 - P.ω * endemicR P 𝓑 + P.δ * endemicR P 𝓑 * endemicI P 𝓑 := by
   have hB0 : 𝓑 ≠ 0 := (hδ.trans (hδσ.trans hB)).ne'
-  have hq := quad_endemicI hδ hδω hδσ hγ hB
+  have hq := (quad_eq_zero_iff hδ hδω hδσ hγ hB _).2 (Or.inr rfl)
   have e : 𝓑 * (P.γ * endemicI P 𝓑 - P.ω * endemicR P 𝓑 + P.δ * endemicR P 𝓑 * endemicI P 𝓑) =
       P.γ * 𝓑 * endemicI P 𝓑 + (P.δ * endemicI P 𝓑 - P.ω) * (𝓑 * endemicR P 𝓑) := by ring
   rw [mul_endemicR hB0] at e
@@ -322,21 +331,12 @@ theorem eq_endemic_of_eq (hδ : 0 < P.δ) (hδω : P.δ < P.ω) (hδσ : P.δ < 
     (h1 : 𝓑 - P.σ = 𝓑 * (I + R) - P.δ * I) (h2 : 0 = P.γ * I - P.ω * R + P.δ * R * I) :
     I = endemicI P 𝓑 ∧ R = endemicR P 𝓑 := by
   have hB0 : 0 < 𝓑 := hδ.trans (hδσ.trans hB)
-  have hA : 0 < P.δ * (𝓑 - P.δ) := mul_pos hδ (by linarith)
   have hR : 𝓑 * R = (𝓑 - P.σ) - (𝓑 - P.δ) * I := by linarith
-  have hq := quad_of_eq hR h2
-  have hq' := quad_endemicI hδ hδω hδσ hγ hB
-  have habs := (abs_lt.1 (abs_sub_lt_sqrt_discriminant hδ hδω hδσ hγ hB)).1
-  have hAI : P.δ * (𝓑 - P.δ) * endemicI P 𝓑 = (bCoeff P 𝓑 - √(discriminant P 𝓑)) / 2 := by
-    have hBδ : 𝓑 - P.δ ≠ 0 := (sub_pos.2 (hδσ.trans hB)).ne'
-    have hδ0 : P.δ ≠ 0 := hδ.ne'
-    rw [endemicI]; field_simp
-  have hlt : P.δ * (𝓑 - P.δ) * (I + endemicI P 𝓑) - bCoeff P 𝓑 < 0 := by nlinarith
-  have hfac : (I - endemicI P 𝓑) * (P.δ * (𝓑 - P.δ) * (I + endemicI P 𝓑) - bCoeff P 𝓑) = 0 := by
-    linear_combination hq - hq'
   have hIeq : I = endemicI P 𝓑 := by
-    have := (mul_eq_zero.1 hfac).resolve_right hlt.ne
-    linarith
+    rcases (quad_eq_zero_iff hδ hδω hδσ hγ hB I).1 (quad_of_eq hR h2) with h | h
+    · have := one_lt_large_root hδ hδω hδσ hγ hB
+      linarith
+    · exact h
   refine ⟨hIeq, ?_⟩
   have hR' := mul_endemicR (P := P) hB0.ne'
   rw [← hIeq, ← hR] at hR'
@@ -369,20 +369,21 @@ structure IsSolution (I R : ℝ → ℝ) : Prop where
 
 -- The weight `a = 𝓑 / (γ + δ R̂)` of the quadratic term of the Lyapunov function
 -- (with `x / 0 = 0`).
-noncomputable def weight : ℝ := 𝓑 / (P.γ + P.δ * endemicR P 𝓑)
+noncomputable def lyapunovWeight : ℝ := 𝓑 / (P.γ + P.δ * endemicR P 𝓑)
 
 /-- **Lyapunov function of the normalized SIRS model with disease mortality.** For parameters `P`
-and a transmission rate `𝓑`, with `Î = endemicI P 𝓑`, `R̂ = endemicR P 𝓑` and `a = 𝓑 / (γ + δ R̂)`
-(`weight`), `V(I, R) = (I - Î) + Î log (Î / I) + (a / 2) (R - R̂)²`. The definition takes any real
-`I` and `R`, with Lean's conventions `x / 0 = 0`, `log 0 = 0` and `log x = log |x|`.
+and a transmission rate `𝓑`, with `Î = endemicI P 𝓑`, `R̂ = endemicR P 𝓑` and
+`a = 𝓑 / (γ + δ R̂)` (`lyapunovWeight`), `V(I, R) = (I - Î) + Î log (Î / I) + (a / 2) (R - R̂)²`.
+The definition takes any real `I` and `R`, with Lean's conventions `x / 0 = 0`, `log 0 = 0` and
+`log x = log |x|`.
 
 Source: J. Certório, N. C. Martins and R. J. La, *Epidemic population games with nonnegligible
 disease death rate*, IEEE Control Systems Letters 6 (2022), 3229–3234; arXiv:2204.00953,
-Section III.C, equation (12) with `a := β* / (γ + δ R*)`, at the transmission rate `β*` and the
-equilibrium `(I*, R*)`, which Section III.D writes as `(Î_β*, R̂_β*)` through equation (15). -/
+Section III.C, equation (12), with `a := β* / (γ + δ R*)`. The point `(I*, R*)` of (12) is taken
+here, at `β* = 𝓑`, to be `(Î_𝓑, R̂_𝓑)` from equation (15) of Section III.D. -/
 noncomputable def lyapunov (I R : ℝ) : ℝ :=
   (I - endemicI P 𝓑) + endemicI P 𝓑 * Real.log (endemicI P 𝓑 / I) +
-    weight P 𝓑 / 2 * (R - endemicR P 𝓑) ^ 2
+    lyapunovWeight P 𝓑 / 2 * (R - endemicR P 𝓑) ^ 2
 
 section Lyapunov
 
@@ -392,7 +393,8 @@ open MathlibExt.Biology.Epidemiology.SEIRVital in
 -- `V(I, R) = g(Î, I) + (a / 2) (R - R̂)²` with the Volterra function
 -- `g(a, x) = x - a - a log (x / a)` (any real parameters, `𝓑`, `I` and `R`).
 private theorem lyapunov_eq_volterra (I R : ℝ) :
-    lyapunov P 𝓑 I R = volterra (endemicI P 𝓑) I + weight P 𝓑 / 2 * (R - endemicR P 𝓑) ^ 2 := by
+    lyapunov P 𝓑 I R =
+      volterra (endemicI P 𝓑) I + lyapunovWeight P 𝓑 / 2 * (R - endemicR P 𝓑) ^ 2 := by
   rw [lyapunov, volterra, ← inv_div, Real.log_inv]
   ring
 
@@ -552,23 +554,23 @@ variable {P 𝓑}
 open MathlibExt.Biology.Epidemiology.SEIRVital
 
 -- For `0 < δ < ω`, `δ < σ < 𝓑` and `γ > 0`: `γ + δ R̂ > 0`.
-private theorem weight_den_pos (hδ : 0 < P.δ) (hδω : P.δ < P.ω) (hδσ : P.δ < P.σ)
+private theorem lyapunovWeight_den_pos (hδ : 0 < P.δ) (hδω : P.δ < P.ω) (hδσ : P.δ < P.σ)
     (hγ : 0 < P.γ) (hB : P.σ < 𝓑) : 0 < P.γ + P.δ * endemicR P 𝓑 := by
   have := endemicR_pos hδ hδω hδσ hγ hB
   positivity
 
 -- For `0 < δ < ω`, `δ < σ < 𝓑` and `γ > 0`: the weight `a = 𝓑 / (γ + δ R̂)` is positive.
-theorem weight_pos (hδ : 0 < P.δ) (hδω : P.δ < P.ω) (hδσ : P.δ < P.σ) (hγ : 0 < P.γ)
-    (hB : P.σ < 𝓑) : 0 < weight P 𝓑 :=
-  div_pos (hδ.trans (hδσ.trans hB)) (weight_den_pos hδ hδω hδσ hγ hB)
+theorem lyapunovWeight_pos (hδ : 0 < P.δ) (hδω : P.δ < P.ω) (hδσ : P.δ < P.σ) (hγ : 0 < P.γ)
+    (hB : P.σ < 𝓑) : 0 < lyapunovWeight P 𝓑 :=
+  div_pos (hδ.trans (hδσ.trans hB)) (lyapunovWeight_den_pos hδ hδω hδσ hγ hB)
 
 -- For `0 < δ < ω`, `δ < σ < 𝓑` and `γ > 0`, and any real `I` and `R`: `g(Î, I) ≤ V(I, R)`.
 private theorem volterra_le_lyapunov (hδ : 0 < P.δ) (hδω : P.δ < P.ω) (hδσ : P.δ < P.σ)
     (hγ : 0 < P.γ) (hB : P.σ < 𝓑) (I R : ℝ) :
     volterra (endemicI P 𝓑) I ≤ lyapunov P 𝓑 I R := by
   rw [lyapunov_eq_volterra]
-  have := weight_pos hδ hδω hδσ hγ hB
-  have : 0 ≤ weight P 𝓑 / 2 * (R - endemicR P 𝓑) ^ 2 := by positivity
+  have := lyapunovWeight_pos hδ hδω hδσ hγ hB
+  have : 0 ≤ lyapunovWeight P 𝓑 / 2 * (R - endemicR P 𝓑) ^ 2 := by positivity
   linarith
 
 -- For `0 < δ < ω`, `δ < σ < 𝓑` and `γ > 0`: along a solution at `𝓑`, at every `t ≥ 0` with
@@ -578,25 +580,27 @@ theorem IsSolution.hasDerivWithinAt_lyapunov {I R : ℝ → ℝ} (h : IsSolution
     {t : ℝ} (ht : 0 ≤ t) (hIt : I t ≠ 0) :
     HasDerivWithinAt (fun τ => lyapunov P 𝓑 (I τ) (R τ))
       (-(𝓑 - P.δ) * (I t - endemicI P 𝓑) ^ 2 -
-        weight P 𝓑 * (P.ω - P.δ * I t) * (R t - endemicR P 𝓑) ^ 2) (Ici 0) t := by
+        lyapunovWeight P 𝓑 * (P.ω - P.δ * I t) * (R t - endemicR P 𝓑) ^ 2) (Ici 0) t := by
   have hIs := (endemicI_pos hδ hδω hδσ hγ.le hB).ne'
-  have hden := (weight_den_pos hδ hδω hδσ hγ hB).ne'
+  have hden := (lyapunovWeight_den_pos hδ hδω hδσ hγ hB).ne'
   have hV : (fun τ => lyapunov P 𝓑 (I τ) (R τ)) =
-      fun τ => volterra (endemicI P 𝓑) (I τ) + weight P 𝓑 / 2 * (R τ - endemicR P 𝓑) ^ 2 :=
+      fun τ => volterra (endemicI P 𝓑) (I τ) + lyapunovWeight P 𝓑 / 2 * (R τ - endemicR P 𝓑) ^ 2 :=
     funext fun τ => lyapunov_eq_volterra _ _
   rw [hV]
   have h1 := (hasDerivAt_volterra hIs hIt).comp_hasDerivWithinAt t (h.infected t ht)
-  have h2 := (((h.recovered t ht).sub_const (endemicR P 𝓑)).pow 2).const_mul (weight P 𝓑 / 2)
+  have h2 :=
+    (((h.recovered t ht).sub_const (endemicR P 𝓑)).pow 2).const_mul (lyapunovWeight P 𝓑 / 2)
   have h3 := h1.add h2
   have hfun : (volterra (endemicI P 𝓑) ∘ I +
-      fun y => weight P 𝓑 / 2 * ((fun x => R x - endemicR P 𝓑) ^ 2) y) =
-      fun τ => volterra (endemicI P 𝓑) (I τ) + weight P 𝓑 / 2 * (R τ - endemicR P 𝓑) ^ 2 := rfl
+      fun y => lyapunovWeight P 𝓑 / 2 * ((fun x => R x - endemicR P 𝓑) ^ 2) y) =
+      fun τ => volterra (endemicI P 𝓑) (I τ) +
+        lyapunovWeight P 𝓑 / 2 * (R τ - endemicR P 𝓑) ^ 2 := rfl
   rw [hfun] at h3
   convert h3 using 1
   have hid := orbital_identity (R := R t)
     (endemic_eq_infected (P := P) (hδ.trans (hδσ.trans hB)).ne')
     (endemic_eq_recovered hδ hδω hδσ hγ.le hB) hden hIt
-  simp only [weight]
+  simp only [lyapunovWeight]
   norm_num
   linear_combination -hid
 
@@ -625,7 +629,7 @@ private theorem IsSolution.lyapunov_le_exp {I R : ℝ → ℝ} (h : IsSolution P
     (hδ : 0 < P.δ) (hδω : P.δ < P.ω) (hδσ : P.δ < P.σ) (hγ : 0 < P.γ) (hB : P.σ < 𝓑)
     (hI0 : 0 < I 0) (hI1 : I 0 ≤ 1) (hR0 : 0 ≤ R 0) {κ : ℝ}
     (hκ : ∀ τ, 0 ≤ τ → -(𝓑 - P.δ) * (I τ - endemicI P 𝓑) ^ 2 -
-      weight P 𝓑 * (P.ω - P.δ * I τ) * (R τ - endemicR P 𝓑) ^ 2 ≤
+      lyapunovWeight P 𝓑 * (P.ω - P.δ * I τ) * (R τ - endemicR P 𝓑) ^ 2 ≤
         -κ * lyapunov P 𝓑 (I τ) (R τ)) {t : ℝ} (ht : 0 ≤ t) :
     lyapunov P 𝓑 (I t) (R t) ≤ Real.exp (-κ * t) * lyapunov P 𝓑 (I 0) (R 0) :=
   le_exp_mul_of_hasDerivWithinAt_Ici (u := fun τ => lyapunov P 𝓑 (I τ) (R τ))
@@ -638,12 +642,12 @@ theorem IsSolution.lyapunov_le {I R : ℝ → ℝ} (h : IsSolution P 𝓑 I R) (
     (hδω : P.δ < P.ω) (hδσ : P.δ < P.σ) (hγ : 0 < P.γ) (hB : P.σ < 𝓑) (hI0 : 0 < I 0)
     (hI1 : I 0 ≤ 1) (hR0 : 0 ≤ R 0) {t : ℝ} (ht : 0 ≤ t) :
     lyapunov P 𝓑 (I t) (R t) ≤ lyapunov P 𝓑 (I 0) (R 0) := by
-  have ha := weight_pos hδ hδω hδσ hγ hB
+  have ha := lyapunovWeight_pos hδ hδω hδσ hγ hB
   have := h.lyapunov_le_exp hδ hδω hδσ hγ hB hI0 hI1 hR0 (κ := 0) (fun τ hτ => by
     have hb := h.mem_Ioc_Ici hδ hδω hδσ hγ hB hI0 hI1 hR0 hτ
     have h1 : 0 ≤ (𝓑 - P.δ) * (I τ - endemicI P 𝓑) ^ 2 :=
       mul_nonneg (by linarith) (sq_nonneg _)
-    have h2 : 0 ≤ weight P 𝓑 * (P.ω - P.δ * I τ) * (R τ - endemicR P 𝓑) ^ 2 :=
+    have h2 : 0 ≤ lyapunovWeight P 𝓑 * (P.ω - P.δ * I τ) * (R τ - endemicR P 𝓑) ^ 2 :=
       mul_nonneg (mul_nonneg ha.le (by nlinarith)) (sq_nonneg _)
     nlinarith) ht
   simpa using this
@@ -656,7 +660,7 @@ theorem IsSolution.tendsto_endemic {I R : ℝ → ℝ} (h : IsSolution P 𝓑 I 
     Tendsto (fun t => (I t, R t)) atTop (𝓝 (endemicI P 𝓑, endemicR P 𝓑)) := by
   have hIs := endemicI_pos hδ hδω hδσ hγ.le hB
   have hIs1 := endemicI_lt_one hδ hδω hδσ hγ.le hB
-  have ha := weight_pos hδ hδω hδσ hγ hB
+  have ha := lyapunovWeight_pos hδ hδω hδσ hγ hB
   have hbd := fun τ (hτ : 0 ≤ τ) => h.mem_Ioc_Ici hδ hδω hδσ hγ hB hI0 hI1 hR0 hτ
   set C := lyapunov P 𝓑 (I 0) (R 0) with hC_def
   set m := endemicI P 𝓑 * Real.exp (-(C + endemicI P 𝓑) / endemicI P 𝓑) with hm_def
@@ -686,9 +690,9 @@ theorem IsSolution.tendsto_endemic {I R : ℝ → ℝ} (h : IsSolution P 𝓑 I 
             apply mul_le_mul_of_nonneg_right _ hq0
             exact mul_le_mul_of_nonneg_left hmx hBδ.le
           _ = (𝓑 - P.δ) * (I s - endemicI P 𝓑) ^ 2 := by rw [← hq]; ring
-      have e2 : κ * (weight P 𝓑 / 2 * (R s - endemicR P 𝓑) ^ 2) ≤
-          weight P 𝓑 * (P.ω - P.δ * I s) * (R s - endemicR P 𝓑) ^ 2 := by
-        have h3 : κ * (weight P 𝓑 / 2) ≤ weight P 𝓑 * (P.ω - P.δ * I s) := by
+      have e2 : κ * (lyapunovWeight P 𝓑 / 2 * (R s - endemicR P 𝓑) ^ 2) ≤
+          lyapunovWeight P 𝓑 * (P.ω - P.δ * I s) * (R s - endemicR P 𝓑) ^ 2 := by
+        have h3 : κ * (lyapunovWeight P 𝓑 / 2) ≤ lyapunovWeight P 𝓑 * (P.ω - P.δ * I s) := by
           nlinarith [mul_le_mul_of_nonneg_left hx1 hδ.le]
         have := mul_le_mul_of_nonneg_right h3 (sq_nonneg (R s - endemicR P 𝓑))
         linarith
@@ -711,7 +715,7 @@ theorem IsSolution.tendsto_endemic {I R : ℝ → ℝ} (h : IsSolution P 𝓑 I 
     filter_upwards [eventually_ge_atTop 0] with τ hτ
     rw [Real.norm_eq_abs]
     exact Real.abs_le_sqrt (hf τ hτ)
-  refine (conv I _ 2 fun τ hτ => ?_).prodMk_nhds (conv R _ (2 / weight P 𝓑) fun τ hτ => ?_)
+  refine (conv I _ 2 fun τ hτ => ?_).prodMk_nhds (conv R _ (2 / lyapunovWeight P 𝓑) fun τ hτ => ?_)
   · obtain ⟨⟨hx0, hx1⟩, -⟩ := hbd τ hτ
     have h1 := sq_le_volterra hIs hx0 hIs1.le hx1
     have h2 := (volterra_le_lyapunov hδ hδω hδσ hγ hB (I τ) (R τ)).trans (hdec τ hτ)
@@ -734,7 +738,7 @@ theorem endemic_lyapunovStable (hδ : 0 < P.δ) (hδω : P.δ < P.ω) (hδσ : P
   have hIs := endemicI_pos hδ hδω hδσ hγ.le hB
   have hIs1 := endemicI_lt_one hδ hδω hδσ hγ.le hB
   have hRs := endemicR_pos hδ hδω hδσ hγ hB
-  have ha := weight_pos hδ hδω hδσ hγ hB
+  have ha := lyapunovWeight_pos hδ hδω hδσ hγ hB
   intro ε hε
   -- `V` is continuous at the equilibrium, where it vanishes.
   have hcont : ContinuousAt (fun p : ℝ × ℝ => lyapunov P 𝓑 p.1 p.2)
@@ -744,7 +748,7 @@ theorem endemic_lyapunovStable (hδ : 0 < P.δ) (hδω : P.δ < P.ω) (hδσ : P
       exact (div_self hIs.ne').symm ▸ one_ne_zero))
   have hV0 : lyapunov P 𝓑 (endemicI P 𝓑) (endemicR P 𝓑) = 0 := by
     simp [lyapunov, div_self hIs.ne']
-  set ν := min (ε ^ 2 / 2) (weight P 𝓑 * ε ^ 2 / 2) with hν_def
+  set ν := min (ε ^ 2 / 2) (lyapunovWeight P 𝓑 * ε ^ 2 / 2) with hν_def
   have hν : 0 < ν := lt_min (by positivity) (by positivity)
   obtain ⟨η₁, hη₁, hη₁V⟩ := Metric.continuousAt_iff.1 hcont ν hν
   set r := min (min (endemicI P 𝓑) (1 - endemicI P 𝓑)) (endemicR P 𝓑) with hr_def
@@ -775,13 +779,14 @@ theorem endemic_lyapunovStable (hδ : 0 < P.δ) (hδω : P.δ < P.ω) (hδσ : P
   have hvol := volterra_le_lyapunov hδ hδω hδσ hγ hB (I t) (R t)
   have hsqI := sq_le_volterra hIs hx0 hIs1.le hx1
   have hν1 : ν ≤ ε ^ 2 / 2 := min_le_left _ _
-  have hν2 : ν ≤ weight P 𝓑 * ε ^ 2 / 2 := min_le_right _ _
+  have hν2 : ν ≤ lyapunovWeight P 𝓑 * ε ^ 2 / 2 := min_le_right _ _
   have hI : (I t - endemicI P 𝓑) ^ 2 < ε ^ 2 := by nlinarith
   have hR : (R t - endemicR P 𝓑) ^ 2 < ε ^ 2 := by
     have h2 := volterra_nonneg hIs hx0
     have h3 := hVt
     rw [lyapunov_eq_volterra] at h3
-    have h4 : weight P 𝓑 * (R t - endemicR P 𝓑) ^ 2 < weight P 𝓑 * ε ^ 2 := by nlinarith
+    have h4 : lyapunovWeight P 𝓑 * (R t - endemicR P 𝓑) ^ 2 < lyapunovWeight P 𝓑 * ε ^ 2 := by
+      nlinarith
     exact lt_of_mul_lt_mul_left h4 ha.le
   rw [Prod.dist_eq, Real.dist_eq, Real.dist_eq, max_lt_iff]
   exact ⟨abs_lt_of_sq_lt_sq hI hε.le, abs_lt_of_sq_lt_sq hR hε.le⟩
@@ -795,7 +800,7 @@ end Stability
 and `g = θ - ζ`, for any real natural death rate `ζ` and waning-immunity rate `ψ`. Write
 `Î = endemicI P 𝓑 = (b - √Δ) / (2 δ (𝓑 - δ))` and
 `R̂ = endemicR P 𝓑 = (1 - σ / 𝓑) - (1 - δ / 𝓑) Î`, with `b = γ 𝓑 + ω (𝓑 - δ) + δ (𝓑 - σ)` and
-`Δ = b² - 4 δ ω (𝓑 - δ) (𝓑 - σ)` (`discriminant P 𝓑`); `a = 𝓑 / (γ + δ R̂)` (`weight P 𝓑`);
+`Δ = b² - 4 δ ω (𝓑 - δ) (𝓑 - σ)` (`discriminant P 𝓑`); `a = 𝓑 / (γ + δ R̂)` (`lyapunovWeight P 𝓑`);
 `V = lyapunov P 𝓑`, so `V(I, R) = (I - Î) + Î log (Î / I) + (a / 2) (R - R̂)²`; and
 `W(I, R) = -(𝓑 - δ) (I - Î)² - a (ω - δ I) (R - R̂)²`. A solution is a pair `(I, R)` with
 `IsSolution P 𝓑 I R`: the model's equations at every `t ≥ 0`, with derivatives within `[0, ∞)`.
@@ -839,12 +844,12 @@ theorem lyapunov_function (P : Parameters) (hθ : 0 ≤ P.θ) (hδ : 0 < P.δ) (
     (∀ I R : ℝ → ℝ, IsSolution P 𝓑 I R → ∀ t, 0 ≤ t → 0 < I t →
       HasDerivWithinAt (fun τ => lyapunov P 𝓑 (I τ) (R τ))
         (-(𝓑 - P.δ) * (I t - endemicI P 𝓑) ^ 2 -
-          weight P 𝓑 * (P.ω - P.δ * I t) * (R t - endemicR P 𝓑) ^ 2) (Ici 0) t) ∧
+          lyapunovWeight P 𝓑 * (P.ω - P.δ * I t) * (R t - endemicR P 𝓑) ^ 2) (Ici 0) t) ∧
     (∀ I R : ℝ, 0 < I → I ≤ 1 → 0 ≤ R → R ≤ 1 →
       -(𝓑 - P.δ) * (I - endemicI P 𝓑) ^ 2 -
-          weight P 𝓑 * (P.ω - P.δ * I) * (R - endemicR P 𝓑) ^ 2 ≤ 0 ∧
+          lyapunovWeight P 𝓑 * (P.ω - P.δ * I) * (R - endemicR P 𝓑) ^ 2 ≤ 0 ∧
         (-(𝓑 - P.δ) * (I - endemicI P 𝓑) ^ 2 -
-            weight P 𝓑 * (P.ω - P.δ * I) * (R - endemicR P 𝓑) ^ 2 = 0 ↔
+            lyapunovWeight P 𝓑 * (P.ω - P.δ * I) * (R - endemicR P 𝓑) ^ 2 = 0 ↔
           I = endemicI P 𝓑 ∧ R = endemicR P 𝓑)) ∧
     (∀ I₀ R₀ : ℝ, 0 < I₀ → I₀ ≤ 1 → 0 ≤ R₀ → R₀ ≤ 1 →
       ∃ I R : ℝ → ℝ, IsSolution P 𝓑 I R ∧ I 0 = I₀ ∧ R 0 = R₀) ∧
@@ -859,7 +864,7 @@ theorem lyapunov_function (P : Parameters) (hθ : 0 ≤ P.θ) (hδ : 0 < P.δ) (
   have hIs1 := endemicI_lt_one hδ hδω hδσ hγ.le hB
   have hRs := endemicR_pos hδ hδω hδσ hγ hB
   have hsum := endemic_add_lt_one hδ hδω hδσ hγ.le hB
-  have ha := weight_pos hδ hδω hδσ hγ hB
+  have ha := lyapunovWeight_pos hδ hδω hδσ hγ hB
   have hBδ : 0 < 𝓑 - P.δ := by linarith
   refine ⟨⟨discriminant_pos hδ hδω hδσ hγ.le hB, ⟨hIs, hIs1.le⟩, ⟨hRs.le, by linarith⟩,
       endemic_eq_infected (hδ.trans (hδσ.trans hB)).ne', endemic_eq_recovered hδ hδω hδσ hγ.le hB,
@@ -872,11 +877,11 @@ theorem lyapunov_function (P : Parameters) (hθ : 0 ≤ P.θ) (hδ : 0 < P.δ) (
     fun I R h hI0 hI1 hR0 _ => h.tendsto_endemic hδ hδω hδσ hγ hB hI0 hI1 hR0⟩
   have hωI : 0 < P.ω - P.δ * I := by nlinarith
   have h1 : 0 ≤ (𝓑 - P.δ) * (I - endemicI P 𝓑) ^ 2 := mul_nonneg hBδ.le (sq_nonneg _)
-  have h2 : 0 ≤ weight P 𝓑 * (P.ω - P.δ * I) * (R - endemicR P 𝓑) ^ 2 :=
+  have h2 : 0 ≤ lyapunovWeight P 𝓑 * (P.ω - P.δ * I) * (R - endemicR P 𝓑) ^ 2 :=
     mul_nonneg (mul_nonneg ha.le hωI.le) (sq_nonneg _)
   refine ⟨by linarith, fun h0 => ?_, fun ⟨hI, hR⟩ => by rw [hI, hR]; ring⟩
   have e1 : (𝓑 - P.δ) * (I - endemicI P 𝓑) ^ 2 = 0 := by linarith
-  have e2 : weight P 𝓑 * (P.ω - P.δ * I) * (R - endemicR P 𝓑) ^ 2 = 0 := by linarith
+  have e2 : lyapunovWeight P 𝓑 * (P.ω - P.δ * I) * (R - endemicR P 𝓑) ^ 2 = 0 := by linarith
   have e1' := (mul_eq_zero.1 e1).resolve_left hBδ.ne'
   have e2' := (mul_eq_zero.1 e2).resolve_left (mul_pos ha hωI).ne'
   exact ⟨sub_eq_zero.1 (pow_eq_zero_iff two_ne_zero |>.1 e1'),
