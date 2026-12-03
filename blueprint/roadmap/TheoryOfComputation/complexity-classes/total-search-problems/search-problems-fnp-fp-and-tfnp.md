@@ -9,7 +9,9 @@ A *search reduction* from $R$ to $R'$ is a pair of polynomial-time maps $A$, sen
 
 $\mathsf{FNP}$-hardness and completeness are taken with respect to these reductions. When $R'$ is total, condition 1 is vacuous and the answers $\mathsf{no}$ of $B$ certify the unsolvable instances of $R$.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Polynomial-time computable functions](../the-classes-p-np-and-conp/is-poly-time.md)
 - [Polynomial-time many-one reduction](../../np-completeness/cook-levin/binary-encoding-of-cnf-formulas/poly-many-one-red.md)
