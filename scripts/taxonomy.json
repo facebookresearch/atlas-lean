@@ -13187,6 +13187,7 @@
   "Domains/Biology/Epidemiology/SIRExistence": {"to": "Biology/epidemiology/sir-seir-and-sis-models", "title": "Global behaviour of the SIR model"},
   "Domains/Biology/Epidemiology/SIS": {"to": "Biology/epidemiology/sir-seir-and-sis-models", "title": "SIS epidemic model"},
   "Domains/Biology/Epidemiology/Superspreading": {"to": "Biology/epidemiology/stochastic-epidemic-models", "title": "Superspreading and negative-binomial offspring"},
+  "Domains/Biology/Epidemiology/VaccinationPriority": {"to": "Biology/epidemiology/behavior-and-control", "title": "Vaccination priority in multi-group epidemics"},
   "Domains/Biology/Epidemiology/VaccineEfficacy": {"to": "Biology/epidemiology", "title": "Burden, surveillance and intervention effects"},
   "Domains/Biology/Epidemiology/YearsLivedWithDisability": {"to": "Biology/epidemiology", "title": "Burden, surveillance and intervention effects"},
   "Domains/Biology/Immunology/HeteroscedasticAffinity": {"to": "Biology/bioinformatics/sequence-design-and-binding-prediction", "title": "Heteroscedastic affinity likelihood"},
