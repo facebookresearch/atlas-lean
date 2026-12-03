@@ -81,9 +81,9 @@ noncomputable def thresholdEffect (q θlo θhi u : ℝ) : ℝ :=
 /-- **Periodic bolus concentration without accumulation.** The drug concentration $u(t)$ when a
 bolus every $\tau$ resets it to $\zeta$, after which it is eliminated at rate `lam`
 ($\lambda_d$): the solution `amount lam 0 ζ` of the one-compartment washout equation
-$u' = -\lambda_d u$ with $u(0) = \zeta$, evaluated at the time $t - \tau \lfloor t / \tau \rfloor$
-elapsed since the last multiple of $\tau$. With the convention $x / 0 = 0$, at $\tau = 0$ it is
-`amount lam 0 ζ t`.
+$u' = -\lambda_d u$ with $u(0) = \zeta$, evaluated at $t - \tau \lfloor t / \tau \rfloor$, which for
+$\tau > 0$ is the time elapsed since the last multiple of $\tau$. With the convention $x / 0 = 0$,
+at $\tau = 0$ it is `amount lam 0 ζ t`.
 
 Source: X. Li, L. Qian, M. L. Bittner and E. R. Dougherty, *A systems biology approach in
 therapeutic response study for different dosing regimens: a modeling study of drug effects on
@@ -106,7 +106,7 @@ noncomputable def tumorMatrix (n : ℕ) (β₁ k₁ g : ℝ) : Matrix (Fin n) (F
     if i = j then (if (i : ℕ) = 0 then β₁ - g else -k₁)
     else if (i : ℕ) = j + 1 then (if (j : ℕ) = 0 then g else k₁) else 0
 
-/-- **Per-cycle growth exponent under periodic bolus dosing.** The net proliferation rate
+/-- **Growth exponent over one cycle of threshold bolus dosing.** The net proliferation rate
 $\beta_1 - \gamma(u)$ of the proliferating cells, $\gamma$ = `thresholdEffect q θlo θhi`,
 integrated over one dosing cycle of length $\tau$ along the concentration
 $\zeta e^{-\lambda_d s}$ at time $s$ after the bolus, with `lam` for $\lambda_d$:
