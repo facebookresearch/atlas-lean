@@ -16,7 +16,7 @@ open Mechanics.WinklerBeam Set
 
 -- With `EI = 1` and `k = 4` the decay rate is one, so a negative load gives a negative
 -- displacement at the origin. This instance exercises the public formula, not a second model.
-example : deflection 1 4 (-8) 0 = -1 := by
+private lemma deflection_test_origin : deflection 1 4 (-8) 0 = -1 := by
   have hβ : decayRate 1 4 = 1 := by
     unfold decayRate
     rw [show (4 : ℝ) / (4 * 1) = 1 by norm_num, Real.one_rpow]
@@ -26,11 +26,18 @@ example : ∃! w, IsPointLoadSolution 1 4 (-8) w :=
   existsUnique_pointLoadSolution (by norm_num) (by norm_num) (-8)
 
 example (w : ℝ → ℝ) (h : IsPointLoadSolution 1 4 (-8) w) : w 0 = -1 := by
-  rw [h.eq_deflection (by norm_num) (by norm_num)]
-  have hβ : decayRate 1 4 = 1 := by
-    unfold decayRate
-    rw [show (4 : ℝ) / (4 * 1) = 1 by norm_num, Real.one_rpow]
-  norm_num [deflection, hβ, Real.cos_zero, Real.sin_zero]
+  rw [(isPointLoadSolution_iff (by norm_num) (by norm_num)).mp h]
+  exact deflection_test_origin
+
+-- The foundation is nontrivial: at the load the fourth outward derivative is four, not zero.
+example : iteratedDerivWithin 4 (deflection 1 4 (-8)) (Ici 0) 0 = 4 := by
+  obtain ⟨u, _, hu, _, hw, _⟩ := isPointLoadSolution_deflection (EI := 1) (k := 4)
+    (by norm_num) (by norm_num) (-8)
+  have h := hu.beamEquation (fun x hx ↦ (hw x hx).1.symm) (by norm_num) (x := 0) le_rfl
+  norm_num [deflection_test_origin] at h
+  calc
+    _ = 0 - (-4 : ℝ) := eq_sub_of_add_eq h
+    _ = 4 := by norm_num
 
 example : deriv (deflection 1 4 (-8)) 0 = 0 :=
   (hasDerivAt_deflection_zero _ _ _).deriv
