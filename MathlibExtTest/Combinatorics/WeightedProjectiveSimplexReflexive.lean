@@ -24,6 +24,15 @@ example : ¬ IsReflexive (weightedSimplex ![1, 3]) := by
   have hdiv := (reflexive_iff_weight_dvd ![1, 3] (by decide)).1 h 1
   exact (by decide : ¬ (3 : ℕ) ∣ 5) hdiv
 
+-- For `(1, 2)` the remainders are `(0, 0)` modulo 1 and `(1, 0)` modulo 2.
+example : ∀ j : Fin 2,
+    1 + ∑ i : Fin 2, (![1, 2] : Fin 2 → ℕ) i % ![1, 2] j = ![1, 2] j := by
+  decide
+
+example (hidp : HasIDP (weightedSimplex ![1, 2])) : SatisfiesIDPNecessary ![1, 2] :=
+  idp_reflexive_implies_necessary ![1, 2]
+    ((reflexive_iff_weight_dvd ![1, 2] (by decide)).2 (by decide)) hidp
+
 -- The vertex `-q` of `Δ_(1,q)` is a lattice point, and doubling it gives a lattice point of `2Δ`.
 example : IsLatticePoint (weightedSimplex ![3, 10, 15]) ![-3, -10, -15] := by
   apply subset_convexHull

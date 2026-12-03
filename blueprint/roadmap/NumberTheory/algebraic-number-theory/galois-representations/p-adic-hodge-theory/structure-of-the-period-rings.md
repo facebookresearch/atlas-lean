@@ -63,7 +63,7 @@ A good expansion has pages for:
 
 ## Proof depends on
 
-- [Ramification groups of local fields](../../discriminants-ramification/ramification-groups-of-local-fields.md), for the lower numbering, on which the ramification estimates behind item 1 are built (Fontaine–Ouyang, §§1.3–1.4)
+- [Ramification groups of a finite Galois extension of local fields](../../../../RingTheory/ramification/ramification-groups-in-the-lower-numbering/ramification-groups-of-a-finite-galois-extension.md), for the lower numbering, on which the ramification estimates behind item 1 are built (Fontaine–Ouyang, §§1.3–1.4)
 - [Change of group for continuous cochain cohomology](../../../../RepresentationTheory/group-cohomology/profinite-group-cohomology/discrete-coefficients/change-of-group/change-of-group-for-continuous-cochain-cohomology.md), for the inflation and restriction maps for $C$-representations in item 1
 - [Vanishing of cohomology on modules uniquely divisible by the primes dividing the order](../../../../RepresentationTheory/group-cohomology/profinite-group-cohomology/discrete-coefficients/vanishing-on-modules-uniquely-divisible-by-the-order.md), for the vanishing of finite-group cohomology on $\mathbb{Q}$-vector spaces in item 1
 

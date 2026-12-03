@@ -9,10 +9,6 @@ $1/\sqrt{R_{\mathrm{eq}}} = \sum_i 1/\sqrt{R_i}$. A branch with $R=0$ forces the
 reciprocal formula does not apply. For a prescribed total flow, the zero-resistance branches carry all of it. With exactly one
 such branch the split is unique. With at least two and a nonzero total flow, the same-direction split among them is not unique. Solving networks and regulatory compliance are outside this result.
 
-## Depends on
-
-## Proof depends on
-
 ## Sources
 
 - *Atkinson resistance*, Wikipedia: the density-corrected square law $\Delta P = (\rho_{\mathrm{actual}}/\rho_{\mathrm{ref}})R_{\mathrm{ref}}Q^2$ for mine airways, <https://en.wikipedia.org/wiki/Atkinson_resistance>.

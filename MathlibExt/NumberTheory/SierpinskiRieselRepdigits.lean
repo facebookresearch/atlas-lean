@@ -11,6 +11,7 @@ module
 public import Mathlib.Data.Nat.Digits.Defs
 public import Mathlib.Data.Nat.Prime.Basic
 public import MathlibExt.NumberTheory.CoveringSystem
+import Mathlib.Algebra.Ring.GeomSum
 
 /-!
 # Sierpiński and Riesel repdigits, repintegers and repstrings
@@ -28,6 +29,13 @@ zeros between copies); `z = 0` gives the *`b`-repinteger* `k_b^{(t)}`, `k < b` t
 The *covering system method* (Section 2) produces `k` from triples `(r_j, m_j, p_j)` such that
 the classes `r_j mod m_j` cover `ℤ`, the `p_j` are distinct primes with `p_j ∣ 2^{m_j} - 1`, and
 `k ≡ -2^{-r_j}` (Sierpiński) or `k ≡ 2^{-r_j}` (Riesel) modulo `p_j`, i.e. `p_j ∣ k·2^{r_j} ± 1`.
+
+## References
+
+* Chris Bispels, Matthew Cohen, Joshua Harrington, Joshua Lowrance, Kaelyn Pontes, Leif Schaumann
+  and Tony W. H. Wong, *On Sierpiński and Riesel Repdigits and Repintegers*, INTEGERS 26 (2026),
+  Article A12, Section 2, pp. 2–3 (covering systems, Equations (2) and (3)).
+  https://math.colgate.edu/~integers/aa12/aa12.pdf
 -/
 
 namespace MetaMathlibExt
@@ -42,6 +50,15 @@ Riesel Repdigits and Repintegers*, INTEGERS 26 (2026), Article A12, abstract and
 public def IsSierpinskiNumber (k : ℕ) : Prop :=
   Odd k ∧ ∀ n : ℕ, 1 ≤ n → ¬ (k * 2 ^ n + 1).Prime
 
+/-- **Proper divisors certify Sierpiński numbers.** An odd natural number $k$ is a Sierpiński
+number if, for every $n \ge 1$, the number $k \cdot 2^n + 1$ has a proper divisor at least $2$. -/
+public theorem isSierpinskiNumber_of_proper_divisors {k : ℕ} (hk : Odd k)
+    (hdiv : ∀ n : ℕ, 1 ≤ n → ∃ d : ℕ, 2 ≤ d ∧ d < k * 2 ^ n + 1 ∧ d ∣ k * 2 ^ n + 1) :
+    IsSierpinskiNumber k := by
+  refine ⟨hk, fun n hn => ?_⟩
+  obtain ⟨d, hd, hlt, hdvd⟩ := hdiv n hn
+  exact Nat.not_prime_of_dvd_of_lt hdvd hd hlt
+
 /-- **Riesel number.** A natural number $k$ is a Riesel number if $k$ is odd and, for every
 integer $n \ge 1$, the number $k \cdot 2^n - 1$ is not prime.
 
@@ -49,6 +66,15 @@ Source: Bispels, Cohen, Harrington, Lowrance, Pontes, Schaumann and Wong, *On Si
 Riesel Repdigits and Repintegers*, INTEGERS 26 (2026), Article A12, abstract and Section 1. -/
 public def IsRieselNumber (k : ℕ) : Prop :=
   Odd k ∧ ∀ n : ℕ, 1 ≤ n → ¬ (k * 2 ^ n - 1).Prime
+
+/-- **Proper divisors certify Riesel numbers.** An odd natural number $k$ is a Riesel number
+if, for every $n \ge 1$, the number $k \cdot 2^n - 1$ has a proper divisor at least $2$. -/
+public theorem isRieselNumber_of_proper_divisors {k : ℕ} (hk : Odd k)
+    (hdiv : ∀ n : ℕ, 1 ≤ n → ∃ d : ℕ, 2 ≤ d ∧ d < k * 2 ^ n - 1 ∧ d ∣ k * 2 ^ n - 1) :
+    IsRieselNumber k := by
+  refine ⟨hk, fun n hn => ?_⟩
+  obtain ⟨d, hd, hlt, hdvd⟩ := hdiv n hn
+  exact Nat.not_prime_of_dvd_of_lt hdvd hd hlt
 
 /-- **$1$ is not a Sierpiński number.** The number $1$ is not a Sierpiński number, since
 $1 \cdot 2 + 1 = 3$ is prime.
@@ -176,5 +202,15 @@ public theorem not_isSierpinskiCoveringData_two_pow_sub_one {t : ℕ} (ht : 1 �
   exact hp.not_dvd_one ((hmod.dvd_iff dvd_rfl).2 hpm)
 
 end
+
+/-- **Repstrings as geometric sums.** If the place-value multiplier $B=b^{z+\ell}$ is at least
+$2$, where $\ell$ is the number of base-$b$ digits of $k$, the repstring is
+$k\sum_{i=0}^{t-1} B^i$. -/
+public theorem repstring_eq_mul_geomSum {b k z t : ℕ}
+    (hB : 2 ≤ b ^ (z + (Nat.digits b k).length)) :
+    repstring b k z t = k * ∑ i ∈ Finset.range t, (b ^ (z + (Nat.digits b k).length)) ^ i := by
+  rw [Nat.geomSum_eq hB t]
+  simp only [repstring, pow_mul]
+  exact Nat.mul_div_assoc _ (Nat.sub_one_dvd_pow_sub_one _ _)
 
 end MetaMathlibExt
