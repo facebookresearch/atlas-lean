@@ -1,0 +1,131 @@
+{
+  "basis": {
+    "atlas_commit": "ec33f81fcc1625a72da2865d7d546d64126c742c",
+    "atlas_repository": "facebookresearch/atlas-lean",
+    "canonical_modules": [
+      {
+        "path": "MathlibExt/Topology/Compactness/WeakHausdorffSpace.lean",
+        "sha256": "3845b3dec3a61800cf74fee5cfa72f41ddf97633b35aefee359c196243bebd85"
+      },
+      {
+        "path": "MathlibExt/Topology/Category/CompactlyGenerated/GeneratedBy.lean",
+        "sha256": "cf20d9301d8d07e0184b94c655f3055f8d27aeae0bdb87572ce9ad4afc79db79"
+      },
+      {
+        "path": "MathlibExt/Topology/Compactness/CompactlyGeneratedProduct.lean",
+        "sha256": "b4bfda1ae3f1161c4f4f356e915c86b6a3ec3080214c8f4060c6bd1ffed9650c"
+      },
+      {
+        "path": "MathlibExt/Topology/Convenient/QuotientProduct.lean",
+        "sha256": "3c27bb0f0dbb064f4d30ff070f4b98eee4a90c9f611bcae92a967eee9123706a"
+      },
+      {
+        "path": "MathlibExt/CategoryTheory/Monoidal/PreservesColimits.lean",
+        "sha256": "4041a072d260cd9db2f0ec45531533242f66b8a25fd028e5c4ecdf24543db977"
+      }
+    ],
+    "lean_version": "4.36.0",
+    "mathlib_commit": "fc4f59e577feb1a4956671bc04ac18aaaf8cd842"
+  },
+  "clients": [
+    {
+      "examples": 3,
+      "lines": 50,
+      "path": "MathlibExtTest/Topology/Category/CGWH/NativeCartesianClosed.lean",
+      "sha256": "774bf0bda9d6335d316c5b78d7de76403eb5d033136fdde06c950f2591524b2c"
+    },
+    {
+      "examples": 2,
+      "lines": 28,
+      "path": "MathlibExtTest/Topology/Category/PointedCGWH/NativeCarrier.lean",
+      "sha256": "0098606423ae657ef780879b8b878fa2229fa0c6862973a7b2ffd230d4226d16"
+    }
+  ],
+  "mathematical_reference": "N. E. Steenrod, A convenient category of topological spaces, Michigan Mathematical Journal 14 (1967), 133\u2013152.",
+  "preserved_constructions": {
+    "carrier": "The original universe-polymorphic CGWH induced category over CompactlyGenerated, with compact-probe weak Hausdorffness.",
+    "internal_hom": "The original compact-Hausdorff-generated mapping topology and its native tensor/Hom adjunction.",
+    "point": "The original PUnit point and PointedCGWH = Under CGWH.point.",
+    "products": "The selected compactly generated products and their original carrier comparisons."
+  },
+  "receiving_repairs": [
+    "Remove ineffective expose on the public local braiding instance.",
+    "Use let for the same local braiding value in its proposition proof.",
+    "Add required publication license headers."
+  ],
+  "schema": "native-cgwh-cartesian-closed-source-provenance/v1",
+  "scope": "Native carrier and cartesian-closed geometric prerequisites. The selected source model, pointed smash model, and SM7 suppliers remain separate.",
+  "source_credit": "Tsutomu Okano and Avocado; the existing native source is received with its original geometric definitions and maps.",
+  "sources": [
+    {
+      "lines": 163,
+      "path": "MathlibExt/Topology/Category/CGWH/Basic.lean",
+      "sha256": "8855170ce021bfb1da5277cdfd227c421c6fb7517a2b8b076a5e1ba39316b544"
+    },
+    {
+      "lines": 90,
+      "path": "MathlibExt/Topology/Category/CompactlyGenerated/GeneratedByCounit.lean",
+      "sha256": "41f024d502806dc85c6395d229967e615098d188fc93b257fb4d374b2eca2e26"
+    },
+    {
+      "lines": 469,
+      "path": "MathlibExt/Topology/Category/CompactlyGenerated/Products.lean",
+      "sha256": "b6d1d14e53fe66dee4431d7d24ee29924d9cf13523ac960611894afa60cee042"
+    },
+    {
+      "lines": 897,
+      "path": "MathlibExt/Topology/Category/CGWH/Products.lean",
+      "sha256": "2b065e4550b3b53b84c25b74cfcb8df90baf11ba5b83050fcead1a8e7d684731"
+    },
+    {
+      "lines": 300,
+      "path": "MathlibExt/Topology/Category/CGWH/CartesianMonoidal.lean",
+      "sha256": "49fd071671301fe2a70bcf85e604d03ab9ff110e934286500b5ad41ba6eba5a6"
+    },
+    {
+      "lines": 149,
+      "path": "MathlibExt/Topology/Category/CGWH/CartesianMonoidalComputations.lean",
+      "sha256": "9a5c2e85463cac4ff8047599bba1cad12963b5fa1c9210ba19117acfcdd70098"
+    },
+    {
+      "lines": 60,
+      "path": "MathlibExt/Topology/Category/CGWH/GeneratedHom.lean",
+      "sha256": "b79fc50f8034f3d73f673db65f39314f455e80d740429b781fb532322df44d25"
+    },
+    {
+      "lines": 364,
+      "path": "MathlibExt/Topology/Category/CGWH/CartesianClosed.lean",
+      "sha256": "dd4b8f2dd666f5a8e39f45a5c3fe83adee28fcc114193303e16f409c4f6232c0"
+    },
+    {
+      "lines": 75,
+      "path": "MathlibExt/Topology/Category/CGWH/Point.lean",
+      "sha256": "64f97348b7c0271c6bef8528ca0f8964d649fb527d9150132e85312c6627dda2"
+    },
+    {
+      "lines": 38,
+      "path": "MathlibExt/Topology/Category/PointedCGWH/Basic.lean",
+      "sha256": "e98cf22003ada6566b5de4189e431f20f1aad498062e7f3521766dc6874311ae"
+    }
+  ],
+  "validation": {
+    "added_client_lean_lines": 78,
+    "added_lean_lines": 2683,
+    "added_production_lean_lines": 2605,
+    "axiom_union": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "client_examples": 5,
+    "full_repository_build": "Delegated to repository CI.",
+    "heap_limit_mib": 8192,
+    "kernel_checking_enabled": true,
+    "production_kernel_checks": 10,
+    "public_client_checks": 2,
+    "public_type_axiom_readbacks": 90,
+    "sorry_rejected": true,
+    "threads": 1,
+    "warnings_as_errors": true
+  }
+}
