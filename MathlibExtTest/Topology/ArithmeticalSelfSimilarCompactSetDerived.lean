@@ -117,4 +117,54 @@ example {K : Set ℝ} {μ : ℕ} {ρ : ℝ} (hK : IsSelfSimilarCompactSet K μ �
       (one_lt_omega0.trans hω)).1 one_lt_omega0,
     (isSelfSimilarCompactSet_layer_zero_enum hK hf hfK ht htK hω).2 le_rfl⟩
 
+-- Check the first layer directly: its largest point is at ω, while ω² is removed.
+example {K : Set ℝ} {μ : ℕ} {ρ : ℝ} (hK : IsSelfSimilarCompactSet K μ ρ)
+    {f g₁ g₂ : Ordinal.{0} → ℝ}
+    (hf : StrictAntiOn f (Iic (ω ^ ω))) (hfK : f '' Iic (ω ^ ω) = K)
+    (hg₁ : StrictAntiOn g₁ (Iic (ω ^ ω))) (hg₁K : g₁ '' Iic (ω ^ ω) = derivedSet^[1] K)
+    (hg₂ : StrictAntiOn g₂ (Iic (ω ^ ω))) (hg₂K : g₂ '' Iic (ω ^ ω) = derivedSet^[2] K) :
+    IsGreatest (selfSimilarLayer K 1) (f ω) ∧
+      f (ω ^ (2 : Ordinal)) ∉ selfSimilarLayer K 1 := by
+  have hlt : (ω : Ordinal.{0}) < ω ^ (2 : Ordinal) := by
+    calc
+      ω = ω ^ (1 : Ordinal) := (opow_one _).symm
+      _ < ω ^ (2 : Ordinal) := (opow_lt_opow_iff_right one_lt_omega0).2 (by
+        exact_mod_cast (show (1 : ℕ) < 2 by decide))
+  have h₂ : (ω ^ (2 : Ordinal) : Ordinal.{0}) ≤ ω ^ ω :=
+    opow_le_opow_right omega0_pos (natCast_lt_omega0 2).le
+  have h₀ : (0 : Ordinal.{0}) ∈ Iic (ω ^ ω) := mem_Iic.mpr zero_le
+  have h₁val : g₁ 0 = f ω := by
+    simpa using isSelfSimilarCompactSet_derivedSet_enum hK (n := 1) le_rfl hf hfK hg₁ hg₁K
+      (α := 0) zero_le
+  have h₂val : g₂ 0 = f (ω ^ (2 : Ordinal)) := by
+    simpa using isSelfSimilarCompactSet_derivedSet_enum hK (n := 2) (by decide) hf hfK hg₂ hg₂K
+      (α := 0) zero_le
+  have hLayer : selfSimilarLayer K 1 = derivedSet^[1] K \ derivedSet^[2] K := by
+    rw [selfSimilarLayer_succ K 0, selfSimilarLayer_zero]
+    rfl
+  rw [hLayer, ← hg₁K, ← hg₂K]
+  refine ⟨⟨⟨⟨0, h₀, h₁val⟩, ?_⟩, ?_⟩, fun h => h.2 ⟨0, h₀, h₂val⟩⟩
+  · rintro ⟨β, hβ, hEq⟩
+    have hb := hg₂.antitoneOn h₀ hβ zero_le
+    rw [hEq, h₂val] at hb
+    exact (hf (hlt.le.trans h₂) h₂ hlt).not_ge hb
+  · rintro x ⟨⟨β, hβ, rfl⟩, _⟩
+    rw [← h₁val]
+    exact hg₁.antitoneOn h₀ hβ zero_le
+
+-- Client checks on the higher-layer enumeration at 0 and at ω.
+example {K : Set ℝ} {μ : ℕ} {ρ : ℝ} (hK : IsSelfSimilarCompactSet K μ ρ)
+    {f t : Ordinal.{0} → ℝ}
+    (hf : StrictAntiOn f (Iic (ω ^ ω))) (hfK : f '' Iic (ω ^ ω) = K)
+    (ht : StrictAntiOn t (Iio (ω ^ ω))) (htK : t '' Iio (ω ^ ω) = selfSimilarLayer K 1) :
+    t 0 = f ω ∧ t ω = f (ω * (ω + 1)) := by
+  have hω : (ω : Ordinal.{0}) < ω ^ ω := by
+    calc
+      ω = ω ^ (1 : Ordinal) := (opow_one _).symm
+      _ < ω ^ ω := (opow_lt_opow_iff_right one_lt_omega0).2 one_lt_omega0
+  constructor
+  · simpa using isSelfSimilarCompactSet_layer_enum hK le_rfl hf hfK ht htK
+      (α := 0) (omega0_pos.trans hω)
+  · simpa using isSelfSimilarCompactSet_layer_enum hK le_rfl hf hfK ht htK hω
+
 end MetaMathlibExt
