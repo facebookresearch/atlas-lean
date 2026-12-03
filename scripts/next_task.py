@@ -30,6 +30,37 @@ nothing. The pull requests are listed with their bodies as GitHub renders them, 
 GitHub shows as code: an HTML comment, a link's title, or a block that GitHub shows as text, is none. An article id
 or a full declaration counts wherever the body's Markdown holds it, though, and counts as written there.
 
+A statement whose page links no declaration yet also waits, and is skipped, when a Lean pull request merged into main at
+any time, before tasks.json's commit too, names its article id on its `Graph:` line: one that added lines to a Lean file
+of one of the five libraries whose declarations get pages (MathlibExt, CSLibExt, PhyslibExt, Domains, WantedExt) and
+changed none of the graph's files but the annotation files of blueprint/links/, whose rows a Lean pull request updates
+for the declarations it renames, moves or removes (CONTRIBUTING.md, Lean pull requests and graph pull requests). As a
+graph pull request may change annotations too, such as a page's counterpart, a pull request that changes an annotation
+file takes only the statements its `Tasks:` line names as well, read as its `Graph:` line is. A renamed file other than
+a Lean file counts as a graph file, as GitHub's GraphQL API does not say where it was, and a file renamed to a Lean file
+counts as a Lean file. Such a line lists the ready tasks the pull request takes (CONTRIBUTING.md, Say how a pull request
+touches the graph): the policy, a proxy for what the pull request took, is that the task is then taken, and stays so
+until tasks.json links its page or drops it, whether the next graph-sync batch links the page, leaves it for the graph
+editor, or leaves it unchanged (docs/BLUEPRINT.md, Graph-sync batches). A `Graph:` line counts as the batch reads it
+(scripts/graph_batch.py): only as a line of plain text in a top-level paragraph of the description as GitHub renders it,
+with its label `Graph:` as written and the id as `af_` and 24 lower-case hexadecimal digits, a word of its own, in no
+description edited after the merge; and the id must be written so in the description's Markdown too, as the search below
+finds only such ids. A graph pull request that names a page there, such as one that fixes the page's text or links
+declarations, and a pull request that adds no Lean to those libraries, such as one that changes only tests, do not make
+the statement wait. These pull requests are found with GitHub's search, through its GraphQL API, so only with a token:
+by the article ids of the free statements, in the order they would be printed, a few ids a search, until N of the tasks
+are left, reading every file of each pull request that names one, unless one makes it a graph pull request. This check
+is best effort. It assumes that the search shows a pull request merged before tasks.json's commit, which the time
+between the published list's commit and its publication usually allows, but which may fail for one merged in the minutes
+before a list computed just now; a miss leaves the statement free. It reads only which files a pull request changes and
+how many lines it adds to each, so a Lean pull request that names a page without stating it, or one whose only change is
+a comment, takes the statement too, and one that only removes a `@[deprecated]` attribute does not. A statement whose
+page was linked once and is planned again, as when its declaration was removed with no successor, stays taken by the
+pull request that first stated it. A proof, or a statement whose page links a def_wanted still to implement, is not
+looked up: its page is linked already. The counts of taken and free tasks are those of the rules above, without this
+check, as how far it looks depends on N and on --domain and --type: --json lists the statements it skips as `waiting`,
+with how many statements it looked up.
+
 Of the free tasks it prints the next N: the statements still to write first, as they are what the results still
 waiting are waiting for, then the proofs. Among the statements, and among the proofs, the tasks of higher priority
 come first, and those of equal priority in tasks.json's order. blueprint/priorities.json gives the priorities
@@ -131,6 +162,39 @@ INLINE = {"a", "abbr", "b", "bdi", "bdo", "cite", "code", "del", "dfn", "em", "g
 # run of the same length closes; a backslash escapes punctuation, but not in a span.
 TICKS = re.compile(r"`+")
 ESCAPABLE = frozenset(string.punctuation)
+# A `Graph:` line and an article id on it, as the graph-sync batch reads them (scripts/graph_batch.py, GRAPH and
+# ARTICLE): the label as written, and `af_` with 24 lower-case hexadecimal digits, a word of its own.
+GRAPH_LINE = re.compile(r"Graph:[ \t]*(.*?)[ \t]*")
+# A `Tasks:` line, which names the ready tasks a pull request takes (CONTRIBUTING.md, Claim the work you start), read
+# the same way.
+TASKS_LINE = re.compile(r"Tasks:[ \t]*(.*?)[ \t]*")
+LINE_ARTICLE = re.compile(r"(?<![0-9A-Za-z_])af_[0-9a-f]{24}(?![0-9A-Za-z_])")
+# GitHub's search takes a query of at most this many characters, with at most this many operators, so a search names
+# that many article ids and one more, joined by OR. It finds pull requests through GraphQL, which gives their fields
+# with them.
+QUERY_LENGTH = 256
+QUERY_OPERATORS = 5
+FILES = ("files(first: 100, after: $files) { totalCount pageInfo { endCursor hasNextPage } nodes { path additions "
+         "changeType } }")
+SEARCH = ("query($q: String!, $after: String, $files: String) { search(query: $q, type: ISSUE, first: 100, after: "
+          "$after) { issueCount pageInfo { endCursor hasNextPage } nodes { ... on PullRequest { number title body "
+          f"bodyHTML headRefName baseRefName mergedAt lastEditedAt {FILES} }} }} }} }}")
+# The next files of one pull request, after the first ones.
+MORE_FILES = ("query($owner: String!, $name: String!, $number: Int!, $files: String) { repository(owner: $owner, name: "
+              f"$name) {{ pullRequest(number: $number) {{ {FILES} }} }} }}")
+# The five libraries whose documented declarations get pages (generate_wiki.LIBRARIES), as their folders.
+LIBRARIES = ("MathlibExt", "CSLibExt", "PhyslibExt", "Domains", "WantedExt")
+# The graph's files outside blueprint/, and the folder of the card move ledger's fragments, as ci_scope.py reads them:
+# a pull request that changes one, or a file under blueprint/, is a graph pull request (CONTRIBUTING.md, Lean pull
+# requests and graph pull requests).
+GRAPH_FILES = frozenset({"scripts/taxonomy.json", "scripts/wiki-sync.json", "scripts/card-moves.jsonl",
+                         "scripts/mathgraph-map.jsonl"})
+FRAGMENTS = "scripts/card-moves.d/"
+# The annotation files, whose rows a Lean pull request updates for the declarations it renames, moves or removes, and
+# stays one (sync_wiki.LINKS_FILE).
+LINKS_FILE = re.compile(r"blueprint/links/[^/]+\.jsonl")
+# Elements that hold no content and have no end tag.
+VOID = {"area", "base", "br", "col", "embed", "hr", "img", "input", "link", "meta", "source", "track", "wbr"}
 
 
 class Failure(Exception):
@@ -360,7 +424,8 @@ def open_pulls(repository: str, token: str | None) -> list[dict]:
 def pull_row(node: dict) -> dict:
     """Translate a GraphQL pull request to the fields used by the task matcher."""
     return {"number": node["number"], "title": node["title"], "body": node["body"], "body_html": node["bodyHTML"],
-            "head": {"ref": node["headRefName"]}, "base": {"ref": node["baseRefName"]}, "merged_at": node["mergedAt"]}
+            "head": {"ref": node["headRefName"]}, "base": {"ref": node["baseRefName"]}, "merged_at": node["mergedAt"],
+            "edited_at": node.get("lastEditedAt")}
 
 
 def pull_requests(repository: str, since: str | None, token: str | None) -> list[dict]:
@@ -391,15 +456,15 @@ def merged_into_main(row: dict, cutoff: datetime) -> bool:
             and (row.get("base") or {}).get("ref") == MAIN)
 
 
-def graphql(query: str, variables: dict, token: str | None) -> dict:
-    """The repository GitHub's GraphQL API gives for *query*. Any error stops the script, as a partial answer could
-    leave a task free."""
+def graphql(query: str, variables: dict, token: str | None, field: str = "repository") -> dict:
+    """The repository GitHub's GraphQL API gives for *query*, or its *field* (`search`). Any error stops the script, as
+    a partial answer could leave a task free."""
     data = json.dumps({"query": query, "variables": variables}).encode()
     try:
         answer = json.loads(request(GRAPHQL, token, data=data))
     except ValueError:
         answer = None
-    found = (answer.get("data") or {}).get("repository") if isinstance(answer, dict) else None
+    found = (answer.get("data") or {}).get(field) if isinstance(answer, dict) else None
     errors = answer.get("errors") if isinstance(answer, dict) else None
     if errors or not isinstance(found, dict):
         raise Failure(f"GitHub's GraphQL API did not give the pull requests merged into main: {shown(errors)}")
@@ -648,6 +713,243 @@ def taken(items: list[dict], pulls: list[dict]) -> dict[str, list[int]]:
     return found
 
 
+class PlainLines(html.parser.HTMLParser):
+    """The lines of plain text of a rendered description's top-level paragraphs, split at `<br>`: what GitHub shows as
+    lines of their own, as the graph-sync batch reads them (graph_batch.VisibleLines). A line that holds any element (a
+    link, code, emphasis, an image), or that an element spans, is left out, as is everything in another element: a
+    list, a quotation, a table, a code block, a `<details>`."""
+
+    def __init__(self) -> None:
+        super().__init__(convert_charrefs=True)
+        self.lines: list[str] = []
+        self.depth, self.inner, self.paragraph, self.tainted, self.current = 0, 0, False, False, []
+
+    def flush(self) -> None:
+        text = "".join(self.current).strip(" \t\n")
+        if text and not self.tainted:
+            self.lines.append(text)
+        self.current, self.tainted = [], self.inner > 0
+
+    def handle_starttag(self, tag: str, attrs: list) -> None:
+        if self.paragraph:
+            if tag == "br":
+                self.flush()
+                return
+            self.tainted = True
+            self.inner += tag not in VOID
+        elif tag == "p" and self.depth == 0:
+            self.paragraph, self.inner, self.tainted, self.current = True, 0, False, []
+        elif tag not in VOID:
+            self.depth += 1
+
+    def handle_startendtag(self, tag: str, attrs: list) -> None:
+        self.handle_starttag(tag, attrs)
+        if tag not in VOID:
+            self.handle_endtag(tag)
+
+    def handle_endtag(self, tag: str) -> None:
+        if self.paragraph:
+            if tag == "p" and self.inner == 0:
+                self.flush()
+                self.paragraph = False
+            elif tag not in VOID and self.inner:
+                self.inner -= 1
+        elif tag not in VOID and self.depth:
+            self.depth -= 1
+
+    def handle_data(self, data: str) -> None:
+        if self.paragraph:
+            self.current.append(data)
+
+
+def graph_lines(body_html: object, label: re.Pattern = GRAPH_LINE) -> list[str]:
+    """The values of the `Graph:` lines, or of the lines *label* matches, that GitHub's rendering *body_html* of a
+    description shows as lines of plain text (PlainLines), as the graph-sync batch reads them: none without a
+    rendering."""
+    if not isinstance(body_html, str):
+        return []
+    reader = PlainLines()
+    reader.feed(body_html)
+    reader.close()
+    return [match.group(1) for line in reader.lines if (match := label.fullmatch(line))]
+
+
+def stated(pull: dict, label: re.Pattern = GRAPH_LINE) -> set[str]:
+    """The article ids that the `Graph:` lines, or the lines *label* matches, of a pull request merged into MAIN name,
+    as GitHub shows them and as its Markdown writes them (see the module docstring): none for one whose description
+    was edited after its merge, which the batch does not read."""
+    merged, edited = pull.get("merged_at"), pull.get("edited_at")
+    if not merged or (pull.get("base") or {}).get("ref") != MAIN or (edited and moment(edited) > moment(merged)):
+        return set()
+    shown = {article for value in graph_lines(pull.get("body_html"), label) for article in LINE_ARTICLE.findall(value)}
+    return shown & set(LINE_ARTICLE.findall(pull.get("body") or ""))
+
+
+def graph_file(path: str) -> bool:
+    """Whether *path* is one of the graph's files, as ci_scope.graph says."""
+    return (path.startswith("blueprint/") or path in GRAPH_FILES
+            or path.startswith(FRAGMENTS) and path.count("/") == 2 and path.endswith(".jsonl"))
+
+
+def graph_change(file: dict) -> bool:
+    """Whether a pull request's *file*, as GraphQL lists it, makes it a graph pull request: a graph file other than an
+    annotation file (LINKS_FILE), or a renamed file other than a Lean file, as GraphQL does not say where it was."""
+    path = file["path"]
+    return graph_file(path) and not LINKS_FILE.fullmatch(path) or file["changeType"] == "RENAMED" and \
+        not path.endswith(".lean")
+
+
+def adds_lean(file: dict) -> bool:
+    """Whether a pull request's *file*, as GraphQL lists it, adds lines to a Lean file of one of the LIBRARIES."""
+    return (file["path"].endswith(".lean") and file["path"].split("/", 1)[0] in LIBRARIES and "/" in file["path"]
+            and file["changeType"] != "DELETED" and file["additions"] > 0)
+
+
+def file_page(connection: object, first: bool) -> tuple[list[dict], int, str | None]:
+    """The files of one page of a pull request's files, how many files it counts, and the cursor of the next page, if
+    any. A page it cannot read, or a later page with no file, stops the script, as a pull request whose files are
+    unknown could leave a statement free."""
+    try:
+        nodes, total, info = connection["nodes"], connection["totalCount"], connection["pageInfo"]
+        more, cursor = info["hasNextPage"], info["endCursor"]
+        if not isinstance(nodes, list) or not isinstance(total, int) or not isinstance(more, bool) \
+                or more and not (isinstance(cursor, str) and cursor) or not (first or nodes):
+            raise TypeError
+        files = [{"path": node["path"], "additions": node["additions"], "changeType": node["changeType"]}
+                 for node in nodes]
+        if not all(isinstance(file["path"], str) and isinstance(file["additions"], int)
+                   and isinstance(file["changeType"], str) for file in files):
+            raise TypeError
+    except (KeyError, TypeError):
+        raise Failure("GitHub's GraphQL API did not list the files of a merged pull request that names one of the "
+                      "next statements") from None
+    return files, total, cursor if more else None
+
+
+def lean_pull(repository: str, number: int, connection: object, token: str | None) -> str | None:
+    """Whether the merged pull request *number*, whose first page of files is *connection*, is a Lean pull request that
+    adds Lean: one that adds lines to a Lean file of one of the LIBRARIES (adds_lean) and no file that makes it a graph
+    pull request (graph_change). "lean" if so, "annotations" if it also changes an annotation file (LINKS_FILE), else
+    None. It reads its next pages until it finds a graph change or has read as many files as GitHub counts."""
+    owner, _, name = repository.partition("/")
+    files, total, cursor = file_page(connection, first=True)
+    paths, cursors, lean, annotations = set(), set(), False, False
+    while True:
+        if any(graph_change(file) for file in files):
+            return None
+        lean = lean or any(adds_lean(file) for file in files)
+        annotations = annotations or any(LINKS_FILE.fullmatch(file["path"]) for file in files)
+        paths |= {file["path"] for file in files}
+        if not cursor:
+            break
+        if cursor in cursors:
+            raise Failure(f"GitHub's GraphQL API listed the files of #{number} in a loop")
+        cursors.add(cursor)
+        found = graphql(MORE_FILES, {"owner": owner, "name": name, "number": number, "files": cursor}, token)
+        files, count, cursor = file_page((found.get("pullRequest") or {}).get("files"), first=False)
+        if count != total:
+            raise Failure(f"GitHub's GraphQL API counted more or fewer files of #{number} from one page to the next")
+    if len(paths) != total:
+        raise Failure(f"GitHub's GraphQL API listed more or fewer files of #{number} than it counted")
+    return ("annotations" if annotations else "lean") if lean else None
+
+
+def search_groups(prefix: str, articles: list[str]) -> list[list[str]]:
+    """*articles* in order, in as few groups as GitHub's search takes, each a query of *prefix* and its ids joined by
+    OR, with at most QUERY_OPERATORS operators and QUERY_LENGTH characters: GitHub answers a longer query with no
+    result and no error."""
+    groups: list[list[str]] = []
+    for article in articles:
+        if groups and len(groups[-1]) <= QUERY_OPERATORS and \
+                len(f"{prefix} {' OR '.join(groups[-1] + [article])}") <= QUERY_LENGTH:
+            groups[-1].append(article)
+        elif len(f"{prefix} {article}") <= QUERY_LENGTH:
+            groups.append([article])
+        else:
+            raise Failure(f"a search for {article} would be longer than GitHub's search takes")
+    return groups
+
+
+def searched(query: str, token: str | None) -> list[tuple[dict, object]]:
+    """The pull requests GitHub's search finds for *query*, through its GraphQL API, every page of them, each with
+    the first page of its files. An answer it cannot read, a count that changes from one page to the next, a pull
+    request listed twice, or more or fewer pull requests than it counts stops the script: one may have been missed."""
+    rows: dict[int, tuple[dict, object]] = {}
+    cursor, count, cursors = None, None, set()
+    for _ in range(SEARCH_PAGES):
+        page = graphql(SEARCH, {"q": query, "after": cursor, "files": None}, token, "search")
+        try:
+            nodes, more, cursor = page["nodes"], page["pageInfo"]["hasNextPage"], page["pageInfo"]["endCursor"]
+            if not isinstance(nodes, list) or not isinstance(more, bool) or not isinstance(page["issueCount"], int):
+                raise TypeError
+            for node in nodes:
+                if not isinstance(node["number"], int):
+                    raise TypeError
+                if node["number"] in rows:
+                    raise ValueError
+                rows[node["number"]] = (pull_row(node), node.get("files"))
+            if more and (not nodes or not isinstance(cursor, str) or not cursor or cursor in cursors):
+                raise ValueError
+        except (KeyError, TypeError, ValueError):
+            raise Failure("GitHub's search did not list the merged pull requests that name the next "
+                          "statements") from None
+        if count is not None and page["issueCount"] != count:
+            raise Failure("GitHub's search counted more or fewer merged pull requests from one page to the next; run "
+                          "this script again")
+        count = page["issueCount"]
+        cursors.add(cursor)
+        if not more:
+            if len(rows) != count:
+                raise Failure("GitHub's search listed more or fewer merged pull requests than it counted; run this "
+                              "script again")
+            return list(rows.values())
+    raise Failure(f"GitHub's search found more than {SEARCH_PAGES * PER_PAGE} merged pull requests that name the next "
+                  "statements, more than this script reads")
+
+
+def unlinked_statement(item: dict) -> bool:
+    """Whether the task *item* is a statement whose page links no declaration yet: one whose page links a def_wanted
+    that is still to implement is a statement too."""
+    return item["phase"] == "statement" and not item.get("lean_targets")
+
+
+def unlinked(repository: str, items: list[dict], count: int, token: str | None) -> tuple[dict[str, list[int]], int]:
+    """By node id, the pull requests merged into MAIN that make each unlinked statement of *items* wait (stated,
+    lean_pull), and how many statements it looked up: it looks them up in *items*' order, as many at a time as are
+    still needed for *count* tasks, a search for each group of their ids (search_groups), and stops once *count* are
+    left."""
+    prefix = f"repo:{repository} is:pr is:merged base:{MAIN}"
+    found: dict[str, list[int]] = {}
+    kinds: dict[int, str | None] = {}
+    left = at = looked = 0
+    while left < count and at < len(items):
+        window = items[at:at + count - left]
+        at += len(window)
+        wanted = [item["article_id"] for item in window if unlinked_statement(item)]
+        looked += len(wanted)
+        naming: dict[str, set[int]] = {}
+        for group in search_groups(prefix, wanted):
+            ids = set(group)
+            for pull, files in searched(f"{prefix} {' OR '.join(group)}", token):
+                if not (named := stated(pull) & ids):
+                    continue
+                if pull["number"] not in kinds:
+                    kinds[pull["number"]] = lean_pull(repository, pull["number"], files, token)
+                # A pull request that also edits annotations, as a graph pull request may, takes only the tasks its
+                # `Tasks:` lines name too.
+                if kinds[pull["number"]] == "annotations":
+                    named &= stated(pull, TASKS_LINE)
+                if kinds[pull["number"]]:
+                    for article in named:
+                        naming.setdefault(article, set()).add(pull["number"])
+        for item in window:
+            if unlinked_statement(item) and item["article_id"] in naming:
+                found[item["node_id"]] = sorted(naming[item["article_id"]])
+            else:
+                left += 1
+    return found, looked
+
+
 def load_graph(tasks: dict) -> list[dict]:
     """The nodes still to expand, from the site's graph-tasks.json, which has to come from the build that wrote
     *tasks*: with its commit, so that the pull requests merged since tasks.json's commit are those the graph misses."""
@@ -798,7 +1100,14 @@ def main(argv: list[str] | None = None) -> int:
 
     picked = [item for item in tasks["items"] if kept(item)]
     picked_free = [item for item in free if kept(item)]
-    chosen = picked_free[:args.count]
+    # The free statements, in the order they come, that wait for the graph to link their pages, as far as the first N
+    # free tasks; the counts leave them out. Without a token none are looked up.
+    try:
+        waiting, looked = unlinked(args.repo, picked_free, args.count, token) if token else ({}, 0)
+    except Failure as failure:
+        print(f"error: {shown(failure)}", file=sys.stderr)
+        return 1
+    chosen = [item for item in picked_free if item["node_id"] not in waiting][:args.count]
     graph_held = graph_taken(graph, pulls) if graph else {}
     graph_free = sorted((item for item in graph if item["node_id"] not in graph_held),
                         key=lambda item: -priority(item, priorities))
@@ -812,6 +1121,8 @@ def main(argv: list[str] | None = None) -> int:
             "taken": len(held), "free": len(free), "next": chosen,
             "priority": {item["node_id"]: priority(item, priorities) for item in chosen},
             "taken_by": [{"node_id": node_id, "pull_requests": numbers} for node_id, numbers in held.items()],
+            "waiting": {"looked_up": looked, "taken_by": [{"node_id": node_id, "pull_requests": numbers}
+                                                          for node_id, numbers in waiting.items()]},
         }
         if narrowed:
             report["selection"] = {
@@ -842,8 +1153,13 @@ def main(argv: list[str] | None = None) -> int:
         what = {"statement": "statements to write", "proof": "proofs"}.get(kind, "tasks")
         print(f"Selected the {what}{under}: {len(picked)} ready; pull requests take "
               f"{sum(item['node_id'] in held for item in picked)} of them, so {len(picked_free)} are free.")
+    if waiting:
+        print(f"Skipped {len(waiting)} of the {looked} free statements it looked up: a pull request merged into main "
+              "names each on its `Graph:` line, and tasks.json links no declaration to its page.")
     if not tasks.get("commit_date"):
         print("This task list records no commit date, so pull requests merged since it was computed are not read.")
+    if not token:
+        print("Without a token, the `Graph:` lines of merged pull requests are not read.")
     print(f"Priorities from {shown(source)}." if source is not None else
           "No priorities, so all tasks have the same priority.")
     for item in chosen:
