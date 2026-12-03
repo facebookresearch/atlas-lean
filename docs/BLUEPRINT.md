@@ -71,6 +71,38 @@ and by its reviewers ([REVIEWING.md](../REVIEWING.md#wiki-and-graph-prs)).
   included), states its result precisely enough that a reader knows exactly
   which statement is meant, and cites the source it follows. It is reviewed
   against that source as a linked page is reviewed against its declaration.
+- **Rest on settled sources.** A planned page cites sources that settle its
+  statement, a result or a definition: a statement is settled when settling
+  sources support each of its clauses; one source need not support them all.
+  Refereed work, however recent, and a published book, monograph or accepted
+  thesis settle what they prove or define. A curated reference such as the
+  Stacks Project, cited at a fixed version, settles what it proves or presents
+  as established; a survey or lecture notes, published or not, settles what it
+  presents as established; neither settles a statement whose only proof or
+  definition is in other unrefereed work. A specification cited at a fixed
+  version settles what it specifies. Other unrefereed work (a preprint,
+  report, draft, manuscript, submission under review, online answer, blog post
+  or talk), an open wiki such as Wikipedia or nLab, and a problem list such as
+  the Kourovka Notebook settle nothing, at any version, though a page may cite
+  them beside a settling source; no other source settles a statement either.
+  One exception: a page that states a conjecture or open question as such is
+  settled by the source that poses it, a problem list included; a page that
+  states its resolution needs a source that settles the resolution. Leave a
+  new planned page whose statement is not settled out of the pull request
+  until it is; the pull request that later adds it cites the settling sources.
+  Any clause whose mathematics a pull request adds or changes on a planned
+  page rests on a settling source; leave out any that none supports. This rule
+  does not sweep pages already on `main`: a clause whose mathematics a pull
+  request leaves as it is stays, even if its wording is fixed, and so does the
+  restatement that the pull request needs in order to hold a declaration back
+  (State what the declaration states) or to unlink a page whose declaration
+  was removed with no successor ([Maintaining
+  articles](#maintaining-articles)). Any other clause that the pull request
+  adds or changes on a page already on `main` rests on a settling source. A
+  reviewer may open a page-problem issue for an unsettled clause in either.
+  The rule covers statement pages with no Lean link, held pages included;
+  folder pages are outside it, and a card's folder page follows
+  [cards.md](cards.md).
 - **Leave no gaps.** A planned page writes its own `## Depends on` and
   `## Proof depends on`: nothing else records its prerequisites, and they
   count toward its readiness. It links a
@@ -640,8 +672,9 @@ places of modules that are gone; and it links a planned page that a merged
 pull request's `Graph:` line names to that pull request's one candidate for it,
 when it has exactly one. One batch is open at a time, made on a fresh
 `main` every one or two hours by whoever runs the batches. So `main`'s graph
-trails its Lean by about one batch, plus the batch's review and queue time;
-the site, built from `main` once a day, can trail `main` by up to a day more.
+trails its Lean by about one batch, plus the batch's review and queue time.
+The site builds from `main` every six hours, so a merge can wait about six
+hours for the next scheduled run, plus build and publication time.
 
 ```sh
 git fetch https://github.com/facebookresearch/atlas-lean.git main
@@ -649,10 +682,16 @@ git switch --detach FETCH_HEAD
 python3 scripts/graph_batch.py make --body ../batch.md
 ```
 
-`make` runs on a clean checkout, with Autoform installed as for the sync, and
-reads the merged pull requests' descriptions and GitHub's rendering of them
+`make` runs on a clean checkout, with Autoform and the site's Markdown installed
+as for the sync ([Local environment and tests](#local-environment-and-tests)),
+and reads the merged pull requests' descriptions and GitHub's rendering of them
 with `gh`, logged in (`--bodies FILE` gives them as JSON instead; a description
-given unrendered places or links nothing). Write the description outside the
+given unrendered places or links nothing). It also reads those of the ranges of
+the merged batches whose range reaches past its base, to count the pages they
+left for an editor (below) when its description needs to: a `--bodies` file
+lacking one of them makes `make` warn before the sync, and stop after its
+commit if the description does need that range; without the file, `gh`
+fetches them. Write the description outside the
 checkout, as above: a file left in it stops the next `make`. It starts from
 the commit the last batch brought the graph up to, which that batch's commit
 names in a `Graph-sync-through:` trailer (`python3 scripts/graph_batch.py
@@ -684,20 +723,33 @@ later one, which would skip Lean. Then it:
    and baseline with those links, withholding those pages: from a local commit
    that has `main`'s tree, with the links, but the base's Lean;
 5. commits all of it as one commit on top of `main`, with `Graph-sync-base:`
-   and `Graph-sync-through:` trailers, and checks that commit as `verify` does.
+   and `Graph-sync-through:` trailers, and a `Graph-sync-release:` trailer for
+   each release (below), and checks that commit as `verify` does.
 
 When the sync stops, nothing is committed. If it stops on something `main`
 already carries, such as a `held` marker that names a declaration a Lean pull
 request renamed, fix that on `main` first, in a graph pull request: every batch
-from here would stop the same way. If the check after the commit fails,
+from here would stop the same way. Nor is anything committed when a page the
+batch writes holds a math delimiter that does not pair, which would fail the
+site's build, and which the page did not have on `main`: `make` renders each
+page it adds or changes, as Autoform publishes it, with the site's Markdown
+(`mkdocs.yml`'s extensions), runs the site's own check for such a delimiter
+(`scripts/check_blueprint_site.py`) on it, and names each page, with the
+declaration whose docstring the page's text is, its file and its line. Fix that
+docstring on `main` first, in a Lean pull request, with no space just inside the
+`$` signs of a math span and a `$` that is no delimiter in code, and make the
+batch after it. `make` also warns of a math span there that opens or closes on a
+space, such as `$G = $`, which the site shows as typed though its check lets it
+pass; the fix is the same. If the check after the commit fails,
 `git reset --hard HEAD^` takes the commit away.
 
 A `Place:` line, one per module in a pull request's description, reads
 `Place: <module> -> <field>` or `Place: <module> -> <field> | <topic>`: the
 module as `scripts/taxonomy.json` keys it, a path without `.lean`, and a field
 or subfield of the taxonomy, such as `Algebra/rings-and-fields`. A topic is one
-line of at most 160 characters with none of ``<>[]{}|`@#\`` and no address
-(`://`). Without one, the module takes its docstring's `# ` heading, or else
+line of at most 160 characters with none of ``<>[]{}|`@#\``, no address
+(`://`) and no math the site would not show as such, as its folder pages show
+it. Without one, the module takes its docstring's `# ` heading, or else
 its name (its folder's, for a name such as `Basic`), as its topic's title,
 unless it takes declarations from a module placed in the same field, whose
 topic it then joins. A line counts only for a module that its pull request's
@@ -735,8 +787,8 @@ result, as its card says); none that records the kind `instance`, as an instance
 gets no page and so is never a candidate; none whose own `## Depends on` or
 `## Proof depends on` links any page, as the declaration's Lean must record the
 page's prerequisites ([Writing pages](#writing-pages), "Leave no gaps") and the
-batch cannot tell whether it does; none whose dependency sections Autoform
-cannot read, or that the batch cannot drop exactly as Autoform reads them, such
+batch cannot tell whether it does; none that Autoform cannot read, or whose
+dependency sections the batch cannot drop exactly as Autoform reads them, such
 as one under a heading in another case; none that its folder page does not list;
 none whose row holds more than its subject, its id, its kind, its counterparts
 and its seed (`seed`); and none when no row it can write credits the candidate,
@@ -759,15 +811,53 @@ many there are when it is too long, and `verify` on the batch prints them all.
 The editor links the page to the one that states it, in a graph pull request,
 and a batch made after that with `--base` set to the base of the batch that
 withheld them gives the others their pages, as the page is no longer planned.
-When the one candidate in the page's topic is gone or deprecated on `main` by
-then, as a later pull request in the batch renamed it, the batch links nothing
-either: it lists the page for an editor and withholds what the pull requests
-that took the candidate away added to its module, in the page's topic and of its
-sort, one of which may be what it became. Until the editor does, a later batch,
-which sees only the pull requests merged after its own base, may link the page
-to a later pull request's one candidate in its topic: the declarations withheld
-before then get their pages only from such a batch. If none of them states the
-page, a graph pull request runs
+
+When the editor splits such a page instead, keeping the declaration that states
+it and moving the rest to pages of their own, the split may need pages for some
+of the declarations the batch withholds for it, which its dependents link.
+`make --release AF@PR:STATING=DECL[,DECL...]` gives those pages while the page
+stays planned and left for an editor: `AF` is the page's article id, `PR` the
+open pull request that narrows the page and links it, `STATING` the declaration
+it links the page to, which stays withheld, and each `DECL` a declaration the
+batch withholds for the page that it gives a page all the same. A declaration
+whose name holds a comma or a space cannot be released. `make` refuses, before
+it writes anything, a release of a page it does not leave for an editor, or
+released twice, or whose row at the base is no planned page's (a page created
+after the base is released when the batch leaves it for an editor); of a
+declaration it does not withhold for the page, such as one renamed since; of
+`STATING` itself, or one it does not withhold for the page, or one that
+another release names too or releases, as a declaration has one page; of a
+declaration another page left for an editor withholds, unless it is released
+for that page too; of a page created after the base whose article id a file
+under `blueprint/links` holds at the base in any form, such as a row the batch
+cannot read; or naming a pull request that has merged already. The commit records each
+release in a `Graph-sync-release:` trailer, which `verify` reads to reproduce
+the batch, and the description lists each page under "Planned pages released
+for a split", with its pull request, the declaration it links the page to, the
+declarations released and those still withheld, or, past the bound, how many
+of each. The split pull request targets
+`main`, and is open and approved before the batch merges: `make` cannot see a
+review, and reminds the batch maker to confirm it. After the batch merges, each
+split pull request is refreshed with `main` merged in, and approved again at its
+new head before it is queued. The split edits the page's row, beside which the
+batch may write a new row, and git takes two such changes as one conflict:
+`make` and `verify` try that merge for each release, reading the links file as
+the sync does, and `make`'s warning and the description name each split whose
+refresh conflicts.
+
+When a candidate is gone or deprecated on `main` when the batch is made, as a
+later pull request in the batch renamed it, the batch also withholds what the pull requests
+that took it away added, in any module, of its sort, in the page's topic or in
+the topic of the declaration it replaced (where its module's pages go), wherever
+each goes after, one of which may be what it became, whatever else keeps the
+page from being linked. It follows the candidate through the pull requests that
+move it to another module, and what it became through later renames. When it was
+the page's one candidate in its topic, or, with none there, its one candidate,
+the batch links nothing either and lists the page for an editor. Until the
+editor does, a later batch, which sees only the pull requests merged after its
+own base, may link the page to a later pull request's one candidate in its
+topic: the declarations withheld before then get their pages only from such a
+batch. If none of them states the page, a graph pull request runs
 `python3 scripts/sync_wiki.py declarations --base <that base>` and keeps only
 what it writes for them. A run over the whole project, or from an older base,
 writes their pages too, with those of every other documented declaration that
@@ -783,24 +873,44 @@ PRs](../CONTRIBUTING.md#graph-prs)). `--body FILE` writes it: the placements,
 each with where it comes from; the placements dropped; the planned pages linked,
 each with its declaration, the kind the page recorded, the declaration's own and
 the pull request whose `Graph:` line names it ("linked `af_…` (kind `k`) to
-`Decl` (a Lean `kw`), from #N's `Graph:` line: `page`", then the targets of the
-dependency sections the page loses); the planned pages left for an editor, each
-with why, the pull requests that name it and the declarations given no page; the
-new modules left unplaced, and the changed ones that get no pages, in a folder
-with no subject; what `make` left for an editor (lines it could not follow,
-modules it could not place); the sync's own items for an editor, such as
-part-list lines its refresh replaced; the pages whose declaration's docstring
-changed while no pull request recorded its digest; and the other pages `Graph:`
-lines name, left as they are. GitHub takes a description of at most 65,536
-characters: while this one would pass 60,000, the list whose short form saves
-the most gives way to it, one list at a time, which says how many entries the
-list holds and that `verify` prints them all. The planned pages left for an
-editor give way last, once no other list can, and only to a line a page, with
-the pull requests that name it, the short names of its reason and how many
-declarations it withholds, whose names `verify` prints: that list is the only
-record of the declarations a batch withholds, so no page is left out of it. Push
-the commit to a branch of its own and open the pull request with that
-description.
+`Decl` (a Lean `kw`), from #N's `Graph:` line: `page`"); the planned pages left
+for an editor, each with why, the pull requests that name it and the
+declarations given no page; the new modules left unplaced, and the changed ones
+that get no pages, in a folder with no subject; what `make` left for an editor
+(lines it could not follow, modules it could not place); the sync's own items
+for an editor, such as part-list lines its refresh replaced; the folders it
+leaves with more articles directly in them than `autoform audit` allows
+(`overfull-container`: 24, or 120 for a `navigation: module` page and 64 for the
+roadmap's subject index, counted as Autoform counts them), those it takes past
+their limit and those past it already that it adds to, which an editor regroups
+in a graph pull request, as a batch is exactly what `make` writes; the pages
+whose declaration's docstring changed while no pull request recorded its digest;
+and the other pages `Graph:` lines name, left as they are. GitHub takes a
+description of at most 65,536 characters, and the tools that open the pull
+request may count bytes: while this one would hold 58,000 bytes or more in
+UTF-8, the
+list whose short form saves the most gives way to it, one list at a time, which
+says how many entries the list holds and that `verify` prints them all. Before
+any list loses an entry, the folders past Autoform's limit give way to a short
+line each, with how many articles each holds, its limit and how many it held
+before. The planned pages left for an editor give way last, once no other list
+can: first to a line a page, with the pull requests that name it, the short
+names of its reason and how many declarations the batch withholds for it, whose
+names `verify` prints; then, still too long, the pages that an earlier merged
+batch left the same way, for the same reason, withholding the same declarations
+and named only by pull requests that batch covered, are counted under that
+batch, while pages newly left, pages released for a split and pages whose
+reason changed keep their lines; and last, each page is given by its article id
+and the pull requests that name it, on a line for each kind of reason. That
+list is the only record of the declarations a batch withholds, so no page goes
+unaccounted for in it, and `verify` prints it in full. Once the description
+fits, the lists that gave way take back their longer forms, the last to give
+way first, as far as the bound allows. If the description still holds 58,000
+bytes or more once every list has given way as far as it can, `make` stops with an
+error: split the range, making the batch on a checkout of an earlier commit of `main`
+(`git reset --hard HEAD^` takes the commit away), and the rest in the next
+batch. Push the commit to a branch of its own and open the pull request with
+that description.
 
 `python3 scripts/graph_batch.py verify <commit>`, run from an up-to-date
 checkout of `main` (it refuses to run from the batch itself, whose checkout's
@@ -822,10 +932,17 @@ and exactly what `make` writes:
 
 From a newer `main`, it also checks that the batch still merges cleanly into
 it, placing each module once, and that the scoped check finds nothing the
-merge breaks, such as a second page for one declaration. Then it runs the sync
-as `make` does and prints the description it recomputes, every list in full;
-`--body FILE` writes the description as `make` writes it, its longest lists
-given as counts when it would be too long for GitHub.
+merge breaks, such as a second page for one declaration. Like `make`, it refuses
+a batch with a page that holds a math delimiter that does not pair, and warns of
+a math span that opens or closes on a space. Then it runs the sync as `make`
+does and prints the description it recomputes, every list in full, with the
+releases its `Graph-sync-release:` trailers state, each with the declaration
+the split links the page to; `--body FILE` writes the description as `make`
+writes it, its longest lists in short form when it would be too long for
+GitHub. When no form fits, `verify` says so and still passes, as the commit
+checks; with `--body` it writes nothing and fails, as `make` does. Likewise, a
+`--bodies` file that lacks an earlier batch's range leaves the description
+uncounted, with a note, unless `--body` asks for that description.
 
 The batch's reviewer runs `verify` on the exact head, from `main`:
 
@@ -838,7 +955,8 @@ python3 scripts/graph_batch.py verify <head commit>
 and reads what it prints, not the pull request's description, which whoever
 opens the pull request can edit: the placements and where each comes from, the
 placements dropped, the planned pages linked and those left for an editor, the
-notes, the sync's items for an editor and the pages to check. The pages are the
+pages released for a split, the notes, the sync's items for an editor and the
+pages to check. The pages are the
 sync's, made from docstrings that the Lean pull requests' reviews covered. For
 each page under "Pages to check", the reviewer compares the page with its
 declaration's new docstring, and opens a page-problem issue for one that no
@@ -853,7 +971,14 @@ the batch's base writes it (above), so that it is no candidate any more. A link
 to the declaration that states the page, whose page only needs restating to
 match it (dropping a hypothesis the declaration does without, say), is no reason
 to close the batch: open a page-problem issue for the page, as for a page to
-check.
+check. For each page released for a split, the reviewer checks that the
+declaration the release names as the one its split links the page to is the one
+that split pull request's diff links it to, and that the diff credits none of
+the declarations the release gives pages, as a split that writes their pages
+itself would (by the graph pull request route above, say): otherwise one
+declaration may be credited twice once the split merges. A release that does not
+match is a finding: close the batch, and make it again with the release
+corrected.
 
 A batch is never updated. When `verify`, run from an up-to-date `main`, fails,
 or when the merge queue removes the batch, close it and make the next one from
@@ -994,8 +1119,8 @@ receipt of that commit and with or without card data
 
 ## GitHub Actions and publication
 
-`Blueprint Pages` runs on `main` once a day at 03:17 UTC and on manual runs
-(**Actions → Blueprint Pages → Run workflow**), and builds the site on each. It
+`Blueprint Pages` builds the site from `main` at 03:17, 09:17, 15:17 and
+21:17 UTC and on manual runs (**Actions → Blueprint Pages → Run workflow**). It
 starts on every PR too, but its first job, `decide whether to build`, lets the
 build run only when the PR's merge commit changes, compared with its first
 parent, what builds and checks the site: the scripts its jobs run and their
@@ -1039,7 +1164,7 @@ and the document the tests read besides the graph's data and their own code.
 than a failure, CI's `check the graph` checks the graph as committed and, on
 every PR and merge group, the move ledger's integrity
 ([Move ledger](cards.md#move-ledger)), `Graph sync` checks every PR's
-declarations, and `main`'s daily build checks the whole wiki, its site and its
+declarations, and `main`'s scheduled build checks the whole wiki, its site and its
 cards as they stand, a failure there being fixed on `main`. The ledger step,
 `scripts/card_moves.py check --base` against the commit the merge commit or
 group was made from, is there because fragments, with distinct names, merge

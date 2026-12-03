@@ -9,8 +9,10 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import Mathlib.Algebra.Group.Nat.Defs
+public import Mathlib.Algebra.Order.Ring.Int
 public import Mathlib.Data.Int.Basic
 import Mathlib.RingTheory.Coprime.Basic
+import Mathlib.Data.Nat.GCD.Basic
 import Mathlib.Tactic.LinearCombination
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.NormNum
@@ -22,10 +24,18 @@ import Mathlib.Tactic.Positivity
 For a middle Farey fraction strictly between zero and one, the characteristic number satisfies
 the positive-sign congruence modulo the middle generalized Markov number.
 
+Farey triples are preserved by both mediant steps, and the vertices of the Farey tree are
+strictly ordered by cross multiplication. Each positive coprime numerator and denominator
+occurs in the middle at a unique path, recovered by subtracting the smaller coordinate from
+the larger. The triple condition uses absolute determinants, as in Definition 3.21.
+
 ## References
 
 * Yasuaki Gyoda and Shuhei Maruyama, *Uniqueness Theorem of Generalized Markov Numbers That
-  Are Prime Powers*, INTEGERS 26 (2026), Article A91, pp. 1–27, Sections 1.2, 2 and 4.
+  Are Prime Powers*, INTEGERS 26 (2026), Article A91, pp. 1–27, Sections 1.2, 2 and 4,
+  and Proposition 3.22 (p. 17). <https://math.colgate.edu/~integers/aa91/aa91.pdf#page=17>
+* Martin Aigner, *Markov’s Theorem and 100 Years of the Uniqueness Conjecture: A Mathematical
+  Journey from Irrational Numbers to Perfect Matchings*, Springer, Cham (2013), Section 3.2.
 -/
 
 namespace MetaMathlibExt
@@ -110,6 +120,21 @@ Are Prime Powers*, INTEGERS 26 (2026), Article A91, Section 2. -/
 public def genMarkovTree (k : ℕ) (w : List Bool) : ℕ × ℕ × ℕ :=
   wideGenMarkovTree k (false :: w)
 
+/-- **Root of the wide generalized Markov tree.** For any natural number $k$, the empty path
+in $\mathrm{WMT}(k)$ gives $(1,1,1)$. -/
+public theorem wideGenMarkovTree_nil (k : ℕ) : wideGenMarkovTree k [] = (1, 1, 1) := rfl
+
+/-- **Both first branches give the generalized Markov tree.** For every natural number $k$,
+first direction $d$ and continuation $w$, the vertex of $\mathrm{WMT}(k)$ at $d$ followed by $w$
+is the vertex of $MT(k)$ at $w$. -/
+public theorem wideGenMarkovTree_cons (k : ℕ) (d : Bool) (w : List Bool) :
+    wideGenMarkovTree k (d :: w) = genMarkovTree k w := by
+  cases d with
+  | false => rfl
+  | true =>
+    simp only [genMarkovTree, wideGenMarkovTree, List.foldl_cons, genMarkovVieta_true,
+      genMarkovVieta_false]
+
 /-- **Children in the wide generalized Markov tree are Vieta jumpings.** For every natural
 number $k$, every path $w$ and every direction $d$ (left or right), the vertex of the wide
 $k$-generalized Markov tree $\mathrm{WMT}(k)$ at the path $w$ followed by one step in direction
@@ -140,6 +165,25 @@ Are Prime Powers*, INTEGERS 26 (2026), Article A91, Section 2. -/
 public theorem genMarkovTree_zero_false : genMarkovTree 0 [false] = (1, 5, 2) := by
   decide
 
+/-- **One Farey tree step.** For a triple of pairs of natural numbers, take the left two
+pairs when the direction is false, and the right two when it is true. Return those pairs
+as endpoints, with their componentwise sum in the middle. -/
+public def fareyTreeStep (T : (ℕ × ℕ) × (ℕ × ℕ) × (ℕ × ℕ)) (d : Bool) :
+    (ℕ × ℕ) × (ℕ × ℕ) × (ℕ × ℕ) :=
+  match d, T with
+  | false, (x, y, _) => (x, (x.1 + y.1, x.2 + y.2), y)
+  | true, (_, y, z) => (y, (y.1 + z.1, y.2 + z.2), z)
+
+/- **Left Farey step.** A false direction keeps the left and middle pairs as endpoints
+and puts their componentwise sum in the middle. -/
+public theorem fareyTreeStep_false (x y z : ℕ × ℕ) :
+    fareyTreeStep (x, y, z) false = (x, (x.1 + y.1, x.2 + y.2), y) := rfl
+
+/- **Right Farey step.** A true direction keeps the middle and right pairs as endpoints
+and puts their componentwise sum in the middle. -/
+public theorem fareyTreeStep_true (x y z : ℕ × ℕ) :
+    fareyTreeStep (x, y, z) true = (y, (y.1 + z.1, y.2 + z.2), z) := rfl
+
 /-- **The Farey tree.** Write a fraction $n/d$, with $n$ and $d$ natural numbers, for the pair
 $(n, d)$, so that $1/0$ stands for $\infty$. The Farey tree $\mathrm{FT}$ is the infinite binary
 tree of triples of fractions with root $(0/1, 1/1, 1/0)$ in which a vertex $(a/b, c/d, e/f)$
@@ -150,9 +194,7 @@ from the root by making the moves of $w$ in order.
 Source: Y. Gyoda and S. Maruyama, *Uniqueness Theorem of Generalized Markov Numbers That
 Are Prime Powers*, INTEGERS 26 (2026), Article A91, Section 3.2. -/
 public def fareyTree (w : List Bool) : (ℕ × ℕ) × (ℕ × ℕ) × (ℕ × ℕ) :=
-  w.foldl (fun T d => match d, T with
-    | false, (x, y, _) => (x, (x.1 + y.1, x.2 + y.2), y)
-    | true, (_, y, z) => (y, (y.1 + z.1, y.2 + z.2), z)) ((0, 1), (1, 1), (1, 0))
+  w.foldl fareyTreeStep ((0, 1), (1, 1), (1, 0))
 
 /-- **Left child of the root of the Farey tree.** The left child of the root $(0/1, 1/1, 1/0)$
 of the Farey tree is $(0/1, 1/2, 1/1)$.
@@ -161,6 +203,224 @@ Source: Y. Gyoda and S. Maruyama, *Uniqueness Theorem of Generalized Markov Numb
 Are Prime Powers*, INTEGERS 26 (2026), Article A91, Section 4. -/
 public theorem fareyTree_false : fareyTree [false] = ((0, 1), (1, 2), (1, 1)) := by
   decide
+
+-- The empty-path equation exposes the root for computations with the tree.
+public theorem fareyTree_nil : fareyTree [] = ((0, 1), (1, 1), (1, 0)) := rfl
+
+/-- **Last-step recursion for the Farey tree.** Appending a left step to a path takes the
+mediant of its left and middle entries, and appending a right step takes the mediant of its
+middle and right entries. The two entries used to form the mediant become the endpoints. -/
+public theorem fareyTree_append_singleton (w : List Bool) (d : Bool) :
+    fareyTree (w ++ [d]) = fareyTreeStep (fareyTree w) d := by
+  simp only [fareyTree, List.foldl_append, List.foldl_cons, List.foldl_nil]
+
+/-- **Farey triples.** Write a pair $(a, b)$ of natural numbers as the fraction $a/b$, so that
+$1/0$ is allowed. Three such fractions $(a/b, c/d, e/f)$ form a Farey triple if
+$\gcd(a, b) = \gcd(c, d) = \gcd(e, f) = 1$ and
+$$|ad - bc| = |cf - de| = |eb - fa| = 1,$$
+where the differences are taken in $\mathbb{Z}$.
+
+Source: Y. Gyoda and S. Maruyama, *Uniqueness Theorem of Generalized Markov Numbers That
+Are Prime Powers*, INTEGERS 26 (2026), Article A91, Section 3.2. -/
+public def IsFareyTriple (x y z : ℕ × ℕ) : Prop :=
+  Nat.Coprime x.1 x.2 ∧ Nat.Coprime y.1 y.2 ∧ Nat.Coprime z.1 z.2 ∧
+    |(x.1 : ℤ) * y.2 - x.2 * y.1| = 1 ∧ |(y.1 : ℤ) * z.2 - y.2 * z.1| = 1 ∧
+    |(z.1 : ℤ) * x.2 - z.2 * x.1| = 1
+
+/-- **The triple $(0/1, 1/1, 1/0)$ is a Farey triple.** The fractions $0/1$, $1/1$ and $1/0$,
+given as the pairs of natural numbers $(0, 1)$, $(1, 1)$ and $(1, 0)$, form a Farey triple.
+
+This triple is the root of the Farey tree.
+
+Source: Y. Gyoda and S. Maruyama, *Uniqueness Theorem of Generalized Markov Numbers That
+Are Prime Powers*, INTEGERS 26 (2026), Article A91, Section 3.2. -/
+public theorem isFareyTriple_root : IsFareyTriple (0, 1) (1, 1) (1, 0) := by
+  unfold IsFareyTriple
+  decide
+
+private def fareyDet (x y : ℕ × ℕ) : ℤ := (x.1 : ℤ) * y.2 - x.2 * y.1
+
+private theorem fareyDet_neg_iff {x y : ℕ × ℕ} :
+    fareyDet x y < 0 ↔ x.1 * y.2 < y.1 * x.2 := by
+  rw [fareyDet, sub_neg, mul_comm (x.2 : ℤ)]
+  exact_mod_cast Iff.rfl
+
+private theorem fareyDet_swap (x y : ℕ × ℕ) : fareyDet y x = -fareyDet x y := by
+  unfold fareyDet
+  ring
+
+private theorem fareyDet_mediant (x y : ℕ × ℕ) :
+    fareyDet x (x + y) = fareyDet x y ∧ fareyDet (x + y) y = fareyDet x y := by
+  constructor <;> simp only [fareyDet, Prod.fst_add, Prod.snd_add, Nat.cast_add] <;> ring
+
+private theorem coprime_of_abs_fareyDet_eq_one {x y : ℕ × ℕ} (h : |fareyDet x y| = 1) :
+    Nat.Coprime x.1 x.2 := by
+  have hd : (↑(x.1.gcd x.2) : ℤ) ∣ fareyDet x y := by
+    exact dvd_sub (dvd_mul_of_dvd_left (by exact_mod_cast Nat.gcd_dvd_left x.1 x.2) _)
+      (dvd_mul_of_dvd_left (by exact_mod_cast Nat.gcd_dvd_right x.1 x.2) _)
+  have ha := Int.natAbs_dvd_natAbs.mpr hd
+  have h1 : (fareyDet x y).natAbs = 1 := by
+    apply Int.ofNat_inj.mp
+    simp only [Int.natCast_natAbs, h, Nat.cast_one]
+  rw [Int.natAbs_natCast, h1] at ha
+  exact Nat.dvd_one.mp ha
+
+/-- **Characterization by the three determinants.** Three pairs of natural numbers form a
+Farey triple exactly when all three cyclic determinants have absolute value one. No separate
+coprimality tests are needed. -/
+public theorem isFareyTriple_iff (x y z : ℕ × ℕ) :
+    IsFareyTriple x y z ↔
+      |(x.1 : ℤ) * y.2 - x.2 * y.1| = 1 ∧ |(y.1 : ℤ) * z.2 - y.2 * z.1| = 1 ∧
+      |(z.1 : ℤ) * x.2 - z.2 * x.1| = 1 := by
+  change IsFareyTriple x y z ↔ |fareyDet x y| = 1 ∧ |fareyDet y z| = 1 ∧ |fareyDet z x| = 1
+  constructor
+  · exact fun h => h.2.2.2
+  · rintro ⟨hxy, hyz, hzx⟩
+    exact ⟨coprime_of_abs_fareyDet_eq_one hxy, coprime_of_abs_fareyDet_eq_one hyz,
+      coprime_of_abs_fareyDet_eq_one hzx, hxy, hyz, hzx⟩
+
+private theorem isFareyTriple_mediant {x y : ℕ × ℕ} (h : |fareyDet x y| = 1) :
+    IsFareyTriple x (x + y) y := by
+  obtain ⟨hl, hr⟩ := fareyDet_mediant x y
+  have hswap : |fareyDet y x| = 1 := by rw [fareyDet_swap, abs_neg, h]
+  apply (isFareyTriple_iff ..).mpr
+  change |fareyDet x (x + y)| = 1 ∧ |fareyDet (x + y) y| = 1 ∧ |fareyDet y x| = 1
+  rw [hl, hr]
+  exact ⟨h, h, hswap⟩
+
+-- The middle entry is the mediant, and the endpoint determinant is oriented.
+private theorem fareyTree_mediant_det (w : List Bool) :
+    (fareyTree w).2.1 = (fareyTree w).1 + (fareyTree w).2.2 ∧
+      fareyDet (fareyTree w).1 (fareyTree w).2.2 = -1 := by
+  induction w using List.reverseRecOn with
+  | nil => rw [fareyTree_nil]; decide
+  | append_singleton w d ih =>
+    rw [fareyTree_append_singleton]
+    generalize fareyTree w = t at ih ⊢
+    obtain ⟨x, y, z⟩ := t
+    obtain ⟨hm, hd⟩ := ih
+    change y = x + z at hm
+    subst y
+    obtain ⟨hl, hr⟩ := fareyDet_mediant x z
+    cases d
+    · rw [fareyTreeStep_false]
+      exact ⟨rfl, hl.trans hd⟩
+    · rw [fareyTreeStep_true]
+      exact ⟨rfl, hr.trans hd⟩
+
+-- A path specifies the coefficients of the right and left endpoints, respectively.
+private def fareyPathPair : List Bool → ℕ × ℕ
+  | [] => (1, 1)
+  | false :: w => ((fareyPathPair w).1, (fareyPathPair w).1 + (fareyPathPair w).2)
+  | true :: w => ((fareyPathPair w).1 + (fareyPathPair w).2, (fareyPathPair w).2)
+
+private theorem fareyPathPair_pos (w : List Bool) :
+    0 < (fareyPathPair w).1 ∧ 0 < (fareyPathPair w).2 := by
+  induction w with
+  | nil => decide
+  | cons d w ih =>
+    cases d <;> simp only [fareyPathPair] <;> omega
+
+private theorem fareyTree_middle_eq_fareyPathPair (w : List Bool) :
+    (fareyTree w).2.1 = fareyPathPair w := by
+  -- Run the same path between arbitrary endpoints, with their mediant in the middle.
+  suffices h : ∀ (x z : ℕ × ℕ),
+      (w.foldl fareyTreeStep (x, x + z, z)).2.1 =
+        ((fareyPathPair w).2 • x + (fareyPathPair w).1 • z) by
+    change (w.foldl fareyTreeStep ((0, 1), (0, 1) + (1, 0), (1, 0))).2.1 = _
+    rw [h (0, 1) (1, 0)]
+    ext <;> simp
+  induction w with
+  | nil => intro x z; simp [fareyPathPair]
+  | cons d w ih =>
+    intro x z
+    cases d
+    · rw [List.foldl_cons]
+      change (w.foldl fareyTreeStep (x, x + (x + z), x + z)).2.1 = _
+      rw [ih x (x + z)]
+      simp [fareyPathPair, smul_add, add_smul, add_assoc, add_comm, add_left_comm]
+    · rw [List.foldl_cons]
+      change (w.foldl fareyTreeStep (x + z, x + z + z, z)).2.1 = _
+      rw [ih (x + z) z]
+      simp [fareyPathPair, smul_add, add_smul, add_comm, add_left_comm]
+
+-- A nonempty path is forced into its first branch by the strict coordinate inequality.
+private theorem existsUnique_fareyPathPair_step (d : Bool) {a b : ℕ} (ha : 0 < a) (hb : 0 < b)
+    (h : ∃! w, fareyPathPair w = (a, b)) :
+    ∃! w, fareyPathPair w = if d then (a + b, b) else (a, a + b) := by
+  obtain ⟨w, hw, hu⟩ := h
+  refine ⟨d :: w, by cases d <;> simp [fareyPathPair, hw], ?_⟩
+  intro v hv
+  cases v with
+  | nil => cases d <;> simp [fareyPathPair] at hv <;> omega
+  | cons e v =>
+    have hp := fareyPathPair_pos v
+    have hd : e = d := by
+      cases d <;> cases e <;> simp [fareyPathPair] at hv ⊢ <;> omega
+    subst e
+    have he : fareyPathPair v = (a, b) := by
+      apply Prod.ext <;> cases d <;> simp [fareyPathPair] at hv <;> omega
+    exact congrArg (d :: ·) (hu v he)
+
+private theorem existsUnique_fareyPathPair (a b : ℕ) (ha : 0 < a) (hb : 0 < b)
+    (hc : a.Coprime b) : ∃! w, fareyPathPair w = (a, b) := by
+  induction hn : a + b using Nat.strong_induction_on generalizing a b with
+  | ind n ih =>
+    rcases lt_trichotomy a b with hab | rfl | hba
+    · have hp : 0 < b - a := by omega
+      have h := ih (a + (b - a)) (by omega) a (b - a) ha hp
+        ((Nat.coprime_sub_self_right hab.le).mpr hc) rfl
+      simpa [Nat.add_sub_of_le hab.le] using existsUnique_fareyPathPair_step false ha hp h
+    · have ha1 : a = 1 := by simpa [Nat.Coprime] using hc
+      subst a
+      refine ⟨[], rfl, ?_⟩
+      intro v hv
+      cases v with
+      | nil => rfl
+      | cons d v =>
+        have hp := fareyPathPair_pos v
+        cases d <;> simp only [fareyPathPair, Prod.mk.injEq] at hv <;> omega
+    · have hp : 0 < a - b := by omega
+      have h := ih ((a - b) + b) (by omega) (a - b) b hp hb
+        ((Nat.coprime_sub_self_left hba.le).mpr hc) rfl
+      simpa [Nat.sub_add_cancel hba.le] using existsUnique_fareyPathPair_step true hp hb h
+
+/-- **Basic properties of the Farey tree.** Write a fraction $a/b$, with $a$ and $b$ natural
+numbers, for the pair $(a, b)$, so that $1/0$ stands for $\infty$, and compare fractions by
+cross multiplication: $a/b < c/d$ means $ad < cb$. (1) If $(a/b, c/d, e/f)$ is a Farey triple,
+then so are $(a/b, (a+c)/(b+d), c/d)$ and $(c/d, (c+e)/(d+f), e/f)$; and the vertex of the
+Farey tree reached along every path is a Farey triple. (2) For all coprime positive natural
+numbers $a$ and $b$ there is exactly one path along which the vertex of the Farey tree has
+second entry $a/b$. (3) Every vertex $(a/b, c/d, e/f)$ of the Farey tree satisfies
+$a/b < c/d < e/f$.
+
+Source: Y. Gyoda and S. Maruyama, *Uniqueness Theorem of Generalized Markov Numbers That
+Are Prime Powers*, INTEGERS 26 (2026), Article A91, Proposition 3.22 (citing Aigner,
+Section 3.2). -/
+public theorem fareyTree_properties :
+    (∀ x y z, IsFareyTriple x y z →
+      IsFareyTriple x (x.1 + y.1, x.2 + y.2) y ∧ IsFareyTriple y (y.1 + z.1, y.2 + z.2) z) ∧
+    (∀ w, IsFareyTriple (fareyTree w).1 (fareyTree w).2.1 (fareyTree w).2.2) ∧
+    (∀ a b : ℕ, 0 < a → 0 < b → Nat.Coprime a b → ∃! w, (fareyTree w).2.1 = (a, b)) ∧
+    ∀ w, (fareyTree w).1.1 * (fareyTree w).2.1.2 < (fareyTree w).2.1.1 * (fareyTree w).1.2 ∧
+      (fareyTree w).2.1.1 * (fareyTree w).2.2.2 < (fareyTree w).2.2.1 * (fareyTree w).2.1.2 := by
+  refine ⟨?_, ?_, ?_, ?_⟩
+  · intro x y z h
+    obtain ⟨hxy, hyz, _⟩ := (isFareyTriple_iff ..).mp h
+    exact ⟨isFareyTriple_mediant hxy, isFareyTriple_mediant hyz⟩
+  · intro w
+    obtain ⟨hm, hd⟩ := fareyTree_mediant_det w
+    rw [hm]
+    exact isFareyTriple_mediant (by rw [hd, abs_neg, abs_one])
+  · intro a b ha hb hc
+    simpa only [fareyTree_middle_eq_fareyPathPair] using existsUnique_fareyPathPair a b ha hb hc
+  · intro w
+    obtain ⟨hm, hd⟩ := fareyTree_mediant_det w
+    obtain ⟨hl, hr⟩ := fareyDet_mediant (fareyTree w).1 (fareyTree w).2.2
+    rw [hm]
+    rw [hd] at hl hr
+    exact ⟨fareyDet_neg_iff.mp (hl.trans_lt (by decide)),
+      fareyDet_neg_iff.mp (hr.trans_lt (by decide))⟩
 
 /-- **Characteristic number.** For natural numbers $m_r$, $m_t$, $m_s$, a natural number $x$ is
 a characteristic number of $(m_r, m_t, m_s)$ when $0 < x < m_t/2$ and
