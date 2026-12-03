@@ -11,6 +11,8 @@ Causal identification, interference, semiparametric estimation, survival censori
 - [Distributed multi-site inference](distributed-multi-site-inference/README.md)
 - [Doubly robust estimation](doubly-robust-estimation/README.md)
 - [Testing the Markov property in multi-state models](testing-the-markov-property-in-multi-state-models/README.md)
+- [Counterfactual diagnosis](counterfactual-diagnosis/README.md)
+- [Excess relative risk under shared dosimetry error](excess-relative-risk-under-shared-dosimetry-error/README.md)
 
 ## Further mathematical reading
 

@@ -164,7 +164,7 @@ These 100 publications are ordered by year. A link to a mathematical article ide
 
 - [Open Population Maximum Likelihood Spatial Capture-Recapture](<https://doi.org/10.1111/biom.13078>). *Biometrics*.
 - [Fast evaluation of study designs for spatially explicit capture–recapture](<https://doi.org/10.1111/2041-210x.13239>). *Methods in Ecology and Evolution*.
-- [Unbiased Estimation of Linkage Disequilibrium from Unphased Data](<https://doi.org/10.1093/molbev/msz265>). *Molecular Biology and Evolution*.
+- [Unbiased Estimation of Linkage Disequilibrium from Unphased Data](<https://doi.org/10.1093/molbev/msz265>). *Molecular Biology and Evolution*. Cited on the roadmap: [Unbiased squared LD from unphased genotypes](unbiased-squared-linkage-disequilibrium-from-unphased-genotypes.md).
 
 ### 2020
 

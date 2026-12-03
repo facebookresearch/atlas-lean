@@ -7,3 +7,6 @@ Non-local partial differential equations for a population density $n(t,x,y)$ str
 - [Plasmid-load structured populations](plasmid-load-structured-populations/README.md)
 - [Plasticity-structured cell population model](plasticity-structured-cell-population-model/README.md)
 - [Self-renewal-structured clonal selection](self-renewal-structured-clonal-selection/README.md)
+- [Competing phenotype-structured populations](competing-phenotype-structured-populations/README.md)
+- [Motility and resistance evolution in antibiotic gradients](motility-and-resistance-evolution-in-antibiotic-gradients/README.md)
+- [Parametrically heterogeneous population models](parametrically-heterogeneous-population-models/README.md)

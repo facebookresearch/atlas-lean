@@ -12,8 +12,10 @@ import Batteries.Util.ProofWanted
 public import Mathlib.Data.Nat.Prime.Defs
 public import Mathlib.RingTheory.Coprime.Basic
 public import MathlibExt.Combinatorics.Additive.MPTQSets
+public import MathlibExt.Combinatorics.Additive.MPTQSetsCardFive
 public import MathlibExt.Combinatorics.Additive.MPTQSetsOneNegative
 public import MathlibExt.Combinatorics.Additive.MPTQSetsSmall
+public import MathlibExt.Combinatorics.Additive.MPTQSetsTwoNegative
 public import WantedExt.Combinatorics.Additive.UnionTwoAPNotMSTDWanted
 
 /-!
@@ -58,24 +60,6 @@ Source: Anupriya Shetty and B. R. Shankar, *On The Minimum Cardinality of MPTQ S
 INTEGERS 24 (2024), Article A96, Theorem 2 (`integers-2024-A96-thm-2`). -/
 public theorem_wanted eight_le_card_of_isMPTQSet_of_pos {A : Finset ℝ} (hA : IsMPTQSet A)
     (hpos : ∀ a ∈ A, 0 < a) : 8 ≤ A.card
-
-/-- **Five-element sets with two negative elements are not MPTQ sets.** If $A$ is a set of five
-real numbers exactly two of which are negative, then $A$ is not an MPTQ set.
-
-The source assumes the elements are nonzero; this is not needed, since a set containing $0$ is
-never an MPTQ set.
-
-Source: Anupriya Shetty and B. R. Shankar, *On The Minimum Cardinality of MPTQ Sets*,
-INTEGERS 24 (2024), Article A96, Lemma 5 (`integers-2024-A96-lem-5`). -/
-public theorem_wanted not_isMPTQSet_of_card_five_two_neg {A : Finset ℝ} (hcard : A.card = 5)
-    (hneg : (A.filter (· < 0)).card = 2) : ¬ IsMPTQSet A
-
-/-- **No MPTQ set has five elements.** No set of five real numbers is an MPTQ set.
-
-Source: Anupriya Shetty and B. R. Shankar, *On The Minimum Cardinality of MPTQ Sets*,
-INTEGERS 24 (2024), Article A96, Theorem 3 (`integers-2024-A96-thm-3`). -/
-public theorem_wanted not_isMPTQSet_of_card_eq_five {A : Finset ℝ} (hcard : A.card = 5) :
-    ¬ IsMPTQSet A
 
 end
 

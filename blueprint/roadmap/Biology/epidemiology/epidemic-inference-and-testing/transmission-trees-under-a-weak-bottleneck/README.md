@@ -4,3 +4,4 @@ Reconstruction of who-infected-whom from a timed pathogen phylogeny when a singl
 
 - [Complexity of direct transmission inference](complexity-of-direct-transmission-inference.md)
 - [Consensus transmission tree under the weighted parent–child distance](consensus-transmission-tree-under-the-weighted-parent-child-distance.md)
+- [One-to-one transmission experiments](one-to-one-transmission-experiments/README.md)

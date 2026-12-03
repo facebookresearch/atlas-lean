@@ -36,4 +36,4 @@ algorithms are in the subfolders [Deterministic case](deterministic/README.md) a
   in Neural Information Processing Systems 24 (NeurIPS 2011).
 - R. Munos, *From Bandits to Monte-Carlo Tree Search: The Optimistic Principle Applied to Optimization and Planning*,
   Foundations and Trends in Machine Learning 7(1), 2014, 1–129 (HAL hal-00747575v5,
-  <https://hal.science/hal-00747575v5>), Chapters 3 and 4.
+  [From Bandits to Monte-Carlo Tree Search: The Optimistic Principle Applied to Optimization and Planning](https://hal.science/hal-00747575v5)), Chapters 3 and 4.
