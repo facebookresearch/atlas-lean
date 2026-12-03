@@ -190,10 +190,9 @@ noncomputable def healthyFactor (q₁ : ℝ) (r : ReadPair) (θh : ℝ) (β : St
   readFactor r.mapProb (θh * r.sampProb) r.varLik (strandLikelihood q₁ r.strand β) r.refLik
     r.otherLik
 
-/-- The likelihood `P(Z^t_j | θh, θc, β)` of a tumour read pair at purity `α`: its read factor with
-variant-carrying probability `ρ = θt τ = (α θc + (1 - α) θh) τ` (Eqs. 8, 15) and strand likelihood
-`s(β)` from Eq. (34), that is, the purity mixture
-`α [mapped part at θc] + (1 - α) [mapped part at θh]` of the healthy-read formula. -/
+/-- The likelihood `P(Z^t_j | θh, θc, β)` of a tumour read pair at purity `α`: its read factor
+`π (ρ p s(β) + (1 - ρ) a / 3) + (1 - π) o / 3` with variant-carrying probability
+`ρ = θt τ = (α θc + (1 - α) θh) τ` (Eqs. 8, 15) and strand likelihood `s(β)` from Eq. (34). -/
 noncomputable def tumourFactor (q₁ α : ℝ) (r : ReadPair) (θh θc : ℝ) (β : StrandBias) : ℝ :=
   readFactor r.mapProb ((α * θc + (1 - α) * θh) * r.sampProb) r.varLik
     (strandLikelihood q₁ r.strand β) r.refLik r.otherLik
@@ -225,21 +224,29 @@ marginalization. -/
 theorem card_latentConfig (k l : ℕ) : Fintype.card (LatentConfig k l) = 4 ^ (k + l) := by
   simp [Fintype.card_prod, pow_add]
 
-/-- The joint likelihood `P(Z, ω, ξ | θ, β)` of one healthy read pair and its latent pair. -/
+/-- The joint likelihood `P(Z^h_i | ω, ξ, β) P(ω, ξ)` of one healthy read pair and its latent pair
+`c = (ω, ξ)`: `emission p s(β) a o ω ξ * latentProb π ρ ω ξ` with `ρ = θh τ`, that is,
+`p s(β) π ρ` at `(ω, ξ) = (1, 1)`, `(a / 3) π (1 - ρ)` at `(1, 0)`, `(o / 3) (1 - π) ρ` at `(0, 1)`
+and `(o / 3) (1 - π) (1 - ρ)` at `(0, 0)`. -/
 noncomputable def healthyJoint (q₁ : ℝ) (r : ReadPair) (θh : ℝ) (β : StrandBias)
     (c : Bool × Bool) : ℝ :=
   emission r.varLik (strandLikelihood q₁ r.strand β) r.refLik r.otherLik c.1 c.2 *
     latentProb r.mapProb (θh * r.sampProb) c.1 c.2
 
-/-- The joint likelihood `P(Z, ω, ξ | θ, β)` of one tumour read pair and its latent pair. -/
+/-- The joint likelihood `P(Z^t_j | ω, ξ, β) P(ω, ξ)` of one tumour read pair and its latent pair
+`c = (ω, ξ)`: `emission p s(β) a o ω ξ * latentProb π ρ ω ξ` with `ρ = (α θc + (1 - α) θh) τ`,
+that is, `p s(β) π ρ` at `(ω, ξ) = (1, 1)`, `(a / 3) π (1 - ρ)` at `(1, 0)`, `(o / 3) (1 - π) ρ`
+at `(0, 1)` and `(o / 3) (1 - π) (1 - ρ)` at `(0, 0)`. -/
 noncomputable def tumourJoint (q₁ α : ℝ) (r : ReadPair) (θh θc : ℝ) (β : StrandBias)
     (c : Bool × Bool) : ℝ :=
   emission r.varLik (strandLikelihood q₁ r.strand β) r.refLik r.otherLik c.1 c.2 *
     latentProb r.mapProb ((α * θc + (1 - α) * θh) * r.sampProb) c.1 c.2
 
-/-- The marginal likelihood of the data obtained by summing the joint likelihood of all read pairs
-and their latent pairs, which are conditionally independent given `(θh, θc, β)`, over all
-`4 ^ (k + l)` latent configurations. -/
+/-- The sum over all latent configurations `c = (c^h, c^t) : LatentConfig k l` (there are
+`4 ^ (k + l)`, `card_latentConfig`) of the product of the per-read joint likelihoods,
+`∑_c (∏ᵢ healthyJoint q₁ (Z^h_i) θh β (c^h_i)) (∏ⱼ tumourJoint q₁ α (Z^t_j) θh θc β (c^t_j))`:
+the marginal likelihood of the data when the read pairs and their latent pairs are conditionally
+independent given `(θh, θc, β)`. -/
 noncomputable def latentSumLikelihood (q₁ α : ℝ) (hs : Fin k → ReadPair) (ts : Fin l → ReadPair)
     (θh θc : ℝ) (β : StrandBias) : ℝ :=
   ∑ c : LatentConfig k l,
@@ -559,10 +566,13 @@ and `l` tumour read pairs (`ReadPair`), strand-overlap probability `q₁`, purit
    `θh ∈ [0, 1]`, positive healthy-sample likelihood, nonempty `I`, and a tumour read pair with
    `π > 0`, `τ > 0`, `p s(β) ≠ a / 3`), `log L` is strictly concave in `θc` on the interval `I`,
    `L` is log-concave on `[0, 1]`, and `L` has a unique maximizer `θ̂c ∈ [0, 1]`;
-4. (FDR control) for posterior probabilities `p i = μ {i ∉ H0}` of `m` calls sorted by `p`
-   decreasing and `γ ≥ 0`, the expected FDR of a call set `C` is `(1 / |C|) ∑_{i ∈ C} (1 - p i)`,
-   and the longest prefix with running mean at most `γ` is a largest call set with expected FDR at
-   most `γ`.
+4. (FDR control) for every probability measure `μ` (the posterior law) on a measurable space `Ω`
+   and every `H0 : Ω → Finset (Fin m)` (the set of calls among `m` calls that are not somatic
+   tumour variants) such that each event `{i ∈ H0}` is measurable, with `p i = μ {i ∉ H0}`: the
+   posterior expectation of the false discovery proportion of every call set `C` is
+   `FDR(C) = (1 / |C|) ∑_{i ∈ C} (1 - p i)`, with `FDR(∅) = 0`; and if moreover the calls are
+   sorted by `p` decreasing and `γ ≥ 0`, the longest prefix whose running mean of `1 - p i` is at
+   most `γ` has `FDR ≤ γ`, and every call set with `FDR ≤ γ` has at most as many calls.
 
 Source: Köster et al., Genome Biology 21 (2020), 98, "Foundation of the approach" (Eq. 1,
 Theorem 1, Theorem 2, "False discovery rate control") and Methods ("Statements", Theorem 3,
