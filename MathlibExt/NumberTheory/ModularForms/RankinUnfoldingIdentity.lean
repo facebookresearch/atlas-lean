@@ -13,7 +13,7 @@ public import MathlibExt.NumberTheory.ModularForms.UpperHalfPlaneStripMeasure
 public import MathlibExt.NumberTheory.ModularForms.EisensteinSeriesGamma0Unfolding
 
 /-!
-# Rankin's unfolding identity on `Γ₀(N)`
+# Rankin's unfolding identity on `Γ₁(N)`
 
 For cusp forms `f = ∑ a_n qⁿ` and `g = ∑ b_n qⁿ` of weight `k` on `Γ₀(N)` and `Re s > 1`,
 `∫_D f ḡ y^k E_N(z, s) dμ = (4π)^{-(s+k-1)} Γ(s+k-1) ∑ a_n b̄_n n^{-(s+k-1)}`
