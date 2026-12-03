@@ -42,7 +42,7 @@ example : exampleCosts.edgeCost s(0, 1) = 2 ∧ exampleCosts.edgeCost s(3, 1) = 
 example (x : Fin 4) : exampleCosts.edgeCost s(x, x) = 0 := by
   rw [Costs.edgeCost_mk, exampleCosts.weight_self]
 
-example (x y z : Fin 4) :
+private theorem exampleTriangle (x y z : Fin 4) :
     exampleCosts.weight x z ≤ exampleCosts.weight x y + exampleCosts.weight y z := by
   fin_cases x <;> fin_cases y <;> fin_cases z <;> norm_num [exampleCosts]
 
@@ -165,5 +165,36 @@ example : ¬exampleCosts.IsMinimumSteinerTree terminals (starGraph rootTerminal)
   have hcost := h.2.2 ambient (starGraph hub) (Finset.subset_univ _) (isTree_starGraph _)
   rw [terminalGraphCost (isTree_starGraph _), hubGraphCost] at hcost
   norm_num at hcost
+
+-- The public guarantee applies to the nonterminal hub tree, without a minimality premise.
+example (T : SimpleGraph terminals)
+    (hT : IsMinimumSpanningTree (exampleCosts.completeEdgeWeight terminals) T) :
+    exampleCosts.graphCost T ≤ 6 := by
+  have h := (exampleCosts.terminalMST_two_approx terminals ⟨0, by decide⟩ exampleTriangle).2.2
+    T hT ambient (starGraph hub) (Finset.subset_univ _) (isTree_starGraph _)
+  rw [hubGraphCost] at h
+  norm_num at h ⊢
+  exact h
+
+private def zeroCosts : Costs (Fin 2) where
+  weight _ _ := 0
+  symmetric _ _ := rfl
+  weight_self _ := rfl
+
+-- A singleton terminal set is allowed, and distinct vertices may have zero distance.
+example : ∃ (T : SimpleGraph ({0} : Finset (Fin 2))) (S : Finset (Fin 2)) (U : SimpleGraph S),
+    IsMinimumSpanningTree (zeroCosts.completeEdgeWeight {0}) T ∧
+      zeroCosts.IsMinimumSteinerTree {0} U ∧ zeroCosts.graphCost T = 0 := by
+  classical
+  obtain ⟨⟨T, hT⟩, ⟨S, U, hU⟩, hbound⟩ :=
+    zeroCosts.terminalMST_two_approx {0} (Finset.singleton_nonempty _) (by simp [zeroCosts])
+  have hzero : zeroCosts.graphCost U = 0 := by
+    unfold Costs.graphCost
+    apply Finset.sum_eq_zero
+    intro e _
+    induction e using Sym2.inductionOn with
+    | _ x y => rfl
+  refine ⟨T, S, U, hT, hU, le_antisymm ?_ zero_le⟩
+  simpa [hzero] using hbound T hT S U hU.1 hU.2.1
 
 end Cslib.Algorithms.Lean.Approximation.TerminalSteinerMST
