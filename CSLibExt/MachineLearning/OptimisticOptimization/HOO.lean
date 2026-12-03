@@ -175,10 +175,11 @@ theorem isDesc_root (b : Node 2) : IsDesc Node.root b := by
 variable {n : ℕ}
 
 /-- **Number of plays below a node.** Let `(H_t, I_t)`, `t ≥ 1`, be a sequence of nodes `(h, i)`,
-`h ≥ 0` and `1 ≤ i ≤ 2 ^ h`, of the infinite binary tree of a tree of coverings
-(`TreeOfCoverings`), the nodes played in the rounds `t = 1, 2, …`. For a node `(h, i)` and `n ≥ 0`,
-the number of plays below `(h, i)` up to round `n`, `T_{h,i}(n)`, is the number of rounds `t` with
-`1 ≤ t ≤ n` whose node `(H_t, I_t)` is a descendant of `(h, i)` (`TreeOfCoverings.IsDescendant`).
+`h ≥ 0` and `1 ≤ i ≤ 2 ^ h`, of the infinite binary tree, whose nodes are those of every tree of
+coverings (`TreeOfCoverings`), the nodes played in the rounds `t = 1, 2, …`. For a node `(h, i)` and
+`n ≥ 0`, the number of plays below `(h, i)` up to round `n`, `T_{h,i}(n)`, is the number of rounds
+`t` with `1 ≤ t ≤ n` whose node `(H_t, I_t)` is a descendant of `(h, i)`
+(`TreeOfCoverings.IsDescendant`).
 
 In Lean, `count ns a` reads the nodes of the rounds `1, …, n`, the only ones `T_{h,i}(n)` depends
 on, as `ns : Fin n → Node 2`. Rounds and indices are counted from `0`: `ns t` is the node
@@ -187,36 +188,38 @@ def count (ns : Fin n → Node 2) (a : Node 2) : ℕ :=
   (univ.filter fun t ↦ IsDesc a (ns t)).card
 
 /-- **Average reward below a node.** Let `(H_t, I_t)`, `t ≥ 1`, be a sequence of nodes `(h, i)`,
-`h ≥ 0` and `1 ≤ i ≤ 2 ^ h`, of the infinite binary tree of a tree of coverings
-(`TreeOfCoverings`), and `Y_t ∈ [0, 1]`, `t ≥ 1`, a sequence of rewards. For a node `(h, i)` and
-`n ≥ 0` such that the number of plays below `(h, i)` up to round `n` (`count`) satisfies
+`h ≥ 0` and `1 ≤ i ≤ 2 ^ h`, of the infinite binary tree, whose nodes are those of every tree of
+coverings (`TreeOfCoverings`), and `Y_t ∈ ℝ`, `t ≥ 1`, a sequence of rewards. For a node `(h, i)`
+and `n ≥ 0` such that the number of plays below `(h, i)` up to round `n` (`count`) satisfies
 `T_{h,i}(n) ≥ 1`, the average reward below `(h, i)` up to round `n` is
-`μ̂_{h,i}(n) = (1 / T_{h,i}(n)) ∑_{t ∈ R} Y_t`, where `R` is the set of rounds `t` with
-`1 ≤ t ≤ n` whose node `(H_t, I_t)` is a descendant of `(h, i)` (`TreeOfCoverings.IsDescendant`);
-it is not defined when `T_{h,i}(n) = 0`.
+`μ̂_{h,i}(n) = (1 / T_{h,i}(n)) ∑_{t ∈ R} Y_t`, where `R` is the set of rounds `t` with `1 ≤ t ≤ n`
+whose node `(H_t, I_t)` is a descendant of `(h, i)` (`TreeOfCoverings.IsDescendant`). When
+`T_{h,i}(n) = 0`, the same formula, with an empty sum and the convention `x / 0 = 0`, gives
+`μ̂_{h,i}(n) = 0`.
 
-In Lean, `mean ns ys a` reads the nodes and the rewards of the rounds `1, …, n` as
-`ns : Fin n → Node 2` and `ys : Fin n → ℝ`, takes any real rewards, and is `0` when
-`T_{h,i}(n) = 0` (a division by zero), a value no statement uses. Rounds and indices are counted
-from `0`: `ns t` and `ys t` are `(H_{t+1}, I_{t+1})` and `Y_{t+1}`, and the source's node
-`(h, i)` is the node `(h, i - 1)` of `Node 2`. -/
+The U-value (`uValue`) never uses the value `0` at `T_{h,i}(n) = 0`, where the source leaves
+`μ̂_{h,i}(n)` undefined. The source takes the rewards in `[0, 1]`, a special case. In Lean,
+`mean ns ys a` reads the nodes and the rewards of the rounds `1, …, n` as `ns : Fin n → Node 2` and
+`ys : Fin n → ℝ`. Rounds and indices are counted from `0`: `ns t` and `ys t` are
+`(H_{t+1}, I_{t+1})` and `Y_{t+1}`, and the source's node `(h, i)` is the node `(h, i - 1)` of
+`Node 2`. -/
 noncomputable def mean (ns : Fin n → Node 2) (ys : Fin n → ℝ) (a : Node 2) : ℝ :=
   (∑ t ∈ univ.filter fun t ↦ IsDesc a (ns t), ys t) / count ns a
 
-/-- **U-value of a node.** Let `ν₁ > 0` and `0 < ρ < 1`, let `(H_t, I_t)`, `t ≥ 1`, be a sequence of
-nodes `(h, i)`, `h ≥ 0` and `1 ≤ i ≤ 2 ^ h`, of the infinite binary tree of a tree of coverings
-(`TreeOfCoverings`), and `Y_t ∈ [0, 1]`, `t ≥ 1`, a sequence of rewards, with the numbers of plays
-`T_{h,i}(n)` (`count`) and the average rewards `μ̂_{h,i}(n)` (`mean`) below the nodes. The U-value
-of a node `(h, i)` at the end of round `n ≥ 0` is the element of `ℝ ∪ {+∞}`
-`U_{h,i}(n) = μ̂_{h,i}(n) + (2 log n / T_{h,i}(n)) ^ (1/2) + ν₁ ρ ^ h` if `T_{h,i}(n) ≥ 1`, and
-`U_{h,i}(n) = +∞` otherwise, where `log` is the natural logarithm, which is defined at `n` as
-`T_{h,i}(n) ≥ 1` forces `n ≥ 1`, and the power `1/2` and `ρ ^ h` are real powers.
+/-- **U-value of a node.** Let `ν₁` and `ρ` be real numbers, let `(H_t, I_t)`, `t ≥ 1`, be a
+sequence of nodes `(h, i)`, `h ≥ 0` and `1 ≤ i ≤ 2 ^ h`, of the infinite binary tree, whose nodes
+are those of every tree of coverings (`TreeOfCoverings`), and `Y_t ∈ ℝ`, `t ≥ 1`, a sequence of
+rewards, with the numbers of plays `T_{h,i}(n)` (`count`) and the average rewards `μ̂_{h,i}(n)`
+(`mean`) below the nodes. The U-value of a node `(h, i)` at the end of round `n ≥ 0` is the element
+of `ℝ ∪ {+∞}` `U_{h,i}(n) = μ̂_{h,i}(n) + (2 log n / T_{h,i}(n)) ^ (1/2) + ν₁ ρ ^ h` if
+`T_{h,i}(n) ≥ 1`, and `U_{h,i}(n) = +∞` otherwise, where `log` is the natural logarithm, which is
+defined at `n` as `T_{h,i}(n) ≥ 1` forces `n ≥ 1`, and the power `1/2` and `ρ ^ h` are real powers.
 
-In Lean, `uValue ν₁ ρ ns ys a` reads the nodes and the rewards of the rounds `1, …, n` as
-`ns : Fin n → Node 2` and `ys : Fin n → ℝ`; it lies in `EReal`, `+∞` being `⊤`, and is never `⊥`.
-The real powers are `Real.rpow`.
-The definition takes any real `ν₁`, `ρ` and rewards. Rounds and indices are counted from `0`, as
-for `count` and `mean`, and the depth of the node `a` is `a.1`. -/
+As `h` is a natural number, `ρ ^ h` is the `h`-th power of `ρ`. The source takes `ν₁ > 0`,
+`0 < ρ < 1` and the rewards in `[0, 1]`, a special case. In Lean, `uValue ν₁ ρ ns ys a` reads the
+nodes and the rewards of the rounds `1, …, n` as `ns : Fin n → Node 2` and `ys : Fin n → ℝ`; it lies
+in `EReal`, `+∞` being `⊤`, and is never `⊥`. The real powers are `Real.rpow`. Rounds and indices
+are counted from `0`, as for `count` and `mean`, and the depth of the node `a` is `a.1`. -/
 noncomputable def uValue (ν₁ ρ : ℝ) (ns : Fin n → Node 2) (ys : Fin n → ℝ) (a : Node 2) :
     EReal :=
   if count ns a = 0 then ⊤ else
@@ -228,22 +231,22 @@ theorem le_depth_coe {S : Finset (Node 2)} {a : Node 2} (h : a ∈ S) :
     a.1 ≤ depth (S : Set (Node 2)) :=
   le_depth S.finite_toSet (Finset.mem_coe.2 h)
 
-/-- **B-value of a node.** Consider the nodes `(h, i)`, `h ≥ 0` and `1 ≤ i ≤ 2 ^ h`, of the
-infinite binary tree of a tree of coverings (`TreeOfCoverings`), the children of `(h, i)` being
-`(h + 1, 2i - 1)` and `(h + 1, 2i)`. Let `𝒯` be a finite set of nodes and let `u` give every node
-`(h, i)` a value `u_{h,i} ∈ ℝ ∪ {+∞}`. The B-values for `𝒯` and `u` are
-`B_{h,i} = min {u_{h,i}, max {B_{h+1,2i-1}, B_{h+1,2i}}}` if `(h, i) ∈ 𝒯`, and `B_{h,i} = +∞`
-otherwise. If `𝒯` is empty, `B_{h,i} = +∞` for every node. If `𝒯` is nonempty, the B-values of the
-nodes of `𝒯` are defined by induction on the depth, from the largest depth of a node of `𝒯`, the
-maximum of the nonempty finite set of these depths (`Finset.max'`), downward, the children of a
-node of that largest depth not being in `𝒯`.
+/-- **B-value of a node.** Consider the nodes `(h, i)`, `h ≥ 0` and `1 ≤ i ≤ 2 ^ h`, of the infinite
+binary tree, whose nodes are those of every tree of coverings (`TreeOfCoverings`), the children of
+`(h, i)` being `(h + 1, 2i - 1)` and `(h + 1, 2i)`. Let `𝒯` be a finite set of nodes and let `u`
+give every node `(h, i)` a value `u_{h,i}` in the extended real line `[-∞, +∞]`. The B-values for
+`𝒯` and `u` are `B_{h,i} = min {u_{h,i}, max {B_{h+1,2i-1}, B_{h+1,2i}}}` if `(h, i) ∈ 𝒯`, and
+`B_{h,i} = +∞` otherwise. If `𝒯` is empty, `B_{h,i} = +∞` for every node. If `𝒯` is nonempty, the
+B-values of the nodes of `𝒯` are defined by induction on the depth, from the largest depth of a node
+of `𝒯`, the maximum of the nonempty finite set of these depths (`Finset.max'`), downward, the
+children of a node of that largest depth not being in `𝒯`.
 
-In Lean, `𝒯 : Finset (Node 2)` and `u : Node 2 → EReal`, which also allows the value `⊥`; `+∞` is
-`⊤`, and `bValue_eq` is the equation above. The recursion decreases the largest depth of a node of
-`𝒯` plus one, minus the depth of the current node; for an empty `𝒯` the largest depth is read as
-`0`, a value no B-value depends on. Indices are counted from `0`: the source's node
-`(h, i)` is the node `(h, i - 1)` of `Node 2`, and its children `(h + 1, 2i - 1)` and
-`(h + 1, 2i)` are `Node.child _ 0` and `Node.child _ 1`. -/
+The source computes the B-values from U-values, which lie in `ℝ ∪ {+∞}`, a special case. In Lean,
+`𝒯 : Finset (Node 2)` and `u : Node 2 → EReal`; `+∞` is `⊤` and `-∞` is `⊥`, and `bValue_eq` is the
+equation above. The recursion decreases the largest depth of a node of `𝒯` plus one, minus the depth
+of the current node; for an empty `𝒯` the largest depth is read as `0`, a value no B-value depends
+on. Indices are counted from `0`: the source's node `(h, i)` is the node `(h, i - 1)` of `Node 2`,
+and its children `(h + 1, 2i - 1)` and `(h + 1, 2i)` are `Node.child _ 0` and `Node.child _ 1`. -/
 noncomputable def bValue (S : Finset (Node 2)) (u : Node 2 → EReal) (a : Node 2) : EReal :=
   if a ∈ S then min (u a) (max (bValue S u (a.child 0)) (bValue S u (a.child 1))) else ⊤
 termination_by (if h : S.Nonempty then (S.image Sigma.fst).max' (h.image _) else 0) + 1 - a.1
@@ -443,16 +446,17 @@ theorem nodes_injective (ν₁ ρ : ℝ) (τ : Node 2 → Fin 2) (y : Fin n → 
   · rfl
   · exact absurd h.symm (key t s hts)
 
-/-- **Each node is played at most once by HOO.** Let `(P_{h,i})` be a tree of coverings of a
-measurable space `𝒳` whose regions are all nonempty, and consider HOO (`hoo`) with parameters
-`ν₁ > 0` and `0 < ρ < 1`, any tie-breaking rule and any point kernels. Whatever the rewards, the
-nodes `(H_n, I_n)`, `n ≥ 1`, that HOO plays are pairwise distinct.
+/-- **Each node is played at most once by HOO.** Let `ν₁` and `ρ` be real numbers and fix a
+tie-breaking rule. Whatever the real rewards `Y_1, Y_2, …`, the nodes `(H_n, I_n)`, `n ≥ 1`, that
+HOO (`hoo`) plays with these parameters, this rule and these rewards are pairwise distinct.
 
-In Lean, for every sequence of rewards `y : ℕ → ℝ`, the node `hooNode ν₁ ρ τ t` played in round
-`t + 1` after the rewards `y 0, …, y (t - 1)` of the first `t` rounds is injective in `t`. The
-nodes HOO plays depend only on `ν₁`, `ρ`, the tie-breaking rule `τ` and the past rewards, not on
-the regions, the points or the point kernels, so the statement takes none of these, and it holds
-for every real `ν₁`, `ρ` and rewards. Rounds are counted from `0`. -/
+The nodes that HOO plays depend only on `ν₁`, `ρ`, the tie-breaking rule and the rewards of the
+earlier rounds, not on the tree of coverings, the points or the point kernels. So the statement
+holds in particular for HOO on a tree of coverings (`TreeOfCoverings`) whose regions are all
+nonempty, with `ν₁ > 0`, `0 < ρ < 1`, any point kernels and rewards in `[0, 1]`, the source's
+setting. In Lean, for every sequence of rewards `y : ℕ → ℝ`, the node `hooNode ν₁ ρ τ t` played in
+round `t + 1` after the rewards `y 0, …, y (t - 1)` of the first `t` rounds is injective in `t`,
+where `τ : Node 2 → Fin 2` is the tie-breaking rule. Rounds are counted from `0`. -/
 theorem hooNode_injective (ν₁ ρ : ℝ) (τ : Node 2 → Fin 2) (y : ℕ → ℝ) :
     Function.Injective fun t : ℕ ↦ hooNode ν₁ ρ τ t fun s : Fin t ↦ y s := by
   intro s t hst
@@ -465,18 +469,20 @@ theorem hooNode_injective (ν₁ ρ : ℝ) (τ : Node 2 → Fin 2) (y : ℕ → 
     ((e s hs).symm.trans (hst.trans (e t ht)))
   simpa using congrArg Fin.val this
 
-/-- **The tree of HOO contains the parent of each of its nodes.** Let `(P_{h,i})` be a tree of
-coverings of a measurable space `𝒳` whose regions are all nonempty, and consider HOO (`hoo`) with
-parameters `ν₁ > 0` and `0 < ρ < 1`, any tie-breaking rule and any point kernels. Whatever the
-rewards, for every `n ≥ 0`, every node of `𝒯_n = {(0, 1)} ∪ {(H_t, I_t) : 1 ≤ t ≤ n}` other than
-the root `(0, 1)` has its parent in `𝒯_n`.
+/-- **The tree of HOO contains the parent of each of its nodes.** Let `ν₁` and `ρ` be real numbers
+and fix a tie-breaking rule. Whatever the real rewards, for every `n ≥ 0`, every node of
+`𝒯_n = {(0, 1)} ∪ {(H_t, I_t) : 1 ≤ t ≤ n}`, where `(H_t, I_t)` is the node that HOO (`hoo`) plays
+in round `t` with these parameters, this rule and these rewards, other than the root `(0, 1)` has
+its parent in `𝒯_n`.
 
-In Lean, with the rewards `y : Fin n → ℝ` of the first `n` rounds, `𝒯_n` is
-`tree (nodes ν₁ ρ τ y)`, and the parent of a node `b` is the node `a` of which `b` is a child,
-`b = a.child k`. The nodes HOO plays depend only on `ν₁`, `ρ`, the tie-breaking rule `τ` and the
-past rewards, so the statement takes neither the regions nor the point kernels, and it holds for
-every real `ν₁`, `ρ` and rewards. Indices are counted from `0`: the root `(0, 1)` is
-`Node.root`. -/
+The nodes that HOO plays depend only on `ν₁`, `ρ`, the tie-breaking rule and the rewards of the
+earlier rounds, not on the tree of coverings, the points or the point kernels. So the statement
+holds in particular for HOO on a tree of coverings (`TreeOfCoverings`) whose regions are all
+nonempty, with `ν₁ > 0`, `0 < ρ < 1`, any point kernels and rewards in `[0, 1]`, the source's
+setting. In Lean, with the rewards `y : Fin n → ℝ` of the first `n` rounds and the tie-breaking rule
+`τ : Node 2 → Fin 2`, `𝒯_n` is `tree (nodes ν₁ ρ τ y)`, and the parent of a node `b` is the node `a`
+of which `b` is a child, `b = a.child k`. Rounds and indices are counted from `0`: the root `(0, 1)`
+is `Node.root`. -/
 theorem exists_parent_mem_tree (ν₁ ρ : ℝ) (τ : Node 2 → Fin 2) (y : Fin n → ℝ) {b : Node 2}
     (hb : b ∈ tree (nodes ν₁ ρ τ y)) (hroot : b ≠ Node.root) :
     ∃ a ∈ tree (nodes ν₁ ρ τ y), ∃ k : Fin 2, b = a.child k := by
@@ -485,20 +491,22 @@ theorem exists_parent_mem_tree (ν₁ ρ : ℝ) (τ : Node 2 → Fin 2) (y : Fin
   · obtain ⟨p, hp, k, hk⟩ := hooNode_eq_child ν₁ ρ τ t (Fin.take t t.isLt.le y)
     exact ⟨p, tree_take_subset ν₁ ρ τ y _ hp, k, hk⟩
 
-/-- **The B-values do not decrease along the path of HOO.** Let `(P_{h,i})` be a tree of
-coverings of a measurable space `𝒳` whose regions are all nonempty, and consider HOO (`hoo`) with
-parameters `ν₁ > 0` and `0 < ρ < 1`, any tie-breaking rule and any point kernels. In every round
-`n ≥ 1`, if `(g, j)` is a node of `𝒯_{n-1}` on the path that HOO follows from the root and
-`(g + 1, j')` is the next node on that path, then their B-values (`bValue`) satisfy
-`B_{g,j}(n - 1) ≤ B_{g+1,j'}(n - 1)`.
+/-- **The B-values do not decrease along the path of HOO.** Let `ν₁` and `ρ` be real numbers and fix
+a tie-breaking rule. In every round `n ≥ 1` of HOO (`hoo`), whatever the real rewards of the earlier
+rounds, let `(g, j)` be a node of `𝒯_{n-1}` and let `(g + 1, j')` be the child to which HOO moves
+from `(g, j)`: the child of larger B-value `B_·(n - 1)`, the tie-breaking rule choosing between two
+children of equal B-value. Then their B-values (`bValue`) satisfy
+`B_{g,j}(n - 1) ≤ B_{g+1,j'}(n - 1)`. In particular, the B-values do not decrease along the path
+that HOO follows from the root in round `n`.
 
-In Lean, round `n = t + 1` reads the rewards `y : Fin t → ℝ` of the first `t` rounds; `𝒯_t` is
-`tree (nodes ν₁ ρ τ y)`, the B-values are `hooBValue ν₁ ρ τ y`, and the node that follows `a` on
-the path is `nextChild τ (hooBValue ν₁ ρ τ y) a`, the child of larger B-value, the tie-breaking
-rule `τ` choosing on a tie. The inequality holds for every node `a` of `𝒯_t`, on the path or not.
-The nodes and the B-values depend only on `ν₁`, `ρ`, `τ` and the past rewards, so the statement
-takes neither the regions nor the point kernels, and it holds for every real `ν₁`, `ρ` and
-rewards. -/
+The nodes and the B-values depend only on `ν₁`, `ρ`, the tie-breaking rule and the rewards of the
+earlier rounds, not on the tree of coverings, the points or the point kernels, so the statement
+holds in particular for HOO on a tree of coverings (`TreeOfCoverings`) whose regions are all
+nonempty, with `ν₁ > 0`, `0 < ρ < 1`, any point kernels and rewards in `[0, 1]`, the source's
+setting. In Lean, round `n = t + 1` reads the rewards `y : Fin t → ℝ` of the first `t` rounds; `𝒯_t`
+is `tree (nodes ν₁ ρ τ y)`, the B-values are `hooBValue ν₁ ρ τ y`, and the child to which HOO moves
+from `a` is `nextChild τ (hooBValue ν₁ ρ τ y) a`, where `τ : Node 2 → Fin 2` is the tie-breaking
+rule. Rounds are counted from `0`. -/
 theorem hooBValue_le_nextChild (ν₁ ρ : ℝ) (τ : Node 2 → Fin 2) (y : Fin n → ℝ) {a : Node 2}
     (ha : a ∈ tree (nodes ν₁ ρ τ y)) :
     hooBValue ν₁ ρ τ y a ≤ hooBValue ν₁ ρ τ y (nextChild τ (hooBValue ν₁ ρ τ y) a) :=
@@ -618,37 +626,41 @@ theorem measurable_rewards (t : ℕ) : Measurable (rewards (X := X) (t := t)) :=
     measurable_subtype_coe.comp (measurable_snd.comp (measurable_pi_apply s))
 
 /-- **Hierarchical optimistic optimization (HOO).** Let `(P_{h,i})` be a tree of coverings
-(`TreeOfCoverings`) of a measurable space `𝒳` whose regions are all nonempty, and let `ν₁ > 0`
-and `0 < ρ < 1`; the function to optimize is observed through noisy evaluations
-(`NoisyEvaluations`) with rewards in `[0, 1]`. HOO is also given a tie-breaking rule, which
-chooses one of the two children of a node, and, for each round `n ≥ 1`, a point kernel `κ_n`, a
-probability kernel that maps a history (`History`) of length `n - 1` and a node `(h, i)`, the
-nodes carrying the σ-algebra of all their subsets, to a probability measure on `𝒳` with
-`κ_n(·, (h, i))(P_{h,i}) = 1` (for example the point mass at a point chosen in advance in each
-region).
+(`TreeOfCoverings`) of a measurable space `𝒳`, and let `ν₁` and `ρ` be real numbers. HOO is also
+given a tie-breaking rule, which chooses one of the two children of a node, and, for each round
+`n ≥ 1`, a point kernel `κ_n`, a probability kernel that maps a history (`History`) of length
+`n - 1` and a node `(h, i)`, the nodes carrying the σ-algebra of all their subsets, to a probability
+measure on `𝒳` with `κ_n(·, (h, i))(P_{h,i}) = 1` (for example the point mass at a point chosen in
+advance in each region).
 
-HOO plays one node per round. After the rounds `1, …, n`, with played nodes `(H_t, I_t)` and
-rewards `Y_t`, it keeps the finite set `𝒯_n = {(0, 1)} ∪ {(H_t, I_t) : 1 ≤ t ≤ n}`, with
-`𝒯_0 = {(0, 1)}`, the U-values `U_{h,i}(n)` (`uValue`) given by `ν₁`, `ρ` and the played nodes and
-rewards, and the B-values `B_{h,i}(n)` (`bValue`) for `𝒯_n` and these U-values. In round `n ≥ 1`,
-HOO starts at the root `(0, 1)` and, as long as the current node belongs to `𝒯_{n-1}`, moves to
-its child of larger B-value `B_·(n - 1)`, the tie-breaking rule choosing between two children of
-equal B-value. As `𝒯_{n-1}` is finite and each move increases the depth by one, it reaches a node
-outside `𝒯_{n-1}`: the node `(H_n, I_n)` played in round `n`. HOO then draws the point `X_n` from
-`κ_n(η, (H_n, I_n))`, where `η = (X_1, Y_1, …, X_{n-1}, Y_{n-1})` is the history, and receives the
-reward `Y_n` of an evaluation at `X_n`.
+HOO plays one node per round. After the rounds `1, …, n`, with played nodes `(H_t, I_t)` and rewards
+`Y_t`, it keeps the finite set `𝒯_n = {(0, 1)} ∪ {(H_t, I_t) : 1 ≤ t ≤ n}`, with `𝒯_0 = {(0, 1)}`,
+the U-values `U_{h,i}(n)` (`uValue`) given by `ν₁`, `ρ` and the played nodes and rewards, and the
+B-values `B_{h,i}(n)` (`bValue`) for `𝒯_n` and these U-values. In round `n ≥ 1`, HOO starts at the
+root `(0, 1)` and, as long as the current node belongs to `𝒯_{n-1}`, moves to its child of larger
+B-value `B_·(n - 1)`, the tie-breaking rule choosing between two children of equal B-value. As
+`𝒯_{n-1}` is finite and each move increases the depth by one, it reaches a node outside `𝒯_{n-1}`:
+the node `(H_n, I_n)` played in round `n`. HOO then draws the point `X_n` from `κ_n(η, (H_n, I_n))`,
+where `η = (X_1, Y_1, …, X_{n-1}, Y_{n-1})` is the history of the earlier points and of their
+rewards in `[0, 1]`.
+
+When HOO interacts with noisy evaluations (`NoisyEvaluations`) of a function, the reward `Y_n` is
+that of an evaluation at `X_n`. Point kernels exist only when every region is nonempty. The node
+`(H_n, I_n)` depends only on `ν₁`, `ρ`, the tie-breaking rule and the rewards `Y_1, …, Y_{n-1}`, not
+on the points `X_1, …, X_{n-1}`. The source takes `ν₁ > 0` and `0 < ρ < 1`, breaks ties at random
+and lets the choice of `X_n` in the region be arbitrary; its analysis does not depend on these
+choices.
 
 In Lean, `hoo T ν₁ ρ τ κ t η` is the law `κ_{t+1}(η, (H_{t+1}, I_{t+1}))` of the point of round
 `t + 1` after the history `η` of the first `t` rounds. The tie-breaking rule is
 `τ : Node 2 → Fin 2`, the child chosen at a node `a` being `a.child (τ a)`, and the point kernels
-are `κ : PointKernels T`, whose kernel `κ.kernel t : Kernel (History X t × Node 2) X` is
-`κ_{t+1}`; every set of nodes is measurable (`DiscreteMeasurableSpace (Node 2)`). The node played,
+are `κ : PointKernels T`, whose kernel `κ.kernel t : Kernel (History X t × Node 2) X` is `κ_{t+1}`;
+every set of nodes is measurable (`DiscreteMeasurableSpace (Node 2)`). The node played,
 `hooNode ν₁ ρ τ t (rewards η)`, depends only on the rewards of `η`: it is `descend` from the root
 for the set `tree (nodes ν₁ ρ τ y)` and the B-values `hooBValue ν₁ ρ τ y` of the rewards `y`
-(`hooNode_eq`). The regions need not be assumed nonempty, as point kernels exist only when they
-are, and the definition takes any real `ν₁` and `ρ`. Rounds and indices are counted from `0`: the
-source's node `(h, i)` is the node `(h, i - 1)` of `Node 2`, its root `(0, 1)` is `Node.root`, and
-its children `(h + 1, 2i - 1)` and `(h + 1, 2i)` are `Node.child _ 0` and `Node.child _ 1`. -/
+(`hooNode_eq`). Rounds and indices are counted from `0`: the source's node `(h, i)` is the node
+`(h, i - 1)` of `Node 2`, its root `(0, 1)` is `Node.root`, and its children `(h + 1, 2i - 1)` and
+`(h + 1, 2i)` are `Node.child _ 0` and `Node.child _ 1`. -/
 noncomputable def hoo (T : TreeOfCoverings X) (ν₁ ρ : ℝ) (τ : Node 2 → Fin 2)
     (κ : PointKernels T) (t : ℕ) (η : History X t) : Measure X :=
   κ.kernel t (η, hooNode ν₁ ρ τ t (rewards η))
@@ -665,16 +677,17 @@ theorem hooStrategy_kernel_apply (T : TreeOfCoverings X) (ν₁ ρ : ℝ) (τ : 
     (hooStrategy T ν₁ ρ τ κ).kernel t η = hoo T ν₁ ρ τ κ t η := rfl
 
 /-- **HOO is a strategy.** Let `(P_{h,i})` be a tree of coverings (`TreeOfCoverings`) of a
-measurable space `𝒳` whose regions are all nonempty, `ν₁ > 0` and `0 < ρ < 1`, and fix a
-tie-breaking rule and point kernels `κ_n` for HOO (`hoo`). For `n ≥ 1` and a history (`History`)
-`η` of length `n - 1`, let `(H_n, I_n)(η)` be the node HOO plays in round `n` after `η`, and
-`π_n(η) = κ_n(η, (H_n, I_n)(η))`. Then `(π_n)_{n ≥ 1}` is a strategy (`Strategy`).
+measurable space `𝒳`, let `ν₁` and `ρ` be real numbers, and fix a tie-breaking rule and point
+kernels `κ_n` for HOO (`hoo`). For `n ≥ 1` and a history (`History`) `η` of length `n - 1`, let
+`(H_n, I_n)(η)` be the node HOO plays in round `n` after `η`, and `π_n(η) = κ_n(η, (H_n, I_n)(η))`.
+Then `(π_n)_{n ≥ 1}` is a strategy (`Strategy`).
 
-In Lean, there is a strategy `π` whose kernel `π.kernel t` maps every history `η` of the first `t`
-rounds to `hoo T ν₁ ρ τ κ t η = π_{t+1}(η)`: each `π_{t+1}(η)` is a probability measure, and
-`η ↦ π_{t+1}(η)` is measurable, as the node played is a measurable function of the rewards of `η`
-(`measurable_hooNode`). The statement holds for every real `ν₁` and `ρ`, and the regions need not
-be assumed nonempty, as point kernels exist only when they are. Rounds are counted from `0`. -/
+The source's setting, with regions that are all nonempty, `ν₁ > 0` and `0 < ρ < 1`, is a special
+case; point kernels exist only when every region is nonempty. In Lean, there is a strategy `π` whose
+kernel `π.kernel t` maps every history `η` of the first `t` rounds to
+`hoo T ν₁ ρ τ κ t η = π_{t+1}(η)`: each `π_{t+1}(η)` is a probability measure, and `η ↦ π_{t+1}(η)`
+is measurable, as the node played is a measurable function of the rewards of `η`
+(`measurable_hooNode`). Rounds are counted from `0`. -/
 theorem exists_strategy_kernel_eq_hoo (T : TreeOfCoverings X) (ν₁ ρ : ℝ) (τ : Node 2 → Fin 2)
     (κ : PointKernels T) :
     ∃ π : Strategy X, ∀ t (η : History X t), π.kernel t η = hoo T ν₁ ρ τ κ t η :=

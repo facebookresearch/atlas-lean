@@ -10,6 +10,7 @@ module
 
 public import Mathlib.Data.Nat.Nth
 import Mathlib.Data.Bool.Basic
+import MathlibExt.Data.Nat.Count
 
 /-!
 # Relative position in binary words
@@ -44,6 +45,16 @@ Binary Substitutions*, Journal of Integer Sequences 28 (2025), Article 25.1.5, S
 public def BothLettersInfinite (w : ℕ → Bool) : Prop :=
   {i | w i = true}.Infinite ∧ {i | w i = false}.Infinite
 
+/-- **Characterizing words with infinitely many occurrences of both letters.** A binary word
+has infinitely many occurrences of both letters if and only if, for each choice of letter,
+its set of positions is infinite. -/
+theorem bothLettersInfinite_iff {w : ℕ → Bool} :
+    BothLettersInfinite w ↔ ∀ α : Bool, {i | w i = α}.Infinite := by
+  refine ⟨fun h α => ?_, fun h => ⟨h true, h false⟩⟩
+  cases α
+  · exact h.2
+  · exact h.1
+
 /-- **Position function of a letter.** For an infinite binary word $w = \ell_0 \ell_1 \cdots$,
 a letter $\alpha$ and $n \ge 1$, $p_\alpha(n)$ is the position of the $n$-th occurrence of $\alpha$
 in $w$, counting positions from $0$; that is, $p_\alpha(n)$ is the $n$-th smallest index $i$ with
@@ -58,6 +69,11 @@ Binary Substitutions*, Journal of Integer Sequences 28 (2025), Article 25.1.5, S
 public noncomputable def letterPosition (w : ℕ → Bool) (α : Bool) (n : ℕ) : ℕ :=
   Nat.nth (fun i => w i = α) (n - 1)
 
+/- Translate from one-based occurrence numbers to `Nat.nth`'s zero-based indices. -/
+theorem letterPosition_succ (w : ℕ → Bool) (α : Bool) (n : ℕ) :
+    letterPosition w α (n + 1) = Nat.nth (fun i => w i = α) n := by
+  rw [letterPosition, Nat.add_sub_cancel]
+
 /-- **Relative position function.** Let $w = \ell_0 \ell_1 \ell_2 \cdots$ be an infinite word over
 $\{a, b\}$, and for a letter $\alpha$ and $n \ge 1$ let $p_\alpha(n)$ be the position (counting
 from $0$) of the $n$-th occurrence of $\alpha$ in $w$, or $0$ if $\alpha$ occurs fewer than $n$
@@ -69,6 +85,10 @@ Binary Substitutions*, Journal of Integer Sequences 28 (2025), Article 25.1.5, S
 (definition of the relative position function). -/
 public noncomputable def relativePosition (w : ℕ → Bool) (n : ℕ) : ℤ :=
   (letterPosition w false n : ℤ) - letterPosition w true n
+
+/- Express relative position as the signed difference of the two positions. -/
+theorem relativePosition_eq_sub (w : ℕ → Bool) (n : ℕ) :
+    relativePosition w n = (letterPosition w false n : ℤ) - letterPosition w true n := rfl
 
 /-- **Relative position from matching occurrence counts.** Let $w = \ell_0 \ell_1 \ell_2 \cdots$
 be an infinite word over $\{a, b\}$, with `true` encoding $a$ and `false` encoding $b$. Let
@@ -139,6 +159,102 @@ Binary Substitutions*, Journal of Integer Sequences 28 (2025), Article 25.1.5, S
 public noncomputable def deletion (w : ℕ → Bool) : ℕ → Bool :=
   deleteFirst (deleteFirst w false) true
 
+/- The output reads the old word at the same index or at its successor. -/
+theorem deleteFirst_apply (w : ℕ → Bool) (α : Bool) (i : ℕ) :
+    deleteFirst w α i = if i < letterPosition w α 1 then w i else w (i + 1) := rfl
+
+/- Deletion applies the two single-letter operations in order. -/
+theorem deletion_eq_deleteFirst (w : ℕ → Bool) :
+    deletion w = deleteFirst (deleteFirst w false) true := rfl
+
+private theorem count_deleteFirst {w : ℕ → Bool} {a b : Bool}
+    (ha : w (letterPosition w a 1) = a) {m : ℕ} (hm : letterPosition w a 1 ≤ m) :
+    Nat.count (fun i => w i = b) (m + 1) =
+      Nat.count (fun i => deleteFirst w a i = b) m + (if a = b then 1 else 0) := by
+  let d := letterPosition w a 1
+  induction m, hm using Nat.le_induction with
+  | base =>
+    have h : Nat.count (fun i => w i = b) d =
+        Nat.count (fun i => deleteFirst w a i = b) d :=
+      Nat.count_congr fun i hi => by rw [deleteFirst_apply, ite_eq_left hi]
+    rw [Nat.count_succ, ha, h]
+  | succ m hm ih =>
+    rw [Nat.count_succ (fun i => w i = b) (m + 1),
+      Nat.count_succ (fun i => deleteFirst w a i = b) m, ih, deleteFirst_apply,
+      ite_eq_right (Nat.not_lt.mpr hm)]
+    omega
+
+private theorem bothLettersInfinite_deleteFirst {w : ℕ → Bool} (hw : BothLettersInfinite w)
+    (a : Bool) : BothLettersInfinite (deleteFirst w a) := by
+  refine bothLettersInfinite_iff.mpr fun b => Set.infinite_of_forall_exists_gt fun N => ?_
+  obtain ⟨j, hj, hlt⟩ := (bothLettersInfinite_iff.mp hw b).exists_gt
+    (max (N + 1) (letterPosition w a 1))
+  have hd : letterPosition w a 1 ≤ j - 1 := by omega
+  refine ⟨j - 1, ?_, by omega⟩
+  change deleteFirst w a (j - 1) = b
+  rw [deleteFirst_apply, ite_eq_right (Nat.not_lt.mpr hd), show j - 1 + 1 = j by omega]
+  exact hj
+
+private theorem letterPosition_deleteFirst {w : ℕ → Bool} (hw : BothLettersInfinite w)
+    (a b : Bool) {n : ℕ} (hn : letterPosition w a 1 + 1 < n) :
+    letterPosition (deleteFirst w a) b n + 1 =
+      letterPosition w b (n + if a = b then 1 else 0) := by
+  let t := n - 1 + (if a = b then 1 else 0)
+  let j := Nat.nth (fun i => w i = b) t
+  have hi := bothLettersInfinite_iff.mp hw b
+  have hcount : Nat.count (fun i => w i = b) j = t := Nat.count_nth_of_infinite hi t
+  have hj : w j = b := Nat.nth_mem_of_infinite hi t
+  have hle : t ≤ j := hcount ▸ Nat.count_le _
+  dsimp [t] at hle
+  have hd : letterPosition w a 1 ≤ j - 1 := by omega
+  have hj₁ : j - 1 + 1 = j := by omega
+  have ha : w (letterPosition w a 1) = a :=
+    Nat.nth_mem_of_infinite (bothLettersInfinite_iff.mp hw a) 0
+  have hc := count_deleteFirst (b := b) ha hd
+  rw [hj₁, hcount] at hc
+  have ht : Nat.count (fun i => deleteFirst w a i = b) (j - 1) = n - 1 := by
+    dsimp [t] at hc
+    omega
+  have hletter : deleteFirst w a (j - 1) = b := by
+    rw [deleteFirst_apply, ite_eq_right (Nat.not_lt.mpr hd), hj₁]
+    exact hj
+  have hp := Nat.nth_count (p := fun i => deleteFirst w a i = b) hletter
+  rw [ht] at hp
+  calc
+    letterPosition (deleteFirst w a) b n + 1 = j - 1 + 1 := by rw [letterPosition, hp]
+    _ = j := hj₁
+    _ = letterPosition w b (n + if a = b then 1 else 0) := by
+      unfold letterPosition j
+      congr 1
+      change n - 1 + (if a = b then 1 else 0) = n + (if a = b then 1 else 0) - 1
+      omega
+
+/-- **Deletion preserves infinite occurrence of both letters.** Deleting the first occurrence
+of each letter from a binary word with infinitely many of both leaves infinitely many of both. -/
+theorem bothLettersInfinite_deletion {w : ℕ → Bool} (hw : BothLettersInfinite w) :
+    BothLettersInfinite (deletion w) := by
+  rw [deletion_eq_deleteFirst]
+  exact bothLettersInfinite_deleteFirst (bothLettersInfinite_deleteFirst hw false) true
+
+/-- **Relative position after deleting one of each letter.** In a binary word with infinitely
+many of both letters, sufficiently far out, deleting the first of each letter replaces the
+relative position at occurrence number `n` by the original one at `n + 1`. -/
+theorem relativePosition_deletion_eventually_eq {w : ℕ → Bool} (hw : BothLettersInfinite w) :
+    ∃ N, ∀ n, N < n → relativePosition (deletion w) n = relativePosition w (n + 1) := by
+  let u := deleteFirst w false
+  have hu : BothLettersInfinite u := bothLettersInfinite_deleteFirst hw false
+  refine ⟨max (letterPosition w false 1 + 1) (letterPosition u true 1 + 1), fun n hn => ?_⟩
+  have hn₁ : letterPosition w false 1 + 1 < n := lt_of_le_of_lt (le_max_left ..) hn
+  have hn₂ : letterPosition u true 1 + 1 < n := lt_of_le_of_lt (le_max_right ..) hn
+  have shift (b : Bool) : letterPosition (deletion w) b n + 2 = letterPosition w b (n + 1) := by
+    rw [deletion_eq_deleteFirst, show 2 = 1 + 1 by rfl, ← Nat.add_assoc,
+      letterPosition_deleteFirst hu true b hn₂, letterPosition_deleteFirst hw false b (by omega)]
+    cases b <;> simp
+  rw [relativePosition_eq_sub, relativePosition_eq_sub]
+  have hb := shift false
+  have ha := shift true
+  omega
+
 /-- **Deleting a leading letter.** Let $w = \ell_0 \ell_1 \ell_2 \cdots$ be an infinite word
 over the letters $a$ and $b$, let $\alpha$ be a letter, and let $D_\alpha$ be the operator that
 deletes the first occurrence of $\alpha$ from a word (and deletes the first letter of a word in
@@ -164,6 +280,18 @@ Binary Substitutions*, Journal of Integer Sequences 28 (2025), Article 25.1.5, S
 (definition of the counting function). -/
 public def letterCount (w : ℕ → Bool) (α : Bool) (m : ℕ) : ℕ :=
   ((Finset.range m).filter fun i => w i = α).card
+
+/- Express the prefix count in the indexing convention of `Nat.count`. -/
+theorem letterCount_eq_count (w : ℕ → Bool) (α : Bool) (m : ℕ) :
+    letterCount w α m = Nat.count (fun i => w i = α) m :=
+  (Nat.count_eq_card_filter_range _ _).symm
+
+/-- **The two letter counts sum to the prefix length.** In any binary word the counts of `true`
+and `false` over the first `m` letters sum to `m`. -/
+theorem letterCount_true_add_false (w : ℕ → Bool) (m : ℕ) :
+    letterCount w true m + letterCount w false m = m := by
+  simpa [letterCount] using
+    (Finset.range m).card_filter_add_card_filter_not (fun i => w i = true)
 
 /-- **The letter-counting function at zero.** For every infinite binary word $w$ and every
 letter $\alpha$, $\#_\alpha(0) = 0$, where $\#_\alpha(m)$ is the number of letters $\alpha$ among

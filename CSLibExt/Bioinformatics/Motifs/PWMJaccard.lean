@@ -187,11 +187,19 @@ theorem distance_eq_one_sub_max (B : Background) (M N : Model) :
   rw [le_antisymm (ciSup_le upper) hm]
   exact (sub_sub_cancel 1 _).symm
 
+-- The three pseudometric axioms of `distance B`, for the instance below and `bindingModels_metric`.
+private theorem distance_pseudometric (B : Background) :
+    (∀ M : Model, distance B M M = 0) ∧ (∀ M N : Model, distance B M N = distance B N M) ∧
+      ∀ M N O : Model, distance B M O ≤ distance B M N + distance B N O :=
+  ⟨fun M => orbitDist_self _ (M.event B), fun M N => orbitDist_comm _ (M.event B) (N.event B),
+    fun M N O => orbitDist_triangle _ (M.event B) (N.event B) (O.event B)⟩
+
+-- The pseudometric space on raw PWM-threshold pairs whose distance is `distance B`.
 noncomputable instance (B : Background) : PseudoMetricSpace (Models B) where
   dist := distance B
-  dist_self M := orbitDist_self _ (M.event B)
-  dist_comm M N := orbitDist_comm _ (M.event B) (N.event B)
-  dist_triangle M N O := orbitDist_triangle _ (M.event B) (N.event B) (O.event B)
+  dist_self := by exact (distance_pseudometric B).1
+  dist_comm := by exact (distance_pseudometric B).2.1
+  dist_triangle := by exact (distance_pseudometric B).2.2
 
 /-- For nonempty models under a full-support, strand-symmetric i.i.d. background, optimized
 distance zero means literal equality of the two threshold events in some common frame. -/
@@ -290,5 +298,26 @@ theorem bindingModels_eq_iff (B : Background) (M N : Models B) :
         (M.pad l r).SameWords ((if flip then N.reverseComplement else N).pad l' r') := by
   rw [← dist_eq_zero, SeparationQuotient.dist_mk]
   exact distance_zero_iff_padded_words B M N
+
+/-- **Jaccard metric on thresholded PWM models.** For a background `B` (an i.i.d. law with
+positive letter masses, equal on complementary letters), the all-shifts distance `distance B` is
+a pseudometric on PWM-threshold pairs (each accepting a nonempty set of words, as `Model`
+requires, so that every Jaccard ratio has a positive denominator): `distance B M M = 0`,
+`distance B M N = distance B N M` and `distance B M O ≤ distance B M N + distance B N O`. It
+descends to a metric on `BindingModels B`: the distance between the classes of `M` and `N` is
+`distance B M N`, and two classes at distance zero are equal. Two models have the same class
+exactly when their word sets agree after padding both with zero columns to a common width and
+optionally reverse-complementing the second. -/
+theorem bindingModels_metric (B : Background) :
+    ((∀ M : Model, distance B M M = 0) ∧ (∀ M N : Model, distance B M N = distance B N M) ∧
+      ∀ M N O : Model, distance B M O ≤ distance B M N + distance B N O) ∧
+    (∀ M N : Models B,
+      dist (SeparationQuotient.mk M : BindingModels B) (SeparationQuotient.mk N) = distance B M N) ∧
+    (∀ x y : BindingModels B, dist x y = 0 → x = y) ∧
+    ∀ M N : Models B, (SeparationQuotient.mk M : BindingModels B) = SeparationQuotient.mk N ↔
+      ∃ (flip : Bool) (l r l' r' : ℕ),
+        (M.pad l r).SameWords ((if flip then N.reverseComplement else N).pad l' r') :=
+  ⟨distance_pseudometric B, fun M N => SeparationQuotient.dist_mk M N, fun _ _ => dist_eq_zero.mp,
+    bindingModels_eq_iff B⟩
 
 end Cslib.Bioinformatics.Motifs.PWM.Alignment
