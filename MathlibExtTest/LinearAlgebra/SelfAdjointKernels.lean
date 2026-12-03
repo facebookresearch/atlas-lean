@@ -19,7 +19,7 @@ open LinearMap
 private theorem isCompl_complex {V : Type} [AddCommGroup V] [Module ℂ V]
     [FiniteDimensional ℂ V] {B : V →ₗ[ℂ] V →ₗ⋆[ℂ] ℂ} (hB : ∀ x, B x x = 0 → x = 0)
     {A : Module.End ℂ V} (hA : IsAdjointPair B B A A) : IsCompl (ker A) (range A) :=
-  isCompl_ker_range_of_isAdjointPair hB hA
+  isCompl_ker_range_of_anisotropic_of_isAdjointPair hB hA
 
 /-- For an idempotent the complement statement is Mathlib's, with no form needed;
 the self-adjoint version applies to non-idempotent operators such as `p * (1 - q) * p`. -/
@@ -34,7 +34,8 @@ example {K V : Type*} [Field K] [StarRing K] [AddCommGroup V] [Module K V]
     (hp : IsIdempotentElem p) (hq : IsIdempotentElem q) (hpB : IsAdjointPair B B p p)
     (hqB : IsAdjointPair B B q q) :
     ker (p * (1 - q) * p) ⊓ range p = range p ⊓ range q :=
-  ker_mul_one_sub_mul_inf_range_eq hB hp hq hpB hqB
+  ker_mul_one_sub_mul_inf_range_eq_of_anisotropic_of_isIdempotentElem_of_isAdjointPair hB hp hq
+    hpB hqB
 
 /-- Boundary example: for the empty list the kernel of the product is `⊥`. -/
 example {K V ι : Type*} [Field K] [StarRing K] [AddCommGroup V] [Module K V]
@@ -42,4 +43,4 @@ example {K V ι : Type*} [Field K] [StarRing K] [AddCommGroup V] [Module K V]
     (A : ι → Module.End K V) (hA : ∀ i, IsAdjointPair B B (A i) (A i))
     (hc : ∀ i j, Commute (A i) (A j)) :
     ker (([] : List ι).map A).prod ≤ ⊥ := by
-  simpa using ker_list_prod_le_iSup_ker_of_isAdjointPair hB [] A hA hc
+  simpa using ker_list_prod_le_iSup_ker_of_anisotropic_of_isAdjointPair_of_commute hB [] A hA hc

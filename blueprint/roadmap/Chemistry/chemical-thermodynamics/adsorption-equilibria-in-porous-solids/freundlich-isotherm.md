@@ -8,21 +8,15 @@ $$
 q_e = K_F\, C_e^{1/n},
 $$
 
-with Freundlich constant $K_F > 0$ (units fixed by those of $q_e$ and $C_e$) and exponent $n > 0$; values $1/n < 1$
-are read as favourable adsorption. The law has no saturation capacity: $q_e \to \infty$ as $C_e \to \infty$. For
-$n > 1$ its slope at $C_e = 0^+$ is infinite, so it does not reduce to Henry's law at low concentration.
+with Freundlich constant $K_F > 0$ (units fixed by those of $q_e$ and $C_e$) and exponent $n > 0$.
+
+## Remarks
+
+Values $1/n < 1$ are read as favourable adsorption. The law has no saturation capacity: $q_e \to \infty$ as $C_e \to \infty$ ([Tendsto freundlich Uptake at Top](tendsto-freundlich-uptake-at-top.md)). For $n > 1$ its slope at $C_e = 0^+$ is infinite, so it does not reduce to Henry's law at low concentration ([Tendsto freundlich Uptake derivative nhds GT zero](tendsto-freundlich-uptake-derivative-nhd.md), [Tendsto freundlich Uptake div nhds GT zero](tendsto-freundlich-uptake-div-nhds-gt-ze.md)).
 
 ## Context
 
 Undergraduate level. Freundlich fits accompany Langmuir fits in most liquid-phase uptake studies of metal–organic frameworks, where a better Freundlich fit at high concentration is read as site heterogeneity.
-
-## Depends on
-
-None.
-
-## Proof depends on
-
-None.
 
 ## Expansion
 

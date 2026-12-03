@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/NumberTheory/PrimeOrderRepetendRemainders.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "d3f2fdc92f9f1b5d0bf25d01325b66f109f7e9466784cd3c959b4b7748dd96e2", "rationale": "Move the statement and docstring of Booth and Horton’s Corollary 2 from WantedExt/NumberTheory/RepetendTableWanted.lean and prove the prime-order remainder identity."}
+  ]
+}
