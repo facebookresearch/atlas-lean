@@ -169,7 +169,7 @@ private theorem through_value : outputChart.hom.hom throughClass = (3 : ℚ) := 
     dsimp only [outputChart]
     rw [Iso.trans_hom, Functor.mapIso_hom, Iso.symm_hom,
       Preadditive.zsmul_comp, ← Category.assoc, ← H₀.map_comp,
-      baselineIso.hom_inv_id, H₀.map_id, Category.id_comp]
+      baselineIso.hom_inv_id, H₀.map_id inputObject, Category.id_comp]
   change (H₀.map (η.app Kh ≫ comparison.app (DerivedCategory.Qh.obj Kh)) ≫
     outputChart.hom).hom inputClass = (3 : ℚ)
   rw [h]
@@ -186,7 +186,9 @@ private theorem input_map_two : inputMapTwo = (2 : ℤ) • 𝟙 inputObject := 
   change DerivedCategory.Qh.map
       ((I.mapHomotopyCategory (ComplexShape.up ℤ)).map (Q.map ((2 : ℤ) • 𝟙 K))) =
     (2 : ℤ) • 𝟙 inputObject
-  simp only [Functor.map_zsmul, Functor.map_id]
+  simp only [Functor.map_zsmul]
+  rw [Q.map_id K, (I.mapHomotopyCategory c).map_id Kh,
+    DerivedCategory.Qh.map_id ((I.mapHomotopyCategory c).obj Kh)]
 
 private theorem actual_naturality :
     inputMapTwo ≫ η.app Kh ≫ comparison.app (DerivedCategory.Qh.obj Kh) =
