@@ -35,6 +35,12 @@ out-of-domain `q` cannot be passed silently.
 * `MetaMathlibExt.QPochhammer.hasProd_qPochhammerInf`
 * `MetaMathlibExt.QPochhammer.qPochhammerInfRaw_split`
 * `MetaMathlibExt.QPochhammer.qPochhammerInfRaw_two_one`
+
+## References
+
+* `qPochhammerInfRaw_eq_eulerFunction` adapts the proof of the former private lemma
+  `qPochhammerInfRaw_self` in
+  `MathlibExt/Combinatorics/Enumerative/Partition/OverpartitionMex.lean`.
 -/
 
 @[expose] public section
