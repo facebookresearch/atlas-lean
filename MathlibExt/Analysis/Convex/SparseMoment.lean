@@ -94,7 +94,8 @@ def monotoneDensities (d : Direction) : Set (ℝ → ℝ) :=
 noncomputable def monotoneMoments (A : Finset ℕ) (d : Direction) : Set (A → ℝ) :=
   closure (densityMoment A '' monotoneDensities d)
 
-/-- Moments of nonnegative monotone step densities with at most `k` breaks, up to closure. -/
+/-- For a fixed direction `d`, the closure of the `A`-moment vectors of nonnegative step densities
+that are monotone in direction `d` and have at most `k` breakpoints on `[0,1]`. -/
 noncomputable def monotoneStepMoments (A : Finset ℕ) (k : ℕ) (d : Direction) : Set (A → ℝ) :=
   closure (densityMoment A '' (stepDensities k ∩ monotoneDensities d))
 
