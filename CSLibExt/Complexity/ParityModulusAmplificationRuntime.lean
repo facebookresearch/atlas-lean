@@ -221,35 +221,10 @@ theorem size_lt_length_encodeBody {n : ℕ} (f : BooleanFormula n) :
 
 open Cslib.Complexity.ParityModulusAmplification (Formula weight)
 
-/-- The unary arity header records all assignment variables, including unused ones. -/
+/-- The unary `header f.arity` followed by the preorder code `encodeBody f.body`.
+The header records all assignment variables, including unused ones. This uncounted form
+is used to compare lengths; `framedEncoding` uses the additional frame count. -/
 def encodeFormula (f : Formula) : List Bool := header f.arity ++ encodeBody f.body
-
-/-- Parse one whole encoded formula, rejecting any trailing junk. -/
-def decodeFormula (bits : List Bool) : Option Formula := do
-  let (arity, rest) ← takeHeader bits
-  let (body, rest') ← decodeBody arity rest.length rest
-  if rest'.isEmpty then some ⟨arity, body⟩ else none
-
-@[simp] theorem decodeFormula_encodeFormula (f : Formula) :
-    decodeFormula (encodeFormula f) = some f := by
-  cases f with
-  | mk n g =>
-    unfold decodeFormula encodeFormula
-    rw [takeHeader_header]
-    change (do
-      let (body, rest') ← decodeBody n (encodeBody g).length (encodeBody g)
-      if rest'.isEmpty then some (Formula.mk n body) else none) = _
-    have h := decodeBody_encodeBody g (encodeBody g).length (size_lt_length_encodeBody g) []
-    rw [List.append_nil] at h
-    rw [h]
-    rfl
-
-/-- A formula's unary arity header followed by its preorder body encoding, with a decoder
-that recovers the formula from that bitstring. -/
-@[instance_reducible] def formulaEncoding : MetaMathlibExt.BitstringEncoding Formula where
-  encode := encodeFormula
-  decode := decodeFormula
-  decode_encode := decodeFormula_encodeFormula
 
 /-- Each token has at most `n+4` bits, and the number of tokens is at most twice the number
 of gates plus one. -/
@@ -302,7 +277,8 @@ def frames {n : ℕ} : BooleanFormula n → List Frame
   | .and g h => .and :: (frames g ++ frames h)
   | .or g h => .or :: (frames g ++ frames h)
 
-/-- The checked bit representation of one frame. -/
+/-- Encode a frame using `000` followed by the delimited unary index for a variable,
+or the three-bit tags `001`, `010`, `011`, `100`, and `101` for false, true, NOT, AND, and OR. -/
 def Frame.bits : Frame → List Bool
   | .var i => false :: false :: false :: header i
   | .lit false => [false, false, true]
@@ -376,7 +352,8 @@ private theorem consecutive_foldr {n : ℕ} (start : ℕ) :
     have he (i : Fin n) : start + (i.val + 1) = start + 1 + i.val := by omega
     simp only [he, ih]
 
-/-- The stock inactive-variable test expands to the same index-tag stream. -/
+/-- For indices consecutive in order starting at `start`, the stock inactive-variable
+test expands to the guard frame stream for those indices. -/
 theorem frames_zeroTests {n m : ℕ} (idx : Fin n → Fin m) (start : ℕ)
     (h : ∀ i, (idx i).val = start + i.val) :
     frames (zeroTests idx) = guardFrames start n := by
@@ -437,7 +414,8 @@ theorem toFrames_add (f g : Formula) : toFrames (add f g) = (toFrames f).add (to
   have h₄ := frames_zeroTests r f.arity hr
   simp [FrameFormula.add, toFrames, ss, frames, h₁, h₂, h₃, h₄, List.append_assoc]
 
-/-- One streaming round uses the same seven independent copies and two selected products. -/
+/-- In flat preorder form, take the selector sum of four choices times three
+independent copies of `x` and three choices times four independent copies of `x`. -/
 def FrameFormula.round (x : FrameFormula) : FrameFormula :=
   let square := x.mul x
   let cube := square.mul x
@@ -594,8 +572,9 @@ private theorem copyIndex_run (n : ℕ) (v : Option Bool) (i o t y : List Bool) 
     rw [unary_shift n y] at h
     exact h
 
-/-- The index shifter consumes `header n` and writes the reversal of `header (k+n)`, preserving
-both the unread suffix and the original offset and leaving temporary storage empty. -/
+/-- From unary offset `k` and an empty temporary stack, the shifter consumes `header n`
+and prepends the reverse of `header (k+n)` to the output in `2*k + n + 3` transitions.
+It preserves the unread suffix and offset and leaves temporary storage empty. -/
 theorem shiftMachine_run (k n : ℕ) (v : Option Bool) (i y : List Bool) :
     Run shiftMachine (2 * k + n + 3)
       (shiftCfg .copyOffset v (header n ++ i) (List.replicate k true) [] y)
@@ -3629,8 +3608,8 @@ private theorem pipe_round (f : Formula) (v : Option Bool) :
     simpa [pipeFinishEmb, pipeFinishMap, finishStacks, emitHeaderStacks, encodeFramed,
       bitsOf_frames, round_arity_formula, round_frame_count, a, c, bits] using h
 
-/-- Maximum stack growth during a single transition, computed from the finite
-statement syntax before any inputs or saved state are considered. -/
+/-- A syntactic upper bound on growth of any one stack in a single transition,
+computed without evaluating branch predicates. -/
 private def stmtGrowth {K Λ σ : Type} {Γ : K → Type} : TM2.Stmt Γ Λ σ → Nat
   | .push _ _ q => stmtGrowth q + 1
   | .peek _ _ q | .pop _ _ q | .load _ q => stmtGrowth q
@@ -4074,14 +4053,6 @@ private theorem frames_length_bounds {n : Nat} (g : BooleanFormula n) :
     simp only [frames, BooleanFormula.size, List.length_cons, List.length_append]
     omega
 
-private theorem runtime_weight_round (f : Formula) : weight (round f) ≤ 64 * weight f := by
-  have hx := (frames_length_bounds f.body).2
-  have hnew := (frames_length_bounds (round f).body).1
-  rw [round_frame_count] at hnew
-  have ha := round_arity_formula f
-  unfold weight
-  omega
-
 private theorem bits_le_framed (f : Formula) :
     (bitsOf (frames f.body)).length ≤ (encodeFramed f).length := by
   simp only [encodeFramed, List.length_append]
@@ -4116,7 +4087,7 @@ private theorem pipeRoundCost_polynomial (f : Formula) :
   have hcore' : roundCoreCost f.arity (frames f.body) ≤ 51800 * w ^ 4 := by
     convert hcore using 1; ring
   have hwr : weight (round f) + 4 ≤ 64 * w := by
-    have h := runtime_weight_round f
+    have h := weight_round f
     dsimp [w]
     omega
   have hr := (length_encodeFramed_le_polynomial (round f)).trans
@@ -4146,7 +4117,7 @@ private theorem roundUnitBound_polynomial (f : Formula) :
   have hf := length_encodeFramed_le_polynomial f
   change _ ≤ 4 * w ^ 2 + 1 at hf
   have hwr : weight (round f) + 4 ≤ 64 * w := by
-    have h := runtime_weight_round f
+    have h := weight_round f
     dsimp [w]
     omega
   have hr := (length_encodeFramed_le_polynomial (round f)).trans
@@ -4288,7 +4259,7 @@ private theorem iterationBound_le (r : Nat) (f : Formula) :
         _ ≤ u := Nat.mul_le_mul_right w hp
     have hu : 1 ≤ u ^ 4 := Nat.one_le_pow _ _ (hw.trans huw)
     have h' : w' ≤ 64 * w := by
-      have h := runtime_weight_round f
+      have h := weight_round f
       dsimp [w', w]
       omega
     have hscale : 64 ^ r * w' ≤ u := by
@@ -4324,24 +4295,6 @@ private theorem roundCount_le (m : Nat) : Nat.clog 2 (m + 1) ≤ m := by
       rw [roundCount_succ m (by omega)]
       exact (Nat.add_le_add_right (ih _ hd) 1).trans (by omega)
 
-private theorem amplification_scale_le (m : Nat) :
-    64 ^ Nat.clog 2 (m + 1) ≤ (2 * (m + 1)) ^ 6 := by
-  have hp : 2 ^ Nat.clog 2 (m + 1) ≤ 2 * (m + 1) := by
-    by_cases hm : m = 0
-    · subst m; decide
-    have hpos := Nat.clog_pos (b := 2) (by decide) (show 1 < m + 1 by omega)
-    have h := Nat.pow_pred_clog_lt_self 2 (show 1 < m + 1 by omega)
-    calc
-      2 ^ Nat.clog 2 (m + 1) = 2 ^ (Nat.clog 2 (m + 1)).pred * 2 := by
-        nth_rw 1 [← Nat.succ_pred_eq_of_pos hpos]
-        rw [pow_succ]
-      _ ≤ 2 * (m + 1) := by omega
-  calc
-    64 ^ Nat.clog 2 (m + 1) = (2 ^ Nat.clog 2 (m + 1)) ^ 6 := by
-      change (2 ^ 6 : Nat) ^ Nat.clog 2 (m + 1) = _
-      rw [← pow_mul, ← pow_mul, Nat.mul_comm 6]
-    _ ≤ _ := Nat.pow_le_pow_left hp 6
-
 /-- All the amplification rounds are bounded by a fixed polynomial in the total
 number of bits of the unary parameter prefix and the counted formula stream. -/
 private theorem amplification_iterations_le (f : Formula) (m L : Nat)
@@ -4350,7 +4303,7 @@ private theorem amplification_iterations_le (f : Formula) (m L : Nat)
       (L + 1) * (unitPolynomialFactor + 3) * (((2 * (L + 1)) ^ 6) * (L + 4)) ^ 4 := by
   have hweight : weight f + 4 ≤ L + 4 :=
     Nat.add_le_add_right ((weight_le_length_encodeFramed f).trans hf) 4
-  have hscale := (amplification_scale_le m).trans
+  have hscale := (roundMultiplier_le m).trans
     (Nat.pow_le_pow_left (Nat.mul_le_mul_left 2 (show m + 1 ≤ L + 1 by omega)) 6)
   apply (iterationBound_le _ _).trans
   refine Nat.mul_le_mul ?_ (Nat.pow_le_pow_left (Nat.mul_le_mul hscale hweight) 4)
