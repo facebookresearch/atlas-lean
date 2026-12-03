@@ -20,7 +20,7 @@
     },
     {
       "path": "MathlibExt/Algebra/Homology/DerivedCategory/RightDerivedFunctorPlusUnboundedComparison.lean",
-      "published_sha256": "b21c366e4eb29f7d4abcdf37d60e5f76bb759629db0acc1268a25190e76a9866",
+      "published_sha256": "997d9a0646f62c2fcdc1118a3568cb435e6f0e662dbf1a8872af8a4b0fcaaae7",
       "classification": "authored general native API and typed client; Apache-adapted proof portions credited in retained file notices",
       "has_imported_legacy_origin_row": false
     },
