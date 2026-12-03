@@ -227,8 +227,9 @@ private theorem circularCompositionCountMod_univ_eq_card (m q n : ℕ) :
       (circularCutSets m q n).card := by
   simp [circularCompositionCountMod, circularCutSets, setMultiplicity]
 
-/-- **Unrestricted circular compositions modulo one.** For every size `n`, residue `0` modulo
-`1` counts all nonempty subsets of the `n` circular boundaries. -/
+/-- **Unrestricted circular compositions modulo one.** For every `n`, the number
+`c(ℕ, 1, 0; n)` of circular compositions of `n` with unrestricted parts, that is, of nonempty
+sets of removed edges of the cycle graph `C_n`, is `2 ^ n - 1`; both sides are `0` for `n = 0`. -/
 public theorem circularCompositionCountMod_univ_one (n : ℕ) :
     circularCompositionCountMod (setMultiplicity Set.univ) 1 0 n = 2 ^ n - 1 := by
   rw [circularCompositionCountMod_univ_eq_card]
