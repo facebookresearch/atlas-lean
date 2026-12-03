@@ -964,8 +964,9 @@ class ThirdReview(unittest.TestCase):
         during = ("import os\nreal = r.write_fragment\n"
                   "def interrupted(*args, **kwargs):\n"
                   "    def stop(*a, **k):\n        raise KeyboardInterrupt\n"
-                  "    os.fdopen = stop\n"
-                  "    return real(*args, **kwargs)\n"
+                  "    fdopen, os.fdopen = os.fdopen, stop\n"
+                  "    try:\n        return real(*args, **kwargs)\n"
+                  "    finally:\n        os.fdopen = fdopen\n"
                   "r.write_fragment = interrupted")
         after = ("real = r.write_fragment\n"
                  "def interrupted(*args, **kwargs):\n"
@@ -1083,6 +1084,92 @@ class FourthReview(unittest.TestCase):
                 trees.append({path.relative_to(fixture.root).as_posix(): path.read_text().replace(new, "af_new")
                               for path in sorted((fixture.root / "blueprint").rglob("*")) if path.is_file()})
         self.assertEqual(trees[0], trees[1])
+
+
+@unittest.skipUnless(shutil.which("git"), "git is needed")
+class FifthReview(unittest.TestCase):
+    """The cases of the independent review of bccadf24 (findings 20 and 21), each on the fixture."""
+
+    def snapshot(self, fixture: Fixture) -> dict[str, bytes]:
+        return {path.relative_to(fixture.root).as_posix(): path.read_bytes()
+                for path in sorted(fixture.root.rglob("*")) if path.is_file() and ".git" not in path.parts
+                and "__pycache__" not in path.parts}
+
+    def assert_restored(self, fixture: Fixture, before: dict[str, bytes], result) -> None:
+        self.assertNotEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.assertIn("every file this run wrote is as it was before the run", result.stderr)
+        self.assertEqual(self.snapshot(fixture), before)
+        self.assertEqual(fixture.status(), "")
+
+    def test_20_a_short_write_leaves_the_file_whole(self) -> None:
+        # A real short write: the file size limit set, for the write of Algebra.jsonl, to its size plus one byte.
+        setup = ("import resource, signal\nfrom pathlib import Path\nreal = r.install\n"
+                 "def limited(path, data, mode=None):\n"
+                 "    if Path(path).name != 'Algebra.jsonl':\n        return real(path, data, mode)\n"
+                 "    signal.signal(signal.SIGXFSZ, signal.SIG_IGN)\n"
+                 "    soft, hard = resource.getrlimit(resource.RLIMIT_FSIZE)\n"
+                 "    resource.setrlimit(resource.RLIMIT_FSIZE, (Path(path).stat().st_size + 1, hard))\n"
+                 "    try:\n        return real(path, data, mode)\n"
+                 "    finally:\n        resource.setrlimit(resource.RLIMIT_FSIZE, (soft, hard))\n"
+                 "r.install = limited")
+        for extra in ((), ("--whole-vault",)):
+            with self.subTest(extra):
+                fixture = Fixture(self)
+                before = self.snapshot(fixture)
+                result = fixture.hooked(setup, *NEST, *extra)
+                self.assertIn("File too large", result.stderr)
+                self.assert_restored(fixture, before, result)
+                self.assertFalse(list((fixture.root / "blueprint/links").glob(".*partial")))
+
+    def test_21_a_stop_right_after_any_write_is_undone(self) -> None:
+        # Right after apply_move succeeded, before anything else of the run: the case of the review.
+        fixture = Fixture(self)
+        before = self.snapshot(fixture)
+        result = fixture.hooked("import autoform_cli.move as m\nreal = m.apply_move\n"
+                                "def applied_then_stop(plan):\n    real(plan)\n    raise KeyboardInterrupt\n"
+                                "m.apply_move = applied_then_stop", *NEST, "--whole-vault")
+        self.assert_restored(fixture, before, result)
+        # And right after each of the run's own writes in turn, in both modes, until the run finishes.
+        for extra in ((), ("--whole-vault",)):
+            for number in range(1, 30):
+                with self.subTest(extra=extra, after_write=number):
+                    fixture = Fixture(self)
+                    before = self.snapshot(fixture)
+                    setup = ("real = r.install\ncount = [0]\n"
+                             "def install_then_stop(*args, **kwargs):\n"
+                             "    real(*args, **kwargs)\n"
+                             "    count[0] += 1\n"
+                             f"    if count[0] == {number}:\n        raise KeyboardInterrupt\n"
+                             "r.install = install_then_stop\n"
+                             "r.run_checks = lambda *args, **kwargs: []")
+                    result = fixture.hooked(setup, *NEST, *extra)
+                    if result.returncode == 0:
+                        break
+                    self.assert_restored(fixture, before, result)
+            self.assertGreater(number, 3, "the run makes several writes of its own")
+
+    def test_21_the_journal_counts_a_planned_write_as_the_run_s_own(self) -> None:
+        root = Path(tempfile.mkdtemp(prefix="regroup-journal-")).resolve()
+        self.addCleanup(shutil.rmtree, root, True)
+        (root / "moved.md").write_bytes(b"page\n")
+        (root / "edited.md").write_bytes(b"before\n")
+        (root / "untouched.md").write_bytes(b"before\n")
+        journal = regroup.Journal()
+        # As run_moves_journaled marks a move's plan before apply_move: a removal, a new file and an edit.
+        journal.mark(root / "moved.md", None)
+        journal.parents(root / "new" / "moved.md")
+        journal.mark(root / "new" / "moved.md", b"page\n")
+        journal.mark(root / "edited.md", b"after\n")
+        journal.mark(root / "untouched.md", b"after\n")
+        # apply_move then writes them all but the last.
+        (root / "new").mkdir()
+        (root / "moved.md").rename(root / "new" / "moved.md")
+        (root / "edited.md").write_bytes(b"after\n")
+        self.assertEqual(journal.undo(), ([], []))
+        self.assertEqual((root / "moved.md").read_bytes(), b"page\n")
+        self.assertEqual((root / "edited.md").read_bytes(), b"before\n")
+        self.assertEqual((root / "untouched.md").read_bytes(), b"before\n")
+        self.assertFalse((root / "new").exists())
 
 
 if __name__ == "__main__":
