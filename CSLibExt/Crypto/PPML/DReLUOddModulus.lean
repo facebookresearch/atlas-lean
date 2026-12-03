@@ -9,7 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import CSLibExt.Crypto.PPML.DReLUFromMSB
-public import Mathlib.Data.ZMod.ValMinAbs
+public import Mathlib.Data.ZMod.Basic
 
 /-!
 # The sign of two additive shares over an odd modulus
@@ -28,9 +28,12 @@ alone decides which of the two comparisons is constant in `a₁`.
 In two's complement at width `ℓ ≥ 1`, DReLU is the complement of bit `ℓ - 1` of the residue
 (`Cslib.Crypto.PPML.DReLUFromMSB.drelu_eq_not_msb`). For odd `n`, DReLU is the complement of one
 fixed bit of the lift exactly when `n + 1` is a power of two: it is bit `1` for `n = 3` and bit
-`2` for `n = 7`, while for `n = 5` no bit of the lift gives the sign. At `n = 2 ^ ℓ`, `drelu`
-agrees with the two's-complement DReLU, and for odd `n`, `drelu a` is the sign of Mathlib's
-centred representative `ZMod.valMinAbs a`.
+`2` for `n = 7`, while for `n = 5` no bit of the lift gives the sign.
+
+For every `n > 0`, `drelu a` says whether core's signed residue `Int.bmod a.val n` is
+nonnegative; `Int.bmod` reads the residues from `(n + 1) / 2` on as negative. At `n = 2 ^ ℓ` it is
+two's-complement decoding (`BitVec.toInt_ofNat'`), so there `drelu` agrees with the DReLU of
+`Cslib.Crypto.PPML.DReLUFromMSB`.
 
 This is arithmetic correctness of the case split, not a construction or a security proof of the
 comparison protocols that evaluate it.
@@ -69,19 +72,16 @@ def rt (n a₀ a₁ : ℕ) : Bool := decide (n + (n - 1) / 2 < a₀ + a₁)
 -- less `n` with one.
 theorem val_natCast_add {n a₀ a₁ : ℕ} (h₀ : a₀ < n) (h₁ : a₁ < n) :
     ((a₀ + a₁ : ℕ) : ZMod n).val = if wrap n a₀ a₁ then a₀ + a₁ - n else a₀ + a₁ := by
-  rw [ZMod.val_natCast]
-  simp only [wrap, decide_eq_true_eq]
-  split_ifs with h
-  · rw [Nat.mod_eq_sub_mod (by omega), Nat.mod_eq_of_lt (by omega)]
-  · exact Nat.mod_eq_of_lt (by omega)
+  rw [ZMod.val_natCast, Nat.add_mod_eq_ite, Nat.mod_eq_of_lt h₀, Nat.mod_eq_of_lt h₁]
+  simp only [wrap, decide_eq_true_eq, show n - 1 < a₀ + a₁ ↔ n ≤ a₀ + a₁ by omega]
 
--- For odd `n`, DReLU from the three comparisons: `1 ⊕ lt` without a wrap, `1 ⊕ rt` with one.
-theorem drelu_eq_of_wrap {n a₀ a₁ : ℕ} (hn : Odd n) (h₀ : a₀ < n) (h₁ : a₁ < n) {a : ZMod n}
+-- DReLU from the three comparisons: `1 ⊕ lt` without a wrap, `1 ⊕ rt` with one. This holds for
+-- every `n`, odd or not.
+theorem drelu_eq_of_wrap {n a₀ a₁ : ℕ} (h₀ : a₀ < n) (h₁ : a₁ < n) {a : ZMod n}
     (ha : ((a₀ + a₁ : ℕ) : ZMod n) = a) :
     (wrap n a₀ a₁ = false → drelu a = (true ^^ lt n a₀ a₁)) ∧
       (wrap n a₀ a₁ = true → drelu a = (true ^^ rt n a₀ a₁)) := by
   subst ha
-  have hodd := Nat.odd_iff.mp hn
   rw [drelu, val_natCast_add h₀ h₁]
   constructor <;> intro hw <;> rw [hw] <;> simp only [wrap, decide_eq_false_iff_not,
     decide_eq_true_eq] at hw <;> simp only [Bool.false_eq_true, ↓reduceIte, lt, rt,
@@ -98,10 +98,7 @@ theorem lt_or_rt_constant {n a₀ a₁ : ℕ} (h₁ : a₁ < n) :
 private theorem testBit_eq_decide {x k : ℕ} (hx : x < 2 ^ (k + 1)) :
     x.testBit k = decide (2 ^ k ≤ x) := by
   by_cases h : 2 ^ k ≤ x
-  · obtain ⟨y, rfl⟩ := Nat.exists_eq_add_of_le h
-    have hy : y < 2 ^ k := by rw [Nat.pow_succ] at hx; omega
-    rw [Nat.testBit_two_pow_add_eq, Nat.testBit_lt_two_pow hy, decide_eq_true h]
-    rfl
+  · rw [Nat.testBit_of_two_pow_le_and_two_pow_add_one_gt h hx, decide_eq_true h]
   · rw [Nat.testBit_lt_two_pow (by omega), decide_eq_false h]
 
 -- For odd `n`, DReLU is the complement of one fixed bit of the lift, for every residue, exactly
@@ -138,24 +135,22 @@ theorem exists_testBit_iff {n : ℕ} (hn : Odd n) :
     rw [drelu, testBit_eq_decide (by rw [Nat.pow_succ]; omega), ← decide_not, decide_eq_decide]
     omega
 
--- At `n = 2 ^ ℓ` with `ℓ ≥ 1`, `drelu` agrees with two's-complement DReLU
--- (`DReLUFromMSB.drelu`) on every natural representative.
-theorem drelu_natCast_two_pow {ℓ : ℕ} (hℓ : 0 < ℓ) (x : ℕ) :
-    drelu (x : ZMod (2 ^ ℓ)) = DReLUFromMSB.drelu ℓ x := by
-  rw [DReLUFromMSB.drelu_eq_not_msb hℓ, DReLUFromMSB.msb_eq_testBit hℓ, drelu, ZMod.val_natCast]
-  obtain ⟨k, rfl⟩ : ∃ k, ℓ = k + 1 := ⟨ℓ - 1, by omega⟩
-  have hx : x % 2 ^ (k + 1) < 2 ^ (k + 1) := Nat.mod_lt _ (Nat.two_pow_pos _)
-  rw [Nat.add_sub_cancel, testBit_eq_decide hx, ← decide_not, decide_eq_decide, Nat.pow_succ]
-  rw [Nat.pow_succ] at hx
-  omega
+-- For `n > 0`, `drelu a` says whether core's signed residue `Int.bmod a.val n` is nonnegative:
+-- `Int.bmod` reads the residues from `(n + 1) / 2` on as negative.
+theorem drelu_eq_decide_bmod_nonneg {n : ℕ} [NeZero n] (a : ZMod n) :
+    drelu a = decide (0 ≤ Int.bmod (a.val : ℤ) n) := by
+  have h := a.val_lt
+  have hmod : (a.val : ℤ) % (n : ℤ) = a.val := Int.emod_eq_of_lt (by omega) (by omega)
+  rw [drelu, Int.bmod_def, hmod, decide_eq_decide]
+  split_ifs <;> omega
 
--- For odd `n`, `drelu a` is the sign of Mathlib's centred representative `ZMod.valMinAbs a`.
-theorem drelu_eq_decide_valMinAbs_nonneg {n : ℕ} (hn : Odd n) (a : ZMod n) :
-    drelu a = decide (0 ≤ a.valMinAbs) := by
-  have : NeZero n := ⟨hn.pos.ne'⟩
-  have hodd := Nat.odd_iff.mp hn
-  rw [drelu, decide_eq_decide, ZMod.valMinAbs_nonneg_iff]
-  omega
+-- At `n = 2 ^ ℓ`, `drelu` agrees with two's-complement DReLU (`DReLUFromMSB.drelu`) on every
+-- natural representative, as two's-complement decoding is `Int.bmod` at `2 ^ ℓ`
+-- (`BitVec.toInt_ofNat'`).
+theorem drelu_natCast_two_pow (ℓ x : ℕ) :
+    drelu (x : ZMod (2 ^ ℓ)) = DReLUFromMSB.drelu ℓ x := by
+  rw [drelu_eq_decide_bmod_nonneg, ZMod.val_natCast, DReLUFromMSB.drelu, DReLUFromMSB.toSigned,
+    BitVec.toInt_ofNat', Int.natCast_mod, Int.emod_bmod]
 
 /-- **Sign test for additive shares over an odd modulus.** Let `n` be odd. Call `a : ZMod n`
 nonnegative when its lift `a.val` is below `⌈n / 2⌉ = (n + 1) / 2`, so that `drelu a` is true
@@ -184,7 +179,7 @@ theorem sign_test {n : ℕ} (hn : Odd n) :
       ((n - 1) / 2 < a₀ → lt n a₀ a₁ = true) ∧ (a₀ ≤ (n - 1) / 2 → rt n a₀ a₁ = false)) ∧
     (∀ ℓ : ℕ, 0 < ℓ → ∀ x : ℕ, DReLUFromMSB.drelu ℓ x = !(x % 2 ^ ℓ).testBit (ℓ - 1)) ∧
     ((∃ i : ℕ, ∀ a : ZMod n, drelu a = !a.val.testBit i) ↔ ∃ k : ℕ, n + 1 = 2 ^ k) :=
-  ⟨fun _ _ _ h₀ h₁ ha => drelu_eq_of_wrap hn h₀ h₁ ha,
+  ⟨fun _ _ _ h₀ h₁ ha => drelu_eq_of_wrap h₀ h₁ ha,
     fun _ _ _ h₁ => lt_or_rt_constant h₁,
     fun _ hℓ x => by rw [DReLUFromMSB.drelu_eq_not_msb hℓ, DReLUFromMSB.msb_eq_testBit hℓ],
     exists_testBit_iff hn⟩
