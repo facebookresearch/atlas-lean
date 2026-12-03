@@ -15,7 +15,9 @@ public import Mathlib.LinearAlgebra.Matrix.Irreducible.Defs
 import Mathlib.Analysis.Complex.Polynomial.Basic
 import Mathlib.Analysis.Matrix.Spectrum
 import Mathlib.FieldTheory.IsAlgClosed.Spectrum
+import Mathlib.LinearAlgebra.Eigenspace.Matrix
 import Mathlib.LinearAlgebra.Matrix.Charpoly.Eigs
+import MathlibExt.LinearAlgebra.Eigenspace.MulComm
 import MathlibExt.LinearAlgebra.Matrix.MMatrix
 import MathlibExt.LinearAlgebra.Matrix.PerronFrobenius
 
@@ -221,23 +223,17 @@ end Irreducible
 
 section SpectralRadius
 
--- `A B` and `B A` have the same nonzero eigenvalues, so the same quasispectrum.
+-- `A B` and `B A` have the same nonzero eigenvalues
+-- (`MathlibExt.LinearAlgebra.Eigenspace.MulComm.Matrix.hasEigenvalue_mul_iff`), so the same
+-- quasispectrum.
 private theorem quasispectrum_mul_comm (A : Matrix m n ℂ) (B : Matrix n m ℂ) :
     quasispectrum ℂ (A * B) = quasispectrum ℂ (B * A) := by
   classical
   have key : ∀ μ : ℂ, μ ≠ 0 → (μ ∈ spectrum ℂ (A * B) ↔ μ ∈ spectrum ℂ (B * A)) := by
     intro μ hμ
-    have hμ' := congrArg (Polynomial.eval μ) (charpoly_mul_comm' A B)
-    simp only [Polynomial.eval_mul, Polynomial.eval_pow, Polynomial.eval_X] at hμ'
-    rw [mem_spectrum_iff_isRoot_charpoly, mem_spectrum_iff_isRoot_charpoly, Polynomial.IsRoot.def,
-      Polynomial.IsRoot.def]
-    constructor
-    · intro hr
-      rw [hr, mul_zero] at hμ'
-      exact (mul_eq_zero.1 hμ'.symm).resolve_left (pow_ne_zero _ hμ)
-    · intro hr
-      rw [hr, mul_zero] at hμ'
-      exact (mul_eq_zero.1 hμ').resolve_left (pow_ne_zero _ hμ)
+    rw [← spectrum_toLin', ← spectrum_toLin', ← Module.End.hasEigenvalue_iff_mem_spectrum,
+      ← Module.End.hasEigenvalue_iff_mem_spectrum]
+    exact MathlibExt.LinearAlgebra.Eigenspace.MulComm.Matrix.hasEigenvalue_mul_iff A B hμ
   ext μ
   rw [quasispectrum_eq_spectrum_union_zero, quasispectrum_eq_spectrum_union_zero, Set.mem_union,
     Set.mem_union, Set.mem_singleton_iff]
