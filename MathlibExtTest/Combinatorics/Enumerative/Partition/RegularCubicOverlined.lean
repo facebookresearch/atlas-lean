@@ -95,8 +95,20 @@ example : regularCubicOverlinedCount 9 3 = 8 := by
       decide
     _ = 8 := rfl
 
-example : (8 : ℤ) ∣ regularCubicOverlinedCount 9 7 :=
-  regularCubicOverlinedCount_nine_four_mul_add_three 1
+-- The first forbidden part is 9. At degree 11 the unrestricted prefix loses the
+-- contributions of one part 9, with or without an overline, and a partition of 2.
+example : regularCubicOverlinedCount 9 11 = 416 := by
+  let a (n : ℕ) : ℤ := [1, 2, 4, 8, 15, 26, 44, 72, 116, 180, 276, 416][n]?.getD 0
+  calc
+    _ = a 11 := by
+      apply count_eq_of_coeff_euler_quotient 9 11 (by decide)
+      simp (disch := decide) only [Nat.reduceMul, pow_two, map_sub, coeff_mul, coeff_mk,
+        coeff_euler]
+      decide
+    _ = 416 := rfl
+
+example : (8 : ℤ) ∣ regularCubicOverlinedCount 9 11 :=
+  regularCubicOverlinedCount_nine_four_mul_add_three 2
 
 -- One prime-square step takes the constant coefficient to index 37.
 example : regularCubicOverlinedCount 4 37 ≡ 2 [ZMOD 4] := by

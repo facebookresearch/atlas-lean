@@ -37,13 +37,14 @@ are even, so any contribution to residue three vanishes modulo eight.
 
 ## References
 
-* Pujashree Buragohain and Nipen Saikia, *Some New Congruences for l-Regular Cubic
-  Partitions with Odd Parts Overlined*, INTEGERS 24 (2024), Article A101, Section 1,
-  equation (2), Theorem 8, and Corollary 4, equation (118), p. 19.
-  https://math.colgate.edu/~integers/y101/y101.pdf
+* Pujashree Buragohain and Nipen Saikia, *Some New Congruences for ℓ-Regular Cubic
+  Partitions with Odd Parts Overlined*, INTEGERS 24 (2024), Article A101, pp. 1–21,
+  Section 1, Eq. (2), Theorem 8, and Corollary 4, Eq. (118) (p. 19).
+  <https://math.colgate.edu/~integers/y101/y101.pdf#page=19>
 * George E. Andrews, *Two theorems of Gauss and allied identities proved arithmetically*,
-  Pacific Journal of Mathematics 41 (1972), pp. 563–578, equation (1.4), p. 563.
-  We use the signed square product via `phiFiveCoreAnalog_five_pow_mul.theta_euler_product`
+  Pacific Journal of Mathematics 41 (1972), pp. 563–578, Eq. (1.4) (p. 563).
+  <https://msp.org/pjm/1972/41-3/pjm-v41-n3-p01-p.pdf>
+  The proof uses this formula of Gauss via `phiFiveCoreAnalog_five_pow_mul.theta_euler_product`
   in `MathlibExt.Combinatorics.Enumerative.Partition.OverpartitionCongruence`.
 -/
 
@@ -520,25 +521,17 @@ public theorem regularCubicOverlinedCount_four_prime_mod_four (p : ℕ) [Fact p.
   exact ⟨regularCubicOverlinedCount_four_prime_mod_four.prime_progression p hp hleg δ,
     regularCubicOverlinedCount_four_prime_mod_four.vanishing_progression p hp hleg δ⟩
 
--- Expanding an Euler product multiplies its index.
-private theorem expand_qEulerProduct_mul (j k : ℕ) (hj : j ≠ 0) (hk : k ≠ 0) :
-    expand j hj (𝔣 k) = 𝔣 (j * k) := by
-  rw [qEulerProduct_eq_expand k hk, qEulerProduct_eq_expand (j * k) (mul_ne_zero hj hk),
-    expand_mul]
-
-private theorem qEulerProduct_ne_zero {k : ℕ} (hk : 1 ≤ k) : 𝔣 k ≠ 0 := by
-  intro h
-  simpa [h] using constantCoeff_qEulerProduct hk
-
 private theorem signed_theta_euler_quotient (S : ℤ⟦X⟧) (hS : S * 𝔣 2 = 𝔣 1 ^ 2) :
     S * 𝔣 4 * mk (regularCubicOverlinedCount 9) = expand 9 (by decide) S * 𝔣 36 := by
   have hS9 : expand 9 (by decide) S * 𝔣 18 = 𝔣 9 ^ 2 := by
-    simpa only [map_mul, map_pow,
-      expand_qEulerProduct_mul 9 2 (by decide) (by decide),
-      expand_qEulerProduct_mul 9 1 (by decide) (by decide)] using
+    simpa only [map_mul, map_pow, expand_qEulerProduct 9 2 (by decide) (by decide),
+      expand_qEulerProduct 9 1 (by decide) (by decide)] using
       congrArg (expand 9 (by decide)) hS
-  apply mul_left_cancel₀ (mul_ne_zero (qEulerProduct_ne_zero (by decide : 1 ≤ 2))
-    (qEulerProduct_ne_zero (by decide : 1 ≤ 18)))
+  have hunit : IsUnit (𝔣 2 * 𝔣 18) := by
+    rw [PowerSeries.isUnit_iff_constantCoeff]
+    simp [constantCoeff_qEulerProduct (by decide : 1 ≤ 2),
+      constantCoeff_qEulerProduct (by decide : 1 ≤ 18)]
+  apply mul_left_cancel₀ hunit.ne_zero
   calc
     _ = (S * 𝔣 2) * 𝔣 4 * 𝔣 18 * mk (regularCubicOverlinedCount 9) := by ring
     _ = 𝔣 2 * 𝔣 9 ^ 2 * 𝔣 36 := by
@@ -704,9 +697,9 @@ public theorem regularCubicOverlinedCount_nine_four_mul_add_three (n : ℕ) :
     rw [← coeff_zero_eq_constantCoeff_apply, coeff_map, coeff_zero_eq_constantCoeff_apply,
       constantCoeff_qEulerProduct (by decide : 1 ≤ 1), map_one]
   have hf4 : reduceEight (𝔣 4) = expand 4 (by decide) (reduceEight (𝔣 1)) := by
-    rw [← map_expand, expand_qEulerProduct_mul 4 1 (by decide) (by decide), mul_one]
+    rw [← map_expand, expand_qEulerProduct 4 1 (by decide) (by decide), mul_one]
   have hf36 : reduceEight (𝔣 36) = expand 4 (by decide) (reduceEight (𝔣 9)) := by
-    rw [← map_expand, expand_qEulerProduct_mul 4 9 (by decide) (by decide)]
+    rw [← map_expand, expand_qEulerProduct 4 9 (by decide) (by decide)]
   have h := congrArg reduceEight (signed_theta_euler_quotient S hS)
   simp only [map_mul, map_expand, hf4, hf36, hsplit] at h
   have hv := coeff_three_mod_four_eq_zero he hd hB h (4 * n + 3) (by omega)
