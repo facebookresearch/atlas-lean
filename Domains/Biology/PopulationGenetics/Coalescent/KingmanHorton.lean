@@ -188,10 +188,11 @@ theorem Concentrates.div {Ω : ℕ → Type*} [∀ n, MeasurableSpace (Ω n)]
   simpa [Real.dist_eq] using
     (hd (x := (X n ω, Y n ω)) (by simpa [Prod.dist_eq, Real.dist_eq] using hxy))
 
-/-- The root-Horton law for positive limiting branch frequencies `c j` (Definition 21).
-Only positive orders enter the limit; no limit of successive ratios is asserted. -/
+/-- The root-Horton law for a sequence of limiting branch frequencies (Definition 21):
+the inverse roots tend to a finite, strictly positive exponent. The limit is over positive
+orders and does not assert convergence of successive ratios. -/
 def RootLaw (c : ℕ → ℝ) (R : ℝ) : Prop :=
-  Tendsto (fun j : ℕ => c j ^ (-1 / (j : ℝ))) atTop (𝓝 R)
+  0 < R ∧ Tendsto (fun j : ℕ => c j ^ (-1 / (j : ℝ))) atTop (𝓝 R)
 
 /-- The noise has one fewer Horton order after pruning. Normalizing by its own leaf count
 therefore divides each shifted Kingman frequency by the order-two frequency. -/
@@ -224,8 +225,9 @@ exponent. The shift changes the exponent from `-1/(j+1)` to `-1/j`; these are no
 at finite `j`. -/
 theorem RootLaw.pruned {c : ℕ → ℝ} {R : ℝ} (h : RootLaw c R)
     (hc : ∀ j, 0 < j → 0 < c j) : RootLaw (fun j => c (j + 1) / c 2) R := by
+  refine ⟨h.1, ?_⟩
   have h₂ := hc 2 (by decide)
-  have hshift := (tendsto_add_atTop_iff_nat 1).2 h
+  have hshift := (tendsto_add_atTop_iff_nat 1).2 h.2
   have hi : Tendsto (fun j : ℕ => 1 / (j : ℝ)) atTop (𝓝 0) :=
     tendsto_one_div_atTop_nhds_zero_nat
   have hscale : Tendsto (fun j : ℕ => 1 + 1 / (j : ℝ)) atTop (𝓝 1) := by

@@ -9,6 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import Domains.Biology.PopulationGenetics.Coalescent.KingmanHorton
+import Mathlib.Analysis.SpecificLimits.Basic
 
 /-! # Tests for Kingman and white-noise shapes -/
 
@@ -45,6 +46,74 @@ example : (([[0, 1, 2], [0, 2, 1], [1, 0, 2], [1, 2, 0], [2, 0, 1], [2, 1, 0]] :
     List (List ℕ)).map (fun xs => branchCount (some (extendedShape xs)) 2)) = [1, 1, 2, 1, 2, 1] :=
   by decide
 
+namespace DomainsTest.KingmanHorton
+
+open Filter Topology
+
+-- The comb with n + 1 leaves grows by attaching one leaf to the existing tree.
+private def comb : ℕ → Shape
+  | 0 => leaf
+  | n + 1 => fork leaf (comb n)
+
+private theorem leaves_comb (n : ℕ) : leafCount (comb n) = n + 1 := by
+  induction n with
+  | zero => rfl
+  | succ n ih => simp only [comb, leafCount_fork, leafCount_leaf, ih]; omega
+
+private theorem prune_comb (n : ℕ) : prune (some (comb (n + 1))) = some leaf := by
+  induction n with
+  | zero => rfl
+  | succ n ih => rw [comb, prune_fork, prune_leaf, ih]; rfl
+
+private theorem higher_comb (n k : ℕ) : branchCount (some (comb (n + 1))) (k + 3) = 0 := by
+  rw [← branchCount_prune _ (k + 1), prune_comb, ← branchCount_prune _ k, prune_leaf,
+    branchCount, Function.iterate_fixed (show prune none = none from rfl) k]
+  rfl
+
+private def combLimit (j : ℕ) : ℝ := if j = 1 then 1 else 0
+
+-- Derive the limiting frequencies from the actual growing combs. Order two contributes just
+-- one branch before normalization, rather than zero branches in every finite tree.
+private theorem comb_frequency_limit (j : ℕ) (hj : 0 < j) :
+    Tendsto (fun n : ℕ => (branchCount (some (comb n)) j : ℝ) / (n + 1 : ℕ)) atTop
+      (𝓝 (combLimit j)) := by
+  rcases j with _ | j
+  · omega
+  rcases j with _ | j
+  · change Tendsto _ atTop (𝓝 (1 : ℝ))
+    apply tendsto_const_nhds.congr
+    intro n
+    rw [branchCount_one, leaves_comb, div_self (by positivity)]
+  rcases j with _ | k
+  · apply (tendsto_one_div_add_atTop_nhds_zero_nat (𝕜 := ℝ)).congr'
+    filter_upwards [eventually_gt_atTop 0] with n hn
+    obtain ⟨m, rfl⟩ := Nat.exists_eq_succ_of_ne_zero hn.ne'
+    rw [← branchCount_prune _ 0, prune_comb, branchCount_one, leafCount_leaf]
+    push_cast
+    rfl
+  · apply (tendsto_const_nhds (x := (0 : ℝ)) (f := (atTop : Filter ℕ))).congr'
+    filter_upwards [eventually_gt_atTop 0] with n hn
+    obtain ⟨m, rfl⟩ := Nat.exists_eq_succ_of_ne_zero hn.ne'
+    simp [higher_comb]
+
+/-- No real exponent satisfies the root-Horton law for the limiting frequencies of
+the growing combs. The real-power expression alone tends to zero. -/
+theorem no_rootLaw_comb_profile : ¬ ∃ R, RootLaw (fun j => if j = 1 then 1 else 0) R := by
+  change ¬ ∃ R, RootLaw combLimit R
+  have hz : Tendsto (fun j : ℕ => combLimit j ^ (-1 / (j : ℝ))) atTop (𝓝 0) := by
+    apply tendsto_const_nhds.congr'
+    filter_upwards [eventually_gt_atTop 1] with j hj
+    have hn : (j : ℝ) ≠ 0 := by exact_mod_cast (by omega : j ≠ 0)
+    simp [combLimit, ne_of_gt hj, Real.zero_rpow, hn]
+  rintro ⟨R, h⟩
+  exact h.1.ne (tendsto_nhds_unique hz h.2)
+
+#print axioms comb_frequency_limit
+#print axioms no_rootLaw_comb_profile
+
+end DomainsTest.KingmanHorton
+
+#print axioms RootLaw.pruned
 #print axioms leafCount_kingmanShape
 #print axioms prune_extendedShape
 #print axioms leafCount_extendedShape
