@@ -4,12 +4,16 @@ Let $n \ge 1$, and consider the $n$-site sequential distributive phosphorylation
 
 ## Remarks
 
-Wang and Sontag (Theorem 1) prove it by reducing the steady states to the positive roots of one polynomial in one variable and perturbing from enzyme totals $0$; for $n = 2$ it gives three positive steady states, the [upper bound $2n - 1$](at-most-2n-1-steady-states-in-the-n-site-futile-cycle.md).
+Wang and Sontag (Theorem 1) prove it by reducing the steady states to the positive roots of one polynomial in one variable and perturbing from enzyme totals $0$; for $n = 2$ it gives three positive steady states, the [upper bound $2n - 1$](at-most-2n-1-steady-states-in-the-n-site-futile-cycle.md). The perturbation step uses the implicit function theorem at each simple root of the limiting polynomial. The source writes $\kappa \in \mathbb R_+^{6n-6}$; it lists $6n$ constants (six groups of $n$), so $6n$ is meant (our note).
 
 ## Depends on
 
 - [Rates](futile-cycle-steady-states/rates.md)
 - [Positive Steady States](futile-cycle-steady-states/positive-steady-states.md)
+
+## Proof depends on
+
+- [Implicit function theorem](../../../../Analysis/real-functions/multivariable-calculus/implicit-function-theorem.md)
 
 ## Sources
 
