@@ -1071,4 +1071,283 @@ private theorem isSolution_example₂ {θ₁ ρ η α : ℝ} (hα : α = ρ * 2)
 
 end Fibres
 
+/-! ### The page -/
+
+section Page
+
+private theorem ApparentParams.curve_congr (q : ApparentParams) {υ υ' : ℝ → ℝ}
+    (h : EqOn υ υ' (Ici 0)) {t : ℝ} (ht : 0 ≤ t) : q.curve υ t = q.curve υ' t := by
+  simp only [ApparentParams.curve]
+  congr 1
+  refine integral_congr fun s hs => ?_
+  rw [uIcc_of_le ht] at hs
+  simp only [h hs.1]
+
+private theorem measuredInput_zero (Y : Observation) (p : Params) (s : ℝ) :
+    Y.measuredInput p 0 s = 0 := by
+  cases Y <;> simp [Observation.measuredInput]
+
+private theorem continuousOn_measuredInput (Y : Observation) (p : Params) {u : ℝ → ℝ}
+    (hu : ContinuousOn u (Ici 0)) : ContinuousOn (Y.measuredInput p u) (Ici 0) := by
+  cases Y
+  · exact hu
+  · exact continuousOn_const.mul hu
+
+private theorem initialAmount_pos {Y : Observation} {p : Params} (hs : p.Standing) :
+    0 < initialAmount Y p := by
+  cases Y
+  · exact hs.ω_pos
+  · exact mul_pos hs.ρ_pos hs.ω_pos
+
+-- Proposition 1's formula under its hypotheses.
+private theorem curve_eq {Y : Observation} {p : Params} (hp : Nondegenerate Y p) {u : ℝ → ℝ}
+    (hu : ContinuousOn u (Ici 0))
+    (hη : Y = .labile → (∃ t, 0 ≤ t ∧ u t ≠ 0) → 0 < p.η ∧ p.η ≤ 1)
+    {E₁ E₂ : ℝ → ℝ} (h : IsSolution p u E₁ E₂) {t : ℝ} (ht : 0 ≤ t) :
+    Y.curve E₁ E₂ t = (apparent Y p).curve (Y.measuredInput p u) t := by
+  refine curve_eq_of_isSolution hp.2.1 hp.1.ρ_pos.ne' hu (fun hY => ?_) h ht
+  by_cases hne : ∃ t, 0 ≤ t ∧ u t ≠ 0
+  · exact Or.inl (hη hY hne).1.ne'
+  · refine Or.inr fun t ht => ?_
+    by_contra h
+    exact hne ⟨t, ht, h⟩
+
+-- The unforced curve is the free response.
+private theorem curve_eq_unforced {Y : Observation} {p : Params} (hp : Nondegenerate Y p)
+    {E₁ E₂ : ℝ → ℝ} (h : IsSolution p 0 E₁ E₂) {t : ℝ} (ht : 0 ≤ t) :
+    Y.curve E₁ E₂ t = (apparent Y p).d * ((apparent Y p).c * exp (-(apparent Y p).a * t) +
+      (1 - (apparent Y p).c) * exp (-(apparent Y p).b * t)) := by
+  rw [curve_eq hp continuousOn_const (fun _ ⟨s, _, hs⟩ => absurd rfl hs) h ht]
+  exact ApparentParams.curve_of_eqOn_zero _ ht fun s _ => measuredInput_zero Y p s
+
+theorem biphasic_decay_identifiability :
+    -- the model is well posed for inputs continuous on `t ≥ 0`
+    (∀ (p : Params) (u : ℝ → ℝ), ContinuousOn u (Ici 0) →
+      (∃ E₁ E₂, IsSolution p u E₁ E₂) ∧
+        ∀ E₁ E₂ F₁ F₂, IsSolution p u E₁ E₂ → IsSolution p u F₁ F₂ →
+          EqOn E₁ F₁ (Ici 0) ∧ EqOn E₂ F₂ (Ici 0)) ∧
+    -- Proposition 1
+    (∀ (Y : Observation) (p : Params), Nondegenerate Y p →
+      let q := apparent Y p
+      q.b < q.a ∧ 0 < q.b ∧ q.a + q.b = p.θ₁ + p.θ₂ + p.δ₁ + p.δ₂ ∧
+        q.a * q.b = (p.θ₁ + p.δ₁) * (p.θ₂ + p.δ₂) - p.δ₁ * p.δ₂ ∧
+        spectrum ℂ ((systemMatrix p).map (algebraMap ℝ ℂ)) = {-(q.a : ℂ), -(q.b : ℂ)} ∧
+        (Y = .total → q.d = p.ω ∧ q.c * q.a + (1 - q.c) * q.b = p.ρ * p.θ₁ + (1 - p.ρ) * p.θ₂) ∧
+        (Y = .labile → q.d = p.ρ * p.ω ∧
+          q.c * q.a + (1 - q.c) * q.b = p.θ₁ + p.δ₁ + p.δ₂ * (1 - 1 / p.ρ)) ∧
+        ∀ u : ℝ → ℝ, ContinuousOn u (Ici 0) →
+          (Y = .labile → (∃ t, 0 ≤ t ∧ u t ≠ 0) → 0 < p.η ∧ p.η ≤ 1) →
+          ∀ E₁ E₂, IsSolution p u E₁ E₂ → ∀ t, 0 ≤ t →
+            Y.curve E₁ E₂ t = q.curve (Y.measuredInput p u) t) ∧
+    -- Proposition 2
+    (∀ (Y : Observation) (p p' : Params), Nondegenerate Y p → Nondegenerate Y p' →
+      let q := apparent Y p
+      let q' := apparent Y p'
+      q.c ≠ 0 → q.c ≠ 1 → q'.c ≠ 0 → q'.c ≠ 1 →
+      (∀ E₁ E₂ F₁ F₂, IsSolution p 0 E₁ E₂ → IsSolution p' 0 F₁ F₂ →
+        EqOn (Y.curve E₁ E₂) (Y.curve F₁ F₂) (Ici 0) →
+          q'.a = q.a ∧ q'.b = q.b ∧ q'.c = q.c ∧ q'.d = q.d) ∧
+      (q'.a = q.a → q'.b = q.b → q'.c = q.c → q'.d = q.d →
+        (Y = .labile → 0 < p.η ∧ p.η ≤ 1 ∧ 0 < p'.η ∧ p'.η ≤ 1) →
+        ∀ u u' : ℝ → ℝ, ContinuousOn u (Ici 0) → ContinuousOn u' (Ici 0) →
+          EqOn (Y.measuredInput p u) (Y.measuredInput p' u') (Ici 0) →
+          (∃ t, 0 ≤ t ∧ Y.measuredInput p u t ≠ 0) →
+          ∀ E₁ E₂ F₁ F₂, IsSolution p u E₁ E₂ → IsSolution p' u' F₁ F₂ →
+            EqOn (Y.curve E₁ E₂) (Y.curve F₁ F₂) (Ici 0) → q'.h = q.h)) ∧
+    -- the first example after Proposition 2
+    (∀ θ₂ ω η : ℝ,
+      (∀ E₁ E₂, IsSolution ⟨2, θ₂, 0, 0, ω, 1, η⟩ 0 E₁ E₂ → ∀ t, 0 ≤ t →
+        E₁ t + E₂ t = ω * exp (-2 * t)) ∧
+      (0 < θ₂ → θ₂ < 2 → 0 < ω → Nondegenerate .total ⟨2, θ₂, 0, 0, ω, 1, η⟩ ∧
+        apparent .total ⟨2, θ₂, 0, 0, ω, 1, η⟩ = ⟨2, θ₂, 1, ω, η⟩)) ∧
+    -- the second example after Proposition 2
+    (let u : ℝ → ℝ := fun t => exp (-2 * t)
+     let p₁ : Params := ⟨3, 1, 0, 0, 2, 1 / 4, 1 / 2⟩
+     let p₂ : Params := ⟨4, 1, 0, 0, 2, 1 / 6, 2 / 3⟩
+     (Continuous u ∧ ∀ t, 0 < u t) ∧ Nondegenerate .total p₁ ∧ Nondegenerate .total p₂ ∧
+       apparent .total p₁ = ⟨3, 1, 1 / 4, 2, 1 / 2⟩ ∧
+       apparent .total p₂ = ⟨4, 1, 1 / 6, 2, 2 / 3⟩ ∧
+       (∀ E₁ E₂, IsSolution p₁ u E₁ E₂ → ∀ t, 0 ≤ t → E₁ t + E₂ t = 2 * exp (-t)) ∧
+       (∀ E₁ E₂, IsSolution p₂ u E₁ E₂ → ∀ t, 0 ≤ t → E₁ t + E₂ t = 2 * exp (-t))) ∧
+    -- Proposition 3
+    (∀ (Y : Observation) (p : Params), Nondegenerate Y p →
+      (Y = .labile → 0 < p.η ∧ p.η ≤ 1) →
+      {p' | Nondegenerate Y p' ∧ (Y = .labile → 0 < p'.η ∧ p'.η ≤ 1) ∧
+        apparent Y p' = apparent Y p}.Infinite) ∧
+    (∀ (Y : Observation) (p p' : Params), Nondegenerate Y p → Nondegenerate Y p' →
+      let q := apparent Y p
+      let q' := apparent Y p'
+      (q'.a = q.a → q'.b = q.b → q'.c = q.c → q'.d = q.d →
+        ∀ E₁ E₂ F₁ F₂, IsSolution p 0 E₁ E₂ → IsSolution p' 0 F₁ F₂ →
+          EqOn (Y.curve E₁ E₂) (Y.curve F₁ F₂) (Ici 0)) ∧
+      (q' = q → (Y = .labile → 0 < p.η ∧ p.η ≤ 1 ∧ 0 < p'.η ∧ p'.η ≤ 1) →
+        ∀ u u' : ℝ → ℝ, ContinuousOn u (Ici 0) → ContinuousOn u' (Ici 0) →
+          EqOn (Y.measuredInput p u) (Y.measuredInput p' u') (Ici 0) →
+          ∀ E₁ E₂ F₁ F₂, IsSolution p u E₁ E₂ → IsSolution p' u' F₁ F₂ →
+            EqOn (Y.curve E₁ E₂) (Y.curve F₁ F₂) (Ici 0))) ∧
+    (∀ (Y : Observation) (q : ApparentParams), q.b < q.a → 0 < q.b → 0 < q.c → q.c < 1 →
+      0 < q.d → 0 < q.h → q.h < 1 →
+      ∃ p, Nondegenerate Y p ∧ (Y = .labile → 0 < p.η ∧ p.η ≤ 1) ∧ apparent Y p = q) ∧
+    -- Proposition 4
+    (∀ (p : Params) (u : ℝ → ℝ), Nondegenerate .total p → 0 ≤ p.η → p.η ≤ 1 →
+      ContinuousOn u (Ici 0) → (∀ t, 0 ≤ t → 0 ≤ u t) →
+      ∃ (p' : Params) (u' : ℝ → ℝ), Nondegenerate .labile p' ∧ 0 < p'.η ∧ p'.η ≤ 1 ∧
+        ContinuousOn u' (Ici 0) ∧ (∀ t, 0 ≤ t → 0 ≤ u' t) ∧
+        EqOn (Observation.labile.measuredInput p' u') u (Ici 0) ∧
+        ∀ E₁ E₂ F₁ F₂, IsSolution p u E₁ E₂ → IsSolution p' u' F₁ F₂ →
+          EqOn (Observation.total.curve E₁ E₂) (Observation.labile.curve F₁ F₂) (Ici 0)) ∧
+    (∀ υ : ℝ → ℝ, ContinuousOn υ (Ici 0) → (∀ t, 0 ≤ t → 0 ≤ υ t) →
+      ∃ (p p' : Params) (u' : ℝ → ℝ), Nondegenerate .total p ∧ Nondegenerate .labile p' ∧
+        0 < p'.η ∧ p'.η ≤ 1 ∧ ContinuousOn u' (Ici 0) ∧ (∀ t, 0 ≤ t → 0 ≤ u' t) ∧
+        EqOn (Observation.labile.measuredInput p' u') υ (Ici 0) ∧
+        ∀ E₁ E₂ F₁ F₂, IsSolution p υ E₁ E₂ → IsSolution p' u' F₁ F₂ →
+          EqOn (Observation.total.curve E₁ E₂) (Observation.labile.curve F₁ F₂) (Ici 0)) := by
+  -- Proposition 4, every `E`-scenario has an `E₁`-twin
+  have twin : ∀ (p : Params) (u : ℝ → ℝ), Nondegenerate .total p → 0 ≤ p.η → p.η ≤ 1 →
+      ContinuousOn u (Ici 0) → (∀ t, 0 ≤ t → 0 ≤ u t) →
+      ∃ (p' : Params) (u' : ℝ → ℝ), Nondegenerate .labile p' ∧ 0 < p'.η ∧ p'.η ≤ 1 ∧
+        ContinuousOn u' (Ici 0) ∧ (∀ t, 0 ≤ t → 0 ≤ u' t) ∧
+        EqOn (Observation.labile.measuredInput p' u') u (Ici 0) ∧
+        ∀ E₁ E₂ F₁ F₂, IsSolution p u E₁ E₂ → IsSolution p' u' F₁ F₂ →
+          EqOn (Observation.total.curve E₁ E₂) (Observation.labile.curve F₁ F₂) (Ici 0) := by
+    intro p u hp hη0 hη1 hu hu0
+    obtain ⟨p', hp', ⟨hη', hη1'⟩, happ⟩ := exists_labile_twin hp hη0 hη1
+    have hne : p'.η ≠ 0 := hη'.ne'
+    have hinput : (fun t => p'.η * (u t / p'.η)) = u := by
+      funext t
+      field_simp
+    refine ⟨p', fun t => u t / p'.η, hp', hη', hη1', hu.div_const _,
+      fun t ht => div_nonneg (hu0 t ht) hη'.le, fun t _ => ?_, ?_⟩
+    · simp only [Observation.measuredInput]
+      field_simp
+    · intro E₁ E₂ F₁ F₂ hE hF t ht
+      rw [curve_eq hp hu (fun h => by cases h) hE ht,
+        curve_eq hp' (hu.div_const _) (fun _ _ => ⟨hη', hη1'⟩) hF ht, happ]
+      simp only [Observation.measuredInput, hinput]
+  refine ⟨fun p u hu => ⟨exists_isSolution hu, fun _ _ _ _ hE hF => hE.eqOn hu hF⟩,
+    ?_, ?_, ?_, ?_, ?_, ?_, ?_, twin, ?_⟩
+  · -- Proposition 1
+    intro Y p hp
+    have hs := hp.1
+    have hD := hp.2.1
+    have hab : fastRate p - slowRate p ≠ 0 := (sub_pos.2 (slowRate_lt_fastRate hD)).ne'
+    refine ⟨slowRate_lt_fastRate hD, slowRate_pos hs, fastRate_add_slowRate p,
+      fastRate_mul_slowRate hD.le, spectrum_systemMatrix hD.le, fun hY => ?_, fun hY => ?_,
+      fun u hu hη E₁ E₂ h t ht => curve_eq hp hu hη h ht⟩
+    · subst hY
+      refine ⟨rfl, ?_⟩
+      simp only [apparent, initialRate]
+      field_simp
+      ring
+    · subst hY
+      refine ⟨rfl, ?_⟩
+      simp only [apparent, initialRate]
+      field_simp
+      ring
+  · -- Proposition 2
+    intro Y p p' hp hp' q q' hc0 hc1 _ _
+    refine ⟨fun E₁ E₂ F₁ F₂ hE hF hEF => ?_, fun ha hb hc hd hη u u' hu hu' hυ hne E₁ E₂ F₁ F₂
+      hE hF hEF => ?_⟩
+    · have key : ∀ t, 0 ≤ t → q.d * (q.c * exp (-q.a * t) + (1 - q.c) * exp (-q.b * t)) =
+          q'.d * (q'.c * exp (-q'.a * t) + (1 - q'.c) * exp (-q'.b * t)) := fun t ht =>
+        (curve_eq_unforced hp hE ht).symm.trans ((hEF ht).trans (curve_eq_unforced hp' hF ht))
+      have h := biexp_unique (slowRate_lt_fastRate hp.2.1) (slowRate_lt_fastRate hp'.2.1)
+        (initialAmount_pos hp.1).ne' hc0 hc1 key
+      exact ⟨h.1.symm, h.2.1.symm, h.2.2.1.symm, h.2.2.2.symm⟩
+    · have hηp : Y = .labile → (∃ t, 0 ≤ t ∧ u t ≠ 0) → 0 < p.η ∧ p.η ≤ 1 :=
+        fun hY _ => ⟨(hη hY).1, (hη hY).2.1⟩
+      have hηp' : Y = .labile → (∃ t, 0 ≤ t ∧ u' t ≠ 0) → 0 < p'.η ∧ p'.η ≤ 1 :=
+        fun hY _ => ⟨(hη hY).2.2.1, (hη hY).2.2.2⟩
+      refine (h_eq_of_curve_eq (q := q) (q' := q')
+        (slowRate_lt_fastRate hp.2.1).ne' ha.symm hb.symm hc.symm hd.symm
+        (continuousOn_measuredInput Y p hu) hυ hne fun t ht => ?_).symm
+      rw [← curve_eq hp hu hηp hE ht, ← curve_eq hp' hu' hηp' hF ht]
+      exact hEF ht
+  · -- the first example
+    intro θ₂ ω η
+    refine ⟨fun E₁ E₂ h t ht => ?_, fun h0 h2 hω => ?_⟩
+    · obtain ⟨h1, h2⟩ := h.eqOn continuousOn_const (isSolution_example₁ θ₂ ω η)
+      rw [h1 ht, h2 ht, add_zero]
+    · obtain ⟨ha, hb⟩ := rates_of_δ₁_eq_zero (p := ⟨2, θ₂, 0, 0, ω, 1, η⟩) rfl
+        (by simp only; linarith)
+      have h2' : (2 : ℝ) - θ₂ ≠ 0 := by linarith
+      refine ⟨⟨⟨two_pos, h0, le_rfl, le_rfl, hω, one_pos, le_rfl⟩, ?_, ?_⟩, ?_⟩
+      · show 0 < (2 + 0 - θ₂ - 0) ^ 2 + 4 * 0 * 0
+        nlinarith
+      · show (2 : ℝ) ≠ θ₂
+        linarith
+      · simp only [apparent, ha, hb, initialRate, inputRate, initialAmount, add_zero,
+          ApparentParams.mk.injEq, true_and]
+        constructor <;> field_simp <;> ring
+  · -- the second example
+    intro u p₁ p₂
+    have hu : ContinuousOn u (Ici 0) := (by fun_prop : Continuous u).continuousOn
+    have hcurve : ∀ {θ₁ ρ η α : ℝ}, α = ρ * 2 → η = (θ₁ - 2) * α → η = 1 - α →
+        ∀ E₁ E₂, IsSolution ⟨θ₁, 1, 0, 0, 2, ρ, η⟩ u E₁ E₂ → ∀ t, 0 ≤ t →
+          E₁ t + E₂ t = 2 * exp (-t) := by
+      intro θ₁ ρ η α hα hη₁ hη₂ E₁ E₂ h t ht
+      obtain ⟨h1, h2⟩ := h.eqOn hu (isSolution_example₂ hα hη₁ hη₂)
+      rw [h1 ht, h2 ht]
+      simp only [neg_one_mul]
+      ring
+    have hnd : ∀ {θ₁ ρ η : ℝ}, 1 < θ₁ → 0 < ρ → ρ ≤ 1 →
+        Nondegenerate .total ⟨θ₁, 1, 0, 0, 2, ρ, η⟩ := by
+      intro θ₁ ρ η hθ hρ hρ1
+      refine ⟨⟨by linarith, one_pos, le_rfl, le_rfl, two_pos, hρ, hρ1⟩, ?_, ?_⟩
+      · show 0 < (θ₁ + 0 - 1 - 0) ^ 2 + 4 * 0 * 0
+        nlinarith
+      · show θ₁ ≠ 1
+        linarith
+    refine ⟨⟨by fun_prop, fun t => exp_pos _⟩, hnd (by norm_num) (by norm_num) (by norm_num),
+      hnd (by norm_num) (by norm_num) (by norm_num), ?_, ?_,
+      hcurve (α := 1 / 2) (by norm_num) (by norm_num) (by norm_num),
+      hcurve (α := 1 / 3) (by norm_num) (by norm_num) (by norm_num)⟩
+    · obtain ⟨ha, hb⟩ := rates_of_δ₁_eq_zero (p := p₁) rfl (by norm_num [p₁])
+      simp only [apparent, ha, hb, initialRate, inputRate, initialAmount, p₁,
+        ApparentParams.mk.injEq]
+      norm_num
+    · obtain ⟨ha, hb⟩ := rates_of_δ₁_eq_zero (p := p₂) rfl (by norm_num [p₂])
+      simp only [apparent, ha, hb, initialRate, inputRate, initialAmount, p₂,
+        ApparentParams.mk.injEq]
+      norm_num
+  · -- Proposition 3: infinite fibres
+    exact fun Y p hp hη => infinite_fibre hp hη
+  · -- Proposition 3: the curves depend only on the apparent parameters
+    intro Y p p' hp hp' q q'
+    refine ⟨fun ha hb hc hd E₁ E₂ F₁ F₂ hE hF t ht => ?_,
+      fun hq hη u u' hu hu' hυ E₁ E₂ F₁ F₂ hE hF t ht => ?_⟩
+    · rw [curve_eq_unforced hp hE ht, curve_eq_unforced hp' hF ht]
+      change q.d * (q.c * exp (-q.a * t) + (1 - q.c) * exp (-q.b * t)) =
+        q'.d * (q'.c * exp (-q'.a * t) + (1 - q'.c) * exp (-q'.b * t))
+      rw [ha, hb, hc, hd]
+    · have hηp : Y = .labile → (∃ t, 0 ≤ t ∧ u t ≠ 0) → 0 < p.η ∧ p.η ≤ 1 :=
+        fun hY _ => ⟨(hη hY).1, (hη hY).2.1⟩
+      have hηp' : Y = .labile → (∃ t, 0 ≤ t ∧ u' t ≠ 0) → 0 < p'.η ∧ p'.η ≤ 1 :=
+        fun hY _ => ⟨(hη hY).2.2.1, (hη hY).2.2.2⟩
+      rw [curve_eq hp hu hηp hE ht, curve_eq hp' hu' hηp' hF ht]
+      change q.curve _ t = q'.curve _ t
+      rw [hq]
+      exact ApparentParams.curve_congr _ hυ ht
+  · -- Proposition 3: the apparent parameters fill an open set
+    intro Y q hab hb hc hc1 hd hh hh1
+    cases Y with
+    | total =>
+      obtain ⟨p, hp, happ⟩ := exists_total_of_apparent hab hb hc hc1.le hd
+      exact ⟨p, hp, fun h => (by cases h), happ⟩
+    | labile =>
+      obtain ⟨p, hp, hη, happ⟩ := exists_labile_of_apparent hab hb hc1.le hd hh1.le
+      exact ⟨p, hp, fun _ => hη, happ⟩
+  · -- Proposition 4: the data cannot decide
+    intro υ hυ hυ0
+    have hp : Nondegenerate .total ⟨2, 1, 0, 0, 1, 1 / 2, 1 / 2⟩ := by
+      refine ⟨⟨two_pos, one_pos, le_rfl, le_rfl, one_pos, by norm_num, by norm_num⟩, ?_, ?_⟩
+      · show (0 : ℝ) < (2 + 0 - 1 - 0) ^ 2 + 4 * 0 * 0
+        norm_num
+      · show (2 : ℝ) ≠ 1
+        norm_num
+    obtain ⟨p', u', h⟩ := twin _ υ hp (by norm_num) (by norm_num) hυ hυ0
+    exact ⟨_, p', u', hp, h⟩
+
+end Page
+
 end Domains.Biology.Epidemiology.BiphasicDecay
