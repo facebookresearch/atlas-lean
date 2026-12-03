@@ -8,3 +8,4 @@
 - [Small partition gadgets exist](small-partition-gadgets-exist.md)
 - [Vertex Cover is NP-hard to approximate within some constant factor](vertex-cover-constant-factor-hardness.md)
 - [Lund–Yannakakis–Feige: Set Cover is NP-hard to approximate within every constant](set-cover-hardness-of-approximation.md)
+- [Separation and the signed no-cover condition](separates-up-to-iff-no-cover.md)

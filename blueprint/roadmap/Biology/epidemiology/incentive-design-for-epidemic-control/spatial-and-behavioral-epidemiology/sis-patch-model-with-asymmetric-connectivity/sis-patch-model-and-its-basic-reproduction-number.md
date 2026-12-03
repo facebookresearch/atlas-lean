@@ -17,6 +17,7 @@ Patches with $\beta_j < \gamma_j$ are called low-risk ($H^-$) and those with $\b
 
 - [Basic reproduction number from the next-generation matrix](../../../reproduction-numbers/next-generation-matrix-and-the-basic-reproductio/r0.md)
 - [Basic reproduction number of the SIS model](../../../sir-seir-and-sis-models/sis-epidemic-model/r0-eq.md)
+- [Irreducible matrix](../../../../../Analysis/numerical-analysis/stationary-iterative-methods/irreducible-matrix.md)
 
 ## Expansion
 

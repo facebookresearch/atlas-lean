@@ -23,7 +23,7 @@ Each term is an expectation along a single path of differences of conditional ex
 
 ## Depends on
 
-- [Chemical reaction network](../../../../Dynamics/smooth-dynamics/reaction-network.md)
+- [Chemical reaction network](../../../../Dynamics/smooth-dynamics/polynomial-networks-and-deficiency/reaction-network.md)
 
 ## Expansion
 
