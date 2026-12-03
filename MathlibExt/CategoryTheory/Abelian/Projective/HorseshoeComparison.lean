@@ -871,7 +871,7 @@ private theorem horseshoeComparisonCross_comp_leftAugmentation
   have hπ := H.middle.π.comm 1 0
   have hzero : H.middle.complex.d 1 0 ≫
       π₂ = 0 := by
-    simpa only [π₂, HomologicalComplex.single_obj_d, comp_zero] using hπ.symm
+    exact H.middle.complex_d_comp_π_f_zero
   let D := (sH.middleXIso 1).inv ≫ H.middle.complex.d 1 0 ≫
     (sH.middleXIso 0).hom
   have hcomponent :
