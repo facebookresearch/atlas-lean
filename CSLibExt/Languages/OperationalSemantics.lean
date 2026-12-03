@@ -123,7 +123,8 @@ theorem diverges_iff {Config : Type u} {Label : Type v}
     obtain ⟨g, hg⟩ := Classical.skolem.mp h
     exact ⟨⟨f⟩, ⟨g⟩, h0, hg⟩
 
-/-- Unique normal form: at most one reachable terminal configuration. -/
+/-- Unique normal form: in a deterministic semantics (`S.Deterministic`), a configuration
+reaches at most one terminal configuration. -/
 theorem eq_of_steps_of_terminal {Config : Type u} {Label : Type v}
     (S : OpSem Config Label) {x y z : Config}
     (hdet : S.Deterministic) (hxy : S.Steps x y) (hxz : S.Steps x z)
@@ -145,8 +146,9 @@ theorem eq_of_steps_of_terminal {Config : Type u} {Label : Type v}
       subst heq
       exact ih hy ⟨_, hm2'⟩ hz
 
-/-- Unique final configuration: at most one reachable final configuration,
-derived from the terminal case and `final_terminal`. -/
+/-- Unique final configuration: in a deterministic semantics (`S.Deterministic`), a
+configuration reaches at most one final configuration, derived from the terminal case and
+`final_terminal`. -/
 theorem eq_of_steps_of_final {Config : Type u} {Label : Type v}
     (S : OpSem Config Label) {x y z : Config}
     (hdet : S.Deterministic) (hxy : S.Steps x y) (hxz : S.Steps x z)

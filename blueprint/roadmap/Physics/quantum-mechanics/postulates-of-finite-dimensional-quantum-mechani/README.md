@@ -49,3 +49,7 @@
 - [Constants lie in the Hamiltonian domain](const-one-mem-differential-hamiltonian-d.md)
 - [Variational lower bound from a diagonalization](inf-le-expectation-value.md)
 - [Variational principle for the smallest eigenvalue](inf-eigenvalues-le-expectation-value.md)
+
+## Quantum dynamics and matter
+
+- [Quantum dynamics and matter](quantum-dynamics-and-matter/README.md)

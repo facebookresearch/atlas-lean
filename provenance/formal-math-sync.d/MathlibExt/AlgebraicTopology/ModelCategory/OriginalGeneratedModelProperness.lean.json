@@ -1,0 +1,13 @@
+{
+  "rows": [
+    {
+      "path": "MathlibExt/AlgebraicTopology/ModelCategory/OriginalGeneratedModelProperness.lean",
+      "disposition": "diverged",
+      "published_sha256": "355c2962e3ac4ce05f3b52f4c15e17ec722cf38a3712acdb076c4e7e24ef7297",
+      "upstream_sha256": "761c2859597c6f28960d39651129300e6c58e7eeb6cac4ca469c79512b40e5ed",
+      "upstream_commit": "290ce6981c6a215c5892666d549a63ed130bd178",
+      "rationale": "Retain the reviewed SDK36 model-generation and specified-factorization module from the verified origin snapshot while adopting the current Main provenance pin. Preserve the published source bytes and recorded origin hash.",
+      "backport": "pending"
+    }
+  ]
+}
