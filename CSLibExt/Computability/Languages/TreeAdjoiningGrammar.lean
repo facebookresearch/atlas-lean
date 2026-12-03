@@ -62,11 +62,13 @@ universe u v w
 
 mutual
 
-/-- An ordered tree. Branches always have at least one child. Nonterminal frontier nodes
-are either marked for substitution or distinguished as a foot. -/
+/-- An ordered tree. Branches always have at least one child. Frontier nodes are terminals,
+empty-string leaves, marked nonterminals for substitution, or distinguished feet. -/
 inductive Tree (T : Type u) (N : Type v) (I : Type w) where
   /-- A terminal frontier node. -/
   | terminal (label : T)
+  /-- An empty-string frontier node, distinct from a terminal or a nonterminal marker. -/
+  | epsilon
   /-- A marked nonterminal to be replaced by an initial tree. -/
   | substitution (label : N)
   /-- The site of reattachment in an auxiliary tree, with its own adjunction constraint. -/
@@ -125,7 +127,7 @@ mutual
 
 /-- There are no pending substitutions, feet or obligatory adjunctions. -/
 def Tree.Completed : Tree T N I → Prop
-  | .terminal _ => True
+  | .terminal _ | .epsilon => True
   | .branch _ c first rest => c.Discharged ∧ first.Completed ∧ rest.Completed
   | _ => False
 
@@ -138,10 +140,11 @@ end
 
 mutual
 
-/-- The terminal frontier read from left to right. Use `Tree.Completed` to restrict to
-fully derived trees; a nonterminal frontier marker contributes no terminal symbol. -/
+/-- The terminal frontier read from left to right. An empty-string leaf emits no symbol.
+Use `Tree.Completed` to exclude pending nonterminal frontier markers. -/
 def Tree.yield : Tree T N I → List T
   | .terminal a => [a]
+  | .epsilon => []
   | .branch _ _ first rest => first.yield ++ rest.yield
   | _ => []
 
