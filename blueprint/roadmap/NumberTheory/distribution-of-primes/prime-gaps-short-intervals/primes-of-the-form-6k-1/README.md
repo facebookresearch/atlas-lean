@@ -12,4 +12,5 @@
 - [Selected Eisenstein primes in the additive set E](is-eisenstein-prime-in-e.md)
 - [Small selected Eisenstein primes in the additive set E](is-eisenstein-prime-in-e-small.md)
 - [Exceptional set for sums of distinct Eisenstein primes](eisenstein-exceptional-set.md)
+- [Axis and norm criteria for `IsEisensteinPrimeInE`](is-eisenstein-prime-in-e-iff.md)
 - [Sums of distinct Eisenstein primes](exists-sum-distinct-eisenstein-primes.md)

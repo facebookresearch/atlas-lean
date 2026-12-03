@@ -65,24 +65,25 @@ noncomputable def ucbIndex (δ : ℝ) {t : ℕ} (h : History k t) (i : Fin k) : 
   if pullCount i h = 0 then ⊤
   else ((rewardSum i h / pullCount i h + bonus δ (pullCount i h) : ℝ) : EReal)
 
-/-- **Arm chosen by UCB(δ).** Let `k ≥ 1` and `δ ∈ (0, 1]`. Consider a history
+/-- **Arm chosen by UCB(δ).** Let `k ≥ 1` and let `δ` be a real number. Consider a history
 `(a_1, x_1, …, a_{t-1}, x_{t-1})` of `t - 1` rounds of a `k`-armed bandit, `t ≥ 1`, let
 `T_i(t - 1)` be the pull count (`pullCount`) of arm `i` in it and, when `T_i(t - 1) ≥ 1`, let
 `μ̂_i(t - 1) = (1 / T_i(t - 1)) ∑_{s ≤ t - 1, a_s = i} x_s` be the empirical mean of the rewards of
 arm `i`. The UCB index of arm `i` is the element of `ℝ ∪ {+∞}` given by
 `UCB_i(t - 1, δ) = +∞` if `T_i(t - 1) = 0`, and
-`UCB_i(t - 1, δ) = μ̂_i(t - 1) + √(2 log (1/δ) / T_i(t - 1))` otherwise, where `log` is the
-natural logarithm and `√` the real square root. The arm chosen by UCB(δ) after this history is the
-least arm `i ∈ {1, …, k}` at which `UCB_i(t - 1, δ)` is largest.
+`UCB_i(t - 1, δ) = μ̂_i(t - 1) + √(2 log (1/δ) / T_i(t - 1))` otherwise, where `1/δ = 0` for
+`δ = 0`, `log` is the real logarithm and `√` the real square root. The arm chosen by UCB(δ) after
+this history is the least arm `i ∈ {1, …, k}` at which `UCB_i(t - 1, δ)` is largest.
 
-The source chooses an arm that maximizes the index and does not say how ties are broken; the
-least such arm is taken here, as for UCB1 with least-index tie-breaking (`UCB1.ucb1Arm`).
+The source takes `δ ∈ (0, 1]`, a special case, for which `log (1/δ) ≥ 0`. It chooses an arm that
+maximizes the index and does not say how ties are broken; the least such arm is taken here, as for
+UCB1 with least-index tie-breaking (`UCB1.ucb1Arm`).
 
 In Lean, applied to the history `h : History k t` of the first `t` rounds, `ucbArm δ h` chooses
 the arm of round `t + 1`, maximizing `UCB_i(t, δ)`: the source's round `t` is the Lean `t + 1`. The
-index is valued in `EReal`, `⊤` being `+∞`, the square root is `Real.sqrt`, and the least
-maximizer is the first maximizer in the list `0, 1, …, k - 1` of the arms of `Fin k`, the source's
-arm `i` being `i - 1`. The definition is stated for every real `δ`, as an extension. -/
+arms are `Fin k`, the source's arm `i` being `i - 1`, so that the least maximizer is the first
+maximizer in the list `0, 1, …, k - 1`. The index is valued in `EReal`, `⊤` being `+∞`, and is
+never `⊥`; `log` is `Real.log`, `√` is `Real.sqrt`, and `1/0 = 0` is Lean's convention. -/
 noncomputable def ucbArm [NeZero k] (δ : ℝ) {t : ℕ} (h : History k t) : Fin k :=
   ((List.finRange k).argmax fun i ↦
     if pullCount i h = 0 then (⊤ : EReal)
@@ -119,13 +120,14 @@ theorem measurable_ucbIndex (δ : ℝ) {t : ℕ} (i : Fin k) :
     (measurable_coe_real_ereal.comp (((measurable_rewardSum i).div hc).add hb))
   exact (measurable_pullCount i) (measurableSet_singleton 0)
 
-/-- **The arm chosen by UCB(δ) is measurable.** Let `k ≥ 1`, `δ ∈ (0, 1]` and `t ≥ 1`. The arm
-chosen by UCB(δ) (`ucbArm`) after a history of `t - 1` rounds is a measurable function of the
-history, for the σ-algebra of the histories (`History`) and the discrete σ-algebra on the arms.
+/-- **The arm chosen by UCB(δ) is measurable.** Let `k ≥ 1`, let `δ` be a real number and let
+`t ≥ 1`. The arm chosen by UCB(δ) (`ucbArm`) after a history of `t - 1` rounds is a measurable
+function of the history, for the σ-algebra of the histories (`History`) and the discrete σ-algebra
+on the arms.
 
-In Lean, `measurable_ucbArm δ t` is about the histories of the first `t` rounds, after which
-UCB(δ) chooses the arm of round `t + 1`, maximizing `UCB_i(t, δ)`: the source's round `t` is the
-Lean `t + 1`. The statement holds for every real `δ` and every `t`, as an extension. -/
+The source takes `δ ∈ (0, 1]`, a special case. In Lean, `measurable_ucbArm δ t` is about the
+histories of the first `t` rounds, after which UCB(δ) chooses the arm of round `t + 1`, maximizing
+`UCB_i(t, δ)`: the source's round `t` is the Lean `t + 1`. -/
 theorem measurable_ucbArm [NeZero k] (δ : ℝ) (t : ℕ) :
     Measurable (ucbArm δ : History k t → Fin k) := by
   refine measurable_to_countable' fun m ↦ ?_
@@ -160,15 +162,16 @@ theorem measurable_ucbArm [NeZero k] (δ : ℝ) (t : ℕ) :
 
 /-! ### The policy -/
 
-/-- **The policy UCB(δ).** Let `k ≥ 1` and `δ ∈ (0, 1]`. The policy UCB(δ) for `k` arms is the
-policy (`Policy`) `π = (π_t)_{t ≥ 1}` for which `π_t` maps a history `h` of `t - 1` rounds to the
-probability measure on the arms that puts mass `1` on the arm chosen by UCB(δ) (`ucbArm`) after
-`h`; `π_t` is a probability kernel, as that arm is a measurable function of the history
-(`measurable_ucbArm`).
+/-- **The policy UCB(δ).** Let `k ≥ 1` and let `δ` be a real number. The policy UCB(δ) for `k`
+arms is the policy (`Policy`) `π = (π_t)_{t ≥ 1}` for which `π_t` maps a history `h` of `t - 1`
+rounds to the probability measure on the arms that puts mass `1` on the arm chosen by UCB(δ)
+(`ucbArm`) after `h`.
 
-In Lean, rounds are counted from `0`: the kernel `(ucb δ).kernel t` maps a history of `t` rounds
-to the point mass at `ucbArm δ h`, a probability measure (`IsProbabilityMeasure`), and it is the
-source's `π_{t+1}`. The definition is stated for every real `δ`, as an extension. -/
+Each `π_t` is a probability kernel, as the arm chosen is a measurable function of the history
+(`measurable_ucbArm`). The source takes `δ ∈ (0, 1]`, a special case. In Lean, rounds are counted
+from `0`: the kernel `(ucb δ).kernel t` maps a history `h` of `t` rounds to the point mass at
+`ucbArm δ h`, a probability measure (`IsProbabilityMeasure`), and it is the source's
+`π_{t+1}`. -/
 noncomputable def ucb [NeZero k] (δ : ℝ) : Policy k where
   kernel t := Kernel.deterministic (ucbArm δ) (measurable_ucbArm δ t)
   isMarkovKernel_kernel t := Kernel.isMarkovKernel_deterministic (measurable_ucbArm δ t)

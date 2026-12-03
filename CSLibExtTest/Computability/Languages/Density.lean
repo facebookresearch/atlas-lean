@@ -46,6 +46,16 @@ example : ¬ IsDenseUnder (fun L => rightQuotientLang L ⊤) startsTrue := by
 example : IsDenseUnder (fun L => rightQuotientLang L ⊤) endsTrue :=
   isDenseUnder_iff.mpr fun w => mem_rightQuotientLang.mpr ⟨[true], trivial, append_true w⟩
 
+example : IsPrefixDense endsTrue :=
+  isDenseUnder_iff.mpr fun w =>
+    mem_rightQuotientLang_top_iff_prefix.mpr ⟨_, append_true w, List.prefix_append w [true]⟩
+
+example : IsSuffixDense startsTrue :=
+  isDenseUnder_iff.mpr fun w => mem_suffixClosure_iff.mpr ⟨[true], prepend_true w⟩
+
+example : IsInfixDense endsTrue :=
+  isDenseUnder_iff.mpr fun w => mem_infixClosure_iff.mpr ⟨[], [true], append_true w⟩
+
 example : ¬ IsDenseUnder id endsTrue := by
   intro h
   have hnil := isDenseUnder_iff.mp h []

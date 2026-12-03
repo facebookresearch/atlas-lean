@@ -25,6 +25,18 @@ open Finset BigOperators
 
 namespace MathlibExt.InformationTheory.Fano
 
+/-- Changing the denominator inside `∑ p log (p / ·)`: if every `p i` with `i ∈ s` is nonzero and
+`e, r ≠ 0`, then
+`∑ i ∈ s, p i * log (p i / r) = ∑ i ∈ s, p i * log (p i / e) + (∑ i ∈ s, p i) * log (e / r)`. -/
+private lemma sum_mul_log_div_change_denom {ι : Type*} (s : Finset ι) (p : ι → ℝ) {e r : ℝ}
+    (hp : ∀ i ∈ s, p i ≠ 0) (he : e ≠ 0) (hr : r ≠ 0) :
+    ∑ i ∈ s, p i * Real.log (p i / r)
+      = ∑ i ∈ s, p i * Real.log (p i / e) + (∑ i ∈ s, p i) * Real.log (e / r) := by
+  rw [Finset.sum_mul, ← Finset.sum_add_distrib]
+  refine Finset.sum_congr rfl fun i hi => ?_
+  rw [Real.log_div (hp i hi) hr, Real.log_div (hp i hi) he, Real.log_div he hr]
+  ring
+
 /-- **Fano's inequality, general form.** Let $\alpha$ and $\beta$ be finite nonempty sets with
 $|\alpha| \ge 2$, let $p : \alpha \times \beta \to \mathbb{R}$ satisfy $p(a, b) > 0$ for all
 $a, b$ and $\sum_{a, b} p(a, b) = 1$, and let $g : \beta \to \alpha$. Put
@@ -112,26 +124,12 @@ theorem fano_inequality_general
     fun b => (Finset.add_sum_erase Finset.univ
       (fun a => p a b * Real.log (p a b / pY b)) (Finset.mem_univ (g b))).symm
   -- expand log(p/q) = log(p/e) + log(e/q)
-  have hexpand : ∀ b, ∀ a ∈ Finset.univ.erase (g b),
-      p a b * Real.log (p a b / pY b)
-        = p a b * Real.log (p a b / eb b) + p a b * Real.log (eb b / pY b) := by
-    intro b a ha
-    have hpa : p a b ≠ 0 := ne_of_gt (hp_pos a b)
-    have hebe : eb b ≠ 0 := ne_of_gt (hepos b)
-    have hqbe : pY b ≠ 0 := ne_of_gt (hqpos b)
-    rw [Real.log_div hpa hqbe, Real.log_div hpa hebe, Real.log_div hebe hqbe]
-    ring
   have hEsplit : ∀ b, (∑ a ∈ Finset.univ.erase (g b), p a b * Real.log (p a b / pY b))
       = (∑ a ∈ Finset.univ.erase (g b), p a b * Real.log (p a b / eb b))
         + eb b * Real.log (eb b / pY b) := by
     intro b
-    have e1 : (∑ a ∈ Finset.univ.erase (g b), p a b * Real.log (p a b / pY b))
-        = ∑ a ∈ Finset.univ.erase (g b),
-          (p a b * Real.log (p a b / eb b) + p a b * Real.log (eb b / pY b)) :=
-      Finset.sum_congr rfl (fun a ha => hexpand b a ha)
-    rw [e1, Finset.sum_add_distrib]
-    congr 1
-    rw [← Finset.sum_mul, hP b]
+    rw [sum_mul_log_div_change_denom (Finset.univ.erase (g b)) (fun a => p a b)
+      (fun a _ => (hp_pos a b).ne') (hepos b).ne' (hqpos b).ne', hP b]
   -- inner entropy bound via uniform log-sum
   have hinner : ∀ b, -(∑ a ∈ Finset.univ.erase (g b), p a b * Real.log (p a b / eb b))
       ≤ eb b * Real.log ((Fintype.card α - 1 : ℕ) : ℝ) := by
@@ -148,26 +146,9 @@ theorem fano_inequality_general
         mul_div_cancel_left₀ _ hKne]
     rw [hQ] at hg
     rw [div_self (ne_of_gt (hepos b)), Real.log_one, mul_zero] at hg
-    have hexp : ∀ a ∈ Finset.univ.erase (g b),
-        p a b * Real.log (p a b / (eb b / ((Fintype.card α - 1 : ℕ) : ℝ)))
-        = p a b * Real.log (p a b / eb b)
-          + p a b * Real.log ((Fintype.card α - 1 : ℕ) : ℝ) := by
-      intro a ha
-      have hpa : p a b ≠ 0 := ne_of_gt (hp_pos a b)
-      have hebe : eb b ≠ 0 := ne_of_gt (hepos b)
-      have hdiv : p a b / (eb b / ((Fintype.card α - 1 : ℕ) : ℝ))
-          = (p a b / eb b) * ((Fintype.card α - 1 : ℕ) : ℝ) := by
-        rw [div_div_eq_mul_div, div_mul_eq_mul_div]
-      rw [hdiv, Real.log_mul (div_ne_zero hpa hebe) hKne, mul_add]
-    have h3 : (∑ a ∈ Finset.univ.erase (g b),
-            p a b * Real.log (p a b / (eb b / ((Fintype.card α - 1 : ℕ) : ℝ))))
-        = (∑ a ∈ Finset.univ.erase (g b), p a b * Real.log (p a b / eb b))
-          + eb b * Real.log ((Fintype.card α - 1 : ℕ) : ℝ) := by
-      have e1 := Finset.sum_congr rfl (fun a ha => hexp a ha)
-      rw [e1, Finset.sum_add_distrib]
-      congr 1
-      rw [← Finset.sum_mul, hP b]
-    rw [h3] at hg
+    rw [sum_mul_log_div_change_denom (Finset.univ.erase (g b)) (fun a => p a b)
+      (fun a _ => (hp_pos a b).ne') (hepos b).ne' (div_ne_zero (hepos b).ne' hKne), hP b,
+      div_div_cancel₀ (hepos b).ne'] at hg
     linarith
   -- per-b Fano bound
   have hperb : ∀ b, -(∑ a, p a b * Real.log (p a b / pY b))

@@ -16,7 +16,7 @@ import Mathlib.Data.Nat.ModEq
 import Mathlib.Order.Fin.Basic
 import Mathlib.Tactic.FinCases
 import Mathlib.Tactic.TFAE
-import MathlibExt.Combinatorics.EuclideanChainLength
+public import MathlibExt.Combinatorics.EuclideanChainLength
 public import Mathlib.Algebra.BigOperators.Finprod
 public import Mathlib.Combinatorics.SimpleGraph.Basic
 public import Mathlib.Data.List.TFAE
@@ -33,14 +33,18 @@ successive differences are positive and nondecreasing.
 
 When at least one leaf is present and the positive leaf labels are proper divisors of the
 central label, with no common divisor of all the prescribed labels except one, a reversed
-Euclidean chain gives the unique path length and smooth labeling.
+Euclidean chain gives the unique path length and smooth labeling. For any smooth
+structure on a nonempty path, the path length is one less than the chain length
+starting from the leaf sum and the centre label.
 
 ## References
 
 * Alexander Diaz-Lopez, Brian Ha, Pamela E. Harris, Jonathan Rogers, Theo Koss, and Dorian Smith,
   *Arithmetical Structures on Coconut Trees*, INTEGERS **25** (2025), Article A82, pp. 1–23,
-  Definitions 1–3, Lemmas 1–3, and Propositions 7 (pp. 19–20) and 8. The smoothness
-  characterization is Lemma 2; the chain construction is Proposition 7.
+  Definitions 1–3, Lemmas 1–3, Propositions 7 (pp. 19–20) and 8, and
+  Corollaries 6 (p. 20) and 7 (p. 21).
+  The smoothness characterization is Lemma 2; the chain construction and path length formula
+  are Proposition 7 and Corollary 6, respectively.
 * K. Archer, A. C. Bishop, A. Diaz-Lopez, L. D. García Puente, D. Glass, and J. Louwsma,
   *Arithmetical structures on bidents*, Discrete Mathematics **343**, no. 7 (2020),
   Article 111850, Lemma 2.1, credited for the path monotonicity argument in Lemma 1 above.
@@ -567,8 +571,20 @@ private theorem reverse_levelSum_eq_coconutChain {p s : ℕ} (hp : 0 < p)
 
 -- The last path vertex in the reversed chain is positive, and the next entry is zero.
 open IsSmoothCoconut in
-private theorem path_length_eq_chainLength_sub_one {p s : ℕ} (hp : 0 < p)
-    {d r : Fin p ⊕ Fin s → ℕ} (h : IsSmoothCoconut p s d r) :
+/-- **Path length of a smooth arithmetical structure on a coconut tree.** Let $F$ be the
+Euclidean chain function, let $p \ge 1$, and let $(d, r)$ be a smooth arithmetical structure on
+the coconut tree $\mathrm{CT}(p, s)$, with path vertices $v_1, \dots, v_p$ and leaves
+$v_{\ell_1}, \dots, v_{\ell_s}$. Then $p = F(r(v_{\ell_1}) + \dots + r(v_{\ell_s}), r(v_p)) - 1$.
+
+The source states this for the smooth arithmetical structure that Proposition 7 constructs from
+labels $a_1, \dots, a_s$ and $c$; every smooth arithmetical structure is the one constructed from
+its own labels $a_j = r(v_{\ell_j})$ and $c = r(v_p)$.
+
+Source: Diaz-Lopez, Ha, Harris, Rogers, Koss and Smith, *Arithmetical
+Structures on Coconut Trees*, INTEGERS 25 (2025), Article A82, Corollary 6
+(`integers-2025-A82-cor-6`). -/
+public theorem IsSmoothCoconut.eq_euclideanChainLength_sub_one {p s : ℕ}
+    (hp : 0 < p) {d r : Fin p ⊕ Fin s → ℕ} (h : IsSmoothCoconut p s d r) :
     p = euclideanChainLength (∑ j, r (.inr j)) (r (.inl ⟨p - 1, by omega⟩)) - 1 := by
   let x := ∑ j, r (.inr j)
   let y := r (.inl ⟨p - 1, by omega⟩)
@@ -708,7 +724,7 @@ public theorem existsUnique_isSmoothCoconut {s : ℕ} (hs : 1 ≤ s) {c : ℕ}
       exact (hanti (show k + 1 ≤ p - (i.val + 1) by dsimp [k]; omega)).trans_lt
         (hlt_step k ((hfpos k).2 hk))
     · rintro q ⟨hq, d, r, h, hleaf, hcenter⟩
-      simpa only [hleaf, hcenter] using path_length_eq_chainLength_sub_one hq h
+      simpa only [hleaf, hcenter] using h.eq_euclideanChainLength_sub_one hq
   · intro q hq d r d' r' h hleaf hcenter h' hleaf' hcenter'
     have hrr' : r = r' := by
       funext v

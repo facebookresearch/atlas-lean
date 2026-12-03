@@ -40,6 +40,7 @@ Algorithms with error analysis: bisection and Newton's method, Euler and Rungeâ€
 - [Upwind scheme](upwind-scheme/README.md)
 - [Operator splitting](operator-splitting/README.md)
 - [Certified numerical analysis](certified-numerical-analysis/README.md)
+- [CFL condition: numerical domain of dependence must contain the true one](cfl-condition-numerical-domain-of-dependence-mus/README.md)
 - [Global error bound for the periodic Yee leapfrog scheme](global-error-bound-for-the-periodic-yee-leapfrog/README.md)
 - [Checking LDL factorizations](checking-ldl-factorizations/README.md)
 - [Ordered dot-product error bound](ordered-dot-product-error-bound/README.md)
@@ -60,10 +61,16 @@ Algorithms with error analysis: bisection and Newton's method, Euler and Rungeâ€
 - [Scientific and engineering computing curriculum](scientific-computing-curriculum.md)
 - [Numerical foundations: a reading path through numerical methods and numerical linear algebra](numerical-foundations-curriculum.md)
 - [Engineering and science applications of scientific computing](engineering-science-applications.md)
+- [Quasi-Monte Carlo integration](quasi-monte-carlo-integration/README.md)
+- [Numerical methods for stochastic differential equations](numerical-methods-for-stochastic-differential-equations/README.md)
+- [Adjoint formula for the gradient of an implicitly defined output](adjoint-gradient-of-an-implicitly-defined-output.md)
+- [Stochastic simulation, inverse problems and uncertainty quantification: a curriculum](stochastic-inverse-curriculum.md)
 - [Discretization error budgets for a bar and lumped cooling](discretization-error-budgets-for-a-bar-and-lumpe/README.md)
 - [Mechanical integrators: symplectic versus explicit Euler](mechanical-integrators-symplectic-versus-explici/README.md)
 - [Rational certificates for explicit Euler cooling traces](rational-certificates-for-explicit-euler-cooling/README.md)
 - [Upwind advection of a traveling wave and its nodal error](upwind-advection-of-a-traveling-wave-and-its-nod/README.md)
+- [Output data for a $k$-step method](linear-multistep-data.md)
+- [Certified interval results](real-arithmetic-result.md)
 
 ## Related topics
 
