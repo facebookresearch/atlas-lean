@@ -7,6 +7,7 @@ LICENSE file in the root directory of this source tree.
 -/
 module
 
+import MathlibExt.CategoryTheory.GlueData.Presheaf
 import MathlibExt.CategoryTheory.GlueData.Sheaf
 import MathlibExt.CategoryTheory.GlueData.SheafCover
 import MathlibExtTest.CategoryTheory.GlueData.Examples
@@ -21,7 +22,8 @@ This site has four objects and nonidentity restriction maps. Its empty open is c
 by the empty sieve. The underlying presheaf gluing of the empty chart family has no
 section there and is not a sheaf; its sheaf gluing has a section there. Thus the
 reconstruction genuinely changes the presheaf. Proper overlapping charts on the same
-nontrivial topology exercise both reconstruction directions and the overlap pullback.
+nontrivial topology exercise both reconstruction directions, the sheaf and presheaf chart
+monicity and the sheaf and presheaf overlap pullbacks.
 -/
 
 noncomputable section
@@ -40,6 +42,7 @@ private abbrev S : Type 0 ⥤ Sheaf J (Type 0) :=
 private abbrev D : GlueData (Sheaf J (Type 0)) := twoCharts.{0}.mapGlueData S
 private abbrev E : GlueData (Sheaf J (Type 0)) := emptyCharts.{0}.mapGlueData S
 private abbrev P : GlueData (Siteᵒᵖ ⥤ Type 0) := E.mapGlueData (sheafToPresheaf J (Type 0))
+private abbrev Q : GlueData (Siteᵒᵖ ⥤ Type 0) := D.mapGlueData (sheafToPresheaf J (Type 0))
 
 private theorem empty_cover : (⊥ : Sieve (⊥ : Site)) ∈ J (⊥ : Site) := by
   intro x hx
@@ -93,6 +96,13 @@ example (i : D.J) :
   D.map_ι_sheafGluedIso_hom J i
 
 example : EffectiveEpiFamily D.U D.ι := D.sheaf_ι_effectiveEpiFamily J
+
+-- The underlying presheaf results also apply on this four-object site.
+example : Mono (Q.ι left) := GlueData.presheaf_ι_mono.{0} Q left
+
+example : IsPullback (Q.f left right) (Q.t left right ≫ Q.f right left)
+    (Q.ι left) (Q.ι right) :=
+  Q.presheaf_overlap_isPullback.{0} left right
 
 -- A nonidentity site restriction commutes with the presheaf chart map.
 example (i : D.J) (x : ((D.mapGlueData (sheafToPresheaf J (Type 0))).U i).obj (op (⊤ : Site))) :

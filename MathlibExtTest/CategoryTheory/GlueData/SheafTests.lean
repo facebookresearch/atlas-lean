@@ -148,6 +148,20 @@ example : Sieve.ofArrows E.U E.ι ∈ Sheaf.canonicalTopology (Sheaf J (Type 1))
 
 end MathlibExtTest.CategoryTheory.GlueData.SheafTests
 
+-- Effectiveness uses only the selected gluing, with arbitrary site and value universes.
+namespace MathlibExtTest.CategoryTheory.GlueData.GeneralEffectiveFamilyTests
+
+universe u v a b
+
+variable {C : Type u} [Category.{v} C] (J : GrothendieckTopology C)
+  {A : Type a} [Category.{b} A] (D : GlueData (Sheaf J A))
+  [HasMulticoequalizer D.diagram]
+
+-- No sheafification, subcanonicity, coproduct or small index instance is supplied.
+example : EffectiveEpiFamily D.U D.ι := D.sheaf_ι_effectiveEpiFamily J
+
+end MathlibExtTest.CategoryTheory.GlueData.GeneralEffectiveFamilyTests
+
 -- Reconstruction uses weak sheafification and the two selected colimits, not exactness.
 open CategoryTheory CategoryTheory.Limits
 
