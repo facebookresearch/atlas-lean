@@ -38,8 +38,8 @@ factor `1 / φ`.
 
 Lean's conventions `Real.log 0 = 0`, `Real.log x = Real.log |x|` and `x / 0 = 0` give the
 definitions below finite values at points the source leaves undefined; each docstring states
-them. The likelihood and the reweighted prior are defined for given counts and means; no joint
-law of dispersions, rates and counts is constructed.
+them. The likelihood and the reweighted prior are functions of given counts and means, not a joint
+law of dispersions, rates and counts.
 
 ## Main definitions
 
@@ -68,7 +68,7 @@ law of dispersions, rates and counts is constructed.
 * `unnormalizedPosterior_eq_withDensity`: the reweighted prior has Lebesgue density
   likelihood times prior density.
 * `isDispersionShrinkageEstimate_iff_posterior_mode`: an estimate is exactly a maximizer of that
-  density, i.e. a posterior mode; uniqueness is not claimed in general.
+  density, i.e. a posterior mode.
 * `exists_isDispersionShrinkageEstimate`: for `τ² ≠ 0` an estimate exists.
 * `nuHat_eq_zero_imp`, `isDispersionShrinkageEstimate_zero_iff`: a zero plug-in mean forces a zero
   count, and for `τ² ≠ 0` with all counts and means zero the estimate is unique and is the prior
@@ -76,23 +76,24 @@ law of dispersions, rates and counts is constructed.
 * `hasSum_countZ`, `crudeDispersion_population_moment`: `E[countZ s Y] = μ² (φ + 1)` for
   `Y ~ NB(1 / φ, μ s)`, and the ratio defining `crudeDispersion`, with each `zᵢ` replaced by its
   expectation and each plug-in mean by the true mean, is `φ`.
-* `le_tauSqHat`: `τ̂² ≥ c₀`.
+* `le_tauSqHat`, `tauSqHat_toNNReal`: `τ̂² ≥ c₀`, and for `c₀ > 0` it is a nonzero prior variance
+  in `ℝ≥0`.
 * `waldVarHat_eq_sum_variance`, `waldVarHat_of_unit`: the algebraic identity
   `σ̂²_k = (1 / n_k²) ∑_{k(j) = k} v_j / s_j²`, with `v_j` the negative binomial second moment minus
-  squared mean at mean `μ̂ s_j`, and its reduction to `(μ̂ + φ̃ μ̂²) / n_k` when every `s_j = 1`; no
-  independence of counts is formalized.
+  squared mean at mean `μ̂ s_j`, and its reduction to `(μ̂ + φ̃ μ̂²) / n_k` when every
+  `s_j = 1`; the identity involves no law of the counts.
 
 ## Scope
 
-The theorems are about fixed data and fixed hyperparameters; nothing here proves consistency or
-optimality of `φ̃`, and the source claims none. The source leaves these choices open, and the file
-keeps them as inputs: the median `m̂₀` and the interquartile range of the crude log-dispersions
+The theorems are about fixed data and fixed hyperparameters, and concern neither consistency
+nor optimality of `φ̃`, which the source does not claim. The source leaves these choices open,
+and they stay inputs: the median `m̂₀` and the interquartile range of the crude log-dispersions
 (no sample-quantile convention is fixed, and `φ̂` can be nonpositive, where its logarithm is
 undefined), and the baseline `S̄²`, a Monte Carlo average over simulated pseudo-datasets. The source
 assesses the Wald statistics with a local false discovery rate against an empirical null
 (Efron 2004), such as `MathlibExt.Probability.Statistics.TwoGroupsTesting.TwoGroupsModel.localFdr`
-of a two-groups model, which this file does not import; it derives no null distribution of `t_g`,
-so no calibration of the test is claimed.
+of a two-groups model; the source does not derive the null distribution of `t_g`, and nothing here
+calibrates the test.
 
 ## References
 
@@ -284,10 +285,11 @@ end PlugIn
 /-- **A shrinkage estimate.** `IsDispersionShrinkageEstimate m₀ τ² y ν φ` means `0 < φ` and
 `dispersionObjective m₀ τ² y ν ψ ≤ dispersionObjective m₀ τ² y ν φ` for every `ψ > 0`. With the
 plug-in means `nuHat` and estimated hyperparameters, such a `φ` is an estimate `φ̃_g` in the sense
-of Wu, Wang and Wu (2013). Existence is proved for `τ² ≠ 0`, nonnegative means and `yᵢ = 0`
-whenever `νᵢ = 0` (`exists_isDispersionShrinkageEstimate`); uniqueness only in the all-zero case
-(`isDispersionShrinkageEstimate_zero_iff`). At `τ² = 0` the objective has no prior penalty and
-neither is claimed. -/
+of Wu, Wang and Wu (2013). An estimate exists when `τ² ≠ 0`, every `νᵢ ≥ 0` and `yᵢ = 0`
+whenever `νᵢ = 0` (`exists_isDispersionShrinkageEstimate`); for `τ² ≠ 0` and all counts and means
+zero it is unique, equal to `exp (m₀ - τ²)` (`isDispersionShrinkageEstimate_zero_iff`). The source
+has `τ² > 0`: at `τ² = 0` the convention `x / 0 = 0` drops the prior term `(log φ - m₀)² / (2 τ²)`
+from the objective, which is then not the source's. -/
 def IsDispersionShrinkageEstimate (m₀ : ℝ) (τ2 : ℝ≥0) (y : Fin n → ℕ) (ν : Fin n → ℝ)
     (φ : ℝ) : Prop :=
   0 < φ ∧ ∀ ψ, 0 < ψ → dispersionObjective m₀ τ2 y ν ψ ≤ dispersionObjective m₀ τ2 y ν φ
@@ -487,10 +489,18 @@ def tauSqHat (iqr Sbar2 c₀ : ℝ) : ℝ := max ((iqr / 1.349) ^ 2 - Sbar2) c�
 
 theorem le_tauSqHat (iqr Sbar2 c₀ : ℝ) : c₀ ≤ tauSqHat iqr Sbar2 c₀ := le_max_right _ _
 
-/-- With a positive floor `c₀`, `τ̂² > 0`, so the log-normal prior with variance `τ̂²` has a
-density (`logNormalMeasure_eq_withDensity`). -/
+/-- With a positive floor `c₀`, `τ̂² > 0`. -/
 theorem tauSqHat_pos (iqr Sbar2 : ℝ) {c₀ : ℝ} (hc : 0 < c₀) : 0 < tauSqHat iqr Sbar2 c₀ :=
   hc.trans_le (le_tauSqHat _ _ _)
+
+/-- **`τ̂²` as a prior variance.** With a positive floor `c₀`, `(tauSqHat iqr S̄² c₀).toNNReal` is
+nonzero and its value in `ℝ` is `tauSqHat iqr S̄² c₀`: it is a valid `τ2 : ℝ≥0` with `τ2 ≠ 0`
+for `logNormalMeasure`, `logNormalPDFReal` and `IsDispersionShrinkageEstimate`. -/
+theorem tauSqHat_toNNReal (iqr Sbar2 : ℝ) {c₀ : ℝ} (hc : 0 < c₀) :
+    (tauSqHat iqr Sbar2 c₀).toNNReal ≠ 0 ∧
+      ((tauSqHat iqr Sbar2 c₀).toNNReal : ℝ) = tauSqHat iqr Sbar2 c₀ :=
+  ⟨(Real.toNNReal_pos.2 (tauSqHat_pos iqr Sbar2 hc)).ne',
+    Real.coe_toNNReal _ (tauSqHat_pos iqr Sbar2 hc).le⟩
 
 end Hyper
 
@@ -514,8 +524,8 @@ def waldStat (μ₁ μ₂ v₁ v₂ : ℝ) : ℝ := (μ₁ - μ₂) / √(v₁ +
 `s_j > 0`, `μ ≥ 0` and `φ > 0`, an algebraic identity:
 `waldVarHat s k c μ φ = (∑_{k(j) = c} v_j / s_j²) / n_c²`, where `v_j`, the second moment minus
 the squared mean of the negative binomial law with size `1 / φ` and mean `μ s_j`, equals
-`μ s_j + (μ s_j)² / φ⁻¹` (`variance_negBinomial`). No independence of counts and no
-data-generating law are assumed or formalized. -/
+`μ s_j + (μ s_j)² / φ⁻¹` (`variance_negBinomial`). It is an identity between these formulas and
+involves no law of the counts. -/
 theorem waldVarHat_eq_sum_variance (k : Fin n → K) (c : K) {s : Fin n → ℝ}
     (hs : ∀ j, 0 < s j) {μ φ : ℝ} (hμ : 0 ≤ μ) (hφ : 0 < φ) :
     waldVarHat s k c μ φ =
