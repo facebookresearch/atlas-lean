@@ -10,8 +10,18 @@ be the admissible trend differences that agree with the identified pre-treatment
 
 **Theorem.**
 
-1. $\mathcal{S}(\beta, \Delta) = \{\, l^{\top}\beta_{\mathrm{post}} - l^{\top}\delta_{\mathrm{post}} : \delta \in F(\beta, \Delta) \,\}$. In particular $\mathcal{S}(\beta, \Delta)$ is empty exactly when $F(\beta, \Delta)$ is.
-2. If $\Delta = \bigcup_{k=1}^{K} \Delta_k$ is a finite union, then $\mathcal{S}(\beta, \Delta) = \bigcup_{k=1}^{K} \mathcal{S}(\beta, \Delta_k)$.
+1. $$
+    \mathcal{S}(\beta, \Delta) = \{\, l^{\top}\beta_{\mathrm{post}} - l^{\top}\delta_{\mathrm{post}} : \delta \in F(\beta, \Delta) \,\}.
+    $$
+
+    In particular $\mathcal{S}(\beta, \Delta)$ is empty exactly when $F(\beta, \Delta)$ is.
+
+2. If $\Delta = \bigcup_{k=1}^{K} \Delta_k$ is a finite union, then
+
+    $$
+    \mathcal{S}(\beta, \Delta) = \bigcup_{k=1}^{K} \mathcal{S}(\beta, \Delta_k).
+    $$
+
 3. If $\Delta$ is closed and convex, $F(\beta, \Delta)$ is nonempty, and the linear function $\delta \mapsto l^{\top}\delta_{\mathrm{post}}$ attains on $F(\beta, \Delta)$ a maximum $b_{\max}(\beta_{\mathrm{pre}}, \Delta)$ and a minimum $b_{\min}(\beta_{\mathrm{pre}}, \Delta)$, then
 
     $$
@@ -20,7 +30,19 @@ be the admissible trend differences that agree with the identified pre-treatment
 
 The source states part 3 for closed convex $\Delta$, writing the endpoints as the maximum and minimum of these two linear programs; the hypotheses that the feasible set is nonempty and that both optima are attained make explicit what that formula presupposes.
 
-**Proof.** If $\theta \in \mathcal{S}(\beta, \Delta)$ with witnesses $\delta$ and $\tau_{\mathrm{post}}$, the pre-treatment block of $\beta = \delta + (0, \tau_{\mathrm{post}})$ gives $\delta_{\mathrm{pre}} = \beta_{\mathrm{pre}}$ and the post-treatment block gives $\tau_{\mathrm{post}} = \beta_{\mathrm{post}} - \delta_{\mathrm{post}}$, so $\theta = l^{\top}\beta_{\mathrm{post}} - l^{\top}\delta_{\mathrm{post}}$ with $\delta \in F(\beta, \Delta)$. Conversely, for $\delta \in F(\beta, \Delta)$ the vector $\tau_{\mathrm{post}} = \beta_{\mathrm{post}} - \delta_{\mathrm{post}}$ witnesses $l^{\top}\beta_{\mathrm{post}} - l^{\top}\delta_{\mathrm{post}} \in \mathcal{S}(\beta, \Delta)$. This is part 1, and part 2 follows from it because $F(\beta, \bigcup_k \Delta_k) = \bigcup_k F(\beta, \Delta_k)$. For part 3, $F(\beta, \Delta)$ is convex because $\Delta$ is and the constraint $\delta_{\mathrm{pre}} = \beta_{\mathrm{pre}}$ is affine. Every value of $\delta \mapsto l^{\top}\delta_{\mathrm{post}}$ on $F(\beta, \Delta)$ lies in $[b_{\min}, b_{\max}]$, and both endpoints are attained, say at $\delta^-$ and $\delta^+$; for $t \in [0, 1]$ the point $(1-t)\delta^- + t\delta^+$ lies in $F(\beta, \Delta)$ and, by linearity, has value $(1-t)b_{\min} + t b_{\max}$. So the set of values is exactly $[b_{\min}, b_{\max}]$, and part 1 reflects it onto the stated interval.
+**Proof.** If $\theta \in \mathcal{S}(\beta, \Delta)$ with witnesses $\delta$ and $\tau_{\mathrm{post}}$, the pre-treatment block of $\beta = \delta + (0, \tau_{\mathrm{post}})$ gives $\delta_{\mathrm{pre}} = \beta_{\mathrm{pre}}$ and the post-treatment block gives $\tau_{\mathrm{post}} = \beta_{\mathrm{post}} - \delta_{\mathrm{post}}$, so
+
+$$
+\theta = l^{\top}\beta_{\mathrm{post}} - l^{\top}\delta_{\mathrm{post}}
+$$
+
+with $\delta \in F(\beta, \Delta)$. Conversely, for $\delta \in F(\beta, \Delta)$ the vector $\tau_{\mathrm{post}} = \beta_{\mathrm{post}} - \delta_{\mathrm{post}}$ witnesses
+
+$$
+l^{\top}\beta_{\mathrm{post}} - l^{\top}\delta_{\mathrm{post}} \in \mathcal{S}(\beta, \Delta).
+$$
+
+This is part 1, and part 2 follows from it because $F(\beta, \bigcup_k \Delta_k) = \bigcup_k F(\beta, \Delta_k)$. For part 3, $F(\beta, \Delta)$ is convex because $\Delta$ is and the constraint $\delta_{\mathrm{pre}} = \beta_{\mathrm{pre}}$ is affine. Every value of $\delta \mapsto l^{\top}\delta_{\mathrm{post}}$ on $F(\beta, \Delta)$ lies in $[b_{\min}, b_{\max}]$, and both endpoints are attained, say at $\delta^-$ and $\delta^+$; for $t \in [0, 1]$ the point $(1-t)\delta^- + t\delta^+$ lies in $F(\beta, \Delta)$ and, by linearity, has value $(1-t)b_{\min} + t b_{\max}$. So the set of values is exactly $[b_{\min}, b_{\max}]$, and part 1 reflects it onto the stated interval.
 
 ## Depends on
 

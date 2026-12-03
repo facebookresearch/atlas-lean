@@ -1,6 +1,6 @@
 # Identification in nonadditive hedonic models
 
-In a competitive hedonic market, the first-order condition $U_z(s(x, \varepsilon), x, \varepsilon) = P_z(s(x, \varepsilon))$ identifies marginal utility along the equilibrium surface and ratios of its derivatives in observed characteristics; a separability restriction $U_z = m(q(z, x_1), x_2, \varepsilon)$ with known $q$ and a known distribution of $\varepsilon$ identifies $U_z$ off that surface.
+In a competitive hedonic market where a worker with observed characteristics $x$ and an unobserved scalar $\varepsilon$ independent of $x$ chooses the job attribute $z = s(x, \varepsilon)$ that maximizes the equilibrium wage $P(z)$ minus the disutility $U(z, x, \varepsilon)$, the first-order condition $U_z(s(x, \varepsilon), x, \varepsilon) = P_z(s(x, \varepsilon))$ identifies marginal utility on the equilibrium surface and, where $U_{zz} \ne P_{zz}$, the ratio of its derivatives in two groups of observed characteristics. If moreover $U_z = m(q(z, x_1), x_2, \varepsilon)$ with $q$ known and continuously differentiable, $m$ continuously differentiable and strictly decreasing in $\varepsilon$, and the distribution of $\varepsilon$ known, then $U_z$ is identified at every point whose index $q(z, x_1)$ is reached in equilibrium at the same $(x_2, \varepsilon)$.
 
 ## Idea
 

@@ -11,13 +11,20 @@ Let $W_i = (Y_i', X_i')'$, $i \ge 1$, be independent and identically distributed
     $$\Theta_F(\mathcal{G}) = \{\theta \in \Theta : E_F\, m_j(W_i, \theta) g_j(X_i) \ge 0 \text{ for } j \le p \text{ and } = 0 \text{ for } p < j \le k, \text{ for all } g \in \mathcal{G}\}.$$
 
     Here the expectations $E_F\, m_j(W_i, \theta) g_j(X_i)$ are assumed to exist, as in the source.
+
 - *Countable hypercubes.* When $X_i$ takes values in $[0, 1]^{d_x}$ (after a one-to-one transformation of each coordinate), and $r_0$ is a positive integer,
 
     $$\mathcal{G}_{\text{c-cube}} = \{x \mapsto \mathbf{1}(x \in C_{a,r}) \cdot \mathbf{1}_k\}, \qquad C_{a,r} = \prod_{u=1}^{d_x} \Bigl(\frac{a_u - 1}{2r}, \frac{a_u}{2r}\Bigr],$$
 
     over $a_u \in \{1, \dots, 2r\}$ and $r = r_0, r_0 + 1, \dots$, where an interval with $a_u = 1$ also contains its left endpoint $0$, and $\mathbf{1}_k$ is the $k$-vector of ones.
+
 - *Boxes.* For $\bar r \in (0, \infty]$,
-  $\mathcal{G}_{\text{box}} = \{x \mapsto \mathbf{1}(x \in C_{x_0, r}) \cdot \mathbf{1}_k\}$ with $C_{x_0, r} = \prod_{u=1}^{d_x} (x_{0,u} - r_u, x_{0,u} + r_u]$ over centers $x_0 \in \mathbb{R}^{d_x}$ and half-widths $r_u \in (0, \bar r)$.
+
+    $$
+    \mathcal{G}_{\text{box}} = \{x \mapsto \mathbf{1}(x \in C_{x_0, r}) \cdot \mathbf{1}_k\}
+    $$
+
+    with $C_{x_0, r} = \prod_{u=1}^{d_x} (x_{0,u} - r_u, x_{0,u} + r_u]$ over centers $x_0 \in \mathbb{R}^{d_x}$ and half-widths $r_u \in (0, \bar r)$.
 
 ## Depends on
 

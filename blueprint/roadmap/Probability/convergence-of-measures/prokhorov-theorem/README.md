@@ -9,9 +9,6 @@ Prokhorov's theorem identifies tightness with relative sequential compactness fo
 ## Statements
 
 - [Prokhorov's theorem, sequential form on $\mathbb{R}$](prokhorov-sequential.md)
-- [Prokhorov's theorem, sequential form on a Polish space](prokhorov-sequential-on-a-polish-space.md): the same equivalence on every complete separable metric space
-- [The Lévy–Prokhorov metric metrizes convergence in distribution](levy-prokhorov-metric-metrizes-convergence-in-distribution.md): on separable metric spaces weak convergence is pseudometrizable, so compact and sequentially compact sets of laws agree
-- [Relatively compact sets of probability measures are tight](tight-of-relatively-compact.md): the converse direction on complete separable metric spaces
 
 ## Background
 

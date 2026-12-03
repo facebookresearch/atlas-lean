@@ -4,7 +4,12 @@ In the [baseline finite mixture model](baseline-finite-mixture-model.md) with $T
 
 **Theorem.**
 
-1. If there are $\xi_1, \dots, \xi_{M-1} \in X$ such that $L$ is nonsingular, and $k \in X$ such that $\lambda^{*m}_k > 0$ for all $m$ and $\lambda^{*m}_k \ne \lambda^{*n}_k$ for all $m \ne n$, then $\{\pi_m, \{\lambda^{*m}_\xi, \lambda^m_\xi\}_{\xi \in X}\}_{m=1}^M$ is uniquely determined, up to a permutation of the types, by $\{\tilde P(\{a_t, x_t\}_{t=1}^3) : \{a_t, x_t\}_{t=1}^3 \in (A \times X)^3\}$.
+1. If there are $\xi_1, \dots, \xi_{M-1} \in X$ such that $L$ is nonsingular, and $k \in X$ such that $\lambda^{*m}_k > 0$ for all $m$ and $\lambda^{*m}_k \ne \lambda^{*n}_k$ for all $m \ne n$, then $\{\pi_m, \{\lambda^{*m}_\xi, \lambda^m_\xi\}_{\xi \in X}\}_{m=1}^M$ is uniquely determined, up to a permutation of the types, by
+
+    $$
+    \{\tilde P(\{a_t, x_t\}_{t=1}^3) : \{a_t, x_t\}_{t=1}^3 \in (A \times X)^3\}.
+    $$
+
 2. The same conclusion holds if there are $\xi_1, \dots, \xi_{M-1}$ and $k$ such that $\mathbf{P}$ is of full rank and all eigenvalues of $\mathbf{P}^{-1}\mathbf{P}_k$ are distinct.
 
 The proof is constructive: $\mathbf{P} = L'VL$ and $\mathbf{P}_k = L'D_kVL$, so $\mathbf{P}^{-1}\mathbf{P}_k = L^{-1}D_kL$; its eigenvalues are the $\lambda^{*m}_k$ and its eigenvectors give $L$, after which $V$ and the remaining choice probabilities follow. Variation in the covariate across periods supplies the many restrictions that make three periods enough, where finite mixtures without covariates need far longer panels.

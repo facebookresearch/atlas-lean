@@ -18,7 +18,6 @@ variance estimate into a deviation estimate; with the variance of a sum, it prov
 ## Statements
 
 - [Chebyshev's inequality](meas-ge-le-variance-div-sq.md)
-- [Markov's inequality](markov-inequality.md): the first-moment inequality from which Chebyshev's follows
 
 ## Background
 

@@ -10,8 +10,17 @@ with random factors $F_t^0 \in \mathbb{R}^r$, nonrandom loadings $\lambda_i^0 \i
 
 - (A) $E\|F_t^0\|^4 < \infty$ and $T^{-1}\sum_{t=1}^{T} F_t^0 F_t^{0\prime} \to \Sigma_F$ as $T \to \infty$ for some positive definite $\Sigma_F$;
 - (B) $\|\lambda_i^0\| \le \bar\lambda < \infty$ and $\|\Lambda^{0\prime}\Lambda^0 / N - D\| \to 0$ as $N \to \infty$ for some positive definite $D$;
-- (C) there is $M < \infty$ such that for all $N$ and $T$: $E(e_{it}) = 0$ and $E|e_{it}|^8 \le M$; $E(e_s' e_t / N) = \gamma_N(s, t)$ with $|\gamma_N(s, s)| \le M$ for all $s$ and $T^{-1}\sum_{s=1}^{T}\sum_{t=1}^{T} |\gamma_N(s, t)| \le M$; $E(e_{it} e_{jt}) = \tau_{ij,t}$ with $|\tau_{ij,t}| \le |\tau_{ij}|$ for some $\tau_{ij}$ and all $t$, and $N^{-1}\sum_{i=1}^{N}\sum_{j=1}^{N} |\tau_{ij}| \le M$; $(NT)^{-1}\sum_{i,j=1}^{N}\sum_{t,s=1}^{T} |E(e_{it} e_{js})| \le M$; and for every $(t, s)$, $E\bigl|N^{-1/2}\sum_{i=1}^{N} [e_{is} e_{it} - E(e_{is} e_{it})]\bigr|^4 \le M$;
-- (D) $E\Bigl(N^{-1}\sum_{i=1}^{N} \bigl\| T^{-1/2}\sum_{t=1}^{T} F_t^0 e_{it} \bigr\|^2\Bigr) \le M$.
+- (C) there is $M < \infty$ such that for all $N$ and $T$: $E(e_{it}) = 0$ and $E|e_{it}|^8 \le M$; $E(e_s' e_t / N) = \gamma_N(s, t)$ with $|\gamma_N(s, s)| \le M$ for all $s$ and $T^{-1}\sum_{s=1}^{T}\sum_{t=1}^{T} |\gamma_N(s, t)| \le M$; $E(e_{it} e_{jt}) = \tau_{ij,t}$ with $|\tau_{ij,t}| \le |\tau_{ij}|$ for some $\tau_{ij}$ and all $t$, and $N^{-1}\sum_{i=1}^{N}\sum_{j=1}^{N} |\tau_{ij}| \le M$; $(NT)^{-1}\sum_{i,j=1}^{N}\sum_{t,s=1}^{T} |E(e_{it} e_{js})| \le M$; and for every $(t, s)$,
+
+    $$
+    E\bigl|N^{-1/2}\sum_{i=1}^{N} [e_{is} e_{it} - E(e_{is} e_{it})]\bigr|^4 \le M;
+    $$
+
+- (D)
+
+    $$
+    E\Bigl(N^{-1}\sum_{i=1}^{N} \bigl\| T^{-1/2}\sum_{t=1}^{T} F_t^0 e_{it} \bigr\|^2\Bigr) \le M.
+    $$
 
 Here $e_t = (e_{1t}, \dots, e_{Nt})'$. Assumption (C) allows limited serial and cross-sectional correlation and heteroskedasticity of the errors, which is what makes the factor structure approximate rather than strict.
 

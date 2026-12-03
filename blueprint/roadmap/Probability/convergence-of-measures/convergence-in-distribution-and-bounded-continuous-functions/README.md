@@ -16,7 +16,6 @@ functions.
 ## Statements
 
 - [Convergence in distribution through bounded continuous functions](weak-convergence-bounded-continuous.md)
-- [Almost sure convergence implies convergence in distribution](tendsto-in-distribution-of-ae-tendsto.md): for random elements of a topological space on one probability space
 
 ## Background
 

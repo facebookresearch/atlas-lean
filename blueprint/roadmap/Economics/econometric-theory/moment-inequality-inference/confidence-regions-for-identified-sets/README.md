@@ -1,6 +1,6 @@
 # Confidence regions for the identified set by step-down multiple testing
 
-A random set covers the identified set $\Theta_0(P)$ exactly when no true hypothesis $H_\theta : \theta \in \Theta_0(P)$ is rejected, so its coverage probability is one minus a familywise error rate; for the step-down procedure with monotone critical values, that error rate is at most the probability that the supremum of the statistic over $\Theta_0(P)$ exceeds the critical value for $\Theta_0(P)$.
+A random set covers the identified set $\Theta_0(P)$ exactly when no true hypothesis $H_\theta : \theta \in \Theta_0(P)$ is rejected, so its coverage probability is one minus a familywise error rate; for the step-down procedure with monotone critical values, that error rate is at most the probability that the supremum of the statistic over $\Theta_0(P)$ exceeds the critical value for $\Theta_0(P)$, and when this probability has limit superior at most $\alpha$ the region covers the identified set with asymptotic probability at least $1 - \alpha$.
 
 ## Idea
 

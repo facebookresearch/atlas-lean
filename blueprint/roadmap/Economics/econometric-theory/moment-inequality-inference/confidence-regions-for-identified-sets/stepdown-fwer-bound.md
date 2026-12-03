@@ -19,8 +19,19 @@ In the setting of [the step-down confidence region](stepdown-confidence-region.m
 
     then $\limsup_{n \to \infty} \mathrm{FWER}_P \le \alpha$, so $\liminf_{n \to \infty} P\{\Theta_0(P) \subseteq C_n\} \ge 1 - \alpha$.
 
-**Proof of part 2.** On the event of a false rejection, let $\hat j$ be the first step at which some $\theta' \in \Theta_0(P)$ is rejected, so $a_n \hat Q_n(\theta') > \hat c_n(S_{\hat j}, 1 - \alpha)$. No element of $\Theta_0(P)$ was removed before step $\hat j$, so $\Theta_0(P) \subseteq S_{\hat j}$ and monotonicity gives $\hat c_n(S_{\hat j}, 1 - \alpha) \ge \hat c_n(\Theta_0(P), 1 - \alpha)$; hence $\sup_{\theta \in \Theta_0(P)} a_n \hat Q_n(\theta) > \hat c_n(\Theta_0(P), 1 - \alpha)$. Part 1 holds because the event $\{\Theta_0(P) \subseteq C_n\}$ is the event that no $H_\theta$ with $\theta \in \Theta_0(P)$ is rejected, and part 3 combines parts 1 and 2.
+**Proof of part 2.** On the event of a false rejection, let $\hat j$ be the first step at which some $\theta' \in \Theta_0(P)$ is rejected, so $a_n \hat Q_n(\theta') > \hat c_n(S_{\hat j}, 1 - \alpha)$. No element of $\Theta_0(P)$ was removed before step $\hat j$, so $\Theta_0(P) \subseteq S_{\hat j}$ and monotonicity gives
 
+$$
+\hat c_n(S_{\hat j}, 1 - \alpha) \ge \hat c_n(\Theta_0(P), 1 - \alpha);
+$$
+
+hence
+
+$$
+\sup_{\theta \in \Theta_0(P)} a_n \hat Q_n(\theta) > \hat c_n(\Theta_0(P), 1 - \alpha).
+$$
+
+Part 1 holds because the event $\{\Theta_0(P) \subseteq C_n\}$ is the event that no $H_\theta$ with $\theta \in \Theta_0(P)$ is rejected, and part 3 combines parts 1 and 2.
 
 ## Depends on
 

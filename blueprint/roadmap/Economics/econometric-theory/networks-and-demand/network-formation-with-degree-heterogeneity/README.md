@@ -1,6 +1,6 @@
 # Network formation with degree heterogeneity
 
-In a logistic model of undirected link formation with homophily $W_{ij}'\beta_0$ and agent-specific degree heterogeneity $A_i + A_j$, the degree sequence is sufficient for the heterogeneity terms; conditional on it, and in particular conditional on observing one of two tetrad wirings with the same degree sequence, the probability of the network depends on $\beta_0$ alone.
+When each pair of agents $i, j$ forms an undirected link exactly when $W_{ij}'\beta_0 + A_i + A_j$ is at least an idiosyncratic shock that is standard logistic and independent across pairs and of the agents' characteristics, with dyad attributes $W_{ij}$, a homophily parameter $\beta_0$ and agent-specific degree heterogeneity $A_i$, the degree sequence is sufficient for the heterogeneity terms; conditional on it, and in particular conditional on observing one of two tetrad wirings with the same degree sequence, the probability of the network depends on $\beta_0$ alone.
 
 ## Idea
 

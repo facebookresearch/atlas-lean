@@ -1,6 +1,6 @@
 # Conditional moment inequalities and instrument functions
 
-A conditional moment inequality model restricts a parameter $\theta$ by $E_F(m_j(W_i, \theta) \mid X_i) \ge 0$ or $= 0$ almost surely; multiplying the moment functions by a collection $\mathcal{G}$ of instrument functions of $X_i$, such as indicators of countably many hypercubes or of boxes, and taking expectations turns it into infinitely many unconditional moment inequalities with identified set $\Theta_F(\mathcal{G})$.
+For independent and identically distributed observations $W_i = (Y_i', X_i')'$, a conditional moment inequality model restricts a parameter $\theta$ by $E_F(m_j(W_i, \theta) \mid X_i) \ge 0$ or $= 0$ almost surely for known moment functions $m_j$; multiplying the moment functions by a collection $\mathcal{G}$ of instrument functions of $X_i$, such as indicators of countably many hypercubes or of boxes, and taking expectations (assumed to exist) turns it into infinitely many unconditional moment inequalities with identified set $\Theta_F(\mathcal{G})$.
 
 ## Idea
 

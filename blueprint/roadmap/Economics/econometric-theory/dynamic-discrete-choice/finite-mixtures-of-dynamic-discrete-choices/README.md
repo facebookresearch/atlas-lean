@@ -1,6 +1,6 @@
 # Finite mixtures of dynamic discrete choices
 
-When agents of finitely many unobserved types make repeated binary choices whose probabilities depend on an observed state, three periods of data identify the type probabilities, the type-specific initial distributions and the type-specific choice probabilities, up to relabeling, provided the covariate shifts choice probabilities differently across types (a rank condition) and the initial distributions separate the types.
+When agents of finitely many unobserved types, each type with positive probability, make repeated binary choices in a finitely valued observed state, with type-specific choice probabilities that depend only on the current state and a state transition law that is positive, stationary and common to all types, three periods of data identify the type probabilities, the type-specific initial distributions and the type-specific choice probabilities, up to relabeling of the types, provided that for some states a matrix of type-specific choice probabilities is nonsingular (a rank condition) and that at one state the types' initial probabilities are positive and pairwise distinct (or a full-rank, distinct-eigenvalue condition on observable matrices holds).
 
 ## Idea
 
