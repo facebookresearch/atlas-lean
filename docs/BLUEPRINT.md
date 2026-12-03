@@ -1265,16 +1265,21 @@ stored page, inflates it with `DecompressionStream` and opens it in place of
 the small page, at the same address and anchor. The explorer and the project
 map fetch the pages they show: the script answers their fetch of a stored page
 with the inflated page, so the other pages that run either, the home page,
-`coverage/index.html` and the standalone map `dependencies/map/index.html`,
-load it first in their head. The project map's data under
-`dependencies/map/data/`, its parts, `search.json` and `relations.json`, is
-stored gzipped too, as `FILE.gz` with nothing at its address: only the map
-fetches it, and the script answers that fetch with the inflated file. The
-map's `index.json` and every other file are published as built: the pages
+`coverage/index.html`, the standalone map `dependencies/map/index.html` and
+the pages under `sources/`, load it first in their head. The project map's
+data under `dependencies/map/data/`, its parts, `search.json` and
+`relations.json`, and the explorer's scope and chapter data under
+`dependencies/scopes/` and `dependencies/chapters/` are stored gzipped too, as
+`FILE.gz` with nothing at their address: only the map and the explorer fetch
+them, and the script answers those fetches with the inflated file. In the
+copy's `dependencies/index.json`, each `data_url` that names such a file names
+its stored copy, `FILE.gz`, which the script answers the same way, and
+`dependencies/wiki-links.json` gives that index's SHA-256 as `index_sha256`,
+as the explorer requires; the `blueprint-site` artifact keeps both as built.
+The map's `index.json` and every other file are published as built: the pages
 that run the explorer preload the map's `index.json`; pages link to
-`dependencies/index.json`, whose entries name the explorer's files under
-`dependencies/scopes/` and `dependencies/chapters/`; and tools outside the
-site read `tasks.json` and `publication.json`.
+`dependencies/index.json` for download; and tools outside the site read
+`tasks.json` and `publication.json`.
 
 ```sh
 python scripts/pack_pages_site.py pack site-full site-pages
@@ -1282,10 +1287,12 @@ python scripts/pack_pages_site.py check site-full site-pages
 ```
 
 `pack` writes the GitHub Pages copy. `check` requires every file of the site to
-come back from it byte for byte, as its copy, by inflating its stored copy or by
-removing the script tag `pack` added, each small page to be the one `pack`
-writes, each stored data file to have no plain copy and no page to link to,
-preload or load it, and the copy to have no other file. The wiki job packs and
+come back from it byte for byte, as its copy, by inflating its stored
+copy, by removing the script tag `pack` added or by undoing the changes
+to `data_url` and `index_sha256` above, each small page to be the one
+`pack` writes, each stored data file to have no plain copy and no page to
+link to, preload or load it, each `data_url` that names one to name its
+stored copy, and the copy to have no other file. The wiki job packs and
 checks its site before uploading it; the Mathlib pages job does the same with
 the full site, on pull requests too. On the full site of 27 November 2026
 (39,342 files, 3,044,837,982 bytes), the 20,215 pages under `mathlib/` and
@@ -1299,6 +1306,8 @@ job's site of that day (28,954 files, 1,705,855,924 bytes) packs into
 On GitHub Pages, these pages and the map need JavaScript and a browser with
 `DecompressionStream`, which every major browser has had since 2023, to open.
 Without them, and for search engines that do not run JavaScript, a page is the
-small page, whose note says that it is stored compressed; the theme's layout
-for readers without JavaScript (see [Page chrome](#page-chrome)) remains in the
-full site, which stays the `blueprint-site-full` artifact.
+small page, whose note, shown after two seconds, says that it is stored
+compressed (the small page usually fits in one 512-byte block of the
+archive); the theme's layout for readers without JavaScript (see
+[Page chrome](#page-chrome)) remains in the full site, which stays the
+`blueprint-site-full` artifact.
