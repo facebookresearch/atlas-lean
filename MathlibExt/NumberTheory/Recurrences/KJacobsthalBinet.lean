@@ -16,6 +16,7 @@ import Mathlib.Tactic.Ring
 import MathlibExt.NumberTheory.Recurrences.LucasBinetFormula
 import MathlibExt.NumberTheory.Recurrences.LucasCompanionSquare
 import MathlibExt.NumberTheory.Recurrences.LucasSequenceAddition
+import MathlibExt.NumberTheory.Recurrences.LucasSequenceDivisibilityStrongOddRank
 
 /-!
 # Binet-type identities for k-Jacobsthal numbers
@@ -57,8 +58,8 @@ For natural numbers `k`, `m`, and `n`, we also give the two addition formulas at
   `MathlibExt.NumberTheory.Recurrences.KJacobsthal` and uses `lucas_binet_formulas_of_field`
   from `MathlibExt.NumberTheory.Recurrences.LucasBinetFormula`. For the square identity we
   specialize `lucasV_sq_eq` from `MathlibExt.NumberTheory.Recurrences.LucasCompanionSquare`.
-* For the addition formulas, we specialize `two_mul_lucasU_add` and `two_mul_lucasV_add`,
-  both from `MathlibExt.NumberTheory.Recurrences.LucasSequenceAddition`.
+* The addition formulas specialize `two_mul_lucasU_add` from `LucasSequenceAddition` and
+  `two_mul_lucasV_add`, re-exported by `LucasSequenceDivisibilityStrongOddRank`.
 -/
 
 namespace MetaMathlibExt
@@ -137,11 +138,8 @@ public theorem kJacobsthal_add_formulas (k m n : ℕ) :
       MathlibExt.NumberTheory.Recurrences.KruchininPerminovaHadamardWanted.two_mul_lucasU_add
         (kJacobsthalParams k) m n
     simpa only [mul_comm (lucasV (kJacobsthalParams k) m)] using h
-  · have hp : (kJacobsthalParams k).p = (k : ℤ) := rfl
-    have hq : (kJacobsthalParams k).q = -2 := rfl
-    have h := two_mul_lucasV_add (kJacobsthalParams k) m n
-    rw [hp, hq] at h
-    norm_num at h
-    exact h
+  · obtain ⟨hp, hq⟩ := kJacobsthalParams_p_q k
+    simpa only [hp, hq, show (4 : ℤ) * (-2) = -8 by norm_num, sub_neg_eq_add] using
+      two_mul_lucasV_add (kJacobsthalParams k) m n
 
 end MetaMathlibExt

@@ -11,7 +11,6 @@ module
 import MathlibExt.NumberTheory.Recurrences.KJacobsthalBinet
 import MathlibExt.NumberTheory.Recurrences.LucasBinomialSum
 import MathlibExt.NumberTheory.Recurrences.LucasSequenceAddition
-import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.NormNum
 
 open MetaMathlibExt
@@ -57,27 +56,20 @@ example :
   norm_num at h
   exact h
 
--- Compute the first companion term from the positive-root identity at index one.
-private theorem first_companion_term (k : ℕ) : lucasV (kJacobsthalParams k) 1 = k := by
-  have h := (kJacobsthal_binet_identities k 1).1
-  simp only [lucasU_one, Int.cast_one, mul_one, pow_one] at h
-  have hV : (lucasV (kJacobsthalParams k) 1 : ℝ) = (k : ℝ) := by linarith only [h]
-  exact_mod_cast hV
-
 -- The zero parameter gives first terms (1, 0) and second terms (0, 4).
 example :
     let L := kJacobsthalParams 0
     2 * lucasU L 2 = lucasU L 1 * lucasV L 1 + lucasU L 1 * lucasV L 1 ∧
       2 * lucasV L 2 = lucasV L 1 * lucasV L 1 + 8 * lucasU L 1 * lucasU L 1 := by
   dsimp only
-  norm_num [lucasU_one, first_companion_term, lucasU_kJacobsthalParams_two,
-    lucasV_kJacobsthalParams_two]
+  norm_num [lucasU_one, lucasV_one, (kJacobsthalParams_p_q _).1,
+    lucasU_kJacobsthalParams_two, lucasV_kJacobsthalParams_two]
 
 -- The ordinary Jacobsthal case gives first terms (1, 1) and second terms (1, 5).
 example :
     2 * U₂ = U₁ * V₁ + U₁ * V₁ ∧ 2 * V₂ = V₁ * V₁ + 9 * U₁ * U₁ := by
-  norm_num [lucasU_one, first_companion_term, lucasU_kJacobsthalParams_two,
-    lucasV_kJacobsthalParams_two]
+  norm_num [lucasU_one, lucasV_one, (kJacobsthalParams_p_q _).1,
+    lucasU_kJacobsthalParams_two, lucasV_kJacobsthalParams_two]
 
 example : 2 * V₂ = V₁ * V₁ + 9 * U₁ * U₁ := by
   simpa using (kJacobsthal_add_formulas 1 1 1).2
