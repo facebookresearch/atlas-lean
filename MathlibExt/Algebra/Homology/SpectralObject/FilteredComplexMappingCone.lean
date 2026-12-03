@@ -40,9 +40,6 @@ namespace CategoryTheory.Abelian.SpectralObject
 
 variable {C : Type u} [Category.{v} C] [Abelian C]
 
-private abbrev cokernelComplexSequence {K L : CochainComplex C ℤ} (f : K ⟶ L) :=
-  ShortComplex.cokernelSequence f
-
 private abbrev coneCokernelDesc {K L : CochainComplex C ℤ} (f : K ⟶ L) :=
   CochainComplex.mappingCone.descShortComplex (ShortComplex.cokernelSequence f)
 
@@ -67,8 +64,8 @@ def intervalMappingConeDesc (F : ι ⥤ CochainComplex C ℤ) :
   app S := CochainComplex.mappingCone.descShortComplex
     (ShortComplex.cokernelSequence (F.map S.hom))
   naturality S T φ := by
-    let γ : cokernelComplexSequence (F.map S.hom) ⟶
-        cokernelComplexSequence (F.map T.hom) :=
+    let γ : ShortComplex.cokernelSequence (F.map S.hom) ⟶
+        ShortComplex.cokernelSequence (F.map T.hom) :=
       { τ₁ := F.map (ComposableArrows.app' φ 0)
         τ₂ := F.map (ComposableArrows.app' φ 1)
         τ₃ := (intervalQuotientFunctor F).map φ
@@ -422,19 +419,6 @@ theorem ofMonicComplexDiagramMappingConeIso_inv_hom_app
           (ShortComplex.mk (F.map S.hom) (cokernel.π (F.map S.hom))
             (cokernel.condition (F.map S.hom)))) n := rfl
 
-/-- The comparison of canonical cone intervals with quotient intervals commutes with
-both connecting maps, with the positive native short-exact boundary convention. -/
-theorem ofMonicComplexDiagramMappingConeIso_inv_δ
-    (F : ι ⥤ CochainComplex C ℤ)
-    (hF : ∀ {i j : ι} (f : i ⟶ j), Mono (F.map f))
-    {i j k : ι} (f : i ⟶ j) (g : j ⟶ k)
-    (n n' : ℤ) (hn : n + 1 = n') :
-    (((HomotopyCategory.spectralObjectMappingCone C).precomp F).mapHomologicalFunctor
-      (HomotopyCategory.homologyFunctor C (ComplexShape.up ℤ) 0)).δ f g n n' hn ≫
-        ((ofMonicComplexDiagramMappingConeIso F hF).inv.hom n').app (mk₁ f) =
-      ((ofMonicComplexDiagramMappingConeIso F hF).inv.hom n).app (mk₁ g) ≫
-        (ofMonicComplexDiagram F hF).δ f g n n' hn :=
-  (ofMonicComplexDiagramMappingConeIso F hF).inv.comm n n' hn f g
 
 end Diagram
 
