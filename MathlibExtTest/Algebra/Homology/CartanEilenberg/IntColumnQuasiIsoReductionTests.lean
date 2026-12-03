@@ -157,6 +157,15 @@ private def model : CartanEilenbergResolutionInt original where
   boundaries_resolution p := ⟨boundaryResolution p, rfl, rfl⟩
   homology_resolution p := ⟨homologyResolution p, rfl, rfl⟩
 
+private theorem augmentation_component (p : ℤ) : model.aug.f p = 𝟙 V := by
+  change augmentationIso.hom.f p = 𝟙 V
+  have h : HomologicalComplex.Hom.isoApp augmentationIso p = Iso.refl V := by
+    unfold augmentationIso
+    exact HomologicalComplex.Hom.isoOfComponents_app _ _ p
+  have hh := congrArg (fun e : V ≅ V => e.hom) h
+  change augmentationIso.hom.f p = 𝟙 V at hh
+  exact hh
+
 private def tripleOriginal : original ⟶ original := (3 : ℤ) • 𝟙 original
 private def tripleBicomplex : model.bicomplex ⟶ model.bicomplex :=
   (3 : ℤ) • 𝟙 model.bicomplex
@@ -198,15 +207,15 @@ private def tripleColumnResolutionHom (p : ℤ) :
 
 private theorem triple_column_decode (p : ℤ) :
     (((tripleColumnResolutionHom p).hom.f 0 ≫ (model.columnResolution p).π.f 0).hom)
-      (1 : ℚ) = 3 := by
+      (1 : ℚ) = (3 : ℚ) := by
   have hs := (tripleColumnResolutionHom p).hom_f_zero_comp_π_f_zero
   rw [hs]
   rw [CartanEilenbergResolutionInt.columnResolution_π, model.columnAugmentation_f_zero,
-    ChainComplex.single₀_map_f_zero]
+    ChainComplex.single₀_map_f_zero, augmentation_component]
   have ht : tripleOriginal.f p = (3 : ℤ) • 𝟙 (original.X p) :=
     HomologicalComplex.zsmul_f_apply (3 : ℤ) (𝟙 original) p
   rw [ht]
-  change ((𝟙 V ≫ (3 : ℤ) • 𝟙 V).hom) (1 : ℚ) = 3
+  change ((𝟙 V ≫ ((3 : ℤ) • 𝟙 V)).hom) (1 : ℚ) = (3 : ℚ)
   norm_num
 
 example : QuasiIso (model.cyclesAugmentation (-7)) :=
@@ -218,27 +227,26 @@ example : QuasiIso (model.columnAugmentation (-7)) :=
 example : QuasiIso (model.columnAugmentation 11) :=
   model.quasiIso_columnAugmentation 11
 
-example : ((model.columnAugmentation (-7)).f 0).hom (1 : ℚ) = 1 := by
-  rw [model.columnAugmentation_f_zero]
+example : ((model.columnAugmentation (-7)).f 0).hom (1 : ℚ) = (1 : ℚ) := by
+  rw [model.columnAugmentation_f_zero, augmentation_component]
   rfl
 
 example :
     (((tripleColumnResolutionHom (-7)).hom.f 0 ≫
-      (model.columnResolution (-7)).π.f 0).hom) (1 : ℚ) = 3 :=
+      (model.columnResolution (-7)).π.f 0).hom) (1 : ℚ) = (3 : ℚ) :=
   triple_column_decode (-7)
 
 example : (tripleColumnResolutionHom (-7)).hom ≠ 𝟙 (model.columnResolution (-7)).complex := by
   intro h
   have hv := triple_column_decode (-7)
   rw [h] at hv
-  change (1 : ℚ) = 3 at hv
-  norm_num at hv
+  norm_num [CartanEilenbergResolutionInt.columnResolution_π,
+    model.columnAugmentation_f_zero, augmentation_component] at hv
 
 example : (tripleColumnResolutionHom 11).hom ≠ 0 := by
   intro h
   have hv := triple_column_decode 11
   rw [h] at hv
-  change (0 : ℚ) = 3 at hv
   norm_num at hv
 
 #print axioms tripleColumnResolutionHom
