@@ -225,3 +225,94 @@ example : nondecreasingDyckSubwordTotal [D, U, D] 5 = 40 := by
   have h := nondecreasingDyck_subword_DUD.2.2 5 (by decide)
   norm_num [Nat.fib, lucasNumber] at h
   omega
+
+/-! ### DUU: marks when the suffix starts with two up steps -/
+
+-- A taller suffix peak contributes at the join, a unit peak does not, and consecutive
+-- eligible joins are counted separately.
+example : dyckSubwordCount [D, U, U] [U, D, U, U, D, D] = 1 ∧
+    dyckSubwordCount [D, U, U] [U, U, D, D, U, D] = 0 ∧
+    dyckSubwordCount [D, U, U] [U, D, U, U, D, D, U, U, D, D] = 2 := by decide
+
+-- At semilength five the marking polynomial is 11 + 21y + 2y².
+example : (PowerSeries.coeff 5 (nondecreasingDyckSubwordBivariateGF [D, U, U])).coeff 0 = 11 ∧
+    (PowerSeries.coeff 5 (nondecreasingDyckSubwordBivariateGF [D, U, U])).coeff 1 = 21 ∧
+    (PowerSeries.coeff 5 (nondecreasingDyckSubwordBivariateGF [D, U, U])).coeff 2 = 2 := by
+  rw [markedCoeff _ 5 0 (by decide), markedCoeff _ 5 1 (by decide), markedCoeff _ 5 2 (by decide)]
+  decide +kernel
+
+-- Evaluate the bivariate identity at y = 0 and predict the avoidance count at x⁵.
+example : (PowerSeries.coeff 5 (nondecreasingDyckSubwordBivariateGF [D, U, U])).coeff 0 = 11 := by
+  let x : PowerSeries ℤ := PowerSeries.X
+  let evalZero := PowerSeries.map (Polynomial.evalRingHom (0 : ℤ))
+  let t := evalZero (nondecreasingDyckSubwordBivariateGF [D, U, U])
+  have hn : (1 - 3 * x + x ^ 2 * 3 - x ^ 3) * t = x - x ^ 2 + x ^ 3 := by
+    simpa [evalZero, t, x, PowerSeries.map_X, PowerSeries.map_C, map_ofNat] using
+      congrArg evalZero nondecreasingDyck_subword_DUU.1
+  have h : t - x * (3 * t) + x * (x * (3 * t)) - x * (x * (x * t)) = x - x ^ 2 + x ^ 3 := by
+    linear_combination hn
+  have c (n : ℕ) : PowerSeries.coeff n t =
+      (PowerSeries.coeff n (nondecreasingDyckSubwordBivariateGF [D, U, U])).coeff 0 := by
+    change PowerSeries.coeff n
+      (PowerSeries.map (Polynomial.evalRingHom (0 : ℤ))
+        (nondecreasingDyckSubwordBivariateGF [D, U, U])) = _
+    rw [PowerSeries.coeff_map, Polynomial.coeff_zero_eq_eval_zero]
+    rfl
+  have c₂ : PowerSeries.coeff 2 t = 2 := by
+    rw [c, markedCoeff _ 2 0 (by decide)]
+    decide +kernel
+  have c₃ : PowerSeries.coeff 3 t = 4 := by
+    rw [c, markedCoeff _ 3 0 (by decide)]
+    decide +kernel
+  have c₄ : PowerSeries.coeff 4 t = 7 := by
+    rw [c, markedCoeff _ 4 0 (by decide)]
+    decide +kernel
+  have e := congrArg (PowerSeries.coeff 5) h
+  norm_num [x, PowerSeries.coeff_succ_X_mul, PowerSeries.coeff_ofNat_mul,
+    PowerSeries.coeff_X, PowerSeries.coeff_X_pow, c₂, c₃, c₄] at e
+  rw [← c]
+  omega
+
+-- Check the sharp onset at three and the nontrivial total by direct counting.
+example : nondecreasingDyckSubwordTotal [D, U, U] 2 = 0 ∧
+    nondecreasingDyckSubwordTotal [D, U, U] 3 = 1 ∧
+    nondecreasingDyckSubwordTotal [D, U, U] 5 = 25 := by decide +kernel
+
+-- Obtain the same total from the univariate generating function.
+example : nondecreasingDyckSubwordTotal [D, U, U] 5 = 25 := by
+  let x : PowerSeries ℤ := PowerSeries.X
+  let t := nondecreasingDyckSubwordTotalGF [D, U, U]
+  have h : t - x * (6 * t) + x * (x * (11 * t)) - x * (x * (x * (6 * t))) +
+      x * (x * (x * (x * t))) = x ^ 3 := by
+    linear_combination nondecreasingDyck_subword_DUU.2.1
+  have e := congrArg (PowerSeries.coeff 5) h
+  have h₁ : nondecreasingDyckSubwordTotal [D, U, U] 1 = 0 := by decide +kernel
+  have h₂ : nondecreasingDyckSubwordTotal [D, U, U] 2 = 0 := by decide +kernel
+  have h₃ : nondecreasingDyckSubwordTotal [D, U, U] 3 = 1 := by decide +kernel
+  have h₄ : nondecreasingDyckSubwordTotal [D, U, U] 4 = 6 := by decide +kernel
+  norm_num [x, t, PowerSeries.coeff_succ_X_mul, PowerSeries.coeff_ofNat_mul,
+    PowerSeries.coeff_X_pow, nondecreasingDyckSubwordTotalGF, h₁, h₂, h₃, h₄] at e
+  omega
+
+-- Both Fibonacci and Lucas terms contribute at semilength five.
+example : nondecreasingDyckSubwordTotal [D, U, U] 5 = 25 := by
+  have h := nondecreasingDyck_subword_DUU.2.2 5 (by decide)
+  norm_num [Nat.fib, lucasNumber] at h
+  omega
+
+-- A longer up run still has exactly one factor UUUD, ending at its first down step.
+example : dyckSubwordCount [U, U, U, D] [U, U, U, U, D, D, D, D] = 1 := by decide
+
+-- At semilength three, the only path with one marked occurrence is the pyramid.
+example : (PowerSeries.coeff 3 (nondecreasingDyckSubwordBivariateGF [U, U, U, D])).coeff 1 = 1 := by
+  rw [markedCoeff _ _ _ (by decide)]
+  exact_mod_cast (show (((nondecreasingDyckWords 3).filter fun p =>
+    1 = dyckSubwordCount [U, U, U, D] p.val.toList).card) = 1 from by decide +kernel)
+
+-- Check the first allowed index and a later index, beyond the numerator terms.
+example : nondecreasingDyckSubwordTotal [U, U, U, D] 3 = 1 ∧
+    nondecreasingDyckSubwordTotal [U, U, U, D] 7 = 191 := by
+  have h₃ := nondecreasingDyck_subword_UUUD.2.2 3 (by decide)
+  have h₇ := nondecreasingDyck_subword_UUUD.2.2 7 (by decide)
+  norm_num [Nat.fib, lucasNumber] at h₃ h₇
+  omega

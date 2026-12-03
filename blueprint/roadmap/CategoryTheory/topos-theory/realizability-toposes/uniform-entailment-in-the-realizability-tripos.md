@@ -17,4 +17,4 @@ None.
 
 ## Sources
 
-- Andrew M. Pitts, [Tripos theory in retrospect](https://www.cl.cam.ac.uk/~amp12/papers/tritr/tritr.pdf), *Mathematical Structures in Computer Science* 12 (2002), 265–279, Example 2.3 (realizability hyperdoctrines) and the discussion of canonically presented triposes.
+- Andrew M. Pitts, [Tripos theory in retrospect](https://www.cl.cam.ac.uk/~amp12/papers/tritr/tritr.pdf), *Mathematical Structures in Computer Science* 12 (2002), 265–279, Example 2.3 (realizability hyperdoctrines; pp. 3–4 of the author's copy, where the partial combinatory algebra is the classical one with Kleene equality) and the discussion of canonically presented triposes.
