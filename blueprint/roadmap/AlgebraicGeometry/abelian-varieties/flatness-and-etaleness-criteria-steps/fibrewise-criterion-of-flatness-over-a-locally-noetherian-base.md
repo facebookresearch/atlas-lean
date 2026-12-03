@@ -25,6 +25,7 @@ over $A_{\mathfrak q \cap A}$.
 
 ## Sources
 
-- The Stacks project, <https://stacks.math.columbia.edu>: More on Morphisms, Lemma 37.16.3
-  (Tag 039D) and Theorem 37.16.1 (Tag 039B), for "if"; Morphisms, Lemma 29.26.8 (Tag 01U9), for
-  "only if"; Algebra, Lemma 10.99.15 (Tag 00MP).
+- The Stacks project, <https://stacks.math.columbia.edu>, version of 14 July 2026 (commit
+  [`4ac4815`](https://github.com/stacks/stacks-project/commit/4ac4815d5a00dc2eacab7824cf4e4baafe2773ac)):
+  More on Morphisms, Lemma 37.16.3 (Tag 039D) and Theorem 37.16.1 (Tag 039B), for "if"; Morphisms,
+  Lemma 29.26.8 (Tag 01U9), for "only if"; Algebra, Lemma 10.99.15 (Tag 00MP).

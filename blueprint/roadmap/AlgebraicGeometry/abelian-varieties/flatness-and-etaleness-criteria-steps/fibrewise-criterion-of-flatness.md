@@ -24,5 +24,7 @@ flat over $\mathcal{O}_{Y_s, y}$.
 
 ## Sources
 
-- The Stacks project, <https://stacks.math.columbia.edu>: More on Morphisms, Theorem 37.16.2
-  (Tag 039C), with $\mathcal{F} = \mathcal{O}_X$, the equivalence of its conditions (1) and (2).
+- The Stacks project, <https://stacks.math.columbia.edu>, version of 14 July 2026 (commit
+  [`4ac4815`](https://github.com/stacks/stacks-project/commit/4ac4815d5a00dc2eacab7824cf4e4baafe2773ac)):
+  More on Morphisms, Theorem 37.16.2 (Tag 039C), with $\mathcal{F} = \mathcal{O}_X$, the equivalence
+  of its conditions (1) and (2).

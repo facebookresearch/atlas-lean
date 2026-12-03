@@ -17,7 +17,8 @@ structure morphism is of finite type.
 
 ## Sources
 
-- The Stacks project, <https://stacks.math.columbia.edu>: Groupoid Schemes, Section 39.4
-  (Tag 022R), Definitions 39.4.1 and 39.4.5, and the two paragraphs after Definition 39.4.1 (the
+- The Stacks project, <https://stacks.math.columbia.edu>, version of 14 July 2026 (commit
+  [`4ac4815`](https://github.com/stacks/stacks-project/commit/4ac4815d5a00dc2eacab7824cf4e4baafe2773ac)):
+  Groupoid Schemes, Section 39.4 (Tag 022R), Definitions 39.4.1 and 39.4.5, and the two paragraphs after Definition 39.4.1 (the
   identity and inverse morphisms $e$ and $i$, which make $G$ a group object over $S$, and a
   homomorphism as a morphism over $S$ compatible with the multiplications).
