@@ -19,6 +19,7 @@ import Mathlib.Data.Nat.Choose.Cast
 import Mathlib.Order.Interval.Set.Nat
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Ring
+import MathlibExt.Analysis.Convex.GreedyMajorization
 import MathlibExt.Combinatorics.Enumerative.Partition.ExponentialUpperBound
 
 /-!
@@ -28,9 +29,9 @@ For type counts with total `N`, the sum of their squares is `N + 2 * k`, where `
 pairs of observations of the same type. There are at most `N.choose 2` such pairs.
 
 For a probability vector on at least two cells with at least two nonzero masses, the
-Shannon bounds at fixed maximum follow from concavity. To obtain the lower bound, pack
-mass into cells at the cap, leaving at most one partial cell. For the upper bound,
-average the cells other than one attaining the maximum.
+lower Shannon bound follows from `ConvexOn.sum_le_mul_add_of_sum_eq` applied to $x \log x$:
+packing mass into cells at the cap leaves at most one partial cell. For the upper bound,
+Jensen's inequality averages the masses other than one attaining the maximum.
 
 ## References
 
@@ -42,6 +43,8 @@ average the cells other than one attaining the maximum.
   using majorization*, Journal of Mathematical Biology 77 (2018), pp. 711–737,
   Corollary 3.16 (pp. 726–727), the original source of the Shannon bounds.
   https://doi.org/10.1007/s00285-018-1226-x
+* `MathlibExt.InformationTheory.RankedEntropyBounds` gives the bounds for decreasingly ordered
+  vectors, with the lower bound in ceiling form and with additional equality cases.
 -/
 
 set_option autoImplicit false
@@ -162,9 +165,14 @@ noncomputable def shannonCount (N : ℕ) : ℕ :=
   Set.ncard {v : ℝ | ∃ l : List ℕ, l.sum = N ∧
     v = -(l.map (fun a => ((a : ℝ) / N) * Real.log ((a : ℝ) / N))).sum}
 
-/-- **Shannon counts from integer partitions.** For every natural number `N`, `shannonCount N`
-    counts the distinct displayed sums over partitions of `N`. At `N = 0` the empty partition
-    contributes the sum zero; only for `N > 0` do the sums give Shannon indices of samples. -/
+/-- **Shannon counts from integer partitions.** For every natural number $N$, `shannonCount N`
+counts the distinct values of
+
+$$-\sum_{a\in\lambda} \frac{a}{N}\log\left(\frac{a}{N}\right),$$
+
+where $\lambda$ ranges over the partitions of $N$ and the sum counts parts with multiplicity.
+At $N = 0$ the empty partition contributes zero. Only for $N > 0$ do these sums give Shannon
+indices of samples. -/
 theorem shannonCount_eq_ncard_range_partition (N : ℕ) :
     shannonCount N = Set.ncard (Set.range (fun p : Nat.Partition N =>
       -(p.parts.map (fun a : ℕ => (a / (N : ℝ)) * Real.log (a / (N : ℝ)))).sum)) := by
@@ -282,65 +290,6 @@ Integer Sequences 29 (2026), Article 26.1.5, Eq. (4). -/
 theorem diversitySmax_one (I : ℕ) : diversitySmax I 1 = 0 := by
   simp [diversitySmax]
 
-open Real in
-private lemma negMulLog_add_le_of_sum_eq {a b x y : ℝ} (ha : 0 ≤ a)
-    (hax : a ≤ x) (hay : a ≤ y) (hs : a + b = x + y) :
-    negMulLog a + negMulLog b ≤ negMulLog x + negMulLog y := by
-  by_cases hab : a = b
-  · have hx : x = a := by linarith
-    have hy : y = a := by linarith
-    simp [← hab, hx, hy]
-  have hden : 0 < b - a := sub_pos.mpr (lt_of_le_of_ne (by linarith) hab)
-  let u := (b - x) / (b - a)
-  let v := (x - a) / (b - a)
-  have hu : 0 ≤ u := div_nonneg (by linarith) hden.le
-  have hv : 0 ≤ v := div_nonneg (by linarith) hden.le
-  have huv : u + v = 1 := by
-    dsimp [u, v]
-    rw [← add_div, div_eq_iff hden.ne']
-    ring
-  have hx : u * a + v * b = x := by
-    dsimp [u, v]
-    field_simp
-    ring
-  have hy : v * a + u * b = y := by
-    dsimp [u, v]
-    field_simp
-    linear_combination (b - x - a + x) * hs
-  have hb : 0 ≤ b := by linarith
-  have hx' := concaveOn_negMulLog.2 (x := a) (y := b) ha hb hu hv huv
-  have hy' := concaveOn_negMulLog.2 (x := a) (y := b) ha hb hv hu (add_comm v u ▸ huv)
-  rw [smul_eq_mul, smul_eq_mul, smul_eq_mul, smul_eq_mul, hx] at hx'
-  rw [smul_eq_mul, smul_eq_mul, smul_eq_mul, smul_eq_mul, hy] at hy'
-  linear_combination hx' + hy' - (negMulLog a + negMulLog b) * huv
-
--- After packing each new cell there are q full cells and at most one partial cell.
-open Real in
-private lemma exists_packed_entropy {ι : Type*} (s : Finset ι) {p : ι → ℝ} {M : ℝ}
-    (hM : 0 < M) (hp : ∀ i ∈ s, p i ∈ Set.Icc 0 M) :
-    ∃ (q : ℕ) (r : ℝ), 0 ≤ r ∧ r < M ∧
-      (q : ℝ) * M + r = ∑ i ∈ s, p i ∧
-      (q : ℝ) * negMulLog M + negMulLog r ≤ ∑ i ∈ s, negMulLog (p i) := by
-  classical
-  induction s using Finset.induction_on with
-  | empty => exact ⟨0, 0, le_rfl, hM, by simp, by simp⟩
-  | @insert i s hi ih =>
-    obtain ⟨q, r, hr0, hrM, hsum, hS⟩ := ih fun j hj => hp j (Finset.mem_insert_of_mem hj)
-    obtain ⟨hi0, hiM⟩ := hp i (Finset.mem_insert_self _ _)
-    rw [Finset.sum_insert hi, Finset.sum_insert hi]
-    by_cases h : p i + r < M
-    · have hc := negMulLog_add_le_of_sum_eq (b := p i + r) le_rfl hi0 hr0 (by ring)
-      rw [negMulLog_zero, zero_add] at hc
-      exact ⟨q, p i + r, add_nonneg hi0 hr0, h, by linarith, by linarith⟩
-    · have ha : 0 ≤ p i + r - M := by linarith
-      have hc := negMulLog_add_le_of_sum_eq (b := M) ha
-        (show p i + r - M ≤ p i by linarith) (show p i + r - M ≤ r by linarith) (by ring)
-      refine ⟨q + 1, p i + r - M, ha, by linarith, ?_, ?_⟩
-      · push_cast
-        linarith
-      · push_cast
-        linarith
-
 /-- **The lower Shannon bound for a packed distribution.** Let `M > 0` and let `q` be a
     natural number. If `0 ≤ r < M` and `q * M + r = 1`, then `S_min(M)` is the entropy of
     `q` cells of mass `M` and one remainder cell of mass `r`. -/
@@ -355,10 +304,12 @@ theorem diversitySmin_eq_of_mul_add {M r : ℝ} {q : ℕ} (hM : 0 < M) (hr0 : 0 
   simp only [one_div, Real.log_inv, Real.negMulLog_def]
   ring
 
-/-- **The upper Shannon formula as a sum over an equal tail.** For `I ≥ 2` and any real `M`,
-    `S_max(M)` equals the displayed sum of `negMulLog` values. When `1 / I ≤ M ≤ 1`, this
-    is the entropy of a probability vector of maximum mass `M`: one cell has mass `M` and
-    the other `I - 1` cells share mass `1 - M` equally. -/
+/-- **The upper Shannon formula as a sum over an equal tail.** For $I \ge 2$ and every real $M$,
+
+$$S_{\max}(I,M) = h(M) + (I-1)h\left(\frac{1-M}{I-1}\right),$$
+
+where $h(x) = -x\log x$. When $1/I \le M \le 1$, this is the entropy of a probability vector
+of maximum mass $M$: one cell has mass $M$ and the other $I-1$ cells share $1-M$ equally. -/
 theorem diversitySmax_eq_negMulLog_add {I : ℕ} (hI : 2 ≤ I) (M : ℝ) :
     diversitySmax I M = Real.negMulLog M +
       ((I : ℝ) - 1) * Real.negMulLog ((1 - M) / ((I : ℝ) - 1)) := by
@@ -393,10 +344,22 @@ theorem diversitySmin_le_shannon_le_diversitySmax {I : ℕ} (hI : 2 ≤ I) (p : 
     simp only [Real.negMulLog_eq_neg, Finset.sum_neg_distrib]
   rw [hS]
   constructor
-  · obtain ⟨q, r, hr0, hrM, hm, hq⟩ := exists_packed_entropy Finset.univ hMpos
-      (fun i _ => ⟨hp0 i, hcap i⟩)
-    rw [hp1] at hm
-    rwa [diversitySmin_eq_of_mul_add hMpos hr0 hrM hm]
+  · let q : ℕ := ⌊1 / M⌋₊
+    let r : ℝ := 1 - (q : ℝ) * M
+    have hqle : (q : ℝ) ≤ 1 / M := Nat.floor_le (by positivity)
+    have hqlt : 1 / M < (q : ℝ) + 1 := Nat.lt_floor_add_one _
+    have hr0 : 0 ≤ r := sub_nonneg.mpr ((le_div_iff₀ hMpos).mp hqle)
+    have hrM : r < M := by
+      dsimp only [r]
+      nlinarith only [(div_lt_iff₀ hMpos).mp hqlt]
+    have hsum : (q : ℝ) * M + r = 1 := by dsimp only [r]; ring
+    have hconv : ConvexOn ℝ (Set.Icc 0 M) fun y : ℝ => y * Real.log y :=
+      Real.convexOn_mul_log.subset Set.Icc_subset_Ici_self (convex_Icc 0 M)
+    have hgreedy := hconv.sum_le_mul_add_of_sum_eq (s := Finset.univ) (x := p) (by simp)
+      (fun j _ => ⟨hp0 j, hcap j⟩) ⟨hr0, hrM.le⟩ (hp1.trans hsum.symm)
+    rw [diversitySmin_eq_of_mul_add hMpos hr0 hrM hsum]
+    simp only [Real.negMulLog_eq_neg, Finset.sum_neg_distrib]
+    linarith only [hgreedy]
   obtain ⟨k, hk⟩ := hM.1
   let s := Finset.univ.erase k
   let n : ℝ := s.card
