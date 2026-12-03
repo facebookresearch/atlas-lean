@@ -229,17 +229,26 @@ def safe_math_markdown(text: str, heading: bool = False) -> str:
     that is what the site then publishes; anything the site publishes stays as it was written. A
     *heading* is read as the site reads a page's heading."""
     kept = kept_markdown(text)
-    if not MAYBE_REFUSED.search(MATH_SPAN.sub("", CODE_SPAN.sub("", kept))) or not site_refuses(kept, heading):
+    if not MAYBE_REFUSED.search(kept) or not site_refuses(kept, heading):
         return kept
     escaped = escaped_markdown(text)
     return kept if site_refuses(escaped, heading) else escaped
 
 
-# What can make the site refuse prose, outside formulas and code: a brace (an attribute list), a `<` before a letter
-# (an HTML tag), and a character reference.
+# What can make the site refuse a text: a brace (an attribute list), a `<` before a letter (an HTML tag), and a
+# character reference. A text with none of them is not checked.
 MAYBE_REFUSED = re.compile(r"[{}]|<[A-Za-z/!?]|&#?[A-Za-z0-9]+;")
 # A code span, which the site shows as typed.
 CODE_SPAN = re.compile(r"(`+)(?:(?!\1).)+?\1", re.S)
+
+
+def publishable(text: str, heading: bool = False) -> str:
+    """*text*, as an author wrote it (a title, a source), unless the site would refuse it, showing the whole page as
+    typed: then escaped (escaped_markdown), if that is what the site publishes."""
+    if not MAYBE_REFUSED.search(text) or not site_refuses(text, heading):
+        return text
+    escaped = escaped_markdown(text)
+    return text if site_refuses(escaped, heading) else escaped
 
 
 def site_refuses(text: str, heading: bool = False) -> bool:
@@ -291,7 +300,10 @@ def not_a_link(text: str) -> str:
     can't escape it, as \\[ and \\( open math here, nor can an entity, which the site refuses: a
     space parts the brackets from the parenthesis."""
     def kept(link: re.Match[str]) -> str:
-        return link.group() if LINK_TARGET.fullmatch(link.group(2)) else f"[{link.group(1)}] ({link.group(2)})"
+        target = re.fullmatch(r"(\S+)(?:[ \t]+(?:\"[^\"]*\"|'[^']*'))?", link.group(2))
+        if target is not None and LINK_TARGET.fullmatch(target.group(1)):
+            return link.group()
+        return f"[{link.group(1)}] ({link.group(2)})"
     return LINK_SYNTAX.sub(kept, text)
 
 
@@ -303,12 +315,14 @@ _INDENTED_LINE = re.compile(r"^(?: {4}|\t)")
 _REFERENCE_LINE = re.compile(r"^ {0,3}\[[^\]\n]+\]:[ \t]*\S")
 # Display math, whole, before any line of it is read as code: $$...$$, \[...\] and a LaTeX environment.
 _DISPLAY = re.compile(r"(?<!\\)\$\$|\\\[|\\begin\{([A-Za-z]+\*?)\}")
-# Within a line: a code span, an HTML comment, an autolink (to a URL or an address), a bare URL, and a link's
-# destination when it is one (LINK_TARGET), which the site shows or follows as written.
+# Within a line, before the formulas: a code span, an HTML comment and an autolink (to a URL or an address), which
+# the site shows as written; after them, in what is left, a bare URL and a link's destination when it is one
+# (LINK_TARGET), with any title, which the site follows as written.
 _LITERAL = re.compile(
-    r"(`+)(?:(?!\1).)+?\1|<!--.*?-->|<[A-Za-z][A-Za-z0-9+.-]{1,31}:[^\s<>]*>|<[^\s<>@]+@[^\s<>@]+>"
-    r"|(?<![\w/])(?:https?|ftp)://[^\s<>\"'`]+"
-    r"|(?<=\])\((?P<destination>[^()\s]*(?:\([^()\s]*\)[^()\s]*)*)\)", re.S)
+    r"(`+)(?:(?!\1).)+?\1|<!--.*?-->|<[A-Za-z][A-Za-z0-9+.-]{1,31}:[^\s<>]*>|<[^\s<>@]+@[^\s<>@]+>", re.S)
+_ADDRESS = re.compile(
+    r"(?<![\w/])(?:https?|ftp)://[^\s<>\"'`]+"
+    r"|(?<=\])\((?P<destination>[^()\s]*(?:\([^()\s]*\)[^()\s]*)*)(?:[ \t]+(?:\"[^\"\n]*\"|'[^'\n]*'))?\)")
 # The inline formulas as pymdownx.arithmatex reads them, its dollars smart: $...$ with no space inside either dollar,
 # and \(...\).
 _FORMULA = re.compile(r"(?<!\\)\$(?!\s)(?:\\.|[^\\$])+?(?<!\s)\$|\\\((?:\\[^)]|[^\\])+?\\\)", re.S)
@@ -386,15 +400,9 @@ def markdown_spans(text: str) -> list[tuple[str, str]]:
             code = False
         blank = not line.strip()
     for start, stop in list(free(taken)):
-        at = start
         for found in _LITERAL.finditer(text, start, stop):
-            if found.group("destination") is not None and not LINK_TARGET.fullmatch(found.group("destination")) \
-                    or _BLANK_LINE.search(found.group()):
-                continue
-            if found.start() < at:
-                continue
-            taken.append((found.start(), found.end(), "literal"))
-            at = found.end()
+            if not _BLANK_LINE.search(found.group()):
+                taken.append((found.start(), found.end(), "literal"))
     for start, stop in list(free(taken)):
         at = start
         while (formula := _FORMULA.search(text, at, stop)) is not None:
@@ -403,6 +411,10 @@ def markdown_spans(text: str) -> list[tuple[str, str]]:
                 continue
             taken.append((formula.start(), formula.end(), "math"))
             at = formula.end()
+    for start, stop in list(free(taken)):
+        for found in _ADDRESS.finditer(text, start, stop):
+            if found.group("destination") is None or LINK_TARGET.fullmatch(found.group("destination")):
+                taken.append((found.start(), found.end(), "literal"))
     parts: list[tuple[str, str]] = []
     at = 0
     for start, end, kind in sorted(taken):
@@ -482,7 +494,9 @@ def subscript_underscores(text: str, left: str | None = "", right: str | None = 
                 out.append(char)
             else:
                 out.append("\\_")
-        elif not after or after.isspace() or after == "*" or before == "*":
+        elif not after or after.isspace() or after == "*" or before == "*" or boundary(before) \
+                or (not before.isspace() and closing(after) and after != "_"):
+            # A star before a space (a bullet, a * b), or one that may open or close emphasis, as prose writes it.
             out.append(char)
         else:
             out.append("\\*")
@@ -1388,7 +1402,7 @@ def render_target(target: Target, previous: str | None) -> str:
         fields.append(("proof", "formalized"))
     if target.lean:
         fields.append(("lean", target.lean))
-    lines = [f"# {safe_math_markdown(target.title, heading=True)}", "", target.description, "", "## Depends on", ""]
+    lines = [f"# {publishable(target.title, heading=True)}", "", target.description, "", "## Depends on", ""]
     if target.depends:
         lines += [f"- [{link_text(o.title)}]({rel(vault_path, o.path.relative_to(VAULT))})" for o in target.depends]
     else:
@@ -1399,7 +1413,7 @@ def render_target(target: Target, previous: str | None) -> str:
             f"- [{link_text(o.title)}]({rel(vault_path, o.path.relative_to(VAULT))})" for o in target.proof_depends
         ]
     if target.citations:
-        lines += ["", "## Sources", ""] + [f"- {safe_math_markdown(citation)}" for citation in target.citations]
+        lines += ["", "## Sources", ""] + [f"- {publishable(citation)}" for citation in target.citations]
     return frontmatter(fields, previous) + "\n".join(lines) + "\n"
 
 

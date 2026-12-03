@@ -188,6 +188,20 @@ class SafeMathMarkdown(unittest.TestCase):
                      "See _What Is Mathematics?_."):
             self.assertEqual(wiki.escaped_markdown(text), text)
 
+    def test_a_formula_and_a_link_stay_whole_while_other_prose_is_repaired(self) -> None:
+        self.assertEqual(wiki.escaped_markdown("j<a and $x_{n}=\\text{https://example.org}$"),
+                         "j< a and $x_{n}=\\text{https://example.org}$")
+        link = '[the second edition](https://example.org/book "Second edition")'
+        self.assertEqual(wiki.escaped_markdown(f"{link} and j<a"), f"{link} and j< a")
+        self.assertEqual(wiki.publishable(link), link)
+        self.assertEqual(wiki.escaped_markdown("*see `x` now* and j<a"), "*see `x` now* and j< a")
+
+    def test_a_text_the_site_refuses_is_repaired_wherever_its_markup_is(self) -> None:
+        # The check reads the text as written: what looks like a formula between two amounts hides nothing.
+        text = "costs $5 then ∑_{i}X_{i,j} and $10"
+        self.assertTrue(wiki.site_refuses(wiki.kept_markdown(text)))
+        self.assertFalse(wiki.site_refuses(wiki.safe_math_markdown(text)))
+
     def test_only_what_the_site_refuses_is_escaped(self) -> None:
         # What the site publishes stays as written; what it refuses is escaped, if that is what it then publishes.
         for text in ("the set {1, 2} and B_{n+1}", "a < b and $x_{i}$", "see _Annals_ and z•_X"):
