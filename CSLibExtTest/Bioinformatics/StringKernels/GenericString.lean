@@ -18,9 +18,9 @@ Executed fixtures: the windows `x_{i+1..i+l}` of a string of length `4`, and the
 of a string shorter than `l`. Closed checks: the coordinates of the concatenated encoding `ψ_l`;
 the generic string kernel of the empty string, of two one-letter strings (also with `L = 3`, where
 no window of length `2` or `3` exists), and of two two-letter strings with `L = 1`; the cost of the
-incremental computation for strings of lengths `3` and `2` with `L = 2`, against the bound
-`L |x| |x'|`; and, from the theorem, the symmetry of the kernel, the nonnegativity of its diagonal
-and the kernel ridge regression system for one training string.
+incremental computation for strings of lengths `3` and `2` with `L = 2`; and, from the theorem,
+the result and cost bound of that computation, the symmetry of the kernel, the nonnegativity of
+its diagonal and the kernel ridge regression system for one training string.
 -/
 
 namespace Cslib.Bioinformatics.StringKernels.Tests
@@ -77,12 +77,18 @@ example (E : ℕ → ℕ → ℝ) :
   rw [genericStringKernelTimed_eq]
   simp [Finset.sum_range_succ]
 
-example : ∑ i ∈ Finset.range (3 + 1), ∑ j ∈ Finset.range (2 + 1),
-    min 2 (min (3 - i) (2 - j)) ≤ 2 * 3 * 2 :=
-  sum_min_le 2 3 2
-
 variable {σp σc} (hσp : 0 < σp) (hσc : 0 < σc)
 include hσp hσc
+
+-- The theorem's item 7 for these strings: the computation returns the kernel, within `L |x| |x'|`
+-- operations.
+example (L : ℕ) :
+    genericStringKernelTimed (fun a a' => ‖ψ a - ψ a'‖ ^ 2) L σp σc [0, 1, 2] [0, 1] =
+        ⟨genericStringKernel ψ L σp σc [0, 1, 2] [0, 1],
+          ∑ i ∈ Finset.range (3 + 1), ∑ j ∈ Finset.range (2 + 1), min L (min (3 - i) (2 - j))⟩ ∧
+      ∑ i ∈ Finset.range (3 + 1), ∑ j ∈ Finset.range (2 + 1), min L (min (3 - i) (2 - j)) ≤
+        L * 3 * 2 :=
+  (isPosDefKernel_genericStringKernel ψ L hσp hσc).2.2.2.2.2.2 [0, 1, 2] [0, 1]
 
 -- The kernel is symmetric on the strings of length at least `L`.
 example (L : ℕ) (x x' : {x : List ℕ // L ≤ x.length}) :
