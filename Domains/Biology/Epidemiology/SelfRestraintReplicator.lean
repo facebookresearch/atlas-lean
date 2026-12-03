@@ -770,7 +770,7 @@ parameters:
    `u_home`, `η`, `c` and `ζ₀`. Its derivative in `σ`, and for `ι = 1` its derivative in `ρ`,
    has the sign of `ζ₁ Δ - ζ₀ η c`: it is negative when `Δ < (ζ₀ / ζ₁) η c` and positive when
    `Δ > (ζ₀ / ζ₁) η c`.
-8. Under the page's assumption `ζ₀ > ζ₁ > 0`: `Δ < (ζ₀ / ζ₁) η c` whenever `η c > σ_ι ζ₁` and
+8. Under the source's assumption `ζ₀ > ζ₁ > 0`: `Δ < (ζ₀ / ζ₁) η c` whenever `η c > σ_ι ζ₁` and
    `x̂_ι ∈ (0, 1)`. If moreover `σ, ρ > 0`, then the declaration lowers the share, `x̂_1 < x̂_0`,
    whenever `η c > σ_ι ζ₁` and `x̂_ι ∈ (0, 1)` for both `ι = 0` and `ι = 1`; and whenever
    `η c > σ_ι ζ₁` and `x̂_ι ∈ (0, 1)`, the derivative of `x̂_ι` in `σ`, and for `ι = 1` its
@@ -790,12 +790,14 @@ condition at `1` is misprinted as `Δ > (1 + ρ) η c + σ (ζ₀ - ζ₁)` (Eq.
 `Δ < (ζ₀ / ζ₁) η c` implies `x̂_1 < x̂_0`, with Appendix A.5. The derivatives of item 7 are
 Eqs. (32)–(47) of Appendix A.6, and Proposition 4 states their signs, those in `σ` and `ρ` as
 negative. Item 8 gives that sign and the conclusion of Proposition 3 under the source's assumptions
-`ζ₁ > 0` and `s(1) = ζ₀ - ζ₁ > 0` (after its Eq. (4)). Standard; not stated in the cited source: the
+`ζ₁ > 0` and `s(1) = ζ₀ - ζ₁ > 0` (after its Eq. (4)), together with `σ, ρ > 0`. Standard; not
+stated in the cited source: the
 payoff matrix of the game, whose entries are the payoffs at the pure states, and the notions of
 forward solution and of stability. Not stated in the cited source either: item 2, the case
 `η c = σ_ι ζ₁` of item 3, the interior condition and the instability of `x̂_ι` in item 5, the sign
 of the derivatives in `σ` and `ρ` in terms of `ζ₁ Δ - ζ₀ η c`, and the inequality
-`Δ < (ζ₀ / ζ₁) η c` of item 8, which follows from the upper bound of Lemma 1 and from `ζ₀ > ζ₁`. -/
+`Δ < (ζ₀ / ζ₁) η c` of item 8, which follows in the regime `η c > σ_ι ζ₁` from the upper bounds
+of Lemmas 1–2 (for `ι = 0` and `ι = 1`) and from `ζ₀ > ζ₁`. -/
 theorem replicator_dynamics_of_self_restraint (P : Params) :
     (∀ ι x, field P ι x = x * (1 - x) * (payoffOut P ι x - P.uHome) ∧
       field P ι x =
