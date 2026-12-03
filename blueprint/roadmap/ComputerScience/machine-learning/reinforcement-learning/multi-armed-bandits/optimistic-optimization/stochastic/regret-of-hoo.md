@@ -9,7 +9,7 @@ $\nu$ be a Markov kernel from $\mathcal X$ to $[0, 1]$ whose mean-payoff functio
 $\ell$, assumed defined: under these hypotheses the packing numbers it uses are defined (see the proof), and the
 assumption is that $N(\mathcal X_{(4\nu_1/\nu_2)\varepsilon}, \ell, \varepsilon) \ge 1$ for every small enough
 $\varepsilon > 0$. Then for every real $d' > d$ there is a constant $\gamma$ such that every run of
-[HOO](hoo.md) with parameters $\nu_1$ and $\rho$ satisfies, for every $n \ge 2$,
+[HOO](hierarchical-optimistic-optimization/hoo.md) with parameters $\nu_1$ and $\rho$ satisfies, for every $n \ge 2$,
 
 $$
 \mathbb E[R_n] \le \gamma \, n^{(d'+1)/(d'+2)} (\log n)^{1/(d'+2)},
@@ -79,6 +79,7 @@ $I_{h-1}$ of their two children (the cardinality of a union of two finite sets, 
 - [Tree of coverings](trees-of-coverings/tree-of-coverings.md)
 - [Dissimilarity](dissimilarity.md)
 - [Geometrically shrinking regions](geometrically-shrinking-regions.md)
+- [Geometrically shrinking regions are nonempty](geometrically-shrinking-regions-are-nonempty.md)
 - [Noisy evaluations](noisy-evaluations.md)
 - [Mean-payoff function](mean-payoff-function.md)
 - [Best mean payoff](best-mean-payoff.md)
@@ -86,7 +87,8 @@ $I_{h-1}$ of their two children (the cardinality of a union of two finite sets, 
 - [Weakly Lipschitz function](weakly-lipschitz-function.md)
 - [Near-optimality dimension through packing numbers](near-optimality-dimension-through-packing-numbers.md)
 - [Cumulative pseudo-regret](cumulative-pseudo-regret.md)
-- [Hierarchical optimistic optimization (HOO)](hoo.md)
+- [Hierarchical optimistic optimization (HOO)](hierarchical-optimistic-optimization/hoo.md)
+- [HOO is a strategy](hierarchical-optimistic-optimization/hoo-is-a-strategy.md)
 - [Real power of a real number](../../../../../../Analysis/special-functions/elementary-transcendental-functions/real-powers/rpow.md)
 - [Real logarithm](../../../../../../Analysis/special-functions/elementary-transcendental-functions/real-logarithm/log.md)
 
@@ -94,7 +96,10 @@ $I_{h-1}$ of their two children (the cardinality of a union of two finite sets, 
 
 - [Regions of small suboptimality](regions-of-small-suboptimality.md)
 - [Plays below a suboptimal node by HOO](plays-below-a-suboptimal-node-by-hoo.md)
+- [Number of plays below a node](hierarchical-optimistic-optimization/number-of-plays-below-a-node.md)
+- [Each node is played at most once by HOO](hierarchical-optimistic-optimization/each-node-is-played-at-most-once-by-hoo.md)
 - [Packing number](packing-number.md)
+- [Monotonicity of packing numbers](monotonicity-of-packing-numbers.md)
 - [Descendants of a node in a tree of coverings](trees-of-coverings/descendants-of-a-node.md)
 - [The region of a descendant lies in the region of the node](trees-of-coverings/regions-of-descendants.md)
 - [Descendants of a node through its children](trees-of-coverings/descendants-through-children.md)

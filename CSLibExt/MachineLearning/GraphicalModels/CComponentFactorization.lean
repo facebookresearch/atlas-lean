@@ -1473,7 +1473,8 @@ theorem observedLaw_eq_prod_qFactor (v : {i : Fin n // i ∉ L} → α) :
   have huniv := congrFun (b.qFactor_univ L) v
   exact huniv.symm.trans hG0
 
-/-- No bidirected edge runs from a c-component to its complement. -/
+/-- In the latent projection `b.latentProjection L`, no bidirected edge runs from a c-component to
+its complement. -/
 theorem cComponent_no_adj_compl {S : Finset {i : Fin n // i ∉ L}}
     (hS : S ∈ (b.latentProjection L).cComponents) :
     ∀ u ∈ S, ∀ w ∈ univ \ S, ¬ (b.latentProjection L).bidir.Adj u w := by
