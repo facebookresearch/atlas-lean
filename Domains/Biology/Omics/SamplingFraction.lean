@@ -30,7 +30,7 @@ It computes a noisy population correlation, not the latent correlation of the lo
 Eq. (8) is proved for nonempty supports, positive input variances, a common centered row
 offset and vanishing *weighted* covariance sum; Assumption 1 concerns an arithmetic mean.
 `variance_finset_expect_le` bounds that unweighted mean. For Assumption 3,
-`prob_real_iInter_compl_le_exp` controls empty support, not covariance tails. For Theorems 1–2,
+`probReal_iInter_compl_le_exp` controls empty support, not covariance tails. For Theorems 1–2,
 `correlation_max_confidence` applies to corrected logs or marginal ranks with their respective
 targets *if* standardized covariance tails hold. No such tails are deduced from Assumptions 1
 and 3, and no result estimates the input variances.
@@ -169,18 +169,24 @@ theorem covariance_oracleResidual [DecidableEq J] {A E : Fin n → J → Ω → 
       covariance_comm (E k l) (A r m), h.signalCov, h.mixedCov, h.mixedCov, h.errorCov]
     split_ifs <;> simp_all
 
-/-- Under `LogMoments`, for `n > 1`, distinct `l,m`, `σ_ll,σ_mm > 0` and `ν ≥ 0`,
+/-- Under `LogMoments`, for `n > 1`, distinct `l,m` and `σ_ll,σ_mm > 0`,
 the off-diagonal population correlation of the oracle residuals is
 `Cov(Y_il,Y_im) / √(Var(Y_il) Var(Y_im)) = σ_lm / √((σ_ll + ν)(σ_mm + ν))`.
-The common centering factor cancels, not the noise variance. This is not the sample estimate. -/
+Here `ν = Var(E_il) ≥ 0` follows from the model. The common centering factor cancels, not the
+noise variance. This is not the sample estimate. -/
 theorem oracleResidual_correlation_eq [DecidableEq J] {A E : Fin n → J → Ω → ℝ}
     {σ : J → J → ℝ} {ν : ℝ}
     (h : LogMoments A E σ ν P) (hn : 1 < n) (i : Fin n) {l m : J} (hlm : l ≠ m)
-    (hl : 0 < σ l l) (hm : 0 < σ m m) (hν : 0 ≤ ν) :
+    (hl : 0 < σ l l) (hm : 0 < σ m m) :
     cov[oracleResidual A E i l, oracleResidual A E i m; P] /
       √(cov[oracleResidual A E i l, oracleResidual A E i l; P] *
         cov[oracleResidual A E i m, oracleResidual A E i m; P]) =
       σ l m / √((σ l l + ν) * (σ m m + ν)) := by
+  have hν : 0 ≤ ν := by
+    have he : Var[E i l; P] = ν := by
+      simpa [covariance_self (h.errorL2 i l).aemeasurable] using h.errorCov i i l l
+    rw [← he]
+    exact variance_nonneg _ _
   have hn' : (1 : ℝ) < n := by exact_mod_cast hn
   have hk : 0 < 1 - 1 / (n : ℝ) := sub_pos.mpr ((div_lt_one (by positivity)).mpr hn')
   simp only [covariance_oracleResidual h, hlm, ↓reduceIte, add_zero]

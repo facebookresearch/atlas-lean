@@ -49,12 +49,26 @@ example : availableCovariance (fun j : Bool ↦ if j then {1} else {0} : Bool �
     values false true = 0 := by
   norm_num [availableCovariance]
 
+-- The empty-panel variance theorem has no support witness to supply.
+example {Ω : Type*} [MeasurableSpace Ω] (P : Measure Ω) [IsProbabilityMeasure P]
+    (X : ℕ → Ω → ℝ) (K : ℝ) : Var[fun ω ↦ (∅ : Finset ℕ).expect (fun j ↦ X j ω); P] ≤ 0 := by
+  simpa only [card_empty, Nat.cast_zero, div_zero, sum_empty, zero_pow (by decide : 2 ≠ 0),
+    add_zero] using variance_finset_expect_le (P := P) (∅ : Finset ℕ) X (by simp) K (by simp)
+
+-- At n = 0 the only possible strict threshold is negative. The empty intersection has
+-- probability one, as does the exponential bound; this calls the theorem at the endpoint.
+example {Ω : Type*} [MeasurableSpace Ω] (P : Measure Ω) [IsProbabilityMeasure P]
+    (H : Fin 0 → Set Ω) (hi : iIndepSet H P) : P.real (⋂ i, (H i)ᶜ) ≤ 1 := by
+  simpa only [Nat.cast_zero, zero_mul, neg_zero, Real.exp_zero] using
+    probReal_iInter_compl_le_exp (P := P) H (δ := -1) (by norm_num)
+      (fun i ↦ Fin.elim0 i) hi
+
 -- The two probability bounds can be used from the foundation library without importing
 -- the log-abundance model. The signed variance inequality still works for one observation.
 example {Ω : Type*} [MeasurableSpace Ω] (P : Measure Ω) [IsProbabilityMeasure P]
     (X : Ω → ℝ) (hX : MemLp X 2 P) (K : ℝ) (h : Var[X; P] ≤ K) :
     Var[fun ω ↦ ({0} : Finset ℕ).expect (fun _ ↦ X ω); P] ≤ K := by
-  simpa using variance_finset_expect_le (P := P) ({0} : Finset ℕ) (singleton_nonempty 0)
+  simpa using variance_finset_expect_le (P := P) ({0} : Finset ℕ)
     (fun _ ↦ X) (fun _ _ ↦ hX) K (fun _ _ ↦ h)
 
 example {Ω : Type*} [MeasurableSpace Ω] (P : Measure Ω) [IsProbabilityMeasure P]
@@ -62,5 +76,5 @@ example {Ω : Type*} [MeasurableSpace Ω] (P : Measure Ω) [IsProbabilityMeasure
     (h : 1 / 2 < (P.real (H 0) + P.real (H 1)) / 2) :
     P.real (⋂ i, (H i)ᶜ) ≤ Real.exp (-1) := by
   simpa using
-    prob_real_iInter_compl_le_exp (P := P) (n := 2) (by decide) H (δ := 1 / 2)
+    probReal_iInter_compl_le_exp (P := P) (n := 2) H (δ := 1 / 2)
       (by simpa [Fin.sum_univ_two] using h) hm hi

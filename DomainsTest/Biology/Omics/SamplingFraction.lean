@@ -79,7 +79,7 @@ private theorem concrete_oracle_correlation : let Y := oracleResidual signal err
       cov[Y true, Y true; modelLaw]) = 1 / 2 := by
   dsimp only
   rw [oracleResidual_correlation_eq concreteMoments (by decide) 0 Bool.false_ne_true
-    zero_lt_one zero_lt_one (by norm_num)]
+    zero_lt_one zero_lt_one]
   norm_num
 
 -- Unit latent variances and common noise variance 3 turn correlation -1 into -1/4.
@@ -92,8 +92,8 @@ example {Ω : Type*} [MeasurableSpace Ω] {P : MeasureTheory.Measure Ω}
       √(ProbabilityTheory.covariance (oracleResidual A E 0 false) (oracleResidual A E 0 false) P *
         ProbabilityTheory.covariance (oracleResidual A E 0 true) (oracleResidual A E 0 true) P) =
       -1 / 4 := by
-  rw [oracleResidual_correlation_eq h (by decide) 0 Bool.false_ne_true (by simp [hx]) (by simp [hy])
-    (by norm_num)]
+  rw [oracleResidual_correlation_eq h (by decide) 0 Bool.false_ne_true
+    (by simp [hx]) (by simp [hy])]
   norm_num [hx, hy, hc]
 
 -- End to end: two column-centered samples (-3,-1), (3,1), equal known variances,
