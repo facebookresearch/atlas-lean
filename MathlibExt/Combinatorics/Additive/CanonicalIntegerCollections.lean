@@ -58,8 +58,8 @@ private theorem digit_eq_of_mem {i : ℕ} {d n : ℤ} (hd : d ∈ C.digitSet i)
   obtain ⟨m, rfl⟩ := hd
   exact (C.digit_congr i ((C.digit_modEq i m).symm.trans h)).symm
 
-/-- Construct ordered mixed-radix data from sets containing zero and precisely one
-representative of every residue at each place. -/
+/-- Construct ordered mixed-radix data from radices `b i > 1` and integer digit sets `T i`.
+Each `T i` contains zero and exactly one representative of every residue class modulo `b i`. -/
 noncomputable def ofDigitSets (b : ℕ → ℤ) (hb : ∀ i, 1 < b i) (T : ℕ → Set ℤ)
     (hzero : ∀ i, 0 ∈ T i) (h : ∀ i n, ∃! d, d ∈ T i ∧ d ≡ n [ZMOD b i]) :
     CanonicalIntegerData where
@@ -102,7 +102,7 @@ private theorem weight_pos (i : ℕ) : 0 < C.weight i := by
     rw [weight_succ]
     exact Int.mul_pos ih (lt_trans Int.zero_lt_one (C.one_lt_base i))
 
-/-- The scaled digit set at a place of the ordered presentation. -/
+/-- The digit set at place `i`, scaled by the product of the radices strictly before `i`. -/
 def place (i : ℕ) : Set ℤ := (C.weight i * ·) '' C.digitSet i
 
 /-- The unordered collection of scaled digit sets of an ordered presentation. -/
@@ -231,7 +231,8 @@ def sumset : Set ℤ :=
   Set.range (fun a : {a : ℕ →₀ ℤ // ∀ i, a i ∈ C.place i} => a.val.sum fun _ x => x)
 
 /-- The finite sumset of a canonical collection is direct: the weighted digits of a finite
-representation are determined by its sum (Fact 1 of Zabolotskii). -/
+representation are determined by its sum (Zabolotskii, Fact (1) after published Definition 3.3,
+also Fact 1 after Definition 4 in arXiv v2). -/
 theorem sum_injective :
     Function.Injective (fun a : {a : ℕ →₀ ℤ // ∀ i, a i ∈ C.place i} =>
       a.val.sum fun _ x => x) := by
@@ -258,7 +259,7 @@ private theorem place_injective : Function.Injective C.place := by
   simp [Ne.symm hne, hxne] at hi
 
 /-- An integer is in the finite sumset if and only if its trajectory reaches zero (and hence
-stays zero), as in Zabolotskii's Proposition 1. -/
+stays zero), as in Zabolotskii's published Proposition 4.2 (Proposition 1 in arXiv v2). -/
 theorem mem_sumset_iff (n : ℤ) : n ∈ C.sumset ↔ ∃ N, C.trajectory n N = 0 := by
   constructor
   · rintro ⟨a, rfl⟩
@@ -280,7 +281,7 @@ theorem mem_sumset_iff (n : ℤ) : n ∈ C.sumset ↔ ∃ N, C.trajectory n N = 
     simpa [f, hN] using C.trajectory_prefix n N
 
 /-- A canonical collection is complete exactly when the trajectory of every integer reaches
-zero, as in Zabolotskii's Corollary 1. -/
+zero, as in Zabolotskii's published Corollary 4.3 (Corollary 1 in arXiv v2). -/
 theorem isAdditiveSystem_iff : IsAdditiveSystem C.place ↔ ∀ n, ∃ N, C.trajectory n N = 0 := by
   rw [isAdditiveSystem_iff_existsUnique]
   constructor
