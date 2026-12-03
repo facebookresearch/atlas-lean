@@ -54,7 +54,8 @@ theorem volume_gammaFundamentalSet_lt_top (Γ : Subgroup SL(2, ℤ)) [Γ.FiniteI
   simp only [measure_smul]
   exact ENNReal.sum_lt_top.mpr fun _ _ => ModularGroup.volume_fd_lt_top
 
--- The integral of `1` over the fundamental set of `Γ` is the index times the integral over `𝒟`.
+-- For `-1 ∈ Γ`, the integral of `1` over the fundamental set of `Γ` is the index times the
+-- integral over `𝒟`.
 theorem integral_one_gammaFundamentalSet (Γ : Subgroup SL(2, ℤ)) [Γ.FiniteIndex]
     (hΓ : (-1 : SL(2, ℤ)) ∈ Γ) :
     ∫ _ in gammaFundamentalSet Γ, (1 : ℝ) = Γ.index • ∫ _ in ModularGroup.fd, (1 : ℝ) := by
