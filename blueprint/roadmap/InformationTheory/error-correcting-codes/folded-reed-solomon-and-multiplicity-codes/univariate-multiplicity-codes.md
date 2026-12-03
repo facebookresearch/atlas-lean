@@ -10,9 +10,9 @@ where $f^{(j)}$ is the $j$-fold ordinary derivative and $f^{(0)} = f$; the code 
 
 ## Remarks
 
-Kopparty, Saraf and Yekhanin, and Kopparty (Definition 2.4, with Hasse derivatives on the whole field), take a prime $p \ge k$ and distinct points $\alpha_1, \dots, \alpha_n$, with $k \le sn$; no distinctness or size condition is needed to define the encoder. The code has [rate](rate-encode.md) $R = k/(sn)$, and its relative distance is at least $1 - R$, since a nonzero polynomial of degree $< k$ has at most $(k-1)/s$ [roots of multiplicity](../list-decoding/has-root-mult.md) at least $s$. For $s = 1$ it is the [Reed–Solomon code](../reed-solomon-codes/code.md).
+Kopparty, Saraf and Yekhanin, and Kopparty (Definition 2.4), define the order-$s$ multiplicity code over any finite field $\mathbb F_q$ with Hasse derivatives: a polynomial of degree at most $d$ is sent to its Hasse derivatives of order less than $s$ at every point of $\mathbb F_q^m$, and the univariate code is the case $m = 1$. Over $\mathbb F_p$ the $j$-fold ordinary derivative is $j!$ times the $j$-th Hasse derivative, so for $s \le p$ the code above with the $n = p$ points of $\mathbb F_p$ and $k = d + 1$ is theirs up to scaling the $j$-th entry of each block by $j!$; no distinctness or size condition is needed to define the encoder. For distinct points with $k \le sn$, the code has [rate](rate-encode.md) $R = k/(sn)$, and its relative distance is at least $1 - R$, since a nonzero polynomial of degree $< k$ has at most $(k-1)/s$ [roots of multiplicity](../list-decoding/has-root-mult.md) at least $s$. For $s = 1$ it is the [Reed–Solomon code](../reed-solomon-codes/code.md).
 
 ## Sources
 
-- Swastik Kopparty, Shubhangi Saraf, Sergey Yekhanin, "High-rate codes with sublinear-time decoding", Journal of the ACM 61(5) (2014).
-- Swastik Kopparty, "List-decoding multiplicity codes", Theory of Computing 11 (2015).
+- Swastik Kopparty, Shubhangi Saraf, Sergey Yekhanin, "High-rate codes with sublinear-time decoding", Journal of the ACM 61(5) (2014); read as ECCC TR10-148, Definition 8.
+- Swastik Kopparty, "List-decoding multiplicity codes", Theory of Computing 11 (2015), Definition 2.4, p. 157.
