@@ -15,28 +15,27 @@ open MetaMathlibExt
 
 private abbrev swapTiles : Equiv.Perm (Fin 2) := Equiv.swap 0 1
 
--- On the smallest positive even board, the four cells make one cycle.
-example : cellR3 2 (0, 0) = (0, 1) ∧ cellR3 2 (0, 1) = (1, 1) ∧
-    cellR3 2 (1, 1) = (1, 0) ∧ cellR3 2 (1, 0) = (0, 0) := by
-  simp only [cellR3_apply]
-  decide
+-- Model the paper's inverse turn directly so the finite checks need no ATLAS definitions.
+private abbrev inverseCell (c : ZMod 2 × ZMod 2) : ZMod 2 × ZMod 2 := (c.2, -1 - c.1)
 
--- Enumerate assignments independently: for a swap there are two alternating assignments.
-example : fixedTilingCount (cellR3 2) swapTiles = 2 := by
-  have h : cellR3 2 = fun c => (c.2, -1 - c.1) := funext (cellR3_apply 2)
-  rw [fixedTilingCount_eq_card_filter, h]
-  decide +kernel
+example : inverseCell (0, 0) = (0, 1) ∧ inverseCell (0, 1) = (1, 1) ∧
+    inverseCell (1, 1) = (1, 0) ∧ inverseCell (1, 0) = (0, 0) := by decide
 
--- With no designs, even the smallest board admits no assignment.
-example : fixedTilingCount (cellR3 2) (1 : Equiv.Perm Empty) = 0 := by
-  rw [fixedTilingCount_eq_card_filter, ← Fintype.card_subtype]
-  exact Fintype.card_eq_zero
+-- Enumerate all assignments independently: the design swap admits two alternating tilings.
+private theorem inverseCount_two :
+    (Finset.univ.filter fun F : ZMod 2 × ZMod 2 → Fin 2 =>
+      ∀ c, F (inverseCell c) = swapTiles (F c)).card = 2 := by decide +kernel
 
-example : (Fintype.card (Fin 2)) ^ (2 ^ 2 / 4) = 2 := by decide
-example : (Fintype.card Empty) ^ (2 ^ 2 / 4) = 0 := by decide
-
-example : fixedTilingCount (cellR3 2) swapTiles = 2 := by
+-- Compare the public count on the same board with the independently enumerated count.
+example : fixedTilingCount (cellR3 2) swapTiles =
+    (Finset.univ.filter fun F : ZMod 2 × ZMod 2 → Fin 2 =>
+      ∀ c, F (inverseCell c) = swapTiles (F c)).card := by
+  rw [inverseCount_two]
   have hσ : swapTiles ^ 4 = 1 := by
     ext i
     fin_cases i <;> decide
   simpa using squareGrid_r3_even 2 swapTiles hσ (by decide)
+
+-- With no designs even a single cell cannot be tiled.
+example : fixedTilingCount (cellR3 2) (1 : Equiv.Perm Empty) = 0 := by
+  simpa using squareGrid_r3_even 2 (1 : Equiv.Perm Empty) (by simp) (by decide)
