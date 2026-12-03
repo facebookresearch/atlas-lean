@@ -9,17 +9,23 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import MathlibExt.Combinatorics.Coding.CycleCode
+import MathlibExt.Combinatorics.Coding.PolakSchrijver
 import Mathlib.Data.Fin.VecNotation
 import Mathlib.Data.ZMod.Basic
 import Mathlib.Tactic.FinCases
+import Mathlib.Tactic.NormNum
 import Mathlib.Tactic.Ring.Basic
 
 /-!
 # Bounds for the 7-cycle capacity
 
-For the lower bound we use the packing in Baumert et al., *A combinatorial packing problem*
+For the Baumert et al. lower bound we use their packing in *A combinatorial packing problem*
 (1971), Theorem 7, p. 105: words are parameterized by their first three
 coordinates, and the last two are linear combinations modulo 7.
+
+The Vesel–Žerovnik rate follows from the stronger 367-word, length-five bound of Polak and
+Schrijver, *New lower bound on the Shannon capacity of C7 from circular graphs*
+(arXiv:1808.07438, abstract and appendix), by comparing the twentieth powers of the rates.
 
 For the upper bound, adding binary offsets to distinct codewords gives disjoint sets of words.
 -/
@@ -84,6 +90,22 @@ public theorem bmrrst1971LowerBound :
     decide
   · rw [Finset.card_map, Finset.card_univ, Fintype.card_fun, ZMod.card, Fintype.card_fin]
     rfl
+
+/-- **Vesel–Žerovnik lower bound for the capacity of the 7-cycle.** The Shannon capacity of the
+$7$-cycle is at least $108^{1/4}$.
+
+Source: Vesel--Žerovnik (2002), exact rate row; no unprinted code is supplied. -/
+public theorem veselZerovnik2002LowerBound :
+    ENNReal.rpow 108 ((4 : ℝ)⁻¹) ≤ shannonCapacityCycle 7 := by
+  refine le_trans (le_of_lt ?_) polakSchrijverRateLowerBound
+  apply (ENNReal.rpow_lt_rpow_iff (by norm_num : (0 : ℝ) < 20)).mp
+  change ((108 : ENNReal) ^ ((4 : ℝ)⁻¹)) ^ (20 : ℝ) <
+    ((367 : ENNReal) ^ ((5 : ℝ)⁻¹)) ^ (20 : ℝ)
+  rw [← ENNReal.rpow_mul, ← ENNReal.rpow_mul]
+  have h108 : (4 : ℝ)⁻¹ * 20 = ((5 : ℕ) : ℝ) := by norm_num
+  have h367 : (5 : ℝ)⁻¹ * 20 = ((4 : ℕ) : ℝ) := by norm_num
+  rw [h108, h367, ENNReal.rpow_natCast, ENNReal.rpow_natCast]
+  exact_mod_cast (show (108 : ℕ) ^ 5 < 367 ^ 4 by decide)
 
 private def bitOffset (b : Bool) : ZMod 7 := if b then 1 else 0
 

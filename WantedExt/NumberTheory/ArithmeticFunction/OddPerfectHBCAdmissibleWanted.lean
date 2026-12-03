@@ -16,8 +16,11 @@ public import Mathlib.NumberTheory.Divisors
 public import MathlibExt.NumberTheory.ArithmeticFunction.HBCCalibrating
 public import MathlibExt.NumberTheory.ArithmeticFunction.HBCFirstElementBounds
 public import MathlibExt.NumberTheory.ArithmeticFunction.HBCHalfPrimeProductBounds
+public import MathlibExt.NumberTheory.ArithmeticFunction.OddPerfectDickson
 public import MathlibExt.NumberTheory.ArithmeticFunction.OddPerfectMinFac
+public import MathlibExt.NumberTheory.ArithmeticFunction.OddPerfectSteuerwald
 public import MathlibExt.NumberTheory.ArithmeticFunction.OddPerfectHBCAdmissible
+public import MathlibExt.NumberTheory.ArithmeticFunction.HBCThreeQuarterProductBound
 
 namespace MetaMathlibExt
 
@@ -30,23 +33,6 @@ Source: Andrew Stone, *Improved Upper Bounds for Odd Perfect Numbers -- Part I*,
 (2024), Article A114, Lemma 1 (ii) (`integers-2024-A114-lem-1`). -/
 public theorem_wanted oddPerfect_five_le_card_primeFactors (N : ℕ) (hodd : Odd N)
     (hperf : N.Perfect) : 5 ≤ N.primeFactors.card
-
-/-- **Dickson's finiteness theorem for odd perfect numbers.** For every natural number $m$, there
-are only finitely many odd perfect numbers with exactly $m$ distinct prime divisors.
-
-Source: Andrew Stone, *Improved Upper Bounds for Odd Perfect Numbers -- Part I*, INTEGERS 24
-(2024), Article A114, Lemma 1 (iii) (`integers-2024-A114-lem-1`). -/
-public theorem_wanted finite_setOf_oddPerfect_card_primeFactors_eq (m : ℕ) :
-    {N : ℕ | Odd N ∧ N.Perfect ∧ N.primeFactors.card = m}.Finite
-
-/-- **Steuerwald's theorem on odd perfect numbers.** If $N$ is an odd perfect number, then $N$ has
-a prime divisor whose exponent in the prime factorization of $N$ is even and different from $2$.
-
-Source: Andrew Stone, *Improved Upper Bounds for Odd Perfect Numbers -- Part I*, INTEGERS 24
-(2024), Article A114, Lemma 1 (iv) (`integers-2024-A114-lem-1`). -/
-public theorem_wanted oddPerfect_exists_even_factorization_ne_two (N : ℕ) (hodd : Odd N)
-    (hperf : N.Perfect) :
-    ∃ p ∈ N.primeFactors, Even (N.factorization p) ∧ N.factorization p ≠ 2
 
 /-- **McDaniel's exponent bound for odd perfect numbers below $10^{9118}$.** If $N$ is an odd
 perfect number with $N < 10^{9118}$, then $N$ has a prime divisor whose exponent in the prime
@@ -105,50 +91,6 @@ public theorem_wanted oddPerfect_exists_three_large_prime_divisors (N : ℕ) (ho
     ∃ p ∈ N.primeFactors, ∃ q ∈ N.primeFactors, ∃ r ∈ N.primeFactors,
       p ≠ q ∧ p ≠ r ∧ q ≠ r ∧ 10 ^ 8 ≤ p ∧ 10 ^ 4 ≤ q ∧ 100 ≤ r
 
-/-- **Stone's product bound for HBC-admissible tuples.** Let $a$ and $d$ be coprime positive
-integers, let $k \ge 1$, and let $y_1 < y_2 < \dots < y_k$ be positive integers with
-$\prod_{i=1}^{k} (1 - 1/y_i) \le a/(a + d) < \prod_{i=1}^{k-1} (1 - 1/y_i)$ (the source calls such
-a tuple HBC-admissible for $a/(a + d)$). Put $\alpha = (a + d)/d$, let $n_i = 1 + \alpha^{2^{i-1}}$
-for $1 \le i < k$ and $n_k = \alpha^{2^{k-1}}$, and let $F_k(x) = x^{2^k} - x^{2^{k-1}}$. Then some
-$\kappa$ with $1 \le \kappa \le k$ has $\prod_{i=1}^{\kappa} y_i \le \prod_{i=1}^{\kappa} n_i$.
-Moreover, let $\kappa$ with $1 \le \kappa \le k$ satisfy this inequality while every $\kappa'$ with
-$\kappa < \kappa' \le k$ satisfies $\prod_{i=1}^{\kappa'} n_i < \prod_{i=1}^{\kappa'} y_i$, so that
-$\kappa$ is the largest such index. If $\kappa < k$, then
-$a \prod_{i=1}^{k} y_i \le F_k(\alpha d^{1/2^{\kappa}})$; if $\kappa = k$, then
-$a \prod_{i=1}^{k} y_i \le d \, F_k(\alpha)$.
-
-Source: Andrew Stone, *Improved Upper Bounds for Odd Perfect Numbers -- Part I*, INTEGERS 24
-(2024), Article A114, Theorem 1. -/
-public theorem_wanted hbcAdmissible_exists_prefix_le_and_prod_le (a d k : ℕ) (ha : 0 < a)
-    (hd : 0 < d) (hcop : Nat.Coprime a d) (hk : 1 ≤ k) (y : ℕ → ℕ) (hy0 : 0 < y 1) (hmono : ∀ i, 1 ≤ i → i < k → y i < y (i + 1))
-    (hle : ∏ i ∈ Finset.Icc 1 k, (1 - 1 / (y i : ℝ)) ≤ (a : ℝ) / (a + d))
-    (hlt : (a : ℝ) / (a + d) < ∏ i ∈ Finset.Icc 1 (k - 1), (1 - 1 / (y i : ℝ))) :
-    let α : ℝ := (a + d) / d
-    let n : ℕ → ℝ := fun i => if i < k then 1 + α ^ 2 ^ (i - 1) else α ^ 2 ^ (k - 1)
-    let ακ : ℕ → ℝ := fun κ => if κ < k then α * (d : ℝ) ^ ((1 : ℝ) / 2 ^ κ) else α
-    (∃ κ ∈ Finset.Icc 1 k, ∏ i ∈ Finset.Icc 1 κ, (y i : ℝ) ≤ ∏ i ∈ Finset.Icc 1 κ, n i) ∧
-      ∀ κ ∈ Finset.Icc 1 k, ∏ i ∈ Finset.Icc 1 κ, (y i : ℝ) ≤ ∏ i ∈ Finset.Icc 1 κ, n i →
-        (∀ κ' ∈ Finset.Icc 1 k, κ < κ' →
-          ∏ i ∈ Finset.Icc 1 κ', n i < ∏ i ∈ Finset.Icc 1 κ', (y i : ℝ)) →
-        a * ∏ i ∈ Finset.Icc 1 k, (y i : ℝ) ≤
-          (if κ = k then (d : ℝ) else 1) * (ακ κ ^ 2 ^ k - ακ κ ^ 2 ^ (k - 1))
-
-/-- **Stone's $d^{3/4}$ product bound for HBC-admissible tuples.** Let $a$ and $d$ be coprime
-positive integers, let $k \ge 2$, and let $y_1 < y_2 < \dots < y_k$ be positive integers with
-$\prod_{i=1}^{k} (1 - 1/y_i) \le a/(a + d) < \prod_{i=1}^{k-1} (1 - 1/y_i)$ and
-$y_1 \ne \lfloor 1 + (a + d)/d \rfloor$. Put $\beta = (a + d)/d^{3/4}$. Then
-$a \prod_{i=1}^{k} y_i \le \beta^{2^k} - \beta^{2^{k-1}}$.
-
-Source: Andrew Stone, *Improved Upper Bounds for Odd Perfect Numbers -- Part I*, INTEGERS 24
-(2024), Article A114, Corollary 2. -/
-public theorem_wanted hbcAdmissible_prod_le_of_ne_floor (a d k : ℕ) (ha : 0 < a) (hd : 0 < d)
-    (hcop : Nat.Coprime a d) (hk : 2 ≤ k) (y : ℕ → ℕ) (hy0 : 0 < y 1) (hmono : ∀ i, 1 ≤ i → i < k → y i < y (i + 1))
-    (hle : ∏ i ∈ Finset.Icc 1 k, (1 - 1 / (y i : ℝ)) ≤ (a : ℝ) / (a + d))
-    (hlt : (a : ℝ) / (a + d) < ∏ i ∈ Finset.Icc 1 (k - 1), (1 - 1 / (y i : ℝ)))
-    (hy1 : y 1 ≠ ⌊1 + ((a : ℝ) + d) / d⌋₊) :
-    a * ∏ i ∈ Finset.Icc 1 k, (y i : ℝ) ≤
-      ((a + d) / (d : ℝ) ^ ((3 : ℝ) / 4)) ^ 2 ^ k - ((a + d) / (d : ℝ) ^ ((3 : ℝ) / 4)) ^ 2 ^ (k - 1)
-
 /-- **Product bound for HBC-admissible tuples at $7/10$.** Let $k \ge 3$ and let
 $y_1 < y_2 < \dots < y_k$ be positive integers with
 $\prod_{i=1}^{k} (1 - 1/y_i) \le 7/10 < \prod_{i=1}^{k-1} (1 - 1/y_i)$. Then
@@ -161,21 +103,6 @@ public theorem_wanted hbcAdmissible_seven_tenths_prod_le (k : ℕ) (hk : 3 ≤ k
     (hlt : 7 / 10 < ∏ i ∈ Finset.Icc 1 (k - 1), (1 - 1 / (y i : ℝ))) :
     ∏ i ∈ Finset.Icc 1 k, (y i : ℝ) ≤
       2 / 7 * (Real.sqrt 15 ^ 2 ^ k - Real.sqrt 15 ^ 2 ^ (k - 1))
-
-/-- **Product bound for prime tuples at $1/2$ starting at $5$.** Let $p_1 < p_2 < \dots < p_k$ be
-primes with $\prod_{i=1}^{k} (1 - 1/p_i) \le 1/2 < \prod_{i=1}^{k-1} (1 - 1/p_i)$ and $p_1 = 5$.
-Put $x = \sqrt{8/3^{31/32}}$. Then $\prod_{i=1}^{k} p_i \le x^{2^k} - x^{2^{k-1}}$.
-
-Source: Andrew Stone, *Improved Upper Bounds for Odd Perfect Numbers -- Part I*, INTEGERS 24
-(2024), Article A114, Lemma 8. -/
-public theorem_wanted hbcAdmissible_half_prime_prod_le_of_eq_five (k : ℕ) (y : ℕ → ℕ) (hmono : ∀ i, 1 ≤ i → i < k → y i < y (i + 1))
-    (hprime : ∀ i ∈ Finset.Icc 1 k, (y i).Prime)
-    (hle : ∏ i ∈ Finset.Icc 1 k, (1 - 1 / (y i : ℝ)) ≤ 1 / 2)
-    (hlt : 1 / 2 < ∏ i ∈ Finset.Icc 1 (k - 1), (1 - 1 / (y i : ℝ)))
-    (h5 : y 1 = 5) :
-    ∏ i ∈ Finset.Icc 1 k, (y i : ℝ) ≤
-      Real.sqrt (8 / (3 : ℝ) ^ ((31 : ℝ) / 32)) ^ 2 ^ k -
-        Real.sqrt (8 / (3 : ℝ) ^ ((31 : ℝ) / 32)) ^ 2 ^ (k - 1)
 
 end
 
