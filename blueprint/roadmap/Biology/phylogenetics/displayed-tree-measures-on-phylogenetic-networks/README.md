@@ -4,3 +4,4 @@ A rooted phylogenetic network on a taxon set induces a set of displayed trees, a
 
 - [Softwired parsimony score of a phylogenetic network](softwired-parsimony-score-of-a-phylogenetic-network.md)
 - [Tree-, cluster- and tripartition-based dissimilarities of networks](tree-cluster-and-tripartition-dissimilarities-of-networks.md)
+- [μ-distance for phylogenetic networks](mu-distance-for-phylogenetic-networks/README.md)

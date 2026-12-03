@@ -36,3 +36,34 @@ example : coloredSchreierMultisetCount 2 2 7 =
 example : coloredSchreierMultisetCount 2 2 6 =
     ∑ i ∈ Finset.range 3, (2 : ℕ).choose i * coloredSchreierMultisetCount 2 2 (6 - 1 - i * 2) :=
   (coloredSchreierMultisetCount_formula_and_recurrence (by decide) (by decide)).2 6 (by decide)
+
+-- At n = 5 the three choices are the singleton and the two colors of 4.
+-- Independently, b₉ = b₈ + b₄ = (b₇ + b₃) + b₄ = 3.
+example : coloredSchreierMultisetCount 2 2 5 = 3 ∧ schreierParentB 2 2 9 = 3 := by
+  constructor
+  · rw [coloredSchreierMultisetCount_eq_sum_powersetCard _ _ (by decide : 1 ≤ (2 : ℕ))]
+    decide
+  · rw [schreierParentB_rec (n := 9) (by decide)]
+    change schreierParentB 2 2 8 + schreierParentB 2 2 4 = 3
+    rw [schreierParentB_rec (n := 8) (by decide)]
+    change schreierParentB 2 2 7 + schreierParentB 2 2 3 + schreierParentB 2 2 4 = 3
+    rw [schreierParentB_rec (n := 7) (by decide)]
+    change schreierParentB 2 2 6 + schreierParentB 2 2 2 + schreierParentB 2 2 3 +
+      schreierParentB 2 2 4 = 3
+    rw [schreierParentB_rec (n := 6) (by decide)]
+    change schreierParentB 2 2 5 + schreierParentB 2 2 1 + schreierParentB 2 2 2 +
+      schreierParentB 2 2 3 + schreierParentB 2 2 4 = 3
+    rw [schreierParentB_of_mem (n := 5) (by decide) (by decide),
+      schreierParentB_of_le (n := 1) (by decide), schreierParentB_of_le (n := 2) (by decide),
+      schreierParentB_of_mem (n := 3) (by decide) (by decide),
+      schreierParentB_of_mem (n := 4) (by decide) (by decide)]
+
+-- When n < p, both counts vanish, including the earliest positive index n = 1.
+example : coloredSchreierMultisetCount 2 2 1 = 0 ∧ schreierParentB 2 2 1 = 0 := by
+  constructor
+  · rw [coloredSchreierMultisetCount_eq_sum_powersetCard _ _ (by decide : 1 ≤ (2 : ℕ))]
+    decide
+  · exact schreierParentB_of_le (by decide)
+
+example : coloredSchreierMultisetCount 2 2 5 = schreierParentB 2 2 9 :=
+  coloredSchreierMultisetCount_eq_schreierParentB (n := 5) (by decide) (by decide) (by decide)

@@ -9,7 +9,6 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import MathlibExt.Analysis.MellinInverseProductOfTransforms
-import all MathlibExt.Analysis.MellinInverseProductOfTransforms
 import Mathlib.MeasureTheory.Integral.Pi
 
 /-!
@@ -26,7 +25,7 @@ the inverse Mellin transform of `G`.
 
 The Fubini argument of Lemme 2: the integrand on the product of the line and the `μ_j` has norm
 `x^{-σ} |G(s)| ∏_j t_j^{-σ}`, which is integrable, and exchanging the integrals gives the formula.
-The proof uses the Lemme 2 module's private `ofReal_prod_cpow`, which it reaches with `import all`.
+The proof uses the Lemme 2 module's `ofReal_prod_cpow`.
 
 ## Source
 
