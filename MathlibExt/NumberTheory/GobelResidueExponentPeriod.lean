@@ -37,9 +37,10 @@ namespace MetaMathlibExt
 @[expose] public section
 
 /-- **Residue sequence for a general Göbel seed.** Given natural numbers `k`, `l`, `p` and `r`,
-start the Göbel residue recursion at `l % p ^ r` instead of `2 % p ^ r`. At index `0` it returns
-`none`; at each later step it performs the prime-power residue update of `gobelResidue`,
-with `none` absorbing. The intended indices are `n ≥ 1` with `padicValNat p n.factorial ≤ r`.
+start the Göbel residue recursion at `l % p ^ r` instead of `2 % p ^ r`. Index `0` is an unused
+sentinel `none`, and index `1` is `some (l % p ^ r)`. From index `2` onward it applies the
+prime-power residue update of `gobelResidue`, and a failure (`none`) at a positive index persists.
+The intended indices are `n ≥ 1` with `padicValNat p n.factorial ≤ r`.
 
 Source: Gima, Matsusaka, Miyazaki, and Yara, *On Integrality and Asymptotic Behavior of the
 (k, l)-Göbel Sequences*, Journal of Integer Sequences 27 (2024), Article 24.8.1, Lemma 5.
