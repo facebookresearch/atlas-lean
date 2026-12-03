@@ -6,3 +6,4 @@ Splitting probabilities and moments of first-passage times of finite continuous-
 - [Splitting probabilities as spanning-forest ratios](splitting-probabilities-as-spanning-forest-ratios.md)
 - [Moments of first-passage times as spanning-forest ratios](moments-of-first-passage-times-as-spanning-forest-ratios.md)
 - [Brownian ratchet models of protein translocation](brownian-ratchet-models-of-protein-translocation/README.md)
+- [First assembly times in stochastic Becker–Döring models](first-assembly-times-in-stochastic-becker-doring-models/README.md)
