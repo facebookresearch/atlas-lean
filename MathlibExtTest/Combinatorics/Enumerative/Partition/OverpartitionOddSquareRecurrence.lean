@@ -27,7 +27,7 @@ private theorem count_two : overpartitionOddPartsCount 2 = 2 := by
   omega
 
 -- The positive square n = 4 contributes both square roots.
-example : overpartitionOddPartsCount 4 = 6 := by
+private theorem count_four : overpartitionOddPartsCount 4 = 6 := by
   have h := overpartitionOdd_square_recurrence 4
   rw [show ((Finset.Icc 1 4).filter fun k : ℕ => 2 * k ^ 2 ≤ 4) = {1} by decide] at h
   norm_num [count_two, show 4 ∈ (Finset.Icc 1 4).image (fun m : ℕ => m ^ 2) by decide] at h
@@ -55,6 +55,22 @@ private theorem count_one : overpartitionOddPartsCount 1 = 2 := by
   rw [show ((Finset.Icc 1 1).filter fun k : ℕ => 2 * k ^ 2 ≤ 1) = ∅ by decide] at h
   norm_num at h
   omega
+
+private theorem count_three : overpartitionOddPartsCount 3 = 4 := by
+  have h := overpartitionOdd_square_recurrence 3
+  rw [show ((Finset.Icc 1 3).filter fun k : ℕ => 2 * k ^ 2 ≤ 3) = {1} by decide] at h
+  norm_num [count_one, show 3 ∉ (Finset.Icc 1 3).image (fun m : ℕ => m ^ 2) by decide] at h
+  omega
+
+-- At weights zero through four, the odd-part partitions have respectively
+-- 1, 2, 2, 4 and 6 overlining choices in total.
+example :
+    overpartitionOddPartsSeries.coeff 0 = 1 ∧ overpartitionOddPartsSeries.coeff 1 = 2 ∧
+    overpartitionOddPartsSeries.coeff 2 = 2 ∧ overpartitionOddPartsSeries.coeff 3 = 4 ∧
+    overpartitionOddPartsSeries.coeff 4 = 6 := by
+  simp only [coeff_overpartitionOddPartsSeries, overpartitionOddPartsCount_zero,
+    count_one, count_two, count_three, count_four]
+  norm_num
 
 private theorem oddDistincts_zero : (Nat.Partition.oddDistincts 0).card = 1 := by
   have h : Nat.Partition.oddDistincts 0 = Finset.univ := by
