@@ -10,7 +10,6 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import Mathlib.RingTheory.TensorProduct.IsBaseChangeRightExact
-public import Mathlib.Algebra.FiveLemma
 
 /-!
 # Bijectivity in a right-exact base-change diagram
@@ -52,12 +51,12 @@ theorem baseChange_rightExact_bijective
     (h₂ : v.comp (q.baseChange S) = q'.comp eV.toLinearMap)
     (hA : Function.Exact a q) (hq : Function.Surjective q)
     (hB : Function.Exact a' q') (hq' : Function.Surjective q') : Function.Bijective v := by
-  letI : Module R U' := Module.compHom U' (algebraMap R S)
-  letI : Module R V' := Module.compHom V' (algebraMap R S)
-  letI : Module R W' := Module.compHom W' (algebraMap R S)
-  letI : IsScalarTower R S U' := IsScalarTower.of_compHom R S U'
-  letI : IsScalarTower R S V' := IsScalarTower.of_compHom R S V'
-  letI : IsScalarTower R S W' := IsScalarTower.of_compHom R S W'
+  let : Module R U' := Module.compHom U' (algebraMap R S)
+  let : Module R V' := Module.compHom V' (algebraMap R S)
+  let : Module R W' := Module.compHom W' (algebraMap R S)
+  let : IsScalarTower R S U' := IsScalarTower.of_compHom R S U'
+  let : IsScalarTower R S V' := IsScalarTower.of_compHom R S V'
+  let : IsScalarTower R S W' := IsScalarTower.of_compHom R S W'
   let hU : U →ₗ[R] U' :=
     (eU.toLinearMap.restrictScalars R).comp (TensorProduct.mk R S U 1)
   let hV : V →ₗ[R] V' :=

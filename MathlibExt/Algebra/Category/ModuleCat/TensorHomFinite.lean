@@ -55,21 +55,21 @@ theorem finiteProjectiveHomTensor_bijective (M J U : ModuleCat.{v} R)
     annihilator_tuple_le_middle R M J U
   have hU : I ≤ Module.annihilator R U :=
     annihilator_tuple_le_right R M J U
-  letI : Module S M := ((Module.isTorsionBySet_iff_subset_annihilator R M).mpr hM).module
-  letI : Module S J := ((Module.isTorsionBySet_iff_subset_annihilator R J).mpr hJ).module
-  letI : Module S U := ((Module.isTorsionBySet_iff_subset_annihilator R U).mpr hU).module
-  letI : IsScalarTower R S M :=
+  let : Module S M := ((Module.isTorsionBySet_iff_subset_annihilator R M).mpr hM).module
+  let : Module S J := ((Module.isTorsionBySet_iff_subset_annihilator R J).mpr hJ).module
+  let : Module S U := ((Module.isTorsionBySet_iff_subset_annihilator R U).mpr hU).module
+  let : IsScalarTower R S M :=
     ((Module.isTorsionBySet_iff_subset_annihilator R M).mpr hM).isScalarTower
-  letI : IsScalarTower R S J :=
+  let : IsScalarTower R S J :=
     ((Module.isTorsionBySet_iff_subset_annihilator R J).mpr hJ).isScalarTower
-  letI : IsScalarTower R S U :=
+  let : IsScalarTower R S U :=
     ((Module.isTorsionBySet_iff_subset_annihilator R U).mpr hU).isScalarTower
-  letI : Small.{v} S := small_annihilatorQuotient R (M × J × U)
-  letI : CategoryTheory.Projective (ModuleCat.of S M) :=
+  let : Small.{v} S := small_annihilatorQuotient R (M × J × U)
+  let : CategoryTheory.Projective (ModuleCat.of S M) :=
     annihilatorQuotient_projective R I M hM
-  letI : Module.Projective S M :=
+  let : Module.Projective S M :=
     ModuleCat.projective_of_module_projective (ModuleCat.of S M)
-  letI : Module.Finite S M := annihilatorQuotient_finite R I M hM
+  let : Module.Finite S M := annihilatorQuotient_finite R I M hM
   have hs : Function.Surjective (algebraMap R S) := Ideal.Quotient.mk_surjective (I := I)
   let e := TensorProduct.rTensorHomEquivOfSurjectiveScalars
     (R := R) (S := S) (M := M) (J := J) (U := U) hs
