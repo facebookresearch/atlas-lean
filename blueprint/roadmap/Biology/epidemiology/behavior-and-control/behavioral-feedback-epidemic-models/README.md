@@ -4,3 +4,4 @@ Epidemic models in which contact and transmission rates respond endogenously to 
 
 - [Network behavioral-feedback SIR model](network-behavioral-feedback-sir-model.md)
 - [Hysteretic behavioral response in epidemic models](hysteretic-behavioral-response-in-epidemic-models/README.md)
+- [Games and behaviour in epidemics](games-and-behaviour-in-epidemics/README.md)

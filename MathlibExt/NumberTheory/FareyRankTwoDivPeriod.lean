@@ -13,6 +13,7 @@ public import Mathlib.Data.Nat.Totient
 public import MathlibExt.NumberTheory.Farey
 public import MathlibExt.NumberTheory.FareyNumeratorFormula
 import Mathlib.Algebra.BigOperators.Group.Finset.Sigma
+import MathlibExt.NumberTheory.FareyNumerator
 import Mathlib.Algebra.BigOperators.Ring.Finset
 import Mathlib.Algebra.Order.Field.Rat
 import Mathlib.Algebra.Order.Interval.Finset.Basic
@@ -32,11 +33,17 @@ and count the additional complete coprime blocks. This does not require the pape
 for the rank at arbitrary Farey orders. Here `φ` denotes Euler’s totient function and
 `Φ(c) = ∑_{j ≤ c} φ(j)`, written as a finite sum in the statement.
 
+For Corollary 7, the numerator $h>2$, odd $k>1$, and $(k+1)h<2n$ put the interval between
+the cutoff $2/k$ and the unit fraction $2/(k+1)$ inside the range. Adding the half-interval
+count of Lemma 1 to the unit-fraction count yields the result.
+
 ## References
 
 * Rogelio Tomás García, [Farey Fractions with Equal Numerators and the Rank of Unit
   Fractions](https://math.colgate.edu/~integers/y63/y63.pdf), *INTEGERS* 24 (2024),
-  Article A63, pp. 1–9, §1 (rank convention, pp. 1–2) and Corollary 8, second part (pp. 8–9).
+  Article A63, pp. 1–9, §1 (rank convention, pp. 1–2), Lemma 1 (p. 2), Corollary 5 (p. 7),
+  Corollary 7 (p. 8) with the hypotheses required by Lemma 1, and Corollary 8, second part
+  (pp. 8–9).
 -/
 
 namespace MathlibExt.NumberTheory.FareyNumeratorWanted
@@ -101,8 +108,10 @@ theorem fareyRank_eq_sum_fareyNumeratorCountBelow (n : ℕ) (x : ℚ) :
     obtain ⟨hn, hd⟩ := parts j b ((mem_Icc.mp hj).1.trans (mem_Icc.mp hib).1) hcop
     simp only [hn, hd]
 
--- At the cutoff `2/k` the strict rational filter is an integer lower endpoint.
-private theorem fareyNumeratorCountBelow_two_div_eq_card_Ioc (n j k : ℕ) (hj : 0 < j) (hk : 2 ≤ k) :
+/-- **Denominators below the cutoff $2/k$.** For a Farey order $n$, a positive numerator $j$,
+and $k\ge 2$, the fractions with numerator $j$ strictly below $2/k$ are counted by the
+integers $b$ with $\lfloor jk/2\rfloor < b \le n$ that are coprime to $j$. -/
+public theorem fareyNumeratorCountBelow_two_div_eq_card_Ioc (n j k : ℕ) (hj : 0 < j) (hk : 2 ≤ k) :
     fareyNumeratorCountBelow n j (2 / (k : ℚ)) = ((Ioc (j * k / 2) n).filter j.Coprime).card := by
   have hjk : j ≤ j * k / 2 := (Nat.le_div_iff_mul_le (by decide : 0 < 2)).2
     (Nat.mul_le_mul_left j hk)
@@ -234,5 +243,91 @@ public theorem fareyRank_two_div_add_lcm (c k p : ℕ)
   rw [card_denoms_add_twice c k u j (mem_Icc.mp hj).1 (mem_Icc.mp hj).2
     (hcu ▸ ((hL hj).trans (dvd_mul_left L p)).trans (dvd_mul_right (p * L) d))]
   ring
+
+/-- **Corollary 7** (corrected reading): for odd
+`k > 1`, `h > 2` and `k < 2n/h - 1` (written
+`(k + 1) * h < 2 * n`),
+`N_n^{2/k}(h) = n φ(h)/h - (k/2) φ(h) - ∑_{d ∣ h} μ(d) {n/d}`.
+As printed (only `h < n`) the formula fails for `k = 1`
+or `h ≤ 2`, e.g. `n = 3`, `h = 1`, `k = 3`:
+`N_3^{2/3}(1) = 2 ≠ 3/2`; the proof applies Lemma 1,
+which needs `k' > 1` and `h > 2`. The printed `h < n`
+follows from the other hypotheses.
+
+Source: Rogelio Tomás García, "Farey Fractions with
+Equal Numerators and the Rank of Unit Fractions",
+INTEGERS 24 (2024), Article A63, Corollary 7. -/
+public theorem fareyNumeratorCountBelow_two_div_formula (h n k : ℕ)
+    (hh : 2 < h) (hk : Odd k) (hk1 : 1 < k)
+    (hkn : (k + 1) * h < 2 * n) :
+    (fareyNumeratorCountBelow n h (2 / (k : ℚ)) : ℚ) =
+      (n : ℚ) * Nat.totient h / h - (k : ℚ) / 2 * Nat.totient h -
+        ∑ d ∈ h.divisors,
+          (ArithmeticFunction.moebius d : ℚ) * (((n % d : ℕ) : ℚ) / d) := by
+  obtain ⟨t, rfl⟩ := hk
+  have ht : 1 < t + 1 := by omega
+  have hbig : (t + 1) * h < n := by
+    rw [show (2 * t + 1 + 1) * h = 2 * ((t + 1) * h) by ring] at hkn
+    omega
+  have hhn : h < n := (by simpa using Nat.mul_le_mul_right h (Nat.one_le_of_lt ht) :
+    h ≤ (t + 1) * h).trans_lt hbig
+  let B := (Icc 1 n).filter fun b : ℕ => h.Coprime b ∧
+    (1 : ℚ) / ((t + 1 : ℕ) : ℚ) < (h : ℚ) / b ∧
+    (h : ℚ) / b < 2 / ((2 * t + 1 : ℕ) : ℚ)
+  have hm : 2 * ((t + 1 : ℕ) : ℚ) - 1 = ((2 * t + 1 : ℕ) : ℚ) := by
+    push_cast
+    ring
+  have hhalf : 2 * B.card = h.totient := by
+    have hc := (farey_between_count (t + 1) n h ht (by omega) (by omega)).2 hh
+    simpa only [B, hm] using hc
+  have hcut : h * (2 * t + 1) / 2 ≤ (t + 1) * h := by
+    have hp : h * (2 * t + 1) + h = 2 * ((t + 1) * h) := by ring
+    omega
+  have hB : B = (Ioc (h * (2 * t + 1) / 2) ((t + 1) * h)).filter h.Coprime := by
+    have htq : (0 : ℚ) < ((t + 1 : ℕ) : ℚ) := by positivity
+    have hkq : (0 : ℚ) < ((2 * t + 1 : ℕ) : ℚ) := by positivity
+    ext b
+    simp only [B, mem_filter, mem_Icc, mem_Ioc]
+    by_cases hb : 0 < b
+    · have hbq : (0 : ℚ) < b := by exact_mod_cast hb
+      have hlo : (1 : ℚ) / ((t + 1 : ℕ) : ℚ) < (h : ℚ) / b ↔ b < (t + 1) * h := by
+        rw [div_lt_div_iff₀ htq hbq, one_mul, mul_comm (h : ℚ)]
+        exact_mod_cast Iff.rfl
+      have hhi : (h : ℚ) / b < 2 / ((2 * t + 1 : ℕ) : ℚ) ↔ h * (2 * t + 1) / 2 < b := by
+        rw [div_lt_div_iff₀ hbq hkq, Nat.div_lt_iff_lt_mul (by decide : 0 < 2), mul_comm b 2]
+        exact_mod_cast Iff.rfl
+      rw [hlo, hhi]
+      constructor
+      · rintro ⟨_, hc, hlt, hcut'⟩
+        exact ⟨⟨hcut', hlt.le⟩, hc⟩
+      · rintro ⟨⟨hcut', hle⟩, hc⟩
+        have hne : b ≠ (t + 1) * h := by
+          rintro rfl
+          have h1 := hc.eq_one_of_dvd (dvd_mul_left h (t + 1))
+          omega
+        exact ⟨⟨hb, hle.trans hbig.le⟩, hc, lt_of_le_of_ne hle hne, hcut'⟩
+    · omega
+  have hrat : (2 : ℚ) / ((2 * (t + 1) : ℕ) : ℚ) = 1 / ((t + 1 : ℕ) : ℚ) := by
+    push_cast
+    have htq : ((t : ℚ) + 1) ≠ 0 := by positivity
+    field_simp
+  have hcut' : h * (2 * (t + 1)) / 2 = (t + 1) * h := by
+    rw [show h * (2 * (t + 1)) = 2 * ((t + 1) * h) by ring]
+    omega
+  have hinvCount : fareyNumeratorCountBelow n h (1 / ((t + 1 : ℕ) : ℚ)) =
+      ((Ioc ((t + 1) * h) n).filter h.Coprime).card := by
+    simpa only [hrat, hcut'] using
+      fareyNumeratorCountBelow_two_div_eq_card_Ioc n h (2 * (t + 1)) (by omega) (by omega)
+  have hsplit : fareyNumeratorCountBelow n h (2 / ((2 * t + 1 : ℕ) : ℚ)) =
+      B.card + fareyNumeratorCountBelow n h (1 / ((t + 1 : ℕ) : ℚ)) := by
+    rw [fareyNumeratorCountBelow_two_div_eq_card_Ioc n h _ (by omega) (by omega), hinvCount, hB,
+      ← Ioc_union_Ioc_eq_Ioc hcut hbig.le, filter_union,
+      card_union_of_disjoint ((Ioc_disjoint_Ioc_of_le (le_refl ((t + 1) * h))).mono
+        (filter_subset _ _) (filter_subset _ _))]
+  have hsplitq := congrArg (fun a : ℕ => (a : ℚ)) hsplit
+  have hhalfq := congrArg (fun a : ℕ => (a : ℚ)) hhalf
+  have hinv := fareyNumeratorCountBelow_inv_formula h n (t + 1) (by omega) hhn (by omega) hbig
+  push_cast at hsplitq hhalfq hinv ⊢
+  linear_combination hsplitq + hinv + (1 / 2 : ℚ) * hhalfq
 
 end MathlibExt.NumberTheory.FareyNumeratorWanted

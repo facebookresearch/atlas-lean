@@ -27,21 +27,6 @@ open Filter Finset Topology
 
 @[expose] public section
 
-/-- **Characterization of Carlitz-type sequences.** Let $q > 0$ with $q \ne 1$ be real and write
-$[x] = (q^x - 1)/(q - 1)$. A sequence of functions $T_n : \mathbb{R} \to \mathbb{R}$ is
-Carlitz-type with some associated real sequence $(a_k)$ if and only if for every natural $n$ and
-every real $x$, $T_n(x) = \sum_{k=0}^{n} \binom{n}{k} T_k(0) q^{kx} [x]^{n-k}$.
-
-This is a $q$-analogue of the characterization of Appell sequences.
-
-Source: Bakir Farhi, *q-Analogues of Sums of Consecutive Powers of Natural Numbers and Extended
-Carlitz q-Bernoulli Numbers and Polynomials*, INTEGERS 26 (2026), Article A85, Theorem 2.1
-(`integers-2026-A85-thm-2-1`). -/
-public theorem_wanted isCarlitzType_iff_sum_choose (q : ℝ) (hq0 : 0 < q) (hq1 : q ≠ 1)
-    (T : ℕ → ℝ → ℝ) :
-    (∃ a, IsCarlitzTypeWith q T a) ↔
-      ∀ n x, T n x = ∑ k ∈ range (n + 1),
-        (n.choose k : ℝ) * T k 0 * q ^ ((k : ℝ) * x) * qBracket q x ^ (n - k)
 
 /-- **Sums of $q^{rk} [k]^{n-d}$ via Carlitz-type sequences.** Let $q > 0$ with $q \ne 1$, let
 $[x] = (q^x - 1)/(q - 1)$, and let $r$, $d$ and $n$ be natural numbers with $r \ge 1$, $d \le r$

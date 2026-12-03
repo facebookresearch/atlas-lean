@@ -9,6 +9,8 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import MathlibExt.Combinatorics.Enumerative.KBoxPaths
+import Mathlib.RingTheory.PowerSeries.Binomial
+import MathlibExt.RingTheory.PowerSeries.LagrangeBurmannCoefficient
 
 /-!
 # Returns of box paths
@@ -16,7 +18,8 @@ public import MathlibExt.Combinatorics.Enumerative.KBoxPaths
 The theorem `kBoxReturnGF_eq` gives the functional equation for the generating
 function of box paths counted by size and returns. Reversing the paths and
 compressing the box factors into single steps lets us use first descents to
-factor the counting series.
+factor the counting series. The theorem `card_tailed_kBoxPaths` counts paths
+with the prescribed final block by reducing them to height-zero walks.
 -/
 
 namespace MetaMathlibExt
@@ -904,6 +907,69 @@ private theorem dyck_GF {k : ℕ} (hk : 1 ≤ k) :
     rw [← heq, Finset.card_image_of_injective _ List.reverse_injective]
   simp [PowerSeries.coeff_map, augmentedKDyckGF, walkGF, hc]
 
+-- A tailed box begins, in reverse, with the usual ramp followed by k up steps.
+private theorem encode_prefix_ups {k n : ℕ} {w : List Bool} :
+    List.replicate n U <+: encode k w ↔ List.replicate n true <+: w := by
+  induction n generalizing w with
+  | zero => simp
+  | succ n ih =>
+    cases w with
+    | nil => simp [List.replicate_succ, encode, augmentKDyckWord]
+    | cons b w =>
+      cases b <;> simp [List.replicate_succ, encode_cons, List.cons_prefix_cons, ih]
+
+private theorem tailed_box_iff (k : ℕ) (w : List Bool) :
+    List.replicate (k + 1) U ++ List.replicate k D ++ [L] <:+ box k w ↔
+      List.replicate k true <+: w := by
+  have hr : (List.replicate (k + 1) U ++ List.replicate k D ++ [L]).reverse =
+      ramp k ++ List.replicate k U := by
+    simp [ramp, List.reverse_append, List.replicate_succ, List.append_assoc,
+      ← List.replicate_succ']
+  rw [← List.reverse_prefix, hr, reverse_box, List.prefix_append_right_inj, encode_prefix_ups]
+
+-- Removing the first k down steps takes the walk from height k to height zero.
+private theorem walk_prepend_true (k n : ℕ) (w : List Bool) :
+    Walk (boolStep k) n (List.replicate n true ++ w) ↔ Walk (boolStep k) 0 w := by
+  have cons (h : ℤ) (v : List Bool) : Walk (boolStep k) h (true :: v) ↔
+      0 ≤ h ∧ Walk (boolStep k) (h + boolStep k true) v := by
+    simp only [Walk, Stays, rise_cons, ← add_assoc, and_assoc]
+  induction n with
+  | zero => simp
+  | succ n ih =>
+    have hc : ((n + 1 : ℕ) : ℤ) + boolStep k true = n := by simp [boolStep]
+    rw [List.replicate_succ, List.cons_append, cons, hc]
+    simpa only [Int.natCast_nonneg, true_and] using ih
+
+private theorem count_tailed_box {k n : ℕ} (hk : 1 ≤ k) :
+    ((kBoxPaths k (n + 1)).filter fun w =>
+      List.replicate (k + 1) U ++ List.replicate k D ++ [L] <:+ w).card =
+      (walks k 0 n).card := by
+  let f : List Bool → List SkewDyckStep := fun w => box k (List.replicate k true ++ w)
+  have hmem (w : List Bool) : f w ∈ kBoxPaths k (n + 1) ↔ w ∈ walks k 0 n := by
+    change box k (List.replicate k true ++ w) ∈ kBoxPaths k (n + 1) ↔ _
+    rw [box_mem hk, mem_walks, mem_walks, walk_prepend_true]
+    simp [List.count_append, List.count_replicate]
+  have hi : Function.Injective f := fun _ _ h =>
+    List.append_cancel_left (box_injective hk h)
+  have he : ((kBoxPaths k (n + 1)).filter fun w =>
+      List.replicate (k + 1) U ++ List.replicate k D ++ [L] <:+ w) = (walks k 0 n).image f := by
+    ext w
+    simp only [Finset.mem_filter, Finset.mem_image]
+    constructor
+    · rintro ⟨hw, ht⟩
+      obtain ⟨v, hv, rfl⟩ := box_surjective hk hw
+      obtain ⟨u, rfl⟩ := (tailed_box_iff k v).mp ht
+      exact ⟨u, (hmem u).mp hw, rfl⟩
+    · rintro ⟨u, hu, rfl⟩
+      exact ⟨(hmem u).mpr hu, (tailed_box_iff k _).mpr (List.prefix_append _ _)⟩
+  rw [he, Finset.card_image_of_injective _ hi]
+
+private theorem coeff_augmentedKDyckGF_eq_walks {k n : ℕ} (hk : 1 ≤ k) :
+    PowerSeries.coeff n (augmentedKDyckGF (k + 1)) = ((walks k 0 n).card : ℤ) := by
+  have h := congrArg (PowerSeries.coeff n) (dyck_GF hk)
+  have h' := congrArg (fun p : Polynomial ℤ => p.coeff 0) h
+  simpa [PowerSeries.coeff_map, walkGF] using h'
+
 end kBoxReturnGF_eq
 
 open kBoxReturnGF_eq
@@ -965,5 +1031,79 @@ public theorem augmentedKDyckGF_eq {k : ℕ} (hk : 1 ≤ k) :
     (by simpa using hG)
 
 end
+
+-- The coefficient extraction adapts the Lagrange–Bürmann argument of
+-- `coeff_dyckGF_pow_mul` in `KBoxPathsReturnsMeanVariance.lean` to exponent one over ℤ.
+-- The binomial recurrence below follows that module's `coeff_dyckGF_pow`.
+open PowerSeries in
+private theorem coeff_augmentedKDyckGF_mul {k n : ℕ} (hk : 1 ≤ k) (hn : 0 < n) :
+    (n : ℤ) * coeff n (augmentedKDyckGF (k + 1)) = (((k + 2) * n).choose (n - 1) : ℤ) := by
+  let G := augmentedKDyckGF (k + 1)
+  have hG : G = 1 + X * G ^ (k + 2) := augmentedKDyckGF_eq hk
+  have hG₀ : constantCoeff G = 1 := by simpa using congrArg constantCoeff hG
+  let A := G - 1
+  have hA : HasSubst A := HasSubst.of_constantCoeff_zero' (by simp [A, hG₀])
+  have hsub : subst A (1 + X : PowerSeries ℤ) = G := by
+    rw [subst_add hA, subst_X hA, show (1 : PowerSeries ℤ) = C 1 by simp, subst_C]
+    simp [A]
+  have hfix : A = X * subst A ((1 + X : PowerSeries ℤ) ^ (k + 2)) := by
+    rw [subst_pow hA, hsub]
+    change G - 1 = _
+    rw [sub_eq_iff_eq_add, add_comm]
+    exact hG
+  have h := fps_lagrange_burmann_coeff' A ((1 + X) ^ (k + 2)) (1 + X) hfix n hn
+  rw [hsub, map_add, derivative_one, derivative_X, zero_add, one_mul, ← pow_mul] at h
+  calc
+    _ = coeff (n - 1) ((1 + X : PowerSeries ℤ) ^ ((k + 2) * n)) := h
+    _ = _ := by
+      rw [← binomialSeries_nat (R := ℤ), binomialSeries_coeff, Ring.choose_natCast]
+      simp
+
+/-- **Counting tailed $k$-box paths.** Let $k \ge 1$ and $n \ge 1$, and let $T$ be the number of
+$k$-box paths of size $n$ that end with $U^{k+1} D^k L$. Then
+$((k+2)(n-1)+1) \cdot T = \binom{(k+2)(n-1)+1}{n-1}$, and if $n \ge 2$ then also
+$(n-1) \cdot T = \binom{(k+2)(n-1)}{n-2}$.
+
+Source: Zhang and Zhuang, *A Subfamily of Skew Dyck Paths Related to `k`-ary
+Trees*, Journal of Integer Sequences 27 (2024), Article 24.2.4, Proposition 7
+(`jis-2024-24.2.4-prop-7`). -/
+public theorem card_tailed_kBoxPaths {k n : ℕ} (hk : 1 ≤ k) (hn : 1 ≤ n) :
+    ((k + 2) * (n - 1) + 1) *
+        ((kBoxPaths k n).filter fun w =>
+          List.replicate (k + 1) U ++ List.replicate k D ++ [L] <:+ w).card =
+      ((k + 2) * (n - 1) + 1).choose (n - 1) ∧
+    (2 ≤ n → (n - 1) * ((kBoxPaths k n).filter fun w =>
+          List.replicate (k + 1) U ++ List.replicate k D ++ [L] <:+ w).card =
+      ((k + 2) * (n - 1)).choose (n - 2)) := by
+  obtain ⟨m, rfl⟩ := Nat.exists_eq_succ_of_ne_zero (by omega : n ≠ 0)
+  simp only [Nat.succ_eq_add_one, Nat.add_sub_cancel]
+  let a := (k + 2) * m
+  let c := ((kBoxPaths k (m + 1)).filter fun w =>
+    List.replicate (k + 1) U ++ List.replicate k D ++ [L] <:+ w).card
+  change (a + 1) * c = (a + 1).choose m ∧ (2 ≤ m + 1 → m * c = a.choose (m + 1 - 2))
+  have hc : PowerSeries.coeff m (augmentedKDyckGF (k + 1)) = (c : ℤ) := by
+    rw [coeff_augmentedKDyckGF_eq_walks hk, ← count_tailed_box (n := m) hk]
+  have hmul (hm : 0 < m) : m * c = a.choose (m - 1) := by
+    have h := coeff_augmentedKDyckGF_mul hk hm
+    rw [hc] at h
+    exact_mod_cast h
+  constructor
+  · rcases Nat.eq_zero_or_pos m with hm | hm
+    · subst m
+      have hG := congrArg PowerSeries.constantCoeff (augmentedKDyckGF_eq hk)
+      have h₀ : (c : ℤ) = 1 := by
+        rw [← hc, PowerSeries.coeff_zero_eq_constantCoeff_apply]
+        simpa using hG
+      have h₁ : c = 1 := by exact_mod_cast h₀
+      simp [a, h₁]
+    · obtain ⟨r, hr⟩ := Nat.exists_eq_succ_of_ne_zero hm.ne'
+      apply mul_right_cancel₀ hm.ne'
+      calc
+        (a + 1) * c * m = (a + 1) * (m * c) := by ring
+        _ = (a + 1) * a.choose r := by rw [hmul hm, hr]; simp
+        _ = (a + 1).choose m * m := by simpa only [hr] using Nat.add_one_mul_choose_eq a r
+  · intro h
+    rw [show m + 1 - 2 = m - 1 by omega]
+    exact hmul (by omega)
 
 end MetaMathlibExt

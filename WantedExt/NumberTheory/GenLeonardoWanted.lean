@@ -16,23 +16,12 @@ public import Mathlib.Tactic.Ring
 public import MathlibExt.NumberTheory.GenLeonardo
 public import WantedExt.NumberTheory.LeonardoPWanted
 public import MathlibExt.NumberTheory.GenLeonardoGenLeonardoBinomialAlternating
+public import MathlibExt.NumberTheory.GenLeonardoEqLeonardoPKOne
 
 namespace MetaMathlibExt
 
 @[expose] public section
 
-/-- **Generalized Leonardo numbers as Leonardo $p$-numbers with $p = 1$.** For all natural numbers
-$k$ and $n$, the generalized Leonardo number $L_{k,n}$ equals the generalized Leonardo $p$-number
-$\mathcal{L}_{1,k}(n)$; both sequences start with $1, 1$ and satisfy the recurrence
-$a_{n+2} = a_{n+1} + a_n + k$.
-
-Source: Kuhapatanakul, *Note on the Generalized Leonardo Numbers*,
-Fibonacci Quarterly 62.3 (2024), introduction; Kusrini, Putra, and
-Kuhapatanakul, *On Generalized Leonardo p-Numbers*, Journal of
-Integer Sequences 27 (2024), Article 24.4.6. -/
-public theorem_wanted genLeonardo_eq_leonardoPK_one (k n : ℕ) :
-    genLeonardo (k : ℤ) n
-      = MathlibExt.NumberTheory.LeonardoPWanted.leonardoPK 1 k n
 
 /-- **Product of a generalized Leonardo number and its dual.** Let $k$ be an integer, and let
 $L_{k,n}$ and $M_{k,n}$ denote the generalized Leonardo numbers and the dual generalized Leonardo
@@ -58,25 +47,6 @@ public theorem_wanted genLeonardo_cross (k : ℤ) (n : ℕ) (hn : 1 ≤ n) :
         - genLeonardo k (n + 1) * genLeonardoCompanion k (n - 1)
       = (k + 1) * genLeonardo k (2 * n) - k * genLeonardo k n + k
 
-/-- **Binomial convolution identities for generalized Leonardo numbers.** Let $k$ be an integer,
-and let $L_{k,n}$ and $M_{k,n}$ denote the generalized Leonardo numbers and the dual generalized
-Leonardo numbers. For all natural numbers $n$ and $r$,
-$$\sum_{i=0}^{n} \binom{n}{i} L_{k,i+r} = L_{k,2n+r} - k\,(2^n - 1)$$
-and
-$$\sum_{i=0}^{n} \binom{n}{i} M_{k,i+r} = M_{k,2n+r} - 2k\,(2^n - 1).$$
-
-Parts (iii) and (iv) of the paper's Theorem 3.1, alternating sums involving the index
-$L_{k,n-r-2}$, are false as printed: at $k = 1$, $n = 3$, $r = 1$, with the sequence extended to
-negative indices by the recurrence, the left side is $2$ and the printed right side is $-2$.
-
-Source: Kuhapatanakul, *Note on the Generalized Leonardo Numbers*, Fibonacci
-Quarterly (2024), Theorem 3.1 (i),(ii)
-(`fq-2024-kuhapatanakul05292024-thm-3.1`). -/
-public theorem_wanted genLeonardo_binomial_sum (k : ℤ) (n r : ℕ) :
-    (∑ i ∈ Finset.range (n + 1), (Nat.choose n i : ℤ) * genLeonardo k (i + r)
-      = genLeonardo k (2 * n + r) - k * (2 ^ n - 1)) ∧
-    (∑ i ∈ Finset.range (n + 1), (Nat.choose n i : ℤ) * genLeonardoCompanion k (i + r)
-      = genLeonardoCompanion k (2 * n + r) - 2 * k * (2 ^ n - 1))
 
 /-- **Even-order binomial identities for generalized Leonardo numbers.** Let $k$ be an integer,
 and let $L_{k,n}$ and $M_{k,n}$ denote the generalized Leonardo numbers and the dual generalized

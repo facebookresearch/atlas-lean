@@ -11,9 +11,12 @@ module
 public import Mathlib.Analysis.SpecialFunctions.Gamma.Digamma
 public import Mathlib.Combinatorics.Enumerative.Stirling
 public import Mathlib.RingTheory.Binomial
+public import MathlibExt.Combinatorics.Enumerative.RStirlingSecond
 import Mathlib.Algebra.BigOperators.NatAntidiagonal
+import Mathlib.Algebra.Group.ForwardDiff
 import Mathlib.Analysis.Calculus.Deriv.Add
 import Mathlib.Analysis.Calculus.Deriv.Mul
+import MathlibExt.Combinatorics.Enumerative.StirlingSecondExpDeriv
 
 /-!
 # Binomial power sums with harmonic differences
@@ -116,6 +119,112 @@ private theorem choose_hasDerivAt (k : ℕ) (t : ℂ) (ht : ∀ m : ℤ, t ≠ m
       show t - ((k : ℂ) + 1) + 1 = t - k by ring]
     field_simp
     ring
+
+-- The Gregory–Newton formula in the binomial basis for unit increments.
+private theorem finite_newton (k : ℕ) (f : ℕ → ℂ) :
+    (∑ j ∈ range (k + 1), (k.choose j : ℂ) *
+      ∑ i ∈ range (j + 1), (-1 : ℂ) ^ (j - i) * j.choose i * f i) = f k := by
+  simpa [fwdDiff_iter_eq_sum_shift, nsmul_eq_mul, zsmul_eq_mul] using
+    (shift_eq_sum_fwdDiff_iter 1 f k 0).symm
+
+private noncomputable def shiftedCoeff (n r j : ℕ) : ℂ :=
+  (-1 : ℂ) ^ j * j.factorial * (rStirlingSecond (r + (n - j)) n (n - j) : ℂ)
+
+private theorem shiftedCoeff_zero {n r j : ℕ} (hjn : j ≤ n) (hrj : r < j) :
+    shiftedCoeff n r j = 0 := by
+  have h := rStirlingSecond_add_add r j (n - j)
+  rw [Nat.add_sub_of_le hjn] at h
+  rw [shiftedCoeff, h, sum_eq_zero (fun i _ => by
+    rw [Nat.stirlingSecond_eq_zero_of_lt (by omega : r - i < j)]
+    simp)]
+  simp
+
+private theorem shiftedCoeff_difference {n r j : ℕ} (hjn : j ≤ n) :
+    (∑ i ∈ range (j + 1), (-1 : ℂ) ^ (j - i) * (j.choose i : ℂ) * ((n - i : ℕ) : ℂ) ^ r) =
+      shiftedCoeff n r j := by
+  calc
+    _ = ∑ p ∈ range (j + 1), (-1 : ℂ) ^ p * (j.choose p : ℂ) * ((n - j + p : ℕ) : ℂ) ^ r := by
+      rw [← sum_range_reflect (n := j + 1), Nat.add_sub_cancel]
+      apply sum_congr rfl
+      intro p hp
+      have hpj := Nat.le_of_lt_succ (mem_range.mp hp)
+      rw [show j - (j - p) = p by omega, Nat.choose_symm hpj,
+        show n - (j - p) = n - j + p by omega]
+    _ = _ := by
+      have he := (iteratedDeriv_one_sub_exp_pow j r (n - j)).2.2
+      rw [Nat.add_sub_of_le hjn] at he
+      have hc := congrArg (fun t : ℝ => (t : ℂ)) he
+      push_cast at hc
+      simpa only [Nat.cast_add, shiftedCoeff] using hc
+
+private theorem shifted_power_expansion {n r k : ℕ} (hk : k ≤ n) :
+    ((n : ℂ) - k) ^ r = ∑ j ∈ range (min r n + 1), shiftedCoeff n r j * (k.choose j : ℂ) := by
+  rw [← Nat.cast_sub hk]
+  have hn := finite_newton k (fun i => ((n - i : ℕ) : ℂ) ^ r)
+  calc
+    _ = ∑ j ∈ range (k + 1), shiftedCoeff n r j * (k.choose j : ℂ) := by
+      rw [← hn]
+      apply sum_congr rfl
+      intro j hj
+      rw [shiftedCoeff_difference ((Nat.le_of_lt_succ (mem_range.mp hj)).trans hk), mul_comm]
+    _ = ∑ j ∈ range (n + 1), shiftedCoeff n r j * (k.choose j : ℂ) := by
+      apply sum_subset (range_mono (Nat.succ_le_succ hk))
+      intro j _ hj
+      simp only [mem_range, not_lt] at hj
+      simp [Nat.choose_eq_zero_of_lt (by omega : k < j)]
+    _ = _ := by
+      symm
+      apply sum_subset (range_mono (Nat.succ_le_succ (min_le_right r n)))
+      intro j hj hmin
+      simp only [mem_range, not_lt] at hj hmin
+      simp [shiftedCoeff_zero (by omega : j ≤ n) (by omega : r < j)]
+
+-- Reflect the index, expand the reflected power in the Newton basis, and
+-- apply the same binomial convolution to each basis element.
+private theorem reflected_power_convolution (n r : ℕ) (z : ℂ) :
+    ∑ k ∈ range (n + 1), ((-1 : ℂ) ^ k * (k : ℂ) ^ r) * Ring.choose z k =
+      ∑ j ∈ range (min r n + 1), shiftedCoeff n r j * Ring.choose ((n : ℂ) - z) (n - j) := by
+  have hsign (k : ℕ) (hk : k ≤ n) : (-1 : ℂ) ^ (n - k) = (-1) ^ n * (-1) ^ k := by
+    rw [← pow_add, show n + k = n - k + 2 * k by omega, pow_add, pow_mul]
+    norm_num
+  have hcancel : (-1 : ℂ) ^ n * (-1 : ℂ) ^ n = 1 := by
+    rw [← pow_add, ← two_mul, pow_mul]
+    norm_num
+  calc
+    _ = (-1 : ℂ) ^ n * ∑ k ∈ range (n + 1),
+          ((n : ℂ) - k) ^ r * ((-1 : ℂ) ^ k * Ring.choose z (n - k)) := by
+      rw [← sum_range_reflect (n := n + 1), Nat.add_sub_cancel, mul_sum]
+      apply sum_congr rfl
+      intro k hk
+      have h := Nat.le_of_lt_succ (mem_range.mp hk)
+      rw [hsign k h, Nat.cast_sub h]
+      ring
+    _ = (-1 : ℂ) ^ n * ∑ j ∈ range (min r n + 1),
+          shiftedCoeff n r j * ((-1 : ℂ) ^ n * Ring.choose ((n : ℂ) - z) (n - j)) := by
+      congr 1
+      calc
+        _ = ∑ k ∈ range (n + 1), ∑ j ∈ range (min r n + 1),
+              shiftedCoeff n r j * ((-1 : ℂ) ^ k * Ring.choose z (n - k) * (k.choose j : ℂ)) := by
+          apply sum_congr rfl
+          intro k hk
+          rw [shifted_power_expansion (Nat.le_of_lt_succ (mem_range.mp hk)), sum_mul]
+          exact sum_congr rfl fun _ _ => by ring
+        _ = _ := by
+          rw [sum_comm]
+          apply sum_congr rfl
+          intro j hj
+          have hjn : j ≤ n := (Nat.le_of_lt_succ (mem_range.mp hj)).trans (min_le_right r n)
+          have h := choose_convolution z j (n - j)
+          rw [Nat.add_sub_of_le hjn] at h
+          rw [← mul_sum, h]
+    _ = _ := by
+      rw [mul_sum]
+      apply sum_congr rfl
+      intro j _
+      calc
+        _ = ((-1 : ℂ) ^ n * (-1 : ℂ) ^ n) *
+              (shiftedCoeff n r j * Ring.choose ((n : ℂ) - z) (n - j)) := by ring
+        _ = _ := by rw [hcancel, one_mul]
 
 end sum_choose_sub_harmonic_diff_stirling
 
@@ -309,5 +418,49 @@ public theorem sum_choose_harmonic_diff_pow_le_three (n : ℕ) (t : ℂ)
         simp only [moment, mul_sum, ← sum_add_distrib, ← sum_sub_distrib]
         exact sum_congr rfl fun _ _ => by ring
       _ = _ := by rw [h0, h1, h2, h3]; ring
+
+open sum_choose_sub_harmonic_diff_stirling in
+/-- **Power sums of $\binom{t}{k}(H_t - H_{t-k})$ in r-Stirling form.** Let $t$ be a complex
+number that is not an integer. For complex $x$ write $\binom{x}{k} = x(x-1)\cdots(x-k+1)/k!$,
+and write $H_x = \psi(x+1) + \gamma$, where $\psi$ is the digamma function and $\gamma$ is the
+Euler–Mascheroni constant (only differences $H_x - H_y = \psi(x+1) - \psi(y+1)$ occur below).
+Let ${a \brace b}_c$ denote the r-Stirling numbers of the second kind. For all natural numbers
+$n$ and $r$ (with $0^0 = 1$),
+$$\sum_{k=0}^{n} (-1)^k k^r \binom{t}{k} (H_t - H_{t-k}) =
+\sum_{k=0}^{\min(r,n)} (-1)^k k! {r+n-k \brace n}_{n-k} \binom{n-t}{n-k} (H_{k-t} - H_{n-t}).$$
+
+Source: Kunle Adegoke and Robert Frontczak, *Three Classes of Combinatorial Sums Involving
+Central Binomial Coefficients and Harmonic Numbers*, INTEGERS 26 (2026), Article A109,
+Theorem 4 (`integers-2026-A109-thm-4`). -/
+public theorem sum_choose_harmonic_diff_rStirling (n r : ℕ) (t : ℂ)
+    (ht : ∀ m : ℤ, t ≠ m) :
+    ∑ k ∈ range (n + 1),
+        (-1 : ℂ) ^ k * (k : ℂ) ^ r * Ring.choose t k *
+          (Complex.digamma (t + 1) - Complex.digamma (t - k + 1)) =
+      ∑ k ∈ range (min r n + 1),
+        (-1 : ℂ) ^ k * k.factorial * (rStirlingSecond (r + (n - k)) n (n - k) : ℂ) *
+          Ring.choose ((n : ℂ) - t) (n - k) *
+            (Complex.digamma (k - t + 1) - Complex.digamma (n - t + 1)) := by
+  have left (k : ℕ) (_hk : k ∈ range (n + 1)) :
+      HasDerivAt (fun z : ℂ => ((-1 : ℂ) ^ k * (k : ℂ) ^ r) * Ring.choose z k)
+        ((-1 : ℂ) ^ k * (k : ℂ) ^ r * Ring.choose t k *
+          (Complex.digamma (t + 1) - Complex.digamma (t - k + 1))) t := by
+    apply ((choose_hasDerivAt k t ht).const_mul _).congr_deriv
+    ring
+  have ht' (m : ℤ) : (n : ℂ) - t ≠ m := fun h =>
+    ht ((n : ℤ) - m) (by push_cast; linear_combination -h)
+  have right (j : ℕ) (hj : j ∈ range (min r n + 1)) :
+      HasDerivAt (fun z : ℂ => shiftedCoeff n r j * Ring.choose (n - z) (n - j))
+        (shiftedCoeff n r j * Ring.choose ((n : ℂ) - t) (n - j) *
+          (Complex.digamma (j - t + 1) - Complex.digamma (n - t + 1))) t := by
+    have hjn : j ≤ n := (Nat.le_of_lt_succ (mem_range.mp hj)).trans (min_le_right r n)
+    have h := (choose_hasDerivAt (n - j) (n - t) ht').comp t
+      ((hasDerivAt_id' t).const_sub (n : ℂ))
+    apply (h.const_mul _).congr_deriv
+    rw [Nat.cast_sub hjn, show (n : ℂ) - t - (n - j) = j - t by ring]
+    ring
+  have h := HasDerivAt.fun_sum left
+  simp_rw [reflected_power_convolution] at h
+  simpa only [shiftedCoeff, mul_assoc] using h.unique (HasDerivAt.fun_sum right)
 
 end MetaMathlibExt

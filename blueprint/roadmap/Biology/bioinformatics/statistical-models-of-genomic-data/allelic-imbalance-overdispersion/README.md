@@ -4,3 +4,4 @@ Calibration of allelic imbalance estimates from RNA sequencing against technical
 
 - [Quality correction constant for allelic imbalance](quality-correction-constant-for-allelic-imbalance.md)
 - [Statistics of sequencing and omics data](sequencing-and-omics-statistics/README.md)
+- [Sequence statistics and genomic data analysis](sequence-statistics-and-genomic-data-analysis/README.md)

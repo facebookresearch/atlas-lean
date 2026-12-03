@@ -146,6 +146,11 @@ Source: Krishnendu Paul and Shameek Paul, *Square-Weighted Zero-Sum Constants*, 
 Sequences 27 (2024), Article 24.6.6, Introduction. -/
 public def unitSquareSet (n : ℕ) : Set (ZMod n) := {x | ∃ u, IsUnit u ∧ x = u ^ 2}
 
+/-- **Membership in the unit-square weights.** For a natural number $n$ and $x$ modulo $n$,
+$x \in U(n)^2$ if and only if $x = u^2$ for some unit $u$ modulo $n$. -/
+public theorem mem_unitSquareSet_iff {n : ℕ} {x : ZMod n} :
+    x ∈ unitSquareSet n ↔ ∃ u : ZMod n, IsUnit u ∧ x = u ^ 2 := Iff.rfl
+
 /-- **Weighted zero-sum sequences.** Let $A \subseteq \mathbb{Z}/n\mathbb{Z}$ and let
 $S = (x_1, \dots, x_k)$ be a sequence in $\mathbb{Z}/n\mathbb{Z}$. Then $S$ is an $A$-weighted
 zero-sum sequence if there are weights $a_1, \dots, a_k \in A$ with

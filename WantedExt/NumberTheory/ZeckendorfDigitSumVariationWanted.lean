@@ -445,27 +445,6 @@ public theorem_wanted zeckAdicVariation_one_of_mem_cylinder_even {x : ℕ → Bo
       (k % 2 = 1 → k ≤ 2 * d + 1 → 2 * zeckAdicTruncVariation 1 k x = 1 - k) ∧
       (2 * d + 2 ≤ k → zeckAdicTruncVariation 1 k x = 1 - d)
 
-/-- **The variation $\Delta^{(1)}$ on the cylinder $C_{001(01)^d}$.** Let $d \ge 0$ and let $x$ be a
-Zeckendorf-adic integer in the cylinder $C_{001(01)^d}$, that is, one whose digits satisfy
-$x_{2d+4} = x_{2d+3} = 0$, $x_{2d+2} = 1$ and $x_{2i+1} = 0$, $x_{2i} = 1$ for $1 \le i \le d$.
-Write $\Delta_k^{(1)}(x)$ for the truncated variation of order $k$ and $\Delta^{(1)}(x)$ for the
-variation, both for $r = 1$. Then $\Delta^{(1)}(x) = -d$, and for every $k \ge 2$:
-$\Delta_k^{(1)}(x) = -k/2$ if $k$ is even and $k \le 2d + 2$; $\Delta_k^{(1)}(x) = (1 - k)/2$ if
-$k$ is odd and $k \le 2d + 1$; $\Delta_k^{(1)}(x) = (3 - k)/2$ if $k = 2d + 3$; and
-$\Delta_k^{(1)}(x) = -d$ if $k \ge 2d + 4$.
-
-Source: Yohan Hosten, *On the Variation of the Sum of Digits in the Zeckendorf Representation:
-An Algorithm to Compute the Distribution and Mixing Properties*, Journal of Integer Sequences 27
-(2024), Article 24.3.2, Lemma 27 (`jis-2024-24.3.2-lem-27`), second cylinder. -/
-public theorem_wanted zeckAdicVariation_one_of_mem_cylinder_odd {x : ℕ → Bool}
-    (hx : x ∈ zeckAdic) {d : ℕ} (h4 : x (2 * d + 4) = false) (h3 : x (2 * d + 3) = false)
-    (h2 : x (2 * d + 2) = true)
-    (hb : ∀ i, 1 ≤ i → i ≤ d → x (2 * i + 1) = false ∧ x (2 * i) = true) :
-    zeckAdicVariation 1 x = -d ∧ ∀ k, 2 ≤ k →
-      (k % 2 = 0 → k ≤ 2 * d + 2 → 2 * zeckAdicTruncVariation 1 k x = -k) ∧
-      (k % 2 = 1 → k ≤ 2 * d + 1 → 2 * zeckAdicTruncVariation 1 k x = 1 - k) ∧
-      (k = 2 * d + 3 → 2 * zeckAdicTruncVariation 1 k x = 3 - k) ∧
-      (2 * d + 4 ≤ k → zeckAdicTruncVariation 1 k x = -d)
 
 /-- **Ergodic theorem for the Zeckendorf digit-sum variation.** Let $\mu$ be a probability
 measure on the digit sequences $x : \mathbb{N} \to \{0, 1\}$ that gives the complement of the

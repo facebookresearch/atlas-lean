@@ -37,13 +37,12 @@ Statements from Michal Křížek and Lawrence Somer, *Period Lengths Modulo n an
 Terms of Second Order Linear Recurrences*, INTEGERS 24 (2024), Article A36
 (sections 1-4, partial: some clauses of Theorem 1.3, Corollary 3.1 (iv) and the main
 chain characterization of Theorem 4.3 are omitted, and false clauses are corrected or
-omitted as recorded in the source audit). The theorem `degenerate_secondOrder_sums` is proved,
-and the definition `lucasAllAveragesIntegral` is defined, in
+omitted as recorded in the source audit). The theorem `degenerate_secondOrder_sums` is proved in
 `MathlibExt.NumberTheory.Recurrences.LucasPeriodAverageDegenerateSecondOrderSums`.
 The theorem `lucasU_sum_dvd_iff_of_p_eq_one` is proved in
 `MathlibExt.NumberTheory.Recurrences.LucasPeriodAverageLucasUSumDvdIffOfPEqOne`.
-The theorem `secondOrder_sum_formula` is proved in
-`MathlibExt.NumberTheory.Recurrences.LucasPeriodAverage`.
+The definition `lucasAllAveragesIntegral` and the proofs of `secondOrder_sum_formula` and
+`lcm_mem_lucasAverageSet` are in `MathlibExt.NumberTheory.Recurrences.LucasPeriodAverage`.
 
 The paper writes the recurrence as `W (n + 2) = a * W (n + 1) + b * W n` with discriminant
 `D = a ^ 2 + 4 * b`. This module uses the repository convention of `lucasU`: parameters
@@ -279,27 +278,6 @@ public theorem_wanted lcm_mem_lucasPeriodSet (params : LucasSequenceParams) :
           (params.p - params.q - 1 = 0 ∧ IsCoprime (params.q - 1) (c : ℤ))) →
       IsLeast {x | r ∣ x ∧ x ∈ lucasAverageSet params} c ∧ lucasAllAveragesIntegral params c)
 
-/-- **The average set is closed under lcm.** Let $P$ and $Q \ne 0$ be integers and $U$ the Lucas
-sequence given by $U_0 = 0$, $U_1 = 1$ and $U_{k+2} = P U_{k+1} - Q U_k$. Let $S'(U)$ be the set
-of positive integers $n$ coprime to $Q$ such that the period $\pi_U(n)$ of $U$ modulo $n$ divides
-$n$ and $n \mid U_1 + \dots + U_n$, and say that a natural number $x$ has integral averages if
-$x \mid w_1 + \dots + w_x$ for every integer sequence $(w_k)_{k \ge 0}$ with
-$w_{k+2} = P w_{k+1} - Q w_k$ for all $k$. Let $m, n \in S'(U)$ and let $r$ be a natural number
-divisible by $m$. Then $m \mid U_1 + \dots + U_r$, $\operatorname{lcm}(m, n) \in S'(U)$, each of
-$m$, $n$ and $\operatorname{lcm}(m, n)$ has integral averages, and $m \mid w_1 + \dots + w_r$ for
-every integer sequence $(w_k)_{k \ge 0}$ with $w_{k+2} = P w_{k+1} - Q w_k$ for all $k$.
-
-Source: Michal Křížek and Lawrence Somer, *Period Lengths Modulo n and Average of Terms of
-Second Order Linear Recurrences*, INTEGERS 24 (2024), Article A36, Theorem 2.5
-(`integers-2024-A36-thm-2-5`). -/
-public theorem_wanted lcm_mem_lucasAverageSet (params : LucasSequenceParams) (m n r : ℕ)
-    (hm : m ∈ lucasAverageSet params) (hn : n ∈ lucasAverageSet params) (hmr : m ∣ r) :
-    (m : ℤ) ∣ ∑ i ∈ Finset.Icc 1 r, lucasU params i ∧
-    Nat.lcm m n ∈ lucasAverageSet params ∧
-    lucasAllAveragesIntegral params m ∧ lucasAllAveragesIntegral params n ∧
-    lucasAllAveragesIntegral params (Nat.lcm m n) ∧
-    ∀ w : ℕ → ℤ, (∀ k, w (k + 2) = params.p * w (k + 1) - params.q * w k) →
-      (m : ℤ) ∣ ∑ i ∈ Finset.Icc 1 r, w i
 
 /-- **Integral averages extend to least common multiples.** Let $U$ be the Lucas sequence with
 parameters $P$ and $Q \ne 0$, given by $U_0 = 0$, $U_1 = 1$ and $U_{k+2} = P U_{k+1} - Q U_k$, and

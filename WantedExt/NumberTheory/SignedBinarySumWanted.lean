@@ -15,19 +15,12 @@ public import Mathlib.NumberTheory.Padics.PadicVal.Basic
 public import MathlibExt.NumberTheory.SPerfect
 public import MathlibExt.NumberTheory.SignedBinarySum
 public import MathlibExt.NumberTheory.SignedBinarySumExistsFinsetIsSPerfectAndNotIsSPerfectOfIsPrimePow
+public import MathlibExt.NumberTheory.SPerfectZeroMulSucc
 
 namespace MetaMathlibExt
 
 @[expose] public section
 
-
-/-- If `n` is `{0, m}`-perfect with `m ≥ 1`, then so is `(m + 1) * n`.
-
-Source: Ross, *A Perfect Number Generalization and Some Euclid-Euler Type Results*, JIS 27 (2024),
-Article 24.7.5, Lemma 5 (`jis-2024-24.7.5-lem-5`). No sign hypothesis is
-needed: a `{0, m}`-perfect number satisfies `n - 1 ≥ 0`. -/
-public theorem_wanted isSPerfect_zero_mul_succ (m : ℕ) (hm : 1 ≤ m) (n : ℤ)
-    (h : IsSPerfect {0, (m : ℤ)} n) : IsSPerfect {0, (m : ℤ)} ((m + 1) * n)
 
 /-- There are infinitely many (positive) `{0, m}`-perfect numbers for every
 `m ≥ 1`.

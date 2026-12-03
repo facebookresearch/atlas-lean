@@ -13,6 +13,7 @@ $t-1$ rounds.
 ## Proof depends on
 
 - [Equality in law of the reward-stack and canonical bandit models](equality-in-law-of-the-reward-stack-and-canonical-bandit-models.md)
+- [Functions of the history in the reward-stack and canonical bandit models](canonical-bandit-model/functions-of-the-history-in-the-reward-stack-and-canonical-bandit-models.md)
 - [Regret decomposition for stochastic bandits](regret-decomposition-for-stochastic-bandits.md)
 
 ## Sources

@@ -28,7 +28,7 @@
 - [Graph of a dimension instance](graph-2-5.md)
 - [Neighboring grid points](grid-adj.md)
 - [The N × N grid graph](grid.md)
-- [Orders of interval dimension at most d](has-interval-dimension-at-most.md)
+- [Relations on n elements of interval dimension at most d](has-interval-dimension-at-most.md)
 - [Interior points of a bend path](interior-points.md)
 - [Interior of a rectangle](interior-region.md)
 - [INTERVAL NUMBER AT MOST t as a decision problem](interval-number-at-most-kdec.md)

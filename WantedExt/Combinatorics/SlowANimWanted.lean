@@ -20,6 +20,7 @@ public import MathlibExt.GameTheory.SlowANimReductionCap
 public import MathlibExt.GameTheory.SlowANimReductionOutcome
 public import MathlibExt.GameTheory.SlowANimThreeStacks
 public import MathlibExt.Combinatorics.SlowANimIsPPositionSetExtend
+public import MathlibExt.GameTheory.SlowANimFourStacks
 
 /-!
 # P-positions of Slow`A`-Nim
@@ -39,16 +40,6 @@ namespace MetaMathlibExt
 
 @[expose] public section
 
-/-- **P-positions of Slow $\{1,2\}$-Nim on four stacks.** In Slow $A$-Nim with $A = \{1, 2\}$
-on four stacks, let $p = (p_0, p_1, p_2, p_3)$ be a position with
-$p_0 \le p_1 \le p_2 \le p_3$. Then $p$ is a P-position if and only if either all four stack
-heights are even, or $p_0$ is even and $p_1$, $p_2$, $p_3$ are odd.
-
-Source: Matthieu Dufour and Silvia Heubach, *On the 𝒫-Positions of Some Infinite Families of
-Slow`A`-Nim*, INTEGERS 26 (2026), Article G3, Theorem 3. -/
-public theorem_wanted slowANim_one_two_four_isP_iff (p : Fin 4 → ℕ) (hp : Monotone p) :
-    SpragueGrundy.IsP (slowANimGame 4 {1, 2}) p ↔
-      (∀ i, Even (p i)) ∨ (Even (p 0) ∧ Odd (p 1) ∧ Odd (p 2) ∧ Odd (p 3))
 
 /-- **P-positions of Slow A-Nim with A = {1, 2} on five stacks.** Let $A = \{1, 2\}$ and let
 $p = (p_1, \dots, p_5)$ be a position of Slow$A$-Nim on five stacks in canonical form, that is,

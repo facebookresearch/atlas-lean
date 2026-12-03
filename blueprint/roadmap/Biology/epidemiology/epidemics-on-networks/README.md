@@ -12,3 +12,4 @@
 - [Adaptive and temporal networks](adaptive-and-temporal-networks/README.md)
 - [Real-time growth rate of network epidemics with general infectivity](real-time-growth-rate-of-network-epidemics-with-general-infectivity/README.md)
 - [Metapopulation and mobility models](metapopulation-and-mobility-models/README.md)
+- [Spreading processes on networks](spreading-processes-on-networks/README.md)

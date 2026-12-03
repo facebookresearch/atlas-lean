@@ -104,7 +104,10 @@ private theorem hasStrictDerivAt_lotkaSum (N : ℕ) (p m : ℕ → ℝ) (r : ℝ
   convert ((hasStrictDerivAt_discount x r).mul_const (survivorship p x)).mul_const (m x) using 1
   ring
 
-private theorem generationTime_pos (N : ℕ) (p m : ℕ → ℝ) (hp : ∀ i, 0 < p i)
+/-- **Positive generation time.** If every survival factor is positive, every fecundity is
+nonnegative, and some age in `1, …, N` has positive fecundity, then the generation time is
+positive at any real growth rate `r`. -/
+theorem generationTime_pos (N : ℕ) (p m : ℕ → ℝ) (hp : ∀ i, 0 < p i)
     (hm : ∀ x, 0 ≤ m x) (hrep : ∃ x ∈ Icc 1 N, 0 < m x) (r : ℝ) :
     0 < generationTime N p m r := by
   have hweight (x : ℕ) (hx : x ∈ Icc 1 N) :

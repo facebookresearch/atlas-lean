@@ -25,6 +25,13 @@ equal-length prefixes for consecutive alphabet sizes.
 The proof follows the simultaneous comparison of substitution lengths in Section 7 of
 Letouzey, Li, and Steiner, *Pointwise Order of Generalized Hofstadter Functions G, H,
 and Beyond*. Counting the blocks in each prefix then gives the order of the one counts.
+
+## References
+
+* Pierre Letouzey, Shuo Li, and Wolfgang Steiner, *Pointwise Order of Generalized Hofstadter
+  Functions G, H, and Beyond*, Journal of Integer Sequences 29 (2026), Article 26.3.3,
+  pp. 1–26, Section 1.2 and Theorem 7.2 (p. 19).
+  https://cs.uwaterloo.ca/journals/JIS/VOL29/Letouzey/letouzey3.pdf
 -/
 
 namespace MetaMathlibExt
@@ -786,8 +793,6 @@ private theorem endpoint {k : ℕ} (hk : 1 ≤ k) (m : ℕ) :
       simp [hofTauList, hofTau, ht] at hi he
       omega
 
-/-- Compare image lengths simultaneously. The shifted comparison at shorter prefixes
-controls the number of top letters, which in turn controls the one-step image length. -/
 private theorem compare_images {k : ℕ} (hk : 2 ≤ k) (n : ℕ) :
     imageLength (k + 1) 1 n ≤ imageLength k 1 n ∧
       ∀ j ≤ k, 0 < n → imageLength k j n < imageLength (k + 1) (j + 1) n := by
@@ -974,6 +979,26 @@ theorem hofL_iterate_succ_le {k : ℕ} (hk : 1 ≤ k) (j : ℕ) :
       _ = hofL 1 n := by
         simpa [imageLength, hofL, prefix_length] using (image_last (k := 1) le_rfl n).symm
   · exact (compare_images hk' n).1
+
+open hofCount_one_succ_le in
+/-- **Comparing consecutive Hofstadter image-length functions.** For `k ≥ 2` and every natural
+number `n`, $L_{k+1}(n) \le L_k(n)$. If also `n > 0` and `j ≤ k`, then
+$L_k^j(n) < L_{k+1}^{j+1}(n)$. These are the `k ≥ 2` cases of the first inequality of (7.2)
+and of (7.3) in Theorem 7.2 (p. 19) of Letouzey, Li, and Steiner. -/
+theorem hofstadter_image_length_succ_comparison {k : ℕ} (hk : 2 ≤ k) (n : ℕ) :
+    hofL (k + 1) n ≤ hofL k n ∧
+      ∀ j ≤ k, 0 < n → (hofL k)^[j] n < (hofL (k + 1))^[j + 1] n := by
+  have hlength (a j x : ℕ) : (hofL a)^[j] x = imageLength a j x := by
+    induction j generalizing x with
+    | zero => exact (prefix_length a x).symm
+    | succ j ih =>
+      calc
+        _ = imageLength a j (hofL a x) := by rw [Function.iterate_succ_apply, ih]
+        _ = _ := image_comp a j x
+  obtain ⟨h₁, hshift⟩ := compare_images hk n
+  refine ⟨h₁, fun j hj hn => ?_⟩
+  rw [hlength, hlength]
+  exact hshift j hj hn
 
 end
 
