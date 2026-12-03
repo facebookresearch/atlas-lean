@@ -11,11 +11,13 @@ $$
 
 In particular $\varprojlim^1_n B_n = 0$ for every inverse system of finite abelian groups.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [The first derived limit of a tower](first-derived-limit-of-a-tower.md), for $\varprojlim^1$
 
-## Proof depends on
+Proof prerequisites:
 
 - [The first derived limit of a tower](first-derived-limit-of-a-tower.md), for its description as the cokernel of
   $\mathrm{id} - d$, on which the proof works, starting from the case of surjective transition maps
