@@ -55,8 +55,8 @@ private abbrev I : CochainComplex C ℤ :=
     intro i
     by_cases hi : 0 < i ∧ i % 2 = 1
     · have hn : ¬ (0 < i + 1 ∧ (i + 1) % 2 = 1) := by omega
-      simp only [step, if_pos hi, if_neg hn, Category.comp_zero]
-    · simp only [step, if_neg hi, Category.zero_comp])
+      simp only [step, if_pos hi, if_neg hn, CategoryTheory.Limits.comp_zero]
+    · simp only [step, if_neg hi, CategoryTheory.Limits.zero_comp])
 
 private instance (i : ℤ) : Injective (I.X i) := by
   change Injective Q
@@ -70,9 +70,9 @@ private lemma upper : I.IsLE 0 := by
   have hf : S.f = step (i - 1) := by
     change I.d (i - 1) i = step (i - 1)
     have hp : (i - 1) + 1 = i := by omega
-    have hd : I.d (i - 1) ((i - 1) + 1) = step (i - 1) :=
-      CochainComplex.of_d (fun _ => Q) step (i - 1)
-    simpa only [hp] using hd
+    have he := congrArg
+      (fun j : ℤ => CochainComplex.of.d (fun _ => Q) step (i - 1) j) hp
+    exact he.symm.trans (CochainComplex.of_d (fun _ => Q) step (i - 1))
   have hg : S.g = step i := CochainComplex.of_d (fun _ => Q) step i
   by_cases hodd : 0 < i ∧ i % 2 = 1
   · have hp : ¬ (0 < i - 1 ∧ (i - 1) % 2 = 1) := by omega
@@ -146,9 +146,13 @@ private lemma rawClass_chart (i : ℤ) (hi : i ≤ 0) :
   have h := (zeroData i hi).π_comp_homologyIso_inv
   change (zeroData i hi).π ≫ (chart i hi).inv =
     (zeroData i hi).cyclesIso.inv ≫ I.homologyπ i at h
-  rw [rawClass, rawCycle_eq, ← h]
-  change (𝟙 (I.X i) ≫ (chart i hi).inv) ≫ (chart i hi).hom = 𝟙 (I.X i)
-  simp only [Category.id_comp, Iso.inv_hom_id]
+  have hcycle : rawClass i hi = (zeroData i hi).cyclesIso.inv ≫ I.homologyπ i :=
+    congrArg (fun f : I.X i ⟶ I.cycles i => f ≫ I.homologyπ i) (rawCycle_eq i hi)
+  have hc : (zeroData i hi).cyclesIso.inv ≫ I.homologyπ i =
+      𝟙 (I.X i) ≫ (chart i hi).inv := h.symm
+  have hraw : rawClass i hi = 𝟙 (I.X i) ≫ (chart i hi).inv := hcycle.trans hc
+  exact (congrArg (fun f : I.X i ⟶ I.homology i => f ≫ (chart i hi).hom) hraw).trans
+    (by simp only [Category.id_comp, Iso.inv_hom_id])
 
 private lemma rational_nonzero : ¬ IsZero Q := by
   intro hQ
