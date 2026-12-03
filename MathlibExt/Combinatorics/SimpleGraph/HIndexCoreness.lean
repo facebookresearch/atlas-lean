@@ -115,13 +115,19 @@ section Core
 
 /-- **k-core of a graph.** For a simple graph $G$ on a finite vertex type $V$ and $k \in \mathbb N$,
 the $k$-core of $G$ is the union of all vertex sets $S \subseteq V$ in which every vertex has at
-least $k$ neighbours in $S$, that is, degree at least $k$ in the induced subgraph $G[S]$. -/
+least $k$ neighbours in $S$, that is, degree at least $k$ in the induced subgraph $G[S]$.
+
+Source: L. Lü, T. Zhou, Q.-M. Zhang and H. E. Stanley, Nature Communications 7 (2016) 10168,
+the $k$-core decomposition. -/
 def kCore {V : Type*} [Finite V] (G : SimpleGraph V) (k : ℕ) : Set V :=
   ⋃₀ {S : Set V | ∀ v ∈ S, k ≤ (G.neighborSet v ∩ S).ncard}
 
 /-- **Coreness of a graph vertex.** For a simple graph $G$ on a finite vertex type, the coreness
 of a vertex $i$ is the supremum in $\mathbb N$ of the natural numbers $k$ such that $i$ lies in
-the $k$-core of $G$ (in $\mathbb N$, a set with no upper bound has supremum $0$). -/
+the $k$-core of $G$ (in $\mathbb N$, a set with no upper bound has supremum $0$).
+
+Source: L. Lü, T. Zhou, Q.-M. Zhang and H. E. Stanley, Nature Communications 7 (2016) 10168,
+the $k$-core decomposition. -/
 noncomputable def coreness {V : Type*} [Finite V] (G : SimpleGraph V) (i : V) : ℕ :=
   sSup {k | i ∈ G.kCore k}
 
@@ -129,7 +135,10 @@ noncomputable def coreness {V : Type*} [Finite V] (G : SimpleGraph V) (i : V) : 
 $k \in \mathbb N$, a pruning round at level $k$ deletes from a vertex set $S$ every vertex with at
 most $k$ neighbours in $S$. The shell index of a vertex $i$ is the least $k$ such that
 successive pruning rounds at level $k$, started from the whole vertex set, delete $i$ after
-finitely many rounds ($0$ if there is no such $k$). -/
+finitely many rounds ($0$ if there is no such $k$).
+
+Source: L. Lü, T. Zhou, Q.-M. Zhang and H. E. Stanley, Nature Communications 7 (2016) 10168,
+the $k$-core decomposition into shells. -/
 noncomputable def shellIndex {V : Type*} [Finite V] (G : SimpleGraph V) (i : V) : ℕ :=
   sInf {k | ∃ n, i ∉ (fun S : Set V => {v ∈ S | k < (G.neighborSet v ∩ S).ncard})^[n] Set.univ}
 
@@ -252,13 +261,6 @@ theorem iteratedHIndex_succ (n : ℕ) (i : V) :
     G.iteratedHIndex (n + 1) i = (G.neighborFinset i).hIndex fun j => (G.iteratedHIndex n j : ℝ) :=
   rfl
 
--- The H-index `h⁽¹⁾ᵢ` is the largest `h` such that `i` has at least `h` neighbours of degree at
--- least `h`.
-theorem le_iteratedHIndex_one_iff {h : ℕ} {i : V} :
-    h ≤ G.iteratedHIndex 1 i ↔ h ≤ #{j ∈ G.neighborFinset i | h ≤ G.degree j} := by
-  rw [iteratedHIndex_succ, le_hIndex_iff]
-  simp only [iteratedHIndex_zero, Nat.cast_le]
-
 theorem iteratedHIndex_succ_le (n : ℕ) (i : V) :
     G.iteratedHIndex (n + 1) i ≤ G.iteratedHIndex n i := by
   induction n generalizing i with
@@ -269,6 +271,13 @@ theorem antitone_iteratedHIndex (i : V) : Antitone (G.iteratedHIndex · i) :=
   antitone_nat_of_succ_le fun n => G.iteratedHIndex_succ_le n i
 
 variable {G}
+
+-- The H-index `h⁽¹⁾ᵢ` is the largest `h` such that `i` has at least `h` neighbours of degree at
+-- least `h`.
+theorem le_iteratedHIndex_one_iff {h : ℕ} {i : V} :
+    h ≤ G.iteratedHIndex 1 i ↔ h ≤ #{j ∈ G.neighborFinset i | h ≤ G.degree j} := by
+  rw [iteratedHIndex_succ, le_hIndex_iff]
+  simp only [iteratedHIndex_zero, Nat.cast_le]
 
 theorem le_degree_of_mem_kCore {k : ℕ} {v : V} (hv : v ∈ G.kCore k) : k ≤ G.degree v := by
   refine (le_ncard_neighborSet_inter_kCore hv).trans ((Set.ncard_le_ncard
