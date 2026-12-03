@@ -1,0 +1,33 @@
+{
+  "origin": "Original mathematical source bodies with preserved author attribution.",
+  "schema": "strict-kan-fibers-original-body-promotion/v1",
+  "sources": [
+    {
+      "adaptation": "Meta copyright header prepended; original author line and entire source body retained byte-for-byte.",
+      "original_author_line": "-- Author: @toskua, Avocado",
+      "original_body_bytes": 17202,
+      "original_body_sha256": "60ddadb8de5569b618727e9f65eb31759a434441493ef1a5de8d168c60599cd4",
+      "path": "MathlibExt/AlgebraicTopology/SimplicialSet/Fiber.lean",
+      "published_bytes": 17398,
+      "published_sha256": "2976ae5c8181fcda63c7c81a8e2827b24d95da0df02dd8254080ecdc00e295c9"
+    },
+    {
+      "adaptation": "Meta copyright header prepended; original author line and entire source body retained byte-for-byte.",
+      "original_author_line": "-- Author: @toskua, Avocado",
+      "original_body_bytes": 2670,
+      "original_body_sha256": "57c1830efa560833f1798307ff25eb2de54376688b5138354ca38a03746d775d",
+      "path": "MathlibExt/AlgebraicTopology/SimplicialSet/ModelCategory/Fiber.lean",
+      "published_bytes": 2866,
+      "published_sha256": "c2727fb2205cc10d39bb555fbe3e6753e70de151deed65639cafa0926868b8a9"
+    },
+    {
+      "adaptation": "Meta copyright header prepended; original author line and entire source body retained byte-for-byte.",
+      "original_author_line": "-- Author: @toskua, Codex",
+      "original_body_bytes": 2525,
+      "original_body_sha256": "1cb84231053c92efc01b5c62c75b6cae06389aa0d8c8752707dd130e34a8be38",
+      "path": "MathlibExtTest/AlgebraicTopology/SimplicialSet/StrictKanFibers.lean",
+      "published_bytes": 2721,
+      "published_sha256": "aec91a7276f8ca462b0374ed1cba52080d29445ac3913415d3d3407a9184f414"
+    }
+  ]
+}
