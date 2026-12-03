@@ -33,22 +33,20 @@ relaxation parameter mapped into the coefficient field.
 
 namespace Matrix
 
-/-- **Splitting iteration.** For a decomposition `A = M - N` of a square matrix
-with nonsingular `M`, the iteration for `A x = b` sends `x` to `M⁻¹ N x + M⁻¹ b`.
+/-- **Affine step from a pair of matrices.** For square matrices `M`, `N` over a field and
+vectors `b`, `x`, this is `M⁻¹ N x + M⁻¹ b`, that is `(M⁻¹ * N).mulVec x + (M⁻¹).mulVec b`.
+Nothing is assumed about `M` or `N`: `M⁻¹` is Mathlib's matrix inverse, which is `0` when `M`
+is not invertible, and then the step sends every `x` to `0`.
 
-The iteration matrix is `M⁻¹ * N = 1 - M⁻¹ * A`. A fixed point solves the
-preconditioned equation `M⁻¹ A x = M⁻¹ b`, equivalently `A x = b`. If the iterates
-converge, their limit is a fixed point; nonsingularity of `M` does not by itself
-imply convergence.
+If `M` is invertible and `A = M - N`, a fixed point of this step solves `A x = b`.
 
-For `A = D - E - F`, where `D` is the diagonal of `A` and `-E`, `-F` are its strictly
-lower and upper parts, the Jacobi, Gauss–Seidel and SOR steps choose `M = D`,
-`M = D - E` and `M = D / ω - E`, respectively, with `N = M - A`. These splittings
-are nonsingular when every diagonal entry is nonzero and, for SOR, the real
-relaxation parameter `ω` is nonzero.
+For `A = D - E - F`, where `D` is the diagonal of `A` and `-E`, `-F` are its strictly lower
+and upper parts, the Jacobi, Gauss–Seidel and SOR steps are this step with `N = M - A` and
+`M = D`, `M = D - E` and `M = D / ω - E`, respectively. Each such `M` is invertible when every
+diagonal entry of `A` is nonzero and, for SOR, the real relaxation parameter `ω` is nonzero.
 
-See Y. Saad, *Iterative Methods for Sparse Linear Systems*, 2nd ed., §§4.1.2 and 4.2,
-and J. W. Demmel, Math 221, Fall 2024, Lecture 12, *Splitting Methods*. -/
+See Y. Saad, *Iterative Methods for Sparse Linear Systems*, 2nd ed., §§4.1.2 and 4.2, and
+J. W. Demmel, Math 221, Fall 2024, Lecture 12, *Splitting Methods*. -/
 noncomputable def splittingStep {ι 𝕜 : Type*} [Fintype ι] [DecidableEq ι] [Field 𝕜]
     (M N : Matrix ι ι 𝕜) (b x : ι → 𝕜) : ι → 𝕜 :=
   (M⁻¹ * N).mulVec x + (M⁻¹).mulVec b

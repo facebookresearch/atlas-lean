@@ -1,15 +1,15 @@
 # Exact identities for the case-only odds ratio without gene–environment independence
 
-Let $G$ and $E$ be binary exposures and $D$ a binary disease, and arrange a cohort as in a $2 \times 2 \times 2$ table with cases $a, c, e, g$ and non-cases $b, d, f, h$ in the cells $(G, E) = (0,0), (1,0), (0,1), (1,1)$, all positive. Let $S_{RR} = \mathrm{RR}_{ge}/(\mathrm{RR}_g \mathrm{RR}_e)$ be the [risk-ratio interaction](../../../not-yet-classified/case-only-interaction/risk-ratio-interaction.md) and $S_{OR} = \mathrm{OR}_{ge}/(\mathrm{OR}_g \mathrm{OR}_e)$ the [odds-ratio interaction](../../../not-yet-classified/case-only-interaction/odds-ratio-interaction.md), and write the cell risks as $r_{00} = a/(a+b)$, $r_{10} = c/(c+d)$, $r_{01} = e/(e+f)$ and $r_{11} = g/(g+h)$. With no independence assumption,
+Let $G$ and $E$ be binary exposures and $D$ a binary disease, and arrange a cohort as in a $2 \times 2 \times 2$ table with cases $a, c, e, g$ and non-cases $b, d, f, h$ in the cells $(G, E) = (0,0), (1,0), (0,1), (1,1)$, all positive. Let $S_{RR} = \mathrm{RR}_{ge}/(\mathrm{RR}_g \mathrm{RR}_e)$ be the [risk-ratio interaction](case-only-interaction/risk-ratio-interaction.md) and $S_{OR} = \mathrm{OR}_{ge}/(\mathrm{OR}_g \mathrm{OR}_e)$ the [odds-ratio interaction](case-only-interaction/odds-ratio-interaction.md), and write the cell risks as $r_{00} = a/(a+b)$, $r_{10} = c/(c+d)$, $r_{01} = e/(e+f)$ and $r_{11} = g/(g+h)$. With no independence assumption,
 
 $$\frac{a g}{c e} = S_{RR} \cdot \frac{(g+h)(a+b)}{(c+d)(e+f)}, \qquad S_{OR} = S_{RR}\,\frac{(1 - r_{10})(1 - r_{01})}{(1 - r_{11})(1 - r_{00})}.$$
 
-The first identity says that the case-only odds ratio equals the risk-ratio interaction times the population odds ratio of $G$ and $E$, so a $G$–$E$ association in the population can make the case-only design wrongly indicate a multiplicative interaction (VanderWeele, Hernández-Díaz and Hernán 2010). The second identity, relating $S_{OR}$ to $S_{RR}$, is this page's own derivation, not stated in the cited sources. Under population independence it reduces to the [case-only odds ratio under population independence](../../../not-yet-classified/case-only-interaction/risk-ratio-interaction-eq-case-only.md), and the rare-disease agreement of $S_{OR}$ with $S_{RR}$ is the [rare-disease limit](../../../not-yet-classified/case-only-interaction/tendsto-odds-ratio-interaction-rare.md); neither is restated here.
+The first identity says that the case-only odds ratio equals the risk-ratio interaction times the population odds ratio of $G$ and $E$, so a $G$–$E$ association in the population can make the case-only design wrongly indicate a multiplicative interaction (VanderWeele, Hernández-Díaz and Hernán 2010). The second identity, relating $S_{OR}$ to $S_{RR}$, is this page's own derivation, not stated in the cited sources. Under population independence it reduces to the [case-only odds ratio under population independence](case-only-interaction/risk-ratio-interaction-eq-case-only.md), and the rare-disease agreement of $S_{OR}$ with $S_{RR}$ is the [rare-disease limit](case-only-interaction/tendsto-odds-ratio-interaction-rare.md); neither is restated here.
 
 ## Depends on
 
-- [Risk-ratio interaction](../../../not-yet-classified/case-only-interaction/risk-ratio-interaction.md)
-- [Odds-ratio interaction](../../../not-yet-classified/case-only-interaction/odds-ratio-interaction.md)
+- [Risk-ratio interaction](case-only-interaction/risk-ratio-interaction.md)
+- [Odds-ratio interaction](case-only-interaction/odds-ratio-interaction.md)
 
 ## Expansion
 
