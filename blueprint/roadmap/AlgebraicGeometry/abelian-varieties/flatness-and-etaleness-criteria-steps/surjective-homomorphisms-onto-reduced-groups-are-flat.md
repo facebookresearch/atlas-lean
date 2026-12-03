@@ -34,5 +34,6 @@ flat everywhere.
   $\Leftrightarrow$ $f$ is surjective"), and its proof, p. 87 ("by generic flatness and
   transitivity $f$ is fppf if it is surjective"); Proposition 2.3.15 and its proof, p. 16, which
   uses it on the fibres.
-- The Stacks project, <https://stacks.math.columbia.edu>: Morphisms of Schemes, Proposition 29.28.1
-  (Tag 052A), generic flatness.
+- The Stacks project, <https://stacks.math.columbia.edu>, version of 14 July 2026 (commit
+  [`4ac4815`](https://github.com/stacks/stacks-project/commit/4ac4815d5a00dc2eacab7824cf4e4baafe2773ac)):
+  Morphisms of Schemes, Proposition 29.28.1 (Tag 052A), generic flatness.

@@ -15,8 +15,9 @@ cotangent spaces induced by the local ring map $\mathcal{O}_{H,e} \to \mathcal{O
 
 ## Sources
 
-- The Stacks project, <https://stacks.math.columbia.edu>: Varieties, Section 33.16 (Tag 0B28),
-  tangent spaces through dual numbers.
+- The Stacks project, <https://stacks.math.columbia.edu>, version of 14 July 2026 (commit
+  [`4ac4815`](https://github.com/stacks/stacks-project/commit/4ac4815d5a00dc2eacab7824cf4e4baafe2773ac)):
+  Varieties, Section 33.16 (Tag 0B28), tangent spaces through dual numbers.
 - J. S. Milne, *Abelian Varieties*, course notes, version 2.0 (16 March 2008),
   <https://www.jmilne.org/math/CourseNotes/AV.pdf>: the proof of Theorem I.7.2, p. 33 (the
   differential $(d\alpha)_0 \colon \operatorname{Tgt}_0(A) \to \operatorname{Tgt}_0(B)$).

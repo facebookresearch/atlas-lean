@@ -46,5 +46,6 @@ and its proof (p. 87) argues "by generic flatness and transitivity", not by tran
   2023), <https://www.math.u-bordeaux.fr/~damienrobert/pro/publications/books/avtheory.pdf>:
   Proposition B.1.4, third item, p. 86, and its proof, p. 87 ("by generic flatness and
   transitivity").
-- The Stacks project, <https://stacks.math.columbia.edu>: Groupoid Schemes, Lemma 39.6.2
-  (Tag 047H), for the translations of a group scheme.
+- The Stacks project, <https://stacks.math.columbia.edu>, version of 14 July 2026 (commit
+  [`4ac4815`](https://github.com/stacks/stacks-project/commit/4ac4815d5a00dc2eacab7824cf4e4baafe2773ac)):
+  Groupoid Schemes, Lemma 39.6.2 (Tag 047H), for the translations of a group scheme.
