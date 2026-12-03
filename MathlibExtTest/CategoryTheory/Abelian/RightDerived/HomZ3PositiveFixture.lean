@@ -20,7 +20,7 @@ import Mathlib.Tactic
 # A nonzero connecting class for Hom from the module of order three
 
 The short exact row `ℤ --3→ ℤ → ℤ/3` supplies the connecting image of the quotient identity
-for `Hom_ℤ(ℤ/3,-)`. There are no maps from `ℤ/3` to `ℤ`, so exactness makes this boundary
+for `Hom_ℤ(ℤ/3,-)`. There are no nonzero maps from `ℤ/3` to `ℤ`, so exactness makes this boundary
 injective. Its image is nonzero and killed by three, and multiplication by two changes it.
 The native derived-Coyoneda comparison identifies it with a nonzero class in `Ext¹(ℤ/3,ℤ)`.
 -/

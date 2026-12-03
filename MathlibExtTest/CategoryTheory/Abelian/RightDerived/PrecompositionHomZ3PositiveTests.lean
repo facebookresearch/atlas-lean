@@ -197,6 +197,20 @@ private theorem two_routes :
   rw [source_twice_positive, map_nsmul, comparison_boundary,
     target_twice_zero, map_nsmul]
 
+private theorem target_twice_positive :
+    (NatTrans.rightDerived targetTwice 1).app liftedZ (targetBoundary targetIdentity) =
+      targetBoundary ((NatTrans.rightDerived targetTwice 0).app liftedQ targetIdentity) := by
+  have h := ConcreteCategory.congr_hom
+    (canonicalConnecting_naturality_functor targetTwice 0
+      ⟨mappedRow, mapped_shortExact⟩) targetIdentity
+  exact h
+
+private theorem precomp_coefficient_positive :
+    comparisonOne ((NatTrans.rightDerived sourceTwice 1).app Z sourceClass) =
+      (NatTrans.rightDerived targetTwice 1).app liftedZ (comparisonOne sourceClass) := by
+  rw [comparison_boundary]
+  exact two_routes.trans target_twice_positive.symm
+
 private theorem transported_twice_ne_self :
     comparisonOne ((NatTrans.rightDerived sourceTwice 1).app Z sourceClass) ≠
       comparisonOne sourceClass := by
@@ -212,9 +226,12 @@ example :
     comparisonOne sourceClass = targetBoundary targetIdentity ∧
     comparisonOne ((NatTrans.rightDerived sourceTwice 1).app Z sourceClass) =
       targetBoundary ((NatTrans.rightDerived targetTwice 0).app liftedQ targetIdentity) ∧
+    comparisonOne ((NatTrans.rightDerived sourceTwice 1).app Z sourceClass) =
+      (NatTrans.rightDerived targetTwice 1).app liftedZ (comparisonOne sourceClass) ∧
     comparisonOne ((NatTrans.rightDerived sourceTwice 1).app Z sourceClass) ≠
       comparisonOne sourceClass :=
   ⟨mapped_shortExact, sourceClass_ne_zero, sourceClass_three, target_boundary_ne_zero,
-    comparison_boundary, two_routes, transported_twice_ne_self⟩
+    comparison_boundary, two_routes, precomp_coefficient_positive,
+    transported_twice_ne_self⟩
 
 end PrecompositionHomZ3PositiveTests
