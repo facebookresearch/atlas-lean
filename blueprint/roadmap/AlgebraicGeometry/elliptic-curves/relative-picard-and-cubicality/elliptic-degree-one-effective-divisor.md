@@ -1,17 +1,10 @@
 # A relative degree-one line determines one section
 
-For a relative degree-one line L on C/S, the evaluation of π^*π_*L→L cuts out a relative
-effective Cartier divisor of degree one. This divisor is finite flat of rank one over S,
-hence is the image of a unique section x:S→C.
+For a relative degree-one line L on C/S, the evaluation of π^*π_*L→L cuts out a relative effective Cartier divisor of degree one. This divisor is finite flat of rank one over S, hence is the image of a unique section x:S→C.
 
 ## Proof sketch
 
-On each geometric genus-one fiber a nonzero degree-one section has exactly one zero. The
-evaluation therefore cuts a fiberwise Cartier divisor. Its locally principal equation
-and flatness of C/S give a relative effective Cartier divisor. Properness and finite
-fibers make it finite; the constant fiber length one and flat Cartier property make it
-finite flat rank one. Such a finite algebra is O_S via its unit, yielding the unique
-section.
+On each geometric genus-one fiber a nonzero degree-one section has exactly one zero. The evaluation therefore cuts a fiberwise Cartier divisor. Its locally principal equation and flatness of C/S give a relative effective Cartier divisor. Properness and finite fibers make it finite; the constant fiber length one and flat Cartier property make it finite flat rank one. Such a finite algebra is O_S via its unit, yielding the unique section.
 
 ## Depends on
 
@@ -23,5 +16,5 @@ section.
 
 ## Sources
 
-- The Stacks Project Authors, commit a04446e57ec1fbc252a871afcec7752fb2807b14 — [checked edition](https://stacks.math.columbia.edu/tag/062Y), Lemma31.19.9, locally principal fiberwise Cartier criterion; compared with the pinned TeX at a04446e57ec1fbc252a871afcec7752fb2807b14.
-- The Stacks Project Authors, commit a04446e57ec1fbc252a871afcec7752fb2807b14 — [checked edition](https://stacks.math.columbia.edu/tag/0AYQ), Lemma33.44.9 and33.44.12, zero divisor degree; compared with the pinned TeX at a04446e57ec1fbc252a871afcec7752fb2807b14.
+- The Stacks Project Authors, commit a04446e57ec1fbc252a871afcec7752fb2807b14 — [source edition](https://stacks.math.columbia.edu/tag/062Y), Lemma31.19.9, locally principal fiberwise Cartier criterion; compared with the pinned TeX at a04446e57ec1fbc252a871afcec7752fb2807b14.
+- The Stacks Project Authors, commit a04446e57ec1fbc252a871afcec7752fb2807b14 — [source edition](https://stacks.math.columbia.edu/tag/0AYQ), Lemma33.44.9 and33.44.12, zero divisor degree; compared with the pinned TeX at a04446e57ec1fbc252a871afcec7752fb2807b14.

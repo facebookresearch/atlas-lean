@@ -29,3 +29,5 @@ Monoidal categories equip a category with a tensor product and unit object, with
 - [Infinity operads](infinity-operads/README.md)
 
 - [Higher centres](higher-centres/README.md)
+
+- [Derived morita theory](derived-morita-theory/README.md)

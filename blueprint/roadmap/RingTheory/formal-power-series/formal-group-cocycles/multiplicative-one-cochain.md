@@ -1,10 +1,9 @@
 # Normalized multiplicative formal one-cochains
 
-C¹(Ĝ_a,G_m)(A) is the group1+xA[[x]] under multiplication. Its coboundary is
-δ×f(x,y)=f(x)f(y)/f(x+y), a normalized symmetric two-cocycle.
+C¹(Ĝ_a,G_m)(A) is the group1+xA[[x]] under multiplication. Its coboundary is δ×f(x,y)=f(x)f(y)/f(x+y), a normalized symmetric two-cocycle.
 
 ## Depends on
 
 ## Sources
 
-- M. Ando, M. J. Hopkins and N. P. Strickland, Elliptic spectra, the Witten genus and the theorem of the cube, Inventiones Mathematicae 146 (2001), 595–687 — [checked edition](https://doi.org/10.1007/s002220100175), §§2.2/3.9; Proposition3.42 modelsC¹ by normalized exponential coordinates.
+- M. Ando, M. J. Hopkins and N. P. Strickland, Elliptic spectra, the Witten genus and the theorem of the cube, Inventiones Mathematicae 146 (2001), 595–687 — [source edition](https://doi.org/10.1007/s002220100175), §§2.2/3.9; Proposition3.42 modelsC¹ by normalized exponential coordinates.

@@ -41,3 +41,6 @@ uniform bound of Dimitrov, Gao and Habegger on the rational points of curves of 
 - [Differential algebraic k theory](differential-algebraic-k-theory/README.md)
 - [Formal geometry](formal-geometry/README.md)
 - [Prismatic and syntomic cohomology](prismatic-and-syntomic-cohomology/README.md)
+
+- [Algebraic k theory](algebraic-k-theory/README.md)
+- [Formal spectral geometry](formal-spectral-geometry/README.md)

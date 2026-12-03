@@ -1,17 +1,13 @@
 # A finite Hopf inclusion has a one-generator normal refinement
 
-An inclusion B⊂C of finite connected graded cocommutative Hopf algebras admits a finite
-refinement by normal inclusions whose quotients are exterior algebras on an odd
-generator or truncated polynomial algebras k[x]/x^p on an even generator.
+An inclusion B⊂C of finite connected graded cocommutative Hopf algebras admits a finite refinement by normal inclusions whose quotients are exterior algebras on an odd generator or truncated polynomial algebras k[x]/x^p on an even generator.
 
 ## Proof sketch
 
-For a proper inclusion, the dual map has a nonzero primitive in its kernel. Its
-associated derivation gives a quotient map by the finite Taylor formula. Take its kernel
-and induct on the quotient dimension.
+For a proper inclusion, the dual map has a nonzero primitive in its kernel. Its associated derivation gives a quotient map by the finite Taylor formula. Take its kernel and induct on the quotient dimension.
 
 ## Depends on
 
 ## Sources
 
-- M. J. Hopkins and J. H. Smith, Nilpotence and Stable Homotopy Theory II, Annals of Mathematics 148 (1998), 1–49 — [checked edition](https://doi.org/10.2307/120991), LemmaA.15 and its primitive-derivation proof, p.47.
+- M. J. Hopkins and J. H. Smith, Nilpotence and Stable Homotopy Theory II, Annals of Mathematics 148 (1998), 1–49 — [source edition](https://doi.org/10.2307/120991), LemmaA.15 and its primitive-derivation proof, p.47.

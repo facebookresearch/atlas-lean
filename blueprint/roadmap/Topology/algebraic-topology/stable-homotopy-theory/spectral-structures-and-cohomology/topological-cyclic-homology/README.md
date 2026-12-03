@@ -9,3 +9,8 @@ The statements below develop topological cyclic homology.
 - [THH of a small stable infinity-category](stable-category-topological-hochschild-homology.md)
 - [The topological Dennis trace](topological-dennis-trace.md)
 - [Topological Hochschild homology by cyclic bar construction](topological-hochschild-homology.md)
+
+## Further constructions and comparisons
+
+- [Cyclic assembly](cyclic-assembly/README.md)
+- [The circle copower mapping property of THH](circle-copower-thh-mapping-property.md)

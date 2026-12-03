@@ -28,3 +28,7 @@ Local rings and their residue fields, Krull dimension, adic completion, regular 
 - [Graduate commutative algebra](graduate-commutative-algebra/README.md)
 - [Adic completion: scalars, inverse limits and localization](adic-completion-scalars-inverse-limits-and-local/README.md)
 - [Units, residues, dimension and depth of local rings](units-residues-dimension-and-depth-of-local-ring/README.md)
+
+## Further constructions and comparisons
+
+- [Henselization](henselization/README.md)

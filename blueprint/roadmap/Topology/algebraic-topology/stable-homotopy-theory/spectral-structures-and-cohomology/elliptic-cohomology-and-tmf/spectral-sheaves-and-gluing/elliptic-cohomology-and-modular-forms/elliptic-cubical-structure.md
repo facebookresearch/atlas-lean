@@ -1,16 +1,10 @@
 # Canonical cubical structure of an elliptic curve
 
-For a nonsingular elliptic curve C/S, the identity ideal \(\mathcal I_C(0)=\mathcal
-O_C(-\{0\})\) has a unique cubical structure, compatible with base change and
-isomorphisms.
+For a nonsingular elliptic curve C/S, the identity ideal \(\mathcal I_C(0)=\mathcal O_C(-\{0\})\) has a unique cubical structure, compatible with base change and isomorphisms.
 
 ## Proof sketch
 
-The relative Abel map gives the normalized global trivialization of Θ³I. Symmetry and
-the cubical cocycle pull it to two trivializations of the same line on C³ and C⁴. Their
-quotient is a base unit and its identity restriction is1, so the two sides agree. The
-same uniqueness proves compatibility with every base change and every elliptic
-isomorphism.
+The relative Abel map gives the normalized global trivialization of Θ³I. Symmetry and the cubical cocycle pull it to two trivializations of the same line on C³ and C⁴. Their quotient is a base unit and its identity restriction is1, so the two sides agree. The same uniqueness proves compatibility with every base change and every elliptic isomorphism.
 
 ## Depends on
 
@@ -25,4 +19,4 @@ isomorphism.
 
 ## Sources
 
-- M. Ando, M. J. Hopkins and N. P. Strickland, Elliptic spectra, the Witten genus and the theorem of the cube, Inventiones Mathematicae 146 (2001), 595–687 — [checked edition](https://doi.org/10.1007/s002220100175), Theorem 2.55 and its proof, p. 620.
+- M. Ando, M. J. Hopkins and N. P. Strickland, Elliptic spectra, the Witten genus and the theorem of the cube, Inventiones Mathematicae 146 (2001), 595–687 — [source edition](https://doi.org/10.1007/s002220100175), Theorem 2.55 and its proof, p. 620.
