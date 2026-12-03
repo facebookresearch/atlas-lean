@@ -1,0 +1,24 @@
+# Relative entropy under subexponential postselection
+
+Letρ be a finite-dimensional density matrix andσ≥0 withsuppρ⊆suppσ. LetW_n beCPTNI maps
+on the nth tensor power andassume liminf_n e^{ξn}TrW_n(ρ^⊗n)>0 for everyξ>0. Then
+limsup_n n^{-1}D_N(W_n(ρ^⊗n)||W_n(σ^⊗n))≤D(ρ||σ).
+
+## Proof sketch
+
+Use the source’s exponentially accurate operator-dominated approximants toρ^⊗n, applyW_n
+to their order inequality, and normalize by the subexponential success probability. The
+operator-domination relative-entropy bound yields the limit.
+
+## Depends on
+
+- [Relative entropy with a nonnormalized positive reference](normalized-positive-relative-entropy.md)
+- [Quantum channel](../../quantum-operations/quantum-channel.md)
+
+## Expansion
+
+- Fawzi–RennerLemmas2.1–2.2: asymptotic operator domination, not yet separate candidate pages
+
+## Sources
+
+- Omar Fawzi and Renato Renner, Quantum conditional mutual information and approximate Markov chains, Communications in Mathematical Physics340 (2015), 575–611 — [checked edition](https://doi.org/10.1007/s00220-015-2466-x), Lemma2.3 and its proof viaLemmas2.1–2.2, equations32–40.

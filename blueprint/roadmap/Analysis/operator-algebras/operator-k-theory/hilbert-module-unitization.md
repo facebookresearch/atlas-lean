@@ -1,50 +1,23 @@
 # A Hilbert module over the unitized coefficient algebra
 
-Let $B$ be a possibly nonunital complex C-star algebra and $E$ a complete
-right Hilbert $B$-module. The coefficient inner product is conjugate-linear
-in the first variable and linear in the second; $E$ has its given norm
-$\|x\|^2=\|\langle x,x\rangle_B\|$.
+For a possibly nonunital complex C*-algebra B and a complete norm-compatible right Hilbert B-module E, the original carrier becomes a complete unital Hilbert B+-module by x*(lambda,b)=lambda*x+x*b and ⟨x,y⟩_(B+)=iota_B(⟨x,y⟩_B). Its original norm and topology are retained, the original B action is recovered on (0,b), and the closed B-span is still E. No sigma-unitality, fullness or nonzero-space assumption is required.
 
-Write $B^+=\mathbb C\oplus B$ for its unitization and
-$\iota_B(b)=(0,b)$. Regard the same carrier $E$ as a unital right
-$B^+$-module by
+## Proof sketch
 
-$$
- x\cdot(\lambda,b)=\lambda x+xb.
-$$
-
-Give it the $B^+$-valued pairing
-
-$$
- \langle x,y\rangle_{B^+}=\iota_B(\langle x,y\rangle_B).
-$$
-
-These operations form a complete right Hilbert $B^+$-module with the same
-norm and topology. In particular, $x\cdot(1,0)=x$, the original action
-is recovered on $(0,b)$, and
-$\|\langle x,x\rangle_{B^+}\|=\|\langle x,x\rangle_B\|=\|x\|^2$.
-No sigma-unitality, fullness, nonzero module or nonzero algebra assumption
-is imposed. The original closed $B$-span remains $\overline{EB}=E$.
+Expand ((x*(lambda,b))*(mu,c))=lambda*mu*x+mu*(x*b)+lambda*(x*c)+x*(bc), which equals the action of (lambda,b)(mu,c). The unit (1,0) acts identically. Additivity and complex linearity of the pairing are inherited; ⟨x,y*(lambda,b)⟩ maps to lambda*iota(⟨x,y⟩)+iota(⟨x,y⟩)*iota(b), the required B+-linearity. Star symmetry is preserved by iota. Since iota is a star homomorphism of C*-algebras it preserves positivity (apply it to a positive square-root factor), and its injectivity preserves positive definiteness. The separate norm_inr comparison gives ||⟨x,x⟩_(B+)||=||⟨x,x⟩_B||=||x||², so the specified norm, topology and completeness are unchanged. Right module factorization gives x=y*b for every x and hence the original closed EB-span remains E.
 
 ## Depends on
 
-- [Norm-compatible right C-star modules](../gns-construction/hilbert-cstar-modules-and-weights/norm-compatible-right-cstar-modules.md).
-- [Coefficient inclusion into a unitization](unitization-coefficient-inclusion.md).
+- [C-star modules with a specified norm](../gns-construction/hilbert-cstar-modules-and-weights/norm-compatible-right-cstar-modules.md)
+- [Coefficient inclusion into a unitization](unitization-coefficient-inclusion.md)
 
 ## Proof depends on
 
-- [Preservation of the coefficient norm](unitization-coefficient-norm.md).
-- [Right module factorization](../../not-yet-classified/factorization/exists-right-factor.md).
-
-## Expansion
-
-Use the displayed action and pairing on the original carrier. Verify the
-right-module and pairing laws with the unitization product, star and scalar
-operations, and prove positivity by applying the coefficient inclusion to
-$\langle x,x\rangle_B$. Preserve the given norm through the separate
-coefficient-norm lemma. This is the input for the unitization reduction in
-stabilization; it does not assert the absorption unitary.
+- [The unitization preserves the coefficient norm](unitization-coefficient-norm.md)
+- [Exists right factor](../../not-yet-classified/factorization/exists-right-factor.md)
 
 ## Sources
+
+- Bruce Blackadar, K-Theory for Operator Algebras, second edition, MSRI Publications 5, Cambridge University Press, 1998; slightly corrected author copy — [source edition](https://bruceblackadar.com/Mathematics/book6.pdf), Theorem13.6.2, opening unitization reduction and EB=E passage, printed p.112; §13.1 Hilbert-module axioms.
 
 - Bruce Blackadar, *K-Theory for Operator Algebras*, second edition, Cambridge University Press, 1998, Theorem 13.6.2 and the opening unitization reduction in its proof.

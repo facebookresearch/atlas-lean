@@ -23,3 +23,12 @@ Topological and smooth manifolds in low and high dimensions: surfaces, 3- and 4-
 - [Closed manifold, not required to be connected](closed-topological-manifold.md)
 - [Configurations of points on manifolds](configurations-of-points-on-manifolds/README.md)
 - [Undecidable problems in manifold topology](undecidable-problems-in-manifold-topology/README.md)
+
+## Further constructions and comparisons
+
+- [H cobordism](h-cobordism/README.md)
+- [Manifold moduli](manifold-moduli/README.md)
+
+## Chapters and statements
+
+- [Manifold homology and bordism](manifold-homology-and-bordism/README.md)

@@ -23,3 +23,9 @@ Homological algebra studies abelian categories through projective resolutions an
 - [The left-coefficient action term in the exterior boundary](the-left-coefficient-action-term-in-the-exterior/README.md)
 
 - [Homological algebra: a graduate reading guide](curriculum/README.md)
+
+## Further constructions and comparisons
+
+- [Tensor triangulated categories](tensor-triangulated-categories/README.md)
+
+- [Unbounded injective complexes](unbounded-injective-complexes/README.md)

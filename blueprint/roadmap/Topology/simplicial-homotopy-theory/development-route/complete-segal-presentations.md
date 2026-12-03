@@ -5,7 +5,9 @@ Let sS = Fun(Δᵒᵖ,SSet), where SSet has the Kan–Quillen model structure. A
 ## Depends on
 
 - [Simplicial categories and coherent nerve presentations](simplicial-category-presentations.md)
-- [Quasicategory cores, equivalences and lifting](quasicategory-core-equivalences.md)
+- [The maximal core of a quasi-category is Kan](../quasi-category-foundations/mapping-spaces-and-cores/quasi-category-core-is-kan.md)
+- [Categorical equivalences preserve maximal Kan cores](../quasi-category-foundations/mapping-spaces-and-cores/categorical-equivalence-core-invariance.md)
+- [Natural equivalences are detected pointwise](../quasi-category-foundations/quasi-categories-and-functors/pointwise-functor-equivalence.md)
 
 ## Expansion
 

@@ -63,3 +63,7 @@ Convex functions and sets in analysis and optimization: first-order and second-o
 ## Data returned by random reshuffling
 
 - [Random reshuffling output data](random-reshuffling-data.md)
+
+## Further constructions and comparisons
+
+- [Monotone and direct methods](monotone-and-direct-methods/README.md)

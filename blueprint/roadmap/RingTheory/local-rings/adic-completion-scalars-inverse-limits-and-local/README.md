@@ -12,3 +12,7 @@
 - [Levelwise comparisons commute with transition maps](transition-map-level-restrict-scalars-eq.md)
 - [Adic completion under restriction of scalars](restrict-scalars-equiv.md)
 - [Restriction-of-scalars comparison on images of elements](restrict-scalars-equiv-of.md)
+
+## Further constructions and comparisons
+
+- [Regular-element completion and localization form a pullback](regular-completion-localization-pullback.md)

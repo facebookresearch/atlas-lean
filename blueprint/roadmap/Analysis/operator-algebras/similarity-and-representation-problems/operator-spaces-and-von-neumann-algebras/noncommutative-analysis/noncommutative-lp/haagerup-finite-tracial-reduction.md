@@ -1,0 +1,26 @@
+# Reduction to finite tracial Lp spaces
+
+For a sigma-finite von Neumann algebraM and0<p<∞, there is a(quasi-)Banach spaceX_p with
+increasing isometric copies offinite-tracialL_p(R_n,τ_n) whose union is
+dense,containingL_p(M) isometrically. For1≤p<∞ the copy ofL_p(M) and each finite-tracial
+copy are1-complemented inX_p.
+
+## Proof sketch
+
+Use the dyadic crossed-product reduction and its finite centralizer algebras/normal
+conditional expectations. TheL_p embeddings are theHaagerup/tracial identifications; the
+restricted original state is not asserted to equalτ_n.
+
+## Depends on
+
+- [Haagerup Lp spaces](haagerup-lp-space.md)
+- [Weight independence of Haagerup Lp](haagerup-weight-independence.md)
+- [Haagerup and tracial Lp agree](haagerup-tracial-comparison.md)
+
+## Proof depends on
+
+- [State-preserving conditional expectations and modular invariance](../../modular-theory/tomita-modular-operators/crossed-products-and-connes-invariants/state-preserving-conditional-expectation.md)
+
+## Sources
+
+- Uffe Haagerup, Marius Junge and Quanhua Xu, A reduction method for noncommutative Lp-spaces and applications, Transactions of the American Mathematical Society362 (2010), 2125–2165 — [checked edition](https://arxiv.org/abs/0806.3635), Theorem2.1 with its proof andTheorem3.1, pp.6–12.

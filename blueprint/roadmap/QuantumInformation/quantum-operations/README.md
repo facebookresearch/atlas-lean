@@ -33,3 +33,13 @@ Quantum operations and channels covers the physically allowed transformations of
 - [POVMs, Naimark Dilation and Measurement Readout](povms-and-measurement-readout/README.md)
 - [Tensor-stable positive maps](tensor-stable-positive-maps/README.md)
 - [Digitized quantum control](digitized-quantum-control/README.md)
+
+## Further constructions and comparisons
+
+- [Channel norms](channel-norms/README.md)
+- [Stinespring continuity](stinespring-continuity/README.md)
+- [Complementary channels](complementary-channel.md)
+- [The qubit dense-coding identity](qubit-superdense-coding.md)
+- [The qubit teleportation identity](qubit-teleportation.md)
+
+- [Channel representations](channel-representations/README.md)

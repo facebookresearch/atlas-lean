@@ -9,7 +9,9 @@ then $A$ is the generator of a strongly continuous semigroup of contractions on 
 ## Depends on
 
 - [Necessity half of Hille-Yosida: generators of contraction semigroups are dissipative](necessity-half-of-hille-yosida-generators-of-con.md)
-- [Strongly continuous contraction semigroups, generators and cores](../../../Analysis/operator-theory/strongly-continuous-contraction-semigroups.md)
+- [Strongly continuous operator semigroups](../../../Analysis/operator-theory/strongly-continuous-semigroups/strongly-continuous-semigroup.md)
+- [The infinitesimal generator of a C0 semigroup](../../../Analysis/operator-theory/strongly-continuous-semigroups/semigroup-generator.md)
+- [Cores for closed Banach-space operators](../../../Analysis/operator-theory/strongly-continuous-semigroups/operator-core.md)
 
 ## Expansion
 

@@ -47,3 +47,7 @@ the Bernoulli and Catalan numbers, and integer sequences make up much of the res
 - [Arithmetic geometry](arithmetic-geometry/README.md)
 - [Arithmetic of function fields](function-fields/README.md)
 - [Not yet classified](not-yet-classified/README.md)
+
+## Further constructions and comparisons
+
+- [Arithmetic k theory](arithmetic-k-theory/README.md)

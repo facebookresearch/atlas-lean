@@ -14,3 +14,11 @@ $\tilde H^{*,*}(X, \mathbb Z/ℓ)$ in the complementary bidegrees) that sends th
 $a × d^i$ and $a × c\,d^i$ to $a$ in the corresponding factor, and every class is the sum of its
 series $\sum_i (a_i × d^i + b_i × c\,d^i)$, converging in the topology given by the stages of $BS_ℓ$
 (`CompletedBSDecomposition`).
+
+## Construction
+
+Compute Bmu_ell as O(−ell) on P∞ minus its zero section, apply Thom localization and the projective-bundle decomposition, then pass to Aut(mu_ell)-invariants for BS_ell. The original c,d classes give the unique completed series. The relation at ell=2 is c²=tau d+rho c; at odd ell it is c²=0. Proposition6.1 and Corollary6.2 justify reconstruction in the stage topology.
+
+## Sources
+
+- Voevodsky, “Reduced power operations in motivic cohomology,” Publications Mathématiques de l’IHÉS 98 (2003), 1–57 — [source edition](https://www.numdam.org/item/PMIHES_2003__98__1_0.pdf), Proposition6.1, Corollary6.2, Lemmas6.3–6.15 and Theorem6.16.

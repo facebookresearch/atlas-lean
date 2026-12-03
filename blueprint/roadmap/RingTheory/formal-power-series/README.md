@@ -19,3 +19,10 @@ Rings of formal power series in one or several variables and Hahn series, with f
 - [Majorants, convergence and coefficient bounds](majorants-convergence-and-coefficient-bounds/README.md)
 - [Formal differential equations and Cole–Hopf series](formal-differential-equations-and-cole-hopf-series/README.md)
 - [Quotients, automorphisms and subrings of power-series rings](power-series-quotients-and-subrings/README.md)
+
+## Further constructions and comparisons
+
+- [Lubin–Tate representability](lubin-tate-deformation-representability.md)
+- [Marked deformation of a finite-height formal group](lubin-tate-deformation.md)
+
+- [Formal group cocycles](formal-group-cocycles/README.md)

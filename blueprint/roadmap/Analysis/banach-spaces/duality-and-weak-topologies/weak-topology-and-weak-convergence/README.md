@@ -18,3 +18,7 @@
 - [Unit sphere is not weakly compact in infinite dimensions](not-is-compact-image-sphere.md)
 - [Weak topology equals norm topology in finite dimensions](is-open-map-to-weak-space-clm-of-finite.md)
 - [Weak topology is strictly coarser in infinite dimensions](not-is-open-map-to-weak-space-clm-of-inf.md)
+
+## Chapters and statements
+
+- [Reflexive compactness and minimization](reflexive-compactness-and-minimization/README.md)

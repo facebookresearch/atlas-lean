@@ -1,0 +1,12 @@
+# Classical approximate fibration of ANRs
+
+A proper map p:X→Y of ANRs is an approximate fibration when every homotopy H:Z×[0,1]→Y
+beginning at p∘l and every open cover epsilon of Y admit an epsilon-close homotopy H′
+with the same initial values and a lift L:Z×[0,1]→X beginning at l, with pL=H′.
+Closeness means the two images of each point lie in one member of the cover.
+
+## Depends on
+
+## Sources
+
+- Christian Kremer and Marco Volpe, Approximate fibrations in higher topos theory, Journal of Topology (2026), DOI 10.1112/topo.70108; arXiv2510.24629v2 — [checked edition](https://arxiv.org/pdf/2510.24629v2), Definition4.32, reproducing Coram–Duvall.

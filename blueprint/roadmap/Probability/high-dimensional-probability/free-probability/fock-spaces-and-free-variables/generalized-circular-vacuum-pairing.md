@@ -1,0 +1,17 @@
+# The circular vacuum pairing
+
+In thegeneralizedcircularpair model,φ(c_i d_j)=δ_{ij},independently of
+thepositiveweightsλ_i.
+
+## Proof sketch
+
+Compute d_jΩ=√λ_j e_j′ and applyc_i. Only theannihilation term fori=j
+returnsΩ,anditsweights multiply to1.
+
+## Depends on
+
+- [Generalized circular Fock operators](generalized-circular-fock-system.md)
+
+## Sources
+
+- Gilles Pisier and Dimitri Shlyakhtenko, Grothendieck’s theorem for operator spaces, Inventiones Mathematicae150 (2002), 185–217 — [checked edition](https://arxiv.org/abs/math/0108205), Lemma2.4(iii) and proof.

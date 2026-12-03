@@ -34,3 +34,10 @@ uniform bound of Dimitrov, Gao and Habegger on the rational points of curves of 
 - [p-adic cohomology](p-adic-cohomology/README.md)
 - [Nonarchimedean analytic geometry](nonarchimedean-geometry/README.md)
 - [Not yet classified](not-yet-classified/README.md)
+
+## Further constructions and comparisons
+
+
+- [Differential algebraic k theory](differential-algebraic-k-theory/README.md)
+- [Formal geometry](formal-geometry/README.md)
+- [Prismatic and syntomic cohomology](prismatic-and-syntomic-cohomology/README.md)

@@ -7,3 +7,7 @@ Adjoint functors, units and counits, mates, reflective subcategories and adjoint
 
 - [Adjunctions and Kan extensions: a curriculum guide](curriculum/README.md)
 - [Natural-isomorphism transport of comparison equations](natural-isomorphism-transport-of-comparison-equa/README.md)
+
+## Further constructions and comparisons
+
+- [Infinity kan extensions](infinity-kan-extensions/README.md)

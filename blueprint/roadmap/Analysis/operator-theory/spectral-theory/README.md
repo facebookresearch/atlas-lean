@@ -24,7 +24,20 @@ Spectra and spectral theorems: self-adjoint, normal and compact self-adjoint spe
 - [Spectral integration](spectral-integration-against-a-pvm.md)
 - [Separable bounded-normal spectral multiplication](bounded-normal-spectral-multiplication.md)
 - [Separable unbounded spectral multiplication](separable-unbounded-spectral-multiplication.md)
-- [Arbitrary-Hilbert spectral resolution and measurable calculus](unbounded-self-adjoint-and-trace-class-operators.md)
+- [The bounded measurable spectral star representation](bounded-borel-functional-calculus.md)
+- [Adjoints and double adjoints of a closed operator](closed-operator-adjoint-domain.md)
+- [Self-adjointness of the closed-operator adjoint square](closed-operator-adjoint-square.md)
+- [An invariant resolvent space need not reduce the operator](hardy-resolvent-invariance-counterexample.md)
+- [The nonnegative self-adjoint square root](nonnegative-self-adjoint-square-root.md)
+- [Separable cyclic reducing subspaces of a resolvent](resolvent-cyclic-reducing-subspace.md)
+- [Decomposition into separable self-adjoint reducing spaces](separable-reducing-decomposition.md)
+- [Strong bounded convergence in spectral calculus](spectral-bounded-convergence.md)
+- [The spectral-integral norm identity](spectral-integral-norm-identity.md)
+- [Exact domains of products of real spectral integrals](spectral-integral-product-domain.md)
+- [Scalar measures after applying a spectral integral](spectral-integral-scalar-measure.md)
+- [Gluing spectral measures with their exact domains](spectral-measures-on-orthogonal-sums.md)
+- [Self-adjointness of real measurable spectral integrals](unbounded-real-borel-calculus.md)
+- [Arbitrary-Hilbert self-adjoint spectral resolution](unbounded-self-adjoint-spectral-resolution.md)
 - [Closed nonnegative form representation](closed-nonnegative-form-representation.md)
 - [Polar decomposition of closed operators](polar-decomposition-of-closed-operators.md)
 - [Trace-class operators](trace-class-operators.md)
@@ -60,3 +73,36 @@ orthonormal bases, including the empty basis in the zero space.
 - [Hermitian matrices and singular values](hermitian-matrices-and-singular-values/README.md)
 
 - [Normal operator coefficient measures](normal-operator-coefficient-measures/README.md)
+
+## Further constructions and comparisons
+
+- [Adjoints and double adjoints of a closed operator](closed-operator-adjoint-domain.md)
+- [An invariant resolvent space need not reduce the operator](hardy-resolvent-invariance-counterexample.md)
+- [Arbitrary-Hilbert self-adjoint spectral resolution](unbounded-self-adjoint-spectral-resolution.md)
+- [Cayley correspondence for self-adjoint operators](self-adjoint-cayley-transform.md)
+- [Decomposition into separable self-adjoint reducing spaces](separable-reducing-decomposition.md)
+- [Exact domains of products of real spectral integrals](spectral-integral-product-domain.md)
+- [Gluing spectral measures with their exact domains](spectral-measures-on-orthogonal-sums.md)
+- [Nonreal resolvents of a self-adjoint operator](self-adjoint-nonreal-resolvent.md)
+- [Projection resolution of a bounded normal operator](bounded-normal-projection-resolution.md)
+- [Scalar measures after applying a spectral integral](spectral-integral-scalar-measure.md)
+- [Self-adjointness of real measurable spectral integrals](unbounded-real-borel-calculus.md)
+- [Self-adjointness of the closed-operator adjoint square](closed-operator-adjoint-square.md)
+- [Separable cyclic reducing subspaces of a resolvent](resolvent-cyclic-reducing-subspace.md)
+- [Stone’s unitary-group theorem](stone-unitary-group.md)
+- [Strong bounded convergence in spectral calculus](spectral-bounded-convergence.md)
+- [The bounded measurable spectral star representation](bounded-borel-functional-calculus.md)
+- [The nonnegative self-adjoint square root](nonnegative-self-adjoint-square-root.md)
+- [The spectral-integral norm identity](spectral-integral-norm-identity.md)
+- [The two-range self-adjointness criterion](symmetric-two-resolvent-criterion.md)
+- [Self adjoint perturbation](self-adjoint-perturbation/README.md)
+
+### Arbitrary-Hilbert spectral resolution and measurable calculus
+
+This node covers the remaining projection-valued spectral theorem, Borel calculus and nonnegative square root for self-adjoint operators on an arbitrary Hilbert space. Inner products are linear in the second variable. The separable multiplication representation, polar decomposition and trace-class results are stated on the linked pages below.
+
+Let $A$ be a self-adjoint operator, possibly unbounded, with domain $D(A)$ on a Hilbert space $\mathcal H$. There is a unique projection-valued measure $P$ on $\mathbb R$ representing $A$ as $A=\int\lambda\,dP_\lambda$. Bounded Borel functions $g$ define bounded operators $g(A)$ through a $*$-homomorphism. The projection-valued measure form and functional calculus hold on an arbitrary Hilbert space, which is an orthogonal direct sum of separable reducing subspaces. Unbounded real Borel functions define self-adjoint operators $g(A)$; for $A\ge0$, this gives the positive self-adjoint square root $A^{1/2}$.
+
+- M. Reed and B. Simon, *Methods of Modern Mathematical Physics I: Functional Analysis*, revised and enlarged edition, Academic Press, 1980: §VIII.3, Theorem VIII.4 (separable multiplication form), Theorem VIII.5 (functional-calculus form) and Theorem VIII.6 (projection-valued-measure form). The arbitrary-Hilbert scope and the real-support and square-root deductions are recorded in the Conway source evidence below.
+
+- John B. Conway, *A Course in Functional Analysis*, second edition; see the [arbitrary-Hilbert spectral evidence](../../../../sources/conway-arbitrary-hilbert-spectral-evidence.md).

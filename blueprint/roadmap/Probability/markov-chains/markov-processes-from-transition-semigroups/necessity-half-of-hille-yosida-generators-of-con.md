@@ -10,7 +10,9 @@ The resolvent bound is equivalent to dissipativity of $A$: $\|(\lambda-A)x\|\ge\
 
 ## Depends on
 
-- [Strongly continuous contraction semigroups, generators and cores](../../../Analysis/operator-theory/strongly-continuous-contraction-semigroups.md)
+- [Strongly continuous operator semigroups](../../../Analysis/operator-theory/strongly-continuous-semigroups/strongly-continuous-semigroup.md)
+- [The infinitesimal generator of a C0 semigroup](../../../Analysis/operator-theory/strongly-continuous-semigroups/semigroup-generator.md)
+- [Cores for closed Banach-space operators](../../../Analysis/operator-theory/strongly-continuous-semigroups/operator-core.md)
 
 ## Proof depends on
 

@@ -17,3 +17,10 @@ Homotopy of maps and spaces: paths and path homotopy, homotopy equivalences, con
 - [Cofibrations and homotopy extension](cofibration.md)
 - [A CW subcomplex is a cofibration](cw-pair-cofibration.md)
 - [Serre fibrations](serre-fibration.md)
+
+## Chapters and statements
+
+- [Based spaces and maps](based-spaces-and-maps/README.md)
+- [Equivariant homotopy theory](equivariant-homotopy-theory/README.md)
+- [Infinite loop spaces](infinite-loop-spaces/README.md)
+- [Plus construction](plus-construction/README.md)

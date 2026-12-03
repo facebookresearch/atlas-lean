@@ -32,3 +32,7 @@ For a first graduate course with examples and exercises, follow the
 - [Commutative rings and ideals](commutative-rings/README.md)
 - [Noetherian and Artinian rings](noetherian-and-artinian-rings/README.md)
 - [Factorization in integral domains](factorization-domains/README.md)
+
+## Further constructions and comparisons
+
+- [Algebraic K-theory](algebraic-k-theory/README.md)

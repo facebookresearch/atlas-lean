@@ -12,3 +12,10 @@
 - [Quantum Relative Entropy](quantum-relative-entropy/README.md)
 - [Absolutely maximally entangled states](absolutely-maximally-entangled-states/README.md)
 - [Tensor network states](tensor-network-states/README.md)
+
+## Further constructions and comparisons
+
+- [Quantum recovery](quantum-recovery/README.md)
+- [Entanglement witnesses](entanglement-witness-criterion.md)
+
+- [PPT sufficiency in dimensions2 by2 and2 by3](ppt-sufficiency-two-by-two-and-two-by-three.md)

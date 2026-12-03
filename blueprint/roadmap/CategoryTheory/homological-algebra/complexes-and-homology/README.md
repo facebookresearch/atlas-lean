@@ -87,3 +87,18 @@ Chain and cochain complexes indexed by complex shapes, short complexes, homology
 - [Cochain complexes](cochain-complex.md)
 - [Hochschild chains with nonunital coefficient actions](hochschild-chains-with-nonunital-coefficient-act/README.md)
 - [Comparing nonunital and unital coefficient Hochschild chains](complex-iso-unital.md)
+
+## Further constructions and comparisons
+
+
+
+- [Algebraic HKR for smooth affine algebras](smooth-algebra-hkr-comparison.md)
+- [Coefficient Hochschild cochains](hochschild-cochain-complex.md)
+- [Coefficient Hochschild cohomology](hochschild-cohomology.md)
+- [Hochschild cohomology as enveloping Ext](hochschild-cohomology-ext-comparison.md)
+- [Hochschild homology as an enveloping Tor](hochschild-bar-tor-comparison.md)
+- [Normalization preserves Hochschild homology](normalized-hochschild-comparison.md)
+- [Normalized Hochschild chains](normalized-hochschild-chain-complex.md)
+- [Periodic cyclic homology and algebraic de Rham cohomology](smooth-algebra-periodic-de-rham-comparison.md)
+- [The bar projective resolution over a field](bar-bimodule-projective-resolution.md)
+- [The bimodule bar complex](bimodule-bar-resolution.md)

@@ -21,3 +21,11 @@ Monoidal categories equip a category with a tensor product and unit object, with
 - [Categories of partitions](categories-of-partitions/README.md)
 
 - [Monoidal categories: a graduate reading guide](curriculum/README.md)
+
+## Further constructions and comparisons
+
+
+- [Higher koszul duality](higher-koszul-duality/README.md)
+- [Infinity operads](infinity-operads/README.md)
+
+- [Higher centres](higher-centres/README.md)

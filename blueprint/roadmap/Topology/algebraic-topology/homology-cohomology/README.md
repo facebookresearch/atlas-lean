@@ -25,3 +25,9 @@ Singular homology and cohomology of spaces and pairs, with coefficients: relativ
 - [Local coefficient systems](local-coefficients.md)
 - [Singular homology with local coefficients](homology-with-local-coefficients.md)
 - [Singular cohomology with local coefficients](cohomology-with-local-coefficients.md)
+
+## Further constructions and comparisons
+
+
+
+- [Cohomology and products](cohomology-and-products/README.md)
