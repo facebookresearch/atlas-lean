@@ -9,8 +9,8 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import CSLibExt.Bioinformatics.Assembly.BidirectedDeBruijn
-public import Mathlib.Algebra.Order.BigOperators.Group.Finset
 public import Mathlib.Data.Fintype.Card
+import Mathlib.Algebra.Order.BigOperators.Group.Finset
 
 /-!
 # Distinguishing flanking k-mers
@@ -107,10 +107,14 @@ private theorem extract_eq_take_drop' (s : List α) (p k : ℕ) :
   simp [List.extract_eq_take_drop]
 
 /-- **Maximal shared substrings for distinguishing flanking k-mers.** For target sequences `T`,
-a sequence `s` and positions `i ≤ j ≤ |s|`, the substring `s.extract i j` (the letters of `s` at
-the positions `i ≤ p < j`) is contained in some sequence of `T`, and is maximal: extended by one
-letter of `s` to the left (when `0 < i`) or to the right (when `j < |s|`), it is contained in no
-sequence of `T`. -/
+a sequence `s` and positions `i` and `j`, `IsMaximalShared T s i j` holds when `i ≤ j ≤ |s|`, the
+substring `s.extract i j` (the letters of `s` at the positions `i ≤ p < j`) is contained in some
+sequence of `T`, and it is maximal: extended by one letter of `s` to the left (when `0 < i`) or to
+the right (when `j < |s|`), it is contained in no sequence of `T`.
+
+Source: D. K. Sullivan et al., *Accurate quantification of nascent and mature RNAs from single-cell
+and single-nucleus RNA-seq*, Nucleic Acids Research 53(1) (2025), gkae1137, Materials and methods,
+"The D-list". -/
 def IsMaximalShared (T : List (List α)) (s : List α) (i j : ℕ) : Prop :=
   i ≤ j ∧ j ≤ s.length ∧ (∃ t ∈ T, s.extract i j <:+: t) ∧
     (0 < i → ∀ t ∈ T, ¬s.extract (i - 1) j <:+: t) ∧
@@ -132,7 +136,11 @@ edges of the de Bruijn multigraphs of order `k + 1` of the sequences of `D`
 (`deBruijnEdges (k + 1)`): each `(k + 1)`-mer `w` of a sequence of `D` gives the edge from its
 first `k`-mer `u = w.dropLast` to its last `k`-mer `v = w.tail`, and `u` is a DFK when `v` is a
 `k`-mer of a sequence of `T` and `u` is not, while `v` is a DFK when `u` is a `k`-mer of a
-sequence of `T` and `v` is not. -/
+sequence of `T` and `v` is not.
+
+Source: D. K. Sullivan et al., *Accurate quantification of nascent and mature RNAs from single-cell
+and single-nucleus RNA-seq*, Nucleic Acids Research 53(1) (2025), gkae1137, Materials and methods,
+"The D-list" and "Generating DFKs", Algorithm 1. -/
 def distinguishingFlankingKmers (k : ℕ) (T D : List (List α)) : Finset (List α) :=
   (D.flatMap fun s => (deBruijnEdges (k + 1) s).flatMap fun e =>
     (if e.1 ∉ kmerSet k T ∧ e.2 ∈ kmerSet k T then [e.1] else []) ++
@@ -154,7 +162,11 @@ distinguishing flanking `k`-mer of the targets `T` and the D-list `D` exactly wh
 `s.extract i j` in `s` of a maximal substring of length at least `k` contained in a sequence of
 `T` (`IsMaximalShared`), `x` is the `k`-mer of `s` immediately upstream of it (starting at
 position `i - 1`, for `0 < i`) or the one immediately downstream of it (ending at position `j`,
-for `j < |s|`). -/
+for `j < |s|`).
+
+Source: D. K. Sullivan et al., *Accurate quantification of nascent and mature RNAs from single-cell
+and single-nucleus RNA-seq*, Nucleic Acids Research 53(1) (2025), gkae1137, Materials and methods,
+"The D-list". -/
 theorem mem_distinguishingFlankingKmers_iff_flank {k : ℕ} {T D : List (List α)} {x : List α} :
     x ∈ distinguishingFlankingKmers k T D ↔ x ∉ kmerSet k T ∧ ∃ s ∈ D, ∃ i j, i + k ≤ j ∧
       IsMaximalShared T s i j ∧ ((0 < i ∧ x = s.extract (i - 1) (i - 1 + k)) ∨
@@ -351,7 +363,12 @@ alphabet of `q` letters, for a `k`-mer length `k`, target sequences `T` and a D-
 `q` distinguishing flanking `k`-mers `x` precede a word `y` (`x.tail = y.dropLast`), and at most
 `q - 1` when a `k`-mer of a sequence of `T` precedes `y`; at most `q` follow `y`
 (`x.dropLast = y.tail`), and at most `q - 1` when a `k`-mer of a sequence of `T` follows `y`; and
-there are at most `min(2 q N_k, M_k)` DFKs. -/
+there are at most `min(2 q N_k, M_k)` DFKs.
+
+Source: D. K. Sullivan et al., *Accurate quantification of nascent and mature RNAs from single-cell
+and single-nucleus RNA-seq*, Nucleic Acids Research 53(1) (2025), gkae1137, Materials and methods,
+"Generating DFKs", Lemma 1 and its proof, which give `min(6 N_k, M_k)` over four letters by assuming
+that every `k`-mer of the de Bruijn graph has a neighbour in it on each side. -/
 theorem card_distinguishingFlankingKmers_le [Fintype α] (k : ℕ) (T D : List (List α)) :
     (∀ y : List α,
       ((distinguishingFlankingKmers k T D).filter (·.tail = y.dropLast)).card ≤ Fintype.card α ∧
@@ -376,7 +393,12 @@ each `k`-mer `y` of a sequence of `T` is preceded (`x.tail = y.dropLast`) by at 
 distinguishing flanking `k`-mers `x`, and by at most three when a `k`-mer of a sequence of `T`
 precedes it, and is likewise followed (`x.dropLast = y.tail`) by at most four, and by at most
 three when a `k`-mer of a sequence of `T` follows it; there are at most `min(8 N_k, M_k)` DFKs,
-hence at most `8 min(N_k, M_k)`, so their number is `O(min(N_k, M_k))` with constant `8`. -/
+hence at most `8 min(N_k, M_k)`, so their number is `O(min(N_k, M_k))` with constant `8`.
+
+Source: D. K. Sullivan et al., *Accurate quantification of nascent and mature RNAs from single-cell
+and single-nucleus RNA-seq*, Nucleic Acids Research 53(1) (2025), gkae1137, Materials and methods,
+"Generating DFKs", Lemma 1 and its proof, which give `min(6 N_k, M_k)` by assuming that every
+`k`-mer of the de Bruijn graph has a neighbour in it on each side. -/
 theorem card_distinguishingFlankingKmers_le_of_card_eq_four [Fintype α]
     (hα : Fintype.card α = 4) (k : ℕ) (T D : List (List α)) :
     (∀ y ∈ kmerSet k T,

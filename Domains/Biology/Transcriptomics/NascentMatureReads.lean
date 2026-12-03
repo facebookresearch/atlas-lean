@@ -61,7 +61,7 @@ inductive ReadClass
   deriving DecidableEq
 
 -- The RNA fractions whose counts combine the read classes.
-inductive Fraction
+inductive RNAFraction
   | cell
   | nucleus
   | total
@@ -72,7 +72,11 @@ variable {τ ρ : Type*}
 /-- **Mature, nascent and ambiguous reads.** Given the kind of each target (mature or nascent)
 and the finite set `S` of a gene's targets that a read is compatible with, the read has no class
 (`none`) when `S` is empty, and otherwise is `mature` when every target in `S` is mature,
-`nascent` when every target in `S` is nascent, and `ambiguous` when neither holds. -/
+`nascent` when every target in `S` is nascent, and `ambiguous` when neither holds.
+
+Source: D. K. Sullivan et al., *Accurate quantification of nascent and mature RNAs from single-cell
+and single-nucleus RNA-seq*, Nucleic Acids Research 53(1) (2025), gkae1137, Introduction and Figure
+2. -/
 def readClass (kind : τ → TargetKind) (S : Finset τ) : Option ReadClass :=
   if S.Nonempty then
     if ∀ t ∈ S, kind t = .mature then some .mature
@@ -84,7 +88,11 @@ def readClass (kind : τ → TargetKind) (S : Finset τ) : Option ReadClass :=
 `S` of a gene's targets that a read is compatible with: the read has no class exactly when `S` is
 empty; it is mature exactly when `S` is nonempty and holds only mature targets, nascent exactly
 when `S` is nonempty and holds only nascent targets, and ambiguous exactly when `S` holds both a
-mature and a nascent target. -/
+mature and a nascent target.
+
+Source: D. K. Sullivan et al., *Accurate quantification of nascent and mature RNAs from single-cell
+and single-nucleus RNA-seq*, Nucleic Acids Research 53(1) (2025), gkae1137, Introduction and Figure
+2. -/
 theorem readClass_spec (kind : τ → TargetKind) (S : Finset τ) :
     (readClass kind S = none ↔ S = ∅) ∧
     (readClass kind S = some .mature ↔ S.Nonempty ∧ ∀ t ∈ S, kind t = .mature) ∧
@@ -124,9 +132,12 @@ def classCount (kind : τ → TargetKind) (compat : ρ → Finset τ) (R : Finse
 of a gene's targets that it is compatible with, and the kind of each target, let `M`, `N` and `A`
 be the numbers of reads of `R` whose `readClass` is `mature`, `nascent` and `ambiguous`; the
 count for cytoplasmic (cell) RNA is `M + A`, for nuclear RNA `N + A`, and for total RNA
-`M + N + A`. -/
+`M + N + A`.
+
+Source: D. K. Sullivan et al., *Accurate quantification of nascent and mature RNAs from single-cell
+and single-nucleus RNA-seq*, Nucleic Acids Research 53(1) (2025), gkae1137, Figure 2. -/
 def combinedCount (kind : τ → TargetKind) (compat : ρ → Finset τ) (R : Finset ρ) :
-    Fraction → ℕ
+    RNAFraction → ℕ
   | .cell => classCount kind compat R .mature + classCount kind compat R .ambiguous
   | .nucleus => classCount kind compat R .nascent + classCount kind compat R .ambiguous
   | .total => classCount kind compat R .mature + classCount kind compat R .nascent +
@@ -135,7 +146,10 @@ def combinedCount (kind : τ → TargetKind) (compat : ρ → Finset τ) (R : Fi
 /-- **The total RNA count counts the reads compatible with the gene.** For a finite set `R` of
 reads, each with the finite set `compat r` of a gene's targets that it is compatible with, the
 count for total RNA, mature + nascent + ambiguous, is the number of reads of `R` compatible with
-at least one target of the gene. -/
+at least one target of the gene.
+
+Source: D. K. Sullivan et al., *Accurate quantification of nascent and mature RNAs from single-cell
+and single-nucleus RNA-seq*, Nucleic Acids Research 53(1) (2025), gkae1137, Figure 2. -/
 theorem combinedCount_total (kind : τ → TargetKind) (compat : ρ → Finset τ) (R : Finset ρ) :
     combinedCount kind compat R .total = (R.filter fun r => (compat r).Nonempty).card := by
   simp only [combinedCount, classCount, card_filter, ← sum_add_distrib]
