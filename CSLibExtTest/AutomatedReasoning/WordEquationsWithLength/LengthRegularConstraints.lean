@@ -15,6 +15,10 @@ import CSLibExt.AutomatedReasoning.WordEquationsWithLength.LengthRegularConstrai
 namespace Cslib.AutomatedReasoning.WordEquationsWithLength
 
 open Binary (signedField)
+open Cslib.CookLevin (encodeNatPrefix decodeNatPrefix)
+
+example : decodeNatPrefix (encodeNatPrefix 13 ++ [false, true]) = some (13, [false, true]) :=
+  Cslib.CookLevin.decodeNatPrefix_encodeNatPrefix_append _ _
 open Cslib.Automata StringConstraints
 
 private def zeroWord : WordEq (Fin 2) (Fin 2) := ⟨[.inr 0], [.inl 0]⟩
@@ -46,7 +50,8 @@ example : together.Satisfiable := by
   · intro r hr
     have h : r = regY := by simpa [together] using hr
     subst r
-    exact (regY.acceptsB_iff _).mp (by decide +kernel)
+    exact EncodedNFA.acceptsB_iff.mp (show regY.acceptsB (bothWords [0] [1]) = true by
+      decide +kernel)
 
 -- Change only the equation's side, only the relevant length, or only the accepted letter.
 example : ¬ together.SatisfiedBy (bothWords [1] [1]) := by
@@ -62,7 +67,8 @@ example : ¬ together.SatisfiedBy (bothWords [0] []) := by
 example : ¬ together.SatisfiedBy (bothWords [0] [0]) := by
   intro h
   have hr := h.2.2 regY (by simp [together])
-  exact (by decide : regY.acceptsB (bothWords [0] [0]) ≠ true) ((regY.acceptsB_iff _).mpr hr)
+  exact (by decide : regY.acceptsB (bothWords [0] [0]) ≠ true)
+    (EncodedNFA.acceptsB_iff.mpr hr)
 
 -- The first equality in a system also matters; a conjunction is not a disjunction.
 example : ¬ LengthConstraint.Realize (fun i => (bothWords [] [1] i).length)
@@ -173,7 +179,8 @@ example : ¬ (⟨zeroWord, some (.system [yLengthOne]), [regY, epsOnly]⟩ :
     ConstrainedWordEquation 1 2).SatisfiedBy (bothWords [0] [1]) := by
   intro h
   have hr := h.2.2 epsOnly (by simp)
-  exact (by decide : epsOnly.acceptsB (bothWords [0] [1]) ≠ true) ((epsOnly.acceptsB_iff _).mpr hr)
+  exact (by decide : epsOnly.acceptsB (bothWords [0] [1]) ≠ true)
+    (EncodedNFA.acceptsB_iff.mpr hr)
 
 -- Sources and accept-only states must be declared even when unreachable.
 private def fullNFA : EncodedNFA (Fin 2) := ⟨[0], [3], [((4, 1), 2)], [(5, 1)]⟩

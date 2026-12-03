@@ -10,7 +10,7 @@ module
 
 public import CSLibExt.AutomatedReasoning.StringConstraints.WordEquations
 public import CSLibExt.Computability.Automata.NA.EncodedNFA
-public import MathlibExt.Computability.Complexity
+public import CSLibExt.Computability.CookLevin
 
 /-!
 # Word equations with length and regular constraints
@@ -31,7 +31,7 @@ and Ciobanu, [§2](https://arxiv.org/abs/2406.02160v1).
 namespace Cslib.AutomatedReasoning.WordEquationsWithLength
 
 open Cslib.Automata StringConstraints
-open MetaMathlibExt.BitstringEncoding (delimit)
+open Cslib.CookLevin (encodeNatPrefix)
 
 variable {a n : Nat}
 
@@ -88,7 +88,8 @@ def Presburger.Realize : {m : Nat} → (Fin m → Nat) → Presburger m → Prop
   | _, x, .all p => ∀ j, p.Realize (Fin.snoc x j)
   | _, x, .ex p => ∃ j, p.Realize (Fin.snoc x j)
 
-/-- The three input presentations of a length constraint. -/
+/-- A Presburger formula, a list of signed affine equalities, or a quantifier-free
+Boolean combination of those equalities. -/
 inductive LengthConstraint (n : Nat) where
   | presburger (p : Presburger n)
   | system (es : List (LinearExpr n))
@@ -142,12 +143,6 @@ def RegularConstraint.acceptsB (r : RegularConstraint a n)
     (σ : Fin n → List (Fin (a + 1))) : Bool :=
   r.automaton.acceptsB (σ r.variableIndex)
 
-/-- The executable regular check agrees with language membership for the
-same variable, including the empty word. -/
-theorem RegularConstraint.acceptsB_iff (r : RegularConstraint a n)
-    (σ : Fin n → List (Fin (a + 1))) : r.acceptsB σ = true ↔ r.SatisfiedBy σ :=
-  EncodedNFA.acceptsB_iff
-
 /-- A solution must satisfy the equation and both kinds of constraints, all
 using the same substitution. An absent condition imposes no restriction. -/
 def ConstrainedWordEquation.SatisfiedBy (p : ConstrainedWordEquation a n)
@@ -188,27 +183,19 @@ theorem satisfiable_length (e : WordEq (Fin (a + 1)) (Fin n)) (c : LengthConstra
 
 namespace Binary
 
-/-- A natural number with a self-delimiting binary payload. -/
-def natField (v : Nat) : List Bool := delimit (Computability.encodeNat v)
-
-/-- Parsing the first binary field yields the original number and all of the remaining bits. -/
-theorem read_natField (v : Nat) (tail : List Bool) :
-    (MetaMathlibExt.BitstringEncoding.undelimit (natField v ++ tail)).map
-        (fun p => (Computability.decodeNat p.1, p.2)) = some (v, tail) := by
-  simp [natField]
-
 /-- Encode a list by its length followed by the encodings of its entries.
-The element codec determines how each entry ends. -/
+No delimiters are added between entries; recovering their boundaries requires
+an element encoding that supplies them. -/
 def fields {β : Type} (enc : β → List Bool) (xs : List β) : List Bool :=
-  natField xs.length ++ xs.flatMap enc
+  encodeNatPrefix xs.length ++ xs.flatMap enc
 
 /-- Encode a signed integer by its sign followed by a delimited binary
 magnitude. In particular trailing fields do not change the magnitude. -/
-def signedField (v : Int) : List Bool := decide (v < 0) :: natField v.natAbs
+def signedField (v : Int) : List Bool := decide (v < 0) :: encodeNatPrefix v.natAbs
 
 /-- Encode the constant term and every stored coefficient and variable index. -/
 def encodeExpr (e : LinearExpr n) : List Bool :=
-  signedField e.constant ++ fields (fun (i, c) => natField i.val ++ signedField c) e.terms
+  signedField e.constant ++ fields (fun (i, c) => encodeNatPrefix i.val ++ signedField c) e.terms
 
 /-- Encode a Boolean combination of linear equations in prefix order. -/
 def encodeEquality : EqualityFormula n → List Bool
@@ -236,17 +223,18 @@ def encodeLength : Option (LengthConstraint n) → List Bool
 
 /-- Encode the variable and every state and transition list of a regular constraint. -/
 def encodeRegular (r : RegularConstraint a n) : List Bool :=
-  natField r.variableIndex.val ++
-    (fields natField r.states ++
-    (fields natField r.automaton.start ++
-    (fields natField r.automaton.accept ++
-    (fields (fun ((s, l), t) => natField s ++ (natField l.val ++ natField t)) r.automaton.trans ++
-      fields (fun (s, t) => natField s ++ natField t) r.automaton.eps))))
+  encodeNatPrefix r.variableIndex.val ++
+    (fields encodeNatPrefix r.states ++
+    (fields encodeNatPrefix r.automaton.start ++
+    (fields encodeNatPrefix r.automaton.accept ++
+    (fields (fun ((s, l), t) =>
+      encodeNatPrefix s ++ (encodeNatPrefix l.val ++ encodeNatPrefix t)) r.automaton.trans ++
+      fields (fun (s, t) => encodeNatPrefix s ++ encodeNatPrefix t) r.automaton.eps))))
 
 /-- Encode a constant or variable by its kind tag and indexed identifier. -/
 def encodeSymbol : Fin (a + 1) ⊕ Fin n → List Bool
-  | .inl c => false :: natField c.val
-  | .inr x => true :: natField x.val
+  | .inl c => false :: encodeNatPrefix c.val
+  | .inr x => true :: encodeNatPrefix x.val
 
 end Binary
 
@@ -256,8 +244,8 @@ Lists carry their lengths, symbol kinds are tagged, and the arithmetic
 syntax uses prefix tags with known arities. The alphabet is explicitly
 listed; automata include even the declared states that have no transitions. -/
 def ConstrainedWordEquation.encode (p : ConstrainedWordEquation a n) : List Bool :=
-  fields natField (List.range (a + 1)) ++
-    (natField n ++
+  fields encodeNatPrefix (List.range (a + 1)) ++
+    (encodeNatPrefix n ++
     (fields encodeSymbol p.equation.lhs ++
     (fields encodeSymbol p.equation.rhs ++
     (encodeLength p.lengthConstraint ++ fields encodeRegular p.regularConstraints))))
