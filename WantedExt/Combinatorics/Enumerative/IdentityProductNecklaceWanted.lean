@@ -24,6 +24,7 @@ public import MathlibExt.FieldTheory.FiniteFieldNormalBasis
 public import MathlibExt.FieldTheory.NormalBasisFrobeniusRotation
 public import MathlibExt.FieldTheory.Finite.TraceZeroNecklaces
 public import MathlibExt.Combinatorics.Enumerative.AperiodicProductNecklace
+public import MathlibExt.Combinatorics.Enumerative.HomogeneousNecklace
 
 /-!
 # Necklaces over a group with identity product
@@ -64,64 +65,6 @@ public theorem_wanted card_identityProduct_period_eq_sum_smallestPeriod (G : Typ
     Set.ncard {x : Fin n → G | (List.ofFn x).prod = 1 ∧ x ∘ ⇑((finRotate n) ^ k) = x} =
       ∑ d ∈ k.divisors, Set.ncard {x : Fin n → G | (List.ofFn x).prod = 1 ∧
         x ∘ ⇑((finRotate n) ^ d) = x ∧ ∀ l, 0 < l → l < d → x ∘ ⇑((finRotate n) ^ l) ≠ x}
-
-/-- **Counting aperiodic necklaces with identity product.** Let $G$ be a finite group and
-$n \ge 1$. For an $n$-tuple $x = (x_0, \dots, x_{n-1}) \in G^n$ let its rotation orbit be the set
-of its cyclic rotations $(x_m, x_{m+1}, \dots, x_{m+n-1})$, $m \ge 0$, with indices taken mod
-$n$. Then the number of rotation orbits with exactly $n$ elements of tuples $x$ with
-$x_0 x_1 \cdots x_{n-1} = 1$ is
-
-$$\frac{1}{n} \sum_{d \mid n} \mu(n/d) \, r_{n/d}(G) \, |G|^{d-1},$$
-
-where $\mu$ is the Möbius function and $r_k(G)$ is the number of $g \in G$ with $g^k = 1$.
-
-Source: Darij Grinberg and Peter Mao, *Necklaces over a Group with Identity Product*,
-Journal of Integer Sequences 29 (2026), Article 26.4.6, Theorem 16
-(`jis-2026-26.4.6-thm-16`). -/
-public theorem_wanted aperiodic_identityProductNecklace_count (G : Type*) [Group G] [Fintype G]
-    [DecidableEq G] (n : ℕ) (hn : 0 < n) :
-    (Set.ncard {O : Set (Fin n → G) | ∃ x, (List.ofFn x).prod = 1 ∧
-        O = tupleRotationOrbit x ∧ O.ncard = n} : ℚ) =
-      (1 / n : ℚ) * ∑ d ∈ n.divisors, (μ (n / d) : ℚ) *
-        (Fintype.card {g : G // g ^ (n / d) = 1} : ℚ) * (Fintype.card G : ℚ) ^ (d - 1)
-
-/-- **Identity-product necklaces with a given smallest period.** Let $G$ be a finite group, let
-$n \ge 1$ and let $k$ be a divisor of $n$. The number of rotation orbits of size $k$ of $n$-tuples
-$(x_1, \dots, x_n) \in G^n$ with $x_1 x_2 \cdots x_n = 1$ (identity-product $n$-necklaces of
-smallest period $k$) is
-$$\frac{1}{k} \sum_{d \mid k} \mu(k/d)\, N(n/d)\, |G|^{d-1},$$
-where $\mu$ is the Möbius function and $N(e)$ is the number of $g \in G$ with $g^e = 1$.
-
-Source: Darij Grinberg and Peter Mao, *Necklaces over a Group with Identity Product*,
-Journal of Integer Sequences 29 (2026), Article 26.4.6, Corollary 18
-(`jis-2026-26.4.6-cor-18`). -/
-public theorem_wanted identityProductNecklace_count_smallestPeriod (G : Type*) [Group G]
-    [Fintype G] [DecidableEq G] (n k : ℕ) (hn : 0 < n) (hk : k ∣ n) :
-    (Set.ncard {O : Set (Fin n → G) | ∃ x, (List.ofFn x).prod = 1 ∧
-        O = tupleRotationOrbit x ∧ O.ncard = k} : ℚ) =
-      (1 / k : ℚ) * ∑ d ∈ k.divisors, (μ (k / d) : ℚ) *
-        (Fintype.card {g : G // g ^ (n / d) = 1} : ℚ) * (Fintype.card G : ℚ) ^ (d - 1)
-
-/-- **Counting tuples up to rotation and left multiplication.** Let $G$ be a finite group and let
-$n \ge 1$. Let $C_n \times G$ act on $G^n$, the cyclic group $C_n$ rotating tuples and $h \in G$
-multiplying every entry on the left, so that the orbit of $x = (x_0, \dots, x_{n-1})$ is the set
-of tuples $(h x_m, h x_{m+1}, \dots, h x_{m+n-1})$, indices taken modulo $n$, for $m \in \mathbb{N}$
-and $h \in G$. The number of these orbits is
-$$\frac{1}{n} \sum_{d \mid n} \varphi(n/d)\, N(n/d)\, |G|^{d-1},$$
-where $\varphi$ is Euler's totient function and $N(e)$ is the number of $g \in G$ with $g^e = 1$.
-
-The same formula counts the identity-product $n$-necklaces over $G$ (Theorem 5 of the paper), so
-the two counts agree.
-
-Source: Darij Grinberg and Peter Mao, *Necklaces over a Group with Identity Product*,
-Journal of Integer Sequences 29 (2026), Article 26.4.6, Theorem 19, with the action of
-Section 7 of the arXiv text (`jis-2026-26.4.6-thm-19`). -/
-public theorem_wanted homogeneousNecklace_count (G : Type*) [Group G] [Fintype G]
-    [DecidableEq G] (n : ℕ) (hn : 0 < n) :
-    (Set.ncard {O : Set (Fin n → G) | ∃ x : Fin n → G,
-        O = {y | ∃ (m : ℕ) (h : G), y = fun i => h * x (((finRotate n) ^ m) i)}} : ℚ) =
-      (1 / n : ℚ) * ∑ d ∈ n.divisors, (Nat.totient (n / d) : ℚ) *
-        (Fintype.card {g : G // g ^ (n / d) = 1} : ℚ) * (Fintype.card G : ℚ) ^ (d - 1)
 
 /-- **Counting necklaces with product in a conjugation-closed set.** Let $G$ be a finite group,
 let $K \subseteq G$ be closed under conjugation ($g k g^{-1} \in K$ for all $g \in G$ and
@@ -169,26 +112,6 @@ public theorem_wanted card_traceZero_conjClasses_size_eq (n : ℕ)
         O = Set.range (fun σ : K ≃ₐ[F] K => σ z) ∧ O.ncard = n} =
       Set.ncard {O : Set (Fin n → F) | ∃ a, ∑ i, a i = 0 ∧ O = tupleRotationOrbit a ∧
         O.ncard = n}
-
-/-- **Trace-zero elements with Galois orbits of full size.** Let $K$ be a finite field
-extension of a finite field $F$ and $n = [K : F]$. The number of $z \in K$ with
-$\operatorname{Tr}_{K/F}(z) = 0$ whose Galois orbit, the set of all $\sigma(z)$ with $\sigma$ an
-automorphism of $K$ fixing $F$, has exactly $n$ elements equals the number of tuples
-$a = (a_0, \dots, a_{n-1}) \in F^n$ with $a_0 + a_1 + \dots + a_{n-1} = 0$ for which there is no
-$l$ with $0 < l < n$ such that $a_{i+l} = a_i$ for all $i$ (indices taken mod $n$).
-
-The trace condition, present in Corollary 9.9 of the arXiv text, cannot be dropped: for
-$F = \mathbb{F}_2$ and $n = 3$ there are $6$ elements with Galois orbits of size $3$ but only $3$
-such tuples.
-
-Source: Darij Grinberg and Peter Mao, *Necklaces over a Group with Identity Product*,
-Journal of Integer Sequences 29 (2026), Article 26.4.6, Corollary 33
-(`jis-2026-26.4.6-cor-33`). -/
-public theorem_wanted card_traceZero_size_eq (n : ℕ) (hn : Module.finrank F K = n) :
-    Set.ncard {z : K | Algebra.trace F K z = 0 ∧
-        (Set.range (fun σ : K ≃ₐ[F] K => σ z)).ncard = n} =
-      Set.ncard {a : Fin n → F | ∑ i, a i = 0 ∧
-        ∀ l, 0 < l → l < n → a ∘ ⇑((finRotate n) ^ l) ≠ a}
 
 /-- **Monic irreducible polynomials with vanishing second coefficient.** Let $F$ be a finite
 field and $n \ge 1$. For $a = (a_0, \dots, a_{n-1}) \in F^n$ let its rotation orbit be the set

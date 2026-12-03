@@ -264,3 +264,20 @@ example : shiftedKnuthSum 2 2 2 = 3 / 8 := by
   unfold shiftedKnuthSum
   rw [knuth_old_sum_gammaBinom_shift 2 2 2 (by norm_num), ite_eq_left (by decide : Even (2 : ℕ))]
   norm_num [sum_range_succ, gammaBinom, Nat.choose, Nat.factorial]
+
+private noncomputable def oddGammaBinomialRhs (n : ℕ) (v : ℝ) : ℂ :=
+  1 / 2 * gammaBinom (2 * n + v + 2) ((2 * n + v + 2) / 2) *
+      (gammaBinom (n + v + 1) (v / 2))⁻¹ -
+    gammaBinom (2 * n + v) ((2 * n + v) / 2) * (gammaBinom (n + v) (v / 2))⁻¹
+
+-- The two terms at n = 3, v = 2, are 6 and 1. Both nontrivial denominators matter.
+example : oddGammaBinomialRhs 3 2 = 7 := by
+  rw [oddGammaBinomialRhs, ← sum_choose_two_mul_sub_one_inv_gammaBinom 3 2 (by norm_num),
+    show Icc 1 (((3 : ℕ) + 1) / 2) = ({1, 2} : Finset ℕ) by decide,
+    sum_insert (by decide), sum_singleton]
+  norm_num [gammaBinom, Nat.choose, Nat.factorial]
+
+-- At n = 0 the right-hand terms cancel for every admissible parameter.
+example (v : ℝ) (hv : -1 < v) : oddGammaBinomialRhs 0 v = 0 := by
+  rw [oddGammaBinomialRhs, ← sum_choose_two_mul_sub_one_inv_gammaBinom 0 v hv,
+    show Icc 1 (((0 : ℕ) + 1) / 2) = (∅ : Finset ℕ) by decide, sum_empty]

@@ -40,3 +40,7 @@
 - [Pseudorandom generators from pseudorandom functions](pseudorandom-generators-from-pseudorandom.md)
 - [Asymptotic PRG security from a PRF](prg-secure-prg-of-prf.md)
 - [Sequential and parallel composition of pseudorandom generators](sequential-and-parallel-composition-of.md)
+
+## CSLib's asymptotic PRG security as asymptotic security of the PRG game
+
+- [CSLib's asymptotic PRG security is asymptotic security of the PRG game](secure-iff-asymptotically-secure.md)

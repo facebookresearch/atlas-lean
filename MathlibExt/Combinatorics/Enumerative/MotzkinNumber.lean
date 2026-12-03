@@ -69,6 +69,17 @@ theorem motzkinNumber_two : motzkinNumber 2 = 2 := by
   simp [motzkinNumber, Finset.sum_range_succ, catalan_one,
     Nat.choose_eq_zero_of_lt (by norm_num : 2 < 4)]
 
+/-- For natural numbers `n` and `r` with `n / 2 < r`, the sum of `n.choose (2 * k) * catalan k`
+over `k < r` equals the same sum over `k ≤ n / 2`, since `n.choose (2 * k) = 0` for `2 * k > n`. -/
+private theorem sum_range_choose_mul_catalan_eq (n r : ℕ) (h : n / 2 < r) :
+    ∑ k ∈ Finset.range r, n.choose (2 * k) * catalan k =
+      ∑ k ∈ Finset.range (n / 2 + 1), n.choose (2 * k) * catalan k := by
+  symm
+  apply Finset.sum_subset (Finset.range_mono (by omega))
+  intro k hk hnot
+  simp only [Finset.mem_range] at hk hnot
+  rw [Nat.choose_eq_zero_of_lt (by omega : n < 2 * k), Nat.zero_mul]
+
 /-- **Truncated Catalan-weighted sum for Motzkin numbers.** Let $C_k$ denote the $k$-th Catalan
 number. For every natural number $n$, the $n$-th Motzkin number $M(n)$ satisfies
 $$M(n) = \sum_{k=0}^{\lfloor n/2 \rfloor} \binom{n}{2k} C_k.$$
@@ -77,15 +88,8 @@ The terms dropped from the defining sum vanish, since $\binom{n}{2k} = 0$ for $2
 Source: Geng-Rui Zhang, *Realizability of Some Combinatorial Sequences*, Journal of Integer
 Sequences 27 (2024), Article 24.3.3, Definition 19 (2). -/
 theorem motzkinNumber_eq_sum_range_half (n : ℕ) :
-    motzkinNumber n = ∑ k ∈ Finset.range (n / 2 + 1), n.choose (2 * k) * catalan k := by
-  symm
-  apply Finset.sum_subset
-  · intro k hk
-    simp only [Finset.mem_range] at hk ⊢
-    omega
-  · intro k hk hnot
-    simp only [Finset.mem_range] at hk hnot
-    rw [Nat.choose_eq_zero_of_lt (by omega : n < 2 * k), Nat.zero_mul]
+    motzkinNumber n = ∑ k ∈ Finset.range (n / 2 + 1), n.choose (2 * k) * catalan k :=
+  sum_range_choose_mul_catalan_eq n (n + 1) (by omega)
 
 /-- **Central trinomial recurrence via Motzkin numbers.** Write $T(n)$ for the central trinomial
 coefficient, the coefficient of $X^n$ in $(1 + X + X^2)^n$, and $M(n)$ for the $n$-th Motzkin
@@ -107,13 +111,8 @@ section Recurrence
 open Finset
 
 private theorem motzkinNumber_eq_sum (n r : ℕ) (h : n < r) :
-    motzkinNumber n = ∑ k ∈ range r, n.choose (2 * k) * catalan k := by
-  unfold motzkinNumber
-  apply sum_subset (range_mono (by omega))
-  intro k hk hkn
-  rw [Nat.choose_eq_zero_of_lt, zero_mul]
-  simp only [mem_range] at hk hkn
-  omega
+    motzkinNumber n = ∑ k ∈ range r, n.choose (2 * k) * catalan k :=
+  (motzkinNumber_eq_sum_range_half n).trans (sum_range_choose_mul_catalan_eq n r (by omega)).symm
 
 private theorem sum_diagonals (r : ℕ) (f : ℕ → ℕ → ℕ)
     (h : ∀ i j, r ≤ i + j → f i j = 0) :
