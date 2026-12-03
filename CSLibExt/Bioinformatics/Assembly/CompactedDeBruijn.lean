@@ -18,7 +18,56 @@ public import Mathlib.Data.Finset.Max
 /-!
 # Unitigs and the compacted de Bruijn graph
 
-PLACEHOLDER
+The node-centric de Bruijn graph of a finite set `K` of `k`-mers (`deBruijnAdj K`) has vertex set
+`K` and an edge `u → v` when the de Bruijn edge `kmerEdge u` of `u` ends where that of `v` starts,
+`u.tail = v.dropLast`: the length-`(k-1)` suffix of `u` is the length-`(k-1)` prefix of `v`. A
+non-branching path (`IsNonBranching`) is a nonempty list of pairwise distinct elements of `K` in
+which every step `u → v` is an edge with `u` of out-degree `1` and `v` of in-degree `1`, and a
+unitig (`IsUnitig`) is a non-branching path that no element of `K` extends at either end. A unitig
+is circular when its last element and its first also form such a step; its elements then form a
+cycle of in- and out-degree `1`, and each of its rotations is a unitig. The vertices of the
+compacted de Bruijn graph (`compactedVertices`) are the unitigs, a circular one taken once, as its
+rotation that starts at its least element (this needs a linear order on the alphabet); a vertex
+`P` spells the string `spell P`. Its edges (`compactedAdj`) join `P` to `Q` when the last element
+of `P` and the first of `Q` form an edge of the de Bruijn graph.
+
+## Main results
+
+`compactedDeBruijn_properties`, for `1 ≤ k` and a finite set `K` of words of length `k` over a
+linearly ordered alphabet:
+
+* a unitig of `ℓ` elements spells a string of `k + ℓ - 1` letters whose `k`-mers are the unitig;
+* the unitigs partition `K`: each element of `K` lies on exactly one vertex of the compacted
+  graph, two unitigs that share an element are rotations of one another, a unitig differs from
+  the vertex it is a rotation of only when it is circular, the elements of a circular unitig have
+  in- and out-degree `1`, and every cycle of elements of in- and out-degree `1` is a circular
+  unitig;
+* compaction keeps the walks: reading a walk of the compacted graph at `k`-mer resolution, from
+  an offset in its first vertex to an offset before the end of its last one (`reading`), gives a
+  walk of the de Bruijn graph, and each walk of the de Bruijn graph is read so from exactly one walk
+  with offsets. So both graphs spell the same strings: those of at least `k` letters whose `k`-mers
+  all lie in `K`. A walk is the list of `k`-mers of its string, and its steps are the de Bruijn
+  edges of order `k + 1` of that string (`zip_tail_kmers`);
+* the compacted graph has at most `|K|` vertices.
+
+The graph-theoretic statements hold for every finite set of words; only those about spelled
+strings use that the words have length `k ≥ 1`.
+
+## Notes
+
+* The source works over the alphabet `{A, C, G, T}`; here any alphabet with decidable equality
+  will do, and the linear order serves only to choose where a circular unitig is cut.
+* The source proves that the maximal unitigs partition `K` for inputs without circular unitigs,
+  which its algorithm's output strings cannot represent; here a circular unitig is a vertex of the
+  compacted graph like any other, with an edge to itself.
+* The bidirected de Bruijn graph, in which a `k`-mer and its reverse complement are identified,
+  and the BCALM 2 algorithm are not formalized here.
+
+## References
+
+* R. Chikhi, A. Limasset and P. Medvedev, *Compacting de Bruijn graphs from sequencing data quickly
+  and in low memory*, Bioinformatics 32(12) (2016) i201–i208: Section 3 (definitions) and
+  Section 5, Lemma 2.
 -/
 
 @[expose] public section
@@ -31,11 +80,15 @@ open Cslib.Bioinformatics.Assembly.DeBruijn
 
 variable {α : Type*} [DecidableEq α]
 
-/-- **Node-centric de Bruijn graph of a set of `k`-mers.** For a finite set `K` of words,
-`deBruijnAdj K u v` says that `u → v` is an edge: `u` and `v` lie in `K`, and the de Bruijn edge
-`kmerEdge u` of `u` ends where the de Bruijn edge `kmerEdge v` of `v` starts, that is
-`u.tail = v.dropLast`. For `k`-mers this says that the length-`(k-1)` suffix of `u` equals the
-length-`(k-1)` prefix of `v`. The graph has vertex set `K` and these edges (self-loops included). -/
+/-- **De Bruijn graph of a set of `k`-mers.** For a finite set `K` of words,
+`deBruijnAdj K u v` says that `u → v` is an edge of the node-centric de Bruijn graph of `K`: `u`
+and `v` lie in `K`, and the de Bruijn edge `kmerEdge u` of `u` ends where the de Bruijn edge
+`kmerEdge v` of `v` starts, that is `u.tail = v.dropLast`. For `k`-mers this says that the
+length-`(k-1)` suffix of `u` equals the length-`(k-1)` prefix of `v`. The graph has vertex set `K`
+and these edges, self-loops included.
+
+Source: R. Chikhi, A. Limasset and P. Medvedev, *Compacting de Bruijn graphs from sequencing data
+quickly and in low memory*, Bioinformatics 32(12) (2016) i201–i208, Section 3. -/
 def deBruijnAdj (K : Finset (List α)) (u v : List α) : Prop :=
   u ∈ K ∧ v ∈ K ∧ (kmerEdge u).2 = (kmerEdge v).1
 
@@ -58,9 +111,14 @@ instance (K : Finset (List α)) : DecidableRel (Forced K) := fun u v => by
   unfold Forced
   infer_instance
 
-/-- **Non-branching path in the de Bruijn graph of a set of `k`-mers.** A list `p = [v₁, …, vₗ]`
-(`ℓ ≥ 1`) of pairwise distinct elements of `K` such that every step `vᵢ → vᵢ₊₁` (`1 ≤ i < ℓ`) is an
-edge of `deBruijnAdj K` with `vᵢ` of out-degree `1` and `vᵢ₊₁` of in-degree `1`. -/
+/-- **Non-branching path of a de Bruijn graph.** For a finite set `K` of words, a list
+`p = [v₁, …, vₗ]` with `ℓ ≥ 1` of pairwise distinct elements of `K` such that, for `1 ≤ i < ℓ`,
+`vᵢ → vᵢ₊₁` is an edge of the de Bruijn graph of `K` (`deBruijnAdj K`), `vᵢ` has out-degree `1`
+and `vᵢ₊₁` has in-degree `1`.
+
+Source: R. Chikhi, A. Limasset and P. Medvedev, *Compacting de Bruijn graphs from sequencing data
+quickly and in low memory*, Bioinformatics 32(12) (2016) i201–i208, Section 3 (there called a
+unitig). -/
 def IsNonBranching (K : Finset (List α)) (p : List (List α)) : Prop :=
   p ≠ [] ∧ (∀ v ∈ p, v ∈ K) ∧ p.Nodup ∧ p.IsChain (Forced K)
 
@@ -68,9 +126,13 @@ instance (K : Finset (List α)) : DecidablePred (IsNonBranching K) := fun p => b
   unfold IsNonBranching
   infer_instance
 
-/-- **Unitig of the de Bruijn graph of a set of `k`-mers.** A maximal non-branching path: `p` is
-non-branching (`IsNonBranching K p`), and no `u ∈ K` extends it at either end, that is neither
-`u :: p` nor `p ++ [u]` is non-branching. -/
+/-- **Unitig of a de Bruijn graph.** For a finite set `K` of words, a maximal non-branching path
+of the de Bruijn graph of `K`: a non-branching path `p` (`IsNonBranching K p`) that no `u ∈ K`
+extends at either end, so that neither `u :: p` nor `p ++ [u]` is a non-branching path.
+
+Source: R. Chikhi, A. Limasset and P. Medvedev, *Compacting de Bruijn graphs from sequencing data
+quickly and in low memory*, Bioinformatics 32(12) (2016) i201–i208, Section 3 (there a maximal
+unitig). -/
 def IsUnitig (K : Finset (List α)) (p : List (List α)) : Prop :=
   IsNonBranching K p ∧ ∀ u ∈ K, ¬IsNonBranching K (u :: p) ∧ ¬IsNonBranching K (p ++ [u])
 
@@ -94,17 +156,23 @@ def nodupLists (K : Finset (List α)) : Finset (List (List α)) :=
 def unitigs (K : Finset (List α)) : Finset (List (List α)) :=
   (nodupLists K).filter (IsUnitig K)
 
-/-- **Vertices of the compacted de Bruijn graph.** The unitigs of the de Bruijn graph of `K`
-(`IsUnitig K`), where a circular unitig (one whose last `k`-mer steps forcedly, with out-degree
-and in-degree `1`, to its first) is taken once: as its rotation that starts at its least `k`-mer
-in the lexicographic order of words. Each vertex is labelled by its string `spell p`. -/
+/-- **Vertices of the compacted de Bruijn graph.** For a finite set `K` of words over a linearly
+ordered alphabet, the unitigs of the de Bruijn graph of `K` (`IsUnitig K`), where a circular
+unitig, one whose last element `v` and first element `u` form an edge `v → u` with `v` of
+out-degree `1` and `u` of in-degree `1`, is taken once: as its rotation that starts at its least
+element in the lexicographic order of words.
+
+Source: R. Chikhi, A. Limasset and P. Medvedev, *Compacting de Bruijn graphs from sequencing data
+quickly and in low memory*, Bioinformatics 32(12) (2016) i201–i208, Sections 1 and 3 (compaction
+turns each maximal unitig into a single vertex). -/
 def compactedVertices [LinearOrder α] (K : Finset (List α)) : Finset (List (List α)) :=
   (unitigs K).filter fun p => IsCircular K p → ∀ u ∈ p.head?, ∀ v ∈ p, u ≤ v
 
-/-- **Edges of the compacted de Bruijn graph.** For vertices `P` and `Q` of the compacted de Bruijn
-graph of `K` (`compactedVertices K`), `P → Q` is an edge when the last `k`-mer `u` of `P` and the
-first `k`-mer `v` of `Q` are joined by an edge `u → v` of the de Bruijn graph of `K`: a
-`(k-1)`-overlap between the end of `P` and the start of `Q`. -/
+/-- **Edges of the compacted de Bruijn graph.** For a finite set `K` of words over a linearly
+ordered alphabet and vertices `P` and `Q` of the compacted de Bruijn graph of `K`
+(`compactedVertices K`), `P → Q` is an edge when the last element `u` of `P` and the first element
+`v` of `Q` form an edge `u → v` of the de Bruijn graph of `K`: for `k`-mers, a `(k-1)`-overlap
+between the end of `P` and the start of `Q`. -/
 def compactedAdj [LinearOrder α] (K : Finset (List α)) (P Q : List (List α)) : Prop :=
   P ∈ compactedVertices K ∧ Q ∈ compactedVertices K ∧
     ∃ u ∈ P.getLast?, ∃ v ∈ Q.head?, deBruijnAdj K u v
@@ -133,7 +201,7 @@ variable {K : Finset (List α)}
 
 private theorem forced_adj {u v : List α} (h : Forced K u v) : deBruijnAdj K u v := h.1
 
-/-- An edge out of the source of a forced step is that step. -/
+-- An edge out of the source of a forced step is that step.
 theorem eq_of_forced_of_adj {u v w : List α} (h : Forced K u v) (h' : deBruijnAdj K u w) :
     w = v := by
   have hv : v ∈ K.filter (deBruijnAdj K u) := Finset.mem_filter.2 ⟨h.1.2.1, h.1⟩
@@ -142,7 +210,7 @@ theorem eq_of_forced_of_adj {u v w : List α} (h : Forced K u v) (h' : deBruijnA
   rw [hx, Finset.mem_singleton] at hv hw
   rw [hv, hw]
 
-/-- An edge into the target of a forced step is that step. -/
+-- An edge into the target of a forced step is that step.
 theorem eq_of_forced_of_adj' {u v w : List α} (h : Forced K u v) (h' : deBruijnAdj K w v) :
     w = u := by
   have hu : u ∈ K.filter (fun x => deBruijnAdj K x v) := Finset.mem_filter.2 ⟨h.1.1, h.1⟩
@@ -183,7 +251,7 @@ theorem IsNonBranching.forced {p : List (List α)} (h : IsNonBranching K p) (i :
     (hi : i + 1 < p.length) : Forced K p[i] p[i + 1] :=
   h.2.2.2.getElem i hi
 
-/-- Two non-branching paths that agree at one position agree from there on. -/
+-- Two non-branching paths that agree at one position agree from there on.
 theorem IsNonBranching.getElem_add {p q : List (List α)} (hp : IsNonBranching K p)
     (hq : IsNonBranching K q) {i j : ℕ} (hi : i < p.length) (hj : j < q.length)
     (h : p[i] = q[j]) (t : ℕ) (hit : i + t < p.length) (hjt : j + t < q.length) :
@@ -199,7 +267,7 @@ theorem IsNonBranching.getElem_add {p q : List (List α)} (hp : IsNonBranching K
       exact forced_adj h2
     exact (eq_of_forced_of_adj h1 h3).symm
 
-/-- Two non-branching paths that agree at one position agree up to there. -/
+-- Two non-branching paths that agree at one position agree up to there.
 theorem IsNonBranching.getElem_sub {p q : List (List α)} (hp : IsNonBranching K p)
     (hq : IsNonBranching K q) {i j : ℕ} (hi : i < p.length) (hj : j < q.length)
     (h : p[i] = q[j]) (t : ℕ) (hit : t ≤ i) (hjt : t ≤ j) :
@@ -220,8 +288,8 @@ theorem IsNonBranching.getElem_sub {p q : List (List α)} (hp : IsNonBranching K
 
 theorem IsNonBranching.take {p : List (List α)} (hp : IsNonBranching K p) {n : ℕ} (hn : 0 < n) :
     IsNonBranching K (p.take n) := by
-  refine ⟨?_, fun v hv => hp.mem (List.mem_of_mem_take hv), hp.nodup.sublist (List.take_sublist _ _),
-    hp.2.2.2.take n⟩
+  refine ⟨?_, fun v hv => hp.mem (List.mem_of_mem_take hv),
+    hp.nodup.sublist (List.take_sublist _ _), hp.2.2.2.take n⟩
   intro h
   rw [List.take_eq_nil_iff] at h
   rcases h with h | h
@@ -230,7 +298,7 @@ theorem IsNonBranching.take {p : List (List α)} (hp : IsNonBranching K p) {n : 
 
 theorem IsUnitig.nonBranching {p : List (List α)} (h : IsUnitig K p) : IsNonBranching K p := h.1
 
-/-- Two unitigs with the same first `k`-mer are equal. -/
+-- Two unitigs with the same first `k`-mer are equal.
 theorem IsUnitig.eq_of_head {p q : List (List α)} (hp : IsUnitig K p) (hq : IsUnitig K q)
     (hp0 : 0 < p.length) (hq0 : 0 < q.length) (h : p[0] = q[0]) : p = q := by
   have key : ∀ {p q : List (List α)}, IsUnitig K p → IsUnitig K q → ∀ (hp0 : 0 < p.length)
@@ -258,8 +326,8 @@ theorem IsUnitig.eq_of_head {p q : List (List α)} (hp : IsUnitig K p) (hq : IsU
   · exact key hp hq hp0 hq0 h hle
   · exact (key hq hp hq0 hp0 h.symm hle).symm
 
-/-- If a unitig `p` meets a unitig `q` at an earlier position of `p` than of `q`, then `p` is
-circular. -/
+-- If a unitig `p` meets a unitig `q` at an earlier position of `p` than of `q`, then `p` is
+-- circular.
 theorem IsUnitig.isCircular_of_lt {p q : List (List α)} (hp : IsUnitig K p) (hq : IsUnitig K q)
     {i j : ℕ} (hi : i < p.length) (hj : j < q.length) (h : p[i] = q[j]) (hij : i < j) :
     IsCircular K p := by
@@ -311,7 +379,7 @@ theorem isCircular_iff {p : List (List α)} (hp : 0 < p.length) :
     rw [List.getLast?_eq_getElem?, List.getElem?_eq_getElem (by omega)]
   simp only [IsCircular, h1, h2, Option.mem_def, Option.some.injEq, exists_eq_left']
 
-/-- Along a circular non-branching path every step is forced, the last one included. -/
+-- Along a circular non-branching path every step is forced, the last one included.
 theorem IsNonBranching.forced_mod {p : List (List α)} (hp : IsNonBranching K p)
     (hc : IsCircular K p) (i : ℕ) (hi : i < p.length) :
     Forced K p[i] (p[(i + 1) % p.length]'(Nat.mod_lt _ (by omega))) := by
@@ -325,7 +393,7 @@ theorem IsNonBranching.forced_mod {p : List (List α)} (hp : IsNonBranching K p)
     simp only [e]
     exact (isCircular_iff (by omega)).1 hc
 
-/-- The forced step into position `i` of a circular non-branching path. -/
+-- The forced step into position `i` of a circular non-branching path.
 theorem IsNonBranching.forced_pred {p : List (List α)} (hp : IsNonBranching K p)
     (hc : IsCircular K p) (i : ℕ) (hi : i < p.length) :
     Forced K (p[(i + p.length - 1) % p.length]'(Nat.mod_lt _ (by omega))) p[i] := by
@@ -336,7 +404,7 @@ theorem IsNonBranching.forced_pred {p : List (List α)} (hp : IsNonBranching K p
   simp only [e] at h
   exact h
 
-/-- Every rotation of a circular non-branching path is a circular non-branching path. -/
+-- Every rotation of a circular non-branching path is a circular non-branching path.
 theorem IsNonBranching.rotate {p : List (List α)} (hp : IsNonBranching K p) (hc : IsCircular K p)
     (n : ℕ) : IsNonBranching K (p.rotate n) ∧ IsCircular K (p.rotate n) := by
   have hL : 0 < p.length := List.length_pos_iff.2 hp.ne_nil
@@ -389,7 +457,7 @@ private theorem forced_of_append {u : List α} {p : List (List α)}
   rw [List.nodup_append] at this
   exact this.2.2 u hu u (List.mem_singleton_self u) rfl
 
-/-- Every rotation of a circular unitig is a unitig. -/
+-- Every rotation of a circular unitig is a unitig.
 theorem IsUnitig.rotate {p : List (List α)} (hp : IsUnitig K p) (hc : IsCircular K p) (n : ℕ) :
     IsUnitig K (p.rotate n) := by
   have hL : 0 < p.length := List.length_pos_iff.2 hp.1.ne_nil
@@ -408,7 +476,7 @@ theorem IsUnitig.rotate {p : List (List α)} (hp : IsUnitig K p) (hc : IsCircula
     have := eq_of_forced_of_adj hsucc hf.1
     exact hu (List.mem_rotate.2 (this ▸ List.getElem_mem _))
 
-/-- A unitig that meets a circular unitig `p` is a rotation of `p`. -/
+-- A unitig that meets a circular unitig `p` is a rotation of `p`.
 theorem IsUnitig.eq_rotate {p q : List (List α)} (hp : IsUnitig K p) (hc : IsCircular K p)
     (hq : IsUnitig K q) {v : List α} (hvp : v ∈ p) (hvq : v ∈ q) : ∃ n, q = p.rotate n := by
   have hL : 0 < p.length := List.length_pos_iff.2 hp.1.ne_nil
@@ -459,7 +527,7 @@ theorem IsUnitig.eq_rotate {p q : List (List α)} (hp : IsUnitig K p) (hc : IsCi
   simp only [Nat.sub_self] at e0
   exact (hr.eq_of_head hq (by omega) (by omega) e0).symm
 
-/-- Every element of `K` lies on a unitig. -/
+-- Every element of `K` lies on a unitig.
 theorem exists_unitig_mem {v : List α} (hv : v ∈ K) : ∃ p, IsUnitig K p ∧ v ∈ p := by
   set S := (nodupLists K).filter fun p => IsNonBranching K p ∧ v ∈ p
   have hvS : [v] ∈ S := by
@@ -483,7 +551,7 @@ theorem IsUnitig.degrees_of_isCircular {p : List (List α)} (hp : IsUnitig K p)
   obtain ⟨i, hi, rfl⟩ := List.getElem_of_mem hv
   exact ⟨(hp.1.forced_mod hc i hi).2.1, (hp.1.forced_pred hc i hi).2.2⟩
 
-/-- A cycle of `k`-mers of in- and out-degree `1` is a circular unitig. -/
+-- A cycle of `k`-mers of in- and out-degree `1` is a circular unitig.
 theorem isUnitig_of_cycle {c : List (List α)} (hne : c ≠ []) (hnd : c.Nodup)
     (hdeg : ∀ v ∈ c, v ∈ K ∧ outDeg K v = 1 ∧ inDeg K v = 1)
     (hch : (c ++ c.take 1).IsChain (deBruijnAdj K)) : IsUnitig K c ∧ IsCircular K c := by
@@ -513,6 +581,7 @@ section Compacted
 
 variable [LinearOrder α] {K : Finset (List α)}
 
+omit [DecidableEq α] [LinearOrder α] in
 private theorem head?_eq_getElem {P : List (List α)} (h : 0 < P.length) : P.head? = some P[0] := by
   rw [List.head?_eq_getElem?, List.getElem?_eq_getElem h]
 
@@ -528,7 +597,7 @@ private theorem isUnitig_of_mem {P : List (List α)} (hP : P ∈ compactedVertic
     IsUnitig K P :=
   (mem_compactedVertices.1 hP).1
 
-/-- Every element of `K` lies on a vertex of the compacted graph. -/
+-- Every element of `K` lies on a vertex of the compacted graph.
 theorem exists_compactedVertex {v : List α} (hv : v ∈ K) : ∃ P ∈ compactedVertices K, v ∈ P := by
   obtain ⟨p, hp, hvp⟩ := exists_unitig_mem hv
   by_cases hc : IsCircular K p
@@ -561,7 +630,7 @@ private theorem eq_of_isCircular {P Q : List (List α)} (hP : P ∈ compactedVer
     hQm hcQ _ (head?_eq_getElem hRL) _ (List.mem_rotate.2 (List.getElem_mem _))
   exact hPu.eq_of_head hQu hL hRL (le_antisymm h1 h2)
 
-/-- Each element of `K` lies on exactly one vertex of the compacted graph. -/
+-- Each element of `K` lies on exactly one vertex of the compacted graph.
 theorem compactedVertex_unique {P Q : List (List α)} (hP : P ∈ compactedVertices K)
     (hQ : Q ∈ compactedVertices K) {v : List α} (hvP : v ∈ P) (hvQ : v ∈ Q) : P = Q := by
   by_cases hcP : IsCircular K P
@@ -580,8 +649,8 @@ theorem compactedVertex_unique {P Q : List (List α)} (hP : P ∈ compactedVerti
     exact hPu.eq_of_head hQu (by omega) (by omega) e0
   · exact absurd (hQu.isCircular_of_lt hPu hj hi e.symm h) hcQ
 
-/-- Every unitig is a vertex of the compacted graph, up to rotation, and a rotation other than the
-unitig itself only for a circular unitig. -/
+-- Every unitig is a vertex of the compacted graph, up to rotation, and a rotation other than the
+-- unitig itself only for a circular unitig.
 theorem exists_compactedVertex_isRotated {p : List (List α)} (hp : IsUnitig K p) :
     ∃ P ∈ compactedVertices K, p ~r P ∧ (p ≠ P → IsCircular K p) := by
   have hL : 0 < p.length := List.length_pos_iff.2 hp.1.ne_nil
@@ -602,7 +671,7 @@ theorem exists_compactedVertex_isRotated {p : List (List α)} (hp : IsUnitig K p
     have e := hp.eq_of_head hPu hL hj hjv.symm
     exact ⟨P, hP, e ▸ List.IsRotated.refl p, fun h => absurd e h⟩
 
-/-- The compacted graph has at most as many vertices as the de Bruijn graph. -/
+-- The compacted graph has at most as many vertices as the de Bruijn graph.
 theorem card_compactedVertices_le : (compactedVertices K).card ≤ K.card := by
   refine Finset.card_le_card_of_injOn (fun P => P.headD []) ?_ ?_
   · intro P hP
@@ -631,11 +700,13 @@ private theorem length_le_length_flatten {β : Type*} :
     · have := length_le_length_flatten L l hl
       omega
 
+omit [DecidableEq α] [LinearOrder α] in
 private theorem length_reading (Ps : List (List (List α))) (a b : ℕ) :
     (reading Ps a b).length = Ps.flatten.length - a - b := by
   simp only [reading, List.length_take, List.length_drop]
   omega
 
+omit [DecidableEq α] [LinearOrder α] in
 private theorem reading_eq_cons {Ps : List (List (List α))} {a b : ℕ}
     (h : a + b < Ps.flatten.length) :
     reading Ps a b = Ps.flatten[a] :: reading Ps (a + 1) b := by
@@ -644,6 +715,7 @@ private theorem reading_eq_cons {Ps : List (List (List α))} {a b : ℕ}
     show Ps.flatten.length - a - b = Ps.flatten.length - (a + 1) - b + 1 by omega,
     List.take_succ_cons]
 
+omit [DecidableEq α] [LinearOrder α] in
 private theorem reading_cons_length (P : List (List α)) (Ps : List (List (List α))) (b : ℕ) :
     reading (P :: Ps) P.length b = reading Ps 0 b := by
   unfold reading
@@ -651,6 +723,7 @@ private theorem reading_cons_length (P : List (List α)) (Ps : List (List (List 
   congr 1
   omega
 
+omit [DecidableEq α] [LinearOrder α] in
 private theorem flatten_getElem_of_lt {P : List (List α)} {Ps : List (List (List α))} {a : ℕ}
     (h : a < P.length) :
     (P :: Ps).flatten[a]'(by rw [List.flatten_cons, List.length_append]; omega) = P[a] := by
@@ -688,7 +761,7 @@ private theorem flatten_isChain {Ps : List (List (List α))}
   rw [hxu, hyv]
   exact huv
 
-/-- A walk of the compacted graph read at `k`-mer resolution is a walk of the de Bruijn graph. -/
+-- A walk of the compacted graph read at `k`-mer resolution is a walk of the de Bruijn graph.
 theorem IsOffsetWalk.isWalk {Ps : List (List (List α))} {a b : ℕ} (h : IsOffsetWalk K Ps a b) :
     IsWalk K (reading Ps a b) := by
   refine ⟨?_, fun w hw => ?_, ?_⟩
@@ -702,8 +775,7 @@ theorem IsOffsetWalk.isWalk {Ps : List (List (List α))} {a b : ℕ} (h : IsOffs
     exact (isUnitig_of_mem (h.2.1 P hP)).1.mem hwP
   · exact ((flatten_isChain h.2.1 h.2.2.1).drop a).take _
 
-/-- Every walk of the de Bruijn graph is a walk of the compacted graph read at `k`-mer
-resolution. -/
+-- Every walk of the de Bruijn graph is a walk of the compacted graph read at `k`-mer resolution.
 theorem exists_offsetWalk : ∀ (W : List (List α)), IsWalk K W →
     ∃ Ps a b, IsOffsetWalk K Ps a b ∧ reading Ps a b = W
   | [], hW => absurd rfl hW.1
@@ -794,8 +866,7 @@ theorem exists_offsetWalk : ∀ (W : List (List α)), IsWalk K W →
       · rw [reading_eq_cons (by omega), show a - 1 + 1 = a by omega, hread,
           flatten_getElem_of_lt (by omega), e]
 
-/-- A walk of the de Bruijn graph is read from only one walk of the compacted graph with
-offsets. -/
+-- A walk of the de Bruijn graph is read from only one walk of the compacted graph with offsets.
 theorem offsetWalk_unique : ∀ (W : List (List α)) (Ps Qs : List (List (List α))) (a b c d : ℕ),
     IsOffsetWalk K Ps a b → IsOffsetWalk K Qs c d → reading Ps a b = W → reading Qs c d = W →
     Ps = Qs ∧ a = c ∧ b = d
@@ -914,6 +985,7 @@ section Spelling
 
 variable {K : Finset (List α)}
 
+omit [DecidableEq α] in
 private theorem kmers_cons_of_le (k : ℕ) (a : α) (s : List α) (hk : k ≤ s.length + 1) :
     kmers k (a :: s) = (a :: s).take k :: kmers k s := by
   apply List.ext_getElem
@@ -924,11 +996,13 @@ private theorem kmers_cons_of_le (k : ℕ) (a : α) (s : List α) (hk : k ≤ s.
     | zero => simp [kmers]
     | succ i => simp [kmers]
 
+omit [DecidableEq α] in
 private theorem kmers_of_length_eq (k : ℕ) (v : List α) (hv : v.length = k) : kmers k v = [v] := by
   simp [kmers, hv]
 
-/-- A nonempty list of `k`-mers (`1 ≤ k`) whose consecutive members overlap in `k - 1` letters is
-the list of `k`-mers of the string it spells, and that string has `k + ℓ - 1` letters. -/
+-- A nonempty list of `k`-mers (`1 ≤ k`) whose consecutive members overlap in `k - 1` letters is the
+-- list of `k`-mers of the string it spells, and that string has `k + ℓ - 1` letters.
+omit [DecidableEq α] in
 theorem kmers_spell_of_isChain (k : ℕ) (hk : 1 ≤ k) : ∀ (W : List (List α)), W ≠ [] →
     (∀ w ∈ W, w.length = k) → W.IsChain (fun u v => (kmerEdge u).2 = (kmerEdge v).1) →
     kmers k (spell W) = W ∧ (spell W).length = k + W.length - 1
@@ -968,16 +1042,18 @@ theorem kmers_spell_of_isChain (k : ℕ) (hk : 1 ≤ k) : ∀ (W : List (List α
     · simp only [List.length_cons] at ih2 ⊢
       omega
 
-/-- The `k`-mers of the string spelled by a walk of the de Bruijn graph of a set of `k`-mers are
-the walk, and the string has `k + ℓ - 1` letters for a walk of `ℓ` `k`-mers. -/
+-- The `k`-mers of the string spelled by a walk of the de Bruijn graph of a set of `k`-mers are the
+-- walk, and the string has `k + ℓ - 1` letters for a walk of `ℓ` `k`-mers.
+omit [DecidableEq α] in
 theorem IsWalk.kmers_spell {k : ℕ} (hk : 1 ≤ k) (hK : ∀ w ∈ K, w.length = k)
     {W : List (List α)} (hW : IsWalk K W) :
     kmers k (spell W) = W ∧ (spell W).length = k + W.length - 1 :=
   kmers_spell_of_isChain k hk W hW.1 (fun w hw => hK w (hW.2.1 w hw))
     (hW.2.2.imp fun _ _ h => h.2.2)
 
-/-- The steps of a walk of the de Bruijn graph of a set of `k`-mers are the de Bruijn edges of
-order `k + 1` of the string it spells. -/
+-- The steps of a walk of the de Bruijn graph of a set of `k`-mers are the de Bruijn edges of order
+-- `k + 1` of the string it spells.
+omit [DecidableEq α] in
 theorem IsWalk.zip_tail_eq {k : ℕ} (hk : 1 ≤ k) (hK : ∀ w ∈ K, w.length = k)
     {W : List (List α)} (hW : IsWalk K W) :
     W.zip W.tail = deBruijnEdges (k + 1) (spell W) := by
@@ -985,8 +1061,9 @@ theorem IsWalk.zip_tail_eq {k : ℕ} (hk : 1 ≤ k) (hK : ∀ w ∈ K, w.length 
   simp only [Nat.add_sub_cancel] at h
   rwa [(hW.kmers_spell hk hK).1] at h
 
-/-- The strings spelled by walks of the de Bruijn graph of a set `K` of `k`-mers are the strings
-with at least `k` letters whose `k`-mers all lie in `K`. -/
+-- The strings spelled by walks of the de Bruijn graph of a set `K` of `k`-mers are the strings with
+-- at least `k` letters whose `k`-mers all lie in `K`.
+omit [DecidableEq α] in
 theorem setOf_spell_isWalk {k : ℕ} (hk : 1 ≤ k) (hK : ∀ w ∈ K, w.length = k) :
     {s | ∃ W, IsWalk K W ∧ spell W = s} = {s | k ≤ s.length ∧ ∀ w ∈ kmers k s, w ∈ K} := by
   ext s
