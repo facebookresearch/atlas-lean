@@ -65,14 +65,26 @@ namespace Cslib.Bioinformatics.GeneNetworks.KShortestPseudoTree
 
 variable {V : Type*}
 
--- The length of a path given by its list of vertices: the sum of the lengths of its consecutive
--- edges.
+/-- **Length of a path in the k-shortest-paths model.** Let $d$ be a real length on ordered pairs
+of vertices. The length of a path given as a list of vertices $v_0, \dots, v_m$ is the sum
+$\sum_{i < m} d(v_i, v_{i+1})$ of the lengths of its consecutive pairs of vertices; a list with at
+most one vertex has length $0$.
+
+Source: Y.-K. Shih and S. Parthasarathy, "A single source k-shortest paths algorithm to infer
+regulatory pathways in a gene network", *Bioinformatics* 28 (2012), i49–i58, §4.2, where the
+distance of a path followed by an edge is the sum of their distances. -/
 def pathLength (d : V → V → ℝ) : List V → ℝ
   | u :: v :: rest => d u v + pathLength d (v :: rest)
   | _ => 0
 
--- A list of vertices is a simple path from `s` to `a` in `G` when it is a chain of edges of `G`
--- from `s` to `a` (CSLib's `List.IsChainFromTo`) that repeats no vertex.
+/-- **Simple path from a source in the k-shortest-paths model.** Let $G$ be a digraph and $s, a$
+vertices. A list of vertices is a simple path from $s$ to $a$ in $G$ when it is a chain from $s$
+to $a$ in the adjacency relation of $G$ (a nonempty list that starts at $s$, ends at $a$ and joins
+consecutive vertices by edges of $G$, CSLib's `List.IsChainFromTo`) and repeats no vertex.
+
+Source: Y.-K. Shih and S. Parthasarathy, "A single source k-shortest paths algorithm to infer
+regulatory pathways in a gene network", *Bioinformatics* 28 (2012), i49–i58, §4.2, where the
+top-$k$ shortest paths are simple paths, in which no node appears twice. -/
 def IsSimplePath (G : Digraph V) (s a : V) (p : List V) : Prop :=
   p.IsChainFromTo G.Adj s a ∧ p.Nodup
 
@@ -214,7 +226,14 @@ end SimplePath
 variable [Fintype V]
 
 open Classical in
--- The finite set of simple paths from `s` to `a`.
+/-- **Finite set of simple paths in the k-shortest-paths model.** Let $G$ be a digraph on a finite
+vertex type and $s, a$ vertices. This is the finite set of all simple paths from $s$ to $a$ in
+$G$: the lists of distinct vertices that start at $s$, end at $a$ and join consecutive vertices by
+edges of $G$.
+
+Source: Y.-K. Shih and S. Parthasarathy, "A single source k-shortest paths algorithm to infer
+regulatory pathways in a gene network", *Bioinformatics* 28 (2012), i49–i58, §4.2, where the
+$k$-shortest paths from the starting node to a node are chosen among its simple paths. -/
 noncomputable def simplePaths (G : Digraph V) (s a : V) : Finset (List V) :=
   ((Finset.univ : Finset {l : List V // l.Nodup}).map (Function.Embedding.subtype _)).filter
     (IsSimplePath G s a)
