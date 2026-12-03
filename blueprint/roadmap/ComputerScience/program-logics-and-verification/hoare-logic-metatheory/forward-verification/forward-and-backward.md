@@ -22,4 +22,4 @@ Each condition says: for every pair of stores related by a terminating execution
 
 ## Sources
 
-- Frank Pfenning, [*Weakest Preconditions and Strongest Postconditions*](https://www.cs.cmu.edu/~15414/s23/s22/lectures/11-post.pdf), CMU 15-414, lecture 11 (2022), §§2–3 and 5, the semantic characterizations of weakest precondition (for partial correctness) and strongest postcondition.
+- Frank Pfenning, [*Weakest Preconditions and Strongest Postconditions*](https://www.cs.cmu.edu/~15414/s23/s22/lectures/11-post.pdf), CMU 15-414, lecture 11 (2022), §§2–3 and 5–6, the semantic characterizations and the equivalence of forward and backward validity for partial correctness.
