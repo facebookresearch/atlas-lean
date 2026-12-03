@@ -8,8 +8,10 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-public import Mathlib.Data.Fintype.Card
+public import Mathlib.Algebra.Ring.BooleanRing
+public import Mathlib.Computability.StateTransition
 public import Mathlib.Data.PFun
+public import Mathlib.InformationTheory.Hamming
 public import Mathlib.Logic.Equiv.Fin.Rotate
 import Mathlib.Data.Fintype.Pigeonhole
 
@@ -45,23 +47,27 @@ none of the results depends on that choice.
   cycle contains an anchor.
 * `eq_of_mem_reconstruct` (Proposition 2): whenever Algorithm 1, run on `transform succ a A`,
   halts from a vertex `i`, it returns the original row `A i`.
-* `popcount_transform_le` (Proposition 4): once every vertex whose transformed row has more set
-  bits than its original row is made an anchor as well, no row of the transformed matrix has more
-  set bits than the corresponding row of `A`.
+* `hammingNorm_transform_le` (Proposition 4): once every vertex whose transformed row has more
+  set bits than its original row is made an anchor as well, no row of the transformed matrix has
+  more set bits than the corresponding row of `A`.
 
 ## Modelling notes
 
 * Algorithm 1 halts from `i` exactly when its loop reaches an anchor after finitely many passes
-  (`dom_reconstruct_iff`: some iterate `succⁿ i` is defined and is an anchor). A pass from a
-  vertex that is neither an anchor nor has a successor is undefined, so the run does not halt.
+  (`dom_reconstruct_iff`: `i` reaches an anchor `j` by successor steps,
+  `StateTransition.Reaches succ i j`). A pass from a vertex that is not an anchor and has no
+  successor is undefined, so the run does not halt.
 * The source requires sinks to be anchors and does not define the transformed row of a sink that
   is not an anchor; `transform` keeps the row there. Proposition 1 does not involve the
   transformed rows, and a run of Algorithm 1 that halts never reaches such a sink, so
-  Proposition 2 does not depend on this choice either.
-* The source's anchor optimization makes an anchor of every vertex `v` with
-  `popcount (A* v) > popcount (A v)`, for the transform `A*` of the anchors it starts from, and
-  keeps the other anchors; Proposition 4 is about the transform for the new anchors.
-  `popcount_transform_le` allows any larger set of anchors.
+  Proposition 2 does not depend on this choice either; nor does Proposition 4, whose optimization
+  makes an anchor of any vertex whose transformed row is denser than its row.
+* The number of set bits of a row `x : L → Bool`, the source's popcount, is its Hamming norm
+  `hammingNorm x`, the number of labels `l` with `x l ≠ 0`, that is, with `x l = true`.
+* The source's anchor optimization makes an anchor of every vertex `v` whose row `A* v` has more
+  set bits than `A v`, for the transform `A*` of the anchors it starts from, and keeps the other
+  anchors; Proposition 4 is about the transform for the new anchors. `hammingNorm_transform_le`
+  allows any larger set of anchors.
 * The "if" direction of Proposition 1 needs finitely many vertices: on an infinite vertex type, a
   successor path without anchors may neither end nor close a cycle.
 * Not covered: the anchor assignment (the source's Algorithm 2 and Proposition 3), and the
@@ -87,7 +93,8 @@ variable {V L : Type*}
 `a : V → Bool` and an annotation matrix given by its rows `A : V → L → Bool`, the row of the
 transformed matrix `A*` at a vertex `u` is `A u` if `u` is an anchor (`a u = true`), and otherwise
 the element-wise XOR of `A u` and `A v` for the successor `v` of `u`, `succ u = some v`. At a sink
-that is not an anchor it is `A u`.
+that is not an anchor, which the source excludes (it requires sinks to be anchors), it is `A u` by
+convention.
 
 Source: D. Danciu, M. Karasikov, H. Mustafa, A. Kahles and G. Rätsch, *Topology-based
 sparsification of graph annotations*, Bioinformatics 37 (Supplement 1) (2021) i169–i176,
@@ -100,8 +107,8 @@ def transform (succ : V → Option V) (a : V → Bool) (A : V → L → Bool) (u
 
 -- One pass through the loop of Algorithm 1, on its state (current vertex, accumulated row): at an
 -- anchor the loop ends and returns the row (`Sum.inl`); at any other vertex it moves to the
--- successor `j` and XORs the row `B j` into the accumulated row (`Sum.inr`); at a sink that is not
--- an anchor the pass is undefined.
+-- successor `j` and XORs the row `B j` into the accumulated row (`Sum.inr`); at a vertex that is
+-- not an anchor and has no successor the pass is undefined.
 def reconstructStep (succ : V → Option V) (a : V → Bool) (B : V → L → Bool) :
     V × (L → Bool) →. (L → Bool) ⊕ (V × (L → Bool)) := fun s =>
   if a s.1 then Part.some (Sum.inl s.2) else
@@ -115,8 +122,8 @@ and an anchor vector `a`, from a vertex `i`: the accumulated row starts as `B i`
 current vertex is not an anchor, the loop moves to its successor `j` and XORs `B j` into the row
 element-wise; at an anchor it returns the row. `reconstruct succ a B i` is the partial value of
 this loop (`PFun.fix`): it is defined exactly when the loop reaches an anchor after finitely many
-passes, and its value is then the returned row; a pass from a vertex that is neither an anchor
-nor has a successor is undefined.
+passes, and its value is then the returned row; a pass from a vertex that is not an anchor and has
+no successor is undefined.
 
 Source: D. Danciu, M. Karasikov, H. Mustafa, A. Kahles and G. Rätsch, *Topology-based
 sparsification of graph annotations*, Bioinformatics 37 (Supplement 1) (2021) i169–i176,
@@ -135,28 +142,6 @@ sparsification of graph annotations*, Bioinformatics 37 (Supplement 1) (2021) i1
 Section 2.2. -/
 def IsCycle (succ : V → Option V) {r : ℕ} (c : Fin r → V) : Prop :=
   0 < r ∧ Function.Injective c ∧ ∀ i, succ (c i) = some (c (finRotate r i))
-
--- The vertex reached from `i` after `n` successor steps, `succⁿ i`, or `none` if a step
--- leaves a sink.
-def succIter (succ : V → Option V) : ℕ → V → Option V
-  | 0, i => some i
-  | n + 1, i => (succ i).bind (succIter succ n)
-
--- The number of set bits of a row.
-def popcount [Fintype L] (x : L → Bool) : ℕ := (Finset.univ.filter fun l => x l = true).card
-
-theorem succIter_succ' (succ : V → Option V) (n : ℕ) (i : V) :
-    succIter succ (n + 1) i = (succIter succ n i).bind succ := by
-  induction n generalizing i with
-  | zero =>
-    change (succ i).bind (succIter succ 0) = succ i
-    cases succ i <;> rfl
-  | succ n ih =>
-    change (succ i).bind (succIter succ (n + 1)) = ((succ i).bind (succIter succ n)).bind succ
-    rw [Option.bind_assoc]
-    congr 1
-    funext j
-    exact ih j
 
 private theorem inl_mem_reconstructStep {succ : V → Option V} {a : V → Bool} {B : V → L → Bool}
     {v : V} {row b : L → Bool} :
@@ -186,36 +171,30 @@ private theorem inr_mem_reconstructStep {succ : V → Option V} {a : V → Bool}
 
 theorem dom_fix_reconstructStep_iff (succ : V → Option V) (a : V → Bool) (B : V → L → Bool)
     (s : V × (L → Bool)) :
-    ((reconstructStep succ a B).fix s).Dom ↔ ∃ n j, succIter succ n s.1 = some j ∧ a j = true := by
+    ((reconstructStep succ a B).fix s).Dom ↔
+      ∃ j, StateTransition.Reaches succ s.1 j ∧ a j = true := by
   constructor
   · intro h
-    refine PFun.fixInduction' (C := fun s => ∃ n j, succIter succ n s.1 = some j ∧ a j = true)
-      (Part.get_mem h) ?_ ?_
+    refine PFun.fixInduction'
+      (C := fun s => ∃ j, StateTransition.Reaches succ s.1 j ∧ a j = true) (Part.get_mem h) ?_ ?_
     · rintro ⟨v, row⟩ hv
-      exact ⟨0, v, rfl, (inl_mem_reconstructStep.1 hv).1⟩
-    · rintro ⟨v₀, row₀⟩ ⟨v₁, row₁⟩ - hv ⟨n, j, hn, hj⟩
+      exact ⟨v, Relation.ReflTransGen.refl, (inl_mem_reconstructStep.1 hv).1⟩
+    · rintro ⟨v₀, row₀⟩ ⟨v₁, row₁⟩ - hv ⟨j, hj, haj⟩
       obtain ⟨-, hs, -⟩ := inr_mem_reconstructStep.1 hv
-      exact ⟨n + 1, j, by simpa [succIter, hs] using hn, hj⟩
-  · rintro ⟨n, j, hn, hj⟩
-    induction n generalizing s with
-    | zero =>
-      obtain ⟨v, row⟩ := s
-      cases hn
-      exact Part.dom_iff_mem.2 ⟨row, PFun.fix_stop (inl_mem_reconstructStep.2 ⟨hj, rfl⟩)⟩
-    | succ n ih =>
-      obtain ⟨v, row⟩ := s
+      exact ⟨j, Relation.ReflTransGen.head hs hj, haj⟩
+  · rintro ⟨j, hj, haj⟩
+    obtain ⟨v, row⟩ := s
+    dsimp only at hj
+    induction hj using Relation.ReflTransGen.head_induction_on generalizing row with
+    | refl => exact Part.dom_iff_mem.2 ⟨row, PFun.fix_stop (inl_mem_reconstructStep.2 ⟨haj, rfl⟩)⟩
+    | @head v v' hvv' _ ih =>
       cases ha : a v
-      · obtain ⟨v', hv', hn'⟩ : ∃ v', succ v = some v' ∧ succIter succ n v' = some j := by
-          simp only [succIter] at hn
-          cases hs : succ v with
-          | none => simp [hs] at hn
-          | some v' => exact ⟨v', rfl, by simpa [hs] using hn⟩
-        rw [PFun.fix_fwd_eq (inr_mem_reconstructStep.2 ⟨ha, hv', rfl⟩)]
-        exact ih _ hn'
+      · rw [PFun.fix_fwd_eq (inr_mem_reconstructStep.2 ⟨ha, hvv', rfl⟩)]
+        exact ih _
       · exact Part.dom_iff_mem.2 ⟨row, PFun.fix_stop (inl_mem_reconstructStep.2 ⟨ha, rfl⟩)⟩
 
 theorem dom_reconstruct_iff (succ : V → Option V) (a : V → Bool) (B : V → L → Bool) (i : V) :
-    (reconstruct succ a B i).Dom ↔ ∃ n j, succIter succ n i = some j ∧ a j = true :=
+    (reconstruct succ a B i).Dom ↔ ∃ j, StateTransition.Reaches succ i j ∧ a j = true :=
   dom_fix_reconstructStep_iff succ a B (i, B i)
 
 /-- **RowDiff reconstruction halts everywhere iff sinks and RowDiff cycles hold anchors.** Let the
@@ -237,45 +216,44 @@ theorem forall_dom_reconstruct_iff [Finite V] (succ : V → Option V) (a : V →
   constructor
   · intro h
     refine ⟨fun u hu => ?_, fun r c hc => ?_⟩
-    · obtain ⟨n, j, hn, hj⟩ := h u
-      cases n with
-      | zero => cases hn; exact hj
-      | succ n => simp [succIter, hu] at hn
-    · obtain ⟨n, j, hn, hj⟩ := h (c ⟨0, hc.1⟩)
-      have key : ∀ (m : ℕ) (k : Fin r), ∃ k', succIter succ m (c k) = some (c k') := by
-        intro m
-        induction m with
-        | zero => exact fun k => ⟨k, rfl⟩
-        | succ m ih =>
-          intro k
-          obtain ⟨k', hk'⟩ := ih (finRotate r k)
-          refine ⟨k', ?_⟩
-          change (succ (c k)).bind (succIter succ m) = some (c k')
-          rw [hc.2.2 k]
-          exact hk'
-      obtain ⟨k', hk'⟩ := key n ⟨0, hc.1⟩
-      rw [hk'] at hn
-      cases hn
-      exact ⟨k', hj⟩
+    · obtain ⟨j, hj, haj⟩ := h u
+      rcases Relation.ReflTransGen.cases_head hj with rfl | ⟨w, hw, -⟩
+      · exact haj
+      · rw [Option.mem_def, hu] at hw
+        cases hw
+    · obtain ⟨j, hj, haj⟩ := h (c ⟨0, hc.1⟩)
+      have key : ∀ w, StateTransition.Reaches succ (c ⟨0, hc.1⟩) w → ∃ k, w = c k := by
+        intro w hw
+        induction hw with
+        | refl => exact ⟨_, rfl⟩
+        | tail _ hst ih =>
+          obtain ⟨k, rfl⟩ := ih
+          refine ⟨finRotate r k, ?_⟩
+          rw [Option.mem_def, hc.2.2 k] at hst
+          exact (Option.some.inj hst).symm
+      obtain ⟨k, rfl⟩ := key j hj
+      exact ⟨k, haj⟩
   · rintro ⟨hsink, hcyc⟩ i
     by_contra hne
     simp only [not_exists, not_and] at hne
-    have hdef : ∀ n, ∃ j, succIter succ n i = some j := by
+    have hdef : ∀ n, ∃ j, (fun o => o.bind succ)^[n] (some i) = some j ∧
+        StateTransition.Reaches succ i j := by
       intro n
       induction n with
-      | zero => exact ⟨i, rfl⟩
+      | zero => exact ⟨i, rfl, Relation.ReflTransGen.refl⟩
       | succ n ih =>
-        obtain ⟨j, hj⟩ := ih
-        rw [succIter_succ', hj, Option.bind_some]
+        obtain ⟨j, hj, hij⟩ := ih
+        simp only [Function.iterate_succ_apply', hj, Option.bind_some]
         cases hs : succ j with
-        | none => exact absurd (hsink j hs) (hne n j hj)
-        | some j' => exact ⟨j', rfl⟩
-    choose p hp using hdef
-    have hpa : ∀ n, a (p n) ≠ true := fun n => hne n (p n) (hp n)
+        | none => exact absurd (hsink j hs) (hne j hij)
+        | some j' => exact ⟨j', rfl, hij.tail hs⟩
+    choose p hp hpr using hdef
+    have hpa : ∀ n, a (p n) ≠ true := fun n => hne (p n) (hpr n)
     have hps : ∀ n, succ (p n) = some (p (n + 1)) := by
       intro n
       have h := hp (n + 1)
-      rwa [succIter_succ', hp n, Option.bind_some] at h
+      simp only [Function.iterate_succ_apply', hp n, Option.bind_some] at h
+      exact h
     obtain ⟨x, y, hxy, hpxy⟩ := Finite.exists_ne_map_eq_of_infinite p
     have hex : ∃ m', ∃ m < m', p m = p m' := by
       rcases lt_or_gt_of_ne hxy with h | h
@@ -344,18 +322,19 @@ theorem eq_of_mem_reconstruct (succ : V → Option V) (a : V → Bool) (A : V �
 successor choice, `A : V → L → Bool` an annotation matrix and `a : V → Bool` an anchor vector, and
 let `a'` be an anchor vector that keeps every anchor of `a` and also makes an anchor of every
 vertex `v` whose transformed row has more set bits than its original row,
-`popcount (A v) < popcount (transform succ a A v)`, where `popcount x` counts the labels `l` with
-`x l = true`. Then every row of the transform for the new anchors, `transform succ a' A`, has at
-most as many set bits as the corresponding row of `A`. (The source's optimization takes for `a'`
-exactly the anchors of `a` and those vertices.)
+`hammingNorm (A v) < hammingNorm (transform succ a A v)`. Here `hammingNorm x`, the Hamming norm
+of a row `x : L → Bool`, counts the labels `l` with `x l ≠ 0`, that is, with `x l = true`: the
+source's popcount. Then every row of the transform for the new anchors, `transform succ a' A`,
+has at most as many set bits as the corresponding row of `A`. (The source's optimization takes
+for `a'` exactly the anchors of `a` and those vertices.)
 
 Source: D. Danciu, M. Karasikov, H. Mustafa, A. Kahles and G. Rätsch, *Topology-based
 sparsification of graph annotations*, Bioinformatics 37 (Supplement 1) (2021) i169–i176,
 Section 2.3.1, Proposition 4. -/
-theorem popcount_transform_le [Fintype L] (succ : V → Option V) (a a' : V → Bool)
+theorem hammingNorm_transform_le [Fintype L] (succ : V → Option V) (a a' : V → Bool)
     (A : V → L → Bool) (ha : ∀ v, a v = true → a' v = true)
-    (hopt : ∀ v, popcount (A v) < popcount (transform succ a A v) → a' v = true) (v : V) :
-    popcount (transform succ a' A v) ≤ popcount (A v) := by
+    (hopt : ∀ v, hammingNorm (A v) < hammingNorm (transform succ a A v) → a' v = true) (v : V) :
+    hammingNorm (transform succ a' A v) ≤ hammingNorm (A v) := by
   cases h' : a' v
   · have h₁ : a v = false := by
       cases h : a v
