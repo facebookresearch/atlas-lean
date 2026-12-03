@@ -22,6 +22,10 @@ where $\beta(t;\alpha)$ is the time-scale function of the [Poisson-gamma transit
 
 - [Poisson-gamma transition law of the Feller diffusion](poisson-gamma-transition-law-of-the-feller-diffusion.md)
 
+## Proof depends on
+
+- [Uniform k-sample of a coalescent point process as a mixture of Bernoulli samples](../../../Biology/coalescent-theory/partition-valued-kingman-coalescent/sampled-genealogies-of-coalescent-point-processes/uniform-k-sample-of-a-coalescent-point-process-as-a-mixture-of-bernoulli-samples.md)
+
 ## Proof idea
 
 A CPP tree is encoded by i.i.d. node heights $H_1, H_2, \dots$ stopped at the first exceeding $t$; Bernoulli sampling of a birth–death CPP is again a CPP with a modified node-height law, and passing to the diffusion limit with sampling probability proportional to $\epsilon$ keeps $\gamma$ finite, giving item 1. Item 2 transfers Lambert's theorem that uniform $k$-samples of a CPP are mixtures of Bernoulli-sampled CPPs over the sampling probability; in the limit the mixing variable is the Poisson intensity. Item 3 follows because the node-height law depends on $(\alpha, \nu)$ only through $(|\alpha|, \gamma_\nu)$. For $\alpha \ne 0$ and an improper uniform prior on $t$, the expected inter-coalescence times of a sample of $n$ are hypergeometric functions $\frac{\gamma}{\delta}\frac{1}{k}\,{}_2F_1(n-k+1, 1; n+1; 1-\gamma)$.
