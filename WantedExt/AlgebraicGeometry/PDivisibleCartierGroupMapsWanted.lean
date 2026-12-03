@@ -14,9 +14,9 @@ public import MathlibExt.AlgebraicGeometry.PDivisibleCartierGroupMaps
 /-!
 # Original Cartier-dual group map and F/V assembly
 
-Finite maps already use the completed native Cartier functor. These
-requests assemble their actual geometric towers, base changes and
-relative scheme Frobenius. They require no inverse Frobenius on R.
+Finite maps use the native Cartier functor. The tower construction is contravariant;
+the Frobenius and Verschiebung data use base change and relative scheme Frobenius,
+without an inverse Frobenius on `R`.
 
 Source: BBM82; Scholze--Weinstein1211.6357v2, Sections3.1 and4.1.
 -/
@@ -30,6 +30,11 @@ open _root_.AlgebraicGeometry
 open MathlibExt.AlgebraicGeometry.PDivisibleGroupSchemes
 open MathlibExt.AlgebraicGeometry.PDivisibleCartierTowerModels
 open MathlibExt.AlgebraicGeometry.PDivisibleCartierGroupMaps
+
+@[deprecated MathlibExt.AlgebraicGeometry.PDivisibleCartierGroupMaps.cartierDualTowerMap
+  (since := "2026-12-03")]
+alias cartierDualTowerMap :=
+  MathlibExt.AlgebraicGeometry.PDivisibleCartierGroupMaps.cartierDualTowerMap
 
 /-- Let $p$ be a prime, $R$ a commutative ring of characteristic $p$, $G$ a $p$-divisible group over
 $\operatorname{Spec} R$ and $D_G$ a chosen Cartier dual tower of $G$. Then there are Frobenius and

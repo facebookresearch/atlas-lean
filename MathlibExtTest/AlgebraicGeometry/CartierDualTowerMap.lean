@@ -18,6 +18,13 @@ open scoped CategoryTheory.MonObj
 variable {p : ℕ} [Fact p.Prime] {R : Type} [CommRing R]
   {G : PDivisibleGroup (Spec (.of R)) p} (DG : CartierDualTower p R G)
 
+example {H : PDivisibleGroup (Spec (.of R)) p} (f : PDivisibleGroupMaps.Hom p G H)
+    (DH : CartierDualTower p R H) (n : ℕ) :
+    finiteMap p R (cartierDualTowerMap p R G H f DG DH).hom n =
+      (DH.finiteIso n).hom ≫ finiteDualMap p R f n ≫ (DG.finiteIso n).inv := by
+  have h := (cartierDualTowerMap p R G H f DG DH).finite n
+  simpa using congrArg (fun a => a ≫ (DG.finiteIso n).inv) h
+
 private noncomputable def identTowerMap : PDivisibleGroupMaps.Hom p G G :=
   ⟨𝟙 G.levels, fun n => by change IsMonHom (𝟙 (G.levels.obj n)); infer_instance⟩
 
@@ -38,5 +45,5 @@ private theorem identityComponent (d : DualHom p R (identTowerMap (p := p) (G :=
     a.hom.hom.hom.hom) h₃
 
 example (n : ℕ) :
-    (WantedExt.AlgebraicGeometry.PDivisibleCartierGroupMaps.cartierDualTowerMap p R G G
-      identTowerMap DG DG).hom.levels.app n = 𝟙 _ := identityComponent DG _ n
+    (cartierDualTowerMap p R G G identTowerMap DG DG).hom.levels.app n = 𝟙 _ :=
+  identityComponent DG _ n
