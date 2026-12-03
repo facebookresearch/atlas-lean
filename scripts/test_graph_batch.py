@@ -1698,6 +1698,23 @@ class Batches(unittest.TestCase):
             with patch.object(batch.wiki, "ROOT", self.root):
                 self.assertIn("which is a card", batch.missing_folders(head, named)[0], uri)
                 self.assertEqual(batch.missing_folders(head, {("Algebra/groups", "Group basics"): "group-basics"}), [])
+        # A row that holds a line separator in a string, or spells its keys with escapes, is one row all the same.
+        card["subject"][0]["uri"] = "../roadmap/Algebra/groups/editor-home/README.md"
+        card["title"] = "Editor\u2028home"
+        written = json.dumps(card, ensure_ascii=False).replace('"card"', '"c\\u0061rd"')
+        self.write("blueprint/links/Algebra.jsonl", rows + written + "\n")
+        head = self.commit("a card spelt otherwise")
+        with patch.object(batch.wiki, "ROOT", self.root):
+            self.assertIn("which is a card", batch.missing_folders(head, named)[0])
+        # A card's own row says so: defaults that give every row a card make none of them one.
+        del card["extensions"]
+        card["label"] = "card"
+        defaults["extensions"] = {sync.OWN: {"card": {"main": "af_" + "1" * 24}}}
+        self.write("blueprint/links/_defaults.json", json.dumps(defaults) + "\n")
+        self.write("blueprint/links/Algebra.jsonl", rows + json.dumps(card) + "\n")
+        head = self.commit("no card")
+        with patch.object(batch.wiki, "ROOT", self.root):
+            self.assertEqual(batch.missing_folders(head, named), [])
 
     def test_new_pages_of_a_topic_go_in_the_folder_its_placements_name(self) -> None:
         taxonomy = json.loads((self.root / "scripts/taxonomy.json").read_text())

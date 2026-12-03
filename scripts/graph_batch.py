@@ -825,9 +825,9 @@ def missing_folders(commit: str, named: dict[tuple[str, str], str]) -> list[str]
 
 
 def card_folders(commit: str) -> set[str]:
-    """The folders of *commit*'s roadmap that are cards, by path from the roadmap: those whose folder page's row says
-    so (docs/cards.md), each row read as the sync reads it, merged over the links folder's defaults (sync.effective)
-    and joined to its page by its subject as Autoform finds it (sync.subject_of)."""
+    """The folders of *commit*'s roadmap that are cards, by path from the roadmap: those whose folder page's own row
+    says so (docs/cards.md), each row read as the sync reads it (sync.read_rows) and joined to its page by its
+    subject as Autoform finds it, over the links folder's defaults (sync.effective, sync.subject_of)."""
     defaults = blob(commit, "blueprint/links/_defaults.json")
     template = {} if defaults is None else sync.template_of(defaults)
     roadmap = sync.LINKS.parent / "roadmap"
@@ -835,20 +835,18 @@ def card_folders(commit: str) -> set[str]:
     for path in sorted(tree_files(commit, "blueprint/links")):
         if not sync.LINKS_FILE.fullmatch(path):
             continue
-        for line in blob(commit, path).decode("utf-8", "replace").splitlines():
-            if '"card"' not in line:
-                continue  # A card's row says so itself.
-            try:
-                row = sync.merged(json.loads(line), template)
-            except ValueError:
-                continue  # The sync stops on such a row itself.
+        try:
+            rows = sync.read_rows(blob(commit, path).decode("utf-8"))
+        except ValueError:
+            continue  # The sync stops on such a file itself.
+        for row in rows:
+            # A card's own row says so, as the sync reads it; the defaults give only where the row's page is.
             if not isinstance(row, dict) or "card" not in (row.get("extensions") or {}).get(sync.OWN, {}):
                 continue
-            page, _ = sync.subject_of(row)
+            page, _ = sync.subject_of(sync.merged(row, template))
             if page is not None and page.name == "README.md" and page.parent.is_relative_to(roadmap):
                 found.add(page.parent.relative_to(roadmap).as_posix())
     return found
-
 
 
 def carried_folders(placements: dict, dropped: list[str], added: dict) -> list[tuple[str, dict, str]]:
