@@ -34,11 +34,17 @@ still susceptible, each susceptible escapes generation `i + 1` independently wit
   household of `n ≥ 1` members with escape probability `q`, from one index case: `m₁ = 1`,
   `s₁ = n - 1`, and given `mᵢ` and `sᵢ`, `mᵢ₊₁` has Mathlib's binomial law `Bin(sᵢ, 1 - q ^ mᵢ)`,
   the number of successes in `sᵢ` independent trials, and `sᵢ₊₁ = sᵢ - mᵢ₊₁`.
-* `sizeBiased nmax k`: the size-biased law `k̃ n = n k n / ∑_{m=1}^{nmax} m k m`, `1 ≤ n ≤ nmax`.
-* `stateLaw nmax k ρ`: `f (n, c) = k̃ n Pr(c | n)` for a household size `n` and a chain `c`,
-  `Pr(c | n)` being the probability of `c` under `householdChain (exp (-ρ n)) n`.
+* `sizeBiased nmax k`: the size-biased weights `k̃ n = n k n / ∑_{m=1}^{nmax} m k m`,
+  `1 ≤ n ≤ nmax`, of real `k n` (with `x / 0 = 0`).
+* `stateLaw nmax k ρ`: the weight `f (n, c) = k̃ n Pr(c | n)` of a household size `n` and a chain
+  `c`, `Pr(c | n)` being the probability of `c` under `householdChain (exp (-ρ n)) n`.
 * `generationMean nmax k ρ i`: `μᵢ = ∑_X mᵢ f X`, over all states `X = (n, c)`, `mᵢ` being the
   `i`-th entry of the chain `c`.
+
+The definitions take any real `k`. For fractions `k n ≥ 0` summing to `1`, the theorem shows that
+`f` is a probability law (clause 3), so that `μᵢ` is the mean of `mᵢ` under `f`, and that `k̃` and
+`f` are the laws of the size and of the state of a newly infected household in every finite
+population with those fractions (clause 2).
 
 ## Main result
 
@@ -102,20 +108,22 @@ def generationsLaw (q : I) : ℕ → ℕ → ℕ → PMF (List ℕ)
 `n ≥ 1` members, the law of the chain `(m₁, …, mₙ)` of generation sizes, as a list, from one
 index case: `m₁ = 1` and `s₁ = n - 1`; given `mᵢ` infectives and `sᵢ` susceptibles in generation
 `i`, `mᵢ₊₁` has the binomial law `Bin(sᵢ, 1 - q ^ mᵢ)` (the number of the `sᵢ` susceptibles that do
-not escape, each escaping independently with probability `q ^ mᵢ`), and `sᵢ₊₁ = sᵢ - mᵢ₊₁`. -/
+not escape, each escaping independently with probability `q ^ mᵢ`), and `sᵢ₊₁ = sᵢ - mᵢ₊₁`. (For
+`n = 0` it is the point mass at the chain `[1]`.) -/
 def householdChain (q : I) (n : ℕ) : PMF (List ℕ) :=
   (generationsLaw q (n - 1) 1 (n - 1)).map (List.cons 1)
 
-private lemma map_cons_apply (p : PMF (List ℕ)) (j j' : ℕ) (l : List ℕ) :
-    p.map (List.cons j') (j :: l) = if j = j' then p l else 0 := by
+/- `PMF.map` along `g i'` for a constructor `g` injective in both arguments, such as `List.cons`
+or `Prod.mk`: the mass at `g i x` is that of `x` when `i = i'`, and `0` otherwise. -/
+private lemma map_apply_ctor {ι α β : Type*} [DecidableEq ι] (g : ι → α → β)
+    (hg : ∀ i i' x x', g i x = g i' x' ↔ i = i' ∧ x = x') (p : PMF α) (i i' : ι) (x : α) :
+    p.map (g i') (g i x) = if i = i' then p x else 0 := by
   rw [PMF.map_apply]
   split_ifs with h
   · subst h
-    rw [tsum_eq_single l]
-    · simp
-    · intro b hb
-      simp [Ne.symm hb]
-  · simp [h]
+    rw [tsum_eq_single x fun y hy => ite_eq_right fun he => hy ((hg i i x y).1 he).2.symm]
+    simp
+  · exact tsum_eq_zero_iff.2 fun y => ite_eq_right fun he => h ((hg i i' x y).1 he).1
 
 theorem generationsLaw_zero (q : I) (m s : ℕ) : generationsLaw q 0 m s = PMF.pure [] := rfl
 
@@ -125,8 +133,8 @@ theorem generationsLaw_succ_nil (q : I) (g m s : ℕ) : generationsLaw q (g + 1)
 theorem generationsLaw_succ_cons (q : I) (g m s j : ℕ) (l : List ℕ) :
     generationsLaw q (g + 1) m s (j :: l) =
       binomial s (σ (q ^ m)) {j} * generationsLaw q g j (s - j) l := by
-  simp only [generationsLaw, PMF.bind_apply, Measure.toPMF_apply, map_cons_apply, mul_ite,
-    mul_zero]
+  simp only [generationsLaw, PMF.bind_apply, Measure.toPMF_apply,
+    map_apply_ctor List.cons fun _ _ _ _ => List.cons_eq_cons, mul_ite, mul_zero]
   rw [tsum_eq_single j]
   · simp
   · intro b hb
@@ -153,7 +161,7 @@ theorem generationsLaw_ofFn (q : I) (m s : ℕ → ℕ) (g i₀ : ℕ)
 
 theorem householdChain_cons (q : I) (n : ℕ) (l : List ℕ) :
     householdChain q n (1 :: l) = generationsLaw q (n - 1) 1 (n - 1) l := by
-  rw [householdChain, map_cons_apply, ite_eq_left rfl]
+  rw [householdChain, map_apply_ctor List.cons fun _ _ _ _ => List.cons_eq_cons, ite_eq_left rfl]
 
 /- Proposition 1 for any escape probability `q`, without the bound `m (i + 1) ≤ s i`: when it
 fails for some `1 ≤ i < n`, both sides are `0`. -/
@@ -207,18 +215,17 @@ theorem householdChain_support (q : I) {n : ℕ} (hn : 1 ≤ n) (c : List ℕ)
   obtain ⟨h1, h2⟩ := generationsLaw_support q _ _ _ l ((PMF.mem_support_iff _ _).1 hl)
   refine ⟨⟨l, rfl⟩, ?_, ?_⟩ <;> simp only [List.length_cons, List.sum_cons] <;> omega
 
-/-- **Size-biased household sizes in the Reed–Frost household model.** For fractions `k n` of
-households of size `n`, `1 ≤ n ≤ nmax`, `k̃ n = n k n / ∑_{m=1}^{nmax} m k m` for `1 ≤ n ≤ nmax`,
-and `k̃ n = 0` for every other `n`. -/
+/-- **Size-biased weights of household sizes in the Reed–Frost household model.** For real `k n`,
+`k̃ n = n k n / ∑_{m=1}^{nmax} m k m` for `1 ≤ n ≤ nmax`, with `x / 0 = 0`, so that `k̃ n = 0` for
+every `n` when `∑_{m=1}^{nmax} m k m = 0`; and `k̃ n = 0` for every other `n`. -/
 def sizeBiased (nmax : ℕ) (k : ℕ → ℝ) (n : ℕ) : ℝ :=
   if n ∈ Icc 1 nmax then n * k n / ∑ m ∈ Icc 1 nmax, m * k m else 0
 
-/-- **State law of a newly infected Reed–Frost household.** For fractions `k n` of households of
-size `n`, `1 ≤ n ≤ nmax`, and within-household parameters `ρ n ≥ 0`, `f (n, c) = k̃ n Pr(c | n)`
-for a state `X = (n, c)` of a household, its size `n` and its chain `c`, where
-`k̃ = sizeBiased nmax k` and `Pr(c | n)` is the probability of `c` under the Reed–Frost household
-chain law `householdChain` of a household of `n` members with escape probability
-`exp (-ρ n)`. -/
+/-- **Weight of a Reed–Frost household state.** For real `k n` and within-household parameters
+`ρ n ≥ 0`, the weight `f (n, c) = k̃ n Pr(c | n)` of a state `X = (n, c)`, a household size `n`
+and a chain `c`, where `k̃ = sizeBiased nmax k` and `Pr(c | n)` is the probability of `c` under the
+Reed–Frost household chain law `householdChain` of a household of `n` members with escape
+probability `exp (-ρ n)`. -/
 def stateLaw (nmax : ℕ) (k : ℕ → ℝ) (ρ : ℕ → ℝ≥0) (X : ℕ × List ℕ) : ℝ :=
   sizeBiased nmax k X.1 * (householdChain (escapeProb (ρ X.1)) X.1 X.2).toReal
 
@@ -227,11 +234,11 @@ def stateLaw (nmax : ℕ) (k : ℕ → ℝ) (ρ : ℕ → ℝ≥0) (X : ℕ × L
 def generation (c : List ℕ) (i : ℕ) : ℕ :=
   if i = 0 then 0 else c.getD (i - 1) 0
 
-/-- **Expected cases per generation of a Reed–Frost household.** For fractions `k n` of households
-of size `n`, `1 ≤ n ≤ nmax`, and within-household parameters `ρ n ≥ 0`, the sum
-`μᵢ = ∑_X mᵢ f X` over all states `X = (n, c)`, where `f = stateLaw nmax k ρ` and `mᵢ` is the size
-of generation `i` of the chain `c`: the `i`-th entry of the list `c`, and `0` when `i = 0` or `c`
-has fewer than `i` entries. -/
+/-- **Generation weights of the Reed–Frost household model.** For real `k n` and within-household
+parameters `ρ n ≥ 0`, the sum `μᵢ = ∑_X mᵢ f X` over all states `X = (n, c)`, where
+`f = stateLaw nmax k ρ` is the weight of a Reed–Frost household state and `mᵢ` is the size of
+generation `i` of the chain `c`: the `i`-th entry of the list `c`, and `0` when `i = 0` or `c` has
+fewer than `i` entries. -/
 def generationMean (nmax : ℕ) (k : ℕ → ℝ) (ρ : ℕ → ℝ≥0) (i : ℕ) : ℝ :=
   ∑' X : ℕ × List ℕ, (generation X.2 i : ℝ) * stateLaw nmax k ρ X
 
@@ -335,17 +342,6 @@ theorem uniformIndividual_map_apply [NeZero N] (n : ℕ) :
   ext i
   simp [eq_comm]
 
-private lemma map_prodMk_apply (p : PMF (List ℕ)) (a n : ℕ) (c : List ℕ) :
-    p.map (Prod.mk a) (n, c) = if n = a then p c else 0 := by
-  rw [PMF.map_apply]
-  split_ifs with h
-  · subst h
-    rw [tsum_eq_single c]
-    · simp
-    · intro b hb
-      simp [Ne.symm hb]
-  · simp [h]
-
 /- The state of the household of a uniformly random index case is `(n, c)` with probability
 `#{i | householdSizeOf house i = n} / N` times the probability of the chain `c`. -/
 theorem newHouseholdState_apply [NeZero N] (ρ : ℕ → ℝ≥0) (n : ℕ) (c : List ℕ) :
@@ -353,7 +349,8 @@ theorem newHouseholdState_apply [NeZero N] (ρ : ℕ → ℝ≥0) (n : ℕ) (c :
       (#{i | householdSizeOf house i = n} : ℝ) / N *
         (householdChain (escapeProb (ρ n)) n c).toReal := by
   rw [newHouseholdState, PMF.bind_apply, tsum_fintype]
-  simp only [uniformIndividual_apply, map_prodMk_apply, mul_ite, mul_zero]
+  simp only [uniformIndividual_apply, map_apply_ctor Prod.mk fun _ _ _ _ => Prod.mk_inj, mul_ite,
+    mul_zero]
   rw [sum_congr rfl fun i _ => ite_congr rfl (fun h => by rw [← h]) fun _ => rfl, ← sum_filter,
     sum_const, nsmul_eq_mul, ENNReal.toReal_mul, ENNReal.toReal_mul, ENNReal.toReal_inv,
     ENNReal.toReal_natCast, ENNReal.toReal_natCast, div_eq_mul_inv, mul_assoc]
