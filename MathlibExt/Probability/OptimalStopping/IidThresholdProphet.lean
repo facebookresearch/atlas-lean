@@ -286,7 +286,7 @@ public theorem iid_threshold_prophet_inequality [NeZero n]
     simpa only [iidQuantileAcceptanceSet, ite_eq_right h] using
       iid_threshold_prophet_inequality_of_calibrated X hX hint hpos hind ν hlaw hcal
 
-/-- The finite-horizon factor is at least `1 - exp(-1)` for every positive horizon. -/
+/-- For every positive integer `n`, `1 - (1 - 1/n)^n ≥ 1 - exp(-1)`. -/
 public theorem one_sub_exp_neg_one_le_iid_prophet_factor {n : ℕ} (hn : 0 < n) :
     1 - Real.exp (-1) ≤ 1 - (1 - 1 / (n : ℝ)) ^ n := by
   have hn' : (1 : ℝ) ≤ n := by exact_mod_cast hn
