@@ -14,9 +14,11 @@ import Mathlib.Analysis.SpecialFunctions.Gamma.Deriv
 /-!
 # The derivative at `s = 1` of Oesterlé's residue integrand
 
-With `φ(s) = M^s Γ(s)² Ψ₁(s)` and `ψ_U(s) = d^{s-1} φ(s) G(U, s)`, the function `ψ_U` is
-holomorphic at `s = 1` and `ψ_U'(1) = c₁ G(U, 1) (log d + c₂) + c₁ G'(U, 1)` with
-`c₁ = φ(1) = M Ψ₁(1)` and `c₂ = φ'(1) / φ(1)`
+Let `d, M > 0`, let `α_p, β_p, α'_p, β'_p` satisfy Oesterlé's condition (C2), let `U` be real and
+let `Ψ₁` be complex differentiable at `1` with `Ψ₁(1) ≠ 0`. With `φ(s) = M^s Γ(s)² Ψ₁(s)` and
+`ψ_U(s) = d^{s-1} φ(s) G(U, s)`, the function `ψ_U` is complex differentiable at `s = 1` and
+`ψ_U'(1) = c₁ G(U, 1) (log d + c₂) + c₁ G'(U, 1)` with `c₁ = φ(1) = M Ψ₁(1) ≠ 0` and
+`c₂ = φ'(1) / φ(1)`
 (`MetaMathlibExt.OesterleFundamentalIdentity.hasDerivAt_residueNumerator`).
 -/
 
@@ -31,13 +33,14 @@ variable {α β α' β' : ℕ → ℂ}
 
 /-- **The derivative at one of the residue integrand.** Let `d, M > 0`, let `α_p, β_p, α'_p, β'_p`
 satisfy Oesterlé's condition (C2), `|α_p|, |β_p|, |α'_p|, |β'_p| ≤ √p`, let `U` be real and
-`G(U, s) = ∏_{p<U} G_p(s)`, and let `Ψ₁` be holomorphic at `1` with `Ψ₁(1) ≠ 0`. Put
+`G(U, s) = ∏_{p<U} G_p(s)`, and let `Ψ₁` be complex differentiable at `1` with `Ψ₁(1) ≠ 0`. Put
 `φ(s) = M^s Γ(s)² Ψ₁(s)`, `c₁ = φ(1)` and `c₂ = φ'(1) / φ(1)`. Then `c₁ = M Ψ₁(1) ≠ 0`, the function
-`ψ_U(s) = d^{s-1} φ(s) G(U, s)` is holomorphic at `s = 1`, and
+`ψ_U(s) = d^{s-1} φ(s) G(U, s)` is complex differentiable at `s = 1`, and
 `ψ_U'(1) = c₁ G(U, 1) (log d + c₂) + c₁ G'(U, 1)`, where `G'(U, s)` is the derivative in `s`.
 
-Here `φ = γΨ/(s - 1)` for `Ψ = (s - 1) Ψ₁` and `γ(s) = M^s Γ(s)²`, and `ψ_U(s) (s - 1)^{-2}` is the
-integrand `d^{s-1} γ(s) Ψ(s) G(U, s) (s - 1)^{-3}` of `J(U)`.
+Here `Ψ = (s - 1) Ψ₁` and `γ(s) = M^s Γ(s)²`, so that `φ = γΨ/(s - 1)` for `s ≠ 1`, and `φ` is the
+extension of this quotient to `s = 1` by `φ(1) = γ(1) Ψ₁(1)`. For `s ≠ 1`, `ψ_U(s) (s - 1)^{-2}` is
+the integrand `d^{s-1} γ(s) Ψ(s) G(U, s) (s - 1)^{-3}` of `J(U)`.
 
 Source: J. Oesterlé, *Nombres de classes des corps quadratiques imaginaires*, Séminaire Bourbaki
 exposé 631, Astérisque 121–122 (1985), 309–323, §3.2, p. 315 (the constants `c₁`, `c₂` and the main
