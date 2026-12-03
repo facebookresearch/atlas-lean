@@ -78,6 +78,16 @@ example : 0 ≤ padicValRat 2 (gobelSequence 2 2 7) ∧
   rw [padicValRat.div (by norm_num) (by norm_num), hnum, hdenval]
   decide
 
+-- The public certificate gives the exceptional entry without any global integrality hypothesis.
+example : padicValRat 7 (gobelSequence 2 3 7) < 0 :=
+  (gobelSequence_seven_padic_claims.2.2.2 2 (by decide) 3 (by decide)).mpr ⟨rfl, rfl⟩
+
+-- The seeded criterion also converts the exceptional entry's negative valuation to failure.
+example : gobelResidueWithSeed 2 3 7 1 7 = none := by
+  apply (gobelResidueWithSeed_eq_none_iff 2 3 7 1 (by decide) (by decide) (by decide)
+    7 (by decide) (by decide +kernel)).mpr
+  exact (gobelSequence_seven_padic_claims.2.2.2 2 (by decide) 3 (by decide)).mpr ⟨rfl, rfl⟩
+
 example (h : ∀ k l : ℕ, 2 ≤ k → 2 ≤ l → ∀ n : ℕ, 1 ≤ n → n ≤ 6 →
       ∃ z : ℤ, gobelSequence k l n = z)
     (h' : ∀ k l : ℕ, 2 ≤ k → 2 ≤ l →

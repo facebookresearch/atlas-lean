@@ -31,7 +31,10 @@ from four finite checks at the primes `2`, `3`, `5` and `7`.
 
 ## Main statements
 
+* `MetaMathlibExt.gobelResidueWithSeed_eq_none_iff`: failure detects non-integrality for any
+  positive seed in the stated range.
 * `MetaMathlibExt.gobelResidue_eq_none_iff`: failure detects non-integrality for seed two.
+* `MetaMathlibExt.gobelSequence_seven_padic_claims`: the four certified finite checks.
 * `MetaMathlibExt.gobelSequence_seven_iff_padic_claims`: equivalence with the four finite checks.
 
 ## References
@@ -924,6 +927,14 @@ private theorem gobelResidue_eq_none_iff_aux (k l p r : ℕ) (hk : 1 ≤ k) (hl 
           exact zmod_mul_inv_of_unit _ _ _ hB_unit' hu_unit'
         rw [hmk', hBu_inv, mul_assoc]
 
+/-- **Failure of the seeded Göbel residue detects non-integrality.** For a prime `p`,
+positive `k`, `l` and `n`, and `padicValNat p n.factorial ≤ r`, the seed-`l` residue at `n`
+is `none` if and only if the $(k,l)$-Göbel sequence at `n` has negative $p$-adic valuation. -/
+public theorem gobelResidueWithSeed_eq_none_iff (k l p r : ℕ) (hk : 1 ≤ k) (hl : 1 ≤ l)
+    (hp : p.Prime) (n : ℕ) (hn : 1 ≤ n) (hnr : padicValNat p n.factorial ≤ r) :
+    gobelResidueWithSeed k l p r n = none ↔ padicValRat p (gobelSequence k l n) < 0 :=
+  (gobelResidue_eq_none_iff_aux k l p r hk hl hp n hn hnr).1
+
 /-- **Failure of the residue sequence detects non-integrality.** Let $k \ge 2$ and $r \ge 1$ be
 integers, let $p$ be a prime, write $\nu_p$ for the $p$-adic valuation, and let $n \ge 1$ be an
 integer with $\nu_p(n!) \le r$. Then the residue sequence $g_{k,p,r}$ takes the failure value $F$
@@ -941,7 +952,7 @@ public theorem gobelResidue_eq_none_iff (k p r n : ℕ) (hk : 2 ≤ k) (hr : 1 �
   rcases r with _ | r
   · omega
   rw [gobelResidue_eq_seed_two]
-  exact (gobelResidue_eq_none_iff_aux k 2 p (r + 1) (by omega) (by decide) hp n hn hnr).1
+  exact gobelResidueWithSeed_eq_none_iff k 2 p (r + 1) (by omega) (by decide) hp n hn hnr
 
 private theorem gobelResidueWithSeed_zero_precision (k l p n : ℕ) (hn : 1 ≤ n) :
     gobelResidueWithSeed k l p 0 n = some 0 := by
@@ -1043,6 +1054,43 @@ private theorem nonneg_of_residue_table {p r a b d : ℕ} (hp : p.Prime)
     (Finset.mem_Icc.mp hl).1 hp 7 (by decide) hr).1
   exact le_of_not_gt (mt hiff.mpr (h k hk l hl))
 
+/-- **Finite $p$-adic checks at index seven of the Göbel sequence.** At index seven,
+$g_{k,l}(7)$ has nonnegative $2$-adic valuation for $2 ≤ k ≤ 11$ and $1 ≤ l ≤ 16$, nonnegative
+$3$-adic valuation for $2 ≤ k ≤ 7$ and $1 ≤ l ≤ 9$, and nonnegative $5$-adic valuation for
+$1 ≤ k ≤ 4$ and $1 ≤ l ≤ 5$. For $1 ≤ k ≤ 6$ and $1 ≤ l ≤ 7$, its $7$-adic valuation is
+negative exactly at $(k,l) = (2,3)$. -/
+public theorem gobelSequence_seven_padic_claims :
+    (∀ k ∈ Finset.Icc 2 11, ∀ l ∈ Finset.Icc 1 16,
+      0 ≤ padicValRat 2 (gobelSequence k l 7)) ∧
+    (∀ k ∈ Finset.Icc 2 7, ∀ l ∈ Finset.Icc 1 9,
+      0 ≤ padicValRat 3 (gobelSequence k l 7)) ∧
+    (∀ k ∈ Finset.Icc 1 4, ∀ l ∈ Finset.Icc 1 5,
+      0 ≤ padicValRat 5 (gobelSequence k l 7)) ∧
+    (∀ k ∈ Finset.Icc 1 6, ∀ l ∈ Finset.Icc 1 7,
+      (padicValRat 7 (gobelSequence k l 7) < 0 ↔ k = 2 ∧ l = 3)) := by
+  have hr₂ : padicValNat 2 (7 : ℕ).factorial ≤ 4 := by decide +kernel
+  have hr₃ : padicValNat 3 (7 : ℕ).factorial ≤ 2 := by decide +kernel
+  have hr₅ : padicValNat 5 (7 : ℕ).factorial ≤ 1 := by decide +kernel
+  have hr₇ : padicValNat 7 (7 : ℕ).factorial ≤ 1 := by decide +kernel
+  have hp₂ : Nat.Prime 2 := by decide
+  have hp₃ : Nat.Prime 3 := by decide
+  have hp₅ : Nat.Prime 5 := by decide
+  have hp₇ : Nat.Prime 7 := by decide
+  have htable : ∀ k ∈ Finset.Icc 1 6, ∀ l ∈ Finset.Icc 1 7,
+      gobelResidueWithSeed k l 7 1 7 = none ↔ k = 2 ∧ l = 3 := by
+    simp only [gobelResidueWithSeed_succ, gobelResidueWithSeed_one, Nat.reduceAdd]
+    decide +kernel
+  refine ⟨nonneg_of_residue_table hp₂ hr₂ (by decide) ?_,
+    nonneg_of_residue_table hp₃ hr₃ (by decide) ?_,
+    nonneg_of_residue_table hp₅ hr₅ (by decide) ?_, fun k hk l hl => ?_⟩
+  rotate_left 3
+  · have hiff := gobelResidueWithSeed_eq_none_iff k l 7 1 (Finset.mem_Icc.mp hk).1
+      (Finset.mem_Icc.mp hl).1 hp₇ 7 (by decide) hr₇
+    exact hiff.symm.trans (htable k hk l hl)
+  all_goals
+    simp only [gobelResidueWithSeed_succ, gobelResidueWithSeed_one, Nat.reduceAdd]
+    decide +kernel
+
 /-- **Integrality of Göbel sequences up to index 7 via finite $p$-adic checks.** Let $g_{k,l}$ be
 the $(k, l)$-Göbel sequence. For a prime $p$, call a rational number $x$ $p$-integral if
 $x \in \mathbb{Z}_{(p)}$, that is, if $x = 0$ or its $p$-adic valuation $\nu_p(x)$ is
@@ -1084,22 +1132,7 @@ public theorem gobelSequence_seven_iff_padic_claims :
   have hp₅ : Nat.Prime 5 := by decide
   have hp₇ : Nat.Prime 7 := by decide
   constructor
-  · -- The four bounded claims can be checked directly with residues, without huge rationals.
-    intro _
-    have htable : ∀ k ∈ Finset.Icc 1 6, ∀ l ∈ Finset.Icc 1 7,
-        gobelResidueWithSeed k l 7 1 7 = none ↔ k = 2 ∧ l = 3 := by
-      simp only [gobelResidueWithSeed_succ, gobelResidueWithSeed_one, Nat.reduceAdd]
-      decide +kernel
-    refine ⟨nonneg_of_residue_table hp₂ hr₂ (by decide) ?_,
-      nonneg_of_residue_table hp₃ hr₃ (by decide) ?_,
-      nonneg_of_residue_table hp₅ hr₅ (by decide) ?_, fun k hk l hl => ?_⟩
-    rotate_left 3
-    · have hiff := (gobelResidue_eq_none_iff_aux k l 7 1 (Finset.mem_Icc.mp hk).1
-        (Finset.mem_Icc.mp hl).1 hp₇ 7 (by decide) hr₇).1
-      exact hiff.symm.trans (htable k hk l hl)
-    all_goals
-      simp only [gobelResidueWithSeed_succ, gobelResidueWithSeed_one, Nat.reduceAdd]
-      decide +kernel
+  · exact fun _ => gobelSequence_seven_padic_claims
   · rintro ⟨h₂, h₃, h₅, h₇⟩
     have hsmall : ∀ p ∈ Finset.Icc 2 7, p.Prime → p = 2 ∨ p = 3 ∨ p = 5 ∨ p = 7 := by
       decide +kernel
