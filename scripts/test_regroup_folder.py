@@ -1055,9 +1055,9 @@ class FourthReview(unittest.TestCase):
         (root / "theirs.md").write_bytes(b"before\n")
         (root / "kept.md").write_bytes(b"before\n")
         journal = regroup.Journal()
-        journal.write(root / "mine.md", b"this run\n")
-        journal.write(root / "theirs.md", b"this run\n")
-        journal.write(root / "new" / "made.md", b"this run\n")
+        journal.write(root / "mine.md", b"this run\n", base=b"before\n")
+        journal.write(root / "theirs.md", b"this run\n", base=b"before\n")
+        journal.write(root / "new" / "made.md", b"this run\n", base=None)
         journal.keep(root / "kept.md")
         (root / "theirs.md").write_bytes(b"someone else\n")
         (root / "kept.md").write_bytes(b"someone else\n")
@@ -1104,7 +1104,8 @@ class FifthReview(unittest.TestCase):
 
     def test_20_a_short_write_leaves_the_file_whole(self) -> None:
         # A real short write: the file size limit set, for the write of Algebra.jsonl, to its size plus one byte.
-        setup = ("import resource, signal\nfrom pathlib import Path\nreal = r.install\n"
+        # Every write of the run stages its file first (stage), so the limit is set around that.
+        setup = ("import resource, signal\nfrom pathlib import Path\nreal = r.stage\n"
                  "def limited(path, data, mode=None):\n"
                  "    if Path(path).name != 'Algebra.jsonl':\n        return real(path, data, mode)\n"
                  "    signal.signal(signal.SIGXFSZ, signal.SIG_IGN)\n"
@@ -1112,7 +1113,7 @@ class FifthReview(unittest.TestCase):
                  "    resource.setrlimit(resource.RLIMIT_FSIZE, (Path(path).stat().st_size + 1, hard))\n"
                  "    try:\n        return real(path, data, mode)\n"
                  "    finally:\n        resource.setrlimit(resource.RLIMIT_FSIZE, (soft, hard))\n"
-                 "r.install = limited")
+                 "r.stage = limited")
         for extra in ((), ("--whole-vault",)):
             with self.subTest(extra):
                 fixture = Fixture(self)
@@ -1136,12 +1137,13 @@ class FifthReview(unittest.TestCase):
                 with self.subTest(extra=extra, after_write=number):
                     fixture = Fixture(self)
                     before = self.snapshot(fixture)
-                    setup = ("real = r.install\ncount = [0]\n"
-                             "def install_then_stop(*args, **kwargs):\n"
+                    # Each write or removal of the run goes through Journal._act, once the file is checked.
+                    setup = ("real = r.Journal._act\ncount = [0]\n"
+                             "def act_then_stop(*args, **kwargs):\n"
                              "    real(*args, **kwargs)\n"
                              "    count[0] += 1\n"
                              f"    if count[0] == {number}:\n        raise KeyboardInterrupt\n"
-                             "r.install = install_then_stop\n"
+                             "r.Journal._act = act_then_stop\n"
                              "r.run_checks = lambda *args, **kwargs: []")
                     result = fixture.hooked(setup, *NEST, *extra)
                     if result.returncode == 0:
@@ -1436,6 +1438,90 @@ class NinthReview(unittest.TestCase):
         self.assertEqual(source.read_bytes(), b"original\n")
         self.assertEqual(copy.read_bytes(), b"original, moved\nAn editor's sentence.\n")
         self.assertEqual(outcome, ([], [str(copy)], []))
+
+
+@unittest.skipUnless(shutil.which("git"), "git is needed")
+class TenthReview(unittest.TestCase):
+    """The cases of the independent review of 082808ef (findings 26 and 27): a save during a run that would otherwise
+    succeed is never written over; every write of the apply checks the file still holds the version it was made from."""
+
+    def snapshot(self, fixture: Fixture) -> dict[str, bytes]:
+        return {path.relative_to(fixture.root).as_posix(): path.read_bytes()
+                for path in sorted(fixture.root.rglob("*")) if path.is_file() and ".git" not in path.parts
+                and "__pycache__" not in path.parts}
+
+    def test_26_a_save_to_a_later_source_while_the_moves_are_written_stays(self) -> None:
+        # Nest two pages; right after the first one's new copy appears in the checkout, the editor saves new prose in the
+        # second page, still at its old path.
+        second = "blueprint/roadmap/Algebra/groups/big-topic/first-2.md"
+        prose = b"New prose, saved while the regroup ran.\n"
+        setup = ("import os\nfrom pathlib import Path\nreal = os.replace\nsaved = []\n"
+                 "def replace_then_edit(source, target, *args, **kwargs):\n"
+                 "    real(source, target, *args, **kwargs)\n"
+                 "    if not saved and str(target).endswith('big-topic/nested/first-1.md'):\n"
+                 f"        page = Path({second!r}); page.write_bytes(page.read_bytes() + {prose!r})\n"
+                 "        saved.append(True)\n"
+                 "os.replace = replace_then_edit")
+        arguments = ("nest", "Algebra/groups/big-topic", "first-1.md", "first-2.md", "--title", "Nested")
+        for extra in ((), ("--whole-vault",)):
+            with self.subTest(extra=extra):
+                fixture = Fixture(self)
+                before = self.snapshot(fixture)
+                result = fixture.hooked(setup, *arguments, *extra)
+                after = self.snapshot(fixture)
+                # The prose is somewhere, whole: never written over by the text the run read before.
+                holding = [path for path, data in after.items() if prose in data]
+                self.assertEqual(len(holding), 1, (holding, result.stdout + result.stderr))
+                self.assertNotEqual(result.returncode, 0, result.stdout + result.stderr)
+                # Refused by this run's own check before the old path's removal, or, with --whole-vault, by apply_move's
+                # (first-2.md links to first-1.md, so the first move rewrites it, and finds it changed).
+                self.assertRegex(result.stderr, r"big-topic/first-2\.md: (changed during the run|not written: it "
+                                                r"changed after it was read)")
+                self.assertEqual(after.pop(second), before.pop(second) + prose)
+                self.assertEqual(after, before)
+
+    def test_27_a_save_to_the_taxonomy_before_it_is_written_stays(self) -> None:
+        # A field nest edits scripts/taxonomy.json; another field's description is saved once the plan is made.
+        setup = ("from pathlib import Path\nreal = r.move_map\n"
+                 "def plan_then_edit(*args, **kwargs):\n"
+                 "    maps = real(*args, **kwargs)\n"
+                 "    path = Path('scripts/taxonomy.json')\n"
+                 "    path.write_text(path.read_text().replace('\"description\": \"Groups.\"', "
+                 "'\"description\": \"Groups, as someone else just wrote.\"', 1))\n"
+                 "    return maps\n"
+                 "r.move_map = plan_then_edit")
+        arguments = ("nest", "Algebra/polynomials", "topic-a", "single.md", "--title", "Several variables",
+                     "--description", "Polynomials in several variables.")
+        for extra in ((), ("--whole-vault",)):
+            with self.subTest(extra=extra):
+                fixture = Fixture(self)
+                before = self.snapshot(fixture)
+                result = fixture.hooked(setup, *arguments, *extra)
+                self.assertNotEqual(result.returncode, 0, result.stdout + result.stderr)
+                self.assertIn("scripts/taxonomy.json: changed during the run", result.stderr)
+                after = self.snapshot(fixture)
+                taxonomy = after.pop("scripts/taxonomy.json")
+                self.assertIn(b"Groups, as someone else just wrote.", taxonomy)
+                self.assertNotIn(b"several-variables", taxonomy)
+                before.pop("scripts/taxonomy.json")
+                self.assertEqual(after, before)
+
+    def test_26_the_journal_writes_only_over_the_version_it_was_given(self) -> None:
+        root = Path(tempfile.mkdtemp(prefix="regroup-journal-")).resolve()
+        self.addCleanup(shutil.rmtree, root, True)
+        page = root / "page.md"
+        page.write_bytes(b"someone else\n")
+        journal = regroup.Journal()
+        with self.assertRaises(regroup.Changed):
+            journal.write(page, b"this run\n", base=b"as read\n")
+        with self.assertRaises(regroup.Changed):
+            journal.remove(page, base=b"as read\n")
+        with self.assertRaises(regroup.Changed):
+            journal.write(page, b"this run\n", base=None)
+        self.assertEqual(page.read_bytes(), b"someone else\n")
+        self.assertEqual(journal.undo(), ([], [], []))
+        self.assertEqual(page.read_bytes(), b"someone else\n")
+        self.assertEqual(list(root.iterdir()), [page])
 
 
 if __name__ == "__main__":
