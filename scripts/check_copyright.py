@@ -52,7 +52,9 @@ def problem(text: str) -> str | None:
 # How --all reads the index and its blobs: with no replacement objects, no hooks and no fsmonitor,
 # and with every transport refused. protocol.allow=never alone can be overridden by
 # protocol.<name>.allow; each call also runs with GIT_ALLOW_PROTOCOL set to an empty list, which
-# overrides both that configuration and any inherited value (git_env). Listing the index reads no
+# overrides both that configuration and any inherited value, and with GIT_NO_LAZY_FETCH=1 for a Git
+# that honours it (git_env). Other inherited Git configuration, such as GIT_CONFIG_COUNT entries,
+# is passed through as before. Listing the index reads no
 # object in an ordinary checkout, so it adds --no-lazy-fetch only if Git knows it; expanding a
 # sparse index without it can then only fail. Reading blobs always passes --no-lazy-fetch: a Git
 # without it fails those reads, and their files fail.
@@ -62,8 +64,8 @@ _reader: list[str] = []
 
 
 def git_env() -> dict[str, str]:
-    """The environment for --all's Git calls: this one, with no transport allowed."""
-    return dict(os.environ, GIT_ALLOW_PROTOCOL="")
+    """The environment for --all's Git calls: a copy of this one, with no transport and no lazy fetch."""
+    return dict(os.environ, GIT_ALLOW_PROTOCOL="", GIT_NO_LAZY_FETCH="1")
 
 
 def git_reader() -> list[str]:

@@ -422,17 +422,20 @@ class SparseCopyrightTest(unittest.TestCase):
             calls.append((argv, kwargs.get("env")))
             out = b"" if "ls-files" in argv else ("a" * 40 + " missing\n").encode()
             return subprocess.CompletedProcess(argv, 0, out, b"")
-        inherited = {"GIT_ALLOW_PROTOCOL": "http:file", "GIT_CONFIG_PARAMETERS": "'protocol.file.allow'='always'"}
+        inherited = {"GIT_ALLOW_PROTOCOL": "http:file", "GIT_NO_LAZY_FETCH": "0",
+                     "GIT_CONFIG_PARAMETERS": "'protocol.file.allow'='always'"}
         with mock.patch.dict(os.environ, inherited), mock.patch.object(CC.subprocess, "run", run), \
                 mock.patch.object(CC, "_reader", []):
             CC.tracked_entries()
             CC.read_blobs(["a" * 40])
             self.assertEqual(os.environ["GIT_ALLOW_PROTOCOL"], "http:file")
+            self.assertEqual(os.environ["GIT_NO_LAZY_FETCH"], "0")
         self.assertEqual(calls[0][0], ["git", "--no-lazy-fetch", "version"])
         self.assertEqual(len(calls), 3)
         for argv, env in calls:
             self.assertIsNotNone(env, argv)
             self.assertEqual(env["GIT_ALLOW_PROTOCOL"], "", argv)
+            self.assertEqual(env["GIT_NO_LAZY_FETCH"], "1", argv)
         for argv, _ in calls[1:]:
             self.assertIn("protocol.allow=never", argv)
 
