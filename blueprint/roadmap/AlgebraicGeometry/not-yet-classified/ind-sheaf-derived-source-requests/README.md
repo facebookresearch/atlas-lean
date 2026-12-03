@@ -9,6 +9,8 @@
 - [Actual bounded tensor source](actual-bounded-tensor-source.md)
 - [Actual derived tensor source](actual-derived-tensor-source.md)
 - [Actual ind inverse image source](actual-ind-inverse-image-source.md)
+- [Restricted Yoneda comparison](ordinary-to-ind-comp-inclusion.md)
+- [Additivity of the ordinary embedding](ordinary-to-ind-additive.md)
 - [Actual ind inverse image additive](actual-ind-inverse-image-additive.md)
 - [Actual exact ind inverse image source](actual-exact-ind-inverse-image-source.md)
 - [Actual derived ind proper image source](actual-derived-ind-proper-image-source.md)
