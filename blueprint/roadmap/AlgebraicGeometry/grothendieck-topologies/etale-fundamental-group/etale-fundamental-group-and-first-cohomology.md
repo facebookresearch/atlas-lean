@@ -68,7 +68,9 @@ naturality in $M$.
 - [The torsor of a Galois covering](torsors-and-first-etale-cohomology/torsor-of-a-galois-covering.md),
   for the $M$-torsor of a finite étale covering with an action of $M$
 - [The class of a torsor](torsors-and-first-etale-cohomology/class-of-a-torsor.md), for the classes
-  of $M$-torsors in $H^1(X_{\mathrm{et}}, M)$
+  of $M$-torsors
+- [Torsors and first cohomology](torsors-and-first-etale-cohomology/torsors-and-first-cohomology.md),
+  for the classes in $H^1(X_{\mathrm{et}}, M)$ as the isomorphism classes of torsors
 
 ## Proof depends on
 
@@ -80,8 +82,6 @@ naturality in $M$.
   for $\pi_1(X, \bar x)$ as the group of that equivalence
 - [Connected finite étale coverings](galois-category-of-finite-etale-coverings/connected-finite-etale-coverings.md),
   for the connected coverings as the connected schemes
-- [Torsors and first cohomology](torsors-and-first-etale-cohomology/torsors-and-first-cohomology.md),
-  for the classes in $H^1(X_{\mathrm{et}}, M)$ as the isomorphism classes of torsors
 - [Torsors under a finite group are represented by Galois coverings](torsors-and-first-etale-cohomology/torsors-are-represented-by-galois-coverings.md),
   for torsors represented by Galois coverings
 - [Change of group for torsor classes](torsors-and-first-etale-cohomology/change-of-group-for-torsor-classes.md),
@@ -109,5 +109,3 @@ naturality in $M$.
   Exposé V, §7, p. 115 (a covering is connected exactly when $\pi_1$ acts transitively on its
   fibre); Exposé XI, §5, pp. 230–231 (principal coverings with a finite group and homomorphisms from
   $\pi_1$).
-- J. S. Milne, *Étale Cohomology*, Princeton University Press, 1980: I §5 and III §4, as cited by
-  Milne, *Abelian Varieties*, pp. 113 and 115 (not read).

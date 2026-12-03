@@ -37,8 +37,8 @@ for $a \in A_n(K)$; so $\theta$ carries the action of $a$ by $t_{\sigma a}$ to t
 the inverse image. The class of a torsor whose action is twisted by the automorphism $s$ is
 $(s^{-1})_*$ of the original class, and inverse image sends the class of a torsor to that of its
 fibre product
-([Change of group for torsor classes](../../etale-fundamental-group/torsors-and-first-etale-cohomology/change-of-group-for-torsor-classes.md)
-and [Inverse image of torsor classes](../../etale-fundamental-group/torsors-and-first-etale-cohomology/inverse-image-of-torsor-classes.md)).
+([The class of a torsor](../../etale-fundamental-group/torsors-and-first-etale-cohomology/class-of-a-torsor.md),
+item 2, and [Inverse image of torsor classes](../../etale-fundamental-group/torsors-and-first-etale-cohomology/inverse-image-of-torsor-classes.md)).
 
 ## Depends on
 
@@ -49,8 +49,10 @@ and [Inverse image of torsor classes](../../etale-fundamental-group/torsors-and-
   the torsor given by $n_{A_K}$
 - [Inverse image of torsor classes](../../etale-fundamental-group/torsors-and-first-etale-cohomology/inverse-image-of-torsor-classes.md),
   for the classes of torsors and their inverse images
-- [Change of group for torsor classes](../../etale-fundamental-group/torsors-and-first-etale-cohomology/change-of-group-for-torsor-classes.md),
-  for the maps $(s^{-1})_*$
+- [The class of a torsor](../../etale-fundamental-group/torsors-and-first-etale-cohomology/class-of-a-torsor.md),
+  for the maps $(s^{-1})_*$ and the class of a twisted torsor (its item 2)
+- [Torsors and first cohomology](../../etale-fundamental-group/torsors-and-first-etale-cohomology/torsors-and-first-cohomology.md),
+  for $c_n$ as an element of $H^1(A_{K, \mathrm{et}}, A_n(K))$
 
 ## Proof depends on
 
@@ -58,8 +60,8 @@ and [Inverse image of torsor classes](../../etale-fundamental-group/torsors-and-
   the torsor structure of $n_{A_K}$ (its item 1)
 - [Inverse image of torsor classes](../../etale-fundamental-group/torsors-and-first-etale-cohomology/inverse-image-of-torsor-classes.md),
   for inverse images of classes
-- [Change of group for torsor classes](../../etale-fundamental-group/torsors-and-first-etale-cohomology/change-of-group-for-torsor-classes.md),
-  for the twisting of the action
+- [The class of a torsor](../../etale-fundamental-group/torsors-and-first-etale-cohomology/class-of-a-torsor.md),
+  for the twisting of the action (its item 2)
 
 ## Sources
 

@@ -1,20 +1,24 @@
 # Finite étale schemes over a separably closed field
 
-Let $k$ be a separably closed field. A scheme $Y$ étale over $\operatorname{Spec} k$ is a disjoint
-union of copies of $\operatorname{Spec} k$, and it is finite étale over $\operatorname{Spec} k$
-exactly when there are finitely many copies. The functor $Y \mapsto Y(k)$, the set of morphisms
+Let $k$ be a separably closed field. The functor $Y \mapsto Y(k)$, the set of morphisms
 $\operatorname{Spec} k \to Y$ over $\operatorname{Spec} k$, is an equivalence from the category
 $\mathrm{F\acute{E}t}_{\operatorname{Spec} k}$ to the category of finite sets.
 
-A scheme étale over a field is a disjoint union of spectra of finite separable field extensions,
-and over a separably closed field each of these extensions is $k$ itself.
+Every finite étale scheme $Y$ over $\operatorname{Spec} k$ is isomorphic to the constant scheme on
+a finite set
+([A finite étale scheme over a separably closed field is constant](../../../group-schemes/constant-group-schemes/finite-etale-iso-constant.md)),
+whose $k$-points are the elements of that set
+([Points Equiv Of Iso Constant](../../../group-schemes/constant-group-schemes/points-equiv-of-iso-constant.md));
+morphisms of constant schemes over $\operatorname{Spec} k$ are the maps of their index sets.
 
 ## Depends on
 
 - [Finite Étale Over](../../../not-yet-classified/etale-fibre-frobenius/finite-etale-over.md), for
   the category $\mathrm{F\acute{E}t}_{\operatorname{Spec} k}$
-- [Étale morphisms of schemes](../../../schemes-and-morphisms/etale-morphism-of-schemes.md), for
-  étale morphisms
+- [A finite étale scheme over a separably closed field is constant](../../../group-schemes/constant-group-schemes/finite-etale-iso-constant.md),
+  for the decomposition of a finite étale scheme over $\operatorname{Spec} k$
+- [Points Equiv Of Iso Constant](../../../group-schemes/constant-group-schemes/points-equiv-of-iso-constant.md),
+  for the $k$-points of a scheme isomorphic to a constant scheme
 
 ## Sources
 
