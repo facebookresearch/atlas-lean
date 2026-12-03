@@ -12,7 +12,7 @@ A gene tree $G$ has the **isolocalization property** if for every isorthologous 
 
 ## Depends on
 
-- [Is LCAReconciliation](../../../not-yet-classified/lcareconciliation/is-lcareconciliation.md)
+- [Is LCAReconciliation](../../reconciliation-and-cophylogeny/gene-tree-reconciliation-and-gene-duplication/lcareconciliation/is-lcareconciliation.md)
 
 ## Expansion
 
