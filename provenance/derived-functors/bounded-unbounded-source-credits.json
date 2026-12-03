@@ -14,7 +14,7 @@
   "files": [
     {
       "path": "MathlibExt/Algebra/Homology/DerivedCategory/KInjectiveRightDerived.lean",
-      "published_sha256": "e1b33135e5404b0584f5835923bd547f14b2d04d989660fa97e8e22156a6b061",
+      "published_sha256": "1fac261c3b5e4adde2a159e593c424cc6de0dea5ed2dc48698acbd53287e0d9b",
       "classification": "authored general native API and typed client; Apache-adapted proof portions credited in retained file notices",
       "has_imported_legacy_origin_row": false
     },
