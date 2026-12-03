@@ -17,7 +17,8 @@ public import Mathlib.Probability.Distributions.Bernoulli
 
 Executed fixtures, over the alphabet `Fin 4` (`A, C, G, T` as `0, 1, 2, 3`): the two genomes of
 Figure 1 of Minkin, Pham and Medvedev (TwoPaCo) with `k = 2`, whose junctions are `TG`, `AC` and
-`TC` and whose compacted graph has the three edges spelled `TGGCAC`, `ACGTC` and `ACTTC`; a cycle
+`TC` and whose compacted graph has the three edges spelled `TGGCAC`, `ACGTC` and `ACTTC`; an
+overlap of `2`-mers that is no edge of the edge-centric graph; a cycle
 through a junction; a substring that occurs twice, which gives one edge; a string of exactly `k`
 letters (one isolated vertex) and one of fewer; a self-loop; the two passes of Filter-Junctions,
 the first with a filter that answers every query positively; the degrees of the links; and the
@@ -74,6 +75,11 @@ def S₁ : Finset (List (Fin 4)) := {dna "TGGCACGTC", dna "TGGCACTTC"}
   (filterJunctions S₁ 2 (fun _ _ => true) (positions S₁ 2)) = junctionPositions S₁ 2
 -- With such a filter every link is a false-positive junction.
 #guard falseJunctions S₁ 2 (fun _ _ => true) = links S₁ 2
+
+-- `G(S, k)` is edge-centric: `GA` and `AC` overlap in `A`, an edge of the node-centric graph of the
+-- `2`-mers of `ACGA`, but `GAC` does not occur in `ACGA`.
+#guard CompactedDeBruijn.deBruijnAdj (vertices {dna "ACGA"} 2) (dna "GA") (dna "AC") ∧
+  (dna "GA", dna "AC") ∉ edges {dna "ACGA"} 2
 
 -- A cycle through the junction `A` (the first and last `1`-mer of `ACGA`).
 #guard positionEdges 1 (junctionPositions {dna "ACGA"} 1) = {kmers 1 (dna "ACGA")}
