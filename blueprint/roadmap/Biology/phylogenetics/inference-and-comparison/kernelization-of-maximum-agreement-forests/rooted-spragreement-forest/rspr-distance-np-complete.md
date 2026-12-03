@@ -11,14 +11,14 @@ The proof has two independent parts: [rSPR DISTANCE belongs to NP](rspr-distance
 ## Depends on
 
 - [Rspr Distance Dec](rspr-distance-dec.md)
-- [NP-complete decision problems](../../../TheoryOfComputation/complexity-classes/mahaney-s-theorem/npcomplete.md)
+- [NP-complete decision problems](../../../../../TheoryOfComputation/complexity-classes/mahaney-s-theorem/npcomplete.md)
 
 ## Proof depends on
 
 - [rSPR DISTANCE belongs to NP](rspr-distance-mem-np.md)
 - [SAT reduces to rSPR DISTANCE](sat-dec-poly-many-one-red-rspr-distance.md)
-- [Cook–Levin theorem](../../../TheoryOfComputation/np-completeness/cook-levin/polynomial-time-verifier-for-sat/part-08/cook-levin-sat-np-complete.md)
-- [NP-hardness transfers along reductions](../../../TheoryOfComputation/np-completeness/satisfiability/3-satisfiability/np-hard-of-poly-many-one-red.md)
+- [Cook–Levin theorem](../../../../../TheoryOfComputation/np-completeness/cook-levin/polynomial-time-verifier-for-sat/part-08/cook-levin-sat-np-complete.md)
+- [NP-hardness transfers along reductions](../../../../../TheoryOfComputation/np-completeness/satisfiability/3-satisfiability/np-hard-of-poly-many-one-red.md)
 
 ## Sources
 
