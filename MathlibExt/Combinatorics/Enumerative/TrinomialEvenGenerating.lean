@@ -17,13 +17,21 @@ import Mathlib.Tactic.Ring
 # Even-index trinomial coefficients
 
 Averaging the trinomial row polynomial at opposite arguments cancels the odd powers.
+
+## References
+
+* Yassine Otmani, *The 2-Pascal Triangle and a Related Riordan Array*, Journal of Integer
+  Sequences 28 (2025), Article 25.3.5, pp. 1–29, Corollary 13, p. 12.
+  <https://cs.uwaterloo.ca/journals/JIS/VOL28/Otmani/otmani10.html>
 -/
 
 namespace MetaMathlibExt
 
 open Polynomial
 
-private theorem eval_trinomial_row (n : ℕ) (t : ℂ) :
+/-- **Evaluation of a trinomial row.** At a complex number `t`, the polynomial
+`(1 + t + t ^ 2) ^ n` is the sum of its trinomial terms with indices less than `2 * (n + 1)`. -/
+public theorem eval_trinomial_row (n : ℕ) (t : ℂ) :
     (1 + t + t ^ 2) ^ n =
       ∑ j ∈ Finset.range (2 * (n + 1)), (trinomialCoefficient n j : ℂ) * t ^ j := by
   let p : ℕ[X] := 1 + X + X ^ 2
