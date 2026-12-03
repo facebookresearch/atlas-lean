@@ -1,10 +1,10 @@
-# Differential of a product of morphisms
+# Differential of a sum of homomorphisms of abelian varieties
 
 Let $k$ be a field, $A$ and $B$ abelian varieties over $k$ and $\alpha, \beta \colon A \to B$
 homomorphisms. Then the differential at the identity of their sum $\alpha + \beta$, formed with the
 group structure of $B$, is the sum of their differentials:
 $d(\alpha + \beta)_0 = (d\alpha)_0 + (d\beta)_0 \colon T_0 A \to T_0 B$. In particular,
-multiplication $n_A$ by an integer $n$ on $A$ has differential $(d n_A)_0 = n$ on $T_0 A$.
+multiplication $n_A$ by an integer $n > 0$ on $A$ has differential $(d n_A)_0 = n$ on $T_0 A$.
 
 **Proof sketch.** The differential of the multiplication $m_B$ at $(0, 0)$ is the addition
 $T_0 B \times T_0 B \to T_0 B$, as $m_B(b, 0) = b = m_B(0, b)$; the chain rule for
