@@ -94,12 +94,21 @@ example (σ : Fin 3 → Strategy 3) (hσ : IsMemoryOne 0 testExtortioner (σ 0))
       1 / (|(1 : ℝ)| * N) :=
   testExtortioner_isZeroDeterminant.abs_coplayer_sub_le (by norm_num) σ hσ hN
 
--- Proportional Tit-for-Tat for three players cooperates with probabilities `0, 1/2, 1`.
-example (S : Bool) :
-    ((fun (_ : Bool) (j : ℕ) => (j : ℝ) / ((3 : ℕ) - 1 : ℝ)) S 0,
-      (fun (_ : Bool) (j : ℕ) => (j : ℝ) / ((3 : ℕ) - 1 : ℝ)) S 1,
-      (fun (_ : Bool) (j : ℕ) => (j : ℝ) / ((3 : ℕ) - 1 : ℝ)) S 2) = (0, 1 / 2, 1) := by
-  norm_num
+/- Proportional Tit-for-Tat for three players: cooperation probabilities `0, 1/2, 1` after `0, 1, 2`
+cooperating co-players, whatever the player's own last move. -/
+private noncomputable def testPTFT (_ : Bool) (j : ℕ) : ℝ := (j : ℝ) / 2
+
+-- With `c = 1` it is the zero-determinant strategy with slope `1` and convergence factor `1`, for
+-- every baseline and every multiplication factor.
+example (r l : ℝ) :
+    IsZeroDeterminant 3 (publicGoodsA 3 r 1) (publicGoodsB 3 r 1) testPTFT l 1 1 := by
+  have h := isZeroDeterminant_proportionalTitForTat (n := 3) (r := r) (c := 1) (by norm_num)
+    one_ne_zero l
+  have hp : (fun (_ : Bool) (j : ℕ) => (j : ℝ) / ((3 : ℕ) - 1 : ℝ)) = testPTFT := by
+    funext S j
+    norm_num [testPTFT]
+  rw [hp, div_one] at h
+  exact h
 
 -- For two players with `a 1 = R`, `a 0 = S`, `b 1 = T` and `b 0 = P`, a multiplayer
 -- zero-determinant strategy, read in the order `CC, CD, DC, DD`, satisfies the Press–Dyson
