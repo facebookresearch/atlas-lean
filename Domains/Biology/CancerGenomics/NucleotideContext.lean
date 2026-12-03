@@ -51,9 +51,10 @@ ratio of an observed to a flat-distribution mutation count.
 * `positionalProb_eq`, `sum_positionalProb`, `positionalProb_pos`: explicit form,
   normalization and positivity of the positional term.
 * `positionalProb_eq_of_proportional`: only relative mutabilities matter.
-* `mul_positionalProb_add_single`, `positionalProb_add_single_lt`: moving one mutation from a
-  position to another changes the positional probability by the ratio of their mutabilities,
-  so a mutation at a less mutable position is less probable under the null model.
+* `mul_positionalProb_add_single`, `positionalProb_add_single_lt`: adding the next mutation at
+  `i` rather than `j` changes the positional probability by the factor
+  `(λ i / (uᵢ + 1)) / (λ j / (uⱼ + 1))`, so at two positions hit equally often a mutation at the
+  less mutable one is less probable.
 * `cond_measureReal_eq_positionalProb`: independent Poisson passenger counts with rates
   proportional to the mutabilities, conditioned on their total, have the positional law.
 * `nullLaw_apply`, `nullLaw_toReal`: the factorization (Eq. (1)) of the joint null law.
@@ -61,7 +62,8 @@ ratio of an observed to a flat-distribution mutation count.
   the positional term is the conditional law of the counts given the total.
 * `scenarioFraction_eq_card`: the simulated fraction counts the extreme scenarios.
 * `sum_typeLikelihood`, `sum_mul_flankLikelihood`, `compositeLikelihood_update`,
-  `compositeLikelihood_of_flat`: mean-one normalization and multiplicative separability of the
+  `compositeLikelihood_of_flat`: normalization (the type ratios average to one, the
+  reference-weighted flanking ratios sum to one) and multiplicative separability of the
   composite likelihood.
 
 ## References
@@ -276,9 +278,8 @@ theorem mul_positionalProb_add_single (m : Mutability ι) {n : ℕ} {u : ι → 
 gene, a count vector `u` with `∑ₖ uₖ = n` and candidate mutations `i`, `j` that `u` hits equally
 often (`uᵢ = uⱼ`, for instance both unmutated), if `λ i < λ j` then placing the additional
 mutation at `i` gives a strictly smaller positional probability than placing it at `j`:
-`P(u + eᵢ ∣ n + 1; λ) < P(u + eⱼ ∣ n + 1; λ)`, where `eₖ = Pi.single k 1`. Configurations that
-concentrate mutations on low-mutability ("unusual") nucleotide contexts are improbable for
-passengers.
+`P(u + eᵢ ∣ n + 1; λ) < P(u + eⱼ ∣ n + 1; λ)`, where `eₖ = Pi.single k 1`. In this sense a
+mutation at a low-mutability ("unusual") nucleotide context is improbable for a passenger.
 
 Source: F. Dietlein et al., Nat. Genet. 52 (2020), 208–218, Results, "A framework for
 identifying driver genes in cancer", and Discussion, https://doi.org/10.1038/s41588-019-0572-y
@@ -488,8 +489,9 @@ probability (`extremeSet q m v₀`):
 
 `#{j < k : sims j ∈ extremeSet q m v₀} / k`,
 
-written as the sum of the indicators of the set; it is `0` for `k = 0`. For independent
-scenarios drawn from the null law it converges almost surely to the gene's `p`-value.
+written as the sum of the indicators of the set; it is `0` for `k = 0`. For pairwise
+independent scenarios, each distributed as the null law, it converges almost surely to the
+gene's `p`-value (`NucleotideContextPValue.tendsto_scenarioFraction`).
 
 Source: F. Dietlein et al., Nat. Genet. 52 (2020), 208–218, Results, "A framework for
 identifying driver genes in cancer", and Online Methods, "Statistical analyses to identify
@@ -564,8 +566,8 @@ factor per flanking nucleotide,
 
 `λ_pos = λ_t · ∏_{p ∈ W} λ_{t,p,ctx p}`
 
-(`typeLikelihood`, `flankLikelihood`). It scores whether the position is expected to carry more
-(`λ_pos > 1`) or fewer (`λ_pos < 1`) mutations than under a flat mutation distribution; each
+(`typeLikelihood`, `flankLikelihood`). The source reads `λ_pos > 1` (`λ_pos < 1`) as a position
+expected to carry more (fewer) mutations than under a flat mutation distribution. Each
 flanking nucleotide contributes a separate multiplicative factor
 (`compositeLikelihood_update`) instead of a parameter for every context. The source uses the
 offsets `-10, …, -1, 1, …, 10`; for a purine reference base the context is first reverse
@@ -598,11 +600,11 @@ theorem sum_typeLikelihood [Fintype T] (vtype : T → ℕ) (h : ∑ s, vtype s �
   simp only [typeLikelihood, ← Finset.sum_div]
   field_simp
 
-/-- **Flanking ratios average to one over the reference composition.** For a substitution type
-`t` with `vtype t ≠ 0` mutations, an offset `p` at which every mutation of type `t` has exactly
-one flanking nucleotide (`∑_n vseq t p n = vtype t`), and positive reference frequencies
-`fref (ref t) p n ≠ 0`, the flanking ratios averaged with the reference frequencies equal one:
-`∑_n fref (ref t) p n · λ_{t,p,n} = 1`.
+/-- **Reference-weighted flanking ratios sum to one.** For a substitution type `t` with
+`vtype t ≠ 0` mutations, an offset `p` at which every mutation of type `t` has exactly one
+flanking nucleotide (`∑_n vseq t p n = vtype t`), and nonzero reference frequencies
+`fref (ref t) p n ≠ 0`, the weighted sum of the flanking ratios, with the reference frequencies
+as weights, is one: `∑_n fref (ref t) p n · λ_{t,p,n} = 1`.
 
 Source: F. Dietlein et al., Nat. Genet. 52 (2020), 208–218, Online Methods, "Statistical
 analyses to identify driver genes" (second step), https://doi.org/10.1038/s41588-019-0572-y
