@@ -44,10 +44,6 @@ namespace TwistedFactorEulerProduct
 
 open AbsMoebiusKronecker
 
-private theorem sqrt_natCast_pow (p k : ℕ) : √((p ^ k : ℕ) : ℝ) = √(p : ℝ) ^ k := by
-  rw [Nat.cast_pow, Real.sqrt_eq_iff_mul_self_eq (pow_nonneg (Nat.cast_nonneg _) _)
-    (pow_nonneg (Real.sqrt_nonneg _) _), ← mul_pow, Real.mul_self_sqrt (Nat.cast_nonneg _)]
-
 -- `|χ_D(n)| ≤ 1` in `ℂ` for `n ≠ 0`.
 private theorem norm_kroneckerSym_le_one {D : ℤ} (hD : D ≠ -1) {n : ℕ} (hn : n ≠ 0) :
     ‖(kroneckerSym D n : ℂ)‖ ≤ 1 := by
@@ -74,7 +70,10 @@ private theorem half1_prime_pow (γ : ℕ →*₀ ℂ) {p : ℕ} (hp : p.Prime) 
 private theorem half2_prime_pow {D : ℤ} (hD : D ≠ -1) (γ : ℕ →*₀ ℂ) {p : ℕ} (k : ℕ) :
     half2 D γ (p ^ k) = ((kroneckerSym D p : ℂ) * γ p * (Real.sqrt p : ℂ)) ^ k := by
   unfold half2
-  rw [kroneckerSym_pow hD, map_pow, sqrt_natCast_pow]
+  have hsqrt : √((p : ℝ) ^ k) = √(p : ℝ) ^ k := by
+    rw [Real.sqrt_eq_rpow, Real.sqrt_eq_rpow,
+      (Real.rpow_pow_comm (Nat.cast_nonneg p) (1 / 2) k).symm]
+  rw [kroneckerSym_pow hD, map_pow, Nat.cast_pow, hsqrt]
   push_cast
   ring
 
