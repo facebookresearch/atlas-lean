@@ -825,8 +825,9 @@ Source: J. Certório, N. C. Martins and R. J. La, *Epidemic population games wit
 disease death rate*, IEEE Control Systems Letters 6 (2022), 3229–3234; arXiv:2204.00953. The
 model (7) and Assumption 3 (`δ > 0`, `δ < ω`, `δ < γ`, `σ < β⃗₁`) are in Section III.A, where `θ`
 is a birth rate. Item 1 is Remark 3 with the equations (14) and the formulas (15) of
-Section III.D, proved in the Appendix, which uses `σ = σ̄ + g > δ` and whose (29) bounds `Δ`
-below by `(γ 𝓑)² + 2 γ 𝓑 (ω (𝓑 - δ) + δ (𝓑 - σ))`, so that `Î` is real. Items 2 and 3 are
+Section III.D, stated there for `𝓑` in `[β⃗₁, β⃗ₙ]`, and proved in the Appendix, which uses
+`σ = σ̄ + g > δ` and whose (29) bounds `Δ` below by `(γ 𝓑)² + 2 γ 𝓑 (ω (𝓑 - δ) + δ (𝓑 - σ))`,
+so that `Î` is real. Items 2 and 3 are
 (10)–(13) of Section III.C, which concludes from them that `V` is a Lyapunov function on
 `(0, 1] × [0, 1]`, to establish the asymptotic stability of `(I*, R*)`. Item 4 and the proofs of
 items 5 and 6 (Lyapunov's direct method on the forward-invariant set `(0, 1] × [0, ∞)`) are

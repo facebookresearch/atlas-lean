@@ -21,8 +21,8 @@ Witnesses for `lyapunov_function`:
 * there `b = 203`, `Δ = 169²`, and the formulas give the endemic equilibrium `Î = 1/2`,
   `R̂ = 2/5`, which solves both equilibrium equations, with weight `a = 175/12`; the constant pair
   `(1/2, 2/5)` is a solution of the model, and `V` vanishes there;
-* the orbital identity at `(I, R) = (1/4, 1/5)`: both sides equal `-179/48`, as
-  `orbital_identity` gives;
+* the orbital identity at `(I, R) = (1/4, 1/5)`: both sides equal `-179/48`, and
+  `orbital_identity` gives their equality;
 * from `(1/4, 1/5)` there is a solution, and every solution from there converges to `(1/2, 2/5)`;
 * with the parameters of the source's Example 1 (`θ = ζ = 0`, `γ = 1/10`, `ψ = 11/1000`,
   `δ = 1/200`, so `σ = 21/200` and `ω = 11/1000`) and `𝓑 = 17/100`, the hypotheses hold, and the
@@ -75,7 +75,7 @@ example : bCoeff sirsParams 35 = 203 := by
   norm_num [sirsParams]
 
 /-- The endemic equilibrium `(1/2, 2/5)` solves `𝓑 - σ = 𝓑 (I + R) - δ I` and
-`0 = γ I - ω R + δ R I`, and `Î + R̂ = 9/10 ≤ 1`. -/
+`0 = γ I - ω R + δ R I`, and `Î + R̂ = 9/10`. -/
 example : (35 : ℝ) - sirsParams.σ = 35 * (endemicI sirsParams 35 + endemicR sirsParams 35) -
       sirsParams.δ * endemicI sirsParams 35 ∧
     0 = sirsParams.γ * endemicI sirsParams 35 - sirsParams.ω * endemicR sirsParams 35 +
@@ -166,7 +166,7 @@ private noncomputable def exampleOneParams : Parameters := ⟨0, 0, 1 / 10, 11 /
 
 /-- With the source's Example 1 parameters, `σ = 21/200` and `ω = 11/1000`, the hypotheses of
 `lyapunov_function` hold at `𝓑 = 17/100`, and the rate `γ I - ω R + δ R I` of `R` at `(1, 1)` is
-`47/500 > 0`. -/
+`47/500`, which is positive. -/
 example : exampleOneParams.σ = 21 / 200 ∧ exampleOneParams.ω = 11 / 1000 ∧
     (0 ≤ exampleOneParams.θ ∧ 0 < exampleOneParams.δ ∧ exampleOneParams.δ < exampleOneParams.ω ∧
       exampleOneParams.δ < exampleOneParams.γ ∧ exampleOneParams.σ < 17 / 100) ∧
