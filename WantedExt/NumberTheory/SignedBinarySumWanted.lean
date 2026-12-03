@@ -22,14 +22,6 @@ namespace MetaMathlibExt
 @[expose] public section
 
 
-/-- There are infinitely many (positive) `{0, m}`-perfect numbers for every
-`m ≥ 1`.
-
-Source: Ross, *A Perfect Number Generalization and Some Euclid-Euler Type Results*, JIS 27 (2024),
-Article 24.7.5, Theorem 6 (`jis-2024-24.7.5-thm-6`). -/
-public theorem_wanted setOf_isSPerfect_zero_infinite (m : ℕ) (hm : 1 ≤ m) :
-    {n : ℕ | IsSPerfect {0, (m : ℤ)} n}.Infinite
-
 /-- Construction of `{-1, m}`-perfect numbers `2^k p` for `m ≥ 1`: with `β = ν₂(m + 1)`
 and `α > β` such that `2^α ≡ 1 [(m + 1) / 2^β]`, every prime
 `p ≡ 2 (2^(α+1) - 1) - 1 [2 (m + 1)]` has `2^k p` `{-1, m}`-perfect for some
