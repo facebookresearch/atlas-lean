@@ -12,21 +12,19 @@ bounded through a near-optimality dimension defined with packing numbers.
 - [The mean-payoff function is measurable with values in the unit interval](mean-payoff-function-is-measurable.md)
 - [Strategies and interaction](strategies-and-interaction/README.md)
 - [Stochastic simultaneous optimistic optimization (StoSOO)](stosoo.md)
-- [Tree of coverings](tree-of-coverings.md)
-- [Descendants of a node in a tree of coverings](descendants-of-a-node.md)
-- [The region of a descendant lies in the region of the node](regions-of-descendants.md)
-- [The regions of each depth cover the space](regions-of-each-depth-cover-the-space.md)
-- [A binary hierarchical partition is a tree of coverings](hierarchical-partition-as-a-tree-of-coverings.md)
+- [Trees of coverings](trees-of-coverings/README.md)
 - [Dissimilarity](dissimilarity.md)
 - [Diameter of a set for a dissimilarity](diameter-of-a-set.md)
 - [Open ball of a dissimilarity](open-ball-of-a-dissimilarity.md)
 - [An open ball of a dissimilarity contains its center](open-ball-of-a-dissimilarity-contains-its-center.md)
 - [Packing number](packing-number.md)
+- [Monotonicity of packing numbers](monotonicity-of-packing-numbers.md)
 - [Geometrically shrinking regions](geometrically-shrinking-regions.md)
+- [Geometrically shrinking regions are nonempty](geometrically-shrinking-regions-are-nonempty.md)
 - [Weakly Lipschitz function](weakly-lipschitz-function.md)
 - [Near-optimality dimension through packing numbers](near-optimality-dimension-through-packing-numbers.md)
 - [Cumulative pseudo-regret](cumulative-pseudo-regret.md)
-- [Hierarchical optimistic optimization (HOO)](hoo.md)
+- [Hierarchical optimistic optimization](hierarchical-optimistic-optimization/README.md)
 - [Regions of small suboptimality](regions-of-small-suboptimality.md)
 - [Plays below a suboptimal node by HOO](plays-below-a-suboptimal-node-by-hoo.md)
 - [Regret of HOO](regret-of-hoo.md)
@@ -39,4 +37,4 @@ bounded through a near-optimality dimension defined with packing numbers.
   (2011), 1655–1695, <https://jmlr.org/papers/v12/bubeck11a.html>.
 - R. Munos, *From Bandits to Monte-Carlo Tree Search: The Optimistic Principle Applied to Optimization and Planning*,
   Foundations and Trends in Machine Learning 7(1), 2014, 1–129 (HAL hal-00747575v5,
-  <https://hal.science/hal-00747575v5>), Sections 3.4 and 4.2.
+  [From Bandits to Monte-Carlo Tree Search: The Optimistic Principle Applied to Optimization and Planning](https://hal.science/hal-00747575v5)), Sections 3.4 and 4.2.

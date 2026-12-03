@@ -1,28 +1,16 @@
 # Call-by-value and call-by-name agree on simply typed terms
 
-Let $t$ be a closed well-typed term of the simply typed lambda calculus. Every reduction sequence from $t$ is finite, so call-by-value
-evaluation of $t$ ends in a value $v$ and call-by-name evaluation (leftmost reduction to weak head normal form) ends in a weak head normal
-form $w$. Both $v$ and $w$ are $\beta$-reducts of $t$, so by the Church–Rosser property they reduce to the unique $\beta$-normal form of $t$, and
-$v =_\beta w$.
+Assume that outside every finite set of names there is another name, and let $t$ be a closed simply typed $\lambda$-term. Then call-by-value reduction takes $t$ to a value $v$, call-by-name reduction takes $t$ to a value $w$, and $t$, $v$ and $w$ all reduce by full $\beta$-reduction to one $\beta$-normal form $n$. In particular $v =_\beta w$.
 
-The agreement depends on termination. In PCF, let $\Omega$ be a closed divergent term of type $\mathrm{nat}$ such as $\mathrm{fix}\, x.\, x$. Then
-$(\lambda x.\, 0)\, \Omega$ evaluates to $0$ under call by name, which substitutes the unevaluated argument, but diverges under call by value,
-which first evaluates the argument.
+## Remarks
 
-## Depends on
+In the source's terms: every reduction sequence from a closed well-typed term is finite (Girard, Lafont and Taylor, Section 4.4 and Chapter 6), so call-by-value evaluation of $t$ ends in a value $v$ and call-by-name evaluation ends in a weak head normal form $w$; both are $\beta$-reducts of $t$, so by the Church–Rosser property (Section 4.1) they reduce to the unique $\beta$-normal form of $t$. The terms are in locally nameless form, which is where the supply of fresh names is used.
 
-- [Determinism of PCF call-by-name reduction](../pcf-and-computational-adequacy/deterministic-2.md)
+The agreement depends on termination (Plotkin, Section 1). In PCF, let $\Omega$ be a closed divergent term of type $\mathrm{nat}$ such as $\mathrm{fix}\, x.\, x$. Then $(\lambda x.\, 0)\, \Omega$ evaluates to $0$ under call by name, which substitutes the unevaluated argument, but diverges under call by value, which first evaluates the argument; call-by-name reduction in PCF is [deterministic](../pcf-and-computational-adequacy/deterministic-2.md).
 
-## Proof depends on
+## Informally uses
 
-- [Termination of the call-by-value simply typed lambda calculus](../../type-systems-and-lambda-calculi/normalization-of-the-simply-typed-lambda-calculu/terminates-closed.md)
-
-## Expansion
-
-This page becomes ready once:
-
-- The Church–Rosser property of $\beta$-reduction for simply typed terms (statement prerequisite; not yet stated)
-- Strong normalization of full $\beta$-reduction for simply typed terms (statement prerequisite; formal statement exists, page pending)
+- [Termination of the call-by-value simply typed lambda calculus](../../type-systems-and-lambda-calculi/normalization-of-the-simply-typed-lambda-calculu/terminates-closed.md): the source's argument starts from this termination, there for de Bruijn terms.
 
 ## Sources
 

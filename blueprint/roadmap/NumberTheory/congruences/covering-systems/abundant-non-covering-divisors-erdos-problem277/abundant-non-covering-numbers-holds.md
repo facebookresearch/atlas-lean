@@ -7,4 +7,5 @@ This resolves [Erdős Problem 277 (abundant numbers whose divisors carry no cove
 ## Sources
 
 - T. F. Bloom, Erdős Problems, Problem #277, https://www.erdosproblems.com/277.
-- J. A. Haight, Covering systems of congruences, a negative result, Mathematika (1979), 53–61.
+- J. A. Haight, Covering systems of congruences, a negative result, Mathematika 26 (1979), 53–61.
+- M. Filaseta, K. Ford, S. Konyagin, C. Pomerance and G. Yu, Sieving by large integers and covering systems of congruences, J. Amer. Math. Soc. 20 (2007), 495–517, §2 (Haight's theorem) and Theorem 1.
