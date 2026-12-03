@@ -1,23 +1,26 @@
 # Degrees of isogenies multiply under composition
 
-The degree, the separable degree and the inseparable degree of a composite of nonzero isogenies are the products of those of the factors.
+Let $\varphi\colon E_1\to E_2$ and $\psi\colon E_2\to E_3$ be isogenies of elliptic curves over a field $k$. Then
 
-Let $\gamma\colon E_1\to E_2$ and $\beta\colon E_2\to E_3$ be nonzero [isogenies](isogeny-of-elliptic-curves.md) of elliptic curves over a field $k$, and $\alpha=\beta\circ\gamma$. Then $\alpha$ is a nonzero isogeny and
+$$
+\deg(\psi\circ\varphi)=\deg\psi\,\deg\varphi,
+$$
+
+where the [degree](degree.md) of a nonzero isogeny $\varphi$ is the dimension of the function field $k(E_1)$ over the image of $\varphi^*$, taken to be $0$ on an infinite extension, and the zero isogeny has degree $0$.
+
+## Remarks
+
+Sutherland (Corollary 5.10) states it for nonzero isogenies $\gamma\colon E_1\to E_2$ and $\beta\colon E_2\to E_3$ with $\alpha=\beta\circ\gamma$: then $\alpha$ is a nonzero isogeny and the degree, the separable degree and the inseparable degree multiply,
 
 $$
 \deg\alpha=\deg\beta\,\deg\gamma,\qquad \deg_s\alpha=\deg_s\beta\,\deg_s\gamma,\qquad \deg_i\alpha=\deg_i\beta\,\deg_i\gamma .
 $$
 
-If one factor is the zero isogeny, the composite is zero and the first formula holds with the convention $\deg 0=0$.
+If one factor is the zero isogeny, the composite is zero and the first formula holds with the convention $\deg 0=0$. The separable and inseparable degrees use the [Frobenius factorization](frobenius-factorization-of-an-isogeny.md) of an isogeny and the [order of its kernel](kernel-order-equals-separable-degree.md).
 
-## Depends on
+## Informally uses
 
-- [Isogeny of elliptic curves](isogeny-of-elliptic-curves.md)
-- [In positive characteristic, every nonzero isogeny is a separable isogeny after a power of Frobenius](frobenius-factorization-of-an-isogeny.md)
-
-## Proof depends on
-
-- [The kernel of a nonzero isogeny has order its separable degree](kernel-order-equals-separable-degree.md)
+- [Isogeny of elliptic curves](isogeny-of-elliptic-curves.md): the notion the statement is about.
 
 ## Expansion
 
