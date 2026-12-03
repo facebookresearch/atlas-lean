@@ -85,6 +85,7 @@ theorem isRightGeneratingTuple_iff_isUnimodular
     {R : Type uR} [Semiring R] {ι : Type uI} [Fintype ι] (a : ι → R) :
     IsRightGeneratingTuple a ↔ Module.IsUnimodular R a := by
   classical
+  rw [Module.isUnimodular_iff]
   constructor
   · rintro ⟨b, hb⟩
     refine ⟨Fintype.linearCombination R b, ?_⟩
