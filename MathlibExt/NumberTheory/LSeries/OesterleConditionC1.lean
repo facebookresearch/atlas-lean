@@ -97,14 +97,14 @@ is dominated, coefficient by coefficient, by `ζ(2s - 1)² = (∑_m m · m^{-2s}
 the absolute value of the `n`-th coefficient of `Ψ`, `(sqCoeff c ⍟ sqCoeff c') n`, is at most
 `(sqWeight ⍟ sqWeight) n`.
 
-For a normalized newform `f` of weight two and level `N`, `Ψ` is `L(f, s) L(f ⊗ λ, s)`, `λ` being
-completely multiplicative with `λ(p) = -1`, for the following choice at every prime `p`. At
-`p ∤ N`, `c(p) = α_p²` and `c'(p) = β_p²` for the Satake parameters `α_p`, `β_p` of `f` at `p`,
-of absolute value `1`. At `p ∣ N`, where the local factor of `L(f, s)` is `(1 - a_p p^{-s})^{-1}`
-with `|a_p| ≤ 1`, `c(p) = a_p²/p` and `c'(p) = 0`, so that the local factor of `Ψ` is
-`(1 - a_p² p^{-2s})^{-1}`. This is the first half of condition (C1) of Oesterlé's form of
-Goldfeld's criterion. This declaration proves only the coefficient bound; the Euler product of `Ψ`
-and its identification with `L(f, s) L(f ⊗ λ, s)` are not proved here.
+For a normalized newform `f` of weight two and level `N` with trivial nebentypus, `Ψ` is
+`L(f, s) L(f ⊗ λ, s)`, `λ` being completely multiplicative with `λ(p) = -1`, for the following
+choice at every prime `p`. At `p ∤ N`, `c(p) = α_p²` and `c'(p) = β_p²` for the Satake parameters
+`α_p`, `β_p` of `f` at `p`, of absolute value `1`. At `p ∣ N`, where the local factor of `L(f, s)`
+is `(1 - a_p p^{-s})^{-1}` with `|a_p| ≤ 1`, `c(p) = a_p²/p` and `c'(p) = 0`, so that the local
+factor of `Ψ` is `(1 - a_p² p^{-2s})^{-1}`. This is the first half of condition (C1) of Oesterlé's
+form of Goldfeld's criterion. This declaration proves only the coefficient bound; the Euler product
+of `Ψ` and its identification with `L(f, s) L(f ⊗ λ, s)` are not proved here.
 
 Source: J. Oesterlé, *Nombres de classes des corps quadratiques imaginaires*, Séminaire Bourbaki
 exposé 631, Astérisque 121–122 (1985), 309–323, condition (C1) of §3 and §4.1, Proposition 2. -/
@@ -175,12 +175,12 @@ $$\prod_p \frac{(1 + \gamma(p) p^{1/2-s})(1 + \eta(p) p^{1/2-s})}
 is dominated, coefficient by coefficient, by the square of `∑_n √n ν_D(n) n^{-s}`
 (`dedekindZetaQuotientCoeff`), `ν_D = |μ| ⋆ χ` (`MetaMathlibExt.AbsMoebiusKronecker.nu`).
 
-For a normalized newform `f` of weight two and level prime to `D`, Oesterlé applies this with
-`G = L(f ⊗ χ, s) / L(f ⊗ λ, s)`: the second half of condition (C1) of his form of Goldfeld's
-criterion. For `D ≠ 1` and `K = ℚ(√D)`, `ζ_K(s) = ζ(s) L(s, χ)` makes `∑_n √n ν_D(n) n^{-s}` the
-series `ζ_K(s - 1/2)/ζ(2s - 1)` (Oesterlé §1.1 and (1.3.2), stated there for imaginary `K`); this
-declaration does not prove that identification, the Euler product of `G`, or its identification
-with `L(f ⊗ χ, s)/L(f ⊗ λ, s)`.
+For a normalized newform `f` of weight two with trivial nebentypus and level prime to `D`,
+Oesterlé applies this with `G = L(f ⊗ χ, s) / L(f ⊗ λ, s)`: the second half of condition (C1) of
+his form of Goldfeld's criterion. For `D ≠ 1` and `K = ℚ(√D)`, `ζ_K(s) = ζ(s) L(s, χ)` makes
+`∑_n √n ν_D(n) n^{-s}` the series `ζ_K(s - 1/2)/ζ(2s - 1)` (Oesterlé §1.1 and (1.3.2), stated
+there for imaginary `K`); this declaration does not prove that identification, the Euler product
+of `G`, or its identification with `L(f ⊗ χ, s)/L(f ⊗ λ, s)`.
 
 Source: J. Oesterlé, *Nombres de classes des corps quadratiques imaginaires*, Séminaire Bourbaki
 exposé 631, Astérisque 121–122 (1985), 309–323, condition (C1) of §3 and §4.1, Proposition 2. -/
