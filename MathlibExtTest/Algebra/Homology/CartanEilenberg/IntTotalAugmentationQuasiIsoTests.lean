@@ -32,9 +32,6 @@ namespace MathlibExtTest.CartanEilenbergIntTotalAugmentation
 private abbrev C := ModuleCat ℚ
 private abbrev V : C := ModuleCat.of ℚ ℚ
 
-private instance instAllRationalModulesProjective : ∀ Y : C, Projective Y :=
-  fun Y => ModuleCat.projective_of_free (Module.Basis.ofVectorSpace ℚ Y)
-
 /-- A genuine nonnegative complex: its first differential is the identity,
 and all original terms are nonzero rational modules. -/
 private def originalNat : ChainComplex C ℕ :=
