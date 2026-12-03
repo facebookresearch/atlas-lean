@@ -2146,6 +2146,7 @@
   "WantedExt/LinearAlgebra/TwoSidedPavingQuadraticOWR13674Problem020Wanted": {"to": "LinearAlgebra/matrix-algebra", "title": "Paving of zero-diagonal Hermitian matrices"},
   "WantedExt/LinearAlgebra/TyaglovSignPatternSpectrallyArbitraryAIMAnalysisProblem140Wanted": {"to": "LinearAlgebra/special-matrices", "title": "M-matrices and Hurwitz stability"},
   "WantedExt/Logic/AIMLogicProblem65Wanted": {"to": "Logic/model-theory", "title": "Koenigsmann's question on fields elementarily equivalent to the rationals"},
+  "WantedExt/Logic/AssociativeNormalModalLogicWanted": {"to": "Logic/modal-logic", "title": "Undecidable modal logics"},
   "WantedExt/Logic/PseudointersectionHierarchyAMR133Problem0046Wanted": {"to": "SetTheory/infinitary-combinatorics", "title": "Pseudo-intersection and tower numbers"},
   "WantedExt/ModelTheory/AdditivePolynomialsDiophantineAIMLogicProblem118Wanted": {"to": "Logic/model-theory", "title": "Diophantine definability with additive polynomials"},
   "WantedExt/ModelTheory/AlmostAllFiniteGroupsTheoryKourovka18Problem18Wanted": {"to": "Logic/model-theory", "title": "Theory of almost all finite groups"},
