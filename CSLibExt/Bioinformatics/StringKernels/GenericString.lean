@@ -23,10 +23,10 @@ Giguère, Marchand, Laviolette, Drouin and Corbeil (2013) compare short amino-ac
 the *generic string (GS) kernel*: it sums, over all pairs of substrings of equal length `l ≤ L` of
 two strings `x, x'`, a Gaussian penalty on the shift `i - j` of their starting positions times a
 Gaussian RBF kernel of the physico-chemical encodings `ψ_l` of the two substrings. Their
-Theorem 1 replaces the two Gaussian factors by any self-convolution `A` and any positive
-semi-definite kernels `K_l`, and shows that the resulting kernel is positive semi-definite, so the
-GS kernel is too, and kernel ridge regression with it has a unique solution. Grouping the terms by
-starting positions gives a dynamic program in which the inner sums share prefixes.
+Theorem 1 replaces the two Gaussian factors by a self-convolution `A` and positive semi-definite
+kernels `K_l`, and shows that the resulting kernel is positive semi-definite, so the GS kernel is
+too, and kernel ridge regression with it has a unique solution. Grouping the terms by starting
+positions gives a dynamic program in which the inner sums share prefixes.
 
 ## Main definitions
 
@@ -63,7 +63,7 @@ as well.
 
 * S. Giguère, M. Marchand, F. Laviolette, A. Drouin and J. Corbeil, *Learning a peptide-protein
   binding affinity predictor with kernel ridge regression*, BMC Bioinformatics 14 (2013), 82,
-  Eqs. (1) and (4)–(11) and Theorem 1.
+  Eqs. (1)–(11) and Theorem 1.
 -/
 
 @[expose] public section
@@ -308,6 +308,7 @@ theorem isPosDefKernel_substringPairKernel (L : ℕ) {A B : ℝ → ℝ}
   exact isPosDefKernel_sum_sum hG (fun x : List α => x.length + 1 - l)
     (fun x i => (substringWindow x l i, ((i : ℕ) : ℝ)))
 
+-- The GS kernel is the kernel of Theorem 1 with the two Gaussian factors.
 theorem genericStringKernel_eq_substringPairKernel {d : ℕ} (ψ : α → EuclideanSpace ℝ (Fin d))
     (L : ℕ) (σp σc : ℝ) :
     genericStringKernel ψ L σp σc = substringPairKernel L (fun w => exp (-w ^ 2 / (2 * σp ^ 2)))
@@ -499,7 +500,7 @@ theorem genericStringKernelTimed_eq (E : α → α → ℝ) (L : ℕ) (σp σc :
         rfl
 
 -- The cost: the cells `i = |x|` and `j = |x'|` cost nothing, and the others at most `L` each.
-theorem sum_min_le (L n n' : ℕ) :
+private theorem sum_min_le (L n n' : ℕ) :
     ∑ i ∈ Finset.range (n + 1), ∑ j ∈ Finset.range (n' + 1), min L (min (n - i) (n' - j)) ≤
       L * n * n' := by
   rw [Finset.sum_range_succ]
@@ -515,7 +516,7 @@ theorem sum_min_le (L n n' : ℕ) :
         simp only [Finset.sum_const, Finset.card_range, smul_eq_mul]
         ring
 
-/-! ### The page's statement -/
+/-! ### The main theorem -/
 
 /-- **Positive semi-definiteness of the generic string kernel.** Let `α` be an alphabet (any
 type), `ψ : α → ℝ^d` an encoding of letters, `L` a maximal substring length and `σp, σc > 0`.
@@ -531,8 +532,8 @@ concatenation of `ψ(y_1), …, ψ(y_l)`. A kernel is symmetric positive semi-de
    `A(z - z') = ∫ B(z - t) B(z' - t) dt` over `ℝ`; then the kernel `substringPairKernel L A K`,
    `K(x, x') = ∑_{l=1}^{L} ∑_{i=0}^{|x|-l} ∑_{j=0}^{|x'|-l} A(i - j) K_l(u_i, u'_j)` with
    `u_i = x_{i+1..i+l}` and `u'_j = x'_{j+1..j+l}`, is symmetric positive semi-definite on the
-   strings of length at least `L`. The integrability, which makes the integrals exist, is a
-   hypothesis here;
+   strings of length at least `L` (the integrability hypothesis, which makes the integrals exist,
+   is not in the source);
 2. `GS` is symmetric positive semi-definite on the strings of length at least `L`;
 3. there are a real Hilbert space `H` and a map `φ` from the strings of length at least `L` to
    `H` with `GS(x, x') = ⟪φ(x), φ(x')⟫` for all such `x, x'`;
@@ -550,17 +551,17 @@ concatenation of `ψ(y_1), …, ψ(y_l)`. A kernel is symmetric positive semi-de
    `min(L, |x| - i, |x'| - j)` letter pairs `(x_{i+k}, x'_{j+k})`, multiplies a running product
    `t`, started at `1`, by `e^{-E(x_{i+k}, x'_{j+k})/(2σc²)}` and adds `t` to `B_{i,j}`, charging
    one operation per pair and nothing else; then it adds `e^{-(i-j)²/(2σp²)} B_{i,j}` to the
-   total. It returns `GS(x, x')` with exactly `∑_{i=0}^{|x|} ∑_{j=0}^{|x'|} min(L, |x| - i,
-   |x'| - j)` operations, at most `L |x| |x'|`.
+   total. It returns `GS(x, x')` with exactly
+   `∑_{i=0}^{|x|} ∑_{j=0}^{|x'|} min(L, |x| - i, |x'| - j)` operations, at most `L |x| |x'|`.
 
 Source: S. Giguère, M. Marchand, F. Laviolette, A. Drouin and J. Corbeil, *Learning a
 peptide-protein binding affinity predictor with kernel ridge regression*, BMC Bioinformatics 14
 (2013), 82: Theorem 1 (item 1, stated there without the integrability hypothesis); the paragraph
-after it, which derives item 2 from Theorem 1; the paragraph before it (item 3); Eq. (1) and the
-remark after it that `K + I/C` is invertible when `K` is symmetric positive semi-definite and
-`C > 0` (item 4); Eq. (5) (item 5); Eqs. (7)–(9) (item 6); and Eqs. (10)–(11), with the
-`O(L)` operations for each `B_{i,j}` and the `O(|x| |x'| L)` time of an evaluation (item 7). The
-cost model of item 7 is not in the source. -/
+after Theorem 1, which derives item 2 from it; the paragraph before the subsection of Theorem 1,
+which states item 3; Eq. (1) and the remark after it that `K + I/C` is invertible when `K` is
+symmetric positive semi-definite and `C > 0` (item 4); Eq. (5) (item 5); Eqs. (6)–(9) (item 6);
+and Eqs. (10)–(11), with `O(L)` operations for each `B_{i,j}` and `O(|x| |x'| L)` time for an
+evaluation (item 7). The cost model of item 7 is not in the source. -/
 theorem isPosDefKernel_genericStringKernel {d : ℕ} (ψ : α → EuclideanSpace ℝ (Fin d)) (L : ℕ)
     {σp σc : ℝ} (hσp : 0 < σp) (hσc : 0 < σc) :
     (∀ (A B : ℝ → ℝ) (K : (l : ℕ) → (Fin l → α) → (Fin l → α) → ℝ),
