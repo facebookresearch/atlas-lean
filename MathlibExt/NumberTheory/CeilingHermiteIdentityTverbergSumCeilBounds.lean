@@ -33,8 +33,8 @@ computed by counting the terms past each ceiling threshold. At coordinates `(r, 
 and modulus `2 * r` for natural `r`, the full period sums to zero and the first `r`
 terms sum to `r`. At zero modulus or length the sum is zero.
 
-For arbitrary tuple length, Theorem 8 bounds the tail by the pointwise bound times
-`⌊m/2⌋`: use whichever is shorter, the prefix or its complementary part of a full period.
+For tuples of length at least two, Theorem 8 of the INTEGERS article bounds the tail by the
+pointwise bound times `⌊m/2⌋`: use the shorter of the prefix and its complement in a full period.
 For the sharp constant tuple the summands agree throughout the first half-period.
 
 ## References
@@ -45,7 +45,8 @@ For the sharp constant tuple the summands agree throughout the first half-period
   https://math.colgate.edu/~integers/z45/z45.pdf
   The two-coordinate ceiling tail bounds are Theorem 7 (pp. 28–30), using the periodicity
   and vanishing results of Lemma 7 as formalized in
-  `MathlibExt.NumberTheory.TverbergSumPeriodic`.
+  `MathlibExt.NumberTheory.TverbergSumPeriodic`. The tail bounds for tuples of length at least two
+  are Theorem 8 of the same article (pp. 30–34).
 * The proof of the pointwise bounds uses `tverbergSum_round_bounds` (Theorem 5, pp. 26–27) from
   `MathlibExt.NumberTheory.CeilingHermiteIdentityTverbergSumRoundBounds` and
   `floor_ceil_div_add_half` (Lemma 8, p. 13) from `MathlibExt.Algebra.Order.Floor.HalfShift`.
