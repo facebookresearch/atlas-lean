@@ -1,6 +1,8 @@
 {"subject": [{"type": "generic", "uri": "../roadmap/Topology/README.md"}], "id": "af_caab5f688171f27f7c2783a3"}
 {"subject": [{"type": "generic", "uri": "../roadmap/Topology/algebraic-topology/README.md"}], "id": "af_2cacdf01cfb9ef79c5f01d42"}
 {"subject": [{"type": "generic", "uri": "../roadmap/Topology/algebraic-topology/homotopy-theory/README.md"}], "id": "af_4075967897c517f31d41c118"}
+{"subject": [{"type": "generic", "uri": "../roadmap/Topology/algebraic-topology/homotopy-theory/coverings-of-the-hawaiian-earring/README.md"}], "id": "af_c508fa68eb13efe547ce8eb3"}
+{"subject": [{"type": "generic", "uri": "../roadmap/Topology/algebraic-topology/homotopy-theory/coverings-of-the-hawaiian-earring/when-a-circuit-changes-sheets.md"}], "id": "af_65d4a86e7d9d2965319fbac0", "extensions": {"org.autoform": {"not_ready": true}, "org.atlas-wiki": {"kind": "theorem"}}}
 {"subject": [{"type": "generic", "uri": "../roadmap/Topology/algebraic-topology/homology-cohomology/README.md"}], "id": "af_d5d178b2f2ce00d34a7b4532"}
 {"subject": [{"type": "generic", "uri": "../roadmap/Topology/algebraic-topology/orientation-duality/README.md"}], "id": "af_4605a4ffe614fba6a2263cc5"}
 {"subject": [{"type": "generic", "uri": "../roadmap/Topology/algebraic-topology/fixed-points-antipodal-maps/README.md"}], "id": "af_62a41be8aa9522e88bbde7b7"}
