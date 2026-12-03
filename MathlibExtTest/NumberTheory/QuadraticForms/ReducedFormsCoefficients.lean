@@ -25,4 +25,9 @@ example {D : ℤ} (hD : IsFundamentalDiscriminant D) (h4 : D < -4) :
       (AbsMoebiusKronecker.nu D n : ℝ) :=
   fun _ hn => reducedFormsCoeffs_eq_nu hD h4 (Nat.pos_of_ne_zero hn)
 
+/-- At `n = 0` the coefficient vanishes, as `ν_D(0) = 0` does. -/
+example {D : ℤ} :
+    reducedFormsCoeffs (reducedFormsOfDiscriminant D) 0 = (AbsMoebiusKronecker.nu D 0 : ℝ) := by
+  rw [reducedFormsCoeffs_zero, ArithmeticFunction.map_zero, Int.cast_zero]
+
 end ReducedFormsCoefficientsTest
