@@ -9,21 +9,24 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import MathlibExt.NumberTheory.SierpinskiRieselRepdigits
+import Mathlib.Algebra.BigOperators.ModEq
 import Mathlib.Algebra.Ring.GeomSum
 import Mathlib.Data.Nat.ModEq
 
 /-!
-# Binary Sierpiński repstrings of 659
+# Sierpiński repstrings of 659 and repdigits of 41
 
 Repeating the binary digits of 659 with two zeros between successive copies gives a Sierpiński
 number when the number of copies is congruent to 131 or 1361 modulo 2730. The two residue classes
-use different coverings of the exponents by congruence classes.
+use different coverings of the exponents by congruence classes. A repdigit with digit 41 is
+also a Sierpiński number when its base is 87 modulo 11184810 and its length is 59 modulo 120.
+For these repdigits, blocks of 120 added digits contribute zero modulo 11184810.
 
 ## References
 
 * Chris Bispels, Matthew Cohen, Joshua Harrington, Joshua Lowrance, Kaelyn Pontes, Leif Schaumann
   and Tony W. H. Wong, *On Sierpiński and Riesel Repdigits and Repintegers*, INTEGERS 26 (2026),
-  Article A12, Section 2 (pp. 3–4) and Theorem 4.3 (p. 9; proof on p. 10).
+  Article A12, Section 2 (pp. 3–4), Theorem 3.9 (pp. 6–7) and Theorem 4.3 (pp. 9–10).
   https://math.colgate.edu/~integers/aa12/aa12.pdf
 * The finite residue check follows `isSierpinskiNumber_repstring_18107` in
   `MathlibExt.NumberTheory.SierpinskiRepinteger18107`.
@@ -72,7 +75,7 @@ private theorem isSierpinskiNumber_of_cover {k a : ℕ} (ha : 241 < a) (ham : a 
     (hcover : ∀ r : Fin 24, ∃ p ∈ [3, 5, 7, 13, 17, 241], a * 2 ^ (r : ℕ) + 1 ≡ 0 [MOD p]) :
     IsSierpinskiNumber k := by
   have hodd : k % 2 = a % 2 := hk.of_dvd (by decide : 2 ∣ 11184810)
-  refine ⟨Nat.odd_iff.mpr (hodd.trans (Nat.odd_iff.mp hao)), ?_⟩
+  apply isSierpinskiNumber_of_proper_divisors (Nat.odd_iff.mpr (hodd.trans (Nat.odd_iff.mp hao)))
   intro n _
   obtain ⟨p, hp, hzero⟩ := hcover ⟨n % 24, Nat.mod_lt _ (by decide)⟩
   have hdata : ∀ p ∈ [3, 5, 7, 13, 17, 241],
@@ -87,8 +90,9 @@ private theorem isSierpinskiNumber_of_cover {k a : ℕ} (ha : 241 < a) (ham : a 
   have hrem : k % 11184810 = a % 11184810 := hk
   rw [Nat.mod_eq_of_lt ham] at hrem
   have hak : a ≤ k := hrem ▸ Nat.mod_le k 11184810
-  exact Nat.not_prime_of_dvd_of_lt hdvd hprime.two_le
-    (by have := Nat.le_mul_of_pos_right k (by positivity : 0 < 2 ^ n); omega)
+  refine ⟨p, hprime.two_le, ?_, hdvd⟩
+  have := Nat.le_mul_of_pos_right k (by positivity : 0 < 2 ^ n)
+  omega
 
 /-- **Binary repstrings of 659 that are Sierpiński numbers.** For every natural number $t$ with
 $t \equiv 131 \pmod{2730}$ or $t \equiv 1361 \pmod{2730}$, the binary repstring
@@ -105,5 +109,55 @@ public theorem isSierpinskiNumber_repstring_659 {t : ℕ}
     exact isSierpinskiNumber_of_cover (by decide) (by decide) (by decide) hk (by decide +kernel)
   · have hk := repstring_659_modEq (a := 1639459) (by decide) (by decide) ht (by decide +kernel)
     exact isSierpinskiNumber_of_cover (by decide) (by decide) (by decide) hk (by decide +kernel)
+
+private theorem repstring_41_modEq {b t : ℕ} (hb : b ≡ 87 [MOD 11184810])
+    (ht : t ≡ 59 [MOD 120]) : repstring b 41 0 t ≡ 10675607 [MOD 11184810] := by
+  have hbmin : 87 ≤ b := by
+    have hrem : b % 11184810 = 87 % 11184810 := hb
+    rw [Nat.mod_eq_of_lt (by decide : 87 < 11184810)] at hrem
+    exact hrem ▸ Nat.mod_le b _
+  have hdigits := Nat.digits_of_lt b 41 (by decide) (by omega)
+  have hplace : b ^ (0 + (Nat.digits b 41).length) = b := by simp [hdigits]
+  rw [repstring_eq_mul_geomSum (by rw [hplace]; omega), hplace]
+  have hbase : (∑ i ∈ Finset.range t, b ^ i) ≡ ∑ i ∈ Finset.range t, 87 ^ i [MOD 11184810] :=
+    Nat.ModEq.sum fun i _ => hb.pow i
+  have htlen : t = 59 + 120 * (t / 120) := by
+    have hrem : t % 120 = 59 % 120 := ht
+    rw [Nat.mod_eq_of_lt (by decide : 59 < 120)] at hrem
+    simpa only [hrem] using (Nat.mod_add_div t 120).symm
+  -- Multiply the block by 87^59 before reducing; 87 is not a unit modulo the full modulus.
+  have hblock : 87 ^ 59 * (∑ i ∈ Finset.range 120, 87 ^ i) ≡ 0 [MOD 11184810] := by
+    decide +kernel
+  have hrepeat (q : ℕ) :
+      (∑ i ∈ Finset.range (59 + 120 * q), 87 ^ i) ≡
+        ∑ i ∈ Finset.range 59, 87 ^ i [MOD 11184810] := by
+    induction q with
+    | zero => exact Nat.ModEq.refl _
+    | succ q ih =>
+      rw [Nat.mul_succ, ← Nat.add_assoc, Finset.sum_range_add]
+      have htail : (∑ i ∈ Finset.range 120, 87 ^ (59 + 120 * q + i)) ≡ 0 [MOD 11184810] :=
+        calc
+          _ = 87 ^ (59 + 120 * q) * ∑ i ∈ Finset.range 120, 87 ^ i := by
+            simp only [Finset.mul_sum, pow_add]
+          _ = 87 ^ (120 * q) * (87 ^ 59 * ∑ i ∈ Finset.range 120, 87 ^ i) := by
+            rw [pow_add, mul_assoc, mul_left_comm (87 ^ 59)]
+          _ ≡ 0 [MOD 11184810] := by simpa only [mul_zero] using hblock.mul_left (87 ^ (120 * q))
+      simpa only [add_zero] using ih.add htail
+  refine (hbase.mul_left 41).trans ?_
+  rw [htlen]
+  exact ((hrepeat _).mul_left 41).trans (by decide +kernel)
+
+/-- **Repdigits with digit 41 that are Sierpiński numbers.** Let $b$ and $t$ be natural numbers
+with $b \equiv 87 \pmod{11184810}$ and $t \equiv 59 \pmod{120}$. Then the base-$b$ repdigit
+$41_b^{(t)} = 41\,(b^t - 1)/(b - 1)$ is a Sierpiński number. Since $b \ge 87 > 41$, its $t$
+base-$b$ digits all equal $41$.
+
+Source: Bispels, Cohen, Harrington, Lowrance, Pontes, Schaumann and Wong, *On Sierpiński and
+Riesel Repdigits and Repintegers*, INTEGERS 26 (2026), Article A12, Theorem 3.9
+(`integers-2026-A12-thm-3-9`). -/
+public theorem isSierpinskiNumber_repstring_41 {b t : ℕ} (hb : b ≡ 87 [MOD 11184810])
+    (ht : t ≡ 59 [MOD 120]) : IsSierpinskiNumber (repstring b 41 0 t) :=
+  isSierpinskiNumber_of_cover (by decide) (by decide) (by decide) (repstring_41_modEq hb ht)
+    (by decide +kernel)
 
 end MetaMathlibExt

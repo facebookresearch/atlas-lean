@@ -75,4 +75,38 @@ example (x : Fin 2 → ℝ) :
   exact ⟨by simpa using hbounds x, by convert hmin using 2 <;> norm_num,
     by simpa using hmax⟩
 
+-- In dimension two, the three ceiling intervals imply the pointwise bounds directly.
+example (a b : ℝ) :
+    -1 ≤ inclExclLikeSum (fun y : ℝ => ⌈y - 1 / 2⌉) ![a, b] ∧
+      inclExclLikeSum (fun y : ℝ => ⌈y - 1 / 2⌉) ![a, b] ≤ 1 := by
+  rw [inclExclLikeSum_two]
+  have ha := Int.ceil_eq_iff.mp (rfl : ⌈a - 1 / 2⌉ = _)
+  have hb := Int.ceil_eq_iff.mp (rfl : ⌈b - 1 / 2⌉ = _)
+  have hab := Int.ceil_eq_iff.mp (rfl : ⌈a + b - 1 / 2⌉ = _)
+  have hlo : -2 < ⌈a - 1 / 2⌉ + ⌈b - 1 / 2⌉ - ⌈a + b - 1 / 2⌉ := by
+    exact_mod_cast (show (-2 : ℝ) < (⌈a - 1 / 2⌉ : ℝ) + ⌈b - 1 / 2⌉ - ⌈a + b - 1 / 2⌉ by
+      linarith [ha.2, hb.2, hab.1])
+  have hhi : ⌈a - 1 / 2⌉ + ⌈b - 1 / 2⌉ - ⌈a + b - 1 / 2⌉ < 2 := by
+    exact_mod_cast (show (⌈a - 1 / 2⌉ : ℝ) + ⌈b - 1 / 2⌉ - ⌈a + b - 1 / 2⌉ < 2 by
+      linarith [ha.1, hb.1, hab.2])
+  omega
+
+-- The two constant witnesses give 0 + 0 - 1 and 1 + 1 - 1.
+example : inclExclLikeSum (fun y : ℝ => ⌈y - 1 / 2⌉) ![(1 / 2 : ℝ), 1 / 2] = -1 ∧
+    inclExclLikeSum (fun y : ℝ => ⌈y - 1 / 2⌉) ![(3 / 4 : ℝ), 3 / 4] = 1 := by
+  have hhalf : ⌈(1 / 2 : ℝ) - 1 / 2⌉ = 0 := by norm_num
+  have hquarter : ⌈(3 / 4 : ℝ) - 1 / 2⌉ = 1 := by norm_num [Int.ceil_eq_iff]
+  have hhalfSum : ⌈(1 / 2 : ℝ) + 1 / 2 - 1 / 2⌉ = 1 := by norm_num [Int.ceil_eq_iff]
+  have hquarterSum : ⌈(3 / 4 : ℝ) + 3 / 4 - 1 / 2⌉ = 1 := by norm_num
+  simp only [inclExclLikeSum_two, hhalf, hquarter, hhalfSum, hquarterSum]
+  decide
+
+example (x : Fin 2 → ℝ) :
+    (-1 ≤ inclExclLikeSum (fun y : ℝ => ⌈y - 1 / 2⌉) x ∧
+      inclExclLikeSum (fun y : ℝ => ⌈y - 1 / 2⌉) x ≤ 1) ∧
+      inclExclLikeSum (fun y : ℝ => ⌈y - 1 / 2⌉) (fun _ : Fin 2 => (1 / 2 : ℝ)) = -1 ∧
+      inclExclLikeSum (fun y : ℝ => ⌈y - 1 / 2⌉) (fun _ : Fin 2 => (3 / 4 : ℝ)) = 1 := by
+  obtain ⟨hbounds, hmin, hmax⟩ := inclExclLikeSum_roundDown_extrema (n := 2) (by decide)
+  exact ⟨by simpa using hbounds x, by simpa using hmin, by convert hmax using 2 <;> norm_num⟩
+
 end MetaMathlibExt.inclExclLikeSum_bounds_summary
