@@ -14,14 +14,6 @@ $$\phi(x) = \frac{Q}{8\pi\epsilon_0 R} \Big(3 - \frac{|x|^2}{R^2}\Big) \quad (|x
 
 the two formulas agreeing on the sphere $|x| = R$; $\phi$ is continuously differentiable with $E = -\nabla \phi$ everywhere. Inside, $E = \rho x / (3\epsilon_0)$.
 
-## Depends on
-
-None.
-
-## Proof depends on
-
-None.
-
 ## Expansion
 
 Split $\rho$ into thin concentric shells. A uniform spherical shell of radius $s$ produces, by direct integration over the sphere (or by Gauss's law and spherical symmetry), the field of a point charge at the centre for $|x| > s$ and no field for $|x| < s$. Summing the shells of radius $s \le |x|$ gives the charge $Q \min(1, |x|^3/R^3)$ acting as if at the origin, which is both formulas for $E$; integrating $-E$ radially from infinity gives $\phi$. The gravitational counterpart, a uniform ball of mass, has the same radial profile.
