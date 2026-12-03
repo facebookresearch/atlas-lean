@@ -229,17 +229,6 @@ Source: Jesse Geneson, *Continuous Turán Numbers*, INTEGERS 24 (2024), Article 
 public theorem_wanted opx_isTheta_patternEx {P : Set (ℝ × ℝ)} (hP : P.Finite) :
     (fun n : ℕ => opx n P) =Θ[Filter.atTop] (fun n : ℕ => (patternEx n P : ℝ))
 
-
-/-- **Upper bound for continuous Turán numbers of finite patterns.** Let $P$ be a finite subset of
-$\mathbb{R}^2$. Then the continuous Turán number $\mathrm{opx}(n, P)$ and the 0-1 matrix extremal
-function $\mathrm{ex}(n, M_P)$ of $P$ on the $n \times n$ grid satisfy
-$\mathrm{opx}(n, P) = O(\mathrm{ex}(n, M_P))$ as $n \to \infty$ through the natural numbers.
-
-Source: Jesse Geneson, *Continuous Turán Numbers*, INTEGERS 24 (2024), Article A1, Theorem 3.3
-(`integers-2024-A1-thm-3-3`). -/
-public theorem_wanted opx_isBigO_patternEx {P : Set (ℝ × ℝ)} (hP : P.Finite) :
-    (fun n : ℕ => opx n P) =O[Filter.atTop] (fun n : ℕ => (patternEx n P : ℝ))
-
 /-- **Linear bound for permutation-like point patterns.** There is a real constant $C$ such that
 for every real $c > 0$ there is a real constant $K$ with the following property. Let
 $P \subseteq \mathbb{R}^2$ be a finite set of $k$ points whose $x$-coordinates are pairwise
