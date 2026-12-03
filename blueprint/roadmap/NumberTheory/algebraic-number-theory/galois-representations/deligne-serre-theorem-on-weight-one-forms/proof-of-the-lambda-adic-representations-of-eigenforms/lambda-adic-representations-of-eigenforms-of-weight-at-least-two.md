@@ -34,7 +34,7 @@ $\sigma\psi(a) + \sigma\psi'(a)\, p^{k-1} = \psi(a) + \psi'(a)\, p^{k-1}$ for ev
 $a_p \in K$, and two such primes, which exist by
 [Dirichlet's theorem](../../../../distribution-of-primes/primes-in-progressions/dirichlet-density-primes-arithmetic-prog.md),
 give $\sigma\psi'(a) = \psi'(a)$ and then $\sigma\psi(a) = \psi(a)$, as $k \ge 2$. So
-[the sum of two characters](representation-of-a-sum-of-two-characters.md) applies, with $E = K_\lambda$. For a prime
+[the sum of two characters](../../galois-characters-of-dirichlet-characters/sum-rep-spec.md) applies, with $E = K_\lambda$. For a prime
 $p \nmid N\ell$, the inertia groups at $p$ fix the roots of unity of order prime to $p$, as
 [the cyclotomic fields $\mathbb{Q}(\zeta_m)$, $p \nmid m$, are unramified at $p$](../../../cyclotomic-fields/ramification-and-inertia-in-cyclotomic-fields/is-unramified-in-of-not-dvd.md), so $\rho$ is
 unramified at $p$; and an arithmetic Frobenius element at $p$
@@ -50,7 +50,7 @@ $\psi\psi'(p)\, p^{k-1} = \varepsilon(p)\, p^{k-1}$ there.
 
 - [Eigenforms are cuspidal or Eisenstein](eigenforms-are-cuspidal-or-eisenstein.md), for the two cases
 - [λ-adic representations attached to cuspidal eigenforms of weight at least two](lambda-adic-representations-of-cuspidal-eigenforms.md), in the cuspidal case
-- [The representation of a sum of two characters](representation-of-a-sum-of-two-characters.md), in the Eisenstein case
+- [The representation of a sum of two characters](../../galois-characters-of-dirichlet-characters/sum-rep-spec.md), in the Eisenstein case
 - [Cyclotomic fields are unramified at primes not dividing $m$](../../../cyclotomic-fields/ramification-and-inertia-in-cyclotomic-fields/is-unramified-in-of-not-dvd.md), for the unramifiedness at $p \nmid N\ell$ in the Eisenstein case
 - [An arithmetic Frobenius element raises roots of unity of order prime to p to the p-th power](arithmetic-frobenius-on-roots-of-unity.md), for the trace and determinant at $p \nmid N\ell$ in the Eisenstein case
 - [Dirichlet density of primes in an arithmetic progression](../../../../distribution-of-primes/primes-in-progressions/dirichlet-density-primes-arithmetic-prog.md), for two primes in each class prime to $N$, which put the values of the characters in $K$
