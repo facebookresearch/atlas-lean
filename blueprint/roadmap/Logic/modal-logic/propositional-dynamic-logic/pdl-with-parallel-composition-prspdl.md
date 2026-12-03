@@ -18,20 +18,16 @@ with $p$ a propositional variable and $a$ an atomic program term.
 
 These are the *$\ast$-separated* models, with no further condition on $\ast$. Satisfiability and validity are as for PDL. The *variable-free fragment* consists of the formulas without propositional variables, built from $\bot$ alone.
 
-## Depends on
+## Expansion
+
+Balbiani and Tinchev introduced the logic and several variants that differ in the conditions imposed on $\ast$; satisfiability of PRSPDL is undecidable. Regular PDL is EXPTIME-complete and PDL with intersection 2EXPTIME-complete, and for all three logics the variable-free fragment is as hard as the whole logic.
+
+Statement prerequisites:
 
 - [Kripke model](../kripke-semantics/kripke-model.md)
 - [PDL formulas](propositional-dynamic-logic-pdl/formula.md)
 - [PDL programs](propositional-dynamic-logic-pdl/program.md)
 - [PDL model](propositional-dynamic-logic-pdl/model.md)
-
-## Proof depends on
-
-None.
-
-## Expansion
-
-Balbiani and Tinchev introduced the logic and several variants that differ in the conditions imposed on $\ast$; satisfiability of PRSPDL is undecidable. Regular PDL is EXPTIME-complete and PDL with intersection 2EXPTIME-complete, and for all three logics the variable-free fragment is as hard as the whole logic.
 
 ## Sources
 
