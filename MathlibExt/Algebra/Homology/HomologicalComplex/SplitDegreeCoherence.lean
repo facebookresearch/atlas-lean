@@ -43,8 +43,9 @@ cycles retraction, πᵢ:Zᵢ→Hᵢ the quotient and ℓᵢ:Hᵢ→Kᵢ the nor
 lemma normalizedHomologyProjector_f_eq_pointwise (s : Splitting K) (i : ι)
     [K.HasHomology i] :
     s.normalizedHomologyProjector.f i =
-      s.cyclesRetraction i ≫ K.homologyπ i ≫ s.homologyInclusionComponent i :=
-  (s.pointwiseHomologyProjectionInclusion i).symm
+      s.cyclesRetraction i ≫ K.homologyπ i ≫ s.homologyInclusionComponent i := by
+  simpa only [normalizedHomologyProjector_f] using
+    (s.cyclesRetraction_homologyπ_homologyInclusionComponent i).symm
 
 section DegreeCoordinates
 
@@ -103,7 +104,7 @@ lemma degreeDecompositionIso_outgoing_projector :
   let := s.hasBoundaryHomologyBiproduct i
   let := s.hasDegreeDecompositionBiproduct i
   rw [s.degreeDecompositionIso_hom_outgoing i, s.degreeDecompositionIso_outgoing_inv i]
-  exact s.outgoingCokernelProjectionSection i
+  exact s.cokernel_π_outgoingCokernelSection_eq_dNext i
 
 /--
 Let K be a c-complex in a preadditive category C, s a splitting, and i a degree with homology.
