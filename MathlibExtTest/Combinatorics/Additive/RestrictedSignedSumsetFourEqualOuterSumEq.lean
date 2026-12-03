@@ -98,4 +98,8 @@ example : (26 : ℤ) ≤ (restrictedSignedSumset 4 (orderedFinset ![4, 6, 8, 10,
   card_restrictedSignedSumset_four_ge_of_no_regular_gap ![4, 6, 8, 10, 14]
     (Fin.strictMono_iff_lt_succ.mpr (by decide)) (by decide) (by decide)
 
+example : (26 : ℤ) ≤ (restrictedSignedSumset 4 (orderedFinset ![4, 6, 8, 10, 14])).card :=
+  card_restrictedSignedSumset_four_ge_of_equal_outer_gaps_ne ![4, 6, 8, 10, 14]
+    (Fin.strictMono_iff_lt_succ.mpr (by decide)) (by decide) (by decide) (by decide) (by decide)
+
 end MetaMathlibExt
