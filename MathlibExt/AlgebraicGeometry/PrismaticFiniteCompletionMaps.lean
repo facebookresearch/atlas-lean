@@ -9,10 +9,20 @@ module
 
 public import MathlibExt.AlgebraicGeometry.CompletedFilteredPrismaticTensors
 
-/-! # Naturality of finite prismatic completion maps -/
+/-!
+# Naturality of finite prismatic completion maps
+
+At every integer weight the maps `finiteCompletionMap` give a morphism from the raw twist tower
+in degree zero to the resolved tower of sheafified twists. Its transition square is the composite
+of the naturality squares for the inverse sheafification counit and the resolution unit.
+
+Source for the filtered prismatic setting: Bhatt–Morrow–Scholze, *Topological Hochschild homology
+and integral p-adic Hodge theory*, arXiv:1802.03261v2, Theorem 1.12(3), footnote 3 and
+§§5.1, 7.3–7.4; Bhatt–Scholze, *Prisms and Prismatic Cohomology*, arXiv:1905.08229v4, §§12–15.
+-/
 
 public noncomputable section
-namespace WantedExt.AlgebraicGeometry.CompletedFilteredPrismaticTensors
+namespace MathlibExt.AlgebraicGeometry.CompletedFilteredPrismaticTensors
 
 open _root_.CategoryTheory _root_.CategoryTheory.Limits
 open MathlibExt.AlgebraicGeometry AbsolutePrismaticBasis PrismaticFilteredTwists
@@ -57,4 +67,4 @@ public theorem finiteCompletionMaps
         ((Category.assoc _ _ _).trans ((congrArg (C.map (v.app (T.finiteSheaf (n + 1) i)) ≫ ·)
           hu).trans (Category.assoc _ _ _).symm)))
 
-end WantedExt.AlgebraicGeometry.CompletedFilteredPrismaticTensors
+end MathlibExt.AlgebraicGeometry.CompletedFilteredPrismaticTensors
