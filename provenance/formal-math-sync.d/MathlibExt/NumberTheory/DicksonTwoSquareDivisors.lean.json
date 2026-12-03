@@ -1,5 +1,5 @@
 {
   "rows": [
-    {"path": "MathlibExt/NumberTheory/DicksonTwoSquareDivisors.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "4c971f2c5d85fdb6ffbb2f57aaa306f2705dbac4bf9e294a512948c8dfffc701", "rationale": "Holds card_sq_add_two_mul_sq_eq (Dent and Shor, Proposition 48), moved from WantedExt/NumberTheory/RoundedShiftedFractionResiduesWanted.lean when proved, with the same name, statement and docstring."}
+    {"path": "MathlibExt/NumberTheory/DicksonTwoSquareDivisors.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "a29ea929cc37c5bd86e3cc578a050e064d346daded954fc49f2edcdab55de66f", "rationale": "Holds card_sq_add_two_mul_sq_eq (Dent and Shor, Proposition 48), moved from WantedExt/NumberTheory/RoundedShiftedFractionResiduesWanted.lean when proved, with the same name, statement and docstring. Also: Prove the closed-ellipse count by summing the positive-shell formula and counting the two residue classes."}
   ]
 }
