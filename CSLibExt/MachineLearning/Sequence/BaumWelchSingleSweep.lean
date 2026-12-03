@@ -688,11 +688,11 @@ end ScaledUpdate
 
 section Time
 
--- `TimeM.bind` with the two value types in different universes: `do` notation needs one.
-@[simp] private theorem ret_timeBind {α β : Type*} (m : TimeM ℕ α) (f : α → TimeM ℕ β) :
+-- `TimeM.bind` with the two value types in different universes, where `do` notation needs one.
+private theorem ret_timeBind {α β : Type*} (m : TimeM ℕ α) (f : α → TimeM ℕ β) :
     (TimeM.bind m f).ret = (f m.ret).ret := rfl
 
-@[simp] private theorem time_timeBind {α β : Type*} (m : TimeM ℕ α) (f : α → TimeM ℕ β) :
+private theorem time_timeBind {α β : Type*} (m : TimeM ℕ α) (f : α → TimeM ℕ β) :
     (TimeM.bind m f).time = m.time + (f m.ret).time := rfl
 
 -- Runs `f` at each key of the list `L`, in order, and records each result at its key, starting
@@ -902,7 +902,7 @@ theorem emitSweepM_ret (pred : S → Finset S) (hpred : ∀ n m, h.trans n m ≠
       ∀ q ∈ P, (emitSweepM h x pred P t).ret.2 q = emitPathSum h x q.1 q.2 t
   | 0 => by
       refine ⟨funext fun m => ?_, fun q hq => funext fun m => ?_⟩
-      · simp [emitSweepM, tabulateM_ret _ (Finset.nodup_toList _), forward]
+      · simp [emitSweepM, ret_timeBind, tabulateM_ret _ (Finset.nodup_toList _), forward]
       · simp only [emitSweepM, ret_timeBind, TimeM.ret_bind, TimeM.ret_pure,
           tabulateM_ret _ (Finset.nodup_toList _), Finset.mem_toList, Finset.mem_univ, ite_true,
           hq, emitPathSum_zero, forward]
@@ -940,7 +940,7 @@ theorem emitSweepM_time (pred : S → Finset S) (P : Finset (S × O)) : ∀ t,
       t * (2 * ∑ m, (pred m).card + Fintype.card S +
         P.card * (2 * ∑ m, (pred m).card + 4 * Fintype.card S))
   | 0 => by
-      simp [emitSweepM, tabulateM_time, Finset.length_toList]
+      simp [emitSweepM, time_timeBind, tabulateM_time, Finset.length_toList]
       ring
   | t + 1 => by
       have ih := emitSweepM_time pred P t
