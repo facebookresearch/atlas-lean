@@ -10,7 +10,6 @@ module
 
 public import Mathlib.Analysis.Calculus.Deriv.Basic
 public import Mathlib.Analysis.SpecialFunctions.Exp
-import Domains.Biology.Epidemiology.SISVaccination
 import MathlibExt.Analysis.ODE.ComparisonBounds
 import MathlibExt.Analysis.ODE.ConstantInputRelaxation
 import MathlibExt.Analysis.ODE.MaximalSolution
@@ -75,11 +74,11 @@ before `T`, whose source `l₁ N E (1 - k)` they keep non-negative), and Mathlib
 Existence comes from the maximal solution of
 `MathlibExt.Analysis.ODE.MaximalSolutionWanted.ode_maximal_solution_exit_compact` for the field
 evaluated at the positive part `y⁺` of the state. On its interval each coordinate has a
-non-negative derivative wherever it is negative, so it stays non-negative
-(`MathlibExt.Biology.Epidemiology.SISVaccination.nonneg_of_hasDerivAt`), and the solution solves
-the model itself. The total `S = N + T + I + E + M` then satisfies
-`S' ≤ (a₁ + a₂ d + r + p_M + χ) S + s + p (1 - k) + v_M`, as the transformation flux cancels, which
-keeps the solution in a compact set over each bounded time interval, so it is global.
+non-negative derivative wherever it is negative, so it stays non-negative, by the comparison used
+for invariance, and the solution solves the model itself. The total `S = N + T + I + E + M` then
+satisfies `S' ≤ (a₁ + a₂ d + r + p_M + χ) S + s + p (1 - k) + v_M`, as the transformation flux
+cancels, which keeps the solution in a compact set over each bounded time interval, so it is
+global.
 Uniqueness is `MathlibExt.Analysis.ODE.TubeBootstrap.tube_bootstrap`, with the field Lipschitz on a
 tube around the first solution, which stays in `ℝ⁵₊`. The estrogen equation is linear, and its
 solution is `MathlibExt.Biology.Biophysics.CompartmentKinetics.amount`.
@@ -637,10 +636,13 @@ private lemma exists_nonneg_solution (ho : 0 < P.o) (hg : 0 < P.g) (hjM : 0 < P.
   have hnn : ∀ t ∈ J, 0 ≤ t → 0 ≤ α t := by
     intro t ht ht0 i
     have hsub : Icc 0 t ⊆ J := hJc 0 h0J t ht
-    exact MathlibExt.Biology.Epidemiology.SISVaccination.nonneg_of_hasDerivAt
-      (u := fun s => α s i) (u' := fun s => posField P vM (s, α s) i)
-      (fun s hs => hasDerivAt_pi.1 (hd s (hsub hs)) i) (by rw [hα0]; exact hx₀ i)
-      (fun s _ hneg => posField_nonneg_of_neg P hv₀ (s, α s) i hneg) t ⟨ht0, le_rfl⟩
+    refine nonneg_of_deriv_right_ge (C := 0) (u := fun s => α s i)
+      (u' := fun s => posField P vM (s, α s) i)
+      (fun s hs => (hasDerivAt_pi.1 (hd s (hsub hs)) i).continuousAt.continuousWithinAt)
+      (fun s hs => (hasDerivAt_pi.1 (hd s (hsub (Ico_subset_Icc_self hs))) i).hasDerivWithinAt)
+      (by rw [hα0]; exact hx₀ i) (fun s _ hneg => ?_) t ⟨ht0, le_rfl⟩
+    rw [zero_mul]
+    exact posField_nonneg_of_neg P hv₀ (s, α s) i hneg
   have hfield : ∀ t ∈ J, 0 ≤ t → posField P vM (t, α t) = field P (vM t) (α t) := by
     intro t ht ht0
     simp only [posField, max_eq_left ht0, posPart_eq_self.2 (hnn t ht ht0)]
