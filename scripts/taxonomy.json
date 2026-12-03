@@ -22032,6 +22032,7 @@
   "WantedExt/Complexity/KeyTheorems/PPSubsetPSPACEWanted": {"to": "TheoryOfComputation/counting-complexity", "title": "Unbounded-error probabilistic time (PP)"},
   "WantedExt/Complexity/KeyTheorems/PSPACELWanted": {"to": "TheoryOfComputation/hierarchy-theorems-and-barriers", "title": "Space hierarchy theorem"},
   "WantedExt/Complexity/KeyTheorems/ParameterizedWanted": {"to": "TheoryOfComputation/complexity-classes", "title": "Parameterized complexity"},
+  "WantedExt/Complexity/KeyTheorems/PathSumExpansionWanted": {"to": "TheoryOfComputation/randomized-and-quantum-complexity", "title": "Path-sum expansion of quantum circuit amplitudes"},
   "WantedExt/Complexity/KeyTheorems/PermanentSharpPCompleteWanted": {"to": "TheoryOfComputation/counting-complexity", "title": "Complexity of the permanent"},
   "WantedExt/Complexity/KeyTheorems/PneqEXPWanted": {"to": "TheoryOfComputation/hierarchy-theorems-and-barriers", "title": "Time hierarchy theorem"},
   "WantedExt/Complexity/KeyTheorems/PrimesInPWanted": {"to": "TheoryOfComputation/polynomial-time-problems", "title": "AKS primality test"},
