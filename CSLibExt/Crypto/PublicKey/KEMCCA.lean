@@ -42,16 +42,20 @@ namespace Cslib.Crypto.PublicKey.KEM
 
 open Cslib.Crypto.Framework FreeM OracleComp
 
-/-- A **chosen-ciphertext adversary against a KEM**: from the public key, the challenge
-encapsulation and a candidate key it runs an oracle algorithm with decapsulation queries (a query
-`e` is answered in `Option K`, with `none` for `⊥`) and guesses whether the key is random. -/
+/-- **Chosen-ciphertext adversary against a KEM.** From the public key, the challenge
+encapsulation and a candidate key, it runs an oracle algorithm with decapsulation queries (a
+query `e` is answered in `Option K`, with `none` for `⊥`) and guesses whether the key is random.
+
+Source: D. Boneh and V. Shoup, *A Graduate Course in Applied Cryptography*, version 0.6 (2023),
+Exercise 12.5: the adversary of the 1CCA attack game for a KEM, which is sent a key and the
+challenge encapsulation, makes decryption queries and outputs a bit. -/
 structure KEMCCAAdversary (PK E K R : Type*) where
   /-- The distribution of the adversary's random coins. -/
   coins : PMF R
   /-- The guess (`true`: the key is random), with access to the decapsulation oracle. -/
   guess : PK → E → K → R → OracleComp E (Option K) Bool
 
-/-- The KEM CCA adversary makes at most `q` decapsulation queries, along every path. -/
+-- The KEM CCA adversary makes at most `q` decapsulation queries, along every path.
 def KEMCCAAdversary.QueryBounded {PK E K R : Type*} (q : ℕ) (A : KEMCCAAdversary PK E K R) :
     Prop :=
   ∀ pk e k r, IsQueryBounded q (A.guess pk e k r)
@@ -60,35 +64,60 @@ section CCA
 
 variable {K PK SK E R : Type*} [DecidableEq E]
 
-/-- The decapsulation oracle with secret key `sk`, answering `⊥` on the challenge
-encapsulation `ch`. -/
+/-- **Decapsulation oracle of the KEM CCA experiment.** With secret key `sk`, it answers a query
+`e` with the decapsulation of `e`, and with `⊥` when `e` is the challenge encapsulation `ch`.
+
+Source: D. Boneh and V. Shoup, *A Graduate Course in Applied Cryptography*, version 0.6 (2023),
+Exercise 12.5, whose challenger answers each decryption query `ĉ` with `Dkem(sk, ĉ)` and admits
+no query equal to the challenge encapsulation; here that query is answered with `⊥` instead, as
+`pubDecOracle` answers the challenge ciphertext. -/
 noncomputable def decapsOracle (S : KEMScheme K PK SK E) (sk : SK) (ch : E) :
     E → PMF (Option K) :=
   fun e => PMF.pure (if ch = e then none else S.decaps sk e)
 
 variable [Fintype K] [Nonempty K]
 
-/-- The left-or-right KEM CCA experiment with challenge bit `b`: `kemExp`, with the adversary's
-guess run against the decapsulation oracle for the challenge encapsulation. -/
+/-- **KEM CCA experiment with a fixed challenge bit.** The CPA experiment `kemExp` with
+challenge bit `b`, in which the adversary's guess is run against the decapsulation oracle for the
+challenge encapsulation.
+
+Source: D. Boneh and V. Shoup, *A Graduate Course in Applied Cryptography*, version 0.6 (2023),
+Exercise 12.5: Experiment `b` of the 1CCA attack game for a KEM, with `false` for `0` (the
+encapsulated key) and `true` for `1` (a uniform key); the book admits no decryption query equal to
+the challenge encapsulation, which the oracle here answers with `⊥`. -/
 noncomputable def kemCcaExp (S : KEMScheme K PK SK E) (A : KEMCCAAdversary PK E K R) (b : Bool) :
     PMF Bool :=
   S.gen.bind fun kp => A.coins.bind fun r => (S.encaps kp.1).bind fun ke =>
     (challengeKey b ke.1).bind fun k => evalPMF (decapsOracle S kp.2 ke.2) (A.guess kp.1 ke.2 k r)
 
-/-- The **CCA experiment for key encapsulation** (the 1CCA attack game of Boneh and Shoup,
-Exercise 12.5, as a bit-guessing game): a uniform bit selects the encapsulated key or a uniform
-key; the adversary sees the public key, the encapsulation and that key, and has a decapsulation
-oracle that answers `⊥` on the challenge encapsulation, where Boneh and Shoup forbid that query;
-the experiment outputs `1` when the adversary guesses the bit. -/
+/-- **CCA experiment for key encapsulation.** A uniform bit selects the encapsulated key or a
+uniform key; the adversary sees the public key, the encapsulation and that key, and has a
+decapsulation oracle that answers `⊥` on the challenge encapsulation; the experiment outputs `1`
+when the adversary guesses the bit.
+
+Source: D. Boneh and V. Shoup, *A Graduate Course in Applied Cryptography*, version 0.6 (2023),
+Exercise 12.5, the 1CCA attack game for a KEM, in the bit-guessing version of Section 2.2.5.1;
+the book admits no decryption query equal to the challenge encapsulation, which the oracle here
+answers with `⊥`. -/
 noncomputable def kemCcaGame (S : KEMScheme K PK SK E) (A : KEMCCAAdversary PK E K R) :
     PMF Bool :=
   bitGame (kemCcaExp S A)
 
-/-- The KEM CCA advantage `|Pr[kemCcaGame S A = 1] - 1/2|`. -/
+/-- **KEM CCA advantage.** The bit-guessing advantage `|Pr[kemCcaGame S A = 1] - 1/2|` of the
+CCA experiment for key encapsulation.
+
+Source: D. Boneh and V. Shoup, *A Graduate Course in Applied Cryptography*, version 0.6 (2023),
+the bit-guessing advantage of Section 2.2.5.1 for the 1CCA attack game of Exercise 12.5. That
+exercise defines the distinguishing advantage `1CCAadv[A, Ekem] = |Pr[W₀] - Pr[W₁]|`, which is
+twice the bit-guessing one by equation (2.11). -/
 noncomputable def kemCcaAdvantage (S : KEMScheme K PK SK E) (A : KEMCCAAdversary PK E K R) : ℝ :=
   guessAdvantage (kemCcaGame S A)
 
-/-- The KEM CCA advantage is half the distinguishing advantage between the two worlds. -/
+/-- **KEM CCA advantage as half the distinguishing advantage.** The KEM CCA advantage is half
+the distinguishing advantage between the encapsulated-key and the uniform-key experiments.
+
+Source: D. Boneh and V. Shoup, *A Graduate Course in Applied Cryptography*, version 0.6 (2023),
+equation (2.11) of Section 2.2.5.1, for the 1CCA attack game of Exercise 12.5. -/
 theorem kemCcaAdvantage_eq (S : KEMScheme K PK SK E) (A : KEMCCAAdversary PK E K R) :
     kemCcaAdvantage S A = advantage (kemCcaExp S A true) (kemCcaExp S A false) / 2 :=
   guessAdvantage_bitGame _
@@ -97,7 +126,12 @@ end CCA
 
 /-! ### The CPA experiment as the case without decapsulation queries -/
 
-/-- A CPA adversary against a KEM as a CCA adversary that makes no decapsulation queries. -/
+/-- **CPA adversary against a KEM as a CCA adversary.** The CCA adversary with the coins and
+the guess of a CPA adversary, which makes no decapsulation queries.
+
+Source: D. Boneh and V. Shoup, *A Graduate Course in Applied Cryptography*, version 0.6 (2023),
+comparing the attack games for a KEM of Exercise 11.9 (semantic security) and Exercise 12.5 (1CCA
+security), the second of which adds decryption queries to the first. -/
 def KEMAdversary.toCCA {PK E K R : Type*} (A : KEMAdversary PK E K R) :
     KEMCCAAdversary PK E K R where
   coins := A.coins
@@ -118,7 +152,11 @@ theorem kemCcaExp_toCCA (S : KEMScheme K PK SK E) (A : KEMAdversary PK E K R) (b
   simp only [kemCcaExp, kemExp, KEMAdversary.toCCA, evalPMF_pure, PMF.map, Function.comp_def]
 
 /-- **The KEM CPA experiment is the CCA experiment without decapsulation queries**: for a CPA
-adversary `A`, the CCA game of `A.toCCA` is the CPA game `kemGame S A`. -/
+adversary `A`, the CCA game of `A.toCCA` is the CPA game `kemGame S A`.
+
+Source: D. Boneh and V. Shoup, *A Graduate Course in Applied Cryptography*, version 0.6 (2023),
+comparing the attack games for a KEM of Exercise 11.9 (semantic security) and Exercise 12.5 (1CCA
+security), the second of which adds decryption queries to the first. -/
 theorem kemCcaGame_toCCA (S : KEMScheme K PK SK E) (A : KEMAdversary PK E K R) :
     kemCcaGame S A.toCCA = kemGame S A := by
   rw [kemCcaGame, kemGame]
