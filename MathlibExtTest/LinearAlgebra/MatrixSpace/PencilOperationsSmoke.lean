@@ -164,7 +164,7 @@ example :
   ext i j
   fin_cases i
   fin_cases j
-  simp [Matrix.single, Matrix.one_apply, smul_eq_mul]
+  simp [Matrix.single, smul_eq_mul]
 
 example :
     ((⊤ : Submodule ℚ (Fin 1 → ℚ)).columnAmplification
