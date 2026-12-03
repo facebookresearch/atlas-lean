@@ -31,8 +31,9 @@ occur as a Poisson process with `λ = rT` expected events, each a uniformly chos
 walk count `α_i(g)` (`walkCount`) is the number of walks of length `i` from `e` to `g`
 (`walkCount_eq_card_walks`), the likelihood of `λ` given `g` is
 `L(λ | g) = ∑_{i ≥ 0} e^{-λ} λ^i / i! · α_i(g) / n^i` (`likelihood`), and the maximum likelihood
-estimates `λ̂_g` are its maximisers (`mleSet`). The minimal distance `d_min(g)` is the length of a
-shortest walk (`minDistance`).
+estimates `λ̂_g` are its maximisers (`mleSet`). For a finite group and a nonempty `S` the
+likelihoods of all arrangements sum to one (`sum_likelihood`). The minimal distance `d_min(g)` is
+the length of a shortest walk (`minDistance`).
 
 A circular genome with `N` regions has positions `ZMod N` (the source's `1, …, N`, with `N = 0`),
 the adjacent-pair inversions `(i, i + 1)` (`circularSwaps`) and the symmetries of the circle, the
@@ -231,6 +232,29 @@ theorem hasSum_likelihood (S : Finset G) (g : G) (μ : ℝ≥0) :
     HasSum (fun i : ℕ => exp (-(μ : ℝ)) * (μ : ℝ) ^ i / i ! *
       ((walkCount S i g : ℝ) / (S.card : ℝ) ^ i)) (likelihood S g μ) :=
   (summable_poisson_mul (walkCount_div_nonneg S · g) (walkCount_div_le_one S · g) μ).hasSum
+
+-- Every word ends at some arrangement: `∑_g α_i(g) = n^i`.
+theorem sum_walkCount [Fintype G] (S : Finset G) (i : ℕ) :
+    ∑ g, walkCount S i g = S.card ^ i := by
+  classical
+  calc ∑ g, walkCount S i g = Nat.card (Σ g : G, {w : Fin i → S // wordProd w = g}) :=
+        Nat.card_sigma.symm
+    _ = Nat.card (Fin i → S) := Nat.card_congr (Equiv.sigmaFiberEquiv wordProd)
+    _ = S.card ^ i := by simp [Nat.card_eq_fintype_card]
+
+-- For a finite group and a nonempty `S`, the likelihoods of all arrangements sum to one, so that
+-- `L(μ | ·)` is a probability distribution on the arrangements.
+theorem sum_likelihood [Fintype G] (S : Finset G) (hS : S.Nonempty) (μ : ℝ≥0) :
+    ∑ g, likelihood S g μ = 1 := by
+  have h := hasSum_sum (s := (Finset.univ : Finset G)) fun g _ => hasSum_likelihood S g μ
+  have hp : ∀ i : ℕ, ∑ g, exp (-(μ : ℝ)) * (μ : ℝ) ^ i / i ! *
+      ((walkCount S i g : ℝ) / (S.card : ℝ) ^ i) = exp (-(μ : ℝ)) * (μ : ℝ) ^ i / i ! := by
+    intro i
+    have hn : (S.card : ℝ) ^ i ≠ 0 := pow_ne_zero _ (by exact_mod_cast hS.card_pos.ne')
+    rw [← Finset.mul_sum, ← Finset.sum_div, ← Nat.cast_sum, sum_walkCount, Nat.cast_pow,
+      div_self hn, mul_one]
+  simp only [hp] at h
+  exact h.unique (ProbabilityTheory.hasSum_one_poissonMeasure μ)
 
 /-- **Maximum likelihood estimates of a rearrangement distance.** `mleSet S g` is the set of the
 `μ ≥ 0` at which `μ ↦ likelihood S g μ` attains its maximum over `[0, ∞)`: the maximum likelihood
@@ -859,15 +883,16 @@ Let `G` be a group and `S` a finite set of `n = |S|` rearrangement events, with 
   digraph of `(G, S)` (`MetaMathlibExt.directedCayleyGraph`, arcs `x → x s` for `s ∈ S`);
 * (recursion) `α_0(g)` is `1` for `g = e` and `0` otherwise, and
   `α_{i+1}(g) = ∑_{s ∈ S} α_i(g s⁻¹)`;
-* (convergence) `0 ≤ α_i(g) / n^i ≤ 1`, and for every `μ ≥ 0` the series
+* (convergence) `0 ≤ α_i(g) / n^i ≤ 1` (with `x / 0 = 0`), and for every `μ ≥ 0` the series
   `∑_{i ≥ 0} e^{-μ} μ^i / i! · α_i(g) / n^i` converges to `L(μ | g)`;
 * (cosets) if `D` is a finite subgroup of `G` contained in the normaliser
   `N_G(S) = {h : h⁻¹ S h = S}`, then for every `g`, every representative `a ∈ D` of the reference
   genome `D` and every `μ`, the likelihood `L(μ | g D)` of reaching the coset `g D` from `a`
   (`setLikelihood`) is `∑_{d ∈ D} L(μ | g d)`;
 * (circular genomes) for `N ≥ 1` regions, the dihedral group `D_N` (`dihedralSubgroup`) lies in
-  the normaliser of the adjacent-pair inversions (`circularSwaps`), and
-  `L(μ | g D_N) = ∑_{d ∈ D_N} L(μ | g d)` for the permutations `g` of the `N` positions;
+  the normaliser of the adjacent-pair inversions (`circularSwaps`), and so, for every permutation
+  `g` of the `N` positions and every representative `a ∈ D_N` of the reference genome,
+  `L(μ | g D_N) = ∑_{d ∈ D_N} L(μ | g d)`;
 * (three regions) the adjacent-pair inversions of three regions are `(12)`, `(23)` and `(31)`, and
   `L(μ | e) = e^{-μ}/3 · (2 + cosh μ)`, `L(μ | (12)) = e^{-μ}/3 · sinh μ` and
   `L(μ | (123)) = e^{-μ}/3 · (cosh μ - 1)`;

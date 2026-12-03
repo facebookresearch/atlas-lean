@@ -62,6 +62,11 @@ example : walkCount (circularSwaps 3) 2 (swap 1 2) = 0 := by
   simp only [walkCount_succ, walkCount_zero]
   decide
 
+/-! The likelihoods of the six arrangements of three regions sum to one. -/
+
+example (μ : ℝ≥0) : ∑ g : Perm (ZMod 3), likelihood (circularSwaps 3) g μ = 1 :=
+  sum_likelihood _ (by decide) μ
+
 /-! At `μ = 0` no event occurs: the likelihood is `1` at the identity and `0` elsewhere. -/
 
 example (g : Perm (ZMod 9)) :
