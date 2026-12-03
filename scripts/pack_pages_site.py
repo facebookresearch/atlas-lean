@@ -6,10 +6,10 @@
 
 GitHub Pages publishes sites of up to 1 GB. It compresses the files it sends but counts the files it stores, and
 it serves a stored `.gz` file as `application/gzip`, without `Content-Encoding`, so a browser does not inflate it
-by itself. `pack` copies a built site, the wiki job's or the full site of scripts/build_mathlib_pages.py, to OUT and
-stores each page under `mathlib/` and `roadmap/` as `PAGE.gz`, next to a small page at its address. The small page loads
-scripts/pages_packing.js, which OUT serves as `javascripts/pages-packing.js`: the script fetches the stored page,
-inflates it with `DecompressionStream` and opens it in place of the small page. The explorer and the project map
+by itself. `pack` keeps a small HTML page at each `mathlib/` and `roadmap/` address. It stores nearby pages together
+in content-addressed gzip bundles, using a dictionary of repeated HTML fragments within each bundle. Small groups
+and groups containing non-UTF-8 pages retain individual `PAGE.gz` files. scripts/pages_packing.js reads either
+representation at the original address. The explorer and the project map
 fetch the pages they show, and the map fetches its data; the script answers their fetch of a stored file with the
 inflated file, so the other pages that run either load it too, at the start of their head. The map's data under
 `dependencies/map/data/`, but its `index.json`, is stored as `FILE.gz` alone, since nothing but the map reads it.
@@ -26,18 +26,29 @@ from __future__ import annotations
 
 import argparse
 import gzip
+import hashlib
 import html
+import json
 import os
 import posixpath
 import re
 import shutil
 import sys
+from collections import Counter
+from collections.abc import Iterator
 from pathlib import Path
 from urllib.parse import quote, unquote, urlsplit
 
 ROOT = Path(__file__).resolve().parent.parent
 LOADER = ROOT / "scripts" / "pages_packing.js"
 LOADER_PATH = "javascripts/pages-packing.js"
+BUNDLE_DIR = "javascripts/page-bundles/"
+# Bound the independent download for a page. A single oversized page stays in its own group.
+BUNDLE_BYTES = 2 * 1024 * 1024
+BUNDLE_PAGES = 32
+MAX_DOWNLOAD = 512 * 1024  # Beyond this, keep pages individually compressed instead of one large download.
+BUNDLE_REF = re.compile(rb'<script src="(?:\.\./)*javascripts/pages-packing\.js\?v=2" '
+                        rb'data-page-bundle="([0-9a-f]{64}):(0|[1-9][0-9]?)"></script>\n</body>\n</html>\n\Z')
 # The pages stored gzipped; scripts/pages_packing.js applies the same rule to the explorer's fetches.
 PACKED = ("mathlib/", "roadmap/")
 # The project map's data, stored gzipped with nothing at its address: only the map reads it, by fetch, and
@@ -95,7 +106,40 @@ def deflate(data: bytes) -> bytes:
     return gzip.compress(data, compresslevel=9, mtime=0)
 
 
-def stub(path: str, page: bytes) -> bytes:
+def page_groups(site: Path, files: list[str]) -> Iterator[list[tuple[str, bytes]]]:
+    """Adjacent page paths tend to share navigation. Keep both download size and page count bounded."""
+    group = []
+    size = 0
+    for path in files:
+        if not is_packed(path):
+            continue
+        page = (site / path).read_bytes()
+        if group and (len(group) == BUNDLE_PAGES or size + len(page) > BUNDLE_BYTES or
+                      path.split("/", 1)[0] != group[0][0].split("/", 1)[0]):
+            yield group
+            group, size = [], 0
+        group.append((path, page))
+        size += len(page)
+    if group:
+        yield group
+
+
+def bundle_pages(group: list[tuple[str, bytes]]) -> bytes:
+    """A gzipped JSON pair [dictionary, pages]. Split on a literal '>', not an HTML parse:
+    joining the pieces restores every character, including separators in text, scripts and attributes.
+    Only repeated pieces earn a dictionary entry; a number refers to it, a string is literal."""
+    pages = [(path, page.decode("utf-8").split(">")) for path, page in group]
+    counts = Counter(piece for _, pieces in pages for piece in pieces if len(piece) >= 6)
+    indices = {piece: i for i, piece in enumerate(piece for piece, count in counts.items() if count > 1)}
+    rows = [[path, [indices.get(piece, piece) for piece in pieces]] for path, pieces in pages]
+    return deflate(json.dumps([list(indices), rows], ensure_ascii=False, separators=(",", ":")).encode())
+
+
+def bundle_path(key: str) -> str:
+    return BUNDLE_DIR + key + ".json.gz"
+
+
+def stub(path: str, page: bytes, bundle: str | None = None) -> bytes:
     """The small page that `pack` writes at the address of a page it stores gzipped.
 
     Its note shows only if the page has not opened after two seconds, or at once without JavaScript; the loader
@@ -103,8 +147,10 @@ def stub(path: str, page: bytes) -> bytes:
     the loader cannot hold back the note.
     """
     found = TITLE.search(page)
-    title = found.group(1).decode("utf-8").strip() if found else ""
+    title = found.group(1).decode("utf-8", errors="replace").strip() if found else ""
     stored = html.escape(quote(posixpath.basename(path) + ".gz"))
+    attribute = f'data-page-bundle="{bundle}"' if bundle else f'data-packed-page="{stored}"'
+    loader = LOADER_PATH + "?v=2"
     return (
         "<!doctype html>\n"
         '<html lang="en">\n'
@@ -119,14 +165,14 @@ def stub(path: str, page: bytes) -> bytes:
         "<body>\n"
         "<p>This page is stored compressed, to keep the site within GitHub Pages' size limit. It opens with "
         "JavaScript, in a browser that has DecompressionStream.</p>\n"
-        f'<script src="{to_root(path)}{LOADER_PATH}" data-packed-page="{stored}"></script>\n'
+        f'<script src="{to_root(path)}{loader}" {attribute}></script>\n'
         "</body>\n"
         "</html>\n"
     ).encode()
 
 
 def loader_tag(path: str) -> bytes:
-    return f'<script src="{to_root(path)}{LOADER_PATH}"></script>'.encode()
+    return f'<script src="{to_root(path)}{LOADER_PATH}?v=2"></script>'.encode()
 
 
 def with_loader(path: str, page: bytes) -> bytes:
@@ -167,23 +213,44 @@ def pack(site: Path, out: Path) -> list[str]:
     for path in files:
         if (is_packed(path) or is_data(path)) and path + ".gz" in present:
             raise ValueError(f"{path}: the site already has {path}.gz")
-    if LOADER_PATH in present:
-        raise ValueError(f"the site already has {LOADER_PATH}")
+    if LOADER_PATH in present or any(p == BUNDLE_DIR[:-1] or p.startswith(BUNDLE_DIR) for p in files):
+        raise ValueError("the site already contains a Pages packing asset")
     if out.exists() or out.is_symlink():
         raise ValueError(f"{out} already exists")
     packed = [0, 0, 0]
     data = [0, 0, 0]
     explorer = [0, 0, 0]
+    bundles = 0
+    for group in page_groups(site, files):
+        key = None
+        if len(group) >= 4:
+            try:
+                stored = bundle_pages(group)
+            except UnicodeDecodeError:
+                stored = b""  # Not UTF-8: retain the original byte-oriented gzip representation.
+            if stored and len(stored) <= MAX_DOWNLOAD:
+                key = hashlib.sha256(stored).hexdigest()
+                dest = out / bundle_path(key)
+                dest.parent.mkdir(parents=True, exist_ok=True)
+                dest.write_bytes(stored)
+                packed[2] += len(stored)
+                bundles += 1
+        for i, (path, page) in enumerate(group):
+            target = out / path
+            target.parent.mkdir(parents=True, exist_ok=True)
+            small = stub(path, page, f"{key}:{i}" if key else None)
+            target.write_bytes(small)
+            if key is None:
+                stored = deflate(page)
+                target.with_name(target.name + ".gz").write_bytes(stored)
+                packed[2] += len(stored)
+            packed = [packed[0] + 1, packed[1] + len(page), packed[2] + len(small)]
     for path in files:
+        if is_packed(path):
+            continue
         source, target = site / path, out / path
         target.parent.mkdir(parents=True, exist_ok=True)
-        if is_packed(path):
-            page = source.read_bytes()
-            small, stored = stub(path, page), deflate(page)
-            target.write_bytes(small)
-            target.with_name(target.name + ".gz").write_bytes(stored)
-            packed = [packed[0] + 1, packed[1] + len(page), packed[2] + len(small) + len(stored)]
-        elif is_data(path):
+        if is_data(path):
             content = source.read_bytes()
             stored = deflate(content)
             target.with_name(target.name + ".gz").write_bytes(stored)
@@ -198,8 +265,10 @@ def pack(site: Path, out: Path) -> list[str]:
     loader.parent.mkdir(parents=True, exist_ok=True)
     loader.write_bytes(LOADER.read_bytes())
     total_in = sum((site / path).stat().st_size for path in files)
-    total_out = sum((out / path).stat().st_size for path in site_files(out))
+    output_files = site_files(out)
+    total_out = sum((out / path).stat().st_size for path in output_files)
     return [
+        *([f"page bundles: {bundles:,} content-addressed downloads"] if bundles else []),
         f"pages under {' and '.join(PACKED)}: {packed[0]:,} pages, {packed[1]:,} bytes, stored with their small "
         f"pages in {packed[2]:,} bytes",
         f"the map's data under {MAP_DATA}, but its index.json: {data[0]:,} files, {data[1]:,} bytes, stored in "
@@ -208,7 +277,7 @@ def pack(site: Path, out: Path) -> list[str]:
         f"{explorer[1]:,} -> {explorer[2]:,} bytes",
         f"other files, copied unchanged: {len(files) - packed[0] - data[0] - explorer[0]:,} files, "
         f"{total_in - packed[1] - data[1] - explorer[1]:,} bytes",
-        f"site: {len(files):,} files, {total_in:,} bytes -> {len(files) + packed[0] + 1:,} files, {total_out:,} bytes, "
+        f"site: {len(files):,} files, {total_in:,} bytes -> {len(output_files):,} files, {total_out:,} bytes, "
         f"with {LOADER_PATH}",
     ]
 
@@ -225,10 +294,37 @@ def stored_errors(path: str, stored: Path, content: bytes) -> list[str]:
     return []
 
 
+def check_bundle(out: Path, name: str, members: list[tuple[int, str]], site: Path) -> list[str]:
+    """Read one stored bundle, independently of the encoder. Every row must be used exactly once."""
+    try:
+        stored = (out / bundle_path(name)).read_bytes()
+        if len(stored) > MAX_DOWNLOAD or hashlib.sha256(stored).hexdigest() != name:
+            raise ValueError("bundle too large or digest does not match its name")
+        words, rows = json.loads(gzip.decompress(stored))
+        if not isinstance(words, list) or not all(isinstance(w, str) for w in words):
+            raise ValueError("invalid dictionary")
+        if not isinstance(rows, list) or sorted(i for i, _ in members) != list(range(len(rows))):
+            raise ValueError("unreferenced, repeated or missing row")
+        for index, path in members:
+            entry, tokens = rows[index]
+            if entry != path or not isinstance(tokens, list):
+                raise ValueError(f"row {index} does not identify {path}")
+            if not all(isinstance(t, str) or type(t) is int and 0 <= t < len(words) for t in tokens):
+                raise ValueError(f"invalid fragment reference at {path}")
+            page = ">".join(words[t] if type(t) is int else t for t in tokens).encode()
+            if page != (site / path).read_bytes():
+                raise ValueError(f"does not reconstruct {path} byte for byte")
+    except (OSError, EOFError, ValueError, TypeError, KeyError) as error:
+        return [f"{bundle_path(name)}: {error}"]
+    return []
+
+
 def check(site: Path, out: Path) -> list[str]:
     errors = []
+    bundles: dict[str, list[tuple[int, str]]] = {}
     try:
         files = site_files(site)
+        packed_files = site_files(out)
     except ValueError as error:
         return [str(error)]
     expected = {LOADER_PATH}
@@ -240,10 +336,20 @@ def check(site: Path, out: Path) -> list[str]:
             errors += [f"{path}: links to {data}, which is stored as {data}.gz with nothing at its address"
                        for data in sorted(linked_data(path, content))]
         if is_packed(path):
-            expected.add(path + ".gz")
-            errors += stored_errors(path, target.with_name(target.name + ".gz"), content)
-            if not target.is_file() or target.read_bytes() != stub(path, content):
-                errors.append(f"{path}: not the small page that opens {path}.gz")
+            small = target.read_bytes() if target.is_file() else b""
+            ref = BUNDLE_REF.search(small)
+            if ref:
+                key, row = (word.decode() for word in ref.groups())
+                if small != stub(path, content, f"{key}:{row}") or int(row) >= BUNDLE_PAGES:
+                    errors.append(f"{path}: invalid bundle stub")
+                else:
+                    expected.add(bundle_path(key))
+                    bundles.setdefault(key, []).append((int(row), path))
+            else:
+                expected.add(path + ".gz")
+                errors += stored_errors(path, target.with_name(target.name + ".gz"), content)
+                if small != stub(path, content):
+                    errors.append(f"{path}: not the small page that opens {path}.gz")
         elif is_data(path):
             expected.add(path + ".gz")
             errors += stored_errors(path, target.with_name(target.name + ".gz"), content)
@@ -258,13 +364,11 @@ def check(site: Path, out: Path) -> list[str]:
                 errors.append(f"{path}: is not the site's page with {LOADER_PATH} loaded first in its head")
         elif target.read_bytes() != content:
             errors.append(f"{path}: differs from the site's file")
+    for key, members in bundles.items():
+        errors.extend(check_bundle(out, key, members, site))
     loader = out / LOADER_PATH
     if not loader.is_file() or loader.read_bytes() != LOADER.read_bytes():
         errors.append(f"{LOADER_PATH}: not scripts/pages_packing.js")
-    try:
-        packed_files = site_files(out)
-    except ValueError as error:
-        return errors + [str(error)]
     errors += [f"{path}: not a file of the packed site" for path in sorted(set(packed_files) - expected)]
     return errors
 

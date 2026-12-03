@@ -1257,13 +1257,19 @@ elsewhere. No repository setting is changed merely by adding this workflow.
 GitHub Pages publishes sites of up to 1 GB. It compresses the files it sends
 but counts the files it stores, and it serves a stored `.gz` file as
 `application/gzip`, without `Content-Encoding`, so the browser leaves it
-compressed. Its copies of the wiki job's site and of the full site therefore
-store each page under `mathlib/` and `roadmap/` gzipped, as `PAGE.gz`. At the
-page's address, a small page with the same title loads
-`javascripts/pages-packing.js` (`scripts/pages_packing.js`), which fetches the
-stored page, inflates it with `DecompressionStream` and opens it in place of
-the small page, at the same address and anchor. The explorer and the project
-map fetch the pages they show: the script answers their fetch of a stored page
+compressed. Each `mathlib/` and `roadmap/` URL still serves a small page with its
+original title. The packer groups adjacent page paths into gzip bundles of up
+to 32 pages and 2 MiB of source HTML. A group is stored as individual `PAGE.gz`
+files instead if it has fewer than four pages, contains non-UTF-8 content, or
+would exceed 512 KiB compressed. A single oversized page stays on its own.
+A bundle stores repeated HTML fragments once, and each page records the
+literals and references needed to reconstruct its bytes. Bundles are named by
+their content hash, so a cached bundle cannot silently change which page a row
+represents.
+
+The small page loads `javascripts/pages-packing.js` (`scripts/pages_packing.js`),
+which reconstructs its page in place at the same address and anchor. The explorer
+and the project map fetch the pages they show: the script answers their fetch of a stored page
 with the inflated page, so the other pages that run either, the home page,
 `coverage/index.html` and the standalone map `dependencies/map/index.html`,
 load it first in their head. The project map's data under
@@ -1287,7 +1293,11 @@ removing the script tag `pack` added, each small page to be the one `pack`
 writes, each stored data file to have no plain copy and no page to link to,
 preload or load it, and the copy to have no other file. The wiki job packs and
 checks its site before uploading it; the Mathlib pages job does the same with
-the full site, on pull requests too. On the full site of 27 November 2026
+the full site, on pull requests too. The archive limit stays at 950,000,000
+bytes; measure the actual tar, including headers, padding and directory entries,
+with `bash scripts/pages_size.sh site-pages 950000000`.
+
+For comparison, **before page bundling**, on the full site of 27 November 2026
 (39,342 files, 3,044,837,982 bytes), the 20,215 pages under `mathlib/` and
 `roadmap/` go from 2,449,502,501 bytes to 297,650,911 bytes with their small
 pages, and the map's 258 data files from 356,448,636 bytes to 30,076,853 bytes:
