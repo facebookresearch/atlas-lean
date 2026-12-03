@@ -77,9 +77,12 @@ population with those fractions (clause 2).
   which need not come from a finite population.
 * The index case makes generation `1`, so a chain of a household of `n` members has `n`
   generations; later generations are empty.
-* Fraser prints the conditional law (25) as `Binomial(n - ∑_{j=1}^i m_j, (Q_n) ^ m_i)`, with the
-  escape probability as second argument; as the number infected, `mᵢ₊₁` has success probability
-  `1 - (Q_n) ^ m_i`, as Fraser's description of the Reed–Frost model says and as used here.
+* Fraser's displayed Eq. (25) reads `pr(m_{i+1} | {m_1, …, m_i}, n) =
+  Binomial(n - ∑_{j=1}^i m_j, (Q_n) ^ m_i)`, with the escape probability as the binomial's second
+  argument. As the number infected, `mᵢ₊₁` has success probability `1 - (Q_n) ^ m_i`: in Fraser's
+  words, in the Reed–Frost model "the probability of not being infected in each generation is
+  (Q_n)^m where m individuals are infected in the previous generation". This module uses
+  `1 - (Q n) ^ mᵢ`.
 -/
 
 @[expose] public noncomputable section
@@ -358,8 +361,9 @@ theorem newHouseholdState_apply [NeZero N] (ρ : ℕ → ℝ≥0) (n : ℕ) (c :
   ext i
   simp [eq_comm]
 
-/- In a population whose fractions of households of each size are `k`, the size-biased law is
-the law of the household size of a uniformly random individual. -/
+/- In a population whose fractions `k` of households of each size sum to `1` over
+`1 ≤ n ≤ nmax`, the size-biased weight `sizeBiased nmax k n` is the fraction of individuals whose
+household has `n` members, the probability that a uniformly random individual's does. -/
 theorem sizeBiased_eq_card_div [NeZero N] {nmax : ℕ} {k : ℕ → ℝ}
     (hk1 : ∑ n ∈ Icc 1 nmax, k n = 1)
     (hpop : ∀ n, k n = (#{h | #{i | house i = h} = n} : ℝ) / H) (n : ℕ) :
@@ -396,7 +400,7 @@ theorem sizeBiased_eq_card_div [NeZero N] {nmax : ℕ} {k : ℕ → ℝ}
 
 end Population
 
-/-! ### The law of the state of a newly infected household -/
+/-! ### Weights of household states and generations -/
 
 section Model
 
@@ -423,8 +427,8 @@ theorem sum_sizeBiased (hk : ∀ n, 0 ≤ k n) (hk1 : ∑ n ∈ Icc 1 nmax, k n 
 theorem stateLaw_nonneg (hk : ∀ n, 0 ≤ k n) (X : ℕ × List ℕ) : 0 ≤ stateLaw nmax k ρ X :=
   mul_nonneg (sizeBiased_nonneg hk _) ENNReal.toReal_nonneg
 
-/- The state law vanishes unless the household size is in `[1, nmax]` and the chain has positive
-probability. -/
+/- For any real `k`, the weight `stateLaw nmax k ρ X` vanishes unless the household size is in
+`[1, nmax]` and the chain has positive probability. -/
 theorem stateLaw_ne_zero {X : ℕ × List ℕ} (h : stateLaw nmax k ρ X ≠ 0) :
     X.1 ∈ Icc 1 nmax ∧ householdChain (escapeProb (ρ X.1)) X.1 X.2 ≠ 0 := by
   refine ⟨?_, fun h0 => h (by simp [stateLaw, h0])⟩
@@ -445,7 +449,8 @@ private lemma tsum_stateLaw_ennreal (hk : ∀ n, 0 ≤ k n) (hk1 : ∑ n ∈ Icc
       ENNReal.ofReal_zero], ← ENNReal.ofReal_sum_of_nonneg fun n _ => sizeBiased_nonneg hk n,
     sum_sizeBiased hk hk1, ENNReal.ofReal_one]
 
-/- The state law is a probability law. -/
+/- For fractions `k n ≥ 0` summing to `1` over `1 ≤ n ≤ nmax`, the state law is a probability
+law. -/
 theorem hasSum_stateLaw (hk : ∀ n, 0 ≤ k n) (hk1 : ∑ n ∈ Icc 1 nmax, k n = 1) :
     HasSum (stateLaw nmax k ρ) 1 := by
   have h := ENNReal.hasSum_toReal (by rw [tsum_stateLaw_ennreal ρ hk hk1]; exact ENNReal.one_ne_top)
@@ -464,7 +469,8 @@ private lemma summable_mul_stateLaw (hk : ∀ n, 0 ≤ k n) (hk1 : ∑ n ∈ Icc
   · rw [norm_mul, Real.norm_eq_abs, Real.norm_eq_abs, abs_of_nonneg (stateLaw_nonneg ρ hk X)]
     exact mul_le_mul_of_nonneg_right (hg X h) (stateLaw_nonneg ρ hk X)
 
-/- The index case is the one case of generation `1`. -/
+/- For fractions `k n ≥ 0` summing to `1` over `1 ≤ n ≤ nmax`, `μ₁ = 1`: every chain of positive
+probability starts with the one index case. -/
 theorem generationMean_one (hk : ∀ n, 0 ≤ k n) (hk1 : ∑ n ∈ Icc 1 nmax, k n = 1) :
     generationMean nmax k ρ 1 = 1 := by
   rw [generationMean, ← (hasSum_stateLaw ρ hk hk1).tsum_eq]
@@ -475,7 +481,8 @@ theorem generationMean_one (hk : ∀ n, 0 ≤ k n) (hk1 : ∑ n ∈ Icc 1 nmax, 
     obtain ⟨⟨l, hl⟩, -, -⟩ := householdChain_support _ (mem_Icc.1 hn).1 _ hc
     simp [generation, hl]
 
-/- No household has a generation beyond `nmax`. -/
+/- For any real `k`, `μᵢ = 0` for `i > nmax`: the chains of the states of nonzero weight have at
+most `nmax` generations. -/
 theorem generationMean_eq_zero {i : ℕ} (hi : nmax < i) : generationMean nmax k ρ i = 0 := by
   rw [generationMean]
   refine (tsum_congr fun X => ?_).trans tsum_zero
@@ -505,7 +512,9 @@ theorem sum_generation (c : List ℕ) {N : ℕ} (hc : c.length ≤ N) :
     ← sum_range_getD c hc]
   exact sum_congr rfl fun j _ => by simp [generation, add_comm]
 
-/- The mean of the total number of cases is the sum of the generation means. -/
+/- For fractions `k n ≥ 0` summing to `1` over `1 ≤ n ≤ nmax`, the generation weights
+`μ₁, …, μ_nmax` add up to `∑_X |c| f X`, where `|c|` is the sum of the entries of the chain `c` of
+`X = (n, c)`: the mean total number of cases under the law `f`. -/
 theorem sum_generationMean (hk : ∀ n, 0 ≤ k n) (hk1 : ∑ n ∈ Icc 1 nmax, k n = 1) :
     ∑ i ∈ Icc 1 nmax, generationMean nmax k ρ i =
       ∑' X : ℕ × List ℕ, (X.2.sum : ℝ) * stateLaw nmax k ρ X := by
