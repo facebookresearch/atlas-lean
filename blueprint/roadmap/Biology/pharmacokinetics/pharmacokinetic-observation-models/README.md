@@ -14,3 +14,8 @@
 - [Exponentiated shared intercept is a common factor](intercept-exp-factor.md)
 - [Zero latent variance collapses the subject law](pop-zero-law-agreement.md)
 - [Zero-variance elimination rate](pop-zero-rate.md)
+
+## Mathematical results
+
+- [Serial-sampling estimator of the area under the mean concentration curve to infinity](serial-sampling-estimator-of-the-area-to-infinity.md)
+- [Asymptotic normality of the serial-sampling area-to-infinity estimator](asymptotic-normality-of-the-serial-sampling-area-to-infinity-estimator.md)

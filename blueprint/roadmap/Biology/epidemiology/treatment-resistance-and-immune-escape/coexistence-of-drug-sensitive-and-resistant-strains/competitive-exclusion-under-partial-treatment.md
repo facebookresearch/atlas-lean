@@ -14,13 +14,13 @@ If both are below one, only the infection-free equilibrium persists. Otherwise o
 
 ## Depends on
 
-- [Basic reproduction number of the next-generation matrix](../../next-generation-matrix-and-the-basic-reproductio/r0.md)
+- [Basic reproduction number of the next-generation matrix](../../reproduction-numbers/next-generation-matrix-and-the-basic-reproductio/r0.md)
 
 ## Proof depends on
 
 - [A singular real 2 × 2 matrix has exactly the eigenvalues 0 and tr M](../../../../Analysis/partial-differential-equations/bifurcation-of-turing-pattern-branches/exists-eigenvector-iff-of-det-eq-zero.md)
-- [Basic reproduction number of the SIS model](../../sis-epidemic-model/r0-eq.md)
-- [Endemic limit of every SIS solution](../../sis-epidemic-model/tendsto-infected-endemic.md)
+- [Basic reproduction number of the SIS model](../../sir-seir-and-sis-models/sis-epidemic-model/r0-eq.md)
+- [Endemic limit of every SIS solution](../../sir-seir-and-sis-models/sis-epidemic-model/tendsto-infected-endemic.md)
 
 ## Proof sketch
 
