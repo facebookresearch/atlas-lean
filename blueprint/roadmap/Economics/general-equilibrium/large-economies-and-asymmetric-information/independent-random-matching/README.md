@@ -12,7 +12,7 @@ Models of search, money and genetics often assume that a continuum of agents is 
 
 ## Background
 
-- [Fubini extensions](../../../../MeasureTheory/integration/fubini-extensions/README.md): the measure spaces the matchings are defined on
+- [Fubini extensions](../../../../MeasureTheory/measures/fubini-extensions/README.md): the measure spaces the matchings are defined on
 
 ## Sources
 

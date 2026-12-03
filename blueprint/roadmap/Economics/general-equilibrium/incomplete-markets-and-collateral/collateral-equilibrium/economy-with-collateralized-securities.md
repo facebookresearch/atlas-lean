@@ -6,7 +6,11 @@ A *collateralized security* is a pair $(A, c)$ of a continuous promise $A : \{1,
 
 $$\operatorname{Del}((A, c), s, p) = \min\{A(s, p),\ p_s \cdot F(s, c)\}$$
 
-in state $s$. Given securities $(A^j, c^j)$, $j = 1, \dots, J$, a portfolio $\theta \in \mathbb{R}^J$ delivers $\operatorname{Del}(\theta, s, p) = \sum_j \theta_j \operatorname{Del}((A^j, c^j), s, p)$, and sales $\psi \in \mathbb{R}^J_+$ require holding $\operatorname{Coll}(\psi) = \sum_j \psi_j c^j$. The economy satisfies: $e + (0, F(e_0)) \gg 0$ for $e = \sum_i e^i$; each $e^i > 0$; each $u_i$ is continuous, quasi-concave and weakly monotone, and strictly monotone in date-$1$ consumption and in date-$0$ consumption of perishable goods.
+in state $s$. Given securities $(A^j, c^j)$, $j = 1, \dots, J$, a portfolio $\theta \in \mathbb{R}^J$ delivers
+
+$$\operatorname{Del}(\theta, s, p) = \sum_j \theta_j \operatorname{Del}((A^j, c^j), s, p),$$
+
+and sales $\psi \in \mathbb{R}^J_+$ require holding $\operatorname{Coll}(\psi) = \sum_j \psi_j c^j$. The economy satisfies: $e + (0, F(e_0)) \gg 0$ for $e = \sum_i e^i$; each $e^i > 0$; each $u_i$ is continuous, quasi-concave and weakly monotone, and strictly monotone in date-$1$ consumption and in date-$0$ consumption of perishable goods.
 
 At commodity prices $p$ and security prices $q \in \mathbb{R}^J_+$, the *budget set* of a consumer with endowment $e$ is the set of plans $(x, \varphi, \psi)$, with $x \in \mathbb{R}^{L(1+S)}_+$ and security purchases and sales $\varphi, \psi \in \mathbb{R}^J_+$, such that
 

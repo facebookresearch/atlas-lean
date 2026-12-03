@@ -4,11 +4,12 @@ In the stochastic monotone comparative statics problem, a choice $x$ in a sublat
 
 ## Idea
 
-Monotone comparative statics asks when an optimal choice moves up with a parameter. Under uncertainty the objective is an integral, and the question is which conditions on the payoff and the density deliver monotone choices for the integral. Athey studies conditions on the payoff and the density under which (MCS) holds; her characterization theorems are not stated here. This card states the problem only.
+Monotone comparative statics asks when an optimal choice moves up with a parameter. Under uncertainty the objective is an integral, and the question is which conditions on the payoff and the density deliver monotone choices for the integral. Athey studies conditions on the payoff and the density under which (MCS) holds; her characterization of (MCS) by log-supermodular densities is stated below as a planned statement whose proof is still to be broken down; her other characterization theorems are not stated here.
 
 ## Statements
 
 - [Stochastic monotone comparative statics problem](stochastic-monotone-comparative-statics-problem.md)
+- [Log-supermodular densities characterize comparative statics under uncertainty](log-supermodular-densities-characterize-comparative-statics.md)
 
 ## Sources
 

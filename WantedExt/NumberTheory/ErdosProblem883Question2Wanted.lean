@@ -26,14 +26,13 @@ part sizes `(1, ℓ, ℓ)`.
 
 namespace MathlibExt.NumberTheory.ErdosProblem883Question2Wanted
 
-/-- Erdős threshold from EP-883: `⌊n/2⌋ + ⌊n/3⌋ - ⌊n/6⌋` via `ℕ` division (the same definition
-as `ErdosProblem883.erdosThreshold` of the first question). -/
+/-- Erdős threshold from EP-883: `⌊n/2⌋ + ⌊n/3⌋ - ⌊n/6⌋` via `ℕ` division. -/
 def erdosThreshold (n : ℕ) : ℕ :=
   n / 2 + n / 3 - n / 6
 
 /-- Complete tripartite containment with part sizes `(1, ℓ, ℓ)` for the coprimality graph `G(A)`
 of EP-883: a center `v₀` and disjoint `ℓ`-sets `L₁, L₂`, all in `A` and distinct, with every
-cross-part pair coprime (the first question's `ContainsCompleteTripartite_1_ll`). -/
+cross-part pair coprime. -/
 def ContainsCompleteTripartite1LL (A : Finset ℕ) (ell : ℕ) : Prop :=
   ∃ v₀ : ℕ, ∃ L₁ L₂ : Finset ℕ,
     v₀ ∈ A ∧ L₁ ⊆ A ∧ L₂ ⊆ A ∧

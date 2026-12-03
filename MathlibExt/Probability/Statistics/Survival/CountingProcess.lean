@@ -148,14 +148,13 @@ noncomputable def hazardMeasure (F : Measure ℝ) : Measure ℝ :=
 /-- The **at-risk integral** `A(t) = ∫_{(-∞, t]} Y(s) dΛ(s)` for any measure `Λ` on `ℝ`, as a real
 number: the integral is computed in `[0, ∞]` and read with `ENNReal.toReal`, so `A(t) = 0` when it
 is infinite. For a general `Λ`, `N - A` need not be a martingale. This definition only constructs
-`A`. The martingale, strict-past measurability and almost-sure finiteness properties are proved
-separately. In the independent-censoring probability model, with measurable `T` and `C`
-independent under a probability measure `μ` and `Λ = hazardMeasure (μ.map T)`,
-`martingale_compensatedProcess` proves that `N - A` is a martingale for the history filtration
-and `lintegral_hazardMeasure_Iic_obsTime_lt_top` that the extended value has finite mean, hence
-is finite almost surely. For measurable `T` and `C` and any `Λ`,
-`measurable_compensator_strictPast` proves that `A(t)` is `ℱ_{t-}`-measurable. Together, in that
-model `A` is a compensator of the counting process. -/
+`A`. The martingale, strict-past measurability and finite-mean properties are proved separately. In
+the independent-censoring probability model, with measurable `T` and `C` independent under a
+probability measure `μ` and `Λ = hazardMeasure (μ.map T)`, `martingale_compensatedProcess` proves
+that `N - A` is a martingale for the history filtration and
+`lintegral_hazardMeasure_Iic_obsTime_lt_top` that the extended value has finite mean. For measurable
+`T` and `C` and any `Λ`, `measurable_compensator_strictPast` proves that `A(t)` is
+`ℱ_{t-}`-measurable. Together, in that model `A` is a compensator of the counting process. -/
 noncomputable def compensator (T C : Ω → ℝ) (Λ : Measure ℝ) (t : ℝ) (ω : Ω) : ℝ :=
   (∫⁻ s in Iic t, ENNReal.ofReal (atRiskProcess T C s ω) ∂Λ).toReal
 
@@ -397,7 +396,9 @@ private lemma measurable_hazard_obsTime (Λ : Measure ℝ) (B : Set ℝ) (hT : M
     (hC : Measurable C) : Measurable fun ω => Λ (B ∩ Iic (obsTime T C ω)) :=
   (measurable_hazard_inter_Iic Λ B).comp (hT.min hC)
 
-/-- The extended compensator `Λ((-∞, t ∧ X])` has finite mean, hence is finite almost surely. -/
+/-- Under independent censoring (`T` and `C` measurable and independent under a probability
+measure), the extended compensator `Λ((-∞, t ∧ X])`, for `Λ` the hazard measure of the law of `T`,
+has finite mean for every `t`. -/
 theorem lintegral_hazardMeasure_Iic_obsTime_lt_top [IsProbabilityMeasure μ] (hT : Measurable T)
     (hC : Measurable C) (hind : IndepFun T C μ) (t : ℝ) :
     ∫⁻ ω, hazardMeasure (μ.map T) (Iic t ∩ Iic (obsTime T C ω)) ∂μ < ∞ := by
@@ -415,7 +416,8 @@ theorem integrable_countingProcess [IsFiniteMeasure μ] (hT : Measurable T) (hC 
   exact (integrable_const 1).indicator ((measurableSet_le hT hC).inter
     (measurableSet_le hT measurable_const))
 
-/-- Under independent censoring the compensator is integrable (its mean is `P(T ≤ t, T ≤ C)`). -/
+/-- Under independent censoring (`T` and `C` measurable and independent under a probability
+measure), the compensator for the hazard measure of the law of `T` is integrable at every `t`. -/
 theorem integrable_compensator [IsProbabilityMeasure μ] (hT : Measurable T) (hC : Measurable C)
     (hind : IndepFun T C μ) (t : ℝ) :
     Integrable (compensator T C (hazardMeasure (μ.map T)) t) μ := by
@@ -424,7 +426,9 @@ theorem integrable_compensator [IsProbabilityMeasure μ] (hT : Measurable T) (hC
     (measurable_hazard_obsTime _ _ hT hC).aemeasurable
     (lintegral_hazardMeasure_Iic_obsTime_lt_top hT hC hind t).ne
 
-/-- **Compensator identity in mean**: `E[N(t)] = E[A(t)] = P(T ≤ t, T ≤ C)` for every `t`. -/
+/-- **Compensator identity in mean**: under independent censoring (`T` and `C` measurable and
+independent under a probability measure), with `A` the compensator for the hazard measure of the
+law of `T`, `E[N(t)] = E[A(t)]` for every `t`. -/
 theorem integral_countingProcess_eq_integral_compensator [IsProbabilityMeasure μ]
     (hT : Measurable T) (hC : Measurable C) (hind : IndepFun T C μ) (t : ℝ) :
     ∫ ω, countingProcess T C t ω ∂μ =

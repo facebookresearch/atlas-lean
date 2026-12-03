@@ -6,7 +6,16 @@ Each period there are competitive spot markets for the commodities, with prices 
 
 A process of consumptions, portfolios, marginal utilities and prices, adapted to the shock histories, is a *competitive equilibrium* from given initial conditions if, almost surely and at every $t$:
 
-- *(optimality)* for all $h$: $Du^h(x^{ha}_t) - \lambda^{ha}_t p_t = 0$ for all $a$; $-\lambda^{ha}_t q_t + \delta\, \mathbb E_t\bigl(\lambda^{h(a+1)}_{t+1} d_{t+1}\bigr) = 0$ for $a < G$; and $\psi_t \cdot \bigl(x^{ha}_t - e^{ha}_t, \theta^{ha}_t\bigr) = d_t \theta^{h(a-1)}_{t-1}$ for all $a$;
+- *(optimality)* for all $h$: $Du^h(x^{ha}_t) - \lambda^{ha}_t p_t = 0$ for all $a$;
+
+    $$-\lambda^{ha}_t q_t + \delta\, \mathbb E_t\bigl(\lambda^{h(a+1)}_{t+1} d_{t+1}\bigr) = 0$$
+
+    for $a < G$; and
+
+    $$\psi_t \cdot \bigl(x^{ha}_t - e^{ha}_t, \theta^{ha}_t\bigr) = d_t \theta^{h(a-1)}_{t-1}$$
+
+    for all $a$;
+
 - *(market clearing)* $\sum_{h, a} \bigl(x^{ha}_t - e^{ha}_t, \theta^{ha}_t\bigr) = 0$.
 
 The source generates such processes from a state space $Z$, whose elements record a shock history, the current wealth distribution and endogenous variables, and the initial condition, together with a deterministic transition map that gives the next state for each next shock. A *recursive equilibrium* is a family of competitive equilibria generated in this way whose transition takes the same value at any two states with the same current shock $s_t$ and the same wealth distribution $(w^{ha})_{h, a}$. The source describes the notion as stationary and time-homogeneous.

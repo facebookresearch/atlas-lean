@@ -18,6 +18,12 @@ with $t \to \lambda$ as $\alpha \to \infty$. Map error therefore biases the naiv
 
 - [Exponential decay of LD among introgressed alleles](exponential-decay-of-ld-among-introgressed-alleles.md)
 
+## Proof depends on
+
+- [Moment generating function of the gamma distribution](../../../../Probability/distributions/continuous/gamma-distribution/gamma-mgf/mgf-gamma-measure-of-lt.md)
+- [Mean of the gamma law](../../../../Probability/distributions/continuous/gamma-distribution/gamma-moments/integral-id-gamma-measure.md)
+- [Variance of the gamma law](../../../../Probability/distributions/continuous/gamma-distribution/gamma-moments/variance-id-gamma-measure.md)
+
 ## Expansion
 
 The Laplace transform of $\Gamma(k, \alpha)$ is $(1 + s/\alpha)^{-k}$; with $k = \alpha g$ and $s = t$ this equals $\exp(-g\,\alpha\log(1 + t/\alpha))$. Since $\log(1+u) < u$ for $u > 0$, $\lambda < t$: averaging an exponentially decaying signal over noisy distances flattens the decay, exactly as Jensen's inequality predicts for the convex function $z \mapsto e^{-tz}$. The bias grows with $t/\alpha$, which is why it matters for old events measured at the tens-of-kilobase scale, where maps are least accurate, and is negligible for recent admixture measured at the centimorgan scale.

@@ -5,3 +5,5 @@ Abelian schemes over a general base: their duals, homomorphisms and isogenies, Z
 - [Abelian schemes and relative Poincare families](abelian-schemes-and-relative-poincare-families/README.md)
 - [Abelian scheme](abelian-scheme.md)
 - [Dual abelian scheme](dual-abelian-scheme.md)
+- [Zarhin's trick for abelian schemes](zarhin-trick-for-abelian-schemes.md)
+- [Homomorphisms and Lie algebras of semi-abelian schemes](homomorphisms-and-lie-algebras-of-semi-abelian-schemes.md)

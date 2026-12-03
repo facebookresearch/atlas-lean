@@ -7,7 +7,12 @@ A *type* is a utility function $u : X \to \mathbb{R}$ over bundles, measured in 
 An *economy* is a pair $(q, \eta)$ of a supply vector $q \in (0,1)^G$ and a probability measure $\eta$ on $U$. Then:
 
 - an *allocation* is a measurable map $x : U \to \Delta_X$; it is *feasible* when $\int_U \widetilde{x(u)}\, d\eta(u) = q$;
-- the *demand* of type $u$ at a price vector $p \in \mathbb{R}^G$ is the set $D(p, u) = \operatorname{arg\,max}_{x \in \Delta_X} \bigl(u(x) - p \cdot \tilde x\bigr)$ of distributions supported on the best bundles at prices $p$;
+- the *demand* of type $u$ at a price vector $p \in \mathbb{R}^G$ is the set
+
+    $$D(p, u) = \operatorname{arg\,max}_{x \in \Delta_X} \bigl(u(x) - p \cdot \tilde x\bigr)$$
+
+    of distributions supported on the best bundles at prices $p$;
+
 - a *competitive equilibrium* is a pair $(p, x)$ of a price vector $p \in \mathbb{R}^G$ and a feasible allocation $x$ with $x(u) \in D(p, u)$ for every $u \in U$;
 - the *welfare* of an allocation is $W(x) = \int_U u(x(u))\, d\eta(u)$; a feasible allocation is *efficient* when no feasible allocation has higher welfare, and $W^*(q)$ is the supremum of $W$ over the feasible allocations of $(q, \eta)$;
 - $\eta$ has *full support* when every nonempty open subset of $U$ has positive $\eta$-measure.

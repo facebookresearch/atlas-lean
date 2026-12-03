@@ -1,6 +1,10 @@
 # Random full matching independent in types
 
-Let $(I \times \Omega, \mathcal I \boxtimes \mathcal F, \lambda \boxtimes P)$ be a [Fubini extension](../../../../MeasureTheory/integration/fubini-extensions/fubini-extension-and-essential-pairwise-independence.md) of the product of an atomless probability space of agents $(I, \mathcal I, \lambda)$ and a sample space $(\Omega, \mathcal F, P)$. Let $S = \{1, \dots, K\}$ be a finite set of types, $\alpha : I \to S$ an $\mathcal I$-measurable type function, $I_k = \{i \in I : \alpha(i) = k\}$, $p_k = \lambda(I_k)$ and $p = (p_1, \dots, p_K)$.
+Let
+
+$$(I \times \Omega, \mathcal I \boxtimes \mathcal F, \lambda \boxtimes P)$$
+
+be a [Fubini extension](../../../../MeasureTheory/measures/fubini-extensions/fubini-extension-and-essential-pairwise-independence.md) of the product of an atomless probability space of agents $(I, \mathcal I, \lambda)$ and a sample space $(\Omega, \mathcal F, P)$. Let $S = \{1, \dots, K\}$ be a finite set of types, $\alpha : I \to S$ an $\mathcal I$-measurable type function, $I_k = \{i \in I : \alpha(i) = k\}$, $p_k = \lambda(I_k)$ and $p = (p_1, \dots, p_K)$.
 
 - A *full matching* is a bijection $\phi : I \to I$ with $\phi(i) \ne i$ and $\phi(\phi(i)) = i$ for every $i \in I$.
 - A *random full matching* is a map $\pi : I \times \Omega \to I$ such that $\pi_\omega = \pi(\cdot, \omega)$ is a full matching for every $\omega \in \Omega$, the type process $g = \alpha \circ \pi$ is measurable from $(I \times \Omega, \mathcal I \boxtimes \mathcal F)$ to $S$, and for $\lambda$-almost every $i \in I$ the random variable $g_i$ has distribution $p$: the probability that agent $i$ is matched to an agent of type $k$ is $p_k$.
@@ -10,7 +14,7 @@ Theorem 2.4 of the source concerns the existence of such matchings, constructed 
 
 ## Depends on
 
-- [Fubini extension and essential pairwise independence](../../../../MeasureTheory/integration/fubini-extensions/fubini-extension-and-essential-pairwise-independence.md)
+- [Fubini extension and essential pairwise independence](../../../../MeasureTheory/measures/fubini-extensions/fubini-extension-and-essential-pairwise-independence.md)
 
 ## Proof depends on
 

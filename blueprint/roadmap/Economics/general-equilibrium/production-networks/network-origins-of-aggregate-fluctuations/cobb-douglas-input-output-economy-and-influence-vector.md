@@ -6,8 +6,15 @@ $$x_i = z_i^{\alpha}\, \ell_i^{\alpha} \prod_{j=1}^n x_{ij}^{(1-\alpha) w_{ij}}$
 
 from labor $\ell_i$ and quantities $x_{ij}$ of the goods $j$; $w_{ij}$ is the share of good $j$ in sector $i$'s intermediate inputs. A *competitive equilibrium* consists of prices $p_i$, a wage $h$, consumption $c_i$ and quantities $\ell_i, x_i, x_{ij}$ such that the household maximizes utility, each sector maximizes profit, and markets clear: $c_i + \sum_j x_{ji} = x_i$ for every $i$ and $\sum_i \ell_i = 1$.
 
-- The *degree* of sector $i$ is $d_i = \sum_{j=1}^n w_{ji}$, its weight as a supplier of inputs to the other sectors; $\bar d = \frac1n \sum_i d_i$ is the average degree, and the *coefficient of variation* of the degrees is $CV = \frac{1}{\bar d} \bigl[\frac{1}{n-1} \sum_{i=1}^n (d_i - \bar d)^2\bigr]^{1/2}$.
-- The *influence vector* is $v = \frac{\alpha}{n} \bigl[I - (1-\alpha) W^{\top}\bigr]^{-1} \mathbf 1$. The inverse exists because the nonnegative matrix $(1-\alpha) W$ has row sums $1 - \alpha < 1$, so $I - (1-\alpha) W$, and with it its transpose, is [invertible](../../leontief-input-output-model/is-unit-one-sub-of-row-sum-lt-one.md).
+- The *degree* of sector $i$ is $d_i = \sum_{j=1}^n w_{ji}$, its weight as a supplier of inputs to the other sectors; $\bar d = \frac1n \sum_i d_i$ is the average degree, and the *coefficient of variation* of the degrees is
+
+    $$CV = \frac{1}{\bar d} \bigl[\frac{1}{n-1} \sum_{i=1}^n (d_i - \bar d)^2\bigr]^{1/2}.$$
+
+- The *influence vector* is
+
+    $$v = \frac{\alpha}{n} \bigl[I - (1-\alpha) W^{\top}\bigr]^{-1} \mathbf 1.$$
+
+    The inverse exists because the nonnegative matrix $(1-\alpha) W$ has row sums $1 - \alpha < 1$, so $I - (1-\alpha) W$, and with it its transpose, is [invertible](../../leontief-input-output-model/is-unit-one-sub-of-row-sum-lt-one.md).
 
 ## Depends on
 

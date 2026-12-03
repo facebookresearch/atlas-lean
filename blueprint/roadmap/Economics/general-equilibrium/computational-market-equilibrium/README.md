@@ -7,3 +7,4 @@ Algorithms for market equilibria and the complexity of computing them: distribut
 - [Complexity of CES markets](complexity-of-ces-markets/README.md)
 - [Convex potential function markets](convex-potential-function-markets/README.md)
 - [Demand types and indivisible goods](demand-types-and-indivisible-goods/README.md)
+- [Polynomial-time equilibrium for linear Fisher markets](polynomial-time-equilibrium-for-linear-fisher-markets/README.md)

@@ -8,9 +8,10 @@ where $\mu \in [0,1)$ is the share of intermediate goods, $\zeta_i > 0$ is a nor
 
 - The economy exhibits *macroeconomic tail risks* if $R(\tau) \to 0$ as $\tau \to \infty$, where
 
-$$R(\tau) = \frac{\log \Pr(y < -\tau \sigma)}{\log \Phi(-\tau)}$$
+    $$R(\tau) = \frac{\log \Pr(y < -\tau \sigma)}{\log \Phi(-\tau)}$$
 
-is the tail ratio of aggregate output; it equals the [tail ratio](../../../../Probability/infinite-divisibility-regular-variation/normal-tail-comparisons/tail-ratio-and-tail-risk.md) $r_y(\tau)$ whenever $\mathbb E[y] = 0$.
+    is the tail ratio of aggregate output; it equals the [tail ratio](../../../../Probability/infinite-divisibility-regular-variation/normal-tail-comparisons/tail-ratio-and-tail-risk.md) $r_y(\tau)$ whenever $\mathbb E[y] = 0$.
+
 - For a sequence of such economies indexed by the number of sectors $n$, with aggregate outputs $y_n$ and volatilities $\sigma_n = \operatorname{stdev}(y_n)$, let $R_n(\tau) = \log \Pr(y_n < -\tau\sigma_n) / \log \Phi(-\tau)$. The sequence *exhibits macroeconomic tail risks* if $R_n(c\sqrt n) \to 0$ as $n \to \infty$ for every $c > 0$.
 
 Proposition 1 of the source expresses aggregate output through the sectors' Domar weights, and its Proposition 3 motivates the scaling $\tau_n = c\sqrt n$; this page states neither result.
