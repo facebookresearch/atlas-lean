@@ -1058,12 +1058,24 @@ private abbrev fullUpperFiber :
     TotalFiber (ComplexShape.down ℕ) (ComplexShape.down ℕ) (ComplexShape.down ℕ) 1 :=
   ⟨(1, 0), rfl⟩
 
-private abbrev filteredUpperFiber : DownNatHorizontalFilteredFiber 1 1 :=
+private abbrev filteredUpperFiber :
+    {pq : TotalFiber (ComplexShape.down ℕ) (ComplexShape.down ℕ) (ComplexShape.down ℕ) 1 //
+      pq.val.1 ≤ 1} :=
   ⟨fullUpperFiber, by decide⟩
 
+private def nativeUpperFiberEquiv :
+    {pq : TotalFiber (ComplexShape.down ℕ) (ComplexShape.down ℕ) (ComplexShape.down ℕ) 1 //
+      pq.val.1 ≤ 1} ≃
+      TotalFiber (ComplexShape.down ℕ) (ComplexShape.down ℕ) (ComplexShape.down ℕ) 1 :=
+  Equiv.subtypeUnivEquiv (by
+    intro pq
+    have hpq := pq.property
+    change pq.val.1 + pq.val.2 = 1 at hpq
+    omega)
+
 /-- Both directions of the filtered-fiber equivalence retain the concrete upper pair. -/
-example : ((downNatHorizontalFilteredFiberEquiv 1 1 le_rfl) filteredUpperFiber).val = (1, 0) ∧
-    (((downNatHorizontalFilteredFiberEquiv 1 1 le_rfl).symm fullUpperFiber).val).val = (1, 0) :=
+example : (nativeUpperFiberEquiv filteredUpperFiber).val = (1, 0) ∧
+    ((nativeUpperFiberEquiv.symm fullUpperFiber).val).val = (1, 0) :=
   ⟨rfl, rfl⟩
 
 end FirstQuadrantCanonicalValueClients.Connecting
