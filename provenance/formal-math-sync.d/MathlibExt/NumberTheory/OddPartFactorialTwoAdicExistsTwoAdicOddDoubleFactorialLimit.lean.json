@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/NumberTheory/OddPartFactorialTwoAdicExistsTwoAdicOddDoubleFactorialLimit.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "a5995619c32c79490bac1645a9cfea8c94297ed6adb78e46ac7803b4c48fa752", "rationale": "Move and prove `exists_twoAdic_oddPart_factorial_limit` from WantedExt/NumberTheory/OddPartFactorialTwoAdicWanted.lean, preserving its name, statement and docstring and using Mathlib’s 2-adic limit API."}
+  ]
+}
