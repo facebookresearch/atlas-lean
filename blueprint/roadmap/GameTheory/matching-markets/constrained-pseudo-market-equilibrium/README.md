@@ -1,6 +1,6 @@
 # Constrained pseudo-market equilibrium
 
-Allocation of objects without money when feasible assignments form an arbitrary polytope of constraints. Agents receive equal budgets of fake money, the multi-agent constraints that bound the feasible set from above carry prices, and each agent buys a utility-maximizing affordable bundle; agents treated alike by the constraints face the same prices, so none envies another.
+Allocation of objects without money when feasible assignments form an arbitrary polytope of constraints. Agents receive equal budgets of fake money, the multi-agent constraints that bound the feasible set from above carry prices, and each agent buys a utility-maximizing affordable bundle; agents treated alike by the constraints face the same prices. When utilities are continuous, quasi-concave and strictly increasing, every equilibrium assignment is equal-type envy-free: no agent envies another agent of equal type.
 
 - [Constrained allocation problems and pseudo-market equilibrium](constrained-allocation-problems-and-pseudo-market-equilibrium.md)
 - [Pseudo-market equilibrium assignments are equal-type envy-free](pseudo-market-equilibrium-assignments-are-equal-type-envy-free.md)

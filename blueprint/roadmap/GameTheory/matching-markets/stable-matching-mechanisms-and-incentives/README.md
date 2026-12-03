@@ -70,6 +70,15 @@ A *matching mechanism* maps every stated preference profile of a marriage market
 - [Stable lift iff](stable-lift-iff.md)
 - [Many-to-one stable matching reduces to one-to-one by quota slots](college-admissions-reduces-to-marriage.md)
 
+## Obvious strategy-proofness
+
+- [Obviously strategy-proof stable matching](obviously-strategy-proof-stable-matching/README.md)
+
+## Many-to-many markets
+
+- [Setwise stability in many-to-many markets](setwise-stability-in-many-to-many-markets/README.md)
+- [Stability and competitive equilibrium in trading networks](stability-and-competitive-equilibrium-in-trading-networks/README.md)
+
 ## Related topics
 
 - [Lattice of stable matchings](../lattice-of-stable-matchings/README.md): the structure of the set of stable matchings, in which the man-optimal stable matching is the top element for the men.

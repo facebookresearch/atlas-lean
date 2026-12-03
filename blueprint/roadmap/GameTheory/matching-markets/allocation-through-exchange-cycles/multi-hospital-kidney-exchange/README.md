@@ -1,6 +1,6 @@
 # Multi-hospital kidney exchange
 
-Kidney exchange among incompatible patient–donor pairs pooled by several hospitals, with exchanges limited to cycles of bounded length. Hospitals can match some of their own pairs internally, so an allocation is individually rational when no hospital could match more of its pairs on its own; in the worst case this constraint, or any maximality-only rule, can cost all but a $1/(k-1)$ share of the transplants.
+Kidney exchange among incompatible patient–donor pairs pooled by several hospitals, with exchanges limited to cycles of bounded length. Hospitals can match some of their own pairs internally, so an allocation is individually rational when no hospital could match more of its pairs on its own; with cycles of length at most $k \ge 3$, in the worst case this constraint, or any maximality-only rule, can cost all but a $1/(k-1)$ share of the transplants.
 
 - [Kidney exchange pools, allocations and individual rationality](kidney-exchange-pools-allocations-and-individual-rationality.md)
 - [Maximal exchange allocations match at least a 1/(k−1) share](maximal-exchange-allocations-match-at-least-a-one-over-k-minus-one-share.md)

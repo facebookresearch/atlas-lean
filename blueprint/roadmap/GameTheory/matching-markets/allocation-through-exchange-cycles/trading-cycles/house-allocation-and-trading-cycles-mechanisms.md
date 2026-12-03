@@ -8,9 +8,9 @@ A *structure of control rights* assigns to every $\sigma \in \bar{\mathcal M}$ a
 - (R2) If $i$ is the only unmatched agent at $\sigma$, then $i$ owns all unmatched houses.
 - (R3) An agent who brokers a house at $\sigma$ controls no other house at $\sigma$.
 - For submatchings $\sigma \subsetneq \sigma' \in \bar{\mathcal M}$ and an agent $i \in \bar I_{\sigma'}$ who owns $h \in \bar H_{\sigma'}$ at $\sigma$, requirements R4–R6 hold.
-  - (R4) $i$ owns $h$ at $\sigma'$.
-  - (R5) If $i'$ brokers $h'$ at $\sigma$ with $i' \in \bar I_{\sigma'}$ and $h' \in \bar H_{\sigma'}$, then $i'$ brokers $h'$ at $\sigma'$ or $i$ owns $h'$ at $\sigma'$.
-  - (R6) If $i' \in \bar I_{\sigma'}$ controls $h' \in \bar H_{\sigma'}$ at $\sigma$, then $i'$ owns $h$ at $\sigma \cup \{(i, h')\}$.
+    - (R4) $i$ owns $h$ at $\sigma'$.
+    - (R5) If $i'$ brokers $h'$ at $\sigma$ with $i' \in \bar I_{\sigma'}$ and $h' \in \bar H_{\sigma'}$, then $i'$ brokers $h'$ at $\sigma'$ or $i$ owns $h'$ at $\sigma'$.
+    - (R6) If $i' \in \bar I_{\sigma'}$ controls $h' \in \bar H_{\sigma'}$ at $\sigma$, then $i'$ owns $h$ at $\sigma \cup \{(i, h')\}$.
 
 The *trading-cycles algorithm* for a structure satisfying R1–R3 starts from $\sigma_0 = \emptyset$. In round $r$, every unmatched house points to the agent who controls it at $\sigma_{r-1}$. A broker, if there is one, points to his most preferred house among the houses owned at $\sigma_{r-1}$; every other unmatched agent points to his most preferred unmatched house. Each agent in a cycle of this pointing receives the house he points to. $\sigma_r$ adds these pairs to $\sigma_{r-1}$, and the algorithm stops when all agents are matched. A mechanism is a *trading-cycles mechanism* if its outcomes are those of the algorithm run with some consistent structure of control rights.
 
