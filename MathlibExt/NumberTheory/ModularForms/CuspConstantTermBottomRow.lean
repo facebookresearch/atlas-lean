@@ -10,6 +10,7 @@ module
 
 public import MathlibExt.NumberTheory.ModularForms.CuspConstantTerm
 public import MathlibExt.NumberTheory.ModularForms.FrickeFunctions.SLTwoZModSurjective
+public import MathlibExt.NumberTheory.ModularForms.TwoCuspReductionSpan
 
 /-!
 # Constant terms at the cusps as a function of the bottom row
@@ -78,18 +79,6 @@ theorem cuspConstFun_of_not_exists [NeZero N] (f : ModularForm (Gamma1 N) k)
     cuspConstFun f v = 0 := by
   simp only [cuspConstFun, LinearMap.coe_mk, AddHom.coe_mk, hv, ↓reduceDIte]
 
-/-- For a unit `u` modulo `N`, there is `γ ∈ Γ₀(N)` whose lower right entry is `u` modulo `N`. -/
-theorem exists_mem_Gamma0_of_unit [NeZero N] (u : (ZMod N)ˣ) :
-    ∃ γ : SL(2, ℤ), γ ∈ Gamma0 N ∧ ((γ 1 1 : ℤ) : ZMod N) = u := by
-  obtain ⟨γ, hγ⟩ := Matrix.SpecialLinearGroup.map_intCastRingHom_zmod_surjective N
-    ⟨!![((u⁻¹ : (ZMod N)ˣ) : ZMod N), 0; 0, (u : ZMod N)], by simp [Matrix.det_fin_two]⟩
-  have e : ∀ i j, ((γ i j : ℤ) : ZMod N) =
-      (!![((u⁻¹ : (ZMod N)ˣ) : ZMod N), 0; 0, (u : ZMod N)] : Matrix (Fin 2) (Fin 2) _) i j :=
-    fun i j => by
-      have h := congrArg (fun A : SL(2, ZMod N) => (A : Matrix (Fin 2) (Fin 2) (ZMod N)) i j) hγ
-      simpa using h
-  exact ⟨γ, Gamma0_mem.mpr (by simpa using e 1 0), by simpa using e 1 1⟩
-
 /-- **Constant terms of a form of type `(k, ε)` under a unit.** If $f$ has type $(k, \varepsilon)$
 on $\Gamma_0(N)$ and $u \in (\mathbb{Z}/N\mathbb{Z})^\times$, then for every
 $v \in (\mathbb{Z}/N\mathbb{Z})^2$ the value of `cuspConstFun f` at $uv$ is $\varepsilon(u)$ times
@@ -107,7 +96,8 @@ theorem cuspConstFun_unit_smul [NeZero N] {ε : DirichletCharacter ℂ N}
         (w : ZMod N) • (((σ 1 0 : ℤ) : ZMod N), ((σ 1 1 : ℤ) : ZMod N)) ∧
       cuspConstTerm f σ' = ε w * cuspConstTerm f σ := by
     intro w σ
-    obtain ⟨γ, hγ, hγw⟩ := exists_mem_Gamma0_of_unit w
+    obtain ⟨⟨γ, hγ⟩, hγu⟩ := CongruenceSubgroup.gamma0Units_surjective N w
+    have hγw : ((γ 1 1 : ℤ) : ZMod N) = w := congrArg Units.val hγu
     refine ⟨γ * σ, ?_, by rw [cuspConstTerm_mul_of_hasNebentypus hf hγ, hγw]⟩
     have h10 : ((γ 1 0 : ℤ) : ZMod N) = 0 := Gamma0_mem.mp hγ
     simp [Matrix.mul_apply, Fin.sum_univ_two, h10, hγw]
