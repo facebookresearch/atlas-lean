@@ -13,7 +13,7 @@ Mathlib definition implements this exact construction.
 
 ## Depends on
 
-- [C*-algebra, not necessarily with an identity element](cstar-algebra.md)
+- [C*-algebra, not necessarily with an identity element](../../../cstar-foundations/cstar-algebra.md)
 
 ## Sources
 

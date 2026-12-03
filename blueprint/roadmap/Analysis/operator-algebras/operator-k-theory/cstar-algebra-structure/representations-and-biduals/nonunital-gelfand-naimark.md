@@ -12,13 +12,13 @@ source also states the general faithful-representation theorem directly.
 
 ## Depends on
 
-- [C*-algebra, not necessarily with an identity element](cstar-algebra.md)
-- [Coefficient inclusion into a unitization](../operator-k-theory/unitization-coefficient-inclusion.md)
+- [C*-algebra, not necessarily with an identity element](../../../cstar-foundations/cstar-algebra.md)
+- [Coefficient inclusion into a unitization](../../unitization-coefficient-inclusion.md)
 
 ## Proof depends on
 
-- [Gelfand–Naimark theorem](c-star-algebra-gelfand-naimark.md)
-- [The unitization preserves the coefficient norm](../operator-k-theory/unitization-coefficient-norm.md)
+- [Gelfand–Naimark theorem](../../../cstar-foundations/c-star-algebra-gelfand-naimark.md)
+- [The unitization preserves the coefficient norm](../../unitization-coefficient-norm.md)
 
 ## Sources
 

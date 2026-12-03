@@ -19,7 +19,7 @@ finite. The minimality theorem identifies the norm computed by any faithful real
 
 ## Proof depends on
 
-- [Faithful representations of nonunital C*-algebras](../../cstar-foundations/nonunital-gelfand-naimark.md)
+- [Faithful representations of nonunital C*-algebras](../cstar-algebra-structure/representations-and-biduals/nonunital-gelfand-naimark.md)
 
 ## Sources
 

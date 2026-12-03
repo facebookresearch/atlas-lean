@@ -95,3 +95,7 @@ results concern special cases.
 ## Chapters and statements
 
 - [Noncommutative geometry and k theory](noncommutative-geometry-and-k-theory/README.md)
+
+## C-star algebra structure
+
+- [C-star algebra structure](cstar-algebra-structure/README.md)
