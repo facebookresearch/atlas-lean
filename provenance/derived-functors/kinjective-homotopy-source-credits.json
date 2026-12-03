@@ -33,7 +33,7 @@
     },
     {
       "path": "MathlibExtTest/Algebra/Homology/KInjective/HomotopyDerivedDiagonalTests.lean",
-      "published_sha256": "dca5e8f921f38154b6c6124b67f2fadf68133847c78db83e83541e2b2671bdbb",
+      "published_sha256": "d68fdb5c62f691aa697c8fb67419533e6347cd4b1bbb3d765b541af057614901",
       "classification": "authored native API glue or importing mathematical client",
       "has_imported_legacy_origin_row": false
     }

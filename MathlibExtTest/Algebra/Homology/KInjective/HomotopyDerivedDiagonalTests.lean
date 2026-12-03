@@ -52,7 +52,10 @@ private theorem differentials_zero : ∀ i j, K.d i j = 0 := fun _ _ => rfl
 
 private def rawCycle (n : ℤ) : (K.sc n).cycles :=
   ((K.sc n).liftCycles (𝟙 (K.X n))
-    (by rw [Category.id_comp]; exact differentials_zero _ _)).hom rawPoint
+    (by
+      rw [Category.id_comp]
+      change K.d n ((ComplexShape.up ℤ).next n) = 0
+      exact differentials_zero n ((ComplexShape.up ℤ).next n))).hom rawPoint
 
 private def rawClass (n : ℤ) : K.homology n :=
   (K.sc n).homologyπ.hom (rawCycle n)
@@ -81,7 +84,7 @@ private theorem strict_class_value (n : ℤ) :
 private theorem original_class_value (n : ℤ) :
     (originalCoordinates n).hom.hom (rawHomotopyClass n) = rawPoint := by
   have h := ConcreteCategory.congr_hom
-    (HomotopyCategory.homologyFunctorFactors C (ComplexShape.up ℤ) n).inv_hom_id_app K
+    ((HomotopyCategory.homologyFunctorFactors C (ComplexShape.up ℤ) n).inv_hom_id_app K)
     (rawClass n)
   change (HomotopyCategory.homologyFunctorFactors C (ComplexShape.up ℤ) n).hom.app K
       (rawHomotopyClass n) = rawClass n at h
@@ -158,8 +161,12 @@ private theorem derived_unit_mem (Y : HC) :
     rw [← hsquare]
     exact (HomotopyCategory.KInjectiveResolution.weakEquivalences C).comp_mem _ _ hqY
       (by intro n; infer_instance)
-  exact (HomotopyCategory.KInjectiveResolution.weakEquivalences C).of_postcomp _ _
-    (by intro n; infer_instance) hcomp
+  have hpost : HomotopyCategory.KInjectiveResolution.weakEquivalences C
+      (RF.map (DerivedCategory.Qh.map qY)) := by
+    intro n
+    infer_instance
+  exact (HomotopyCategory.KInjectiveResolution.weakEquivalences C).of_postcomp
+    (W' := HomotopyCategory.KInjectiveResolution.weakEquivalences C) _ _ hpost hcomp
 
 private def coordinatesOfQI {Y : HC} (u : X ⟶ Y)
     (hu : HomotopyCategory.KInjectiveResolution.weakEquivalences C u) (n : ℤ) :
@@ -239,7 +246,7 @@ private theorem shifted_class_nonzero : shiftedClass ≠ 0 := by
   intro hz
   apply original_class_nonzero 1
   have h := ConcreteCategory.congr_hom
-    ((H 0).shiftIso (1 : ℤ) 0 1 (by norm_num)).inv_hom_id_app X (rawHomotopyClass 1)
+    (((H 0).shiftIso (1 : ℤ) 0 1 (by norm_num)).inv_hom_id_app X) (rawHomotopyClass 1)
   change ((H 0).shiftIso (1 : ℤ) 0 1 (by norm_num)).hom.app X shiftedClass =
     rawHomotopyClass 1 at h
   rw [hz, map_zero] at h
@@ -295,8 +302,13 @@ example : (H 0).map (RF.map (DerivedCategory.Qh.map f)) (derivedClass 0) ≠ der
     (RF.map (DerivedCategory.Qh.map f)) derived_square 0
   change (coordinatesOfQI (α.app X) (derived_unit_mem X) 0).hom.hom
     ((H 0).map (RF.map (DerivedCategory.Qh.map f)) (derivedClass 0)) = (2, 6) at h
-  rw [he, transported_class_value] at h
-  exact (by norm_num : (1 : ℤ) ≠ 2) (congrArg Prod.fst h)
+  have hr : (coordinatesOfQI (α.app X) (derived_unit_mem X) 0).hom.hom
+      (derivedClass 0) = rawPoint :=
+    transported_class_value (α.app X) (derived_unit_mem X) 0
+  have hpoint : rawPoint = (2, 6) :=
+    hr.symm.trans ((congrArg
+      (fun z => (coordinatesOfQI (α.app X) (derived_unit_mem X) 0).hom.hom z) he).symm.trans h)
+  exact (by norm_num : (1 : ℤ) ≠ 2) (congrArg Prod.fst hpoint)
 
 example : shiftedClass ≠ 0 ∧
     (H 0).map (α.app (X⟦(1 : ℤ)⟧)) shiftedClass ≠ 0 :=
