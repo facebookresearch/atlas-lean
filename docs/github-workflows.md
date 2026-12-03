@@ -275,8 +275,9 @@ saves the result where the bump's own checks and the merge groups find it.
 - Depending on the repository's settings, the workflows of some pull requests
   from forks, such as a first-time contributor's, run only once someone with
   write access approves them.
-- A maintainer approves every change to `.github/` before it is queued
-  ([Ways to help](../CONTRIBUTING.md#ways-to-help)).
+- A code owner approves every change to `.github/` and to the scripts the
+  required checks run, and GitHub enforces it
+  ([`.github/CODEOWNERS`](../.github/CODEOWNERS)).
 
 ## Where to look
 
