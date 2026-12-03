@@ -16,7 +16,6 @@ Classical inequalities for sums, sequences, means and integrals of real or compl
 - [Turán's power sum method](tur-n-s-power-sum-method/README.md)
 - [Power sum inequalities for monotone sequences](power-sum-inequalities-for-monotone-sequences/README.md)
 - [Solving x ≤ u (v + log x)](solving-x-u-v-log-x/README.md)
-- [Weighted AM–GM inequality](weighted-am-gm-inequality/README.md)
 - [A bound on a difference of reciprocals](one-div-one-add-sub-one-div-one-add-mul.md)
 - [An elementary inequality for $x \le u(v + \log x)$](le-two-mul-mul-log-add-of-le-mul-add-log.md)
 - [Hardy's inequality](hardy-inequality.md)
