@@ -86,8 +86,13 @@ theorem toMulEquiv_prodContinuousMulEquiv :
     (prodContinuousMulEquiv (ι := ι) (R := R) (S := S) :
       GL ι (R × S) ≃* GL ι R × GL ι S) =
       prodSemiringEquiv (R := R) (S := S) ι := by
-  ext g
-  rfl
+  apply MulEquiv.ext
+  intro g
+  apply Prod.ext
+  · apply Units.ext
+    rfl
+  · apply Units.ext
+    rfl
 
 /-- The first coordinate of the continuous product equivalence is the entrywise first projection. -/
 @[simp]
