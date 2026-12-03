@@ -98,7 +98,9 @@ private theorem degree_X_pow_add_one [Nontrivial R] : (X ^ n + 1 : R[X]).degree 
   simpa only [map_one] using degree_X_pow_add_C (Nat.pos_of_ne_zero (NeZero.ne n)) (1 : R)
 
 -- The coefficient vector of an element of `R[X]/(X^n + 1)`: the coefficients of `X^0, …, X^(n-1)`
--- in the remainder modulo `X^n + 1` of any representative.
+-- in the remainder modulo `X^n + 1` of any representative. It has no docstring, and so no page of
+-- its own: `mk_sum_monomial_eq_iff` characterizes it.
+@[nolint docBlame]
 noncomputable def coeffEquiv : NegacyclicRing R n ≃ₗ[R] (Fin n → R) where
   toFun a i := (AdjoinRoot.modByMonicHom (monic_X_pow_add_one R n) a).coeff i
   invFun c := AdjoinRoot.mk _ (∑ i : Fin n, monomial (i : ℕ) (c i))
@@ -154,8 +156,9 @@ theorem existsUnique_mk_sum_monomial_eq (a : NegacyclicRing R n) :
   ⟨coeffEquiv R n a, (mk_sum_monomial_eq_iff R n a _).mpr rfl,
     fun c hc => (mk_sum_monomial_eq_iff R n a c).mp hc⟩
 
--- The basis `1, X, …, X^(n-1)` of `R[X]/(X^n + 1)` over `R`; its coordinates are the coefficient
--- vector.
+-- The basis `1, X, …, X^(n-1)` of `R[X]/(X^n + 1)` over `R` (`basis_apply`), whose coordinates
+-- are the coefficient vector (`basis_equivFun`). It has no docstring, and so no page of its own.
+@[nolint docBlame]
 noncomputable def basis : Module.Basis (Fin n) R (NegacyclicRing R n) :=
   Module.Basis.ofEquivFun (coeffEquiv R n)
 
@@ -235,6 +238,9 @@ section Rotation
 variable {R : Type*} [CommRing R] {n : ℕ} [NeZero n]
 
 -- The negacyclic rotation matrix of `a`: its `j`-th column is the coefficient vector of `X^j a`.
+-- It is the matrix of multiplication by `a` in `basis R n` (`rot_eq_leftMulMatrix`). It has no
+-- docstring, and so no page of its own: the statements that use it describe it.
+@[nolint docBlame]
 noncomputable def rot (a : NegacyclicRing R n) : Matrix (Fin n) (Fin n) R :=
   Matrix.of fun i j => coeffEquiv R n (AdjoinRoot.root (X ^ n + 1 : R[X]) ^ (j : ℕ) * a) i
 
@@ -252,8 +258,7 @@ theorem rot_eq_leftMulMatrix (a : NegacyclicRing R n) :
 `a` and `b` in `R[X]/(X^n + 1)`, the coefficient vector of `a * b` is `rot(a) b`: the negacyclic
 rotation matrix `rot a` of `a`, an `n × n` matrix over `R`, times the coefficient vector of `b`
 (`coeffEquiv R n`). The `j`-th column of `rot a` is the coefficient vector of `X^j a`, for
-`0 ≤ j < n`; it is the matrix `Algebra.leftMulMatrix` of multiplication by `a` in the basis
-`1, X, …, X^(n-1)`.
+`0 ≤ j < n`.
 
 Source: C. Peikert, *A Decade of Lattice Cryptography*, 2016, §4.3.2 (multiplication by a fixed
 ring element `a` is represented by a square matrix acting on coefficient vectors). -/
@@ -284,12 +289,16 @@ section ModuleMatrix
 variable {R : Type*} [CommRing R] {n : ℕ} [NeZero n] {d k : ℕ}
 
 -- The coefficient flattening of `z`: the coefficient vectors of `z 0, …, z (k - 1)`, concatenated,
--- so that coefficient `t` of `z j` sits at index `n * j + t`.
+-- so that coefficient `t` of `z j` sits at index `n * j + t`. It has no docstring, and so no page
+-- of its own: `flat_mulVec` describes it.
+@[nolint docBlame]
 noncomputable def flat (z : Fin k → NegacyclicRing R n) : Fin (k * n) → R :=
   fun J => coeffEquiv R n (z (finProdFinEquiv.symm J).1) (finProdFinEquiv.symm J).2
 
 -- The expanded matrix of `A`: every entry replaced by its rotation matrix, giving a `d n × k n`
--- matrix whose rows and columns are indexed as in `flat`.
+-- matrix whose rows and columns are indexed as in `flat`. It has no docstring, and so no page of
+-- its own: `flat_mulVec` describes it.
+@[nolint docBlame]
 noncomputable def blockRot (A : Matrix (Fin d) (Fin k) (NegacyclicRing R n)) :
     Matrix (Fin (d * n)) (Fin (k * n)) R :=
   Matrix.reindex finProdFinEquiv finProdFinEquiv
