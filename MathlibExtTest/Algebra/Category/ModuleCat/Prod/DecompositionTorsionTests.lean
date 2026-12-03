@@ -310,6 +310,47 @@ private def firstCoefficient : Q ⟶ Q :=
 private def secondCoefficient : Q ⟶ Q :=
   ModuleCat.ofHom ((2 : ℤ) • (LinearMap.id : ZMod 4 →ₗ[ℤ] ZMod 4))
 
+/- The bundled component objects hide their subtype carriers from coercion search.
+These file-local dictionaries use only the native subtype projections. -/
+private def eEmbeddedCarrierCoe :
+    Coe (ProdIdempotent.eSubmoduleAsModuleCat (R := ℤ) (S := ℤ) A) Q :=
+  ⟨fun x => (show ProdIdempotent.eSubmodule (R := ℤ) (S := ℤ) (M := A) from x).val⟩
+
+private def fEmbeddedCarrierCoe :
+    Coe (ProdIdempotent.fSubmoduleAsModuleCat (R := ℤ) (S := ℤ) B) Q :=
+  ⟨fun x => (show ProdIdempotent.fSubmodule (R := ℤ) (S := ℤ) (M := B) from x).val⟩
+
+private def zeroFCarrierCoe :
+    Coe (ProdIdempotent.fSubmoduleAsModuleCat (R := ℤ) (S := ℤ) A) Q :=
+  ⟨fun x => (show ProdIdempotent.fSubmodule (R := ℤ) (S := ℤ) (M := A) from x).val⟩
+
+private def zeroECarrierCoe :
+    Coe (ProdIdempotent.eSubmoduleAsModuleCat (R := ℤ) (S := ℤ) B) Q :=
+  ⟨fun x => (show ProdIdempotent.eSubmodule (R := ℤ) (S := ℤ) (M := B) from x).val⟩
+
+private def eAmbientFunctorCoe : Coe (ProdIdempotent.eSubmoduleFunctor.obj M) M :=
+  ⟨fun x => (show E from x).val⟩
+
+private def fAmbientFunctorCoe : Coe (ProdIdempotent.fSubmoduleFunctor.obj M) M :=
+  ⟨fun x => (show F from x).val⟩
+
+private def eAmbientComparisonCoe :
+    Coe ((ProdIdempotent.eComponentFunctor ⋙ ModuleCat.prodEmbeddingFst ℤ ℤ).obj M) M :=
+  ⟨fun x => (show E from x).val⟩
+
+private def fAmbientComparisonCoe :
+    Coe ((ProdIdempotent.fComponentFunctor ⋙ ModuleCat.prodEmbeddingSnd ℤ ℤ).obj M) M :=
+  ⟨fun x => (show F from x).val⟩
+
+private def identityCoefficientNumerals (n : ℕ) :
+    OfNat ((𝟭 (ModuleCat.{0} ℤ)).obj Q) n := by
+  change OfNat (ZMod 4) n
+  infer_instance
+
+attribute [local instance] eEmbeddedCarrierCoe fEmbeddedCarrierCoe zeroFCarrierCoe
+  zeroECarrierCoe eAmbientFunctorCoe fAmbientFunctorCoe eAmbientComparisonCoe
+  fAmbientComparisonCoe identityCoefficientNumerals
+
 example : firstEmbeddedClass ≠ 0 := by
   intro h
   have hv := congrArg (fun x : ProdIdempotent.eSubmoduleAsModuleCat
