@@ -19,10 +19,15 @@ import Mathlib.Logic.Function.Iterate
 Advancing by one block shifts the occurrence index of each letter by its count in the block.
 At a common multiple of the two counts, the resulting position shifts are constant in the
 occurrence index, so they cancel when taking successive differences of the relative position.
+
 For an infinite binary word in which both letters occur infinitely often, the gaps between
 successive `b`s are periodic exactly when the word is purely periodic after deleting its initial
 run of `a`s. In one direction, a repeating block of gaps translates the set of `b` positions;
 in the other, each period of the shortened word contributes a fixed number of occurrences.
+
+If both letters occur infinitely often and the word starts with `a`, the reverse implication
+uses the gaps between `a` positions: a period of those gaps shifts every `a` position by the
+same amount. Because the first `a` is at zero, that shift is a period of the entire binary word.
 
 ## References
 
@@ -136,13 +141,13 @@ private theorem iterate_deleteFirst_true_eq_shift {w : ℕ → Bool} {m : ℕ}
     congr 1
     omega
 
--- A repeated gap block translates the strictly increasing enumeration of false positions.
-private theorem exists_pos_periodic_of_letterPosition_diff_periodic {v : ℕ → Bool} {q : ℕ}
-    (hq : 0 < q) (hv : {i | v i = false}.Infinite) (h₀ : v 0 = false)
-    (h : ∀ n, 1 ≤ n → letterPosition v false (n + q + 1) - letterPosition v false (n + q) =
-      letterPosition v false (n + 1) - letterPosition v false n) :
+-- A repeated gap block translates the increasing enumeration of positions of a letter.
+private theorem exists_pos_periodic_of_letterPosition_diff_periodic {v : ℕ → Bool} {α : Bool}
+    {q : ℕ} (hq : 0 < q) (hv : {i | v i = α}.Infinite) (h₀ : v 0 = α)
+    (h : ∀ n, 1 ≤ n → letterPosition v α (n + q + 1) - letterPosition v α (n + q) =
+      letterPosition v α (n + 1) - letterPosition v α n) :
     ∃ t, 0 < t ∧ Function.Periodic v t := by
-  let p : ℕ → Prop := fun i => v i = false
+  let p : ℕ → Prop := fun i => v i = α
   let P := Nat.nth p
   have hP₀ : P 0 = 0 := Nat.nth_zero_of_zero h₀
   have hm : StrictMono P := Nat.nth_strictMono hv
@@ -161,7 +166,7 @@ private theorem exists_pos_periodic_of_letterPosition_diff_periodic {v : ℕ →
       rw [Nat.add_right_comm k 1 q]
       omega
   refine ⟨P q, hP₀ ▸ hm hq, fun i => ?_⟩
-  have hfalse : p (i + P q) ↔ p i := by
+  have hletter : p (i + P q) ↔ p i := by
     constructor
     · intro hi
       have he : P (Nat.count p (i + P q)) = i + P q := Nat.nth_count hi
@@ -174,8 +179,16 @@ private theorem exists_pos_periodic_of_letterPosition_diff_periodic {v : ℕ →
     · intro hi
       rw [← Nat.nth_count hi, ← hshift]
       exact Nat.nth_mem_of_infinite hv _
-  change (v (i + P q) = false ↔ v i = false) at hfalse
-  cases hi : v i <;> cases hj : v (i + P q) <;> simp_all
+  change (v (i + P q) = α ↔ v i = α) at hletter
+  cases α <;> cases hi : v i <;> cases hj : v (i + P q) <;> simp_all
+
+private theorem letterPosition_diff_period (hper : Function.Periodic w q)
+    (hα : {i | w i = α}.Infinite) (n : ℕ) (hn : 1 ≤ n) :
+    letterPosition w α (n + letterCount w α q + 1) - letterPosition w α (n + letterCount w α q) =
+      letterPosition w α (n + 1) - letterPosition w α n := by
+  rw [Nat.add_right_comm n (letterCount w α q) 1,
+    letterPosition_add_count hper hα (by omega : 1 ≤ n + 1),
+    letterPosition_add_count hper hα hn, Nat.add_sub_add_right]
 
 end relativePosition_diff_periodic_of_periodic
 
@@ -272,8 +285,55 @@ public theorem letterPosition_diff_periodic_iff_deleteFirst_periodic {w : ℕ �
   · rintro ⟨q, hq, h⟩
     refine ⟨letterCount v false q, letterCount_pos h hq hv, fun n hn => ?_⟩
     simp (disch := omega) only [hgap]
-    rw [Nat.add_right_comm n (letterCount v false q) 1,
-      letterPosition_add_count h hv (by omega : 1 ≤ n + 1),
-      letterPosition_add_count h hv hn, Nat.add_sub_add_right]
+    exact letterPosition_diff_period h hv n hn
+
+open relativePosition_diff_periodic_of_periodic in
+/-- **Periodicity of a word and of the gaps between occurrences of its letters.** Let
+$w = w_0 w_1 w_2 \cdots$ be an infinite binary word over $\{a, b\}$ that starts with $a$ and in
+which both letters occur infinitely often. Let $p_\alpha(n)$ be the position (counted from $0$)
+of the $n$-th occurrence of the letter $\alpha$ in $w$, and $\Delta p_\alpha(n) =
+p_\alpha(n+1) - p_\alpha(n)$. Call a sequence $s$ periodic if there is $q > 0$ with
+$s(n + q) = s(n)$ for all $n \ge 1$. The following are equivalent: $w$ is periodic, that is,
+$w_{i+q} = w_i$ for some $q > 0$ and all $i \ge 0$; $\Delta p_a$ is periodic; $\Delta p_a$ and
+$\Delta p_b$ are both periodic. Moreover, if $w = u^\omega$ for a nonempty finite word $u$ with
+$k$ letters $a$ and $j$ letters $b$, then $\Delta p_a(n + k) = \Delta p_a(n)$ and
+$\Delta p_b(n + j) = \Delta p_b(n)$ for all $n \ge 1$.
+
+Source: Michael Coons, Christopher Ramsey and Nicolae Strungaru, *Relative Position in
+Binary Substitutions*, Journal of Integer Sequences 28 (2025), Article 25.1.5, Lemma 16
+(`jis-2025-25.1.5-lem-16`). -/
+public theorem periodic_iff_letterPosition_diff_periodic {w : ℕ → Bool}
+    (hw : BothLettersInfinite w) (h₀ : w 0 = true) :
+    let dpa := fun n => letterPosition w true (n + 1) - letterPosition w true n
+    let dpb := fun n => letterPosition w false (n + 1) - letterPosition w false n
+    let Per := fun f : ℕ → ℕ => ∃ q, 0 < q ∧ ∀ n, 1 ≤ n → f (n + q) = f n
+    ((∃ q, 0 < q ∧ ∀ i, w (i + q) = w i) ↔ Per dpa) ∧ (Per dpa ↔ Per dpa ∧ Per dpb) ∧
+      ∀ u : List Bool, 0 < u.length → (∀ i, w i = u.getD (i % u.length) false) →
+        (∀ n, 1 ≤ n → dpa (n + u.count true) = dpa n) ∧
+          ∀ n, 1 ≤ n → dpb (n + u.count false) = dpb n := by
+  dsimp only
+  have hInf := bothLettersInfinite_iff.mp hw
+  have forward (α : Bool) (h : ∃ q, 0 < q ∧ ∀ i, w (i + q) = w i) :
+      ∃ q, 0 < q ∧ ∀ n, 1 ≤ n →
+        letterPosition w α (n + q + 1) - letterPosition w α (n + q) =
+          letterPosition w α (n + 1) - letterPosition w α n := by
+    obtain ⟨q, hq, hper⟩ := h
+    exact ⟨_, letterCount_pos hper hq (hInf α), letterPosition_diff_period hper (hInf α)⟩
+  have backward (h : ∃ q, 0 < q ∧ ∀ n, 1 ≤ n →
+      letterPosition w true (n + q + 1) - letterPosition w true (n + q) =
+        letterPosition w true (n + 1) - letterPosition w true n) :
+      ∃ q, 0 < q ∧ ∀ i, w (i + q) = w i := by
+    obtain ⟨q, hq, hgap⟩ := h
+    exact exists_pos_periodic_of_letterPosition_diff_periodic hq (hInf true) h₀ hgap
+  refine ⟨⟨forward true, backward⟩, ⟨fun h => ⟨h, forward false (backward h)⟩, And.left⟩, ?_⟩
+  · intro u _ hu
+    have hper : Function.Periodic w u.length := by
+      intro i
+      rw [hu (i + u.length), Nat.add_mod_right, ← hu i]
+    have hc (α : Bool) : letterCount w α u.length = u.count α :=
+      letterCount_eq_count_of_prefix w α u fun i hi => by
+        simpa only [Nat.mod_eq_of_lt hi] using hu i
+    exact ⟨hc true ▸ letterPosition_diff_period hper (hInf true),
+      hc false ▸ letterPosition_diff_period hper (hInf false)⟩
 
 end MetaMathlibExt
