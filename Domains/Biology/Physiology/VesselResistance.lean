@@ -18,12 +18,11 @@ import Mathlib.Tactic.Ring
 A blood vessel is modelled as a uniform horizontal circular tube `t : Tube` of length `L > 0` and
 radius `r > 0` carrying a fluid of viscosity `μ > 0` in laminar Poiseuille flow
 (`FluidDynamics.Hydraulics.PoiseuilleSeries.Tube`). Its inlet-minus-outlet pressure drop at the
-signed volumetric flow `Q` is `Tube.drop t Q`, and Poiseuille's law `Δp = 8 μ L Q / (π r⁴)`
-relating the two is the one-tube case of
-`FluidDynamics.Hydraulics.PoiseuilleSeries.poiseuille_series_pump_power`. So the resistance
-`R = Δp / Q`, for `Q ≠ 0`, is `Tube.resistance t = 8 μ L / (π r⁴)`. With `μ` and `L` fixed it
-scales as the inverse fourth power of the radius, and at a fixed pressure drop the flow scales as
-its fourth power.
+signed volumetric flow `Q` is `Δp = Tube.drop t Q`, which obeys Poiseuille's law
+`Δp = 8 μ L Q / (π r⁴)` (`FluidDynamics.Hydraulics.PoiseuilleSeries.Tube.drop_eq`). So the
+resistance `R = Δp / Q`, for `Q ≠ 0`, is `Tube.resistance t = 8 μ L / (π r⁴)`. With `μ` and `L`
+fixed it scales as the inverse fourth power of the radius, and at a fixed pressure drop the flow
+scales as its fourth power.
 
 ## Main results
 
@@ -41,11 +40,6 @@ namespace Domains.Biology.Physiology.VesselResistance
 
 open FluidDynamics.Hydraulics.PoiseuilleSeries
 
--- Poiseuille's law for one tube: the series law for the chain made of that tube alone.
-private lemma drop_eq_mul_resistance (t : Tube) (Q : ℝ) : t.drop Q = Q * t.resistance := by
-  simpa [seriesDrop, junctionPressure, Fin.partialSum] using
-    (poiseuille_series_pump_power ![t] 0 Q).1
-
 -- The same viscosity and length with the radius scaled by `k` divide the resistance by `k⁴`.
 private lemma resistance_mul_pow (t t' : Tube) {k : ℝ} (hk : 0 < k)
     (hμ : t'.viscosity = t.viscosity) (hL : t'.length = t.length)
@@ -57,8 +51,7 @@ private lemma resistance_mul_pow (t t' : Tube) {k : ℝ} (hk : 0 < k)
 Model a blood vessel as a uniform horizontal circular tube `t : Tube` of length `L > 0` and
 radius `r > 0` carrying a fluid of viscosity `μ > 0` in laminar Poiseuille flow. Its
 inlet-minus-outlet pressure drop at the signed volumetric flow `Q` is `Δp = Tube.drop t Q`, which
-Poiseuille's law relates to `Q` (`poiseuille_series_pump_power`, for the chain made of `t` alone).
-Then:
+obeys Poiseuille's law `Δp = 8 μ L Q / (π r⁴)`. Then:
 
 1. for every `Q ≠ 0` the resistance `R(r) = Δp / Q` is `Tube.resistance t`, which is
    `8 μ L / (π r⁴)`;
@@ -95,10 +88,9 @@ public theorem poiseuille_resistance_scaling (t : Tube) :
     field_simp [(pow_pos hk 4).ne']
   refine ⟨⟨fun Q hQ => ?_, rfl⟩, fun k hk t' hμ hL hr => ⟨scale k hk t' hμ hL hr, fun Q Q' => ?_⟩,
     fun t' hμ hL hr => ?_, fun t' hμ hL hr => ?_⟩
-  · rw [drop_eq_mul_resistance, mul_div_cancel_left₀ _ hQ]
-  · rw [drop_eq_mul_resistance, drop_eq_mul_resistance, ← resistance_mul_pow t t' hk hμ hL hr,
-      show Q * (t'.resistance * k ^ 4) = k ^ 4 * Q * t'.resistance by ring,
-      mul_left_inj' t'.resistance_pos.ne']
+  · rw [Tube.drop_eq, mul_div_cancel_right₀ _ hQ]
+  · rw [Tube.drop_eq, Tube.drop_eq, ← resistance_mul_pow t t' hk hμ hL hr, mul_assoc,
+      mul_right_inj' t'.resistance_pos.ne']
   · rw [scale (1 / 2) (by norm_num) t' hμ hL (by rw [hr]; ring)]
     norm_num
   · rw [scale 2 (by norm_num) t' hμ hL hr]
