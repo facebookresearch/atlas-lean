@@ -6,12 +6,14 @@ For scheduling jobs on $n$ unrelated machines with private processing-time vecto
 
 Minimizing total work maximizes the negated total cost, so second-price payments per job are Clarke pivots. Total minimum work is at most the total work of an optimal schedule, which is at most $n$ times the optimal makespan.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [MinWork allocation](truthful-scheduling-on-unrelated-machines/min-work.md)
 - [Is Truthful](truthful-scheduling-on-unrelated-machines/is-truthful.md)
 
-## Proof depends on
+Proof prerequisites:
 
 - [Vickrey–Clarke–Groves theorem](../vickrey-clarke-groves-mechanisms/is-incentive-compatible-groves.md)
 
