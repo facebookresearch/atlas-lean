@@ -25,20 +25,16 @@ process that an ordinary renewal process looks like when it is observed from a t
 start: when `μ` is not arithmetic, the residual life at time `t`, the time from `t` to the next
 renewal, converges in law to the equilibrium residual law as `t → ∞` (Gallager 2011, §4.8.3).
 Its renewal function is `t / m` (Gallager 2011, §4.8.3): the expected number of arrivals in
-`[0, t]` is exactly `t / m` at every time `t ≥ 0`, and not only asymptotically as in the
-elementary renewal theorem (`lintegral_count_of_hasLaw_equilibriumResidualMeasure`).
-
-Keeping each point of a counting process with probability `p`, independently of the number of
-points, keeps the fraction `p` of its expected number of points
-(`PoissonProcess.lintegral_thinning`).
+`[0, t]` is exactly `t / m` at every time `t ≥ 0`
+(`PoissonProcess.lintegral_count_of_hasLaw_equilibriumResidualMeasure`), whereas for a delayed
+renewal process whose later interarrival times have mean `m` the elementary delayed renewal
+theorem gives `E[N t] / t → 1 / m` as `t → ∞` (Gallager 2011, Theorem 4.8.2).
 
 ## Main results
 
-* `ProbabilityTheory.lintegral_count_of_hasLaw_equilibriumResidualMeasure`: for the equilibrium
-  renewal process, `E[N t] = t / m`, where `N = PoissonProcess.count T` counts the arrivals in
-  `[0, t]`.
-* `ProbabilityTheory.PoissonProcess.lintegral_thinning`: the expected number of points of the
-  thinning `PoissonProcess.thinning N B t` is `p E[N t]`.
+* `ProbabilityTheory.PoissonProcess.lintegral_count_of_hasLaw_equilibriumResidualMeasure`: for the
+  equilibrium renewal process, `E[N t] = t / m`, where `N = PoissonProcess.count T` counts the
+  arrivals in `[0, t]`.
 
 ## Implementation notes
 
@@ -53,8 +49,8 @@ hence `m E[N t] = t`. Expectations are lower Lebesgue integrals in `ℝ≥0∞`,
 ## References
 
 * R. G. Gallager, *Discrete Stochastic Processes*, course notes for MIT 6.262, MIT
-  OpenCourseWare (2011), ch. 4, §4.8 (delayed renewal processes), §4.8.3 (the equilibrium
-  process).
+  OpenCourseWare (2011), ch. 4, §4.8 (delayed renewal processes): Theorem 4.8.2 and §4.8.3 (the
+  equilibrium process).
 -/
 
 @[expose] public section
@@ -251,7 +247,7 @@ density `μ (t, ∞) / m` on `[0, ∞)`), let `T (n + 1)` have the law `μ` for 
 `T n` be independent. Then for every `t ≥ 0` the expected number of arrivals in `[0, t]`, of the
 counting process with first arrival `T 0` and later interarrival times `T 1, T 2, …`, is
 `t / m`. -/
-theorem lintegral_count_of_hasLaw_equilibriumResidualMeasure {μ : Measure ℝ}
+theorem PoissonProcess.lintegral_count_of_hasLaw_equilibriumResidualMeasure {μ : Measure ℝ}
     (hμ : μ (Iio 0) = 0) (hm₀ : 0 < ∫⁻ x, ENNReal.ofReal x ∂μ)
     (hm₁ : ∫⁻ x, ENNReal.ofReal x ∂μ < ∞) {T : ℕ → Ω → ℝ}
     (h0 : HasLaw (T 0) (equilibriumResidualMeasure μ) P) (hT : ∀ n, HasLaw (T (n + 1)) μ P)
@@ -353,49 +349,5 @@ theorem lintegral_count_of_hasLaw_equilibriumResidualMeasure {μ : Measure ℝ}
       tsum_measure_window hRm (fun ω ↦ by simp [hR]) hmono htend hy.1]
     simp
   rw [← hmain, mul_comm, ENNReal.mul_div_cancel_right hm₀.ne' hm₁.ne]
-
-/-- **Expected number of points of a thinning.** Let `N` be a counting process and `B` marks, with
-`N t` and every `B i` almost everywhere measurable, such that every `B i` is `true` with
-probability `p` and is independent of `N t`. The thinning `PoissonProcess.thinning N B t`, which
-keeps the `i`-th point of `N` in `[0, t]` iff `B i`, has expectation `p E[N t]`. -/
-theorem PoissonProcess.lintegral_thinning {N : ℝ≥0 → Ω → ℕ} {B : ℕ → Ω → Bool} {p : ℝ≥0∞}
-    {t : ℝ≥0} (hN : AEMeasurable (N t) P) (hB : ∀ i, AEMeasurable (B i) P)
-    (hp : ∀ i, P {ω | B i ω = true} = p) (hind : ∀ i, IndepFun (N t) (B i) P) :
-    ∫⁻ ω, (PoissonProcess.thinning N B t ω : ℝ≥0∞) ∂P = p * ∫⁻ ω, (N t ω : ℝ≥0∞) ∂P := by
-  -- A natural number, and the number of marked indices below it, as series of indicators.
-  have hnat (n : ℕ) : (n : ℝ≥0∞) = ∑' i, if i < n then 1 else 0 := by
-    rw [tsum_eq_sum (s := Finset.range n) fun i hi ↦ by simpa using hi]
-    simp [Finset.sum_boole, Finset.filter_true_of_mem fun i hi ↦ Finset.mem_range.1 hi]
-  have hthin (ω : Ω) : (PoissonProcess.thinning N B t ω : ℝ≥0∞) =
-      ∑' i, if i < N t ω ∧ B i ω = true then 1 else 0 := by
-    rw [tsum_eq_sum (s := Finset.range (N t ω)) fun i hi ↦ by simp_all]
-    simp only [PoissonProcess.thinning, Finset.sum_boole, Nat.cast_inj]
-    congr 1
-    exact Finset.filter_congr fun i hi ↦ by simp [Finset.mem_range.1 hi]
-  have hnull₁ (i : ℕ) : NullMeasurableSet {ω | i < N t ω} P :=
-    nullMeasurableSet_lt aemeasurable_const hN
-  have hnull₂ (i : ℕ) : NullMeasurableSet {ω | i < N t ω ∧ B i ω = true} P :=
-    (hnull₁ i).inter ((hB i).nullMeasurable (measurableSet_singleton true))
-  have hset₁ (i : ℕ) : (fun ω ↦ if i < N t ω then (1 : ℝ≥0∞) else 0) =
-      {ω | i < N t ω}.indicator 1 := by
-    ext ω
-    simp [indicator]
-  have hset₂ (i : ℕ) : (fun ω ↦ if i < N t ω ∧ B i ω = true then (1 : ℝ≥0∞) else 0) =
-      {ω | i < N t ω ∧ B i ω = true}.indicator 1 := by
-    ext ω
-    simp [indicator]
-  simp_rw [hthin, hnat (N t _)]
-  rw [lintegral_tsum fun i ↦ by rw [hset₂]; exact aemeasurable_one.indicator₀ (hnull₂ i),
-    lintegral_tsum fun i ↦ by rw [hset₁]; exact aemeasurable_one.indicator₀ (hnull₁ i),
-    ← ENNReal.tsum_mul_left]
-  refine tsum_congr fun i ↦ ?_
-  rw [show (fun ω ↦ if i < N t ω ∧ B i ω = true then (1 : ℝ≥0∞) else 0) =
-      {ω | i < N t ω ∧ B i ω = true}.indicator 1 from hset₂ i, hset₁,
-    lintegral_indicator_one₀ (hnull₂ i), lintegral_indicator_one₀ (hnull₁ i)]
-  have := (hind i).measure_inter_preimage_eq_mul (Ioi i) {true} measurableSet_Ioi
-    (measurableSet_singleton true)
-  simp only [preimage, mem_Ioi, mem_singleton_iff] at this
-  rw [show {ω | i < N t ω ∧ B i ω = true} = {ω | i < N t ω} ∩ {ω | B i ω = true} from rfl,
-    this, hp, mul_comm]
 
 end ProbabilityTheory
