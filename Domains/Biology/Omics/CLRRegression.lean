@@ -37,9 +37,23 @@ open scoped BigOperators
 
 variable {ι κ : Type*} [Fintype ι] [Fintype κ]
 
-/-- For one sample satisfying the log-proportion observation and log-linear abundance equations,
-its CLR is the design row applied to the centered coefficients plus the centered combined error.
-This is a pointwise identity; neither error is assumed to have mean zero over samples.
+/-- For one sample, let $X_j,Y_j>0$ be the absolute and observed abundances of component $j$.
+Suppose that, for every component,
+
+$$
+\log(Y_j/\textstyle\sum_l Y_l)=\log(X_j/\textstyle\sum_l X_l)+e_j,\qquad
+\log X_j=z\cdot\theta_j+\delta_j.
+$$
+
+Let $m$ be the number of components and $\eta_j=\delta_j+e_j$. The bars denote arithmetic
+means over these components: $\bar\theta_k=m^{-1}\sum_j\theta_{jk}$ for each design column $k$,
+and $\bar\eta=m^{-1}\sum_j\eta_j$. Then for each component $i$,
+
+$$
+\operatorname{clr}(Y)_i=z\cdot(\theta_i-\bar\theta)+(\eta_i-\bar\eta).
+$$
+
+This is a pointwise identity; it requires no probability law or mean-zero error hypothesis.
 
 Source: Zhou et al., *LinDA* (2022), Methods, equations (2)–(4). -/
 theorem clr_eq_centered_regression (X Y : PosComposition ι) (z : κ → ℝ) (θ : ι → κ → ℝ)
@@ -67,11 +81,31 @@ theorem clr_eq_centered_regression (X Y : PosComposition ι) (z : κ → ℝ) (�
 variable {σ Ω : Type*} [Fintype σ] [DecidableEq σ] [DecidableEq κ]
   [MeasurableSpace Ω] {μ : Measure Ω} [IsProbabilityMeasure μ]
 
-/-- For a fixed design `Z` with invertible Gram matrix, the expected OLS coefficient of a
-component's observed CLR, minus its absolute-abundance coefficient, is the negative of the
-across-component mean coefficient. Here the two log-model equations hold almost surely, and
-the **centered combined error** is integrable with mean zero at each sample. In particular,
-no independence across components or samples is required for this first-moment conclusion.
+/-- Fix a real design matrix $Z$ with rows $z_s$ and invertible Gram matrix $Z^\top Z$.
+Let $\mu$ be a probability measure on outcomes $\omega$. For $\mu$-almost every outcome,
+suppose the positive absolute and observed abundances satisfy, for all samples $s$ and
+components $j$ (suppressing $\omega$),
+
+$$
+\log(Y_{sj}/\textstyle\sum_l Y_{sl})=\log(X_{sj}/\textstyle\sum_l X_{sl})+e_{sj},\qquad
+\log X_{sj}=z_s\cdot\theta_j+\delta_{sj}.
+$$
+
+Write $\eta_{sj}=\delta_{sj}+e_{sj}$. With $m$ components, the arithmetic means are
+$\bar\eta_s=m^{-1}\sum_j\eta_{sj}$ at each outcome and
+$\bar\theta_k=m^{-1}\sum_j\theta_{jk}$ for each design column $k$.
+Fix a component $i$. For every $s$, assume that $r_{si}=\eta_{si}-\bar\eta_s$ is
+$\mu$-integrable and $\mathbb E_\mu[r_{si}]=0$.
+
+Let $\hat\theta_{ik}$ be coefficient $k$ in the OLS fit of the response
+$s\mapsto\operatorname{clr}(Y_s)_i$ on $Z$. Then for every $k$ the signed bias is
+
+$$
+\mathbb E_\mu[\hat\theta_{ik}]-\theta_{ik}=-\bar\theta_k.
+$$
+
+Here $\mathbb E_\mu$ averages over random outcomes, not over components or design rows.
+No independence across components or samples is required.
 
 Source: Zhou et al., *LinDA* (2022), Methods, equations (2)–(5); the fixed-design OLS
 first-moment hypotheses are explicit here. -/
