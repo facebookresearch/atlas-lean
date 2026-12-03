@@ -13,7 +13,7 @@ public import MathlibExt.CategoryTheory.SheafModuleScalarRestriction
 /-! # The derived unit for integral period scalar restriction -/
 
 public noncomputable section
-namespace WantedExt.AlgebraicGeometry.RelativeHigherPeriodAssociation
+namespace MathlibExt.AlgebraicGeometry.RelativeHigherPeriodAssociation
 
 open _root_.CategoryTheory _root_.CategoryTheory.Limits _root_.Opposite
 open MathlibExt.AlgebraicGeometry MathlibExt.CategoryTheory
@@ -75,18 +75,17 @@ local instance : (NativeRestrictionCohomologyMaps.restrictX
 
 -- Retain the named geometric hypothesis of the original interface.
 set_option linter.unusedVariables false in
-/-- **Restriction of scalars to the inverse image of $\hat{\mathbb{Z}}_p$ is exact.** Let
-$f : X \to Y$ be a proper smooth morphism of smooth, locally Noetherian analytic spaces over the
-base realization $B$ of $K$ (`RelativeScope`), with the given period, base-change, point-projection,
-local-system and relative de Rham data of $f$, the given data `H` associating the integral local
-system $L$ on $X$ with a filtered vector bundle with connection (`BaseData`), and the standing
-technical hypotheses on the sheaf and module categories involved (such as the existence of
-sheafifications, enough injectives, the existence of adjoints and the exactness of module pullbacks
-along units to inverse-image rings). Then restriction of scalars from $\hat{\mathbb{Z}}_p$-modules
-on $X$ to modules over the inverse image $f^{-1}\hat{\mathbb{Z}}_p$ of $\hat{\mathbb{Z}}_p$ on $Y$,
-along the scalar map $f^{-1}\hat{\mathbb{Z}}_p \to \hat{\mathbb{Z}}_p$, is exact in the sense of
-`ExactCochainUnit`: for every bounded-below complex $C^\bullet$, the canonical map from its termwise
-restriction to its right derived restriction is an isomorphism. -/
+/-- Let `p` be prime and `f : X ⟶ Y` proper and smooth between locally Noetherian analytic spaces
+smooth over the base realization `B` of `K` (`RelativeScope`). Fix the point realizations, étale
+and pro-étale base-change functors, their ring square, and point projection `PS`. Assume
+commutative-ring sheafification on both pro-étale sites, continuity of the étale inclusions and
+base-change functors, and right adjointness of their pushforwards on ring sheaves. On the source
+pro-étale site assume additive sheafification inverting precisely the locally bijective maps,
+and enough injectives for modules over its integral coefficient sheaf.
+
+Restriction along the resulting scalar map $f^{-1}\hat{\mathbb{Z}}_p \to \hat{\mathbb{Z}}_p$
+is computed termwise: for every bounded-below complex of integral coefficient modules on `X`,
+the canonical map from termwise restriction to right-derived restriction is an isomorphism. -/
 public theorem integralRestrictionExact (h : RelativeScope p B X Y f) :
     ExactCochainUnit (NativeRestrictionCohomologyMaps.restrictX
       (baseZ (p := p) (K := K) (B := B) (X := X) (Y := Y) (f := f)
@@ -96,4 +95,4 @@ public theorem integralRestrictionExact (h : RelativeScope p B X Y f) :
         (PX := PX) (PY := PY) (E := E) (Q := Q) (N := N) (PS := PS))) := by
   exact SheafModuleScalarRestriction.exactCochainUnitRestrictScalars _
 
-end WantedExt.AlgebraicGeometry.RelativeHigherPeriodAssociation
+end MathlibExt.AlgebraicGeometry.RelativeHigherPeriodAssociation

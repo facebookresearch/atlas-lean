@@ -30,9 +30,10 @@ The exactness hypotheses (`PullbackSourceUnit`) and normalized derived adjunctio
 inverse-image ring, which are exact; they are requested by
 `RelativeIntegralPeriodComparisonWanted.inverseUnitPullbackExact` and
 `inverseUnitDerivedAdjunction`. No request here assumes the exactness of a `B_dR⁺` or structural
-period scalar extension. The exactness of restriction of scalars and of tensoring with the base
-forms (`ExactCochainUnit`) is requested by `RelativeGaussManinSourcesWanted.originalRestrictionExact`
-and `baseFormsTensorExact`, and by `integralRestrictionExact` below.
+period scalar extension. For the exactness of integral restriction of scalars, see
+`MathlibExt.AlgebraicGeometry.RelativeHigherPeriodAssociation.integralRestrictionExact`.
+`RelativeGaussManinSourcesWanted.originalRestrictionExact` and `baseFormsTensorExact` concern
+restriction for the original coefficients and tensoring with base forms, respectively.
 -/
 set_option backward.isDefEq.respectTransparency false
 set_option maxHeartbeats 3000000
@@ -58,6 +59,12 @@ open MathlibExt.AlgebraicGeometry.RelativePadicPeriodComparisons
 open MathlibExt.AlgebraicGeometry.RelativeGaussManinSources
 open MathlibExt.CategoryTheory.NativeScalarCompositionSources
 open MathlibExt.AlgebraicGeometry.RelativeHigherPeriodAssociation
+
+@[deprecated MathlibExt.AlgebraicGeometry.RelativeHigherPeriodAssociation.integralRestrictionExact
+  (since := "2026-12-03")]
+alias integralRestrictionExact :=
+  MathlibExt.AlgebraicGeometry.RelativeHigherPeriodAssociation.integralRestrictionExact
+
 variable (p : ℕ) [Fact p.Prime]
 
 variable (K : BaseField p) (B : BaseRealization p K) (X Y : Over B.analytic) (f : X ⟶ Y)

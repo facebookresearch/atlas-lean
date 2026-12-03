@@ -51,7 +51,11 @@ private theorem toSheaf_preservesFiniteColimits
     exact preservesColimitsOfShape_of_section L I U
       (asIso (PresheafOfModules.sheafificationAdjunction (𝟙 R.obj)).counit)
 
-/-- Restriction along a morphism of sheaves of rings preserves finite colimits. -/
+/-- Let `J` be a Grothendieck topology on a category `C`. Assume that `AddCommGrpCat.{1}`-valued
+presheaves have sheafification and that it inverts precisely the locally bijective maps
+(`J.WEqualsLocallyBijective AddCommGrpCat.{1}`). For a map `α : R ⟶ R'` of `RingCat.{1}`-valued
+sheaves on `J`, restriction from sheaves of `R'`-modules to sheaves of `R`-modules preserves
+finite colimits. -/
 theorem restriction_preservesFiniteColimits
     {C : Type*} [Category* C] {J : GrothendieckTopology C}
     [HasSheafify J AddCommGrpCat.{1}] [J.WEqualsLocallyBijective AddCommGrpCat.{1}]
@@ -72,8 +76,12 @@ attribute [local instance] HasDerivedCategory.standard
 variable {C : Type*} [Category* C] {J : GrothendieckTopology C}
   [HasSheafify J AddCommGrpCat.{1}] [J.WEqualsLocallyBijective AddCommGrpCat.{1}]
 
-/-- Restriction along a morphism of sheaves of rings has invertible bounded-below
-right-derived unit: it preserves the quasi-isomorphisms already before localization. -/
+/-- Let `α : R ⟶ R'` be a map of `RingCat.{1}`-valued sheaves for a Grothendieck topology `J`.
+Assume that `AddCommGrpCat.{1}`-valued presheaves have sheafification, that it inverts precisely
+the locally bijective maps (`J.WEqualsLocallyBijective AddCommGrpCat.{1}`), and that sheaves of
+`R'`-modules have enough injectives. For each bounded-below complex of sheaves of `R'`-modules,
+the canonical map from its termwise restriction along `α` to its right-derived restriction is an
+isomorphism in the bounded-below derived category of sheaves of `R`-modules. -/
 public theorem exactCochainUnitRestrictScalars {R R' : Sheaf J RingCat.{1}} (α : R ⟶ R')
     [EnoughInjectives (SheafOfModules.{1} R')] :
     ExactCochainUnit (SheafOfModules.restrictScalars.{1} α) := by
