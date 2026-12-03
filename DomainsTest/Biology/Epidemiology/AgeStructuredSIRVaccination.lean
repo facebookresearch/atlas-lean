@@ -19,7 +19,7 @@ vaccination age read off an age-targeted solution.
 
 namespace DomainsTest.Biology.Epidemiology.AgeStructuredSIRVaccination
 
-open MeasureTheory Set Filter
+open MeasureTheory Set Filter Topology
 open Domains.Biology.Epidemiology.McKendrickVonFoerster (IsSolution charIntegral)
 open Domains.Biology.Epidemiology.AgeStructuredSIRVaccination
 
@@ -48,10 +48,16 @@ example : TransmissionBounds 2 1 (fun _ _ => 1) := by
 example (T : ℝ) : RateBounds T 1 1 1 (fun _ _ => 0) := by
   refine ⟨by norm_num, by norm_num, by norm_num, ⟨fun _ _ => aestronglyMeasurable_const,
     Eventually.of_forall fun _ => continuousOn_const⟩, ⟨0, by simp, ?_⟩, by simp,
-    fun _ _ => ⟨integrableOn_zero, by simp⟩, fun _ _ => by simpa using tendsto_const_nhds⟩
+    fun _ _ => ⟨MemLp.zero, by simp⟩, fun _ _ => by simpa using tendsto_const_nhds⟩
   intro t _
   rw [eVariationOn_const]
   simp
+
+/-- The zero profile is an initial profile bounded by every `K`. -/
+example (K : ℝ) : IsInitialProfileBoundedBy K (fun _ => 0) := by
+  refine ⟨⟨fun _ _ => le_rfl, integrableOn_zero, boundedVariationOn_const _ _⟩, ?_, ?_⟩
+  · simp
+  · rw [eVariationOn_const]; exact bot_le
 
 /-- The zero profile is an initial profile, and the zero inflow an inflow. -/
 example (T : ℝ) : IsInitialProfile (fun _ => 0) ∧ IsInflow T (fun _ => 0) := by
@@ -130,9 +136,19 @@ example : (1 / 2 : ℝ) ∈ slab 2 ![(1 : ℝ)] 0 ∧ (1 : ℝ) ∉ slab 2 ![(1 
 
 /-! ### Solutions -/
 
-/-- The zero function is continuous in time with values in `L¹`. -/
-theorem isContinuousL1On_zero (s : Set ℝ) : IsContinuousL1On s (fun _ _ => 0) :=
-  ⟨fun _ _ => integrableOn_zero, fun _ _ => by simpa using tendsto_const_nhds⟩
+-- The zero density is in `L¹` at every time, and its `L¹` distances vanish.
+theorem memLp_zero_section (t : ℝ) :
+    MemLp ((fun _ _ => (0 : ℝ)) t) 1 (volume.restrict (Ici (0 : ℝ))) :=
+  MemLp.zero
+
+theorem tendsto_eLpNorm_zero (s : Set ℝ) (t : ℝ) :
+    Tendsto (fun t' => eLpNorm ((fun _ _ => (0 : ℝ)) t' - (fun _ _ => (0 : ℝ)) t) 1
+        (volume.restrict (Ici (0 : ℝ))) +
+      eLpNorm ((fun _ _ => (0 : ℝ)) t' - (fun _ _ => (0 : ℝ)) t) 1
+        (volume.restrict (Ici (0 : ℝ))) +
+      eLpNorm ((fun _ _ => (0 : ℝ)) t' - (fun _ _ => (0 : ℝ)) t) 1
+        (volume.restrict (Ici (0 : ℝ)))) (𝓝[s] t) (𝓝 0) := by
+  simpa using tendsto_const_nhds
 
 /-- With zero balance terms, zero data are solved by the zero density. -/
 theorem isSolution_zero (T : ℝ) (f : ℝ → ℝ → ℝ) (hf : ∀ t a, f t a = 0) (u₀ b : ℝ → ℝ)
@@ -148,7 +164,8 @@ density solves the age-targeted problem, for every choice of rates, vaccination 
 example (T : ℝ) (m : Rates) {N : ℕ} (ages : Fin N → ℝ) (η : Fin N → ℝ → ℝ) :
     IsAgeTargetedSolution T m (fun _ => 0) (fun _ => 0) (fun _ => 0) ages η (fun _ => 0)
       (fun _ => 0) (fun _ => 0) (fun _ _ => 0) (fun _ _ => 0) (fun _ _ => 0) := by
-  refine ⟨isContinuousL1On_zero _, isContinuousL1On_zero _, isContinuousL1On_zero _,
+  refine ⟨fun t _ => ⟨memLp_zero_section t, memLp_zero_section t, memLp_zero_section t⟩,
+    fun t _ => tendsto_eLpNorm_zero _ t,
     fun _ _ _ => 0, fun _ _ _ => 0, fun _ _ _ => 0, fun k => ⟨?_, ?_, ?_⟩,
     fun _ _ _ _ _ _ _ => ⟨rfl, rfl, rfl⟩⟩ <;>
   refine isSolution_zero _ _ (fun t a => by simp [sourceS, sourceI, sourceR]) _ _
@@ -162,7 +179,8 @@ example (T : ℝ) (m : Rates) {N : ℕ} (times : Fin N → ℝ) (ν : Fin N → 
     IsTimeTargetedSolution T m (fun _ => 0) (fun _ => 0) (fun _ => 0) times ν (fun _ => 0)
       (fun _ => 0) (fun _ => 0) (fun _ _ => 0) (fun _ _ => 0) (fun _ _ => 0) := by
   refine ⟨fun _ _ _ => 0, fun _ _ _ => 0, fun _ _ _ => 0,
-    fun _ => ⟨isContinuousL1On_zero _, isContinuousL1On_zero _, isContinuousL1On_zero _⟩,
+    fun _ t _ => ⟨memLp_zero_section t, memLp_zero_section t, memLp_zero_section t⟩,
+    fun _ t _ => tendsto_eLpNorm_zero _ t,
     fun k => ⟨?_, ?_, ?_⟩, fun _ _ _ _ _ _ _ => ⟨rfl, rfl, rfl⟩⟩ <;>
   refine isSolution_zero _ _ (fun t a => by simp [sourceS, sourceI, sourceR]) _ _
     (fun a => ?_) fun _ => rfl <;>
@@ -178,7 +196,7 @@ example (T : ℝ) (m : Rates) (Sb Ib Rb : ℝ → ℝ) {N : ℕ} (ages : Fin N �
     (j : Fin N) (t : ℝ) (ht : 0 < t) (hT : t ≤ T) :
     ∃ Sj Ij Rj : ℝ, S t (ages j) = (1 - η j t) * Sj ∧ I t (ages j) = Ij ∧
       R t (ages j) = Rj + η j t * Sj := by
-  obtain ⟨-, -, -, Ss, Is, Rs, hsol, hasm⟩ := h
+  obtain ⟨-, -, Ss, Is, Rs, hsol, hasm⟩ := h
   have hstart : stripStart ages j.succ = ages j := by simp [stripStart]
   obtain ⟨hS, hI, hR⟩ := hasm j.succ t (ages j) ht.le hT hstart.le fun j' hj' =>
     hages.1 (Fin.lt_def.2 (by simp only [Fin.val_succ] at hj'; omega))
