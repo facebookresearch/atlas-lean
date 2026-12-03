@@ -43,13 +43,13 @@ public import MathlibExt.Combinatorics.Enumerative.ArndtCompositions
 public import MathlibExt.Combinatorics.Enumerative.ArndtRestrictedPairs
 public import MathlibExt.Combinatorics.Enumerative.ArndtSmallPartCounts
 public import MathlibExt.Combinatorics.Enumerative.ArndtSumProd
+public import MathlibExt.Combinatorics.Enumerative.ArndtUnrestrictedGF
 public import MathlibExt.Combinatorics.Enumerative.ColoredArndt
 public import MathlibExt.Combinatorics.Enumerative.ColoredArndtFixedLength
 public import MathlibExt.Combinatorics.Enumerative.ColoredArndtFixedLengthGrowth
 public import MathlibExt.Combinatorics.Enumerative.ColoredArndtTotal
 public import MathlibExt.Combinatorics.Enumerative.NarayanaSequence
 public import MathlibExt.NumberTheory.PadovanSequence
-public import MathlibExt.Combinatorics.Enumerative.ArndtUnrestrictedGF
 
 open scoped MvPowerSeries.WithPiTopology
 

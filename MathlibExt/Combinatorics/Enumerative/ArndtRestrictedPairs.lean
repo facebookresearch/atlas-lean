@@ -200,24 +200,6 @@ private lemma count_one (hS : ¬ S 0) (n : ℕ) :
   | succ n => simp [arndtCompositionCount, Nat.antidiagonalTuple_one, Fin.forall_fin_one,
       filter_singleton, apply_ite Finset.card]
 
-/-- **Arndt compositions of length two as descending pairs.** For a set `S` of
-natural numbers, the number of length-two Arndt compositions of weight `n` is the number of
-pairs of allowed parts that strictly descend and sum to `n`. -/
-lemma arndtCompositionCount_two_eq_card_pairs (n : ℕ) :
-    arndtCompositionCount S n 2 =
-      (((range n) ×ˢ (range n)).filter fun ij =>
-        ij.2 < ij.1 ∧ S ij.1 ∧ S ij.2 ∧ ij.1 + ij.2 = n).card := by
-  have h := count_pair S n 0
-  rw [sum_eq_single (n, 0)] at h
-  · simpa only [count_zero, ite_true, mul_one] using h
-  · rintro ⟨s, t⟩ hp hne
-    have ht : t ≠ 0 := by
-      rintro rfl
-      simp only [mem_antidiagonal, add_zero] at hp
-      exact hne (by rw [hp])
-    simp [count_zero, ht]
-  · simp
-
 end RestrictedArndt
 
 /-- **Pair decomposition of the Arndt generating function.** Let $S$ be a set of positive
