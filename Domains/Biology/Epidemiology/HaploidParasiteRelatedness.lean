@@ -476,9 +476,9 @@ oocyst under a balanced pattern of its four products, all six equally likely):
 
 0. **Genome.** If `L ≠ 0`, `μ : PMF G` is a probability law on finitely many genome-wide
    outcomes `g : G`, and the outcome `f l g` at every locus `l : Fin L` has under `μ` the law of
-   the outcomes of `M` (every `F` has expectation `∑ g, μ g * F (f l g)` equal to its average over
-   the outcomes of `M`), then the expected fraction of the genome that `i` and `j` share IBD is
-   `M.ibd i j`, whatever the dependence between loci.
+   the outcomes of `M` (every `F` has expectation `∑ g, (μ g).toReal * F (f l g)` equal to its
+   average over the outcomes of `M`), then the expected fraction of the genome that `i` and `j`
+   share IBD is `M.ibd i j`, whatever the dependence between loci.
 1. **Parent–child.** If `y` is neither `x` nor `z` and `M.ibd x z = 0`, the progeny `y` of `x`
    and `z` has IBD probability `1/2` with each parent in `M.cross y x z`; if `y₁ ≠ y₂` and
    neither `x` nor `z` is `y₁` or `y₂`, and `M.ibd x z = 0`, each of the products `y₁`, `y₂` of
