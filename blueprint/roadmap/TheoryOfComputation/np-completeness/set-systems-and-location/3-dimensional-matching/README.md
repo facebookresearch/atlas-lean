@@ -22,3 +22,4 @@
 - [The 3-DIMENSIONAL MATCHING for pairwise consistent triples decision problem](three-dimensional-matching-pairwise-cons.md)
 - [Well-formed instances of 3-DIMENSIONAL MATCHING with at most three occurrences per element](well-formed-2-2.md)
 - [The 3-DIMENSIONAL MATCHING with at most three occurrences per element decision problem](three-dimensional-matching-three-occurre-3.md)
+- [3-DIMENSIONAL ASSIGNMENT](3-dimensional-assignment/README.md)
