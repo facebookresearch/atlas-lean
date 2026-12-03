@@ -16,9 +16,29 @@ $$
 
 *Why.* If $\Theta_1$ is empty, let $w^* = 0$; otherwise let $w^* = w^{\theta^*}$. In the second case, incentive compatibility of type $\theta^*$ against effort $0$ gives $a := \sum_i \Delta p^{\theta^*}_i w^*_i \ge \Delta c^{\theta^*}$, and $a \ge 0$ by assumption 3 because $w^*$ is nondecreasing. Put $\bar w = \alpha w^*$, where $\alpha = 0$ if $\Theta_1$ is empty or $\Delta c^{\theta^*} \le 0$, and $\alpha = \Delta c^{\theta^*} / a \in (0, 1]$ otherwise. Scaling by $\alpha \in [0,1]$ preserves limited liability and bilateral free disposal, $0 \le \bar w \le w^*$, and when $\Theta_1$ is nonempty $\sum_i \Delta p^{\theta^*}_i \bar w_i \ge \Delta c^{\theta^*}$.
 
-- *No working type stops working.* For $\theta \in \Theta_1$, $\theta \succeq \theta^*$, so assumptions 1 and 2 give $\sum_i \Delta p^\theta_i \bar w_i \ge \sum_i \Delta p^{\theta^*}_i \bar w_i \ge \Delta c^{\theta^*} \ge \Delta c^\theta$, hence $\bar e(\theta) = 1$.
-- *Each type pays no more at its old effort.* Incentive compatibility of type $\theta$ against the contract $w^*$ (offered to $\theta^*$, or the zero comparison when $\Theta_1$ is empty, using $w^\theta \ge 0$) at the same effort gives $\sum_i p^\theta_{e(\theta),i}\, w^\theta_i \ge \sum_i p^\theta_{e(\theta),i}\, w^*_i \ge \sum_i p^\theta_{e(\theta),i}\, \bar w_i$, so $u^\theta_{e(\theta)}(\bar w) \ge u^\theta_{e(\theta)}(w^\theta)$.
-- *A rise in effort does not hurt the principal.* For a type with $e(\theta) = 0$ and $\bar e(\theta) = 1$, $u^\theta_1(\bar w) - u^\theta_0(\bar w) = \sum_i \Delta p^\theta_i (x_i - \bar w_i) \ge 0$ by assumption 3, since $x - \bar w$ is nondecreasing.
+- *No working type stops working.* For $\theta \in \Theta_1$, $\theta \succeq \theta^*$, so assumptions 1 and 2 give
+
+    $$
+    \sum_i \Delta p^\theta_i \bar w_i \ge \sum_i \Delta p^{\theta^*}_i \bar w_i \ge \Delta c^{\theta^*} \ge \Delta c^\theta,
+    $$
+
+    hence $\bar e(\theta) = 1$.
+
+- *Each type pays no more at its old effort.* Incentive compatibility of type $\theta$ against the contract $w^*$ (offered to $\theta^*$, or the zero comparison when $\Theta_1$ is empty, using $w^\theta \ge 0$) at the same effort gives
+
+    $$
+    \sum_i p^\theta_{e(\theta),i}\, w^\theta_i \ge \sum_i p^\theta_{e(\theta),i}\, w^*_i \ge \sum_i p^\theta_{e(\theta),i}\, \bar w_i,
+    $$
+
+    so $u^\theta_{e(\theta)}(\bar w) \ge u^\theta_{e(\theta)}(w^\theta)$.
+
+- *A rise in effort does not hurt the principal.* For a type with $e(\theta) = 0$ and $\bar e(\theta) = 1$,
+
+    $$
+    u^\theta_1(\bar w) - u^\theta_0(\bar w) = \sum_i \Delta p^\theta_i (x_i - \bar w_i) \ge 0
+    $$
+
+    by assumption 3, since $x - \bar w$ is nondecreasing.
 
 Combining the three points gives the inequality for every type.
 
@@ -32,4 +52,10 @@ None: the argument above uses only the model and its own computations.
 
 ## Sources
 
-- D. Gottlieb and H. Moreira, "Simple contracts with adverse selection and moral hazard", *Theoretical Economics* 17(3) (2022), 1357–1401, <https://doi.org/10.3982/te2992>: Section 3, "Bilateral free disposal" (the ordering of incremental distributions, nonincreasing incremental costs, bilateral free disposal), Proposition 3 and its proof in Appendix A, case (i) with $\theta^* \in \Theta_1$, steps (a)–(c). The source describes incremental costs as nondecreasing in words; assumption 2 follows its displayed condition, $\theta_H \succeq \theta_L \Rightarrow \Delta c^{\theta_H} \le \Delta c^{\theta_L}$. Assumption 3, that high effort first-order stochastically dominates low effort for every type, is stated here explicitly; the argument uses it to compare the principal's profit for types whose effort rises, and to sign $a$. The source states Proposition 3 for a compact type space with a continuous weak order and asserts existence and essential uniqueness of an optimal mechanism offering a single contract; this page states only the type-by-type dominance for a mechanism whose working types have a least element, and does not cover the case where that infimum is not attained. Read in the published version (open access, CC BY-NC 4.0).
+- D. Gottlieb and H. Moreira, "Simple contracts with adverse selection and moral hazard", *Theoretical Economics* 17(3) (2022), 1357–1401, <https://doi.org/10.3982/te2992>: Section 3, "Bilateral free disposal" (the ordering of incremental distributions, nonincreasing incremental costs, bilateral free disposal), Proposition 3 and its proof in Appendix A, case (i) with $\theta^* \in \Theta_1$, steps (a)–(c). Assumption 2 follows the source's displayed condition,
+
+    $$
+    \theta_H \succeq \theta_L \Rightarrow \Delta c^{\theta_H} \le \Delta c^{\theta_L}.
+    $$
+
+    Assumption 3, that high effort first-order stochastically dominates low effort for every type, is stated here explicitly; the argument uses it to compare the principal's profit for types whose effort rises, and to sign $a$. This page states the type-by-type dominance for a mechanism whose working types have a least element. Read in the published version (open access, CC BY-NC 4.0).

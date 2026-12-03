@@ -8,7 +8,19 @@ An agent privately observes a state $\gamma$ with continuous distribution $F$ on
 4. there is a twice differentiable $\pi_f : \Gamma \to (0, \bar\pi)$ with $\pi_f' > 0$ and $\pi_f(\gamma) \in \arg\max_{\pi \in \Pi}\{\gamma\pi + b(\pi)\}$ for every $\gamma$ (the agent's *flexible* action);
 5. $w_\pi$, the derivative of $w$ in $\pi$, is continuous on $\Gamma \times (0, \bar\pi)$.
 
-An *allocation* is a pair $(\pi, t)$ of functions $\pi : \Gamma \to \Pi$, $t : \Gamma \to \mathbb{R}$. *Problem (P)* is to maximize $\int_\Gamma \bigl[w(\gamma, \pi(\gamma)) - t(\gamma)\bigr]\, dF(\gamma)$ subject to incentive compatibility, $\gamma \in \arg\max_{\tilde\gamma \in \Gamma}\{\gamma \pi(\tilde\gamma) + b(\pi(\tilde\gamma)) - t(\tilde\gamma)\}$ for all $\gamma$, and $t(\gamma) \ge 0$ for all $\gamma$. The problem *without money burning* adds the constraint $t \equiv 0$.
+An *allocation* is a pair $(\pi, t)$ of functions $\pi : \Gamma \to \Pi$, $t : \Gamma \to \mathbb{R}$. *Problem (P)* is to maximize
+
+$$
+\int_\Gamma \bigl[w(\gamma, \pi(\gamma)) - t(\gamma)\bigr]\, dF(\gamma)
+$$
+
+subject to incentive compatibility,
+
+$$
+\gamma \in \arg\max_{\tilde\gamma \in \Gamma}\{\gamma \pi(\tilde\gamma) + b(\pi(\tilde\gamma)) - t(\tilde\gamma)\}
+$$
+
+for all $\gamma$, and $t(\gamma) \ge 0$ for all $\gamma$. The problem *without money burning* adds the constraint $t \equiv 0$.
 
 For $a < b$ in $\Gamma$, the *interval allocation with bounds $a, b$* has $t \equiv 0$ and $\pi(\gamma) = \pi_f(a)$ on $[\underline\gamma, a]$, $\pi_f(\gamma)$ on $(a, b)$, and $\pi_f(b)$ on $[b, \bar\gamma]$: the agent chooses freely from the interval $[\pi_f(a), \pi_f(b)]$. It is a *cap* when $a = \underline\gamma$.
 

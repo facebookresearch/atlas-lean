@@ -1,6 +1,6 @@
 # Bayes correlated equilibrium
 
-A Bayes correlated equilibrium of a finite game of incomplete information, given by a basic game and an information structure, is a decision rule mapping each signal profile and state to a distribution over action profiles that is obedient: no player, knowing her own signal and her recommended action, gains by switching to another action.
+A Bayes correlated equilibrium of a finite game of incomplete information, given by a basic game (finitely many players with finite action sets, finitely many payoff states and a common prior of full support on them) and an information structure (finite signal sets and a signal distribution for each state), is a decision rule mapping each signal profile and state to a distribution over action profiles that is obedient: no player, knowing her own signal and her recommended action, gains by switching to another action.
 
 ## Idea
 

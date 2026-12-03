@@ -26,7 +26,13 @@ $$
 p^\theta_{e,i} - p^\theta_{\tilde e,i} = \left[I(\tilde e, \theta) - I(e, \theta)\right] h(x_i) \quad \text{for all } e, \tilde e \in E,\ \theta \in \Theta,\ i .
 $$
 
-Write $h_i = h(x_i)$ and $H(w) = \sum_i h_i w_i$. Under MS, a switch from effort $\tilde e$ to $e$ under a fixed contract $w$ changes type $\theta$'s payoff by $-[I(e,\theta) - I(\tilde e,\theta)]\, H(w) + c^\theta_{\tilde e} - c^\theta_e$ and the principal's by $-[I(e,\theta) - I(\tilde e,\theta)] \sum_i h_i (x_i - w_i)$; both follow by substituting MS into $v$ and $u$.
+Write $h_i = h(x_i)$ and $H(w) = \sum_i h_i w_i$. Under MS, a switch from effort $\tilde e$ to $e$ under a fixed contract $w$ changes type $\theta$'s payoff by
+
+$$
+-[I(e,\theta) - I(\tilde e,\theta)]\, H(w) + c^\theta_{\tilde e} - c^\theta_e
+$$
+
+and the principal's by $-[I(e,\theta) - I(\tilde e,\theta)] \sum_i h_i (x_i - w_i)$; both follow by substituting MS into $v$ and $u$.
 
 ## Depends on
 

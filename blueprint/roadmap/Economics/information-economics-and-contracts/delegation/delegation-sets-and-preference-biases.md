@@ -16,7 +16,13 @@ $$
 S(\theta) = \bigl(1 - F(\theta)\bigr)\bigl[y_A(\theta) - \mathbb{E}[y_P(z) \mid z \ge \theta]\bigr] .
 $$
 
-The principal and the agent are *minimally aligned* if $T(\theta^*) > 0 > S(\theta^*)$ for some $\theta^* \in (0, 1)$, that is, $\mathbb{E}[y_P \mid z \le \theta^*] < y_A(\theta^*) < \mathbb{E}[y_P \mid z \ge \theta^*]$. *Threshold delegation* is optimal if an optimal delegation set is a single nondegenerate interval $[\underline y, \bar y]$ with $\underline y > \min y_A([0, 1])$ and $\bar y < \max y_A([0, 1])$.
+The principal and the agent are *minimally aligned* if $T(\theta^*) > 0 > S(\theta^*)$ for some $\theta^* \in (0, 1)$, that is,
+
+$$
+\mathbb{E}[y_P \mid z \le \theta^*] < y_A(\theta^*) < \mathbb{E}[y_P \mid z \ge \theta^*].
+$$
+
+*Threshold delegation* is optimal if an optimal delegation set is a single nondegenerate interval $[\underline y, \bar y]$ with $\underline y > \min y_A([0, 1])$ and $\bar y < \max y_A([0, 1])$.
 
 ## Depends on
 

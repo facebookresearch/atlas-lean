@@ -4,7 +4,19 @@ A principal hires an agent to work on a project that is good with common prior p
 
 At date zero the principal commits to a menu of contracts. A *contract* $C = (T, W_0, b, l)$ specifies a termination date $T$, an up-front transfer $W_0$, a transfer $b_t$ paid in period $t \le T$ if the project succeeds in period $t$, and a transfer $l_t$ paid in period $t \le T$ if it has not succeeded by period $t$; transfers may have either sign (no limited liability). An *optimal menu* $(C^H, C^L)$ with recommended effort plans maximizes the principal's expected payoff subject to the agent's effort incentive constraints, participation constraints (time-zero utility at least $0$) and self-selection constraints between the two contracts.
 
-With effort in every period up to $t - 1$ and no success, the belief that the project is good at the start of period $t$ is $\bar\beta^\theta_t = \beta_0 (1 - \lambda_\theta)^{t-1} / \bigl(\beta_0 (1 - \lambda_\theta)^{t-1} + 1 - \beta_0\bigr)$ for $t \ge 1$, and $\bar\beta^\theta_0 = \beta_0$; the *first-best stopping time* is $\bar t_\theta = \max\{t \ge 0 : \bar\beta^\theta_t \lambda_\theta \ge c\}$.
+With effort in every period up to $t - 1$ and no success, the belief that the project is good at the start of period $t$ is
+
+$$
+\bar\beta^\theta_t = \beta_0 (1 - \lambda_\theta)^{t-1} / \bigl(\beta_0 (1 - \lambda_\theta)^{t-1} + 1 - \beta_0\bigr)
+$$
+
+for $t \ge 1$, and $\bar\beta^\theta_0 = \beta_0$; the *first-best stopping time* is
+
+$$
+\bar t_\theta = \max\{t \ge 0 : \bar\beta^\theta_t \lambda_\theta \ge c\}.
+$$
+
+Throughout, experimentation is efficient for both types: $\beta_0 \lambda_\theta > c$ for $\theta \in \{L, H\}$, so that $\bar t_\theta \ge 1$.
 
 **Theorem.**
 
@@ -23,4 +35,4 @@ None: the source proof uses only the model and its own computations.
 
 ## Sources
 
-- M. Halac, N. Kartik and Q. Liu, "Optimal contracts for experimentation", *Review of Economic Studies* 83(3) (2016), 1040–1091, <https://doi.org/10.1093/restud/rdw013>: Section 2 (environment and contracts), Section 3.1 (first best, (3)–(4)), Theorem 1, Section 4 (the principal's program) and Theorem 2 with its proof in Appendix A. Read in the authors' accepted manuscript, identified by the repository's publisher statement as the pre-copyedited version accepted for publication.
+- M. Halac, N. Kartik and Q. Liu, "Optimal contracts for experimentation", *Review of Economic Studies* 83(3) (2016), 1040–1091, <https://doi.org/10.1093/restud/rdw013>: Section 2 (environment and contracts), Section 3.1 (first best, (3)–(4), and Assumption 1), Theorem 1, Section 4 (the principal's program) and Theorem 2 with its proof in Appendix A. Notation: this page writes $\bar t_\theta$ for the first-best stopping time of type $\theta$ and $t_\theta$ for a second-best stopping time; the source writes these as $t^\theta$ and $\bar t^\theta$. Read in the authors' accepted manuscript, identified by the repository's publisher statement as the pre-copyedited version accepted for publication.
