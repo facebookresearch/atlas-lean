@@ -33,9 +33,10 @@ are then compared by the uniqueness of Dirichlet coefficients
 Generic facts used on the way, stated outside the Oesterlé namespace:
 * `ArithmeticFunction.norm_ofPrimePowerValues_le_sqrt`,
   `ArithmeticFunction.LSeriesSummable_ofPrimePowerValues` and
-  `ArithmeticFunction.LSeries_ofPrimePowerValues_eulerProduct_hasProd`: the bound `|f(n)| ≤ √n`,
-  summability for `Re s > 3/2` and the Euler product of `f = ofPrimePowerValues a` when
-  `|a p k| ≤ √(p ^ k)`;
+  `ArithmeticFunction.LSeries_ofPrimePowerValues_eulerProduct_hasProd`: for
+  `f = ofPrimePowerValues a`, the bound `|f(n)| ≤ √n` and summability for `Re s > 3/2` when
+  `|a p k| ≤ √(p ^ k)` for every prime `p` and `k ≠ 0`, and the Euler product
+  `∏_p ∑_k a p k p^{-ks}` of `f` for `Re s > 3/2` when moreover `a p 0 = 1` at every prime;
 * `LSeries.convolution_apply_prime_pow` and `LSeries.mk_convolution_prime_pow`: the values of a
   Dirichlet convolution at the powers of a prime are the Cauchy product of the values of its
   factors.
@@ -146,11 +147,6 @@ end LSeries
 namespace MetaMathlibExt
 namespace OesterleFundamentalIdentity
 
--- `√(p ^ k) = √p ^ k`.
-private lemma sqrt_pow_eq (p : ℝ) (hp : 0 ≤ p) (k : ℕ) : √(p ^ k) = √p ^ k := by
-  rw [Real.sqrt_eq_iff_mul_self_eq (by positivity) (by positivity), ← mul_pow,
-    Real.mul_self_sqrt hp]
-
 -- The coefficients of `1 + aX`.
 private lemma coeff_one_add_C_mul_X (a : ℂ) (k : ℕ) :
     coeff k (1 + C a * X : PowerSeries ℂ) = if k = 0 then 1 else if k = 1 then a else 0 := by
@@ -173,8 +169,9 @@ noncomputable def linLocal (a : ℕ → ℂ) (q k : ℕ) : ℂ := coeff k (1 + C
 def geomLocal (a : ℕ → ℂ) (q k : ℕ) : ℂ := (-a q) ^ k
 
 -- The Dirichlet convolution of the four multiplicative functions with local data
--- `linLocal α`, `linLocal β`, `geomLocal α'` and `geomLocal β'`; its Dirichlet series is the
--- Euler product of Oesterlé's factors `eulerFactor α β α' β'`.
+-- `linLocal α`, `linLocal β`, `geomLocal α'` and `geomLocal β'`. Under (C2), its Dirichlet series
+-- converges absolutely for `Re s > 3/2` and is there the Euler product of Oesterlé's factors
+-- `eulerFactor α β α' β'` (`hasProd_eulerFactor_convolution`).
 noncomputable def eulerConvolution (α β α' β' : ℕ → ℂ) : ℕ → ℂ :=
   LSeries.convolution (LSeries.convolution (LSeries.convolution
     (ArithmeticFunction.ofPrimePowerValues (linLocal α))
@@ -201,7 +198,8 @@ private lemma norm_linLocal_le {a : ℕ → ℂ} (ha : ∀ q, q.Prime → ‖a q
 
 private lemma norm_geomLocal_le {a : ℕ → ℂ} (ha : ∀ q, q.Prime → ‖a q‖ ≤ √q) (q k : ℕ)
     (hq : q.Prime) : ‖geomLocal a q k‖ ≤ √((q : ℝ) ^ k) := by
-  rw [geomLocal, sqrt_pow_eq _ (Nat.cast_nonneg q), norm_pow, norm_neg]
+  rw [geomLocal, Real.sqrt_eq_rpow, (Real.rpow_pow_comm (Nat.cast_nonneg q) (1 / 2) k).symm,
+    ← Real.sqrt_eq_rpow, norm_pow, norm_neg]
   exact pow_le_pow_left₀ (norm_nonneg _) (ha q hq) k
 
 -- Under (C2), the Dirichlet series of `eulerConvolution α β α' β'` converges absolutely for
