@@ -10,7 +10,6 @@ module
 
 public import MathlibExt.NumberTheory.ModularForms.HeckeAdjointGamma0
 public import MathlibExt.NumberTheory.ModularForms.HeckeEigenform
-public import MathlibExt.NumberTheory.ModularForms.CuspFormConj
 import MathlibExt.NumberTheory.ModularForms.PeterssonPositive
 
 /-!
