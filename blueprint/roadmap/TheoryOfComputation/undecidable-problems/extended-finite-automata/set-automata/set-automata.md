@@ -10,14 +10,6 @@ $$
 
 A configuration $(s, v, z, \mathbb{S})$ consists of a state, the unread input $v$, the work-tape content $z \in \Gamma^*$ and a finite set $\mathbb{S} \subseteq \Gamma^*$. Reading $x \in \Sigma \cup \{\varepsilon, \lhd\}$, a transition $(s, x, (s', z'))$ appends $z'$ to the work tape; $(s, x, (s', \mathbf{in}))$ inserts $z$ into $\mathbb{S}$, $(s, x, (s', \mathbf{out}))$ removes $z$ from $\mathbb{S}$, and $(s, x, (s_+, \mathbf{test}, s_-))$ moves to $s_+$ if $z \in \mathbb{S}$ and to $s_-$ otherwise; each of these three query operations erases the work tape. A word $w$ is accepted if some run from $(s_0, w\lhd, \varepsilon, \emptyset)$ reads the whole input including the endmarker and ends in a state of $F$. The automaton is *deterministic* (a DSA) if $\delta$ is a partial function and an $\varepsilon$-move from a state excludes moves on input letters from it; in general it is *nondeterministic* (an NSA).
 
-## Depends on
-
-None.
-
-## Proof depends on
-
-None.
-
 ## Expansion
 
 This page states a definition. Deterministic set automata accept languages in P, and nondeterministic ones accept languages in NP, including NP-complete ones (Rubtsov and Vyalyi).
