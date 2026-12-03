@@ -19,15 +19,19 @@ import MathlibExt.Combinatorics.Additive.UnionTwoAPNotMSTDNotIsMSTDSetIntervalAP
 /-!
 # An interval and an overlapping progression whose denominators share a factor are not MSTD
 
-For natural numbers `n ≥ 3` and `m ≥ 2`, let `x = s₁ + p₁/q₁` and `d = s₂ + p₂/q₂` with
-`p₁, p₂ > 0`, `gcd(p₁, q₁) = gcd(p₂, q₂) = 1` and `gcd(q₁, q₂) > 1`, and suppose
-`x < n - 1 < d`. Then `I_n ∪ J(x, m, d)` is not an MSTD set.
+For natural numbers `n ≥ 3` and `m ≥ 2`, let `x = s₁ + p₁/q₁` and `d = s₂ + p₂/q₂`, reading
+fractions with denominator zero as zero. Suppose `p₁, p₂ > 0`, `gcd(p₁, q₁) = gcd(p₂, q₂) = 1`,
+`gcd(q₁, q₂) > 1`, and `x < n - 1 < d`. Then `A = I_n ∪ J(x, m, d)` has at least as
+many differences as sums.
 
-Sums split as `(A + I) ∪ (J + J)`; translating by `-(n - 1)` matches `A + I` with `A - I`.
-The differences `c - (x + id)` for `c ∈ {0, 1, 2}` and `-id` lie strictly below `A - I`
-and, outside the coincident cases `x = 0` and `x = 1`, outnumber `J + J`. The case `x = 1`
-uses the `c ∈ {0, 2}` families, and the case `x = 0` adds the difference `1 - d`, which
-avoids `A - I` since the shared factor forces the step to be non-integral.
+Write `I = I_n` and `J = J(x, m, d)`. Since `A + A = (A + I) ∪ (J + J)` and translating by
+`-(n - 1)` takes `A + I` to `A - I`, it suffices to find at least `|J + J|` differences
+outside `A - I`. In every case the proof uses `-i*d` for `1 ≤ i ≤ m`. If `x ∉ {0, 1}`, it
+also uses `-(x + i*d)` for `1 ≤ i ≤ m` and `1 - (x + i*d)` for `2 ≤ i ≤ m`.
+
+The starts `x = 0` and `x = 1` are possible only when `q₁ = 0`. Then `q₂ ≥ 2` and `d` is
+not an integer. For `x = 1` the proof uses shifts `0` and `2` instead of `0` and `1`. For
+`x = 0` it uses shifts `1` and `2`, both with `2 ≤ i ≤ m`, and the extra difference `1 - d`.
 
 ## References
 
