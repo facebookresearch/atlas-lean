@@ -342,14 +342,6 @@ private theorem thresholdAction_antitone (hu : uMin ≤ uMax) {lam μ : ℝ} (h 
   · exact hu
   · exact le_rfl
 
-private theorem thresholdAction_mem (hu : uMin ≤ uMax) (lam : ℝ) :
-    thresholdAction uMin uMax lam I ubar ∈ actionSet uMin uMax := by
-  refine mem_actionSet.2 fun k => ?_
-  simp only [thresholdAction]
-  split_ifs
-  · exact right_mem_Icc.2 hu
-  · exact left_mem_Icc.2 hu
-
 private theorem exists_thresholdAction_eq (lam : ℝ) :
     ∃ μ ∈ insert (-(∑ k, |ubar k / I k|) - 1) (Finset.univ.image fun k => ubar k / I k),
       thresholdAction uMin uMax lam I ubar = thresholdAction uMin uMax μ I ubar := by
