@@ -17,7 +17,7 @@ import Mathlib.Tactic.NormNum.RealSqrt
 
 namespace DomainsTest.Biology.Omics.CommunityTreeBalance
 
-open Domains.Biology.Omics MathlibExt.Biology.Omics.Normalization
+open Domains.Biology.Omics.CommunityTreeBalance MathlibExt.Biology.Omics.Normalization
 
 private def split : OrientedSplit (Fin 4) :=
   ⟨{0, 1}, {2}, by decide, by decide, by decide⟩
@@ -29,6 +29,17 @@ private def sample (u : ℝ) (hu : 0 < u) : PosComposition (Fin 4) :=
 example (u : ℝ) (hu : 0 < u) :
     split.balance (sample u hu) = Real.sqrt (2 / 3) * Real.log 2 := by
   norm_num [OrientedSplit.balance, split, sample, ← Real.sqrt_eq_rpow]
+
+-- The reversed split has the reciprocal ratio 2/4 rather than 4/2.
+example (u : ℝ) (hu : 0 < u) :
+    split.swap.balance (sample u hu) = -(Real.sqrt (2 / 3) * Real.log 2) := by
+  rw [← mul_neg, ← Real.log_inv]
+  norm_num [OrientedSplit.balance, OrientedSplit.swap, split, sample, ← Real.sqrt_eq_rpow]
+
+-- The scaling lemma takes the split, scale, positivity proof, then the composition.
+example (u : ℝ) (hu : 0 < u) :
+    split.balance ((sample u hu).smul 7 (by norm_num)) = split.balance (sample u hu) :=
+  split.balance_smul 7 (by norm_num) (sample u hu)
 
 /-- Smallest possible split: distinct singleton children with equal abundance have balance zero. -/
 public theorem equal_singletons :
