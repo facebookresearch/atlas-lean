@@ -37,7 +37,8 @@ namespace MetaMathlibExt.DegreeOnePrimes
 
 local notation "GQ" => AlgebraicClosure ℚ ≃ₐ[ℚ] AlgebraicClosure ℚ
 
--- In a field of characteristic `p`, the solutions of `y^p = y` are the elements of `ZMod p`.
+/-- In a field `F` of characteristic `p`, with `p` prime, every `y` with `y ^ p = y` lies in the
+image of `ZMod p → F`. -/
 theorem mem_range_castHom_of_pow_eq {p : ℕ} [hp : Fact p.Prime] {F : Type*} [Field F] [CharP F p]
     {y : F} (h : y ^ p = y) : y ∈ Set.range (ZMod.castHom (dvd_refl p) F) := by
   classical
@@ -62,7 +63,10 @@ theorem mem_range_castHom_of_pow_eq {p : ℕ} [hp : Fact p.Prime] {F : Type*} [F
   have := (Finset.card_le_card hR).trans ((Multiset.toFinset_card_le _).trans (card_roots' P))
   omega
 
--- A prime with an arithmetic Frobenius element fixing `τ(K)` has a place of degree one in `K`.
+/-- Let `K` be a field over `ℚ` with `τ : K →ₐ[ℚ] ℚ̄`, `p` a prime, `𝔭` a maximal ideal of `ℤ̄` (the
+integral closure of `ℤ` in `ℚ̄`) with `𝔭 ∩ ℤ = pℤ`, and `σ` an arithmetic Frobenius element at `𝔭`
+with `σ (τ x) = τ x` for every `x ∈ K`. Then there is a surjective ring homomorphism
+`𝓞 K → ℤ/pℤ`. -/
 theorem exists_surjective_of_frob {K : Type*} [Field K] [Algebra ℚ K]
     (τ : K →ₐ[ℚ] AlgebraicClosure ℚ) {p : ℕ} (hp : p.Prime)
     (𝔭 : Ideal (integralClosure ℤ (AlgebraicClosure ℚ))) (h𝔭 : 𝔭.IsMaximal)
@@ -109,18 +113,21 @@ theorem exists_surjective_of_frob {K : Type*} [Field K] [Algebra ℚ K]
   rw [map_natCast, ZMod.natCast_zmod_val]
 
 /-- **Infinitely many primes have a place of degree one in a number field**, assuming the
-Chebotarev density theorem (`ChebotarevDensity`): for a number field `K` there are infinitely many
-primes `p` with a surjection `𝓞 K → ℤ/pℤ`. The primes whose arithmetic Frobenius elements fix the
-normal closure of `K` in `ℚ̄` have Dirichlet density `1/[M : ℚ] > 0`, while a finite set of primes
-has density `0` because `∑_p p^{-s} → ∞` as `s → 1⁺`; for such a prime the Frobenius condition
-`τ(x)^p ≡ τ(x)` makes the residue map of `𝓞 K` land in `ℤ/pℤ`.
+Chebotarev density theorem in the form `UniformBoundModL.ChebotarevDensity`: for every
+`φ : Gal(ℚ̄/ℚ) →* G` with open kernel, every subset `C ⊆ G` stable under conjugation and every
+finite set `S` of natural numbers, `primeRatio (frobPrimes φ C S) s` tends to
+`|C ∩ φ(Gal(ℚ̄/ℚ))| / |φ(Gal(ℚ̄/ℚ))|` as `s → 1⁺`, where `frobPrimes φ C S` is the set of `p ∉ S`
+having an arithmetic Frobenius element `σ` at a maximal ideal of `ℤ̄` over `p` with `φ σ ∈ C`.
+Under this hypothesis, for every number field `K` there are infinitely many primes `p` with a
+surjective ring homomorphism `𝓞 K → ℤ/pℤ`, that is, with a place of `K` of degree one above `p`.
 
-This supplies the infinite set `L` of primes `ℓ` with a place `λ_ℓ` of degree one used in §8.2 and
-§8.5 of Deligne–Serre.
-
-Source: P. Deligne and J.-P. Serre, *Formes modulaires de poids 1*, Ann. Sci. École Norm. Sup. (4)
-7 (1974), 507–530, §8.2, p. 525 («Soit L l'ensemble des nombres premiers l qui se décomposent
-complètement dans K»), and §8.5, p. 525, by the Chebotarev density theorem. -/
+The proof is worked out here. Fix an embedding `τ : K → ℚ̄` and let `M` be the normal closure of
+`τ(K)` in `ℚ̄`. Applied to the quotient map onto `Gal(ℚ̄/ℚ)` modulo the fixing subgroup of `M` and
+to `C = {1}`, the hypothesis gives a positive limit for the primes with an arithmetic Frobenius
+element fixing `M`, while for a finite set of primes the ratio tends to `0` because
+`∑_p p^{-s} → ∞` as `s → 1⁺`; at such a prime the Frobenius condition `τ(x)^p ≡ τ(x)` makes the
+residue map of `𝓞 K` land in `ℤ/pℤ` (`exists_surjective_of_frob`). The theorem does not say
+that these primes split completely in `K`. -/
 theorem infinite_primes_surjective (hCheb : ChebotarevDensity) (K : Type*) [Field K]
     [NumberField K] :
     {p : ℕ | p.Prime ∧ ∃ r : 𝓞 K →+* ZMod p, Function.Surjective r}.Infinite := by
@@ -203,7 +210,9 @@ theorem infinite_primes_surjective (hCheb : ChebotarevDensity) (K : Type*) [Fiel
         _ = B := by simp [B]
   exact hpos.ne' (tendsto_nhds_unique hlim hzero)
 
--- A finite extension of `ℚ` in `ℂ` lies in one over which `X^n - 1` splits in the integers.
+/-- For a finite extension `K₀` of `ℚ` inside `ℂ` and `n > 0`, there is a finite extension `K` of
+`ℚ` inside `ℂ` with `K₀ ≤ K` such that `X^n - 1` is a product of linear factors `X - ζ` over
+`𝓞 K`. -/
 theorem exists_roots_of_unity (K₀ : IntermediateField ℚ ℂ) [FiniteDimensional ℚ K₀] {n : ℕ}
     (hn : 0 < n) : ∃ K : IntermediateField ℚ ℂ, FiniteDimensional ℚ K ∧ K₀ ≤ K ∧
       ∃ s : Multiset (𝓞 K), (X ^ n - 1 : (𝓞 K)[X]) = (s.map fun ζ ↦ X - C ζ).prod := by
