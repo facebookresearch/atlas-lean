@@ -20,7 +20,7 @@
     },
     {
       "path": "MathlibExt/AlgebraicGeometry/Sites/SmallEtaleDerivedSectionsVerticalTruncation.lean",
-      "published_sha256": "166e2452c60549da67477d8b06e4f768e772a3c5bbc0f9b0bd5a804d3c413bca",
+      "published_sha256": "a6e47aadf9bf3a707e24c2e02bd65d3f000e59a3f0ddd7c4fa09dd313a885a1e",
       "classification": "authored glue using native Mathlib APIs; Apache-adapted portions credited in retained file notices",
       "has_imported_legacy_origin_row": false
     },
