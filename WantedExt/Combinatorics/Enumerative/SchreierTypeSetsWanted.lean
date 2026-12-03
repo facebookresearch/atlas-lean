@@ -68,19 +68,6 @@ set_option autoImplicit false
 
 namespace MathlibExt.Combinatorics.Enumerative.SchreierTypeSetsWanted
 
-/-- **Number of sparse strong Schreier sets with maximum $n$.** For natural numbers $n$ and
-$\ell$, $|A_{n,\ell}|$ is the number of sets $A \subseteq \{1, \dots, n\}$ with $n \in A$ that
-are sparse and $\ell$-strong Schreier. -/
-def sparseStrongCount (n l : ℕ) : ℕ :=
-  ((Finset.Icc 1 n).powerset.filter (fun A => n ∈ A ∧
-    IsSparse A ∧ IsStrongSchreier l A)).card
-
-/-- **Partitions avoiding parts from 2 up to a bound.** For natural numbers $n$ and $\ell$,
-$|G_{n,\ell}|$ is the number of partitions of $n$ none of whose parts lies in
-$\{2, \dots, \ell\}$. -/
-def partitionNoSmallPartCount (n l : ℕ) : ℕ :=
-  (Nat.Partition.restricted n (fun x => ¬ (2 ≤ x ∧ x ≤ l))).card
-
 /-- **Partitions avoiding parts from 2 up to a bound and large even parts.** For natural numbers
 $n$ and $\ell$, $|H_{n,\ell}|$ is the number of partitions of $n$ none of whose parts lies in
 $\{2, \dots, \ell\}$ and none of whose parts is an even number greater than $2\ell$. -/
@@ -98,19 +85,6 @@ Sets, Partitions, and Compositions", Theorem 6. -/
 theorem_wanted sparseStrongCount_eq_sum (n l : ℕ) (hn : 1 ≤ n) :
     sparseStrongCount n l =
       ∑ i ∈ Finset.range n, partitionMinPartCount i (l + 1)
-
-/-- **Sparse strong Schreier sets and partitions avoiding small parts.** For all integers
-$n \ge 1$ and $\ell \ge 1$, the number of sparse $\ell$-strong Schreier sets
-$A \subseteq \{1, \dots, n\}$ with $n \in A$ equals the number of partitions of $n - 1$ with no
-part in $\{2, \dots, \ell\}$.
-
-The identity fails at $\ell = 0$; the paper's $\mathbb{N}$ is the positive integers.
-
-Source: Kevin Beanland and Hùng Việt Chu, "On Schreier-Type
-Sets, Partitions, and Compositions", Theorem 7. -/
-theorem_wanted sparseStrongCount_eq_noSmall (n l : ℕ) (hn : 1 ≤ n)
-    (hl : 1 ≤ l) :
-    sparseStrongCount n l = partitionNoSmallPartCount (n - 1) l
 
 /-- **Strongly sparse strong Schreier sets and partitions with restricted parts.** For all natural
 numbers $n \ge 1$ and $\ell \ge 1$, the number $|A^s_{n,\ell}|$ of strongly sparse $\ell$-strong
