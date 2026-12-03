@@ -16,6 +16,7 @@ public import Mathlib.GroupTheory.Perm.Cycle.Concrete
 public import Mathlib.GroupTheory.Perm.Sign
 public import Mathlib.GroupTheory.SpecificGroups.Dihedral
 public import Mathlib.Order.Filter.Extr
+public import Mathlib.Probability.Distributions.Poisson.Basic
 public import MathlibExt.Combinatorics.Digraph.DirectedCayley
 
 /-!
@@ -87,9 +88,9 @@ theorem wordProd_snoc {S : Finset G} {i : ℕ} (w : Fin i → S) (s : S) :
 
 /-- **Walk counts on a rearrangement group.** For a group `G` and a finite set `S` of generators
 (the rearrangement events), `walkCount S i g` is `α_i(g)`, the number of words
-`(s₁, …, sᵢ) ∈ Sⁱ` with `s₁ ⋯ sᵢ = g`: the walks of length `i` from the identity to `g` in the
-Cayley digraph of `(G, S)`, whose arcs are `x → x s` for `s ∈ S`, each given by the generators it
-applies.
+`(s₁, …, sᵢ) ∈ Sⁱ` with `s₁ ⋯ sᵢ = g`. Each word is the sequence of generators applied along the
+walk `e → s₁ → s₁ s₂ → ⋯ → s₁ ⋯ sᵢ` of length `i` in the Cayley digraph of `(G, S)`, whose arcs
+are `x → x s` for `s ∈ S`.
 
 Source: S. Serdoz, A. Egri-Nagy, J. Sumner, B. R. Holland, P. D. Jarvis, M. M. Tanaka and
 A. R. Francis, "Maximum likelihood estimates of pairwise rearrangement distances", Journal of
@@ -205,7 +206,8 @@ section Likelihood
 /-- **Likelihood of a rearrangement distance.** For `μ ≥ 0`, the expected number `λ = rT` of
 rearrangement events, `likelihood S g μ` is
 `L(μ | g) = ∑_{i ≥ 0} e^{-μ} μ^i / i! · α_i(g) / n^i`, with `n = |S|` and `α_i = walkCount S i`:
-the Poisson weight of `i` events times the share of the `n^i` words of length `i` that end at `g`.
+the Poisson weight of `i` events (`ProbabilityTheory.poissonMeasure`) times the share of the `n^i`
+words of length `i` that end at `g`.
 It is a `tsum`, which is `0` for a family that is not summable, and `α_i(g) / n^i` is read with
 `x / 0 = 0`.
 
@@ -216,17 +218,11 @@ Section 3, Eq. (2). -/
 def likelihood (S : Finset G) (g : G) (μ : ℝ≥0) : ℝ :=
   ∑' i : ℕ, exp (-(μ : ℝ)) * (μ : ℝ) ^ i / i ! * ((walkCount S i g : ℝ) / (S.card : ℝ) ^ i)
 
--- The Poisson weights sum to one.
-private theorem hasSum_poisson (μ : ℝ≥0) :
-    HasSum (fun i : ℕ => exp (-(μ : ℝ)) * (μ : ℝ) ^ i / i !) 1 := by
-  have h := (NormedSpace.expSeries_div_hasSum_exp (μ : ℝ)).mul_left (exp (-(μ : ℝ)))
-  rw [← Real.exp_eq_exp_ℝ, ← Real.exp_add, neg_add_cancel, Real.exp_zero] at h
-  simpa only [mul_div_assoc] using h
-
 -- A series of Poisson weights times weights in `[0, 1]`.
 private theorem summable_poisson_mul {p : ℕ → ℝ} (h0 : ∀ i, 0 ≤ p i) (h1 : ∀ i, p i ≤ 1)
     (μ : ℝ≥0) : Summable (fun i : ℕ => exp (-(μ : ℝ)) * (μ : ℝ) ^ i / i ! * p i) := by
-  refine (hasSum_poisson μ).summable.of_nonneg_of_le (fun i => by have := h0 i; positivity)
+  refine (ProbabilityTheory.hasSum_one_poissonMeasure μ).summable.of_nonneg_of_le
+    (fun i => by have := h0 i; positivity)
     fun i => ?_
   have : 0 ≤ exp (-(μ : ℝ)) * (μ : ℝ) ^ i / i ! := by positivity
   simpa using mul_le_mul_of_nonneg_left (h1 i) this
@@ -298,7 +294,7 @@ end Normalizer
 
 section Coset
 
-/-- **Likelihood of reaching a set of arrangements.** For `a : G`, `X ⊆ G` and `μ ≥ 0`,
+/-- **Likelihood of reaching a set of genome arrangements.** For `a : G`, `X ⊆ G` and `μ ≥ 0`,
 `setLikelihood S a X μ` is `∑_{i ≥ 0} e^{-μ} μ^i / i! · α_i(a, X) / n^i`, with `n = |S|`, where
 `α_i(a, X)` is the number of words `(s₁, …, sᵢ) ∈ Sⁱ` with `a s₁ ⋯ sᵢ ∈ X`: the walks of length `i`
 from `a` that end in `X`. For a genome taken as a coset `X = g D` and a representative `a` of the
