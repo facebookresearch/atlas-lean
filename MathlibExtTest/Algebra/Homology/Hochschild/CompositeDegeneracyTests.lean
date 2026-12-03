@@ -13,6 +13,8 @@ import Mathlib.Algebra.Module.ULift
 import Mathlib.Algebra.Group.Action.Opposite
 import Mathlib.LinearAlgebra.Multilinear.Basic
 import Mathlib.Algebra.BigOperators.Fin
+import Mathlib.Algebra.Polynomial.AlgebraMap
+import Mathlib.Data.Fin.VecNotation
 import Mathlib.Data.ZMod.Basic
 import Mathlib.Tactic.FinCases
 
@@ -23,12 +25,16 @@ For ZMod 6 and its coefficient module lifted to Type 1, the composite
 of the two zeroth simplex surjections sends the degree-zero coefficient
 two to the degree-two word with two units. Tensor multiplication detects
 the nonzero coefficient two in this actual simplex-map image.
+
+For integral polynomials, the general surjection formula sends the word X
+to (1,X) under σ₀ and to (X,1) under σ₁. Evaluating the first edge at zero
+and the second at one distinguishes their images.
 -/
 
 noncomputable section
 open CategoryTheory
 open ModuleCat.Algebra.Hochschild
-open scoped TensorProduct
+open scoped TensorProduct Simplicial
 namespace CompositeDegeneracyTests
 private abbrev R := ZMod 6
 private abbrev U := ULift.{1} R
@@ -87,3 +93,68 @@ example :
   rw [hv, map_zero] at bad
   exact (by decide : (2 : ZMod 6) ≠ 0) bad
 end CompositeDegeneracyTests
+
+namespace SurjectiveSimplexWordTests
+
+private abbrev A := Polynomial ℤ
+private abbrev word : Fin 1 → A := fun _ => Polynomial.X
+private abbrev x := (1 : A) ⊗ₜ[ℤ] PiTensorProduct.tprod ℤ word
+
+private def evaluation (a : ℤ) : A →ₗ[ℤ] ℤ := (Polynomial.aeval a).toLinearMap
+
+private def read : A ⊗[ℤ] TensorPower ℤ 2 A →ₗ[ℤ] ℤ :=
+  (TensorProduct.lid ℤ ℤ).toLinearMap.comp
+    (TensorProduct.map (evaluation 0)
+      (PiTensorProduct.lift
+        ((MultilinearMap.mkPiAlgebra ℤ (Fin 2) ℤ).compLinearMap ![evaluation 0, evaluation 1])))
+
+private lemma read_word (a : Fin 2 → A) :
+    read ((1 : A) ⊗ₜ[ℤ] PiTensorProduct.tprod ℤ a) =
+      Polynomial.aeval (0 : ℤ) (a 0) * Polynomial.aeval (1 : ℤ) (a 1) := by
+  simp [read, evaluation, LinearMap.comp_apply, TensorProduct.map_tmul,
+    PiTensorProduct.lift.tprod, TensorProduct.lid_tmul,
+    MultilinearMap.compLinearMap_apply, MultilinearMap.mkPiAlgebra_apply,
+    Fin.prod_univ_two]
+
+private lemma pullback_σ (i : Fin 2) :
+    SimplexCategory.pullbackEdges (SimplexCategory.σ i) word = Fin.insertNth i (1 : A) word := by
+  simpa only [Category.comp_id, SimplexCategory.pullbackEdges_id] using
+    SimplexCategory.pullbackEdges_σ_comp (𝟙 ⦋1⦌) i word
+
+private lemma pullback_zero :
+    SimplexCategory.pullbackEdges (SimplexCategory.σ (0 : Fin 2)) word = ![1, Polynomial.X] := by
+  rw [pullback_σ]
+  funext i
+  fin_cases i <;> rfl
+
+private lemma pullback_one :
+    SimplexCategory.pullbackEdges (SimplexCategory.σ (1 : Fin 2)) word = ![Polynomial.X, 1] := by
+  rw [pullback_σ]
+  funext i
+  fin_cases i <;> rfl
+
+private lemma image_σ (i : Fin 2) :
+    (simplexMap ℤ A A (SimplexCategory.σ i)).hom x =
+      (1 : A) ⊗ₜ[ℤ] PiTensorProduct.tprod ℤ
+        (SimplexCategory.pullbackEdges (SimplexCategory.σ i) word) := by
+  exact simplexMap_of_surjective_tprod ℤ A A (SimplexCategory.σ i)
+    (SimplexCategory.epi_iff_surjective.mp inferInstance) (1 : A) word
+
+example :
+    read ((simplexMap ℤ A A (SimplexCategory.σ (0 : Fin 2))).hom x) = 1 ∧
+      read ((simplexMap ℤ A A (SimplexCategory.σ (1 : Fin 2))).hom x) = 0 ∧
+      (simplexMap ℤ A A (SimplexCategory.σ (0 : Fin 2))).hom x ≠
+        (simplexMap ℤ A A (SimplexCategory.σ (1 : Fin 2))).hom x := by
+  have h0 : read ((simplexMap ℤ A A (SimplexCategory.σ (0 : Fin 2))).hom x) = 1 := by
+    rw [image_σ, pullback_zero, read_word]
+    simp
+  have h1 : read ((simplexMap ℤ A A (SimplexCategory.σ (1 : Fin 2))).hom x) = 0 := by
+    rw [image_σ, pullback_one, read_word]
+    simp
+  refine ⟨h0, h1, ?_⟩
+  intro h
+  have bad := congrArg read h
+  rw [h0, h1] at bad
+  exact one_ne_zero bad
+
+end SurjectiveSimplexWordTests
