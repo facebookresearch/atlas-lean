@@ -15,6 +15,13 @@ obtained by discarding that filtration.
 
 ## Depends on
 
+- [Complex Scheme](../../AlgebraicGeometry/not-yet-classified/analytic-realization/complex-scheme.md)
+- [Cochain complexes](../../CategoryTheory/homological-algebra/complexes-and-homology/cochain-complex.md)
+
 ## Sources
 
 - U. Bunke and G. Tamme, Regulators and cycle maps in higher-dimensional differential algebraic K-theory, Advances in Mathematics (2015), DOI 10.1016/j.aim.2015.08.004; arXiv:1209.6451 — [checked edition](https://arxiv.org/abs/1209.6451), §3.1, Definition 3.4, Definitions 3.8 and 3.10.
+
+## Expansion
+
+- Construct A_log on actual good compactifications, including logarithmic-growth cochains, its real/complex forms, Hodge filtration and decalaged weight filtration. Link the compactification/descent independence and then form the displayed cone. Ordinary algebraic Kahler de Rham cochains or a chosen filtered cohomology carrier do not supply this analytic logarithmic construction.
