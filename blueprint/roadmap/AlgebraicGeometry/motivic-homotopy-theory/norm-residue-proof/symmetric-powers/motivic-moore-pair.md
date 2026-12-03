@@ -16,4 +16,4 @@ by the transfer/forgetful adjunction.
 
 ## Sources
 
-- Voevodsky, “Motivic Eilenberg–MacLane spaces, ” Publications Mathématiques de l’IHÉS 112 (2010), 1–99 — [checked edition](https://www.numdam.org/item/PMIHES_2010__112__1_0.pdf), Definition 3.19 and Proposition 3.20.
+- Voevodsky, “Motivic Eilenberg–MacLane spaces,” Publications Mathématiques de l’IHÉS 112 (2010), 1–99 — [checked edition](https://www.numdam.org/item/PMIHES_2010__112__1_0.pdf), Definition 3.19 and Proposition 3.20.

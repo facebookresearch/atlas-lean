@@ -9,7 +9,7 @@ distinct from freeness over N.
 
 ## Construction
 
-Keep theexpectation/modular-invariance data; order-independence is a separate weaker
+Keep the expectation/modular-invariance data; order-independence is a separate weaker
 notion in the source.
 
 ## Depends on
@@ -19,5 +19,5 @@ notion in the source.
 
 ## Sources
 
-- Marius Junge and Quanhua Xu, Noncommutative Burkholder/Rosenthal inequalities II: applications, Israel Journal of Mathematics 167 (2008), 227–282 — [checked edition](https://arxiv.org/abs/0705.1952), §1, definition 1.1(I) and(III).
-- Uffe Haagerup, Marius Junge and Quanhua Xu, A reduction method for noncommutative Lp-spaces and applications, Transactions of the American Mathematical Society 362 (2010), 2125–2165 — [checked edition](https://arxiv.org/abs/0806.3635), BeforeTheorem 6.7.
+- Marius Junge and Quanhua Xu, Noncommutative Burkholder/Rosenthal inequalities II: applications, Israel Journal of Mathematics 167 (2008), 227–282 — [checked edition](https://arxiv.org/abs/0705.1952), §1, definition 1.1(I) and (III).
+- Uffe Haagerup, Marius Junge and Quanhua Xu, A reduction method for noncommutative Lp-spaces and applications, Transactions of the American Mathematical Society 362 (2010), 2125–2165 — [checked edition](https://arxiv.org/abs/0806.3635), Before Theorem 6.7.

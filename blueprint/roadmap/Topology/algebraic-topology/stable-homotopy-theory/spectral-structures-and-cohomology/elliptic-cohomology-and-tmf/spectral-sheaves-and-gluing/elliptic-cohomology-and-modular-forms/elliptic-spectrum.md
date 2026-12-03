@@ -8,7 +8,7 @@ these data.
 ## Depends on
 
 - [Weakly even periodic ring spectrum](weakly-even-periodic-spectrum.md)
-- [Generalized elliptic curves with irreducible geometric fibers](../../../../../../../AlgebraicGeometry/elliptic-curves/moduli-of-elliptic-curves/generalized-elliptic-curve-with-irreducible-fibers.md)
+- [Generalized elliptic curves with irreducible geometric fibers](../../../../../../../AlgebraicGeometry/algebraic-curves/moduli-of-elliptic-curves/generalized-elliptic-curve-with-irreducible-fibers.md)
 - [Formal group law of a complex orientation](../../../../../complex-oriented-cohomology/orientation-formal-group-law.md)
 
 ## Sources

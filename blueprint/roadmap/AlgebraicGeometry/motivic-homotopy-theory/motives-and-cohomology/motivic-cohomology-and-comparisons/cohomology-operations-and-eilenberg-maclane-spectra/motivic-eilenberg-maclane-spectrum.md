@@ -22,4 +22,4 @@ spectrum, with representability compared separately.
 
 ## Sources
 
-- Hoyois, “From algebraic cobordism to motivic cohomology, ” Journal für die reine und angewandte Mathematik 702 (2015), 173–226 — [checked edition](https://arxiv.org/abs/1210.7182v5), §4.1: HR = u_tr R_tr 1; §4.2: HA = u_tr c_tr A, equations (4.5)–(4.6).
+- Hoyois, “From algebraic cobordism to motivic cohomology,” Journal für die reine und angewandte Mathematik 702 (2015), 173–226 — [checked edition](https://arxiv.org/abs/1210.7182v5), §4.1: HR = u_tr R_tr 1; §4.2: HA = u_tr c_tr A, equations (4.5)–(4.6).
