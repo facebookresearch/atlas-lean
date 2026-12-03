@@ -22,8 +22,8 @@ public import Mathlib.RingTheory.IntegralClosure.IntegralRestrict
   theorem used here, as a hypothesis: every coset of an open normal subgroup of `Gal(ℚ̄/ℚ)` contains
   an arithmetic Frobenius element at a prime outside any given finite set.
 * `MetaMathlibExt.FrobeniusFillsImage.exists_isArithFrobAt_eq_of_chebotarev`: assuming it, every
-  element of the image of a representation of `Gal(ℚ̄/ℚ)` with open kernel, unramified outside a
-  finite set `S`, is the image of an arithmetic Frobenius element at a prime `p ∉ S`; so the
+  element of the image of a representation of `Gal(ℚ̄/ℚ)` with open kernel is the image of an
+  arithmetic Frobenius element at a prime outside a given finite set `S`; so the
   polynomials `det(1 - sT)` of the image have coefficients in any subfield containing those of the
   Frobenius elements.
 
@@ -55,27 +55,24 @@ def ChebotarevFrob : Prop :=
         𝔭.under ℤ = Ideal.span {(p : ℤ)} ∧ ∃ σ : GQ, IsArithFrobAt ℤ σ 𝔭 ∧ σ⁻¹ * g ∈ U
 
 /-- **Frobenius elements fill the image of a finite Galois representation.** Let
-`G = Gal(ℚ̄/ℚ)`, let `k` be a field and `φ : G → GL_n(k)` a representation that is continuous for
-the discrete topology on `k` (its kernel is open), hence with finite image, and unramified outside a
-finite set `S` of primes. Assume the Chebotarev density theorem in the form `ChebotarevFrob`. Then
-every element of `φ(G)` is a Frobenius element `F_{φ,p}` for some prime `p ∉ S`: `φ(σ)` for an
+`G = Gal(ℚ̄/ℚ)`, let `k` be a field, `φ : G → GL_n(k)` a representation that is continuous for
+the discrete topology on `k` (its kernel is open), hence with finite image, and `S` a finite set of
+natural numbers. Assume the Chebotarev density theorem in the form `ChebotarevFrob`. Then every
+element of `φ(G)` is a Frobenius element `F_{φ,p}` for some prime `p ∉ S`: `φ(σ)` for an
 arithmetic Frobenius element `σ` at a maximal ideal of `ℤ̄` over `p`. In particular, if the
 coefficients of `det(1 - F_{φ,p} T)` (`Matrix.charpolyRev`) lie in a subfield `k₀` of `k` for every
 prime `p ∉ S` and every such Frobenius element, then the coefficients of `det(1 - sT)` lie in `k₀`
 for every `s ∈ φ(G)`.
 
-Unramified at `p` and the arithmetic Frobenius elements are as in
-`ModularForm.exists_galoisRep_trace_det_frob_of_weight_one`: `φ` is trivial on the inertia group of
-every maximal ideal `𝔭` of `ℤ̄`, the integral closure of `ℤ` in `ℚ̄`, over `p`, and `σ` satisfies
-`IsArithFrobAt ℤ σ 𝔭`.
+The arithmetic Frobenius elements are as in
+`ModularForm.exists_galoisRep_trace_det_frob_of_weight_one`: `σ` satisfies `IsArithFrobAt ℤ σ 𝔭`
+for a maximal ideal `𝔭` of `ℤ̄`, the integral closure of `ℤ` in `ℚ̄`, over `p`. In the source `φ`
+is unramified outside `S`; the proof does not use this, so it is not a hypothesis here.
 
 Source: P. Deligne and J.-P. Serre, *Formes modulaires de poids 1*, Ann. Sci. École Norm. Sup. (4)
 7 (1974), 507–530, (6.12.1), p. 523. -/
 theorem exists_isArithFrobAt_eq_of_chebotarev (hCheb : ChebotarevFrob) {k : Type*} [Field k]
-    {n : ℕ} (φ : GQ →* GL (Fin n) k) (hφ : IsOpen (φ.ker : Set GQ)) (S : Finset ℕ)
-    (_hS : ∀ p : ℕ, p.Prime → p ∉ S →
-      ∀ 𝔭 : Ideal (integralClosure ℤ (AlgebraicClosure ℚ)), 𝔭.IsMaximal →
-        𝔭.under ℤ = Ideal.span {(p : ℤ)} → ∀ σ ∈ 𝔭.inertia GQ, φ σ = 1) :
+    {n : ℕ} (φ : GQ →* GL (Fin n) k) (hφ : IsOpen (φ.ker : Set GQ)) (S : Finset ℕ) :
     (∀ g : GQ, ∃ p : ℕ, p.Prime ∧ p ∉ S ∧
       ∃ 𝔭 : Ideal (integralClosure ℤ (AlgebraicClosure ℚ)), 𝔭.IsMaximal ∧
         𝔭.under ℤ = Ideal.span {(p : ℤ)} ∧ ∃ σ : GQ, IsArithFrobAt ℤ σ 𝔭 ∧ φ σ = φ g) ∧
