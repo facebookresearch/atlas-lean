@@ -519,6 +519,18 @@ example : (((ProdIdempotent.fComponentEmbeddingSndNatIso (R := ℤ) (S := ℤ)).
   decide
 
 
+private def firstComponentAmbientCoe :
+    Coe (ProdIdempotent.eComponentFunctor.obj M) M := by
+  change Coe E M
+  exact ⟨fun x => x.1⟩
+
+private def secondComponentAmbientCoe :
+    Coe (ProdIdempotent.fComponentFunctor.obj M) M := by
+  change Coe F M
+  exact ⟨fun x => x.1⟩
+
+attribute [local instance] firstComponentAmbientCoe secondComponentAmbientCoe
+
 /-! The component functors' additive instances act on the sum of the nonidentity
 coefficient map and the identity. The resulting coordinates are zero and one. -/
 
