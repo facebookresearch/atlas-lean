@@ -24,6 +24,7 @@ A constant Nat-indexed lifted integral system uses the native Nat DecidableEq
 at the module direct-limit interface. Its degree-one class of two is detected
 through the canonical degree-one exterior equivalence and the limit lift.
 A cross-universe projection has zero kernel in exterior degree zero.
+Two lifts of its unit give the same nonzero descended quotient word.
 Signed deletion is read in characteristic two, and balanced base change over
 the map from integers to ZMod 4 retains the nonzero coefficient two.
 Doubling an integral generator changes a balanced word from one to two;
@@ -110,6 +111,41 @@ example : w ∈ exteriorPower.kernelSlotWords projection 1 ∧ w ≠ 0 := by
     rw [exteriorPower.oneEquiv_ιMulti, map_zero] at bad
     have bad' := congrArg (fun x : V => x 1) bad
     exact (by decide : (1 : ℤ) ≠ 0) bad'
+
+private abbrev v0 : Fin 1 → V := fun _ => ![1, 0]
+private abbrev v1 : Fin 1 → V := fun _ => ![1, 1]
+private abbrev survivingWord : (⋀[ℤ]^1 V) ⧸ exteriorPower.kernelSlotWords projection 1 :=
+  exteriorPower.descendedKernelWord projection projection_surjective 1
+    (fun _ : Fin 1 => (ULift.up 1 : U))
+
+private def quotientRead :
+    ((⋀[ℤ]^1 V) ⧸ exteriorPower.kernelSlotWords projection 1) →ₗ[ℤ] (⋀[ℤ]^1 U) :=
+  (exteriorPower.kernelSlotWords projection 1).liftQ (exteriorPower.map 1 projection)
+    (exteriorPower.ker_exteriorPower_map projection projection_surjective 1).ge
+
+example :
+    survivingWord = (exteriorPower.kernelSlotWords projection 1).mkQ
+        (exteriorPower.ιMulti ℤ 1 v0) ∧
+      survivingWord = (exteriorPower.kernelSlotWords projection 1).mkQ
+        (exteriorPower.ιMulti ℤ 1 v1) ∧ survivingWord ≠ 0 := by
+  have h0 := exteriorPower.descendedKernelWord_comp projection projection_surjective 1 v0
+  change survivingWord = (exteriorPower.kernelSlotWords projection 1).mkQ
+    (exteriorPower.ιMulti ℤ 1 v0) at h0
+  have h1 := exteriorPower.descendedKernelWord_comp projection projection_surjective 1 v1
+  change survivingWord = (exteriorPower.kernelSlotWords projection 1).mkQ
+    (exteriorPower.ιMulti ℤ 1 v1) at h1
+  have hread : quotientRead survivingWord =
+      exteriorPower.ιMulti ℤ 1 (fun _ : Fin 1 => (ULift.up 1 : U)) := by
+    rw [h0]
+    change exteriorPower.map 1 projection (exteriorPower.ιMulti ℤ 1 v0) = _
+    rw [exteriorPower.map_apply_ιMulti]
+    rfl
+  refine ⟨h0, h1, ?_⟩
+  intro h
+  have bad := congrArg (fun z => exteriorPower.oneEquiv ℤ U (quotientRead z)) h
+  have bad' : (ULift.up 1 : U) = 0 := by
+    simpa only [hread, exteriorPower.oneEquiv_ιMulti, map_zero] using bad
+  exact (by decide : (1 : ℤ) ≠ 0) (congrArg ULift.down bad')
 end ExteriorKernelTests
 
 namespace ExteriorDeletionTests
