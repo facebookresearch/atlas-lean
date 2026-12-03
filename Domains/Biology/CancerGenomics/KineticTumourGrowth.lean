@@ -84,6 +84,8 @@ stable in `L²`.
 * `integral_rpow_mul_lognormalEquilibrium`, `integral_rpow_mul_amorosoEquilibrium` and the
   `integrableOn_*`, `variance_*` and `tendsto_rpow_mul_amorosoEquilibrium_atTop` lemmas:
   normalization, moments and tails.
+* `transition_mul_eq`, `tendsto_transition_zero`: the von Bertalanffy form of the growth law and
+  its Gompertz limit.
 * `tendsto_amorosoEquilibrium_lognormalEquilibrium`: the Gompertz limit of the equilibria.
 * `integral_integral_lognormalEquilibrium`, `integral_integral_amorosoEquilibrium`: averaging
   the equilibria over the law of the clinical parameters gives a probability density.
@@ -110,10 +112,12 @@ noncomputable section
 
 /-- **Transition function of the kinetic tumour growth model.** For a relative tumour volume
 `y = x / x_L`, a growth rate `μ` and a growth exponent `δ`, `Φ_δ(y) = (μ / (2 δ)) (1 - y ^ δ)`
-for `δ ≠ 0` (with `Real.rpow`) and `Φ_0(y) = -(μ / 2) log y` for `δ = 0`. The deterministic
-law `dx/dt = Φ_δ(x / x_L) x` is of von Bertalanffy type for `-1 ≤ δ < 0`, and the Gompertz
-branch is the limit of the other one as `δ → 0` (`tendsto_transition_zero`). The function is
-meant for `y > 0`.
+for `δ ≠ 0` (with `Real.rpow`) and `Φ_0(y) = -(μ / 2) log y` for `δ = 0`. For `δ ≠ 0`,
+`x > 0` and `x_L > 0` the growth rate `Φ_δ(x / x_L) x` of the deterministic law
+`dx/dt = Φ_δ(x / x_L) x` is `p x ^ (δ + 1) - q x` with `q = -μ / (2 δ)` and
+`p = -μ / (2 δ x_L ^ δ)` (`transition_mul_eq`), the von Bertalanffy form for `-1 ≤ δ < 0`, and
+the Gompertz branch is the limit of the other one as `δ → 0` (`tendsto_transition_zero`). The
+function is meant for `y > 0`.
 
 Source: A. Medaglia et al., arXiv:2110.05814, Section 2.1, equations (3), (4) and (5), and
 Section 2.2, equation (10). -/
@@ -166,13 +170,16 @@ def lognormalEquilibrium (μ σ xL x : ℝ) : ℝ :=
       exp (-(log x - (log xL - σ ^ 2 / μ)) ^ 2 / (2 * (σ ^ 2 / μ)))
   else 0
 
-/-- **Shape parameter of the Amoroso equilibrium.** `k = 1 / (γ |δ|) + 1`, with `γ = σ² / μ`.
+/-- **Shape parameter of the Amoroso equilibrium.** `k = 1 / (γ |δ|) + 1`, with `γ = σ² / μ`;
+`k > 1` when `μ > 0`, `σ ≠ 0` and `δ ≠ 0` (`one_lt_amorosoShape`). The formula is meant for
+`δ ≠ 0`: at `δ = 0` Lean's convention `1 / 0 = 0` gives `k = 1`.
 
 Source: A. Medaglia et al., arXiv:2110.05814, Section 2.2, after equation (13). -/
 def amorosoShape (μ σ δ : ℝ) : ℝ := 1 / (σ ^ 2 / μ * |δ|) + 1
 
 /-- **Scale parameter of the Amoroso equilibrium.** `θ = x_L (1 / (γ δ²)) ^ (1 / |δ|)`, with
-`γ = σ² / μ`.
+`γ = σ² / μ`. The formula is meant for `δ ≠ 0`: at `δ = 0` Lean's conventions `1 / 0 = 0` and
+`0 ^ 0 = 1` give `θ = x_L`.
 
 Source: A. Medaglia et al., arXiv:2110.05814, Section 2.2, after equation (13). -/
 def amorosoScale (μ σ xL δ : ℝ) : ℝ := xL * (1 / (σ ^ 2 / μ * δ ^ 2)) ^ (1 / |δ|)
@@ -180,8 +187,9 @@ def amorosoScale (μ σ xL δ : ℝ) : ℝ := xL * (1 / (σ ^ 2 / μ * δ ^ 2)) 
 /-- **Amoroso equilibrium of von Bertalanffy growth.** With the shape `k` (`amorosoShape`) and
 the scale `θ` (`amorosoScale`),
 `f^∞(x) = (|δ| / Γ(k / |δ|)) θ ^ k / x ^ (k + 1) exp(-(θ / x) ^ |δ|)` for `x > 0`, and `0` for
-`x ≤ 0`: a generalized inverse gamma (Amoroso) density. For `μ > 0`, `σ ≠ 0`, `x_L > 0` and
-`δ < 0` it is the unique no-flux equilibrium (`eqOn_amorosoEquilibrium`).
+`x ≤ 0`. For `μ > 0`, `σ ≠ 0`, `x_L > 0` and `δ < 0` it is a probability density on `(0, ∞)`,
+a generalized inverse gamma (Amoroso) law (`integral_amorosoEquilibrium`), and the unique
+no-flux equilibrium (`eqOn_amorosoEquilibrium`).
 
 Source: A. Medaglia et al., arXiv:2110.05814, Section 2.2, the Amoroso density after equation (13).
 -/
@@ -992,6 +1000,20 @@ private lemma tendsto_gpot'_zero (t : ℝ) : Tendsto (fun δ => gpot' δ t) (�
     simpa [ContinuousWithinAt, gpot'] using hne
   simpa [gpot'] using hc.tendsto
 
+/-- **von Bertalanffy form of the growth law.** For `δ ≠ 0`, `x_L > 0` and `x > 0`, the growth
+rate of the deterministic law `dx/dt = Φ_δ(x / x_L) x` is
+`Φ_δ(x / x_L) x = p x ^ (δ + 1) - q x` with `p = -μ / (2 δ x_L ^ δ)` and `q = -μ / (2 δ)`, the
+von Bertalanffy form for `-1 ≤ δ < 0`.
+
+Source: A. Medaglia et al., arXiv:2110.05814, Section 2.1, equations (3) and (5). -/
+theorem transition_mul_eq {μ δ xL x : ℝ} (hδ : δ ≠ 0) (hxL : 0 < xL) (hx : 0 < x) :
+    transition μ δ (x / xL) * x = -(μ / (2 * δ * xL ^ δ)) * x ^ (δ + 1) - -(μ / (2 * δ)) * x := by
+  have hp : xL ^ δ ≠ 0 := (rpow_pos_of_pos hxL δ).ne'
+  simp only [transition, hδ, ↓reduceIte]
+  rw [div_rpow hx.le hxL.le, rpow_add hx, rpow_one]
+  field_simp
+  ring
+
 /-- **Gompertz limit of the transition function.** For every `μ` and `y > 0`,
 `Φ_δ(y) → -(μ / 2) log y` as `δ → 0`, so the Gompertz branch `δ = 0` of `transition` is the
 continuous extension of the von Bertalanffy and logistic branches.
@@ -1288,15 +1310,15 @@ theorem tendsto_microTransition_div (μ lam : ℝ) {δ : ℝ} (hδ : δ ≠ 0) (
 /-- **Expected change of a test function in one transition.** For a transition function `Φε`
 (at a fixed transition size), the law `ν` of the noise `η`, a carrying volume `x_L` and a test
 function `φ`,
-`⟨φ(x') - φ(x)⟩ = ∫ (φ(x + Φε(x / x_L) x + x η) - φ(x)) dν(η)`. The weak form of the kinetic
-equation is `d/dt ∫ φ f = ∫ ⟨φ(x') - φ(x)⟩ f(x) dx`.
+`⟨φ(x') - φ(x)⟩ = ∫ (φ(x + Φε(x / x_L) x + x η) - φ(x)) dν(η)`. The source writes its kinetic
+equation in the weak form `d/dt ∫ φ f = ∫ ⟨φ(x') - φ(x)⟩ f(x) dx`.
 
 Source: A. Medaglia et al., arXiv:2110.05814, Section 2, equations (1) and (8). -/
 def collisionIncrement (Φε : ℝ → ℝ) (ν : Measure ℝ) (xL : ℝ) (φ : ℝ → ℝ) (x : ℝ) : ℝ :=
   ∫ η, (φ (x + Φε (x / xL) * x + x * η) - φ x) ∂ν
 
 /-- **Weak form of the Fokker–Planck operator.** `Φ_δ(x / x_L) x φ'(x) + (σ² / 2) x² φ''(x)`,
-with `Φ_δ = transition μ δ`: the weak form of the Fokker–Planck equation is
+with `Φ_δ = transition μ δ`: the source writes its Fokker–Planck equation in the weak form
 `d/dτ ∫ φ f = ∫ (Φ_δ(x / x_L) x φ'(x) + (σ² / 2) x² φ''(x)) f(x) dx`.
 
 Source: A. Medaglia et al., arXiv:2110.05814, Section 2.2, the weak equation before equation (10).
