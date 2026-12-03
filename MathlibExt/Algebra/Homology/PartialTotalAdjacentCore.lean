@@ -242,7 +242,10 @@ theorem partialTotalE₁CochainMiddleChart (m q : ℕ) :
         (partialTotalE₁MiddleIndex m q))).hom =
       E.map (eqToHom (congrArg B.partialTotalEIntFiltration.obj
         (partialTotalE₁MiddleIndex m q))) := by
-    change eqToHom _ = E.map (eqToHom _)
+    change eqToHom (congrArg (fun i => E.obj (B.partialTotalEIntFiltration.obj i))
+        (partialTotalE₁MiddleIndex m q)) =
+      E.map (eqToHom (congrArg B.partialTotalEIntFiltration.obj
+        (partialTotalE₁MiddleIndex m q)))
     exact (CategoryTheory.eqToHom_map E
       (congrArg B.partialTotalEIntFiltration.obj
         (partialTotalE₁MiddleIndex m q))).symm
