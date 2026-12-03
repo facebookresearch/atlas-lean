@@ -175,8 +175,8 @@ private theorem flat_bound {x : ℝ} (hx : 0 ≤ x) (hx' : x ≤ π / 2) :
     _ ≤ 4 / 5 * ((5 / π * (π / 2 - x)) / 2) := by gcongr
     _ = _ := by field_simp; ring
 
--- At fixed perimeter, take the largest angle `c`. The other two cosines are
--- maximized by replacing the angles with their common average.
+-- Averaging `a` and `b` does not decrease their cosine sum when `cos ((a + b) / 2)` is
+-- nonnegative, as it is for nonnegative angles with `a + b ≤ π`.
 private theorem cos_pair_le {a b : ℝ} (h : 0 ≤ cos ((a + b) / 2)) :
     cos a + cos b ≤ 2 * cos ((a + b) / 2) := by
   set x := (a + b) / 2 with hx
