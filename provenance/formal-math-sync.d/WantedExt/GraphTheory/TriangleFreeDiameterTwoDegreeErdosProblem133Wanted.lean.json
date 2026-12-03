@@ -1,5 +1,5 @@
 {
   "rows": [
-    {"path": "WantedExt/GraphTheory/TriangleFreeDiameterTwoDegreeErdosProblem133Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "9d0e73be6d5334cce4977eecc806d9328009cfbe33a1b64dad7180baf450e5aa", "rationale": "Move the second-question predicate and its proved refutation to MathlibExt and re-export both with their original names.", "upstream_sha256": "b26cb5f0c7baee6eb4d2378b459b5e430a8afee752bef7de036813aa9f3a7ea9"}
+    {"path": "WantedExt/GraphTheory/TriangleFreeDiameterTwoDegreeErdosProblem133Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "f032654802f09ca7e03281098556c6fefeab9f2383f332454fe4e4f2d097697d", "rationale": "Move the second-question predicate and its proved refutation to MathlibExt and re-export both with their original names. Clarify the distinction between all sufficiently large graph orders and square orders. Move the unchanged first-question proposition and its proved resolution into MathlibExt and publicly re-export both questions through this compatibility module.", "upstream_sha256": "b26cb5f0c7baee6eb4d2378b459b5e430a8afee752bef7de036813aa9f3a7ea9"}
   ]
 }
