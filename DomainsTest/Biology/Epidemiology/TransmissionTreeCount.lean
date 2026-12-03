@@ -15,11 +15,12 @@ import Domains.Biology.Epidemiology.TransmissionTreeCount
 
 Adjacency in `addrGraph`; the node and tip sets of small trees and of their planted versions; an
 explicit admissible partition of the two-tip tree and two partitions that are not admissible, one
-failing the tip condition and one failing connectivity; `postorderCounts` evaluated on the two-tip
-tree, the three-tip tree, the balanced four-tip tree and the caterpillar with ten tips, with the
-counts it gives through `card_admissiblePartitions_formulas` (`2` and `3`, `5` and `8`, `12` and
-`21`, `4181`, matching Hall and Colijn's five transmission trees on a three-tip phylogeny and eight
-partitions of its unrooted version); and `IsCaterpillar` on these trees.
+failing the tip condition and one failing connectivity; the values (`.ret`) and costs (`.time`) of
+`postorderCounts` on the two-tip tree, the three-tip tree, the balanced four-tip tree and the
+caterpillar with ten tips, with the counts they give through `ret_postorderCounts` (`2` and `3`, `5`
+and `8`, `12` and `21`, `4181`, matching Hall and Colijn's five transmission trees on a three-tip
+phylogeny and eight partitions of its unrooted version); Propositions 1 and 2 on the two-tip tree;
+and `IsCaterpillar` on these trees.
 -/
 
 namespace DomainsTest.Biology.Epidemiology.TransmissionTrees
@@ -149,41 +150,56 @@ example : ttThreeTipsDisconnected ∉
 
 /-! ### Counts -/
 
-example : postorderCounts ttCherry = (2, 3, 5) := rfl
+example : (postorderCounts ttCherry).ret = (2, 3) := rfl
 
-example : postorderCounts ttThreeTips = (5, 8, 10) := rfl
+example : (postorderCounts ttCherry).time = 5 := rfl
 
-example : postorderCounts ttBalancedFour = (12, 21, 15) := rfl
+example : (postorderCounts ttThreeTips).ret = (5, 8) := rfl
 
-example : postorderCounts (ttComb 9) = (4181, 6765, 45) := rfl
+example : (postorderCounts ttThreeTips).time = 10 := rfl
+
+example : (postorderCounts ttBalancedFour).ret = (12, 21) := rfl
+
+example : (postorderCounts ttBalancedFour).time = 15 := rfl
+
+example : (postorderCounts (ttComb 9)).ret = (4181, 6765) := rfl
+
+example : (postorderCounts (ttComb 9)).time = 45 := rfl
 
 /-- The three-tip tree has five admissible partitions and its planted version eight. -/
 example : #(admissiblePartitions (nodeAddrs ttThreeTips) (leafAddrs ttThreeTips)) = 5 ∧
     #(admissiblePartitions (plantedNodes ttThreeTips) (plantedTips ttThreeTips)) = 8 := by
-  have h := card_admissiblePartitions_formulas.2.2.2.1 ttThreeTips
-  rw [show postorderCounts ttThreeTips = (5, 8, 10) from rfl] at h
-  simp only [Prod.mk.injEq] at h
-  exact ⟨h.1.symm, h.2.1.symm⟩
+  have h := ret_postorderCounts ttThreeTips
+  rw [show (postorderCounts ttThreeTips).ret = (5, 8) from rfl, Prod.mk.injEq] at h
+  exact ⟨h.1.symm, h.2.symm⟩
 
 /-- The two-tip tree has two admissible partitions, so `ttCherryPartition` and the partition joining
 the root to the right tip are all of them. -/
 example : #(admissiblePartitions (nodeAddrs ttCherry) (leafAddrs ttCherry)) = 2 := by
-  have h := card_admissiblePartitions_formulas.2.2.2.1 ttCherry
-  rw [show postorderCounts ttCherry = (2, 3, 5) from rfl] at h
-  simp only [Prod.mk.injEq] at h
+  have h := ret_postorderCounts ttCherry
+  rw [show (postorderCounts ttCherry).ret = (2, 3) from rfl, Prod.mk.injEq] at h
   exact h.1.symm
+
+/-- Proposition 1 on the two-tip tree, whose subtrees are single tips. -/
+example : #(admissiblePartitions (nodeAddrs ttCherry) (leafAddrs ttCherry)) = 2 := by
+  rw [card_admissiblePartitions_node, card_admissiblePartitions_nil,
+    card_admissiblePartitions_plantedNil]
+
+/-- Proposition 2 on the two-tip tree. -/
+example : #(admissiblePartitions (plantedNodes ttCherry) (plantedTips ttCherry)) = 3 := by
+  rw [card_admissiblePartitions_plantedNode, card_admissiblePartitions_node,
+    card_admissiblePartitions_nil, card_admissiblePartitions_plantedNil]
 
 /-- The balanced four-tip tree has twelve admissible partitions, fewer than the thirteen of the
 caterpillar with four tips. -/
 example : #(admissiblePartitions (nodeAddrs ttBalancedFour) (leafAddrs ttBalancedFour)) = 12 ∧
     #(admissiblePartitions (nodeAddrs (ttComb 3)) (leafAddrs (ttComb 3))) = 13 := by
   refine ⟨?_, ?_⟩
-  · have h := card_admissiblePartitions_formulas.2.2.2.1 ttBalancedFour
-    rw [show postorderCounts ttBalancedFour = (12, 21, 15) from rfl] at h
-    simp only [Prod.mk.injEq] at h
+  · have h := ret_postorderCounts ttBalancedFour
+    rw [show (postorderCounts ttBalancedFour).ret = (12, 21) from rfl, Prod.mk.injEq] at h
     exact h.1.symm
-  · rw [(card_admissiblePartitions_formulas.2.2.2.2.1 (ttComb 3) 4 (isCaterpillar_ttComb 3)
-      (numLeaves_ttComb 3) (by norm_num)).1]
+  · rw [(card_admissiblePartitions_caterpillar (isCaterpillar_ttComb 3) (numLeaves_ttComb 3)
+      (by norm_num)).1]
     rfl
 
 /-- The caterpillar with ten tips has `4181` admissible partitions, the nineteenth Fibonacci
@@ -191,6 +207,10 @@ number. -/
 example : #(admissiblePartitions (nodeAddrs (ttComb 9)) (leafAddrs (ttComb 9))) = 4181 :=
   card_admissiblePartitions_formulas.2.2.2.2.2 (ttComb 9) (isCaterpillar_ttComb 9)
     (numLeaves_ttComb 9)
+
+/-- The cost on the ten-tip caterpillar is `5 (10 - 1)`. -/
+example : (postorderCounts (ttComb 9)).time = 5 * ((ttComb 9).numLeaves - 1) :=
+  time_postorderCounts _
 
 example : Nat.fib 19 = 4181 := rfl
 

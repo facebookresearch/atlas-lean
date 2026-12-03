@@ -8,6 +8,7 @@ LICENSE file in the root directory of this source tree.
 
 module
 
+public import Cslib.Algorithms.Lean.TimeM
 public import Mathlib.Combinatorics.SimpleGraph.Connectivity.Subgraph
 public import Mathlib.Order.Partition.Finpartition
 public import Mathlib.Data.Nat.Fib.Basic
@@ -30,17 +31,21 @@ one extra tip attached to its root by a new edge, and `𝒫(T*)` is defined in t
 * `admissiblePartitions V τ`: the admissible partitions of a set `V` of addresses with tips `τ`.
 * `plantedNodes T`, `plantedTips T`: the nodes and the tips of `T*`.
 * `IsCaterpillar T`: every internal node of `T` has a tip as one of its children.
-* `postorderCounts T`: a postorder recursion giving two numbers at each node and its number of
-  arithmetic operations (three products and two sums at each internal node).
+* `addrGraph`: the infinite rooted binary tree on addresses.
+* `postorderCounts T`: a postorder recursion in `TimeM ℕ` giving two numbers at each node, whose
+  cost counts arithmetic operations (three products and two sums at each internal node).
 
 ## Main result
 
 * `card_admissiblePartitions_formulas`: a single tip has `|𝒫(T)| = |𝒫(T*)| = 1`; a tree with left
   and right subtrees `l` and `r` has `|𝒫(T)| = |𝒫(l)| |𝒫(r*)| + |𝒫(r)| |𝒫(l*)|` and
   `|𝒫(T*)| = |𝒫(T)| + |𝒫(l*)| |𝒫(r*)|` (Propositions 1 and 2); `postorderCounts` returns both
-  counts with exactly `5 (n - 1)` arithmetic operations on a tree with `n` tips; a caterpillar with
-  `n ≥ 1` tips has `|𝒫(T)| = F_{2n-1}` and `|𝒫(T*)| = F_{2n}` (Proposition 3), so `4181`
-  admissible partitions for `n = 10`.
+  counts, at a cost of exactly `5 (n - 1)` arithmetic operations on a tree with `n` tips; a
+  caterpillar with `n ≥ 1` tips has `|𝒫(T)| = F_{2n-1}` and `|𝒫(T*)| = F_{2n}` (Proposition 3),
+  so `4181` admissible partitions for `n = 10`. Its clauses are also stated separately:
+  `card_admissiblePartitions_nil`, `card_admissiblePartitions_plantedNil`,
+  `card_admissiblePartitions_node`, `card_admissiblePartitions_plantedNode`,
+  `ret_postorderCounts`, `time_postorderCounts` and `card_admissiblePartitions_caterpillar`.
 
 ## Proof sketch
 
@@ -64,10 +69,15 @@ comes from, gives the two recursions; Proposition 3 follows by induction.
 
 namespace Domains.Biology.Epidemiology.TransmissionTrees
 
-open Finset MathlibExt.Biology.PopulationGenetics.CoalescentHistories
+open Finset MathlibExt.Biology.PopulationGenetics.CoalescentHistories Cslib.Algorithms.Lean
 
--- The infinite rooted binary tree on addresses: each address `p` is joined to its children
--- `p ++ [false]` and `p ++ [true]`.
+/-- **The infinite rooted binary tree on addresses.** This is the simple graph on lists of booleans
+in which two lists are adjacent exactly when one of them is the other with one boolean appended.
+Read as addresses of nodes (paths from the root, `false` for a step to the left child and `true`
+for a step to the right child), `p ++ [false]` and `p ++ [true]` are the children of `p`.
+
+Source: none; this encodes the edges between a node and its children for rooted binary trees whose
+nodes are given by their addresses, as `nodeAddrs` gives them. -/
 def addrGraph : SimpleGraph (List Bool) :=
   SimpleGraph.fromRel fun p q => ∃ b, q = p ++ [b]
 
@@ -1316,12 +1326,22 @@ private theorem movable_swapHead {V τ : Finset (List Bool)} (hV : PrefixClosed 
   drop _ _ _ := swapHead_dropLast
 
 
--- The nodes of `T*`, the tree `T` with one extra tip attached to its root by a new edge: the extra
--- tip has the empty address and the nodes of `T` move one step down, below it.
+/-- **The nodes of a tree with an extra tip at its root.** For a rooted binary tree `T`, this is
+the node set of `T*`, the tree `T` with one extra tip attached to its root by a new edge: the extra
+tip has the empty address, and each node of `T`, with address `p` in `T`, has the address
+`false :: p`.
+
+Source: M. D. Hall and C. Colijn (2019), section "New Approaches", where `T*` is obtained from `T`
+by attaching a single extra tip to the root of `T` by a single edge. -/
 def plantedNodes (T : BinaryTree Unit) : Finset (List Bool) :=
   insert [] ((nodeAddrs T).map ⟨List.cons false, List.cons_injective⟩)
 
--- The tips of `T*`: the tips of `T`, moved one step down, and the extra tip.
+/-- **The tips of a tree with an extra tip at its root.** For a rooted binary tree `T`, this is the
+tip set of `T*`: the extra tip, with the empty address, and the tips of `T`, each with address `p`
+in `T` having the address `false :: p`, as in `plantedNodes`.
+
+Source: M. D. Hall and C. Colijn (2019), section "New Approaches", where `T*` has one more tip than
+`T`. -/
 def plantedTips (T : BinaryTree Unit) : Finset (List Bool) :=
   insert [] ((leafAddrs T).map ⟨List.cons false, List.cons_injective⟩)
 
@@ -1521,18 +1541,19 @@ private theorem natCard_planted_node (l r : BinaryTree Unit) :
 
 /-! ### The counts -/
 
-private theorem card_nil :
+theorem card_admissiblePartitions_nil :
     #(admissiblePartitions (nodeAddrs (.nil : BinaryTree Unit))
       (leafAddrs (.nil : BinaryTree Unit))) = 1 := by
   rw [card_eq_natCard]
   exact natCard_eq_one_of_eq [] _
 
-private theorem card_planted_nil :
+theorem card_admissiblePartitions_plantedNil :
     #(admissiblePartitions (plantedNodes .nil) (plantedTips .nil)) = 1 := by
   rw [card_planted_eq_natCard]
   exact natCard_eq_one_of_eq [] _
 
-private theorem card_node (l r : BinaryTree Unit) :
+-- Proposition 1.
+theorem card_admissiblePartitions_node (l r : BinaryTree Unit) :
     #(admissiblePartitions (nodeAddrs (.node () l r)) (leafAddrs (.node () l r))) =
       #(admissiblePartitions (nodeAddrs l) (leafAddrs l)) *
           #(admissiblePartitions (plantedNodes r) (plantedTips r)) +
@@ -1540,55 +1561,71 @@ private theorem card_node (l r : BinaryTree Unit) :
           #(admissiblePartitions (plantedNodes l) (plantedTips l)) := by
   simp only [card_eq_natCard, card_planted_eq_natCard, natCard_node]
 
-private theorem card_planted_node (l r : BinaryTree Unit) :
+-- Proposition 2.
+theorem card_admissiblePartitions_plantedNode (l r : BinaryTree Unit) :
     #(admissiblePartitions (plantedNodes (.node () l r)) (plantedTips (.node () l r))) =
       #(admissiblePartitions (nodeAddrs (.node () l r)) (leafAddrs (.node () l r))) +
         #(admissiblePartitions (plantedNodes l) (plantedTips l)) *
           #(admissiblePartitions (plantedNodes r) (plantedTips r)) := by
   simp only [card_eq_natCard, card_planted_eq_natCard, natCard_planted_node]
 
--- A caterpillar: every internal node has a tip as one of its two children.
+/-- **Caterpillar trees.** A rooted binary tree (`BinaryTree Unit`, whose tips are its `nil`
+leaves) is a caterpillar when each of its internal nodes has a tip as one of its two children; a
+single tip is a caterpillar.
+
+Source: M. D. Hall and C. Colijn (2019), Proposition 3, on the fully unbalanced tree `ℓₙ` with `n`
+tips, also known as the caterpillar tree. -/
 def IsCaterpillar : BinaryTree Unit → Prop
   | .nil => True
   | .node _ l r => (l = .nil ∧ IsCaterpillar r) ∨ (r = .nil ∧ IsCaterpillar l)
 
 /-- **A postorder recursion with an operation count.** For a rooted binary tree `T`
-(`BinaryTree Unit`, whose tips are its `nil` leaves), `postorderCounts T` is a triple of natural
-numbers computed in one postorder traversal: a tip gives `(1, 1, 0)`, and a node whose left and
-right subtrees give `(a, a', k)` and `(b, b', m)` gives `(p, p + a' * b', k + m + 5)`, where
-`p = a * b' + b * a'`. The third component counts arithmetic operations, each product and each sum
-of two natural numbers counting as one: a tip costs none, and an internal node adds the five it
-performs, the products `a * b'`, `b * a'` and `a' * b'` and two sums, to the costs of its subtrees.
+(`BinaryTree Unit`, whose tips are its `nil` leaves), `postorderCounts T` is a computation in
+`TimeM ℕ` returning a pair of natural numbers, computed in one postorder traversal: a tip returns
+`(1, 1)`, and a node whose left and right subtrees return `(a, a')` and `(b, b')` returns
+`(p, p + a' * b')`, where `p = a * b' + b * a'`. Cost model: each product and each sum of two
+natural numbers costs one unit, and nothing else costs anything (pattern matching, the recursive
+calls and building the pair are free); a tip costs nothing, and an internal node costs the five
+operations it performs, the products `a * b'`, `b * a'` and `a' * b'` and two sums, on top of the
+costs of its subtrees.
 
 Source: M. D. Hall and C. Colijn (2019), section "Enumeration of Possible Transmission Trees" and
 Figure 4, for computing the two numbers at each node from those at its children in a postorder
 traversal; the operation count is not in the source. -/
-def postorderCounts : BinaryTree Unit → ℕ × ℕ × ℕ
-  | .nil => (1, 1, 0)
-  | .node _ l r =>
-    let x := postorderCounts l
-    let y := postorderCounts r
-    let p := x.1 * y.2.1 + y.1 * x.2.1
-    (p, p + x.2.1 * y.2.1, x.2.2 + y.2.2 + 5)
+def postorderCounts : BinaryTree Unit → TimeM ℕ (ℕ × ℕ)
+  | .nil => pure (1, 1)
+  | .node _ l r => do
+    let x ← postorderCounts l
+    let y ← postorderCounts r
+    let p := x.1 * y.2 + y.1 * x.2
+    ✓[5] pure (p, p + x.2 * y.2)
 
-private theorem postorderCounts_eq : ∀ T : BinaryTree Unit,
-    postorderCounts T = (#(admissiblePartitions (nodeAddrs T) (leafAddrs T)),
-      #(admissiblePartitions (plantedNodes T) (plantedTips T)), 5 * (T.numLeaves - 1))
-  | .nil => by rw [card_nil, card_planted_nil]; rfl
+theorem ret_postorderCounts : ∀ T : BinaryTree Unit,
+    (postorderCounts T).ret = (#(admissiblePartitions (nodeAddrs T) (leafAddrs T)),
+      #(admissiblePartitions (plantedNodes T) (plantedTips T)))
+  | .nil => by rw [card_admissiblePartitions_nil, card_admissiblePartitions_plantedNil]; rfl
+  | .node () l r => by
+    simp only [postorderCounts, TimeM.ret_bind, TimeM.ret_pure, ret_postorderCounts l,
+      ret_postorderCounts r, card_admissiblePartitions_plantedNode,
+      card_admissiblePartitions_node]
+
+theorem time_postorderCounts : ∀ T : BinaryTree Unit,
+    (postorderCounts T).time = 5 * (T.numLeaves - 1)
+  | .nil => rfl
   | .node _ l r => by
     have hl := l.numLeaves_pos
     have hr := r.numLeaves_pos
-    rw [postorderCounts, postorderCounts_eq l, postorderCounts_eq r, card_planted_node, card_node]
-    simp only [BinaryTree.numLeaves, Prod.mk.injEq, true_and]
+    simp only [postorderCounts, TimeM.time_bind, TimeM.time_pure, TimeM.time_tick,
+      time_postorderCounts l, time_postorderCounts r, BinaryTree.numLeaves]
     omega
 
-private theorem card_caterpillar : ∀ (T : BinaryTree Unit), IsCaterpillar T → ∀ n : ℕ,
+private theorem card_caterpillar_succ : ∀ (T : BinaryTree Unit), IsCaterpillar T → ∀ n : ℕ,
     T.numLeaves = n + 1 →
       #(admissiblePartitions (nodeAddrs T) (leafAddrs T)) = Nat.fib (2 * n + 1) ∧
         #(admissiblePartitions (plantedNodes T) (plantedTips T)) = Nat.fib (2 * n + 2)
   | .nil, _, n, hn => by
     obtain rfl : n = 0 := by simp at hn; omega
-    rw [card_nil, card_planted_nil]
+    rw [card_admissiblePartitions_nil, card_admissiblePartitions_plantedNil]
     exact ⟨rfl, rfl⟩
   | .node _ l r, hT, n, hn => by
     have step : ∀ (a a' : ℕ) (m : ℕ), a = Nat.fib (2 * m + 1) → a' = Nat.fib (2 * m + 2) →
@@ -1606,16 +1643,28 @@ private theorem card_caterpillar : ∀ (T : BinaryTree Unit), IsCaterpillar T �
     rcases hT with ⟨rfl, hr⟩ | ⟨rfl, hl⟩
     · simp only [BinaryTree.numLeaves] at hn
       obtain ⟨m, rfl⟩ : ∃ m, n = m + 1 := ⟨n - 1, by have := r.numLeaves_pos; omega⟩
-      obtain ⟨h1, h2⟩ := card_caterpillar r hr m (by omega)
+      obtain ⟨h1, h2⟩ := card_caterpillar_succ r hr m (by omega)
       obtain ⟨e1, e2⟩ := step _ _ m h1 h2
-      rw [card_planted_node, card_node, card_nil, card_planted_nil]
+      rw [card_admissiblePartitions_plantedNode, card_admissiblePartitions_node,
+        card_admissiblePartitions_nil, card_admissiblePartitions_plantedNil]
       constructor <;> [rw [← e1]; rw [← e2]] <;> ring
     · simp only [BinaryTree.numLeaves] at hn
       obtain ⟨m, rfl⟩ : ∃ m, n = m + 1 := ⟨n - 1, by have := l.numLeaves_pos; omega⟩
-      obtain ⟨h1, h2⟩ := card_caterpillar l hl m (by omega)
+      obtain ⟨h1, h2⟩ := card_caterpillar_succ l hl m (by omega)
       obtain ⟨e1, e2⟩ := step _ _ m h1 h2
-      rw [card_planted_node, card_node, card_nil, card_planted_nil]
+      rw [card_admissiblePartitions_plantedNode, card_admissiblePartitions_node,
+        card_admissiblePartitions_nil, card_admissiblePartitions_plantedNil]
       constructor <;> [rw [← e1]; rw [← e2]] <;> ring
+
+-- Proposition 3.
+theorem card_admissiblePartitions_caterpillar {T : BinaryTree Unit} (hT : IsCaterpillar T)
+    {n : ℕ} (hn : T.numLeaves = n) (h1 : 1 ≤ n) :
+    #(admissiblePartitions (nodeAddrs T) (leafAddrs T)) = Nat.fib (2 * n - 1) ∧
+      #(admissiblePartitions (plantedNodes T) (plantedTips T)) = Nat.fib (2 * n) := by
+  obtain ⟨m, rfl⟩ : ∃ m, n = m + 1 := ⟨n - 1, by omega⟩
+  rw [show 2 * (m + 1) - 1 = 2 * m + 1 by omega, show 2 * (m + 1) = 2 * m + 2 by ring]
+  exact card_caterpillar_succ T hT m hn
+
 
 /-- **Counting transmission trees compatible with a phylogeny.** Let `T` be a rooted binary tree
 (`BinaryTree Unit`, whose tips are its `nil` leaves) with nodes `nodeAddrs T` and tips
@@ -1629,10 +1678,10 @@ in the same way. Then:
 * (Hall and Colijn 2019, Propositions 1 and 2) if `T` has at least two tips, so that `T` is a root
   with left subtree `l` and right subtree `r`, then `|𝒫(T)| = |𝒫(l)| |𝒫(r*)| + |𝒫(r)| |𝒫(l*)|` and
   `|𝒫(T*)| = |𝒫(T)| + |𝒫(l*)| |𝒫(r*)|`;
-* the postorder traversal `postorderCounts` returns `|𝒫(T)|` and `|𝒫(T*)|` together with its
-  operation count, in which each product and each sum counts as one arithmetic operation (three
-  products and two sums at each internal node, none at a tip); on a tree with `n` tips, which has
-  `n - 1` internal nodes, the count is exactly `5 (n - 1)`;
+* the postorder traversal `postorderCounts`, a computation in `TimeM ℕ`, returns
+  `(|𝒫(T)|, |𝒫(T*)|)` as its value (`.ret`), and its cost (`.time`), in which each product and each
+  sum counts as one arithmetic operation (three products and two sums at each internal node, none
+  at a tip), is exactly `5 (n - 1)` on a tree with `n` tips, which has `n - 1` internal nodes;
 * (Hall and Colijn 2019, Proposition 3) if `T` is a caterpillar (`IsCaterpillar`: every internal
   node has a tip as a child) with `n ≥ 1` tips, then `|𝒫(T)| = F_{2n-1}` and `|𝒫(T*)| = F_{2n}`,
   where `F` is `Nat.fib` (`F₁ = F₂ = 1`); in particular a caterpillar with `10` tips has `4181`
@@ -1662,23 +1711,19 @@ theorem card_admissiblePartitions_formulas :
               #(admissiblePartitions (plantedNodes l) (plantedTips l)) *
                 #(admissiblePartitions (plantedNodes r) (plantedTips r))) ∧
       (∀ T : BinaryTree Unit,
-        postorderCounts T = (#(admissiblePartitions (nodeAddrs T) (leafAddrs T)),
-          #(admissiblePartitions (plantedNodes T) (plantedTips T)), 5 * (T.numLeaves - 1))) ∧
+        (postorderCounts T).ret = (#(admissiblePartitions (nodeAddrs T) (leafAddrs T)),
+          #(admissiblePartitions (plantedNodes T) (plantedTips T))) ∧
+        (postorderCounts T).time = 5 * (T.numLeaves - 1)) ∧
       (∀ (T : BinaryTree Unit) (n : ℕ), IsCaterpillar T → T.numLeaves = n → 1 ≤ n →
         #(admissiblePartitions (nodeAddrs T) (leafAddrs T)) = Nat.fib (2 * n - 1) ∧
           #(admissiblePartitions (plantedNodes T) (plantedTips T)) = Nat.fib (2 * n)) ∧
       (∀ T : BinaryTree Unit, IsCaterpillar T → T.numLeaves = 10 →
         #(admissiblePartitions (nodeAddrs T) (leafAddrs T)) = 4181) := by
-  have hcat : ∀ (T : BinaryTree Unit) (n : ℕ), IsCaterpillar T → T.numLeaves = n → 1 ≤ n →
-      #(admissiblePartitions (nodeAddrs T) (leafAddrs T)) = Nat.fib (2 * n - 1) ∧
-        #(admissiblePartitions (plantedNodes T) (plantedTips T)) = Nat.fib (2 * n) := by
-    intro T n hT hn h1
-    obtain ⟨m, rfl⟩ : ∃ m, n = m + 1 := ⟨n - 1, by omega⟩
-    rw [show 2 * (m + 1) - 1 = 2 * m + 1 by omega, show 2 * (m + 1) = 2 * m + 2 by ring]
-    exact card_caterpillar T hT m hn
-  refine ⟨card_nil, card_planted_nil, fun l r => ⟨card_node l r, card_planted_node l r⟩,
-    postorderCounts_eq, hcat, fun T hT hn => ?_⟩
-  rw [(hcat T 10 hT hn (by norm_num)).1]
+  refine ⟨card_admissiblePartitions_nil, card_admissiblePartitions_plantedNil,
+    fun l r => ⟨card_admissiblePartitions_node l r, card_admissiblePartitions_plantedNode l r⟩,
+    fun T => ⟨ret_postorderCounts T, time_postorderCounts T⟩,
+    fun T n hT hn h1 => card_admissiblePartitions_caterpillar hT hn h1, fun T hT hn => ?_⟩
+  rw [(card_admissiblePartitions_caterpillar hT hn (by norm_num)).1]
   rfl
 
 end Domains.Biology.Epidemiology.TransmissionTrees
