@@ -15,7 +15,7 @@ public import MathlibExt.NumberTheory.Digits.ExactCoveringSystemDigraph
 import Mathlib.Data.Int.Interval
 import Mathlib.Data.Fintype.EquivFin
 import Mathlib.Tactic.Ring
-import MathlibExt.NumberTheory.Digits.ExactCoveringSystemDigraphEcsdNegTwoNegTwoCycles
+import Mathlib.GroupTheory.OrderOfElement
 
 /-!
 # Descendants and cycles in the digraph `G(2n, -2n + a)`
@@ -31,8 +31,6 @@ multiplication by `t` preserves and reflects cycles from offset `a'` to offset `
 * Dana Neidmann, *Exact Covering System Digraphs of Degree 2 and Non-Standard
   Binary Representations of Integers*, INTEGERS 26 (2026), Article A107, Proposition 1
   and Theorem 7, pp. 12–14. https://math.colgate.edu/~integers/aa107/aa107.pdf
-* The scaling clause uses `ecsd_cycle_map_mul_iff` from
-  `MathlibExt.NumberTheory.Digits.ExactCoveringSystemDigraphEcsdNegTwoNegTwoCycles`.
 -/
 
 namespace MetaMathlibExt
