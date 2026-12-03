@@ -41,7 +41,7 @@ private abbrev C := ModuleCat ℚ
 private abbrev V : C := ModuleCat.of ℚ ℚ
 
 private instance instAllRationalModulesProjective : ∀ Y : C, Projective Y :=
-  fun Y => ModuleCat.projective_of_free (Basis.ofVectorSpace ℚ Y)
+  fun Y => ModuleCat.projective_of_free (Module.Basis.ofVectorSpace ℚ Y)
 
 private def original : ChainComplex C ℤ :=
   (zeroDifferentialFunctor (C := C) (ComplexShape.down ℤ)).obj (fun _ => V)
@@ -89,6 +89,7 @@ private theorem boundaryAugmentation_component_isIso (p : ℤ) (n : ℕ) :
     IsIso ((boundaryAugmentation p).f n) := by
   cases n with
   | zero =>
+      unfold boundaryAugmentation
       rw [ChainComplex.toSingle₀Equiv_symm_apply_f_zero]
       change IsIso ((boundariesFunctor C (ComplexShape.down ℤ) p).map augmentation)
       infer_instance
@@ -104,6 +105,7 @@ private theorem homologyAugmentation_component_isIso (p : ℤ) (n : ℕ) :
     IsIso ((homologyAugmentation p).f n) := by
   cases n with
   | zero =>
+      unfold homologyAugmentation
       rw [ChainComplex.toSingle₀Equiv_symm_apply_f_zero]
       change IsIso ((homologyFunctor C (ComplexShape.down ℤ) p).map augmentation)
       infer_instance
@@ -120,9 +122,9 @@ private def boundaryResolution (p : ℤ) : ProjectiveResolution (original.bounda
   projective _ := inferInstance
   π := boundaryAugmentation p
   quasiIso := by
-    letI : ∀ n : ℕ, IsIso ((boundaryAugmentation p).f n) :=
+    have : ∀ n : ℕ, IsIso ((boundaryAugmentation p).f n) :=
       boundaryAugmentation_component_isIso p
-    letI : IsIso (boundaryAugmentation p) := HomologicalComplex.Hom.isIso_of_components _
+    have : IsIso (boundaryAugmentation p) := HomologicalComplex.Hom.isIso_of_components _
     exact quasiIso_of_isIso _
 
 private def homologyResolution (p : ℤ) : ProjectiveResolution (original.homology p) where
@@ -130,9 +132,9 @@ private def homologyResolution (p : ℤ) : ProjectiveResolution (original.homolo
   projective _ := inferInstance
   π := homologyAugmentation p
   quasiIso := by
-    letI : ∀ n : ℕ, IsIso ((homologyAugmentation p).f n) :=
+    have : ∀ n : ℕ, IsIso ((homologyAugmentation p).f n) :=
       homologyAugmentation_component_isIso p
-    letI : IsIso (homologyAugmentation p) := HomologicalComplex.Hom.isIso_of_components _
+    have : IsIso (homologyAugmentation p) := HomologicalComplex.Hom.isIso_of_components _
     exact quasiIso_of_isIso _
 
 private def model : CartanEilenbergResolutionInt original where
@@ -160,24 +162,44 @@ private def tripleOriginal : original ⟶ original := (3 : ℤ) • 𝟙 origina
 private def tripleBicomplex : model.bicomplex ⟶ model.bicomplex :=
   (3 : ℤ) • 𝟙 model.bicomplex
 
+private theorem zsmul_identity_comm {X Y : C} (f : X ⟶ Y) (n : ℤ) :
+    (n • 𝟙 X) ≫ f = f ≫ (n • 𝟙 Y) :=
+  (Preadditive.zsmul_comp (𝟙 X) f n).trans
+    ((congrArg (fun g => n • g) (Category.id_comp f)).trans
+      ((congrArg (fun g => n • g) (Category.comp_id f)).symm.trans
+        (Preadditive.comp_zsmul f (𝟙 Y) n).symm))
+
 private theorem triple_augmentation_square :
     colZeroMap tripleBicomplex ≫ model.aug = model.aug ≫ tripleOriginal := by
-  ext p
-  simp [tripleBicomplex, tripleOriginal, colZeroMap,
-    Preadditive.zsmul_comp, Preadditive.comp_zsmul]
+  apply HomologicalComplex.hom_ext
+  intro p
+  have hs : (colZeroMap tripleBicomplex).f p =
+      (3 : ℤ) • 𝟙 ((model.bicomplex.flip.X 0).X p) := by
+    change (((3 : ℤ) • 𝟙 model.bicomplex).f p).f 0 = _
+    exact (congrArg (fun g : model.bicomplex.X p ⟶ model.bicomplex.X p => g.f 0)
+      (HomologicalComplex.zsmul_f_apply (3 : ℤ) (𝟙 model.bicomplex) p)).trans
+        (HomologicalComplex.zsmul_f_apply (3 : ℤ) (𝟙 (model.bicomplex.X p)) 0)
+  have ht : tripleOriginal.f p = (3 : ℤ) • 𝟙 (original.X p) :=
+    HomologicalComplex.zsmul_f_apply (3 : ℤ) (𝟙 original) p
+  change (colZeroMap tripleBicomplex).f p ≫ model.aug.f p =
+    model.aug.f p ≫ tripleOriginal.f p
+  exact (congrArg (fun g => g ≫ model.aug.f p) hs).trans
+    ((zsmul_identity_comm (model.aug.f p) (3 : ℤ)).trans
+      (congrArg (fun g => model.aug.f p ≫ g) ht).symm)
 
 private def originalHomologyIso (p : ℤ) : original.homology p ≅ V :=
   (ShortComplex.HomologyData.ofZeros (original.sc p) rfl rfl).left.homologyIso
 
 private theorem selected_π_isIso (p : ℤ) : IsIso ((model.homologyResolution p).π) := by
-  haveI : ∀ n : ℕ, IsIso ((homologyAugmentation p).f n) :=
+  have : ∀ n : ℕ, IsIso ((homologyAugmentation p).f n) :=
     homologyAugmentation_component_isIso p
-  haveI : IsIso (model.homologyAug p) := HomologicalComplex.Hom.isIso_of_components _
+  have hAug : IsIso (homologyAugmentation p) := HomologicalComplex.Hom.isIso_of_components _
+  have : IsIso (model.homologyAug p) := hAug
   rw [← model.homologyResolution_from_aug p]
   infer_instance
 
 private def selectedRowZeroIso (p : ℤ) : (model.homologyResolution p).complex.X 0 ≅ V := by
-  haveI := selected_π_isIso p
+  have := selected_π_isIso p
   haveI : IsIso ((model.homologyResolution p).π.f 0) := by
     change IsIso ((HomologicalComplex.eval C (ComplexShape.down ℕ) 0).map
       (model.homologyResolution p).π)
@@ -188,22 +210,37 @@ private theorem triple_row_decode (p : ℤ) :
     (selectedRowZeroIso p).inv ≫
       (model.homologyResolutionMap model tripleBicomplex p).f 0 ≫
         (selectedRowZeroIso p).hom = (3 : ℤ) • 𝟙 V := by
-  haveI := selected_π_isIso p
-  haveI : IsIso ((model.homologyResolution p).π.f 0) := by
+  have := selected_π_isIso p
+  have : IsIso ((model.homologyResolution p).π.f 0) := by
     change IsIso ((HomologicalComplex.eval C (ComplexShape.down ℕ) 0).map
       (model.homologyResolution p).π)
     infer_instance
-  have h := (model.homologyResolutionHom model tripleOriginal tripleBicomplex
-    triple_augmentation_square p).hom_f_zero_comp_π_f_zero
-  rw [ChainComplex.single₀_map_f_zero] at h
+  let ρ := (model.homologyResolution p).π.f 0
+  let w := (model.homologyResolutionMap model tripleBicomplex p).f 0
+  have hRaw : w ≫ ρ =
+      ρ ≫ ((ChainComplex.single₀ C).map (homologyMap tripleOriginal p)).f 0 :=
+    HomologicalComplex.congr_hom
+      (model.homologyResolutionMap_comp_π model tripleOriginal tripleBicomplex
+        triple_augmentation_square p) 0
+  have h0 : w ≫ ρ = ρ ≫ homologyMap tripleOriginal p :=
+    hRaw.trans (congrArg (fun g => ρ ≫ g)
+      (ChainComplex.single₀_map_f_zero (homologyMap tripleOriginal p)))
   have hTriple : homologyMap tripleOriginal p = (3 : ℤ) • 𝟙 (original.homology p) := by
-    change (homologyFunctor C (ComplexShape.down ℤ) p).map ((3 : ℤ) • 𝟙 original) = _
-    simp
-  rw [hTriple] at h
-  dsimp only [selectedRowZeroIso, Iso.trans_hom, Iso.trans_inv, asIso_hom, asIso_inv]
-  simp only [Category.assoc]
-  rw [h, Preadditive.comp_zsmul, Category.comp_id]
-  simp [Category.assoc, Preadditive.zsmul_comp, Preadditive.comp_zsmul]
+    let H := homologyFunctor C (ComplexShape.down ℤ) p
+    exact (H.map_zsmul (f := 𝟙 original) (r := (3 : ℤ))).trans
+      (congrArg (fun g => (3 : ℤ) • g) (H.map_id original))
+  have h3 : w ≫ ρ = ρ ≫ ((3 : ℤ) • 𝟙 (original.homology p)) :=
+    h0.trans (congrArg (fun g : original.homology p ⟶ original.homology p => ρ ≫ g) hTriple)
+  have hw : w = (3 : ℤ) • 𝟙 ((model.homologyResolution p).complex.X 0) :=
+    (cancel_mono ρ).1 (h3.trans (zsmul_identity_comm ρ (3 : ℤ)).symm)
+  let e := selectedRowZeroIso p
+  have hConj : e.inv ≫ ((3 : ℤ) • 𝟙 ((model.homologyResolution p).complex.X 0)) ≫
+      e.hom = (3 : ℤ) • 𝟙 V :=
+    (congrArg (fun g => e.inv ≫ g) (zsmul_identity_comm e.hom (3 : ℤ))).trans
+      ((Category.assoc e.inv e.hom ((3 : ℤ) • 𝟙 V)).symm.trans
+        ((congrArg (fun g => g ≫ ((3 : ℤ) • 𝟙 V)) e.inv_hom_id).trans
+          (Category.id_comp ((3 : ℤ) • 𝟙 V))))
+  exact (congrArg (fun g => e.inv ≫ g ≫ e.hom) hw).trans hConj
 
 example :
     (((selectedRowZeroIso (-7)).inv ≫
