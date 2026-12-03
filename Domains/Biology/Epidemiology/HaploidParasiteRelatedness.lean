@@ -75,8 +75,9 @@ meiosis outcomes, all equally likely, and for each outcome `ω` and parasite `i 
 `label ω i : α` whose allele copy `i` carries at the locus. The founders' copies are distinct, so
 two parasites carry the same copy exactly when their labels agree.
 
-Source: W. Wong et al., *MalKinID*, Genetics 229 (2025), iyae197, Introduction and Fig. 1: two
-parasites are related at a part of the genome they inherited from the same common ancestor. -/
+Source: W. Wong et al., *MalKinID*, Genetics 229 (2025), iyae197, Fig. 1a: a part of the
+genome that two parasites share is IBD when they inherited it from the same recent common
+ancestor. -/
 structure LocusModel (ι α : Type) where
   /-- The meiosis outcomes, all equally likely. -/
   Outcome : Type
@@ -104,8 +105,8 @@ variable {ι α : Type}
 likely meiosis outcomes of `M` under which the parasites `i` and `j` carry the allele copy of
 the same founder, `#{ω | label ω i = label ω j} / #Outcome`.
 
-Source: W. Wong et al., *MalKinID*, Genetics 229 (2025), iyae197, Introduction: identity by
-descent is inheritance from the same common ancestor. -/
+Source: W. Wong et al., *MalKinID*, Genetics 229 (2025), iyae197, Fig. 1a: identity by descent
+is inheritance from the same recent common ancestor. -/
 noncomputable def ibd [DecidableEq α] (M : LocusModel ι α) (i j : ι) : ℝ :=
   (#{ω | M.label ω i = M.label ω j} : ℝ) / Fintype.card M.Outcome
 
@@ -452,18 +453,23 @@ oocyst under a balanced pattern of its four products, all six equally likely):
    `f l g` at every locus `l : Fin L` is distributed as the outcomes of `M` (every `F` has the
    same average over `g` of `F (f l g)` as over the outcomes of `M`), the expected fraction of
    the genome that `i` and `j` share IBD is `M.ibd i j`, whatever the dependence between loci.
-1. **Parent–child.** If `y ≠ x` and `M.ibd x z = 0`, the progeny `y` of `x` and `z` has
-   `ibd x y = 1/2`; if `y₁ ≠ y₂`, `x ≠ y₁`, `x ≠ y₂` and `M.ibd x z = 0`, each of the two
-   products `y₁`, `y₂` of one oocyst of `x` and `z` has IBD probability `1/2` with `x`.
+1. **Parent–child.** If `y` is neither `x` nor `z` and `M.ibd x z = 0`, the progeny `y` of `x`
+   and `z` has IBD probability `1/2` with each parent in `M.cross y x z`; if `y₁ ≠ y₂` and
+   neither `x` nor `z` is `y₁` or `y₂`, and `M.ibd x z = 0`, each of the products `y₁`, `y₂` of
+   one oocyst of `x` and `z` has IBD probability `1/2` with each parent in
+   `M.meiosis y₁ y₂ x z`.
 2. **Full siblings.** If `y₁ ≠ y₂`, `x ≠ y₁`, `z ≠ y₁` and `M.ibd x z = 0`, the progeny `y₁` and
-   `y₂` of two crosses of `x` and `z` have `ibd y₁ y₂ = 1/2`.
-3. **Meiotic siblings.** Any two distinct products of one meiosis carry the same parent's copy in
-   two of the six balanced patterns; for each balanced pattern, two products drawn without
-   replacement, all six pairs equally likely, carry the same parent's copy with probability
-   `1/3`; and if `y₁ ≠ y₂` and `M.ibd x z = 0`, the products `y₁`, `y₂` of one oocyst of `x`
-   and `z` have `ibd y₁ y₂ = 1/3`.
+   `y₂` of two crosses of `x` and `z` have IBD probability `1/2` in
+   `(M.cross y₁ x z).cross y₂ x z`.
+3. **Meiotic siblings.** With all six balanced patterns equally likely, any two distinct
+   products `i ≠ j` of one meiosis carry the same parent's copy with probability `1/3`; for each
+   balanced pattern, two products drawn without replacement, all six pairs equally likely,
+   carry the same parent's copy with probability `1/3`; and if `y₁ ≠ y₂` and `M.ibd x z = 0`,
+   the products `y₁`, `y₂` of one oocyst of `x` and `z` have IBD probability `1/3` in
+   `M.meiosis y₁ y₂ x z`.
 4. **Each further outcrossed meiosis halves the relatedness.** If `w ≠ y` and `M.ibd w z = 0`,
-   the progeny `y` of `x` and `z` has `ibd w y = M.ibd w x / 2`.
+   the progeny `y` of `x` and `z` has IBD probability `M.ibd w x / 2` with `w` in
+   `M.cross y x z`.
 
 In the source's pedigree (`pedigree s`, with full or meiotic F1 siblings `F11`, `F12` of
 `P1 × P2`), the founders `P1`, `P2`, `P3`, `O21`, `O22`, `O31` share nothing IBD with one
@@ -474,9 +480,9 @@ another, and the IBD probabilities are: parent–child `P1`, `F11`: `1/2`; full 
 `F11`, `F12` are full siblings, `1/6` and `1/12` when they are meiotic siblings.
 
 Source: W. Wong et al., *MalKinID*, Genetics 229 (2025), iyae197: relatedness as the proportion
-of the genome shared IBD, and the expected relatedness `0.5` of full siblings and `0.33` of
-meiotic siblings (Introduction); the outcrossed pedigree (Fig. 3a); and the expected relatedness
-of each of these relationships, to two or three decimals (Table 1). -/
+of the genome shared IBD (Introduction, Fig. 1a), the expected relatedness `0.5` of full
+siblings and `0.33` of meiotic siblings (Introduction), the outcrossed pedigree (Fig. 3a), and
+decimal values of the expected relatedness of each of these relationships (Table 1). -/
 theorem expected_ibd_relatedness :
     (∀ {ι α : Type} [DecidableEq α] (M : LocusModel ι α) {G : Type} [Fintype G] {L : ℕ},
       L ≠ 0 → ∀ f : Fin L → G → M.Outcome,
@@ -484,10 +490,12 @@ theorem expected_ibd_relatedness :
         (∑ g, F (f l g)) / Fintype.card G = (∑ ω, F ω) / Fintype.card M.Outcome) →
       ∀ i j, expectedIBDFraction (fun g l => M.label (f l g)) i j = M.ibd i j) ∧
     (∀ {ι α : Type} [DecidableEq ι] [DecidableEq α] (M : LocusModel ι α) (x y z : ι),
-      y ≠ x → M.ibd x z = 0 → (M.cross y x z).ibd x y = 1 / 2) ∧
+      y ≠ x → y ≠ z → M.ibd x z = 0 →
+      (M.cross y x z).ibd x y = 1 / 2 ∧ (M.cross y x z).ibd z y = 1 / 2) ∧
     (∀ {ι α : Type} [DecidableEq ι] [DecidableEq α] (M : LocusModel ι α) (x z y₁ y₂ : ι),
-      y₁ ≠ y₂ → x ≠ y₁ → x ≠ y₂ → M.ibd x z = 0 →
-      (M.meiosis y₁ y₂ x z).ibd x y₁ = 1 / 2 ∧ (M.meiosis y₁ y₂ x z).ibd x y₂ = 1 / 2) ∧
+      y₁ ≠ y₂ → x ≠ y₁ → x ≠ y₂ → z ≠ y₁ → z ≠ y₂ → M.ibd x z = 0 →
+      (M.meiosis y₁ y₂ x z).ibd x y₁ = 1 / 2 ∧ (M.meiosis y₁ y₂ x z).ibd x y₂ = 1 / 2 ∧
+      (M.meiosis y₁ y₂ x z).ibd z y₁ = 1 / 2 ∧ (M.meiosis y₁ y₂ x z).ibd z y₂ = 1 / 2) ∧
     (∀ {ι α : Type} [DecidableEq ι] [DecidableEq α] (M : LocusModel ι α) (x z y₁ y₂ : ι),
       y₁ ≠ y₂ → x ≠ y₁ → z ≠ y₁ → M.ibd x z = 0 →
       ((M.cross y₁ x z).cross y₂ x z).ibd y₁ y₂ = 1 / 2) ∧
@@ -509,11 +517,13 @@ theorem expected_ibd_relatedness :
     (pedigree .meiotic).ibd .F12 .F21 = 1 / 6 ∧ (pedigree .meiotic).ibd .F21 .F22 = 1 / 12 := by
   refine ⟨fun M _ _ _ hL f hf i j => expectedIBDFraction_eq_ibd M hL f hf i j, ?_, ?_, ?_,
     fun h => tetrad_same_copy h, drawn_pair_same_copy, ?_, ?_, ?_, ?_, ?_⟩
-  · intro ι α _ _ M x y z hyx hxz
-    rw [ibd_cross_of_ne_left M (Ne.symm hyx), ibd_self, hxz]
+  · intro ι α _ _ M x y z hyx hyz hxz
+    rw [ibd_cross_of_ne_left M (Ne.symm hyx), ibd_cross_of_ne_left M (Ne.symm hyz), ibd_self,
+      ibd_self, ibd_comm M z x, hxz]
     norm_num
-  · intro ι α _ _ M x z y₁ y₂ hy h₁ h₂ hxz
-    rw [ibd_meiosis_fst M hy h₁ h₂, ibd_meiosis_snd M h₁ h₂, ibd_self, hxz]
+  · intro ι α _ _ M x z y₁ y₂ hy hx₁ hx₂ hz₁ hz₂ hxz
+    rw [ibd_meiosis_fst M hy hx₁ hx₂, ibd_meiosis_snd M hx₁ hx₂, ibd_meiosis_fst M hy hz₁ hz₂,
+      ibd_meiosis_snd M hz₁ hz₂, ibd_self, ibd_self, ibd_comm M z x, hxz]
     norm_num
   · intro ι α _ _ M x z y₁ y₂ hy hx hz hxz
     rw [ibd_cross_of_ne_left _ hy, ibd_comm _ y₁ x, ibd_comm _ y₁ z, ibd_cross_of_ne_left M hx,
