@@ -8,15 +8,14 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-public import MathlibExt.Combinatorics.Enumerative.SquareGridQuarterTurnOdd
+public import MathlibExt.Combinatorics.Enumerative.SquareTorusQuarterTurnEven
 
 /-!
 # Square-grid tilings fixed by a quarter-turn for even side length
 
-On the square grid of positive even side length `n`, the four rotations of the lower-left
-quadrant partition the grid. A quarter-turn invariant tiling with a design permutation `σ`
-satisfying `σ ^ 4 = 1` is determined by the choice of one design in each of the `(n / 2) ^ 2`
-orbit representatives in that quadrant.
+For positive even side length `n` and a permutation `σ` of a finite set `T` of designs
+with `σ ^ 4 = 1`, the quarter-turn fixes `|T| ^ (n ^ 2 / 4)` tilings. This is the zero-shift
+case of the even square-torus formula.
 
 ## References
 
@@ -38,18 +37,7 @@ Source: Peter Kagey, William Keehn, *Counting Tilings of the n × m Grid, Cylind
 public theorem squareGrid_r_even {T : Type*} [Fintype T] [DecidableEq T]
     (n : ℕ) [NeZero n] (σ : Equiv.Perm T) (hσ : σ ^ 4 = 1) (heven : Even n) :
     fixedTilingCount (cellR n) σ = Fintype.card T ^ (n ^ 2 / 4) := by
-  obtain ⟨k, hk⟩ := heven
-  have hn : n = 2 * k := by omega
-  clear hk
-  subst n
-  have hcell : cellR (2 * k) = fun c => (-1 - c.2, c.1) := funext (cellR_apply (2 * k))
-  rw [hcell, fixedTilingCount_eq_card_filter, ← Fintype.card_subtype,
-    Fintype.card_congr (quarterTurnTilingsEquiv k σ hσ),
-    Fintype.card_fun]
-  congr 1
-  have hcells : Fintype.card (Fin k × Fin k) * 4 = (2 * k) ^ 2 := by
-    simpa only [Fintype.card_prod, Fintype.card_fin, ZMod.card, sq] using
-      Fintype.card_congr (quarterTurnCellEquiv k)
-  omega
+  simpa only [add_zero, ZMod.val_zero, Nat.not_odd_zero, ↓reduceIte] using
+    fixedTilingCount_shiftedQuarterTurn_even n heven 0 0 σ hσ
 
 end MetaMathlibExt
