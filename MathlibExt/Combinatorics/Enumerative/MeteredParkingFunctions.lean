@@ -221,6 +221,14 @@ public instance instDecidableIsMeteredParkingFunction {m n : ℕ} (t : ℕ) (f :
   unfold IsMeteredParkingFunction
   infer_instance
 
+/-- **Success is absence of failure from the history.** A preference word is `t`-metered
+exactly when none of its outcome entries is a failure marker. -/
+public theorem isMeteredParkingFunction_iff_none_notMem_meteredOutcome {m n t : ℕ}
+    (f : Fin m → Fin n) :
+    IsMeteredParkingFunction t f ↔
+      none ∉ meteredOutcome t n (List.ofFn fun i => (f i : ℕ)) :=
+  ⟨fun h hm => h none hm rfl, fun h _ ho he => h (he ▸ ho)⟩
+
 -- A car parks at or above its preference, and its spot differs from those of the
 -- preceding `t` cars, whose outcomes are still in the occupied suffix.
 private theorem meteredOutcome_spot_spec {t n b s : ℕ} {prefs : List ℕ} (hb : b < prefs.length)
@@ -351,9 +359,9 @@ public theorem meteredParkingCount_one_two_two : meteredParkingCount 1 2 2 = 3 :
 
 namespace meteredParkingCount_eq_zero
 
--- A successful history uses distinct spots. Its length is therefore at most the
--- number of spots, so the meter still remembers the whole history at the next arrival.
-private theorem successful_spots {n t : ℕ} (htn : n ≤ t) (prefs : List ℕ)
+-- Before a spot can be reused, all successful outcomes are distinct. The meter remembers
+-- the whole history if it covers either the street or all preceding arrivals.
+private theorem successful_spots {n t : ℕ} (prefs : List ℕ) (hmem : n ≤ t ∨ prefs.length ≤ t + 1)
     (hsuccess : none ∉ meteredOutcome t n prefs) :
     ∃ spots : List ℕ, meteredOutcome t n prefs = spots.map some ∧
       spots.length = prefs.length ∧ spots.Nodup ∧ spots ⊆ List.range n := by
@@ -366,9 +374,12 @@ private theorem successful_spots {n t : ℕ} (htn : n ≤ t) (prefs : List ℕ)
     have hstep : meteredOutcome t n (prefs ++ [a]) = out ++ [next] := by
       simp [meteredOutcome, List.foldl_append, out, next]
     rw [hstep] at hsuccess ⊢
-    obtain ⟨spots, hspots, hlen, hnodup, hsub⟩ := ih fun h => hsuccess (List.mem_append_left _ h)
+    have hmem' : n ≤ t ∨ prefs.length ≤ t := by
+      simpa only [List.length_append, List.length_singleton, Nat.add_le_add_iff_right] using hmem
+    obtain ⟨spots, hspots, hlen, hnodup, hsub⟩ :=
+      ih (hmem'.imp_right (·.trans (Nat.le_succ t))) fun h => hsuccess (List.mem_append_left _ h)
     have hcap : spots.length ≤ n := by simpa using hnodup.length_le_of_subset hsub
-    have hdrop : spots.length - t = 0 := Nat.sub_eq_zero_of_le (hcap.trans htn)
+    have hdrop : spots.length - t = 0 := by omega
     have hnext : next ≠ none := fun h => hsuccess (by simp [h])
     obtain ⟨s, hs⟩ := Option.ne_none_iff_exists'.mp hnext
     have hfresh : s ∉ spots := by
@@ -380,6 +391,14 @@ private theorem successful_spots {n t : ℕ} (htn : n ≤ t) (prefs : List ℕ)
     · exact List.append_subset.mpr ⟨hsub, by simpa using (show s < n by omega)⟩
 
 end meteredParkingCount_eq_zero
+
+/-- Until the first meter expires, a successful parking history lists distinct spots on the
+street, one for each arrival. -/
+public theorem meteredOutcome_distinct_of_length_le {n t : ℕ} (prefs : List ℕ)
+    (hlen : prefs.length ≤ t + 1) (hs : none ∉ meteredOutcome t n prefs) :
+    ∃ spots : List ℕ, meteredOutcome t n prefs = spots.map some ∧
+      spots.length = prefs.length ∧ spots.Nodup ∧ spots ⊆ List.range n :=
+  meteredParkingCount_eq_zero.successful_spots prefs (Or.inr hlen) hs
 
 /-- **Vanishing of metered parking counts.** Let $m, n, t$ be natural numbers with $m > n$ and
 $t \ge n$. Then there are no $t$-metered $(m, n)$-parking functions, that is,
@@ -393,7 +412,7 @@ public theorem meteredParkingCount_eq_zero {m n t : ℕ} (hmn : n < m) (htn : n 
   apply Finset.filter_eq_empty_iff.mpr
   intro f _ hf
   obtain ⟨spots, _, hlen, hnodup, hsub⟩ :=
-    meteredParkingCount_eq_zero.successful_spots htn _ (fun h => hf none h rfl)
+    meteredParkingCount_eq_zero.successful_spots _ (Or.inl htn) (fun h => hf none h rfl)
   have hcap := hnodup.length_le_of_subset hsub
   simp only [List.length_range, List.length_ofFn] at hcap hlen
   omega
@@ -416,7 +435,9 @@ private theorem length_meteredOutcome (t n : ℕ) (prefs : List ℕ) :
       (fun s => decide (s ∉ (out.drop (out.length - t)).filterMap id))) prefs []
   simpa only [meteredOutcome, htail, List.nil_append] using hlen
 
-private theorem meteredOutcome_take (t n i : ℕ) (prefs : List ℕ) (hi : i ≤ prefs.length) :
+/-- **Metered outcomes on a prefix.** If `i` is at most the number of preferences, the outcome
+of the first `i` arrivals agrees with the prefix of length `i` of the full outcome. -/
+public theorem meteredOutcome_take (t n i : ℕ) (prefs : List ℕ) (hi : i ≤ prefs.length) :
     meteredOutcome t n (prefs.take i) = (meteredOutcome t n prefs).take i := by
   let out := meteredOutcome t n (prefs.take i)
   obtain ⟨tail, htail, _⟩ := foldl_append_singleton_suffix
