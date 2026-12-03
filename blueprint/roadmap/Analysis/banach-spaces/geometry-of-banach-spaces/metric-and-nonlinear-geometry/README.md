@@ -7,3 +7,7 @@
 - [Reflexivity of Banach spaces finitely representable in a space of nontrivial Markov type](reflexivity-of-spaces-finitely-represented-in-markov-type.md)
 - [Tingley extension of a surjective sphere isometry](tingley-sphere-isometry-extension.md)
 - [Volumetric covering bound for Euclidean balls](euclidean-ball-net.md)
+
+## Further constructions and comparisons
+
+- [Banach mazur](banach-mazur/README.md)
