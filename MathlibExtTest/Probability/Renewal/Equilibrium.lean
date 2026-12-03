@@ -24,7 +24,8 @@ import Mathlib.Tactic.NormNum
   expected number of points in `[0, t]` is `t`, for example `3` in `[0, 3]` and `1 / 2` in
   `[0, 1 / 2]`.
 * Exponential interarrival times of rate `r`: the equilibrium residual law is the same exponential
-  law, and the expected number of arrivals in `[0, t]` is `r t`, the mean of the Poisson count.
+  law, and the expected number of arrivals in `[0, t]` is `r t`; the count has the Poisson law of
+  mean `r t` (`PoissonProcess.hasLaw_count`).
 -/
 
 set_option autoImplicit false
@@ -69,7 +70,8 @@ example (s : Set ℝ) (hs : MeasurableSet s) :
   by_cases hst : t ∈ s <;> by_cases ht0 : 0 ≤ t <;> by_cases ht1 : t < 1 <;>
     simp [indicator, hst, ht0, ht1, Measure.dirac_apply' _ measurableSet_Ioi]
 
-/-- The points of the lattice shifted by the first coordinate. -/
+/-- The distances of the shifted lattice, as coordinates: `latticeTime 0` from `0` to the first
+point, then the distances between successive points. -/
 def latticeTime (n : ℕ) (ω : ℕ → ℝ) : ℝ := ω n
 
 /-- **Non-vacuity.** The coordinates of the product space satisfy the hypotheses of

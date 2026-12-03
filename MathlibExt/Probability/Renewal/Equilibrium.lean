@@ -41,9 +41,10 @@ theorem gives `E[N t] / t → 1 / m` as `t → ∞` (Gallager 2011, Theorem 4.8.
 The arrivals are `S (n + 1) = T 0 + R n`, where `R n = T 1 + ⋯ + T n`. Conditioning on `R n`,
 whose law `ν` is concentrated on `[0, ∞)`, and using the density of `T 0`, both
 `m P(S (n + 1) ≤ t)` and `∫_0^t P(R n ≤ y < R (n + 1)) dy` equal
-`∫ (∫_0^{t - x} μ (a, ∞) da) dν(x)`. Summing over `n`, the events `R n ≤ y < R (n + 1)` partition
-the sample space for `y ≥ 0`, since `R n → ∞` almost surely by the strong law of large numbers;
-hence `m E[N t] = t`. Expectations are lower Lebesgue integrals in `ℝ≥0∞`, and the mean is
+`∫ (∫_0^{t - x} μ (a, ∞) da) dν(x)`. Summing over `n`: for `y ≥ 0`, almost every outcome lies in
+exactly one of the events `R n ≤ y < R (n + 1)`, since `R n` is nondecreasing, starts at `0` and
+tends to infinity almost surely by the strong law of large numbers (`strong_law_ae_real`); hence
+`m E[N t] = t`. Expectations are lower Lebesgue integrals in `ℝ≥0∞`, and the mean is
 `m = ∫⁻ x, ENNReal.ofReal x ∂μ`, as for `equilibriumResidualMeasure`.
 
 ## References

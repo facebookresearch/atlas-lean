@@ -157,8 +157,7 @@ example (n : ℕ) : Var[dist (n + 1); modelMeasure 4 (by norm_num)] = 1 / 16 := 
   rw [((isGammaChiasmaModel (by norm_num : (1 : ℝ) ≤ 4)).interference_parameter n).2.1]
   norm_num
 
-/-- At shape `4` the coefficient of variation is `1 / 2`, below the value `1` of a Poisson
-process. -/
+/-- At shape `4` the coefficient of variation is `1 / 2`, below its value `1` at shape `1`. -/
 example (n : ℕ) :
     √(Var[dist (n + 1); modelMeasure 4 (by norm_num)]) /
       (modelMeasure 4 (by norm_num))[dist (n + 1)] = 1 / 2 := by
