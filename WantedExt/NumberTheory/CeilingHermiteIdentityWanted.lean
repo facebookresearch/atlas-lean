@@ -56,29 +56,6 @@ public theorem_wanted inclExclLikeSum_floor_extrema {n : ℕ} (hn : 2 ≤ n) :
       inclExclLikeSum Int.floor (fun _ : Fin n => (1 / 2 : ℝ)) = -2 ^ (n - 2) ∧
       inclExclLikeSum Int.floor (fun _ : Fin n => 1 / 2 - 1 / (n : ℝ) ^ 2) = 2 ^ (n - 2) - 1
 
-/-- **Bounds for two-term tail sums of Tverberg's sum with half-down rounding.** Let
-$r^-(x) = \lceil x - 1/2 \rceil$. For integers $a, b$ and natural numbers $m, K$, let
-$T(a, b, m, K) = \sum_{k=1}^{K} f^{(r^-)}((a, b), m, k)$, where $f^{(r^-)}$ is Tverberg's sum
-with $F = r^-$. Then $-\lfloor m/2 \rfloor \le T(a, b, m, K) \le \lfloor m/2 \rfloor$ for all
-such $a, b, m, K$, and the lower bound is attained: for every natural number $r$,
-$T(r, r, 2r, r) = -r$.
-
-The paper assumes $m, K \ge 1$ and states attainment as an existence claim; here it is stated
-through the witness of the paper's proof, and the claims hold trivially at $m = 0$ or $K = 0$.
-
-Source: Kritkhajohn Onphaeng, Tammatada Khemaratchatakumthorn, Prapanpong Pongsriiam,
-*Inequalities for Inclusion-Exclusion-Like Sums Involving the Ceiling and the Nearest Integer
-Functions*, INTEGERS 25 (2025), Article A45, Theorem 10. -/
-public theorem_wanted tverbergTailSum_roundDown_two_bounds :
-    (∀ (a b : ℤ) (m K : ℕ),
-      -((m / 2 : ℕ) : ℤ) ≤
-          ∑ k ∈ Finset.Icc 1 K, tverbergSum (fun y : ℝ => ⌈y - 1 / 2⌉) ![a, b] m k ∧
-        ∑ k ∈ Finset.Icc 1 K, tverbergSum (fun y : ℝ => ⌈y - 1 / 2⌉) ![a, b] m k ≤
-          ((m / 2 : ℕ) : ℤ)) ∧
-      ∀ r : ℕ,
-        ∑ k ∈ Finset.Icc 1 r, tverbergSum (fun y : ℝ => ⌈y - 1 / 2⌉) ![(r : ℤ), r] (2 * r) k =
-          -(r : ℤ)
-
 end
 
 end MetaMathlibExt

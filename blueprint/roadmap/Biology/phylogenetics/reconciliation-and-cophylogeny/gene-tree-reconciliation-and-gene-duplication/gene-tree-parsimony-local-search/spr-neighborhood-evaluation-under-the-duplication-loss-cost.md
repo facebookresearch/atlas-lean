@@ -12,7 +12,7 @@ The same bounds hold for the deep coalescence cost; for a uniquely labeled $G$ w
 
 ## Depends on
 
-- [Is LCAReconciliation](../../../../not-yet-classified/lcareconciliation/is-lcareconciliation.md)
+- [Is LCAReconciliation](../lcareconciliation/is-lcareconciliation.md)
 
 ## Expansion
 
