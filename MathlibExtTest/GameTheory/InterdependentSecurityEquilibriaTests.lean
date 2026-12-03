@@ -210,7 +210,6 @@ example (n : ℕ) (i : Fin n) :
     norm_num [oneTenth])
   exact hbr t
 
-
 end
 
 end MathlibExtTest.GameTheory.InterdependentSecurityEquilibria
