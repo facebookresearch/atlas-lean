@@ -104,7 +104,7 @@ def outDeg (K : Finset (List α)) (u : List α) : ℕ := (K.filter (deBruijnAdj 
 def inDeg (K : Finset (List α)) (v : List α) : ℕ := (K.filter (fun u => deBruijnAdj K u v)).card
 
 -- A forced step `u → v`: an edge whose source has out-degree `1` and whose target has
--- in-degree `1` (the source's "compactable" pair).
+-- in-degree `1` (the source calls `u` and `v` compactable).
 def Forced (K : Finset (List α)) (u v : List α) : Prop :=
   deBruijnAdj K u v ∧ outDeg K u = 1 ∧ inDeg K v = 1
 
@@ -141,7 +141,7 @@ instance (K : Finset (List α)) : DecidablePred (IsUnitig K) := fun p => by
   unfold IsUnitig
   infer_instance
 
--- A path is circular when its last element steps forcedly to its first.
+-- A path is circular when its last element and its first form a forced step.
 def IsCircular (K : Finset (List α)) (p : List (List α)) : Prop :=
   ∃ u ∈ p.head?, ∃ v ∈ p.getLast?, Forced K v u
 
@@ -366,7 +366,7 @@ theorem isUnitig_iff_maximal {p : List (List α)} :
     · have := congrArg List.length (hmax _ h (List.prefix_append p [u]).isInfix)
       simp at this
 
--- Two unitigs with the same first `k`-mer are equal.
+-- Two unitigs with the same first element are equal.
 theorem IsUnitig.eq_of_head {p q : List (List α)} (hp : IsUnitig K p) (hq : IsUnitig K q)
     (hp0 : 0 < p.length) (hq0 : 0 < q.length) (h : p[0] = q[0]) : p = q := by
   have key : ∀ {p q : List (List α)}, IsUnitig K p → IsUnitig K q → ∀ (hp0 : 0 < p.length)
@@ -624,7 +624,7 @@ theorem IsUnitig.degrees_of_isCircular {p : List (List α)} (hp : IsUnitig K p)
   obtain ⟨i, hi, rfl⟩ := List.getElem_of_mem hv
   exact ⟨(hp.1.forced_mod hc i hi).2.1, (hp.1.forced_pred hc i hi).2.2⟩
 
--- A cycle of `k`-mers of in- and out-degree `1` is a circular unitig.
+-- A cycle of elements of `K` of in- and out-degree `1` is a circular unitig.
 theorem isUnitig_of_cycle {c : List (List α)} (hne : c ≠ []) (hnd : c.Nodup)
     (hdeg : ∀ v ∈ c, v ∈ K ∧ outDeg K v = 1 ∧ inDeg K v = 1)
     (hch : (c ++ c.take 1).IsChain (deBruijnAdj K)) : IsUnitig K c ∧ IsCircular K c := by
@@ -722,8 +722,8 @@ theorem compactedVertex_unique {P Q : List (List α)} (hP : P ∈ compactedVerti
     exact hPu.eq_of_head hQu (by omega) (by omega) e0
   · exact absurd (hQu.isCircular_of_lt hPu hj hi e.symm h) hcQ
 
--- Every unitig is a vertex of the compacted graph, up to rotation, and a rotation other than the
--- unitig itself only for a circular unitig.
+-- Every unitig is a rotation of a vertex of the compacted graph, and differs from it only if it
+-- is circular.
 theorem exists_compactedVertex_isRotated {p : List (List α)} (hp : IsUnitig K p) :
     ∃ P ∈ compactedVertices K, p ~r P ∧ (p ≠ P → IsCircular K p) := by
   have hL : 0 < p.length := List.length_pos_iff.2 hp.1.ne_nil
