@@ -48,11 +48,13 @@ and `l` satisfies the bounds of Eq. 6 of Hilbe, Wu, Traulsen and Nowak (2014)
 ## Main results
 
 * `zeroDeterminant_payoff_relations`: ZD strategies enforce the linear relation, in the limit and
-  with the rate `1 / (|φ| N)`; equal baselines and slopes, or one shared strategy, give every
-  player the payoff `l`; and
-  in the linear public goods game proportional Tit-for-Tat, ALLD and ALLC are ZD strategies and
-  extortionate and generous ZD strategies guarantee `π_i ≥ π_{-i}` and `π_i ≤ π_{-i}`.
+  with the rate `1 / (|φ| N)`; equal baselines `l` and slopes `s`, with `s ≠ 1` and
+  `(n - 1) s ≠ -1`, or one shared ZD strategy with `s ≠ 1` and one first-round probability, give
+  every player the payoff `l`; and in the linear public goods game proportional Tit-for-Tat, ALLD
+  and ALLC are ZD strategies and extortionate and generous ZD strategies guarantee
+  `π_i ≥ π_{-i}` and `π_i ≤ π_{-i}`.
 * `exists_isZeroDeterminant_iff`: the feasible baselines and slopes in a social dilemma.
+* `IsZeroDeterminant.slope_mem_and_baseline_mem`: the bounds on slopes and baselines that follow.
 
 ## References
 
@@ -84,7 +86,7 @@ subtraction, which matters only for `j = 0`, where the coefficient `j/(n - 1)` i
 `b_n` taken for `j = n - 1` also has coefficient `0`; and `x / 0 = 0`.
 
 Source: C. Hilbe, B. Wu, A. Traulsen and M. A. Nowak, J. Theor. Biol. 374 (2015), 115–124,
-Section 2.1 and Eq. (1). -/
+Sections 2.1–2.2, Eq. (1). -/
 def IsZeroDeterminant (n : ℕ) (a b : ℕ → ℝ) (p : Bool → ℕ → ℝ) (l s φ : ℝ) : Prop :=
   (∀ S, ∀ j < n, p S j ∈ Set.Icc (0 : ℝ) 1) ∧ φ ≠ 0 ∧ ∀ j < n,
     p true j = 1 + φ * ((1 - s) * (l - a j) -
@@ -323,11 +325,19 @@ private theorem exists_pos_mem_Icc {X Y : ℕ → ℝ} (h : ∀ j < n, X j ≤ 0
   refine ⟨⟨by linarith, ?_⟩, ⟨mul_nonneg hφ.le hY, hYle⟩⟩
   linarith [mul_nonpos_of_nonneg_of_nonpos hφ.le hX]
 
-/- **Feasible zero-determinant strategies.** In a social dilemma of `n ≥ 2` players, some
-memory-one strategy is a zero-determinant strategy with baseline `l` and slope `s` exactly when
-`s = 1`, or `s < 1` and, for every `j < n`, `b_j - j/(n - 1) (b_j - a_{j-1}) / (1 - s) ≤ l` and
-`l ≤ a_j + (n - j - 1)/(n - 1) (b_{j+1} - a_j) / (1 - s)` (Hilbe, Wu, Traulsen and Nowak 2014,
-Eq. 6). -/
+/-- **Feasible zero-determinant strategies of a multiplayer social dilemma.** If `n ≥ 2` and the
+stage payoffs `a j` of a cooperator and `b j` of a defector with `j` cooperating co-players form
+a social dilemma (`IsSocialDilemma`), then some memory-one strategy `p` and some `φ` make `p` a
+zero-determinant strategy with baseline `l`, slope `s` and convergence factor `φ`
+(`IsZeroDeterminant`) if and only if `s = 1`, or `s < 1` and, for every `j < n`,
+`b_j - j/(n - 1) (b_j - a_{j-1}) / (1 - s) ≤ l` and
+`l ≤ a_j + (n - j - 1)/(n - 1) (b_{j+1} - a_j) / (1 - s)`. Here `j - 1` is truncated
+subtraction, which matters only for `j = 0`, where the coefficient `j/(n - 1)` is `0`, and the
+value `b_n` taken for `j = n - 1` also has coefficient `0`.
+
+Source: C. Hilbe, B. Wu, A. Traulsen and M. A. Nowak, Proc. Natl. Acad. Sci. USA 111 (2014),
+16425–16430, "Zero-Determinant Strategies in Multiplayer Social Dilemmas", Eq. 6 and the
+sentence that introduces it. -/
 theorem exists_isZeroDeterminant_iff (hn : 2 ≤ n) (hsd : IsSocialDilemma n a b) :
     (∃ p φ, IsZeroDeterminant n a b p l s φ) ↔
       s = 1 ∨ s < 1 ∧ ∀ j < n,
@@ -461,9 +471,15 @@ theorem exists_isZeroDeterminant_iff (hn : 2 ≤ n) (hsd : IsSocialDilemma n a b
     · exact (hbounds j hj).2
     · exact (hbounds j hj).1
 
-/- In a social dilemma of `n ≥ 2` players, the slope of a zero-determinant strategy satisfies
-`-1/(n - 1) ≤ s ≤ 1`, and if `s < 1` its baseline satisfies `b_0 ≤ l ≤ a_{n-1}` (Hilbe, Wu,
-Traulsen and Nowak 2014, after Eq. 6). -/
+/-- **Slope and baseline bounds for multiplayer zero-determinant strategies.** If `n ≥ 2`, the
+stage payoffs `a j` of a cooperator and `b j` of a defector with `j` cooperating co-players form a
+social dilemma (`IsSocialDilemma`) and `p` is a zero-determinant strategy with baseline `l`, slope
+`s` and convergence factor `φ` (`IsZeroDeterminant`), then `-1/(n - 1) ≤ s ≤ 1`, and if `s < 1`
+then `b_0 ≤ l ≤ a_{n-1}`.
+
+Source: C. Hilbe, B. Wu, A. Traulsen and M. A. Nowak, Proc. Natl. Acad. Sci. USA 111 (2014),
+16425–16430, "Zero-Determinant Strategies in Multiplayer Social Dilemmas", the bounds stated after
+Eq. 6. -/
 theorem IsZeroDeterminant.slope_mem_and_baseline_mem (hn : 2 ≤ n) (hsd : IsSocialDilemma n a b)
     {p : Bool → ℕ → ℝ} {φ : ℝ} (hp : IsZeroDeterminant n a b p l s φ) :
     -1 / ((n : ℝ) - 1) ≤ s ∧ s ≤ 1 ∧ (s < 1 → b 0 ≤ l ∧ l ≤ a (n - 1)) := by
@@ -685,10 +701,10 @@ theorem IsZeroDeterminant.le_coplayer_of_generous (hn : 2 ≤ n) (hc : 0 < c) (h
 
 end PublicGoods
 
-/-- **Zero-determinant strategies in multiplayer social dilemmas.** Let `n ≥ 2` players play the
-iterated game with stage payoffs `a j` for a cooperator and `b j` for a defector when `j`
-co-players cooperate, and write `π_k(N)` for player `k`'s mean payoff over the first `N` rounds
-(`meanPayoff`) and `π_{-i}(N) = (∑_{k ≠ i} π_k(N)) / (n - 1)`.
+/-- **Payoff relations enforced by zero-determinant strategies in multiplayer social dilemmas.**
+Let `n ≥ 2` players play the iterated game with stage payoffs `a j` for a cooperator and `b j` for
+a defector when `j` co-players cooperate, and write `π_k(N)` for player `k`'s mean payoff over the
+first `N` rounds (`meanPayoff`) and `π_{-i}(N) = (∑_{k ≠ i} π_k(N)) / (n - 1)`.
 
 1. If `p` is a zero-determinant strategy with baseline `l`, slope `s` and convergence factor `φ`
   (`IsZeroDeterminant`), player `i` uses it (`IsMemoryOne`) and the other players use any

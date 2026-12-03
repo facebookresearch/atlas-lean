@@ -53,6 +53,10 @@ Traulsen and Nowak; the linear public goods game, `a j = r c (j + 1) / n - c` an
 * `IsMemoryOne`: a behaviour strategy that is the memory-one strategy `p`.
 * `IsSocialDilemma`: the social-dilemma conditions on the stage payoffs.
 
+## Main results
+
+* `sum_range_akin`, `abs_sum_range_akin_le_one`: Akin's lemma, against any co-players.
+
 ## References
 
 * C. Hilbe, B. Wu, A. Traulsen and M. A. Nowak, "Cooperation and control in multiplayer social
@@ -86,7 +90,7 @@ iterated game of `n` players gives, for every round `t` and every history
 `k` cooperated in round `u`), the probability `coop t h ∈ [0, 1]` of cooperating in round `t`.
 
 Source: C. Hilbe, B. Wu, A. Traulsen and M. A. Nowak, Proc. Natl. Acad. Sci. USA 111 (2014),
-16425–16430, model section. -/
+16425–16430, the description of the model that precedes "Results". -/
 structure Strategy (n : ℕ) where
   /-- The probability of cooperating in round `t` after the history `h`. -/
   coop : (t : ℕ) → (Fin t → Fin n → Bool) → ℝ
@@ -127,7 +131,7 @@ payoff in the profile `x`; it is `0` for `N = 0`. A long-run payoff of player `i
 `meanPayoff a b σ N i` as `N → ∞`.
 
 Source: C. Hilbe, B. Wu, A. Traulsen and M. A. Nowak, Proc. Natl. Acad. Sci. USA 111 (2014),
-16425–16430, model section. -/
+16425–16430, the description of the model that precedes "Results". -/
 noncomputable def meanPayoff (a b : ℕ → ℝ) (σ : Fin n → Strategy n) (N : ℕ) (i : Fin n) : ℝ :=
   (N : ℝ)⁻¹ * ∑ t ∈ range N, ∑ x, outcomeDist σ t x * stagePayoff a b x i
 
@@ -423,9 +427,19 @@ theorem coopProb_succ_of_isMemoryOne {i : Fin n} {p : Bool → ℕ → ℝ} (hσ
   simp only [histProb_snoc, hstep, outcomeDist, Finset.sum_mul]
   rw [Finset.sum_comm]
 
-/- **Akin's lemma, partial sums.** If player `i` uses the memory-one strategy `p`, then whatever
-the other players do, `∑_{t < N} (p - p^Rep) · v(t) = q(N) - q(0)`, where `q(t)` is the
-probability that `i` cooperates in round `t`. -/
+/-- **Akin's lemma for iterated multiplayer dilemmas, summed over rounds.** If player `i` uses the
+memory-one strategy `p` (`IsMemoryOne i p (σ i)`) and the other players use any behaviour
+strategies, then for every `N`,
+`∑_{t < N} ∑_x v_t(x) (p_{S,j} - p^Rep_{S,j}) = q(N) - q(0)`. Here `v_t = outcomeDist σ t` is the
+distribution of the round-`t` profile `x`, `S = x i` (`true` for `C`) and `j` are player `i`'s
+action and her number of cooperating co-players in `x`, `p_{S,j}` is `p S j`, `p^Rep_{S,j}` is
+`1` for `S = C` and `0` for `S = D`, and `q(t) = ∑_x v_t(x) [x i = C]` is the probability that
+player `i` cooperates in round `t`.
+
+Source: C. Hilbe, B. Wu, A. Traulsen and M. A. Nowak, Proc. Natl. Acad. Sci. USA 111 (2014),
+16425–16430, "Memory-One Strategies and Akin's Lemma": the summed identity in the derivation of
+Eq. 1, which the authors call Akin's lemma after E. Akin, who first highlighted it for the
+pairwise prisoner's dilemma. -/
 theorem sum_range_akin {i : Fin n} {p : Bool → ℕ → ℝ} (hσ : IsMemoryOne i p (σ i)) (N : ℕ) :
     ∑ t ∈ range N, ∑ x, outcomeDist σ t x *
         (p (x i) (numCoopOthers x i) - if x i then 1 else 0) =
@@ -438,7 +452,18 @@ theorem sum_range_akin {i : Fin n} {p : Bool → ℕ → ℝ} (hσ : IsMemoryOne
   simp only [hstep]
   exact Finset.sum_range_sub (fun t => coopProb σ t i) N
 
-/- **Akin's lemma.** The partial sums `∑_{t < N} (p - p^Rep) · v(t)` lie in `[-1, 1]`. -/
+/-- **Akin's lemma for iterated multiplayer dilemmas.** If player `i` uses the memory-one strategy
+`p` (`IsMemoryOne i p (σ i)`) and the other players use any behaviour strategies, then for every
+`N`, `|∑_{t < N} ∑_x v_t(x) (p_{S,j} - p^Rep_{S,j})| ≤ 1`. Here `v_t = outcomeDist σ t` is the
+distribution of the round-`t` profile `x`, `S = x i` (`true` for `C`) and `j` are player `i`'s
+action and her number of cooperating co-players in `x`, `p_{S,j}` is `p S j`, and `p^Rep_{S,j}`
+is `1` for `S = C` and `0` for `S = D`.
+
+Source: C. Hilbe, B. Wu, A. Traulsen and M. A. Nowak, Proc. Natl. Acad. Sci. USA 111 (2014),
+16425–16430, "Memory-One Strategies and Akin's Lemma": the bound in the derivation of Eq. 1 (the
+summed identity divided by the number of rounds has absolute value at most one over that number);
+the authors call Eq. 1 Akin's lemma after E. Akin, who first highlighted it for the pairwise
+prisoner's dilemma. -/
 theorem abs_sum_range_akin_le_one {i : Fin n} {p : Bool → ℕ → ℝ} (hσ : IsMemoryOne i p (σ i))
     (N : ℕ) :
     |∑ t ∈ range N, ∑ x, outcomeDist σ t x *
