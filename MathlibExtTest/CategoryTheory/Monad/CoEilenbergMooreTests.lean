@@ -1,0 +1,146 @@
+/-
+Copyright (c) Meta Platforms, Inc. and affiliates.
+All rights reserved.
+
+This source code is licensed under the license found in the
+LICENSE file in the root directory of this source tree.
+-/
+module
+
+import MathlibExt.CategoryTheory.Monad.EilenbergMooreCopresentation
+
+open CategoryTheory
+
+noncomputable section
+
+universe v₁ v₂ v₃ u₁ u₂ u₃
+
+namespace CategoryTheory.Comonad
+
+variable {C : Type u₁} [Category.{v₁} C]
+variable {D : Type u₂} [Category.{v₂} D]
+variable {E : Type u₃} [Category.{v₃} E]
+
+-- Identity comonads permit genuinely arbitrary carrier functors and transformations.
+private def identityChange (F : C ⥤ D) :
+    StrongCoEMBaseChange (Comonad.id C) (Comonad.id D) F where
+  comparison := (Functor.leftUnitor F ≪≫ (Functor.rightUnitor F).symm).hom
+  counit_app := by simp [Comonad.id]
+  comultiplication_app := by simp [Comonad.id]
+  comparison_isIso := (Functor.leftUnitor F ≪≫ (Functor.rightUnitor F).symm).isIso_hom
+
+private def identityCell {F Q : C ⥤ D} (α : F ⟶ Q) :
+    CoEMBaseChange.TwoCell (identityChange F).toCoEMBaseChange
+      (identityChange Q).toCoEMBaseChange where
+  carrier := α
+  compatibility_app := by simp [identityChange, Comonad.id]
+
+example (F : C ⥤ D) (A : (Comonad.id C).Coalgebra) :
+    ((identityChange F).lift.obj A).A = F.obj A.A := rfl
+
+example (F : C ⥤ D) {A B : (Comonad.id C).Coalgebra} (f : A ⟶ B) :
+    ((identityChange F).lift.map f).f = F.map f.f := rfl
+
+example {F Q : C ⥤ D} (α : F ⟶ Q) (A : (Comonad.id C).Coalgebra) :
+    ((identityCell α).lift.app A).f = α.app A.A := rfl
+
+example {F Q : C ⥤ D} (α : F ⟶ Q) :
+    (identityChange F).lift ⟶ (identityChange Q).lift := (identityCell α).lift
+
+example {F Q : C ⥤ D} {R S : D ⥤ E} (α : F ⟶ Q) (β : R ⟶ S) :
+    ((identityCell α).hcomp (identityCell β)).lift =
+      ((identityChange F).toCoEMBaseChange.liftCompIso
+        (identityChange R).toCoEMBaseChange).hom ≫
+      ((identityCell α).lift ◫ (identityCell β).lift) ≫
+      ((identityChange Q).toCoEMBaseChange.liftCompIso
+        (identityChange S).toCoEMBaseChange).inv :=
+  CoEMBaseChange.TwoCell.lift_hcomp _ _
+
+example (G : Comonad C) (A : G.Coalgebra) :
+    ((CoEMBaseChange.liftIdIso G).inv.app A).f = 𝟙 A.A := rfl
+
+example {G : Comonad C} {H : Comonad D} {K : Comonad E}
+    {F : C ⥤ D} {Q : D ⥤ E} (M : CoEMBaseChange G H F) (N : CoEMBaseChange H K Q)
+    (A : G.Coalgebra) : ((M.liftCompIso N).inv.app A).f = 𝟙 (Q.obj (F.obj A.A)) := rfl
+
+example {G : Comonad C} {H : Comonad D} {F Q : C ⥤ D}
+    (M : CoEMBaseChange G H F) (N : CoEMBaseChange G H Q) (e : F ≅ Q)
+    (h : ∀ X, M.comparison.app X ≫ H.map (e.hom.app X) =
+      e.hom.app (G.obj X) ≫ N.comparison.app X) (A : G.Coalgebra) :
+    ((CoEMBaseChange.TwoCell.liftIso e h).inv.app A).f = e.inv.app A.A := rfl
+
+example {G : Comonad C} {H : Comonad D} {F : C ⥤ D}
+    (M : StrongCoEMBaseChange G H F) (X : C) :
+    (M.cofreeIso.hom.app X).f = M.comparison.app X := rfl
+
+example {G : Comonad C} {H : Comonad D} {F : C ⥤ D}
+    (M : StrongCoEMBaseChange G H F) (X : C) :
+    (M.cofreeIso.inv.app X).f = M.comparisonIso.inv.app X := rfl
+
+example {G : Comonad C} {H : Comonad D} {F : C ⥤ D}
+    (M : StrongCoEMBaseChange G H F) (X : C) :
+    (M.cofreeIso.hom.app X).f ≫ (M.cofreeIso.inv.app X).f = 𝟙 _ :=
+  congrArg Coalgebra.Hom.f (M.cofreeIso.hom_inv_id_app X)
+
+-- Supplied carrier adjunctions lift without invertibility of the unit or counit.
+example {F : C ⥤ D} {Q : D ⥤ C} (adj : F ⊣ Q) :
+    (identityChange F).lift ⊣ (identityChange Q).lift :=
+  CoEMBaseChange.liftAdjunction (identityChange F).toCoEMBaseChange
+    (identityChange Q).toCoEMBaseChange adj
+    (by simp [identityChange, CoEMBaseChange.id, CoEMBaseChange.comp, Comonad.id])
+    (by simp [identityChange, CoEMBaseChange.id, CoEMBaseChange.comp, Comonad.id])
+
+end CategoryTheory.Comonad
+
+namespace CategoryTheory.EilenbergMooreCopresentation
+
+variable {C : Type u₁} [Category.{v₁} C]
+
+private def literal (G : Comonad C) : EilenbergMooreCopresentation G.forget where
+  comonad := G
+  equivalence := Equivalence.refl
+  forgetIso := Functor.leftUnitor _
+
+example (G : Comonad C) : G.forget.Faithful := (literal G).faithful
+example (G : Comonad C) : G.forget.ReflectsIsomorphisms := (literal G).reflectsIsomorphisms
+example (G : Comonad C) : G.forget.IsLeftAdjoint := (literal G).isLeftAdjoint
+example (G : Comonad C) : G.forget ⊣ (literal G).cofree := (literal G).adjunction
+
+example (G : Comonad C) {A B : G.Coalgebra} (f g : A ⟶ B)
+    [G.forget.IsCosplitPair f g] : CreatesLimit (Limits.parallelPair f g) G.forget :=
+  (literal G).createsCosplitEqualizer f g
+
+example (G : Comonad C) : ComonadicLeftAdjoint G.forget :=
+  (literal G).comonadicLeftAdjoint
+
+example (G : Comonad C) : EilenbergMooreCopresentation G.forget :=
+  letI := (literal G).createsCosplitEqualizers
+  ofCreatesCosplitEqualizers G.adj
+
+example (G : Comonad C) : EilenbergMooreCopresentation G.forget :=
+  ofComonadicLeftAdjoint G.forget
+
+example (G : Comonad C) :
+    StrongBaseChange (literal G) (literal G) (𝟭 C) (𝟭 G.Coalgebra) :=
+  StrongBaseChange.id _
+
+example (G : Comonad C) :
+    (𝟭 G.Coalgebra) ⋙ G.forget ≅ G.forget ⋙ (𝟭 C) :=
+  (StrongBaseChange.id (literal G)).carrierIso
+
+example (G : Comonad C) :
+    (literal G).cofree ⋙ (𝟭 G.Coalgebra) ≅ (𝟭 C) ⋙ (literal G).cofree :=
+  (StrongBaseChange.id (literal G)).cofreeIso
+
+example (G : Comonad C) :
+    (literal G).equivalence.inverse ⋙ (𝟭 G.Coalgebra) ≅
+      (StrongBaseChange.id (literal G)).comonadComparison.lift ⋙
+        (literal G).equivalence.inverse :=
+  (StrongBaseChange.id (literal G)).inverseLiftIso
+
+example (G : Comonad C) :
+    StrongBaseChange (literal G) (literal G) ((𝟭 C) ⋙ (𝟭 C))
+      ((𝟭 G.Coalgebra) ⋙ (𝟭 G.Coalgebra)) :=
+  (StrongBaseChange.id (literal G)).comp (StrongBaseChange.id (literal G))
+
+end CategoryTheory.EilenbergMooreCopresentation
