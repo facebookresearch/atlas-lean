@@ -7,5 +7,6 @@ Projective space and morphisms into Proj over a base ring, points of the Hilbert
 - [Morphisms of projective schemes over a Noetherian adically complete base, determined by adic thickenings](morphisms-of-projective-schemes-over-a-noetheria/README.md)
 - [Points of the Hilbert functor](points-of-the-hilbert-functor/README.md)
 - [The structure morphism of projective space over a ring](the-structure-morphism-of-projective-space-over/README.md)
+- [Segre embedding](segre-embedding/README.md)
 - [Morphisms into Proj agree when they agree on basic opens](hom-ext-of-forall-exists-basic-open.md)
 - [Over a Noetherian I-adically complete base, isomorphisms of projective schemes are detected on adic thickenings](is-iso-of-forall-is-iso-adic-thickening.md)

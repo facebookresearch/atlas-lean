@@ -101,4 +101,53 @@ example : coprimalityDensity ({((0 : Fin 2), (1 : Fin 2))} : Finset (Fin 2 × Fi
   set u := 1 / ((p : ℕ) : ℝ) with hu
   ring
 
+private def singleEdge : Finset (Fin 3 × Fin 3) := {(0, 1)}
+
+private def coverWithIsolatedVertex : Finset (Fin 3) := {0, 2}
+
+-- The isolated vertex 2 can be in or out of L and its two weights cancel.
+private theorem single_edge_factor (z : Fin 3 → ℂ) :
+    (∑ L ∈ coverWithIsolatedVertex.powerset.filter
+        (fun L => ∀ e ∈ singleEdge, ¬ (e.1 ∈ L ∧ e.2 ∈ L)),
+        (∏ l ∈ L, z l) * ∏ i ∈ (coverWithIsolatedVertex \ L) ∪
+          ((univ.filter fun i => ∃ l ∈ L, (l, i) ∈ singleEdge ∨ (i, l) ∈ singleEdge) \
+            coverWithIsolatedVertex), (1 - z i)) = 1 - z 0 * z 1 := by
+  have hsets : coverWithIsolatedVertex.powerset.filter
+      (fun L => ∀ e ∈ singleEdge, ¬ (e.1 ∈ L ∧ e.2 ∈ L)) =
+      {∅, {0}, {2}, {0, 2}} := by decide
+  let B (L : Finset (Fin 3)) := (coverWithIsolatedVertex \ L) ∪
+    ((univ.filter fun i => ∃ l ∈ L, (l, i) ∈ singleEdge ∨ (i, l) ∈ singleEdge) \
+      coverWithIsolatedVertex)
+  have b0 : B ∅ = {0, 2} := by decide
+  have b1 : B {0} = {1, 2} := by decide
+  have b2 : B {2} = {0} := by decide
+  have b3 : B {0, 2} = {1} := by decide
+  change (∑ L ∈ _, (∏ l ∈ L, z l) * ∏ i ∈ B L, (1 - z i)) = _
+  rw [hsets, sum_insert (by decide), sum_insert (by decide), sum_insert (by decide),
+    sum_singleton, b0, b1, b2, b3]
+  rw [prod_insert (by decide), prod_insert (by decide), prod_insert (by decide)]
+  simp only [prod_singleton, prod_empty, one_mul]
+  ring
+
+-- Independently compare this prime sum with the ordinary p-series of exponent 2.
+example : Summable fun p : Nat.Primes => ‖(-(((p : ℕ) : ℂ) ^ (-1 : ℂ)) ^ 2 : ℂ)‖ := by
+  have h := Real.summable_nat_rpow.mpr (by norm_num : (-2 : ℝ) < -1)
+  have hp : Summable fun p : Nat.Primes => ((p : ℕ) : ℝ) ^ (-2 : ℝ) :=
+    h.comp_injective Subtype.val_injective
+  apply hp.congr
+  intro p
+  simp only [norm_neg, norm_pow, Complex.norm_natCast_cpow_of_pos p.property.pos,
+    Complex.neg_re, Complex.one_re]
+  rw [← Real.rpow_natCast, ← Real.rpow_mul (by positivity)]
+  norm_num
+
+example : Summable fun p : Nat.Primes => ‖(-(((p : ℕ) : ℂ) ^ (-1 : ℂ)) ^ 2 : ℂ)‖ := by
+  have h := coprimality_euler_factor_summable (k := 3) (by decide) singleEdge (by decide)
+    coverWithIsolatedVertex (by decide) (fun _ => 1) (by
+      intro T _ hT
+      simp only [sum_const, nsmul_eq_mul, mul_one, Complex.natCast_re]
+      exact_mod_cast (show 1 < T.card by omega))
+  simp only [single_edge_factor, sub_sub_cancel_left, pow_two] at h ⊢
+  exact h
+
 end MathlibExtTest.NumberTheory.ArithmeticFunction.TothPairwiseNonCoprimeTuplesCoprimalityDensityEqVertexCoverProduct
