@@ -90,7 +90,7 @@ private theorem card_ramificationGroup_eq (π : G →* Q) [IsGaloisGroup π.ker 
     ← Ideal.map_ramificationGroup_subgroup,
     Subgroup.card_map_of_injective (Subgroup.subtype_injective _)]
 
-omit [Finite Q] in
+omit [Finite Q] [Module.IsTorsionFree C B] in
 /-- **Transitivity of the Herbrand functions** (Fontaine–Ouyang, Proposition 1.72). In the setting
 of `map_ramificationGroup_eq_ramificationGroup_herbrandFunction`,
 `φ_{L/K} = φ_{K'/K} ∘ φ_{L/K'}` on `ℝ`, where `φ_{L/K} = Ideal.herbrandFunction G 𝔪_B`,
@@ -102,6 +102,7 @@ theorem herbrandFunction_eq_comp (π : G →* Q) [IsGaloisGroup π.ker C B]
     Ideal.herbrandFunction G (maximalIdeal B) =
       Ideal.herbrandFunction Q (maximalIdeal C) ∘
         Ideal.herbrandFunction π.ker (maximalIdeal B) := by
+  have : Module.IsTorsionFree C B := Module.Flat.isTorsionFree
   have : Finite Q := Finite.of_surjective π hsurj
   set φH := Ideal.herbrandFunction π.ker (maximalIdeal B) with hφH
   set φQ := Ideal.herbrandFunction Q (maximalIdeal C) with hφQ
@@ -162,6 +163,7 @@ theorem herbrandFunction_eq_comp (π : G →* Q) [IsGaloisGroup π.ker C B]
       Ideal.herbrandFunction_of_le_zero Q (maximalIdeal C) (u := u) (by linarith),
       Ideal.herbrandFunction_of_le_zero G (maximalIdeal B) (u := u) (by linarith)]
 
+omit [Module.IsTorsionFree C B] in
 /-- **Transitivity of `ψ`** (Fontaine–Ouyang, Proposition 1.72). In the setting of
 `herbrandFunction_eq_comp`, `ψ_{L/K} = ψ_{L/K'} ∘ ψ_{K'/K}` on `ℝ`, where `ψ_{L/K}`,
 `ψ_{L/K'}` and `ψ_{K'/K}` are `Ideal.herbrandPsi` of `G` and `π.ker` at `𝔪_B` and of `Q` at
@@ -192,6 +194,7 @@ theorem map_upperRamificationGroup_eq (π : G →* Q) [IsGaloisGroup π.ker C B]
     herbrandPsi_eq_comp π hπ hsurj hx hy, Function.comp_apply,
     Ideal.herbrandFunction_herbrandPsi]
 
+omit [Module.IsTorsionFree C B] in
 /-- **Transitivity of the Herbrand functions** (Fontaine–Ouyang, §1.3.3, p. 28, Proposition 1.72:
 `Φ_{L/K} = Φ_{K'/K} ∘ Φ_{L/K'}` and `Ψ_{L/K} = Ψ_{L/K'} ∘ Ψ_{K'/K}`). In the setting of
 `herbrandFunction_eq_comp`, `φ_{L/K} = φ_{K'/K} ∘ φ_{L/K'}` and `ψ_{L/K} = ψ_{L/K'} ∘ ψ_{K'/K}`
