@@ -211,6 +211,28 @@ private lemma rawClass_naturality (i : ℤ) (hi : i ≤ 0) :
       rw [← Category.assoc, rawCycle_naturality]
     _ = triple.f i ≫ rawClass i hi := Category.assoc _ _ _
 
+/-- The exact positive tail resolves the actual cycle object, keeps the original
+nonnegative complex and augmentation, and reads the coefficient one as one
+through the native cycle inclusion. -/
+example :
+    let J := CochainComplex.injectiveResolutionOfExactPositiveDegrees I
+      ((CochainComplex.isLE_iff I 0).1 upper)
+    J.cocomplex = I.restriction ComplexShape.embeddingUpNat ∧
+      J.ι.f 0 = I.iCycles 0 ∧
+        (rawCycle 0 (by omega) ≫ J.ι.f 0).hom (1 : ℚ) = (1 : ℚ) := by
+  let J := CochainComplex.injectiveResolutionOfExactPositiveDegrees I
+    ((CochainComplex.isLE_iff I 0).1 upper)
+  have hJc : J.cocomplex = I.restriction ComplexShape.embeddingUpNat :=
+    CochainComplex.injectiveResolutionOfExactPositiveDegrees_cocomplex I
+      ((CochainComplex.isLE_iff I 0).1 upper)
+  have hJa : J.ι.f 0 = I.iCycles 0 :=
+    CochainComplex.injectiveResolutionOfExactPositiveDegrees_ι_f_zero I
+      ((CochainComplex.isLE_iff I 0).1 upper)
+  refine ⟨hJc, hJa, ?_⟩
+  have hread : rawCycle 0 (by omega) ≫ J.ι.f 0 = 𝟙 (I.X 0) :=
+    (congrArg (fun f => rawCycle 0 (by omega) ≫ f) hJa).trans (rawCycle_i 0 (by omega))
+  exact congrArg (fun f : I.X 0 ⟶ I.X 0 => f.hom (1 : ℚ)) hread
+
 /-- The input has no lower cohomological bound, while the image has upper bound zero. -/
 example : CochainComplex.IsLE ((F.mapHomologicalComplex (ComplexShape.up ℤ)).obj I) 0 ∧
     (∀ a : ℤ, ¬ I.IsGE a) ∧ ¬ I.IsStrictlyLE 0 := by

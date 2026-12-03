@@ -27,7 +27,7 @@ Suppose the ordinary right-derived functors of an additive functor `F`
 vanish uniformly in degrees greater than `d`. If an integer cochain complex
 `I` of injectives has cohomology only in degrees at most `b`, then applying
 `F` termwise has cohomology only in degrees at most `b+d`. This statement
-does not require `I` to be bounded below. A finite positive tail of a shifted
+does not require `I` to be bounded below. The nonnegative tail of a shifted
 `I` computes the required ordinary right-derived object of an actual cycle.
 
 For the native bounded-below right-derived functor, enough injectives supply
@@ -52,9 +52,10 @@ namespace CategoryTheory.Functor
 variable {C : Type uC} [Category.{vC} C] [Abelian C] [HasInjectiveResolutions C]
 variable {D : Type uD} [Category.{vD} D] [Abelian D]
 
-/-- Uniform vanishing of the ordinary right-derived family above `d` bounds
-the upper cohomology of the termwise image of any integer injective complex.
-The source may be unbounded below. -/
+/-- If the ordinary right-derived functors of an additive `F` vanish above
+`d` and an integer complex of injectives `I` has cohomology only in degrees
+at most `b`, then `F` applied termwise to `I` has cohomology only in degrees
+at most `b+d`. The complex may be unbounded below. -/
 theorem isLE_mapHomologicalComplex_of_injective
     (F : C ⥤ D) [F.Additive] (d : ℕ)
     (hF : FunctorFamily.VanishesAbove F.rightDerived d)
@@ -164,9 +165,10 @@ theorem quasiIso_mapHomologicalComplex_of_injective
   exact (quasiIso_iff_mappingCone_acyclic
     ((F.mapHomologicalComplex (ComplexShape.up ℤ)).map f)).2 hmapped
 
-/-- The same bound on an actual unbounded injective model is a bound in the
-canonical derived-category t-structure. No total-derived comparison is
-assumed or constructed here. -/
+/-- If the ordinary right-derived functors of an additive `F` vanish above
+`d` and the class of an integer complex of injectives `I` has cohomology at
+most `b`, then the class of termwise `F(I)` has cohomology at most `b+d` in
+the canonical derived-category t-structure. No lower bound on `I` is required. -/
 theorem isLE_Q_mapHomologicalComplex_of_injective
     [HasDerivedCategory C] [HasDerivedCategory D]
     (F : C ⥤ D) [F.Additive] (d : ℕ)
@@ -183,10 +185,11 @@ section Plus
 
 variable [HasDerivedCategory C] [HasDerivedCategory D] [EnoughInjectives C]
 
-/-- A finite uniform upper bound on ordinary right-derived values gives the
-upper amplitude of the actual native bounded-below derived functor. The
-chosen injective representative and the derived-unit comparison are earned
-from enough injectives. -/
+/-- If the ordinary right-derived functors of an additive `F` vanish above
+`d`, a bounded-below derived object `K` with cohomology at most `b` is sent
+by the native `R⁺F` to cohomology at most `b+d`. Its injective representative
+and genuine derived-unit comparison are constructed from enough injectives
+in the source abelian category. -/
 theorem isLE_rightDerivedFunctorPlus
     (F : C ⥤ D) [F.Additive] (d : ℕ)
     (hF : FunctorFamily.VanishesAbove F.rightDerived d)

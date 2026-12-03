@@ -128,8 +128,11 @@ theorem isIso_unit_of_functorialInjectiveResolutions
   exact (injectiveLocalizer_derives F d hF).isIso_of_isRightDerivedFunctor ε J
 
 include d hF ρ ι hι in
-/-- The computed unit is invertible on any actual termwise-injective
-integer complex, using its canonical lift to injective objects. -/
+/-- Suppose the ordinary right-derived functors of an additive `F` vanish
+above `d`, and `ρ` replaces every integer complex by a termwise-injective
+one through a natural quasi-isomorphism `ι`. For any `RF` with its genuine
+universal unit `ε`, the component `ε.app I` is invertible on each integer
+complex `I` of injectives, using its canonical lift to injective objects. -/
 theorem isIso_unit_of_injective (I : CochainComplex C ℤ)
     [∀ n : ℤ, Injective (I.X n)] : IsIso (ε.app I) := by
   let J : CochainComplex (InjectiveObject C) ℤ :=
@@ -137,8 +140,11 @@ theorem isIso_unit_of_injective (I : CochainComplex C ℤ)
   exact isIso_unit_of_functorialInjectiveResolutions F d hF ρ ι hι RF ε J
 
 include d hF ρ ι hι ε in
-/-- The computed model comparison is a natural isomorphism on all integer
-cochain complexes, without a lower boundedness assumption. -/
+/-- Given functorial injective replacement `ρ` with natural quasi-isomorphism
+`ι`, and an additive `F` whose ordinary right-derived values vanish above
+`d`, the genuine universal unit of `RF` gives a natural isomorphism
+`RF(Q(K)) ≅ Q(F(ρ(K)))` on every integer cochain complex `K`. No lower
+boundedness is required. -/
 def rightDerivedFunctorialInjectiveModelIso :
     DerivedCategory.Q ⋙ RF ≅ (ρ ⋙ (Functor.mapHomologicalComplex (InjectiveObject.ι C)
         (ComplexShape.up ℤ))) ⋙ (Functor.mapHomologicalComplex F (ComplexShape.up ℤ) ⋙
@@ -216,8 +222,11 @@ lemma rightDerivedFunctorialInjectiveModelIso_unit_app (K : CochainComplex C ℤ
       rw [Category.assoc, IsIso.hom_inv_id, Category.comp_id]
 
 include d hF ρ ι hι ε in
-/-- A right-derived functor with its genuine universal unit has finite upper
-amplitude on unbounded complexes, using actual functorial injective models. -/
+/-- Given functorial injective replacement `ρ` with natural quasi-isomorphism
+`ι` on all integer complexes, and an additive `F` whose ordinary right-derived
+values vanish above `d`, any `RF` with genuine universal unit `ε` sends a
+derived object `X` with cohomology at most `b` to cohomology at most `b+d`.
+The source object may be unbounded below. -/
 theorem isLE_rightDerived_of_functorialInjectiveResolutions
     (X : DerivedCategory C) (b : ℤ) (hX : X.IsLE b) :
     (RF.obj X).IsLE (b + (d : ℤ)) := by
@@ -250,8 +259,11 @@ theorem isLE_rightDerived_of_functorialInjectiveResolutions
 end GivenRightDerived
 
 include d hF ρ ι hι in
-/-- The native total right-derived functor, whose existence is constructed
-from the model data, satisfies the same unbounded upper-amplitude bound. -/
+/-- Given functorial injective replacement `ρ` with natural quasi-isomorphism
+`ι` on all integer complexes, and an additive `F` whose ordinary right-derived
+values vanish above `d`, the native total right-derived functor with its
+universal unit, constructed from these data, sends each `X` with cohomology
+at most `b` to cohomology at most `b+d`. No lower boundedness is required. -/
 theorem isLE_totalRightDerived_of_functorialInjectiveResolutions
     (X : DerivedCategory C) (b : ℤ) (hX : X.IsLE b) :
     letI := hasRightDerivedFunctor_of_functorialInjectiveResolutions F d hF ρ ι hι
