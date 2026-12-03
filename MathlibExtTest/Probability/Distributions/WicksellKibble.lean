@@ -37,3 +37,35 @@ example (θ ρ : ℝ) : ratioPDFReal (1 / 2) θ ρ 0 = 0 ∧ ratioPDFReal (1 / 2
 -- The joint support excludes both axes: no value of the Bessel series at zero is needed.
 example (α p q ρ x : ℝ) : jointPDF α p q ρ (x, 0) = 0 ∧ jointPDF α p q ρ (0, x) = 0 := by
   simp [jointPDF]
+
+-- At this interior point the half-argument is 1/2 and the Bessel order is zero.
+-- Its first term is 1, and the entire series is bounded above by ∑ (1/4)^k = 4/3.
+-- An extra power of the half-argument would put even that upper bound below 1.
+example : jointPDF 1 1 1 (1 / 4) (3 / 4, 3 / 4) ∈
+    Icc (ENNReal.ofReal (4 / 3 * Real.exp (-2)))
+      (ENNReal.ofReal (4 / 3 * Real.exp (-2) * (4 / 3))) := by
+  let t (k : ℕ) := (1 / 4 : ℝ) ^ k / ((k.factorial : ℝ) * k.factorial)
+  have ht (k : ℕ) : 0 ≤ t k := by dsimp [t]; positivity
+  have hle (k : ℕ) : t k ≤ (1 / 4 : ℝ) ^ k := by
+    have hf : (1 : ℝ) ≤ k.factorial := by exact_mod_cast Nat.factorial_pos k
+    exact div_le_self (by positivity) (one_le_mul_of_one_le_of_one_le hf hf)
+  have hg := summable_geometric_of_lt_one (r := (1 / 4 : ℝ)) (by norm_num) (by norm_num)
+  have hs := hg.of_nonneg_of_le ht hle
+  have hlo : 1 ≤ ∑' k, t k := by simpa [t] using hs.le_tsum 0 (fun k _ ↦ ht k)
+  have hhi := hs.tsum_le_tsum hle hg
+  rw [tsum_geometric_of_lt_one (by norm_num) (by norm_num)] at hhi
+  norm_num at hhi
+  have hroot : Real.sqrt (9 / 64) = 3 / 8 := by
+    rw [show (9 / 64 : ℝ) = (3 / 8) ^ 2 by norm_num, Real.sqrt_sq (by norm_num)]
+  have hpow (k : ℕ) : (1 / 2 : ℝ) ^ (2 * (k : ℝ)) = (1 / 4 : ℝ) ^ k := by
+    rw [← Nat.cast_ofNat (R := ℝ) (n := 2), Real.rpow_natCast_mul (by norm_num),
+      Real.rpow_natCast]
+    norm_num
+  have hc : 0 ≤ 4 / 3 * Real.exp (-2) := by positivity
+  have lo := ENNReal.ofReal_le_ofReal (mul_le_mul_of_nonneg_left hlo hc)
+  have hi := ENNReal.ofReal_le_ofReal (mul_le_mul_of_nonneg_left hhi hc)
+  have value : jointPDF 1 1 1 (1 / 4) (3 / 4, 3 / 4) =
+      ENNReal.ofReal (4 / 3 * Real.exp (-2) * ∑' k, t k) := by
+    norm_num [jointPDF, hroot, Real.Gamma_nat_eq_factorial, hpow, t, ← one_div]
+  rw [value]
+  exact ⟨by simpa only [mul_one] using lo, hi⟩
