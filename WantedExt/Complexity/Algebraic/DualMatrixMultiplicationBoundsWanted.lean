@@ -10,7 +10,6 @@ module
 
 public import Batteries.Util.ProofWanted
 public import CSLibExt.Complexity.Algebraic.DualMatrixMultiplicationBounds
-public import Mathlib.Algebra.CharP.Basic
 public import CSLibExt.Complexity.Algebraic.DualMatrixMultiplicationBoundsRectangularOperationRankBridge
 public import CSLibExt.Complexity.Algebraic.DualMatrixMultiplicationBoundsRectangularNaiveUpper
 
@@ -36,7 +35,7 @@ namespace Cslib.Complexity.Algebraic.DualMatrixMultiplicationBoundsWanted
 
 open Cslib.Complexity.Algebraic
 
-universe u v
+universe u
 
 /-- **Coppersmith's rectangular exponent.** For every field $F$, the rectangular matrix
 multiplication exponent of the arithmetic-circuit model at aspect $0.172$ equals $2$: an
