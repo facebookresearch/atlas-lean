@@ -1,5 +1,5 @@
 {
   "rows": [
-    {"path": "MathlibExt/Algebra/Homology/PartialTotalAdjacentCore.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "f6f3b8a829f1e2d8489c2e8a6f53f2f602516151d67d4f233b424df30f2d04fb", "rationale": "ATLAS adds its copyright notice and compares adjacent chain/cochain interval charts through typed component formulas, literal extension-object coordinates and the uniform-stage isomorphism.", "upstream_commit": "9a495da20622876d4a72852b4de7e0921e976bc0", "upstream_sha256": "4ea0564d8bf4654fcf0b320537159f18643bf834db50fe67885f24f4f90821e6"}
+    {"path": "MathlibExt/Algebra/Homology/PartialTotalAdjacentCore.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "8f334ffccca75a0e18aa118ea3b562440a9a1aaf0d62d4a9bab4ccbba206859d", "rationale": "ATLAS adds its copyright notice and compares adjacent chain/cochain interval charts by native component isomorphism-map laws and an explicit functorial equality-transport square, retaining the uniform-stage isomorphism.", "upstream_commit": "9a495da20622876d4a72852b4de7e0921e976bc0", "upstream_sha256": "4ea0564d8bf4654fcf0b320537159f18643bf834db50fe67885f24f4f90821e6"}
   ]
 }
