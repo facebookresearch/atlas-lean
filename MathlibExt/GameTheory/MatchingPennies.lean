@@ -139,8 +139,8 @@ private theorem matchingPennies_isMixedNash_iff (σ : Fin 2 → StdSimplex ℝ B
     -- vanish, and with them the differences of the weights.
     have hx : (σ 0).weights true = (σ 0).weights false := by linarith
     have hy : (σ 1).weights true = (σ 1).weights false := by linarith
-    intro i b
-    fin_cases i <;> cases b <;> simp <;> linarith
+    simp only [Fin.forall_fin_two, Bool.forall_bool]
+    refine ⟨⟨?_, ?_⟩, ?_, ?_⟩ <;> linarith
   · intro h i a
     fin_cases i <;> cases a <;> simp [u0t, u0f, u1t, u1f, e0, e1, h]
 
