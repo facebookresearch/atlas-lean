@@ -12,7 +12,6 @@ public import Mathlib.Analysis.SpecialFunctions.Pow.Deriv
 public import Mathlib.Analysis.SpecialFunctions.Log.PosLog
 public import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 import Domains.Biology.Epidemiology.SIRExistence
-import MathlibExt.Analysis.PerronKernel
 import Mathlib.Analysis.Calculus.Deriv.MeanValue
 import Mathlib.Analysis.Calculus.LocalExtr.Basic
 
@@ -959,7 +958,8 @@ private lemma IsImportSolution.infected_eq_conv (h : IsImportSolution lam γ ν 
           rw [hexp]
           ring
   rw [intervalIntegral.integral_congr hint, intervalIntegral.integral_const_mul,
-    PerronKernel.integral_exp_mul (neg_ne_zero.2 ha), mul_zero, exp_zero, (hexpl t ht).2,
+    intervalIntegral.integral_comp_mul_left (fun x => exp x) (neg_ne_zero.2 ha), integral_exp,
+    smul_eq_mul, mul_zero, exp_zero, (hexpl t ht).2,
     importInfected, importSusceptible, importRatio]
   have he1 : exp (-(lam + ν) * t) = exp (-γ * t) * exp (-(lam - γ + ν) * t) := by
     rw [← exp_add]
