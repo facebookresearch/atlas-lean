@@ -20,6 +20,7 @@ Discrete Methods 1 (1980), 216-227, doi:10.1137/0601025.
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
@@ -50,11 +51,9 @@ Encoding: the instance is decoded from a bitstring with the repository's
 canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
 bitstrings decoding to malformed instances, are no-instances.
 
-NP-completeness is stated in the same form as the proved results in
-`CSLibExt.Computability.Complexity.Karp`: membership in
-`MetaMathlibExt.ComplexityTheory.NP`, plus a polynomial-time many-one
-reduction from every language in `NP`
-(`Cslib.CookLevin.PolyManyOneRed`).
+The module states the two halves of NP-completeness described in `WantedExt/README.md`: membership
+in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed`
+from SAT (`Cslib.CookLevin.satDec`).
 -/
 
 /-- An instance: the loop length `N`, the list of variables as (start time, duration) pairs,
@@ -85,12 +84,18 @@ noncomputable def registerSufficiencyForLoopsDec :
   | some i => decide (WellFormed i ∧ RegisterSufficiencyForLoopsFeasible i)
   | none => false
 
-/-- **REGISTER SUFFICIENCY FOR LOOPS is NP-complete.** Source: Garey and Johnson (1979), [PO3];
-Garey, Johnson, Miller, and Papadimitriou (1980). -/
-public theorem_wanted registerSufficiencyForLoops_npComplete :
-    registerSufficiencyForLoopsDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L registerSufficiencyForLoopsDec
+/-- **REGISTER SUFFICIENCY FOR LOOPS belongs to NP.** A yes-instance has a polynomially bounded
+certificate checkable in polynomial time. -/
+public theorem_wanted registerSufficiencyForLoops_mem_NP :
+    registerSufficiencyForLoopsDec ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to REGISTER SUFFICIENCY FOR LOOPS.** The reduction is polynomial-time and
+preserves the decision on every bit string.
+
+For the underlying NP-hardness result: Garey and Johnson (1979), [PO3]; Garey, Johnson, Miller,
+and Papadimitriou (1980). -/
+public theorem_wanted satDec_polyManyOneRed_registerSufficiencyForLoops :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec registerSufficiencyForLoopsDec
 
 end MetaMathlibExt.Complexity.NPComplete.RegisterSufficiencyForLoops
