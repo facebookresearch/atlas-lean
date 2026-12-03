@@ -34,7 +34,7 @@ open scoped ZeroObject
 namespace MathlibExtTest.Algebra.Homology.SignedTotalizationFixture
 
 /-- Two adjacent objects with zero objects elsewhere. -/
-def pairObjects {D : Type*} [Category D] [HasZeroObject D] (M : D) : ℕ → D
+abbrev pairObjects {D : Type*} [Category D] [HasZeroObject D] (M : D) : ℕ → D
   | 0 => M
   | 1 => M
   | _ + 2 => 0
