@@ -29,6 +29,7 @@ import optimize_imports as optimizer
 
 REAL_OS = os
 RENAME, DELETE, ATTRIB, REVOKE = 0x20, 0x1, 0x8, 0x40
+VNODE, ADD, CLEAR = -4, 0x1, 0x20
 
 
 class Fs:
@@ -61,7 +62,8 @@ class Watches:
     """A fake kqueue with fake watch descriptors.
 
     `refuse` maps a path to the errno its open fails with; `arm_errno` makes arming fail;
-    `events` maps a path to the notes its watch reports at the first poll. `on_open(path)`,
+    `events` maps a path to the notes its watch reports at the first poll, as far as its
+    registration asked for them. `registered` keeps each armed registration. `on_open(path)`,
     `on_refuse(path)` and `on_arm(count)` run when a watch is opened, when an open fails, and
     when watches are armed (count 1 for the first arming).
     """
@@ -74,13 +76,15 @@ class Watches:
         self.on_open, self.on_refuse, self.on_arm = on_open, on_refuse, on_arm
         self.open_fds: dict[int, Path] = {}
         self.armed: list[set[Path]] = []
+        self.registered: dict[int, types.SimpleNamespace] = {}
         self.next_fd = 10**6
 
     def select(self) -> types.SimpleNamespace:
         module = types.SimpleNamespace(
             KQ_NOTE_RENAME=RENAME, KQ_NOTE_DELETE=DELETE, KQ_NOTE_ATTRIB=ATTRIB, KQ_NOTE_REVOKE=REVOKE,
-            KQ_FILTER_VNODE=-4, KQ_EV_ADD=0x1, KQ_EV_CLEAR=0x20, KQ_EV_ERROR=0x4000, KQ_EV_EOF=0x8000,
-            kevent=lambda ident, filter=None, flags=None, fflags=None: types.SimpleNamespace(ident=ident))
+            KQ_FILTER_VNODE=VNODE, KQ_EV_ADD=ADD, KQ_EV_CLEAR=CLEAR, KQ_EV_ERROR=0x4000, KQ_EV_EOF=0x8000,
+            kevent=lambda ident, filter=None, flags=None, fflags=None: types.SimpleNamespace(
+                ident=ident, filter=filter, flags=flags, fflags=fflags))
         if self.kqueue:
             module.kqueue = self.queue
         return module
@@ -96,11 +100,16 @@ class Watches:
                     if watches.arm_errno is not None:
                         raise OSError(watches.arm_errno, REAL_OS.strerror(watches.arm_errno))
                     watches.armed.append({watches.open_fds[change.ident] for change in changes})
+                    watches.registered.update((change.ident, change) for change in changes)
                     if watches.on_arm:
                         watches.on_arm(len(watches.armed))
                     return []
-                ready = [types.SimpleNamespace(ident=fd, flags=0, fflags=watches.events.pop(path))
-                         for fd, path in watches.open_fds.items() if path in watches.events]
+                ready = []
+                for fd, path in watches.open_fds.items():
+                    asked = watches.registered[fd].fflags if fd in watches.registered else 0
+                    if path in watches.events and watches.events[path] & asked:
+                        ready.append(types.SimpleNamespace(ident=fd, flags=0,
+                                                           fflags=watches.events.pop(path) & asked))
                 return ready[:count]
 
             def close(self) -> None:
@@ -145,6 +154,16 @@ class Watches:
 
 
 @contextmanager
+def optimizer_input(test: AncestorWatchTests, path: Path):
+    """Guard `path` instead of the test's own input."""
+    original, test.input = test.input, path
+    try:
+        yield
+    finally:
+        test.input = original
+
+
+@contextmanager
 def faked(fs: Fs, watches: Watches):
     def lstat(path):
         return types.SimpleNamespace(**fs.look(path))
@@ -183,6 +202,8 @@ class AncestorWatchTests(unittest.TestCase):
         watches = Watches(fs)
         self.guard(fs, watches)
         self.assertIn(self.home, watches.armed[0])
+        self.assertEqual({(change.filter, change.flags, change.fflags) for change in watches.registered.values()},
+                         {(VNODE, ADD | CLEAR, RENAME | DELETE | ATTRIB | REVOKE)})
 
     def test_an_unrelated_write_in_an_armed_ancestor_is_no_change(self) -> None:
         # A write in an ancestor between the record of its stamps and the arming of its watch.
@@ -243,6 +264,23 @@ class AncestorWatchTests(unittest.TestCase):
                 fs = Fs()
                 with self.assertRaisesRegex(ValueError, self.changed(self.home, r" \(ancestor moved or changed\)$")):
                     self.guard(fs, Watches(fs, events={self.home: note}))
+
+    def test_a_symlink_in_the_path_is_never_watched_and_keeps_its_strict_stamps(self) -> None:
+        link = self.home / "link"
+        link.symlink_to("project", target_is_directory=True)
+        linked = link / self.input.name
+        for name, change in (("no change", False), ("replaced before arming", True)):
+            with self.subTest(name):
+                fs = Fs()
+                watches = Watches(fs, on_arm=lambda count: change and count == 1 and fs.replace(link))
+                with optimizer_input(self, linked):
+                    if change:
+                        with self.assertRaisesRegex(ValueError, self.changed(link) + "$"):
+                            self.guard(fs, watches)
+                    else:
+                        self.guard(fs, watches)
+                self.assertTrue(all(link not in armed for armed in watches.armed))
+                self.assertIn(self.project, watches.armed[-1])
 
     def test_an_input_directory_keeps_its_strict_stamps_with_its_watch_armed(self) -> None:
         for name, window in (("before arming", True), ("while guarded", False)):
