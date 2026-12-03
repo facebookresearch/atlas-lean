@@ -109,11 +109,21 @@ physics literature (`lemma` otherwise).
 
 A graph PR changes the ATLAS wiki: `blueprint/roadmap/`, `blueprint/links/`,
 `blueprint/atlas.json`, `blueprint/coverage/`, `scripts/taxonomy.json`,
-`scripts/wiki-sync.json`, `scripts/card-moves.jsonl`, or
+`scripts/wiki-sync.json`, the card move ledger (`scripts/card-moves.jsonl` and
+`scripts/card-moves.d/`), or
 `scripts/mathgraph-map.jsonl`, except for a Lean PR's edits for the
 declarations it renames, moves or removes, and a graph-sync batch (below).
 Hold it against the [graph rules](docs/BLUEPRINT.md#graph-rules) and the
-[graph PR requirements](CONTRIBUTING.md#graph-prs). Beyond the required
+[graph PR requirements](CONTRIBUTING.md#graph-prs). The required
+`check the graph` job's move-ledger step checks the ledger from its rows (and,
+against the base, its unchanged frozen file and published fragments, new
+fragments' stamps and their independence), reading only Git tree-entry
+metadata for regular roadmap `README.md` files, not page contents. Whether each
+move ends at a live page of its article, and who owns it, is checked by the
+site build's ledger step (`scripts/cards.py moves`, which also writes the
+receipt the site serves); whether every move since the base has its row is
+checked only by `check the cards`. Neither gates the merge, so read their
+results on a PR that moves pages. Beyond the required
 `check the graph` job
 ([What the tools own](docs/BLUEPRINT.md#what-the-tools-own)), check what it
 only warns about, what `autoform audit` reports, and what only a reader can:
@@ -124,7 +134,7 @@ only warns about, what `autoform audit` reports, and what only a reader can:
 | **Planned pages** | Is the result unambiguous, and are its prerequisites complete? | Check the statement against its cited source as you would against a declaration ([Mathematical faithfulness](#mathematical-faithfulness)), and that its `## Depends on` and `## Proof depends on` leave no gap. |
 | **Expansions** | Do the new pages cover the node at a sensible granularity? | Each wanted statement is faithful to its source, and each step of [Expanding a node](docs/BLUEPRINT.md#expanding-a-node) was followed: the order among new planned pages is right, no link still points at the node, and no page became a wanted statement too early. |
 | **Duplicates** | Is this result already a page or a declaration? | Search before accepting a new page; two pages for one declaration are a finding. |
-| **Prose and citations** | Will the page stay true, and are its sources real? | No prose about the library's state ("the Lean proof", "not formalized"). Each citation is checked against the cited edition, including theorem numbers. |
+| **Prose and citations** | Will the page stay true, and are its sources real? | No prose about the library's state ("the Lean proof", "not formalized"). Each citation is checked against the cited edition, including theorem numbers. A planned page, a statement page with no Lean link (held pages included; folder pages are outside the rule, and a card's follows [cards.md](docs/cards.md)), follows [Rest on settled sources](docs/BLUEPRINT.md#writing-pages): a new one stays out of the pull request until sources settle its statement, and any clause whose mathematics a pull request adds or changes on one rests on a settling source; a clause whose mathematics a pull request leaves as it is, and the restatement that a hold or an unlink needs, are not held up; any other clause added or changed on such a page rests on a settling source. |
 | **Cards** | Is each card one idea a reader would look for? | Its main statement is that idea stated exactly, its opening states it faithfully, its `## Idea` helps a learner, and its importance and level are right. A stronger, weaker or special form of the main statement belongs in the card only with a reason in its `## Statements` item. Links to other cards are teaching links under `## Background` ([Cards](docs/BLUEPRINT.md#cards)); a card never carries dependency sections. |
 | **Held pages** | Is the hold still justified? | Don't ask to relink a page whose annotation records a `held` declaration; check that the reason holds and, unless the declaration is private by design, that its issue is linked. |
 

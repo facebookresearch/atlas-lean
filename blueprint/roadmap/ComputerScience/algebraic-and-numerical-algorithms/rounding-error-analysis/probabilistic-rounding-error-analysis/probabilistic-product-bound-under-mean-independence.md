@@ -20,7 +20,7 @@ Since [stochastic rounding errors are mean independent](stochastic-rounding-erro
 
 ## Proof depends on
 
-- [Azuma's inequality](../../../../Probability/concentration-inequalities/azuma-inequality.md)
+- [Azuma's inequality](../../../../Probability/concentration-inequalities/azuma-s-inequality/azuma-inequality.md)
 - [Stochastic rounding errors are mean independent](stochastic-rounding-errors-are-mean-independent.md)
 
 ## Sources

@@ -102,7 +102,7 @@ def spell {α : Type*} : List (List α) → List α
   | [] => []
   | v :: W => v ++ W.flatMap fun u => u.getLast?.toList
 
-private theorem kmers_cons {α : Type*} (k : ℕ) (a : α) (s : List α)
+theorem kmers_cons {α : Type*} (k : ℕ) (a : α) (s : List α)
     (hs : k ≤ s.length + 1) :
     kmers k (a :: s) = (a :: s).take k :: kmers k s := by
   have h : (a :: s).length + 1 - k = (s.length + 1 - k) + 1 := by
@@ -117,7 +117,7 @@ private theorem kmers_short {α : Type*} (k : ℕ) (s : List α) (hs : s.length 
   have h : s.length + 1 - k = 0 := by omega
   simp [kmers, h]
 
-private theorem kmers_exact {α : Type*} (k : ℕ) (s : List α) (hs : s.length = k) :
+theorem kmers_exact {α : Type*} (k : ℕ) (s : List α) (hs : s.length = k) :
     kmers k s = [s] := by
   simp [kmers, hs]
 
@@ -125,7 +125,7 @@ private theorem dropLast_append_last {α : Type*} (s : List α) :
     s.dropLast ++ s.getLast?.toList = s := by
   simpa only [List.dropLast_eq_take] using List.take_append_getLast? s
 
-private theorem spell_prepend {α : Type*} (a : α) (u : List α) (W : List (List α)) :
+theorem spell_prepend {α : Type*} (a : α) (u : List α) (W : List (List α)) :
     spell ((a :: u.dropLast) :: u :: W) = a :: spell (u :: W) := by
   simp only [spell, List.flatMap_cons, List.cons_append]
   rw [← List.append_assoc, dropLast_append_last]

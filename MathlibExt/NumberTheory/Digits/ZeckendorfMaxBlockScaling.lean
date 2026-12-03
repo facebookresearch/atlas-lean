@@ -43,6 +43,21 @@ $\sum_{k=1}^{N-1} e_k \omega^k + (1 + e_N) \omega^N = 1$: the sequence $p_m / \o
 convex combination of its next $N$ terms, with positive weight on the first of them, so it attains
 its infimum at $m = 0$ and is constant. Thus $\tilde Q_m = \tilde Q_0^{\,m+1}$, and the lemma
 follows by shifting the series.
+
+For a list $L$ of length at least $2$ with nonzero first entry and a strictly decreasing sequence
+$Q$ in $(0, 1)$ evaluating $E^*$ bijectively onto $(0, 1)$, `tsum_lStarInf_mul_eq` shows that
+$\varepsilon$ and $\inf(\varepsilon)$ have the same value for $\varepsilon \in E^*$. In the
+finite-support case the long recursion pays for the unit removed from the last nonzero digit;
+when there is no last nonzero digit the coefficient function is unchanged.
+
+## References
+
+- Sungkon Chang, *Distribution of Zeckendorf Expressions*, INTEGERS 25 (2025), Article A25,
+  Definition 19 and Lemma 4, p. 12; Theorem 6, Equation (6), p. 12 (long recursion);
+  Lemma 16, p. 32 (geometric scaling). https://math.colgate.edu/~integers/z25/z25.pdf
+- Sungkon Chang, *The weak converse of Zeckendorf’s Theorem*, Research in Number Theory 7 (2021),
+  Article 48, Theorem 24, cited for the fundamental sequence and the long recursion by
+  Theorem 6 of the 2025 paper.
 -/
 
 namespace MetaMathlibExt
@@ -59,6 +74,59 @@ Source: Sungkon Chang, *Distribution of Zeckendorf Expressions*, INTEGERS 25 (20
 Section 2 (arXiv:2308.12872v1, Section 2.3). -/
 public def lStarCollection (L : List ℕ) : Set (ℕ → ℕ) :=
   {ε | ε ≠ 0 ∧ ∃ I, IsLStarBlockSum L I ε}
+
+/-- **The coefficient function $\inf(\varepsilon)$.** Let $L$ be a list of natural numbers and
+$\varepsilon : \mathbb{N} \to \mathbb{N}$ a coefficient function, with indices starting at $0$.
+If $\varepsilon$ has a last nonzero entry, at index $c$, then $\inf(\varepsilon)$ agrees with
+$\varepsilon$ at the indices $i < c$, equals $\varepsilon_c - 1$ at $c$, and agrees with the
+maximal $L^*$-block starting at index $c + 1$ at the indices $i > c$. Otherwise, that is, when
+$\varepsilon$ has infinite support or is zero, $\inf(\varepsilon) = \varepsilon$.
+
+In the paper's one-based indexing the last nonzero entry sits at index $c + 1$, and
+$\inf(\varepsilon) = \operatorname{res}_{c+1}(\varepsilon) - \beta^{c+1} + \bar\beta^{c+2}$,
+where $\operatorname{res}_{c+1}(\varepsilon)$ keeps the entries of $\varepsilon$ at the indices
+at most $c + 1$, $\beta^{c+1}$ has a single entry $1$ at index $c + 1$ and zeros elsewhere, and
+$\bar\beta^{c+2}$ is the maximal $L^*$-block starting at index $c + 2$ (all in paper indices).
+
+Source: Sungkon Chang, *Distribution of Zeckendorf Expressions*, INTEGERS 25 (2025), Article A25,
+Section 2 (arXiv:2308.12872v1, Section 2.3). -/
+public noncomputable def lStarInf (L : List ℕ) (ε : ℕ → ℕ) : ℕ → ℕ := by
+  classical
+  exact if h : ∃ c, ε c ≠ 0 ∧ ∀ i, c < i → ε i = 0 then
+    fun i => if i < h.choose then ε i else if i = h.choose then ε i - 1
+      else maxLStarBlock L (h.choose + 1) i
+  else ε
+
+/-- **$\inf(\varepsilon) = \varepsilon$ for infinite support.** Let $L$ be a list of natural
+numbers and $\varepsilon : \mathbb{N} \to \mathbb{N}$ a coefficient function with infinitely many
+nonzero entries (for every $c$ there is $i > c$ with $\varepsilon_i \ne 0$). Then
+$\inf(\varepsilon) = \varepsilon$, where $\inf$ is taken with respect to $L$.
+
+Source: Sungkon Chang, *Distribution of Zeckendorf Expressions*, INTEGERS 25 (2025), Article A25,
+Section 2 (arXiv:2308.12872v1, Section 2.3). -/
+public theorem lStarInf_of_infinite_support (L : List ℕ) {ε : ℕ → ℕ}
+    (hε : ∀ c, ∃ i, c < i ∧ ε i ≠ 0) : lStarInf L ε = ε := by
+  have h : ¬ ∃ c, ε c ≠ 0 ∧ ∀ i, c < i → ε i = 0 := by
+    rintro ⟨c, -, hc⟩
+    obtain ⟨i, hi, hne⟩ := hε c
+    exact hne (hc i hi)
+  simp [lStarInf, h]
+
+/-- **The lower representative at a last nonzero digit.** If $\varepsilon_c \ne 0$ and every
+later entry is zero, then $\inf(\varepsilon)$ agrees with $\varepsilon$ before $c$, has digit
+$\varepsilon_c - 1$ at $c$, and is the maximal $L^*$-block starting at $c+1$ after $c$. -/
+public theorem lStarInf_of_last_nonzero (L : List ℕ) {ε : ℕ → ℕ} {c : ℕ}
+    (hc : ε c ≠ 0) (hzero : ∀ i, c < i → ε i = 0) :
+    (∀ i < c, lStarInf L ε i = ε i) ∧ lStarInf L ε c = ε c - 1 ∧
+      ∀ i, c < i → lStarInf L ε i = maxLStarBlock L (c + 1) i := by
+  have h : ∃ j, ε j ≠ 0 ∧ ∀ i, j < i → ε i = 0 := ⟨c, hc, hzero⟩
+  have hchoose : h.choose = c := by
+    rcases lt_trichotomy h.choose c with hlt | heq | hgt
+    · exact (hc (h.choose_spec.2 c hlt)).elim
+    · exact heq
+    · exact (h.choose_spec.1 (hzero _ hgt)).elim
+  rw [lStarInf, dite_eq_left h, hchoose]
+  exact ⟨fun i hi => by simp [hi], by simp, fun i hi => by simp [not_lt_of_ge hi.le, hi.ne']⟩
 
 end
 
@@ -78,28 +146,22 @@ private structure FundHyp (L : List ℕ) (Q : ℕ → ℝ) : Prop where
 
 variable {L : List ℕ} {Q : ℕ → ℝ}
 
-private theorem mlb_of_lt {s i : ℕ} (h : i < s) : maxLStarBlock L s i = 0 := by
-  simp [maxLStarBlock, h]
-
-private theorem mlb_of_le {s i : ℕ} (h : s ≤ i) :
-    maxLStarBlock L s i = L.getD ((i - s) % L.length) 0 := by
-  simp [maxLStarBlock, Nat.not_lt.mpr h]
-
 private theorem mlb_add (s j : ℕ) : maxLStarBlock L s (j + s) = maxLStarBlock L 0 j := by
-  simp [maxLStarBlock]
+  rw [maxLStarBlock_of_le (Nat.le_add_left s j), maxLStarBlock_of_le (Nat.zero_le j)]
+  simp
 
 private theorem mlb_self (s : ℕ) : maxLStarBlock L s s = L.getD 0 0 := by
-  simp [maxLStarBlock]
+  simp [maxLStarBlock_of_le (le_refl s)]
 
 private theorem mlb_add_mul (s k : ℕ) : maxLStarBlock L s (s + L.length * k) = L.getD 0 0 := by
-  simp [maxLStarBlock]
+  simp [maxLStarBlock_of_le (Nat.le_add_right s (L.length * k))]
 
 /-- Past index `m + N`, the maximal blocks starting at `m` and at `m + N` agree. -/
 private theorem mlb_tail (m i : ℕ) :
     maxLStarBlock L m (i + (m + L.length)) =
       maxLStarBlock L (m + L.length) (i + (m + L.length)) := by
-  simp only [maxLStarBlock, show ¬ i + (m + L.length) < m by omega,
-    show ¬ i + (m + L.length) < m + L.length by omega, ite_false]
+  rw [maxLStarBlock_of_le (show m ≤ i + (m + L.length) by omega),
+    maxLStarBlock_of_le (Nat.le_add_left (m + L.length) i)]
   congr 1
   rw [show i + (m + L.length) - m = i + L.length by omega,
     show i + (m + L.length) - (m + L.length) = i by omega, Nat.add_mod_right]
@@ -206,7 +268,7 @@ private theorem unit_mem (hL : 1 ≤ L.length) (he : L.getD 0 0 ≠ 0) (j : ℕ)
   · intro i hi1 hi2
     have hmin := Nat.find_min hex (show i - j < r by omega)
     push Not at hmin
-    rw [mlb_of_le hi1]
+    rw [maxLStarBlock_of_le hi1]
     refine le_antisymm ?_ ?_
     · by_cases hij : i = j
       · subst hij
@@ -216,7 +278,7 @@ private theorem unit_mem (hL : 1 ≤ L.length) (he : L.getD 0 0 ≠ 0) (j : ℕ)
       · subst hij
         simpa using hmin
       · simpa [hij, show i - j ≠ 0 by omega] using hmin
-  · rw [mlb_of_le (by omega), show j + r - j = r by omega]
+  · rw [maxLStarBlock_of_le (by omega), show j + r - j = r by omega]
     by_cases hr0 : r = 0
     · simpa [hr0] using hrspec
     · simpa [hr0, show j + r ≠ j by omega] using hrspec
@@ -285,7 +347,7 @@ private theorem sum_range_mlb_eq_sum_Ico (s n : ℕ) (hsn : s ≤ n) :
     ∑ k ∈ range n, (maxLStarBlock L s k : ℝ) * Q k =
       ∑ k ∈ Ico s n, (maxLStarBlock L s k : ℝ) * Q k := by
   rw [← sum_range_add_sum_Ico _ hsn, sum_eq_zero (fun k hk => ?_), zero_add]
-  simp [mlb_of_lt (mem_range.mp hk)]
+  simp [maxLStarBlock_of_lt (mem_range.mp hk)]
 
 /-- **Partial sums of a maximal block** (Chang 2021, Lemma 38 of arXiv:2007.12169v3). Every
 partial sum of $\sum_k (\bar\beta_m)_k Q_k$ is at most $p_m$. For `m = 0` the truncations of
@@ -357,8 +419,8 @@ private theorem FundHyp.sum_range_mlb_le (h : FundHyp L Q) (m n : ℕ) :
       by_contra hlt
       push Not at hlt
       have h0 : S = 0 := sum_eq_zero fun k hk => by
-        simp [mlb_of_lt (show k < m + 1 by have := mem_range.mp hk; omega)]
-      rw [h0, mlb_of_lt hlt] at hspec
+        simp [maxLStarBlock_of_lt (show k < m + 1 by have := mem_range.mp hk; omega)]
+      rw [h0, maxLStarBlock_of_lt hlt] at hspec
       simp at hspec
       linarith [h.pos m]
     have hQM := h.pos M
@@ -382,7 +444,7 @@ private theorem FundHyp.sum_range_mlb_le (h : FundHyp L Q) (m n : ℕ) :
       refine isLStarBlockSum_single hmM (fun i _ hi => by simp [hζ, hi]) ?_ (fun i hi => ?_)
       · simpa [hζ] using hcβ
       · rcases hi with hi | hi
-        · simp [hζ, show i < M by omega, mlb_of_lt hi]
+        · simp [hζ, show i < M by omega, maxLStarBlock_of_lt hi]
         · simp [hζ, show ¬ i < M by omega, show i ≠ M by omega]
     have hζout : ∀ i, M < i → ζ i = 0 := fun i hi => by
       simp [hζ, show ¬ i < M by omega, show i ≠ M by omega]
@@ -392,7 +454,7 @@ private theorem FundHyp.sum_range_mlb_le (h : FundHyp L Q) (m n : ℕ) :
       · exact sum_congr rfl fun k hk => by simp [hζ, mem_range.mp hk]
       · simp [hζ]
     have hζm : ζ m = 0 := by
-      simp [hζ, show m < M by omega, mlb_of_lt (show m < m + 1 by omega)]
+      simp [hζ, show m < M by omega, maxLStarBlock_of_lt (show m < m + 1 by omega)]
     -- a member of `E*` vanishing at `m` with value `Q m`
     have key : ∃ η ∈ lStarCollection L, η m = 0 ∧ ∑' k, (η k : ℝ) * Q k = Q m := by
       rcases eq_or_lt_of_le (show S + c * Q M ≤ Q m by linarith) with heq | hlt
@@ -633,7 +695,7 @@ private theorem FundHyp.tsum_mlb (h : FundHyp L Q) (m : ℕ) :
       sum_congr rfl fun k hk => by
         have hk' := mem_range.mp hk
         by_cases hkm : k < m
-        · rw [hbelow' k hkm, mlb_of_lt hkm]
+        · rw [hbelow' k hkm, maxLStarBlock_of_lt hkm]
         · rw [hmid k (by omega) hk']
     have hlast : (ε a : ℝ) + 1 ≤ maxLStarBlock L m a := by exact_mod_cast hend
     rw [hsum]
@@ -664,17 +726,17 @@ private theorem FundHyp.pSeq_rec (h : FundHyp L Q) (m : ℕ) :
   rw [← h.tsum_mlb m, ← h.tsum_mlb (m + L.length), h.tsum_mlb_split m (m + L.length),
     h.tsum_mlb_split (m + L.length) (m + L.length)]
   have hzero : ∑ k ∈ range (m + L.length), (maxLStarBlock L (m + L.length) k : ℝ) * Q k = 0 :=
-    sum_eq_zero fun k hk => by simp [mlb_of_lt (mem_range.mp hk)]
+    sum_eq_zero fun k hk => by simp [maxLStarBlock_of_lt (mem_range.mp hk)]
   have htail : ∑' i, (maxLStarBlock L m (i + (m + L.length)) : ℝ) * Q (i + (m + L.length)) =
       ∑' i, (maxLStarBlock L (m + L.length) (i + (m + L.length)) : ℝ) *
         Q (i + (m + L.length)) :=
     tsum_congr fun i => by rw [mlb_tail]
   have hhead : ∑ k ∈ range (m + L.length), (maxLStarBlock L m k : ℝ) * Q k =
       ∑ k ∈ range L.length, (L.getD k 0 : ℝ) * pSeq Q (m + k + 1) := by
-    rw [sum_range_add, sum_eq_zero (fun k hk => by simp [mlb_of_lt (mem_range.mp hk)]),
+    rw [sum_range_add, sum_eq_zero (fun k hk => by simp [maxLStarBlock_of_lt (mem_range.mp hk)]),
       zero_add]
     refine sum_congr rfl fun k hk => ?_
-    rw [pSeq_succ, mlb_of_le (by omega), show m + k - m = k by omega,
+    rw [pSeq_succ, maxLStarBlock_of_le (by omega), show m + k - m = k by omega,
       Nat.mod_eq_of_lt (mem_range.mp hk)]
   rw [hzero, zero_add, htail, hhead]
 
@@ -871,10 +933,52 @@ public theorem tsum_maxLStarBlock_mul_eq (L L' : List ℕ) (hL : 2 ≤ L.length)
       by_contra hks
       push Not at hks
       exact hnot ⟨k - s, by simp only; omega⟩
-    exact hk (by simp [mlb_of_lt hks])
+    exact hk (by simp [maxLStarBlock_of_lt hks])
   rw [← (add_left_injective s).tsum_eq hsupp, ← tsum_mul_left]
   refine tsum_congr fun j => ?_
   rw [mlb_add, hgeom (j + s), hgeom j]
   ring
+
+/-- **$\varepsilon$ and $\inf(\varepsilon)$ have the same value.** Let $L$ be a list of natural
+numbers of length at least $2$ with nonzero first entry, let $E^*$ be the set of nonzero
+coefficient functions $\mathbb N \to \mathbb N$ that are sums of finitely or infinitely many
+disjoint proper $L^*$-blocks, and let $Q$ be a strictly decreasing sequence in $(0, 1)$ such that
+$\varepsilon \mapsto \sum_k \varepsilon_k Q_k$ is a bijection from $E^*$ onto $(0, 1)$; indices
+start at $0$. For $\varepsilon \in E^*$ define $\inf(\varepsilon)$ as follows: if $\varepsilon$
+has infinitely many nonzero entries, then $\inf(\varepsilon) = \varepsilon$; otherwise, with $c$
+the largest index such that $\varepsilon_c \ne 0$, $\inf(\varepsilon)$ agrees with $\varepsilon$
+at the indices below $c$, has entry $\varepsilon_c - 1$ at index $c$, and agrees at the indices
+above $c$ with the maximal $L^*$-block starting at index $c + 1$. Then every
+$\varepsilon \in E^*$ satisfies $\sum_k \varepsilon_k Q_k = \sum_k \inf(\varepsilon)_k Q_k$.
+
+Source: Sungkon Chang, *Distribution of Zeckendorf Expressions*, INTEGERS 25 (2025), Article A25,
+Lemma 4 (`integers-2025-A25-lem-4`; arXiv:2308.12872v1, Section 2.3). -/
+public theorem tsum_lStarInf_mul_eq (L : List ℕ) (hL : 2 ≤ L.length)
+    (he : L.getD 0 0 ≠ 0) {Q : ℕ → ℝ} (hQ : StrictAnti Q) (hQ01 : ∀ n, 0 < Q n ∧ Q n < 1)
+    (hbij : Set.BijOn (fun ε : ℕ → ℕ => ∑' k, (ε k : ℝ) * Q k) (lStarCollection L)
+      (Set.Ioo 0 1)) {ε : ℕ → ℕ} (hε : ε ∈ lStarCollection L) :
+    ∑' k, (ε k : ℝ) * Q k = ∑' k, (lStarInf L ε k : ℝ) * Q k := by
+  classical
+  by_cases hlast : ∃ c, ε c ≠ 0 ∧ ∀ i, c < i → ε i = 0
+  · obtain ⟨c, hc, hzero⟩ := hlast
+    obtain ⟨hbefore, hat, hafter⟩ := lStarInf_of_last_nonzero L hc hzero
+    have h : FundHyp L Q := ⟨hL, he, hQ, fun n => (hQ01 n).1, fun n => (hQ01 n).2, hbij⟩
+    have hterm (k : ℕ) : (lStarInf L ε k : ℝ) * Q k =
+        (ε k : ℝ) * Q k + (maxLStarBlock L (c + 1) k : ℝ) * Q k -
+          (if k = c then Q c else 0) := by
+      rcases lt_trichotomy k c with hk | hkc | hk
+      · simp [hbefore k hk, hk.ne, maxLStarBlock_of_lt (show k < c + 1 by omega)]
+      · subst k
+        simp [hat, maxLStarBlock_of_lt (Nat.lt_succ_self c),
+          Nat.cast_sub (Nat.one_le_iff_ne_zero.mpr hc)]
+        ring
+      · simp [hafter k hk, hk.ne', hzero k hk]
+    have hs : Summable (fun k => if k = c then Q c else 0) :=
+      summable_of_ne_finset_zero (s := {c}) fun k hk =>
+        ite_eq_right (by simpa using hk)
+    rw [tsum_congr hterm, ((h.summable_of_mem hε).add (h.summable_mlb _)).tsum_sub hs,
+      (h.summable_of_mem hε).tsum_add (h.summable_mlb _), h.tsum_mlb, pSeq_succ,
+      tsum_eq_single c (fun k hk => ite_eq_right hk), ite_eq_left rfl, add_sub_cancel_right]
+  · simp [lStarInf, hlast]
 
 end MetaMathlibExt
