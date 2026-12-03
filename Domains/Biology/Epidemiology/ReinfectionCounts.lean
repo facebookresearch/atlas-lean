@@ -12,6 +12,7 @@ public import MathlibExt.Probability.CorrelationInequalities.Russo
 public import MathlibExt.Probability.Distributions.PoissonGamma
 public import Mathlib.Analysis.Calculus.IteratedDeriv.Defs
 import MathlibExt.Probability.Configuration.CylinderDeriv
+import MathlibExt.Probability.Distributions.BinomialTail
 import Mathlib.Analysis.Calculus.IteratedDeriv.Lemmas
 import Mathlib.Analysis.SpecialFunctions.Complex.LogBounds
 import Mathlib.Analysis.SpecialFunctions.Pow.Continuity
@@ -46,7 +47,7 @@ probability `β` on each day this is a discrete, time-ordered Matérn type II pr
   the exponent truncated at `0`); for `0 ≤ β ≤ 1` these weights sum to `1` over `r` and the weight
   of `r = 0` is `(1 - β)^N`; for `0 < β < 1` the weight of `r` is positive exactly when
   `r ≤ (N + L) / (L + 1)`. For `α > 0`, `0 ≤ ν ≤ 1` and natural numbers `L_N` with
-  `L_N / N → ν`, the weights at `L = L_N` and `β = α / N` converge as `N → ∞`, to the limits
+  `L_N / N → ν`, the weights at `L = L_N` and `β = α / N` converge, as `N → ∞`, to the limits
   that item 7 of the theorem gives: differences of Poisson distribution functions
   (`ProbabilityTheory.poissonCDF`), and the Poisson law of mean `α` when `ν = 0`.
 
@@ -54,9 +55,10 @@ probability `β` on each day this is a discrete, time-ordered Matérn type II pr
 
 The patterns are counted day by day, conditioning on the first day: an exposure there is an
 infection, followed by `L` days of immunity. For every real `β`, the weight of the patterns of `n`
-days with at most `r` infections is the binomial sum `∑_{j ≤ r} C(m, j) β^j (1 - β)^(m - j)` with
-`m = n - L r` truncated at `0`. Differences of these sums give the weights, Cherednik's formula
-follows by telescoping, and the continuous limit from the Poisson limit of each binomial term.
+days with at most `r` infections is the binomial sum `∑_{j ≤ r} C(m, j) β^j (1 - β)^(m - j)`, that
+is `1 - ProbabilityTheory.binomTail m (r + 1) β`, with `m = n - L r` truncated at `0`. Differences
+of these sums give the weights, Cherednik's formula follows by telescoping, and the continuous
+limit from the Poisson limit of each binomial term.
 
 ## References
 
@@ -114,13 +116,15 @@ end
 
 /-! ### Binomial probabilities and distribution functions -/
 
--- `b(n, j) = C(n, j) β^j (1 - β)^(n - j)`, with truncated subtraction in the exponent.
+-- `b(n, j) = C(n, j) β^j (1 - β)^(n - j)`, the summand of `ProbabilityTheory.binomTail`, with
+-- truncated subtraction in the exponent.
 private noncomputable def binPMF (β : ℝ) (n j : ℕ) : ℝ :=
   (n.choose j : ℝ) * β ^ j * (1 - β) ^ (n - j)
 
--- `F(n; s) = ∑_{j ≤ s} b(n, j)`.
+-- The binomial distribution function `F(n; s) = 1 - P(Bin(n, β) ≥ s + 1)`, through the upper
+-- tail `ProbabilityTheory.binomTail`.
 private noncomputable def binCDF (β : ℝ) (n s : ℕ) : ℝ :=
-  ∑ j ∈ range (s + 1), binPMF β n j
+  1 - binomTail n (s + 1) β
 
 private lemma binPMF_eq_zero (β : ℝ) {n j : ℕ} (h : n < j) : binPMF β n j = 0 := by
   simp [binPMF, Nat.choose_eq_zero_of_lt h]
@@ -150,49 +154,45 @@ private lemma binPMF_succ_succ (β : ℝ) (n j : ℕ) :
     push_cast
     ring
 
-private lemma binPMF_succ_zero (β : ℝ) (n : ℕ) :
-    binPMF β (n + 1) 0 = (1 - β) * binPMF β n 0 := by
-  simp [binPMF, pow_succ]
-  ring
+private lemma binCDF_eq_one (β : ℝ) {n s : ℕ} (h : n ≤ s) : binCDF β n s = 1 := by
+  rw [binCDF, binomTail_of_lt (by omega), sub_zero]
 
-private lemma binCDF_zero_right (β : ℝ) (n : ℕ) : binCDF β n 0 = (1 - β) ^ n := by
-  simp [binCDF, binPMF]
-
-private lemma binCDF_succ_right (β : ℝ) (n s : ℕ) :
-    binCDF β n (s + 1) = binCDF β n s + binPMF β n (s + 1) := by
-  rw [binCDF, sum_range_succ]
-  rfl
-
-private lemma binCDF_zero_left (β : ℝ) (s : ℕ) : binCDF β 0 s = 1 := by
-  induction s with
-  | zero => simp [binCDF_zero_right]
-  | succ s ih => rw [binCDF_succ_right, ih, binPMF_eq_zero β (Nat.succ_pos s), add_zero]
-
-private lemma binCDF_succ_succ (β : ℝ) (n s : ℕ) :
-    binCDF β (n + 1) (s + 1) = (1 - β) * binCDF β n (s + 1) + β * binCDF β n s := by
-  unfold binCDF
-  rw [sum_range_succ' _ (s + 1), sum_range_succ' (fun j => binPMF β n j) (s + 1)]
-  simp only [binPMF_succ_succ, binPMF_succ_zero, sum_add_distrib, mul_add, mul_sum]
-  ring
+private lemma binCDF_zero_left (β : ℝ) (s : ℕ) : binCDF β 0 s = 1 :=
+  binCDF_eq_one β (Nat.zero_le s)
 
 private lemma binCDF_succ_left (β : ℝ) (n s : ℕ) :
     binCDF β (n + 1) s = binCDF β n s - β * binPMF β n s := by
-  cases s with
-  | zero =>
-    simp only [binCDF_zero_right, binPMF, Nat.choose_zero_right, Nat.cast_one, pow_zero,
-      one_mul, Nat.sub_zero, pow_succ]
-    ring
-  | succ s =>
-    rw [binCDF_succ_succ, binCDF_succ_right β n s]
+  rw [binCDF, binCDF, binomTail_succ_trials, binPMF]
+  ring
+
+private lemma binCDF_zero_right (β : ℝ) (n : ℕ) : binCDF β n 0 = (1 - β) ^ n := by
+  induction n with
+  | zero => exact binCDF_zero_left β 0
+  | succ n ih =>
+    rw [binCDF_succ_left, ih]
+    simp only [binPMF, Nat.choose_zero_right, Nat.cast_one, pow_zero, one_mul, Nat.sub_zero,
+      pow_succ]
     ring
 
-private lemma binCDF_eq_one (β : ℝ) {n s : ℕ} (h : n ≤ s) : binCDF β n s = 1 := by
-  induction n generalizing s with
-  | zero => exact binCDF_zero_left β s
+private lemma binCDF_succ_right (β : ℝ) (n s : ℕ) :
+    binCDF β n (s + 1) = binCDF β n s + binPMF β n (s + 1) := by
+  induction n with
+  | zero =>
+    rw [binCDF_zero_left, binCDF_zero_left, binPMF_eq_zero β (Nat.succ_pos s), add_zero]
   | succ n ih =>
-    obtain ⟨s, rfl⟩ : ∃ s', s = s' + 1 := ⟨s - 1, by omega⟩
-    rw [binCDF_succ_succ, ih (by omega), ih (by omega)]
+    rw [binCDF_succ_left, binCDF_succ_left, ih, binPMF_succ_succ]
     ring
+
+private lemma binCDF_succ_succ (β : ℝ) (n s : ℕ) :
+    binCDF β (n + 1) (s + 1) = (1 - β) * binCDF β n (s + 1) + β * binCDF β n s := by
+  rw [binCDF_succ_left, binCDF_succ_right]
+  ring
+
+private lemma binCDF_eq_sum (β : ℝ) (n s : ℕ) :
+    binCDF β n s = ∑ j ∈ range (s + 1), binPMF β n j := by
+  induction s with
+  | zero => simp [binCDF_zero_right, binPMF]
+  | succ s ih => rw [binCDF_succ_right, ih, sum_range_succ _ (s + 1)]
 
 private lemma binCDF_sub_binCDF (β : ℝ) (s : ℕ) {a c : ℕ} (h : a ≤ c) :
     binCDF β a s - binCDF β c s = ∑ t ∈ Ico a c, β * binPMF β t s := by
@@ -557,8 +557,9 @@ private lemma tendsto_binPMF (α : ℝ) {n : ℕ → ℕ} {c : ℝ}
 private lemma tendsto_binCDF (α : ℝ) {n : ℕ → ℕ} {c : ℝ}
     (hn : Tendsto (fun N : ℕ => (n N : ℝ) / N) atTop (𝓝 c)) (s : ℕ) :
     Tendsto (fun N : ℕ => binCDF (α / N) (n N) s) atTop
-      (𝓝 (ProbabilityTheory.poissonCDF (α * c) s)) :=
-  tendsto_finsetSum _ fun j _ => tendsto_binPMF α hn j
+      (𝓝 (ProbabilityTheory.poissonCDF (α * c) s)) := by
+  simp_rw [binCDF_eq_sum]
+  exact tendsto_finsetSum _ fun j _ => tendsto_binPMF α hn j
 
 private lemma tendsto_sub_mul_div {L : ℕ → ℕ} {ν : ℝ}
     (hL : Tendsto (fun N : ℕ => (L N : ℝ) / N) atTop (𝓝 ν)) (s : ℕ) :

@@ -26,6 +26,14 @@ namespace DomainsTest.Biology.Epidemiology.ReinfectionCounts
 
 /-! ### The infection count -/
 
+/-- Started with one day of immunity left and `L = 2`, exposures on days `1, 2, 3` give one
+infection, on day `2`. -/
+example : infectionsFrom 2 1 [true, true, true] = 1 := by decide
+
+/-- Started with no immunity, the same exposures give infections on days `1` and `4` of
+`[true, true, true, true]`. -/
+example : infectionsFrom 2 0 [true, true, true, true] = 2 := by decide
+
 /-- With `L = 1`, exposures on days `1, 2, 3, 4` give infections on days `1` and `3`. -/
 example : infections 1 (fun _ : Fin 4 => true) = 2 := by decide
 
