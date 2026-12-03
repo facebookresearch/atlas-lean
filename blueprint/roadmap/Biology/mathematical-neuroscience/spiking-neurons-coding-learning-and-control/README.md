@@ -23,6 +23,7 @@ Spiking and threshold neurons and the statistics of spike trains: coincidence de
 - [Piecewise contractive integrate-and-fire networks](piecewise-contractive-integrate-and-fire-networks/README.md)
 - [Spiking network dynamics](spiking-network-dynamics/README.md)
 - [Single-neuron dynamics and excitability](single-neuron-dynamics-and-excitability/README.md)
+- [Channel-noise-induced excitability in Morris–Lecar](channel-noise-induced-excitability-in-morris-lecar/README.md)
 
 ## Further mathematical reading
 
