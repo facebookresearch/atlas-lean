@@ -10,18 +10,26 @@ so that $G_k(\rho)/n^k$ is the null probability that the rank product is at most
 
 $$G_k(\rho) = \sum_{r_1=1}^n G_{k-1}(\rho/r_1) = G_{k-1}(\rho) + \sum_{r_1=2}^{\min(\rho,n)} G_{k-1}(\rho/r_1).$$
 
-**Theorem (integral bounds).** Let $\overline G_k$ and $\underline G_k$ satisfy
+**Theorem (integral upper bound).** Let $\overline G_0(\rho) = G_0(\rho) = \Theta(\rho - 1)$ and, for $k \ge 1$, $\overline G_k(\rho) = 0$ for $\rho < 1$ and
 
-$$\overline G_k(\rho) = \overline G_{k-1}(\rho) + \int_1^{\min(\rho,n)}\overline G_{k-1}(\rho/r)\,dr, \qquad \underline G_k(\rho) = \underline G_{k-1}\big(\max(1,\rho/n)\big) + \int_1^{\min(\rho,n)} \underline G_{k-1}(\rho/r)\,dr,$$
+$$\overline G_k(\rho) = \overline G_{k-1}(\rho) + \int_1^{\min(\rho,n)}\overline G_{k-1}(\rho/r)\,dr \qquad (\rho \ge 1).$$
 
-with $\overline G_0(\rho) = \underline G_0(\rho) = G_0(\rho) = \Theta(\rho - 1)$. Then for every $k \ge 0$ and $\rho \le n^k$,
+Then for every $k \ge 0$ and $\rho \le n^k$,
 
-$$\underline G_k(\rho) \le G_k(\rho) \le \overline G_k(\rho).$$
+$$G_k(\rho) \le \overline G_k(\rho).$$
+
+## Remarks
+
+The source states the theorem above as part of its Theorem 1, Eq (2), and takes the values $0$ for $\rho < 1$ as a constraint on its recursions (Methods, "Integral and piecewise recursion", after Eq (4), and Eq (5)). Its Theorem 1 also states a lower bound, Eq (3): with $\underline G_0(\rho) = \Theta(\rho - 1)$ and
+
+$$\underline G_k(\rho) = \underline G_{k-1}\big(\max(1,\rho/n)\big) + \int_1^{\min(\rho,n)} \underline G_{k-1}(\rho/r)\,dr,$$
+
+it states $\underline G_k(\rho) \le G_k(\rho)$ for every $k \ge 0$ and $\rho \le n^k$. The lower bound as stated fails, e.g. $n = 2$, $k = 2$, $\rho = 3$: the recursion gives $\underline G_2(3) = 5/2 + 3\log(4/3) > 3 = G_2(3)$.
 
 ## Expansion
 
-$G_k$ is non-decreasing in $\rho$, so $r \mapsto G_{k-1}(\rho/r)$ is non-increasing, and the sum over $r_1 = 2,\dots,\min(\rho,n)$ lies between the integral of the same function over $[1,\min(\rho,n)]$ and that integral shifted by the first or last term; an induction on $k$ carries the inequality through the recursion. The upper bound gives conservative $p$-values that protect against false positives, and the geometric mean of the two bounds is an accurate (though not guaranteed) approximation. Unlike the gamma approximation, which overstates small $p$-values by orders of magnitude, and unlike exact enumeration or permutation, which become infeasible for large $\rho$ or tiny $p$, the bounds are uniformly fast.
+$G_k$ is non-decreasing in $\rho$, so $r \mapsto G_{k-1}(\rho/r)$ is non-increasing, and the sum over $r_1 = 2,\dots,\min(\rho,n)$ is at most the integral of the same function over $[1,\min(\rho,n)]$; an induction on $k$, which shows the inequality for every $\rho$ (both sides vanish for $\rho < 1$, and $\overline G_{k-1}$ is non-decreasing, so $r \mapsto \overline G_{k-1}(\rho/r)$ is non-increasing too), carries it through the recursion. The upper bound gives conservative $p$-values that protect against false positives, and the source finds the geometric mean of the upper bound and of its lower recursion (3) an accurate (though not guaranteed) approximation. Unlike the gamma approximation, which overstates small $p$-values by orders of magnitude, and unlike exact enumeration or permutation, which become infeasible for large $\rho$ or tiny $p$, these recursions are uniformly fast.
 
 ## Sources
 
-- T. Heskes, R. Eisinga, R. Breitling, "A fast algorithm for determining bounds and accurate approximate p-values of the rank product statistic for replicate experiments", BMC Bioinformatics 15 (2014) 367, Methods, Eq (1) and Theorem 1 (proof in Additional file 1), <https://doi.org/10.1186/s12859-014-0367-1>, PMCID PMC4245829.
+- T. Heskes, R. Eisinga, R. Breitling, "A fast algorithm for determining bounds and accurate approximate p-values of the rank product statistic for replicate experiments", BMC Bioinformatics 15 (2014) 367, Methods, Eq (1), Theorem 1 with Eqs (2) and (3) (proof in Additional file 1), and the constraint after Eq (4) and Eq (5), <https://doi.org/10.1186/s12859-014-0367-1>, PMCID PMC4245829.
