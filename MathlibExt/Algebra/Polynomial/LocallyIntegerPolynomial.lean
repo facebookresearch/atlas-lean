@@ -27,11 +27,11 @@ import Mathlib.Tactic.Positivity
 A function on a set of integers is locally integer polynomial if it agrees with an integer
 polynomial on every finite subset. Such a function vanishes everywhere if it has infinitely
 many zeros. If its absolute value is bounded by $C|x|^d$ at infinitely many inputs, for a real
-constant $C$ and a natural number $d$, it agrees everywhere with an integer polynomial. On an
-infinite domain, a LIP function satisfying a nonzero polynomial equation over $\mathbb{Z}[x]$
-also satisfies this growth criterion. So does a
+constant $C$ and a natural number $d$, it agrees everywhere with an integer polynomial. So does a
 function in $\mathrm{LIP}(\mathbb{Z})$ with $|f(x)| < (2|x| - 1)!/2^{2|x| - 1}$ for all but
-finitely many $x \in \mathbb{Z}$. For any `τ : ℕ → ℝ` tending to infinity,
+finitely many $x \in \mathbb{Z}$. On an infinite set $U \subseteq \mathbb{Z}$, a function in
+$\mathrm{LIP}(U)$ that satisfies a nonzero polynomial equation over $\mathbb{Z}[x]$ agrees on $U$
+with an integer polynomial. For any `τ : ℕ → ℝ` tending to infinity,
 there is a non-polynomial locally integer polynomial function on `ℤ` with
 $|f(x)| < |x|^{\tau(|x|)}$ on an infinite set. Here we use the positive endpoints of the
 successive intervals in the construction as the points with small values.
@@ -39,8 +39,8 @@ successive intervals in the construction as the points with small values.
 ## References
 
 * Alexander Borisov, *Locally Integer Polynomial Functions*, INTEGERS 25 (2025), Article A41,
-  pp. 1–16, Definition 1, Lemmas 1, 3 and 4, Example 2, and Theorems 2, 3 (pp. 5–6),
-  5, 6 (p. 7), and 7 (p. 8), and Corollary 3 (p. 6).
+  pp. 1–16, Definition 1, Lemmas 1, 3 and 4, Example 2, Theorems 2, 3 (pp. 5–6),
+  5, 6 (p. 7) and 7 (p. 8), and Corollary 3 (p. 6).
   https://math.colgate.edu/~integers/z41/z41.pdf
 * `MathlibExt.Algebra.Polynomial.LowDegreeInterpolant`, `mem_lifts_of_degree_lt_of_eval_eq`:
   the same monic-remainder argument preserves evaluation at the interpolation nodes.
