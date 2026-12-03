@@ -618,8 +618,7 @@ private theorem bridge_native_boundary_coordinate :
   have hc : nativeSpectralObject.δ f01 f12 (-1) 0 (by rfl) ≫
       (bridgeIso.inv.hom 0).app (mk₁ f01) =
     (bridgeIso.inv.hom (-1)).app (mk₁ f12) ≫ Y.δ f01 f12 (-1) 0 (by rfl) :=
-    CategoryTheory.Abelian.SpectralObject.ofMonicComplexDiagramMappingConeIso_inv_δ
-      diagram (fun f => diagram_mono f) f01 f12 (-1) 0 (by rfl)
+    bridgeIso.inv.comm (-1) 0 (by rfl) f01 f12
   have h := congrArg
     (fun m : (nativeSpectralObject.H (-1)).obj (mk₁ f12) ⟶ (Y.H 0).obj (mk₁ f01) =>
       nativeConeIntervalClass ≫ m ≫ lowerFactoryIso.inv ≫ lowerHomologyIso.hom) hc
