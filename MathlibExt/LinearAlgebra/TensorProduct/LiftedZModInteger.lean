@@ -13,6 +13,15 @@ public import Mathlib.LinearAlgebra.TensorProduct.Map
 public import Mathlib.Data.ZMod.Basic
 public import Mathlib.Algebra.Module.ULift
 
+/-!
+# Lifted residue tensors compared with integer tensors
+
+For any natural modulus ℓ, let L = ULift(ZMod ℓ). For L-modules M,N, with their canonical
+integer scalar actions, liftedZModIntegerTensorEquiv maps M⊗_L N to M⊗_ℤ N and preserves pure
+tensors. Its inverse preserves the same pure tensors. The comparison includes ℓ=0 and allows
+independent universes for the two modules and the lifted scalar ring.
+-/
+
 @[expose] public section
 noncomputable section
 set_option autoImplicit false
