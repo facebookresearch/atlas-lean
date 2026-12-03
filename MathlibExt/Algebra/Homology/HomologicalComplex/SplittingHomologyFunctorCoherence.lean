@@ -99,8 +99,14 @@ lemma cyclesRetraction_map (s : Splitting K) (F : C ⥤ D) [F.Additive] (i : ι)
     _ = F.map (𝟙 (K.X i) - dNext i s.normalize.hom) :=
       congrArg F.map (s.cyclesRetraction_iCycles i)
     _ = 𝟙 (((F.mapHomologicalComplex c).obj K).X i) - dNext i (s.map F).normalize.hom := by
-      simp only [Functor.map_sub, F.map_id, map_normalize, map_dNext_hom]
-      rfl
+      simp only [Functor.map_sub, F.map_id, map_normalize]
+      change 𝟙 (F.obj (K.X i)) -
+          F.map (K.d i (c.next i) ≫ s.normalize.hom (c.next i) i) =
+        𝟙 (((F.mapHomologicalComplex c).obj K).X i) -
+          (((F.mapHomologicalComplex c).obj K).d i (c.next i) ≫
+            (s.normalize.map F).hom (c.next i) i)
+      rw [map_dNext_hom]
+      simp only [Functor.mapHomologicalComplex_obj_X]
     _ = (s.map F).cyclesRetraction i ≫ ((F.mapHomologicalComplex c).obj K).iCycles i :=
       ((s.map F).cyclesRetraction_iCycles i).symm
 
