@@ -17,8 +17,8 @@ public import MathlibExt.Probability.BranchingProcess.StoppedNodeDepths
 # The reduced splitting tree as a coalescent point process
 
 A. Lambert, *The genealogy of a sample from a binary branching process*, arXiv:1710.02220v1,
-pp. 2–6, properties (⋆), Theorem 1 and equations (1)–(4);
-https://doi.org/10.1016/j.tpb.2018.04.005. Only the full reduced plane tree is considered.
+pp. 2–6, properties (⋆), Theorem 1 and equations (1)–(4).
+Only the full reduced plane tree is considered.
 -/
 
 @[expose] public section
@@ -34,13 +34,16 @@ nonnegative, measurable and integrable on `[0,T]`. The nonnegative death rate `�
 measurable on `0 ≤ x ≤ v ≤ T`, and `v ↦ μ(v,v−b)` is integrable on `[b,T]` for each birth
 time `b ∈ [0,T]`. These are assumptions on rates, not on the inverse tail or the tree law.
 
-The conclusions are as follows. Finite-fuel exploration stabilizes almost surely, and
-survival at `T` is measurable with positive probability. Conditional on survival, all
-measurable rectangles of consecutive-tip depths in plane order have the law of i.i.d.
-positive depths with common, absolutely continuous probability law `ν`, stopped *before*
-the first depth strictly above `T`. A rectangle of length `k` represents `k+1` tips.
-The strict tail at `T` is positive. Write `F(t) = 1/ν((t,∞))`; on `(0,T)` the depth
-density `f` is nonnegative and integrable, with `f = F′/F²` almost everywhere.
+The finite-fuel lists eventually equal the reduced tree almost surely. Survival at `T` is
+measurable and has positive probability. Conditional on survival, each measurable plane-order
+rectangle of length `k` has the probability that an i.i.d. sequence of common positive depth
+law `ν` falls in the prescribed sets at its first `k` coordinates, all at most `T`, and then
+exceeds `T` at coordinate `k`. Thus the tree has `k+1` tips on that event. Independence
+refers to the driving sequence, not to a random-length list after observing its stopping time.
+The measure `ν` is absolutely continuous and its strict tail at `T` is positive. Set
+`F(t) = 1/ν((t,∞))`. The nonnegative integrable density `f` on `(0,T)` represents all
+retained mass: `∫_{A ∩ (0,T)} f(x) dx = ν.real(A ∩ (−∞,T])` for each measurable `A`.
+It satisfies `f = F′/F²` almost everywhere on `(0,T)`.
 
 For `0 ≤ b ≤ v ≤ T`, put `g(b,v) = μ(v,v−b) exp(−∫_b^v μ(y,y−b) dy)`. For a candidate
 `U`, write `R_U(t) = λ(T−t) · (U(t) − ∫₀ᵗ U(s) g(T−t,T−s) ds)`. The inverse tail `F`
@@ -52,7 +55,11 @@ Neither uniqueness conclusion fixes an extension past `T`.
 
 If `μ(v,v−b) = d(v)` throughout the cohort triangle, then for `0 ≤ t ≤ T`,
 `F(t) = 1 + ∫_{T−t}^T λ(s) exp(∫_s^T (λ(u)−d(u)) du) ds`. No constancy in calendar
-time is required for this specialization. -/
+time is required for this specialization.
+
+Source: A. Lambert, *The genealogy of a sample from a binary branching process*,
+arXiv:1710.02220v1, pp. 2–6, properties (⋆), coalescent point processes, Theorem 1 and equations
+(1)–(4). -/
 public theorem_wanted reducedSplittingTree_isCPP (birth : ℝ → ℝ) (μ : ℝ → ℝ → ℝ) (T : ℝ)
     (hT : 0 < T)
     (hb : Measurable (fun u : Icc 0 T => birth u))
