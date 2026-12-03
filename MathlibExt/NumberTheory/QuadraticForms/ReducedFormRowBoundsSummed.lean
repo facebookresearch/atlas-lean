@@ -15,11 +15,6 @@ import Mathlib.Analysis.SpecialFunctions.Sqrt
 import Mathlib.Analysis.SumIntegralComparisons
 import MathlibExt.Analysis.Calculus.TrapezoidIncreasingPart
 import MathlibExt.Analysis.Fourier.ParabolaCapPoisson
-
-public import Mathlib.Analysis.SpecialFunctions.Pow.Real
-public import Mathlib.Topology.Algebra.InfiniteSum.Real
-import Mathlib.Analysis.SumIntegralComparisons
-import MathlibExt.Analysis.Fourier.ParabolaCapPoisson
 import MathlibExt.NumberTheory.QuadraticForms.ReducedFormCapVolumesSummed
 
 /-!
