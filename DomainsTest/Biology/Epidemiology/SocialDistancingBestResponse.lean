@@ -32,7 +32,7 @@ namespace SocialDistancingBestResponseTest
 noncomputable abbrev twoI : Fin 2 → ℝ := ![1, 1]
 noncomputable abbrev twoUbar : Fin 2 → ℝ := ![3, 1 / 10]
 
-/-- `actionSet` holds exactly the vectors with entries in `[u_m, u_M]`. -/
+/-- `(1, 0)` lies in `actionSet 0 1` and `(2, 0)` does not. -/
 example : (![1, 0] : Fin 2 → ℝ) ∈ actionSet 0 1 ∧ (![2, 0] : Fin 2 → ℝ) ∉ actionSet 0 1 := by
   simp only [actionSet, Set.mem_univ_pi, Fin.forall_fin_two, Set.mem_Icc]
   norm_num
