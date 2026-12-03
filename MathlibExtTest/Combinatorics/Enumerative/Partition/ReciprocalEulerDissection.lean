@@ -85,4 +85,31 @@ example : coeff 8 (𝔣 2 ^ 5 * 𝔣 8 * 𝔣 16 ^ 2) =
     coeff 8 (𝔣 1 ^ 2 * 𝔣 8 ^ 6 + 2 * X * 𝔣 1 ^ 2 * 𝔣 4 ^ 2 * 𝔣 16 ^ 4) :=
   congrArg (coeff 8) one_div_f1_sq_two_dissection
 
+-- The linear term vanishes after denominators are cleared: the even products have no
+-- linear term, and the term shifted by X contributes +2 to cancel the -2 from the square.
+example : coeff 1 (𝔣 2 ^ 5 * 𝔣 8 * 𝔣 16 ^ 2) = 0 ∧
+    coeff 1 (𝔣 1 ^ 2 * 𝔣 8 ^ 6) = -2 ∧
+    coeff 1 (2 * X * 𝔣 1 ^ 2 * 𝔣 4 ^ 2 * 𝔣 16 ^ 4) = 2 := by
+  refine ⟨?_, ?_, ?_⟩ <;>
+    norm_num [pow_succ, coeff_one_mul, coeff_X, qEulerProduct_eq_expand, coeff_expand,
+      pentagonal_constant, coeff_pentagonalSeries_one]
+
+open QPochhammer in
+-- Compute the two values at q = 0 directly from the infinite product of ones.
+example :
+    let q : ℂ := 0
+    let f (k : ℕ) := qPochhammerInfRaw (q ^ k) (q ^ k)
+    1 / qPochhammerInfRaw q q ^ 2 = 1 ∧
+      f 8 ^ 5 / (f 2 ^ 5 * f 16 ^ 2) + 2 * q * f 4 ^ 2 * f 16 ^ 2 / (f 2 ^ 5 * f 8) = 1 := by
+  have hzero : qPochhammerInfRaw 0 0 = 1 := by rw [qPochhammerInfRaw_eq_tprod]; simp
+  simp [hzero]
+
+open QPochhammer in
+example :
+    let q : ℂ := 1 / 2
+    let f (k : ℕ) := qPochhammerInfRaw (q ^ k) (q ^ k)
+    1 / qPochhammerInfRaw q q ^ 2 =
+      f 8 ^ 5 / (f 2 ^ 5 * f 16 ^ 2) + 2 * q * f 4 ^ 2 * f 16 ^ 2 / (f 2 ^ 5 * f 8) :=
+  qPochhammer_two_dissection_inverse_square (1 / 2) (by norm_num [norm_div])
+
 end ReciprocalSquare

@@ -38,6 +38,10 @@ Source: Peter Kagey, William Keehn, *Counting Tilings of the n × m Grid, Cylind
 @[expose] public def cellR (n : ℕ) (c : ZMod n × ZMod n) : ZMod n × ZMod n :=
   (-1 - c.2, c.1)
 
+/- Compute the forward turn without unfolding `cellR` at a call site. -/
+public theorem cellR_apply (n : ℕ) (c : ZMod n × ZMod n) :
+    cellR n c = (-1 - c.2, c.1) := rfl
+
 /-- **Cell map of the three-quarter turn r³.** For a natural number $n$, the three-quarter turn
 $r^3$ acts on the pairs $(x, y) \in \mathbb{Z}/n\mathbb{Z} \times \mathbb{Z}/n\mathbb{Z}$ (for
 $n \ge 1$, the cells of the $n \times n$ grid) by $(x, y) \mapsto (y, -1 - x)$, that is,
@@ -47,6 +51,18 @@ Source: Peter Kagey, William Keehn, *Counting Tilings of the n × m Grid, Cylind
         Journal of Integer Sequences 27 (2024), Article 24.6.1, Setting. -/
 @[expose] public def cellR3 (n : ℕ) (c : ZMod n × ZMod n) : ZMod n × ZMod n :=
   (c.2, -1 - c.1)
+
+/- Compute the inverse turn without unfolding `cellR3` at a call site. -/
+public theorem cellR3_apply (n : ℕ) (c : ZMod n × ZMod n) :
+    cellR3 n c = (c.2, -1 - c.1) := rfl
+
+/-- **Swap conjugates the inverse quarter-turn to the forward turn.** Swapping the coordinates
+of the inverse quarter-turn of a cell equals applying the forward quarter-turn to the swapped
+cell. -/
+public theorem prodComm_cellR3 (n : ℕ) (c : ZMod n × ZMod n) :
+    Equiv.prodComm (ZMod n) (ZMod n) (cellR3 n c) =
+      cellR n (Equiv.prodComm (ZMod n) (ZMod n) c) := by
+  simp only [cellR3_apply, cellR_apply, Equiv.prodComm_apply, Prod.swap]
 
 /-- **Transport of fixed tilings.** A bijection intertwining two cell maps induces a bijection
 of the tilings fixed by those cell maps with the same tile permutation. -/
@@ -245,10 +261,10 @@ public theorem squareGrid_r3_odd {T : Type*} [Fintype T] [DecidableEq T]
     (n : ℕ) [NeZero n] (σ : Equiv.Perm T) (hσ : σ ^ 4 = 1) (hodd : Odd n) :
     fixedTilingCount (cellR3 n) σ =
       Fintype.card T ^ ((n ^ 2 - 1) / 4) * tileFixedCount σ 1 := by
-  have e := fixedTilingsCongr (Equiv.prodComm (ZMod n) (ZMod n))
-    (cellR3 n) (cellR n) (fun _ => rfl) σ
   calc
-    fixedTilingCount (cellR3 n) σ = fixedTilingCount (cellR n) σ := Fintype.card_congr e
+    fixedTilingCount (cellR3 n) σ = fixedTilingCount (cellR n) σ :=
+      fixedTilingCount_congr (fixedTilingsCongr (Equiv.prodComm (ZMod n) (ZMod n))
+        (cellR3 n) (cellR n) (prodComm_cellR3 n) σ)
     _ = _ := squareGrid_r_odd n σ hσ hodd
 
 end MetaMathlibExt
