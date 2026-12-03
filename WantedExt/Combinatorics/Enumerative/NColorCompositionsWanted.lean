@@ -59,6 +59,10 @@ Theorem 12's mod-four bijection is proved in
 Proposition 11's recurrence is proved in
 `MathlibExt.Combinatorics.Enumerative.NColorCompositionProhibitedRecurrence`, which also defines
 `ccoProhibited` and `ccoProhibitedZ`. All three are re-exported here under their original names.
+
+Theorem 14's subsequence identity is proved in
+`MathlibExt.Combinatorics.Enumerative.NColorCompositionProhibitedSections`, which also defines
+`ColorCompProhibit2` and `ccoProhibit2`. All three are re-exported here under their original names.
 -/
 module
 
@@ -79,48 +83,13 @@ public import MathlibExt.Combinatorics.Enumerative.NColorCompositionAllowedModTh
 public import MathlibExt.Combinatorics.Enumerative.NColorCompositionProhibitedModFour
 public import MathlibExt.Combinatorics.Enumerative.NColorCompositionProhibitedPalindrome
 public import MathlibExt.Combinatorics.Enumerative.NColorCompositionProhibitedRecurrence
+public import MathlibExt.Combinatorics.Enumerative.NColorCompositionProhibitedSections
 
 set_option autoImplicit false
 
 @[expose] public section
 
 namespace MathlibExt.Combinatorics.Enumerative.NColorCompositionsWanted
-
-/-- **n-color compositions without color 2.** For a natural number $n$, $\mathrm{CCo}_{\hat 2}(n)$
-is the set of $n$-color compositions of $n$ in which no part has color $2$: finite sequences of
-pairs $(k_1, c_1), \dots, (k_m, c_m)$ of natural numbers (part $k_i$ with color $c_i$) such that
-$1 \le c_i \le k_i$ and $c_i \ne 2$ for every $i$, and $k_1 + \dots + k_m = n$. -/
-def ColorCompProhibit2 (n : ℕ) : Type :=
-  { l : List (ℕ × ℕ) //
-    (∀ pc ∈ l, 1 ≤ pc.2 ∧ pc.2 ≤ pc.1 ∧ pc.2 ≠ 2) ∧
-      (l.map Prod.fst).sum = n }
-
-/-- **Count of n-color compositions avoiding color 2.** An $n$-color composition of a natural
-number $n$ is a finite sequence of parts, each a positive integer $k$ carrying a color $c$ with
-$1 \le c \le k$, whose sizes sum to $n$. For a natural number $n$, $\operatorname{cco}_{\hat 2}(n)$
-is the number of $n$-color compositions of $n$ in which no part has color $2$. -/
-noncomputable def ccoProhibit2 (n : ℕ) : ℕ :=
-  Nat.card (ColorCompProhibit2 n)
-
-/-- **Double-sum formula for n-color compositions with two consecutive colors.** Let $b \ge 1$
-and $n \ge 1$ be natural numbers, and let $\operatorname{cco}_{b,b+1}(n)$ be the number of
-$n$-color compositions of $n$ in which every part has color $b$ or $b+1$. Then
-$$\operatorname{cco}_{b,b+1}(n) = \sum_{m=1}^{n} \sum_{i=0}^{n-bm}
-\binom{i+m-1}{m-1} \binom{m}{n-bm-i},$$
-where the upper limit $n - bm$ is read as $0$ when $bm > n$, and every term with $bm + i > n$
-is $0$.
-
-Source: Brian Hopkins and Hua Wang, "Allowing or Prohibiting
-Two Consecutive Colors in `n`-Color Compositions",
-Proposition 1. -/
-theorem_wanted ccoAllowed_eq_sum (b n : ℕ) (hb : 1 ≤ b) (hn : 1 ≤ n) :
-    ccoAllowed b n =
-      ∑ m ∈ Finset.Icc 1 n,
-        ∑ i ∈ Finset.Icc 0 (n - b * m),
-          if b * m + i ≤ n then
-            Nat.choose (i + m - 1) (m - 1) *
-              Nat.choose m (n - b * m - i)
-          else 0
 
 /-- **Fibonacci identity for n-color compositions with colors 3 and 4.** For a natural number
 $m$, let $\operatorname{cco}_{3,4}(m)$ be the number of $n$-color compositions of $m$ in which
@@ -133,17 +102,5 @@ Two Consecutive Colors in `n`-Color Compositions",
 Proposition 10. -/
 theorem_wanted ccoAllowed_three_add (n : ℕ) (hn : 3 ≤ n) :
     ccoAllowed 3 n + ccoAllowed 3 (n - 2) = Nat.fib (n - 1)
-
-/-- **n-color compositions avoiding colors 1 and 2 versus avoiding color 2.** For a natural number
-$m$, let $\operatorname{cco}_{\widehat{1,2}}(m)$ be the number of $n$-color compositions of $m$ in
-which no part has color $1$ or $2$, and let $\operatorname{cco}_{\hat 2}(m)$ be the number in which
-no part has color $2$. Then for every natural number $k \ge 1$,
-$\operatorname{cco}_{\widehat{1,2}}(3k) = \operatorname{cco}_{\hat 2}(2k-1)$.
-
-Source: Brian Hopkins and Hua Wang, "Allowing or Prohibiting
-Two Consecutive Colors in `n`-Color Compositions",
-Theorem 14. -/
-theorem_wanted ccoProhibited_one_three_mul (k : ℕ) (hk : 1 ≤ k) :
-    ccoProhibited 1 (3 * k) = ccoProhibit2 (2 * k - 1)
 
 end MathlibExt.Combinatorics.Enumerative.NColorCompositionsWanted

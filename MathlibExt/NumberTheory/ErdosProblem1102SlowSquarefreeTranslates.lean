@@ -15,7 +15,7 @@ https://github.com/google-deepmind/formal-conjectures/blob/d9f6ffa8dd7fc2b8b597d
 Copyright 2025 The Formal Conjectures Authors.
 Licensed under the Apache License, Version 2.0 (https://www.apache.org/licenses/LICENSE-2.0).
 Authors: The Formal Conjectures Authors.
-Adapted portions: `HasPropertyP` and the statement of `arbitrarilySlowP`.
+Adapted portions: `HasPropertyP`, `densityZeroOfP`, and the statement of `arbitrarilySlowP`.
 -/
 module
 
@@ -23,13 +23,23 @@ public import Mathlib.Basic.Real.Basic
 public import Mathlib.Data.Nat.Squarefree
 public import Mathlib.Data.Set.Finite.Basic
 public import Mathlib.Order.Filter.AtTopBot.Basic
+import Mathlib.Algebra.BigOperators.Intervals
+import Mathlib.Algebra.Order.Archimedean.Real.Basic
 import Mathlib.Data.Finset.Max
+import Mathlib.Data.Int.CardIntervalMod
 import Mathlib.Data.Nat.ChineseRemainder
 import Mathlib.Data.Nat.Nth
+import Mathlib.Data.Nat.Cast.Order.Field
 import Mathlib.Data.Nat.PrimeFin
+import Mathlib.Tactic.Linarith
 
 /-!
-# Erdős Problem 1102: arbitrarily slow growth with property P
+# Erdős Problem 1102: density zero and arbitrarily slow growth with property P
+
+For every strictly increasing sequence `A` of natural numbers with property P (each positive
+shift gives only finitely many squarefree translates), `A j / j` tends to infinity. The proof
+counts entries with small square divisors by row and entries with large square divisors by column,
+using a telescoping bound for the reciprocal squares.
 
 For every nowhere-zero $f : \mathbb{N} \to \mathbb{N}$ tending to infinity, we construct a
 strictly increasing sequence $A$ with $A_j/j \le f(j)$ for every $j$. For each positive
@@ -41,8 +51,10 @@ and the quotient at $j = 0$ is zero by convention.
 ## References
 
 * Wouter van Doorn and Terence Tao, *Growth rates of sequences governed by the squarefree
-  properties of their translates*, Acta Arithmetica 224 (2026), 173–195, Theorem 1(ii), §3.
+  properties of their translates*, Acta Arithmetica 224 (2026), 173–195, Theorem 1(i)–(ii), §3.
   https://doi.org/10.4064/aa251207-28-5
+* The Formal Conjectures statement `Erdos1102.erdos_1102.density_zero_of_P` points to an
+  independent Lean formalization of Theorem 1(i) in the same file linked below.
 * The Formal Conjectures statement `Erdos1102.erdos_1102.exists_sequence_with_P` points to an
   independent Lean formalization of the same result:
   https://github.com/Woett/Lean-files/blob/1e075c4f6e8a907b924647fa88238f978e941742/ErdosProblem1102PropertyP.lean
@@ -58,6 +70,11 @@ namespace MathlibExt.NumberTheory.ErdosProblem1102Wanted
 for every shift `n ≥ 1`, only finitely many `a ∈ A` have `n + a` squarefree. -/
 def HasPropertyP (A : Set ℕ) : Prop :=
   ∀ n ≥ 1, {a ∈ A | Squarefree (n + a)}.Finite
+
+/-- Property-P sequences have density zero. -/
+def densityZeroOfP : Prop :=
+  ∀ (A : ℕ → ℕ) (_ : StrictMono A) (_ : HasPropertyP (Set.range A)),
+    Tendsto (fun j => (A j / j : ℝ)) atTop atTop
 
 /-- **Arbitrarily slow growth with property P.** Every nowhere-zero natural-valued rate `f`
 tending to infinity admits a strictly increasing sequence `A` with property P whose growth
@@ -225,5 +242,262 @@ public theorem arbitrarilySlowP_holds : arbitrarilySlowP := by
   intro f hf hpos
   obtain ⟨A, _, hmono, hP, hbound⟩ := exists_slow_propertyP_sequence_starting_zero f hf hpos
   exact ⟨A, hmono, hP, hbound⟩
+
+open Finset
+
+-- Bound the square-divisor tail by the telescoping consecutive reciprocals.
+private theorem sum_inv_sq_succ_le (D N : ℕ) (hD : 0 < D) :
+    ∑ k ∈ Ico D N, (1 : ℝ) / ((k : ℝ) + 1) ^ 2 ≤ 1 / (D : ℝ) := by
+  by_cases hDN : D ≤ N
+  · calc
+      _ ≤ ∑ k ∈ Ico D N, ((1 : ℝ) / k - 1 / ((k : ℝ) + 1)) := by
+        apply sum_le_sum
+        intro k hk
+        have hk' : 0 < (k : ℝ) := by exact_mod_cast hD.trans_le (mem_Ico.mp hk).1
+        have h₁ : 0 < (k : ℝ) + 1 := by positivity
+        have he : (1 : ℝ) / k - 1 / ((k : ℝ) + 1) = 1 / ((k : ℝ) * (k + 1)) := by
+          field_simp
+          ring
+        rw [he]
+        apply one_div_le_one_div_of_le (mul_pos hk' h₁)
+        rw [pow_two]
+        exact mul_le_mul_of_nonneg_right (le_add_of_nonneg_right zero_le_one) h₁.le
+      _ = 1 / (D : ℝ) - 1 / N := by
+        simpa only [Nat.cast_add, Nat.cast_one, ← sum_neg_distrib, neg_sub, neg_neg] using
+          congrArg Neg.neg (sum_Ico_sub (fun k ↦ (1 : ℝ) / k) hDN)
+      _ ≤ _ := sub_le_self _ (by positivity)
+  · have hempty : Ico D N = ∅ := Ico_eq_empty (by omega)
+    rw [hempty, sum_empty]
+    positivity
+
+private theorem sum_inv_sq_succ_small (D : ℕ) (hD : 2 ≤ D) :
+    ∑ k ∈ Ico 1 D, (1 : ℝ) / ((k : ℝ) + 1) ^ 2 ≤ 3 / 4 := by
+  rw [sum_eq_sum_Ico_succ_bot (by omega : 1 < D)]
+  have h := sum_inv_sq_succ_le 2 D (by decide)
+  norm_num at h ⊢
+  linarith
+
+-- A translated divisibility condition is a single residue class on the shift interval.
+private theorem card_shift_dvd_le (a H q : ℕ) (hq : 0 < q) :
+    ((#{h ∈ range H | q ∣ a + h} : ℕ) : ℝ) ≤ H / (q : ℝ) + 1 := by
+  let r := q - a % q
+  have hr : a + r ≡ 0 [MOD q] := calc
+    a + r ≡ a % q + r [MOD q] := (Nat.mod_modEq a q).symm.add_right r
+    _ = q := by rw [add_comm, Nat.sub_add_cancel (Nat.mod_lt a hq).le]
+    _ ≡ 0 [MOD q] := Nat.modulus_modEq_zero
+  have heq : {h ∈ range H | q ∣ a + h} = {h ∈ range H | h ≡ r [MOD q]} := by
+    ext h
+    simp only [mem_filter, ← Nat.modEq_zero_iff_dvd]
+    exact and_congr_right fun _ ↦ ⟨fun h ↦ Nat.ModEq.add_left_cancel' a (h.trans hr.symm),
+      fun h ↦ (h.add_left a).trans hr⟩
+  rw [heq, ← Nat.count_eq_card_filter_range, Nat.count_modEq_card _ hq, Nat.cast_add]
+  apply add_le_add Nat.cast_div_le
+  split_ifs <;> norm_num
+
+private theorem eventually_no_squarefree_shifts {A : ℕ → ℕ} (hmono : StrictMono A)
+    (hP : HasPropertyP (Set.range A)) (H : ℕ) :
+    ∃ J : ℕ, ∀ i ≥ J, ∀ h ∈ range H, ¬ Squarefree (h + 1 + A i) := by
+  have hf := hasPropertyP_iff_finite_succ_shift.mp hP
+  have hu : (⋃ h ∈ (↑(range H) : Set ℕ), {a ∈ Set.range A | Squarefree (h + 1 + a)}).Finite :=
+    (range H).finite_toSet.biUnion fun h _ ↦ hf h
+  obtain ⟨B, hB⟩ := hu.bddAbove
+  refine ⟨B + 1, fun i hi h hh hs ↦ ?_⟩
+  have hAi : A i ≤ B := hB (Set.mem_iUnion₂.mpr ⟨h, hh, Set.mem_range_self i, hs⟩)
+  have hle := hmono.id_le i
+  exact (Nat.not_succ_le_self B) (hi.trans (hle.trans hAi))
+
+private theorem card_small_square_shifts (a H D : ℕ) (hD : 2 ≤ D) :
+    ((#{h ∈ range H | ∃ k ∈ Ico 1 D, (k + 1) ^ 2 ∣ h + 1 + a} : ℕ) : ℝ) ≤
+      3 * H / 4 + D := by
+  classical
+  let bad (k : ℕ) := {h ∈ range H | (k + 1) ^ 2 ∣ h + 1 + a}
+  have heq : {h ∈ range H | ∃ k ∈ Ico 1 D, (k + 1) ^ 2 ∣ h + 1 + a} =
+      (Ico 1 D).biUnion bad := by
+    ext h
+    simp only [mem_filter, mem_biUnion, bad]
+    aesop
+  rw [heq]
+  calc
+    _ ≤ ∑ k ∈ Ico 1 D, ((bad k).card : ℝ) := by exact_mod_cast card_biUnion_le
+    _ ≤ ∑ k ∈ Ico 1 D, ((H : ℝ) / ((k : ℝ) + 1) ^ 2 + 1) := by
+      apply sum_le_sum
+      intro k _
+      have hq : 0 < (k + 1) ^ 2 := by positivity
+      have heq' : bad k = {h ∈ range H | (k + 1) ^ 2 ∣ (1 + a) + h} := by
+        ext h
+        simp only [bad, mem_filter]
+        rw [show h + 1 + a = (1 + a) + h by ac_rfl]
+      rw [heq']
+      simpa only [Nat.cast_pow, Nat.cast_add, Nat.cast_one] using
+        card_shift_dvd_le (1 + a) H ((k + 1) ^ 2) hq
+    _ ≤ _ := by
+      simp_rw [div_eq_mul_inv, sum_add_distrib, ← mul_sum, sum_const, nsmul_eq_mul,
+        mul_one, Nat.card_Ico]
+      have hs := sum_inv_sq_succ_small D hD
+      simp only [one_div] at hs
+      have hsum := mul_le_mul_of_nonneg_left hs (Nat.cast_nonneg H : (0 : ℝ) ≤ H)
+      have hcard : ((D - 1 : ℕ) : ℝ) ≤ D := by exact_mod_cast Nat.sub_le D 1
+      linarith
+
+private theorem card_large_square_rows {A : ℕ → ℕ} (hmono : StrictMono A)
+    {J j H : ℕ} (D : ℕ) (hD : 0 < D) {h : ℕ} (hh : h ∈ range H) :
+    ((#{i ∈ Icc J j | ∃ k ∈ Ico D (A j + H), (k + 1) ^ 2 ∣ h + 1 + A i} : ℕ) : ℝ) ≤
+      (A j + H : ℝ) / D := by
+  classical
+  let N := A j + H
+  let bad (k : ℕ) := {i ∈ Icc J j | (k + 1) ^ 2 ∣ h + 1 + A i}
+  have heq : {i ∈ Icc J j | ∃ k ∈ Ico D N, (k + 1) ^ 2 ∣ h + 1 + A i} =
+      (Ico D N).biUnion bad := by
+    ext i
+    simp only [mem_filter, mem_biUnion, bad]
+    aesop
+  rw [heq]
+  change (((Ico D N).biUnion bad).card : ℝ) ≤ (A j + H : ℝ) / D
+  have hterm (k : ℕ) : ((bad k).card : ℝ) ≤ (N : ℝ) / ((k : ℝ) + 1) ^ 2 := by
+    have hb : (bad k).card ≤ #{t ∈ range N.succ | t ≠ 0 ∧ (k + 1) ^ 2 ∣ t} := by
+      apply card_le_card_of_injOn (fun i ↦ h + 1 + A i)
+      · intro i hi
+        have ⟨hi, hd⟩ := mem_filter.mp hi
+        have hA := hmono.monotone (mem_Icc.mp hi).2
+        change h + 1 + A i ∈ {t ∈ range N.succ | t ≠ 0 ∧ (k + 1) ^ 2 ∣ t}
+        refine mem_filter.mpr ⟨mem_range.mpr ?_, by omega, hd⟩
+        have := mem_range.mp hh
+        dsimp [N]
+        omega
+      · intro i _ k _ hik
+        exact hmono.injective (Nat.add_left_cancel hik)
+    rw [Nat.card_multiples'] at hb
+    have hd : ((N / (k + 1) ^ 2 : ℕ) : ℝ) ≤ (N : ℝ) / (((k + 1) ^ 2 : ℕ) : ℝ) :=
+      Nat.cast_div_le
+    exact (Nat.cast_le.mpr hb).trans (by
+      simpa only [Nat.cast_pow, Nat.cast_add, Nat.cast_one] using hd)
+  calc
+    _ ≤ ∑ k ∈ Ico D N, ((bad k).card : ℝ) := by exact_mod_cast card_biUnion_le
+    _ ≤ ∑ k ∈ Ico D N, (N : ℝ) / ((k : ℝ) + 1) ^ 2 := sum_le_sum fun k _ ↦ hterm k
+    _ ≤ _ := by
+      simp_rw [div_eq_mul_inv, ← mul_sum]
+      have h := mul_le_mul_of_nonneg_left (sum_inv_sq_succ_le D N hD)
+        (Nat.cast_nonneg N : (0 : ℝ) ≤ N)
+      simpa [one_div, N] using h
+
+-- Count the small-square entries row by row and the large-square entries column by column.
+private theorem squarefree_matrix_bound {A : ℕ → ℕ} (hmono : StrictMono A)
+    {J j H D : ℕ} (hD : 2 ≤ D)
+    (hsf : ∀ i ∈ Icc J j, ∀ h ∈ range H, ¬ Squarefree (h + 1 + A i)) :
+    ((Icc J j).card : ℝ) * H ≤
+      ((Icc J j).card : ℝ) * (3 * H / 4 + D) + H * ((A j + H : ℝ) / D) := by
+  classical
+  let R := Icc J j
+  let T := range H
+  let small (i : ℕ) := {h ∈ T | ∃ k ∈ Ico 1 D, (k + 1) ^ 2 ∣ h + 1 + A i}
+  let large (h : ℕ) := {i ∈ R | ∃ k ∈ Ico D (A j + H), (k + 1) ^ 2 ∣ h + 1 + A i}
+  let P := R.biUnion fun i ↦ {i} ×ˢ small i
+  let Q := T.biUnion fun h ↦ large h ×ˢ {h}
+  have hcover : R ×ˢ T ⊆ P ∪ Q := by
+    rintro ⟨i,h⟩ hih
+    obtain ⟨hi, hh⟩ := mem_product.mp hih
+    have hs := hsf i hi h hh
+    rw [Nat.squarefree_iff_prime_squarefree] at hs
+    push Not at hs
+    obtain ⟨p, hp, hd⟩ := hs
+    let k := p - 1
+    have hk : k + 1 = p := Nat.sub_add_cancel hp.pos
+    have hd' : (k + 1) ^ 2 ∣ h + 1 + A i := by simpa [hk, pow_two] using hd
+    by_cases hlt : k < D
+    · exact mem_union_left _ (mem_biUnion.mpr ⟨i, hi, mem_product.mpr
+        ⟨mem_singleton_self _, mem_filter.mpr ⟨hh, k, mem_Ico.mpr ⟨by have := hp.two_le; omega,
+          hlt⟩, hd'⟩⟩⟩)
+    · have hdiv := Nat.le_of_dvd (show 0 < h + 1 + A i by omega) hd
+      have hp' : p ≤ p * p := Nat.le_mul_of_pos_right _ hp.pos
+      have hA : A i ≤ A j := hmono.monotone (mem_Icc.mp hi).2
+      have hh' := mem_range.mp hh
+      have hkn : k < A j + H := by omega
+      exact mem_union_right _ (mem_biUnion.mpr ⟨h, hh, mem_product.mpr
+        ⟨mem_filter.mpr ⟨hi, k, mem_Ico.mpr ⟨by omega, hkn⟩, hd'⟩, mem_singleton_self _⟩⟩)
+  have hp : (P.card : ℝ) ≤ (R.card : ℝ) * (3 * H / 4 + D) := calc
+    _ ≤ ∑ i ∈ R, (({i} ×ˢ small i : Finset (ℕ × ℕ)).card : ℝ) := by exact_mod_cast card_biUnion_le
+    _ ≤ ∑ _ ∈ R, (3 * H / 4 + D : ℝ) := by
+      apply sum_le_sum
+      intro i _
+      simpa [card_product, small, T] using card_small_square_shifts (A i) H D hD
+    _ = _ := by simp
+  have hq : (Q.card : ℝ) ≤ H * ((A j + H : ℝ) / D) := calc
+    _ ≤ ∑ h ∈ T, ((large h ×ˢ {h} : Finset (ℕ × ℕ)).card : ℝ) := by exact_mod_cast card_biUnion_le
+    _ ≤ ∑ _ ∈ T, ((A j + H : ℝ) / D) := by
+      apply sum_le_sum
+      intro h hh
+      simpa [card_product, large, R] using card_large_square_rows hmono D (by omega) hh
+    _ = _ := by simp [T]
+  have hbound := (card_le_card hcover).trans (card_union_le P Q)
+  have hbound' : (R.card : ℝ) * H ≤ (P.card : ℝ) + Q.card := by
+    exact_mod_cast (by simpa [T, card_product] using hbound : R.card * H ≤ P.card + Q.card)
+  exact hbound'.trans (add_le_add hp hq)
+
+/-- **A division-free criterion for density zero of property-P sequences.** The proposition that
+all strictly increasing property-P sequences have `A j / j` tending to infinity is equivalent
+to the eventual bound `K * j ≤ A j` for every natural multiplier `K` and every such sequence. -/
+public theorem densityZeroOfP_iff_eventually_mul_le :
+    densityZeroOfP ↔ ∀ (A : ℕ → ℕ) (_ : StrictMono A) (_ : HasPropertyP (Set.range A))
+      (K : ℕ), ∃ J, ∀ j ≥ J, K * j ≤ A j := by
+  constructor
+  · intro h A hmono hP K
+    obtain ⟨J, hJ⟩ := tendsto_atTop_atTop.mp (h A hmono hP) (K : ℝ)
+    refine ⟨max J 1, fun j hj ↦ ?_⟩
+    have hpos : 0 < j := (le_max_right J 1).trans hj
+    have hj' := hJ j ((le_max_left J 1).trans hj)
+    exact_mod_cast (le_div_iff₀ (Nat.cast_pos.mpr hpos : (0 : ℝ) < j)).mp hj'
+  · intro h A hmono hP
+    apply tendsto_atTop_atTop.mpr
+    intro r
+    obtain ⟨K, hK⟩ := exists_nat_ge r
+    obtain ⟨J, hJ⟩ := h A hmono hP K
+    refine ⟨max J 1, fun j hj ↦ hK.trans ?_⟩
+    have hpos : 0 < j := (le_max_right J 1).trans hj
+    apply (le_div_iff₀ (Nat.cast_pos.mpr hpos : (0 : ℝ) < j)).mpr
+    exact_mod_cast hJ j ((le_max_left J 1).trans hj)
+
+/-- **Sequences with property P have density zero.** If `A` is a strictly increasing sequence
+of natural numbers and only finitely many of its terms have squarefree translates by each
+fixed positive shift, then `A j / j` tends to infinity. This is van Doorn and Tao's
+Theorem 1(i) for Erdős Problem 1102.
+
+Wouter van Doorn and Terence Tao, *Growth rates of sequences governed by the squarefree properties
+of their translates*, Acta Arithmetica 224 (2026), 173–195, Theorem 1(i), §3,
+https://doi.org/10.4064/aa251207-28-5. -/
+public theorem densityZeroOfP_holds : densityZeroOfP := by
+  apply densityZeroOfP_iff_eventually_mul_le.mpr
+  intro A hmono hP K
+  let D := 32 * (K + 1)
+  let H := 8 * D
+  have hD : 2 ≤ D := by dsimp [D]; omega
+  obtain ⟨J, hJ⟩ := eventually_no_squarefree_shifts hmono hP H
+  refine ⟨max (2 * J) H, fun j hj ↦ ?_⟩
+  have hJj : 2 * J ≤ j := (le_max_left _ _).trans hj
+  have hHj : H ≤ j := (le_max_right _ _).trans hj
+  by_contra! hAj
+  have hN : A j + H ≤ (K + 1) * j := calc
+    _ ≤ K * j + j := Nat.add_le_add hAj.le hHj
+    _ = _ := by rw [Nat.add_mul, Nat.one_mul]
+  have hbound := squarefree_matrix_bound hmono (J := J) (j := j) (H := H) hD
+    (fun i hi h hh ↦ hJ i (mem_Icc.mp hi).1 h hh)
+  have hlarge : (A j + H : ℝ) / D ≤ (j : ℝ) / 32 := by
+    apply (div_le_iff₀ (show (0 : ℝ) < D by exact_mod_cast (by omega : 0 < D))).mpr
+    have hN' : (A j + H : ℝ) ≤ (K + 1) * (j : ℝ) := by exact_mod_cast hN
+    convert hN' using 1
+    dsimp [D]
+    push_cast
+    ring
+  have hrows : (j : ℝ) ≤ 2 * ((Icc J j).card : ℝ) := by
+    exact_mod_cast (show j ≤ 2 * (Icc J j).card by rw [Nat.card_Icc]; omega)
+  have hHpos : (0 : ℝ) < H := by exact_mod_cast (show 0 < H by dsimp [H]; omega)
+  have hsmall : (3 * H / 4 + D : ℝ) = 7 * H / 8 := by
+    have h : (H : ℝ) = 8 * (D : ℝ) := by exact_mod_cast (show H = 8 * D from rfl)
+    linarith
+  rw [hsmall] at hbound
+  have hrow := mul_le_mul_of_nonneg_right hrows hHpos.le
+  have hcol := mul_le_mul_of_nonneg_left hlarge hHpos.le
+  have hpos : (0 : ℝ) < (j : ℝ) * H := mul_pos
+    (Nat.cast_pos.mpr ((Nat.cast_pos.mp hHpos).trans_le hHj)) hHpos
+  linarith
 
 end MathlibExt.NumberTheory.ErdosProblem1102Wanted

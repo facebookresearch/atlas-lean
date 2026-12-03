@@ -42,9 +42,10 @@ $e_0$ meets all upper deadlines through depot return.
 For real capacity $Q$, nonnegative delivery-only demands $q$ can be served within capacity
 exactly when their sum is at most $Q$, starting with the full sum aboard. With arbitrary signed
 load changes, capacity feasibility means that the given initial load plus every prefix sum,
-including the empty and full prefixes, lies in $[0,Q]$. If delivery visits are paired with pickup
-visits, full feasibility also requires each pickup to precede its delivery; this is a separate
-condition in addition to the time-window and prefix tests.
+including the empty and full prefixes, lies in $[0,Q]$. For visits $j < i$ and $0 \le q \le Q$,
+the initial load $q$ with the changes $+q$ at the pickup visit $i$, $-q$ at the delivery visit $j$
+and $0$ at every other visit passes this prefix test, so the load test does not enforce that each
+pickup precedes its delivery.
 
 Source: ATLAS, *Load and time-window feasibility of a fixed route*, opening statement. -/
 theorem fixed_route_feasibility {m : ℕ} (e l : Fin (m + 2) → ℝ)
@@ -67,9 +68,8 @@ theorem fixed_route_feasibility {m : ℕ} (e l : Fin (m + 2) → ℝ)
     (∀ q : Fin m → ℝ, (∀ i, 0 ≤ q i) →
       (loadFeasible (∑ i, q i) (fun i => -q i) ↔ (∑ i, q i) ≤ Q)) ∧
     (∀ initial change, loadFeasible initial change ↔ prefixes initial change) ∧
-    (∀ (initial : ℝ) (change : Fin m → ℝ) (pairs : Finset (Fin m × Fin m)),
-      (timeFeasible ∧ loadFeasible initial change ∧ ∀ p ∈ pairs, p.1 < p.2) ↔
-      deadlines ∧ prefixes initial change ∧ ∀ p ∈ pairs, p.1 < p.2) := by
+    (∀ (i j : Fin m) (q : ℝ), j < i → 0 ≤ q → q ≤ Q →
+      prefixes q (Pi.single i q - Pi.single j q)) := by
   intro service travel earliest timeFeasible deadlines loadFeasible prefixes
   have he0 (d : ℝ) : earliest d 0 = d := by simp [earliest]
   have hstep (d : ℝ) (i : Fin (m + 1)) :
@@ -117,8 +117,20 @@ theorem fixed_route_feasibility {m : ℕ} (e l : Fin (m + 2) → ℝ)
       intro i
       dsimp only
       rw [Fin.partialSum_succ, add_assoc]
-  refine ⟨hmono, htime, ?_, hload, fun initial change _ =>
-    htime.and (and_congr_left' (hload initial change))⟩
+  have hprec (i j : Fin m) (q : ℝ) (hji : j < i) (hq : 0 ≤ q) (hqQ : q ≤ Q) :
+      prefixes q (Pi.single i q - Pi.single j q) := by
+    have hji' : j.castSucc < i.castSucc := Fin.castSucc_lt_castSucc_iff.mpr hji
+    rw [← hload]
+    refine ⟨fun k => q - (if j.castSucc < k then q else 0) + (if i.castSucc < k then q else 0),
+      by simp, fun k => ?_, fun k => ?_⟩
+    · simp only [Pi.sub_apply, Pi.single_apply, Fin.castSucc_lt_succ_iff,
+        Fin.castSucc_lt_castSucc_iff]
+      split_ifs <;> first | (exfalso; omega) | ring1
+    · dsimp only
+      split_ifs <;> first
+        | constructor <;> linarith
+        | exact absurd (hji'.trans ‹i.castSucc < k›) ‹¬j.castSucc < k›
+  refine ⟨hmono, htime, ?_, hload, hprec⟩
   intro q hq
   rw [hload]
   constructor

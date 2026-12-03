@@ -7,6 +7,7 @@ LICENSE file in the root directory of this source tree.
 -/
 module
 
+import Mathlib.Algebra.Order.Archimedean.Real.Basic
 import Mathlib.Data.Nat.Prime.Infinite
 import Mathlib.Tactic.NormNum
 import MathlibExt.NumberTheory.ErdosProblem1102SlowSquarefreeTranslates
@@ -96,3 +97,44 @@ example : ¬ HasPropertyP (Set.univ : Set ℕ) := by
     have hq1 : 1 ≤ q := (show q.Prime from hq).one_lt.le
     change p - 1 = q - 1 at heq
     omega
+
+-- With cutoff 2, square divisors 4, 9 and 25 occupy different rows and columns.
+-- The value 9 occurs twice, so counting distinct values would miss a pair.
+open Finset in
+example : (({7, 8, 23} : Finset ℕ) ×ˢ Icc 1 3).filter (fun (a, h) ↦ 4 ∣ a + h) =
+    {(7, 1), (23, 1)} := by decide
+
+open Finset in
+example : (({7, 8, 23} : Finset ℕ) ×ˢ Icc 1 3).filter
+    (fun (a, h) ↦ 9 ∣ a + h ∨ 25 ∣ a + h) = {(7, 2), (8, 1), (23, 2)} := by decide
+
+open Finset in
+example : (({7, 8, 23} : Finset ℕ) ×ˢ Icc 1 3).filter
+    (fun p ↦ Squarefree (p.1 + p.2)) = {(7, 3), (8, 2), (8, 3), (23, 3)} := by
+  simp_rw [Nat.squarefree_iff_minSqFac]
+  decide +kernel
+
+-- Square-indexed subsequences of property-P sequences have property P and zero density.
+-- Here the limit follows directly from `A (j * j) ≥ j * j`, not the general theorem.
+open Filter in
+example {A : ℕ → ℕ} (hmono : StrictMono A) (hP : HasPropertyP (Set.range A)) :
+    HasPropertyP (Set.range fun j ↦ A (j * j)) ∧
+      Tendsto (fun j : ℕ ↦ (A (j * j) : ℝ) / j) atTop atTop := by
+  constructor
+  · apply hasPropertyP_iff_finite_succ_shift.mpr
+    intro h
+    refine (hasPropertyP_iff_finite_succ_shift.mp hP h).subset ?_
+    rintro _ ⟨⟨j, rfl⟩, hsf⟩
+    exact ⟨Set.mem_range_self (j * j), hsf⟩
+  · apply tendsto_atTop_atTop.mpr
+    intro r
+    obtain ⟨K, hK⟩ := exists_nat_ge r
+    refine ⟨max K 1, fun j hj ↦ hK.trans ?_⟩
+    have hjK : K ≤ j := (le_max_left _ _).trans hj
+    have hjpos : 0 < j := (le_max_right _ _).trans hj
+    apply (le_div_iff₀ (Nat.cast_pos.mpr hjpos : (0 : ℝ) < j)).mpr
+    exact_mod_cast (Nat.mul_le_mul_right j hjK).trans (hmono.id_le (j * j))
+
+example {A : ℕ → ℕ} (hmono : StrictMono A) (hP : HasPropertyP (Set.range A)) :
+    ∃ J : ℕ, ∀ j ≥ J, 2 * j ≤ A j :=
+  densityZeroOfP_iff_eventually_mul_le.mp densityZeroOfP_holds A hmono hP 2

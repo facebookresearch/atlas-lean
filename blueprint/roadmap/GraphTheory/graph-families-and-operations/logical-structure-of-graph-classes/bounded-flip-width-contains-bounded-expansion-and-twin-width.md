@@ -12,11 +12,11 @@ A graph class is *weakly sparse* if it excludes some biclique $K_{t,t}$ as a sub
 4. $\mathcal{C}$ has bounded [clique-width](../../planar-graphs-and-minors/rank-width-and-vertex-minors/has-clique-width-at-most.md) if and only if $\mathrm{fw}_\infty(\mathcal{C}) < \infty$.
 5. Every class of bounded twin-width has bounded flip-width.
 
-**Background remarks (not part of the statement).**
+## Remarks
 
 - Item 5 is a class bound: fixing the radius and a bound on twin-width gives a uniform bound on flip-width.
 - The converse of item 5 fails: the class of subcubic graphs has bounded expansion, hence bounded flip-width, but unbounded twin-width.
-- For classes of totally ordered graphs, bounded twin-width and bounded flip-width coincide.
+- For classes of totally ordered graphs, bounded twin-width and bounded flip-width of the ordered structure coincide, both parameters taken for the ordered graph, with its order as a second binary relation (Toruńczyk, Theorem 7.3).
 - Classes of bounded expansion and classes of bounded twin-width are incomparable, and bounded flip-width contains both.
 
 ## Depends on
