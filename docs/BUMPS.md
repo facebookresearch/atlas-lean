@@ -226,7 +226,8 @@ merge of main a few minutes. A maintainer decides when to queue the bump.
    easy to find.
 
    A pull request whose CI ran before the bump merged has not been tested on the
-   new toolchain. Merge main into it and wait for CI and Codex before you queue
+   new toolchain. Merge main into it and wait for CI and a new approval of the
+   head ([How PRs merge](../CONTRIBUTING.md#how-prs-merge)) before you queue
    it again. Preflight reports such a head as stale; run main's copy of it from
    a clean checkout of main, as the
    [atlas-merge-queue](../.agents/skills/atlas-merge-queue/SKILL.md) skill
@@ -244,4 +245,5 @@ pull request that was queued behind the bump and fails is removed from the
 queue, not merged. Watch for that and fix it as in step 7. While the bump is
 queued, `scripts/queue/preflight.py` reports any other pull request whose CI
 has not run on the new pins as not ready. Once the bump has merged, merge main
-into your branch, wait for CI and Codex, and queue it then.
+into your branch, wait for CI and a new approval of the head, and queue it
+then.

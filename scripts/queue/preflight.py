@@ -14,7 +14,7 @@ It prints READY or NOT READY, the reason for each failed check, and what to do n
 unless --enqueue is given: then it queues the pull request with GitHub's `enqueuePullRequest`, pinned
 to the head it checked (`expectedHeadOid`). It does so only if the verdict is READY, and only if
 the following are unchanged since the check: main, the queue's entries and heads, the pull request,
-and its approved Codex review. It sends that request once. When the outcome is unclear, it reads the
+and the approval that check 2 took. It sends that request once. When the outcome is unclear, it reads the
 queue to report what happened. Exit status: 0 for READY (and
 queued, with --enqueue), 1 for NOT READY or an enqueue that was refused or failed, 2 when the check
 itself could not run.
@@ -39,6 +39,13 @@ merged. Each removal restarts every build behind it. The checks, in order:
      automatic run, or the run of a `@codex` comment in the conversation. A same-repository automatic
      run uses the changed workflow.
    - No other reviewer's latest review may request changes.
+   - While Codex reviews are off (CODEX_REVIEWS), Codex's approval is neither asked for nor taken: the
+     approval that CONTRIBUTING.md (How PRs merge) describes stands in for it. Preflight takes the
+     latest review of the head by someone with write access to the repository, from an account that is
+     not a bot, who authored and committed none of the pull request's commits, submitted after the head
+     was committed. An approval from a reviewer without write access, whom the maintainers may have
+     vetted for it, is a maintainer's hand check. A formal Codex change request on an earlier head
+     blocks until it is dismissed, and one on the head, dismissed or not, until a new head is pushed.
 3. Required checks: every check that main's rules require passed on the head, in its latest run,
    reported by the app the rules name. Advisory checks are never waited for; a failed one is a
    warning.
@@ -46,7 +53,7 @@ merged. Each removal restarts every build behind it. The checks, in order:
    merged the head into. That commit must contain the newest main commit to change lean-toolchain,
    lake-manifest.json or lakefile.toml. No queued pull request ahead may change those files, and the
    run must be less than --max-age-hours old (6 by default). Otherwise, merge main into the branch,
-   wait for CI, and request a new `@codex` review.
+   wait for CI, and get a new review of the head (see 2).
 5. Conflicts: main, then the head of every queued pull request in queue order, then this one,
    merged with `git merge-tree --write-tree` the way the queue builds its merge groups. A queued
    pull request that conflicts with the entries ahead of it is left out, as the queue removes it.
@@ -173,6 +180,15 @@ ACTIONS_APP_ID = 15368  # GitHub Actions
 CODEX_WORKFLOW = ".github/workflows/codex.yml"
 CODEX_LOGIN = "github-actions[bot]"
 CODEX_FORMAL = ("<!-- codex-automatic-review -->", "<!-- codex-comment-review -->")
+# Codex reviews are off: the Codex workflow is disabled, so an `@codex` comment starts no review. Until a
+# maintainer turns the workflow back on and sets this to True, the approval that CONTRIBUTING.md (How PRs
+# merge) describes stands in for Codex's (see stand_in_approval).
+CODEX_REVIEWS = False
+# The roles whose approval of the head preflight takes in place of Codex's; another's is a hand check.
+WRITE_ROLES = ("admin", "maintain", "write")
+NO_WRITE = "has no write access to the repository"
+# What a step asks for once a new head is pushed: a review of that head.
+NEW_REVIEW = "request a new `@codex` review" if CODEX_REVIEWS else "ask for a new approval of the head"
 DEFAULT_MAX_AGE_HOURS = 6.0
 # A build this long, or this many times the recent median, is a heavy rebuild: every merge group behind
 # the pull request includes its changes, so each waits for that rebuild and does it again.
@@ -225,7 +241,7 @@ HEAVY_MODULES = (
     "PhyslibExt/CondensedMatter/IsingModel/Sharpness/ClusterLowerBound",
     "MathlibExt/NumberTheory/Digits/HappySixMin",
 )
-REFRESH = "merge main into the branch, push, wait for CI, and request a new `@codex` review"
+REFRESH = f"merge main into the branch, push, wait for CI, and {NEW_REVIEW}"
 
 
 class Failure(Exception):
@@ -543,7 +559,8 @@ def get_required(gh: GitHub, branch: str, cache: "Cache | None" = None) -> list[
 
 
 def summarize_reviews(reviews: list[dict], head: str) -> dict:
-    """The latest formal Codex review of `head`, and other reviewers whose latest review requests changes."""
+    """The latest formal Codex review of `head`, other reviewers whose latest review requests changes, and
+    those whose latest review approves `head` (`approvals`)."""
     codex_head, codex_latest, latest_by_user = None, None, {}
     for review in sorted(reviews, key=lambda r: (r.get("submitted_at") or "", r.get("id") or 0)):
         login = (review.get("user") or {}).get("login") or ""
@@ -561,9 +578,57 @@ def summarize_reviews(reviews: list[dict], head: str) -> dict:
             if review.get("commit_id") == head:
                 codex_head = entry
         else:
+            entry["user_type"] = (review.get("user") or {}).get("type")
             latest_by_user[login] = entry
     change_requests = [e for e in latest_by_user.values() if e["state"] == "CHANGES_REQUESTED"]
-    return {"codex": codex_head, "codex_latest": codex_latest, "change_requests": change_requests}
+    approvals = [e for e in latest_by_user.values() if e["state"] == "APPROVED" and e["commit"] == head]
+    return {"codex": codex_head, "codex_latest": codex_latest, "change_requests": change_requests,
+            "approvals": approvals}
+
+
+def stand_in_approval(gh: GitHub, number: int, head: str, approvals: list[dict]) -> dict:
+    """While Codex reviews are off, the approval of `head` that stands in for Codex's review
+    (CONTRIBUTING.md, How PRs merge), if one does (`approver`), and why each other approval of the head
+    does not (`others`, login and reason). It takes the latest approval by someone with write access to
+    the repository, from an account that is not a bot, who authored and committed none of the pull
+    request's commits, submitted after the head was committed. Whether the maintainers vetted a reviewer
+    without write access, or whether a person's agents acted on both sides, is for a maintainer to check
+    by hand. Evidence it cannot read never counts."""
+    result: dict = {"approver": None, "others": []}
+    if not approvals:
+        return result
+    try:
+        commits = gh.paged(f"/repos/{gh.repo}/pulls/{number}/commits", max_pages=3)
+    except Failure as error:
+        result["others"] = [(a["login"], f"the pull request's commits could not be read ({error})") for a in approvals]
+        return result
+    tip = next((c for c in commits if c.get("sha") == head), None)
+    # GitHub lists at most 250 commits of a pull request, and the head is the last of them.
+    if len(commits) >= 250 or not tip:
+        result["others"] = [(a["login"], "the pull request's commits could not all be read") for a in approvals]
+        return result
+    authors = {(c.get(role) or {}).get("login") for c in commits for role in ("author", "committer")} - {None}
+    committed = parse_time(((tip.get("commit") or {}).get("committer") or {}).get("date"))
+    for approval in sorted(approvals, key=lambda a: (a.get("submitted_at") or "", a.get("id") or 0), reverse=True):
+        login, submitted = approval["login"], parse_time(approval.get("submitted_at"))
+        if approval.get("user_type") == "Bot" or login.endswith("[bot]"):
+            why = "a bot's account"
+        elif login in authors:
+            why = "authored or committed one of its commits"
+        elif not committed or not submitted or submitted < committed:
+            why = "approved before the head was committed"
+        else:
+            try:
+                access = gh.get(f"/repos/{gh.repo}/collaborators/{urllib.parse.quote(login)}/permission")
+            except Failure as error:
+                why = f"its access to the repository could not be read ({error})"
+            else:
+                if access.get("role_name") in WRITE_ROLES or access.get("permission") in ("admin", "write"):
+                    result["approver"] = result["approver"] or approval
+                    continue
+                why = NO_WRITE
+        result["others"].append((login, why))
+    return result
 
 
 DETAILS_URL = re.compile(r"/actions/runs/(\d+)/job/(\d+)")
@@ -3208,7 +3273,9 @@ def gather(gh: GitHub, git: Git, number: int, now: dt.datetime | None = None,
     if wanted("codex"):
         reviews = summarize_reviews(gh.paged(f"/repos/{gh.repo}/pulls/{number}/reviews"), head)
         codex = reviews["codex"]
-        if codex and codex["state"] == "APPROVED":
+        if not CODEX_REVIEWS:  # Codex's approval is not taken: the approval that stands in for it is
+            reviews["stand_in"] = stand_in_approval(gh, number, head, reviews["approvals"])
+        elif codex and codex["state"] == "APPROVED":
             if codex["kind"] == "automatic":
                 codex["attested_by"], codex["search_incomplete"] = codex_attested(gh, runs, codex["id"], number, facts["base"]), False
                 if not codex["attested_by"] and facts["fork"]:
@@ -3600,7 +3667,7 @@ def evaluate(facts: dict, now: dt.datetime, max_age_hours: float = DEFAULT_MAX_A
         check("state", False, "it is a draft", "mark it ready for review when it is done")
     elif facts["mergeable"] is False:
         check("state", False, f"GitHub finds a conflict with main ({facts['mergeable_state']})",
-              "merge main into the branch, resolve the conflicts, push, wait for CI, and request a new `@codex` review")
+              f"merge main into the branch, resolve the conflicts, push, wait for CI, and {NEW_REVIEW}")
     elif facts["mergeable"] is None:
         local = "" if not simulation else \
             f" (a local merge with main is {'clean' if simulation['main']['clean'] else 'in conflict'})"
@@ -3619,6 +3686,29 @@ def evaluate(facts: dict, now: dt.datetime, max_age_hours: float = DEFAULT_MAX_A
         check("codex", False, "changes requested by " + ", ".join(
             f"{r['login']} (on {short(r['commit'])})" for r in reviews["change_requests"]),
             "address the requested changes, then ask the reviewer to review again")
+    elif not CODEX_REVIEWS and codex and codex["state"] != "APPROVED":
+        what = "requested changes on" if codex["state"] == "CHANGES_REQUESTED" else "had its review dismissed on"
+        check("codex", False, f"Codex {what} {short(head)}: a Codex change request on the head is never dismissed, "
+              "and one dismissed there still blocks", f"fix Codex's findings, push, wait for CI, and {NEW_REVIEW} "
+              "that says how each of them was addressed (CONTRIBUTING.md, How PRs merge)")
+    elif not CODEX_REVIEWS and latest and latest["state"] == "CHANGES_REQUESTED":
+        check("codex", False, f"Codex's change request on {short(latest['commit'])}, an earlier head, still stands",
+              "once an approval of the head says how each of its findings was addressed, a maintainer dismisses "
+              "the change request with a note that lists them (CONTRIBUTING.md, How PRs merge)")
+    elif not CODEX_REVIEWS:
+        stand_in = reviews.get("stand_in") or {}
+        approver, others = stand_in.get("approver"), stand_in.get("others") or []
+        vetted = [login for login, why in others if why == NO_WRITE]
+        if approver:
+            check("codex", True, f"Codex reviews are off; {approver['login']} approved {short(head)} at "
+                  f"{approver['submitted_at']}, which stands in for Codex's review (CONTRIBUTING.md, How PRs merge)")
+        else:
+            check("codex", False, f"Codex reviews are off, and no approval of {short(head)} that preflight can take "
+                  "stands in for Codex's review", "ask someone with write access who authored and committed none "
+                  "of its commits to review the head (CONTRIBUTING.md, How PRs merge)",
+                  items=[f"{login}'s approval: {why}" for login, why in others],
+                  hand_check=(f"that the maintainers vetted {' or '.join(vetted)} to review it, whose approval of "
+                              "the head then stands in for Codex's review") if vetted else False)
     elif codex and codex["state"] == "APPROVED" and not codex.get("attested_by"):
         where = ("on the head" if codex["kind"] == "automatic"
                  else "in the Codex runs that comments started before it")
@@ -3659,8 +3749,8 @@ def evaluate(facts: dict, now: dt.datetime, max_age_hours: float = DEFAULT_MAX_A
     unknown = [c for c in required if c.get("provenance") == "unknown" or c["status"] == "unknown"]
     pending = [c for c in required if c["status"] not in ("completed", "unknown")]
     untied = (None if facts.get("fork") else  # the fork check says what to do
-              "re-run those checks on this pull request (or merge main, push, wait for CI, and request a new "
-              "`@codex` review), then "
+              "re-run those checks on this pull request (or merge main, push, wait for CI, and "
+              f"{NEW_REVIEW}), then "
               "run preflight again")
     if not wanted("checks"):
         pass
@@ -3672,7 +3762,7 @@ def evaluate(facts: dict, now: dt.datetime, max_age_hours: float = DEFAULT_MAX_A
             fix = "wait for the required checks; advisory checks such as Blueprint Pages need no waiting"
         if failed:
             details.append(f"failed on {short(head)}: " + ", ".join(f"{c['name']} ({c['conclusion']})" for c in failed))
-            fix = "read the failing step, fix it, push, wait for CI, and request a new `@codex` review"
+            fix = f"read the failing step, fix it, push, wait for CI, and {NEW_REVIEW}"
             if all(c["conclusion"] in ("cancelled", "stale", "startup_failure") for c in failed):
                 fix = "re-run the cancelled workflow; if it fails again, " + fix
             details.insert(0, details.pop())  # the known failure first
@@ -3785,15 +3875,15 @@ def evaluate(facts: dict, now: dt.datetime, max_age_hours: float = DEFAULT_MAX_A
         numbers = " and ".join(f"#{n}" for n in facts["contains_queued"])
         check("conflicts", False, f"it contains the commits of {numbers}, which the queue holds, so the queue would "
               "remove it (invalid merge commit)", f"wait for {numbers} to land, then merge main into the branch, "
-              "push, wait for CI, and request a new `@codex` review")
+              f"push, wait for CI, and {NEW_REVIEW}")
     elif not simulation["main"]["clean"]:
         check("conflicts", False, "conflicts with main", "merge main into the branch, resolve the conflicts, "
-              "push, wait for CI, and request a new `@codex` review", simulation["main"]["files"][:10])
+              f"push, wait for CI, and {NEW_REVIEW}", simulation["main"]["files"][:10])
     elif not candidate["clean"] and candidate["conflicts_with"]:
         other = candidate["conflicts_with"]
         check("conflicts", False, f"merges cleanly with main but conflicts with #{other['number']}, queued at "
               f"position {other['position']}", f"wait for #{other['number']} to land, then merge main, "
-              "resolve the conflicts, push, wait for CI, and request a new `@codex` review", other["files"][:10])
+              f"resolve the conflicts, push, wait for CI, and {NEW_REVIEW}", other["files"][:10])
     elif not candidate["clean"]:
         check("conflicts", False, "conflicts with the queued pull requests taken together",
               "wait for the queue to drain, then merge main, resolve the conflicts, and push",
@@ -3836,18 +3926,18 @@ def evaluate(facts: dict, now: dt.datetime, max_age_hours: float = DEFAULT_MAX_A
             items.append(f"{d['name']} ({d['path']}:{d['line']}) may get the same generated name as one that "
                          f"{where} adds in {d['other_path']}:{d['other_line']}")
             step = step or ("give the instance an explicit name (`instance instName : ...`), push, wait for CI, "
-                            "and request a new `@codex` review")
+                            f"and {NEW_REVIEW}")
         else:
             items.append(f"{d['name']} ({d['path']}:{d['line']}) is also declared on {where} in "
                          f"{d['other_path']}:{d['other_line']}")
             step = step or (f"{REFRESH}; import main's declaration instead of declaring the name again"
                             if d["source"] == "main" else
                             f"wait for {d['source']} to land, then merge main, import its declaration instead of "
-                            "declaring the name again, push, wait for CI, and request a new `@codex` review")
+                            f"declaring the name again, push, wait for CI, and {NEW_REVIEW}")
     if unavailable:
         conflicting = not (simulation.get("main") or {}).get("clean", True)
         items.append(f"not checked: {unavailable}" + (", since it conflicts with main" if conflicting else ""))
-        step = step or ("merge main, resolve the conflicts, push, wait for CI, and request a new `@codex` review" if conflicting
+        step = step or (f"merge main, resolve the conflicts, push, wait for CI, and {NEW_REVIEW}" if conflicting
                         else "run preflight again")
     # Conflicting with a queued entry, it read only the merge onto the entries ahead of that one: what that entry
     # and the entries behind it add was not compared, and they meet it if that entry leaves first.
@@ -3858,7 +3948,7 @@ def evaluate(facts: dict, now: dt.datetime, max_age_hours: float = DEFAULT_MAX_A
                      f"with #{other['number']} (see conflicts)" if other else
                      "not compared with the whole queue, which it conflicts with (see conflicts)")
         step = step or (f"wait for #{other['number']} to land, then merge main, resolve the conflicts, push, "
-                        "wait for CI, and request a new `@codex` review" if other else
+                        f"wait for CI, and {NEW_REVIEW}" if other else
                         "wait for the queue to drain, then merge main, resolve the conflicts, and push")
     if duplicates.get("incomplete"):
         items.append(f"not compared with main: {duplicates['incomplete']}")
@@ -3971,11 +4061,21 @@ def enqueue(gh: GitHub, result: dict) -> dict:
         reviews = summarize_reviews(gh.paged(f"/repos/{gh.repo}/pulls/{facts['pr']}/reviews"), facts["head"])
         checked_codex = facts["reviews"]["codex"] or {}
         codex = reviews["codex"] or {}
+        # While Codex reviews are off, the check took the approval that stands in for Codex's: it must still
+        # be its reviewer's latest review, of the head, and Codex's formal reviews must be as they were.
+        stand_in = (facts["reviews"].get("stand_in") or {}).get("approver") or {}
+        same = lambda a, b: all((a or {}).get(k) == (b or {}).get(k) for k in ("id", "state", "commit"))  # noqa: E731
         if pr["head"]["sha"] != facts["head"] or pr.get("state") != "open" or pr.get("draft") \
                 or (pr.get("base") or {}).get("ref") != facts["base"]:
             why = "the pull request changed"
-        elif reviews["change_requests"] or codex.get("id") != checked_codex.get("id") \
-                or codex.get("state") != "APPROVED" or codex.get("commit") != facts["head"]:
+        elif reviews["change_requests"]:
+            why = "its reviews changed"
+        elif not CODEX_REVIEWS and (stand_in.get("id") not in {a["id"] for a in reviews["approvals"]}
+                                    or not same(reviews["codex"], facts["reviews"]["codex"])
+                                    or not same(reviews["codex_latest"], facts["reviews"].get("codex_latest"))):
+            why = "its reviews changed"
+        elif CODEX_REVIEWS and (codex.get("id") != checked_codex.get("id") or codex.get("state") != "APPROVED"
+                                or codex.get("commit") != facts["head"]):
             why = "its reviews changed"
     if why:
         return {"ok": False, "error": f"not queued: {why} during the check; run preflight again"}
