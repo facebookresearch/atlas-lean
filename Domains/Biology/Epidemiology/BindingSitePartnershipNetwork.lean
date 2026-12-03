@@ -14,6 +14,7 @@ public import Mathlib.MeasureTheory.Integral.Bochner.Set
 public import Mathlib.MeasureTheory.Measure.Lebesgue.Basic
 import MathlibExt.Analysis.ODE.ConstantInputRelaxation
 import MathlibExt.Analysis.ODE.LinearSystemFundamentalMatrix
+import MathlibExt.Analysis.ODE.LyapunovStability
 import Mathlib.Analysis.Calculus.Deriv.Prod
 import Mathlib.Analysis.SpecialFunctions.ImproperIntegrals
 import Mathlib.LinearAlgebra.Matrix.Gershgorin
@@ -49,21 +50,22 @@ rate `(σ + μ) k`.
   solution of the balance equations on `[0, ∞)` whose fractions sum to `1` at time `0`, the
   free-site fraction solves `F' = μ + (σ + μ)(1 - F) - ρ F² - μ F`, and it tends to `F̄` when the
   initial fractions are moreover nonnegative. With the free-site fraction held at `F̄`, a binding
-  site that is free at age `0` is occupied at age `a` with probability `ε(a)`; an individual with
-  no partner at age `0` has `k` partners at age `a` with the binomial probability
+  site that is free at age `0` is occupied at age `a ≥ 0` with probability `ε(a)`; an individual
+  with no partner at age `0` has `k` partners at age `a ≥ 0` with the binomial probability
   `C(n, k) ε(a)^k (1 - ε(a))^(n - k)`; averaging over the exponential age density gives `P_k`,
   which is the only stationary probability vector of the balance equations; and `q` and `Q` are
-  probability vectors with the closed forms `(n - k + 1) P_{k - 1} / (n F̄)` and
-  `k P_k / (n (1 - F̄))`.
+  probability vectors with `q_k = (n - k + 1) P_{k - 1} / (n F̄)` for `k ≥ 1` and
+  `Q_k = k P_k / (n (1 - F̄))`.
 
 ## Implementation notes
 
-* The rates do not depend on age, so the fractions `x k` obey the balance equations whatever the
-  age structure of the population: they are the age-structured description summed over ages.
-  The free-site fraction obeys a closed equation because the rates are linear in `k`; the
-  fractions keep summing to `1` because births balance deaths.
-* The limit of `F` follows by comparison (`F` stays nonnegative) and from the decrease of
-  `(F - F̄)² e^{2 (σ + 2μ + ρ F̄) t}`.
+* The balance equations follow the fractions `x k`, summed over ages: the rates do not depend
+  on age, so the age structure does not enter them. The free-site fraction obeys a closed
+  equation because the rates are linear in `k`; the fractions keep summing to `1` because births
+  balance deaths.
+* The limit of `F` follows by comparison (`F` stays nonnegative) and Lyapunov's direct method
+  (`IsIntegralCurveOn.tendsto_of_lyapunov`) with `V = (F - F̄)²`, whose derivative is at most
+  `-2 (σ + 2μ + ρ F̄) V` where `F ≥ 0`.
 * `ε` is the constant-input relaxation `amount` of
   `MathlibExt.Analysis.ODE.ConstantInputRelaxation`.
   The binomial weights at `ε(a)` solve the forward equation of `partnerRate`, so they are the
@@ -430,13 +432,14 @@ private lemma sum_eq_one_of_solution {x : ℝ → Fin (n + 1) → ℝ}
   linarith
 
 -- Every solution of `F' = s (1 - F) - ρ F²` on `[0, ∞)` with `F 0 ≥ 0` tends to the positive
--- root `F̄` of `ρ F² + s F = s`.
+-- root `F̄` of `ρ F² + s F = s`: `F` stays nonnegative by comparison, and then
+-- `V = (F - F̄)²` is a Lyapunov function with `V' ≤ -2 (s + ρ F̄) V`.
 private lemma tendsto_of_closedEquation {s ρ Fb : ℝ} (hs : 0 < s) (hρ : 0 < ρ) (hFb : 0 < Fb)
     (hq : ρ * Fb ^ 2 + s * Fb = s) {F : ℝ → ℝ}
     (hF : ∀ t ∈ Ici (0 : ℝ), HasDerivWithinAt F (s * (1 - F t) - ρ * F t ^ 2) (Ici 0) t)
     (h0 : 0 ≤ F 0) : Tendsto F atTop (𝓝 Fb) := by
   have hcont : ContinuousOn F (Ici 0) := fun t ht => (hF t ht).continuousWithinAt
-  have hnn : ∀ t ∈ Ici (0 : ℝ), 0 ≤ F t := by
+  have hnn : ∀ t, 0 ≤ t → F t ∈ Ici (0 : ℝ) := by
     intro t ht
     have h := image_le_of_deriv_right_lt_deriv_boundary (f := fun u => -F u)
       (f' := fun u => -(s * (1 - F u) - ρ * F u ^ 2)) (a := 0) (b := t)
@@ -447,53 +450,23 @@ private lemma tendsto_of_closedEquation {s ρ Fb : ℝ} (hs : 0 < s) (hρ : 0 < 
         have : F u = 0 := by linarith
         simp only [this]
         linarith) ⟨ht, le_rfl⟩
-    linarith
-  set κ := s + ρ * Fb with hκ_def
-  have hκ : 0 < κ := by positivity
-  set W : ℝ → ℝ := fun u => (F u - Fb) ^ 2 * exp (2 * κ * u) with hW_def
-  have hW : ∀ u ∈ Ici (0 : ℝ), HasDerivWithinAt W
-      (-(2 * ρ * F u * (F u - Fb) ^ 2 * exp (2 * κ * u))) (Ici 0) u := by
-    intro u hu
-    have h := (((hF u hu).sub_const Fb).fun_pow 2).fun_mul
-      (((hasDerivAt_id u).const_mul (2 * κ)).exp.hasDerivWithinAt (s := Ici 0))
-    refine h.congr_deriv ?_
-    simp only [id, hκ_def]
-    linear_combination (-2 * (F u - Fb) * Real.exp (2 * (s + ρ * Fb) * u)) * hq
-  have hWle : ∀ t ∈ Ici (0 : ℝ), W t ≤ W 0 := by
-    intro t ht
-    exact image_le_of_deriv_right_le_deriv_boundary (f := W) (a := 0) (b := t)
-      (fun u hu => ((hW u hu.1).continuousWithinAt).mono Icc_subset_Ici_self)
-      (fun u hu => (hW u hu.1).mono (Ici_subset_Ici.2 hu.1)) (B := fun _ => W 0)
-      (B' := fun _ => 0) le_rfl continuousOn_const (fun _ _ => hasDerivWithinAt_const _ _ _)
-      (fun u hu => by
-        have := hnn u hu.1
-        have : 0 ≤ 2 * ρ * F u * (F u - Fb) ^ 2 * exp (2 * κ * u) := by positivity
-        linarith) ⟨ht, le_rfl⟩
-  have hbound : ∀ t ∈ Ici (0 : ℝ), |F t - Fb| ≤ |F 0 - Fb| * exp (-κ * t) := by
-    intro t ht
-    have h := hWle t ht
-    simp only [hW_def, mul_zero, exp_zero, mul_one] at h
-    have hsq : |F t - Fb| ^ 2 ≤ (|F 0 - Fb| * exp (-κ * t)) ^ 2 := by
-      rw [sq_abs, mul_pow, sq_abs, ← exp_nat_mul]
-      have he : exp (2 * κ * t) * exp ((2 : ℕ) * (-κ * t)) = 1 := by
-        rw [← exp_add]
-        simp only [Nat.cast_ofNat]
-        ring_nf
-        exact exp_zero
-      have hpos := exp_pos (2 * κ * t)
-      calc (F t - Fb) ^ 2 = (F t - Fb) ^ 2 * exp (2 * κ * t) * exp ((2 : ℕ) * (-κ * t)) := by
-            rw [mul_assoc, he, mul_one]
-        _ ≤ (F 0 - Fb) ^ 2 * exp ((2 : ℕ) * (-κ * t)) :=
-            mul_le_mul_of_nonneg_right h (exp_pos _).le
-    exact (sq_le_sq₀ (abs_nonneg _) (by positivity)).1 hsq
-  rw [tendsto_iff_norm_sub_tendsto_zero]
-  refine squeeze_zero' (g := fun t => |F 0 - Fb| * exp (-κ * t))
-    (Eventually.of_forall fun t => norm_nonneg _) ?_ ?_
-  · filter_upwards [eventually_ge_atTop 0] with t ht
-    rw [Real.norm_eq_abs]
-    exact hbound t ht
-  · simpa using (MathlibExt.Biology.Biophysics.CompartmentKinetics.tendsto_exp_neg_mul hκ).const_mul
-      |F 0 - Fb|
+    exact mem_Ici.2 (by linarith)
+  have hV : ∀ y ∈ Ici (0 : ℝ), HasFDerivAt (fun z : ℝ => (z - Fb) ^ 2)
+      (ContinuousLinearMap.toSpanSingleton ℝ (2 * (y - Fb))) y := fun y _ => by
+    have h := ((hasDerivAt_id y).sub_const Fb).fun_pow 2
+    refine (h.congr_deriv ?_).hasFDerivAt
+    simp
+  refine IsIntegralCurveOn.tendsto_of_lyapunov (f := fun _ y => s * (1 - y) - ρ * y ^ 2)
+    (V := fun z => (z - Fb) ^ 2) (a := 2 * (s + ρ * Fb)) (x₀ := Fb) (c₁ := 1) (c₂ := 1)
+    (fun t ht => hF t ht) hnn hV (fun t _ y hy => ?_) (by positivity) one_pos
+    (fun y _ => by simp [Real.norm_eq_abs]) (fun y _ => by simp [Real.norm_eq_abs])
+  have hy : 0 ≤ y := hy
+  have key : (s * (1 - y) - ρ * y ^ 2) * (2 * (y - Fb)) =
+      -(2 * (s + ρ * Fb)) * (y - Fb) ^ 2 - 2 * ρ * y * (y - Fb) ^ 2 := by
+    linear_combination (-2 * (y - Fb)) * hq
+  simp only [ContinuousLinearMap.toSpanSingleton_apply, smul_eq_mul]
+  have : 0 ≤ 2 * ρ * y * (y - Fb) ^ 2 := by positivity
+  linarith
 
 end Closure
 
@@ -583,6 +556,14 @@ private noncomputable def binomWeight (n : ℕ) (e : ℝ) (k : ℕ) : ℝ :=
 private lemma binomWeight_of_lt {k : ℕ} (h : n < k) (e : ℝ) : binomWeight n e k = 0 := by
   simp [binomWeight, Nat.choose_eq_zero_of_lt h]
 
+private lemma sum_binomWeight (e : ℝ) : ∑ m ∈ range (n + 1), binomWeight n e m = 1 := by
+  have := (add_pow e (1 - e) n).symm
+  rw [add_sub_cancel, one_pow] at this
+  rw [← this]
+  refine sum_congr rfl fun m _ => ?_
+  simp only [binomWeight]
+  ring
+
 private lemma binomWeight_mem_Icc {e : ℝ} (he : e ∈ Icc (0 : ℝ) 1) (k : ℕ) :
     binomWeight n e k ∈ Icc (0 : ℝ) 1 := by
   have h1 : 0 ≤ 1 - e := by linarith [he.2]
@@ -592,27 +573,12 @@ private lemma binomWeight_mem_Icc {e : ℝ} (he : e ∈ Icc (0 : ℝ) 1) (k : �
     positivity
   refine ⟨hnn, ?_⟩
   rcases le_or_gt k n with hk | hk
-  · have hsum : ∑ m ∈ range (n + 1), binomWeight n e m = 1 := by
-      have := (add_pow e (1 - e) n).symm
-      rw [add_sub_cancel, one_pow] at this
-      rw [← this]
-      refine sum_congr rfl fun m _ => ?_
-      simp only [binomWeight]
-      ring
-    rw [← hsum]
+  · rw [← sum_binomWeight (n := n) e]
     exact single_le_sum (f := fun m => binomWeight n e m)
       (fun m _ => by have := he.1; unfold binomWeight; positivity)
       (mem_range.2 (by omega))
   · rw [binomWeight_of_lt hk]
     exact zero_le_one
-
-private lemma sum_binomWeight (e : ℝ) : ∑ m ∈ range (n + 1), binomWeight n e m = 1 := by
-  have := (add_pow e (1 - e) n).symm
-  rw [add_sub_cancel, one_pow] at this
-  rw [← this]
-  refine sum_congr rfl fun m _ => ?_
-  simp only [binomWeight]
-  ring
 
 -- The binomial mean `∑ k C(n, k) e^k (1 - e)^(n - k) = n e`, from the Bernstein polynomials.
 private lemma sum_mul_binomWeight (e : ℝ) :
