@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/NumberTheory/HigherANumbersTowerTauAdjacentDigits.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "90af706c63c04f061e0555e7f933b98029f1f40447f7f9f4f4589e79b43227b4", "rationale": "Move basePDigit and towerTau unchanged and prove basePDigit_towerTau_neg_one_eq_zero_iff from WantedExt/NumberTheory/HigherANumbersPeriodicSumWanted.lean, preserving their names and docstrings. Also: Move and prove basePDigit_div_periodic_one with its original statement and docstring. Also: Use the same floor-shift argument for every prime, including the binary case. Also: Extract and reuse the public floor-congruence characterization of digit equality. Also: Expose and reuse the digit computation in terms of the floor residue. Also: Expose the arithmetic formula for natural multiples of the tower ratio so digit computations do not unfold it in client modules."}
+  ]
+}
