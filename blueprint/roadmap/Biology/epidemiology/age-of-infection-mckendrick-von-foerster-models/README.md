@@ -10,3 +10,7 @@ Epidemic models in which infected individuals are structured by the time since t
 - [Nonlocal age-structured SIR with vaccination campaigns](nonlocal-age-structured-sir-with-vaccination-campaigns/README.md)
 - [Time-since-vaccination structured epidemic models](time-since-vaccination-structured-epidemic-models/README.md)
 - [SIRS model structured by continuous immune status](sirs-model-structured-by-continuous-immune-status/README.md)
+- [Class-age-structured epidemic models](class-age-structured-epidemic-models/README.md)
+- [Logistic delay epidemic model](logistic-delay-epidemic-model/README.md)
+- [Time-since-infection distributed recovery models](time-since-infection-distributed-recovery-models/README.md)
+- [Threshold-delay epidemic models](threshold-delay-epidemic-models/README.md)
