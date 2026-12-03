@@ -23,9 +23,9 @@ The two-parameter (Ewens–Pitman) Chinese restaurant process with parameters `0
 Proposition 9; Bercu and Favaro 2024, Appendix A). The first element starts a block. When
 `n ≥ 1` elements form `K` blocks of sizes `n₁, …, n_K`, element `n + 1` starts a new block with
 probability `(θ + α K) / (θ + n)` and joins block `j` with probability `(n_j - α) / (θ + n)`.
-For `α = 0` and `θ > 0` this is Hoppe's urn (`hoppeStep` in
-`Domains.Biology.PopulationGenetics.Ewens`), with `θ = 4Nu` the scaled mutation rate of the
-Ewens sampling formula.
+For `α = 0` and `θ > 0` this is the rule of Hoppe's urn, as stated in
+`Domains.Biology.PopulationGenetics.Ewens` (`hoppeStep`), with `θ = 4Nu` the scaled mutation
+rate of the Ewens sampling formula.
 
 The transition probabilities depend on the blocks only through their sizes, so the block sizes
 form a Markov chain on allelic partitions: from `π ⊢ k` it moves to `π + {1}` with probability
@@ -51,8 +51,8 @@ of which `K_{r,n} = (x n).parts.count r` have size `r`.
   Fields 102 (1995), 145–158, Proposition 9.
 * J. Pitman, *Combinatorial Stochastic Processes*, Lecture Notes in Math. 1875 (2006), §3.3.
 * B. Bercu and S. Favaro, *A martingale approach to Gaussian fluctuations and laws of iterated
-  logarithm for Ewens–Pitman model*, Stochastic Process. Appl. 178 (2024), 104493
-  (arXiv:2404.07694v2).
+  logarithm for Ewens–Pitman model*, Stochastic Process. Appl. 178 (2024), 104493; theorems and
+  equations numbered as in arXiv:2404.07694v2.
 -/
 
 @[expose] public section
@@ -76,14 +76,16 @@ the partition `π` of `k`, with `K = π.parts.card` blocks of which `π.parts.co
 `1 ::ₘ π.parts`) with probability `(θ + α K) / (θ + k)` if `k ≥ 1`, and with probability `1` if
 `k = 0`; it joins one of the `π.parts.count j` blocks of size `j` (target parts
 `(j + 1) ::ₘ π.parts.erase j`) with probability `π.parts.count j * (j - α) / (θ + k)`. For
-`0 ≤ α < 1` and `θ > -α` these are transition probabilities (`step_nonneg`, `sum_step`); for
-`α = 0` and `θ > 0` they are those of Hoppe's urn, `hoppeStep θ`. -/
+`0 ≤ α < 1` and `θ > -α` these are transition probabilities (`step_nonneg`, `sum_step`). -/
 def step (α θ : ℝ) {k : ℕ} (π : k.Partition) (π' : (k + 1).Partition) : ℝ :=
   (if π'.parts = 1 ::ₘ π.parts then
       (if k = 0 then 1 else (θ + α * π.parts.card) / (θ + k)) else 0) +
     ∑ j ∈ π.parts.toFinset,
       if π'.parts = (j + 1) ::ₘ π.parts.erase j then
         π.parts.count j * (j - α) / (θ + k) else 0
+
+-- For `α = 0` and `θ > 0` these are the transition probabilities `hoppeStep θ` of Hoppe's urn;
+-- `DomainsTest.Biology.PopulationGenetics.EwensPitman` checks it.
 
 private lemma parts_ne_zero {k : ℕ} (hk : k ≠ 0) (π : k.Partition) : π.parts ≠ 0 := by
   intro h
@@ -197,7 +199,8 @@ theorem stepKernel_apply_singleton {α θ : ℝ} (hα₀ : 0 ≤ α) (hα₁ : �
 `x = (x n)_{n ∈ ℕ}` of allelic partitions, `x n` a partition of `n`, started from the empty
 partition of `0` and moved by `stepKernel` at every step (`Kernel.trajMeasure`). Along the path,
 `K_n = (x n).parts.card` is the number of blocks and `K_{r,n} = (x n).parts.count r` the number
-of blocks of size `r` of the Ewens–Pitman partition of `{1, …, n}`. -/
+of blocks of size `r` of the Ewens–Pitman partition of `{1, …, n}` grown one element at a time
+(Pitman 1995, Proposition 9; Bercu and Favaro 2024, Appendix A). -/
 def law {α θ : ℝ} (hα₀ : 0 ≤ α) (hα₁ : α < 1) (hθ : -α < θ) :
     Measure ((n : ℕ) → n.Partition) :=
   Kernel.trajMeasure (X := fun n ↦ n.Partition) (Measure.dirac default) fun k ↦
