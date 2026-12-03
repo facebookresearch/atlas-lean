@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/Algebra/Homology/HomologicalComplex/SplittingHomologyFunctorCoherence.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "aa0f34eb436d68dbe9817c4a6609b5d7ba592c93ef2bbf8dc9523989685355ad", "rationale": "Retains the canonical cycles and homology comparison maps and their original local preservation hypotheses, with Atlas documentation and legal notice; the earned proof-local epimorphism dictionary uses an ordinary propositional let.", "upstream_commit": "9a495da20622876d4a72852b4de7e0921e976bc0", "upstream_sha256": "058f82b9a256656538a1f6b89384d4dc5842645033e553311738440e0c43964d"}
+  ]
+}

@@ -7,4 +7,6 @@
 - [Well-formed CAPACITATED ARC ROUTING instances](well-formed.md)
 - [Feasible CAPACITATED ARC ROUTING instances](capacitated-arc-routing-feasible.md)
 - [CAPACITATED ARC ROUTING as a decision problem](capacitated-arc-routing-dec.md)
+- [CAPACITATED ARC ROUTING belongs to NP](capacitated-arc-routing-mem-np.md)
+- [SAT reduces to CAPACITATED ARC ROUTING](sat-dec-poly-many-one-red-capacitated-ar.md)
 - [CAPACITATED ARC ROUTING is NP-complete](capacitated-arc-routing-np-complete.md)

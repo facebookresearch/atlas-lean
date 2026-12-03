@@ -70,6 +70,8 @@ String problems (closest string, longest common subsequence, shortest common sup
 - [The Hour-Glass](the-hour-glass/README.md)
 - [Tree comparison and phylogeny](tree-comparison-and-phylogeny/README.md)
 - [Unshuffling a square](unshuffling-a-square/README.md)
+- [Yosenabe](yosenabe/README.md)
+- [Zeiger](zeiger/README.md)
 - [KPlumber](kplumber/README.md)
 - [Kurodoko](kurodoko/README.md)
 - [Magnets](magnets/README.md)

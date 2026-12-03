@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/Algebra/Homology/HomologicalComplex/SplittingShiftDegree.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "f2e1362cf83657a5238c73302917d8bcfeec7038d686ae84411dc7e5cb22ee66", "rationale": "Retains the canonical shifted cycles, homology, boundary and outgoing-coordinate comparison maps and degree-decomposition equations, with their original hypotheses and universes; replaces proof-local propositional instance lets with ordinary lets.", "upstream_commit": "9a495da20622876d4a72852b4de7e0921e976bc0", "upstream_sha256": "e92394d44ba9134fb938ea7507d467470103d28dc2819fc52d4ab4efc901056c"}
+  ]
+}

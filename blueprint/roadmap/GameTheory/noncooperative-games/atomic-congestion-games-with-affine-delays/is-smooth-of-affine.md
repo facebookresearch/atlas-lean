@@ -1,7 +1,7 @@
 # Affine congestion games are (5/3, 1/3)-smooth
 
-Let a congestion game have affine delays $d_e(n) = a_e n + b_e$ with $a_e, b_e \ge 0$. Then for all
-profiles $s$ and $t$,
+Let a congestion game with finitely many players and finitely many resources have affine delays
+$d_e(n) = a_e n + b_e$ with $a_e, b_e \ge 0$. Then for all profiles $s$ and $t$,
 
 $$\sum_i c_i(t_i, s_{-i}) \le \tfrac53\, C(t) + \tfrac13\, C(s),$$
 

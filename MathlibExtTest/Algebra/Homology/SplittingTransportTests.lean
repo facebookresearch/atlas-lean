@@ -61,7 +61,7 @@ private def family (n : ℤ) : K.X n ⟶ K.X (n + 1) :=
 
 private lemma family_zero : family 0 = inverseEdge := by
   simp only [family, dite_eq_left rfl, HomologicalComplex.XIsoOfEq_rfl,
-    Iso.refl_hom, Iso.refl_inv, Category.id_comp, Category.comp_id]
+    Iso.refl_hom, Iso.refl_inv, Category.id_comp]
   change inverseEdge ≫ 𝟙 (K.X 1) = inverseEdge
   exact Category.comp_id inverseEdge
 
@@ -73,7 +73,7 @@ private lemma family_law (n : ℤ) :
     rw [family_zero, differential_edge]
     simp only [inverseEdge, Category.assoc, Iso.inv_hom_id_assoc]
   · rw [HomologicalComplex.double_d_eq_zero₁ (𝟙 Z) edge (n + 1) n hn]
-    simp only [zero_comp, comp_zero]
+    simp only [comp_zero]
 
 private abbrev s : Splitting K :=
   ChainComplex.splittingOfDegreeOneHom K family family_law
@@ -125,7 +125,7 @@ private def contraction : Homotopy (𝟙 K) 0 where
         rw [next_int, prev_int]
         change 𝟙 (K.X 1) = K.d 1 0 ≫ s.hom 0 1 + s.hom 1 2 ≫ K.d 2 1
         rw [splitting_above, splitting_edge, differential_edge]
-        simp only [inverseEdge, zero_comp, add_zero, zero_add, Category.assoc,
+        simp only [inverseEdge, zero_comp, add_zero, Category.assoc,
           Iso.inv_hom_id_assoc, Iso.hom_inv_id]
       · exact (HomologicalComplex.isZero_double_X (𝟙 Z) edge n hn1 hn0).eq_of_src _ _
 

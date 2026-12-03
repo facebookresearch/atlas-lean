@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/Algebra/Homology/HomologicalComplex/SplitDegreeCoherence.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "f3205150388cf7e580674fa1687fc380fdda9374cdddf495df694877ce54eb77", "rationale": "Retains the boundary, homology and outgoing coordinate projector equations and independent category/index universes; the functorial homology-coordinate projector identity now requires only homology of the mapped complex at the selected degree, and proof-local propositional dictionaries use ordinary lets.", "upstream_commit": "9a495da20622876d4a72852b4de7e0921e976bc0", "upstream_sha256": "39d54c3f1ebb709539622b31063a97941525548a9fc28dde35b76573997048bd"}
+  ]
+}

@@ -230,7 +230,6 @@ example : middleClass ≠ 0 := by
 
 example : detector.hom ((homologyMap double 1).hom middleClass) = (14 : ℤ) := by
   have hn := moduleCatCycleClass_naturality double 1 middlePoint middle_cycle
-  simp only [double_middle] at hn
   have hs := moduleCatCycleClass_smul K 1 (2 : ℤ) middlePoint middle_cycle
   have hm := detector.hom.map_smul (2 : ℤ)
     (moduleCatCycleClass K 1 middlePoint middle_cycle)
