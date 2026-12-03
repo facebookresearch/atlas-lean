@@ -77,6 +77,7 @@ as $\delta$ is nonincreasing.
 - [Well-shaped cells](../well-shaped-cells.md)
 - [Near-optimality dimension](../near-optimality-dimension.md)
 - [Loss of a returned point](../loss.md)
+- [Loss when the maximum is attained](../loss-when-the-maximum-is-attained.md)
 - [Simultaneous optimistic optimization (SOO)](soo.md)
 - [Real power of a real number](../../../../../../Analysis/special-functions/elementary-transcendental-functions/real-powers/rpow.md)
 - [Real powers with a nonpositive exponent reverse the order](../../../../../../Analysis/special-functions/elementary-transcendental-functions/real-powers/rpow-le-rpow-of-nonpos.md)

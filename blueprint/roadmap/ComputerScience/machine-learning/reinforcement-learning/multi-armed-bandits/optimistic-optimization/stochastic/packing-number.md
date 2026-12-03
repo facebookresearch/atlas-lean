@@ -23,3 +23,5 @@ $B(x_j, \varepsilon) \subseteq A$, as in the proof of its Theorem 6.
 ## Depends on
 
 - [Dissimilarity](dissimilarity.md)
+- [Open ball of a dissimilarity](open-ball-of-a-dissimilarity.md)
+- [An open ball of a dissimilarity contains its center](open-ball-of-a-dissimilarity-contains-its-center.md)

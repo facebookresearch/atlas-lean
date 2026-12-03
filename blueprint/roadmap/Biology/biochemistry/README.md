@@ -1,10 +1,11 @@
 # Biochemistry
 
-Molecular biochemistry connects binding, folding and membrane equilibria to biomaterials, drug delivery and local immune modulation. Mathematical model results are distinguished from empirical findings and research questions, with source-qualified examples from Natalie Artzi and collaborators.
+Molecular biochemistry connects amino-acid chemistry, binding, folding and membrane equilibria with metabolism, cellular energy budgets, biomaterials, drug delivery and local immune modulation. Mathematical model results are distinguished from empirical findings and research questions, with source-qualified examples from Natalie Artzi and collaborators.
 
 ## Reading order
 
-- [Molecular foundations](molecular-foundations/README.md): undergraduate binding equilibria, membrane partitioning and optical measurements; then graduate allostery, statistical thermodynamics and nucleic-acid stability.
+- [Molecular foundations](molecular-foundations/README.md): amino-acid charge and titration, binding equilibria, membrane partitioning and laboratory measurements; then graduate allostery, statistical thermodynamics and nucleic-acid stability.
+- [Metabolism and bioenergetics](metabolism-and-bioenergetics/README.md): central pathways, carbon and redox stoichiometry, ATP accounting, oxidative phosphorylation and cellular energy charge.
 - [Biomaterials and transport](biomaterials-and-transport/README.md): polymer networks and swelling, diffusion and release models, responsive materials, and tissue adhesion.
 - [Immune and nucleic-acid engineering](immune-and-nucleic-acid-engineering/README.md): non-procedural pathway concepts, model-qualified therapeutic findings and structural-nanomedicine research questions.
 

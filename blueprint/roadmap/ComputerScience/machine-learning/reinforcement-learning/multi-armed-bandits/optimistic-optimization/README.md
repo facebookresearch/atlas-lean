@@ -9,14 +9,17 @@ algorithms are in the subfolders [Deterministic case](deterministic/README.md) a
 [Stochastic case](stochastic/README.md).
 
 - [Hierarchical partition](hierarchical-partition.md)
+- [Each point lies in exactly one cell of each depth](each-point-lies-in-one-cell-of-each-depth.md)
 - [Exploration trees](exploration-trees.md)
 - [Semi-metric](semi-metric.md)
+- [Open ball of a semi-metric](open-ball-of-a-semi-metric.md)
 - [Powers of the Euclidean distance](powers-of-the-euclidean-distance.md)
 - [Local smoothness around a maximizer](local-smoothness-around-a-maximizer.md)
 - [Bounded diameters of the cells](bounded-diameters.md)
 - [Well-shaped cells](well-shaped-cells.md)
 - [Near-optimality dimension](near-optimality-dimension.md)
 - [Loss of a returned point](loss.md)
+- [Loss when the maximum is attained](loss-when-the-maximum-is-attained.md)
 - [Number of near-optimal cells at a given depth](number-of-near-optimal-cells.md)
 - [Deterministic case](deterministic/README.md)
 - [Stochastic case](stochastic/README.md)
