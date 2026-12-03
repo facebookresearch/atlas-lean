@@ -42,10 +42,6 @@ graph: an edge goes from `i : m` to `j : n` when `L i j > 0`, and from `j : n` t
   `[[0, L], [M, 0]]` is irreducible, then `L M` and `M L` have entrywise positive right and left
   eigenvectors for the eigenvalue `ρ([[0, L], [M, 0]])²`.
 
-The auxiliary lemmas `Matrix.exists_pos_mulVec_pos_iff` and `Matrix.forall_pos_mulVec_pos_iff` say
-that for nonnegative `L`, `L v` is entrywise positive for some entrywise positive `v` iff it is for
-every such `v`, iff every row of `L` has a positive entry.
-
 Here `ρ` is the spectral radius `spectralRadius ℂ`, the largest modulus of a complex eigenvalue, and
 a real matrix is read as a complex one through `Matrix.map (algebraMap ℝ ℂ)`, as in
 `MathlibExt.LinearAlgebra.Matrix.MMatrix`. Irreducibility is Mathlib's `Matrix.IsIrreducible`:
@@ -107,39 +103,6 @@ private theorem exists_pos_of_isIrreducible' {A : Matrix m m R} (hA : A.IsIrredu
   exact ⟨c, e.down⟩
 
 omit [Fintype m] in
--- For nonnegative `L` and entrywise positive `v`, `(L v)_i > 0` iff row `i` of `L` has a
--- positive entry.
-private theorem mulVec_apply_pos_iff {L : Matrix m n R} (hL : ∀ i j, 0 ≤ L i j) {v : n → R}
-    (hv : ∀ j, 0 < v j) (i : m) : 0 < (L *ᵥ v) i ↔ ∃ j, 0 < L i j := by
-  simp only [mulVec, dotProduct]
-  rw [Finset.sum_pos_iff_of_nonneg fun j _ => mul_nonneg (hL i j) (hv j).le]
-  simp only [Finset.mem_univ, true_and]
-  exact exists_congr fun j => mul_pos_iff_of_pos_right (hv j)
-
-omit [Fintype m] in
--- For a nonnegative matrix `L`, some entrywise positive vector `v` has `L v` entrywise positive
--- iff every row of `L` has a positive entry.
-theorem exists_pos_mulVec_pos_iff {L : Matrix m n R} (hL : ∀ i j, 0 ≤ L i j) :
-    (∃ v : n → R, (∀ j, 0 < v j) ∧ ∀ i, 0 < (L *ᵥ v) i) ↔ ∀ i, ∃ j, 0 < L i j := by
-  constructor
-  · rintro ⟨v, hv, hLv⟩ i
-    exact (mulVec_apply_pos_iff hL hv i).1 (hLv i)
-  · intro h
-    exact ⟨fun _ => 1, fun _ => one_pos, fun i => (mulVec_apply_pos_iff hL (fun _ => one_pos) i).2
-      (h i)⟩
-
-omit [Fintype m] in
--- For a nonnegative matrix `L`, every entrywise positive vector `v` has `L v` entrywise positive
--- iff every row of `L` has a positive entry.
-theorem forall_pos_mulVec_pos_iff {L : Matrix m n R} (hL : ∀ i j, 0 ≤ L i j) :
-    (∀ v : n → R, (∀ j, 0 < v j) → ∀ i, 0 < (L *ᵥ v) i) ↔ ∀ i, ∃ j, 0 < L i j := by
-  constructor
-  · intro h i
-    exact (mulVec_apply_pos_iff hL (fun _ => one_pos) i).1 (h _ (fun _ => one_pos) i)
-  · intro h v hv i
-    exact (mulVec_apply_pos_iff hL hv i).2 (h i)
-
-omit [Fintype m] in
 -- The product of nonnegative matrices is nonnegative.
 private theorem mul_apply_nonneg {L : Matrix m n R} {M : Matrix n m R} (hL : ∀ i j, 0 ≤ L i j)
     (hM : ∀ i j, 0 ≤ M i j) (i i' : m) : 0 ≤ (L * M) i i' :=
@@ -159,9 +122,12 @@ ordered ring such as `ℝ`. Then the matrix `[[0, L], [M, 0]]` on `m ⊕ n` is i
 products `L M` and `M L` are irreducible and every row of `L` and every row of `M` has a positive
 entry. Irreducibility is Mathlib's `Matrix.IsIrreducible`: nonnegative entries and, for all
 indices `i, j` (`i = j` included), a path of positive length from `i` to `j` along positive
-entries. For square `L` and `M` this is the irreducibility criterion of Iggidr, Sallet and Souza
-(arXiv:1409.1470, Proposition 2.1), stated there with `L v` and `M v` entrywise positive for some
-entrywise positive vector `v`. -/
+entries.
+
+Source: A. Iggidr, G. Sallet and M. O. Souza, *On the dynamics of a class of multi-group models for
+vector-borne diseases*, arXiv:1409.1470 (2014), Proposition 2.1, for square real `L` and `M`, with
+the condition on the rows stated as `L v` and `M v` entrywise positive for some, and hence every,
+entrywise positive vector `v`; the rectangular case is not stated there. -/
 theorem isIrreducible_fromBlocks_zero₁₁_zero₂₂_iff {L : Matrix m n R} {M : Matrix n m R}
     (hL : ∀ i j, 0 ≤ L i j) (hM : ∀ i j, 0 ≤ M i j) :
     (fromBlocks 0 L M 0).IsIrreducible ↔
@@ -246,7 +212,11 @@ private theorem quasispectrum_mul_comm (A : Matrix m n ℂ) (B : Matrix n m ℂ)
 /-- **Equal spectral radii of the products AB and BA.** Let `m` and `n` be finite index sets, `A`
 an `m × n` and `B` an `n × m` complex matrix. The square matrices `A B` and `B A` have the same
 spectral radius, the largest modulus of a complex eigenvalue (`0` for an empty matrix): they have
-the same nonzero eigenvalues. -/
+the same nonzero eigenvalues.
+
+Source: A. Iggidr, G. Sallet and M. O. Souza, arXiv:1409.1470 (2014), Proposition 2.1, state
+`ρ(L M) = ρ(M L)` for square nonnegative real `L` and `M` with `[[0, L], [M, 0]]` irreducible; the
+general case is not stated there. -/
 theorem spectralRadius_mul_comm (A : Matrix m n ℂ) (B : Matrix n m ℂ) :
     spectralRadius ℂ (A * B) = spectralRadius ℂ (B * A) := by
   unfold spectralRadius
@@ -255,8 +225,11 @@ theorem spectralRadius_mul_comm (A : Matrix m n ℂ) (B : Matrix n m ℂ) :
 /-- **Spectral radius of a block anti-diagonal matrix.** Let `m` and `n` be finite index sets, `A`
 an `m × n` and `B` an `n × m` complex matrix. The spectral radius `ρ` (the largest modulus of a
 complex eigenvalue, `0` for an empty matrix) of `[[0, A], [B, 0]]` on `m ⊕ n` satisfies
-`ρ([[0, A], [B, 0]])² = ρ(A B)`. Iggidr, Sallet and Souza (arXiv:1409.1470, Proposition 2.1) state
-it for square nonnegative `A` and `B` with `[[0, A], [B, 0]]` irreducible. -/
+`ρ([[0, A], [B, 0]])² = ρ(A B)`.
+
+Source: A. Iggidr, G. Sallet and M. O. Souza, arXiv:1409.1470 (2014), Proposition 2.1, state
+`ρ([[0, L], [M, 0]])² = ρ(L M)` for square nonnegative real `L` and `M` with `[[0, L], [M, 0]]`
+irreducible; the identity for all complex blocks is not stated there. -/
 theorem spectralRadius_fromBlocks_zero₁₁_zero₂₂_sq (A : Matrix m n ℂ) (B : Matrix n m ℂ) :
     spectralRadius ℂ (fromBlocks 0 A B 0) ^ 2 = spectralRadius ℂ (A * B) := by
   classical
@@ -334,8 +307,10 @@ entries and, for all indices `i, j`, `i = j` included, a path of positive length
 along positive entries). Let `ρ` be the spectral radius of `[[0, L], [M, 0]]`, the largest modulus
 of a complex eigenvalue (`0` for an empty matrix), a finite nonnegative real number. Then there are
 vectors `x, y : m → ℝ` with all entries positive such that `(L M) x = ρ² x` and
-`yᵀ (L M) = ρ² yᵀ`, and likewise vectors indexed by `n` for `M L`. For square `L` and `M` this is
-the last claim of Proposition 2.1 of Iggidr, Sallet and Souza (arXiv:1409.1470). -/
+`yᵀ (L M) = ρ² yᵀ`, and likewise vectors indexed by `n` for `M L`.
+
+Source: A. Iggidr, G. Sallet and M. O. Souza, arXiv:1409.1470 (2014), Proposition 2.1, last claim,
+for square `L` and `M` with nonnegative entries; the rectangular case is not stated there. -/
 theorem exists_pos_eigenvector_mul_of_isIrreducible_fromBlocks_zero₁₁_zero₂₂ {L : Matrix m n ℝ}
     {M : Matrix n m ℝ} (h : (fromBlocks 0 L M 0).IsIrreducible) :
     (∃ x : m → ℝ, (∀ i, 0 < x i) ∧ (L * M) *ᵥ x =

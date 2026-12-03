@@ -15,8 +15,10 @@ import Mathlib.Tactic.NormNum
 /-! Tests for the host–vector contact network `𝓜 = [[0, L], [M, 0]]`: with two groups,
 `L = Dᵀ` and `M = D` for `D = [[1, 0], [1, 1]]` make `𝓜` irreducible, so the hypotheses of the
 spectral clause are satisfiable and `L M`, `M L` get positive eigenvectors (non-vacuity witness);
-with one group, `L = M = (1)` gives an irreducible `𝓜` with `ρ(𝓜)² = 1`, and `L = M = (0)` a
-reducible `𝓜`, in line with Mathlib's convention that the `1 × 1` zero matrix is reducible. -/
+the network of `[[0, C], [C, 0]]` is two disjoint cycles; a vanishing row of `L` rules out every
+positive `v`; with one group, `L = M = (1)` gives an irreducible `𝓜` with `ρ(𝓜)² = 1`, and
+`L = M = (0)` a reducible `𝓜`, in line with Mathlib's convention that the `1 × 1` zero matrix is
+reducible. -/
 
 open Matrix
 
@@ -63,6 +65,22 @@ example : ∀ q, 0 < (fromBlocks 0 !![0, 1; 1, 0] !![0, 1; 1, 0] 0 :
   intro q
   rw [hC]
   simp
+
+/-- If a row of `L` vanishes, no vector `v` with positive entries makes `L v` and `M v` positive:
+here `L = [[1, 0], [0, 0]]` and `M = 1`. -/
+example : ¬ ∃ v : Fin 2 → ℝ, (∀ i, 0 < v i) ∧
+    (∀ i, 0 < ((!![1, 0; 0, 0] : Matrix (Fin 2) (Fin 2) ℝ) *ᵥ v) i) ∧
+    ∀ i, 0 < ((1 : Matrix (Fin 2) (Fin 2) ℝ) *ᵥ v) i := by
+  have hL : ∀ i j, 0 ≤ (!![1, 0; 0, 0] : Matrix (Fin 2) (Fin 2) ℝ) i j := by
+    intro i j
+    fin_cases i <;> fin_cases j <;> simp
+  have hM : ∀ i j, 0 ≤ (1 : Matrix (Fin 2) (Fin 2) ℝ) i j := by
+    intro i j
+    fin_cases i <;> fin_cases j <;> simp
+  obtain ⟨-, -, hrow, -⟩ := contactNetwork_irreducibility hL hM
+  rw [hrow]
+  rintro ⟨hLr, -⟩
+  exact hLr 1 (by ext j; fin_cases j <;> simp)
 
 /-! ### One group -/
 
