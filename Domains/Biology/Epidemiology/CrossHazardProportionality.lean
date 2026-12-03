@@ -53,9 +53,11 @@ which needs `A ≥ 2`. If it depends only on the age and only on the period, `R(
 ## References
 
 * P. S. Rosenberg, A. Miranda-Filho and D. C. Whiteman, Comparative age-period-cohort analysis,
-  BMC Medical Research Methodology 23 (2023) 238, Methods: sections "Cross-hazard rate ratios:
-  four canonical proportionalities", "A fundamental theorem for comparative age-period-cohort
-  analysis", "PH-A: Absolute proportionality" and "N-PH: Not proportional", Fig. 3 and Table 1.
+  BMC Medical Research Methodology 23 (2023) 238: Introduction; Methods, sections "Cross-hazard
+  rate ratios: four canonical proportionalities" and "A fundamental theorem for comparative
+  age-period-cohort analysis", with the latter's subsections "PH-L: Longitudinal in age", "PH-T:
+  Cross-sectional in period", "PH-T: Cross-sectional in cohort", "PH-X: Cross-sectional in age",
+  "PH-A: Absolute proportionality" and "N-PH: Not proportional"; Fig. 3 and Table 1.
 -/
 
 @[expose] public section
@@ -71,13 +73,16 @@ where the birth cohort `c = p - a` is an integer. The age, period and cohort eff
 functions; they are the model's deviation terms from its intercept.
 
 Source: P. S. Rosenberg, A. Miranda-Filho and D. C. Whiteman, Comparative age-period-cohort
-analysis, BMC Med. Res. Methodol. 23 (2023) 238, Methods: section "A fundamental theorem for
-comparative age-period-cohort analysis" and Table 1, for an age-period-cohort model of the hazard
-rates of each stratum on a Lexis diagram, the cohort of a cell being `c* = p* - a*`, whose
-parameters include an intercept `μ^(g)` (section "PH-A: Absolute proportionality"), trend
-parameters and age, period and cohort deviations (Table 1, rows B to E). The additive form on the
-log scale with arbitrary age, period and cohort effects, trends included, is original to this
-formalization. -/
+analysis, BMC Med. Res. Methodol. 23 (2023) 238, which fits an extended version of Holford's
+classic age-period-cohort model (Introduction) to the hazard rates of each stratum on a Lexis
+diagram, the cohort of a cell being `c* = p* - a*` (Methods, section "A fundamental theorem for
+comparative age-period-cohort analysis"). The model has an intercept `μ^(g)` (section "PH-A:
+Absolute proportionality"), trend parameters and age, period and cohort deviations (Table 1, rows
+B to E). The source decomposes the fitted rates into products of its estimable functions and
+exponentials of the period or cohort deviations (section "PH-L: Longitudinal in age"; Table 1,
+row A) and compares the estimable functions on the log scale (Table 1, rows G to J and
+footnote c), but does not write the model out. Taking the age, period and cohort effects as
+arbitrary functions that absorb the trend parameters is original to this formalization. -/
 structure APCModel where
   /-- The intercept `μ`. -/
   μ : ℝ
@@ -98,8 +103,8 @@ Source: P. S. Rosenberg, A. Miranda-Filho and D. C. Whiteman, Comparative age-pe
 analysis, BMC Med. Res. Methodol. 23 (2023) 238, Methods: section "Cross-hazard rate ratios: four
 canonical proportionalities", for sets of hazard rates over one Lexis diagram, each following an
 age-period-cohort model, and Table 1, footnote a, for a diagram with `A` age groups and `P`
-calendar periods. Requiring positivity and the logarithmic form at each cell is original to this
-formalization. -/
+calendar periods. The explicit positivity hypothesis, which `Real.log` needs, and the encoding
+cell by cell, which requires nothing off the diagram, are original to this formalization. -/
 def FollowsAPCModel (A P : ℕ) (ℓ : ℕ → ℕ → ℝ) (m : APCModel) : Prop :=
   ∀ a ∈ Icc 1 A, ∀ p ∈ Icc 1 P,
     0 < ℓ a p ∧ Real.log (ℓ a p) = m.μ + m.α a + m.π p + m.γ ((p : ℤ) - a)
@@ -188,10 +193,16 @@ neither PH-L nor PH-T, PH-A when it is PH-A (`IsPHA`), and N-PH when it is none 
 PH-X.
 
 Source: P. S. Rosenberg, A. Miranda-Filho and D. C. Whiteman, Comparative age-period-cohort
-analysis, BMC Med. Res. Methodol. 23 (2023) 238, Methods, section "N-PH: Not proportional", for
-N-PH as the case where none of PH-L, PH-T and PH-X holds. Reading PH-L only, PH-T only and PH-X
-only as the cases where exactly one of PH-L, PH-T and PH-X holds is original to this
-formalization. -/
+analysis, BMC Med. Res. Methodol. 23 (2023) 238, Methods: section "Cross-hazard rate ratios: four
+canonical proportionalities" and Fig. 3, for the five classes, five possible models rather than
+eight since any two of PH-L, PH-T and PH-X give the third, with PH-A constant everywhere (panel
+D); section "PH-A: Absolute proportionality", for PH-A as the case where all three hold; the
+subsections "PH-L: Longitudinal in age", "PH-T: Cross-sectional in period", "PH-T:
+Cross-sectional in cohort" and "PH-X: Cross-sectional in age", whose definitions of PH-L, PH-T and
+PH-X require rate ratio curves of the strata that are "not equal for any two or more stratum",
+which leaves PH-A out of each; and section "N-PH: Not proportional", for N-PH as the case where
+none of PH-L, PH-T and PH-X holds. Stating the classes for any function on the diagram is
+original to this formalization. -/
 def ProportionalityClass.Holds (c : ProportionalityClass) (A P : ℕ) (R : ℕ → ℕ → ℝ) : Prop :=
   match c with
   | .phlOnly => IsPHL A P R ∧ ¬IsPHT A P R ∧ ¬IsPHX A P R
@@ -309,12 +320,16 @@ the model). Let `RR(a, p) = ℓj(a, p) / ℓk(a, p)` be their cross-hazard rate 
 Source: P. S. Rosenberg, A. Miranda-Filho and D. C. Whiteman, Comparative age-period-cohort
 analysis, BMC Med. Res. Methodol. 23 (2023) 238, Methods: section "Cross-hazard rate ratios: four
 canonical proportionalities" with Fig. 3, for the five possibilities and for any two of PH-L, PH-T
-and PH-X implying the third, so that there are five classes rather than eight; section "PH-A:
-Absolute proportionality", for the same implication and for `RR = e^{μ(j) - μ(k)}` under PH-A;
-section "N-PH: Not proportional"; and Table 1, column PH-A, where the trend parameters and the
-age, period and cohort deviations of the strata are equal. The hypotheses `A, P ≥ 2`, the
-characterization of PH-L only, PH-T only and PH-X only through PH-A, the statement in terms of a
-model of `ℓj` with the deviation terms of `mk`, and the proofs are original to this
+and PH-X implying the third, so that there are five classes rather than eight; the subsections
+"PH-L: Longitudinal in age", "PH-T: Cross-sectional in period", "PH-T: Cross-sectional in cohort"
+and "PH-X: Cross-sectional in age", whose definitions of PH-L, PH-T and PH-X require rate ratio
+curves of the strata that are "not equal for any two or more stratum", which leaves PH-A out of
+each; section "PH-A: Absolute proportionality", for the same implication and for
+`RR = e^{μ(j) - μ(k)}` under PH-A; section "N-PH: Not proportional"; and Table 1, column PH-A,
+where the trend parameters and the age, period and cohort deviations of the strata are equal. The
+hypotheses `A, P ≥ 2`, the statement in terms of a model of `ℓj` with the deviation terms of `mk`,
+and the proofs, among them those that `RR` is in exactly one of the five classes and that PH-L
+only, PH-T only and PH-X only are PH-L, PH-T and PH-X without PH-A, are original to this
 formalization. -/
 theorem proportionality_classes {A P : ℕ} (hA : 2 ≤ A) (hP : 2 ≤ P) {ℓj ℓk : ℕ → ℕ → ℝ}
     {mj mk : APCModel} (hj : FollowsAPCModel A P ℓj mj) (hk : FollowsAPCModel A P ℓk mk) :
