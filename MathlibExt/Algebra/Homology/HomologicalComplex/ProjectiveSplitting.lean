@@ -50,6 +50,9 @@ def Splitting.ofProjectiveImagesAndHomology (K : HomologicalComplex C c)
       rw [← hj]
       exact hI i
     let sC := cyclesImageSequenceSplitting K j (c.next j) rfl
+    letI : Projective (boundariesCyclesHomologySequence K i j).X₃ := by
+      change Projective (K.homology j)
+      exact hH j
     let sB :=
       (boundariesCyclesHomologySequence_shortExact K i j hi).splittingOfProjective
     let e := Abelian.factorThruImage (K.d i j)
@@ -60,15 +63,14 @@ def Splitting.ofProjectiveImagesAndHomology (K : HomologicalComplex C c)
     have hrB : boundaryCyclesMap K i j ≫ sB.r =
         𝟙 (Abelian.image (K.d i j)) := sB.f_r
     have hd : K.d i j = e ≫ boundaryCyclesMap K i j ≫ K.iCycles j := by
-      rw [Category.assoc, boundaryCyclesMap_i]
+      rw [boundaryCyclesMap_i]
       exact (Abelian.image.fac (K.d i j)).symm
     have hdr : K.d i j ≫ sC.r ≫ sB.r = e := by
-      calc
-        _ = (e ≫ boundaryCyclesMap K i j ≫ K.iCycles j) ≫ sC.r ≫ sB.r :=
-          congrArg (fun f => f ≫ sC.r ≫ sB.r) hd
-        _ = e := by
-          simp only [Category.assoc]
-          rw [reassoc_of% hrC, Category.id_comp, hrB, Category.comp_id]
+      have hcr : K.iCycles j ≫ (sC.r ≫ sB.r) = sB.r := by
+        rw [← Category.assoc, hrC, Category.id_comp]
+      rw [hd]
+      simp only [Category.assoc]
+      rw [hcr, hrB, Category.comp_id]
     have hσd : σ ≫ K.d i j = Abelian.image.ι (K.d i j) := by
       calc
         _ = σ ≫ (e ≫ Abelian.image.ι (K.d i j)) :=
@@ -77,7 +79,7 @@ def Splitting.ofProjectiveImagesAndHomology (K : HomologicalComplex C c)
           rw [← Category.assoc, hσ, Category.id_comp]
     refine ⟨sC.r ≫ sB.r ≫ σ, ?_⟩
     calc
-      _ = (K.d i j ≫ sC.r ≫ sB.r) ≫ σ ≫ K.d i j := by
+      _ = (K.d i j ≫ sC.r ≫ sB.r) ≫ (σ ≫ K.d i j) := by
         simp only [Category.assoc]
       _ = e ≫ Abelian.image.ι (K.d i j) := by rw [hdr, hσd]
       _ = K.d i j := Abelian.image.fac (K.d i j))
