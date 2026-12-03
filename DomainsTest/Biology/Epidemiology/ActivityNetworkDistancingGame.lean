@@ -20,6 +20,10 @@ Witnesses for `nash_equilibria`, on networks given by Boolean adjacency tables:
 * on that path, the single activities `{0, 2}`, with `1 / λ* = 1 / 1 + 1 / 4`, give the Nash
   equilibrium `(4/5, 0, 1/5)` with `4/5` contacts (item 4); the strategy that uses only the
   middle activity fails the conditions of Theorem 1 (item 2) and is no equilibrium;
+* through `isNashEquilibrium_iff_isSymmetricBimatrixNash` and
+  `isNashEquilibrium_iff_isMeanFieldEquilibrium`, `(4/5, 0, 1/5)` is a symmetric Nash
+  equilibrium of the bimatrix game with payoff matrix `-A^α` and a mean field equilibrium of the
+  cost `m ↦ A^α *ᵥ m`, and the point mass on the middle activity is neither;
 * on the cycle `0 — 1 — 2 — 3 — 0` with contact value `1`, the whole cycle is one regular group
   of degree `2`, and `1 / λ* = 4 / 3` gives the equilibrium `(1/4, 1/4, 1/4, 1/4)` with `3/4`
   contacts (item 3); `(2/5, 1/10, 2/5, 1/10)` has the same group total but unequal payoffs, and
@@ -36,6 +40,7 @@ open Finset Matrix Convexity
 namespace DomainsTest.Biology.Epidemiology.ActivityNetworkDistancingGame
 
 open Domains.Biology.Epidemiology.ActivityNetworkDistancingGame
+  MathlibExt.GameTheory.LemkeHowsonWanted MathlibExt.GameTheory.MeanFieldEquilibrium
 
 -- The `0`/`1` matrix of a Boolean adjacency table.
 private def ofAdj {n : ℕ} (adj : Fin n → Fin n → Bool) : Matrix (Fin n) (Fin n) ℝ :=
@@ -129,10 +134,10 @@ example : ∃ σ : StdSimplex ℝ (Fin 3), ⇑σ.weights = ![4 / 5, 0, 1 / 5] �
     norm_num [mulVec_apply_eq_sum, Fin.sum_univ_three, weightedConnectivity, ofAdj, pathAdj, pathα]
   exact ⟨σ, hσ, hσnash, hcontacts⟩
 
-/-- On the path, the strategy that uses only the middle activity is no Nash equilibrium: it
-fails the conditions of Theorem 1, as the unused activity `0` has the payoff `3/2`, less than
-the payoff `2` of the activity in use. -/
-example : ¬ IsNashEquilibrium pathα (ofAdj pathAdj) (StdSimplex.single 1) := by
+-- The point mass on the middle activity of the path fails the conditions of Theorem 1: the
+-- unused activity `0` has the payoff `3/2`, less than the payoff `2` of the activity in use.
+private lemma path_single_not_nash :
+    ¬ IsNashEquilibrium pathα (ofAdj pathAdj) (StdSimplex.single 1) := by
   rw [((nash_equilibria pathα (ofAdj pathAdj) pathα_pos (ofAdj_isSymm pathAdj_symm)
     (ofAdj_mem pathAdj) (ofAdj_self pathAdj_self)).2.1 _).1]
   rintro ⟨lam, hpos, hzero⟩
@@ -142,6 +147,49 @@ example : ¬ IsNashEquilibrium pathα (ofAdj pathAdj) (StdSimplex.single 1) := b
     Finsupp.single_apply] at h1 h0
   norm_num [weightedConnectivity, ofAdj, pathAdj, pathα] at h1 h0
   linarith
+
+/-- On the path, the strategy that uses only the middle activity is no Nash equilibrium: it
+fails the conditions of Theorem 1, as the unused activity `0` has the payoff `3/2`, less than
+the payoff `2` of the activity in use. -/
+example : ¬ IsNashEquilibrium pathα (ofAdj pathAdj) (StdSimplex.single 1) :=
+  path_single_not_nash
+
+-- The strategy `(4/5, 0, 1/5)` of the path.
+private noncomputable def pathEq : StdSimplex ℝ (Fin 3) :=
+  StdSimplex.ofWeights ![4 / 5, 0, 1 / 5] (by intro j; fin_cases j <;> norm_num)
+    (by rw [Fin.sum_univ_three]; norm_num)
+
+/-- The strategy `(4/5, 0, 1/5)` of the path meets the conditions of Theorem 1 with `λ* = 4/5`,
+so it is a symmetric Nash equilibrium of the bimatrix game with payoff matrix `-A^α` and a mean
+field equilibrium of the cost `m ↦ A^α *ᵥ m`; the point mass on the middle activity is
+neither. -/
+example : IsSymmetricBimatrixNash (fun i j => -weightedConnectivity pathα (ofAdj pathAdj) i j)
+      pathEq ∧
+    IsMeanFieldEquilibrium (fun m => weightedConnectivity pathα (ofAdj pathAdj) *ᵥ m)
+      ⇑pathEq.weights ∧
+    ¬ IsSymmetricBimatrixNash (fun i j => -weightedConnectivity pathα (ofAdj pathAdj) i j)
+      (StdSimplex.single 1) ∧
+    ¬ IsMeanFieldEquilibrium (fun m => weightedConnectivity pathα (ofAdj pathAdj) *ᵥ m)
+      ⇑(StdSimplex.single (R := ℝ) (1 : Fin 3)).weights := by
+  have h : IsNashEquilibrium pathα (ofAdj pathAdj) pathEq := by
+    refine ((nash_equilibria pathα (ofAdj pathAdj) pathα_pos (ofAdj_isSymm pathAdj_symm)
+      (ofAdj_mem pathAdj) (ofAdj_self pathAdj_self)).2.1 pathEq).1.2
+      ⟨4 / 5, fun j hj => ?_, fun j hj => ?_⟩
+    · fin_cases j
+      · norm_num [pathEq, mulVec_apply_eq_sum, Fin.sum_univ_three, weightedConnectivity, ofAdj,
+          pathAdj, pathα]
+      · norm_num [pathEq] at hj
+      · norm_num [pathEq, mulVec_apply_eq_sum, Fin.sum_univ_three, weightedConnectivity, ofAdj,
+          pathAdj, pathα]
+    · fin_cases j
+      · norm_num [pathEq] at hj
+      · norm_num [pathEq, mulVec_apply_eq_sum, Fin.sum_univ_three, weightedConnectivity, ofAdj,
+          pathAdj, pathα]
+      · norm_num [pathEq] at hj
+  exact ⟨(isNashEquilibrium_iff_isSymmetricBimatrixNash _ _ _).1 h,
+    (isNashEquilibrium_iff_isMeanFieldEquilibrium _ _ _).1 h,
+    fun h' => path_single_not_nash ((isNashEquilibrium_iff_isSymmetricBimatrixNash _ _ _).2 h'),
+    fun h' => path_single_not_nash ((isNashEquilibrium_iff_isMeanFieldEquilibrium _ _ _).2 h')⟩
 
 /-! ### The cycle `0 — 1 — 2 — 3 — 0` -/
 
