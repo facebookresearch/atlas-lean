@@ -4,7 +4,7 @@ A based homotopy from f to g between based maps (X,x_0)→(Y,y_0) is a continuou
 
 ## Depends on
 
-- [Based topological spaces](based-space.md)
+- [Pointed Top Cat](../../../../not-yet-classified/pointed-top-cat/pointed-top-cat.md)
 
 ## Sources
 

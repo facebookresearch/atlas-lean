@@ -16,3 +16,11 @@ The statements below develop localizations and adjoints.
 ## Definitions and theorems
 
 - [Compact preservation and continuity of the right adjoint](compact-preservation-adjoint-continuity.md)
+- [Adjoint duality of PrL and PrR](presentable-left-right-adjoint-duality.md)
+- [Ind as a presheaf localization](ind-as-small-colimit-localization.md)
+- [Inverse image of a localization along a right adjoint](right-adjoint-inverse-localization.md)
+- [Left-adjoint existence for presentable infinity-categories](presentable-left-adjoint-criterion.md)
+- [Limits of presentable right adjoints](presentable-right-adjoint-limits.md)
+- [Right-adjoint existence for presentable infinity-categories](presentable-right-adjoint-criterion.md)
+- [The Cartesian-section localization](presentable-cartesian-section-localization.md)
+- [The category PrR](presentable-right-adjoint-category.md)

@@ -18,3 +18,7 @@
 - [Cycles To Homology Nat Trans](cycles-to-homology-nat-trans.md)
 - [Image Cycles Homology SESFunctor](image-cycles-homology-sesfunctor.md)
 - [Image Cycles Homology SESFunctor obj](image-cycles-homology-sesfunctor-obj.md)
+
+## Further constructions and comparisons
+
+- [Chain complex methods](chain-complex-methods/README.md)

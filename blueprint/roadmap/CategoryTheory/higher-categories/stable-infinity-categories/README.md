@@ -25,3 +25,7 @@ The statements below develop stable infinity categories.
 ## Definitions and theorems
 
 - [A filtered-continuous exact stable functor preserves all colimits](stable-filtered-continuous-exact-functor-preserves-colimits.md)
+- [Monoidal universal stabilization](monoidal-universal-stabilization.md)
+- [Presentability and stability of spectrum objects](spectrum-objects-presentable-stable.md)
+- [Stability of the FunL category](stable-colimit-preserving-functor-category.md)
+- [The universal stabilization of a presentable category](universal-stabilization.md)
