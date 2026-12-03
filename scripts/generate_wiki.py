@@ -19,7 +19,7 @@ and adds pages for new declarations, and nothing here writes a file.
 
 from __future__ import annotations
 
-import functools
+import bisect
 import json
 import re
 import sys
@@ -242,8 +242,6 @@ def safe_math_markdown(text: str, heading: bool = False) -> str:
 # What can make the site refuse a text: a brace (an attribute list), a `<` before a letter (an HTML tag), and a
 # character reference. A text with none of them is not checked.
 MAYBE_REFUSED = re.compile(r"[{}]|<[A-Za-z/!?]|&#?[A-Za-z0-9]+;")
-# A code span, which the site shows as typed.
-CODE_SPAN = re.compile(r"(?<!`)(`+)(?!`).+?(?<!`)\1(?!`)", re.S)
 
 
 def publishable(text: str, heading: bool = False) -> str:
@@ -277,9 +275,9 @@ def kept_markdown(text: str) -> str:
 
 def not_a_link_outside_code(text: str) -> str:
     out, at = [], 0
-    for span in CODE_SPAN.finditer(text):
-        out += [not_a_link(text[at : span.start()]), span.group()]
-        at = span.end()
+    for span in code_spans(text):
+        out += [not_a_link(text[at : span[0]]), text[span[0] : span[1]]]
+        at = span[1]
     return "".join(out) + not_a_link(text[at:])
 
 
@@ -322,10 +320,11 @@ _INDENTED_LINE = re.compile(r"^(?: {4}|\t)")
 _REFERENCE_LINE = re.compile(r"^ {0,3}\[[^\]\n]+\]:[ \t]*\S")
 # Display math, whole, before any line of it is read as code: $$...$$, \[...\] and a LaTeX environment.
 _DISPLAY = re.compile(r"(?<!\\)\$\$|\\\[|\\begin\{([A-Za-z]+\*?)\}")
-# Within a line, before the formulas: a code span, an HTML comment and an autolink (to a URL or an address), which
-# the site shows as written (inline_literals); after them, in what is left, a bare URL and a link's destination when
-# it is one (LINK_TARGET), with any title, which the site follows as written.
-_LITERAL_START = re.compile(r"`+|<")
+# Within a line, before the formulas: a code span (code_spans), an HTML comment and an autolink (tag_literals), which
+# the site shows as written; after them, in what is left, a bare URL and a link's destination when it is one
+# (LINK_TARGET), with any title, which the site follows as written.
+_BACKTICK_RUN = re.compile(r"`+")
+_ENVIRONMENT_TAG = re.compile(r"\\(begin|end)\{([A-Za-z]+\*?)\}")
 _AUTOLINK = re.compile(r"<[A-Za-z][A-Za-z0-9+.-]{1,31}:[^\s<>]*>|<[^\s<>@]+@[^\s<>@]+>")
 _ADDRESS = re.compile(
     r"(?<![\w/])(?:https?|ftp)://[^\s<>\"'`]+"
@@ -371,13 +370,13 @@ def markdown_spans(text: str) -> list[tuple[str, str]]:
 
     display = []
     for start, stop in list(free(taken)):
-        at, environments, unclosed = start, {}, set()
+        at, environments, unclosed = start, None, set()
         while (opened := _DISPLAY.search(text, at, stop)) is not None:
             end = None
-            if name := opened.group(1):
-                if name not in environments:
-                    environments[name] = environment_ends(text, name, start, stop)
-                end = environments[name].get(opened.start())
+            if opened.group(1):
+                if environments is None:
+                    environments = environment_ends(text, start, stop)
+                end = environments.get(opened.start())
             elif opened.group() not in unclosed:
                 close = re.compile(r"(?<!\\)\$\$" if opened.group() == "$$" else r"\\\]")
                 if (shut := close.search(text, opened.end(), stop)) is None:
@@ -408,7 +407,15 @@ def markdown_spans(text: str) -> list[tuple[str, str]]:
             code = False
         blank = not line.strip()
     for start, stop in list(free(taken)):
-        taken += [(begin, end, "literal") for begin, end in inline_literals(text, start, stop)]
+        # What either reading takes for code, a comment or an autolink stays as written: the site's Markdown reads
+        # code spans first, but a comment at the start of a block before them.
+        literal = sorted(code_spans(text, start, stop) + tag_literals(text, start, stop))
+        for begin, end in literal:
+            if taken and taken[-1][2] == "inline" and begin <= taken[-1][1]:
+                taken[-1] = (taken[-1][0], max(taken[-1][1], end), "inline")
+            else:
+                taken.append((begin, end, "inline"))
+    taken = [(begin, end, "literal" if kind == "inline" else kind) for begin, end, kind in taken]
     for start, stop in list(free(taken)):
         at = start
         while (formula := _FORMULA.search(text, at, stop)) is not None:
@@ -440,45 +447,78 @@ def markdown_spans(text: str) -> list[tuple[str, str]]:
     return parts
 
 
-def environment_ends(text: str, name: str, start: int, stop: int) -> dict[int, int]:
-    """Where each LaTeX environment *name* that opens in text[start:stop] ends, environments of its name nested in it
-    included, by where it opens; an environment that does not end there is absent. Its tags are paired once, on a
-    stack, so the cost is that of reading them."""
-    ends, opened = {}, []
-    for tag in re.finditer(r"\\(begin|end)\{" + re.escape(name) + r"\}", text[start:stop]):
+def environment_ends(text: str, start: int, stop: int) -> dict[int, int]:
+    """Where each LaTeX environment that opens in text[start:stop] ends, environments of its name nested in it included,
+    by where it opens; an environment that does not end there is absent. All tags are read once, each name paired on
+    a stack of its own."""
+    ends: dict[int, int] = {}
+    opened: dict[str, list[int]] = defaultdict(list)
+    for tag in _ENVIRONMENT_TAG.finditer(text, start, stop):
         if tag.group(1) == "begin":
-            opened.append(start + tag.start())
-        elif opened:
-            ends[opened.pop()] = start + tag.end()
+            opened[tag.group(2)].append(tag.start())
+        elif opened[tag.group(2)]:
+            ends[opened[tag.group(2)].pop()] = tag.end()
     return ends
 
 
-@functools.cache
-def code_closer(length: int) -> re.Pattern[str]:
-    """The rest of a code span opened by a run of *length* backticks: some text, then a run of exactly that length."""
-    return re.compile(r".+?(?<!`)`{%d}(?!`)" % length, re.S)
+def code_spans(text: str, start: int = 0, stop: int | None = None) -> list[tuple[int, int]]:
+    """The code spans in text[start:stop], as the site's Markdown reads them (Python-Markdown's BACKTICK_RE: a run of
+    backticks opens a span, closed by the first later run of the same length; tried from the run's longest length
+    down, so an opening run that none closes in full opens with fewer backticks, the rest shown as code), none across
+    a blank line. A backtick after an odd number of backslashes opens nothing. In time O(n log n): each length of each
+    run is looked up once."""
+    stop = len(text) if stop is None else stop
+    runs = [(run.start(), run.end()) for run in _BACKTICK_RUN.finditer(text, start, stop)]
+    by_length: dict[int, list[int]] = defaultdict(list)
+    for index, (begin, end) in enumerate(runs):
+        by_length[end - begin].append(index)
+    blanks = [blank.start() for blank in _BLANK_LINE.finditer(text, start, stop)]
+    spans, index = [], 0
+    while index < len(runs):
+        begin, end = runs[index]
+        slashes = begin
+        while slashes > start and text[slashes - 1] == "\\":
+            slashes -= 1
+        opening = begin + (begin - slashes) % 2
+        after = bisect.bisect_left(blanks, begin)
+        limit = blanks[after] if after < len(blanks) else stop
+        closer = None
+        for length in range(end - opening, 0, -1):
+            later = by_length[length]
+            found = bisect.bisect_right(later, index)
+            if found < len(later) and runs[later[found]][1] <= limit:
+                closer = later[found]
+                break
+        if closer is None:
+            index += 1
+            continue
+        spans.append((opening, runs[closer][1]))
+        index = closer + 1
+    return spans
 
 
-def inline_literals(text: str, start: int, stop: int) -> list[tuple[int, int]]:
-    """The code spans, HTML comments and autolinks in text[start:stop], as the site's Markdown reads them, none across
-    a blank line: a code span opens at a run of backticks and closes at the next run of the same length (a run that
-    none closes is text), and a comment closes at the first `-->`. In linear time but for code spans, whose runs that
-    nothing closes have lengths all different."""
-    found, at = [], start
-    last_close = text.rfind("-->", start, stop)
-    while (mark := _LITERAL_START.search(text, at, stop)) is not None:
-        begin, end = mark.start(), None
-        if text[begin] == "`":
-            if (span := code_closer(len(mark.group())).match(text, mark.end(), stop)) is None:
-                at = mark.end()
-                continue
-            end = span.end()
-        elif text.startswith("<!--", begin) and begin + 4 <= last_close:
-            end = text.index("-->", begin + 4, stop) + 3
+def tag_literals(text: str, start: int, stop: int) -> list[tuple[int, int]]:
+    """The HTML comments and autolinks in text[start:stop], none across a blank line; a comment closes at the first
+    `-->`. In linear time: the next close and the next blank line are each looked for once as the scan moves on."""
+    found, at, close, blank = [], start, -1, -1
+    while (begin := text.find("<", at, stop)) >= 0:
+        end = None
+        if text.startswith("<!--", begin):
+            if close < begin + 4:
+                close = text.find("-->", begin + 4, stop)
+                if close < 0:
+                    close = stop
+            end = close + 3 if close + 3 <= stop else None
         elif autolink := _AUTOLINK.match(text, begin, stop):
             end = autolink.end()
-        if end is None or _BLANK_LINE.search(text, begin, end):
-            at = mark.end() if text[begin] == "`" else begin + 1
+        if end is not None:
+            if blank < begin:
+                next_blank = _BLANK_LINE.search(text, begin, stop)
+                blank = next_blank.start() if next_blank else stop
+            if blank < end:
+                end = None
+        if end is None:
+            at = begin + 1
             continue
         found.append((begin, end))
         at = end

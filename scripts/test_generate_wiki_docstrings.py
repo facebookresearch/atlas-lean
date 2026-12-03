@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import re
 import unittest
 import unittest.mock
 
@@ -233,10 +234,32 @@ class SafeMathMarkdown(unittest.TestCase):
             wiki.kept_markdown(text)
             self.assertLess(time.monotonic() - started, 2, text[:40])
 
-    def test_a_code_span_closes_at_a_run_of_its_own_length(self) -> None:
-        self.assertEqual(wiki.escaped_markdown("see ``a`b`` and {x}"), "see ``a`b`` and \\{x\\}")
-        # A run that none closes is text, and does not take a shorter run as its end.
-        self.assertEqual(wiki.escaped_markdown("``a` b_{x}"), "``a` b\\_\\{x\\}")
+    def test_code_spans_are_read_as_the_site_reads_them(self) -> None:
+        # As Python-Markdown's BACKTICK_RE, which the site renders with: a run closes at the next run of its length,
+        # and a run that none closes in full opens with fewer backticks, the rest shown as code.
+        from autoform_cli.ui.publishable import SITE_EXTENSION_CONFIGS, SITE_EXTENSIONS, markdown_renderer
+        parser = markdown_renderer.Markdown(extensions=list(SITE_EXTENSIONS), extension_configs=SITE_EXTENSION_CONFIGS)
+        for text in ("see ``a`b`` here", "``[x](y)` here", "``a_{b}` here", "`a``b` here", "\\``a` here",
+                     "``[x](y)` and ``a_{b}` and j", "``[x](y)` here.\n\n``a_{b}` and j",
+                     "\\\\`a` here", "``` a ` b `` c ` here", "`a\n\nb` here"):
+            parser.reset()
+            shown = re.findall(r"<code>(.*?)</code>", parser.convert(text), re.S)
+            # A span's opening has as many backticks as its closing; any more before them are code.
+            closing = [len(text[:end]) - len(text[:end].rstrip("`")) for _, end in wiki.code_spans(text)]
+            mine = [text[begin + k : end - k].strip() for (begin, end), k in zip(wiki.code_spans(text), closing)]
+            self.assertEqual([code.replace("&amp;", "&") for code in shown], mine, text)
+        # What the site shows as code is not edited when other prose is repaired.
+        self.assertEqual(wiki.kept_markdown("``[x](y)` here"), "``[x](y)` here")
+        self.assertEqual(wiki.escaped_markdown("``[x](y)` here.\n\n``a_{b}` and j<a"),
+                         "``[x](y)` here.\n\n``a_{b}` and j< a")
+
+    def test_environments_are_paired_in_one_reading(self) -> None:
+        import itertools, time
+        names = ["".join(letters) for letters in itertools.islice(itertools.product("abcdefghij", repeat=4), 3000)]
+        text = "".join(f"\\begin{{{name}}}x_{{1}}\\end{{{name}}} " for name in names) + "{y}"
+        started = time.monotonic()
+        self.assertEqual(wiki.escaped_markdown(text), text[:-3] + "\\{y\\}")
+        self.assertLess(time.monotonic() - started, 2)
 
     def test_what_the_site_shows_or_follows_as_written_stays(self) -> None:
         # Links' destinations, reference definitions and URLs, which the site follows, and code in any block, which it
