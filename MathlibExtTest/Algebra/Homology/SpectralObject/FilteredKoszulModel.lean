@@ -281,19 +281,22 @@ private theorem native_boundary_on_raw :
   let e : (CategoryTheory.shiftFunctor (CochainComplex C ℤ) (1 : ℤ)) ⋙
       HomologicalComplex.homologyFunctor C (ComplexShape.up ℤ) (-1) ≅
         HomologicalComplex.homologyFunctor C (ComplexShape.up ℤ) 0 :=
-    CochainComplex.ShiftSequence.shiftIso C 1 (-1) 0 (by decide)
+    (HomologicalComplex.homologyFunctor C (ComplexShape.up ℤ) 0).shiftIso
+      1 (-1) 0 (by decide)
   have hb : nativeConeBoundary = HomologicalComplex.homologyMap
-      (CochainComplex.mappingCone.triangle inclusion).mor₃ (-1) ≫ e.hom.app F₀ := rfl
+      (CochainComplex.mappingCone.triangle inclusion).mor₃ (-1) ≫
+        e.hom.app ((CochainComplex.mappingCone.triangle inclusion).obj₁) := rfl
   dsimp only [rawConeClass, rawConeCycles]
   rw [hb, Category.assoc, HomologicalComplex.homologyπ_naturality_assoc,
     HomologicalComplex.liftCycles_comp_cyclesMap_assoc]
   rw [((CochainComplex.mappingCone.triangle inclusion).obj₁).liftCycles_shift_homologyπ_assoc
     _ _ _ _ 0 (by decide) 1 next_zero]
-  change _ ≫ e.inv.app F₀ ≫ e.hom.app F₀ = _
+  dsimp only [e]
   rw [Iso.inv_hom_id_app, Category.comp_id]
   have hr : rawConeRepresentative ≫
       (CochainComplex.mappingCone.triangle inclusion).mor₃.f (-1) ≫
-        (F₀.shiftFunctorObjXIso 1 (-1) 0 (by rfl)).hom = lowerRepresentative :=
+        (((CochainComplex.mappingCone.triangle inclusion).obj₁).shiftFunctorObjXIso
+          1 (-1) 0 (by rfl)).hom = lowerRepresentative :=
     native_minus_first_of_raw
   simpa only [hr]
 
