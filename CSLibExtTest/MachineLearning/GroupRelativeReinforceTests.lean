@@ -20,8 +20,10 @@ Closed checks of `direction`, `consistencyLoss` and `hasGradientAt_consistencyLo
 on `ℝ^d` (`EuclideanSpace ℝ (Fin d)`) at `τ = 1`, where the factor is `1/2`; the direction
 vanishes when all rewards are equal, as the group-mean baseline cancels them; at `θ = θₜ` the
 loss is the reward spread `(1/K²) ∑_{i<j} (rᵢ - rⱼ)² / (1 + τ)²`; and a two-response example on
-`ℝ` with the log-linear policy `π_θ(y) = exp (θ y)`, where both sides are computed. The
-definitions involve real logarithms and gradients and are not executable.
+`ℝ` with the unnormalized positive scores `exp (θ y)` in place of `π_θ(y)`, where both sides are
+computed. The identity needs no normalization, and these scores are no probabilities: at `θ = 0`
+both responses score `1`. The definitions involve real logarithms and gradients and are not
+executable.
 -/
 
 namespace Cslib.MachineLearning.GroupRelativeReinforce
@@ -53,14 +55,15 @@ example {E X Y : Type*} {K : ℕ} (π : E → X → Y → ℝ) (r : X → Y → 
       1 / (K : ℝ) ^ 2 * ∑ i, ∑ j ∈ Ioi i, (r x (y i) - r x (y j)) ^ 2 / (1 + τ) ^ 2 := by
   simp [consistencyLoss]
 
--- Two responses `3` and `5` on `ℝ`, rewarded by their own value, under the log-linear policy
--- `π_θ(y) = exp (θ y)`: `∇_θ log π_θ(y) = y` and `r̄ = 4`, so `g = ((3 - 4) 3 + (5 - 4) 5) / 2 = 1`.
+-- Two responses `3` and `5` on `ℝ`, rewarded by their own value, with the unnormalized positive
+-- scores `exp (θ y)` in place of `π_θ(y)`: the identity needs no normalization. Here
+-- `∇_θ log exp (θ y) = y` and `r̄ = 4`, so `g = ((3 - 4) 3 + (5 - 4) 5) / 2 = 1`.
 example (θ : ℝ) :
     direction (fun θ (_ : Unit) (y : ℝ) => Real.exp (θ * y)) (fun _ y => y) () ![3, 5] θ = 1 := by
   simp [direction, Fin.sum_univ_two, gradient_eq_deriv']
   norm_num
 
--- The same example through the identity: `-∇ L̂(θ) = 2τ / (1 + τ)²` for every `τ`.
+-- The same scores through the identity: `-∇ L̂(θ) = 2τ / (1 + τ)²` for every `τ`.
 example (θ τ : ℝ) :
     -∇ (consistencyLoss (fun θ (_ : Unit) (y : ℝ) => Real.exp (θ * y)) (fun _ y => y) ()
       ![3, 5] τ θ) θ = 2 * τ / (1 + τ) ^ 2 := by
