@@ -355,7 +355,7 @@ private def bidual : 𝟭 MatrixCategory ⟶ dual.rightOp ⋙ dual where
     change (1 : Mat) * (f : Mat) = (f : Mat).transpose.transpose * 1
     simp
 
-private def form : HermitianObject dual bidual where
+private def weighted : HermitianObject dual bidual where
   obj := SingleObj.star Mat
   form := !![1, 0; 0, 2]
   symmetric := by
@@ -364,7 +364,7 @@ private def form : HermitianObject dual bidual where
     ext i j
     fin_cases i <;> fin_cases j <;> rfl
 
-private def upper : form ⟶ form where
+private def upper : weighted ⟶ weighted where
   hom := !![1, 1; 0, 1]
   adjoint := !![1, 0; 1 / 2, 1]
   relation := by
@@ -373,7 +373,7 @@ private def upper : form ⟶ form where
     ext i j
     fin_cases i <;> fin_cases j <;> norm_num [Matrix.mul_apply, Fin.sum_univ_two]
 
-private def lower : form ⟶ form where
+private def lower : weighted ⟶ weighted where
   hom := !![1, 0; 1, 1]
   adjoint := !![1, 2; 0, 1]
   relation := by
@@ -383,13 +383,13 @@ private def lower : form ⟶ form where
     fin_cases i <;> fin_cases j <;> norm_num [Matrix.mul_apply, Fin.sum_univ_two]
 
 -- The symmetric form is nonzero and is not the identity form.
-example : form.form ≠ (0 : Mat) := by
+example : weighted.form ≠ (0 : Mat) := by
   intro equality
   have h := congrArg (fun matrix : Mat ↦ matrix 0 0) equality
   change (1 : ℚ) = 0 at h
   exact one_ne_zero h
 
-example : form.form ≠ (1 : Mat) := by
+example : weighted.form ≠ (1 : Mat) := by
   intro equality
   have h := congrArg (fun matrix : Mat ↦ matrix 1 1) equality
   change (2 : ℚ) = 1 at h
@@ -402,7 +402,19 @@ example : upper.adjoint ≠ upper.hom := by
   change (1 / 2 : ℚ) = 0 at h
   norm_num at h
 
-example : upper.hom ≫ form.form = form.form ≫ dual.map upper.adjoint.op :=
+-- Both sides of the derived reverse relation equal the nonsymmetric matrix `H S = Aᵀ H`.
+example : upper.hom ≫ weighted.form = (!![1, 1; 0, 2] : Mat) := by
+  change ((!![1, 0; 0, 2] : Mat) * !![1, 1; 0, 1] : Mat) = (!![1, 1; 0, 2] : Mat)
+  ext i j
+  fin_cases i <;> fin_cases j <;> norm_num [Matrix.mul_apply, Fin.sum_univ_two]
+
+example : weighted.form ≫ dual.map upper.adjoint.op = (!![1, 1; 0, 2] : Mat) := by
+  change ((!![1, 0; 1 / 2, 1] : Mat).transpose * !![1, 0; 0, 2] : Mat) =
+    (!![1, 1; 0, 2] : Mat)
+  ext i j
+  fin_cases i <;> fin_cases j <;> norm_num [Matrix.mul_apply, Fin.sum_univ_two]
+
+example : upper.hom ≫ weighted.form = weighted.form ≫ dual.map upper.adjoint.op :=
   upper.reverse_relation
 
 -- Noncommuting shears discriminate both composition orders and the adjoint order.
@@ -423,7 +435,7 @@ example : (upper ≫ lower).hom ≠ (lower ≫ upper).hom := by
     ((!![1, 1; 0, 1] : Mat) * !![1, 0; 1, 1] : Mat) 0 0 at h
   norm_num [Matrix.mul_apply, Fin.sum_univ_two] at h
 
-private def shearIso : form.obj ≅ form.obj where
+private def shearIso : weighted.obj ≅ weighted.obj where
   hom := upper.hom
   inv := !![1, -1; 0, 1]
   hom_inv_id := by
@@ -436,15 +448,15 @@ private def shearIso : form.obj ≅ form.obj where
     fin_cases i <;> fin_cases j <;> norm_num [Matrix.mul_apply, Fin.sum_univ_two]
 
 -- Transport computes the nonzero, nondiagonal form Sᵀ H S, not H or S H Sᵀ.
-example : (induced form shearIso.hom).form = (!![1, 1; 1, 3] : Mat) := by
+example : (induced weighted shearIso.hom).form = (!![1, 1; 1, 3] : Mat) := by
   change ((!![1, 1; 0, 1] : Mat).transpose * !![1, 0; 0, 2]) *
     !![1, 1; 0, 1] = (!![1, 1; 1, 3] : Mat)
   ext i j
   fin_cases i <;> fin_cases j <;> norm_num [Matrix.mul_apply, Fin.sum_univ_two]
 
-example : (inducedIso form shearIso).inv.hom = (!![1, -1; 0, 1] : Mat) := rfl
+example : (inducedIso weighted shearIso).inv.hom = (!![1, -1; 0, 1] : Mat) := rfl
 
-example : (inducedIso form shearIso).hom.adjoint = (!![1, -1; 0, 1] : Mat) := rfl
+example : (inducedIso weighted shearIso).hom.adjoint = (!![1, -1; 0, 1] : Mat) := rfl
 
 end NonzeroForm
 
