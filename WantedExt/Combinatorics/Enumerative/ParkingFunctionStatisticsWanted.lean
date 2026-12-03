@@ -80,20 +80,9 @@ set_option quotPrecheck false in
 local notation "NoTies" w:max => ∀ i j, j.val = i.val + 1 → w i ≠ w j
 
 set_option quotPrecheck false in
-/-- `w` has no peaks. -/
-local notation "NoPeaks" w:max =>
-  ∀ i j k, j.val = i.val + 1 → k.val = j.val + 1 → ¬ (w i < w j ∧ w k < w j)
-
-set_option quotPrecheck false in
 /-- `w` has no valleys. -/
 local notation "NoValleys" w:max =>
   ∀ i j k, j.val = i.val + 1 → k.val = j.val + 1 → ¬ (w j < w i ∧ w j < w k)
-
-set_option quotPrecheck false in
-/-- The peakless-tieless parking functions `PTPF_n`. -/
-local notation "ptpfSet" n:max =>
-  Finset.filter (fun f : Fin n → Fin n => IsParkingFunction n f ∧ (NoTies f) ∧ NoPeaks f)
-    Finset.univ
 
 set_option quotPrecheck false in
 /-- The valleyless-tieless parking functions `VTPF_n`. -/
@@ -146,11 +135,6 @@ Functions*, Journal of Integer Sequences 27 (2024), Article 24.8.6, Theorem 33
 (`jis-2024-24.8.6-thm-33`). -/
 public theorem_wanted card_valleyless_tieless_parkingFunction (n : ℕ) (hn : 1 ≤ n) :
     (((vtpfSet n).card : ℕ) : ℚ) = fineNumber (n + 1)
-
-set_option quotPrecheck false in
-/-- Number of `α ∈ PTPF_m` whose first and last entries satisfy `r`. -/
-local notation "ptpfEnds" m:max r:max =>
-  ((ptpfSet m).filter (fun f => ∃ i j : Fin m, i.val = 0 ∧ j.val + 1 = m ∧ r (f i) (f j))).card
 
 /-- **Statistic encodings with a unique parking function.** The statistic encoding of a parking
 function $(a_1, \dots, a_n)$ is the word $w_1 \cdots w_{n-1}$ over $\{A, D, T\}$ with $w_i = A$ if
