@@ -1,1 +1,1 @@
-{"bytes": 10096, "examples": 15, "lines": 229, "origin": "newfocusedpublicAPIconsumer/no upstreamcopy", "path": "MathlibExtTest/LinearAlgebra/Matrix/GeneralLinearGroup/BlockAndKernelConsumer.lean", "sha256": "098f9e9dbde16392a60dec53d534934ff6922d5067b94b80b151251215937f71"}
+{"bytes": 10002, "examples": 15, "lines": 228, "origin": "new focused public API consumer; no upstream copy", "path": "MathlibExtTest/LinearAlgebra/Matrix/GeneralLinearGroup/BlockAndKernelConsumer.lean", "sha256": "6f11522a1838d8a6b6c7edb82b4cb14e7e192f4bd207a9ef0548d0664e073d41"}

@@ -138,8 +138,7 @@ example :
         (0 : Fin 2) 1 (by decide) (3 : ℤ))
     ((s : GL (Fin 3) ℤ) : Matrix (Fin 3) (Fin 3) ℤ) 0 1 = 3 ∧
       ((s : GL (Fin 3) ℤ) : Matrix (Fin 3) (Fin 3) ℤ) 2 2 = 1 := by
-  simp [Matrix.GeneralLinearGroup.ElementarySubgroup.coe_stabilization,
-    Matrix.GeneralLinearGroup.ElementarySubgroup.coe_elementary, stabilization_elementary,
+  simp [Matrix.GeneralLinearGroup.ElementarySubgroup.coe_elementary,
     coe_elementary, Matrix.single]
   norm_num [finSumFinEquiv]
 
