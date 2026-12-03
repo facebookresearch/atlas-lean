@@ -1,4 +1,8 @@
-# Zassenhaus Neighborhood
+# Discrete subgroups of topological groups
+
+## Zassenhaus neighborhood
+
+These pages collect the commutator estimates and nilpotence results for discrete subgroups generated near the identity.
 
 ## Commutators that decrease a height
 
