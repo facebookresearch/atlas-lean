@@ -8,6 +8,7 @@ LICENSE file in the root directory of this source tree.
 
 module
 
+import MathlibExt.Combinatorics.Enumerative.GridTilingComputations
 import MathlibExt.Combinatorics.Enumerative.SquareTorusQuarterTurnEven
 
 /-! # Checks of the even square torus quarter-turn counts -/

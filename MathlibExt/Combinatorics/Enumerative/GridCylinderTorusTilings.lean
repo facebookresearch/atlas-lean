@@ -116,15 +116,6 @@ Source: Peter Kagey, William Keehn, *Counting Tilings of the n × m Grid, Cylind
     [Fintype T] [DecidableEq T] (φ : α → α) (σ : Equiv.Perm T) : ℕ :=
   Fintype.card {F : α → T // ∀ c, F (φ c) = σ (F c)}
 
-/-- **Enumerating the fixed tilings.** For finite cell and design types with decidable equality,
-the number of fixed tilings is the cardinality of the finite set of assignments that satisfy
-the equivariance equation at every cell. -/
-public theorem fixedTilingCount_eq_card_filter {α T : Type*} [Fintype α] [DecidableEq α]
-    [Fintype T] [DecidableEq T] (φ : α → α) (σ : Equiv.Perm T) :
-    fixedTilingCount φ σ =
-      (Finset.univ.filter fun F : α → T => ∀ c, F (φ c) = σ (F c)).card :=
-  Fintype.card_subtype _
-
 /-- **Equal counts for equivalent fixed tilings.** For finite cell types and a finite
 set of designs, all with decidable equality, a bijection between tilings fixed by `φ` and
 by `ψ` for the same design permutation `σ` gives equal fixed-tiling counts. -/
@@ -267,7 +258,7 @@ public theorem torusShiftSum_eq_sum_card_filter {T : Type*} [Fintype T] [Decidab
     torusShiftSum n m f σ = ∑ v : ZMod n × ZMod m,
       (Finset.univ.filter fun F : ZMod n × ZMod m → T =>
         ∀ c, F (f (c.1 + v.1, c.2 + v.2)) = σ (F c)).card := by
-  simp only [torusShiftSum, Fintype.sum_prod_type, fixedTilingCount_eq_card_filter]
+  simp only [torusShiftSum, Fintype.sum_prod_type, fixedTilingCount, Fintype.card_subtype]
 
 /-- **Reindexing the torus shift sum.** For two tori with positive side lengths and a finite
 set of designs with decidable equality, a bijection of their shift sets preserves the shift
@@ -284,7 +275,7 @@ public theorem torusShiftSum_congr {T : Type*} [Fintype T] [DecidableEq T]
   simp only [torusShiftSum_eq_sum_card_filter]
   apply Fintype.sum_equiv e
   intro v
-  simpa only [fixedTilingCount_eq_card_filter] using h v
+  simpa only [fixedTilingCount, Fintype.card_subtype] using h v
 
 /-- **Rectangular-grid tilings fixed by the identity.** Let $n$ and $m$ be positive integers, let
 $T$ be a finite set of tiles and let $\sigma$ be a permutation of $T$ with $\sigma^1 = 1$, that is,
