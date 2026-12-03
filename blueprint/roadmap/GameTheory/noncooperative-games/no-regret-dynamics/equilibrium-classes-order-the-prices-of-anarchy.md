@@ -10,11 +10,24 @@ In the source (Roughgarden, Section 1), the price of anarchy of a game is the ra
 
 ## Proof
 
+The expected social cost of a distribution lies between $\mathrm{OPT}$ and $\max_s C(s)$, so each nonempty class has a price of anarchy, and it is at least $1$.
 A pure Nash equilibrium, as a point mass, is a mixed Nash equilibrium; a mixed Nash equilibrium, as the product distribution of its strategies, is a
 correlated equilibrium; and every correlated equilibrium is a coarse correlated equilibrium. Each class is contained in the next with the same expected
 social cost; the mixed class is nonempty by Nash's theorem, so all later classes are nonempty, and a supremum over a larger set is at least as
 large. The extension theorem with $\varepsilon = 0$ and $t$ an optimal profile bounds the expected social cost of every coarse correlated equilibrium by
 $\lambda / (1 - \mu)$ times $\mathrm{OPT}$.
+
+## Depends on
+
+- [Price of anarchy and price of stability](remaining-clauses-of-social-cost-price-of-anarchy-and-stabil.md)
+- [Smooth game](is-smooth.md)
+
+## Proof depends on
+
+- [Nash's theorem](../nash-s-theorem/exists-is-mixed-nash.md)
+- [Mixed Nash equilibria are correlated equilibria](../correlated-equilibria/is-correlated-eq-product-dist-of-is-mixe.md)
+- [Correlated equilibria are coarse correlated equilibria](../correlated-equilibria/is-coarse-correlated-eq.md)
+- [Extension theorem for coarse correlated equilibria](expected-social-cost-le.md)
 
 ## Sources
 
