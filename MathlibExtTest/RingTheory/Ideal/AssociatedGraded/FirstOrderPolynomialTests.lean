@@ -12,6 +12,10 @@ module
 public import MathlibExt.RingTheory.Ideal.AssociatedGraded.ModuleFirstOrder
 public import MathlibExt.RingTheory.Ideal.AssociatedGraded.Standard
 public import Mathlib.Algebra.Polynomial.Div
+public import Mathlib.RingTheory.Polynomial.Basic
+public import Mathlib.RingTheory.Ideal.Quotient.Noetherian
+public import Mathlib.RingTheory.PrincipalIdealDomain
+public import Mathlib.Algebra.EuclideanDomain.Int
 public import Mathlib.Tactic.NormNum
 
 /-!
@@ -364,8 +368,8 @@ example : Function.Surjective P.polynomialAlgHom := P.polynomialAlgHom_surjectiv
 
 private lemma ideal_finitelyGenerated : I.FG := by
   refine ⟨{X}, ?_⟩
-  change Submodule.span R ({X} : Set R) = I
-  exact Ideal.submodule_span_eq (s := ({X} : Set R))
+  change Ideal.span ({X} : Set R) = I
+  rfl
 
 /-- Noetherian coefficients suffice for the actual polynomial-ideal graded presentation. -/
 example : IsNoetherianRing I.adicAssociatedGraded := P.isNoetherianRing
