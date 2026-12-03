@@ -81,12 +81,12 @@ noncomputable def subspaceMap (f : X ⟶ Y) (h : Set.MapsTo f S T) :
         f.hom.continuous.comp continuous_subtype_val
       exact hcont.subtype_mk (fun x => h x.2)⟩
 
-/-- For a subset `S` of a space `X` and any proof that the identity of
-`X` maps `S` into itself, its restriction is the identity of the subspace `S`. -/
 /-- The restricted subspace map is independent of the proof that it preserves the subsets. -/
 theorem subspaceMap_proof_irrel (f : X ⟶ Y) (h₁ h₂ : Set.MapsTo f S T) :
     subspaceMap f h₁ = subspaceMap f h₂ := rfl
 
+/-- For a subset `S` of a space `X` and any proof that the identity of
+`X` maps `S` into itself, its restriction is the identity of the subspace `S`. -/
 @[simp]
 lemma subspaceMap_id (h : Set.MapsTo (𝟙 X) S S) :
     subspaceMap (𝟙 X) h = 𝟙 (TopCat.of S) := by
@@ -152,6 +152,8 @@ the canonical composite proof.
 -/
 
 namespace AlgebraicTopology
+
+universe w
 
 /-- The canonical subspace inclusion used by singular homology. -/
 noncomputable abbrev subspaceIncl {X : TopCat.{w}} (S : Set X) : TopCat.of S ⟶ X :=
