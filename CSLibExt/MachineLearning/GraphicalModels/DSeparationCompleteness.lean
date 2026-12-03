@@ -831,7 +831,8 @@ private lemma aEdge_iff_of_mem {Z : Finset (Fin n)} {π s t : List (Fin n)} {k u
     · exact Or.inl ⟨Or.inl ((infix_left_iff hnd hπ).2 hu), he⟩
     · exact Or.inl ⟨Or.inr ((infix_right_iff hnd hπ).2 hu), he⟩
 
-/-- An active edge into the node `k` of the path `π = s ++ k :: t` comes from a path neighbour. -/
+/-- On a clean path `π = s ++ k :: t` without repeated nodes, an active edge enters `k` exactly
+when a path neighbour of `k` (the last node of `s` or the first node of `t`) has an edge to `k`. -/
 private lemma exists_aEdge_iff_of_mem {Z : Finset (Fin n)} {π s t : List (Fin n)} {k : Fin n}
     (hnd : π.Nodup) (hcl : b.Clean Z π) (hπ : π = s ++ k :: t) :
     (∃ u, b.AEdge Z π u k) ↔ (∃ v ∈ s.getLast?, b.Edge v k) ∨ ∃ w ∈ t.head?, b.Edge w k := by
@@ -844,7 +845,8 @@ private lemma mem_of_neighbour {π s t : List (Fin n)} {k u : Fin n} (hπ : π =
   · simp [hπ, List.mem_of_getLast? hu]
   · simp [hπ, List.mem_of_head? hu]
 
-/-- An active edge with an endpoint off the path `π` is a route edge. -/
+/-- If `u` or `w` is off the path `π`, then `u → w` is an active edge exactly when it is a route
+edge: `u` is in the route set and `w` is its next node. -/
 private lemma aEdge_iff_of_notMem {Z : Finset (Fin n)} {π : List (Fin n)} {u w : Fin n}
     (h : u ∉ π ∨ w ∉ π) : b.AEdge Z π u w ↔ u ∈ b.routeSet Z π ∧ w = b.next Z u := by
   refine ⟨fun he => he.resolve_left fun ⟨hinf, _⟩ => ?_, Or.inr⟩

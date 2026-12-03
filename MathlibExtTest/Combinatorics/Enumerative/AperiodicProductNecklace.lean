@@ -72,3 +72,75 @@ private lemma identity_divisor_sum_c₂ : (1 / 2 : ℚ) * ∑ d ∈ (2 : ℕ).di
 example : (Set.ncard {O : Set (Fin 2 → C₂) | ∃ x, (List.ofFn x).prod = 1 ∧
       O = tupleRotationOrbit x ∧ O.ncard = 2} : ℚ) = 0 :=
   (aperiodic_identityProductNecklace_count C₂ 2 (by decide)).trans identity_divisor_sum_c₂
+
+private def alternating : Fin 4 → C₂ :=
+  ![1, Multiplicative.ofAdd 1, 1, Multiplicative.ofAdd 1]
+
+private abbrev rotate (x : Fin 4 → C₂) := x ∘ finRotate 4
+
+-- Two steps return this tuple to its start, so only zero and one steps need checking.
+private lemma orbit_pair (x : Fin 4 → C₂) (hx : IsPeriodicPt rotate 2 x) :
+    tupleRotationOrbit x = {x, rotate x} := by
+  have hiter (m : ℕ) : rotate^[m] x = x ∘ ⇑(finRotate 4 ^ m) :=
+    iterate_comp_finRotate (entries := id) (fun _ => rfl) m x
+  ext y
+  rw [mem_tupleRotationOrbit_iff, Set.mem_insert_iff, Set.mem_singleton_iff]
+  constructor
+  · rintro ⟨m, rfl⟩
+    rw [← hiter, ← hx.iterate_mod_apply m]
+    have hm : m % 2 = 0 ∨ m % 2 = 1 := by omega
+    rcases hm with hm | hm
+    · exact Or.inl (by simp [hm])
+    · exact Or.inr (by simp [hm])
+  · rintro (rfl | rfl)
+    · exact ⟨0, by simp⟩
+    · exact ⟨1, by simp [rotate]⟩
+
+-- Of the 16 tuples, only the two alternating tuples have period 2 but not period 1.
+-- They rotate into one another, giving one orbit, and their products are both one.
+private lemma card_c₂_identity_period_two :
+    Set.ncard {O : Set (Fin 4 → C₂) | ∃ x, (List.ofFn x).prod = 1 ∧
+      O = tupleRotationOrbit x ∧ O.ncard = 2} = 1 := by
+  have hcases : ∀ x : Fin 4 → C₂, rotate (rotate x) = x → rotate x ≠ x →
+      x = alternating ∨ x = rotate alternating := by decide
+  have hfixed : IsPeriodicPt rotate 2 alternating := by
+    change rotate (rotate alternating) = alternating
+    decide
+  have hnot : ¬IsFixedPt rotate alternating := by
+    change rotate alternating ≠ alternating
+    decide
+  have hcard : (tupleRotationOrbit alternating).ncard = 2 := by
+    rw [ncard_tupleRotationOrbit_eq_minimalPeriod]
+    have hdiv := hfixed.minimalPeriod_dvd
+    rcases (Nat.dvd_prime Nat.prime_two).mp hdiv with h | h
+    · exact (hnot (minimalPeriod_eq_one_iff_isFixedPt.mp h)).elim
+    · exact h
+  have hrot : tupleRotationOrbit (rotate alternating) = tupleRotationOrbit alternating := by
+    have hcycle : rotate (rotate alternating) = alternating := hfixed
+    have hfixed' : IsPeriodicPt rotate 2 (rotate alternating) := by
+      change rotate (rotate (rotate alternating)) = rotate alternating
+      rw [hcycle]
+    rw [orbit_pair _ hfixed', orbit_pair _ hfixed, hcycle, Set.pair_comm]
+  apply Set.ncard_eq_one.mpr
+  refine ⟨tupleRotationOrbit alternating, ?_⟩
+  ext O
+  constructor
+  · rintro ⟨x, _, rfl, hx⟩
+    rw [ncard_tupleRotationOrbit_eq_minimalPeriod] at hx
+    change minimalPeriod rotate x = 2 at hx
+    have h₂ : IsPeriodicPt rotate 2 x := hx ▸ isPeriodicPt_minimalPeriod rotate x
+    have h₁ : rotate x ≠ x := fun hf => by
+      have hs := minimalPeriod_eq_one_iff_isFixedPt.mpr (show IsFixedPt rotate x from hf)
+      exact (by decide : (2 : ℕ) ≠ 1) (hx.symm.trans hs)
+    rcases hcases x h₂ h₁ with h | h
+    · simp [h]
+    · simp [h, hrot]
+  · intro h
+    rw [Set.mem_singleton_iff.mp h]
+    exact ⟨alternating, by decide, rfl, hcard⟩
+
+example : (1 / 2 : ℚ) * ∑ d ∈ (2 : ℕ).divisors, (μ (2 / d) : ℚ) *
+    (Fintype.card {g : C₂ // g ^ (4 / d) = 1} : ℚ) * (Fintype.card C₂ : ℚ) ^ (d - 1) = 1 := by
+  have h := (identityProductNecklace_count_smallestPeriod C₂ 4 2 (by decide) (by decide)).symm
+    |>.trans (congrArg (fun k : ℕ => (k : ℚ)) card_c₂_identity_period_two)
+  simpa only [Nat.cast_ofNat, Nat.cast_one] using h
