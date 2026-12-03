@@ -123,11 +123,16 @@ private theorem countBelow_pos_bounds (P : ℕ → Prop) [DecidablePred P] (N : 
   · rw [card_erase_add_one h]
   · simp [erase_eq_of_notMem h]
 
-/- The error from an incomplete period and omitting zero is bounded independently of `N`. -/
-private theorem tendsto_countBelow_pos_div {P : ℕ → Prop} [DecidablePred P] {L : ℕ}
+/-- **Density of a periodic predicate on positive integers.** If `L > 0` and `P x` depends only
+on `x % L`, the count of natural numbers `0 < x < N` satisfying `P`, divided by `N`, tends to
+the fraction of all residues modulo `L` satisfying `P`. An incomplete period and the omission
+of zero give bounded error. -/
+public theorem tendsto_count_below_pos_div {P : ℕ → Prop} [DecidablePred P] {L : ℕ}
     (hL : 0 < L) (hP : ∀ x, P (x % L) ↔ P x) :
-    Tendsto (fun N : ℕ ↦ (countBelow (fun x ↦ 0 < x ∧ P x) N : ℝ) / N) atTop
-      (𝓝 ((countBelow P L : ℝ) / L)) := by
+    Tendsto (fun N : ℕ ↦ (((range N).filter (fun x ↦ 0 < x ∧ P x)).card : ℝ) / N) atTop
+      (𝓝 ((((range L).filter P).card : ℝ) / L)) := by
+  change Tendsto (fun N : ℕ ↦ (countBelow (fun x ↦ 0 < x ∧ P x) N : ℝ) / N) atTop
+    (𝓝 ((countBelow P L : ℝ) / L))
   let C := countBelow P L
   have hL' : (0 : ℝ) < L := Nat.cast_pos.mpr hL
   have hfull (k : ℕ) : countBelow P (k * L) = k * C := card_filter_periodic L k hL P hP
@@ -180,7 +185,7 @@ private theorem tendsto_exactlyOneDivisorIn (n m L : ℕ) (hL : 0 < L)
     (hperiod : ∀ d ∈ Ioo n m, d ∣ L) :
     Tendsto (fun N : ℕ ↦ ((exactlyOneDivisorIn n m ∩ Set.Iio N).ncard : ℝ) / N) atTop
       (𝓝 ((((range L).filter (fun x ↦ ((Ioo n m).filter (· ∣ x)).card = 1)).card : ℝ) / L)) := by
-  have h := tendsto_countBelow_pos_div (P := fun x ↦ (divisorsIn n m x).card = 1) hL
+  have h := tendsto_count_below_pos_div (P := fun x ↦ (divisorsIn n m x).card = 1) hL
     (fun x ↦ by rw [divisorsIn_mod hperiod x])
   have hcard (N : ℕ) : (exactlyOneDivisorIn n m ∩ Set.Iio N).ncard =
       countBelow (fun x ↦ 0 < x ∧ (divisorsIn n m x).card = 1) N := by
