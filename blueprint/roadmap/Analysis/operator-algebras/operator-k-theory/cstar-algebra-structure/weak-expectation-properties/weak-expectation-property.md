@@ -11,9 +11,9 @@ positivity assumption without a separate comparison theorem.
 
 ## Depends on
 
-- [C*-algebra, not necessarily with an identity element](cstar-algebra.md)
-- [The enveloping C*-structure on the Banach bidual](cstar-bidual.md)
-- [Completely bounded linear maps](../similarity-and-representation-problems/operator-spaces-and-von-neumann-algebras/operator-spaces/matrix-norms-and-complete-boundedness/completely-bounded-map.md)
+- [C*-algebra, not necessarily with an identity element](../../../cstar-foundations/cstar-algebra.md)
+- [The enveloping C*-structure on the Banach bidual](../representations-and-biduals/cstar-bidual.md)
+- [Completely bounded linear maps](../../../similarity-and-representation-problems/operator-spaces-and-von-neumann-algebras/operator-spaces/matrix-norms-and-complete-boundedness/completely-bounded-map.md)
 
 ## Sources
 

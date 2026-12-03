@@ -14,7 +14,7 @@ required by the idempotent-loop step in Bott’s proof.
 
 ## Depends on
 
-- [Normed vector space](../../banach-spaces/normed-spaces/normed-space.md)
+- [Normed vector space](../../../../banach-spaces/normed-spaces/normed-space.md)
 
 ## Sources
 
