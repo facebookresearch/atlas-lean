@@ -23,7 +23,7 @@ exponents are equal or are both at least `r` and congruent modulo `Nat.totient (
 
 * Hibiki Gima, Toshiki Matsusaka, Taichi Miyazaki, and Shunta Yara, *On Integrality and Asymptotic
   Behavior of the (k, l)-Göbel Sequences*, Journal of Integer Sequences 27 (2024), Article 24.8.1,
-  Lemma 5 (3)–(4), pp. 5–6, and Appendix A (seeded recurrence), pp. 14–15.
+  Lemma 5 (3)–(4), pp. 5–6, and Appendix A, Definition 21, p. 14.
   https://cs.uwaterloo.ca/journals/JIS/VOL27/Matsusaka/matsusaka4.pdf
 * Yuh Kobayashi and Shin-ichiro Seki, *On the Length over Which k-Göbel Sequences Remain Integers*,
   INTEGERS 26 (2026), Article A23, Section 2, Lemma 3 and the seed-two residue recurrence.
@@ -36,15 +36,20 @@ namespace MetaMathlibExt
 
 @[expose] public section
 
-/-- **Residue sequence for a general Göbel seed.** Given natural numbers `k`, `l`, `p` and `r`,
-start the Göbel residue recursion at `l % p ^ r` instead of `2 % p ^ r`. Index `0` is an unused
-sentinel `none`, and index `1` is `some (l % p ^ r)`. From index `2` onward it applies the
-prime-power residue update of `gobelResidue`, and a failure (`none`) at a positive index persists.
-The intended indices are `n ≥ 1` with `padicValNat p n.factorial ≤ r`.
+/-- **Residue sequence for a general Göbel seed.** Fix natural numbers `k`, `l`, `p` and `r`,
+and write $\nu_p(m)$ for `padicValNat p m`. Index `0` is the unused value `none`, and index `1`
+is `some (l % p ^ r)`.
+
+For $n \ge 2$, if the value at $n-1$ is `none`, the value at $n$ is also `none`. Otherwise,
+write `some a` for the value at $n-1$ and let $N$ be the least nonnegative residue of
+$(n-1)a+a^k$ modulo $p^{r-\nu_p((n-1)!)}$. If $p^{\nu_p(n)}$ does not divide $N$, the value at
+$n$ is `none`. Otherwise it is `some` of the least nonnegative residue of $(N/p^{\nu_p(n)})c$
+modulo $p^{r-\nu_p(n!)}$, where $c$ is the modular inverse of $n/p^{\nu_p(n)}$ in that modulus.
+The intended range is prime `p` and $n \ge 1$ with $\nu_p(n!) \le r$.
 
 Source: Gima, Matsusaka, Miyazaki, and Yara, *On Integrality and Asymptotic Behavior of the
-(k, l)-Göbel Sequences*, Journal of Integer Sequences 27 (2024), Article 24.8.1, Lemma 5.
-The residue update is the seed-generalization of Kobayashi and Seki's recursion in Section 2. -/
+(k, l)-Göbel Sequences*, Journal of Integer Sequences 27 (2024), Article 24.8.1, Appendix A,
+Definition 21 (after Matsuhira, Matsusaka, and Tsuchida, Definition 9). -/
 public def gobelResidueWithSeed (k l p r : ℕ) : ℕ → Option ℕ
   | 0 => none
   | 1 => some (l % p ^ r)
@@ -93,7 +98,7 @@ public theorem gobelResidueWithSeed_one (k l p r : ℕ) :
     gobelResidueWithSeed k l p r 1 = some (l % p ^ r) := rfl
 
 -- Unfold one recursive residue update without exposing the definition to clients.
-@[simp] public theorem gobelResidueWithSeed_succ (k l p r n : ℕ) :
+public theorem gobelResidueWithSeed_succ (k l p r n : ℕ) :
     gobelResidueWithSeed k l p r (n + 2) =
       match gobelResidueWithSeed k l p r (n + 1) with
       | none => none
@@ -133,7 +138,9 @@ equal or both at least `r` and congruent modulo `φ(p^r)`, and the seeds are con
 then the computed Göbel residues agree at every positive index. In the intended range
 `padicValNat p n.factorial ≤ r` this also preserves the failure value.
 
-Source: Gima, Matsusaka, Miyazaki, and Yara, Lemma 5 (3)–(4). -/
+Source: Gima, Matsusaka, Miyazaki, and Yara, *On Integrality and Asymptotic Behavior of the
+(k, l)-Göbel Sequences*, Journal of Integer Sequences 27 (2024), Article 24.8.1,
+Lemma 5 (3)–(4). -/
 public theorem gobelResidueWithSeed_eq_of_modEq {k₁ k₂ l₁ l₂ p r n : ℕ} (hp : p.Prime)
     (hk : k₁ = k₂ ∨ r ≤ k₁ ∧ r ≤ k₂ ∧ k₁ ≡ k₂ [MOD (p ^ r).totient])
     (hl : l₁ ≡ l₂ [MOD p ^ r]) (hn : 1 ≤ n) :
