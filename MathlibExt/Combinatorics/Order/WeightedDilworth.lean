@@ -45,8 +45,10 @@ namespace WeightedDilworth
 
 open MathlibExt.Combinatorics.Order.DilworthWanted
 
-/-- Reflexive reachability in a directed graph with no nonempty directed cycle. On distinct
-vertices, comparison therefore means reachability by a nonempty path. -/
+/-- The reachability order of a directed graph `arc` with no nonempty directed cycle:
+`x ≤ y ↔ Relation.ReflTransGen arc x y`, that is, `y` is reachable from `x` by a possibly empty
+directed path. On distinct vertices, comparison therefore means reachability by a nonempty
+path. -/
 @[instance_reducible] def reachabilityOrder {V : Type*} (arc : V → V → Prop)
     (acyclic : ∀ v, ¬ Relation.TransGen arc v v) : PartialOrder V where
   le := Relation.ReflTransGen arc
@@ -85,7 +87,9 @@ structure ChainPartition (α : Type*) [PartialOrder α] (n : ℕ) where
 def ChainPartition.price {n : ℕ} (P : ChainPartition α n) (f : α → ℕ) : ℕ :=
   ∑ i, (Finset.univ.filter fun x => P.label x = i).sup f
 
-/-- The antichain in position `i` (counted from zero) has `i + 1` elements. -/
+/-- A tower of antichains has one level `level i` for each `i < w`, where
+`w = maxAntichainSize α` is the width. Level `i` (counted from zero) is an antichain with
+`i + 1` elements. The levels need not be nested or disjoint. -/
 structure Tower (α : Type*) [PartialOrder α] [Fintype α] where
   level : Fin (maxAntichainSize α) → Finset α
   anti : ∀ i, IsAntichain (· ≤ ·) (level i : Set α)
@@ -271,8 +275,10 @@ theorem exists_equal_price (f : α → ℕ) (hf : Monotone f) :
   intro x hx
   exact (Finset.mem_filter.mp hx).2 ▸ fits x
 
-/-- An attaining pair simultaneously minimizes price and number of chains, and maximizes
-tower value (the optimization clause of Corollary 3.5). No running time is asserted. -/
+/-- For monotone weights `f` there are a partition `P` into exactly `maxAntichainSize α` chains
+and a tower `T` with equal price and value, `P.price f = T.value f`. This `P` has the least price
+and the least number of chains among all chain partitions, and this `T` has the greatest value
+among all towers (the optimization clause of Corollary 3.5). No running time is asserted. -/
 theorem exists_optimal_pair (f : α → ℕ) (hf : Monotone f) :
     ∃ (P : ChainPartition α (maxAntichainSize α)) (T : Tower α), P.price f = T.value f ∧
       (∀ {n} (Q : ChainPartition α n), P.price f ≤ Q.price f ∧ maxAntichainSize α ≤ n) ∧

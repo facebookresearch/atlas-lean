@@ -37,7 +37,8 @@ instance : Fintype Fence where
   elems := {a, b, ab, bc}
   complete := by intro x; cases x <;> simp
 
-/-- Reflexive inclusion and the three strict comparisons of the fence. -/
+/-- The order of the fence: `below x y ↔ x = y ∨ ((x = a ∨ x = b) ∧ y = ab) ∨ (x = b ∧ y = bc)`,
+so its strict comparisons are exactly `a < ab`, `b < ab` and `b < bc`. -/
 def below (x y : Fence) : Prop :=
   x = y ∨ (x = a ∨ x = b) ∧ y = ab ∨ x = b ∧ y = bc
 
@@ -57,7 +58,8 @@ def weight (z Z : ℕ) : Fence → ℕ
   | b | ab => Z
   | a | bc => z
 
-/-- The heavy vertex `b` is below the light vertex `bc`. -/
+/-- For `z < Z` the fence weight `weight z Z` is not monotone: `b ≤ bc` in the fence, but
+`weight z Z b = Z` exceeds `weight z Z bc = z`. -/
 theorem not_monotone {z Z : ℕ} (hzZ : z < Z) : ¬ Monotone (weight z Z) :=
   fun h => hzZ.not_ge (h (show b ≤ bc by decide))
 
@@ -158,8 +160,10 @@ private theorem upper_value {z Z : ℕ} (h : z ≤ Z) (T : Tower Fence) :
     · exact floorWeight_le_of_mem (f := weight z Z) hc
   exact (tower_sum T _).le.trans (Nat.add_le_add h1 h2)
 
-/-- For `0 < z < Z < 2z`, the minimum price is `2Z` and the maximum tower value is `Z+z`.
-Both bounds are attained, but the latter is strictly smaller (Remark 3.4). -/
+/-- On the four-point fence `Fence`, the inclusion order on `{a}`, `{b}`, `{a,b}`, `{b,c}`, take
+the weights `weight z Z`: `Z` on `b` and `ab`, `z` on `a` and `bc`. If `z < Z < 2 * z` (so
+`0 < z`), the minimum price over all chain partitions is `2 * Z`, attained with two chains, and
+the maximum tower value is `Z + z`, also attained and strictly smaller (Remark 3.4). -/
 theorem strict_gap {z Z : ℕ} (hzZ : z < Z) (hZ : Z < 2 * z) :
     ∃ (P : ChainPartition Fence 2) (T : Tower Fence),
       P.price (weight z Z) = 2 * Z ∧ T.value (weight z Z) = Z + z ∧
@@ -173,8 +177,10 @@ private def threeChains : ChainPartition Fence 3 where
   onto := by decide
   comparable := by decide
 
-/-- The binary fence has width two. Its unrestricted minimum price and maximum tower value
-are one, but its minimum price among two-chain partitions is two. -/
+/-- On the four-point fence `Fence` with the 0,1-weights `weight 0 1` (one on `b` and `ab`, zero
+on `a` and `bc`), the width is two. The minimum price over all chain partitions is one, attained
+with three chains, and the maximum tower value is one. Every partition into two chains (the
+width) has price at least two, and some has price exactly two. -/
 theorem binary_fence_optima : maxAntichainSize Fence = 2 ∧
     ∃ (P : ChainPartition Fence 3) (Q : ChainPartition Fence 2) (T : Tower Fence),
       P.price (weight 0 1) = 1 ∧ Q.price (weight 0 1) = 2 ∧ T.value (weight 0 1) = 1 ∧
