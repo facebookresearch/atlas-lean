@@ -14,8 +14,8 @@ public import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
 import Mathlib.Analysis.Convolution
 import Mathlib.Analysis.SpecialFunctions.ExpDeriv
 import Mathlib.Analysis.SpecialFunctions.ImproperIntegrals
+import Mathlib.MeasureTheory.Integral.DivergenceTheorem
 import Mathlib.MeasureTheory.Integral.ExpDecay
-import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 
 /-!
 # Plasma and interstitial-fluid exposure under passive exchange
@@ -27,11 +27,15 @@ $C_{ISF}' = k_D (C_P - C_{ISF})$, the equation of the effect compartment
 start it is the variation-of-constants convolution `effectConc kD 0 CP`, and when the plasma area
 under the curve is finite the ISF area equals it (`isf_auc_eq_plasma_auc`).
 
-The convolution formula comes from the fundamental theorem of calculus applied to
-$e^{k_D t} C_{ISF}(t)$, which needs only the integrability of $C_P$; no continuity of $C_P$ is
-assumed. The equality of the areas is Mathlib's `MeasureTheory.integral_posConvolution` (Fubini's
-theorem for a forward convolution) with the kernel $k_D e^{-k_D t}$, whose integral over
-$(0, \infty)$ is $1$.
+The equation is asked for only outside a countable set of times, at which the plasma profile may
+jump, as at the start and the end of an infusion; the ISF concentration is asked to be continuous.
+A two-sided derivative at every time would rule such jumps out: $C_P$ would then be a derivative on
+$(0, \infty)$, and a derivative has no jumps. The convolution formula comes from the fundamental
+theorem of calculus for a function differentiable outside a countable set
+(`MeasureTheory.integral_eq_of_hasDerivAt_off_countable_of_le`), applied to $e^{k_D t} C_{ISF}(t)$;
+it needs only the integrability of $C_P$. The equality of the areas is Mathlib's
+`MeasureTheory.integral_posConvolution` (Fubini's theorem for a forward convolution) with the kernel
+$k_D e^{-k_D t}$, whose integral over $(0, \infty)$ is $1$.
 
 ## References
 
@@ -48,37 +52,28 @@ open MathlibExt.Biology.Biophysics.Pharmacodynamics.EffectCompartment (effectCon
 
 namespace Domains.Biology.Biophysics.InterstitialFluid
 
-variable {kD : ℝ} {CP CISF : ℝ → ℝ}
-
-/- A solution that is continuous from the right at `0` and differentiable at every `t > 0` is
-continuous on every `[0, T]`. -/
-private theorem continuousOn_Icc_of_ode (hcont : ContinuousWithinAt CISF (Ici 0) 0)
-    (hode : ∀ t, 0 < t → HasDerivAt CISF (kD * (CP t - CISF t)) t) (T : ℝ) :
-    ContinuousOn CISF (Icc 0 T) := by
-  intro t ht
-  rcases eq_or_lt_of_le ht.1 with h | h
-  · rw [← h]
-    exact hcont.mono Icc_subset_Ici_self
-  · exact (hode t h).continuousAt.continuousWithinAt
+variable {kD : ℝ} {CP CISF : ℝ → ℝ} {S : Set ℝ}
 
 /- Variation of constants: from a drug-free start, the solution is the effect-compartment
-concentration, by the fundamental theorem of calculus for `exp (kD * t) * CISF t`. -/
+concentration, by the fundamental theorem of calculus for `exp (kD * t) * CISF t`, which is
+differentiable outside the countable set `S`. -/
 private theorem eq_effectConc_of_ode (hCP : ∀ T, 0 ≤ T → IntervalIntegrable CP volume 0 T)
-    (hcont : ContinuousWithinAt CISF (Ici 0) 0) (h0 : CISF 0 = 0)
-    (hode : ∀ t, 0 < t → HasDerivAt CISF (kD * (CP t - CISF t)) t) {T : ℝ} (hT : 0 ≤ T) :
+    (hcont : ContinuousOn CISF (Ici 0)) (h0 : CISF 0 = 0) (hS : S.Countable)
+    (hode : ∀ t, 0 < t → t ∉ S → HasDerivAt CISF (kD * (CP t - CISF t)) t) {T : ℝ}
+    (hT : 0 ≤ T) :
     CISF T = effectConc kD 0 CP T := by
-  have hC := continuousOn_Icc_of_ode hcont hode T
-  have hu : ∀ s ∈ Ioo 0 T, HasDerivAt (fun y => exp (kD * y) * CISF y)
+  have hC : ContinuousOn CISF (Icc 0 T) := hcont.mono Icc_subset_Ici_self
+  have hu : ∀ s ∈ Ioo 0 T \ S, HasDerivAt (fun y => exp (kD * y) * CISF y)
       (exp (kD * s) * (kD * CP s)) s := by
     intro s hs
     have he : HasDerivAt (fun y => exp (kD * y)) (exp (kD * s) * kD) s := by
       simpa using ((hasDerivAt_id s).const_mul kD).exp
-    exact (he.mul (hode s hs.1)).congr_deriv (by ring)
+    exact (he.mul (hode s hs.1.1 hs.2)).congr_deriv (by ring)
   have hcu : ContinuousOn (fun y => exp (kD * y) * CISF y) (Icc 0 T) :=
     (Continuous.continuousOn (by fun_prop)).mul hC
   have hiu : IntervalIntegrable (fun s => exp (kD * s) * (kD * CP s)) volume 0 T :=
     ((hCP T hT).const_mul kD).continuousOn_mul (Continuous.continuousOn (by fun_prop))
-  have hftc := intervalIntegral.integral_eq_sub_of_hasDerivAt_of_le hT hcu hu hiu
+  have hftc := integral_eq_of_hasDerivAt_off_countable_of_le _ _ hT hS hcu hu hiu
   rw [h0, mul_zero, sub_zero] at hftc
   have hfactor : ∫ s in 0..T, exp (-kD * (T - s)) * (kD * CP s) =
       exp (-kD * T) * ∫ s in 0..T, exp (kD * s) * (kD * CP s) := by
@@ -93,17 +88,18 @@ private theorem eq_effectConc_of_ode (hCP : ∀ T, 0 ≤ T → IntervalIntegrabl
   rw [zero_mul, zero_add, hfactor, hftc, ← mul_assoc, ← exp_add]
   simp
 
-/- Integrating the equation over `[0, T]`: the exposure up to `T` in the interstitial fluid is the
-plasma exposure minus `CISF T / kD`. -/
+/- Integrating the equation from `0` to `T`: the exposure up to `T` in the interstitial fluid is
+the plasma exposure minus `CISF T / kD`. -/
 private theorem integral_eq_sub_of_ode (hkD : 0 < kD)
     (hCP : ∀ T, 0 ≤ T → IntervalIntegrable CP volume 0 T)
-    (hcont : ContinuousWithinAt CISF (Ici 0) 0) (h0 : CISF 0 = 0)
-    (hode : ∀ t, 0 < t → HasDerivAt CISF (kD * (CP t - CISF t)) t) {T : ℝ} (hT : 0 ≤ T) :
+    (hcont : ContinuousOn CISF (Ici 0)) (h0 : CISF 0 = 0) (hS : S.Countable)
+    (hode : ∀ t, 0 < t → t ∉ S → HasDerivAt CISF (kD * (CP t - CISF t)) t) {T : ℝ}
+    (hT : 0 ≤ T) :
     ∫ t in 0..T, CISF t = (∫ t in 0..T, CP t) - CISF T / kD := by
-  have hC := continuousOn_Icc_of_ode hcont hode T
+  have hC : ContinuousOn CISF (Icc 0 T) := hcont.mono Icc_subset_Ici_self
   have hCi : IntervalIntegrable CISF volume 0 T := hC.intervalIntegrable_of_Icc hT
-  have hftc := intervalIntegral.integral_eq_sub_of_hasDerivAt_of_le hT hC
-    (fun s hs => hode s hs.1) (((hCP T hT).sub hCi).const_mul kD)
+  have hftc := integral_eq_of_hasDerivAt_off_countable_of_le _ _ hT hS hC
+    (fun s hs => hode s hs.1.1 hs.2) (((hCP T hT).sub hCi).const_mul kD)
   rw [intervalIntegral.integral_const_mul, intervalIntegral.integral_sub (hCP T hT) hCi, h0,
     sub_zero] at hftc
   have hkD' : kD ≠ 0 := hkD.ne'
@@ -114,9 +110,9 @@ private theorem integral_eq_sub_of_ode (hkD : 0 < kD)
 /-- **Equality of plasma and interstitial-fluid AUC under passive exchange.** Let $k_D > 0$, let
 the plasma concentration $C_P$ be nonnegative for $t \ge 0$ and integrable on $(0, \infty)$, so
 that $AUC_{plasma} = \int_0^\infty C_P(t)\,dt$ is finite, and let the interstitial-fluid
-concentration $C_{ISF}$ start drug-free, $C_{ISF}(0) = 0$, be continuous from the right at $0$,
-and have derivative $k_D (C_P(t) - C_{ISF}(t))$ at every $t > 0$. No continuity of $C_P$ is
-assumed. Then:
+concentration $C_{ISF}$ be continuous for $t \ge 0$, start drug-free, $C_{ISF}(0) = 0$, and have
+derivative $k_D (C_P(t) - C_{ISF}(t))$ at every $t > 0$ outside a countable set $S$. On $S$ the
+equation need not hold, so $C_P$ may jump there, as at dosing times. Then:
 
 1. for $t \ge 0$, $C_{ISF}(t)$ is the effect-compartment concentration `effectConc kD 0 CP t`,
    that is, $C_{ISF}(t) = \int_0^t e^{-k_D (t - s)} k_D C_P(s)\,ds$, the convolution of $C_P$
@@ -132,12 +128,12 @@ assumed. Then:
 Source: M. K. Erdal, T. E. Kippin, J. P. Hespanha and K. W. Plaxco, *Methods of estimating plasma
 pharmacokinetics from minimally invasive, high temporal resolution measurements of interstitial
 fluid drug concentrations*, Clin. Transl. Sci. 18 (2025), e70248: Eq. (1) and Theorem 1 (item 4),
-proved in its Supporting Information through the variation-of-constants formula (S14) (item 1)
-and an exchange of the order of integration (S15). Item 2 follows from item 1, and item 3 from
-integrating Eq. (1) from $0$ to $T$. -/
+proved in its Supporting Information through the variation-of-constants formula (S14), with its
+upper limit read as $t$ (item 1), and an exchange of the order of integration (S15). Item 2
+follows from item 1, and item 3 from integrating Eq. (1) from $0$ to $T$. -/
 theorem isf_auc_eq_plasma_auc (hkD : 0 < kD) (hCP : ∀ t, 0 ≤ t → 0 ≤ CP t)
-    (hAUC : IntegrableOn CP (Ioi 0)) (hcont : ContinuousWithinAt CISF (Ici 0) 0)
-    (h0 : CISF 0 = 0) (hode : ∀ t, 0 < t → HasDerivAt CISF (kD * (CP t - CISF t)) t) :
+    (hAUC : IntegrableOn CP (Ioi 0)) (hcont : ContinuousOn CISF (Ici 0)) (h0 : CISF 0 = 0)
+    (hS : S.Countable) (hode : ∀ t, 0 < t → t ∉ S → HasDerivAt CISF (kD * (CP t - CISF t)) t) :
     (∀ t, 0 ≤ t → CISF t = effectConc kD 0 CP t) ∧
     (∀ t, 0 ≤ t → 0 ≤ CISF t) ∧
     (∀ T, 0 ≤ T → ∫ t in 0..T, CISF t = (∫ t in 0..T, CP t) - CISF T / kD) ∧
@@ -146,7 +142,7 @@ theorem isf_auc_eq_plasma_auc (hkD : 0 < kD) (hCP : ∀ t, 0 ≤ t → 0 ≤ CP 
   have hCPi : ∀ T, 0 ≤ T → IntervalIntegrable CP volume 0 T := fun T hT =>
     (intervalIntegrable_iff_integrableOn_Ioc_of_le hT).mpr (hAUC.mono_set Ioc_subset_Ioi_self)
   have hconv : ∀ t, 0 ≤ t → CISF t = effectConc kD 0 CP t := fun t ht =>
-    eq_effectConc_of_ode hCPi hcont h0 hode ht
+    eq_effectConc_of_ode hCPi hcont h0 hS hode ht
   -- The kernel `kD * exp (-kD * τ)` is integrable on `(0, ∞)` with integral `1`.
   have hg : IntegrableOn (fun τ : ℝ => kD * exp (-kD * τ)) (Ioi 0) :=
     (exp_neg_integrableOn_Ioi 0 hkD).const_mul kD
@@ -169,7 +165,7 @@ theorem isf_auc_eq_plasma_auc (hkD : 0 < kD) (hCP : ∀ t, 0 ≤ t → 0 ≤ CP 
     rw [posConvolution, integrable_indicator_iff measurableSet_Ioi] at h
     exact h.congr_fun heq.symm measurableSet_Ioi
   refine ⟨hconv, fun t ht => (hconv t ht).symm ▸ effectConc_nonneg hkD le_rfl ht
-    (fun s hs => hCP s hs.1), fun T hT => integral_eq_sub_of_ode hkD hCPi hcont h0 hode hT,
+    (fun s hs => hCP s hs.1), fun T hT => integral_eq_sub_of_ode hkD hCPi hcont h0 hS hode hT,
     hint, ?_⟩
   rw [setIntegral_congr_fun measurableSet_Ioi heq,
     integral_posConvolution hAUC hg (ContinuousLinearMap.mul ℝ ℝ),
