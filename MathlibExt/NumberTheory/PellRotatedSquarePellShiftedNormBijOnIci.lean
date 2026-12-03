@@ -13,7 +13,6 @@ public import MathlibExt.NumberTheory.PellShiftedIntercepts
 public import MathlibExt.NumberTheory.PellShiftedQuadrants
 public import Mathlib.Data.Set.Card
 import Mathlib.Analysis.SpecialFunctions.Pow.Continuity
-import Mathlib.Data.Fintype.Sum
 import Mathlib.Topology.Order.IntermediateValue
 
 /-!
@@ -23,8 +22,9 @@ The shifted Pell norm is strictly increasing beyond its last crossing of the bou
 that closed ray bijectively onto the closed ray starting at the bound.
 
 For a fundamental Pell solution, the unshifted square contains no solutions below radius one.
-At radius `lam ≥ 1`, if `u(t) + v(t) = lam` with `t ≥ 0`, strict monotonicity cuts off the
-signed powers at `⌊t⌋₊`. The zeroth power gives two pairs and each later power gives four.
+At radius `lam ≥ 1`, if `u(t) + v(t) = lam` with `t ≥ 0`, the inverse-floor formula identifies
+`⌊t⌋₊` as the cutoff for signed powers. The zeroth power gives two pairs and each later power gives
+four.
 
 ## References
 
@@ -212,69 +212,6 @@ private theorem signed_abs (k : ℤ) (hk : k = 1 ∨ k = -1) (x y : ℝ) :
     congr 1
     ring
 
--- At exponent zero the sign of the second coordinate is redundant. Enumerate that
--- exponent separately so that the resulting parametrization is injective.
-private theorem ncard_signed_pell_powers {D : ℤ} {a : Pell.Solution₁ D}
-    (ha : Pell.IsFundamental a) (m : ℕ) :
-    {p : ℤ × ℤ | ∃ n : ℕ, n ≤ m ∧ ∃ i j : ℤ, (i = 1 ∨ i = -1) ∧ (j = 1 ∨ j = -1) ∧
-      p = (i * (a ^ n).x, j * (a ^ n).y)}.ncard = 2 + 4 * m := by
-  let sign (b : Bool) : ℤ := if b then 1 else -1
-  have sign_inj : Function.Injective sign := by
-    intro b c h
-    cases b <;> cases c <;> simp_all [sign]
-  have abs_sign (b : Bool) : |sign b| = 1 := by cases b <;> simp [sign]
-  have sign_cases (b : Bool) : sign b = 1 ∨ sign b = -1 := by cases b <;> simp [sign]
-  have sign_surj (s : ℤ) (hs : s = 1 ∨ s = -1) : ∃ b, sign b = s := by
-    rcases hs with rfl | rfl
-    · exact ⟨true, rfl⟩
-    · exact ⟨false, rfl⟩
-  let point : Bool ⊕ (Fin m × Bool × Bool) → ℤ × ℤ
-    | .inl i => (sign i, 0)
-    | .inr (n, i, j) => (sign i * (a ^ (n.val + 1)).x, sign j * (a ^ (n.val + 1)).y)
-  have hy (n : Fin m) : 0 < (a ^ (n.val + 1)).y :=
-    Pell.Solution₁.y_pow_succ_pos ha.x_pos ha.2.1 n.val
-  have hy_abs (n : Fin m) (j : Bool) :
-      |sign j * (a ^ (n.val + 1)).y| = (a ^ (n.val + 1)).y := by
-    rw [abs_mul, abs_sign, one_mul, abs_of_pos (hy n)]
-  have inj : Function.Injective point := by
-    rintro (i | ⟨n, i, j⟩) (i' | ⟨n', i', j'⟩) h
-    · exact congrArg Sum.inl (sign_inj (congrArg Prod.fst h))
-    · have h' : 0 = |sign j' * (a ^ (n'.val + 1)).y| := by
-        simpa only [point, abs_zero] using congrArg (fun p : ℤ × ℤ => |p.2|) h
-      rw [hy_abs] at h'
-      exact (hy n').ne' h'.symm |>.elim
-    · have h' : |sign j * (a ^ (n.val + 1)).y| = 0 := by
-        simpa only [point, abs_zero] using congrArg (fun p : ℤ × ℤ => |p.2|) h
-      rw [hy_abs] at h'
-      exact (hy n).ne' h' |>.elim
-    · have habs := congrArg (fun p : ℤ × ℤ => |p.2|) h
-      simp only [point, hy_abs] at habs
-      have hn : (↑(n.val + 1) : ℤ) = ↑(n'.val + 1) :=
-        ha.y_strictMono.injective (by simpa only [zpow_natCast] using habs)
-      have hn' : n = n' := Fin.ext (by exact Nat.succ.inj (Int.natCast_inj.mp hn))
-      subst n'
-      have hi := sign_inj (mul_right_cancel₀ (Pell.Solution₁.x_pow_pos ha.x_pos _).ne'
-        (congrArg Prod.fst h))
-      have hj := sign_inj (mul_right_cancel₀ (hy n).ne' (congrArg Prod.snd h))
-      subst i' j'
-      rfl
-  have hpoint : Set.range point =
-      {p : ℤ × ℤ | ∃ n : ℕ, n ≤ m ∧ ∃ i j : ℤ, (i = 1 ∨ i = -1) ∧ (j = 1 ∨ j = -1) ∧
-        p = (i * (a ^ n).x, j * (a ^ n).y)} := by
-    ext p
-    constructor
-    · rintro ⟨i | ⟨n, i, j⟩, rfl⟩
-      · exact ⟨0, Nat.zero_le _, sign i, 1, sign_cases i, Or.inl rfl, by simp [point]⟩
-      · exact ⟨n.val + 1, n.isLt, sign i, sign j, sign_cases i, sign_cases j, rfl⟩
-    · rintro ⟨n, hn, i, j, hi, hj, rfl⟩
-      obtain ⟨bi, rfl⟩ := sign_surj i hi
-      obtain ⟨bj, rfl⟩ := sign_surj j hj
-      cases n with
-      | zero => exact ⟨.inl bi, by simp [point]⟩
-      | succ n => exact ⟨.inr (⟨n, hn⟩, bi, bj), rfl⟩
-  rw [← hpoint, Set.ncard_range_of_injective inj, Nat.card_eq_fintype_card]
-  simp [Fintype.card_sum, Fintype.card_prod, Fintype.card_bool, mul_comm]
-
 @[expose] public section
 
 /-- **The shifted Pell norm function is increasing past its last crossing of the bound.** Let $D$
@@ -362,49 +299,15 @@ public theorem pell_solutions_in_rotated_square {D : ℤ} {a : Pell.Solution₁ 
         p = (i * (a ^ n).x, j * (a ^ n).y)} ∧
       Q.ncard = 2 + 4 * ⌊t⌋₊ := by
   intro Q
-  refine ⟨fun hlam => ?_, fun t _ ht hsum => ?_⟩
-  · refine Set.eq_empty_iff_forall_notMem.mpr ?_
-    intro p hp
-    obtain ⟨hpell, hbound⟩ := hp
-    have hx : p.1 ≠ 0 := (Pell.Solution₁.mk p.1 p.2 hpell).x_ne_zero ha.d_pos.le
-    have hmin : (1 : ℤ) ≤ |p.1| + |p.2| := by
-      have := abs_pos.mpr hx
-      have := abs_nonneg p.2
-      omega
-    have hmin' : (1 : ℝ) ≤ ((|p.1| + |p.2| : ℤ) : ℝ) := by exact_mod_cast hmin
-    exact (hmin'.trans hbound).not_gt hlam
-  · obtain ⟨_, _, hU, hV, _⟩ := pell_coordinates ha
-    have hmono : StrictMonoOn (fun z => pellU D a.x a.y z + pellV D a.x a.y z) (Set.Ici 0) :=
-      hU.add_strictMono hV
-    have hcut (n : ℕ) (i j : ℤ) (hi : i = 1 ∨ i = -1) (hj : j = 1 ∨ j = -1) :
-        ((|i * (a ^ n).x| + |j * (a ^ n).y| : ℤ) : ℝ) ≤ lam ↔ (n : ℝ) ≤ t := by
-      have hx := Pell.Solution₁.x_pow_pos ha.x_pos n
-      have hy : 0 ≤ (a ^ n).y := by
-        cases n with
-        | zero => simp
-        | succ n => exact (Pell.Solution₁.y_pow_succ_pos ha.x_pos ha.2.1 n).le
-      have hi' : |i| = 1 := by rcases hi with rfl | rfl <;> simp
-      have hj' : |j| = 1 := by rcases hj with rfl | rfl <;> simp
-      obtain ⟨hUn, hVn⟩ := pellU_pellV_natCast ha n
-      rw [abs_mul, abs_mul, hi', hj', one_mul, one_mul, abs_of_pos hx, abs_of_nonneg hy,
-        Int.cast_add, ← hUn, ← hVn, ← hsum]
-      exact hmono.le_iff_le (by exact Nat.cast_nonneg n) ht
-    have hQ : Q = {p | ∃ n : ℕ, (n : ℝ) ≤ t ∧ ∃ i j : ℤ, (i = 1 ∨ i = -1) ∧
-        (j = 1 ∨ j = -1) ∧ p = (i * (a ^ n).x, j * (a ^ n).y)} := by
-      ext p
-      constructor
-      · rintro ⟨hpell, hbound⟩
-        obtain ⟨n, i, j, hi, hj, hix, hjy⟩ :=
-          (pell_solutions_eq_signed_powers ha p.1 p.2).mp hpell
-        refine ⟨n, (hcut n i j hi hj).mp ?_, i, j, hi, hj, Prod.ext hix hjy⟩
-        simpa only [← hix, ← hjy] using hbound
-      · rintro ⟨n, hn, i, j, hi, hj, rfl⟩
-        exact ⟨(pell_solutions_eq_signed_powers ha _ _).mpr ⟨n, i, j, hi, hj, rfl, rfl⟩,
-          (hcut n i j hi hj).mpr hn⟩
-    refine ⟨hQ, ?_⟩
-    rw [hQ]
-    simp_rw [← Nat.le_floor_iff ht]
-    exact ncard_signed_pell_powers ha ⌊t⌋₊
+  have hexplicit := pell_solutions_in_rotated_square_explicit ha lam
+  refine ⟨hexplicit.1, fun t hlam ht hsum => ?_⟩
+  obtain ⟨hset, hcard⟩ := hexplicit.2 hlam
+  rw [← pell_inverse_floor ha hlam ht hsum] at hset hcard
+  have hcut (n : ℕ) : (n : ℤ) ≤ ⌊t⌋ ↔ (n : ℝ) ≤ t := by
+    simpa only [Int.cast_natCast] using (Int.le_floor (z := (n : ℤ)) (a := t))
+  simp_rw [hcut] at hset
+  refine ⟨hset, Int.ofNat_inj.mp ?_⟩
+  rwa [Nat.cast_add, Nat.cast_mul, Int.natCast_floor_eq_floor ht]
 
 end
 
