@@ -16,10 +16,10 @@ public import MathlibExt.LinearAlgebra.TensorPower.LeadingUnit
 public import MathlibExt.LinearAlgebra.PiTensorProduct.FinSnocNaturality
 
 /-!
-# Group restriction, tensor products and power coherence
+# Monoid restriction, tensor products and power coherence
 
-Let k be a commutative ring and G,H groups in universe u.
-Group restriction is a strong monoidal functor:
+Let k be a commutative ring and G,H monoids in independent universes.
+Monoid restriction is a strong monoidal functor:
 Res(A)⊗Res(B)≅Res(A⊗B), with identity coefficient carrier map,
 and its unit isomorphism is the identity on k.
 
@@ -45,15 +45,16 @@ open CategoryTheory MonoidalCategory
 
 namespace Rep
 
-universe u
+universe u v w x y
 
-variable {k G H : Type u} [CommRing k] [Group G] [Group H]
+variable {k : Type u} {G : Type v} {H : Type w}
+  [CommRing k] [Monoid G] [Monoid H]
 
 /-- The actual categorical leading-unit power is canonically the native tensor power.
 
 For `n + 1` coefficient factors, remove the categorical leading unit and retain their
 ordered native `Fin (n + 1)` tensor family. -/
-noncomputable def tensorPowObjPositiveCarrierEquiv (A : Rep k G) :
+noncomputable def tensorPowObjPositiveCarrierEquiv (A : Rep.{u} k G) :
     ∀ n : ℕ, (TensorPower.tensorPowObj A (n + 1)).V ≃ₗ[k] TensorPower k (n + 1) A.V
   | 0 => (TensorPower.leadingUnitEquiv (R := k) A.V).symm
   | n + 1 => TensorProduct.congr
@@ -62,7 +63,7 @@ noncomputable def tensorPowObjPositiveCarrierEquiv (A : Rep k G) :
 
 @[simp]
 theorem tensorPowObjPositiveCarrierEquiv_zero_tmul
-    (A : Rep k G) (r : k) (a : A) :
+    (A : Rep.{u} k G) (r : k) (a : A) :
     tensorPowObjPositiveCarrierEquiv A 0 (r ⊗ₜ[k] a) =
       PiTensorProduct.tprod k (fun _ : Fin 1 => r • a) := by
   change (PiTensorProduct.subsingletonEquiv (R := k) (s := fun _ : Fin 1 => A.V) 0).symm
@@ -72,7 +73,7 @@ theorem tensorPowObjPositiveCarrierEquiv_zero_tmul
 
 @[simp]
 theorem tensorPowObjPositiveCarrierEquiv_succ_tmul
-    (A : Rep k G) (n : ℕ)
+    (A : Rep.{u} k G) (n : ℕ)
     (x : (TensorPower.tensorPowObj A (n + 1)).V) (a : A) :
     tensorPowObjPositiveCarrierEquiv A (n + 1) (x ⊗ₜ[k] a) =
       (PiTensorProduct.finSnocEquiv k (n + 1) (fun _ : Fin (n + 2) => A.V)).symm
@@ -82,35 +83,28 @@ theorem tensorPowObjPositiveCarrierEquiv_succ_tmul
         (LinearEquiv.refl k A.V) (x ⊗ₜ[k] a)) = _
   rw [TensorProduct.congr_tmul, LinearEquiv.refl_apply]
 
-/-- Let k be a commutative ring and G,H groups in universe u. Let f:H→G and Res=Res_f.
-For a G-representation A, write L_n(A)=T_(n+1)(A) for the left-associated positive tensor power
-with leading unit k, and R_n(A) for the right-associated power with
-R₀(A)=A and R_(n+1)(A)=A⊗R_n(A).
-For representations A,B, the tensor restriction isomorphism
-Res(A)⊗Res(B)≅Res(A⊗B) is the identity on the underlying
-tensor module and retains its factor order. -/
-noncomputable def resTensorIso (f : H →* G) (A B : Rep k G) :
+/-- For a commutative ring `k`, monoids `G,H` in independent universes, and a monoid
+homomorphism `f : H →* G`, restriction identifies `Res(A) ⊗ Res(B)` with `Res(A ⊗ B)`.
+The forward and inverse maps are the identity on the underlying tensor module. -/
+noncomputable def resTensorIso (f : H →* G) (A B : Rep.{u} k G) :
     Rep.res f A ⊗ Rep.res f B ≅ Rep.res f (A ⊗ B) :=
   eqToIso (by rfl)
 
 @[simp]
-theorem resTensorIso_hom_tmul (f : H →* G) (A B : Rep k G)
+theorem resTensorIso_hom_tmul (f : H →* G) (A B : Rep.{u} k G)
     (a : A) (b : B) :
     (resTensorIso f A B).hom (a ⊗ₜ[k] b) = a ⊗ₜ[k] b :=
   rfl
 
 @[simp]
-theorem resTensorIso_inv_tmul (f : H →* G) (A B : Rep k G)
+theorem resTensorIso_inv_tmul (f : H →* G) (A B : Rep.{u} k G)
     (a : A) (b : B) :
     (resTensorIso f A B).inv (a ⊗ₜ[k] b) = a ⊗ₜ[k] b :=
   rfl
 
-/-- Let k be a commutative ring and G,H groups in universe u. Let f:H→G and Res=Res_f.
-For a G-representation A, write L_n(A)=T_(n+1)(A) for the left-associated positive tensor power
-with leading unit k, and R_n(A) for the right-associated power with
-R₀(A)=A and R_(n+1)(A)=A⊗R_n(A).
-The tensor restriction isomorphisms and identity-on-k unit
-isomorphism give the coherent strong monoidal data of Res. -/
+/-- For a commutative ring `k` and monoids in independent universes, restriction along
+`f : H →* G` has coherent unit and tensor isomorphisms. Both are identities on the
+underlying coefficient modules. -/
 noncomputable def resFunctorCoreMonoidal (f : H →* G) :
     (resFunctor (k := k) f).CoreMonoidal where
   εIso := Iso.refl _
@@ -153,17 +147,14 @@ noncomputable def resFunctorCoreMonoidal (f : H →* G) :
     | tmul x r => rfl
     | add x y hx hy => simp only [map_add, hx, hy]
 
-/-- Let k be a commutative ring and G,H groups in universe u. Let f:H→G and Res=Res_f.
-For a G-representation A, write L_n(A)=T_(n+1)(A) for the left-associated positive tensor power
-with leading unit k, and R_n(A) for the right-associated power with
-R₀(A)=A and R_(n+1)(A)=A⊗R_n(A).
-Res carries the strong monoidal structure determined by its
-tensor and unit isomorphisms on representations. -/
+/-- Restriction of representations along a monoid homomorphism is strong monoidal, with
+identity coefficient maps for its tensor and unit isomorphisms. The monoids may lie in
+independent universes. -/
 noncomputable instance resFunctorMonoidal (f : H →* G) :
     (resFunctor (k := k) f).Monoidal :=
   (resFunctorCoreMonoidal f).toMonoidal
 
-/-- Let k be a commutative ring and G,H groups in universe u. Let f:H→G and Res=Res_f.
+/-- Let k be a commutative ring and G,H monoids in independent universes. Let f:H→G and Res=Res_f.
 For a G-representation A, write L_n(A)=T_(n+1)(A) for the left-associated positive tensor power
 with leading unit k, and R_n(A) for the right-associated power with
 R₀(A)=A and R_(n+1)(A)=A⊗R_n(A).
@@ -172,38 +163,28 @@ to each A factor. At n=0 the one-factor unitors identify M₀ with φ;
 the successor tensors M_n with φ after the inverse tensor restriction
 isomorphism. -/
 noncomputable def resTensorPowMapSucc
-    {A : Rep k G} {B : Rep k H}
-    (f : H →* G) (phi : Rep.res f A ⟶ B) :
-    ∀ n : ℕ,
-      Rep.res f (TensorPower.tensorPowObj A (n + 1)) ⟶
-        TensorPower.tensorPowObj B (n + 1)
-  | 0 =>
-      (resFunctor f).map (TensorPower.tensorPowObjOneIso A).hom ≫
-        phi ≫ (TensorPower.tensorPowObjOneIso B).inv
-  | n + 1 =>
-      (resTensorIso f (TensorPower.tensorPowObj A (n + 1)) A).inv ≫
-        (resTensorPowMapSucc f phi n ⊗ₘ phi)
+    {A : Rep.{u} k G} {B : Rep.{u} k H}
+    (f : H →* G) (phi : Rep.res f A ⟶ B) (n : ℕ) :
+    Rep.res f (TensorPower.tensorPowObj A (n + 1)) ⟶
+      TensorPower.tensorPowObj B (n + 1) :=
+  (TensorPower.mapTensorPowObjIso (resFunctor f) A (n + 1)).hom ≫
+    TensorPower.tensorPowMap phi (n + 1)
 
-/-- Let k be a commutative ring and G,H groups in universe u. Let f:H→G and Res=Res_f.
+/-- Let k be a commutative ring and G,H monoids in independent universes. Let f:H→G and Res=Res_f.
 For a G-representation A, write L_n(A)=T_(n+1)(A) for the left-associated positive tensor power
 with leading unit k, and R_n(A) for the right-associated power with
 R₀(A)=A and R_(n+1)(A)=A⊗R_n(A).
-For e:Res(A)≅B, the recursive tensor-power maps give
-E_n:Res(L_n(A))≅L_n(B), beginning with e under the one-factor unitors. -/
+For e:Res(A)≅B, compose the canonical strong monoidal power comparison with T_(n+1)(e)
+to obtain E_n:Res(L_n(A))≅L_n(B). At n=0 this is e under the one-factor unitors. -/
 noncomputable def resTensorPowIsoSucc
-    {A : Rep k G} {B : Rep k H}
-    (f : H →* G) (e : Rep.res f A ≅ B) :
-    ∀ n : ℕ,
-      Rep.res f (TensorPower.tensorPowObj A (n + 1)) ≅
-        TensorPower.tensorPowObj B (n + 1)
-  | 0 =>
-      (resFunctor f).mapIso (TensorPower.tensorPowObjOneIso A) ≪≫
-        e ≪≫ (TensorPower.tensorPowObjOneIso B).symm
-  | n + 1 =>
-      (resTensorIso f (TensorPower.tensorPowObj A (n + 1)) A).symm ≪≫
-        tensorIso (resTensorPowIsoSucc f e n) e
+    {A : Rep.{u} k G} {B : Rep.{u} k H}
+    (f : H →* G) (e : Rep.res f A ≅ B) (n : ℕ) :
+    Rep.res f (TensorPower.tensorPowObj A (n + 1)) ≅
+      TensorPower.tensorPowObj B (n + 1) :=
+  TensorPower.mapTensorPowObjIso (resFunctor f) A (n + 1) ≪≫
+    (TensorPower.tensorPowFunctor (n + 1)).mapIso e
 
-/-- Let k be a commutative ring and G,H groups in universe u. Let f:H→G and Res=Res_f.
+/-- Let k be a commutative ring and G,H monoids in independent universes. Let f:H→G and Res=Res_f.
 For a G-representation A, write L_n(A)=T_(n+1)(A) for the left-associated positive tensor power
 with leading unit k, and R_n(A) for the right-associated power with
 R₀(A)=A and R_(n+1)(A)=A⊗R_n(A).
@@ -213,16 +194,13 @@ The restricted head–tail isomorphism is
 Res(L_(n+1)(A))≅Res(A)⊗Res(L_n(A)),
 obtained from Res(h_A,n) and the inverse tensor restriction comparison. -/
 noncomputable def resTensorPowHeadTailIso
-    (f : H →* G) (A : Rep k G) (n : ℕ) :
+    (f : H →* G) (A : Rep.{u} k G) (n : ℕ) :
     Rep.res f (TensorPower.tensorPowObj A (n + 2)) ≅
-      Rep.res f A ⊗
-        Rep.res f (TensorPower.tensorPowObj A (n + 1)) :=
-  resTensorPowIsoSucc f (Iso.refl (Rep.res f A)) (n + 1) ≪≫
-    TensorPower.tensorPowObjHeadTailIso (Rep.res f A) n ≪≫
-    tensorIso (Iso.refl (Rep.res f A))
-      (resTensorPowIsoSucc f (Iso.refl (Rep.res f A)) n).symm
+      Rep.res f A ⊗ Rep.res f (TensorPower.tensorPowObj A (n + 1)) :=
+  (resFunctor f).mapIso (TensorPower.tensorPowObjHeadTailIso A n) ≪≫
+    (resTensorIso f A (TensorPower.tensorPowObj A (n + 1))).symm
 
-/-- Let k be a commutative ring and G,H groups in universe u. Let f:H→G and Res=Res_f.
+/-- Let k be a commutative ring and G,H monoids in independent universes. Let f:H→G and Res=Res_f.
 For a G-representation A, write L_n(A)=T_(n+1)(A) for the left-associated positive tensor power
 with leading unit k, and R_n(A) for the right-associated power with
 R₀(A)=A and R_(n+1)(A)=A⊗R_n(A).
@@ -231,77 +209,38 @@ comparison, and h_A,n:L_(n+1)(A)≅A⊗L_n(A) the head–tail split.
 For the restricted head–tail map Ω_n, the square is
 Ω_n∘σ_(n+1)⁻¹=(id⊗σ_n⁻¹)∘h_Res(A),n. -/
 theorem resTensorPowIsoSucc_inv_comp_resTensorPowHeadTailIso_hom
-    (f : H →* G) (A : Rep k G) (n : ℕ) :
+    (f : H →* G) (A : Rep.{u} k G) (n : ℕ) :
     (resTensorPowIsoSucc f (Iso.refl (Rep.res f A)) (n + 1)).inv ≫
         (resTensorPowHeadTailIso f A n).hom =
       (TensorPower.tensorPowObjHeadTailIso (Rep.res f A) n).hom ≫
         (𝟙 (Rep.res f A) ⊗ₘ
           (resTensorPowIsoSucc f
             (Iso.refl (Rep.res f A)) n).inv) := by
-  let e := resTensorPowIsoSucc f (Iso.refl (Rep.res f A)) (n + 1)
-  let t := TensorPower.tensorPowObjHeadTailIso (Rep.res f A) n
-  let d := resTensorPowIsoSucc f (Iso.refl (Rep.res f A)) n
-  change e.inv ≫ ((e.hom ≫ t.hom) ≫ (𝟙 _ ⊗ₘ d.inv)) =
-    t.hom ≫ (𝟙 _ ⊗ₘ d.inv)
-  simp only [Category.assoc, Iso.inv_hom_id_assoc]
+  dsimp only [resTensorPowIsoSucc, TensorPower.tensorPowFunctor,
+    Functor.mapIso, Iso.trans, Iso.refl]
+  simp only [TensorPower.tensorPowMap_id, Category.id_comp]
+  have hdelta :
+      (Functor.Monoidal.μIso (resFunctor f) A (TensorPower.tensorPowObj A (n + 1))).inv =
+        (resTensorIso f A (TensorPower.tensorPowObj A (n + 1))).inv := rfl
+  have h := TensorPower.mapTensorPowObjIso_hom_headTail (resFunctor f) A n
+  have hs := congrArg
+    (fun q => (TensorPower.mapTensorPowObjIso (resFunctor f) A (n + 2)).inv ≫
+      q ≫ (𝟙 (Rep.res f A) ⊗ₘ
+        (TensorPower.mapTensorPowObjIso (resFunctor f) A (n + 1)).inv)) h
+  simp only [Category.assoc, Iso.inv_hom_id_assoc, id_tensorHom,
+    whiskerLeft_hom_inv, Category.comp_id] at hs
+  simpa only [resTensorPowHeadTailIso, Iso.trans_hom, Functor.mapIso_hom, Iso.symm_hom,
+    hdelta, Category.assoc, id_tensorHom] using hs.symm
 
 @[simp]
 theorem resTensorPowIsoSucc_hom
-    {A : Rep k G} {B : Rep k H}
+    {A : Rep.{u} k G} {B : Rep.{u} k H}
     (f : H →* G) (e : Rep.res f A ≅ B) (n : ℕ) :
     (resTensorPowIsoSucc f e n).hom =
-      resTensorPowMapSucc f e.hom n := by
-  induction n with
-  | zero => rfl
-  | succ n ih =>
-      change (resTensorIso f (TensorPower.tensorPowObj A (n + 1)) A).inv ≫
-          ((resTensorPowIsoSucc f e n).hom ⊗ₘ e.hom) =
-        (resTensorIso f (TensorPower.tensorPowObj A (n + 1)) A).inv ≫
-          (resTensorPowMapSucc f e.hom n ⊗ₘ e.hom)
-      rw [ih]
+      resTensorPowMapSucc f e.hom n :=
+  rfl
 
-set_option backward.isDefEq.respectTransparency.types false in
-/-- Let k be a commutative ring and G,H groups in universe u. Let f:H→G and Res=Res_f.
-For a G-representation A, write L_n(A)=T_(n+1)(A) for the left-associated positive tensor power
-with leading unit k, and R_n(A) for the right-associated power with
-R₀(A)=A and R_(n+1)(A)=A⊗R_n(A).
-Let σ_n:Res(L_n(A))≅L_n(Res(A)) be the canonical restriction
-comparison, and h_A,n:L_(n+1)(A)≅A⊗L_n(A) the head–tail split.
-The recursive σ_n is the canonical tensor-power comparison of
-the strong monoidal restriction functor, for every n∈ℕ. -/
-theorem resTensorPowIsoSucc_refl_eq_mapTensorPowObjIso
-    (f : H →* G) (A : Rep k G) :
-    ∀ n : ℕ,
-      resTensorPowIsoSucc f (Iso.refl (Rep.res f A)) n =
-        TensorPower.mapTensorPowObjIso (resFunctor f) A (n + 1)
-  | 0 => by
-      apply Iso.ext
-      change (resFunctor f).map (TensorPower.tensorPowObjOneIso A).hom ≫
-          (TensorPower.tensorPowObjOneIso (Rep.res f A)).inv =
-        (TensorPower.mapTensorPowObjIso (resFunctor f) A 1).hom
-      rw [← TensorPower.mapTensorPowObjIso_hom_comp_tensorPowObjOneIso
-        (resFunctor f) A]
-      simp
-  | n + 1 => by
-      apply Iso.ext
-      change (resTensorIso f
-          (TensorPower.tensorPowObj A (n + 1)) A).inv ≫
-          ((resTensorPowIsoSucc f (Iso.refl (Rep.res f A)) n).hom ⊗ₘ
-            𝟙 (Rep.res f A)) =
-        (TensorPower.mapTensorPowObjIso
-          (resFunctor f) A ((n + 1) + 1)).hom
-      rw [TensorPower.mapTensorPowObjIso_succ]
-      change (resTensorIso f
-          (TensorPower.tensorPowObj A (n + 1)) A).inv ≫
-          ((resTensorPowIsoSucc f (Iso.refl (Rep.res f A)) n).hom ⊗ₘ
-            𝟙 (Rep.res f A)) =
-        (resTensorIso f
-          (TensorPower.tensorPowObj A (n + 1)) A).inv ≫
-          ((TensorPower.mapTensorPowObjIso
-            (resFunctor f) A (n + 1)).hom ⊗ₘ 𝟙 (Rep.res f A))
-      rw [resTensorPowIsoSucc_refl_eq_mapTensorPowObjIso f A n]
-
-/-- Let k be a commutative ring and G,H groups in universe u. Let f:H→G and Res=Res_f.
+/-- Let k be a commutative ring and G,H monoids in independent universes. Let f:H→G and Res=Res_f.
 For a G-representation A, write L_n(A)=T_(n+1)(A) for the left-associated positive tensor power
 with leading unit k, and R_n(A) for the right-associated power with
 R₀(A)=A and R_(n+1)(A)=A⊗R_n(A).
@@ -309,7 +248,7 @@ For e:Res(A)≅B, restriction of the right-associated power is
 isomorphic to R_n(B). The comparison starts with e at n=0 and
 recursively tensors e with the previous right-power comparison. -/
 noncomputable def resTensorPowRightSuccIso
-    {A : Rep k G} {B : Rep k H}
+    {A : Rep.{u} k G} {B : Rep.{u} k H}
     (f : H →* G) (e : Rep.res f A ≅ B) :
     ∀ n : ℕ,
       Rep.res f (TensorPower.tensorPowObjRightSucc A n) ≅
@@ -322,14 +261,14 @@ noncomputable def resTensorPowRightSuccIso
 
 @[simp]
 theorem resTensorPowRightSuccIso_zero
-    {A : Rep k G} {B : Rep k H}
+    {A : Rep.{u} k G} {B : Rep.{u} k H}
     (f : H →* G) (e : Rep.res f A ≅ B) :
     resTensorPowRightSuccIso f e 0 = e :=
   rfl
 
 @[simp]
 theorem resTensorPowRightSuccIso_succ
-    {A : Rep k G} {B : Rep k H}
+    {A : Rep.{u} k G} {B : Rep.{u} k H}
     (f : H →* G) (e : Rep.res f A ≅ B) (n : ℕ) :
     resTensorPowRightSuccIso f e (n + 1) =
       (resTensorIso f A
@@ -339,24 +278,33 @@ theorem resTensorPowRightSuccIso_succ
 
 @[simp]
 theorem resTensorPowMapSucc_zero
-    {A : Rep k G} {B : Rep k H}
+    {A : Rep.{u} k G} {B : Rep.{u} k H}
     (f : H →* G) (phi : Rep.res f A ⟶ B) :
     resTensorPowMapSucc f phi 0 =
       (resFunctor f).map (TensorPower.tensorPowObjOneIso A).hom ≫
-        phi ≫ (TensorPower.tensorPowObjOneIso B).inv :=
-  rfl
+        phi ≫ (TensorPower.tensorPowObjOneIso B).inv := by
+  apply (cancel_mono (TensorPower.tensorPowObjOneIso B).hom).1
+  simp only [resTensorPowMapSucc, Category.assoc, Iso.inv_hom_id, Category.comp_id]
+  rw [TensorPower.tensorPowObjOneIso_hom_naturality, ← Category.assoc,
+    TensorPower.mapTensorPowObjIso_hom_comp_tensorPowObjOneIso]
 
 @[simp]
 theorem resTensorPowMapSucc_succ
-    {A : Rep k G} {B : Rep k H}
+    {A : Rep.{u} k G} {B : Rep.{u} k H}
     (f : H →* G) (phi : Rep.res f A ⟶ B) (n : ℕ) :
     resTensorPowMapSucc f phi (n + 1) =
       (resTensorIso f (TensorPower.tensorPowObj A (n + 1)) A).inv ≫
-        (resTensorPowMapSucc f phi n ⊗ₘ phi) :=
-  rfl
+        (resTensorPowMapSucc f phi n ⊗ₘ phi) := by
+  let s := TensorPower.mapTensorPowObjIso (resFunctor f) A (n + 1)
+  let q := TensorPower.tensorPowMap phi (n + 1)
+  change ((resTensorIso f (TensorPower.tensorPowObj A (n + 1)) A).inv ≫
+      (s.hom ⊗ₘ 𝟙 (Rep.res f A))) ≫ (q ⊗ₘ phi) =
+    (resTensorIso f (TensorPower.tensorPowObj A (n + 1)) A).inv ≫
+      ((s.hom ≫ q) ⊗ₘ phi)
+  rw [Category.assoc, tensorHom_comp_tensorHom, Category.id_comp]
 
 set_option backward.isDefEq.respectTransparency false in
-/-- Let k be a commutative ring and G,H groups in universe u. Let f:H→G and Res=Res_f.
+/-- Let k be a commutative ring and G,H monoids in independent universes. Let f:H→G and Res=Res_f.
 For a G-representation A, write L_n(A)=T_(n+1)(A) for the left-associated positive tensor power
 with leading unit k, and R_n(A) for the right-associated power with
 R₀(A)=A and R_(n+1)(A)=A⊗R_n(A).
@@ -364,7 +312,7 @@ For φ:Res(A)→B and one-factor unitors η_A:L₀(A)≅A,
 η_B:L₀(B)≅B, the base map satisfies
 M₀∘Res(η_A⁻¹)=η_B⁻¹∘φ. -/
 theorem tensorPowObjOneIso_inv_comp_resTensorPowMapSucc_zero
-    {A : Rep k G} {B : Rep k H}
+    {A : Rep.{u} k G} {B : Rep.{u} k H}
     (f : H →* G) (phi : Rep.res f A ⟶ B) :
     (resFunctor f).map (TensorPower.tensorPowObjOneIso A).inv ≫
         resTensorPowMapSucc f phi 0 =
@@ -388,7 +336,7 @@ theorem tensorPowObjOneIso_inv_comp_resTensorPowMapSucc_zero
     ((resFunctor f).map (TensorPower.tensorPowObjOneIso A).hom), hcancel,
     Category.id_comp]
 
-/-- Let k be a commutative ring and G,H groups in universe u. Let f:H→G and Res=Res_f.
+/-- Let k be a commutative ring and G,H monoids in independent universes. Let f:H→G and Res=Res_f.
 For a G-representation A, write L_n(A)=T_(n+1)(A) for the left-associated positive tensor power
 with leading unit k, and R_n(A) for the right-associated power with
 R₀(A)=A and R_(n+1)(A)=A⊗R_n(A).
@@ -397,7 +345,7 @@ comparison, and h_A,n:L_(n+1)(A)≅A⊗L_n(A) the head–tail split.
 For the one-factor unitor η, the canonical inverse power map obeys
 σ₀⁻¹∘η_Res(A)⁻¹=Res(η_A⁻¹). -/
 theorem tensorPowObjOneIso_inv_comp_resTensorPowIsoSucc_zero_inv
-    (f : H →* G) (A : Rep k G) :
+    (f : H →* G) (A : Rep.{u} k G) :
     (TensorPower.tensorPowObjOneIso (Rep.res f A)).inv ≫
         (resTensorPowIsoSucc f (Iso.refl (Rep.res f A)) 0).inv =
       (resFunctor f).map (TensorPower.tensorPowObjOneIso A).inv := by
@@ -409,7 +357,7 @@ theorem tensorPowObjOneIso_inv_comp_resTensorPowIsoSucc_zero_inv
     f (𝟙 (Rep.res f A))
   simpa only [Category.id_comp, Iso.refl_hom] using h.symm
 
-/-- Let k be a commutative ring and G,H groups in universe u. Let f:H→G and Res=Res_f.
+/-- Let k be a commutative ring and G,H monoids in independent universes. Let f:H→G and Res=Res_f.
 For a G-representation A, write L_n(A)=T_(n+1)(A) for the left-associated positive tensor power
 with leading unit k, and R_n(A) for the right-associated power with
 R₀(A)=A and R_(n+1)(A)=A⊗R_n(A).
@@ -417,21 +365,17 @@ For e:Res(A)≅B, the inverse base power map E₀⁻¹ followed by
 Res(η_A) equals e⁻¹ followed by η_B:
 Res(η_A)∘E₀⁻¹=e⁻¹∘η_B. -/
 theorem resTensorPowIsoSucc_zero_inv_comp_tensorPowObjOneIso_hom
-    {A : Rep k G} {B : Rep k H}
+    {A : Rep.{u} k G} {B : Rep.{u} k H}
     (f : H →* G) (e : Rep.res f A ≅ B) :
     (resTensorPowIsoSucc f e 0).inv ≫
         (resFunctor f).map (TensorPower.tensorPowObjOneIso A).hom =
       (TensorPower.tensorPowObjOneIso B).hom ≫ e.inv := by
-  unfold resTensorPowIsoSucc
-  change (TensorPower.tensorPowObjOneIso B).hom ≫ e.inv ≫
-      (resFunctor f).map (TensorPower.tensorPowObjOneIso A).inv ≫
-        (resFunctor f).map (TensorPower.tensorPowObjOneIso A).hom =
-    (TensorPower.tensorPowObjOneIso B).hom ≫ e.inv
-  rw [← (resFunctor f).map_comp]
-  rw [Iso.inv_hom_id, (resFunctor f).map_id]
-  simp
+  apply (cancel_epi (resTensorPowIsoSucc f e 0).hom).1
+  rw [← Category.assoc, Iso.hom_inv_id, Category.id_comp]
+  rw [resTensorPowIsoSucc_hom, resTensorPowMapSucc_zero]
+  simp only [Category.assoc, Iso.inv_hom_id_assoc, Iso.hom_inv_id, Category.comp_id]
 
-/-- Let k be a commutative ring and G,H groups in universe u. Let f:H→G and Res=Res_f.
+/-- Let k be a commutative ring and G,H monoids in independent universes. Let f:H→G and Res=Res_f.
 For a G-representation A, write L_n(A)=T_(n+1)(A) for the left-associated positive tensor power
 with leading unit k, and R_n(A) for the right-associated power with
 R₀(A)=A and R_(n+1)(A)=A⊗R_n(A).
@@ -441,7 +385,7 @@ At n=0, the left-to-right reassociation on Res(A), inverse
 right-power restriction, and inverse restricted reassociation compose
 to σ₀⁻¹. The right-associated power is just A at this index. -/
 theorem resTensorPow_reassociation_coherence_zero
-    (f : H →* G) (A : Rep k G) :
+    (f : H →* G) (A : Rep.{u} k G) :
     (TensorPower.tensorPowObjRightSuccIso (Rep.res f A) 0).hom ≫
         (resTensorPowRightSuccIso f
           (Iso.refl (Rep.res f A)) 0).inv ≫
@@ -466,118 +410,7 @@ theorem resTensorPow_reassociation_coherence_zero
 
 set_option backward.isDefEq.respectTransparency.types false in
 set_option backward.isDefEq.respectTransparency false in
-/-- Let k be a commutative ring and G,H groups in universe u. Let f:H→G and Res=Res_f.
-For a G-representation A, write L_n(A)=T_(n+1)(A) for the left-associated positive tensor power
-with leading unit k, and R_n(A) for the right-associated power with
-R₀(A)=A and R_(n+1)(A)=A⊗R_n(A).
-Let σ_n:Res(L_n(A))≅L_n(Res(A)) be the canonical restriction
-comparison, and h_A,n:L_(n+1)(A)≅A⊗L_n(A) the head–tail split.
-The inverse σ_(n+1)⁻¹ is recovered by head–tail splitting,
-id⊗σ_n⁻¹, the tensor restriction isomorphism, and inverse Res(h_A,n).
-This is the inverse head–tail coherence equation. -/
-theorem resTensorPow_headTail_coherence
-    (f : H →* G) (A : Rep k G) (n : ℕ) :
-    (TensorPower.tensorPowObjHeadTailIso (Rep.res f A) n).hom ≫
-        (𝟙 (Rep.res f A) ⊗ₘ
-          (resTensorPowIsoSucc f
-            (Iso.refl (Rep.res f A)) n).inv) ≫
-        (resTensorIso f A
-          (TensorPower.tensorPowObj A (n + 1))).hom ≫
-        (resFunctor f).map
-          (TensorPower.tensorPowObjHeadTailIso A n).inv =
-      (resTensorPowIsoSucc f
-        (Iso.refl (Rep.res f A)) (n + 1)).inv := by
-  let eTotal := resTensorPowIsoSucc f
-    (Iso.refl (Rep.res f A)) (n + 1)
-  let eTail := resTensorPowIsoSucc f
-    (Iso.refl (Rep.res f A)) n
-  have hforward : eTotal.hom ≫
-      (TensorPower.tensorPowObjHeadTailIso (Rep.res f A) n).hom =
-    (resFunctor f).map
-        (TensorPower.tensorPowObjHeadTailIso A n).hom ≫
-      (resTensorIso f A
-        (TensorPower.tensorPowObj A (n + 1))).inv ≫
-      (𝟙 (Rep.res f A) ⊗ₘ eTail.hom) := by
-    dsimp only [eTotal, eTail]
-    rw [resTensorPowIsoSucc_refl_eq_mapTensorPowObjIso,
-      resTensorPowIsoSucc_refl_eq_mapTensorPowObjIso]
-    exact TensorPower.mapTensorPowObjIso_hom_headTail
-      (resFunctor f) A n
-  apply (cancel_epi eTotal.hom).1
-  let tail :=
-    (𝟙 (Rep.res f A) ⊗ₘ eTail.inv) ≫
-    (resTensorIso f A
-      (TensorPower.tensorPowObj A (n + 1))).hom ≫
-    (resFunctor f).map
-      (TensorPower.tensorPowObjHeadTailIso A n).inv
-  have hforwardTail := congrArg (fun q => q ≫ tail) hforward
-  simp only [tail, Category.assoc] at hforwardTail
-  change eTotal.hom ≫
-      (TensorPower.tensorPowObjHeadTailIso (Rep.res f A) n).hom ≫
-      tail = eTotal.hom ≫ eTotal.inv
-  rw [hforwardTail]
-  simp only [TensorPower.tensorPowObj_succ, tensor_V, tensor_ρ,
-    id_tensorHom, whiskerLeft_hom_inv_assoc,
-    Iso.inv_hom_id_assoc, Iso.hom_inv_id]
-  rw [← (resFunctor f).map_comp, Iso.hom_inv_id,
-    (resFunctor f).map_id]
-
-set_option backward.isDefEq.respectTransparency.types false in
-set_option backward.isDefEq.respectTransparency false in
-/-- Let k be a commutative ring and G,H groups in universe u. Let f:H→G and Res=Res_f.
-For a G-representation A, write L_n(A)=T_(n+1)(A) for the left-associated positive tensor power
-with leading unit k, and R_n(A) for the right-associated power with
-R₀(A)=A and R_(n+1)(A)=A⊗R_n(A).
-Let σ_n:Res(L_n(A))≅L_n(Res(A)) be the canonical restriction
-comparison, and h_A,n:L_(n+1)(A)≅A⊗L_n(A) the head–tail split.
-The forward comparison obeys
-σ_(n+1)∘Res(h_A,n)⁻¹ =
-h_Res(A),n⁻¹∘(id⊗σ_n)∘μ_f⁻¹,
-where μ_f is the tensor restriction isomorphism. -/
-theorem resTensorPow_headTail_inv_coherence
-    (f : H →* G) (A : Rep k G) (n : ℕ) :
-    (resFunctor f).map
-          (TensorPower.tensorPowObjHeadTailIso A n).inv ≫
-        (resTensorPowIsoSucc f
-          (Iso.refl (Rep.res f A)) (n + 1)).hom =
-      (resTensorIso f A
-          (TensorPower.tensorPowObj A (n + 1))).inv ≫
-        (𝟙 (Rep.res f A) ⊗ₘ
-          (resTensorPowIsoSucc f
-            (Iso.refl (Rep.res f A)) n).hom) ≫
-        (TensorPower.tensorPowObjHeadTailIso
-          (Rep.res f A) n).inv := by
-  let eTotal := resTensorPowIsoSucc f
-    (Iso.refl (Rep.res f A)) (n + 1)
-  let eTail := resTensorPowIsoSucc f
-    (Iso.refl (Rep.res f A)) n
-  let hA := TensorPower.tensorPowObjHeadTailIso A n
-  let hR := TensorPower.tensorPowObjHeadTailIso (Rep.res f A) n
-  let t := resTensorIso f A
-    (TensorPower.tensorPowObj A (n + 1))
-  have hforward : eTotal.hom ≫ hR.hom =
-      (resFunctor f).map hA.hom ≫ t.inv ≫
-        (𝟙 (Rep.res f A) ⊗ₘ eTail.hom) := by
-    dsimp only [eTotal, eTail, hA, hR, t]
-    rw [resTensorPowIsoSucc_refl_eq_mapTensorPowObjIso,
-      resTensorPowIsoSucc_refl_eq_mapTensorPowObjIso]
-    exact TensorPower.mapTensorPowObjIso_hom_headTail
-      (resFunctor f) A n
-  have hpost := congrArg (fun q => q ≫ hR.inv) hforward
-  simp only [Category.assoc, Iso.hom_inv_id, Category.comp_id] at hpost
-  calc
-    (resFunctor f).map hA.inv ≫ eTotal.hom =
-        (resFunctor f).map hA.inv ≫
-          ((resFunctor f).map hA.hom ≫ t.inv ≫
-            (𝟙 (Rep.res f A) ⊗ₘ eTail.hom) ≫ hR.inv) := by
-      rw [hpost]
-    _ = t.inv ≫ (𝟙 (Rep.res f A) ⊗ₘ eTail.hom) ≫ hR.inv := by
-      rw [← Category.assoc, ← (resFunctor f).map_comp,
-        Iso.inv_hom_id, (resFunctor f).map_id, Category.id_comp]
-
-set_option backward.isDefEq.respectTransparency.types false in
-set_option backward.isDefEq.respectTransparency false in
-/-- Let k be a commutative ring and G,H groups in universe u. Let f:H→G and Res=Res_f.
+/-- Let k be a commutative ring and G,H monoids in independent universes. Let f:H→G and Res=Res_f.
 For a G-representation A, write L_n(A)=T_(n+1)(A) for the left-associated positive tensor power
 with leading unit k, and R_n(A) for the right-associated power with
 R₀(A)=A and R_(n+1)(A)=A⊗R_n(A).
@@ -587,8 +420,8 @@ For u:k_triv→A, let u_H be u restricted to H through the unit
 isomorphism of Res. The power comparisons satisfy
 σ_(n+1)∘Res(prepend_u)=prepend_(u_H)∘σ_n. -/
 theorem resTensorPow_prepend_coherence
-    (f : H →* G) (A : Rep k G)
-    (u : 𝟙_ (Rep k G) ⟶ A) (n : ℕ) :
+    (f : H →* G) (A : Rep.{u} k G)
+    (u : 𝟙_ (Rep.{u} k G) ⟶ A) (n : ℕ) :
     (resFunctor f).map (TensorPower.tensorPowPrependMap u n) ≫
         (resTensorPowIsoSucc f
           (Iso.refl (Rep.res f A)) (n + 1)).hom =
@@ -597,17 +430,36 @@ theorem resTensorPow_prepend_coherence
         TensorPower.tensorPowPrependMap
           ((resFunctorCoreMonoidal f).εIso.hom ≫
             (resFunctor f).map u) n := by
+  have hsplit :
+      (resFunctor f).map (TensorPower.tensorPowObjHeadTailIso A n).inv ≫
+          (resTensorPowIsoSucc f (Iso.refl (Rep.res f A)) (n + 1)).hom =
+        (resTensorIso f A (TensorPower.tensorPowObj A (n + 1))).inv ≫
+          (𝟙 (Rep.res f A) ⊗ₘ
+            (resTensorPowIsoSucc f (Iso.refl (Rep.res f A)) n).hom) ≫
+          (TensorPower.tensorPowObjHeadTailIso (Rep.res f A) n).inv := by
+    have hdelta :
+        (Functor.Monoidal.μIso (resFunctor f) A (TensorPower.tensorPowObj A (n + 1))).inv =
+          (resTensorIso f A (TensorPower.tensorPowObj A (n + 1))).inv := rfl
+    dsimp only [resTensorPowIsoSucc, TensorPower.tensorPowFunctor,
+      Functor.mapIso, Iso.trans, Iso.refl]
+    simp only [TensorPower.tensorPowMap_id, Category.comp_id]
+    apply (cancel_mono (TensorPower.tensorPowObjHeadTailIso (Rep.res f A) n).hom).1
+    simp only [Category.assoc, Iso.inv_hom_id, Category.comp_id]
+    rw [TensorPower.mapTensorPowObjIso_hom_headTail]
+    rw [hdelta]
+    rw [← Category.assoc, ← (resFunctor f).map_comp,
+      Iso.inv_hom_id, (resFunctor f).map_id, Category.id_comp]
   unfold TensorPower.tensorPowPrependMap
   rw [(resFunctor f).map_comp, (resFunctor f).map_comp]
   simp only [Category.assoc]
-  rw [resTensorPow_headTail_inv_coherence]
+  rw [hsplit]
   apply Rep.hom_ext
   apply Representation.IntertwiningMap.ext
   rfl
 
 set_option backward.isDefEq.respectTransparency.types false in
 set_option backward.isDefEq.respectTransparency false in
-/-- Let k be a commutative ring and G,H groups in universe u. Let f:H→G and Res=Res_f.
+/-- Let k be a commutative ring and G,H monoids in independent universes. Let f:H→G and Res=Res_f.
 For a G-representation A, write L_n(A)=T_(n+1)(A) for the left-associated positive tensor power
 with leading unit k, and R_n(A) for the right-associated power with
 R₀(A)=A and R_(n+1)(A)=A⊗R_n(A).
@@ -617,7 +469,7 @@ Let r_A,n:L_n(A)≅R_n(A) be reassociation and ρ_n the canonical
 right-power restriction comparison. Then
 σ_n⁻¹=Res(r_A,n)⁻¹∘ρ_n⁻¹∘r_Res(A),n for every n∈ℕ. -/
 theorem resTensorPow_reassociation_coherence
-    (f : H →* G) (A : Rep k G) :
+    (f : H →* G) (A : Rep.{u} k G) :
     ∀ n : ℕ,
       (TensorPower.tensorPowObjRightSuccIso (Rep.res f A) n).hom ≫
           (resTensorPowRightSuccIso f
@@ -703,17 +555,22 @@ theorem resTensorPow_reassociation_coherence
         rw [Category.assoc]
         exact hih
       rw [hihLeft]
-      exact resTensorPow_headTail_coherence f A n
+      have hsplit := congrArg
+        (fun q => q ≫ (resTensorPowHeadTailIso f A n).inv)
+        (resTensorPowIsoSucc_inv_comp_resTensorPowHeadTailIso_hom f A n)
+      simp only [Category.assoc, Iso.hom_inv_id, Category.comp_id] at hsplit
+      simpa only [resTensorPowHeadTailIso, Iso.trans_inv, Iso.symm_inv,
+        Functor.mapIso_inv, Category.assoc] using hsplit.symm
 
 
-/-- Let k be a commutative ring and G,H groups in universe u. Let f:H→G and Res=Res_f.
+/-- Let k be a commutative ring and G,H monoids in independent universes. Let f:H→G and Res=Res_f.
 For a G-representation A, write L_n(A)=T_(n+1)(A) for the left-associated positive tensor power
 with leading unit k, and R_n(A) for the right-associated power with
 R₀(A)=A and R_(n+1)(A)=A⊗R_n(A).
 For φ:Res(A)→B and x∈A, the base power map sends
 η_A⁻¹(x) to η_B⁻¹(φ(x)). -/
 theorem resTensorPowMapSucc_zero_oneIso_inv_apply
-    {A : Rep k G} {B : Rep k H}
+    {A : Rep.{u} k G} {B : Rep.{u} k H}
     (f : H →* G) (phi : Rep.res f A ⟶ B) (x : A) :
     (resTensorPowMapSucc f phi 0).hom
         ((TensorPower.tensorPowObjOneIso A).inv.hom x) =
@@ -722,14 +579,14 @@ theorem resTensorPowMapSucc_zero_oneIso_inv_apply
     (tensorPowObjOneIso_inv_comp_resTensorPowMapSucc_zero f phi) x
 
 set_option backward.isDefEq.respectTransparency false in
-/-- Let k be a commutative ring and G,H groups in universe u. Let f:H→G and Res=Res_f.
+/-- Let k be a commutative ring and G,H monoids in independent universes. Let f:H→G and Res=Res_f.
 For a G-representation A, write L_n(A)=T_(n+1)(A) for the left-associated positive tensor power
 with leading unit k, and R_n(A) for the right-associated power with
 R₀(A)=A and R_(n+1)(A)=A⊗R_n(A).
 For r∈k and a∈A, the base power map from Res(k⊗A) to k⊗B
 has value r⊗a↦r⊗φ(a). -/
 theorem resTensorPowMapSucc_zero_tmul
-    {A : Rep k G} {B : Rep k H}
+    {A : Rep.{u} k G} {B : Rep.{u} k H}
     (f : H →* G) (phi : Rep.res f A ⟶ B)
     (r : k) (a : A) :
     (resTensorPowMapSucc f phi 0).hom (r ⊗ₜ[k] a) =
@@ -745,22 +602,25 @@ theorem resTensorPowMapSucc_zero_tmul
       r (1 : k) (phi.hom a))
 
 set_option backward.isDefEq.respectTransparency false in
-/-- Let k be a commutative ring and G,H groups in universe u. Let f:H→G and Res=Res_f.
+/-- Let k be a commutative ring and G,H monoids in independent universes. Let f:H→G and Res=Res_f.
 For a G-representation A, write L_n(A)=T_(n+1)(A) for the left-associated positive tensor power
 with leading unit k, and R_n(A) for the right-associated power with
 R₀(A)=A and R_(n+1)(A)=A⊗R_n(A).
 For φ:Res(A)→B and x∈Res(L_n(A)), the successor map has value
 M_(n+1)(x⊗a)=M_n(x)⊗φ(a). -/
 theorem resTensorPowMapSucc_succ_tmul
-    {A : Rep k G} {B : Rep k H}
+    {A : Rep.{u} k G} {B : Rep.{u} k H}
     (f : H →* G) (phi : Rep.res f A ⟶ B) (n : ℕ)
     (x : Rep.res f (TensorPower.tensorPowObj A (n + 1))) (a : A) :
     (resTensorPowMapSucc f phi (n + 1)).hom (x ⊗ₜ[k] a) =
       (resTensorPowMapSucc f phi n).hom x ⊗ₜ[k] phi.hom a := by
-  rfl
+  exact (congrArg
+    (fun q : Rep.res f (TensorPower.tensorPowObj A (n + 2)) ⟶
+      TensorPower.tensorPowObj B (n + 2) => q.hom (x ⊗ₜ[k] a))
+    (resTensorPowMapSucc_succ f phi n)).trans (by rfl)
 
 set_option backward.isDefEq.respectTransparency false in
-/-- Let k be a commutative ring and G,H groups in universe u. Let f:H→G and Res=Res_f.
+/-- Let k be a commutative ring and G,H monoids in independent universes. Let f:H→G and Res=Res_f.
 For a G-representation A, write L_n(A)=T_(n+1)(A) for the left-associated positive tensor power
 with leading unit k, and R_n(A) for the right-associated power with
 R₀(A)=A and R_(n+1)(A)=A⊗R_n(A).
@@ -768,7 +628,7 @@ Under the representation/module positive-power carrier
 equivalences, M_n equals the ordinary positive tensor-power map
 of the underlying k-linear coefficient map φ. -/
 theorem tensorPowObjPositiveCarrierEquiv_resTensorPowMapSucc
-    {A : Rep k G} {B : Rep k H}
+    {A : Rep.{u} k G} {B : Rep.{u} k H}
     (f : H →* G) (phi : Rep.res f A ⟶ B) :
     ∀ (n : ℕ)
       (x : Rep.res f (TensorPower.tensorPowObj A (n + 1))),
@@ -822,7 +682,7 @@ theorem tensorPowObjPositiveCarrierEquiv_resTensorPowMapSucc
 set_option backward.isDefEq.respectTransparency false in
 /-- For a commutative ring k and G-representation A, the positive
 power map induced by id_G and id_A is id_(L_n(A)) in every n. -/
-theorem resTensorPowMapSucc_id (A : Rep k G) (n : ℕ) :
+theorem resTensorPowMapSucc_id (A : Rep.{u} k G) (n : ℕ) :
     resTensorPowMapSucc (MonoidHom.id G) (𝟙 A) n =
       𝟙 (TensorPower.tensorPowObj A (n + 1)) := by
   induction n with
@@ -856,10 +716,10 @@ theorem resTensorPowMapSucc_id (A : Rep k G) (n : ℕ) :
 
 set_option backward.isDefEq.respectTransparency false in
 /-- For a commutative ring k, G-representations A,B and φ:A→B,
-the power map with group map id_G equals the ordinary categorical
+the power map with monoid map id_G equals the ordinary categorical
 tensor-power map T_(n+1)(φ). -/
 theorem resTensorPowMapSucc_id_eq_tensorPowMap
-    {A B : Rep k G} (phi : A ⟶ B) :
+    {A B : Rep.{u} k G} (phi : A ⟶ B) :
     ∀ n : ℕ,
       resTensorPowMapSucc (MonoidHom.id G) phi n =
         TensorPower.tensorPowMap phi (n + 1)
@@ -895,13 +755,13 @@ theorem resTensorPowMapSucc_id_eq_tensorPowMap
       | add x y hx hy => simp only [map_add, hx, hy]
 
 set_option backward.isDefEq.respectTransparency false in
-/-- Let k be a commutative ring and G,H,K groups in universe u. For f:H→G, g:K→H,
+/-- Let k be a commutative ring and G,H,K monoids in independent universes. For f:H→G, g:K→H,
 φ:Res_f(A)→B and ψ:Res_g(B)→C,
 M_(f∘g)(ψ∘Res_g(φ))=
 M_g(ψ)∘Res_g(M_f(φ)) in every positive power index n. -/
 theorem resTensorPowMapSucc_comp
-    {K : Type u} [Group K]
-    {A : Rep k G} {B : Rep k H} {C : Rep k K}
+    {K : Type x} [Monoid K]
+    {A : Rep.{u} k G} {B : Rep.{u} k H} {C : Rep.{u} k K}
     (f : H →* G) (g : K →* H)
     (phi : Rep.res f A ⟶ B) (psi : Rep.res g B ⟶ C)
     (n : ℕ) :
@@ -949,15 +809,15 @@ theorem resTensorPowMapSucc_comp
           rfl
       | add x y hx hy => simp only [map_add, hx, hy]
 
-/-- Let k be a commutative ring and G,H groups in universe u. Let f:H→G and Res=Res_f.
+/-- Let k be a commutative ring and G,H monoids in independent universes. Let f:H→G and Res=Res_f.
 For a G-representation A, write L_n(A)=T_(n+1)(A) for the left-associated positive tensor power
 with leading unit k, and R_n(A) for the right-associated power with
 R₀(A)=A and R_(n+1)(A)=A⊗R_n(A).
-For equal group homomorphisms f=g and coefficient maps φ,ψ
+For equal monoid homomorphisms f=g and coefficient maps φ,ψ
 with equal underlying k-linear maps, the induced positive power
 maps have equal underlying linear maps for every n. -/
 theorem resTensorPowMapSucc_congr
-    {A : Rep k G} {B : Rep k H}
+    {A : Rep.{u} k G} {B : Rep.{u} k H}
     {f g : H →* G} (hfg : f = g)
     {phi : Rep.res f A ⟶ B} {psi : Rep.res g A ⟶ B}
     (hphi : phi.hom.toLinearMap = psi.hom.toLinearMap)
@@ -972,13 +832,13 @@ theorem resTensorPowMapSucc_congr
   subst h
   rfl
 
-/-- Let k be a commutative ring and G,H,K groups in universe u, f:H→G, g:K→H,
+/-- Let k be a commutative ring and G,H,K monoids in independent universes, f:H→G, g:K→H,
 φ:Res_f(A)→B and ψ:Res_g(B)→C.
 If h=f∘g and the underlying coefficient map χ equals ψ∘φ,
 the underlying map M_h(χ) equals the composite power map from φ and ψ. -/
 theorem resTensorPowMapSucc_comp_congr
-    {K : Type u} [Group K]
-    {A : Rep k G} {B : Rep k H} {C : Rep k K}
+    {K : Type x} [Monoid K]
+    {A : Rep.{u} k G} {B : Rep.{u} k H} {C : Rep.{u} k K}
     (f : H →* G) (g : K →* H)
     (phi : Rep.res f A ⟶ B) (psi : Rep.res g B ⟶ C)
     {h : K →* G} {chi : Rep.res h A ⟶ C}
@@ -1001,12 +861,12 @@ theorem resTensorPowMapSucc_comp_congr
 
 /-- For a commutative ring k and two composable coefficient-map
 paths A→B→C and A→B′→C over possibly different intermediate
-groups, equality of their underlying k-linear composites implies
+monoids, equality of their underlying k-linear composites implies
 equality of the underlying composite positive tensor-power maps,
 for every n. The endpoint coefficients are the same. -/
 theorem resTensorPowMapSucc_composites_toLinearMap_eq
-    {H' K : Type u} [Group H'] [Group K]
-    {A : Rep k G} {B : Rep k H} {B' : Rep k H'} {C : Rep k K}
+    {H' : Type y} {K : Type x} [Monoid H'] [Monoid K]
+    {A : Rep.{u} k G} {B : Rep.{u} k H} {B' : Rep.{u} k H'} {C : Rep.{u} k K}
     (f : H →* G) (g : K →* H)
     (phi : Rep.res f A ⟶ B) (psi : Rep.res g B ⟶ C)
     (f' : H' →* G) (g' : K →* H')
@@ -1054,36 +914,9 @@ theorem resTensorPowMapSucc_composites_toLinearMap_eq
       (tensorPowObjPositiveCarrierEquiv_resTensorPowMapSucc
         g' psi' n _).symm
 
-set_option backward.isDefEq.respectTransparency false in
-/-- Let k be a commutative ring and G,H groups in universe u. Let f:H→G and Res=Res_f.
-For a G-representation A, write L_n(A)=T_(n+1)(A) for the left-associated positive tensor power
-with leading unit k, and R_n(A) for the right-associated power with
-R₀(A)=A and R_(n+1)(A)=A⊗R_n(A).
-Let σ_n:Res(L_n(A))≅L_n(Res(A)) be the canonical restriction
-comparison, and h_A,n:L_(n+1)(A)≅A⊗L_n(A) the head–tail split.
-For φ:Res(A)→B, its power map factors as
-M_n(φ)=T_(n+1)(φ)∘σ_n. -/
-theorem resTensorPowMapSucc_eq_refl_comp_tensorPowMap
-    {A : Rep k G} {B : Rep k H}
-    (f : H →* G) (phi : Rep.res f A ⟶ B) (n : ℕ) :
-    resTensorPowMapSucc f phi n =
-      resTensorPowMapSucc f (𝟙 (Rep.res f A)) n ≫
-        TensorPower.tensorPowMap phi (n + 1) := by
-  have hraw : resTensorPowMapSucc f phi n =
-      (resFunctor (MonoidHom.id H)).map
-          (resTensorPowMapSucc f (𝟙 (Rep.res f A)) n) ≫
-        resTensorPowMapSucc (MonoidHom.id H) phi n := by
-    apply Rep.hom_ext
-    apply Representation.IntertwiningMap.ext
-    exact resTensorPowMapSucc_comp_congr
-      f (MonoidHom.id H) (𝟙 (Rep.res f A)) phi
-        (by ext x; rfl) (by rfl) n
-  rw [hraw, resTensorPowMapSucc_id_eq_tensorPowMap]
-  rfl
-
 set_option backward.isDefEq.respectTransparency.types false in
 set_option backward.isDefEq.respectTransparency false in
-/-- Let k be a commutative ring and G,H groups in universe u. Let f:H→G and Res=Res_f.
+/-- Let k be a commutative ring and G,H monoids in independent universes. Let f:H→G and Res=Res_f.
 For a G-representation A, write L_n(A)=T_(n+1)(A) for the left-associated positive tensor power
 with leading unit k, and R_n(A) for the right-associated power with
 R₀(A)=A and R_(n+1)(A)=A⊗R_n(A).
@@ -1091,10 +924,10 @@ For φ:Res(A)→B, u:k_triv,G→A and v:k_triv,H→B with
 φ∘u_H=v after the unit restriction comparison, the square
 M_(n+1)(φ)∘Res(prepend_u)=prepend_v∘M_n(φ) commutes. -/
 theorem resTensorPowMapSucc_prepend_naturality
-    {A : Rep k G} {B : Rep k H}
+    {A : Rep.{u} k G} {B : Rep.{u} k H}
     (f : H →* G) (phi : Rep.res f A ⟶ B)
-    (u : 𝟙_ (Rep k G) ⟶ A)
-    (v : 𝟙_ (Rep k H) ⟶ B)
+    (u : 𝟙_ (Rep.{u} k G) ⟶ A)
+    (v : 𝟙_ (Rep.{u} k H) ⟶ B)
     (huv : ((resFunctorCoreMonoidal f).εIso.hom ≫
       (resFunctor f).map u) ≫ phi = v)
     (n : ℕ) :
@@ -1102,8 +935,8 @@ theorem resTensorPowMapSucc_prepend_naturality
         resTensorPowMapSucc f phi (n + 1) =
       resTensorPowMapSucc f phi n ≫
         TensorPower.tensorPowPrependMap v n := by
-  let cₙ := resTensorPowMapSucc f (𝟙 (Rep.res f A)) n
-  let cₙ₁ := resTensorPowMapSucc f (𝟙 (Rep.res f A)) (n + 1)
+  let cₙ := (TensorPower.mapTensorPowObjIso (resFunctor f) A (n + 1)).hom
+  let cₙ₁ := (TensorPower.mapTensorPowObjIso (resFunctor f) A (n + 2)).hom
   let u' := (resFunctorCoreMonoidal f).εIso.hom ≫
     (resFunctor f).map u
   let p := TensorPower.tensorPowPrependMap u' n
@@ -1112,17 +945,15 @@ theorem resTensorPowMapSucc_prepend_naturality
           resTensorPowMapSucc f phi (n + 1) =
       ((resFunctor f).map (TensorPower.tensorPowPrependMap u n) ≫ cₙ₁) ≫
         TensorPower.tensorPowMap phi (n + 2) := by
-          rw [resTensorPowMapSucc_eq_refl_comp_tensorPowMap]
-          simp only [Category.assoc]
-          convert rfl using 1
+          exact (Category.assoc _ _ _).symm
     _ = (cₙ ≫ p) ≫ TensorPower.tensorPowMap phi (n + 2) := by
       rw [show (resFunctor f).map
             (TensorPower.tensorPowPrependMap u n) ≫ cₙ₁ = cₙ ≫ p by
         dsimp only [cₙ, cₙ₁, p, u']
         have hc := resTensorPow_prepend_coherence f A u n
-        rw [resTensorPowIsoSucc_hom,
-          resTensorPowIsoSucc_hom] at hc
-        exact hc]
+        dsimp only [resTensorPowIsoSucc, TensorPower.tensorPowFunctor,
+          Functor.mapIso, Iso.trans, Iso.refl] at hc
+        simpa only [TensorPower.tensorPowMap_id, Category.comp_id] using hc]
     _ = cₙ ≫
         (p ≫ TensorPower.tensorPowMap phi (n + 2)) := by
           simp only [Category.assoc]
@@ -1136,10 +967,10 @@ theorem resTensorPowMapSucc_prepend_naturality
           simp only [Category.assoc]
     _ = resTensorPowMapSucc f phi n ≫
         TensorPower.tensorPowPrependMap v n := by
-          rw [← resTensorPowMapSucc_eq_refl_comp_tensorPowMap]
+          rfl
 
 set_option backward.isDefEq.respectTransparency false in
-/-- Let k be a commutative ring and G,H groups in universe u. Let f:H→G and Res=Res_f.
+/-- Let k be a commutative ring and G,H monoids in independent universes. Let f:H→G and Res=Res_f.
 For a G-representation A, write L_n(A)=T_(n+1)(A) for the left-associated positive tensor power
 with leading unit k, and R_n(A) for the right-associated power with
 R₀(A)=A and R_(n+1)(A)=A⊗R_n(A).
@@ -1148,58 +979,18 @@ comparison, and h_A,n:L_(n+1)(A)≅A⊗L_n(A) the head–tail split.
 For e:Res(A)≅B, the inverse power isomorphism factors as
 E_n⁻¹=σ_n⁻¹∘T_(n+1)(e⁻¹). -/
 theorem resTensorPowIsoSucc_inv
-    {A : Rep k G} {B : Rep k H}
+    {A : Rep.{u} k G} {B : Rep.{u} k H}
     (f : H →* G) (e : Rep.res f A ≅ B) (n : ℕ) :
     (resTensorPowIsoSucc f e n).inv =
       resTensorPowMapSucc (MonoidHom.id H) e.inv n ≫
         (resTensorPowIsoSucc f
           (Iso.refl (Rep.res f A)) n).inv := by
-  apply (cancel_epi (resTensorPowIsoSucc f e n).hom).mp
-  rw [← Category.assoc]
-  rw [resTensorPowIsoSucc_hom]
-  have hfirst :
-      (resFunctor (MonoidHom.id H)).map
-          (resTensorPowMapSucc f e.hom n) =
-        resTensorPowMapSucc f e.hom n := by
-    apply Rep.hom_ext
-    apply Representation.IntertwiningMap.ext
-    rfl
-  have hraw := resTensorPowMapSucc_comp
-    f (MonoidHom.id H) e.hom e.inv n
-  rw [hfirst] at hraw
-  have hgroup : f.comp (MonoidHom.id H) = f := by
-    ext h
-    rfl
-  have hcoeff :
-      ((resFunctor (MonoidHom.id H)).map e.hom ≫ e.inv).hom.toLinearMap =
-        (𝟙 (Rep.res f A) : Rep.res f A ⟶ Rep.res f A).hom.toLinearMap := by
-    apply LinearMap.ext
-    intro x
-    exact ConcreteCategory.congr_hom e.hom_inv_id x
-  have hnormalized : resTensorPowMapSucc
-        (f.comp (MonoidHom.id H))
-        ((resFunctor (MonoidHom.id H)).map e.hom ≫ e.inv) n =
-      resTensorPowMapSucc f (𝟙 (Rep.res f A)) n := by
-      apply Rep.hom_ext
-      apply Representation.IntertwiningMap.ext
-      exact resTensorPowMapSucc_congr hgroup hcoeff n
-  have htensorComp :
-      resTensorPowMapSucc f e.hom n ≫
-          resTensorPowMapSucc (MonoidHom.id H) e.inv n =
-        resTensorPowMapSucc f (𝟙 (Rep.res f A)) n :=
-    hraw.symm.trans hnormalized
-  rw [htensorComp]
-  have he : resTensorPowMapSucc f e.hom n =
-      (resTensorPowIsoSucc f e n).hom :=
-    (resTensorPowIsoSucc_hom f e n).symm
-  have hrefl : resTensorPowMapSucc f
-        (𝟙 (Rep.res f A)) n =
-      (resTensorPowIsoSucc f (Iso.refl (Rep.res f A)) n).hom :=
-    (resTensorPowIsoSucc_hom f (Iso.refl (Rep.res f A)) n).symm
-  rw [he, hrefl]
-  rw [Iso.hom_inv_id, Iso.hom_inv_id]
+  rw [resTensorPowMapSucc_id_eq_tensorPowMap]
+  dsimp only [resTensorPowIsoSucc, TensorPower.tensorPowFunctor,
+    Functor.mapIso, Iso.trans, Iso.refl]
+  simp only [TensorPower.tensorPowMap_id, Category.id_comp]
 
-/-- Let k be a commutative ring and G,H groups in universe u. Let f:H→G and Res=Res_f.
+/-- Let k be a commutative ring and G,H monoids in independent universes. Let f:H→G and Res=Res_f.
 For a G-representation A, write L_n(A)=T_(n+1)(A) for the left-associated positive tensor power
 with leading unit k, and R_n(A) for the right-associated power with
 R₀(A)=A and R_(n+1)(A)=A⊗R_n(A).
@@ -1208,7 +999,7 @@ comparison, and h_A,n:L_(n+1)(A)≅A⊗L_n(A) the head–tail split.
 For e:Res(A)≅B, inverse coefficient power comparison followed
 by σ_n is T_(n+1)(e⁻¹). -/
 theorem resTensorPowIsoSucc_inv_comp_refl_hom
-    {A : Rep k G} {B : Rep k H}
+    {A : Rep.{u} k G} {B : Rep.{u} k H}
     (f : H →* G) (e : Rep.res f A ≅ B) (n : ℕ) :
     (resTensorPowIsoSucc f e n).inv ≫
         (resTensorPowIsoSucc f
@@ -1217,13 +1008,13 @@ theorem resTensorPowIsoSucc_inv_comp_refl_hom
   rw [resTensorPowIsoSucc_inv]
   rw [Category.assoc, Iso.inv_hom_id, Category.comp_id]
 
-/-- For a commutative ring k and groups G,H,K in universe u, f:H→G, g:K→H,
+/-- For a commutative ring k and monoids G,H,K in independent universes, f:H→G, g:K→H,
 e:Res_f(A)≅B and ψ:Res_g(B)→C, the inverse restricted power
 of e cancels the e part of the composite coefficient power map.
 The remaining map is the positive power map induced by g and ψ. -/
-theorem resTensorPowIsoSucc_refl_inv_comp_resTensorPowMapSucc
-    {K : Type u} [Group K]
-    {A : Rep k G} {B : Rep k H} {C : Rep k K}
+theorem resTensorPowIsoSucc_inv_comp_resTensorPowMapSucc
+    {K : Type x} [Monoid K]
+    {A : Rep.{u} k G} {B : Rep.{u} k H} {C : Rep.{u} k K}
     (f : H →* G) (g : K →* H)
     (e : Rep.res f A ≅ B) (psi : Rep.res g B ⟶ C)
     (n : ℕ) :

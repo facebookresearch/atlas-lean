@@ -39,7 +39,8 @@ open MathlibExt.Analysis MathlibExt.Analysis.PDE.HeatKernel
 
 namespace ColeHopf
 
-/-- Bounded velocity yields at most exponential growth of its anchored heat profile. -/
+/-- For `ν > 0`, bounded velocity yields at most exponential growth of its anchored heat
+profile. -/
 theorem initialHeatProfile_hasExpGrowth {u₀ : ℝ → ℝ} (hb : ∃ M, ∀ x, |u₀ x| ≤ M)
     {ν : ℝ} (hν : 0 < ν) (x₀ : ℝ) : HasExpGrowth (initialHeatProfile ν u₀ x₀) := by
   obtain ⟨M, hM⟩ := hb
@@ -86,7 +87,8 @@ private theorem heatProfile_contDiffOn_growth {f : ℝ → ℝ} (hf : Continuous
   change ContDiffOn ℝ 3 (fun p : ℝ × ℝ => heatSolution f (ν * p.1) p.2) (Ioi 0 ×ˢ univ)
   exact (heatSolution_contDiffOn_scaled_of_exp_growth hf.aestronglyMeasurable hg hν).of_le (by simp)
 
-/-- Actual joint positive-time regularity for an exponentially growing positive profile. -/
+/-- Actual joint positive-time regularity for a continuous, exponentially growing positive profile
+`f` and `ν > 0`: the Cole–Hopf field `burgersFromHeat ν f` is `C²` on `(0, ∞) × ℝ`. -/
 theorem burgersFromHeat_contDiffOn_of_exp_growth {f : ℝ → ℝ} (hf : Continuous f)
     (hg : HasExpGrowth f) (hp : ∀ x, 0 < f x) {ν : ℝ} (hν : 0 < ν) :
     ContDiffOn ℝ 2 (Function.uncurry (burgersFromHeat ν f)) (Ioi 0 ×ˢ univ) :=
@@ -111,7 +113,9 @@ theorem burgersFromHeat_burgers_of_exp_growth {f : ℝ → ℝ} (hf : Continuous
     (fun s y => heatSolution f (ν * s) y) (heatProfile_contDiffOn_growth hf hg hν)
     t x ht (mem_univ x) (ne_of_gt (heatSolution_pos_of_exp_growth hf hg hp (ν * t) x)) hheat
 
-/-- Pointwise initial logarithmic-derivative recovery for exponential growth. -/
+/-- Pointwise initial logarithmic-derivative recovery for exponential growth: for a `C¹` profile
+`f` such that `f` and `f'` have exponential growth, `ν > 0` and `f x ≠ 0`, the Cole–Hopf field
+`burgersFromHeat ν f t x` tends to `-2 ν f'(x) / f(x)` as `t → 0⁺`. -/
 theorem burgersFromHeat_tendsto_zero_of_exp_growth {f : ℝ → ℝ} (hf : ContDiff ℝ 1 f)
     (hg : HasExpGrowth f) (hdg : HasExpGrowth (deriv f)) {ν : ℝ} (hν : 0 < ν)
     (x : ℝ) (hx : f x ≠ 0) :
@@ -120,7 +124,8 @@ theorem burgersFromHeat_tendsto_zero_of_exp_growth {f : ℝ → ℝ} (hf : ContD
     ((heatSolution_deriv_tendsto_zero_scaled_of_exp_growth hf hg hdg hν x).div
       (heatSolution_tendsto_zero_scaled_of_exp_growth hf.continuous hg hν x) hx)
 
-/-- Every bounded continuous initial velocity is recovered, without a primitive bound. -/
+/-- For `ν > 0`, every bounded continuous initial velocity is recovered, without a primitive
+bound. -/
 theorem burgersSolution_tendsto_zero_of_bounded {u₀ : ℝ → ℝ} (hu : Continuous u₀)
     (hb : ∃ M, ∀ x, |u₀ x| ≤ M) {ν : ℝ} (hν : 0 < ν) (x₀ x : ℝ) :
     Tendsto (fun t => burgersSolution ν u₀ x₀ t x) (𝓝[>] 0) (𝓝 (u₀ x)) := by
@@ -129,14 +134,16 @@ theorem burgersSolution_tendsto_zero_of_bounded {u₀ : ℝ → ℝ} (hu : Conti
     hν x (ne_of_gt (initialHeatProfile_pos ν u₀ x₀ x))
   simpa only [burgersSolution, initialHeatProfile_recovery hu hν.ne' x₀ x] using h
 
-/-- Every bounded continuous velocity yields a jointly `C²` positive-time solution. -/
+/-- For `ν > 0`, a bounded continuous velocity `u₀` and an anchor `x₀`, the explicit heat-kernel
+construction `burgersSolution ν u₀ x₀` is jointly `C²` on `(0, ∞) × ℝ`. -/
 theorem burgersSolution_contDiffOn_of_bounded {u₀ : ℝ → ℝ} (hu : Continuous u₀)
     (hb : ∃ M, ∀ x, |u₀ x| ≤ M) {ν : ℝ} (hν : 0 < ν) (x₀ : ℝ) :
     ContDiffOn ℝ 2 (Function.uncurry (burgersSolution ν u₀ x₀)) (Ioi 0 ×ˢ univ) :=
   burgersFromHeat_contDiffOn_of_exp_growth (initialHeatProfile_contDiff hu ν x₀).continuous
     (initialHeatProfile_hasExpGrowth hb hν x₀) (initialHeatProfile_pos ν u₀ x₀) hν
 
-/-- Every bounded continuous velocity yields a classical positive-time Burgers solution. -/
+/-- For `ν > 0`, every bounded continuous velocity yields a classical positive-time Burgers
+solution. -/
 theorem burgersSolution_burgers_of_bounded {u₀ : ℝ → ℝ} (hu : Continuous u₀)
     (hb : ∃ M, ∀ x, |u₀ x| ≤ M) {ν : ℝ} (hν : 0 < ν) (x₀ t x : ℝ) (ht : 0 < t) :
     deriv (fun s => burgersSolution ν u₀ x₀ s x) t +

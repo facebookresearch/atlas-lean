@@ -10,6 +10,8 @@
 - [Morozov's sign-adjusted Wilson quotient sum](wilson-quotient-zplus.md)
 - [A generalized Wilson criterion for primality](neg-one-pow-mul-factorial-mul-factorial.md)
 - [Second $p$-adic digit of the Hensel roots of $X^{p-1} + (p-1)!$](hensel-digit-mul-prime-mod-sq.md)
+- [Is Coprime int Cast of mem Icc](is-coprime-int-cast-of-mem-icc.md)
+- [Prod one add mul of square zero](prod-one-add-mul-of-square-zero.md)
 - [Faulhaber polynomial coefficients and Wilson's theorem modulo $p^2$](faulhaber-coeff-integral-and-wilson.md)
 - [Glaisher's congruence for $(p-1)!$ modulo $p^2$](wilson-mod-prime-sq-bernoulli.md)
 - [Wilson's theorem modulo $p^3$ through $p$-adic digits of Fermat quotients](wilson-mod-prime-cube-digits.md)
