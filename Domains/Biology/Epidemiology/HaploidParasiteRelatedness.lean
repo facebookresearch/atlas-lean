@@ -11,6 +11,7 @@ public import Mathlib.Algebra.BigOperators.Group.Finset.Defs
 public import Mathlib.Basic.Real.Basic
 public import Mathlib.Data.Fintype.Powerset
 public import Mathlib.Data.Fintype.Prod
+public import Mathlib.Probability.ProbabilityMassFunction.Basic
 import Mathlib.Algebra.BigOperators.Field
 import Mathlib.Algebra.BigOperators.Group.Finset.Basic
 import Mathlib.Data.Fintype.BigOperators
@@ -41,22 +42,29 @@ pedigree of the MalKinID study (Wong et al. 2025, Fig. 3a), with full or meiotic
 * `LocusModel`, `LocusModel.ibd`: a single-locus pedigree model and its IBD probabilities.
 * `LocusModel.cross`, `LocusModel.meiosis`, `LocusModel.founders`: building pedigrees.
 * `expectedIBDFraction`: the expected fraction of a genome of `L` loci that two parasites share
-  IBD, for equally likely genome-wide outcomes.
-* `pedigree`: the outcrossed pedigree of the source.
+  IBD, under a probability law `μ : PMF G` on finitely many genome-wide outcomes.
+* `Parasite`, `F1Siblings`, `pedigree`: the outcrossed pedigree of the source.
 
 ## Main results
 
-* `expected_ibd_relatedness`: if every locus is distributed as one `LocusModel` `M`, the
-  expected IBD fraction of the genome is `M.ibd`, whatever the dependence between loci. For
-  parents `x`, `z` with `M.ibd x z = 0` and progeny distinct from them and from each other, a
-  parent and its progeny by a cross or a meiosis have IBD probability `1/2`, the progeny of two
-  crosses `1/2` and two products of one meiosis `1/3`. If `w ≠ y` and `M.ibd w z = 0`, the
-  progeny `y` of `x` and `z` has IBD probability `M.ibd w x / 2` with `w`. In `pedigree`, the
+* `expected_ibd_relatedness`: for every number `L ≠ 0` of loci and every probability law on
+  finitely many genome-wide outcomes under which the outcome at each locus has the law of the
+  outcomes of one `LocusModel` `M`, the expected IBD fraction of the genome is `M.ibd`, whatever
+  the dependence between loci. For parents `x`, `z` with `M.ibd x z = 0` and progeny distinct
+  from them and from each other, a parent and its progeny by a cross or a meiosis have IBD
+  probability `1/2`, the progeny of two crosses `1/2` and two products of one meiosis `1/3`. If
+  `M.ibd w z = 0`, a progeny of `x` and `z` other than `w`, by a cross or as one of two distinct
+  products of a meiosis, has IBD probability `M.ibd w x / 2` with `w`. In `pedigree`, the
   founders share nothing IBD, and the source's relationships have IBD probabilities
   `1/2, 1/2, 1/3, 1/4, 1/4, 1/8, 1/8` and, for full or meiotic F1 siblings, `1/4, 1/8` or
   `1/6, 1/12`.
-* `LocusModel.ibd_cross`, `LocusModel.ibd_meiosis`: the IBD probabilities after a cross or a
-  meiosis, from those before it; `expectedIBDFraction_eq_ibd`: linearity over loci.
+
+## Supporting lemmas
+
+* `LocusModel.ibd_cross`, `LocusModel.ibd_meiosis` (for `y₁ ≠ y₂`): every IBD probability after
+  a cross or a meiosis, from those before it.
+* `expectedIBDFraction_eq_ibd`: linearity over loci, under the hypotheses of
+  `expected_ibd_relatedness`.
 
 ## References
 
@@ -70,7 +78,7 @@ pedigree of the MalKinID study (Wong et al. 2025, Fig. 3a), with full or meiotic
 
 open Finset
 
-namespace MathlibExt.Biology.Epidemiology.HaploidParasiteRelatedness
+namespace Domains.Biology.Epidemiology.HaploidParasiteRelatedness
 
 /-- **Single-locus model of a haploid parasite pedigree.** A finite nonempty type `Outcome` of
 meiosis outcomes, all equally likely, and for each outcome `ω` and parasite `i : ι` the founder
@@ -112,7 +120,7 @@ is inheritance from the same recent common ancestor. -/
 noncomputable def ibd [DecidableEq α] (M : LocusModel ι α) (i j : ι) : ℝ :=
   (#{ω | M.label ω i = M.label ω j} : ℝ) / Fintype.card M.Outcome
 
-/-- **Outcrossed progeny in a single-locus haploid pedigree model.** The model `M` extended by
+/-- **Progeny of a cross in a single-locus haploid pedigree model.** The model `M` extended by
 the parasite `y`, the one sampled product of an oocyst of the parents `x` and `z`: each outcome
 of `M` is paired with a fair coin, and `y` carries the copy that `x` carries under that outcome
 when the coin is `true` and the copy of `z` when it is `false`. Every other parasite keeps its
@@ -140,7 +148,12 @@ def meiosis [DecidableEq ι] (M : LocusModel ι α) (y₁ y₂ x z : ι) : Locus
     (Function.update (M.label p.1) y₁ (if 0 ∈ p.2.1 then M.label p.1 x else M.label p.1 z)) y₂
     (if 1 ∈ p.2.1 then M.label p.1 x else M.label p.1 z)
 
--- The founders of a pedigree: one outcome, and every parasite carries its own allele copy.
+/-- **Founders of a single-locus haploid pedigree model.** The model with one outcome, under
+which every parasite `i` carries its own allele copy, labelled `i`.
+
+Source: W. Wong et al., *MalKinID*, Genetics 229 (2025), iyae197, Fig. 3a: the parental strains
+are genetically unrelated to one another, and the parasites used for outcrossing are external
+and genetically unrelated. -/
 def founders (ι : Type) : LocusModel ι ι where
   Outcome := Unit
   label _ := id
@@ -380,35 +393,36 @@ section genome
 
 variable {ι α : Type} [DecidableEq α]
 
-/-- **Expected fraction of the genome two haploid parasites share IBD.** For equally likely
-genome-wide outcomes `g : G` and loci `Fin L`, where `lab g l i` is the founder whose allele
-copy the parasite `i` carries at locus `l`, the average over `g` of the fraction
-`#{l | lab g l i = lab g l j} / L` of loci at which `i` and `j` carry the same founder's copy
-(`0` when `L = 0`, and when `G` is empty).
+/-- **Expected fraction of the genome two haploid parasites share IBD.** For a probability law
+`μ` on finitely many genome-wide outcomes `g : G` and loci `Fin L`, where `lab g l i` is the
+founder whose allele copy the parasite `i` carries at locus `l`, the expectation under `μ` of the
+fraction `#{l | lab g l i = lab g l j} / L` of loci at which `i` and `j` carry the same founder's
+copy, `∑ g, (μ g).toReal * (#{l | lab g l i = lab g l j} / L)` (`0` when `L = 0`).
 
 Source: W. Wong et al., *MalKinID*, Genetics 229 (2025), iyae197, Introduction and Fig. 1a:
 genetic relatedness is the proportion of the genome that two parasites share IBD. -/
-noncomputable def expectedIBDFraction {G : Type} [Fintype G] {L : ℕ} (lab : G → Fin L → ι → α)
-    (i j : ι) : ℝ :=
-  (∑ g, (#{l | lab g l i = lab g l j} : ℝ) / L) / Fintype.card G
+noncomputable def expectedIBDFraction {G : Type} [Fintype G] (μ : PMF G) {L : ℕ}
+    (lab : G → Fin L → ι → α) (i j : ι) : ℝ :=
+  ∑ g, (μ g).toReal * ((#{l | lab g l i = lab g l j} : ℝ) / L)
 
--- Linearity over loci: if the outcome `f l g` at every locus `l` is distributed as the outcomes
--- of `M`, the expected IBD fraction is the single-locus IBD probability, whatever the
+-- Linearity over loci: if the outcome `f l g` at every locus `l` has, under `μ`, the law of the
+-- outcomes of `M`, the expected IBD fraction is the single-locus IBD probability, whatever the
 -- dependence between loci.
-theorem expectedIBDFraction_eq_ibd (M : LocusModel ι α) {G : Type} [Fintype G] {L : ℕ}
-    (hL : L ≠ 0) (f : Fin L → G → M.Outcome)
+theorem expectedIBDFraction_eq_ibd (M : LocusModel ι α) {G : Type} [Fintype G] (μ : PMF G)
+    {L : ℕ} (hL : L ≠ 0) (f : Fin L → G → M.Outcome)
     (hf : ∀ l (F : M.Outcome → ℝ),
-      (∑ g, F (f l g)) / Fintype.card G = (∑ ω, F ω) / Fintype.card M.Outcome)
-    (i j : ι) : expectedIBDFraction (fun g l => M.label (f l g)) i j = M.ibd i j := by
+      ∑ g, (μ g).toReal * F (f l g) = (∑ ω, F ω) / Fintype.card M.Outcome)
+    (i j : ι) : expectedIBDFraction μ (fun g l => M.label (f l g)) i j = M.ibd i j := by
   have hL' : (L : ℝ) ≠ 0 := by exact_mod_cast hL
-  have hsum : (∑ g, (#{l | M.label (f l g) i = M.label (f l g) j} : ℝ) / L) =
-      (∑ l, ∑ g, if M.label (f l g) i = M.label (f l g) j then (1 : ℝ) else 0) / L := by
+  have hsum : (∑ g, (μ g).toReal * ((#{l | M.label (f l g) i = M.label (f l g) j} : ℝ) / L)) =
+      (∑ l, ∑ g, (μ g).toReal *
+        (if M.label (f l g) i = M.label (f l g) j then (1 : ℝ) else 0)) / L := by
     rw [Finset.sum_comm, Finset.sum_div]
     refine Finset.sum_congr rfl fun g _ => ?_
-    rw [Finset.card_filter, Nat.cast_sum]
+    rw [← Finset.mul_sum, mul_div_assoc, Finset.card_filter, Nat.cast_sum]
     push_cast
     rfl
-  rw [expectedIBDFraction, hsum, div_right_comm, Finset.sum_div,
+  rw [expectedIBDFraction, hsum,
     Finset.sum_congr rfl fun l _ => hf l fun ω => if M.label ω i = M.label ω j then 1 else 0,
     ← LocusModel.ibd_eq_sum, Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul]
   field_simp
@@ -417,14 +431,23 @@ end genome
 
 section pedigree
 
--- The parasites of the source's pedigree: the unrelated parental strains `P1`, `P2`, `P3`, the
--- outcrossing mates `O21`, `O22`, `O31` from outside the pedigree, and the progeny `F11`,
--- `F12`, `A11`, `F21`, `F22`, `F31`.
+/-- **Parasites of the MalKinID outcrossed pedigree.** The parental strains `P1`, `P2`, `P3`, the
+outcrossing mates `O21`, `O22`, `O31` from outside the pedigree, and the progeny `F11`, `F12`,
+`A11`, `F21`, `F22`, `F31`.
+
+Source: W. Wong et al., *MalKinID*, Genetics 229 (2025), iyae197, Fig. 3a: the parasites `P1`,
+`P2`, `P3`, `F11`, `F12`, `F21`, `F22`, `F31`, `A11`, and unlabelled external parasites used
+for outcrossing. -/
 inductive Parasite
   | P1 | P2 | P3 | O21 | O22 | O31 | F11 | F12 | A11 | F21 | F22 | F31
   deriving DecidableEq
 
--- Whether the F1 progeny `F11`, `F12` are full siblings or meiotic siblings.
+/-- **F1 siblings of the MalKinID outcrossed pedigree.** Whether the F1 progeny `F11`, `F12` are
+full siblings, from two oocysts (`full`), or meiotic siblings, from one oocyst (`meiotic`).
+
+Source: W. Wong et al., *MalKinID*, Genetics 229 (2025), iyae197, Results and Fig. 3: the
+parental F1 strains `F11`, `F12` of the full avuncular and full cousin relationships are full
+siblings or meiotic siblings. -/
 inductive F1Siblings
   | full | meiotic
 
@@ -451,10 +474,11 @@ def pedigree (s : F1Siblings) : LocusModel Parasite Parasite :=
 `LocusModel.cross` the one sampled product of an oocyst, `LocusModel.meiosis` two products of one
 oocyst under a balanced pattern of its four products, all six equally likely):
 
-0. **Genome.** If `L ≠ 0` and, for equally likely genome-wide outcomes `g : G`, the outcome
-   `f l g` at every locus `l : Fin L` is distributed as the outcomes of `M` (every `F` has the
-   same average over `g` of `F (f l g)` as over the outcomes of `M`), the expected fraction of
-   the genome that `i` and `j` share IBD is `M.ibd i j`, whatever the dependence between loci.
+0. **Genome.** If `L ≠ 0`, `μ : PMF G` is a probability law on finitely many genome-wide
+   outcomes `g : G`, and the outcome `f l g` at every locus `l : Fin L` has under `μ` the law of
+   the outcomes of `M` (every `F` has expectation `∑ g, μ g * F (f l g)` equal to its average over
+   the outcomes of `M`), then the expected fraction of the genome that `i` and `j` share IBD is
+   `M.ibd i j`, whatever the dependence between loci.
 1. **Parent–child.** If `y` is neither `x` nor `z` and `M.ibd x z = 0`, the progeny `y` of `x`
    and `z` has IBD probability `1/2` with each parent in `M.cross y x z`; if `y₁ ≠ y₂` and
    neither `x` nor `z` is `y₁` or `y₂`, and `M.ibd x z = 0`, each of the products `y₁`, `y₂` of
@@ -471,7 +495,9 @@ oocyst under a balanced pattern of its four products, all six equally likely):
    `M.meiosis y₁ y₂ x z`.
 4. **Each further outcrossed meiosis halves the relatedness.** If `w ≠ y` and `M.ibd w z = 0`,
    the progeny `y` of `x` and `z` has IBD probability `M.ibd w x / 2` with `w` in
-   `M.cross y x z`.
+   `M.cross y x z`; if `y₁ ≠ y₂`, `w` is neither `y₁` nor `y₂`, and `M.ibd w z = 0`, each of the
+   products `y₁`, `y₂` of one oocyst of `x` and `z` has IBD probability `M.ibd w x / 2` with `w`
+   in `M.meiosis y₁ y₂ x z`.
 
 In the source's pedigree (`pedigree s`, with full or meiotic F1 siblings `F11`, `F12` of
 `P1 × P2`), the founders `P1`, `P2`, `P3`, `O21`, `O22`, `O31` share nothing IBD with one
@@ -486,11 +512,11 @@ of the genome shared IBD (Introduction, Fig. 1a), the expected relatedness `0.5`
 siblings and `0.33` of meiotic siblings (Introduction), the outcrossed pedigree (Fig. 3a), and
 decimal values of the expected relatedness of each of these relationships (Table 1). -/
 theorem expected_ibd_relatedness :
-    (∀ {ι α : Type} [DecidableEq α] (M : LocusModel ι α) {G : Type} [Fintype G] {L : ℕ},
-      L ≠ 0 → ∀ f : Fin L → G → M.Outcome,
+    (∀ {ι α : Type} [DecidableEq α] (M : LocusModel ι α) {G : Type} [Fintype G] (μ : PMF G)
+      {L : ℕ}, L ≠ 0 → ∀ f : Fin L → G → M.Outcome,
       (∀ l (F : M.Outcome → ℝ),
-        (∑ g, F (f l g)) / Fintype.card G = (∑ ω, F ω) / Fintype.card M.Outcome) →
-      ∀ i j, expectedIBDFraction (fun g l => M.label (f l g)) i j = M.ibd i j) ∧
+        ∑ g, (μ g).toReal * F (f l g) = (∑ ω, F ω) / Fintype.card M.Outcome) →
+      ∀ i j, expectedIBDFraction μ (fun g l => M.label (f l g)) i j = M.ibd i j) ∧
     (∀ {ι α : Type} [DecidableEq ι] [DecidableEq α] (M : LocusModel ι α) (x y z : ι),
       y ≠ x → y ≠ z → M.ibd x z = 0 →
       (M.cross y x z).ibd x y = 1 / 2 ∧ (M.cross y x z).ibd z y = 1 / 2) ∧
@@ -509,6 +535,10 @@ theorem expected_ibd_relatedness :
       y₁ ≠ y₂ → M.ibd x z = 0 → (M.meiosis y₁ y₂ x z).ibd y₁ y₂ = 1 / 3) ∧
     (∀ {ι α : Type} [DecidableEq ι] [DecidableEq α] (M : LocusModel ι α) (w y x z : ι),
       w ≠ y → M.ibd w z = 0 → (M.cross y x z).ibd w y = M.ibd w x / 2) ∧
+    (∀ {ι α : Type} [DecidableEq ι] [DecidableEq α] (M : LocusModel ι α) (w x z y₁ y₂ : ι),
+      y₁ ≠ y₂ → w ≠ y₁ → w ≠ y₂ → M.ibd w z = 0 →
+      (M.meiosis y₁ y₂ x z).ibd w y₁ = M.ibd w x / 2 ∧
+        (M.meiosis y₁ y₂ x z).ibd w y₂ = M.ibd w x / 2) ∧
     (∀ (s : F1Siblings) (i j : Parasite), i ∈ [.P1, .P2, .P3, .O21, .O22, .O31] →
       j ∈ [.P1, .P2, .P3, .O21, .O22, .O31] → i ≠ j → (pedigree s).ibd i j = 0) ∧
     (∀ s : F1Siblings, (pedigree s).ibd .P1 .F11 = 1 / 2) ∧
@@ -517,8 +547,8 @@ theorem expected_ibd_relatedness :
       (pedigree s).ibd .P1 .F31 = 1 / 8 ∧ (pedigree s).ibd .A11 .F21 = 1 / 8) ∧
     (pedigree .full).ibd .F12 .F21 = 1 / 4 ∧ (pedigree .full).ibd .F21 .F22 = 1 / 8 ∧
     (pedigree .meiotic).ibd .F12 .F21 = 1 / 6 ∧ (pedigree .meiotic).ibd .F21 .F22 = 1 / 12 := by
-  refine ⟨fun M _ _ _ hL f hf i j => expectedIBDFraction_eq_ibd M hL f hf i j, ?_, ?_, ?_,
-    fun h => tetrad_same_copy h, drawn_pair_same_copy, ?_, ?_, ?_, ?_, ?_⟩
+  refine ⟨fun M _ _ μ _ hL f hf i j => expectedIBDFraction_eq_ibd M μ hL f hf i j, ?_, ?_, ?_,
+    fun h => tetrad_same_copy h, drawn_pair_same_copy, ?_, ?_, ?_, ?_, ?_, ?_⟩
   · intro ι α _ _ M x y z hyx hyz hxz
     rw [ibd_cross_of_ne_left M (Ne.symm hyx), ibd_cross_of_ne_left M (Ne.symm hyz), ibd_self,
       ibd_self, ibd_comm M z x, hxz]
@@ -536,6 +566,9 @@ theorem expected_ibd_relatedness :
     norm_num
   · intro ι α _ _ M w y x z hw hwz
     rw [ibd_cross_of_ne_left M hw, hwz, add_zero]
+  · intro ι α _ _ M w x z y₁ y₂ hy hw₁ hw₂ hwz
+    rw [ibd_meiosis_fst M hy hw₁ hw₂, ibd_meiosis_snd M hw₁ hw₂, hwz, add_zero]
+    exact ⟨rfl, rfl⟩
   · intro s i j hi hj hij
     simp only [List.mem_cons, List.not_mem_nil, or_false] at hi hj
     cases s <;> rcases hi with rfl | rfl | rfl | rfl | rfl | rfl <;>
@@ -548,4 +581,4 @@ theorem expected_ibd_relatedness :
 
 end pedigree
 
-end MathlibExt.Biology.Epidemiology.HaploidParasiteRelatedness
+end Domains.Biology.Epidemiology.HaploidParasiteRelatedness
