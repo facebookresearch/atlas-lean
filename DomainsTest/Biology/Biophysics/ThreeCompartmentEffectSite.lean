@@ -52,10 +52,11 @@ example (p : Params) (h₁ : p.V₁ ≠ 0) (h₂ : p.V₂ ≠ 0) (h₃ : p.V₃ 
   refine ⟨?_, ?_, ?_⟩ <;> convert hasDerivWithinAt_const t (Ici 0) _ using 1 <;> field_simp <;>
     ring
 
-/-- At equilibrium, the target-controlled infusion rate of a constant plasma target `c` is the
-maintenance rate `CL c`. -/
-example (p : Params) (h₂ : 0 < p.V₂) (h₃ : 0 < p.V₃) (hQ₂ : 0 < p.Q₂) (hQ₃ : 0 < p.Q₃)
-    (c t : ℝ) : tciRate p (fun _ ↦ c) (fun _ ↦ 0) (p.V₂ * c) (p.V₃ * c) t = p.CL * c := by
+-- At equilibrium, the target-controlled infusion rate of a constant plasma target `c` is the
+-- maintenance rate `CL c`.
+private theorem tciRate_const_at_equilibrium (p : Params) (h₂ : 0 < p.V₂) (h₃ : 0 < p.V₃)
+    (hQ₂ : 0 < p.Q₂) (hQ₃ : 0 < p.Q₃) (c t : ℝ) :
+    tciRate p (fun _ ↦ c) (fun _ ↦ 0) (p.V₂ * c) (p.V₃ * c) t = p.CL * c := by
   have e (Q V : ℝ) (hQ : 0 < Q) (hV : 0 < V) :
       relaxation (Q / V) (fun _ ↦ Q * c) (V * c) t = V * c := by
     have h := amount_eq_of_ne_zero (k := Q / V) (by positivity) (Q * c) (V * c) t
@@ -67,6 +68,12 @@ example (p : Params) (h₂ : 0 < p.V₂) (h₃ : 0 < p.V₃) (hQ₂ : 0 < p.Q₂
   rw [e _ _ hQ₂ h₂, e _ _ hQ₃ h₃]
   field_simp
   ring
+
+/-- At equilibrium, the target-controlled infusion rate of a constant plasma target `c` is the
+maintenance rate `CL c`. -/
+example (p : Params) (h₂ : 0 < p.V₂) (h₃ : 0 < p.V₃) (hQ₂ : 0 < p.Q₂) (hQ₃ : 0 < p.Q₃)
+    (c t : ℝ) : tciRate p (fun _ ↦ c) (fun _ ↦ 0) (p.V₂ * c) (p.V₃ * c) t = p.CL * c :=
+  tciRate_const_at_equilibrium p h₂ h₃ hQ₂ hQ₃ c t
 
 /-- With the distinct exit rates `1` and `1 / 2` of `pDistinct`, the bolus exponents interlace
 strictly, `λ₃ < 1 / 2 < λ₂ < 1 < λ₁`, and all three weights are positive. -/
@@ -121,5 +128,18 @@ example (p : Params) (h₁ : 0 < p.V₁) (h₂ : 0 < p.V₂) (h₃ : 0 < p.V₃)
   ((three_compartment_effect_site h₁ h₂ h₃ hQ₂ hQ₃ hCL one_pos).2.2.2.2.2.2.2.2.2.2.2.2.2.2.1
     (fun _ ↦ c) (fun _ ↦ 0) (fun _ _ ↦ hasDerivWithinAt_const _ _ _) continuousOn_const
     (p.V₂ * c) (p.V₃ * c)).2.2.1 A₁ A₂ A₃ h h0₁ h0₂ h0₃ t ht
+
+/-- A nonnegative constant plasma target `c` is followed from the equilibrium peripheral amounts
+by an infusion that is continuous and nonnegative, as its rate `CL c` is nonnegative. -/
+example (p : Params) (h₁ : 0 < p.V₁) (h₂ : 0 < p.V₂) (h₃ : 0 < p.V₃) (hQ₂ : 0 < p.Q₂)
+    (hQ₃ : 0 < p.Q₃) (hCL : 0 < p.CL) {c : ℝ} (hc : 0 ≤ c) :
+    ∃ u A₁ A₂ A₃ : ℝ → ℝ, ContinuousOn u (Ici 0) ∧ (∀ t, 0 ≤ t → 0 ≤ u t) ∧
+      IsSolution p u A₁ A₂ A₃ ∧ A₂ 0 = p.V₂ * c ∧ A₃ 0 = p.V₃ * c ∧
+      ∀ t, 0 ≤ t → A₁ t / p.V₁ = c :=
+  ((three_compartment_effect_site h₁ h₂ h₃ hQ₂ hQ₃ hCL one_pos).2.2.2.2.2.2.2.2.2.2.2.2.2.2.1
+    (fun _ ↦ c) (fun _ ↦ 0) (fun _ _ ↦ hasDerivWithinAt_const _ _ _) continuousOn_const
+    (p.V₂ * c) (p.V₃ * c)).2.2.2.2.2 fun t _ ↦ by
+      rw [tciRate_const_at_equilibrium p h₂ h₃ hQ₂ hQ₃ c t]
+      positivity
 
 end DomainsTest.Biology.Biophysics.ThreeCompartmentEffectSite
