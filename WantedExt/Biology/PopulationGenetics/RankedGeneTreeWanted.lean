@@ -38,40 +38,58 @@ open Finset
 
 variable {n : ℕ}
 
-/-- `g` is attained, not merely a cutoff: precisely the counts from `g` to `n` have
-positive partial-history probability. Strictly separated divergence ages matter here. -/
+/-- For $n\ge2$ leaves and $0\le r\le n-2$ finite epochs,
+$B_r(\ell)>0$ if and only if $g_r\le\ell\le n$. Here $B_r$ is the ordered-prefix boundary
+mass and $g_r$ the LCA cutoff for that history on the dated tree with strictly ordered ages. -/
 theorem_wanted boundaryMass_pos_iff (S : DatedTree n) (G : RankedHistory n) (hn : 2 ≤ n)
     {r ℓ : ℕ} (hr : r ≤ n - 2) :
     0 < boundaryMass S G r ℓ ↔ ℓ ∈ Icc (minimumLineages S G r) n
 
-/-- Theorem 1: partition the joint jump-time integral by the lineage count at the root.
-The divisor is the number of orders, not a probability or an unranked tree count. -/
+/-- For $n\ge2$ leaves the ranked probability is
+$P(G\mid S)=\sum_{\ell=g_{n-2}}^n B_{n-2}(\ell)/H_\ell$ (Theorem 1), where $B$ is the
+mass of the prescribed prefix at the root boundary and $g$ its minimum-lineage cutoff.
+The divisor $H_\ell=\ell!(\ell-1)!/2^{\ell-1}$ counts complete pair-merger histories of
+$\ell$ surviving lineages, not unranked topologies. -/
 theorem_wanted rankedProbability_root (S : DatedTree n) (G : RankedHistory n) (hn : 2 ≤ n) :
     rankedProbability S G = ∑ ℓ ∈ Icc (minimumLineages S G (n - 2)) n,
       boundaryMass S G (n - 2) ℓ / (Fintype.card (RankedHistory ℓ) : ℝ)
 
-/-- Theorem 2: condition the prefix at the older boundary on the younger lineage count.
-The unconditioned prefix on the left is defined by summing ordered jump-time integrals,
-not by this DP recurrence. Infeasible younger counts are absent from the sum. -/
+/-- For a finite epoch $0\le e<n-2$ with populations $P$ and
+duration $t$, suppose $g_{e+1}\le\ell\le n$. Theorem 2 gives the conditioning identity
+for the ordered boundary masses:
+
+$$B_{e+1}(\ell)=\sum_{k=\max(\ell,g_e)}^n I_P(n-k,k-\ell,t) B_e(k).$$
+
+The younger boundary has $k$ lineages, the incoming prefix has $n-k$ mergers, and the
+interval integral $I_P$ prescribes the next $k-\ell$ mergers. -/
 theorem_wanted boundaryMass_condition (S : DatedTree n) (G : RankedHistory n)
     (e : Fin (n - 2)) {ℓ : ℕ} (hℓ : ℓ ∈ Icc (minimumLineages S G (e.val + 1)) n) :
     boundaryMass S G (e.val + 1) ℓ = ∑ k ∈ Icc (max ℓ (minimumLineages S G e.val)) n,
       intervalMass (epoch S e).1 G (n - k) (k - ℓ) (epoch S e).2 * boundaryMass S G e.val k
 
-/-- One eligible merger reduces the hazard in exactly one population: along a feasible
-segment the total rates strictly decrease backwards in time. In particular all poles in
-Eq. 4 are distinct; the final rate may be zero. -/
+/-- In finite epoch $e<n-2$ let $P$ be its populations. If
+$q+m<n$ and every block after $q+m$ prescribed mergers lies in a population of $P$, then
+$r_j=\operatorname{totalRate}(P,G,q+j)$ strictly decreases for $0\le j\le m$: whenever
+$j<k$ one has $r_k<r_j$. The last rate may be zero; when $m=0$ there is no pair to compare. -/
 theorem_wanted totalRate_strictAnti (S : DatedTree n) (G : RankedHistory n)
     (e : Fin (n - 2)) (q m : ℕ) (h : q + m < n) (hf : fits (epoch S e).1 G (q + m)) :
     StrictAnti fun j : Fin (m + 1) => totalRate (epoch S e).1 G (q + j.val)
 
-/-- Theorem 3: the ordered integral of unit prescribed-pair densities, *including* the
-no-further-jump factor, equals the distinct-rate exponential sum. -/
+/-- Let $e<n-2$ be a finite epoch with populations $P$ and
+duration $t=a_{e+1}-a_e$. Assume $q+m<n$ and every lineage block after $q+m$ prescribed
+mergers lies in some member of $P$. With $r_j=\operatorname{totalRate}(P,G,q+j)$, Theorem 3
+identifies the ordered waiting-time integral, including final survival, with the spectral sum:
+
+$$I_P(q,m,t)=\sum_{j=0}^m \frac{\exp(-r_jt)}{\prod_{0\le k\le m,\ k\ne j}(r_k-r_j)}.$$
+
+The feasible rates are distinct; $m=0$ gives ordinary survival, with denominator one. -/
 theorem_wanted intervalMass_eq_spectral (S : DatedTree n) (G : RankedHistory n)
     (e : Fin (n - 2)) (q m : ℕ) (h : q + m < n) (hf : fits (epoch S e).1 G (q + m)) :
     intervalMass (epoch S e).1 G q m (epoch S e).2 = spectral (epoch S e).1 G q m (epoch S e).2
 
-/-- The finite forward table with the distinct-rate transitions returns the ranked law. -/
+/-- For a dated tree and prescribed history on the same $n\ge2$
+leaves, the sum of the final spectral-table entries divided by their root history counts equals
+$P(G\mid S)$, independently defined by the ordered waiting-time integrals. -/
 theorem_wanted tableProbability_correct (S : DatedTree n) (G : RankedHistory n) (hn : 2 ≤ n) :
     tableProbability S G = rankedProbability S G
 
@@ -83,16 +101,23 @@ theorem_wanted ranked_unit_cost : ∃ (code : List RealExpRAM.Instruction) (C : 
     ∀ (n : ℕ), 2 ≤ n → ∀ (S : DatedTree n) (G : RankedHistory n), ∃ mem,
       RealExpRAM.run code (C * n ^ 5) 0 (Cost.input S G) = some mem ∧ Cost.Outputs S G mem
 
-/-- Remark 6: forgetting ranks partitions the MSC outcome by its (non-planar) clade set.
-The left side uses the existing branchwise probability law, not a sum defined on rankings. -/
+/-- For a dated tree on $n\ge2$ leaves and any family $U$ of clades,
+the branchwise multispecies-coalescent probability of $U$ is
+$\sum_{G:H(G)=U}P(G\mid S)$, summing ranked path probabilities over histories that forget to
+exactly $U$ (Remark 6). An unrealized family has an empty sum. -/
 theorem_wanted unranked_eq_sum (S : DatedTree n) (hn : 2 ≤ n) (U : Finset (Finset (Fin n))) :
     geneTreeProb (S.toSpeciesTree (by omega)) (· = U) = ∑ G ∈ rankings n U, rankedProbability S G
 
-/-- Remark 6, the number of rankings of a labeled binary topology. Internal clades are
-exactly the nonsingletons, including the root. The product form avoids truncated division. -/
-theorem_wanted card_rankings_mul (G : RankedHistory n) (hn : 2 ≤ n) :
-    (rankings n (topology G)).card *
-      ∏ B ∈ (topology G).filter (fun B => 1 < B.card), (B.card - 1) = (n - 1).factorial
+/-- For `n ≥ 2` and `H = topology G`, the pair-merger histories whose clade set is `H`
+correspond bijectively to the linear extensions of its nonsingleton clades under inclusion.
+The extension assigns to each internal clade its zero-based merger index: a clade ranked `j`
+is a block after `j+1` mergers but not after `j`. This is the representation bridge needed
+by the binary specialization of the hierarchy count, not a second hook-length formula. -/
+theorem_wanted rankings_equiv_labeledHistories (G : RankedHistory n) (hn : 2 ≤ n) :
+    ∃ e : ↥(rankings n (topology G)) ≃
+        ↥(Coalescent.MultifurcatingHistories.labeledHistories (topology G)),
+      ∀ h B, let j := ((e h).val B).val
+             B.val ∈ blocksAfter h.val (j + 1) ∧ B.val ∉ blocksAfter h.val j
 
 /-- Remark 6: for completely balanced binary topologies on `2^k` leaves, the number of
 rankings eventually exceeds every fixed polynomial bound. Perfect balance is expressed by
