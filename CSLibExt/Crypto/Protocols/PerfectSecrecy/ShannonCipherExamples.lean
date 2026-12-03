@@ -8,16 +8,17 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-public import CSLibExt.Crypto.Protocols.PerfectSecrecy.FiniteUniformCharacterizations
 public import CSLibExt.Crypto.Protocols.PerfectSecrecy.GroupOneTimePad
 public import Mathlib.Data.Fintype.Perm
 public import Mathlib.Data.Fintype.Vector
+import CSLibExt.Crypto.Protocols.PerfectSecrecy.FiniteUniformCharacterizations
 import Mathlib.Data.Set.Finite.List
 
 /-!
 # Perfect secrecy of the additive and variable-length one-time pads and of the substitution cipher
 
-Three Shannon ciphers from Boneh and Shoup, Section 2.1, each with a uniformly drawn key:
+Three Shannon ciphers from Boneh and Shoup, Section 2.1 (the additive pad on $\mathbb{Z}_n$ in the
+source), each with a uniformly drawn key:
 
 * `additiveOTP G`, the additive one-time pad $E(k, m) = m + k$, $D(k, c) = c - k$ on a finite
   abelian group $G$, is perfectly secret. It is the group one-time pad of `Multiplicative G`
@@ -58,7 +59,11 @@ variable (G : Type u) [AddCommGroup G] [Fintype G]
 /-- **The additive one-time pad.** Let $G$ be a finite abelian group, written additively. The
 additive one-time pad on $G$ is the private-key encryption scheme with messages, keys and
 ciphertexts in $G$ whose key $k$ is drawn uniformly from $G$, which encrypts a message $m$ as
-$m + k$, and which decrypts a ciphertext $c$ as $c - k$. -/
+$m + k$, and which decrypts a ciphertext $c$ as $c - k$.
+
+Source: Boneh and Shoup, *A Graduate Course in Applied Cryptography*, version 0.6, Section 2.1,
+Example 2.4, which defines the additive one-time pad only on $\{0, \dots, n - 1\}$ with addition
+modulo $n$; the key is drawn uniformly as in Definition 2.1. -/
 noncomputable def additiveOTP : EncScheme G G G :=
   .ofPure (uniformOfFintype G) (fun k m => m + k) (fun k c => c - k) fun k m => by simp
 
@@ -123,23 +128,15 @@ theorem length_xorPrefix {L : ℕ} (k : List.Vector Bool L) (m : {m : List Bool 
     (xorPrefix k m).1.length = m.1.length := by
   simp [xorPrefix, m.2]
 
--- Masking twice with a key at least as long as the message gives the message back.
-private theorem zipWith_xor_zipWith_xor : ∀ (p m : List Bool), m.length ≤ p.length →
-    List.zipWith xor p (List.zipWith xor p m) = m
-  | _, [], _ => by simp
-  | [], _ :: _, h => by simp at h
-  | a :: p, b :: m, h => by
-    simp only [List.zipWith_cons_cons, List.cons.injEq]
-    exact ⟨by simp, zipWith_xor_zipWith_xor p m (by simpa using h)⟩
-
 -- Masking twice with the same key gives the message back.
 theorem xorPrefix_xorPrefix {L : ℕ} (k : List.Vector Bool L) :
     Function.LeftInverse (xorPrefix k) (xorPrefix k) := by
   intro m
   apply Subtype.ext
-  change List.zipWith xor (k.toList.take (xorPrefix k m).1.length) (xorPrefix k m).1 = m.1
-  rw [length_xorPrefix]
-  exact zipWith_xor_zipWith_xor _ _ (by simp [m.2])
+  apply List.ext_getElem
+  · simp [xorPrefix, m.2]
+  · intro i _ _
+    simp [xorPrefix]
 
 /-- **The variable-length one-time pad.** Let $L$ be a natural number. The variable-length
 one-time pad with key length $L$ is the private-key encryption scheme whose messages and
@@ -147,7 +144,10 @@ ciphertexts are the bit strings of length at most $L$, the empty string included
 are the bit strings of length $L$, the key being drawn uniformly. It encrypts a message $m$ of
 length $\ell$ as the bitwise exclusive or of the first $\ell$ bits of the key with $m$, and it
 decrypts a ciphertext $c$ of length $\ell$ as the bitwise exclusive or of the first $\ell$ bits of
-the key with $c$. -/
+the key with $c$.
+
+Source: Boneh and Shoup, *A Graduate Course in Applied Cryptography*, version 0.6, Section 2.1,
+Example 2.2; the key is drawn uniformly as in Definition 2.1. -/
 noncomputable def variableLengthOTP (L : ℕ) :
     EncScheme {m : List Bool // m.length ≤ L} (List.Vector Bool L)
       {c : List Bool // c.length ≤ L} :=
@@ -184,7 +184,10 @@ substitution cipher on words of length $n$ over $\Sigma$ is the private-key encr
 whose messages and ciphertexts are the words $w = (w_0, \dots, w_{n-1})$ of $n$ letters of
 $\Sigma$ and whose keys are the permutations of $\Sigma$, the key $k$ being drawn uniformly. It
 encrypts a message $m$ letterwise as $(k(m_0), \dots, k(m_{n-1}))$, and it decrypts a ciphertext
-$c$ letterwise as $(k^{-1}(c_0), \dots, k^{-1}(c_{n-1}))$. -/
+$c$ letterwise as $(k^{-1}(c_0), \dots, k^{-1}(c_{n-1}))$.
+
+Source: Boneh and Shoup, *A Graduate Course in Applied Cryptography*, version 0.6, Section 2.1,
+Example 2.3; the key is drawn uniformly as in Definition 2.1. -/
 noncomputable def substitutionCipher (n : ℕ) : EncScheme (Fin n → α) (Equiv.Perm α) (Fin n → α) :=
   .ofPure (uniformOfFintype (Equiv.Perm α)) (fun k m => k ∘ m) (fun k c => k.symm ∘ c)
     fun k m => by funext i; simp
@@ -223,9 +226,11 @@ the same ciphertext distribution, which is Boneh and Shoup's perfect security.
 Source: Boneh and Shoup, *A Graduate Course in Applied Cryptography*, version 0.6, Section 2.1.
 Definition 2.1 defines perfect security and Examples 2.2–2.4 define the three ciphers, the
 additive one-time pad on $\mathbb{Z}_n$ only. Example 2.7 shows that the additive one-time pad on
-$\mathbb{Z}_n$ is perfectly secure; Example 2.5 shows that the variable-length one-time pad is
-not, with messages of lengths 1 and 2; and Example 2.6 shows that the substitution cipher is not,
-with two messages whose first two letters are equal and distinct. -/
+$\mathbb{Z}_n$ is perfectly secure. Example 2.5 shows, with messages of lengths 1 and 2, that the
+variable-length one-time pad is not perfectly secure when $L \ge 2$; the cases $L \le 1$ are not
+in the source. Example 2.6 shows that the substitution cipher is not perfectly secure, with a
+message whose first two letters are equal and one whose first two letters differ; it leaves
+$n \ge 2$ and $|\Sigma| \ge 2$ implicit. -/
 theorem shannon_cipher_examples :
     (∀ (G : Type u) [AddCommGroup G] [Fintype G], (additiveOTP G).PerfectlySecret) ∧
     (∀ L : ℕ, (variableLengthOTP L).PerfectlySecret ↔ L = 0) ∧
