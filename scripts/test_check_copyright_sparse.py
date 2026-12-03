@@ -415,6 +415,37 @@ class SparseCopyrightTest(unittest.TestCase):
                 for setting in ("core.fsmonitor=false", "core.hooksPath=/dev/null", "protocol.allow=never"):
                     self.assertIn(setting, options)
 
+    def test_git_reads_allow_no_transport_whatever_is_inherited(self) -> None:
+        calls = []
+
+        def run(argv, **kwargs):
+            calls.append((argv, kwargs.get("env")))
+            out = b"" if "ls-files" in argv else ("a" * 40 + " missing\n").encode()
+            return subprocess.CompletedProcess(argv, 0, out, b"")
+        inherited = {"GIT_ALLOW_PROTOCOL": "http:file", "GIT_CONFIG_PARAMETERS": "'protocol.file.allow'='always'"}
+        with mock.patch.dict(os.environ, inherited), mock.patch.object(CC.subprocess, "run", run), \
+                mock.patch.object(CC, "_reader", []):
+            CC.tracked_entries()
+            CC.read_blobs(["a" * 40])
+            self.assertEqual(os.environ["GIT_ALLOW_PROTOCOL"], "http:file")
+        self.assertEqual(calls[0][0], ["git", "--no-lazy-fetch", "version"])
+        self.assertEqual(len(calls), 3)
+        for argv, env in calls:
+            self.assertIsNotNone(env, argv)
+            self.assertEqual(env["GIT_ALLOW_PROTOCOL"], "", argv)
+        for argv, _ in calls[1:]:
+            self.assertIn("protocol.allow=never", argv)
+
+    def test_inherited_protocol_settings_do_not_change_a_check(self) -> None:
+        self.commit({"A/a.lean": META, "B/b.lean": META})
+        self.hide("B/b.lean")
+        self.git("config", "protocol.file.allow", "always")
+        self.env["GIT_ALLOW_PROTOCOL"] = "file:http"
+        done = self.check("--all")
+        self.assertEqual(done.returncode, 0, done.stderr)
+        self.assertEqual(done.stdout,
+                         "ok [copyright]: 2 file(s) checked (1 skip-worktree file(s) read from the index).\n")
+
     def use_git_without_no_lazy_fetch(self) -> Path:
         """Put a git on PATH that rejects --no-lazy-fetch, as Git did before it had the option."""
         log = self.tmp / "old-git.log"

@@ -49,22 +49,31 @@ def problem(text: str) -> str | None:
     return "leading comment is not a copyright header"
 
 
-# How --all reads the index and its blobs: locally only, with no replacement objects, no hooks, no
-# fsmonitor and no transport (protocol.allow=never). Listing the index reads no object in an
-# ordinary checkout, so it adds --no-lazy-fetch only if Git knows it; expanding a sparse index
-# without it can only fail, since no transport is allowed. Reading blobs always passes
-# --no-lazy-fetch: a Git without it fails those reads, and their files fail.
+# How --all reads the index and its blobs: with no replacement objects, no hooks and no fsmonitor,
+# and with every transport refused. protocol.allow=never alone can be overridden by
+# protocol.<name>.allow; each call also runs with GIT_ALLOW_PROTOCOL set to an empty list, which
+# overrides both that configuration and any inherited value (git_env). Listing the index reads no
+# object in an ordinary checkout, so it adds --no-lazy-fetch only if Git knows it; expanding a
+# sparse index without it can then only fail. Reading blobs always passes --no-lazy-fetch: a Git
+# without it fails those reads, and their files fail.
 GIT = ["git", "--no-replace-objects", "-c", "core.fsmonitor=false", "-c", "core.hooksPath=/dev/null",
        "-c", "protocol.allow=never"]
 _reader: list[str] = []
 
 
+def git_env() -> dict[str, str]:
+    """The environment for --all's Git calls: this one, with no transport allowed."""
+    return dict(os.environ, GIT_ALLOW_PROTOCOL="")
+
+
 def git_reader() -> list[str]:
     """GIT, with --no-lazy-fetch if this Git knows it (a local probe that runs no command)."""
     if not _reader:
-        probe = subprocess.run(["git", "--no-lazy-fetch", "version"], capture_output=True)
+        probe = subprocess.run(["git", "--no-lazy-fetch", "version"], capture_output=True, env=git_env())
         _reader.extend(GIT[:1] + ["--no-lazy-fetch"] + GIT[1:] if probe.returncode == 0 else GIT)
     return _reader
+
+
 REGULAR_MODES = ("100644", "100755")
 OBJECT_ID = re.compile(r"[0-9a-f]{40}(?:[0-9a-f]{24})?")
 
@@ -75,7 +84,8 @@ def fail_hard(message: str) -> None:
 
 def tracked_entries() -> dict[str, list[list[str]]]:
     """The index entries of every tracked Lean file, as [tag, mode, object id, stage] by path."""
-    done = subprocess.run(git_reader() + ["ls-files", "-z", "-s", "-t", "--", "*.lean"], capture_output=True)
+    done = subprocess.run(git_reader() + ["ls-files", "-z", "-s", "-t", "--", "*.lean"], capture_output=True,
+                          env=git_env())
     if done.returncode:
         fail_hard(f"git ls-files failed: {done.stderr.decode(errors='replace').strip()}")
     entries: dict[str, list[list[str]]] = {}
@@ -186,7 +196,8 @@ def read_blobs(oids: list[str]) -> dict[str, bytes | None]:
     if not oids:
         return {}
     done = subprocess.run(GIT[:1] + ["--no-lazy-fetch"] + GIT[1:] + ["cat-file", "--batch"],
-                          input="".join(oid + "\n" for oid in oids).encode(), capture_output=True)
+                          input="".join(oid + "\n" for oid in oids).encode(), capture_output=True,
+                          env=git_env())
     if done.returncode:
         return dict.fromkeys(oids)
     data, pos, blobs = done.stdout, 0, {}
