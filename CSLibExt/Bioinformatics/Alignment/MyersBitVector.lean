@@ -12,6 +12,7 @@ public import Mathlib.Data.List.Basic
 public import Mathlib.Data.Nat.Bitwise
 public import Mathlib.Data.Int.Basic
 public import Mathlib.Order.MinMax
+import Mathlib.Data.Nat.BitIndices
 import Mathlib.Data.Set.Insert
 
 /-!
@@ -38,9 +39,10 @@ on Lemma 1.
 
 The update below is Myers' column recurrence in the standard formulation (`Xv`, `Xh`, `Ph`, `Mh`
 with the carry-propagating addition). Bit vectors are natural numbers below `2^m`, with the sum
-and the shifts reduced modulo `2^m`, so a single word of width `m` is modelled. The running-time
-claims (`O(1)` word operations per column for `m ≤ w`, `O(n⌈m/w⌉)` overall, and the `O(kn/w)`
-expected bound) need a word-RAM cost model and are not stated.
+and the shifts reduced modulo `2^m`, so a single word of width `m` is modelled. Running times
+(`O(1)` word operations per column for `m ≤ w`, `O(n⌈m/w⌉)` overall, and the `O(kn/w)` expected
+bound) are not stated here; deterministic word-operation counts are statable with CSLib's `TimeM`
+cost monad.
 
 ## Main results
 
@@ -65,9 +67,9 @@ The correctness proof keeps an invariant of the scan: after the first `j` text c
 (is `-1`), and the score is `C[m, j]`. One step preserves it by the cell formulas (Myers 1999,
 (4a) and (4b); Kärkkäinen, Lemma 3.18), which need the input deltas of a cell to lie in
 `{-1, 0, 1}` (Lemma 1). They give bit `i` of `Xh` as `Eq(i)` or the horizontal delta `-1` above
-the cell; by induction on `i`, the carry into bit `i` of `(Eq ∧ Pv) + Pv` is exactly that delta
-`-1` (Myers 1999, Lemmas 2 and 3; Kärkkäinen, Lemmas 3.19 and 3.20), which yields Myers' formula
-for `Xh`. Only the bits below `m` matter: every operation of `step` computes them from the bits
+the cell; by induction on `i`, the carry into bit `i` of `(Eq ∧ Pv) + Pv` (core's `BitVec.carry`)
+is exactly that delta `-1` (Myers 1999, Lemmas 2 and 3; Kärkkäinen, Lemmas 3.19 and 3.20), which
+yields Myers' formula for `Xh`. Only the bits below `m` matter: every operation of `step` computes them from the bits
 below `m` of its inputs, so the reductions modulo `2^m` leave them unchanged. The score is read
 at bit `m - 1`, the last row, which needs `m ≥ 1`.
 
@@ -209,83 +211,24 @@ theorem delta_mem (P T : List α) :
 
 /-! ### Correctness -/
 
--- Bit `i` of `x + y` is the exclusive or of the bits of `x` and `y` at `i` and of the carry into
--- position `i`, which is set exactly when `2^i ≤ x % 2^i + y % 2^i`.
-private theorem testBit_add_eq_xor (x y i : ℕ) :
-    (x + y).testBit i =
-      (x.testBit i ^^ (y.testBit i ^^ decide (2 ^ i ≤ x % 2 ^ i + y % 2 ^ i))) := by
-  have h := BitVec.getLsbD_add (Nat.lt_succ_self i) (BitVec.ofNat (i + 1) x)
-    (BitVec.ofNat (i + 1) y)
-  rw [← BitVec.ofNat_add] at h
-  simp only [BitVec.getLsbD_ofNat, Nat.lt_succ_self, decide_true, Bool.true_and, BitVec.carry,
-    BitVec.toNat_ofNat, Bool.toNat_false, Nat.add_zero] at h
-  rwa [Nat.mod_mod_of_dvd _ (Nat.pow_dvd_pow 2 (Nat.le_succ i)),
-    Nat.mod_mod_of_dvd _ (Nat.pow_dvd_pow 2 (Nat.le_succ i))] at h
-
--- The carry into position `i + 1` of `x + y` is set exactly when at least two of the bits of `x`
--- and `y` at `i` and the carry into position `i` are set.
-private theorem carry_succ_iff (x y i : ℕ) :
-    2 ^ (i + 1) ≤ x % 2 ^ (i + 1) + y % 2 ^ (i + 1) ↔
-      x.testBit i ∧ y.testBit i ∨
-        (x.testBit i ∨ y.testBit i) ∧ 2 ^ i ≤ x % 2 ^ i + y % 2 ^ i := by
-  have hx := Nat.mod_lt x (Nat.two_pow_pos i)
-  have hy := Nat.mod_lt y (Nat.two_pow_pos i)
-  rw [Nat.mod_pow_succ, Nat.mod_pow_succ, Nat.pow_succ, Nat.testBit_eq_decide_div_mod_eq,
-    Nat.testBit_eq_decide_div_mod_eq]
-  rcases Nat.mod_two_eq_zero_or_one (x / 2 ^ i) with ha | ha <;>
-  rcases Nat.mod_two_eq_zero_or_one (y / 2 ^ i) with hb | hb <;>
-  simp only [ha, hb] <;> simp <;> omega
-
--- Starting the fold of `eqMask` from `a` instead of `0` adds `a` to its result.
-private theorem foldr_two_pow_add (L : List ℕ) (a : ℕ) :
-    L.foldr (fun i acc ↦ 2 ^ i + acc) a = L.foldr (fun i acc ↦ 2 ^ i + acc) 0 + a := by
-  induction L with
-  | nil => simp
-  | cons x L ih =>
-    simp only [List.foldr_cons, ih]
-    omega
-
--- The sum of `2^i` over the positions `i < n` with `p i` is below `2^n`, and its bit `i` is set
--- exactly when `i < n` and `p i`.
-private theorem testBit_foldr_filter_range (p : ℕ → Bool) (n : ℕ) :
-    ((List.range n).filter p).foldr (fun i acc ↦ 2 ^ i + acc) 0 < 2 ^ n ∧
-      ∀ i, (((List.range n).filter p).foldr (fun i acc ↦ 2 ^ i + acc) 0).testBit i =
-        (decide (i < n) && p i) := by
-  induction n with
-  | zero => simp
-  | succ n ih =>
-    obtain ⟨hlt, hbit⟩ := ih
-    rw [List.range_succ, List.filter_append, List.foldr_append, foldr_two_pow_add]
-    set S := ((List.range n).filter p).foldr (fun i acc ↦ 2 ^ i + acc) 0
-    have hle : 2 ^ n + S < 2 ^ (n + 1) := by rw [Nat.pow_succ]; omega
-    by_cases hp : p n
-    · simp only [List.filter_cons, hp, ↓reduceIte, List.filter_nil, List.foldr_cons,
-        List.foldr_nil, Nat.add_zero]
-      refine ⟨by omega, fun i ↦ ?_⟩
-      rw [Nat.add_comm]
-      rcases Nat.lt_trichotomy i n with h | rfl | h
-      · rw [Nat.testBit_two_pow_add_gt h, hbit]
-        simp [h, Nat.lt_succ_of_lt h]
-      · rw [Nat.testBit_two_pow_add_eq, Nat.testBit_lt_two_pow hlt]
-        simp [hp]
-      · rw [Nat.testBit_lt_two_pow (lt_of_lt_of_le hle (Nat.pow_le_pow_right (by omega) h))]
-        simp only [Bool.false_eq, Bool.and_eq_false_iff, decide_eq_false_iff_not]
-        left
-        omega
-    · simp only [List.filter_cons, hp, Bool.false_eq_true, ↓reduceIte, List.filter_nil,
-        List.foldr_nil, Nat.add_zero]
-      refine ⟨by omega, fun i ↦ ?_⟩
-      rw [hbit]
-      rcases Nat.lt_trichotomy i n with h | rfl | h
-      · simp [h, Nat.lt_succ_of_lt h]
-      · simp [hp]
-      · simp only [show ¬i < n by omega, show ¬i < n + 1 by omega, decide_false, Bool.false_and]
+-- Bit `i < w` of `x + y` is the exclusive or of the bits of `x` and `y` at `i` and of the carry
+-- into position `i` of their sum as bit vectors of width `w`.
+private theorem testBit_add_eq_xor (x y : ℕ) {i w : ℕ} (hi : i < w) :
+    (x + y).testBit i = (x.testBit i ^^
+      (y.testBit i ^^ BitVec.carry i (BitVec.ofNat w x) (BitVec.ofNat w y) false)) := by
+  have h := BitVec.getLsbD_add hi (BitVec.ofNat w x) (BitVec.ofNat w y)
+  simpa only [← BitVec.ofNat_add, BitVec.getLsbD_ofNat, hi, decide_true, Bool.true_and] using h
 
 -- Bit `i` of the match mask of `c` is set exactly when `P[i] = c`.
 theorem testBit_eqMask (P : List α) (c : α) (i : ℕ) :
     (eqMask P c).testBit i = decide (P[i]? = some c) := by
-  rw [eqMask, (testBit_foldr_filter_range _ _).2]
-  by_cases h : i < P.length <;> simp [h]
+  have hL : ((List.range P.length).filter fun i ↦ P[i]? = some c).SortedLT :=
+    (List.pairwise_lt_range.filter _).sortedLT
+  have h : eqMask P c =
+      (((List.range P.length).filter fun i ↦ P[i]? = some c).map (2 ^ ·)).sum := by
+    rw [eqMask, List.sum, List.foldr_map]
+  rw [Bool.eq_iff_iff, ← Nat.mem_bitIndices, h, Nat.bitIndices_sum_map_two_pow hL]
+  by_cases hi : i < P.length <;> simp [hi]
 
 -- One cell of the matrix (Myers 1999, formulas (4a) and (4b); Kärkkäinen, Lemma 3.18): the
 -- horizontal and vertical deltas at `(i + 1, j + 1)` from the vertical delta at `(i + 1, j)`, the
@@ -343,22 +286,23 @@ private theorem encodesColumn_step {P T : List α} (hP : P ≠ []) {j : ℕ} (hj
     rw [hEdef, testBit_eqMask, List.getElem?_eq_getElem hj]
     simp
   -- The carry into bit `i` of `(Eq ∧ Pv) + Pv` is the horizontal delta `-1` at `(i, j + 1)`.
-  have hC : ∀ i ≤ P.length, (2 ^ i ≤ (E &&& Pv) % 2 ^ i + Pv % 2 ^ i ↔
-      (dp P T i (j + 1) : ℤ) - dp P T i j = -1) := by
+  have hC : ∀ i ≤ P.length, (BitVec.carry i (BitVec.ofNat P.length (E &&& Pv))
+      (BitVec.ofNat P.length Pv) false ↔ (dp P T i (j + 1) : ℤ) - dp P T i j = -1) := by
     intro i hi
     induction i with
-    | zero => simp [Nat.mod_one]
+    | zero => simp
     | succ i ih =>
-      rw [carry_succ_iff, Nat.testBit_and, ih (by omega), (delta_cell P T (by omega) hj).2.1,
-        ← hE i, ← hPv i (by omega)]
-      cases E.testBit i <;> cases Pv.testBit i <;> simp
+      rw [BitVec.carry_succ, BitVec.getLsbD_ofNat, BitVec.getLsbD_ofNat, Nat.testBit_and,
+        (delta_cell P T (by omega) hj).2.1, ← hE i, ← hPv i (by omega), ← ih (by omega)]
+      cases E.testBit i <;> cases Pv.testBit i <;>
+        simp [Bool.atLeastTwo, show i < P.length by omega]
   set Xh := ((((E &&& Pv) + Pv) &&& (2 ^ P.length - 1)) ^^^ Pv) ||| E with hXhdef
   have hXh : ∀ i < P.length,
       (Xh.testBit i ↔ P[i]? = T[j]? ∨ (dp P T i (j + 1) : ℤ) - dp P T i j = -1) := by
     intro i hi
     rw [← hE i, ← hC i hi.le, hXhdef]
     simp only [Nat.testBit_or, Nat.testBit_xor, Nat.testBit_and, Nat.testBit_two_pow_sub_one,
-      testBit_add_eq_xor, hi, decide_true, Bool.and_true]
+      testBit_add_eq_xor _ _ hi, hi, decide_true, Bool.and_true]
     cases E.testBit i <;> cases Pv.testBit i <;> simp
   -- The horizontal deltas at `(i + 1, j + 1)`, and shifted, at `(i, j + 1)`.
   set Ph := Mv ||| ((2 ^ P.length - 1) ^^^ (Xh ||| Pv)) with hPhdef
