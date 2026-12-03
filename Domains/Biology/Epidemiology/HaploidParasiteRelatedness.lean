@@ -46,13 +46,15 @@ pedigree of the MalKinID study (Wong et al. 2025, Fig. 3a), with full or meiotic
 
 ## Main results
 
-* `expected_ibd_relatedness`: the expected IBD fraction of the genome is the single-locus IBD
-  probability whenever every locus is distributed as one `LocusModel`, whatever the dependence
-  between loci; parent–child pairs and full siblings with unrelated parents have relatedness
-  `1/2` and meiotic siblings `1/3`; each further outcrossed meiosis, to a mate that shares
-  nothing IBD with the other parasite, halves the relatedness; and the source's pedigree has the
-  relatedness values `1/2, 1/2, 1/3, 1/4, 1/4, 1/8, 1/8` and, for full or meiotic F1 siblings,
-  `1/4, 1/8` or `1/6, 1/12`.
+* `expected_ibd_relatedness`: if every locus is distributed as one `LocusModel` `M`, the
+  expected IBD fraction of the genome is `M.ibd`, whatever the dependence between loci. For
+  parents `x`, `z` with `M.ibd x z = 0` and progeny distinct from them and from each other, a
+  parent and its progeny by a cross or a meiosis have IBD probability `1/2`, the progeny of two
+  crosses `1/2` and two products of one meiosis `1/3`. If `w ≠ y` and `M.ibd w z = 0`, the
+  progeny `y` of `x` and `z` has IBD probability `M.ibd w x / 2` with `w`. In `pedigree`, the
+  founders share nothing IBD, and the source's relationships have IBD probabilities
+  `1/2, 1/2, 1/3, 1/4, 1/4, 1/8, 1/8` and, for full or meiotic F1 siblings, `1/4, 1/8` or
+  `1/6, 1/12`.
 * `LocusModel.ibd_cross`, `LocusModel.ibd_meiosis`: the IBD probabilities after a cross or a
   meiosis, from those before it; `expectedIBDFraction_eq_ibd`: linearity over loci.
 
