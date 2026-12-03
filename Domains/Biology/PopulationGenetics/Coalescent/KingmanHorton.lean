@@ -194,8 +194,12 @@ orders and does not assert convergence of successive ratios. -/
 def RootLaw (c : ℕ → ℝ) (R : ℝ) : Prop :=
   0 < R ∧ Tendsto (fun j : ℕ => c j ^ (-1 / (j : ℝ))) atTop (𝓝 R)
 
-/-- The noise has one fewer Horton order after pruning. Normalizing by its own leaf count
-therefore divides each shifted Kingman frequency by the order-two frequency. -/
+/-- Suppose that, at every sample size, the extended noise and Kingman trees have the same
+shape law. Suppose also that for each positive order `k` the Kingman branch fraction
+converges in probability to `c k`, with `c 2 ≠ 0`. Then for each positive order `j`, the
+ordinary noise branch fraction converges in probability to `c (j + 1) / c 2` as the sample
+grows. One pruning shifts the order by one; the ordinary tree's own leaf count supplies
+the denominator. -/
 theorem noiseFraction_concentrates {μ : Measure ℝ} (hlaw : ∀ n, SameShapeLaw μ n)
     {c : ℕ → ℝ} (hc : ∀ j, 0 < j → Concentrates (fun n => randomJoining (n + 1))
       (fun _ h => kingmanFraction j h) (c j)) (h₂ : c 2 ≠ 0) {j : ℕ} (hj : 0 < j) :
@@ -220,9 +224,10 @@ theorem noiseFraction_concentrates {μ : Measure ℝ} (hlaw : ∀ n, SameShapeLa
       ext w
       simp only [A, Set.mem_ofPred_eq, noiseFraction, ← prune_extendedShape, branchCount_prune]
 
-/-- An index shift and renormalization by the order-two frequency preserve the root
-exponent. The shift changes the exponent from `-1/(j+1)` to `-1/j`; these are not equal
-at finite `j`. -/
+/-- If `c` satisfies the root-Horton law with exponent `R` and `c j` is strictly positive
+for every positive order `j`, then the shifted, normalized frequencies `c (j + 1) / c 2`
+satisfy the same law with exponent `R`. The shift changes the inverse-root exponent from
+`-1/(j+1)` to `-1/j`; these are not equal at finite `j`. -/
 theorem RootLaw.pruned {c : ℕ → ℝ} {R : ℝ} (h : RootLaw c R)
     (hc : ∀ j, 0 < j → 0 < c j) : RootLaw (fun j => c (j + 1) / c 2) R := by
   refine ⟨h.1, ?_⟩
