@@ -11,6 +11,8 @@ import MathlibExt.Algebra.Homology.Embedding.MapExtend
 import Mathlib.Algebra.Category.ModuleCat.Abelian
 import Mathlib.Algebra.Homology.Single
 import Mathlib.Data.ULift
+import Mathlib.Algebra.Category.ModuleCat.Ulift
+import Mathlib.LinearAlgebra.Prod
 
 /-!
 # Zero-extension comparison across independent index and category worlds
@@ -124,5 +126,100 @@ example :
     rfl
   · rw [htriple]
     rfl
+
+namespace DistinctCategoryWorlds
+
+private abbrev C := ModuleCat.{0} ℤ
+private abbrev D := ModuleCat.{1} ℤ
+private abbrev Z : C := ModuleCat.of ℤ ℤ
+
+/-- The private test functor doubles the module, so it is a genuinely
+nonidentity construction before the independent universe lift. -/
+private def doubleFunctor : C ⥤ C where
+  obj M := ModuleCat.of ℤ (M × M)
+  map f := ModuleCat.ofHom (f.hom.prodMap f.hom)
+  map_id M := by
+    apply ModuleCat.hom_injective
+    exact LinearMap.prodMap_id
+  map_comp f g := by
+    apply ModuleCat.hom_injective
+    exact (LinearMap.prodMap_comp f.hom g.hom f.hom g.hom).symm
+
+private instance instDoubleFunctorPreservesZero : doubleFunctor.PreservesZeroMorphisms where
+  map_zero M N := by
+    apply ModuleCat.hom_injective
+    exact LinearMap.prodMap_zero
+
+private abbrev F : C ⥤ D := doubleFunctor ⋙ ModuleCat.uliftFunctor.{1, 0} ℤ
+private abbrev V : D := F.obj Z
+private abbrev K : ChainComplex C ℕ := (ChainComplex.single₀ C).obj Z
+private abbrev triple : Z ⟶ Z := ModuleCat.ofHom ((3 : ℤ) • LinearMap.id)
+private abbrev φ : K ⟶ K := (ChainComplex.single₀ C).map triple
+private abbrev mappedK := (F.mapHomologicalComplex (ComplexShape.down ℕ)).obj K
+private abbrev rawChart : (K.extend embedding).X degree ≅ Z :=
+  K.extendXIso embedding (i := 0) (i' := degree) rfl
+private abbrev mappedChart : (mappedK.extend embedding).X degree ≅ V :=
+  mappedK.extendXIso embedding (i := 0) (i' := degree) rfl
+private abbrev comparison := F.mapHomologicalComplexExtendIso embedding
+private abbrev coordinateComparison : V ⟶ V :=
+  mappedChart.inv ≫ (comparison.hom.app K).f degree ≫ F.map rawChart.hom
+private abbrev extendedTriple := HomologicalComplex.extendMap φ embedding
+private abbrev coordinateTriple : Z ⟶ Z :=
+  rawChart.inv ≫ extendedTriple.f degree ≫ rawChart.hom
+private abbrev unitPair : V := ULift.up ((1 : ℤ), (2 : ℤ))
+
+/-- A nonzero two-coordinate input is independently chosen before the extension
+comparison; the doubled map is computed coordinatewise. -/
+example : (F.map triple).hom unitPair = ULift.up ((3 : ℤ), (6 : ℤ)) ∧
+    unitPair ≠ 0 ∧ (F.map triple).hom unitPair ≠ unitPair := by
+  refine ⟨rfl, ?_, ?_⟩
+  · intro h
+    have hfirst := congrArg (fun x : V => x.down.1) h
+    norm_num [unitPair] at hfirst
+  · intro h
+    have hvalue : (F.map triple).hom unitPair = ULift.up ((3 : ℤ), (6 : ℤ)) := rfl
+    have hfirst := congrArg (fun x : V => x.down.1) (hvalue.symm.trans h)
+    norm_num [unitPair] at hfirst
+
+/-- The canonical extension comparison is exercised by a nonidentity functor
+from small modules to a strictly larger module-category universe, with the
+complex degree index lifted independently to universe three. -/
+example : coordinateComparison.hom unitPair = unitPair ∧
+    (F.map coordinateTriple).hom unitPair = ULift.up ((3 : ℤ), (6 : ℤ)) ∧
+    (F.mapHomologicalComplex (ComplexShape.down ℕ) ⋙ embedding.extendFunctor D).map φ ≫
+        comparison.hom.app K =
+      comparison.hom.app K ≫
+        (embedding.extendFunctor C ⋙ F.mapHomologicalComplex _).map φ := by
+  have hc : (comparison.hom.app K).f degree ≫ F.map rawChart.hom = mappedChart.hom :=
+    F.mapHomologicalComplexExtendIso_hom_app_f embedding K 0 degree rfl
+  have hcoordinate : coordinateComparison = 𝟙 V := by
+    exact (congrArg
+      (fun z : (mappedK.extend embedding).X degree ⟶ V => mappedChart.inv ≫ z) hc).trans
+      mappedChart.inv_hom_id
+  have htriple : coordinateTriple = triple := by
+    let c := K.extendXIso embedding (i := 0) (i' := degree) rfl
+    let m := φ.f 0
+    have hc : c.inv ≫ c.hom = (𝟙 (K.X 0) : K.X 0 ⟶ K.X 0) := c.inv_hom_id
+    have hleft : c.inv ≫ (c.hom ≫ (m ≫ c.inv)) = m ≫ c.inv :=
+      (Category.assoc c.inv c.hom (m ≫ c.inv)).symm.trans
+        ((congrArg (fun a : K.X 0 ⟶ K.X 0 => a ≫ (m ≫ c.inv)) hc).trans
+          (Category.id_comp (m ≫ c.inv)))
+    have hright : (m ≫ c.inv) ≫ c.hom = m :=
+      (Category.assoc m c.inv c.hom).trans
+        ((congrArg (fun a : K.X 0 ⟶ K.X 0 => m ≫ a) hc).trans (Category.comp_id m))
+    have hf : extendedTriple.f degree = c.hom ≫ m ≫ c.inv :=
+      HomologicalComplex.extendMap_f φ embedding (i := 0) (i' := degree) rfl
+    exact (congrArg
+      (fun a : (K.extend embedding).X degree ⟶ (K.extend embedding).X degree =>
+        c.inv ≫ a ≫ c.hom) hf).trans
+      ((congrArg (fun a : K.X 0 ⟶ (K.extend embedding).X degree => a ≫ c.hom) hleft).trans
+        (hright.trans (ChainComplex.single₀_map_f_zero triple)))
+  refine ⟨?_, ?_, comparison.hom.naturality φ⟩
+  · rw [hcoordinate]
+    rfl
+  · rw [htriple]
+    rfl
+
+end DistinctCategoryWorlds
 
 end MathlibExtTest.MapExtendIndependentWorlds

@@ -4,8 +4,8 @@
       "path": "MathlibExt/Algebra/Homology/Embedding/MapExtend.lean",
       "backport": "not-needed",
       "disposition": "diverged",
-      "published_sha256": "e5e20d81653b4c9e96f3cc48e6077cb079e80d9d68128852a5012058f45ea7e2",
-      "rationale": "Zero extension of complexes commutes with any functor preserving zero morphisms between categories with zero objects. The canonical comparison and its retained-degree law keep the same maps and proofs while allowing independent category object, category morphism, source-index and target-index universes.",
+      "published_sha256": "01c195bf4180a9566576baca6025ab405d6218f9e9c4092b40211afa71f757b3",
+      "rationale": "Import the reusable MathlibExt API with Atlas copyright headers and mathematical module documentation, omitting source-campaign and textbook-consumer commentary; add Atlas-written docstrings to the public declarations mapHomologicalComplexExtendIso and mapHomologicalComplexExtendIso_hom_app_f so that they get declaration pages. The canonical Main producer is retained byte-for-byte; this contribution adds importing tests across distinct category universes using a nonidentity doubled-module functor followed by native universe lift. No universe generalization is claimed.",
       "upstream_commit": "9a495da20622876d4a72852b4de7e0921e976bc0",
       "upstream_sha256": "fe19320e0e14f3451495f6b50f8fec8cde8a3bf77277a5613773a013538aa199"
     }
