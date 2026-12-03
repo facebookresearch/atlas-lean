@@ -16,12 +16,17 @@ public import CSLibExt.Algorithms.Lean.DataStructures.BraunTree.OfList
 public import CSLibExt.Algorithms.Lean.DataStructures.BraunTree.ToList
 public import CSLibExt.Algorithms.Lean.DataStructures.BraunTree.Size
 public import CSLibExt.Algorithms.Lean.DataStructures.BraunTree.Balance
+public import CSLibExt.Algorithms.Lean.DataStructures.BraunTree.Complete
+public import CSLibExt.Algorithms.Lean.DataStructures.BraunTree.PriorityQueue
+public import CSLibExt.Algorithms.Lean.DataStructures.BraunTree.ReplaceMin
+public import CSLibExt.Algorithms.Lean.DataStructures.BraunTree.Sorting
 
 /-!
-# Braun trees and arrays via Braun trees
+# Braun trees, arrays, and priority queues via Braun trees
 
 Braun trees, the array and flexible-array ADTs built on them,
-linear-time conversions between lists and Braun trees, and their
+linear-time conversions between lists and Braun trees, priority queues
+built on Braun trees, and sorting via those queues, with their
 running-time bounds. Import the submodules separately when only one
 API is needed.
 
@@ -49,6 +54,16 @@ Module map:
   `size_fast`.
 * `BraunTree.Balance` — `bal` (balanced-tree construction, with the
   almost-completeness result) and its linear running time.
+* `BraunTree.Complete` — `size1` and the `Nat.clog 2` closed form of
+  the height of an almost-complete tree, from `Basic`.
+* `BraunTree.PriorityQueue` — min-priority queues on Braun trees
+  (`insert`, `delLeft`, `siftDown`, `delMin`, `getMin`, `isEmpty`),
+  their correctness, and the priority-queue ADT discharge.
+* `BraunTree.ReplaceMin` — a second deletion (`delMin2`, via `merge`)
+  and the second ADT discharge.
+* `BraunTree.Sorting` — sorting via the priority queues (insertion /
+  merge extraction, and bottom-up `heapify` / `delMin` extraction),
+  with the `O(n log n)` step-count bounds.
 
 The Ω(n lg n) lower bound for `array` (§7.3's Θ(n lg n) claim) is
 not formalised; only the O(n lg n) upper bound (`Tadds_le_array`)
