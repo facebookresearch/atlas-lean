@@ -33,6 +33,8 @@ open BinaryQuadraticForm
 
 open scoped MatrixGroups
 
+open ModularGroup (T)
+
 namespace PrimitiveRepresentationsRoots
 
 -- The value `q(x, y)`.
@@ -182,18 +184,17 @@ private theorem substitute_neg (f : ℤ × ℤ × ℤ) (γ : SL(2, ℤ)) :
   simp only [substitute, Matrix.SpecialLinearGroup.coe_neg, Matrix.neg_apply]
   refine Prod.ext ?_ (Prod.ext ?_ ?_) <;> simp only <;> ring
 
--- The upper unitriangular matrix with entry `t`.
-private def T (t : ℤ) : SL(2, ℤ) := ⟨!![1, t; 0, 1], by simp [Matrix.det_fin_two]⟩
-
-private theorem substitute_T_fst (F : ℤ × ℤ × ℤ) (t : ℤ) : (substitute F (T t)).1 = F.1 := by
-  simp [substitute, T]
+private theorem substitute_T_fst (F : ℤ × ℤ × ℤ) (t : ℤ) :
+    (substitute F (T ^ t)).1 = F.1 := by
+  simp [substitute, ModularGroup.coe_T_zpow]
 
 private theorem substitute_T_snd (F : ℤ × ℤ × ℤ) (t : ℤ) :
-    (substitute F (T t)).2.1 = F.2.1 + 2 * F.1 * t := by simp [substitute, T]; ring
+    (substitute F (T ^ t)).2.1 = F.2.1 + 2 * F.1 * t := by
+  simp [substitute, ModularGroup.coe_T_zpow]; ring
 
--- Two matrices of `SL₂(ℤ)` with the same first column differ by some `T t` on the right.
+-- Two matrices of `SL₂(ℤ)` with the same first column differ by some `T ^ t` on the right.
 private theorem eq_mul_T {δ δ' : SL(2, ℤ)} (h0 : δ' 0 0 = δ 0 0) (h1 : δ' 1 0 = δ 1 0) :
-    δ' = δ * T (δ 1 1 * δ' 0 1 - δ 0 1 * δ' 1 1) := by
+    δ' = δ * T ^ (δ 1 1 * δ' 0 1 - δ 0 1 * δ' 1 1) := by
   have hd : δ 0 0 * δ 1 1 - δ 0 1 * δ 1 0 = 1 := by
     have := δ.det_coe; rwa [Matrix.det_fin_two] at this
   have hd' : δ' 0 0 * δ' 1 1 - δ' 0 1 * δ' 1 0 = 1 := by
@@ -201,15 +202,16 @@ private theorem eq_mul_T {δ δ' : SL(2, ℤ)} (h0 : δ' 0 0 = δ 0 0) (h1 : δ'
   rw [h0, h1] at hd'
   ext i j
   rw [Matrix.SpecialLinearGroup.coe_mul]
-  simp only [Matrix.mul_apply, Fin.sum_univ_two, T]
+  simp only [Matrix.mul_apply, Fin.sum_univ_two, ModularGroup.coe_T_zpow]
   fin_cases i <;> fin_cases j <;> simp [h0, h1]
   · linear_combination -(δ' 0 1) * hd + δ 0 1 * hd'
   · linear_combination -(δ' 1 1) * hd + δ 1 1 * hd'
 
--- The first column of `δ * T t` is the first column of `δ`.
+-- The first column of `δ * T ^ t` is the first column of `δ`.
 private theorem mul_T_col (δ : SL(2, ℤ)) (t : ℤ) :
-    (δ * T t) 0 0 = δ 0 0 ∧ (δ * T t) 1 0 = δ 1 0 := by
-  rw [Matrix.SpecialLinearGroup.coe_mul]; simp [Matrix.mul_apply, Fin.sum_univ_two, T]
+    (δ * T ^ t) 0 0 = δ 0 0 ∧ (δ * T ^ t) 1 0 = δ 1 0 := by
+  rw [Matrix.SpecialLinearGroup.coe_mul]
+  simp [Matrix.mul_apply, Fin.sum_univ_two, ModularGroup.coe_T_zpow]
 
 -- The `β ∈ [0, 2n)` with `β² ≡ D (mod 4n)`.
 private def roots (D : ℤ) (n : ℕ) : Finset ℕ :=
@@ -248,7 +250,7 @@ private theorem exists_beta {D : ℤ} (hfund : IsFundamentalDiscriminant D) (hD 
   set k := G.2.1 / (2 * n)
   set β' := G.2.1 % (2 * n) with hβ'
   obtain ⟨hβ0, hβ1⟩ : 0 ≤ β' ∧ β' < 2 * n := ⟨Int.emod_nonneg _ h2n.ne', Int.emod_lt_of_pos _ h2n⟩
-  set F := substitute G (T (-k)) with hF
+  set F := substitute G (T ^ (-k)) with hF
   have hF1 : F.1 = n := by rw [hF, substitute_T_fst, hG1]
   have hF2 : F.2.1 = β' := by rw [hF, substitute_T_snd, hG1, hβ', Int.emod_def]; ring
   have hFd : discrim F.1 F.2.1 F.2.2 = D := by
@@ -261,21 +263,21 @@ private theorem exists_beta {D : ℤ} (hfund : IsFundamentalDiscriminant D) (hD 
   have hβnat : ((β'.toNat : ℕ) : ℤ) = β' := Int.toNat_of_nonneg hβ0
   have hdiv' : (4 * n : ℤ) ∣ ((β'.toNat : ℕ) : ℤ) ^ 2 - D := by rwa [hβnat]
   have hFeq : F = formOf n D (β'.toNat : ℕ) := by rw [hβnat]; exact Prod.ext hF1 (Prod.ext hF2 hF3)
-  have hFq : F = substitute q (δ * T (-k)) := by rw [hF, hG, substitute_mul]
+  have hFq : F = substitute q (δ * T ^ (-k)) := by rw [hF, hG, substitute_mul]
   have hD0 : D < 0 := by omega
-  have hqred : q = red n D (β'.toNat : ℕ) := eq_red hn hD0 hdiv' ⟨(δ * T (-k))⁻¹, by
+  have hqred : q = red n D (β'.toNat : ℕ) := eq_red hn hD0 hdiv' ⟨(δ * T ^ (-k))⁻¹, by
     rw [← hFeq, hFq, substitute_mul, mul_inv_cancel, substitute_one]⟩ hr
   refine ⟨β'.toNat, Finset.mem_filter.2 ⟨Finset.mem_range.2 (by omega), hdiv'⟩, hqred, ?_⟩
   have hprim := gcd_eq_one_of_isFundamentalDiscriminant (hdq ▸ hfund)
-  have haut : substitute (q.1, q.2.1, q.2.2) (δ * T (-k) * gam n D (β'.toNat : ℕ)) =
+  have haut : substitute (q.1, q.2.1, q.2.2) (δ * T ^ (-k) * gam n D (β'.toNat : ℕ)) =
       (q.1, q.2.1, q.2.2) := by
     change substitute q _ = q
     rw [← substitute_mul, ← hFq, hFeq, ← gam_spec hn hD0 hdiv', ← hqred]
   obtain ⟨hc0, hc1⟩ := mul_T_col δ (-k)
   rcases automorph hr hprim (hdq ▸ hD) haut with h | h
-  · have he : δ * T (-k) = (gam n D (β'.toNat : ℕ))⁻¹ := eq_inv_of_mul_eq_one_left h
+  · have he : δ * T ^ (-k) = (gam n D (β'.toNat : ℕ))⁻¹ := eq_inv_of_mul_eq_one_left h
     exact Or.inl (Prod.ext (by rw [← h0, ← hc0, he]; rfl) (by rw [← h1, ← hc1, he]; rfl))
-  · have he : δ * T (-k) = -(gam n D (β'.toNat : ℕ))⁻¹ := by
+  · have he : δ * T ^ (-k) = -(gam n D (β'.toNat : ℕ))⁻¹ := by
       rw [eq_mul_inv_of_mul_eq h, neg_one_mul]
     refine Or.inr (Prod.ext ?_ ?_)
     · rw [← h0, ← hc0, he]; simp [p₀, Matrix.SpecialLinearGroup.coe_neg]
@@ -301,7 +303,7 @@ private theorem beta_eq {D : ℤ} (hD : D < 0) {n : ℕ} (hn : 0 < n) {β₁ β�
   have hT := eq_mul_T (δ := δ₁) (δ' := (gam n D β₂)⁻¹) hc0.symm hc1.symm
   set t := δ₁ 1 1 * (gam n D β₂)⁻¹ 0 1 - δ₁ 0 1 * (gam n D β₂)⁻¹ 1 1
   have h := congrArg (fun F : ℤ × ℤ × ℤ => F.2.1)
-    (show formOf n D β₂ = substitute (formOf n D β₁) (T t) by
+    (show formOf n D β₂ = substitute (formOf n D β₁) (T ^ t) by
       rw [formOf_eq hn hD hd2, hT, ← substitute_mul, hδ₁])
   simp only [substitute_T_snd, formOf] at h
   have ht : t = 0 := by
