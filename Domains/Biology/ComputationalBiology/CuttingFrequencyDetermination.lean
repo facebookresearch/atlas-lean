@@ -55,9 +55,12 @@ activity of the protospacer-adjacent motif of the site. The score of the guide�
 
 `CFD = aPAM * ∏ p ∈ M, a p (t p)`,
 
-with the empty product equal to `1`, so a perfectly matched site with a canonical motif scores
-`1`, and every mismatch can only lower the score. Positions and mismatch types range over
-arbitrary types, of which the source's twenty positions and twelve pairings are one choice. -/
+with the empty product equal to `1`. The score is the activity predicted by assuming that
+mismatches act independently and multiplicatively on cutting frequency, with no interaction
+between positions and no dependence on the number of mismatches beyond the product. Positions
+and mismatch types range over arbitrary types, of which the source's twenty positions and twelve
+pairings are one choice. Its range, the factor a further mismatch contributes and its
+monotonicity, for activities in `[0, 1]`, are `cfdScore_spec`. -/
 @[expose] public noncomputable def cfdScore (aPAM : ℝ) (a : ι → τ → ℝ) (t : ι → τ)
     (M : Finset ι) : ℝ :=
   aPAM * ∏ p ∈ M, a p (t p)
