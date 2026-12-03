@@ -15,8 +15,9 @@ public import CSLibExt.Crypto.Hash.SecondPreimage
 
 A collision finder samples a uniform target and a uniform random tape, then returns the target
 and its answer. The concrete collision advantage equals the success probability of the
-second-preimage experiment. Thus collision resistance under a class that admits these finders
-gives second-preimage resistance with no probability loss and no compression assumption.
+second-preimage experiment. If the hash family has a single polynomial-time evaluator on the
+unary parameter and message, collision resistance against a class admitting these finders gives
+second-preimage resistance with no probability loss or compression assumption.
 
 ## References
 
