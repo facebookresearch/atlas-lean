@@ -9,6 +9,10 @@ $$
 \frac{\log2}{257}\le\liminf_{k\to\infty}S(k)\le\limsup_{k\to\infty}S(k)\le\log2.
 $$
 
+## Depends on
+
+- [The least denominator missing from exact-length expansions](least-missing-denominator.md)
+
 ## Proof depends on
 
 - [Exact-marker padding](pad-an-expansion-preserving-denominator.md)
