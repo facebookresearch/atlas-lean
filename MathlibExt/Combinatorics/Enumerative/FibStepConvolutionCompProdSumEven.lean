@@ -44,6 +44,8 @@ Robert Frontczak and Karol Gryszka, "General Convolution Sums Involving Fibonacc
 Numbers", *Journal of Integer Sequences* 27 (2024), Article 24.8.8, pp. 1–29. The even
 and odd convolutions are Theorem 35, equations (38) and (39)
 (<https://cs.uwaterloo.ca/journals/JIS/VOL27/Gryszka/gryszka12.pdf#page=21>, p. 21).
+Both sides of (39) and the right side of (38) print subscripts $k_j$; we read these as $k_{j+1}$
+because $K(r, b)$ consists of tuples $(k_1, \dots, k_r)$ (p. 14).
 The four-fold convolution is Theorem 32 (p. 20). Its identity is proved here by clearing the four
 denominators (§1, p. 2) and comparing coefficients; the source derives it from Theorem 31,
 equation (36), with $m = 2$.
