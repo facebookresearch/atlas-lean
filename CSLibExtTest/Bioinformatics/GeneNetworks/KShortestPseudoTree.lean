@@ -104,7 +104,7 @@ theorem mem_topPaths_one_path : [0, 4, 2, 1] ∈ topPaths G d 0 2 1 := by
     · exact absurd hlt (lt_irrefl _)
   exact (Finset.card_le_card hsub).trans_lt (by simp)
 
-theorem not_mem_topPaths_prefix : [0, 4, 2] ∉ topPaths G d 0 2 2 := by
+theorem notMem_topPaths_prefix : [0, 4, 2] ∉ topPaths G d 0 2 2 := by
   obtain ⟨h1, h2, h3, -, -⟩ := pathLength_examples
   rw [mem_topPaths, not_and, not_lt]
   intro _
@@ -122,7 +122,7 @@ theorem not_mem_topPaths_prefix : [0, 4, 2] ∉ topPaths G d 0 2 2 := by
 /-- The prefix `[0, 4, 2]` of the top-2 path `[0, 4, 2, 1]` is a dummy node. -/
 theorem isDummyNode_example : IsDummyNode G d 0 2 [0, 4, 2] := by
   refine ⟨mem_pseudoTree.mpr (Or.inr ⟨1, by decide, [0, 4, 2, 1], mem_topPaths_one_path,
-    by simp, ⟨[1], rfl⟩⟩), by simp, 2, rfl, not_mem_topPaths_prefix⟩
+    by simp, ⟨[1], rfl⟩⟩), by simp, 2, rfl, notMem_topPaths_prefix⟩
 
 theorem topPaths_two : topPaths G d 0 2 2 = {[0, 1, 2], [0, 1, 3, 2]} := by
   obtain ⟨h1, h2, h3, -, -⟩ := pathLength_examples
@@ -135,7 +135,7 @@ theorem topPaths_two : topPaths G d 0 2 2 = {[0, 1, 2], [0, 1, 3, 2]} := by
     rcases hp' with rfl | rfl | rfl
     · exact Or.inl rfl
     · exact Or.inr rfl
-    · exact absurd hp not_mem_topPaths_prefix
+    · exact absurd hp notMem_topPaths_prefix
   · intro hp
     simp only [Finset.mem_insert, Finset.mem_singleton] at hp
     rw [mem_topPaths, simplePaths_two]

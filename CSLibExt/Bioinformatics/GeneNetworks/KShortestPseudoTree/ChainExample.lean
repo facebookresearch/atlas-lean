@@ -92,9 +92,6 @@ private theorem head?_desc {hi lo : ℕ} (h : lo ≤ hi) : (desc hi lo).head? = 
   · congr 1
     omega
 
-private theorem mem_range'_iff {s l x : ℕ} : x ∈ List.range' s l ↔ s ≤ x ∧ x < s + l := by
-  simp only [List.mem_range'_1]
-
 private theorem getLast?_range'_of_pos {s l : ℕ} (h : 1 ≤ l) :
     (List.range' s l).getLast? = some (s + l - 1) := by
   rw [List.getLast?_range']
@@ -134,11 +131,11 @@ private theorem getLast?_E {q m j i : ℕ} (h : i ≤ j) : (E q m j i).getLast? 
 
 private theorem mem_D {q m l x : ℕ} :
     x ∈ D q m l ↔ x ∈ C q m ∨ (q + 1 ≤ x ∧ x < q + 1 + l) := by
-  rw [D, List.mem_append, mem_range'_iff]
+  rw [D, List.mem_append, List.mem_range'_1]
 
 private theorem mem_E {q m j i x : ℕ} :
     x ∈ E q m j i ↔ x ∈ C q m ∨ (q + 1 ≤ x ∧ x < q + 1 + q) ∨ (i ≤ x ∧ x ≤ j) := by
-  rw [E, List.mem_append, List.mem_append, mem_range'_iff, mem_desc, or_assoc]
+  rw [E, List.mem_append, List.mem_append, List.mem_range'_1, mem_desc, or_assoc]
 
 -- Every simple path from `0` in the graph on the natural numbers has one of the three shapes.
 private theorem isForm_of_chain {q : ℕ} (hq : 1 ≤ q) (p : List ℕ) :
@@ -239,8 +236,8 @@ private theorem isChain_C {q m : ℕ} (hm1 : 1 ≤ m) : (C q m).IsChain (adjN q)
 private theorem isChain_range' {q l : ℕ} (hl : l ≤ q) :
     (List.range' (q + 1) l).IsChain (adjN q) := by
   refine (List.isChain_range' (q + 1) l 1).imp_of_mem_imp fun a b ha hb hab => ?_
-  have := mem_range'_iff.mp ha
-  have := mem_range'_iff.mp hb
+  have := List.mem_range'_1.mp ha
+  have := List.mem_range'_1.mp hb
   exact Or.inr (Or.inr (Or.inr (Or.inl ⟨by omega, by omega, by omega⟩)))
 
 private theorem isChain_D {q m l : ℕ} (hm1 : 1 ≤ m) (hm2 : m ≤ q) (hl2 : l ≤ q) :
@@ -277,7 +274,7 @@ private theorem nodup_D {q m l : ℕ} (hm1 : 1 ≤ m) : (D q m l).Nodup := by
   refine ⟨nodup_C hm1, List.nodup_range', fun x hx y hy hxy => ?_⟩
   subst hxy
   have := mem_C.mp hx
-  have := mem_range'_iff.mp hy
+  have := List.mem_range'_1.mp hy
   omega
 
 private theorem nodup_E {q m j i : ℕ} (hi1 : 1 ≤ i) (hjm : j < m) (hm2 : m ≤ q) :
@@ -329,8 +326,8 @@ private theorem pathLength_range' (q l : ℕ) :
     pathLength (dR q) (List.range' (q + 1) l) = 0 := by
   refine pathLength_eq_zero ((List.isChain_range' (q + 1) l 1).imp_of_mem_imp
     fun a b ha hb hab => ?_)
-  have := mem_range'_iff.mp ha
-  have := mem_range'_iff.mp hb
+  have := List.mem_range'_1.mp ha
+  have := List.mem_range'_1.mp hb
   simp only [dR, lenN]
   split_ifs with h1 h2
   · exact absurd h1 (by omega)
