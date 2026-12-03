@@ -32,9 +32,10 @@ with probability
 $$p_l(t) = P(\tau_l \le t < \tau_{l+1}) = \Big(\prod_{i=0}^{l-1} u_i\Big) \sum_{i=0}^{l}
 \frac{e^{-u_i t}}{\prod_{j \le l,\ j \ne i} (u_j - u_i)},$$
 
-and for small rates `p_l(t)` is the Armitage–Doll power law `(∏_{i < l} u_i) t^l / l!` up to an
-error of order `‖u‖^{l+1}`, with the explicit two-sided bound
-`e^{-m t} A ≤ p_l(t) ≤ A` for `A = (∏_{i < l} u_i) t^l / l!` and rates in `[0, m]`.
+and for small nonnegative pairwise distinct rates `p_l(t)` is the Armitage–Doll power law
+`(∏_{i < l} u_i) t^l / l!` up to an error of order `‖u‖^{l+1}`, with the explicit two-sided bound
+`e^{-m t} A ≤ p_l(t) ≤ A` for `A = (∏_{i < l} u_i) t^l / l!` and pairwise distinct rates in
+`[0, m]`.
 
 ## Main definitions
 
@@ -284,12 +285,17 @@ e^{-u_i x} \quad (x \ge 0), \qquad f_n(x) = 0 \quad (x < 0).$$
 For `n ≥ 1` positive pairwise distinct rates it is the density of a sum of `n` independent
 exponential variables with rates `u 0, …, u (n - 1)`
 (`ProbabilityTheory.hasLaw_sum_hypoexpMeasure`); for `n = 1` it is the exponential density
-`u 0 e^{-u 0 x}`. The definition is evaluated at any real rates and any `n` (`f_0 = 0`). -/
+`u 0 e^{-u 0 x}`. The definition is evaluated at any real rates and any `n` (`f_0 = 0`).
+
+Source: R. Zhang, I. Bozic, *Bulletin of Mathematical Biology* 86(12) (2024), 142, Appendix A.2,
+density of `τ'_{l+1}` (with `n = l + 1`). -/
 def hypoexpPDFReal (u : ℕ → ℝ) (n : ℕ) (x : ℝ) : ℝ :=
   if 0 ≤ x then ∑ i ∈ range n, hypoexpCoeff u n i * u i * exp (-(u i * x)) else 0
 
-/-- The hypoexponential density `hypoexpPDFReal u n` as an extended nonnegative real function
-(through `ENNReal.ofReal`, which sends negative values to `0`). -/
+/-- **The hypoexponential density as an extended nonnegative real function.** The density
+`hypoexpPDFReal u n` read in `ℝ≥0∞` through `ENNReal.ofReal`, which sends negative values to `0`;
+for nonnegative pairwise distinct rates it takes no negative value
+(`ProbabilityTheory.hypoexpPDFReal_nonneg`), so nothing is lost. -/
 def hypoexpPDF (u : ℕ → ℝ) (n : ℕ) (x : ℝ) : ℝ≥0∞ :=
   ENNReal.ofReal (hypoexpPDFReal u n x)
 
@@ -310,7 +316,10 @@ that a walk which leaves phase `i` after an independent exponential time of rate
 `l` at time `t`, where `τ_l` is the sum of the first `l` waiting times
 (`ProbabilityTheory.measure_sum_le_lt_sum_eq_hypoexpOccupancy`). For `l = 0` it is `e^{-u_0 t}`.
 The definition is evaluated at any real rates and times, with `a / 0 = 0` when two rates
-coincide. -/
+coincide.
+
+Source: R. Zhang, I. Bozic, *Bulletin of Mathematical Biology* 86(12) (2024), 142, Appendix A.2,
+Equations (A5) and (A6). -/
 def hypoexpOccupancy (u : ℕ → ℝ) (l : ℕ) (t : ℝ) : ℝ :=
   (∏ i ∈ range l, u i) *
     ∑ i ∈ range (l + 1), exp (-(u i * t)) / ∏ j ∈ (range (l + 1)).erase i, (u j - u i)
@@ -353,8 +362,8 @@ lemma measurable_hypoexpPDFReal (u : ℕ → ℝ) (n : ℕ) : Measurable (hypoex
 lemma measurable_hypoexpPDF (u : ℕ → ℝ) (n : ℕ) : Measurable (hypoexpPDF u n) :=
   ENNReal.measurable_ofReal.comp (measurable_hypoexpPDFReal u n)
 
-
-/-- The occupancy probability is nonnegative for nonnegative pairwise distinct rates and `t ≥ 0`. -/
+/-- **The occupancy probability is nonnegative.** For nonnegative pairwise distinct rates
+`u 0, …, u l` and `t ≥ 0`, `0 ≤ p_l(t)`. -/
 lemma hypoexpOccupancy_nonneg (u : ℕ → ℝ) (l : ℕ) (hinj : Set.InjOn u (range (l + 1) : Set ℕ))
     (hu : ∀ i < l + 1, 0 ≤ u i) {t : ℝ} (ht : 0 ≤ t) : 0 ≤ hypoexpOccupancy u l t := by
   rw [hypoexpOccupancy_eq_kernel]
@@ -429,7 +438,6 @@ theorem hypoexpOccupancy_armitageDoll (u : ℕ → ℝ) (l : ℕ)
           mul_le_mul_of_nonneg_right hPm (by positivity)
       _ = _ := by ring
 
-
 /-- **The Armitage–Doll power law as a small-rate asymptotic.** Fix `l` and `t ≥ 0`. As the rate
 vector `v = (u 0, …, u l)` tends to `0` through vectors with nonnegative pairwise distinct
 entries,
@@ -437,7 +445,10 @@ entries,
 $$p_l(t) = \Big(\prod_{i < l} u_i\Big) \frac{t^l}{l!} + O\big(\|v\|^{l+1}\big),$$
 
 with `‖v‖ = max_i |u i|`; the implied constant is `t^{l+1} / l!`. Here the rates are the entries
-of `v`, extended by `0` beyond index `l`. -/
+of `v`, extended by `0` beyond index `l`.
+
+Source: R. Zhang, I. Bozic, *Bulletin of Mathematical Biology* 86(12) (2024), 142, Results,
+"Population Sizes", Equation (2), and Appendix A.2, Equation (A6). -/
 theorem isBigO_hypoexpOccupancy_sub (l : ℕ) {t : ℝ} (ht : 0 ≤ t) :
     (fun v : Fin (l + 1) → ℝ ↦
         (∏ i ∈ range l, (fun i : ℕ ↦ if h : i < l + 1 then v ⟨i, h⟩ else 0) i) * t ^ l /
@@ -466,7 +477,8 @@ theorem isBigO_hypoexpOccupancy_sub (l : ℕ) {t : ℝ} (ht : 0 ≤ t) :
   calc _ ≤ ‖v‖ ^ (l + 1) * t ^ (l + 1) / l.factorial := h1.trans h2
     _ = t ^ (l + 1) / l.factorial * ‖v‖ ^ (l + 1) := by ring
 
-/-- The hypoexponential density is nonnegative for nonnegative pairwise distinct rates. -/
+/-- **The hypoexponential density is nonnegative.** For nonnegative pairwise distinct rates
+`u 0, …, u (n - 1)` and every real `x`, `0 ≤ f_n(x)`. -/
 lemma hypoexpPDFReal_nonneg (u : ℕ → ℝ) {n : ℕ} (hu : ∀ i < n, 0 ≤ u i)
     (hinj : Set.InjOn u (range n : Set ℕ)) (x : ℝ) : 0 ≤ hypoexpPDFReal u n x := by
   by_cases hx : 0 ≤ x
