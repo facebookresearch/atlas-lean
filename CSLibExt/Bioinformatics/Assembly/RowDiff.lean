@@ -51,7 +51,7 @@ none of the results depends on that choice.
 
 ## Modelling notes
 
-* Algorithm 1 halts from `i` when its loop reaches an anchor after finitely many passes
+* Algorithm 1 halts from `i` exactly when its loop reaches an anchor after finitely many passes
   (`dom_reconstruct_iff`: some iterate `succⁿ i` is defined and is an anchor). A pass from a
   vertex that is neither an anchor nor has a successor is undefined, so the run does not halt.
 * The source requires sinks to be anchors and does not define the transformed row of a sink that
