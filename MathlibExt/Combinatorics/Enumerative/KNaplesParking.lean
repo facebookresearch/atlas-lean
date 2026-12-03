@@ -259,6 +259,32 @@ private theorem matches_set {n l q : ℕ} {ds : List ℕ} (hl : l < ds.length)
 end naplesPark_drop_set_isSome
 
 open naplesPark_drop_set_isSome in
+/-- **Selection by the finite Naples rule.** A selected spot is vacant and within the allowed
+range. Any vacant reachable spot at or below the preference is no farther right than the chosen
+spot, which then is itself at or below the preference. The chosen spot is also no farther right
+than any vacant spot strictly above the preference. If no spot is selected, every vacant spot
+is below the backward limit.
+
+Source: J. P. Carvalho, P. E. Harris, G. Rojas Kirby, N. Tripeny and A. R. Vindas Meléndez,
+*Enumerating k-Naples Parking Functions through Catalan Objects*, INTEGERS 24 (2024),
+Article A44, Section 1. -/
+public theorem naplesSpot_spec {n k a : ℕ} (occ : List ℕ) (ha : 1 ≤ a ∧ a ≤ n) :
+    match naplesSpot n k occ a with
+    | some s => (1 ≤ s ∧ s ≤ n ∧ s ∉ occ) ∧ a - k ≤ s ∧
+        (∀ t, 1 ≤ t → t ≤ n → t ∉ occ → a - k ≤ t → t ≤ a → t ≤ s ∧ s ≤ a) ∧
+        (∀ t, 1 ≤ t → t ≤ n → t ∉ occ → a < t → s ≤ t)
+    | none => ∀ t, 1 ≤ t → t ≤ n → t ∉ occ → t < a - k := by
+  have h := spot_spec (k := k) occ ha
+  cases hspot : naplesSpot n k occ a with
+  | none =>
+    rw [hspot] at h
+    exact fun t hp hn hf => h t ⟨hp, hn, hf⟩
+  | some s =>
+    rw [hspot] at h
+    exact ⟨h.free, h.reach, fun t hp hn hf => h.back t ⟨hp, hn, hf⟩,
+      fun t hp hn hf => h.forward t ⟨hp, hn, hf⟩⟩
+
+open naplesPark_drop_set_isSome in
 /-- **Remaining cars still park after moving a car to an earlier spot.** Let $(a_1, \dots, a_n)$
 be a parking preference with $1 \le a_j \le n$ for every $j$, with which all $n$ cars, arriving in
 order into an empty lot, park under the $k$-Naples rule on the spots $1, \dots, n$, car $j$ in
