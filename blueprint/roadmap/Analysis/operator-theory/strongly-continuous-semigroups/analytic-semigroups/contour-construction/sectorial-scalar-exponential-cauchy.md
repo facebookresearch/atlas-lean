@@ -1,6 +1,6 @@
 # Scalar exponential Cauchy formula on a sectorial contour
 
-For r>0, π/2<θ<π, complex w≠0 with |arg w|<θ-π/2, and a outside Γ(r,θ), the normalized Γ integral of exp(wλ)/(λ-a) equals exp(wa) if |a|<r or |arg a|>θ, and equals0 if |a|>r and |arg a|<θ.
+For r>0, π/2<θ<π, complex w≠0 with |arg w|<θ-π/2, and a outside Γ(r,θ), the normalized Γ integral of exp(wλ)/(λ-a) equals exp(wa) if $|a|<r$ or $|\arg a|>\theta$, and equals0 if |a|>r and |arg a|<θ.
 
 ## Proof sketch
 
