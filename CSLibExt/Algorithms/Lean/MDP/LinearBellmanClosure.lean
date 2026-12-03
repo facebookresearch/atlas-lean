@@ -35,9 +35,9 @@ being `PMF.expect`.
 * `bellman_closure_forces_linear_transitions` states both.
 
 `MDP.ofPMF r P` reads the kernel as the transition probabilities of a finite Markov decision
-process, so that `qPolicyBellman` is the undiscounted `qValue` of the value `x' ↦ Q x' (π x')`
-(`qPolicyBellman_eq_qValue`) and the finite-horizon optimal values of
-`CSLibExt.Algorithms.Lean.MDP.FiniteHorizon` apply.
+process, which is stochastic (`MDP.stochastic_ofPMF`), so that `qPolicyBellman` is the
+undiscounted `qValue` of the value `x' ↦ Q x' (π x')` (`qPolicyBellman_eq_qValue`) and the
+finite-horizon optimal values of `CSLibExt.Algorithms.Lean.MDP.FiniteHorizon` apply.
 
 ## References
 
@@ -101,6 +101,15 @@ noncomputable def MDP.ofPMF (r : S → A → ℝ) (P : S → A → PMF S) : MDP 
   reward := r
   prob x a x' := (P x a x').toReal
 
+-- `MDP.ofPMF r P` is stochastic, so the finite-horizon results of
+-- `CSLibExt.Algorithms.Lean.MDP.FiniteHorizon` apply to it.
+theorem MDP.stochastic_ofPMF [Fintype S] (r : S → A → ℝ) (P : S → A → PMF S) :
+    (MDP.ofPMF r P).Stochastic := by
+  refine ⟨fun _ _ _ => ENNReal.toReal_nonneg, fun x a => ?_⟩
+  have h1 : ∑ x', P x a x' = 1 := (tsum_fintype fun x' => P x a x').symm.trans (PMF.tsum_coe _)
+  simp only [MDP.ofPMF]
+  rw [← ENNReal.toReal_sum fun x' _ => PMF.apply_ne_top _ _, h1, ENNReal.toReal_one]
+
 -- On finitely many states, the Bellman operator of `π` is the undiscounted `qValue` of
 -- `MDP.ofPMF r P` against the value `x' ↦ Q x' (π x')`.
 theorem qPolicyBellman_eq_qValue [Fintype S] [MeasurableSpace S] [MeasurableSingletonClass S]
@@ -152,7 +161,7 @@ theorem exists_realizable_not_linear_transition :
       (∀ k : ℕ, (fun x a => qValue (MDP.ofPMF r P) 1
           (FiniteHorizon.finiteHorizonValue (MDP.ofPMF r P) 1 k) x a) ∈ linearQClass φ) ∧
       ¬ ∃ μ : Unit → Fin 1 → ℝ, ∀ x x' a, (P x a x').toReal = φ x a ⬝ᵥ μ x' := by
-  refine ⟨fun _ _ => 0, fun _ _ => PMF.pure (), fun _ a => fun _ => if a then 1 else 0,
+  refine ⟨fun _ _ => 0, fun _ _ => PMF.pure (), fun _ a _ => if a then 1 else 0,
     fun _ _ => ⟨le_rfl, zero_le_one⟩, fun _ => ⟨true, false, ?_⟩, fun k => ?_, ?_⟩
   · intro h
     simpa using congr_fun h 0
