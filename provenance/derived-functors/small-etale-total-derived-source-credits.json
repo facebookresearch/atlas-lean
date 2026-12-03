@@ -27,7 +27,7 @@
     },
     {
       "path": "MathlibExtTest/AlgebraicGeometry/Sites/SmallEtaleTotalDerivedSectionsComparisonTests.lean",
-      "sha256": "d558be50265812779f3db8d49eae21bf17b2a91aed804c9fc51aa590c7855c32",
+      "sha256": "72eca90be347e937cd5bf8cc439879886d623ca59772aaae7acae4b7c8a97d7d",
       "source_kind": "new private application"
     },
     {
