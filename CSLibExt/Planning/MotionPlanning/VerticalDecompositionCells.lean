@@ -4235,4 +4235,133 @@ theorem card_filter_faceQuadruples_le_vertexCount {W : Workspace}
   exact le_trans (card_filter_faceQuadruples_le_startPairsAt W a)
     (card_startPairsAt_le_vertexCount hslab)
 
+/-- At most five edge pairs start a strip at a critical abscissa with a slab on the left. -/
+theorem card_startPairsAt_le_five {W : Workspace}
+    (hGP : W.GeneralPosition) {a' a : ℝ}
+    (hslabL : IsSlab W a' a) :
+    (startPairsAt W a).card ≤ 5 := by
+  obtain ⟨v, ⟨hvmem, hvx⟩, _⟩ :=
+    existsUnique_vertex_of_mem_critX hGP hslabL.2.1
+  rcases (startPairsAt W a).eq_empty_or_nonempty with hempty | hnonempty
+  · rw [hempty]; simp
+  obtain ⟨p₀, hp₀⟩ := hnonempty
+  obtain ⟨-, -, hstart₀⟩ := mem_startPairsAt.mp hp₀
+  obtain ⟨b₀, hb₀sc⟩ := hstart₀.2.1
+  obtain ⟨a₁, hslabR, -⟩ :=
+    exists_isSlab_right hslabL.2.1 hb₀sc.2.1 hb₀sc.2.2.1
+  have haa₁ : a < a₁ := hslabR.2.2.1
+  have ham : a < (a + a₁) / 2 := by linarith
+  have hma₁ : (a + a₁) / 2 < a₁ := by linarith
+  have hv : ∀ w ∈ W.allVertices, w 0 ≠ (a + a₁) / 2 :=
+    fun w hwm => vertex_x_ne_of_slab ham hma₁
+      (vertex_outside_of_isSlab hslabR) hwm
+  have hmem_inc : ∀ e ∈ edges W, v = e.1 ∨ v = e.2 →
+      e ∈ ((edges W).filter (fun e => e.1 = v ∨ e.2 = v)).toFinset := by
+    intro e he hinc
+    simp only [List.mem_toFinset, List.mem_filter, decide_eq_true_eq]
+    rcases hinc with h | h
+    · exact ⟨he, Or.inl h.symm⟩
+    · exact ⟨he, Or.inr h.symm⟩
+  have hinc_card :
+      (((edges W).filter (fun e => e.1 = v ∨ e.2 = v)).toFinset).card ≤ 2 :=
+    (List.toFinset_card_le _).trans (length_filter_incident_edges_le hGP v)
+  set S₀ := (startPairsAt W a).filter
+    (fun p => edgeY p.1 a < v 1 ∧ v 1 < edgeY p.2 a)
+  set S₁ := (startPairsAt W a).filter
+    (fun p => v = p.1.1 ∨ v = p.1.2)
+  set S₂ := (startPairsAt W a).filter
+    (fun p => v = p.2.1 ∨ v = p.2.2)
+  have hsub : startPairsAt W a ⊆ S₀ ∪ S₁ ∪ S₂ := by
+    intro p hp
+    obtain ⟨-, -, hstart⟩ := mem_startPairsAt.mp hp
+    rcases startPair_straddle_or_incident hGP hstart hslabL hvmem hvx with
+      h | h | h | h | h
+    · exact Finset.mem_union.mpr (Or.inl (Finset.mem_union.mpr
+        (Or.inl (Finset.mem_filter.mpr ⟨hp, h⟩))))
+    · exact Finset.mem_union.mpr (Or.inl (Finset.mem_union.mpr
+        (Or.inr (Finset.mem_filter.mpr ⟨hp, Or.inl h⟩))))
+    · exact Finset.mem_union.mpr (Or.inl (Finset.mem_union.mpr
+        (Or.inr (Finset.mem_filter.mpr ⟨hp, Or.inr h⟩))))
+    · exact Finset.mem_union.mpr
+        (Or.inr (Finset.mem_filter.mpr ⟨hp, Or.inl h⟩))
+    · exact Finset.mem_union.mpr
+        (Or.inr (Finset.mem_filter.mpr ⟨hp, Or.inr h⟩))
+  have h0 : S₀.card ≤ 1 := by
+    rw [Finset.card_le_one]
+    intro p hp p' hp'
+    obtain ⟨hpmem, hlo, hhi⟩ := Finset.mem_filter.mp hp
+    obtain ⟨hpmem', hlo', hhi'⟩ := Finset.mem_filter.mp hp'
+    obtain ⟨-, -, hstart⟩ := mem_startPairsAt.mp hpmem
+    obtain ⟨-, -, hstart'⟩ := mem_startPairsAt.mp hpmem'
+    obtain ⟨b, hb⟩ := exists_isFaceTrap_of_startPair hstart
+    obtain ⟨b', hb'⟩ := exists_isFaceTrap_of_startPair hstart'
+    obtain ⟨he1, he2⟩ :=
+      eq_of_isFaceTrap_straddle hb hb' hlo hhi hlo' hhi'
+    exact Prod.ext he1 he2
+  have h1 : S₁.card ≤ 2 := by
+    have hmaps : Set.MapsTo
+        (fun p : (plane × plane) × (plane × plane) => p.1) ↑S₁
+        ↑(((edges W).filter (fun e => e.1 = v ∨ e.2 = v)).toFinset) := by
+      intro p hp
+      obtain ⟨hpmem, hinc⟩ := Finset.mem_filter.mp (Finset.mem_coe.mp hp)
+      obtain ⟨he1, -, -⟩ := mem_startPairsAt.mp hpmem
+      exact Finset.mem_coe.mpr (hmem_inc p.1 he1 hinc)
+    have hinj : Set.InjOn
+        (fun p : (plane × plane) × (plane × plane) => p.1) ↑S₁ := by
+      intro p hp p' hp' heq
+      have hpmem := (Finset.mem_filter.mp (Finset.mem_coe.mp hp)).1
+      have hpmem' := (Finset.mem_filter.mp (Finset.mem_coe.mp hp')).1
+      have hc := consecFreeAt_of_mem_startPairsAt hslabR hpmem
+      have hc' := consecFreeAt_of_mem_startPairsAt hslabR hpmem'
+      have heq1 : p.1 = p'.1 := heq
+      have hc'' : ConsecFreeAt W p.1 p'.2 ((a + a₁) / 2) := by
+        rw [heq1]
+        exact hc'
+      have heq2 : p.2 = p'.2 := consecFreeAt_upper_unique hv hc hc''
+      exact Prod.ext heq1 heq2
+    calc S₁.card
+        ≤ (((edges W).filter (fun e => e.1 = v ∨ e.2 = v)).toFinset).card :=
+          Finset.card_le_card_of_injOn _ hmaps hinj
+      _ ≤ 2 := hinc_card
+  have h2 : S₂.card ≤ 2 := by
+    have hmaps : Set.MapsTo
+        (fun p : (plane × plane) × (plane × plane) => p.2) ↑S₂
+        ↑(((edges W).filter (fun e => e.1 = v ∨ e.2 = v)).toFinset) := by
+      intro p hp
+      obtain ⟨hpmem, hinc⟩ := Finset.mem_filter.mp (Finset.mem_coe.mp hp)
+      obtain ⟨-, he2, -⟩ := mem_startPairsAt.mp hpmem
+      exact Finset.mem_coe.mpr (hmem_inc p.2 he2 hinc)
+    have hinj : Set.InjOn
+        (fun p : (plane × plane) × (plane × plane) => p.2) ↑S₂ := by
+      intro p hp p' hp' heq
+      have hpmem := (Finset.mem_filter.mp (Finset.mem_coe.mp hp)).1
+      have hpmem' := (Finset.mem_filter.mp (Finset.mem_coe.mp hp')).1
+      have hc := consecFreeAt_of_mem_startPairsAt hslabR hpmem
+      have hc' := consecFreeAt_of_mem_startPairsAt hslabR hpmem'
+      have heq2 : p.2 = p'.2 := heq
+      have hc'' : ConsecFreeAt W p'.1 p.2 ((a + a₁) / 2) := by
+        rw [heq2]
+        exact hc'
+      have heq1 : p.1 = p'.1 := consecFreeAt_lower_unique hv hc hc''
+      exact Prod.ext heq1 heq2
+    calc S₂.card
+        ≤ (((edges W).filter (fun e => e.1 = v ∨ e.2 = v)).toFinset).card :=
+          Finset.card_le_card_of_injOn _ hmaps hinj
+      _ ≤ 2 := hinc_card
+  calc (startPairsAt W a).card
+      ≤ (S₀ ∪ S₁ ∪ S₂).card := Finset.card_le_card hsub
+    _ ≤ S₀.card + S₁.card + S₂.card := by
+        have h01 := Finset.card_union_le S₀ S₁
+        have h012 := Finset.card_union_le (S₀ ∪ S₁) S₂
+        omega
+    _ ≤ 5 := by omega
+
+/-- At most five face quadruples start at a critical abscissa with a slab on the left. -/
+theorem card_filter_faceQuadruples_le_five {W : Workspace}
+    (hGP : W.GeneralPosition) {a' a : ℝ}
+    (hslabL : IsSlab W a' a) :
+    ((faceQuadruples W).filter (fun q => q.2.2.1 = a)).card ≤ 5 := by
+  exact le_trans (card_filter_faceQuadruples_le_startPairsAt W a)
+    (card_startPairsAt_le_five hGP hslabL)
+
 end Cslib.Planning.MotionPlanning.VerticalDecomposition
