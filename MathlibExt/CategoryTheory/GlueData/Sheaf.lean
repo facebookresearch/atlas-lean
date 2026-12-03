@@ -164,7 +164,7 @@ theorem sheaf_overlap_isPullback (i j : D.J) :
 `D : GlueData (Sheaf J (Type (max u w)))`, `[HasSheafify J (Type (max u w))]`
 and the selected `[HasMulticoequalizer D.diagram]`, each chart map
 `D.ι i : D.U i ⟶ D.glued` is monic, without subcanonicity. -/
-instance sheaf_ι_mono (i : D.J) : Mono (D.ι i) := by
+theorem sheaf_ι_mono (i : D.J) : Mono (D.ι i) := by
   let P := D.mapGlueData (sheafToPresheaf J (Type (max u w)))
   let S := presheafToSheaf J (Type (max u w))
   let e := (sheafificationNatIso J (Type (max u w))).app (D.U i)
