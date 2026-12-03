@@ -35,7 +35,7 @@ Its rest points are `0`, `1` and `x* = 2 (b - c) / (2 b - c) ∈ (0, 1)`. Every 
 in `(0, 1)` converges to `x*`, which is Lyapunov stable, and both pure states are unstable. If
 the producer keeps none of the benefit, the game is a Prisoner's Dilemma
 (`prisonersDilemmaMatrix`, payoffs `b - c`, `-c`, `b`, `0`): then `f_C - f_D = -c` and
-cooperation dies out.
+cooperation dies out from every state where defectors are present.
 
 ## Main definitions
 
@@ -95,8 +95,8 @@ payoff matrix (2). -/
 noncomputable def payoffMatrix (b c : ℝ) : Matrix (Fin 2) (Fin 2) ℝ :=
   !![b - c / 2, b - c; b, 0]
 
-/-- **Prisoner's Dilemma payoff matrix of the snowdrift comparison.** For a benefit `b` and a
-cost `c`, the payoff matrix of the Prisoner's Dilemma: its entry in row `i` and column `j` is the
+/-- **Prisoner's Dilemma payoff matrix for a benefit and a cost.** For a benefit `b` and a cost
+`c`, the payoff matrix of the Prisoner's Dilemma: its entry in row `i` and column `j` is the
 payoff to strategy `i` against strategy `j`, where strategy `0` is cooperate and `1` is defect. A
 cooperator gets `b - c` against a cooperator and `-c` against a defector; a defector gets `b`
 against a cooperator and `0` against a defector. In the game, a cooperator pays the cost `c` of a
@@ -578,7 +578,10 @@ games, extinction of cooperation in the Prisoner's Dilemma); F. Fu, M. A. Nowak 
 J. Theor. Biol. 266 (2010), 358–366, Introduction (the two payoff matrices, and under the
 replicator dynamics the extinction of cooperation in the Prisoner's Dilemma and the stable
 coexistence of cooperators and defectors at the cooperator frequency `1 - c / (2 b - c) = x*` in
-the snowdrift game). The other clauses are direct computations. -/
+the snowdrift game). The other clauses are direct computations, except the existence of
+solutions and the instability of the pure states, which follow from
+`Replicator.exists_isSolution_mulVec` and
+`EvolutionaryFolkTheoremWanted.isNash_of_isLyapunovStable`. -/
 theorem stable_coexistence (hc : 0 < c) (hcb : c < b) :
     let A := payoffMatrix b c
     let xs := 2 * (b - c) / (2 * b - c)
