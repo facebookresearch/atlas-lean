@@ -265,6 +265,13 @@ Carlitz q-Bernoulli Numbers and Polynomials*, INTEGERS 26 (2026), Article A85, S
 public noncomputable def qBracket (q x : ℝ) : ℝ :=
   (q ^ x - 1) / (q - 1)
 
+/-- **The $q$-bracket at a natural number.** For every real base $q$ and natural number $n$,
+$[n]_q = (q^n - 1)/(q - 1)$ uses ordinary natural powers of $q$. When $q = 1$ the quotient is $0$.
+-/
+public theorem qBracket_natCast (q : ℝ) (n : ℕ) :
+    qBracket q (n : ℝ) = (q ^ n - 1) / (q - 1) := by
+  rw [qBracket, Real.rpow_natCast]
+
 /-- **The $q$-analogue of $0$ is $0$.** For every real number $q$, $[0]_q = 0$, where
 $[x]_q = (q^x - 1)/(q - 1)$ is the $q$-analogue of a real number $x$, taken to be $0$ when
 $q = 1$.

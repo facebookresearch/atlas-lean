@@ -237,13 +237,12 @@ private lemma eq_of_eval_qpow_eq {q : ℝ} (hq0 : 0 < q) (hq1 : q ≠ 1) {P Q : 
 private noncomputable def qMoment (q : ℝ) (r : ℕ) : ℝ[X] →ₗ[ℝ] ℝ :=
   (q - 1) • (Polynomial.leval 1 ∘ₗ Polynomial.derivative ∘ₗ qAntiderivative q r)
 
-private lemma qMoment_monomial {q : ℝ} (hq0 : 0 < q) (hq1 : q ≠ 1) (r j : ℕ) (c : ℝ) :
+private lemma qMoment_monomial (q : ℝ) (r j : ℕ) (c : ℝ) :
     qMoment q r (monomial j c) = c * (((j + r : ℕ) : ℝ) / qBracket q ((j + r : ℕ) : ℝ)) := by
-  have hb := qBracket_sub hq0 hq1 (((j + r : ℕ) : ℝ)) 0
-  simp only [sub_zero, Real.rpow_zero, one_mul, Real.rpow_natCast] at hb
   simp only [qMoment, LinearMap.smul_apply, LinearMap.comp_apply, Polynomial.leval_apply,
     qAntiderivative_monomial, derivative_smul, derivative_sub, derivative_X_pow, derivative_one,
-    sub_zero, eval_smul, eval_mul, eval_C, eval_pow, eval_X, one_pow, mul_one, smul_eq_mul, hb]
+    sub_zero, eval_smul, eval_mul, eval_C, eval_pow, eval_X, one_pow, mul_one, smul_eq_mul,
+    qBracket_natCast]
   rw [div_div_eq_mul_div]
   ring
 
@@ -292,11 +291,9 @@ private lemma qAntiderivative_qFallingPoly {q : ℝ} (hq0 : 0 < q) (hq1 : q ≠ 
   simp only [eval_smul, smul_eq_mul, eval_qFallingPoly hq0 hq1, ← mul_left_comm (q ^ (_ / 2)),
     ← mul_sum, sum_qpow_mul_qFalling q hq0 hq1 r k N hr, mul_assoc]
 
-private lemma eval_one_qLinearFactor_succ {q : ℝ} (hq0 : 0 < q) (hq1 : q ≠ 1) (j : ℕ) :
+private lemma eval_one_qLinearFactor_succ (q : ℝ) (j : ℕ) :
     (qLinearFactor q (j + 1)).eval 1 = (-1 / q ^ (j + 1)) * qBracket q ((j : ℝ) + 1) := by
-  have hb := qBracket_sub hq0 hq1 ((j : ℝ) + 1) 0
-  simp only [sub_zero, Real.rpow_zero, one_mul, ← Nat.cast_succ, Real.rpow_natCast] at hb
-  rw [← Nat.cast_succ, hb, Nat.succ_eq_add_one]
+  rw [← Nat.cast_succ, qBracket_natCast, Nat.succ_eq_add_one]
   simp only [qLinearFactor, eval_smul, eval_sub, eval_X, eval_C, smul_eq_mul, mul_inv_rev]
   ring
 
@@ -316,7 +313,7 @@ private lemma qMoment_qFallingPoly {q : ℝ} (hq0 : 0 < q) (hq1 : q ≠ 1) {r : 
         q ^ (k * (k - 1) / 2 + k) := by
     have hExp : ∑ j ∈ range k, (j + 1) = k * (k - 1) / 2 + k := by
       simp [sum_add_distrib, sum_range_id]
-    simp only [eval_one_qLinearFactor_succ hq0 hq1, prod_mul_distrib, prod_div_distrib,
+    simp only [eval_one_qLinearFactor_succ, prod_mul_distrib, prod_div_distrib,
       prod_const, card_range, prod_pow_eq_pow_sum, hExp, div_mul_eq_mul_div]
   simp only [qMoment, LinearMap.smul_apply, LinearMap.comp_apply, Polynomial.leval_apply,
     smul_eq_mul, qAntiderivative_qFallingPoly hq0 hq1 hr]
@@ -342,7 +339,7 @@ private lemma qMoment_qLinearFactor_pow {q : ℝ} (hq0 : 0 < q) (hq1 : q ≠ 1)
     rw [← C_mul_X_pow_eq_monomial]
     simp only [map_mul, map_pow, map_neg, map_one, map_natCast]
     ring
-  rw [hmon, qMoment_monomial hq0 hq1, ite_eq_right hjr]
+  rw [hmon, qMoment_monomial, ite_eq_right hjr]
 
 /-- **Carlitz $q$-Bernoulli numbers via $q$-Stirling numbers.** Let $q > 0$ with $q \ne 1$, write
 $[x] = (q^x - 1)/(q - 1)$, $[x]_k = [x][x - 1] \cdots [x - k + 1]$ and $[k]! = [1][2] \cdots [k]$
@@ -391,9 +388,7 @@ public theorem carlitzBeta_add_mul_succ_eq_sum_qStirling (q : ℝ) (hq0 : 0 < q)
     ← sum_sub_distrib, div_eq_mul_inv, sum_mul]
   refine sum_congr rfl fun k _ => ?_
   have hb (j : ℕ) : (q - 1) * qBracket q j = q ^ j - 1 := by
-    have h := qBracket_sub hq0 hq1 (j : ℝ) 0
-    simp only [sub_zero, Real.rpow_zero, one_mul, Real.rpow_natCast] at h
-    rw [mul_comm, h, div_mul_cancel₀ _ hq]
+    rw [mul_comm, qBracket_natCast, div_mul_cancel₀ _ hq]
   have hstep : qBracket q ((k : ℝ) + 2) = qBracket q ((k : ℝ) + 1) + q ^ (k + 1) := by
     have h : qBracket q ((k + 2 : ℕ) : ℝ) = qBracket q ((k + 1 : ℕ) : ℝ) + q ^ (k + 1) := by
       apply mul_left_cancel₀ hq

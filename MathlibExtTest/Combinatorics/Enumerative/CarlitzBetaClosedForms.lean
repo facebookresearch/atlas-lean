@@ -14,18 +14,13 @@ namespace MetaMathlibExt
 
 open Finset
 
-private lemma qBracket_at_nat {q : ℝ} (hq0 : 0 < q) (hq1 : q ≠ 1) (j : ℕ) :
-    qBracket q (j : ℝ) = (q ^ j - 1) / (q - 1) := by
-  simpa only [sub_zero, Real.rpow_zero, one_mul, Real.rpow_natCast]
-    using qBracket_sub hq0 hq1 (j : ℝ) 0
-
 private lemma qBracket_two_two : qBracket 2 2 = 3 := by
-  have h := qBracket_at_nat (q := 2) (by norm_num) (by norm_num) 2
+  have h := qBracket_natCast 2 2
   norm_num at h
   exact h
 
 private lemma qBracket_two_three : qBracket 2 3 = 7 := by
-  have h := qBracket_at_nat (q := 2) (by norm_num) (by norm_num) 3
+  have h := qBracket_natCast 2 3
   norm_num at h
   exact h
 
@@ -69,8 +64,8 @@ example :
     carlitzBetaPoly (1 / 2) 1 0 + (1 / 2) * carlitzBetaPoly (1 / 2) 2 0 = -4 / 7 := by
   have hq₀ : (0 : ℝ) < 1 / 2 := by norm_num
   have hq₁ : (1 / 2 : ℝ) ≠ 1 := by norm_num
-  have b2 := qBracket_at_nat hq₀ hq₁ 2
-  have b3 := qBracket_at_nat hq₀ hq₁ 3
+  have b2 := qBracket_natCast (1 / 2) 2
+  have b3 := qBracket_natCast (1 / 2) 3
   norm_num at b2 b3
   have h := (extendedCarlitzBetaPoly_closed_forms (1 / 2) hq₀ hq₁ 1).1
   have h1 := h 1 0
@@ -99,7 +94,7 @@ example (S : ℕ → ℕ → ℝ)
 -- -1/[3] and [2]/[4]; the ordinary Bernoulli values independently give 2/35.
 example : carlitzBetaPoly 2 2 0 + 2 * carlitzBetaPoly 2 3 0 = 2 / 35 := by
   have hq : (2 : ℝ) ≠ 1 := by norm_num
-  have hb4 := qBracket_at_nat (q := 2) (by norm_num) hq 4
+  have hb4 := qBracket_natCast 2 4
   norm_num at hb4
   have h := (extendedCarlitzBetaPoly_closed_forms 2 (by norm_num) hq 1).1
   have h2 := h 2 0
@@ -123,7 +118,7 @@ example (S : ℕ → ℕ → ℝ)
   have h20 : S 2 0 = 0 := by linarith only [hz]
   have h21 : S 2 1 = 1 := by linarith only [ho, h20]
   have h22 : S 2 2 = 1 := by linarith only [ht, h20, h21]
-  have hb4 := qBracket_at_nat (q := 2) (by norm_num) hq 4
+  have hb4 := qBracket_natCast 2 4
   norm_num at hb4
   have h := carlitzBeta_add_mul_succ_eq_sum_qStirling 2 (by norm_num) hq 2 S hS
   norm_num [sum_range_succ, prod_range_succ, h20, h21, h22, qBracket_one hq,

@@ -15,10 +15,12 @@ open Finset
 
 namespace MetaMathlibExt
 
-private lemma qBracket_two_nat {q : ℝ} (hq0 : 0 < q) (hq1 : q ≠ 1) :
-    qBracket q 2 = (q ^ (2 : ℕ) - 1) / (q - 1) := by
-  have h := qBracket_sub hq0 hq1 ((2 : ℕ) : ℝ) 0
-  simpa only [sub_zero, Real.rpow_zero, one_mul, ← Real.rpow_natCast q 2, Nat.cast_ofNat] using h
+-- Check the natural-input computation independently at q = 3 and n = 2, using the
+-- difference formula and real squaring on the bracket side.
+example : qBracket 3 (2 : ℕ) = 4 ∧ ((3 : ℝ) ^ (2 : ℕ) - 1) / (3 - 1) = 4 := by
+  have h := qBracket_sub (q := 3) (by norm_num) (by norm_num) 2 0
+  norm_num [Real.rpow_two] at h ⊢
+  exact h
 
 -- The zeroth term of `[x]^n` is the zeroth associated value.
 example {q : ℝ} (hq0 : 0 < q) (x : ℝ) : qBracket q x ^ 0 = 1 :=
@@ -96,8 +98,10 @@ example (S : ℕ → ℝ → ℝ)
     (hS : IsCarlitzTypeWith 2 S fun k => 1 / ((2 - 1) * qBracket 2 ((k + 2 : ℕ) : ℝ))) :
     64 * S 2 3 - S 2 0 = 148 := by
   have h := sum_qpow_mul_qBracket_pow 2 (by norm_num) (by norm_num) 2 2 3 (by decide) S hS
+  have h2 := qBracket_natCast 2 2
+  norm_num at h2
   norm_num [sum_range_succ, qBracket_zero, qBracket_one (show (2 : ℝ) ≠ 1 by norm_num),
-    qBracket_two_nat (show (0 : ℝ) < 2 by norm_num) (by norm_num)] at h
+    h2] at h
   exact h.symm
 
 -- At degree one the initial summand is 0^0 = 1.
@@ -109,8 +113,10 @@ example {q : ℝ} (hq0 : 0 < q) (hq1 : q ≠ 1) : carlitzEtaPoly q 1 1 = 1 := by
 example : carlitzEtaPoly (1 / 2) 3 3 - carlitzEtaPoly (1 / 2) 3 0 = 51 / 16 := by
   have h := sum_qpow_mul_qBracket_pow_eq_carlitzEta (1 / 2) (by norm_num) (by norm_num)
     3 3 (by decide)
+  have h2 := qBracket_natCast (1 / 2) 2
+  norm_num at h2
   norm_num [sum_range_succ, qBracket_zero, qBracket_one (show (1 / 2 : ℝ) ≠ 1 by norm_num),
-    qBracket_two_nat (show (0 : ℝ) < 1 / 2 by norm_num) (by norm_num)] at h
+    h2] at h
   linarith
 
 -- At degree zero the first sum drops out and the second is geometric.
@@ -122,8 +128,7 @@ example {q : ℝ} (hq0 : 0 < q) (hq1 : q ≠ 1) (N : ℕ) :
 -- At degree one the k = 0 summand contributes 1. With q = 2 the k = 1 terms add 4 + 2.
 example : 4 * carlitzBetaPoly 2 1 2 - carlitzBetaPoly 2 1 0 = 7 := by
   have h := sum_qpow_mul_qBracket_pow_eq_carlitzBeta 2 (by norm_num) (by norm_num) 1 2
-  norm_num [sum_range_succ, qBracket_zero, qBracket_one (show (2 : ℝ) ≠ 1 by norm_num),
-    qBracket_two_nat (show (0 : ℝ) < 2 by norm_num) (by norm_num)] at h
+  norm_num [sum_range_succ, qBracket_zero, qBracket_one (show (2 : ℝ) ≠ 1 by norm_num)] at h
   exact h.symm
 
 -- At order two and degree zero the second sum is geometric, with negative weight at q = 1/2.
@@ -137,8 +142,7 @@ example : 1 / 16 * extendedCarlitzBetaPoly (1 / 2) 2 0 2 -
 -- At order two and degree one the k = 0 term contributes 1, and k = 1 contributes 8 + 8.
 example : 16 * extendedCarlitzBetaPoly 2 2 1 2 - extendedCarlitzBetaPoly 2 2 1 0 = 17 := by
   have h := sum_qpow_mul_qBracket_pow_eq_extendedCarlitzBeta 2 (by norm_num) (by norm_num) 2 1 2
-  norm_num [sum_range_succ, qBracket_zero, qBracket_one (show (2 : ℝ) ≠ 1 by norm_num),
-    qBracket_two_nat (show (0 : ℝ) < 2 by norm_num) (by norm_num)] at h
+  norm_num [sum_range_succ, qBracket_zero, qBracket_one (show (2 : ℝ) ≠ 1 by norm_num)] at h
   exact h.symm
 
 -- Independent regression for the order-one identification: compute the extended side from its
