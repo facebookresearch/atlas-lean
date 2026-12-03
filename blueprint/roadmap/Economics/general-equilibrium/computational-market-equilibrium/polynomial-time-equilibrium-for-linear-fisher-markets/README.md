@@ -4,11 +4,14 @@ Equilibrium prices of a linear Fisher market with integral data and positive bud
 
 ## Idea
 
-The equilibria of a linear Fisher market are the optimal solutions of the Eisenberg–Gale convex program. Devanur, Papadimitriou, Saberi and Vazirani extend the primal–dual paradigm of combinatorial optimization from linear programs to this convex program and its KKT conditions. Prices only increase; a max-flow network certifies at each step that all goods could be sold, and the surplus money of the buyers measures the distance to equilibrium. Raising prices changes the buyers' optimal goods; balanced flows control that change. The theorem is stated as a planned statement whose proof is still to be broken down.
+The equilibria of a linear Fisher market are the optimal solutions of the Eisenberg–Gale convex program. Devanur, Papadimitriou, Saberi and Vazirani extend the primal–dual paradigm of combinatorial optimization from linear programs to this convex program and its KKT conditions. Prices only increase; a max-flow network certifies at each step that all goods could be sold, and the surplus money of the buyers measures the distance to equilibrium. Raising prices changes the buyers' optimal goods; balanced flows control that change. The theorem is stated as a planned statement whose proof is still to be broken down; the network, its Invariant as a Hall condition, and the equality edges kept outside a tight set are stated with proofs.
 
 ## Statements
 
 - [A primal–dual algorithm computes linear Fisher market equilibria in polynomial time](primal-dual-algorithm-computes-linear-fisher-equilibrium.md)
+- [Equality subgraph and flow network of a price vector](equality-subgraph-and-flow-network-of-a-price-vector.md)
+- [The Invariant is a Hall condition](the-invariant-is-a-hall-condition.md)
+- [Goods outside a tight set keep an equality edge](goods-outside-a-tight-set-keep-an-equality-edge.md)
 
 ## Sources
 
