@@ -286,4 +286,87 @@ public theorem critical_one_root_two_children :
   rw [div_mul_eq_mul_div, ← exp_add]
   norm_num
 
+-- A deterministic history on [0,2]: one founder bifurcates at time 1 and neither
+-- daughter ever bifurcates. Encode the same tree on arbitrarily many observation cuts.
+private def track : ℕ → CutForest
+  | 0 => nil
+  | n+1 => cons (track n) nil
+
+private def twins : ℕ → CutForest
+  | 0 => nil
+  | n+1 => cons (track n) (cons (track n) nil)
+
+private noncomputable def descendants : List ℝ → CutForest
+  | [] => nil
+  | v :: vs => if 1 ≤ v then twins (vs.length+1) else cons (descendants vs) nil
+
+private theorem append_empty (f : CutForest) : f.append nil = f := by
+  induction f with
+  | nil => rfl
+  | cons c f _ ih => simp [append, ih]
+
+private theorem track_shape (n : ℕ) : AtDepth n (track (n+1)) := by
+  induction n with
+  | zero => simp [track, AtDepth]
+  | succ n ih => simpa [track, AtDepth] using ih
+
+private theorem twins_shape (n : ℕ) : AtDepth n (twins (n+1)) := by
+  cases n with
+  | zero => simp [twins, track, AtDepth]
+  | succ n => simpa [twins, track, AtDepth] using track_shape n
+
+private theorem desc_shape (l : List ℝ) : AtDepth l.length (cons (descendants l) nil) := by
+  induction l with
+  | nil => simp [descendants, AtDepth]
+  | cons v vs ih =>
+    by_cases h : 1 ≤ v
+    · have hn : twins (vs.length+1) ≠ nil := by simp [twins]
+      simp [descendants, h, AtDepth, twins_shape, hn]
+    · simpa [descendants, h, AtDepth] using ih
+
+private theorem erase_tracks (i n : ℕ) (hi : i < n) :
+    eraseLayer i (track n) = track (n-1) ∧ eraseLayer i (twins n) = twins (n-1) := by
+  induction n generalizing i with
+  | zero => omega
+  | succ n ih =>
+    cases i with
+    | zero => cases n <;> simp [track, twins, eraseLayer, dropRoots, append]
+    | succ i =>
+      have h := ih i (by omega)
+      cases n with
+      | zero => omega
+      | succ n =>
+        simpa [track, twins, eraseLayer] using h.1
+
+private theorem desc_after_split (l : List ℝ) (h : ∀ w ∈ l, 1 ≤ w) :
+    descendants l = twins l.length := by
+  cases l with
+  | nil => rfl
+  | cons v vs => simp [descendants, h v (by simp)]
+
+private theorem forget_desc (a b : List ℝ) (v : ℝ) (hl : (a ++ v :: b).Pairwise (· < ·)) :
+    eraseLayer a.length (descendants (a ++ v :: b)) = descendants (a ++ b) := by
+  induction a with
+  | nil =>
+    by_cases h : 1 ≤ v
+    · have hb := desc_after_split b (fun w hw => h.trans (List.pairwise_cons.mp hl |>.1 w hw).le)
+      simpa [descendants, h, hb] using (erase_tracks 0 (b.length+1) (by omega)).2
+    · simp [descendants, h, eraseLayer, dropRoots, append_empty]
+  | cons w ws ih =>
+    have hp := List.pairwise_cons.mp hl
+    by_cases h : 1 ≤ w
+    · have he := (erase_tracks (ws.length+1) ((ws ++ v :: b).length+1) (by simp)).2
+      simpa [descendants, h, Nat.add_assoc, Nat.add_comm, Nat.add_left_comm] using he
+    · simpa [descendants, h, eraseLayer] using congrArg (fun f => cons f nil) (ih hp.2)
+
+private noncomputable def splitAtOne : History 2 :=
+  ⟨fun l => cons (descendants l) nil, fun l _ => desc_shape l, fun a v b hl => by
+    simpa [eraseLayer] using congrArg (fun f => cons f nil)
+      (forget_desc a b v (List.pairwise_cons.mp hl.1).2)⟩
+
+-- The positive-time call must use the descendant level of the actual history, not its root.
+example : splitAtOne.lineages 0 = 1 ∧ splitAtOne.lineages (1/2) = 1 ∧
+    splitAtOne.lineages 1 = 2 := by
+  norm_num [History.lineages, splitAtOne, descendants, twins, track, width]
+
 end MathlibExtTest.Probability.FellerGenealogy
