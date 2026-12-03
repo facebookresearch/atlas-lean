@@ -32,7 +32,7 @@ Steps (C1) and (C3) delete a leaf and steps (C2) cut an edge, so the *weight* $w
 
 ## Depends on
 
-- [Tbr Dist](../../../../../not-yet-classified/tbragreement-forest/tbr-dist.md)
+- [Tbr Dist](../../../../inference-and-comparison/kernelization-of-maximum-agreement-forests/tbragreement-forest/tbr-dist.md)
 
 ## Expansion
 
