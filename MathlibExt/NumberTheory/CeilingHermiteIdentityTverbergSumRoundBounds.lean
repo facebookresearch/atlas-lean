@@ -13,9 +13,11 @@ public import MathlibExt.NumberTheory.InclExclLikeSumRelations
 public import MathlibExt.NumberTheory.TverbergSumPeriodic
 public import MathlibExt.Algebra.Order.Floor.HalfShift
 import Mathlib.Algebra.BigOperators.Group.Finset.Powerset
+import Mathlib.Algebra.BigOperators.Intervals
 import Mathlib.Algebra.Order.BigOperators.Group.Finset
 import Mathlib.Algebra.Order.Floor.BigOperators
 import Mathlib.Algebra.Ring.Parity
+import Mathlib.Tactic.FinCases
 
 /-!
 # Sharp bounds for Tverberg's sum with nearest-integer rounding
@@ -39,12 +41,19 @@ Hermite identity counts the increases in the two shifted quotients and their com
 For every natural `r`, the first `r + 1` terms at coordinates `(r + 1, r + 1)` and modulus
 `2 * (r + 1)` attain the lower bound.
 
+For two integer coordinates, the half-down sum over shifts `1, …, K` has the same bounds
+for every natural `m` and `K`. After discarding complete periods, reflection and cancellation
+of a full period identify it with the complementary half-up prefix with negated coordinates.
+The lower bound is attained at shifts `1, …, r` for coordinates `(r, r)` and modulus `2 * r`.
+
 ## References
 
 * Kritkhajohn Onphaeng, Tammatada Khemaratchatakumthorn, Prapanpong Pongsriiam,
   *Inequalities for Inclusion-Exclusion-Like Sums Involving the Ceiling and the Nearest Integer
   Functions*, INTEGERS 25 (2025), Article A45, pp. 1–37, Theorems 5–6 (pp. 26–28) and Lemma 3
-  (p. 9); the two-coordinate partial-sum bound is Theorem 9 (pp. 34–35), using Lemmas 7 and 8.
+  (p. 9); the two-coordinate partial-sum bounds are Theorems 9 (pp. 34–35) and 10 (pp. 35–36).
+  Theorem 9 uses Lemmas 7 and 8. The proof of Theorem 10 below uses the half-up bound and
+  reflection formula from this module.
   https://math.colgate.edu/~integers/z45/z45.pdf
 * The half-down proof uses `tverbergSum_periodic` from
   `MathlibExt.NumberTheory.TverbergSumPeriodic` for Lemma 3. The partial-sum proof uses
@@ -641,5 +650,88 @@ public theorem tverbergPartialSum_round_two_bounds :
     exact tverbergPartialSum_round_two_of_le a b hm (Nat.mod_lt K hm)
   · intro r
     exact tverbergPartialSum_round_two_sharp (r + 1) (Nat.succ_pos r)
+
+open Finset tverbergSum_round_bounds in
+private theorem sum_Icc_tverbergSum_roundDown_eq_sum_range_round (a b : ℤ) {m K : ℕ} (hK : K ≤ m) :
+    ∑ k ∈ Icc 1 K, tverbergSum (fun y : ℝ => ⌈y - 1 / 2⌉) ![a, b] m k =
+      ∑ k ∈ range (m - K), tverbergSum round ![-a, -b] m k := by
+  let g (k : ℤ) := tverbergSum round ![-a, -b] m k
+  have hneg : (fun i : Fin 2 => -(![a, b] i)) = ![-a, -b] := by
+    funext i
+    fin_cases i <;> rfl
+  have hreflect : ∑ k ∈ Icc 1 K, tverbergSum (fun y : ℝ => ⌈y - 1 / 2⌉) ![a, b] m k =
+      -(∑ k ∈ Icc 1 K, g (-(k : ℤ))) := by
+    rw [← sum_neg_distrib]
+    exact sum_congr rfl fun k _ => by rw [tverbergSum_roundDown_eq_neg_round, hneg]
+  -- The negative indices -K, …, -1 translate to the last K indices of a period.
+  have htail : ∑ k ∈ Icc 1 K, g (-(k : ℤ)) = ∑ i ∈ range K, g ((m - K + i : ℕ) : ℤ) := by
+    rw [← Ico_add_one_right_eq_Icc, sum_Ico_eq_sum_range, Nat.add_sub_cancel]
+    calc
+      _ = ∑ i ∈ range K, g (-((1 + (K - 1 - i) : ℕ) : ℤ)) := (sum_range_reflect _ _).symm
+      _ = _ := by
+        refine sum_congr rfl fun i hi => ?_
+        have hi' := mem_range.mp hi
+        have h := (tverbergSum_periodic (ℓ := 2) le_rfl round (by simp) ![-a, -b] m
+          (-((1 + (K - 1 - i) : ℕ) : ℤ)) 0 1).2.symm
+        change g (-((1 + (K - 1 - i) : ℕ) : ℤ)) = g (_ + 1 * m) at h
+        convert h using 2
+        omega
+  have hfull : ∑ k ∈ range m, g k = 0 :=
+    ((tverbergPartialSum_vanish_and_periodic le_rfl ![-a, -b] m).1 round (by simp)).1
+  rw [← Nat.sub_add_cancel hK, sum_range_add] at hfull
+  rw [hreflect, htail]
+  change -(∑ i ∈ range K, g ((m - K + i : ℕ) : ℤ)) = ∑ k ∈ range (m - K), g k
+  omega
+
+/-- **Bounds for two-term tail sums of Tverberg's sum with half-down rounding.** Let
+$r^-(x) = \lceil x - 1/2 \rceil$. For integers $a, b$ and natural numbers $m, K$, let
+$T(a, b, m, K) = \sum_{k=1}^{K} f^{(r^-)}((a, b), m, k)$, where $f^{(r^-)}$ is Tverberg's sum
+with $F = r^-$. Then $-\lfloor m/2 \rfloor \le T(a, b, m, K) \le \lfloor m/2 \rfloor$ for all
+such $a, b, m, K$, and the lower bound is attained: for every natural number $r$,
+$T(r, r, 2r, r) = -r$.
+
+The paper assumes $m, K \ge 1$ and states attainment as an existence claim; here it is stated
+through the witness of the paper's proof, and the claims hold trivially at $m = 0$ or $K = 0$.
+
+Source: Kritkhajohn Onphaeng, Tammatada Khemaratchatakumthorn, Prapanpong Pongsriiam,
+*Inequalities for Inclusion-Exclusion-Like Sums Involving the Ceiling and the Nearest Integer
+Functions*, INTEGERS 25 (2025), Article A45, Theorem 10. -/
+public theorem tverbergTailSum_roundDown_two_bounds :
+    (∀ (a b : ℤ) (m K : ℕ),
+      -((m / 2 : ℕ) : ℤ) ≤
+          ∑ k ∈ Finset.Icc 1 K, tverbergSum (fun y : ℝ => ⌈y - 1 / 2⌉) ![a, b] m k ∧
+        ∑ k ∈ Finset.Icc 1 K, tverbergSum (fun y : ℝ => ⌈y - 1 / 2⌉) ![a, b] m k ≤
+          ((m / 2 : ℕ) : ℤ)) ∧
+      ∀ r : ℕ,
+        ∑ k ∈ Finset.Icc 1 r, tverbergSum (fun y : ℝ => ⌈y - 1 / 2⌉) ![(r : ℤ), r] (2 * r) k =
+          -(r : ℤ) := by
+  constructor
+  · intro a b m K
+    rcases Nat.eq_zero_or_pos m with rfl | hm
+    · simp [tverbergSum_two]
+    let R := K % m
+    have hR : R < m := Nat.mod_lt K hm
+    have hper := (((tverbergPartialSum_vanish_and_periodic le_rfl ![a, b] m).2
+      (fun y : ℝ => ⌈y - 1 / 2⌉) (by simp)).2 R (K / m)).1
+    rw [show R + K / m * m = K by
+      simpa only [R, add_comm, mul_comm] using Nat.div_add_mod K m] at hper
+    rw [hper, sum_Icc_tverbergSum_roundDown_eq_sum_range_round a b hR.le]
+    obtain ⟨j, hj⟩ := Nat.exists_eq_succ_of_ne_zero (Nat.sub_pos_of_lt hR).ne'
+    rw [hj]
+    exact tverbergPartialSum_round_two_bounds.1 (-a) (-b) m j
+  · intro r
+    rw [sum_Icc_tverbergSum_roundDown_eq_sum_range_round _ _ (by omega),
+      show 2 * r - r = r by omega]
+    calc
+      _ = ∑ k ∈ Finset.range r, tverbergSum round ![(r : ℤ), r] (2 * r) k := by
+        refine Finset.sum_congr rfl fun k _ => ?_
+        have hvec (x : ℤ) : ![x, x] = (fun _ : Fin 2 => x) := by
+          funext i
+          fin_cases i <;> rfl
+        simp only [hvec, tverbergSum_round_bounds.tverbergSum_round_neg_const le_rfl r]
+      _ = _ := by
+        rcases Nat.eq_zero_or_pos r with rfl | hr
+        · simp
+        · exact tverbergPartialSum_round_two_sharp r hr
 
 end MetaMathlibExt
