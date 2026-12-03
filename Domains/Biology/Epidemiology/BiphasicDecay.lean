@@ -678,4 +678,397 @@ private theorem h_eq_of_curve_eq {q q' : ApparentParams} (hab : q.a ≠ q.b) (ha
 
 end Identifiability
 
+/-! ### Special parameter sets and the fibres of the apparent parameters -/
+
+section Fibres
+
+variable {p : Params}
+
+private theorem rates_of_δ₁_eq_zero (h : p.δ₁ = 0) (hlt : p.θ₂ + p.δ₂ < p.θ₁) :
+    fastRate p = p.θ₁ ∧ slowRate p = p.θ₂ + p.δ₂ := by
+  have hD : disc p = (p.θ₁ - (p.θ₂ + p.δ₂)) ^ 2 := by
+    simp only [disc, h]
+    ring
+  have hs : √(disc p) = p.θ₁ - (p.θ₂ + p.δ₂) := by rw [hD, Real.sqrt_sq (by linarith)]
+  rw [fastRate_eq, slowRate_eq, hs]
+  simp only [sumRate, h]
+  constructor <;> ring
+
+-- Equal `S`, `Π`, weighted rates and initial amount give equal apparent parameters.
+private theorem apparent_eq_of {Y : Observation} {p' : Params} (hS : sumRate p' = sumRate p)
+    (hP : prodRate p' = prodRate p) (hk : initialRate Y p' = initialRate Y p)
+    (hk' : inputRate Y p' = inputRate Y p) (hd : initialAmount Y p' = initialAmount Y p) :
+    apparent Y p' = apparent Y p := by
+  have hD : disc p' = disc p := by rw [disc_eq, disc_eq, hS, hP]
+  have ha : fastRate p' = fastRate p := by rw [fastRate_eq, fastRate_eq, hS, hD]
+  have hb : slowRate p' = slowRate p := by rw [slowRate_eq, slowRate_eq, hS, hD]
+  simp only [apparent, ha, hb, hk, hk', hd]
+
+private theorem disc_eq_of {p' : Params} (hS : sumRate p' = sumRate p)
+    (hP : prodRate p' = prodRate p) : disc p' = disc p := by
+  rw [disc_eq, disc_eq, hS, hP]
+
+-- Both `θ₁ + δ₁` and `θ₂ + δ₂` lie below the fast rate when `δ₁ δ₂ ≥ 0`.
+private theorem le_fastRate (hδ : 0 ≤ p.δ₁ * p.δ₂) :
+    p.θ₁ + p.δ₁ ≤ fastRate p ∧ p.θ₂ + p.δ₂ ≤ fastRate p := by
+  have h := Real.abs_le_sqrt (x := p.θ₁ + p.δ₁ - (p.θ₂ + p.δ₂)) (y := disc p)
+    (by simp only [disc]; nlinarith)
+  have h1 := le_abs_self (p.θ₁ + p.δ₁ - (p.θ₂ + p.δ₂))
+  have h2 := neg_abs_le (p.θ₁ + p.δ₁ - (p.θ₂ + p.δ₂))
+  rw [fastRate_eq]
+  simp only [sumRate]
+  constructor <;> linarith
+
+-- `χ(x) = x² - S x + Π`.
+private def charPoly (p : Params) (x : ℝ) : ℝ := x ^ 2 - sumRate p * x + prodRate p
+
+private theorem charPoly_θ₁ : charPoly p p.θ₁ = p.δ₁ * (p.θ₂ - p.θ₁) := by
+  simp only [charPoly, sumRate, prodRate]
+  ring
+
+private theorem charPoly_θ₂ : charPoly p p.θ₂ = p.δ₂ * (p.θ₁ - p.θ₂) := by
+  simp only [charPoly, sumRate, prodRate]
+  ring
+
+-- With `θ₂ < θ₁`, the parameter set with `θ₂` moved to `τ` and the same apparent parameters
+-- for `E`.
+private noncomputable def moveθ₂ (p : Params) (τ : ℝ) : Params where
+  θ₁ := p.θ₁
+  θ₂ := τ
+  δ₁ := p.δ₁ * (p.θ₁ - p.θ₂) / (p.θ₁ - τ)
+  δ₂ := charPoly p τ / (p.θ₁ - τ)
+  ω := p.ω
+  ρ := (initialRate .total p - τ) / (p.θ₁ - τ)
+  η := (inputRate .total p - τ) / (p.θ₁ - τ)
+
+-- With `θ₁ < θ₂`, the parameter set with `θ₁` moved to `σ`.
+private noncomputable def moveθ₁ (p : Params) (σ : ℝ) : Params where
+  θ₁ := σ
+  θ₂ := p.θ₂
+  δ₁ := charPoly p σ / (p.θ₂ - σ)
+  δ₂ := p.δ₂ * (p.θ₂ - p.θ₁) / (p.θ₂ - σ)
+  ω := p.ω
+  ρ := (p.θ₂ - initialRate .total p) / (p.θ₂ - σ)
+  η := (p.θ₂ - inputRate .total p) / (p.θ₂ - σ)
+
+private theorem mem_fibre_moveθ₂ (hp : Nondegenerate .total p) (hlt : p.θ₂ < p.θ₁) {τ : ℝ}
+    (hτ : τ ∈ Ioo 0 p.θ₂) :
+    Nondegenerate .total (moveθ₂ p τ) ∧ apparent .total (moveθ₂ p τ) = apparent .total p := by
+  obtain ⟨hs, hD, -⟩ := hp
+  obtain ⟨hτ0, hτ2⟩ := hτ
+  have hne : p.θ₁ - τ ≠ 0 := by linarith
+  have hpos : 0 < p.θ₁ - τ := by linarith
+  have hS : sumRate (moveθ₂ p τ) = sumRate p := by
+    simp only [sumRate, moveθ₂, charPoly, prodRate]
+    field_simp
+    ring
+  have hP : prodRate (moveθ₂ p τ) = prodRate p := by
+    simp only [sumRate, moveθ₂, charPoly, prodRate]
+    field_simp
+    ring
+  have hχ : 0 ≤ charPoly p τ := by
+    have h1 : charPoly p τ = charPoly p p.θ₂ + (τ - p.θ₂) * (τ + p.θ₂ - sumRate p) := by
+      simp only [charPoly]
+      ring
+    have h2 : τ + p.θ₂ - sumRate p < 0 := by
+      simp only [sumRate]
+      linarith [hs.δ₁_nonneg, hs.δ₂_nonneg]
+    rw [h1, charPoly_θ₂]
+    have := mul_nonneg hs.δ₂_nonneg (sub_nonneg.2 hlt.le)
+    nlinarith
+  have hk : initialRate .total p - τ = p.θ₂ - τ + p.ρ * (p.θ₁ - p.θ₂) := by
+    simp only [initialRate]
+    ring
+  refine ⟨⟨⟨hs.θ₁_pos, hτ0, ?_, div_nonneg hχ hpos.le, hs.ω_pos, ?_, ?_⟩, ?_, ?_⟩, ?_⟩
+  · exact div_nonneg (mul_nonneg hs.δ₁_nonneg (sub_nonneg.2 hlt.le)) hpos.le
+  · simp only [moveθ₂]
+    rw [hk]
+    exact div_pos (by nlinarith [hs.ρ_pos]) hpos
+  · simp only [moveθ₂]
+    rw [hk, div_le_one hpos]
+    nlinarith [hs.ρ_le_one]
+  · show 0 < disc (moveθ₂ p τ)
+    rw [disc_eq_of hS hP]
+    exact hD
+  · simp only [moveθ₂]
+    exact ne_of_gt (by linarith)
+  · refine apparent_eq_of hS hP ?_ ?_ rfl
+    · simp only [moveθ₂, initialRate]
+      field_simp
+      ring
+    · simp only [moveθ₂, inputRate]
+      field_simp
+      ring
+
+private theorem mem_fibre_moveθ₁ (hp : Nondegenerate .total p) (hlt : p.θ₁ < p.θ₂) {σ : ℝ}
+    (hσ : σ ∈ Ioo 0 p.θ₁) :
+    Nondegenerate .total (moveθ₁ p σ) ∧ apparent .total (moveθ₁ p σ) = apparent .total p := by
+  obtain ⟨hs, hD, -⟩ := hp
+  obtain ⟨hσ0, hσ1⟩ := hσ
+  have hne : p.θ₂ - σ ≠ 0 := by linarith
+  have hpos : 0 < p.θ₂ - σ := by linarith
+  have hS : sumRate (moveθ₁ p σ) = sumRate p := by
+    simp only [sumRate, moveθ₁, charPoly, prodRate]
+    field_simp
+    ring
+  have hP : prodRate (moveθ₁ p σ) = prodRate p := by
+    simp only [sumRate, moveθ₁, charPoly, prodRate]
+    field_simp
+    ring
+  have hχ : 0 ≤ charPoly p σ := by
+    have h1 : charPoly p σ = charPoly p p.θ₁ + (σ - p.θ₁) * (σ + p.θ₁ - sumRate p) := by
+      simp only [charPoly]
+      ring
+    have h2 : σ + p.θ₁ - sumRate p < 0 := by
+      simp only [sumRate]
+      linarith [hs.δ₁_nonneg, hs.δ₂_nonneg]
+    rw [h1, charPoly_θ₁]
+    have := mul_nonneg hs.δ₁_nonneg (sub_nonneg.2 hlt.le)
+    nlinarith
+  have hk : p.θ₂ - initialRate .total p = p.ρ * (p.θ₂ - p.θ₁) := by
+    simp only [initialRate]
+    ring
+  refine ⟨⟨⟨hσ0, hs.θ₂_pos, div_nonneg hχ hpos.le, ?_, hs.ω_pos, ?_, ?_⟩, ?_, ?_⟩, ?_⟩
+  · exact div_nonneg (mul_nonneg hs.δ₂_nonneg (sub_nonneg.2 hlt.le)) hpos.le
+  · simp only [moveθ₁]
+    rw [hk]
+    exact div_pos (mul_pos hs.ρ_pos (by linarith)) hpos
+  · simp only [moveθ₁]
+    rw [hk, div_le_one hpos]
+    nlinarith [hs.ρ_le_one]
+  · show 0 < disc (moveθ₁ p σ)
+    rw [disc_eq_of hS hP]
+    exact hD
+  · simp only [moveθ₁]
+    exact ne_of_lt (by linarith)
+  · refine apparent_eq_of hS hP ?_ ?_ rfl
+    · simp only [moveθ₁, initialRate]
+      field_simp
+      ring
+    · simp only [moveθ₁, inputRate]
+      field_simp
+      ring
+
+-- With `E₁` observed, the parameter set that rescales the resistant compartment by `1 / l`.
+private noncomputable def scaleResistant (p : Params) (l : ℝ) : Params where
+  θ₁ := p.θ₁ + p.δ₁ - p.δ₁ / l
+  θ₂ := p.θ₂ + p.δ₂ - l * p.δ₂
+  δ₁ := p.δ₁ / l
+  δ₂ := l * p.δ₂
+  ω := (l * p.ρ + 1 - p.ρ) * p.ω / l
+  ρ := l * p.ρ / (l * p.ρ + 1 - p.ρ)
+  η := l * p.η / (l * p.η + 1 - p.η)
+
+private theorem mem_fibre_scaleResistant (hp : Nondegenerate .labile p) (hη : 0 < p.η)
+    (hη1 : p.η ≤ 1) {l : ℝ} (hl : l ∈ Ioo 1 (1 + p.θ₂ / p.δ₂)) :
+    (Nondegenerate .labile (scaleResistant p l) ∧
+      (Observation.labile = .labile → 0 < (scaleResistant p l).η ∧
+        (scaleResistant p l).η ≤ 1)) ∧
+      apparent .labile (scaleResistant p l) = apparent .labile p := by
+  obtain ⟨hs, hD, hδ₂⟩ := hp
+  obtain ⟨hl1, hl2⟩ := hl
+  have hδ₂pos : 0 < p.δ₂ := lt_of_le_of_ne hs.δ₂_nonneg (Ne.symm hδ₂)
+  have hl0 : 0 < l := by linarith
+  have hlne : l ≠ 0 := hl0.ne'
+  have hρd : 0 < l * p.ρ + 1 - p.ρ := by nlinarith [hs.ρ_pos, hs.ρ_le_one]
+  have hηd : 0 < l * p.η + 1 - p.η := by nlinarith
+  have hθ₂ : l * p.δ₂ < p.θ₂ + p.δ₂ := by
+    have := (lt_div_iff₀ hδ₂pos).1 (by linarith : l - 1 < p.θ₂ / p.δ₂)
+    linarith
+  have hδ₁l : p.δ₁ / l ≤ p.δ₁ := div_le_self hs.δ₁_nonneg hl1.le
+  have hS : sumRate (scaleResistant p l) = sumRate p := by
+    simp only [sumRate, scaleResistant]
+    ring
+  have hP : prodRate (scaleResistant p l) = prodRate p := by
+    simp only [prodRate, scaleResistant]
+    field_simp
+    ring
+  have hρne : p.ρ ≠ 0 := hs.ρ_pos.ne'
+  refine ⟨⟨⟨⟨?_, ?_, ?_, ?_, ?_, ?_, ?_⟩, ?_, ?_⟩, fun _ => ⟨?_, ?_⟩⟩, ?_⟩
+  · simp only [scaleResistant]
+    linarith [hs.θ₁_pos]
+  · simp only [scaleResistant]
+    linarith
+  · exact div_nonneg hs.δ₁_nonneg hl0.le
+  · exact mul_nonneg hl0.le hs.δ₂_nonneg
+  · exact div_pos (mul_pos hρd hs.ω_pos) hl0
+  · exact div_pos (mul_pos hl0 hs.ρ_pos) hρd
+  · simp only [scaleResistant]
+    rw [div_le_one hρd]
+    linarith [hs.ρ_le_one]
+  · show 0 < disc (scaleResistant p l)
+    rw [disc_eq_of hS hP]
+    exact hD
+  · exact mul_ne_zero hlne hδ₂
+  · exact div_pos (mul_pos hl0 hη) hηd
+  · simp only [scaleResistant]
+    rw [div_le_one hηd]
+    linarith
+  · refine apparent_eq_of hS hP ?_ ?_ ?_
+    · simp only [scaleResistant, initialRate]
+      field_simp
+      ring
+    · simp only [scaleResistant, inputRate]
+      field_simp
+      ring
+    · simp only [scaleResistant, initialAmount]
+      field_simp
+
+-- Every apparent parameter set of an admissible parameter set has infinitely many admissible
+-- preimages.
+private theorem infinite_fibre {Y : Observation} (hp : Nondegenerate Y p)
+    (hη : Y = .labile → 0 < p.η ∧ p.η ≤ 1) :
+    {p' | Nondegenerate Y p' ∧ (Y = .labile → 0 < p'.η ∧ p'.η ≤ 1) ∧
+      apparent Y p' = apparent Y p}.Infinite := by
+  cases Y with
+  | total =>
+    have hne : p.θ₁ ≠ p.θ₂ := hp.2.2
+    rcases lt_or_gt_of_ne hne with hlt | hlt
+    · refine Set.infinite_of_injOn_mapsTo (f := moveθ₁ p) (s := Ioo 0 p.θ₁) ?_ ?_
+        (Ioo_infinite hp.1.θ₁_pos)
+      · intro x _ y _ hxy
+        simpa [moveθ₁] using congrArg Params.θ₁ hxy
+      · intro σ hσ
+        obtain ⟨h1, h2⟩ := mem_fibre_moveθ₁ hp hlt hσ
+        exact ⟨h1, fun h => (by cases h), h2⟩
+    · refine Set.infinite_of_injOn_mapsTo (f := moveθ₂ p) (s := Ioo 0 p.θ₂) ?_ ?_
+        (Ioo_infinite hp.1.θ₂_pos)
+      · intro x _ y _ hxy
+        simpa [moveθ₂] using congrArg Params.θ₂ hxy
+      · intro τ hτ
+        obtain ⟨h1, h2⟩ := mem_fibre_moveθ₂ hp hlt hτ
+        exact ⟨h1, fun h => (by cases h), h2⟩
+  | labile =>
+    obtain ⟨hη0, hη1⟩ := hη rfl
+    have hδ₂ : p.δ₂ ≠ 0 := hp.2.2
+    have hδ₂pos : 0 < p.δ₂ := lt_of_le_of_ne hp.1.δ₂_nonneg (Ne.symm hδ₂)
+    have hlt : (1 : ℝ) < 1 + p.θ₂ / p.δ₂ := by
+      have := div_pos hp.1.θ₂_pos hδ₂pos
+      linarith
+    refine Set.infinite_of_injOn_mapsTo (f := scaleResistant p)
+      (s := Ioo 1 (1 + p.θ₂ / p.δ₂)) ?_ ?_ (Ioo_infinite hlt)
+    · intro x _ y _ hxy
+      have h := congrArg Params.δ₂ hxy
+      simp only [scaleResistant] at h
+      exact mul_right_cancel₀ hδ₂ h
+    · intro l hl
+      obtain ⟨⟨h1, h2⟩, h3⟩ := mem_fibre_scaleResistant hp hη0 hη1 hl
+      exact ⟨h1, h2, h3⟩
+
+-- Every `(a, b, c, d, h)` with `a > b > 0`, `0 < c ≤ 1` and `d > 0` is the apparent parameter set
+-- of `E` for a population-heterogeneity parameter set.
+private theorem exists_total_of_apparent {q : ApparentParams} (hab : q.b < q.a) (hb : 0 < q.b)
+    (hc : 0 < q.c) (hc1 : q.c ≤ 1) (hd : 0 < q.d) :
+    ∃ p, Nondegenerate .total p ∧ apparent .total p = q := by
+  obtain ⟨a, b, c, d, h⟩ := q
+  simp only at hab hb hc hc1 hd
+  have hab' : a - b ≠ 0 := sub_ne_zero.2 hab.ne'
+  refine ⟨⟨a, b, 0, 0, d, c, h⟩, ⟨⟨by linarith, hb, le_rfl, le_rfl, hd, hc, hc1⟩, ?_, hab.ne'⟩,
+    ?_⟩
+  · show 0 < (a + 0 - b - 0) ^ 2 + 4 * 0 * 0
+    nlinarith
+  · obtain ⟨ha, hb'⟩ := rates_of_δ₁_eq_zero (p := ⟨a, b, 0, 0, d, c, h⟩) rfl
+      (by simp only; linarith)
+    simp only [apparent, ha, hb', initialRate, inputRate, initialAmount, add_zero,
+      ApparentParams.mk.injEq, true_and]
+    constructor <;> field_simp <;> ring
+
+-- Every `(a, b, c, d, h)` with `a > b > 0`, `c ≤ 1`, `d > 0` and `h ≤ 1` is the apparent
+-- parameter set of `E₁` for a parameter set with `δ₁ = 0`, `δ₂ ≠ 0` and `0 < η ≤ 1`.
+private theorem exists_labile_of_apparent {q : ApparentParams} (hab : q.b < q.a) (hb : 0 < q.b)
+    (hc : q.c ≤ 1) (hd : 0 < q.d) (hh : q.h ≤ 1) :
+    ∃ p, Nondegenerate .labile p ∧ (0 < p.η ∧ p.η ≤ 1) ∧ apparent .labile p = q := by
+  obtain ⟨a, b, c, d, h⟩ := q
+  simp only at hab hb hc hd hh
+  have hab' : a - b ≠ 0 := sub_ne_zero.2 hab.ne'
+  have hρd : 0 < b / 2 + (1 - c) * (a - b) := by nlinarith
+  have hηd : 0 < b / 2 + (1 - h) * (a - b) := by nlinarith
+  set ρ := b / 2 / (b / 2 + (1 - c) * (a - b)) with hρ
+  set η := b / 2 / (b / 2 + (1 - h) * (a - b)) with hη
+  have hρ0 : 0 < ρ := div_pos (by linarith) hρd
+  have hρ1 : ρ ≤ 1 := by
+    rw [hρ, div_le_one hρd]
+    nlinarith
+  have hη0 : 0 < η := div_pos (by linarith) hηd
+  have hη1 : η ≤ 1 := by
+    rw [hη, div_le_one hηd]
+    nlinarith
+  refine ⟨⟨a, b / 2, 0, b / 2, d / ρ, ρ, η⟩,
+    ⟨⟨by linarith, by linarith, le_rfl, by linarith, div_pos hd hρ0, hρ0, hρ1⟩, ?_, ?_⟩,
+    ⟨hη0, hη1⟩, ?_⟩
+  · show 0 < (a + 0 - b / 2 - b / 2) ^ 2 + 4 * 0 * (b / 2)
+    nlinarith
+  · show b / 2 ≠ 0
+    linarith
+  · obtain ⟨ha, hb'⟩ := rates_of_δ₁_eq_zero (p := ⟨a, b / 2, 0, b / 2, d / ρ, ρ, η⟩) rfl
+      (by simp only; linarith)
+    simp only [apparent, ha, hb', initialRate, inputRate, initialAmount, add_zero, add_halves,
+      ApparentParams.mk.injEq, true_and]
+    refine ⟨?_, ?_, ?_⟩
+    · rw [hρ]
+      field_simp
+      ring
+    · field_simp
+    · rw [hη]
+      field_simp
+      ring
+
+-- Every apparent parameter set of `E` with `0 ≤ η ≤ 1` is also one of `E₁`.
+private theorem exists_labile_twin (hp : Nondegenerate .total p) (hη0 : 0 ≤ p.η)
+    (hη1 : p.η ≤ 1) :
+    ∃ p', Nondegenerate .labile p' ∧ (0 < p'.η ∧ p'.η ≤ 1) ∧
+      apparent .labile p' = apparent .total p := by
+  obtain ⟨hs, hD, -⟩ := hp
+  have hab := slowRate_lt_fastRate hD
+  have hb := slowRate_pos hs
+  obtain ⟨hP, hQ⟩ := le_fastRate (mul_nonneg hs.δ₁_nonneg hs.δ₂_nonneg)
+  have hθ₁ : p.θ₁ ≤ fastRate p := by linarith [hs.δ₁_nonneg]
+  have hθ₂ : p.θ₂ ≤ fastRate p := by linarith [hs.δ₂_nonneg]
+  refine exists_labile_of_apparent (q := apparent .total p) hab hb ?_ hs.ω_pos ?_
+  · show (initialRate .total p - slowRate p) / (fastRate p - slowRate p) ≤ 1
+    rw [div_le_one (sub_pos.2 hab)]
+    simp only [initialRate]
+    nlinarith [hs.ρ_pos, hs.ρ_le_one]
+  · show (inputRate .total p - slowRate p) / (fastRate p - slowRate p) ≤ 1
+    rw [div_le_one (sub_pos.2 hab)]
+    simp only [inputRate]
+    nlinarith
+
+private theorem hasDerivAt_mul_exp (c k t : ℝ) :
+    HasDerivAt (fun t => c * exp (k * t)) (c * (k * exp (k * t))) t := by
+  have h := ((hasDerivAt_id' t).const_mul k).exp.const_mul c
+  convert h using 1
+  ring
+
+-- The first example: `θ₁ = 2`, `ρ = 1`, `δ₁ = δ₂ = 0`, no input.
+private theorem isSolution_example₁ (θ₂ ω η : ℝ) :
+    IsSolution ⟨2, θ₂, 0, 0, ω, 1, η⟩ 0 (fun t => ω * exp (-2 * t)) fun _ => 0 := by
+  refine ⟨by simp, by simp, fun t _ => ?_, fun t _ => ?_⟩
+  · refine HasDerivAt.hasDerivWithinAt ?_
+    convert hasDerivAt_mul_exp ω (-2) t using 1
+    simp only [Pi.zero_apply]
+    ring
+  · refine HasDerivAt.hasDerivWithinAt ?_
+    convert hasDerivAt_const t (0 : ℝ) using 1
+    simp
+
+-- The second example: population heterogeneity with input `e^{-2t}`.
+private theorem isSolution_example₂ {θ₁ ρ η α : ℝ} (hα : α = ρ * 2) (hη₁ : η = (θ₁ - 2) * α)
+    (hη₂ : η = 1 - α) :
+    IsSolution ⟨θ₁, 1, 0, 0, 2, ρ, η⟩ (fun t => exp (-2 * t)) (fun t => α * exp (-2 * t))
+      fun t => 2 * exp (-1 * t) - α * exp (-2 * t) := by
+  refine ⟨by simp [hα], ?_, fun t _ => ?_, fun t _ => ?_⟩
+  · simp only [mul_zero, exp_zero, mul_one]
+    linarith
+  · refine HasDerivAt.hasDerivWithinAt ?_
+    convert hasDerivAt_mul_exp α (-2) t using 1
+    rw [hη₁]
+    ring
+  · refine HasDerivAt.hasDerivWithinAt ?_
+    convert (hasDerivAt_mul_exp 2 (-1) t).sub (hasDerivAt_mul_exp α (-2) t) using 1
+    rw [hη₂]
+    ring
+
+end Fibres
+
 end Domains.Biology.Epidemiology.BiphasicDecay
