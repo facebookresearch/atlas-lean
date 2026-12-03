@@ -14,12 +14,15 @@ public import MathlibExt.NumberTheory.LSeries.TwistedFactorEulerProduct
 /-!
 # The Liouville twist times two twisted factor series
 
-Let `a` be the coefficients of a normalized weight-two Hecke eigenform of level `N`, and let
-`γ`, `η` be completely multiplicative with `|γ|, |η| ≤ 1` and with `A_p = γ(p)√p`, `B_p = η(p)√p`
-satisfying `A_p + B_p = a_p` and `A_p B_p = p` (`p ∤ N`), resp. `0` (`p ∣ N`). Then
+Let `D ≠ -1` be an integer and let `a : ℕ → ℂ` be multiplicative with `a 1 = 1`, satisfying
+`a(p^{k+2}) = a_p a(p^{k+1}) - p a(p^k)` at the primes `p ∤ N` and
+`a(p^{k+2}) = a_p a(p^{k+1})` at the primes `p ∣ N`, as the coefficients of a normalized
+weight-two newform with trivial nebentypus on `Γ₀(N)` do. Let `γ`, `η` be completely
+multiplicative with `|γ|, |η| ≤ 1` and with `A_p = γ(p)√p`, `B_p = η(p)√p` satisfying
+`A_p + B_p = a_p` and `A_p B_p = p` (`p ∤ N`), resp. `0` (`p ∣ N`). Then
 `λa ⍟ (twistedFactorCoeff D γ ⍟ twistedFactorCoeff D η) = χ_D a` on `n ≠ 0`, where
-`λ(n) = (-1)^{Ω(n)}` (`MetaMathlibExt.liouvilleTwist_convolution_twistedFactor_eq`): the series
-`G` of Oesterlé's construction satisfies `L(λa, s) G(s) = L(χ_D a, s)`.
+`λ(n) = (-1)^{Ω(n)}` (`MetaMathlibExt.liouvilleTwist_convolution_twistedFactor_eq`): formally,
+the series `G` of Oesterlé's construction satisfies `L(λa, s) G(s) = L(χ_D a, s)`.
 
 ## Proof
 
@@ -126,10 +129,12 @@ end OesterleProp2TwistIdentity
 
 open OesterleProp2TwistIdentity AbsMoebiusKronecker
 
--- `λa ⍟ (twistedFactorCoeff D γ ⍟ twistedFactorCoeff D η) = χ_D a` on `n ≠ 0`, for the
--- coefficients `a` of a normalized weight-two Hecke eigenform of level `N` and completely
--- multiplicative `γ`, `η` with `|γ|, |η| ≤ 1`, `γ(p)√p + η(p)√p = a_p` and
--- `γ(p)√p η(p)√p = p` (`p ∤ N`), resp. `0` (`p ∣ N`).
+-- `λa ⍟ (twistedFactorCoeff D γ ⍟ twistedFactorCoeff D η) = χ_D a` on `n ≠ 0`, for `D ≠ -1`,
+-- a multiplicative `a` with `a 1 = 1` satisfying `a(p^{k+2}) = a_p a(p^{k+1}) - p a(p^k)` at
+-- `p ∤ N` and `a(p^{k+2}) = a_p a(p^{k+1})` at `p ∣ N` (as the coefficients of a normalized
+-- weight-two newform with trivial nebentypus on `Γ₀(N)` do), and completely multiplicative `γ`,
+-- `η` with `|γ|, |η| ≤ 1`, `γ(p)√p + η(p)√p = a_p` and `γ(p)√p η(p)√p = p` (`p ∤ N`), resp. `0`
+-- (`p ∣ N`).
 theorem liouvilleTwist_convolution_twistedFactor_eq {N : ℕ} {D : ℤ} (hD : D ≠ -1)
     {a : ℕ → ℂ} (ha1 : a 1 = 1) (hmul : ∀ m n : ℕ, m.Coprime n → a (m * n) = a m * a n)
     (hgood : ∀ p k : ℕ, p.Prime → ¬ p ∣ N →
