@@ -45,10 +45,16 @@ example : ¬ FounderSuccessionOutcome 6 10 2 1 40 (1 / 5) (some 0)
     (1 / 2) (1 / 5) (1 / 8) (143 / 16) := by
   rw [founderSuccessionOutcome_some_iff] <;> norm_num [mem_Icc, min_def]
 
--- At α = m = 0, diversion pays the manager 2. A transfer of −1/2 leaves 3/2 ≥ c,
--- so the offer is feasible, and the founder receives 17/2 entirely as fair sale proceeds.
-example : FounderSuccessionOutcome 6 10 2 1 40 (1 / 5) (some (-(1 / 20)))
+-- The wage w = −1/20 would satisfy participation and the other professional constraints at
+-- α = m = 0, but is inadmissible because the wage must be nonnegative.
+example : ¬ FounderSuccessionOutcome 6 10 2 1 40 (1 / 5) (some (-(1 / 20)))
     0 (1 / 5) 0 (17 / 2) := by
+  rw [founderSuccessionOutcome_some_iff] <;> norm_num [mem_Icc, min_def]
+
+-- Wage zero is admissible when private benefits meet participation exactly. The founder receives
+-- 9 before monitoring costs of 1/5. A zero family revenue does not restrict the professional offer.
+example : FounderSuccessionOutcome 0 10 2 1 40 (1 / 5) (some 0)
+    (2 / 5) (1 / 5) (1 / 10) (44 / 5) := by
   rw [founderSuccessionOutcome_some_iff] <;> norm_num [mem_Icc, min_def]
 
 -- The 1/20 cap binds, the manager keeps no private benefits, and the founder's welfare is
