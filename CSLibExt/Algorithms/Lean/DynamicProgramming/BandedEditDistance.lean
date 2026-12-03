@@ -307,7 +307,10 @@ value at column `j < 0` or `j > n` is `d + 1`, at column `0` it is `min(i, d + 1
 column `1 ≤ j ≤ n` it is `min(d + 1, D(i - 1, j - 1) + c, D(i - 1, j) + 1, D(i, j - 1) + 1)`,
 where `D` reads the previous row and the positions to the left in the same row, and `c` is `0`
 if `i ≥ 1` and the test reports `sᵢ = tⱼ`, and `1` otherwise. The result is `d + 1` when
-`|m - n| > d`, and otherwise the value at column `n` of row `m`. -/
+`|m - n| > d`, and otherwise the value at column `n` of row `m`.
+
+Source: K. Shimizu and K. Tsuda, *SlideSort: all pairs similarity search for short reads*,
+Bioinformatics 27(4) (2011), 464–470, Section 2.2, for the diagonal band of width `2 d + 1`. -/
 def bandedEditDistance [BEq α] (s t : List α) (d : ℕ) : TimeM ℕ ℕ := do
   let row ← bandRowFrom t.length d (fun _ => 1) 0 0 (List.replicate (2 * d + 1) (d + 1)) (d + 1)
   let row ← bandRows t d s 0 row
@@ -317,7 +320,11 @@ def bandedEditDistance [BEq α] (s t : List α) (d : ℕ) : TimeM ℕ ℕ := do
 /-- **Correctness and cost of the banded edit distance.** For lists `s` and `t` over a type whose
 Boolean equality test agrees with equality and for every `d ∈ ℕ`, the banded edit distance
 algorithm with band `d` returns `min(D, d + 1)`, where `D` is the unit-cost edit distance of `s`
-and `t`, and charges exactly `(|s| + 1)(2 d + 1)` operations. -/
+and `t`, and charges exactly `(|s| + 1)(2 d + 1)` operations.
+
+Source: K. Shimizu and K. Tsuda, *SlideSort: all pairs similarity search for short reads*,
+Bioinformatics 27(4) (2011), 464–470, Section 2.2, which states that a diagonal band of width
+`2 d + 1` of the dynamic-programming matrix suffices, in `O(d ℓ)` time. -/
 theorem bandedEditDistance_eq [BEq α] [LawfulBEq α] (s t : List α) (d : ℕ) :
     bandedEditDistance s t d =
       ⟨min (editDistance s t).ret.distance (d + 1), (s.length + 1) * (2 * d + 1)⟩ := by

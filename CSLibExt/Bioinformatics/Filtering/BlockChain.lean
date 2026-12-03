@@ -54,10 +54,12 @@ blocks and the entries of patterns are numbered from `0`, and block widths may b
   collection is a pair sharing such a pattern; pruning the pattern tree at patterns matched by
   fewer than two strings, or by none with all offsets `0`, loses no such pair; the banded
   verification `bandedEditDistance` decides neighbourhood with `(ℓ + 1)(2 d + 1)` operations;
-  neighbours have exactly one canonical match, and `canonicalCheck` decides canonicity with at most
-  `2 d ℓ` operations; and, for affine gap costs with `γo ≥ 0`, the gap counts of an alignment of
-  strings of equal length, the bound `2 g γe ≤ d - 2 γo`, and, for `γe ≥ 1`, the block-chain lemma
-  with offsets of absolute value at most `max(0, ⌊(d - 2 γo) / (2 γe)⌋)`.
+  neighbours have exactly one canonical match, and `canonicalCheck` decides whether a match is
+  canonical with at most `b + (d + 1)(b + ℓ)` operations, at most `5 d ℓ` when every block has
+  positive width and `d ≥ 1`; and, for affine gap costs with `γo ≥ 0`, the gap counts of an
+  alignment of strings of equal length, the bound `2 g γe ≤ d - 2 γo` for `g > 0`, and, for
+  `γe ≥ 1`, the block-chain lemma with offsets of absolute value at most
+  `max(0, ⌊(d - 2 γo) / (2 γe)⌋)`.
 
 ## Implementation notes
 
@@ -65,12 +67,17 @@ blocks and the entries of patterns are numbered from `0`, and block widths may b
   `editDistance_distance_eq_neg_nwScore`, and is cut into one alignment per block of the first
   string. A block whose alignment has no mismatch or gap column is copied exactly, at an offset
   between minus the number of gaps in the second string and the number of gaps in the first.
-* For affine gap costs the pattern needs `γe ≥ 1`, which bounds the number of mismatch and gap
-  columns by `d`: with `γe < 1` a long run of deletions can cover more than `d` blocks, and the
-  tests give two strings with an alignment of cost `d` that share no pattern of `b - d` blocks.
-  The bound `2 g γe ≤ d - 2 γo` needs only `γo ≥ 0`.
-* The cost model of `canonicalCheck` charges one operation per entry compared; that of
-  `bandedEditDistance` one per band position.
+* The block-chain lemma for affine gap costs is proved for `γo ≥ 0` and `γe ≥ 1`, which bound the
+  number of mismatch and gap columns by `d`. It fails for some `γe < 1`: with `γo = 1` and
+  `γe = 1 / 10`, the tests give two strings with an alignment of cost `3` that share no pattern of
+  `b - 3` blocks. The bound `2 g γe ≤ d - 2 γo` for `g > 0` needs only `γo ≥ 0`. With integer
+  costs, `affineCost` is minus the score `affineScore` of `AffineAlignment`
+  (`affineCost_eq_neg_affineScore`).
+* Cost models: `bandedEditDistance` charges one operation per band position. `canonicalCheck`
+  scans the blocks with a pointer into the blocks of the match and charges one operation per
+  block scanned, one per offset at which it tries a block, and `w z` for each candidate pair
+  `(z, r)`, one per position of block `z`; reading a block width, a block start, a letter, a
+  block of the match or an offset is free.
 * The enumeration of the pattern tree in depth-first order and the radix sort that groups equal
   block contents are not modelled: the facts above, pruning included, are what their correctness
   needs.
@@ -135,7 +142,10 @@ private theorem length_blockOf {b : ℕ} (w : Fin b → ℕ) {s : List α} (hs :
 
 /-- **Pattern over a block partition.** For block widths `w : Fin b → ℕ`, a pattern of length
 `k` consists of block indices `block 0 < block 1 < ⋯ < block (k - 1)` in `Fin b`, numbered from
-`0`, and, for each `t < k`, a word `word t` of length `w (block t)`. -/
+`0`, and, for each `t < k`, a word `word t`, a list over `α` of length `w (block t)`.
+
+Source: K. Shimizu and K. Tsuda, *SlideSort: all pairs similarity search for short reads*,
+Bioinformatics 27(4) (2011), 464–470, Section 2. -/
 structure Pattern (α : Type*) {b : ℕ} (w : Fin b → ℕ) (k : ℕ) where
   /-- The block indices of the pattern. -/
   block : Fin k → Fin b
@@ -150,7 +160,10 @@ structure Pattern (α : Type*) {b : ℕ} (w : Fin b → ℕ) (k : ℕ) where
 starting at position `q i = w 0 + ⋯ + w (i - 1)` (positions and blocks numbered from `0`). A
 pattern `X` of length `k` matches a list `s` with integer offsets `p : Fin k → ℤ` when, for every
 `t < k`, the number `q (X.block t) + p t` is a position `n ≥ 0` and the `w (X.block t)` entries
-of `s` from position `n` exist and spell the word `X.word t`. -/
+of `s` from position `n` exist and spell the word `X.word t`.
+
+Source: K. Shimizu and K. Tsuda, *SlideSort: all pairs similarity search for short reads*,
+Bioinformatics 27(4) (2011), 464–470, Section 2. -/
 def Pattern.Matches {b k : ℕ} {w : Fin b → ℕ} (X : Pattern α w k) (s : List α)
     (p : Fin k → ℤ) : Prop :=
   ∀ t, ∃ n : ℕ, (n : ℤ) = blockStart w (X.block t) + p t ∧
@@ -513,14 +526,20 @@ def gapOpeningsFrom : Alignment α → GapState → ℕ
 
 /-- **Gap openings of an alignment.** The number of gap openings of an alignment is the number of
 its columns that pair a letter of one row with a gap in the other and whose preceding column, if
-any, does not pair a letter of the same row with a gap. -/
+any, does not pair a letter of the same row with a gap.
+
+Source: K. Shimizu and K. Tsuda, *SlideSort: all pairs similarity search for short reads*,
+Bioinformatics 27(4) (2011), 464–470, Section 2.3. -/
 def gapOpenings (A : Alignment α) : ℕ := gapOpeningsFrom A .none
 
 /-- **Affine gap cost of an alignment.** Over a type with a Boolean equality test, the affine gap
 cost of an alignment with real costs `γo` per gap opening and `γe` per gap position is
 `f + gₒ γo + gₑ γe`, where `f` is the number of columns pairing two letters that the test reports
 different, `gₒ` the number of gap openings and `gₑ` the number of columns pairing a letter with
-a gap. -/
+a gap.
+
+Source: K. Shimizu and K. Tsuda, *SlideSort: all pairs similarity search for short reads*,
+Bioinformatics 27(4) (2011), 464–470, Section 2.3. -/
 noncomputable def affineCost [BEq α] (γo γe : ℝ) (A : Alignment α) : ℝ :=
   mismatches A + gapOpenings A * γo + gapColumns A * γe
 
@@ -663,7 +682,10 @@ each `m < k`, `n = q (y m) + p m ≥ 0` and the entries of `t` at the positions
 `n, …, n + w (y m) - 1` that exist are, in order, the entries of `s` at the positions
 `q (y m), …, q (y m) + w (y m) - 1` that exist. The pair `(y, p)` is the canonical match when it
 is a match and is lexicographically smallest among the matches of `s` and `t` with the same `k`,
-compared first by `y`, as sequences of block indices, and then by `p`. -/
+compared first by `y`, as sequences of block indices, and then by `p`.
+
+Source: K. Shimizu and K. Tsuda, *SlideSort: all pairs similarity search for short reads*,
+Bioinformatics 27(4) (2011), 464–470, Section 2.2. -/
 def IsCanonicalMatch {b k : ℕ} (w : Fin b → ℕ) (d : ℕ) (s t : List α) (y : Fin k → Fin b)
     (p : Fin k → ℤ) : Prop :=
   IsMatch w d s t y p ∧ ∀ y' p', IsMatch w d s t y' p' →
@@ -870,195 +892,285 @@ theorem occursAtB_iff [BEq α] [LawfulBEq α] {b : ℕ} (w : Fin b → ℕ) (s t
     rw [← hn]
     simpa using h
 
--- The pairs `(block, offset)` that a canonical match does not have: each block skipped below one
--- of the match's blocks with each allowed offset, then each block of the match with each allowed
--- offset smaller than its own.
-def canonicalCandidates {b k : ℕ} (d : ℕ) (y : Fin k → Fin b) (p : Fin k → ℤ) :
-    List (Fin b × ℤ) :=
-  (((List.finRange b).filter fun z => decide (∀ m, y m ≠ z) && decide (∃ m, z < y m)).flatMap
-      fun z => (offsets d).map fun r => (z, r)) ++
-    (List.finRange k).flatMap fun m =>
-      ((offsets d).filter fun r => decide (r < p m)).map fun r => (y m, r)
+-- Block `z` tried at each offset `-⌊d / 2⌋ ≤ r ≤ ⌊d / 2⌋`, one operation per offset, and `w z`
+-- more at each candidate offset (`cand r`), where it tests whether block `z` occurs. It returns
+-- `true` when block `z` occurs at no candidate offset.
+def checkBlock [BEq α] {b : ℕ} (w : Fin b → ℕ) (d : ℕ) (s t : List α) (z : Fin b)
+    (cand : ℤ → Bool) : TimeM ℕ Bool :=
+  (offsets d).foldlM (fun acc r => do
+    TimeM.tick 1
+    if cand r then do
+      TimeM.tick (w z)
+      pure (acc && !occursAtB w s t z r)
+    else pure acc) true
+
+-- The scan of the blocks `zs`, with the pointer `m` into the blocks `y` of the match: one
+-- operation per block scanned; a block is tried at every offset when it is not `y m`, and at the
+-- offsets below `p m` when it is, which moves the pointer on; the scan stops when `m = k`.
+def canonicalScan [BEq α] {b k : ℕ} (w : Fin b → ℕ) (d : ℕ) (s t : List α) (y : Fin k → Fin b)
+    (p : Fin k → ℤ) : List (Fin b) → ℕ → TimeM ℕ Bool
+  | [], _ => pure true
+  | z :: zs, m => do
+    TimeM.tick 1
+    if hm : m < k then do
+      let ok ← checkBlock w d s t z fun r => !decide (y ⟨m, hm⟩ = z) || decide (r < p ⟨m, hm⟩)
+      let rest ← canonicalScan w d s t y p zs (if y ⟨m, hm⟩ = z then m + 1 else m)
+      pure (ok && rest)
+    else pure true
 
 /-- **Canonicity check of a match.** Let `w : Fin b → ℕ` be block widths, block `i` starting at
 position `q i = w 0 + ⋯ + w (i - 1)` (positions and blocks numbered from `0`), let `d ∈ ℕ` and
 `h = ⌊d / 2⌋`, and let `s`, `t` be lists over a type with a Boolean equality test,
 `y : Fin k → Fin b` block indices and `p : Fin k → ℤ` offsets. The check runs in the cost monad
-`TimeM`. It goes through the pairs `(z, r)` of a block `z` that is no `y m` but lies below some
-`y m` and an offset `-h ≤ r ≤ h`, and then through the pairs `(y m, r)` with `m < k` and
-`-h ≤ r < p m`. For each pair it compares the entries of `s` at the positions
-`q z, …, q z + w z - 1` that exist with those of `t` at the positions `n, …, n + w z - 1` that
-exist, where `n = q z + r`, and charges `w z` operations, one per position compared; the
-comparison succeeds when `n ≥ 0` and the test reports the two lists equal, entry by entry. The
-check returns `true` exactly when no comparison succeeds. -/
+`TimeM`. It scans the blocks `z = 0, 1, …, b - 1` in increasing order with a pointer `m` into `y`,
+starting at `m = 0`, and charges one operation for each block it scans. At block `z` it stops if
+`m = k`. Otherwise it tries block `z` at each offset `-h ≤ r ≤ h` in increasing order, charging
+one operation per offset. The pair `(z, r)` is a candidate when `z ≠ y m`, or when `z = y m` and
+`r < p m`. For each candidate it charges `w z` more operations, one per position of block `z`,
+and compares the entries of `s` at the positions `q z, …, q z + w z - 1` that exist with those of
+`t` at the positions `n, …, n + w z - 1` that exist, where `n = q z + r`; the comparison succeeds
+when `n ≥ 0` and the test reports the two lists equal, entry by entry. Then it moves the pointer
+to `m + 1` if `z = y m`, and goes on to the next block. It charges nothing else, and returns
+`true` exactly when no comparison succeeds.
+
+Source: K. Shimizu and K. Tsuda, *SlideSort: all pairs similarity search for short reads*,
+Bioinformatics 27(4) (2011), 464–470, Section 2.2 and Eq. (2), which gives the test for the
+blocks skipped below a block of the match. -/
 def canonicalCheck [BEq α] {b k : ℕ} (w : Fin b → ℕ) (d : ℕ) (s t : List α) (y : Fin k → Fin b)
     (p : Fin k → ℤ) : TimeM ℕ Bool :=
-  (canonicalCandidates d y p).foldlM (fun acc zr => do
-    TimeM.tick (w zr.1)
-    pure (acc && !occursAtB w s t zr.1 zr.2)) true
+  canonicalScan w d s t y p (List.finRange b) 0
 
--- Value and cost of a fold that charges `cost x` for each element and checks that `test x` fails.
-private theorem foldlM_tick_and {β : Type*} (l : List β) (cost : β → ℕ) (test : β → Bool)
-    (acc : Bool) :
-    (l.foldlM (fun acc x => do
-        TimeM.tick (cost x)
-        pure (acc && !test x)) acc : TimeM ℕ Bool) =
-      ⟨acc && l.all (fun x => !test x), (l.map cost).sum⟩ := by
-  induction l generalizing acc with
-  | nil => simp; rfl
-  | cons x l ih =>
+-- Value and cost of trying a block at every offset.
+private theorem foldlM_checkBlock [BEq α] {b : ℕ} (w : Fin b → ℕ) (s t : List α) (z : Fin b)
+    (cand : ℤ → Bool) : ∀ (l : List ℤ) (acc : Bool),
+    (l.foldlM (fun acc r => do
+        TimeM.tick 1
+        if cand r then do
+          TimeM.tick (w z)
+          pure (acc && !occursAtB w s t z r)
+        else pure acc) acc : TimeM ℕ Bool) =
+      ⟨acc && l.all (fun r => !cand r || !occursAtB w s t z r), l.length + w z * l.countP cand⟩
+  | [], acc => by simp; rfl
+  | r :: l, acc => by
     rw [List.foldlM_cons]
-    ext
-    · simp only [TimeM.ret_bind, TimeM.ret_pure, ih, List.all_cons]
-      cases acc <;> cases test x <;> simp
-    · simp only [TimeM.time_bind, TimeM.time_tick, TimeM.time_pure, ih, List.map_cons,
-        List.sum_cons]
-      omega
+    cases hc : cand r
+    · have ih := foldlM_checkBlock w s t z cand l acc
+      ext
+      · simp only [TimeM.ret_bind, hc, Bool.false_eq_true, ↓reduceIte,
+          TimeM.ret_pure, ih, List.all_cons, Bool.not_false, Bool.true_or, Bool.true_and]
+      · simp only [TimeM.time_bind, TimeM.time_tick, TimeM.ret_bind, hc, Bool.false_eq_true,
+          ↓reduceIte, TimeM.time_pure, TimeM.ret_pure, ih, List.length_cons, List.countP_cons]
+        ring
+    · have ih := foldlM_checkBlock w s t z cand l (acc && !occursAtB w s t z r)
+      ext
+      · simp only [TimeM.ret_bind, hc, ↓reduceIte, TimeM.ret_pure, ih,
+          List.all_cons, Bool.not_true, Bool.false_or]
+        cases acc <;> cases occursAtB w s t z r <;> simp
+      · simp only [TimeM.time_bind, TimeM.time_tick, TimeM.ret_bind, hc, ↓reduceIte,
+          TimeM.time_pure, TimeM.ret_pure, ih, List.length_cons, List.countP_cons]
+        ring
 
-private theorem mem_canonicalCandidates {b k d : ℕ} {y : Fin k → Fin b} {p : Fin k → ℤ} {z : Fin b}
-    {r : ℤ} : (z, r) ∈ canonicalCandidates d y p ↔
-      ((∀ m, y m ≠ z) ∧ (∃ m, z < y m) ∧ -((d / 2 : ℕ) : ℤ) ≤ r ∧ r ≤ ((d / 2 : ℕ) : ℤ)) ∨
-        ∃ m, y m = z ∧ (-((d / 2 : ℕ) : ℤ) ≤ r ∧ r ≤ ((d / 2 : ℕ) : ℤ)) ∧ r < p m := by
-  simp only [canonicalCandidates, List.mem_append, List.mem_flatMap, List.mem_filter,
-    List.mem_finRange, true_and, Bool.and_eq_true, decide_eq_true_eq, List.mem_map,
-    Prod.mk.injEq, mem_offsets]
-  constructor
-  · rintro (⟨z', ⟨hz, hlt⟩, r', hr, rfl, rfl⟩ | ⟨m, r', ⟨hr, hlt⟩, rfl, rfl⟩)
-    · exact Or.inl ⟨hz, hlt, hr⟩
-    · exact Or.inr ⟨m, rfl, hr, hlt⟩
-  · rintro (⟨hz, hlt, hr⟩ | ⟨m, rfl, hr, hlt⟩)
-    · exact Or.inl ⟨z, ⟨hz, hlt⟩, r, hr, rfl, rfl⟩
-    · exact Or.inr ⟨m, r, ⟨hr, hlt⟩, rfl, rfl⟩
-
--- The sum over the entries of a filtered list of `Fin b`.
-private theorem sum_map_filter {β : Type*} (l : List β) (P : β → Bool) (f : β → ℕ) :
-    ((l.filter P).map f).sum = (l.map fun z => if P z = true then f z else 0).sum := by
-  induction l with
-  | nil => rfl
-  | cons x l ih =>
-    by_cases h : P x = true
-    · simp [h, ih]
-    · simp [h, ih]
-
-private theorem sum_map_flatMap {β γ : Type*} (l : List β) (f : β → List γ) (g : γ → ℕ) :
-    ((l.flatMap f).map g).sum = (l.map fun x => ((f x).map g).sum).sum := by
-  induction l with
-  | nil => rfl
-  | cons x l ih => simp [List.flatMap_cons, ih]
-
--- The cost of a canonicity check is the number of entries it compares.
-private theorem canonicalCheck_eq [BEq α] {b k : ℕ} (w : Fin b → ℕ) (d : ℕ) (s t : List α)
-    (y : Fin k → Fin b) (p : Fin k → ℤ) :
-    canonicalCheck w d s t y p = ⟨(canonicalCandidates d y p).all fun zr =>
-      !occursAtB w s t zr.1 zr.2, ((canonicalCandidates d y p).map fun zr => w zr.1).sum⟩ := by
-  rw [canonicalCheck, foldlM_tick_and]
+private theorem checkBlock_eq [BEq α] {b : ℕ} (w : Fin b → ℕ) (d : ℕ) (s t : List α) (z : Fin b)
+    (cand : ℤ → Bool) :
+    checkBlock w d s t z cand = ⟨(offsets d).all (fun r => !cand r || !occursAtB w s t z r),
+      (offsets d).length + w z * (offsets d).countP cand⟩ := by
+  rw [checkBlock, foldlM_checkBlock]
   simp
 
--- Correctness and cost of the canonicity check: on a match it answers whether the match is
--- canonical, comparing at most `2 d ℓ` entries.
-theorem canonicalCheck_spec [BEq α] [LawfulBEq α] {ℓ d b k : ℕ} (w : Fin b → ℕ)
-    (hw : ∑ j, w j = ℓ) (hk : k + d = b) {s t : List α} {y : Fin k → Fin b} {p : Fin k → ℤ}
-    (hm : IsMatch w d s t y p) :
-    ((canonicalCheck w d s t y p).ret = true ↔ IsCanonicalMatch w d s t y p) ∧
-      (canonicalCheck w d s t y p).time ≤ 2 * d * ℓ := by
-  classical
-  rw [canonicalCheck_eq]
-  refine ⟨?_, ?_⟩
-  · rw [isCanonicalMatch_iff hm]
-    simp only [List.all_eq_true, Bool.not_eq_true', Prod.forall]
-    constructor
-    · intro h
-      refine ⟨fun z hz hlt r hr1 hr2 hocc => ?_, fun m r hr hlt hocc => ?_⟩
-      · have := h z r (mem_canonicalCandidates.mpr (Or.inl ⟨hz, hlt, hr1, hr2⟩))
-        rw [← Bool.not_eq_true, occursAtB_iff] at this
-        exact this hocc
-      · have := h (y m) r (mem_canonicalCandidates.mpr
-          (Or.inr ⟨m, rfl, ⟨hr, hlt.le.trans (hm.2.1 m).2⟩, hlt⟩))
-        rw [← Bool.not_eq_true, occursAtB_iff] at this
-        exact this hocc
-    · rintro ⟨h1, h2⟩ z r hzr
-      rw [← Bool.not_eq_true, occursAtB_iff]
-      rcases mem_canonicalCandidates.mp hzr with ⟨hz, hlt, hr1, hr2⟩ | ⟨m, rfl, ⟨hr1, -⟩, hlt⟩
-      · exact h1 z hz hlt r hr1 hr2
-      · exact h2 m r hr1 hlt
-  · obtain ⟨hy, hp, -⟩ := hm
-    set h := d / 2 with hh
-    -- the two parts of the cost
-    have hsum : ((canonicalCandidates d y p).map fun zr => w zr.1).sum =
-        (2 * h + 1) * ∑ z with ((∀ m, y m ≠ z) ∧ ∃ m, z < y m), w z +
-          ∑ m, ((offsets d).filter fun r => decide (r < p m)).length * w (y m) := by
-      simp only [canonicalCandidates, List.map_append, List.sum_append, sum_map_flatMap,
-        List.map_map]
-      congr 1
-      · have this : ∀ z : Fin b,
-            ((offsets d).map ((fun zr : Fin b × ℤ => w zr.1) ∘ fun r => (z, r))).sum =
-              (2 * h + 1) * w z := fun z => by
-          simp [Function.comp_def, length_offsets, hh]
-        simp only [sum_map_filter, Bool.and_eq_true, decide_eq_true_eq, Finset.sum_filter,
-          Fin.sum_univ_def, this]
-        rw [← List.sum_map_mul_left]
-        congr 1
-        refine List.map_congr_left fun z _ => ?_
-        split_ifs <;> simp
-      · simp only [Fin.sum_univ_def]
-        congr 1
-        refine List.map_congr_left fun m _ => ?_
-        simp [Function.comp_def]
-    rw [hsum]
-    -- the blocks of the match and the skipped blocks are disjoint
-    have hinj : Function.Injective y := hy.injective
-    set E := Finset.univ.filter fun z : Fin b => (∀ m, y m ≠ z) ∧ ∃ m, z < y m with hE
-    have hY : ∑ m, w (y m) = ∑ z ∈ Finset.univ.image y, w z :=
-      (Finset.sum_image fun a _ c _ h => hinj h).symm
-    have hEsub : E ⊆ (Finset.univ.image y)ᶜ := by
-      intro z hz
-      simp only [hE, Finset.mem_filter] at hz
-      simp only [Finset.mem_compl, Finset.mem_image, Finset.mem_univ, true_and, not_exists]
-      exact hz.2.1
-    have htot : ∑ z ∈ E, w z + ∑ m, w (y m) ≤ ℓ := by
-      rw [hY, ← hw, ← Finset.sum_compl_add_sum (Finset.univ.image y)]
-      exact Nat.add_le_add_right (Finset.sum_le_sum_of_subset hEsub) _
-    -- each block of the match is compared at at most `2 h` smaller offsets
-    have hcount : ∀ m, ((offsets d).filter fun r => decide (r < p m)).length ≤ 2 * h := by
-      intro m
-      have hlt : ((offsets d).filter fun r => decide (r < p m)).length < (offsets d).length := by
-        rw [List.length_filter_lt_length_iff_exists]
-        refine ⟨(h : ℤ), mem_offsets.mpr ⟨by omega, le_refl _⟩, ?_⟩
-        simpa using (hp m).2
-      rw [length_offsets] at hlt
+private theorem checkBlock_ret [BEq α] {b : ℕ} (w : Fin b → ℕ) (d : ℕ) (s t : List α) (z : Fin b)
+    (cand : ℤ → Bool) :
+    (checkBlock w d s t z cand).ret = true ↔
+      ∀ r ∈ offsets d, cand r = true → occursAtB w s t z r = false := by
+  rw [checkBlock_eq]
+  simp only [List.all_eq_true, Bool.or_eq_true, Bool.not_eq_true']
+  constructor
+  · intro h r hr hc
+    rcases h r hr with h | h
+    · rw [hc] at h
+      exact absurd h (by decide)
+    · exact h
+  · intro h r hr
+    cases hc : cand r
+    · exact Or.inl rfl
+    · exact Or.inr (h r hr hc)
+
+-- The scan charges at most `1 + (2 ⌊d / 2⌋ + 1)(1 + w z)` operations for each block `z`.
+private theorem canonicalScan_time_le [BEq α] {b k : ℕ} (w : Fin b → ℕ) (d : ℕ) (s t : List α)
+    (y : Fin k → Fin b) (p : Fin k → ℤ) : ∀ (zs : List (Fin b)) (m : ℕ),
+    (canonicalScan w d s t y p zs m).time ≤
+      (zs.map fun z => 1 + (2 * (d / 2) + 1) * (1 + w z)).sum
+  | [], _ => by simp [canonicalScan]
+  | z :: zs, m => by
+    rw [canonicalScan]
+    by_cases hm : m < k
+    · have ih := canonicalScan_time_le w d s t y p zs
+        (if y ⟨m, hm⟩ = z then m + 1 else m)
+      have hc := List.countP_le_length (p := fun r => !decide (y ⟨m, hm⟩ = z) ||
+        decide (r < p ⟨m, hm⟩)) (l := offsets d)
+      rw [length_offsets] at hc
+      simp only [hm, ↓reduceDIte, TimeM.time_bind, TimeM.time_tick, checkBlock_eq,
+        TimeM.time_pure, List.map_cons, List.sum_cons, length_offsets]
+      nlinarith
+    · simp only [hm, ↓reduceDIte, TimeM.time_bind, TimeM.time_tick, TimeM.time_pure,
+        List.map_cons, List.sum_cons]
       omega
-    have hpart2 : ∑ m, ((offsets d).filter fun r => decide (r < p m)).length * w (y m) ≤
-        2 * h * ∑ m, w (y m) := by
-      rw [Finset.mul_sum]
-      exact Finset.sum_le_sum fun m _ => Nat.mul_le_mul_right _ (hcount m)
-    rcases Nat.eq_zero_or_pos d with hd | hd
-    · -- with `d = 0` the match uses every block, so no block is skipped
-      have hE0 : E = ∅ := by
-        rw [Finset.eq_empty_iff_forall_notMem]
-        intro z hz
-        simp only [hE, Finset.mem_filter] at hz
-        have hcard : (Finset.univ.image y).card = Fintype.card (Fin b) := by
-          rw [Finset.card_image_of_injective _ hinj]
-          simp
+
+private theorem finRange_drop_eq_cons {b n : ℕ} (hn : n < b) :
+    (List.finRange b).drop n = ⟨n, hn⟩ :: (List.finRange b).drop (n + 1) := by
+  rw [List.drop_eq_getElem_cons (by simpa using hn)]
+  simp
+
+-- On a match, the scan from block `n`, with the pointer past exactly the blocks of the match
+-- below `n`, answers whether no candidate pair `(z, r)` with `z ≥ n` has an occurrence.
+private theorem canonicalScan_ret [BEq α] {b k : ℕ} (w : Fin b → ℕ) (d : ℕ) (s t : List α)
+    {y : Fin k → Fin b} (hy : StrictMono y) (p : Fin k → ℤ) :
+    ∀ (j n m : ℕ), b - n = j → (∀ i : Fin k, (i : ℕ) < m ↔ y i < n) →
+      ((canonicalScan w d s t y p ((List.finRange b).drop n) m).ret = true ↔
+        ∀ z : Fin b, n ≤ z → ∀ r ∈ offsets d,
+          (((∀ i, y i ≠ z) ∧ ∃ i, z < y i) ∨ ∃ i, y i = z ∧ r < p i) →
+            occursAtB w s t z r = false)
+  | 0, n, m, hj, hinv => by
+    rw [List.drop_eq_nil_of_le (by simp; omega)]
+    simp only [canonicalScan, TimeM.ret_pure, true_iff]
+    intro z hz
+    omega
+  | j + 1, n, m, hj, hinv => by
+    have hn : n < b := by omega
+    rw [finRange_drop_eq_cons hn, canonicalScan]
+    by_cases hm : m < k
+    · simp only [hm, ↓reduceDIte, TimeM.ret_bind, TimeM.ret_pure, Bool.and_eq_true,
+        checkBlock_ret]
+      by_cases hit : y ⟨m, hm⟩ = ⟨n, hn⟩
+      · -- block `n` is the block `y m` of the match: the pointer moves on
+        have hinv' : ∀ i : Fin k, (i : ℕ) < m + 1 ↔ (y i : ℕ) < n + 1 := by
+          intro i
+          constructor
+          · intro hi
+            have h1 : y i ≤ y ⟨m, hm⟩ := hy.monotone (show i ≤ ⟨m, hm⟩ from Nat.lt_succ_iff.mp hi)
+            rw [hit] at h1
+            exact Nat.lt_succ_of_le h1
+          · intro hi
+            have h1 : y i ≤ y ⟨m, hm⟩ := by
+              rw [hit]
+              exact Nat.lt_succ_iff.mp hi
+            exact Nat.lt_succ_of_le (hy.le_iff_le.mp h1)
+        rw [ite_eq_left hit, canonicalScan_ret w d s t hy p j (n + 1) (m + 1) (by omega) hinv']
+        have hcand : ∀ r : ℤ, (!decide (y ⟨m, hm⟩ = ⟨n, hn⟩) || decide (r < p ⟨m, hm⟩)) = true ↔
+            r < p ⟨m, hm⟩ := fun r => by simp [hit]
+        simp only [hcand]
+        constructor
+        · rintro ⟨hok, hrest⟩ z hz r hr hc
+          rcases Nat.lt_or_ge (n : ℕ) z with hz' | hz'
+          · exact hrest z hz' r hr hc
+          · have hzn : z = ⟨n, hn⟩ := Fin.ext (by simp only; omega)
+            subst hzn
+            rcases hc with ⟨hz1, -⟩ | ⟨i, hi, hr'⟩
+            · exact absurd hit (hz1 ⟨m, hm⟩)
+            · have him : i = ⟨m, hm⟩ := hy.injective (hi.trans hit.symm)
+              subst him
+              exact hok r hr hr'
+        · intro h
+          exact ⟨fun r hr hr' => h ⟨n, hn⟩ le_rfl r hr (Or.inr ⟨⟨m, hm⟩, hit, hr'⟩),
+            fun z hz r hr hc => h z (by omega) r hr hc⟩
+      · -- block `n` is skipped below the block `y m` of the match: the pointer stays
+        have hgt : n < (y ⟨m, hm⟩ : ℕ) := by
+          have h1 : ¬ (y ⟨m, hm⟩ : ℕ) < n := fun h => lt_irrefl m ((hinv ⟨m, hm⟩).mpr h)
+          have h2 : (y ⟨m, hm⟩ : ℕ) ≠ n := fun h => hit (Fin.ext h)
           omega
-        have := Finset.eq_univ_of_card _ hcard
-        have hz' : z ∈ Finset.univ.image y := this ▸ Finset.mem_univ z
-        obtain ⟨m, -, hm⟩ := Finset.mem_image.mp hz'
-        exact hz.2.1 m hm
-      have hh0 : h = 0 := by omega
-      rw [hE0, Finset.sum_empty] at htot ⊢
-      rw [hh0] at hpart2
-      simp only [hh0, Nat.mul_zero, Nat.zero_add, zero_mul] at hpart2 ⊢
-      omega
-    · have h1 : 2 * h + 1 ≤ 2 * d := by omega
-      have h2 : 2 * h ≤ 2 * d := by omega
-      calc (2 * h + 1) * ∑ z ∈ E, w z +
-            ∑ m, ((offsets d).filter fun r => decide (r < p m)).length * w (y m)
-          ≤ 2 * d * ∑ z ∈ E, w z + 2 * d * ∑ m, w (y m) :=
-            Nat.add_le_add (Nat.mul_le_mul_right _ h1)
-              (hpart2.trans (Nat.mul_le_mul_right _ h2))
-        _ = 2 * d * (∑ z ∈ E, w z + ∑ m, w (y m)) := by ring
-        _ ≤ 2 * d * ℓ := Nat.mul_le_mul_left _ htot
+        have hinv' : ∀ i : Fin k, (i : ℕ) < m ↔ (y i : ℕ) < n + 1 := by
+          intro i
+          rw [hinv i]
+          constructor
+          · intro h
+            exact Nat.lt_succ_of_lt h
+          · intro h
+            rcases Nat.lt_or_ge (y i : ℕ) n with h' | h'
+            · exact h'
+            · have him : ¬ (i : ℕ) < m := fun hi => by
+                have := (hinv i).mp hi
+                omega
+              have h3 : y ⟨m, hm⟩ ≤ y i := hy.monotone (show (⟨m, hm⟩ : Fin k) ≤ i from
+                Nat.le_of_not_lt him)
+              have h4 : (y ⟨m, hm⟩ : ℕ) ≤ y i := h3
+              omega
+        have hskip : (∀ i, y i ≠ ⟨n, hn⟩) ∧ ∃ i, (⟨n, hn⟩ : Fin b) < y i := by
+          refine ⟨fun i hi => ?_, ⟨m, hm⟩, hgt⟩
+          rcases Nat.lt_or_ge (i : ℕ) m with him | him
+          · have h1 := (hinv i).mp him
+            rw [hi] at h1
+            exact lt_irrefl _ h1
+          · have h1 : y ⟨m, hm⟩ ≤ y i := hy.monotone (show (⟨m, hm⟩ : Fin k) ≤ i from him)
+            rw [hi] at h1
+            exact absurd hgt (not_lt.mpr h1)
+        rw [ite_eq_right hit, canonicalScan_ret w d s t hy p j (n + 1) m (by omega) hinv']
+        have hcand : ∀ r : ℤ,
+            (!decide (y ⟨m, hm⟩ = ⟨n, hn⟩) || decide (r < p ⟨m, hm⟩)) = true := fun r => by
+          simp [hit]
+        simp only [hcand, true_implies]
+        constructor
+        · rintro ⟨hok, hrest⟩ z hz r hr hc
+          rcases Nat.lt_or_ge (n : ℕ) z with hz' | hz'
+          · exact hrest z hz' r hr hc
+          · have hzn : z = ⟨n, hn⟩ := Fin.ext (by simp only; omega)
+            subst hzn
+            exact hok r hr
+        · intro h
+          exact ⟨fun r hr => h ⟨n, hn⟩ le_rfl r hr (Or.inl hskip),
+            fun z hz r hr hc => h z (by omega) r hr hc⟩
+    · -- every block of the match lies below `n`: no candidate is left
+      simp only [hm, ↓reduceDIte, TimeM.ret_bind, TimeM.ret_pure, true_iff]
+      intro z hz r _ hcand
+      have hall : ∀ i : Fin k, (y i : ℕ) < n := fun i => (hinv i).mp (by omega)
+      rcases hcand with ⟨-, i, hi⟩ | ⟨i, hi, -⟩
+      · have h1 := hall i
+        have h2 : (z : ℕ) < y i := hi
+        omega
+      · have h1 := hall i
+        rw [hi] at h1
+        omega
+
+-- Correctness and cost of the canonicity check: on a match it answers whether the match is
+-- canonical, and it charges at most `b + (d + 1)(b + ℓ)` operations.
+theorem canonicalCheck_spec [BEq α] [LawfulBEq α] {ℓ d b k : ℕ} (w : Fin b → ℕ)
+    (hw : ∑ j, w j = ℓ) (s t : List α) (y : Fin k → Fin b) (p : Fin k → ℤ) :
+    (IsMatch w d s t y p →
+      ((canonicalCheck w d s t y p).ret = true ↔ IsCanonicalMatch w d s t y p)) ∧
+      (canonicalCheck w d s t y p).time ≤ b + (d + 1) * (b + ℓ) := by
+  refine ⟨fun hm => ?_, ?_⟩
+  · have h := canonicalScan_ret w d s t hm.1 p b 0 0 (by omega) (fun i => by simp)
+    rw [List.drop_zero] at h
+    rw [canonicalCheck, h, isCanonicalMatch_iff hm]
+    constructor
+    · intro h'
+      refine ⟨fun z hz hlt r hr1 hr2 hocc => ?_, fun m r hr hlt hocc => ?_⟩
+      · have := h' z (Nat.zero_le _) r (mem_offsets.mpr ⟨hr1, hr2⟩) (Or.inl ⟨hz, hlt⟩)
+        rw [← Bool.not_eq_true, occursAtB_iff] at this
+        exact this hocc
+      · have := h' (y m) (Nat.zero_le _) r (mem_offsets.mpr ⟨hr, hlt.le.trans (hm.2.1 m).2⟩)
+          (Or.inr ⟨m, rfl, hlt⟩)
+        rw [← Bool.not_eq_true, occursAtB_iff] at this
+        exact this hocc
+    · rintro ⟨h1, h2⟩ z - r hr hcand
+      rw [← Bool.not_eq_true, occursAtB_iff]
+      rcases hcand with ⟨hz, hlt⟩ | ⟨m, rfl, hlt⟩
+      · exact h1 z hz hlt r (mem_offsets.mp hr).1 (mem_offsets.mp hr).2
+      · exact h2 m r (mem_offsets.mp hr).1 hlt
+  · have h := canonicalScan_time_le w d s t y p (List.finRange b) 0
+    rw [← Fin.sum_univ_def, Finset.sum_add_distrib, ← Finset.mul_sum, Finset.sum_add_distrib,
+      hw] at h
+    simp only [Finset.sum_const, Finset.card_univ, Fintype.card_fin, smul_eq_mul, mul_one] at h
+    have h2 : 2 * (d / 2) + 1 ≤ d + 1 := by omega
+    calc (canonicalCheck w d s t y p).time ≤ b + (2 * (d / 2) + 1) * (b + ℓ) := h
+      _ ≤ b + (d + 1) * (b + ℓ) := Nat.add_le_add_left (Nat.mul_le_mul_right _ h2) _
+
+-- With blocks of positive width and `d ≥ 1`, the bound is at most `5 d ℓ`.
+theorem canonicalCheck_bound_le {ℓ d b : ℕ} (w : Fin b → ℕ) (hw : ∑ j, w j = ℓ)
+    (hpos : ∀ j, 0 < w j) (hd : 1 ≤ d) : b + (d + 1) * (b + ℓ) ≤ 5 * d * ℓ := by
+  have hb : b ≤ ℓ := by
+    rw [← hw]
+    calc b = ∑ _j : Fin b, 1 := by simp
+      _ ≤ ∑ j, w j := Finset.sum_le_sum fun j _ => hpos j
+  nlinarith
 
 /-! ### The block-chain lemma and SlideSort -/
 
@@ -1089,9 +1201,10 @@ offset `r ∈ ℤ` is bounded when `-⌊d / 2⌋ ≤ r ≤ ⌊d / 2⌋`.
    `d ≥ 1` and `ℓ ≥ 1`.
 5. (Canonical matches.) If `b > d` and `s`, `t` are neighbours of length `ℓ`, exactly one pair
    `(y, p)` with `y : Fin (b - d) → Fin b` and `p : Fin (b - d) → ℤ` is their canonical match
-   (`IsCanonicalMatch`). If `b > d`, then for all lists `s`, `t` and every match `(y, p)` of them
-   with `y : Fin (b - d) → Fin b` (a match as in `IsCanonicalMatch`), `canonicalCheck` returns
-   `true` exactly when `(y, p)` is canonical, and charges at most `2 d ℓ` operations.
+   (`IsCanonicalMatch`). For all lists `s`, `t` and all such `y`, `p`, the check
+   `canonicalCheck` charges at most `b + (d + 1)(b + ℓ)` operations, and when `(y, p)` is a match
+   of `s` and `t` (as in `IsCanonicalMatch`) it returns `true` exactly when `(y, p)` is
+   canonical; and `b + (d + 1)(b + ℓ) ≤ 5 d ℓ` when every block has positive width and `d ≥ 1`.
 6. (Affine gap costs.) Let `A` be an alignment of lists `s`, `t` of length `ℓ`, and `γo, γe ∈ ℝ`.
    Let `g` and `g'` be the numbers of columns of `A` that pair a gap with a letter and a letter
    with a gap, `gₑ` its number of gap columns (`gapColumns`), `gₒ` its number of gap openings
@@ -1104,7 +1217,7 @@ offset `r ∈ ℤ` is bounded when `-⌊d / 2⌋ ≤ r ≤ ⌊d / 2⌋`.
 
 Source: K. Shimizu and K. Tsuda, *SlideSort: all pairs similarity search for short reads*,
 Bioinformatics 27(4) (2011), 464–470, Section 2 (Theorem 1), Sections 2.1–2.2 and Section 2.3
-(Eq. (3)). -/
+(Eq. (3), which the source states without the conditions `γo ≥ 0` and `γe ≥ 1`). -/
 theorem block_chain_lemma [BEq α] [LawfulBEq α] {ℓ d b : ℕ} (w : Fin b → ℕ)
     (hw : ∑ j, w j = ℓ) :
     (d < b → ∀ s t : List α, s.length = ℓ → t.length = ℓ →
@@ -1132,10 +1245,11 @@ theorem block_chain_lemma [BEq α] [LawfulBEq α] {ℓ d b : ℕ} (w : Fin b →
     (d < b → ∀ s t : List α, s.length = ℓ → t.length = ℓ →
       (editDistance s t).ret.distance ≤ d →
       ∃! yp : (Fin (b - d) → Fin b) × (Fin (b - d) → ℤ), IsCanonicalMatch w d s t yp.1 yp.2) ∧
-    (d < b → ∀ (s t : List α) (y : Fin (b - d) → Fin b) (p : Fin (b - d) → ℤ),
-      IsMatch w d s t y p →
-      ((canonicalCheck w d s t y p).ret = true ↔ IsCanonicalMatch w d s t y p) ∧
-        (canonicalCheck w d s t y p).time ≤ 2 * d * ℓ) ∧
+    (∀ (s t : List α) (y : Fin (b - d) → Fin b) (p : Fin (b - d) → ℤ),
+      (IsMatch w d s t y p →
+        ((canonicalCheck w d s t y p).ret = true ↔ IsCanonicalMatch w d s t y p)) ∧
+        (canonicalCheck w d s t y p).time ≤ b + (d + 1) * (b + ℓ)) ∧
+    ((∀ j, 0 < w j) → 1 ≤ d → b + (d + 1) * (b + ℓ) ≤ 5 * d * ℓ) ∧
     (∀ (s t : List α) (A : Alignment α) (γo γe : ℝ), s.length = ℓ → t.length = ℓ →
       IsAlignment A s t →
       gapsFirst A = gapsSecond A ∧ gapColumns A = 2 * gapsFirst A ∧
@@ -1153,7 +1267,8 @@ theorem block_chain_lemma [BEq α] [LawfulBEq α] {ℓ d b : ℕ} (w : Fin b →
       fun _ => hp _, hXi.take k hk, hXj.take k hk⟩, i, hXi.take k hk⟩,
     fun s t hs => ?_, fun hd hℓ => by nlinarith,
     fun hdb s t hs ht hst => existsUnique_isCanonicalMatch w hw hs ht hst hdb,
-    fun hdb s t y p hm => canonicalCheck_spec w hw (by omega) hm,
+    fun s t y p => canonicalCheck_spec w hw s t y p,
+    fun hpos hd => canonicalCheck_bound_le w hw hpos hd,
     fun s t A γo γe hs ht hA => blockChain_affine w hw hs ht hA γo γe⟩
   rw [bandedEditDistance_eq, hs]
   refine ⟨rfl, ?_⟩
