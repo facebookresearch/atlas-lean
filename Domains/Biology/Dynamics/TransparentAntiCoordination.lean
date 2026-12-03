@@ -25,8 +25,8 @@ Nash equilibrium exactly when condition (5) holds, the reverse exactly when cond
 holds, and both insisting blindly exactly when (6) fails or holds with equality; both
 accommodating blindly never is (Proposition 4 and Lemma 6). Condition (5) implies (6)
 (Remark 1), and when (5) holds the strategies `(s¹₁; 0; 1)` and `(s²₁; 0; 1)` of equation (7)
-form a further Nash equilibrium. All of this holds as soon as `S > T > R` and `S > P`
-(Proposition 8), which includes the Hawk–Dove and Leader games.
+form a Nash equilibrium. All of this holds as soon as `S > T > R` and `S > P` (Proposition 8),
+which includes the Hawk–Dove and Leader games.
 
 ## Main results
 
@@ -35,10 +35,11 @@ form a further Nash equilibrium. All of this holds as soon as `S > T > R` and `S
 
 ## Implementation notes
 
-The game has further Nash equilibria in weakly dominated strategies: for the payoffs
+The game has Nash equilibria in other strategies too: for the payoffs
 `(S, T, R, P) = (4, 3, 2, 1)` and `p₁₂ = p₂₁ = 1/4`, the pair `((1; 0; 0), (1; 0; 0))` is one,
 while `((1; 0; 1), (1; 0; 1))` is not. The classification is therefore stated, as in the source's
-proof, for the strategies `(x; 0; 1)` that dominate all others.
+proof, among the strategies `(x; 0; 1)`, each of which earns at least as much as every strategy
+with first entry `x`.
 
 ## References
 
@@ -123,8 +124,10 @@ private lemma bestResponse_iff (hRT : R ≤ T) (hPS : P ≤ S) {a : ℝ} (ha : 0
           nlinarith [mul_nonneg ht0 (sub_nonneg.mpr h1), mul_nonneg (sub_nonneg.mpr ht1) h0]
 
 /- For visibilities `p, q ≥ 0` and payoffs with `R ≤ T` and `P ≤ S`: `((x; 0; 1), (y; 0; 1))` is
-a Nash equilibrium of `game R S T P p q` exactly when each blind entry fits the sign of the gain
-from insisting blindly against the partner's strategy, as in `bestResponse_iff`. -/
+a Nash equilibrium of `game R S T P p q` exactly when `c₁ ≤ x c₁`, `0 ≤ x c₁`, `c₂ ≤ y c₂` and
+`0 ≤ y c₂`, where `c₁ = (1 - p - q) (y (R - T) + (1 - y) (S - P)) + q (S - T)` is player 1's gain
+from insisting blindly against `(y; 0; 1)` and
+`c₂ = (1 - q - p) (x (R - T) + (1 - x) (S - P)) + p (S - T)` is player 2's against `(x; 0; 1)`. -/
 private lemma isNash_iff (hRT : R ≤ T) (hPS : P ≤ S) {p q : ℝ} (hp : 0 ≤ p) (hq : 0 ≤ q)
     (x y : unitInterval) :
     (game R S T P p q).IsNash ![⟨x, 0, 1⟩, ⟨y, 0, 1⟩] ↔
@@ -146,7 +149,7 @@ variable {p q : ℝ}
 
 /- For `p, q ≥ 0`, `p + q ≤ 1`, `p ≤ q` and payoffs with `S > T > R` and `S > P`: player 1
 accommodating blindly and player 2 insisting blindly is a Nash equilibrium exactly when
-condition (5) holds. -/
+condition (5), `q / (1 - p) ≤ (T - R) / (S - R)`, holds. -/
 theorem isNash_accommodate_insist_iff (hTS : T < S) (hRT : R < T) (hPS : P < S) (hp : 0 ≤ p)
     (hq : 0 ≤ q) (hpq : p + q ≤ 1) (hle : p ≤ q) :
     (game R S T P p q).IsNash ![⟨0, 0, 1⟩, ⟨1, 0, 1⟩] ↔ q / (1 - p) ≤ (T - R) / (S - R) := by
@@ -235,7 +238,7 @@ theorem isNash_insist_insist_iff (hTS : T < S) (hRT : R < T) (hPS : P < S) (hp :
     have h5 := five_ge_of_six_ge hTS hRT hp hpq hle h
     exact ⟨⟨by linarith, by linarith⟩, ⟨by linarith, by linarith⟩⟩
 
-/- For `p, q ≥ 0`, `p + q ≤ 1`, `p ≤ q` and payoffs with `S > T` and `S > P`: both players
+/- For `p, q ≥ 0`, `p + q ≤ 1`, `p ≤ q` and payoffs with `S > T ≥ R` and `S > P`: both players
 accommodating blindly is never a Nash equilibrium. -/
 theorem not_isNash_accommodate_accommodate (hTS : T < S) (hRT : R ≤ T) (hPS : P < S)
     (hp : 0 ≤ p) (hq : 0 ≤ q) (hpq : p + q ≤ 1) (hle : p ≤ q) :
@@ -280,8 +283,8 @@ theorem exists_isNash_mixed (hTS : T < S) (hRT : R < T) (hPS : P < S) (hp : 0 �
   have hr : 0 < 1 - p - q := by nlinarith
   have hd : 0 < (1 - p - q) * (T + S - P - R) := mul_pos hr (by linarith)
   have h6 := six_of_five hTS hRT hp hq hpq hle h5
-  set x₀ := ((1 - q) * (S - P) - p * (T - P)) / ((1 - p - q) * (T + S - P - R)) with hx₀
-  set y₀ := ((1 - p) * (S - P) - q * (T - P)) / ((1 - p - q) * (T + S - P - R)) with hy₀
+  set x₀ := ((1 - q) * (S - P) - p * (T - P)) / ((1 - p - q) * (T + S - P - R))
+  set y₀ := ((1 - p) * (S - P) - q * (T - P)) / ((1 - p - q) * (T + S - P - R))
   have hx : x₀ * ((1 - p - q) * (T + S - P - R)) = (1 - q) * (S - P) - p * (T - P) :=
     div_mul_cancel₀ _ hd.ne'
   have hy : y₀ * ((1 - p - q) * (T + S - P - R)) = (1 - p) * (S - P) - q * (T - P) :=
@@ -335,15 +338,18 @@ section Example
 
 variable {p : ℝ}
 
+/- For real `c > 0` and `x ≤ 1`, `c ≤ x c` forces `x = 1`. -/
 private lemma eq_one_of_pos {c x : ℝ} (hc : 0 < c) (h : c ≤ x * c) (hx : x ≤ 1) : x = 1 := by
   nlinarith
 
+/- For real `c < 0` and `x ≥ 0`, `0 ≤ x c` forces `x = 0`. -/
 private lemma eq_zero_of_neg {c x : ℝ} (hc : c < 0) (h : 0 ≤ x * c) (hx : 0 ≤ x) : x = 0 := by
   nlinarith
 
-/- For `0 ≤ p < 1/3`: among the pairs `((x; 0; 1), (y; 0; 1))` with `x, y ∈ [0, 1]`, the Nash
-equilibria of `game 2 4 3 1 p p` are the two asymmetric pure pairs and the symmetric pair with
-blind insisting probability `(3 - 5p) / (4 - 8p)`. -/
+/- For the payoffs `(S, T, R, P) = (4, 3, 2, 1)`, both players seeing the partner's choice with
+probability `p`, and `0 ≤ p < 1/3`: among the pairs `((x; 0; 1), (y; 0; 1))` with
+`x, y ∈ [0, 1]`, the Nash equilibria are the two asymmetric pure pairs and the symmetric pair
+with blind insisting probability `(3 - 5p) / (4 - 8p)`. -/
 theorem example_isNash_iff_of_lt (hp : 0 ≤ p) (hp3 : p < 1 / 3) (x y : unitInterval) :
     (game 2 4 3 1 p p).IsNash ![⟨x, 0, 1⟩, ⟨y, 0, 1⟩] ↔
       (x = 1 ∧ y = 0) ∨ (x = 0 ∧ y = 1) ∨
@@ -390,15 +396,16 @@ theorem example_isNash_iff_of_lt (hp : 0 ≤ p) (hp3 : p < 1 / 3) (x y : unitInt
     · rw [hx, hy]
       simp only [sub_self, mul_zero, le_refl, and_self]
 
-/- For `0 ≤ p < 1/3`, the blind insisting probability `(3 - 5p) / (4 - 8p)` of the symmetric
+/- For real `p < 1/3`, the blind insisting probability `(3 - 5p) / (4 - 8p)` of the symmetric
 equilibrium lies strictly between `0` and `1`. -/
 theorem example_mixed_mem (hp3 : p < 1 / 3) :
     0 < (3 - 5 * p) / (4 - 8 * p) ∧ (3 - 5 * p) / (4 - 8 * p) < 1 := by
   have hk : 0 < 4 - 8 * p := by linarith
   exact ⟨div_pos (by linarith) hk, (div_lt_one hk).mpr (by linarith)⟩
 
-/- For `1/3 < p ≤ 1/2`: among the pairs `((x; 0; 1), (y; 0; 1))` with `x, y ∈ [0, 1]`, the only
-Nash equilibrium of `game 2 4 3 1 p p` is that both insist blindly. -/
+/- For the payoffs `(S, T, R, P) = (4, 3, 2, 1)`, both players seeing the partner's choice with
+probability `p`, and `1/3 < p ≤ 1/2`: among the pairs `((x; 0; 1), (y; 0; 1))` with
+`x, y ∈ [0, 1]`, the only Nash equilibrium is that both insist blindly. -/
 theorem example_isNash_iff_of_gt (hp3 : 1 / 3 < p) (hp2 : p ≤ 1 / 2) (x y : unitInterval) :
     (game 2 4 3 1 p p).IsNash ![⟨x, 0, 1⟩, ⟨y, 0, 1⟩] ↔ x = 1 ∧ y = 1 := by
   rw [isNash_iff (by norm_num) (by norm_num) (by linarith) (by linarith)]
@@ -429,8 +436,8 @@ player who sees the partner's choice with probability `a` while the partner sees
 with probability `b`. In `game R S T P p₁₂ p₂₁` player 1 sees the partner's choice with
 probability `p₁₂` and earns `E_{p₁₂,p₂₁}`, and player 2 sees it with probability `p₂₁` and earns
 `E_{p₂₁,p₁₂}`. Let the payoffs satisfy `S > T > R` and `S > P`; this includes the
-anti-coordination game, `S > T > R > P` with `A₁` insisting and `A₂` accommodating, and the
-Hawk–Dove and Leader games.
+anti-coordination game, `S > T > R > P` with `A₁` insisting and `A₂` accommodating, the
+Hawk–Dove game, `S > P > T > R`, and the Leader game, `S > T > P > R`.
 
 * *Dominance*: for every `a ≥ 0` and every real `b`, against every partner strategy the
   strategies `(s₁; 0; s₃)` and `(s₁; s₂; 1)` earn under `E_{a,b}` at least as much as
@@ -461,7 +468,8 @@ Hawk–Dove and Leader games.
 
 The game also has Nash equilibria in other strategies, such as `((1; 0; 0), (1; 0; 0))` for
 `(S, T, R, P) = (4, 3, 2, 1)` and `p₁₂ = p₂₁ = 1 / 4`; the lists above are those among the
-strategies `(x; 0; 1)`, which dominate all others.
+strategies `(x; 0; 1)`, each of which earns at least as much as every strategy with first entry
+`x`, by the dominance above.
 
 Source: A. M. Unakafov, T. Schultze, A. Gail, S. Moeller, I. Kagan, S. Eule and F. Wolf,
 "Emergence and suppression of cooperation by action visibility in transparent games", PLoS
@@ -469,8 +477,8 @@ Comput. Biol. 16(1) (2020) e1007588, Methods: Lemma 5 (the dominance), Lemma 6 a
 4 (the equilibria and equation (7), for visibilities strictly between `0` and `1`, with both
 players playing `(1; 0; 1)` when condition (6) fails), Remark 1 (condition (5) implies (6)),
 Corollary 7 (the example, for `p < 1 / 3` and `p > 1 / 3`) and Proposition 8 (the payoffs
-`S > T > R`, `S > P`). The case of equality in condition (6) and the endpoint are computed
-here from the source's equation (1). -/
+`S > T > R`, `S > P`). The case of equality in condition (6) and the endpoint follow from the
+source's equation (1). -/
 theorem nash_equilibria_and_dominance (hTS : T < S) (hRT : R < T) (hPS : P < S) :
     (∀ a b : ℝ, 0 ≤ a →
       (∀ s s' : Strategy,
