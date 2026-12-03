@@ -161,8 +161,8 @@ Source: Jesse Geneson, *Continuous Turán Numbers*, INTEGERS 24 (2024), Article 
 public theorem opx_increasing_graph_isTheta {a b : ℝ} (ha : 0 < a) {f : ℝ → ℝ}
     (hf : StrictMonoOn f (Set.Icc 0 a))
     (hb : ∀ s ∈ Set.Icc 0 a, ∀ t ∈ Set.Icc 0 a, s < t → (f t - f s) / (t - s) ≤ b) :
-    (fun n : ℝ => opx n ((fun t => (t, f t)) '' Set.Icc 0 a)) =Θ[Filter.atTop]
-      (fun n : ℝ => n) := by
+    (fun n : ℝ => opx n ((fun t => (t, f t)) '' Set.Icc 0 a)) =Θ[Filter.atTop] (fun n : ℝ => n)
+    := by
   let P := (fun t => (t, f t)) '' Icc 0 a
   have h0 : (0 : ℝ) ∈ Icc 0 a := ⟨le_rfl, ha.le⟩
   have ha' : a ∈ Icc 0 a := ⟨ha.le, le_rfl⟩
