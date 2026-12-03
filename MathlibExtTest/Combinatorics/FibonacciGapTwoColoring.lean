@@ -13,7 +13,7 @@ import Mathlib.Algebra.Order.Round
 import Mathlib.NumberTheory.Real.GoldenRatio
 import Mathlib.Tactic.Linarith
 
-/-! # Tests for the six-term Fibonacci-gap coloring -/
+/-! # Tests for Fibonacci-gap colorings -/
 
 namespace MetaMathlibExt
 
@@ -92,7 +92,7 @@ example : ∃ c : ℕ+ → Fin 2,
     (by norm_num) hsep
   rwa [hceil] at h
 
--- The five-term construction cuts at √5 / 5 rather than 1 / 2.
+-- Progressions for the five-term regularity theorem.
 private def fiveTermAP (d : ℕ) (i : Fin 5) : ℕ+ :=
   ⟨1 + i.val * d, by omega⟩
 
@@ -100,31 +100,36 @@ private lemma fiveTermAP_isDAP {d : ℕ} (hd : d ∈ positiveFibonacciSet) :
     IsDAP positiveFibonacciSet 5 (fiveTermAP d) :=
   (isDAP_iff _ _ _).mpr ⟨1, d, hd, fun _ => rfl⟩
 
--- With initial term 1, the gaps 2, 3 and 233 give the terms 3, 7 and 234,
--- respectively, in the opposite color interval from the initial term.
+-- Independently compute the nearest integers for gaps 2, 3, and 233 at the scale used in
+-- the five-term proof. Gap 3 is on the nearer side of the separation threshold.
 example :
-    let α := (5 - √(5 : ℝ)) / 10
-    Int.fract α < √5 / 5 ∧ √5 / 5 ≤ Int.fract (α * (fiveTermAP 2 1 : ℕ)) ∧
-      √5 / 5 ≤ Int.fract (α * (fiveTermAP 3 2 : ℕ)) ∧
-      √5 / 5 ≤ Int.fract (α * (fiveTermAP 233 1 : ℕ)) := by
-  let α := (5 - √(5 : ℝ)) / 10
+    let α : ℝ := (2 + Real.goldenConj) / 5
+    (1 / 8 : ℝ) ≤ |α * 2 - round (α * 2)| ∧
+    (1 / 8 : ℝ) ≤ |α * 3 - round (α * 3)| ∧
+    (1 / 8 : ℝ) ≤ |α * 233 - round (α * 233)| := by
+  let α : ℝ := (2 + Real.goldenConj) / 5
   have hlo : (2.236 : ℝ) < √5 := (Real.lt_sqrt (by norm_num)).mpr (by norm_num)
   have hhi : √5 < (2.2361 : ℝ) := (Real.sqrt_lt' (by norm_num)).mpr (by norm_num)
-  have hα₁ : (0.27639 : ℝ) < α := by dsimp [α]; linarith only [hhi]
-  have hα₂ : α < 0.2764 := by dsimp [α]; linarith only [hlo]
-  have h0 : ⌊α⌋ = 0 := Int.floor_eq_iff.mpr (by
-    norm_num; constructor <;> linarith only [hα₁, hα₂])
-  have h3 : ⌊α * 3⌋ = 0 := Int.floor_eq_iff.mpr (by
-    norm_num; constructor <;> linarith only [hα₁, hα₂])
-  have h7 : ⌊α * 7⌋ = 1 := Int.floor_eq_iff.mpr (by
-    norm_num; constructor <;> linarith only [hα₁, hα₂])
-  have h234 : ⌊α * 234⌋ = 64 := Int.floor_eq_iff.mpr (by
-    norm_num; constructor <;> linarith only [hα₁, hα₂])
-  change Int.fract α < √5 / 5 ∧ √5 / 5 ≤ Int.fract (α * 3) ∧
-    √5 / 5 ≤ Int.fract (α * 7) ∧ √5 / 5 ≤ Int.fract (α * 234)
-  rw [Int.fract, Int.fract, Int.fract, Int.fract, h0, h3, h7, h234]
-  norm_num
-  refine ⟨?_, ?_, ?_, ?_⟩ <;> linarith only [hα₁, hα₂, hlo, hhi]
+  have hα₁ : (0.27639 : ℝ) < α := by
+    dsimp [α, Real.goldenConj]
+    linarith only [hhi]
+  have hα₂ : α < 0.2764 := by
+    dsimp [α, Real.goldenConj]
+    linarith only [hlo]
+  have h2 : round (α * 2) = 1 := round_eq_iff.mpr (by
+    constructor <;> norm_num <;> linarith only [hα₁, hα₂])
+  have h3 : round (α * 3) = 1 := round_eq_iff.mpr (by
+    constructor <;> norm_num <;> linarith only [hα₁, hα₂])
+  have h233 : round (α * 233) = 64 := round_eq_iff.mpr (by
+    constructor <;> norm_num <;> linarith only [hα₁, hα₂])
+  dsimp only
+  change (1 / 8 : ℝ) ≤ |α * 2 - round (α * 2)| ∧
+    (1 / 8 : ℝ) ≤ |α * 3 - round (α * 3)| ∧ (1 / 8 : ℝ) ≤ |α * 233 - round (α * 233)|
+  rw [h2, h3, h233]
+  norm_num only [Int.cast_one, Int.cast_ofNat]
+  exact ⟨(by linarith only [hα₂, neg_le_abs (α * 2 - 1)]),
+    (by linarith only [hα₂, neg_le_abs (α * 3 - 1)]),
+    (by linarith only [hα₁, le_abs_self (α * 233 - 64)])⟩
 
 -- The length-five gap-one progression independently witnesses the one-color case.
 example (c : ℕ+ → Fin 1) :

@@ -28,7 +28,8 @@ For positive Fibonacci gaps we take $\alpha = (2+\psi)/5$, where $\psi$ is the g
 conjugate. A positive Fibonacci number times this scale is more than $1/10$ from every
 integer, by a recurrence modulo $5$, so five steps cannot fit in one half-interval.
 
-The five-term bound uses the same scale but cuts the unit interval at $1/\sqrt5$.
+For the five-term bound we use the same coloring and sharpen the distance estimate
+to $1/8$, so four steps already cannot fit in one half-interval.
 
 ## References
 
@@ -218,8 +219,8 @@ public theorem fibonacci_not_two_large :
   obtain ⟨c, hc⟩ := fibonacci_two_coloring_avoids_six_term_AP
   exact hc (((isRLarge_iff _ _).mp hlarge).2.2 c 6 (by decide))
 
--- The signed lift of the scaled gap must be short enough that shifting it by a nonzero
--- integer puts it outside the range of differences within either color interval.
+-- The centered residue gives a lift of the scaled gap strictly within half an integer,
+-- so its magnitude is the distance to the nearest integer.
 private lemma exists_int_abs_sub_fibGapScale_bounds {d : ℕ} (hd : d ∈ positiveFibonacciSet) :
     ∃ z : ℤ, (7 / 50 : ℝ) < |fibGapScale * d - z| ∧ |fibGapScale * d - z| ≤ √5 / 5 := by
   obtain ⟨j, hj, rfl⟩ := (mem_positiveFibonacciSet_iff d).mp hd
@@ -283,63 +284,32 @@ public theorem fibonacci_gap_progressions_not_two_regular :
     (∃ c : ℕ+ → Fin 2, ¬ ∃ x : Fin 5 → ℕ+,
       IsMonochromatic c x ∧ IsDAP positiveFibonacciSet 5 x) ∧
     IsRLarge 1 positiveFibonacciSet ∧ ∀ r, 2 ≤ r → ¬ IsRLarge r positiveFibonacciSet := by
-  have hcut : √5 / 5 < (1 / 2 : ℝ) := by
-    have := (Real.sqrt_lt' (by norm_num : (0 : ℝ) < 9 / 4)).mpr (by norm_num : 5 < (9 / 4 : ℝ)^2)
-    linarith
-  let phase (v : ℕ+) := Int.fract (fibGapScale * (v : ℕ))
-  let color (v : ℕ+) : Fin 2 := if phase v < √5 / 5 then 0 else 1
-  have avoids : ¬ ∃ x : Fin 5 → ℕ+, IsMonochromatic color x ∧ IsDAP positiveFibonacciSet 5 x := by
-    rintro ⟨x, hmono, hap⟩
-    obtain ⟨_, d, hd, hx⟩ := (isDAP_iff _ _ _).mp hap
-    obtain ⟨z, hstep, hshort⟩ := exists_int_abs_sub_fibGapScale_bounds hd
-    let s := fibGapScale * (d : ℕ) - (z : ℝ)
-    have near (i j : Fin 5) : phase (x i) - phase (x j) < 1 - √5 / 5 := by
-      have hc := hmono.color_eq i j
-      dsimp only [color] at hc
-      by_cases hi : phase (x i) < √5 / 5
-      · linarith only [hi, hcut, Int.fract_nonneg (fibGapScale * (x j : ℕ))]
-      · have hj : ¬ phase (x j) < √5 / 5 := by
-          intro hj
-          rw [ite_eq_right hi, ite_eq_left hj] at hc
-          exact (by decide : (1 : Fin 2) ≠ 0) hc
-        linarith only [not_lt.mp hj, Int.fract_lt_one (fibGapScale * (x i : ℕ))]
-    have step (i : Fin 4) : phase (x i.succ) - phase (x i.castSucc) = s := by
-      have hnat : (x i.succ : ℕ) = (x i.castSucc : ℕ) + d := by
-        simp only [hx, Fin.val_succ, Fin.val_castSucc, add_mul, one_mul, Nat.add_assoc]
-      have hreal : ((x i.succ : ℕ) : ℝ) = (x i.castSucc : ℕ) + (d : ℝ) := by
-        exact_mod_cast hnat
-      let k : ℤ := z + ⌊fibGapScale * (x i.castSucc : ℕ)⌋ - ⌊fibGapScale * (x i.succ : ℕ)⌋
-      have hk : phase (x i.succ) - phase (x i.castSucc) = s + k := by
-        simp only [phase, k, s, Int.fract, Int.cast_add, Int.cast_sub]
-        rw [hreal, mul_add]
-        ring
-      obtain ⟨hs₁, hs₂⟩ := abs_le.mp hshort
-      have hk₁ : (-1 : ℝ) < k := by linarith only [hk, near i.castSucc i.succ, hs₂]
-      have hk₂ : (k : ℝ) < 1 := by linarith only [hk, near i.succ i.castSucc, hs₁]
-      have hk₁' : (-1 : ℤ) < k := by exact_mod_cast hk₁
-      have hk₂' : k < (1 : ℤ) := by exact_mod_cast hk₂
-      simpa only [show k = 0 by omega, Int.cast_zero, add_zero] using hk
-    have hend : phase (x 4) - phase (x 0) = 4 * s := by
-      have h01 : phase (x 1) - phase (x 0) = s := step 0
-      have h12 : phase (x 2) - phase (x 1) = s := step 1
-      have h23 : phase (x 3) - phase (x 2) = s := step 2
-      have h34 : phase (x 4) - phase (x 3) = s := step 3
-      linarith only [h01, h12, h23, h34]
-    have hw : |phase (x 4) - phase (x 0)| < 1 - √5 / 5 :=
-      abs_lt.mpr ⟨by linarith only [near 0 4], near 4 0⟩
-    rw [hend, abs_mul, abs_of_pos (by norm_num : (0 : ℝ) < 4)] at hw
-    have hs : (7 / 50 : ℝ) < |s| := hstep
-    have hlo : (11 / 5 : ℝ) < √5 := (Real.lt_sqrt (by norm_num)).mpr (by norm_num)
-    linarith only [hw, hs, hlo]
+  have hD : positiveFibonacciSet ⊆ Set.Ioi 0 := by
+    intro d hd
+    obtain ⟨n, hn, rfl⟩ := (mem_positiveFibonacciSet_iff d).mp hd
+    exact Nat.fib_pos.mpr (by omega)
+  have hsep : ∀ d ∈ positiveFibonacciSet,
+      (1 / 8 : ℝ) ≤ |fibGapScale * (d : ℝ) - round (fibGapScale * (d : ℝ))| := by
+    intro d hd
+    obtain ⟨z, hlo, hhi⟩ := exists_int_abs_sub_fibGapScale_bounds hd
+    have hsqrt : √5 < (9 / 4 : ℝ) := (Real.sqrt_lt' (by norm_num)).mpr (by norm_num)
+    obtain ⟨hleft, hright⟩ := abs_le.mp hhi
+    have hz : round (fibGapScale * (d : ℝ)) = z := round_eq_iff.mpr
+      ⟨by linarith only [hleft, hsqrt], by linarith only [hright, hsqrt]⟩
+    rw [hz]
+    exact (by norm_num : (1 / 8 : ℝ) ≤ 7 / 50).trans hlo.le
+  have hceil : Nat.ceil ((2 * (1 / 8 : ℝ))⁻¹) = 4 := by
+    rw [show (2 * (1 / 8 : ℝ))⁻¹ = ((4 : ℕ) : ℝ) by norm_num, Nat.ceil_natCast]
+  have h := two_coloring_avoids_long_DAP positiveFibonacciSet hD fibGapScale
+    (1 / 8) (by norm_num) hsep
+  rw [hceil] at h
+  obtain ⟨color, avoids⟩ := h
   refine ⟨⟨color, avoids⟩, ?_, ?_⟩
-  · refine (isRLarge_iff _ _).mpr ⟨?_, le_rfl, fun c k _ => ?_⟩
-    · intro d hd
-      obtain ⟨n, hn, rfl⟩ := (mem_positiveFibonacciSet_iff d).mp hd
-      exact Nat.fib_pos.mpr (by omega)
-    · let x (i : Fin k) : ℕ+ := ⟨1 + i.val, by omega⟩
-      refine ⟨x, IsMonochromatic.of_color_eq (fun i => Subsingleton.elim (c (x i)) 0),
-        (isDAP_iff _ _ _).mpr ⟨1, 1, ?_, fun i => by simp [x]⟩⟩
-      exact (mem_positiveFibonacciSet_iff _).mpr ⟨2, le_rfl, by decide⟩
+  · refine (isRLarge_iff _ _).mpr ⟨hD, le_rfl, fun c k _ => ?_⟩
+    let x (i : Fin k) : ℕ+ := ⟨1 + i.val, by omega⟩
+    refine ⟨x, IsMonochromatic.of_color_eq (fun i => Subsingleton.elim (c (x i)) 0),
+      (isDAP_iff _ _ _).mpr ⟨1, 1, ?_, fun i => by simp [x]⟩⟩
+    exact (mem_positiveFibonacciSet_iff _).mpr ⟨2, le_rfl, by decide⟩
   · intro r hr hlarge
     let e := Fin.castLEEmb hr
     obtain ⟨x, hmono, hap⟩ := (isRLarge_iff _ _).mp hlarge |>.2.2 (e ∘ color) 5 (by decide)
