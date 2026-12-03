@@ -18,8 +18,9 @@ import Mathlib.Analysis.SpecialFunctions.ExpDeriv
 
 A concrete parameter set and the main theorem under a constant dosing schedule; an explicit
 tumor-free solution whose immune, estrogen and agent compartments relax exponentially; the
-one-sided convention at `t = 0`; and a parameter set with `ξ = 0` from whose initial state
-`(0, 0, 0, 0, 1) ∈ ℝ⁵₊` no solution starts. -/
+one-sided convention at `t = 0`; and, for each of the half-saturation constants `o`, `g`, `j_M`
+and `ξ`, parameters with that constant `0` and the other three positive, a continuous
+non-negative dosing schedule and an initial state in `ℝ⁵₊` from which no solution starts. -/
 
 open Set Filter Topology Domains.Biology.CancerGenomics.ERPositiveCombinedTherapy
 open MathlibExt.Biology.Biophysics.CompartmentKinetics (amount hasDerivAt_amount)
@@ -87,27 +88,28 @@ stays in `ℝ⁵₊`. -/
 example : ∃ N T I E M : ℝ → ℝ, IsSolution unitParams (fun _ => 1) N T I E M ∧
     N 0 = 1 ∧ T 0 = 1 ∧ I 0 = 1 ∧ E 0 = 1 ∧ M 0 = 1 ∧
     ∀ t, 0 ≤ t → 0 ≤ N t ∧ 0 ≤ T t ∧ 0 ≤ I t ∧ 0 ≤ E t ∧ 0 ≤ M t := by
-  have hw := (wellPosed_and_estrogen_relaxation unitParams).1 zero_lt_one zero_lt_one zero_lt_one
-    zero_lt_one (fun _ => 1) continuousOn_const fun _ _ => zero_le_one
-  obtain ⟨N, T, I, E, M, h, hN, hT, hI, hE, hM⟩ :=
-    hw.1 1 1 1 1 1 zero_le_one zero_le_one zero_le_one zero_le_one zero_le_one
+  have hw := wellPosed_and_estrogen_relaxation unitParams
+  obtain ⟨N, T, I, E, M, h, hN, hT, hI, hE, hM⟩ := hw.1 zero_lt_one zero_lt_one zero_lt_one
+    zero_lt_one (fun _ => 1) continuousOn_const (fun _ _ => zero_le_one) 1 1 1 1 1 zero_le_one
+    zero_le_one zero_le_one zero_le_one zero_le_one
   refine ⟨N, T, I, E, M, h, hN, hT, hI, hE, hM, fun t ht => ?_⟩
-  exact hw.2.2 N T I E M h 0 le_rfl (by rw [hN]; exact zero_le_one)
-    (by rw [hT]; exact zero_le_one) (by rw [hI]; exact zero_le_one)
-    (by rw [hE]; exact zero_le_one) (by rw [hM]; exact zero_le_one) t ht
+  exact hw.2.2.1 (fun _ => 1) (fun _ _ => zero_le_one) N T I E M h 0 le_rfl
+    (by rw [hN]; exact zero_le_one) (by rw [hT]; exact zero_le_one)
+    (by rw [hI]; exact zero_le_one) (by rw [hE]; exact zero_le_one)
+    (by rw [hM]; exact zero_le_one) t ht
 
 /-- With unit parameters, `E* = p (1 - k) / θ = 1 / 2`, and for every dosing schedule the estrogen
 of every solution is `E(t) = 1/2 + (E(0) - 1/2) e^{-t}` for `t ≥ 0`. -/
 example {vM N T I E M : ℝ → ℝ} (h : IsSolution unitParams vM N T I E M) {t : ℝ} (ht : 0 ≤ t) :
     E t = 1 / 2 + (E 0 - 1 / 2) * Real.exp (-t) := by
-  have := ((wellPosed_and_estrogen_relaxation unitParams).2.1 vM N T I E M h).1 t ht
+  have := ((wellPosed_and_estrogen_relaxation unitParams).2.2.2.1 vM N T I E M h).1 t ht
   norm_num [unitParams] at this
   exact this
 
 /-- The transformation flux at `E* = 1 / 2` with unit parameters, `l₁ N E* (1 - k) = N / 4`. -/
 example (n : ℝ) : unitParams.l₁ * n * (unitParams.p * (1 - unitParams.k) / unitParams.θ) *
     (1 - unitParams.k) = n / 4 := by
-  rw [(wellPosed_and_estrogen_relaxation unitParams).2.2 n]
+  rw [(wellPosed_and_estrogen_relaxation unitParams).2.2.2.2 n]
   norm_num [unitParams]
   ring
 
@@ -158,7 +160,56 @@ example : IsSolution tumorFreeParams (fun _ => 1) (fun t => min t 0) (fun _ => 0
   deriv_drug t _ := by
     simpa [tumorFreeParams, unitParams] using (hasDerivAt_amount 1 1 4 t).hasDerivWithinAt
 
-/-! ### A zero half-saturation constant -/
+/-! ### Zero half-saturation constants -/
+
+-- A function whose derivative within `[0, ∞)` is a constant `c` at every `t ≥ 0` is `f 0 + c t`
+-- there.
+private theorem eq_add_mul_of_deriv {f : ℝ → ℝ} {c : ℝ}
+    (hf : ∀ t, 0 ≤ t → HasDerivWithinAt f c (Ici 0) t) {t : ℝ} (ht : 0 ≤ t) :
+    f t = f 0 + c * t := by
+  have hc : ContinuousOn (fun s => f s - c * s) (Icc 0 t) := fun s hs =>
+    ((hf s hs.1).continuousWithinAt.mono Icc_subset_Ici_self).sub
+      (continuous_const.mul continuous_id).continuousWithinAt
+  have hd : ∀ s ∈ Ico 0 t, HasDerivWithinAt (fun s => f s - c * s) 0 (Ici s) s := fun s hs => by
+    have := ((hf s hs.1).mono (Ici_subset_Ici.2 hs.1)).sub
+      ((hasDerivWithinAt_id s (Ici s)).const_mul c)
+    rw [mul_one, sub_self] at this
+    exact this
+  have := constant_of_has_deriv_right_zero hc hd t ⟨ht, le_rfl⟩
+  simp only [mul_zero, sub_zero] at this
+  linarith
+
+-- No function has right derivative `0` and value `1` at `0` and derivative `c u` with `c ≠ 0` at
+-- every `t > 0`: on `[0, 1]` it would be `u(1) e^{c (t - 1)}`, with right derivative `c` at `0`.
+private theorem false_of_deriv_jump {u : ℝ → ℝ} {c : ℝ} (hc : c ≠ 0) (hu : u 0 = 1)
+    (h0 : HasDerivWithinAt u 0 (Ici 0) 0) (hd : ∀ t, 0 < t → HasDerivAt u (c * u t) t) :
+    False := by
+  set g : ℝ → ℝ := fun t => u 1 * Real.exp (c * (t - 1)) with hg_def
+  have hg : ∀ t, HasDerivAt g (c * g t) t := fun t => by
+    have := (((hasDerivAt_id' t).sub_const 1).const_mul c).exp.const_mul (u 1)
+    convert this using 1
+    simp only [hg_def]
+    ring
+  have hlip : LipschitzWith ⟨|c|, abs_nonneg c⟩ fun x : ℝ => c * x :=
+    LipschitzWith.of_dist_le_mul fun a b => by
+      rw [Real.dist_eq, Real.dist_eq, ← mul_sub, abs_mul]
+      rfl
+  have hcont : ContinuousOn u (Icc 0 1) := fun t ht => by
+    rcases ht.1.eq_or_lt with rfl | htpos
+    · exact h0.continuousWithinAt.mono Icc_subset_Ici_self
+    · exact (hd t htpos).continuousAt.continuousWithinAt
+  have heq : EqOn u g (Icc 0 1) :=
+    ODE_solution_unique_of_mem_Icc_left (v := fun _ x => c * x) (s := fun _ => univ)
+      (fun _ _ => hlip.lipschitzOnWith) hcont (fun t ht => (hd t ht.1).hasDerivWithinAt)
+      (fun _ _ => trivial) (fun t _ => (hg t).continuousAt.continuousWithinAt)
+      (fun t _ => (hg t).hasDerivWithinAt) (fun _ _ => trivial) (by simp [hg_def])
+  have hug : HasDerivWithinAt u (c * g 0) (Ici 0) 0 := by
+    refine (hg 0).hasDerivWithinAt.congr_of_eventuallyEq ?_ (heq ⟨le_rfl, zero_le_one⟩)
+    filter_upwards [Icc_mem_nhdsGE zero_lt_one] with t ht using heq ht
+  have h1 : g 0 = 1 := by rw [← heq ⟨le_rfl, zero_le_one⟩, hu]
+  have := (uniqueDiffWithinAt_Ici 0).eq_deriv _ hug h0
+  rw [h1, mul_one] at this
+  exact hc this
 
 -- `ξ = 0`, with immune source `s = 1`, agent production `χ = 1`, estrogen clearance `θ = 1`,
 -- half-saturation constants `o = g = j_M = 1`, and every other parameter `0`.
@@ -216,50 +267,112 @@ private noncomputable def xiZeroParams : Params where
   ξ_nonneg := le_rfl
 
 /-- With `ξ = 0` and the dosing schedule `0`, no solution has `I(0) = 0` and `M(0) = 1`, so none
-starts from `(0, 0, 0, 0, 1) ∈ ℝ⁵₊`, although `o`, `g` and `j_M` are positive and the dosing is
-continuous and non-negative: the hypothesis `0 < ξ` of the well-posedness part of
-`wellPosed_and_estrogen_relaxation` cannot be dropped. Here `I(t) = t`, so `M' = M` for `t > 0`,
-while at `t = 0` the term `χ M I / (ξ + I)` is `M(0) · 0 / 0 = 0` and `M'(0) = 0`. -/
+starts from `(0, 0, 0, 0, 1) ∈ ℝ⁵₊`, although `o`, `g` and `j_M` are positive: `I(t) = t`, so
+`M' = M` for `t > 0`, while at `t = 0` the term `χ M I / (ξ + I)` is `M(0) · 0 / 0 = 0`, so
+`M'(0) = 0`. -/
 example {N T I E M : ℝ → ℝ} (h : IsSolution xiZeroParams (fun _ => 0) N T I E M)
     (hI : I 0 = 0) (hM : M 0 = 1) : False := by
-  have hId : ∀ t, 0 ≤ t → HasDerivWithinAt I 1 (Ici 0) t := fun t ht => by
-    simpa [xiZeroParams] using h.deriv_immune t ht
-  have hIt : ∀ t, 0 ≤ t → I t = t := by
-    intro t ht
-    have hc : ContinuousOn (fun s => I s - s) (Icc 0 t) := fun s hs =>
-      ((hId s hs.1).continuousWithinAt.mono Icc_subset_Ici_self).sub continuousWithinAt_id
-    have hd : ∀ s ∈ Ico 0 t, HasDerivWithinAt (fun s => I s - s) 0 (Ici s) s := fun s hs => by
-      have := ((hId s hs.1).mono (Ici_subset_Ici.2 hs.1)).sub (hasDerivWithinAt_id s (Ici s))
-      rw [sub_self] at this
-      exact this
-    have := constant_of_has_deriv_right_zero hc hd t ⟨ht, le_rfl⟩
-    simp only [hI, sub_zero] at this
-    linarith
-  have hMd : ∀ t, 0 < t → HasDerivAt M (M t) t := fun t ht => by
-    have := (h.deriv_drug t ht.le).hasDerivAt (Ici_mem_nhds ht)
+  have hIt : ∀ t, 0 ≤ t → I t = t := fun t ht => by
+    have := eq_add_mul_of_deriv (c := 1)
+      (fun s hs => by simpa [xiZeroParams] using h.deriv_immune s hs) ht
+    rw [this, hI]
+    ring
+  refine false_of_deriv_jump one_ne_zero hM ?_ fun t ht => ?_
+  · simpa [xiZeroParams, hI] using h.deriv_drug 0 le_rfl
+  · have := (h.deriv_drug t ht.le).hasDerivAt (Ici_mem_nhds ht)
     rw [hIt t ht.le] at this
     convert this using 1
     simp [xiZeroParams]
     field_simp
-  have hM0 : HasDerivWithinAt M 0 (Ici 0) 0 := by
-    simpa [xiZeroParams, hI] using h.deriv_drug 0 le_rfl
-  -- Backward uniqueness on `[0, 1]` for `x' = x`: `M` is `g(t) = M(1) e^{t - 1}` there.
-  set g : ℝ → ℝ := fun t => M 1 * Real.exp (t - 1) with hg_def
-  have hg : ∀ t, HasDerivAt g (g t) t := fun t => by
-    simpa [hg_def] using ((hasDerivAt_id' t).sub_const 1).exp.const_mul (M 1)
-  have heq : EqOn M g (Icc 0 1) :=
-    ODE_solution_unique_of_mem_Icc_left (v := fun _ x => x) (s := fun _ => univ) (K := 1)
-      (fun _ _ => LipschitzWith.id.lipschitzOnWith)
-      (fun t ht => (h.deriv_drug t ht.1).continuousWithinAt.mono Icc_subset_Ici_self)
-      (fun t ht => (hMd t ht.1).hasDerivWithinAt) (fun _ _ => trivial)
-      (fun t _ => (hg t).continuousAt.continuousWithinAt) (fun t _ => (hg t).hasDerivWithinAt)
-      (fun _ _ => trivial) (by simp [hg_def])
-  have hMg : HasDerivWithinAt M (g 0) (Ici 0) 0 := by
-    refine (hg 0).hasDerivWithinAt.congr_of_eventuallyEq ?_ (heq ⟨le_rfl, zero_le_one⟩)
-    filter_upwards [Icc_mem_nhdsGE zero_lt_one] with t ht using heq ht
-  have h1 : g 0 = 1 := by rw [← heq ⟨le_rfl, zero_le_one⟩, hM]
-  have := (uniqueDiffWithinAt_Ici 0).eq_deriv _ hMg hM0
-  rw [h1] at this
-  exact one_ne_zero this
+
+-- `o = 0`, with `a₁ = l₁ = r = p = θ = 1`, `g = j_M = ξ = 1`, and every other parameter `0`.
+private noncomputable def oZeroParams : Params :=
+  { xiZeroParams with
+    a₁ := 1, l₁ := 1, s := 0, r := 1, o := 0, p := 1, χ := 0, ξ := 1
+    a₁_nonneg := zero_le_one, l₁_nonneg := zero_le_one, s_nonneg := le_rfl
+    r_nonneg := zero_le_one, o_nonneg := le_rfl, p_nonneg := zero_le_one, χ_nonneg := le_rfl
+    ξ_nonneg := zero_le_one }
+
+/-- With `o = 0` and the dosing schedule `0`, no solution has `N(0) = 1`, `T(0) = 0`, `I(0) = 1` and
+`E(0) = 1`, so none starts from `(1, 0, 1, 1, 0) ∈ ℝ⁵₊`, although `g`, `j_M` and `ξ` are positive:
+`E = N = 1` and `T(t) = t`, so `I' = I` for `t > 0`, while at `t = 0` the term `r I T / (o + T)` is
+`I(0) · 0 / 0 = 0`, so `I'(0) = 0`. -/
+example {N T I E M : ℝ → ℝ} (h : IsSolution oZeroParams (fun _ => 0) N T I E M)
+    (hN : N 0 = 1) (hT : T 0 = 0) (hI : I 0 = 1) (hE : E 0 = 1) : False := by
+  have hEt : ∀ t, 0 ≤ t → E t = 1 := fun t ht => by
+    have := ((wellPosed_and_estrogen_relaxation oZeroParams).2.2.2.1 _ N T I E M h).1 t ht
+    rw [this, hE]
+    norm_num [oZeroParams, xiZeroParams]
+  have hNt : ∀ t, 0 ≤ t → N t = 1 := fun t ht => by
+    have := eq_add_mul_of_deriv (c := 0) (fun s hs => by
+      simpa [oZeroParams, xiZeroParams, hEt s hs] using h.deriv_normal s hs) ht
+    rw [this, hN]
+    ring
+  have hTt : ∀ t, 0 ≤ t → T t = t := fun t ht => by
+    have := eq_add_mul_of_deriv (c := 1) (fun s hs => by
+      simpa [oZeroParams, xiZeroParams, hEt s hs, hNt s hs] using h.deriv_tumor s hs) ht
+    rw [this, hT]
+    ring
+  refine false_of_deriv_jump one_ne_zero hI ?_ fun t ht => ?_
+  · simpa [oZeroParams, xiZeroParams, hT] using h.deriv_immune 0 le_rfl
+  · have := (h.deriv_immune t ht.le).hasDerivAt (Ici_mem_nhds ht)
+    rw [hTt t ht.le] at this
+    convert this using 1
+    simp [oZeroParams, xiZeroParams]
+    field_simp
+
+-- `g = 0`, with `l₃ = p = θ = 1`, `o = j_M = ξ = 1`, and every other parameter `0`.
+private noncomputable def gZeroParams : Params :=
+  { xiZeroParams with
+    s := 0, l₃ := 1, g := 0, p := 1, χ := 0, ξ := 1
+    s_nonneg := le_rfl, l₃_nonneg := zero_le_one, g_nonneg := le_rfl, p_nonneg := zero_le_one
+    χ_nonneg := le_rfl, ξ_nonneg := zero_le_one }
+
+/-- With `g = 0` and the dosing schedule `0`, no solution has `I(0) = 1` and `E(0) = 0`, so none
+starts from `(0, 0, 1, 0, 0) ∈ ℝ⁵₊`, although `o`, `j_M` and `ξ` are positive:
+`E(t) = 1 - e^{-t} > 0` for `t > 0`, so `I' = -I` there, while at `t = 0` the term
+`l₃ I E / (g + E)` is `I(0) · 0 / 0 = 0`, so `I'(0) = 0`. -/
+example {N T I E M : ℝ → ℝ} (h : IsSolution gZeroParams (fun _ => 0) N T I E M)
+    (hI : I 0 = 1) (hE : E 0 = 0) : False := by
+  have hEt : ∀ t, 0 < t → E t ≠ 0 := fun t ht => by
+    have h1 := ((wellPosed_and_estrogen_relaxation gZeroParams).2.2.2.1 _ N T I E M h).1 t ht.le
+    have h2 : Real.exp (-gZeroParams.θ * t) < 1 :=
+      Real.exp_lt_one_iff.2 (by simp only [gZeroParams, xiZeroParams]; linarith)
+    have h3 : gZeroParams.p * (1 - gZeroParams.k) / gZeroParams.θ = 1 := by
+      norm_num [gZeroParams, xiZeroParams]
+    rw [h1, hE, h3]
+    apply ne_of_gt
+    linarith
+  refine false_of_deriv_jump (c := -1) (by norm_num) hI ?_ fun t ht => ?_
+  · simpa [gZeroParams, xiZeroParams, hE] using h.deriv_immune 0 le_rfl
+  · have := (h.deriv_immune t ht.le).hasDerivAt (Ici_mem_nhds ht)
+    convert this using 1
+    simp [gZeroParams, xiZeroParams, hEt t ht]
+
+-- `j_M = 0`, with `p_M = θ = 1`, `o = g = ξ = 1`, and every other parameter `0`.
+private noncomputable def jMZeroParams : Params :=
+  { xiZeroParams with
+    s := 0, pM := 1, jM := 0, χ := 0, ξ := 1
+    s_nonneg := le_rfl, pM_nonneg := zero_le_one, jM_nonneg := le_rfl, χ_nonneg := le_rfl
+    ξ_nonneg := zero_le_one }
+
+/-- With `j_M = 0` and the dosing schedule `1`, no solution has `I(0) = 1` and `M(0) = 0`, so none
+starts from `(0, 0, 1, 0, 0) ∈ ℝ⁵₊`, although `o`, `g` and `ξ` are positive: `M(t) = t`, so
+`I' = I` for `t > 0`, while at `t = 0` the term `p_M I M / (j_M + M)` is `I(0) · 0 / 0 = 0`, so
+`I'(0) = 0`. -/
+example {N T I E M : ℝ → ℝ} (h : IsSolution jMZeroParams (fun _ => 1) N T I E M)
+    (hI : I 0 = 1) (hM : M 0 = 0) : False := by
+  have hMt : ∀ t, 0 ≤ t → M t = t := fun t ht => by
+    have := eq_add_mul_of_deriv (c := 1)
+      (fun s hs => by simpa [jMZeroParams, xiZeroParams] using h.deriv_drug s hs) ht
+    rw [this, hM]
+    ring
+  refine false_of_deriv_jump one_ne_zero hI ?_ fun t ht => ?_
+  · simpa [jMZeroParams, xiZeroParams, hM] using h.deriv_immune 0 le_rfl
+  · have := (h.deriv_immune t ht.le).hasDerivAt (Ici_mem_nhds ht)
+    rw [hMt t ht.le] at this
+    convert this using 1
+    simp [jMZeroParams, xiZeroParams]
+    field_simp
 
 end DomainsTest.Biology.CancerGenomics.ERPositiveCombinedTherapy

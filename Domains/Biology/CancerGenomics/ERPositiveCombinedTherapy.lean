@@ -17,6 +17,7 @@ import MathlibExt.Analysis.ODE.MaximalSolution
 import MathlibExt.Analysis.ODE.TubeBootstrap
 import Mathlib.Analysis.Calculus.ContDiff.RCLike
 import Mathlib.Analysis.Calculus.Deriv.Prod
+import Mathlib.Analysis.Calculus.MeanValue
 import Mathlib.Analysis.ODE.ExistUnique
 import Mathlib.Analysis.SpecialFunctions.ExpDeriv
 
@@ -32,47 +33,56 @@ estrogen `E` and an immunotherapy agent `M` (`IsSolution`):
 `I' = s + r I T / (o + T) - g₂ I T - m I - l₃ I E / (g + E) · (1 - k) + p_M I M / (j_M + M)`,
 `E' = p (1 - k) - θ E`,   `M' = v_M(t) - n_M M + χ M I / (ξ + I)`,
 
-with non-negative parameters, `θ > 0` and `k ≤ 1` (`Params`), and a dosing schedule `v_M`.
+with non-negative parameters, `θ > 0` and `k ≤ 1` (`Params`), and a dosing schedule `v_M`. Write
+`ℝ⁵₊ = [0, ∞)⁵` and `E* = p (1 - k) / θ`. Then (`wellPosed_and_estrogen_relaxation`):
 
-Suppose that the half-saturation constants `o`, `g`, `j_M` and `ξ` are positive, and that `v_M`
-is continuous and non-negative on `[0, ∞)`. Then (`wellPosed_and_estrogen_relaxation`):
-
-* for every initial state in `ℝ⁵₊ = [0, ∞)⁵` there is a solution on `[0, ∞)`, and any two
+* if the half-saturation constants `o`, `g`, `j_M` and `ξ` are positive and `v_M` is continuous
+  and non-negative on `[0, ∞)`, every initial state in `ℝ⁵₊` has a solution on `[0, ∞)`;
+* if `o`, `g`, `j_M` and `ξ` are positive and `v_M` is non-negative on `[0, ∞)`, any two
   solutions with the same initial state in `ℝ⁵₊` agree on `[0, ∞)`;
-* `ℝ⁵₊` is positively invariant: a solution whose state lies in `ℝ⁵₊` at a time `t₀ ≥ 0` stays in
-  it at every later time.
+* for all parameters and every dosing schedule that is non-negative on `[0, ∞)`, `ℝ⁵₊` is
+  positively invariant: a solution whose state lies in `ℝ⁵₊` at a time `t₀ ≥ 0` stays in it at
+  every later time;
+* for every dosing schedule, every solution satisfies `E(t) = E* + (E(0) - E*) e^{-θ t}` for
+  `t ≥ 0`, so `E(t) → E*`, and the transformation flux at `E*` is
+  `l₁ N E* (1 - k) = l₁ p (1 - k)² N / θ`.
 
-For every dosing schedule, every solution satisfies `E(t) = E* + (E(0) - E*) e^{-θ t}` for `t ≥ 0`,
-where `E* = p (1 - k) / θ`, so `E(t) → E*`; and the transformation flux at `E*` is
-`l₁ N E* (1 - k) = l₁ p (1 - k)² N / θ`.
-
-The positivity of `ξ` is needed for existence: with `ξ = 0` the term `χ M I / (ξ + I)` is `0 / 0`
-at `I = 0`, and, with Lean's `x / 0 = 0`, `ξ = 0`, `s = χ = θ = o = g = j_M = 1`, every other
-parameter `0` and the dosing schedule `0`, no solution starts from `(0, 0, 0, 0, 1)`.
+The positivity of `o`, `g`, `j_M` and `ξ` is needed for existence for the system as written, with
+Lean's `x / 0 = 0`. When one of them is `0`, a denominator vanishes on the boundary of `ℝ⁵₊`. For
+each of the four, the tests give parameters with that constant `0` and the other three positive,
+a continuous non-negative dosing schedule, and an initial state in `ℝ⁵₊` from which no solution
+starts.
 
 ## Main definitions and results
 
 * `Params`: the twenty-five parameters and their signs.
 * `IsSolution`: solutions of the model on `[0, ∞)`.
-* `wellPosed_and_estrogen_relaxation`: well-posedness, positive invariance of `ℝ⁵₊`, and the
-  relaxation of estrogen to `E*`.
+* `wellPosed_and_estrogen_relaxation`: existence, uniqueness, positive invariance of `ℝ⁵₊`, and
+  the relaxation of estrogen to `E*`.
 
 ## Implementation notes
 
 States are packed as `![N, T, I, E, M] : Fin 5 → ℝ`. The field is `C¹` where its five denominators
 are positive, which contains a neighbourhood of `ℝ⁵₊` when `o`, `g`, `j_M` and `ξ` are positive,
 so it is Lipschitz on boxes there.
+
+Invariance needs no such neighbourhood. Near a time where the state lies in `ℝ⁵₊`, every
+coordinate stays above some `-δ`, where each ratio `y / (c + y)` of the field lies in `[-1, 1]`,
+also for `c = 0`. So each coordinate `u` has `u' ≥ C u` wherever it is negative (`N` and `E` taken
+before `T`, whose source `l₁ N E (1 - k)` they keep non-negative), and Mathlib's
+`image_le_of_deriv_right_lt_deriv_boundary'` keeps it non-negative.
+
 Existence comes from the maximal solution of
 `MathlibExt.Analysis.ODE.MaximalSolutionWanted.ode_maximal_solution_exit_compact` for the field
-evaluated at the positive part of the state. On its interval each coordinate has a non-negative
-derivative wherever it is negative, so it stays non-negative
+evaluated at the positive part `y⁺` of the state. On its interval each coordinate has a
+non-negative derivative wherever it is negative, so it stays non-negative
 (`MathlibExt.Biology.Epidemiology.SISVaccination.nonneg_of_hasDerivAt`), and the solution solves
 the model itself. The total `S = N + T + I + E + M` then satisfies
 `S' ≤ (a₁ + a₂ d + r + p_M + χ) S + s + p (1 - k) + v_M`, as the transformation flux cancels, which
 keeps the solution in a compact set over each bounded time interval, so it is global.
 Uniqueness is `MathlibExt.Analysis.ODE.TubeBootstrap.tube_bootstrap`, with the field Lipschitz on a
-tube around the non-negative solution. The estrogen equation is linear, and its solution is
-`MathlibExt.Biology.Biophysics.CompartmentKinetics.amount`.
+tube around the first solution, which stays in `ℝ⁵₊`. The estrogen equation is linear, and its
+solution is `MathlibExt.Biology.Biophysics.CompartmentKinetics.amount`.
 
 ## References
 
@@ -190,8 +200,9 @@ the derivatives taken within `[0, ∞)`, so one-sided at `t = 0`. Values at time
 constrained, `vM` is any real function, the initial values are not part of the predicate, and
 the quotients are Lean's division, with `x / 0 = 0`.
 
-Source: H. Akil and N. Idrissi Fatmi, arXiv:2205.11974, Section II, system (1); taking the
-derivatives within `[0, ∞)` and the convention `x / 0 = 0` are original to this formalization. -/
+Source: H. Akil and N. Idrissi Fatmi, arXiv:2205.11974, Section II, system (1). The one-sided
+derivative at `t = 0`, the standard notion of a solution on `[0, ∞)`, and Lean's convention
+`x / 0 = 0` are not stated in the source. -/
 structure IsSolution (P : Params) (vM : ℝ → ℝ) (N T I E M : ℝ → ℝ) : Prop where
   deriv_normal : ∀ t, 0 ≤ t → HasDerivWithinAt N
     (N t * (P.a₁ - P.b₁ * N t) - P.d₁ * T t * N t / (1 + P.ε * T t) -
@@ -305,15 +316,207 @@ private lemma Icc_zero_subset_good (ho : 0 < P.o) (hg : 0 < P.g) (hjM : 0 < P.jM
   have hε : 0 ≤ P.ε * y 1 := mul_nonneg P.ε_nonneg h1
   refine ⟨by linarith, by linarith, by linarith, by linarith, by linarith⟩
 
+/-! ### Positive invariance -/
+
+-- Non-negativity propagates along right derivatives: if `u(a) ≥ 0` and `u' ≥ C u` wherever `u < 0`
+-- on `[a, b)`, for a constant `C`, then `u ≥ 0` on `[a, b]`. If `u(t) < 0`, Mathlib's
+-- `image_le_of_deriv_right_lt_deriv_boundary'` gives `-u(s) ≤ (-u(t) / 2) e^{(C + 1)(s - t)}` on
+-- `[a, b]`, which fails at `s = t`.
+private lemma nonneg_of_deriv_right_ge {u u' : ℝ → ℝ} {a b C : ℝ}
+    (hc : ContinuousOn u (Icc a b)) (hd : ∀ t ∈ Ico a b, HasDerivWithinAt u (u' t) (Ici t) t)
+    (ha : 0 ≤ u a) (hneg : ∀ t ∈ Ico a b, u t < 0 → C * u t ≤ u' t) :
+    ∀ t ∈ Icc a b, 0 ≤ u t := by
+  intro t ht
+  by_contra hlt
+  rw [not_le] at hlt
+  have hc2 : 0 < -u t / 2 := by linarith
+  have key := image_le_of_deriv_right_lt_deriv_boundary' (f := fun s => -u s)
+    (f' := fun s => -u' s) (B := fun s => -u t / 2 * Real.exp ((C + 1) * (s - t)))
+    (B' := fun s => -u t / 2 * (Real.exp ((C + 1) * (s - t)) * ((C + 1) * 1))) hc.neg
+    (fun s hs => (hd s hs).neg) ?_ (by fun_prop) (fun s _ =>
+      ((((hasDerivAt_id' s).sub_const t).const_mul (C + 1)).exp.const_mul _).hasDerivWithinAt)
+    ?_ ht
+  · simp only [sub_self, mul_zero, Real.exp_zero, mul_one] at key
+    linarith
+  · have := mul_pos hc2 (Real.exp_pos ((C + 1) * (a - t)))
+    linarith
+  · intro s hs heq
+    have hBs := mul_pos hc2 (Real.exp_pos ((C + 1) * (s - t)))
+    have hus : u s < 0 := by linarith
+    have h1 := hneg s hs hus
+    have e1 : -u t / 2 * (Real.exp ((C + 1) * (s - t)) * ((C + 1) * 1)) =
+        (C + 1) * (-u t / 2 * Real.exp ((C + 1) * (s - t))) := by ring
+    rw [e1, ← heq]
+    nlinarith
+
+-- For `c ≥ 0` there is `δ > 0` with `y / (c + y) ∈ [-1, 1]` for every `y > -δ`; for `c = 0` the
+-- ratio is `1`, or `0` at `y = 0`.
+private lemma exists_div_add_mem_Icc {c : ℝ} (hc : 0 ≤ c) :
+    ∃ δ > 0, ∀ y, -δ < y → -1 ≤ y / (c + y) ∧ y / (c + y) ≤ 1 := by
+  rcases hc.eq_or_lt with rfl | hc
+  · refine ⟨1, one_pos, fun y _ => ?_⟩
+    rw [zero_add]
+    rcases eq_or_ne y 0 with rfl | hy
+    · norm_num
+    · rw [div_self hy]
+      norm_num
+  · refine ⟨c / 2, half_pos hc, fun y hy => ?_⟩
+    have h : 0 < c + y := by linarith
+    constructor
+    · rw [le_div_iff₀ h]
+      linarith
+    · rw [div_le_iff₀ h]
+      linarith
+
+-- `ℝ⁵₊` is positively invariant for all parameters and every dosing schedule that is non-negative
+-- on `[0, ∞)`. The times of `[t₀, t]` where the state lies in `ℝ⁵₊` form a closed set that extends
+-- to the right from each of its points: there every coordinate stays above some `-δ`, so the
+-- ratios of the field lie in `[-1, 1]` and each coordinate `u` has `u' ≥ C u` where `u < 0`
+-- (`nonneg_of_deriv_right_ge`), with `N` and `E` before `T`, whose source they keep non-negative.
+private lemma IsSolution.pack_nonneg {vM N T I E M : ℝ → ℝ} (h : IsSolution P vM N T I E M)
+    (hv₀ : ∀ t, 0 ≤ t → 0 ≤ vM t) {t₀ : ℝ} (ht₀ : 0 ≤ t₀) (h0 : 0 ≤ pack N T I E M t₀) :
+    ∀ t, t₀ ≤ t → 0 ≤ pack N T I E M t := by
+  have hk : 0 ≤ 1 - P.k := sub_nonneg.2 P.k_le_one
+  have hε := P.ε_nonneg
+  obtain ⟨δo, hδo, ho⟩ := exists_div_add_mem_Icc P.o_nonneg
+  obtain ⟨δg, hδg, hg⟩ := exists_div_add_mem_Icc P.g_nonneg
+  obtain ⟨δj, hδj, hj⟩ := exists_div_add_mem_Icc P.jM_nonneg
+  obtain ⟨δξ, hδξ, hξ⟩ := exists_div_add_mem_Icc P.ξ_nonneg
+  have hden : 0 < 2 * (1 + P.ε) := by positivity
+  obtain ⟨δ, hδ, hδε, hδo', hδg', hδj', hδξ'⟩ : ∃ δ > 0, δ * (2 * (1 + P.ε)) ≤ 1 ∧ δ ≤ δo ∧
+      δ ≤ δg ∧ δ ≤ δj ∧ δ ≤ δξ := by
+    refine ⟨min (min (min δo δg) (min δj δξ)) (1 / (2 * (1 + P.ε))),
+      lt_min (lt_min (lt_min hδo hδg) (lt_min hδj hδξ)) (by positivity), ?_, ?_, ?_, ?_, ?_⟩
+    · calc _ ≤ 1 / (2 * (1 + P.ε)) * (2 * (1 + P.ε)) :=
+            mul_le_mul_of_nonneg_right (min_le_right _ _) hden.le
+        _ = 1 := by field_simp
+    · exact (min_le_left _ _).trans ((min_le_left _ _).trans (min_le_left _ _))
+    · exact (min_le_left _ _).trans ((min_le_left _ _).trans (min_le_right _ _))
+    · exact (min_le_left _ _).trans ((min_le_right _ _).trans (min_le_left _ _))
+    · exact (min_le_left _ _).trans ((min_le_right _ _).trans (min_le_right _ _))
+  have hδ1 : δ ≤ 1 / 2 := by nlinarith
+  have hpd := fun t (ht : 0 ≤ t) => h.hasDerivWithinAt_pack P ht
+  intro t ht
+  have hsub : Icc t₀ t ⊆ {s | 0 ≤ pack N T I E M s} := by
+    refine IsClosed.Icc_subset_of_forall_mem_nhdsWithin ?_ h0 ?_
+    · have hc : ContinuousOn (pack N T I E M) (Icc t₀ t) := fun s hs =>
+        (hpd s (ht₀.trans hs.1)).continuousWithinAt.mono fun r hr => ht₀.trans hr.1
+      rw [Set.inter_comm]
+      exact hc.preimage_isClosed_of_isClosed isClosed_Icc isClosed_Ici
+    rintro x ⟨hxs, hx, -⟩
+    have hx0 : 0 ≤ x := ht₀.trans hx
+    -- On some `[x, u]`, every coordinate stays above `-δ`.
+    obtain ⟨u, hxu, hu⟩ : ∃ u, x < u ∧ Icc x u ⊆ {s | ∀ i, -δ < pack N T I E M s i} := by
+      refine mem_nhdsGE_iff_exists_Icc_subset.1 (Filter.eventually_all.2 fun i => ?_)
+      have hcont : ContinuousWithinAt (pack N T I E M) (Ici x) x :=
+        (hpd x hx0).continuousWithinAt.mono (Ici_subset_Ici.2 hx0)
+      have hxi : 0 ≤ pack N T I E M x i := hxs i
+      have hlt : -δ < pack N T I E M x i := by linarith
+      exact (((continuous_apply i).tendsto _).comp hcont).eventually_const_lt hlt
+    have hsx : ∀ s ∈ Icc x u, 0 ≤ s := fun s hs => hx0.trans hs.1
+    have cont : ∀ {f f' : ℝ → ℝ}, (∀ s, 0 ≤ s → HasDerivWithinAt f (f' s) (Ici 0) s) →
+        ContinuousOn f (Icc x u) := fun hf s hs =>
+      (hf s (hsx s hs)).continuousWithinAt.mono fun r hr => hsx r hr
+    have der : ∀ {f f' : ℝ → ℝ}, (∀ s, 0 ≤ s → HasDerivWithinAt f (f' s) (Ici 0) s) →
+        ∀ s ∈ Ico x u, HasDerivWithinAt f (f' s) (Ici s) s := fun hf s hs =>
+      (hf s (hsx s (Ico_subset_Icc_self hs))).mono
+        (Ici_subset_Ici.2 (hsx s (Ico_subset_Icc_self hs)))
+    have bN : ∀ s ∈ Icc x u, -δ < N s := fun s hs => hu hs 0
+    have bT : ∀ s ∈ Icc x u, -δ < T s := fun s hs => hu hs 1
+    have bI : ∀ s ∈ Icc x u, -δ < I s := fun s hs => hu hs 2
+    have bE : ∀ s ∈ Icc x u, -δ < E s := fun s hs => hu hs 3
+    have bM : ∀ s ∈ Icc x u, -δ < M s := fun s hs => hu hs 4
+    have hN : ∀ s ∈ Icc x u, 0 ≤ N s := by
+      refine nonneg_of_deriv_right_ge (C := P.a₁ + P.b₁ + P.d₁ + P.l₁) (cont h.deriv_normal)
+        (der h.deriv_normal) (hxs 0) fun s hs hneg => ?_
+      have hs' := Ico_subset_Icc_self hs
+      have h1 := bN s hs'
+      have h2 := bT s hs'
+      have h4 := bE s hs'
+      have hpos : 0 < 1 + P.ε * T s := by
+        nlinarith [mul_nonneg hε (by linarith : 0 ≤ T s + δ)]
+      have hrat : -1 ≤ T s / (1 + P.ε * T s) := by
+        rw [le_div_iff₀ hpos]
+        nlinarith [mul_pos (by linarith : (0 : ℝ) < 1 + P.ε) (by linarith : 0 < T s + δ)]
+      have hcoef : P.a₁ - P.b₁ * N s - P.d₁ * (T s / (1 + P.ε * T s)) -
+          P.l₁ * E s * (1 - P.k) ≤ P.a₁ + P.b₁ + P.d₁ + P.l₁ := by
+        nlinarith [mul_nonneg P.b₁_nonneg (by linarith : 0 ≤ N s + 1),
+          mul_nonneg P.d₁_nonneg (by linarith : 0 ≤ T s / (1 + P.ε * T s) + 1),
+          mul_nonneg P.l₁_nonneg (mul_nonneg (by linarith : 0 ≤ E s + 1) hk),
+          mul_nonneg P.l₁_nonneg P.k_nonneg]
+      have key := mul_le_mul_of_nonpos_right hcoef hneg.le
+      have heq : N s * (P.a₁ - P.b₁ * N s) - P.d₁ * T s * N s / (1 + P.ε * T s) -
+          P.l₁ * N s * E s * (1 - P.k) = (P.a₁ - P.b₁ * N s - P.d₁ * (T s / (1 + P.ε * T s)) -
+            P.l₁ * E s * (1 - P.k)) * N s := by ring
+      linarith
+    have hE : ∀ s ∈ Icc x u, 0 ≤ E s := by
+      refine nonneg_of_deriv_right_ge (C := 0) (cont h.deriv_estrogen)
+        (der h.deriv_estrogen) (hxs 3) fun s _ hneg => ?_
+      nlinarith [mul_pos P.θ_pos (neg_pos.2 hneg), mul_nonneg P.p_nonneg hk]
+    have hT : ∀ s ∈ Icc x u, 0 ≤ T s := by
+      refine nonneg_of_deriv_right_ge (C := P.a₂ * P.d + P.b₂ + P.g₁) (cont h.deriv_tumor)
+        (der h.deriv_tumor) (hxs 1) fun s hs hneg => ?_
+      have hs' := Ico_subset_Icc_self hs
+      have hsrc : 0 ≤ P.l₁ * N s * E s * (1 - P.k) :=
+        mul_nonneg (mul_nonneg (mul_nonneg P.l₁_nonneg (hN s hs')) (hE s hs')) hk
+      have hcoef : P.a₂ * P.d - P.b₂ * T s - P.g₁ * I s - P.md ≤ P.a₂ * P.d + P.b₂ + P.g₁ := by
+        nlinarith [mul_nonneg P.b₂_nonneg (by linarith [bT s hs'] : 0 ≤ T s + 1),
+          mul_nonneg P.g₁_nonneg (by linarith [bI s hs'] : 0 ≤ I s + 1), P.md_nonneg]
+      have key := mul_le_mul_of_nonpos_right hcoef hneg.le
+      have heq : T s * (P.a₂ * P.d - P.b₂ * T s) - P.g₁ * I s * T s - P.md * T s +
+          P.l₁ * N s * E s * (1 - P.k) = (P.a₂ * P.d - P.b₂ * T s - P.g₁ * I s - P.md) * T s +
+            P.l₁ * N s * E s * (1 - P.k) := by ring
+      linarith
+    have hI : ∀ s ∈ Icc x u, 0 ≤ I s := by
+      refine nonneg_of_deriv_right_ge (C := P.r + P.g₂ + P.l₃ + P.pM) (cont h.deriv_immune)
+        (der h.deriv_immune) (hxs 2) fun s hs hneg => ?_
+      have hs' := Ico_subset_Icc_self hs
+      have rT := (ho (T s) (by linarith [bT s hs'])).2
+      have rE := (hg (E s) (by linarith [bE s hs'])).1
+      have rM := (hj (M s) (by linarith [bM s hs'])).2
+      have hcoef : P.r * (T s / (P.o + T s)) - P.g₂ * T s - P.m -
+          P.l₃ * (E s / (P.g + E s)) * (1 - P.k) + P.pM * (M s / (P.jM + M s)) ≤
+            P.r + P.g₂ + P.l₃ + P.pM := by
+        nlinarith [mul_nonneg P.r_nonneg (by linarith : 0 ≤ 1 - T s / (P.o + T s)),
+          mul_nonneg P.g₂_nonneg (by linarith [bT s hs'] : 0 ≤ T s + 1), P.m_nonneg,
+          mul_nonneg P.l₃_nonneg (mul_nonneg (by linarith : 0 ≤ E s / (P.g + E s) + 1) hk),
+          mul_nonneg P.l₃_nonneg P.k_nonneg,
+          mul_nonneg P.pM_nonneg (by linarith : 0 ≤ 1 - M s / (P.jM + M s))]
+      have key := mul_le_mul_of_nonpos_right hcoef hneg.le
+      have heq : P.s + P.r * I s * T s / (P.o + T s) - P.g₂ * I s * T s - P.m * I s -
+          P.l₃ * I s * E s / (P.g + E s) * (1 - P.k) + P.pM * I s * M s / (P.jM + M s) =
+            P.s + (P.r * (T s / (P.o + T s)) - P.g₂ * T s - P.m -
+              P.l₃ * (E s / (P.g + E s)) * (1 - P.k) + P.pM * (M s / (P.jM + M s))) * I s := by
+        ring
+      linarith [P.s_nonneg]
+    have hM : ∀ s ∈ Icc x u, 0 ≤ M s := by
+      refine nonneg_of_deriv_right_ge (C := P.χ) (cont h.deriv_drug)
+        (der h.deriv_drug) (hxs 4) fun s hs hneg => ?_
+      have hs' := Ico_subset_Icc_self hs
+      have rI := (hξ (I s) (by linarith [bI s hs'])).2
+      have hcoef : -P.nM + P.χ * (I s / (P.ξ + I s)) ≤ P.χ := by
+        nlinarith [mul_nonneg P.χ_nonneg (by linarith : 0 ≤ 1 - I s / (P.ξ + I s)), P.nM_nonneg]
+      have key := mul_le_mul_of_nonpos_right hcoef hneg.le
+      have heq : vM s - P.nM * M s + P.χ * M s * I s / (P.ξ + I s) =
+          vM s + (-P.nM + P.χ * (I s / (P.ξ + I s))) * M s := by ring
+      linarith [hv₀ s (hsx s hs')]
+    refine mem_of_superset (Ioo_mem_nhdsGT hxu) fun s hs => ?_
+    have hs' : s ∈ Icc x u := ⟨hs.1.le, hs.2.le⟩
+    intro i
+    fin_cases i
+    · exact hN s hs'
+    · exact hT s hs'
+    · exact hI s hs'
+    · exact hE s hs'
+    · exact hM s hs'
+  exact hsub ⟨ht, le_rfl⟩
+
 /-! ### Global existence -/
 
--- The state with each coordinate replaced by its positive part.
-private def pos (y : Fin 5 → ℝ) : Fin 5 → ℝ := fun i => max (y i) 0
-
--- The field at the positive part of the state, with the dosing schedule read at `max t 0`: a
--- field on `ℝ × (Fin 5 → ℝ)` that is continuous and locally Lipschitz everywhere.
+-- The field at the positive part `y⁺` of the state, with the dosing schedule read at `max t 0`:
+-- a field on `ℝ × (Fin 5 → ℝ)` that is continuous and locally Lipschitz everywhere.
 private noncomputable def posField (vM : ℝ → ℝ) (q : ℝ × (Fin 5 → ℝ)) : Fin 5 → ℝ :=
-  field P (vM (max q.1 0)) (pos q.2)
+  field P (vM (max q.1 0)) q.2⁺
 
 -- With positive half-saturation constants, the positive-part field is continuous.
 private lemma continuous_posField (ho : 0 < P.o) (hg : 0 < P.g) (hjM : 0 < P.jM) (hξ : 0 < P.ξ)
@@ -322,8 +525,9 @@ private lemma continuous_posField (ho : 0 < P.o) (hg : 0 < P.g) (hjM : 0 < P.jM)
     hv.comp_continuous (by fun_prop) fun q => le_max_right _ _
   have hε := P.ε_nonneg
   refine continuous_pi fun i => ?_
-  fin_cases i <;> simp only [posField, pos, field, Fin.zero_eta, Fin.mk_one, Fin.reduceFinMk,
-    Fin.isValue, Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val]
+  fin_cases i <;> simp only [posField, field, Pi.posPart_apply,
+    Fin.zero_eta, Fin.mk_one, Fin.reduceFinMk, Fin.isValue, Matrix.cons_val_zero,
+    Matrix.cons_val_one, Matrix.cons_val]
   · fun_prop (disch := intro q; positivity)
   · fun_prop
   · fun_prop (disch := intro q; positivity)
@@ -331,15 +535,12 @@ private lemma continuous_posField (ho : 0 < P.o) (hg : 0 < P.g) (hjM : 0 < P.jM)
   · exact (hw.sub (by fun_prop)).add (Continuous.div (by fun_prop) (by fun_prop)
       fun q => by positivity)
 
--- `pos y` is Mathlib's `y⁺`, which is `1`-Lipschitz.
-private lemma dist_pos_le (y z : Fin 5 → ℝ) : dist (pos y) (pos z) ≤ dist y z := by
-  have h := lipschitzWith_posPart.dist_le_mul y z
-  rwa [NNReal.coe_one, one_mul] at h
-
 -- The positive part of a state in the unit ball around `c` lies in the box `[0, ‖c‖ + 1]⁵`.
-private lemma pos_mem_Icc {y c : Fin 5 → ℝ} (hy : y ∈ closedBall c 1) :
-    pos y ∈ Icc 0 (fun _ => ‖c‖ + 1) := by
-  refine ⟨fun i => le_max_right _ _, fun i => max_le ?_ (by positivity)⟩
+private lemma posPart_mem_Icc {y c : Fin 5 → ℝ} (hy : y ∈ closedBall c 1) :
+    y⁺ ∈ Icc 0 (fun _ => ‖c‖ + 1) := by
+  refine ⟨posPart_nonneg y, fun i => ?_⟩
+  rw [Pi.posPart_apply, posPart_def]
+  refine sup_le ?_ (by positivity)
   rw [mem_closedBall_iff_norm] at hy
   calc y i ≤ ‖y i‖ := Real.le_norm_self _
     _ ≤ ‖y‖ := norm_le_pi_norm y i
@@ -357,21 +558,23 @@ private lemma posField_lipschitz (ho : 0 < P.o) (hg : 0 < P.g) (hjM : 0 < P.jM) 
   refine ⟨K, univ ×ˢ closedBall q.2 1, prod_mem_nhds univ_mem (closedBall_mem_nhds _ one_pos), ?_⟩
   rintro t x y ⟨⟨-, hx⟩, -⟩ ⟨⟨-, hy⟩, -⟩
   calc dist (posField P vM (t, x)) (posField P vM (t, y))
-      ≤ K * dist (pos x) (pos y) :=
-        (hK _).dist_le_mul _ (pos_mem_Icc hx) _ (pos_mem_Icc hy)
-    _ ≤ K * dist x y := mul_le_mul_of_nonneg_left (dist_pos_le x y) K.coe_nonneg
+      ≤ K * dist x⁺ y⁺ :=
+        (hK _).dist_le_mul _ (posPart_mem_Icc hx) _ (posPart_mem_Icc hy)
+    _ ≤ K * dist x y := by
+      gcongr
+      simpa using lipschitzWith_posPart.dist_le_mul x y
 
 -- Where a coordinate is negative, the positive-part field does not decrease it.
 private lemma posField_nonneg_of_neg {vM : ℝ → ℝ} (hv₀ : ∀ t, 0 ≤ t → 0 ≤ vM t)
     (q : ℝ × (Fin 5 → ℝ)) (i : Fin 5) (hi : q.2 i < 0) : 0 ≤ posField P vM q i := by
-  have hm : max (q.2 i) 0 = 0 := max_eq_right hi.le
+  have hm : (q.2 i)⁺ = 0 := posPart_eq_zero.2 hi.le
   have hk : 0 ≤ 1 - P.k := sub_nonneg.2 P.k_le_one
-  fin_cases i <;> simp only [posField, pos, field, Fin.zero_eta, Fin.mk_one, Fin.reduceFinMk,
-    Fin.isValue, Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val] at hm ⊢ <;>
-    rw [hm]
+  fin_cases i <;> simp only [posField, field, Pi.posPart_apply, Fin.zero_eta, Fin.mk_one,
+    Fin.reduceFinMk, Fin.isValue, Matrix.cons_val_zero, Matrix.cons_val_one,
+    Matrix.cons_val] at hm ⊢ <;> rw [hm]
   · simp
-  · simpa using mul_nonneg (mul_nonneg (mul_nonneg P.l₁_nonneg (le_max_right _ _))
-      (le_max_right _ _)) hk
+  · simpa using mul_nonneg (mul_nonneg (mul_nonneg P.l₁_nonneg (posPart_nonneg _))
+      (posPart_nonneg _)) hk
   · simpa using P.s_nonneg
   · simpa using mul_nonneg P.p_nonneg hk
   · simpa using hv₀ _ (le_max_right _ _)
@@ -440,8 +643,7 @@ private lemma exists_nonneg_solution (ho : 0 < P.o) (hg : 0 < P.g) (hjM : 0 < P.
       (fun s _ hneg => posField_nonneg_of_neg P hv₀ (s, α s) i hneg) t ⟨ht0, le_rfl⟩
   have hfield : ∀ t ∈ J, 0 ≤ t → posField P vM (t, α t) = field P (vM t) (α t) := by
     intro t ht ht0
-    have hpos : pos (α t) = α t := funext fun i => max_eq_left (hnn t ht ht0 i)
-    simp only [posField, max_eq_left ht0, hpos]
+    simp only [posField, max_eq_left ht0, posPart_eq_self.2 (hnn t ht ht0)]
   have hglobal : Ici 0 ⊆ J := by
     intro T hT0
     by_contra hTJ
@@ -565,7 +767,7 @@ private lemma eq_of_nonneg (ho : 0 < P.o) (hg : 0 < P.g) (hjM : 0 < P.jM) (hξ :
   rw [gronwallBound_ε0_δ0] at h
   exact (dist_le_zero.1 h).symm
 
-/-! ### Estrogen and shifts in time -/
+/-! ### Estrogen -/
 
 open MathlibExt.Biology.Biophysics.CompartmentKinetics in
 -- The estrogen of a solution is the solution `amount` of `E' = p (1 - k) - θ E`.
@@ -586,22 +788,6 @@ private lemma IsSolution.estrogen_eq_amount {vM N T I E M : ℝ → ℝ}
     (fun s _ => (hasDerivAt_amount _ _ _ s).hasDerivWithinAt) (amount_zero _ _ _).symm
     ⟨ht, le_rfl⟩
 
--- A solution restarted at a time `t₀ ≥ 0` solves the model with the dosing schedule shifted.
-private lemma IsSolution.shift {vM N T I E M : ℝ → ℝ} (h : IsSolution P vM N T I E M)
-    {t₀ : ℝ} (ht₀ : 0 ≤ t₀) :
-    IsSolution P (fun s => vM (t₀ + s)) (fun s => N (t₀ + s)) (fun s => T (t₀ + s))
-      (fun s => I (t₀ + s)) (fun s => E (t₀ + s)) (fun s => M (t₀ + s)) := by
-  have hmap : MapsTo (fun s => t₀ + s) (Ici 0) (Ici 0) := fun s hs => add_nonneg ht₀ hs
-  have key : ∀ {f f' : ℝ → ℝ}, (∀ t, 0 ≤ t → HasDerivWithinAt f (f' t) (Ici 0) t) →
-      ∀ s, 0 ≤ s → HasDerivWithinAt (fun s => f (t₀ + s)) (f' (t₀ + s)) (Ici 0) s := by
-    intro f f' hf s hs
-    have h := (hf (t₀ + s) (add_nonneg ht₀ hs)).comp s
-      ((hasDerivAt_id' s).const_add t₀).hasDerivWithinAt hmap
-    rw [mul_one] at h
-    exact h
-  exact ⟨key h.deriv_normal, key h.deriv_tumor, key h.deriv_immune, key h.deriv_estrogen,
-    key h.deriv_drug⟩
-
 /-! ### The main theorem -/
 
 open MathlibExt.Biology.Biophysics.CompartmentKinetics in
@@ -609,94 +795,83 @@ open MathlibExt.Biology.Biophysics.CompartmentKinetics in
 Let `P` be parameters of the model (`Params`), write `ℝ⁵₊ = [0, ∞)⁵` and `E* = p (1 - k) / θ`, and
 take solutions in the sense of `IsSolution`.
 
-* If the half-saturation constants `o`, `g`, `j_M` and `ξ` are positive, and the dosing schedule
-  `vM` is continuous and non-negative on `[0, ∞)`, then:
-  1. for every initial state `(N₀, T₀, I₀, E₀, M₀)` in `ℝ⁵₊` there is a solution with
-     `(N, T, I, E, M)(0) = (N₀, T₀, I₀, E₀, M₀)`;
-  2. any two solutions with the same initial state in `ℝ⁵₊` agree at every `t ≥ 0`, with no
-     sign or boundedness assumed of them at later times;
-  3. `ℝ⁵₊` is positively invariant: if the state of a solution lies in `ℝ⁵₊` at a time `t₀ ≥ 0`,
-     it lies in `ℝ⁵₊` at every `t ≥ t₀`.
-* For every dosing schedule `vM`, every solution has `E(t) = E* + (E(0) - E*) e^{-θ t}` for
-  `t ≥ 0`, so `E(t) → E*` as `t → ∞`.
-* For every real `N`, the transformation flux at `E*` is
-  `l₁ N E* (1 - k) = l₁ p (1 - k)² N / θ`.
+1. If the half-saturation constants `o`, `g`, `j_M` and `ξ` are positive and the dosing schedule
+   `vM` is continuous and non-negative on `[0, ∞)`, then for every initial state
+   `(N₀, T₀, I₀, E₀, M₀)` in `ℝ⁵₊` there is a solution with
+   `(N, T, I, E, M)(0) = (N₀, T₀, I₀, E₀, M₀)`.
+2. If `o`, `g`, `j_M` and `ξ` are positive and `vM` is non-negative on `[0, ∞)`, then any two
+   solutions with the same initial state in `ℝ⁵₊` agree at every `t ≥ 0`, with no sign or
+   boundedness assumed of them at later times.
+3. If `vM` is non-negative on `[0, ∞)`, then `ℝ⁵₊` is positively invariant: if the state of a
+   solution lies in `ℝ⁵₊` at a time `t₀ ≥ 0`, it lies in `ℝ⁵₊` at every `t ≥ t₀`. Here `o`, `g`,
+   `j_M` and `ξ` may be `0`, and `vM` need not be continuous.
+4. For every `vM`, every solution has `E(t) = E* + (E(0) - E*) e^{-θ t}` for `t ≥ 0`, so
+   `E(t) → E*` as `t → ∞`.
+5. For every real `N`, the transformation flux at `E*` is
+   `l₁ N E* (1 - k) = l₁ p (1 - k)² N / θ`.
 
 Source: H. Akil and N. Idrissi Fatmi, arXiv:2205.11974, Section III.A: Theorem 1 (system (1) has a
-unique solution in `ℝ⁵₊`) and Theorem 2 (`ℝ⁵₊` is positively invariant), stated for the
-non-negative parameters of Remark 1 and with no hypothesis on `vM`; Section III.B takes all
-parameters positive. The continuity of `vM` is original to this formalization. The last two items
-are standard and not stated in the cited source, which gives the equilibrium value
-`E* = (1 - k) p / θ` in Section III.B. -/
+unique solution in `ℝ⁵₊`) and Theorem 2 (`ℝ⁵₊` is positively invariant), for the non-negative
+variables and parameters of Remark 1; Section III.B takes all parameters positive. The source
+states no regularity hypothesis on `vM`; continuity, the standard hypothesis for classical
+solutions, is added here. Items 4 and 5 are standard and not stated in the cited source, which
+gives the equilibrium value `E* = (1 - k) p / θ` in Section III.B. -/
 theorem wellPosed_and_estrogen_relaxation :
     (0 < P.o → 0 < P.g → 0 < P.jM → 0 < P.ξ → ∀ vM : ℝ → ℝ, ContinuousOn vM (Ici 0) →
-      (∀ t, 0 ≤ t → 0 ≤ vM t) →
-      (∀ N₀ T₀ I₀ E₀ M₀ : ℝ, 0 ≤ N₀ → 0 ≤ T₀ → 0 ≤ I₀ → 0 ≤ E₀ → 0 ≤ M₀ →
-        ∃ N T I E M : ℝ → ℝ, IsSolution P vM N T I E M ∧
+      (∀ t, 0 ≤ t → 0 ≤ vM t) → ∀ N₀ T₀ I₀ E₀ M₀ : ℝ, 0 ≤ N₀ → 0 ≤ T₀ → 0 ≤ I₀ → 0 ≤ E₀ →
+        0 ≤ M₀ → ∃ N T I E M : ℝ → ℝ, IsSolution P vM N T I E M ∧
           N 0 = N₀ ∧ T 0 = T₀ ∧ I 0 = I₀ ∧ E 0 = E₀ ∧ M 0 = M₀) ∧
-      (∀ N T I E M N' T' I' E' M' : ℝ → ℝ, IsSolution P vM N T I E M →
+    (0 < P.o → 0 < P.g → 0 < P.jM → 0 < P.ξ → ∀ vM : ℝ → ℝ, (∀ t, 0 ≤ t → 0 ≤ vM t) →
+      ∀ N T I E M N' T' I' E' M' : ℝ → ℝ, IsSolution P vM N T I E M →
         IsSolution P vM N' T' I' E' M' → 0 ≤ N 0 → 0 ≤ T 0 → 0 ≤ I 0 → 0 ≤ E 0 → 0 ≤ M 0 →
         N' 0 = N 0 → T' 0 = T 0 → I' 0 = I 0 → E' 0 = E 0 → M' 0 = M 0 →
         ∀ t, 0 ≤ t → N' t = N t ∧ T' t = T t ∧ I' t = I t ∧ E' t = E t ∧ M' t = M t) ∧
-      (∀ N T I E M : ℝ → ℝ, IsSolution P vM N T I E M → ∀ t₀, 0 ≤ t₀ →
+    (∀ vM : ℝ → ℝ, (∀ t, 0 ≤ t → 0 ≤ vM t) → ∀ N T I E M : ℝ → ℝ,
+      IsSolution P vM N T I E M → ∀ t₀, 0 ≤ t₀ →
         0 ≤ N t₀ → 0 ≤ T t₀ → 0 ≤ I t₀ → 0 ≤ E t₀ → 0 ≤ M t₀ →
-        ∀ t, t₀ ≤ t → 0 ≤ N t ∧ 0 ≤ T t ∧ 0 ≤ I t ∧ 0 ≤ E t ∧ 0 ≤ M t)) ∧
+        ∀ t, t₀ ≤ t → 0 ≤ N t ∧ 0 ≤ T t ∧ 0 ≤ I t ∧ 0 ≤ E t ∧ 0 ≤ M t) ∧
     (∀ vM N T I E M : ℝ → ℝ, IsSolution P vM N T I E M →
       (∀ t, 0 ≤ t → E t = P.p * (1 - P.k) / P.θ +
         (E 0 - P.p * (1 - P.k) / P.θ) * Real.exp (-P.θ * t)) ∧
       Tendsto E atTop (𝓝 (P.p * (1 - P.k) / P.θ))) ∧
     ∀ n : ℝ, P.l₁ * n * (P.p * (1 - P.k) / P.θ) * (1 - P.k) =
       P.l₁ * P.p * (1 - P.k) ^ 2 * n / P.θ := by
-  refine ⟨fun ho hg hjM hξ vM hv hv₀ => ?_, fun vM N T I E M h => ⟨fun t ht => ?_, ?_⟩,
-    fun n => by ring⟩
-  · refine ⟨?_, ?_, ?_⟩
-    · intro N₀ T₀ I₀ E₀ M₀ hN hT hI hE hM
-      have h0 : (0 : Fin 5 → ℝ) ≤ ![N₀, T₀, I₀, E₀, M₀] := by
-        intro i
-        fin_cases i <;> simpa
-      obtain ⟨x, hx0, -, hx⟩ := exists_nonneg_solution P ho hg hjM hξ hv hv₀ h0
-      refine ⟨_, _, _, _, _,
-        isSolution_of_hasDerivWithinAt P fun t ht => (hx t ht).hasDerivWithinAt, ?_⟩
-      simp [hx0]
-    · intro N T I E M N' T' I' E' M' h h' hN hT hI hE hM hN' hT' hI' hE' hM' t ht
-      have h0 : 0 ≤ pack N T I E M 0 := by
-        intro i
-        fin_cases i <;> simpa [pack]
-      obtain ⟨x, hx0, hxnn, hx⟩ := exists_nonneg_solution P ho hg hjM hξ hv hv₀ h0
-      have hpack : pack N' T' I' E' M' 0 = pack N T I E M 0 := by
-        simp [pack, hN', hT', hI', hE', hM']
-      have e := eq_of_nonneg P ho hg hjM hξ hxnn (fun t ht => (hx t ht).hasDerivWithinAt)
-        (fun t ht => h.hasDerivWithinAt_pack P ht) hx0.symm t ht
-      have e' := eq_of_nonneg P ho hg hjM hξ hxnn (fun t ht => (hx t ht).hasDerivWithinAt)
-        (fun t ht => h'.hasDerivWithinAt_pack P ht) (hpack.trans hx0.symm) t ht
-      have he := e'.trans e.symm
-      refine ⟨?_, ?_, ?_, ?_, ?_⟩
-      · simpa [pack] using congrFun he 0
-      · simpa [pack] using congrFun he 1
-      · simpa [pack] using congrFun he 2
-      · simpa [pack] using congrFun he 3
-      · simpa [pack] using congrFun he 4
-    · intro N T I E M h t₀ ht₀ hN hT hI hE hM t ht
-      have hw : ContinuousOn (fun s => vM (t₀ + s)) (Ici 0) :=
-        hv.comp (Continuous.continuousOn (by fun_prop)) fun s hs => add_nonneg ht₀ hs
-      have hw₀ : ∀ s, 0 ≤ s → 0 ≤ vM (t₀ + s) := fun s hs => hv₀ _ (add_nonneg ht₀ hs)
-      have h0 : 0 ≤ pack (fun s => N (t₀ + s)) (fun s => T (t₀ + s)) (fun s => I (t₀ + s))
-          (fun s => E (t₀ + s)) (fun s => M (t₀ + s)) 0 := by
-        intro i
-        fin_cases i <;> simpa [pack]
-      obtain ⟨x, hx0, hxnn, hx⟩ := exists_nonneg_solution P ho hg hjM hξ hw hw₀ h0
-      have e := eq_of_nonneg P ho hg hjM hξ hxnn (fun s hs => (hx s hs).hasDerivWithinAt)
-        (fun s hs => (h.shift P ht₀).hasDerivWithinAt_pack P hs) hx0.symm (t - t₀)
-        (sub_nonneg.2 ht)
-      have hnn := hxnn (t - t₀) (sub_nonneg.2 ht)
-      rw [← e] at hnn
-      have ht' : t₀ + (t - t₀) = t := by ring
-      refine ⟨?_, ?_, ?_, ?_, ?_⟩
-      · simpa [pack, ht'] using hnn 0
-      · simpa [pack, ht'] using hnn 1
-      · simpa [pack, ht'] using hnn 2
-      · simpa [pack, ht'] using hnn 3
-      · simpa [pack, ht'] using hnn 4
+  refine ⟨fun ho hg hjM hξ vM hv hv₀ => ?_, fun ho hg hjM hξ vM hv₀ => ?_,
+    fun vM hv₀ N T I E M h t₀ ht₀ hN hT hI hE hM t ht => ?_,
+    fun vM N T I E M h => ⟨fun t ht => ?_, ?_⟩, fun n => by ring⟩
+  · intro N₀ T₀ I₀ E₀ M₀ hN hT hI hE hM
+    have h0 : (0 : Fin 5 → ℝ) ≤ ![N₀, T₀, I₀, E₀, M₀] := by
+      intro i
+      fin_cases i <;> simpa
+    obtain ⟨x, hx0, -, hx⟩ := exists_nonneg_solution P ho hg hjM hξ hv hv₀ h0
+    refine ⟨_, _, _, _, _,
+      isSolution_of_hasDerivWithinAt P fun t ht => (hx t ht).hasDerivWithinAt, ?_⟩
+    simp [hx0]
+  · intro N T I E M N' T' I' E' M' h h' hN hT hI hE hM hN' hT' hI' hE' hM' t ht
+    have h0 : 0 ≤ pack N T I E M 0 := by
+      intro i
+      fin_cases i <;> simpa [pack]
+    have hpack : pack N' T' I' E' M' 0 = pack N T I E M 0 := by
+      simp [pack, hN', hT', hI', hE', hM']
+    have he := eq_of_nonneg P ho hg hjM hξ (fun s hs => h.pack_nonneg P hv₀ le_rfl h0 s hs)
+      (fun s hs => h.hasDerivWithinAt_pack P hs) (fun s hs => h'.hasDerivWithinAt_pack P hs)
+      hpack t ht
+    refine ⟨?_, ?_, ?_, ?_, ?_⟩
+    · simpa [pack] using congrFun he 0
+    · simpa [pack] using congrFun he 1
+    · simpa [pack] using congrFun he 2
+    · simpa [pack] using congrFun he 3
+    · simpa [pack] using congrFun he 4
+  · have h0 : 0 ≤ pack N T I E M t₀ := by
+      intro i
+      fin_cases i <;> simpa [pack]
+    have hnn := h.pack_nonneg P hv₀ ht₀ h0 t ht
+    refine ⟨?_, ?_, ?_, ?_, ?_⟩
+    · simpa [pack] using hnn 0
+    · simpa [pack] using hnn 1
+    · simpa [pack] using hnn 2
+    · simpa [pack] using hnn 3
+    · simpa [pack] using hnn 4
   · rw [h.estrogen_eq_amount P ht, amount_eq_of_ne_zero P.θ_pos.ne']
   · refine Tendsto.congr' ?_ (tendsto_amount P.θ_pos (P.p * (1 - P.k)) (E 0))
     filter_upwards [eventually_ge_atTop 0] with t ht
