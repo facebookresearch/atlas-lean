@@ -29,8 +29,9 @@ public import Mathlib.LinearAlgebra.Matrix.Stochastic
   started at any `x ≥ 0`, for any `α` and the mutation rate matrix `0`.
 * The Yaglom limit for one type and `α = -1/2`: the Laplace transform given survival of the Feller
   laws tends to `1 / (1 + φ)`, that of the exponential law of mean `1` (Burden and Griffiths 2023,
-  Eq. (11), with `|α| = 1/2`). With `d = 1`, `P = 1`, `π = 1` and `x₀ = 1`, every hypothesis of
-  `quasiStationaryLaplace_firstOrder` then holds, and so does its conclusion.
+  Eq. (11) as numbered in arXiv:2107.13197v3, with `|α| = 1/2`). With `d = 1`, `P = 1`, `π = 1`
+  and `x₀ = 1`, every hypothesis of `quasiStationaryLaplace_firstOrder` then holds, and so does its
+  conclusion.
 -/
 
 @[expose] public section
@@ -113,7 +114,8 @@ theorem generator_laplaceTest_one (α u : ℝ) (x : Fin 1 → ℝ) :
 
 /-! ### Conditioning on survival -/
 
-/-- The Laplace transform given survival of a point mass at a surviving state `y` is `e^{-φ·y}`. -/
+/-- For every `φ` and every surviving state `y` (`∑ᵢ yᵢ > 0`), the Laplace transform at `φ` given
+survival of the point mass at `y` is `e^{-φ·y}`. -/
 theorem survivalLaplace_dirac {d : ℕ} {y : Fin d → ℝ} (hy : 0 < ∑ i, y i) (φ : Fin d → ℝ) :
     survivalLaplace (Measure.dirac y) φ = laplaceTest φ y := by
   have hs : MeasurableSet {x : Fin d → ℝ | 0 < ∑ i, x i} :=
@@ -123,8 +125,9 @@ theorem survivalLaplace_dirac {d : ℕ} {y : Fin d → ℝ} (hy : 0 < ∑ i, y i
   simp only [hy', ↓reduceIte, Measure.dirac_apply' _ hs, Set.indicator_of_mem hy', Pi.one_apply,
     inv_one, one_smul, integral_dirac]
 
-/-- The mass of extinct populations is discarded: for `p, q ∈ [0, ∞]` with `0 < q < ∞` and a
-surviving state `y`, the Laplace transform of `p δ₀ + q δ_y` given survival is `e^{-φ·y}`. -/
+/-- The mass of extinct populations is discarded: for `p, q ∈ [0, ∞]` with `0 < q < ∞`, every `φ`
+and every surviving state `y` (`∑ᵢ yᵢ > 0`), the Laplace transform at `φ` of `p δ₀ + q δ_y` given
+survival is `e^{-φ·y}`. -/
 theorem survivalLaplace_add_dirac_zero {d : ℕ} (p : ℝ≥0∞) {q : ℝ≥0∞} (hq₀ : q ≠ 0)
     (hq : q ≠ ∞) {y : Fin d → ℝ} (hy : 0 < ∑ i, y i) (φ : Fin d → ℝ) :
     survivalLaplace (p • Measure.dirac 0 + q • Measure.dirac y) φ = laplaceTest φ y := by
@@ -211,7 +214,9 @@ theorem one_add_half_mul_growth_pos (α : ℝ) {t u : ℝ} (ht : 0 ≤ t) (hu : 
   have := growth_nonneg α ht
   positivity
 
-/-- `u ↦ v_t(u)` has derivative `e^{α t} / (1 + u g_t / 2)²`. -/
+/-- For every `α`, `t` and `u` with `1 + u g_t / 2 ≠ 0`, `u ↦ v_t(u)` has derivative
+`e^{α t} / (1 + u g_t / 2)²` at `u`, where `v_t(u) = laplaceExponent (1 / 2) α t u` and
+`g_t = growth α t`. -/
 theorem hasDerivAt_laplaceExponent_right (α t u : ℝ) (hD : 1 + 1 / 2 * u * growth α t ≠ 0) :
     HasDerivAt (fun u => laplaceExponent (1 / 2) α t u)
       (Real.exp (α * t) / (1 + 1 / 2 * u * growth α t) ^ 2) u := by
@@ -225,8 +230,9 @@ theorem hasDerivAt_laplaceExponent_right (α t u : ℝ) (hD : 1 + 1 / 2 * u * gr
   congr 1
   ring
 
-/-- `t ↦ v_t(u)` has derivative `u e^{α t} (α - u / 2) / (1 + u g_t / 2)²`, which is `-ψ(u)` times
-the derivative in `u`, `ψ(u) = u² / 2 - α u`. -/
+/-- For every `α`, `t` and `u` with `1 + u g_t / 2 ≠ 0`, `t ↦ v_t(u)` has derivative
+`u e^{α t} (α - u / 2) / (1 + u g_t / 2)²` at `t`, which is `-ψ(u)` times the derivative in `u`,
+`ψ(u) = u² / 2 - α u`; here `v_t(u) = laplaceExponent (1 / 2) α t u` and `g_t = growth α t`. -/
 theorem hasDerivAt_laplaceExponent_left (α t u : ℝ) (hD : 1 + 1 / 2 * u * growth α t ≠ 0) :
     HasDerivAt (fun t => laplaceExponent (1 / 2) α t u)
       (u * Real.exp (α * t) * (α - u / 2) / (1 + 1 / 2 * u * growth α t) ^ 2) t := by
@@ -373,8 +379,8 @@ theorem quasiStationary_hypotheses_one :
 
 For one type and `α = -1/2`, the law of Feller's branching diffusion given survival tends to the
 exponential law of mean `1`, the single-type quasi-stationary law of Burden and Griffiths (2023,
-Eq. (11), with `|α| = 1/2`): `survivalLaplace` tends to `1 / (1 + φ)`, the `d = 1` case of
-`quasiStationaryLaplace_firstOrder`. -/
+Eq. (11) as numbered in arXiv:2107.13197v3, with `|α| = 1/2`): `survivalLaplace` tends to
+`1 / (1 + φ)`, the `d = 1` case of `quasiStationaryLaplace_firstOrder`. -/
 
 -- `(1 - e^{-c}) / c → 1` along `c → 0⁺`.
 theorem tendsto_one_sub_exp_neg_div {l : Filter ℝ} {c : ℝ → ℝ} (hc : Tendsto c l (𝓝 0))
@@ -413,8 +419,10 @@ theorem gammaMeasure_Iic_zero (a r : ℝ) : gammaMeasure a r (Set.Iic 0) = 0 := 
       (g := fun _ => 0) (fun z hz => gammaPDF_of_neg hz)]
   simp
 
-/-- For `t > 0`, the Feller kernel charges `0` (extinction by time `t`) with mass `e^{-m_t x}`,
-the probability of no surviving family. -/
+/-- For every `b`, `r`, `t > 0` and `x ≥ 0`, the Feller kernel charges `0` (extinction by time `t`)
+with mass `e^{-(m_t x)⁺}`, where `(m_t x)⁺ = max (m_t x) 0` is the Poisson mean of the kernel's
+number of surviving families (`m_t = clusterMean b r t`; `m_t x ≥ 0` when `b > 0`): the probability
+of no surviving family. -/
 theorem transitionKernel_singleton_zero {b r t : ℝ} (ht : 0 < t) (x : ℝ≥0) :
     transitionKernel b r t x {0} =
       ENNReal.ofReal (Real.exp (-((clusterMean b r t * x).toNNReal : ℝ))) := by
@@ -433,8 +441,9 @@ theorem transitionKernel_singleton_zero {b r t : ℝ} (ht : 0 < t) (x : ℝ≥0)
       exact gammaMeasure_Iic_zero _ _
     simp [h]
 
-/-- For `t > 0`, the Laplace transform given survival of the Feller laws is
-`(e^{-x v_t(φ)} - p_t) / (1 - p_t)`, with `p_t` the extinction probability. -/
+/-- For every `α`, `t ≥ 0`, `x ≥ 0` and `φ` with `φ₀ ≥ 0`, the Laplace transform at `φ` given
+survival of the Feller laws is `(e^{-x v_t(φ₀)} - p_t) / (1 - p_t)`, with `p_t = κ_t(x)({0})` the
+extinction probability by time `t` and `v_t = laplaceExponent (1 / 2) α t`. -/
 theorem survivalLaplace_fellerLaws (α : ℝ) {t : ℝ} (ht : 0 ≤ t) (x : ℝ≥0) (φ : Fin 1 → ℝ)
     (hφ : 0 ≤ φ 0) :
     survivalLaplace (fellerLaws α x t) φ =
