@@ -47,11 +47,10 @@ def U₁ : List (List Char) := ["CCCT".toList, "CCTC".toList, "CTCT".toList, "TC
 -- The vertices of the compacted graph.
 #guard compactedVertices K₁ =
   {U₁, ["CCCC".toList], ["CCCA".toList], ["CTAC".toList], ["CTAA".toList]}
--- Its edges: `CCCC` to itself, to `CCCA` and to `U₁`; `U₁` to `CTAC` and `CTAA`; no other.
-#guard compactedAdj K₁ ["CCCC".toList] ["CCCC".toList] ∧
-  compactedAdj K₁ ["CCCC".toList] ["CCCA".toList] ∧ compactedAdj K₁ ["CCCC".toList] U₁ ∧
-  compactedAdj K₁ U₁ ["CTAC".toList] ∧ compactedAdj K₁ U₁ ["CTAA".toList]
-#guard ¬compactedAdj K₁ U₁ U₁ ∧ ¬compactedAdj K₁ ["CCCA".toList] U₁
+-- Its edges, all of them: `CCCC` to itself, to `CCCA` and to `U₁`; `U₁` to `CTAC` and `CTAA`.
+#guard ((compactedVertices K₁ ×ˢ compactedVertices K₁).filter fun x => compactedAdj K₁ x.1 x.2) =
+  {(["CCCC".toList], ["CCCC".toList]), (["CCCC".toList], ["CCCA".toList]),
+    (["CCCC".toList], U₁), (U₁, ["CTAC".toList]), (U₁, ["CTAA".toList])}
 
 -- The walk `CCCC → CCCT → CCTC` is read from `CCCC → U₁` with offsets `0` and `2`.
 #guard IsWalk K₁ ["CCCC".toList, "CCCT".toList, "CCTC".toList]
@@ -76,7 +75,8 @@ def U₂ : List (List Char) := ["ACG".toList, "CGT".toList, "GTA".toList, "TAC".
 
 -- A single `3`-mer with a self-loop is a circular unitig of length `1`.
 #guard compactedVertices {"AAA".toList} = {["AAA".toList]} ∧
-  IsCircular {"AAA".toList} ["AAA".toList] ∧ compactedAdj {"AAA".toList} ["AAA".toList] ["AAA".toList]
+  IsCircular {"AAA".toList} ["AAA".toList] ∧
+  compactedAdj {"AAA".toList} ["AAA".toList] ["AAA".toList]
 
 -- The theorem, instantiated.
 example : (compactedVertices K₁).card ≤ K₁.card :=
