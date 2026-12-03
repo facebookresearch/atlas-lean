@@ -34,4 +34,12 @@ example {k : ℤ} (W : AtkinLehnerDatum N N) (W' : AtkinLehnerDatum N 1)
     alSlash W k ⇑f = ⇑(CuspForm.fricke N k f) ∧ alSlash W' k ⇑f = ⇑f :=
   ⟨CuspForm.alSlash_eq_fricke W f, CuspForm.alSlash_eq_self_of_one W' f⟩
 
+-- A concrete product at level six: data at `2`, `3` and `2 * 3`.
+example : ∃ γ ∈ Gamma0 6,
+    (⟨3, rfl, 2, 1, by norm_num⟩ : AtkinLehnerDatum 6 2).alGL *
+        (⟨2, rfl, 1, 1, by norm_num⟩ : AtkinLehnerDatum 6 3).alGL =
+      SpecialLinearGroup.mapGL ℝ γ *
+        (⟨1, rfl, 1, 5, by norm_num⟩ : AtkinLehnerDatum 6 (2 * 3)).alGL :=
+  AtkinLehnerDatum.exists_alGL_mul_alGL_eq _ _ _
+
 end MathlibExtTest.AtkinLehnerProduct
