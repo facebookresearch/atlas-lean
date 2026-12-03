@@ -1,4 +1,6 @@
-# Diffusion Limited Rate
+# Diffusion-limited rate
+
+Steady radial diffusion of a reactant towards an absorbing sphere in an interaction potential, the current it carries, and Smoluchowski's diffusion-limited association rate.
 
 - [Is Steady Profile](is-steady-profile.md)
 - [Inv Beta](inv-beta.md)
