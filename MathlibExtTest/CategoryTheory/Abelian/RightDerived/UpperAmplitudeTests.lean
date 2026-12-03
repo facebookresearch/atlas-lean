@@ -205,7 +205,7 @@ private lemma rawClass_naturality (i : ℤ) (hi : i ≤ 0) :
     _ = triple.f i ≫ rawClass i hi := Category.assoc _ _ _
 
 /-- The input has no lower cohomological bound, while the image has upper bound zero. -/
-example : ((F.mapHomologicalComplex (ComplexShape.up ℤ)).obj I).IsLE 0 ∧
+example : CochainComplex.IsLE ((F.mapHomologicalComplex (ComplexShape.up ℤ)).obj I) 0 ∧
     (∀ a : ℤ, ¬ I.IsGE a) ∧ ¬ I.IsStrictlyLE 0 := by
   refine ⟨?_, not_bounded_below, not_strictly_bounded_above⟩
   simpa only [Int.natCast_zero, add_zero] using

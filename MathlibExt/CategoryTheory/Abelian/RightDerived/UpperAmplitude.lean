@@ -60,7 +60,8 @@ theorem isLE_mapHomologicalComplex_of_injective
     (hF : FunctorFamily.VanishesAbove F.rightDerived d)
     (I : CochainComplex C ℤ) [∀ i : ℤ, Injective (I.X i)]
     (b : ℤ) (hI : I.IsLE b) :
-    ((F.mapHomologicalComplex (ComplexShape.up ℤ)).obj I).IsLE (b + (d : ℤ)) := by
+    CochainComplex.IsLE ((F.mapHomologicalComplex (ComplexShape.up ℤ)).obj I)
+      (b + (d : ℤ)) := by
   letI := hI
   apply (CochainComplex.isLE_iff _ _).2
   intro k hk
@@ -89,7 +90,7 @@ theorem isLE_mapHomologicalComplex_of_injective
       M.homology (d + 1 : ℕ) :=
     M.restrictionHomologyIso ComplexShape.embeddingUpNat d (d + 1) (d + 2)
       (by simp) (by simp) (i' := (d : ℤ)) (j' := (d + 1 : ℕ)) (k' := (d + 2 : ℕ))
-      rfl rfl rfl (by simp) (by simp)
+      rfl rfl rfl (by simp) (by simp [add_assoc])
   have hM : IsZero (M.homology (d + 1 : ℕ)) := e.isZero_iff.mp hnonnegative
   let FI : CochainComplex D ℤ := (F.mapHomologicalComplex (ComplexShape.up ℤ)).obj I
   let eMap : M ≅ FI⟦a⟧ :=
@@ -193,7 +194,7 @@ theorem isLE_rightDerivedFunctorPlus
     (F.rightDerivedFunctorPlus.obj K).IsLE (b + (d : ℤ)) := by
   letI := hK
   obtain ⟨a, ha⟩ := K.property
-  letI : K.obj.IsGE a := ⟨ha⟩
+  letI : K.obj.IsGE a := ha
   letI : K.IsGE a := (DerivedCategory.Plus.isGE_ι_obj_iff K a).1 inferInstance
   obtain ⟨L, _, ⟨e⟩⟩ := DerivedCategory.Plus.exists_injective_nonempty_iso K a
   let IP : CochainComplex.Plus C := (InjectiveObject.ι C).mapCochainComplexPlus.obj L
@@ -207,7 +208,8 @@ theorem isLE_rightDerivedFunctorPlus
     apply (DerivedCategory.isLE_Q_obj_iff I b).1
     change (DerivedCategory.Plus.ι.obj (DerivedCategory.Plus.Q.obj IP)).IsLE b
     infer_instance
-  letI : ((F.mapHomologicalComplex (ComplexShape.up ℤ)).obj I).IsLE (b + (d : ℤ)) :=
+  letI : CochainComplex.IsLE ((F.mapHomologicalComplex (ComplexShape.up ℤ)).obj I)
+      (b + (d : ℤ)) :=
     isLE_mapHomologicalComplex_of_injective F d hF I b hI
   have hsource :
       (DerivedCategory.Plus.Q.obj (F.mapCochainComplexPlus.obj IP)).IsLE (b + (d : ℤ)) := by
