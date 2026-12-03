@@ -20,8 +20,9 @@ import Mathlib.Tactic.FinCases
 `e₂ : 1 → 0`. It is strongly connected and `[e₀, e₂]` is an omnitig whose tail never enters
 `h(e₀) = 1`, so every hypothesis of `isOmnitig_extension_property` holds. The extension is unique:
 `[e₀, e₂, e₁]` is an omnitig, and `[e₀, e₂, e₀]` and `[e₀, e₂, e₂]` are not. The oracle step
-`extensionStep` returns `e₁` after one query. Here `e₀` itself also leaves the end of `[e₀, e₂]`
-and reaches `h(e₀)` by the empty walk, so the candidates must exclude `f`.
+`extensionStep` returns `e₁` after one query, and `none` after two queries when two entries pass.
+Here `e₀` itself also leaves the end of `[e₀, e₂]` and reaches `h(e₀)` by the empty walk, so the
+candidates must exclude `f`.
 
 `G₂` has one node and two loops `a = 0`, `b = 1`. Boundary: `[a, b]` is an omnitig, but
 `[a, b, b]` is not, although `b` is the only arc other than `a` that leaves the end of `[a, b]`
@@ -87,6 +88,11 @@ theorem not_isOmnitig_e₀_e₂_e₂ : ¬ IsOmnitig G₁ [0, 2, 2] := fun h => b
 /-- The oracle step on the candidate list `[e₁]` returns `e₁` after one query. -/
 theorem extensionStep_G₁ :
     extensionStep G₁ (fun _ => true) [1] = ⟨some 1, 1⟩ := rfl
+
+/-- When two entries pass, the oracle step returns `none` after two queries: it needs exactly one
+success, rather than taking the first. -/
+theorem extensionStep_G₁_two :
+    extensionStep G₁ (fun _ => true) [0, 1] = ⟨none, 2⟩ := rfl
 
 /-- Part 3 for `G₁`: the step costs one query and its answer is the omnitig extension. -/
 example : (extensionStep G₁ (fun _ => true) [1]).time = 1 ∧
