@@ -18,6 +18,8 @@ import Mathlib.Tactic.FinCases
 
 * Against a Dirac kernel at `y`, the Bellman operator of `π` adds `Q y (π y)` to the reward, and
   it agrees with the undiscounted `qValue` of `MDP.ofPMF`.
+* `MDP.ofPMF r P` is stochastic, so its finite-horizon value is the optimal value: a policy
+  attains it and none exceeds it.
 * Tabular features on two states and two actions, `φ x a` the indicator of the pair `(x, a)`:
   every action-value function is linear, so the Bellman operator of every policy maps the linear
   class into itself whatever the reward and the kernel, and the two actions at each state have
@@ -43,6 +45,17 @@ example (r : Fin 2 → Fin 2 → ℝ) (π : Fin 2 → Fin 2) (Q : Fin 2 → Fin 
     qValue (MDP.ofPMF r fun _ _ => PMF.pure y) 1 (fun x' => Q x' (π x')) x a =
       r x a + Q y (π y) := by
   rw [← qPolicyBellman_eq_qValue, qPolicyBellman_pure]
+
+/-- The finite-horizon value of `MDP.ofPMF r P`, used for the optimal action values in
+`exists_realizable_not_linear_transition`, is attained by a policy, and no policy exceeds it. -/
+example (r : Fin 2 → Fin 2 → ℝ) (P : Fin 2 → Fin 2 → PMF (Fin 2)) :
+    ∃ π : ℕ → Fin 2 → Fin 2,
+      (∀ k s, FiniteHorizon.finiteHorizonPolicyValue (MDP.ofPMF r P) 1 π k s =
+        FiniteHorizon.finiteHorizonValue (MDP.ofPMF r P) 1 k s) ∧
+      ∀ (π' : ℕ → Fin 2 → Fin 2) k s,
+        FiniteHorizon.finiteHorizonPolicyValue (MDP.ofPMF r P) 1 π' k s ≤
+          FiniteHorizon.finiteHorizonValue (MDP.ofPMF r P) 1 k s :=
+  FiniteHorizon.exists_finiteHorizonOptimalPolicy _ _ (MDP.stochastic_ofPMF r P) zero_le_one
 
 /-- The tabular features on two states and two actions: `φ x a` is the indicator of `(x, a)`. -/
 noncomputable def tabular : Fin 2 → Fin 2 → Fin (2 * 2) → ℝ :=
