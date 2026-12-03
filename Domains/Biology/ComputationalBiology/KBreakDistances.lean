@@ -826,6 +826,343 @@ theorem exists_twoBreak_step (hW : Function.Involutive W) (hWf : ∀ v, W v ≠ 
   have := numCycles_add_one_le hW hWf hK.1 hK.2.1 hZ hK.2.2.1
   omega
 
+open scoped Classical in
+-- In a cycle of `W ∪ Z` with at least three black edges, a complete `3`-break cuts off two trivial
+-- cycles: it adds two cycles and two odd cycles.
+theorem exists_complete_threeBreak_step (hW : Function.Involutive W) (hWf : ∀ v, W v ≠ v)
+    (hZ : Function.Involutive Z) (hZf : ∀ v, Z v ≠ v) {p : V}
+    (hp : 3 ≤ numBlackEdges W ((breakpointGraph W Z).connectedComponentMk p)) :
+    ∃ W', IsKBreak 3 W W' ∧ numBreaks W W' = 3 ∧ numCycles W' Z = numCycles W Z + 2 ∧
+      numOddCycles W' Z = numOddCycles W Z + 2 := by
+  have hpZ : W p ≠ Z p := by
+    intro h
+    rw [numBlackEdges_eq_one hW hZ h] at hp
+    omega
+  have hq : W (Z p) ≠ Z (W p) := by
+    intro h
+    have hZW : Z (W (Z p)) = W p := by rw [h, hZ]
+    have hsub : ∀ w, (breakpointGraph W Z).Reachable p w →
+        w = p ∨ w = W p ∨ w = Z p ∨ w = W (Z p) := by
+      intro w hw
+      refine mem_of_reachable_of_closed'
+        (S := fun x => x = p ∨ x = W p ∨ x = Z p ∨ x = W (Z p)) ?_ hw (Or.inl rfl)
+      intro a b hab ha
+      rw [breakpointGraph_adj hW hZ] at hab
+      obtain ⟨-, hb | hb⟩ := hab <;> rw [← hb] <;> rcases ha with ha | ha | ha | ha <;> rw [ha] <;>
+        simp [hW p, hW (Z p), hZ p, ← h, hZW]
+    have hcard := two_mul_numBlackEdges hW hWf ((breakpointGraph W Z).connectedComponentMk p)
+    have hsub' : (Finset.univ.filter fun v => (breakpointGraph W Z).connectedComponentMk v =
+        (breakpointGraph W Z).connectedComponentMk p) ⊆ [p, W p, Z p, W (Z p)].toFinset := by
+      intro w hw
+      simp only [Finset.mem_filter, Finset.mem_univ, true_and] at hw
+      have := hsub w (ConnectedComponent.eq.1 hw).symm
+      simpa using this
+    have := (Finset.card_le_card hsub').trans (List.toFinset_card_le _)
+    simp only [List.length_cons, List.length_nil] at this
+    omega
+  set W1 := dcj W p (Z p) with hW1
+  have hW1i : Function.Involutive W1 := dcj_involutive hW (hWf p) (hWf (Z p)) (hZf p).symm hpZ
+  have hW1f : ∀ v, W1 v ≠ v := dcj_ne_self hW hWf (hZf p).symm hpZ
+  have hc1 : numCycles W1 Z = numCycles W Z + 1 := by
+    rw [numCycles_comm, hW1, numCycles_dcj_split hZ hW hZf hWf hpZ, numCycles_comm]
+  have hW1Wp : W1 (W p) = W (Z p) := dcj_apply_left_partner (hWf p) hpZ
+  have hW1p : W1 p = Z p := dcj_apply_left W p (Z p)
+  have a1 : Z (W p) ≠ p := fun h => hpZ (by
+    calc W p = Z (Z (W p)) := (hZ _).symm
+      _ = Z p := by rw [h])
+  have a2 : Z (W p) ≠ Z p := fun h => hWf p (hZ.injective h)
+  have a3 : Z (W p) ≠ W p := hZf (W p)
+  have a4 : Z (W p) ≠ W (Z p) := fun h => hq h.symm
+  have hW1Z : W1 (Z (W p)) = W (Z (W p)) := dcj_apply_of_ne a1 a2 a3 a4
+  have hq' : W1 (W p) ≠ Z (W p) := by rw [hW1Wp]; exact hq
+  set W2 := dcj W1 (W p) (Z (W p)) with hW2
+  have hW2i : Function.Involutive W2 :=
+    dcj_involutive hW1i (hW1f _) (hW1f _) (hZf (W p)).symm hq'
+  have hW2f : ∀ v, W2 v ≠ v := dcj_ne_self hW1i hW1f (hZf (W p)).symm hq'
+  have hc2 : numCycles W2 Z = numCycles W1 Z + 1 := by
+    rw [numCycles_comm, hW2, numCycles_dcj_split hZ hW1i hZf hW1f hq', numCycles_comm]
+  have hW2Wp : W2 (W p) = Z (W p) := dcj_apply_left _ _ _
+  have b1 : p ≠ W p := (hWf p).symm
+  have b2 : p ≠ Z (W p) := a1.symm
+  have b3 : p ≠ W (Z p) := fun h => hpZ (by
+    calc W p = W (W (Z p)) := by rw [← h]
+      _ = Z p := hW _)
+  have b4 : p ≠ W (Z (W p)) := fun h => a3 (by
+    calc Z (W p) = W (W (Z (W p))) := (hW _).symm
+      _ = W p := by rw [← h])
+  have hW2p : W2 p = Z p := by
+    rw [hW2, dcj_apply_of_ne b1 b2 (by rw [hW1Wp]; exact b3) (by rw [hW1Z]; exact b4), hW1p]
+  set S : Finset V := [p, W p, Z p, W (Z p), Z (W p), W (Z (W p))].toFinset with hS
+  have hagree : ∀ v ∉ S, W2 v = W v := by
+    intro v hv
+    simp only [hS, List.mem_toFinset, List.mem_cons, List.not_mem_nil, or_false, not_or] at hv
+    obtain ⟨v1, v2, v3, v4, v5, v6⟩ := hv
+    rw [hW2, dcj_apply_of_ne v2 v5 (by rw [hW1Wp]; exact v4) (by rw [hW1Z]; exact v6), hW1,
+      dcj_apply_of_ne v1 v3 v2 v4]
+  have hne : W2 ≠ W := by
+    intro h
+    rw [h] at hc2
+    omega
+  have hS3 : S.card ≤ 2 * 3 := (List.toFinset_card_le _).trans (by simp)
+  have hSc : ∀ v ∈ S, W v ∈ S := by
+    intro v hv
+    simp only [hS, List.mem_toFinset, List.mem_cons, List.not_mem_nil, or_false] at hv ⊢
+    rcases hv with h | h | h | h | h | h <;> rw [h] <;> simp [hW p, hW (Z p), hW (Z (W p))]
+  have hK : IsKBreak 3 W W2 := ⟨hW2i, hW2f, hne, S, hS3, hSc, hagree⟩
+  have hb : numBreaks W W2 = 3 := by
+    refine le_antisymm hK.numBreaks_le ?_
+    have := numCycles_add_one_le hW hWf hW2i hW2f hZ hne
+    omega
+  refine ⟨W2, hK, hb, by omega, ?_⟩
+  -- the changed vertices all lie on the cycle of `p`
+  have hreach : ∀ v ∈ S, (breakpointGraph W Z).Reachable p v := by
+    intro v hv
+    simp only [hS, List.mem_toFinset, List.mem_cons, List.not_mem_nil, or_false] at hv
+    have r1 : (breakpointGraph W Z).Reachable p (W p) := reachable_left p
+    have r2 : (breakpointGraph W Z).Reachable p (Z p) := reachable_right p
+    have r3 : (breakpointGraph W Z).Reachable p (W (Z p)) := r2.trans (reachable_left _)
+    have r4 : (breakpointGraph W Z).Reachable p (Z (W p)) := r1.trans (reachable_right _)
+    have r5 : (breakpointGraph W Z).Reachable p (W (Z (W p))) := r4.trans (reachable_left _)
+    rcases hv with h | h | h | h | h | h <;> rw [h] <;> assumption
+  have hpch : p ∈ changed W W2 := mem_changed.2 (by rw [hW2p]; exact hpZ.symm)
+  have hA : (changed W W2).image (breakpointGraph W Z).connectedComponentMk =
+      {(breakpointGraph W Z).connectedComponentMk p} := by
+    refine Finset.eq_singleton_iff_unique_mem.2 ⟨Finset.mem_image.2 ⟨p, hpch, rfl⟩, ?_⟩
+    intro K hK
+    obtain ⟨v, hv, rfl⟩ := Finset.mem_image.1 hK
+    have hvS : v ∈ S := by
+      by_contra h
+      exact (mem_changed.1 hv) (hagree v h)
+    exact (ConnectedComponent.eq.2 (hreach v hvS)).symm
+  have hF := numCycles_add_card_eq hW hW2i hZ
+  rw [hA, Finset.card_singleton] at hF
+  have hpA : (breakpointGraph W2 Z).connectedComponentMk p ∈
+      (changed W W2).image (breakpointGraph W2 Z).connectedComponentMk :=
+    Finset.mem_image.2 ⟨p, hpch, rfl⟩
+  have hWpA : (breakpointGraph W2 Z).connectedComponentMk (W p) ∈
+      (changed W W2).image (breakpointGraph W2 Z).connectedComponentMk :=
+    Finset.mem_image.2 ⟨W p, mem_changed.2 (by rw [hW2Wp, hW p]; exact a1), rfl⟩
+  have hdist : (breakpointGraph W2 Z).connectedComponentMk (W p) ≠
+      (breakpointGraph W2 Z).connectedComponentMk p := by
+    intro h
+    have hmem : W p ∈ ((breakpointGraph W2 Z).connectedComponentMk p).supp := by
+      rw [ConnectedComponent.mem_supp_iff]; exact h
+    rw [supp_eq_pair hW2i hZ hW2p, hW2p] at hmem
+    rcases hmem with h | h
+    · exact hWf p h
+    · exact hpZ h
+  have hodd1 := numBlackEdges_eq_one hW2i hZ hW2p
+  have hodd2 := numBlackEdges_eq_one hW2i hZ hW2Wp
+  have hge : 2 ≤ (((changed W W2).image (breakpointGraph W2 Z).connectedComponentMk).filter
+      fun K => Odd (numBlackEdges W2 K)).card := by
+    have hsub : ({(breakpointGraph W2 Z).connectedComponentMk p,
+        (breakpointGraph W2 Z).connectedComponentMk (W p)} : Finset _) ⊆
+        ((changed W W2).image (breakpointGraph W2 Z).connectedComponentMk).filter
+          fun K => Odd (numBlackEdges W2 K) := by
+      intro K hK
+      rw [Finset.mem_insert, Finset.mem_singleton] at hK
+      rcases hK with rfl | rfl
+      · exact Finset.mem_filter.2 ⟨hpA, by rw [hodd1]; exact odd_one⟩
+      · exact Finset.mem_filter.2 ⟨hWpA, by rw [hodd2]; exact odd_one⟩
+    have := Finset.card_le_card hsub
+    rwa [Finset.card_pair hdist.symm] at this
+  have hle := Finset.card_filter_le ((changed W W2).image (breakpointGraph W2 Z).connectedComponentMk)
+    fun K => Odd (numBlackEdges W2 K)
+  have hO := numOddCycles_add_card_eq hW hW2i hZ
+  rw [hA] at hO
+  have p1 := card_filter_odd_mod_two
+    ((changed W W2).image (breakpointGraph W2 Z).connectedComponentMk) fun K => numBlackEdges W2 K
+  have hsum := sum_numBlackEdges_eq hW hWf hW2i hW2f hZ
+  rw [hA, Finset.sum_singleton] at hsum
+  rw [← hsum] at p1
+  rcases Nat.even_or_odd (numBlackEdges W ((breakpointGraph W Z).connectedComponentMk p)) with
+    he | ho
+  · have he' : ¬ Odd (numBlackEdges W ((breakpointGraph W Z).connectedComponentMk p)) :=
+      Nat.not_odd_iff_even.2 he
+    have h0 : (({(breakpointGraph W Z).connectedComponentMk p} : Finset _).filter
+        fun K => Odd (numBlackEdges W K)).card = 0 := by
+      simp [Finset.filter_singleton, he']
+    have := Nat.even_iff.1 he
+    omega
+  · have h1 : (({(breakpointGraph W Z).connectedComponentMk p} : Finset _).filter
+        fun K => Odd (numBlackEdges W K)).card = 1 := by
+      simp [Finset.filter_singleton, ho]
+    have := Nat.odd_iff.1 ho
+    omega
+
 end Steps
+
+/-! ### Series of k-breaks -/
+
+section Series
+
+variable {Z : V → V}
+
+omit [Fintype V] [DecidableEq V] in
+theorem kBreakDist_le {k : ℕ} {X Y : V → V} {l : List (V → V)}
+    (hc : (X :: l).IsChain (IsKBreak k)) (hl : (X :: l).getLast? = some Y) :
+    kBreakDist k X Y ≤ l.length :=
+  Nat.sInf_le ⟨l, hc, hl, rfl⟩
+
+-- Along a series of `k`-breaks, each step making `β` breaks adds at most `β - 1` cycles.
+theorem numCycles_add_length_le (hZ : Function.Involutive Z) {k : ℕ} :
+    ∀ (l : List (V → V)) (X W : V → V), Function.Involutive X → (∀ v, X v ≠ v) →
+      (X :: l).IsChain (IsKBreak k) → (X :: l).getLast? = some W →
+      numCycles W Z + l.length ≤ numCycles X Z + numBreaksAlong X l
+  | [], X, W, _, _, _, hl => by
+    simp only [List.getLast?_singleton, Option.some.injEq] at hl
+    subst hl; simp [numBreaksAlong]
+  | Y :: l, X, W, hX, hXf, hc, hl => by
+    rw [List.isChain_cons_cons] at hc
+    obtain ⟨h, hc⟩ := hc
+    have ih := numCycles_add_length_le hZ l Y W h.1 h.2.1 hc (by simpa using hl)
+    have := numCycles_add_one_le hX hXf h.1 h.2.1 hZ h.2.2.1
+    simp only [List.length_cons, numBreaksAlong]
+    omega
+
+-- Along a series of `3`-breaks, each step adds at most two odd cycles.
+theorem numOddCycles_le_add_length (hZ : Function.Involutive Z) :
+    ∀ (l : List (V → V)) (X W : V → V), Function.Involutive X → (∀ v, X v ≠ v) →
+      (X :: l).IsChain (IsKBreak 3) → (X :: l).getLast? = some W →
+      numOddCycles W Z ≤ numOddCycles X Z + 2 * l.length
+  | [], X, W, _, _, _, hl => by
+    simp only [List.getLast?_singleton, Option.some.injEq] at hl
+    subst hl; simp
+  | Y :: l, X, W, hX, hXf, hc, hl => by
+    rw [List.isChain_cons_cons] at hc
+    obtain ⟨h, hc⟩ := hc
+    have ih := numOddCycles_le_add_length hZ l Y W h.1 h.2.1 hc (by simpa using hl)
+    have := numOddCycles_le_add_two hX hXf h.1 h.2.1 hZ h.numBreaks_le
+    simp only [List.length_cons]
+    omega
+
+-- Along a series of `3`-breaks, a complete step adds at most two cycles and any other at most one.
+theorem numCycles_le_add_numComplete (hZ : Function.Involutive Z) :
+    ∀ (l : List (V → V)) (X W : V → V), Function.Involutive X → (∀ v, X v ≠ v) →
+      (X :: l).IsChain (IsKBreak 3) → (X :: l).getLast? = some W →
+      numCycles W Z ≤ numCycles X Z + l.length + numCompleteAlong 3 X l
+  | [], X, W, _, _, _, hl => by
+    simp only [List.getLast?_singleton, Option.some.injEq] at hl
+    subst hl; simp
+  | Y :: l, X, W, hX, hXf, hc, hl => by
+    rw [List.isChain_cons_cons] at hc
+    obtain ⟨h, hc⟩ := hc
+    have ih := numCycles_le_add_numComplete hZ l Y W h.1 h.2.1 hc (by simpa using hl)
+    have h1 := numCycles_add_one_le hX hXf h.1 h.2.1 hZ h.2.2.1
+    have h2 := h.numBreaks_le
+    simp only [List.length_cons, numCompleteAlong]
+    split_ifs with hb <;> omega
+
+-- Two series, from `X` to `M` and from `M` on, join into one.
+theorem chain_append {R : (V → V) → (V → V) → Prop} :
+    ∀ (l₁ : List (V → V)) (X M : V → V) (l₂ : List (V → V)),
+      (X :: l₁).IsChain R → (X :: l₁).getLast? = some M → (M :: l₂).IsChain R →
+      (X :: (l₁ ++ l₂)).IsChain R ∧ (X :: (l₁ ++ l₂)).getLast? = (M :: l₂).getLast? ∧
+        numBreaksAlong X (l₁ ++ l₂) = numBreaksAlong X l₁ + numBreaksAlong M l₂ ∧
+        numCompleteAlong 3 X (l₁ ++ l₂) = numCompleteAlong 3 X l₁ + numCompleteAlong 3 M l₂
+  | [], X, M, l₂, _, hl, hc₂ => by
+    simp only [List.getLast?_singleton, Option.some.injEq] at hl
+    subst hl
+    simp [numBreaksAlong, numCompleteAlong, hc₂]
+  | Y :: l₁, X, M, l₂, hc, hl, hc₂ => by
+    rw [List.isChain_cons_cons] at hc
+    obtain ⟨h1, h2, h3, h4⟩ := chain_append l₁ Y M l₂ hc.2 (by simpa using hl) hc₂
+    refine ⟨?_, ?_, ?_, ?_⟩
+    · rw [List.cons_append]
+      exact List.IsChain.cons_cons hc.1 h1
+    · rw [List.cons_append, List.getLast?_cons_cons]
+      exact h2
+    · rw [List.cons_append, numBreaksAlong, numBreaksAlong, h3]
+      omega
+    · rw [List.cons_append, numCompleteAlong, numCompleteAlong, h4]
+      omega
+
+-- From `W`, `n - c(W, Z)` cycle-splitting `2`-breaks reach `Z`.
+theorem exists_twoBreak_series (hZ : Function.Involutive Z) (hZf : ∀ v, Z v ≠ v) :
+    ∀ (j : ℕ) (W : V → V), Function.Involutive W → (∀ v, W v ≠ v) →
+      Fintype.card V / 2 - numCycles W Z = j →
+      ∃ l : List (V → V), (W :: l).IsChain (IsKBreak 3) ∧ (W :: l).getLast? = some Z ∧
+        l.length = j ∧ numBreaksAlong W l = 2 * j ∧ numCompleteAlong 3 W l = 0
+  | 0, W, hW, hWf, hj => by
+    have hWZ : W = Z := by
+      by_contra hne
+      obtain ⟨W', hK, -, hc⟩ := exists_twoBreak_step hW hWf hZ hZf hne
+      have h1 := numCycles_le hZ hZf W'
+      have h2 := numCycles_le hZ hZf W
+      omega
+    subst hWZ
+    exact ⟨[], List.isChain_singleton _, rfl, rfl, rfl, rfl⟩
+  | j + 1, W, hW, hWf, hj => by
+    have hne : W ≠ Z := by
+      rintro rfl
+      rw [numCycles_self hW hWf] at hj
+      omega
+    obtain ⟨W', hK, hb, hc⟩ := exists_twoBreak_step hW hWf hZ hZf hne
+    have h1 := numCycles_le hZ hZf W'
+    obtain ⟨l, hl1, hl2, hl3, hl4, hl5⟩ :=
+      exists_twoBreak_series hZ hZf j W' hK.1 hK.2.1 (by omega)
+    refine ⟨W' :: l, List.IsChain.cons_cons (hK.mono (by norm_num)) hl1, by simpa using hl2,
+      by simp [hl3], ?_, ?_⟩
+    · simp only [numBreaksAlong, hb, hl4]
+      ring
+    · simp [numCompleteAlong, hb, hl5]
+
+-- From `W`, `s` complete `3`-breaks each cut off two trivial cycles, while
+-- `s + (n - c_odd)/2 ≤ n - c`.
+theorem exists_complete_series (hZ : Function.Involutive Z) (hZf : ∀ v, Z v ≠ v) :
+    ∀ (s : ℕ) (W : V → V), Function.Involutive W → (∀ v, W v ≠ v) →
+      s + (Fintype.card V / 2 - numOddCycles W Z) / 2 ≤ Fintype.card V / 2 - numCycles W Z →
+      ∃ (W' : V → V) (l : List (V → V)), (W :: l).IsChain (IsKBreak 3) ∧
+        (W :: l).getLast? = some W' ∧ Function.Involutive W' ∧ (∀ v, W' v ≠ v) ∧
+        l.length = s ∧ numCycles W' Z = numCycles W Z + 2 * s ∧
+        numOddCycles W' Z = numOddCycles W Z + 2 * s ∧ numBreaksAlong W l = 3 * s ∧
+        numCompleteAlong 3 W l = s
+  | 0, W, hW, hWf, _ =>
+    ⟨W, [], List.isChain_singleton _, rfl, hW, hWf, rfl, by simp, by simp, rfl, rfl⟩
+  | s + 1, W, hW, hWf, hs => by
+    obtain ⟨p, hp⟩ := exists_three_le_numBlackEdges (Z := Z) hW hWf (by omega)
+    obtain ⟨W1, hK, hb, hc, ho⟩ := exists_complete_threeBreak_step hW hWf hZ hZf hp
+    have h1 := numCycles_le hZ hZf W1
+    have h2 := numOddCycles_le_numCycles W Z
+    obtain ⟨W', l, hl1, hl2, hl3, hl4, hl5, hl6, hl7, hl8, hl9⟩ :=
+      exists_complete_series hZ hZf s W1 hK.1 hK.2.1 (by omega)
+    refine ⟨W', W1 :: l, List.IsChain.cons_cons hK hl1, by simpa using hl2, hl3, hl4,
+      by simp [hl5], by omega, by omega, ?_, ?_⟩
+    · simp only [numBreaksAlong, hb, hl8]
+      ring
+    · simp only [numCompleteAlong, hb, hl9, ite_true]
+      ring
+
+-- The series of the source: `min t (d₂ - d₃)` complete `3`-breaks cutting off two trivial cycles
+-- each, then `2`-breaks cutting off one each.
+theorem exists_series {X : V → V} (hX : Function.Involutive X) (hXf : ∀ v, X v ≠ v)
+    (hZ : Function.Involutive Z) (hZf : ∀ v, Z v ≠ v) (t : ℕ) :
+    ∃ l : List (V → V), (X :: l).IsChain (IsKBreak 3) ∧ (X :: l).getLast? = some Z ∧
+      l.length = max (Fintype.card V / 2 - numCycles X Z - t)
+        ((Fintype.card V / 2 - numOddCycles X Z) / 2) ∧
+      numCompleteAlong 3 X l ≤ t ∧
+      numBreaksAlong X l = 2 * (Fintype.card V / 2 - numCycles X Z) -
+        min t (Fintype.card V / 2 - numCycles X Z - (Fintype.card V / 2 - numOddCycles X Z) / 2) := by
+  have hc := numCycles_le hZ hZf X
+  have ho := numOddCycles_le_numCycles X Z
+  have h2 := two_mul_numCycles_le (Z := Z) hX hXf
+  have hpar := numOddCycles_mod_two (Z := Z) hX hXf
+  obtain ⟨W', l₁, hl1, hl2, hW', hW'f, hl3, hl4, hl5, hl6, hl7⟩ :=
+    exists_complete_series hZ hZf
+      (min t (Fintype.card V / 2 - numCycles X Z - (Fintype.card V / 2 - numOddCycles X Z) / 2))
+      X hX hXf (by omega)
+  have hc' := numCycles_le hZ hZf W'
+  obtain ⟨l₂, hm1, hm2, hm3, hm4, hm5⟩ :=
+    exists_twoBreak_series hZ hZf _ W' hW' hW'f rfl
+  obtain ⟨j1, j2, j3, j4⟩ := chain_append l₁ X W' l₂ hl1 hl2 hm1
+  refine ⟨l₁ ++ l₂, j1, j2.trans hm2, ?_, ?_, ?_⟩
+  · rw [List.length_append, hl3, hm3]
+    omega
+  · rw [j4, hl7, hm5]
+    omega
+  · rw [j3, hl6, hm4]
+    omega
+
+end Series
 
 end Domains.Biology.ComputationalBiology.KBreakDistances
