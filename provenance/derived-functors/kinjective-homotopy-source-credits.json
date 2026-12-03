@@ -27,7 +27,7 @@
     },
     {
       "path": "MathlibExt/Algebra/Homology/KInjective/HomotopyRightDerivedTriangulated.lean",
-      "published_sha256": "6f828074b9a2457928857a6faca634eae8c5ea08683b0bb7bb73043d7a48d393",
+      "published_sha256": "92e1b67df581fe3472771fd767f368b431fe96c453070bff950298e4e670f024",
       "classification": "authored native API glue or importing mathematical client",
       "has_imported_legacy_origin_row": false
     },

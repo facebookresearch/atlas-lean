@@ -46,6 +46,7 @@ instance qh_mapArrow_essSurj :
     let eJ := (toDerived C).objObjPreimageIso φ.right
     let g : I ⟶ J := (toDerived C).preimage (eI.hom ≫ φ.hom ≫ eJ.inv)
     refine ⟨Arrow.mk ((inclusion C).map g), ⟨Arrow.isoMk eI eJ ?_⟩⟩
+    symm
     change (toDerived C).map g ≫ eJ.hom = eI.hom ≫ φ.hom
     dsimp [g]
     rw [Functor.map_preimage]
