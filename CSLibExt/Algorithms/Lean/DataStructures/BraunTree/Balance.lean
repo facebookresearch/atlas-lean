@@ -177,33 +177,33 @@ def bal_list (n : ℕ) (xs : List α) : Tree α := (bal n xs).1
 /-- `balance_list xs = bal_list |xs| xs` (Chapter 4). -/
 def balance_list (xs : List α) : Tree α := bal_list xs.length xs
 
-/-- `inorder (bal_list n xs) = take n xs`. -/
+/-- For `n ≤ |xs|`, `inorder (bal_list n xs) = take n xs`. -/
 theorem bal_list_inorder {n : ℕ} {xs : List α} (hn : n ≤ xs.length) :
     inorder (bal_list n xs) = List.take n xs := by
-  show inorder ((bal n xs).1) = List.take n xs
+  change inorder ((bal n xs).1) = List.take n xs
   cases h : bal n xs with
   | mk t zs =>
-    show inorder t = List.take n xs
+    change inorder t = List.take n xs
     exact (bal_spec hn h).2.1
 
-/-- `braun (bal_list n xs)`. -/
+/-- For `n ≤ |xs|`, `braun (bal_list n xs)`. -/
 theorem bal_list_braun {n : ℕ} {xs : List α} (hn : n ≤ xs.length) :
     braun (bal_list n xs) := by
-  show braun ((bal n xs).1)
+  change braun ((bal n xs).1)
   cases h : bal n xs with
   | mk t zs =>
-    show braun t
+    change braun t
     exact (bal_spec hn h).1
 
 /-- `inorder (balance_list xs) = xs`. -/
 theorem balance_list_inorder {xs : List α} :
     inorder (balance_list xs) = xs := by
-  show inorder (bal_list xs.length xs) = xs
+  change inorder (bal_list xs.length xs) = xs
   rw [bal_list_inorder (le_refl _), List.take_of_length_le (le_refl _)]
 
 /-- `braun (balance_list xs)`. -/
 theorem balance_list_braun {xs : List α} : braun (balance_list xs) := by
-  show braun (bal_list xs.length xs)
+  change braun (bal_list xs.length xs)
   exact bal_list_braun (le_refl _)
 
 /-- `bal_tree n t = bal_list n (inorder t)` (Chapter 4). -/
@@ -215,13 +215,13 @@ def balance_tree (t : Tree α) : Tree α := bal_tree (size t) t
 /-- `inorder (bal_tree n t) = take n (inorder t)`. -/
 theorem bal_tree_inorder {n : ℕ} {t : Tree α} (hn : n ≤ size t) :
     inorder (bal_tree n t) = List.take n (inorder t) := by
-  show inorder (bal_list n (inorder t)) = List.take n (inorder t)
+  change inorder (bal_list n (inorder t)) = List.take n (inorder t)
   exact bal_list_inorder (by rwa [inorder_length])
 
 /-- `inorder (balance_tree t) = inorder t`. -/
 theorem balance_tree_inorder {t : Tree α} :
     inorder (balance_tree t) = inorder t := by
-  show inorder (bal_tree (size t) t) = inorder t
+  change inorder (bal_tree (size t) t) = inorder t
   rw [bal_tree_inorder (le_refl _),
     List.take_of_length_le (by simp [inorder_length])]
 
