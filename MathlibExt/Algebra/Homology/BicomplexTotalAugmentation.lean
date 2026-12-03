@@ -327,7 +327,11 @@ theorem ιTotal_comp_totalAugmentationDownNat_zero
           (ComplexShape.down ℕ) 0 (L.X p)).hom := by
   rw [ιTotal_comp_totalAugmentationDownNat,
     ιTotal_comp_single₀MapTotalIso_hom]
-  simp only [ChainComplex.single₀ObjXSelf, Iso.refl_hom, Category.comp_id]
+  let φ : (B.X p).X 0 ⟶ L.X p := (f.f p).f 0
+  have h : (HomologicalComplex.singleObjXSelf
+      (ComplexShape.down ℕ) 0 (L.X p)).hom = 𝟙 (L.X p) :=
+    congrArg Iso.hom (ChainComplex.single₀ObjXSelf (L.X p))
+  exact congrArg (fun g : L.X p ⟶ L.X p => φ ≫ g) h.symm
 
 /-- Let C be preadditive with a zero object and finite coproducts. Let e : B → B′ be a map of
 nonnegative chain bicomplexes, g : L → L′ a chain map, and f : B → S(L), f′ : B′ → S(L′) maps to
@@ -444,7 +448,11 @@ theorem ιTotal_comp_totalAugmentationUpNat_zero
           (ComplexShape.up ℕ) 0 (L.X p)).hom := by
   rw [ιTotal_comp_totalAugmentationUpNat,
     ιTotal_comp_singleMapTotalIsoUpNat_hom]
-  simp only [CochainComplex.single₀ObjXSelf, Iso.refl_hom, Category.comp_id]
+  let φ : (B.X p).X 0 ⟶ L.X p := (f.f p).f 0
+  have h : (HomologicalComplex.singleObjXSelf
+      (ComplexShape.up ℕ) 0 (L.X p)).hom = 𝟙 (L.X p) :=
+    congrArg Iso.hom (CochainComplex.single₀ObjXSelf (L.X p))
+  exact congrArg (fun g : L.X p ⟶ L.X p => φ ≫ g) h.symm
 
 /-- Let C be preadditive with a zero object and finite coproducts. Let e : B → B′ be a map of
 nonnegative cochain bicomplexes, g : L → L′ a cochain map, and f : B → S(L), f′ : B′ → S(L′)
