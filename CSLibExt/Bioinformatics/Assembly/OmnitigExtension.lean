@@ -63,8 +63,9 @@ decides each step.
 ## References
 
 * M. Cairo, R. Rizzi, A. I. Tomescu and E. C. Zirondelli, *Genome assembly, from practice to
-  theory: safe, complete and linear-time*, ICALP 2021, LIPIcs 198, 43:1–43:18; arXiv:2002.10498
-  (Theorem 6 and its proof in Section 5 with Lemma 30, Lemma 16, Theorem 7, Algorithm 4).
+  theory: safe, complete and linear-time*, ICALP 2021, LIPIcs 198, 43:1–43:18; arXiv:2002.10498v3,
+  whose numbering is used here: Theorem 6 and its proof in Section 5 (with Lemma 30), Lemma 16,
+  Theorem 7, Section 6.1 and Algorithm 4.
 -/
 
 @[expose] public section
@@ -176,8 +177,8 @@ private theorem walk_chain_at {l : List E} (h : IsWalk G l) {k : ℕ} (hk1 : 1 �
   obtain ⟨m, rfl⟩ : ∃ m, k = m + 1 := ⟨k - 1, by omega⟩
   simpa using List.isChain_iff_getElem.mp h m hk
 
--- The tail of an omnitig `f :: W` that never returns to `h(f)` is a proper prefix of every
--- closed path through `h(f)` that avoids `f`.
+-- The tail of an omnitig `f :: W` that never returns to `h(f)` begins every closed path through
+-- `h(f)` that avoids `f`.
 private theorem omnitig_tail_prefix {f : E} {W : List E} (hw : IsOmnitig G (f :: W))
     (hW : ∀ e ∈ W, G.tgt e ≠ G.tgt f) {C : List E} (hC : IsPath G C)
     (hCw : WalkFrom G (G.tgt f) (G.tgt f) C) (hCf : f ∉ C) :
@@ -617,9 +618,9 @@ def extensionQueries (G : Multigraph V E) (reach : V → Bool) : List E → Time
     pure (if reach (G.tgt g) then g :: rest else rest)
 
 /-- **Omnitig extension step with a reachability oracle.** A computation in Cslib's cost monad
-`TimeM` that queries the oracle `reach` once for the head of each arc of the list `out`, at a cost
-of one tick per query and no other cost, and returns `some g` when `g` is the only arc of `out`
-whose query succeeds, and `none` otherwise. -/
+`TimeM` that queries the oracle `reach` once for the head of each entry of the list `out`, at a
+cost of one tick per query and no other cost, and returns `some g` when exactly one entry of `out`
+has a successful query and that entry is `g`, and `none` otherwise. -/
 def extensionStep (G : Multigraph V E) (reach : V → Bool) (out : List E) :
     TimeM ℕ (Option E) := do
   let S ← extensionQueries G reach out
@@ -691,13 +692,14 @@ head of `g` to `h(f)`; the walk may be empty. Then:
    `fWg` is an omnitig.
 
 Source: M. Cairo, R. Rizzi, A. I. Tomescu and E. C. Zirondelli, *Genome assembly, from practice
-to theory: safe, complete and linear-time*, ICALP 2021; arXiv:2002.10498, Theorem 6 (Extension
+to theory: safe, complete and linear-time*, ICALP 2021; arXiv:2002.10498v3, Theorem 6 (Extension
 Property) and its proof in Section 5.
 
 The source states (1) for every omnitig `fW`, with `g` ranging over all arcs. Both changes are
-needed: in the multigraph with one node and two loops `a = f` and `b`, the walk `[a, b]` is an
-omnitig although `a` also leaves `x` and reaches back, and `[a, b, b]` is not an omnitig although
-`b` is the only arc other than `a` that leaves `x` and reaches back. -/
+needed: in the multigraph with one node and two loops `a = f` and `b`, for `W = []` the walk
+`[a, b]` is an omnitig although `a` also leaves `x` and reaches back, and for `W = [b]` the walk
+`[a, b, b]` is not an omnitig although `b` is the only arc other than `a` that leaves `x` and
+reaches back. -/
 theorem isOmnitig_extension_property (hG : ∀ u v : V, ∃ p, WalkFrom G u v p) {f : E}
     (hf : ∃ f', f' ≠ f ∧ G.tgt f' = G.tgt f) {W : List E} (hw : IsOmnitig G (f :: W)) :
     ((∀ e ∈ W, G.tgt e ≠ G.tgt f) → ∀ g, (IsOmnitig G (f :: W ++ [g]) ↔
