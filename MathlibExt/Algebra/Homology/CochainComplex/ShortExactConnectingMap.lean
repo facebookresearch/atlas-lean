@@ -176,6 +176,7 @@ theorem shortExact_delta_eq_shiftMap_homOfDegreewiseSplit
   exact hδ.trans hshift.symm
 
 set_option backward.isDefEq.respectTransparency false in
+set_option backward.isDefEq.respectTransparency.types false in
 /-- The native mapping-cone triangle connecting map induces the ordinary
 short-exact-sequence connecting map after the actual cone-to-quotient map. -/
 @[reassoc]
@@ -186,13 +187,17 @@ theorem mappingCone.shiftMap_eq_shortExact_delta
         (CochainComplex.mappingCone.triangle S.f).mor₃ n n' (by omega) =
       HomologicalComplex.homologyMap (CochainComplex.mappingCone.descShortComplex S) n ≫
         hS.δ n n' hnn' := by
-  apply (cancel_epi
-    ((HomotopyCategory.homologyFunctorFactors C (ComplexShape.up ℤ) n).hom.app
-      (CochainComplex.mappingCone S.f))).1
-  apply (cancel_mono
-    ((HomotopyCategory.homologyFunctorFactors C (ComplexShape.up ℤ) n').inv.app S.X₁)).1
+  let ν := HomotopyCategory.homologyFunctorFactors C (ComplexShape.up ℤ) n
+  let ν' := HomotopyCategory.homologyFunctorFactors C (ComplexShape.up ℤ) n'
   have h := CochainComplex.mappingCone.homologySequenceδ_triangleh hS n n' hnn'
   rw [CochainComplex.homologySequenceδ_quotient_mapTriangle_obj] at h
-  simpa only [Category.assoc] using h
+  have h' := congrArg
+    (fun f : ((HomotopyCategory.homologyFunctor C (ComplexShape.up ℤ) 0).shift n).obj
+        (CochainComplex.mappingCone.triangleh S.f).obj₃ ⟶
+      ((HomotopyCategory.homologyFunctor C (ComplexShape.up ℤ) 0).shift n').obj
+        (CochainComplex.mappingCone.triangleh S.f).obj₁ =>
+      ν.inv.app (CochainComplex.mappingCone S.f) ≫ f ≫ ν'.hom.app S.X₁) h
+  simpa only [ν, ν', Category.assoc, Iso.inv_hom_id_app_assoc, Iso.inv_hom_id_app,
+    Category.id_comp, Category.comp_id] using h'
 
 end CochainComplex
