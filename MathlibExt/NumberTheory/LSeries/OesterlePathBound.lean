@@ -136,7 +136,9 @@ private lemma alpha4_mono {x y : ℝ} (hx : 0 ≤ x) (hxy : x ≤ y) (hy : y < 1
   nlinarith [sq_nonneg (y ^ 2)]
 
 /-- **Oesterlé's (3.5.4).** Let `α_p, β_p, α'_p, β'_p` satisfy Oesterlé's condition (C2),
-`|α_p|, |β_p|, |α'_p|, |β'_p| ≤ √p`, let `G_p` be the Euler factors and
+`|α_p|, |β_p|, |α'_p|, |β'_p| ≤ √p`, let
+`G_p(s) = (1 + α_p p^{-s})(1 + β_p p^{-s}) / ((1 + α'_p p^{-s})(1 + β'_p p^{-s}))` be the Euler
+factors and
 `G(U, s) = ∏_{p<U} G_p(s)` the partial Euler product. Let `V > 1` and `P` be a finite set of
 primes below `U`, with `α'_p = β'_p = 0` for every `p ∈ P`. Among the primes below `U` outside
 `P`, all factors are identically one except possibly at a single prime, which must be at least `V`
