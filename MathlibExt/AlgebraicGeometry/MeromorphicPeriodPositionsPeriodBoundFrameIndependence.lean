@@ -23,8 +23,6 @@ Source: Fargues--Scholze, arXiv:2102.13459v4, Sections III.3 and VI.1--VI.2.
 set_option autoImplicit false
 @[expose] public noncomputable section
 
-namespace WantedExt.AlgebraicGeometry.MeromorphicPeriodPositions
-
 open _root_.CategoryTheory _root_.AlgebraicGeometry _root_.Opposite
 open MathlibExt.AlgebraicGeometry
 open LocalWittCoefficientFields RelativeFarguesFontaineRings MarkedUntiltingPeriodModels
@@ -36,6 +34,8 @@ open AlgebraicGroupPointRepresentations AnalyticProObjectSites
 open MathlibExt.LinearAlgebra.LocalizedLattices
 open MathlibExt.CategoryTheory.SheafTorsorGroupoids
 open scoped TensorProduct
+
+namespace WantedExt.AlgebraicGeometry.MeromorphicPeriodPositions
 
 section Transport
 
@@ -552,8 +552,15 @@ private theorem period_positive_value (p : ℕ) [Fact p.Prime] {E : MixedField p
 
 end Transport
 
-/-- Changing either frame multiplies the period element on the left and right by positive
-group elements. The two factors are the images of the formal frame changes. -/
+end WantedExt.AlgebraicGeometry.MeromorphicPeriodPositions
+
+namespace MathlibExt.AlgebraicGeometry.MeromorphicPeriodPositions
+
+open WantedExt.AlgebraicGeometry.MeromorphicPeriodPositions
+  (framedElement_double_mul positivePeriodTestMap period_positive_value)
+
+/-- After changing the integral frames, the new period element is the old one multiplied
+on the left and on the right by images of elements of the positive group. -/
 public theorem periodElement_changeFrames
     (p : ℕ) [Fact p.Prime] {E : MixedField p} (K : CoefficientData p E)
     (R : AffineRealization p) (I : IntegerPresentation p K)
@@ -600,6 +607,12 @@ public theorem periodElement_changeFrames
     rw [hg, map_mul, map_mul, period_positive_value p K R I A T D V d U Q B G a,
       period_positive_value p K R I A T D V d U Q B G b]
   exact ⟨a', b', he⟩
+
+end MathlibExt.AlgebraicGeometry.MeromorphicPeriodPositions
+
+namespace WantedExt.AlgebraicGeometry.MeromorphicPeriodPositions
+
+open MathlibExt.AlgebraicGeometry.MeromorphicPeriodPositions (periodElement_changeFrames)
 
 /-- For a fixed completed comparison, replacing either integral frame preserves the
 representation-lattice Plücker bound. -/

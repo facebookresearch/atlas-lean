@@ -9,10 +9,11 @@ module
 
 import MathlibExt.AlgebraicGeometry.MeromorphicPeriodPositionFrameIndependence
 
-namespace WantedExt.AlgebraicGeometry.MeromorphicPeriodPositions
+namespace MathlibExtTest.AlgebraicGeometry.MeromorphicPeriodPositions
 
 open _root_.CategoryTheory _root_.AlgebraicGeometry
 open MathlibExt.AlgebraicGeometry
+open MathlibExt.AlgebraicGeometry.MeromorphicPeriodPositions (periodPosition_frame_independence)
 open LocalWittCoefficientFields RelativeFarguesFontaineRings MarkedUntiltingPeriodModels
 open LocalCoefficientScalarFrames AnalyticTateAdicModels AffinoidPeriodRings
 open AnalyticGroupTorsorSites AnalyticBundlePrestackModels AnalyticBundleModifications
@@ -51,8 +52,9 @@ example [ReductiveGroupSchemeModels.IsReductive (Spec (.of E.field)) G]
     {μ | HasPeriodPosition p K R I A T D V d U Q B G H P Aq Bq F h C M left right μ} =
       {μ | HasPeriodPosition p K R I A T D V d U Q B G H P Aq Bq F h C M left' right' μ} := by
   ext μ
-  exact periodPosition_frame_independence p K R I A T D V d U Q B G H P Aq Bq F h C M left right left' right' μ
+  exact periodPosition_frame_independence p K R I A T D V d U Q B G H P Aq Bq F h C M
+    left right left' right' μ
 
 end SourcePeriods
 
-end WantedExt.AlgebraicGeometry.MeromorphicPeriodPositions
+end MathlibExtTest.AlgebraicGeometry.MeromorphicPeriodPositions
