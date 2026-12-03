@@ -20,19 +20,6 @@ namespace MetaMathlibExt
 
 @[expose] public section
 
-/-- **The Pell-type parameter is a positive nonsquare.** For every solution $(a, b, c)$ of the
-sum of consecutive squares problem, the integer
-$A = 3(b - c)^2\bigl(12(b - a)^2(c - b)^2 - (a - 2b + c)^4\bigr)$ is positive and is not a
-perfect square.
-
-Source: Anderson, Woodall and Zaharescu, *Arithmetic Polygons and Sums of
-Consecutive Squares*, INTEGERS 26 (2026), Article A1, Corollary 1
-(`integers-2026-A1-cor-1`), verified against arXiv:2411.08398 (the formula
-is garbled in the statement extraction). -/
-public theorem_wanted soCS_pell_param_pos_nonsquare (a b c : ℤ)
-    (h : IsSoCSSolution a b c) :
-    0 < 3 * (b - c) ^ 2 * (12 * (b - a) ^ 2 * (c - b) ^ 2 - (a - 2 * b + c) ^ 4) ∧
-    ¬ IsSquare (3 * (b - c) ^ 2 * (12 * (b - a) ^ 2 * (c - b) ^ 2 - (a - 2 * b + c) ^ 4))
 
 /-- **Solutions with odd span $c - a$.** For every odd integer $N \ge 3$ there is a solution
 $(a, b, c)$ of the sum of consecutive squares problem with $c - a = N$, together with infinitely
