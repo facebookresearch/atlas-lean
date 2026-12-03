@@ -33,6 +33,29 @@ example : traceLaw 0 (by simp) (fun i : Fin 2 => i == 1) = PMF.pure [false, true
 example : traceLaw 1 le_rfl (fun i : Fin 2 => i == 1) = PMF.pure [] := by
   exact traceLaw_one _
 
+private def oneBitMasks : (Fin 1 → Bool) ≃ Bool where
+  toFun keep := keep 0
+  invFun b := fun _ => b
+  left_inv keep := funext fun i => congrArg keep (Subsingleton.elim 0 i)
+  right_inv _ := rfl
+
+private theorem oneBitTraceMass (q : ℝ≥0) (hq : q ≤ 1) (w : List Bool) :
+    traceLaw q hq (fun _ : Fin 1 => true) w =
+      (if w = [] then (q : ℝ≥0∞) else 0) +
+        (if w = [true] then ((1 - q : ℝ≥0) : ℝ≥0∞) else 0) := by
+  rw [traceLaw_apply, ← oneBitMasks.symm.sum_comp, Fintype.sum_bool]
+  have hTrue : traceOfMask (fun _ : Fin 1 => true) (oneBitMasks.symm true) = [true] := by decide
+  have hFalse : traceOfMask (fun _ : Fin 1 => true) (oneBitMasks.symm false) = [] := by decide
+  rw [hTrue, hFalse]
+  simp [maskLaw_apply, oneBitMasks, add_comm]
+
+-- This mixed tuple can occur with independent masks but not if the two draws share one mask.
+example (q : ℝ≥0) (hq : q ≤ 1) :
+    traceExperiment 2 q hq (fun _ : Fin 1 => true) (fun j => if j = 0 then [] else [true]) =
+      (q : ℝ≥0∞) * ((1 - q : ℝ≥0) : ℝ≥0∞) := by
+  rw [traceExperiment_apply_eq_prod, Fin.prod_univ_two]
+  simp [oneBitTraceMass]
+
 -- A two-position all-retained mask has the product of the two retention probabilities.
 example (q : ℝ≥0) (hq : q ≤ 1) :
     maskLaw 2 q hq (fun _ => true) = ((1 - q : ℝ≥0) : ℝ≥0∞) ^ 2 := by
