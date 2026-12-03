@@ -41,8 +41,9 @@ open MeasureTheory ProbabilityTheory Filter Topology
 -- `(K_{r,n} - A_{r,n} / b_{r,n}) / √(2 n^α log log n)` is the expression
 -- `√(n^α / (2 log log n)) (K_{r,n} / n^α - A_{r,n} / (b_{r,n} n^α))` of Theorem 3.4.
 -- The generalized Mittag-Leffler law of Theorem 2.1 is recorded by its moments, which Bercu and
--- Favaro compute in the proof of that theorem; they grow like `Γ(p + 1) ^ (1 - α)`, so by
--- Carleman's condition they determine the law.
+-- Favaro compute in the proof of that theorem. By Stirling's formula the `p`-th moment is at most
+-- `C ^ p * Γ(p + 1) ^ (1 - α)` for a constant `C`, so the moments satisfy Carleman's condition
+-- and determine the law.
 
 /-- **Gaussian fluctuations and iterated-logarithm law for Ewens–Pitman block counts**
 (Bercu and Favaro 2024, Theorems 2.1, 2.3, 2.4, 3.1, 3.3 and 3.4). Let `0 < α < 1` and
