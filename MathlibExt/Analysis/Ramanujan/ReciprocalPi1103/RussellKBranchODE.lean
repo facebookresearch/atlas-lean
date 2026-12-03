@@ -31,9 +31,11 @@ open Filter Topology Set
 
 noncomputable section
 
+namespace MathlibExt.Analysis.Ramanujan.ReciprocalPi1103
+
 namespace Legendre14
 
-/-- Ordinary derivatives of `S = A + x` near a point where `A` is analytic nearby. -/
+/- Ordinary derivatives of `S = A + x` near a point where `A` is analytic nearby. -/
 private lemma jets_S {A : ℝ → ℝ} {y : ℝ} (h : ∀ᶠ z in 𝓝 y, AnalyticAt ℝ A z) :
     deriv (fun t => A t + t) y = deriv A y + 1 ∧
     deriv (deriv (fun t => A t + t)) y = deriv (deriv A) y + 0 ∧
@@ -47,7 +49,7 @@ private lemma jets_S {A : ℝ → ℝ} {y : ℝ} (h : ∀ᶠ z in 𝓝 y, Analyt
   have h3 := h2.deriv
   exact ⟨h1.self_of_nhds, by rw [h2.self_of_nhds, add_zero], by rw [h3.self_of_nhds, add_zero]⟩
 
-/-- Ordinary derivatives of `U = A x` near a point where `A` is analytic nearby. -/
+/- Ordinary derivatives of `U = A x` near a point where `A` is analytic nearby. -/
 private lemma jets_U {A : ℝ → ℝ} {y : ℝ} (h : ∀ᶠ z in 𝓝 y, AnalyticAt ℝ A z) :
     deriv (fun t => A t * t) y = deriv A y * y + A y * 1 ∧
     deriv (deriv (fun t => A t * t)) y =
@@ -75,7 +77,7 @@ private lemma jets_U {A : ℝ → ℝ} {y : ℝ} (h : ∀ᶠ z in 𝓝 y, Analyt
   · rw [h2.self_of_nhds]; ring
   · rw [h3.self_of_nhds]; ring
 
-/-- A degree-29 cusp lies below the diagonal: `A x / x²⁹ → c` gives `A x < x` for small `x > 0`. -/
+/- A degree-29 cusp lies below the diagonal: `A x / x²⁹ → c` gives `A x < x` for small `x > 0`. -/
 lemma eventually_lt_of_tendsto_div_pow {A : ℝ → ℝ} {c : ℝ}
     (hlim : Tendsto (fun t => A t / t ^ 29) (𝓝[>] 0) (𝓝 c)) :
     ∀ᶠ x in 𝓝[>] (0 : ℝ), A x < x := by
@@ -95,7 +97,7 @@ lemma eventually_lt_of_tendsto_div_pow {A : ℝ → ℝ} {c : ℝ}
     _ < x * 1 := mul_lt_mul_of_pos_left hx2 hx'
     _ = x := mul_one x
 
-/-- **`K = 0` in the graph parameter gives the pulled-back Gauss equation.** -/
+/- **`K = 0` in the graph parameter gives the pulled-back Gauss equation.** -/
 theorem branch_ode_of_K (A N : ℝ → ℝ) (hA : AnalyticAt ℝ A 0)
     (hcond : ∀ᶠ x in 𝓝[>] (0 : ℝ), 0 < A x ∧ A x < 1 ∧ 0 < deriv A x ∧ 0 < N x ∧
       N x ^ 2 * (x * (1 - x) * deriv A x) = 29 * (A x * (1 - A x)))
@@ -109,7 +111,8 @@ theorem branch_ode_of_K (A N : ℝ → ℝ) (hA : AnalyticAt ℝ A 0)
       (3 / 16 * (N x - 29 * deriv A x / N x)) x := by
   have han : ∀ᶠ x in 𝓝[>] (0 : ℝ), AnalyticAt ℝ A x :=
     hA.eventually_analyticAt.filter_mono nhdsWithin_le_nhds
-  have hall := ((hcond.and hlt).and hK).and (han.and (Ioo_mem_nhdsGT (show (0 : ℝ) < 1 by norm_num)))
+  have hall := ((hcond.and hlt).and hK).and
+      (han.and (Ioo_mem_nhdsGT (show (0 : ℝ) < 1 by norm_num)))
   obtain ⟨b, hb, hsub⟩ := (mem_nhdsGT_iff_exists_Ioo_subset).mp hall
   have G : ∀ y ∈ Ioo (0 : ℝ) b, _ := fun y hy => hsub hy
   -- analyticity near every point of the interval
@@ -178,3 +181,5 @@ theorem branch_ode_of_K (A N : ℝ → ℝ) (hA : AnalyticAt ℝ A 0)
   rw [← hNeq x hx, one_mul]
 
 end Legendre14
+
+end MathlibExt.Analysis.Ramanujan.ReciprocalPi1103

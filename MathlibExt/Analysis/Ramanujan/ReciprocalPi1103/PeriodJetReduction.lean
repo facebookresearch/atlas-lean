@@ -9,9 +9,16 @@ module
 
 public import MathlibExt.Analysis.Ramanujan.ReciprocalPi1103.Degree29Reduction
 
-/-! # First jet of the transformation multiplier from the second jets of its arguments -/
+/-!
+# Ramanujan’s sum from the period ratio and its derivatives
+
+At the complementary degree-29 point, the two argument derivatives and their second derivatives
+determine the multiplier and its derivative. These give the coefficients in the series for `1/π`.
+-/
 
 @[expose] public section
+
+namespace MathlibExt.Analysis.Ramanujan.ReciprocalPi1103
 
 namespace Ramanujan1103
 open Set Filter Legendre14 MathlibExt.Analysis.Ramanujan Selector
@@ -24,7 +31,7 @@ private theorem period_differentiable {x : ℝ} (h : x ∈ Ioo 0 1) : Differenti
 private theorem quadratic_jets {A B : ℝ → ℝ} {u : ℝ}
     (hA : AnalyticAt ℝ A u) (hB : AnalyticAt ℝ B u)
     (aI : A u ∈ Ioo 0 1) (bI : B u ∈ Ioo 0 1)
-    (hperiod : (fun t => ratio (B t)) =ᶠ[𝓝 u] (fun t => ratio (A t)/29)) :
+    (hperiod : (fun t => ratio (B t)) =ᶠ[𝓝 u] (fun t => ratio (A t) / 29)) :
     (fun t => (F (A t) / F (B t))^2 * (29 * deriv B t * (A t * (1-A t)))) =ᶠ[𝓝 u]
       (fun t => deriv A t * (B t * (1-B t))) := by
   have haI := hA.continuousAt.eventually_mem (isOpen_Ioo.mem_nhds aI)
@@ -42,15 +49,16 @@ private theorem prod_one_sub_hasDerivAt {f : ℝ → ℝ} {p u : ℝ} (h : HasDe
   convert h.mul (h.const_sub 1) using 1
   ring
 
-/-- At the complementary degree-29 point the algebraic second jets of the two arguments determine
-the first jet of the genuine multiplier, provided their period ratios are in degree-29 relation. -/
+/- If the analytic periods satisfy the degree-29 relation and their arguments have the specified
+values and first two derivatives at the complementary point, the scaled 1103 series sums to `1/π`.
+-/
 theorem hasSum_ramanujan1103_of_period_jets {A B : ℝ → ℝ} {u : ℝ}
     (hA : AnalyticAt ℝ A u) (hB : AnalyticAt ℝ B u)
     (a : A u = alpha) (b : B u = beta) (hcm : ratio alpha = Real.sqrt 29)
-    (da : HasDerivAt A (1/9801) u) (db : HasDerivAt B (1/9801) u)
-    (dda : HasDerivAt (deriv A) (-176059520/96059601 + 67432/94743 * Real.sqrt 29) u)
-    (ddb : HasDerivAt (deriv B) (-176059520/96059601 - 67432/94743 * Real.sqrt 29) u)
-    (hperiod : (fun t => ratio (B t)) =ᶠ[𝓝 u] (fun t => ratio (A t)/29)) :
+    (da : HasDerivAt A (1 / 9801) u) (db : HasDerivAt B (1 / 9801) u)
+    (dda : HasDerivAt (deriv A) (-176059520 / 96059601 + 67432 / 94743 * Real.sqrt 29) u)
+    (ddb : HasDerivAt (deriv B) (-176059520 / 96059601 - 67432 / 94743 * Real.sqrt 29) u)
+    (hperiod : (fun t => ratio (B t)) =ᶠ[𝓝 u] (fun t => ratio (A t) / 29)) :
     HasSum (fun n : ℕ => (2*Real.sqrt 2/9801) * ramanujan1103Term n) Real.pi⁻¹ := by
   let M := fun t => F (A t) / F (B t)
   have ha := alpha_in_interval
@@ -91,3 +99,5 @@ theorem hasSum_ramanujan1103_of_period_jets {A B : ℝ → ℝ} {u : ℝ}
 
 end
 end Ramanujan1103
+
+end MathlibExt.Analysis.Ramanujan.ReciprocalPi1103

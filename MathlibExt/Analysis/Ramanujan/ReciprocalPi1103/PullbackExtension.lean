@@ -21,6 +21,8 @@ normalized at the regular singular point `0`, and the resulting transformation f
 
 open Filter Topology Finset Real
 noncomputable section
+namespace MathlibExt.Analysis.Ramanujan.ReciprocalPi1103
+
 namespace Legendre14
 
 /-! ## Differential pullback
@@ -52,7 +54,7 @@ private lemma g_tendsto_zero : Tendsto g (𝓝[>] 0) (𝓝 0) := by
   rw [h0] at h
   exact h.mono_left nhdsWithin_le_nhds
 
-/-- A function that is constant on `(0,b)` and tends to `L` at `0⁺` equals `L` there. -/
+/- A function that is constant on `(0,b)` and tends to `L` at `0⁺` equals `L` there. -/
 private lemma eq_of_const_of_tendsto {b L : ℝ} (f : ℝ → ℝ)
     (hc : ∀ x ∈ Set.Ioo (0 : ℝ) b, ∀ y ∈ Set.Ioo (0 : ℝ) b, f x = f y)
     (hl : Tendsto f (𝓝[>] 0) (𝓝 L)) : ∀ x ∈ Set.Ioo (0 : ℝ) b, f x = L := by
@@ -122,7 +124,7 @@ private theorem gauss_unique {b : ℝ} (hb : b ≤ 1) (y yd : ℝ → ℝ)
   field_simp at this
   linarith
 
-/-- **Differential pullback.** A degree-`d` transformation `F(A x) = F(x) / N(x)` holds on the whole
+/- **Differential pullback.** A degree-`d` transformation `F(A x) = F(x) / N(x)` holds on the whole
 interval `(0,b)` as soon as `(A, N)` satisfy the multiplier relation and the pulled-back Gauss
 equation there, and have the cusp behaviour of the analytic branch through `x = 0`. -/
 theorem pullback_transform {b d : ℝ} (hb : b ≤ 1) (hd : 0 < d) (A Ad N Nd : ℝ → ℝ)
@@ -194,26 +196,6 @@ theorem pullback_transform {b d : ℝ} (hb : b ≤ 1) (hd : 0 < d) (A Ad N Nd : 
     exact (hYeq t ht).symm
   exact gauss_unique hb y yd hyD hodey hy0 hyd0 x0 hx0
 
-/-- The specialisation used for Ramanujan's series: degree `d = 29`, multiplier `m = 1/N`. -/
-theorem degree29_transform {b : ℝ} (hb : b ≤ 1) (A Ad N Nd : ℝ → ℝ)
-    (hA : ∀ x ∈ Set.Ioo (0 : ℝ) b, A x ∈ Set.Ioo (0 : ℝ) 1)
-    (hAd : ∀ x ∈ Set.Ioo (0 : ℝ) b, HasDerivAt A (Ad x) x)
-    (hNd : ∀ x ∈ Set.Ioo (0 : ℝ) b, HasDerivAt N (Nd x) x)
-    (hrel : ∀ x ∈ Set.Ioo (0 : ℝ) b, N x ^ 2 * (x * (1 - x) * Ad x) = 29 * (A x * (1 - A x)))
-    (hode : ∀ x ∈ Set.Ioo (0 : ℝ) b,
-      HasDerivAt (fun t => t * (1 - t) * Nd t) (3 / 16 * (N x - 29 * Ad x / N x)) x)
-    (hA0 : Tendsto A (𝓝[>] 0) (𝓝 0)) (hN0 : Tendsto N (𝓝[>] 0) (𝓝 1))
-    (hNd0 : Tendsto (fun t => t * (1 - t) * Nd t) (𝓝[>] 0) (𝓝 0)) :
-    ∀ x ∈ Set.Ioo (0 : ℝ) b, F (A x) = F x / N x := by
-  intro x hx
-  have h := pullback_transform hb (by norm_num) A Ad N Nd hA hAd hNd hrel hode hA0 hN0 hNd0 x hx
-  have hN : N x ≠ 0 := by
-    intro h0
-    have h2 : (29 : ℝ) * (A x * (1 - A x)) = 0 := by rw [← hrel x hx, h0]; ring
-    have : 0 < 29 * (A x * (1 - A x)) :=
-      mul_pos (by norm_num) (mul_pos (hA x hx).1 (by linarith [(hA x hx).2]))
-    linarith
-  rw [eq_div_iff hN]
-  exact h
-
 end Legendre14
+
+end MathlibExt.Analysis.Ramanujan.ReciprocalPi1103

@@ -13,6 +13,8 @@ public import MathlibExt.Analysis.Ramanujan.ReciprocalPi1103.RussellCoordinates
 
 @[expose] public section
 
+namespace MathlibExt.Analysis.Ramanujan.ReciprocalPi1103
+
 namespace Ramanujan1103.Selector
 open Set Filter Legendre14 Real
 open scoped Topology
@@ -20,11 +22,11 @@ noncomputable section
 
 def L : ℝ := 1 / (Real.sqrt 2 * Real.pi)
 
-/-- A transformation of `F` and the multiplier equation force equality of the derivatives of
+/- A transformation of `F` and the multiplier equation force equality of the derivatives of
 the two period ratios. An integration constant still has to be fixed at the cusp. -/
 private theorem diffPeriod_zero {A : ℝ → ℝ} {N p x : ℝ}
     (hx : x ∈ Ioo 0 1) (ha : A x ∈ Ioo 0 1) (da : HasDerivAt A p x)
-    (ff : F x = N * F (A x)) (hm : N^2 * (x*(1-x)*p) = 29 * (A x*(1-A x))) :
+    (ff : F x = N * F (A x)) (hm : N ^ 2 * (x * (1 - x) * p) = 29 * (A x * (1 - A x))) :
     HasDerivAt (fun t => ratio (A t) - 29*ratio t) 0 x := by
   have h := ((ratio_hasDerivAt ha).comp x da).sub ((ratio_hasDerivAt hx).const_mul 29)
   let X := x*(1-x)
@@ -44,16 +46,16 @@ private theorem diffPeriod_zero {A : ℝ → ℝ} {N p x : ℝ}
   calc _ = ((-L)* (p*(X*F x^2))) / ((Y*F (A x)^2)*(X*F x^2)) := by field_simp
     _ = _ := by rw [hh]; field_simp
 
-/-- A convergent cusp relation for the multiplier fixes the actual degree-29 period branch,
+/- A convergent cusp relation for the multiplier fixes the actual degree-29 period branch,
 not merely a solution of the same differential equation. -/
 theorem period_relation_from_cusp {b : ℝ} (hb : 0 < b) (hb1 : b ≤ 1) (A Ad N : ℝ → ℝ)
-    (ha : ∀ x ∈ Ioo (0:ℝ) b, A x ∈ Ioo 0 1)
-    (da : ∀ x ∈ Ioo (0:ℝ) b, HasDerivAt A (Ad x) x)
-    (ff : ∀ x ∈ Ioo (0:ℝ) b, F x = N x * F (A x))
-    (hm : ∀ x ∈ Ioo (0:ℝ) b, N x^2*(x*(1-x)*Ad x) = 29*(A x*(1-A x)))
+    (ha : ∀ x ∈ Ioo (0 : ℝ) b, A x ∈ Ioo 0 1)
+    (da : ∀ x ∈ Ioo (0 : ℝ) b, HasDerivAt A (Ad x) x)
+    (ff : ∀ x ∈ Ioo (0 : ℝ) b, F x = N x * F (A x))
+    (hm : ∀ x ∈ Ioo (0 : ℝ) b, N x ^ 2 * (x * (1 - x) * Ad x) = 29 * (A x * (1 - A x)))
     (hA0 : Tendsto A (𝓝[>] 0) (𝓝[>] 0))
-    (hcusp : Tendsto (fun t => ratio t - L*(Real.log 64-Real.log t)) (𝓝[>] 0) (𝓝 0))
-    (hnorm : Tendsto (fun t => A t/t^29) (𝓝[>] 0) (𝓝 ((64:ℝ)^28)⁻¹)) :
+    (hcusp : Tendsto (fun t => ratio t - L * (Real.log 64 - Real.log t)) (𝓝[>] 0) (𝓝 0))
+    (hnorm : Tendsto (fun t => A t / t ^ 29) (𝓝[>] 0) (𝓝 ((64 : ℝ) ^ 28)⁻¹)) :
     ∀ x ∈ Ioo (0:ℝ) b, degree29Map (A x) = x := by
   have ev := Ioo_mem_nhdsGT hb
   have hn0 : (0:ℝ) < ((64:ℝ)^28)⁻¹ := by positivity
@@ -79,12 +81,13 @@ theorem period_relation_from_cusp {b : ℝ} (hb : 0 < b) (hb1 : b ≤ 1) (A Ad N
     have hev : (fun _ : ℝ => D x) =ᶠ[𝓝[>] 0] D := by
       filter_upwards [ev] with y hy
       exact isOpen_Ioo.is_const_of_deriv_eq_zero isPreconnected_Ioo
-        (fun t ht => (hder t ht).differentiableAt.differentiableWithinAt) (fun t ht => (hder t ht).deriv) hx hy
+        (fun t ht => (hder t ht).differentiableAt.differentiableWithinAt)
+            (fun t ht => (hder t ht).deriv) hx hy
     exact tendsto_nhds_unique tendsto_const_nhds (htend.congr' hev.symm)
   apply ratio_strictAnti.injOn (degree29Map_spec (ha x hx)).1 ⟨hx.1,hx.2.trans_le hb1⟩
   rw [(degree29Map_spec (ha x hx)).2]; dsimp [D] at he; linarith
 
-/-- Knowing the Russell equation on a positive interval of the inverse branch suffices on the
+/- Knowing the Russell equation on a positive interval of the inverse branch suffices on the
 whole canonical real branch; no continuation of a chosen algebraic root is needed. -/
 theorem transfer_inverse_cusp_equation {P : ℝ → ℝ → ℝ} {b : ℝ} (hb : 0 < b) (hb1 : b ≤ 1)
     (hP : ∀ z : ℝ × ℝ, AnalyticAt ℝ (fun w : ℝ × ℝ => P w.1 w.2) z)
@@ -111,3 +114,5 @@ theorem transfer_inverse_cusp_equation {P : ℝ → ℝ → ℝ} {b : ℝ} (hb :
 
 end
 end Ramanujan1103.Selector
+
+end MathlibExt.Analysis.Ramanujan.ReciprocalPi1103

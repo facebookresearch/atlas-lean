@@ -18,6 +18,8 @@ covariance of `RussellK` transports an exact tangent-field identity to the ordin
 
 @[expose] public section
 
+namespace MathlibExt.Analysis.Ramanujan.ReciprocalPi1103
+
 namespace Ramanujan1103.Selector
 open Filter Set Legendre14
 open scoped Topology
@@ -40,15 +42,15 @@ private theorem third_jet {f f₁ f₂ f₃ c : ℝ → ℝ} {x : ℝ} (hc : Ana
   have H' := (H.congr_of_eventuallyEq d1).deriv
   exact ⟨d0.eq_of_nhds, d1.eq_of_nhds, H'.trans (by simp only [Pi.pow_apply]; ring)⟩
 
-/-- At a regular point, the vanishing of the 249-term polynomial in tangent-field coordinates
+/- At a regular point, the vanishing of the 249-term polynomial in tangent-field coordinates
 implies its vanishing on the ordinary derivatives of the same functions. -/
 theorem K_of_tangent_jets {S U S₁ S₂ S₃ U₁ U₂ U₃ c : ℝ → ℝ} {x : ℝ} (hc : AnalyticAt ℝ c x)
-    (hS : ∀ᶠ t in 𝓝 x, HasDerivAt S (c t*S₁ t) t)
-    (hS₁ : ∀ᶠ t in 𝓝 x, HasDerivAt S₁ (c t*S₂ t) t)
-    (hS₂ : ∀ᶠ t in 𝓝 x, HasDerivAt S₂ (c t*S₃ t) t)
-    (hU : ∀ᶠ t in 𝓝 x, HasDerivAt U (c t*U₁ t) t)
-    (hU₁ : ∀ᶠ t in 𝓝 x, HasDerivAt U₁ (c t*U₂ t) t)
-    (hU₂ : ∀ᶠ t in 𝓝 x, HasDerivAt U₂ (c t*U₃ t) t)
+    (hS : ∀ᶠ t in 𝓝 x, HasDerivAt S (c t * S₁ t) t)
+    (hS₁ : ∀ᶠ t in 𝓝 x, HasDerivAt S₁ (c t * S₂ t) t)
+    (hS₂ : ∀ᶠ t in 𝓝 x, HasDerivAt S₂ (c t * S₃ t) t)
+    (hU : ∀ᶠ t in 𝓝 x, HasDerivAt U (c t * U₁ t) t)
+    (hU₁ : ∀ᶠ t in 𝓝 x, HasDerivAt U₁ (c t * U₂ t) t)
+    (hU₂ : ∀ᶠ t in 𝓝 x, HasDerivAt U₂ (c t * U₃ t) t)
     (hK : RussellK (S x) (U x) (S₁ x) (S₂ x) (S₃ x) (U₁ x) (U₂ x) (U₃ x) = 0) :
     RussellK (S x) (U x) (deriv S x) (deriv (deriv S) x) (deriv (deriv (deriv S)) x)
       (deriv U x) (deriv (deriv U) x) (deriv (deriv (deriv U)) x) = 0 := by
@@ -58,3 +60,5 @@ theorem K_of_tangent_jets {S U S₁ S₂ S₃ U₁ U₂ U₃ c : ℝ → ℝ} {x
 
 end
 end Ramanujan1103.Selector
+
+end MathlibExt.Analysis.Ramanujan.ReciprocalPi1103

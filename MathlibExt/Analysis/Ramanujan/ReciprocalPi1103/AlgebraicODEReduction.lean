@@ -10,19 +10,22 @@ module
 public import MathlibExt.Analysis.Ramanujan.ReciprocalPi1103.Cusp
 public import MathlibExt.Analysis.Ramanujan.ReciprocalPi1103.AlgebraicCuspUnits
 
-/-! # Ramanujan's 1103 sum from the differential identity on the algebraic cusp
+/-!
+# The differential equation on the algebraic cusp
 
-All boundary conditions in the hypergeometric argument, including the exact additive `log 64`
-constant, have been discharged here. The one input is a local differential equation on the
-algebraic branch. -/
+For a normalized multiplier on the degree-29 Russell curve, the pulled-back Gauss equation
+identifies its period ratio and gives Ramanujan’s evaluation at the complementary point.
+-/
 
 @[expose] public section
+
+namespace MathlibExt.Analysis.Ramanujan.ReciprocalPi1103
 
 namespace Ramanujan1103
 open Selector MathlibExt.Analysis.Ramanujan Guillera1103.Russell29 Legendre14 Set Filter Real
 open scoped Topology
 
-/-- A local algebraic verification of the differential equation suffices for the 1103 identity. -/
+/- A local algebraic verification of the differential equation suffices for the 1103 identity. -/
 theorem hasSum_1103_of_branch_ode
     (ode : ∀ A N : ℝ → ℝ, AnalyticAt ℝ A 0 → AnalyticAt ℝ N 0 → A 0 = 0 → N 0 = 1 →
       (∀ᶠ x in 𝓝[>] (0:ℝ), P (Real.sqrt (A x*x)) (Real.sqrt ((1-A x)*(1-x))) = 0 ∧
@@ -37,7 +40,8 @@ theorem hasSum_1103_of_branch_ode
   have hcusp : Tendsto (fun t => ratio t - (1 / (Real.sqrt 2*Real.pi)) *
       (Real.log 64-Real.log t)) (𝓝[>] 0) (𝓝 0) := by
     simpa only [ratio, div_eq_mul_inv, one_mul, mul_comm] using Legendre14.tendsto_cusp
-  have hN0 : Tendsto N (𝓝[>] 0) (𝓝 1) := by simpa [N0] using hN.continuousAt.tendsto.mono_left (nhdsWithin_le_nhds (s := Ioi 0))
+  have hN0 : Tendsto N (𝓝[>] 0) (𝓝 1) :=
+      by simpa [N0] using hN.continuousAt.tendsto.mono_left (nhdsWithin_le_nhds (s := Ioi 0))
   have han : ∀ᶠ x in 𝓝[>] (0:ℝ), AnalyticAt ℝ A x ∧ AnalyticAt ℝ N x :=
     (hA.eventually_analyticAt.and hN.eventually_analyticAt).filter_mono nhdsWithin_le_nhds
   have hg := (hcond.and hh).and han
@@ -50,3 +54,5 @@ theorem hasSum_1103_of_branch_ode
     (fun x hx => (he hx).1.1.1)
 
 end Ramanujan1103
+
+end MathlibExt.Analysis.Ramanujan.ReciprocalPi1103

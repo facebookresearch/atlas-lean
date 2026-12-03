@@ -16,12 +16,14 @@ analytic branch. The polynomial relation itself is not assumed to follow from po
 
 @[expose] public section
 
+namespace MathlibExt.Analysis.Ramanujan.ReciprocalPi1103
+
 namespace Ramanujan1103.Selector
 open Set Filter Legendre14 Real
 open scoped Topology
 noncomputable section
 
-/-- Algebraic multiplier relation, derived from the equality of period ratios on a neighborhood. -/
+/- Algebraic multiplier relation, derived from the equality of period ratios on a neighborhood. -/
 theorem multiplier_square_of_period_relation {A B : ℝ → ℝ} {u p q : ℝ}
     (ha : A u ∈ Ioo 0 1) (hb : B u ∈ Ioo 0 1)
     (da : HasDerivAt A p u) (db : HasDerivAt B q u)
@@ -49,3 +51,5 @@ theorem multiplier_square_of_period_relation {A B : ℝ → ℝ} {u p q : ℝ}
 
 end
 end Ramanujan1103.Selector
+
+end MathlibExt.Analysis.Ramanujan.ReciprocalPi1103
