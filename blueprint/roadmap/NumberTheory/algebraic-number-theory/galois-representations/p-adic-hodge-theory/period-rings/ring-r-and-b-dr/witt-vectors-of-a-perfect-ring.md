@@ -6,7 +6,9 @@ $$a = \sum_{n \ge 0} p^n \bigl[a_n^{p^{-n}}\bigr],$$
 
 the series converging for the $p$-adic topology of $W(A)$. Consequently every element of $W(A)$ can be written as $\sum_{n \ge 0} p^n [x_n]$ for a unique sequence $(x_n)_{n \ge 0}$ of elements of $A$, namely $x_n = a_n^{p^{-n}}$. Moreover, the projection $(a_0, a_1, \dots) \mapsto (a_0, \dots, a_{n-1})$ induces an isomorphism $W(A)/p^n W(A) \cong W_n(A)$ for every $n \ge 1$ (in particular $W(A)/pW(A) \cong A$), and $W(A)$ is separated and complete for the $p$-adic topology.
 
-Mathlib provides the Witt vectors and the ingredients of the proof: `WittVector`, `WittVector.teichmuller` with `WittVector.teichmuller_coeff_zero` and `WittVector.teichmuller_coeff_pos`, the Verschiebung `WittVector.verschiebung` with `WittVector.iterate_verschiebung_coeff` and `WittVector.eq_iterate_verschiebung`, the Frobenius `WittVector.frobenius` with `WittVector.verschiebung_frobenius` ($V\varphi = p$ in characteristic $p$) and `WittVector.coeff_frobenius_charP`, and, for a perfect ring, `WittVector.frobeniusEquiv`.
+## Depends on
+
+None among the pages.
 
 ## Proof depends on
 

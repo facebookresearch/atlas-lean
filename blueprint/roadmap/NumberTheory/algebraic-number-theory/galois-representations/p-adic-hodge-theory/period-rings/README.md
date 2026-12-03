@@ -5,20 +5,20 @@ $p$-adic Hodge theory use, following Fontaine–Ouyang, Chapters 1 and 4–9. Le
 
 The folder has pages for:
 
-1. the Galois invariants of $C$ and the descent statements that Sen's theory of $C$-representations and the proofs
-   of the [Tate–Sen theorem](../tate-sen-theorem.md) use, that theorem itself not being part of this folder: Ax's
-   approximation lemma and the Ax–Sen–Tate theorem $C^H = \hat L$ for a closed subgroup $H$ of $G_K$ and
-   $L = \bar K^H$ (Fontaine–Ouyang, §4.1.2, Propositions 4.3 and 4.9; Brinon–Conrad, Proposition 2.1.2); the
+1. the descent statements that Sen's theory of $C$-representations and the proofs of the
+   [Tate–Sen theorem](../tate-sen-theorem.md) use, that theorem itself not being part of this folder: the
    inflation–restriction sequence in degree $1$ for continuous $1$-cocycles (Fontaine–Ouyang, §1.5, Proposition 1.113),
-   and, for a finite Galois extension $K'/K$ and a $C$-representation $W$ of $G_K$, the restriction isomorphism
-   $H^1_{\mathrm{cont}}(G_K, W) \cong H^1_{\mathrm{cont}}(G_{K'}, W)^{\mathrm{Gal}(K'/K)}$ onto the $\mathrm{Gal}(K'/K)$-invariants of the
+   and, for a continuous character $\eta$ of $G_K$ and a finite Galois extension $K'/K$ inside its splitting field, the restriction isomorphism
+   $H^1_{\mathrm{cont}}(G_K, C(\eta)) \cong H^1_{\mathrm{cont}}(G_{K'}, C(\eta))^{\mathrm{Gal}(K'/K)}$ onto the $\mathrm{Gal}(K'/K)$-invariants of the
    cohomology of the subgroup, the cohomology of the finite group $\mathrm{Gal}(K'/K)$ vanishing in positive degrees on
    $\mathbb{Q}$-vector spaces (Brinon–Conrad, proof of Theorem 14.3.4);
    and completed unramified descent for finitely generated modules over the completion of the maximal unramified
    extension with a continuous semilinear action of the absolute Galois group of the residue field (Brinon–Conrad,
    Lemma 3.2.6), which identifies $C(\eta)$ with $C$ as $C$-representations of $G_{K'}$ for a continuous character $\eta$
    of $G_K$ and a finite Galois extension $K'/K$ over which $\eta$ is unramified, with ordinary Galois descent along
-   $K'/K$ for $K'$-vector spaces with a $K'$-semilinear action of $\mathrm{Gal}(K'/K)$;
+   $K'/K$ for $K'$-vector spaces with a $K'$-semilinear action of $\mathrm{Gal}(K'/K)$; Ax's approximation lemma and
+   the Ax–Sen–Tate theorem $C^H = \hat L$ are pages of
+   [Galois invariants of the p-adic complex numbers](../../galois-invariants-of-the-p-adic-complex-numbers/README.md);
 2. the ring $R$ and its properties, the map $\theta$, the element $t$ and the ring $A_{\mathrm{cris}}$ (Chapter 5,
    Definition 5.4, Theorem 5.5; §6.2, Propositions 6.11, 6.19, 6.22; §7.1.1–7.1.3, Definitions 7.1, 7.3, Propositions
    7.4–7.8), and Fontaine's logarithm (§7.1.4): the series (7.12) on $U_R^1 = \{x \in R : v(x - 1) \ge 1\}$, which does
@@ -66,5 +66,5 @@ The folder has pages for:
   archived at <http://web.archive.org/web/20261014003209/http://staff.ustc.edu.cn/~yiouyang/galoisrep.pdf>:
   §1.5, Chapters 4–9, at the locators above.
 - O. Brinon and B. Conrad, *CMI summer school notes on p-adic Hodge theory* (preliminary version, 2009),
-  <https://math.stanford.edu/~conrad/papers/notes.pdf>: Proposition 2.1.2 (the Ax–Sen–Tate theorem), the proof of
+  <https://math.stanford.edu/~conrad/papers/notes.pdf>: the proof of
   Theorem 14.3.4 (the restriction isomorphism in degree $1$), Lemma 3.2.6 (completed unramified descent).

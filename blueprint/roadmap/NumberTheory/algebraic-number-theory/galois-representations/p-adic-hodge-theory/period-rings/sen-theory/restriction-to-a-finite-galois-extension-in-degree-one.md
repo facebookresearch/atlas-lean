@@ -1,10 +1,8 @@
 # Restriction to a finite Galois extension in degree-one cohomology of C-representations
 
-Let $K$ be a $p$-adic field, $C$ the completion of $\bar K$, $K' \subset \bar K$ a finite Galois extension of $K$, and $W$ a $C$-representation of $G_K$. Then restriction $H^1_{\mathrm{cont}}(G_K, W) \to H^1_{\mathrm{cont}}(G_{K'}, W)$ is injective. Its image is the subgroup of invariants under the natural action of $\operatorname{Gal}(K'/K) = G_K/G_{K'}$, giving an isomorphism
+Let $K$ be a $p$-adic field, $C$ the completion of $\bar K$, $\eta \colon G_K \to \mathcal{O}_K^\times$ a continuous character, $C(\eta)$ the space $C$ with the twisted action $g.c = \eta(g)g(c)$, and $K' \subset \bar K$ a finite Galois extension of $K$ inside the splitting field of $\eta$. Then restriction $H^1_{\mathrm{cont}}(G_K, C(\eta)) \to H^1_{\mathrm{cont}}(G_{K'}, C(\eta))$ is injective. Its image is the subgroup of invariants under the natural action of $\operatorname{Gal}(K'/K) = G_K/G_{K'}$, giving an isomorphism
 
-$$H^1_{\mathrm{cont}}(G_K, W) \xrightarrow{\ \sim\ } H^1_{\mathrm{cont}}(G_{K'}, W)^{\operatorname{Gal}(K'/K)}.$$
-
-Brinon–Conrad state this for $W = C(\eta)$, with $\eta$ a continuous character of $G_K$; their argument uses only that $W$ is a $\mathbb{Q}$-vector space and that $G_{K'}$ is open in $G_K$.
+$$H^1_{\mathrm{cont}}(G_K, C(\eta)) \xrightarrow{\ \sim\ } H^1_{\mathrm{cont}}(G_{K'}, C(\eta))^{\operatorname{Gal}(K'/K)}.$$
 
 ## Depends on
 
@@ -12,8 +10,8 @@ Brinon–Conrad state this for $W = C(\eta)$, with $\eta$ a continuous character
 
 ## Proof depends on
 
-- [The Hochschild–Serre spectral sequence](../../../../../../RepresentationTheory/group-cohomology/profinite-group-cohomology/discrete-coefficients/hochschild-serre-spectral-sequence.md), or [the five term exact sequence](../../../../../../RepresentationTheory/group-cohomology/profinite-group-cohomology/discrete-coefficients/five-term-exact-sequence.md), applied to abstract cochains ("If we ignore continuity conditions on cocycles"). With the vanishing of the cohomology of the finite group $\operatorname{Gal}(K'/K)$ in positive degrees on $\mathbb{Q}$-vector spaces ([Vanishing of cohomology on modules uniquely divisible by the primes dividing the order](../../../../../../RepresentationTheory/group-cohomology/profinite-group-cohomology/discrete-coefficients/vanishing-on-modules-uniquely-divisible-by-the-order.md)), this gives restriction isomorphisms $H^n_{\mathrm{alg}}(G_K, W) \cong H^n_{\mathrm{alg}}(G_{K'}, W)^{\operatorname{Gal}(K'/K)}$ for $n \ge 1$.
-- the passage from abstract to continuous $1$-cocycles because $G_{K'}$ is open in $G_K$. Brinon–Conrad give only this reason. It applies because a $1$-cocycle on $G_K$ satisfies $c(gh) = c(g) + g\,c(h)$, so it is continuous when its restriction to the open subgroup $G_{K'}$ is.
+- [The Hochschild–Serre spectral sequence](../../../../../../RepresentationTheory/group-cohomology/profinite-group-cohomology/discrete-coefficients/hochschild-serre-spectral-sequence.md), or [the five term exact sequence](../../../../../../RepresentationTheory/group-cohomology/profinite-group-cohomology/discrete-coefficients/five-term-exact-sequence.md), applied to abstract cochains ("If we ignore continuity conditions on cocycles"). With the vanishing of the cohomology of the finite group $\operatorname{Gal}(K'/K)$ in positive degrees on $\mathbb{Q}$-vector spaces ([Vanishing of cohomology on modules uniquely divisible by the primes dividing the order](../../../../../../RepresentationTheory/group-cohomology/profinite-group-cohomology/discrete-coefficients/vanishing-on-modules-uniquely-divisible-by-the-order.md)), this gives restriction isomorphisms $H^n_{\mathrm{alg}}(G_K, C(\eta)) \cong H^n_{\mathrm{alg}}(G_{K'}, C(\eta))^{\operatorname{Gal}(K'/K)}$ for $n \ge 1$.
+- the passage from abstract to continuous $1$-cocycles because $G_{K'}$ is open in $G_K$: a $1$-cocycle on $G_K$ satisfies $c(gh) = c(g) + g\,c(h)$, so it is continuous when its restriction to the open subgroup $G_{K'}$ is.
 
 ## Sources
 
