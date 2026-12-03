@@ -55,7 +55,7 @@ transforms instead.
 
 @[expose] public section
 
-open Real Set MeasureTheory Filter
+open Real Set MeasureTheory
 open MathlibExt.Biology.Biophysics.Pharmacodynamics.EffectCompartment
   (effectConc effectConc_zero effectConc_zero_input hasDerivAt_effectConc)
 
@@ -154,12 +154,6 @@ private theorem eq_effectConc_of_hasDerivAt {C : ℝ → ℝ} {S : Set ℝ} (hCP
     (fun t ht htS => ((hC t ht htS).sub (hasDerivAt_effectConc_of_pos hCP ht)).congr_deriv
       (by ring)) hT
   exact sub_eq_zero.mp h
-
-/- Two functions continuous for `t ≥ 0` that agree for `t > 0` agree at `0`. -/
-private theorem eq_at_zero_of_eqOn_Ioi {f g : ℝ → ℝ} (hf : ContinuousOn f (Ici 0))
-    (hg : ContinuousOn g (Ici 0)) (h : EqOn f g (Ioi 0)) : f 0 = g 0 :=
-  tendsto_nhds_unique (Tendsto.congr' (eventuallyEq_nhdsWithin_of_eqOn h)
-    ((hf 0 self_mem_Ici).mono Ioi_subset_Ici_self)) ((hg 0 self_mem_Ici).mono Ioi_subset_Ici_self)
 
 /- The core of the two-site argument. Let `C₁, C₂` be continuous for `t ≥ 0`, vanish at `0` and
 have derivatives `d₁, d₂` at every `t > 0`, where `C₁ + u₁ d₁ = C₂ + u₂ d₂` and `a d₁ = b d₂`
@@ -340,11 +334,12 @@ theorem plasma_identifiable_from_two_isf_sites :
     have hpos : EqOn CP CP' (Ioi 0) := fun t ht => by
       have := mul_left_cancel₀ hk₁0 (hD₁ t ht)
       linarith
+    have hnn : EqOn CP CP' (Ici 0) :=
+      hpos.of_subset_closure hCP.2 hCP'.2 Ioi_subset_Ici_self (closure_Ioi 0).ge
     funext t
-    rcases lt_trichotomy t 0 with ht | rfl | ht
+    rcases lt_or_ge t 0 with ht | ht
     · rw [hCP.1 t ht, hCP'.1 t ht]
-    · exact eq_at_zero_of_eqOn_Ioi hCP.2 hCP'.2 hpos
-    · exact hpos ht
+    · exact hnn ht
   · -- For `k₁ ≠ k₂`, the profiles differ exactly when the plasma profile is not zero.
     intro k₁ k₂ CP _ _ hk hCP
     constructor
@@ -367,10 +362,11 @@ theorem plasma_identifiable_from_two_isf_sites :
           (fun s hs _ => (hasDerivAt_effectConc_of_pos hCP hs).congr_deriv
             (by rw [← hCPeq s hs]; ring)) ht
       have hpos : EqOn CP (fun _ => 0) (Ioi 0) := fun t ht => (hCPeq t ht).trans (hC0 t ht.le)
+      have hnn : EqOn CP (fun _ => 0) (Ici 0) :=
+        hpos.of_subset_closure hCP.2 continuousOn_const Ioi_subset_Ici_self (closure_Ioi 0).ge
       funext t
-      rcases lt_trichotomy t 0 with ht | rfl | ht
+      rcases lt_or_ge t 0 with ht | ht
       · exact hCP.1 t ht
-      · exact eq_at_zero_of_eqOn_Ioi hCP.2 continuousOn_const hpos
-      · exact hpos ht
+      · exact hnn ht
 
 end Domains.Biology.Biophysics.InterstitialFluid
