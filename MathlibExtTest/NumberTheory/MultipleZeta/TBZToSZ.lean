@@ -42,3 +42,40 @@ example : coeff 0 ((tbzToSZ []).sum fun v c => c • szQMZV v) = 1 := by
 
 example : tbzQMZV [none, some 1] = (tbzToSZ [none, some 1]).sum fun v c => c • szQMZV v :=
   tbzQMZV_eq_sum_szQMZV_tbzToSZ _ (by simp) (by decide)
+
+-- The empty index is the unit on both sides; [1] uses the one-letter barred word.
+example : coeff 0 (szQMZV []) = 1 := by simp [szQMZV_nil]
+
+example : szQMZV [1] = tbzQMZV [none] := by
+  simpa [szToTBZ_one] using szQMZV_eq_sum_tbzQMZV_szToTBZ [1] (by simp)
+
+-- The leading terms of z₂ and the bar cancel in the alternating translation of [2].
+example : coeff 1 (szQMZV [2]) = 0 := by
+  rw [coeff_szQMZV_eq_coeff_partial, szQMZVPartial_cons]
+  simp [cutoff_two, szQMZVPartial_nil, mul_pow, coeff_X_pow_mul']
+
+example : coeff 1 (tbzQMZV [some 2] - tbzQMZV [none]) = 0 := by
+  rw [map_sub, coeff_tbzQMZV_eq_coeff_partial [some 2] (by simp) (by decide),
+    coeff_tbzQMZV_eq_coeff_partial [none] (by simp) (by decide)]
+  simp [tbzLetter_some, tbzLetter_none, qMZVPartial_cons, qMZVPartial_nil, cutoff_two,
+    coeff_succ_X_mul, constantCoeff_inv]
+
+private theorem cutoff_one : Ioo 0 (1 : ℕ) = ∅ := by decide
+private theorem cutoff_three : Ioo 0 (3 : ℕ) = {1, 2} := by decide
+
+-- At degree two there is just one contributing pair, (m₁,m₂) = (2,1).
+-- The zero SZ tail contributes one; in the TBZ tail, the bar has zero constant term.
+private theorem coeff_two_sz_one_zero : coeff 2 (szQMZV [1, 0]) = 1 := by
+  rw [coeff_szQMZV_eq_coeff_partial, szQMZVPartial_cons]
+  simp [cutoff_three, Finset.sum_pair (by decide : (1 : ℕ) ≠ 2), szQMZVPartial_cons,
+    szQMZVPartial_nil, coeff_X_pow_mul', coeff_zero_eq_constantCoeff_apply, constantCoeff_inv]
+
+example : coeff 2 (tbzQMZV [none, some 1] - tbzQMZV [none, none]) = 1 := by
+  rw [map_sub, coeff_tbzQMZV_eq_coeff_partial [none, some 1] (by simp) (by decide),
+    coeff_tbzQMZV_eq_coeff_partial [none, none] (by simp) (by decide)]
+  simp [tbzLetter_some, tbzLetter_none, qMZVPartial_cons, qMZVPartial_nil, cutoff_three,
+    Finset.sum_pair (by decide : (1 : ℕ) ≠ 2), cutoff_one, cutoff_two, mul_assoc,
+    coeff_X_pow_mul', coeff_zero_eq_constantCoeff_apply, constantCoeff_inv]
+
+example : coeff 2 ((szToTBZ [1, 0]).sum fun w c => c • tbzQMZV w) = 1 := by
+  rw [← szQMZV_eq_sum_tbzQMZV_szToTBZ [1, 0] (by simp), coeff_two_sz_one_zero]

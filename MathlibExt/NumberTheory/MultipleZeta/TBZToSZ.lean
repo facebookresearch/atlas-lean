@@ -14,22 +14,24 @@ import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Ring
 
 /-!
-# Takeyama–Bradley–Zhao qMZVs in the Schlesinger–Zudilin model
+# Translation between Takeyama–Bradley–Zhao and Schlesinger–Zudilin qMZVs
 
 For words whose numbered letters are all positive and whose first letter is not the number one,
-TBZ evaluation agrees with the linear extension of SZ evaluation after translation. At a finite
-cutoff the same comparison works even for tails starting with the number one. The empty word
-contributes the unit.
+TBZ evaluation agrees with the linear extension of SZ evaluation after translation. Conversely,
+for SZ indices that are empty or have a positive first entry, SZ evaluation agrees with the
+alternating TBZ translation. Both identities first hold at finite cutoffs, where the tails need
+not satisfy the first-letter condition. The empty word contributes the unit.
 
 ## References
 
 * Benjamin Brindle, *A Unified Approach to qMZVs*, INTEGERS 24 (2024), Article A6,
-  pp. 1–41, Proposition 9(i), p. 20. <https://math.colgate.edu/~integers/y6/y6.pdf>
+  pp. 1–41, Proposition 9(i)–(ii), p. 20. <https://math.colgate.edu/~integers/y6/y6.pdf>
 * Benjamin Brindle, *Dualities of q-analogs of multiple zeta values*, Master's thesis,
   University of Hamburg (2021), Proposition 2.23, as cited by Brindle's Proposition 9.
 
 The finite-cutoff argument follows the approach to the OOZ-to-SZ comparison in
 `MathlibExt/NumberTheory/MultipleZeta/OOZDuality.lean` (`eval_cons`, `eval_tail`, `conversion`).
+The reverse translation uses the same finite-cutoff argument as `tbz_partial_eq` in this file.
 -/
 
 open PowerSeries
@@ -70,7 +72,10 @@ $\zeta_q^{\mathrm{TBZ}}(\varnothing) = 1$.
 
 Source: Benjamin Brindle, *A Unified Approach to qMZVs*, INTEGERS 24 (2024),
 Article A6, Definition of the Takeyama–Bradley–Zhao model. -/
-public theorem tbzQMZV_nil : tbzQMZV [] = 1 := rfl
+public theorem tbzQMZV_nil : tbzQMZV [] = 1 := by
+  ext N
+  rw [tbzQMZV, List.map_nil, coeff_qMZV_eq_coeff_partial [] (by simp) (Nat.lt_succ_self N),
+    qMZVPartial_nil]
 
 /-- **The TBZ model extends the BZ model.** For every index $(k_1, \dots, k_r)$ of natural
 numbers, read as a TBZ index without the symbol $\bar 1$, the TBZ-qMZV equals the Bradley–Zhao
@@ -212,6 +217,172 @@ public theorem tbzQMZV_eq_sum_szQMZV_tbzToSZ (w : List (Option ℕ))
   rw [coeff_tbzQMZV_eq_coeff_partial w hw hw₁, tbz_partial_eq _ _ hw]
   simp only [Finsupp.linearCombination_apply, Finsupp.sum, map_sum, map_smul,
     coeff_szQMZV_eq_coeff_partial]
+
+/-- **The map $V_{TBZ}$ from SZ indices to TBZ words.** For an index $k = (k_1, \dots, k_r)$ of
+natural numbers, $V_{TBZ}(k)$ is the formal $\mathbb{Q}$-linear combination of TBZ words (words in
+the letters $\bar 1$ and $j \ge 1$; write $z_a$ for the one-letter word $a$) obtained by replacing
+each letter $k_i = 0$ by $z_1 - z_{\bar 1}$ and each letter $k_i \ge 1$ by
+$\sum_{j=1}^{k_i} (-1)^{k_i - j} z_{j'}$, where $j' = \bar 1$ for $j = 1$ and $j' = j$ otherwise,
+and multiplying out by concatenation of words. The empty index goes to the empty word with
+coefficient $1$.
+
+Source: Benjamin Brindle, *A Unified Approach to qMZVs*, INTEGERS 24 (2024), Article A6,
+Proposition 9 (ii) (the map `V_TBZ`). -/
+public noncomputable def szToTBZ : List ℕ → (List (Option ℕ) →₀ ℚ)
+  | [] => Finsupp.single [] 1
+  | 0 :: k => (szToTBZ k).mapDomain (List.cons (some 1)) - (szToTBZ k).mapDomain (List.cons none)
+  | (a + 1) :: k => ∑ j ∈ Finset.Icc 1 (a + 1),
+      ((-1 : ℚ) ^ (a + 1 - j)) •
+        (szToTBZ k).mapDomain (List.cons (if j = 1 then none else some j))
+
+/-- **The map $V_{TBZ}$ on the index $(1)$.** The map $V_{TBZ}$ sends the SZ index $(1)$ to the
+one-letter TBZ word $\bar 1$ with coefficient $1$.
+
+Source: Benjamin Brindle, *A Unified Approach to qMZVs*, INTEGERS 24 (2024), Article A6,
+Proposition 9 (ii). -/
+public theorem szToTBZ_one : szToTBZ [1] = Finsupp.single [none] 1 := by
+  simp [szToTBZ]
+
+private noncomputable def tbzWeight (m : ℕ) (a : Option ℕ) : ℚ⟦X⟧ :=
+  Polynomial.aeval (X ^ m : ℚ⟦X⟧) (tbzLetter a).2 * ((1 - X ^ m)⁻¹) ^ (tbzLetter a).1
+
+private theorem tbzWeight_none (m : ℕ) : tbzWeight m none = geom m := by
+  simp [tbzWeight, tbzLetter_none]
+
+private theorem tbzWeight_some {j m : ℕ} (hj : 1 ≤ j) (hm : 0 < m) :
+    tbzWeight m (some j) = geom m ^ j + geom m ^ (j - 1) := by
+  simpa [tbzWeight, tbzLetter_some] using tbz_numbered_weight hj hm
+
+-- Adding the next numbered letter changes all previous signs and leaves one new top term.
+private theorem sum_tbzWeight (k : ℕ) {m : ℕ} (hm : 0 < m) :
+    (∑ j ∈ Icc 1 (k + 1), ((-1 : ℚ) ^ (k + 1 - j)) •
+      tbzWeight m (if j = 1 then none else some j)) = geom m ^ (k + 1) := by
+  induction k with
+  | zero => simp [tbzWeight_none]
+  | succ k ih =>
+    rw [sum_Icc_succ_top (Nat.succ_pos _)]
+    have hsign : (∑ j ∈ Icc 1 (k + 1), ((-1 : ℚ) ^ (k + 2 - j)) •
+        tbzWeight m (if j = 1 then none else some j)) =
+        -(∑ j ∈ Icc 1 (k + 1), ((-1 : ℚ) ^ (k + 1 - j)) •
+          tbzWeight m (if j = 1 then none else some j)) := by
+      rw [← sum_neg_distrib]
+      refine sum_congr rfl fun j hj => ?_
+      rw [show k + 2 - j = k + 1 - j + 1 by have := (mem_Icc.mp hj).2; omega, pow_succ]
+      simp
+    rw [hsign, ih]
+    simp [tbzWeight_some (by omega : 1 ≤ k + 2) hm]
+
+-- No condition on the head is needed when the cutoff is finite.
+private theorem sz_partial_eq (k : List ℕ) (M : ℕ) :
+    szQMZVPartial k M =
+      Finsupp.linearCombination ℚ (fun w => qMZVPartial (w.map tbzLetter) M) (szToTBZ k) := by
+  induction k generalizing M with
+  | nil => simp [szToTBZ, szQMZVPartial_nil, qMZVPartial_nil]
+  | cons a k ih =>
+    have step (b : Option ℕ) :
+        Finsupp.linearCombination ℚ (fun w => qMZVPartial (w.map tbzLetter) M)
+          ((szToTBZ k).mapDomain (List.cons b)) =
+          ∑ m ∈ Ioo 0 M, tbzWeight m b * szQMZVPartial k m := by
+      rw [Finsupp.linearCombination_mapDomain]
+      have hcons (w : List (Option ℕ)) : qMZVPartial ((b :: w).map tbzLetter) M =
+          ∑ m ∈ Ioo 0 M, tbzWeight m b * qMZVPartial (w.map tbzLetter) m := by
+        cases h : tbzLetter b with
+        | mk j Q => simp only [List.map_cons, h, qMZVPartial_cons, tbzWeight]
+      simp only [Finsupp.linearCombination_apply, Function.comp_apply, hcons, Finsupp.sum,
+        smul_sum]
+      rw [sum_comm]
+      refine sum_congr rfl fun m _ => ?_
+      simp_rw [← mul_smul_comm]
+      rw [← mul_sum]
+      exact congrArg (tbzWeight m b * ·) (ih m).symm
+    cases a with
+    | zero =>
+      rw [szToTBZ, map_sub, step, step, ← sum_sub_distrib, szQMZVPartial_cons]
+      refine sum_congr rfl fun m hm => ?_
+      rw [← sub_mul, tbzWeight_none, tbzWeight_some le_rfl (mem_Ioo.mp hm).1]
+      simp
+    | succ a =>
+      rw [szToTBZ, map_sum, szQMZVPartial_cons]
+      simp only [map_smul, step, smul_sum]
+      rw [sum_comm]
+      refine sum_congr rfl fun m hm => ?_
+      simp_rw [← smul_mul_assoc]
+      rw [← sum_mul, sum_tbzWeight a (mem_Ioo.mp hm).1]
+
+-- Each supported word comes from one of the prepended letters and a supported tail.
+private theorem mem_support_szToTBZ_cons {a : ℕ} {k : List ℕ} {w : List (Option ℕ)}
+    (hw : w ∈ (szToTBZ (a :: k)).support) :
+    ∃ b v, w = b :: v ∧ v ∈ (szToTBZ k).support ∧ (∀ j ∈ b, 1 ≤ j) ∧
+      (0 < a → b ≠ some 1) := by
+  have extract (b : Option ℕ) (h : w ∈ ((szToTBZ k).mapDomain (List.cons b)).support)
+      (hb : ∀ j ∈ b, 1 ≤ j) (hfirst : 0 < a → b ≠ some 1) :
+      ∃ b v, w = b :: v ∧ v ∈ (szToTBZ k).support ∧ (∀ j ∈ b, 1 ≤ j) ∧
+        (0 < a → b ≠ some 1) := by
+    obtain ⟨v, hv, he⟩ := mem_image.mp (Finsupp.mapDomain_support h)
+    exact ⟨b, v, he.symm, hv, hb, hfirst⟩
+  cases a with
+  | zero =>
+    rw [szToTBZ] at hw
+    rcases mem_union.mp (Finsupp.support_sub hw) with h | h
+    · exact extract _ h (by simp) (by simp)
+    · exact extract _ h (by simp) (by simp)
+  | succ a =>
+    let f (j : ℕ) := ((-1 : ℚ) ^ (a + 1 - j)) •
+      (szToTBZ k).mapDomain (List.cons (if j = 1 then none else some j))
+    have hw' : (∑ j ∈ Icc 1 (a + 1), f j) w ≠ 0 := by
+      rw [← Finsupp.mem_support_iff]
+      simpa only [szToTBZ, f] using hw
+    have hex : ∃ j ∈ Icc 1 (a + 1), f j w ≠ 0 := by
+      by_contra! hz
+      exact hw' ((Finset.sum_apply' (i := w)).trans (sum_eq_zero hz))
+    obtain ⟨j, hj, hwj⟩ := hex
+    have hj₀ := (mem_Icc.mp hj).1
+    apply extract _ (Finsupp.support_smul (Finsupp.mem_support_iff.mpr hwj))
+    · split <;> simp [hj₀]
+    · intro _
+      split <;> simp_all
+
+private theorem szToTBZ_support_letters {k : List ℕ} {w : List (Option ℕ)}
+    (hw : w ∈ (szToTBZ k).support) : ∀ a ∈ w, ∀ j ∈ a, 1 ≤ j := by
+  induction k generalizing w with
+  | nil =>
+    have hw₀ : w = [] := by simpa [szToTBZ] using hw
+    simp [hw₀]
+  | cons a k ih =>
+    obtain ⟨b, v, rfl, hv, hb, _⟩ := mem_support_szToTBZ_cons hw
+    simpa [List.mem_cons] using And.intro hb (ih hv)
+
+private theorem szToTBZ_support_head {k : List ℕ} {w : List (Option ℕ)}
+    (hk : ∀ a ∈ k.head?, 1 ≤ a) (hw : w ∈ (szToTBZ k).support) :
+    w.head? ≠ some (some 1) := by
+  cases k with
+  | nil =>
+    have hw₀ : w = [] := by simpa [szToTBZ] using hw
+    simp [hw₀]
+  | cons a k =>
+    obtain ⟨b, v, rfl, _, _, hb⟩ := mem_support_szToTBZ_cons hw
+    simpa using hb (hk a (by simp))
+
+/-- **SZ-qMZVs in the TBZ model.** Let $k = (k_1, \dots, k_r)$ be an index of natural numbers
+that is empty or has $k_1 \ge 1$. Let $V_{TBZ}(k) = \sum_w c_w\, w$ be the formal
+$\mathbb{Q}$-linear combination of TBZ words (words in the letters $\bar 1$ and $j \ge 1$; write
+$z_a$ for the one-letter word $a$) obtained by replacing each letter $k_i = 0$ by
+$z_1 - z_{\bar 1}$ and each letter $k_i \ge 1$ by $\sum_{j=1}^{k_i} (-1)^{k_i - j} z_{j'}$, where
+$j' = \bar 1$ for $j = 1$ and $j' = j$ otherwise, and multiplying out by concatenation of words.
+Then the Schlesinger–Zudilin qMZV of $k$ is the corresponding combination of
+Takeyama–Bradley–Zhao qMZVs: $\zeta_q^{SZ}(k) = \sum_w c_w\, \zeta_q^{TBZ}(w)$, that is,
+$\zeta_q^{SZ}(k) = \zeta_q^{TBZ}(V_{TBZ}(k))$ with $\zeta_q^{TBZ}$ extended
+$\mathbb{Q}$-linearly.
+
+Source: Benjamin Brindle, *A Unified Approach to qMZVs*, INTEGERS 24 (2024), Article A6,
+Proposition 9 (ii) (`integers-2024-A6-prop-9`). -/
+public theorem szQMZV_eq_sum_tbzQMZV_szToTBZ (k : List ℕ) (hk₁ : ∀ a ∈ k.head?, 1 ≤ a) :
+    szQMZV k = (szToTBZ k).sum fun w c => c • tbzQMZV w := by
+  ext N
+  rw [coeff_szQMZV_eq_coeff_partial, sz_partial_eq]
+  simp only [Finsupp.linearCombination_apply, Finsupp.sum, map_sum, map_smul]
+  refine sum_congr rfl fun w hw => ?_
+  rw [coeff_tbzQMZV_eq_coeff_partial w (szToTBZ_support_letters hw) (szToTBZ_support_head hk₁ hw)]
 
 end
 
