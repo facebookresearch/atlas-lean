@@ -16,7 +16,7 @@ import Mathlib.Tactic.Ring
 import MathlibExt.NumberTheory.Recurrences.LucasBinetFormula
 import MathlibExt.NumberTheory.Recurrences.LucasCompanionSquare
 import MathlibExt.NumberTheory.Recurrences.LucasSequenceAddition
-import MathlibExt.NumberTheory.Recurrences.LucasSequenceDivisibilityStrongOddRank
+import MathlibExt.NumberTheory.Recurrences.LucasSequenceDivisibilityIsLucasFrobeniusPseudoprimeOfIsEulerLucasPseudoprime
 
 /-!
 # Binet-type identities for k-Jacobsthal numbers
@@ -59,7 +59,8 @@ For natural numbers `k`, `m`, and `n`, we also give the two addition formulas at
   from `MathlibExt.NumberTheory.Recurrences.LucasBinetFormula`. For the square identity we
   specialize `lucasV_sq_eq` from `MathlibExt.NumberTheory.Recurrences.LucasCompanionSquare`.
 * The addition formulas specialize `two_mul_lucasU_add` from `LucasSequenceAddition` and
-  `two_mul_lucasV_add`, re-exported by `LucasSequenceDivisibilityStrongOddRank`.
+  `two_mul_lucasV_add`, declared in
+  `LucasSequenceDivisibilityIsLucasFrobeniusPseudoprimeOfIsEulerLucasPseudoprime`.
 -/
 
 namespace MetaMathlibExt
