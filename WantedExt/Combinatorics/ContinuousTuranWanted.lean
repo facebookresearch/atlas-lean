@@ -37,15 +37,6 @@ namespace MetaMathlibExt
 
 @[expose] public section
 
-
-/-- **Continuity of the continuous Turán number.** For every $P \subseteq \mathbb{R}^2$, the
-continuous Turán number $\mathrm{opx}(n, P)$ is a continuous function of $n$ on $(0, \infty)$.
-
-Source: Jesse Geneson, *Continuous Turán Numbers*, INTEGERS 24 (2024), Article A1, Proposition 2.7
-(`integers-2024-A1-prop-2-7`). -/
-public theorem_wanted opx_continuousOn (P : Set (ℝ × ℝ)) : ContinuousOn (fun n => opx n P) (Set.Ioi
-0)
-
 /-- **Sections of open sets avoiding a horizontal segment.** Let $a, b, c, n$ be real numbers with
 $c \ge 0$, and let $S \subseteq [0, n]^2$ be an open set that does not contain the closed
 horizontal segment $[a, a + c] \times \{b\}$ in the sense of containment of planar point sets.
