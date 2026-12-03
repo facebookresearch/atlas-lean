@@ -22,16 +22,21 @@ open scoped Topology
 
 /-- The scalar plant `x' = θ * x + u` tracks the stable model `xm' = -am * xm + r` under
 `u = -θhat * x - am * x + r` and `θhat' = γ * x * (x - xm)`, for `am > 0` and `γ > 0`.
-A bounded reference integrable on every compact time interval is allowed, in particular
-one with jumps that is piecewise continuous. The model uses the linear Carathéodory
-solution predicate; the other equations are expressed by integration from zero on
-locally absolutely continuous trajectories. Uniqueness concerns only nonnegative times.
-All three trajectories and the input are bounded, and the tracking error tends to zero.
-No convergence of the parameter estimate to `θ` is asserted.
+A reference bounded on $[0, \infty)$ and integrable on every compact subinterval is allowed,
+including bounded piecewise-continuous references with jumps. The model uses the linear
+Carathéodory solution predicate; the other equations are expressed by integration from zero on
+locally absolutely continuous trajectories. For every choice of initial values the closed loop
+has a solution on $[0, \infty)$, unique there. All three trajectories and the input are bounded
+on $[0, \infty)$, and the tracking error tends to zero. No convergence of the parameter
+estimate to `θ` is asserted.
 
-The adaptive law and its implication are derived in the roadmap article. Farkas and
-Wegner, [*Variations on Barbălat's lemma*](https://arxiv.org/abs/1411.1611), Theorem 1,
-supply the convergence lemma used in the roadmap's argument, not the adaptive law. -/
+Source: P. A. Ioannou and J. Sun, *Robust Adaptive Control*, Prentice Hall (1996), §6.2.2,
+pp. 320–324, equations (6.2.16)–(6.2.30). Specialize to `b = bm = 1`, with the known feedforward
+gain `l = 1` held fixed and feedback gain `k = θhat + am`. The source assumes a bounded,
+piecewise-continuous reference and does not give a separate existence and uniqueness proof.
+This formulation states those conclusions explicitly and allows a locally integrable reference:
+`r` cancels from the tracking-error equation. For convergence, see also Farkas and Wegner,
+[*Variations on Barbălat's lemma*](https://arxiv.org/abs/1411.1611), Theorem 1. -/
 public theorem_wanted scalar_model_reference_adaptive_tracking
     (θ am γ x₀ xm₀ θhat₀ : ℝ) (ham : 0 < am) (hγ : 0 < γ) (r : ℝ → ℝ)
     (hr : ∀ T : ℝ, 0 ≤ T → IntervalIntegrable r volume 0 T)
