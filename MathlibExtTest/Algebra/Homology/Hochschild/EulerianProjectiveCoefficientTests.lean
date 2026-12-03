@@ -10,6 +10,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 import MathlibExt.Algebra.Homology.Hochschild.RationalEulerianComplex
+import MathlibExt.Algebra.Homology.Hochschild.EulerianShuffleWeights
 import MathlibExt.LinearAlgebra.TensorPower.EulerianAntisymmetrization
 import Mathlib.Algebra.Algebra.Prod
 import Mathlib.Algebra.Module.Projective
@@ -266,5 +267,164 @@ example : evaluate 0 1 (((rationalConvolutionChainMap ℚ A ℚ 2).f 2).hom w) =
   change evaluate 0 1 (Λ 2 w) = 3
   rw [convolution_word]
   simp [map_smul, map_sub, evaluate_word, entry, eL, eR, smul_eq_mul]
+
+section ShuffleWeights
+
+/-!
+The unit regular word with tail eL and the coefficient-one word with tail eR
+have weight one. Their signed shuffle is w − v, with coordinates (1, −1),
+weight two and convolution eigenvalue four.
+-/
+
+attribute [local instance] ModuleCat.Algebra.Hochschild.uliftSMulCommClass
+
+private abbrev regularC₁ := ULift.{0} A ⊗[ℚ] TensorPower ℚ 1 A
+private abbrev shuffleLeft : regularC₁ :=
+  (ULift.up (1 : A)) ⊗ₜ[ℚ] PiTensorProduct.tprod ℚ (fun _ : Fin 1 => eL)
+private abbrev shuffleRight : C₁ := word₁ 1 eR
+private abbrev shuffleInput : regularC₁ ⊗[ℚ] C₁ := shuffleLeft ⊗ₜ[ℚ] shuffleRight
+private abbrev shuffleProduct : C₂ := coefficientShufflePairingMap ℚ A ℚ 1 1 shuffleInput
+private abbrev pairedConvolution : C₂ := coefficientShufflePairingMap ℚ A ℚ 1 1
+  (TensorProduct.map (lambdaTwoOperator ℚ A (ULift.{0} A) 1)
+    (lambdaTwoOperator ℚ A ℚ 1) shuffleInput)
+
+private def oneOneShuffleEquiv :
+    AlgebraicTopology.EilenbergZilber.Shuffle 1 1 ≃ Equiv.Perm (Fin 2) where
+  toFun s := s.perm
+  invFun σ := ⟨σ, by
+    constructor <;> intro i j hij <;> exact (hij.ne (Subsingleton.elim i j)).elim⟩
+  left_inv s := by cases s; rfl
+  right_inv _ := rfl
+
+private lemma one_one_signed_element :
+    Equiv.Perm.signedShuffleElement 1 1 =
+      MonoidAlgebra.single 1 (1 : ℚ) - MonoidAlgebra.single τ 1 := by
+  classical
+  have hsum :
+      (∑ s : AlgebraicTopology.EilenbergZilber.Shuffle 1 1,
+        MonoidAlgebra.single s.perm ((s.perm.sign : ℤ) : ℚ)) =
+      ∑ σ : Equiv.Perm (Fin 2), MonoidAlgebra.single σ ((σ.sign : ℤ) : ℚ) :=
+    Fintype.sum_equiv oneOneShuffleEquiv _ _ (fun _ => rfl)
+  have hs : τ.sign = (-1 : ℤˣ) :=
+    Equiv.Perm.sign_swap (by decide : (0 : Fin 2) ≠ 1)
+  have hsQ : ((τ.sign : ℤ) : ℚ) = -1 := by rw [hs]; rfl
+  rw [Equiv.Perm.signedShuffleElement, hsum, permutations_two,
+    Finset.sum_pair identity_ne_swap]
+  simp only [Equiv.Perm.sign_one, Units.val_one, Int.cast_one, hsQ,
+    MonoidAlgebra.single_neg, sub_eq_add_neg]
+
+private lemma shuffle_word : shuffleProduct = w - v := by
+  have happend : Fin.append (fun _ : Fin 1 => eL) (fun _ : Fin 1 => eR) =
+      (Fin.cons eL (fun _ : Fin 1 => eR) : Fin 2 → A) := by
+    funext i
+    fin_cases i <;> rfl
+  have hmul :
+      (TensorPower.mulEquiv (R := ℚ) (M := A) (n := 1) (m := 1)).toLinearMap
+        (PiTensorProduct.tprod ℚ (fun _ : Fin 1 => eL) ⊗ₜ[ℚ]
+          PiTensorProduct.tprod ℚ (fun _ : Fin 1 => eR)) =
+      PiTensorProduct.tprod ℚ (Fin.cons eL (fun _ : Fin 1 => eR)) := by
+    simpa only [happend] using TensorPower.tprod_mul_tprod ℚ
+      (fun _ : Fin 1 => eL) (fun _ : Fin 1 => eR)
+  have hraw : shuffleProduct = (1 : ℚ) ⊗ₜ[ℚ]
+      TensorPower.signedShuffleEnd (k := ℚ) (V := A) 1 1
+        (PiTensorProduct.tprod ℚ (Fin.cons eL (fun _ : Fin 1 => eR))) := by
+    dsimp only [shuffleProduct, shuffleInput, shuffleLeft, shuffleRight, word₁]
+    rw [coefficientShufflePairingMap_tmul]
+    change ((1 : A) • (1 : ℚ)) ⊗ₜ[ℚ]
+      TensorPower.signedShuffleProduct (k := ℚ) (V := A) 1 1
+        (PiTensorProduct.tprod ℚ (fun _ : Fin 1 => eL) ⊗ₜ[ℚ]
+          PiTensorProduct.tprod ℚ (fun _ : Fin 1 => eR)) = _
+    rw [one_smul, TensorPower.signedShuffleProduct, LinearMap.comp_apply, hmul]
+  have haction : TensorPower.coefficientRationalPermutationAction
+      (k := ℚ) (M := ℚ) (V := A) 2 (Equiv.Perm.signedShuffleElement 1 1) w =
+      (1 : ℚ) ⊗ₜ[ℚ] TensorPower.signedShuffleEnd (k := ℚ) (V := A) 1 1
+        (PiTensorProduct.tprod ℚ (Fin.cons eL (fun _ : Fin 1 => eR))) := by
+    rw [TensorPower.coefficientRationalPermutationAction_eq_map,
+      TensorPower.rationalPermutationAction_signedShuffle]
+    simp only [w, word, TensorProduct.map_tmul, LinearMap.id_apply]
+  calc
+    shuffleProduct = TensorPower.coefficientRationalPermutationAction
+        (k := ℚ) (M := ℚ) (V := A) 2 (Equiv.Perm.signedShuffleElement 1 1) w :=
+      hraw.trans haction.symm
+    _ = w - v := by
+      rw [one_one_signed_element, map_sub, rational_single, rational_single, map_one]
+      simp only [one_smul, LinearMap.sub_apply, one_apply_eq_self, swap_word]
+
+private lemma shuffle_coordinates :
+    (evaluate 0 1 shuffleProduct, evaluate 1 0 shuffleProduct) = ((1 : ℚ), (-1 : ℚ)) := by
+  simp [shuffle_word, w, v, map_sub, evaluate_word, entry, eL, eR]
+
+private lemma shuffle_nonzero : shuffleProduct ≠ 0 := by
+  intro hz
+  have h := congrArg Prod.fst shuffle_coordinates
+  rw [hz, map_zero] at h
+  norm_num at h
+
+private lemma degree_one_projector (T : Type) [AddCommGroup T] [Module ℚ T] [Module A T]
+    [SMulCommClass ℚ A T] [IsScalarTower ℚ A T] :
+    coefficientEulerianOperator ℚ A T 1 1 = LinearMap.id := by
+  have h := (coefficientEulerian_projector_laws ℚ A T 1).1
+  simpa only [Fin.sum_univ_two, Fin.val_zero, Fin.val_one,
+    coefficientEulerian_zero_weight ℚ A T 1 (by decide), zero_add] using h
+
+private lemma shuffle_left_weight :
+    coefficientEulerianOperator ℚ A (ULift.{0} A) 1 1 shuffleLeft = shuffleLeft := by
+  rw [degree_one_projector]
+  rfl
+
+private lemma shuffle_right_weight :
+    coefficientEulerianOperator ℚ A ℚ 1 1 shuffleRight = shuffleRight := by
+  rw [degree_one_projector]
+  rfl
+
+private lemma shuffle_weight_two : P 2 shuffleProduct = shuffleProduct := by
+  have h := LinearMap.congr_fun
+    (coefficientShuffle_projected_weight ℚ A ℚ 1 1 1 1) shuffleInput
+  simpa only [shuffleInput, LinearMap.comp_apply, TensorProduct.map_tmul,
+    shuffle_left_weight, shuffle_right_weight] using h
+
+private lemma shuffle_weight_one : P 1 shuffleProduct = 0 := by
+  have h := LinearMap.congr_fun
+    (coefficientShuffle_projected_cross_zero ℚ A ℚ 1 1 1 1 1 (by decide)) shuffleInput
+  simpa only [shuffleInput, LinearMap.comp_apply, TensorProduct.map_tmul,
+    shuffle_left_weight, shuffle_right_weight, LinearMap.zero_apply] using h
+
+private lemma shuffle_eigenvalue :
+    lambdaTwoOperator ℚ A ℚ 2 shuffleProduct = (4 : ℚ) • shuffleProduct := by
+  have h := LinearMap.congr_fun
+    (coefficientShuffle_projected_eigenvalue ℚ A ℚ 1 1 1 1) shuffleInput
+  have hfour : algebraMap ℚ ℚ ((2 : ℚ) ^ (1 + 1)) = (4 : ℚ) := by norm_num
+  simpa only [shuffleInput, LinearMap.comp_apply, TensorProduct.map_tmul,
+    shuffle_left_weight, shuffle_right_weight, LinearMap.smul_apply, hfour] using h
+
+private lemma shuffle_convolution_square :
+    lambdaTwoOperator ℚ A ℚ 2 shuffleProduct = pairedConvolution := by
+  simpa only [LinearMap.comp_apply] using LinearMap.congr_fun
+    (lambdaTwo_coefficientShufflePairingMap ℚ A ℚ 1 1) shuffleInput
+
+example :
+    (evaluate 0 1 shuffleProduct, evaluate 1 0 shuffleProduct) = ((1 : ℚ), (-1 : ℚ)) :=
+  shuffle_coordinates
+
+example : P 2 shuffleProduct = shuffleProduct := shuffle_weight_two
+
+example : P 1 shuffleProduct = 0 := shuffle_weight_one
+
+example :
+    (evaluate 0 1 pairedConvolution, evaluate 1 0 pairedConvolution) = ((4 : ℚ), (-4 : ℚ)) ∧
+      lambdaTwoOperator ℚ A ℚ 2 shuffleProduct = (4 : ℚ) • shuffleProduct := by
+  refine ⟨?_, shuffle_eigenvalue⟩
+  have hleft := congrArg Prod.fst shuffle_coordinates
+  have hright := congrArg Prod.snd shuffle_coordinates
+  simp only [← shuffle_convolution_square, shuffle_eigenvalue, map_smul,
+    hleft, hright, smul_eq_mul]
+  norm_num
+
+example : shuffleProduct ∈ LinearMap.range (P 2) ∧ shuffleProduct ≠ 0 := by
+  refine ⟨?_, shuffle_nonzero⟩
+  exact coefficientShuffle_mem_weight ℚ A ℚ 1 1 1 1 shuffleLeft shuffleRight
+    ⟨shuffleLeft, shuffle_left_weight⟩ ⟨shuffleRight, shuffle_right_weight⟩
+
+end ShuffleWeights
 
 end EulerianProjectiveCoefficientTests
