@@ -15,3 +15,7 @@ The statements below develop cyclic cohomology.
 - [The cohomological SBI sequence](connes-sbi-sequence.md)
 - [The even cyclic K₀ pairing](even-cyclic-k0-pairing.md)
 - [The odd cyclic K₁ pairing](odd-cyclic-k1-pairing.md)
+
+## Further results
+
+- [External complex algebra unitization](external-complex-algebra-unitization.md)

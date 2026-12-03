@@ -74,3 +74,12 @@ Let $A$ be a self-adjoint operator, possibly unbounded, with domain $D(A)$ on a 
 - John B. Conway, *A Course in Functional Analysis*, second edition; see the [arbitrary-Hilbert spectral evidence](../../../../sources/conway-arbitrary-hilbert-spectral-evidence.md).
 
 - [Unbounded spectral theory](unbounded-spectral-theory/README.md)
+
+## Further results
+
+- [The positive Hilbert-space trace](canonical-hilbert-trace.md)
+- [Singular values of compact operators](compact-operator-singular-values.md)
+- [Schatten ideals and their norm conventions](schatten-operator-ideals.md)
+- [The Hilbert trace is faithful normal semifinite](hilbert-trace-normal-semifinite.md)
+- [Schatten ideals as tracial Lp spaces](schatten-tracial-lp-comparison.md)
+- [Hölder multiplication for Schatten operators](schatten-holder-inequality.md)
