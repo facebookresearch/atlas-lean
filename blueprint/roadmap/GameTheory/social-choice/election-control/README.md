@@ -1,0 +1,16 @@
+# Election control
+
+- [Election Rule](election-rule.md)
+- [Winners On](winners-on.md)
+- [Constructive Control By Adding Candidates](constructive-control-by-adding-candidate.md)
+- [Destructive Control By Adding Candidates](destructive-control-by-adding-candidates.md)
+- [Constructive Control By Deleting Candidates](constructive-control-by-deleting-candida.md)
+- [Destructive Control By Deleting Candidates](destructive-control-by-deleting-candidat.md)
+- [Constructive Control By Adding Voters](constructive-control-by-adding-voters.md)
+- [Destructive Control By Adding Voters](destructive-control-by-adding-voters.md)
+- [Constructive Control By Deleting Voters](constructive-control-by-deleting-voters.md)
+- [Destructive Control By Deleting Voters](destructive-control-by-deleting-voters.md)
+- [Plurality Rule](plurality-rule.md)
+- [Condorcet Rule](condorcet-rule.md)
+- [Mem winners On iff](mem-winners-on-iff.md)
+- [Condorcet no constructive candidate addition flip](condorcet-no-constructive-candidate-addi.md)
