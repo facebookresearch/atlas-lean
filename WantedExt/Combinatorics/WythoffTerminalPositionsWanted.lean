@@ -263,24 +263,6 @@ public theorem_wanted wythoffTerminal_three_morphic (n : ℕ) :
       ∀ w : ℕ → Fin 22, IsOmegaLimit f₃ 0 w →
         g₃ (w (wythoffMexA 3 n - 4)) = true ∧ g₃ (w (wythoffMexB 3 n - 4)) = false
 
-/-- **Larsson's P-positions of Blocking Wythoff Nim with two blocked options.** Let $R_3$
-consist of $(0, 0)$ and, for every $n \ge 0$, the positions $(n, 2n + 1)$, $(2n + 1, n)$,
-$(n, 2n + 2)$ and $(2n + 2, n)$. A Wythoff move from a position of two piles removes a positive
-number of tokens from one pile, or the same positive number from both. Then every position in
-$R_3$ has at most two Wythoff moves to positions in $R_3$, and every position outside $R_3$ has
-at least three Wythoff moves to positions in $R_3$.
-
-Hence $R_3$ is the set of P-positions of $W^3$, Wythoff's game in which the previous player may
-forbid two options.
-
-Source: Antoine Renard and Michel Rigo, *Variants of Wythoff Game With Terminal Positions
-or Blocking Maneuvers*, Journal of Integer Sequences 29 (2026), Article 26.1.6,
-Theorem 28 (`jis-2026-26.1.6-thm-28`). -/
-public theorem_wanted blockingWythoff_three_pPositions :
-    (∀ x ∈ larssonSetThree,
-        {y | wythoffTerminalMove 0 x y ∧ y ∈ larssonSetThree}.ncard ≤ 2) ∧
-      ∀ x ∉ larssonSetThree, 3 ≤ {y | wythoffTerminalMove 0 x y ∧ y ∈ larssonSetThree}.ncard
-
 /-- **No redundant move in $K^\ell$ for $1 \le \ell \le 4$.** Let $1 \le \ell \le 4$. Let $a_n$ be
 the least natural number $m > \ell$ with $m \ne a_i$ and $m \ne b_i$ for all $i < n$, where
 $b_i = a_i + i + \ell + 1$, and let $P$ be the set of positions $(x, y)$ with $x + y \le \ell$
