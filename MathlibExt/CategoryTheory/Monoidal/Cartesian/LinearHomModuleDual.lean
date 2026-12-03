@@ -90,6 +90,8 @@ lemma evaluationPoints_dualModule_smul {T : C} (c : T ⟶ R) (φ : T ⟶ (dualMo
 
 end FixedModule
 
+section Functor
+
 variable [MonoidalClosed C] [HasEqualizers C] (R : C) [CommRingObj R]
 
 /-- For a commutative internal ring `R` in a braided Cartesian closed category with equalizers,
@@ -120,10 +122,7 @@ instance dualModuleFunctor_additive : (dualModuleFunctor R).Additive :=
 forgetting module-valued dualization gives the ambient `dualFunctor R`. Both directions of every
 component have identity carrier, and naturality is the original precomposition equation. -/
 def dualModuleFunctorForgetIso : dualModuleFunctor R ⋙ forget R ≅ dualFunctor R :=
-  NatIso.ofComponents (fun M ↦ Iso.refl (dual R M.unop)) (by
-    intro M N f
-    change precomp f.unop (regular R) ≫ 𝟙 _ = 𝟙 _ ≫ precomp f.unop (regular R)
-    simp)
+  linearHomModuleFunctorFlipObjForgetIso (regular R)
 
 /-- For a commutative internal ring `R` in a braided Cartesian closed category with equalizers, the
 forward component of the forgetful comparison for module-valued duals is `𝟙 (dual R M.unop)`. -/
@@ -137,27 +136,43 @@ inverse component of the forgetful comparison for module-valued duals is `𝟙 (
 lemma dualModuleFunctorForgetIso_inv_app (M : (ModuleObjCat R)ᵒᵖ) :
     (dualModuleFunctorForgetIso R).inv.app M = 𝟙 (dual R M.unop) := rfl
 
-variable {R}
+end Functor
 
-/-- For a commutative internal ring `R` in a braided Cartesian closed category with equalizers, an
-isomorphism `e : M ≅ N` gives `dualModule R N ≅ dualModule R M` with forward carrier
-`precomp e.hom (regular R)` and inverse carrier `precomp e.inv (regular R)`. -/
-def dualModuleIso {M N : ModuleObjCat R} (e : M ≅ N) : dualModule R N ≅ dualModule R M :=
-  (dualModuleFunctor R).mapIso e.op
+variable {R : C} [CommRingObj R]
 
-/-- For a commutative internal ring `R` in a braided Cartesian closed category with equalizers,
-forgetting the module-valued dual isomorphism of `e` gives the ambient `dualIso e`. -/
-lemma forget_mapIso_dualModuleIso {M N : ModuleObjCat R} (e : M ≅ N) :
+section FixedDualMaps
+
+variable {M N : ModuleObjCat R}
+  [Closed M.X] [Closed (M.X ⊗ M.X)] [Closed (R ⊗ M.X)]
+  [Closed N.X] [Closed (N.X ⊗ N.X)] [Closed (R ⊗ N.X)]
+  [HasEqualizer (lawLhs M (regular R)) (lawRhs M (regular R))]
+  [HasEqualizer (lawLhs N (regular R)) (lawRhs N (regular R))]
+
+/-- For a commutative internal ring `R` in a braided Cartesian category, suppose `M.X`,
+`M.X ⊗ M.X`, `R ⊗ M.X`, `N.X`, `N.X ⊗ N.X`, `R ⊗ N.X` are closed and the defining dual equalizers
+for `M,N` exist. An isomorphism `e : M ≅ N` gives `dualModule R N ≅ dualModule R M` with forward
+carrier `precomp e.hom (regular R)` and inverse carrier `precomp e.inv (regular R)`. -/
+def dualModuleIso (e : M ≅ N) : dualModule R N ≅ dualModule R M :=
+  isoOfCarrier (M := dualModule R N) (N := dualModule R M) (dualIso e)
+    (linear := (linearHomModulePrecomp e.hom (regular R)).isModuleObjHom)
+
+/-- For a commutative internal ring `R` in a braided Cartesian category, suppose `M.X`,
+`M.X ⊗ M.X`, `R ⊗ M.X`, `N.X`, `N.X ⊗ N.X`, `R ⊗ N.X` are closed and the defining dual equalizers
+for `M,N` exist. Forgetting the fixed module-valued dual isomorphism of `e` gives `dualIso e`. -/
+lemma forget_mapIso_dualModuleIso (e : M ≅ N) :
     (forget R).mapIso (dualModuleIso e) = dualIso e := rfl
 
-/-- For a commutative internal ring `R` in a braided Cartesian closed category with equalizers,
-for `f : M ⟶ N`, `v : A ⟶ M.X` and `d : A ⟶ dual R N`, the dual map satisfies
-`evaluationPoints M (regular R) v (d ≫ ((dualModuleFunctor R).map f.op).hom)` equal to
-`evaluationPoints N (regular R) (v ≫ f.hom) d`. -/
-lemma evaluationPoints_dualModuleFunctor_map {M N : ModuleObjCat R} (f : M ⟶ N) {A : C}
+/-- For a commutative internal ring `R` in a braided Cartesian category, suppose `M.X`,
+`M.X ⊗ M.X`, `R ⊗ M.X`, `N.X`, `N.X ⊗ N.X`, `R ⊗ N.X` are closed and the defining dual equalizers
+for `M,N` exist. For `f : M ⟶ N`, `v : A ⟶ M.X`, `d : A ⟶ dual R N`, evaluation of the fixed
+module-valued dual map at `v,d` is evaluation at `v ≫ f.hom,d`. Under the global functor hypotheses,
+this is the value equation for `(dualModuleFunctor R).map f.op`. -/
+lemma evaluationPoints_dualModuleFunctor_map (f : M ⟶ N) {A : C}
     (v : A ⟶ M.X) (d : A ⟶ dual R N) :
-    evaluationPoints M (regular R) v (d ≫ ((dualModuleFunctor R).map f.op).hom) =
+    evaluationPoints M (regular R) v (d ≫ (linearHomModulePrecomp f (regular R)).hom) =
       evaluationPoints N (regular R) (v ≫ f.hom) d :=
   evaluationPoints_precomp f (regular R) v d
+
+end FixedDualMaps
 
 end CategoryTheory.ModuleObjCat
