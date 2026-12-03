@@ -37,9 +37,10 @@ to help:
   (to bring in from Tau Ceti).
 - **Improve the tools and the agent skills.** Pull requests to `scripts/`, the
   workflows, [`AGENTS.md`](AGENTS.md) and the skills in `.agents/skills/`
-  follow the steps below. A maintainer approves a change to `.github/`,
-  `REVIEWING.md`, `AGENTS.md`, `.agents/` or `.claude/` before it is queued:
-  these files steer CI, the automated reviews and the agents that work here.
+  follow the steps below. A code owner (`.github/CODEOWNERS`) approves a
+  change to `.github/`, the scripts the required checks run, `CONTRIBUTING.md`,
+  `REVIEWING.md`, `AGENTS.md`, `.agents/` or `.claude/`: these files steer CI,
+  the automated reviews and the agents that work here.
   Agent-facing skills for work specific to ATLAS go in `.agents/skills/`.
   Human-facing skills, which people install with AutoformBot and call by name,
   such as `/autoform:setup`, go in
@@ -486,17 +487,18 @@ whose links `check the graph` checks and whose markers and entries
 `graph sync` reports, and a graph-sync batch, which
 `scripts/graph_batch.py verify` shows to be exactly what the tools write for
 what `main` merged ([Graph-sync batches](docs/BLUEPRINT.md#graph-sync-batches)).
-Neither needs an issue, or a code owner's approval unless GitHub requires one;
-Codex still reviews them, and a batch's reviewer runs `verify` on its exact
-head from an up-to-date checkout of `main`, never from the batch's own branch.
+Neither needs an issue, but both need a code owner's approval, as every change
+to a code-owned path does; Codex still reviews them, and a batch's reviewer
+runs `verify` on its exact head from an up-to-date checkout of `main`, never
+from the batch's own branch.
 Unlinking a page's own declaration with no successor is not one of them.
 When a graph PR's only wiki changes are what `scripts/sync_wiki.py
 declarations` writes for its own declarations, as the `graph sync` check
-reports, it needs no issue for them, and they need no code owner's approval
-unless GitHub requires one; Codex still reviews them. Any other code-owned file
-the pull request changes, the sync's own code included, still needs a code
-owner's approval. Any other wiki change, a new place in `scripts/taxonomy.json`
-included, makes it a graph PR in full.
+reports, it needs no issue for them, but they need a code owner's approval, as
+every change to a code-owned path does; Codex still reviews them. Any other
+code-owned file the pull request changes, the sync's own code included, still
+needs a code owner's approval. Any other wiki change, a new place in
+`scripts/taxonomy.json` included, makes it a graph PR in full.
 
 - **Keep it under 3,000 changed files and name its issue** (`Closes #…` or
   `Part of #…`); a pull request whose only wiki changes are the sync's, as
@@ -505,8 +507,8 @@ included, makes it a graph PR in full.
   not also review proofs.
 - **Leave what the tools own alone** ([What the tools
   own](docs/BLUEPRINT.md#what-the-tools-own)).
-- **A code owner approves it** (`.github/CODEOWNERS`), except the wiki files
-  the sync writes, as above, **and Codex reviews it:**
+- **A code owner approves it** (`.github/CODEOWNERS`) after its last push (a
+  new push dismisses earlier approvals), **and Codex reviews it:**
   a maintainer comments `@codex` in the PR conversation to request it
   (automatic reviews are disabled while the review budget is out); on a fork
   PR outside `codex.yml`'s trusted list the review stays advisory. While
