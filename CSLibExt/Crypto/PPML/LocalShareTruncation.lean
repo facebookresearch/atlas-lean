@@ -40,9 +40,10 @@ theorem as written, and `truncTarget_eq_tdiv_valMinAbs` assumes $\ell \ge \ell_x
 
 ## Main statement
 
-* `local_share_truncation`: the reconstruction is the truncation of $x$ up to $\pm 1$ whenever
-  $2^{\ell_x} \le r < 2^\ell - 2^{\ell_x}$, so with probability at least
-  $1 - 2^{\ell_x + 1 - \ell}$ over the additive sharing of $x$.
+* `local_share_truncation`: for $\ell > \ell_x + 1$, $\ell_D \le \ell_x$ and $x$ in
+  $[0, 2^{\ell_x}] \cup [2^\ell - 2^{\ell_x}, 2^\ell)$, the reconstruction is the truncation of
+  $x$ up to $\pm 1$ whenever $2^{\ell_x} \le r < 2^\ell - 2^{\ell_x}$, so with probability at
+  least $1 - 2^{\ell_x + 1 - \ell}$ over the additive sharing of $x$.
 
 ## References
 
@@ -94,7 +95,7 @@ def truncTarget (ℓ ℓx ℓD : ℕ) (x : ZMod (2 ^ ℓ)) : ZMod (2 ^ ℓ) :=
 
 variable {ℓ ℓx ℓD : ℕ}
 
--- The residue of `2 ^ ℓ - n` is `-n`.
+-- When `n ≤ 2 ^ ℓ`, the residue of the natural difference `2 ^ ℓ - n` is `-n`.
 private theorem natCast_two_pow_sub {n : ℕ} (hn : n ≤ 2 ^ ℓ) :
     ((2 ^ ℓ - n : ℕ) : ZMod (2 ^ ℓ)) = -(n : ZMod (2 ^ ℓ)) := by
   rw [Nat.cast_sub hn, ZMod.natCast_self, zero_sub]
@@ -209,8 +210,9 @@ private theorem two_pow_le_card_filter_add_two_pow (ℓ ℓx : ℕ) :
           omega
   omega
 
--- The probabilistic claim for a uniform residue `r`: the reconstruction is the target up to
--- `e ∈ {-1, 0, 1}` with probability at least `1 - 2 ^ (ℓx + 1) / 2 ^ ℓ`.
+-- The probabilistic claim for a uniform residue `r`: for `x` in
+-- `[0, 2 ^ ℓx] ∪ [2 ^ ℓ - 2 ^ ℓx, 2 ^ ℓ)`, the reconstruction is the target up to `e ∈ {-1, 0, 1}`
+-- with probability at least `1 - 2 ^ (ℓx + 1) / 2 ^ ℓ`.
 theorem one_sub_le_toReal_toOuterMeasure {x : ZMod (2 ^ ℓ)}
     (hx : x.val ≤ 2 ^ ℓx ∨ 2 ^ ℓ - 2 ^ ℓx ≤ x.val) :
     1 - (2 : ℝ) ^ (ℓx + 1) / 2 ^ ℓ ≤
