@@ -16,7 +16,7 @@ public import MathlibExt.NumberTheory.ModularForms.HeckeTpNebentypusCuspForms
 
 * `MetaMathlibExt.EisensteinBasis.cuspForm_or_eisenstein`: under `EisensteinBasis k N ε`, an
   eigenform of type `(k, ε)` of the `T_p`, `p ∤ N`, is a cusp form or has the eigenvalues
-  `ψ(p) + φ(p) p^{k-1}` of an Eisenstein series.
+  `ψ(p) + φ(p) p^{k-1}` for characters `ψ`, `φ` with `ψ φ = ε`.
 -/
 
 @[expose] public section
@@ -52,7 +52,8 @@ theorem heckeOp_trunc {k p : ℕ} (hp : p.Prime) (c : ℕ → ℂ) {n : ℕ} (hn
     simp [hd, this]
   · simp [hd]
 
--- A solution of the Hecke recurrence at `p`, truncated, is an eigenvector of `heckeOp p`.
+-- A solution of the Hecke recurrence at `p`, truncated, satisfies the eigen-equation of
+-- `heckeOp p`; it is an eigenvector when it is nonzero.
 theorem heckeOp_trunc_eq_smul {k p : ℕ} (hp : p.Prime) {c : ℕ → ℂ} {a : ℂ}
     (hc : ∀ n, n ≠ 0 → c (p * n) + ε (p : ZMod N) * (p : ℂ) ^ (k - 1) *
       (if p ∣ n then c (n / p) else 0) = a * c n) :
@@ -79,18 +80,19 @@ theorem qCoeff_sub_smul [NeZero N] {k : ℤ} {F G : Type*} [FunLike F ℍ ℂ] [
   rfl
 
 /-- **Eigenforms are cuspidal or Eisenstein.** Let `N ≥ 1`, `k ≥ 1`, `ε` a Dirichlet character mod
-`N`, and assume the decomposition of the forms of type `(k, ε)` into cusp forms and Eisenstein
-series (`EisensteinBasis k N ε`). Let `f` be a form of type `(k, ε)` on `Γ₀(N)` that is an
-eigenvector of the Hecke operators `T_p`, `p ∤ N`, with eigenvalues `a_p`. Then `f` is a cusp form,
-or there are Dirichlet characters `ψ`, `φ` with `ψ φ = ε` mod `N` such that
+`N`, and assume the decomposition of the forms of type `(k, ε)` into cusp forms and coefficient
+sequences of Eisenstein type (`EisensteinBasis k N ε`). Let `f` be a form of type `(k, ε)` on
+`Γ₀(N)` that is an eigenvector of the Hecke operators `T_p`, `p ∤ N`, with eigenvalues `a_p`. Then
+`f` is a cusp form, or there are Dirichlet characters `ψ`, `φ` with `ψ φ = ε` mod `N` such that
 `a_p = ψ(p) + φ(p) p^{k-1}` for every prime `p ∤ N`.
 
-The cuspidal and Eisenstein parts of `f` are eigenvectors with the eigenvalues `a_p`, the cusp forms
-of type `(k, ε)` being stable under the `T_p` (`CuspForm.hasNebentypus_heckeT_and_qCoeff`) and the
-decomposition direct; if the Eisenstein part vanishes, `f` is
-its cuspidal part. Otherwise the Eisenstein part, a nonzero combination of eigenvectors with
-eigenvalues `ψ(p) + φ(p) p^{k-1}` (`EisensteinHecke.isHeckeRec_eisCoeff`), has the eigenvalues of
-one of them (`JointEigenvectors.exists_eq_of_sum`).
+The cuspidal and Eisenstein parts of `f` both satisfy the eigen-equations with the eigenvalues
+`a_p`, the cusp forms of type `(k, ε)` being stable under the `T_p`
+(`CuspForm.hasNebentypus_heckeT_and_qCoeff`) and the decomposition direct; so each nonzero part is
+an eigenvector. If the Eisenstein part vanishes, `f` is its cuspidal part. Otherwise the Eisenstein
+part, a nonzero combination of sequences satisfying the eigen-equations with eigenvalues
+`ψ(p) + φ(p) p^{k-1}` (`EisensteinHecke.isHeckeRec_eisCoeff`), has the eigenvalues of one of them
+(`JointEigenvectors.exists_eq_of_sum`).
 
 Source: P. Deligne and J.-P. Serre, *Formes modulaires de poids 1*, Ann. Sci. École Norm. Sup. (4)
 7 (1974), 507–530, §1.9, p. 510, and Remarque 6.2, p. 521; W. Stein, *Modular Forms, a
@@ -130,7 +132,7 @@ theorem cuspForm_or_eisenstein [NeZero N] {k : ℕ} (hk : 1 ≤ k) (hB : Eisenst
     fun p => heckeOp_trunc_eq_smul p.2.1 fun n _ => ha p p.2.1 p.2.2 n
   have hTw : ∀ p : P, T p w = ∑ i, y i • ((D i).eigenvalue k p • d i) := fun p => by
     simp only [w, map_sum, map_smul, hd _ (Finset.mem_univ _)]
-  -- the cuspidal part is an eigenvector
+  -- the cuspidal part satisfies the eigen-equations
   have hg : ∀ p : P, T p (trunc (qCoeff g)) = a p • trunc (qCoeff g) := by
     intro p
     obtain ⟨g', hg'ε, hg'⟩ := hstab g hgε p p.2.1 p.2.2
