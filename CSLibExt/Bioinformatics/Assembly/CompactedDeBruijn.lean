@@ -337,6 +337,35 @@ theorem mem_unitigs {p : List (List α)} : p ∈ unitigs K ↔ IsUnitig K p := b
 
 theorem IsUnitig.nonBranching {p : List (List α)} (h : IsUnitig K p) : IsNonBranching K p := h.1
 
+theorem IsNonBranching.infix {p q : List (List α)} (hq : IsNonBranching K q) (h : p <:+: q)
+    (hp : p ≠ []) : IsNonBranching K p :=
+  ⟨hp, fun _ hv => hq.mem (h.subset hv), hq.nodup.sublist h.sublist, hq.2.2.2.infix h⟩
+
+-- The unitigs are the maximal non-branching paths for the infix order.
+theorem isUnitig_iff_maximal {p : List (List α)} :
+    IsUnitig K p ↔ IsNonBranching K p ∧ ∀ q, IsNonBranching K q → p <:+: q → q = p := by
+  constructor
+  · intro hp
+    refine ⟨hp.1, fun q hq hpq => ?_⟩
+    obtain ⟨s, t, rfl⟩ := hpq
+    have hs : s = [] := by
+      by_contra hs
+      obtain ⟨s', u, rfl⟩ := (List.eq_nil_or_concat s).resolve_left hs
+      apply (hp.2 u (hq.mem (by simp))).1
+      exact hq.infix ⟨s', t, by simp⟩ (List.cons_ne_nil _ _)
+    have ht : t = [] := by
+      by_contra ht
+      obtain ⟨u, t', rfl⟩ := List.exists_cons_of_ne_nil ht
+      apply (hp.2 u (hq.mem (by simp))).2
+      exact hq.infix ⟨s, t', by simp⟩ (by simp)
+    simp [hs, ht]
+  · rintro ⟨hp, hmax⟩
+    refine ⟨hp, fun u _ => ⟨fun h => ?_, fun h => ?_⟩⟩
+    · have := congrArg List.length (hmax _ h (List.suffix_cons u p).isInfix)
+      simp at this
+    · have := congrArg List.length (hmax _ h (List.prefix_append p [u]).isInfix)
+      simp at this
+
 -- Two unitigs with the same first `k`-mer are equal.
 theorem IsUnitig.eq_of_head {p q : List (List α)} (hp : IsUnitig K p) (hq : IsUnitig K q)
     (hp0 : 0 < p.length) (hq0 : 0 < q.length) (h : p[0] = q[0]) : p = q := by
@@ -1146,8 +1175,9 @@ Let `K` be a finite set of words of length `k` (`1 ≤ k`) over a linearly order
 Bruijn graph `deBruijnAdj K`, unitigs `IsUnitig K` and compacted graph `compactedVertices K`,
 `compactedAdj K`.
 
-* A unitig `p` of `ℓ` `k`-mers spells a string `spell p` of `k + ℓ - 1` letters whose `k`-mers
-  (`kmers k`) are `p`.
+* The unitigs are the maximal non-branching paths: the non-branching paths that are an infix of no
+  other non-branching path. A unitig `p` of `ℓ` `k`-mers spells a string `spell p` of `k + ℓ - 1`
+  letters whose `k`-mers (`kmers k`) are `p`.
 * The unitigs partition `K`: every element of `K` lies on exactly one vertex of the compacted
   graph; every unitig is a rotation of a vertex of the compacted graph, and differs from it only if
   it is circular (its last `k`-mer is joined to its first by an edge, with out-degree `1` and
@@ -1173,6 +1203,7 @@ of a set of `k`-mers, unitigs and maximal unitigs) and Section 5, Lemma 2 (the m
 partition `K`, there for inputs without circular unitigs). -/
 theorem compactedDeBruijn_properties [LinearOrder α] (k : ℕ) (hk : 1 ≤ k) (K : Finset (List α))
     (hK : ∀ w ∈ K, w.length = k) :
+    (∀ p, IsUnitig K p ↔ IsNonBranching K p ∧ ∀ q, IsNonBranching K q → p <:+: q → q = p) ∧
     (∀ p, IsUnitig K p → (spell p).length = k + p.length - 1 ∧ kmers k (spell p) = p) ∧
     (∀ v ∈ K, ∃! P, P ∈ compactedVertices K ∧ v ∈ P) ∧
     (∀ p, IsUnitig K p → ∃ P ∈ compactedVertices K, p ~r P ∧ (p ≠ P → IsCircular K p)) ∧
@@ -1189,7 +1220,8 @@ theorem compactedDeBruijn_properties [LinearOrder α] (k : ℕ) (hk : 1 ≤ k) (
     {s | ∃ W, IsWalk K W ∧ spell W = s} = {s | k ≤ s.length ∧ ∀ w ∈ kmers k s, w ∈ K} ∧
     (∀ W, IsWalk K W → kmers k (spell W) = W ∧ W.zip W.tail = deBruijnEdges (k + 1) (spell W)) ∧
     (compactedVertices K).card ≤ K.card := by
-  refine ⟨fun p hp => ?_, fun v hv => ?_, fun p hp => exists_compactedVertex_isRotated hp,
+  refine ⟨fun p => isUnitig_iff_maximal, fun p hp => ?_, fun v hv => ?_,
+    fun p hp => exists_compactedVertex_isRotated hp,
     fun p q hp hq v hvp hvq => ?_, fun p hp hc v hv => hp.degrees_of_isCircular hc hv,
     fun c hne hnd hdeg hch => isUnitig_of_cycle hne hnd hdeg hch,
     fun Ps a b h => h.isWalk, exists_offsetWalk,
