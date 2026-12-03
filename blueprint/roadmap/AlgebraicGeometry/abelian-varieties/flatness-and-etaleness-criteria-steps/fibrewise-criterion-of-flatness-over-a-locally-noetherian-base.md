@@ -12,7 +12,7 @@ Conversely, on affine opens $\operatorname{Spec} B \to \operatorname{Spec} A \to
 $\kappa(\mathfrak p) \otimes_R A \to \kappa(\mathfrak p) \otimes_R B$ are flat. At a prime
 $\mathfrak q$ of $B$ over $\mathfrak p$, localizing these maps gives the closed fibres of the local
 rings $R_{\mathfrak p} \to A_{\mathfrak q \cap A} \to B_{\mathfrak q}$, so the
-[Noetherian case](fibrewise-criterion-of-flatness-noetherian-case.md) makes $B_{\mathfrak q}$ flat
+[Noetherian case](../../../RingTheory/modules/flat-modules-and-exact-tensor-products/flat-and-flat-of-flat-of-flat-quotient-m.md) makes $B_{\mathfrak q}$ flat
 over $A_{\mathfrak q \cap A}$.
 
 ## Depends on
@@ -21,7 +21,7 @@ over $A_{\mathfrak q \cap A}$.
 
 ## Proof depends on
 
-- [Fibrewise criterion of flatness for Noetherian local rings](fibrewise-criterion-of-flatness-noetherian-case.md)
+- [Fibrewise criterion of flatness, Noetherian case](../../../RingTheory/modules/flat-modules-and-exact-tensor-products/flat-and-flat-of-flat-of-flat-quotient-m.md)
 
 ## Sources
 
