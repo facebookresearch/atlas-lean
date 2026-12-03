@@ -8,16 +8,13 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import Mathlib.Algebra.BigOperators.Group.Finset.Defs
+public import Mathlib.Algebra.Order.Floor.Ring
 public import Mathlib.Algebra.Ring.Int.Defs
 public import Mathlib.Algebra.Ring.Parity
-public import Mathlib.Data.Nat.Choose.Basic
 public import Mathlib.Combinatorics.Enumerative.Partition.Basic
-public import Mathlib.Algebra.Order.Floor.Ring
+public import Mathlib.Data.Nat.Choose.Basic
 public import Mathlib.Data.Rat.Floor
 public import Mathlib.NumberTheory.Divisors
-import Mathlib.Data.ZMod.Basic
-import Mathlib.Tactic.FieldSimp
-import MathlibExt.Combinatorics.Enumerative.Partition.Counting
 import Mathlib.Algebra.BigOperators.Group.Finset.Basic
 import Mathlib.Algebra.BigOperators.NatAntidiagonal
 import Mathlib.Algebra.Group.Nat.Even
@@ -29,18 +26,30 @@ import Mathlib.Data.Nat.Choose.Vandermonde
 import Mathlib.Data.Nat.Factorization.Basic
 import Mathlib.Data.Nat.GCD.Basic
 import Mathlib.Data.Nat.Prime.Basic
+import Mathlib.Data.ZMod.Basic
+import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.NormNum
 import Mathlib.Tactic.Positivity
 import Mathlib.Tactic.Ring
+import MathlibExt.Combinatorics.Enumerative.Partition.Counting
 
 /-!
-# Odd values of Bala's binomial sum are `1` modulo `4`
+# Bala's binomial sum modulo 4 and the Bala–Somos parity conjectures
 
 For a natural number `n`, let `a(n) = ∑ k ∈ Finset.range (n + 1), C(2n+1,n+k+1)·(-2)^k`.
 If `a(n)` is odd, then `a(n) ≡ 1 mod 4`
 (`MetaMathlibExt.bala_binomial_sum_odd_imp_mod_four`).
 
+For positive integers $m,n$, `MetaMathlibExt.bala_somos_partition_parity` proves the four
+Bala–Somos assertions. Let $p(n)$ count the partitions of $n$, and let $b_m(N)$ be the sum of
+$k^{2m+1}p(k)p(N-k)$ over $1 \le k \le N$. Then $n$ divides $b_m(n)$ if $n$ is odd, and $n$
+always divides $b_m(2n)$. The quotient $b_m(2n)/n$ and the signed odd-divisor convolution
+(OEIS A305123) are each odd exactly when $n$ and $p(n)$ are both odd. The fractional part of
+$b_1(n)/n$ is $1/2$ exactly when $n$ is even and $n/2$ and $p(n/2)$ are both odd.
+
 ## Proof outline
+
+### Binomial sum modulo 4
 
 Modulo `4`, only the terms `k = 0, 1` of the sum survive, so `a(n) ≡ C₀ - 2·C₁` where
 `C₀ = C(2n+1,n+1)` and `C₁ = C(2n+1,n+2)`. If `a(n)` is odd then `C₀` is odd, and one step
@@ -50,11 +59,7 @@ term is `1`, whose middle term is `2` modulo `4`, and whose remaining terms are 
 of `4`, giving `C₀ ≡ 3 mod 4`; since `n` is then odd, `C₁` is odd as well, so
 `a(n) ≡ 3 - 2 = 1 mod 4`.
 
-For integers $m,n \ge 1$, the Bala–Somos parity conjectures concern partition-count
-convolutions: the odd-power convolution is divisible by the odd modulus, and at even
-moduli its half-modulus quotient has the parity of the midpoint contribution. The
-signed odd-divisor convolution has the parity of $n p(n)$, where $p(n)$ counts integer
-partitions. The fractional-part assertion for $m=1$ follows from these divisibility facts.
+### Partition-count parities
 
 The proof of Theorem 8(a), (b) and (d) uses Fried's pairing argument, correcting the
 upper limit in (b) to $n-1$ for pairs at modulus $2n$. For (c), it uses the finite
