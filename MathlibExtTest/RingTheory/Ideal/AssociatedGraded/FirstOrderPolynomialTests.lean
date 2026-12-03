@@ -368,8 +368,7 @@ example : Function.Surjective P.polynomialAlgHom := P.polynomialAlgHom_surjectiv
 
 private lemma ideal_finitelyGenerated : I.FG := by
   refine ⟨{X}, ?_⟩
-  change Ideal.span ({X} : Set R) = I
-  rfl
+  simpa only [Finset.coe_singleton] using (rfl : Ideal.span ({X} : Set R) = I)
 
 /-- Noetherian coefficients suffice for the actual polynomial-ideal graded presentation. -/
 example : IsNoetherianRing I.adicAssociatedGraded := P.isNoetherianRing
