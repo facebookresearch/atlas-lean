@@ -4,3 +4,5 @@ Cell states modelled as a drift-diffusion process driven by the gradient of a po
 
 - [Potential-driven diffusion fitted to single-cell time series by a Wasserstein loss](potential-driven-diffusion-fitted-by-a-wasserstein-loss.md)
 - [Proliferation-weighted optimal transport loss](proliferation-weighted-optimal-transport-loss.md)
+- [Monostability and bistability of two-gene switches](monostability-and-bistability-of-two-gene-switches/README.md)
+- [Quasi-potential landscapes](quasi-potential-landscapes/README.md)
