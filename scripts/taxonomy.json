@@ -2056,6 +2056,7 @@
   "WantedExt/Geometry/SegmentVisibilityShared": {"to": "Geometry/discrete-geometry", "title": "Visibility among disjoint segments"},
   "WantedExt/Geometry/SpherePackingEightTwentyFourAIMGeometryProblem280Wanted": {"to": "Geometry/packings-and-coverings", "title": "Sphere packing in dimensions 8 and 24"},
   "WantedExt/Geometry/SphericalCapDiscrepancyErdosProblem988Wanted": {"to": "Geometry/discrete-geometry", "title": "Spherical cap discrepancy"},
+  "WantedExt/Geometry/SphericalCodeMaximumAndRateWanted": {"to": "Geometry/packings-and-coverings", "title": "Spherical code rate bounds"},
   "WantedExt/Geometry/SquarePackingSideSumErdosProblem106Wanted": {"to": "Geometry/packings-and-coverings", "title": "Sum of side lengths of squares packed in a square"},
   "WantedExt/Geometry/StaircaseDistanceMultiplicitiesErdosProblem958Wanted": {"to": "Geometry/discrete-geometry", "title": "Distance multiplicities of staircase point sets"},
   "WantedExt/Geometry/SteinerPolynomialRootBoundsOWR1394Problem001Wanted": {"to": "Geometry/convex-geometry", "title": "Brunn–Minkowski and Prékopa–Leindler inequalities"},
