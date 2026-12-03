@@ -31,7 +31,11 @@ variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [CompleteS
 only if its gradient is monotone: each difference of gradients has nonnegative inner product
 with the corresponding displacement.
 
-Source: S. Boyd and L. Vandenberghe, *Convex Optimization* (2004), Exercise 3.11 (Euclidean case).
+For the converse, the mean value theorem on the segment from `x` to `y` and monotonicity of the
+gradient give the supporting inequality at `x`. The first-order criterion then gives convexity.
+
+Source: S. Boyd and L. Vandenberghe, *Convex Optimization* (2004), Exercise 3.11 (the forward
+implication in Euclidean space); §3.1.3, equation (3.2) (the first-order criterion).
 -/
 theorem convexOn_iff_monotone_gradient {s : Set E} {f : E → ℝ} (ho : IsOpen s)
     (hs : Convex ℝ s) (hf : DifferentiableOn ℝ f s) :
