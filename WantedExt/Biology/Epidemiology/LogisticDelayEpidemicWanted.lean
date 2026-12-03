@@ -23,9 +23,9 @@ The statement below collects the results of N. Sauer, *Epidemics: towards unders
 undulation and decay*, Afrika Matematika 36 (2025), 100, doi:10.1007/s13370-025-01318-5: Section
 3, Theorems 4.1, 4.2, 6.4 and 9.1 (with Lemma 6.1 and Propositions 6.2 and 6.3) and Corollary 8.3
 of the journal version, which are Section 3, Theorems 4.1, 4.2, 6.1 and 9.1 (with Lemma 6.1 and
-Propositions 6.1 and 6.2) and Corollary 8.1 of arXiv:2206.03133; equation numbers are the same in
-both. From Section 6 on, the source makes the standing assumption (6.5) `B = ρ b e^b > 1`;
-Corollary 8.3 (arXiv 8.1) and Theorem 9.1 are stated under it.
+Propositions 6.1 and 6.2) and Corollary 8.1 of arXiv:2206.03133; the equation numbers cited here
+are the same in both. From Section 6 on, the source makes the standing assumption (6.5)
+`B = ρ b e^b > 1`; Corollary 8.3 (arXiv 8.1) and Theorem 9.1 are stated under it.
 -/
 
 @[expose] public section

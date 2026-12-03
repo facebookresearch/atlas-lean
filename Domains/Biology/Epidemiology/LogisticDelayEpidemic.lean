@@ -95,7 +95,8 @@ equation of Sauer (2025, eqs. (3.3)–(3.4)), `f'(t) = β̃ f(t) {1 - β* f(t) -
 `β̃ = β τ`, `β* = β / (β + γ)` and `γ* = γ / (β + γ)`, and with history `φ` on `[-1, 0]`: `f = φ` on
 `[-1, 0]`, `f` is continuous on `[-1, ∞)`, and at every `t ≥ 0` the right derivative of `f` is
 given by the equation. Time is measured in units of `τ` and `f` is the infected fraction divided
-by `β / (β + γ)`; the intended domain is `β, γ, τ > 0`.
+by `β / (β + γ)`, a scaling of `IsSolution` that `isScaledSolution_iff` proves; the intended
+domain is `β, γ, τ > 0`.
 
 Source: N. Sauer, "Epidemics: towards understanding undulation and decay", Afrika Matematika 36
 (2025), 100, doi:10.1007/s13370-025-01318-5 (arXiv:2206.03133). -/
@@ -109,7 +110,9 @@ structure IsScaledSolution (β γ τ : ℝ) (φ f : ℝ → ℝ) : Prop where
 `ε'(t) + b ε(t) + c ε(t - 1) = v(t)` with forcing `v` and history `φ` on `[-1, 0]` (Sauer 2025,
 eq. (5.3)): `ε = φ` on `[-1, 0]`, `ε` is continuous on `[-1, ∞)`, and at every `t ≥ 0` the right
 derivative of `ε` is `v(t) - b ε(t) - c ε(t - 1)`. With `v = 0`, `b = β̃ β*` and `c = β̃ γ*` it is
-the linearization (5.2) of the scaled equation (`IsScaledSolution`) at its equilibrium `1`.
+the linearization (5.2) of the scaled equation (`IsScaledSolution`) at its equilibrium `1`: by
+`IsScaledSolution.isLinearSolution_deviation`, the deviation `f - 1` of a solution `f` solves it
+with `v(t) = -(f(t) - 1) [b (f(t) - 1) + c (f(t - 1) - 1)]`.
 
 Source: N. Sauer, "Epidemics: towards understanding undulation and decay", Afrika Matematika 36
 (2025), 100, doi:10.1007/s13370-025-01318-5 (arXiv:2206.03133). -/
@@ -121,8 +124,8 @@ structure IsLinearSolution (b c : ℝ) (v φ ε : ℝ → ℝ) : Prop where
 
 /-- **Characteristic function of the linearized logistic delay epidemic equation.** The function
 `h(s) = s + b (1 + ρ e^{-s})` of the linear delay equation `ε'(t) + b ε(t) + ρ b ε(t - 1) = 0`
-(Sauer 2025, eq. (6.1), with `c = ρ b`): `t ↦ e^{s t}` solves that equation on all of `ℝ` exactly
-when `h(s) = 0`.
+(Sauer 2025, eq. (6.1), with `c = ρ b`). By `hasDerivAt_cexp_iff_charFun_eq_zero`, `t ↦ e^{s t}`
+solves that equation on all of `ℝ` exactly when `h(s) = 0`.
 
 Source: N. Sauer, "Epidemics: towards understanding undulation and decay", Afrika Matematika 36
 (2025), 100, doi:10.1007/s13370-025-01318-5 (arXiv:2206.03133). -/
