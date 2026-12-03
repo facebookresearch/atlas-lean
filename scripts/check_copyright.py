@@ -129,9 +129,10 @@ def read_in_tree(path: str) -> tuple[str | None, str | None]:
         raise
     except (OSError, ValueError) as error:
         return None, in_tree_error(error)
+    if not stat.S_ISREG(os.fstat(fd).st_mode):
+        os.close(fd)
+        return None, "is not a regular file in the working tree"
     with os.fdopen(fd, "rb") as handle:
-        if not stat.S_ISREG(os.fstat(handle.fileno()).st_mode):
-            return None, "is not a regular file in the working tree"
         try:
             return decode(handle.read()), None
         except (OSError, UnicodeDecodeError) as error:
@@ -144,9 +145,10 @@ def write_in_tree(path: str, text: str) -> str | None:
         fd = open_in_tree(path, os.O_WRONLY)
     except (OSError, ValueError) as error:
         return "not fixed: " + in_tree_error(error)
+    if not stat.S_ISREG(os.fstat(fd).st_mode):
+        os.close(fd)
+        return "not fixed: is not a regular file in the working tree"
     with os.fdopen(fd, "wb") as handle:
-        if not stat.S_ISREG(os.fstat(handle.fileno()).st_mode):
-            return "not fixed: is not a regular file in the working tree"
         handle.truncate(0)
         handle.write(text.encode("utf-8"))
     return None
