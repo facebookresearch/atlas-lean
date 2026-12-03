@@ -1,0 +1,44 @@
+{
+  "schema": "atlas-replacement-weak-equivalences-source/v1",
+  "sources": [
+    {
+      "path": "MathlibExt/AlgebraicTopology/ModelCategory/ReplacementWeakEquivalences.lean",
+      "sha256": "418d3c5bc00eeb9cfb89959d6dec02512366053a166c4f28637a1d6f3259af97",
+      "bytes": 5622,
+      "lines": 150
+    },
+    {
+      "path": "MathlibExtTest/AlgebraicTopology/ModelCategory/ReplacementWeakEquivalences.lean",
+      "sha256": "0addd25c5eabb75593b300a5f333e666ec1d8340aa5799d719395ed758ef27e0",
+      "bytes": 2925,
+      "lines": 90
+    }
+  ],
+  "adapted_cofibrant_preservation": {
+    "public_repository": "https://github.com/facebookresearch/atlas-lean",
+    "public_pr": 6275,
+    "published_head": "cf9dc0e690eabebfa763b01cf3492e08ef822c88",
+    "original_path": "MathlibExt/AlgebraicTopology/ModelCategory/FunctorialCofibrantReplacementWeak.lean",
+    "original_sha256": "c4cd1d213da8b0b58aaf48bec9c2b76d59c34bab0f93488316e1597c6e7f940d",
+    "preservation": "The theorem and counit-naturality/two-out-of-three argument are retained; the original named counit witnesses are acquired from Main instances."
+  },
+  "new_mathematics": "Weak reflection for both chosen records and both canonical functors; canonical fibrant weak preservation by the dual naturality argument.",
+  "unmodified_dependencies": [
+    "MathlibExt.AlgebraicTopology.ModelCategory.Replacement",
+    "MathlibExt.AlgebraicTopology.ModelCategory.ReplacementData"
+  ],
+  "validation": {
+    "lean": "4.36.0",
+    "kernel_check": true,
+    "warnings_as_errors": true,
+    "no_sorry": true,
+    "polymorphic_theorems": 6,
+    "matching_public_test_contracts": 10,
+    "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "no_original_endpoint_cofibrancy_or_fibrancy_assumption_added": true
+  }
+}

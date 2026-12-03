@@ -1,0 +1,106 @@
+{
+  "basis": {
+    "atlas_commit": "3707576c65776e3e87a170ee6de2f382532e2eae",
+    "atlas_repository": "facebookresearch/atlas-lean",
+    "canonical_modules": [
+      {
+        "path": "MathlibExt/AlgebraicTopology/ModelCategory/ReplacementData.lean",
+        "sha256": "7213767895e976a19a85e7698ce3965eb5cea05f3ddeea1b8f20450d0220cdf7"
+      },
+      {
+        "path": "MathlibExt/AlgebraicTopology/ModelCategory/QuillenAdjunction.lean",
+        "sha256": "133ceeccb7d8037c6e12cbc62a50b205d137024f31b3f5c9bfb21bac6aa0d5df"
+      },
+      {
+        "path": "MathlibExt/AlgebraicTopology/ModelCategory/QuillenEquivalence.lean",
+        "sha256": "567710fa75b9cf5d7d5a74aefcd92e04cccfe8921a9029da1c284acdde9a1de8"
+      },
+      {
+        "path": "MathlibExt/AlgebraicTopology/ModelCategory/HomotopyCategory.lean",
+        "sha256": "d142882833bc6dd9477733e7a725d86386e7d1e9ae66a83339c9665420a03150"
+      }
+    ],
+    "lean_version": "4.36.0",
+    "mathlib_commit": "fc4f59e577feb1a4956671bc04ac18aaaf8cd842"
+  },
+  "clients": [
+    {
+      "contracts": 23,
+      "path": "MathlibExtTest/AlgebraicTopology/ModelCategory/ChosenReplacementAPI.lean",
+      "sha256": "2681c3240611f1882c0d69709610bcf405828894a7dabef52a2df0a9cd17c7c5"
+    },
+    {
+      "contracts": 15,
+      "path": "MathlibExtTest/AlgebraicTopology/ModelCategory/CoherentDerivedInverseQuillen.lean",
+      "sha256": "8b5fcb21ebeea86a014edb89d6cb5241d161000dea68e937e723a6a1b542ebad"
+    }
+  ],
+  "preserved_data": {
+    "cofibrant_replacement": "The supplied CofibrantReplacementData, its Q functor and q counit.",
+    "fibrant_replacement": "The independently supplied FibrantReplacementData, its R functor and r unit.",
+    "inverse_pair": "The supplied inverse functor, omega and kappa isomorphisms, and their explicit coordinate-coherence equation."
+  },
+  "related_layer": {
+    "included_paths": [
+      "MathlibExt/AlgebraicTopology/ModelCategory/ReplacementWeakEquivalences.lean",
+      "MathlibExtTest/AlgebraicTopology/ModelCategory/ReplacementWeakEquivalences.lean",
+      "provenance/atlas-replacement-weak-equivalences-source.json"
+    ],
+    "provenance": "provenance/atlas-replacement-weak-equivalences-source.json",
+    "public_pr": 17624,
+    "published_head": "f6e52c6ac868f8d3e51a392b8fc8357ebb34c8cb"
+  },
+  "schema": "chosen-replacement-derived-apis-source-provenance/v1",
+  "source_credit": {
+    "credit": "The original Formal-Math development is by Tsutomu Okano and Avocado.",
+    "formal_math_upstream_snapshot": {
+      "commit": "ce8c29ddc196a723b04323e66d8ea039cd8a9bbf",
+      "repository": "fairinternal/formal-math"
+    },
+    "mathematical_reference": "Mark Hovey, Model Categories, Lemma 1.1.12 (Ken Brown's lemma).",
+    "original_upstream_body_sha256": "572ffe5c869b6205ab6b09db24a821b504e2f5355bd1761050d6064153e3f217",
+    "original_upstream_commit": "efb0b86f464b1cd2243085ad50810fd0ac3c0d07",
+    "path": "MathlibExt/AlgebraicTopology/ModelCategory/QuillenBrown.lean"
+  },
+  "sources": [
+    {
+      "path": "MathlibExt/AlgebraicTopology/ModelCategory/ChosenReplacementCoherence.lean",
+      "sha256": "0fc74280f813333232ef990cce0d4db3ba7d37a4578cafcf7947a993fc4fd403"
+    },
+    {
+      "path": "MathlibExt/AlgebraicTopology/ModelCategory/ChosenReplacementDerivedAdjunction.lean",
+      "sha256": "4ee84fe9bb4219d2a3dc3076333b864ea2a6977be58bb5cec1141b1c1d55e2d7"
+    },
+    {
+      "path": "MathlibExt/AlgebraicTopology/ModelCategory/ChosenReplacementHomComparison.lean",
+      "sha256": "c60a4f16db8a44678e5c18be84facbe122be30a5990ee0b0184e6a25a0d8d257"
+    },
+    {
+      "path": "MathlibExt/AlgebraicTopology/ModelCategory/ChosenReplacementQuillenCriterion.lean",
+      "sha256": "7051b22b312209f02ad4acf17e44e1e97e3f6e322920fdae769c6da0b82b1b64"
+    },
+    {
+      "path": "MathlibExt/AlgebraicTopology/ModelCategory/CoherentDerivedInverseQuillen.lean",
+      "sha256": "0dc7983e4167bd325f94d98a26a5ec751ad6f9d05ed8d7286d02e9661b88a8d0"
+    },
+    {
+      "path": "MathlibExt/AlgebraicTopology/ModelCategory/QuillenBrown.lean",
+      "sha256": "595f62ea12354939227060a6abcdfab67b47639db55c06f7b0b5d4a4caef519c"
+    },
+    {
+      "path": "MathlibExt/CategoryTheory/Equivalence/CoherentInversePair.lean",
+      "sha256": "411b8b697a73c9af176f96b41fbcee8cac03972892eaef3c695a273200290bf4"
+    }
+  ],
+  "validation": {
+    "full_repository_build": "Delegated to repository CI.",
+    "heap_limit_mib": 8192,
+    "kernel_checking_enabled": true,
+    "lean_lines": 1863,
+    "production_kernel_checks": 8,
+    "public_client_contracts": 48,
+    "sorry_rejected": true,
+    "threads": 1,
+    "warnings_as_errors": true
+  }
+}
