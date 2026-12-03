@@ -57,6 +57,30 @@ example {M' : Sheaf J (ModuleCat.{max u v} R)} (T : SheafTorsor M) (T' : SheafTo
     T.torsorClass.comp (Abelian.Ext.mk₀ α) (zero_add 1) = T'.torsorClass :=
   SheafTorsor.torsorClass_comp_mk₀ α φ hφ
 
+/-- The map of presheaf extensions sends the class of `(m, [p])` to the class of
+`(α(m), [φ(p)])`. -/
+example {M' : Sheaf J (ModuleCat.{max u v} R)} (T : SheafTorsor M) (T' : SheafTorsor M')
+    (α : M ⟶ M') (φ : T.P ⟶ T'.P)
+    (hφ : ∀ (U : Cᵒᵖ) (p : T.P.obj.obj U) (m : M.obj.obj U),
+      φ.hom.app U (T.act U p m) = T'.act U (φ.hom.app U p) ((α.hom.app U).hom m))
+    (U : Cᵒᵖ) (m : M.obj.obj U) (p : T.P.obj.obj U) :
+    ((SheafTorsor.extensionPresheafMap α φ hφ).app U).hom
+        (Submodule.Quotient.mk (m, Finsupp.single p 1) : T.Sections U) =
+      Submodule.Quotient.mk ((α.hom.app U).hom m, Finsupp.single (φ.hom.app U p) 1) := by
+  change (Submodule.Quotient.mk
+    (SheafTorsor.extensionMapAux α φ U (m, Finsupp.single p 1)) : T'.Sections U) = _
+  simp [SheafTorsor.extensionMapAux]
+
+/-- The middle component of the map of extension sequences is the sheafification of the map of
+presheaf extensions. -/
+example {M' : Sheaf J (ModuleCat.{max u v} R)} (T : SheafTorsor M) (T' : SheafTorsor M')
+    (α : M ⟶ M') (φ : T.P ⟶ T'.P)
+    (hφ : ∀ (U : Cᵒᵖ) (p : T.P.obj.obj U) (m : M.obj.obj U),
+      φ.hom.app U (T.act U p m) = T'.act U (φ.hom.app U p) ((α.hom.app U).hom m)) :
+    (SheafTorsor.extensionSequenceMap α φ hφ).τ₂ =
+      (presheafToSheaf J _).map (SheafTorsor.extensionPresheafMap α φ hφ) :=
+  rfl
+
 end General
 
 /-- On the small étale site of a scheme, with the integer coefficients of the étale torsion
