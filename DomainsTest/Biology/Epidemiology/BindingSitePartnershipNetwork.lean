@@ -158,6 +158,7 @@ theorem hasDerivAt_freeFractionFromEmpty {t : ℝ} (ht : 0 ≤ t) :
   field_simp
   ring
 
+-- `(F, 1 - F)` solves the balance equations for `n = 1` on `[0, ∞)`.
 theorem solutionFromEmpty_isSolution :
     ∀ t ∈ Ici (0 : ℝ), HasDerivWithinAt solutionFromEmpty
       (populationField 1 1 (1 / 4) (1 / 8) (solutionFromEmpty t)) (Ici 0) t := by
