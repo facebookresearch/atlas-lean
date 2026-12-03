@@ -92,6 +92,19 @@ example :
       opx 2 ({(1, 2), (4, 2)} : Set (ℝ × ℝ)) :=
   (opx_rotate_reflect 2 {(1, 2), (4, 2)}).1
 
+-- Near n = 1, the exact area for this segment is n/2 on both sides of 1.
+example : ContinuousAt (fun n : ℝ => opx n (Icc 0 (1 / 2) ×ˢ ({0} : Set ℝ))) 1 := by
+  have h : ContinuousAt (fun n : ℝ => (1 / 2 : ℝ) * n) 1 :=
+    (continuous_const.mul continuous_id).continuousAt
+  apply h.congr
+  filter_upwards [lt_mem_nhds (by norm_num : (1 / 2 : ℝ) < 1)] with n hn
+  symm
+  simpa only [zero_add] using
+    opx_horizontal_segment (a := 0) (b := 0) (c := 1 / 2) (by norm_num) hn.le
+
+example : ContinuousWithinAt (fun n : ℝ => opx n (Icc 0 (1 / 2) ×ˢ ({0} : Set ℝ))) (Ioi 0) 1 :=
+  opx_continuousOn _ 1 (by norm_num : (1 : ℝ) ∈ Ioi 0)
+
 private def affineGraph : Set (ℝ × ℝ) := (fun t : ℝ => (t, 2 * t + 3)) '' Icc 0 2
 
 -- The graph has horizontal span 2, so even a height-5 strip of width 2 cannot contain it.
