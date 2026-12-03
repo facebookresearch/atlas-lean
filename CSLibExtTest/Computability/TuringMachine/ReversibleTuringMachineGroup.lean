@@ -39,6 +39,39 @@ example : (readLeft.step (writeAndJump.step origin)).tape 2 = true := by
 
 private def shiftHead (d : ℤ) (c : Config) : Config := { c with head := c.head + d }
 
+-- A classical shift copies the symbol at the head back to the same site.
+example : IsClassical (shiftHead 1) := by
+  let rule : LocalRule Bool Unit ({0} : Finset ℤ) {0} := fun x ↦ (x.1, x.2, 1)
+  refine ⟨rule, ?_, ?_⟩
+  · funext c
+    apply Configuration.ext
+    · funext j
+      have hback : c.head + (j - c.head) = j := by omega
+      simp only [shiftHead, LocalRule.step, rule, Configuration.read]
+      split
+      · exact congrArg c.tape hback.symm
+      · rfl
+    · rfl
+    · rfl
+  · intro _
+    change (-1 : ℤ) ≤ 1 ∧ (1 : ℤ) ≤ 1
+    decide
+
+-- Inspecting the head at the origin rules out shifts beyond either endpoint.
+private theorem classical_shift_bounds {d : ℤ} (h : IsClassical (shiftHead d)) :
+    -1 ≤ d ∧ d ≤ 1 := by
+  obtain ⟨rule, hr, hb⟩ := h
+  have he : d = (rule (origin.read ({0} : Finset ℤ), origin.state)).2.2 := by
+    simpa [shiftHead, LocalRule.step, origin] using
+      congrArg Configuration.head (congrFun hr origin)
+  rw [he]
+  exact hb _
+
+example : ¬IsClassical (shiftHead 2) := fun h ↦ (by decide : ¬(2 : ℤ) ≤ 1) (classical_shift_bounds h).2
+
+example : ¬IsClassical (shiftHead (-2)) := fun h ↦
+  (by decide : ¬(-1 : ℤ) ≤ -2) (classical_shift_bounds h).1
+
 private def shiftEquiv (d : ℤ) : Equiv.Perm Config where
   toFun := shiftHead d
   invFun := shiftHead (-d)
