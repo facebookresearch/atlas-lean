@@ -4,7 +4,7 @@ For every real $0<s<1$, the asymptotic spherical code rate satisfies $R(s)\le L_
 
 ## Depends on
 
-- [Spherical code maximum and asymptotic rate](spherical-code-maximum-and-rate.md)
+- [Asymptotic spherical code rate](spherical-code-maximum-and-rate.md)
 - [Interlaced variational objectives for spherical codes](interlaced-spherical-code-objectives.md)
 
 ## Proof depends on

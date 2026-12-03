@@ -43,4 +43,4 @@
 - [Boundary Ratio eq two mul](boundary-ratio-eq-two-mul.md)
 - [Is Right Folner Sequence iff sdiff](is-right-folner-sequence-iff-sdiff.md)
 - [Eventually boundary Ratio lt](eventually-boundary-ratio-lt.md)
-- [Is Right Folner Sequence univ](is-right-folner-sequence-univ.md)
+- [The whole finite group is a right Følner sequence](is-right-folner-sequence-univ.md)
