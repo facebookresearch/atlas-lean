@@ -174,15 +174,15 @@ theorem integrable_maxBirkhoff_comp (hT : MeasurePreserving T μ μ) (hf : Integ
   rw [← memLp_one_iff_integrable] at hM ⊢
   exact hM.comp_measurePreserving hT
 
-/-- `∫ maxBirkhoff T f n ∘ T = ∫ maxBirkhoff T f n` by invariance of `μ`. -/
+/-- For a measure-preserving `T` and an integrable `f`,
+`∫ maxBirkhoff T f n ∘ T dμ = ∫ maxBirkhoff T f n dμ`. -/
 theorem integral_maxBirkhoff_comp (hT : MeasurePreserving T μ μ) (hf : Integrable f μ) (n : ℕ) :
     ∫ x, maxBirkhoff T f n (T x) ∂μ = ∫ x, maxBirkhoff T f n x ∂μ :=
   Kingman.integral_comp_measurePreserving T hT _
     (integrable_maxBirkhoff hT hf n).aestronglyMeasurable
 
-/-- **Maximal ergodic inequality** (Hopf; Garsia's proof): `0 ≤ ∫_{maxBirkhoff T f n > 0} f dμ`.
-It follows from `StatMech.GarsiaMax.garsia_maximal_inequality` by
-`pos_maxBirkhoff_iff_pos_maxPartialSum`; for `n = 0` the set is empty. -/
+/-- **Maximal ergodic inequality** (Hopf): for a measure-preserving `T` and an integrable `f`,
+`0 ≤ ∫_{maxBirkhoff T f n > 0} f dμ`. -/
 theorem maximal_ergodic_inequality (hT : MeasurePreserving T μ μ) (hf : Integrable f μ) (n : ℕ) :
     0 ≤ ∫ x in {x | 0 < maxBirkhoff T f n x}, f x ∂μ := by
   rcases Nat.eq_zero_or_pos n with rfl | hn
@@ -205,7 +205,8 @@ variable [IsFiniteMeasure μ]
 def maximalLevelSet (T : α → α) (f : α → ℝ) (a : ℝ) (n : ℕ) : Set α :=
   {x | 0 < maxBirkhoff T (fun y => f y - a) n x}
 
-/-- **Hopf's maximal inequality**: `a μ(E_a) ≤ ∫_{E_a} f dμ` for the maximal level set `E_a`. -/
+/-- **Hopf's maximal inequality**: for a finite measure `μ`, a measure-preserving `T`, an
+integrable `f` and a real `a`, `a μ(E_a) ≤ ∫_{E_a} f dμ` for the maximal level set `E_a`. -/
 theorem hopf_maximal_inequality (hT : MeasurePreserving T μ μ) (hf : Integrable f μ) (a : ℝ)
     (n : ℕ) :
     a * (μ (maximalLevelSet T f a n)).toReal ≤ ∫ x in maximalLevelSet T f a n, f x ∂μ := by
