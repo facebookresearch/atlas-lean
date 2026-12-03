@@ -9,6 +9,8 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import MathlibExt.CategoryTheory.Monoidal.Cartesian.ModuleRestriction
+public import Mathlib.CategoryTheory.Monoidal.Types.Basic
+public import Mathlib.Algebra.Ring.Prod
 
 /-! Scalar restriction checks over arbitrary, possibly noncommutative, internal rings. -/
 
@@ -98,5 +100,69 @@ example (M : ModuleObjCat S.X) :
     γ[R.X, ((ModuleObjCat.restrictScalars f.hom).obj M).X] =
       (f.hom ▷ M.X) ≫ γ[S.X, M.X] :=
   ModuleObjCat.restrictScalars_obj_smul f.hom M
+
+section ProductRingSwap
+
+@[instance_reducible]
+private def productRingObj (S : Type) [Ring S] : RingObj (C := Type) S where
+  zero := ↾fun _ ↦ 0
+  add := ↾fun p ↦ p.1 + p.2
+  neg := ↾fun x ↦ -x
+  one := ↾fun _ ↦ 1
+  mul := ↾fun p ↦ p.1 * p.2
+  zero_add := by ext p; exact _root_.zero_add p.2
+  add_zero := by ext p; exact _root_.add_zero p.1
+  add_assoc := by ext p; exact _root_.add_assoc p.1.1 p.1.2 p.2
+  left_neg := by ext x; exact neg_add_cancel x
+  right_neg := by ext x; exact add_neg_cancel x
+  add_comm := by ext p; exact _root_.add_comm p.2 p.1
+  one_mul := by ext p; exact _root_.one_mul p.2
+  mul_one := by ext p; exact _root_.mul_one p.1
+  mul_assoc := by ext p; exact _root_.mul_assoc p.1.1 p.1.2 p.2
+  mul_add := by ext p; exact _root_.mul_add p.1 p.2.1 p.2.2
+  add_mul := by ext p; exact _root_.add_mul p.1.1 p.1.2 p.2
+
+local instance : RingObj (C := Type) (Int × Int) := productRingObj (Int × Int)
+
+private def swapRingHom : (Int × Int : Type) ⟶ Int × Int := ↾Prod.swap
+
+private instance swapRingHom_isRingHom : IsRingHom swapRingHom where
+  zero_hom := by ext p <;> rfl
+  add_hom := by ext p <;> rfl
+  one_hom := by ext p <;> rfl
+  mul_hom := by ext p <;> rfl
+
+example : swapRingHom ≫ swapRingHom = 𝟙 (Int × Int) := by
+  ext p <;> rfl
+
+/-- Restriction along swap exchanges the scalar components before multiplying the vector. -/
+example :
+    ((ModuleObjCat.restrictScalars swapRingHom).obj
+      (ModuleObjCat.regular (Int × Int : Type))).moduleObj.toModObj.smul
+        ((1, 0), (2, 3)) = ((0, 3) : Int × Int) := rfl
+
+/-- The restricted action differs from the original regular action at `(1,0)`. -/
+example :
+    ((ModuleObjCat.restrictScalars swapRingHom).obj
+      (ModuleObjCat.regular (Int × Int : Type))).moduleObj.toModObj.smul
+        ((1, 0), (2, 3)) ≠
+      (ModuleObjCat.regular (Int × Int : Type)).moduleObj.toModObj.smul ((1, 0), (2, 3)) := by
+  change ((0, 3) : Int × Int) ≠ (2, 0)
+  intro h
+  have := congrArg Prod.fst h
+  norm_num at this
+
+/-- The swap followed by itself is identity; both comparison carriers retain the input. -/
+example :
+    (show Int × Int ⟶ Int × Int from
+      ((ModuleObjCat.restrictScalarsCompIso swapRingHom swapRingHom).inv.app
+        (ModuleObjCat.regular (Int × Int : Type))).hom) (2, 3) = (2, 3) := rfl
+
+example :
+    (show Int × Int ⟶ Int × Int from
+      ((ModuleObjCat.restrictScalarsCompIso swapRingHom swapRingHom).hom.app
+        (ModuleObjCat.regular (Int × Int : Type))).hom) (2, 3) = (2, 3) := rfl
+
+end ProductRingSwap
 
 end ModuleRestrictionTest
