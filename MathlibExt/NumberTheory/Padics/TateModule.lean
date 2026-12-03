@@ -343,7 +343,11 @@ open Submodule
 
 variable {p : ℕ} {M : Type*} [AddCommGroup M] {r : ℕ}
 
-private theorem proj_surjective' [Fact p.Prime]
+/-- **Points of `M[pⁿ]` lift to the Tate module.** Let `p` be a prime and `M` an additive
+commutative group with the torsion counts `#M[pⁿ] = (pⁿ)^r` for every `n`. Then every point `m` of
+`M[pⁿ]` is the `n`-th component `proj p M n x` of a point `x` of the Tate module `T_p M`: it is
+lifted step by step through multiplication by `p`. -/
+public theorem exists_proj_eq_of_natCard_torsionBy_pow_eq [Fact p.Prime]
     (hcard : ∀ n : ℕ, Nat.card (torsionBy ℤ M ((p ^ n : ℕ) : ℤ)) = (p ^ n) ^ r) (n : ℕ) :
     ∀ m ∈ torsionBy ℤ M ((p ^ n : ℕ) : ℤ), ∃ x : TateModule p M, proj p M n x = m := by
   intro m hm
@@ -392,7 +396,7 @@ private theorem exists_tuple' [Fact p.Prime]
     ∃ x : Fin r → TateModule p M,
       ∀ a : Fin r → ℤ, ∑ i, a i • ((x i : ℕ → M)) 1 = 0 → ∀ i, (p : ℤ) ∣ a i := by
   obtain ⟨e, he, h1⟩ := exists_indep_tuple_torsionBy_one hcard
-  choose x hx using fun i => proj_surjective' hcard 1 (e i) (he i)
+  choose x hx using fun i => exists_proj_eq_of_natCard_torsionBy_pow_eq hcard 1 (e i) (he i)
   have hx1 : ∀ i : Fin r, ((x i : ℕ → M)) 1 = e i := fun i => by
     have h := hx i; rwa [proj_apply] at h
   refine ⟨x, fun a ha => h1 a ?_⟩

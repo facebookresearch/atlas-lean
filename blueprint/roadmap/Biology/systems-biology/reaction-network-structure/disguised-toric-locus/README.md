@@ -4,3 +4,4 @@ Rate constants for which a mass-action system on a reaction network admits a com
 
 - [Dimension of the disguised toric locus](dimension-of-the-disguised-toric-locus.md)
 - [Toric steady states](toric-steady-states/README.md)
+- [Toric Dynamical Systems](toric-dynamical-systems/README.md)
