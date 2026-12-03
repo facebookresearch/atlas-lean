@@ -121,7 +121,7 @@ theorem card_candidateSlots_le (y : List α) : (candidateSlots y).card ≤ 2 * y
     _ ≤ _ := Finset.card_image_le
     _ = _ := by simp [Fintype.card_prod, Nat.mul_comm]
 
-private theorem adj_entry (y : List α) (ps : List ℕ) (i : ℕ) (hi : i + 1 < ps.length) :
+theorem adj_entry (y : List α) (ps : List ℕ) (i : ℕ) (hi : i + 1 < ps.length) :
     (adjLcp y ps).getD i 0 = lcp (suffix y (ps.getD i 0)) (suffix y (ps.getD (i + 1) 0)) := by
   induction i generalizing ps with
   | zero =>
