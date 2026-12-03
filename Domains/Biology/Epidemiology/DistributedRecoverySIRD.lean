@@ -445,9 +445,9 @@ theorem positivity (h : IsSolution N I₀ β r d S I R D) (hβ : ContinuousOn β
     hmono d D h.death_nonneg h.dead_zero h.continuousOn_dead h.hasDerivAt_dead⟩
 
 -- The normalization `(r₀ + d₀) τ = 1`, under which every cohort has left by `τ`, is not needed.
-/-- **SIRD model with time-distributed recovery and death rates for a fixed disease duration**
-(Ghosh, Volpert and Banerjee 2022). Let `(S, I, R, D)` solve the model in a population of size `N`
-with `I₀` initial cases (`IsSolution N I₀ β r d S I R D`), for recovery and death rates that are
+/-- **SIRD model with time-distributed recovery and death rates: fixed disease duration** (Ghosh,
+Volpert and Banerjee 2022). Let `(S, I, R, D)` solve the model in a population of size `N` with
+`I₀` initial cases (`IsSolution N I₀ β r d S I R D`), for recovery and death rates that are
 constant up to a disease duration `τ > 0` and vanish from then on: `r(s) = r₀` and `d(s) = d₀` for
 `0 ≤ s < τ`, and `r(s) = d(s) = 0` for `s ≥ τ`. Then, at every time `t ≥ τ`, with the incidence
 `J = β S I / N`, `I'(t) = J(t) - (r₀ + d₀) ∫_{t-τ}^t J`, `R'(t) = r₀ ∫_{t-τ}^t J` and
