@@ -1,0 +1,59 @@
+{
+  "schema_version": 1,
+  "description": "Source credits for the actual-unit degree-zero truncation comparison. Authored glue uses native truncation, shift coherence and the coefficient-normalized right-derived unit.",
+  "mathlib": {
+    "repository": "https://github.com/leanprover-community/mathlib4",
+    "commit": "fc4f59e577feb1a4956671bc04ac18aaaf8cd842",
+    "license": "Apache-2.0"
+  },
+  "dependency_references": [
+    {
+      "repository": "https://github.com/facebookresearch/atlas-lean",
+      "pull_request": 17269,
+      "commit": "c527dd64976c61b419985638f3e84775d5f0a921",
+      "path": "MathlibExt/Algebra/Homology/DerivedCategory/RightDerivedFunctorPlusHorizontalTruncation.lean"
+    },
+    {
+      "repository": "https://github.com/facebookresearch/atlas-lean",
+      "pull_request": 16929,
+      "commit": "5e0e570666db21b18c07a611e72c72d8e4de4c5b",
+      "paths": [
+        "MathlibExt/Algebra/Homology/DerivedCategory/RightDerivedFunctorPlusVerticalTruncation.lean",
+        "MathlibExt/Algebra/Homology/DerivedCategory/RightDerivedFunctorPlusSingle.lean",
+        "MathlibExt/Algebra/Homology/DerivedCategory/TruncGELTSingle.lean"
+      ]
+    }
+  ],
+  "files": [
+    {
+      "path": "MathlibExt/Algebra/Homology/DerivedCategory/RightDerivedFunctorPlusDegreeZeroTruncation.lean",
+      "published_sha256": "ef93eb28041ce17646eab3fa9b56d70262a8dfcf7f06d00179a738aa571b2402",
+      "classification": "authored native actual-unit and truncation glue",
+      "authors": [
+        "@toskua",
+        "OpenAI Codex"
+      ],
+      "has_imported_legacy_origin_row": false
+    },
+    {
+      "path": "MathlibExt/AlgebraicGeometry/Sites/SmallEtaleDerivedSectionsDegreeZeroTruncation.lean",
+      "published_sha256": "e1aaae5a510ade031470a4de23bdad95c64893ae10384f18be15eafd417fc09d",
+      "classification": "authored native actual-unit and truncation glue",
+      "authors": [
+        "@toskua",
+        "OpenAI Codex"
+      ],
+      "has_imported_legacy_origin_row": false
+    },
+    {
+      "path": "MathlibExtTest/AlgebraicGeometry/Sites/SmallEtaleDerivedSectionsDegreeZeroTruncationTests.lean",
+      "published_sha256": "e2399299ff925c3179182f78763f7cba9c6cd75883d7473ed3c83139ca33bdd7",
+      "classification": "authored typed clients on full abelian small etale sheaves",
+      "authors": [
+        "@toskua",
+        "OpenAI Codex"
+      ],
+      "has_imported_legacy_origin_row": false
+    }
+  ]
+}
