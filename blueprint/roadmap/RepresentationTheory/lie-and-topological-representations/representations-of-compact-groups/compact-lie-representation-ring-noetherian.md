@@ -4,8 +4,7 @@ R(G) is a finitely generated Z-algebra, hence Noetherian, for every compact Lie 
 
 ## Proof sketch
 
-An embedding G≤U(n) and the closed-subgroup finiteness theorem make R(G) finite over the
-finitely generated Noetherian ring R(U(n)).
+An embedding G≤U(n) and the closed-subgroup finiteness theorem make R(G) finite over the finitely generated Noetherian ring R(U(n)).
 
 ## Depends on
 
@@ -18,4 +17,4 @@ finitely generated Noetherian ring R(U(n)).
 
 ## Sources
 
-- Graeme Segal, The representation-ring of a compact Lie group, Publications mathématiques de l’IHÉS 34 (1968), 113–128 — [checked edition](https://www.numdam.org/item/PMIHES_1968__34__113_0.pdf), Corollary 3.3.
+- Graeme Segal, The representation-ring of a compact Lie group, Publications mathématiques de l’IHÉS 34 (1968), 113–128 — [source edition](https://www.numdam.org/item/PMIHES_1968__34__113_0.pdf), Corollary 3.3.
