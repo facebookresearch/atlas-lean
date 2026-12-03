@@ -4,3 +4,4 @@ Physical models of biological molecules and membranes: statistics of polymer cha
 
 - [Polymer chain models](polymer-chain-models/README.md)
 - [Membrane electrostatics and mechanics](membrane-electrostatics-and-mechanics/README.md)
+- [Diffusion-limited rate](diffusion-limited-rate/README.md)
