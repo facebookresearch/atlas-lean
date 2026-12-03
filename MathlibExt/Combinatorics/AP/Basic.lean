@@ -61,7 +61,70 @@ theorem eq (h : s.IsAPOfLength l) :
     ∃ a d : α, s = {a + n • d | (n : ℕ) (_ : n < l)} :=
   ⟨h.choose, h.choose_spec.choose, h.choose_spec.choose_spec.2⟩
 
+/-- In an additive commutative monoid, the only arithmetic progression of length `0` is the
+empty set.
+
+Ported from `FormalConjecturesForMathlib/Combinatorics/AP/Basic.lean` of
+google-deepmind/formal-conjectures; the statement is unchanged. -/
+@[simp] theorem zero : s.IsAPOfLength 0 ↔ s = ∅ := by
+  simp [Set.IsAPOfLength, Set.IsAPOfLengthWith]
+
+/-- In an additive commutative monoid, the arithmetic progressions of length `1` are the
+singletons.
+
+Ported from `FormalConjecturesForMathlib/Combinatorics/AP/Basic.lean` of
+google-deepmind/formal-conjectures; the statement is unchanged. -/
+@[simp] theorem one : s.IsAPOfLength 1 ↔ ∃ a, s = {a} := by
+  simp only [Set.IsAPOfLength, Set.IsAPOfLengthWith]
+  constructor
+  · rintro ⟨a, d, -, hs⟩
+    exact ⟨a, by simpa using hs⟩
+  · rintro ⟨a, rfl⟩
+    exact ⟨a, 0, by simp, by simp⟩
+
 end Set.IsAPOfLength
+
+/-- **Three increasing integers form a progression exactly when their gaps agree.** For a
+strictly increasing tuple of three integers, its range is an arithmetic progression of length
+three if and only if the second term is the midpoint of the first and third. -/
+theorem Set.IsAPOfLength.range_fin_three_iff {a : Fin 3 → ℤ} (ha : StrictMono a) :
+    (Set.range a).IsAPOfLength 3 ↔ a 1 - a 0 = a 2 - a 1 := by
+  have hlo : a 0 < a 1 := ha (by decide)
+  have hhi : a 1 < a 2 := ha (by decide)
+  constructor
+  · intro hap
+    obtain ⟨b, d, hb⟩ := hap.eq
+    have hterm (i : Fin 3) : a i = b ∨ a i = b + d ∨ a i = b + 2 * d := by
+      have hm : a i ∈ Set.range a := Set.mem_range_self i
+      rw [hb] at hm
+      obtain ⟨n, hn, he⟩ := hm
+      have hn' : n < 3 := by exact_mod_cast hn
+      interval_cases n <;> norm_num at he <;> omega
+    rcases hterm 0 with h0 | h0 | h0 <;> rcases hterm 1 with h1 | h1 | h1 <;>
+      rcases hterm 2 with h2 | h2 | h2 <;> omega
+  · intro hgap
+    refine ⟨a 0, a 1 - a 0, ?_, ?_⟩
+    · rw [ENat.card_congr (Equiv.ofInjective _ ha.injective).symm,
+        ENat.card_eq_coe_fintype_card, Fintype.card_fin]
+      rfl
+    · ext x
+      change (∃ i, a i = x) ↔ ∃ n : ℕ, ∃ (_ : (n : ℕ∞) < 3),
+        a 0 + n • (a 1 - a 0) = x
+      constructor
+      · rintro ⟨i, rfl⟩
+        fin_cases i
+        · exact ⟨0, by norm_num, by simp⟩
+        · exact ⟨1, by norm_num, by simp⟩
+        · refine ⟨2, by norm_num, ?_⟩
+          change a 0 + 2 • (a 1 - a 0) = a 2
+          rw [two_nsmul]
+          omega
+      · rintro ⟨n, hn, rfl⟩
+        have hn' : n < 3 := by exact_mod_cast hn
+        interval_cases n
+        · exact ⟨0, by simp⟩
+        · exact ⟨1, by simp⟩
+        · exact ⟨2, by simp only [two_nsmul]; omega⟩
 
 /-- **List arithmetic progressions with given start and difference.** Let $M$ be an additive
 commutative monoid, $l \in \mathbb{N}$ and $a, d \in M$. A list $s$ of elements of $M$ is an
@@ -199,3 +262,16 @@ theorem card_le_maxCard {S : Finset ℕ} {k N : ℕ}
   · exact ⟨S, hS, rfl, hfree⟩
 
 end Set.IsAPOfLengthFree
+
+/-- A colouring of a set `M` of elements of an additive commutative monoid by a finite type
+`κ` of colours contains a monochromatic arithmetic progression of length `k`: there are a
+colour `c` and a set of elements of `M`, all coloured `c`, whose underlying values form an
+arithmetic progression of length `k`. The colour must exist, so the property fails when `κ`
+is empty, even for `k = 0`.
+
+Ported from `FormalConjecturesForMathlib/Combinatorics/AP/Basic.lean` of
+google-deepmind/formal-conjectures; the definition is unchanged. -/
+def ContainsMonoAPofLength {κ : Type} [Finite κ] {M : Set α}
+    (coloring : M → κ) (k : ℕ) : Prop :=
+  ∃ c : κ, ∃ ap : Set M, ((·.1) '' ap).IsAPOfLength k ∧
+    ∀ m ∈ ap, coloring m = c

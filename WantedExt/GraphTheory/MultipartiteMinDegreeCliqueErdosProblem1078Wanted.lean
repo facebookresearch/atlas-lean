@@ -20,6 +20,7 @@ public import Batteries.Util.ProofWanted
 public import Mathlib.Basic.Real.Basic
 public import Mathlib.Combinatorics.SimpleGraph.Clique
 public import Mathlib.Topology.MetricSpace.Pseudo.Defs
+public import MathlibExt.GraphTheory.MultipartiteMinDegreeCliqueErdosProblem1078
 
 @[expose] public section
 
@@ -35,28 +36,6 @@ proved `r - 3/2` best possible, so the `o(1)` slack tends to `0` as `r → ∞`.
 `multipartiteMinDegreeCliqueWithSlack` states the problem with a positive slack `ε r → 0` below
 `(r - 3/2) n`; `multipartiteMinDegreeClique` is its slack-free case, Haxell's theorem.
 -/
-
-/-- Haxell's theorem, the slack-free case of Erdős Problem 1078 (Bollobás, Erdős and Szemerédi): an
-`r`-partite graph with `n ≥ 1` vertices in each part (vertex set `Fin r × Fin n`, no edges inside a
-part) and minimum degree at least `(r - 3/2) n` contains a `K_r`. -/
-def multipartiteMinDegreeClique : Prop :=
-  ∀ r n : ℕ, 2 ≤ r → 0 < n → ∀ G : SimpleGraph (Fin r × Fin n),
-    (∀ x y, G.Adj x y → x.1 ≠ y.1) →
-    (∀ v, ((r : ℝ) - 3 / 2) * n ≤ (G.neighborSet v).ncard) →
-    ¬ G.CliqueFree r
-
-/--
-Resolved true: erdosproblems.com/1078 records Haxell's proof. Haxell's theorem gives an independent
-transversal in any graph whose vertex classes have size at least twice its maximum degree; the
-`r`-partite complement of `G` has maximum degree at most `n / 2`, and an independent transversal of
-it is a `K_r` of `G`. Source: T. F. Bloom, Erdős Problems, Problem #1078,
-https://www.erdosproblems.com/1078 (status PROVED); resolution: P. E. Haxell, A note on vertex list
-colouring, Combin. Probab. Comput. (2001), 345-347, every graph of maximum degree Δ whose vertex set
-is partitioned into classes of size ≥ 2Δ has an independent transversal; applied to the r-partite
-complement of G, whose degrees are at most n/2 (erdosproblems.com/1078),
-https://www.erdosproblems.com/1078.
--/
-public theorem_wanted multipartiteMinDegreeClique_holds : multipartiteMinDegreeClique
 
 /-- Erdős Problem 1078 with its `o(1)` slack (Bollobás, Erdős and Szemerédi): for some positive
 `ε r` tending to `0` as `r → ∞`, every `r`-partite graph with `n ≥ 1` vertices in each part (vertex
