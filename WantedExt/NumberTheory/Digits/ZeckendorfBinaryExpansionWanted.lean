@@ -317,66 +317,6 @@ public theorem_wanted exists_prefix_eq_of_lStar_near (L : List ℕ) (hL : 2 ≤ 
       (∀ ε' ∈ lStarCollection L, ∑' k, (ε k : ℝ) * Q k - δ < ∑' k, (ε' k : ℝ) * Q k →
         ∑' k, (ε' k : ℝ) * Q k < ∑' k, (ε k : ℝ) * Q k → ∀ i ≤ n, ε' i = lStarInf L ε i)
 
-/-- **The tail of an $L^\ast$-block decomposition lies in $\tilde E^\ast$.** Let $L$ and
-$\tilde L$ be lists of natural numbers of length at least $2$ with nonzero first entries, such
-that the periodic Zeckendorf collection $E$ of $L$ is a proper subset of the periodic Zeckendorf
-collection $\tilde E$ of $\tilde L$, and let $\tilde E^*$ be the set of nonzero coefficient
-functions $\mathbb N \to \mathbb N$ that are sums of finitely or infinitely many disjoint proper
-$\tilde L^*$-blocks. Indices start at $0$. Let $\varepsilon \in \tilde E^*$ and $b \in \mathbb N$,
-let $\eta$ agree with $\varepsilon$ at the indices $i < b$ and vanish at the indices $i \ge b$,
-and let $\mu$ vanish at the indices $i < b$ and agree with $\varepsilon$ at the indices $i \ge b$.
-Suppose that for some set $I$ of pairs $(s, k)$ with $k < b$, $\eta$ is the sum of the disjoint
-proper $L^*$-blocks with support intervals $[s, k]$, $(s, k) \in I$, and that $\mu = \bar\beta$
-or $\bar\beta <_d \mu$, where $\bar\beta$ is the maximal $L^*$-block starting at index $b$ (the
-paper's $\bar\beta^{b+1}$) and $<_d$ is the descending lexicographic order. Then
-$\mu \in \tilde E^*$.
-
-Source: Sungkon Chang, *Distribution of Zeckendorf Expressions*, INTEGERS 25 (2025), Article A25,
-Corollary 2 (`integers-2025-A25-cor-2`; arXiv:2308.12872v1, Section 3.3). -/
-public theorem_wanted mem_lStarCollection_of_lStarBar_decomposition (L L' : List ℕ)
-    (hL : 2 ≤ L.length) (he : L.getD 0 0 ≠ 0) (hL' : 2 ≤ L'.length) (he' : L'.getD 0 0 ≠ 0)
-    (hsub : periodicZeckendorfCollection L ⊂ periodicZeckendorfCollection L') {ε : ℕ → ℕ}
-    (hε : ε ∈ lStarCollection L') {b : ℕ} {I : Set (ℕ × ℕ)}
-    (hI : IsLStarBlockSum L I (fun i => if i < b then ε i else 0)) (hIb : ∀ p ∈ I, p.2 < b)
-    (hμ : maxLStarBlock L b = (fun i => if i < b then 0 else ε i) ∨
-      DescLexLT (maxLStarBlock L b) (fun i => if i < b then 0 else ε i)) :
-    (fun i => if i < b then 0 else ε i) ∈ lStarCollection L'
-
-/-- **The empty block-sum count.** For every list $L$ of natural numbers, $C_0 = 1$, where $C_n$
-is the number of sums of disjoint proper $L^*$-blocks with support intervals inside $[1, n]$:
-for $n = 0$ the zero function is the only such sum.
-
-Source: Sungkon Chang, *Distribution of Zeckendorf Expressions*, INTEGERS 25 (2025), Article A25,
-Proposition 4 (arXiv:2308.12872v1, Section 4.1, `S_0 = {0}`). -/
-public theorem lStarBlockSumCount_zero (L : List ℕ) : lStarBlockSumCount L 0 = 1 := by
-  have h : {ε : ℕ → ℕ | ∃ I, IsLStarBlockSum L I ε ∧ ∀ p ∈ I, p.2 < 0} = {0} := by
-    ext ε
-    simp only [Set.mem_ofPred_eq, Set.mem_singleton_iff, Nat.not_lt_zero]
-    constructor
-    · rintro ⟨I, h, hI⟩
-      funext i
-      exact h.2.2.2 i (fun p hp _ => hI p hp)
-    · rintro rfl
-      exact ⟨∅, ⟨by simp, by simp, by simp, fun _ _ => rfl⟩, by simp⟩
-  rw [lStarBlockSumCount, h, Set.ncard_singleton]
-
-/-- **Generating function of the $L^\ast$-block-sum counts.** Let $L = (e_1, \dots, e_N)$ be a
-list of natural numbers with $N \ge 2$ and $e_1 \ne 0$. For each $k$ let $C_k$ be the number of
-coefficient functions that are sums of disjoint proper $L^*$-blocks with support intervals inside
-$[1, k]$ (the zero function included), and put
-$f(x) = 1 - \sum_{k=1}^{N-1} e_k x^k - (1 + e_N) x^N$. Then there is a real $r > 0$ such that for
-every real $x$ with $-r < x < r$ the series $\sum_{k \ge 0} C_k x^k$ converges absolutely, with
-sum $(1 - x^N) / f(x)$.
-
-Source: Sungkon Chang, *Distribution of Zeckendorf Expressions*, INTEGERS 25 (2025), Article A25,
-Proposition 5 (`integers-2025-A25-prop-5`; arXiv:2308.12872v1, Section 4.1). -/
-public theorem_wanted hasSum_lStarBlockSumCount (L : List ℕ) (hL : 2 ≤ L.length)
-    (he : L.getD 0 0 ≠ 0) :
-    ∃ r : ℝ, 0 < r ∧ ∀ x ∈ Set.Ioo (-r) r,
-      HasSum (fun k => (lStarBlockSumCount L k : ℝ) * x ^ k)
-        ((1 - x ^ L.length) / (1 - ∑ k ∈ Finset.Ico 1 L.length, (L.getD (k - 1) 0 : ℝ) * x ^ k -
-          (1 + (L.getD (L.length - 1) 0 : ℝ)) * x ^ L.length))
-
 /-! ### Sections 3.3-4: the function `δ*` on `(0, 1)`
 
 Definitions and statements below follow the journal version (INTEGERS 25 (2025), Article A25,

@@ -144,12 +144,13 @@ private theorem touchpoint_mem_diameter (t : Triangle ℝ P) {i j : Fin 3} (hji 
     (AffineSubspace.vsub_mem_direction hj (t.touchpoint_mem_affineSpan ∅ i)) hn)
 
 /-- **The foot from a vertex to the bisector at another lies on the touch chord at the third.**
-For a nondegenerate triangle `ABC` with incenter `I` and touchpoints `D`, `E`, `F` on `BC`, `CA`,
-`AB`, the whole lines `CI` and `EF` meet in exactly one point `T`. It is the orthogonal projection
-of `B` onto `CI`, and the angle `BTC` is a right angle. The points `T`, `I`, `D`, `B`, `F` lie on
-the sphere with diameter `BI`, and `T` lies on the line through the midpoints of `AB` and `BC`.
-This does not assert that the five points on the sphere are distinct or that `T` lies on the
-segment `EF`. See Zhao, *Lemmas in Euclidean Geometry*, Lemma 8 (PDF p. 8). -/
+In a finite-dimensional real Euclidean affine space, let `ABC` be a nondegenerate triangle with
+incenter `I` and incircle touchpoints `D`, `E`, `F` on `BC`, `CA`, `AB`. Then `C ≠ I`, `E ≠ F`
+and `B ≠ I`, and the whole lines `CI` and `EF` meet in exactly one point `T`. It is the
+orthogonal projection of `B` onto `CI`, it differs from `B` and from `C`, and the angle `BTC` is
+a right angle. The points `T`, `I`, `D`, `B`, `F` lie on the sphere with diameter `BI`, and `T`
+lies on the line through the midpoints of `AB` and `BC`. The theorem does not assert that `T`
+lies on the segment `EF`. See Zhao, *Lemmas in Euclidean Geometry*, Lemma 8 (PDF p. 8). -/
 public theorem touchChord_projection [FiniteDimensional ℝ V] (t : Triangle ℝ P) :
     let A := t.points 0
     let B := t.points 1

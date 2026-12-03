@@ -5,3 +5,5 @@
 
 - [Bolus response of equal stirred tanks in series](tanks-in-series-bolus-response.md)
 - [The residence-time distribution of tanks in series is a gamma distribution](tanks-in-series-residence-time-distribution-is-gamma.md)
+- [Serial Transit Density](serial-transit-density.md)
+- [Serial Transit Law](serial-transit-law.md)

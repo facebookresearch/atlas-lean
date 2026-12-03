@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/Combinatorics/Perm/EulerianPolynomialCoefficients.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "af7483278c8b09810bd1664f25cbffec33012559a412d1d1449870bacbb66627", "rationale": "Replace the original header with the canonical Atlas Meta header and rewrite self-contained mathematical documentation for descent binomial polynomials, their rational coefficients and integer endpoint evaluations. Preserve all noncomment Lean tokens, declaration names, privacy, imports, options, hypotheses and independent carrier universes; wrap comments and continuation lines to 100 columns where needed.", "upstream_commit": "9a495da20622876d4a72852b4de7e0921e976bc0", "upstream_sha256": "720e363a65d9fedd919dbc2889657d2ab3430d3cc50ee829ab1e2eb86fd804fa"}
+  ]
+}

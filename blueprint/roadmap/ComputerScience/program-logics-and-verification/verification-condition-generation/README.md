@@ -24,3 +24,11 @@
 A binary search over arrays is verified through the verification conditions generated for its program.
 
 - [Verified MiniImp binary search](verified-miniimp-binary-search/README.md)
+
+## Syntactic verification conditions
+
+- [Conditions for an assignment](conditions-assign.md)
+- [Conditions for a conditional](conditions-ite.md)
+- [Conditions for a while loop](conditions-while-loop.md)
+- [Conditions for a sequence ending in an assignment](conditions-seq-assign.md)
+- [Conditions for a sequence ending in an annotated nonassignment](conditions-seq.md)

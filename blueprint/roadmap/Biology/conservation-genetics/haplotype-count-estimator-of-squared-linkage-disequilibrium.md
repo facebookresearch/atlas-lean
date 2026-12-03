@@ -8,7 +8,11 @@ In the form in which Ragsdale and Gravel write it, each term is the number of fo
 
 $$\widehat{D^2}=\frac{\binom{n_{AB}}{2}\binom{n_{ab}}{2}}{\binom{4}{2,0,0,2}\binom n4}+\frac{\binom{n_{Ab}}{2}\binom{n_{aB}}{2}}{\binom{4}{0,2,2,0}\binom n4}-\frac{2\,n_{AB}n_{Ab}n_{aB}n_{ab}}{\binom{4}{1,1,1,1}\binom n4},$$
 
-with multinomial coefficients $6$, $6$ and $24$. The three terms estimate the probabilities that four ordered draws show the haplotypes $(AB,AB,ab,ab)$, $(Ab,Ab,aB,aB)$ and $(AB,Ab,aB,ab)$, which are $f_{AB}^2f_{ab}^2$, $f_{Ab}^2f_{aB}^2$ and $f_{AB}f_{Ab}f_{aB}f_{ab}$. The estimator is not the square of an estimate of $D$, and it can be negative. It needs phased haplotypes; the estimator from unphased two-locus genotype counts is a different and much longer polynomial. This ordered-sampling interpretation predates Ragsdale and Gravel, who credit Strobeck and Morgan and Hudson; their paper also treats a different estimation problem for unphased genotypes.
+with multinomial coefficients $6$, $6$ and $24$. The three terms estimate the probabilities that four ordered draws show the haplotypes $(AB,AB,ab,ab)$, $(Ab,Ab,aB,aB)$ and $(AB,Ab,aB,ab)$, which are $f_{AB}^2f_{ab}^2$, $f_{Ab}^2f_{aB}^2$ and $f_{AB}f_{Ab}f_{aB}f_{ab}$. The estimator is not the square of an estimate of $D$, and it can be negative.
+
+## Remarks
+
+It needs phased haplotypes; the estimator from unphased two-locus genotype counts is a different and much longer polynomial. This ordered-sampling interpretation predates Ragsdale and Gravel, who credit Strobeck and Morgan and Hudson; their paper also treats a different estimation problem for unphased genotypes.
 
 ## Depends on
 
