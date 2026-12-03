@@ -10,6 +10,7 @@ module
 
 public import Mathlib.Data.Fin.VecNotation
 public import MathlibExt.Combinatorics.Enumerative.DescendingNaplesDyckPath
+import Mathlib.Data.Fintype.Fin
 import Mathlib.Data.List.GetD
 import Mathlib.Order.Interval.Finset.Fin
 
@@ -40,7 +41,7 @@ preceded by exactly $a_i - 1$ Down steps.
 
 Source: J. P. Carvalho, P. E. Harris, G. Rojas Kirby, N. Tripeny and A. R. Vindas Meléndez,
 *Enumerating k-Naples Parking Functions through Catalan Objects*, INTEGERS 24 (2024),
-Article A44, Section 3 (Remark 3.3). -/
+Article A44, Section 3, Remark 4. -/
 public def preferencePath {n : ℕ} (α : Fin n → ℕ) : Fin (2 * n) → Bool := fun j =>
   ((List.range n).flatMap fun s =>
     List.replicate (Finset.univ.filter fun i => α i = s + 1).card true ++ [false]).getD j false
@@ -51,7 +52,7 @@ $\mathrm{D}$ a Down step.
 
 Source: J. P. Carvalho, P. E. Harris, G. Rojas Kirby, N. Tripeny and A. R. Vindas Meléndez,
 *Enumerating k-Naples Parking Functions through Catalan Objects*, INTEGERS 24 (2024),
-Article A44, Section 3 (Figure 3). -/
+Article A44, Section 3, Figure 2. -/
 public theorem preferencePath_example :
     preferencePath ![1, 3, 3, 5, 6, 6] =
       ![true, false, false, true, true, false, false, true, false, true, true, false] := by
@@ -318,18 +319,6 @@ private theorem preferencePath_true_iff {n : ℕ} {α : Fin n → ℕ}
 private def upsBefore {n : ℕ} (α : Fin n → ℕ) (j : ℕ) : ℕ :=
   (Finset.univ.filter fun i => upIndex α i < j).card
 
-private theorem prefixFin_card {m j : ℕ} (hj : j ≤ m) :
-    (Finset.univ.filter fun a : Fin m => a.val < j).card = j := by
-  by_cases h : j < m
-  · let a : Fin m := ⟨j, h⟩
-    have e : (Finset.univ.filter fun b : Fin m => b.val < j) = Finset.Iio a := by
-      ext b
-      simp [a, Fin.lt_def]
-    rw [e, Fin.card_Iio]
-  · have e : j = m := by omega
-    subst j
-    simp
-
 private theorem preferencePath_up_card {n : ℕ} {α : Fin n → ℕ}
     (ha : ∀ i, 1 ≤ α i ∧ α i ≤ n) (hm : Monotone α) (j : ℕ) :
     (Finset.univ.filter fun a : Fin (2 * n) =>
@@ -364,7 +353,7 @@ private theorem preferencePath_height {n j : ℕ} {α : Fin n → ℕ}
     _ = 2 * (upsBefore α j : ℤ) - (j : ℤ) := by
       rw [Finset.sum_sub_distrib, ← Finset.sum_filter, ← Finset.sum_filter]
       simp only [Finset.sum_const, Int.nsmul_eq_mul, mul_one, preferencePath_up_card ha hm,
-        prefixFin_card hj, mul_comm (upsBefore α j : ℤ) 2]
+        Fin.card_filter_val_lt, min_eq_right hj, mul_comm (upsBefore α j : ℤ) 2]
 
 private theorem upsBefore_up {n : ℕ} {α : Fin n → ℕ} (hm : Monotone α) (i : Fin n) :
     upsBefore α (upIndex α i + 1) = i.val + 1 := by
@@ -530,13 +519,6 @@ private theorem fills_of_length {j : ℕ} {occ : List ℕ} (h : OccupiedIn j occ
   intro t ht htj
   exact List.mem_toFinset.mp (he ▸ Finset.mem_Icc.mpr ⟨ht, htj⟩)
 
-private theorem naplesPark_append_eq (n k : ℕ) (occ : List ℕ) (as bs : List ℕ) :
-    naplesPark n k occ (as ++ bs) =
-      (naplesPark n k occ as).bind (fun cur => naplesPark n k cur bs) := by
-  induction as generalizing occ with
-  | nil => rfl
-  | cons a as ih => simp [naplesPark, Option.bind_assoc, ih]
-
 private def parkedPrefix {n : ℕ} (α : Fin n → ℕ) (k j : ℕ) : Option (List ℕ) :=
   naplesPark n k [] ((List.ofFn α).take j)
 
@@ -545,7 +527,7 @@ private theorem parkedPrefix_succ {n : ℕ} (α : Fin n → ℕ) (k : ℕ) (a : 
       (naplesSpot n k occ (α a)).map fun s => s :: occ := by
   have ha : a.val < (List.ofFn α).length := by simp
   unfold parkedPrefix
-  rw [List.take_succ_eq_append_getElem ha, naplesPark_append_eq]
+  rw [List.take_succ_eq_append_getElem ha, naplesPark_append]
   simp only [List.getElem_ofFn]
   congr 1
   funext occ
@@ -554,7 +536,7 @@ private theorem parkedPrefix_succ {n : ℕ} (α : Fin n → ℕ) (k : ℕ) (a : 
 private theorem parkedPrefix_done {n k : ℕ} {α : Fin n → ℕ}
     (h : IsNaplesParkingFunction k α) (j : ℕ) : (parkedPrefix α k j).isSome := by
   obtain ⟨final, hf⟩ := Option.isSome_iff_exists.mp h.2
-  rw [← List.take_append_drop j (List.ofFn α), naplesPark_append_eq] at hf
+  rw [← List.take_append_drop j (List.ofFn α), naplesPark_append] at hf
   obtain ⟨occ, hr, _⟩ := Option.bind_eq_some_iff.mp hf
   unfold parkedPrefix
   simp [hr]
@@ -591,7 +573,7 @@ private theorem park_good_block {n k i j : ℕ} {α : Fin n → ℕ}
         have hαj : α a ≤ j := goodIndex_prefix hm hj a (by change t < j; omega)
         obtain ⟨s, his, hsp, hsj, hsfree⟩ := exists_free_between hin (by omega) hfilled
         have hreach : α a - k ≤ s := by omega
-        have hpick := naplesSpot_spec (k := k) prev (ha a)
+        have hpick := naplesSpot_spec k prev (ha a)
         cases hsel : naplesSpot n k prev (α a) with
         | none =>
           rw [hsel] at hpick
@@ -653,7 +635,7 @@ private theorem long_gap_prevents_parking {n k i j : ℕ} {α : Fin n → ℕ}
       have hd := parkedPrefix_done hpark (t + 1)
       change (parkedPrefix α k (a.val + 1)).isSome at hd
       rw [parkedPrefix_succ, show a.val = t from rfl, hp] at hd
-      have hspec := naplesSpot_spec (k := k) prev (hα a)
+      have hspec := naplesSpot_spec k prev (hα a)
       cases hsel : naplesSpot n k prev (α a) with
       | none => simp [hsel] at hd
       | some s =>
@@ -760,7 +742,7 @@ $h_{j'} > 0$.
 
 Source: J. P. Carvalho, P. E. Harris, G. Rojas Kirby, N. Tripeny and A. R. Vindas Meléndez,
 *Enumerating k-Naples Parking Functions through Catalan Objects*, INTEGERS 24 (2024),
-Article A44, Theorem 2.6 (published as Theorem 2). -/
+Article A44, Theorem 2. -/
 public theorem isNaplesParkingFunction_iff_of_monotone {n k : ℕ} {α : Fin n → ℕ}
     (hα : ∀ i, 1 ≤ α i ∧ α i ≤ n) (hmono : Monotone α) :
     IsNaplesParkingFunction k α ↔
