@@ -1,6 +1,7 @@
 # Analogs of the 5-core partition function
 
 - [Ramanujan's general theta function at powers of q](ramanujan-theta-pow.md)
+- [Coefficients of Ramanujan's theta function](coeff-ramanujan-theta-pow.md)
 - [The 5-core counts](five-core-count.md)
 - [The φ-analog of the 5-core partition function](phi-five-core-analog.md)
 - [The ψ-analog of the 5-core partition function](psi-five-core-analog.md)

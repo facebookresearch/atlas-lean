@@ -192,7 +192,7 @@ noncomputable def glmScore [Fintype ι] (φ : Dispersion) (X : Matrix ι κ ℝ)
 def glmWeights (X : Matrix ι κ ℝ) (o : ι → ℝ) (β : κ → ℝ) : ι → ℝ :=
   fun i => F.variance (glmPredictor X o β i)
 
-/-- The Hessian `-Xᵀ W X / φ` of the log likelihood. -/
+/-- The matrix `-Xᵀ W X / φ`, where `W` is the diagonal matrix of the working weights. -/
 noncomputable def glmHessian [Fintype ι] [DecidableEq ι] [DecidableEq κ] (φ : Dispersion)
     (X : Matrix ι κ ℝ) (o : ι → ℝ) (β : κ → ℝ) : Matrix κ κ ℝ :=
   -((φ : ℝ)⁻¹ • IRLS.weightedGram X (F.glmWeights X o β))
