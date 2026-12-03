@@ -25,14 +25,14 @@ to `x - 1 / J` with probability
 
 `P₋(x) = x (m (1 - p) + (1 - m) (1 - x (1 + s) / (1 + x s)))` (`downProb`),
 
-and stays at `x` otherwise (Gackou, Guillin and Personne 2020, Section 2). The model's domain is
-`s > -1`, `m, p ∈ [0, 1]` and `x ∈ I_J`; there `P₊` and `P₋` are probabilities with
-`P₊ + P₋ ≤ 1`, `P₋(0) = 0` and `P₊(1) = 0`, so the chain stays in `I_J`. `step` is the one-step
-expectation operator `(S₁ g)(x) = E_x[g(X_1)]`, and `expectation` its iterates, the `n`-step
-expectations `E_x[f(X_n)] = (S₁ⁿ f)(x)` of the chain. On the numbers `i ∈ {0, …, J}` of type-1
-individuals the chain is the stochastic matrix `transitionMatrix`, and
-`sum_matPow_transitionMatrix_mul` identifies `expectation` with its matrix powers:
-`∑ j, Pⁿ(i, j) f(j / J) = expectation J s m p n f (i / J)`.
+and stays at `x` otherwise (Gackou, Guillin and Personne; Section 4.3 of Gackou's thesis,
+Section 2 of the preprint). The model's domain is `s > -1`, `m, p ∈ [0, 1]` and `x ∈ I_J`; there
+`P₊` and `P₋` are probabilities with `P₊ + P₋ ≤ 1`, `P₋(0) = 0` and `P₊(1) = 0`, so the chain
+stays in `I_J`. `step` is the one-step expectation operator `(S₁ g)(x) = E_x[g(X_1)]`, and
+`expectation` its iterates, the `n`-step expectations `E_x[f(X_n)] = (S₁ⁿ f)(x)` of the chain. On
+the numbers `i ∈ {0, …, J}` of type-1 individuals the chain is the stochastic matrix
+`transitionMatrix`, and `sum_matPow_transitionMatrix_mul` identifies `expectation` with its matrix
+powers: `∑ j, Pⁿ(i, j) f(j / J) = expectation J s m p n f (i / J)`.
 
 Scaling. One step is one death and replacement, so a generation is `J` steps. In one step the
 frequency changes by `±1 / J`, with mean `(m (p - x) + (1 - m) s x (1 - x) / (1 + s x)) / J` and
@@ -61,9 +61,9 @@ With `m = 0` the chain is the Moran process of `Moran.lean` with mutant fitness 
 
 * G. Gackou, A. Guillin and A. Personne, *Quantitative approximation of the discrete Moran process
   by a Wright–Fisher diffusion*, J. Math. Biol. 81 (2020), 575–602,
-  doi:10.1007/s00285-020-01520-y; reproduced as Chapter 4 of G. Gackou, *Limites en grande
+  doi:10.1007/s00285-020-01520-y; a version of it is Chapter 4 of G. Gackou, *Limites en grande
   population du modèle de Moran et chaines de Markov bifurcantes*, PhD thesis, Université
-  Clermont Auvergne (2021), tel-03663404; preprint arXiv:1905.04040, Section 2.
+  Clermont Auvergne (2021), tel-03663404, Section 4.3; preprint arXiv:1905.04040, Section 2.
 * P. A. P. Moran, *Random processes in genetics*, Proc. Cambridge Philos. Soc. 54 (1958), 60–71.
 -/
 

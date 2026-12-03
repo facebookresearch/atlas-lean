@@ -23,13 +23,14 @@ approximated, after `n` steps, by the Wright–Fisher diffusion with generator
 `x (1 - x) ∂² + (s' x (1 - x) + m' (p - x)) ∂` at time `n / J²`, that is, by a solution `W` of
 the martingale problem for the Wright–Fisher diffusion with selection `s' / 2` and mutation rates
 `m' p`, `m' (1 - p)` (`Diffusion.IsSelectionMutationSolution`) at time `2 n / J²`. Gackou,
-Guillin and Personne bound the difference of the expectations of a `C⁴` test function by
-`a (e^{b t} - 1) / J` up to an `O(1 / J²)` term, with `t = n / J²`, and by `a (t + 1) / J` up to
-an `O(1 / J²)` term when immigration dominates selection, `m' > |s'|`.
+Guillin and Personne bound the difference of the expectations of a `C⁴` test function `f`, with
+`t = n / J²`, by `a (e^{b t} - 1) ((‖f'‖ + ‖f''‖) / J + K (‖f'‖ + ‖f''‖ + ‖f'''‖ + ‖f⁗‖) / J²)`,
+and by `a (t + 1) ((‖f'‖ + ‖f''‖) / J + (‖f'‖ + ‖f''‖ + ‖f'''‖ + ‖f⁗‖) / J²)` when immigration
+dominates selection, `m' > |s'|`, with the supremum norms over `[0, 1]`.
 
 Source: G. Gackou, A. Guillin and A. Personne, "Quantitative approximation of the discrete Moran
 process by a Wright–Fisher diffusion", J. Math. Biol. 81 (2020), 575–602,
-doi:10.1007/s00285-020-01520-y, reproduced as Chapter 4 of G. Gackou, "Limites en grande
+doi:10.1007/s00285-020-01520-y; a version of it is Chapter 4 of G. Gackou, "Limites en grande
 population du modèle de Moran et chaines de Markov bifurcantes", PhD thesis, Université Clermont
 Auvergne (2021), tel-03663404: Section 4.3 (model) and Theorem 4.4.1, with Lemma 4.4.6 and
 Proposition 4.4.7; preprint arXiv:1905.04040, Section 2 and Theorem 1.
@@ -45,14 +46,9 @@ namespace WantedExt.Biology.PopulationGenetics.MoranDiffusionErrorWanted
 open Domains.Biology.PopulationGenetics.MoranImmigration (expectation)
 open Domains.Biology.PopulationGenetics.Diffusion (IsSelectionMutationSolution)
 
--- The source writes the derivative norms as maxima over the grid `I_J`; its proof (thesis,
--- Lemma 4.4.6 and Proposition 4.4.7) bounds the derivatives on `[0, 1]`, as below. With maxima
--- over `I_J` the bound could not hold with constants independent of `f`: for
--- `f(y) = sin⁵(π J y)` the first four derivatives vanish on `I_J`, so it would force
--- `E_x[f(Y^J_n)] = E_x[f(X^J_n)] = 0`.
 /-- **Order-`1 / J` error of the Wright–Fisher diffusion approximation of the Moran model with
-weak selection and immigration** (Gackou, Guillin and Personne 2020; Theorem 4.4.1 in Chapter 4
-of Gackou's thesis, which reproduces the article).
+weak selection and immigration** (Gackou, Guillin and Personne; Theorem 4.4.1 in Chapter 4 of
+Gackou's thesis, its version of their article).
 
 Let `s' ∈ ℝ` and `m' ≥ 0`. For `p ∈ (0, 1)` and `J` individuals, let `X^J` be the Moran model
 with immigration and selection with selection `s = s' / J`, immigration probability `m = m' / J`
@@ -83,15 +79,19 @@ supremum norms of the derivatives are the least such bounds).
    `|E_x[f(X^J_n)] - E_x[f(Y^J_n)]| ≤ a (t + 1) ((M₁ + M₂) / J + (M₁ + M₂ + M₃ + M₄) / J²)`.
 
 So for a fixed time horizon, `n ≤ T J²`, the error is `O(1 / J)`, growing at most exponentially
-in time, and linearly when `m' > |s'|`. The source states the bounds for `n = ⌊t J²⌋` with
+in time, and linearly when `m' > |s'|`. Theorem 4.4.1 states the bounds for `n = ⌊t J²⌋` with
 `t ∈ [0, T]`; as they increase with `t`, this is the same as stating them for every `n` with
-`t = n / J²`. Its preprint (arXiv:1905.04040, Theorem 1) states the bounds as
-`(‖f'‖_J + ‖f''‖_J) a e^{bn} / J + o(1 / J)` and `(‖f'‖_J + ‖f''‖_J) a n / J + o(1 / J)`.
+`t = n / J²`. It writes the derivative norms as maxima over the grid `I_J`; its proof bounds the
+derivatives on `[0, 1]` (Lemma 4.4.6 and Proposition 4.4.7), as here, and with maxima over `I_J`
+the bound fails: for `f(y) = sin⁵(π J y)` the first four derivatives vanish on `I_J`, so it would
+force `E_x[f(Y^J_n)] = E_x[f(X^J_n)] = 0`, whereas `E_0[f(Y^J_1)] ≈ 0.0158` for `J = 10`,
+`s' = 0`, `m' = 1` and `p = 1 / 2`. The preprint (arXiv:1905.04040, Theorem 1) states the bounds
+as `(‖f'‖_J + ‖f''‖_J) a e^{bn} / J + o(1 / J)` and `(‖f'‖_J + ‖f''‖_J) a n / J + o(1 / J)`.
 
-Source: G. Gackou, A. Guillin and A. Personne, "Quantitative approximation of the discrete Moran
-process by a Wright–Fisher diffusion", J. Math. Biol. 81 (2020), 575–602,
-doi:10.1007/s00285-020-01520-y; G. Gackou, PhD thesis, Université Clermont Auvergne (2021),
-tel-03663404, Section 4.3 and Theorem 4.4.1; preprint arXiv:1905.04040, Theorem 1. -/
+Source: G. Gackou, PhD thesis, Université Clermont Auvergne (2021), tel-03663404, Chapter 4,
+Section 4.3 and Theorem 4.4.1, a version of G. Gackou, A. Guillin and A. Personne, "Quantitative
+approximation of the discrete Moran process by a Wright–Fisher diffusion", J. Math. Biol. 81
+(2020), 575–602, doi:10.1007/s00285-020-01520-y; preprint arXiv:1905.04040, Theorem 1. -/
 theorem_wanted moran_diffusionApproximation_error (s' m' : ℝ) (hm' : 0 ≤ m') :
     (∃ J₀ : ℕ, ∃ a b K : ℝ, 0 < a ∧ 0 < b ∧ 0 < K ∧
       ∀ p ∈ Ioo (0 : ℝ) 1, ∀ J : ℕ, J₀ ≤ J →
