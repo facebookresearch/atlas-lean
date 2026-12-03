@@ -27,27 +27,39 @@ open MeasureTheory ProbabilityTheory Set
 
 namespace MathlibExt.Probability.ReducedSplitting
 
-/-- Ordered consecutive-tip depths: `none` denotes extinction; `some []` a single tip. -/
+/-- An optional list of consecutive-tip depths in left-to-right order. `none` denotes extinction;
+`some xs` encodes `xs.length + 1` tips, so `some []` is the surviving singleton. The type
+itself imposes no height bound on the list entries. -/
 abbrev DepthTree := Option (List ℝ)
 
-/-- Graft the mother's (left) and daughter's (right) reduced trees at depth `h`.
-Suppress a split with fewer than two surviving branches. -/
+/-- Join the mother's left subtree to the daughter's right subtree at depth `h`. Two surviving
+lists `l,r` give `some (l ++ [h] ++ r)`; a missing subtree is omitted, and two missing
+subtrees give `none`. This is the same ordered-list operation as `joinGenealogies` in
+`WantedExt.Biology.CriticalBirthDeathSampleWanted`, not an identification of their tree laws. -/
 def graft (h : ℝ) : DepthTree → DepthTree → DepthTree
   | none, r => r
   | l, none => l
   | some l, some r => some (l ++ h :: r)
 
-/-- First time in `[s,T]` at which the integrated rate from `s` reaches budget `e`, or
-`T+1` if it never does. For nonnegative integrable rates the cumulative hazard is continuous. -/
+/-- For a real hazard `r` and budget `e`, take the infimum of the times `v ∈ [s,T]` with
+`e ≤ ∫_s^v r(z) dz`. If there are none, return `T+1` (no ring by the horizon). For a
+nonnegative integrable hazard on `[s,T]` the cumulative hazard is continuous, so a
+nonempty hitting set contains its first time. -/
 noncomputable def clock (r : ℝ → ℝ) (s T e : ℝ) : ℝ := by
   classical
   let hits := {u ∈ Icc s T | e ≤ ∫ z in s..u, r z}
   exact if hits.Nonempty then sInf hits else T + 1
 
-/-- The independent birth/death budgets at binary heap addresses (root `0`). -/
+/-- A clock configuration is a function `u : (ℕ × Bool) → ℝ`: `u(v,false)` is the birth
+budget and `u(v,true)` the death budget at binary address `v`. The root is `0`; after a
+split the continuing mother is at `2v+1` and the new daughter at `2v+2`. The type is just
+a coordinate space; independence and the budget distributions come from `clockLaw`. -/
 abbrev Clocks := (ℕ × Bool) → ℝ
 
-/-- Product law of the clocks. The two children of address `v` have disjoint sets of clocks. -/
+/-- The product probability law of i.i.d. rate-one exponential budgets indexed by
+`(v,flag) ∈ ℕ × Bool`: `false` selects the birth budget, `true` the death budget. Each
+coordinate has tail `P(E>e) = exp(−e)` for `e ≥ 0`. Rates of splitting and death enter
+through the integrated hazards, not through the distribution of these budgets. -/
 noncomputable def clockLaw : Measure Clocks :=
   Measure.infinitePi (fun _ : ℕ × Bool => expMeasure 1)
 
@@ -56,10 +68,15 @@ instance : IsProbabilityMeasure clockLaw := by
   unfold clockLaw
   infer_instance
 
-/-- Explore at most `d` successive events on each branch. `b` is the actual birth time and
-`s` the current time. A tie strictly before `T` (a null event for these clocks) goes to death.
-A tie of two clocks that never ring by `T` gives a surviving tip. An event exactly at `T`
-is not used. At zero fuel an unexplored branch is discarded. -/
+/-- Explore the plane tree from binary address `v`, birth time `b` and current time `s`, up to
+horizon `T`. Fuel zero returns `none` (unexplored, not a surviving tip). With fuel `d+1`,
+let `t` be the birth clock for rate `birth(y)` and budget `u(v,false)`, and `z` the death
+clock for `μ(y,y−b)` and budget `u(v,true)`, both started at `s`.
+
+If `T ≤ min(t,z)`, return `some []`: even a ring exactly at `T` leaves a tip. Otherwise,
+if `t < z`, explore with fuel `d` from time `t` on the left at `2v+1` (mother, birth time
+`b`) and on the right at `2v+2` (daughter, birth time `t`). Graft their surviving lists
+at depth `T−t`. In every other case return `none`, including a pre-horizon tie. -/
 noncomputable def explore (birth : ℝ → ℝ) (μ : ℝ → ℝ → ℝ) (T : ℝ) (u : Clocks) :
     ℕ → ℕ → ℝ → ℝ → DepthTree
   | 0, _, _, _ => none
@@ -72,8 +89,9 @@ noncomputable def explore (birth : ℝ → ℝ) (μ : ℝ → ℝ → ℝ) (T : 
         (explore birth μ T u d (2 * v + 2) t t)
       else none
 
-/-- The eventual finite-depth encoding starting with one root at zero. A path without a
-stabilized value is sent to `none`; finiteness is not assumed in this definition. -/
+/-- Starting with one root at address `0` and birth and current times both zero, take the
+eventual value of `explore birth μ T u d 0 0 0` as the fuel `d` increases. If no value
+is eventually constant, return `none`. This definition does not assume stabilization. -/
 noncomputable def reducedTree (birth : ℝ → ℝ) (μ : ℝ → ℝ → ℝ) (T : ℝ) (u : Clocks) : DepthTree := by
   classical
   exact if h : ∃ g, ∃ D, ∀ d ≥ D, explore birth μ T u d 0 0 0 = g then h.choose else none
@@ -87,11 +105,13 @@ theorem reducedTree_eq {birth : ℝ → ℝ} {μ : ℝ → ℝ → ℝ} {T : ℝ
   simpa [reducedTree, he] using
     (h' (max D D') (le_max_right ..)).symm.trans (h (max D D') (le_max_left ..))
 
-/-- With zero rate and a positive budget the clock does not ring by the horizon. -/
+/-- With zero rate and `e > 0`, the cumulative hazard never reaches `e`, so for any real
+`s,T` the clock returns its no-ring value `T+1`. -/
 theorem clock_zero {s T e : ℝ} (he : 0 < e) : clock (fun _ => 0) s T e = T + 1 := by
   simp [clock, not_le.mpr he]
 
-/-- A unit-rate clock reaches its positive budget at `s + e` if this is within the horizon. -/
+/-- For unit rate, if `0 ≤ e` and `s+e ≤ T` then the first time with cumulative hazard at
+least `e` is `s+e`. This includes `e = 0` (ring at the start) and `s+e = T`. -/
 theorem clock_one {s T e : ℝ} (he : 0 ≤ e) (hT : s + e ≤ T) :
     clock (fun _ => 1) s T e = s + e := by
   have h : {u ∈ Icc s T | e ≤ ∫ _ in s..u, (1 : ℝ)} = Icc (s + e) T := by
@@ -106,7 +126,8 @@ theorem clock_one {s T e : ℝ} (he : 0 ≤ e) (hT : s + e ≤ T) :
   dsimp only
   rw [h, ite_eq_left (nonempty_Icc.mpr hT), csInf_Icc hT]
 
-/-- For unit rate a budget beyond the remaining time does not ring by `T`. -/
+/-- For unit rate, if `T < s+e` then `clock (fun _ => 1) s T e = T+1`: no point of `[s,T]`
+accumulates the budget `e`. -/
 theorem clock_one_miss {s T e : ℝ} (h : T < s + e) : clock (fun _ => 1) s T e = T + 1 := by
   have hm : ¬ {u ∈ Icc s T | e ≤ ∫ _ in s..u, (1 : ℝ)}.Nonempty := by
     rintro ⟨u, ⟨_, hu⟩, he⟩
@@ -136,9 +157,10 @@ private theorem clockBudget_ae_pos (p : ℕ × Bool) : ∀ᵐ u ∂clockLaw, 0 <
   exact ((measurePreserving_eval_infinitePi (fun _ : ℕ × Bool => expMeasure 1) p).measure_preimage
     measurableSet_Iic.nullMeasurableSet).trans ((measureReal_eq_zero_iff).mp h)
 
-/-- Start with one root, no births, and unit mortality. On the independent clock space the
-probability of survival to `T > 0` is `exp (-T)`. A clock ringing exactly at the horizon is
-counted as survival by `explore`; the exponential marginal gives that point no mass. -/
+/-- For one root, birth rate zero, death rate one, and `T > 0`, the `clockLaw` probability
+that `reducedTree` is not `none` equals `exp(−T)`. Almost surely the birth clock never rings
+and survival agrees with the root mortality budget exceeding `T`. A mortality ring at `T`
+counts as survival in the recursion but has zero probability. -/
 theorem survival_zero_birth_unit_death {T : ℝ} (hT : 0 < T) :
     clockLaw.real {u | reducedTree (fun _ => 0) (fun _ _ => 1) T u ≠ none} = Real.exp (-T) := by
   have := isProbabilityMeasure_expMeasure (r := 1) zero_lt_one

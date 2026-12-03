@@ -23,42 +23,61 @@ open MeasureTheory Set Real
 
 namespace MathlibExt.Probability.ReducedSplitting
 
-/-- Death-time density at `v ≥ b` for a branch born at `b`, with calendar-time/age hazard `μ`.
-Only the triangle `0 ≤ b ≤ v ≤ T` is used. -/
+/-- For a branch born at calendar time `b`, let `μ(u,x)` be its death rate at time `u` and age
+`x`. At `0 ≤ b ≤ v ≤ T` its survival factor is `S(b,v) = exp(−∫_b^v μ(u,u−b) du)`, where the
+integral runs from `b` to `v`. The death-time density is `g(b,v) = μ(v,v−b) · S(b,v)`.
+This interpretation requires a nonnegative integrable hazard along the cohort. -/
 noncomputable def deathKernel (μ : ℝ → ℝ → ℝ) (b v : ℝ) : ℝ :=
   μ v (v - b) * exp (-(∫ u in b..v, μ u (u - b)))
 
-/-- The finite-horizon classical initial-value equation. At the endpoints the derivative
-is taken from within the interval, and neither rates nor solutions outside it are specified. -/
+/-- The classical finite-horizon initial-value condition on `F`. Write `λ = birth` and
+`g = deathKernel μ`. It requires `F(0) = 1` and, for every `0 ≤ t ≤ T`,
+
+`F′(t) = λ(T−t) · (F(t) − ∫₀ᵗ F(s) g(T−t,T−s) ds)`.
+
+The derivative is taken within `[0,T]`, hence from one side at either endpoint when `T > 0`.
+In `g(T−t,T−s)` the first argument is a birth time and the second a possible death time.
+The predicate does not assert existence or uniqueness. -/
 def SolvesInverseTail (birth : ℝ → ℝ) (μ : ℝ → ℝ → ℝ) (T : ℝ) (F : ℝ → ℝ) : Prop :=
   F 0 = 1 ∧ ∀ t ∈ Icc 0 T, HasDerivWithinAt F
     (birth (T - t) * (F t - ∫ s in 0..t, F s * deathKernel μ (T - t) (T - s))) (Icc 0 T) t
 
-/-- Integral form of (3). The integrability clause excludes interpreting a divergent
-Bochner integral by its default value. Uniqueness is equality only on `[0,T]`. -/
+/-- For `λ = birth` and `g = deathKernel μ`, put
+`R(u) = λ(T−u) · (F(u) − ∫₀ᵘ F(s) g(T−u,T−s) ds)`. This predicate requires all three:
+`F` is continuous on `[0,T]`, `R` is interval-integrable from `0` to `T`, and
+`F(t) = 1 + ∫₀ᵗ R(u) du` for each `0 ≤ t ≤ T`. In particular the initial value is one
+when `T ≥ 0`. No pointwise derivative, or equation outside the horizon, is required. -/
 def SolvesIntegratedTail (birth : ℝ → ℝ) (μ : ℝ → ℝ → ℝ) (T : ℝ) (F : ℝ → ℝ) : Prop :=
   let rhs := fun t => birth (T - t) * (F t - ∫ s in 0..t, F s * deathKernel μ (T - t) (T - s))
   ContinuousOn F (Icc 0 T) ∧ IntervalIntegrable rhs volume 0 T ∧
     ∀ t ∈ Icc 0 T, F t = 1 + ∫ u in 0..t, rhs u
 
-/-- At the origin the history integral in the classical equation drops out; the initial
-slope is the birth rate at the *observation* time, not at the root time. -/
+/-- If `T ≥ 0` and `F` satisfies the classical inverse-tail equation on `[0,T]`, then at zero
+it has derivative `birth(T)` within that interval: `F(0) = 1` and the integral from zero to
+zero vanishes. For `T > 0` this is the right derivative. -/
 theorem hasDerivWithinAt_origin {birth : ℝ → ℝ} {μ : ℝ → ℝ → ℝ} {T : ℝ} {F : ℝ → ℝ}
     (hT : 0 ≤ T) (h : SolvesInverseTail birth μ T F) :
     HasDerivWithinAt F (birth T) (Icc 0 T) 0 := by
   simpa [h.1] using h.2 0 ⟨le_rfl, hT⟩
 
-/-- Explicit inverse-tail candidate for age-independent mortality: the calendar-time integral
-immediately following (3) in Lambert, with net rate `birth - death`. -/
+/-- For birth rate `λ` and age-independent death rate `d`, the calendar-time scale is
+`1 + ∫_{T−t}^T λ(s) exp(∫_s^T (λ(u)−d(u)) du) ds`. Here `t` is depth, so `T−t` is a
+calendar time. Its inverse-tail interpretation uses the rate hypotheses and `0 ≤ t ≤ T`;
+the expression itself does not assert a law. -/
 noncomputable def ageIndependentScale (birth death : ℝ → ℝ) (T t : ℝ) : ℝ :=
   1 + ∫ s in T - t..T, birth s * exp (∫ u in s..T, birth u - death u)
 
-/-- In the time-homogeneous case the age-independent integral after (3) reduces, in depth
-coordinates, to `1 + ∫₀ᵗ b exp((b-d)s) ds`. This definition does not branch on criticality. -/
+/-- For constant birth rate `b` and death rate `d`, define
+`W(t) = 1 + ∫₀ᵗ b exp((b−d)s) ds`. The integral expression is defined for real `b,d,t`;
+its branching-tree interpretation uses nonnegative rates and depth `0 ≤ t ≤ T`. There is
+no division by `b−d` in the definition. -/
 noncomputable def homogeneousScale (b d t : ℝ) : ℝ :=
   1 + ∫ s in 0..t, b * exp ((b - d) * s)
 
-/-- Calendar and depth coordinates give the same scale for constant rates. -/
+/-- For constant rates `b,d`, the calendar-time formula `ageIndependentScale` equals
+`1 + ∫₀ᵗ b exp((b−d)s) ds = homogeneousScale b d t`. Substituting depth `T−s` for
+calendar time `s` removes the observation time `T`. The integral identity holds for all
+real parameters. -/
 theorem ageIndependentScale_const (b d T t : ℝ) :
     ageIndependentScale (fun _ => b) (fun _ => d) T t = homogeneousScale b d t := by
   simp only [ageIndependentScale, homogeneousScale, intervalIntegral.integral_const, smul_eq_mul]
@@ -67,31 +86,39 @@ theorem ageIndependentScale_const (b d T t : ℝ) :
   simpa using intervalIntegral.integral_comp_sub_left (fun x => b * exp ((b - d) * x))
     (a := T - t) (b := T) T
 
-/-- Evaluation of the integral for distinct rates, including the subcritical case `b < d`. -/
+/-- For real `b ≠ d` and real depth `t`, `homogeneousScale b d t` equals
+`1 + (b/(b−d)) · (exp((b−d)t) − 1)`. Both signs of `b−d` are allowed; equality of the
+rates is excluded because this formula divides by their difference. -/
 theorem homogeneousScale_of_ne {b d : ℝ} (h : b ≠ d) (t : ℝ) :
     homogeneousScale b d t = 1 + b / (b - d) * (exp ((b - d) * t) - 1) := by
   rw [homogeneousScale, intervalIntegral.integral_const_mul,
     intervalIntegral.integral_comp_mul_left exp (sub_ne_zero.mpr h), integral_exp]
   simp [div_eq_mul_inv, mul_assoc]
 
-/-- Differentiating the scale integral works at criticality without dividing by net growth. -/
+/-- For every real `b,d,t`, the derivative at `t` of the constant-rate scale
+`1 + ∫₀ᵗ b exp((b−d)s) ds` is `b exp((b−d)t)`. In particular it is `b` when `b = d`. -/
 theorem hasDerivAt_homogeneousScale (b d t : ℝ) :
     HasDerivAt (homogeneousScale b d) (b * exp ((b - d) * t)) t := by
   have h : Continuous (fun s : ℝ => b * exp ((b - d) * s)) := by fun_prop
   exact (intervalIntegral.integral_hasDerivAt_right (h.intervalIntegrable 0 t)
     h.aestronglyMeasurable.stronglyMeasurableAtFilter h.continuousAt).const_add 1
 
-/-- For constant mortality the kernel depends only on elapsed time, not on absolute time. -/
+/-- For constant mortality `d`, `deathKernel (fun _ _ => d) b v = d · exp(−(v−b)d)`.
+The identity holds for real `d,b,v`; it gives the death-time density at `v ≥ b` for a
+branch born at `b` when `d ≥ 0`. -/
 theorem deathKernel_const (d b v : ℝ) : deathKernel (fun _ _ => d) b v =
     d * exp (-((v - b) * d)) := by simp [deathKernel]
 
-/-- Evaluation of (4) at equal rates, without a zero denominator. -/
+/-- At equal rates `b = d`, the integrand is constant, so `homogeneousScale b b t = 1 + b·t`
+for every real `b,t`. This includes the zero-rate scale `1`. -/
 theorem homogeneousScale_critical (b t : ℝ) : homogeneousScale b b t = 1 + b * t := by
   simp [homogeneousScale, mul_comm]
 
-/-- The constant-rate integral actually solves the classical age-dependent equation with
-constant kernel, including at criticality. The convolution is evaluated by differentiating
-`(F(s) - exp((b-d)s)) * exp(-d(t-s))` with respect to `s`. -/
+/-- Let `W(t) = 1 + ∫₀ᵗ b exp((b−d)s) ds`. Then `W(0) = 1` and, within `[0,T]`,
+`W′(t) = b · (W(t) − ∫₀ᵗ W(s) d exp(−(t−s)d) ds)`. This holds for all real `b,d,T`,
+including equal rates; it verifies a solution, not uniqueness or identification with a
+random tree's inverse tail. The convolution follows by differentiating
+`(W(s) − exp((b−d)s)) · exp(−d(t−s))` in `s`. -/
 theorem homogeneousScale_solves (b d T : ℝ) :
     SolvesInverseTail (fun _ => b) (fun _ _ => d) T (homogeneousScale b d) := by
   refine ⟨by simp [homogeneousScale], ?_⟩
