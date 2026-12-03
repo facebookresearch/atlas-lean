@@ -31,7 +31,7 @@ move away from $G$; $n$ is the number of taxa.
 
 ## Depends on
 
-- [Is LCAReconciliation](../../../../not-yet-classified/lcareconciliation/is-lcareconciliation.md)
+- [Is LCAReconciliation](../lcareconciliation/is-lcareconciliation.md)
 
 ## Expansion
 
