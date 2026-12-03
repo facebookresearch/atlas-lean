@@ -1276,4 +1276,121 @@ theorem sub_le_numReuses (hP : Function.Involutive P) (hPf : ∀ v, P v ≠ v)
 
 end Main
 
+/-- **k-break distances and lower bounds on breakpoint reuse.** Let `P` and `Q` be genomes on the
+vertex set `V` of their circular breakpoint graph, involutions of `V` with no fixed point, so that
+each has `n = |V|/2` adjacencies (black edges; `n = |P|`, the number of synteny blocks). Let
+`c = numCycles P Q` be the number of cycles of their breakpoint graph and
+`c_odd = numOddCycles P Q` the number of those with an odd number of black edges, and write `d_k`
+for the `k`-break distance `kBreakDist k P Q`. A series of `m` `k`-breaks from `P` to `Q` is a
+list `l` of length `m` such that `P :: l` is a chain of `k`-breaks (`IsKBreak k`) ending at `Q`;
+its number of breaks `numBreaksAlong P l` is the sum of `numBreaks` over its steps, and
+`numCompleteAlong 3 P l` counts its steps making exactly three breaks, its complete `3`-breaks.
+Then, with subtraction truncated at `0`:
+1. `d_2 = n - c`;
+2. `d_3 = (n - c_odd)/2`;
+3. every series of `m` `k`-breaks from `P` to `Q` makes at least `m + d_2` breaks, and some series
+   of `d_3` `3`-breaks from `P` to `Q` makes exactly `d_3 + d_2` breaks;
+4. every series of `m` `3`-breaks from `P` to `Q` with `t` complete `3`-breaks has
+   `m ≥ max (d_2 - t) d_3`; for every `t`, some series of exactly `max (d_2 - t) d_3` `3`-breaks
+   from `P` to `Q` has at most `t` complete `3`-breaks; and every series of `3`-breaks from `P` to
+   `Q` with `t` complete `3`-breaks makes at least `d_2 + max (d_2 - t) d_3` breaks, and at least
+   `2 d_2 - t` breaks when `t ≤ d_2 - d_3`;
+5. let `b = numBreaks P Q` be the number of breakpoints of `P` and `Q`, the adjacencies of `P`
+   that are not adjacencies of `Q` (`IsBreakpoint P Q`). If the breaks of a series of `k`-breaks
+   from `P` to `Q` are placed at breakpoints, as a list of breakpoints with one entry per break,
+   then at least `(number of breaks) - b` entries repeat an earlier entry (`numReuses`): the series
+   reuses breakpoints at least that many times. If moreover `n = 281`, `d_2 = 246`, `d_3 = 139` and
+   `b = 281`, the values the source reports for the circularized human and mouse genomes on 281
+   synteny blocks, then every series of `3`-breaks from `P` to `Q` makes at least `385` breaks,
+   reuses breakpoints at least `104` times however its breaks are placed at breakpoints, and has
+   reuse rate `(number of breaks)/b` at least `385/281`.
+
+A `k`-break here cuts at most `k` adjacencies and joins their extremities in a new way, so a
+`2`-break is also a `3`-break, as in the source.
+
+Source: M. A. Alekseyev and P. A. Pevzner, "Are there rearrangement hotspots in the human
+genome?", PLoS Comput. Biol. 3(11) (2007) e209, Results: Theorems 1 and 2 (Multi-Break Distance
+between Circular Genomes), Theorem 4, Corollary 5, Theorem 6 and Corollary 7 (Transpositions and
+breakpoint re-use); the human and mouse values are the source's data. -/
+theorem kBreak_distances_breakpoint_reuse {P Q : V → V} (hP : Function.Involutive P)
+    (hPf : ∀ v, P v ≠ v) (hQ : Function.Involutive Q) (hQf : ∀ v, Q v ≠ v) :
+    kBreakDist 2 P Q = Fintype.card V / 2 - numCycles P Q ∧
+    kBreakDist 3 P Q = (Fintype.card V / 2 - numOddCycles P Q) / 2 ∧
+    ((∀ (k : ℕ) (l : List (V → V)), (P :: l).IsChain (IsKBreak k) →
+        (P :: l).getLast? = some Q → l.length + kBreakDist 2 P Q ≤ numBreaksAlong P l) ∧
+      ∃ l : List (V → V), (P :: l).IsChain (IsKBreak 3) ∧ (P :: l).getLast? = some Q ∧
+        l.length = kBreakDist 3 P Q ∧
+        numBreaksAlong P l = kBreakDist 3 P Q + kBreakDist 2 P Q) ∧
+    ((∀ l : List (V → V), (P :: l).IsChain (IsKBreak 3) → (P :: l).getLast? = some Q →
+        max (kBreakDist 2 P Q - numCompleteAlong 3 P l) (kBreakDist 3 P Q) ≤ l.length) ∧
+      (∀ t : ℕ, ∃ l : List (V → V), (P :: l).IsChain (IsKBreak 3) ∧
+        (P :: l).getLast? = some Q ∧ l.length = max (kBreakDist 2 P Q - t) (kBreakDist 3 P Q) ∧
+        numCompleteAlong 3 P l ≤ t) ∧
+      (∀ l : List (V → V), (P :: l).IsChain (IsKBreak 3) → (P :: l).getLast? = some Q →
+        kBreakDist 2 P Q + max (kBreakDist 2 P Q - numCompleteAlong 3 P l) (kBreakDist 3 P Q) ≤
+          numBreaksAlong P l) ∧
+      (∀ l : List (V → V), (P :: l).IsChain (IsKBreak 3) → (P :: l).getLast? = some Q →
+        numCompleteAlong 3 P l ≤ kBreakDist 2 P Q - kBreakDist 3 P Q →
+        2 * kBreakDist 2 P Q - numCompleteAlong 3 P l ≤ numBreaksAlong P l)) ∧
+    ((∀ (k : ℕ) (l : List (V → V)) (pos : List (Sym2 V)), (P :: l).IsChain (IsKBreak k) →
+        (P :: l).getLast? = some Q → pos.length = numBreaksAlong P l →
+        (∀ e ∈ pos, IsBreakpoint P Q e) → numBreaksAlong P l - numBreaks P Q ≤ numReuses pos) ∧
+      (Fintype.card V = 2 * 281 → kBreakDist 2 P Q = 246 → kBreakDist 3 P Q = 139 →
+        numBreaks P Q = 281 →
+        ∀ l : List (V → V), (P :: l).IsChain (IsKBreak 3) → (P :: l).getLast? = some Q →
+          385 ≤ numBreaksAlong P l ∧
+          (∀ pos : List (Sym2 V), pos.length = numBreaksAlong P l →
+            (∀ e ∈ pos, IsBreakpoint P Q e) → 104 ≤ numReuses pos) ∧
+          (385 / 281 : ℚ) ≤ (numBreaksAlong P l : ℚ) / numBreaks P Q)) := by
+  have h1 := kBreakDist_two_eq hP hPf hQ hQf
+  have h2 := kBreakDist_three_eq hP hPf hQ hQf
+  have hc := numCycles_le hQ hQf P
+  have hc2 := two_mul_numCycles_le (Z := Q) hP hPf
+  -- every series of `3`-breaks has `d_2 ≤ m + t` and `d_3 ≤ m`
+  have hm : ∀ l : List (V → V), (P :: l).IsChain (IsKBreak 3) → (P :: l).getLast? = some Q →
+      max (kBreakDist 2 P Q - numCompleteAlong 3 P l) (kBreakDist 3 P Q) ≤ l.length := by
+    intro l hl1 hl2
+    have := numCycles_le_add_numComplete hQ l P Q hP hPf hl1 hl2
+    rw [numCycles_self hQ hQf] at this
+    have h3 := kBreakDist_le hl1 hl2
+    omega
+  have hb : ∀ l : List (V → V), (P :: l).IsChain (IsKBreak 3) → (P :: l).getLast? = some Q →
+      kBreakDist 2 P Q + max (kBreakDist 2 P Q - numCompleteAlong 3 P l) (kBreakDist 3 P Q) ≤
+        numBreaksAlong P l := by
+    intro l hl1 hl2
+    have := hm l hl1 hl2
+    have := length_add_kBreakDist_two_le hP hPf hQ hQf hl1 hl2
+    omega
+  have hr : ∀ (k : ℕ) (l : List (V → V)) (pos : List (Sym2 V)), (P :: l).IsChain (IsKBreak k) →
+      (P :: l).getLast? = some Q → pos.length = numBreaksAlong P l →
+      (∀ e ∈ pos, IsBreakpoint P Q e) → numBreaksAlong P l - numBreaks P Q ≤ numReuses pos := by
+    intro k l pos _ _ hlen hpos
+    rw [← hlen]
+    exact sub_le_numReuses hP hPf hQ hpos
+  refine ⟨h1, h2, ⟨fun k l hl1 hl2 => length_add_kBreakDist_two_le hP hPf hQ hQf hl1 hl2, ?_⟩,
+    ⟨hm, ?_, hb, ?_⟩, ⟨hr, ?_⟩⟩
+  · obtain ⟨l, hl1, hl2, hlen, -, hbr⟩ := exists_series hP hPf hQ hQf
+      (Fintype.card V / 2 - numCycles P Q - (Fintype.card V / 2 - numOddCycles P Q) / 2)
+    refine ⟨l, hl1, hl2, ?_, ?_⟩
+    · rw [hlen, h2]; omega
+    · rw [hbr, h1, h2]; omega
+  · intro t
+    obtain ⟨l, hl1, hl2, hlen, hcomp, -⟩ := exists_series hP hPf hQ hQf t
+    exact ⟨l, hl1, hl2, by rw [hlen, h1, h2], hcomp⟩
+  · intro l hl1 hl2 ht
+    have := hb l hl1 hl2
+    omega
+  · intro _ hd2 hd3 hnb l hl1 hl2
+    have hbr : 385 ≤ numBreaksAlong P l := by
+      have := length_add_kBreakDist_two_le hP hPf hQ hQf hl1 hl2
+      have := kBreakDist_le hl1 hl2
+      omega
+    refine ⟨hbr, fun pos hlen hpos => ?_, ?_⟩
+    · have := hr 3 l pos hl1 hl2 hlen hpos
+      omega
+    · rw [hnb]
+      have : (385 : ℚ) ≤ numBreaksAlong P l := by exact_mod_cast hbr
+      push_cast
+      exact div_le_div_of_nonneg_right this (by norm_num)
+
 end Domains.Biology.ComputationalBiology.KBreakDistances
