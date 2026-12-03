@@ -70,7 +70,7 @@ theorem density_path_all : density pathWeights {0, 1, 2} = 2 / 3 := by
 /-- Deleting `0`, of minimum weighted degree, from `{0, 1, 2}` raises the density to `1`. -/
 example :
     density pathWeights {0, 1, 2} ≤ density pathWeights (({0, 1, 2} : Finset (Fin 3)).erase 0) := by
-  refine (reverseSearchTree_monotone_density pathWeights pathWeights_symm pathWeights_mem).1
+  refine (reverse_search_tree_monotone_density pathWeights pathWeights_symm pathWeights_mem).1
     {0, 1, 2} 0 (by simp) (by decide) fun u hu => ?_
   simp only [Finset.mem_insert, Finset.mem_singleton] at hu
   rcases hu with rfl | rfl | rfl <;>
@@ -83,7 +83,7 @@ example : density pathWeights (({0, 1, 2} : Finset (Fin 3)).erase 0) = 1 := by
 /-- `{1, 2}` is the parent of `{0, 1, 2}`: the nodes `0` and `2` tie for the minimum weighted
 degree, and `0` comes first. -/
 theorem parent_path_all : parent pathWeights {0, 1, 2} = {1, 2} := by
-  refine ((reverseSearchTree_monotone_density pathWeights pathWeights_symm
+  refine ((reverse_search_tree_monotone_density pathWeights pathWeights_symm
     pathWeights_mem).2.2.1 {1, 2} 0 (by decide)).2 fun u hu => ?_
   simp only [Finset.mem_insert, Finset.mem_singleton] at hu
   rcases hu with rfl | rfl
@@ -95,7 +95,7 @@ theorem parent_path_all : parent pathWeights {0, 1, 2} = {1, 2} := by
 
 /-- `{0, 1, 2}` is no child of `{0, 2}`: the added node `1` has the largest weighted degree. -/
 example : parent pathWeights (insert 1 {0, 2}) ≠ {0, 2} := by
-  rw [Ne, (reverseSearchTree_monotone_density pathWeights pathWeights_symm
+  rw [Ne, (reverse_search_tree_monotone_density pathWeights pathWeights_symm
     pathWeights_mem).2.2.1 {0, 2} 1 (by decide)]
   intro h
   have h0 := h 0 (by simp)
@@ -105,42 +105,42 @@ example : parent pathWeights (insert 1 {0, 2}) ≠ {0, 2} := by
 
 /-- Three applications of the parent map take `{0, 1, 2}` to the root `∅`. -/
 example : (parent pathWeights)^[3] {0, 1, 2} = ∅ :=
-  (reverseSearchTree_monotone_density pathWeights pathWeights_symm pathWeights_mem).2.2.2.1
+  (reverse_search_tree_monotone_density pathWeights pathWeights_symm pathWeights_mem).2.2.2.1
     {0, 1, 2}
 
 /-! ### The traversal -/
 
 /-- With threshold `1`, the traversal from `∅` outputs the edge `{0, 1}`. -/
 example : ({0, 1} : Finset (Fin 3)) ∈ (denseModuleSearch pathWeights 1 ∅).reduceOption := by
-  rw [((reverseSearchTree_monotone_density pathWeights pathWeights_symm
+  rw [((reverse_search_tree_monotone_density pathWeights pathWeights_symm
     pathWeights_mem).2.2.2.2.2 1 one_pos).2.1, density_path_edge]
 
 /-- With threshold `1`, the traversal from `∅` outputs each node. -/
 example (v : Fin 3) :
     ({v} : Finset (Fin 3)) ∈ (denseModuleSearch pathWeights 1 ∅).reduceOption := by
-  rw [((reverseSearchTree_monotone_density pathWeights pathWeights_symm
+  rw [((reverse_search_tree_monotone_density pathWeights pathWeights_symm
     pathWeights_mem).2.2.2.2.2 1 one_pos).2.1]
   simp [density]
 
 /-- With threshold `1`, the traversal from `∅` outputs neither `{0, 2}` nor `{0, 1, 2}`. -/
 example : ({0, 2} : Finset (Fin 3)) ∉ (denseModuleSearch pathWeights 1 ∅).reduceOption ∧
     ({0, 1, 2} : Finset (Fin 3)) ∉ (denseModuleSearch pathWeights 1 ∅).reduceOption := by
-  rw [((reverseSearchTree_monotone_density pathWeights pathWeights_symm
+  rw [((reverse_search_tree_monotone_density pathWeights pathWeights_symm
     pathWeights_mem).2.2.2.2.2 1 one_pos).2.1,
-    ((reverseSearchTree_monotone_density pathWeights pathWeights_symm
+    ((reverse_search_tree_monotone_density pathWeights pathWeights_symm
     pathWeights_mem).2.2.2.2.2 1 one_pos).2.1, density_path_nonedge, density_path_all]
   norm_num
 
 /-- With threshold `2 / 3`, the traversal from `∅` outputs `{0, 1, 2}`. -/
 example :
     ({0, 1, 2} : Finset (Fin 3)) ∈ (denseModuleSearch pathWeights (2 / 3) ∅).reduceOption := by
-  rw [((reverseSearchTree_monotone_density pathWeights pathWeights_symm
+  rw [((reverse_search_tree_monotone_density pathWeights pathWeights_symm
     pathWeights_mem).2.2.2.2.2 (2 / 3) (by norm_num)).2.1, density_path_all]
 
 /-- With threshold `1`, the traversal from `∅` rejects at most `9` candidates in a row. -/
 example (l : List (Option (Finset (Fin 3)))) (hl : l <:+: denseModuleSearch pathWeights 1 ∅)
     (hnone : ∀ x ∈ l, x = none) : l.length ≤ 9 :=
-  ((reverseSearchTree_monotone_density pathWeights pathWeights_symm
+  ((reverse_search_tree_monotone_density pathWeights pathWeights_symm
     pathWeights_mem).2.2.2.2.2 1 one_pos).2.2 l hl hnone
 
 end Cslib.Bioinformatics.InteractionNetworks.DenseModuleEnumeration
