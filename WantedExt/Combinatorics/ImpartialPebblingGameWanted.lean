@@ -17,6 +17,8 @@ public import MathlibExt.GameTheory.PebblingCompleteThreeLargePile
 public import MathlibExt.GameTheory.PebblingCompleteThreeEmptyPile
 public import MathlibExt.GameTheory.PebblingCompleteTwo
 public import MathlibExt.GameTheory.PebblingCompleteThreeOneThreshold
+public import MathlibExt.GameTheory.PebblingCompleteFourOneThreshold
+public import MathlibExt.GameTheory.PebblingCycleFourParity
 
 /-!
 # Impartial two-player `(k+1:k)`-pebbling games on `K_3` and `C_4`
@@ -44,16 +46,6 @@ open SpragueGrundy
 /-! ### Theorem 1 (Fiorini, Lind, Woldar, and Wong), quoted -/
 
 
-/-- **All-N threshold of $(2:1)$-pebbling on $K_4$.** The least number $m$ such that every
-$(2:1)$-pebbling game on the complete graph $K_4$ with $m$ pebbles in total is an N-game, written
-$m^{(2:1)}(K_4)$, exists and equals $23$.
-
-Source: Barker, DeStefano, Fiorini, Gohn, Miller, Roeder, and Wong, *Generalized Impartial
-Two-player Pebbling Games on `K_3` and `C_4`*, Journal of Integer Sequences 27 (2024),
-Article 24.5.8, Theorem 1(c), quoting Fiorini, Lind, Woldar, and Wong (2021). -/
-public theorem_wanted isLeast_pebblingAllNTotals_completeFour_one :
-    IsLeast (pebblingAllNTotals (⊤ : SimpleGraph (Fin 4)) 1) 23
-
 /-- **All-N threshold of $(2:1)$-pebbling on $K_n$ for odd $n$.** For every odd $n \ge 5$, the
 least number $m$ such that every $(2:1)$-pebbling game on the complete graph $K_n$ with $m$
 pebbles in total is an N-game, written $m^{(2:1)}(K_n)$, exists and equals $n + 2$.
@@ -76,48 +68,7 @@ public theorem_wanted isLeast_pebblingAllNTotals_complete_even (n : ℕ) (hn : 6
 
 /-! ### `(k+1:k)`-pebbling on `K_3` -/
 
-/-- **All-N threshold of $(k+1:k)$-pebbling on $K_3$.** For every positive integer $k$, the least
-number $m$ such that every $(k+1:k)$-pebbling game on the complete graph $K_3$ with $m$ pebbles in
-total is an N-game, written $m^{(k+1:k)}(K_3)$, exists and equals $6k + 1$.
-
-Source: Barker, DeStefano, Fiorini, Gohn, Miller, Roeder, and Wong, *Generalized Impartial
-Two-player Pebbling Games on `K_3` and `C_4`*, Journal of Integer Sequences 27 (2024),
-Article 24.5.8, Theorem 2. -/
-public theorem_wanted isLeast_pebblingAllNTotals_completeThree (k : ℕ) (hk : 0 < k) :
-    IsLeast (pebblingAllNTotals (⊤ : SimpleGraph (Fin 3)) k) (6 * k + 1)
-
 /-! ### `(2:1)`-pebbling on `C_4` -/
-
-/-- **Parity decides $(2:1)$-pebbling on $C_4$ in $\hat X_{aabb} \cup X_{abac}$.** Consider the
-$(2:1)$-pebbling game on the cycle $C_4$ with vertices $v_0, v_1, v_2, v_3$, where $v_i$ is
-adjacent to $v_{i \pm 1}$ (indices mod $4$), and let $a = (a_0, a_1, a_2, a_3)$ be a position
-with $a_i$ pebbles on $v_i$. Suppose that $a$ lies in $\hat X_{aabb} \cup X_{abac}$, where
-$\hat X_{aabb}$ means that for some $i \in \{0, 1\}$, $a_i \equiv a_{i+1}$ and
-$a_{i+2} \equiv a_{i-1} \pmod 3$, and $X_{abac}$ means that for some $i \in \{0, 1\}$,
-$a_i \equiv a_{i+2} \pmod 3$ and $a_i$, $a_{i+1}$, $a_{i-1}$ are pairwise incongruent mod $3$.
-Then $a$ is a P-position if and only if $a_0 + a_1 + a_2 + a_3$ is even.
-
-Source: Barker, DeStefano, Fiorini, Gohn, Miller, Roeder, and Wong, *Generalized Impartial
-Two-player Pebbling Games on `K_3` and `C_4`*, Journal of Integer Sequences 27 (2024),
-Article 24.5.8, Theorem 16. -/
-public theorem_wanted pebbling_cycleFour_isP_iff_even (a : Fin 4 → ℕ)
-    (ha : C4PatternAABBHat a ∨ C4PatternABAC a) :
-    IsP (pebblingGame (SimpleGraph.cycleGraph 4) 1) a ↔ Even (∑ i, a i)
-
-/-- **Positions in $\hat Y_{abab}$ are P-positions of $(2:1)$-pebbling on $C_4$.** Consider the
-$(2:1)$-pebbling game on the cycle $C_4$ with vertices $v_0, v_1, v_2, v_3$, where $v_i$ is
-adjacent to $v_{i \pm 1}$ (indices mod $4$). Every position $a = (a_0, a_1, a_2, a_3)$, with
-$a_i$ pebbles on $v_i$, that lies in $\hat Y_{abab}$, that is, with $a_0 \equiv a_2$ and
-$a_1 \equiv a_3 \pmod 4$, is a P-position.
-
-The paper's sets range over positive totals; this statement also covers the empty position,
-which lies in $\hat Y_{abab}$ and is a P-position because no move is possible from it.
-
-Source: Barker, DeStefano, Fiorini, Gohn, Miller, Roeder, and Wong, *Generalized Impartial
-Two-player Pebbling Games on `K_3` and `C_4`*, Journal of Integer Sequences 27 (2024),
-Article 24.5.8, Theorem 17. -/
-public theorem_wanted pebbling_cycleFour_isP_of_modFourABABHat (a : Fin 4 → ℕ)
-    (ha : C4ModFourABABHat a) : IsP (pebblingGame (SimpleGraph.cycleGraph 4) 1) a
 
 /-- **Positions in $(X_{abab} \cup X_{aabc} \cup X_{aaab}) \cap \hat Y_{abac}$ are P-positions
 of $(2:1)$-pebbling on $C_4$.** Consider the
@@ -137,18 +88,6 @@ Article 24.5.8, Theorem 18. -/
 public theorem_wanted pebbling_cycleFour_isP_of_modFourABACHat (a : Fin 4 → ℕ)
     (hX : C4PatternABAB a ∨ C4PatternAABC a ∨ C4PatternAAAB a) (hY : C4ModFourABACHat a) :
     IsP (pebblingGame (SimpleGraph.cycleGraph 4) 1) a
-
-/-- **Positions in $Y_{aabc}$ are N-positions of $(2:1)$-pebbling on $C_4$.** Consider the
-$(2:1)$-pebbling game on the cycle $C_4$ with vertices $v_0, v_1, v_2, v_3$, where $v_i$ is
-adjacent to $v_{i \pm 1}$ (indices mod $4$). Let $a = (a_0, a_1, a_2, a_3)$ be a position, with
-$a_i$ pebbles on $v_i$, that lies in $Y_{aabc}$: for some $i$, $a_{i+2} \equiv a_i + 2$ and
-$a_{i+1} \equiv a_{i-1} + 1 \pmod 4$. Then $a$ is an N-position, that is, not a P-position.
-
-Source: Barker, DeStefano, Fiorini, Gohn, Miller, Roeder, and Wong, *Generalized Impartial
-Two-player Pebbling Games on `K_3` and `C_4`*, Journal of Integer Sequences 27 (2024),
-Article 24.5.8, Theorem 19. -/
-public theorem_wanted pebbling_cycleFour_isN_of_modFourAABC (a : Fin 4 → ℕ)
-    (ha : C4ModFourAABC a) : ¬ IsP (pebblingGame (SimpleGraph.cycleGraph 4) 1) a
 
 /-- **Positions in $(X_{abab} \cup X_{aabc} \cup X_{aaab}) \cap (\hat Y_{abab})^c$ are
 N-positions of $(2:1)$-pebbling on $C_4$.** Consider the

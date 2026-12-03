@@ -38,6 +38,7 @@ public section
 namespace Domains.Biology.Ecology.ZeroDeterminantStrategyMarginals
 
 open Matrix WantedExt.Biology.Ecology.ZeroDeterminantStrategyWanted
+open Domains.Biology.Ecology.ZeroDeterminantStrategyDotProductEqDivPdDet
 
 /-- **The memory-one outcome matrix is row-stochastic.** If every entry of both real
 memory-one strategy vectors `p` and `q` lies in `[0, 1]`, then `markovMatrix p q` has
@@ -47,10 +48,9 @@ theorem markovMatrix_mem_rowStochastic_of_mem_Icc {p q : Fin 4 → ℝ}
     markovMatrix p q ∈ rowStochastic ℝ (Fin 4) := by
   refine mem_rowStochastic_iff_sum.mpr ⟨?_, ?_⟩
   · intro i j
-    have hy : yView q i ∈ Set.Icc (0 : ℝ) 1 := by
-      fin_cases i <;> simpa [yView] using hq _
-    unfold markovMatrix
-    simp only [of_apply]
+    have hy : ![q 0, q 2, q 1, q 3] i ∈ Set.Icc (0 : ℝ) 1 := by
+      fin_cases i <;> simpa using hq _
+    rw [markovMatrix_apply]
     apply mul_nonneg
     · split
       · exact (hp i).1
@@ -59,7 +59,7 @@ theorem markovMatrix_mem_rowStochastic_of_mem_Icc {p q : Fin 4 → ℝ}
       · exact hy.1
       · exact sub_nonneg.mpr hy.2
   · intro i
-    norm_num [Fin.sum_univ_four, markovMatrix]
+    norm_num [Fin.sum_univ_four, markovMatrix_apply]
     ring
 
 /-- **One-step cooperation marginals.** For real vectors `p`, `q` and row weights `v`, the
@@ -69,7 +69,7 @@ outcome order. These identities do not require nonnegative or normalized weights
 theorem vecMul_markovMatrix_marginals (p q v : Fin 4 → ℝ) :
     (v ᵥ* markovMatrix p q) 0 + (v ᵥ* markovMatrix p q) 1 = v ⬝ᵥ p ∧
     (v ᵥ* markovMatrix p q) 0 + (v ᵥ* markovMatrix p q) 2 = v ⬝ᵥ ![q 0, q 2, q 1, q 3] := by
-  constructor <;> norm_num [vecMul, dotProduct, Fin.sum_univ_four, markovMatrix, yView] <;> ring
+  constructor <;> norm_num [vecMul, dotProduct, Fin.sum_univ_four, markovMatrix_apply] <;> ring
 
 end Domains.Biology.Ecology.ZeroDeterminantStrategyMarginals
 
@@ -88,6 +88,9 @@ open Domains.Biology.Ecology.ZeroDeterminantStrategyDotProductEqDivPdDet
 
 /-- **X's payoff after mutual cooperation.** The `CC` coordinate of X's payoff vector is `R`. -/
 theorem payoffX_apply_zero (R S T P : ℝ) : payoffX R S T P 0 = R := rfl
+
+/- X receives S when X cooperates and Y defects. -/
+theorem payoffX_apply_one (R S T P : ℝ) : payoffX R S T P 1 = S := rfl
 
 /-- **X's payoff after unilateral defection.** The `DC` coordinate of X's payoff vector is `T`. -/
 theorem payoffX_apply_two (R S T P : ℝ) : payoffX R S T P 2 = T := rfl
