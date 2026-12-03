@@ -368,8 +368,8 @@ noncomputable def positiveTensorPowerDirectLimitEquiv : ∀ n : ℕ,
           (fun i => positiveTensorPowerSuccEquiv (G i) n)
           (fun i j hij =>
             positiveTensorPowerSuccEquiv_naturality (f i j hij) n) ≪≫ₗ
-        directLimitDiagonal
-          (positiveTensorPowerTransition f n) f ≪≫ₗ
+        (directLimitDiagonal
+          (positiveTensorPowerTransition f n) f).symm ≪≫ₗ
         TensorProduct.congr
           (positiveTensorPowerDirectLimitEquiv n)
           (LinearEquiv.refl R (Module.DirectLimit G f)) ≪≫ₗ
@@ -437,8 +437,8 @@ theorem positiveTensorPowerDirectLimitEquiv_apply_of :
         (fun a b hab =>
           positiveTensorPowerSuccEquiv_transition_naturality
             f n a b hab)
-      let diagonalEquiv := directLimitDiagonal
-        (positiveTensorPowerTransition f n) f
+      let diagonalEquiv := (directLimitDiagonal
+        (positiveTensorPowerTransition f n) f).symm
       let factorEquiv := TensorProduct.congr
         (positiveTensorPowerDirectLimitEquiv f n)
         (LinearEquiv.refl R (Module.DirectLimit G f))
@@ -471,7 +471,7 @@ theorem positiveTensorPowerDirectLimitEquiv_apply_of :
                   (positiveTensorPowerTransition f n) i)
                 (Module.DirectLimit.of R ι G f i)
                 (positiveTensorPowerSuccEquiv (R := R) (G i) n x))) := by
-              rw [directLimitDiagonal_of]
+              rw [directLimitDiagonal_symm_of]
         _ = positiveTensorPowerMap
             (Module.DirectLimit.of R ι G f i) (n + 1) x := by
               rw [positiveTensorPowerSuccEquiv_apply,

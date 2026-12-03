@@ -468,6 +468,10 @@ theorem hofCount_eq_card (k : ℕ) (P : ℕ → Prop) [DecidablePred P] (n : ℕ
     Multiset.coe_card]
   rfl
 
+/- The count in the fixed-point prefix is the list count for the same predicate. -/
+theorem hofCount_eq_countP (k : ℕ) (P : ℕ → Prop) [DecidablePred P] (n : ℕ) :
+    hofCount k P n = (hofPrefix k n).countP (fun a => decide (P a)) := rfl
+
 /-- **First values of $x_2$, $x_3$ and $L_2$.** For a natural number $k$, let $x_k$ be the fixed
 point of the Hofstadter substitution $\tau_k$ ($k \mapsto k\,1$, $i \mapsto i + 1$ for $i \ne k$),
 and let $L_2(n)$ be the length of $\tau_2(x_2[0] \cdots x_2[n-1])$. The first eight letters of
@@ -483,6 +487,16 @@ theorem hofWord_small_values :
       (List.range 6).map (hofL 2) = [0, 2, 3, 5, 7, 8] := by
   decide
 
+/-- **Iterated substitution before a letter passes the top.** If $a+j \le k$, applying $j$
+iterations of the Hofstadter substitution to the letter $a$ yields the one-letter word $a+j$. -/
+theorem iterate_before_top {k a : ℕ} (j : ℕ) (h : a + j ≤ k) :
+    (hofTauList k)^[j] [a] = [a + j] := by
+  induction j with
+  | zero => rfl
+  | succ j ih =>
+    rw [Function.iterate_succ_apply', ih (by omega)]
+    simp [hofTauList, hofTau, show a + j ≠ k by omega, Nat.add_assoc]
+
 namespace hofCount_one_succ_le
 
 /-- **Iterated substitution distributes over concatenation.** Let $\tau_k$ be the substitution of
@@ -494,14 +508,6 @@ theorem iterate_append (k j : ℕ) (u v : List ℕ) :
   induction j with
   | zero => rfl
   | succ j ih => simp only [Function.iterate_succ_apply', ih, hofTauList, List.flatMap_append]
-
-private theorem iterate_before_top {k a : ℕ} (j : ℕ) (h : a + j ≤ k) :
-    (hofTauList k)^[j] [a] = [a + j] := by
-  induction j with
-  | zero => rfl
-  | succ j ih =>
-    rw [Function.iterate_succ_apply', ih (by omega)]
-    simp [hofTauList, hofTau, show a + j ≠ k by omega, Nat.add_assoc]
 
 private theorem iterate_top {k : ℕ} (j : ℕ) (hj : j ≤ k) :
     (hofTauList k)^[j] [k] = k :: List.range' 1 j := by
