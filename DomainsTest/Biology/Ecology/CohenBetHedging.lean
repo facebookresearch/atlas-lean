@@ -24,7 +24,7 @@ private noncomputable def twoYearMeasure : Measure Bool :=
 
 private instance : IsProbabilityMeasure twoYearMeasure := by
   constructor
-  simp only [twoYearMeasure, Measure.coe_add, Measure.coe_smul, Pi.add_apply, Pi.smul_apply,
+  simp only [twoYearMeasure, FunLike.coe_add, FunLike.coe_smul, Pi.add_apply, Pi.smul_apply,
     Measure.dirac_apply' _ MeasurableSet.univ, Set.indicator_univ, Pi.one_apply, smul_eq_mul,
     mul_one, one_div]
   exact ENNReal.inv_two_add_inv_two
