@@ -4237,7 +4237,8 @@ theorem card_filter_faceQuadruples_le_vertexCount {W : Workspace}
   exact le_trans (card_filter_faceQuadruples_le_startPairsAt W a)
     (card_startPairsAt_le_vertexCount hslab)
 
-/-- At most five edge pairs start a strip at a critical abscissa with a slab on the left. -/
+/-- In a general-position workspace (distinct vertex abscissas), at most
+five edge pairs start a strip at a critical abscissa with a slab on the left. -/
 theorem card_startPairsAt_le_five {W : Workspace}
     (hGP : W.GeneralPosition) {a' a : ℝ}
     (hslabL : IsSlab W a' a) :
@@ -4349,7 +4350,8 @@ theorem card_startPairsAt_le_five {W : Workspace}
         omega
     _ ≤ 5 := by omega
 
-/-- At most five face quadruples start at a critical abscissa with a slab on the left. -/
+/-- In a general-position workspace (distinct vertex abscissas), at most
+five face quadruples start at a critical abscissa with a slab on the left. -/
 theorem card_filter_faceQuadruples_le_five {W : Workspace}
     (hGP : W.GeneralPosition) {a' a : ℝ}
     (hslabL : IsSlab W a' a) :
@@ -4439,7 +4441,8 @@ private theorem card_faceQuadruples_le (W : Workspace)
   · rw [Finset.not_nonempty_iff_eq_empty.mp hC]
     simp
 
-/-- The assembled decomposition has at most eight cells per vertex. -/
+/-- The assembled decomposition of a general-position workspace has at
+most eight cells per vertex. -/
 theorem verticalTrapDecomp_card_le {W : Workspace}
     (hGP : W.GeneralPosition) :
     (verticalTrapDecomp W hGP).m + (verticalTrapDecomp W hGP).k ≤
@@ -4451,8 +4454,8 @@ theorem verticalTrapDecomp_card_le {W : Workspace}
   have hwalls := length_wallList_le W
   omega
 
-/-- The assembled cell count is bounded by a uniform linear function of the
-vertex count. -/
+/-- For general-position workspaces, the assembled cell count is bounded
+by a uniform linear function of the vertex count. -/
 theorem exists_uniform_card_le :
     ∃ K C : ℕ, ∀ (W : Workspace) (hGP : W.GeneralPosition),
       (verticalTrapDecomp W hGP).m + (verticalTrapDecomp W hGP).k ≤
