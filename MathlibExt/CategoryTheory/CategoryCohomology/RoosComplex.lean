@@ -31,6 +31,7 @@ noncomputable section
 
 open CategoryTheory Limits Opposite
 open CategoryTheory.CategoryHomology
+open CategoryTheory.nerve
 open scoped BigOperators
 
 universe v₁ v₂ u₁ u₂
@@ -152,8 +153,10 @@ theorem roosComplex_d_zero_π (M : I ⥤ A)
           M.map ((faceLeftHom (1 : Fin 2) F).unop) := by
   rw [roosComplex_d_π, Fin.sum_univ_two]
   rw [faceLeftHom_zero]
-  simp [sub_eq_add_neg]
-  rfl
+  dsimp only [roosComplex, AlgebraicTopology.AlternatingCofaceMapComplex.obj,
+    ComposableArrows.left, ComposableArrows.obj', ComposableArrows.map']
+  simp only [Fin.val_zero, Fin.val_one, pow_zero, pow_one,
+    one_zsmul, neg_one_zsmul, sub_eq_add_neg] <;> rfl
 
 end CategoryTheory.CategoryCohomology
 

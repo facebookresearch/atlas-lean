@@ -98,7 +98,7 @@ theorem roosCofreeCoordinate_coface {n : ℕ} (i : Fin (n + 2)) (j : I)
     (roosCosimplicial RV).map (SimplexCategory.δ i) ≫
         roosCofreeCoordinate V (n + 1) j z =
       roosCofreeCoordinate V n j
-        ⟨(nerve Iᵒᵖ).δ i z.1, (CategoryHomology.faceLeftHom i z.1).unop ≫ z.2⟩ := by
+        ⟨(nerve Iᵒᵖ).δ i z.1, (nerve.faceLeftHom i z.1).unop ≫ z.2⟩ := by
   let H : ComposableArrows Iᵒᵖ (n + 1) := z.1
   let F : ComposableArrows Iᵒᵖ n := (nerve Iᵒᵖ).δ i H
   let X₀ : A := (roosCosimplicial RV).obj (SimplexCategory.mk n)
@@ -106,7 +106,7 @@ theorem roosCofreeCoordinate_coface {n : ℕ} (i : Fin (n + 2)) (j : I)
   let d : X₀ ⟶ X₁ := (roosCosimplicial RV).map (SimplexCategory.δ i)
   let q : X₁ ⟶ Functor.obj RV H.left.unop := roosπ RV H
   let q₀ : X₀ ⟶ Functor.obj RV F.left.unop := roosπ RV F
-  let a : F.left.unop ⟶ H.left.unop := (CategoryHomology.faceLeftHom i H).unop
+  let a : F.left.unop ⟶ H.left.unop := (nerve.faceLeftHom i H).unop
   let c : Functor.obj RV H.left.unop ⟶ V.obj (Discrete.mk j) :=
     discreteCofreeπ A V H.left.unop ⟨j, z.2⟩
   let c₀ : Functor.obj RV F.left.unop ⟶ V.obj (Discrete.mk j) :=
@@ -205,11 +205,11 @@ theorem roosCofree_coface_zero_extra (n : ℕ) :
   have hG : (nerve Iᵒᵖ).δ (0 : Fin (n + 2)) G = F := by
     change G.δ₀ = F
     exact ComposableArrows.precomp_δ₀ F f.op
-  have ha : HEq ((CategoryHomology.faceLeftHom (0 : Fin (n + 2)) G).unop ≫ 𝟙 j) f := by
+  have ha : HEq ((nerve.faceLeftHom (0 : Fin (n + 2)) G).unop ≫ 𝟙 j) f := by
     change HEq (f ≫ 𝟙 j) f
     exact heq_of_eq (Category.comp_id f)
   have hz : (⟨(nerve Iᵒᵖ).δ (0 : Fin (n + 2)) G,
-      (CategoryHomology.faceLeftHom (0 : Fin (n + 2)) G).unop ≫ 𝟙 j⟩ :
+      (nerve.faceLeftHom (0 : Fin (n + 2)) G).unop ≫ 𝟙 j⟩ :
       Σ H : ComposableArrows Iᵒᵖ n, H.left.unop ⟶ j) = ⟨F, f⟩ := Sigma.ext hG ha
   let d := (roosCosimplicial RV).map (SimplexCategory.δ (0 : Fin (n + 2)))
   let e := roosCofreeExtraCodegeneracy V n
@@ -222,7 +222,7 @@ theorem roosCofree_coface_zero_extra (n : ℕ) :
       congrArg (fun k => d ≫ k) (roosCofreeExtraCodegeneracy_coordinate V n j ⟨F, f⟩)
     _ = roosCofreeCoordinate V n j
         ⟨(nerve Iᵒᵖ).δ (0 : Fin (n + 2)) G,
-          (CategoryHomology.faceLeftHom (0 : Fin (n + 2)) G).unop ≫ 𝟙 j⟩ :=
+          (nerve.faceLeftHom (0 : Fin (n + 2)) G).unop ≫ 𝟙 j⟩ :=
       roosCofreeCoordinate_coface V (0 : Fin (n + 2)) j ⟨G, 𝟙 j⟩
     _ = roosCofreeCoordinate V n j ⟨F, f⟩ := congrArg (roosCofreeCoordinate V n j) hz
     _ = 𝟙 _ ≫ roosCofreeCoordinate V n j ⟨F, f⟩ := (Category.id_comp _).symm
@@ -234,7 +234,7 @@ theorem roosCofree_coface_extra_π {n : ℕ} (i : Fin (n + 2))
         roosCofreeExtraCodegeneracy V n ≫ roosπ RV F ≫
           discreteCofreeπ A V (F.left.unop) p =
       roosπ RV ((nerve Iᵒᵖ).δ i (F.precomp p.2.op)) ≫
-        Functor.map RV ((CategoryHomology.faceLeftHom i (F.precomp p.2.op)).unop) ≫
+        Functor.map RV ((nerve.faceLeftHom i (F.precomp p.2.op)).unop) ≫
           discreteCofreeπ A V p.1 ⟨p.1, 𝟙 p.1⟩ := by
   let H : ComposableArrows Iᵒᵖ (n + 1) := F.precomp p.2.op
   let X₀ : A := (roosCosimplicial RV).obj (SimplexCategory.mk n)
@@ -248,7 +248,7 @@ theorem roosCofree_coface_extra_π {n : ℕ} (i : Fin (n + 2))
   let cH : Functor.obj RV p.1 ⟶ V.obj (Discrete.mk p.1) := discreteCofreeπ A V p.1 ⟨p.1, 𝟙 p.1⟩
   let q₀ : X₀ ⟶ Functor.obj RV ((nerve Iᵒᵖ).δ i H).left.unop :=
     roosπ RV ((nerve Iᵒᵖ).δ i H)
-  let a : ((nerve Iᵒᵖ).δ i H).left.unop ⟶ p.1 := (CategoryHomology.faceLeftHom i H).unop
+  let a : ((nerve Iᵒᵖ).δ i H).left.unop ⟶ p.1 := (nerve.faceLeftHom i H).unop
   have he : e ≫ (qF ≫ cF) = qH ≫ cH := roosCofreeExtraCodegeneracy_π V F p
   have hd : d ≫ qH = q₀ ≫ Functor.map RV a := roos_coface_π RV i H
   change d ≫ (e ≫ (qF ≫ cF)) = q₀ ≫ (Functor.map RV a ≫ cH)
@@ -371,15 +371,15 @@ theorem roosCofree_coface_one_extra :
   let G : ComposableArrows Iᵒᵖ 1 := F.precomp f.op
   have hG : (nerve Iᵒᵖ).δ (1 : Fin 2) G = ComposableArrows.mk₀ (op j) :=
     ComposableArrows.ext₀ rfl
-  have hg : CategoryHomology.faceLeftHom (1 : Fin 2) G = 𝟙 (op j) := by
+  have hg : nerve.faceLeftHom (1 : Fin 2) G = 𝟙 (op j) := by
     change G.map (𝟙 (0 : Fin 2)) = _
     exact G.map_id _
-  have hu : ((CategoryHomology.faceLeftHom (1 : Fin 2) G).unop : j ⟶ j) = 𝟙 j :=
+  have hu : ((nerve.faceLeftHom (1 : Fin 2) G).unop : j ⟶ j) = 𝟙 j :=
     congrArg (fun k : op j ⟶ op j => k.unop) hg
-  have ha : HEq ((CategoryHomology.faceLeftHom (1 : Fin 2) G).unop ≫ 𝟙 j) (𝟙 j) :=
+  have ha : HEq ((nerve.faceLeftHom (1 : Fin 2) G).unop ≫ 𝟙 j) (𝟙 j) :=
     heq_of_eq ((congrArg (fun k : j ⟶ j => k ≫ 𝟙 j) hu).trans (Category.id_comp _))
   have hz : (⟨(nerve Iᵒᵖ).δ (1 : Fin 2) G,
-      (CategoryHomology.faceLeftHom (1 : Fin 2) G).unop ≫ 𝟙 j⟩ :
+      (nerve.faceLeftHom (1 : Fin 2) G).unop ≫ 𝟙 j⟩ :
       Σ H : ComposableArrows Iᵒᵖ 0, H.left.unop ⟶ j) =
       ⟨ComposableArrows.mk₀ (op j), 𝟙 j⟩ := Sigma.ext hG ha
   let d := (roosCosimplicial RV).map (SimplexCategory.δ (1 : Fin 2))
@@ -396,7 +396,7 @@ theorem roosCofree_coface_one_extra :
       congrArg (fun k => d ≫ k) (roosCofreeExtraCodegeneracy_coordinate V 0 j ⟨F, f⟩)
     _ = roosCofreeCoordinate V 0 j
         ⟨(nerve Iᵒᵖ).δ (1 : Fin 2) G,
-          (CategoryHomology.faceLeftHom (1 : Fin 2) G).unop ≫ 𝟙 j⟩ :=
+          (nerve.faceLeftHom (1 : Fin 2) G).unop ≫ 𝟙 j⟩ :=
       roosCofreeCoordinate_coface V (1 : Fin 2) j ⟨G, 𝟙 j⟩
     _ = roosCofreeCoordinate V 0 j ⟨ComposableArrows.mk₀ (op j), 𝟙 j⟩ :=
       congrArg (roosCofreeCoordinate V 0 j) hz
@@ -416,19 +416,19 @@ theorem roosCofree_coface_succ_extra (n : ℕ) (i : Fin (n + 2)) :
   rcases z with ⟨F, f⟩
   let G : ComposableArrows Iᵒᵖ (n + 2) := F.precomp f.op
   let H : ComposableArrows Iᵒᵖ n := (nerve Iᵒᵖ).δ i F
-  let a : H.left.unop ⟶ j := (CategoryHomology.faceLeftHom i F).unop ≫ f
-  have hc : a.op = f.op ≫ CategoryHomology.faceLeftHom i F := by
-    change ((CategoryHomology.faceLeftHom i F).unop ≫ f).op = _
+  let a : H.left.unop ⟶ j := (nerve.faceLeftHom i F).unop ≫ f
+  have hc : a.op = f.op ≫ nerve.faceLeftHom i F := by
+    change ((nerve.faceLeftHom i F).unop ≫ f).op = _
     rw [op_comp, Quiver.Hom.op_unop]
   have hG : (nerve Iᵒᵖ).δ i.succ G = H.precomp a.op :=
     (ComposableArrows.nerve_δ_succ_precomp F f.op i).trans
       (congrArg (fun k : op j ⟶ H.left => H.precomp k) hc.symm)
   have hleft : G.left = ((nerve Iᵒᵖ).δ i.succ G).left :=
-    CategoryHomology.face_left_eq_of_ne_zero (i := i.succ)
+    nerve.face_left_eq_of_ne_zero (i := i.succ)
       (fun h => (Fin.succ_ne_zero i) (Fin.ext h)) G
   have e : (0 : Fin (n + 3)) = i.succ.succAbove (0 : Fin (n + 2)) :=
     (Fin.succ_succAbove_zero i).symm
-  have hm : CategoryHomology.faceLeftHom i.succ G = eqToHom hleft := by
+  have hm : nerve.faceLeftHom i.succ G = eqToHom hleft := by
     change G.map (homOfLE (Fin.zero_le (i.succ.succAbove 0))) = _
     rw [show homOfLE (Fin.zero_le (i.succ.succAbove 0)) = eqToHom e from
       Subsingleton.elim _ _]
@@ -439,12 +439,12 @@ theorem roosCofree_coface_succ_extra (n : ℕ) (i : Fin (n + 2)) :
     cases h
     change HEq ((𝟙 X.unop) ≫ 𝟙 X.unop) (𝟙 X.unop)
     exact heq_of_eq (Category.id_comp _)
-  have ha : HEq ((CategoryHomology.faceLeftHom i.succ G).unop ≫ 𝟙 j) (𝟙 j) :=
+  have ha : HEq ((nerve.faceLeftHom i.succ G).unop ≫ 𝟙 j) (𝟙 j) :=
     (heq_of_eq (congrArg
       (fun k : G.left ⟶ ((nerve Iᵒᵖ).δ i.succ G).left => k.unop ≫ 𝟙 j) hm)).trans
       (hTransport hleft)
   have hz : (⟨(nerve Iᵒᵖ).δ i.succ G,
-      (CategoryHomology.faceLeftHom i.succ G).unop ≫ 𝟙 j⟩ :
+      (nerve.faceLeftHom i.succ G).unop ≫ 𝟙 j⟩ :
       Σ K : ComposableArrows Iᵒᵖ (n + 1), K.left.unop ⟶ j) =
       ⟨H.precomp a.op, 𝟙 j⟩ := Sigma.ext hG ha
   let d₀ := (roosCosimplicial RV).map (SimplexCategory.δ i)
@@ -459,7 +459,7 @@ theorem roosCofree_coface_succ_extra (n : ℕ) (i : Fin (n + 2)) :
     _ = d₁ ≫ roosCofreeCoordinate V (n + 2) j ⟨G, 𝟙 j⟩ :=
       congrArg (fun k => d₁ ≫ k) (roosCofreeExtraCodegeneracy_coordinate V (n + 1) j ⟨F, f⟩)
     _ = roosCofreeCoordinate V (n + 1) j
-        ⟨(nerve Iᵒᵖ).δ i.succ G, (CategoryHomology.faceLeftHom i.succ G).unop ≫ 𝟙 j⟩ :=
+        ⟨(nerve Iᵒᵖ).δ i.succ G, (nerve.faceLeftHom i.succ G).unop ≫ 𝟙 j⟩ :=
       roosCofreeCoordinate_coface V i.succ j ⟨G, 𝟙 j⟩
     _ = roosCofreeCoordinate V (n + 1) j ⟨H.precomp a.op, 𝟙 j⟩ :=
       congrArg (roosCofreeCoordinate V (n + 1) j) hz

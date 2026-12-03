@@ -31,6 +31,7 @@ noncomputable section
 
 open CategoryTheory Limits Opposite
 open CategoryTheory.CategoryHomology
+open CategoryTheory.nerve
 
 universe v₁ v₂ u₁ u₂
 

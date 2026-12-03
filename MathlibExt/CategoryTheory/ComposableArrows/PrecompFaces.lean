@@ -10,7 +10,7 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-public import MathlibExt.CategoryTheory.CategoryHomology.BarConstruction
+public import MathlibExt.CategoryTheory.ComposableArrows.NerveFaces
 public import Mathlib.CategoryTheory.EqToHom
 public import Mathlib.AlgebraicTopology.SimplicialSet.Nerve
 
@@ -25,7 +25,7 @@ finite indexing ordinals.
 
 @[expose] public section
 
-open CategoryTheory CategoryTheory.CategoryHomology
+open CategoryTheory CategoryTheory.nerve
 
 universe v u
 

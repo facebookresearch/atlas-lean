@@ -25,7 +25,7 @@ injections determine the resulting equality of bar maps.
 
 noncomputable section
 
-open CategoryTheory Limits
+open CategoryTheory Limits CategoryTheory.nerve
 
 universe v₁ v₂ u₁ u₂
 
@@ -51,7 +51,7 @@ theorem degeneracyLeftHom_degeneracyLeftHom {n : ℕ}
       i.predAbove (j.succ.predAbove (0 : Fin (n + 3))) := by
     exact SimplexCategory.congr_toOrderHom_apply
       (SimplexCategory.σ_comp_σ hij).symm (0 : Fin (n + 3))
-  unfold degeneracyLeftHom
+  unfold degeneracyLeftHom mapLeftHom
   change (F.map _ ≫ F.map _) ≫ eqToHom _ = F.map _ ≫ F.map _
   rw [← F.map_comp]
   rw [← F.map_comp]
