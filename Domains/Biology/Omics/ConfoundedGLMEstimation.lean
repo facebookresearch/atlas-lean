@@ -37,15 +37,12 @@ All fits keep the natural parameters in the bounded set `R_C`.
 * `boundedDomain_eq_Icc_of_domain_eq_univ`, `boundedDomain_eq_Icc_of_domain_eq_Iio`:
   `R_C = [-C, C]` and `R_C = [-C, -1/C]`.
 
-The error bounds of steps 1 and 2 (Theorems 2 and 3 of the source) are wanted statements in
-`WantedExt/Biology/Omics/ConfoundedGLMErrorBoundsWanted.lean`, over the sampling model of
-`Domains/Biology/Omics/ConfoundedGLMSample.lean`.
-
 ## Implementation notes
 
 The estimators are specified by the optimization problems they solve, not by an algorithm:
 `IsJointMLE` and `IsDirectEffectEstimate` say that a point is a global minimizer over the feasible
-set. `P_A = A (Aᵀ A)⁻¹ Aᵀ` is `Matrix.colSpaceProj`, which is `0` when `Aᵀ A` is singular.
+set. `P_A = A (Aᵀ A)⁻¹ Aᵀ` is the hat matrix `hatMatrix A` of the linear model library, which is
+`0` when `Aᵀ A` is singular.
 
 ## References
 
@@ -58,7 +55,7 @@ set. `P_A = A (Aᵀ A)⁻¹ Aᵀ` is `Matrix.colSpaceProj`, which is `0` when `A
 namespace Domains.Biology.Omics.ConfoundedGLM
 
 open Matrix MeasureTheory Finset
-open MathlibExt.Probability
+open MathlibExt.Probability MathlibExt.Probability.Statistics.LinearModel
 
 /-! ### Samples and the GCATE estimator -/
 
@@ -176,7 +173,7 @@ theorem boundedDomain_eq_Icc_of_domain_eq_Iio {F : RegularExpFamily}
 /-- **Feasible set of the joint maximum likelihood problem.** For the design `X`, a triple
 `(F, W, Γ)` with `F ∈ ℝ^(p×d)`, `W ∈ ℝ^(n×r)` and `Γ ∈ ℝ^(p×r)` is feasible when every entry of
 `X Fᵀ + W Γᵀ` lies in `R_C` (`boundedDomain`) and `P_X W = 0`, where `P_X = X (Xᵀ X)⁻¹ Xᵀ`
-(`Matrix.colSpaceProj`). When `Xᵀ X` is singular, `P_X = 0` and the second condition is vacuous.
+(`hatMatrix`). When `Xᵀ X` is singular, `P_X = 0` and the second condition is vacuous.
 
 Source: J.-H. Du, L. Wasserman and K. Roeder, "Simultaneous inference for generalized linear
 models with unmeasured confounders", arXiv:2309.07261v5,
@@ -184,7 +181,7 @@ Section 3, problem (3.4). -/
 def IsJointMLEFeasible (F : RegularExpFamily) (C : ℝ) (X : Matrix (Fin n) (Fin d) ℝ)
     (Fh : Matrix (Fin p) (Fin d) ℝ) (W : Matrix (Fin n) (Fin r) ℝ)
     (G : Matrix (Fin p) (Fin r) ℝ) : Prop :=
-  (∀ i j, naturalParamMatrix X Fh W G i j ∈ boundedDomain F C) ∧ colSpaceProj X * W = 0
+  (∀ i j, naturalParamMatrix X Fh W G i j ∈ boundedDomain F C) ∧ hatMatrix X * W = 0
 
 /-- **Step 1 of GCATE: joint maximum likelihood.** `(F̂, Ŵ₀, Γ̂₀)` is a feasible triple
 (`IsJointMLEFeasible`) that minimizes the negative log-likelihood `L(X Fᵀ + W Γᵀ)` of the responses
@@ -306,7 +303,7 @@ Section 3, problem (3.5). -/
 def IsDirectEffectFeasible (F : RegularExpFamily) (C : ℝ) (X : Matrix (Fin n) (Fin d) ℝ)
     (Γh : Matrix (Fin p) (Fin r) ℝ) (B : Matrix (Fin p) (Fin d) ℝ)
     (Z : Matrix (Fin n) (Fin r) ℝ) : Prop :=
-  (∀ i j, naturalParamMatrix X B Z Γh i j ∈ boundedDomain F C) ∧ colSpaceProj Γh * B = 0
+  (∀ i j, naturalParamMatrix X B Z Γh i j ∈ boundedDomain F C) ∧ hatMatrix Γh * B = 0
 
 /-- **Step 3 of GCATE: direct effects and latent factors.** `(B̂, Ẑ)` is a feasible pair
 (`IsDirectEffectFeasible`) that minimizes the penalized objective `penalizedNegLogLik` over all

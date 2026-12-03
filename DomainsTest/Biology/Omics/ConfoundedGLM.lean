@@ -24,7 +24,7 @@ identified; it meets the entry bound `(M / τ) ‖B_ℓ‖₁` behind Propositio
 
 @[expose] public section
 
-open Matrix
+open Matrix MathlibExt.Probability.Statistics.LinearModel
 
 namespace DomainsTest.Biology.Omics.ConfoundedGLM
 
@@ -63,14 +63,15 @@ example : naturalParam B₂ Γ₂ ![1] ![2] = ![3, 2] ∧ latentResidual D₂ ![
     fin_cases i
     simp [latentResidual, D₂]
 
-theorem det_Γ₂ : IsUnit (Γ₂ᵀ * Γ₂).det := by
+theorem det_Γ₂ : IsUnit (Γ₂ᵀ * Γ₂) := by
+  rw [isUnit_iff_isUnit_det]
   have : (Γ₂ᵀ * Γ₂).det = 2 := by
     simp [Γ₂, Matrix.det_unique, Matrix.mul_apply]
     norm_num
   rw [this]
   exact isUnit_iff_ne_zero.mpr two_ne_zero
 
-theorem colSpaceProj_Γ₂ : colSpaceProj Γ₂ = !![1 / 2, 1 / 2; 1 / 2, 1 / 2] := by
+theorem hatMatrix_Γ₂ : hatMatrix Γ₂ = !![1 / 2, 1 / 2; 1 / 2, 1 / 2] := by
   have hinv : (Γ₂ᵀ * Γ₂)⁻¹ = !![1 / 2] := by
     apply Matrix.inv_eq_left_inv
     ext i j
@@ -78,15 +79,20 @@ theorem colSpaceProj_Γ₂ : colSpaceProj Γ₂ = !![1 / 2, 1 / 2; 1 / 2, 1 / 2]
     fin_cases j
     simp [Γ₂, Matrix.mul_apply]
     norm_num
-  rw [colSpaceProj, hinv]
+  rw [hatMatrix, olsMatrix_eq, ← Matrix.mul_assoc, hinv]
   ext i j
   fin_cases i <;> fin_cases j <;> simp [Γ₂, Matrix.mul_apply]
 
+theorem residualMatrix_Γ₂ : residualMatrix Γ₂ = !![1 / 2, -1 / 2; -1 / 2, 1 / 2] := by
+  rw [residualMatrix, ← hatMatrix, hatMatrix_Γ₂]
+  ext i j
+  fin_cases i <;> fin_cases j <;> norm_num
+
 /-- Projecting out the column space of `Γ` removes the confounding term exactly. -/
 theorem orthProj_confounded :
-    (1 - colSpaceProj Γ₂) * (B₂ + Γ₂ * D₂) = (1 - colSpaceProj Γ₂) * B₂ ∧
-      (1 - colSpaceProj Γ₂) * B₂ = !![1 / 2; -1 / 2] := by
-  rw [colSpaceProj_Γ₂]
+    residualMatrix Γ₂ * (B₂ + Γ₂ * D₂) = residualMatrix Γ₂ * B₂ ∧
+      residualMatrix Γ₂ * B₂ = !![1 / 2; -1 / 2] := by
+  rw [residualMatrix_Γ₂]
   constructor <;>
   · ext i j
     fin_cases i <;> fin_cases j <;> simp [B₂, Γ₂, D₂, Matrix.mul_apply, Fin.sum_univ_two] <;>
@@ -94,12 +100,12 @@ theorem orthProj_confounded :
 
 /-- The same at the level of natural parameters: `P_Γ^⊥ θ = P_Γ^⊥ B x`. -/
 example (x : Fin 1 → ℝ) (z : Fin 1 → ℝ) :
-    (1 - colSpaceProj Γ₂) *ᵥ naturalParam B₂ Γ₂ x z = (1 - colSpaceProj Γ₂) *ᵥ (B₂ *ᵥ x) :=
+    residualMatrix Γ₂ *ᵥ naturalParam B₂ Γ₂ x z = residualMatrix Γ₂ *ᵥ (B₂ *ᵥ x) :=
   orthProj_naturalParam det_Γ₂ B₂ x z
 
 /-- At fixed `p` the direct effect is not identified: `P_Γ B = (1/2, 1/2)ᵀ ≠ 0`. -/
-theorem colSpaceProj_mul_B₂ : colSpaceProj Γ₂ * B₂ = !![1 / 2; 1 / 2] := by
-  rw [colSpaceProj_Γ₂]
+theorem hatMatrix_mul_B₂ : hatMatrix Γ₂ * B₂ = !![1 / 2; 1 / 2] := by
+  rw [hatMatrix_Γ₂]
   ext i j
   fin_cases i <;> fin_cases j <;> simp [B₂, Matrix.mul_apply, Fin.sum_univ_two]
 
@@ -122,14 +128,14 @@ theorem two_le_sortedEigenvalue :
 
 /-- The bound `|(P_Γ B)_{jℓ}| ≤ (M / τ) ‖B_ℓ‖₁` of Proposition 1 with `τ = 2`, `M = 1`. -/
 theorem bound_B₂ (j : Fin 2) :
-    |(colSpaceProj Γ₂ * B₂) j 0| ≤ 1 / 2 * ∑ l, |B₂ l 0| :=
-  abs_colSpaceProj_mul_apply_le (isHermitian_one (n := Fin 1) (α := ℝ))
+    |(hatMatrix Γ₂ * B₂) j 0| ≤ 1 / 2 * ∑ l, |B₂ l 0| :=
+  abs_hatMatrix_mul_apply_le (isHermitian_one (n := Fin 1) (α := ℝ))
     (by norm_num : (0 : ℝ) < 2) two_le_sortedEigenvalue
     (fun j => by rw [spiked_Γ₂]; simp) B₂ j 0
 
 /-- The bound is attained: both sides are `1/2`. -/
-example (j : Fin 2) : |(colSpaceProj Γ₂ * B₂) j 0| = 1 / 2 * ∑ l, |B₂ l 0| := by
-  rw [colSpaceProj_mul_B₂]
+example (j : Fin 2) : |(hatMatrix Γ₂ * B₂) j 0| = 1 / 2 * ∑ l, |B₂ l 0| := by
+  rw [hatMatrix_mul_B₂]
   fin_cases j <;> simp [B₂, Fin.sum_univ_two]
 
 

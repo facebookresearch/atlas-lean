@@ -9,6 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import Mathlib.Analysis.Matrix.Spectrum
+public import MathlibExt.Probability.Statistics.LinearModel.FittedResidualIndependence
 
 /-!
 # Projections onto the column space of a spiked loading matrix
@@ -25,27 +26,31 @@ Proposition 1).
 
 ## Main definitions
 
-* `Matrix.colSpaceProj`: `P_A = A (Aᵀ A)⁻¹ Aᵀ`.
 * `Matrix.sortedEigenvalue`: `λ_i(S)`, the `i`-th largest eigenvalue of a symmetric matrix.
+
+The projection is the hat matrix `hatMatrix Γ = Γ (Γᵀ Γ)⁻¹ Γᵀ` of the linear model library, and
+`P_Γ^⊥ = I - P_Γ` is its residual-maker matrix `residualMatrix Γ` (both in the namespace
+`MathlibExt.Probability.Statistics.LinearModel`, which also holds the results below except the
+first).
 
 ## Main results
 
-* `Matrix.isUnit_det_transpose_mul_self_of_le_sortedEigenvalue`: `λ_k(Γ V Γᵀ) > 0` forces `Γ` to
+* `Matrix.isUnit_transpose_mul_self_of_le_sortedEigenvalue`: `λ_k(Γ V Γᵀ) > 0` forces `Γ` to
   have full column rank.
-* `Matrix.mul_dotProduct_colSpaceProj_mulVec_le`: `τ P_Γ ≤ Γ V Γᵀ` in the Loewner order.
-* `Matrix.abs_colSpaceProj_apply_le`: `|(P_Γ)_il| ≤ M / τ`.
-* `Matrix.sqrt_sum_sq_colSpaceProj_mulVec_le`: `‖P_Γ b‖₂ ≤ √(M / τ) ‖b‖₁`.
-* `Matrix.abs_colSpaceProj_mul_apply_le`: `|(P_Γ B)_iℓ| ≤ (M / τ) ‖B_ℓ‖₁`.
-* `Matrix.sqrt_sum_sq_colSpaceProj_mul_le`, `Matrix.sqrt_sum_sq_colSpaceProj_mul_le_sqrt_card`:
+* `mul_dotProduct_hatMatrix_mulVec_le`: `τ P_Γ ≤ Γ V Γᵀ` in the Loewner order.
+* `abs_hatMatrix_apply_le`: `|(P_Γ)_il| ≤ M / τ`.
+* `sqrt_sum_sq_hatMatrix_mulVec_le`: `‖P_Γ b‖₂ ≤ √(M / τ) ‖b‖₁`.
+* `abs_hatMatrix_mul_apply_le`: `|(P_Γ B)_iℓ| ≤ (M / τ) ‖B_ℓ‖₁`.
+* `sqrt_sum_sq_hatMatrix_mul_le`, `sqrt_sum_sq_hatMatrix_mul_le_sqrt_card`:
   `‖P_Γ B‖_F ≤ √(M / τ) ‖B‖_(1,1)` and `‖P_Γ B‖_F ≤ √m (M / τ) ‖B‖_(1,1)`.
-* `Matrix.sqrt_sum_sq_colSpaceProj_mul_le_of_forall_le`: `‖P_Γ B‖_F ≤ √(M d / τ) max_ℓ ‖B_ℓ‖₁`.
-* `Matrix.colSpaceProj_eq_of_mul_mul_transpose_eq`: `P_Γ` is determined by `Γ V Γᵀ`.
+* `sqrt_sum_sq_hatMatrix_mul_le_of_forall_le`: `‖P_Γ B‖_F ≤ √(M d / τ) max_ℓ ‖B_ℓ‖₁`.
+* `hatMatrix_eq_of_mul_mul_transpose_eq`: `P_Γ` is determined by `Γ V Γᵀ`.
 
 ## Implementation notes
 
 Vectors are functions `m → ℝ` and norms are written out as sums. Only the symmetry of `V` is used,
 not its positive semidefiniteness, and only an upper bound on the diagonal of `S`. Mathlib's
-inverse of a singular matrix is `0`, so `colSpaceProj A = 0` when `Aᵀ A` is singular, and
+inverse of a singular matrix is `0`, so `hatMatrix A = 0` when `Aᵀ A` is singular, and
 `sortedEigenvalue` is `0` outside its range (both conventions are tested).
 
 ## References
@@ -62,16 +67,6 @@ open Finset
 
 variable {m k : Type*} [Fintype m] [Fintype k] [DecidableEq k]
 
-/-- **Orthogonal projection onto the column space.** For a real `m × k` matrix `A`,
-`P_A = A (Aᵀ A)⁻¹ Aᵀ`, the orthogonal projection of `ℝ^m` onto the column space of `A` when `A` has
-full column rank (`Aᵀ A` invertible). When `Aᵀ A` is singular, Mathlib's inverse is `0` and so is
-`P_A`; the results below assume, or derive, that `Aᵀ A` is invertible.
-
-Source: J.-H. Du, L. Wasserman and K. Roeder, "Simultaneous inference for generalized linear
-models with unmeasured confounders", arXiv:2309.07261v5,
-notation of Section 1. -/
-noncomputable def colSpaceProj (A : Matrix m k ℝ) : Matrix m m ℝ := A * (Aᵀ * A)⁻¹ * Aᵀ
-
 /-- **Eigenvalues in decreasing order.** For a real symmetric `m × m` matrix `S` and
 `1 ≤ i ≤ m`, `sortedEigenvalue S i = λ_i(S)`, the `i`-th largest eigenvalue of `S` counted with
 multiplicity (`Matrix.IsHermitian.eigenvalues₀`, which lists the eigenvalues in decreasing
@@ -83,24 +78,6 @@ noncomputable def sortedEigenvalue [DecidableEq m] (S : Matrix m m ℝ) (i : ℕ
   if h : S.IsHermitian ∧ 1 ≤ i ∧ i ≤ Fintype.card m then
     h.1.eigenvalues₀ ⟨i - 1, by omega⟩
   else 0
-
-theorem colSpaceProj_transpose (A : Matrix m k ℝ) : (colSpaceProj A)ᵀ = colSpaceProj A := by
-  simp [colSpaceProj, transpose_nonsing_inv, Matrix.mul_assoc]
-
-theorem colSpaceProj_mul_cancel {A : Matrix m k ℝ} (hA : IsUnit (Aᵀ * A).det) :
-    colSpaceProj A * A = A := by
-  rw [colSpaceProj, Matrix.mul_assoc, Matrix.mul_assoc, nonsing_inv_mul _ hA, Matrix.mul_one]
-
-theorem transpose_mul_colSpaceProj {A : Matrix m k ℝ} (hA : IsUnit (Aᵀ * A).det) :
-    Aᵀ * colSpaceProj A = Aᵀ := by
-  have h := congrArg transpose (colSpaceProj_mul_cancel hA)
-  rwa [transpose_mul, colSpaceProj_transpose] at h
-
-theorem colSpaceProj_mul_self {A : Matrix m k ℝ} (hA : IsUnit (Aᵀ * A).det) :
-    colSpaceProj A * colSpaceProj A = colSpaceProj A := by
-  have h : colSpaceProj A * colSpaceProj A = A * (Aᵀ * A)⁻¹ * (Aᵀ * colSpaceProj A) := by
-    simp only [colSpaceProj, Matrix.mul_assoc]
-  rw [h, transpose_mul_colSpaceProj hA, colSpaceProj]
 
 omit [Fintype m] in
 private theorem transpose_eq_of_isHermitian {S : Matrix m m ℝ} (hS : S.IsHermitian) :
@@ -288,33 +265,61 @@ invertible: `Γ` has full column rank.
 
 Source: J.-H. Du, L. Wasserman and K. Roeder, "Simultaneous inference for generalized linear models
 with unmeasured confounders", arXiv:2309.07261v5, Appendix A, proof of Proposition 1. -/
-theorem isUnit_det_transpose_mul_self_of_le_sortedEigenvalue [DecidableEq m]
+theorem isUnit_transpose_mul_self_of_le_sortedEigenvalue [DecidableEq m]
     {Γ : Matrix m k ℝ} {V : Matrix k k ℝ} (hV : V.IsHermitian) {τ : ℝ} (hτ : 0 < τ)
     (hsp : τ ≤ sortedEigenvalue (Γ * V * Γᵀ) (Fintype.card k)) :
-    IsUnit (Γᵀ * Γ).det := by
+    IsUnit (Γᵀ * Γ) := by
   obtain ⟨hΓr, -, -⟩ := spiked_facts (isHermitian_spiked hV) hτ hsp
-  rw [← isUnit_iff_isUnit_det, ← mulVec_surjective_iff_isUnit,
-    mulVec_surjective_iff_rank_eq_card, rank_transpose_mul_self, hΓr]
+  rw [← mulVec_surjective_iff_isUnit, mulVec_surjective_iff_rank_eq_card,
+    rank_transpose_mul_self, hΓr]
+
+end Matrix
+
+namespace MathlibExt.Probability.Statistics.LinearModel
+
+open Matrix Finset
+
+variable {m k : Type*} [Fintype m] [Fintype k] [DecidableEq k]
+
+private theorem hatMatrix_eq' [DecidableEq m] (A : Matrix m k ℝ) :
+    hatMatrix A = A * (Aᵀ * A)⁻¹ * Aᵀ := by
+  rw [hatMatrix, olsMatrix_eq, Matrix.mul_assoc]
+
+private theorem hatMatrix_transpose [DecidableEq m] (A : Matrix m k ℝ) :
+    (hatMatrix A)ᵀ = hatMatrix A := by
+  have h : hatMatrix A = 1 - residualMatrix A := by
+    rw [residualMatrix, hatMatrix, sub_sub_cancel]
+  rw [h, transpose_sub, transpose_one, residualMatrix_transpose]
+
+private theorem hatMatrix_mul_cancel [DecidableEq m] {A : Matrix m k ℝ} (hA : IsUnit (Aᵀ * A)) :
+    hatMatrix A * A = A := by
+  rw [hatMatrix, Matrix.mul_assoc, olsMatrix_mul_self hA, Matrix.mul_one]
+
+private theorem transpose_mul_hatMatrix [DecidableEq m] {A : Matrix m k ℝ}
+    (hA : IsUnit (Aᵀ * A)) : Aᵀ * hatMatrix A = Aᵀ := by
+  have h := congrArg transpose (hatMatrix_mul_cancel hA)
+  rwa [transpose_mul, hatMatrix_transpose] at h
 
 /-- **Loewner bound for the projection.** For a real `m × k` loading matrix `Γ`, a symmetric `k × k`
 matrix `V` and `S = Γ V Γᵀ`, suppose that `λ_k(S) ≥ τ > 0`, where `k` is the number of columns of
 `Γ` and `λ_k` the `k`-th largest eigenvalue (`sortedEigenvalue`). Then `τ P_Γ ≤ S` in the Loewner
-order: `τ vᵀ P_Γ v ≤ vᵀ S v` for every `v ∈ ℝ^m`, with `P_Γ = Γ (Γᵀ Γ)⁻¹ Γᵀ` (`colSpaceProj`).
+order: `τ vᵀ P_Γ v ≤ vᵀ S v` for every `v ∈ ℝ^m`, with `P_Γ = Γ (Γᵀ Γ)⁻¹ Γᵀ` the hat matrix
+(`hatMatrix`).
 
 Source: J.-H. Du, L. Wasserman and K. Roeder, "Simultaneous inference for generalized linear models
 with unmeasured confounders", arXiv:2309.07261v5, Appendix A, proof of Proposition 1. -/
-theorem mul_dotProduct_colSpaceProj_mulVec_le [DecidableEq m] {Γ : Matrix m k ℝ}
+theorem mul_dotProduct_hatMatrix_mulVec_le [DecidableEq m] {Γ : Matrix m k ℝ}
     {V : Matrix k k ℝ} (hV : V.IsHermitian) {τ : ℝ} (hτ : 0 < τ)
     (hsp : τ ≤ sortedEigenvalue (Γ * V * Γᵀ) (Fintype.card k)) (v : m → ℝ) :
-    τ * (v ⬝ᵥ (colSpaceProj Γ *ᵥ v)) ≤ v ⬝ᵥ ((Γ * V * Γᵀ) *ᵥ v) := by
-  have hdet := isUnit_det_transpose_mul_self_of_le_sortedEigenvalue hV hτ hsp
-  set P := colSpaceProj Γ with hPdef
-  have hPt : Pᵀ = P := colSpaceProj_transpose Γ
-  have hPP : P * P = P := colSpaceProj_mul_self hdet
-  have hPΓ : P * Γ = Γ := colSpaceProj_mul_cancel hdet
-  have hΓP : Γᵀ * P = Γᵀ := transpose_mul_colSpaceProj hdet
+    τ * (v ⬝ᵥ (hatMatrix Γ *ᵥ v)) ≤ v ⬝ᵥ ((Γ * V * Γᵀ) *ᵥ v) := by
+  have hdet := isUnit_transpose_mul_self_of_le_sortedEigenvalue hV hτ hsp
+  set P := hatMatrix Γ with hPdef
+  have hPt : Pᵀ = P := hatMatrix_transpose Γ
+  have hPP : P * P = P := hatMatrix_mul_self hdet
+  have hPΓ : P * Γ = Γ := hatMatrix_mul_cancel hdet
+  have hΓP : Γᵀ * P = Γᵀ := transpose_mul_hatMatrix hdet
   have hPv : P *ᵥ v = Γ *ᵥ (((Γᵀ * Γ)⁻¹ * Γᵀ) *ᵥ v) := by
-    rw [mulVec_mulVec, hPdef, colSpaceProj, Matrix.mul_assoc]
+    rw [mulVec_mulVec, hPdef, hatMatrix_eq', Matrix.mul_assoc]
   have h1 : v ⬝ᵥ (P *ᵥ v) = (P *ᵥ v) ⬝ᵥ (P *ᵥ v) := by
     rw [mulVec_dotProduct', mulVec_mulVec, hPt, hPP]
   have h2 : v ⬝ᵥ ((Γ * V * Γᵀ) *ᵥ v) = (P *ᵥ v) ⬝ᵥ ((Γ * V * Γᵀ) *ᵥ (P *ᵥ v)) := by
@@ -331,20 +336,20 @@ matrix `V` and `S = Γ V Γᵀ`, suppose that `λ_k(S) ≥ τ > 0`, where `k` is
 
 Source: J.-H. Du, L. Wasserman and K. Roeder, "Simultaneous inference for generalized linear models
 with unmeasured confounders", arXiv:2309.07261v5, Appendix A, proof of Proposition 1. -/
-theorem mul_colSpaceProj_apply_self_le [DecidableEq m] {Γ : Matrix m k ℝ}
+theorem mul_hatMatrix_apply_self_le [DecidableEq m] {Γ : Matrix m k ℝ}
     {V : Matrix k k ℝ} (hV : V.IsHermitian) {τ : ℝ} (hτ : 0 < τ)
     (hsp : τ ≤ sortedEigenvalue (Γ * V * Γᵀ) (Fintype.card k)) (i : m) :
-    τ * colSpaceProj Γ i i ≤ (Γ * V * Γᵀ) i i := by
-  simpa [mulVec_single_one] using mul_dotProduct_colSpaceProj_mulVec_le hV hτ hsp (Pi.single i 1)
+    τ * hatMatrix Γ i i ≤ (Γ * V * Γᵀ) i i := by
+  simpa [mulVec_single_one] using mul_dotProduct_hatMatrix_mulVec_le hV hτ hsp (Pi.single i 1)
 
-private theorem colSpaceProj_apply_comm {A : Matrix m k ℝ} (a b : m) :
-    colSpaceProj A a b = colSpaceProj A b a := by
-  rw [← transpose_apply (colSpaceProj A) b a, colSpaceProj_transpose]
+private theorem hatMatrix_apply_comm [DecidableEq m] {A : Matrix m k ℝ} (a b : m) :
+    hatMatrix A a b = hatMatrix A b a := by
+  rw [← transpose_apply (hatMatrix A) b a, hatMatrix_transpose]
 
-private theorem colSpaceProj_apply_eq_sum {A : Matrix m k ℝ} (hA : IsUnit (Aᵀ * A).det)
-    (a b : m) : colSpaceProj A a b = ∑ t, colSpaceProj A t a * colSpaceProj A t b := by
-  conv_lhs => rw [← colSpaceProj_mul_self hA, Matrix.mul_apply]
-  exact sum_congr rfl fun t _ => by rw [colSpaceProj_apply_comm a t]
+private theorem hatMatrix_apply_eq_sum [DecidableEq m] {A : Matrix m k ℝ} (hA : IsUnit (Aᵀ * A))
+    (a b : m) : hatMatrix A a b = ∑ t, hatMatrix A t a * hatMatrix A t b := by
+  conv_lhs => rw [← hatMatrix_mul_self hA, Matrix.mul_apply]
+  exact sum_congr rfl fun t _ => by rw [hatMatrix_apply_comm a t]
 
 /-- **Entries of the projection.** For a real `m × k` loading matrix `Γ`, a symmetric `k × k` matrix
 `V` and `S = Γ V Γᵀ`, suppose that `λ_k(S) ≥ τ > 0`, where `k` is the number of columns of `Γ` and
@@ -353,25 +358,25 @@ most `M`. Then every entry of `P_Γ` satisfies `|(P_Γ)_il| ≤ M / τ`.
 
 Source: J.-H. Du, L. Wasserman and K. Roeder, "Simultaneous inference for generalized linear models
 with unmeasured confounders", arXiv:2309.07261v5, Appendix A, proof of Proposition 1. -/
-theorem abs_colSpaceProj_apply_le [DecidableEq m] {Γ : Matrix m k ℝ}
+theorem abs_hatMatrix_apply_le [DecidableEq m] {Γ : Matrix m k ℝ}
     {V : Matrix k k ℝ} (hV : V.IsHermitian) {τ : ℝ} (hτ : 0 < τ)
     (hsp : τ ≤ sortedEigenvalue (Γ * V * Γᵀ) (Fintype.card k)) {M : ℝ}
     (hM : ∀ j, (Γ * V * Γᵀ) j j ≤ M) (i l : m) :
-    |colSpaceProj Γ i l| ≤ M / τ := by
-  have hdet := isUnit_det_transpose_mul_self_of_le_sortedEigenvalue hV hτ hsp
-  set P := colSpaceProj Γ with hPdef
+    |hatMatrix Γ i l| ≤ M / τ := by
+  have hdet := isUnit_transpose_mul_self_of_le_sortedEigenvalue hV hτ hsp
+  set P := hatMatrix Γ with hPdef
   have hdiag : ∀ j, P j j = ∑ t, P t j ^ 2 := fun j => by
-    rw [hPdef, colSpaceProj_apply_eq_sum hdet j j]
+    rw [hPdef, hatMatrix_apply_eq_sum hdet j j]
     simp only [sq]
   have hjj : ∀ j, 0 ≤ P j j := fun j => by
     rw [hdiag j]
     exact sum_nonneg fun t _ => sq_nonneg _
   have hle : ∀ j, P j j ≤ M / τ := fun j => by
     rw [le_div_iff₀ hτ, mul_comm]
-    exact (mul_colSpaceProj_apply_self_le hV hτ hsp j).trans (hM j)
+    exact (mul_hatMatrix_apply_self_le hV hτ hsp j).trans (hM j)
   have hM0 : 0 ≤ M / τ := (hjj i).trans (hle i)
   have hcs : P i l ^ 2 ≤ P i i * P l l := by
-    rw [hPdef, colSpaceProj_apply_eq_sum hdet i l, ← hPdef, hdiag i, hdiag l]
+    rw [hPdef, hatMatrix_apply_eq_sum hdet i l, ← hPdef, hdiag i, hdiag l]
     exact sum_mul_sq_le_sq_mul_sq _ _ _
   have hsq : P i l ^ 2 ≤ (M / τ) ^ 2 :=
     hcs.trans (by rw [sq]; exact mul_le_mul (hle i) (hle l) (hjj l) hM0)
@@ -385,17 +390,17 @@ matrix `V` and `S = Γ V Γᵀ`, suppose that `λ_k(S) ≥ τ > 0`, where `k` is
 
 Source: J.-H. Du, L. Wasserman and K. Roeder, "Simultaneous inference for generalized linear models
 with unmeasured confounders", arXiv:2309.07261v5, Appendix A, proof of Proposition 1. -/
-theorem sum_sq_colSpaceProj_mulVec_le [DecidableEq m] {Γ : Matrix m k ℝ}
+theorem sum_sq_hatMatrix_mulVec_le [DecidableEq m] {Γ : Matrix m k ℝ}
     {V : Matrix k k ℝ} (hV : V.IsHermitian) {τ : ℝ} (hτ : 0 < τ)
     (hsp : τ ≤ sortedEigenvalue (Γ * V * Γᵀ) (Fintype.card k)) {M : ℝ}
     (hM : ∀ j, (Γ * V * Γᵀ) j j ≤ M) (b : m → ℝ) :
-    ∑ i, (colSpaceProj Γ *ᵥ b) i ^ 2 ≤ M / τ * (∑ i, |b i|) ^ 2 := by
-  have hdet := isUnit_det_transpose_mul_self_of_le_sortedEigenvalue hV hτ hsp
-  set P := colSpaceProj Γ with hPdef
+    ∑ i, (hatMatrix Γ *ᵥ b) i ^ 2 ≤ M / τ * (∑ i, |b i|) ^ 2 := by
+  have hdet := isUnit_transpose_mul_self_of_le_sortedEigenvalue hV hτ hsp
+  set P := hatMatrix Γ with hPdef
   have hq : ∑ i, (P *ᵥ b) i ^ 2 = b ⬝ᵥ (P *ᵥ b) := by
     have h : (P *ᵥ b) ⬝ᵥ (P *ᵥ b) = b ⬝ᵥ (P *ᵥ b) := by
-      rw [mulVec_dotProduct', mulVec_mulVec, hPdef, colSpaceProj_transpose,
-        colSpaceProj_mul_self hdet]
+      rw [mulVec_dotProduct', mulVec_mulVec, hPdef, hatMatrix_transpose,
+        hatMatrix_mul_self hdet]
     rw [← h, dotProduct]
     simp only [sq]
   rw [hq]
@@ -406,7 +411,7 @@ theorem sum_sq_colSpaceProj_mulVec_le [DecidableEq m] {Γ : Matrix m k ℝ}
         calc b i * (P i l * b l) ≤ |b i * (P i l * b l)| := le_abs_self _
           _ = |P i l| * (|b i| * |b l|) := by rw [abs_mul, abs_mul]; ring
           _ ≤ M / τ * (|b i| * |b l|) :=
-            mul_le_mul_of_nonneg_right (abs_colSpaceProj_apply_le hV hτ hsp hM i l)
+            mul_le_mul_of_nonneg_right (abs_hatMatrix_apply_le hV hτ hsp hM i l)
               (by positivity)
     _ = M / τ * (∑ i, |b i|) ^ 2 := by
         rw [sq, sum_mul_sum, mul_sum]
@@ -422,13 +427,13 @@ most `M`. Then a vector's projection onto the column space of `Γ` is small when
 
 Source: J.-H. Du, L. Wasserman and K. Roeder, "Simultaneous inference for generalized linear models
 with unmeasured confounders", arXiv:2309.07261v5, Appendix A, proof of Proposition 1. -/
-theorem sqrt_sum_sq_colSpaceProj_mulVec_le [DecidableEq m] {Γ : Matrix m k ℝ}
+theorem sqrt_sum_sq_hatMatrix_mulVec_le [DecidableEq m] {Γ : Matrix m k ℝ}
     {V : Matrix k k ℝ} (hV : V.IsHermitian) {τ : ℝ} (hτ : 0 < τ)
     (hsp : τ ≤ sortedEigenvalue (Γ * V * Γᵀ) (Fintype.card k)) {M : ℝ}
     (hM : ∀ j, (Γ * V * Γᵀ) j j ≤ M) (b : m → ℝ) :
-    √(∑ i, (colSpaceProj Γ *ᵥ b) i ^ 2) ≤ √(M / τ) * ∑ i, |b i| := by
-  calc √(∑ i, (colSpaceProj Γ *ᵥ b) i ^ 2) ≤ √(M / τ * (∑ i, |b i|) ^ 2) :=
-        Real.sqrt_le_sqrt (sum_sq_colSpaceProj_mulVec_le hV hτ hsp hM b)
+    √(∑ i, (hatMatrix Γ *ᵥ b) i ^ 2) ≤ √(M / τ) * ∑ i, |b i| := by
+  calc √(∑ i, (hatMatrix Γ *ᵥ b) i ^ 2) ≤ √(M / τ * (∑ i, |b i|) ^ 2) :=
+        Real.sqrt_le_sqrt (sum_sq_hatMatrix_mulVec_le hV hτ hsp hM b)
     _ = √(M / τ) * ∑ i, |b i| := by
         rw [Real.sqrt_mul' _ (sq_nonneg _), Real.sqrt_sq (sum_nonneg fun i _ => abs_nonneg _)]
 
@@ -441,17 +446,17 @@ every diagonal entry of `S` is at most `M`. Then for every `m × d` matrix `B`,
 Source: J.-H. Du, L. Wasserman and K. Roeder, "Simultaneous inference for generalized linear models
 with unmeasured confounders", arXiv:2309.07261v5, Appendix A, proof of Proposition 1, display (A.1).
 -/
-theorem abs_colSpaceProj_mul_apply_le [DecidableEq m] {d : Type*}
+theorem abs_hatMatrix_mul_apply_le [DecidableEq m] {d : Type*}
     {Γ : Matrix m k ℝ} {V : Matrix k k ℝ} (hV : V.IsHermitian) {τ : ℝ} (hτ : 0 < τ)
     (hsp : τ ≤ sortedEigenvalue (Γ * V * Γᵀ) (Fintype.card k)) {M : ℝ}
     (hM : ∀ j, (Γ * V * Γᵀ) j j ≤ M) (B : Matrix m d ℝ) (i : m) (j : d) :
-    |(colSpaceProj Γ * B) i j| ≤ M / τ * ∑ l, |B l j| := by
+    |(hatMatrix Γ * B) i j| ≤ M / τ * ∑ l, |B l j| := by
   rw [Matrix.mul_apply, mul_sum]
   refine (abs_sum_le_sum_abs _ _).trans (sum_le_sum fun l _ => ?_)
   rw [abs_mul]
-  exact mul_le_mul_of_nonneg_right (abs_colSpaceProj_apply_le hV hτ hsp hM i l) (abs_nonneg _)
+  exact mul_le_mul_of_nonneg_right (abs_hatMatrix_apply_le hV hτ hsp hM i l) (abs_nonneg _)
 
-/-- **Frobenius bound for the projected coefficient matrix.** For a real `m × k` loading matrix `Γ`,
+/-- **Frobenius bound by the entrywise ℓ¹ norm.** For a real `m × k` loading matrix `Γ`,
 a symmetric `k × k` matrix `V` and `S = Γ V Γᵀ`, suppose that `λ_k(S) ≥ τ > 0`, where `k` is the
 number of columns of `Γ` and `λ_k` the `k`-th largest eigenvalue (`sortedEigenvalue`), and that
 every diagonal entry of `S` is at most `M`. Then for every `m × d` matrix `B`,
@@ -459,19 +464,19 @@ every diagonal entry of `S` is at most `M`. Then for every `m × d` matrix `B`,
 
 Source: J.-H. Du, L. Wasserman and K. Roeder, "Simultaneous inference for generalized linear models
 with unmeasured confounders", arXiv:2309.07261v5, Section 2.1, Proposition 1, and Appendix A. -/
-theorem sqrt_sum_sq_colSpaceProj_mul_le [DecidableEq m] {d : Type*} [Fintype d]
+theorem sqrt_sum_sq_hatMatrix_mul_le [DecidableEq m] {d : Type*} [Fintype d]
     {Γ : Matrix m k ℝ} {V : Matrix k k ℝ} (hV : V.IsHermitian) {τ : ℝ} (hτ : 0 < τ)
     (hsp : τ ≤ sortedEigenvalue (Γ * V * Γᵀ) (Fintype.card k)) {M : ℝ}
     (hM : ∀ j, (Γ * V * Γᵀ) j j ≤ M) (B : Matrix m d ℝ) :
-    √(∑ i, ∑ j, (colSpaceProj Γ * B) i j ^ 2) ≤ √(M / τ) * ∑ i, ∑ j, |B i j| := by
+    √(∑ i, ∑ j, (hatMatrix Γ * B) i j ^ 2) ≤ √(M / τ) * ∑ i, ∑ j, |B i j| := by
   rcases isEmpty_or_nonempty m with hm | ⟨⟨i₀⟩⟩
   · simp
   have hM0 : 0 ≤ M / τ :=
-    (abs_nonneg _).trans (abs_colSpaceProj_apply_le hV hτ hsp hM i₀ i₀)
-  have hcol : ∀ j, ∑ i, (colSpaceProj Γ * B) i j ^ 2 ≤ M / τ * (∑ i, |B i j|) ^ 2 := fun j =>
-    sum_sq_colSpaceProj_mulVec_le hV hτ hsp hM (fun l => B l j)
-  calc √(∑ i, ∑ j, (colSpaceProj Γ * B) i j ^ 2)
-        = √(∑ j, ∑ i, (colSpaceProj Γ * B) i j ^ 2) := by rw [sum_comm]
+    (abs_nonneg _).trans (abs_hatMatrix_apply_le hV hτ hsp hM i₀ i₀)
+  have hcol : ∀ j, ∑ i, (hatMatrix Γ * B) i j ^ 2 ≤ M / τ * (∑ i, |B i j|) ^ 2 := fun j =>
+    sum_sq_hatMatrix_mulVec_le hV hτ hsp hM (fun l => B l j)
+  calc √(∑ i, ∑ j, (hatMatrix Γ * B) i j ^ 2)
+        = √(∑ j, ∑ i, (hatMatrix Γ * B) i j ^ 2) := by rw [sum_comm]
     _ ≤ √(∑ j, M / τ * (∑ i, |B i j|) ^ 2) := Real.sqrt_le_sqrt (sum_le_sum fun j _ => hcol j)
     _ ≤ √(M / τ * (∑ j, ∑ i, |B i j|) ^ 2) := by
         refine Real.sqrt_le_sqrt ?_
@@ -491,63 +496,64 @@ to `0` when `max_ℓ ‖B_ℓ‖₁ = o(√τ)` for fixed `d` and `M`.
 
 Source: J.-H. Du, L. Wasserman and K. Roeder, "Simultaneous inference for generalized linear models
 with unmeasured confounders", arXiv:2309.07261v5, Section 2.1, Proposition 1, and Appendix A. -/
-theorem sqrt_sum_sq_colSpaceProj_mul_le_of_forall_le [DecidableEq m] {d : Type*} [Fintype d]
+theorem sqrt_sum_sq_hatMatrix_mul_le_of_forall_le [DecidableEq m] {d : Type*} [Fintype d]
     {Γ : Matrix m k ℝ} {V : Matrix k k ℝ} (hV : V.IsHermitian) {τ : ℝ} (hτ : 0 < τ)
     (hsp : τ ≤ sortedEigenvalue (Γ * V * Γᵀ) (Fintype.card k)) {M : ℝ}
     (hM : ∀ j, (Γ * V * Γᵀ) j j ≤ M) (B : Matrix m d ℝ) {β : ℝ} (hβ : ∀ ℓ, ∑ i, |B i ℓ| ≤ β) :
-    √(∑ i, ∑ ℓ, (colSpaceProj Γ * B) i ℓ ^ 2) ≤ √(M * Fintype.card d / τ) * β := by
+    √(∑ i, ∑ ℓ, (hatMatrix Γ * B) i ℓ ^ 2) ≤ √(M * Fintype.card d / τ) * β := by
   rcases isEmpty_or_nonempty d with hd | ⟨⟨ℓ₀⟩⟩
   · simp
   have hβ0 : 0 ≤ β := (sum_nonneg fun i _ => abs_nonneg (B i ℓ₀)).trans (hβ ℓ₀)
   rcases isEmpty_or_nonempty m with hm | ⟨⟨i₀⟩⟩
   · simpa using mul_nonneg (Real.sqrt_nonneg (M * Fintype.card d / τ)) hβ0
   have hM0 : 0 ≤ M / τ :=
-    (abs_nonneg _).trans (abs_colSpaceProj_apply_le hV hτ hsp hM i₀ i₀)
-  have hcol : ∀ ℓ, ∑ i, (colSpaceProj Γ * B) i ℓ ^ 2 ≤ M / τ * β ^ 2 := fun ℓ =>
-    (sum_sq_colSpaceProj_mulVec_le hV hτ hsp hM (fun l => B l ℓ)).trans
+    (abs_nonneg _).trans (abs_hatMatrix_apply_le hV hτ hsp hM i₀ i₀)
+  have hcol : ∀ ℓ, ∑ i, (hatMatrix Γ * B) i ℓ ^ 2 ≤ M / τ * β ^ 2 := fun ℓ =>
+    (sum_sq_hatMatrix_mulVec_le hV hτ hsp hM (fun l => B l ℓ)).trans
       (mul_le_mul_of_nonneg_left
         (pow_le_pow_left₀ (sum_nonneg fun i _ => abs_nonneg _) (hβ ℓ) 2) hM0)
-  calc √(∑ i, ∑ ℓ, (colSpaceProj Γ * B) i ℓ ^ 2)
-        = √(∑ ℓ, ∑ i, (colSpaceProj Γ * B) i ℓ ^ 2) := by rw [sum_comm]
+  calc √(∑ i, ∑ ℓ, (hatMatrix Γ * B) i ℓ ^ 2)
+        = √(∑ ℓ, ∑ i, (hatMatrix Γ * B) i ℓ ^ 2) := by rw [sum_comm]
     _ ≤ √(∑ _ℓ : d, M / τ * β ^ 2) := Real.sqrt_le_sqrt (sum_le_sum fun ℓ _ => hcol ℓ)
     _ = √(M * Fintype.card d / τ) * β := by
         rw [sum_const, card_univ, nsmul_eq_mul,
           show (Fintype.card d : ℝ) * (M / τ * β ^ 2) = M * Fintype.card d / τ * β ^ 2 by ring,
           Real.sqrt_mul' _ (sq_nonneg _), Real.sqrt_sq hβ0]
 
-/-- **Frobenius bound of Proposition 1.** For a real `m × k` loading matrix `Γ`, a symmetric `k × k`
-matrix `V` and `S = Γ V Γᵀ`, suppose that `λ_k(S) ≥ τ > 0`, where `k` is the number of columns of
-`Γ` and `λ_k` the `k`-th largest eigenvalue (`sortedEigenvalue`), and that every diagonal entry of
-`S` is at most `M`. Then for every `m × d` matrix `B`, `‖P_Γ B‖_F ≤ √m (M / τ) ‖B‖_(1,1)`, the bound
-`‖P_Γ B‖_F ≲ √p ‖B‖_(1,1) / τ_p` of Proposition 1 with its constant.
+/-- **Frobenius bound by the entrywise ℓ¹ norm, with a dimension factor.** For a real `m × k`
+loading matrix `Γ`, a symmetric `k × k` matrix `V` and `S = Γ V Γᵀ`, suppose that `λ_k(S) ≥ τ > 0`,
+where `k` is the number of columns of `Γ` and `λ_k` the `k`-th largest eigenvalue
+(`sortedEigenvalue`), and that every diagonal entry of `S` is at most `M`. Then for every `m × d`
+matrix `B`, `‖P_Γ B‖_F ≤ √m (M / τ) ‖B‖_(1,1)`, the bound `‖P_Γ B‖_F ≲ √p ‖B‖_(1,1) / τ_p` of
+Proposition 1 with its constant.
 
 Source: J.-H. Du, L. Wasserman and K. Roeder, "Simultaneous inference for generalized linear models
 with unmeasured confounders", arXiv:2309.07261v5, Section 2.1, Proposition 1, and Appendix A. -/
-theorem sqrt_sum_sq_colSpaceProj_mul_le_sqrt_card [DecidableEq m] {d : Type*} [Fintype d]
+theorem sqrt_sum_sq_hatMatrix_mul_le_sqrt_card [DecidableEq m] {d : Type*} [Fintype d]
     {Γ : Matrix m k ℝ} {V : Matrix k k ℝ} (hV : V.IsHermitian) {τ : ℝ} (hτ : 0 < τ)
     (hsp : τ ≤ sortedEigenvalue (Γ * V * Γᵀ) (Fintype.card k)) {M : ℝ}
     (hM : ∀ j, (Γ * V * Γᵀ) j j ≤ M) (B : Matrix m d ℝ) :
-    √(∑ i, ∑ j, (colSpaceProj Γ * B) i j ^ 2) ≤
+    √(∑ i, ∑ j, (hatMatrix Γ * B) i j ^ 2) ≤
       √(Fintype.card m) * (M / τ) * ∑ i, ∑ j, |B i j| := by
   rcases isEmpty_or_nonempty m with hm | ⟨⟨i₀⟩⟩
   · simp
   have hM0 : 0 ≤ M / τ :=
-    (abs_nonneg _).trans (abs_colSpaceProj_apply_le hV hτ hsp hM i₀ i₀)
+    (abs_nonneg _).trans (abs_hatMatrix_apply_le hV hτ hsp hM i₀ i₀)
   set s := ∑ i, ∑ j, |B i j|
   have hs : 0 ≤ s := sum_nonneg fun i _ => sum_nonneg fun j _ => abs_nonneg _
-  have hrow : ∀ i, ∑ j, (colSpaceProj Γ * B) i j ^ 2 ≤ (M / τ * s) ^ 2 := fun i => by
-    calc ∑ j, (colSpaceProj Γ * B) i j ^ 2 ≤ ∑ j, (M / τ * ∑ l, |B l j|) ^ 2 := by
+  have hrow : ∀ i, ∑ j, (hatMatrix Γ * B) i j ^ 2 ≤ (M / τ * s) ^ 2 := fun i => by
+    calc ∑ j, (hatMatrix Γ * B) i j ^ 2 ≤ ∑ j, (M / τ * ∑ l, |B l j|) ^ 2 := by
           refine sum_le_sum fun j _ => ?_
           rw [← sq_abs]
           exact pow_le_pow_left₀ (abs_nonneg _)
-            (abs_colSpaceProj_mul_apply_le hV hτ hsp hM B i j) 2
+            (abs_hatMatrix_mul_apply_le hV hτ hsp hM B i j) 2
       _ ≤ (∑ j, M / τ * ∑ l, |B l j|) ^ 2 :=
           sum_sq_le_sq_sum_of_nonneg fun j _ =>
             mul_nonneg hM0 (sum_nonneg fun l _ => abs_nonneg _)
       _ = (M / τ * s) ^ 2 := by rw [← mul_sum, sum_comm]
-  calc √(∑ i, ∑ j, (colSpaceProj Γ * B) i j ^ 2) ≤ √(Fintype.card m * (M / τ * s) ^ 2) := by
+  calc √(∑ i, ∑ j, (hatMatrix Γ * B) i j ^ 2) ≤ √(Fintype.card m * (M / τ * s) ^ 2) := by
         refine Real.sqrt_le_sqrt ?_
-        calc ∑ i, ∑ j, (colSpaceProj Γ * B) i j ^ 2 ≤ ∑ _i : m, (M / τ * s) ^ 2 :=
+        calc ∑ i, ∑ j, (hatMatrix Γ * B) i j ^ 2 ≤ ∑ _i : m, (M / τ * s) ^ 2 :=
               sum_le_sum fun i _ => hrow i
           _ = Fintype.card m * (M / τ * s) ^ 2 := by simp
     _ = √(Fintype.card m) * (M / τ) * s := by
@@ -561,44 +567,44 @@ the spiked matrix `S` (both are the projection onto its column space).
 Source: J.-H. Du, L. Wasserman and K. Roeder, "Simultaneous inference for generalized linear
 models with unmeasured confounders", arXiv:2309.07261v5,
 Appendix A, proof of Proposition 1. -/
-theorem colSpaceProj_eq_of_mul_mul_transpose_eq [DecidableEq m] {Γ₁ Γ₂ : Matrix m k ℝ}
+theorem hatMatrix_eq_of_mul_mul_transpose_eq [DecidableEq m] {Γ₁ Γ₂ : Matrix m k ℝ}
     {V₁ V₂ : Matrix k k ℝ} (hV₁ : V₁.IsHermitian) (hV₂ : V₂.IsHermitian)
     (hS : Γ₁ * V₁ * Γ₁ᵀ = Γ₂ * V₂ * Γ₂ᵀ)
     (hsp : 0 < sortedEigenvalue (Γ₁ * V₁ * Γ₁ᵀ) (Fintype.card k)) :
-    colSpaceProj Γ₁ = colSpaceProj Γ₂ := by
+    hatMatrix Γ₁ = hatMatrix Γ₂ := by
   have hsp₂ : 0 < sortedEigenvalue (Γ₂ * V₂ * Γ₂ᵀ) (Fintype.card k) := hS ▸ hsp
-  have hd₁ := isUnit_det_transpose_mul_self_of_le_sortedEigenvalue hV₁ hsp le_rfl
-  have hd₂ := isUnit_det_transpose_mul_self_of_le_sortedEigenvalue hV₂ hsp₂ le_rfl
+  have hd₁ := isUnit_transpose_mul_self_of_le_sortedEigenvalue hV₁ hsp le_rfl
+  have hd₂ := isUnit_transpose_mul_self_of_le_sortedEigenvalue hV₂ hsp₂ le_rfl
   have hr : LinearMap.range Γ₁.mulVecLin = LinearMap.range Γ₂.mulVecLin := by
     rw [← range_spiked_eq hV₁ hsp le_rfl, ← range_spiked_eq hV₂ hsp₂ le_rfl, hS]
   -- each projection fixes the other's loading matrix
-  have hfix : ∀ {A B : Matrix m k ℝ}, IsUnit (Aᵀ * A).det →
-      LinearMap.range B.mulVecLin ≤ LinearMap.range A.mulVecLin → colSpaceProj A * B = B := by
+  have hfix : ∀ {A B : Matrix m k ℝ}, IsUnit (Aᵀ * A) →
+      LinearMap.range B.mulVecLin ≤ LinearMap.range A.mulVecLin → hatMatrix A * B = B := by
     intro A B hA hBA
     ext i j
     obtain ⟨c, hc⟩ := hBA ⟨Pi.single j 1, rfl⟩
     have hc' : A *ᵥ c = B *ᵥ Pi.single j 1 := hc
-    calc (colSpaceProj A * B) i j = ((colSpaceProj A * B) *ᵥ Pi.single j 1) i := by
+    calc (hatMatrix A * B) i j = ((hatMatrix A * B) *ᵥ Pi.single j 1) i := by
           simp
-      _ = (colSpaceProj A *ᵥ (A *ᵥ c)) i := by rw [← mulVec_mulVec, hc']
-      _ = (A *ᵥ c) i := by rw [mulVec_mulVec, colSpaceProj_mul_cancel hA]
+      _ = (hatMatrix A *ᵥ (A *ᵥ c)) i := by rw [← mulVec_mulVec, hc']
+      _ = (A *ᵥ c) i := by rw [mulVec_mulVec, hatMatrix_mul_cancel hA]
       _ = B i j := by rw [hc']; simp
-  have h12 : colSpaceProj Γ₁ * colSpaceProj Γ₂ = colSpaceProj Γ₂ := by
-    calc colSpaceProj Γ₁ * colSpaceProj Γ₂ =
-          (colSpaceProj Γ₁ * Γ₂) * (Γ₂ᵀ * Γ₂)⁻¹ * Γ₂ᵀ := by
-          rw [show colSpaceProj Γ₂ = Γ₂ * (Γ₂ᵀ * Γ₂)⁻¹ * Γ₂ᵀ from rfl]
+  have h12 : hatMatrix Γ₁ * hatMatrix Γ₂ = hatMatrix Γ₂ := by
+    calc hatMatrix Γ₁ * hatMatrix Γ₂ =
+          (hatMatrix Γ₁ * Γ₂) * (Γ₂ᵀ * Γ₂)⁻¹ * Γ₂ᵀ := by
+          rw [hatMatrix_eq' Γ₂]
           simp only [Matrix.mul_assoc]
-      _ = colSpaceProj Γ₂ := by rw [hfix hd₁ hr.ge]; rfl
-  have h21 : colSpaceProj Γ₂ * colSpaceProj Γ₁ = colSpaceProj Γ₁ := by
-    calc colSpaceProj Γ₂ * colSpaceProj Γ₁ =
-          (colSpaceProj Γ₂ * Γ₁) * (Γ₁ᵀ * Γ₁)⁻¹ * Γ₁ᵀ := by
-          rw [show colSpaceProj Γ₁ = Γ₁ * (Γ₁ᵀ * Γ₁)⁻¹ * Γ₁ᵀ from rfl]
+      _ = hatMatrix Γ₂ := by rw [hfix hd₁ hr.ge, hatMatrix_eq']
+  have h21 : hatMatrix Γ₂ * hatMatrix Γ₁ = hatMatrix Γ₁ := by
+    calc hatMatrix Γ₂ * hatMatrix Γ₁ =
+          (hatMatrix Γ₂ * Γ₁) * (Γ₁ᵀ * Γ₁)⁻¹ * Γ₁ᵀ := by
+          rw [hatMatrix_eq' Γ₁]
           simp only [Matrix.mul_assoc]
-      _ = colSpaceProj Γ₁ := by rw [hfix hd₂ hr.le]; rfl
-  calc colSpaceProj Γ₁ = (colSpaceProj Γ₂ * colSpaceProj Γ₁)ᵀ := by
-        rw [h21, colSpaceProj_transpose]
-    _ = colSpaceProj Γ₁ * colSpaceProj Γ₂ := by
-        rw [transpose_mul, colSpaceProj_transpose, colSpaceProj_transpose]
-    _ = colSpaceProj Γ₂ := h12
+      _ = hatMatrix Γ₁ := by rw [hfix hd₂ hr.le, hatMatrix_eq']
+  calc hatMatrix Γ₁ = (hatMatrix Γ₂ * hatMatrix Γ₁)ᵀ := by
+        rw [h21, hatMatrix_transpose]
+    _ = hatMatrix Γ₁ * hatMatrix Γ₂ := by
+        rw [transpose_mul, hatMatrix_transpose, hatMatrix_transpose]
+    _ = hatMatrix Γ₂ := h12
 
-end Matrix
+end MathlibExt.Probability.Statistics.LinearModel
