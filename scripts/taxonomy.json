@@ -13471,6 +13471,7 @@
   "Domains/Chemistry/ProcessBalances/ScalarRecyclePurgeBypass": {"to": "Chemistry/amounts-and-stoichiometry", "title": "Process material balances"},
   "Domains/Chemistry/ProcessBalances/SpeciesBalanceScaling": {"to": "Chemistry/amounts-and-stoichiometry", "title": "Process material balances"},
   "Domains/Chemistry/ProcessBalances/WorkInProcess": {"to": "Chemistry/amounts-and-stoichiometry", "title": "Process material balances"},
+  "Domains/Chemistry/Separations/BatchLangmuirBalance": {"to": "Chemistry/chemical-thermodynamics", "title": "Equilibrium-stage separations"},
   "Domains/Chemistry/Separations/CrosscurrentExtraction": {"to": "Chemistry/chemical-thermodynamics", "title": "Equilibrium-stage separations"},
   "Domains/Chemistry/Separations/OpenGasLiquidContactor": {"to": "Chemistry/solutions-and-aqueous-equilibria", "title": "Interphase mass transfer"},
   "Domains/Chemistry/Spectrometry/IsotopePatterns": {"to": "Chemistry/analytical-chemistry", "title": "Mass spectrometry and isotope patterns"},
