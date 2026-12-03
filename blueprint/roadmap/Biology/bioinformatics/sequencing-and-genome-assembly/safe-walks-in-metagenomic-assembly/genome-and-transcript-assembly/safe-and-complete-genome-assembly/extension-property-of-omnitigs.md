@@ -1,4 +1,4 @@
-# At most one extension of an omnitig
+# An omnitig whose first arc is a join arc has at most one extension to the right
 
 **Setting.** Let $G$ be a strongly connected directed graph that is not a single closed path. For an arc $e$ write $t(e)$ and $h(e)$ for its tail and head. An arc $f$ is a *join* arc if $h(f)$ has in-degree at least two, and $G\setminus f$ is $G$ with the arc $f$ removed. Omnitigs are as in [Omnitig](../../../omnitigs-and-safe-walks-in-genome-assembly/is-omnitig.md).
 
