@@ -203,7 +203,7 @@ private theorem rawCone_cycle : rawConeRepresentative ≫ rawCone.d (-1) 0 = 0 :
         (CochainComplex.mappingCone.fst inclusion).1.v 0 1 (by rfl) = 0 := by
       rw [CochainComplex.mappingCone.d_fst_v inclusion (-1) 0 1 (by rfl) (by rfl),
         HomologicalComplex.single_obj_d]
-      exact comp_zero _
+      exact CategoryTheory.Limits.comp_zero
     simpa only [Category.assoc, hd, comp_zero, zero_comp]
   · have hs : rawConeRepresentative ≫ rawCone.d (-1) 0 ≫
         (CochainComplex.mappingCone.snd inclusion).v 0 0 (add_zero _) = 0 := by
@@ -233,10 +233,15 @@ private abbrev rawConeClass : A ⟶ rawCone.homology (-1) :=
 private theorem rawCone_quotient_representative :
     rawConeRepresentative ≫
       (CochainComplex.mappingCone.descShortComplex S).f (-1) = quotientRepresentative := by
-  simp only [rawConeRepresentative, add_comp, neg_comp, Category.assoc,
-    CochainComplex.mappingCone.inl_v_descShortComplex_f,
-    CochainComplex.mappingCone.inr_f_descShortComplex_f,
-    comp_zero, neg_zero, zero_add, S, quotientRepresentative]
+  have h₀ : (CochainComplex.mappingCone.inl inclusion).v 0 (-1) (by rfl) ≫
+      (CochainComplex.mappingCone.descShortComplex S).f (-1) = 0 :=
+    CochainComplex.mappingCone.inl_v_descShortComplex_f S 0 (-1) (by rfl)
+  have h₁ : (CochainComplex.mappingCone.inr inclusion).f (-1) ≫
+      (CochainComplex.mappingCone.descShortComplex S).f (-1) = π.f (-1) :=
+    CochainComplex.mappingCone.inr_f_descShortComplex_f S (-1)
+  simp only [rawConeRepresentative, add_comp, neg_comp, Category.assoc, h₀, h₁,
+    comp_zero, neg_zero, zero_add]
+  rfl
 
 private theorem rawCone_to_quotient_class :
     rawConeClass ≫ HomologicalComplex.homologyMap
@@ -244,7 +249,7 @@ private theorem rawCone_to_quotient_class :
     Q.liftCycles quotientRepresentative 0 next_neg_one quotient_cycle ≫
       Q.homologyπ (-1) := by
   dsimp only [rawConeClass, rawConeCycles]
-  rw [HomologicalComplex.homologyπ_naturality,
+  rw [Category.assoc, HomologicalComplex.homologyπ_naturality,
     HomologicalComplex.liftCycles_comp_cyclesMap_assoc]
   simpa only [rawCone_quotient_representative]
 
@@ -270,7 +275,7 @@ private theorem native_boundary_on_raw :
     rawConeClass ≫ nativeConeBoundary =
     F₀.liftCycles lowerRepresentative 1 next_zero (by
       rw [HomologicalComplex.single_obj_d]
-      exact comp_zero _) ≫ F₀.homologyπ 0 := by
+      exact CategoryTheory.Limits.comp_zero) ≫ F₀.homologyπ 0 := by
   dsimp [rawConeClass, rawConeCycles, nativeConeBoundary, Functor.shiftMap,
     CochainComplex.homologyFunctor_shift]
   rw [HomologicalComplex.homologyπ_naturality_assoc,
@@ -297,6 +302,13 @@ private theorem native_boundary_desc :
     (CochainComplex.mappingCone.triangle inclusion) (-1) 0 (by rfl)
   have hs := CochainComplex.mappingCone.homologySequenceδ_triangleh
     shortExact (-1) 0 (by rfl)
+  dsimp only [e₀, e₁]
+  change ((HomotopyCategory.homologyFunctorFactors C c (-1)).hom.app rawCone ≫
+      nativeConeBoundary) ≫ (HomotopyCategory.homologyFunctorFactors C c 0).inv.app F₀ =
+    (HomotopyCategory.homologyFunctorFactors C c (-1)).hom.app rawCone ≫
+      HomologicalComplex.homologyMap (CochainComplex.mappingCone.descShortComplex S) (-1) ≫
+        shortExact.δ (-1) 0 (by rfl) ≫
+          (HomotopyCategory.homologyFunctorFactors C c 0).inv.app F₀
   simpa only [Category.assoc, nativeConeBoundary] using hn.symm.trans hs
 
 private theorem represented_boundary :
@@ -309,7 +321,8 @@ private theorem represented_boundary :
   calc
     _ = (rawConeClass ≫ HomologicalComplex.homologyMap
           (CochainComplex.mappingCone.descShortComplex S) (-1)) ≫
-        shortExact.δ (-1) 0 (by rfl) := by rw [rawCone_to_quotient_class]
+        shortExact.δ (-1) 0 (by rfl) := by
+      rw [rawCone_to_quotient_class, Category.assoc]
     _ = rawConeClass ≫ nativeConeBoundary := by
       rw [native_boundary_desc]
       simp only [Category.assoc]
@@ -512,11 +525,29 @@ private abbrev nativeConeIntervalClass :
 private theorem bridge_maps_raw_to_independent_quotient :
     nativeConeIntervalClass ≫ (bridgeIso.inv.hom (-1)).app (mk₁ f12) =
       factoryCycleClass := by
-  dsimp only [nativeConeIntervalClass, bridgeIso]
-  rw [CategoryTheory.Abelian.SpectralObject.ofMonicComplexDiagramMappingConeIso_inv_hom_app
-    diagram (fun f => diagram_mono f) (-1) (mk₁ f12)]
-  rw [Iso.inv_hom_id_app_assoc]
-  exact rawCone_to_quotient_class
+  let e : (nativeSpectralObject.H (-1)).obj (mk₁ f12) ≅ rawCone.homology (-1) :=
+    (HomotopyCategory.homologyFunctorFactors C c (-1)).app rawCone
+  have he : nativeConeIntervalClass ≫ e.hom = rawConeClass := by
+    change (rawConeClass ≫ e.inv) ≫ e.hom = rawConeClass
+    exact (Category.assoc rawConeClass e.inv e.hom).trans
+      ((congrArg (fun m : rawCone.homology (-1) ⟶ rawCone.homology (-1) =>
+        rawConeClass ≫ m) e.inv_hom_id).trans (Category.comp_id rawConeClass))
+  have hb : (bridgeIso.inv.hom (-1)).app (mk₁ f12) =
+      e.hom ≫ HomologicalComplex.homologyMap
+        (CochainComplex.mappingCone.descShortComplex S) (-1) := by
+    exact CategoryTheory.Abelian.SpectralObject.ofMonicComplexDiagramMappingConeIso_inv_hom_app
+      diagram (fun f => diagram_mono f) (-1) (mk₁ f12)
+  calc
+    _ = nativeConeIntervalClass ≫ (e.hom ≫ HomologicalComplex.homologyMap
+          (CochainComplex.mappingCone.descShortComplex S) (-1)) :=
+      congrArg (fun m : (nativeSpectralObject.H (-1)).obj (mk₁ f12) ⟶ Q.homology (-1) =>
+        nativeConeIntervalClass ≫ m) hb
+    _ = rawConeClass ≫ HomologicalComplex.homologyMap
+          (CochainComplex.mappingCone.descShortComplex S) (-1) :=
+      (Category.assoc _ _ _).symm.trans
+        (congrArg (fun m : A ⟶ rawCone.homology (-1) => m ≫
+          HomologicalComplex.homologyMap (CochainComplex.mappingCone.descShortComplex S) (-1)) he)
+    _ = factoryCycleClass := rawCone_to_quotient_class
 
 example : nativeConeIntervalClass ≫ (bridgeIso.inv.hom (-1)).app (mk₁ f12) =
     factoryCycleClass := bridge_maps_raw_to_independent_quotient
@@ -525,17 +556,23 @@ private theorem bridge_native_boundary_coordinate :
     nativeConeIntervalClass ≫ nativeSpectralObject.δ f01 f12 (-1) 0 (by rfl) ≫
       (bridgeIso.inv.hom 0).app (mk₁ f01) ≫
         lowerFactoryIso.inv ≫ lowerHomologyIso.hom = 2 • 𝟙 A := by
-  have hc := CategoryTheory.Abelian.SpectralObject.ofMonicComplexDiagramMappingConeIso_inv_δ
-    diagram (fun f => diagram_mono f) f01 f12 (-1) 0 (by rfl)
-  have h := congrArg (fun m => nativeConeIntervalClass ≫ m ≫
-    lowerFactoryIso.inv ≫ lowerHomologyIso.hom) hc
+  have hc : nativeSpectralObject.δ f01 f12 (-1) 0 (by rfl) ≫
+      (bridgeIso.inv.hom 0).app (mk₁ f01) =
+    (bridgeIso.inv.hom (-1)).app (mk₁ f12) ≫ Y.δ f01 f12 (-1) 0 (by rfl) :=
+    CategoryTheory.Abelian.SpectralObject.ofMonicComplexDiagramMappingConeIso_inv_δ
+      diagram (fun f => diagram_mono f) f01 f12 (-1) 0 (by rfl)
+  have h := congrArg
+    (fun m : (nativeSpectralObject.H (-1)).obj (mk₁ f12) ⟶ (Y.H 0).obj (mk₁ f01) =>
+      nativeConeIntervalClass ≫ m ≫ lowerFactoryIso.inv ≫ lowerHomologyIso.hom) hc
   calc
     _ = (nativeConeIntervalClass ≫ (bridgeIso.inv.hom (-1)).app (mk₁ f12)) ≫
         Y.δ f01 f12 (-1) 0 (by rfl) ≫ lowerFactoryIso.inv ≫ lowerHomologyIso.hom := by
-      simpa only [Category.assoc, nativeSpectralObject, bridgeIso] using h
+      simpa only [Category.assoc] using h
     _ = factoryCycleClass ≫ Y.δ f01 f12 (-1) 0 (by rfl) ≫
-        lowerFactoryIso.inv ≫ lowerHomologyIso.hom := by
-      rw [bridge_maps_raw_to_independent_quotient]
+        lowerFactoryIso.inv ≫ lowerHomologyIso.hom :=
+      congrArg (fun m : A ⟶ Q.homology (-1) =>
+        m ≫ Y.δ f01 f12 (-1) 0 (by rfl) ≫ lowerFactoryIso.inv ≫ lowerHomologyIso.hom)
+          bridge_maps_raw_to_independent_quotient
     _ = 2 • 𝟙 A := factory_boundary_coordinate
 
 example : (nativeConeIntervalClass ≫ nativeSpectralObject.δ f01 f12 (-1) 0 (by rfl) ≫
