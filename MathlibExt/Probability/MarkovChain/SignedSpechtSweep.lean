@@ -27,6 +27,7 @@ public import Mathlib.LinearAlgebra.Trace
 public import Mathlib.Logic.Equiv.Fin.Basic
 public import Mathlib.RepresentationTheory.Invariants
 public import Mathlib.RepresentationTheory.Subrepresentation
+public import MathlibExt.GroupTheory.Perm.FiberSubgroup
 
 /-!
 # Signed occurrences in Hilbert Specht sweeps
@@ -104,18 +105,8 @@ end LabeledDiagram
 /-- The symmetric group on `Fin n`. -/
 abbrev SymmetricGroup (n : ℕ) := Equiv.Perm (Fin n)
 
-/-- The subgroup of permutations preserving each fiber of a function. -/
-def fiberSubgroup {A C : Type*} (f : A → C) : Subgroup (Equiv.Perm A) where
-  carrier := {g | ∀ x, f (g x) = f x}
-  one_mem' := fun _ ↦ rfl
-  mul_mem' := by
-    intro g h hg hh x
-    exact (hg (h x)).trans (hh x)
-  inv_mem' := fun {g} hg x ↦ by simpa using (hg (g⁻¹ x)).symm
-
-/-- Membership in the fiber subgroup is pointwise preservation of the function. -/
-@[simp] theorem mem_fiberSubgroup {A C : Type*} (f : A → C) (g : Equiv.Perm A) :
-    g ∈ fiberSubgroup f ↔ ∀ x, f (g x) = f x := Iff.rfl
+-- `fiberSubgroup` and `mem_fiberSubgroup` keep their names in this namespace.
+export Equiv.Perm (fiberSubgroup mem_fiberSubgroup)
 
 /-- The subgroup preserving each individual row of the diagram. -/
 def rowSubgroup {n : ℕ} (lam : LabeledDiagram n) : Subgroup (SymmetricGroup n) :=

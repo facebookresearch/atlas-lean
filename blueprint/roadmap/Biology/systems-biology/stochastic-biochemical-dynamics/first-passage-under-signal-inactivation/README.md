@@ -4,3 +4,4 @@ A signaling molecule that must diffuse from the cell membrane to the nucleus whi
 
 - [Conditional first passage time decreases with the inactivation rate](conditional-first-passage-time-decreases-with-inactivation-rate.md)
 - [Strong-inactivation limit of the conditional mean first passage time](strong-inactivation-limit-of-the-conditional-mean-first-passage-time.md)
+- [Information capacity of cell signaling](information-capacity-of-cell-signaling/README.md)

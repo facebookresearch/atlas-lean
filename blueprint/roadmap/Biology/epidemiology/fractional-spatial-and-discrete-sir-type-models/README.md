@@ -7,3 +7,4 @@ Variants of the SIS, SIR and SAIR models with Caputo fractional time derivatives
 - [SAIR model with saturated incidence](sair-model-with-saturated-incidence/README.md)
 - [Hydra effects in discrete-time epidemic models](hydra-effects-in-discrete-time-epidemic-models/README.md)
 - [Deterministic compartmental models](deterministic-compartmental-models/README.md)
+- [Discrete-time epidemic models as quadratic stochastic operators](discrete-time-epidemic-models-as-quadratic-stochastic-operators/README.md)

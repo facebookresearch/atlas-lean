@@ -1,5 +1,7 @@
 # Lotka–Volterra predator–prey model
 
+- [Ecological interactions, harvesting and resilience](ecological-interactions-harvesting-and-resilience/README.md)
+
 - [First integral of the Lotka–Volterra system](first-integral.md)
 - [Lotka–Volterra first integral](has-deriv-at-first-integral.md)
 - [Positive solutions lie on level curves](first-integral-eq.md)
@@ -24,3 +26,5 @@
 - [Stage-structured Wolbachia invasion model](stage-structured-wolbachia-invasion-model/README.md)
 - [Deterministic population and community models](deterministic-population-and-community-models/README.md)
 - [Stochastic population models](stochastic-population-models/README.md)
+- [Ecological network inference from steady-state samples](ecological-network-inference-from-steady-state-samples/README.md)
+- [Marginal value theorem of optimal foraging](marginal-value-theorem-of-optimal-foraging/README.md)

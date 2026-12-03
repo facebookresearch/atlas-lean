@@ -20,18 +20,20 @@ import Mathlib.RingTheory.PowerSeries.Exp
 import MathlibExt.NumberTheory.ChurchBicknellFibonacciConvolution
 
 /-!
-# A binomial sum of Euler and Lucas numbers
+# Binomial sums of Euler and Lucas numbers
 
 The Euler secant series cancels the even exponential factor of the Lucas series.
-Taking coefficients gives the single binomial sum. The double sum for the conjugate golden
-ratio is the specialization of the Euler–Lucas expansion at $x = -\sqrt{5}/2$ for any
-natural exponent $m$.
+Taking coefficients gives the single binomial sum in Corollary 10. Specializing the
+Euler–Lucas expansion at $x = \sqrt{5}/2$ and $x = -\sqrt{5}/2$ gives the double sums
+for $2\alpha^m$ (Corollary 8) and $2\beta^m$ (Corollary 9), respectively, for each
+natural number $m$.
 
 ## References
 
 * Fatima Zohra Bensaci, Rachid Boumahdi, and Laala Khaldi, *Finite Sums Involving Fibonacci and
-  Lucas Numbers*, Journal of Integer Sequences 27 (2024), Article 24.7.2, Theorem 5 and
-  Corollaries 6, 7, 9, and 10.
+  Lucas Numbers*, Journal of Integer Sequences 27 (2024), Article 24.7.2, pp. 1–13,
+  Theorem 5 (p. 5) and Corollaries 6–10 (p. 6).
+  <https://cs.uwaterloo.ca/journals/JIS/VOL27/Boumahdi/boumahdi12.pdf>
 * P. F. Byrd, *Relations between Euler and Lucas numbers*, Fibonacci Quarterly 13 (1975),
   111–114, Eq. (15), for the single binomial sum of Corollary 10 (the paper's bracket there
   cites Byrd's Fibonacci–Bernoulli article instead).
@@ -297,5 +299,31 @@ theorem sum_eulerSec_lucas_eq_two_fibBeta_pow (m : ℕ) :
         neg_eq_neg_one_mul (Real.sqrt 5 / 2), mul_pow]
       ring
     _ = _ := by rw [hβ]
+
+/-- **Powers of the golden ratio from Euler and Lucas numbers.** Let $\alpha = (1 + \sqrt{5})/2$,
+let $L_n$ be the Lucas numbers, and let $E_k$ be the Euler (secant) numbers, given by
+$2/(e^t + e^{-t}) = \sum_{k \ge 0} E_k t^k / k!$. For every natural number $m$,
+$$\sum_{n=0}^{m} \sum_{k=0}^{n} \left(\frac{\sqrt{5}}{2}\right)^{k+m-n} \binom{n}{k}
+\binom{m}{n} E_k L_{n-k} = 2\alpha^m.$$
+
+Source: Fatima Zohra Bensaci, Rachid Boumahdi, and Laala
+Khaldi, "Finite Sums Involving Fibonacci and Lucas Numbers",
+Corollary 8. -/
+theorem sum_eulerSec_lucas_eq_two_fibAlpha_pow (m : ℕ) :
+    ∑ n ∈ Finset.range (m + 1), ∑ k ∈ Finset.range (n + 1),
+        ((Real.sqrt 5) / 2) ^ (k + m - n) *
+          (Nat.choose n k : ℝ) * (Nat.choose m n : ℝ) *
+          (eulerSecNumber k : ℝ) * (lucasNumber (n - k) : ℝ) =
+      2 * fibAlpha ^ m := by
+  have h := add_half_pow_eq_sum m (Real.sqrt 5 / 2)
+  have hα : Real.sqrt 5 / 2 + 1 / 2 = fibAlpha := by
+    rw [fibAlpha_eq_goldenRatio, Real.goldenRatio]
+    ring
+  rw [hα] at h
+  rw [h, ← mul_assoc, show (2 : ℝ) * (1 / 2) = 1 by norm_num, one_mul]
+  refine sum_congr rfl fun n hn ↦ sum_congr rfl fun k _ ↦ ?_
+  have hnm := mem_range_succ_iff.mp hn
+  rw [show k + m - n = k + (m - n) by omega, pow_add]
+  ring
 
 end MathlibExt.NumberTheory.FiniteSumsFibLucasWanted
