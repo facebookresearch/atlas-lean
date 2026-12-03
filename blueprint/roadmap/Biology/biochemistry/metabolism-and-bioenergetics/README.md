@@ -17,6 +17,12 @@ Stoichiometric bookkeeping of the central energy pathways and the thermodynamics
 - [Cost of adding a glucosyl residue to glycogen](cost-of-adding-a-glucosyl-residue-to-glycogen.md)
 - [Products of cytosolic glycogen breakdown](products-of-cytosolic-glycogen-breakdown.md)
 
+## Nucleotide synthesis
+
+- [Net reactions of AMP and GMP synthesis from IMP](net-reactions-of-amp-and-gmp-synthesis-from-imp.md)
+- [Ribonucleotide reduction and the thioredoxin cycle](ribonucleotide-reduction-and-the-thioredoxin-cycle.md)
+- [Net reaction of dTMP synthesis with folate regeneration](net-reaction-of-dtmp-synthesis-with-folate-regeneration.md)
+
 ## Oxidative metabolism
 
 - [Net reaction of the citric acid cycle per acetyl-CoA and per glucose](net-reaction-of-the-citric-acid-cycle.md)
