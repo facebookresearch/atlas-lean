@@ -13,10 +13,18 @@ $A^{\otimes_B0}=B$ and $f_\emptyset=\operatorname{id}_B$.
 ## Construction
 
 The balancing identities are
-$$f_n(\ldots,a_i b,a_{i+1},\ldots)
-=f_n(\ldots,a_i,b a_{i+1},\ldots),$$
+
+$$
+f_n(\ldots,a_i b,a_{i+1},\ldots)
+=f_n(\ldots,a_i,b a_{i+1},\ldots),
+$$
+
 and the outer bimodule identity is
-$$f_n(b a_1,\ldots,a_n c)=b\,f_n(a_1,\ldots,a_n)\,c.$$
+
+$$
+f_n(b a_1,\ldots,a_n c)=b\,f_n(a_1,\ldots,a_n)\,c.
+$$
+
 They preserve the order of noncommuting coefficients in the recursive insertions.
 
 ## Depends on

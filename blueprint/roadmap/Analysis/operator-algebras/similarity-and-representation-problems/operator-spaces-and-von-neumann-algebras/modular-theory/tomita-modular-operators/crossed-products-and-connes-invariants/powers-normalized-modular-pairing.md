@@ -1,14 +1,14 @@
 # Normalized modular pairings in the Powers factor
 
-For everyintegern,there isc_n∈R_λ
-with φ_λ(c_n*c_n)=λ^{-n/2},φ_λ(c_nc_n*)=λ^{n/2},and⟨c_nJc_nJΩ,Ω⟩=1 in theproductGNS
-standardrepresentation.
+For every integer n, there is c_n∈R_λ
+with φ_λ(c_n*c_n)=λ^{-n/2}, φ_λ(c_nc_n*)=λ^{n/2}, and ⟨c_nJc_nJΩ,Ω⟩=1 in the product GNS
+standard representation.
 
 ## Proof sketch
 
-Choose anonzero modular-eigenoperatorz ofweightλ^{int}; thematrixunit tensorstages give
-allintegerweights. Normalizez by(λ^{n/2}φ_λ(z*z))^{-1/2},then useTomita polaridentities
-tocomputeJzJΩ.
+Choose a nonzero modular-eigenoperator z of weight λ^{int}; the matrix unit tensor stages give
+all integer weights. Normalize z by (λ^{n/2}φ_λ(z*z))^{-1/2}, then use Tomita polar identities
+to compute JzJΩ.
 
 ## Depends on
 
@@ -17,4 +17,4 @@ tocomputeJzJΩ.
 
 ## Sources
 
-- Uffe Haagerup and Magdalena Musat, The Effros–Ruan conjecture for bilinear forms on C*-algebras, Inventiones Mathematicae 174 (2008), 139–163 — [checked edition](https://arxiv.org/abs/0711.1851), Lemma 2.1 andproof, equations 2.3–2.4.
+- Uffe Haagerup and Magdalena Musat, The Effros–Ruan conjecture for bilinear forms on C*-algebras, Inventiones Mathematicae 174 (2008), 139–163 — [checked edition](https://arxiv.org/abs/0711.1851), Lemma 2.1 and proof, equations 2.3–2.4.
