@@ -157,10 +157,10 @@ theorem eigenspace_toEuclideanLin_one_sub_smul_vecMulVec_one {β : ℝ} (hβ : �
     · exact zero_dotProduct y
   · exact fun h => Or.inl (Or.inr h)
 
-/-- **Eigenspace of a generalized Householder matrix for its other eigenvalue.** Let $v \ne 0$ be a
-real vector indexed by a finite set, let $\beta \ne 0$ and let $H = I - \beta v v^{\mathsf{T}}$,
-acting on the Euclidean space of the same index set. The eigenspace of $H$ for the eigenvalue
-$1 - \beta\, v^{\mathsf{T}} v$ is the line spanned by $v$. -/
+/-- **Eigenspace of a generalized Householder matrix at $1 - \beta\, v^{\mathsf{T}} v$.**
+Let $v \ne 0$ be a real vector indexed by a finite set, let $\beta \ne 0$ and let
+$H = I - \beta v v^{\mathsf{T}}$, acting on the Euclidean space of the same index set. The
+eigenspace of $H$ for the eigenvalue $1 - \beta\, v^{\mathsf{T}} v$ is the line spanned by $v$. -/
 theorem eigenspace_toEuclideanLin_one_sub_smul_vecMulVec_one_sub {β : ℝ} (hβ : β ≠ 0)
     {v : n → ℝ} (hv : v ≠ 0) :
     Module.End.eigenspace (toEuclideanLin (1 - β • vecMulVec v v)) (1 - β * (v ⬝ᵥ v)) =

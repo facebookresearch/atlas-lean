@@ -14,7 +14,7 @@ $H$ changes a vector only in the direction of $v$: it multiplies $v$ by $1 - \be
 - [Determinant of a generalized Householder matrix](det-one-sub-smul-vec-mul-vec.md)
 - [Characteristic polynomial of a generalized Householder matrix](charpoly-one-sub-smul-vec-mul-vec.md): the eigenvalues with their algebraic multiplicities, used to prove the main statement.
 - [Fixed subspace of a generalized Householder matrix](eigenspace-to-euclidean-lin-one-sub-smul.md)
-- [Eigenspace of a generalized Householder matrix for its other eigenvalue](eigenspace-to-euclidean-lin-one-sub-smul-2.md)
+- [Eigenspace of a generalized Householder matrix at $1 - \beta\, v^{\mathsf{T}} v$](eigenspace-to-euclidean-lin-one-sub-smul-2.md)
 - [Norm identity for a generalized Householder matrix](norm-to-lp-one-sub-smul-vec-mul-vec-mul.md)
 - [When a generalized Householder matrix is a contraction](l2-op-norm-one-sub-smul-vec-mul-vec-le-o.md): a consequence of the norm identity.
 - [A generalized Householder matrix that is an orthogonal projection](to-euclidean-lin-one-sub-smul-vec-mul-ve.md): the case $\beta\, v^{\mathsf T} v = 1$.
@@ -22,7 +22,7 @@ $H$ changes a vector only in the direction of $v$: it multiplies $v$ by $1 - \be
 
 ## Background
 
-- [Nonzero eigenvalues of AB and BA](../../eigenvalues-and-canonical-forms/eigenvalues-of-the-products-ab-and-ba/nonzero-eigenvalues-of-ab-and-ba/README.md): another route to the nonzero eigenvalue of $vv^{\mathsf T}$, which is that of the $1 \times 1$ matrix $v^{\mathsf T} v$.
+- [Nonzero eigenvalues of AB and BA](../../eigenvalues-and-canonical-forms/eigenvalues-of-the-products-ab-and-ba/nonzero-eigenvalues-of-ab-and-ba/README.md): if $v \ne 0$, the only nonzero eigenvalue of $vv^{\mathsf T}$ is $v^{\mathsf T}v$, the eigenvalue of the $1 \times 1$ matrix $v^{\mathsf T}v$. If $v = 0$, there is no nonzero eigenvalue.
 
 ## Related topics
 
