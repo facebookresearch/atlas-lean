@@ -1,0 +1,114 @@
+/-
+Copyright (c) Meta Platforms, Inc. and affiliates.
+All rights reserved.
+
+This source code is licensed under the license found in the
+LICENSE file in the root directory of this source tree.
+-/
+
+module
+
+import CSLibExt.Algorithms.Lean.MDP.EpsilonHorizon
+import Mathlib.Tactic.FieldSimp
+import Mathlib.Tactic.NormNum
+import Mathlib.Tactic.Positivity
+
+/-! # Regressions for the ε-horizon time and `T`-step discounted returns -/
+
+open Filter Topology
+
+namespace Cslib.Algorithms.Lean.MarkovDecision
+
+-- At `Rmax = e / 2`, `γ = 1 / 2` and `ε = 1` the ε-horizon time is `2 * log e = 2`.
+example : epsilonHorizonTime (Real.exp 1 / 2) (1 / 2) 1 = 2 := by
+  have h : Real.exp 1 / 2 / (1 * (1 - 1 / 2)) = Real.exp 1 := by ring
+  rw [epsilonHorizonTime, h, Real.log_exp]
+  norm_num
+
+-- At `Rmax = ε * (1 - γ)` the ε-horizon time is `0`, so every `T` meets the bound.
+example : epsilonHorizonTime 1 (1 / 2) 2 = 0 := by
+  norm_num [epsilonHorizonTime]
+
+private noncomputable def twoState : MDP Bool Unit ℝ where
+  reward s _ := if s then 6 else 2
+  prob _ _ s' := if s' then 1 / 4 else 3 / 4
+
+private theorem twoState_stochastic : twoState.Stochastic := by
+  constructor
+  · intro s a s'
+    cases s' <;> norm_num [twoState]
+  · intro s a
+    norm_num [twoState, Fintype.sum_bool]
+
+private noncomputable def onlyAction : HistoryPolicy (fun _ : Bool => Set.univ : Bool → Set Unit) where
+  actionLaw _ _ := PMF.pure ()
+  available_mass _ _ _ ha := (ha (Set.mem_univ _)).elim
+
+private theorem twoState_mass (s : Bool) (a : Unit) (s' : Bool) :
+    (HistoryPolicy.law twoState twoState_stochastic onlyAction false 1 (s, a, s')).toReal =
+      (if s = false then twoState.prob s a s' else 0) := by
+  rw [HistoryPolicy.law_toReal_apply_succ twoState twoState_stochastic onlyAction false 0 s a s',
+    HistoryPolicy.law_toReal_apply twoState twoState_stochastic onlyAction false 0 s]
+  cases s <;> simp [HistoryPolicy.weight, HistoryPolicy.factors, History.origin, History.last,
+    onlyAction]
+
+-- The return of the path `false, true, false` over its first two steps is `2 + 6 / 2`: the last
+-- state earns nothing.
+example : History.discountedReturn twoState (1 / 2) 2 ((false, (), true), (), false) = 5 := by
+  norm_num [History.discountedReturn, History.last, twoState]
+
+-- The zero-step return is `0`.
+example :
+    HistoryPolicy.truncatedDiscountedValue twoState twoState_stochastic onlyAction false (1 / 2) 0 =
+      0 := by
+  simp [HistoryPolicy.truncatedDiscountedValue, History.discountedReturn]
+
+-- The one-step return from `false` is the reward `2` of `false`, not the expected reward of the
+-- next state.
+example :
+    HistoryPolicy.truncatedDiscountedValue twoState twoState_stochastic onlyAction false (1 / 2) 1 =
+      2 := by
+  change (∑ p : Bool × (Unit × Bool),
+    (HistoryPolicy.law twoState twoState_stochastic onlyAction false 1 p).toReal *
+      History.discountedReturn twoState (1 / 2) 1 p) = 2
+  rw [Fintype.sum_prod_type]
+  simp_rw [Fintype.sum_prod_type]
+  simp only [Fintype.sum_bool, Fintype.sum_unique]
+  rw [twoState_mass true () true, twoState_mass true () false,
+    twoState_mass false () true, twoState_mass false () false]
+  norm_num [twoState, History.discountedReturn, History.last]
+
+-- The two-step return from `false` averages the second reward over the next state:
+-- `2 + (1 / 2) * (6 / 4 + 2 * 3 / 4) = 7 / 2`.
+example :
+    HistoryPolicy.truncatedDiscountedValue twoState twoState_stochastic onlyAction false (1 / 2) 2 =
+      7 / 2 := by
+  change (∑ p : (Bool × (Unit × Bool)) × (Unit × Bool),
+    (HistoryPolicy.law twoState twoState_stochastic onlyAction false 2 p).toReal *
+      History.discountedReturn twoState (1 / 2) 2 p) = 7 / 2
+  simp_rw [Fintype.sum_prod_type]
+  simp only [Fintype.sum_bool, Fintype.sum_unique]
+  simp only [HistoryPolicy.law_toReal_apply_succ twoState twoState_stochastic onlyAction false 1]
+  rw [twoState_mass true () true, twoState_mass true () false,
+    twoState_mass false () true, twoState_mass false () false]
+  norm_num [twoState, onlyAction, History.discountedReturn, History.last]
+
+-- With `Rmax = 6`, `γ = 1 / 2` and `ε = 12 / e` the ε-horizon time is `2`, so the two-step
+-- return is within `ε` of the discounted value.
+example :
+    HistoryPolicy.discountedValue twoState twoState_stochastic onlyAction false (1 / 2) ≤
+      HistoryPolicy.truncatedDiscountedValue twoState twoState_stochastic onlyAction false (1 / 2)
+        2 + 12 / Real.exp 1 := by
+  have hH : epsilonHorizonTime 6 (1 / 2) (12 / Real.exp 1) = 2 := by
+    have h : (6 : ℝ) / (12 / Real.exp 1 * (1 - 1 / 2)) = Real.exp 1 := by
+      field_simp
+      ring
+    rw [epsilonHorizonTime, h, Real.log_exp]
+    norm_num
+  exact (HistoryPolicy.epsilon_horizon_truncation twoState twoState_stochastic onlyAction
+    (R := fun s => if s then 6 else 2) (Rmax := 6) (γ := 1 / 2) (ε := 12 / Real.exp 1)
+    (fun _ _ => rfl) (fun s => by cases s <;> norm_num)
+    (fun s => by cases s <;> norm_num) (by norm_num) (by norm_num) (by positivity) (T := 2)
+    (Or.inr (by rw [hH]; norm_num)) false).2.2
+
+end Cslib.Algorithms.Lean.MarkovDecision
