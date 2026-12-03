@@ -12,6 +12,7 @@ public import Mathlib.Algebra.Group.Nat.Even
 public import Mathlib.Combinatorics.Enumerative.Composition
 import Mathlib.Algebra.BigOperators.Group.Finset.Sigma
 import Mathlib.Data.Finset.Powerset
+import MathlibExt.Combinatorics.Enumerative.CompositionsOddParts
 
 /-!
 # Symmetric peaks and valleys in compositions
@@ -195,44 +196,17 @@ public theorem symmetricPeakHeightSum_eq_sum_drop (l : List ℕ) :
 open Finset in
 private theorem compositionFixedLength_card (s r : ℕ) (hs : 0 < s) (hr : 0 < r) :
     (univ.filter (fun c : Composition s => c.length = r)).card = (s - 1).choose (r - 1) := by
-  let e : Composition s ≃ Finset (Fin (s - 1)) :=
-    (compositionEquiv s).trans (compositionAsSetEquiv s)
-  let lift : Fin (s - 1) ↪ Fin (s + 1) := ⟨fun j => ⟨1 + j.val, by omega⟩,
-    fun a b h => Fin.ext (by have := congrArg Fin.val h; dsimp at this; omega)⟩
-  have hcard (c : Composition s) : (e c).card + 1 = c.length := by
-    let d := c.toCompositionAsSet
-    have hmem (i : Fin (s - 1)) : i ∈ e c ↔ lift i ∈ d.boundaries := by
-      change i ∈ {j : Fin (s - 1) | lift j ∈ d.boundaries}.toFinset ↔ _
-      simp
-    have he : (e c).map lift = (d.boundaries.erase 0).erase (Fin.last s) := by
-      ext j
-      simp only [mem_map, mem_erase]
-      constructor
-      · rintro ⟨i, hi, rfl⟩
-        refine ⟨?_, ?_, (hmem i).mp hi⟩
-        · intro h
-          have hh : 1 + i.val = s := congrArg Fin.val h
-          omega
-        · intro h
-          have hh : 1 + i.val = 0 := congrArg Fin.val h
-          omega
-      · rintro ⟨hLast, hZero, hj⟩
-        have hz : j.val ≠ 0 := fun h => hZero (Fin.ext h)
-        have hlast : j.val ≠ s := fun h => hLast (Fin.ext h)
-        let i : Fin (s - 1) := ⟨j.val - 1, by omega⟩
-        have hi : lift i = j := Fin.ext (show 1 + (j.val - 1) = j.val by omega)
-        exact ⟨i, (hmem i).mpr (hi ▸ hj), hi⟩
-    have hlast : Fin.last s ∈ d.boundaries.erase 0 :=
-      mem_erase.mpr ⟨fun h => by have hh := congrArg Fin.val h; simp [hs.ne'] at hh,
-        d.getLast_mem⟩
-    have he' := congrArg Finset.card he
-    rw [card_map, card_erase_of_mem hlast, card_erase_of_mem d.zero_mem,
-      d.card_boundaries_eq_succ_length, Composition.toCompositionAsSet_length] at he'
-    have hc := c.length_pos_iff.mpr hs
-    omega
-  have hcount : ((univ : Finset (Fin (s - 1))).powersetCard (r - 1)).card =
-      (s - 1).choose (r - 1) := by rw [card_powersetCard, card_univ, Fintype.card_fin]
-  rw [← hcount]
+  obtain ⟨s, rfl⟩ := Nat.exists_eq_succ_of_ne_zero hs.ne'
+  let e : Composition (s + 1) ≃ Finset (Fin s) :=
+    (compositionEquiv (s + 1)).trans (compositionAsSetEquiv (s + 1))
+  have hcard (c : Composition (s + 1)) : (e c).card + 1 = c.length := by
+    have h := compositionCuts_length s (e c)
+    change (e.symm (e c)).length = (e c).card + 1 at h
+    rw [e.symm_apply_apply] at h
+    exact h.symm
+  have hcount : ((univ : Finset (Fin s)).powersetCard (r - 1)).card =
+      s.choose (r - 1) := by rw [card_powersetCard, card_univ, Fintype.card_fin]
+  rw [Nat.succ_sub_one, ← hcount]
   apply card_bij (fun c _ => e c)
   · intro c hc
     simp only [mem_powersetCard, subset_univ, true_and]
@@ -261,7 +235,7 @@ private def peakKey (l : List ℕ) (i : ℕ) : ℕ × ℕ :=
 private theorem peakAt_pos_iff {l : List ℕ} {i m b : ℕ} (hb : b < m) :
     (0 < peakAt l i ∧ peakKey l i = (m, b)) ↔ (l.drop i).take 3 = [b, m, b] := by
   rcases he : l.drop i with _ | ⟨a, _ | ⟨v, _ | ⟨z, t⟩⟩⟩ <;>
-    simp [peakAt, peakKey, he, Nat.sub_pos_iff_lt, apply_ite]
+    simp [peakAt, peakKey, he, apply_ite]
   grind
 
 private theorem expand_marked {l : List ℕ} {i m b : ℕ}
