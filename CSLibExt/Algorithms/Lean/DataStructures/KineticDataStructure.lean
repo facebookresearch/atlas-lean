@@ -99,8 +99,8 @@ def ProofState.nextFailureTime (state : ProofState Cert Value) (plans : FlightPl
     (now stop : ℕ) : WithTop ℕ :=
   state.active.inf fun c => (certificates c).failureTime plans now stop
 
-/-- Before the next queued failure on the same posted plans, the claimed configuration remains
-correct (for future samples within the horizon). -/
+/-- For a sound proof state, the claimed value is correct at every sample in `(now, stop]`
+that is strictly before the next queued failure under the same posted plans. -/
 theorem ProofState.configuration_eq_before_nextFailure {state : ProofState Cert Value}
     {configuration : (Object → Point) → Value} (hsound : state.Sound certificates configuration)
     (plans : FlightPlans Object Point) {now stop t : ℕ} (hnow : now < t) (hstop : t ≤ stop)
@@ -146,8 +146,8 @@ theorem ProofState.nextFailureTime_eq_succ_iff (state : ProofState Cert Value)
     · exact Finset.le_min fun t ht => WithTop.coe_le_coe.mpr <|
         Nat.succ_le_of_lt (Finset.mem_Ioc.mp (Finset.mem_filter.mp ht).1).1
 
-/-- The active certificates to invalidate after changing the posted plan of `o`. The set may
-include keys whose recomputed values turn out to be the same. -/
+/-- The active certificates whose support contains `o`. When the posted plan of `o` changes,
+their queue keys are recomputed, even if some recomputed values are unchanged. -/
 def affectedCertificates (active : Finset Cert) (o : Object) [DecidableEq Object] : Finset Cert :=
   active.bipartiteBelow (fun c x => x ∈ (certificates c).support) o
 
