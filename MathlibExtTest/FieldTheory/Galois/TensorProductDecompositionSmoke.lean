@@ -41,36 +41,36 @@ example : IsGalois ℝ ℂ := inferInstance
 
 -- Swapping the tensor factors changes the direct homomorphism's conjugation coordinate.
 example :
-    MilnorK.finiteGaloisTensorToFunctions ℝ ℂ
+    Algebra.TensorProduct.finiteGaloisTensorToFunctions ℝ ℂ
         ((Complex.I : ℂ) ⊗ₜ[ℝ] ((1 + Complex.I) : ℂ)) Complex.conjAe =
       1 + Complex.I := by
-  rw [MilnorK.finiteGaloisTensorToFunctions_tmul]
+  rw [Algebra.TensorProduct.finiteGaloisTensorToFunctions_tmul]
   change Complex.I * conj ((1 + Complex.I) : ℂ) = 1 + Complex.I
   apply Complex.ext <;> norm_num [Complex.mul_re, Complex.mul_im]
 
 -- Check both coordinates on the algebra equivalence itself.
 example :
-    MilnorK.finiteGaloisTensorProductEquiv ℝ ℂ
+    Algebra.TensorProduct.finiteGaloisTensorProductEquiv ℝ ℂ
         (((1 + Complex.I) : ℂ) ⊗ₜ[ℝ] Complex.I) (AlgEquiv.refl : ℂ ≃ₐ[ℝ] ℂ) =
       -1 + Complex.I ∧
-    MilnorK.finiteGaloisTensorProductEquiv ℝ ℂ
+    Algebra.TensorProduct.finiteGaloisTensorProductEquiv ℝ ℂ
         (((1 + Complex.I) : ℂ) ⊗ₜ[ℝ] Complex.I) Complex.conjAe =
       1 - Complex.I := by
   constructor
-  · rw [MilnorK.finiteGaloisTensorProductEquiv_tmul]
+  · rw [Algebra.TensorProduct.finiteGaloisTensorProductEquiv_tmul]
     change ((1 + Complex.I) : ℂ) * Complex.I = -1 + Complex.I
     apply Complex.ext <;> norm_num [Complex.mul_re, Complex.mul_im]
-  · rw [MilnorK.finiteGaloisTensorProductEquiv_tmul]
+  · rw [Algebra.TensorProduct.finiteGaloisTensorProductEquiv_tmul]
     change ((1 + Complex.I) : ℂ) * conj Complex.I = 1 - Complex.I
     rw [Complex.conj_I]
     apply Complex.ext <;> norm_num [Complex.mul_re, Complex.mul_im]
 
 -- This rejects a decomposition that conjugates the left factor instead.
 example :
-    MilnorK.finiteGaloisTensorProductEquiv ℝ ℂ
+    Algebra.TensorProduct.finiteGaloisTensorProductEquiv ℝ ℂ
         (((1 + Complex.I) : ℂ) ⊗ₜ[ℝ] Complex.I) Complex.conjAe ≠
       conj ((1 + Complex.I) : ℂ) * Complex.I := by
-  rw [MilnorK.finiteGaloisTensorProductEquiv_tmul]
+  rw [Algebra.TensorProduct.finiteGaloisTensorProductEquiv_tmul]
   change ((1 + Complex.I) : ℂ) * conj Complex.I ≠
     conj ((1 + Complex.I) : ℂ) * Complex.I
   intro h
@@ -79,9 +79,9 @@ example :
 
 -- The self-extension boundary uses the stock IsGalois.self instance.
 example :
-    MilnorK.finiteGaloisTensorProductEquiv ℝ ℝ
+    Algebra.TensorProduct.finiteGaloisTensorProductEquiv ℝ ℝ
         ((3 : ℝ) ⊗ₜ[ℝ] (-2 : ℝ)) (AlgEquiv.refl : ℝ ≃ₐ[ℝ] ℝ) = -6 := by
-  rw [MilnorK.finiteGaloisTensorProductEquiv_tmul]
+  rw [Algebra.TensorProduct.finiteGaloisTensorProductEquiv_tmul]
   norm_num
 
 end TensorProductDecompositionSmoke

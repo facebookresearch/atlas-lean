@@ -20,13 +20,14 @@ public import Mathlib.LinearAlgebra.Matrix.ToLin
 Let L be a commutative semiring, D a semiring and ι:L→D a coefficient homomorphism. Give D the
 right L-action a•x=x*ι(a). For finite n, a matrix A∈M_n(D) acts by left multiplication on D^n.
 With a finite right-L basis b of D, coordinates turn left matrix action into a faithful
-representation M_n(D)→M_(n×κ)(L). The opposite D-action transports to the coordinate module. Compatible actions over a common
-central base support the dimension and rank comparisons. If F,L are fields, D a division
-F-algebra, ι is F-linear, d>0, [L:F]=d and [D:F]=d², these matrices have rank divisible by d.
+representation M_n(D)→M_(n×κ)(L). The opposite D-action transports to the coordinate module.
+Compatible actions over a common central base support the dimension and rank comparisons.
+If F,L are fields, D a division F-algebra and ι is F-linear, then d>0, [L:F]=d and
+[D:F]=d² imply that these matrices have rank divisible by d.
 
 Reference: Ivanyos, Qiao and Subrahmanyam, Constructive noncommutative rank computation in
-deterministic polynomial time over fields of arbitrary characteristics, 20 January 2016
-addendum, Claim 11.
+deterministic polynomial time over fields of arbitrary characteristics,
+arXiv:1512.03531v3, Claim 11.
 -/
 
 @[expose] public section
@@ -50,18 +51,18 @@ private theorem commute_range (ι : L →+* D) (x y : L) : Commute (ι x) (ι y)
 
 /-- **Right coefficient scalar module.**
 
-Let L be a commutative semiring, D a semiring and ι:L→D a coefficient homomorphism. Give D the
-right L-action a•x=x*ι(a). For finite n, a matrix A∈M_n(D) acts by left multiplication on D^n.
-The L-module rightModule ι on D is a•x=xι(a).
+For a commutative semiring L, a semiring D and ι:L→D, rightModule ι is the explicit
+L-module dictionary with action a•x=x*ι(a). It is intended for a carrier D without an
+already chosen SMul L D. When a scalar action is already fixed, keep the right-action
+carrier separate instead of installing a competing dictionary on that carrier.
 -/
 @[instance_reducible] def rightModule (ι : L →+* D) : Module L D :=
   Module.compHom D (ι.toOpposite (by exact commute_range ι))
 
 /-- **Value of the right coefficient scalar action.**
 
-Let L be a commutative semiring, D a semiring and ι:L→D a coefficient homomorphism. Give D the
-right L-action a•x=x*ι(a). For finite n, a matrix A∈M_n(D) acts by left multiplication on D^n.
-For a∈L,x∈D, the action of rightModule ι is a•x=x*ι(a).
+For a commutative semiring L, a semiring D, ι:L→D, a∈L and x∈D, the scalar
+multiplication stored in the explicit rightModule ι dictionary is a•x=x*ι(a).
 -/
 @[simp] theorem rightModule_smul (ι : L →+* D) (a : L) (x : D) :
     letI := ι.rightModule
@@ -167,10 +168,9 @@ namespace RingHom
 
 /-- **Right-basis coordinates of tuples.**
 
-Let L be a commutative semiring,D a semiring,ι:L→D, with right action xι(a), and b:κ→D a
-finite L-basis. Let b:κ→D be a finite basis for this right L-module. For any tuple index n,
-C_b:D^n≃ₗ[L]L^(n×κ) has C_b(x)_(i,a)=b.repr(x_i)_a. The transported right D-action is
-t•z=C_b(C_b⁻¹(z)*unop(t)) for t∈Dᵒᵖ. The equivalence rightCoordinates ι b n is C_b.
+For a commutative semiring L, a semiring D, ι:L→D and a finite basis b:κ→D of
+rightModule ι, rightCoordinates ι b n sends an n-indexed tuple x to the coefficients
+C_b(x)_(i,a)=b.repr(x_i)_a. The tuple index n is arbitrary.
 -/
 def rightCoordinates (ι : L →+* D) (b : letI := ι.rightModule; Basis κ L D)
     (n : Type uN) :
@@ -182,7 +182,7 @@ def rightCoordinates (ι : L →+* D) (b : letI := ι.rightModule; Basis κ L D)
 
 /-- **Coordinate value of a right-basis tuple.**
 
-Let L be a commutative semiring,D a semiring,ι:L→D a coefficient homomorphism and b a finite
+Let L be a commutative semiring, D a semiring, ι:L→D a coefficient homomorphism and b a finite
 basis of the right L-action xι(a); let n be any tuple index. Then rightCoordinates ι b n x
 (i,a)=b.repr(x_i)_a.
 -/
@@ -193,10 +193,10 @@ basis of the right L-action xι(a); let n be any tuple index. Then rightCoordina
 
 /-- **Right opposite action transported into basis coordinates.**
 
-Let L be a commutative semiring,D a semiring and b a finite basis of D under right L-action
-through ι:L→D. Let b:κ→D be a finite basis for this right L-module. For any tuple index n,
-C_b:D^n≃ₗ[L]L^(n×κ) has C_b(x)_(i,a)=b.repr(x_i)_a. The transported right D-action is
-t•z=C_b(C_b⁻¹(z)*unop(t)) for t∈Dᵒᵖ. This action is rightCoordinateModule ι b n.
+For a commutative semiring L, a semiring D, ι:L→D and a finite basis b:κ→D of
+rightModule ι, let C_b=rightCoordinates ι b n for an arbitrary tuple index n.
+rightCoordinateModule ι b n transports the opposite D-action to coordinates:
+a•z=C_b(C_b⁻¹(z)*unop(a)) for a∈Dᵒᵖ, with multiplication on tuples componentwise.
 -/
 @[instance_reducible] def rightCoordinateModule (ι : L →+* D)
     (b : letI := ι.rightModule; Basis κ L D) (n : Type uN) : Module Dᵐᵒᵖ (n × κ → L) := by
@@ -205,10 +205,10 @@ t•z=C_b(C_b⁻¹(z)*unop(t)) for t∈Dᵒᵖ. This action is rightCoordinateMo
 
 /-- **Value of the coordinate right opposite action.**
 
-Let L be a commutative semiring,D a semiring,ι:L→D and b a finite right-L basis. Let b:κ→D be
-a finite basis for this right L-module. For any tuple index n, C_b:D^n≃ₗ[L]L^(n×κ) has
-C_b(x)_(i,a)=b.repr(x_i)_a. The transported right D-action is t•z=C_b(C_b⁻¹(z)*unop(t)) for
-t∈Dᵒᵖ. For t∈Dᵒᵖ,z∈L^(n×κ), t•z=C_b(t•C_b⁻¹(z)).
+For a commutative semiring L, a semiring D, ι:L→D, a finite basis b of rightModule ι
+and an arbitrary tuple index n, write C_b=rightCoordinates ι b n. For a∈Dᵒᵖ and
+z∈L^(n×κ), the transported action is a•z=C_b(a•C_b⁻¹(z)), using right multiplication
+on the original D-valued tuple.
 -/
 theorem rightCoordinateModule_smul (ι : L →+* D)
     (b : letI := ι.rightModule; Basis κ L D) (n : Type uN) (a : Dᵐᵒᵖ) (x : n × κ → L) :
@@ -341,7 +341,7 @@ namespace AlgHom
 
 /-- **Right subfield scalar action agrees with the common base.**
 
-Let F,L be commutative semirings,D an F-algebra and ι:L→ₐ[F]D. On D with right L-action xι(a),
+Let F,L be commutative semirings, D an F-algebra and ι:L→ₐ[F]D. On D with right L-action xι(a),
 the F-action agrees with restriction through F→L, giving the scalar tower F→L→D.
 -/
 theorem rightModule_isScalarTower (ι : L →ₐ[F] D) :
@@ -355,7 +355,7 @@ theorem rightModule_isScalarTower (ι : L →ₐ[F] D) :
 
 /-- **Coordinate opposite action agrees over the common base.**
 
-Let F,L be commutative semirings,D an F-algebra,ι:L→ₐ[F]D and b a finite right-L basis. The
+Let F,L be commutative semirings, D an F-algebra, ι:L→ₐ[F]D and b a finite right-L basis. The
 transported right D-action on L^(n×κ) extends the same F-action, giving a scalar tower
 F→Dᵒᵖ→L^(n×κ).
 -/

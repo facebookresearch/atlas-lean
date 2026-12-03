@@ -16,13 +16,13 @@ public import Mathlib.LinearAlgebra.Matrix.Rank
 /-!
 # Rank divisibility from compatible division-algebra actions
 
-Let F,L be fields,D a division F-algebra,dim_F L=d>0 and dim_F D=d². If an L-linear map from a
+Let F,L be fields, D a division F-algebra,dim_F L=d>0 and dim_F D=d². If an L-linear map from a
 finite-dimensional L-space also preserves compatible D-actions on source and target, its
 L-rank is divisible by d. The D and L actions agree over F, not necessarily over each other.
 
 Reference: Gábor Ivanyos, Youming Qiao and K. V. Subrahmanyam,
 *Constructive noncommutative rank computation in deterministic polynomial time over fields of
-arbitrary characteristics*.
+arbitrary characteristics*, arXiv:1512.03531v3, Claim 11.
 -/
 
 @[expose] public section
@@ -30,6 +30,8 @@ arbitrary characteristics*.
 universe uF uL uD uV uW um un
 
 namespace LinearMap
+
+section RangeConstruction
 
 variable {F : Type uF} {L : Type uL} {D : Type uD}
   [Field F] [Field L] [DivisionRing D] [Algebra F L] [Algebra F D]
@@ -68,9 +70,15 @@ private theorem exists_divisionLinearMap_range (f : V →ₗ[L] W)
     _ = Module.finrank F L * Module.finrank L f.range :=
       (Module.finrank_mul_finrank F L (f.range.restrictScalars F)).symm
 
+end RangeConstruction
+
+variable {L : Type uL} [Field L]
+variable {V : Type uV} {W : Type uW} [AddCommGroup V] [AddCommGroup W]
+  [Module L V] [Module L W] [FiniteDimensional L V]
+
 /-- **Division-ring equivariance forces divisibility of a range dimension.**
 
-Let F,L be fields,D a division F-algebra,V a finite-dimensional L-space and W an L-space, both
+Let F,L be fields, D a division F-algebra,V a finite-dimensional L-space and W an L-space, both
 also D-modules with compatible common F-actions. Suppose f:V→W is L-linear and D-equivariant.
 If dim_F L=d>0 and dim_F D=d², then d divides dim_L range(f).
 -/
@@ -79,10 +87,11 @@ theorem dvd_finrank_range_of_divisionRing_action (F : Type uF) (D : Type uD)
     [Module F V] [Module D V] [Module F W] [Module D W]
     [IsScalarTower F L V] [IsScalarTower F D V]
     [IsScalarTower F L W] [IsScalarTower F D W]
-    [FiniteDimensional F L] (f : V →ₗ[L] W)
+    (f : V →ₗ[L] W)
     (hD : ∀ (a : D) (v : V), f (a • v) = a • f v)
     {d : ℕ} (hd : 0 < d) (hL : Module.finrank F L = d)
     (hDD : Module.finrank F D = d ^ 2) : d ∣ Module.finrank L f.range := by
+  letI : FiniteDimensional F L := FiniteDimensional.of_finrank_pos (by rw [hL]; exact hd)
   obtain ⟨g, _, _, _, hdim⟩ := exists_divisionLinearMap_range (F := F) f hD
   rw [hDD, hL, pow_two, mul_assoc] at hdim
   exact ⟨Module.finrank D g.range, (Nat.eq_of_mul_eq_mul_left hd hdim).symm⟩
@@ -91,22 +100,18 @@ end LinearMap
 
 namespace Matrix
 
-variable {F : Type uF} {L : Type uL} {D : Type uD}
-  [Field F] [Field L] [DivisionRing D] [Algebra F L] [Algebra F D]
-  [FiniteDimensional F L]
+variable {L : Type uL} [Field L]
 variable {m : Type um} {n : Type un} [Fintype n]
-  [Module D (m → L)] [Module D (n → L)]
-  [IsScalarTower F D (m → L)] [IsScalarTower F D (n → L)]
 
 /-- **Matrix rank divisibility under division-ring equivariance.**
 
-Let F,L be fields,D a division F-algebra,dim_F L=d>0 and dim_F D=d². Let n be finite,m
+Let F,L be fields, D a division F-algebra,dim_F L=d>0 and dim_F D=d². Let n be finite,m
 arbitrary, with D-actions on L^n,L^m compatible with their F-actions. If A:L^n→L^m is a matrix
 map commuting with D, then d divides rank_L(A).
 -/
 theorem dvd_rank_of_divisionRing_action (F : Type uF) (D : Type uD)
     [Field F] [DivisionRing D] [Algebra F L] [Algebra F D]
-    [FiniteDimensional F L] [Module D (m → L)] [Module D (n → L)]
+    [Module D (m → L)] [Module D (n → L)]
     [IsScalarTower F D (m → L)] [IsScalarTower F D (n → L)]
     (A : Matrix m n L)
     (hD : ∀ (a : D) (v : n → L), A.mulVec (a • v) = a • A.mulVec v)

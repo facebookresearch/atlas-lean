@@ -26,7 +26,7 @@ noncomputable section
 
 namespace TensorProductOrderedCoordinatesConsumer
 
--- Actual index zero is identity and index one is conjugation, without choosing automorphisms by hand.
+-- Actual index zero is identity and index one is conjugation.
 example :
     Complex.realTensorAutomorphismIndex 0 Complex.I = Complex.I ∧
     Complex.realTensorAutomorphismIndex 1 Complex.I = -Complex.I := by
@@ -34,31 +34,24 @@ example :
 
 -- All three exported product-valued comparisons use the same ordered, unequal coordinates.
 example :
-    letI : Module ℝ ℂ := Complex.ofRealHom.toModule
-    letI : Algebra ℝ ℂ := Complex.ofRealHom.toAlgebra
     Complex.tensorProductRealAlgEquiv ((1 + Complex.I) ⊗ₜ[ℝ] Complex.I) =
       (-1 + Complex.I, 1 - Complex.I) ∧
     Complex.tensorProductRealAddEquiv ((1 + Complex.I) ⊗ₜ[ℝ] Complex.I) =
       (-1 + Complex.I, 1 - Complex.I) ∧
     Complex.tensorProductRealEquiv ((1 + Complex.I) ⊗ₜ[ℝ] Complex.I) =
       (-1 + Complex.I, 1 - Complex.I) := by
-  let : Module ℝ ℂ := Complex.ofRealHom.toModule
-  let : Algebra ℝ ℂ := Complex.ofRealHom.toAlgebra
   have hp : (((1 : ℂ) + Complex.I) * Complex.I, (1 + Complex.I) * -Complex.I) =
       (-1 + Complex.I, 1 - Complex.I) := by
     apply Prod.ext <;> dsimp <;> ring_nf <;> simp [Complex.I_sq] <;> ring
   simpa only [Complex.tensorProductRealAlgEquiv_tmul,
-    Complex.tensorProductRealAddEquiv_tmul, Complex.tensorProductRealEquiv_tmul, Complex.conj_I] using
+    Complex.tensorProductRealAddEquiv_tmul, Complex.tensorProductRealEquiv_tmul,
+    Complex.conj_I] using
     (And.intro hp (And.intro hp hp))
 
 -- This nonsymmetric inverse has two nonzero tensor terms, rather than a generic round trip.
 example :
-    letI : Module ℝ ℂ := Complex.ofRealHom.toModule
-    letI : Algebra ℝ ℂ := Complex.ofRealHom.toAlgebra
     Complex.tensorProductRealEquiv.symm (2 + Complex.I, -Complex.I) =
       (1 : ℂ) ⊗ₜ[ℝ] (1 : ℂ) + (1 - Complex.I) ⊗ₜ[ℝ] Complex.I := by
-  let : Module ℝ ℂ := Complex.ofRealHom.toModule
-  let : Algebra ℝ ℂ := Complex.ofRealHom.toAlgebra
   rw [Complex.tensorProductRealEquiv_symm_apply]
   have hp : ((2 + Complex.I) + -Complex.I) * (1 / 2 : ℂ) = 1 := by ring
   have hq : ((2 + Complex.I) - -Complex.I) * (-Complex.I * (1 / 2 : ℂ)) =
