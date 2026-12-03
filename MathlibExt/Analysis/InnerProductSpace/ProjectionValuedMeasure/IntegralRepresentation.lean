@@ -98,7 +98,7 @@ private theorem indicatorConst_mul (s t : Set X) (hs : MeasurableSet s)
 /-- **Finite additivity of spectral integration.** Let `X` be a measurable space, `H` a complete
 complex Hilbert space and `E` a projection-valued measure on `X` acting on `H`. For a finite index
 set `s` and bounded measurable functions `φ i`, `I_E(∑ i ∈ s, φ i) = ∑ i ∈ s, I_E(φ i)`. -/
-theorem spectralIntegral_sum (E : ProjectionValuedMeasure X H) {ι : Type*} (s : Finset ι)
+private theorem spectralIntegral_sum (E : ProjectionValuedMeasure X H) {ι : Type*} (s : Finset ι)
     (φ : ι → BoundedMeasurableFunction X) :
     spectralIntegral E (∑ i ∈ s, φ i) = ∑ i ∈ s, spectralIntegral E (φ i) := by
   simpa only [spectralIntegralCLM_apply] using map_sum (spectralIntegralCLM E) φ s

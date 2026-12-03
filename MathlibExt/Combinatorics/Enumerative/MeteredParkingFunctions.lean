@@ -87,19 +87,21 @@ private theorem meteredOutcome_append (t n : ℕ) (p q : List ℕ) :
   rw [List.foldl_append]
   apply foldl_append_singleton_suffix
 
-/-- For `i ≤ prefs.length`, the metered outcome of the first `i` arrivals has length `i` and is
-the prefix of length `i` of the full outcome. -/
-private theorem meteredOutcome_take_spec (t n i : ℕ) (prefs : List ℕ) (hi : i ≤ prefs.length) :
-    (meteredOutcome t n (prefs.take i)).length = i ∧
-      meteredOutcome t n (prefs.take i) = (meteredOutcome t n prefs).take i := by
-  have hlen : (meteredOutcome t n (prefs.take i)).length = i := by
-    obtain ⟨tail, htail, hlen⟩ := meteredOutcome_append t n [] (prefs.take i)
-    rw [List.nil_append] at htail
-    rw [htail, List.length_append, hlen, List.length_take, min_eq_left hi]
-    exact Nat.zero_add i
+/-- For `i ≤ prefs.length`, the metered outcome of the first `i` arrivals has length `i`. -/
+private theorem length_meteredOutcome_take (t n i : ℕ) (prefs : List ℕ) (hi : i ≤ prefs.length) :
+    (meteredOutcome t n (prefs.take i)).length = i := by
+  obtain ⟨tail, htail, hlen⟩ := meteredOutcome_append t n [] (prefs.take i)
+  rw [List.nil_append] at htail
+  rw [htail, List.length_append, hlen, List.length_take, min_eq_left hi]
+  exact Nat.zero_add i
+
+/-- **Metered outcomes on a prefix.** If `i` is at most the number of preferences, the outcome
+of the first `i` arrivals agrees with the prefix of length `i` of the full outcome. -/
+public theorem meteredOutcome_take (t n i : ℕ) (prefs : List ℕ) (hi : i ≤ prefs.length) :
+    meteredOutcome t n (prefs.take i) = (meteredOutcome t n prefs).take i := by
   obtain ⟨tail, htail, _⟩ := meteredOutcome_append t n (prefs.take i) (prefs.drop i)
   rw [List.take_append_drop] at htail
-  exact ⟨hlen, by rw [htail, List.take_left' hlen]⟩
+  rw [htail, List.take_left' (length_meteredOutcome_take t n i prefs hi)]
 
 private theorem getElem?_meteredOutcome {t n i : ℕ} (prefs : List ℕ) (hi : i < prefs.length) :
     let out := meteredOutcome t n (prefs.take i)
@@ -112,10 +114,10 @@ private theorem getElem?_meteredOutcome {t n i : ℕ} (prefs : List ℕ) (hi : i
   have hstep : meteredOutcome t n (prefs.take i ++ [prefs[i]]) = out ++ [next] := by
     rw [meteredOutcome, List.foldl_concat]
     rfl
-  have hout : out.length = i := (meteredOutcome_take_spec t n i prefs hi.le).1
+  have hout : out.length = i := length_meteredOutcome_take t n i prefs hi.le
   change (meteredOutcome t n prefs)[i]? = some next
   rw [← List.getElem?_take_of_lt (l := meteredOutcome t n prefs) (Nat.lt_succ_self i),
-    ← (meteredOutcome_take_spec t n (i + 1) prefs hi).2, List.take_succ_eq_append_getElem hi,
+    ← meteredOutcome_take t n (i + 1) prefs hi, List.take_succ_eq_append_getElem hi,
     hstep, List.getElem?_append_right hout.le, hout, Nat.sub_self]
   rfl
 
@@ -262,9 +264,9 @@ private theorem meteredOutcome_spot_spec {t n b s : ℕ} {prefs : List ℕ} (hb 
     exact of_decide_eq_true hpass
   refine ⟨hlo, by omega, ?_⟩
   intro a hab htab ha
-  have houtlen : out.length = b := (meteredOutcome_take_spec t n b prefs hb.le).1
+  have houtlen : out.length = b := length_meteredOutcome_take t n b prefs hb.le
   rw [← List.getElem?_take_of_lt (l := meteredOutcome t n prefs) hab,
-    ← (meteredOutcome_take_spec t n b prefs hb.le).2] at ha
+    ← meteredOutcome_take t n b prefs hb.le] at ha
   change out[a]? = some (some s) at ha
   have hrecent : (out.drop (out.length - t))[a - (out.length - t)]? = some (some s) := by
     simpa only [List.getElem?_drop, Nat.add_sub_of_le (by omega : out.length - t ≤ a)] using ha
@@ -441,13 +443,7 @@ public def meteredLuckyCount {m n : ℕ} (t : ℕ) (f : Fin m → Fin n) : ℕ :
 
 private theorem length_meteredOutcome (t n : ℕ) (prefs : List ℕ) :
     (meteredOutcome t n prefs).length = prefs.length := by
-  simpa only [List.take_length] using (meteredOutcome_take_spec t n prefs.length prefs le_rfl).1
-
-/-- **Metered outcomes on a prefix.** If `i` is at most the number of preferences, the outcome
-of the first `i` arrivals agrees with the prefix of length `i` of the full outcome. -/
-public theorem meteredOutcome_take (t n i : ℕ) (prefs : List ℕ) (hi : i ≤ prefs.length) :
-    meteredOutcome t n (prefs.take i) = (meteredOutcome t n prefs).take i :=
-  (meteredOutcome_take_spec t n i prefs hi).2
+  simpa only [List.take_length] using length_meteredOutcome_take t n prefs.length prefs le_rfl
 
 private theorem meteredLuckyCount_eq_iff {m n t : ℕ} (f : Fin m → Fin n) :
     meteredLuckyCount t f = m ↔
