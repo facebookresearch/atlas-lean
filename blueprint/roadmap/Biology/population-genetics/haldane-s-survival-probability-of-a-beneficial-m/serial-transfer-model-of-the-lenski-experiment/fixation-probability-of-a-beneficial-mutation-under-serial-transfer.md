@@ -1,6 +1,6 @@
 # Fixation probability of a beneficial mutation under serial transfer
 
-**Serial-transfer model.** Each day starts with $N$ bacteria. Within a day, cells split by binary fission (independent Yule processes): wild-type cells at rate $r$, mutant cells at rate $r + \varrho_N$. Growth is stopped at the deterministic time $\sigma_k = \inf\{t \ge 0 : \mathbb E[Y_t] \ge \gamma N\}$, where $\gamma > 1$ is the daily expansion factor, $k$ is the number of mutants at the start of the day and $Y_t$ is the total population. The next day's founders are a uniform sample of $N$ cells without replacement from the end-of-day population. So, given $k$ mutants at the start of day $i-1$, the end-of-day mutant and wild-type counts are independent negative binomials with parameters $(k, e^{-(r+\varrho_N)\sigma_k})$ and $(N-k, e^{-r\sigma_k})$. The number $K_i$ of mutants among the new founders is hypergeometric given these counts.
+**Serial-transfer model.** Each day starts with $N$ bacteria. Within a day, cells split by binary fission (independent Yule processes): wild-type cells at rate $r$, mutant cells at rate $r + \varrho_N$. Growth is stopped at the deterministic time $\sigma_k = \inf\{t \ge 0 : \mathbb E[Y_t] \ge \gamma N\}$, where $\gamma > 1$ is the daily expansion factor, $k$ is the number of mutants at the start of the day and $Y_t$ is the total population. The next day's founders are a uniform sample of $N$ cells without replacement from the end-of-day population. So, given $k$ mutants at the start of day $i-1$, the end-of-day mutant and wild-type counts are independent negative binomials with parameters $(k, e^{-(r+\varrho_N)\sigma_k})$ and $(N-k, e^{-r\sigma_k})$. Here a negative binomial with parameters $(m, p)$ is the law of the size of a Yule population started from $m$ cells: it is supported on $\{m, m+1, \dots\}$, and the size minus $m$ has the negative binomial mass function $\mathrm{NB}_{m,p}$, which counts failures from $0$. The number $K_i$ of mutants among the new founders is hypergeometric given these counts.
 
 Assume moderately strong selection:
 
@@ -18,6 +18,11 @@ $$\pi_N := \mathbb P(\exists\, i : K_i = N \mid K_0 = 1) \;\sim\; \varrho_N\,\fr
 $$\mathbb P\bigl(\tau^N > \varrho_N^{-1-3\delta}\bigr) \le (7/8)^{\varrho_N^{-\delta}} .$$
 
 The fixation probability is therefore larger than the per-day selective advantage $s_N = \varrho_N\log\gamma/r$ by the factor $\gamma/(\gamma-1)$. This factor is the reciprocal of the variance factor of the daily offspring law, so it is the analogue of Haldane's $2s/\sigma^2$ for this Cannings model.
+
+## Depends on
+
+- [Negative binomial mass function with real shape](../../../../Probability/distributions/discrete/negative-binomial-and-beta-binomial-distribution/negative-binomial/neg-binomial-pmf.md)
+- [Hypergeometric distribution](../../../../Probability/distributions/discrete/hypergeometric-distribution/hypergeometric.md)
 
 ## Expansion
 
