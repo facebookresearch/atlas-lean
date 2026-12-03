@@ -32,9 +32,14 @@ namespace ProbabilityTheory.WicksellKibble
 
 @[expose] public noncomputable section
 
-/-- Joint density on the positive quadrant, with common shape `α`, rates `p, q` and
-`0 < ρ < 1`. The sum is the defining series of the modified Bessel function `I_{α-1}`,
-with half-argument `z`. In particular the order need not be an integer. -/
+/-- For common shape $α>0$, rates $p,q>0$, and correlation $0<ρ<1$, the Wicksell–Kibble
+joint density at $(m,u)$ is zero unless $m,u>0$. On the positive quadrant it is
+$$\frac{(pq)^α}{(1-ρ)\Gamma(α)}\left(\frac{mu}{ρpq}\right)^{(α-1)/2}
+  \exp\!\left(-\frac{pm+qu}{1-ρ}\right) I_{α-1}(2z),\quad z=\frac{\sqrt{ρpqmu}}{1-ρ}.$$
+Here $I_{α-1}(2z)=\sum_{k=0}^\infty z^{2k+α-1}/(k!\,\Gamma(k+α))$ allows noninteger order.
+Source: W. F. Kibble, “A two-variate gamma type distribution”, Sankhyā 5 (1941), 137–150.
+The rate parametrization is Eq. (6) of Weinhold et al. (2016),
+https://doi.org/10.1186/s12859-016-1347-4. -/
 def jointPDF (α p q ρ : ℝ) (x : ℝ × ℝ) : ℝ≥0∞ :=
   if 0 < x.1 ∧ 0 < x.2 then
     let z := Real.sqrt (ρ * p * q * x.1 * x.2) / (1 - ρ)
@@ -44,8 +49,12 @@ def jointPDF (α p q ρ : ℝ) (x : ℝ × ℝ) : ℝ≥0∞ :=
       ∑' k : ℕ, z ^ (2 * (k : ℝ) + α - 1) / ((k.factorial : ℝ) * Real.Gamma (k + α)))
   else 0
 
-/-- Density of the ratio in terms of the first-to-second rate ratio `θ`. The chosen
-representative vanishes off `(0,1)`, including at both endpoints. -/
+/-- For shape $α>0$, rates $p,q>0$, $θ=p/q$, and correlation $0<ρ<1$, the density formula
+for the first coordinate over the sum, $b=M/(M+U)$, is zero outside $(0,1)$, endpoints included.
+Inside, with $w=b(1-b)$ and $l=θb+1-b$, its value is
+$$\frac{\Gamma(2α)}{\Gamma(α)^2}
+  \frac{[θ(1-ρ)]^α\,w^{α-1}\,l}{(l^2-4ρθw)^{α+1/2}}.$$
+At $ρ=0$ this expression gives the independent limit. -/
 def ratioPDFReal (α θ ρ b : ℝ) : ℝ :=
   if 0 < b ∧ b < 1 then
     let w := b * (1 - b)
@@ -54,8 +63,9 @@ def ratioPDFReal (α θ ρ b : ℝ) : ℝ :=
       (l ^ 2 - 4 * ρ * θ * w) ^ (α + 1 / 2)
   else 0
 
-/-- The discriminant stays strictly positive even at the endpoints. In the interior it is
-`(θb - (1-b))² + 4(1-ρ)θb(1-b)`; at the endpoints it is `1` and `θ²`. -/
+/-- For `θ > 0`, `ρ < 1` and `0 ≤ b ≤ 1`, the discriminant
+`(θb + 1-b)² - 4ρθb(1-b)` is strictly positive. It equals `(θb - (1-b))² + 4(1-ρ)θb(1-b)`;
+at `b = 0` it is `1`, and at `b = 1` it is `θ²`. -/
 theorem ratioDiscriminant_pos {θ ρ b : ℝ} (hθ : 0 < θ) (hρ : ρ < 1) (hb : b ∈ Icc 0 1) :
     0 < (θ * b + (1 - b)) ^ 2 - 4 * ρ * θ * (b * (1 - b)) := by
   rcases eq_or_lt_of_le hb.1 with rfl | h₀
@@ -66,7 +76,8 @@ theorem ratioDiscriminant_pos {θ ρ b : ℝ} (hθ : 0 < θ) (hρ : ρ < 1) (hb 
     (mul_pos h₀ (sub_pos.mpr h₁))
   nlinarith [sq_nonneg (θ * b - (1 - b))]
 
-/-- The density is strictly positive on the open unit interval and zero elsewhere. -/
+/-- For positive shape `α`, positive rate ratio `θ` and `ρ < 1`, the ratio density is
+strictly positive exactly for `0 < b < 1`. Its chosen representative is zero elsewhere. -/
 theorem ratioPDFReal_pos_iff {α θ ρ b : ℝ} (hα : 0 < α) (hθ : 0 < θ) (hρ : ρ < 1) :
     0 < ratioPDFReal α θ ρ b ↔ b ∈ Ioo 0 1 := by
   by_cases hb : b ∈ Ioo 0 1
@@ -79,8 +90,12 @@ theorem ratioPDFReal_pos_iff {α θ ρ b : ℝ} (hα : 0 < α) (hθ : 0 < θ) (h
     exact iff_of_true (by dsimp; positivity) hb
   · simp [ratioPDFReal, ite_eq_right (show ¬ (0 < b ∧ b < 1) from hb), hb]
 
-/-- The rate-ratio parametrization equals the two-rate formula of Eq. (9), with
-`L(b) = p b + q (1-b)` and normalizing prefactor `Γ(2α) / Γ(α)²`. -/
+/-- For positive rates $p,q$, $ρ<1$ and $0<b<1$, set $L=pb+q(1-b)$ and $w=b(1-b)$.
+For any real $α$, the rate-ratio expression at $θ=p/q$ equals
+$$\frac{\Gamma(2α)}{\Gamma(α)^2}
+  \frac{(pq)^α(1-ρ)^α\,w^{α-1}\,L}{(L^2-4ρpqw)^{α+1/2}}.$$
+For $α>0$ and $0<ρ<1$ this is Eq. (9) of Weinhold et al. (2016),
+https://doi.org/10.1186/s12859-016-1347-4. -/
 theorem ratioPDFReal_eq_rates {α p q ρ b : ℝ} (hp : 0 < p) (hq : 0 < q) (hρ : ρ < 1)
     (hb : b ∈ Ioo 0 1) :
     ratioPDFReal α (p / q) ρ b =
@@ -109,8 +124,9 @@ theorem ratioPDFReal_eq_rates {α p q ρ b : ℝ} (hp : 0 < p) (hq : 0 < q) (hρ
     Real.rpow_add (sq_pos_of_pos hq), ← Real.sqrt_eq_rpow, Real.sqrt_sq hq.le]
   field_simp [hq.ne', (Real.rpow_pos_of_pos (sq_pos_of_pos hq) α).ne']
 
-/-- At zero correlation the expression is the independent, common-shape gamma ratio
-formula. The factor `θ ^ α` tilts the symmetric beta density when the rates differ. -/
+/-- For `θ > 0` and `0 < b < 1`, the zero-correlation expression equals `betaPDFReal α α b`
+times the full tilt `θ^α / (θb + 1-b)^(2α)`. For `α > 0` it is the density of the ratio
+of the first of two independent common-shape gammas to their sum. -/
 theorem ratioPDFReal_zero_corr {θ b : ℝ} (α : ℝ) (hθ : 0 < θ) (hb : b ∈ Ioo 0 1) :
     ratioPDFReal α θ 0 b = betaPDFReal α α b * θ ^ α /
       (θ * b + (1 - b)) ^ (2 * α) := by
@@ -126,16 +142,18 @@ theorem ratioPDFReal_zero_corr {θ b : ℝ} (α : ℝ) (hθ : 0 < θ) (hb : b �
   rw [hd]
   field_simp [hl.ne', (Real.rpow_pos_of_pos hl (2 * α)).ne']
 
-/-- With equal rates, independence recovers the symmetric beta density at every point,
-including the zero-valued endpoint representatives. -/
+/-- At rate ratio `θ = 1` and `ρ = 0` the ratio formula equals `betaPDFReal α α` everywhere,
+including the zero-valued endpoint representatives. For `α > 0` this is the symmetric beta
+density for two independent gammas with equal rates. -/
 theorem ratioPDFReal_one_zero (α b : ℝ) : ratioPDFReal α 1 0 b = betaPDFReal α α b := by
   by_cases hb : b ∈ Ioo 0 1
   · rw [ratioPDFReal_zero_corr α zero_lt_one hb]
     simp
   · simp [ratioPDFReal, betaPDFReal, ite_eq_right (show ¬ (0 < b ∧ b < 1) from hb)]
 
-/-- The right-hand limit at zero correlation is the independent ratio density. This
-is pointwise convergence of the ratio formula, not substitution into the joint PDF. -/
+/-- For `θ > 0`, at each `b` the ratio formula converges as `ρ ↓ 0` to its value at `ρ = 0`.
+For positive shape this value is the independent ratio density. This is a pointwise limit,
+not substitution of zero into the singular expression for the joint density. -/
 theorem tendsto_ratioPDFReal_zero_corr {θ : ℝ} (α b : ℝ) (hθ : 0 < θ) :
     Tendsto (fun ρ ↦ ratioPDFReal α θ ρ b) (𝓝[>] 0) (𝓝 (ratioPDFReal α θ 0 b)) := by
   apply ContinuousAt.continuousWithinAt
