@@ -11,7 +11,6 @@ module
 public import MathlibExt.Analysis.ODE.ConstantInputRelaxation
 public import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
 public import Mathlib.Topology.UnitInterval
-import Domains.Biology.Biophysics.CompartmentKinetics
 import Mathlib.Analysis.SpecialFunctions.ImproperIntegrals
 import Mathlib.MeasureTheory.Integral.IntegralEqImproper
 
@@ -42,11 +41,9 @@ effective half-life $T_e$ is shorter than both $T_B$ and $T_P$.
 
 ## Main results
 
-* `timeIntegratedActivity_monoExponential`: the time-integrated activity of a mono-exponential
-  activity curve, and the harmonic relation between the half-lives.
 * `absorbedDose_timeIntegratedActivity_monoExponential`: the dose as a sum of source
   contributions $\tilde A\,\Delta\,\phi / M$, and the time-integrated activity of a source region
-  with mono-exponential clearance.
+  with mono-exponential clearance, with the harmonic relation between the half-lives.
 
 ## References
 
@@ -83,7 +80,7 @@ $S(r_T \leftarrow r_S) = \Delta\,\phi(r_T \leftarrow r_S) / M(r_T)$. With the co
 
 Source: G. Sgouros, L. Bodei, M. R. McDevitt and J. R. Nedrow, *Radiopharmaceutical therapy in
 cancer: clinical advances and challenges*, Nat. Rev. Drug Discov. 19 (2020), 589–608, Box 1 and
-its figure. -/
+its figure (Box 1 writes $M(r_S)$ for the mass of the target). -/
 noncomputable def sValue (Δ : ℝ) (φ : τ → σ → unitInterval) (M : τ → ℝ) (rT : τ) (rS : σ) : ℝ :=
   Δ * φ rT rS / M rT
 
@@ -98,24 +95,17 @@ time in seconds, `Δ` in joules and masses in kilograms, the dose is in grays.
 
 Source: G. Sgouros, L. Bodei, M. R. McDevitt and J. R. Nedrow, *Radiopharmaceutical therapy in
 cancer: clinical advances and challenges*, Nat. Rev. Drug Discov. 19 (2020), 589–608, Box 1
-(Eqs. 1–3) and Box 2 (the sum over sources). -/
+(Eqs. 2 and 3; Eq. 1 is $D = d\bar\varepsilon / dm$) and Box 2 (the sum over source elements). -/
 noncomputable def absorbedDose [Fintype σ] (A : σ → ℝ → ℝ) (Δ : ℝ) (φ : τ → σ → unitInterval)
     (M : τ → ℝ) (rT : τ) : ℝ :=
   ∑ rS, timeIntegratedActivity (A rS) * sValue Δ φ M rT rS
-
-/- The half-life at rate `k` is `log 2 / k`: this is the half-life in terms of clearance and
-volume (`halfLife_elimRate`) at clearance `k` and unit volume, whose elimination rate `k / 1` is
-`k`. -/
-private lemma halfLife_eq_log_two_div (k : ℝ) : halfLife k = log 2 / k := by
-  have h := MathlibExt.Biology.Biophysics.CompartmentKinetics.halfLife_elimRate k 1
-  rwa [MathlibExt.Biology.Biophysics.CompartmentKinetics.elimRate, div_one, mul_one] at h
 
 /- Mono-exponential clearance: if `A t = f_S A₀ e^{-(λ_B + λ_P) t}` for `t > 0`, with rates
 `λ_B, λ_P > 0`, then `A` is integrable on `(0, ∞)`, its integral over `[0, T]` tends to
 `f_S A₀ / λ_e` as `T → ∞`, `Ã = f_S A₀ / λ_e = f_S A₀ T_e / log 2` with `λ_e = λ_B + λ_P`, and
 the half-lives satisfy `1 / T_e = 1 / T_B + 1 / T_P`, `T_e < T_B` and `T_e < T_P`. -/
-theorem timeIntegratedActivity_monoExponential {A : ℝ → ℝ} {fS A₀ lamB lamP : ℝ} (hB : 0 < lamB)
-    (hP : 0 < lamP) (hA : ∀ t, 0 < t → A t = fS * A₀ * exp (-(lamB + lamP) * t)) :
+private theorem timeIntegratedActivity_monoExponential {A : ℝ → ℝ} {fS A₀ lamB lamP : ℝ}
+    (hB : 0 < lamB) (hP : 0 < lamP) (hA : ∀ t, 0 < t → A t = fS * A₀ * exp (-(lamB + lamP) * t)) :
     IntegrableOn A (Ioi 0) ∧
       Tendsto (fun T ↦ ∫ t in (0)..T, A t) atTop (𝓝 (fS * A₀ / (lamB + lamP))) ∧
       timeIntegratedActivity A = fS * A₀ / (lamB + lamP) ∧
@@ -134,12 +124,12 @@ theorem timeIntegratedActivity_monoExponential {A : ℝ → ℝ} {fS A₀ lamB l
   refine ⟨hint, ?_, hTIA, ?_, ?_, ?_, ?_⟩
   · rw [← hTIA]
     exact intervalIntegral_tendsto_integral_Ioi 0 hint tendsto_id
-  · rw [hTIA, halfLife_eq_log_two_div]
+  · rw [hTIA, halfLife]
     field_simp
-  · simp only [halfLife_eq_log_two_div, inv_div, add_div]
-  · rw [halfLife_eq_log_two_div, halfLife_eq_log_two_div]
+  · simp only [halfLife, inv_div, add_div]
+  · simp only [halfLife]
     exact div_lt_div_of_pos_left hlog hB (lt_add_of_pos_right lamB hP)
-  · rw [halfLife_eq_log_two_div, halfLife_eq_log_two_div]
+  · simp only [halfLife]
     exact div_lt_div_of_pos_left hlog hP (lt_add_of_pos_left lamP hB)
 
 /-- **MIRD absorbed dose and time-integrated activity under mono-exponential clearance.**
@@ -167,8 +157,11 @@ $T = \log 2 / \lambda$ for the half-life at rate $\lambda$ (`halfLife`). Then:
 
 Source: G. Sgouros, L. Bodei, M. R. McDevitt and J. R. Nedrow, *Radiopharmaceutical therapy in
 cancer: clinical advances and challenges*, Nat. Rev. Drug Discov. 19 (2020), 589–608, Box 1
-(Eqs. 1–3, and the mono-exponential time–activity curve and the S value in its figure) and Box 2
-(the sum over sources). -/
+(Eqs. 2 and 3, and the activity curve $A(r_S, t) = A_0 f_S e^{-\lambda_e t}$ and the S value in
+its figure, which writes $M(r_S)$ for the mass of the target) and Box 2 (the sum over source
+elements). The integrability, the closed form $f_S A_0 / \lambda_e$ and the half-life relations
+are not in the source: they follow from $\int_0^\infty e^{-\lambda t}\,dt = 1 / \lambda$ and
+$T = \log 2 / \lambda$. -/
 theorem absorbedDose_timeIntegratedActivity_monoExponential [Fintype σ] (A : σ → ℝ → ℝ) (Δ : ℝ)
     (φ : τ → σ → unitInterval) (M : τ → ℝ) :
     (∀ rT, absorbedDose A Δ φ M rT = ∑ rS, timeIntegratedActivity (A rS) * Δ * φ rT rS / M rT) ∧
