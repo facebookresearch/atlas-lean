@@ -16,8 +16,8 @@ import Mathlib.Algebra.Field.ZMod
 # The Fricke operator on the old and new subspaces of `S_k(Γ₀(N))`
 
 For `N ≥ 1` and the Fricke operator `W_N` (`CuspForm.fricke`), this file shows the following.
-`W_N` is an involution only in weight two (`CuspForm.fricke_fricke_two`); in weight `k` its
-square is `(-1)^k N^(k-2)` times the identity (`ModularForm.slash_frickeGL_slash_frickeGL`).
+`W_N` is an involution in weight two (`CuspForm.fricke_fricke_two`); in weight `k` its square is
+`(-1)^k N^(k-2)` times the identity (`ModularForm.slash_frickeGL_slash_frickeGL`).
 
 * `CuspForm.fricke_heckeTLin`: `W_N` commutes with the Hecke operators `T_ℓ` for the primes
   `ℓ ∤ N`, in every weight. The coset representatives `!![1, j; 0, ℓ]` and `diag(ℓ, 1)` of `T_ℓ`
@@ -56,7 +56,7 @@ private lemma slash_mapGL_eq {k : ℤ} (f : CuspForm (Gamma0 N) k) {γ : SL(2, �
 
 /-! ### `W_N` commutes with `T_ℓ`, `ℓ ∤ N` -/
 
--- The involution `j ↦ -1/(N j)` of `{1, …, ℓ - 1}`, computed in `ZMod ℓ`.
+-- For a prime `ℓ ∤ N`, the involution `j ↦ -1/(N j)` of `{1, …, ℓ - 1}`, computed in `ZMod ℓ`.
 private def frickeIdx (N ℓ j : ℕ) : ℕ := (-((N : ZMod ℓ) * j)⁻¹ : ZMod ℓ).val
 
 private lemma natCast_ne_zero_of_mem_Ico {ℓ j : ℕ} (hj : j ∈ Finset.Ico 1 ℓ) :
@@ -153,7 +153,11 @@ private lemma slash_slash_frickeGL_of_eq [NeZero N] {k : ℤ} (f : CuspForm (Gam
   rw [← SlashAction.slash_mul, e, SlashAction.slash_mul, slash_mapGL_eq f hγ,
     SlashAction.slash_mul]
 
--- `W_N` commutes with the Hecke operators `T_ℓ`, `ℓ ∤ N`, in every weight.
+/-- **The Fricke operator commutes with the Hecke operators `T_ℓ`, `ℓ ∤ N`.** Let `N ≥ 1`, let
+`k` be any weight, and let `ℓ` be a prime not dividing `N`. Then for every cusp form `f` of weight
+`k` on `Γ₀(N)`, `W_N (T_ℓ f) = T_ℓ (W_N f)`. Here `W_N f = f ∣ₖ !![0, -1; N, 0]` is the Fricke
+operator (`CuspForm.fricke`) and `T_ℓ f = Σ_{j < ℓ} f ∣ₖ !![1, j; 0, ℓ] + f ∣ₖ diag(ℓ, 1)` is the
+Hecke operator (`CuspForm.heckeTLin`), for Mathlib's weight-`k` slash action. -/
 theorem fricke_heckeTLin [NeZero N] (k : ℤ) {ℓ : ℕ} (hℓ : ℓ.Prime) (hℓN : ¬ ℓ ∣ N)
     (f : CuspForm (Gamma0 N) k) :
     fricke N k (heckeTLin k hℓ hℓN f) = heckeTLin k hℓ hℓN (fricke N k f) := by
@@ -194,7 +198,10 @@ private lemma exists_frickeGL_mul_eq' [NeZero N] {δ : SL(2, ℤ)} (hδ : δ ∈
     rw [← hc, ← mul_assoc, ← e₂, mul_assoc, ← e₁, mul_assoc]
   rw [e₂, mul_right_cancel h2]
 
--- `W_N` preserves the Petersson pairing on `S₂(Γ₀(N))`.
+/-- **The Fricke operator preserves the Petersson pairing in weight two.** Let `N ≥ 1` and let
+`f, g` be cusp forms of weight `2` on `Γ₀(N)`. Then `⟨W_N f, W_N g⟩ = ⟨f, g⟩` for the Petersson
+pairing (`CuspForm.petersson`), where `W_N f = f ∣₂ !![0, -1; N, 0]` is the Fricke operator
+(`CuspForm.fricke`). -/
 theorem petersson_fricke_fricke [NeZero N] (f g : CuspForm (Gamma0 N) 2) :
     petersson (fricke N 2 f) (fricke N 2 g) = petersson f g := by
   have hW : (0 : ℝ) < (GeneralLinearGroup.det (frickeGL N) : ℝ) := by
@@ -248,7 +255,10 @@ private lemma fricke_rescaleLin [NeZero N] {k : ℤ} {R d e : ℕ} [NeZero R] (h
   rw [← SlashAction.slash_mul, heckeDiagMatrix_mul_frickeGL_eq hd he hN, SlashAction.slash_mul,
     SlashAction.slash_mul, slash_scalar_natCast]
 
--- `W_N` maps the old subspace of `S_k(Γ₀(N))` to itself.
+/-- **The Fricke operator preserves the old subspace.** Let `N ≥ 1` and let `k` be any weight. If a
+cusp form `f` of weight `k` on `Γ₀(N)` lies in the old subspace of `S_k(Γ₀(N))`
+(`CuspForm.oldSubmoduleGamma0`), then so does `W_N f = f ∣ₖ !![0, -1; N, 0]`
+(`CuspForm.fricke`). -/
 theorem fricke_mem_oldSubmoduleGamma0 [NeZero N] {k : ℤ} {f : CuspForm (Gamma0 N) k}
     (hf : f ∈ oldSubmoduleGamma0 N k) : fricke N k f ∈ oldSubmoduleGamma0 N k := by
   have hle : oldSubmoduleGamma0 N k ≤ (oldSubmoduleGamma0 N k).comap (fricke N k) := by
@@ -263,13 +273,20 @@ theorem fricke_mem_oldSubmoduleGamma0 [NeZero N] {k : ℤ} {f : CuspForm (Gamma0
     exact Submodule.smul_mem _ _ (rescaleLin_mem_oldSubmoduleGamma0 h' hR _)
   exact hle hf
 
--- `W_N` maps the new subspace of `S₂(Γ₀(N))` to itself.
+/-- **The Fricke operator preserves the new subspace in weight two.** Let `N ≥ 1`. If a cusp form
+`f` of weight `2` on `Γ₀(N)` lies in the new subspace of `S₂(Γ₀(N))`
+(`CuspForm.newSubmoduleGamma0`: the forms Petersson-orthogonal to every old form), then so does
+`W_N f = f ∣₂ !![0, -1; N, 0]` (`CuspForm.fricke`). -/
 theorem fricke_mem_newSubmoduleGamma0 [NeZero N] {f : CuspForm (Gamma0 N) 2}
     (hf : f ∈ newSubmoduleGamma0 N 2) : fricke N 2 f ∈ newSubmoduleGamma0 N 2 := fun h hh => by
   rw [← petersson_fricke_left]
   exact hf _ (fricke_mem_oldSubmoduleGamma0 hh)
 
--- The Hecke operators `T_ℓ`, `ℓ ∤ N`, map the new subspace of `S₂(Γ₀(N))` to itself.
+/-- **The Hecke operators `T_ℓ`, `ℓ ∤ N`, preserve the new subspace in weight two.** Let `N ≥ 1` and
+let `ℓ` be a prime not dividing `N`. If a cusp form `f` of weight `2` on `Γ₀(N)` lies in the new
+subspace of `S₂(Γ₀(N))` (`CuspForm.newSubmoduleGamma0`: the forms Petersson-orthogonal to every old
+form), then so does `T_ℓ f`, where `T_ℓ f = Σ_{j < ℓ} f ∣₂ !![1, j; 0, ℓ] + f ∣₂ diag(ℓ, 1)` is the
+Hecke operator (`CuspForm.heckeTLin`). -/
 theorem heckeTLin_mem_newSubmoduleGamma0 [NeZero N] {ℓ : ℕ} (hℓ : ℓ.Prime) (hℓN : ¬ ℓ ∣ N)
     {f : CuspForm (Gamma0 N) 2} (hf : f ∈ newSubmoduleGamma0 N 2) :
     heckeTLin 2 hℓ hℓN f ∈ newSubmoduleGamma0 N 2 := fun h hh => by

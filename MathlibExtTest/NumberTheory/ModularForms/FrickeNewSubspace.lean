@@ -20,7 +20,7 @@ example {N ℓ : ℕ} [NeZero N] (hℓ : ℓ.Prime) (hℓN : ¬ ℓ ∣ N) (f : 
       CuspForm.heckeTLin 2 hℓ hℓN (CuspForm.fricke N 2 f) :=
   CuspForm.fricke_heckeTLin 2 hℓ hℓN f
 
--- `W_N` preserves the Petersson norm.
+-- In weight two, `W_N` preserves the Petersson norm.
 example {N : ℕ} [NeZero N] (f : CuspForm (Gamma0 N) 2) :
     CuspForm.petersson (CuspForm.fricke N 2 f) (CuspForm.fricke N 2 f) = CuspForm.petersson f f :=
   CuspForm.petersson_fricke_fricke f f
