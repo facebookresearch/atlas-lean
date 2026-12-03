@@ -30,7 +30,9 @@ sum on a fixed determining prefix.
 
 For a lex-minimal extension of a prefix of length $m \ge 1$ and a capacity $c \ge 1$, the $c$-th
 partial sum is the optimal unbounded knapsack value, attained at total weight $c$, with the
-first $m$ partial sums as values and their lengths as weights.
+first $m$ partial sums as values and their lengths as weights. For the lex-minimal extension
+of any prefix of length $k \ge 1$, the same tight splits give a path on every interval $(k,l]$,
+with $l$ arbitrary.
 
 For a sequence of nonnegative integers whose first $k ≥ 1$ entries have superadditive partial
 sums, lexicographic minimality among binomid extensions is equivalent to superadditivity and
@@ -41,7 +43,8 @@ attainment at a positive split at every length $r > k$.
 * Jonathan Caalim and Yu-ichi Tanaka, *Generalized Binomial Coefficients and the Monoid of
   Lexicographically Minimal Extensions*, INTEGERS 26 (2026), Article A113, pp. 1–14.
   The partial-sum criterion is Proposition 1(2) (p. 3); the knapsack result is Proposition 2
-  (pp. 4–5). For the basis result (Proposition 5, first claim, p. 11), we use the
+  (pp. 4–5), and the tight-split path is Lemma 4 (p. 12). For the basis result
+  (Proposition 5, first claim, p. 11), we use the
   fixed-prefix summand property (Proposition 3, pp. 9–10) and the atom-basis criterion
   (Proposition 4, p. 11).
 * Jonathan Caalim and Yu-ichi Tanaka, *Lexicographically Minimal Extension of a Finite Binomid
@@ -77,6 +80,19 @@ public noncomputable def maxAverageIndices (η : ℕ → ℕ) (m : ℕ) : Finset
   open scoped Classical in
   (Finset.Icc 1 m).filter fun i =>
     ∀ j ∈ Finset.Icc 1 m, binomidAverage η j ≤ binomidAverage η i
+
+/-- **Maximal-average membership via natural-number inequalities.** A length `k` maximizes
+prefix average among the lengths from `1` to `m` exactly when it lies in that range and for each
+length `i` in the range, the sum at `k` times `i` is at least the sum at `i` times `k`. -/
+public theorem mem_maxAverageIndices_iff {η : ℕ → ℕ} {m k : ℕ} :
+    k ∈ maxAverageIndices η m ↔
+      k ∈ Finset.Icc 1 m ∧ ∀ i ∈ Finset.Icc 1 m,
+        (∑ l ∈ Finset.range i, η l) * k ≤ (∑ l ∈ Finset.range k, η l) * i := by
+  classical
+  simp only [maxAverageIndices, Finset.mem_filter]
+  constructor <;> rintro ⟨hk, h⟩ <;> refine ⟨hk, fun i hi => ?_⟩
+  · exact (binomidAverage_le_iff (Finset.mem_Icc.mp hi).1 (Finset.mem_Icc.mp hk).1).mp (h i hi)
+  · exact (binomidAverage_le_iff (Finset.mem_Icc.mp hi).1 (Finset.mem_Icc.mp hk).1).mpr (h i hi)
 
 /-- **Maximal-average indices for $m = 1$.** Let $\eta = (e_1, e_2, \dots)$ be a sequence of
 nonnegative integers and $A_i = (e_1 + \dots + e_i)/i$. For $m = 1$, the set of indices
@@ -147,6 +163,39 @@ private theorem exists_tight_split {η : ℕ → ℕ} {m r : ℕ}
     · exact (hearly j h).not_gt hlt
     · exact (not_lt_of_gt hdrop) hlt
     · exact (hj n h).not_gt hdrop
+
+end IsLexMinimalExtensionOf
+
+/-- **Late partial sums of a lex-minimal extension split.** Let $k \ge 1$, let
+$\eta = (e_1, e_2, \dots)$ be the lex-minimal extension of its first $k$ entries, and write
+$S_i = e_1 + \dots + e_i$. Then for every $l$ there is a map
+$\pi \colon \mathbb{N} \to \mathbb{N}$
+such that $1 \le \pi(i) < i$ and $S_i = S_{\pi(i)} + S_{i - \pi(i)}$ for every $i$ with
+$k < i \le l$.
+
+The paper takes the specific bound $l = l(k)$ from its proof of Lemma 5 (p. 12); the
+statement here holds for every $l$.
+
+Source: Caalim and Tanaka, *Generalized Binomial Coefficients and the Monoid
+of Lexicographically Minimal Extensions*, INTEGERS 26 (2026), Article A113,
+Lemma 4 (`integers-2026-A113-lem-4`). -/
+public theorem IsLexMinimalExtensionOf.exists_path {η : ℕ → ℕ} {k : ℕ}
+    (hη : IsLexMinimalExtensionOf η k) (hk : 1 ≤ k) (l : ℕ) :
+    ∃ π : ℕ → ℕ, ∀ i, k < i → i ≤ l → 1 ≤ π i ∧ π i < i ∧
+      ∑ t ∈ Finset.range i, η t
+        = ∑ t ∈ Finset.range (π i), η t + ∑ t ∈ Finset.range (i - π i), η t := by
+  classical
+  let S := IsLexMinimalExtensionOf.prefixSum η
+  have hsplit (i : ℕ) (hi : k < i) :
+      ∃ a : ℕ, 1 ≤ a ∧ a < i ∧ S i = S a + S (i - a) := by
+    obtain ⟨a, b, ha, hb, hab, heq⟩ := hη.exists_tight_split hk hi
+    have hsub : i - a = b := by omega
+    exact ⟨a, ha, by omega, by simpa only [hsub] using heq.symm⟩
+  choose a ha using hsplit
+  refine ⟨fun i => if hi : k < i then a i hi else 0, fun i hi _ => ?_⟩
+  simpa only [dite_eq_left hi] using ha i hi
+
+namespace IsLexMinimalExtensionOf
 
 /-- **Partial sums of a lex-minimal extension solve a knapsack problem.** Let $m \ge 1$, let
 $\eta = (e_1, e_2, \dots)$ be the lex-minimal extension of its first $m$ entries, and write
