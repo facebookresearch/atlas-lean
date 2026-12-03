@@ -19,6 +19,10 @@ public import MathlibExt.NumberTheory.ShiftedOddProductPowers
 /-!
 # Statements on the odd part of dyadic factorials
 
+These statements accompany Donald M. Davis, [*Some 2-adic Integers Related to the Odd Part of
+2^e!*](https://cs.uwaterloo.ca/journals/JIS/VOL29/Davis/davis9.pdf), Journal of Integer
+Sequences 29 (2026), Article 26.3.1.
+
 Congruences in `ℤ` and `ℕ` are represented by divisibility of an integer difference, while
 congruences in `ℤ_[2]` are represented by divisibility by a power of `2`.
 -/
