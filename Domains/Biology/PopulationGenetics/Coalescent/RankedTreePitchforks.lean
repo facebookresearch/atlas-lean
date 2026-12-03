@@ -27,44 +27,27 @@ the coalescent model*, §3.2, Propositions 3–4,
 
 @[expose] public section
 
+open MathlibExt.Biology.PopulationGenetics.Coalescent
+open Finset
+
 namespace MathlibExt.Biology.PopulationGenetics.Coalescent
 
-open Finset
-open scoped Pointwise
-
-/-- All distinct three-leaf blocks that occur at some rank. -/
-def threeBlocks {n : ℕ} (L : List (Finset (Finset (Fin n)))) : Finset (Finset (Fin n)) :=
-  (L.toFinset.biUnion id).filter fun B => B.card = 3
-
-private theorem threeBlocks_relabel {n : ℕ} (σ : Equiv.Perm (Fin n))
-    (L : List (Finset (Finset (Fin n)))) :
-    threeBlocks (L.map (σ • ·)) = σ • threeBlocks L := by
-  ext B
-  simp only [threeBlocks, Finset.mem_filter, Finset.mem_biUnion, List.mem_toFinset, List.mem_map,
-    id_eq, Finset.mem_smul_finset]
-  constructor
-  · rintro ⟨⟨_, ⟨S, hS, rfl⟩, hB⟩, hc⟩
-    obtain ⟨A, hA, rfl⟩ := Finset.mem_smul_finset.mp hB
-    exact ⟨A, ⟨⟨S, hS, hA⟩, (Finset.card_smul_finset σ A).symm.trans hc⟩, rfl⟩
-  · rintro ⟨A, ⟨⟨S, hS, hA⟩, hc⟩, rfl⟩
-    exact ⟨⟨σ • S, ⟨S, hS, rfl⟩, Finset.smul_mem_smul_finset_iff σ |>.mpr hA⟩,
-      (Finset.card_smul_finset σ A).trans hc⟩
+open Domains.Biology.PopulationGenetics.Coalescent.RankedTreeCherries
 
 /-- The number of three-leaf fringe subtrees of a ranked, unordered shape. -/
 def RankedTreeShape.pitchforks {n : ℕ} (t : RankedTreeShape n 1) : ℕ :=
-  Quotient.lift (fun h : LabeledRankedHistory n 1 => (threeBlocks h.lineages).card)
-    (by
-      rintro h h' ⟨σ, e⟩
-      rw [← e, threeBlocks_relabel, Finset.card_smul_finset]) t
+  shapeBlockCount 3 t
 
 /-- The pitchfork statistic computed on the ancestral partitions of a history. -/
 def RankedHistory.pitchforks {n : ℕ} (h : RankedHistory n) : ℕ :=
-  (threeBlocks (partitionsOf h)).card
+  historyBlockCount 3 h
 
 @[simp] theorem RankedHistory.pitchforks_rankedTreeShape {m : ℕ} (h : RankedHistory (m + 1)) :
-    h.rankedTreeShape.pitchforks = h.pitchforks := rfl
+    h.rankedTreeShape.pitchforks = h.pitchforks := shapeBlockCount_rankedTreeShape 3 h
 
-namespace RankedTreeCherries
+end MathlibExt.Biology.PopulationGenetics.Coalescent
+
+namespace Domains.Biology.PopulationGenetics.Coalescent.RankedTreeCherries
 
 /-- Matrix and marks of a history: the matrix distinguishes *all* ranks, so distinct
 shapes of the same pair of marks still contribute separately to the enumerator. -/
@@ -166,6 +149,4 @@ theorem cond_pitchforks_of_cherries (n k j : ℕ) (hk : 0 < mass n k) :
       ((randomJoining n) {h : RankedHistory n | h.cherries = k ∧ h.pitchforks = j}).toReal = _
     rw [randomJoining_jointMass, div_eq_mul_inv, mul_comm]
 
-end RankedTreeCherries
-
-end MathlibExt.Biology.PopulationGenetics.Coalescent
+end Domains.Biology.PopulationGenetics.Coalescent.RankedTreeCherries

@@ -27,47 +27,67 @@ coalescent model*, §2.1 and Proposition 2, [arXiv:1112.1295v3](https://arxiv.or
 
 @[expose] public section
 
-namespace MathlibExt.Biology.PopulationGenetics.Coalescent
-
+open MathlibExt.Biology.PopulationGenetics.Coalescent
 open Finset
+
+namespace Domains.Biology.PopulationGenetics.Coalescent.RankedTreeCherries
+
 open scoped Pointwise
 
-/-- The two-leaf blocks occurring at any rank, with persistent blocks included only once. -/
-def twoBlocks {n : ℕ} : List (Finset (Finset (Fin n))) → Finset (Finset (Fin n))
-  | [] => ∅
-  | S :: Ss => S.filter (fun B => B.card = 2) ∪ twoBlocks Ss
+/-- All distinct blocks with `k` leaves occurring at any rank, counted once across ranks. -/
+def blocksOfCard (k : ℕ) {n : ℕ} (L : List (Finset (Finset (Fin n)))) : Finset (Finset (Fin n)) :=
+  (L.toFinset.biUnion id).filter fun B => B.card = k
 
-private theorem twoBlocks_relabel {n : ℕ} (σ : Equiv.Perm (Fin n))
-    (Ss : List (Finset (Finset (Fin n)))) :
-    twoBlocks (Ss.map (σ • ·)) = σ • twoBlocks Ss := by
-  induction Ss with
-  | nil => simp [twoBlocks]
-  | cons S Ss ih =>
-    simp only [List.map_cons, twoBlocks, ih, Finset.smul_finset_union]
-    congr 1
-    ext B
-    simp only [Finset.mem_filter, Finset.mem_smul_finset]
-    constructor
-    · rintro ⟨⟨A, hA, rfl⟩, hc⟩
-      exact ⟨A, ⟨hA, (Finset.card_smul_finset σ A).symm.trans hc⟩, rfl⟩
-    · rintro ⟨A, ⟨hA, hc⟩, rfl⟩
-      exact ⟨⟨A, hA, rfl⟩, (Finset.card_smul_finset σ A).trans hc⟩
+/-- Relabeling the leaves permutes the selected blocks and preserves their cardinality. -/
+theorem blocksOfCard_relabel (k : ℕ) {n : ℕ} (σ : Equiv.Perm (Fin n))
+    (L : List (Finset (Finset (Fin n)))) :
+    blocksOfCard k (L.map (σ • ·)) = σ • blocksOfCard k L := by
+  ext B
+  simp only [blocksOfCard, Finset.mem_filter, Finset.mem_biUnion, List.mem_toFinset, List.mem_map,
+    id_eq, Finset.mem_smul_finset]
+  constructor
+  · rintro ⟨⟨_, ⟨S, hS, rfl⟩, hB⟩, hc⟩
+    obtain ⟨A, hA, rfl⟩ := Finset.mem_smul_finset.mp hB
+    exact ⟨A, ⟨⟨S, hS, hA⟩, (Finset.card_smul_finset σ A).symm.trans hc⟩, rfl⟩
+  · rintro ⟨A, ⟨⟨S, hS, hA⟩, hc⟩, rfl⟩
+    exact ⟨⟨σ • S, ⟨S, hS, rfl⟩, Finset.smul_mem_smul_finset_iff σ |>.mpr hA⟩,
+      (Finset.card_smul_finset σ A).trans hc⟩
+
+/-- The number of distinct `k`-leaf blocks of a ranked shape with one sampling event. -/
+def shapeBlockCount (k : ℕ) {n : ℕ} (t : RankedTreeShape n 1) : ℕ :=
+  Quotient.lift (fun h : LabeledRankedHistory n 1 => (blocksOfCard k h.lineages).card)
+    (by
+      rintro h h' ⟨σ, e⟩
+      rw [← e, blocksOfCard_relabel, Finset.card_smul_finset]) t
+
+/-- The number of distinct `k`-leaf blocks in the partitions of a labeled ranked history. -/
+def historyBlockCount (k : ℕ) {n : ℕ} (h : RankedHistory n) : ℕ :=
+  (blocksOfCard k (partitionsOf h)).card
+
+/-- Projecting a labeled history to its shape preserves the count of `k`-leaf blocks. -/
+theorem shapeBlockCount_rankedTreeShape (k : ℕ) {m : ℕ} (h : RankedHistory (m + 1)) :
+    shapeBlockCount k h.rankedTreeShape = historyBlockCount k h := rfl
+
+end Domains.Biology.PopulationGenetics.Coalescent.RankedTreeCherries
+
+namespace MathlibExt.Biology.PopulationGenetics.Coalescent
+
+open Domains.Biology.PopulationGenetics.Coalescent.RankedTreeCherries
 
 /-- The number of cherries of an unordered ranked shape with one sampling event. -/
 def RankedTreeShape.cherries {n : ℕ} (t : RankedTreeShape n 1) : ℕ :=
-  Quotient.lift (fun h : LabeledRankedHistory n 1 => (twoBlocks h.lineages).card)
-    (by
-      rintro h h' ⟨σ, e⟩
-      rw [← e, twoBlocks_relabel, Finset.card_smul_finset]) t
+  shapeBlockCount 2 t
 
 /-- The cherry count of a labeled history, computed without choosing a quotient representative. -/
 def RankedHistory.cherries {n : ℕ} (h : RankedHistory n) : ℕ :=
-  (twoBlocks (partitionsOf h)).card
+  historyBlockCount 2 h
 
 @[simp] theorem RankedHistory.cherries_rankedTreeShape {m : ℕ} (h : RankedHistory (m + 1)) :
-    h.rankedTreeShape.cherries = h.cherries := rfl
+    h.rankedTreeShape.cherries = h.cherries := shapeBlockCount_rankedTreeShape 2 h
 
-namespace RankedTreeCherries
+end MathlibExt.Biology.PopulationGenetics.Coalescent
+
+namespace Domains.Biology.PopulationGenetics.Coalescent.RankedTreeCherries
 
 /-- The mass of a cherry-count fiber, as a fraction of the equiprobable labeled histories.
 This is not the fraction of unlabeled shapes having that count. -/
@@ -175,6 +195,4 @@ theorem coincidence_eq_sum_sq (m : ℕ) :
     he, MeasureTheory.measure_biUnion_finset hd (fun _ _ => (Set.toFinite _).measurableSet)]
   simp only [MeasureTheory.Measure.prod_prod, pow_two, fiber, S]
 
-end RankedTreeCherries
-
-end MathlibExt.Biology.PopulationGenetics.Coalescent
+end Domains.Biology.PopulationGenetics.Coalescent.RankedTreeCherries

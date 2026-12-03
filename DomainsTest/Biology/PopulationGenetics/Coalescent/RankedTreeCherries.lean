@@ -10,7 +10,8 @@ module
 
 import Domains.Biology.PopulationGenetics.Coalescent.RankedTreeCherries
 
-open MathlibExt.Biology.PopulationGenetics.Coalescent RankedTreeCherries
+open MathlibExt.Biology.PopulationGenetics.Coalescent
+open Domains.Biology.PopulationGenetics.Coalescent.RankedTreeCherries
 
 -- This test module exports no declarations.
 set_option linter.privateModule false
@@ -52,3 +53,45 @@ example : ((PowerSeries.coeff 4 series).coeff 2 : ℝ) = 1 / 3 := by
   rw [coeff_series 4 2 (by decide), randomJoining_cherries,
     show mass 4 2 = 1 / 3 by decide +kernel]
   norm_num
+
+/-! ### Distinct blocks and relabeling -/
+
+open scoped Pointwise
+
+-- Independent reference: collect the two-leaf blocks one partition at a time,
+-- as opposed to filtering the union of all partitions.
+private def twoLeafReference {n : ℕ} : List (Finset (Finset (Fin n))) → Finset (Finset (Fin n))
+  | [] => ∅
+  | S :: Ss => S.filter (fun B => B.card = 2) ∪ twoLeafReference Ss
+
+private theorem twoLeafReference_eq {n : ℕ} (L : List (Finset (Finset (Fin n)))) :
+    blocksOfCard 2 L = twoLeafReference L := by
+  induction L with
+  | nil => simp [blocksOfCard, twoLeafReference]
+  | cons S Ss ih =>
+    rw [twoLeafReference, ← ih]
+    simp [blocksOfCard, Finset.filter_union]
+
+-- Compatibility holds for every labeled history, not just the enumerated small sizes.
+example {n : ℕ} (h : RankedHistory n) : h.cherries = (twoLeafReference (partitionsOf h)).card :=
+  congrArg Finset.card (twoLeafReference_eq (partitionsOf h))
+
+-- The former pitchfork reference selected the three-leaf blocks after taking the union.
+example {n : ℕ} (L : List (Finset (Finset (Fin n)))) :
+    blocksOfCard 3 L = (L.toFinset.biUnion id).filter (fun B => B.card = 3) := rfl
+
+-- After two cherries form, {0,1} persists while {2,3} merges with {4}.
+-- The three-leaf block {2,3,4} then persists while {5} and {6} merge.
+private def ranks : List (Finset (Finset (Fin 7))) :=
+  [{{0, 1}, {2, 3}, {4}, {5}, {6}}, {{0, 1}, {2, 3, 4}, {5}, {6}},
+   {{0, 1}, {2, 3, 4}, {5, 6}}]
+
+example : blocksOfCard 2 ranks = {{0, 1}, {2, 3}, {5, 6}} ∧
+    blocksOfCard 3 ranks = {{2, 3, 4}} := by decide +kernel
+
+-- Swap one leaf across two blocks; test the transported blocks, not just their counts.
+example : blocksOfCard 2 (ranks.map (Equiv.swap (0 : Fin 7) 4 • ·)) =
+    {{4, 1}, {2, 3}, {5, 6}} ∧
+    blocksOfCard 3 (ranks.map (Equiv.swap (0 : Fin 7) 4 • ·)) = {{2, 3, 0}} := by
+  rw [blocksOfCard_relabel, blocksOfCard_relabel]
+  decide +kernel
