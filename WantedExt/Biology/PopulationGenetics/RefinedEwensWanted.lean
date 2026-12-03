@@ -45,6 +45,9 @@ open Finset MeasureTheory ProbabilityTheory Filter Topology
 open Domains.Biology.PopulationGenetics.RefinedEwens
 open Domains.Biology.PopulationGenetics.MultiClassWrightFisher
 
+-- The limits form a probability law on the countable set of matrices (`refinedEwensProb_nonneg`,
+-- `sum_refinedEwensProb`), so the convergence of every point probability is the convergence in
+-- distribution of the matrix to that law (Scheffé's lemma), as Strahov states Theorem 1.1.
 /-- **The refined Ewens sampling formula for multiple mutation classes** (Strahov 2026,
 Theorem 1.1). Let `k ≥ 1`, `θ_1, …, θ_k > 0` and `θ = θ_1 + ⋯ + θ_k`. Consider a Wright–Fisher
 population of `2N` genes in which each gene of each generation mutates to a new allele of class
@@ -60,8 +63,7 @@ sample (`MultiPartition.ofLabels`). Then for every matrix `a`, the probability t
 `∑_l ∑_{j=1}^n j a l j = n`, and to `0` otherwise, where `(θ)_n = θ (θ + 1) ⋯ (θ + n - 1)`.
 These limits are the probabilities that an allelic composition with the law `refinedEwensProb θ`
 agrees with `a` at `1 ≤ j ≤ n` (`sum_refinedEwensProb_count_eq`,
-`sum_refinedEwensProb_count_eq_zero`), so this is the convergence in distribution of the matrix
-to that law (`refinedEwensProb_nonneg`, `sum_refinedEwensProb`). -/
+`sum_refinedEwensProb_count_eq_zero`). -/
 theorem_wanted refined_ewens_sampling_formula {k : ℕ} [NeZero k] (θ : Fin k → ℝ)
     (hθ : ∀ l, 0 < θ l) (n : ℕ) (ν : (N : ℕ) → Measure (Fin (2 * N) → Fin (2 * N) × Fin k))
     (hν : ∀ᶠ N in atTop, IsProbabilityMeasure (ν N) ∧
