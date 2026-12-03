@@ -11,7 +11,6 @@ The [revelation principle](revelation-principle/README.md) reduces the design pr
 - [Myerson–Satterthwaite theorem](myerson-satterthwaite.md)
 - [Bilateral trade](bilateral-trade/README.md)
 - [Screening with two types](screening-with-two-types/README.md)
-- [Bilateral trade impossibility (dominant-strategy form)](bilateral-trade-impossibility.md)
 - [Characterization of proper scoring rules](characterization-of-proper-scoring-rules.md)
 - [Scoring rules and properness for finite outcomes](remaining-clauses-of-scoring-rules-and-properness.md)
 - [Combinatorial Agency and Rational Cryptography](contracts-and-rational-cryptography/README.md)
@@ -25,8 +24,8 @@ The [revelation principle](revelation-principle/README.md) reduces the design pr
 - [Online Mechanism Design](online-mechanism-design/README.md)
 - [Prior-Free Digital Goods and Position Auctions](prior-free-and-position-auctions/README.md)
 - [Single-Parameter Auctions](single-parameter-auctions/README.md)
-- [Standard Proper Scoring Rules](standard-scoring-rules/README.md)
-- [Truthful Scheduling and Budget-Constrained Auctions](truthful-scheduling-and-budgets/README.md)
+- [Standard scoring rules](standard-scoring-rules/README.md)
+- [Truthful scheduling and budgets](truthful-scheduling-and-budgets/README.md)
 
 ## Related topics
 
@@ -40,3 +39,11 @@ The [revelation principle](revelation-principle/README.md) reduces the design pr
 
 - [Menu-size complexity of revenue approximation](menu-size-complexity-of-revenue-approximation.md)
 - [Optimal prophet-secretary ratio](optimal-prophet-secretary-ratio.md)
+
+- [Computing Clarke payments with two outcomes](computing-clarke-payments-with-two-outcomes/README.md)
+
+- [Proper scoring rules](proper-scoring-rules/README.md)
+
+- [Proper scoring rules: quadratic, logarithmic and linear rules](proper-scoring-rules-quadratic-logarithmic-and-l/README.md)
+
+- [The taxation principle](the-taxation-principle/README.md)

@@ -332,14 +332,7 @@ private lemma aux_D_tendsto (x : ℝ) (hx : 0 < x) :
 /-- **Summability of the Basel series.** The series of real numbers
 $\sum_{j \ge 0} \frac{1}{(j+1)^2}$ is summable. -/
 theorem summable_one_div_add_nat_succ_sq : Summable (fun j : ℕ => 1 / ((j : ℝ) + 1) ^ 2) := by
-  have h := (summable_nat_add_iff (f := fun n : ℕ => 1 / ((n : ℝ)) ^ 2) 1).mpr
-    hasSum_zeta_two.summable
-  have hcongr : (fun n : ℕ => 1 / (((n + 1 : ℕ)) : ℝ) ^ 2)
-      = (fun j : ℕ => 1 / ((j : ℝ) + 1) ^ 2) := by
-    funext n
-    push_cast
-    ring
-  rwa [hcongr] at h
+  simpa using (summable_pow_div_add (1 : ℝ) 2 1 one_lt_two).of_norm
 
 /-- `harmonic` as an explicit sum. -/
 private lemma aux_harmonic_eq_sum (N : ℕ) :

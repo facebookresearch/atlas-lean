@@ -13,6 +13,7 @@ module
 
 public import Mathlib.CategoryTheory.Monoidal.CoherenceLemmas
 public import Mathlib.CategoryTheory.Monoidal.Functor
+public import MathlibExt.CategoryTheory.Functor.BifunctorPowers
 
 /-!
 # Finite tensor powers and coherent ordered pairings
@@ -39,9 +40,8 @@ variable {C : Type u} [Category.{v} C] [MonoidalCategory C]
 
 Recursively set power zero to the tensor unit and the successor power to the preceding power
 tensored with `X`. -/
-noncomputable def tensorPowObj (X : C) : ℕ → C
-  | 0 => 𝟙_ C
-  | n + 1 => tensorPowObj X n ⊗ X
+noncomputable abbrev tensorPowObj (X : C) (n : ℕ) : C :=
+  (Functor.BinaryPower.powerFunctor (MonoidalCategory.tensor C) (𝟙_ C) n).obj X
 
 /-- Tensor power zero is the tensor unit.
 
@@ -62,10 +62,9 @@ theorem tensorPowObj_succ (X : C) (n : ℕ) :
 
 Define the power map recursively by the identity at zero and tensoring the preceding power map
 with `f` at a successor. -/
-noncomputable def tensorPowMap {X Y : C} (f : X ⟶ Y) : ∀ (n : ℕ),
-    tensorPowObj X n ⟶ tensorPowObj Y n
-  | 0 => 𝟙 _
-  | n + 1 => tensorPowMap f n ⊗ₘ f
+noncomputable abbrev tensorPowMap {X Y : C} (f : X ⟶ Y) (n : ℕ) :
+    tensorPowObj X n ⟶ tensorPowObj Y n :=
+  (Functor.BinaryPower.powerFunctor (MonoidalCategory.tensor C) (𝟙_ C) n).map f
 
 /-- Power zero map is the unit identity.
 
@@ -89,34 +88,20 @@ The power of an identity morphism is the identity of that power object. -/
 @[simp]
 theorem tensorPowMap_id (X : C) (n : ℕ) :
     tensorPowMap (𝟙 X) n = 𝟙 _ := by
-  induction n with
-  | zero => rfl
-  | succ n ih =>
-    change tensorPowMap (𝟙 X) n ⊗ₘ 𝟙 X = 𝟙 _
-    rw [ih]
-    exact id_tensorHom_id _ _
+  exact (Functor.BinaryPower.powerFunctor (MonoidalCategory.tensor C) (𝟙_ C) n).map_id X
 
 /-- Finite tensor powers preserve composition.
 
 The power of `f ≫ g` is the power of `f` followed by the power of `g`. -/
 theorem tensorPowMap_comp {X Y Z : C} (f : X ⟶ Y) (g : Y ⟶ Z) (n : ℕ) :
     tensorPowMap (f ≫ g) n = tensorPowMap f n ≫ tensorPowMap g n := by
-  induction n with
-  | zero => simp
-  | succ n ih =>
-    change tensorPowMap (f ≫ g) n ⊗ₘ (f ≫ g) =
-      (tensorPowMap f n ⊗ₘ f) ≫ (tensorPowMap g n ⊗ₘ g)
-    rw [ih]
-    exact (tensorHom_comp_tensorHom _ _ _ _).symm
+  exact (Functor.BinaryPower.powerFunctor (MonoidalCategory.tensor C) (𝟙_ C) n).map_comp f g
 
 /-- Finite tensor power functor.
 
 The recursively defined power objects and maps form an endofunctor for each natural power. -/
-noncomputable def tensorPowFunctor (n : ℕ) : C ⥤ C where
-  obj X := tensorPowObj X n
-  map f := tensorPowMap f n
-  map_id X := tensorPowMap_id X n
-  map_comp f g := tensorPowMap_comp f g n
+noncomputable abbrev tensorPowFunctor (n : ℕ) : C ⥤ C :=
+  Functor.BinaryPower.powerFunctor (MonoidalCategory.tensor C) (𝟙_ C) n
 
 /-- Object formula of the tensor power functor.
 
@@ -655,10 +640,10 @@ theorem laxTensorPowerPairing_assoc (G : C ⥤ D) [G.LaxMonoidal]
           (TensorPower.tensorPowAddIso X q r).hom))).mp
     simp only [Category.assoc]
     have hAssoc := TensorPower.tensorPowAddIso_hom_assoc X p q r
-    simp only [eqToIso.hom, id_tensorHom, tensorHom_id] at ⊢
+    simp only [id_tensorHom] at ⊢
     slice_lhs 3 5 =>
       rw [hAssoc]
-    simp [id_tensorHom, tensorHom_id]
+    simp
   unfold laxTensorPowerPairing
   simp only [tensorHom_id, comp_whiskerRight, id_tensorHom,
     MonoidalCategory.whiskerLeft_comp, Category.assoc,
