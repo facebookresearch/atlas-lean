@@ -11,7 +11,6 @@ module
 public import CSLibExt.Logics.FirstOrder.NaturalDeduction
 public import Mathlib.ModelTheory.Graph
 import CSLibExt.Logics.FirstOrder.Consistency
-import Mathlib.Tactic.FinCases
 
 /-!
 # Zermelo–Fraenkel set theory
@@ -127,19 +126,6 @@ private theorem realize_closeParameters {k : ℕ} (φ : Language.graph.Formula (
     Formula.realize_relabel_sumInr]
   rfl
 
-private theorem realize_formula_empty {α : Type*} (φ : Language.graph.Formula α) (v : α → M) :
-    φ.Realize v ↔ BoundedFormula.Realize φ v ![] :=
-  (Formula.boundedFormula_realize_eq_realize φ v ![]).symm
-
-private theorem comp_vec_one {A B : Type*} (f : A → B) (a : A) : f ∘ ![a] = ![f a] := by
-  funext i
-  fin_cases i
-  rfl
-
-private theorem comp_vec_two {A B : Type*} (f : A → B) (a b : A) : f ∘ ![a, b] = ![f a, f b] := by
-  funext i
-  fin_cases i <;> rfl
-
 private theorem realize_placeVariables {k l n : ℕ} (φ : Language.graph.Formula (Fin k ⊕ Fin l))
     (slots : Fin l → Fin n) (w : Fin k → M) (xs : Fin n → M) :
     (placeVariables φ slots).Realize w xs ↔ φ.Realize (Sum.elim w (xs ∘ slots)) := by
@@ -177,13 +163,15 @@ theorem model_zfTheory_iff : M ⊨ ZFTheory ↔
     Subtype.forall, and_assoc]
   simp only [separation, replacement, realize_closeParameters]
   simp only [extensionality, pairing, union, powerSet, infinity, foundation,
-    Sentence.Realize, realize_formula_empty, BoundedFormula.realize_all,
-    BoundedFormula.realize_ex, BoundedFormula.realize_iff, BoundedFormula.realize_imp,
-    BoundedFormula.realize_not, BoundedFormula.realize_inf, BoundedFormula.realize_sup,
-    BoundedFormula.realize_rel₂, BoundedFormula.realize_bdEqual, Term.realize_var, Sum.elim_inr,
-    Matrix.Fin.snoc_vecEmpty, Matrix.Fin.snoc_vecCons, Matrix.cons_val_zero, Matrix.cons_val_one,
-    Matrix.cons_val_two, Matrix.cons_val_three, Matrix.head_cons, Matrix.tail_cons,
-    realize_placeVariables, comp_vec_one, comp_vec_two, and_imp]
+    Sentence.Realize, ← Formula.boundedFormula_realize_eq_realize _ _ ![],
+    BoundedFormula.realize_all, BoundedFormula.realize_ex, BoundedFormula.realize_iff,
+    BoundedFormula.realize_imp, BoundedFormula.realize_not, BoundedFormula.realize_inf,
+    BoundedFormula.realize_sup, BoundedFormula.realize_rel₂, BoundedFormula.realize_bdEqual,
+    Term.realize_var, Sum.elim_inr, Matrix.Fin.snoc_vecEmpty, Matrix.Fin.snoc_vecCons,
+    Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_two, Matrix.cons_val_three,
+    Matrix.head_cons, Matrix.tail_cons, realize_placeVariables, and_imp]
+  simp only [Matrix.vecCons, Fin.comp_cons, Subsingleton.elim (_ ∘ (![] : Fin 0 → _)) (![])]
+  rfl
 
 /-- **Extensionality is provable from ZF.** The axiom that equal members imply equal sets
  is derivable from `ZFTheory` in the first-order natural-deduction calculus. -/
