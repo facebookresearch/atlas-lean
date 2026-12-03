@@ -7,10 +7,6 @@ $\mathrm{DR} = k_D\max(S - S_{fc}, 0)$. The right side is continuous in time and
 unique; all losses vanish at $S = 0$, so a solution with $S(0) \ge 0$ stays nonnegative. Multiplying by a fixed positive area gives
 volume budgets. The model does not force $S \le S_{fc}$. Crop-yield response is outside this result.
 
-## Depends on
-
-## Proof depends on
-
 ## Sources
 
 - R. G. Allen, L. S. Pereira, D. Raes and M. Smith, *Crop Evapotranspiration*, FAO Irrigation and Drainage Paper 56, 1998, Chapter 8, the soil water stress coefficient (Equations 80–81) and the root-zone water balance (Equations 85 and 88), <https://www.fao.org/3/x0490e/x0490e0e.htm>.
