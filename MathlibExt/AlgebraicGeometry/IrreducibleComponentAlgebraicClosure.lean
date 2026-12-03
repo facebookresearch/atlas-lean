@@ -49,15 +49,6 @@ universe u
 
 namespace AlgebraicGeometry
 
--- A generalization of the generic point of an irreducible component lies in that component.
-private theorem mem_of_specializes_genericPoint' {X : Type*} [TopologicalSpace X]
-    {T : Set X} (hT : T ∈ irreducibleComponents X) {ξ y : X} (hξ : IsGenericPoint ξ T)
-    (hyx : y ⤳ ξ) : y ∈ T := by
-  have hsub : T ⊆ closure {y} := by
-    rw [← hξ.def]
-    exact hyx.closure_subset
-  exact hT.2 isIrreducible_singleton.closure hsub (subset_closure rfl)
-
 /-- **Irreducible component through a point from the algebraic closure.** Let `X` be a scheme over
 a field `k`, with structure morphism `f`, let `e` be a point of `X`, let `K` be an algebraically
 closed algebraic extension of `k` and `p : X_K ⟶ X` the projection from the base change. Assume
@@ -71,14 +62,14 @@ theorem existsUnique_mem_irreducibleComponents_of_isAlgClosed_pullback {k K : Ty
       W ∈ irreducibleComponents _ ∧
         ∃ x ∈ W, pullback.fst f (Spec.map (CommRingCat.ofHom (algebraMap k K))) x = e) :
     (∃! Z : Set X, Z ∈ irreducibleComponents X ∧ e ∈ Z) ∧
-      ∀ (Z : Set X) (hZ : Z ∈ irreducibleComponents X) (_ : e ∈ Z)
-        (W : Set ↥(pullback f (Spec.map (CommRingCat.ofHom (algebraMap k K))))),
-        W ∈ irreducibleComponents _ →
-        (∃ x ∈ W, pullback.fst f (Spec.map (CommRingCat.ofHom (algebraMap k K))) x = e) →
-        pullback.fst f (Spec.map (CommRingCat.ofHom (algebraMap k K))) ⁻¹' Z = W ∧
-          GeometricallyIrreducible
-            ((Scheme.IdealSheafData.vanishingIdeal
-              ⟨Z, isClosed_of_mem_irreducibleComponents Z hZ⟩).subschemeι ≫ f) := by
+      ∀ (Z : Set X) (hZ : Z ∈ irreducibleComponents X), e ∈ Z →
+        (∀ W : Set ↥(pullback f (Spec.map (CommRingCat.ofHom (algebraMap k K)))),
+          W ∈ irreducibleComponents _ →
+          (∃ x ∈ W, pullback.fst f (Spec.map (CommRingCat.ofHom (algebraMap k K))) x = e) →
+          pullback.fst f (Spec.map (CommRingCat.ofHom (algebraMap k K))) ⁻¹' Z = W) ∧
+        GeometricallyIrreducible
+          ((Scheme.IdealSheafData.vanishingIdeal
+            ⟨Z, isClosed_of_mem_irreducibleComponents Z hZ⟩).subschemeι ≫ f) := by
   set gK := Spec.map (CommRingCat.ofHom (algebraMap k K)) with hgK
   obtain ⟨W₀, ⟨hW₀, x₀, hx₀W, hx₀⟩, huniq⟩ := h
   have : Flat gK := by
@@ -106,9 +97,7 @@ theorem existsUnique_mem_irreducibleComponents_of_isAlgClosed_pullback {k K : Ty
   obtain ⟨Z₀, hZ₀, heZ₀⟩ := exists_mem_irreducibleComponents_subset_of_isIrreducible {e}
     isIrreducible_singleton
   refine ⟨⟨Z₀, ⟨hZ₀, heZ₀ rfl⟩, fun Z ⟨hZ, heZ⟩ => (himage Z hZ heZ).symm.trans
-    (himage Z₀ hZ₀ (heZ₀ rfl))⟩, fun Z hZ heZ W hW hWe => ?_⟩
-  have hWW : W = W₀ := huniq W ⟨hW, hWe⟩
-  rw [hWW]
+    (himage Z₀ hZ₀ (heZ₀ rfl))⟩, fun Z hZ heZ => ?_⟩
   set I := Scheme.IdealSheafData.vanishingIdeal ⟨Z, isClosed_of_mem_irreducibleComponents Z hZ⟩
   set ι := I.subschemeι
   have hι : Set.range ι = Z := I.range_subschemeι
@@ -155,7 +144,7 @@ theorem existsUnique_mem_irreducibleComponents_of_isAlgClosed_pullback {k K : Ty
     refine hsub.antisymm ?_
     rw [← himage Z hZ heZ]
     exact Set.subset_preimage_image _ _
-  refine ⟨hpre, ?_⟩
+  refine ⟨fun W hW hWe => hpre.trans (huniq W ⟨hW, hWe⟩).symm, ?_⟩
   -- `Z_K` is irreducible, hence geometrically irreducible over `K`, and so `Z` is over `k`
   have : IrreducibleSpace ↥(pullback (ι ≫ f) gK) := by
     have h1 : IsIrreducible (Set.range φ) := by
