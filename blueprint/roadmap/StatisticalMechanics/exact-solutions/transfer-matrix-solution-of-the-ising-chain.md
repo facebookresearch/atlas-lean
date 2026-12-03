@@ -26,18 +26,14 @@ $$
 
 4. At $h = 0$, with $t = \tanh(\beta J)$, the spin correlations are $\langle \sigma_i \sigma_{i+r} \rangle_N = (t^r + t^{N-r}) / (1 + t^N)$ for $0 \le r \le N$, which tends to $t^r$ as $N \to \infty$; for $J \neq 0$ the correlation length is $-1/\ln|t|$, finite at every $\beta > 0$.
 
-## Depends on
-
-- [Ising Hamiltonian on a finite graph](../spin-models/ising-model-on-a-finite-graph/the-finite-volume-ising-gibbs-measure/hamiltonian.md): for $N \ge 3$ and $J \neq 0$, $H_N = J\,H$ with $H$ that unit-coupling Hamiltonian on the cycle graph of length $N$ in field $h/J$; for $J = 1$ the two coincide
-- [Ising partition function](../spin-models/ising-model-on-a-finite-graph/the-finite-volume-ising-gibbs-measure/ising-z.md): for $N \ge 3$ and $J \neq 0$, $Z_N(\beta, J, h)$ is that partition function on the cycle graph of length $N$ with $\beta$ replaced by $\beta J$ and the field by $h/J$, since $\beta H_N = (\beta J)\,H$ with $H$ the unit-coupling Hamiltonian in field $h/J$
-
-## Proof depends on
-
-None.
-
 ## Expansion
 
 Part 1: $e^{-\beta H_N(\sigma)} = \prod_i T_{\sigma_i \sigma_{i+1}}$, and summing over $\sigma$ gives the trace. The trace of $T$ is $2 e^{\beta J}\cosh(\beta h)$ and its determinant $e^{2\beta J} - e^{-2\beta J}$, which give $\lambda_\pm$; $\lambda_+ - |\lambda_-| \ge 2\min(e^{\beta J}\cosh\beta h, \sqrt{\cdot}) > 0$. Part 2: $\ln Z_N = N \ln\lambda_+ + \ln(1 + (\lambda_-/\lambda_+)^N)$, and $\lambda_+$ is analytic since the square root has a positive argument. Part 3 differentiates $\ln\lambda_+$. Part 4: at $h = 0$ the eigenvectors of $T$ are $(1, \pm 1)/\sqrt2$, which $\operatorname{diag}(1, -1)$ exchanges, so $\operatorname{tr}(\sigma^z T^r \sigma^z T^{N-r}) = \lambda_+^{N-r}\lambda_-^r + \lambda_+^r\lambda_-^{N-r}$ with $\lambda_+ = 2\cosh\beta J$ and $\lambda_- = 2\sinh\beta J$. The trace formula for the correlation holds at every finite $N$ (Peskin, Eqs. (32)–(33)), and with the zero-field eigenvalues and eigenvectors of his Eqs. (24)–(25) and the action of $\sigma^z$ in his Eq. (34) it gives the finite-$N$ expression; Peskin's Eqs. (35)–(38) are its limit $N \to \infty$. The finite-volume step is a lemma on traces of $2 \times 2$ matrices, and the limit a lemma on $\ln(1 + x^N)$ with $|x| < 1$. Contrast [the Curie–Weiss magnet](../spin-models/curie-weiss-mean-field-magnet.md), which orders at low temperature. At $h = 0$ and $N \ge 3$, part 1 also follows from the [high-temperature expansion](kramers-wannier-duality/ising-z-high-temp-expansion.md) of the graph's statistical mechanics: the cycle graph has exactly two even edge sets, the empty set and the whole cycle, giving $Z_N = 2^N\cosh^N(\beta J)(1 + \tanh^N(\beta J))$; the field $h \neq 0$, the limit and the magnetization need the transfer matrix.
+
+Statement prerequisites:
+
+- [Ising Hamiltonian on a finite graph](../spin-models/ising-model-on-a-finite-graph/the-finite-volume-ising-gibbs-measure/hamiltonian.md): for $N \ge 3$ and $J \neq 0$, $H_N = J\,H$ with $H$ that unit-coupling Hamiltonian on the cycle graph of length $N$ in field $h/J$; for $J = 1$ the two coincide
+- [Ising partition function](../spin-models/ising-model-on-a-finite-graph/the-finite-volume-ising-gibbs-measure/ising-z.md): for $N \ge 3$ and $J \neq 0$, $Z_N(\beta, J, h)$ is that partition function on the cycle graph of length $N$ with $\beta$ replaced by $\beta J$ and the field by $h/J$, since $\beta H_N = (\beta J)\,H$ with $H$ the unit-coupling Hamiltonian in field $h/J$
 
 ## Sources
 
