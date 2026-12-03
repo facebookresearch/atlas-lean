@@ -99,16 +99,6 @@ end MassActionGraph
 
 end MassActionGraphs
 
-section ToricSteadyStateIdeal
-
-namespace MassActionGraph
-
-variable {V Sp : Type*} (G : MassActionGraph V Sp)
-
-end MassActionGraph
-
-end ToricSteadyStateIdeal
-
 section CayleyMatrix
 
 namespace MassActionGraph
