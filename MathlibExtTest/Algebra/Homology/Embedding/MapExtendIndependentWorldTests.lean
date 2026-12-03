@@ -105,6 +105,7 @@ example :
             extendedTriple.f degree ≫
           (K.extendXIso embedding (i := 0) (i' := degree) rfl).hom = φ.f 0 := by
       rw [hf]
+      dsimp only [chart]
       simp only [Category.assoc, Iso.inv_hom_id_assoc, Iso.inv_hom_id,
         Category.comp_id]
     exact hterm.trans (ChainComplex.single₀_map_f_zero triple)
