@@ -998,4 +998,53 @@ theorem symmetrizer_mul_mul_eq_iff (α β : hyperoctahedral n) :
       _ = symmetrizer n * MonoidAlgebra.of ℂ _ (d₁ * α * d₂) * symmetrizer n := by
           simp only [map_mul, mul_assoc]
 
+
+/-! ### The statement -/
+
+/-- **Distinct inversion and transposition actions on a circular genome.** For `n ≥ 1` regions,
+with `Hₙ` the signed permutations, `𝒟ₙ` the rotations and flips, the action of `α ∈ Hₙ` its double
+coset `𝒟ₙ α 𝒟ₙ` (`Action n`, Mathlib's `DoubleCoset.Quotient`) and `z = (2n)⁻¹ ∑_{d ∈ 𝒟ₙ} d` in
+`ℂ[Hₙ]` (`symmetrizer n`):
+
+* `z α z = z β z` if and only if `α` and `β` have the same action;
+* if `z α z = z β z`, then the cut set of `β` is the image of that of `α` under a rotation
+  `i ↦ i + c` or a flip `i ↦ c - i` of the junctions; so the number of cuts is a function of the
+  action, `Action.cutCount`, which sends the action of `α` to `|cuts α|`;
+* the action of `α` applies `2` cuts exactly when `α` is a signed inversion, and `3` cuts exactly
+  when `α` is a signed transposition;
+* the number of actions applying exactly `2` cuts is `n / 2`, and the number applying exactly `3`
+  cuts is `n ^ 2 / 3 - n / 2`, where `/` is the division of natural numbers rounding down, so
+  these are `⌊n/2⌋` and `⌊n²/3⌋ - ⌊n/2⌋`; the subtraction does not truncate, as
+  `n / 2 ≤ n ^ 2 / 3`.
+
+J. Stevenson, V. Terauds and J. Sumner, "Rearrangement Events on Circular Genomes", *Bull. Math.
+Biol.* 85 (2023), 107: Section 2.2 and Section 4, Propositions 4.5, 4.8 and 4.11. -/
+theorem distinct_inversion_transposition_actions :
+    (∀ α β : hyperoctahedral n,
+      symmetrizer n * MonoidAlgebra.of ℂ _ α * symmetrizer n =
+          symmetrizer n * MonoidAlgebra.of ℂ _ β * symmetrizer n ↔
+        DoubleCoset.mk (dihedral n) (dihedral n) α = DoubleCoset.mk (dihedral n) (dihedral n) β) ∧
+    (∀ α β : hyperoctahedral n,
+      symmetrizer n * MonoidAlgebra.of ℂ _ α * symmetrizer n =
+          symmetrizer n * MonoidAlgebra.of ℂ _ β * symmetrizer n →
+        ∃ c : ZMod n, cuts β.1 = (cuts α.1).image (· + c) ∨ cuts β.1 = (cuts α.1).image (c - ·)) ∧
+    (∀ α : hyperoctahedral n,
+      Action.cutCount (DoubleCoset.mk (dihedral n) (dihedral n) α) = (cuts α.1).card) ∧
+    (∀ α : hyperoctahedral n,
+      Action.cutCount (DoubleCoset.mk (dihedral n) (dihedral n) α) = 2 ↔
+        IsSignedInversion α) ∧
+    (∀ α : hyperoctahedral n,
+      Action.cutCount (DoubleCoset.mk (dihedral n) (dihedral n) α) = 3 ↔
+        IsSignedTransposition α) ∧
+    Nat.card {a : Action n // a.cutCount = 2} = n / 2 ∧
+    n / 2 ≤ n ^ 2 / 3 ∧
+    Nat.card {a : Action n // a.cutCount = 3} = n ^ 2 / 3 - n / 2 := by
+  have hk := number_of_kCut_rearrangements (n := n)
+  refine ⟨symmetrizer_mul_mul_eq_iff, fun α β h => ?_, cutCount_actionOf, fun α => hk.2.2.2.2.1 α,
+    fun α => hk.2.2.2.2.2.1 α, card_cutCount_eq_two, ?_, card_cutCount_eq_three⟩
+  · obtain ⟨d₁, hd₁, d₂, hd₂, rfl⟩ := actionOf_eq_actionOf_iff.1 ((symmetrizer_mul_mul_eq_iff α β).1 h)
+    exact cuts_mul_mul hd₁ hd₂
+  · rw [← card_parts_add n]
+    omega
+
 end Domains.Biology.ComputationalBiology.CircularRearrangementActions
