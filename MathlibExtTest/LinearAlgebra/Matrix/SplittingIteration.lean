@@ -62,6 +62,15 @@ example : (sor A diag_ne_zero 2 (by norm_num)).step b x = ![9, -16] := by
   fin_cases i <;> norm_num [s, sor, lowerWithDiagonal, sub_apply, mulVec, dotProduct,
     Fin.sum_univ_two, A, b, x, of_apply, Matrix.vecHead, Matrix.vecTail]
 
+-- At negative real weight the one-entry complex system has M = -i and N = -2i.
+-- Using the absolute value of the weight instead gives M = i and N = 0.
+example :
+    let B : Matrix (Fin 1) (Fin 1) ℂ := Matrix.of fun _ _ ↦ Complex.I
+    let s := sor B (fun _ ↦ Complex.I_ne_zero) (-1) (by norm_num)
+    s.left 0 0 = -Complex.I ∧ s.right 0 0 = -Complex.I - Complex.I := by
+  constructor <;> norm_num [sor, lowerWithDiagonal, sub_apply, of_apply] <;>
+    simp [div_eq_mul_inv]
+
 -- The zero complex matrix admits a splitting with both sides equal to the identity. Every
 -- starting vector is fixed for zero right-hand side, but none is fixed for a nonzero one.
 private noncomputable def singular : (0 : Matrix (Fin 1) (Fin 1) ℂ).Splitting :=
@@ -69,7 +78,10 @@ private noncomputable def singular : (0 : Matrix (Fin 1) (Fin 1) ℂ).Splitting 
 
 example (z : Fin 1 → ℂ) :
     IsFixedPt (singular.step 0) z ∧ ¬IsFixedPt (singular.step ![Complex.I]) z := by
-  simp [isFixedPt_iff, funext_iff, Complex.I_ne_zero.symm]
+  constructor
+  · apply (singular.isFixedPt_iff_residual_eq_zero 0 z).mpr
+    simp
+  · simp [isFixedPt_iff, funext_iff, Complex.I_ne_zero.symm]
 
 /-- Regression for the complex limit theorem: with `N = 0`, an arbitrary starting point is
 irrelevant after the first step, and the limit is the nonreal right-hand side. -/
