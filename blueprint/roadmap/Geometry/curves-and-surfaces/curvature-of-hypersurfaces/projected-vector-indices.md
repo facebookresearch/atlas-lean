@@ -13,6 +13,7 @@ The [normal-offset test for squared distance](parallel-sheets.md) concerns a dif
 
 ## Depends on
 
+- [Orienting a smooth surface in three-space](../orientation-of-an-embedded-surface.md)
 - [The shape operator and the derivative of the unit normal](normal-derivative.md)
 - [Principal curvatures, their product and the normal map’s area factor](quadratic-contact.md)
 - [Local signs and opposite regular directions of the normal map](signed-normal-fibres.md)

@@ -12,6 +12,7 @@ A unit vector specifies a **directed** normal, not just a tangent plane. Let $M$
 
 ## Depends on
 
+- [Orienting a smooth surface in three-space](../orientation-of-an-embedded-surface.md)
 - [The shape operator and the derivative of the unit normal](normal-derivative.md)
 - [Principal curvatures, their product and the normal map’s area factor](quadratic-contact.md)
 - [Degree as the multiplier of integration on top forms](../../differential-topology/mapping-degree-by-integration/top-degree-pullback-and-integration.md)

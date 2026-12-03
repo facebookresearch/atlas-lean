@@ -11,6 +11,7 @@ There are three measurements one can make from the Gauss map $N$ of a smooth clo
 
 ## Depends on
 
+- [Orienting a smooth surface in three-space](../orientation-of-an-embedded-surface.md)
 - [The shape operator and the derivative of the unit normal](normal-derivative.md)
 - [Principal curvatures, their product and the normal map’s area factor](quadratic-contact.md)
 - [Sheet signs and regular fibres](signed-normal-fibres.md)
