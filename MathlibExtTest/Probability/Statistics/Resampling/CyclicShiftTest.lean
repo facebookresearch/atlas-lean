@@ -16,9 +16,16 @@ import Mathlib.Tactic.NormNum
 
 /-! # Checks on synthetic numeric matrices -/
 
-open Finset MathlibExt.Statistics.CyclicShift
+open Finset MathlibExt.Probability.Statistics.CyclicShift
 
-namespace MathlibExtTest.Statistics.CyclicShift
+namespace MathlibExtTest.Probability.Statistics.CyclicShift
+
+-- A uniform offset vector gives independent uniform cyclic offsets to the rows.
+example (n m : ℕ) [NeZero m] :
+    ProbabilityTheory.uniformOn (Set.univ : Set (Fin n → Fin m)) =
+      MeasureTheory.Measure.pi
+        (fun _ : Fin n => ProbabilityTheory.uniformOn (Set.univ : Set (Fin m))) := by
+  simpa using (ProbabilityTheory.uniformOn_pi (f := fun _ : Fin n => (Set.univ : Set (Fin m))))
 
 private def aligned : Fin 2 → Fin 2 → ℝ := fun _ => ![2, 0]
 private def stagger : Fin 2 → Fin 2 := ![0, 1]
@@ -157,4 +164,4 @@ example (X : Fin 0 → Fin 3 → ℝ) (T : (Fin 0 → Fin 3 → ℝ) → ℝ) : 
   · simp
   · rw [hz k, shift_zero]
 
-end MathlibExtTest.Statistics.CyclicShift
+end MathlibExtTest.Probability.Statistics.CyclicShift

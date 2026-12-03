@@ -27,7 +27,7 @@ aberrations*, Biometrika 102 (2015), §§2.1–2.4. https://doi.org/10.1093/biom
 
 @[expose] public section
 
-namespace MathlibExt.Statistics.CyclicShift
+namespace MathlibExt.Probability.Statistics.CyclicShift
 
 open Finset MeasureTheory ProbabilityTheory
 
@@ -154,13 +154,6 @@ private theorem uniformOn_real (α : Type*) [MeasurableSpace α] [MeasurableSing
     uniformOn_apply_finset, hst, ENNReal.toReal_div]
   simp [t]
 
-omit [NeZero m] in
-/-- Independent uniform row offsets are jointly uniform over the product of cyclic groups. -/
-theorem uniform_offsets_eq_product :
-    uniformOn (Set.univ : Set (Fin n → Fin m)) =
-      Measure.pi (fun _ : Fin n => uniformOn (Set.univ : Set (Fin m))) := by
-  simpa using (uniformOn_pi (f := fun _ : Fin n => (Set.univ : Set (Fin m))))
-
 /-- Pushing the uniform law on offsets through the shift gives uniform mass to distinct
 matrices, not mass `1 / m^n` to each distinct matrix in the presence of collisions. -/
 theorem map_shift_uniformOn (X : Fin n → Fin m → ℝ) :
@@ -205,10 +198,10 @@ The action is explicit so that it does not override pointwise instances on funct
 This identifies the statistic; it does not assume an invariant data law. -/
 theorem exactTail_eq_permutationPValue (T : (Fin n → Fin m → ℝ) → ℝ) (X : Fin n → Fin m → ℝ) :
     letI := rowAction (n := n) (m := m)
-    exactTail T X = MathlibExt.Probability.Statistics.MultipleTesting.permutationPValue
+    exactTail T X = MultipleTesting.permutationPValue
       (Multiplicative (Fin n → Fin m)) T X := by
   rw [exactTail_eq_offset_fraction,
-    MathlibExt.Probability.Statistics.MultipleTesting.permutationPValue]
+    MultipleTesting.permutationPValue]
   congr 2
   · apply Finset.card_equiv Multiplicative.ofAdd
     intro k
@@ -223,4 +216,4 @@ theorem exactTail_eq_measure (T : (Fin n → Fin m → ℝ) → ℝ) (X : Fin n 
   rw [exactTail_eq_offset_fraction, ← Finset.coe_univ, uniformOn_real]
   simp only [Set.mem_ofPred_eq, Finset.card_univ]
 
-end MathlibExt.Statistics.CyclicShift
+end MathlibExt.Probability.Statistics.CyclicShift
