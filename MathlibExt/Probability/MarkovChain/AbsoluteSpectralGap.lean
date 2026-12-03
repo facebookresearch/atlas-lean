@@ -389,7 +389,8 @@ theorem contractionFactor_spec [DecidableEq S] [Nontrivial S] (π : S → ℝ) (
     obtain ⟨f, rfl⟩ := e.surjective u
     obtain ⟨g, rfl⟩ := e.surjective v
     rw [hQ, hQ, inner_weightedCoordinates, inner_weightedCoordinates]
-    -- Detailed balance identifies both pairings with the symmetric Dirichlet form of P.
+    -- By detailed balance, each pairing is the negative of the corresponding Dirichlet form;
+    -- symmetry of the form gives equality.
     have h := congrArg (fun x : ℝ => -x) (DirichletForm.form_comm π P g f)
     simpa [DirichletForm.form_eq_neg_sum_mul_mulVec hrev, weightedPairing, mul_comm, mul_left_comm,
       mul_assoc] using h
