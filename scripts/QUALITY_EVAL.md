@@ -86,8 +86,11 @@ For a relocated bundle, use the same frozen adapter and `--upstream /new/path/to
 Recorded trace and evidence paths are rebased without changing stored verdicts.
 
 `scripts/llm_metrics.py tau-ceti prepare|judge|report` runs the same evaluation from the self-contained successor
-script, with the same options and outputs. Its adapter hash differs, so finish a run with the script that prepared it;
-run a frozen copy with `python3 -I <run>/runner/<label>.py tau-ceti report ...` (`-I` keeps `runner/` off the import path).
+script, with the same options and outputs. Its adapter hash differs, so a run prepared with one script is judged and
+reported with that script; to switch scripts, prepare a new run directory (a new label is not enough). Frozen copies of
+`llm_metrics.py` take the subcommand and run with `python3 -I` (which keeps `runner/` off the import path): before the
+first judgment, `python3 -I <run>/runner/preparer.py tau-ceti judge ...`; afterwards also
+`python3 -I <run>/runner/<label>.py tau-ceti report ...`.
 
 Defaults: ten minutes and two API-equivalent dollars per attempt, with one retry.
 A failed or invalid judgment stops new admissions and exits nonzero. There is no model fallback.
