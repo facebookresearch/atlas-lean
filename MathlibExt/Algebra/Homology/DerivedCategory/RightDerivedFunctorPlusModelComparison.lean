@@ -82,7 +82,10 @@ theorem rightDerivedFunctorPlusModelIso_hom_fac :
   rw [Category.assoc]
   have he : e.hom = DerivedCategory.Plus.Q.map R.w := rfl
   rw [← he, ← F.rightDerivedFunctorPlus.map_comp, e.inv_hom_id,
-    F.rightDerivedFunctorPlus.map_id, Category.comp_id]
+    F.rightDerivedFunctorPlus.map_id]
+  dsimp only [CochainComplex.Plus.localizerMorphism, Functor.comp_obj]
+  exact Category.comp_id (F.rightDerivedFunctorPlusUnit.app
+    ((InjectiveObject.ι C).mapCochainComplexPlus.obj R.X₁))
 
 /-- Applying the functor to the actual augmentation gives the canonical map from termwise
 application to right derivation. -/

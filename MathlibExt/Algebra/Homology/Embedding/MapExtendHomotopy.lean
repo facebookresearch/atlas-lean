@@ -55,14 +55,19 @@ private def mapHomotopyCategoryExtendIsoAux :
 def mapHomotopyCategoryExtendIso :
     F.mapHomotopyCategory c ⋙ e.extendHomotopyFunctor D ≅
       e.extendHomotopyFunctor C ⋙ F.mapHomotopyCategory c' :=
-  Quotient.natIsoLift _ (mapHomotopyCategoryExtendIsoAux F e)
+  Quotient.natIsoLift _
+    (Functor.isoWhiskerRight (F.mapHomologicalComplexExtendIso e)
+      (HomotopyCategory.quotient D c'))
 
 /-- On the class of a complex the comparison is the class of the existing cochain comparison. -/
 theorem mapHomotopyCategoryExtendIso_hom_app (K : HomologicalComplex C c) :
     (F.mapHomotopyCategoryExtendIso e).hom.app
         ((HomotopyCategory.quotient C c).obj K) =
       (HomotopyCategory.quotient D c').map
-        ((F.mapHomologicalComplexExtendIso e).hom.app K) := rfl
+        ((F.mapHomologicalComplexExtendIso e).hom.app K) := by
+  simp only [mapHomotopyCategoryExtendIso, Quotient.natIsoLift,
+    HomotopyCategory.quotient, Quotient.natTransLift_app,
+    Functor.isoWhiskerRight_hom, whiskerRight_app]
 
 end CategoryTheory.Functor
 
