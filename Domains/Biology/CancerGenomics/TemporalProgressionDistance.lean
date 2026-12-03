@@ -212,10 +212,7 @@ noncomputable def transitionMatrix : Matrix ι ι ℝ :=
   symmetricNormalization C.anisotropicKernel
 
 /-- **Stationary vector.** `ψ₀ = E^{1/2} / ‖E^{1/2}‖₂`, with coordinates
-`ψ₀(x) = √(E(x)) / √(∑_y E(y))` (`stationaryVector_apply`). The source takes `ψ₀` to be the
-eigenvector of `P` for the eigenvalue `1`; this is that eigenvector in explicit unit form
-(`stationaryVector_dotProduct_self`, `transitionMatrix_mulVec_stationaryVector`), unique up to sign
-(`isSimpleDominantUnitEigenvector`, `deflation_eq_deflatedTransitionMatrix`).
+`ψ₀(x) = √(E(x)) / √(∑_y E(y))` (`stationaryVector_apply`).
 
 Source: X. Sun, J. Zhang, Q. Nie, PLoS Comput. Biol. 17(3) (2021), e1008379, Methods, text after
 Eq. (7); PMCID PMC7968745. -/
@@ -230,8 +227,7 @@ noncomputable def deflatedTransitionMatrix : Matrix ι ι ℝ :=
   deflation C.transitionMatrix C.stationaryVector
 
 /-- **Accumulated transitions.** `Q = ∑_{t ≥ 1} P̃^t`, a sum of matrices in the entrywise
-topology. The series converges (`hasSum_accumulatedTransitions`) and
-`Q = (I - P̃)⁻¹ - I` (`accumulatedTransitions_eq`).
+topology. As with every `tsum` in Lean, `Q = 0` by convention when the series is not summable.
 
 Source: X. Sun, J. Zhang, Q. Nie, PLoS Comput. Biol. 17(3) (2021), e1008379, Methods, Eq. (7);
 PMCID PMC7968745. -/
@@ -383,51 +379,55 @@ theorem isSimpleDominantUnitEigenvector [Nonempty ι] :
 
 /-! ### The deflated transition matrix -/
 
-/-- **`P̃` does not depend on the choice of `ψ₀`.** For every unit eigenvector `φ` of `P` for the
-eigenvalue `1` (necessarily `φ = ± ψ₀`), `P - φ φᵀ = P̃`. -/
+/-- **`P̃` does not depend on the choice of `ψ₀`.** For a nonempty cohort (`N ≥ 1`) and every unit
+eigenvector `φ` of `P` for the eigenvalue `1` (necessarily `φ = ± ψ₀`), `P - φ φᵀ = P̃`. -/
 theorem deflation_eq_deflatedTransitionMatrix [Nonempty ι] {φ : ι → ℝ} (hφ : φ ⬝ᵥ φ = 1)
     (hPφ : C.transitionMatrix *ᵥ φ = φ) :
     deflation C.transitionMatrix φ = C.deflatedTransitionMatrix :=
   C.isSimpleDominantUnitEigenvector.deflation_eq_of_mulVec_eq_self hφ hPφ
 
-/-- **Every eigenvalue of `P̃ = P - ψ₀ ψ₀ᵀ` lies in `(-1, 1)`.** -/
+/-- **Every eigenvalue of `P̃ = P - ψ₀ ψ₀ᵀ` lies in `(-1, 1)`** (for a nonempty cohort,
+`N ≥ 1`). -/
 theorem abs_lt_one_of_mulVec_deflatedTransitionMatrix [Nonempty ι] {μ : ℝ} {v : ι → ℝ}
     (hv : C.deflatedTransitionMatrix *ᵥ v = μ • v) (hv0 : v ≠ 0) : |μ| < 1 :=
   C.isSimpleDominantUnitEigenvector.abs_lt_one_of_mulVec_deflation
     C.isHermitian_transitionMatrix hv hv0
 
-/-- The spectrum of `P̃` lies in `(-1, 1)`. -/
+/-- For a nonempty cohort (`N ≥ 1`), the spectrum of `P̃` lies in `(-1, 1)`. -/
 theorem spectrum_deflatedTransitionMatrix_subset [Nonempty ι] :
     spectrum ℝ C.deflatedTransitionMatrix ⊆ Set.Ioo (-1) 1 :=
   C.isSimpleDominantUnitEigenvector.spectrum_deflation_subset C.isHermitian_transitionMatrix
 
-/-- **The spectral radius of `P̃` is `< 1`**: every complex eigenvalue of `P̃` has modulus
-`< 1`. -/
+/-- **The spectral radius of `P̃` is `< 1`** (for a nonempty cohort, `N ≥ 1`): every complex
+eigenvalue of `P̃` has modulus `< 1`. -/
 theorem spectralRadius_deflatedTransitionMatrix_lt_one [Nonempty ι] :
     spectralRadius ℂ (C.deflatedTransitionMatrix.map ((↑) : ℝ → ℂ)) < 1 :=
   C.isSimpleDominantUnitEigenvector.spectralRadius_map_ofReal_deflation_lt_one
     C.isHermitian_transitionMatrix
 
-/-- **`I - P̃` is invertible.** -/
+/-- **`I - P̃` is invertible** (for a nonempty cohort, `N ≥ 1`). -/
 theorem isUnit_det_one_sub_deflatedTransitionMatrix [Nonempty ι] :
     IsUnit (1 - C.deflatedTransitionMatrix).det :=
   C.isSimpleDominantUnitEigenvector.isUnit_one_sub_deflation C.isHermitian_transitionMatrix
 
 /-! ### Accumulated transitions -/
 
-/-- **The series `∑_{t ≥ 1} P̃^t` converges**, entrywise, to `Q`. -/
+/-- **The series `∑_{t ≥ 1} P̃^t` converges**, entrywise, to `Q` (for a nonempty cohort,
+`N ≥ 1`). -/
 theorem hasSum_accumulatedTransitions [Nonempty ι] :
     HasSum (fun t : ℕ => C.deflatedTransitionMatrix ^ (t + 1)) C.accumulatedTransitions :=
   (C.isSimpleDominantUnitEigenvector.hasSum_pow_succ_deflation
     C.isHermitian_transitionMatrix).summable.hasSum
 
-/-- **Closed form of the accumulated transitions.** `Q = ∑_{t ≥ 1} P̃^t = (I - P̃)⁻¹ - I`. -/
+/-- **Closed form of the accumulated transitions.** For a nonempty cohort (`N ≥ 1`),
+`Q = ∑_{t ≥ 1} P̃^t = (I - P̃)⁻¹ - I`. -/
 theorem accumulatedTransitions_eq [Nonempty ι] :
     C.accumulatedTransitions = (1 - C.deflatedTransitionMatrix)⁻¹ - 1 :=
   C.isSimpleDominantUnitEigenvector.tsum_pow_succ_deflation C.isHermitian_transitionMatrix
 
-/-- **`Q = (I - P̃)^† - I`.** For every generalized inverse `X` of `I - P̃`, that is
-`(I - P̃) X (I - P̃) = I - P̃` (the Moore–Penrose inverse `(I - P̃)^†` is one), `Q = X - I`. -/
+/-- **`Q = (I - P̃)^† - I`.** For a nonempty cohort (`N ≥ 1`) and every generalized inverse `X`
+of `I - P̃`, that is `(I - P̃) X (I - P̃) = I - P̃` (the Moore–Penrose inverse `(I - P̃)^†` is
+one), `Q = X - I`. -/
 theorem accumulatedTransitions_eq_of_mul_mul_eq [Nonempty ι] {X : Matrix ι ι ℝ}
     (hX : (1 - C.deflatedTransitionMatrix) * X * (1 - C.deflatedTransitionMatrix) =
       1 - C.deflatedTransitionMatrix) :
