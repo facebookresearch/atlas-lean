@@ -108,7 +108,8 @@ noncomputable def adaptiveField (r ε : ℝ) (π : ℝ → ℝ) : ℝ → ℝ :=
 
 /-- **Infection-risk function of the vaccination game.** `IsRiskFunction π pstar` holds when `π` is
 non-increasing on `[0, 1]`, `π 0 = 1`, `π p = 0` for every `p ∈ [pstar, 1]`, and `pstar ≤ 1`;
-`pstar` is the herd-immunity threshold `p*`. Smoothness of `π` is not part of the definition.
+`pstar` stands for the herd-immunity threshold `p*`, and the definition does not ask that `π > 0`
+on `[0, pstar)`. Smoothness of `π` is not part of the definition.
 
 Source: N. A. Balabanova and M. H. Duong, *Adaptive dynamics for individual payoff game-theoretic
 models of vaccination*, arXiv:2411.09519v3 (2024), Section 3, assumptions 3–5 on `π`, with
@@ -1442,9 +1443,8 @@ end IsRiskFunction
 smooth with `IsRiskFunction π p*`: non-increasing on `[0, 1]`, `π 0 = 1`, `π = 0` on `[p*, 1]` and
 `p* ≤ 1`. Write `E = payoff r π` and `f = adaptiveField r ε π`, so that
 `f(P) = π(P) - r - ε π'(P) (1 - P)` (`adaptiveField_eq`). An equilibrium is a zero of `f` in
-`[0, 1]`; it is stable
-when `f'(P) < 0` and unstable when `f'(P) > 0`. Unless stated otherwise, `0 < r < 1` and
-`0 ≤ ε ≤ 1`.
+`[0, 1]`; it is stable when `f'(P) < 0` and unstable when `f'(P) > 0`. Unless stated otherwise,
+`0 < r < 1` and `0 ≤ ε ≤ 1`.
 
 1. `f` has a zero in `(0, p*)`, and every equilibrium lies in `(0, p*)`.
 2. Let `π` be convex on `[0, 1]`.
@@ -1489,16 +1489,16 @@ when `f'(P) < 0` and unstable when `f'(P) > 0`. Unless stated otherwise, `0 < r 
 
 Source: N. A. Balabanova and M. H. Duong, *Adaptive dynamics for individual payoff game-theoretic
 models of vaccination*, arXiv:2411.09519v3 (2024): eqs. (2.3) and (2.6) for `E` and `f`;
-Theorem 3.1 for items 1 and 2, where the upper bound on `P₀` also involves
+Theorem 3.1 and Remark 3.3 for items 1 and 2, where the upper bound on `P₀` also involves
 `(π')⁻¹((1 - r) / ε)`; the paragraph after Lemma 3.4, for an equilibrium being Nash when
 deviating from it is a loss; Lemma 3.4 for item 3; Observation 4.1, Lemma 4.2, Observation 4.3
 and Lemma 4.4 for item 4; Remark 3.2 for the limits and the absence of bounds independent of `r`
-and `ε`, where the limit as `r → 1` is given as `0`, and Section 4.1 for the equilibria at `r = 1`,
-which solve `π(P) - 1 = ε π'(P) (1 - P)`. Not stated in the cited source: the exponential decay
-estimate (Lyapunov's indirect method), the comparison `E(P₀, P₀) < E(0, P₀)`, the condition
-`π > 0` on `[0, p*)`, the points with `π'(P) = 0` in the diagram in `ε`, and the conditions
-`f'(Pc) ≠ 0`, `f''(Pc) ≠ 0` and `π'(Pc) ≠ 0` for persistence and saddle-node bifurcation, which
-are standard. -/
+and `ε`, where the limit as `r → 1` is given as `0`, and with `π > 0` on `[0, p*)` in place of the
+source's `0 < π < 1` on `[0, 1]`; Section 4.1 for the equilibria at `r = 1`, which solve
+`π(P) - 1 = ε π'(P) (1 - P)`. Not stated in the cited source: the exponential decay estimate
+(Lyapunov's indirect method), the comparison `E(P₀, P₀) < E(0, P₀)`, the points with `π'(P) = 0`
+in the diagram in `ε`, and the conditions `f'(Pc) ≠ 0`, `f''(Pc) ≠ 0` and `π'(Pc) ≠ 0` for
+persistence and saddle-node bifurcation (standard). -/
 theorem equilibria_and_saddleNode_bifurcations (hπ : IsRiskFunction π pstar)
     (hs : ContDiff ℝ ∞ π) :
     -- 1. At least one equilibrium, and every equilibrium in `[0, 1]` lies in `(0, p*)`.
