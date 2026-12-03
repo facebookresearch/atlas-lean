@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/Combinatorics/Enumerative/AlternatingGammaBinomialConvolution.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "1136a5adad49db841c2c1886f848f923e5931fc5c15e79cbfd11033218a9ad6f", "rationale": "Promote the alternating gamma-binomial convolution of Theorem 5 using the mixed half-angle integral and the full-angle parity formula."}
+  ]
+}
