@@ -9,6 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import MathlibExt.Probability.Statistics.TruncatedGaussianCopula
+public import MathlibExt.Probability.Statistics.KendallTau
 public import MathlibExt.Probability.Statistics.GraphicalLasso
 
 /-!
@@ -36,7 +37,7 @@ This definition does not presume that the observed tau is in the image of the br
 def IsPairFit {n : ℕ} (x y : Fin n → ℝ) (r : ℝ) : Prop :=
   2 ≤ n ∧ r ∈ Icc (-1 : ℝ) 1 ∧ ∃ a b : ℝ,
     thresholdEstimate x = some a ∧ thresholdEstimate y = some b ∧
-    let t := uStatistic tauKernel (fun i => (x i, y i))
+    let t := uStatistic kendallTauKernel (fun i => (x i, y i))
     ∀ s ∈ Icc (-1 : ℝ) 1, (bridge a b r - t) ^ 2 ≤ (bridge a b s - t) ^ 2
 
 /-- All off-diagonal entries are pairwise bridge fits, with a unit diagonal. Symmetry is

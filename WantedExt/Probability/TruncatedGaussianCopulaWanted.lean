@@ -10,6 +10,7 @@ module
 
 public import Batteries.Util.ProofWanted
 public import MathlibExt.Probability.Statistics.TruncatedGaussianCopula
+public import MathlibExt.Probability.Statistics.KendallTau
 public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Inverse
 
 /-!
@@ -21,7 +22,7 @@ G. Yoon, R. J. Carroll and I. Gaynanova, *Sparse semiparametric canonical correl
 for data of mixed types*, Biometrika 107 (2020), §2.2, Theorem 1, and §3.1, Theorems 4–5,
 doi:10.1093/biomet/asaa007. The latter specifies `-1 < r < 1` for strict increase. The observed law
 and its population tau-a are defined independently of the Gaussian CDF expression. Together
-with `mean_sampleTau`, the population statement gives the expectation of the sample statistic
+with `integral_sampleKendallTau`, the population statement gives the expected sample statistic
 for every sample size at least two. Strict increase is on the correlation domain, so inversion
 is on the image, not a map from every empirical tau to an exact solution.
 -/
@@ -37,7 +38,7 @@ truncated Gaussian copula is the difference of the two four-dimensional Gaussian
 public theorem_wanted populationTau_eq_bridge {p : ℕ} (P : Measure (Fin p → ℝ))
     [IsProbabilityMeasure P] {f S} (h : IsCopulaLaw P f S) {j k : Fin p} (hjk : j ≠ k)
     {c d : ℝ} (hc : 0 < c) (hd : 0 < d) :
-    populationTau (observedLaw P j k c d) = bridge (f j c) (f k d) (S j k)
+    kendallTau (observedLaw P j k c d) = bridge (f j c) (f k d) (S j k)
 
 /-- Theorem 1, monotonicity: for fixed finite cutoffs the bridge is strictly increasing in
 latent correlation. In particular the inverse is single-valued on its image. -/
