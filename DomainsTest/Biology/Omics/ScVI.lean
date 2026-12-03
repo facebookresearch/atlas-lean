@@ -27,8 +27,8 @@ private theorem gamma_two : Real.Gamma 2 = 1 := by
 def quarter : I := ⟨1 / 4, by norm_num, by norm_num⟩
 
 -- With inflation `1/4`, size `θ = 1`, frequency `ρ = 1` and scaling factor `ℓ = 1` (so `μ = 1`
--- and `θ / (θ + μ) = 1/2`), an observed zero has probability `1/4 + 3/4 · 1/2 = 5/8`. Dropping
--- the scaling factor or the inflation would give a different value.
+-- and `θ / (θ + μ) = 1/2`), an observed zero has probability `1/4 + 3/4 · 1/2 = 5/8`; without the
+-- inflation it would be `1/2`. The scaling factor is exercised at `ℓ = 2` and `ℓ = 4` below.
 example : (geneLatentLaw quarter 1 1 1).real (observe ⁻¹' {0}) = 5 / 8 := by
   rw [geneLatentLaw_real_observe_zero _ one_pos one_pos zero_le_one]
   norm_num [quarter]
