@@ -30,8 +30,8 @@ one extra tip attached to its root by a new edge, and `𝒫(T*)` is defined in t
 * `admissiblePartitions V τ`: the admissible partitions of a set `V` of addresses with tips `τ`.
 * `plantedNodes T`, `plantedTips T`: the nodes and the tips of `T*`.
 * `IsCaterpillar T`: every internal node of `T` has a tip as one of its children.
-* `postorderCounts T`: the postorder computation of `|𝒫(T)|` and `|𝒫(T*)|`, with its number of
-  arithmetic operations.
+* `postorderCounts T`: a postorder recursion giving two numbers at each node and its number of
+  arithmetic operations (three products and two sums at each internal node).
 
 ## Main result
 
@@ -84,7 +84,11 @@ addressed by their paths from the root (`nodeAddrs T`), lists of steps (`false` 
 `p ++ [true]`; `addrGraph` joins every address to these two children. For a finite set `V` of
 addresses (the nodes) and a set `τ` of addresses (the tips), this is the finite set of partitions
 of `V` in which every part contains exactly one element of `τ` and induces a connected subgraph of
-`addrGraph`. -/
+`addrGraph`.
+
+Source: M. D. Hall and C. Colijn (2019), section "New Approaches", which defines the admissible
+partitions of the node set of a phylogeny with one sampled tip per host: each part holds the tip of
+one host and induces a connected subgraph. -/
 noncomputable def admissiblePartitions (V τ : Finset (List Bool)) : Finset (Finpartition V) := by
   classical
   exact {P | ∀ s ∈ P.parts, #(s ∩ τ) = 1 ∧ (addrGraph.induce (s : Set (List Bool))).Connected}
@@ -222,7 +226,7 @@ private theorem ofLabeling_mem (hτ : τ ⊆ V) {f : List Bool → List Bool} (h
     rw [hset]
     exact hf.conn _ (hf.mem v hv)
 
-/-- Admissible partitions correspond to tip labelings. -/
+-- Admissible partitions correspond to tip labelings.
 private noncomputable def labelingEquiv (hτ : τ ⊆ V) :
     {P // P ∈ admissiblePartitions V τ} ≃ {f // IsLabeling V τ f} where
   toFun P := ⟨labelOf P.1 τ, isLabeling_labelOf hτ P.2⟩
@@ -292,7 +296,7 @@ end Labeling
 
 /-! ### Connected sets of addresses -/
 
-/-- An edge of `addrGraph` leaves the subtree at `v` only through `v` and its parent. -/
+-- An edge of `addrGraph` leaves the subtree at `v` only through `v` and its parent.
 private theorem crossing {a c v : List Bool} (h : addrGraph.Adj a c) (ha : v <+: a)
     (hc : ¬ v <+: c) : a = v ∧ c = v.dropLast := by
   rcases addrGraph_adj.1 h with ⟨x, rfl⟩ | ⟨x, rfl⟩
@@ -419,18 +423,18 @@ section Transport
 variable {φ : List Bool → List Bool} {ρ : List Bool} {V τ : Finset (List Bool)}
 
 open Classical in
-/-- Push a labeling forward along an injective map of addresses. -/
+-- Push a labeling forward along an injective map of addresses.
 private noncomputable def push (φ : List Bool → List Bool) (V : Finset (List Bool))
     (f : List Bool → List Bool) : List Bool → List Bool :=
   fun p => if p ∈ V.image φ then φ (f (Function.invFun φ p)) else p
 
 open Classical in
-/-- Pull a labeling back along an injective map of addresses. -/
+-- Pull a labeling back along an injective map of addresses.
 private noncomputable def pull (φ : List Bool → List Bool) (V : Finset (List Bool))
     (g : List Bool → List Bool) : List Bool → List Bool :=
   fun v => if v ∈ V then Function.invFun φ (g (φ v)) else v
 
-/-- The hypotheses under which `φ` moves rooted local labelings. -/
+-- The hypotheses under which `φ` moves rooted local labelings.
 private structure Movable (φ : List Bool → List Bool) (ρ : List Bool) (V τ : Finset (List Bool)) :
     Prop where
   inj : Function.Injective φ
@@ -544,7 +548,7 @@ end Transport
 
 /-! ### Branches -/
 
-/-- `A` is a branch hanging from the address `ρ` in direction `a`, with tips `τA`. -/
+-- `A` is a branch hanging from the address `ρ` in direction `a`, with tips `τA`.
 private structure Branch (ρ : List Bool) (a : Bool) (A τA : Finset (List Bool)) : Prop where
   root : ρ ++ [a] ∈ A
   ext : ∀ v ∈ A, ρ ++ [a] <+: v
@@ -580,7 +584,7 @@ private theorem incomp (hA : Branch ρ a A τA) (hB : Branch ρ b B τB) (hab : 
     (List.prefix_of_prefix_length_le h1 h2 (by simp)).eq_of_length (by simp)
   exact hab (by simpa using this)
 
-/-- Labels on a branch descend into it or come from its parent. -/
+-- Labels on a branch descend into it or come from its parent.
 private theorem label_cases (hB : Branch ρ b B τB) {f : List Bool → List Bool}
     (hup : ∀ v ∈ B, v <+: f v ∨ f v = f v.dropLast) (hdesc : ∀ v ∈ B, v <+: f v → f v ∈ τB) :
     ∀ v ∈ B, f v ∈ τB ∨ f v = f ρ := by
@@ -604,7 +608,7 @@ private theorem label_cases (hB : Branch ρ b B τB) {f : List Bool → List Boo
 end Branch
 
 open Classical in
-/-- The labeling of a branch with its parent as an extra tip: labels equal to `c` become `σ`. -/
+-- The labeling of a branch with its parent as an extra tip: labels equal to `c` become `σ`.
 private noncomputable def starPart (σ : List Bool) (B : Finset (List Bool)) (c : List Bool)
     (f : List Bool → List Bool) : List Bool → List Bool :=
   fun v => if v ∈ B then (if f v = c then σ else f v) else if v = σ then σ else v
@@ -729,7 +733,7 @@ private noncomputable def restrictTo (A : Finset (List Bool)) (f : List Bool →
     List Bool → List Bool := fun v => if v ∈ A then f v else v
 
 open Classical in
-/-- Glue a labeling of `A` and a star labeling of `B` at `ρ`, whose label comes from `A`. -/
+-- Glue a labeling of `A` and a star labeling of `B` at `ρ`, whose label comes from `A`.
 private noncomputable def glueFork (ρ : List Bool) (a : Bool) (A B : Finset (List Bool))
     (g h : List Bool → List Bool) : List Bool → List Bool :=
   fun v => if v ∈ A then g v else if v ∈ B then (if h v = ρ then g (ρ ++ [a]) else h v)
@@ -925,7 +929,7 @@ private theorem ne_append_singleton {ρ : List Bool} {c : Bool} : ρ ≠ ρ ++ [
   have := congrArg List.length h
   simp at this
 
-/-- Labels in the planted tree with root `ρ ++ [c]`. -/
+-- Labels in the planted tree with root `ρ ++ [c]`.
 private theorem planted_cases (hA : Branch (ρ ++ [c]) a A τA) (hB : Branch (ρ ++ [c]) b B τB)
     (hab : a ≠ b) {f : List Bool → List Bool}
     (hf : IsLocalLabeling ρ (insert ρ (insert (ρ ++ [c]) (A ∪ B))) (insert ρ (τA ∪ τB)) f) :
@@ -1018,7 +1022,7 @@ private theorem planted_iff (hA : Branch (ρ ++ [c]) a A τA) (hB : Branch (ρ +
       · exact hρB (hB.sub h)
 
 open Classical in
-/-- Glue two star labelings at the root of a planted tree that joins the extra tip's part. -/
+-- Glue two star labelings at the root of a planted tree that joins the extra tip's part.
 private noncomputable def gluePlanted (ρ ρ' : List Bool) (A B : Finset (List Bool))
     (g h : List Bool → List Bool) : List Bool → List Bool :=
   fun v => if v ∈ A then (if g v = ρ' then ρ else g v)
@@ -1548,12 +1552,17 @@ def IsCaterpillar : BinaryTree Unit → Prop
   | .nil => True
   | .node _ l r => (l = .nil ∧ IsCaterpillar r) ∨ (r = .nil ∧ IsCaterpillar l)
 
-/-- **The postorder count of transmission trees.** For a rooted binary tree `T`
-(`BinaryTree Unit`, whose tips are its `nil` leaves), `postorderCounts T` is computed in one
-postorder traversal: a tip gives `(1, 1, 0)`, and a node whose left and right subtrees give
-`(a, a', k)` and `(b, b', m)` gives `(p, p + a' * b', k + m + 5)` with `p = a * b' + b * a'`. The
-last component counts the arithmetic operations performed, three products and two sums at each
-internal node. -/
+/-- **A postorder recursion with an operation count.** For a rooted binary tree `T`
+(`BinaryTree Unit`, whose tips are its `nil` leaves), `postorderCounts T` is a triple of natural
+numbers computed in one postorder traversal: a tip gives `(1, 1, 0)`, and a node whose left and
+right subtrees give `(a, a', k)` and `(b, b', m)` gives `(p, p + a' * b', k + m + 5)`, where
+`p = a * b' + b * a'`. The third component counts arithmetic operations, each product and each sum
+of two natural numbers counting as one: a tip costs none, and an internal node adds the five it
+performs, the products `a * b'`, `b * a'` and `a' * b'` and two sums, to the costs of its subtrees.
+
+Source: M. D. Hall and C. Colijn (2019), section "Enumeration of Possible Transmission Trees" and
+Figure 4, for computing the two numbers at each node from those at its children in a postorder
+traversal; the operation count is not in the source. -/
 def postorderCounts : BinaryTree Unit → ℕ × ℕ × ℕ
   | .nil => (1, 1, 0)
   | .node _ l r =>
@@ -1620,8 +1629,10 @@ in the same way. Then:
 * (Hall and Colijn 2019, Propositions 1 and 2) if `T` has at least two tips, so that `T` is a root
   with left subtree `l` and right subtree `r`, then `|𝒫(T)| = |𝒫(l)| |𝒫(r*)| + |𝒫(r)| |𝒫(l*)|` and
   `|𝒫(T*)| = |𝒫(T)| + |𝒫(l*)| |𝒫(r*)|`;
-* the postorder traversal `postorderCounts` returns `|𝒫(T)|` and `|𝒫(T*)|`, using exactly
-  `5 (n - 1)` arithmetic operations on a tree with `n` tips;
+* the postorder traversal `postorderCounts` returns `|𝒫(T)|` and `|𝒫(T*)|` together with its
+  operation count, in which each product and each sum counts as one arithmetic operation (three
+  products and two sums at each internal node, none at a tip); on a tree with `n` tips, which has
+  `n - 1` internal nodes, the count is exactly `5 (n - 1)`;
 * (Hall and Colijn 2019, Proposition 3) if `T` is a caterpillar (`IsCaterpillar`: every internal
   node has a tip as a child) with `n ≥ 1` tips, then `|𝒫(T)| = F_{2n-1}` and `|𝒫(T*)| = F_{2n}`,
   where `F` is `Nat.fib` (`F₁ = F₂ = 1`); in particular a caterpillar with `10` tips has `4181`
@@ -1629,7 +1640,13 @@ in the same way. Then:
 
 Under complete sampling, one sample per host and a complete bottleneck at transmission, an
 admissible partition is read as a transmission tree compatible with `T`, the part of a host being
-the set of lineages present in that host. -/
+the set of lineages present in that host.
+
+Source: M. D. Hall and C. Colijn (2019), section "Enumeration of Possible Transmission Trees": the
+single-tip counts, Propositions 1 and 2, the computation of both counts by a postorder traversal
+(without an operation count), Proposition 3 and `|𝒫(ℓ₁₀)| = 4181`; the reading of admissible
+partitions as transmission trees follows M. Hall, M. Woolhouse and A. Rambaut (2015), as Hall and
+Colijn do. -/
 theorem card_admissiblePartitions_formulas :
     #(admissiblePartitions (nodeAddrs (.nil : BinaryTree Unit))
         (leafAddrs (.nil : BinaryTree Unit))) = 1 ∧

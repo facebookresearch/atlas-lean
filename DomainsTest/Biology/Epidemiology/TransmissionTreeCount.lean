@@ -27,27 +27,27 @@ namespace DomainsTest.Biology.Epidemiology.TransmissionTrees
 open Finset MathlibExt.Biology.PopulationGenetics.CoalescentHistories
 open Domains.Biology.Epidemiology.TransmissionTrees
 
-/-- The tree with two tips. -/
-abbrev cherry : BinaryTree Unit := .node () .nil .nil
+-- The tree with two tips.
+abbrev ttCherry : BinaryTree Unit := .node () .nil .nil
 
-/-- The tree with three tips. -/
-abbrev threeTips : BinaryTree Unit := .node () cherry .nil
+-- The tree with three tips.
+abbrev ttThreeTips : BinaryTree Unit := .node () ttCherry .nil
 
-/-- The balanced tree with four tips. -/
-abbrev balancedFour : BinaryTree Unit := .node () cherry cherry
+-- The balanced tree with four tips.
+abbrev ttBalancedFour : BinaryTree Unit := .node () ttCherry ttCherry
 
-/-- The caterpillar with `n + 1` tips, each internal node having a tip as its right child. -/
-def comb : ℕ → BinaryTree Unit
+-- The caterpillar with `n + 1` tips, each internal node having a tip as its right child.
+def ttComb : ℕ → BinaryTree Unit
   | 0 => .nil
-  | n + 1 => .node () (comb n) .nil
+  | n + 1 => .node () (ttComb n) .nil
 
-theorem isCaterpillar_comb : ∀ n, IsCaterpillar (comb n)
+theorem isCaterpillar_ttComb : ∀ n, IsCaterpillar (ttComb n)
   | 0 => trivial
-  | n + 1 => Or.inr ⟨rfl, isCaterpillar_comb n⟩
+  | n + 1 => Or.inr ⟨rfl, isCaterpillar_ttComb n⟩
 
-theorem numLeaves_comb : ∀ n, (comb n).numLeaves = n + 1
+theorem numLeaves_ttComb : ∀ n, (ttComb n).numLeaves = n + 1
   | 0 => rfl
-  | n + 1 => by simp [comb, numLeaves_comb n]
+  | n + 1 => by simp [ttComb, numLeaves_ttComb n]
 
 /-! ### Nodes and tips -/
 
@@ -59,29 +59,29 @@ example : ¬ addrGraph.Adj [] [false, true] := by simp [addrGraph_adj]
 
 example : ¬ addrGraph.Adj [false] [true] := by simp [addrGraph_adj]
 
-example : nodeAddrs cherry = {[], [false], [true]} := by decide
+example : nodeAddrs ttCherry = {[], [false], [true]} := by decide
 
-example : leafAddrs cherry = {[false], [true]} := by decide
+example : leafAddrs ttCherry = {[false], [true]} := by decide
 
 example : plantedNodes .nil = {[], [false]} := by decide
 
 example : plantedTips .nil = {[], [false]} := by decide
 
-example : plantedNodes cherry = {[], [false], [false, false], [false, true]} := by decide
+example : plantedNodes ttCherry = {[], [false], [false, false], [false, true]} := by decide
 
-example : plantedTips cherry = {[], [false, false], [false, true]} := by decide
+example : plantedTips ttCherry = {[], [false, false], [false, true]} := by decide
 
-example : leafAddrs threeTips = {[false, false], [false, true], [true]} := by decide
+example : leafAddrs ttThreeTips = {[false, false], [false, true], [true]} := by decide
 
 /-! ### Admissible and non-admissible partitions -/
 
-private theorem connected_singleton (v : List Bool) :
+private theorem ttConnected_singleton (v : List Bool) :
     (addrGraph.induce ({v} : Set (List Bool))).Connected := by
   have : Nonempty ({v} : Set (List Bool)) := ⟨⟨v, rfl⟩⟩
   exact ⟨fun x y => by rw [Subsingleton.elim x y]⟩
 
-/-- The partition `{{root, left tip}, {right tip}}` of the two-tip tree. -/
-def cherryPartition : Finpartition (nodeAddrs cherry) where
+-- The partition `{{root, left tip}, {right tip}}` of the two-tip tree.
+def ttCherryPartition : Finpartition (nodeAddrs ttCherry) where
   parts := {{[], [false]}, {[true]}}
   supIndep := by
     rw [Finset.supIndep_pair (by decide)]
@@ -90,36 +90,36 @@ def cherryPartition : Finpartition (nodeAddrs cherry) where
   bot_notMem := by decide
 
 /-- The root joined to the left tip, with the right tip alone, is admissible. -/
-example : cherryPartition ∈ admissiblePartitions (nodeAddrs cherry) (leafAddrs cherry) := by
+example : ttCherryPartition ∈ admissiblePartitions (nodeAddrs ttCherry) (leafAddrs ttCherry) := by
   rw [mem_admissiblePartitions]
   intro s hs
-  simp only [cherryPartition, Finset.mem_insert, Finset.mem_singleton] at hs
+  simp only [ttCherryPartition, Finset.mem_insert, Finset.mem_singleton] at hs
   rcases hs with rfl | rfl
   · refine ⟨by decide, ?_⟩
     rw [Finset.coe_insert, Finset.coe_singleton]
     exact SimpleGraph.induce_pair_connected_of_adj (addrGraph_adj.2 (Or.inl ⟨false, rfl⟩))
   · refine ⟨by decide, ?_⟩
     rw [Finset.coe_singleton]
-    exact connected_singleton _
+    exact ttConnected_singleton _
 
-/-- The partition of the two-tip tree with a single part, which holds both tips. -/
-def cherryOnePart : Finpartition (nodeAddrs cherry) where
+-- The partition of the two-tip tree with a single part, which holds both tips.
+def ttCherryOnePart : Finpartition (nodeAddrs ttCherry) where
   parts := {{[], [false], [true]}}
   supIndep := Finset.supIndep_singleton _ _
   sup_parts := by decide
   bot_notMem := by decide
 
 /-- A part with two tips is not allowed. -/
-example : cherryOnePart ∉ admissiblePartitions (nodeAddrs cherry) (leafAddrs cherry) := by
+example : ttCherryOnePart ∉ admissiblePartitions (nodeAddrs ttCherry) (leafAddrs ttCherry) := by
   rw [mem_admissiblePartitions]
   intro h
-  have := (h {[], [false], [true]} (by simp [cherryOnePart])).1
+  have := (h {[], [false], [true]} (by simp [ttCherryOnePart])).1
   revert this
   decide
 
-/-- A partition of the three-tip tree whose parts each hold one tip, but whose part
-`{root, leftmost tip}` is not connected. -/
-def threeTipsDisconnected : Finpartition (nodeAddrs threeTips) where
+-- A partition of the three-tip tree whose parts each hold one tip, but whose part
+-- `{root, leftmost tip}` is not connected.
+def ttThreeTipsDisconnected : Finpartition (nodeAddrs ttThreeTips) where
   parts := {{[], [false, false]}, {[false], [false, true]}, {[true]}}
   supIndep := by
     rw [Finset.supIndep_iff_pairwiseDisjoint]
@@ -132,11 +132,11 @@ def threeTipsDisconnected : Finpartition (nodeAddrs threeTips) where
   bot_notMem := by decide
 
 /-- Connectivity is not automatic: each part holds one tip, yet the partition is not admissible. -/
-example :
-    threeTipsDisconnected ∉ admissiblePartitions (nodeAddrs threeTips) (leafAddrs threeTips) := by
+example : ttThreeTipsDisconnected ∉
+    admissiblePartitions (nodeAddrs ttThreeTips) (leafAddrs ttThreeTips) := by
   rw [mem_admissiblePartitions]
   intro h
-  have hc := (h {[], [false, false]} (by simp [threeTipsDisconnected])).2
+  have hc := (h {[], [false, false]} (by simp [ttThreeTipsDisconnected])).2
   rw [Finset.coe_insert, Finset.coe_singleton] at hc
   obtain ⟨p⟩ := hc.preconnected ⟨[], by simp⟩ ⟨[false, false], by simp⟩
   cases p with
@@ -149,54 +149,55 @@ example :
 
 /-! ### Counts -/
 
-example : postorderCounts cherry = (2, 3, 5) := rfl
+example : postorderCounts ttCherry = (2, 3, 5) := rfl
 
-example : postorderCounts threeTips = (5, 8, 10) := rfl
+example : postorderCounts ttThreeTips = (5, 8, 10) := rfl
 
-example : postorderCounts balancedFour = (12, 21, 15) := rfl
+example : postorderCounts ttBalancedFour = (12, 21, 15) := rfl
 
-example : postorderCounts (comb 9) = (4181, 6765, 45) := rfl
+example : postorderCounts (ttComb 9) = (4181, 6765, 45) := rfl
 
 /-- The three-tip tree has five admissible partitions and its planted version eight. -/
-example : #(admissiblePartitions (nodeAddrs threeTips) (leafAddrs threeTips)) = 5 ∧
-    #(admissiblePartitions (plantedNodes threeTips) (plantedTips threeTips)) = 8 := by
-  have h := card_admissiblePartitions_formulas.2.2.2.1 threeTips
-  rw [show postorderCounts threeTips = (5, 8, 10) from rfl] at h
+example : #(admissiblePartitions (nodeAddrs ttThreeTips) (leafAddrs ttThreeTips)) = 5 ∧
+    #(admissiblePartitions (plantedNodes ttThreeTips) (plantedTips ttThreeTips)) = 8 := by
+  have h := card_admissiblePartitions_formulas.2.2.2.1 ttThreeTips
+  rw [show postorderCounts ttThreeTips = (5, 8, 10) from rfl] at h
   simp only [Prod.mk.injEq] at h
   exact ⟨h.1.symm, h.2.1.symm⟩
 
-/-- The two-tip tree has two admissible partitions, so `cherryPartition` and the partition joining
+/-- The two-tip tree has two admissible partitions, so `ttCherryPartition` and the partition joining
 the root to the right tip are all of them. -/
-example : #(admissiblePartitions (nodeAddrs cherry) (leafAddrs cherry)) = 2 := by
-  have h := card_admissiblePartitions_formulas.2.2.2.1 cherry
-  rw [show postorderCounts cherry = (2, 3, 5) from rfl] at h
+example : #(admissiblePartitions (nodeAddrs ttCherry) (leafAddrs ttCherry)) = 2 := by
+  have h := card_admissiblePartitions_formulas.2.2.2.1 ttCherry
+  rw [show postorderCounts ttCherry = (2, 3, 5) from rfl] at h
   simp only [Prod.mk.injEq] at h
   exact h.1.symm
 
 /-- The balanced four-tip tree has twelve admissible partitions, fewer than the thirteen of the
 caterpillar with four tips. -/
-example : #(admissiblePartitions (nodeAddrs balancedFour) (leafAddrs balancedFour)) = 12 ∧
-    #(admissiblePartitions (nodeAddrs (comb 3)) (leafAddrs (comb 3))) = 13 := by
+example : #(admissiblePartitions (nodeAddrs ttBalancedFour) (leafAddrs ttBalancedFour)) = 12 ∧
+    #(admissiblePartitions (nodeAddrs (ttComb 3)) (leafAddrs (ttComb 3))) = 13 := by
   refine ⟨?_, ?_⟩
-  · have h := card_admissiblePartitions_formulas.2.2.2.1 balancedFour
-    rw [show postorderCounts balancedFour = (12, 21, 15) from rfl] at h
+  · have h := card_admissiblePartitions_formulas.2.2.2.1 ttBalancedFour
+    rw [show postorderCounts ttBalancedFour = (12, 21, 15) from rfl] at h
     simp only [Prod.mk.injEq] at h
     exact h.1.symm
-  · rw [(card_admissiblePartitions_formulas.2.2.2.2.1 (comb 3) 4 (isCaterpillar_comb 3)
-      (numLeaves_comb 3) (by norm_num)).1]
+  · rw [(card_admissiblePartitions_formulas.2.2.2.2.1 (ttComb 3) 4 (isCaterpillar_ttComb 3)
+      (numLeaves_ttComb 3) (by norm_num)).1]
     rfl
 
 /-- The caterpillar with ten tips has `4181` admissible partitions, the nineteenth Fibonacci
 number. -/
-example : #(admissiblePartitions (nodeAddrs (comb 9)) (leafAddrs (comb 9))) = 4181 :=
-  card_admissiblePartitions_formulas.2.2.2.2.2 (comb 9) (isCaterpillar_comb 9) (numLeaves_comb 9)
+example : #(admissiblePartitions (nodeAddrs (ttComb 9)) (leafAddrs (ttComb 9))) = 4181 :=
+  card_admissiblePartitions_formulas.2.2.2.2.2 (ttComb 9) (isCaterpillar_ttComb 9)
+    (numLeaves_ttComb 9)
 
 example : Nat.fib 19 = 4181 := rfl
 
 /-! ### Caterpillars -/
 
-example : IsCaterpillar threeTips := Or.inr ⟨rfl, Or.inl ⟨rfl, trivial⟩⟩
+example : IsCaterpillar ttThreeTips := Or.inr ⟨rfl, Or.inl ⟨rfl, trivial⟩⟩
 
-example : ¬ IsCaterpillar balancedFour := by simp [IsCaterpillar]
+example : ¬ IsCaterpillar ttBalancedFour := by simp [IsCaterpillar]
 
 end DomainsTest.Biology.Epidemiology.TransmissionTrees
