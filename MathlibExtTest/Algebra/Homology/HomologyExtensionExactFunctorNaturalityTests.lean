@@ -628,7 +628,17 @@ private def targetCokernelReader : EG₀.X₁ ⟶ G.obj N3 :=
 
 private lemma cokernelReaderComparison :
     eC.hom ≫ targetCokernelReader = G.map sourceCokernelReader := by
-  have hs : eC.hom ≫ EG₀.f = G.map E₀.f ≫ eM₀.inv := eE₀.hom.comm₁₂
+  have h₁ : eE₀.hom.τ₁ = eC.hom :=
+    homologyExtensionMapFunctorIso_hom_τ₁ hS G (-1) 0 1
+      (show c.Rel (-1) 0 from rfl) (show c.Rel 0 1 from rfl)
+  have h₂ : eE₀.hom.τ₂ = eM₀.inv :=
+    homologyExtensionMapFunctorIso_hom_τ₂ hS G (-1) 0 1
+      (show c.Rel (-1) 0 from rfl) (show c.Rel 0 1 from rfl)
+  have hs : eC.hom ≫ EG₀.f = G.map E₀.f ≫ eM₀.inv := by
+    have hcomm := eE₀.hom.comm₁₂
+    rw [h₁, h₂] at hcomm
+    change eC.hom ≫ EG₀.f = G.map E₀.f ≫ eM₀.inv at hcomm
+    exact hcomm
   change eC.hom ≫ (EG₀.f ≫ eM₀.hom ≫ G.map lowerDecoder) =
     G.map (E₀.f ≫ lowerDecoder)
   calc
@@ -679,7 +689,8 @@ private abbrev δG₀ := hSG.δ (-1) 0 (show c.Rel (-1) 0 from rfl)
 private abbrev eK := connectingKernelMapFunctorIso hS G (-1) 0 (show c.Rel (-1) 0 from rfl)
 private abbrev extensionComparisonAtMinusOne := homologyExtensionMapFunctorIso hS G (-2) (-1) 0
   (show c.Rel (-2) (-1) from rfl) (show c.Rel (-1) 0 from rfl)
-private abbrev shiftHomologyComparisonAtMinusOne := (HomologicalComplex.mapHomologyFunctorIso (-1) G).app P
+private abbrev shiftHomologyComparisonAtMinusOne :=
+  (HomologicalComplex.mapHomologyFunctorIso (-1) G).app P
 private def liftedKernelClass : G.obj (kernel δ₀) := ULift.up rawKernelClass
 private def targetKernelReader : (kernel δG₀ : D) ⟶ G.obj (K.X 0) :=
   kernel.ι δG₀ ≫ shiftHomologyComparisonAtMinusOne.hom ≫ G.map sourcePReader
@@ -726,7 +737,8 @@ example :
 
 example :
     targetKernelReader.hom (eK.hom.hom liftedKernelClass) = ULift.up (3 : ZMod 9) ∧
-    targetKernelReader.hom (extensionComparisonAtMinusOne.hom.τ₃.hom liftedKernelClass) = ULift.up (3 : ZMod 9) ∧
+    targetKernelReader.hom (extensionComparisonAtMinusOne.hom.τ₃.hom liftedKernelClass) =
+      ULift.up (3 : ZMod 9) ∧
     rawKernelClass ≠ 0 ∧ eK.hom.hom liftedKernelClass ≠ 0 := by
   refine ⟨kernelComparisonValue, ?_, ?_, ?_⟩
   · rw [homologyExtensionMapFunctorIso_hom_τ₃]
