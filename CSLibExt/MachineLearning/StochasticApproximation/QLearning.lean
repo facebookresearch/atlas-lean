@@ -14,20 +14,24 @@ public import CSLibExt.Algorithms.Lean.MDP.QBellman
 /-!
 # Convergence of tabular Q-learning and TD(0)
 
-Watkins and Dayan (1992), the Theorem of Section 2 (p. 282), in the asynchronous form of
-Tsitsiklis (1994), Section 7 and Theorem 4(a): for a Markov decision process with finitely many
-states and actions, stochastic transition rows and discount `0 ≤ γ < 1`, tabular Q-learning is
-the asynchronous iteration with the Q-form Bellman operator `qBellman M γ`, and under the
-hypotheses of Tsitsiklis's Theorem 3 (`ae_tendsto_of_contraction`) its iterates converge almost
-surely to the optimal action values `optimalQ` (`ae_tendsto_optimalQ`). The filtration, the
-noise moments and the update rule are hypotheses: the noise is the sampled update target minus
-its conditional mean, with the contract `IsCenteredNoise` and the envelope `A + B * M₁(t) ^ 2`.
+Tsitsiklis (1994), Section 7, Theorem 3 for the Q-learning map: for a Markov decision process
+with finitely many states and actions, stochastic transition rows and discount `0 ≤ γ < 1`,
+tabular Q-learning is the asynchronous iteration with the Q-form Bellman operator
+`qBellman M γ`, and under the hypotheses of `ae_tendsto_of_contraction` its iterates converge
+almost surely to the optimal action values `optimalQ` (`ae_tendsto_optimalQ`). This gives the
+discounted Q-learning conclusion of Watkins and Dayan's Theorem and of Tsitsiklis's Theorem 4(a)
+once the sampled noise satisfies Assumption 2(d)-(e). The filtration, the update rule and the
+noise contract `IsCenteredNoise` with the envelope `A + B * M₁(t) ^ 2` are hypotheses, for any
+noise process. For Q-learning the noise can be instantiated as the sampled update target minus
+its conditional mean, and Tsitsiklis (1994, p. 199) derives the contract from finite cost
+variances.
 
-Every state-action pair is updated infinitely often. Divergent step sums imply it
-(`frequently_pos_of_tendsto_sum`), and `ae_tendsto_optimalQ_of_updateTimes` assumes it
-explicitly: `n i k ω` is the time of the `k`-th update of the pair `i`, strictly increasing in
-`k`, the steps vanish at every other time, and condition (3) of Watkins and Dayan is stated
-along the updates.
+Divergent step sums give infinitely many positive steps
+(`MetaMathlibExt.frequently_pos_of_tendsto_sum`). The update-time forms take a strictly increasing
+schedule `n i k ω` off which the steps vanish; the successive update times form one such schedule.
+Along the schedule, divergence gives infinitely many positive steps, and the squared-step partial
+sums are bounded by one deterministic constant (Tsitsiklis's Assumption 3(b), stronger than the
+square-summability in Watkins and Dayan's condition (3)).
 
 For a deterministic stationary policy `π`, tabular TD(0) policy evaluation is the same
 iteration with the Bellman operator `policyBellman M γ π` of `π`, which contracts toward the
@@ -58,90 +62,16 @@ open Cslib.MachineLearning.StochasticApproximation.ScaledIterate
 
 open Cslib.MachineLearning.StochasticApproximation.Contraction
 
-namespace Cslib.Algorithms.Lean.MarkovDecision
-
-/-! ## The Bellman operator of a policy in the unit-weight norm -/
-
-/-- **Lipschitz form in the unit-weight norm.** For a Markov decision process with finitely
-many states, real rewards and stochastic transition rows, `γ ≥ 0` and a deterministic
-stationary policy `π`, the Bellman operator `T_π` of `π` is `γ`-Lipschitz in the weighted
-maximum norm with unit weights: `‖T_π V - T_π W‖ ≤ γ ‖V - W‖` for all `V` and `W`. -/
-theorem weightedMaxNorm_policyBellman_sub_le {S A : Type*} [Fintype S] {M : MDP S A ℝ} {γ : ℝ}
-    (hM : M.Stochastic) (hγ0 : 0 ≤ γ) (π : S → A) (V W : S → ℝ) :
-    weightedMaxNorm (fun _ => 1) (policyBellman M γ π V - policyBellman M γ π W) ≤
-      γ * weightedMaxNorm (fun _ => 1) (V - W) := by
-  refine weightedMaxNorm_le (fun _ => zero_lt_one) ?_ ?_
-  · exact mul_nonneg hγ0 (weightedMaxNorm_nonneg (fun _ => zero_lt_one) _)
-  · intro s
-    have hpt : ∀ q, |V q - W q| ≤ weightedMaxNorm (fun _ => 1) (V - W) := by
-      intro q
-      simpa only [Pi.sub_apply, one_mul] using
-        abs_le_mul_weightedMaxNorm (fun _ => zero_lt_one) (V - W) q
-    simpa only [Pi.sub_apply, one_mul] using abs_policyBellman_sub_le hM hγ0 π hpt s
-
-/-- **Contraction toward the policy value in the unit-weight norm.** For a Markov decision
-process with finitely many states, real rewards and stochastic transition rows, `0 ≤ γ < 1` and
-a deterministic stationary policy `π` with value `V^π = policyValue M γ hM hγ0 hγ1 π`,
-`‖T_π V - V^π‖ ≤ γ ‖V - V^π‖` in the weighted maximum norm with unit weights, for every `V`:
-Assumption 5 of Tsitsiklis (1994) for `T_π`, with unit weights and `β = γ`. -/
-theorem weightedMaxNorm_policyBellman_sub_policyValue_le {S A : Type*} [Fintype S]
-    {M : MDP S A ℝ} {γ : ℝ} (hM : M.Stochastic) (hγ0 : 0 ≤ γ) (hγ1 : γ < 1) (π : S → A)
-    (V : S → ℝ) :
-    weightedMaxNorm (fun _ => 1) (policyBellman M γ π V - policyValue M γ hM hγ0 hγ1 π) ≤
-      γ * weightedMaxNorm (fun _ => 1) (V - policyValue M γ hM hγ0 hγ1 π) := by
-  have hfix := policyBellman_policyValue hM hγ0 hγ1 π
-  have hle := weightedMaxNorm_policyBellman_sub_le hM hγ0 π V (policyValue M γ hM hγ0 hγ1 π)
-  rwa [hfix] at hle
-
-/-- **Continuity.** For a Markov decision process with finitely many states and real rewards
-and transition values, every real `γ` and every deterministic stationary policy `π`, the
-Bellman operator of `π` on real-valued functions of the states is continuous. -/
-theorem continuous_policyBellman {S A : Type*} [Fintype S] (M : MDP S A ℝ) (γ : ℝ)
-    (π : S → A) : Continuous (policyBellman M γ π) := by
-  rw [continuous_pi_iff]
-  intro s
-  change Continuous fun V : S → ℝ => M.reward s (π s) + γ * ∑ s', M.prob s (π s) s' * V s'
-  exact continuous_const.add (continuous_const.mul
-    (continuous_finsetSum Finset.univ fun s' _ => continuous_const.mul (continuous_apply s')))
-
-end Cslib.Algorithms.Lean.MarkovDecision
-
 open Cslib.Algorithms.Lean.MarkovDecision
 
 namespace Cslib.MachineLearning.StochasticApproximation.QLearning
 
-/-! ## Updates infinitely often -/
-
-/-- **Divergent sums have infinitely many positive terms.** If the partial sums of a real
-sequence `a` tend to infinity, then `0 < a t` for infinitely many `t`. For the steps of an
-asynchronous iteration in the unified form, where the step of a component is `0` at the times
-it is not updated, this says that divergent step sums update every component infinitely often:
-the condition that Watkins and Dayan (1992, Section 2, p. 281) call implicit in their theorem
-and that Tsitsiklis (1994, Section 7, p. 199) notes his Assumption 3 requires. -/
-theorem frequently_pos_of_tendsto_sum {a : ℕ → ℝ}
-    (ha : Tendsto (fun n => ∑ t ∈ Finset.range n, a t) atTop atTop) :
-    ∃ᶠ t in atTop, 0 < a t := by
-  by_contra hcon
-  rw [Filter.not_frequently] at hcon
-  obtain ⟨N, hN⟩ := Filter.eventually_atTop.mp hcon
-  have hle : ∀ t, N ≤ t → a t ≤ 0 := fun t ht => not_lt.mp (hN t ht)
-  have hbound : ∀ m, N ≤ m → ∑ t ∈ Finset.range m, a t ≤ ∑ t ∈ Finset.range N, a t := by
-    intro m hm
-    induction m, hm using Nat.le_induction with
-    | base => exact le_rfl
-    | succ m hm ih =>
-        rw [Finset.sum_range_succ]
-        exact add_le_of_le_of_nonpos ih (hle m hm)
-  obtain ⟨M, hM⟩ :=
-    Filter.eventually_atTop.mp (ha.eventually_gt_atTop (∑ t ∈ Finset.range N, a t))
-  have h1 := hM (max N M) (le_max_right N M)
-  have h2 := hbound (max N M) (le_max_left N M)
-  exact absurd h2 (not_le_of_gt h1)
-
 /-! ## Q-learning -/
 
-/-- **Q-learning converges** (Tsitsiklis 1994, Theorem 4(a), in reward form; Watkins and Dayan
-1992, the Theorem of Section 2). On a probability space with a filtration `ℱ` indexed by `ℕ`,
+/-- **Q-learning converges** (Tsitsiklis 1994, Section 7: Theorem 3 for the Q-learning map,
+which gives the discounted case of Theorem 4(a) once the sampled noise satisfies
+Assumption 2(d)-(e), in reward form; it adapts Watkins and Dayan 1992, the Theorem of
+Section 2). On a probability space with a filtration `ℱ` indexed by `ℕ`,
 let `M` be a Markov decision process with finitely many states, finitely many actions (at least
 one), real rewards and stochastic transition rows, and let `0 ≤ γ < 1`. Let `x` follow the
 asynchronous update with the Q-form Bellman operator `qBellman M γ` on state-action pairs and
@@ -151,7 +81,7 @@ Assumption 2(a)-(c), noise satisfying `IsCenteredNoise` with the envelope
 `Ae + Be * M₁(t) ^ 2`, steps in `[0, 1]`, divergent step sums, and every squared-step partial
 sum at most the deterministic `Ce`. Then almost surely `x(t)` converges to the optimal action
 values `optimalQ M γ hM hγ0 hγ1`. The divergent step sums update every pair infinitely often
-(`frequently_pos_of_tendsto_sum`). -/
+(`MetaMathlibExt.frequently_pos_of_tendsto_sum`). -/
 theorem ae_tendsto_optimalQ {Ω S A : Type*} {m0 : MeasurableSpace Ω} {μ : Measure Ω}
     [IsProbabilityMeasure μ] {ℱ : Filtration ℕ m0} [Fintype S] [Fintype A] [Nonempty A]
     {M : MDP S A ℝ} {γ : ℝ} {α w : S × A → ℕ → Ω → ℝ} {τ : S × A → S × A → ℕ → Ω → ℕ}
@@ -242,21 +172,23 @@ private theorem ql_a_div_sq_of_update {ι Ω : Type*} {m0 : MeasurableSpace Ω} 
       _ = ∑ k ∈ Finset.range (N + 1), α i (n i k ω) ω ^ 2 := hident
       _ ≤ Ce := hsq i (N + 1)
 
-/-- **Q-learning converges when every pair is updated infinitely often** (Watkins and Dayan
-1992, the Theorem of Section 2 with condition (3), in the asynchronous form of Tsitsiklis 1994,
-Section 7). On a probability space with a filtration `ℱ` indexed by `ℕ`, let `M` be a Markov
-decision process with finitely many states, finitely many actions (at least one), real rewards
-and stochastic transition rows, and let `0 ≤ γ < 1`. Let `x` follow the asynchronous update
+/-- **Q-learning converges with steps supported on a strictly increasing schedule**
+(Tsitsiklis 1994, Section 7: Theorem 3 for the Q-learning map, adapting Watkins and Dayan 1992,
+the Theorem of Section 2). On a probability space with a filtration `ℱ` indexed by `ℕ`, let
+`M` be a Markov decision process with finitely many states, finitely many actions (at least
+one), real rewards and stochastic transition rows, and let `0 ≤ γ < 1`. Let `x` follow the
+asynchronous update
 with the Q-form Bellman operator `qBellman M γ` on state-action pairs and nonfuture reads, with
 every delayed index `τ i j t` tending to infinity almost surely, with `x 0`, the steps `α`, the
 delays `τ` and the noise `w` measurable as in Tsitsiklis's Assumption 2(a)-(c), noise
 satisfying `IsCenteredNoise` with the envelope `Ae + Be * M₁(t) ^ 2`, and steps in `[0, 1]`.
-Let `n i k ω` be the time of the `k`-th update of the pair `i`, counting from `k = 0` (Watkins
-and Dayan's `n^{k+1}(x, a)`). Suppose that almost surely `k ↦ n i k ω` is strictly increasing
-for every pair, so that every pair is updated infinitely often; the step of each pair is `0` at
-every time that is not one of its updates; and along the updates of each pair the steps sum to
-infinity and every squared-step partial sum is at most the deterministic `Ce`. Then almost
-surely `x(t)` converges to the optimal action values `optimalQ M γ hM hγ0 hγ1`. -/
+Let `n i k ω` be a schedule of times for the pair `i`: almost surely `k ↦ n i k ω` is strictly
+increasing for every pair and the step of each pair is `0` off its schedule (the times of its
+successive updates, Watkins and Dayan's `n^{k+1}(x, a)`, form one such schedule). Suppose that
+along the schedule of each pair the steps sum to infinity, so that infinitely many of them are
+positive, and every squared-step partial sum is at most the deterministic `Ce` (Tsitsiklis's
+Assumption 3(b), stronger than the square-summability in Watkins and Dayan's condition (3)).
+Then almost surely `x(t)` converges to the optimal action values `optimalQ M γ hM hγ0 hγ1`. -/
 theorem ae_tendsto_optimalQ_of_updateTimes {Ω S A : Type*} {m0 : MeasurableSpace Ω}
     {μ : Measure Ω} [IsProbabilityMeasure μ] {ℱ : Filtration ℕ m0} [Fintype S] [Fintype A]
     [Nonempty A] {M : MDP S A ℝ} {γ : ℝ} {α w : S × A → ℕ → Ω → ℝ}
@@ -294,7 +226,7 @@ Assumption 2(a)-(c), noise satisfying `IsCenteredNoise` with the envelope
 `Ae + Be * M₁(t) ^ 2`, steps in `[0, 1]`, divergent step sums, and every squared-step partial
 sum at most the deterministic `Ce`. Then almost surely `x(t)` converges to the value
 `policyValue M γ hM hγ0 hγ1 π` of `π`. The divergent step sums update every state infinitely
-often (`frequently_pos_of_tendsto_sum`). -/
+often (`MetaMathlibExt.frequently_pos_of_tendsto_sum`). -/
 theorem ae_tendsto_policyValue {Ω S A : Type*} {m0 : MeasurableSpace Ω} {μ : Measure Ω}
     [IsProbabilityMeasure μ] {ℱ : Filtration ℕ m0} [Fintype S] {M : MDP S A ℝ} {γ : ℝ}
     {π : S → A} {α w : S → ℕ → Ω → ℝ} {τ : S → S → ℕ → Ω → ℕ} {x : ℕ → Ω → S → ℝ}
@@ -314,21 +246,22 @@ theorem ae_tendsto_policyValue {Ω S A : Type*} {m0 : MeasurableSpace Ω} {μ : 
     (continuous_policyBellman M γ π).measurable hw hα01 hα_div hα_sq (fun _ => one_pos)
     hγ0 hγ1 (weightedMaxNorm_policyBellman_sub_policyValue_le hM hγ0 hγ1 π)
 
-/-- **TD(0) policy evaluation converges when every state is updated infinitely often** (an
-instance of Tsitsiklis 1994, Theorem 3, with the step conditions of Watkins and Dayan 1992,
-condition (3), stated along the updates; neither source states it as a theorem). On a
-probability space with a filtration `ℱ` indexed by `ℕ`, let `M` be a Markov decision process
+/-- **TD(0) policy evaluation converges with steps supported on a strictly increasing
+schedule** (an instance of Tsitsiklis 1994, Theorem 3; neither source states it as a theorem).
+On a probability space with a filtration `ℱ` indexed by `ℕ`, let `M` be a Markov decision process
 with finitely many states, real rewards and stochastic transition rows, let `0 ≤ γ < 1`, and
 let `π` be a deterministic stationary policy. Let `x` follow the asynchronous update with the
 Bellman operator `policyBellman M γ π` of `π` on states and nonfuture reads, with every delayed
 index `τ i j t` tending to infinity almost surely, with `x 0`, the steps `α`, the delays `τ`
 and the noise `w` measurable as in Tsitsiklis's Assumption 2(a)-(c), noise satisfying
 `IsCenteredNoise` with the envelope `Ae + Be * M₁(t) ^ 2`, and steps in `[0, 1]`. Let
-`n i k ω` be the time of the `k`-th update of the state `i`, counting from `k = 0`. Suppose
-that almost surely `k ↦ n i k ω` is strictly increasing for every state, so that every state
-is updated infinitely often; the step of each state is `0` at every time that is not one of its
-updates; and along the updates of each state the steps sum to infinity and every squared-step
-partial sum is at most the deterministic `Ce`. Then almost surely `x(t)` converges to the value
+`n i k ω` be a schedule of times for the state `i`: almost surely `k ↦ n i k ω` is strictly
+increasing for every state and the step of each state is `0` off its schedule (the times of its
+successive updates form one such schedule). Suppose that along the schedule of each state the
+steps sum to infinity, so that infinitely many of them are positive, and every squared-step
+partial sum is at most the deterministic `Ce` (Tsitsiklis's Assumption 3(b), stronger than the
+square-summability in Watkins and Dayan's condition (3)). Then almost surely `x(t)` converges
+to the value
 `policyValue M γ hM hγ0 hγ1 π` of `π`. -/
 theorem ae_tendsto_policyValue_of_updateTimes {Ω S A : Type*} {m0 : MeasurableSpace Ω}
     {μ : Measure Ω} [IsProbabilityMeasure μ] {ℱ : Filtration ℕ m0} [Fintype S]

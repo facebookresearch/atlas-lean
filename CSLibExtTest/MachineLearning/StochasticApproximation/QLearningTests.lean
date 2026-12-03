@@ -246,7 +246,7 @@ theorem tT2_updateTimes :
 
 /-- **Harmonic steps update infinitely often.** -/
 theorem tL1_frequently : ∃ᶠ t in atTop, 0 < harmonicStep () t () := by
-  exact frequently_pos_of_tendsto_sum (harmonicStep_tendsto () ())
+  exact MetaMathlibExt.frequently_pos_of_tendsto_sum (harmonicStep_tendsto () ())
 
 /-! ### Updates are necessary -/
 
@@ -357,7 +357,7 @@ theorem td0_needs_updates :
 #print axioms weightedMaxNorm_policyBellman_sub_le
 #print axioms weightedMaxNorm_policyBellman_sub_policyValue_le
 #print axioms continuous_policyBellman
-#print axioms frequently_pos_of_tendsto_sum
+#print axioms MetaMathlibExt.frequently_pos_of_tendsto_sum
 #print axioms ae_tendsto_optimalQ
 #print axioms ae_tendsto_optimalQ_of_updateTimes
 #print axioms ae_tendsto_policyValue
