@@ -83,30 +83,30 @@ universe uObj vHom
 
 attribute [local instance] uliftCategory
 
-private abbrev Lifted.{vHom, uObj} := ULiftHom.{vHom} (ULift.{uObj} C)
-private abbrev liftEquivalence.{vHom, uObj} : C ≌ Lifted.{vHom, uObj} :=
+private abbrev Lifted := ULiftHom.{vHom} (ULift.{uObj} C)
+private abbrev liftEquivalence : C ≌ Lifted.{vHom, uObj} :=
   ULiftHomULiftCategory.equiv.{vHom, uObj} C
-private abbrev L.{vHom, uObj} : C ⥤ Lifted.{vHom, uObj} :=
+private abbrev L : C ⥤ Lifted.{vHom, uObj} :=
   liftEquivalence.{vHom, uObj}.functor
-private abbrev R.{vHom, uObj} : Lifted.{vHom, uObj} ⥤ C :=
+private abbrev R : Lifted.{vHom, uObj} ⥤ C :=
   liftEquivalence.{vHom, uObj}.inverse
 
 /-- The same raw coefficient acts in a category with separately lifted object
 and morphism universes, before any mate is taken. -/
-private def liftedCoefficient.{vHom, uObj} : L.{vHom, uObj} ⟶ I ⋙ L.{vHom, uObj} :=
+private def liftedCoefficient : L.{vHom, uObj} ⟶ I ⋙ L.{vHom, uObj} :=
   L.{vHom, uObj}.leftUnitor.inv ≫ whiskerRight ((3 : ℤ) • (𝟙 I)) L.{vHom, uObj}
 
-private def liftedComparison.{vHom, uObj} : I ⟶ L.{vHom, uObj} ⋙ R.{vHom, uObj} :=
+private def liftedComparison : I ⟶ L.{vHom, uObj} ⋙ R.{vHom, uObj} :=
   (Adjunction.id : I ⊣ I).sectionsComparison
     liftEquivalence.{vHom, uObj}.toAdjunction L.{vHom, uObj}
     liftedCoefficient.{vHom, uObj}
 
-private theorem lifted_raw_value.{vHom, uObj} :
+private theorem lifted_raw_value :
     (liftedCoefficient.{vHom, uObj}.app Q).down.hom (1 : ℚ) = (3 : ℚ) := by
   change (3 : ℤ) • (1 : ℚ) = (3 : ℚ)
   norm_num
 
-private theorem lifted_comparison_value.{vHom, uObj} :
+private theorem lifted_comparison_value :
     (liftedComparison.{vHom, uObj}.app Q).hom (1 : ℚ) = (3 : ℚ) := by
   have h := (Adjunction.id : I ⊣ I).sectionsComparison_counit
     liftEquivalence.{vHom, uObj}.toAdjunction L.{vHom, uObj}

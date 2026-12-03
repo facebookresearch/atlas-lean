@@ -20,7 +20,7 @@
     },
     {
       "path": "MathlibExtTest/CategoryTheory/Adjunction/SectionsComparisonTests.lean",
-      "published_sha256": "4a02047dc97d50a448f138e5883e24fc741331f6b1615d7c1466755882f8c2f7",
+      "published_sha256": "c877d1de4371c1818e5c606e2a90179128af04c039490a109ed5acf8b5750456",
       "classification": "authored general native API and typed coefficient client",
       "has_imported_legacy_origin_row": false
     }
