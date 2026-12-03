@@ -263,7 +263,6 @@ public theorem_wanted lcm_mem_lucasPeriodSet (params : LucasSequenceParams) :
           (params.p - params.q - 1 = 0 ∧ IsCoprime (params.q - 1) (c : ℤ))) →
       IsLeast {x | r ∣ x ∧ x ∈ lucasAverageSet params} c ∧ lucasAllAveragesIntegral params c)
 
-
 /-- **Integral averages when $n$ divides $Q$.** Let $U$ be the Lucas sequence with parameters $P$
 and $Q \ne 0$, given by $U_0 = 0$, $U_1 = 1$ and $U_{k+2} = P U_{k+1} - Q U_k$, and let $S'(U)$ be
 the set of positive integers $n$ coprime to $Q$ such that the period $\pi_U(n)$ of $U$ modulo $n$

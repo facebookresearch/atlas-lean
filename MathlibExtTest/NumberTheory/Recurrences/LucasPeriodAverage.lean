@@ -10,8 +10,10 @@ module
 
 import Mathlib.Algebra.Field.Rat
 import Mathlib.Tactic.NormNum
+import MathlibExt.NumberTheory.Recurrences.DegenerateSecondOrder
 import MathlibExt.NumberTheory.Recurrences.LucasBinetFormula
 import MathlibExt.NumberTheory.Recurrences.LucasPeriodAverage
+import Mathlib.Tactic.Ring
 
 /-! # Tests for periods and sums of second-order recurrences -/
 
@@ -317,9 +319,37 @@ example : lucasAllAveragesIntegral params 2 := by
   simpa only [show Nat.lcm 1 2 = 2 by decide] using
     lucasAllAveragesIntegral_lcm params 1 2 (by decide) hper havg hm
 
--- With (P, Q) = (2, 1), the arithmetic recurrence wᵢ = i has positive, non-coprime
--- lengths 9 and 15 with integral averages. The longer block has length 45 and sum 1035.
-example : Nat.lcm 9 15 = 45 ∧ (∑ i ∈ Finset.Icc 1 (Nat.lcm 9 15), (i : ℤ)) = 1035 ∧
-    ((Nat.lcm 9 15 : ℕ) : ℤ) ∣ 1035 := by decide
+private abbrev arithmeticParams : LucasSequenceParams := ⟨2, 1, by decide⟩
+
+-- The arithmetic Lucas sequence sums to 1035 at the lcm of the non-coprime moduli 9 and 15.
+-- Check that sum independently, and apply the public theorem to the same moduli.
+example : Nat.lcm 9 15 = 45 ∧ (∑ i ∈ Finset.Icc 1 45, lucasU arithmeticParams i) = 1035 ∧
+    lucasAllAveragesIntegral arithmeticParams 45 := by
+  have hU (j : ℕ) : lucasU arithmeticParams j = (j : ℤ) := by
+    have h := degenerate_secondOrder_closedForms.affine (lucasU arithmeticParams)
+      (fun k => by simpa only [arithmeticParams, one_mul] using lucasU_add_two arithmeticParams k) j
+    simpa only [lucasU_zero, lucasU_one, mul_one, mul_zero, sub_zero] using h
+  have hm : 9 ∈ lucasAverageSet arithmeticParams := by
+    apply (mem_lucasAverageSet_iff_return_and_dvd_sum arithmeticParams 9).mpr
+    simp only [hU, arithmeticParams, isCoprime_one_right, true_and]
+    decide
+  have havg : lucasAllAveragesIntegral arithmeticParams 15 := by
+    apply (lucasAllAveragesIntegral_iff_dvd_lucas_sums arithmeticParams 15).mpr
+    simp only [hU]
+    decide
+  have hper (w : ℕ → ℤ)
+      (hw : ∀ k, w (k + 2) = arithmeticParams.p * w (k + 1) - arithmeticParams.q * w k)
+      (k : ℕ) (_ : 1 ≤ k) : w (k + 15) ≡ w k [ZMOD 15] := by
+    have ha := degenerate_secondOrder_closedForms.affine w
+      (fun j => by simpa only [arithmeticParams, one_mul] using hw j)
+    apply Int.modEq_iff_dvd.mpr
+    refine ⟨w 0 - w 1, ?_⟩
+    rw [ha k, ha (k + 15), Nat.cast_add]
+    ring
+  have hlcm : Nat.lcm 9 15 = 45 := by decide
+  refine ⟨hlcm, ?_, hlcm ▸ lucasAllAveragesIntegral_lcm arithmeticParams 9 15
+    (by decide) hper havg hm⟩
+  simp only [hU]
+  decide
 
 end MathlibExtTest.LucasIntegralAveragesLcm
