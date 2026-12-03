@@ -1,6 +1,7 @@
 # Relaxed R1CS and Folding Schemes
 
 - [Two-cycles of elliptic curves for recursive arguments](cycle-of-curves.md)
+- [Prime-order two-cycle criterion](is-prime-order-cycle-iff.md)
 - [Folding scheme for an NP relation](folding-scheme.md)
 - [Rank-1 constraint systems](rank-one-constraint-system.md)
 - [Relaxed R1CS instances with slack vector and scalar](relaxed-r1cs.md)

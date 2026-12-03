@@ -35,19 +35,6 @@ namespace MetaMathlibExt
 
 @[expose] public section
 
-/-- **Rampersad–Wiebe Theorem 2.** Let $(F_j)_{j \ge 0}$ be the Fibonacci numbers, $F_0 = 0$,
-$F_1 = 1$, and let $T$ be the run length transform of $S(i) = F_{i+1}$, i.e. of
-$1, 1, 2, 3, 5, 8, \dots$. Then for every natural number $n$,
-$\sum_{k=0}^{n} \left(\binom{n - k}{2k} \binom{n}{k} \bmod 2\right) = T(n)$.
-
-Source: Narad Rampersad and Max Wiebe, *Sums of Products of Binomial Coefficients Mod 2 and
-2-Regular
-Sequences*, INTEGERS 24 (2024), Article A73, Theorem 2. -/
-public theorem_wanted runLengthTransform_choose_sub_two_mul_fib (n : ℕ) :
-    ((∑ k ∈ Finset.range (n + 1), ((n - k).choose (2 * k) * n.choose k) % 2 : ℕ) : ℤ) =
-      runLengthTransform (fun i => (Nat.fib (i + 1) : ℤ)) n
-
-
 /-- **Rampersad–Wiebe Theorem 7.** Let $(N_j)_{j \ge 0}$ be Narayana's cows sequence, $N_0 = 0$,
 $N_1 = N_2 = 1$ and $N_j = N_{j-1} + N_{j-3}$ for $j \ge 3$, and let $T$ be the run length
 transform of $S(i) = N_{i+1}$, i.e. of $1, 1, 1, 2, 3, 4, 6, 9, \dots$. Then for every natural
