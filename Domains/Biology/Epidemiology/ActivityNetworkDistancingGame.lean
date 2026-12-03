@@ -80,9 +80,11 @@ connectivity matrix `A` on a finite set `ι` of activities, a strategy `x`, a po
 standard simplex `S` (`Convexity.StdSimplex ℝ ι`: frequencies `x i ≥ 0` of participation in the
 activities, with sum `1`), is a (symmetric) Nash equilibrium when every strategy `y` makes at
 least as many contacts against the population strategy `x` as `x` itself:
-`xᵀ A^α x ≤ yᵀ A^α x` for all `y ∈ S`, where `A^α` is `weightedConnectivity α A` and
-`yᵀ A^α x = y ⬝ᵥ (A^α *ᵥ x)` is the number of contacts of `y` against `x`. The definition takes
-any real `α` and `A`.
+`xᵀ A^α x ≤ yᵀ A^α x` for all `y ∈ S`, where `A^α` is `weightedConnectivity α A` and the
+contacts of `y` against `x` are `yᵀ A^α x = y ⬝ᵥ (A^α *ᵥ x)`. The definition takes any real `α`
+and `A`. Compare `MathlibExt.GameTheory.LemkeHowsonWanted.IsSymmetricBimatrixNash` (payoff matrix
+`-A^α`) and `MathlibExt.GameTheory.MeanFieldEquilibrium.IsMeanFieldEquilibrium` (cost
+`m ↦ A^α *ᵥ m`).
 
 Source: Z. Wu, "Social distancing is a social dilemma game played by every individual against
 his/her population", PLoS ONE 16 (2021) e0255543, Methods, "Analysis general" (the contacts
@@ -468,8 +470,10 @@ end Groups
 
 /-- **Nash equilibria of the activity-network distancing game.** Let `ι` be a finite set of
 activities with contact values `α j > 0` and a symmetric connectivity matrix `A` with entries `0`
-or `1` and `A j j = 1`. Let `A^α = weightedConnectivity α A`, so `A^α j k = A j k (α j + α k) / 2`,
-write `pⱼ(x) = (A^α *ᵥ x) j = ∑ₖ A^α j k x k` for the payoff of activity `j` against a vector
+or `1` and `A j j = 1`, and let `S` be the standard simplex `Convexity.StdSimplex ℝ ι` of
+strategies: frequencies `x j ≥ 0` of participation in the activities, with sum `1`. Let
+`A^α = weightedConnectivity α A`, so `A^α j k = A j k (α j + α k) / 2`, write
+`pⱼ(x) = (A^α *ᵥ x) j = ∑ₖ A^α j k x k` for the payoff of activity `j` against a vector
 `x : ι → ℝ`, and `xᵀ A^α x = x ⬝ᵥ (A^α *ᵥ x)` for the contacts of a strategy `x` against itself.
 Then:
 
@@ -499,17 +503,23 @@ Then:
    contacts.
 
 Source: Z. Wu, "Social distancing is a social dilemma game played by every individual against
-his/her population", PLoS ONE 16 (2021) e0255543, Methods: "Analysis general", for
+his/her population", PLoS ONE 16 (2021) e0255543. Methods: "Analysis general", for
 `A^α = (AW + WA)/2` (item 1); Theorem 1, for the condition of item 2; "Analysis 2: Maximal
 dependent sets of activities", Theorem 2 and its proof, for item 3, with `pⱼ(x*) = λ*` on `V*`,
 the group totals, the value of `1/λ*` and the equilibrium (the statement of Theorem 2 assumes
 only the group totals, its proof `pⱼ(x*) = λ*` for each `j ∈ V*`); "Analysis 1: Maximal
-independent sets of activities", for `x*ᵢ = λ*/αᵢ` and `1/λ* = ∑_{i ∈ V*} 1/αᵢ` (item 4); and
-Results, for the equilibrium contacts `λ*` of these strategies. Standard, and not stated in the
-cited source: the identity `λ* = xᵀ A^α x` of item 2 for a general equilibrium, the equations of
-item 3 written out (Analysis 1 writes their single-activity case `αᵢ x*ᵢ = λ*`), the uniform
-choice of item 3, and the maximality of `V*` as a consequence (the source assumes `V*` maximal,
-and its Discussion describes maximality in this sense). -/
+independent sets of activities", for `x*ᵢ = λ*/αᵢ`, `1/λ* = ∑_{i ∈ V*} 1/αᵢ` and the
+equilibrium when `pᵢ(x*) ≥ λ*` for every `i ∉ V*` (item 4), and for the argument, made there
+when all activities are separated, that an unselected activity with no connection to the
+selected ones has `pᵢ(x*) = 0 < λ*`, the argument behind the maximality of `V*` in item 3.
+Results: "Optimal strategies: Balancing among multiple needs", for matched pairs,
+`x*_{i₁} + x*_{i₂} = λ*/αᵢ` (the equations of item 3 for groups of two connected activities),
+for single activities, and for the equilibrium contacts `λ*` of these strategies; "Beyond model
+problems: A more realistic example", for maximality as in item 3: "each unselected activity has
+at least one connection with the selected activities" (the source assumes `V*` maximal).
+Standard, and not stated in the cited source: the identity `λ* = xᵀ A^α x` of item 2 for a
+general equilibrium, the equations of item 3 for general groups (the source writes them for
+single activities and for matched pairs), and the uniform choice of item 3. -/
 theorem nash_equilibria [DecidableEq ι] (α : ι → ℝ) (A : Matrix ι ι ℝ) (hα : ∀ j, 0 < α j)
     (hsymm : A.IsSymm) (h01 : ∀ j k, A j k = 0 ∨ A j k = 1) (hdiag : ∀ j, A j j = 1) :
     weightedConnectivity α A = (1 / 2 : ℝ) • (A * diagonal α + diagonal α * A) ∧
