@@ -37,8 +37,12 @@ variable {C : Type u₁} [Category.{v₁} C]
   (M : CategoryTheory.Functor C A)
 
 omit [HasCoproducts.{max u₁ v₁} A] in
-/-- The two composites of canonical left-endpoint arrows associated to a pair of degeneracies
-agree after transport across the nerve identity. -/
+/-- For `i,j : Fin (n + 1)` with `i ≤ j` and an `n`-chain `F`,
+the left-endpoint arrows for duplicating `j` then `i.castSucc`, transported along
+`SSet.σ_comp_σ_apply hij F`, equal those for duplicating `i` then `j.succ`:
+`(degeneracyLeftHom j F ≫ degeneracyLeftHom i.castSucc ((nerve C).σ j F)) ≫ eqToHom _ =
+degeneracyLeftHom i F ≫ degeneracyLeftHom j.succ ((nerve C).σ i F)`.
+The transport acts on the left objects of the resulting `(n + 2)`-chains. -/
 theorem degeneracyLeftHom_degeneracyLeftHom {n : ℕ}
     (i j : Fin (n + 1)) (hij : i ≤ j) (F : ComposableArrows C n) :
     (degeneracyLeftHom j F ≫
@@ -68,7 +72,11 @@ theorem degeneracyLeftHom_degeneracyLeftHom {n : ℕ}
     _ = F.map _ := congrArg F.map (Subsingleton.elim _ _)
 
 omit [HasCoproducts.{max u₁ v₁} A] in
-/-- Coefficient maps of two degeneracies satisfy the transported degeneracy identity. -/
+/-- For `i,j : Fin (n + 1)`, `i ≤ j` and an `n`-chain `F`,
+the coefficient images of the transported degeneracy paths satisfy
+`(coefficientDegeneracyHom M j F ≫ coefficientDegeneracyHom M i.castSucc ((nerve C).σ j F)) ≫
+eqToHom _ = coefficientDegeneracyHom M i F ≫ coefficientDegeneracyHom M j.succ ((nerve C).σ i F)`.
+The transport is induced by `SSet.σ_comp_σ_apply hij F` on `K ↦ M.obj K.left`. -/
 theorem coefficientDegeneracyHom_degeneracyDegeneracy {n : ℕ}
     (i j : Fin (n + 1)) (hij : i ≤ j) (F : ComposableArrows C n) :
     (coefficientDegeneracyHom M j F ≫
@@ -81,83 +89,16 @@ theorem coefficientDegeneracyHom_degeneracyDegeneracy {n : ℕ}
   simpa only [coefficientDegeneracyHom, Functor.map_comp, eqToHom_map,
     Category.assoc] using h
 
-/-- Coefficient bar degeneracies satisfy the fifth simplicial identity. -/
+/-- For `i,j : Fin (n + 1)` with `i ≤ j`, the two degeneracy composites
+from degree `n` to degree `n + 2` agree:
+`coefficientBarDegeneracy M j ≫ coefficientBarDegeneracy M i.castSucc =
+coefficientBarDegeneracy M i ≫ coefficientBarDegeneracy M j.succ`. -/
 theorem coefficientBarDegeneracy_comp_degeneracy {n : ℕ}
     (i j : Fin (n + 1)) (hij : i ≤ j) :
     coefficientBarDegeneracy M j ≫ coefficientBarDegeneracy M i.castSucc =
       coefficientBarDegeneracy M i ≫ coefficientBarDegeneracy M j.succ := by
-  apply coefficientBar_hom_ext M
-  intro F
-  let hChain := SSet.σ_comp_σ_apply (S := nerve C) hij F
-  let Fsj := (nerve C).σ j F
-  let Fsi := (nerve C).σ i F
-  have hDegL₁ := coefficientBarι_degeneracy M j F
-  have hDegL₂ := coefficientBarι_degeneracy M i.castSucc Fsj
-  have hDegR₁ := coefficientBarι_degeneracy M i F
-  have hDegR₂ := coefficientBarι_degeneracy M j.succ Fsi
-  have hCoeff := coefficientDegeneracyHom_degeneracyDegeneracy M i j hij F
-  have hTransport :
-      eqToHom (congrArg
-        (fun K : ComposableArrows C (n + 2) ↦ M.obj K.left) hChain) ≫
-        coefficientBarι M ((nerve C).σ j.succ ((nerve C).σ i F)) =
-      coefficientBarι M ((nerve C).σ i.castSucc ((nerve C).σ j F)) := by
-    exact eqToHom_comp_coefficientBarι M hChain
-  calc
-    coefficientBarι M F ≫
-          (coefficientBarDegeneracy M j ≫
-            coefficientBarDegeneracy M i.castSucc) =
-        (coefficientBarι M F ≫ coefficientBarDegeneracy M j) ≫
-          coefficientBarDegeneracy M i.castSucc := (Category.assoc _ _ _).symm
-    _ = (coefficientDegeneracyHom M j F ≫
-          coefficientBarι M ((nerve C).σ j F)) ≫
-          coefficientBarDegeneracy M i.castSucc := by
-      exact congrArg (fun k ↦ k ≫ coefficientBarDegeneracy M i.castSucc) hDegL₁
-    _ = coefficientDegeneracyHom M j F ≫
-          (coefficientBarι M ((nerve C).σ j F) ≫
-            coefficientBarDegeneracy M i.castSucc) := Category.assoc _ _ _
-    _ = coefficientDegeneracyHom M j F ≫
-          (coefficientDegeneracyHom M i.castSucc ((nerve C).σ j F) ≫
-            coefficientBarι M ((nerve C).σ i.castSucc ((nerve C).σ j F))) := by
-      exact congrArg (fun k ↦ coefficientDegeneracyHom M j F ≫ k) hDegL₂
-    _ = (coefficientDegeneracyHom M j F ≫
-          coefficientDegeneracyHom M i.castSucc ((nerve C).σ j F)) ≫
-            coefficientBarι M ((nerve C).σ i.castSucc ((nerve C).σ j F)) :=
-      (Category.assoc _ _ _).symm
-    _ = ((coefficientDegeneracyHom M j F ≫
-            coefficientDegeneracyHom M i.castSucc ((nerve C).σ j F)) ≫
-          eqToHom (congrArg
-            (fun K : ComposableArrows C (n + 2) ↦ M.obj K.left) hChain)) ≫
-            coefficientBarι M ((nerve C).σ j.succ ((nerve C).σ i F)) := by
-      calc
-        _ = (coefficientDegeneracyHom M j F ≫
-              coefficientDegeneracyHom M i.castSucc ((nerve C).σ j F)) ≫
-              (eqToHom (congrArg
-                (fun K : ComposableArrows C (n + 2) ↦ M.obj K.left) hChain) ≫
-                coefficientBarι M ((nerve C).σ j.succ ((nerve C).σ i F))) := by
-            rw [hTransport]
-        _ = _ := (Category.assoc _ _ _).symm
-    _ = (coefficientDegeneracyHom M i F ≫
-          coefficientDegeneracyHom M j.succ ((nerve C).σ i F)) ≫
-            coefficientBarι M ((nerve C).σ j.succ ((nerve C).σ i F)) := by
-      exact congrArg (fun k ↦ k ≫
-        coefficientBarι M ((nerve C).σ j.succ ((nerve C).σ i F))) hCoeff
-    _ = coefficientDegeneracyHom M i F ≫
-          (coefficientDegeneracyHom M j.succ ((nerve C).σ i F) ≫
-            coefficientBarι M ((nerve C).σ j.succ ((nerve C).σ i F))) :=
-      Category.assoc _ _ _
-    _ = coefficientDegeneracyHom M i F ≫
-          (coefficientBarι M ((nerve C).σ i F) ≫
-            coefficientBarDegeneracy M j.succ) := by
-      exact congrArg (fun k ↦ coefficientDegeneracyHom M i F ≫ k) hDegR₂.symm
-    _ = (coefficientDegeneracyHom M i F ≫
-          coefficientBarι M ((nerve C).σ i F)) ≫
-            coefficientBarDegeneracy M j.succ := (Category.assoc _ _ _).symm
-    _ = (coefficientBarι M F ≫ coefficientBarDegeneracy M i) ≫
-            coefficientBarDegeneracy M j.succ := by
-      exact congrArg (fun k ↦ k ≫ coefficientBarDegeneracy M j.succ) hDegR₁.symm
-    _ = coefficientBarι M F ≫
-          (coefficientBarDegeneracy M i ≫ coefficientBarDegeneracy M j.succ) :=
-      Category.assoc _ _ _
+  simpa only [coefficientBarSimplicial_σ, coefficientBarSimplicial_obj] using
+    (coefficientBarSimplicial M).σ_comp_σ hij
 
 end CategoryTheory.CategoryHomology
 

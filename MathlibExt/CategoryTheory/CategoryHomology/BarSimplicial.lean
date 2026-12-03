@@ -39,35 +39,40 @@ variable {C : Type u₁} [Category.{v₁} C]
   [HasCoproducts.{max u₁ v₁} A]
   (M : CategoryTheory.Functor C A)
 
-/-- Simplicial data of the category bar with covariant coefficients. -/
-noncomputable def coefficientBarData : SimplicialObject.Data A where
-  obj := coefficientBarObj M
-  δ := coefficientBarFace M
-  σ := coefficientBarDegeneracy M
-  δ_comp_δ h := coefficientBarFace_comp_face M _ _ h
-  δ_comp_σ_of_le h := coefficientBar_face_degeneracy_of_le M _ _ h
-  δ_comp_σ_self := coefficientBar_face_degeneracy_self M _
-  δ_comp_σ_succ := coefficientBar_face_degeneracy_succ M _
-  δ_comp_σ_of_gt h := coefficientBar_face_degeneracy_of_gt M _ _ h
-  σ_comp_σ h := coefficientBarDegeneracy_comp_degeneracy M _ _ h
+/-- The degree objects `∐ F : ComposableArrows C n, M.obj F.left`, face maps
+`coefficientBarFace M i` and degeneracies `coefficientBarDegeneracy M i` form simplicial
+data. Its six identities are those of the canonical `coefficientBarSimplicial M`. -/
+noncomputable def coefficientBarData : SimplicialObject.Data A :=
+  let X := coefficientBarSimplicial M
+  { obj := coefficientBarObj M
+    δ := coefficientBarFace M
+    σ := coefficientBarDegeneracy M
+    δ_comp_δ h := by
+      simpa only [X, coefficientBarSimplicial_δ, coefficientBarSimplicial_obj] using X.δ_comp_δ h
+    δ_comp_σ_of_le h := by
+      simpa only [X, coefficientBarSimplicial_δ, coefficientBarSimplicial_σ,
+        coefficientBarSimplicial_obj] using X.δ_comp_σ_of_le h
+    δ_comp_σ_self := by
+      intro n i
+      simpa only [X, coefficientBarSimplicial_δ, coefficientBarSimplicial_σ,
+        coefficientBarSimplicial_obj] using X.δ_comp_σ_self (i := i)
+    δ_comp_σ_succ := by
+      intro n i
+      simpa only [X, coefficientBarSimplicial_δ, coefficientBarSimplicial_σ,
+        coefficientBarSimplicial_obj] using X.δ_comp_σ_succ (i := i)
+    δ_comp_σ_of_gt h := by
+      simpa only [X, coefficientBarSimplicial_δ, coefficientBarSimplicial_σ,
+        coefficientBarSimplicial_obj] using X.δ_comp_σ_of_gt h
+    σ_comp_σ h := by
+      simpa only [X, coefficientBarSimplicial_σ, coefficientBarSimplicial_obj] using X.σ_comp_σ h }
 
 -- The simplicial bar and its degree-object formula are supplied by the canonical
 -- all-simplex construction in BarConstruction.
 
-/-- The simplicial coefficient bar sends a coface generator to the corresponding bar face map. -/
-@[simp]
-theorem coefficientBarSimplicial_map_δ {n : ℕ} (i : Fin (n + 2)) :
-    (coefficientBarSimplicial M).map (SimplexCategory.δ i).op =
-      coefficientBarFace M i := by
-  exact coefficientBarSimplicial_δ M i
-
-/-- The simplicial coefficient bar sends a codegeneracy generator to the corresponding bar
-degeneracy map. -/
-@[simp]
-theorem coefficientBarSimplicial_map_σ {n : ℕ} (i : Fin (n + 1)) :
-    (coefficientBarSimplicial M).map (SimplexCategory.σ i).op =
-      coefficientBarDegeneracy M i := by
-  exact coefficientBarSimplicial_σ M i
+-- Compatibility names used by the published Roos projection callers. The
+-- canonical generator laws remain the documented declarations in BarConstruction.
+alias coefficientBarSimplicial_map_δ := coefficientBarSimplicial_δ
+alias coefficientBarSimplicial_map_σ := coefficientBarSimplicial_σ
 
 -- The alternating-face bar complex is the canonical coefficientBarComplex from
 -- BarConstruction, under the same preadditive hypothesis.
@@ -76,13 +81,15 @@ section
 
 variable [Abelian A]
 
-/-- Normalized coefficient bar complex. -/
+/-- The normalized Moore chain complex
+`(AlgebraicTopology.normalizedMooreComplex A).obj (coefficientBarSimplicial M)` of the
+simplicial coefficient bar, for an abelian coefficient category `A`. -/
 noncomputable def normalizedCoefficientBarComplex : ChainComplex A ℕ :=
   (AlgebraicTopology.normalizedMooreComplex A).obj
     (coefficientBarSimplicial M)
 
-/-- Homology of a small category with coefficients in the covariant functor `M`, computed by the
-normalized category bar complex. -/
+/-- Degree `n` homology of the normalized Moore coefficient bar:
+`(normalizedCoefficientBarComplex M).homology n`. -/
 noncomputable abbrev homologyWithCoefficients (n : ℕ) : A :=
   (normalizedCoefficientBarComplex M).homology n
 
