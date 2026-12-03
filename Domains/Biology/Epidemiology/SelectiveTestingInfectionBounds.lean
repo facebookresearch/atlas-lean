@@ -25,16 +25,18 @@ and has received a positive result by `d`, with `R ⊆ T`. Surveillance reveals 
 `P(C)`. Conditional probabilities are those of `ProbabilityTheory.cond`, read as real numbers
 (`μ[|B].real A`), so that a conditional probability given an event of probability `0` is `0`.
 
-If positive results are always correct, `P(C | R) = 1`, and the infection rates among the
-untested and among the tested negatives lie in credible intervals,
-`P(C | Tᶜ) ∈ [L₀, U₀]` and `P(C | T ∩ Rᶜ) ∈ [L₁₀, U₁₀]`, the law of total probability gives
+Positive results are always correct, `P(C | R) = 1`, exactly when specificity on the tested is
+one, `P(Rᶜ | T ∩ Cᶜ) = 1`, whenever `P(R) > 0` and `P(T ∩ Cᶜ) > 0`. If positive results are always
+correct and the infection rates among the untested and among the tested negatives lie in credible
+intervals, `P(C | Tᶜ) ∈ [L₀, U₀]` and `P(C | T ∩ Rᶜ) ∈ [L₁₀, U₁₀]`, the law of total probability
+gives
 
 `P(R) + L₀ P(Tᶜ) + L₁₀ P(Rᶜ | T) P(T) ≤ P(C) ≤ P(R) + U₀ P(Tᶜ) + U₁₀ P(Rᶜ | T) P(T)`.
 
 ## Main results
 
-* `infectionRate_bounds`: under these assumptions, the equivalence of `P(C | R) = 1` with
-  specificity one on the tested, `P(Rᶜ | T ∩ Cᶜ) = 1`, when `P(T ∩ Cᶜ) > 0`, the bound above, the
+* `infectionRate_bounds`: the equivalence of `P(C | R) = 1` with specificity one on the tested
+  when `P(R) > 0` and `P(T ∩ Cᶜ) > 0`; and, under the three assumptions above, the bound, the
   identity `P(R) = P(R | T) P(T)`, the width `(U₁₀ - L₁₀) P(Rᶜ | T) P(T) + (U₀ - L₀) P(Tᶜ)` of
   the interval, which is at least `P(Tᶜ)` when `U₀ - L₀ = 1`, the interval
   `[P(R | T) + L₁₀ P(Rᶜ | T), P(R | T) + U₁₀ P(Rᶜ | T)]` for the infection rate `P(C | T)` of the
@@ -42,21 +44,13 @@ untested and among the tested negatives lie in credible intervals,
   `0 ≤ L₀`, `U₀ ≤ 1`, `0 ≤ L₁₀` and `U₁₀ ≤ 1`: every value between the two bounds is the
   infection rate of a population with the same surveillance data that satisfies the same
   assumptions.
-* `measureReal_eq_strata`: for a finite measure, measurable `T` and `R` with `R ⊆ T` and any `C`,
-  `P(C) = P(C ∩ R) + P(C ∩ Tᶜ) + P(C ∩ T ∩ Rᶜ)`.
-* `cond_real_eq_one_iff`: for a finite measure, measurable `C`, `T` and `R` with `R ⊆ T`,
-  `P(R) > 0` and `P(T ∩ Cᶜ) > 0`, `P(C | R) = 1` exactly when `P(Rᶜ | T ∩ Cᶜ) = 1`.
-* `measureReal_mem_Icc_of_strata`: for a finite measure, measurable `T` and `R` with `R ⊆ T` and
-  any `C`, the bound with `P(T ∩ Rᶜ)` in place of `P(Rᶜ | T) P(T)` under the assumptions
-  multiplied by the probabilities of their strata, `P(C ∩ R) = P(R)`,
-  `L₀ P(Tᶜ) ≤ P(C ∩ Tᶜ) ≤ U₀ P(Tᶜ)` and `L₁₀ P(T ∩ Rᶜ) ≤ P(C ∩ T ∩ Rᶜ) ≤ U₁₀ P(T ∩ Rᶜ)`, which
-  need no conditional probability and hold automatically on a stratum of probability `0`.
 
 ## References
 
 * C. F. Manski and F. Molinari, "Estimating the COVID-19 infection rate: anatomy of an inference
-  problem", *Journal of Econometrics* 220(1) (2021), 181–192, Section 2.1, Equations (1)–(6),
-  and Section 2.2, the worst case and Equation (7).
+  problem", *Journal of Econometrics* 220(1) (2021), 181–192, Section 2.1, Equations (1)–(6)
+  and the equivalence with specificity one (with footnote 4), and Section 2.2, the worst case
+  and Equation (7).
 -/
 
 @[expose] public section
@@ -74,7 +68,7 @@ private lemma cond_real_mul (μ : Measure Ω) [IsFiniteMeasure μ] {s : Set Ω}
 
 -- The law of total probability over the positives `R`, the untested `Tᶜ` and the tested
 -- negatives `T ∩ Rᶜ`.
-lemma measureReal_eq_strata (μ : Measure Ω) [IsFiniteMeasure μ] {C T R : Set Ω}
+private lemma measureReal_eq_strata (μ : Measure Ω) [IsFiniteMeasure μ] {C T R : Set Ω}
     (hT : MeasurableSet T) (hR : MeasurableSet R) (hRT : R ⊆ T) :
     μ.real C = μ.real (C ∩ R) + μ.real (C ∩ Tᶜ) + μ.real (C ∩ (T ∩ Rᶜ)) := by
   have h₁ := measureReal_inter_add_sdiff (μ := μ) (s := C) hT
@@ -84,7 +78,7 @@ lemma measureReal_eq_strata (μ : Measure Ω) [IsFiniteMeasure μ] {C T R : Set 
   linarith
 
 -- The bound with each assumption multiplied by the probability of its stratum.
-lemma measureReal_mem_Icc_of_strata (μ : Measure Ω) [IsFiniteMeasure μ] {C T R : Set Ω}
+private lemma measureReal_mem_Icc_of_strata (μ : Measure Ω) [IsFiniteMeasure μ] {C T R : Set Ω}
     (hT : MeasurableSet T) (hR : MeasurableSet R) (hRT : R ⊆ T) {L₀ U₀ L₁₀ U₁₀ : ℝ}
     (hspec : μ.real (C ∩ R) = μ.real R)
     (h₀ : L₀ * μ.real Tᶜ ≤ μ.real (C ∩ Tᶜ) ∧ μ.real (C ∩ Tᶜ) ≤ U₀ * μ.real Tᶜ)
@@ -96,7 +90,7 @@ lemma measureReal_mem_Icc_of_strata (μ : Measure Ω) [IsFiniteMeasure μ] {C T 
   constructor <;> linarith [h₀.1, h₀.2, h₁₀.1, h₁₀.2]
 
 -- Positive results are always correct exactly when specificity on the tested is one.
-lemma cond_real_eq_one_iff (μ : Measure Ω) [IsFiniteMeasure μ] {C T R : Set Ω}
+private lemma cond_real_eq_one_iff (μ : Measure Ω) [IsFiniteMeasure μ] {C T R : Set Ω}
     (hC : MeasurableSet C) (hT : MeasurableSet T) (hR : MeasurableSet R) (hRT : R ⊆ T)
     (hRpos : 0 < μ.real R) (hTC : 0 < μ.real (T ∩ Cᶜ)) :
     μ[|R].real C = 1 ↔ μ[|T ∩ Cᶜ].real Rᶜ = 1 := by
@@ -185,13 +179,17 @@ population `Ω` and, for a date `d`, let `C`, `T` and `R` be the measurable even
 `T_d = 1` and `R_d = 1` that a person has been infected by `d`, has been tested by `d` (at most
 once) and has received a positive result by `d`, with `R ⊆ T`. Write `P(A | B)` for the
 conditional probability `μ[|B].real A` (`ProbabilityTheory.cond`), which is `0` when `P(B) = 0`.
-Assume that positive results are always correct, `P(C | R) = 1` (so `P(R) > 0`), and that
-`P(C | Tᶜ) ∈ [L₀, U₀]` and `P(C | T ∩ Rᶜ) ∈ [L₁₀, U₁₀]`. Let
+Let `L₀`, `U₀`, `L₁₀` and `U₁₀` be real numbers, and let
 `lower = P(R) + L₀ P(Tᶜ) + L₁₀ P(Rᶜ | T) P(T)` and
-`upper = P(R) + U₀ P(Tᶜ) + U₁₀ P(Rᶜ | T) P(T)`. Then:
+`upper = P(R) + U₀ P(Tᶜ) + U₁₀ P(Rᶜ | T) P(T)`.
 
-* if `P(T ∩ Cᶜ) > 0`, the assumption `P(C | R) = 1` is equivalent to specificity one on the
-  tested, `P(Rᶜ | T ∩ Cᶜ) = 1`;
+First, if `P(R) > 0` and `P(T ∩ Cᶜ) > 0`, positive results are always correct, `P(C | R) = 1`,
+exactly when specificity on the tested is one, `P(Rᶜ | T ∩ Cᶜ) = 1`.
+
+Second, assume that positive results are always correct, `P(C | R) = 1` (so `P(R) > 0`), and that
+`P(C | Tᶜ) ∈ [L₀, U₀]` and `P(C | T ∩ Rᶜ) ∈ [L₁₀, U₁₀]` (so `0 ∈ [L₀, U₀]` if `P(Tᶜ) = 0`, and
+`0 ∈ [L₁₀, U₁₀]` if `P(T ∩ Rᶜ) = 0`). Then:
+
 * `P(R) = P(R | T) P(T)`, and `lower ≤ P(C) ≤ upper`;
 * the width of the interval is `upper - lower = (U₁₀ - L₁₀) P(Rᶜ | T) P(T) + (U₀ - L₀) P(Tᶜ)`,
   and if `U₀ - L₀ = 1`, then `upper - lower ≥ P(Tᶜ)`;
@@ -204,17 +202,18 @@ Assume that positive results are always correct, `P(C | R) = 1` (so `P(R) > 0`),
   `ν(C' | R') = 1`, `ν(C' | T'ᶜ) ∈ [L₀, U₀]` and `ν(C' | T' ∩ R'ᶜ) ∈ [L₁₀, U₁₀]`, and whose
   infection rate is `ν(C') = p`.
 
-C. F. Manski and F. Molinari, "Estimating the COVID-19 infection rate: anatomy of an inference
-problem", *Journal of Econometrics* 220(1) (2021), 181–192, Section 2.1, Equations (1)–(6), and
-Section 2.2, the worst case and Equation (7), for all but the sharpness. -/
+Source: C. F. Manski and F. Molinari, "Estimating the COVID-19 infection rate: anatomy of an
+inference problem", *Journal of Econometrics* 220(1) (2021), 181–192: Section 2.1, Equations
+(1)–(6) and the equivalence of `P(C | R) = 1` with specificity one (with footnote 4), and
+Section 2.2, the worst case and Equation (7). The sharpness is not stated there. -/
 theorem infectionRate_bounds (μ : Measure Ω) [IsProbabilityMeasure μ] {C T R : Set Ω}
     (hC : MeasurableSet C) (hT : MeasurableSet T) (hR : MeasurableSet R) (hRT : R ⊆ T)
-    {L₀ U₀ L₁₀ U₁₀ : ℝ} (hspec : μ[|R].real C = 1) (h₀ : μ[|Tᶜ].real C ∈ Icc L₀ U₀)
-    (h₁₀ : μ[|T ∩ Rᶜ].real C ∈ Icc L₁₀ U₁₀) :
+    (L₀ U₀ L₁₀ U₁₀ : ℝ) :
     let lower := μ.real R + L₀ * μ.real Tᶜ + L₁₀ * μ[|T].real Rᶜ * μ.real T
     let upper := μ.real R + U₀ * μ.real Tᶜ + U₁₀ * μ[|T].real Rᶜ * μ.real T
-    ((0 < μ.real (T ∩ Cᶜ) → (μ[|R].real C = 1 ↔ μ[|T ∩ Cᶜ].real Rᶜ = 1)) ∧
-        μ.real R = μ[|T].real R * μ.real T ∧ lower ≤ μ.real C ∧ μ.real C ≤ upper) ∧
+    (0 < μ.real R → 0 < μ.real (T ∩ Cᶜ) → (μ[|R].real C = 1 ↔ μ[|T ∩ Cᶜ].real Rᶜ = 1)) ∧
+    (μ[|R].real C = 1 → μ[|Tᶜ].real C ∈ Icc L₀ U₀ → μ[|T ∩ Rᶜ].real C ∈ Icc L₁₀ U₁₀ →
+      (μ.real R = μ[|T].real R * μ.real T ∧ lower ≤ μ.real C ∧ μ.real C ≤ upper) ∧
       (upper - lower = (U₁₀ - L₁₀) * μ[|T].real Rᶜ * μ.real T + (U₀ - L₀) * μ.real Tᶜ ∧
         (U₀ - L₀ = 1 → μ.real Tᶜ ≤ upper - lower)) ∧
       (μ[|T].real C ∈ Icc (μ[|T].real R + L₁₀ * μ[|T].real Rᶜ)
@@ -225,8 +224,9 @@ theorem infectionRate_bounds (μ : Measure Ω) [IsProbabilityMeasure μ] {C T R 
           IsProbabilityMeasure ν ∧ MeasurableSet C' ∧ MeasurableSet T' ∧ MeasurableSet R' ∧
           R' ⊆ T' ∧ ν.real T' = μ.real T ∧ ν[|T'].real R' = μ[|T].real R ∧
           ν[|R'].real C' = 1 ∧ ν[|T'ᶜ].real C' ∈ Icc L₀ U₀ ∧
-          ν[|T' ∩ R'ᶜ].real C' ∈ Icc L₁₀ U₁₀ ∧ ν.real C' = p) := by
+          ν[|T' ∩ R'ᶜ].real C' ∈ Icc L₁₀ U₁₀ ∧ ν.real C' = p)) := by
   intro lower upper
+  refine ⟨fun hRpos hTC ↦ cond_real_eq_one_iff μ hC hT hR hRT hRpos hTC, fun hspec h₀ h₁₀ ↦ ?_⟩
   -- Positive results have positive probability, by the specificity assumption.
   have hRpos : 0 < μ.real R := by
     refine measureReal_nonneg.lt_of_ne fun h ↦ ?_
@@ -270,8 +270,7 @@ theorem infectionRate_bounds (μ : Measure Ω) [IsProbabilityMeasure μ] {C T R 
     rw [inter_right_comm, hTR, inter_comm R C, hspec', sdiff_eq, inter_right_comm,
       inter_comm _ C] at this
     linarith
-  refine ⟨⟨fun h ↦ cond_real_eq_one_iff μ hC hT hR hRT hRpos h, hPR.symm, hlower ▸ hbound.1,
-    hupper ▸ hbound.2⟩, ⟨hwidth, fun h ↦ ?_⟩, ⟨?_, ?_⟩, ?_⟩
+  refine ⟨⟨hPR.symm, hlower ▸ hbound.1, hupper ▸ hbound.2⟩, ⟨hwidth, fun h ↦ ?_⟩, ⟨?_, ?_⟩, ?_⟩
   · rw [hwidth, h, one_mul, le_add_iff_nonneg_left, mul_assoc]
     exact mul_nonneg (sub_nonneg.2 (h₁₀.1.trans h₁₀.2))
       (mul_nonneg measureReal_nonneg measureReal_nonneg)
