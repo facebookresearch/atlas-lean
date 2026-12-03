@@ -18,8 +18,10 @@ map $\mathcal{A}(R^{\mathrm{un}}) \to \mathcal{A}_0(k^s)$ surjective, which give
 $0 \to \mathcal{A}^\circ(R^{\mathrm{un}}) \to \mathcal{A}(R^{\mathrm{un}}) \to \pi_0(\mathcal{A}_0) \to 0$ with
 $\mathcal{A}(R^{\mathrm{un}}) = A(K_v^{\mathrm{un}})$; a class of $H^1(G_v/I_v, \mathcal{A}^\circ(R^{\mathrm{un}}))$ is represented by an
 $\mathcal{A}^\circ$-torsor whose special fibre has a point by Lang's lemma for connected algebraic groups over finite fields, and
-then the torsor has a point over $R$ by Hensel's lemma; and $H^2(G_v/I_v, \mathcal{A}^\circ(R^{\mathrm{un}})) = 0$ because $G_v/I_v$
-has cohomological dimension $1$. His Remark I.3.9, p. 47, only observes that the proof becomes much simpler when $A$ has
+then the torsor has a point over $R$ by Hensel's lemma; and, for each $n$, $H^2(G_v/I_v, \mathcal{A}^\circ(R^{\mathrm{un}}/\mathfrak{m}^n)) = 0$
+because $G_v/I_v$ has cohomological dimension $1$ and these reductions are torsion, which implies
+$H^2(G_v/I_v, \mathcal{A}^\circ(R^{\mathrm{un}})) = 0$ by the passage to the limit that Milne credits to Serre (1967a, I §2,
+Lemma 3). His Remark I.3.9, p. 47, only observes that the proof becomes much simpler when $A$ has
 good reduction; it states no further result.
 
 The node also covers two clauses of the local form of the reduction lemma at such a place $v$, for an integer $m \ge 1$

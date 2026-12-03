@@ -7,7 +7,8 @@ the maximal extension of $K$ unramified outside $S$, $G_S = \operatorname{Gal}(K
 $R_{K,S} = \bigcap_{v \notin S} \mathcal{O}_v$ the ring of $S$-integers. Let $m \ge 1$ be an integer that is a unit in $R_{K,S}$;
 when $S$ is the set of all places, $K_S = \bar K$, $G_S = G_K$, $R_{K,S} = K$ and $m$ is any integer $\ge 1$. Write
 $A_m = A[m](\bar K)$, the points of order dividing $m$ (the kernel of multiplication by $m$, an
-[isogeny](../../../../AlgebraicGeometry/abelian-varieties/isogenies-of-abelian-schemes.md)), and for an abelian group $M$
+[isogeny](../../../../AlgebraicGeometry/abelian-varieties/isogenies-of-abelian-schemes.md)), which lie in $A(K_S)$ by the
+[reduction lemma](reduction-lemma-for-isogenies.md), so that $G_S$ acts on $A_m$ and on each $A_{m^n}$; and for an abelian group $M$
 let $M(m)$ be its $m$-primary part, the elements killed by a power of $m$, and $A(m) = \bigcup_n A_{m^n}$.
 
 For each place $v$ fix a $K$-embedding $\bar K \to \bar K_v$, which identifies $G_v = \operatorname{Gal}(\bar K_v/K_v)$ with
@@ -45,6 +46,7 @@ places ([local triviality almost everywhere](local-triviality-almost-everywhere.
 - [Néron model of an abelian variety](../../../../AlgebraicGeometry/abelian-varieties/neron-model.md), for good and bad reduction at a place
 - [Isogenies of abelian schemes](../../../../AlgebraicGeometry/abelian-varieties/isogenies-of-abelian-schemes.md), for multiplication by $m$ and its kernel $A[m]$
 - [Galois groups with restricted ramification and their modules](../../../algebraic-number-theory/galois-representations/galois-cohomology-of-number-fields/galois-groups-with-restricted-ramification.md), for $K_S$, $G_S$ and the decomposition groups
+- [The reduction lemma for isogenies over the ring of S-integers](reduction-lemma-for-isogenies.md), for $A_m \subseteq A(K_S)$ and $A_{m^n} \subseteq A(K_S)$, through which $G_S$ acts on $A_m$ and on $A_{m^n}$
 - [Cohomology of a profinite group with discrete coefficients](../../../../RepresentationTheory/group-cohomology/profinite-group-cohomology/discrete-coefficients/cohomology-with-discrete-coefficients.md), for the cohomology groups and restriction
 - [Tate cohomology groups of a finite group](../../../../RepresentationTheory/group-cohomology/tate-cohomology-and-the-herbrand-quotient/tate-cohomology.md), for the groups at the archimedean places
 
@@ -53,6 +55,6 @@ places ([local triviality almost everywhere](local-triviality-almost-everywhere.
 - J. S. Milne, *Arithmetic Duality Theorems*, 2nd ed., 2006, <https://www.jmilne.org/math/Books/ADTnot.pdf>:
   Chapter I, §6, pp. 72–73 (the conventions of the section: $S$, $K_S$, $G_S$, $R_{K,S}$, $m$ a unit in $R_{K,S}$, the
   fixed embeddings $K^s \to K_v^s$, $H^r(G_S, X)$, $H^r(K_v, X)$ with Tate cohomology at the archimedean primes, and
-  $H^r(\cdot, X(m)) = \varinjlim H^r(\cdot, X_{m^n})$), and pp. 74–75 (the definitions of $\text{Ш}_S(K, A)$, $S_S(K, A)_m$
+  $H^r(\cdot, X(m)) = \varinjlim H^r(\cdot, X_{m^n})$), Lemma 6.1, p. 73 (the points of $A_m$ have their coordinates in $K_S$), and pp. 74–75 (the definitions of $\text{Ш}_S(K, A)$, $S_S(K, A)_m$
   and $S_S(K, A, m)$, $S_S(K, A, m) = \varinjlim S_S(K, A)_{m^n}$, and $\text{Ш}(K, A)$ and $S(K, A, m)$ when $S$ contains all
   primes). Milne works over a global field; this page takes $K$ a number field.
