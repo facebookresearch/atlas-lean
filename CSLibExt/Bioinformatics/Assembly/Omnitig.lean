@@ -898,12 +898,14 @@ theorem WalkFrom.drop {u v : V} {s : List E} (h : WalkFrom G u v s) (k : ℕ)
     (hk : k < s.length) : WalkFrom G (G.src s[k]) v (s.drop k) :=
   walkFrom_suffix G u v s h k hk
 
--- A walk from `u` to `v` that avoids `b` can be shortened to one whose targets are distinct and
--- different from `u`.
+-- If a walk from `u` to `v` avoids `b`, so does some walk from `u` to `v` whose targets are
+-- distinct and different from `u`.
 theorem WalkFrom.exists_simple {u v : V} {s : List E} (h : WalkFrom G u v s) {b : E}
     (hb : b ∉ s) : ∃ q, WalkFrom G u v q ∧ b ∉ q ∧ (q.map G.tgt).Nodup ∧ u ∉ q.map G.tgt :=
   walkFrom_shortest G b u v s h hb
 
+-- A nonempty closed walk at `u` that avoids `a` and `b` gives, for every `n`, a closed walk at `u`
+-- with at least `n` edges that avoids `a` and `b`.
 theorem WalkFrom.exists_long_closed {u : V} {D : List E} (h : WalkFrom G u u D) (hne : D ≠ [])
     {a b : E} (ha : a ∉ D) (hb : b ∉ D) (n : ℕ) :
     ∃ C, WalkFrom G u u C ∧ n ≤ C.length ∧ a ∉ C ∧ b ∉ C :=
@@ -922,7 +924,7 @@ theorem IsPath.drop {p : List E} (hp : IsPath G p) (k : ℕ) (hk : k < p.length)
     IsPath G (p.drop k) :=
   path_drop G p hp k hk
 
-theorem IsPath.not_mem_of_tgt_eq {p : List E} (hp : IsPath G p) {l a : E} (hl : l ∈ p.getLast?)
+theorem IsPath.notMem_of_tgt_eq {p : List E} (hp : IsPath G p) {l a : E} (hl : l ∈ p.getLast?)
     (ha : G.tgt a = G.tgt l) (hal : a ≠ l) : a ∉ p :=
   path_tgt_ne G p hp l a hl ha hal
 
@@ -931,16 +933,16 @@ theorem isPath_append_singleton {u v : V} {q : List E} {d : E} (h : WalkFrom G u
     (hd : G.tgt d = v) : IsPath G (q ++ [d]) :=
   path_append_edge G u v q d h hn hu hv hd
 
--- In an omnitig `w`, a closed path through `src w[i]` whose last edge is not `w[i - 1]`
--- contains `w[j]` for every `j ≥ i`.
+-- In an omnitig `w`, a closed path starting and ending at `src w[i]` (`1 ≤ i`) whose last edge is
+-- not `w[i - 1]` contains `w[j]` for every `j` with `i ≤ j < w.length`.
 theorem IsOmnitig.getElem_mem_of_isPath {w : List E} (hw : IsOmnitig G w) (i j : ℕ)
     (hi : 1 ≤ i) (hij : i ≤ j) (hj : j < w.length) {c : List E} (hp : IsPath G c)
     (hc : WalkFrom G (G.src w[i]) (G.src w[i]) c) {d : E} (hd : d ∈ c.getLast?)
     (hda : d ≠ w[i - 1]) : w[j] ∈ c :=
   omnitig_cycle_contains G w hw i j hi hij hj c hp hc d hd hda
 
--- In an omnitig `w`, a walk from `src w[j]` to `src w[i]` (`1 ≤ i ≤ j`) that avoids `w[j]`
--- ends with `w[i - 1]`.
+-- In an omnitig `w`, if a walk from `src w[j]` to `src w[i]` (`1 ≤ i ≤ j`) that avoids `w[j]` has
+-- a last edge, that edge is `w[i - 1]`.
 theorem IsOmnitig.eq_getElem_of_mem_getLast? {w : List E} (hw : IsOmnitig G w) (i j : ℕ)
     (hi : 1 ≤ i) (hij : i ≤ j) (hj : j < w.length) (s : List E)
     (hs : WalkFrom G (G.src w[j]) (G.src w[i]) s) (hb : w[j] ∉ s) {d : E}
@@ -948,7 +950,7 @@ theorem IsOmnitig.eq_getElem_of_mem_getLast? {w : List E} (hw : IsOmnitig G w) (
   omnitig_last_edge G w hw i j hi hij hj s hs hb d hd
 
 -- In an omnitig `w`, a walk from `src w[j]` to `src w[i]` (`i ≤ j`) that avoids `w[j]` and has
--- at least `i` edges ends with `w.take i`.
+-- at least `i` edges is a walk from `src w[j]` to `src w[0]` followed by `w.take i`.
 theorem IsOmnitig.exists_eq_append_take {w : List E} (hw : IsOmnitig G w) (j : ℕ)
     (hj : j < w.length) (i : ℕ) (hij : i ≤ j) (s : List E)
     (hs : WalkFrom G (G.src w[j]) (G.src w[i]) s) (hb : w[j] ∉ s) (hlen : i ≤ s.length) :
