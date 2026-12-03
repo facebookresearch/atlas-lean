@@ -59,20 +59,18 @@ open Set Filter Topology
 supremum of the empty set is `0` (`Real.sSup_empty`).
 
 Source: C. Czado and I. Van Keilegom, *Dependent censoring based on parametric copulas*,
-Biometrika 110 (2023), Section 3, define the pseudo-inverse by `ψ^{[-1]}(t) = ψ^{-1}(t)` for
-`0 ≤ t ≤ ψ(0)` and `ψ^{[-1]}(t) = 0` for `t ≥ ψ(0)`; writing it as a supremum is original to this
-formalization. -/
+Biometrika 110 (2023), Section 3, after equation (3.1), for the pseudo-inverse of a generator;
+the supremum formula is original to this formalization. -/
 noncomputable def generatorPseudoInv (ψ : ℝ → ℝ) (s : ℝ) : ℝ :=
   sSup {t ∈ Ioc (0 : ℝ) 1 | s ≤ ψ t}
 
 /-- **Archimedean copula.** For a generator `ψ : ℝ → ℝ`, read on `(0, 1]`,
 `archimedeanCopula ψ u v = ψ^{[-1]}(ψ u + ψ v)` (`generatorPseudoInv`) when `u > 0` and `v > 0`,
-and `0` otherwise, the value `ψ^{[-1]}(ψ(0) + ψ(v))` of the formula at `u = 0`, where `ψ(0)` may be
-`+∞`.
+and `archimedeanCopula ψ u v = 0` when `u ≤ 0` or `v ≤ 0`.
 
 Source: C. Czado and I. Van Keilegom, *Dependent censoring based on parametric copulas*,
-Biometrika 110 (2023), Section 3, equation (3.1); the value `0` off `(0, ∞)²` is original to this
-formalization. -/
+Biometrika 110 (2023), Section 3, equation (3.1); the value `0` when `u ≤ 0` or `v ≤ 0` is
+original to this formalization. -/
 noncomputable def archimedeanCopula (ψ : ℝ → ℝ) (u v : ℝ) : ℝ :=
   if 0 < u ∧ 0 < v then generatorPseudoInv ψ (ψ u + ψ v) else 0
 
@@ -80,8 +78,9 @@ variable {ψ : ℝ → ℝ}
 
 -- Below `ψ(w)` and above `ψ(1)`, the pseudo-inverse of a continuous strictly decreasing generator
 -- inverts it, with values in `[w, 1]`.
-theorem generatorPseudoInv_spec (hcont : ContinuousOn ψ (Ioc 0 1)) (hanti : StrictAntiOn ψ (Ioc 0 1))
-    {w s : ℝ} (hw : w ∈ Ioc (0 : ℝ) 1) (hs1 : ψ 1 ≤ s) (hsw : s ≤ ψ w) :
+theorem generatorPseudoInv_spec (hcont : ContinuousOn ψ (Ioc 0 1))
+    (hanti : StrictAntiOn ψ (Ioc 0 1)) {w s : ℝ} (hw : w ∈ Ioc (0 : ℝ) 1) (hs1 : ψ 1 ≤ s)
+    (hsw : s ≤ ψ w) :
     generatorPseudoInv ψ s ∈ Icc w 1 ∧ ψ (generatorPseudoInv ψ s) = s := by
   have hsub : Icc w 1 ⊆ Ioc 0 1 := fun x hx => ⟨hw.1.trans_le hx.1, hx.2⟩
   obtain ⟨x, hx, hψx⟩ := intermediate_value_Icc' hw.2 (hcont.mono hsub) ⟨hs1, hsw⟩
@@ -177,7 +176,8 @@ private theorem hasDerivAt_archimedeanCopula_left (hcont : ContinuousOn ψ (Ioc 
       refine mem_of_superset (Ioo_mem_nhds (a := -1) (b := -w) (by linarith [hg₀.2])
         (by linarith [hg₀.1])) ?_
       intro y hy
-      obtain ⟨s, hs, hsy⟩ := himage (show -y ∈ Ioo w 1 from ⟨by linarith [hy.2], by linarith [hy.1]⟩)
+      obtain ⟨s, hs, hsy⟩ :=
+        himage (show -y ∈ Ioo w 1 from ⟨by linarith [hy.2], by linarith [hy.1]⟩)
       exact ⟨s, hs, by simp [hsy]⟩
     have := (continuousAt_of_monotoneOn_of_image_mem_nhds hneg hnhds himg).neg
     simpa using this

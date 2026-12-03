@@ -21,8 +21,7 @@ import MathlibExt.Probability.DistributionalTransform
 A bivariate copula is a function `C` on the unit square `[0, 1]²` that is grounded
 (`C 0 v = C u 0 = 0`), has uniform margins (`C u 1 = u`, `C 1 v = v`) and is 2-increasing: every
 rectangle `[u₁, u₂] × [v₁, v₂]` in the square gets the nonnegative mass
-`C u₂ v₂ - C u₂ v₁ - C u₁ v₂ + C u₁ v₁`. These are exactly the restrictions to `[0, 1]²` of the
-distribution functions of the probability measures on `[0, 1]²` with uniform margins.
+`C u₂ v₂ - C u₂ v₁ - C u₁ v₂ + C u₁ v₁`.
 
 For a probability measure `μ` on `ℝ × ℝ`, the joint law of a pair `(T, C)` with marginal
 distribution functions `F_T = cdf μ.fst` and `F_C = cdf μ.snd`, a copula of `μ` is a copula `𝒞`
@@ -64,9 +63,8 @@ grounded, `C 0 v = 0` and `C u 0 = 0`, has uniform margins, `C 1 v = v` and `C u
 `0 ≤ v₁ ≤ v₂ ≤ 1`. Only the values of `C` on `[0, 1]²` are constrained.
 
 Source: C. Czado and I. Van Keilegom, *Dependent censoring based on parametric copulas*,
-Biometrika 110 (2023), Section 2, define a copula as a bivariate distribution function on
-`[0, 1]²` with uniform margins; its grounded, 2-increasing encoding is original to this
-formalization. -/
+Biometrika 110 (2023), Section 2, for the notion of a copula; the grounded, 2-increasing
+formulation is original to this formalization. -/
 structure IsCopula (C : ℝ → ℝ → ℝ) : Prop where
   zero_left : ∀ v ∈ Icc (0 : ℝ) 1, C 0 v = 0
   zero_right : ∀ u ∈ Icc (0 : ℝ) 1, C u 0 = 0
@@ -175,8 +173,7 @@ private theorem distribTransform_eq_cdf (m : Measure ℝ) [IsProbabilityMeasure 
 function `F = cdf m` is continuous. Then `F` pushes `m` forward to the uniform law on `[0, 1]`
 (Lebesgue measure restricted to `[0, 1]`): if `X` has law `m`, then `F(X)` is uniform on `[0, 1]`.
 
-Source: original to this formalization; it is the continuous case of the uniformity of the
-distributional transform, `hasLaw_distribTransform`. -/
+Source: original to this formalization, as the continuous case of `map_distribTransform_prod`. -/
 theorem map_cdf_eq_uniform (m : Measure ℝ) [IsProbabilityMeasure m] (hm : Continuous (cdf m)) :
     m.map (fun x => cdf m x) = volume.restrict (Icc (0 : ℝ) 1) := by
   have h := map_distribTransform_prod m
