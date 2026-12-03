@@ -84,7 +84,10 @@ of the binomial weights `StatMech.Percolation.binomialOffspringPMF m₀ q i`, wi
 `m₀ - i` truncated at `0`, and the Poisson weights with parameter `ν`, for all real `κ`, `γ` and
 `t`.
 
-Source: original to this formalization. -/
+Source: not stated in the main text of P. E. Parham and E. Michael, *Modeling the effects of weather
+and climate change on malaria transmission*, Environ. Health Perspect. 118 (2010), 620–626, which
+refers to its Supplemental Material for its stochastic population model. Defining the weights for
+all real `κ`, `γ` and `t` is original to this formalization. -/
 noncomputable def immigrationDeathLaw (κ γ : ℝ) (m₀ : ℕ) (t : ℝ) (n : ℕ) : ℝ :=
   ∑ x ∈ antidiagonal n, StatMech.Percolation.binomialOffspringPMF m₀ (exp (-(γ * t))) x.1 *
     (exp (-(κ / γ * (1 - exp (-(γ * t))))) * (κ / γ * (1 - exp (-(γ * t)))) ^ x.2 / x.2 !)
@@ -98,7 +101,11 @@ right derivative at `t = 0`. Here `immigrationDeathFlow κ γ u n` is
 `κ u(n - 1) + γ (n + 1) u(n + 1) - (κ + γ n) u(n)`, with no term `κ u(n - 1)` at `n = 0`: the
 chain moves `n → n + 1` at rate `κ` and `n → n - 1` at rate `γ n`.
 
-Source: original to this formalization. -/
+Source: not stated in the main text of P. E. Parham and E. Michael, *Modeling the effects of weather
+and climate change on malaria transmission*, Environ. Health Perspect. 118 (2010), 620–626, which
+names the chain by its birth rate and per-capita death rate and refers to its Supplemental Material
+for its stochastic population model. Encoding the equations as this predicate, with derivatives
+within `[0, ∞)`, is original to this formalization. -/
 structure IsImmigrationDeathForward (κ γ : ℝ) (m₀ : ℕ) (p : ℝ → ℕ → ℝ) : Prop where
   /-- The chain starts at `m₀`. -/
   initial : ∀ n, p 0 n = if n = m₀ then 1 else 0
@@ -306,7 +313,10 @@ theorem hasDerivAt_immigrationDeathLaw {γ : ℝ} (hγ : γ ≠ 0) (κ : ℝ) (m
 `t ↦ immigrationDeathLaw κ γ m₀ t` solves the Kolmogorov forward equations of the
 immigration–death chain started at `m₀` (`IsImmigrationDeathForward κ γ m₀`).
 
-Source: original to this formalization. -/
+Source: not stated in the main text of P. E. Parham and E. Michael, *Modeling the effects of weather
+and climate change on malaria transmission*, Environ. Health Perspect. 118 (2010), 620–626, which
+refers to its Supplemental Material for its stochastic population model. Stating it for every real
+`κ` and every `γ ≠ 0` is original to this formalization. -/
 theorem isImmigrationDeathForward_immigrationDeathLaw {γ : ℝ} (hγ : γ ≠ 0) (κ : ℝ) (m₀ : ℕ) :
     IsImmigrationDeathForward κ γ m₀ (immigrationDeathLaw κ γ m₀) where
   initial := immigrationDeathLaw_time_zero κ γ m₀
@@ -356,7 +366,10 @@ every initial state `m₀` and every complex number `z`, the series
 `∑ n, immigrationDeathLaw κ γ m₀ t n z^n` converges to
 `(1 + (z - 1) e^{-γ t})^{m₀} exp ((κ / γ)(z - 1)(1 - e^{-γ t}))`, read with `κ / 0 = 0`.
 
-Source: original to this formalization. -/
+Source: not stated in the main text of P. E. Parham and E. Michael, *Modeling the effects of weather
+and climate change on malaria transmission*, Environ. Health Perspect. 118 (2010), 620–626, which
+refers to its Supplemental Material for its stochastic population model. Stating it for all real
+`κ`, `γ` and `t` is original to this formalization. -/
 theorem hasSum_immigrationDeathLaw_mul_pow (κ γ : ℝ) (m₀ : ℕ) (t : ℝ) (z : ℂ) :
     HasSum (fun n => (immigrationDeathLaw κ γ m₀ t n : ℂ) * z ^ n)
       ((1 + (z - 1) * exp (-(γ * t))) ^ m₀ *
@@ -400,7 +413,9 @@ private lemma hasSum_immigrationDeathLaw_mul_pow_real (κ γ : ℝ) (m₀ : ℕ)
 /-- **Normalization of the immigration–death weights.** For all real `κ`, `γ` and `t` and every
 initial state `m₀`, the weights `immigrationDeathLaw κ γ m₀ t n` sum to `1` over the states `n`.
 
-Source: original to this formalization. -/
+Source: not stated in the main text of P. E. Parham and E. Michael, *Modeling the effects of weather
+and climate change on malaria transmission*, Environ. Health Perspect. 118 (2010), 620–626. Stating
+it for all real `κ`, `γ` and `t` is original to this formalization. -/
 theorem hasSum_immigrationDeathLaw (κ γ : ℝ) (m₀ : ℕ) (t : ℝ) :
     HasSum (immigrationDeathLaw κ γ m₀ t) 1 := by
   simpa using hasSum_immigrationDeathLaw_mul_pow_real κ γ m₀ t 1
@@ -409,7 +424,8 @@ theorem hasSum_immigrationDeathLaw (κ γ : ℝ) (m₀ : ℕ) (t : ℝ) :
 per-capita death rate `γ > 0`, a time `t ≥ 0`, every initial state `m₀` and every state `n`,
 `0 ≤ immigrationDeathLaw κ γ m₀ t n`.
 
-Source: original to this formalization. -/
+Source: not stated in the main text of P. E. Parham and E. Michael, *Modeling the effects of weather
+and climate change on malaria transmission*, Environ. Health Perspect. 118 (2010), 620–626. -/
 theorem immigrationDeathLaw_nonneg {κ γ t : ℝ} (hκ : 0 ≤ κ) (hγ : 0 < γ) (ht : 0 ≤ t)
     (m₀ n : ℕ) : 0 ≤ immigrationDeathLaw κ γ m₀ t n := by
   have hq1 : exp (-(γ * t)) ≤ 1 := exp_le_one_iff.2 (neg_nonpos.2 (mul_nonneg hγ.le ht))
@@ -636,7 +652,11 @@ for every state `n` and every time `t ≥ 0`, then `p t = immigrationDeathLaw κ
 `t ≥ 0`. In particular, with `C = 1`, this holds for a solution whose values `p t`, `t ≥ 0`, are
 probability laws on `ℕ`.
 
-Source: original to this formalization. -/
+Source: not stated in the main text of P. E. Parham and E. Michael, *Modeling the effects of weather
+and climate change on malaria transmission*, Environ. Health Perspect. 118 (2010), 620–626, which
+refers to its Supplemental Material for its stochastic population model. The class of solutions
+bounded on `[0, ∞) × ℕ` in which uniqueness is stated, and stating it for every real `κ`, are
+original to this formalization. -/
 theorem IsImmigrationDeathForward.eq_immigrationDeathLaw {κ γ C : ℝ} {m₀ : ℕ}
     {p : ℝ → ℕ → ℝ} (hγ : 0 < γ) (hp : IsImmigrationDeathForward κ γ m₀ p)
     (hb : ∀ t n, 0 ≤ t → |p t n| ≤ C) {t : ℝ} (ht : 0 ≤ t) :

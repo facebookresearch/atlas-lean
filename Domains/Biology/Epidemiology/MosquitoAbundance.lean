@@ -91,8 +91,9 @@ population dynamics", for the chain with birth rate `λ(R, T)` and per-capita de
 the Poisson limit with mean `λ(R, T)/μ(T)` independent of the initial condition (item 2) and the
 probability `exp[-λ(R, T)/μ(T)]` of extinction, used as the fadeout probability (item 3); Results,
 "R0 under static environmental conditions", with Equation 1 of Materials and Methods, for
-`R₀ ∝ M ∝ λ` at the equilibrium `λ(R, T)/μ(T)` (item 4). The generating function (item 1) and the
-description of the chain by the forward equations of its laws are original to this
+`R₀ ∝ M ∝ λ` at the equilibrium `λ(R, T)/μ(T)` (item 4). The generating function (item 1) is not
+stated in the main text, which refers to its Supplemental Material for its stochastic population
+model; describing the chain by the forward equations of its laws is original to this
 formalization. -/
 public theorem immigrationDeath_fadeout {lam : ℝ → ℝ → ℝ} {mu : ℝ → ℝ}
     (hlam : ∀ R T, 0 < lam R T) (hmu : ∀ T, 0 < mu T) (R T : ℝ) (m₀ : ℕ)
