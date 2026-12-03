@@ -78,13 +78,13 @@ theorem addrGraph_adj {p q : List Bool} :
   rintro rfl
   rcases h with ⟨b, hb⟩ | ⟨b, hb⟩ <;> simpa using congrArg List.length hb
 
-/-- **Admissible partitions of the nodes of a tree.** The nodes of a rooted binary tree are
-addressed by their paths from the root, lists of steps (`false` to the left child, `true` to the
-right child), and `addrGraph` joins each address `p` to its children `p ++ [false]` and
-`p ++ [true]`, so the edges among the nodes of a tree `T` (`nodeAddrs T`) are those of `T`. For a
-finite set `V` of addresses (the nodes) and a set `τ` of addresses (the tips), this is the finite
-set of partitions of `V` in which every part contains exactly one element of `τ` and induces a
-connected subgraph of `addrGraph`. -/
+/-- **Admissible partitions of the nodes of a tree.** The nodes of a rooted binary tree `T` are
+addressed by their paths from the root (`nodeAddrs T`), lists of steps (`false` to the left child,
+`true` to the right child), and each edge of `T` joins a node `p` to a child `p ++ [false]` or
+`p ++ [true]`; `addrGraph` joins every address to these two children. For a finite set `V` of
+addresses (the nodes) and a set `τ` of addresses (the tips), this is the finite set of partitions
+of `V` in which every part contains exactly one element of `τ` and induces a connected subgraph of
+`addrGraph`. -/
 noncomputable def admissiblePartitions (V τ : Finset (List Bool)) : Finset (Finpartition V) := by
   classical
   exact {P | ∀ s ∈ P.parts, #(s ∩ τ) = 1 ∧ (addrGraph.induce (s : Set (List Bool))).Connected}
