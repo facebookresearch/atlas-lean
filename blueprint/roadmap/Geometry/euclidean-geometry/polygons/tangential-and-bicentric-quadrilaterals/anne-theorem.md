@@ -8,13 +8,13 @@ if and only if $M = N$ or $P$ lies in the affine span of $M$ and $N$, which is t
 
 ## Remarks
 
-Dergiades and Christodoulou (Lemma 1) state the theorem for a quadrilateral $ABCD$ with $M$ and $N$ the midpoints of its diagonals $AC$ and $BD$, with signed areas: a point $O$ satisfies $(OAB) + (OCD) = (OBC) + (ODA)$ if and only if it lies on the Newton line $MN$. In a convex quadrilateral the four triangles $PAB$, $PBC$, $PCD$, $PDA$ have the orientation of $ABCD$ for every point $P$ of the closed region, so there the signed and the unsigned forms of the equation agree.
+Dergiades and Christodoulou (Lemma 1) state the theorem for a quadrilateral $ABCD$ with $M$ and $N$ the midpoints of its diagonals $AC$ and $BD$, with signed areas: a point $O$ satisfies $(OAB) + (OCD) = (OBC) + (ODA)$ if and only if it lies on the Newton line $MN$. In a convex quadrilateral the four triangles $PAB$, $PBC$, $PCD$, $PDA$ have the orientation of $ABCD$, or are degenerate, for every point $P$ of the closed region, so there the signed and the unsigned forms of the equation agree.
 
 The midpoints $M$ and $N$ coincide exactly when $ABCD$ is a parallelogram. For a convex quadrilateral that is not a parallelogram, a point $P$ of the closed region satisfies the equation if and only if $P$ lies on the line $MN$. Equivalently, the two sums are each half the area of $ABCD$ exactly on the line $MN$. For a parallelogram every point of the region satisfies the equation.
 
 ## Proof sketch
 
-With $ABCD$ oriented counterclockwise, the signed form $f(P)$ of $[PAB] + [PCD] - [PBC] - [PDA]$ is affine in $P$ and equals the unsigned form on the closed region, where all four triangles have the orientation of $ABCD$; $f$ vanishes at $M$ and $N$, and it is not identically zero unless $ABCD$ is a parallelogram, so its zero set is the line $MN$.
+With $ABCD$ oriented counterclockwise, the signed form $f(P)$ of $[PAB] + [PCD] - [PBC] - [PDA]$ is affine in $P$ and equals the unsigned form on the closed region, where all four triangles have the orientation of $ABCD$ or are degenerate; $f$ vanishes at $M$ and $N$, and it is not identically zero unless $ABCD$ is a parallelogram, so its zero set is the line $MN$.
 
 ## Sources
 
