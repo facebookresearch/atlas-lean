@@ -59,7 +59,7 @@ private lemma projection_comp (i j : ℕ) :
   intro z
   by_cases hi₀ : i = 0 <;> by_cases hi₁ : i = 1 <;>
     by_cases hj₀ : j = 0 <;> by_cases hj₁ : j = 1 <;>
-    simp_all [projection, p₀, p₁, LinearMap.comp_apply]
+    simp_all [projection, p₀, p₁, LinearMap.comp_apply, eq_comm] <;> rfl
 
 private lemma e_value (j n : ℕ) (v : ℤ × ℤ) :
     ((e j).f n).hom v = projection j v :=
