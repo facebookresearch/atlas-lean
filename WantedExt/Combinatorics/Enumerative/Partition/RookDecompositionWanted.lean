@@ -28,6 +28,7 @@ module
 import Batteries.Util.ProofWanted
 public import Mathlib.Analysis.Asymptotics.AsymptoticEquivalent
 public import MathlibExt.Combinatorics.Enumerative.Partition.RookParityFive
+public import MathlibExt.Combinatorics.Enumerative.Partition.RookParityFour
 public import MathlibExt.Combinatorics.Enumerative.Partition.RookParityThree
 public import MathlibExt.Combinatorics.Enumerative.Partition.RookPeriodicity
 public import MathlibExt.Analysis.SpecialFunctions.QPochhammer
@@ -142,15 +143,5 @@ Journal of Integer Sequences 29 (2026), Article 26.2.6, Corollary 9
 public theorem_wanted maxRookPartitionCount_four_isEquivalent :
     Asymptotics.IsEquivalent Filter.atTop (fun n : ℕ => (maxRookPartitionCount 4 n : ℝ))
       (fun n => (n : ℝ) ^ 3 / 9)
-
-/-- **Parity of the number of partitions with max-rook number 4.** Let $R_4(n)$ be the number of
-partitions of $n$ with max-rook number $4$. For every natural number $n > 16$, $R_4(n)$ is even if
-$n \equiv 4 \pmod 8$ or $n \equiv 6 \pmod 8$, and odd otherwise.
-
-Source: N. Guru Sharan, *Rook Decomposition of the Partition Function*,
-Journal of Integer Sequences 29 (2026), Article 26.2.6, Theorem 11
-(`jis-2026-26.2.6-thm-11`). -/
-public theorem_wanted maxRookPartitionCount_four_mod_two (n : ℕ) (hn : 16 < n) :
-    maxRookPartitionCount 4 n % 2 = if n % 8 = 4 ∨ n % 8 = 6 then 0 else 1
 
 end MetaMathlibExt
