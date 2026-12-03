@@ -17,8 +17,9 @@ import Mathlib.Analysis.Convex.SpecificFunctions.Basic
 # Invariance of scaled parameters under population-size rescaling
 
 Forward-in-time simulations of a diploid Wright–Fisher population of `N` individuals (`2N`
-gene copies), with per-generation mutation rate `μ`, genic selection coefficient `s` and
-recombination fraction `r` between two loci, are often sped up by a rescaling factor `Q > 1`.
+gene copies), with mutation rate `μ` per gene copy and per generation, genic selection
+coefficient `s` and recombination fraction `r` between two loci, are often sped up by a
+rescaling factor `Q > 1`.
 The rescaled model has `N' = N / Q` individuals and rates `μ' = Q μ`, `s' = Q s` and `r' = Q r`,
 and every epoch length and the run time are divided by `Q`, so that `t' = t / Q` generations of
 the rescaled run stand for `t` generations of the original one (Dabi and Schrider 2025,
@@ -38,8 +39,8 @@ Introduction). Diffusion time is measured in units of `2N` generations, `τ = t 
 3. The frequency `p = 1 / (2N)` of a single new copy becomes `p' = Q p`. For `s ≠ 0` the
    fixation probability of a new mutant becomes `(1 - e^{-2Qs}) / (1 - e^{-4Ns})` instead of
    `(1 - e^{-2s}) / (1 - e^{-4Ns})`, so the substitution rate per original generation is
-   multiplied by `(1 - e^{-2Qs}) / (Q (1 - e^{-2s}))`, a factor that tends to `1` exactly when
-   `Q s` tends to `0`.
+   multiplied by `(1 - e^{-2Qs}) / (Q (1 - e^{-2s}))`, a factor that, as a function of `s` for
+   fixed `Q`, tends to `1` exactly when `Q s` tends to `0`.
 
 The parameters are real numbers. The statements compare the scaled parameters and quantities
 expressed in them, not the finite Wright–Fisher chains, and they need neither `N` nor `N / Q`
@@ -172,12 +173,13 @@ private theorem tendsto_rescalingFactor_iff {Q : ℝ} (hQ : 1 < Q) {l : Filter �
     exact h2.congr' heq
 
 /-- **Invariance of scaled parameters under population-size rescaling.** Let `N > 0` be the
-number of individuals of a diploid Wright–Fisher population (`2N` gene copies), `μ`, `s` and `r`
-its per-generation mutation rate, genic selection coefficient and recombination fraction, and
-`Q > 1` a rescaling factor. As in Dabi and Schrider (2025, Introduction), the rescaled model has
-`N' = N / Q`, `μ' = Q μ`, `s' = Q s` and `r' = Q r`, and `t' = t / Q` of its generations stand for
-`t` generations of the original model. Write `θ = 4Nμ`, `σ = 2Ns`, `ρ = 4Nr` and `τ = t / (2N)`,
-and `u_σ = kimuraFixation σ` for Kimura's (1962) fixation probability. Then:
+number of individuals of a diploid Wright–Fisher population (`2N` gene copies), `μ` its mutation
+rate per gene copy and per generation, `s` its genic selection coefficient, `r` its recombination
+fraction, and `Q > 1` a rescaling factor. As in Dabi and Schrider (2025, Introduction), the
+rescaled model has `N' = N / Q`, `μ' = Q μ`, `s' = Q s` and `r' = Q r`, and `t' = t / Q` of its
+generations stand for `t` generations of the original model. Write `θ = 4Nμ`, `σ = 2Ns`,
+`ρ = 4Nr` and `τ = t / (2N)`, and `u_σ = kimuraFixation σ` for Kimura's (1962) fixation
+probability. Then:
 
 1. `θ' = θ`, `σ' = σ`, `ρ' = ρ` and `τ' = t' / (2N') = τ`. Hence every quantity
    `F(θ, σ, ρ, τ, x)` expressed in them and in an allele frequency `x` takes the same value for

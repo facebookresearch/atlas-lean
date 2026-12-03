@@ -13,8 +13,8 @@ import Domains.Biology.PopulationGenetics.Diffusion.PopulationSizeRescaling
 /-! Tests for population-size rescaling: the theorem's hypotheses hold for the parameters of
 Dabi and Schrider's main simulations; the neutral fixation probability of a new mutant is
 recovered by dividing by `Q`; a time in generations, such as the Kimura–Ohta mean absorption
-time, is divided by `Q`; and for `Q = 2` the substitution-rate factor is `(1 + e^{-2a}) / 2`,
-which tends to `1` as `a → 0` but differs from `1` at `a = 1`. -/
+time, is divided by `Q`; and for `Q = 2` and `a ≠ 0` the substitution-rate factor is
+`(1 + e^{-2a}) / 2`, which tends to `1` as `a → 0` but differs from `1` at `a = 1`. -/
 
 open Real Filter
 open scoped Topology
@@ -36,9 +36,9 @@ example :
   rw [h.2.1.1]
   norm_num
 
-/-- The neutral case of item 3, as Dabi and Schrider illustrate it: a new neutral mutant fixes
-with probability `Q / (2N)` in the rescaled model, and dividing by `Q` recovers the original
-`1 / (2N)`. -/
+/-- The neutral case of item 3, as Dabi and Schrider illustrate it: for `N > 0` and `Q > 1`, a
+new neutral mutant fixes with probability `Q / (2N)` in the rescaled model, and dividing by `Q`
+recovers the original `1 / (2N)`. -/
 example {N Q : ℝ} (hN : 0 < N) (hQ : 1 < Q) :
     kimuraFixation (2 * (N / Q) * (Q * 0)) (1 / (2 * (N / Q))) / Q = 1 / (2 * N) := by
   have h := (wrightFisher_populationSizeRescaling (μ := 0) (s := 0) (r := 0) hN hQ rfl rfl rfl
@@ -46,14 +46,14 @@ example {N Q : ℝ} (hN : 0 < N) (hQ : 1 < Q) :
   rw [mul_zero, mul_zero, kimuraFixation_neutral, h]
   field_simp
 
-/-- Item 2 for the Kimura–Ohta neutral mean absorption time: `2N T(x)` generations become
-`2N T(x) / Q` generations of the rescaled run. -/
-example {N Q μ s r : ℝ} (hN : 0 < N) (hQ : 1 < Q) (x : ℝ) :
+/-- Item 2 for the Kimura–Ohta neutral mean absorption time: for `N > 0` and `Q > 1`,
+`2N T(x)` generations become `2N T(x) / Q` generations of the rescaled run. -/
+example {N Q : ℝ} (hN : 0 < N) (hQ : 1 < Q) (x : ℝ) :
     2 * (N / Q) * meanAbsorptionTime x = 2 * N * meanAbsorptionTime x / Q :=
-  ((wrightFisher_populationSizeRescaling (μ := μ) (s := s) (r := r) hN hQ rfl rfl rfl
+  ((wrightFisher_populationSizeRescaling (μ := 0) (s := 0) (r := 0) hN hQ rfl rfl rfl
     rfl).2.1.2 _).1
 
-/-- For `Q = 2` the substitution-rate factor is `(1 + e^{-2a}) / 2`. -/
+/-- For `Q = 2` and `a ≠ 0`, the substitution-rate factor is `(1 + e^{-2a}) / 2`. -/
 theorem rescalingFactor_two {a : ℝ} (ha : a ≠ 0) :
     (1 - exp (-(2 * 2 * a))) / (2 * (1 - exp (-(2 * a)))) = (1 + exp (-(2 * a))) / 2 := by
   have h1 : 1 - exp (-(2 * a)) ≠ 0 := by
