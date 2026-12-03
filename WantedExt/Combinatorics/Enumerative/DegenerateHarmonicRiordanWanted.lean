@@ -10,6 +10,7 @@ module
 
 import Batteries.Util.ProofWanted
 public import MathlibExt.Combinatorics.Enumerative.DegenerateHarmonicRiordan
+public import MathlibExt.Combinatorics.Enumerative.DegenerateHarmonicStirlingTransform
 public import MathlibExt.Combinatorics.Enumerative.DegenerateHarmonicRankStirlingFirst
 
 namespace MetaMathlibExt
@@ -40,23 +41,6 @@ public theorem_wanted degenerateHarmonicRank_bernoulli_euler_sums {lam α : ℝ}
           (-1 : ℝ) ^ (k + 1) * degenerateEuler lam k / k.factorial *
             degenerateHarmonicRank lam α n (k - 1) =
         (((2 * α) ^ n)⁻¹ - 1) / (2 * α - 1))
-
-/-- **Degenerate harmonic numbers of rank and degenerate Stirling numbers of the second kind.**
-Let $\lambda > 0$ and $\alpha > 0$ be real and let $m$ and $n$ be natural numbers with
-$1 \le m \le n$. Write $S_{2,\lambda}(k, m)$ for the degenerate Stirling numbers of the second kind
-and $H_\lambda(n, r, \alpha)$ for the generalized degenerate harmonic numbers of rank $r$. Then
-$$\sum_{k=m}^{n} \frac{(-1)^k S_{2,\lambda}(k, m) H_\lambda(n, k-1, \alpha)}{k!} =
-\frac{(-1)^m}{m! \, \alpha^m}.$$
-
-Source: Ömer Duran, Neşe Ömür and Sibel Koparal, *Generalized Degenerate Harmonic Numbers and
-Their Applications with Riordan Arrays*, INTEGERS 24 (2024), Article A41, Theorem 9
-(`integers-2024-A41-thm-9`). -/
-public theorem_wanted degenerateHarmonicRank_stirlingSecond_sum {lam α : ℝ} (hlam : 0 < lam)
-    (hα : 0 < α) {n m : ℕ} (hm : 1 ≤ m) (hmn : m ≤ n) :
-    ∑ k ∈ Finset.Icc m n,
-        (-1 : ℝ) ^ k * degenerateStirlingSecond lam k m * degenerateHarmonicRank lam α n (k - 1) /
-          k.factorial =
-      (-1) ^ m / (m.factorial * α ^ m)
 
 end
 

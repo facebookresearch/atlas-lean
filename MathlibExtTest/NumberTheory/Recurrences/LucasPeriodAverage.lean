@@ -10,8 +10,10 @@ module
 
 import Mathlib.Algebra.Field.Rat
 import Mathlib.Tactic.NormNum
+import MathlibExt.NumberTheory.Recurrences.DegenerateSecondOrder
 import MathlibExt.NumberTheory.Recurrences.LucasBinetFormula
 import MathlibExt.NumberTheory.Recurrences.LucasPeriodAverage
+import Mathlib.Tactic.Ring
 
 /-! # Tests for periods and sums of second-order recurrences -/
 
@@ -286,3 +288,81 @@ example (hnd : IsNondegenerateLucasPair commonFactorParams.p commonFactorParams.
   not_dvd_lucasU_sum_of_gcd commonFactorParams hnd (by decide) 3 (by decide) (by decide)
 
 end MathlibExtTest.LucasPeriodAverage
+
+namespace MathlibExtTest.LucasIntegralAveragesLcm
+
+open MetaMathlibExt
+
+private abbrev params : LucasSequenceParams := ⟨1, 2, by decide⟩
+
+-- U₁, U₂, U₃ are 1, 1, -1. Both length-two sums are divisible by 2.
+private theorem two_sums : (∑ i ∈ Finset.Icc 1 2, lucasU params i) = 2 ∧
+    (∑ i ∈ Finset.Icc 1 2, lucasU params (i + 1)) = 0 := by
+  have hI : Finset.Icc (1 : ℕ) 2 = {1, 2} := by decide
+  have h₂ : lucasU params 2 = 1 := by
+    rw [show (2 : ℕ) = 0 + 2 by decide, lucasU_add_two, lucasU_zero, lucasU_one]
+    decide
+  have h₃ : lucasU params 3 = -1 := by
+    rw [show (3 : ℕ) = 1 + 2 by decide, lucasU_add_two, h₂, lucasU_one]
+    decide
+  rw [hI, Finset.sum_pair (by decide : (1 : ℕ) ≠ 2),
+    Finset.sum_pair (by decide : (1 : ℕ) ≠ 2)]
+  simp only [Nat.reduceAdd, lucasU_one, h₂, h₃]
+  decide
+
+-- Here 2 is not coprime to Q, but every recurrence still repeats modulo 2 from index 1.
+example : lucasAllAveragesIntegral params 2 := by
+  have havg : lucasAllAveragesIntegral params 2 := by
+    apply (lucasAllAveragesIntegral_iff_dvd_lucas_sums params 2).mpr
+    rw [two_sums.1, two_sums.2]
+    exact ⟨dvd_rfl, dvd_zero _⟩
+  have hm : 1 ∈ lucasAverageSet params :=
+    (mem_lucasAverageSet_iff_return_and_dvd_sum params 1).mpr
+      ⟨by decide, ⟨1, 0, by decide⟩, one_dvd _, one_dvd _, one_dvd _⟩
+  have hper (w : ℕ → ℤ)
+      (hw : ∀ k, w (k + 2) = params.p * w (k + 1) - params.q * w k)
+      (k : ℕ) (hk : 1 ≤ k) : w (k + 2) ≡ w k [ZMOD 2] := by
+    have hstep (j : ℕ) : w (j + 2) ≡ w (j + 1) [ZMOD 2] := by
+      apply Int.modEq_iff_dvd.mpr
+      refine ⟨w j, ?_⟩
+      rw [hw j]
+      simp
+    obtain ⟨j, rfl⟩ := Nat.exists_eq_succ_of_ne_zero (Nat.ne_of_gt hk)
+    exact (hstep (j + 1)).trans (hstep j)
+  simpa only [show Nat.lcm 1 2 = 2 by decide] using
+    lucasAllAveragesIntegral_lcm params 1 2 (by decide) hper havg hm
+
+private abbrev arithmeticParams : LucasSequenceParams := ⟨2, 1, by decide⟩
+
+-- The arithmetic Lucas sequence sums to 1035 at the lcm of the non-coprime moduli 9 and 15.
+-- Check that sum independently, and apply the public theorem to the same moduli.
+example : Nat.lcm 9 15 = 45 ∧ (∑ i ∈ Finset.Icc 1 45, lucasU arithmeticParams i) = 1035 ∧
+    lucasAllAveragesIntegral arithmeticParams 45 := by
+  have hU (j : ℕ) : lucasU arithmeticParams j = (j : ℤ) := by
+    have h := degenerate_secondOrder_closedForms.affine (lucasU arithmeticParams)
+      (fun k => by simpa only [arithmeticParams, one_mul] using lucasU_add_two arithmeticParams k) j
+    simpa only [lucasU_zero, lucasU_one, mul_one, mul_zero, sub_zero] using h
+  have hm : 9 ∈ lucasAverageSet arithmeticParams := by
+    apply (mem_lucasAverageSet_iff_return_and_dvd_sum arithmeticParams 9).mpr
+    simp only [hU, arithmeticParams, isCoprime_one_right, true_and]
+    decide
+  have havg : lucasAllAveragesIntegral arithmeticParams 15 := by
+    apply (lucasAllAveragesIntegral_iff_dvd_lucas_sums arithmeticParams 15).mpr
+    simp only [hU]
+    decide
+  have hper (w : ℕ → ℤ)
+      (hw : ∀ k, w (k + 2) = arithmeticParams.p * w (k + 1) - arithmeticParams.q * w k)
+      (k : ℕ) (_ : 1 ≤ k) : w (k + 15) ≡ w k [ZMOD 15] := by
+    have ha := degenerate_secondOrder_closedForms.affine w
+      (fun j => by simpa only [arithmeticParams, one_mul] using hw j)
+    apply Int.modEq_iff_dvd.mpr
+    refine ⟨w 0 - w 1, ?_⟩
+    rw [ha k, ha (k + 15), Nat.cast_add]
+    ring
+  have hlcm : Nat.lcm 9 15 = 45 := by decide
+  refine ⟨hlcm, ?_, hlcm ▸ lucasAllAveragesIntegral_lcm arithmeticParams 9 15
+    (by decide) hper havg hm⟩
+  simp only [hU]
+  decide
+
+end MathlibExtTest.LucasIntegralAveragesLcm
