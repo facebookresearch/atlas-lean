@@ -33,7 +33,7 @@ example (f : lambdaIntegral (⊤ : Subring ℂ) 1 ((4 : ℕ) : ℤ) (1 : Dirichl
   have hf := ((mem_lambdaIntegral (O := (⊤ : Subring ℂ))).mp f.2).1
   have h2 : ¬2 ∣ 1 := by norm_num
   rw [coe_lambdaIntegralHeckeT_apply]
-  refine eq_of_qCoeff_eq fun n => ?_
+  refine ModularFormClass.eq_of_forall_qCoeff_eq (one_mem_strictPeriods_Gamma1 1) fun n => ?_
   rw [(isHeckeFamily_heckeFamily_one_four 2 Nat.prime_two h2 _ hf).2 n,
     ModularForm.qCoeff_heckeTGamma1 Nat.prime_two h2 hf, heckeCoeff]
   norm_num

@@ -10,6 +10,7 @@ module
 
 public import MathlibExt.NumberTheory.ModularForms.LambdaIntegralTypeKEpsilon
 public import MathlibExt.NumberTheory.ModularForms.HeckeTypeStableCoefficients
+public import MathlibExt.NumberTheory.ModularForms.QCoeffExt
 
 /-!
 # The Hecke operators on λ-integral modular forms of type `(k, ε)`
@@ -85,12 +86,6 @@ theorem heckeSeq_comm {p p' : ℕ} (hp : 0 < p) (hp' : 0 < p') (hpp' : p.Coprime
 
 variable {O : Subring ℂ} [IsLocalRing O] {N k : ℕ} {ε : DirichletCharacter ℂ N}
 
--- A modular form on `Γ₁(N)` is determined by its `q`-coefficients.
-omit [IsLocalRing O] in
-theorem eq_of_qCoeff_eq {f g : ModularForm (Gamma1 N) (k : ℤ)}
-    (h : ∀ n, qCoeff f n = qCoeff g n) : f = g :=
-  ModularForm.qExpansion_injective one_pos (one_mem_strictPeriods_Gamma1 N) (PowerSeries.ext h)
-
 -- `heckeCoeff` is the Hecke recurrence applied to the `q`-coefficients.
 omit [IsLocalRing O] in
 theorem heckeCoeff_eq_heckeSeq (f : ModularForm (Gamma1 N) (k : ℤ)) (p n : ℕ) :
@@ -159,7 +154,7 @@ theorem commute_lambdaIntegralHeckeT (hε : ∀ d, ε d ∈ O) (hT : IsHeckeFami
   have h2 := hT p hp hpN f hty
   have h3 := hT p hp hpN _ h1.1
   have h4 := hT p' hp' hp'N _ h2.1
-  refine eq_of_qCoeff_eq fun n => ?_
+  refine eq_of_forall_qCoeff_eq (one_mem_strictPeriods_Gamma1 N) fun n => ?_
   rw [h3.2, h4.2, heckeCoeff_eq_heckeSeq, heckeCoeff_eq_heckeSeq]
   have e1 : qCoeff (T p' f) = heckeSeq p' (ε (p' : ZMod N) * (p' : ℂ) ^ (k - 1)) (qCoeff f) :=
     funext h1.2
@@ -176,7 +171,7 @@ noncomputable def heckeTypeOp [NeZero N] (ε : DirichletCharacter ℂ N) {p : �
   toFun f := ⟨ModularForm.heckeTGamma1 hp f.1, ModularForm.HasNebentypus.heckeTGamma1 hp hpN f.2⟩
   map_add' f g := by
     apply Subtype.ext
-    apply eq_of_qCoeff_eq
+    apply eq_of_forall_qCoeff_eq (one_mem_strictPeriods_Gamma1 N)
     intro n
     have hfg : ModularForm.HasNebentypus ε (f.1 + g.1) := (f + g).2
     simp only [Submodule.coe_add]
@@ -186,7 +181,7 @@ noncomputable def heckeTypeOp [NeZero N] (ε : DirichletCharacter ℂ N) {p : �
     split_ifs <;> ring
   map_smul' c f := by
     apply Subtype.ext
-    apply eq_of_qCoeff_eq
+    apply eq_of_forall_qCoeff_eq (one_mem_strictPeriods_Gamma1 N)
     intro n
     have hcf : ModularForm.HasNebentypus ε (c • f.1) := (c • f).2
     simp only [SetLike.val_smul, RingHom.id_apply]
