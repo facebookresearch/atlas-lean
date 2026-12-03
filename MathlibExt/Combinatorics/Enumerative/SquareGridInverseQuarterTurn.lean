@@ -44,8 +44,8 @@ public theorem squareGrid_r3_even {T : Type*} [Fintype T] [DecidableEq T]
     fixedTilingCount (cellR3 n) σ = Fintype.card T ^ (n ^ 2 / 4) := by
   calc
     fixedTilingCount (cellR3 n) σ = fixedTilingCount (cellR n) σ :=
-      Fintype.card_congr (fixedTilingsCongr (Equiv.prodComm (ZMod n) (ZMod n))
-        (cellR3 n) (cellR n) (fun _ => rfl) σ)
+      fixedTilingCount_congr (fixedTilingsCongr (Equiv.prodComm (ZMod n) (ZMod n))
+        (cellR3 n) (cellR n) (prodComm_cellR3 n) σ)
     _ = _ := by
       simpa only [add_zero, ZMod.val_zero, Nat.not_odd_zero, ↓reduceIte] using
         fixedTilingCount_shiftedQuarterTurn_even n heven 0 0 σ hσ
