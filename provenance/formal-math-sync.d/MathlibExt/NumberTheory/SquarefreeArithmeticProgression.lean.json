@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/NumberTheory/SquarefreeArithmeticProgression.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "bdd485b3dc49adb9d36bc4f976fc20e65cf71f0e1e06d4814b22e6a900d7698b", "rationale": "Prove the squarefree progression density theorem moved from WantedExt/NumberTheory/GeneralizedFruitDiophantineWanted.lean, keeping its original name, statement and docstring. Use congruence counts, Möbius inversion and an Euler product."}
+  ]
+}
