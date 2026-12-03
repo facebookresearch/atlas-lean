@@ -30,9 +30,11 @@ every nonzero vertex to a square root of one. The criterion also covers `p = 2`,
 side holds: there are only two vertices, and `p - 1` is odd.
 
 For odd prime `p` and odd `k ≥ 3`, the same three-component criterion determines the rainbow
-number for `x - y = z ^ k`. Negation joins the colors of the two nonzero components when there
-are exactly three components. Otherwise, the remaining components give a rainbow-free third
-color, and merging two colors of an exact four-coloring rules out a rainbow-free one.
+number for `x - y = z ^ k`. When there are exactly three components, if an exact three-coloring
+were rainbow-free, its two nonzero components would be monochromatic, and negation would force
+their colors to agree, leaving at most two colors and contradicting exactness. Otherwise, the
+remaining components give a rainbow-free third color, and merging two colors of an exact
+four-coloring rules out a rainbow-free one.
 
 ## References
 
