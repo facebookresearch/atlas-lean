@@ -9,6 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 import CSLibExt.Computability.Automata.NA.MeanPayoff
+meta import CSLibExt.Computability.Automata.NA.MeanPayoff
 import Mathlib.Tactic.NormNum
 import Mathlib.Tactic.Positivity
 
@@ -16,11 +17,13 @@ import Mathlib.Tactic.Positivity
 
 open scoped BigOperators
 
+open MathlibExt.Analysis.FunctionalAnalysis.CesaroOperator (cesaroMean)
+
 namespace Cslib.Automata.MeanPayoff
 
-private theorem average_const (v : ℝ) (n : Nat) : prefixAverage (fun _ => v) n = v := by
-  unfold prefixAverage
-  apply (div_eq_iff (by positivity : ((n + 1 : Nat) : ℝ) ≠ 0)).2
+private theorem average_const (v : ℝ) (n : Nat) : cesaroMean (fun _ => v) n = v := by
+  unfold cesaroMean
+  apply (div_eq_iff (by positivity : ((n : ℝ) + 1) ≠ 0)).2
   simp [mul_comm]
 
 private theorem eval_const (m : Mode) (v : ℝ) : m.eval (fun _ => v) = (v : EReal) := by
@@ -31,14 +34,11 @@ private def twoLetters : Automaton 0 2 where
   weight _ a _ := some (if a = 0 then 1 else -3)
   total := fun _ _ => ⟨0, rfl⟩
 
-private theorem twoLetters_deterministic : twoLetters.Deterministic := by
-  intro _ _
-  refine ⟨0, rfl, ?_⟩
-  intro t _
+private theorem twoLetters_deterministic : twoLetters.toNA.toLTS.Deterministic := by
+  constructor
+  intro _ _ s t _ _
   apply Fin.ext
-  have h := t.isLt
-  change t.val = 0
-  omega
+  exact (Nat.lt_one_iff.mp s.isLt).trans (Nat.lt_one_iff.mp t.isLt).symm
 
 private def constantWord (a : Fin 2) : Nat → Fin 2 := fun _ => a
 
@@ -64,7 +64,7 @@ private theorem low (m : Mode) : twoLetters.language m (constantWord 1) = -3 := 
   rfl
 
 -- The threshold includes equality, and is existential rather than universal.
-example (m : Mode) : (twoLetters.language m).ThresholdNonempty 1 := by
+example (m : Mode) : (twoLetters.language m).ThresholdNonemptyAtLeast 1 := by
   exact ⟨constantWord 0, by simp [high]⟩
 
 example (m : Mode) : ¬ (twoLetters.language m).UniversalAt 1 := by
@@ -73,7 +73,7 @@ example (m : Mode) : ¬ (twoLetters.language m).UniversalAt 1 := by
   rw [low m] at hx
   norm_num at hx
 
-example (m : Mode) : ¬ QuantitativeLanguage.Included (twoLetters.language m) (fun _ => 0) := by
+example (m : Mode) : ¬ (twoLetters.language m ≤ (fun _ => 0)) := by
   intro h
   have hx := h (constantWord 0)
   rw [high m] at hx
@@ -89,10 +89,9 @@ private def stay : chooseTarget.Run w := ⟨fun _ => 0, ⟨rfl, fun _ => rfl⟩�
 private def leave : chooseTarget.Run w := ⟨fun n => if n = 0 then 0 else 1,
   ⟨rfl, fun _ => rfl⟩⟩
 
-example : ¬ chooseTarget.Deterministic := by
+example : ¬ chooseTarget.toNA.toLTS.Deterministic := by
   intro h
-  obtain ⟨_, _, huniq⟩ := h 0 0
-  exact (by decide : (0 : Fin 2) ≠ 1) ((huniq 0 rfl).trans (huniq 1 rfl).symm)
+  exact (by decide : (0 : Fin 2) ≠ 1) (h.deterministic 0 0 0 1 rfl rfl)
 
 example (m : Mode) : m.eval leave.weights = ((-4 : ℝ) : EReal) := by
   have h : leave.weights = fun _ => (-4 : ℝ) := by
@@ -109,10 +108,9 @@ example (m : Mode) : ((2 : ℝ) : EReal) ≤ chooseTarget.score m w := by
   rw [← hp]
   exact le_iSup (fun r : chooseTarget.Run w => m.eval r.weights) stay
 
-example : encodeWeight none = [false] := rfl
-example : encodeWeight (some (-2 / 3)) =
-    [true, true] ++ [true, false, true, true, false] ++ [true, true, true, true, false] :=
-  by decide +kernel
+#guard encodeWeight none == [false]
+#guard encodeWeight (some (-2 / 3)) ==
+  ([true, true] ++ [true, false, true, true, false] ++ [true, true, true, true, false])
 
 -- Telescoping weights make the nonempty averages alternate between 1 and -1.
 private noncomputable def alternating (n : Nat) : ℝ := if n % 2 = 0 then 1 else -1
@@ -126,10 +124,10 @@ private theorem sum_differences (n : Nat) :
   | succ n ih => rw [Finset.sum_range_succ, ih, differences, add_sub_cancel]
 
 private theorem average_differences (n : Nat) :
-    prefixAverage differences n = alternating n := by
-  unfold prefixAverage
+    cesaroMean differences n = alternating n := by
+  unfold cesaroMean
   rw [sum_differences]
-  apply (div_eq_iff (by positivity : ((n + 1 : Nat) : ℝ) ≠ 0)).2
+  apply (div_eq_iff (by positivity : ((n : ℝ) + 1) ≠ 0)).2
   simp [totals, mul_comm]
 
 example : Mode.limInfAvg.eval differences = ((-1 : ℝ) : EReal) := by
@@ -158,14 +156,11 @@ private def oneLetter : Automaton 0 1 where
   weight _ _ _ := some 1
   total := fun _ _ => ⟨0, rfl⟩
 
-private theorem oneLetter_deterministic : oneLetter.Deterministic := by
-  intro _ _
-  refine ⟨0, rfl, ?_⟩
-  intro t _
+private theorem oneLetter_deterministic : oneLetter.toNA.toLTS.Deterministic := by
+  constructor
+  intro _ _ s t _ _
   apply Fin.ext
-  have h := t.isLt
-  change t.val = 0
-  omega
+  exact (Nat.lt_one_iff.mp s.isLt).trans (Nat.lt_one_iff.mp t.isLt).symm
 
 private def oneRun (v : Nat → Fin 1) : oneLetter.Run v := ⟨fun _ => 0, ⟨rfl, fun _ => rfl⟩⟩
 
@@ -178,7 +173,7 @@ private theorem oneLetter_value (m : Mode) (v : Nat → Fin 1) : oneLetter.langu
   rw [hc, eval_const]
   rfl
 
-example (m : Mode) : ¬ (oneLetter.language m).ThresholdNonempty 2 := by
+example (m : Mode) : ¬ (oneLetter.language m).ThresholdNonemptyAtLeast 2 := by
   rintro ⟨v, h⟩
   rw [oneLetter_value] at h
   norm_num at h
@@ -209,10 +204,15 @@ private def table : Automaton 1 1 where
   weight s _ t := if s = t then none else some (if s = 0 then 1 else -1)
   total := fun s _ => ⟨s + 1, by fin_cases s <;> rfl⟩
 
-example : table.encode =
-    [true, false, true, true, false] ++ [true, true, false] ++ [false] ++
-      [false] ++ ([true, false] ++ [true, true, false] ++ [true, true, false]) ++
-      ([true, true] ++ [true, true, false] ++ [true, true, false]) ++ [false] := by
-  decide +kernel
+#guard table.encode ==
+  ([true, false, true, true, false] ++ [true, true, false] ++ [false] ++
+    [false] ++ ([true, false] ++ [true, true, false] ++ [true, true, false]) ++
+    ([true, true] ++ [true, true, false] ++ [true, true, false]) ++ [false])
+
+-- Signed sum would be zero and maximum absolute weight would be one.
+example : table.weightBound = 2 := by
+  simp only [Automaton.weightBound, Fintype.sum_prod_type, Nat.reduceAdd,
+    Fin.sum_univ_one, Fin.sum_univ_two]
+  norm_num [table]
 
 end Cslib.Automata.MeanPayoff

@@ -9,9 +9,11 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import Cslib.Computability.Automata.NA.Basic
-public import CSLibExt.Computability.CookLevin
+public import Cslib.Foundations.Semantics.LTS.Total
 public import Mathlib.Data.EReal.Basic
 public import Mathlib.Order.LiminfLimsup
+public import MathlibExt.Analysis.FunctionalAnalysis.CesaroOperator
+import CSLibExt.Computability.CookLevin
 import Mathlib.Algebra.Order.BigOperators.Group.Finset
 import Mathlib.Tactic.Positivity
 
@@ -32,12 +34,15 @@ This model states the decision problems as propositions; it does not decide them
 
 open scoped BigOperators
 
+open MathlibExt.Analysis.FunctionalAnalysis.CesaroOperator (cesaroMean)
+
 namespace Cslib.Automata.MeanPayoff
 
 variable {q a : Nat}
 
-/-- A weighted automaton has `q+1` states and `a` letters. Each state–letter–state
-triple has at most one weight, and each state–letter pair has a successor. -/
+/-- A weighted automaton has `q+1` states, a designated initial state and `a` letters.
+Each state–letter–state triple either has one rational weight or is absent; each
+state–letter pair has a successor. With no letters, totality is vacuous. -/
 structure Automaton (q a : Nat) where
   /-- The initial state. -/
   initial : Fin (q + 1)
@@ -46,66 +51,56 @@ structure Automaton (q a : Nat) where
   /-- Each state and letter admit some outgoing edge. -/
   total : ∀ s l, ∃ t : Fin (q + 1), (weight s l t).isSome = true
 
-/-- Forget weights and reuse the ordinary nondeterministic control automaton. -/
+/-- The unweighted control has start set `{A.initial}` and a transition from `s` to `t` on `l`
+exactly when `A.weight s l t` is present. -/
 def Automaton.toNA (A : Automaton q a) : NA (Fin (q + 1)) (Fin a) where
   start := {A.initial}
   Tr s l t := (A.weight s l t).isSome = true
 
-/-- There is exactly one successor for each pair of a state and a letter. -/
-def Automaton.Deterministic (A : Automaton q a) : Prop :=
-  ∀ s l, ∃! t, A.toNA.Tr s l t
-
-/-- A state sequence that starts at the initial state and reads the entire word. -/
+/-- A run on `w` is a state sequence `ss` with `ss 0 = A.initial` and a present weight
+at `(ss i, w i, ss (i+1))` for every `i`. -/
 abbrev Automaton.Run (A : Automaton q a) (w : Nat → Fin a) :=
   {ss : Nat → Fin (q + 1) // A.toNA.Run w ss}
 
 /-- Total transitions give an infinite run on every infinite word. -/
 theorem Automaton.run_nonempty (A : Automaton q a) (w : Nat → Fin a) : Nonempty (A.Run w) := by
-  classical
-  let next (s : Fin (q + 1)) (l : Fin a) := Classical.choose (A.total s l)
-  let s : Nat → Fin (q + 1) := Nat.rec A.initial fun i s => next s (w i)
-  refine ⟨⟨s, ⟨rfl, ?_⟩⟩⟩
-  exact fun i => Classical.choose_spec (A.total (s i) (w i))
+  obtain ⟨ss, htr, hstart⟩ := Cslib.LTS.Total.omegaExecution_exists
+    (lts := A.toNA.toLTS) (h := ⟨A.total⟩) A.initial w
+  exact ⟨⟨ss, ⟨hstart, htr⟩⟩⟩
 
 /-- Deterministic control makes the run over a fixed word unique. -/
-theorem Automaton.run_unique (A : Automaton q a) (h : A.Deterministic) (w : Nat → Fin a)
+theorem Automaton.run_unique (A : Automaton q a) (h : A.toNA.toLTS.Deterministic) (w : Nat → Fin a)
     (r s : A.Run w) : r = s := by
   apply Subtype.ext
   funext i
   induction i with
   | zero => exact r.property.start.trans s.property.start.symm
   | succ i ih =>
-    obtain ⟨t, _, ht⟩ := h (r.val i) (w i)
-    have hr := ht _ (r.property.trans i)
     have hs : A.toNA.Tr (s.val i) (w i) (s.val (i + 1)) := s.property.trans i
     rw [← ih] at hs
-    exact hr.trans (ht _ hs).symm
+    exact Cslib.LTS.Deterministic.eq_of_tr (h := h) (r.property.trans i) hs
 
-/-- The real weight sequence of a run. The default in the optional lookup is
-never used, since the run follows existing edges. -/
+/-- At index `i`, the run weight is `A.weight (r.val i) (w i) (r.val (i+1))` coerced to `ℝ`.
+The edge exists by the run condition, so the optional lookup does not use its default. -/
 def Automaton.Run.weights {A : Automaton q a} {w : Nat → Fin a} (r : A.Run w) (i : Nat) : ℝ :=
   ((A.weight (r.val i) (w i) (r.val (i + 1))).getD 0 : ℚ)
 
-/-- Index `n` averages the first `n+1` weights, so division is always by a
-positive prefix length. -/
-noncomputable def prefixAverage (v : Nat → ℝ) (n : Nat) : ℝ :=
-  (∑ i ∈ Finset.range (n + 1), v i) / ((n + 1 : Nat) : ℝ)
-
-/-- The two possible limit-average interpretations. -/
+/-- Select either the limit inferior (`limInfAvg`) or the limit superior (`limSupAvg`)
+of the nonempty prefix means. -/
 inductive Mode where
   | limInfAvg
   | limSupAvg
   deriving DecidableEq
 
-/-- Take the lower or upper limit of the nonempty prefix averages, as selected
-by the mode. The extended real result also applies to unbounded sequences. -/
+/-- The limit inferior or superior, in `EReal`, of `n ↦ cesaroMean v n` at infinity.
+Index `n` averages the first `n+1` weights. -/
 noncomputable def Mode.eval (mode : Mode) (v : Nat → ℝ) : EReal :=
   match mode with
-  | .limInfAvg => Filter.liminf (fun n => (prefixAverage v n : EReal)) Filter.atTop
-  | .limSupAvg => Filter.limsup (fun n => (prefixAverage v n : EReal)) Filter.atTop
+  | .limInfAvg => Filter.liminf (fun n => ((cesaroMean v n : ℝ) : EReal)) Filter.atTop
+  | .limSupAvg => Filter.limsup (fun n => ((cesaroMean v n : ℝ) : EReal)) Filter.atTop
 
-/-- The sum of the absolute entries of the finite transition table, counting
-missing entries as zero. This bounds the absolute weight of any single edge. -/
+/-- The sum of `|A.weight s l t|` over every table position `(s,l,t)`, with missing entries
+contributing zero. The sum is zero when the alphabet is empty. -/
 noncomputable def Automaton.weightBound (A : Automaton q a) : ℝ :=
   ∑ e : Fin (q + 1) × Fin a × Fin (q + 1),
     |(((A.weight e.1 e.2.1 e.2.2).getD 0 : ℚ) : ℝ)|
@@ -118,28 +113,28 @@ private theorem abs_weight_le {A : Automaton q a} {w : Nat → Fin a} (r : A.Run
     (fun _ _ => abs_nonneg _) (Finset.mem_univ (r.val i, w i, r.val (i + 1)))
 
 private theorem average_bounds {v : Nat → ℝ} {C : ℝ} (h : ∀ i, -C ≤ v i ∧ v i ≤ C)
-    (n : Nat) : -C ≤ prefixAverage v n ∧ prefixAverage v n ≤ C := by
-  have hp : (0 : ℝ) < ((n + 1 : Nat) : ℝ) := by positivity
-  unfold prefixAverage
+    (n : Nat) : -C ≤ cesaroMean v n ∧ cesaroMean v n ≤ C := by
+  have hp : (0 : ℝ) < ((n : ℝ) + 1) := by positivity
+  unfold cesaroMean
   constructor
   · apply (le_div_iff₀ hp).2
     calc
-      -C * ((n + 1 : Nat) : ℝ) = ∑ _i ∈ Finset.range (n + 1), -C := by simp [mul_comm]
+      -C * ((n : ℝ) + 1) = ∑ _i ∈ Finset.range (n + 1), -C := by simp [mul_comm]
       _ ≤ _ := Finset.sum_le_sum fun i _ => (h i).1
   · apply (div_le_iff₀ hp).2
     calc
       _ ≤ ∑ _i ∈ Finset.range (n + 1), C := Finset.sum_le_sum fun i _ => (h i).2
-      _ = C * ((n + 1 : Nat) : ℝ) := by simp [mul_comm]
+      _ = C * ((n : ℝ) + 1) := by simp [mul_comm]
 
 /-- Both interpretations of a run's mean payoff lie between the negative and
 positive finite weight bound of the automaton. -/
 theorem Automaton.Run.eval_bounds {A : Automaton q a} {w : Nat → Fin a} (r : A.Run w)
     (mode : Mode) : ((-A.weightBound : ℝ) : EReal) ≤ mode.eval r.weights ∧
       mode.eval r.weights ≤ (A.weightBound : EReal) := by
-  have hf : ∀ n, -A.weightBound ≤ prefixAverage r.weights n ∧
-      prefixAverage r.weights n ≤ A.weightBound :=
+  have hf : ∀ n, -A.weightBound ≤ cesaroMean r.weights n ∧
+      cesaroMean r.weights n ≤ A.weightBound :=
     average_bounds (fun i => abs_le.mp (abs_weight_le r i))
-  let u := fun n => (prefixAverage r.weights n : EReal)
+  let u := fun n => ((cesaroMean r.weights n : ℝ) : EReal)
   have h₁ : ((-A.weightBound : ℝ) : EReal) ≤ Filter.liminf u Filter.atTop :=
     Filter.le_liminf_of_le (h := Filter.Eventually.of_forall fun n =>
       EReal.coe_le_coe_iff.mpr (hf n).1)
@@ -156,7 +151,8 @@ theorem Automaton.Run.eval_bounds {A : Automaton q a} {w : Nat → Fin a} (r : A
 noncomputable def Automaton.score (A : Automaton q a) (mode : Mode) (w : Nat → Fin a) : EReal :=
   ⨆ r : A.Run w, mode.eval r.weights
 
-/-- The supremum has real endpoints as bounds, using totality for the lower bound. -/
+/-- Let `C` be the sum of absolute transition weights, counting absent entries as zero.
+For either limit mode and every infinite word, the supremum of run payoffs lies in `[-C, C]`. -/
 theorem Automaton.score_bounds (A : Automaton q a) (mode : Mode) (w : Nat → Fin a) :
     ((-A.weightBound : ℝ) : EReal) ≤ A.score mode w ∧ A.score mode w ≤ (A.weightBound : EReal) := by
   obtain ⟨r⟩ := A.run_nonempty w
@@ -167,7 +163,8 @@ theorem Automaton.score_bounds (A : Automaton q a) (mode : Mode) (w : Nat → Fi
 /-- A quantitative language maps each infinite word to a real value. -/
 abbrev QuantitativeLanguage (a : Nat) := (Nat → Fin a) → ℝ
 
-/-- The real-valued quantitative language of a total mean-payoff automaton. -/
+/-- The language maps `w` to `(A.score mode w).toReal`. The score is finite, so this
+is the supremum of the run payoffs as a real number. For an empty alphabet there is no word. -/
 noncomputable def Automaton.language (A : Automaton q a) (mode : Mode) : QuantitativeLanguage a :=
   fun w => (A.score mode w).toReal
 
@@ -179,14 +176,24 @@ theorem Automaton.coe_language (A : Automaton q a) (mode : Mode) (w : Nat → Fi
     (lt_of_lt_of_le (EReal.bot_lt_coe _) lo).ne'
 
 /-- For deterministic control the supremum is exactly the payoff of its unique run. -/
-theorem Automaton.score_deterministic (A : Automaton q a) (h : A.Deterministic) (mode : Mode)
-    (w : Nat → Fin a) (r : A.Run w) : A.score mode w = mode.eval r.weights := by
+theorem Automaton.score_deterministic (A : Automaton q a) (h : A.toNA.toLTS.Deterministic)
+    (mode : Mode) (w : Nat → Fin a) (r : A.Run w) : A.score mode w = mode.eval r.weights := by
   unfold Automaton.score
   apply le_antisymm
   · apply iSup_le
     intro s
     rw [A.run_unique h w s r]
   · exact le_iSup (fun s : A.Run w => mode.eval s.weights) r
+
+end Cslib.Automata.MeanPayoff
+
+end
+
+public section
+
+namespace Cslib.Automata.MeanPayoff
+
+variable {q a : Nat}
 
 open Cslib.CookLevin (encodeNatPrefix) in
 /-- Encode a table entry by a presence bit, and on an edge its numerator sign,
@@ -204,30 +211,28 @@ def Automaton.encode (A : Automaton q a) : List Bool :=
     (List.ofFn fun s => (List.ofFn fun l => (List.ofFn fun t =>
       encodeWeight (A.weight s l t)).flatten).flatten).flatten
 
+end Cslib.Automata.MeanPayoff
+
+end
+
+@[expose] public section
+
+namespace Cslib.Automata.MeanPayoff
+
+variable {a : Nat}
+
 namespace QuantitativeLanguage
 
-/-- Quantitative nonemptiness asks for a word at or above the threshold. -/
-def ThresholdNonempty (L : QuantitativeLanguage a) (ν : ℚ) : Prop := ∃ w, (ν : ℝ) ≤ L w
+/-- Quantitative nonemptiness at or above `ν` asks for a word `w` with `ν ≤ L w`. -/
+def ThresholdNonemptyAtLeast (L : QuantitativeLanguage a) (ν : ℚ) : Prop := ∃ w, (ν : ℝ) ≤ L w
 
 /-- Quantitative universality requires every word to reach the threshold. -/
 def UniversalAt (L : QuantitativeLanguage a) (ν : ℚ) : Prop := ∀ w, (ν : ℝ) ≤ L w
 
-/-- Quantitative inclusion of `L₁` in `L₂`: every word has a value in `L₁` at most its value
-in `L₂`. -/
-def Included (L₁ L₂ : QuantitativeLanguage a) : Prop := ∀ w, L₁ w ≤ L₂ w
-
-/-- Universality is inclusion of the constant-threshold language. -/
-theorem universalAt_iff_included (L : QuantitativeLanguage a) (ν : ℚ) :
-    L.UniversalAt ν ↔ Included (fun _ => (ν : ℝ)) L := Iff.rfl
-
-/-- Quantitative equivalence, expressed as equality of functions, is mutual inclusion. -/
-theorem eq_iff_mutual_inclusion (L₁ L₂ : QuantitativeLanguage a) :
-    L₁ = L₂ ↔ Included L₁ L₂ ∧ Included L₂ L₁ := by
-  constructor
-  · rintro rfl
-    exact ⟨fun _ => le_rfl, fun _ => le_rfl⟩
-  · rintro ⟨h₁, h₂⟩
-    exact funext fun w => le_antisymm (h₁ w) (h₂ w)
+/-- Universality is pointwise inclusion of the constant threshold language in `L`.
+Language equivalence is pointwise equality, or both inclusions by `le_antisymm_iff`. -/
+theorem universalAt_iff_const_le (L : QuantitativeLanguage a) (ν : ℚ) :
+    L.UniversalAt ν ↔ (fun _ => (ν : ℝ)) ≤ L := Iff.rfl
 
 end QuantitativeLanguage
 
