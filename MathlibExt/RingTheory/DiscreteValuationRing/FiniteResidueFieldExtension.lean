@@ -17,13 +17,13 @@ public import Mathlib.LinearAlgebra.FiniteDimensional.Defs
 /-!
 # Finite residue fields in finite extensions of discrete valuation rings
 
-Let `O` be a discrete valuation ring with fraction field `K`, `K'` a finite extension of `K`, and
-`O' ⊆ K'` a local domain over `O` whose maximal ideal meets `O` in the maximal ideal of `O`.
-Residues of `O'` that are linearly independent over the residue field `k` of `O` lift to elements
-linearly independent over `O`
-(`IsDiscreteValuationRing.linearIndependent_of_residue`), so the residue field of `O'` has degree
-at most `[K' : K]` over `k`, and it is finite when `k` is
-(`IsDiscreteValuationRing.finite_residueField_of_finiteDimensional`). Unlike Mathlib's
+Let `O` be a discrete valuation ring with fraction field `K` and residue field `k`, and `O'` a
+local domain with an injective local homomorphism `O → O'`, that is, one whose maximal ideal meets
+`O` in the maximal ideal of `O`. Finitely many elements of `O'` whose residues are linearly
+independent over `k` are linearly independent over `O`
+(`IsDiscreteValuationRing.linearIndependent_of_residue`). Hence, when `O'` embeds in a finite
+extension `K'` of `K` compatibly with `O → K → K'`, the residue field of `O'` is finite when `k`
+is (`IsDiscreteValuationRing.finite_residueField_of_finiteDimensional`). Unlike Mathlib's
 `Ideal.inertiaDeg_le_finrank`, `O'` need not be finite over `O`.
 -/
 
@@ -33,7 +33,10 @@ set_option autoImplicit false
 
 open IsLocalRing
 
--- Residues independent over `k` lift to elements independent over `O`.
+/-- Let `O` be a discrete valuation ring with residue field `k`, and `O'` a local domain with an
+injective local ring homomorphism `algebraMap O O'`. If `x : ι → O'`, with `ι` finite, has residues
+`residue O' (x i)` linearly independent over `k` (for the `k`-module structure of the residue field
+of `O'` induced by `O → O'`), then `x` is linearly independent over `O`. -/
 theorem IsDiscreteValuationRing.linearIndependent_of_residue {O : Type*} [CommRing O]
     [IsDomain O] [IsDiscreteValuationRing O] {O' : Type*} [CommRing O'] [IsDomain O']
     [IsLocalRing O'] [Algebra O O'] [IsLocalHom (algebraMap O O')]
@@ -87,7 +90,11 @@ theorem IsDiscreteValuationRing.linearIndependent_of_residue {O : Type*} [CommRi
   rw [hsum1] at hmem
   exact (IsLocalRing.maximalIdeal.isMaximal O).ne_top ((Ideal.eq_top_iff_one _).mpr hmem)
 
--- The residue field of `O'` is finite when that of `O` is and `K'` is finite over `K`.
+/-- Let `O` be a discrete valuation ring with fraction field `K` and finite residue field, `K'` a
+finite extension of `K`, and `O'` a local domain with an `O`-algebra structure and an injective
+ring homomorphism `O' → K'` such that `O → O' → K'` equals `O → K → K'`. If the maximal ideal of
+`O'` meets `O` in the maximal ideal of `O` (`(maximalIdeal O').comap (algebraMap O O') =
+maximalIdeal O`), then the residue field of `O'` is finite. `O'` need not be finite over `O`. -/
 theorem IsDiscreteValuationRing.finite_residueField_of_finiteDimensional {O : Type*} [CommRing O]
     [IsDomain O] [IsDiscreteValuationRing O] (K : Type*) [Field K] [Algebra O K]
     [IsFractionRing O K] {K' : Type*} [Field K'] [Algebra K K'] [Algebra O K']
