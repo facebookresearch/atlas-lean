@@ -1,19 +1,19 @@
 # Blobs and the reduced unrooted tree of blobs of a phylogenetic network
 
-Let $\mathcal{N}^+$ be a rooted binary phylogenetic network on taxon set $X$: a connected directed acyclic graph
-with a root $r$ of in-degree $0$ and out-degree $2$, leaves of in-degree $1$ and out-degree $0$ labeled
-bijectively by $X$, tree nodes of in-degree $1$ and out-degree $2$, and hybrid nodes of in-degree $2$ and
-out-degree $1$. An edge is a hybrid edge if its child is a hybrid node and a tree edge otherwise. The
-definitions below are topological; under the network multispecies coalescent (NMSC) the network is also
-metric, with lengths $\ell_e > 0$ on tree edges, lengths $\ell_e \ge 0$ on hybrid edges, and hybridization
-parameters $\gamma_e > 0$ on hybrid edges summing to $1$ over the two hybrid edges at each hybrid node.
+Let $\mathcal{N}^+$ be a rooted binary phylogenetic network on a taxon set $X$: a finite directed acyclic multigraph, in which several edges may join the same two nodes, with a root $r$ of in-degree $0$ and out-degree $2$, leaves of in-degree $1$ and out-degree $0$ labeled bijectively by $X$, and every other node a tree node, of in-degree $1$ and out-degree $2$, or a hybrid node, of in-degree $2$ and out-degree $1$. Every node lies below $r$, so $\mathcal{N}^+$ is connected. An edge is a hybrid edge if its child is a hybrid node and a tree edge otherwise.
 
-- A **cut edge** is an edge whose deletion increases the number of connected components of the underlying
-  undirected graph.
-- The **lowest stable ancestor** $\operatorname{LSA}(\mathcal{N}^+)$ is the node, among those lying on every directed path from $r$ to a leaf, that lies below all the others. Deleting all nodes and edges above it and designating it as the root gives the LSA network $\mathcal{N}^\oplus$; undirecting its tree edges, keeping the directions of its hybrid edges, and suppressing its root gives the **semidirected unrooted network** $\mathcal{N}^-$.
-- A **blob** is a maximal connected subnetwork containing no cut edge, and it is **trivial** if it is a single node. An edge is incident to a blob if exactly one of its endpoints lies in the blob.
+The **lowest stable ancestor** $\operatorname{LSA}(\mathcal{N}^+)$ is the node, among those lying on every directed path from $r$ to a leaf, that lies below all the others. Deleting every node above it, that is every node from which a directed path of positive length leads to it, together with the edges at those nodes, gives the LSA network $\mathcal{N}^\oplus$, rooted at $\operatorname{LSA}(\mathcal{N}^+)$. The **semidirected unrooted network** $\mathcal{N}^-$ undirects the tree edges of $\mathcal{N}^\oplus$, keeps the directions of its hybrid edges, and suppresses its root: the root and its two edges are replaced by one edge between its two children, directed from the child along the tree edge to the hybrid child when one of the two edges is a hybrid edge. With a single taxon the LSA is that taxon's leaf, which has no child, and nothing is suppressed.
+
+A **cut edge** of $\mathcal{N}^-$ is an edge whose deletion increases the number of connected components of its underlying undirected multigraph, and a **blob** of $\mathcal{N}^-$ is a maximal connected subgraph of $\mathcal{N}^-$ that contains no cut edge. The **tree of blobs** $T(\mathcal{N}^-)$ contracts every blob of $\mathcal{N}^-$ to a vertex: its vertices are the blobs, two of them adjacent when an edge of $\mathcal{N}^-$ joins them. The **reduced unrooted tree of blobs** $T_{\mathrm{rd}}(\mathcal{N}^-)$ is obtained from $T(\mathcal{N}^-)$ by suppressing its vertices of degree $2$: its vertices are those of $T(\mathcal{N}^-)$ whose degree is not $2$, two of them adjacent when a path of $T(\mathcal{N}^-)$ joins them through vertices of degree $2$ only.
+
+## Remarks
+
+In the source (Allman, Baños, Mitchell and Rhodes), these are Definitions 1, 2, 4, 5, 7, 10 and 11. Its networks may have $2$-cycles (Section 2.2 and the remark after Definition 4), so two edges may join the same two nodes. Its tree of blobs (Definition 10) contracts each blob to a node by removing the blob's edges and identifying its nodes, and it gives the description above, after Xu and Ané, as an equivalent construction.
+
+The definitions above are topological; under the network multispecies coalescent (NMSC) the network is also metric (Definition 3), with lengths $\ell_e > 0$ on tree edges, lengths $\ell_e \ge 0$ on hybrid edges, and hybridization parameters $\gamma_e > 0$ on hybrid edges summing to $1$ over the two hybrid edges at each hybrid node. The source also defines the following (Definitions 7, 12 and 13).
+
+- A blob is **trivial** if it is a single node. An edge is incident to a blob if exactly one of its endpoints lies in the blob.
 - A blob of a rooted network such as $\mathcal{N}^+$ or $\mathcal{N}^\oplus$ is an **$m$-blob** if it has exactly $m$ incident cut edges and does not contain the root, or exactly $m - 1$ incident cut edges and contains the root. So the root of a rooted binary tree, with two incident cut edges, is a trivial $3$-blob. A blob of the unrooted network $\mathcal{N}^-$ is an $m$-blob if it has exactly $m$ incident cut edges.
-- The **tree of blobs** $T(\mathcal{N}^-)$ is the unrooted tree obtained by contracting every blob of $\mathcal{N}^-$ to a single node. Suppressing all degree-2 nodes of $T(\mathcal{N}^-)$ yields the **reduced unrooted tree of blobs** $T_{\mathrm{rd}}(\mathcal{N}^-)$.
 - A 4-taxon subset $\{a, b, c, d\} \subseteq X$ is a **B-quartet** (blob quartet) on $\mathcal{N}^+$ if its induced quartet on $T_{\mathrm{rd}}(\mathcal{N}^-)$ is unresolved (a star), equivalently if deleting the cut edges incident to some blob leaves $a, b, c, d$ in four distinct connected components; otherwise it is a **T-quartet** (tree quartet), and its induced quartet is resolved ($ab|cd$, $ac|bd$, or $ad|bc$).
 
 ## Sources
