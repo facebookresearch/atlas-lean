@@ -17,8 +17,10 @@ public import MathlibExt.Probability.Distributions.PoissonKernel
 
 Labels are zero-based: label `i` starts at `(i + 1) / n`. On the line the coordinate is
 real; on the circle it is measured in turns, modulo one. Thus a centered driver has
-variance `t` in the *lift*, not in radians. A path meeting an older path follows it from
-the first meeting on. Length means elapsed time, not variation or arc length of a path.
+variance `t` in the *lift*, not in radians. For continuous trajectories on the line or
+circle, first contact with any of the finitely many lower labels is attained if it occurs;
+the path follows that lower trajectory thereafter. This applies almost surely to the
+Brownian drivers. Length means elapsed time, not variation or arc length of a path.
 
 Source: Y. Shuai, “The site frequency spectrum for coalescing Brownian motion”,
 *Stochastic Processes and their Applications* 180 (2025), 104521, §§1.2–1.3;
@@ -69,10 +71,11 @@ noncomputable def Drivers.ofProduct {Ω : Type*} [MeasurableSpace Ω] {P : Measu
   independent := iIndepFun_pi (μ := fun _ : Fin n => P) (X := fun _ ω t => B t ω)
     (fun _ => (Measurable.of_eval hm).aemeasurable)
 
-/-- Insert label `i` among the already coalesced lower labels. At the first contact, use
-its least matching lower label, whose *coalesced* path is followed thereafter. If there is
-no contact, the path stays unchanged. For continuous finite families a nonempty set of
-contact times is closed, so its infimum is attained. -/
+/-- Insert label `i` among the already coalesced lower labels. If their contact times
+have a minimum, follow its least matching lower label from that time onward. If there is
+no contact, or the infimum is not attained, keep the input path. For continuous paths on
+the line or circle, the contact set is a finite union of closed sets, so every nonempty
+contact set has an attained infimum. -/
 noncomputable def attachPath {n : ℕ} {E : Type*} (x : Fin n → ℝ≥0 → E) (i : Fin n) :
     Fin n → ℝ≥0 → E := by
   classical
