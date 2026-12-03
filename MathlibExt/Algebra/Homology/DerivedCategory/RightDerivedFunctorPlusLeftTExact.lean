@@ -57,6 +57,10 @@ theorem rightDerivedFunctorPlus_obj_isGE (X : DerivedCategory.Plus C) (n : ℤ)
   letI hunit : IsIso (F.rightDerivedFunctorPlusUnit.app I) := by
     dsimp only [I]
     infer_instance
+  letI hUnitSource : DerivedCategory.Plus.TStructure.t.IsGE
+      ((F.mapCochainComplexPlus ⋙ DerivedCategory.Plus.Q).obj I) n := by
+    change (DerivedCategory.Plus.Q.obj (F.mapCochainComplexPlus.obj I)).IsGE n
+    exact hQFI
   exact DerivedCategory.Plus.TStructure.t.isGE_of_iso
     (asIso (F.rightDerivedFunctorPlusUnit.app I) ≪≫
       F.rightDerivedFunctorPlus.mapIso e) n

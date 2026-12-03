@@ -39,10 +39,10 @@ def homologyFunctorFactorsIso (n : ℤ) :
       CochainComplex.Plus.ι C ⋙
         HomologicalComplex.homologyFunctor C (ComplexShape.up ℤ) n :=
   (Functor.associator Q ι (DerivedCategory.homologyFunctor C n)).symm ≪≫
-    isoWhiskerRight (QCompιIso C) (DerivedCategory.homologyFunctor C n) ≪≫
+    Functor.isoWhiskerRight (QCompιIso C) (DerivedCategory.homologyFunctor C n) ≪≫
     Functor.associator (CochainComplex.Plus.ι C) DerivedCategory.Q
       (DerivedCategory.homologyFunctor C n) ≪≫
-    isoWhiskerLeft (CochainComplex.Plus.ι C) (DerivedCategory.homologyFunctorFactors C n)
+    Functor.isoWhiskerLeft (CochainComplex.Plus.ι C) (DerivedCategory.homologyFunctorFactors C n)
 
 end DerivedCategory.Plus
 
@@ -77,10 +77,11 @@ theorem rightDerivedFunctorPlusModelIso_hom_fac :
         ((InjectiveObject.ι C).mapCochainComplexPlus.obj R.X₁) := by
   let e := Localization.isoOfHom DerivedCategory.Plus.Q
     (CochainComplex.Plus.quasiIso C) R.w R.hw
-  change F.rightDerivedFunctorPlusUnit.app
-      ((InjectiveObject.ι C).mapCochainComplexPlus.obj R.X₁) ≫
-        F.rightDerivedFunctorPlus.map e.inv ≫ F.rightDerivedFunctorPlus.map e.hom = _
-  rw [Category.assoc, ← F.rightDerivedFunctorPlus.map_comp, e.inv_hom_id,
+  simp only [rightDerivedFunctorPlusModelIso, Iso.trans_hom, Iso.symm_hom,
+    Functor.mapIso_inv, asIso_hom]
+  rw [Category.assoc]
+  have he : e.hom = DerivedCategory.Plus.Q.map R.w := rfl
+  rw [← he, ← F.rightDerivedFunctorPlus.map_comp, e.inv_hom_id,
     F.rightDerivedFunctorPlus.map_id, Category.comp_id]
 
 /-- Applying the functor to the actual augmentation gives the canonical map from termwise
@@ -95,7 +96,11 @@ theorem rightDerivedFunctorPlusModelIso_termwise_fac :
   apply (cancel_mono
     (F.rightDerivedFunctorPlus.map (DerivedCategory.Plus.Q.map R.w))).1
   rw [Category.assoc, F.rightDerivedFunctorPlusModelIso_hom_fac R]
-  simpa only [Functor.comp_map] using F.rightDerivedFunctorPlusUnit.naturality R.w
+  let w : K ⟶ ((InjectiveObject.ι C).mapCochainComplexPlus.obj R.X₁) := R.w
+  have hn := F.rightDerivedFunctorPlusUnit.naturality w
+  dsimp only [CochainComplex.Plus.localizerMorphism, Functor.comp_obj,
+    Functor.comp_map] at hn ⊢
+  exact hn
 
 /-- The literal cohomology of the termwise image of an injective model computes cohomology
 of the bounded-below right-derived object in every integer degree. -/
@@ -120,11 +125,17 @@ theorem rightDerivedFunctorPlusModelHomologyIso_termwise_fac (n : ℤ) :
           (F.rightDerivedFunctorPlusUnit.app K) := by
   let e := DerivedCategory.Plus.homologyFunctorFactorsIso D n
   let H := DerivedCategory.Plus.homologyFunctor D n
-  change HomologicalComplex.homologyMap (F.mapCochainComplexPlus.map R.w).hom n ≫
-      (e.inv.app _ ≫ H.map (F.rightDerivedFunctorPlusModelIso R).hom) = _
-  rw [← Category.assoc]
-  have he := e.inv.naturality (F.mapCochainComplexPlus.map R.w)
-  simp only [Functor.comp_map] at he
-  rw [he, Category.assoc, ← H.map_comp, F.rightDerivedFunctorPlusModelIso_termwise_fac R]
+  let I := (InjectiveObject.ι C).mapCochainComplexPlus.obj R.X₁
+  let w : K ⟶ I := R.w
+  simp only [rightDerivedFunctorPlusModelHomologyIso, Iso.trans_hom, Iso.app_hom,
+    Iso.symm_hom, Functor.mapIso_hom]
+  have he := e.inv.naturality (F.mapCochainComplexPlus.map w)
+  change HomologicalComplex.homologyMap (F.mapCochainComplexPlus.map w).hom n ≫
+      e.inv.app (F.mapCochainComplexPlus.obj I) =
+    e.inv.app (F.mapCochainComplexPlus.obj K) ≫
+      H.map (DerivedCategory.Plus.Q.map (F.mapCochainComplexPlus.map w)) at he
+  dsimp only [CochainComplex.Plus.localizerMorphism] at he ⊢
+  rw [← Category.assoc, he, Category.assoc, ← H.map_comp,
+    F.rightDerivedFunctorPlusModelIso_termwise_fac R]
 
 end CategoryTheory.Functor

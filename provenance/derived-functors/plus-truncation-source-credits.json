@@ -32,7 +32,7 @@
     },
     {
       "path": "MathlibExt/Algebra/Homology/DerivedCategory/RightDerivedFunctorPlusLeftTExact.lean",
-      "published_sha256": "09f8847bb9364e972962b1decc2c1d9ed7b9a8f09e5221f4f4d42f635a39f6ef",
+      "published_sha256": "47964485638f551091883d79b8d8620a41681519e98865760545e76f030e32dc",
       "classification": "authored glue using native Mathlib APIs; Apache-adapted portions credited in retained file notices",
       "has_imported_legacy_origin_row": false
     },
@@ -50,13 +50,13 @@
     },
     {
       "path": "MathlibExt/Algebra/Homology/Embedding/MapExtendHomotopy.lean",
-      "published_sha256": "2b016fd2844898f0e95fc8ee5d2f547a511c4263954e780f53662fd8a71bbc32",
+      "published_sha256": "ce50de5d67c5ffd9c717805cf9de995262723d9a14bd9f0fa4067ec37785d810",
       "classification": "authored glue using native Mathlib APIs; Apache-adapted portions credited in retained file notices",
       "has_imported_legacy_origin_row": false
     },
     {
       "path": "MathlibExt/Algebra/Homology/DerivedCategory/RightDerivedFunctorPlusModelComparison.lean",
-      "published_sha256": "e5397d7aa304df8d3911cecc8fe4d2b74325472601aa21e6ce2c81ae32de5c12",
+      "published_sha256": "2d67a069ff2484ce02c7510575e65bb0d62bf28020bc807205cf5e577c0bef6a",
       "classification": "authored glue using native Mathlib APIs; Apache-adapted portions credited in retained file notices",
       "has_imported_legacy_origin_row": false
     },

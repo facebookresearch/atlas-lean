@@ -35,7 +35,7 @@ noncomputable section
 
 universe u₁ u₂ v₁ v₂ w₁ w₂
 
-open CategoryTheory
+open CategoryTheory CategoryTheory.Limits
 
 namespace CategoryTheory.Functor
 
@@ -49,7 +49,7 @@ private def mapHomotopyCategoryExtendIsoAux :
         (F.mapHomotopyCategory c ⋙ e.extendHomotopyFunctor D) ≅
       HomotopyCategory.quotient C c ⋙
         (e.extendHomotopyFunctor C ⋙ F.mapHomotopyCategory c') :=
-  isoWhiskerRight (F.mapHomologicalComplexExtendIso e) (HomotopyCategory.quotient D c')
+  Functor.isoWhiskerRight (F.mapHomologicalComplexExtendIso e) (HomotopyCategory.quotient D c')
 
 /-- Applying an additive functor commutes with extension by zero on homotopy categories. -/
 def mapHomotopyCategoryExtendIso :
@@ -80,9 +80,9 @@ def extendHomologyFunctorIso :
   Quotient.natIsoLift _
     ((Functor.associator (quotient C c) (e.extendHomotopyFunctor C)
         (homologyFunctor C c' j')).symm ≪≫
-      isoWhiskerRight (e.extendHomotopyFunctorFactors C) (homologyFunctor C c' j') ≪≫
+      Functor.isoWhiskerRight (e.extendHomotopyFunctorFactors C) (homologyFunctor C c' j') ≪≫
       Functor.associator (e.extendFunctor C) (quotient C c') (homologyFunctor C c' j') ≪≫
-      isoWhiskerLeft (e.extendFunctor C) (homologyFunctorFactors C c' j') ≪≫
+      Functor.isoWhiskerLeft (e.extendFunctor C) (homologyFunctorFactors C c' j') ≪≫
       HomologicalComplex.extendHomologyFunctorIso e j j' h ≪≫
       (homologyFunctorFactors C c j).symm)
 
