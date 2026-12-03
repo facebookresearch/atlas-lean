@@ -56,8 +56,7 @@ theorem heckeTGamma1_eq_smul [NeZero N] {ε : DirichletCharacter ℂ N}
 type $(k, \varepsilon)$ on $\Gamma_1(N)$ whose $q$-coefficients satisfy the Hecke recurrence with
 eigenvalues $a_p$ for the primes $p \nmid N$ (`ModularForm.SatisfiesHeckeRecurrence`). If $f$ is
 not a cusp form, there are Dirichlet characters $\psi$ and $\chi$ modulo $N$ with
-$\psi\chi = \varepsilon$ and $a_p = \psi(p) + p^{k-1}\chi(p)$ for every prime $p \nmid N$: the
-eigenvalues of an Eisenstein series.
+$\psi\chi = \varepsilon$ and $a_p = \psi(p) + p^{k-1}\chi(p)$ for every prime $p \nmid N$.
 
 Source: P. Deligne and J.-P. Serre, *Formes modulaires de poids 1*, Ann. Sci. École Norm. Sup. (4)
 7 (1974), 507–530, §8.1, p. 525: in weight $1$, an Eisenstein series has
