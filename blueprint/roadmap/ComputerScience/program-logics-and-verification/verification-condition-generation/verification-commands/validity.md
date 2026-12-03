@@ -8,7 +8,7 @@ $$
 
 where validity means truth in every store in the chosen integer interpretation. Then from **every** store satisfying $P$, no execution of $C$ fails an assertion and every successful execution finishes in a store satisfying $Q$. Discarded paths do not have to establish $Q$. The claim does not require any path to succeed.
 
-Check `assume P; C; assert Q` against `true`. Failure can occur either inside $C$ or at the final assertion. Working backward through the initial assumption and final assertion gives the displayed condition. A state-only [weakest liberal precondition for IMP](../../hoare-logic/wlp.md) also constrains terminating states, but has no distinguished assertion-failure outcome.
+Check `assume P; C; assert Q` against `true`. Failure can occur either inside $C$ or at the final assertion. Working backward through the initial assumption and final assertion gives a condition equivalent to the one displayed. A state-only [weakest liberal precondition for IMP](../../hoare-logic/wlp.md) also constrains terminating states, but has no distinguished assertion-failure outcome.
 
 ## Depends on
 
