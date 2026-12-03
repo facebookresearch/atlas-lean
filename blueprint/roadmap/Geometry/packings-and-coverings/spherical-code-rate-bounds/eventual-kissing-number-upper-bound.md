@@ -4,7 +4,7 @@ In every sufficiently large integer dimension $n$, the kissing number $M(n,1/2)$
 
 ## Depends on
 
-- [Spherical code maximum and asymptotic rate](spherical-code-maximum-and-rate.md)
+- [Spherical code cardinality supremum](spherical-code-maximum.md)
 
 ## Proof depends on
 
