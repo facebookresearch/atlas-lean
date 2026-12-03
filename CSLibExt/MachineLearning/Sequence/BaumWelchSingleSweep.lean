@@ -11,6 +11,7 @@ module
 public import CSLibExt.MachineLearning.Sequence.BaumWelchForwardBackward
 public import Cslib.Algorithms.Lean.TimeM
 import Mathlib.Algebra.BigOperators.Field
+import Mathlib.Combinatorics.Enumerative.DoubleCounting
 import Mathlib.Tactic.Ring
 
 /-!
@@ -31,7 +32,8 @@ Main definitions and results:
   `Sequence/BaumWelch.lean` are the path sums at the last time over the likelihood;
   `emStep_trans_eq`, `emStep_emit_eq`: the Baum-Welch step on one sequence normalizes the path
   sums.
-* `scaledBackward`, `scaledTransBack`, `scaledEmitBack`: the scaled backward sweep (Figure 2);
+* `scaledBackward`, `scaledTransBack`, `scaledEmitBack`: the scaled backward sweep (Figure 2, with
+  the scaling factor that Appendix A derives and the corrected start of the emission counts);
   `scaledBackward_eq`, `inv_sum_backward_succ`, `sum_scaledTransBack`, `sum_scaledEmitBack`: its
   scaling relationships (Appendix A, Theorems 2–4); `emStep_trans_eq_scaled`,
   `emStep_emit_eq_scaled`, `emStep_init_eq_scaled`, `emStep_init_eq`: the Baum-Welch step from
@@ -84,7 +86,8 @@ $p_t(z)$ is the joint weight of $z$ and $x_0, \dots, x_t$ and $n_{i,j}(z)$ is th
 $k < t$ with $z_k = i$ and $z_{k+1} = j$.
 
 Source: Churbanov and Winters-Hilt, BMC Bioinformatics 9 (2008) 224, Methods, the definition of
-$t_{i,j}(t, m)$ before Eq. (3). -/
+$t_{i,j}(t, m)$ before Eq. (3); the source's time $t + 1$ and observations $o_1, \dots, o_{t+1}$
+are the time $t$ and $x_0, \dots, x_t$ here. -/
 def transPathSum (i j : S) (t : ℕ) (m : S) : ℝ :=
   ∑ z : Fin (t + 1) → S, if z (Fin.last t) = m then pathProb h x t z * pTrans t z i j else 0
 
@@ -99,7 +102,8 @@ $p_t(z)$ is the joint weight of $z$ and $x_0, \dots, x_t$ and $c_{i,\gamma}(z)$ 
 $k \le t$ with $z_k = i$ and $x_k = \gamma$.
 
 Source: Churbanov and Winters-Hilt, BMC Bioinformatics 9 (2008) 224, Methods, the definition of
-$e_i(\gamma, t, m)$ before Eq. (5). -/
+$e_i(\gamma, t, m)$ before Eq. (5); the source's time $t + 1$ and observations
+$o_1, \dots, o_{t+1}$ are the time $t$ and $x_0, \dots, x_t$ here. -/
 def emitPathSum (i : S) (γ : O) (t : ℕ) (m : S) : ℝ :=
   ∑ z : Fin (t + 1) → S, if z (Fin.last t) = m then pathProb h x t z * pEmit t x z i γ else 0
 
@@ -116,14 +120,12 @@ private theorem pTrans_snoc (t : ℕ) (z : Fin (t + 1) → S) (s i j : S) :
 omit [Fintype S] in
 private theorem pEmit_snoc (t : ℕ) (z : Fin (t + 1) → S) (s i : S) (γ : O) :
     pEmit (t + 1) x (Fin.snoc z s : Fin (t + 2) → S) i γ =
-      pEmit t x z i γ + if s = i ∧ x (t + 1) = γ then 1 else 0 := by
-  rw [pEmit, pEmit, Fin.sum_univ_castSucc]
-  simp [Fin.snoc_castSucc, Fin.snoc_last]
-
-private theorem ind_and {α β : Type*} [DecidableEq α] [DecidableEq β] (a a' : α) (b b' : β) :
-    (if a' = a ∧ b' = b then (1 : ℝ) else 0) =
-      (if a = a' then 1 else 0) * (if b = b' then 1 else 0) := by
-  by_cases ha : a = a' <;> by_cases hb : b = b' <;> simp [ha, hb, eq_comm]
+      pEmit t x z i γ + (if i = s then 1 else 0) * (if γ = x (t + 1) then 1 else 0) := by
+  rw [pEmit, pEmit, Fin.sum_univ_castSucc, ite_zero_mul_ite_zero, mul_one]
+  congr 1
+  · simp [Fin.snoc_castSucc]
+  · rw [Fin.snoc_last, Fin.val_last]
+    exact if_congr ⟨fun h => ⟨h.1.symm, h.2.symm⟩, fun h => ⟨h.1.symm, h.2.symm⟩⟩ rfl rfl
 
 omit [DecidableEq O] in
 theorem transPathSum_zero (i j m : S) : transPathSum h x i j 0 m = 0 := by
@@ -168,8 +170,9 @@ theorem emitPathSum_zero (i : S) (γ : O) (m : S) :
   simp only [Equiv.funUnique_symm_apply, uniqueElim_const, pathProb, pEmit, Fin.sum_univ_succ,
     Fin.sum_univ_zero, add_zero, Fin.val_zero, Finset.sum_ite_eq', Finset.mem_univ, ite_true,
     forward]
-  rw [ind_and]
-  ring
+  rw [mul_assoc (h.init m * h.emit m (x 0)), ite_zero_mul_ite_zero, mul_one]
+  congr 1
+  exact if_congr ⟨fun h => ⟨h.1.symm, h.2.symm⟩, fun h => ⟨h.1.symm, h.2.symm⟩⟩ rfl rfl
 
 theorem emitPathSum_succ (i : S) (γ : O) (t : ℕ) (m : S) :
     emitPathSum h x i γ (t + 1) m =
@@ -177,7 +180,7 @@ theorem emitPathSum_succ (i : S) (γ : O) (t : ℕ) (m : S) :
         ∑ n, emitPathSum h x i γ t n * h.trans n m * h.emit m (x (t + 1)) := by
   have hL : emitPathSum h x i γ (t + 1) m = ∑ z : Fin (t + 1) → S,
       pathProb h x t z * h.trans (z (Fin.last t)) m * h.emit m (x (t + 1)) *
-        (pEmit t x z i γ + if m = i ∧ x (t + 1) = γ then 1 else 0) := by
+        (pEmit t x z i γ + (if i = m then 1 else 0) * (if γ = x (t + 1) then 1 else 0)) := by
     rw [emitPathSum, sum_snoc]
     refine Finset.sum_congr rfl fun z _ => ?_
     simp only [Fin.snoc_last, pathProb_snoc, pEmit_snoc]
@@ -200,9 +203,7 @@ theorem emitPathSum_succ (i : S) (γ : O) (t : ℕ) (m : S) :
     rw [Finset.sum_ite_eq']
     simp
   rw [hL, hR, hF, Finset.sum_mul, Finset.sum_mul, ← Finset.sum_add_distrib]
-  refine Finset.sum_congr rfl fun z _ => ?_
-  rw [ind_and]
-  ring
+  exact Finset.sum_congr rfl fun z _ => by ring
 
 omit [DecidableEq O] in
 theorem sum_transPathSum (i j : S) (T : ℕ) :
@@ -239,7 +240,7 @@ theorem sum_transPathSum_eq_zero (h : HMM S O ℝ) (x : ℕ → O) (i j : S) (T 
     ring
 
 omit [DecidableEq O] in
-theorem sum_filter_sum_transPathSum (h : HMM S O ℝ) (x : ℕ → O) (i : S) (T : ℕ) :
+private theorem sum_filter_sum_transPathSum (h : HMM S O ℝ) (x : ℕ → O) (i : S) (T : ℕ) :
     ∑ j' ∈ Finset.univ.filter (h.trans i · ≠ 0), ∑ m, transPathSum h x i j' T m =
       ∑ j', ∑ m, transPathSum h x i j' T m :=
   Finset.sum_filter_of_ne fun j' _ hne h0 => hne (sum_transPathSum_eq_zero h x i j' T h0)
@@ -336,7 +337,10 @@ $$\tilde\beta_{k+1}(t, m) = d_k(t)\, \bar\beta_k(t, m),$$
 where $\bar\beta_k(t, m) = \sum_{j \in S} a(m, j)\, b(j, x_{t+1})\, \tilde\beta_k(t + 1, j)$ and
 $d_k(t) = 1/\sum_{i \in S} \bar\beta_k(t, i)$, a quotient by $0$ being read as $0$.
 
-Source: Churbanov and Winters-Hilt, BMC Bioinformatics 9 (2008) 224, Figure 2 and Appendix A. -/
+Source: Churbanov and Winters-Hilt, BMC Bioinformatics 9 (2008) 224, Figure 2, lines 3, 12, 13
+and 22, with $d_k(t) = 1/\sum_i \bar\beta_k(t, i)$ as the proof of Theorem 2 in Appendix A derives
+it (Figure 2's line 13, like the first line of that proof, prints $\sum_i \beta_t(i)$); the
+source's time $t + 1$ is the time $t$ here, and $k$ counts the steps after it. -/
 noncomputable def scaledBackward : ℕ → ℕ → S → ℝ
   | 0, _, _ => (Fintype.card S : ℝ)⁻¹
   | k + 1, t, m =>
@@ -357,8 +361,10 @@ $$\tilde T_{i,j}(k + 1, t, m) = d_k(t) \Bigl(\tilde\beta_k(t + 1, j)\, a(m, j)\,
 
 where $[i = m]$ is $1$ if $i = m$ and $0$ otherwise.
 
-Source: Churbanov and Winters-Hilt, BMC Bioinformatics 9 (2008) 224, Figure 2 and Appendix A,
-Theorem 3. -/
+Source: Churbanov and Winters-Hilt, BMC Bioinformatics 9 (2008) 224, Figure 2, lines 5, 16 and
+17, and Appendix A, Theorem 3, with $d_k(t)$ as the proof of Theorem 2 derives it (Figure 2's line
+13 prints $\sum_i \beta_t(i)$ for $\sum_i \bar\beta_t(i)$); the source's time $t + 1$ is the time
+$t$ here, and $k$ counts the steps after it. -/
 noncomputable def scaledTransBack (i j : S) : ℕ → ℕ → S → ℝ
   | 0, _, _ => 0
   | k + 1, t, m =>
@@ -382,8 +388,14 @@ $$\tilde E_i(\gamma, k + 1, t, m) = d_k(t) \Bigl(\sum_{n \in S} b(n, x_{t+1})\, 
 
 where $[P]$ is $1$ if $P$ holds and $0$ otherwise.
 
-Source: Churbanov and Winters-Hilt, BMC Bioinformatics 9 (2008) 224, Figure 2 and Appendix A,
-Theorem 4. -/
+Source: Churbanov and Winters-Hilt, BMC Bioinformatics 9 (2008) 224, Figure 2, lines 20 and 21,
+and Appendix A, Theorem 4, with $\mathrm{SCORE}(o_t, \gamma) = [\gamma = o_t]$ for discrete
+emissions (Table 4) and $d_k(t)$ as the proof of Theorem 2 derives it (Figure 2's line 13 prints
+$\sum_i \beta_t(i)$ for $\sum_i \bar\beta_t(i)$). Figure 2's lines 7–8, which set the value at the
+last time, are garbled; the value $\tilde\beta_0(t, m)\, [i = m]\, [\gamma = x_t]$ used here is
+$D_T E_i(\gamma, T, m)$, for the source's $E_i(\gamma, t, m)$ defined before Figure 2, as Theorem
+4's $\tilde E_i = D_t E_i$ gives at the last time. The source's time $t + 1$ is the time $t$ here,
+and $k$ counts the steps after it. -/
 noncomputable def scaledEmitBack (i : S) (γ : O) : ℕ → ℕ → S → ℝ
   | 0, t, m => scaledBackward h x 0 t m * (if i = m then 1 else 0) * (if γ = x t then 1 else 0)
   | k + 1, t, m =>
@@ -799,7 +811,11 @@ the tables of the time before:
 Each sum is accumulated from $0$ at one multiplication and one addition per term, every other
 multiplication and addition costs one operation, and reading weights, observations and table
 entries is free. The value is the pair of tables $\alpha_T$ and $\tau(T)$, the latter $0$ at the
-pairs outside $P$. -/
+pairs outside $P$.
+
+Source: Churbanov and Winters-Hilt, BMC Bioinformatics 9 (2008) 224, Methods, Eqs. (3)–(4) and
+the forward procedure of Table 2, which the program evaluates; the source's time $t + 1$ is the
+time $t$ here. -/
 noncomputable def transSweepM (pred : S → Finset S) (P : Finset (S × S)) :
     ℕ → TimeM ℕ ((S → ℝ) × (S × S → S → ℝ))
   | 0 => do
@@ -835,7 +851,11 @@ $t = 0, \dots, T$, each time from the tables of the time before:
 Each sum is accumulated from $0$ at one multiplication and one addition per term, every other
 multiplication and addition costs one operation, and reading weights, observations and table
 entries is free. The value is the pair of tables $\alpha_T$ and $\varepsilon(T)$, the latter $0$
-at the pairs outside $P$. -/
+at the pairs outside $P$.
+
+Source: Churbanov and Winters-Hilt, BMC Bioinformatics 9 (2008) 224, Methods, Eqs. (5)–(6), with
+the "=" of Eq. (6) read as "+", and the forward procedure of Table 2, which the program evaluates;
+the source's time $t + 1$ is the time $t$ here. -/
 noncomputable def emitSweepM (pred : S → Finset S) (P : Finset (S × O)) :
     ℕ → TimeM ℕ ((S → ℝ) × (S × O → S → ℝ))
   | 0 =>
@@ -951,15 +971,37 @@ theorem emitSweepM_time (pred : S → Finset S) (P : Finset (S × O)) : ∀ t,
         smul_eq_mul]
       ring
 
+-- Double counting: the predecessor sets have total size at most `|S| Q_max` when every state is a
+-- predecessor of at most `Q_max` states.
 omit [DecidableEq O] in
-theorem sum_card_pred_le (pred : S → Finset S) (Qmax : ℕ)
+private theorem sum_card_pred_le (pred : S → Finset S) (Qmax : ℕ)
     (hQ : ∀ n, (Finset.univ.filter fun m => n ∈ pred m).card ≤ Qmax) :
     ∑ m, (pred m).card ≤ Fintype.card S * Qmax := by
-  calc ∑ m, (pred m).card = ∑ m, ∑ n, if n ∈ pred m then 1 else 0 := by simp
-    _ = ∑ n, ∑ m, if n ∈ pred m then 1 else 0 := Finset.sum_comm
-    _ = ∑ n, (Finset.univ.filter fun m => n ∈ pred m).card := by simp [Finset.sum_boole]
-    _ ≤ ∑ _n : S, Qmax := Finset.sum_le_sum fun n _ => hQ n
+  have hdc := Finset.sum_card_bipartiteAbove_eq_sum_card_bipartiteBelow (s := Finset.univ)
+    (t := Finset.univ) (r := fun n m => n ∈ pred m)
+  have hbelow : ∀ m, Finset.univ.bipartiteBelow (fun n m => n ∈ pred m) m = pred m := fun m => by
+    ext n
+    simp [Finset.bipartiteBelow]
+  simp only [hbelow] at hdc
+  rw [← hdc]
+  calc ∑ n, (Finset.univ.bipartiteAbove (fun n m => n ∈ pred m) n).card
+      ≤ Finset.univ.card • Qmax := Finset.sum_le_card_nsmul _ _ _ fun n _ => hQ n
     _ = Fintype.card S * Qmax := by simp
+
+-- The arithmetic behind both bounds: with `E ≤ N Q_max`, `1 ≤ Q` and `1 ≤ Q_max`, each of `N`, `E`,
+-- `Q E` and `Q N` is at most `N Q Q_max`.
+private theorem le_mul_mul_of_le {N E Q Qmax : ℕ} (hE : E ≤ N * Qmax) (hQ1 : 1 ≤ Qmax)
+    (hP : 1 ≤ Q) : N ≤ N * Q * Qmax ∧ E ≤ N * Q * Qmax ∧ Q * E ≤ N * Q * Qmax ∧
+      Q * N ≤ N * Q * Qmax := by
+  refine ⟨?_, le_trans hE ?_, ?_, ?_⟩
+  · calc N = N * 1 * 1 := by ring
+      _ ≤ N * Q * Qmax := by gcongr
+  · calc N * Qmax = N * 1 * Qmax := by ring
+      _ ≤ N * Q * Qmax := by gcongr
+  · calc Q * E ≤ Q * (N * Qmax) := by gcongr
+      _ = N * Q * Qmax := by ring
+  · calc Q * N = N * Q * 1 := by ring
+      _ ≤ N * Q * Qmax := by gcongr
 
 omit [DecidableEq O] in
 theorem transSweepM_time_le (pred : S → Finset S) (P : Finset (S × S)) (T Qmax : ℕ)
@@ -971,18 +1013,7 @@ theorem transSweepM_time_le (pred : S → Finset S) (P : Finset (S × S)) (T Qma
   set N := Fintype.card S
   set E := ∑ m, (pred m).card
   set Q := P.card
-  have h1 : N ≤ N * Q * Qmax := by
-    calc N = N * 1 * 1 := by ring
-      _ ≤ N * Q * Qmax := by gcongr
-  have h2 : E ≤ N * Q * Qmax := le_trans hE (by
-    calc N * Qmax = N * 1 * Qmax := by ring
-      _ ≤ N * Q * Qmax := by gcongr)
-  have h3 : Q * E ≤ N * Q * Qmax := by
-    calc Q * E ≤ Q * (N * Qmax) := by gcongr
-      _ = N * Q * Qmax := by ring
-  have h4 : Q * N ≤ N * Q * Qmax := by
-    calc Q * N = N * Q * 1 := by ring
-      _ ≤ N * Q * Qmax := by gcongr
+  obtain ⟨h1, h2, h3, h4⟩ := le_mul_mul_of_le hE hQ1 hP
   have hX : 2 * E + N + Q * (2 * E + 5 * N) ≤ 10 * (N * Q * Qmax) := by nlinarith
   calc N + T * (2 * E + N + Q * (2 * E + 5 * N)) ≤ N * Q * Qmax + T * (10 * (N * Q * Qmax)) := by
         gcongr
@@ -997,18 +1028,7 @@ theorem emitSweepM_time_le (pred : S → Finset S) (P : Finset (S × O)) (T Qmax
   set N := Fintype.card S
   set E := ∑ m, (pred m).card
   set Q := P.card
-  have h1 : N ≤ N * Q * Qmax := by
-    calc N = N * 1 * 1 := by ring
-      _ ≤ N * Q * Qmax := by gcongr
-  have h2 : E ≤ N * Q * Qmax := le_trans hE (by
-    calc N * Qmax = N * 1 * Qmax := by ring
-      _ ≤ N * Q * Qmax := by gcongr)
-  have h3 : Q * E ≤ N * Q * Qmax := by
-    calc Q * E ≤ Q * (N * Qmax) := by gcongr
-      _ = N * Q * Qmax := by ring
-  have h4 : Q * N ≤ N * Q * Qmax := by
-    calc Q * N = N * Q * 1 := by ring
-      _ ≤ N * Q * Qmax := by gcongr
+  obtain ⟨h1, h2, h3, h4⟩ := le_mul_mul_of_le hE hQ1 hP
   have hX : 2 * E + N + Q * (2 * E + 4 * N) ≤ 9 * (N * Q * Qmax) := by nlinarith
   have hI : N + 2 * N * Q ≤ 3 * (N * Q * Qmax) := by nlinarith
   calc N + 2 * N * Q + T * (2 * E + N + Q * (2 * E + 4 * N))
@@ -1045,16 +1065,17 @@ $j$ with $a(i, j) \ne 0$, and $[P]$ for $1$ if $P$ holds and $0$ otherwise. Then
    $t^{\mathrm{END}}_{i,j} / \sum_{j' \in \mathrm{out}(i)} t^{\mathrm{END}}_{i,j'}$ and the
    emission weights $e^{\mathrm{END}}_i(\gamma) / \sum_{\gamma'} e^{\mathrm{END}}_i(\gamma')$.
 4. Let $\mathrm{pred}(m)$ be a set of states for each state $m$, $N = |S|$ and
-   $E = \sum_m |\mathrm{pred}(m)|$. For every model, every finite set $P$ of pairs of states and
-   every $T$, the single-sweep transition program up to time $T$ (a computation in the cost
-   monad `TimeM` that charges one operation for each real addition and multiplication) uses
-   exactly $N + T\,(2E + N + |P|\,(2E + 5N))$ operations, at most
+   $E_{\mathrm{pred}} = \sum_m |\mathrm{pred}(m)|$. For every model, every finite set $P$ of pairs
+   of states and every $T$, the single-sweep transition program up to time $T$ (a computation in
+   the cost monad `TimeM` that charges one operation for each real addition and multiplication)
+   uses exactly $N + T\,(2E_{\mathrm{pred}} + N + |P|\,(2E_{\mathrm{pred}} + 5N))$ operations,
+   at most
    $11\,(T + 1)\, N\, |P|\, Q_{\max}$ if $|P| \ge 1$ and every state lies in $\mathrm{pred}(m)$
    for at most $Q_{\max} \ge 1$ states $m$; if every $n$ with $a(n, m) \ne 0$ lies in
    $\mathrm{pred}(m)$, it returns $\alpha_T$ and, for each $(i, j) \in P$, $t_{i,j}(T, \cdot)$.
    For every finite set $P$ of pairs $(i, \gamma)$ of a state and a symbol (for instance all $D$
-   symbols for each of $E'$ states, $|P| = E'D$), the single-sweep emission program uses exactly
-   $N + 2N|P| + T\,(2E + N + |P|\,(2E + 4N))$ operations, at most
+   symbols for each of $E$ states, $|P| = ED$), the single-sweep emission program uses exactly
+   $N + 2N|P| + T\,(2E_{\mathrm{pred}} + N + |P|\,(2E_{\mathrm{pred}} + 4N))$ operations, at most
    $12\,(T + 1)\, N\, |P|\, Q_{\max}$ under the same bounds, and under the same condition it
    returns $\alpha_T$ and, for each $(i, \gamma) \in P$, $e_i(\gamma, T, \cdot)$.
 5. For every model and every $T$ such that $\sum_i \beta_k(t, i) \ne 0$ whenever $k + t = T$,
