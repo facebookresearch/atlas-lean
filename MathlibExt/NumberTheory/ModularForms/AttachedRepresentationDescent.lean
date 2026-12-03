@@ -125,8 +125,7 @@ theorem exists_isAttached_of_finite (hCheb : FrobeniusFillsImage.ChebotarevFrob)
     exact Subfield.mem_map.2 ⟨_, F.mul_mem (Subfield.subset_closure
       ⟨p, hp, hd, Or.inr ⟨_, rfl, rfl⟩⟩) (F.pow_mem hpF _), rfl⟩
   have hcoeff : ∀ g : GQ, ∀ i, (φ g : Matrix (Fin 2) (Fin 2) K).charpolyRev.coeff i ∈ k₀ := by
-    refine (FrobeniusFillsImage.exists_isArithFrobAt_eq_of_chebotarev hCheb φ hopen S
-      fun p hp hpS 𝔭 h𝔭 hp𝔭 ↦ (hφ p hp (hS p hp hpS) 𝔭 h𝔭 hp𝔭).1).2 k₀ ?_
+    refine (FrobeniusFillsImage.exists_isArithFrobAt_eq_of_chebotarev hCheb φ hopen S).2 k₀ ?_
     intro p hp hpS 𝔭 h𝔭 hp𝔭 σ hσ i
     obtain ⟨htr, y, hy, hdy⟩ := (hφ p hp (hS p hp hpS) 𝔭 h𝔭 hp𝔭).2 σ hσ
     have hmem : (φ σ : Matrix (Fin 2) (Fin 2) K).charpolyRev ∈ liftsRing k₀.subtype := by
