@@ -1,6 +1,6 @@
 # Quantum mechanics
 
-Nonrelativistic quantum mechanics: states, observables and the Born rule in finite dimensions, unitary evolution, and exactly solvable models such as the particle in a box and the harmonic oscillator. Quantum chemistry is under Chemistry and quantum information under Quantum Information.
+Nonrelativistic quantum mechanics: states, observables and the Born rule in finite dimensions, unitary evolution, wave mechanics in electromagnetic potentials, the symmetrized and antisymmetrized states of identical particles, and exactly solvable models such as the particle in a box and the harmonic oscillator. Canonical quantization, the relativistic Dirac electron, thermal statistics and exchange energies of identical particles, and topological phases of potentials are under Quantum theory and particle statistics; quantum chemistry is under Chemistry and quantum information under Quantum Information.
 
 - [Harmonic oscillator eigenstates](harmonic-oscillator-eigenstates/README.md)
 - [Particle in a box and one-dimensional models](particle-in-a-box-and-one-dimensional-models/README.md)
@@ -19,11 +19,13 @@ Nonrelativistic quantum mechanics: states, observables and the Born rule in fini
 - [Spherical Laughlin gap bound with coefficient one hundredth](spherical-laughlin-gap-one-hundredth.md)
 - [Spherical Laughlin gap bound with coefficient one twenty-fifth](spherical-laughlin-gap-one-twenty-fifth.md)
 - [Almost-sure spectrum of the planar Anderson operator](almost-sure-spectrum-of-the-planar-anderson-operator.md)
-- [Spinless modular bootstrap](modular-bootstrap/README.md)
+- [Modular bootstrap](modular-bootstrap/README.md)
 - [Spherical Laughlin sector energies and gaps](spherical-laughlin-sector-energies.md)
 - [Laughlin charge gap equals the added-particle ground energy](spherical-laughlin-charge-gap-equals-added-particle-energy.md)
 - [Strict positivity of the finite spherical Laughlin neutral gap](spherical-laughlin-neutral-gap-positive.md)
 - [Laughlin charge gap bounds the rescaled neutral gap](spherical-laughlin-charge-neutral-gap-comparison.md)
 - [Strict positivity of the finite spherical Laughlin charge gap](spherical-laughlin-charge-gap-positive.md)
 - [Eventual lower bound for the spherical Laughlin charge gap](spherical-laughlin-eventual-charge-gap-lower-bound.md)
+- [Electronic models in solids](electronic-models-in-solids/README.md)
+- [Finite fermionic Fock space](finite-fermionic-fock-space/README.md)
 - [Undecidable problems in quantum physics](undecidable-problems-in-quantum-physics/README.md)

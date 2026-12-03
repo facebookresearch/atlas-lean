@@ -18,6 +18,7 @@ module
 public import Batteries.Util.ProofWanted
 public import Mathlib.Data.Nat.PrimeFin
 public import Mathlib.Order.Lattice.Nat
+public import MathlibExt.NumberTheory.ConsecutiveLargestPrimeFactorsErdosProblem649
 
 @[expose] public section
 
@@ -36,29 +37,11 @@ claim for all sufficiently large distinct primes, whose refutation answers every
 matches `erdos_649`; no code imported).
 -/
 
-/-- Erdős Problem 649, as posed: for any two distinct primes `p, q` there is an integer `n` with
-`P(n) = p` and `P(n + 1) = q`. -/
-def consecutiveLargestPrimeFactors : Prop :=
-  ∀ p q : ℕ, p.Prime → q.Prime → p ≠ q →
-    ∃ n : ℕ, n.primeFactors.sup id = p ∧ (n + 1).primeFactors.sup id = q
-
-/-- Erdős Problem 649 with the weakest amendment discussed on the problem page: for all
-sufficiently large distinct primes `p, q` there is an integer `n` with `P(n) = p` and
-`P(n + 1) = q`. -/
+/-- Erdős Problem 649 with the weakest amendment discussed on the problem page: for all sufficiently
+large distinct primes `p, q` there is a natural number `n` with `P(n) = p` and `P(n + 1) = q`. -/
 def consecutiveLargestPrimeFactorsLargePrimes : Prop :=
   ∃ N : ℕ, ∀ p q : ℕ, p.Prime → q.Prime → N ≤ p → N ≤ q → p ≠ q →
     ∃ n : ℕ, n.primeFactors.sup id = p ∧ (n + 1).primeFactors.sup id = q
-
-/--
-Resolved false: no `n` has `P(n) = 2` and `P(n + 1) = 7`, since `n` would be a power of `2` and `2^k
-≢ -1 (mod 7)`; erdosproblems.com/649 lists the problem as disproved, with a Lean proof of the
-formal-conjectures statement. Source: T. F. Bloom, Erdős Problems, Problem #649,
-https://www.erdosproblems.com/649 (status DISPROVED (LEAN)); resolution: erdosproblems.com/649: the
-obstruction 2^k ≢ -1 (mod 7), and A. Tong's quadratic-reciprocity argument recorded on the page, for
-every prime p there are infinitely many primes q (any prime q ≡ -1 mod 4m, m the product of the
-primes ≤ p) such that no n has P(n) = p and P(n + 1) = q, https://www.erdosproblems.com/649.
--/
-public theorem_wanted consecutiveLargestPrimeFactors_refuted : ¬ consecutiveLargestPrimeFactors
 
 /--
 Resolved false: by Tong's argument on erdosproblems.com/649, for a prime `p` let `m` be the product

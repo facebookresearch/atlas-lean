@@ -8,7 +8,7 @@ started from $X(0) = x_0 > 0$; it is subcritical, critical or supercritical as $
 
 $$\mu(t;\alpha) = \frac{2\alpha e^{\alpha t}}{e^{\alpha t}-1}, \qquad \mu(t;0) = 2/t .$$
 
-For $0 < s \le t$ let $A_\infty(s;t)$ be the (a.s. finite) number of ancestors, at time $t-s$, of the whole population alive at time $t$, and let $A_n(s;t)$ be the number of ancestors at time $t-s$ of a sample of $n$ individuals taken from the population at time $t$.
+For $0 < s \le t$ let $A_\infty(s;t)$ be the (a.s. finite) number of ancestors, at time $t-s$, of the whole population alive at time $t$, and let $A_n(s;t)$ be the number of ancestors at time $t-s$ of a sample of $n>0$ individuals drawn independently with replacement from the normalized population mass at time $t$, conditional on survival to time $t$.
 
 A random variable $Q = \sum_{i=0}^{N} M_i$ ($M_0 := 0$) with $N \sim \mathrm{Poisson}(\nu)$ independent of i.i.d. shifted geometric $M_i$, $\mathbb{P}(M = m) = (1-p)p^{m-1}$ for $m \ge 1$, is called **Pólya–Aeppli** (geometric compound Poisson) with parameters $(\nu, p)$.
 
@@ -22,13 +22,13 @@ A random variable $Q = \sum_{i=0}^{N} M_i$ ($M_0 := 0$) with $N \sim \mathrm{Poi
 
     In particular ($s = t$, $p = 0$) the number of founders at time $0$ of the time-$t$ population is $\mathrm{Poisson}(x_0\mu(t;\alpha))$.
 
-2. Consequently, for $j = 1,\dots,n$, the number of ancestors at time $t-s$ of a sample of $n$ is
+2. Consequently, for $j = 1,\dots,n$, conditional on survival to time $t$, the number of ancestors at time $t-s$ of a sample of $n>0$ has law
 
-    $$\mathbb{P}(A_n(s;t) = j) = n!\binom{n-1}{j-1}\sum_{k \ge j}\binom{k}{j}\frac{1}{k_{(n)}}\,\mathbb{P}\big(A_\infty(s;t) = k \,\big|\, A_\infty(s;t) > 0\big),$$
+    $$\mathbb{P}(A_n(s;t) = j \mid X(t)>0) = n!\binom{n-1}{j-1}\sum_{k \ge j}\binom{k}{j}\frac{1}{k_{(n)}}\,\mathbb{P}\big(A_\infty(s;t) = k \,\big|\, A_\infty(s;t) > 0\big),$$
 
     with rising factorial $k_{(n)} = k(k+1)\cdots(k+n-1)$.
 
-## Proof depends on
+## Informally uses
 
 - [Dirichlet–multinomial conjugacy](../../../../Probability/distributions/continuous/dirichlet-distribution/dirichlet-law/with-density-prod-pow-dirichlet-measure.md)
 

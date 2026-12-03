@@ -7,6 +7,7 @@ For each $K$, there are polynomials $p_K,q_K$ in the bit length of the formula a
 ## Depends on
 
 - The simple graph and encoded three-slot CNF models above.
+- [Finite-alphabet TM2 with binary input and output](../turing-machines/multi-tape-and-multi-stack/finite-alphabet-tm2-binary-abi.md)
 
 ## Proof depends on
 

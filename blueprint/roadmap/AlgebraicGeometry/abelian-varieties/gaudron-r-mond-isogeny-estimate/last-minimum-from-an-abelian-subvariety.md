@@ -1,6 +1,6 @@
 # Last minimum of a lattice of homomorphisms from an abelian subvariety
 
-Let $K$ be a field of characteristic zero, $A$ and $B$ [abelian varieties](../abelian-scheme.md)
+Let $K$ be a field of characteristic zero, $A$ and $B$ [abelian varieties](../abelian-schemes/abelian-scheme.md)
 over $K$ with [polarizations](../polarization.md) $\lambda_A$ and $\lambda_B$ defined over $K$, and
 $n \ge 1$ an integer. Let $p \colon A \times B^n \to A$ and $q_j \colon A \times B^n \to B$, $1 \le j
 \le n$, be the projections. Let $H$ be an abelian subvariety of $A \times B^n$ defined over $K$ such
@@ -47,7 +47,7 @@ This node is still to be broken down. A good expansion states and links:
 
 - [Rosati metric on lattices of homomorphisms](rosati-metric-on-homomorphisms.md), for
   $\operatorname{Hom}_K(A, B)$ and $\Lambda$
-- [Abelian scheme](../abelian-scheme.md), for abelian varieties over $K$
+- [Abelian scheme](../abelian-schemes/abelian-scheme.md), for abelian varieties over $K$
 - [Polarization](../polarization.md)
 
 ## Proof depends on
