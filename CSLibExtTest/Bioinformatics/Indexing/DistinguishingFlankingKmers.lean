@@ -14,19 +14,19 @@ public meta import CSLibExt.Bioinformatics.Indexing.DistinguishingFlankingKmers
 /-!
 # Distinguishing flanking k-mer tests
 
-Executed fixtures: a transcript inside a genomic stretch, flanked by one DFK on each side; the
-bound `min(8 N_k, M_k)` attained with `N_k = 1` over the four-letter alphabet `Fin 4`, which also
-exceeds the `6 N_k` of the source's Lemma 1; a target `k`-mer with a target neighbour on one side,
-which has three DFKs there; maximality taken per occurrence in the D-list, not among shared
+Executed fixtures: a transcript inside a genomic stretch, flanked by one DFK on each side; the bound
+`min(8 N_k, M_k)` attained with `N_k = 1` over the four-letter alphabet `Fin 4`, which also exceeds
+the `6 N_k` of the proof of the source's Lemma 1; a target `k`-mer with a target neighbour on one
+side, which has three DFKs there; maximality taken per occurrence in the D-list, not among shared
 strings; a run of target `k`-mers covering the whole D-list sequence, which gives no DFK; boundary
 cases (`k = 0`, no targets, a D-list sequence shorter than `k`); a run of target `k`-mers from
 position `0` that crosses a unitig boundary, where the printed Algorithm 1 of the source adds a
 target `k`-mer through its `lb = -1` sentinel and the definition does not. A transcription of
 Algorithm 1 that corrects that slip, setting the leading position of a run once and extending the
 run along target `k`-mers rather than one unitig at a time, is compared with
-`distinguishingFlankingKmers` for `k = 1, 2, 3, 4` on every DNA sequence of length at most six as
-a D-list, and on a D-list of three sequences. Closed checks: the attained bound by `decide`, and
-the bounds instantiated. Each run throws on a disagreement.
+`distinguishingFlankingKmers` for `k = 1, 2, 3, 4` on every DNA sequence of length at most six as a
+D-list, and on a D-list of three sequences. Closed checks: the attained bound by `decide`, and the
+bounds instantiated. Each run throws on a disagreement.
 -/
 
 namespace Cslib.Bioinformatics.Indexing.DistinguishingFlankingKmers
@@ -49,7 +49,7 @@ def T₈ : List (List (Fin 4)) := [dna "ACG"]
 def D₈ : List (List (Fin 4)) := ["AACGA", "CACGC", "GACGG", "TACGT"].map dna
 
 -- Eight DFKs for one target `k`-mer: the bound `min(8 N_k, M_k) = min(8, 9)` is attained, and
--- the `6 N_k` of the source's Lemma 1 fails.
+-- the `6 N_k` of the proof of the source's Lemma 1 fails.
 #guard (kmerSet 3 T₈).card = 1
 #guard (kmerSet 3 D₈).card = 9
 #guard distinguishingFlankingKmers 3 T₈ D₈ =
@@ -74,8 +74,8 @@ example : (distinguishingFlankingKmers 3 T₈ D₈).card =
 
 -- The run `AC`, `CG` of target `2`-mers starts at position `0` of `ACGA` and crosses a unitig
 -- boundary, as `AC` is followed by both `CG` and `CT` in the target de Bruijn graph. The printed
--- Algorithm 1 resets its leading position `lb = -1` there and adds the target `2`-mer `AC` as well
--- as `GA`; the definition takes only `GA`.
+-- Algorithm 1 sets its leading position, still `lb = -1`, again there and adds the target `2`-mer
+-- `AC` as well as `GA`; the definition takes only `GA`.
 #guard distinguishingFlankingKmers 2 (ws ["ACG", "ACT"]) (ws ["ACGA"]) = (ws ["GA"]).toFinset
 
 -- Boundary cases.
