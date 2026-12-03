@@ -1,4 +1,12 @@
 /-
+Copyright (c) Meta Platforms, Inc. and affiliates.
+All rights reserved.
+
+This source code is licensed under the license found in the
+LICENSE file in the root directory of this source tree.
+-/
+
+/-
 Adapted from AxiomMath/Stacks, retaining the original mathematical proof and source credits.
 Reference: StacksFrontier/Homology/Injectives/KInjective/Enlargement.lean
 Revision: ea58435651f8d008abd1b5ec5e534e75a56957bb
@@ -191,10 +199,9 @@ lemma mappingCocone_fst_f (φ : K ⟶ L) (n : ℤ) :
     (mappingCocone.fst φ).f n =
       ((mappingCone φ).shiftFunctorObjXIso (-1) n (n - 1) (by omega)).hom ≫
         (mappingCone.fst φ).val.v (n - 1) n (by omega) := by
-  dsimp [mappingCocone.fst]
+  change -((mappingCone.fst φ).val.leftShift (-1) 0 (by omega)).v n n (by omega) = _
   rw [(mappingCone.fst φ).val.leftShift_v (-1) 0 (by omega) n n (by omega) (n - 1) (by omega)]
-  simp [CochainComplex.shiftFunctorObjXIso, HomologicalComplex.XIsoOfEq_rfl, Iso.refl_hom]
-  rfl
+  simp
 
 /-- `mappingCocone.snd` in terms of `mappingCone.snd`. -/
 lemma mappingCocone_snd_v (φ : K ⟶ L) (n : ℤ) :
@@ -392,7 +399,7 @@ instance (M : CochainComplex C ℤ) (n : ℤ) :
 def envelopeQuotientMap {M N : CochainComplex C ℤ} (f : M ⟶ N) :
     cokernel ((injectiveEnvelopeι C).app M) ⟶ cokernel ((injectiveEnvelopeι C).app N) :=
   cokernel.map ((injectiveEnvelopeι C).app M) ((injectiveEnvelopeι C).app N) f
-    ((injectiveEnvelope C).map f) ((injectiveEnvelopeι C).naturality f)
+    ((injectiveEnvelope C).map f) ((injectiveEnvelopeι C).naturality f).symm
 
 /-- The functor `M ↦ Q(M) = J(M)/M`. -/
 def injectiveEnvelopeQuotient : CochainComplex C ℤ ⥤ CochainComplex C ℤ where
