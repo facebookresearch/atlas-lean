@@ -149,9 +149,15 @@ def forbiddenType₄ (k : ℕ) : Finset (Matrix (Fin 3) (Fin 2) ℕ) :=
 /-- **Forbidden k-Dollo submatrices**: the `3 × 2` matrices of the four families
 `(i₁ 0; 0 j₁; i₁' j₁')`, `(i₁ j₁''; 0 j₂; i₁' j₂)`, `(i₂ 0; i₁'' j₁; i₂ j₁')` and
 `(i₂ j₁''; i₁'' j₂; i₂ j₂)` (rows separated by `;`), with `i₁, i₁', j₁, j₁' ∈ I⁽¹⁾ = {1, …, k + 1}`,
-`i₂, j₂ ∈ I⁽²⁾ = {2, …, k + 1}`, `i₁'' ∈ I⁽¹⁾ \ {i₂}` and `j₁'' ∈ I⁽¹⁾ \ {j₂}` (Definition 3 of
-Sashittal et al. 2023, after El-Kebir 2018). Each matrix has its rows and columns in the order
-written; the four families are pairwise disjoint. -/
+`i₂, j₂ ∈ I⁽²⁾ = {2, …, k + 1}`, `i₁'' ∈ I⁽¹⁾ \ {i₂}` and `j₁'' ∈ I⁽¹⁾ \ {j₂}`. Each matrix has
+its rows and columns in the order written; the four families are pairwise disjoint.
+
+Source: P. Sashittal, H. Zhang, C. A. Iacobuzio-Donahue and B. J. Raphael, *ConDoR: tumor phylogeny
+inference with a copy-number constrained mutation loss model*, Genome Biology 24 (2023) 272,
+<https://doi.org/10.1186/s13059-023-03106-5>, PMCID PMC10688497, Methods, section "Characterization
+of constrained k-Dollo phylogenies", Definition 3, which credits the definition to M. El-Kebir,
+*SPhyR: tumor phylogeny estimation from single-cell sequencing data under loss and error*,
+Bioinformatics 34 (2018) i671–i679, <https://doi.org/10.1093/bioinformatics/bty589>. -/
 def forbiddenPatterns (k : ℕ) : Finset (Matrix (Fin 3) (Fin 2) ℕ) :=
   forbiddenType₁ k ∪ forbiddenType₂ k ∪ forbiddenType₃ k ∪ forbiddenType₄ k
 
@@ -241,7 +247,15 @@ private theorem matrix_entries {a b c d e f a' b' c' d' e' f' : ℕ}
 /-- **Number of forbidden k-Dollo submatrices**: for every `k ≥ 0` there are exactly
 `(k + 1) ^ 4 + 2 k ^ 2 (k + 1) ^ 2 + k ^ 4` forbidden `3 × 2` matrices, each counted with its rows
 and columns in the order written: `(k + 1) ^ 4`, `k ^ 2 (k + 1) ^ 2`, `k ^ 2 (k + 1) ^ 2` and
-`k ^ 4` in the four pairwise disjoint families. This is `1` for `k = 0` and `25` for `k = 1`. -/
+`k ^ 4` in the four pairwise disjoint families. This is `1` for `k = 0` and `25` for `k = 1`.
+
+Source: P. Sashittal, H. Zhang, C. A. Iacobuzio-Donahue and B. J. Raphael, *ConDoR: tumor phylogeny
+inference with a copy-number constrained mutation loss model*, Genome Biology 24 (2023) 272,
+<https://doi.org/10.1186/s13059-023-03106-5>, PMCID PMC10688497, Methods, section "Characterization
+of constrained k-Dollo phylogenies", the count stated after Definition 3, which credits the
+definition to M. El-Kebir, *SPhyR: tumor phylogeny estimation from single-cell sequencing data under
+loss and error*, Bioinformatics 34 (2018) i671–i679,
+<https://doi.org/10.1093/bioinformatics/bty589>. -/
 theorem card_forbiddenPatterns (k : ℕ) :
     (forbiddenPatterns k).card = (k + 1) ^ 4 + 2 * k ^ 2 * (k + 1) ^ 2 + k ^ 4 := by
   have c₁ : (forbiddenType₁ k).card = (k + 1) ^ 4 := by
@@ -305,9 +319,16 @@ section Completion
 variable {ι μ : Type}
 
 /-- **k-completion of a binary mutation matrix**: `B` has entries in `{0, …, k + 1}`, with
-`b_{i,j} = 1 ↔ a_{i,j} = 1` and `b_{i,j} ∈ {0, 2, …, k + 1} ↔ a_{i,j} = 0` (Definition 2 of
-Sashittal et al. 2023, after El-Kebir 2018, for somatic mutations). A state `s ≥ 2` marks a cell
-that carries the `(s - 1)`-th loss of the mutation. -/
+`b_{i,j} = 1 ↔ a_{i,j} = 1` and `b_{i,j} ∈ {0, 2, …, k + 1} ↔ a_{i,j} = 0`. A state `s ≥ 2` marks a
+cell that carries the `(s - 1)`-th loss of the mutation.
+
+Source: P. Sashittal, H. Zhang, C. A. Iacobuzio-Donahue and B. J. Raphael, *ConDoR: tumor phylogeny
+inference with a copy-number constrained mutation loss model*, Genome Biology 24 (2023) 272,
+<https://doi.org/10.1186/s13059-023-03106-5>, PMCID PMC10688497, Methods, section "Characterization
+of constrained k-Dollo phylogenies", Definition 2, conditions (1) and (2); its condition (3), on
+germline mutations, lies outside this model of somatic mutations. The source credits the definition
+to M. El-Kebir, *SPhyR: tumor phylogeny estimation from single-cell sequencing data under loss and
+error*, Bioinformatics 34 (2018) i671–i679, <https://doi.org/10.1093/bioinformatics/bty589>. -/
 def IsKCompletion (k : ℕ) (A : Matrix ι μ Bool) (B : Matrix ι μ ℕ) : Prop :=
   ∀ i j, B i j ≤ k + 1 ∧ (B i j = 1 ↔ A i j = true) ∧
     (B i j ∈ insert 0 (lossStates k) ↔ A i j = false)
@@ -321,10 +342,16 @@ theorem isKCompletion_iff {k : ℕ} {A : Matrix ι μ Bool} {B : Matrix ι μ �
 
 /-- **k-Dollo completion of a binary mutation matrix**: a k-completion `B` of `A` with no forbidden
 `3 × 2` submatrix: for all maps `r : Fin 3 → ι` and `c : Fin 2 → μ`, the matrix
-`(b_{r a, c b})` is not in `forbiddenPatterns k` (Definition 3 of Sashittal et al. 2023, after
-El-Kebir 2018). The maps range over every choice of three rows and two columns in every order;
-the rows and columns of a forbidden submatrix are automatically distinct
-(`injective_of_submatrix_mem_forbiddenPatterns`). -/
+`(b_{r a, c b})` is not in `forbiddenPatterns k`. The maps range over every choice of three rows
+and two columns in every order; the rows and columns of a forbidden submatrix are automatically
+distinct (`injective_of_submatrix_mem_forbiddenPatterns`).
+
+Source: P. Sashittal, H. Zhang, C. A. Iacobuzio-Donahue and B. J. Raphael, *ConDoR: tumor phylogeny
+inference with a copy-number constrained mutation loss model*, Genome Biology 24 (2023) 272,
+<https://doi.org/10.1186/s13059-023-03106-5>, PMCID PMC10688497, Methods, section "Characterization
+of constrained k-Dollo phylogenies", Definition 3, which credits the definition to M. El-Kebir,
+*SPhyR: tumor phylogeny estimation from single-cell sequencing data under loss and error*,
+Bioinformatics 34 (2018) i671–i679, <https://doi.org/10.1093/bioinformatics/bty589>. -/
 def IsKDolloCompletion (k : ℕ) (A : Matrix ι μ Bool) (B : Matrix ι μ ℕ) : Prop :=
   IsKCompletion k A B ∧ ∀ (r : Fin 3 → ι) (c : Fin 2 → μ), B.submatrix r c ∉ forbiddenPatterns k
 
@@ -340,12 +367,14 @@ def expansion (k : ℕ) (B : Matrix ι μ ℕ) : Matrix ι (μ × Fin (k + 1)) B
 def withNormal {κ : Type} (M : Matrix ι κ Bool) : Option ι → κ → Bool :=
   fun o p => o.elim false fun i => M i p
 
-/-- The normal row of `withNormal M` is all zero. -/
+/-- **Normal row of a matrix with a normal row**: the row `none` of `withNormal M` is all
+zero. -/
 @[simp]
 theorem withNormal_none {κ : Type} (M : Matrix ι κ Bool) (p : κ) : withNormal M none p = false :=
   rfl
 
-/-- The row `some i` of `withNormal M` is the row `i` of `M`. -/
+/-- **Cell rows of a matrix with a normal row**: the row `some i` of `withNormal M` is the row `i`
+of `M`. -/
 @[simp]
 theorem withNormal_some {κ : Type} (M : Matrix ι κ Bool) (i : ι) (p : κ) :
     withNormal M (some i) p = M i p :=
@@ -403,12 +432,13 @@ theorem not_fourGametes_withNormal_iff [Fintype ι] {κ : Type} (M : Matrix ι �
 
 variable {k : ℕ} {B : Matrix ι μ ℕ}
 
-/-- The column `(j, 0)` of the binary expansion is the indicator `[b_{i,j} ≥ 1]`. -/
+/-- **Carried-state column of the binary expansion**: the column `(j, 0)` is the indicator
+`[b_{i,j} ≥ 1]`. -/
 theorem expansion_zero (i : ι) (j : μ) : expansion k B i (j, 0) = decide (1 ≤ B i j) := by
   simp [expansion]
 
-/-- For `t ≠ 0`, the column `(j, t)` of the binary expansion is the indicator
-`[b_{i,j} = t + 1]`. -/
+/-- **Loss-state columns of the binary expansion**: for `t ≠ 0`, the column `(j, t)` is the
+indicator `[b_{i,j} = t + 1]` of the loss state `t + 1`. -/
 theorem expansion_of_ne_zero (i : ι) (j : μ) {t : Fin (k + 1)} (ht : t ≠ 0) :
     expansion k B i (j, t) = decide (B i j = (t : ℕ) + 1) := by
   simp [expansion, ht]
@@ -622,7 +652,18 @@ whose nodes carry labels `label v ∈ {0, 1}^μ` such that
 * for every mutation `j`, at most one edge `(parent v, v)` gains `j` (`label (parent v) j = 0` and
   `label v j = 1`), and at most `k` edges lose `j` (`label (parent v) j = 1` and `label v j = 0`).
 
-For `k = 0` no mutation is lost: this is a rooted perfect phylogeny (infinite-sites model). -/
+For `k = 0` no mutation is lost: this is a rooted perfect phylogeny (infinite-sites model).
+
+Source: P. Sashittal, H. Zhang, C. A. Iacobuzio-Donahue and B. J. Raphael, *ConDoR: tumor phylogeny
+inference with a copy-number constrained mutation loss model*, Genome Biology 24 (2023) 272,
+<https://doi.org/10.1186/s13059-023-03106-5>, PMCID PMC10688497, Results, section "Constrained
+k-Dollo model": the k-Dollo model and Definition 1 (root label, at most one gain and at most `k`
+losses per mutation) with every cell in its own copy-number clone, which the source notes is the
+k-Dollo model, and the labelling of the `n` leaves by the rows of the matrix stated after Definition
+1; the k-Dollo model of M. El-Kebir, *SPhyR: tumor phylogeny estimation from single-cell sequencing
+data under loss and error*, Bioinformatics 34 (2018) i671–i679,
+<https://doi.org/10.1093/bioinformatics/bty589>. That the root is never a leaf is a convention of
+this model. -/
 structure KDolloPhylogeny (k : ℕ) (A : Matrix ι μ Bool) (V : Type) [Finite V]
     extends RootedTree V where
   /-- The mutations each node carries. -/
@@ -641,7 +682,15 @@ structure KDolloPhylogeny (k : ℕ) (A : Matrix ι μ Bool) (V : Type) [Finite V
 /-- **k-Dollo phylogeny matrix**: the binary mutation matrix `A` has a k-Dollo phylogeny on some
 finite node type: a rooted tree with an all-zero root whose leaves are labelled bijectively by the
 rows of `A`, in which every mutation is gained on at most one edge and lost on at most `k`
-edges. -/
+edges.
+
+Source: P. Sashittal, H. Zhang, C. A. Iacobuzio-Donahue and B. J. Raphael, *ConDoR: tumor phylogeny
+inference with a copy-number constrained mutation loss model*, Genome Biology 24 (2023) 272,
+<https://doi.org/10.1186/s13059-023-03106-5>, PMCID PMC10688497, Results, section "Constrained
+k-Dollo model", the phylogeny matrix stated after Definition 1, with every cell in its own
+copy-number clone; the k-Dollo model of M. El-Kebir, *SPhyR: tumor phylogeny estimation from
+single-cell sequencing data under loss and error*, Bioinformatics 34 (2018) i671–i679,
+<https://doi.org/10.1093/bioinformatics/bty589>. -/
 def IsKDolloPhylogenyMatrix (k : ℕ) (A : Matrix ι μ Bool) : Prop :=
   ∃ (V : Type) (_ : Finite V), Nonempty (KDolloPhylogeny k A V)
 
@@ -1201,8 +1250,15 @@ end Sufficiency
 
 /-- **k-Dollo completions characterize k-Dollo phylogeny matrices**: for finitely many cells and
 mutations and every `k ≥ 0`, a binary mutation matrix `A` is a k-Dollo phylogeny matrix if and only
-if it has a k-Dollo completion `B ∈ {0, …, k + 1}^{n × m}` (Theorem 1 of Sashittal et al. 2023,
-after El-Kebir 2018). The matrix with no rows satisfies both sides. -/
+if it has a k-Dollo completion `B ∈ {0, …, k + 1}^{n × m}`. The matrix with no rows satisfies both
+sides.
+
+Source: P. Sashittal, H. Zhang, C. A. Iacobuzio-Donahue and B. J. Raphael, *ConDoR: tumor phylogeny
+inference with a copy-number constrained mutation loss model*, Genome Biology 24 (2023) 272,
+<https://doi.org/10.1186/s13059-023-03106-5>, PMCID PMC10688497, Methods, section "Characterization
+of constrained k-Dollo phylogenies", Theorem 1, which credits the theorem to M. El-Kebir, *SPhyR:
+tumor phylogeny estimation from single-cell sequencing data under loss and error*, Bioinformatics 34
+(2018) i671–i679, <https://doi.org/10.1093/bioinformatics/bty589>. -/
 theorem isKDolloPhylogenyMatrix_iff {ι μ : Type} [Finite ι] [Finite μ]
     (k : ℕ) (A : Matrix ι μ Bool) :
     IsKDolloPhylogenyMatrix k A ↔ ∃ B, IsKDolloCompletion k A B :=
