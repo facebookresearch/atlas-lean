@@ -11,10 +11,6 @@ $$H^n(X; G) = \ker\bigl(\delta\colon C^n(X;G) \to C^{n+1}(X;G)\bigr) \big/ \oper
 
 Here $C^{-1}(X; G) = 0$, so $H^0(X; G)$ is the kernel of $\delta$ on $C^0(X; G)$.
 
-## Expansion
-
-A good expansion of this node links each notion it is built from: images of group homomorphisms; the vanishing of the composite of two singular boundary maps; singular chain groups and their boundary maps.
-
 ## Depends on
 
 - [Abelian group](../../../GroupTheory/group-basics/abelian-group.md)
@@ -22,6 +18,9 @@ A good expansion of this node links each notion it is built from: images of grou
 - [Kernel of a homomorphism from a group](../../../GroupTheory/group-basics/group-homomorphism-kernel.md)
 - [Abelian group of additive homomorphisms into an abelian group](../../../GroupTheory/semigroups-and-monoids/hom-group-abelian.md)
 - [Quotient group by a normal subgroup](../../../GroupTheory/group-basics/quotient-group.md)
+
+- [The image of a group homomorphism is a subgroup](../../../GroupTheory/group-basics/homomorphism-image-subgroup.md)
+- [Singular chain complex functor](singular-chain-complex-functor.md): use abelian groups as coefficient category and the integers as coefficient object.
 
 ## Sources
 

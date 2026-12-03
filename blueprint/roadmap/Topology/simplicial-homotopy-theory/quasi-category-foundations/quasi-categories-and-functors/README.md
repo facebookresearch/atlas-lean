@@ -15,3 +15,5 @@ The statements below develop quasi categories and functors.
 - [Simplicial model category](simplicial-model-category.md)
 - [The homotopy category of a simplicial set](homotopy-category.md)
 - [The simplicially enriched Yoneda lemma](simplicial-enriched-yoneda.md)
+
+- [The model structure on inverse Kan diagrams](kan-inverse-tower-model.md)

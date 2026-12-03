@@ -11,3 +11,6 @@ The statements below develop cofibrations and homotopy pushouts.
 - [Retraction of a disk cylinder onto its bottom and sides](disk-cylinder-deformation-retraction.md)
 - [Strong NDR pairs](strong-ndr-pair.md)
 - [The mapping cylinder retracts to its target](mapping-cylinder-deformation-retraction.md)
+
+- [The cellular reduced mapping cylinder](cellular-reduced-mapping-cylinder.md)
+- [The reduced based mapping cylinder](reduced-mapping-cylinder.md)

@@ -15,3 +15,5 @@ The statements below develop model structures and fibrations.
 ## Definitions and theorems
 
 - [Inner-anodyne pushout products in simplicial sets](inner-anodyne-pushout-product.md)
+
+- [The linear simplex spine is inner anodyne](linear-spine-inner-anodyne.md)

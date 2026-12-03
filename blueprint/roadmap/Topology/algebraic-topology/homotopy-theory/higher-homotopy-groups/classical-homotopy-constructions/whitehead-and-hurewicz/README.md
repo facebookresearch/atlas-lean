@@ -17,3 +17,5 @@ The statements below develop whitehead and hurewicz.
 - [Universal covers of connected CW complexes](cw-universal-cover.md)
 - [Weak equivalences are detected by maps from CW sources](cw-source-weak-equivalence-mapping-bijection.md)
 - [Whitehead’s theorem for CW complexes](whitehead-theorem.md)
+
+- [Pushing off a higher-dimensional cell](cellular-higher-cell-pushing.md)

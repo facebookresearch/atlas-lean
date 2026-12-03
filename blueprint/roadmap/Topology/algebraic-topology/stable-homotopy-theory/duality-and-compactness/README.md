@@ -12,3 +12,6 @@ The statements below develop duality and compactness.
 ## Further constructions and comparisons
 
 - [Finite spectra are the compact spectra](finite-spectrum-compactness.md)
+
+- [Compactness of the stable factorization family](stable-family-compact-factorization.md)
+- [The compact topological factorization argument](compact-topological-small-object-argument.md)
