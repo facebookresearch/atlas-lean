@@ -124,7 +124,7 @@ lemma integral_mul_completedEpsteinZeta' (hN : 0 < N)
       completedEpsteinZeta' ((N : ℂ) * z / d) s) =
         fun z => (A z - (1 / s) * Fp z) - (1 / (1 - s)) * Fp z := by
     funext z
-    rw [completedEpsteinZeta'_eq (im_natCast_mul_div_pos hN hd0 z)]
+    rw [completedEpsteinZeta'_eq (im_mul_div_pos hN hd0 z.im_pos)]
     simp only [hA, hFp, rankinEpsteinIntegrand]
     ring
   have h1 : IntegrableOn (fun z => A z - (1 / s) * Fp z) D := hI.sub (hP.const_mul _)
