@@ -55,10 +55,6 @@ example : recurrenceRestrictedPeriodMod powersOfTwo 3 = 1 := by
     simp only [powersOfTwo, pow_succ', Int.ModEq.refl]
   · exact fun _ hk => hk.1
 
-private theorem even_after_zero {k : ℕ} (hk : 0 < k) : (2 : ℤ) ∣ powersOfTwo k := by
-  obtain ⟨j, rfl⟩ := Nat.exists_eq_succ_of_ne_zero (Nat.ne_of_gt hk)
-  exact ⟨2 ^ j, pow_succ' (2 : ℤ) j⟩
-
 -- Modulo two, the initial odd term never recurs, even up to an invertible multiplier.
 example : recurrencePeriodMod powersOfTwo 2 = 0 := by
   unfold recurrencePeriodMod
@@ -66,7 +62,8 @@ example : recurrencePeriodMod powersOfTwo 2 = 0 := by
     apply Set.eq_empty_iff_forall_notMem.mpr
     rintro k ⟨hk, h⟩
     have h1 : powersOfTwo k ≡ 1 [ZMOD 2] := by simpa [powersOfTwo] using h 0
-    exact (by decide : ¬ (0 : ℤ) ≡ 1 [ZMOD 2]) ((even_after_zero hk).modEq_zero_int.symm.trans h1)]
+    have hd : (2 : ℤ) ∣ powersOfTwo k := dvd_pow_self _ (Nat.ne_of_gt hk)
+    exact (by decide : ¬ (0 : ℤ) ≡ 1 [ZMOD 2]) (hd.modEq_zero_int.symm.trans h1)]
   exact Nat.sInf_empty
 
 example : recurrenceRestrictedPeriodMod powersOfTwo 2 = 0 := by
@@ -76,8 +73,8 @@ example : recurrenceRestrictedPeriodMod powersOfTwo 2 = 0 := by
     apply Set.eq_empty_iff_forall_notMem.mpr
     rintro k ⟨hk, M, hcop, h⟩
     have hM : powersOfTwo k ≡ M [ZMOD 2] := by simpa [powersOfTwo] using h 0
-    have heven : (2 : ℤ) ∣ M := Int.modEq_zero_iff_dvd.mp
-      (hM.symm.trans (even_after_zero hk).modEq_zero_int)
+    have hd : (2 : ℤ) ∣ powersOfTwo k := dvd_pow_self _ (Nat.ne_of_gt hk)
+    have heven : (2 : ℤ) ∣ M := Int.modEq_zero_iff_dvd.mp (hM.symm.trans hd.modEq_zero_int)
     obtain ⟨u, v, huv⟩ := hcop
     change u * M + v * (2 : ℤ) = 1 at huv
     have := dvd_add (dvd_mul_of_dvd_right heven u) (dvd_mul_left (2 : ℤ) v)
