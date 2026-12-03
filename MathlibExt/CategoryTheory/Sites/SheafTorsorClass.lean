@@ -25,8 +25,8 @@ extension class (`CategoryTheory.ShortComplex.ShortExact.extClass`) of the short
 * `CategoryTheory.SheafTorsor.torsorClass_twist`: for an automorphism `s` of `M`, the twisted
   torsor `P^s`, on which `m` acts as `p ↦ p · s(m)`, has class `(s⁻¹)_* [P]`.
 
-The sign convention is that of Mathlib's `extClass`, the one main's Kummer class `kummerClass` uses
-for the Kummer sequence. No comparison is made with the Čech description of the class, in which
+The sign convention is that of Mathlib's `extClass`, the one `kummerClass` uses for the Kummer
+sequence. No comparison is made with the Čech description of the class, in which
 the class of `P` is given by the cocycle `m_ij` with `s_i · m_ij = s_j`.
 -/
 
@@ -67,7 +67,9 @@ lemma relations_le_comap_extensionMapAux (U : Cᵒᵖ) :
   refine ⟨⟨φ.hom.app U p, (α.hom.app U).hom m⟩, ?_⟩
   simp [extensionMapAux, Finsupp.mapDomain_sub, Finsupp.mapDomain_single, hφ]
 
-/-- The map of presheaf extensions attached to a map of torsors `φ` equivariant along `α`. -/
+/-- The map of presheaf extensions attached to a map of torsors `φ : P ⟶ P'` equivariant along a
+map `α : M ⟶ M'` of coefficient sheaves, that is `φ(p · m) = φ(p) · α(m)`: over `U`, it sends the
+class of `(m, Σ r_p [p])` to the class of `(α(m), Σ r_p [φ(p)])`. -/
 noncomputable def extensionPresheafMap : T.extensionPresheaf ⟶ T'.extensionPresheaf where
   app U := ModuleCat.ofHom ((T.relations U).mapQ (T'.relations U) (extensionMapAux α φ U)
     (relations_le_comap_extensionMapAux α φ hφ U))
@@ -79,7 +81,7 @@ noncomputable def extensionPresheafMap : T.extensionPresheaf ⟶ T'.extensionPre
     change (Submodule.Quotient.mk (extensionMapAux α φ V (T.restrict f (m, g))) :
         T'.Sections V) = Submodule.Quotient.mk (T'.restrict f (extensionMapAux α φ U (m, g)))
     congr 1
-    simp only [extensionMapAux, restrict_apply, LinearMap.prodMap_apply,
+    simp only [extensionMapAux, restrict, LinearMap.prodMap_apply,
       Finsupp.lmapDomain_apply, ← Finsupp.mapDomain_comp]
     congr 1
     · exact congrArg (fun ψ ↦ ModuleCat.Hom.hom ψ m) (α.hom.naturality f)
@@ -104,19 +106,21 @@ lemma extensionPresheafMap_π :
 
 variable [HasSheafify J (ModuleCat.{max u v} R)]
 
-/-- The map of short complexes `extensionSequence P ⟶ extensionSequence P'`, with first component
-`α` and last component the identity. -/
+/-- Given a map of sheaves of sets `φ : P ⟶ P'` with `φ(p · m) = φ(p) · α(m)` for a map
+`α : M ⟶ M'` of coefficient sheaves, the map of short complexes
+`extensionSequence P ⟶ extensionSequence P'` whose components are `α`, the sheafification of
+`extensionPresheafMap α φ hφ`, and the identity of the constant sheaf `R`. -/
 noncomputable def extensionSequenceMap : T.extensionSequence ⟶ T'.extensionSequence where
   τ₁ := α
   τ₂ := (presheafToSheaf J _).map (extensionPresheafMap α φ hφ)
   τ₃ := 𝟙 _
   comm₁₂ := by
-    have hnat : (sheafifyIso (J := J) (M := M)).inv ≫ (presheafToSheaf J _).map α.hom =
-        α ≫ (sheafifyIso (J := J) (M := M')).inv := by
-      rw [Iso.inv_comp_eq, ← Category.assoc, Iso.eq_comp_inv]
-      exact (sheafificationAdjunction J (ModuleCat.{max u v} R)).counit.naturality α
-    change α ≫ sheafifyIso.inv ≫ (presheafToSheaf J _).map T'.extensionPresheafι =
-      (sheafifyIso.inv ≫ (presheafToSheaf J _).map T.extensionPresheafι) ≫
+    have hnat : (sheafificationIso M).hom ≫ (presheafToSheaf J _).map α.hom =
+        α ≫ (sheafificationIso M').hom := by
+      ext1
+      simp [isoSheafify_hom]
+    change α ≫ (sheafificationIso M').hom ≫ (presheafToSheaf J _).map T'.extensionPresheafι =
+      ((sheafificationIso M).hom ≫ (presheafToSheaf J _).map T.extensionPresheafι) ≫
         (presheafToSheaf J _).map (extensionPresheafMap α φ hφ)
     rw [Category.assoc, ← Functor.map_comp, extensionPresheafι_map, Functor.map_comp,
       reassoc_of% hnat]
@@ -135,7 +139,7 @@ variable [HasSheafify J (ModuleCat.{max u v} R)]
 /-- The **class of a torsor**: for an `M`-torsor `P`, the extension class in
 `Ext¹(R, M)`, with `R` the constant sheaf, of the short exact sequence `0 → M → E_P → R → 0`
 (`extensionSequence`). The sign convention is that of `ShortComplex.ShortExact.extClass`, as for
-main's Kummer class `kummerClass`; no comparison with the Čech cocycle of the Stacks Project,
+the Kummer class `kummerClass`; no comparison with the Čech cocycle of the Stacks Project,
 Lemma 21.4.3 (Tag 03AJ), is made here. -/
 noncomputable def torsorClass (T : SheafTorsor M) :
     Abelian.Ext.{t} ((constantSheaf J (ModuleCat.{max u v} R)).obj (ModuleCat.of R R)) M 1 :=
