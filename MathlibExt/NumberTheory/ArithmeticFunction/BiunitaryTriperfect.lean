@@ -71,6 +71,7 @@ Here `σ**` is the biunitary divisor sum.
   https://cs.uwaterloo.ca/journals/JIS/VOL28/Yamada/yamada13.pdf
 * Charles R. Wall, *Bi-unitary perfect numbers*, Proceedings of the American Mathematical
   Society 33 (1972), 39–42, for the prime-power formula recalled in Yamada’s Section 2.
+* The exponent-three exclusion follows Yamada, Lemma 12 (pp. 8–9), Equations (10)–(12).
 * A. S. Bang, *Taltheoretiske Undersøgelser*, Tidsskrift for Mathematik, 5th series,
   4 (1886), 70–80 and 130–137, for the primitive divisor theorem in Yamada’s Lemma 4.
   Yamada also credits K. Zsigmondy, *Zur Theorie der Potenzreste*, Monatshefte für Mathematik
@@ -1106,6 +1107,112 @@ public theorem factorization_two_ne_six_of_biunitaryTriperfect (N : ℕ) (hN : 0
       · exact h5.ge
       · exact h13)
   norm_num at h
+
+/-- **No biunitary triperfect number has $3$-exponent $3$ and $2$-exponent at least $7$.** Let
+$N$ be a positive integer with $\sigma^{**}(N) = 3N$, where $\sigma^{**}$ is the biunitary divisor
+sum, and let $e$ and $f$ be the exponents of $2$ and $3$ in the prime factorization of $N$. If
+$f \ge 3$, then $e \ge 7$ and $f = 3$ do not both hold.
+
+Source: Tomohiro Yamada, *Determining all Biunitary Triperfect Numbers of a Certain Form*,
+Journal of Integer Sequences 28 (2025), Article 25.4.5, Lemma 12 (`jis-2025-25.4.5-lem-12`). -/
+public theorem not_seven_le_and_factorization_three_eq_three (N : ℕ) (hN : 0 < N)
+    (hσ : sigmaBiunitary N = 3 * N) (hf : 3 ≤ N.factorization 3) :
+    ¬ (7 ≤ N.factorization 2 ∧ N.factorization 3 = 3) := by
+  rintro ⟨he, hf3le⟩
+  have hf3 : N.factorization 3 = 3 := le_antisymm hf3le.le hf
+  have h2 : (495 / 256 : ℚ) ≤ (sigmaBiunitary (2 ^ N.factorization 2) : ℚ) /
+      (2 : ℚ) ^ N.factorization 2 := by
+    have h := (sigmaBiunitary_prime_pow_div_ge_of_two_mul_sub_one_le 2 4 _
+      Nat.prime_two (by decide) (by simpa using he)).1
+    rw [sigmaBiunitary_prime_pow_eq_mul_sum Nat.prime_two _ (by decide)] at h
+    norm_num [Finset.sum_range_succ] at h ⊢
+    exact h
+  have hσ3 : sigmaBiunitary (3 ^ N.factorization 3) = 40 := by
+    rw [hf3, show (3 : ℕ) ^ 3 = 27 by decide, sigmaBiunitary_twentySeven]
+  have h3 : (sigmaBiunitary (3 ^ N.factorization 3) : ℚ) /
+      (3 : ℚ) ^ N.factorization 3 = 40 / 27 := by
+    rw [hσ3, hf3]
+    norm_num
+  have bound := sigmaBiunitary_ratio_list_bound N hN.ne' hσ
+  have divides := sigmaBiunitary_divisibility_list N hN.ne'
+  have force {p q : ℕ} (hp : p.Prime) (hq : q.Prime) (hq3 : q ≠ 3)
+      (hd : q ∣ sigmaBiunitary (p ^ N.factorization p)) : 0 < N.factorization q :=
+    hq.factorization_pos_of_dvd hN.ne'
+      (prime_dvd_of_sigmaBiunitary_prime_pow N p q hN.ne' hσ hp hq hq3 hd)
+  have h5p : Nat.Prime 5 := by decide
+  have h13p : Nat.Prime 13 := by decide
+  have h17p : Nat.Prime 17 := by decide
+  have he5 : N.factorization 5 = 2 := by
+    by_contra hne
+    have h5pos := force Nat.prime_three h5p (by decide) (by rw [hσ3]; decide)
+    have h5 := (sigmaBiunitary_prime_pow_div_ge 5 _ h5p h5pos).2.1 hne
+    have h := bound [(2, 495 / 256), (3, 40 / 27), (5, 6 / 5)]
+      (by decide) (by decide) (by norm_num [List.mem_cons]) (by
+        intro x hx
+        simp only [List.mem_cons, List.not_mem_nil, or_false] at hx
+        rcases hx with rfl | rfl | rfl
+        · exact h2
+        · exact h3.ge
+        · convert h5 using 1; norm_num)
+    norm_num at h
+  have hσ5 : sigmaBiunitary (5 ^ N.factorization 5) = 26 := by
+    rw [he5, show (5 : ℕ) ^ 2 = 25 by decide, sigmaBiunitary_twentyFive]
+  have h5 : (sigmaBiunitary (5 ^ N.factorization 5) : ℚ) /
+      (5 : ℚ) ^ N.factorization 5 = 26 / 25 := by
+    rw [hσ5, he5]
+    norm_num
+  have he13 : N.factorization 13 = 2 := by
+    by_contra hne
+    have h13pos := force h5p h13p (by decide) (by rw [hσ5]; decide)
+    have h13 := (sigmaBiunitary_prime_pow_div_ge 13 _ h13p h13pos).2.1 hne
+    have h := bound [(2, 495 / 256), (3, 40 / 27), (5, 26 / 25), (13, 14 / 13)]
+      (by decide) (by decide) (by norm_num [List.mem_cons]) (by
+        intro x hx
+        simp only [List.mem_cons, List.not_mem_nil, or_false] at hx
+        rcases hx with rfl | rfl | rfl | rfl
+        · exact h2
+        · exact h3.ge
+        · exact h5.ge
+        · convert h13 using 1; norm_num)
+    norm_num at h
+  have hσ13 : sigmaBiunitary (13 ^ N.factorization 13) = 170 := by
+    rw [he13, show (13 : ℕ) ^ 2 = 169 by decide, sigmaBiunitary_oneSixtyNine]
+  have h13 : (sigmaBiunitary (13 ^ N.factorization 13) : ℚ) /
+      (13 : ℚ) ^ N.factorization 13 = 170 / 169 := by
+    rw [hσ13, he13]
+    norm_num
+  have he17 : N.factorization 17 = 2 := by
+    by_contra hne
+    have h17pos := force h13p h17p (by decide) (by rw [hσ13]; decide)
+    have h17 := (sigmaBiunitary_prime_pow_div_ge 17 _ h17p h17pos).2.1 hne
+    have h := bound [(2, 495 / 256), (3, 40 / 27), (5, 26 / 25), (13, 170 / 169), (17, 18 / 17)]
+      (by decide) (by decide) (by norm_num [List.mem_cons]) (by
+        intro x hx
+        simp only [List.mem_cons, List.not_mem_nil, or_false] at hx
+        rcases hx with rfl | rfl | rfl | rfl | rfl
+        · exact h2
+        · exact h3.ge
+        · exact h5.ge
+        · exact h13.ge
+        · convert h17 using 1; norm_num)
+    norm_num at h
+  have hσ17 : sigmaBiunitary (17 ^ N.factorization 17) = 290 := by
+    rw [he17, sigmaBiunitary_prime_pow_eq_mul_sum h17p _ (by decide)]
+    norm_num [Finset.sum_range_succ]
+  have h : 125 ∣ sigmaBiunitary N := by
+    simpa using divides [(3, 5), (13, 5), (17, 5)] (by decide) (by decide) (by
+      intro x hx
+      simp only [List.mem_cons, List.not_mem_nil, or_false] at hx
+      rcases hx with rfl | rfl | rfl
+      · rw [hσ3]
+        decide
+      · rw [hσ13]
+        decide
+      · rw [hσ17]
+        decide)
+  have hd : 125 ∣ N := (by decide : Nat.Coprime 125 3).dvd_of_dvd_mul_left (hσ ▸ h)
+  have hle := (h5p.pow_dvd_iff_le_factorization (k := 3) hN.ne').mp hd
+  omega
 
 private theorem exists_prime_ge_seven_dvd_sigmaBiunitary_prime_pow_aux {p g : ℕ}
     (hp : p.Prime) (hodd : p ≠ 2) (hg : 4 ≤ g) :
