@@ -1,12 +1,12 @@
 # Structure of quantum Markov states
 
-A finite-dimensional complex ρ_ABC has I(A:C|B)=0 iffH_B admits a
+A finite-dimensional complex ρ_ABC has I(A:C|B)=0 iff H_B admits a
 decomposition $⊕_jH_{B_L^j}⊗H_{B_R^j}$ for which $ρ_ABC=⊕_j p_jρ_{A B_L^j}⊗ρ_{B_R^j C}$. The
 states and weights are normalized on their supported blocks.
 
 ## Proof sketch
 
-Apply exactPetz recovery and the invariant-state decomposition on B to derive the tensor
+Apply exact Petz recovery and the invariant-state decomposition on B to derive the tensor
 blocks. Conversely each block has zero conditional mutual information, and the classical
 direct-sum weights cancel in the entropy combination.
 

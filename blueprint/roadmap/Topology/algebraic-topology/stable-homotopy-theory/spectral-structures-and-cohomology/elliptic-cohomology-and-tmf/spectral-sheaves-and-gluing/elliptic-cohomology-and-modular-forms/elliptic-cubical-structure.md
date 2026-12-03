@@ -14,14 +14,14 @@ isomorphism.
 
 ## Depends on
 
-- [Elliptic curve over a scheme](../../../../../../../AlgebraicGeometry/elliptic-curves/moduli-of-elliptic-curves/elliptic-curve-over-a-scheme.md)
-- [Generalized elliptic curves with irreducible geometric fibers](../../../../../../../AlgebraicGeometry/elliptic-curves/moduli-of-elliptic-curves/generalized-elliptic-curve-with-irreducible-fibers.md)
+- [Elliptic curve over a scheme](../../../../../../../AlgebraicGeometry/algebraic-curves/moduli-of-elliptic-curves/elliptic-curve-over-a-scheme.md)
+- [Generalized elliptic curves with irreducible geometric fibers](../../../../../../../AlgebraicGeometry/algebraic-curves/moduli-of-elliptic-curves/generalized-elliptic-curve-with-irreducible-fibers.md)
 - [Cubical structure on a line bundle](../../../../../../../AlgebraicGeometry/group-schemes/cubical-structures/cubical-structure.md)
 
 ## Proof depends on
 
-- [The elliptic theta-three line has a normalized trivialization](../../../../../../../AlgebraicGeometry/elliptic-curves/relative-picard-and-cubicality/elliptic-theta-three-line-triviality.md)
-- [Global functions of a relative elliptic curve](../../../../../../../AlgebraicGeometry/elliptic-curves/relative-picard-and-cubicality/elliptic-global-functions.md)
+- [The elliptic theta-three line has a normalized trivialization](../../../../../../../AlgebraicGeometry/algebraic-curves/relative-picard-and-cubicality/elliptic-theta-three-line-triviality.md)
+- [Global functions of a relative elliptic curve](../../../../../../../AlgebraicGeometry/algebraic-curves/relative-picard-and-cubicality/elliptic-global-functions.md)
 
 ## Sources
 

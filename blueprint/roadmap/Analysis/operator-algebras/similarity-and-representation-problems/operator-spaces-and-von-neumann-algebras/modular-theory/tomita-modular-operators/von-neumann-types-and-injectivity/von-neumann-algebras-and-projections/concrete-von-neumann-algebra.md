@@ -3,7 +3,10 @@
 Let $H$ be a complete complex Hilbert space. A concrete von Neumann algebra
 acting on $H$ is a unital complex star-subalgebra $M\subseteq B(H)$ with $M''=M$,
 where
-$$M'=\{T\in B(H):TS=ST\ \text{for every }S\in M\},\qquad M''=(M')'.$$
+
+$$
+M'=\{T\in B(H):TS=ST\ \text{for every }S\in M\},\qquad M''=(M')'.
+$$
 
 ## Construction
 

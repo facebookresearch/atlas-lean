@@ -22,4 +22,4 @@ before its infinity-category comparison.
 
 ## Sources
 
-- Röndigs–Østvær, “Slices of hermitian K-theory, ” Geometry & Topology 20 (2016), 1157–1212 — [checked edition](https://doi.org/10.2140/gt.2016.20.1157), Base convention before §2 and notation table; §3, equations (14)–(16), Theorems 3.1–3.2.
+- Röndigs–Østvær, “Slices of hermitian K-theory,” Geometry & Topology 20 (2016), 1157–1212 — [checked edition](https://doi.org/10.2140/gt.2016.20.1157), Base convention before §2 and notation table; §3, equations (14)–(16), Theorems 3.1–3.2.

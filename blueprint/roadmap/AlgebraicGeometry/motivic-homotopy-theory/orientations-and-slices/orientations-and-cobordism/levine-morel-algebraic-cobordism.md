@@ -23,5 +23,5 @@ it is not defined by the desired MGL comparison.
 
 ## Sources
 
-- Levine–Pandharipande, “Algebraic cobordism revisited, ” Inventiones mathematicae 176 (2009), 63–130 — [checked edition](https://doi.org/10.1007/s00222-008-0160-8), §§4.2–4.3, all D1–D4/A1–A8 and Dim/Sect/FGL axioms; Theorem 6.
+- Levine–Pandharipande, “Algebraic cobordism revisited,” Inventiones mathematicae 176 (2009), 63–130 — [checked edition](https://doi.org/10.1007/s00222-008-0160-8), §§4.2–4.3, all D1–D4/A1–A8 and Dim/Sect/FGL axioms; Theorem 6.
 - Haesemeyer–Weibel, The Norm Residue Theorem in Motivic Cohomology, Annals of Mathematics Studies 200 (2019), ISBN 9780691181820 — [checked edition](https://press.princeton.edu/books/hardcover/9780691181820/the-norm-residue-theorem-in-motivic-cohomology), §8.1, citing published Levine–Morel Definition 2.4.10.

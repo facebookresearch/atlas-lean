@@ -19,4 +19,4 @@ transfer motive.
 
 ## Sources
 
-- Voevodsky, “Motivic Eilenberg–MacLane spaces, ” Publications Mathématiques de l’IHÉS 112 (2010), 1–99 — [checked edition](https://www.numdam.org/item/PMIHES_2010__112__1_0.pdf), Proposition 3.21 and proof; Lemmas 3.13–3.15 and 3.23.
+- Voevodsky, “Motivic Eilenberg–MacLane spaces,” Publications Mathématiques de l’IHÉS 112 (2010), 1–99 — [checked edition](https://www.numdam.org/item/PMIHES_2010__112__1_0.pdf), Proposition 3.21 and proof; Lemmas 3.13–3.15 and 3.23.

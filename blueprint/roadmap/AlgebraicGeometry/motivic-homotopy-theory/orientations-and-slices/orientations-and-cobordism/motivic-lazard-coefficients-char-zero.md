@@ -27,6 +27,6 @@ Proposition 8.2.
 
 ## Sources
 
-- Hoyois, “From algebraic cobordism to motivic cohomology, ” Journal für die reine und angewandte Mathematik 702 (2015), 173–226 — [checked edition](https://arxiv.org/abs/1210.7182v5), Theorem 8.5, Theorem 8.12 and equation (8.14), c=1 over a characteristic-zero field.
+- Hoyois, “From algebraic cobordism to motivic cohomology,” Journal für die reine und angewandte Mathematik 702 (2015), 173–226 — [checked edition](https://arxiv.org/abs/1210.7182v5), Theorem 8.5, Theorem 8.12 and equation (8.14), c=1 over a characteristic-zero field.
 - Mazza–Voevodsky–Weibel, Lecture Notes on Motivic Cohomology, Clay Mathematics Monographs 2 (2006) — [checked edition](https://www.claymath.org/library/monographs/cmim02c.pdf), Vanishing Theorem 3.6 and coefficient-complex definition, printed pp.22–23.
-- Pstrągowski, “Synthetic spectra and the cellular motivic category, ” Inventiones mathematicae 232 (2023), 553–681 — [checked edition](https://doi.org/10.1007/s00222-022-01173-2), v3 Theorem 7.4 verifies the same complex-field diagonal; published slice route used for all characteristic-zero fields.
+- Pstrągowski, “Synthetic spectra and the cellular motivic category,” Inventiones mathematicae 232 (2023), 553–681 — [checked edition](https://doi.org/10.1007/s00222-022-01173-2), v3 Theorem 7.4 verifies the same complex-field diagonal; published slice route used for all characteristic-zero fields.

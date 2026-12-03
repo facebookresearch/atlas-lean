@@ -23,4 +23,4 @@ itself uses no lower-degree Bloch–Kato hypothesis.
 ## Sources
 
 - Haesemeyer–Weibel, The Norm Residue Theorem in Motivic Cohomology, Annals of Mathematics Studies 200 (2019), ISBN 9780691181820 — [checked edition](https://press.princeton.edu/books/hardcover/9780691181820/the-norm-residue-theorem-in-motivic-cohomology), Theorem 9.1, §§9.2–9.6.
-- Haesemeyer–Weibel, “Norm Varieties and the Chain Lemma (After Markus Rost), ” Algebraic Topology, Abel Symposia 4 (2009), 95–130 — [checked edition](https://doi.org/10.1007/978-3-642-01200-6_6), Theorem 0.1 and §§3–5; standing odd-prime, char-zero/root hypotheses.
+- Haesemeyer–Weibel, “Norm Varieties and the Chain Lemma (After Markus Rost),” Algebraic Topology, Abel Symposia 4 (2009), 95–130 — [checked edition](https://doi.org/10.1007/978-3-642-01200-6_6), Theorem 0.1 and §§3–5; standing odd-prime, char-zero/root hypotheses.
