@@ -9,3 +9,5 @@ Chemical reaction networks as computing devices: analog arithmetic with mass-act
 - [CRNs as computing devices](crns-as-computing-devices.md)
 - [Recurrent neural chemical reaction networks](recurrent-neural-chemical-reaction-networks/README.md)
 - [Statistical computation with reaction networks](statistical-computation-with-reaction-networks/README.md)
+- [Reaction network implementations of neural networks](reaction-network-implementations-of-neural-networks/README.md)
+- [Approximate majority reaction networks](approximate-majority-reaction-networks/README.md)
