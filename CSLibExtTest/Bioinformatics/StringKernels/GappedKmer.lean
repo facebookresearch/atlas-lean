@@ -15,10 +15,11 @@ public meta import CSLibExt.Bioinformatics.StringKernels.GappedKmer
 # Gapped `k`-mer kernel tests
 
 Executed fixtures over the DNA alphabet `Fin 4` (`A, C, G, T` as `0, 1, 2, 3`): the number of
-gapped `2`-mers of word length `3`; one feature value; for `ACGTA` and `ACCTAG` with `l = 3` and
-`k = 2`, the inner products of the feature vectors, the mismatch profile, the profile formula and
-the timed double sum; for `k = l = 2`, the inner product against the `2`-spectrum; a sequence
-shorter than `l`. Closed checks: the theorem instantiated. Each run throws on a disagreement.
+gapped `2`-mers of word length `3`; a window; one feature value; for `ACGTA` and `ACCTAG` with
+`l = 3` and `k = 2`, the inner products of the feature vectors, the mismatch profile, the profile
+formula and the timed double sum; for `k = l = 2`, the inner product against the `2`-spectrum; a
+sequence shorter than `l`. Closed checks: `lmer_apply` and the theorem instantiated. Each run
+throws on a disagreement.
 -/
 
 namespace Cslib.Bioinformatics.StringKernels.Tests
@@ -59,6 +60,13 @@ def aGapG : GappedKmer (Fin 4) 3 2 :=
 
 -- `C(3, 2) 4² = 48` gapped `2`-mers of word length `3`.
 #guard Fintype.card (GappedKmer (Fin 4) 3 2) = 48
+
+-- The second window of `ACGTA` is `CGT`, read off `ACGTA` by `lmer_apply`.
+#guard lmer 3 s₁ ⟨1, by decide⟩ = ![1, 2, 3]
+
+example : lmer 3 s₁ ⟨1, by decide⟩ 2 = 3 := by
+  rw [lmer_apply]
+  rfl
 
 -- `A_G` matches the window `ACG` of `ACGT`, not `CGT`.
 #guard gkmFeature 3 2 (dna "ACGT") aGapG = 1

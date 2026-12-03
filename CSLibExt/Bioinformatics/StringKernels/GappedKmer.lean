@@ -38,10 +38,11 @@ of mismatches (the *mismatch profile*) and never enumerates the `C(l, k) b^k` fe
 
 ## Main results
 
-* `gkmKernel_mismatch_profile`: the number of gapped `k`-mers, `K ∈ [0, 1]` and `K(S, S) = 1`,
-  the coefficients `h_m = C(l - m, k)`, the mismatch-profile formula, positive definiteness, the
-  cost of the double sum (one mismatch count per pair of windows, in Cslib's cost monad `TimeM`),
-  the decrease of the coefficients, and the reduction to the `l`-spectrum kernel for `k = l`.
+* `gkmKernel_mismatch_profile`: the number of gapped `k`-mers, `K ∈ [0, 1]`, `K(S, S) = 1`
+  exactly when `|S| ≥ l` (for `k ≤ l`), the coefficients `h_m = C(l - m, k)`, the mismatch-profile
+  formula, positive definiteness, the cost of the double sum (one mismatch count per pair of
+  windows, in Cslib's cost monad `TimeM`), the decrease of the coefficients, and the reduction to
+  the `l`-spectrum kernel for `k = l`.
 
 ## Conventions
 
@@ -49,6 +50,13 @@ Positions are `0, …, l - 1` (`Fin l`) rather than `1, …, l`; the windows of 
 `DeBruijn.kmers l S`, of which there are `|S| + 1 - l` (none when `|S| < l`); the number of
 mismatches of two `l`-mers is their Hamming distance (`hammingDist`); the kernel is real-valued,
 with `x / 0 = 0`.
+
+## Cost model
+
+The double sum of `gkmKernel_mismatch_profile`, item 7, charges one unit for the mismatch count of
+each pair of windows; reading the windows, comparing the count with `l - k`, additions and the
+values `C(l - m, k)` are free. This is the unit in which the source counts the cost of the double
+sum.
 
 ## References
 
@@ -158,9 +166,10 @@ gapped `k`-mers, the gkm-kernel is the real number
 `K(S₁, S₂) = ⟨f(S₁), f(S₂)⟩ / √(⟨f(S₁), f(S₁)⟩ ⟨f(S₂), f(S₂)⟩)`,
 
 with the convention `x / 0 = 0`.
+
 Source: M. Ghandi, D. Lee, M. Mohammad-Noori and M. A. Beer, *Enhanced regulatory sequence
-prediction using gapped k-mer features*, PLoS Comput. Biol. 10 (2014), e1003711, Results,
-Eq. (1). -/
+prediction using gapped k-mer features*, PLoS Comput. Biol. 10 (2014), e1003711, Results: gapped
+`k`-mers and the feature vector before Eq. (1), the windows after Eq. (2), and Eq. (1). -/
 noncomputable def gkmKernel [Fintype α] [DecidableEq α] (l k : ℕ) (S₁ S₂ : List α) : ℝ :=
   (∑ g, gkmFeature l k S₁ g * gkmFeature l k S₂ g : ℕ) /
     √((∑ g, gkmFeature l k S₁ g * gkmFeature l k S₁ g : ℕ) *
@@ -419,7 +428,7 @@ alphabet with `b` letters, `l` a word length and `k` a number of informative pos
 `K = gkmKernel l k` be the gkm-kernel and `f(S) = gkmFeature l k S` the feature vector of a
 sequence `S`; and for sequences `S₁, S₂` let `uᵢ = lmer l S₁ i` (`i < n₁ = |S₁| + 1 - l`) and
 `vⱼ = lmer l S₂ j` (`j < n₂ = |S₂| + 1 - l`) be their windows. The number of mismatches of two
-`l`-mers is their Hamming distance. Then:
+`l`-mers is their Hamming distance, and division follows the convention `x / 0 = 0`. Then:
 
 1. there are `C(l, k) b^k` gapped `k`-mers;
 2. `0 ≤ K(S₁, S₂) ≤ 1` for all sequences `S₁, S₂`;
@@ -446,11 +455,16 @@ sequence `S`; and for sequences `S₁, S₂` let `uᵢ = lmer l S₁ i` (`i < n�
    the kernel `gkmKernel l l` is the normalized contiguous `l`-spectrum kernel:
    `gkmKernel l l S₁ S₂ = ⟨Φ(S₁), Φ(S₂)⟩ / √(⟨Φ(S₁), Φ(S₁)⟩ ⟨Φ(S₂), Φ(S₂)⟩)` for all sequences
    `S₁, S₂`, where `Φ(S)` gives each word `s ∈ α^l` its number of occurrences among the windows
-   of `S` and the inner products sum over all `s ∈ α^l`.
+   of `S` and the inner products sum over all `s ∈ α^l`; both sides divide with `x / 0 = 0`, so
+   both are `0` when `S₁` or `S₂` has fewer than `l` letters.
 
 Source: M. Ghandi, D. Lee, M. Mohammad-Noori and M. A. Beer, *Enhanced regulatory sequence
-prediction using gapped k-mer features*, PLoS Comput. Biol. 10 (2014), e1003711, Results,
-Eqs. (1)–(4). -/
+prediction using gapped k-mer features*, PLoS Comput. Biol. 10 (2014), e1003711, Results: the
+number of gapped `k`-mers before Eq. (1) (item 1, for DNA), Eq. (1) and the sentence after it
+(item 2, and `K(S, S) = 1`), Eqs. (2)–(4) (items 4 and 5), and the `O(N² L²)` operations of
+mismatch counting for `N` sequences of average length `L` in the second paragraph after Eq. (4)
+(the unit of item 7). The equivalence in item 3, the cost model of item 7 and items 6, 8 and 9 are
+not in the source. -/
 theorem gkmKernel_mismatch_profile [Fintype α] [DecidableEq α] (l k : ℕ) :
     Fintype.card (GappedKmer α l k) = l.choose k * Fintype.card α ^ k ∧
     (∀ S₁ S₂ : List α, gkmKernel l k S₁ S₂ ∈ Set.Icc (0 : ℝ) 1) ∧
@@ -498,6 +512,5 @@ theorem gkmKernel_mismatch_profile [Fintype α] [DecidableEq α] (l k : ℕ) :
       fun hkl m hm => Nat.choose_pos (by omega)⟩,
     Nat.choose_self l, fun m h1 h2 => Nat.choose_eq_zero_of_lt (by omega),
     gkmKernel_eq_spectrum l⟩
-
 
 end Cslib.Bioinformatics.StringKernels
