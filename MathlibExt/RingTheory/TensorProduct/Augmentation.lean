@@ -10,6 +10,7 @@ module
 
 public import Mathlib.LinearAlgebra.TensorProduct.RightExactness
 public import Mathlib.RingTheory.Ideal.IsAugmentation
+public import Mathlib.RingTheory.Jacobson.Ideal
 public import Mathlib.RingTheory.Nilpotent.Lemmas
 
 /-!
@@ -31,9 +32,9 @@ Let `R` be a commutative ring and let `εA : A →ₐ[R] R` and `εB : B →ₐ[
 * `Algebra.TensorProduct.algHom_eq_comp_augmentRight_of_isReduced`: an algebra map from
   `A ⊗[R] W` to a reduced algebra is determined by its restriction to `A` when the augmentation
   kernel of `W` consists of nilpotent elements.
-* `AlgHom.isUnit_iff_apply_ne_zero_of_ker_le_nilradical`: over a field, an element of an algebra
-  whose augmentation kernel consists of nilpotent elements is a unit if and only if its
-  augmentation is nonzero.
+* `AlgHom.isUnit_iff_apply_ne_zero_of_ker_le_jacobson`: over a field, an element of an algebra
+  whose augmentation kernel lies in the Jacobson radical, for example in the nilradical, is a unit
+  if and only if its augmentation is nonzero.
 -/
 
 @[expose] public section
@@ -273,14 +274,15 @@ end Algebra.TensorProduct
 namespace AlgHom
 
 /-- Let `ε : W →ₐ[K] K` be an augmentation of a commutative algebra over a field `K` whose kernel
-is contained in the nilradical of `W`. Then `x : W` is a unit if and only if `ε x ≠ 0`. -/
-theorem isUnit_iff_apply_ne_zero_of_ker_le_nilradical {K W : Type*} [Field K] [CommRing W]
-    [Algebra K W] (ε : W →ₐ[K] K) (hε : RingHom.ker ε ≤ nilradical W) (x : W) :
+is contained in the Jacobson radical `Ring.jacobson W`, for example in the nilradical of `W`
+(`nilradical_le_jacobson`). Then `x : W` is a unit if and only if `ε x ≠ 0`. -/
+theorem isUnit_iff_apply_ne_zero_of_ker_le_jacobson {K W : Type*} [Field K] [CommRing W]
+    [Algebra K W] (ε : W →ₐ[K] K) (hε : RingHom.ker ε ≤ Ring.jacobson W) (x : W) :
     IsUnit x ↔ ε x ≠ 0 := by
-  refine ⟨fun hx ↦ isUnit_iff_ne_zero.mp (hx.map ε), fun hx ↦ ?_⟩
-  have hc : IsUnit (algebraMap K W (ε x)) := (isUnit_iff_ne_zero.mpr hx).map (algebraMap K W)
-  have hmem : x - algebraMap K W (ε x) ∈ RingHom.ker ε := by simp
-  have hn : IsNilpotent (x - algebraMap K W (ε x)) := mem_nilradical.mp (hε hmem)
-  simpa using hn.isUnit_add_left_of_commute hc (Commute.all _ _)
+  have : IsLocalHom (ε : W →+* K) :=
+    (RingHom.isLocalHom_iff_ker_le_jacobson (g := (ε : W →+* K))
+      fun r ↦ ⟨algebraMap K W r, ε.commutes r⟩).mpr hε
+  rw [← isUnit_iff_ne_zero]
+  exact (isUnit_map_iff (ε : W →+* K) x).symm
 
 end AlgHom
