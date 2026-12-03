@@ -929,7 +929,12 @@ private theorem gobelResidue_eq_none_iff_aux (k l p r : ℕ) (hk : 1 ≤ k) (hl 
 
 /-- **Failure of the seeded Göbel residue detects non-integrality.** For a prime `p`,
 positive `k`, `l` and `n`, and `padicValNat p n.factorial ≤ r`, the seed-`l` residue at `n`
-is `none` if and only if the $(k,l)$-Göbel sequence at `n` has negative $p$-adic valuation. -/
+is `none` if and only if the $(k,l)$-Göbel sequence at `n` has negative $p$-adic valuation.
+
+Source: Gima, Matsusaka, Miyazaki, and Yara, *On Integrality and Asymptotic Behavior of the
+(k, l)-Göbel Sequences*, Journal of Integer Sequences 27 (2024), Article 24.8.1, Appendix A,
+stated there for $r = \nu_p(n!)$; the seed-two case is Lemma 10 of Matsuhira, Matsusaka, and
+Tsuchida (Kobayashi and Seki, Lemma 2). -/
 public theorem gobelResidueWithSeed_eq_none_iff (k l p r : ℕ) (hk : 1 ≤ k) (hl : 1 ≤ l)
     (hp : p.Prime) (n : ℕ) (hn : 1 ≤ n) (hnr : padicValNat p n.factorial ≤ r) :
     gobelResidueWithSeed k l p r n = none ↔ padicValRat p (gobelSequence k l n) < 0 :=
@@ -1058,7 +1063,11 @@ private theorem nonneg_of_residue_table {p r a b d : ℕ} (hp : p.Prime)
 $g_{k,l}(7)$ has nonnegative $2$-adic valuation for $2 ≤ k ≤ 11$ and $1 ≤ l ≤ 16$, nonnegative
 $3$-adic valuation for $2 ≤ k ≤ 7$ and $1 ≤ l ≤ 9$, and nonnegative $5$-adic valuation for
 $1 ≤ k ≤ 4$ and $1 ≤ l ≤ 5$. For $1 ≤ k ≤ 6$ and $1 ≤ l ≤ 7$, its $7$-adic valuation is
-negative exactly at $(k,l) = (2,3)$. -/
+negative exactly at $(k,l) = (2,3)$.
+
+Source: Gima, Matsusaka, Miyazaki, and Yara, *On Integrality and Asymptotic Behavior of the
+(k, l)-Göbel Sequences*, Journal of Integer Sequences 27 (2024), Article 24.8.1, Lemma 6,
+claims 1–4, checked in the proof of Theorem 2. -/
 public theorem gobelSequence_seven_padic_claims :
     (∀ k ∈ Finset.Icc 2 11, ∀ l ∈ Finset.Icc 1 16,
       0 ≤ padicValRat 2 (gobelSequence k l 7)) ∧
