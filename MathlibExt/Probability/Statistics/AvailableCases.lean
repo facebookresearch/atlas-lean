@@ -72,13 +72,15 @@ theorem availableCorrelation_self [DecidableEq I] (t : J → Finset I) (z : I �
 
 variable [MeasurableSpace Ω] {P : Measure Ω} [IsProbabilityMeasure P]
 
-/-- For `n > 0` independent measurable events `H_i` in a probability space, if
+/-- For `n` independent measurable events `H_i` in a probability space, if
 `δ < (∑ i, P(H_i))/n`, then `P(⋂ i, H_iᶜ) ≤ exp(−nδ)`. This bounds the probability of an
-empty observed support, not a sample covariance error. The bound decays for `δ > 0`. -/
-theorem prob_real_iInter_compl_le_exp {n : ℕ} (hn : 0 < n) (hit : Fin n → Set Ω) {δ : ℝ}
+empty observed support, not a sample covariance error. At `n = 0` both sides equal one. -/
+theorem probReal_iInter_compl_le_exp {n : ℕ} (hit : Fin n → Set Ω) {δ : ℝ}
     (hδ : δ < (∑ i, P.real (hit i)) / n) (hmeas : ∀ i, MeasurableSet (hit i))
     (hind : iIndepSet hit P) :
     P.real (⋂ i, (hit i)ᶜ) ≤ Real.exp (-(n * δ)) := by
+  rcases Nat.eq_zero_or_pos n with rfl | hn
+  · simp
   have hsum : δ * n < ∑ i, P.real (hit i) := (lt_div_iff₀ (by exact_mod_cast hn)).mp hδ
   have heq := ((iIndepSet_iff_iIndep _ _).mp hind).meas_iInter
     (fun i ↦ (MeasurableSpace.measurableSet_generateFrom (Set.mem_singleton (hit i))).compl)
@@ -94,15 +96,18 @@ theorem prob_real_iInter_compl_le_exp {n : ℕ} (hn : 0 < n) (hit : Fin n → Se
     _ = Real.exp (-(∑ i, P.real (hit i))) := by rw [← Real.exp_sum, Finset.sum_neg_distrib]
     _ ≤ _ := Real.exp_le_exp.mpr (by linarith)
 
-/-- For a nonempty finite panel `p` of square-integrable variables with
-`Var(Y_j) ≤ K` on `p`, the variance of their arithmetic mean is at most `K/#p` plus
-`(∑_{j,k ∈ p, j ≠ k} Cov(Y_j,Y_k)) / (#p)²`. The sum uses ordered pairs, including signs;
-the bound requires neither stationarity nor independence. -/
-theorem variance_finset_expect_le [DecidableEq J] (p : Finset J) (hp : p.Nonempty)
+/-- For a finite panel `p` of square-integrable variables with `Var(Y_j) ≤ K` on `p`,
+the variance of their arithmetic mean is at most `K/#p` plus the signed off-diagonal term
+`(∑_{j,k ∈ p, j ≠ k} Cov(Y_j,Y_k)) / (#p)²`. The sum uses ordered pairs. For an empty panel,
+the totalized mean and both sides are zero. No stationarity or independence is required. -/
+theorem variance_finset_expect_le [DecidableEq J] (p : Finset J)
     (Y : J → Ω → ℝ) (hY : ∀ j ∈ p, MemLp (Y j) 2 P) (K : ℝ)
     (hdiag : ∀ j ∈ p, Var[Y j; P] ≤ K) :
     Var[fun ω ↦ p.expect (fun j ↦ Y j ω); P] ≤ K / p.card +
       (∑ j ∈ p, ∑ k ∈ p.erase j, cov[Y j, Y k; P]) / (p.card : ℝ) ^ 2 := by
+  rcases p.eq_empty_or_nonempty with rfl | hp
+  · simp only [expect_empty, card_empty, Nat.cast_zero, div_zero, zero_pow two_ne_zero, add_zero]
+    exact (variance_zero P).le
   have hn : (0 : ℝ) < p.card := by exact_mod_cast hp.card_pos
   have hrow j (hj : j ∈ p) : ∑ k ∈ p, cov[Y j, Y k; P] =
       Var[Y j; P] + ∑ k ∈ p.erase j, cov[Y j, Y k; P] := by
