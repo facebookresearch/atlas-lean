@@ -194,8 +194,7 @@ theorem isLE_rightDerivedFunctorPlus
     (F.rightDerivedFunctorPlus.obj K).IsLE (b + (d : ℤ)) := by
   letI := hK
   obtain ⟨a, ha⟩ := K.property
-  letI : K.obj.IsGE a := ha
-  letI : K.IsGE a := (DerivedCategory.Plus.isGE_ι_obj_iff K a).1 inferInstance
+  letI : K.IsGE a := ⟨ha.ge⟩
   obtain ⟨L, _, ⟨e⟩⟩ := DerivedCategory.Plus.exists_injective_nonempty_iso K a
   let IP : CochainComplex.Plus C := (InjectiveObject.ι C).mapCochainComplexPlus.obj L
   let I : CochainComplex C ℤ := IP.obj
