@@ -155,9 +155,6 @@ public theorem_wanted relativePosition_letterPosition_mean_values {w : ℕ → B
       (Tendsto R atTop (𝓝 ⊤) → Tendsto P atTop (𝓝 ⊤) ∧ Tendsto Q atTop (𝓝 1)) ∧
       (Tendsto R atTop (𝓝 ⊥) → Tendsto P atTop (𝓝 1) ∧ Tendsto Q atTop (𝓝 ⊤))
 
-
-
-
 /-- **Gap codings single out the Fibonacci word among words starting with $a$.** Let
 $w = \ell_0 \ell_1 \ell_2 \cdots$ be an infinite binary word over the letters $a$ and $b$ in which
 both letters occur infinitely often and $\ell_0 = a$. For a letter $\alpha$ let $p_\alpha(n)$ be
@@ -268,7 +265,6 @@ public theorem_wanted iccanobiF_fixed_points :
       relativePosition ([false, true] ++ₛ f) 1 = -1 ∧
       ∀ n, 2 ≤ n → relativePosition ([true, false] ++ₛ f) n = n - 1 ∧
         relativePosition ([false, true] ++ₛ f) n = n - 1
-
 
 /-- **Position identities for the extended Pisa substitution.** Let $k \ge 1$, $l \ge 0$ and
 $m \ge 1$ be natural numbers, let $\sigma$ be the substitution $a \mapsto a^k b a^l$,
@@ -515,7 +511,6 @@ public theorem_wanted primitive_asymptotically_linear_classification (ϱ : Bool 
             (ϱ false).count false] : Matrix (Fin 2) (Fin 2) ℕ) 1 0 +
             (!![(ϱ true).count true, (ϱ false).count true; (ϱ true).count false,
             (ϱ false).count false] : Matrix (Fin 2) (Fin 2) ℕ) 1 1].TFAE
-
 
 /-- **Characterization of the Thue–Morse word among words starting with $abba$.** Let
 $w = \ell_0 \ell_1 \ell_2 \cdots$ be an infinite word over $\{a, b\}$ that begins with $abba$ and in
