@@ -24,9 +24,9 @@ chooses an action at each of the player's decision nodes, including nodes that a
 A pure profile gives every player the expected payoff over chance moves, which defines the
 strategic form of the tree.
 
-Every node is the root of a subgame, so a pure profile is a subgame-perfect equilibrium when its
-restriction to the subtree rooted at each node is a pure Nash equilibrium (`IsPureNash`) of that
-subtree's strategic form.
+Every node is the root of a subgame, so, for finitely many players, a pure profile is a
+subgame-perfect equilibrium when its restriction to the subtree rooted at each node is a pure Nash
+equilibrium (`IsPureNash`) of that subtree's strategic form.
 
 ## Main results
 
@@ -36,12 +36,13 @@ subtree's strategic form.
 
 ## Further results
 
-* `PerfectInfoChanceGame.isSubgamePerfect_iff_isBackwardInduction`: a pure profile is subgame
-  perfect exactly when it is a backward-induction profile: at each decision node the chosen action
-  is optimal for the mover given the profile below (the one-shot deviation principle).
-* `PerfectInfoChanceGame.isSubgamePerfect_ofPerfectInfoGame_iff`: on a tree without chance nodes
-  (`MathlibExt.GameTheory.PerfectInfoGame`), subgame perfection agrees with
-  `PerfectInfoGame.Profile.IsSubgamePerfect`; there the pure strategies are those of
+* `PerfectInfoChanceGame.isSubgamePerfect_iff_isBackwardInduction`: for finitely many players, a
+  pure profile is subgame perfect exactly when it is a backward-induction profile: at each decision
+  node the chosen action is optimal for the mover given the profile below (the one-shot deviation
+  principle).
+* `PerfectInfoChanceGame.isSubgamePerfect_ofPerfectInfoGame_iff`: for finitely many players, on a
+  tree without chance nodes (`MathlibExt.GameTheory.PerfectInfoGame`), subgame perfection agrees
+  with `PerfectInfoGame.Profile.IsSubgamePerfect`; there the pure strategies are those of
   `PerfectInfoGame.Strategy` (`PerfectInfoChanceGame.strategyEquiv`), and the strategic form has
   the payoffs and the Nash equilibria of `PerfectInfoGame.inducedGame`.
 
