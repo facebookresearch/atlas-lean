@@ -34,7 +34,7 @@ noncomputable section
 namespace CupProductSignActionTests
 
 private abbrev G := ℤˣ
-private abbrev A : Rep ℤ G := Rep.ofDistribMulAction ℤ G ℤ
+private abbrev A : Rep ℤ G := Rep.of (Representation.ofDistribMulAction ℤ G ℤ)
 private abbrev T : Rep ℤ G := A ⊗ A
 
 private lemma minus_one_ne_one : (-1 : G) ≠ 1 := by
@@ -43,24 +43,27 @@ private lemma minus_one_ne_one : (-1 : G) ≠ 1 := by
   norm_num at hv
 
 private lemma action_apply (g : G) (n : ℤ) : A.ρ g n = (g : ℤ) * n := by
-  rw [Rep.ofDistribMulAction_ρ_apply_apply]
+  change (Representation.ofDistribMulAction ℤ G ℤ) g n = (g : ℤ) * n
+  rw [Representation.ofDistribMulAction_apply_apply]
   rfl
 
 private def x : cocycles₁ A :=
-  ⟨fun g => if g = 1 then 0 else 1, (mem_cocycles₁_iff _).2 (fun g h => by
-    change (if g * h = 1 then 0 else 1) =
-      A.ρ g (if h = 1 then 0 else 1) + (if g = 1 then 0 else 1)
-    rw [action_apply]
-    rcases Int.units_eq_one_or g with rfl | rfl <;>
-      rcases Int.units_eq_one_or h with rfl | rfl <;>
-        norm_num [minus_one_ne_one])⟩
+  ⟨fun g => if g = 1 then (0 : ℤ) else (1 : ℤ),
+    (mem_cocycles₁_iff _).2 (fun g h => by
+      change (if g * h = 1 then (0 : ℤ) else (1 : ℤ)) =
+        A.ρ g (if h = 1 then (0 : ℤ) else (1 : ℤ)) +
+          (if g = 1 then (0 : ℤ) else (1 : ℤ))
+      rw [action_apply]
+      rcases Int.units_eq_one_or g with rfl | rfl <;>
+        rcases Int.units_eq_one_or h with rfl | rfl <;>
+          norm_num [minus_one_ne_one])⟩
 
-private lemma x_one : x 1 = 0 := by
-  change (if (1 : G) = 1 then 0 else 1) = 0
+private lemma x_one : x 1 = (0 : ℤ) := by
+  change (if (1 : G) = 1 then (0 : ℤ) else (1 : ℤ)) = (0 : ℤ)
   rw [if_pos rfl]
 
-private lemma x_generator : x (-1) = 1 := by
-  change (if (-1 : G) = 1 then 0 else 1) = 1
+private lemma x_generator : x (-1) = (1 : ℤ) := by
+  change (if (-1 : G) = 1 then (0 : ℤ) else (1 : ℤ)) = (1 : ℤ)
   rw [if_neg minus_one_ne_one]
 
 private def tensorCoordinate : T →ₗ[ℤ] ℤ := (TensorProduct.lid ℤ ℤ).toLinearMap
@@ -100,8 +103,8 @@ private abbrev untwistedValue : ℤ := tensorCoordinate (x (-1) ⊗ₜ[ℤ] x (-
 private lemma graded_value : gradedValue = -1 := by
   have h := inhomogeneousCupPairing_apply G ℤ A A 1 1 xCochain xCochain generatorPair
   have hc := congrArg tensorCoordinate h
-  have hx : xCochain (fun i => generatorPair (Fin.castAdd 1 i)) = 1 := x_generator
-  have hy : xCochain (fun i => generatorPair (Fin.natAdd 1 i)) = 1 := x_generator
+  have hx : xCochain (fun i => generatorPair (Fin.castAdd 1 i)) = (1 : ℤ) := x_generator
+  have hy : xCochain (fun i => generatorPair (Fin.natAdd 1 i)) = (1 : ℤ) := x_generator
   have hp : Fin.partialProd generatorPair (Fin.natAdd 1 (0 : Fin 2)) = (-1 : G) := by
     change Fin.partialProd generatorPair (0 : Fin 2).succ = (-1 : G)
     rw [Fin.partialProd_succ]
