@@ -35,48 +35,6 @@ open PowerSeries
 `m_n(α)` the multinomial coefficient of `(α_1, …, α_n)`, are written below as sums over
 the compositions of `n` of the product of `a` over the parts, which is the same number. -/
 
-/-- **Trudi's formula as a generating function.** Let $K$ be a field and $a_0, a_1, a_2, \dots$
-a sequence in $K$ with $a_0 \ne 0$. For $n \ge 1$ let $A_n$ be the $n \times n$
-Toeplitz–Hessenberg matrix whose $(i, j)$ entry is $a_{i-j+1}$ if $j \le i + 1$ and $0$
-otherwise. In the ring of formal power series over $K$, let $f(x) = \sum_{n \ge 1} \det(A_n) x^n$,
-$g(x) = \sum_{i \ge 1} a_i x^i$ and $h(x) = a_0^{-1} g(-a_0 x)$. Then $f(x)(1 + h(x)) = -h(x)$,
-that is, $f(x) = -h(x)/(1 + h(x))$.
-
-Source: Taras Goy and Mark Shattuck, *Determinantal Representations of Some Classical
-Recurrent Sequences*, INTEGERS 25 (2025), Article A97, Lemma 2. -/
-public theorem_wanted toeplitzHessenberg_det_generatingFunction {K : Type*} [Field K]
-    (a : ℕ → K) (ha0 : a 0 ≠ 0) :
-    PowerSeries.mk (fun n => if n = 0 then 0 else
-        Matrix.det (fun i j : Fin n =>
-          if (j : ℕ) ≤ (i : ℕ) + 1 then a ((i : ℕ) + 1 - (j : ℕ)) else 0)) *
-      (1 + PowerSeries.C (a 0)⁻¹ *
-        PowerSeries.rescale (-a 0) (PowerSeries.mk fun i => if i = 0 then 0 else a i)) =
-    -(PowerSeries.C (a 0)⁻¹ *
-        PowerSeries.rescale (-a 0) (PowerSeries.mk fun i => if i = 0 then 0 else a i))
-
-/-- **Generating function of Toeplitz–Hessenberg determinants with entries $(bk + c)d^k$.** Let
-$R$ be a commutative ring and $a, b, c, d \in R$. Put $t_0 = a$ and $t_k = (bk + c) d^k$ for
-$k \ge 1$, and for $n \ge 1$ let $u_n$ be the determinant of the $n \times n$ matrix whose
-$(i, j)$ entry is $t_{i-j+1}$ if $j \le i + 1$ and $0$ otherwise. Then the formal power series
-$u(x) = \sum_{n \ge 1} u_n x^n$ over $R$ satisfies
-$$u(x) \bigl(1 + d(2a - b - c) x + a d^2 (a - c) x^2\bigr) = d x (b + c + a c d x).$$
-Since the second factor on the left has constant term $1$, this says
-$u(x) = dx(b + c + acdx)/(1 + d(2a - b - c)x + ad^2(a - c)x^2)$.
-
-Source: Taras Goy and Mark Shattuck, *Determinantal Representations of Some Classical
-Recurrent Sequences*, INTEGERS 25 (2025), Article A97, Lemma 3. -/
-public theorem_wanted toeplitzHessenberg_det_linear_mul_pow_generatingFunction
-    {R : Type*} [CommRing R] (a b c d : R) :
-    PowerSeries.mk (fun n => if n = 0 then 0 else
-        Matrix.det (fun i j : Fin n =>
-          if (j : ℕ) ≤ (i : ℕ) + 1 then
-            (if (i : ℕ) + 1 - (j : ℕ) = 0 then a
-              else (b * (((i : ℕ) + 1 - (j : ℕ) : ℕ) : R) + c) * d ^ ((i : ℕ) + 1 - (j : ℕ)))
-          else 0)) *
-      (1 + PowerSeries.C (d * (2 * a - b - c)) * X +
-        PowerSeries.C (a * d ^ 2 * (a - c)) * X ^ 2) =
-    PowerSeries.C d * X * (PowerSeries.C (b + c) + PowerSeries.C (a * c * d) * X)
-
 
 /-- **Composition-sum formulas for $F_{n+3}$, $F_{3n+1}$ and Jacobsthal and Pell numbers.** Let
 $F_k$ be the Fibonacci numbers, $P_k$ the Pell numbers and $J_k$ the Jacobsthal numbers, that is,

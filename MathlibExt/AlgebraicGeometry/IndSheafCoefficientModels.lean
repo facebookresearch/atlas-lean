@@ -16,6 +16,7 @@ import Mathlib.CategoryTheory.Functor.KanExtension.Pointwise
 import Mathlib.CategoryTheory.Limits.Final
 import Mathlib.CategoryTheory.Limits.Indization.Category
 import Mathlib.CategoryTheory.Limits.Indization.IndObject
+import Mathlib.Topology.Sheaves.Sheafify
 
 /-!
 # Ordinary sheaf coefficients in the actual compact-support Ind category
@@ -58,6 +59,8 @@ open _root_.CategoryTheory.MonoidalCategory
 open TopologicalSpace
 open CompactSupportIndSheaves
 
+section
+
 variable (k : Type) [Field k] (X : TopCat.{0})
 
 /-- Restricted Yoneda uses actual maps from every original compact sheaf. -/
@@ -79,6 +82,10 @@ def ordinaryToInd (S : OrdinaryIndSource k X) : OrdinarySheaf k X ⥤ IndSheaf k
 def compactAsOrdinary : CompactSheaf k X ⥤ OrdinarySheaf k X :=
   (IsCompactSupported k X).ι
 
+/-- **Additivity of the compact inclusion.** The inclusion of compactly supported sheaves of
+$k$-modules into ordinary sheaves preserves the sum of morphisms. -/
+theorem compactAsOrdinary_additive : (compactAsOrdinary k X).Additive := ⟨rfl⟩
+
 variable [HasSheafify (Opens.grothendieckTopology X) (ModuleCat.{0} k)]
 
 /-- Ordinary tensor is fixed by the actual pointwise module tensor and sheafification. -/
@@ -87,6 +94,20 @@ def ordinaryTensor : OrdinarySheaf k X × OrdinarySheaf k X ⥤ OrdinarySheaf k 
     (TopCat.Sheaf.forget (ModuleCat.{0} k) X)) ⋙
     tensor ((TopologicalSpace.Opens X)ᵒᵖ ⥤ ModuleCat.{0} k) ⋙
     presheafToSheaf (Opens.grothendieckTopology X) (ModuleCat.{0} k)
+
+/-- **Vanishing of tensor stalks.** For sheaves of `k`-modules on `X` admitting
+sheafification, the stalk of their ordinary tensor vanishes exactly when the stalk
+of their pointwise presheaf tensor vanishes at the same point. -/
+theorem ordinaryTensor_stalk_isZero_iff (F G : OrdinarySheaf k X) (x : X) :
+    IsZero (((ordinaryTensor k X).obj (F, G)).presheaf.stalk x) ↔
+      IsZero (TopCat.Presheaf.stalk (F.presheaf ⊗ G.presheaf :
+        (Opens X)ᵒᵖ ⥤ ModuleCat.{0} k) x) := by
+  let P : (Opens X)ᵒᵖ ⥤ ModuleCat.{0} k := F.presheaf ⊗ G.presheaf
+  let f := (TopCat.Presheaf.stalkFunctor (ModuleCat.{0} k) x).map
+    (toSheafify (Opens.grothendieckTopology X) P)
+  have : IsIso f :=
+    TopCat.Presheaf.stalkFunctor_map_unit_toSheafify_isIso x (ModuleCat.{0} k) P
+  exact ⟨fun h ↦ h.of_iso (asIso f), fun h ↦ h.of_iso (asIso f).symm⟩
 
 /-- Compactness refers to that same ordinary tensor, on every pair of compact generators. -/
 structure CompactTensorSource : Prop where
@@ -138,16 +159,13 @@ def tensorGeneratorUnit (S : CompactTensorSource k X) (D : IndTensorSource k X S
   (compactYonedaPair k X).leftKanExtensionUnit
     (tensorGenerators k X S)
 
-end MathlibExt.AlgebraicGeometry.IndSheafCoefficientModels
+end
 
-namespace WantedExt.AlgebraicGeometry.IndSheafDerivedSourceRequests
-
-open _root_.CategoryTheory _root_.CategoryTheory.Limits
-open TopologicalSpace
-open MathlibExt.AlgebraicGeometry.CompactSupportIndSheaves
-open MathlibExt.AlgebraicGeometry.IndSheafCoefficientModels
-
-/-- The native compact-Yoneda tensor extension exists in the original Ind category. -/
+/-- Let `k` be a field and `X` a topological space with `CompactSheafSource k X` and
+sheafification of presheaves of `k`-modules on `X`. If the ordinary tensor `ordinaryTensor k X`
+of any two compact generators is again compactly supported (the hypothesis `S`), then the
+generator bifunctor `tensorGenerators k X S` admits a left Kan extension along the pair of
+compact Yoneda embeddings `compactYonedaPair k X`. -/
 theorem actual_ind_tensor_source (k : Type) [Field k] (X : TopCat.{0})
     [CompactSheafSource k X]
     [HasSheafify (Opens.grothendieckTopology X) (ModuleCat.{0} k)]
@@ -173,4 +191,4 @@ theorem actual_ind_tensor_source (k : Type) [Field k] (X : TopCat.{0})
     exact Functor.Final.hasColimit_of_comp F
   exact ⟨inferInstance⟩
 
-end WantedExt.AlgebraicGeometry.IndSheafDerivedSourceRequests
+end MathlibExt.AlgebraicGeometry.IndSheafCoefficientModels

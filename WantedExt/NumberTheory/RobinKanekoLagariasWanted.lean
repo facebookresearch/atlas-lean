@@ -27,6 +27,7 @@ public import MathlibExt.NumberTheory.HarmonicExtensionNatCast
 public import MathlibExt.NumberTheory.HarmonicExtensionLogBound
 public import MathlibExt.NumberTheory.RobinKanekoLagariasLeastCounterexampleSuperabundant
 public import MathlibExt.NumberTheory.RobinExceptionalCount
+public import MathlibExt.NumberTheory.RobinAvoidedPrimeBounds
 
 namespace MetaMathlibExt
 
@@ -142,41 +143,6 @@ public theorem_wanted robin_inequality_two_pow_mul_odd_and_twentyOne_free :
     ∀ n : ℕ, 5040 < n → (∀ p : ℕ, p.Prime → ¬ p ^ 21 ∣ n) →
       (ArithmeticFunction.sigma 1 n : ℝ) < exp eulerMascheroniConstant * n * log (log n)
 
-
-/-- **Upper bound $H(x) < \log x + \gamma + 1/(2x)$.** With $H$ the real extension of the harmonic
-numbers, $\log$ the natural logarithm and $\gamma$ the Euler–Mascheroni constant, every real
-$x \ge 1$ satisfies $H(x) < \log x + \gamma + \frac{1}{2x}$.
-
-Source: Idris Assani, Aiden Chester, and Alex Paschal, *On Robin's Inequality and the
-Kaneko-Lagarias Inequality*, INTEGERS 26 (2026), Article A86, Lemma 6 (`integers-2026-A86-lem-6`).
--/
-public theorem_wanted harmonicExtension_lt_log_add (x : ℝ) (hx : 1 ≤ x) :
-    harmonicExtension x < log x + eulerMascheroniConstant + 1 / (2 * x)
-
-
-/-- **Upper bounds for harmonic numbers and for the logarithm of their real extension.** Let
-$H_m = 1 + \frac{1}{2} + \cdots + \frac{1}{m}$ be the $m$-th harmonic number, $H(x)$ the real
-extension $\int_0^1 \frac{t^x - 1}{t - 1}\,dt$ of the harmonic numbers, and $\log$ the natural
-logarithm. Then $H_{n+1} \le n / \log n$ for every natural number $n > 1$, and
-$\log H(x) \le x / (2 \log x)$ for every real number $x \ge 4$.
-
-Source: Idris Assani, Aiden Chester, and Alex Paschal, *On Robin's Inequality and the
-Kaneko-Lagarias Inequality*, INTEGERS 26 (2026), Article A86, Lemma 8 (`integers-2026-A86-lem-8`).
--/
-public theorem_wanted harmonic_succ_le_and_log_harmonicExtension_le :
-    (∀ n : ℕ, 1 < n → (harmonic (n + 1) : ℝ) ≤ n / log n) ∧
-    ∀ x : ℝ, 4 ≤ x → log (harmonicExtension x) ≤ x / (2 * log x)
-
-/-- **Upper bound for $H(x) \log H(x)$.** With $H$ the real extension of the harmonic numbers and
-$\log$ the natural logarithm, every real $x \ge 4$ satisfies
-$$H(x) \log H(x) < \frac{x^2}{x + 6/\pi^2}.$$
-
-Source: Idris Assani, Aiden Chester, and Alex Paschal, *On Robin's Inequality and the
-Kaneko-Lagarias Inequality*, INTEGERS 26 (2026), Article A86, Lemma 9 (`integers-2026-A86-lem-9`).
--/
-public theorem_wanted harmonicExtension_mul_log_lt (x : ℝ) (hx : 4 ≤ x) :
-    harmonicExtension x * log (harmonicExtension x) < x ^ 2 / (x + 6 / π ^ 2)
-
 /-- **Lower bound for the derivative $H'(x)$.** With $H$ the real extension of the harmonic numbers
 and $\log$ the natural logarithm, every real $x \ge 4$ satisfies
 $$H'(x) > \frac{H(x) \log H(x)}{x^2}.$$
@@ -284,33 +250,6 @@ public theorem_wanted exists_bound_mul_prod_sq_lt_exp_eulerMascheroni_mul_log_lo
         exp eulerMascheroniConstant *
           log (log ((primorial (Nat.nth Nat.Prime k) : ℝ) / Nat.nth Nat.Prime (j - 1)))
 
-
-/-- **Bounds for $\sigma(n)/n$ over primes avoiding $p_j$.** For $\ell \ge 1$ let $p_\ell$ be the
-$\ell$-th prime, so that $p_1 = 2$. Let $1 \le j \le k$, let $q_1 < \cdots < q_k$ be primes
-different from $p_j$, let $\alpha_1, \dots, \alpha_k \ge 1$, and put
-$n = \prod_{i=1}^k q_i^{\alpha_i}$. Let $\sigma(n)$ be the sum of the divisors of $n$ and let
-$\varphi$ be Euler's totient function. Then
-$$
-\frac{\sigma(n)}{n} < \prod_{i=1}^k \frac{q_i}{q_i - 1} = \frac{n}{\varphi(n)} \le
-\prod_{1 \le \ell \le k + 1,\ \ell \ne j} \frac{p_\ell}{p_\ell - 1}.
-$$
-
-The paper prints the last inequality as strict; it is an equality when the $q_i$ are exactly the
-first $k$ primes other than $p_j$ (for example $j = k = 1$ and $n = 3$, where both sides are
-$3/2$), and the proof ($p_i \le q_i$) gives $\le$.
-
-Source: Idris Assani, Aiden Chester, and Alex Paschal, *On Robin's Inequality and the
-Kaneko-Lagarias Inequality*, INTEGERS 26 (2026), Article A86, Lemma 1
-(`integers-2026-A86-lem-1`). -/
-public theorem_wanted sigma_div_lt_totient_ratio_le_prod_primes (k j : ℕ) (hj : 1 ≤ j)
-    (hjk : j ≤ k) (q α : Fin k → ℕ) (hq : StrictMono q) (hqp : ∀ i, (q i).Prime)
-    (hqj : ∀ i, q i ≠ Nat.nth Nat.Prime (j - 1)) (hα : ∀ i, 1 ≤ α i) :
-    let n := ∏ i, q i ^ α i
-    (ArithmeticFunction.sigma 1 n : ℝ) / n < ∏ i, (q i : ℝ) / (q i - 1) ∧
-      ∏ i, (q i : ℝ) / (q i - 1) = (n : ℝ) / Nat.totient n ∧
-      (n : ℝ) / Nat.totient n ≤
-        ∏ ℓ ∈ (Finset.Icc 1 (k + 1)).erase j,
-          (Nat.nth Nat.Prime (ℓ - 1) : ℝ) / (Nat.nth Nat.Prime (ℓ - 1) - 1)
 
 end
 

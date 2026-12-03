@@ -142,3 +142,38 @@ example : (List.range 4).map (fun k => Nat.card {π : Equiv.Perm (Fin 4) //
   have h (k : ℕ) :=
     card_strongPerms_multiples_excedance_eq_coeff 2 1 2 0 k (by decide) (by decide)
   simpa only [h, Nat.sub_zero, pow_zero, mul_one] using coeffs_bonacciTwo_sq
+
+-- Select one size in the existing weighted enumeration, keeping the library count opaque.
+private theorem selectedCombinationCount (Q : Finset ℕ) (n k : ℕ) (hk : k ≤ n) :
+    restrictedCombinationCount Q n k =
+      (((Finset.Icc 1 n).powerset.filter
+        (fun s => ∀ a ∈ s, ∀ b ∈ s, a < b → b - a ∉ Q)).filter (fun s => s.card = k)).card := by
+  have h := sum_restrictedCombinationCount_mul (R := ℕ) Q n (fun i => if i = k then 1 else 0)
+  rw [Finset.sum_eq_single_of_mem k (Finset.mem_range.mpr (Nat.lt_succ_of_le hk))] at h
+  · rw [Finset.sum_boole] at h
+    simpa using h
+  · intro i _ hi
+    simp [hi]
+
+-- On {1,2,3,4,5}, a pair must use one odd and one even element: 3 × 2 choices.
+-- A triple cannot avoid both differences 2 and 4.
+example : restrictedCombinationCount ({2, 4} : Finset ℕ) 5 2 = 6 ∧
+    restrictedCombinationCount ({2, 4} : Finset ℕ) 5 3 = 0 := by
+  rw [selectedCombinationCount _ 5 2 (by decide), selectedCombinationCount _ 5 3 (by decide)]
+  decide +kernel
+
+-- With five positions and a jump of four, only the even residue line admits a cycle.
+-- Enumerate the permutations using the public sum for excedances, not the new theorem.
+example : Nat.card {π : Equiv.Perm (Fin 5) // HasRestrictedExcedances 2 2 1 π} = 1 := by
+  simp only [HasRestrictedExcedances, excedanceCount_eq_sum, Nat.card_eq_fintype_card,
+    Fintype.card_subtype]
+  decide +kernel
+
+-- At n = 2 both residue lines have room for a three-cycle. Check the theorem for all k
+-- on this board; the small count above is computed independently of this application.
+example (k : ℕ) : restrictedCombinationCount ({2, 4} : Finset ℕ) 2 k =
+    Nat.card {π : Equiv.Perm (Fin 6) // HasRestrictedExcedances 2 2 k π} := by
+  have hQ : ((Finset.Icc 1 2).image fun u => u * 2) = ({2, 4} : Finset ℕ) := by decide
+  simpa only [hQ, Nat.reduceMul, Nat.reduceAdd, HasRestrictedExcedances] using
+    restrictedCombinationCount_multiples_eq_card_strongPerms
+      (m := 2) (j := 2) (n := 2) (k := k) (hm := by decide) (hj := by decide)
