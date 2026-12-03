@@ -29,12 +29,19 @@ For Proposition 1, the floors after reflection about the two interval midpoints 
 digits. Both digits are complemented on the long interval. On the short interval the units
 digits sum to `p`, while the first fractional digits sum to `p - 1`; Lemma 3 excludes a tie.
 
+For Theorem 3, multiplying the index by `p` inserts one copy of the constant fractional digit
+at the start of the integer stream. The modified indicator `δ₀` has period `τ_D * p`, where
+`τ_D` is the denominator of `τ`; on `0 ≤ i ≤ τ_D * p`, its values at `i` and `τ_D * p - i`
+sum to one unless `p` or `τ_D` divides `i`, when both values are zero. The paper assumes
+an odd prime; the proof also covers `p = 2`, when `d = 1`.
+
 ## References
 
 * Jeremy Booher, Jack Hsieh, Rakesh Rivera, Vincent Tran, James Upton, and Carol Wu,
   *Higher a-Numbers in `ℤ_p`-Towers via Counting Lattice Points*, INTEGERS 26 (2026),
   Article A78, pp. 1–28, Equation (1), Definition 7, Lemmas 3 and 4, and Example 5 (Table 2).
   Proposition 1 (pp. 12–13) uses the complement argument from the paper.
+  Theorem 3 (pp. 13–14) uses Corollary 2 and the same reflection identities.
   The proof uses Lemma 3 as `basePDigit_towerTau_neg_one_eq_zero_iff` from
   `MathlibExt.NumberTheory.HigherANumbersTowerTauAdjacentDigits`.
 -/
@@ -66,6 +73,27 @@ noncomputable def higherANumberDelta (p d i : ℕ) : ℕ :=
   if SeqLexGt (fun n => basePDigit p (towerTau p d * i) n)
       (fun n => basePDigit p (towerTau p d * i) (-1 - n)) then 0 else 1
 
+/- The zero branch of the rounding indicator, with the defining comparison written pointwise. -/
+public lemma higherANumberDelta_eq_zero_iff (p d i : ℕ) :
+    higherANumberDelta p d i = 0 ↔
+      ∃ m : ℕ, (∀ j < m, basePDigit p (towerTau p d * i) j =
+        basePDigit p (towerTau p d * i) (-1 - j)) ∧
+        basePDigit p (towerTau p d * i) (-1 - m) < basePDigit p (towerTau p d * i) m := by
+  classical
+  unfold higherANumberDelta
+  split <;> simp_all [SeqLexGt]
+
+private theorem higherANumberDelta_eq_zero_or_one (p d i : ℕ) :
+    higherANumberDelta p d i = 0 ∨ higherANumberDelta p d i = 1 := by
+  unfold higherANumberDelta
+  split <;> simp
+
+private theorem higherANumberDelta_eq_of_eq_zero_iff {p d i j : ℕ}
+    (h : higherANumberDelta p d i = 0 ↔ higherANumberDelta p d j = 0) :
+    higherANumberDelta p d i = higherANumberDelta p d j := by
+  rcases higherANumberDelta_eq_zero_or_one p d i with hi | hi <;>
+    rcases higherANumberDelta_eq_zero_or_one p d j with hj | hj <;> simp_all
+
 /-- **Two values of $\delta$ for $p = 5$ and $d = 4$.** For $p = 5$ and $d = 4$, so that
 $\tau = (p + 1)/d = 3/2$, the rounding indicator satisfies $\delta(1) = 1$ and $\delta(2) = 0$.
 
@@ -79,14 +107,14 @@ theorem higherANumberDelta_five_four :
     split_ifs with h
     · obtain ⟨m, hm, hlt⟩ := h
       rcases m with _ | m
-      · norm_num [basePDigit, towerTau, zpow_neg] at hlt
+      · norm_num [basePDigit_eq_floor_mul_zpow, towerTau_eq] at hlt
       · have := hm 0 (by omega)
-        norm_num [basePDigit, towerTau, zpow_neg] at this
+        norm_num [basePDigit_eq_floor_mul_zpow, towerTau_eq] at this
     · rfl
   · unfold higherANumberDelta
     split_ifs with h
     · rfl
-    · exact absurd ⟨0, by simp, by norm_num [basePDigit, towerTau, zpow_neg]⟩ h
+    · exact absurd ⟨0, by simp, by norm_num [basePDigit_eq_floor_mul_zpow, towerTau_eq]⟩ h
 
 /-- **A digit criterion for $\delta(i) = 1$.** Let $p$ be a prime, $d$ a divisor of $p - 1$ and
 $\tau = (p + 1)/d$. For a rational $t$ and an integer $k$ write $[p^k](t)$ for the $k$-th base-$p$
@@ -136,7 +164,7 @@ Source: Booher, Hsieh, Rivera, Tran, Upton, and Wu, *Higher a-Numbers in `ℤ_p`
 Counting Lattice Points*, INTEGERS 26 (2026), Article A78,
 Notation 2 (`τ_D = 1` when `d = 1`). -/
 theorem tauDen_one (p : ℕ) : tauDen p 1 = 1 := by
-  simp only [tauDen, towerTau, Nat.cast_one, div_one]
+  simp only [tauDen, towerTau_eq, Nat.cast_one, div_one]
   exact_mod_cast Rat.den_natCast (p + 1)
 
 private def unitsDigit (p d i : ℕ) : ℤ := ⌊towerTau p d * (i : ℚ)⌋ % (p : ℤ)
@@ -148,20 +176,17 @@ private theorem delta_eq_if_digits (p d : ℕ) [Fact p.Prime] (hd : d ∣ p - 1)
     (hi : ¬ p ∣ i) :
     higherANumberDelta p d i = if unitsDigit p d i < fractionalDigit p d i then 1 else 0 := by
   have h := higherANumberDelta_eq_one_iff p d hd hi
-  simp only [basePDigit, zpow_zero, div_one, zpow_neg, zpow_one, div_inv_eq_mul] at h
+  simp only [basePDigit_eq_floor_mul_zpow, neg_zero, zpow_zero, mul_one, neg_neg, zpow_one] at h
   change unitsDigit p d i < fractionalDigit p d i ↔ higherANumberDelta p d i = 1 at h
   by_cases hlt : unitsDigit p d i < fractionalDigit p d i
   · rw [ite_eq_left hlt, h.mp hlt]
   · rw [ite_eq_right hlt]
-    have hz : higherANumberDelta p d i = 0 ∨ higherANumberDelta p d i = 1 := by
-      unfold higherANumberDelta
-      split <;> simp
-    exact hz.resolve_right (fun h1 ↦ hlt (h.mpr h1))
+    exact (higherANumberDelta_eq_zero_or_one p d i).resolve_right (fun h1 ↦ hlt (h.mpr h1))
 
 private theorem unitsDigit_ne_fractionalDigit (p d : ℕ) [Fact p.Prime] (hd : d ∣ p - 1)
     {i : ℕ} (hi : ¬ p ∣ i) : unitsDigit p d i ≠ fractionalDigit p d i := by
   have h := mt (basePDigit_towerTau_neg_one_eq_zero_iff p d hd i).mp hi
-  simpa only [basePDigit, zpow_zero, div_one, zpow_neg, zpow_one, div_inv_eq_mul,
+  simpa only [basePDigit_eq_floor_mul_zpow, neg_zero, zpow_zero, mul_one, neg_neg, zpow_one,
     unitsDigit, fractionalDigit] using Ne.symm h
 
 private theorem towerTau_mul_den (p d : ℕ) :
@@ -174,7 +199,9 @@ private theorem towerTau_mul_den (p d : ℕ) :
       congrArg (fun r : ℚ ↦ r * x.den) (Rat.num_div_den x).symm
     _ = _ := div_mul_cancel₀ _ hx
 
-private theorem towerTau_mul_integral_iff (p d i : ℕ) :
+/-- **Integrality of multiples of the tower ratio.** For natural numbers $p$, $d$ and $i$,
+$\tau i$ is an integer exactly when the reduced denominator $\tau_D$ divides $i$. -/
+public lemma towerTau_mul_integral_iff (p d i : ℕ) :
     towerTau p d * (i : ℚ) ∈ Set.range (Int.cast : ℤ → ℚ) ↔ tauDen p d ∣ i := by
   let x := towerTau p d
   change x * (i : ℚ) ∈ Set.range (Int.cast : ℤ → ℚ) ↔ x.den ∣ i
@@ -229,7 +256,8 @@ private theorem towerTau_mul_prime_sub_integral (p d i : ℕ) [Fact p.Prime] (hd
         towerTau p d * (i : ℚ) + towerTau p d * (i : ℚ) * (p - 1) := by ring
     _ = _ := by
       rw [he]
-      simp only [towerTau, Int.cast_mul, Int.cast_add, Int.cast_natCast, Int.cast_one]
+      simp only [towerTau_mul_natCast, Nat.cast_mul, Nat.cast_add, Nat.cast_one,
+        Int.cast_mul, Int.cast_add, Int.cast_natCast, Int.cast_one]
       field_simp
 
 private theorem floor_towerTau_mul_reflect (p d : ℕ) [Fact p.Prime] (hd : d ∣ p - 1)
@@ -323,8 +351,9 @@ public theorem higherANumberDelta_reflection (p d : ℕ) [Fact p.Prime] (hd : d 
     have ha := mul_nonneg (show 0 ≤ (p : ℚ) + 1 by positivity) (show 0 ≤ (i : ℚ) - 1 by linarith)
     have hb := mul_nonneg (show 0 ≤ (p : ℚ) + 1 by positivity)
       (show 0 ≤ (d : ℚ) - i - 1 by linarith)
-    change 1 ≤ ((p : ℚ) + 1) / d * i ∧ ((p : ℚ) + 1) / d * i < p
-    rw [div_mul_eq_mul_div, le_div_iff₀ hdq, div_lt_iff₀ hdq]
+    dsimp only [τ]
+    rw [towerTau_mul_natCast, Nat.cast_mul, Nat.cast_add, Nat.cast_one,
+      le_div_iff₀ hdq, div_lt_iff₀ hdq]
     exact ⟨by nlinarith only [ha, hdp], by nlinarith only [hb, hdp]⟩
   have shortUnits (i : ℕ) (hi : 0 < i) (hid : i < d) : unitsDigit p d i = ⌊τ * (i : ℚ)⌋ := by
     have h := hshort i hi hid
@@ -361,9 +390,9 @@ public theorem higherANumberDelta_reflection (p d : ℕ) [Fact p.Prime] (hd : d 
     have hpdj : ¬ p ∣ d - j := fun h ↦ (not_le_of_gt (by omega : d - j < p)) (Nat.le_of_dvd hdp h)
     have hsum : τ * (j : ℚ) + τ * ((d - j : ℕ) : ℚ) = (((p : ℤ) + 1 : ℤ) : ℚ) := by
       rw [← mul_add, ← Nat.cast_add, show j + (d - j) = d by omega]
-      change ((p : ℚ) + 1) / d * d = _
-      simpa only [Int.cast_add, Int.cast_natCast, Int.cast_one] using
-        (div_mul_cancel₀ ((p : ℚ) + 1) hdq.ne')
+      dsimp only [τ]
+      rw [towerTau_mul_natCast, Nat.cast_mul, Nat.cast_add, Nat.cast_one,
+        mul_div_cancel_right₀ _ hdq.ne', Int.cast_add, Int.cast_natCast, Int.cast_one]
     have hfl := floor_towerTau_mul_reflect p d hd hsum htj
     have hu : unitsDigit p d j + unitsDigit p d (d - j) = (p : ℤ) := by
       have hfloor : ⌊τ * ((d - j : ℕ) : ℚ)⌋ = (p : ℤ) + 1 - 1 - ⌊τ * (j : ℚ)⌋ := hfl.1
@@ -373,6 +402,166 @@ public theorem higherANumberDelta_reflection (p d : ℕ) [Fact p.Prime] (hd : d 
       (hfrac j (d - j) ((p : ℤ) + 1) hfl.2) (Or.inr hu)
   · intro j _ hpj htj
     exact delta_eq_zero_of_tauDen_dvd p d hd hpj htj
+
+
+/-- **The variant $\delta_0$ of the rounding indicator.** For natural numbers $p$, $d$ and $i$, with
+$\delta$ the rounding indicator for $p$ and $d$, the value $\delta_0(i)$ is $0$ if $p \mid i$, and
+$\delta(i)$ otherwise.
+
+Source: Booher, Hsieh, Rivera, Tran, Upton, and Wu, *Higher a-Numbers in `ℤ_p`-Towers via
+Counting Lattice Points*, INTEGERS 26 (2026), Article A78,
+Definition of `δ₀`. -/
+noncomputable def higherANumberDeltaZero (p d i : ℕ) : ℕ :=
+  if p ∣ i then 0 else higherANumberDelta p d i
+
+/- The divisible branch of the definition of the modified indicator. -/
+public lemma higherANumberDeltaZero_eq_zero_of_dvd {p d i : ℕ} (hi : p ∣ i) :
+    higherANumberDeltaZero p d i = 0 := by
+  simp [higherANumberDeltaZero, hi]
+
+/- The nondivisible branch of the definition of the modified indicator. -/
+public lemma higherANumberDeltaZero_eq_of_not_dvd {p d i : ℕ} (hi : ¬ p ∣ i) :
+    higherANumberDeltaZero p d i = higherANumberDelta p d i := by
+  simp [higherANumberDeltaZero, hi]
+
+/-- **The indicator $\delta_0$ vanishes at $0$.** For all natural numbers $p$ and $d$, the variant
+$\delta_0$ of the rounding indicator for $p$ and $d$ satisfies $\delta_0(0) = 0$.
+
+Source: Booher, Hsieh, Rivera, Tran, Upton, and Wu, *Higher a-Numbers in `ℤ_p`-Towers via
+Counting Lattice Points*, INTEGERS 26 (2026), Article A78,
+Definition of `δ₀` (`δ₀(0) = 0`). -/
+theorem higherANumberDeltaZero_zero (p d : ℕ) : higherANumberDeltaZero p d 0 = 0 := by
+  exact higherANumberDeltaZero_eq_zero_of_dvd (dvd_zero p)
+
+private theorem basePDigit_towerTau_neg_natCast (p d : ℕ) [Fact p.Prime]
+    (hd : d ∣ p - 1) (i n : ℕ) :
+    basePDigit p (towerTau p d * i) (-1 - (n : ℤ)) =
+      basePDigit p (towerTau p d * i) (-1) := by
+  by_cases hi : i = 0
+  · simp [hi, basePDigit_eq_floor_mul_zpow]
+  induction n with
+  | zero => simp
+  | succ n ih =>
+    rw [← ih, towerTau_mul_natCast]
+    have h := basePDigit_div_periodic_one p d hd ((p + 1) * i)
+      (Nat.mul_pos (Nat.succ_pos _) (Nat.pos_of_ne_zero hi)) ((n : ℤ) + 1) (by omega)
+    convert h using 2 <;> omega
+
+private theorem basePDigit_mul_base (p : ℕ) (hp : p ≠ 0) (x : ℚ) (k : ℤ) :
+    basePDigit p (x * p) k = basePDigit p x (k - 1) := by
+  have hpq : (p : ℚ) ≠ 0 := Nat.cast_ne_zero.mpr hp
+  rw [basePDigit_eq_floor_mul_zpow, basePDigit_eq_floor_mul_zpow, neg_sub, sub_eq_add_neg,
+    zpow_add₀ hpq, zpow_one, mul_assoc]
+
+private theorem higherANumberDelta_mul_prime (p d : ℕ) [Fact p.Prime]
+    (hd : d ∣ p - 1) (i : ℕ) : higherANumberDelta p d (p * i) = higherANumberDelta p d i := by
+  have hp : p.Prime := Fact.out
+  let x : ℚ := towerTau p d * i
+  let a : ℕ → ℤ := fun n => basePDigit p x n
+  let c := basePDigit p x (-1)
+  have hmul : towerTau p d * ((p * i : ℕ) : ℚ) = x * p := by
+    simp only [x, Nat.cast_mul, mul_left_comm (towerTau p d), mul_assoc, mul_comm (p : ℚ)]
+  have hfrac (n : ℕ) : basePDigit p (towerTau p d * i) (-1 - n) = c :=
+    basePDigit_towerTau_neg_natCast p d hd i n
+  have hfrac' (n : ℕ) : basePDigit p (x * p) (-1 - n) = c := by
+    rw [basePDigit_mul_base p hp.ne_zero, show (-1 : ℤ) - n - 1 = -1 - (↑(n + 1) : ℤ) by omega]
+    exact hfrac (n + 1)
+  have hhead : basePDigit p (x * p) 0 = c := by
+    simpa [c] using basePDigit_mul_base p hp.ne_zero x 0
+  have htail (n : ℕ) : basePDigit p (x * p) (↑(n + 1) : ℤ) = a n := by
+    rw [basePDigit_mul_base p hp.ne_zero, Nat.cast_add, Nat.cast_one, add_sub_cancel_right]
+  have hcmp :
+      (∃ m : ℕ, (∀ j < m, basePDigit p (x * p) j = c) ∧ c < basePDigit p (x * p) m) ↔
+        ∃ m : ℕ, (∀ j < m, a j = c) ∧ c < a m := by
+    constructor
+    · rintro ⟨m, hm, hlt⟩
+      cases m with
+      | zero => exact (lt_irrefl c (hhead ▸ hlt)).elim
+      | succ m => exact ⟨m, fun j hj => htail j ▸ hm (j + 1) (Nat.succ_lt_succ hj),
+          htail m ▸ hlt⟩
+    · rintro ⟨m, hm, hlt⟩
+      refine ⟨m + 1, ?_, htail m ▸ hlt⟩
+      intro j hj
+      cases j with
+      | zero => exact hhead
+      | succ j => exact (htail j).trans (hm j (Nat.lt_of_succ_lt_succ hj))
+  apply higherANumberDelta_eq_of_eq_zero_iff
+  simpa only [higherANumberDelta_eq_zero_iff, hmul, hfrac, hfrac', a] using hcmp
+
+private theorem higherANumberDelta_add_tauDen_mul (p d : ℕ) [Fact p.Prime]
+    (hd : d ∣ p - 1) {i : ℕ} (hi : ¬ p ∣ i) (hi' : ¬ p ∣ i + tauDen p d * p) :
+    higherANumberDelta p d (i + tauDen p d * p) = higherANumberDelta p d i := by
+  let x := towerTau p d * (i : ℚ)
+  let z := (towerTau p d).num
+  have hshift : towerTau p d * ((i + tauDen p d * p : ℕ) : ℚ) = x + (z * (p : ℤ) : ℤ) := by
+    rw [Nat.cast_add, mul_add, Nat.cast_mul, ← mul_assoc, towerTau_mul_den, Int.cast_mul,
+      Int.cast_natCast]
+  have hu : unitsDigit p d (i + tauDen p d * p) = unitsDigit p d i := by
+    change ⌊towerTau p d * ((i + tauDen p d * p : ℕ) : ℚ)⌋ % (p : ℤ) = ⌊x⌋ % (p : ℤ)
+    rw [hshift, Int.floor_add_intCast, Int.add_mul_emod_self_right]
+  have hf : fractionalDigit p d (i + tauDen p d * p) = fractionalDigit p d i := by
+    change ⌊towerTau p d * ((i + tauDen p d * p : ℕ) : ℚ) * p⌋ % (p : ℤ) =
+      ⌊x * p⌋ % (p : ℤ)
+    rw [hshift, add_mul, ← Int.cast_natCast p, ← Int.cast_mul, Int.floor_add_intCast,
+      Int.add_mul_emod_self_right]
+  rw [delta_eq_if_digits p d hd hi', delta_eq_if_digits p d hd hi, hu, hf]
+
+/-- **Periodicity and reflection of $\delta$ and $\delta_0$.** Let $p$ be a prime and $d$ a divisor
+of $p - 1$, let $\tau_D$ be the denominator of $\tau = (p + 1)/d$ in lowest terms, let $\delta$ be
+the rounding indicator, and let $\delta_0(i)$ be $0$ if $p \mid i$ and $\delta(i)$ otherwise. Then
+for all natural numbers $i$ and $n$: (i) $\delta(p^n i) = \delta(i)$;
+(ii) $\delta_0(i) = \delta_0(i + \tau_D p)$; (iii) if $i \le \tau_D p$, $\tau_D \nmid i$ and
+$p \nmid i$, then $\delta_0(i) + \delta_0(\tau_D p - i) = 1$; (iv) if $i \le \tau_D p$ and
+at least one of $\tau_D \mid i$ and $p \mid i$ holds, then $\delta_0(i) = 0$ and
+$\delta_0(\tau_D p - i) = 0$.
+
+The bound $i \le \tau_D p$ in (iii) and (iv) makes $\tau_D p - i$ the natural number the
+paper means; the paper's positivity of $i$ and $n$ is dropped (the claims hold at $0$).
+
+Source: Jeremy Booher, Jack Hsieh, Rakesh Rivera, Vincent Tran, James Upton, and Carol Wu,
+*Higher a-Numbers in `ℤ_p`-Towers via Counting Lattice Points*, INTEGERS 26 (2026), Article A78,
+Theorem 3 (`integers-2026-A78-thm-3`). -/
+public theorem higherANumberDelta_periodicity (p d : ℕ) [Fact p.Prime] (hd : d ∣ p - 1) :
+    (∀ i n : ℕ, higherANumberDelta p d (p ^ n * i) = higherANumberDelta p d i) ∧
+      (∀ i : ℕ, higherANumberDeltaZero p d i = higherANumberDeltaZero p d (i + tauDen p d * p)) ∧
+      (∀ i ≤ tauDen p d * p, ¬ tauDen p d ∣ i → ¬ p ∣ i →
+        higherANumberDeltaZero p d i + higherANumberDeltaZero p d (tauDen p d * p - i) = 1) ∧
+      (∀ i ≤ tauDen p d * p, (tauDen p d ∣ i ∨ p ∣ i) →
+        higherANumberDeltaZero p d i = 0 ∧ higherANumberDeltaZero p d (tauDen p d * p - i) = 0)
+    := by
+  have hdiv : p ∣ tauDen p d * p := dvd_mul_left p _
+  have href := higherANumberDelta_reflection p d hd
+  have hnot (i : ℕ) (hi : i ≤ tauDen p d * p) (hpi : ¬ p ∣ i) :
+      ¬ p ∣ tauDen p d * p - i := by
+    intro h
+    exact hpi (by simpa [Nat.sub_sub_self hi] using Nat.dvd_sub hdiv h)
+  have hlt (i : ℕ) (hi : i ≤ tauDen p d * p) (hpi : ¬ p ∣ i) : i < tauDen p d * p :=
+    lt_of_le_of_ne hi (fun e => hpi (e ▸ hdiv))
+  refine ⟨?_, ?_, ?_, ?_⟩
+  · intro i n
+    induction n with
+    | zero => simp
+    | succ n ih =>
+      rw [pow_succ', mul_assoc, higherANumberDelta_mul_prime p d hd, ih]
+  · intro i
+    have hiff : p ∣ i + tauDen p d * p ↔ p ∣ i := (Nat.dvd_add_iff_left hdiv).symm
+    by_cases hi : p ∣ i
+    · rw [higherANumberDeltaZero_eq_zero_of_dvd hi,
+        higherANumberDeltaZero_eq_zero_of_dvd (hiff.mpr hi)]
+    · have hi' := mt hiff.mp hi
+      rw [higherANumberDeltaZero_eq_of_not_dvd hi, higherANumberDeltaZero_eq_of_not_dvd hi',
+        higherANumberDelta_add_tauDen_mul p d hd hi hi']
+  · intro i hi ht hp
+    rw [higherANumberDeltaZero_eq_of_not_dvd hp,
+      higherANumberDeltaZero_eq_of_not_dvd (hnot i hi hp)]
+    exact href.1 i (hlt i hi hp) hp ht
+  · intro i hi h
+    by_cases hp : p ∣ i
+    · exact ⟨higherANumberDeltaZero_eq_zero_of_dvd hp,
+        higherANumberDeltaZero_eq_zero_of_dvd (Nat.dvd_sub hdiv hp)⟩
+    · rw [higherANumberDeltaZero_eq_of_not_dvd hp,
+        higherANumberDeltaZero_eq_of_not_dvd (hnot i hi hp)]
+      exact href.2.1 i (hlt i hi hp) hp (h.resolve_right hp)
 
 end
 
