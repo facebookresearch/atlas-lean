@@ -124,7 +124,9 @@ example :
   rw [Rep.cyclicPermutationCoinducedLinearEquiv_symm_apply]
   change v (0 + (χ lift⁻¹).toAdd) = 30
   rw [inverse_character]
-  norm_num [v]
+  change (if (2 : ZMod 3) = 0 then (10 : ℤ) else
+    if (2 : ZMod 3) = 1 then 20 else 30) = 30
+  decide
 
 example : (Rep.cyclicPermutationCoinducedIso 3 χ χ_surjective A).inv.hom F 1 1 =
     (10 : ℤ) := by

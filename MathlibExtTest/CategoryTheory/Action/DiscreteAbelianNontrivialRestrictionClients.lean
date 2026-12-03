@@ -75,13 +75,11 @@ private theorem f_bijective : Function.Bijective (DiscreteAbelianAction.homToAdd
 
 private def e : X ≅ X := DiscreteAbelianAction.isoOfBijective f f_bijective
 
-private theorem inverse_vector : DiscreteAbelianAction.homToAdd e.inv v = -v := by
+private theorem inverse_vector : (DiscreteAbelianAction.homToAdd e.inv v : M) = -v := by
   have h := congrArg (fun k : X ⟶ X => DiscreteAbelianAction.homToAdd k v) e.inv_hom_id
-  change -(DiscreteAbelianAction.homToAdd e.inv v) = v at h
-  calc
-    DiscreteAbelianAction.homToAdd e.inv v =
-        -(-(DiscreteAbelianAction.homToAdd e.inv v)) := (neg_neg _).symm
-    _ = -v := congrArg Neg.neg h
+  change (-(DiscreteAbelianAction.homToAdd e.inv v) : M) = v at h
+  have hh := congrArg (fun x : M => -x) h
+  simpa only [neg_neg] using hh
 
 example : (X.obj.obj.ρ generator).asHom.hom v 0 = (5 : ℤ) := by
   rfl
