@@ -38,35 +38,54 @@ namespace Domains.Biology.CancerGenomics.LogGompertz
 
 open Set Filter Topology
 
-/-- Parameters shared across profiles and scenarios, with drugs indexed by `D` and cell types
-by `Q`. Initial values and carrying capacities are specified separately on the log scale. -/
+/-- Parameters of the forced log-Gompertz model shared by all profiles and scenarios:
+compartment volume `V > 0`, elimination rates `ξ_d > 0`, real thresholds `c_{d,eff}`,
+growth rate `Λ > 0`, potencies `η_{d,q} > 0` and resistance rates `ρ_{d,q} ≥ 0`.
+Drugs are indexed by `D` and cell types by `Q`; initial values and capacities are supplied
+separately on the log scale. -/
 structure Model (D Q : Type*) where
+  /-- Effect-compartment volume `V` (the paper's `𝒱`). -/
   volume : ℝ
+  /-- The compartment has positive volume: `0 < V`. -/
   volume_pos : 0 < volume
+  /-- First-order elimination rate `ξ_d` for drug `d`. -/
   elim : D → ℝ
+  /-- Each elimination rate satisfies `0 < ξ_d`. -/
   elim_pos : ∀ d, 0 < elim d
+  /-- Concentration threshold `c_{d,eff}` for drug `d`, denoted `β_{d,eff}` in the manuscript. -/
   threshold : D → ℝ
+  /-- The common Gompertz growth rate `Λ`. -/
   growth : ℝ
+  /-- Growth has positive rate: `0 < Λ`. -/
   growth_pos : 0 < growth
+  /-- Initial fractional-kill coefficient `η_{d,q}` for drug `d` and cell type `q`. -/
   potency : D → Q → ℝ
+  /-- Every drug–cell-type coefficient satisfies `0 < η_{d,q}`. -/
   potency_pos : ∀ d q, 0 < potency d q
+  /-- Rate `ρ_{d,q}` of exponential decay in the effectiveness of drug `d` on type `q`. -/
   resistance : D → Q → ℝ
+  /-- Each decay rate satisfies `0 ≤ ρ_{d,q}`; zero allows constant effectiveness. -/
   resistance_nonneg : ∀ d q, 0 ≤ resistance d q
 
 variable {D Q : Type*}
 
-/-- Concentration in excess of the drug's threshold; at or below the threshold it is zero. -/
+/-- Effective concentration of drug `d` at concentration `c`: `max 0 (c − threshold d)`.
+In particular the threshold itself contributes zero. -/
 noncomputable def Model.effective (m : Model D Q) (d : D) (c : ℝ) : ℝ := max 0 (c - m.threshold d)
 
-/-- Total forcing at time `t` for cell type `q`, given the effective concentrations `E`. -/
+/-- For cell type `q` at time `t` and effective concentrations `E`, the forcing is the finite
+sum `F_q(t) = ∑ d, potency d q · exp(−resistance d q · t) · E d`. -/
 noncomputable def Model.forcing [Fintype D] (m : Model D Q) (q : Q) (t : ℝ) (E : D → ℝ) : ℝ :=
   ∑ d, m.potency d q * Real.exp (-m.resistance d q * t) * E d
 
-/-- An initial value and an equation on `[0,T]`, with one-sided derivatives at the endpoints. -/
+/-- `SolvesOn T x₀ f x` means `x(0) = x₀` and `x′(t) = f(t, x(t))` at each `t ∈ [0,T]`.
+The derivative is taken within `[0,T]`, so the endpoints require no two-sided extension. -/
 def SolvesOn (T x₀ : ℝ) (f : ℝ → ℝ → ℝ) (x : ℝ → ℝ) : Prop :=
   x 0 = x₀ ∧ ∀ t ∈ Icc 0 T, HasDerivWithinAt x (f t (x t)) (Icc 0 T) t
 
-/-- Existence and uniqueness on the stated interval, not uniqueness of extensions outside it. -/
+/-- The problem `x(0) = x₀`, `x′(t) = f(t, x(t))` within `[0,T]` has a solution `x`, and
+every solution `y` of the same problem satisfies `y(t) = x(t)` for all `t ∈ [0,T]`.
+Solutions need not agree outside the interval. -/
 def WellPosedOn (T x₀ : ℝ) (f : ℝ → ℝ → ℝ) : Prop :=
   ∃ x, SolvesOn T x₀ f x ∧ ∀ y, SolvesOn T x₀ f y → EqOn y x (Icc 0 T)
 
@@ -80,10 +99,13 @@ private theorem affine_wellPosedOn {T : ℝ} (hT : 0 ≤ T) (a x₀ : ℝ) {b : 
     simpa [A, max_eq_left ht.1, min_eq_left ht.2] using (hz t).hasDerivWithinAt (s := Icc 0 T)
   · simpa [A] using hy.2 t ht
 
-/-- The concentration and log-population initial value problems (Theorems 1–2). Continuous input
-rates give a unique concentration for each drug. For those concentrations the thresholded,
-exponentially weighted forcing gives a unique trajectory for each initial log-population.
-Only continuity on `[0,T]` is needed; the result also holds for signed inputs. -/
+/-- **Concentration and log-population initial value problems** (Theorems 1–2). Let `T ≥ 0`
+and let every input rate `U_d` be continuous on `[0,T]`. Each drug has a unique concentration
+there satisfying `C_d(0) = 0` and `C′_d(t) = −ξ_d C_d(t) + U_d(t)/V`.
+For any such concentration family, set `E_d(t) = max 0 (C_d(t) − threshold d)` and
+`F_q(t) = ∑ d, η_{d,q} exp(−ρ_{d,q} t) E_d(t)`. For each cell type `q`, the problem
+`P_q(0) = initial q`, `P′_q(t) = Λ (capacity q − P_q(t)) − F_q(t)` has a unique solution
+on `[0,T]`. Both uniqueness statements concern only the interval; input rates may be signed. -/
 theorem Model.wellPosed [Fintype D] (m : Model D Q) {T : ℝ} (hT : 0 ≤ T) (U : D → ℝ → ℝ)
     (hU : ∀ d, ContinuousOn (U d) (Icc 0 T)) (initial capacity : Q → ℝ) :
     (∀ d, WellPosedOn T 0 (fun t c ↦ -m.elim d * c + U d t / m.volume)) ∧
@@ -106,8 +128,9 @@ theorem Model.wellPosed [Fintype D] (m : Model D Q) {T : ℝ} (hT : 0 ≤ T) (U 
     exact affine_wellPosedOn hT _ _ (continuousOn_const.sub hF)
 
 open MathlibExt.Biology.Biophysics.CompartmentKinetics in
-/-- For constant infusion `R`, the one-compartment library's concentration with clearance
-`ξ V` and zero initial amount solves the concentration equation of this model. -/
+/-- For constant input rate `R`, take clearance `elim d * volume` and initial amount zero in
+the one-compartment concentration curve. Then `C(0) = 0` and
+`C′(t) = −elim d · C(t) + R / volume` within `[0,T]`. -/
 theorem Model.solvesOn_concentration (m : Model D Q) (d : D) (R T : ℝ) :
     SolvesOn T 0 (fun _ c ↦ -m.elim d * c + R / m.volume)
       (concentration (m.elim d * m.volume) m.volume R 0) := by
@@ -123,25 +146,27 @@ theorem Model.solvesOn_concentration (m : Model D Q) (d : D) (R T : ℝ) :
     convert hd using 1
     ring
 
-/-- Discrete concentration with elimination `ξ`, volume `V`, step `h` and amount `U s`
-delivered during step `s` (equation (12b)). The model uses initial value zero;
-allowing any initial value also describes perturbations. -/
+/-- Euler concentration (equation (12b)): `c(0) = c₀` and
+`c(s+1) = c(s) − h ξ c(s) + U(s)/V`, where `U(s)` is the amount delivered in step `s`,
+not a rate. The model starts at zero; arbitrary `c₀` allows initial perturbations. -/
 noncomputable def concentrationEuler (ξ V h : ℝ) (U : ℕ → ℝ) (c₀ : ℝ) : ℕ → ℝ
   | 0 => c₀
   | s + 1 =>
     let c := concentrationEuler ξ V h U c₀ s
     c - h * ξ * c + U s / V
 
-/-- Log-population Euler trajectory with growth `Λ`, constant log-capacity `pCap`,
-step `h`, and total forcing `F s` at the left endpoint (equation (15d)). -/
+/-- Euler log-population (equation (15d)): `p(0) = p₀` and
+`p(s+1) = p(s) + h (Λ (pCap − p(s)) − F(s))`, where `pCap` is the fixed log-capacity and
+`F(s)` is the total forcing at the left endpoint of step `s`. -/
 noncomputable def logEuler (Λ h pCap : ℝ) (F : ℕ → ℝ) (p₀ : ℝ) : ℕ → ℝ
   | 0 => p₀
   | s + 1 =>
     let p := logEuler Λ h pCap F p₀ s
     p + h * (Λ * (pCap - p) - F s)
 
-/-- For a fixed input, all trajectories are bounded and the difference between any two
-initial conditions tends to zero. A forced trajectory need not itself converge. -/
+/-- For trajectories `x(z,n)` from initial value `z` with the same fixed input, stability means
+`∀ z, ∃ M, ∀ n, |x(z,n)| ≤ M` and `x(z,n) − x(w,n) → 0` as `n → ∞` for every `z,w`.
+It does not require a forced trajectory itself to converge. -/
 def Stable (x : ℝ → ℕ → ℝ) : Prop :=
   (∀ z, ∃ M, ∀ n, |x z n| ≤ M) ∧ ∀ z w, Tendsto (fun n ↦ x z n - x w n) atTop (𝓝 0)
 
@@ -179,8 +204,10 @@ private theorem forced_stable {a h : ℝ} (ha : 0 < a) (hh : 0 < h) (hstep : h <
       change r * (x z n - x w n) = r * x z n + b n - (r * x w n + b n)
       ring
 
-/-- Absolute stability of the discrete concentration equation (Theorem 3): a bounded sequence
-of per-step amounts gives bounded concentrations and decaying initial perturbations. -/
+/-- **Concentration stability** (Theorem 3). If `ξ > 0`, `V > 0`, `0 < h < 2/ξ`, and the
+per-step amounts satisfy `|U(s)| ≤ B` for every `s`, every Euler concentration trajectory is
+bounded. The difference between trajectories with any two initial values and the same `U`
+tends to zero as the step index tends to infinity. -/
 theorem concentrationEuler_stable {ξ V h : ℝ} (hξ : 0 < ξ) (hV : 0 < V) (hh : 0 < h)
     (hstep : h < 2 / ξ) {U : ℕ → ℝ} {B : ℝ} (hU : ∀ s, |U s| ≤ B) :
     Stable (concentrationEuler ξ V h U) := by
@@ -193,8 +220,10 @@ theorem concentrationEuler_stable {ξ V h : ℝ} (hξ : 0 < ξ) (hV : 0 < V) (hh
     rw [abs_div, abs_of_pos hV]
     exact div_le_div_of_nonneg_right (hU n) hV.le
 
-/-- Absolute stability of the log-population equation for arbitrary bounded forcing
-(Theorem 4); this threshold does not require that the Euler multiplier be nonnegative. -/
+/-- **Log-population stability** (Theorem 4). If `Λ > 0`, `0 < h < 2/Λ`, and `|F(s)| ≤ B`
+for every `s`, then for any fixed log-capacity all Euler log-population trajectories are
+bounded. With the same forcing and capacity, the difference between trajectories from any
+two initial values tends to zero, even when the multiplier `1 − h Λ` is negative. -/
 theorem logEuler_stable {Λ h : ℝ} (hΛ : 0 < Λ) (hh : 0 < h) (hstep : h < 2 / Λ)
     (pCap : ℝ) {F : ℕ → ℝ} {B : ℝ} (hF : ∀ s, |F s| ≤ B) : Stable (logEuler Λ h pCap F) := by
   apply forced_stable hΛ hh hstep (b := fun s ↦ h * (Λ * pCap - F s))
@@ -207,17 +236,19 @@ theorem logEuler_stable {Λ h : ℝ} (hΛ : 0 < Λ) (hh : 0 < h) (hstep : h < 2 
     rw [abs_mul, abs_of_pos hh]
     exact mul_le_mul_of_nonneg_left ((abs_sub ..).trans (add_le_add le_rfl (hF n))) hh.le
 
-/-- Log-population in one scenario. Only the initial and capacity vectors vary between
-scenarios; the effective profile `E` and the model coefficients have no scenario index. -/
+/-- Log-population of type `q` in one scenario (equation (15d)). Starting at `p(0) = initial q`,
+use `p(s+1) = p(s) + h (Λ (capacity q − p(s)) − F_q(s))`. The forcing is evaluated at the
+left grid time `t = s · h`: `F_q(s) = ∑ d, η_{d,q} exp(−ρ_{d,q} s h) E(d,s)`.
+Only the initial values and log-capacities may vary between scenarios. -/
 noncomputable def Model.logPopulation [Fintype D] (m : Model D Q) (h : ℝ)
     (initial capacity : Q → ℝ) (E : D → ℕ → ℝ) (q : Q) : ℕ → ℝ :=
   logEuler m.growth h (capacity q) (fun s ↦ m.forcing q (s * h) (fun d ↦ E d s)) (initial q)
 
-/-- **Comparison of effective profiles** (Theorem 5). For each cell type and each scenario,
-two trajectories with the same initial data and capacity are ordered oppositely to their
-effective concentrations when `growth * h ≤ 1`. Only steps strictly before `S` enter the
-comparison. It holds for all ordered profiles, in particular for feasible profiles of any
-objective. No order on administered amounts is assumed. -/
+/-- **Comparison of effective profiles** (Theorem 5). Let `h > 0` and `growth · h ≤ 1`.
+Suppose `E₂(d,s) ≤ E₁(d,s)` for every drug `d` and every `s < S`. Within each scenario `k`,
+start both profiles from the same initial log-populations and use the same log-capacities.
+Then `P₁(q,S) ≤ P₂(q,S)` for every cell type `q` in that scenario. The comparison uses no
+order at step `S`, no order on administered amounts, and no feasibility or objective assumption. -/
 theorem Model.logPopulation_le_of_profile_le [Fintype D] (m : Model D Q) {K S : ℕ} {h : ℝ}
     (hh : 0 < h) (hstep : m.growth * h ≤ 1) (initial capacity : Fin K → Q → ℝ)
     {E₁ E₂ : D → ℕ → ℝ} (hE : ∀ d s, s < S → E₂ d s ≤ E₁ d s) (k : Fin K) (q : Q) :

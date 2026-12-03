@@ -103,23 +103,42 @@ example : Stable (logEuler 1 (3 / 2) 1 (fun n ↦ (-1 : ℝ) ^ n)) := by
   intro n
   simp [abs_pow]
 
--- At the excluded concentration-stability endpoint hξ = 2 the zero-input difference has
--- constant absolute value one. Thus the actual stability property fails, not just its premise.
-example : ¬ Stable (concentrationEuler 1 2 2 (fun _ ↦ 0)) := by
-  let x := concentrationEuler 1 2 2 (fun _ ↦ 0)
-  have step (z : ℝ) (n : ℕ) : x z (n + 1) = -x z n := by
-    change x z n - 2 * 1 * x z n + 0 / 2 = -x z n
-    ring
+-- A sign flip preserves the absolute gap between initial values one and zero.
+private theorem not_stable_of_sign_flip {x : ℝ → ℕ → ℝ} (start : ∀ z, x z 0 = z)
+    (step : ∀ z n, x z (n + 1) = -x z n) : ¬ Stable x := by
   have gap (n : ℕ) : |x 1 n - x 0 n| = 1 := by
     induction n with
-    | zero => norm_num [x, concentrationEuler]
+    | zero => simp [start]
     | succ n ih => simpa only [step, neg_sub_neg, abs_sub_comm (x 0 n)] using ih
-  change ¬ Stable x
   intro hs
   have ht : Tendsto (fun n ↦ |x 1 n - x 0 n|) atTop (𝓝 0) := by
     simpa only [Function.comp_def, abs_zero] using (continuous_abs.tendsto (0 : ℝ)).comp (hs.2 1 0)
   simp_rw [gap] at ht
   exact one_ne_zero (tendsto_nhds_unique tendsto_const_nhds ht)
+
+-- At the excluded concentration-stability endpoint hξ = 2, zero input gives a sign flip.
+example : ¬ Stable (concentrationEuler 1 2 2 (fun _ ↦ 0)) := by
+  let x := concentrationEuler 1 2 2 (fun _ ↦ 0)
+  apply not_stable_of_sign_flip (x := x) (fun _ ↦ rfl)
+  intro z n
+  change x z n - 2 * 1 * x z n + 0 / 2 = -x z n
+  ring
+
+-- At the excluded log-population endpoint hΛ = 2, zero capacity and forcing give a sign flip.
+example : ¬ Stable (logEuler 1 2 0 (fun _ ↦ 0)) := by
+  let p := logEuler 1 2 0 (fun _ ↦ 0)
+  apply not_stable_of_sign_flip (x := p) (fun _ ↦ rfl)
+  intro z n
+  change p z n + 2 * (1 * (0 - p z n) - 0) = -p z n
+  ring
+
+-- The product bound alone is not enough: a negative step reverses the first-step comparison.
+example : oneDrug.growth * (-1) ≤ 1 ∧ (∀ d s, 0 ≤ pulse d s) ∧
+    oneDrug.logPopulation (-1) (fun _ ↦ 0) (fun _ ↦ 0) (fun _ _ ↦ 0) () 1 <
+      oneDrug.logPopulation (-1) (fun _ ↦ 0) (fun _ ↦ 0) pulse () 1 := by
+  refine ⟨by norm_num [oneDrug], fun _ s ↦ ?_, ?_⟩
+  · by_cases hs : s = 0 <;> simp [pulse, hs]
+  · norm_num [Model.logPopulation, logEuler, Model.forcing, oneDrug, pulse]
 
 -- With no time elapsed, neither the chosen input nor the capacity modifies the initial log count.
 example (h pCap z : ℝ) (F : ℕ → ℝ) : logEuler 1 h pCap F z 0 = z := rfl
