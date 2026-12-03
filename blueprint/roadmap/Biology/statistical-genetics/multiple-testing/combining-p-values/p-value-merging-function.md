@@ -1,6 +1,7 @@
 # p-value merging functions
 
 Let $K \in \mathbb{N}$. A function $F : [0, 1]^K \to \mathbb{R}$, with the coordinatewise order and the Borel $\sigma$-algebra, is a **merging function** if
+
 - $F$ is increasing: $F(p) \le F(q)$ whenever $p_k \le q_k$ for every $k$;
 - $F$ is measurable;
 - $F(p) \ge 0$ for every $p$, so that $F$ maps $[0, 1]^K$ to $[0, \infty)$;
@@ -8,9 +9,9 @@ Let $K \in \mathbb{N}$. A function $F : [0, 1]^K \to \mathbb{R}$, with the coord
 
 ## Remarks
 
-Vovk and Wang (Section 2, Eqs. (4) and (5)) define a p-variable by $\mathbb P(P \le \epsilon) \le \epsilon$ for all $\epsilon \in (0, 1)$ and a merging function as an increasing Borel function $F : [0, 1]^K \to [0, \infty)$ with $\sup\{\mathbb P(F(U_1, \dots, U_K) \le \epsilon) : U_1, \dots, U_K \text{ uniform}\} \le \epsilon$ for each $\epsilon \in (0, 1)$; the endpoints $t = 0$ and $t = 1$ add nothing, the first by letting $\epsilon$ decrease to $0$. The probability spaces range over one universe of types, which loses nothing, as the condition depends only on the joint law of $(U_1, \dots, U_K)$ on $[0, 1]^K$, realized on $[0, 1]^K$ itself.
+Vovk and Wang (Section 2, Eqs. (4) and (5)) define a p-variable by $\mathbb P(P \le \epsilon) \le \epsilon$ for all $\epsilon \in (0, 1)$ and a merging function as an increasing Borel function $F : [0, 1]^K \to [0, \infty)$ with $\sup\{\mathbb P(F(U_1, \dots, U_K) \le \epsilon) : U_1, \dots, U_K \text{ uniform}\} \le \epsilon$ for each $\epsilon \in (0, 1)$; the endpoints $t = 0$ and $t = 1$ add nothing, the first by letting $\epsilon$ decrease to $0$. Which probability spaces carry the uniform variables does not matter: the condition depends only on the joint law of $(U_1, \dots, U_K)$, which can be realized on $[0, 1]^K$ itself.
 
-$F$ is [precise](is-precise-merging-function.md) if equality holds in (5) for every $\epsilon$ (Eq. (6)). A family $(F_K)_{K \ge 2}$ is **asymptotically precise** if for every $a \in (0, 1)$, $a F_K$ fails to be a merging function for all large enough $K$. If $F$ is a merging function and $P_1, \dots, P_K$ are p-variables on one probability space, then $F(P_1, \dots, P_K)$ is a p-variable. The classical example is the Bonferroni function $K \min(p_1, \dots, p_K)$.
+$F$ is [precise](is-precise-merging-function.md) if equality holds in (5) for every $\epsilon$ (Eq. (6)). A family $(F_K)_{K \ge 2}$ of merging functions is [asymptotically precise](is-asymptotically-precise-family.md) if for every $a \in (0, 1)$, $a F_K$ fails to be a merging function for all large enough $K$. If $F$ is a merging function and $P_1, \dots, P_K$ are p-variables with values in $[0, 1]$ on one probability space, then $F(P_1, \dots, P_K)$ is a p-variable ([merging p-variables](is-valid-pvalue-comp.md)). The classical example is the Bonferroni function $K \min(p_1, \dots, p_K)$.
 
 ## Expansion
 

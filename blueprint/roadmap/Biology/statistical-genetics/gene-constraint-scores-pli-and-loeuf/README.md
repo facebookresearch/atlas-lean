@@ -34,10 +34,11 @@
 - [Unseen-variant frequency estimation](unseen-variant-frequency-estimation/README.md)
 - [Residual variation intolerance score](residual-variation-intolerance-score.md)
 - [Sequence-context de novo mutation model and the Poisson excess test](sequence-context-de-novo-mutation-model-and-poisson-excess-test.md)
-- [Maximum credible population allele frequency under the dominant model](maximum-credible-population-allele-frequency.md)
+- [Maximum credible population allele frequency for a Mendelian variant](maximum-credible-population-allele-frequency.md)
 
 ## Maximum credible population allele frequency for a Mendelian variant
 
+- [Maximum credible population allele frequency, dominant model](max-credible-afdominant.md)
 - [Maximum credible population allele frequency, recessive model](max-credible-afrecessive.md)
 - [Maximum tolerated allele count](max-tolerated-count.md)
 - [Filtering allele frequency](filtering-af.md)
