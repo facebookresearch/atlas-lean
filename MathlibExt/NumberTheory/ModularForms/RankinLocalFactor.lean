@@ -9,6 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import MathlibExt.RingTheory.PowerSeries.RankinGeneratingFunction
+public import MathlibExt.NumberTheory.ModularForms.RankinLocalLog
 public import Mathlib.Analysis.SpecialFunctions.Complex.LogBounds
 public import Mathlib.Analysis.Normed.Ring.InfiniteSum
 public import Mathlib.Analysis.Complex.Basic
@@ -90,10 +91,6 @@ theorem tsum_mul_eq (α β γ δ t : ℂ) (hs : Summable fun r ↦ ‖h r α β 
   norm_num
   ring
 
--- `((‖z‖ ^ 2 : ℝ) : ℂ) = z * conj z`.
-theorem ofReal_norm_sq (z : ℂ) : ((‖z‖ ^ 2 : ℝ) : ℂ) = z * starRingEnd ℂ z := by
-  rw [Complex.mul_conj']; push_cast; rfl
-
 -- **The local identity for `|h_r(α, β)|²`.** For real `t ≥ 0` with
 -- `∑_r |h_r(α, β)|² t ^ r` convergent, its sum times
 -- `(1 - |α|² t)(1 - |β|² t)|1 - α conj(β) t|²` is `1 - |αβ|² t²`.
@@ -105,7 +102,7 @@ theorem tsum_norm_sq_mul (α β : ℂ) {t : ℝ} (ht : 0 ≤ t)
   set γ := starRingEnd ℂ α
   set δ := starRingEnd ℂ β
   have hterm : ∀ r, h r α β * h r γ δ * (t : ℂ) ^ r = ((‖h r α β‖ ^ 2 * t ^ r : ℝ) : ℂ) :=
-    fun r ↦ by rw [← conj_h, ← ofReal_norm_sq]; push_cast; rfl
+    fun r ↦ by rw [← conj_h]; push_cast; rw [← Complex.mul_conj']
   have hs' : Summable fun r ↦ ‖h r α β * h r γ δ * (t : ℂ) ^ r‖ := by
     refine hs.congr fun r ↦ ?_
     rw [hterm, Complex.norm_real, Real.norm_of_nonneg (by positivity)]
@@ -154,21 +151,15 @@ theorem norm_sq_mul_lt_one (α β : ℂ) {t : ℝ} (hb : ‖α * β‖ * t < 1)
   · rw [localDen, he, zero_mul, zero_mul]
   · rw [localDen, he, mul_zero, zero_mul]
 
--- `Re (-log (1 - z)) = -log |1 - z|`, and its Taylor series.
-theorem hasSum_re_neg_log {z : ℂ} (hz : ‖z‖ < 1) :
-    HasSum (fun n : ℕ ↦ (z ^ n / n).re) (-Real.log ‖1 - z‖) := by
-  have := (Complex.hasSum_taylorSeries_neg_log hz).mapL Complex.reCLM
-  simpa [Complex.log_re] using this
-
 /-- **Rankin's local inequality.** Let `α β : ℂ` and `t ≥ 0` with `|αβ| t < 1`. If
 `S = ∑_r |h_r(α, β)|² t ^ r` converges, where `h_r(α, β) = ∑_{i + j = r} α ^ i β ^ j`, then
 `|α + β|² t + log (1 - |αβ|² t²) ≤ log S`.
 
 For the eigenvalue `a_p = α + β` of a Hecke eigenform, `αβ = ε(p) p^{k-1}` and `t = p^{-s}`, `S`
 is the local factor at `p` of `∑_n |Λ(n)|² n^{-s}`. By the local identity
-`S · (1 - |α|² t)(1 - |β|² t)|1 - α conj(β) t|² = 1 - |αβ|² t²` (`tsum_norm_sq_mul`, from
-`PowerSeries.mk_completeHomogeneousTwo_mul`), `log S - log (1 - |αβ|² t²)` is
-`∑_{m ≥ 1} |α ^ m + β ^ m|² t ^ m / m`, whose term `m = 1` is `|α + β|² t`.
+`S · D = 1 - |αβ|² t²` with `D = (1 - |α|² t)(1 - |β|² t)|1 - α conj(β) t|²` (`tsum_norm_sq_mul`,
+from `PowerSeries.mk_completeHomogeneousTwo_mul`), `log S - log (1 - |αβ|² t²) = -log D`, and
+`-log D ≥ |α + β|² t` by main's `MetaMathlibExt.RankinLocal.exists_inv_four_factors_eq_exp`.
 
 Source: P. Deligne and J.-P. Serre, *Formes modulaires de poids 1*, Ann. Sci. École Norm. Sup. (4)
 7 (1974), 507–530, Démonstration 5.2, pp. 518–519 (the coefficients `|Tr(φ_p^m)|²/m` of
@@ -196,44 +187,22 @@ theorem le_log_tsum (α β : ℂ) {t : ℝ} (ht : 0 ≤ t) (hb : ‖α * β‖ *
   have hS : ∑' r, ‖h r α β‖ ^ 2 * t ^ r = (1 - ‖α * β‖ ^ 2 * t ^ 2) / localDen α β t := by
     rw [← key, mul_div_cancel_right₀ _ hD.ne']
   rw [hS, Real.log_div hN.ne' hD.ne']
-  -- `-log D` is the sum of the series `∑_m |α ^ m + β ^ m|² t ^ m / m`
-  set x : ℂ := ((‖α‖ ^ 2 * t : ℝ) : ℂ)
-  set y : ℂ := ((‖β‖ ^ 2 * t : ℝ) : ℂ)
-  have hx' : ‖x‖ < 1 := by
-    rw [Complex.norm_real, Real.norm_of_nonneg (by positivity)]; exact hx
-  have hy' : ‖y‖ < 1 := by
-    rw [Complex.norm_real, Real.norm_of_nonneg (by positivity)]; exact hy
-  have hw' : ‖starRingEnd ℂ w‖ < 1 := by rwa [Complex.norm_conj]
-  have hsum := (((hasSum_re_neg_log hx').add (hasSum_re_neg_log hy')).add
-    (hasSum_re_neg_log hw)).add (hasSum_re_neg_log hw')
-  have hval : -Real.log ‖1 - x‖ + -Real.log ‖1 - y‖ + -Real.log ‖1 - w‖ +
-      -Real.log ‖1 - starRingEnd ℂ w‖ = -Real.log (localDen α β t) := by
-    have e1 : ‖1 - x‖ = 1 - ‖α‖ ^ 2 * t := by
-      rw [← Complex.ofReal_one, ← Complex.ofReal_sub, Complex.norm_real,
-        Real.norm_of_nonneg (by linarith)]
-    have e2 : ‖1 - y‖ = 1 - ‖β‖ ^ 2 * t := by
-      rw [← Complex.ofReal_one, ← Complex.ofReal_sub, Complex.norm_real,
-        Real.norm_of_nonneg (by linarith)]
-    have e3 : ‖1 - starRingEnd ℂ w‖ = ‖1 - w‖ := by
-      rw [show (1 : ℂ) - starRingEnd ℂ w = starRingEnd ℂ (1 - w) by simp, Complex.norm_conj]
-    rw [e1, e2, e3, localDen, Real.log_mul (by positivity) (by positivity),
-      Real.log_mul (by linarith) (by linarith), Real.log_pow]
-    push_cast; ring
-  rw [hval] at hsum
-  have hterm : ∀ n : ℕ, ((x ^ n / n).re + (y ^ n / n).re + (w ^ n / n).re +
-      (starRingEnd ℂ w ^ n / n).re) = ‖α ^ n + β ^ n‖ ^ 2 * t ^ n / n := fun n ↦ by
-    rw [← Complex.add_re, ← Complex.add_re, ← Complex.add_re, ← add_div, ← add_div, ← add_div]
-    have : x ^ n + y ^ n + w ^ n + starRingEnd ℂ w ^ n =
-        ((‖α ^ n + β ^ n‖ ^ 2 * t ^ n : ℝ) : ℂ) := by
-      rw [Complex.ofReal_mul, ofReal_norm_sq]
-      simp only [x, y, w, map_add, map_pow, map_mul, Complex.conj_ofReal, Complex.conj_conj]
-      push_cast
-      rw [← Complex.mul_conj', ← Complex.mul_conj']
-      ring
-    rw [this, ← Complex.ofReal_natCast, ← Complex.ofReal_div, Complex.ofReal_re]
-  simp_rw [hterm] at hsum
-  have hle := le_hasSum hsum 1 fun n _ ↦ by positivity
-  simp only [pow_one, Nat.cast_one, div_one] at hle
+  -- `D⁻¹ = exp T` with `T ≥ |α + β|² t`, by main's `RankinLocal.exists_inv_four_factors_eq_exp`
+  obtain ⟨T, hT, hP⟩ := MetaMathlibExt.RankinLocal.exists_inv_four_factors_eq_exp ht hx hy
+  have hc : starRingEnd ℂ (1 - α * starRingEnd ℂ β * t) = 1 - β * starRingEnd ℂ α * t := by
+    simp only [map_sub, map_one, map_mul, Complex.conj_ofReal, Complex.conj_conj]
+    ring
+  have hDP : ((localDen α β t : ℝ) : ℂ) = (1 - α * starRingEnd ℂ α * t) *
+      (1 - α * starRingEnd ℂ β * t) * (1 - β * starRingEnd ℂ α * t) *
+      (1 - β * starRingEnd ℂ β * t) := by
+    rw [localDen]
+    push_cast
+    rw [← Complex.mul_conj', ← Complex.mul_conj', ← Complex.mul_conj', hc]
+    ring
+  rw [← hDP, ← Complex.ofReal_inv] at hP
+  have hexp : (localDen α β t)⁻¹ = Real.exp T := Complex.ofReal_injective hP
+  have hlog : Real.log (localDen α β t) = -T := by
+    rw [← Real.log_exp T, ← hexp, Real.log_inv, neg_neg]
   linarith
 
 end MetaMathlibExt.RankinLocalFactor
