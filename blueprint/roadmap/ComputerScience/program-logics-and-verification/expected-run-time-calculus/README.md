@@ -9,6 +9,8 @@ A weakest-precondition-style calculus for the expected run-time of probabilistic
 - [Continuity of the expected run-time transformer](continuity-of-the-expected-run-time-transformer.md)
 - [Characteristic functional of a loop](characteristic-functional-of-a-loop.md)
 - [Expected reward of reaching a target in a Markov decision process](expected-reward-of-reaching-a-target-in-a-markov-decision-process.md)
+- [Expected target reward when the first-hit weight sums have infimum one](expected-target-reward-eq-i-sup-of-i-inf.md)
+- [Expected target reward when the first-hit weight sums do not have infimum one](expected-target-reward-eq-top-of-i-inf-n.md)
 - [Operational Markov decision process of a probabilistic program](operational-markov-decision-process-of-a-probabilistic-program.md)
 - [Soundness of the expected run-time transformer](soundness-of-the-expected-run-time-transformer.md)
 - [Upper invariants bound expected run-times](upper-invariants-bound-expected-run-times.md)

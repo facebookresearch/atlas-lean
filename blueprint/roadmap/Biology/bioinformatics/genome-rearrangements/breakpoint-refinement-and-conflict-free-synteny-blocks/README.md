@@ -4,3 +4,4 @@ Precise localization of evolutionary rearrangement breakpoints between two genom
 
 - [Sign-constrained three-segment breakpoint segmentation](sign-constrained-three-segment-breakpoint-segmentation.md)
 - [Conflict-free k-blocks of synteny](conflict-free-k-blocks-of-synteny.md)
+- [PQ-tree search for gene clusters](pq-tree-search-for-gene-clusters/README.md)

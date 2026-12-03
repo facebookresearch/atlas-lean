@@ -12,4 +12,6 @@
 - [Loops satisfying the COUNTRY ROAD rules](solves.md)
 - [Feasible COUNTRY ROAD instances](country-road-feasible.md)
 - [COUNTRY ROAD as a decision problem](country-road-dec.md)
+- [COUNTRY ROAD belongs to NP](country-road-mem-np.md)
+- [SAT reduces to COUNTRY ROAD](sat-dec-poly-many-one-red-country-road.md)
 - [COUNTRY ROAD is NP-complete](country-road-np-complete.md)

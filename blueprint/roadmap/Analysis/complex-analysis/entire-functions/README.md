@@ -12,6 +12,7 @@ Growth and value distribution of entire and meromorphic functions: Wiman–Valir
 - [Minimum modulus of entire functions](minimum-modulus-of-entire-functions/README.md)
 - [Mittag-Leffler theorem](mittag-leffler-theorem/README.md)
 - [Nevanlinna theory](nevanlinna-theory/README.md)
+- [Phragmén–Lindelöf principle](phragm-n-lindel-f-principle/README.md)
 - [Rényi–Vincze characterization of the exponential](r-nyi-vincze-characterization-of-the-exponential/README.md)
 - [Spherical area and valence of meromorphic functions](spherical-area-and-valence-of-meromorphic-functi/README.md)
 - [Superlevel sets of entire functions](superlevel-sets-of-entire-functions/README.md)

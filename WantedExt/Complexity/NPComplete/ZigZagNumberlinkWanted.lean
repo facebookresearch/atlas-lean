@@ -17,6 +17,7 @@ B. D. Sullivan, "Zig-zag Numberlink is NP-complete", Journal of Information Proc
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
@@ -55,11 +56,9 @@ Encoding: the instance is decoded from a bitstring with the repository's
 canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
 bitstrings decoding to malformed instances, are no-instances.
 
-NP-completeness is stated in the same form as the proved results in
-`CSLibExt.Computability.Complexity.Karp`: membership in
-`MetaMathlibExt.ComplexityTheory.NP`, plus a polynomial-time many-one
-reduction from every language in `NP`
-(`Cslib.CookLevin.PolyManyOneRed`).
+The module states the two halves of NP-completeness described in `WantedExt/README.md`: membership
+in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed`
+from SAT (`Cslib.CookLevin.satDec`).
 -/
 
 /-- An instance: the board row by row; each square is `0` (no terminal) or `c ≥ 1` (a terminal
@@ -106,12 +105,18 @@ noncomputable def zigZagNumberlinkDec :
   | some i => decide (WellFormed i ∧ ZigZagNumberlinkFeasible i)
   | none => false
 
-/-- **ZIG-ZAG NUMBERLINK is NP-complete.** Source: Adcock, Demaine, Demaine, O'Brien, Reidl,
-Sánchez Villaamil, and Sullivan (2015), Theorem 1. -/
-public theorem_wanted zigZagNumberlink_npComplete :
-    zigZagNumberlinkDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L zigZagNumberlinkDec
+/-- **ZIG-ZAG NUMBERLINK belongs to NP.** A yes-instance has a polynomially bounded certificate
+checkable in polynomial time. -/
+public theorem_wanted zigZagNumberlink_mem_NP :
+    zigZagNumberlinkDec ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to ZIG-ZAG NUMBERLINK.** The reduction is polynomial-time and preserves the
+decision on every bit string.
+
+For the underlying NP-hardness result: Adcock, Demaine, Demaine, O'Brien, Reidl, Sánchez
+Villaamil, and Sullivan (2015), Theorem 1. -/
+public theorem_wanted satDec_polyManyOneRed_zigZagNumberlink :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec zigZagNumberlinkDec
 
 end MetaMathlibExt.Complexity.NPComplete.ZigZagNumberlink

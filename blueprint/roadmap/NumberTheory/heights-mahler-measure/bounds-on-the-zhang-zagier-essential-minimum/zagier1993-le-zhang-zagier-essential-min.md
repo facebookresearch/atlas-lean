@@ -4,4 +4,4 @@ $m_{ZZ} \ge \frac12 \log\frac{1 + \sqrt5}{2}$, where $m_{ZZ}$ is the essential m
 
 ## Sources
 
-- D. Zagier, Algebraic numbers close to both 0 and 1, Math. Comp. 61 (1993), 485–491.
+- D. Zagier, Algebraic numbers close to both 0 and 1, Math. Comp. 61 (1993), 485–491, Theorem 1 (p. 486).
