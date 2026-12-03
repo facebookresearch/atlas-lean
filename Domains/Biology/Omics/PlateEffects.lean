@@ -25,49 +25,61 @@ Marioni model the count `Y_j` of one gene in cell `j` of plate `k` of one group 
 
 with independent plate effects `δ_k > 0` of mean `1` and variance `v`, independent cell biases
 `θ_j > 0` of mean `1`, independent of the plate effects, and counts conditionally independent given
-all the effects; `c` is the expected count of the gene in the group. This file derives, at the
-level of first and second moments, what the shared plate effect does to the counts and what
-summing the counts of each plate does.
+all the effects; `c` is the expected count of the gene in the group. This file assumes less than
+that model: it keeps conditional means and a factorization of conditional second moments, and
+derives, at the level of first and second moments, what the shared plate effect does to the counts
+and what summing the counts of each plate does. It does not formalize the source's statement as a
+whole.
 
 ## Model
 
 `IsPlateEffectModel m μ plate δ θ Y c v` states the model for one gene and one group. The
 conditioning σ-algebra `m` carries the full effects (every `δ k` and every `θ j` is
 `m`-measurable): the conditional statements are given all the effects at once, not only the own
-plate's. From conditional independence it keeps only what the second moments use, conditional
-uncorrelatedness of distinct cells, `E (Y_j Y_j' | m) = E (Y_j | m) E (Y_j' | m)`. Independence of
-plate sums is a statement about laws, not moments: `iIndepFun_plateSum` derives it from the
-independence of the plate blocks of counts, which is taken as a hypothesis.
+plate's. The structure does not assume the source's conditional independence. It assumes, for
+distinct cells, the factorization `E (Y_j Y_j' | m) = E (Y_j | m) E (Y_j' | m)`. Conditional
+independence of square-integrable counts would give this factorization, but that implication is not
+proved here. Independence of plate sums is a statement about laws, not moments, and is not derived
+from the structure: the generic lemmas `iIndepFun_plateSum` and `indepFun_count_of_iIndepFun_block`
+take independence of the plate blocks of values as an extra hypothesis.
 
 ## Main results
 
 * Within-plate correlation: `covariance_count_samePlate` (`cov (Y_j, Y_j') = c² v` for distinct
   cells of one plate), `covariance_count_samePlate_pos_iff` (for `v > 0` it is positive exactly
   when `c ≠ 0`), `covariance_count_otherPlate` (cells of different plates are uncorrelated),
-  `not_indepFun_samePlate` (cells of one plate are not independent replicates).
-* Pseudo-replication: `sum_variance_lt_variance_sum_count` (in any design, the variance of a total
-  exceeds the sum of the cell variances as soon as two of its cells share a plate);
-  `isRandomIntercept`, `pseudoreplication` and `covariance_pseudobulk` (a balanced design with a
-  common cell variance is a random-intercept model of `Domains.Biology.Omics.Pseudobulk`, the
-  variance of the group mean exceeds the value for independent cells, and plate means are
-  uncorrelated replicates).
+  `not_indepFun_samePlate` (for `c ≠ 0` and `v ≠ 0`, two distinct cells of one plate are not
+  independent).
+* Pseudo-replication: `sum_variance_lt_variance_sum_count` (in any design, for `c ≠ 0`, `v > 0`
+  and a set of cells containing two distinct cells of one plate, the variance of their total exceeds
+  the sum of the cell variances); `isRandomIntercept`, `pseudoreplication` and
+  `covariance_pseudobulk` (a balanced design with a common cell variance is a random-intercept model
+  of `Domains.Biology.Omics.Pseudobulk`; with at least two cells per plate, `c ≠ 0` and `v > 0`,
+  the variance of the group's cell-level mean exceeds the value for independent cells; plate means
+  are uncorrelated).
 * Plate sums: `integral_plateSum` (`E Z_k = n_k c`), `covariance_plateSum_of_ne` (plate sums of
-  different plates are uncorrelated), `iIndepFun_plateSum` and
-  `indepFun_count_of_iIndepFun_block` (independent plate blocks give independent plate sums and
-  independent cells of different plates), `integral_plateSum_div` (normalized by its library
-  size, a plate sum has expectation `c`).
+  different plates are uncorrelated), `integral_plateSum_div` (divided by the sum `∑ θ_j` of the
+  latent cell biases of the plate, which is positive almost surely, a plate sum has expectation
+  `c`; this divisor is a latent quantity of the model, not an observed library size).
+* Under separately assumed block independence: `iIndepFun_plateSum` and
+  `indepFun_count_of_iIndepFun_block` (generic lemmas: if the plate blocks of values are
+  independent, so are the plate sums and two values on different plates). Block independence is a
+  hypothesis of these lemmas, not a consequence of `IsPlateEffectModel`.
 * Fold changes: `log_ratio_integral_plateSum` and `log_ratio_integral_plateSum_div` (the
-  log-ratio between two groups of the normalized expected plate sums equals that of the expected
-  cell counts). These are logarithms of ratios of means, not expectations of logarithms.
+  log-ratio between two groups of the expected plate sums, normalized by cell numbers or divided by
+  the latent bias sums, equals that of the expected cell counts). These are logarithms of ratios of
+  means, not expectations of logarithms.
 * Conditional versus unconditional variability: `condVar_sum_count` (conditional variances of
   cells add), `condVar_sum_count_of_negBinomial` and `condCV2_sum_count_of_negBinomial` (for
   negative binomial cells of mean `a = c δ_k` and dispersion `φ`, the plate sum has conditional
   variance `n a + n φ a²` and conditional squared coefficient of variation `1 / (n a) + φ / n`),
-  `tendsto_condCV2` (which tends to `0`), against `variance_sum_count` and
+  `tendsto_condCV2` (the closed-form expression tends to `0` as `n → ∞`, a limit of the formula,
+  not of a sequence of models), against `variance_sum_count` and
   `mul_sq_integral_le_variance_plateSum` (the unconditional variance of a plate sum is
   `E Var (Z | m) + c² (v n² + (1 + v) ∑ Var θ_j)`, at least `v (E Z)²` for every `n`).
-* `exists_cellScale_iff`: one scaling factor per cell maps the conditional means of two genes
-  to their plate-free values exactly when the two genes have the same plate effect.
+* `exists_cellScale_iff`: for fixed reals with `d₁ ≠ 0`, `t ≠ 0`, `μ₁ ≠ 0` and `μ₂ ≠ 0`, a single
+  factor `s` with `s (d₁ t μ₁) = t μ₁` and `s (d₂ t μ₂) = t μ₂` exists exactly when `d₁ = d₂`, an
+  algebraic statement about these values.
 
 ## Source
 
@@ -84,16 +96,20 @@ qualitatively.
 
 * Only first and second moments of the counts are used; no conditional law is assumed, and the
   negative binomial clause uses only its mean–variance relation.
-* Positivity of the effects is used where the source needs it: for the library-size
-  normalization and for the conditional coefficient of variation. A positive within-plate
-  covariance needs `c ≠ 0` besides `v > 0`.
+* Positivity of the effects is used where the results need it: for the division by the latent
+  bias sum and for the conditional coefficient of variation. A positive within-plate covariance
+  needs `c ≠ 0` besides `v > 0`.
+* Conditional independence and independence across plates are not derived: the structure assumes a
+  factorization of conditional moments, and block independence is a hypothesis of the generic
+  lemmas that use it.
 * Reuse: `Domains.Biology.Omics.Pseudobulk` (`IsRandomIntercept`, `variance_cellMean`,
   `naiveVar_lt_trueVar`, `covariance_pseudobulk`), and from Mathlib the conditional expectation
   and conditional variance API (`integral_condVar_add_variance_condExp`,
   `condExp_mul_of_stronglyMeasurable_right`, `condExp_finsetSum`), `covariance_fun_sum_fun_sum'`
   and independence of products and sums of independent families.
-* Not covered: the simulations and error rates of the paper, and the variant of the expansion with
-  one bias shared by two cells.
+* Not covered: joint conditional independence and a conditional law of the counts, independence
+  across plates as a consequence of the model, the simulations and error rates of the paper, and the
+  variant of the expansion with one bias shared by two cells.
 -/
 
 @[expose] public section
@@ -118,12 +134,13 @@ say:
 * the effects `δ k` (`k : κ`) and `θ j` (`j : ι`) are mutually independent, positive almost
   surely and square integrable, with `E δ k = 1`, `Var δ k = v` and `E θ j = 1`;
 * every count is square integrable, with `E (Y j | m) = δ (plate j) θ j c`;
-* given the full effects, distinct cells are conditionally uncorrelated,
-  `E (Y j Y j' | m) = E (Y j | m) E (Y j' | m)` for `j ≠ j'`. This is the consequence of
-  conditional independence given the full effects that the second moments use, and is implied by it
-  for square-integrable counts.
+* for distinct cells `j ≠ j'`, the conditional moments factor,
+  `E (Y j Y j' | m) = E (Y j | m) E (Y j' | m)`. The source assumes conditional independence of the
+  counts given the effects. For square-integrable counts that assumption would give this
+  factorization, but the implication is not proved here, and only the factorization is assumed.
 
-Nothing is assumed about the conditional law beyond these moments. -/
+Nothing is assumed about the conditional law beyond these moments, and no independence across
+plates of the counts is assumed or derived. -/
 structure IsPlateEffectModel {Ω ι κ : Type*} (m : MeasurableSpace Ω) {mΩ : MeasurableSpace Ω}
     (μ : Measure Ω) (plate : ι → κ)
     (δ : κ → Ω → ℝ) (θ : ι → Ω → ℝ) (Y : ι → Ω → ℝ) (c v : ℝ) : Prop where
@@ -158,16 +175,14 @@ theorem mem_plateCells {plate : ι → κ} {k : κ} {j : ι} : j ∈ plateCells 
   simp [plateCells]
 
 /-- The plate sum `Z_k = ∑_{plate j = k} X_j` of a family of cell values `X`; for the counts it is
-the plate's count sum, for the cell biases its library-size factor. -/
+the plate's count sum, for the latent cell biases the plate's latent bias sum. -/
 def plateSum (plate : ι → κ) (X : ι → Ω → ℝ) (k : κ) : Ω → ℝ :=
   fun ω ↦ ∑ j ∈ plateCells plate k, X j ω
 
-/-- **Independent plate blocks give independent plate sums.** If the blocks of cell values of the
-different plates are independent, so are the plate sums. In the plate-effect model this block
-independence is the content of "plate effects and cell biases are drawn independently for each
-plate, and counts on a plate depend only on its own effects"; the moment hypotheses of
-`IsPlateEffectModel` alone give only uncorrelated plate sums
-(`IsPlateEffectModel.covariance_plateSum_of_ne`). -/
+/-- **Independent plate blocks give independent plate sums.** Generic: if the blocks of cell
+values of the different plates are independent, so are the plate sums. Block independence is a
+hypothesis of this lemma, not a consequence of `IsPlateEffectModel`, whose moment hypotheses give
+only uncorrelated plate sums (`IsPlateEffectModel.covariance_plateSum_of_ne`). -/
 theorem iIndepFun_plateSum {plate : ι → κ} {X : ι → Ω → ℝ}
     (hblock : iIndepFun (fun k ω (j : plateCells plate k) ↦ X j ω) μ) :
     iIndepFun (plateSum plate X) μ := by
@@ -178,7 +193,8 @@ theorem iIndepFun_plateSum {plate : ι → κ} {X : ι → Ω → ℝ}
   simp only [plateSum, Function.comp_apply]
   exact (Finset.sum_coe_sort (plateCells plate k) fun j ↦ X j ω).symm
 
-/-- **Cells of different plates are independent** when the plate blocks are. -/
+/-- **Values on different plates are independent** under the separate hypothesis that the plate
+blocks of values are independent. -/
 theorem indepFun_count_of_iIndepFun_block {plate : ι → κ} {X : ι → Ω → ℝ}
     (hblock : iIndepFun (fun k ω (j : plateCells plate k) ↦ X j ω) μ) {j j' : ι}
     (hp : plate j ≠ plate j') : IndepFun (X j) (X j') μ := by
@@ -253,8 +269,8 @@ private theorem integral_count_mul (h : IsPlateEffectModel m μ plate δ θ Y c 
 /-! ### Within-plate correlation -/
 
 /-- **Within-plate covariance.** Two distinct cells on the same plate have covariance `c² v`: the
-conditional covariance given the full effects vanishes, and the covariance of the conditional
-means is `c² (E δ² E θ_j E θ_j' - 1) = c² v`. -/
+conditional covariance given the full effects vanishes by the assumed factorization of conditional
+moments, and the covariance of the conditional means is `c² (E δ² E θ_j E θ_j' - 1) = c² v`. -/
 theorem covariance_count_samePlate (h : IsPlateEffectModel m μ plate δ θ Y c v) {j j' : ι}
     (hj : j ≠ j') (hp : plate j = plate j') : cov[Y j, Y j'; μ] = c ^ 2 * v := by
   rw [covariance_eq_sub (h.memLp_count j) (h.memLp_count j'), h.integral_count,
@@ -279,8 +295,8 @@ theorem covariance_count_samePlate (h : IsPlateEffectModel m μ plate δ θ Y c 
     h.integral_cellBias, h.integral_cellBias]
   ring
 
-/-- **Different plates are uncorrelated.** Cells on different plates have covariance `0`: plate
-effects and cell biases are drawn independently for different plates. -/
+/-- **Different plates are uncorrelated.** Cells on different plates have covariance `0`, by the
+mutual independence of the effects and the assumed factorization of conditional moments. -/
 theorem covariance_count_otherPlate (h : IsPlateEffectModel m μ plate δ θ Y c v) {j j' : ι}
     (hp : plate j ≠ plate j') : cov[Y j, Y j'; μ] = 0 := by
   have hj : j ≠ j' := fun e ↦ hp (congrArg plate e)
@@ -299,7 +315,7 @@ theorem covariance_count_otherPlate (h : IsPlateEffectModel m μ plate δ θ Y c
 
 /-- **Treating cells as independent replicates understates the variance.** For any finite set of
 cells, in any design, the variance of their total count is the sum of the cell variances (the value
-under independence) plus `c² v` for every ordered pair of distinct cells of the set on the same
+for uncorrelated cells) plus `c² v` for every ordered pair of distinct cells of the set on the same
 plate. With `c ≠ 0`, `v > 0` and two distinct cells of the set on one plate, it is therefore
 strictly larger than the sum of the cell variances. -/
 theorem sum_variance_lt_variance_sum_count (h : IsPlateEffectModel m μ plate δ θ Y c v)
@@ -473,9 +489,9 @@ end CellSums
 
 section CondVar
 
-/-- **Conditional variances add.** Given the full effects, distinct cells are conditionally
-uncorrelated, so the conditional variance of a sum of cells is the sum of their conditional
-variances. -/
+/-- **Conditional variances add.** By the assumed factorization of conditional moments, distinct
+cells are conditionally uncorrelated given the full effects, so the conditional variance of a sum
+of cells is the sum of their conditional variances. -/
 theorem condVar_sum_count (h : IsPlateEffectModel m μ plate δ θ Y c v) (s : Finset ι) :
     Var[fun ω ↦ ∑ j ∈ s, Y j ω; μ | m] =ᵐ[μ] fun ω ↦ ∑ j ∈ s, Var[Y j; μ | m] ω := by
   classical
@@ -539,10 +555,10 @@ theorem condVar_sum_count_of_negBinomial (h : IsPlateEffectModel m μ plate δ �
 
 /-- **Conditional coefficient of variation of a plate sum.** If, given the full effects, the `n ≥ 1`
 cells of plate `k` have biases `θ_j = 1` and the negative binomial mean–variance relation with mean
-`a = c δ_k` and dispersion `φ`, then, where `a ≠ 0`, the sum of the cells has conditional variance
-`n a + n φ a²` and conditional squared coefficient of variation `1 / (n a) + φ / n`. This is a
-statement about the conditional law: the unconditional squared coefficient of variation is at
-least `v` (`mul_sq_le_variance_sum_count`). -/
+`a = c δ_k` and dispersion `φ`, with `c ≠ 0`, then almost surely the sum of the cells has
+conditional variance `n a + n φ a²`, conditional mean `n a` and conditional squared coefficient of
+variation `1 / (n a) + φ / n`. This concerns conditional moments; the unconditional squared
+coefficient of variation is at least `v` (`mul_sq_integral_le_variance_plateSum`). -/
 theorem condCV2_sum_count_of_negBinomial (h : IsPlateEffectModel m μ plate δ θ Y c v)
     {s : Finset ι} {k : κ} (hs : ∀ j ∈ s, plate j = k) (hne : s.Nonempty) (hc : c ≠ 0) {φ : ℝ}
     (hθ : ∀ j ∈ s, ∀ᵐ ω ∂μ, θ j ω = 1)
@@ -602,9 +618,10 @@ theorem mul_sq_integral_le_variance_plateSum (h : IsPlateEffectModel m μ plate 
   linarith [show v * ((plateCells plate k).card * c) ^ 2
     = c ^ 2 * v * (plateCells plate k).card ^ 2 by ring]
 
-/-- **Normalizing a plate sum by its library size.** With the convention `x / 0 = 0`, for a
-nonempty plate whose ratio of count sum to library size `∑_{plate j = k} θ_j` is integrable,
-`E (Z_k / ∑ θ_j) = c`. The library size is positive almost surely, as every cell bias is. -/
+/-- **Dividing a plate sum by its latent bias sum.** With the convention `x / 0 = 0`, for a
+nonempty plate whose ratio of count sum to the sum `∑_{plate j = k} θ_j` of the latent cell biases
+is integrable, `E (Z_k / ∑ θ_j) = c`. The divisor is positive almost surely, as every cell bias is;
+it is the latent bias sum of the model, not an observed library-size estimate. -/
 theorem integral_plateSum_div (h : IsPlateEffectModel m μ plate δ θ Y c v) {k : κ}
     (hne : (plateCells plate k).Nonempty)
     (hint : Integrable (fun ω ↦ plateSum plate Y k ω / plateSum plate θ k ω) μ) :
@@ -663,9 +680,10 @@ theorem log_ratio_integral_plateSum (h : IsPlateEffectModel m μ plate δ θ Y c
   rw [h.integral_plateSum, h'.integral_plateSum, h.integral_count, h'.integral_count,
     mul_div_cancel_left₀ _ hn, mul_div_cancel_left₀ _ hn']
 
-/-- **Library-size normalization does not change the fold change either.** For two groups, the
-log-ratio of the expected library-size-normalized plate sums equals the log-ratio of the expected
-cell counts, provided the ratios are integrable and the plates nonempty. -/
+/-- **Dividing by the latent bias sum does not change the fold change either.** For two groups,
+the log-ratio of the expected plate sums divided by their latent bias sums equals the log-ratio of
+the expected cell counts, provided the ratios are integrable and the plates nonempty. This is a
+ratio of means, not a statement about expectations of logarithms. -/
 theorem log_ratio_integral_plateSum_div (h : IsPlateEffectModel m μ plate δ θ Y c v)
     (h' : IsPlateEffectModel m' μ' plate' δ' θ' Y' c' v') {k : κ} {k' : κ'}
     (hk : (plateCells plate k).Nonempty) (hk' : (plateCells plate' k').Nonempty)
@@ -749,10 +767,11 @@ end RandomIntercept
 
 end IsPlateEffectModel
 
-/-- **No single factor per cell removes the plate effect.** Normalization multiplies all genes of
-a cell by one factor `s`. For two genes with nonzero means `μ₁`, `μ₂` whose plate effects `d₁`, `d₂`
-on the cell's plate (with `d₁ ≠ 0`) and cell bias `t ≠ 0` give conditional means `d_i t μ_i`, one
-factor maps both to their plate-free values `t μ_i` exactly when the two plate effects agree. -/
+/-- **One factor for two values.** For fixed reals with `d₁ ≠ 0`, `t ≠ 0`, `μ₁ ≠ 0` and `μ₂ ≠ 0`,
+there is a single `s` with `s (d₁ t μ₁) = t μ₁` and `s (d₂ t μ₂) = t μ₂` if and only if `d₁ = d₂`.
+Read with `d_i` the plate effects of two genes on the plate of a cell of bias `t` and `μ_i` their
+means, one scaling factor maps both conditional means `d_i t μ_i` to `t μ_i` only when the two
+plate effects agree. It is an algebraic statement about these values. -/
 theorem exists_cellScale_iff {d₁ d₂ t μ₁ μ₂ : ℝ} (hd₁ : d₁ ≠ 0) (ht : t ≠ 0) (hμ₁ : μ₁ ≠ 0)
     (hμ₂ : μ₂ ≠ 0) :
     (∃ s : ℝ, s * (d₁ * t * μ₁) = t * μ₁ ∧ s * (d₂ * t * μ₂) = t * μ₂) ↔ d₁ = d₂ := by
@@ -773,9 +792,10 @@ theorem exists_cellScale_iff {d₁ d₂ t μ₁ μ₂ : ℝ} (hd₁ : d₁ ≠ 0
   · rintro rfl
     exact ⟨d₁⁻¹, by field_simp, by field_simp⟩
 
-/-- The conditional squared coefficient of variation `1 / (n a) + φ / n` of a sum of `n`
-negative binomial cells of mean `a` tends to `0` as `n → ∞` (for every real `a`; with the
-convention `x / 0 = 0` the first term vanishes when `a = 0`). -/
+/-- The expression `1 / (n a) + φ / n`, the conditional squared coefficient of variation of
+`condCV2_sum_count_of_negBinomial`, tends to `0` as `n → ∞` (for every real `a`; with the
+convention `x / 0 = 0` the first term vanishes when `a = 0`). This is a limit of the closed-form
+expression, not a statement about a sequence of models whose plates grow. -/
 theorem tendsto_condCV2 (a φ : ℝ) :
     Tendsto (fun n : ℕ ↦ 1 / (n * a) + φ / n) atTop (𝓝 0) := by
   have h1 : Tendsto (fun n : ℕ ↦ (n : ℝ)⁻¹) atTop (𝓝 0) := tendsto_inv_atTop_nhds_zero_nat
