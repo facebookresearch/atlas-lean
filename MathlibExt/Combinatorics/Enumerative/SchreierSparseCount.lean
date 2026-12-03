@@ -1327,7 +1327,8 @@ private theorem partitionGaps_pos {i l : ℕ} {P : Nat.Partition i}
   have := partitionPart_le_of_mem_sort hP hx
   omega
 
--- Removing the shift from each sorted part leaves the gaps of a set ending at n.
+-- For a partition of `i < n` whose parts are at least `l + 1`, subtracting `l` from each sorted
+-- part gives the gaps of a set ending at `n`.
 private def partitionPoints (n l : ℕ) {i : ℕ} (P : Nat.Partition i) : List ℕ :=
   let ds := P.parts.sort.map (· - l)
   points (n - ds.sum) ds
