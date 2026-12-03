@@ -9,9 +9,9 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import Domains.Biology.Biophysics.Pharmacodynamics
-import Mathlib.Algebra.Order.Floor.Semiring
 import Mathlib.Analysis.SpecialFunctions.Pow.Continuity
 import Mathlib.Topology.Order.IntermediateValue
+import MathlibExt.Probability.Distributions.ExponentialMemoryless
 
 /-!
 # The Loewe additivity consistency condition
@@ -25,8 +25,9 @@ Loewe null response surfaces `f₂→₁` and `f₁→₂`, and the Loewe additi
 For continuous, strictly monotone curves with the same response at zero dose and the same limit
 at infinite dose, the LACC holds if and only if a dose and its equivalent are proportional,
 `x₁^equiv(x₂) = c * x₂`: the curves are horizontal shifts of each other on the log-dose axis.
-Then the general isobole equation defines the same surface and its isoboles are parallel line
-segments. For Hill curves this means equal baseline, maximal effect and slope.
+Then, away from the zero dose pair, the general isobole equation defines the same surface, and
+its isoboles are parallel line segments. For Hill curves this means equal baseline, maximal
+effect and slope.
 
 The proof applies `f₁⁻¹` to the consistency condition: it makes `g = f₁⁻¹ ∘ f₂` additive on
 `[0, ∞)`, and a nonnegative additive function there is linear.
@@ -34,8 +35,11 @@ The proof applies `f₁⁻¹` to the consistency condition: it makes `g = f₁�
 ## References
 
 * S. Lederer, T. M. H. Dijkstra and T. Heskes, "Additive dose response models: explicit
-  formulation and the Loewe additivity consistency condition", Front. Pharmacol. 9 (2018), 31,
-  Sections 2.1.1 and 2.2, Eqs. (1)–(11), Theorem 1 and Corollary 1.
+  formulation and the Loewe additivity consistency condition", Front. Pharmacol. 9 (2018), 31:
+  Section 2.1.1, Eq. (1) (the curves and Hill curves); Section 2.1.2, Eq. (2) (Loewe's straight
+  isoboles); Section 2.1.3, Eq. (3) (the general isobole equation); Section 2.2, Eqs. (4)–(11),
+  Theorem 1 and Corollary 1; and Supplementary Material 1–3 (the source's proofs of Theorem 1 and
+  Corollary 1, and its Corollary 2 on Hill curves).
 -/
 
 @[expose] public section
@@ -179,10 +183,8 @@ private theorem equivDose_equivDose {f g : ℝ → ℝ} (himg : f '' Ici 0 = g '
 
 /-! ### Additive functions on the half-line -/
 
--- A nonnegative additive function on `[0, ∞)` is linear. This is the floor argument of
--- `ProbabilityTheory.eq_mul_of_monotoneOn_of_add` (private in
--- `MathlibExt.Probability.Distributions.ExponentialMemoryless`), where monotonicity follows here
--- from nonnegativity.
+-- A nonnegative additive function on `[0, ∞)` is linear: it vanishes at `0` and is monotone
+-- there, so `ProbabilityTheory.eq_mul_of_monotoneOn_of_add` applies.
 private theorem eq_mul_of_add {g : ℝ → ℝ} (hg : ∀ x, 0 ≤ x → 0 ≤ g x)
     (hadd : ∀ x y, 0 ≤ x → 0 ≤ y → g (x + y) = g x + g y) {x : ℝ} (hx : 0 ≤ x) :
     g x = g 1 * x := by
@@ -195,34 +197,7 @@ private theorem eq_mul_of_add {g : ℝ → ℝ} (hg : ∀ x, 0 ≤ x → 0 ≤ g
     have := hadd a (b - a) (mem_Ici.1 ha) (by linarith)
     rw [add_sub_cancel] at this
     linarith [hg (b - a) (by linarith)]
-  have hnat (y : ℝ) (hy : 0 ≤ y) (n : ℕ) : g (n * y) = n * g y := by
-    induction n with
-    | zero => simpa using h0
-    | succ n ih =>
-      rw [Nat.cast_succ, add_mul, one_mul, hadd _ _ (by positivity) hy, ih]
-      ring
-  have hr : 0 ≤ g 1 := hg 1 zero_le_one
-  have hbound (n : ℕ) : |(n : ℝ) * (g x - g 1 * x)| ≤ g 1 := by
-    let m : ℕ := ⌊(n : ℝ) * x⌋₊
-    have hlo : (m : ℝ) ≤ (n : ℝ) * x := Nat.floor_le (by positivity)
-    have hhi : (n : ℝ) * x ≤ (m : ℝ) + 1 := (Nat.lt_floor_add_one _).le
-    have hflo := hmono (show (m : ℝ) ∈ Ici 0 from Nat.cast_nonneg m)
-      (show (n : ℝ) * x ∈ Ici 0 from mul_nonneg (Nat.cast_nonneg n) hx) hlo
-    have hfhi := hmono (show (n : ℝ) * x ∈ Ici 0 from mul_nonneg (Nat.cast_nonneg n) hx)
-      (show (m : ℝ) + 1 ∈ Ici 0 from add_nonneg (Nat.cast_nonneg m) zero_le_one) hhi
-    have hcast (j : ℕ) : g j = j * g 1 := by simpa using hnat 1 zero_le_one j
-    rw [hcast, hnat x hx] at hflo
-    rw [hnat x hx, hadd _ _ (Nat.cast_nonneg _) zero_le_one, hcast] at hfhi
-    rw [abs_le]
-    constructor
-    · nlinarith only [hflo, mul_le_mul_of_nonneg_right hhi hr]
-    · nlinarith only [hfhi, mul_le_mul_of_nonneg_right hlo hr]
-  by_contra h
-  have hd : 0 < |g x - g 1 * x| := abs_pos.mpr (sub_ne_zero.mpr h)
-  obtain ⟨n, hn⟩ := exists_nat_gt (g 1 / |g x - g 1 * x|)
-  have hb := hbound n
-  rw [abs_mul, abs_of_nonneg (Nat.cast_nonneg n)] at hb
-  exact (not_lt_of_ge hb) ((div_lt_iff₀ hd).mp hn)
+  exact ProbabilityTheory.eq_mul_of_monotoneOn_of_add g h0 hmono hadd hx
 
 /-! ### The consistency condition and proportional equivalent doses -/
 
@@ -423,7 +398,7 @@ end General
 section Hill
 
 -- The source's four-parameter Hill curve is the library's baseline-plus-increment response.
-theorem hill_eq_response {y₀ yInf e s x : ℝ} (he : 0 < e) (hx : 0 ≤ x) :
+private theorem hill_eq_response {y₀ yInf e s x : ℝ} (he : 0 < e) (hx : 0 ≤ x) :
     yInf + (y₀ - yInf) / (1 + (x / e) ^ s) = response y₀ (yInf - y₀) e s x := by
   have hes : 0 < e ^ s := Real.rpow_pos_of_pos he s
   have hxs : 0 ≤ x ^ s := Real.rpow_nonneg hx s
@@ -544,14 +519,15 @@ private theorem hill_shift_spec {f₁ f₂ : ℝ → ℝ} {y₀₁ yInf₁ e₁ 
       ((Real.rpow_le_rpow_left_iff one_lt_two).1 h.le)
   exact ⟨hZero, hInf, hs, hcval⟩
 
--- Hill curves with equal baseline, maximal effect and slope are dose rescalings of each other.
+-- Hill curves with equal baseline, maximal effect and slope are dose rescalings of each other:
+-- `response_scale` with the factor `e₁ / e₂`.
 private theorem hill_rescale {f₁ f₂ : ℝ → ℝ} {y₀ yInf e₁ e₂ s : ℝ} (he₁ : 0 < e₁) (he₂ : 0 < e₂)
-    (hf₁ : ∀ x, 0 ≤ x → f₁ x = yInf + (y₀ - yInf) / (1 + (x / e₁) ^ s))
+    (hs : 0 < s) (hf₁ : ∀ x, 0 ≤ x → f₁ x = yInf + (y₀ - yInf) / (1 + (x / e₁) ^ s))
     (hf₂ : ∀ x, 0 ≤ x → f₂ x = yInf + (y₀ - yInf) / (1 + (x / e₂) ^ s)) {x : ℝ} (hx : 0 ≤ x) :
     f₁ (e₁ / e₂ * x) = f₂ x := by
-  rw [hf₁ _ (by positivity), hf₂ x hx]
-  congr 3
-  field_simp
+  have hc : 0 < e₁ / e₂ := div_pos he₁ he₂
+  rw [hf₁ _ (mul_nonneg hc.le hx), hill_eq_response he₁ (mul_nonneg hc.le hx), hf₂ x hx,
+    hill_eq_response he₂ hx, ← response_scale he₂ hs hx hc, div_mul_cancel₀ e₁ he₂.ne']
 
 -- The two-curve Hill part of the theorem.
 private theorem hill_part {f₁ f₂ : ℝ → ℝ} {y₀₁ yInf₁ e₁ s₁ y₀₂ yInf₂ e₂ s₂ : ℝ}
@@ -574,7 +550,7 @@ private theorem hill_part {f₁ f₂ : ℝ → ℝ} {y₀₁ yInf₁ e₁ s₁ y
     · rintro ⟨rfl, rfl, rfl⟩
       refine ⟨e₁ / e₂, by positivity, fun u => ?_⟩
       rw [Real.exp_add, Real.exp_log (by positivity)]
-      exact (hill_rescale he₁ he₂ hf₁ hf₂ (Real.exp_pos u).le).symm
+      exact (hill_rescale he₁ he₂ hs₁ hf₁ hf₂ (Real.exp_pos u).le).symm
   refine ⟨hshift_iff, fun c hc hshift =>
     (hill_shift_spec he₁ hs₁ hy₁ he₂ hs₂ hy₂ hf₁ hf₂ hc hshift).2.2.2, fun h0 hInf => ?_⟩
   obtain ⟨hc₁, hm₁, h0₁, hL₁, -⟩ := hill_props he₁ hs₁ hy₁ hf₁
@@ -584,7 +560,7 @@ private theorem hill_part {f₁ f₂ : ℝ → ℝ} {y₀₁ yInf₁ e₁ s₁ y
   refine ⟨hS.trans (hshift_iff.trans ⟨fun h => h.2.2, fun h => ⟨h0, hInf, h⟩⟩),
     fun hs x hx => ?_⟩
   subst h0 hInf hs
-  exact ((hE x hx).2.2 _ (by positivity) (hill_rescale he₁ he₂ hf₁ hf₂ hx)).symm
+  exact ((hE x hx).2.2 _ (by positivity) (hill_rescale he₁ he₂ hs₁ hf₁ hf₂ hx)).symm
 
 end Hill
 
@@ -627,13 +603,15 @@ For Hill curves, functions with `f x = y∞ + (y₀ - y∞) / (1 + (x / e) ^ s)`
   condition if and only if their slopes are equal, and then `equivDose f₁ f₂ x₂ = e₁ / e₂ * x₂`
   for all `x₂ ≥ 0`.
 
-The source assumes the curves twice continuously differentiable; the theorem assumes only that
-they are continuous.
+The source assumes the curves twice continuously differentiable, and its proof of Theorem 1
+(Supplementary Material 1) uses second derivatives; the theorem assumes only that they are
+continuous.
 
 Source: S. Lederer, T. M. H. Dijkstra and T. Heskes, "Additive dose response models: explicit
-formulation and the Loewe additivity consistency condition", Front. Pharmacol. 9 (2018), 31,
-Section 2.1.1 and Eq. (1) (the curves and Hill curves), Section 2.2, Eqs. (4)–(11), Theorem 1 and
-Corollary 1. -/
+formulation and the Loewe additivity consistency condition", Front. Pharmacol. 9 (2018), 31:
+Section 2.1.1 and Eq. (1) (the curves and Hill curves); Section 2.1.3, Eq. (3) (the general
+isobole equation); Section 2.2, Eqs. (4)–(11), Theorem 1 and Corollary 1; and Supplementary
+Material 3, Corollary 2 (the Hill-curve case, with `c = e₁ / e₂`). -/
 theorem loewe_additivity_consistency_condition :
     (∀ (f₁ f₂ : ℝ → ℝ) (L : ℝ),
       ContinuousOn f₁ (Ici 0) → ContinuousOn f₂ (Ici 0) →
