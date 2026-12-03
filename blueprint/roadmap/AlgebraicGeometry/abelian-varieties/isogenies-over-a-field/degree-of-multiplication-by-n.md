@@ -30,7 +30,7 @@ $\deg(n_A) = n^{2g}$.
   for $n_A^* L \cong L^{\otimes n^2}$ for a symmetric $L$ (its item 4)
 - [Intersection numbers and Riemann–Roch for nef line bundles](../../birational-geometry/intersection-numbers-of-nef-line-bundles.md),
   for the projection formula (its item 5)
-- [Positivity of the self-intersection of a very ample divisor](self-intersection-of-a-very-ample-divisor.md),
+- [Positivity of the self-intersection of a very ample divisor on an abelian variety](self-intersection-of-a-very-ample-divisor.md),
   for $(D^g) > 0$
 
 ## Sources
