@@ -78,41 +78,32 @@ theorem tendsto_cuspConstTerm [NeZero N] (f : ModularForm (Gamma1 N) k) (σ : SL
   rw [valueAtInfty, h.limUnder_eq]
   exact h
 
--- The value at `i∞` of a function with a limit there.
-theorem valueAtInfty_eq_of_tendsto {F : ℍ → ℂ} {L : ℂ} (h : Tendsto F atImInfty (𝓝 L)) :
-    valueAtInfty F = L :=
-  h.limUnder_eq
-
 -- The constant term is additive in `f`.
 theorem cuspConstTerm_add [NeZero N] (f g : ModularForm (Gamma1 N) k) (σ : SL(2, ℤ)) :
     cuspConstTerm (f + g) σ = cuspConstTerm f σ + cuspConstTerm g σ := by
-  refine valueAtInfty_eq_of_tendsto ?_
+  refine Tendsto.limUnder_eq ?_
   rw [FunLike.coe_add, SlashAction.add_slash]
   exact (tendsto_cuspConstTerm f σ).add (tendsto_cuspConstTerm g σ)
 
 -- The constant term is `ℂ`-homogeneous in `f`.
 theorem cuspConstTerm_smul [NeZero N] (c : ℂ) (f : ModularForm (Gamma1 N) k) (σ : SL(2, ℤ)) :
     cuspConstTerm (c • f) σ = c * cuspConstTerm f σ := by
-  refine valueAtInfty_eq_of_tendsto ?_
+  refine Tendsto.limUnder_eq ?_
   rw [FunLike.coe_smul, SL_smul_slash]
   exact (tendsto_cuspConstTerm f σ).const_mul c
-
--- `f ∣[k] γ = f` for `γ ∈ Γ₁(N)`.
-theorem slash_eq_self_of_mem_Gamma1 (f : ModularForm (Gamma1 N) k) {γ : SL(2, ℤ)}
-    (hγ : γ ∈ Gamma1 N) : ⇑f ∣[k] γ = ⇑f := by
-  funext τ
-  rw [SL_slash_apply, SlashInvariantForm.slash_action_eqn_SL'' f hγ τ, mul_comm, ← mul_assoc,
-    ← zpow_add₀ (denom_ne_zero _ τ), neg_add_cancel, zpow_zero, one_mul]
 
 -- The constant term at `γ σ ∞`, `γ ∈ Γ₁(N)`, is the one at `σ ∞`.
 theorem cuspConstTerm_mul_left (f : ModularForm (Gamma1 N) k) {γ : SL(2, ℤ)}
     (hγ : γ ∈ Gamma1 N) (σ : SL(2, ℤ)) : cuspConstTerm f (γ * σ) = cuspConstTerm f σ := by
-  rw [cuspConstTerm, cuspConstTerm, SlashAction.slash_mul, slash_eq_self_of_mem_Gamma1 f hγ]
+  rw [cuspConstTerm, cuspConstTerm, SlashAction.slash_mul, SL_slash (⇑f) γ,
+    SlashInvariantForm.slash_action_eqn (Γ := Gamma1 N) f
+      (Matrix.SpecialLinearGroup.toGL ((Matrix.SpecialLinearGroup.map (Int.castRingHom ℝ)) γ))
+      ⟨γ, hγ, rfl⟩]
 
 -- The constant term at `σ Tᵐ ∞` is the one at `σ ∞`: `Tᵐ` translates by `m`.
 theorem cuspConstTerm_mul_T_zpow [NeZero N] (f : ModularForm (Gamma1 N) k) (σ : SL(2, ℤ))
     (m : ℤ) : cuspConstTerm f (σ * ModularGroup.T ^ m) = cuspConstTerm f σ := by
-  refine valueAtInfty_eq_of_tendsto ?_
+  refine Tendsto.limUnder_eq ?_
   have e : ∀ i j, (Matrix.SpecialLinearGroup.mapGL ℝ (ModularGroup.T ^ m) :
       Matrix (Fin 2) (Fin 2) ℝ) i j = (((ModularGroup.T ^ m : SL(2, ℤ)) i j : ℤ) : ℝ) := by
     intro i j
@@ -143,7 +134,7 @@ theorem cuspConstTerm_mul_of_hasNebentypus [NeZero N] {ε : DirichletCharacter �
     have hD : ((γ 1 0 : ℤ) : ℂ) * (τ : ℂ) + ((γ 1 1 : ℤ) : ℂ) ≠ 0 := hd ▸ denom_ne_zero _ τ
     rw [SL_slash_apply, hf γ hγ τ, Pi.smul_apply, smul_eq_mul, hd, zpow_neg]
     field_simp
-  refine valueAtInfty_eq_of_tendsto ?_
+  refine Tendsto.limUnder_eq ?_
   rw [SlashAction.slash_mul, hslash, SL_smul_slash]
   exact (tendsto_cuspConstTerm f σ).const_mul _
 
