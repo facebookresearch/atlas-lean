@@ -49,9 +49,9 @@ example (M : I ⥤ A) {X Y : I} (f : X ⟶ Y) :
         roosπ M (ComposableArrows.mk₁ f.op) =
       roosπ M ((nerve Iᵒᵖ).δ 1 (ComposableArrows.mk₁ f.op)) := by
   let F : ComposableArrows Iᵒᵖ 1 := ComposableArrows.mk₁ f.op
-  have hface : (CategoryHomology.faceLeftHom (1 : Fin 2) F).unop = 𝟙 Y := by
+  have hface : (nerve.faceLeftHom (1 : Fin 2) F).unop = 𝟙 Y := by
     rfl
-  have hmap : M.map ((CategoryHomology.faceLeftHom (1 : Fin 2) F).unop) =
+  have hmap : M.map ((nerve.faceLeftHom (1 : Fin 2) F).unop) =
       𝟙 (M.obj Y) :=
     (congrArg (fun (g : Y ⟶ Y) ↦ M.map g) hface).trans (M.map_id Y)
   exact (roos_coface_π M (1 : Fin 2) F).trans
@@ -65,9 +65,9 @@ example (M : I ⥤ A) (X : I) :
         roosπ M (ComposableArrows.mk₀ (op X)) =
       roosπ M ((nerve Iᵒᵖ).σ 0 (ComposableArrows.mk₀ (op X))) := by
   let F : ComposableArrows Iᵒᵖ 0 := ComposableArrows.mk₀ (op X)
-  have hdeg : (CategoryHomology.degeneracyLeftHom (0 : Fin 1) F).unop = 𝟙 X := by
+  have hdeg : (nerve.degeneracyLeftHom (0 : Fin 1) F).unop = 𝟙 X := by
     rfl
-  have hmap : M.map ((CategoryHomology.degeneracyLeftHom (0 : Fin 1) F).unop) =
+  have hmap : M.map ((nerve.degeneracyLeftHom (0 : Fin 1) F).unop) =
       𝟙 (M.obj X) :=
     (congrArg (fun (g : X ⟶ X) ↦ M.map g) hdeg).trans (M.map_id X)
   exact (roos_codegeneracy_π M (0 : Fin 1) F).trans
