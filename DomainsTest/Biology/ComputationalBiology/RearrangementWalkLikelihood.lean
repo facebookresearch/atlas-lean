@@ -84,4 +84,64 @@ example : minDistance (circularSwaps 9) (swap 1 2) = 1 := by
   · rw [Nat.lt_one_iff.1 hi, walkCount_zero]
     decide
 
+/-! Maximum likelihood estimates for three regions: the likelihood `(1 - e^{-2μ})/6` of `(12)`
+increases towards `1/6` without reaching it, so `(12)` has no estimate, while the likelihood
+`(2 e^{-μ} + (1 + e^{-2μ})/2)/3` of the identity decreases from `1`, so its one estimate is `0`. -/
+
+private theorem likelihood_three_swap_eq (μ : ℝ≥0) :
+    likelihood (circularSwaps 3) (swap 1 2) μ = (1 - Real.exp (-2 * μ)) / 6 := by
+  obtain ⟨-, -, -, -, -, -, -, ⟨-, h3⟩, -⟩ :=
+    maximum_likelihood_rearrangement_distance (circularSwaps (3 : ℕ))
+  rw [(h3 μ).2.1, Real.sinh_eq]
+  have h1 : Real.exp (-(μ : ℝ)) * Real.exp μ = 1 := by rw [← Real.exp_add]; simp
+  have h2 : Real.exp (-(μ : ℝ)) * Real.exp (-(μ : ℝ)) = Real.exp (-2 * μ) := by
+    rw [← Real.exp_add]
+    ring_nf
+  linear_combination (h1 - h2) / 6
+
+private theorem likelihood_three_one_eq (μ : ℝ≥0) :
+    likelihood (circularSwaps 3) 1 μ =
+      (2 * Real.exp (-(μ : ℝ)) + (1 + Real.exp (-2 * μ)) / 2) / 3 := by
+  obtain ⟨-, -, -, -, -, -, -, ⟨-, h3⟩, -⟩ :=
+    maximum_likelihood_rearrangement_distance (circularSwaps (3 : ℕ))
+  rw [(h3 μ).1, Real.cosh_eq]
+  have h1 : Real.exp (-(μ : ℝ)) * Real.exp μ = 1 := by rw [← Real.exp_add]; simp
+  have h2 : Real.exp (-(μ : ℝ)) * Real.exp (-(μ : ℝ)) = Real.exp (-2 * μ) := by
+    rw [← Real.exp_add]
+    ring_nf
+  linear_combination (h1 + h2) / 6
+
+example : mleSet (circularSwaps 3) (swap 1 2) = ∅ := by
+  refine Set.eq_empty_of_forall_notMem fun μ hμ => ?_
+  have h := isMaxOn_iff.1 hμ (μ + 1) (Set.mem_univ _)
+  rw [likelihood_three_swap_eq, likelihood_three_swap_eq] at h
+  have : Real.exp (-2 * ((μ + 1 : ℝ≥0) : ℝ)) < Real.exp (-2 * (μ : ℝ)) :=
+    Real.exp_lt_exp.2 (by push_cast; linarith)
+  linarith
+
+example : mleSet (circularSwaps 3) 1 = {0} := by
+  have hlt : ∀ μ : ℝ≥0, 0 < μ → likelihood (circularSwaps 3) 1 μ < 1 := by
+    intro μ hμ
+    rw [likelihood_three_one_eq]
+    have hμ' : (0 : ℝ) < μ := hμ
+    have h1 : Real.exp (-(μ : ℝ)) < 1 := Real.exp_lt_one_iff.2 (by linarith)
+    have h2 : Real.exp (-2 * (μ : ℝ)) < 1 := Real.exp_lt_one_iff.2 (by linarith)
+    linarith
+  have h0 : likelihood (circularSwaps 3) 1 0 = 1 := by
+    rw [likelihood_three_one_eq]
+    norm_num
+  ext μ
+  change IsMaxOn (likelihood (circularSwaps 3) 1) Set.univ μ ↔ μ = 0
+  constructor
+  · intro hμ
+    by_contra hne
+    have := isMaxOn_iff.1 hμ 0 (Set.mem_univ _)
+    linarith [hlt μ (pos_iff_ne_zero.2 hne)]
+  · rintro rfl
+    refine isMaxOn_iff.2 fun ν _ => ?_
+    rw [h0]
+    rcases eq_or_ne ν 0 with rfl | hν
+    · rw [h0]
+    · exact (hlt ν (pos_iff_ne_zero.2 hν)).le
+
 end DomainsTest.Biology.ComputationalBiology.RearrangementWalkLikelihoodTest
