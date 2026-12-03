@@ -46,8 +46,8 @@ equations for `I_i`, `R_i` and `D_i`, which do not enter `J_i`.
 * `auxCost`: the auxiliary cost `J̃(u) = -b exp(-r ∑ u_k I^f_k) - ∑ u_k ū_k`, with
   `b = S_i(0) G_i / s_i`.
 * `exposureValue`: the value `f A`, in `EReal`, of the linear program "minimize `-∑ u_k ū_k`
-  over `u ∈ [u_m, u_M]^N` with `∑ u_k I^f_k = A / r`", with `f A = ⊤` when no action has
-  exposure `A`.
+  over `u ∈ [u_m, u_M]^N` with `∑ u_k I^f_k = A / r`", with `f A = ⊤` when no action
+  satisfies that constraint.
 * `thresholdAction`: the action that plays `u_M` in the periods with `ū_k / I^f_k > λ'` and `u_m`
   in the others.
 
@@ -610,8 +610,9 @@ private theorem composite_cases (hr : 0 < r) (hu : uMin ≤ uMax) (hI : ∀ k, 0
     rw [exposureValue_eq_top fun v hv hvA => hA (mem_range_of_feasible hr hI hv hvA),
       EReal.coe_add_top]
 
-/- The Lagrangian dual function of the exposure problem at the price `lam` and the exposure level
-`c` (proof only); `dualValue_le` shows that it bounds the exposure problem from below. -/
+/- For `uMin ≤ uMax`, the Lagrangian dual function of the exposure problem at the price `lam` and
+the exposure level `c` (proof only); `dualValue_le` shows that it bounds the exposure problem from
+below. -/
 private noncomputable def dualValue (uMin uMax lam : ℝ) (I ubar : Fin N → ℝ) (c : ℝ) : ℝ :=
   -(lam * c) - ∑ k, max (uMin * (ubar k - lam * I k)) (uMax * (ubar k - lam * I k))
 

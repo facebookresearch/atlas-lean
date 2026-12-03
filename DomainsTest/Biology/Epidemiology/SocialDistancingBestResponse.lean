@@ -21,7 +21,8 @@ import Mathlib.Tactic.NormNum
 A two-period instance with `r = 1`, `u_m = 0`, `u_M = 1`, `I^f = (1, 1)` and `ū = (3, 1/10)`, so
 the ratios `ū_k / I^f_k` are `3` and `1/10`: `(1, 0)` is a best response for `b = 1`, with
 threshold `1/10`, and `(1, 1)` is one for `b = 0`. Also a tie case with equal ratios, the exposure
-value function at and beyond the ends of `[A_m, A_M]`, an optimal action that is not bang-bang when
+value function at `A_M` and beyond both ends of `[A_m, A_M]`, an optimal action that is not
+bang-bang when
 the hypothesis of items (1), (4) and (5) fails, and a solution of the S-equation for the
 reduction.
 -/
