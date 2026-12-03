@@ -28,6 +28,7 @@ import Mathlib.Data.ZMod.Basic
 import Mathlib.GroupTheory.OrderOfElement
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.NormNum
+import Mathlib.Tactic.NormNum.Prime
 import Mathlib.Tactic.Positivity
 import MathlibExt.NumberTheory.ArithmeticFunction.BiunitaryFortyOne
 import MathlibExt.NumberTheory.ArithmeticFunction.UnitaryConvolution
@@ -74,10 +75,10 @@ Here `σ**` is the biunitary divisor sum.
 * Charles R. Wall, *Bi-unitary perfect numbers*, Proceedings of the American Mathematical
   Society 33 (1972), 39–42, for the prime-power formula recalled in Yamada’s Section 2.
 * The exponent-three exclusion follows Yamada, Lemma 12 (pp. 8–9), Equations (10)–(12).
-* A. S. Bang, *Taltheoretiske Undersøgelser*, Tidsskrift for Mathematik, 5th series,
-  4 (1886), 70–80 and 130–137, for the primitive divisor theorem in Yamada’s Lemma 4.
 * The two-prime result for powers of 13 follows Yamada, Lemma 8 (IV) (p. 6), and uses
   Equation (2) and the primitive plus divisors of Lemma 5.
+* A. S. Bang, *Taltheoretiske Undersøgelser*, Tidsskrift for Mathematik, 5th series,
+  4 (1886), 70–80 and 130–137, for the primitive divisor theorem in Yamada’s Lemma 4.
   Yamada also credits K. Zsigmondy, *Zur Theorie der Potenzreste*, Monatshefte für Mathematik
   und Physik 3 (1892), 265–284; L. E. Dickson, *On the Cyclotomic Function*, American
   Mathematical Monthly 12 (1905), 86–89; and H.-J. Kanold, *Sätze über
@@ -1001,7 +1002,7 @@ public theorem factorization_two_ne_six_of_biunitaryTriperfect (N : ℕ) (hN : 0
   have h3 : (112 / 81 : ℚ) ≤ (sigmaBiunitary (3 ^ N.factorization 3) : ℚ) /
       (3 : ℚ) ^ N.factorization 3 := by
     have h := (sigmaBiunitary_prime_pow_div_ge 3 (N.factorization 3) (by decide) (by omega)).2.2 hf
-    norm_num at h
+    norm_num1 at h
     exact h
   have h7dvd : 7 ∣ N := prime_dvd_of_sigmaBiunitary_prime_pow N 2 7 hN.ne' hσ
     (by decide) (by decide) (by decide) (by rw [he, sigmaBiunitary_sixtyFour]; decide)
@@ -1334,15 +1335,6 @@ private theorem dvd_thirteen_geom_sum_iff_of_cast_eq_one {p s : ℕ} (h : (13 : 
   rw [← ZMod.natCast_eq_zero_iff, ← ZMod.natCast_eq_zero_iff s p]
   simp [Nat.cast_sum, h]
 
-set_option maxRecDepth 4096 in
-private theorem prime_14281 : Nat.Prime 14281 := by
-  rw [Nat.prime_def_le_sqrt]
-  refine ⟨by decide, ?_⟩
-  intro m hm hms
-  have hs : Nat.sqrt 14281 < 120 := Nat.sqrt_lt.mpr (by decide)
-  have h : ∀ k : Fin 120, 2 ≤ k.val → ¬ k.val ∣ 14281 := by decide
-  exact h ⟨m, lt_of_le_of_lt hms hs⟩ hm
-
 -- Primitive plus divisors exclude 2, 3 and 7. A factor 41 can be replaced by 14281.
 private theorem exists_prime_dvd_thirteen_pow_add_one {t : ℕ} (ht : 2 ≤ t) :
     ∃ p, p.Prime ∧ p ∣ 13 ^ t + 1 ∧ p ∉ ({2, 3, 7, 41, 547} : Finset ℕ) := by
@@ -1363,7 +1355,7 @@ private theorem exists_prime_dvd_thirteen_pow_add_one {t : ℕ} (ht : 2 ≤ t) :
       rw [← orderOf_thirteen_zmod_fortyOne, orderOf_dvd_iff_pow_eq_one, hneg]
       decide
     have ht40 : t = 40 * (t / 40) + 20 := by omega
-    refine ⟨14281, prime_14281, dvd_thirteen_pow_add_one_iff.mpr ?_, by decide⟩
+    refine ⟨14281, (by norm_num : Nat.Prime 14281), dvd_thirteen_pow_add_one_iff.mpr ?_, by decide⟩
     have hperiod : (13 : ZMod 14281) ^ 40 = 1 := by
       rw [show (13 : ZMod 14281) = ((13 : ℕ) : ZMod 14281) by rfl, ← Nat.cast_pow]
       exact (ZMod.natCast_eq_natCast_iff' (13 ^ 40) 1 14281).mpr (by norm_num)
