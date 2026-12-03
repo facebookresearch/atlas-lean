@@ -55,9 +55,7 @@ which needs `A ≥ 2`. If it depends only on the age and only on the period, `R(
 * P. S. Rosenberg, A. Miranda-Filho and D. C. Whiteman, Comparative age-period-cohort analysis,
   BMC Medical Research Methodology 23 (2023) 238, Methods: sections "Cross-hazard rate ratios:
   four canonical proportionalities", "A fundamental theorem for comparative age-period-cohort
-  analysis", "PH-L: Longitudinal in age", "PH-T: Cross-sectional in period", "PH-X:
-  Cross-sectional in age", "PH-A: Absolute proportionality" and "N-PH: Not proportional", Fig. 3
-  and Table 1.
+  analysis", "PH-A: Absolute proportionality" and "N-PH: Not proportional", Fig. 3 and Table 1.
 -/
 
 @[expose] public section

@@ -56,57 +56,54 @@ theorem ratio_eq (m : APCModel) (a p : ℕ) :
     ratio m a p = Real.exp (m.μ + m.α a + m.π p + m.γ ((p : ℤ) - a)) := by
   simp [ratio, apcHazard, reference]
 
--- The cells of the diagram with two age groups and two periods.
-theorem one_mem : (1 : ℕ) ∈ Icc 1 2 := ⟨le_rfl, by norm_num⟩
-theorem two_mem : (2 : ℕ) ∈ Icc 1 2 := ⟨by norm_num, le_rfl⟩
-
--- `e < e ^ 2 < e ^ 3 < e ^ 4`, in the form `exp x < exp y`.
-theorem exp_lt_exp_of_lt {x y : ℝ} (h : x < y) : Real.exp x < Real.exp y := Real.exp_lt_exp.2 h
+-- The ages and periods of the diagram with two age groups and two periods.
+theorem one_mem_Icc_two : (1 : ℕ) ∈ Icc 1 2 := ⟨le_rfl, by norm_num⟩
+theorem two_mem_Icc_two : (2 : ℕ) ∈ Icc 1 2 := ⟨by norm_num, le_rfl⟩
 
 -- The cohort stratum's ratio `e^{p - a}` is PH-L only.
 theorem phlOnly_cohortStratum : ProportionalityClass.phlOnly.Holds 2 2 (ratio cohortStratum) := by
   refine ⟨⟨fun c => Real.exp c, fun a _ p _ => ?_⟩, ?_, ?_⟩
   · simp [ratio_eq, cohortStratum]
   · rintro ⟨ψ, hψ⟩
-    have h11 := hψ 1 one_mem 1 one_mem
-    have h12 := hψ 1 one_mem 2 two_mem
+    have h11 := hψ 1 one_mem_Icc_two 1 one_mem_Icc_two
+    have h12 := hψ 1 one_mem_Icc_two 2 two_mem_Icc_two
     simp [ratio_eq, cohortStratum] at h11 h12
-    linarith [exp_lt_exp_of_lt (by norm_num : (0 : ℝ) < 1), Real.exp_zero]
+    linarith [Real.exp_lt_exp.2 (by norm_num : (0 : ℝ) < 1), Real.exp_zero]
   · rintro ⟨χ, hχ⟩
-    have h12 := hχ 1 one_mem 2 two_mem
-    have h22 := hχ 2 two_mem 2 two_mem
+    have h12 := hχ 1 one_mem_Icc_two 2 two_mem_Icc_two
+    have h22 := hχ 2 two_mem_Icc_two 2 two_mem_Icc_two
     simp [ratio_eq, cohortStratum] at h12 h22
-    linarith [exp_lt_exp_of_lt (by norm_num : (0 : ℝ) < 1), Real.exp_zero]
+    linarith [Real.exp_lt_exp.2 (by norm_num : (0 : ℝ) < 1), Real.exp_zero]
 
 -- The age stratum's ratio `e^a` is PH-T only.
 theorem phtOnly_ageStratum : ProportionalityClass.phtOnly.Holds 2 2 (ratio ageStratum) := by
   refine ⟨⟨fun a => Real.exp a, fun a _ p _ => ?_⟩, ?_, ?_⟩
   · simp [ratio_eq, ageStratum]
   · rintro ⟨φ, hφ⟩
-    have h11 := hφ 1 one_mem 1 one_mem
-    have h22 := hφ 2 two_mem 2 two_mem
+    have h11 := hφ 1 one_mem_Icc_two 1 one_mem_Icc_two
+    have h22 := hφ 2 two_mem_Icc_two 2 two_mem_Icc_two
     simp [ratio_eq, ageStratum] at h11 h22
-    linarith [exp_lt_exp_of_lt (by norm_num : (1 : ℝ) < 2)]
+    linarith [Real.exp_lt_exp.2 (by norm_num : (1 : ℝ) < 2)]
   · rintro ⟨χ, hχ⟩
-    have h11 := hχ 1 one_mem 1 one_mem
-    have h21 := hχ 2 two_mem 1 one_mem
+    have h11 := hχ 1 one_mem_Icc_two 1 one_mem_Icc_two
+    have h21 := hχ 2 two_mem_Icc_two 1 one_mem_Icc_two
     simp [ratio_eq, ageStratum] at h11 h21
-    linarith [exp_lt_exp_of_lt (by norm_num : (1 : ℝ) < 2)]
+    linarith [Real.exp_lt_exp.2 (by norm_num : (1 : ℝ) < 2)]
 
 -- The period stratum's ratio `e^p` is PH-X only.
 theorem phxOnly_periodStratum : ProportionalityClass.phxOnly.Holds 2 2 (ratio periodStratum) := by
   refine ⟨⟨fun p => Real.exp p, fun a _ p _ => ?_⟩, ?_, ?_⟩
   · simp [ratio_eq, periodStratum]
   · rintro ⟨φ, hφ⟩
-    have h11 := hφ 1 one_mem 1 one_mem
-    have h22 := hφ 2 two_mem 2 two_mem
+    have h11 := hφ 1 one_mem_Icc_two 1 one_mem_Icc_two
+    have h22 := hφ 2 two_mem_Icc_two 2 two_mem_Icc_two
     simp [ratio_eq, periodStratum] at h11 h22
-    linarith [exp_lt_exp_of_lt (by norm_num : (1 : ℝ) < 2)]
+    linarith [Real.exp_lt_exp.2 (by norm_num : (1 : ℝ) < 2)]
   · rintro ⟨ψ, hψ⟩
-    have h11 := hψ 1 one_mem 1 one_mem
-    have h12 := hψ 1 one_mem 2 two_mem
+    have h11 := hψ 1 one_mem_Icc_two 1 one_mem_Icc_two
+    have h12 := hψ 1 one_mem_Icc_two 2 two_mem_Icc_two
     simp [ratio_eq, periodStratum] at h11 h12
-    linarith [exp_lt_exp_of_lt (by norm_num : (1 : ℝ) < 2)]
+    linarith [Real.exp_lt_exp.2 (by norm_num : (1 : ℝ) < 2)]
 
 -- The shifted stratum's ratio `e` is PH-A.
 theorem pha_shiftedStratum : ProportionalityClass.pha.Holds 2 2 (ratio shiftedStratum) :=
@@ -116,23 +113,23 @@ theorem pha_shiftedStratum : ProportionalityClass.pha.Holds 2 2 (ratio shiftedSt
 theorem nph_agePeriodStratum : ProportionalityClass.nph.Holds 2 2 (ratio agePeriodStratum) := by
   refine ⟨?_, ?_, ?_⟩
   · rintro ⟨φ, hφ⟩
-    have h11 := hφ 1 one_mem 1 one_mem
-    have h22 := hφ 2 two_mem 2 two_mem
+    have h11 := hφ 1 one_mem_Icc_two 1 one_mem_Icc_two
+    have h22 := hφ 2 two_mem_Icc_two 2 two_mem_Icc_two
     simp [ratio_eq, agePeriodStratum] at h11 h22
     norm_num at h11 h22
-    linarith [exp_lt_exp_of_lt (by norm_num : (2 : ℝ) < 4)]
+    linarith [Real.exp_lt_exp.2 (by norm_num : (2 : ℝ) < 4)]
   · rintro ⟨ψ, hψ⟩
-    have h11 := hψ 1 one_mem 1 one_mem
-    have h12 := hψ 1 one_mem 2 two_mem
+    have h11 := hψ 1 one_mem_Icc_two 1 one_mem_Icc_two
+    have h12 := hψ 1 one_mem_Icc_two 2 two_mem_Icc_two
     simp [ratio_eq, agePeriodStratum] at h11 h12
     norm_num at h11 h12
-    linarith [exp_lt_exp_of_lt (by norm_num : (2 : ℝ) < 3)]
+    linarith [Real.exp_lt_exp.2 (by norm_num : (2 : ℝ) < 3)]
   · rintro ⟨χ, hχ⟩
-    have h11 := hχ 1 one_mem 1 one_mem
-    have h21 := hχ 2 two_mem 1 one_mem
+    have h11 := hχ 1 one_mem_Icc_two 1 one_mem_Icc_two
+    have h21 := hχ 2 two_mem_Icc_two 1 one_mem_Icc_two
     simp [ratio_eq, agePeriodStratum] at h11 h21
     norm_num at h11 h21
-    linarith [exp_lt_exp_of_lt (by norm_num : (2 : ℝ) < 3)]
+    linarith [Real.exp_lt_exp.2 (by norm_num : (2 : ℝ) < 3)]
 
 /-- The five labels of `ProportionalityClass` are distinct. -/
 example : [ProportionalityClass.phlOnly, .phtOnly, .phxOnly, .pha, .nph].Nodup := by decide
@@ -209,10 +206,10 @@ example : tiltedStratum.α ≠ ageStratum.α ∧
     (proportionality_classes le_rfl le_rfl (followsAPCModel_apcHazard 2 2 tiltedStratum)
       (followsAPCModel_apcHazard 2 2 ageStratum)).2.2.2 isPHA_tilted_age
   refine ⟨m, hm, hα, hπ, hγ, ?_⟩
-  have h := hRR 1 one_mem 1 one_mem
+  have h := hRR 1 one_mem_Icc_two 1 one_mem_Icc_two
   have e := isPHA_tilted_age
   obtain ⟨r, hr⟩ := e
-  have h' := hr 1 one_mem 1 one_mem
+  have h' := hr 1 one_mem_Icc_two 1 one_mem_Icc_two
   simp only [apcHazard, tiltedStratum, ageStratum] at h h'
   have h1 : Real.exp (m.μ - 0) = Real.exp 1 := by
     rw [← h]
@@ -234,7 +231,7 @@ example : IsPHL 2 1 (ratio ageStratum) ∧ IsPHT 2 1 (ratio ageStratum) ∧
     have h11 := hr 1 ⟨le_rfl, by norm_num⟩ 1 ⟨le_rfl, le_rfl⟩
     have h21 := hr 2 ⟨by norm_num, le_rfl⟩ 1 ⟨le_rfl, le_rfl⟩
     simp [ratio_eq, ageStratum] at h11 h21
-    linarith [exp_lt_exp_of_lt (by norm_num : (1 : ℝ) < 2)]
+    linarith [Real.exp_lt_exp.2 (by norm_num : (1 : ℝ) < 2)]
 
 /-- The hypothesis `A ≥ 2` cannot be dropped: on the diagram with one age group and two periods,
 the period stratum's ratio `e^p` is PH-L and PH-X but not PH-A. -/
@@ -248,6 +245,6 @@ example : IsPHL 1 2 (ratio periodStratum) ∧ IsPHX 1 2 (ratio periodStratum) �
     have h11 := hr 1 ⟨le_rfl, le_rfl⟩ 1 ⟨le_rfl, by norm_num⟩
     have h12 := hr 1 ⟨le_rfl, le_rfl⟩ 2 ⟨by norm_num, le_rfl⟩
     simp [ratio_eq, periodStratum] at h11 h12
-    linarith [exp_lt_exp_of_lt (by norm_num : (1 : ℝ) < 2)]
+    linarith [Real.exp_lt_exp.2 (by norm_num : (1 : ℝ) < 2)]
 
 end DomainsTest.Biology.Epidemiology.CrossHazardProportionality
