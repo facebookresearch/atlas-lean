@@ -175,13 +175,11 @@ private abbrev doubleNat : Rep.res natInclusion ANat ⟶ BNat :=
 example : (Rep.resTensorPowMapSucc natInclusion doubleNat 1).hom
       (((3 : ℤ) ⊗ₜ[ℤ] v 0) ⊗ₜ[ℤ] v 1) =
     (((3 : ℤ) ⊗ₜ[ℤ] ((2 : ℤ) • v 0)) ⊗ₜ[ℤ] ((2 : ℤ) • v 1)) := by
-  calc
-    _ = (Rep.resTensorPowMapSucc natInclusion doubleNat 0).hom
-        ((3 : ℤ) ⊗ₜ[ℤ] v 0) ⊗ₜ[ℤ] doubleNat.hom (v 1) :=
-      Rep.resTensorPowMapSucc_succ_tmul natInclusion doubleNat 0
-        ((3 : ℤ) ⊗ₜ[ℤ] v 0) (v 1)
-    _ = (((3 : ℤ) ⊗ₜ[ℤ] doubleNat.hom (v 0)) ⊗ₜ[ℤ] doubleNat.hom (v 1)) := by
-      rw [Rep.resTensorPowMapSucc_zero_tmul]
-    _ = _ := rfl
+  let last : (TensorPower.tensorPowObj BNat 1).V → (TensorPower.tensorPowObj BNat 2).V :=
+    fun z => z ⊗ₜ[ℤ] doubleNat.hom (v 1)
+  have hsucc := Rep.resTensorPowMapSucc_succ_tmul natInclusion doubleNat 0
+    ((3 : ℤ) ⊗ₜ[ℤ] v 0) (v 1)
+  have hzero := Rep.resTensorPowMapSucc_zero_tmul natInclusion doubleNat 3 (v 0)
+  exact hsucc.trans (congrArg last hzero)
 
 end ResTensorTests
