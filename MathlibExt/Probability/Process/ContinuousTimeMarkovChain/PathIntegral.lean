@@ -1,0 +1,221 @@
+/-
+Copyright (c) Meta Platforms, Inc. and affiliates.
+All rights reserved.
+
+This source code is licensed under the license found in the
+LICENSE file in the root directory of this source tree.
+-/
+
+module
+
+public import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
+public import Mathlib.MeasureTheory.Measure.Real
+public import MathlibExt.Probability.Process.ContinuousTimeMarkovChain.RateMatrix
+public import Mathlib.Analysis.SpecialFunctions.Exp
+public import Mathlib.Probability.Process.Filtration
+public import Mathlib.Topology.Order.Cadlag
+import Mathlib.MeasureTheory.Integral.DominatedConvergence
+import Mathlib.MeasureTheory.Integral.Prod
+
+/-!
+# State-resolved distributions of path integrals
+
+For a finite-state path `X`, integrate each real velocity along the path and retain both the
+endpoint state and the lower-orthant event. Real time arguments of the distribution are
+restricted to nonnegative times in the results; the integrand extends `X` constantly to the left
+of zero. No sign condition is imposed on velocities.
+
+Source: A. Miroshnikov and M. Steinrücken, arXiv:1609.08880, Appendix A,
+Definitions A.1–A.3, Proposition A.8, and the first-jump law (A.12).
+-/
+
+@[expose] public section
+
+open MeasureTheory Set Filter Topology
+open scoped NNReal ENNReal
+
+namespace ProbabilityTheory.FiniteStatePath
+
+/-- A conservative inhomogeneous jump chain on a finite discrete state space. The transition
+probabilities describe the future given the natural past. Their first-jump decomposition
+uses only the holding hazards and destination rates, not a differential equation. -/
+structure IsJumpChain {Ω : Type*} [MeasurableSpace Ω] {n : ℕ} (μ : Measure Ω)
+    (X : ℝ≥0 → Ω → Fin n) (Q : ℝ≥0 → Matrix (Fin n) (Fin n) ℝ) : Prop where
+  measurable : Measurable (Function.uncurry X)
+  paths : ∀ᵐ ω ∂μ, IsCadlag fun t ↦ X t ω
+  conservative : ∀ t, IsRateMatrix (Q t)
+  continuous : ∀ i k, Continuous fun t ↦ Q t i k
+  bounded : ∃ B : ℝ, ∀ t i k, |Q t i k| ≤ B
+  exit : ∀ i, (∀ t, Q t i i = 0) ∨ ((∀ t, 0 < -Q t i i) ∧
+    ∫⁻ r in Ici (0 : ℝ), ENNReal.ofReal (-Q r.toNNReal i i) = ∞)
+  transition : ∃ P : ℝ≥0 → ℝ≥0 → Matrix (Fin n) (Fin n) ℝ,
+    (∀ s t, s ≤ t → ∀ i, (∀ k, 0 ≤ P s t i k) ∧ ∑ k, P s t i k = 1) ∧
+    (∀ s t, s ≤ t → ∀ i k, ∀ A : Set Ω,
+      MeasurableSet[(Filtration.natural X (fun u ↦
+        (measurable.comp (measurable_const.prodMk measurable_id) :
+          Measurable (X u)).stronglyMeasurable)) s] A →
+      μ.real {ω | ω ∈ A ∧ X s ω = i ∧ X t ω = k} =
+        μ.real {ω | ω ∈ A ∧ X s ω = i} * P s t i k) ∧
+    (∀ t l k, Measurable fun r ↦ P r t l k) ∧
+    ∀ s t : ℝ≥0, s ≤ t → ∀ i k,
+      let survive := fun b : ℝ ↦ Real.exp (∫ r in (s : ℝ)..b, Q r.toNNReal i i)
+      P s t i k = (if i = k then survive t else 0) +
+        ∫ r in (s : ℝ)..(t : ℝ), survive r *
+          ∑ l ∈ Finset.univ.erase i, Q r.toNNReal i l * P r.toNNReal t l k
+
+variable {Ω : Type*} [MeasurableSpace Ω] {n d : ℕ}
+
+/-- The signed path integrals, one Lebesgue time integral for each velocity coordinate. -/
+noncomputable def occupationIntegral (X : ℝ≥0 → Ω → Fin n) (v : Fin n → Fin d → ℝ)
+    (t : ℝ) (ω : Ω) : Fin d → ℝ :=
+  fun j ↦ ∫ s in 0..t, v (X s.toNNReal ω) j
+
+/-- Joint probability of the endpoint state and a closed lower orthant for the integral. -/
+noncomputable def jointCDF (μ : Measure Ω) (X : ℝ≥0 → Ω → Fin n) (v : Fin n → Fin d → ℝ)
+    (z : ℝ × (Fin d → ℝ)) (k : Fin n) : ℝ :=
+  μ.real {ω | X z.1.toNNReal ω = k ∧ occupationIntegral X v z.1 ω ≤ z.2}
+
+/-- At time zero the integral is zero, including at the boundary of the closed orthant. -/
+theorem jointCDF_zero (μ : Measure Ω) (X : ℝ≥0 → Ω → Fin n) (v : Fin n → Fin d → ℝ)
+    (x : Fin d → ℝ) (k : Fin n) :
+    jointCDF μ X v (0, x) k = if 0 ≤ x then μ.real {ω | X 0 ω = k} else 0 := by
+  classical
+  have hz (ω : Ω) : occupationIntegral X v 0 ω = 0 := by
+    ext j
+    simp [occupationIntegral]
+  by_cases hx : 0 ≤ x <;> simp [jointCDF, hz, hx]
+
+omit [MeasurableSpace Ω] in
+/-- All paths obey the same linear bound at the origin, also for signed velocities. -/
+theorem abs_occupationIntegral_le (X : ℝ≥0 → Ω → Fin n) (v : Fin n → Fin d → ℝ)
+    (t : ℝ) (ω : Ω) (j : Fin d) :
+    |occupationIntegral X v t ω j| ≤ (∑ i, |v i j|) * |t| := by
+  simpa only [occupationIntegral, Real.norm_eq_abs, sub_zero] using
+    intervalIntegral.norm_integral_le_of_norm_le_const (a := 0) (b := t)
+      (f := fun s ↦ v (X s.toNNReal ω) j) (C := ∑ i, |v i j|) (fun s _ ↦ by
+        simpa only [Real.norm_eq_abs] using
+          Finset.single_le_sum (f := fun i ↦ |v i j|) (fun i _ ↦ abs_nonneg (v i j))
+            (Finset.mem_univ (X s.toNNReal ω)))
+
+omit [MeasurableSpace Ω] in
+private theorem integral_tendsto_zero (X : ℝ≥0 → Ω → Fin n) (v : Fin n → Fin d → ℝ)
+    (ω : Ω) : Tendsto (fun t ↦ occupationIntegral X v t ω) (𝓝[>] 0) (𝓝 0) := by
+  apply tendsto_pi_nhds.mpr
+  intro j
+  apply squeeze_zero_norm' (Eventually.of_forall (fun t ↦ abs_occupationIntegral_le X v t ω j))
+  simpa using (tendsto_const_nhds (x := ∑ i, |v i j|)).mul
+    ((continuous_abs.tendsto (0 : ℝ)).mono_left nhdsWithin_le_nhds)
+
+private theorem event_measurable {X : ℝ≥0 → Ω → Fin n}
+    (hX : Measurable (Function.uncurry X)) (v : Fin n → Fin d → ℝ) {t : ℝ} (ht : 0 ≤ t)
+    (x : Fin d → ℝ) (k : Fin n) :
+    MeasurableSet {ω | X t.toNNReal ω = k ∧ occupationIntegral X v t ω ≤ x} := by
+  have hm (j : Fin d) : Measurable fun ω ↦ occupationIntegral X v t ω j := by
+    have h : Measurable fun p : ℝ × Ω ↦ v (X p.1.toNNReal p.2) j :=
+      (measurable_of_finite (fun i ↦ v i j)).comp
+        (hX.comp ((continuous_real_toNNReal.measurable.comp measurable_fst).prodMk measurable_snd))
+    simp only [occupationIntegral, intervalIntegral.integral_of_le ht]
+    exact (h.stronglyMeasurable.integral_prod_left' (μ := volume.restrict (Ioc 0 t))).measurable
+  have hstate : Measurable (X t.toNNReal) := hX.comp (measurable_const.prodMk measurable_id)
+  have hk : MeasurableSet {ω | X t.toNNReal ω = k} := hstate (measurableSet_singleton k)
+  have hle : MeasurableSet {ω | ∀ j, occupationIntegral X v t ω j ≤ x j} := by
+    rw [ofPred_forall]
+    exact MeasurableSet.iInter (fun j ↦ measurableSet_le (hm j) measurable_const)
+  exact hk.inter hle
+
+/-- **Initial trace (Miroshnikov–Steinrücken, Proposition A.8).** Away from the boundary
+of the nonnegative orthant, the joint CDF tends from the right to the initial state mass
+inside that orthant and to zero outside. No Markov or generator assumption is needed. -/
+theorem tendsto_jointCDF_zero (μ : Measure Ω) [IsProbabilityMeasure μ]
+    {X : ℝ≥0 → Ω → Fin n} (hX : Measurable (Function.uncurry X))
+    (hr : ∀ᵐ ω ∂μ, ContinuousAt (fun s ↦ X s ω) 0)
+    (v : Fin n → Fin d → ℝ) {x : Fin d → ℝ} (hx : x ∉ frontier (Ici 0)) (k : Fin n) :
+    Tendsto (fun t ↦ jointCDF μ X v (t, x) k) (𝓝[>] 0)
+      (𝓝 (if 0 ≤ x then μ.real {ω | X 0 ω = k} else 0)) := by
+  classical
+  let A (t : ℝ) := {ω | X t.toNNReal ω = k ∧ occupationIntegral X v t ω ≤ x}
+  have hm {t : ℝ} (ht : 0 ≤ t) : MeasurableSet (A t) := event_measurable hX v ht x k
+  have H := tendsto_integral_filter_of_norm_le_const (μ := μ) (l := 𝓝[>] (0 : ℝ))
+    (F := fun t ↦ (A t).indicator (1 : Ω → ℝ)) (f := (A 0).indicator 1)
+  rw [← jointCDF_zero μ X v x k]
+  have pos : ∀ᶠ t in 𝓝[>] (0 : ℝ), 0 < t := self_mem_nhdsWithin
+  have hlim : Tendsto (fun t ↦ ∫ ω, (A t).indicator (1 : Ω → ℝ) ω ∂μ) (𝓝[>] 0)
+      (𝓝 (∫ ω, (A 0).indicator (1 : Ω → ℝ) ω ∂μ)) := by
+    apply H
+    · filter_upwards [pos] with t ht using
+        (measurable_one.indicator (hm ht.le)).aestronglyMeasurable
+    · refine ⟨1, Eventually.of_forall fun t ↦ ae_of_all _ fun ω ↦ ?_⟩
+      by_cases ha : ω ∈ A t <;> simp [ha]
+    · filter_upwards [hr] with ω hω
+      have hstate : ∀ᶠ t in 𝓝[>] (0 : ℝ), X t.toNNReal ω = X 0 ω := by
+        have ht : Tendsto Real.toNNReal (𝓝[>] 0) (𝓝 0) := by
+          simpa using (continuous_real_toNNReal.tendsto (0 : ℝ)).mono_left
+            (nhdsWithin_le_nhds (s := Ioi (0 : ℝ)))
+        exact (hω.tendsto.comp ht).eventually ((isOpen_discrete {X 0 ω}).mem_nhds rfl)
+      have hdiff : Tendsto (fun t ↦ x - occupationIntegral X v t ω) (𝓝[>] 0) (𝓝 x) := by
+        simpa using (tendsto_const_nhds (x := x)).sub (integral_tendsto_zero X v ω)
+      have horth : ∀ᶠ t in 𝓝[>] (0 : ℝ), occupationIntegral X v t ω ≤ x ↔ 0 ≤ x := by
+        by_cases hi : x ∈ Ici (0 : Fin d → ℝ)
+        · have he := hdiff.eventually (mem_interior_iff_mem_nhds.mp
+              ((mem_interior_iff_notMem_frontier hi).mpr hx))
+          exact he.mono fun t ht ↦ iff_of_true (sub_nonneg.mp ht) hi
+        · have hxc : x ∉ frontier (Ici (0 : Fin d → ℝ))ᶜ := by simpa using hx
+          have he := hdiff.eventually (mem_interior_iff_mem_nhds.mp
+              ((mem_interior_iff_notMem_frontier (s := (Ici (0 : Fin d → ℝ))ᶜ) hi).mpr hxc))
+          exact he.mono fun t ht ↦ iff_of_false (fun hl ↦ ht (sub_nonneg.mpr hl)) hi
+      apply tendsto_const_nhds.congr'
+      filter_upwards [hstate, horth] with t hs ho
+      have hz : occupationIntegral X v 0 ω = 0 := by ext; simp [occupationIntegral]
+      simp only [indicator_apply, A, mem_ofPred_eq, Real.toNNReal_zero, hz, hs, ho]
+  rw [integral_indicator_one (hm le_rfl)] at hlim
+  exact hlim.congr' (pos.mono fun t ht ↦ integral_indicator_one (hm ht.le))
+
+private theorem velocity_integrable {X : ℝ≥0 → Ω → Fin n} (hX : Measurable (Function.uncurry X))
+    (v : Fin n → Fin d → ℝ) {t : ℝ} (ht : 0 ≤ t) (ω : Ω) (j : Fin d) :
+    IntervalIntegrable (fun s : ℝ ↦ v (X s.toNNReal ω) j) volume 0 t := by
+  rw [intervalIntegrable_iff_integrableOn_Ioc_of_le ht]
+  have hf := (measurable_of_finite (fun i ↦ v i j)).comp
+    (hX.comp (continuous_real_toNNReal.measurable.prodMk (measurable_const (a := ω))))
+  exact IntegrableOn.of_bound measure_Ioc_lt_top hf.aestronglyMeasurable _
+    (ae_of_all _ fun s ↦ Finset.single_le_sum (f := fun i ↦ ‖v i j‖)
+      (fun i _ ↦ norm_nonneg _) (Finset.mem_univ (X s.toNNReal ω)))
+
+/-- For velocities nonincreasing along the paths, the joint CDF at state `k` vanishes if any
+coordinate lies strictly below `t * v k j`. Equality is not excluded: the CDF includes atoms. -/
+theorem jointCDF_zero_of_lt_endpoint (μ : Measure Ω) {X : ℝ≥0 → Ω → Fin n}
+    (hX : Measurable (Function.uncurry X)) (v : Fin n → Fin d → ℝ)
+    (hv : ∀ᵐ ω ∂μ, Antitone (fun s ↦ v (X s ω))) {t : ℝ} (ht : 0 ≤ t)
+    {x : Fin d → ℝ} {k : Fin n} {j : Fin d} (hj : x j < t * v k j) :
+    jointCDF μ X v (t, x) k = 0 := by
+  unfold jointCDF
+  rw [← measureReal_empty (μ := μ)]
+  apply measureReal_congr
+  filter_upwards [hv] with ω hω
+  change (X t.toNNReal ω = k ∧ occupationIntegral X v t ω ≤ x) ↔ False
+  apply iff_false_intro
+  rintro ⟨hk, hle⟩
+  have hm (s : ℝ) (hs : s ∈ Icc 0 t) : v k j ≤ v (X s.toNNReal ω) j := by
+    rw [← hk]
+    exact hω (Real.toNNReal_mono hs.2) j
+  have hb := intervalIntegral.integral_mono_on ht (intervalIntegrable_const (c := v k j))
+    (velocity_integrable hX v ht ω j) hm
+  exact (not_le.mpr hj) ((by simpa [occupationIntegral] using hb :
+    t * v k j ≤ occupationIntegral X v t ω j).trans (hle j))
+
+/-- Only the coordinates strictly below their maximal possible displacement constrain the
+joint CDF. This includes ties on the boundary, with no monotonicity or sign assumption. -/
+theorem jointCDF_activeCoordinates (μ : Measure Ω) {X : ℝ≥0 → Ω → Fin n}
+    (hX : Measurable (Function.uncurry X)) (v : Fin n → Fin d → ℝ)
+    {M : Fin d → ℝ} (hM : ∀ i, v i ≤ M) {t : ℝ} (ht : 0 ≤ t) (x : Fin d → ℝ) (k : Fin n) :
+    jointCDF μ X v (t, x) k = μ.real {ω | X t.toNNReal ω = k ∧
+      ∀ j, x j < t * M j → occupationIntegral X v t ω j ≤ x j} := by
+  have hb (ω : Ω) (j : Fin d) : occupationIntegral X v t ω j ≤ t * M j := by
+    simpa [occupationIntegral] using intervalIntegral.integral_mono ht
+      (velocity_integrable hX v ht ω j) (intervalIntegrable_const (c := M j))
+      (fun s ↦ hM (X s.toNNReal ω) j)
+  apply congrArg μ.real
+  ext ω
+  exact and_congr_right fun _ ↦ ⟨fun h j _ ↦ h j, fun h j ↦
+    if hj : x j < t * M j then h j hj else (hb ω j).trans (le_of_not_gt hj)⟩
+
+end ProbabilityTheory.FiniteStatePath
