@@ -186,4 +186,151 @@ example : SeedFunction noConsts [] () := .fresh rfl ⟨fun a => nomatch a⟩
 
 example (h : IsEmpty (sig.Functions [] ())) : False := h.false false
 
+-- The immediate parent matters even for a predicate atom (not only for built-in equality).
+private def interpretedPredicate : FreeSymbols sig where
+  function f := f = true
+  relation _ := False
+
+example : ¬ IsEssentiallyUninterpreted interpretedPredicate system := by
+  intro h
+  obtain ⟨p, hp, hfree⟩ := h _ List.mem_cons_self false (some pos) variableSite
+  cases hp
+  exact hfree
+
+example : IsEssentiallyUninterpreted interpretedPredicate
+    [[(true, predicate (.app (dom := [()]) true (fun _ => .free false)))]] := by
+  intro C hC s x p hx
+  rw [List.mem_singleton] at hC
+  subst C
+  obtain ⟨l, hl, hs⟩ := hx
+  rw [List.mem_singleton] at hl
+  subst l
+  obtain ⟨_, h | ⟨_, h | h⟩⟩ := hs
+  · cases h
+  · cases h
+    exact ⟨_, rfl, rfl⟩
+  · exact h.elim
+
+namespace TwoClauses
+
+-- The same variable name in P(x) and ¬Q(x) denotes two independent clause variables.
+-- Both predicates, and both seed constants, are distinct symbols of the same sort.
+private abbrev lang : Signature Unit where
+  Functions _ _ := Bool
+  Relations _ := Bool
+
+private abbrev vars (_ : Unit) := Unit
+private abbrev closed := Clause (seededSignature lang) (fun _ => Empty)
+private abbrev owners : FreeSymbols lang := ⟨fun _ => True, fun _ => True⟩
+private abbrev lit (q : Bool) : Clause lang vars :=
+  [(!q, .rel (d := [()]) q (fun _ => .free ()))]
+private abbrev input := [lit false, lit true]
+private abbrev side (k : Fin input.length) : Bool := decide (k.val = 1)
+private abbrev position (q : Bool) : Position lang () := .rel (d := [()]) q 0
+private abbrev output (q : Bool) : closed :=
+  [(!q, .rel (d := [()]) q (fun _ => seedTerm (.original q)))]
+
+private theorem input_at (k : Fin input.length) : input[k] = lit (side k) := by
+  rcases k with ⟨k, hk⟩
+  change k < 2 at hk
+  cases k with
+  | zero => rfl
+  | succ k => cases k with
+    | zero => rfl
+    | succ k => omega
+
+private theorem only_site (k : Fin input.length) {z : Site lang vars} (hz : z ∈ input[k].sites) :
+    z = ⟨(), some (position (side k)), .free ()⟩ := by
+  rw [input_at] at hz
+  obtain ⟨l, hl, hs⟩ := hz
+  rw [List.mem_singleton] at hl
+  subst l
+  obtain ⟨i, h | h⟩ := hs
+  · change Fin 1 at i
+    have hi : i = 0 := Subsingleton.elim _ _
+    subst i
+    exact h
+  · exact h.elim
+
+private def color {s} : Slot input s → Bool
+  | .var k _ => side k
+  | .arg (.rel r _) => r
+  | .arg (.func _ _) => false
+
+private def choices : Seeds input := fun j => .original (color j)
+private def singletons : Domains input := fun j => {seedTerm (choices j)}
+
+private theorem singleton_solution : Solution owners (addedSeeds owners choices) singletons where
+  seeded _ _ h := h.2.2
+  variable_eq k s p x _ hs := by
+    have e := only_site k hs
+    cases e
+    rfl
+  application k s d p f ts _ hs := by
+    have e := only_site k hs
+    cases e
+
+private theorem variable_domain (k : Fin input.length) :
+    relevantDomains owners choices (.var k (s := ()) ()) = {seedTerm (.original (side k))} := by
+  apply Set.Subset.antisymm (leastDomains_le singleton_solution _)
+  obtain ⟨g, hg⟩ := relevantDomains_nonempty owners choices (.var k (s := ()) ()) (by
+    refine ⟨some (position (side k)), ?_⟩
+    rw [input_at]
+    exact ⟨_, List.mem_cons_self, 0, Or.inl rfl⟩)
+  have he : g = seedTerm (.original (side k)) := leastDomains_le singleton_solution _ hg
+  exact Set.singleton_subset_iff.mpr (he ▸ hg)
+
+private theorem produces (k : Fin input.length) : output (side k) ∈
+    groundInstances input owners choices := by
+  let ρ : Grounding lang vars := fun _ _ => some (seedTerm (.original (side k)))
+  refine ⟨k, ρ, ?_, ?_⟩
+  · intro s x g hx
+    cases s
+    cases x
+    exact (Set.ext_iff.mp (variable_domain k) g).mpr (Option.some.inj hx).symm
+  · rw [input_at]
+    exact .cons ⟨rfl, GroundsAtom.rel (fun _ => Grounds.var rfl)⟩ .nil
+
+private theorem only_output {C : closed} (hC : C ∈ groundInstances input owners choices) :
+    ∃ k : Fin input.length, C = output (side k) := by
+  obtain ⟨k, ρ, hρ, h⟩ := hC
+  refine ⟨k, ?_⟩
+  rw [input_at] at h
+  cases h with
+  | cons hp ht =>
+    cases ht with
+    | nil =>
+      obtain ⟨hsign, ha⟩ := hp
+      rename_i literal
+      rcases literal with ⟨sign, atom⟩
+      change (!side k) = sign at hsign
+      subst sign
+      cases ha with
+      | rel hargs =>
+        rename_i gs
+        have hsame : gs = fun _ => seedTerm (.original (side k)) := by
+          funext i
+          cases hargs i with
+          | var hx =>
+            exact (Set.ext_iff.mp (variable_domain k) _).mp (hρ () () _ hx)
+        subst gs
+        rfl
+
+-- This equality asserts both inclusions: no sign flip, wrong-clause constant, extra
+-- literal, or accidental identification of the two occurrences of x is admitted.
+example : groundInstances input owners choices = {output false, output true} := by
+  ext C
+  constructor
+  · intro h
+    obtain ⟨k, rfl⟩ := only_output h
+    cases side k <;> simp
+  · rintro (h | h)
+    · subst C
+      exact produces 0
+    · change C = output true at h
+      subst C
+      exact produces 1
+
+end TwoClauses
+
 end EssentiallyUninterpretedTests
