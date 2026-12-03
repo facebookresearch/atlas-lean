@@ -8,13 +8,18 @@ name: Auto-merge
 #
 # Trigger: pull_request_target, so that the base repository's token can turn
 # auto-merge on for pull requests from forks too. The job checks out nothing
-# and runs no code from the pull request: it reads the pull request's number
-# and draft flag from the event and talks to GitHub's GraphQL API. A run on
-# `synchronize` turns auto-merge on again where GitHub turned it off because
-# someone without write access pushed. A manual run (workflow_dispatch) turns
-# it on for every open pull request into main that is not a draft, page by
-# page. A pull request that has auto-merge on already, or is in the queue, is
-# skipped, so a second run changes nothing.
+# and runs no code from the pull request: it reads the pull request's number,
+# draft flag and base change from the event and talks to GitHub's GraphQL API.
+# A run on `synchronize` turns auto-merge on again where GitHub turned it off
+# because someone without write access pushed. A run on `edited` acts only when
+# the base changed, as when a stacked pull request is retargeted to main after
+# its base branch is deleted. A manual run (workflow_dispatch) turns it on for
+# every open pull request into main that is not a draft, page by page. A pull
+# request that has auto-merge on already, or is in the queue, is skipped, and
+# GitHub's answer that auto-merge is already on counts as success, so a second
+# run changes nothing. Mutations are one second apart, and a request that
+# fails on a rate limit, a server error or the network is retried up to four
+# times, 10 to 80 seconds apart.
 #
 # It works only once
 # - the repository setting "Allow auto-merge" is on: GitHub refuses the
@@ -31,7 +36,7 @@ name: Auto-merge
 
 on:
   pull_request_target:
-    types: [opened, reopened, ready_for_review, synchronize]
+    types: [opened, reopened, ready_for_review, synchronize, edited]
     branches: [main]
   workflow_dispatch:
 
@@ -44,9 +49,11 @@ concurrency:
 jobs:
   enable:
     name: enable auto-merge
-    if: github.event_name == 'workflow_dispatch' || !github.event.pull_request.draft
+    if: >-
+      github.event_name == 'workflow_dispatch' ||
+      (!github.event.pull_request.draft && (github.event.action != 'edited' || github.event.changes.base))
     runs-on: ubuntu-24.04
-    timeout-minutes: 15
+    timeout-minutes: 60
     permissions:
       contents: write
       pull-requests: write
@@ -59,6 +66,36 @@ jobs:
           set -euo pipefail
           owner="${GITHUB_REPOSITORY%%/*}"
           name="${GITHUB_REPOSITORY#*/}"
+          # `retry ARGS...` runs `gh ARGS...` and prints its output. A failure
+          # whose message names a rate limit (secondary ones included), a server
+          # error or a network failure is tried up to 5 times, 10, 20, 40 and
+          # 80 seconds apart, with a warning on stderr; any other failure
+          # returns at once, with gh's message on stderr.
+          retry() {
+            local attempt=1 status out err
+            out="$(mktemp)"
+            err="$(mktemp)"
+            while :; do
+              status=0
+              gh "$@" > "$out" 2> "$err" < /dev/null || status=$?
+              if (( status == 0 )); then
+                cat "$out"
+                rm -f "$out" "$err"
+                return 0
+              fi
+              if (( attempt < 5 )) && grep -qiE \
+                  'rate limit|HTTP (408|5[0-9][0-9])|timed? ?out|connection (reset|refused)|unexpected EOF|something went wrong' \
+                  "$err"; then
+                echo "::warning::gh $1 $2: attempt $attempt of 5 failed, retrying: $(head -c 300 "$err" | tr '\r\n' '  ')" >&2
+                sleep $((5 << attempt))
+                attempt=$((attempt + 1))
+                continue
+              fi
+              cat "$err" >&2
+              rm -f "$out" "$err"
+              return "$status"
+            done
+          }
           # The pull requests to act on, as "number<TAB>node id" lines: open,
           # into main, not drafts, not in the queue, and with auto-merge off.
           wanted='.[] | select(.state == "OPEN" and .baseRefName == "main" and (.isDraft | not)
@@ -66,12 +103,12 @@ jobs:
           fields='id number state baseRefName isDraft isInMergeQueue autoMergeRequest { enabledAt }'
           if [[ "$GITHUB_EVENT_NAME" == pull_request_target ]]; then
             [[ "$PR_NUMBER" =~ ^[1-9][0-9]*$ ]] || { echo "::error::The event names no pull request"; exit 1; }
-            candidates="$(gh api graphql -f owner="$owner" -f name="$name" -F number="$PR_NUMBER" -f query="
+            candidates="$(retry api graphql -f owner="$owner" -f name="$name" -F number="$PR_NUMBER" -f query="
               query(\$owner: String!, \$name: String!, \$number: Int!) {
                 repository(owner: \$owner, name: \$name) { pullRequest(number: \$number) { $fields } }
               }" --jq "[.data.repository.pullRequest] | $wanted")"
           else
-            candidates="$(gh api graphql --paginate -f owner="$owner" -f name="$name" -f query="
+            candidates="$(retry api graphql --paginate -f owner="$owner" -f name="$name" -f query="
               query(\$owner: String!, \$name: String!, \$endCursor: String) {
                 repository(owner: \$owner, name: \$name) {
                   pullRequests(states: OPEN, baseRefName: \"main\", first: 100, after: \$endCursor) {
@@ -86,17 +123,24 @@ jobs:
             exit 0
           fi
           failed=0
+          refusal="$(mktemp)"
           while IFS=$'\t' read -r number id; do
-            if gh api graphql -f id="$id" -f query="
+            if retry api graphql -f id="$id" -f query="
                 mutation(\$id: ID!) {
                   enablePullRequestAutoMerge(input: {pullRequestId: \$id, mergeMethod: MERGE}) {
                     pullRequest { number }
                   }
-                }" < /dev/null > /dev/null; then
+                }" > /dev/null 2> "$refusal"; then
+              cat "$refusal" >&2
               echo "PR #$number: auto-merge is on."
+            elif grep -qi 'already' "$refusal"; then
+              echo "PR #$number: nothing to do: $(head -c 300 "$refusal" | tr '\r\n' '  ')"
             else
+              cat "$refusal" >&2
               echo "::error::PR #$number: GitHub refused to turn on auto-merge; its message is above."
               failed=1
             fi
+            # GitHub asks for at least a second between mutations.
+            sleep 1
           done <<< "$candidates"
           exit "$failed"
