@@ -22,7 +22,9 @@ objects for its source and its endomorphism equalizer.
 Composition is associative, unital, compatible with every parameter substitution and additive
 in each argument over any internal ring. For a commutative internal ring, it also commutes with
 the pointwise scalar action in each argument. Each law assumes only the equalizers it involves;
-no Cartesian closed structure or equalizers for unrelated objects are required.
+no Cartesian closed structure or equalizers for unrelated objects are required. Under the native
+inclusions, composition and identity are the restrictions of Mathlib's ambient
+`MonoidalClosed.comp` and `MonoidalClosed.id`.
 -/
 
 @[expose] public section

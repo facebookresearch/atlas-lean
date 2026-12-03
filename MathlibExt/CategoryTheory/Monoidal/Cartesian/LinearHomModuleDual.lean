@@ -136,6 +136,17 @@ inverse component of the forgetful comparison for module-valued duals is `𝟙 (
 lemma dualModuleFunctorForgetIso_inv_app (M : (ModuleObjCat R)ᵒᵖ) :
     (dualModuleFunctorForgetIso R).inv.app M = 𝟙 (dual R M.unop) := rfl
 
+variable {R} in
+/-- For a commutative internal ring `R` in a braided Cartesian closed category with equalizers,
+for `f : M ⟶ N`, `v : A ⟶ M.X` and `d : A ⟶ dual R N`, the dual map satisfies
+`evaluationPoints M (regular R) v (d ≫ ((dualModuleFunctor R).map f.op).hom)` equal to
+`evaluationPoints N (regular R) (v ≫ f.hom) d`. -/
+lemma evaluationPoints_dualModuleFunctor_map {M N : ModuleObjCat R} (f : M ⟶ N) {A : C}
+    (v : A ⟶ M.X) (d : A ⟶ dual R N) :
+    evaluationPoints M (regular R) v (d ≫ ((dualModuleFunctor R).map f.op).hom) =
+      evaluationPoints N (regular R) (v ≫ f.hom) d :=
+  evaluationPoints_precomp f (regular R) v d
+
 end Functor
 
 variable {R : C} [CommRingObj R]
@@ -161,17 +172,6 @@ def dualModuleIso (e : M ≅ N) : dualModule R N ≅ dualModule R M :=
 for `M,N` exist. Forgetting the fixed module-valued dual isomorphism of `e` gives `dualIso e`. -/
 lemma forget_mapIso_dualModuleIso (e : M ≅ N) :
     (forget R).mapIso (dualModuleIso e) = dualIso e := rfl
-
-/-- For a commutative internal ring `R` in a braided Cartesian category, suppose `M.X`,
-`M.X ⊗ M.X`, `R ⊗ M.X`, `N.X`, `N.X ⊗ N.X`, `R ⊗ N.X` are closed and the defining dual equalizers
-for `M,N` exist. For `f : M ⟶ N`, `v : A ⟶ M.X`, `d : A ⟶ dual R N`, evaluation of the fixed
-module-valued dual map at `v,d` is evaluation at `v ≫ f.hom,d`. Under the global functor hypotheses,
-this is the value equation for `(dualModuleFunctor R).map f.op`. -/
-lemma evaluationPoints_dualModuleFunctor_map (f : M ⟶ N) {A : C}
-    (v : A ⟶ M.X) (d : A ⟶ dual R N) :
-    evaluationPoints M (regular R) v (d ≫ (linearHomModulePrecomp f (regular R)).hom) =
-      evaluationPoints N (regular R) (v ≫ f.hom) d :=
-  evaluationPoints_precomp f (regular R) v d
 
 end FixedDualMaps
 
