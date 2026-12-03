@@ -10,6 +10,8 @@
 - [Feasible instances of SECOND-ORDER COPELAND MANIPULATION (unique winner)](second-order-copeland-manipulation-feasi.md)
 - [The SECOND-ORDER COPELAND MANIPULATION (unique winner) decision problem](second-order-copeland-manipulation-dec.md)
 - [SECOND-ORDER COPELAND MANIPULATION (unique winner) is NP-complete](second-order-copeland-manipulation-np-co.md)
+- [SECOND-ORDER COPELAND MANIPULATION (unique winner) belongs to NP](second-order-copeland-manipulation-mem-n.md)
+- [SAT reduces to SECOND-ORDER COPELAND MANIPULATION (unique winner)](sat-dec-poly-many-one-red-second-order-c.md)
 - [Instances of SHIFT BRIBERY for Borda](shift-bribery-borda-instance.md)
 - [Voters of the instance in SHIFT BRIBERY for Borda](voter.md)
 - [Vote after shifting the preferred candidate up in SHIFT BRIBERY for Borda](shift.md)

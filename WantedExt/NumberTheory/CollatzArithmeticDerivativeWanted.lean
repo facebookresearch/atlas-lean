@@ -29,7 +29,7 @@ The statements already proved, such as the oddness of every positive `n` with
 `MathlibExt/NumberTheory/CollatzArithmeticDerivative.lean`, except
 `IsCompatibleSemiprimePair.mod_five`, which lives in
 `MathlibExt/NumberTheory/CollatzArithmeticDerivativeModFive.lean`,
-`IsCompatibleSemiprimePair.mod_ten`, which lives in
+`IsCompatibleSemiprimePair.mod_ten` and `IsCompatibleSemiprimePair.odd`, which live in
 `MathlibExt/NumberTheory/CollatzArithmeticDerivativeModTen.lean`,
 `IsCompatibleSemiprimePair.bounds`, which lives in
 `MathlibExt/NumberTheory/CollatzArithmeticDerivativeBounds.lean`,
@@ -61,17 +61,6 @@ public import MathlibExt.NumberTheory.CollatzArithmeticDerivativePrimeRoots
 namespace MetaMathlibExt
 
 @[expose] public section
-
-/-- **Compatible semiprimes have odd prime factors.** Let $p, q, r, s$ be primes with
-$2(r + s) = p + q$ and $2rs = 3pq + 1$, so that the semiprimes $pq$ and $rs$ are compatible.
-Then $p$, $q$, $r$ and $s$ are all odd.
-
-Source: Zachary P. Bradshaw, *On a Family of Solutions to Arithmetic Differential Equations
-Involving the Collatz Map*, Journal of Integer Sequences 28 (2025), Article 25.1.8, Lemma 9
-(`jis-2025-25.1.8-lem-9`). -/
-public theorem_wanted IsCompatibleSemiprimePair.odd {p q r s : ℕ}
-    (h : IsCompatibleSemiprimePair p q r s) :
-    Odd p ∧ Odd q ∧ Odd r ∧ Odd s
 
 -- The reciprocal series is proved in
 -- `MathlibExt.NumberTheory.CompatibleSemiprimeReciprocals`, which this module publicly imports.
