@@ -73,38 +73,6 @@ theorem schreierAvoidingMultiplesCount_small :
     schreierAvoidingMultiplesCount 2 6 = 12 ∧ schreierAvoidingMultiplesCount 3 6 = 9 := by
   decide
 
-/-- **Initial values of the parent sequence.** For all natural numbers $u$ and $n$ with $n < 2u$,
-the parent sequence $d_{u,n}$ satisfies $d_{u,n} = 1$.
-
-Source: Hùng Việt Chu, Yubo Geng, Julian King, Steven J. Miller, Garrett Tresch and Zachary Louis
-Vasseur, *Linear Recurrences from Counting Schreier-Type Multisets*, INTEGERS 26 (2026),
-Article A53, Section 4. -/
-theorem schreierParentD_of_lt {u n : ℕ} (hn : n < 2 * u) : schreierParentD u n = 1 := by
-  rw [schreierParentD]
-  split_ifs <;> first | rfl | omega
-
-/-- **Recurrence for the parent sequence.** For all natural numbers $u \ge 1$ and $n \ge 2u$, the
-parent sequence $d_{u,n}$ satisfies $d_{u,n} = d_{u,n-u} + d_{u,n-2u+1}$.
-
-Source: Hùng Việt Chu, Yubo Geng, Julian King, Steven J. Miller, Garrett Tresch and Zachary Louis
-Vasseur, *Linear Recurrences from Counting Schreier-Type Multisets*, INTEGERS 26 (2026),
-Article A53, Section 4. -/
-theorem schreierParentD_rec {u n : ℕ} (hu : 1 ≤ u) (hn : 2 * u ≤ n) :
-    schreierParentD u n = schreierParentD u (n - u) + schreierParentD u (n - 2 * u + 1) := by
-  rw [schreierParentD]
-  split_ifs <;> first | rfl | omega
-
-/-- **Schreier sets avoiding multiples are counted by a subsequence of the parent sequence.**
-For every integer $u \ge 2$ and every integer $n \ge 1$, the number $|D_{u,n}|$ of Schreier-type
-sets avoiding multiples of $u$ equals the term $d_{u,un-(u-1)}$ of the parent sequence $d_{u,m}$.
-
-Source: Hùng Việt Chu, Yubo Geng, Julian King, Steven J. Miller, Garrett Tresch and Zachary Louis
-Vasseur, *Linear Recurrences from Counting Schreier-Type Multisets*, INTEGERS 26 (2026),
-Article A53, Proposition 3 (`integers-2026-A53-prop-3`). -/
-public theorem_wanted schreierAvoidingMultiplesCount_eq_schreierParentD {u n : ℕ} (hu : 2 ≤ u)
-    (hn : 1 ≤ n) :
-    schreierAvoidingMultiplesCount u n = schreierParentD u (u * n - (u - 1))
-
 end
 
 end MetaMathlibExt
