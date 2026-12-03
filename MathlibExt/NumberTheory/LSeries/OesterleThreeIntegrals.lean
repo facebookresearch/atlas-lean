@@ -90,8 +90,8 @@ end OesterleThreeIntegrals
 open OesterleThreeIntegrals
 
 /-- **The three integrals bound the dominating integral of `J(U*)`.** Let `d > 0`, let `R` be a
-finite set of forms `q = (a, b, c)` with `|b| ≤ a ≤ c`, `a > 0` and `b² - 4ac = -d`, let
-`h = |R|`, let `φ` be the dominating series of
+finite set of integral forms `q = (a, b, c) ∈ ℤ³` with `|b| ≤ a ≤ c`, `a > 0` and `b² - 4ac = -d`,
+let `h = |R|`, let `φ` be the dominating series of
 `MetaMathlibExt.LSeries_oesterleDominatingSeries_eq` for `R` and `U > 0`, let `M > 0`, put
 `γ(s) = M^s Γ(s)²`, and let `σ > 1`. Then
 $$\int_{\sigma - i\infty}^{\sigma + i\infty} d^{s - 1/2} \gamma(s + \tfrac12) \varphi(s)
