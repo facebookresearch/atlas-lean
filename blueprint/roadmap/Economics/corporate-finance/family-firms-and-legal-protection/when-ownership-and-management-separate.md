@@ -18,4 +18,4 @@ No page of this wiki. The source proof compares $V^{NS} = v_F + B$ with the welf
 
 ## Sources
 
-- M. Burkart, F. Panunzi and A. Shleifer, "Family Firms", *Journal of Finance* 58(5):2167–2201, 2003, [doi:10.1111/1540-6261.00601](https://doi.org/10.1111/1540-6261.00601), locators refer to the authors' accepted manuscript at LSE Research Online, eprint 69549, <http://eprints.lse.ac.uk/69549/>: Lemma 1 (Section II.A, p. 13) and Proposition 1 (end of Section II.B, p. 18), with the proof of Proposition 1 in the appendix, p. 50.
+- M. Burkart, F. Panunzi and A. Shleifer, "Family Firms", *Journal of Finance* 58(5):2167–2201, 2003, [doi:10.1111/1540-6261.00601](https://doi.org/10.1111/1540-6261.00601), locators refer to the authors' accepted manuscript at LSE Research Online, eprint 69549, <http://eprints.lse.ac.uk/69549/>: Lemma 1 (Section II.A, p. 13) and Proposition 1 (Section II.B, p. 18), with the proof of Proposition 1 in the appendix, p. 50.
