@@ -24,14 +24,6 @@ have equal lengths, a $d$-tape automaton is no more powerful than a finite autom
 universal prefix without being universal: with one tape and transitions labeled $1$, $10$ and $00$, the word $1$ is a universal
 prefix but configurations starting with $01$ are rejected.
 
-## Depends on
-
-None.
-
-## Proof depends on
-
-None.
-
 ## Sources
 
 - T. Jolivet and J. Kari, "Undecidable properties of self-affine sets and multi-tape automata", in *Mathematical Foundations of Computer Science 2014*, Lecture Notes in Computer Science 8634, pp. 352–364, Springer, 2014, doi:10.1007/978-3-662-44522-8_30; numbering of the version arXiv:1401.0705v2: Section 2.1, Remark 2.2, Section 2.3 (universal states and universal prefixes) and Example 2.4.
