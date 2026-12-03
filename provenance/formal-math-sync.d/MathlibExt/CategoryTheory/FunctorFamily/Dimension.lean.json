@@ -1,0 +1,13 @@
+{
+  "rows": [
+    {
+      "path": "MathlibExt/CategoryTheory/FunctorFamily/Dimension.lean",
+      "backport": "not-needed",
+      "disposition": "diverged",
+      "published_sha256": "3afd30e8df326e702af30ebbee20da7cafae93a5458fa9b55c77528ed31b5fc5",
+      "upstream_sha256": "6bed15be8d763b51ce44cad657d40943cd750b26671f5c2b4898330d97c9a29f",
+      "upstream_commit": "c61a9e819319f9ed30f2b8182c6af3c9f3db49ee",
+      "rationale": "The support of an independently indexed family of actual functors consists of degrees with a nonzero object image. Uniform vanishing above a degree uses only the order relation; exact dimension adds a nonzero witness and the stronger order laws. Degreewise natural isomorphisms preserve these predicates, and the zero family has every upper bound without an exact dimension. Preserve all original statements, worlds and proofs; adapt only the Atlas header."
+    }
+  ]
+}
