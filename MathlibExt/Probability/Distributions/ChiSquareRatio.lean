@@ -285,9 +285,12 @@ private theorem log_one_add_le_cubic_for_chiSquareRatio {ε : ℝ} (hε : 0 ≤ 
   norm_num at h
   linarith
 
-/-- For `0 < ε < 1`, the probability that the first block's normalized chi-square mass is at
-most `(1 - ε) * k / (k + l)` is bounded by `exp (-k * ε² / 4)`, as in the proof of
-Dasgupta–Gupta, Theorem 2.1. Both degrees `k` and `l` are positive. -/
+/-- Let `X` and `Y` be independent chi-square variables with positive integer degrees `k` and `l`,
+respectively, and put `R = X / (X + Y)`. For `0 < ε < 1`, the probability of
+`R ≤ (1 - ε) * k / (k + l)` is at most `exp (-k * ε² / 4)`.
+
+See Dasgupta and Gupta,
+[proof of Theorem 2.1, p. 62](https://cseweb.ucsd.edu/~dasgupta/papers/jl.pdf). -/
 theorem chiSquareRatio_measure_le_one_sub {k l : ℕ} (hk : 0 < k) (hl : 0 < l)
     {ε : ℝ} (hε₀ : 0 < ε) (hε₁ : ε < 1) :
     (chiSquareMeasure k).prod (chiSquareMeasure l)
@@ -302,10 +305,13 @@ theorem chiSquareRatio_measure_le_one_sub {k l : ℕ} (hk : 0 < k) (hl : 0 < l)
       exact log_one_sub_le_quadratic hε₀.le hε₁
     _ = _ := by ring
 
-/-- For `0 < ε`, the probability that the first block's normalized chi-square mass is at least
-`(1 + ε) * k / (k + l)` is bounded by `exp (-(k / 2) * (ε² / 2 - ε³ / 3))`, as in the proof
-of Dasgupta–Gupta, Theorem 2.1. Both degrees `k` and `l` are positive; the bound is useful in
-particular for `0 < ε < 1`. -/
+/-- Let `X` and `Y` be independent chi-square variables with positive integer degrees `k` and `l`,
+respectively, and put `R = X / (X + Y)`. For `0 < ε`, the probability of
+`R ≥ (1 + ε) * k / (k + l)` is at most `exp (-(k / 2) * (ε² / 2 - ε³ / 3))`.
+The bound is useful in particular for `0 < ε < 1`.
+
+See Dasgupta and Gupta,
+[proof of Theorem 2.1, p. 62](https://cseweb.ucsd.edu/~dasgupta/papers/jl.pdf). -/
 theorem chiSquareRatio_measure_ge_one_add {k l : ℕ} (hk : 0 < k) (hl : 0 < l)
     {ε : ℝ} (hε : 0 < ε) :
     (chiSquareMeasure k).prod (chiSquareMeasure l)
