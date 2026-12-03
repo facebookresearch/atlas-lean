@@ -98,6 +98,71 @@ example : exampleAutomaton.Reachable (true, onePoint) := by
   exact ((Relation.ReflTransGen.single ⟨.inl 1, .time positiveDwell⟩).tail
     ⟨.inl 1, .time positiveDwell⟩).tail ⟨.inr true, .jump otherJump⟩
 
+-- The velocity switches at coordinate 1; each segment only checks its interior derivative.
+private noncomputable def slopedAutomaton : ClosedInvariantAutomaton Bool Bool 1 :=
+  { exampleAutomaton with
+    invariant _ := Set.univ
+    flow _ x := if x 0 < 1 then {onePoint} else {(2 : ℝ) • onePoint} }
+
+private theorem slopedDwell (a v : Point)
+    (allowed : ∀ t ∈ Set.Ioo (0 : ℝ) 1, v ∈ slopedAutomaton.flow false (a + t • v)) :
+    slopedAutomaton.TimeStep 1 (false, a) (false, a + v) := by
+  have h (t : ℝ) : HasDerivAt (fun u : ℝ ↦ a + u • v) v t := by
+    simp [hasDerivAt_iff_isLittleO, add_sub_add_left_eq_sub, sub_smul]
+  have hc : Continuous (fun t : ℝ ↦ a + t • v) :=
+    continuous_iff_continuousAt.mpr fun t ↦ (h t).continuousAt
+  simpa only [NNReal.coe_one, zero_smul, add_zero, one_smul] using
+    (ClosedInvariantAutomaton.TimeStep.segment (H := slopedAutomaton) false 1 (by norm_num)
+      (fun t : ℝ ↦ a + t • v) hc.continuousOn (fun _ _ ↦ Set.mem_univ _)
+      (fun t ht ↦ ⟨v, allowed t (by simpa only [NNReal.coe_one] using ht),
+        (h t).hasDerivWithinAt⟩))
+
+-- Directly check the summed duration of two moving segments with different slopes.
+example : slopedAutomaton.TimeStep 2 (false, 0) (false, EuclideanSpace.single 0 3) := by
+  have left : slopedAutomaton.TimeStep 1 (false, 0) (false, onePoint) := by
+    simpa only [zero_add] using slopedDwell 0 onePoint (fun t ht ↦ by
+      have bound : ((0 : Point) + t • onePoint) 0 < 1 := by
+        simpa [onePoint, PiLp.smul_apply, PiLp.single_apply] using ht.2
+      simp only [slopedAutomaton, ite_eq_left bound, Set.mem_singleton_iff])
+  have right : slopedAutomaton.TimeStep 1 (false, onePoint)
+      (false, onePoint + (2 : ℝ) • onePoint) := by
+    apply slopedDwell
+    intro t ht
+    have bound : ¬ (onePoint + t • ((2 : ℝ) • onePoint)) 0 < 1 := by
+      have hle : (1 : ℝ) ≤ 1 + t * 2 := le_add_of_nonneg_right (mul_nonneg ht.1.le (by norm_num))
+      simpa [onePoint, PiLp.add_apply, PiLp.smul_apply, PiLp.single_apply] using not_lt_of_ge hle
+    simp only [slopedAutomaton, ite_eq_right bound, Set.mem_singleton_iff]
+  have endpoint : onePoint + (2 : ℝ) • onePoint = EuclideanSpace.single 0 3 := by
+    ext i
+    have hi : i = 0 := Subsingleton.elim _ _
+    subst i
+    norm_num [onePoint, PiLp.add_apply, PiLp.smul_apply, PiLp.single_apply]
+  have elapsed : (1 : ℝ≥0) + 1 = 2 := by norm_num
+  have joined : slopedAutomaton.TimeStep (1 + 1) (false, 0)
+      (false, onePoint + (2 : ℝ) • onePoint) := .append left right
+  rwa [elapsed, endpoint] at joined
+
+-- The endpoints satisfy the invariant, but an empty flow rules out even a stationary unit arc.
+private noncomputable def emptyFlowAutomaton : ClosedInvariantAutomaton Bool Bool 1 :=
+  { exampleAutomaton with
+    invariant _ := Set.univ
+    flow _ _ := ∅ }
+
+private theorem emptyFlow_duration_eq_zero {r : ℝ≥0} {s t : Bool × Point}
+    (step : emptyFlowAutomaton.TimeStep r s t) : r = 0 := by
+  induction step with
+  | stay => rfl
+  | segment _ r hr _ _ _ solves =>
+    have hr' : (0 : ℝ) < r := by exact_mod_cast hr
+    obtain ⟨_, hv, _⟩ := solves ((r : ℝ) / 2) ⟨half_pos hr', half_lt_self hr'⟩
+    exact (Set.notMem_empty _ hv).elim
+  | append _ _ ih₁ ih₂ => simp only [ih₁, ih₂, add_zero]
+
+example : ¬ emptyFlowAutomaton.TimeStep 1 (false, 0) (false, 0) := by
+  intro step
+  have h := emptyFlow_duration_eq_zero step
+  norm_num at h
+
 example : exampleAutomaton.Transition (.inr false) (false, 0) (true, 0) :=
   .jump firstJump
 
