@@ -62,9 +62,9 @@ example :
   · simpa only [Nat.mul_one, pow_one, neg_one_smul] using
       ExteriorAlgebra.koszulSwap_tmul ℤ V 1 1 a b
   · have hb : coordinate 1 (b : E) = (1 : ℤ) := by
-      simpa only [e, Pi.single_eq_same] using coordinate_ιMulti (1 : Fin 2) (1 : Fin 2)
+      simpa only [b, e, Pi.single_eq_same] using coordinate_ιMulti (1 : Fin 2) (1 : Fin 2)
     have ha : coordinate 0 (a : E) = (1 : ℤ) := by
-      simpa only [e, Pi.single_eq_same] using coordinate_ιMulti (0 : Fin 2) (0 : Fin 2)
+      simpa only [a, e, Pi.single_eq_same] using coordinate_ιMulti (0 : Fin 2) (0 : Fin 2)
     rw [ExteriorAlgebra.koszulSwap_tmul]
     simp only [Nat.mul_one, pow_one, neg_one_smul, map_neg, read_tmul, hb, ha, one_smul]
 example :
@@ -159,7 +159,8 @@ private lemma unshuffle_two :
   rw [exteriorPower.unshuffle_apply_ιMulti]
   change (∑ q : Q, F q) = _
   rw [(cosets.sum_comp F).symm, hu, Finset.sum_insert hn, Finset.sum_singleton]
-  dsimp only [cosets, Equiv.ofBijective, F]
+  change F (Quotient.mk'' (1 : G)) + F (Quotient.mk'' flip) = _
+  dsimp only [F]
   rw [exteriorPower.unshuffle_summand_representative,
     exteriorPower.unshuffle_summand_representative]
   have hl : (fun i : Fin 1 => (![e 0, e 1] : Fin 2 → V)
