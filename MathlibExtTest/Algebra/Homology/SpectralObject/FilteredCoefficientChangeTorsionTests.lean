@@ -14,6 +14,7 @@ import MathlibExt.Algebra.Homology.SpectralObject.FilteredComplexCoefficientChan
 import Mathlib.Algebra.Category.ModuleCat.Abelian
 import Mathlib.Algebra.Category.ModuleCat.Colimits
 import Mathlib.Algebra.Category.Grp.Abelian
+import Mathlib.Algebra.Category.Grp.Ulift
 import Mathlib.Algebra.Homology.HomotopyCategory.MappingCone
 import Mathlib.Algebra.Homology.SingleHomology
 import Mathlib.Data.ZMod.Basic
@@ -280,7 +281,7 @@ private abbrev U : C ⥤ AddCommGrpCat.{0} := forget₂ C AddCommGrpCat
 private instance : U.PreservesHomology := by infer_instance
 private abbrev FU := U.mapHomologicalComplex (ComplexShape.up ℤ)
 private abbrev Y := ofMonicComplexDiagram (diagram ⋙ FU)
-  (fun {i j} f => mapMonicComplexDiagram_mono U diagram diagram_mono f)
+  (fun f => mapMonicComplexDiagram_mono U diagram diagram_mono f)
 private abbrev coefficientIso := ofMonicComplexDiagramMapFunctorIso U diagram diagram_mono
 
 private abbrev upperComparison :
@@ -354,10 +355,10 @@ private abbrev coefficientAction (a : ℤ) : U ⟶ U :=
   (ModuleCat.smulNatTrans ℤ a).asHom
 
 example (a : ℤ) :
-    ((coefficientAction a).mapSpectralObject (Fin 3)).app X ≫ coefficientIso.hom =
+    ((coefficientAction a).coefficientChangeSpectralObject (Fin 3)).app X ≫ coefficientIso.hom =
       coefficientIso.hom ≫ ofMonicComplexDiagramMap
-        (fun {i j} f => mapMonicComplexDiagram_mono U diagram diagram_mono f)
-        (fun {i j} f => mapMonicComplexDiagram_mono U diagram diagram_mono f)
+        (fun f => mapMonicComplexDiagram_mono U diagram diagram_mono f)
+        (fun f => mapMonicComplexDiagram_mono U diagram diagram_mono f)
         (Functor.whiskerLeft diagram
           (NatTrans.mapHomologicalComplex (coefficientAction a) (ComplexShape.up ℤ))) :=
   ofMonicComplexDiagramMapFunctorIso_naturality_coefficient U
@@ -365,7 +366,7 @@ example (a : ℤ) :
 
 private abbrev adjustedBoundary (a : ℤ) : U.obj A ⟶ U.obj A :=
   U.map quotientClass ≫
-    ((((coefficientAction a).mapSpectralObject (Fin 3)).app X).hom (-1)).app (mk₁ f₁₂) ≫
+    ((((coefficientAction a).coefficientChangeSpectralObject (Fin 3)).app X).hom (-1)).app (mk₁ f₁₂) ≫
       upperComparison.hom ≫ Y.δ f₀₁ f₁₂ (-1) 0 (by decide) ≫ mappedDecode
 
 private theorem adjustedBoundary_formula (a : ℤ) :
@@ -420,5 +421,361 @@ example : adjustedBoundary 3 = 0 := by
 example : (U.map ((2 : ℤ) • 𝟙 A)) (1 : R) ≠ (U.map ((-2 : ℤ) • 𝟙 A)) (1 : R) := by
   change (2 : ℤ) • (1 : ZMod 6) ≠ (-2 : ℤ) • (1 : ZMod 6)
   decide
+
+
+
+-- The identity comparison is applied to the independently constructed quotient class.
+private abbrev identityCoefficientBoundary : A ⟶ A :=
+  quotientClass ≫
+    ((((Functor.coefficientChangeSpectralObjectIdIso C (Fin 3)).hom.app X).hom (-1)).app
+      (mk₁ f₁₂)) ≫ X.δ f₀₁ f₁₂ (-1) 0 (by decide) ≫ lowerDecode
+
+private lemma identityCoefficientBoundary_formula :
+    identityCoefficientBoundary = (2 : ℤ) • 𝟙 A := by
+  change quotientClass ≫ 𝟙 _ ≫ X.δ f₀₁ f₁₂ (-1) 0 (by decide) ≫ lowerDecode = _
+  rw [Category.id_comp]
+  exact factory_coordinate
+
+example : identityCoefficientBoundary (1 : R) = (2 : R) := by
+  rw [identityCoefficientBoundary_formula]
+  change (2 : ℤ) • (1 : R) = (2 : R)
+  norm_num
+
+-- Both concrete coefficient functors are exact; the second changes the carrier to ULift.
+private abbrev V : AddCommGrpCat.{0} ⥤ AddCommGrpCat.{0} :=
+  AddCommGrpCat.uliftFunctor.{0, 0}
+
+private instance liftedCoefficientHomology : V.PreservesHomology := by infer_instance
+
+private instance compositeCoefficientHomology : (U ⋙ V).PreservesHomology :=
+  Functor.preservesHomology_comp U V
+
+example : (U ⋙ V).PreservesHomology := by infer_instance
+
+private abbrev compositeCoefficientIso :=
+  Functor.coefficientChangeSpectralObjectCompIso U V (Fin 3)
+
+private abbrev compositeCoefficientObject :=
+  (U.coefficientChangeSpectralObject (Fin 3) ⋙
+    V.coefficientChangeSpectralObject (Fin 3)).obj X
+
+private abbrev compositeCoefficientBoundary : V.obj (U.obj A) ⟶ V.obj (U.obj A) :=
+  (U ⋙ V).map quotientClass ≫
+    (((compositeCoefficientIso.hom.app X).hom (-1)).app (mk₁ f₁₂)) ≫
+      compositeCoefficientObject.δ f₀₁ f₁₂ (-1) 0 (by decide) ≫
+        V.map (U.map lowerDecode)
+
+private lemma compositeCoefficientBoundary_formula :
+    compositeCoefficientBoundary = V.map (U.map ((2 : ℤ) • 𝟙 A)) := by
+  let dX := X.δ f₀₁ f₁₂ (-1) 0 (by decide)
+  have hU : U.map quotientClass ≫ U.map dX ≫ U.map lowerDecode =
+      U.map ((2 : ℤ) • 𝟙 A) := by
+    calc
+      _ = U.map (quotientClass ≫ (dX ≫ lowerDecode)) :=
+        (congrArg (fun f => U.map quotientClass ≫ f)
+          (U.map_comp dX lowerDecode).symm).trans
+            (U.map_comp quotientClass (dX ≫ lowerDecode)).symm
+      _ = _ := U.congr_map factory_coordinate
+  change V.map (U.map quotientClass) ≫ 𝟙 _ ≫
+    V.map (U.map dX) ≫ V.map (U.map lowerDecode) = _
+  rw [Category.id_comp]
+  calc
+    _ = V.map (U.map quotientClass ≫ (U.map dX ≫ U.map lowerDecode)) :=
+      (congrArg (fun f => V.map (U.map quotientClass) ≫ f)
+        (V.map_comp (U.map dX) (U.map lowerDecode)).symm).trans
+          (V.map_comp (U.map quotientClass) (U.map dX ≫ U.map lowerDecode)).symm
+    _ = _ := V.congr_map hU
+
+example : (compositeCoefficientBoundary (ULift.up (1 : R))).down = (2 : R) := by
+  rw [compositeCoefficientBoundary_formula]
+  change (2 : ℤ) • (1 : R) = (2 : R)
+  norm_num
+
+-- Scalar minus one is a genuinely nonidentity natural isomorphism of coefficients.
+private def negativeCoefficientIso : U ≅ U where
+  hom := coefficientAction (-1)
+  inv := coefficientAction (-1)
+  hom_inv_id := by
+    apply NatTrans.ext
+    funext B
+    ext x
+    change (-1 : ℤ) • ((-1 : ℤ) • (x : B)) = x
+    rw [smul_smul]
+    have h : (-1 : ℤ) * (-1) = 1 := by decide
+    rw [h, one_smul]
+  inv_hom_id := by
+    apply NatTrans.ext
+    funext B
+    ext x
+    change (-1 : ℤ) • ((-1 : ℤ) • (x : B)) = x
+    rw [smul_smul]
+    have h : (-1 : ℤ) * (-1) = 1 := by decide
+    rw [h, one_smul]
+
+private abbrev isomorphicCoefficientBoundary : U.obj A ⟶ U.obj A :=
+  U.map quotientClass ≫
+    ((((negativeCoefficientIso.coefficientChangeSpectralObject (Fin 3)).hom.app X).hom
+      (-1)).app (mk₁ f₁₂)) ≫ upperComparison.hom ≫
+        Y.δ f₀₁ f₁₂ (-1) 0 (by decide) ≫ mappedDecode
+
+example : isomorphicCoefficientBoundary (1 : R) = (4 : R) := by
+  change adjustedBoundary (-1) (1 : R) = (4 : R)
+  rw [adjustedBoundary_formula]
+  change (2 : ℤ) • ((-1 : ℤ) • (1 : R)) = (4 : R)
+  decide
+
+-- The actual connecting class enters an E-page through cycles and homology projection.
+private abbrev connectingClass : A ⟶ (X.H 0).obj (mk₁ f₀₁) :=
+  quotientClass ≫ X.δ f₀₁ f₁₂ (-1) 0 (by decide)
+
+private lemma connectingClass_coordinate :
+    connectingClass ≫ lowerDecode = (2 : ℤ) • 𝟙 A :=
+  (Category.assoc quotientClass (X.δ f₀₁ f₁₂ (-1) 0 (by decide)) lowerDecode).trans
+    factory_coordinate
+
+private abbrev coefficientObject := (U.coefficientChangeSpectralObject (Fin 3)).obj X
+
+private abbrev coefficientEShort : ShortComplex AddCommGrpCat.{0} :=
+  coefficientObject.shortComplex (𝟙 (0 : Fin 3)) f₀₁ (𝟙 (1 : Fin 3))
+    (-1) 0 1 (by decide) (by decide)
+
+private lemma coefficientEShort_f_zero : coefficientEShort.f = 0 :=
+  coefficientObject.δ_eq_zero_of_isIso₂ f₀₁ (𝟙 (1 : Fin 3)) inferInstance
+    (-1) 0 (by decide)
+
+private lemma coefficientEShort_g_zero : coefficientEShort.g = 0 :=
+  coefficientObject.δ_eq_zero_of_isIso₁ (𝟙 (0 : Fin 3)) f₀₁ inferInstance
+    0 1 (by decide)
+
+private abbrev rawECycles : U.obj A ⟶ coefficientEShort.cycles :=
+  coefficientEShort.liftCycles (U.map connectingClass)
+    (by rw [coefficientEShort_g_zero, comp_zero])
+
+private abbrev rawEClass : U.obj A ⟶ coefficientEShort.homology :=
+  rawECycles ≫ coefficientEShort.homologyπ
+
+private abbrev rawEDecodeH : coefficientEShort.homology ⟶ U.obj ((X.H 0).obj (mk₁ f₀₁)) :=
+  (coefficientObject.EIsoH f₀₁ (-1) 0 1 (by decide) (by decide)).hom
+
+private abbrev rawEDecode : coefficientEShort.homology ⟶ U.obj A :=
+  rawEDecodeH ≫ U.map lowerDecode
+
+private instance rawEDecodeIsIso : IsIso rawEDecode := by
+  dsimp only [rawEDecode, rawEDecodeH, lowerDecode]
+  infer_instance
+
+private lemma EProjection_decode :
+    coefficientEShort.homologyπ ≫ rawEDecodeH = coefficientEShort.iCycles := by
+  let h : coefficientEShort.LeftHomologyData :=
+    (coefficientObject.homologyDataIdId f₀₁ (-1) 0 1 (by decide) (by decide)).left
+  have hπ := ShortComplex.LeftHomologyData.homologyπ_comp_homologyIso_hom h
+  have hi := ShortComplex.LeftHomologyData.cyclesIso_hom_comp_i h
+  change coefficientEShort.homologyπ ≫ rawEDecodeH = h.cyclesIso.hom ≫ 𝟙 _ at hπ
+  change h.cyclesIso.hom ≫ 𝟙 _ = coefficientEShort.iCycles at hi
+  rw [Category.comp_id] at hπ hi
+  exact hπ.trans hi
+
+private lemma rawEClass_decodeH : rawEClass ≫ rawEDecodeH = U.map connectingClass := by
+  change (rawECycles ≫ coefficientEShort.homologyπ) ≫ rawEDecodeH = _
+  rw [Category.assoc, EProjection_decode]
+  exact coefficientEShort.liftCycles_i _ _
+
+private lemma rawEClass_coordinate : rawEClass ≫ rawEDecode = U.map ((2 : ℤ) • 𝟙 A) := by
+  calc
+    _ = (rawEClass ≫ rawEDecodeH) ≫ U.map lowerDecode :=
+      (Category.assoc rawEClass rawEDecodeH (U.map lowerDecode)).symm
+    _ = U.map connectingClass ≫ U.map lowerDecode :=
+      congrArg (fun f => f ≫ U.map lowerDecode) rawEClass_decodeH
+    _ = U.map (connectingClass ≫ lowerDecode) := (U.map_comp _ _).symm
+    _ = _ := U.congr_map connectingClass_coordinate
+
+private lemma rawEClass_value : (rawEClass ≫ rawEDecode) (1 : R) = (2 : R) := by
+  rw [rawEClass_coordinate]
+  change (2 : ℤ) • (1 : R) = (2 : R)
+  norm_num
+
+example : (rawEClass ≫ rawEDecode) (1 : R) = (2 : R) := rawEClass_value
+
+example : rawEClass (1 : R) ≠ 0 := by
+  intro h
+  have hz : rawEDecode (rawEClass (1 : R)) = 0 :=
+    (congrArg rawEDecode h).trans rawEDecode.hom.map_zero
+  have hv : (2 : R) = 0 := rawEClass_value.symm.trans hz
+  exact (by decide : (2 : R) ≠ 0) hv
+
+private abbrev coefficientEMap (a : ℤ) : coefficientEShort.homology ⟶
+    coefficientEShort.homology :=
+  (((coefficientAction a).coefficientChangeSpectralObject (Fin 3)).app X).EMap
+    (𝟙 (0 : Fin 3)) f₀₁ (𝟙 (1 : Fin 3)) (-1) 0 1 (by decide) (by decide)
+
+example (a : ℤ) : rawEClass ≫ coefficientEMap a =
+    rawEClass ≫
+      (mapFunctorEIso X U (𝟙 (0 : Fin 3)) f₀₁ (𝟙 (1 : Fin 3))
+        (-1) 0 1 (by decide) (by decide)).hom ≫
+          (coefficientAction a).app
+            (X.E (𝟙 (0 : Fin 3)) f₀₁ (𝟙 (1 : Fin 3))
+              (-1) 0 1 (by decide) (by decide)) ≫
+                (mapFunctorEIso X U (𝟙 (0 : Fin 3)) f₀₁ (𝟙 (1 : Fin 3))
+                  (-1) 0 1 (by decide) (by decide)).inv := by
+  exact congrArg (fun f : coefficientEShort.homology ⟶ coefficientEShort.homology =>
+    rawEClass ≫ f)
+    (NatTrans.coefficientChangeSpectralObject_EMap (coefficientAction a) (Fin 3) X
+      (𝟙 (0 : Fin 3)) f₀₁ (𝟙 (1 : Fin 3)) (-1) 0 1 (by decide) (by decide))
+
+private lemma coefficientEMap_decodeH (a : ℤ) :
+    coefficientEMap a ≫ rawEDecodeH =
+      rawEDecodeH ≫ (coefficientAction a).app ((X.H 0).obj (mk₁ f₀₁)) := by
+  let φ := ((coefficientAction a).coefficientChangeSpectralObject (Fin 3)).app X
+  have h := (ShortComplex.LeftHomologyMapData.ofZeros
+    (φ.shortComplexMap (𝟙 (0 : Fin 3)) f₀₁ (𝟙 (1 : Fin 3))
+      (-1) 0 1 (by decide) (by decide))
+    coefficientEShort_f_zero coefficientEShort_g_zero
+    coefficientEShort_f_zero coefficientEShort_g_zero).homologyMap_comm
+  change coefficientEMap a ≫ rawEDecodeH =
+    rawEDecodeH ≫ (coefficientAction a).app ((X.H 0).obj (mk₁ f₀₁)) at h
+  exact h
+
+private abbrev coefficientEBoundary (a : ℤ) : U.obj A ⟶ U.obj A :=
+  rawEClass ≫ coefficientEMap a ≫ rawEDecode
+
+private lemma coefficientEBoundary_formula (a : ℤ) :
+    coefficientEBoundary a = (coefficientAction a).app A ≫ U.map ((2 : ℤ) • 𝟙 A) := by
+  let γ := coefficientAction a
+  have hn := γ.naturality connectingClass
+  have hE := coefficientEMap_decodeH a
+  have hc : U.map connectingClass ≫ U.map lowerDecode = U.map ((2 : ℤ) • 𝟙 A) :=
+    (U.map_comp connectingClass lowerDecode).symm.trans
+      (U.congr_map connectingClass_coordinate)
+  change rawEClass ≫ coefficientEMap a ≫ rawEDecodeH ≫ U.map lowerDecode = _
+  calc
+    _ = rawEClass ≫ (coefficientEMap a ≫ rawEDecodeH) ≫ U.map lowerDecode := by
+      simp only [Category.assoc]
+    _ = rawEClass ≫ (rawEDecodeH ≫ γ.app ((X.H 0).obj (mk₁ f₀₁))) ≫
+        U.map lowerDecode :=
+      congrArg (fun f => rawEClass ≫ f ≫ U.map lowerDecode) hE
+    _ = (rawEClass ≫ rawEDecodeH) ≫ γ.app ((X.H 0).obj (mk₁ f₀₁)) ≫
+        U.map lowerDecode := by simp only [Category.assoc]
+    _ = U.map connectingClass ≫ γ.app ((X.H 0).obj (mk₁ f₀₁)) ≫ U.map lowerDecode :=
+      congrArg (fun f => f ≫ γ.app ((X.H 0).obj (mk₁ f₀₁)) ≫ U.map lowerDecode)
+        rawEClass_decodeH
+    _ = (U.map connectingClass ≫ γ.app ((X.H 0).obj (mk₁ f₀₁))) ≫ U.map lowerDecode :=
+      (Category.assoc _ _ _).symm
+    _ = (γ.app A ≫ U.map connectingClass) ≫ U.map lowerDecode :=
+      congrArg (fun f => f ≫ U.map lowerDecode) hn
+    _ = γ.app A ≫ (U.map connectingClass ≫ U.map lowerDecode) := Category.assoc _ _ _
+    _ = _ := congrArg (fun f => γ.app A ≫ f) hc
+
+private lemma coefficientEBoundary_negative_value :
+    coefficientEBoundary (-1) (1 : R) = (4 : R) := by
+  rw [coefficientEBoundary_formula]
+  change (2 : ℤ) • ((-1 : ℤ) • (1 : R)) = (4 : R)
+  decide
+
+example : coefficientEBoundary (-1) (1 : R) = (4 : R) :=
+  coefficientEBoundary_negative_value
+
+example : coefficientEMap (-1) (rawEClass (1 : R)) ≠ 0 := by
+  intro h
+  have hz : coefficientEBoundary (-1) (1 : R) = 0 := by
+    change rawEDecode (coefficientEMap (-1) (rawEClass (1 : R))) = 0
+    rw [h]
+    exact rawEDecode.hom.map_zero
+  have hv : (4 : R) = 0 := coefficientEBoundary_negative_value.symm.trans hz
+  exact (by decide : (4 : R) ≠ 0) hv
+
+private lemma coefficientEBoundary_three_zero : coefficientEBoundary 3 = 0 := by
+  rw [coefficientEBoundary_formula]
+  ext x
+  change (2 : ℤ) • ((3 : ℤ) • (x : R)) = 0
+  rw [smul_smul]
+  change (6 : ℤ) • (x : R) = 0
+  rw [zsmul_eq_mul]
+  have h : ((6 : ℤ) : R) = 0 := by decide
+  rw [h, zero_mul]
+
+example : rawEClass ≫ coefficientEMap 3 = 0 := by
+  apply (cancel_mono rawEDecode).1
+  have h := coefficientEBoundary_three_zero
+  change rawEClass ≫ coefficientEMap 3 ≫ rawEDecode = 0 at h
+  simpa only [Category.assoc, zero_comp] using h
+
+
+-- The extended-integer filtration retains all three pieces of the existing diagram.
+private def cutIndex (i : EInt) : Fin 3 :=
+  if i ≤ (0 : EInt) then 0 else if i ≤ (1 : EInt) then 1 else 2
+
+private lemma cutIndex_monotone : Monotone cutIndex := by
+  intro a b hab
+  by_cases ha₀ : a ≤ (0 : EInt)
+  · simpa only [cutIndex, if_pos ha₀] using Fin.zero_le (cutIndex b)
+  · have hb₀ : ¬ b ≤ (0 : EInt) := fun h => ha₀ (hab.trans h)
+    by_cases ha₁ : a ≤ (1 : EInt)
+    · by_cases hb₁ : b ≤ (1 : EInt)
+      · simpa only [cutIndex, if_neg ha₀, if_neg hb₀, if_pos ha₁, if_pos hb₁] using
+          (le_rfl : (1 : Fin 3) ≤ 1)
+      · simpa only [cutIndex, if_neg ha₀, if_neg hb₀, if_pos ha₁, if_neg hb₁] using
+          (by decide : (1 : Fin 3) ≤ 2)
+    · have hb₁ : ¬ b ≤ (1 : EInt) := fun h => ha₁ (hab.trans h)
+      simpa only [cutIndex, if_neg ha₀, if_neg hb₀, if_neg ha₁, if_neg hb₁] using
+        (le_rfl : (2 : Fin 3) ≤ 2)
+
+private def cutoffFunctor : EInt ⥤ Fin 3 where
+  obj := cutIndex
+  map f := homOfLE (cutIndex_monotone (leOfHom f))
+  map_id _ := Subsingleton.elim _ _
+  map_comp _ _ := Subsingleton.elim _ _
+
+private abbrev eIntDiagram : EInt ⥤ CochainComplex C ℤ := cutoffFunctor ⋙ diagram
+
+private abbrev eIntInterval : CochainComplex C ℤ :=
+  intervalComplex eIntDiagram 0 1 (by decide)
+
+private abbrev eIntProjection : J.X 0 ⟶ eIntInterval.X 0 :=
+  (intervalComplexπ eIntDiagram 0 1 (by decide)).f 0
+
+-- The degree-zero unit is formed before the quotient decoder is constructed.
+private def rawEIntUnit : J.X 0 := e₀.inv (1 : R)
+
+private def rawEIntQuotientUnit : eIntInterval.X 0 := eIntProjection rawEIntUnit
+
+private abbrev eIntCofork : CokernelCofork (0 : O.X 0 ⟶ J.X 0) :=
+  intervalComponentCofork eIntDiagram 0 1 (by decide) 0
+
+private abbrev eIntColimit : IsColimit eIntCofork :=
+  intervalComponentIsColimit eIntDiagram 0 1 (by decide) 0
+
+private def eIntDecodeCofork : CokernelCofork (0 : O.X 0 ⟶ J.X 0) :=
+  CokernelCofork.ofπ e₀.hom (by simp only [zero_comp])
+
+private abbrev eIntDecode : eIntInterval.X 0 ⟶ A :=
+  eIntColimit.desc eIntDecodeCofork
+
+private lemma eIntProjection_decode : eIntProjection ≫ eIntDecode = e₀.hom := by
+  have h := eIntColimit.fac eIntDecodeCofork WalkingParallelPair.one
+  change eIntProjection ≫ eIntDecode = e₀.hom at h
+  exact h
+
+example : eIntCofork.π ≫ eIntDecode = e₀.hom := eIntProjection_decode
+
+private lemma eIntQuotient_unit_value : eIntDecode rawEIntQuotientUnit = (1 : R) := by
+  have h := congrArg (fun f : J.X 0 ⟶ A => f rawEIntUnit) eIntProjection_decode
+  have hi := congrArg (fun f : A ⟶ A => f (1 : R)) e₀.inv_hom_id
+  change e₀.hom (e₀.inv (1 : R)) = (1 : R) at hi
+  change eIntDecode rawEIntQuotientUnit = e₀.hom (e₀.inv (1 : R)) at h
+  exact h.trans hi
+
+example : eIntDecode rawEIntQuotientUnit = (1 : R) := eIntQuotient_unit_value
+
+example : rawEIntQuotientUnit ≠ 0 := by
+  intro h
+  have hz : eIntDecode rawEIntQuotientUnit = 0 :=
+    (congrArg eIntDecode h).trans eIntDecode.hom.map_zero
+  have hv : (1 : R) = 0 := eIntQuotient_unit_value.symm.trans hz
+  exact (by decide : (1 : R) ≠ 0) hv
+
+/-- Multiplication by two on ZMod 6 is not assumed monic: only the actual cone inclusion
+is needed for the short-exact cokernel sequence. -/
+example : (CategoryTheory.cokernelCompShortComplex φ inclusion).ShortExact :=
+  CategoryTheory.cokernelCompShortComplex_shortExact φ inclusion
 
 end FilteredCoefficientChangeTorsionTests
