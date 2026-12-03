@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/CategoryTheory/CategoryHomology/BarSimplicial.lean", "backport": "not-needed", "disposition": "diverged", "published_sha256": "591c2959ff38315a549c9b54dda3ddbe81723b6a3172a3ff06b054268ff8b47f", "rationale": "Reuse the canonical primary coefficientBarSimplicial and alternating-face coefficientBarComplex under the same sized-coproduct and preadditive hypotheses. Retain the low-level Data API, old map_δ/map_σ characterizations and the Abelian normalized-complex and category-homology extensions, with independent worlds unchanged.", "upstream_commit": "9a495da20622876d4a72852b4de7e0921e976bc0", "upstream_sha256": "a01b5a402b9c59a7e2ec6ca2cdbc3b496aaed04c065e7a296d60d372082fb6e9"}
+  ]
+}
