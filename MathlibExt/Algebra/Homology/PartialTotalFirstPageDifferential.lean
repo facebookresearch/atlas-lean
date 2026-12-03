@@ -105,7 +105,7 @@ theorem partialTotalE₁RowDifferential_eq_connectingDifferential (m q : ℕ) :
     dsimp only [n, n', CategoryTheory.Abelian.SpectralObject.coreE₁IncreasingHomologicalNat]
     simp only [Nat.cast_add, Nat.cast_one]
     omega
-  let hi := B.partialTotalE₁MiddleIndex m q
+  let hi := partialTotalE₁MiddleIndex m q
   let idx := CategoryTheory.Abelian.SpectralObject.firstPageIndexArrowIso
     core (m + 1, q) ((core).i₂ (m, q)) ((core).i₂ (m + 1, q)) hi rfl
   let idxC := CategoryTheory.Abelian.SpectralObject.firstPageMappedIndexArrowIso

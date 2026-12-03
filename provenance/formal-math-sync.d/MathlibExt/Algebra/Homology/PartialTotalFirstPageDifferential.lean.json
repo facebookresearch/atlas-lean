@@ -1,5 +1,5 @@
 {
   "rows": [
-    {"path": "MathlibExt/Algebra/Homology/PartialTotalFirstPageDifferential.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "d49f792394a98cfffd466cabdac818c06d35c77538a3d3c2679dfffce3f18501", "rationale": "ATLAS adds its copyright notice and identifies the first-page differential with the same successor connecting morphism through explicit endpoint coordinates, stage-isomorphism cancellation and the signed horizontal row cocycle.", "upstream_commit": "9a495da20622876d4a72852b4de7e0921e976bc0", "upstream_sha256": "389c085066f57ca62f4faf313a35b0437a36ad13211f192027ee89ca0b358f5a"}
+    {"path": "MathlibExt/Algebra/Homology/PartialTotalFirstPageDifferential.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "47f4046f505e16e4a82d5e43fcb2f531abe421ef9d4046e202f893501361d847", "rationale": "ATLAS adds its copyright notice and computes the first-page differential through the same successor connecting morphism, explicit core-index transport and the signed horizontal row cocycle.", "upstream_commit": "9a495da20622876d4a72852b4de7e0921e976bc0", "upstream_sha256": "389c085066f57ca62f4faf313a35b0437a36ad13211f192027ee89ca0b358f5a"}
   ]
 }

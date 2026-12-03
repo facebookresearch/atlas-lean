@@ -152,18 +152,18 @@ transport of their common endpoint. -/
 @[reassoc]
 theorem partialTotalE₁LowerSuccIso_index_upper (m q : ℕ) :
     (eqToIso (congrArg B.partialTotalEIntFiltration.obj
-        (B.partialTotalE₁MiddleIndex m q))).hom ≫
+        (partialTotalE₁MiddleIndex m q))).hom ≫
         (B.partialTotalE₁LowerSuccIso m q).hom =
       (B.partialTotalE₁UpperIso m q).hom := by
   dsimp only [partialTotalE₁LowerSuccIso, partialTotalE₁UpperIso]
-  simp only [Iso.trans_hom, eqToIso_hom]
+  simp only [Iso.trans_hom, CategoryTheory.eqToIso.hom]
   rw [← Category.assoc, CategoryTheory.eqToHom_trans]
 
 /-- Compatibility of the chain interval charts with adjacent filtration stages. -/
 @[reassoc]
 theorem partialTotalE₁ChainMiddleChart (m q : ℕ) :
     (eqToIso (congrArg B.partialTotalEIntFiltration.obj
-        (B.partialTotalE₁MiddleIndex m q))).hom ≫
+        (partialTotalE₁MiddleIndex m q))).hom ≫
         ((B.partialTotalE₁StepIso (m + 1) q).app 0).hom ≫
         (B.partialTotalAdjacentStepChainIso m).hom =
       ((B.partialTotalE₁StepIso m q).app 1).hom := by
@@ -178,15 +178,28 @@ theorem partialTotalE₁ChainMiddleChart (m q : ℕ) :
 
 /-- Each cochain interval coordinate is the extension of its chain interval coordinate. -/
 theorem partialTotalE₁CochainStepIso_app (p q : ℕ) (i : Fin 2) :
-    (B.partialTotalE₁CochainStepIso p q).app i =
-      (ComplexShape.embeddingDownNat.extendFunctor C).mapIso
-        ((B.partialTotalE₁StepIso p q).app i) := by
-  apply Iso.ext
-  fin_cases i <;>
+    HEq ((B.partialTotalE₁CochainStepIso p q).app i)
+      ((ComplexShape.embeddingDownNat.extendFunctor C).mapIso
+        ((B.partialTotalE₁StepIso p q).app i)) := by
+  fin_cases i <;> apply heq_of_eq <;> apply Iso.ext <;>
     simp only [partialTotalE₁CochainStepIso, Iso.app_hom, Iso.trans_hom,
       Iso.symm_hom, Functor.mapIso_hom, NatTrans.comp_app,
       Functor.mapComposableArrowsObjMk₁Iso, ComposableArrows.isoMk₁,
       Category.id_comp, Category.comp_id]
+
+/-- The lower cochain interval coordinate is the extension of the lower chain coordinate. -/
+theorem partialTotalE₁CochainStepIso_app_zero (p q : ℕ) :
+    (B.partialTotalE₁CochainStepIso p q).app 0 =
+      (ComplexShape.embeddingDownNat.extendFunctor C).mapIso
+        ((B.partialTotalE₁StepIso p q).app 0) :=
+  eq_of_heq (B.partialTotalE₁CochainStepIso_app p q 0)
+
+/-- The upper cochain interval coordinate is the extension of the upper chain coordinate. -/
+theorem partialTotalE₁CochainStepIso_app_one (p q : ℕ) :
+    (B.partialTotalE₁CochainStepIso p q).app 1 =
+      (ComplexShape.embeddingDownNat.extendFunctor C).mapIso
+        ((B.partialTotalE₁StepIso p q).app 1) :=
+  eq_of_heq (B.partialTotalE₁CochainStepIso_app p q 1)
 
 /-- The adjacent cochain-stage isomorphism is the extension of the chain-stage isomorphism. -/
 theorem partialTotalAdjacentStepCochainIso_eq_mapChain (m : ℕ) :
@@ -196,23 +209,24 @@ theorem partialTotalAdjacentStepCochainIso_eq_mapChain (m : ℕ) :
   dsimp only [partialTotalAdjacentStepCochainIso, partialTotalAdjacentStepChainIso]
   congr 1
   apply Iso.ext
-  simp only [Iso.trans_hom, Iso.symm_hom, eqToIso_hom, eqToIso_inv,
+  simp only [Iso.trans_hom, Iso.symm_hom, CategoryTheory.eqToIso.hom,
+    CategoryTheory.eqToIso.inv,
     CategoryTheory.eqToHom_trans]
 
 /-- Cochain extension preserves the common-endpoint coordinate equation. -/
 @[reassoc]
 theorem partialTotalE₁CochainMiddleChart (m q : ℕ) :
     (eqToIso (congrArg B.partialTotalCochainFiltration.obj
-        (B.partialTotalE₁MiddleIndex m q))).hom ≫
+        (partialTotalE₁MiddleIndex m q))).hom ≫
         ((B.partialTotalE₁CochainStepIso (m + 1) q).app 0).hom ≫
         (B.partialTotalAdjacentStepCochainIso m).hom =
       ((B.partialTotalE₁CochainStepIso m q).app 1).hom := by
   let E := ComplexShape.embeddingDownNat.extendFunctor C
   have h := congrArg E.map (B.partialTotalE₁ChainMiddleChart m q)
   simp only [Functor.map_comp] at h
-  rw [B.partialTotalE₁CochainStepIso_app, B.partialTotalE₁CochainStepIso_app,
+  rw [B.partialTotalE₁CochainStepIso_app_zero, B.partialTotalE₁CochainStepIso_app_one,
     B.partialTotalAdjacentStepCochainIso_eq_mapChain]
-  simpa only [E, Functor.mapIso_hom, eqToIso_hom, CategoryTheory.eqToHom_map,
+  simpa only [E, Functor.mapIso_hom, CategoryTheory.eqToIso.hom, CategoryTheory.eqToHom_map,
     Functor.comp_obj] using h
 
 /-- Interval-to-cone homology coordinates as a natural isomorphism. -/
