@@ -13,6 +13,7 @@ import Mathlib.Data.Nat.Factorization.Basic
 import Mathlib.Data.Nat.Prime.Basic
 import Mathlib.Data.Nat.PrimeFin
 import Mathlib.Tactic.NormNum
+import Mathlib.Tactic.NormNum.Prime
 import MathlibExt.NumberTheory.ArithmeticFunction.BiunitaryTriperfect
 
 /-! # Tests for `MathlibExt.NumberTheory.ArithmeticFunction.BiunitaryTriperfect` -/
@@ -121,6 +122,72 @@ example (N : ℕ) (hN : 0 < N) (hσ : sigmaBiunitary N = 3 * N)
   rw [h216] at h24
   exact h24
 
+-- The witnesses used at the three small exponents are primes outside the excluded set.
+example : ∀ p ∈ ({5, 7, 17, 157} : Finset ℕ),
+    p.Prime ∧ p ∉ ({2, 3, 41, 547} : Finset ℕ) := by decide
+
+-- Direct witnesses at the three small exponents.
+example : 5 ∣ sigmaBiunitary (13 ^ 2) ∧ 17 ∣ sigmaBiunitary (13 ^ 2) := by
+  rw [sigmaBiunitary_prime_pow_eq_mul_sum (p := 13) (by decide) 2 (by decide)]
+  norm_num [Finset.sum_range_succ]
+
+example : 5 ∣ sigmaBiunitary (13 ^ 3) ∧ 7 ∣ sigmaBiunitary (13 ^ 3) := by
+  rw [sigmaBiunitary_prime_pow_eq_mul_sum (p := 13) (by decide) 3 (by decide)]
+  norm_num [Finset.sum_range_succ]
+
+example : 7 ∣ sigmaBiunitary (13 ^ 4) ∧ 157 ∣ sigmaBiunitary (13 ^ 4) := by
+  rw [sigmaBiunitary_prime_pow_eq_mul_sum (p := 13) (by decide) 4 (by decide)]
+  norm_num [Finset.sum_range_succ]
+
+-- The geometric block has length three (a multiple of three), four (even), or five (odd).
+example : (157 : ℕ) ≠ 61 ∧ Nat.Prime 157 ∧ Nat.Prime 61 ∧
+    157 ∣ sigmaBiunitary (13 ^ 5) ∧ 61 ∣ sigmaBiunitary (13 ^ 5) ∧
+    157 ∉ ({2, 3, 41, 547} : Finset ℕ) ∧ 61 ∉ ({2, 3, 41, 547} : Finset ℕ) := by
+  rw [sigmaBiunitary_prime_pow_eq_mul_sum (p := 13) (by decide) 5 (by decide)]
+  refine ⟨by decide, by decide, by decide, ?_, ?_, by decide, by decide⟩ <;>
+    norm_num [Finset.sum_range_succ]
+
+example : (14281 : ℕ) ≠ 5 ∧ Nat.Prime 14281 ∧ Nat.Prime 5 ∧
+    14281 ∣ sigmaBiunitary (13 ^ 7) ∧ 5 ∣ sigmaBiunitary (13 ^ 7) ∧
+    14281 ∉ ({2, 3, 41, 547} : Finset ℕ) ∧ 5 ∉ ({2, 3, 41, 547} : Finset ℕ) := by
+  rw [sigmaBiunitary_prime_pow_eq_mul_sum (p := 13) (by decide) 7 (by decide)]
+  refine ⟨by decide, by norm_num, by decide, ?_, ?_, by decide, by decide⟩ <;>
+    norm_num [Finset.sum_range_succ]
+
+example : (11 : ℕ) ≠ 30941 ∧ Nat.Prime 11 ∧ Nat.Prime 30941 ∧
+    11 ∣ sigmaBiunitary (13 ^ 9) ∧ 30941 ∣ sigmaBiunitary (13 ^ 9) ∧
+    11 ∉ ({2, 3, 41, 547} : Finset ℕ) ∧ 30941 ∉ ({2, 3, 41, 547} : Finset ℕ) := by
+  rw [sigmaBiunitary_prime_pow_eq_mul_sum (p := 13) (by decide) 9 (by decide)]
+  refine ⟨by decide, by decide, by norm_num, ?_, ?_, by decide, by decide⟩ <;>
+    norm_num [Finset.sum_range_succ]
+
+-- Order certificates for the excluded primes and replacement prime divisibilities.
+example : (13 : ℕ) ^ 40 % 41 = 1 ∧ 13 ^ 20 % 41 = 40 ∧ 13 ^ 8 % 41 = 10 ∧
+    (13 : ℕ) ^ 40 % 14281 = 1 ∧ 13 ^ 20 % 14281 = 14280 := by
+  norm_num
+
+example : (13 : ℕ) ^ 21 % 547 = 1 ∧ 13 ^ 7 % 547 = 506 ∧ 13 ^ 3 % 547 = 9 ∧
+    (13 : ℕ) ^ 3 % 61 = 1 := by
+  norm_num
+
+example (g : ℕ) (hg : 2 ≤ g) : 2 ≤ (sigmaBiunitary (13 ^ g)).primeFactors.card := by
+  obtain ⟨p, q, hpq, hp, hq, hpd, hqd, -, -⟩ :=
+    exists_two_primes_dvd_sigmaBiunitary_thirteen_pow g hg
+  have hσ : sigmaBiunitary (13 ^ g) ≠ 0 := by
+    rw [sigmaBiunitary_prime_pow_eq_mul_sum (p := 13) (by decide) g (by omega)]
+    have hr : 0 ∈ Finset.range ((g + 1) / 2) := Finset.mem_range.mpr (by omega)
+    have hpos : 0 < ∑ i ∈ Finset.range ((g + 1) / 2), (13 : ℕ) ^ i :=
+      lt_of_lt_of_le (by decide : 0 < (13 : ℕ) ^ 0)
+        (Finset.single_le_sum (fun i _ => Nat.zero_le ((13 : ℕ) ^ i)) hr)
+    exact (mul_pos (Nat.succ_pos _) hpos).ne'
+  have hsubset : ({p, q} : Finset ℕ) ⊆ (sigmaBiunitary (13 ^ g)).primeFactors := by
+    intro r hr
+    simp only [Finset.mem_insert, Finset.mem_singleton] at hr
+    rcases hr with rfl | rfl
+    · exact Nat.mem_primeFactors.mpr ⟨hp, hpd, hσ⟩
+    · exact Nat.mem_primeFactors.mpr ⟨hq, hqd, hσ⟩
+  simpa [hpq] using Finset.card_le_card hsubset
+
 -- The same conclusion from the divisibility hypothesis `27 ∣ N`.
 example (N : ℕ) (hN : 0 < N) (hσ : sigmaBiunitary N = 3 * N) (h27 : 27 ∣ N) :
     16 ∣ N := by
@@ -186,13 +253,11 @@ example : 13 ∣ sigmaBiunitary (3 ^ 12) ∧ Nat.Prime 13 ∧ 5 < 13 ∧ 13 ^ 2 
 example : 7 ∣ sigmaBiunitary (3 ^ 16) ∧ Nat.Prime 7 ∧ 5 < 7 ∧ 7 ^ 2 ≤ (3 ^ 8 - 1) / 2 := by
   rw [sigmaBiunitary_three_pow_eq_mul 16 9 1 (by decide) (by decide) (by decide)]
   norm_num
-  decide
 
 -- The composite geometric factor 88573 = 23 · 3851 also gives case (C) at `t = 12`.
 example : 23 ∣ sigmaBiunitary (3 ^ 22) ∧ Nat.Prime 23 ∧ 5 < 23 ∧ 23 ^ 2 ≤ (3 ^ 11 - 1) / 2 := by
   rw [sigmaBiunitary_three_pow_eq_mul 22 12 1 (by decide) (by decide) (by decide)]
   norm_num
-  decide
 
 -- Case (D): at `f = 6`, the geometric factor is the prime 13 and `t = 4`.
 example : 4 ∣ 4 ∧ ((3 ^ (4 - 1) - 1) / 2 : ℕ).Prime ∧ 13 ∣ sigmaBiunitary (3 ^ 6) := by

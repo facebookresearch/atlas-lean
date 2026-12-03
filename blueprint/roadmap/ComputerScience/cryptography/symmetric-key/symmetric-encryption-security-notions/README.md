@@ -30,7 +30,6 @@
 - [Multi-challenge left-or-right CPA experiment](lr-cpa-exp.md)
 - [The left-or-right reduction of a repeated-ciphertext adversary](to-lrcpa.md)
 - [The hybrid reduction of a multi-challenge CPA adversary](to-cpa.md)
-- [CPA-secure ciphers rarely repeat ciphertexts](cpa-rarely-repeats.md)
 - [A message-recovery adversary](mradversary.md)
 - [The one-time public-key view of a private-key scheme](one-time-pke.md)
 - [The message-recovery experiment](mr-exp.md)
