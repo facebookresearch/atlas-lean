@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "CSLibExt/Algorithms/Lean/DynamicProgramming/RodCutting.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "5b4d43dca11b14a810c51341e15dfcf1dfd5a97ff6f36df718fb5aed2cd52034", "rationale": "ATLAS-side edit not in formal-math: merge private copies of the same lemma into one shared declaration (#1039). Also: Restate docstrings to match the Lean statements (Atlas wiki audit, #963). Also adapted to the v4.36.0 toolchain bump. Also: proves a repeated argument once (quality pass); no statement or docstring changes.", "upstream_sha256": "d97fde684fc12d794258cee0cd000a862d679f610879eaed5c401534ac63e426"}
+  ]
+}
