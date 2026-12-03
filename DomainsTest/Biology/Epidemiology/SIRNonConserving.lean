@@ -13,8 +13,10 @@ import Mathlib.Analysis.SpecialFunctions.ExpDeriv
 
 /-! Tests for the non-population-conserving SIR model: explicit solutions of both models, the
 reduction of the model with imports to the plain model at `ν = 0`, and non-vacuity witnesses for
-`closed_form_solution` with `λ = 2`, `γ = 1`, `S(0) = 9` and `I(0) = 1` (peak at `T_max = log 9`,
-peak height `25 / 9`), and with imports at `ν = 1` from `S(0) = I(0) = 1`. -/
+`closed_form_solution`: with `λ = 2`, `γ = 1`, `S(0) = 9` and `I(0) = 1` (peak at
+`T_max = log 9`, peak height `25 / 9`); for the branch of the peak equation whose logarithm has a
+negative argument (`λ ≡ 1`, `γ ≡ 2`, peak at `T = 0`); and with imports at `ν = 1` from
+`S(0) = I(0) = 1`. -/
 
 open Real Set
 
@@ -103,6 +105,29 @@ example : ∃ S I : ℝ → ℝ, IsSolution (fun _ => 2) (fun _ => 1) S I ∧ S 
   rcases eq_or_ne t (log 9) with rfl | hne
   · exact le_rfl
   · exact (hmax t ht hne).le
+
+/-- **Non-vacuity of the corrected branch of the peak equation.** For the constant rates
+`λ(t) = 1` and `γ(t) = 2`, read as time-dependent rates, the solution from `S(0) = 9`, `I(0) = 1`
+is largest at `T = 0`, since `λ < γ`. There the argument `9 (λ(0) - γ(0)) / γ(0) = -9 / 2` of the
+logarithm is negative, both sides of the peak equation are `0`, and the theorem gives the
+equation. -/
+example : ∃ S I : ℝ → ℝ, IsSolution (fun _ => 1) (fun _ => 2) S I ∧ S 0 = 9 ∧ I 0 = 1 ∧
+    (∀ t, 0 ≤ t → I t ≤ I 0) ∧ 9 / 1 * ((1 : ℝ) - 2) / 2 = -9 / 2 ∧
+    ∫ t in (0 : ℝ)..0, ((fun _ => (1 : ℝ)) t - (fun _ => (2 : ℝ)) t) = 0 ∧
+    (if 1 < 9 / 1 * ((1 : ℝ) - 2) / 2 then log (9 / 1 * ((1 : ℝ) - 2) / 2) else 0) = 0 ∧
+    ∫ t in (0 : ℝ)..0, ((fun _ => (1 : ℝ)) t - (fun _ => (2 : ℝ)) t) =
+      if 1 < 9 / 1 * ((1 : ℝ) - 2) / 2 then log (9 / 1 * ((1 : ℝ) - 2) / 2) else 0 := by
+  obtain ⟨⟨⟨S, I, h, hS, hI⟩, hall⟩, htime, -⟩ :=
+    closed_form_solution (lam := 1) (γ := 2) (S₀ := 9) (I₀ := 1) two_pos (by norm_num) one_pos
+  obtain ⟨-, -, -, -, -, hdec⟩ := hall S I h hS hI
+  obtain ⟨hanti, -⟩ := hdec (by norm_num)
+  have hmax : ∀ t, 0 ≤ t → I t ≤ I 0 := fun t ht => by
+    rcases ht.eq_or_lt with rfl | hpos
+    · exact le_rfl
+    · exact (hanti (show (0 : ℝ) ∈ Ici 0 from le_rfl) (show t ∈ Ici 0 from ht) hpos).le
+  obtain ⟨-, huniq⟩ := htime (fun _ => 1) (fun _ => 2) continuous_const continuous_const
+  exact ⟨S, I, h, hS, hI, hmax, by norm_num, by simp, by norm_num,
+    (huniq S I h hS hI).2 (fun _ _ => by norm_num) 0 le_rfl hmax⟩
 
 /-- **Non-vacuity with imports.** With `λ = 2`, `γ = 1`, `ν = 1` and `S(0) = I(0) = 1`, the
 conditions of the clause with imports hold, `C₁ = 1 / 3`, and a solution exists whose susceptibles
