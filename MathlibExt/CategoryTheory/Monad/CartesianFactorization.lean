@@ -9,8 +9,6 @@ module
 
 public import MathlibExt.CategoryTheory.NatTrans.CartesianMorphisms
 public import Mathlib.CategoryTheory.MorphismProperty.WeakFactorizationSystem
-public import Mathlib.CategoryTheory.Limits.Shapes.Pullback.HasPullback
-public import Mathlib.CategoryTheory.Monad.Basic
 
 /-!
 # Factorizations from the unit of an idempotent monad
