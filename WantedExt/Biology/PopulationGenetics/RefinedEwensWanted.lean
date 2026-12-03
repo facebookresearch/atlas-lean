@@ -12,6 +12,7 @@ public import Batteries.Util.ProofWanted
 public import Domains.Biology.PopulationGenetics.MultiClassWrightFisher
 public import Domains.Biology.PopulationGenetics.RefinedEwens
 public import MathlibExt.Probability.MultiplePoissonDirichlet
+public import Mathlib.Probability.UniformOn
 
 /-!
 # The refined Ewens sampling formula for multiple mutation classes
@@ -73,10 +74,11 @@ Theorem 1.1 and Propositions 5.1, 2.3 and 4.1). Let `k ≥ 1`, `θ_1, …, θ_k 
    law `refinedEwensProb θ` gives the law `refinedEwensProb θ` on the compositions of `n`
    genes.
 4. (Proposition 4.1) The limit law is a mixture of multinomial sampling from the multiple
-   Poisson–Dirichlet law `PD(θ_1, …, θ_k)` (`multiplePDMeasure`): for every composition `Λ` of
-   `n` genes, the probability `sampleProb x Λ` that `n` independent draws from the allele
-   frequencies `x` have composition `Λ`, integrated over `x` with respect to
-   `PD(θ_1, …, θ_k)`, is `refinedEwensProb θ Λ`. -/
+   Poisson–Dirichlet law `PD(θ_1, …, θ_k)` (`multiplePDMeasure`), under which almost every `x`
+   is a family of nonnegative allele frequencies summing to one (`ae_multiplePDMeasure`): for
+   every composition `Λ` of `n` genes, the probability `sampleProb x Λ` that `n` independent
+   draws from the allele frequencies `x` have composition `Λ`, integrated over `x` with respect
+   to `PD(θ_1, …, θ_k)`, is `refinedEwensProb θ Λ`. -/
 theorem_wanted refined_ewens_sampling_formula {k : ℕ} [NeZero k] (θ : Fin k → ℝ)
     (hθ : ∀ l, 0 < θ l) :
     (∀ (n : ℕ) (ν : (N : ℕ) → Measure (Fin (2 * N) → Fin (2 * N) × Fin k)),

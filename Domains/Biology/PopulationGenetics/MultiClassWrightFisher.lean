@@ -9,7 +9,6 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import Mathlib.Probability.Kernel.Invariance
-public import Mathlib.Probability.UniformOn
 import MathlibExt.Probability.FiniteMarkovChainConvergence
 import Mathlib.Algebra.BigOperators.Ring.Finset
 import Mathlib.MeasureTheory.Integral.Lebesgue.Countable
@@ -36,17 +35,19 @@ finite. `wrightFisherKernel M μ` is the one-generation transition kernel; it is
 population "at statistical equilibrium" (`exists_invariant_wrightFisherKernel`), for `M ≥ 1`,
 `k ≥ 1`, `μ_l ≥ 0` and `μ_1 + ⋯ + μ_k ≤ 1`.
 
-The allelic composition of a sample of `n` genes drawn without replacement from such a population
-is the statistic of Strahov's Theorem 1.1, the refined Ewens sampling formula of
-`Domains.Biology.PopulationGenetics.RefinedEwens`; that statement, with `M = 2N` and
-`μ_l = θ_l / (4N)` (so `θ_l = 4Nμ_l`, the convention of `Domains/Biology/README.md`), is in
-`WantedExt.Biology.PopulationGenetics.RefinedEwensWanted`.
+By Strahov (2026, Theorem 1.1), with `M = 2N` and `μ_l = θ_l / (4N)` (so `θ_l = 4Nμ_l`, the
+convention of `Domains/Biology/README.md`), the allelic composition of a sample of `n` genes drawn
+without replacement from the population at equilibrium converges in law, as `N → ∞`, to the
+refined Ewens sampling formula (`Domains.Biology.PopulationGenetics.RefinedEwens`).
 
 ## References
 
 * E. Strahov, *A refinement of the Ewens sampling formula*, Adv. in Appl. Math. 175 (2026),
   103043; arXiv:2403.05077v3, §1.2.2 and Theorem 1.1.
 -/
+
+-- Strahov's Theorem 1.1 for this model is stated, as a deferred result, in
+-- `WantedExt.Biology.PopulationGenetics.RefinedEwensWanted`.
 
 @[expose] public section
 
@@ -64,7 +65,7 @@ has the parent `p` and the mutation outcome `m`: the parent is uniform among the
 current generation, and independently the gene keeps the allele of its parent (`m = none`) with
 probability `1 - (μ_1 + ⋯ + μ_k)` or mutates to a new allele of class `l` (`m = some l`) with
 probability `μ_l`. The values are `(1 - ∑_l μ_l) / M` and `μ_l / M`; they form a probability
-distribution for `M ≥ 1`, `μ_l ≥ 0` and `∑_l μ_l ≤ 1` (`sum_geneProb`). -/
+distribution for `M ≥ 1`, `μ_l ≥ 0` and `∑_l μ_l ≤ 1` (`geneProb_nonneg`, `sum_geneProb`). -/
 def geneProb (M : ℕ) (μ : Fin k → ℝ) : Fin M × Option (Fin k) → ℝ
   | (_, none) => (1 - ∑ l, μ l) / M
   | (_, some l) => μ l / M
@@ -96,15 +97,17 @@ def wrightFisherKernel (M : ℕ) (μ : Fin k → ℝ) :
 
 variable {μ : Fin k → ℝ}
 
--- The probabilities of one gene are nonnegative.
-lemma geneProb_nonneg (hμ : ∀ l, 0 ≤ μ l) (hμ1 : ∑ l, μ l ≤ 1) (q : Fin M × Option (Fin k)) :
+/-- The probabilities `geneProb M μ` of the parent and the mutation outcome of one gene are
+nonnegative, for `μ_l ≥ 0` and `μ_1 + ⋯ + μ_k ≤ 1`. -/
+theorem geneProb_nonneg (hμ : ∀ l, 0 ≤ μ l) (hμ1 : ∑ l, μ l ≤ 1) (q : Fin M × Option (Fin k)) :
     0 ≤ geneProb M μ q := by
   rcases q with ⟨p, _ | l⟩
   · exact div_nonneg (by linarith) (Nat.cast_nonneg _)
   · exact div_nonneg (hμ l) (Nat.cast_nonneg _)
 
-/-- The parent and the mutation outcome of one gene have a probability distribution, for
-`M ≥ 1`. -/
+/-- The probabilities `geneProb M μ` of the parent and the mutation outcome of one gene sum to
+one, for `M ≥ 1`. With `geneProb_nonneg` they form a probability distribution when moreover
+`μ_l ≥ 0` and `μ_1 + ⋯ + μ_k ≤ 1`. -/
 theorem sum_geneProb [NeZero M] : ∑ q : Fin M × Option (Fin k), geneProb M μ q = 1 := by
   rw [Fintype.sum_prod_type]
   have hM : (M : ℝ) ≠ 0 := Nat.cast_ne_zero.mpr (NeZero.ne M)
@@ -179,12 +182,5 @@ theorem exists_invariant_wrightFisherKernel [NeZero M] [NeZero k] (hμ : ∀ l, 
       have := congrFun hpP y
       simpa [Matrix.vecMul, dotProduct] using this
     rw [hstat]
-
-/-- A sample of `n` genes drawn without replacement from a population of `M` genes is uniform on
-the injective maps `Fin n → Fin M`; its law is a probability measure for `n ≤ M`. -/
-theorem isProbabilityMeasure_uniformOn_injective {n : ℕ} (hn : n ≤ M) :
-    IsProbabilityMeasure (uniformOn {s : Fin n → Fin M | Function.Injective s}) :=
-  isProbabilityMeasure_uniformOn (Set.toFinite _)
-    ⟨Fin.castLE hn, Fin.castLE_injective hn⟩
 
 end Domains.Biology.PopulationGenetics.MultiClassWrightFisher

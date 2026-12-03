@@ -9,6 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import Domains.Biology.PopulationGenetics.RefinedEwens
+public import Domains.Biology.PopulationGenetics.Coalescent.Ewens
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.FinCases
 import Mathlib.Tactic.NormNum
@@ -21,10 +22,11 @@ With one class the formula is the Ewens sampling formula. For two classes and sa
 genes, the five allelic compositions (one allele of class `0` or `1` carried by both genes, two
 alleles of class `0`, two of class `1`, one of each class) have the weights
 `θ_l / (θ (θ + 1))`, `θ_l² / (θ (θ + 1))` and `2 θ_0 θ_1 / (θ (θ + 1))`, with `θ = θ_0 + θ_1`,
-computed from the definition, which sum to one. Steps of the urn of Hoppe with two black balls
-from the empty sample and from one gene of class `0`, steps of the removal of a gene, the
-allelic composition of a labelled sample and the union of its components, and multinomial
-sampling of one gene.
+computed from the definition, which sum to one; the three with two alleles, which merge to the
+partition `{1, 1}`, have total weight `θ / (θ + 1)`, the Ewens weight of two alleles. Steps of the
+urn of Hoppe with two black balls from the empty sample and from one gene of class `0`, and a
+negative step when some `θ_l < 0` although `θ > 0`; steps of the removal of a gene, the allelic
+composition of a labelled sample, and multinomial sampling of one gene.
 -/
 
 @[expose] public section
@@ -119,16 +121,33 @@ example {θ : Fin 2 → ℝ} (hθ : ∀ l, 0 < θ l) :
   field_simp
   ring
 
-/-- Merging the classes of the composition with one allele of each class gives the partition
-`{1, 1}` of two genes, whose Ewens weight `θ / (θ + 1)` is the sum of the weights of `pair00`,
-`pair11` and `pair01`. -/
-example : pair01.merge.parts = {1, 1} := by decide
+/-- Merging the classes of each composition of two genes carrying two alleles gives the partition
+`{1, 1}`. -/
+example : pair00.merge.parts = {1, 1} ∧ pair11.merge.parts = {1, 1} ∧
+    pair01.merge.parts = {1, 1} := by decide
+
+/-- The weights of these three compositions sum to `θ / (θ + 1)`, the Ewens weight of two alleles
+in a sample of two genes. -/
+example {θ : Fin 2 → ℝ} (hθ : ∀ l, 0 < θ l) :
+    refinedEwensProb θ pair00 + refinedEwensProb θ pair11 + refinedEwensProb θ pair01 =
+      (θ 0 + θ 1) / (θ 0 + θ 1 + 1) := by
+  rw [refinedEwensProb_pair00 hθ, refinedEwensProb_pair11 hθ, refinedEwensProb_pair01 hθ]
+  have := hθ 0; have := hθ 1
+  field_simp
+  ring
 
 /-! ### The urn of Hoppe with two black balls -/
 
 /-- The first gene carries a new allele of class `0` with probability `θ_0 / θ`. -/
 example (θ : Fin 2 → ℝ) : coloredHoppeStep θ empty single0 = θ 0 / (θ 0 + θ 1) := by
   simp (config := { decide := true }) [coloredHoppeStep, empty, single0, Fin.sum_univ_two]
+
+/-- With `θ = (-5, 10)`, so `θ_0 + θ_1 > 0` and the rows sum to one, the entry for a new allele
+of class `0` is `-1`: the urn's steps are probabilities only when every `θ_l ≥ 0`
+(`coloredHoppeStep_nonneg`). -/
+example : coloredHoppeStep ![-5, 10] empty single0 = -1 := by
+  simp (config := { decide := true }) [coloredHoppeStep, empty, single0, Fin.sum_univ_two]
+  norm_num
 
 /-- After one gene of class `0`, the second gene copies it with probability `1 / (θ + 1)`. -/
 example (θ : Fin 2 → ℝ) : coloredHoppeStep θ single0 double0 = 1 / (θ 0 + θ 1 + 1) := by

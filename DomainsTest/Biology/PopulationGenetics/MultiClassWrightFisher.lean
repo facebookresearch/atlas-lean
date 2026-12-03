@@ -9,6 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import Domains.Biology.PopulationGenetics.MultiClassWrightFisher
+public import Mathlib.Probability.UniformOn
 import Mathlib.Algebra.BigOperators.Field
 import Mathlib.Algebra.BigOperators.Fin
 import Mathlib.Order.Filter.AtTopBot.Basic
@@ -89,8 +90,15 @@ theorem exists_stationary_laws {k : ℕ} [NeZero k] (θ : Fin k → ℝ) (hθ : 
   simp only [h1, h2, and_self, dite_true]
   exact (hex N h1 h2).choose_spec
 
-/-- A sample of `n` genes without replacement from a population of `2N` genes has a probability
-law once `n ≤ 2N`. -/
+/-- A sample of `n` genes drawn without replacement from a population of `M` genes is uniform on
+the injective maps `Fin n → Fin M`; its law is a probability measure for `n ≤ M`. -/
+theorem isProbabilityMeasure_uniformOn_injective {M n : ℕ} (hn : n ≤ M) :
+    IsProbabilityMeasure (uniformOn {s : Fin n → Fin M | Function.Injective s}) :=
+  isProbabilityMeasure_uniformOn (Set.toFinite _)
+    ⟨Fin.castLE hn, Fin.castLE_injective hn⟩
+
+/-- In particular the sample of `n` genes from a population of `2N` genes has a probability law
+once `n ≤ 2N`. -/
 example (n N : ℕ) (h : n ≤ 2 * N) :
     IsProbabilityMeasure (uniformOn {s : Fin n → Fin (2 * N) | Function.Injective s}) :=
   isProbabilityMeasure_uniformOn_injective h

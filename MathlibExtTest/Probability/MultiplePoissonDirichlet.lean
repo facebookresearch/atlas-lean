@@ -15,7 +15,7 @@ public import MathlibExt.Probability.MultiplePoissonDirichlet
 
 With one class the multiple Poisson–Dirichlet law is the Poisson–Dirichlet law `PD(θ_0)` (the
 Dirichlet weight of the only class is `1` almost surely); the law is a probability measure on
-families of nonnegative sequences, decreasing in each class.
+families of nonnegative sequences, decreasing in each class, whose entries sum to one.
 -/
 
 @[expose] public section
@@ -55,10 +55,17 @@ theorem map_eval_zero_multiplePDMeasure (θ : Fin 1 → ℝ) (hθ : ∀ l, 0 < �
   simpa using this
 
 /-- With two classes, the law is a probability measure on families of nonnegative sequences,
-decreasing in each class. -/
+decreasing in each class, whose entries sum to one; in particular the frequencies of the
+alleles of class `0` sum to at most one. -/
 example (θ : Fin 2 → ℝ) (hθ : ∀ l, 0 < θ l) :
     IsProbabilityMeasure (multiplePDMeasure θ hθ) ∧
-      ∀ᵐ x ∂multiplePDMeasure θ hθ, ∀ l, Antitone (x l) ∧ ∀ j, 0 ≤ x l j :=
-  ⟨inferInstance, ae_multiplePDMeasure θ hθ⟩
+      ∀ᵐ x ∂multiplePDMeasure θ hθ, ∑' j, x 0 j ≤ 1 := by
+  refine ⟨inferInstance, ?_⟩
+  filter_upwards [ae_multiplePDMeasure θ hθ] with x hx
+  have h0 : ∀ p : Fin 2 × ℕ, 0 ≤ x p.1 p.2 := fun p => (hx.1 p.1).2 p.2
+  have hinj : Function.Injective fun j : ℕ => ((0 : Fin 2), j) := fun a b h => (Prod.mk.inj h).2
+  calc ∑' j, x 0 j = ∑' j, (fun p : Fin 2 × ℕ => x p.1 p.2) ((0 : Fin 2), j) := rfl
+    _ ≤ ∑' p : Fin 2 × ℕ, x p.1 p.2 := tsum_comp_le_tsum_of_inj hx.2.summable h0 hinj
+    _ = 1 := hx.2.tsum_eq
 
 end MathlibExtTest.Probability.MultiplePoissonDirichlet
