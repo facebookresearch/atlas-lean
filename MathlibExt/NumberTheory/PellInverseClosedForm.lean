@@ -116,51 +116,6 @@ public theorem pell_inverse_closed_form {D : ℤ} {a : Pell.Solution₁ D}
   field_simp [ne_of_gt (Real.sqrt_pos.mpr (zero_lt_one.trans hD))]
   ring
 
--- The conjugate contribution to the sum of the two integral coordinates lies in (0, 1).
-private theorem pell_pow_norm_error {D : ℤ} {a : Pell.Solution₁ D}
-    (ha : Pell.IsFundamental a) (n : ℕ) :
-    let r := Real.sqrt D
-    let A := (1 + r) / (2 * r)
-    let E : ℝ := a.x + a.y * r
-    let error := ((a ^ n).x : ℝ) + (a ^ n).y - A * E ^ (n : ℝ)
-    0 < error ∧ error < 1 := by
-  intro r A E error
-  have hD : (1 : ℝ) < D := by
-    have hn := ha.d_nonsquare
-    have hp := ha.d_pos
-    have hne : D ≠ 1 := fun h => hn (h ▸ IsSquare.one)
-    exact_mod_cast (show (1 : ℤ) < D by omega)
-  have hr : 1 < r := Real.lt_sqrt_of_sq_lt (by simpa using hD)
-  have hr₀ := zero_lt_one.trans hr
-  have hE : 1 < E := by
-    have hx : 1 < (a.x : ℝ) := by exact_mod_cast ha.1
-    have hy : 0 ≤ (a.y : ℝ) := by exact_mod_cast ha.2.1.le
-    exact lt_add_of_lt_of_nonneg hx (mul_nonneg hy hr₀.le)
-  let e : Pell.Solution₁ D →* ℝ :=
-    (Zsqrtd.toReal ha.d_pos.le).toMonoidHom.comp (Submonoid.subtype (unitary (ℤ√D)))
-  have he (b : Pell.Solution₁ D) : e b = (b.x : ℝ) + b.y * r := rfl
-  have hp : E ^ (n : ℝ) = ((a ^ n).x : ℝ) + (a ^ n).y * r := by
-    rw [Real.rpow_natCast, ← show e a = E from he a, ← map_pow, he]
-  have hpow : 0 < E ^ (n : ℝ) := Real.rpow_pos_of_pos (zero_lt_one.trans hE) _
-  have hq : ((a ^ n).x : ℝ) - (a ^ n).y * r = (E ^ (n : ℝ))⁻¹ := by
-    apply (mul_eq_one_iff_eq_inv₀ hpow.ne').mp
-    have he_inv (b : Pell.Solution₁ D) : e b⁻¹ = (b.x : ℝ) - b.y * r := by
-      rw [he, Pell.Solution₁.x_inv, Pell.Solution₁.y_inv, Int.cast_neg, neg_mul, sub_eq_add_neg]
-    rw [← he_inv, hp, ← he, ← map_mul, inv_mul_cancel, map_one]
-  have herror : error = (1 - A) * (E ^ (n : ℝ))⁻¹ := by
-    dsimp only [error]
-    rw [← hq, hp]
-    dsimp only [A]
-    field_simp [hr₀.ne']
-    ring
-  have hden : 0 < 2 * r := by positivity
-  have hA₀ : 0 < A := div_pos (by positivity) hden
-  have hA₁ : A < 1 := (div_lt_iff₀ hden).2 (by linarith)
-  have hinv := (inv_le_one₀ hpow).2 (Real.one_le_rpow hE.le (Nat.cast_nonneg n))
-  rw [herror]
-  exact ⟨mul_pos (sub_pos.mpr hA₁) (inv_pos.mpr hpow),
-    (mul_le_of_le_one_right (sub_nonneg.mpr hA₁.le) hinv).trans_lt (by linarith)⟩
-
 /-- **Floor of the inverse of the sum of the Pell interpolating functions.** Let $D$ be an
 integer, let $(\alpha, \beta)$ be the fundamental solution of the Pell equation $X^2 - D Y^2 = 1$,
 put $\varepsilon = \alpha + \beta \sqrt{D}$ and $\bar\varepsilon = \alpha - \beta \sqrt{D}$, and let
@@ -233,9 +188,21 @@ public theorem pell_inverse_floor {D : ℤ} {a : Pell.Solution₁ D}
     nlinarith only [mul_le_mul_of_nonneg_left hinv hB.le,
       mul_lt_mul_of_pos_right hBA (sub_pos.mpr hpq)]
   let m (j : ℕ) : ℤ := (a ^ j).x + (a ^ j).y
+  -- At natural exponents the conjugate evaluations give the two integer Pell coordinates.
   have hm (j : ℕ) : f j = (m j : ℝ) := by
-    obtain ⟨hu, hv⟩ := pellU_pellV_natCast ha j
-    simp only [f, m, hu, hv, Int.cast_add]
+    have hp : ε ^ j = ((a ^ j).x : ℝ) + (a ^ j).y * r := by
+      rw [← hea, ← map_pow, he]
+    have hq : ε⁻¹ ^ j = ((a ^ j).x : ℝ) - (a ^ j).y * r := by
+      rw [← hconj, ← map_pow, inv_pow, he_inv]
+    rw [hF, Real.rpow_natCast, ← inv_pow, hp, hq]
+    simp only [m, Int.cast_add, A, B]
+    field_simp [hr₀.ne']
+    ring
+  have htail (j : ℕ) : 0 < B * (ε ^ (j : ℝ))⁻¹ ∧ B * (ε ^ (j : ℝ))⁻¹ < 1 := by
+    have hpow : 0 < ε ^ (j : ℝ) := Real.rpow_pos_of_pos hε₀ _
+    refine ⟨mul_pos hB (inv_pos.mpr hpow), ?_⟩
+    have hinv := (inv_le_one₀ hpow).2 (Real.one_le_rpow hε.le (Nat.cast_nonneg _))
+    exact (mul_le_of_le_one_right hB.le hinv).trans_lt (by dsimp only [B]; linarith)
   -- The integer values at the two ends of the unit interval bound the rounded input.
   let n := ⌊t⌋₊
   have hn : (n : ℤ) = ⌊t⌋ := Int.natCast_floor_eq_floor ht
@@ -245,20 +212,17 @@ public theorem pell_inverse_floor {D : ℤ} {a : Pell.Solution₁ D}
   have hhi : ⌊x⌋ < m (n + 1) := Int.floor_lt.mpr (by
     rw [← hm, ← htx, Nat.cast_add, Nat.cast_one]
     exact hmono ht (Set.mem_Ici.mpr (by positivity)) (Nat.lt_floor_add_one t))
-  have hlo' : A * ε ^ (n : ℝ) ≤ (⌊x⌋ : ℝ) := by
-    have h : (m n : ℝ) ≤ (⌊x⌋ : ℝ) := by exact_mod_cast hlo
-    have herr : 0 < ((a ^ n).x : ℝ) + (a ^ n).y - A * ε ^ (n : ℝ) :=
-      (pell_pow_norm_error ha n).1
-    simp only [m, Int.cast_add] at h
-    linarith only [h, herr]
+  have hlo' : A * ε ^ (n : ℝ) ≤ (⌊x⌋ : ℝ) := calc
+    _ ≤ f n := by rw [hF]; exact le_add_of_nonneg_right (htail n).1.le
+    _ = (m n : ℝ) := hm n
+    _ ≤ _ := by exact_mod_cast hlo
   have hhi' : (⌊x⌋ : ℝ) < A * ε ^ ((n : ℝ) + 1) := by
     have h : (⌊x⌋ : ℝ) + 1 ≤ (m (n + 1) : ℝ) := by
       exact_mod_cast (Int.add_one_le_iff.mpr hhi)
-    have herr : ((a ^ (n + 1)).x : ℝ) + (a ^ (n + 1)).y - A * ε ^ ((n + 1 : ℕ) : ℝ) < 1 :=
-      (pell_pow_norm_error ha (n + 1)).2
-    simp only [m, Int.cast_add] at h
-    push_cast at herr
-    linarith only [h, herr]
+    rw [← hm, hF, Nat.cast_add, Nat.cast_one] at h
+    have htail' := (htail (n + 1)).2
+    rw [Nat.cast_add, Nat.cast_one] at htail'
+    linarith only [h, htail']
   have hx₀ : 0 < (⌊x⌋ : ℝ) := by exact_mod_cast (Int.floor_pos.mpr hx)
   have hy : 0 < (⌊x⌋ : ℝ) / A := div_pos hx₀ hA
   change ⌊t⌋ = ⌊(Real.log (⌊x⌋ : ℝ) + Real.log (2 * r / (1 + r))) / Real.log ε⌋
@@ -269,6 +233,51 @@ public theorem pell_inverse_floor {D : ℤ} {a : Pell.Solution₁ D}
   push_cast
   exact ⟨(Real.le_logb_iff_rpow_le hε hy).2 ((le_div_iff₀ hA).2 (by rwa [mul_comm])),
     (Real.logb_lt_iff_lt_rpow hε hy).2 ((div_lt_iff₀ hA).2 (by rwa [mul_comm]))⟩
+
+-- The conjugate contribution to the sum of the two integral coordinates lies in (0, 1).
+private theorem pell_pow_norm_error {D : ℤ} {a : Pell.Solution₁ D}
+    (ha : Pell.IsFundamental a) (n : ℕ) :
+    let r := Real.sqrt D
+    let A := (1 + r) / (2 * r)
+    let E : ℝ := a.x + a.y * r
+    let error := ((a ^ n).x : ℝ) + (a ^ n).y - A * E ^ (n : ℝ)
+    0 < error ∧ error < 1 := by
+  intro r A E error
+  have hD : (1 : ℝ) < D := by
+    have hn := ha.d_nonsquare
+    have hp := ha.d_pos
+    have hne : D ≠ 1 := fun h => hn (h ▸ IsSquare.one)
+    exact_mod_cast (show (1 : ℤ) < D by omega)
+  have hr : 1 < r := Real.lt_sqrt_of_sq_lt (by simpa using hD)
+  have hr₀ := zero_lt_one.trans hr
+  have hE : 1 < E := by
+    have hx : 1 < (a.x : ℝ) := by exact_mod_cast ha.1
+    have hy : 0 ≤ (a.y : ℝ) := by exact_mod_cast ha.2.1.le
+    exact lt_add_of_lt_of_nonneg hx (mul_nonneg hy hr₀.le)
+  let e : Pell.Solution₁ D →* ℝ :=
+    (Zsqrtd.toReal ha.d_pos.le).toMonoidHom.comp (Submonoid.subtype (unitary (ℤ√D)))
+  have he (b : Pell.Solution₁ D) : e b = (b.x : ℝ) + b.y * r := rfl
+  have hp : E ^ (n : ℝ) = ((a ^ n).x : ℝ) + (a ^ n).y * r := by
+    rw [Real.rpow_natCast, ← show e a = E from he a, ← map_pow, he]
+  have hpow : 0 < E ^ (n : ℝ) := Real.rpow_pos_of_pos (zero_lt_one.trans hE) _
+  have hq : ((a ^ n).x : ℝ) - (a ^ n).y * r = (E ^ (n : ℝ))⁻¹ := by
+    apply (mul_eq_one_iff_eq_inv₀ hpow.ne').mp
+    have he_inv (b : Pell.Solution₁ D) : e b⁻¹ = (b.x : ℝ) - b.y * r := by
+      rw [he, Pell.Solution₁.x_inv, Pell.Solution₁.y_inv, Int.cast_neg, neg_mul, sub_eq_add_neg]
+    rw [← he_inv, hp, ← he, ← map_mul, inv_mul_cancel, map_one]
+  have herror : error = (1 - A) * (E ^ (n : ℝ))⁻¹ := by
+    dsimp only [error]
+    rw [← hq, hp]
+    dsimp only [A]
+    field_simp [hr₀.ne']
+    ring
+  have hden : 0 < 2 * r := by positivity
+  have hA₀ : 0 < A := div_pos (by positivity) hden
+  have hA₁ : A < 1 := (div_lt_iff₀ hden).2 (by linarith)
+  have hinv := (inv_le_one₀ hpow).2 (Real.one_le_rpow hE.le (Nat.cast_nonneg n))
+  rw [herror]
+  exact ⟨mul_pos (sub_pos.mpr hA₁) (inv_pos.mpr hpow),
+    (mul_le_of_le_one_right (sub_nonneg.mpr hA₁.le) hinv).trans_lt (by linarith)⟩
 
 -- At an integral threshold the positive error below one does not change the cutoff.
 private theorem pell_pow_add_le_iff {D : ℤ} {a : Pell.Solution₁ D}
