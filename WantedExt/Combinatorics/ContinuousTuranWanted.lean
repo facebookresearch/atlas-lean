@@ -37,28 +37,6 @@ namespace MetaMathlibExt
 
 @[expose] public section
 
-
-/-- **Continuity of the continuous Turán number.** For every $P \subseteq \mathbb{R}^2$, the
-continuous Turán number $\mathrm{opx}(n, P)$ is a continuous function of $n$ on $(0, \infty)$.
-
-Source: Jesse Geneson, *Continuous Turán Numbers*, INTEGERS 24 (2024), Article A1, Proposition 2.7
-(`integers-2024-A1-prop-2-7`). -/
-public theorem_wanted opx_continuousOn (P : Set (ℝ × ℝ)) : ContinuousOn (fun n => opx n P) (Set.Ioi
-0)
-
-/-- **Sections of open sets avoiding a horizontal segment.** Let $a, b, c, n$ be real numbers with
-$c \ge 0$, and let $S \subseteq [0, n]^2$ be an open set that does not contain the closed
-horizontal segment $[a, a + c] \times \{b\}$ in the sense of containment of planar point sets.
-Then for every $y \in [0, n]$ the horizontal section $\{x \in \mathbb{R} : (x, y) \in S\}$ has
-one-dimensional Lebesgue measure at most $c$.
-
-Source: Jesse Geneson, *Continuous Turán Numbers*, INTEGERS 24 (2024), Article A1, Lemma 2.8
-(`integers-2024-A1-lem-2-8`). -/
-public theorem_wanted volume_section_le_of_segment_free {a b c n : ℝ} (hc : 0 ≤ c) {S : Set (ℝ × ℝ)}
-    (hS : IsOpen S) (hSn : S ⊆ Set.Icc 0 n ×ˢ Set.Icc 0 n)
-    (hfree : ¬ PointSetContainsPattern S (Set.Icc a (a + c) ×ˢ {b})) :
-    ∀ y ∈ Set.Icc 0 n, MeasureTheory.volume {x : ℝ | (x, y) ∈ S} ≤ ENNReal.ofReal c
-
 /-- **Extending a pattern by a horizontal segment at its right edge.** Let
 $P \subseteq \mathbb{R}^2$ and $(x_0, y_0) \in P$ with $x \le x_0$ for every $(x, y) \in P$, and let
 $c \ge 0$ and $n > 0$ be real numbers. Then
@@ -127,23 +105,6 @@ public theorem_wanted opx_rational_points_isTheta {P : Set (ℝ × ℝ)} (hP : I
 P.Nonempty) :
     (fun n : ℝ => opx n {p ∈ P | ∃ x y : ℚ, p = ((x : ℝ), (y : ℝ))}) =Θ[Filter.atTop]
       (fun n : ℝ => n ^ 2)
-
-/-- **Continuous Turán number of the graph of an increasing function.** Let $a > 0$ and $b$ be real
-numbers and let $f : \mathbb{R} \to \mathbb{R}$ be strictly increasing on $[0, a]$ with
-$(f(t) - f(s)) / (t - s) \le b$ for all $s < t$ in $[0, a]$. Then the graph
-$P = \{(t, f(t)) : t \in [0, a]\}$ satisfies $\operatorname{opx}(n, P) = \Theta(n)$ as the real
-number $n$ tends to infinity.
-
-The hypothesis $a > 0$ is needed: for $a = 0$ the set $P$ is a single point and
-$\operatorname{opx}(n, P) = 0$.
-
-Source: Jesse Geneson, *Continuous Turán Numbers*, INTEGERS 24 (2024), Article A1, Theorem 4.3
-(`integers-2024-A1-thm-4-3`). -/
-public theorem_wanted opx_increasing_graph_isTheta {a b : ℝ} (ha : 0 < a) {f : ℝ → ℝ}
-    (hf : StrictMonoOn f (Set.Icc 0 a))
-    (hb : ∀ s ∈ Set.Icc 0 a, ∀ t ∈ Set.Icc 0 a, s < t → (f t - f s) / (t - s) ≤ b) :
-    (fun n : ℝ => opx n ((fun t => (t, f t)) '' Set.Icc 0 a)) =Θ[Filter.atTop] (fun n : ℝ => n)
-
 
 /-- **Continuous Turán number of the equal-sign pattern.** Let $s > 0$ and $c > 0$ be real numbers
 and let $P_{s,2,c} = [0, s] \times \{c, 2c\}$ be the equal-sign pattern, two horizontal segments of
@@ -250,17 +211,6 @@ Source: Jesse Geneson, *Continuous Turán Numbers*, INTEGERS 24 (2024), Article 
 (`integers-2024-A1-thm-3-1`). -/
 public theorem_wanted opx_isTheta_patternEx {P : Set (ℝ × ℝ)} (hP : P.Finite) :
     (fun n : ℕ => opx n P) =Θ[Filter.atTop] (fun n : ℕ => (patternEx n P : ℝ))
-
-
-/-- **Upper bound for continuous Turán numbers of finite patterns.** Let $P$ be a finite subset of
-$\mathbb{R}^2$. Then the continuous Turán number $\mathrm{opx}(n, P)$ and the 0-1 matrix extremal
-function $\mathrm{ex}(n, M_P)$ of $P$ on the $n \times n$ grid satisfy
-$\mathrm{opx}(n, P) = O(\mathrm{ex}(n, M_P))$ as $n \to \infty$ through the natural numbers.
-
-Source: Jesse Geneson, *Continuous Turán Numbers*, INTEGERS 24 (2024), Article A1, Theorem 3.3
-(`integers-2024-A1-thm-3-3`). -/
-public theorem_wanted opx_isBigO_patternEx {P : Set (ℝ × ℝ)} (hP : P.Finite) :
-    (fun n : ℕ => opx n P) =O[Filter.atTop] (fun n : ℕ => (patternEx n P : ℝ))
 
 /-- **Linear bound for permutation-like point patterns.** There is a real constant $C$ such that
 for every real $c > 0$ there is a real constant $K$ with the following property. Let
@@ -398,16 +348,6 @@ public theorem patternExD_singleton (d n : ℕ) (p : Fin d → ℝ) : patternExD
   rcases A.eq_empty_or_nonempty with rfl | ⟨a, ha⟩
   · simp
   · exact absurd ⟨fun i _ => a i, fun i => by simp, by simpa using ha⟩ hA
-
-/-- **Continuity of the d-dimensional continuous Turán number.** For every natural number $d$
-and every $P \subseteq \mathbb{R}^d$, the $d$-dimensional continuous Turán number
-$\mathrm{opx}(n, P, d)$ is a continuous function of $n$ on $(0, \infty)$.
-
-Source: Jesse Geneson, *Continuous Turán Numbers*, INTEGERS 24 (2024), Article A1, Proposition 5.4
-(`integers-2024-A1-prop-5-4`). -/
-public theorem_wanted opxD_continuousOn {d : ℕ} (P : Set (Fin d → ℝ)) :
-    ContinuousOn (fun n => opxD d n P) (Set.Ioi 0)
-
 
 /-- **Patterns with a constant last coordinate.** Let $P \subseteq \mathbb{R}^{d+1}$ be a set
 whose points all have the same last coordinate, and let $\mathrm{Pr}(P) \subseteq \mathbb{R}^d$ be

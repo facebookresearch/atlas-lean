@@ -91,3 +91,45 @@ example : 4 + padicValRat 7 ((Ring.choose (-4 : ℤ) 4 : ℤ) : ℚ) ≤
   have h := ringChoose_mul_prime_sub_congr_pow_four 7 1 (-4) (by decide) (by decide)
   change powFourRemainder (-4) 1 = 0 ∨ _ at h
   exact (h.resolve_left (by rw [powFourRemainder_neg_four]; norm_num)).2
+
+private def powThreeRemainder (n : ℤ) (k : ℕ) : ℚ :=
+  let C (x : ℤ) (r : ℕ) : ℚ := (Ring.choose x r : ℤ)
+  C (n * 5) (k * 5) - C n k -
+    (k : ℚ) * (n - k) / 2 * C n k * (((10 : ℕ).choose 5 : ℚ) - 2)
+
+-- The exact branch at n = 2: 252 - 2 is exactly the correction term.
+example : Ring.choose (2 : ℤ) 3 = 0 ∧ powThreeRemainder 2 1 = 0 := by
+  have h : (10 : ℕ).choose 5 = 252 := by decide
+  have h' : Ring.choose (10 : ℤ) 5 = 252 := by decide
+  norm_num [powThreeRemainder, h, h', Ring.choose_one_right,
+    show Ring.choose (2 : ℤ) 3 = 0 by decide]
+
+-- The lower-index guard at k = 0 applies even for negative upper indices.
+example : powThreeRemainder (-3) 0 = 0 := by simp [powThreeRemainder]
+
+private lemma powThreeRemainder_five : powThreeRemainder 5 1 = 50625 := by
+  have h : Ring.choose (25 : ℤ) 5 = 53130 := by
+    change Ring.choose ((25 : ℕ) : ℤ) 5 = 53130
+    rw [Ring.choose_natCast]
+    decide +kernel
+  norm_num [powThreeRemainder, h, Ring.choose_one_right, show (10 : ℕ).choose 5 = 252 by decide]
+
+-- At n = 5 the binomial adds one to the bound: 5^4 divides the nonzero error, but 5^5 does not.
+example : powThreeRemainder 5 1 ≠ 0 ∧
+    padicValRat 5 ((Ring.choose (5 : ℤ) 3 : ℤ) : ℚ) = 1 ∧
+    padicValRat 5 (powThreeRemainder 5 1) = 4 := by
+  rw [powThreeRemainder_five, show Ring.choose (5 : ℤ) 3 = 10 by decide,
+    ← Int.cast_ofNat (R := ℚ) 50625, padicValRat.of_int_multiplicity,
+    padicValRat.of_int_multiplicity]
+  simp only [Nat.cast_ofNat]
+  rw [multiplicity_eq_of_dvd_of_not_dvd (a := (5 : ℤ)) (b := 10) (k := 1)
+      (by decide) (by decide),
+    multiplicity_eq_of_dvd_of_not_dvd (a := (5 : ℤ)) (b := 50625) (k := 4)
+      (by decide) (by decide)]
+  norm_num
+
+example : 3 + padicValRat 5 ((Ring.choose (5 : ℤ) 3 : ℤ) : ℚ) ≤
+    padicValRat 5 (powThreeRemainder 5 1) := by
+  have h := ringChoose_mul_prime_sub_congr_pow_three 5 1 5 (by decide) (by decide)
+  change powThreeRemainder 5 1 = 0 ∨ _ at h
+  exact (h.resolve_left (by rw [powThreeRemainder_five]; norm_num)).2

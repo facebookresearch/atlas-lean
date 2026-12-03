@@ -8,6 +8,10 @@ Let $R$ be a complete discrete valuation ring with residue field $k$, $k_s$ a se
 
 With $R = \mathcal{O}_K$ for a $p$-adic field $K$, after inverting $p$: for an unramified continuous character $\eta \colon G_k \to \mathcal{O}_K^\times$, $\widehat{K^{\mathrm{un}}}(\eta) \cong \widehat{K^{\mathrm{un}}}$ as $\widehat{K^{\mathrm{un}}}$-vector spaces with semilinear $G_k$-action, so $C(\eta) \cong C$ as $C$-representations of $G_K$.
 
+## Depends on
+
+None among the pages.
+
 ## Proof depends on
 
 - [Galois descent for semilinear actions](galois-descent-for-semilinear-actions.md), clause 1 for $k_s/k$, in the $\pi$-torsion case, where $M$ is a finite-dimensional $k_s$-vector space with a semilinear action of $G_k$ having open stabilizers; it also makes a $\pi$-torsion $M'$ equivariantly isomorphic to $k_s^n$

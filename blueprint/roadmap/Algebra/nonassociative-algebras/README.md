@@ -23,3 +23,5 @@ Lie algebras and their structure and representations, free Lie algebras, Poisson
 - [Invariance of trace forms and of the Killing form](killing-form-associative.md)
 - [Cartan subalgebra](cartan-subalgebra.md)
 - [Simple Lie algebra](simple-lie-algebra.md)
+
+- [Lie coefficients and ideal filtrations](lie-coefficient-and-ideal-filtration-methods.md)

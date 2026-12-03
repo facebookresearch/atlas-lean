@@ -7,6 +7,10 @@ Let $L/K$ be a Galois extension of fields, finite or infinite, and $G = \operato
 
 Fontaine–Ouyang state clause 2 for every Galois extension, finite or not (Theorem 1.114 (3)); this page states the finite case, which is what the descent arguments of the pages on Sen's theory use.
 
+## Depends on
+
+None among the pages.
+
 ## Proof depends on
 
 - [Speiser's lemma](../../../../../../FieldTheory/galois-theory/galois-descent/bijective-lift-base-change-invariants.md), which is clause 1 for finite $L/K$; for clause 2 it is applied to the twisted action $\sigma * v = A(\sigma)\,\sigma(v)$ on $L^n$, which is a semilinear action by the cocycle condition: a $K$-basis $b_1, \dots, b_n$ of the invariants is an $L$-basis of $L^n$, and the matrix $B$ with columns $b_1, \dots, b_n$ satisfies $A(\sigma)\,\sigma(B) = B$
