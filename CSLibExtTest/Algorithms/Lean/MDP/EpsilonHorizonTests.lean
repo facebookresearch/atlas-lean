@@ -9,6 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 import CSLibExt.Algorithms.Lean.MDP.EpsilonHorizon
+import CSLibExt.Algorithms.Lean.MDP.HistoryPolicyStationary
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.NormNum
 import Mathlib.Tactic.Positivity
@@ -93,22 +94,39 @@ example :
     twoState_mass false () true, twoState_mass false () false]
   norm_num [twoState, onlyAction, History.discountedReturn, History.last]
 
--- With `Rmax = 6`, `γ = 1 / 2` and `ε = 12 / e` the ε-horizon time is `2`, so the two-step
--- return is within `ε` of the discounted value.
+-- With `Rmax = 6`, `γ = 1 / 2` and `ε = 12 / e` the ε-horizon time is `2`.
+private theorem horizon_two : epsilonHorizonTime 6 (1 / 2) (12 / Real.exp 1) = 2 := by
+  have h : (6 : ℝ) / (12 / Real.exp 1 * (1 - 1 / 2)) = Real.exp 1 := by
+    field_simp
+    ring
+  rw [epsilonHorizonTime, h, Real.log_exp]
+  norm_num
+
+-- So for every policy the two-step return from `false` is within `12 / e` of the discounted value.
+private theorem twoState_truncation {available : Bool → Set Unit} (π : HistoryPolicy available) :
+    HistoryPolicy.discountedValue twoState twoState_stochastic π false (1 / 2) ≤
+      HistoryPolicy.truncatedDiscountedValue twoState twoState_stochastic π false (1 / 2) 2 +
+        12 / Real.exp 1 :=
+  (HistoryPolicy.epsilon_horizon_truncation twoState twoState_stochastic π
+    (R := fun s => if s then 6 else 2) (Rmax := 6) (γ := 1 / 2) (ε := 12 / Real.exp 1)
+    (fun _ _ => rfl) (fun s => by cases s <;> norm_num) (fun s => by cases s <;> norm_num)
+    (by norm_num) (by norm_num) (by positivity) (T := 2)
+    (Or.inr (by rw [horizon_two]; norm_num)) false).2.2
+
 example :
     HistoryPolicy.discountedValue twoState twoState_stochastic onlyAction false (1 / 2) ≤
       HistoryPolicy.truncatedDiscountedValue twoState twoState_stochastic onlyAction false (1 / 2)
-        2 + 12 / Real.exp 1 := by
-  have hH : epsilonHorizonTime 6 (1 / 2) (12 / Real.exp 1) = 2 := by
-    have h : (6 : ℝ) / (12 / Real.exp 1 * (1 - 1 / 2)) = Real.exp 1 := by
-      field_simp
-      ring
-    rw [epsilonHorizonTime, h, Real.log_exp]
-    norm_num
-  exact (HistoryPolicy.epsilon_horizon_truncation twoState twoState_stochastic onlyAction
-    (R := fun s => if s then 6 else 2) (Rmax := 6) (γ := 1 / 2) (ε := 12 / Real.exp 1)
-    (fun _ _ => rfl) (fun s => by cases s <;> norm_num)
-    (fun s => by cases s <;> norm_num) (by norm_num) (by norm_num) (by positivity) (T := 2)
-    (Or.inr (by rw [hH]; norm_num)) false).2.2
+        2 + 12 / Real.exp 1 :=
+  twoState_truncation onlyAction
+
+-- For the policy that plays a map from states to actions, the limit is the Bellman fixed point
+-- `policyValue`, so the bound applies to it.
+example (σ : Bool → Unit) :
+    policyValue twoState (1 / 2) twoState_stochastic (by norm_num) (by norm_num) σ false ≤
+      HistoryPolicy.truncatedDiscountedValue twoState twoState_stochastic
+        (HistoryPolicy.ofStationary σ) false (1 / 2) 2 + 12 / Real.exp 1 := by
+  rw [← HistoryPolicy.discountedValue_ofStationary twoState twoState_stochastic false
+    (by norm_num) (by norm_num) σ]
+  exact twoState_truncation (HistoryPolicy.ofStationary σ)
 
 end Cslib.Algorithms.Lean.MarkovDecision
