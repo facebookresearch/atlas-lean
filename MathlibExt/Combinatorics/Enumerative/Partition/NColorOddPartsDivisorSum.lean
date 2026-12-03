@@ -26,8 +26,8 @@ the odd-divisor sum, since a part of size $d$ has $d$ colors.
   [INTEGERS 25 (2025), Article A94](https://math.colgate.edu/~integers/z94/z94.pdf),
   pp. 1–11, Corollary 12 (p. 10). The paper uses generating functions; we give a finite
   counting proof.
-* The counting proof adapts the multiplicity layers (`card_evenParts_eq_sum_layers`),
-  removal bijection (`card_count_ge`), and divisor reindexing (`sum_by_even_divisors`) from
+* The counting proof adapts the multiplicity layers (`card_selectedParts_eq_sum_layers`),
+  removal bijection (`card_count_ge`), and divisor reindexing (`sum_by_divisors`) from
   `MathlibExt.Combinatorics.Enumerative.Partition.NColorEvenPartsDivisorSum`.
 -/
 
