@@ -28,7 +28,49 @@ import MathlibExt.Analysis.ODE.ScalarStability
 /-!
 # Equilibria and saddle-node bifurcations of the adaptive dynamics of a vaccination game
 
-Draft.
+In the Bauch–Earn vaccination game an individual vaccinates with probability `P` while the
+population uptake is `p`, and receives `E(P, p) = -r P - π(p) (1 - P)`, where `0 < r < 1` is the
+relative risk of vaccination and `π(p)` the infection risk of an unvaccinated individual at uptake
+`p` (`payoff`). When a fraction `ε ∈ [0, 1]` of the population plays `P` and the rest plays `Q`,
+the uptake is `ε P + (1 - ε) Q`, and the adaptive dynamics of the strategy is
+`Q̇ = ∂/∂P E(P, ε P + (1 - ε) Q)` at `P = Q` (`adaptiveField`), the fitness gradient
+`WantedExt.Biology.Ecology.SingularStrategyClassificationWanted.fitnessGradient` of this payoff.
+For a differentiable `π` it is `f(P) = π(P) - r - ε π'(P) (1 - P)` (`adaptiveField_eq`).
+
+The risk function is non-increasing on `[0, 1]`, `π(0) = 1` and `π = 0` on `[p*, 1]`, where
+`p* ≤ 1` is the herd-immunity threshold (`IsRiskFunction`). Then the dynamics has an equilibrium
+in `(0, p*)`; for convex `π` it is unique, stable, a Nash equilibrium of the game against
+residents playing it, decreasing in `r` and increasing in `ε`; non-degenerate equilibria are odd
+in number and alternate between stable and unstable; the equilibrium set is the rotated graph of
+`P ↦ π(P) - ε π'(P) (1 - P)` in `r` and, away from the zeros of `π'(P) (1 - P)`, of
+`P ↦ (π(P) - r) / (π'(P) (1 - P))` in `ε`; equilibria persist where `f' ≠ 0` and undergo
+saddle-node bifurcations where `f' = 0 ≠ f''`; and the equilibria tend to `p*` as `r → 0`.
+
+## Main definitions
+
+* `payoff r π P p`: the payoff `E(P, p) = -r P - π(p) (1 - P)`.
+* `adaptiveField r ε π`: the adaptive dynamics field `Q ↦ ∂/∂P E(P, ε P + (1 - ε) Q)` at `P = Q`.
+* `IsRiskFunction π pstar`: the standing assumptions on the risk function.
+
+## Main results
+
+* `equilibria_and_saddleNode_bifurcations`: the equilibria of the adaptive dynamics, their
+  stability and Nash property, their dependence on `r` and `ε`, the bifurcation diagrams, the
+  persistence and saddle-node bifurcations of equilibria, and the limits `r → 0` and `r → 1`.
+
+## Implementation notes
+
+`π` is a function on `ℝ`, and the assumptions constrain it on `[0, 1]` only; the results assume it
+`C¹`, `C²` or `C³` where needed, and the main theorem smooth. An equilibrium is a zero of the field
+in `[0, 1]`; it is called stable when the field has a negative derivative there and unstable when
+it has a positive one (linearized stability). For the equilibrium of a convex `π`, the exponential
+decay of nearby solutions is also proved, by Lyapunov's indirect method
+(`MathlibExt.Analysis.ODE.ScalarStability.scalar_sign_decay_of_hasDerivAt`).
+
+## References
+
+* N. A. Balabanova and M. H. Duong, *Adaptive dynamics for individual payoff game-theoretic models
+  of vaccination*, arXiv:2411.09519v3 (2024), Sections 2–4.
 -/
 
 @[expose] public section
@@ -39,19 +81,44 @@ open WantedExt.Biology.Ecology.SingularStrategyClassificationWanted (fitnessGrad
 
 namespace Domains.Biology.Epidemiology.VaccinationAdaptiveDynamics
 
-/-- **Payoff of the Bauch–Earn vaccination game.** -/
+/-- **Payoff in the Bauch–Earn vaccination game.** With `P` read as an individual's vaccination
+probability, `p` as the population uptake, `r` as the relative risk of vaccination and `π(p)` as
+the infection risk of an unvaccinated individual at uptake `p`, the payoff is
+`E(P, p) = -r P - π(p) (1 - P)`. The definition takes any real `r`, `P` and `p` and any function
+`π : ℝ → ℝ`.
+
+Source: N. A. Balabanova and M. H. Duong, *Adaptive dynamics for individual payoff game-theoretic
+models of vaccination*, arXiv:2411.09519v3 (2024), Section 2.1, eqs. (2.1) and (2.3); eq. (2.1)
+prints the first term as `-r p`, eq. (2.3) as `-r P`. -/
 def payoff (r : ℝ) (π : ℝ → ℝ) (P p : ℝ) : ℝ := -r * P - π p * (1 - P)
 
-/-- **Adaptive dynamics of the vaccination game.** -/
+/-- **Adaptive dynamics of the vaccination game.** When a fraction `ε` of the population plays `P`
+and the rest plays `Q`, the uptake is `ε P + (1 - ε) Q`, and a `P`-strategist receives
+`E(P, ε P + (1 - ε) Q)`. The adaptive dynamics is `Q̇ = adaptiveField r ε π Q`, where
+`adaptiveField r ε π Q` is the fitness gradient `fitnessGradient s Q` of
+`s Q P = E(P, ε P + (1 - ε) Q)`, the derivative of `P ↦ E(P, ε P + (1 - ε) Q)` at `P = Q`. It is
+defined for all real `r`, `ε` and `Q` and every `π : ℝ → ℝ`; as `fitnessGradient` takes `deriv`, its
+value is `0` where `P ↦ E(P, ε P + (1 - ε) Q)` is not differentiable at `Q`.
+
+Source: N. A. Balabanova and M. H. Duong, *Adaptive dynamics for individual payoff game-theoretic
+models of vaccination*, arXiv:2411.09519v3 (2024), Sections 2.2–2.3, eqs. (2.2)–(2.4) and (2.6). -/
 noncomputable def adaptiveField (r ε : ℝ) (π : ℝ → ℝ) : ℝ → ℝ :=
   fitnessGradient fun Q P => payoff r π P (ε * P + (1 - ε) * Q)
 
-/-- **Infection-risk function of the vaccination game.** -/
+/-- **Infection-risk function of the vaccination game.** `IsRiskFunction π pstar` holds when `π` is
+non-increasing on `[0, 1]`, `π 0 = 1`, `π p = 0` for every `p ∈ [pstar, 1]`, and `pstar ≤ 1`;
+`pstar` is the herd-immunity threshold `p*`. Smoothness of `π` is not part of the definition.
+
+Source: N. A. Balabanova and M. H. Duong, *Adaptive dynamics for individual payoff game-theoretic
+models of vaccination*, arXiv:2411.09519v3 (2024), Section 3, assumptions 3–5 on `π`, with
+`π(p) = 0` also at `p = p*`, and `p* ≤ 1`, which the source allows ("can be raised to 1");
+assumption 1 (`π` smooth) is left to the results that use it, and assumption 2
+(`0 < π(p) < 1` on `[0, 1]`) is not assumed. -/
 structure IsRiskFunction (π : ℝ → ℝ) (pstar : ℝ) : Prop where
   antitoneOn : AntitoneOn π (Icc 0 1)
   map_zero : π 0 = 1
-  eq_zero : ∀ p ∈ Icc pstar 1, π p = 0
-  le_one : pstar ≤ 1
+  eq_zero_of_mem : ∀ p ∈ Icc pstar 1, π p = 0
+  pstar_le_one : pstar ≤ 1
 
 variable {r ε pstar : ℝ} {π : ℝ → ℝ}
 
@@ -800,11 +867,11 @@ include hπ
 
 theorem pstar_pos : 0 < pstar := by
   by_contra h
-  have h0 := hπ.eq_zero 0 ⟨not_lt.mp h, zero_le_one⟩
+  have h0 := hπ.eq_zero_of_mem 0 ⟨not_lt.mp h, zero_le_one⟩
   rw [hπ.map_zero] at h0
   exact one_ne_zero h0
 
-theorem map_one : π 1 = 0 := hπ.eq_zero 1 ⟨hπ.le_one, le_rfl⟩
+theorem map_one : π 1 = 0 := hπ.eq_zero_of_mem 1 ⟨hπ.pstar_le_one, le_rfl⟩
 
 theorem nonneg {p : ℝ} (hp : p ∈ Icc (0 : ℝ) 1) : 0 ≤ π p := by
   have := hπ.antitoneOn hp ⟨zero_le_one, le_rfl⟩ hp.2
@@ -847,7 +914,7 @@ theorem adaptiveField_of_eq_zero (r ε : ℝ) (hd : Differentiable ℝ π) {q : 
 -- The field is `-r` on `[p*, 1]`.
 theorem adaptiveField_of_mem (r ε : ℝ) (hd : Differentiable ℝ π) {q : ℝ}
     (hq : q ∈ Icc pstar 1) : adaptiveField r ε π q = -r :=
-  hπ.adaptiveField_of_eq_zero r ε hd ⟨hπ.pstar_pos.le.trans hq.1, hq.2⟩ (hπ.eq_zero q hq)
+  hπ.adaptiveField_of_eq_zero r ε hd ⟨hπ.pstar_pos.le.trans hq.1, hq.2⟩ (hπ.eq_zero_of_mem q hq)
 
 -- For `r < 1` and `ε ≥ 0`, the field is positive at `0`.
 theorem adaptiveField_zero_pos (hd : Differentiable ℝ π) (hr : r < 1) (hε : 0 ≤ ε) :
@@ -872,7 +939,7 @@ theorem mem_Ioo_of_adaptiveField_eq_zero (hd : Differentiable ℝ π) (hr : r �
     · rw [← h'] at h
       linarith [hπ.adaptiveField_zero_pos hd hr.2 hε]
   · by_contra h'
-    rw [hπ.eq_zero P ⟨not_lt.mp h', hP.2⟩] at hpos
+    rw [hπ.eq_zero_of_mem P ⟨not_lt.mp h', hP.2⟩] at hpos
     exact lt_irrefl _ hpos
 
 -- Item 1: for `0 < r < 1` and `ε ≥ 0`, the field of a `C¹` risk function has a zero in
@@ -882,7 +949,7 @@ theorem exists_adaptiveField_eq_zero (hC : ContDiff ℝ 1 π) (hr : r ∈ Ioo 0 
   have hd := hC.differentiable one_ne_zero
   have hcont := (continuous_adaptiveField r ε hC).continuousOn (s := Icc 0 pstar)
   have h0 := hπ.adaptiveField_zero_pos hd hr.2 hε
-  have h1 := hπ.adaptiveField_of_mem r ε hd ⟨le_rfl, hπ.le_one⟩
+  have h1 := hπ.adaptiveField_of_mem r ε hd ⟨le_rfl, hπ.pstar_le_one⟩
   have hmem : (0 : ℝ) ∈ Ioo (adaptiveField r ε π pstar) (adaptiveField r ε π 0) :=
     ⟨by rw [h1]; linarith [hr.1], h0⟩
   exact intermediate_value_Ioo' hπ.pstar_pos.le hcont hmem
@@ -905,7 +972,7 @@ theorem limit_r_zero (hd : Differentiable ℝ π) (hpos : ∀ p ∈ Ico 0 pstar,
     refine ⟨?_, (hπ.mem_Ioo_of_adaptiveField_eq_zero hd hr1 hε hP hP0).1.2⟩
     by_contra hle
     push Not at hle
-    have hmem : pstar - δ ∈ Icc (0 : ℝ) 1 := ⟨h, by linarith [hπ.le_one]⟩
+    have hmem : pstar - δ ∈ Icc (0 : ℝ) 1 := ⟨h, by linarith [hπ.pstar_le_one]⟩
     have h1 := hπ.antitoneOn hP hmem hle
     have hf0 : π P - r - ε * deriv π P * (1 - P) = 0 := by
       rw [← adaptiveField_eq r ε (hd P)]; exact hP0
@@ -928,7 +995,7 @@ theorem odd_alternating (hC : ContDiff ℝ 1 π) (hr : r ∈ Ioo 0 1) (hε : 0 �
   have hd := hC.differentiable one_ne_zero
   exact parity_of_simple_zeros zero_le_one (continuous_adaptiveField r ε hC).continuousOn
     (hπ.adaptiveField_zero_pos hd hr.2 hε)
-    (by rw [hπ.adaptiveField_of_mem r ε hd ⟨hπ.le_one, le_rfl⟩]; linarith [hr.1]) hnd
+    (by rw [hπ.adaptiveField_of_mem r ε hd ⟨hπ.pstar_le_one, le_rfl⟩]; linarith [hr.1]) hnd
 
 -- Item 4, the bifurcation diagram in `ε`: for a differentiable risk function and `0 < r < 1`,
 -- the pairs `(ε, P) ∈ [0, 1] × [0, 1]` with `f_{r,ε}(P) = 0` are the points `(h(P), P)` with
@@ -953,7 +1020,7 @@ theorem diagram_ε (hd : Differentiable ℝ π) (hr : r ∈ Ioo 0 1) :
       refine ⟨he, ⟨hP.1, ?_⟩, ?_, hπr⟩
       · by_contra h
         push Not at h
-        rw [hπ.eq_zero P ⟨h, hP.2⟩] at hπr
+        rw [hπ.eq_zero_of_mem P ⟨h, hP.2⟩] at hπr
         linarith [hr.1]
       · rcases mul_eq_zero.1 hk with h | h
         · exact h
@@ -968,7 +1035,7 @@ theorem diagram_ε (hd : Differentiable ℝ π) (hr : r ∈ Ioo 0 1) :
     · refine ⟨he ▸ hQe, hQ, ?_⟩
       rw [← he, mul_assoc, div_mul_cancel₀ _ hk]
       ring
-    · refine ⟨he, ⟨hP0, hPp.le.trans hπ.le_one⟩, ?_⟩
+    · refine ⟨he, ⟨hP0, hPp.le.trans hπ.pstar_le_one⟩, ?_⟩
       rw [hd0, hπr]
       ring
 
@@ -1035,7 +1102,7 @@ theorem existsUnique_adaptiveField_eq_zero (hC : ContDiff ℝ 1 π) (hr : r ∈ 
       ∀ P ∈ Icc (0 : ℝ) 1, (P < P₀ → 0 < adaptiveField r ε π P) ∧
         (P₀ < P → adaptiveField r ε π P < 0) := by
   obtain ⟨P₀, hP₀, h0⟩ := hπ.exists_adaptiveField_eq_zero hC hr hε
-  have hP₀' : P₀ ∈ Icc (0 : ℝ) 1 := ⟨hP₀.1.le, hP₀.2.le.trans hπ.le_one⟩
+  have hP₀' : P₀ ∈ Icc (0 : ℝ) 1 := ⟨hP₀.1.le, hP₀.2.le.trans hπ.pstar_le_one⟩
   have hpos₀ := (hπ.mem_Ioo_of_adaptiveField_eq_zero hd hr hε hP₀' h0).2
   have hsign : ∀ P ∈ Icc (0 : ℝ) 1, (P < P₀ → 0 < adaptiveField r ε π P) ∧
       (P₀ < P → adaptiveField r ε π P < 0) := by
@@ -1072,14 +1139,16 @@ theorem deriv_adaptiveField_neg (hC : ContDiff ℝ 2 π) (hr : r ∈ Ioo 0 1) (h
   rw [(hasDerivAt_adaptiveField r ε hC P).deriv]
   have h1 := hπ.deriv_neg_of_pos hconv hd hP hpos
   have h2 := deriv_deriv_nonneg hconv hd hC hP
-  have h3 : 0 < 1 - P := by linarith [hP'.2, hπ.le_one]
+  have h3 : 0 < 1 - P := by linarith [hP'.2, hπ.pstar_le_one]
   nlinarith [mul_nonneg (mul_nonneg hε h2) h3.le]
 
--- Item 2, the Nash property: for a convex `C¹` risk function, any real `r` and `ε ∈ [0, 1]`, a
--- zero `P₀ ∈ [0, 1]` of the field maximizes `P ↦ E(P, ε P + (1 - ε) P₀)` over `[0, 1]`.
-theorem payoff_le (hε : ε ∈ Icc (0 : ℝ) 1) {P₀ : ℝ}
+-- Item 2, the Nash property: for a convex differentiable risk function, `0 < r < 1` and
+-- `ε ∈ [0, 1]`, a zero `P₀ ∈ [0, 1]` of the field maximizes `P ↦ E(P, ε P + (1 - ε) P₀)` over
+-- `[0, 1]`, strictly when `ε > 0`.
+theorem payoff_le (hr : r ∈ Ioo 0 1) (hε : ε ∈ Icc (0 : ℝ) 1) {P₀ : ℝ}
     (hP₀ : P₀ ∈ Icc (0 : ℝ) 1) (h0 : adaptiveField r ε π P₀ = 0) {P : ℝ}
-    (hP : P ∈ Icc (0 : ℝ) 1) : payoff r π P (ε * P + (1 - ε) * P₀) ≤ payoff r π P₀ P₀ := by
+    (hP : P ∈ Icc (0 : ℝ) 1) : payoff r π P (ε * P + (1 - ε) * P₀) ≤ payoff r π P₀ P₀ ∧
+      (0 < ε → P ≠ P₀ → payoff r π P (ε * P + (1 - ε) * P₀) < payoff r π P₀ P₀) := by
   -- `h P = E(P, ε P + (1 - ε) P₀)` has derivative `h' P` everywhere.
   let u : ℝ → ℝ := fun P => ε * P + (1 - ε) * P₀
   let h' : ℝ → ℝ := fun P => -r + π (u P) - ε * deriv π (u P) * (1 - P)
@@ -1114,8 +1183,42 @@ theorem payoff_le (hε : ε ∈ Icc (0 : ℝ) 1) {P₀ : ℝ}
     simp only [h']
     nlinarith
   have hh'₀ : h' P₀ = 0 := by simp only [h', hu₀]; linarith
+  -- For `ε > 0`, `h' > 0` on `[0, P₀)` and `h' < 0` on `(P₀, 1]`.
+  have hpos₀ := (hπ.mem_Ioo_of_adaptiveField_eq_zero hd hr hε.1 hP₀ h0).2
+  have hcmp' : 0 < ε → ∀ x ∈ Icc (0 : ℝ) 1, x ≠ P₀ → (x < P₀ → 0 < h' x) ∧ (P₀ < x → h' x < 0) := by
+    intro hε' x hx _
+    have hux := hu_mem x hx
+    have hk : ∀ y ∈ Icc (0 : ℝ) 1, ∀ z ∈ Icc (0 : ℝ) 1, y ≤ z →
+        ε * deriv π (u y) * (1 - y) ≤ ε * deriv π (u z) * (1 - z) := by
+      intro y hy z hz hyz
+      have huy := hu_mem y hy
+      have huz := hu_mem z hz
+      have hle : u y ≤ u z := by simp only [u]; nlinarith [hε.1]
+      have h2 := hconv.monotoneOn_deriv (fun z _ => hd z) huy huz hle
+      have h3 := hπ.deriv_nonpos huz (hd _)
+      have hk : deriv π (u y) * (1 - y) ≤ deriv π (u z) * (1 - z) := by nlinarith [hy.2, hz.2]
+      rw [mul_assoc, mul_assoc]
+      exact mul_le_mul_of_nonneg_left hk hε.1
+    constructor
+    · intro hlt
+      have hlt' : u x < P₀ := by simp only [u]; nlinarith
+      have h1 := hπ.lt_of_pos hconv hd hux.1 hP₀.2 hlt' hpos₀
+      have h2 := hk x hx P₀ hP₀ hlt.le
+      rw [hu₀] at h2
+      simp only [h']
+      linarith
+    · intro hlt
+      have hlt' : P₀ < u x := by simp only [u]; nlinarith
+      have h1 : π (u x) < π P₀ := by
+        rcases (hπ.nonneg hux).lt_or_eq with h | h
+        · exact hπ.lt_of_pos hconv hd hP₀.1 hux.2 hlt' h
+        · rw [← h]; exact hpos₀
+      have h2 := hk P₀ hP₀ x hx hlt.le
+      rw [hu₀] at h2
+      simp only [h']
+      linarith
   have hhP₀ : payoff r π P₀ (u P₀) = payoff r π P₀ P₀ := by rw [hu₀]
-  change payoff r π P (u P) ≤ _
+  change payoff r π P (u P) ≤ _ ∧ (0 < ε → P ≠ P₀ → payoff r π P (u P) < _)
   rw [← hhP₀]
   rcases le_total P P₀ with hle | hle
   · have hmono : MonotoneOn (fun P => payoff r π P (u P)) (Icc P P₀) := by
@@ -1125,7 +1228,15 @@ theorem payoff_le (hε : ε ∈ Icc (0 : ℝ) 1) {P₀ : ℝ}
       rw [interior_Icc] at hx
       rw [(hder x).deriv, ← hh'₀]
       exact hcmp x ⟨hP.1.trans hx.1.le, hx.2.le.trans hP₀.2⟩ P₀ hP₀ hx.2.le
-    exact hmono ⟨le_rfl, hle⟩ ⟨hle, le_rfl⟩ hle
+    refine ⟨hmono ⟨le_rfl, hle⟩ ⟨hle, le_rfl⟩ hle, fun hε' hne => ?_⟩
+    have hlt : P < P₀ := lt_of_le_of_ne hle hne
+    have hsmono : StrictMonoOn (fun P => payoff r π P (u P)) (Icc P P₀) := by
+      refine strictMonoOn_of_deriv_pos (convex_Icc P P₀)
+        (fun x _ => (hder x).continuousAt.continuousWithinAt) fun x hx => ?_
+      rw [interior_Icc] at hx
+      rw [(hder x).deriv]
+      exact (hcmp' hε' x ⟨hP.1.trans hx.1.le, hx.2.le.trans hP₀.2⟩ hx.2.ne).1 hx.2
+    exact hsmono ⟨le_rfl, hle⟩ ⟨hle, le_rfl⟩ hlt
   · have hanti : AntitoneOn (fun P => payoff r π P (u P)) (Icc P₀ P) := by
       refine antitoneOn_of_deriv_nonpos (convex_Icc P₀ P)
         (fun x _ => (hder x).continuousAt.continuousWithinAt)
@@ -1133,7 +1244,15 @@ theorem payoff_le (hε : ε ∈ Icc (0 : ℝ) 1) {P₀ : ℝ}
       rw [interior_Icc] at hx
       rw [(hder x).deriv, ← hh'₀]
       exact hcmp P₀ hP₀ x ⟨hP₀.1.trans hx.1.le, hx.2.le.trans hP.2⟩ hx.1.le
-    exact hanti ⟨le_rfl, hle⟩ ⟨hle, le_rfl⟩ hle
+    refine ⟨hanti ⟨le_rfl, hle⟩ ⟨hle, le_rfl⟩ hle, fun hε' hne => ?_⟩
+    have hlt : P₀ < P := lt_of_le_of_ne hle (Ne.symm hne)
+    have hsanti : StrictAntiOn (fun P => payoff r π P (u P)) (Icc P₀ P) := by
+      refine strictAntiOn_of_deriv_neg (convex_Icc P₀ P)
+        (fun x _ => (hder x).continuousAt.continuousWithinAt) fun x hx => ?_
+      rw [interior_Icc] at hx
+      rw [(hder x).deriv]
+      exact (hcmp' hε' x ⟨hP₀.1.trans hx.1.le, hx.2.le.trans hP.2⟩ hx.1.ne').2 hx.1
+    exact hsanti ⟨le_rfl, hle⟩ ⟨hle, le_rfl⟩ hlt
 
 -- For a convex `C¹` risk function, `0 < r < 1` and `ε > 0`, at a zero `P₀ ∈ [0, 1]` of the field
 -- the game at the fixed uptake `P₀` pays more for not vaccinating: `E(P₀, P₀) < E(0, P₀)`.
@@ -1144,7 +1263,7 @@ theorem payoff_lt_payoff_zero (hr : r ∈ Ioo 0 1) (hε : 0 < ε) {P₀ : ℝ}
   have h1 := hπ.deriv_neg_of_pos hconv hd hP₀ hpos
   have hf0 : π P₀ - r - ε * deriv π P₀ * (1 - P₀) = 0 := by
     rw [← adaptiveField_eq r ε (hd P₀)]; exact h0
-  have h3 : 0 < 1 - P₀ := by linarith [hP'.2, hπ.le_one]
+  have h3 : 0 < 1 - P₀ := by linarith [hP'.2, hπ.pstar_le_one]
   have hlt : π P₀ < r := by nlinarith [mul_pos (mul_pos hε (neg_pos.2 h1)) h3]
   simp only [payoff]
   nlinarith [hP'.1]
@@ -1157,8 +1276,8 @@ theorem existsUnique_eq_and_le (hr : r ∈ Ioo 0 1) :
   have hcont : ContinuousOn π (Icc 0 pstar) := hd.continuous.continuousOn
   obtain ⟨x, hx, hxr⟩ := intermediate_value_Icc' hπ.pstar_pos.le hcont
     (show r ∈ Icc (π pstar) (π 0) by
-      rw [hπ.eq_zero pstar ⟨le_rfl, hπ.le_one⟩, hπ.map_zero]; exact ⟨hr.1.le, hr.2.le⟩)
-  have hx' : x ∈ Icc (0 : ℝ) 1 := ⟨hx.1, hx.2.trans hπ.le_one⟩
+      rw [hπ.eq_zero_of_mem pstar ⟨le_rfl, hπ.pstar_le_one⟩, hπ.map_zero]; exact ⟨hr.1.le, hr.2.le⟩)
+  have hx' : x ∈ Icc (0 : ℝ) 1 := ⟨hx.1, hx.2.trans hπ.pstar_le_one⟩
   refine ⟨⟨x, ⟨hx', hxr⟩, fun y ⟨hy, hyr⟩ => ?_⟩, fun ε hε x hx hxr P₀ hP₀ h0 => ?_⟩
   · rcases lt_trichotomy y x with hlt | heq | hgt
     · have := hπ.lt_of_pos hconv hd hy.1 hx'.2 hlt (hxr ▸ hr.1)
@@ -1177,8 +1296,9 @@ theorem existsUnique_eq_and_le (hr : r ∈ Ioo 0 1) :
 
 -- Item 2, monotonicity in `r`: for a convex `C¹` risk function, `ε ≥ 0` and `r₁ < r₂`,
 -- zeros `P₁, P₂ ∈ [0, 1]` of the fields at `r₁` and `r₂` satisfy `P₂ < P₁`.
-theorem lt_of_lt_r (hε : 0 ≤ ε) {r₁ r₂ P₁ P₂ : ℝ} (hr : r₁ < r₂) (hP₁ : P₁ ∈ Icc (0 : ℝ) 1) (hP₂ : P₂ ∈ Icc (0 : ℝ) 1)
-    (h₁ : adaptiveField r₁ ε π P₁ = 0) (h₂ : adaptiveField r₂ ε π P₂ = 0) : P₂ < P₁ := by
+theorem lt_of_lt_r (hε : 0 ≤ ε) {r₁ r₂ P₁ P₂ : ℝ} (hr : r₁ < r₂) (hP₁ : P₁ ∈ Icc (0 : ℝ) 1)
+    (hP₂ : P₂ ∈ Icc (0 : ℝ) 1) (h₁ : adaptiveField r₁ ε π P₁ = 0)
+    (h₂ : adaptiveField r₂ ε π P₂ = 0) : P₂ < P₁ := by
   by_contra hle
   push Not at hle
   have h := (hπ.adaptiveField_le hconv hd (r := r₂) hε hP₁ hP₂ hle).1
@@ -1192,7 +1312,7 @@ theorem lt_of_lt_ε (hr : r ∈ Ioo 0 1) {ε₁ ε₂ P₁ P₂ : ℝ} (hε₁ :
     (h₁ : adaptiveField r ε₁ π P₁ = 0) (h₂ : adaptiveField r ε₂ π P₂ = 0) : P₁ < P₂ := by
   obtain ⟨hP₁', hpos⟩ := hπ.mem_Ioo_of_adaptiveField_eq_zero hd hr hε₁ hP₁ h₁
   have hneg := hπ.deriv_neg_of_pos hconv hd hP₁ hpos
-  have h3 : 0 < 1 - P₁ := by linarith [hP₁'.2, hπ.le_one]
+  have h3 : 0 < 1 - P₁ := by linarith [hP₁'.2, hπ.pstar_le_one]
   by_contra hle
   push Not at hle
   have h := (hπ.adaptiveField_le hconv hd (r := r) (hε₁.trans hε.le) hP₂ hP₁ hle).1
@@ -1220,7 +1340,8 @@ theorem limit_r_one (hC : ContDiff ℝ 1 π) (hε : 0 ≤ ε) :
   have hg0 : 1 ≤ adaptiveField 0 ε π 0 := by
     rw [← hg, hπ.map_zero]; nlinarith
   have hgp : adaptiveField 0 ε π pstar = 0 :=
-    hg_of_zero pstar ⟨hπ.pstar_pos.le, hπ.le_one⟩ (hπ.eq_zero pstar ⟨le_rfl, hπ.le_one⟩)
+    hg_of_zero pstar ⟨hπ.pstar_pos.le, hπ.pstar_le_one⟩
+      (hπ.eq_zero_of_mem pstar ⟨le_rfl, hπ.pstar_le_one⟩)
   have hcont : ContinuousOn (adaptiveField 0 ε π) (Icc 0 pstar) :=
     (continuous_adaptiveField 0 ε hC).continuousOn
   obtain ⟨P₁, hP₁, hP₁g⟩ := intermediate_value_Icc' hπ.pstar_pos.le hcont
@@ -1228,7 +1349,7 @@ theorem limit_r_one (hC : ContDiff ℝ 1 π) (hε : 0 ≤ ε) :
       ⟨by rw [hgp]; exact zero_le_one, hg0⟩)
   have hP₁ne : P₁ ≠ pstar := by
     rintro rfl; rw [hgp] at hP₁g; exact zero_ne_one hP₁g
-  have hP₁' : P₁ ∈ Icc (0 : ℝ) 1 := ⟨hP₁.1, hP₁.2.trans hπ.le_one⟩
+  have hP₁' : P₁ ∈ Icc (0 : ℝ) 1 := ⟨hP₁.1, hP₁.2.trans hπ.pstar_le_one⟩
   have hpos : ∀ Q ∈ Icc (0 : ℝ) 1, adaptiveField 0 ε π Q = 1 → 0 < π Q := fun Q hQ hQg => by
     rcases (hπ.nonneg hQ).lt_or_eq with h | h
     · exact h
@@ -1291,7 +1412,7 @@ theorem no_uniform_bounds (hC : ContDiff ℝ 1 π) (hpos : ∀ p ∈ Ico 0 pstar
     have hr' : (r₁ + 1) / 2 ∈ Ioo r₁ 1 := ⟨by linarith [hr₁.2], by linarith [hr₁.2]⟩
     have hr01 : (r₁ + 1) / 2 ∈ Ioo (0 : ℝ) 1 := ⟨by linarith [hr₁.1], hr'.2⟩
     obtain ⟨P, hP, hP0⟩ := hπ.exists_adaptiveField_eq_zero hC hr01 le_rfl
-    have hP' : P ∈ Icc (0 : ℝ) 1 := ⟨hP.1.le, hP.2.le.trans hπ.le_one⟩
+    have hP' : P ∈ Icc (0 : ℝ) 1 := ⟨hP.1.le, hP.2.le.trans hπ.pstar_le_one⟩
     have h1 := hr _ hr' P hP' hP0
     have h2 := (hab _ hr01 0 ⟨le_rfl, zero_le_one⟩ P hP' hP0).1
     rw [hP₁0] at h1
@@ -1301,7 +1422,7 @@ theorem no_uniform_bounds (hC : ContDiff ℝ 1 π) (hpos : ∀ p ∈ Ico 0 pstar
     obtain ⟨r₀, hr₀, hr⟩ := hπ.limit_r_zero hd hpos (δ := pstar - b) (by linarith)
     have hr01 : r₀ / 2 ∈ Ioo (0 : ℝ) 1 := ⟨by linarith [hr₀.1], by linarith [hr₀.2]⟩
     obtain ⟨P, hP, hP0⟩ := hπ.exists_adaptiveField_eq_zero hC hr01 le_rfl
-    have hP' : P ∈ Icc (0 : ℝ) 1 := ⟨hP.1.le, hP.2.le.trans hπ.le_one⟩
+    have hP' : P ∈ Icc (0 : ℝ) 1 := ⟨hP.1.le, hP.2.le.trans hπ.pstar_le_one⟩
     have h1 := (hr (r₀ / 2) ⟨by linarith [hr₀.1], by linarith [hr₀.1]⟩ 0 le_rfl P hP' hP0).1
     have h2 := (hab (r₀ / 2) hr01 0 ⟨le_rfl, zero_le_one⟩ P hP' hP0).2
     linarith
@@ -1312,7 +1433,65 @@ end IsRiskFunction
 
 /-! ### The page -/
 
-/-- **Equilibria and saddle-node bifurcations of vaccination adaptive dynamics.** Draft. -/
+/-- **Equilibria and saddle-node bifurcations of vaccination adaptive dynamics.** Let `π : ℝ → ℝ` be
+smooth with `IsRiskFunction π p*`: non-increasing on `[0, 1]`, `π 0 = 1`, `π = 0` on `[p*, 1]` and
+`p* ≤ 1`. Write `E = payoff r π` and `f = adaptiveField r ε π`, so that
+`f(P) = π(P) - r - ε π'(P) (1 - P)`. An equilibrium is a zero of `f` in `[0, 1]`; it is stable
+when `f'(P) < 0` and unstable when `f'(P) > 0`. Unless stated otherwise, `0 < r < 1` and
+`0 ≤ ε ≤ 1`.
+
+1. `f` has a zero in `(0, p*)`, and every equilibrium lies in `(0, p*)`.
+2. Let `π` be convex on `[0, 1]`.
+   * There is exactly one equilibrium `P₀`, and `P₀ ∈ (0, p*)`. It is stable: `f > 0` on
+     `[0, P₀)`, `f < 0` on `(P₀, 1]` and `f'(P₀) < 0`, and for some `δ, C, α > 0` every solution
+     of `Ṗ = f(P)` defined for `t ≥ 0` with `|P(0) - P₀| < δ` satisfies
+     `|P(t) - P₀| ≤ C exp(-α t) |P(0) - P₀|`.
+   * Against residents playing `P₀`, no strategy pays more: `E(P, ε P + (1 - ε) P₀) ≤ E(P₀, P₀)`
+     for every `P ∈ [0, 1]`, strictly for `P ≠ P₀` when `ε > 0`. In the game at the fixed uptake
+     `P₀`, for `ε > 0`, `E(P₀, P₀) < E(0, P₀)`.
+   * Exactly one `x ∈ [0, 1]` has `π(x) = r`, and `x ≤ P₀`.
+   * The equilibrium decreases strictly in `r` and increases strictly in `ε`: for `r₁ < r₂`, the
+     equilibria `P₁` at `r₁` and `P₂` at `r₂` satisfy `P₂ < P₁`, and for `ε₁ < ε₂`, the
+     equilibria `P₁` at `ε₁` and `P₂` at `ε₂` satisfy `P₁ < P₂`.
+   * For each `ε`, exactly one `P₁ ∈ [0, 1]` has `π(P₁) - ε π'(P₁) (1 - P₁) = 1`. It lies in
+     `[0, p*)`, it is `0` exactly when `ε = 0`, every equilibrium for every `r` exceeds it, and
+     for every `δ > 0` there is `r₁ ∈ (0, 1)` such that the equilibria for `r₁ < r < 1` are below
+     `P₁ + δ`.
+   * If `π > 0` on `[0, p*)`, and `a ≤ P ≤ b` for every equilibrium `P` for every `r` and `ε`,
+     then `a ≤ 0` and `p* ≤ b`.
+3. If `f'(P) ≠ 0` at every equilibrium `P`, there are finitely many equilibria, their number is
+   odd, and an equilibrium is stable exactly when an even number of equilibria lie below it.
+4. For each `ε`, the pairs `(r, P)` with `0 < r < 1` and `P` an equilibrium are the points
+   `(g(P), P)` with `P ∈ [0, 1]` and `0 < g(P) < 1`, where `g(P) = π(P) - ε π'(P) (1 - P)`. For
+   each `r`, the pairs `(ε, P)` with `0 ≤ ε ≤ 1` and `P` an equilibrium are the points
+   `(h(P), P)` with `P ∈ [0, 1]`, `π'(P) (1 - P) ≠ 0` and `0 ≤ h(P) ≤ 1`, where
+   `h(P) = (π(P) - r) / (π'(P) (1 - P))`, and the points `(ε, P)` with `0 ≤ ε ≤ 1`,
+   `P ∈ [0, p*)`, `π'(P) = 0` and `π(P) = r`. Let `Pc` be an equilibrium for `rc` and `εc`.
+   * If `f'(Pc) ≠ 0`, there are `δ > 0` with `(Pc - δ, Pc + δ) ⊆ (0, 1)` and `η > 0` such that,
+     for every real `r` with `|r - rc| < η`, the field for `r` and `εc` has exactly one zero in
+     `(Pc - δ, Pc + δ)` and its derivative has the sign of `f'(Pc)` on that interval; the same
+     holds for every real `ε` with `|ε - εc| < η`, the field for `rc` and `ε`.
+   * If `f'(Pc) = 0` and `f''(Pc) ≠ 0`, there are `δ > 0` with `(Pc - δ, Pc + δ) ⊆ (0, 1)` and
+     `η > 0` such that `Pc` is the only zero of `f` in `(Pc - δ, Pc + δ)` and, for every real `r`
+     with `0 < |r - rc| < η`, the field for `r` and `εc` has there exactly two zeros, one on each
+     side of `Pc` and with derivatives of opposite signs, when `(r - rc) f''(Pc) > 0`, and none
+     when `(r - rc) f''(Pc) < 0`. If also `π'(Pc) ≠ 0`, the same holds for the field for `rc` and
+     `ε`, with `(ε - εc) f''(Pc) π'(Pc)` in place of `(r - rc) f''(Pc)` and some `δ` and `η`.
+5. If `π > 0` on `[0, p*)`, then for every `δ > 0` there is `r₀ ∈ (0, 1)` such that every
+   equilibrium for every `0 < r < r₀` and `0 ≤ ε ≤ 1` lies in `(p* - δ, p*)`.
+
+Source: N. A. Balabanova and M. H. Duong, *Adaptive dynamics for individual payoff game-theoretic
+models of vaccination*, arXiv:2411.09519v3 (2024): eqs. (2.3) and (2.6) for `E` and `f`;
+Theorem 3.1 for items 1 and 2, where the upper bound on `P₀` also involves
+`(π')⁻¹((1 - r) / ε)`; the paragraph after Lemma 3.4, for an equilibrium being Nash when
+deviating from it is a loss; Lemma 3.4 for item 3; Observation 4.1, Lemma 4.2, Observation 4.3
+and Lemma 4.4 for item 4; Remark 3.2 for the limits and the absence of bounds independent of `r`
+and `ε`, where the limit as `r → 1` is given as `0`, and Section 4.1 for the equilibria at `r = 1`,
+which solve `π(P) - 1 = ε π'(P) (1 - P)`. Not stated in the cited source: the exponential decay
+estimate (Lyapunov's indirect method), the comparison `E(P₀, P₀) < E(0, P₀)`, the condition
+`π > 0` on `[0, p*)`, the points with `π'(P) = 0` in the diagram in `ε`, and the conditions
+`f'(Pc) ≠ 0`, `f''(Pc) ≠ 0` and `π'(Pc) ≠ 0` for persistence and saddle-node bifurcation, which
+are standard. -/
 theorem equilibria_and_saddleNode_bifurcations (hπ : IsRiskFunction π pstar)
     (hs : ContDiff ℝ ∞ π) :
     -- 1. At least one equilibrium, and every equilibrium in `[0, 1]` lies in `(0, p*)`.
@@ -1330,7 +1509,8 @@ theorem equilibria_and_saddleNode_bifurcations (hπ : IsRiskFunction π pstar)
         (∃ δ C α : ℝ, 0 < δ ∧ 0 < C ∧ 0 < α ∧ ∀ x : ℝ → ℝ,
           (∀ t, 0 ≤ t → HasDerivAt x (adaptiveField r ε π (x t)) t) → |x 0 - P₀| < δ →
             ∀ t, 0 ≤ t → |x t - P₀| ≤ C * Real.exp (-(α * t)) * |x 0 - P₀|) ∧
-        (∀ P ∈ Icc (0 : ℝ) 1, payoff r π P (ε * P + (1 - ε) * P₀) ≤ payoff r π P₀ P₀) ∧
+        (∀ P ∈ Icc (0 : ℝ) 1, payoff r π P (ε * P + (1 - ε) * P₀) ≤ payoff r π P₀ P₀ ∧
+          (0 < ε → P ≠ P₀ → payoff r π P (ε * P + (1 - ε) * P₀) < payoff r π P₀ P₀)) ∧
         (0 < ε → payoff r π P₀ P₀ < payoff r π 0 P₀) ∧
         (∃! x, x ∈ Icc (0 : ℝ) 1 ∧ π x = r) ∧ ∀ x ∈ Icc (0 : ℝ) 1, π x = r → x ≤ P₀) ∧
       (∀ ε ∈ Icc (0 : ℝ) 1, ∀ r₁ ∈ Ioo (0 : ℝ) 1, ∀ r₂ ∈ Ioo (0 : ℝ) 1,
@@ -1418,7 +1598,7 @@ theorem equilibria_and_saddleNode_bifurcations (hπ : IsRiskFunction π pstar)
         ∀ δ, δ ≤ min Pc (1 - Pc) → Ioo (Pc - δ) (Pc + δ) ⊆ Ioo 0 1 := by
     intro r ε Pc hr hε hPc h0
     have hm := (hπ.mem_Ioo_of_adaptiveField_eq_zero hd hr hε hPc h0).1
-    have h1 : Pc < 1 := hm.2.trans_le hπ.le_one
+    have h1 : Pc < 1 := hm.2.trans_le hπ.pstar_le_one
     refine ⟨lt_min hm.1 (by linarith), fun δ hδ x hx => ⟨?_, ?_⟩⟩
     · linarith [hx.1, min_le_left Pc (1 - Pc)]
     · linarith [hx.2, min_le_right Pc (1 - Pc)]
@@ -1439,10 +1619,10 @@ theorem equilibria_and_saddleNode_bifurcations (hπ : IsRiskFunction π pstar)
   · -- 2: the convex case at fixed `r` and `ε`.
     obtain ⟨P₀, hP₀, h0, huniq, hsign⟩ :=
       hπ.existsUnique_adaptiveField_eq_zero hconv hd hC1 hr hε.1
-    have hP₀' : P₀ ∈ Icc (0 : ℝ) 1 := ⟨hP₀.1.le, hP₀.2.le.trans hπ.le_one⟩
+    have hP₀' : P₀ ∈ Icc (0 : ℝ) 1 := ⟨hP₀.1.le, hP₀.2.le.trans hπ.pstar_le_one⟩
     have hneg := hπ.deriv_adaptiveField_neg hconv hd hC2 hr hε.1 hP₀' h0
     refine ⟨P₀, hP₀, h0, huniq, hsign, hneg, ?_,
-      fun P hP => hπ.payoff_le hconv hd hε hP₀' h0 hP,
+      fun P hP => hπ.payoff_le hconv hd hr hε hP₀' h0 hP,
       fun hε' => hπ.payoff_lt_payoff_zero hconv hd hr hε' hP₀' h0,
       (hπ.existsUnique_eq_and_le hconv hd hr).1,
       fun x hx hxr => (hπ.existsUnique_eq_and_le hconv hd hr).2 ε hε.1 x hx hxr P₀ hP₀' h0⟩
@@ -1465,7 +1645,7 @@ theorem equilibria_and_saddleNode_bifurcations (hπ : IsRiskFunction π pstar)
     obtain ⟨hm, hsub⟩ := hnbhd r εc Pc hr hεc.1 hPc h0
     have h1P : 0 < 1 - Pc := by
       have := (hπ.mem_Ioo_of_adaptiveField_eq_zero hd hr hεc.1 hPc h0).1
-      linarith [this.2.trans_le hπ.le_one]
+      linarith [this.2.trans_le hπ.pstar_le_one]
     obtain ⟨δ, hδ, hδle, η, hη, hsingle, h⟩ :=
       saddleNode_ε hC3 hm h0 h1 h2 (mul_ne_zero h3 h1P.ne')
     refine ⟨δ, hδ, hsub δ hδle, η, hη, hsingle, fun ε hε hne => ⟨fun hpos => ?_, fun hneg => ?_⟩⟩
