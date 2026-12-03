@@ -37,7 +37,7 @@ stated, it needs two corrections (see the design notes).
   by a walk, `f` an arc such that some other arc has the same head, and `f :: W` an omnitig.
   (1a) If `fWg` is an omnitig, then `g ≠ f`, and `g` is the only arc other than `f` that leaves the
   end of `fW` and from whose head a walk avoiding `f` leads to `h(f)`. (1b) Conversely, if no arc
-  of `W` has head `h(f)` and `g` is such an only arc, then `fWg` is an omnitig. (2) At most one arc
+  of `W` has head `h(f)` and `g` is the only such arc, then `fWg` is an omnitig. (2) At most one arc
   `g` makes `fWg` an omnitig. (3) The step `extensionStep`, given a duplicate-free list of the
   arcs other than `f` leaving the end of `fW` and an oracle that answers those reachability
   questions, makes one query per arc of the list, and, when no arc of `W` has head `h(f)`, it
@@ -70,8 +70,8 @@ stated, it needs two corrections (see the design notes).
 
 * M. Cairo, R. Rizzi, A. I. Tomescu and E. C. Zirondelli, *Genome assembly, from practice to
   theory: safe, complete and linear-time*, ICALP 2021, LIPIcs 198, 43:1–43:18; arXiv:2002.10498v3,
-  whose numbering is used here: Theorem 6 and its proof in Section 5 (with Lemma 30), Lemma 16,
-  Theorem 7, Section 6.1 and Algorithm 4.
+  whose numbering is used here: Section 3 (walks and paths), Theorem 6 and its proof in Section 5
+  (with Lemma 30), Lemma 16, Theorem 7, Section 6.1, and Algorithms 1 and 4.
 -/
 
 @[expose] public section
@@ -631,8 +631,8 @@ has a successful query and that entry is `g`, and `none` otherwise.
 Source: M. Cairo, R. Rizzi, A. I. Tomescu and E. C. Zirondelli, *Genome assembly, from practice
 to theory: safe, complete and linear-time*, arXiv:2002.10498v3, the function `RightExtension` of
 Algorithm 1 and Algorithm 4 (`IsOmnitigRightExtension`). Their candidates are all the arcs that
-leave the end of the omnitig, its first arc `f` included; this step takes its candidates from
-`out`, which `isOmnitig_extension_property` takes to leave out `f`. -/
+leave the end of the omnitig, including its first arc `f` when `f` leaves that end; here the
+candidates are the entries of `out`. -/
 def extensionStep (G : Multigraph V E) (reach : V → Bool) (out : List E) :
     TimeM ℕ (Option E) := do
   let S ← extensionQueries G reach out

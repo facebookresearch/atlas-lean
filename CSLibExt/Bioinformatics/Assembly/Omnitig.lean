@@ -59,6 +59,9 @@ covered.
 
 * A. I. Tomescu and P. Medvedev, *Safe and complete contig assembly through omnitigs*,
   J. Comput. Biol. 24 (2017), 590–602 (RECOMB 2016; arXiv:1601.02932).
+* M. Cairo, R. Rizzi, A. I. Tomescu and E. C. Zirondelli, *Genome assembly, from practice to
+  theory: safe, complete and linear-time*, ICALP 2021; arXiv:2002.10498v3, Section 3 (walks,
+  for `WalkFrom`).
 -/
 
 @[expose] public section
