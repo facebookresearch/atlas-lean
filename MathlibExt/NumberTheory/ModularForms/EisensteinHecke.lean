@@ -17,9 +17,10 @@ public import Mathlib.NumberTheory.LSeries.Dirichlet
 
 * `MetaMathlibExt.EisensteinHecke.isHeckeRec_eisCoeff`: the twisted divisor sums
   `∑_{d ∣ n} ψ(n/d) φ(d) d^{k-1}` satisfy the Hecke recurrence with eigenvalue
-  `ψ(p) + φ(p) p^{k-1}` at primes `p ∤ uv`. For `n ≥ 1` they are the `q`-coefficients of the
-  Eisenstein series `E_k^{ψ,φ}`; that this series is a modular form and an eigenform of `T_p` is a
-  separate result (Stein, §5.3), not proved here.
+  `ψ(p) + φ(p) p^{k-1}` at primes `p ∤ uv`. For primitive characters and positive weight they are,
+  for `n ≥ 1`, the `q`-coefficients of the Eisenstein series `E_k^{ψ,φ}` of Stein, §5.3; for
+  arbitrary data the divisor sum is used as an arithmetic function. That the series is a modular
+  form and an eigenform of `T_p` is a separate result (Stein, §5.3), not proved here.
 * `MetaMathlibExt.EisensteinHecke.isHeckeRec_raise`: the recurrence passes to `f(q^t)`, `t ∣ N`.
 -/
 
@@ -32,8 +33,9 @@ variable (k : ℕ) {u v : ℕ} (ψ : DirichletCharacter ℂ u) (φ : DirichletCh
 
 /-- The twisted divisor sum `σ^{ψ,φ}_{k-1}(n) = ∑_{d ∣ n} ψ(n/d) φ(d) d^{k-1}`, with `k - 1` the
 truncated subtraction of natural numbers (so the exponent is `0` when `k = 0`). It is `0` at
-`n = 0`, where the sum is empty. For `n ≥ 1` it is the `n`-th `q`-coefficient of the Eisenstein
-series `E_k^{ψ,φ}`. -/
+`n = 0`, where the sum is empty. For primitive characters `ψ`, `φ` and positive weight `k`, its
+values at `n ≥ 1` are the `q`-coefficients of the Eisenstein series `E_k^{ψ,φ}` of Stein, §5.3; for
+arbitrary characters and weights it is used here as an arithmetic function. -/
 noncomputable def eisCoeff (n : ℕ) : ℂ :=
   ∑ d ∈ n.divisors, ψ ((n / d : ℕ) : ZMod u) * φ (d : ZMod v) * (d : ℂ) ^ (k - 1)
 
@@ -95,10 +97,11 @@ $$\sigma(pn) + \psi(p)\varphi(p)p^{k-1}\,\sigma(n/p)
 with `σ(n/p) = 0` when `p ∤ n`. Here `k - 1` is the truncated subtraction of natural numbers and
 `σ(0) = 0`.
 
-For `n ≥ 1`, `σ(n)` is the coefficient of `q^n` in the Eisenstein series `E_k^{ψ,φ}`, and this is
-the recurrence satisfied by the coefficients of a `T_p`-eigenform with eigenvalue
-`ψ(p) + φ(p) p^{k-1}`. That `E_k^{ψ,φ}` is a modular form and such an eigenform is Stein's
-separate result (Theorem 5.10, under its hypotheses on `ψ`, `φ` and `k`), not proved here.
+For primitive characters `ψ`, `φ` and positive weight `k`, `σ(n)`, `n ≥ 1`, is the coefficient of
+`q^n` in the Eisenstein series `E_k^{ψ,φ}` of Stein, §5.3; for arbitrary data `σ` is used as an
+arithmetic function. The recurrence is the one satisfied by the coefficients of a `T_p`-eigenform
+with eigenvalue `ψ(p) + φ(p) p^{k-1}`. That `E_k^{ψ,φ}` is a modular form and such an eigenform is
+Stein's separate result (Theorem 5.10, under its hypotheses on `ψ`, `φ` and `k`), not proved here.
 
 The proof uses the multiplicativity of `σ` (a Dirichlet convolution of multiplicative functions)
 and, at a prime power, the recurrence of the complete homogeneous sums in `ψ(p)` and
