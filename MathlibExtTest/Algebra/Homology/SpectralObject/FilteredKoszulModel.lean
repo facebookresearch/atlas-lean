@@ -286,8 +286,9 @@ private theorem native_boundary_on_raw :
       (CochainComplex.mappingCone.triangle inclusion).mor₃ (-1) ≫ e.hom.app F₀ := rfl
   dsimp only [rawConeClass, rawConeCycles]
   rw [hb, Category.assoc, HomologicalComplex.homologyπ_naturality_assoc,
-    HomologicalComplex.liftCycles_comp_cyclesMap_assoc,
-    F₀.liftCycles_shift_homologyπ_assoc _ _ _ _ 0 (by decide) 1 next_zero]
+    HomologicalComplex.liftCycles_comp_cyclesMap_assoc]
+  rw [((CochainComplex.mappingCone.triangle inclusion).obj₁).liftCycles_shift_homologyπ_assoc
+    _ _ _ _ 0 (by decide) 1 next_zero]
   change _ ≫ e.inv.app F₀ ≫ e.hom.app F₀ = _
   rw [Iso.inv_hom_id_app, Category.comp_id]
   have hr : rawConeRepresentative ≫
