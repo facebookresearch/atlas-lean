@@ -14,10 +14,11 @@ public import Mathlib.RingTheory.TensorProduct.Free
 /-!
 # From `O' ⊗ M` to modular forms, for the λ-integral forms `M` of type `(k, ε)`
 
-For a ring `O'` over `O` with an injective map `φ : O' → ℂ` over `O`,
-`MetaMathlibExt.DeligneSerre67.tensorToForm` sends `x ⊗ f ↦ φ(x) f`; it is injective
-(`MetaMathlibExt.DeligneSerre67.tensorToForm_injective`), lands in the forms of type `(k, ε)`
-with coefficients in `φ(O')`, and intertwines base changes of operators. A nonzero form with
+For a ring `O'` over `O` with a map `φ : O' → ℂ` over `O`,
+`MetaMathlibExt.DeligneSerre67.tensorToForm` sends `x ⊗ f ↦ φ(x) f`. It lands in the forms of
+type `(k, ε)` with coefficients in `φ(O')`, and intertwines base changes of operators; for `N ≠ 0`,
+`O` a principal ideal domain and `φ` injective, it is injective
+(`MetaMathlibExt.DeligneSerre67.tensorToForm_injective`). A nonzero form with
 coefficients in a discrete valuation ring `R ⊆ ℂ` has a multiple with coefficients in `R`, not all
 in its maximal ideal (`MetaMathlibExt.DeligneSerre67.exists_smul_not_inMax`).
 -/
@@ -30,7 +31,9 @@ open CongruenceSubgroup ModularFormClass Matrix
 
 namespace MetaMathlibExt.DeligneSerre67
 
--- Vectors over a subfield of `ℂ` that are linearly independent stay independent over `ℂ`.
+/-- Let `ιK : K →+* ℂ` be a ring homomorphism from a field. If finitely many vectors
+`v i : Fin m → K` are linearly independent over `K`, their images `ιK ∘ v i` are linearly
+independent over `ℂ`. -/
 theorem linearIndependent_map_complex {K : Type*} [Field K] (ιK : K →+* ℂ) {ι : Type*} [Finite ι]
     {m : ℕ} {v : ι → Fin m → K} (hv : LinearIndependent K v) :
     LinearIndependent ℂ (fun i => ιK ∘ v i) := by
@@ -69,14 +72,17 @@ theorem linearIndependent_map_complex {K : Type*} [Field K] (ιK : K →+* ℂ) 
 
 variable {O : Subring ℂ} {N : ℕ} {k : ℤ} {ε : DirichletCharacter ℂ N}
 
--- The `q`-coefficients up to `m`, as a `ℂ`-linear map on modular forms.
+/-- The `ℂ`-linear map sending a modular form `f` on `Γ₁(N)` of weight `k` to its first `m`
+`q`-coefficients, `n ↦ qCoeff f n` for `n < m`. -/
 noncomputable def qCoeffLin (N : ℕ) (k : ℤ) (m : ℕ) :
     ModularForm (Gamma1 N) k →ₗ[ℂ] (Fin m → ℂ) where
   toFun f n := qCoeff f n
   map_add' f g := funext fun n => qCoeff_add f g n
   map_smul' c f := funext fun n => qCoeff_smul c f n
 
--- A basis of the λ-integral forms of type `(k, ε)` is linearly independent over `ℂ`.
+/-- Let `O ⊆ ℂ` be a subring and `N ≠ 0`. For a basis `b`, indexed by a finite type, of the
+`O`-module of modular forms on `Γ₁(N)` of weight `k` and nebentypus `ε` with `q`-coefficients in
+`O`, the forms `b i` are linearly independent over `ℂ`. -/
 theorem linearIndependent_complex_of_basis [NeZero N] {ι : Type*} [Finite ι]
     (b : Module.Basis ι O (lambdaIntegral O N k ε)) :
     LinearIndependent ℂ (fun i => (b i : ModularForm (Gamma1 N) k)) := by
@@ -107,7 +113,10 @@ open TensorProduct
 variable {O' : Type*} [CommRing O'] [Algebra O O'] (φ : O' →+* ℂ)
 
 variable (O N k ε) in
--- `x ⊗ f ↦ φ(x) f`, from `O' ⊗_O M` to the modular forms, for `M` the λ-integral forms.
+/-- For a subring `O ⊆ ℂ`, an `O`-algebra `O'` and a ring homomorphism `φ : O' →+* ℂ` with
+`φ(o) = o` for `o ∈ O`, the `O`-linear map `O' ⊗_O M → M_k(Γ₁(N))`, `x ⊗ f ↦ φ(x) f`, where `M`
+is the `O`-module of modular forms on `Γ₁(N)` of weight `k` and nebentypus `ε` with
+`q`-coefficients in `O`. -/
 noncomputable def tensorToForm (hφ : ∀ o : O, φ (algebraMap O O' o) = o) :
     O' ⊗[O] lambdaIntegral O N k ε →ₗ[O] ModularForm (Gamma1 N) k :=
   TensorProduct.lift (LinearMap.mk₂ O (fun (x : O') (f : lambdaIntegral O N k ε) =>
@@ -120,10 +129,13 @@ noncomputable def tensorToForm (hφ : ∀ o : O, φ (algebraMap O O' o) = o) :
     (fun c x f => by
       rw [Submodule.coe_smul, smul_comm]))
 
+/-- `tensorToForm` sends `x ⊗ f` to `φ(x) f`. -/
 theorem tensorToForm_tmul (hφ : ∀ o : O, φ (algebraMap O O' o) = o) (x : O')
     (f : lambdaIntegral O N k ε) :
     tensorToForm O N k ε φ hφ (x ⊗ₜ f) = φ x • (f : ModularForm (Gamma1 N) k) := rfl
 
+/-- `tensorToForm` is `φ`-semilinear for the `O'`-action: it sends `y • t` to
+`φ(y) • tensorToForm t`. -/
 theorem tensorToForm_smul (hφ : ∀ o : O, φ (algebraMap O O' o) = o) (y : O')
     (t : O' ⊗[O] lambdaIntegral O N k ε) :
     tensorToForm O N k ε φ hφ (y • t) = φ y • tensorToForm O N k ε φ hφ t := by
@@ -133,6 +145,9 @@ theorem tensorToForm_smul (hφ : ∀ o : O, φ (algebraMap O O' o) = o) (y : O')
       mul_smul]
   | add s t hs ht => rw [smul_add, map_add, map_add, hs, ht, smul_add]
 
+/-- If an `O`-linear endomorphism `L` of the forms with coefficients in `O` agrees with a
+`ℂ`-linear endomorphism `T` of `M_k(Γ₁(N))` on them, then `tensorToForm` sends the base change
+`L_{O'}(t)` to `T (tensorToForm t)`. -/
 theorem tensorToForm_baseChange (hφ : ∀ o : O, φ (algebraMap O O' o) = o)
     (L : Module.End O (lambdaIntegral O N k ε))
     (T : ModularForm (Gamma1 N) k →ₗ[ℂ] ModularForm (Gamma1 N) k)
@@ -142,6 +157,7 @@ theorem tensorToForm_baseChange (hφ : ∀ o : O, φ (algebraMap O O' o) = o)
   | tmul x f => rw [LinearMap.baseChange_tmul, tensorToForm_tmul, tensorToForm_tmul, hL, map_smul]
   | add s t hs ht => rw [map_add, map_add, hs, ht, map_add, map_add]
 
+/-- Every value of `tensorToForm` has nebentypus `ε`. -/
 theorem tensorToForm_hasNebentypus (hφ : ∀ o : O, φ (algebraMap O O' o) = o)
     (t : O' ⊗[O] lambdaIntegral O N k ε) :
     ModularForm.HasNebentypus ε (tensorToForm O N k ε φ hφ t) := by
@@ -153,6 +169,7 @@ theorem tensorToForm_hasNebentypus (hφ : ∀ o : O, φ (algebraMap O O' o) = o)
       (mem_lambdaIntegral.mp f.2).1)
   | add s t hs ht => rw [map_add]; exact Submodule.add_mem _ hs ht
 
+/-- Every `q`-coefficient of a value of `tensorToForm` lies in the image of `φ`. -/
 theorem qCoeff_tensorToForm_mem (hφ : ∀ o : O, φ (algebraMap O O' o) = o)
     (t : O' ⊗[O] lambdaIntegral O N k ε) (n : ℕ) :
     qCoeff (tensorToForm O N k ε φ hφ t) n ∈ φ.range := by
@@ -164,6 +181,7 @@ theorem qCoeff_tensorToForm_mem (hφ : ∀ o : O, φ (algebraMap O O' o) = o)
     exact ⟨_, rfl⟩
   | add s t hs ht => rw [map_add, qCoeff_add]; exact Subring.add_mem _ hs ht
 
+/-- For `N ≠ 0`, `O` a principal ideal domain and `φ` injective, `tensorToForm` is injective. -/
 theorem tensorToForm_injective [NeZero N] [IsDomain O] [IsPrincipalIdealRing O]
     (hφ : ∀ o : O, φ (algebraMap O O' o) = o) (hinj : Function.Injective φ) :
     Function.Injective (tensorToForm O N k ε φ hφ) := by
@@ -187,13 +205,16 @@ theorem tensorToForm_injective [NeZero N] [IsDomain O] [IsPrincipalIdealRing O]
   rw [← b'.sum_repr t]
   exact Finset.sum_eq_zero fun i _ => by rw [hinj ((h0 i).trans φ.map_zero.symm), zero_smul]
 
+/-- The `q`-coefficients of a difference of modular forms on `Γ₁(N)` are the differences of their
+`q`-coefficients. -/
 theorem qCoeff_sub (f g : ModularForm (Gamma1 N) k) (n : ℕ) :
     qCoeff ⇑(f - g) n = qCoeff f n - qCoeff g n := by
   rw [sub_eq_add_neg, ← neg_one_smul ℂ g, qCoeff_add, qCoeff_smul]
   ring
 
--- A nonzero form with coefficients in a discrete valuation ring `R ⊆ ℂ` has a nonzero multiple
--- with coefficients in `R`, not all in the maximal ideal.
+/-- Let `R ⊆ ℂ` be a discrete valuation ring and `g ≠ 0` a modular form on `Γ₁(N)` of weight `k`
+with every `q`-coefficient in `R`. Then there is `c ≠ 0` in `ℂ` such that every `q`-coefficient of
+`c • g` lies in `R` and some `q`-coefficient of `c • g` is not in the maximal ideal of `R`. -/
 theorem exists_smul_not_inMax {R : Subring ℂ} [IsDiscreteValuationRing R]
     {g : ModularForm (Gamma1 N) k} (hg : g ≠ 0) (hR : ∀ n, qCoeff g n ∈ R) :
     ∃ c : ℂ, c ≠ 0 ∧ (∀ n, qCoeff ⇑(c • g) n ∈ R) ∧
