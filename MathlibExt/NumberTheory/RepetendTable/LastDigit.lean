@@ -11,6 +11,7 @@ module
 public import Mathlib.Data.ZMod.Basic
 public import Mathlib.GroupTheory.OrderOfElement
 public import Mathlib.Order.Interval.Finset.Nat
+import MathlibExt.NumberTheory.RepetendTable.InversePairs
 
 /-!
 # The last digit of a repetend
@@ -18,11 +19,14 @@ public import Mathlib.Order.Interval.Finset.Nat
 For coprime `b, n ≥ 2`, the final digit of the base-`b` repetend of `1/n` is nonzero.
 Consequently, for `L ≤ 2` and a nonempty table whose rows are the bases `1 ≤ b < n` coprime to
 `n` of order `L` modulo `n`, no two distinct columns indexed below `L` match as multisets.
+The same conclusion holds if the table has exactly one or three rows: for `L > 2` the bases
+are paired with their inverses, so the number of rows is even.
 
 ## References
 
 * R. J. Booth and D. J. Horton, *Matched Column Sets in Repetend Tables*, INTEGERS 25 (2025),
-  Article A26, Lemmas 25 and 26, p. 36. https://math.colgate.edu/~integers/z26/z26.pdf
+  Article A26, Lemma 3 (p. 4) and Lemmas 25–27 (p. 36).
+  https://math.colgate.edu/~integers/z26/z26.pdf
 -/
 
 namespace MetaMathlibExt
@@ -96,5 +100,26 @@ public theorem repetend_columns_ne_of_le_two (n L : ℕ) (hL : L ≤ 2) :
   rcases hij' with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩
   · exact h01
   · exact h01.symm
+
+/-- **Repetend tables with one or three rows have no matched columns.** For natural numbers $n$
+and $L$, let the rows be the integers $b$ with $1 \le b < n$, $\gcd(b, n) = 1$ and multiplicative
+order $L$ modulo $n$, and let column $j$ be the multiset of the digits
+$\lfloor b^{j+1}/n \rfloor \bmod b$ over these rows. If there are exactly one or exactly three
+rows, then for all distinct $i, j < L$ columns $i$ and $j$ are different.
+
+Source: R. J. Booth and D. J. Horton, *Matched Column Sets in Repetend Tables*, INTEGERS 25 (2025),
+Article A26, Lemma 27 (`integers-2025-A26-lem-27`). -/
+public theorem repetend_columns_ne_of_card_eq_one_or_three (n L : ℕ) :
+    let B := (Finset.Ico 1 n).filter fun b => Nat.Coprime b n ∧ orderOf (b : ZMod n) = L
+    (B.card = 1 ∨ B.card = 3) → ∀ i < L, ∀ j < L, i ≠ j →
+      (B.val.map fun b => b ^ (i + 1) / n % b) ≠ B.val.map fun b => b ^ (j + 1) / n % b := by
+  intro B hcard
+  have hL : L ≤ 2 := by
+    by_contra! h
+    have heven : Even B.card := even_card_small_bases_orderOf n L h
+    obtain ⟨k, hk⟩ := heven
+    omega
+  have hB : B.Nonempty := Finset.card_pos.mp (by omega)
+  exact repetend_columns_ne_of_le_two n L hL hB
 
 end MetaMathlibExt
