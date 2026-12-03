@@ -42,6 +42,16 @@ for $x \ge n + 1$; its Lemma 3 treats $x \notin \mathbb{N}$.
   $d \ge 2$ and $n + 1 \le x \le 2n - 2$, the set $I_n \cup J(x, m, d)$ is not an MSTD set.
 - `not_isMSTDSet_intervalAP_nat_of_lt`: for natural numbers $n \ge 3$, $m \ge 2$, $d \ge 2$ and
   $x > n - 1$, the set $I_n \cup J(x, m, d)$ is not an MSTD set.
+
+## References
+
+- Manish Kumar, Mohan, and Ram Krishna Pandey, *The Union of Two Arithmetic Progressions with
+  Different Common Differences Is Not an MSTD Set*, INTEGERS 26 (2026), Article A58, pp. 1–24,
+  Theorem 1 (p. 4), Lemma 12 (pp. 12–13), and Lemma 13 (p. 13).
+  https://math.colgate.edu/~integers/aa58/aa58.pdf
+  The rational-step cases of Lemmas 12 and 13 follow here from the general separated case of
+  Theorem 1: the step is positive by its prescribed rational form, and the first interval is a
+  unit-step progression. The remaining hypotheses are retained as in the source.
 -/
 
 namespace MetaMathlibExt
@@ -783,5 +793,64 @@ public theorem not_isMSTDSet_union_two_ap (a b d₁ d₂ : ℝ) (m₁ m₂ : ℕ
     rw [Finset.union_comm] at h
     exact (not_congr h).mp (not_isMSTDSet_separated_ordered _ _ _ _ _ _ hd₂ hstep.le
       (Or.inl (by omega)) (by linarith))
+
+/-- **An interval and a later rational-step progression with an integer term are not MSTD.** Let
+$n \ge 3$ and $m$ be natural numbers, let $x > n - 1$ be a real number that is not a natural
+number, and let $d = s + p/q$, where $s, p, q$ are natural numbers with $0 < p < q$ and
+$\gcd(p, q) = 1$. Suppose that $x + jd$ is a natural number for some natural number $j$ with
+$1 \le j \le q - 1$, and that either $2 \le m \le q - 1$, or $m \ge q$ and $qd > n - 1$. Write
+$I_n = \{0, 1, \dots, n - 1\}$ and $J(x, m, d) = \{x + id : i = 0, 1, \dots, m\}$. Then
+$I_n \cup J(x, m, d)$ is not an MSTD set.
+
+Source: Manish Kumar, Mohan, and Ram Krishna Pandey, *The Union of Two Arithmetic Progressions
+with Different Common Differences Is Not an MSTD Set*, INTEGERS 26 (2026), Article A58, Lemma 12
+(`integers-2026-A58-lem-12`). -/
+public theorem not_isMSTDSet_intervalAP_real_rat_diff_of_exists_nat (n m : ℕ) (x d : ℝ)
+    (hn : 3 ≤ n) (hxN : x ∉ Set.range ((↑) : ℕ → ℝ))
+    (s p q : ℕ) (hp : 0 < p) (hpq : p < q) (hcop : Nat.Coprime p q)
+    (hd : d = s + (p : ℝ) / q)
+    (hx : (n : ℝ) - 1 < x) (hnat : ∃ j, 1 ≤ j ∧ j ≤ q - 1 ∧ x + j * d ∈ Set.range ((↑) : ℕ → ℝ))
+    (hm : (2 ≤ m ∧ m ≤ q - 1) ∨ (q ≤ m ∧ (n : ℝ) - 1 < q * d)) :
+    ¬ IsMSTDSet (realIntervalSet n ∪ realAPSet x m d) := by
+  -- Separation already suffices; keep the other hypotheses to state Lemma 12 verbatim.
+  have _ := And.intro hxN (And.intro hcop (And.intro hnat hm))
+  have hd₀ : 0 < d := by
+    rw [hd]
+    have hp' : (0 : ℝ) < p := by exact_mod_cast hp
+    have hq' : (0 : ℝ) < q := by exact_mod_cast hp.trans hpq
+    exact add_pos_of_nonneg_of_pos (Nat.cast_nonneg _) (div_pos hp' hq')
+  have hn₁ : 1 ≤ n := by omega
+  have hI : realAPSet 0 (n - 1) 1 = realIntervalSet n := by
+    rw [realAPSet_zero_start_one_step, Nat.sub_add_cancel hn₁]
+  rw [← hI]
+  apply not_isMSTDSet_union_two_ap 0 x 1 d (n - 1) m zero_lt_one hd₀
+  simpa only [Nat.cast_sub hn₁, Nat.cast_one, mul_one, zero_add] using hx
+
+/-- **An interval and a later progression with non-integer start and small step are not MSTD.**
+Let $n \ge 3$ and $m$ be natural numbers, let $x > n - 1$ be a real number that is not a natural
+number, and let $d = s + p/q$, where $s, p, q$ are natural numbers with $0 < p < q$ and
+$\gcd(p, q) = 1$. Suppose that $m \ge q$ and $qd \le n - 1$. Write
+$I_n = \{0, 1, \dots, n - 1\}$ and $J(x, m, d) = \{x + id : i = 0, 1, \dots, m\}$. Then
+$I_n \cup J(x, m, d)$ is not an MSTD set.
+
+Source: Manish Kumar, Mohan, and Ram Krishna Pandey, *The Union of Two Arithmetic Progressions
+with Different Common Differences Is Not an MSTD Set*, INTEGERS 26 (2026), Article A58, Lemma 13
+(`integers-2026-A58-lem-13`). -/
+public theorem not_isMSTDSet_intervalAP_real_rat_diff_of_le (n m : ℕ) (x d : ℝ) (hn : 3 ≤ n)
+    (hxN : x ∉ Set.range ((↑) : ℕ → ℝ))
+    (s p q : ℕ) (hp : 0 < p) (hpq : p < q) (hcop : Nat.Coprime p q)
+    (hd : d = s + (p : ℝ) / q)
+    (hqd : q * d ≤ (n : ℝ) - 1) (hx : (n : ℝ) - 1 < x) (hm : q ≤ m) :
+    ¬ IsMSTDSet (realIntervalSet n ∪ realAPSet x m d) := by
+  -- Separation suffices; the other assumptions retain the statement of Lemma 13.
+  have _ := And.intro hxN (And.intro hcop (And.intro hqd hm))
+  have hq : 0 < q := hp.trans hpq
+  have hd₀ : 0 < d := by rw [hd]; positivity
+  have hn₁ : 1 ≤ n := by omega
+  have hI : realAPSet 0 (n - 1) 1 = realIntervalSet n := by
+    rw [realAPSet_zero_start_one_step, Nat.sub_add_cancel hn₁]
+  rw [← hI]
+  apply not_isMSTDSet_union_two_ap 0 x 1 d (n - 1) m zero_lt_one hd₀
+  simpa only [Nat.cast_sub hn₁, Nat.cast_one, mul_one, zero_add] using hx
 
 end MetaMathlibExt

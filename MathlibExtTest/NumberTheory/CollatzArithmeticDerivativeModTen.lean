@@ -25,4 +25,11 @@ example : (71 % 10 = 1 ∧ 1609 % 10 = 9) ∧ (349 % 10 = 9 ∧ 491 % 10 = 1) :=
   obtain ⟨hpq, hrs⟩ := isCompatibleSemiprimePair_71_1609.mod_ten
   exact ⟨hpq.resolve_right (by decide), hrs.resolve_left (by decide)⟩
 
+-- Check the four factors in Table 1 without using the parity theorem.
+example : Odd (71 : ℕ) ∧ Odd (1609 : ℕ) ∧ Odd (349 : ℕ) ∧ Odd (491 : ℕ) := by
+  exact ⟨⟨35, by decide⟩, ⟨804, by decide⟩, ⟨174, by decide⟩, ⟨245, by decide⟩⟩
+
+example : Odd (71 : ℕ) ∧ Odd (1609 : ℕ) ∧ Odd (349 : ℕ) ∧ Odd (491 : ℕ) :=
+  isCompatibleSemiprimePair_71_1609.odd
+
 end MathlibExtTest.NumberTheory.CollatzArithmeticDerivativeModTen

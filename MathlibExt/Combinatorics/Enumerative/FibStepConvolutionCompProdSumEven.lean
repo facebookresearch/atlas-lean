@@ -265,16 +265,36 @@ private lemma prod_diff_eq (l m : ℕ) :
     rw [hLHS, hRHS, ih, diff_single, shift_succ, pow_add]
     ring
 
+private lemma cast_compProdSum_eq_coeff_prod {r : ℕ} (g : Fin r → ℕ → ℤ) (n : ℕ) :
+    (compProdSum g n : ℚ) = coeff n (∏ j, PowerSeries.mk (fun k => (g j k : ℚ))) := by
+  unfold compProdSum
+  push_cast
+  exact (coeff_prod_mk_aux r (fun j k => (g j k : ℚ)) n n le_rfl).symm
+
 /-- **Composition-product sums as generating-function coefficients.** The sum over compositions
 of `t` of the product of Fibonacci step numbers of orders `s` is the degree-`t` coefficient of
 the product of their generating functions. -/
 lemma cast_compProdSum_fibStep {r : ℕ} (s : Fin r → ℕ) (t : ℕ) :
     ((compProdSum (fun j k => fibStep (s j) k) t : ℤ) : ℚ) =
       coeff t (∏ j : Fin r, fibStepGF (s j)) := by
-  have h := coeff_prod_mk_aux r (fun j k => ((fibStep (s j) k : ℤ) : ℚ)) t t le_rfl
-  unfold compProdSum fibStepGF at ⊢
-  push_cast at ⊢
-  exact h.symm
+  rw [cast_compProdSum_eq_coeff_prod]
+  refine congrArg (coeff t) (Finset.prod_congr rfl ?_)
+  intro j _
+  ext k
+  simpa only [coeff_mk, pow_zero, one_mul, Nat.sub_zero] using
+    (coeff_X_pow_mul_fibStepGF (s j) 0 k).symm
+
+/-- **Splitting off the first part of a composition.** The composition-product sum for a tuple
+with head sequence `a` and tail `g` sums `a k` times the composition-product sum for `g` at
+`n - k`, over `0 ≤ k ≤ n`. -/
+lemma compProdSum_cons {r : ℕ} (a : ℕ → ℤ) (g : Fin r → ℕ → ℤ) (n : ℕ) :
+    compProdSum (Fin.cons (α := fun _ => ℕ → ℤ) a g) n =
+      ∑ k ∈ Finset.range (n + 1), a k * compProdSum g (n - k) := by
+  apply Int.cast_injective (α := ℚ)
+  push_cast
+  rw [cast_compProdSum_eq_coeff_prod, Fin.prod_univ_succ, coeff_mul,
+    Finset.Nat.sum_antidiagonal_eq_sum_range_succ_mk]
+  simp only [cast_compProdSum_eq_coeff_prod, Fin.cons_zero, Fin.cons_succ, coeff_mk]
 
 private lemma coeff_compProdSum_diff (l m t : ℕ) :
     ((compProdSum (fun (j : Fin l) k =>
@@ -322,6 +342,12 @@ theorem compProdSum_even (l m n : ℕ) (hl : 1 ≤ l)
   obtain ⟨t, rfl⟩ := Nat.exists_eq_add_of_le' hn
   rw [Nat.add_sub_cancel, PowerSeries.coeff_X_pow_mul]
 
+/-- **Nonvanishing of the Fibonacci step denominator.** For every natural number `m`,
+`1 - ∑ j ∈ Finset.Icc 1 m, X ^ j` is nonzero as a rational power series. -/
+lemma one_sub_sum_X_pow_ne_zero (m : ℕ) :
+    (1 - ∑ j ∈ Finset.Icc 1 m, X ^ j : PowerSeries ℚ) ≠ 0 :=
+  left_ne_zero_of_mul ((one_sub_sum_X_pow_mul_fibStepGF m).trans_ne (X_ne_zero (R := ℚ)))
+
 -- Clear the four denominators, then compare the resulting polynomials in `X`.
 private lemma fibStepGF_four :
     2 * (X ^ 9 * (fibStepGF 2 * fibStepGF 3 * fibStepGF 4 * fibStepGF 5)) =
@@ -330,9 +356,7 @@ private lemma fibStepGF_four :
         2 * (X * fibStepGF 4) - 2 * (X ^ 3 * fibStepGF 4) - X + X ^ 2 - X ^ 3 := by
   let D (m : ℕ) : PowerSeries ℚ := 1 - ∑ j ∈ Finset.Icc 1 m, X ^ j
   have hD (m : ℕ) : D m * fibStepGF m = X := one_sub_sum_X_pow_mul_fibStepGF m
-  have hD₀ (m : ℕ) : D m ≠ 0 := by
-    intro hm
-    exact (X_ne_zero (R := ℚ)) (by simpa [hm] using (hD m).symm)
+  have hD₀ (m : ℕ) : D m ≠ 0 := one_sub_sum_X_pow_ne_zero m
   apply mul_left_cancel₀ (mul_ne_zero (mul_ne_zero (mul_ne_zero (hD₀ 2) (hD₀ 3)) (hD₀ 4)) (hD₀ 5))
   calc
     _ = 2 * X ^ 9 * ((D 2 * fibStepGF 2) * (D 3 * fibStepGF 3) *
