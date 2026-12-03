@@ -31,6 +31,10 @@ open Cslib.Algorithms.Lean WeierstrassCurve WeierstrassCurve.Affine
 
 /-! ### The two computations on `y² = x³ + 17` -/
 
+-- `P + Q = (-8/9, -109/27)`, by the chord branch of the affine addition.
+example : affineAdd (0 : ℚ) (some (-1, 4)) (some (2, 5)) = ⟨some (-8/9, -109/27), ⟨1, 1, 1⟩⟩ :=
+  affineAdd_some_of_ne (by norm_num) rfl (by norm_num) (by norm_num)
+
 example : (doubleAdd (-1 : ℚ) 4 2 5).ret = (5234, 378661) := by
   simp only [doubleAdd, divT, sqT, mulT, TimeM.ret_bind, TimeM.ret_pure]
   norm_num
