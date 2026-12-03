@@ -133,7 +133,8 @@ continuously differentiable on `ℝ`.
 
 Source: R. Qesmi and A. Hammoumi, "Lifting lockdown control measure assessment: from finite- to
 infinite-dimensional epidemic models for Covid-19", Infosys Science Foundation Series, Springer
-(2021), 159–190, doi:10.1007/978-981-16-2450-6_9 (arXiv:2012.05998, Sections 1.6 and 1.7.2). -/
+(2021), 159–190, doi:10.1007/978-981-16-2450-6_9 (arXiv:2012.05998, Sections 1.6 and 1.7.2, which
+take the rates positive and `τ` decreasing; these assumptions do not require either). -/
 structure Admissible : Prop where
   piS_pos : 0 < p.piS
   dS_pos : 0 < p.dS
