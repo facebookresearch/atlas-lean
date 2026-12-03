@@ -32,7 +32,7 @@ traversal tests every one-node extension for being a child of density at least `
 into those that are. `denseModuleSearch W θ U` lists the steps of this traversal from `U`: the
 modules it outputs and the candidates it rejects.
 
-For symmetric weights with values in `[0, 1]`, `reverseSearchTree_monotone_density` proves that
+For symmetric weights with values in `[0, 1]`, `reverse_search_tree_monotone_density` proves that
 deleting a node of minimum weighted degree from a module of at least three nodes does not lower the
 density; characterizes the children of a module; shows that the parent map makes the modules a
 tree rooted at `∅`, along which density does not increase away from the root from size two on; and
@@ -53,7 +53,7 @@ the density of two nodes at most `1`, the density of one node.
 
 ## Main statements
 
-* `reverseSearchTree_monotone_density`: the lemma, the parent map and the children, the rooted
+* `reverse_search_tree_monotone_density`: the lemma, the parent map and the children, the rooted
   tree, the monotone density, and the correctness of the enumeration with its bound on rejected
   candidates.
 
@@ -581,7 +581,7 @@ condition-dependent dense modules in protein interaction networks", Bioinformati
 it, and Algorithm 1 with the completeness and polynomial delay claimed for it; reverse search is
 due to D. Avis and K. Fukuda, "Reverse search for enumeration", Discrete Applied Mathematics 65
 (1996), 21–46. -/
-theorem reverseSearchTree_monotone_density (W : V → V → ℝ) (hW : ∀ i j, W i j = W j i)
+theorem reverse_search_tree_monotone_density (W : V → V → ℝ) (hW : ∀ i j, W i j = W j i)
     (hW01 : ∀ i j, W i j ∈ Set.Icc (0 : ℝ) 1) :
     (∀ (U : Finset V) (v : V), v ∈ U → 3 ≤ #U →
         (∀ u ∈ U, weightedDegree W U v ≤ weightedDegree W U u) →
