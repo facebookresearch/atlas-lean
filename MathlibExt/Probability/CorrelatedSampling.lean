@@ -19,6 +19,8 @@ import Mathlib.Data.Fintype.BigOperators
 import Mathlib.Probability.Independence.InfinitePi
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.Linarith
+import MathlibExt.Probability.FiniteStatisticalDistance
+import MathlibExt.Probability.FiniteTransport
 
 /-!
 # Shared-seed correlated sampling
@@ -32,13 +34,21 @@ condition need not be necessary for agreement of the *labels* of the selected po
 * Thomas Holenstein, *Parallel Repetition: Simplifications and the No-Signaling Case*,
   Theory of Computing 5 (2009), 141–172, doi:10.4086/toc.2009.v005a008, proof of Lemma 5.2
   and Figure 1. The result here isolates the two-law calculation in that proof, not the
-  published embedding lemma. The finite-cell construction is a uniform-ranking specialization.
+  published embedding lemma.
+* Andrei Z. Broder, Steven C. Glassman, Mark S. Manasse, and Geoffrey Zweig,
+  *Syntactic clustering of the Web*, Computer Networks and ISDN Systems 29 (1997), 1157–1166,
+  [Section 3](https://cadmo.ethz.ch/education/lectures/FS18/SDBS/papers/broder.pdf).
+  Taking one minimum under a uniform permutation gives the exact min-wise cell-collision
+  probability $|A ∩ B| / |A ∪ B|$ for nonempty cell sets $A$ and $B$. The finite sampler applies
+  this construction to the parties' cells; their labels can also agree when the cells differ.
 -/
 
 public section
 
 open MeasureTheory Set
 open scoped ENNReal unitInterval
+open MathlibExt.Probability.FiniteStatisticalDistance (sum_min_eq_one_sub_tvDist)
+open MathlibExt.Probability.FiniteTransport (tvDist_nonneg)
 
 namespace MathlibExt.Probability.CorrelatedSampling
 
@@ -77,7 +87,7 @@ private lemma firstHit_of_firstHit_union {s t : Set β} {z : ℕ → β} {b : β
     firstHit_eq_some_iff.mpr ⟨n, hb.2, fun i hi h ↦ hmin i hi (Or.inr h), rfl⟩⟩
 
 /-- The law of an infinite stream of independent draws from the point law `μ`. -/
-noncomputable def iidSeed [MeasurableSpace β] (μ : Measure β) : Measure (ℕ → β) :=
+@[expose] noncomputable def iidSeed [MeasurableSpace β] (μ : Measure β) : Measure (ℕ → β) :=
   Measure.infinitePi (fun _ : ℕ ↦ μ)
 
 instance [MeasurableSpace β] (μ : Measure β) [IsProbabilityMeasure μ] :
@@ -197,44 +207,26 @@ private lemma one_sub_div_eq_tvBound {δ : ℝ} (hδ : 0 ≤ δ) :
   field_simp
   ring
 
-private lemma sum_min_eq {α : Type*} [Fintype α] (p q : α → ℝ)
-    (hp : ∑ a, p a = 1) (hq : ∑ a, q a = 1) :
-    ∑ a, min (p a) (q a) = 1 - MarkovMixing.tvDist p q := by
-  have h (a : α) : 2 * min (p a) (q a) = p a + q a - |p a - q a| := by
-    rcases le_total (p a) (q a) with h | h
-    · rw [min_eq_left h, abs_of_nonpos (sub_nonpos.mpr h)]
-      ring
-    · rw [min_eq_right h, abs_of_nonneg (sub_nonneg.mpr h)]
-      ring
-  have hsum := Finset.sum_congr (rfl : (Finset.univ : Finset α) = Finset.univ) (fun a _ ↦ h a)
-  rw [← Finset.mul_sum, Finset.sum_sub_distrib, Finset.sum_add_distrib, hp, hq] at hsum
-  rw [MarkovMixing.tvDist_eq_sum_abs_sub_div_two]
-  linarith
-
 private lemma sum_max_eq {α : Type*} [Fintype α] (p q : α → ℝ)
     (hp : ∑ a, p a = 1) (hq : ∑ a, q a = 1) :
     ∑ a, max (p a) (q a) = 1 + MarkovMixing.tvDist p q := by
   have h (a : α) : min (p a) (q a) + max (p a) (q a) = p a + q a := min_add_max ..
   have hsum := Finset.sum_congr (rfl : (Finset.univ : Finset α) = Finset.univ) (fun a _ ↦ h a)
-  rw [Finset.sum_add_distrib, Finset.sum_add_distrib, sum_min_eq p q hp hq, hp, hq] at hsum
+  rw [Finset.sum_add_distrib, Finset.sum_add_distrib, sum_min_eq_one_sub_tvDist hp hq,
+    hp, hq] at hsum
   linarith
-
-private lemma tv_nonneg {α : Type*} [Fintype α] (p q : α → ℝ) :
-    0 ≤ MarkovMixing.tvDist p q := by
-  rw [MarkovMixing.tvDist_eq_sum_abs_sub_div_two]
-  exact div_nonneg (Finset.sum_nonneg fun a _ ↦ abs_nonneg (p a - q a)) (by norm_num)
 
 /-- The sharper correlated-sampling bound implies the bound by twice total variation. -/
 theorem tvBound_le_twice_tv {α : Type*} [Fintype α] (p q : α → ℝ) :
     2 * MarkovMixing.tvDist p q / (1 + MarkovMixing.tvDist p q) ≤ 2 * MarkovMixing.tvDist p q :=
-  div_le_self (mul_nonneg (by norm_num) (tv_nonneg p q)) (by linarith [tv_nonneg p q])
+  div_le_self (mul_nonneg (by norm_num) (tvDist_nonneg p q)) (by linarith [tvDist_nonneg p q])
 
 section Continuous
 
 variable {α : Type*} [Fintype α] [Nonempty α] [MeasurableSpace α]
 
 /-- One uniform point of `α × [0,1]`, with independent uniform label and height. -/
-noncomputable def pointLaw (α : Type*) [Fintype α] [Nonempty α] [MeasurableSpace α] :
+@[expose] noncomputable def pointLaw (α : Type*) [Fintype α] [Nonempty α] [MeasurableSpace α] :
     Measure (α × I) := (PMF.uniformFintype α).toMeasure.prod volume
 
 instance : IsProbabilityMeasure (pointLaw α) := by
@@ -243,8 +235,9 @@ instance : IsProbabilityMeasure (pointLaw α) := by
 
 /-- The continuous shared seed. Its law does not take either party's probability vector
 as input. -/
-noncomputable def continuousSeed (α : Type*) [Fintype α] [Nonempty α] [MeasurableSpace α] :
-    Measure (ℕ → α × I) := iidSeed (pointLaw α)
+@[expose] noncomputable def continuousSeed (α : Type*)
+    [Fintype α] [Nonempty α] [MeasurableSpace α] : Measure (ℕ → α × I) :=
+  iidSeed (pointLaw α)
 
 instance : IsProbabilityMeasure (continuousSeed α) :=
   inferInstanceAs (IsProbabilityMeasure (iidSeed (pointLaw α)))
@@ -401,7 +394,7 @@ theorem continuousSeed_firstHit_inter (p q : α → I)
     (inter_subset_left.trans subset_union_left), ENNReal.toReal_div, below_inter, below_union,
     pointLaw_below, pointLaw_below]
   change ((∑ a, min (p a : ℝ) (q a : ℝ)) / _) / ((∑ a, max (p a : ℝ) (q a : ℝ)) / _) = _
-  rw [sum_min_eq _ _ hp hq, sum_max_eq _ _ hp hq]
+  rw [sum_min_eq_one_sub_tvDist hp hq, sum_max_eq _ _ hp hq]
   exact div_div_div_cancel_right₀ (by exact_mod_cast Fintype.card_ne_zero) _ _
 
 /-- **Continuous shared-seed correlated sampling.** The two local outputs disagree with
@@ -419,7 +412,7 @@ theorem continuousSeed_disagreement_le (d : α) (p q : α → I)
   · rintro z ⟨b, hb, hh⟩
     obtain ⟨hp', hq'⟩ := firstHit_of_firstHit_union hh hb
     simp [continuousSample, hp', hq']
-  · rw [continuousSeed_firstHit_inter p q hp hq, one_sub_div_eq_tvBound (tv_nonneg _ _)]
+  · rw [continuousSeed_firstHit_inter p q hp hq, one_sub_div_eq_tvBound (tvDist_nonneg _ _)]
 
 end Continuous
 
@@ -432,7 +425,7 @@ abbrev Ranking (β : Type*) [Fintype β] := β ≃ Fin (Fintype.card β)
 
 /-- The uniform law on all orderings of the entire cell type, with no dependence on an
 acceptance set. -/
-noncomputable def rankingSeed (β : Type*) [Fintype β] [DecidableEq β] : PMF (Ranking β) :=
+@[expose] noncomputable def rankingSeed (β : Type*) [Fintype β] [DecidableEq β] : PMF (Ranking β) :=
   letI : Nonempty (Ranking β) := ⟨Fintype.equivFin β⟩
   PMF.uniformFintype (Ranking β)
 
@@ -569,6 +562,9 @@ variable {α : Type*} [Fintype α] {L : ℕ}
 /-- The `c a` cells below the integer height at each label `a`, clipped at height `L`. -/
 def cells {α : Type*} {L : ℕ} (c : α → ℕ) : Set (α × Fin L) := {b | b.2.val < c b.1}
 
+lemma mem_cells {α : Type*} {L : ℕ} {c : α → ℕ} {b : α × Fin L} :
+    b ∈ cells c ↔ b.2.val < c b.1 := Iff.rfl
+
 private lemma cells_nonempty (c : α → ℕ) (hL : 0 < L) (hc : ∑ a, c a = L) :
     (cells (L := L) c).Nonempty := by
   by_contra h
@@ -588,6 +584,14 @@ ensures that the scan always finds a cell, so no fallback is needed. -/
 noncomputable def finiteSample (c : α → ℕ) (hL : 0 < L) (hc : ∑ a, c a = L)
     (r : Ranking (α × Fin L)) : α :=
   (rankedFirst (cells c) (cells_nonempty c hL hc) r).val.1
+
+/-- The finite sampler returns the label of the least-ranked cell in its own acceptance set,
+regardless of which proof of nonemptiness is used to describe that cell. -/
+theorem finiteSample_eq_rankedFirst (c : α → ℕ) (hL : 0 < L) (hc : ∑ a, c a = L)
+    (r : Ranking (α × Fin L)) (hs : (cells (L := L) c).Nonempty) :
+    finiteSample c hL hc r = (rankedFirst (cells c) hs r).val.1 := by
+  unfold finiteSample
+  rfl
 
 /-- Finite sampling returns a label with strictly positive count. -/
 theorem finiteSample_count_pos (c : α → ℕ) (hL : 0 < L) (hc : ∑ a, c a = L)
@@ -700,7 +704,7 @@ theorem finiteSeed_firstHit_inter (c d : α → ℕ) (hL : 0 < L)
   rw [hmin, hmax, ← div_div_div_cancel_right₀ hL' (↑(∑ a, min (c a) (d a)))
     (↑(∑ a, max (c a) (d a))),
     cast_min_sum_div c d, cast_max_sum_div c d,
-    sum_min_eq _ _ (sum_counts_div c hL hc) (sum_counts_div d hL hd),
+    sum_min_eq_one_sub_tvDist (sum_counts_div c hL hc) (sum_counts_div d hL hd),
     sum_max_eq _ _ (sum_counts_div c hL hc) (sum_counts_div d hL hd)]
 
 /-- **Finite shared-seed correlated sampling.** The two parties use one uniformly random
@@ -721,7 +725,7 @@ theorem finiteSeed_disagreement_le (c d : α → ℕ) (hL : 0 < L)
     have hq := rankedFirst_subset (cells_nonempty d hL hd) (cells_union_nonempty hL hc)
       subset_union_right r hr.2
     exact congrArg Prod.fst (hp.trans hq.symm)
-  · rw [finiteSeed_firstHit_inter c d hL hc hd, one_sub_div_eq_tvBound (tv_nonneg _ _)]
+  · rw [finiteSeed_firstHit_inter c d hL hc hd, one_sub_div_eq_tvBound (tvDist_nonneg _ _)]
 
 end Finite
 

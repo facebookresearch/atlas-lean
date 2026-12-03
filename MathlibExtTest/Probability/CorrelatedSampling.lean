@@ -18,6 +18,16 @@ open MathlibExt.Probability.MarkovMixing (tvDist tvDist_eq_sum_abs_sub_div_two)
 
 namespace MathlibExtTest.Probability.CorrelatedSampling
 
+-- These equalities must be available through the public import, not just in the source module.
+example (μ : Measure Bool) : iidSeed μ = Measure.infinitePi (fun _ : ℕ ↦ μ) := rfl
+
+example : continuousSeed Bool =
+    iidSeed ((PMF.uniformFintype Bool).toMeasure.prod (volume : Measure I)) := rfl
+
+example (r : Ranking (Bool × Fin 2)) :
+    rankingSeed (Bool × Fin 2) r = (Fintype.card (Ranking (Bool × Fin 2)) : ℝ≥0∞)⁻¹ := by
+  simp only [rankingSeed, PMF.uniformFintype_apply]
+
 -- The scan must skip index 0, then stop before index 2.
 example : firstHit {n : ℕ | 0 < n} (fun n ↦ n) = some 1 := by
   exact firstHit_eq_some_iff.mpr ⟨1, Nat.zero_lt_one, fun n hn ↦ by
@@ -63,6 +73,23 @@ private lemma sum_concentratedCounts : ∑ b, concentratedCounts b = 2 := by
 
 private lemma sum_fairCounts : ∑ b, fairCounts b = 2 := by
   simp [fairCounts]
+
+example : (true, (0 : Fin 2)) ∈ cells fairCounts := by
+  rw [mem_cells]
+  decide
+
+example : (true, (1 : Fin 2)) ∉ cells fairCounts := by
+  rw [mem_cells]
+  decide
+
+-- An external client can characterize the finite output under any chosen full ordering.
+example (r : Ranking (Bool × Fin 2))
+    (h : ∀ b : cells (L := 2) fairCounts, r (true, 0) ≤ r b.val) :
+    finiteSample fairCounts (by decide) sum_fairCounts r = true := by
+  let b : cells (L := 2) fairCounts := ⟨(true, 0), mem_cells.mpr (by decide)⟩
+  have hs : (cells (L := 2) fairCounts).Nonempty := ⟨b.val, b.property⟩
+  rw [finiteSample_eq_rankedFirst fairCounts _ sum_fairCounts r hs,
+    (rankedFirst_eq_iff _ hs r b).2 h]
 
 -- Different descriptions of the same counts agree pointwise on the same full ranking.
 example (r : Ranking (Bool × Fin 2)) :
