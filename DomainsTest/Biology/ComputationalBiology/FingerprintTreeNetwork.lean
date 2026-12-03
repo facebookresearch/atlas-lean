@@ -27,8 +27,9 @@ public import Domains.Biology.ComputationalBiology.FingerprintTreeNetwork
 
 * The unclamped table for `p = p' = 1/2` and `c = 1`, with `q₁₁ = 5/4`, is no pair table, and the
   clamped one is; the closest-covariance clause against the independent table, and the exact
-  match for `c = 1/10`, from the theorem. Its clauses for one pair hold in every universe of the
-  network part, so they are used at universe `0`.
+  match for `c = 1/10`, from `clamped_pair_tables`; the validity also from the stating theorem,
+  at universe `0` for its network part; and one degree of freedom, a unique table with
+  prescribed sums for a given `q₁₁`.
 * A network of two properties `X₀ → X₁` whose root is never present (`p₀ = 0`): its joint law
   vanishes where `x₀ = 1`, through a quotient `0 / 0`, sums to `1`, and gives `X₁` its marginal.
 -/
@@ -78,19 +79,28 @@ theorem isPairTable_independent : IsPairTable (1 / 2) (1 / 2) independent := by
   refine ⟨fun a b ↦ ?_, ?_, ?_, ?_⟩ <;> norm_num [independent]
 
 example : IsPairTable (1 / 2) (1 / 2) (clampedTable (1 / 2) (1 / 2) 1) :=
+  (clamped_pair_tables (c := 1) (by norm_num) (by norm_num)).2.2.1
+
+/-- The same from the stating theorem, whose network part fixes a universe. -/
+example : IsPairTable (1 / 2) (1 / 2) (clampedTable (1 / 2) (1 / 2) 1) :=
   (covariance_matched_joint_tables.{0}.1 _ _ _ (by norm_num) (by norm_num)).2.2.1
+
+/-- One degree of freedom: exactly one table with sum `1` and marginal sums `1/2` has
+`q₁₁ = 7/20`. -/
+example : ∃! q : Bool → Bool → ℝ, (∑ a, ∑ b, q a b = 1 ∧ q true true + q true false = 1 / 2 ∧
+    q true true + q false true = 1 / 2) ∧ q true true = 7 / 20 :=
+  (clamped_pair_tables (c := 0) (by norm_num) (by norm_num)).1 _
 
 /-- The clamped covariance `1/4` is closer to the target `1` than the independent table's `0`. -/
 example : |clampedTable (1 / 2) (1 / 2) 1 true true - 1 / 2 * (1 / 2) - 1| ≤
     |independent true true - 1 / 2 * (1 / 2) - 1| :=
-  (covariance_matched_joint_tables.{0}.1 _ _ _ (by norm_num) (by norm_num)).2.2.2.2.2.1 _
-    isPairTable_independent
+  (clamped_pair_tables (by norm_num) (by norm_num)).2.2.2.2.2.1 _ isPairTable_independent
 
 /-- The target covariance `1/10` is met, as the table with `q₁₁ = 7/20` shows it can be. -/
 example : clampedTable (1 / 2) (1 / 2) (1 / 10) true true - 1 / 2 * (1 / 2) = 1 / 10 := by
-  refine (covariance_matched_joint_tables.{0}.1 _ _ _ (by norm_num) (by norm_num)).2.2.2.2.2.2
+  refine (clamped_pair_tables (by norm_num) (by norm_num)).2.2.2.2.2.2
     ⟨clampedTable (1 / 2) (1 / 2) (1 / 10), ?_, ?_⟩
-  · exact (covariance_matched_joint_tables.{0}.1 _ _ _ (by norm_num) (by norm_num)).2.2.1
+  · exact (clamped_pair_tables (by norm_num) (by norm_num)).2.2.1
   · norm_num [clampedTable]
 
 /-! ### A network whose root is never present -/

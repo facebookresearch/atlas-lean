@@ -31,12 +31,13 @@ joint law is its `tableLaw` (`MathlibExt/InformationTheory/DependenceForestLaw.l
   covariance `c`;
 * `IsPairTable p p' q`: `q` is a probability table of a pair of binary properties with marginals
   `p` and `p'`;
-* `jointLaw τ p c`: the joint law of the network.
+* `jointLaw τ p c`: the product of the clamped tables along the tree, which is the joint law of
+  the network when the `p i` lie in `[0, 1]`.
 
 ## Main results
 
-* `covariance_matched_joint_tables`: a table with the prescribed sums is determined by its entry
-  `q₁₁`, and it is a probability table exactly when `q₁₁` lies in
+* `covariance_matched_joint_tables`: for every real `t`, exactly one table with the prescribed
+  sums has the entry `q₁₁ = t`, and it is a probability table exactly when `t` lies in
   `[max {0, p + p' - 1}, min {p, p'}]`; the clamped table is a probability table with the
   prescribed marginals (Lemma 1 of the source); when it misses the target, no probability table
   with these marginals has its entry `q₁₁` beyond it (Lemmas 2 and 3), so its covariance is as
@@ -44,9 +45,9 @@ joint law is its `tableLaw` (`MathlibExt/InformationTheory/DependenceForestLaw.l
   joint law of a tree network is a probability law whose marginals are the `p_i`, whose law on
   each edge is the clamped table, and which factorizes as above with its own marginals.
 
-The proofs for one pair go through that interval, onto which the clamp projects the target
-`c + p p'`. The laws of the network come from
-`InformationTheory.DependenceForest.sum_mul_tableLaw` and its companions.
+The facts about one pair are also `clamped_pair_tables`, with no universe to fix. Their proofs
+go through that interval, onto which the clamp projects the target `c + p p'`. The laws of the
+network come from `InformationTheory.DependenceForest.sum_mul_tableLaw` and its companions.
 
 ## References
 
@@ -62,10 +63,10 @@ namespace Domains.Biology.ComputationalBiology.FingerprintTreeNetwork
 
 open Finset InformationTheory
 
-/-- **Clamped pair table of a fingerprint tree network.** For marginals `p p' : ℝ` of two binary
-molecular properties and a target covariance `c : ℝ`, the clamped table has entries
+/-- **Clamped pair table of a fingerprint tree network.** For reals `p`, `p'` and `c`, the clamped
+table is the function `Bool → Bool → ℝ` with entries
 `q₁₁ = max (max 0 (p + p' - 1)) (min (min p p') (c + p * p'))`, `q₁₀ = p - q₁₁`, `q₀₁ = p' - q₁₁`
-and `q₀₀ = 1 - (q₁₁ + q₁₀ + q₀₁)`; `clampedTable p p' c a b` is `q_{ab}`, with `true` for `1` and
+and `q₀₀ = 1 - (q₁₁ + q₁₀ + q₀₁)`: `clampedTable p p' c a b` is `q_{ab}`, with `true` for `1` and
 `false` for `0`.
 
 Source: M. Ludwig, K. Dührkop and S. Böcker, "Bayesian networks for mass spectrometric metabolite
@@ -79,11 +80,10 @@ noncomputable def clampedTable (p p' c : ℝ) (a b : Bool) : ℝ :=
   | false, true => p' - q₁₁
   | false, false => 1 - (q₁₁ + (p - q₁₁) + (p' - q₁₁))
 
-/-- **Pair tables of a fingerprint tree network with given marginals.** A table
-`q : Bool → Bool → ℝ`, where `q a b` stands for the probability that two binary molecular
-properties take the values `a` and `b` (`true` for `1`), is a pair table with marginals `p` and
-`p'` when its four entries lie in `[0, 1]` and sum to `1`, `q true true + q true false = p` and
-`q true true + q false true = p'`.
+/-- **Pair tables of a fingerprint tree network with given marginals.** For reals `p` and `p'`, a
+table `q : Bool → Bool → ℝ` is a pair table with marginals `p` and `p'` when its four entries lie
+in `[0, 1]` and sum to `1`, `q true true + q true false = p` and `q true true + q false true = p'`;
+`q a b` is its entry at the values `a` and `b`, with `true` for `1`.
 
 Source: M. Ludwig, K. Dührkop and S. Böcker, "Bayesian networks for mass spectrometric metabolite
 identification via molecular fingerprints", Bioinformatics 34 (2018), i333–i340, Section 3,
@@ -92,13 +92,12 @@ def IsPairTable (p p' : ℝ) (q : Bool → Bool → ℝ) : Prop :=
   (∀ a b, q a b ∈ Set.Icc (0 : ℝ) 1) ∧ ∑ a, ∑ b, q a b = 1 ∧
     q true true + q true false = p ∧ q true true + q false true = p'
 
-/-- **Joint law of a fingerprint tree network.** Let `τ` be a dependence forest on finitely many
-binary molecular properties `X_i`, `i ∈ ι`, with predicted marginals `p i` and target covariances
-`c j i`. The joint law at `x : ι → Bool` is `τ.tableLaw μ q x` for the laws `μ i b`, equal to
-`p i` for `b = true` and `1 - p i` for `b = false`, and the tables
-`q j i = clampedTable (p j) (p i) (c j i)`: the product over the properties `i` of `μ i (x i)` when
-`i` has no parent and of `clampedTable (p j) (p i) (c j i) (x j) (x i) / μ j (x j)` when `j` is
-the parent of `i`, a quotient by `0` being `0`.
+/-- **Product of clamped pair tables along a fingerprint tree network.** For a dependence forest
+`τ` on a finite type `ι` and reals `p i` and `c j i`, `jointLaw τ p c x`, for `x : ι → Bool`, is
+`τ.tableLaw μ q x` with `μ i b = p i` for `b = true`, `μ i b = 1 - p i` for `b = false` and
+`q j i = clampedTable (p j) (p i) (c j i)`: the product over the `i : ι` of `μ i (x i)` when `i`
+has no parent and of `clampedTable (p j) (p i) (c j i) (x j) (x i) / μ j (x j)` when `j` is the
+parent of `i`, a quotient by `0` being `0`.
 
 Source: M. Ludwig, K. Dührkop and S. Böcker, "Bayesian networks for mass spectrometric metabolite
 identification via molecular fingerprints", Bioinformatics 34 (2018), i333–i340, Section 3,
@@ -180,6 +179,26 @@ private theorem eq_of_sums {q q' : Bool → Bool → ℝ}
   funext a b
   cases a <;> cases b <;> linarith
 
+-- Every value of `q₁₁` is that of exactly one table with the prescribed sums.
+private theorem existsUnique_of_sums (t : ℝ) : ∃! q : Bool → Bool → ℝ,
+    (∑ a, ∑ b, q a b = 1 ∧ q true true + q true false = p ∧ q true true + q false true = p') ∧
+      q true true = t := by
+  refine ⟨fun a b ↦ match a, b with
+    | true, true => t
+    | true, false => p - t
+    | false, true => p' - t
+    | false, false => 1 - p - p' + t, ⟨⟨?_, ?_, ?_⟩, rfl⟩, ?_⟩
+  · simp only [Fintype.sum_bool]
+    ring
+  · ring
+  · ring
+  · rintro q ⟨hq, ht⟩
+    refine eq_of_sums hq ⟨?_, ?_, ?_⟩ ht
+    · simp only [Fintype.sum_bool]
+      ring
+    · ring
+    · ring
+
 -- A table with the prescribed sums is a pair table exactly when its entry `q₁₁` lies in
 -- `[max 0 (p + p' - 1), min p p']`.
 private theorem isPairTable_iff (hp : p ∈ Set.Icc (0 : ℝ) 1) (hp' : p' ∈ Set.Icc (0 : ℝ) 1)
@@ -197,13 +216,13 @@ private theorem isPairTable_iff (hp : p ∈ Set.Icc (0 : ℝ) 1) (hp' : p' ∈ S
   obtain ⟨hp'0, hp'1⟩ := hp'
   cases a <;> cases b <;> constructor <;> linarith
 
--- Lemmas 1–3 and the closest covariance, for one pair.
-private theorem pair_tables (hp : p ∈ Set.Icc (0 : ℝ) 1) (hp' : p' ∈ Set.Icc (0 : ℝ) 1) :
-    (∀ q q' : Bool → Bool → ℝ,
-      (∑ a, ∑ b, q a b = 1 ∧ q true true + q true false = p ∧ q true true + q false true = p') →
-      (∑ a, ∑ b, q' a b = 1 ∧ q' true true + q' true false = p ∧
-        q' true true + q' false true = p') →
-      q true true = q' true true → q = q') ∧
+-- The clauses of `covariance_matched_joint_tables` for one pair: for every `t`, exactly one table
+-- with the prescribed sums has `q₁₁ = t`; such a table is a pair table exactly when `q₁₁` lies in
+-- `[max 0 (p + p' - 1), min p p']`; Lemmas 1–3; and the closest covariance.
+theorem clamped_pair_tables (hp : p ∈ Set.Icc (0 : ℝ) 1) (hp' : p' ∈ Set.Icc (0 : ℝ) 1) :
+    (∀ t : ℝ, ∃! q : Bool → Bool → ℝ,
+      (∑ a, ∑ b, q a b = 1 ∧ q true true + q true false = p ∧ q true true + q false true = p') ∧
+        q true true = t) ∧
     (∀ q, IsPairTable p p' q ↔
       (∑ a, ∑ b, q a b = 1 ∧ q true true + q true false = p ∧ q true true + q false true = p') ∧
         max 0 (p + p' - 1) ≤ q true true ∧ q true true ≤ min p p') ∧
@@ -245,7 +264,7 @@ private theorem pair_tables (hp : p ∈ Set.Icc (0 : ℝ) 1) (hp' : p' ∈ Set.I
         exact (by linarith : -(U - t) ≤ -(q true true - t)).trans (neg_le_abs _)
       · rw [hinside h h', sub_self, abs_zero]
         exact abs_nonneg _
-  refine ⟨fun q q' hq hq' h ↦ eq_of_sums hq hq' h, isPairTable_iff hp hp',
+  refine ⟨fun t ↦ existsUnique_of_sums t, isPairTable_iff hp hp',
     isPairTable_clampedTable hp hp', fun hlt q hq' ↦ ?_, fun hgt q hq' ↦ ?_, hclosest, ?_⟩
   · have hUt : U ≤ t := by
       by_contra h
@@ -334,8 +353,9 @@ covariance `c ∈ ℝ`, let `q = clampedTable p p' c`, whose entries are
 and `q₀₀ = 1 - (q₁₁ + q₁₀ + q₀₁)`, and call a table `q'` valid when it is a pair table with
 marginals `p` and `p'` (`IsPairTable p p' q'`: its entries lie in `[0, 1]` and sum to `1`,
 `q'₁₁ + q'₁₀ = p` and `q'₁₁ + q'₀₁ = p'`). Then:
-* a table `q'` whose entries sum to `1`, with `q'₁₁ + q'₁₀ = p` and `q'₁₁ + q'₀₁ = p'`, is
-  determined by `q'₁₁`, and it is valid exactly when `max 0 (p + p' - 1) ≤ q'₁₁ ≤ min p p'`;
+* for every real `t` there is exactly one table `q'` whose entries sum to `1` with
+  `q'₁₁ + q'₁₀ = p`, `q'₁₁ + q'₀₁ = p'` and `q'₁₁ = t`, and a table whose entries sum to `1` with
+  these two marginal sums is valid exactly when `max 0 (p + p' - 1) ≤ q'₁₁ ≤ min p p'`;
 * `q` is valid (Lemma 1);
 * if `q₁₁ < c + p * p'`, every valid `q'` has `q'₁₁ ≤ q₁₁` (Lemma 2), and if `q₁₁ > c + p * p'`,
   every valid `q'` has `q₁₁ ≤ q'₁₁` (Lemma 3);
@@ -360,11 +380,9 @@ joint law of the tree, Eq. (3); the clamped table, Eqs. (4)–(6); Lemmas 1–3;
 Eq. (6) that a covariance other than the target is chosen as large or as small as possible. -/
 theorem covariance_matched_joint_tables :
     (∀ p p' c : ℝ, p ∈ Set.Icc (0 : ℝ) 1 → p' ∈ Set.Icc (0 : ℝ) 1 →
-      (∀ q q' : Bool → Bool → ℝ,
-        (∑ a, ∑ b, q a b = 1 ∧ q true true + q true false = p ∧ q true true + q false true = p') →
-        (∑ a, ∑ b, q' a b = 1 ∧ q' true true + q' true false = p ∧
-          q' true true + q' false true = p') →
-        q true true = q' true true → q = q') ∧
+      (∀ t : ℝ, ∃! q : Bool → Bool → ℝ,
+        (∑ a, ∑ b, q a b = 1 ∧ q true true + q true false = p ∧
+          q true true + q false true = p') ∧ q true true = t) ∧
       (∀ q, IsPairTable p p' q ↔
         (∑ a, ∑ b, q a b = 1 ∧ q true true + q true false = p ∧
           q true true + q false true = p') ∧
@@ -389,7 +407,7 @@ theorem covariance_matched_joint_tables :
           ∏ e ∈ univ.filter (fun e : ι × ι ↦ τ.parent e.2 = some e.1),
             (∑ y with y e.1 = x e.1 ∧ y e.2 = x e.2, jointLaw τ p c y) /
               ∑ y with y e.1 = x e.1, jointLaw τ p c y := by
-  refine ⟨fun p p' c hp hp' ↦ pair_tables hp hp', ?_⟩
+  refine ⟨fun p p' c hp hp' ↦ clamped_pair_tables hp hp', ?_⟩
   intro ι _ _ τ r hr hroot p hp c
   obtain ⟨hμ0, hμ1, hq0, hql, hqr⟩ := network_hypotheses (c := c) hp
   have hsingle : ∀ i b, ∑ x with x i = b, jointLaw τ p c x = if b then p i else 1 - p i := by

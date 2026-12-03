@@ -16,25 +16,28 @@ public import MathlibExt.InformationTheory.ChowLiu
 A dependence forest `τ` on finitely many variables `X_i`, `i ∈ ι`, with values in finite types
 `α i`, gives each variable at most one parent (`InformationTheory.DependenceForest`). Given a law
 `μ i` of each variable and, for each edge from a parent `j` to its child `i`, a table `q j i` of
-the pair `(X_j, X_i)`, the product
+the pair `(X_j, X_i)`, the Bayesian-network product
 `P(x) = ∏_i P(x_i | x_{j(i)})`, with `P(x_i | x_j) = q j i x_j x_i / μ j x_j` and `μ i x_i` for a
-parentless `i`, is `DependenceForest.tableLaw`. A quotient by `0` is `0`; where `μ j x_j = 0`, the
-row `x_j` of a nonnegative table with marginal `μ j` vanishes, and so does the product.
+parentless `i`, is `DependenceForest.tableLaw`, defined for any real `μ` and `q`. A quotient by
+`0` is `0`; where `μ j x_j = 0`, the row `x_j` of a nonnegative table with marginal `μ j`
+vanishes, and so does the product.
 
 ## Main results
 
-When every `μ i` is a probability vector and the table of each edge is nonnegative with marginals
-`μ j` and `μ i`:
+Let each `μ i` sum to `1`, and let the table of each edge from `j` to `i` be nonnegative with
+marginals `μ j` and `μ i`:
 
-* `DependenceForest.sum_tableLaw`: the product is a probability law, and
-  `DependenceForest.tableLaw_nonneg`: it is nonnegative;
-* `DependenceForest.sum_mul_tableLaw`: its marginal law of `X_k` is `μ k`, for every variable `k`;
-* `DependenceForest.sum_mul_tableLaw_of_parent`: its law of the pair `(X_j, X_i)`, for `j` the
-  parent of `i`, is the table `q j i`.
+* `DependenceForest.sum_tableLaw`: the product sums to `1`;
+* `DependenceForest.sum_mul_tableLaw`: its sum over the `x` with `x k = a` is `μ k a`, for every
+  variable `k` (in the form `∑_x ψ (x k) * P(x) = ∑_a ψ a * μ k a` for every `ψ`);
+* `DependenceForest.sum_mul_tableLaw_of_parent`: its sum over the `x` with `x j = a` and
+  `x i = b`, for `j` the parent of `i`, is `q j i a b` (in the same form);
+* `DependenceForest.tableLaw_nonneg`: it is nonnegative when the `μ i` are.
 
-So locally consistent pair tables along a dependence forest are the pair laws of one joint law.
-The proof adds the variables one at a time in order of rank, keeping the variables not yet added
-independent with laws `μ i`.
+So when the `μ i` are probability vectors, the product is a probability law whose marginals are
+the `μ i` and whose law on each edge is its table: locally consistent pair tables along a
+dependence forest are the pair laws of one joint law. The proof adds the variables one at a time
+in order of rank, with a factor `μ i (x i)` for each variable not yet added.
 
 ## References
 
@@ -52,20 +55,18 @@ open Finset
 
 variable {ι : Type*} {α : ι → Type*}
 
-/-- **Product of pair tables along a dependence forest.** Let `τ` be a dependence forest on
-finitely many variables `X_i`, `i ∈ ι`, with values in types `α i`, and let `μ i : α i → ℝ` be
-given for each variable and `q j i : α j → α i → ℝ` for each pair of variables. Then
-`tableLaw τ μ q` is the function `P(x) = ∏_i f_i(x)` of `x : ∀ i, α i`, where
-`f_i(x) = μ i (x i)` when `i` has no parent and `f_i(x) = q j i (x j) (x i) / μ j (x j)` when `j`
-is the parent of `i`, a quotient by `0` being `0`. It is the Bayesian-network product
-`∏_i P(x_i | x_{j(i)})` along `τ`, with the conditional `P(x_i | x_j) = P(x_j, x_i) / P(x_j)` read
-from `q j i` as the table of the pair `(X_j, X_i)` and from `μ j` as the law of `X_j`.
+/-- **Product of pair tables along a dependence forest.** Let `τ` be a dependence forest on a
+finite type `ι`, let `α i` be types, and let `μ i : α i → ℝ` and `q j i : α j → α i → ℝ` be real
+functions for `i j : ι`. Then `tableLaw τ μ q` is the function `x ↦ ∏_i f_i(x)` of
+`x : ∀ i, α i`, where `f_i(x) = μ i (x i)` when `i` has no parent and
+`f_i(x) = q j i (x j) (x i) / μ j (x j)` when `j` is the parent of `i`, a quotient by `0` being
+`0`.
 
 Source: C. K. Chow and C. N. Liu, "Approximating discrete probability distributions with
-dependence trees", IEEE Trans. Inform. Theory 14 (1968), 462–467, the product of second-order
-conditionals along a dependence tree; M. Ludwig, K. Dührkop and S. Böcker, "Bayesian networks for
-mass spectrometric metabolite identification via molecular fingerprints", Bioinformatics 34
-(2018), i333–i340, Eq. (3), which forms it from pair tables `P(X_i, X_j)` given directly. -/
+dependence trees", IEEE Trans. Inform. Theory 14 (1968), 462–467, whose product of second-order
+conditional laws along a dependence tree has this form; M. Ludwig, K. Dührkop and S. Böcker,
+"Bayesian networks for mass spectrometric metabolite identification via molecular fingerprints",
+Bioinformatics 34 (2018), i333–i340, Eq. (3), which forms it from pair tables given directly. -/
 noncomputable def tableLaw [Fintype ι] (τ : DependenceForest ι) (μ : ∀ i, α i → ℝ)
     (q : ∀ j i, α j → α i → ℝ) (x : ∀ i, α i) : ℝ :=
   ∏ i, match τ.parent i with
@@ -112,7 +113,7 @@ private theorem factor_update_of_ne [DecidableEq ι] {i k : ι} (hki : k ≠ i)
     rw [factor_of_some h, factor_of_some h, Function.update_of_ne hki,
       Function.update_of_ne hji]
 
--- An edge table vanishes on the row of a value of the parent of probability `0`.
+-- An edge table vanishes on a row where `μ` of the parent vanishes.
 private theorem table_eq_zero_of_left [∀ i, Fintype (α i)]
     (hq0 : ∀ i j, τ.parent i = some j → ∀ a b, 0 ≤ q j i a b)
     (hql : ∀ i j, τ.parent i = some j → ∀ a, ∑ b, q j i a b = μ j a)
@@ -121,8 +122,8 @@ private theorem table_eq_zero_of_left [∀ i, Fintype (α i)]
   le_antisymm ((single_le_sum (fun b _ ↦ hq0 i j h a b) (mem_univ b)).trans
     ((hql i j h a).trans ha).le) (hq0 i j h a b)
 
--- The factor of `i` vanishes where the law of `X_i` does.
-private theorem factor_eq_zero_of_law [∀ i, Fintype (α i)]
+-- The factor of `i` vanishes where `μ i (x i)` does.
+private theorem factor_eq_zero_of_eq_zero [∀ i, Fintype (α i)]
     (hq0 : ∀ i j, τ.parent i = some j → ∀ a b, 0 ≤ q j i a b)
     (hqr : ∀ i j, τ.parent i = some j → ∀ b, ∑ a, q j i a b = μ i b)
     {i : ι} {x : ∀ i, α i} (hx : μ i (x i) = 0) : factor τ μ q i x = 0 := by
@@ -133,7 +134,7 @@ private theorem factor_eq_zero_of_law [∀ i, Fintype (α i)]
         ((hqr i j h (x i)).trans hx).le) (hq0 i j h _ _)
     rw [factor_of_some h, hzero, zero_div]
 
--- A table entry is recovered from the conditional law it defines and the law of the parent.
+-- `q j i a b / μ j a * μ j a = q j i a b`, also where `μ j a = 0`.
 private theorem table_div_mul [∀ i, Fintype (α i)]
     (hq0 : ∀ i j, τ.parent i = some j → ∀ a b, 0 ≤ q j i a b)
     (hql : ∀ i j, τ.parent i = some j → ∀ a, ∑ b, q j i a b = μ j a)
@@ -175,14 +176,13 @@ private theorem sum_mul_eq_sum_mul [DecidableEq ι] [Fintype ι] [∀ i, Fintype
     · rw [h0, zero_mul, zero_mul]
     · rw [hH _ h0]
 
--- The law of the variables in a parent-closed set `S` along `τ`, with the other variables
--- independent with laws `μ i`.
+-- The product of the factors of the variables in `S` and of `μ i (x i)` for the other variables.
 private noncomputable def padded [DecidableEq ι] [Fintype ι] (τ : DependenceForest ι)
     (μ : ∀ i, α i → ℝ) (q : ∀ j i, α j → α i → ℝ) (S : Finset ι) (x : ∀ i, α i) : ℝ :=
   (∏ i ∈ S, factor τ μ q i x) * ∏ i ∈ Sᶜ, μ i (x i)
 
--- Adding a variable `w` to a parent-closed set `S`: summing out `x w` replaces the factor of `w`
--- by its average against the law `μ w`.
+-- Adding a variable `w` to a parent-closed set `S`: a sum against `padded` of `insert w S` is a
+-- sum against `padded` of `S`, with the factor of `w` summed over the values of `x w`.
 private theorem sum_padded_insert [DecidableEq ι] [Fintype ι] [∀ i, Fintype (α i)]
     (hμ1 : ∀ i, ∑ a, μ i a = 1) {S : Finset ι} (hS : ∀ k ∈ S, ∀ j, τ.parent k = some j → j ∈ S)
     {w : ι} (hwS : w ∉ S) (Φ : (∀ i, α i) → α w → ℝ)
@@ -220,8 +220,8 @@ private theorem sum_padded_insert [DecidableEq ι] [Fintype ι] [∀ i, Fintype 
         simp only [Function.update_self, hΦ, hγ, ← sum_mul, hμ1, one_mul, γ]
     _ = ∑ x, γ x * padded τ μ q S x := sum_congr rfl fun x _ ↦ by rw [hold]; ring
 
--- The laws of `padded` over a parent-closed set `S`: it is a probability law, the law of `X_k` for
--- `k ∈ S` is `μ k`, and the law of each edge into `S` is its table.
+-- The sums of `padded` over a parent-closed set `S`: it sums to `1`, its sums over the values of
+-- `x k`, for `k ∈ S`, are given by `μ k`, and those over the pair of an edge into `S` by its table.
 private theorem padded_spec [DecidableEq ι] [Fintype ι] [∀ i, Fintype (α i)]
     (hμ1 : ∀ i, ∑ a, μ i a = 1) (hq0 : ∀ i j, τ.parent i = some j → ∀ a b, 0 ≤ q j i a b)
     (hql : ∀ i j, τ.parent i = some j → ∀ a, ∑ b, q j i a b = μ j a)
@@ -262,7 +262,8 @@ private theorem padded_spec [DecidableEq ι] [Fintype ι] [∀ i, Fintype (α i)
       intro Φ hΦ
       have := sum_padded_insert (q := q) hμ1 hTclosed hwT Φ hΦ
       rwa [Finset.insert_erase hwS] at this
-    -- The factor of `w` averages to `1` wherever the law of the other variables does not vanish.
+    -- The factor of `w` sums to `1` over the values of `x w` wherever `padded` of `S.erase w` does
+    -- not vanish.
     have hmass : ∀ x, (∑ b, factor τ μ q w (Function.update x w b)) * padded τ μ q (S.erase w) x =
         padded τ μ q (S.erase w) x := by
       intro x
@@ -272,17 +273,18 @@ private theorem padded_spec [DecidableEq ι] [Fintype ι] [∀ i, Fintype (α i)
           Function.update_of_ne (parent_ne_self h), ← sum_div, hql w j h]
         by_cases h0 : μ j (x j) = 0
         · have hzero : padded τ μ q (S.erase w) x = 0 := by
-            rw [padded, prod_eq_zero (hpw j h) (factor_eq_zero_of_law hq0 hqr h0), zero_mul]
+            rw [padded, prod_eq_zero (hpw j h) (factor_eq_zero_of_eq_zero hq0 hqr h0), zero_mul]
           rw [hzero, mul_zero]
         · rw [div_self h0, one_mul]
-    -- Variables other than `w` keep their laws.
+    -- Sums against functions that ignore `x w` do not change.
     have htransfer : ∀ F : (∀ i, α i) → ℝ, (∀ x a, F (Function.update x w a) = F x) →
         ∑ x, F x * padded τ μ q S x = ∑ x, F x * padded τ μ q (S.erase w) x := by
       intro F hF
       rw [hinsert (fun x _ ↦ F x) fun x a ↦ funext fun _ ↦ hF x a]
       refine sum_congr rfl fun x _ ↦ ?_
       rw [← mul_sum, mul_assoc, hmass]
-    -- The law of `X_w` comes from the law of its parent, and so does the law of its edge.
+    -- The sums over the values of `x w`, and over those of the edge into `w`, come from the sums
+    -- over the values of the parent of `w`.
     have hw1 : ∀ ψ : α w → ℝ, ∑ x, ψ (x w) * padded τ μ q S x = ∑ a, ψ a * μ w a := by
       intro ψ
       rw [hinsert (fun _ b ↦ ψ b) fun _ _ ↦ rfl]
@@ -330,7 +332,7 @@ variable [DecidableEq ι] [Fintype ι] [∀ i, Fintype (α i)] {τ : DependenceF
   {μ : ∀ i, α i → ℝ} {q : ∀ j i, α j → α i → ℝ}
 
 omit [DecidableEq ι] [∀ i, Fintype (α i)] in
--- The law is nonnegative when the laws `μ i` and the edge tables are.
+-- The product is nonnegative when the `μ i` and the edge tables are.
 theorem tableLaw_nonneg (hμ0 : ∀ i a, 0 ≤ μ i a)
     (hq0 : ∀ i j, τ.parent i = some j → ∀ a b, 0 ≤ q j i a b) (x : ∀ i, α i) :
     0 ≤ τ.tableLaw μ q x := by
@@ -339,8 +341,9 @@ theorem tableLaw_nonneg (hμ0 : ∀ i a, 0 ≤ μ i a)
   · simpa [h] using hμ0 i (x i)
   · simpa [h] using div_nonneg (hq0 i j h (x j) (x i)) (hμ0 j (x j))
 
--- The law is a probability law when each `μ i` sums to `1` and the table of each edge is
--- nonnegative with marginals `μ j` and `μ i`.
+-- The product sums to `1` when each `μ i` sums to `1` and the table of each edge is nonnegative
+-- with marginals `μ j` and `μ i`. With `tableLaw_nonneg`, it is then a probability law when the
+-- `μ i` are also nonnegative.
 theorem sum_tableLaw (hμ1 : ∀ i, ∑ a, μ i a = 1)
     (hq0 : ∀ i j, τ.parent i = some j → ∀ a b, 0 ≤ q j i a b)
     (hql : ∀ i j, τ.parent i = some j → ∀ a, ∑ b, q j i a b = μ j a)
@@ -349,8 +352,8 @@ theorem sum_tableLaw (hμ1 : ∀ i, ∑ a, μ i a = 1)
   simpa [padded_univ] using
     (padded_spec hμ1 hq0 hql hqr _ univ rfl fun _ _ _ _ ↦ mem_univ _).1
 
--- Under the same hypotheses, the marginal law of each variable `X_k` is `μ k`: the expectation of
--- any function of `x k` is its expectation under `μ k`.
+-- Under the same hypotheses, `∑_x ψ (x k) * P(x) = ∑_a ψ a * μ k a` for every variable `k` and
+-- every `ψ`: the sum of the product over the `x` with `x k = a` is `μ k a`.
 theorem sum_mul_tableLaw (hμ1 : ∀ i, ∑ a, μ i a = 1)
     (hq0 : ∀ i j, τ.parent i = some j → ∀ a b, 0 ≤ q j i a b)
     (hql : ∀ i j, τ.parent i = some j → ∀ a, ∑ b, q j i a b = μ j a)
@@ -359,8 +362,9 @@ theorem sum_mul_tableLaw (hμ1 : ∀ i, ∑ a, μ i a = 1)
   simpa [padded_univ] using
     (padded_spec hμ1 hq0 hql hqr _ univ rfl fun _ _ _ _ ↦ mem_univ _).2.1 k (mem_univ k) ψ
 
--- Under the same hypotheses, the law of the pair `(X_j, X_i)`, for `j` the parent of `i`, is the
--- table `q j i`.
+-- Under the same hypotheses, for `j` the parent of `i`,
+-- `∑_x ψ (x j) (x i) * P(x) = ∑_a ∑_b ψ a b * q j i a b` for every `ψ`: the sum of the product over
+-- the `x` with `x j = a` and `x i = b` is `q j i a b`.
 theorem sum_mul_tableLaw_of_parent (hμ1 : ∀ i, ∑ a, μ i a = 1)
     (hq0 : ∀ i j, τ.parent i = some j → ∀ a b, 0 ≤ q j i a b)
     (hql : ∀ i j, τ.parent i = some j → ∀ a, ∑ b, q j i a b = μ j a)
