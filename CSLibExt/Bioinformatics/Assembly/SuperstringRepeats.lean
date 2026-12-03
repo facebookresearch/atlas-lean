@@ -115,8 +115,9 @@ private theorem getElem?_take_append_drop_of_le {g : List α} {a b p : ℕ} (ha 
   rw [List.getElem?_append_right (by rw [List.length_take_of_le ha]; omega),
     List.length_take_of_le ha, List.getElem?_drop]
 
-/- Deleting the `y` of `r = x y z`, `|x| = |z| = ℓ - 1`, from the later of two occurrences of `r`
-in a common superstring of reads of length `ℓ ≥ 1` leaves a shorter common superstring. -/
+/- Deleting the `y` of `r = x y z`, with `|x| = |z| = ℓ - 1` and `|y| ≥ 1` (so `|r| ≥ 2ℓ - 1`, the
+hypothesis `hr`), from the later of two occurrences of `r` in a common superstring of reads of
+length `ℓ ≥ 1` leaves a shorter common superstring. -/
 private theorem exists_shorter_of_lt {S : Finset (List α)} {ℓ : ℕ}
     (hS : ∀ s ∈ S, s.length = ℓ) {g r : List α} (hg : IsCommonSuperstring S g) (hℓ : 0 < ℓ)
     (hr : 2 * ℓ ≤ r.length + 1) {i j : ℕ} (hij : i < j) (hi : MatchAt r g i)
