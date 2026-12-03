@@ -49,11 +49,11 @@ if `E₁` is. Then every observed curve has the biphasic form
 `d (c e^{-a t} + (1 - c) e^{-b t}) + ∫₀ᵗ (h e^{-a (t - s)} + (1 - h) e^{-b (t - s)}) υ(s) ds`
 on `t ≥ 0` (without input, for any `η`), and these apparent parameters `(a, b, c, d, h)` carry
 exactly the information in the curves: equal apparent parameters give equal curves under the
-same measured input; two parameter sets with `c, c' ∉ {0, 1}` and equal unforced curves have
-equal `(a, b, c, d)`, and with these equal, equal forced curves under a measured input that is
-not zero on `t ≥ 0` give equal `h`; every parameter set shares its apparent parameters with
-infinitely many others; and every measurement of `E` with `0 ≤ η ≤ 1` is also a measurement of
-`E₁`, with other parameters and the same measured input.
+same measured input; a parameter set with `c ∉ {0, 1}` has the same `(a, b, c, d)` as every other
+with the same unforced curve, and the same `h` as every other with the same `(a, b, c, d)` and
+the same forced curve under the same measured input, not zero on `t ≥ 0`; every parameter set
+shares its apparent parameters with infinitely many others; and every measurement of `E` with
+`0 ≤ η ≤ 1` is also a measurement of `E₁`, with other parameters and the same measured input.
 
 ## Main definitions and results
 
@@ -158,7 +158,7 @@ labile fraction `c`, the initial observed population `d` and the apparent labile
 the input.
 
 Source: A. F. Brouwer et al., Environmental Science & Technology 51(4) (2017), 2186–2196,
-Proposition 1 and the paragraph after it, which introduce `a`, `b`, `c`, `d` and `h` and give
+Proposition 1 and the paragraphs after it, which introduce `a`, `b`, `c`, `d` and `h` and give
 `a`, `b`, `c` and `h` these names. -/
 structure ApparentParams where
   /-- the apparent labile decay rate `a` -/
@@ -1225,7 +1225,7 @@ population `E₁` with `υ = η u` (`Observation.curve`, `Observation.measuredIn
    `0 < η ≤ 1` if `Y = E₁` and `u` is not zero on `t ≥ 0`, every solution's observed curve
    equals the biphasic form `ApparentParams.curve` of `(a, b, c, d, h)` and `υ` at every `t ≥ 0`.
 3. *Proposition 2.* Let `p` and `p'` be nondegenerate for `Y`, with apparent parameters
-   `(a, b, c, d, h)` and `(a', b', c', d', h')` and `c, c' ∉ {0, 1}`. If solutions for `p` and
+   `(a, b, c, d, h)` and `(a', b', c', d', h')`, and let `c ∉ {0, 1}`. If solutions for `p` and
    `p'` without input (`u = 0`) have the same observed curve on `t ≥ 0`, then `a' = a`, `b' = b`,
    `c' = c` and `d' = d`. If `a' = a`, `b' = b`, `c' = c` and `d' = d`, with `0 < η, η' ≤ 1` if
    `Y = E₁`, and inputs `u` for `p` and `u'` for `p'` have the same measured input on `t ≥ 0`,
@@ -1256,12 +1256,12 @@ population `E₁` with `υ = η u` (`Observation.curve`, `Observation.measuredIn
 Source: A. F. Brouwer, M. C. Eisenberg, J. V. Remais, P. A. Collender, R. Meza and
 J. N. Eisenberg, Environmental Science & Technology 51(4) (2017), 2186–2196: Eq. (4) (the
 model); Proposition 1 with Eqs. (5)–(9) (item 2, stated there "except for degenerate parameter
-combinations", with the degenerate cases `θ₁ = θ₂` for `E` and `δ₂ = 0` for `E₁` in the paragraph
+combinations", with the degenerate cases `θ₁ = θ₂` for `E` and `δ₂ = 0` for `E₁` in the paragraphs
 after it), with `a + b`, `a b` and `c a + (1 - c) b` as in Proposition 3 and the paragraph after
 Eq. (9); Proposition 2 (identifiability of `a, b, c, d, h`); Proposition 3 and its take-away (six
 parameters, seven with a known input, against four, five, pieces of information); Proposition 4
 with Example 2. Original to this formalization: item 1, the eigenvalue clause, the conditions of
-distinct eigenvalues and `c, c' ∉ {0, 1}`, the split of Proposition 2 into `a, b, c, d` from
+distinct eigenvalues and `c ∉ {0, 1}`, the split of Proposition 2 into `a, b, c, d` from
 unforced curves and `h` from forced ones, items 4 and 5, the readings of "unidentifiable" as
 infinitely many parameter sets with the same apparent parameters, of "independent combinations"
 as apparent parameters filling an open set, and of "cannot be determined" as item 7, and the
@@ -1289,7 +1289,7 @@ theorem biphasic_decay_identifiability :
     (∀ (Y : Observation) (p p' : Params), Nondegenerate Y p → Nondegenerate Y p' →
       let q := apparent Y p
       let q' := apparent Y p'
-      q.c ≠ 0 → q.c ≠ 1 → q'.c ≠ 0 → q'.c ≠ 1 →
+      q.c ≠ 0 → q.c ≠ 1 →
       (∀ E₁ E₂ F₁ F₂, IsSolution p 0 E₁ E₂ → IsSolution p' 0 F₁ F₂ →
         EqOn (Y.curve E₁ E₂) (Y.curve F₁ F₂) (Ici 0) →
           q'.a = q.a ∧ q'.b = q.b ∧ q'.c = q.c ∧ q'.d = q.d) ∧
@@ -1391,7 +1391,7 @@ theorem biphasic_decay_identifiability :
       field_simp
       ring
   · -- Proposition 2
-    intro Y p p' hp hp' q q' hc0 hc1 _ _
+    intro Y p p' hp hp' q q' hc0 hc1
     refine ⟨fun E₁ E₂ F₁ F₂ hE hF hEF => ?_, fun ha hb hc hd hη u u' hu hu' hυ hne E₁ E₂ F₁ F₂
       hE hF hEF => ?_⟩
     · have key : ∀ t, 0 ≤ t → q.d * (q.c * exp (-q.a * t) + (1 - q.c) * exp (-q.b * t)) =

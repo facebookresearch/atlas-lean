@@ -54,6 +54,18 @@ example : apparent .labile ⟨3, 1, 0, 1, 3, 2 / 3, 1⟩ = ⟨3, 2, 1 / 2, 2, 1�
     ApparentParams.mk.injEq]
   norm_num
 
+/-- With `θ₁ < θ₂` the fast apparent rate is `θ₂`: for `(1, 3, 0, 0, 1, 1/4, 1/3)` (population
+heterogeneity) the apparent parameters of `E` are `(3, 1, 3/4, 1, 2/3)`, so `c = 1 - ρ` and
+`h = 1 - η`. -/
+example : apparent .total ⟨1, 3, 0, 0, 1, 1 / 4, 1 / 3⟩ = ⟨3, 1, 3 / 4, 1, 2 / 3⟩ := by
+  have hs : √(4 : ℝ) = 2 := by
+    rw [show (4 : ℝ) = 2 ^ 2 by norm_num, Real.sqrt_sq (by norm_num)]
+  simp only [apparent, fastRate, slowRate,
+    MathlibExt.Biology.Dynamics.TuringBranches.leadingEigenvalue, systemMatrix,
+    Matrix.trace_fin_two_of, Matrix.det_fin_two_of, initialRate, inputRate, initialAmount,
+    ApparentParams.mk.injEq]
+  norm_num [hs]
+
 /-- The apparent rates are `a = (S + √D) / 2` and `b = (S - √D) / 2` with
 `S = θ₁ + θ₂ + δ₁ + δ₂` and `D = (θ₁ + δ₁ - θ₂ - δ₂) ^ 2 + 4 δ₁ δ₂`, for every parameter set. -/
 example (Y : Observation) (p : Params) :
@@ -158,6 +170,21 @@ example : (∃ E₁ E₂, IsSolution ⟨3, 1, 0, 0, 2, 1 / 4, 1 / 2⟩ (fun t =>
   rw [happ] at hf
   rw [← hE E₁ E₂ h t ht]
   exact hf.symm
+
+/-- The unforced curve of `(3, 1, 0, 0, 2, 1/4, 1/2)`, whose `c = 1/4` is neither `0` nor `1`,
+determines `(a, b, c, d) = (3, 1, 1/4, 2)` among all parameter sets nondegenerate for `E`. -/
+example (p' : Params) (hp' : Nondegenerate .total p') (E₁ E₂ F₁ F₂ : ℝ → ℝ)
+    (hE : IsSolution ⟨3, 1, 0, 0, 2, 1 / 4, 1 / 2⟩ 0 E₁ E₂) (hF : IsSolution p' 0 F₁ F₂)
+    (h : EqOn (Observation.total.curve E₁ E₂) (Observation.total.curve F₁ F₂) (Ici 0)) :
+    (apparent .total p').a = 3 ∧ (apparent .total p').b = 1 ∧ (apparent .total p').c = 1 / 4 ∧
+      (apparent .total p').d = 2 := by
+  obtain ⟨-, -, hP2, -, hEx2, -⟩ := biphasic_decay_identifiability
+  dsimp only at hEx2
+  obtain ⟨-, hnd, -, happ, -⟩ := hEx2
+  have hP := hP2 .total _ p' hnd hp'
+  dsimp only at hP
+  rw [happ] at hP
+  exact (hP (by norm_num) (by norm_num)).1 E₁ E₂ F₁ F₂ hE hF h
 
 /-- The apparent parameters `(3, 1, 1/4, 2, 1/2)` have `c ∉ {0, 1}` and are shared by infinitely
 many parameter sets that are nondegenerate for `E`. -/
