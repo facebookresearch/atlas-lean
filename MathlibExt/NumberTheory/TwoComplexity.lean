@@ -121,6 +121,14 @@ def twoComplexityAddTwoForm (m n : ℕ) : Prop :=
   (10 ≤ m ∧
     n = 2 ^ m + 2 ^ (m - 5) + 2 ^ (m - 6) + 2 ^ (m - 7))
 
+/-- **The three-power exceptional form.** A sum of three distinct positive powers of two,
+with exponents $1 \le b < a < m$, is one of Zhang's exceptional forms at index $m$
+(Corollary 3(a)). -/
+theorem twoComplexityAddTwoForm_two_pow_add_two_pow_add_two_pow {m a b : ℕ}
+    (ha : a < m) (hb : b < a) (hpos : 1 ≤ b) :
+    twoComplexityAddTwoForm m (2 ^ m + 2 ^ a + 2 ^ b) :=
+  Or.inl ⟨a, b, ha, hb, hpos, rfl⟩
+
 -- Above half the maximum, the value has the form 2^i + 2^(i+d).
 -- Allowing d = 0 includes the maximum itself.
 private def BuildBound (k n : ℕ) : Prop :=
