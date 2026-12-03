@@ -14,10 +14,11 @@ public import MathlibExt.CategoryTheory.Monad.MixedDistributiveLaw
 # Mixed distributive laws for invertibly copointed endofunctors
 
 Let `D` be an invertibly copointed endofunctor of a category `C`, with counit isomorphism
-`e = D.counitIso : D ≅ 𝟭 C`, and let `T` be a monad on `C`. The comonad `D.toComonad` has counit
-`e` and comultiplication with components `e⁻¹_{D X} : D X ⟶ D (D X)`. The interchange
-`T e_X ≫ e⁻¹_{T X} : T (D X) ⟶ D (T X)` is a natural isomorphism, with inverse
-`e_{T X} ≫ T e⁻¹_X`, and a mixed distributive law of `T` over `D.toComonad`.
+`e = D.counitIso : D ≅ 𝟭 C`. For every endofunctor `F` of `C`, the interchange
+`F e_X ≫ e⁻¹_{F X} : F (D X) ⟶ D (F X)` is a natural isomorphism, with inverse
+`e_{F X} ≫ F e⁻¹_X`. The comonad `D.toComonad` has counit `e` and comultiplication with components
+`e⁻¹_{D X} : D X ⟶ D (D X)`, and for every monad `T` on `C` the interchange of `T` is a mixed
+distributive law of `T` over `D.toComonad`.
 -/
 
 @[expose] public section
@@ -30,50 +31,50 @@ variable {C : Type u} [Category.{v} C]
 
 namespace InvertiblyCopointedEndofunctor
 
-/-- For an invertibly copointed endofunctor `D` with counit isomorphism `e = D.counitIso` and a
-monad `T`, the natural isomorphism `D ⋙ T ≅ T ⋙ D` whose component at `X` is
-`T e_X ≫ e⁻¹_{T X} : T (D X) ⟶ D (T X)`, with inverse `e_{T X} ≫ T e⁻¹_X`. -/
-def interchangeIso (D : InvertiblyCopointedEndofunctor C) (T : Monad C) :
-    D.toComonad.toFunctor ⋙ T.toFunctor ≅ T.toFunctor ⋙ D.toComonad.toFunctor :=
+/-- For an invertibly copointed endofunctor `D` with counit isomorphism `e = D.counitIso` and an
+endofunctor `F`, the natural isomorphism `D ⋙ F ≅ F ⋙ D` whose component at `X` is
+`F e_X ≫ e⁻¹_{F X} : F (D X) ⟶ D (F X)`, with inverse `e_{F X} ≫ F e⁻¹_X`. -/
+def interchangeIso (D : InvertiblyCopointedEndofunctor C) (F : C ⥤ C) :
+    D.toFunctor ⋙ F ≅ F ⋙ D.toFunctor :=
   NatIso.ofComponents (fun X ↦
     let eX : D.toFunctor.obj X ≅ X := D.counitIso.app X
-    let eTX : D.toFunctor.obj (T.obj X) ≅ T.obj X := D.counitIso.app (T.obj X)
-    (T.toFunctor.mapIso eX) ≪≫ eTX.symm) (by
+    let eFX : D.toFunctor.obj (F.obj X) ≅ F.obj X := D.counitIso.app (F.obj X)
+    F.mapIso eX ≪≫ eFX.symm) (by
     intro X Y f
-    change T.map (D.toFunctor.map f) ≫
-        (T.map (D.counitIso.hom.app Y) ≫ D.counitIso.inv.app (T.obj Y)) =
-      (T.map (D.counitIso.hom.app X) ≫ D.counitIso.inv.app (T.obj X)) ≫
-        D.toFunctor.map (T.map f)
+    change F.map (D.toFunctor.map f) ≫
+        (F.map (D.counitIso.hom.app Y) ≫ D.counitIso.inv.app (F.obj Y)) =
+      (F.map (D.counitIso.hom.app X) ≫ D.counitIso.inv.app (F.obj X)) ≫
+        D.toFunctor.map (F.map f)
     have h : D.toFunctor.map f ≫ D.counitIso.hom.app Y =
         D.counitIso.hom.app X ≫ f := D.counitIso.hom.naturality f
-    have hi : T.map f ≫ D.counitIso.inv.app (T.obj Y) =
-        D.counitIso.inv.app (T.obj X) ≫ D.toFunctor.map (T.map f) :=
-      D.counitIso.inv.naturality (T.map f)
-    rw [← Category.assoc, ← T.map_comp, h, T.map_comp, Category.assoc,
+    have hi : F.map f ≫ D.counitIso.inv.app (F.obj Y) =
+        D.counitIso.inv.app (F.obj X) ≫ D.toFunctor.map (F.map f) :=
+      D.counitIso.inv.naturality (F.map f)
+    rw [← Category.assoc, ← F.map_comp, h, F.map_comp, Category.assoc,
       hi, ← Category.assoc])
 
-/-- The component of `D.interchangeIso T` at `X` is `T e_X ≫ e⁻¹_{T X}`, where
+/-- The component of `D.interchangeIso F` at `X` is `F e_X ≫ e⁻¹_{F X}`, where
 `e = D.counitIso`. -/
 @[simp]
-theorem interchangeIso_hom_app (D : InvertiblyCopointedEndofunctor C) (T : Monad C) (X : C) :
-    (D.interchangeIso T).hom.app X =
-      T.map (D.counitIso.hom.app X) ≫ D.counitIso.inv.app (T.obj X) :=
+theorem interchangeIso_hom_app (D : InvertiblyCopointedEndofunctor C) (F : C ⥤ C) (X : C) :
+    (D.interchangeIso F).hom.app X =
+      F.map (D.counitIso.hom.app X) ≫ D.counitIso.inv.app (F.obj X) :=
   rfl
 
-/-- The inverse of the component of `D.interchangeIso T` at `X` is `e_{T X} ≫ T e⁻¹_X`, where
+/-- The inverse of the component of `D.interchangeIso F` at `X` is `e_{F X} ≫ F e⁻¹_X`, where
 `e = D.counitIso`. -/
 @[simp]
-theorem interchangeIso_inv_app (D : InvertiblyCopointedEndofunctor C) (T : Monad C) (X : C) :
-    (D.interchangeIso T).inv.app X =
-      D.counitIso.hom.app (T.obj X) ≫ T.map (D.counitIso.inv.app X) :=
+theorem interchangeIso_inv_app (D : InvertiblyCopointedEndofunctor C) (F : C ⥤ C) (X : C) :
+    (D.interchangeIso F).inv.app X =
+      D.counitIso.hom.app (F.obj X) ≫ F.map (D.counitIso.inv.app X) :=
   rfl
 
 /-- For an invertibly copointed endofunctor `D` with counit isomorphism `e = D.counitIso` and a
 monad `T`, the mixed distributive law of `T` over `D.toComonad` whose natural transformation is
-`(D.interchangeIso T).hom`, with components `T e_X ≫ e⁻¹_{T X} : T (D X) ⟶ D (T X)`. -/
+`(D.interchangeIso T.toFunctor).hom`, with components `T e_X ≫ e⁻¹_{T X} : T (D X) ⟶ D (T X)`. -/
 def mixedDistributiveLaw (D : InvertiblyCopointedEndofunctor C) (T : Monad C) :
     MixedDistributiveLaw T D.toComonad where
-  toNatTrans := (D.interchangeIso T).hom
+  toNatTrans := (D.interchangeIso T.toFunctor).hom
   app_η X := by
     dsimp only [interchangeIso_hom_app, toComonad, Functor.comp_obj, Functor.id_obj]
     apply (cancel_mono (D.counitIso.hom.app (T.obj X))).1
@@ -130,7 +131,7 @@ theorem mixedDistributiveLaw_app (D : InvertiblyCopointedEndofunctor C) (T : Mon
 /-- The components `T e_X ≫ e⁻¹_{T X}` of `D.mixedDistributiveLaw T` are isomorphisms. -/
 instance mixedDistributiveLaw_app_isIso (D : InvertiblyCopointedEndofunctor C) (T : Monad C)
     (X : C) : IsIso ((D.mixedDistributiveLaw T).app X) :=
-  inferInstanceAs (IsIso ((D.interchangeIso T).hom.app X))
+  inferInstanceAs (IsIso ((D.interchangeIso T.toFunctor).hom.app X))
 
 end InvertiblyCopointedEndofunctor
 

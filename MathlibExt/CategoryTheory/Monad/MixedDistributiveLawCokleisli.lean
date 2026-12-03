@@ -63,9 +63,10 @@ theorem isAlgebraCompatible_counit (A : T.Algebra) :
     Λ.IsAlgebraCompatible A A (G.ε.app A.A) :=
   (Λ.liftCounit.app A).h
 
+variable {Λ} in
 /-- If `p : G A ⟶ B` and `q : G B ⟶ D` are compatible with the algebra structures, so is their
 co-Kleisli composite `δ_A ≫ G p ≫ q : G A ⟶ D`. -/
-theorem IsAlgebraCompatible.cokleisliComp
+theorem IsAlgebraCompatible.cokleisli_comp
     {A B D : T.Algebra} {p : G.obj A.A ⟶ B.A} {q : G.obj B.A ⟶ D.A}
     (hp : Λ.IsAlgebraCompatible A B p) (hq : Λ.IsAlgebraCompatible B D q) :
     Λ.IsAlgebraCompatible A D (G.δ.app A.A ≫ G.map p ≫ q) := by
@@ -123,8 +124,9 @@ def underlyingToCokleisliIso :
   NatIso.ofComponents (fun _ ↦ Iso.refl _) (by
     intro A B f
     apply Cokleisli.hom_ext
-    simp [underlyingCokleisliFunctor, liftComonadToAlgebra]
-    rfl)
+    change (G.δ.app A.A ≫ G.map (G.ε.app A.A ≫ f.f)) ≫ G.ε.app B.A =
+      (G.δ.app A.A ≫ G.map (G.ε.app A.A)) ≫ G.ε.app A.A ≫ f.f
+    simp)
 
 /-- The natural isomorphism `Λ.underlyingCokleisliFunctor ⋙ Cokleisli.Adjunction.fromCokleisli G ≅
 Cokleisli.Adjunction.fromCokleisli Λ.liftComonadToAlgebra ⋙ T.forget` of functors

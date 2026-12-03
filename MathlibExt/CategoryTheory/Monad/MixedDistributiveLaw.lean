@@ -44,15 +44,15 @@ universe v u
 
 variable {C : Type u} [Category.{v} C]
 
-/-- A mixed distributive law of a monad `T` over a comonad `G` on `C`: a natural transformation
+/-- A mixed distributive law of a monad `T`, with unit `η` and multiplication `μ`, over a comonad
+`G`, with counit `ε` and comultiplication `δ`, on `C`: a natural transformation
 `Λ : G ⋙ T ⟶ T ⋙ G`, with components `Λ_X : T (G X) ⟶ G (T X)`, such that for every `X`
 
 * `η_{G X} ≫ Λ_X = G η_X`,
 * `μ_{G X} ≫ Λ_X = T Λ_X ≫ Λ_{T X} ≫ G μ_X`,
 * `Λ_X ≫ ε_{T X} = T ε_X`,
-* `Λ_X ≫ δ_{T X} = T δ_X ≫ Λ_{G X} ≫ G Λ_X`.
-
-The components need not be invertible. -/
+* `Λ_X ≫ δ_{T X} = T δ_X ≫ Λ_{G X} ≫ G Λ_X`. -/
+@[ext]
 structure MixedDistributiveLaw (T : Monad C) (G : Comonad C) extends
     NatTrans (G.toFunctor ⋙ T.toFunctor) (T.toFunctor ⋙ G.toFunctor) where
   /-- Compatibility with the unit of `T`: `η_{G X} ≫ Λ_X = G η_X`. -/
@@ -73,7 +73,10 @@ namespace MixedDistributiveLaw
 
 variable {T : Monad C} {G : Comonad C} (Λ : MixedDistributiveLaw T G)
 
-attribute [reassoc] app_η app_μ app_ε app_δ
+initialize_simps_projections MixedDistributiveLaw (+toNatTrans, -app)
+
+attribute [reassoc (attr := simp)] app_η app_ε
+attribute [reassoc] app_μ app_δ
 
 /-- Naturality of a mixed distributive law `Λ` with the composite functors unfolded:
 `T (G f) ≫ Λ_Y = Λ_X ≫ G (T f)` for every `f : X ⟶ Y`. -/
@@ -226,6 +229,36 @@ def liftComonadToAlgebra : Comonad T.Algebra where
     apply Monad.Algebra.Hom.ext
     exact G.right_counit A.A
 
+/-- The carrier of `Λ.liftComonadToAlgebra.obj A` is `G A`. -/
+@[simp]
+theorem liftComonadToAlgebra_obj_A (A : T.Algebra) :
+    (Λ.liftComonadToAlgebra.obj A).A = G.obj A.A :=
+  rfl
+
+/-- The action of `Λ.liftComonadToAlgebra.obj A` is `Λ_A ≫ G a`. -/
+@[simp]
+theorem liftComonadToAlgebra_obj_a (A : T.Algebra) :
+    (Λ.liftComonadToAlgebra.obj A).a = Λ.app A.A ≫ G.map A.a :=
+  rfl
+
+/-- The underlying map of `Λ.liftComonadToAlgebra.map f` is `G f`. -/
+@[simp]
+theorem liftComonadToAlgebra_map_f {A B : T.Algebra} (f : A ⟶ B) :
+    (Λ.liftComonadToAlgebra.map f).f = G.map f.f :=
+  rfl
+
+/-- The counit of `Λ.liftComonadToAlgebra` has underlying components `ε_A`. -/
+@[simp]
+theorem liftComonadToAlgebra_ε_app_f (A : T.Algebra) :
+    (Λ.liftComonadToAlgebra.ε.app A).f = G.ε.app A.A :=
+  rfl
+
+/-- The comultiplication of `Λ.liftComonadToAlgebra` has underlying components `δ_A`. -/
+@[simp]
+theorem liftComonadToAlgebra_δ_app_f (A : T.Algebra) :
+    (Λ.liftComonadToAlgebra.δ.app A).f = G.δ.app A.A :=
+  rfl
+
 /-- For a mixed distributive law `Λ`, the `G`-coalgebra `(T A, T c ≫ Λ_A)` obtained from a
 `G`-coalgebra `(A, c)`. -/
 @[simps]
@@ -302,10 +335,9 @@ def liftUnit : 𝟭 G.Coalgebra ⟶ Λ.liftFunctorToCoalgebra where
             congrArg (fun f ↦ A.a ≫ f) (Λ.app_η A.A).symm
           _ = (A.a ≫ T.η.app (G.obj A.A)) ≫ Λ.app A.A :=
             (Category.assoc _ _ _).symm
-          _ = (T.η.app A.A ≫ T.map A.a) ≫ Λ.app A.A :=
-            by
-              simpa only [Functor.id_obj, Functor.id_map] using
-                congrArg (fun f ↦ f ≫ Λ.app A.A) (T.η.naturality A.a)
+          _ = (T.η.app A.A ≫ T.map A.a) ≫ Λ.app A.A := by
+            simpa only [Functor.id_obj, Functor.id_map] using
+              congrArg (fun f ↦ f ≫ Λ.app A.A) (T.η.naturality A.a)
           _ = T.η.app A.A ≫ (T.map A.a ≫ Λ.app A.A) := Category.assoc _ _ _ }
   naturality _ _ f := by
     apply Comonad.Coalgebra.Hom.ext
@@ -366,6 +398,36 @@ def liftMonadToCoalgebra : Monad G.Coalgebra where
   right_unit A := by
     apply Comonad.Coalgebra.Hom.ext
     exact T.right_unit A.A
+
+/-- The carrier of `Λ.liftMonadToCoalgebra.obj A` is `T A`. -/
+@[simp]
+theorem liftMonadToCoalgebra_obj_A (A : G.Coalgebra) :
+    (Λ.liftMonadToCoalgebra.obj A).A = T.obj A.A :=
+  rfl
+
+/-- The coaction of `Λ.liftMonadToCoalgebra.obj A` is `T c ≫ Λ_A`. -/
+@[simp]
+theorem liftMonadToCoalgebra_obj_a (A : G.Coalgebra) :
+    (Λ.liftMonadToCoalgebra.obj A).a = T.map A.a ≫ Λ.app A.A :=
+  rfl
+
+/-- The underlying map of `Λ.liftMonadToCoalgebra.map f` is `T f`. -/
+@[simp]
+theorem liftMonadToCoalgebra_map_f {A B : G.Coalgebra} (f : A ⟶ B) :
+    (Λ.liftMonadToCoalgebra.map f).f = T.map f.f :=
+  rfl
+
+/-- The unit of `Λ.liftMonadToCoalgebra` has underlying components `η_A`. -/
+@[simp]
+theorem liftMonadToCoalgebra_η_app_f (A : G.Coalgebra) :
+    (Λ.liftMonadToCoalgebra.η.app A).f = T.η.app A.A :=
+  rfl
+
+/-- The multiplication of `Λ.liftMonadToCoalgebra` has underlying components `μ_A`. -/
+@[simp]
+theorem liftMonadToCoalgebra_μ_app_f (A : G.Coalgebra) :
+    (Λ.liftMonadToCoalgebra.μ.app A).f = T.μ.app A.A :=
+  rfl
 
 /-- If the multiplication `μ` of `T` is invertible, so is the multiplication of the lifted monad
 `Λ.liftMonadToCoalgebra`. -/

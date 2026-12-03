@@ -16,10 +16,11 @@ import Mathlib.CategoryTheory.Types.Basic
 
 The generic tests use an arbitrary category, with independent object and morphism universes. The
 concrete tests use the writer monad `ℕ × -` and the environment comonad `Bool × -` on types, with
-the law `(n, (e, x)) ↦ (e, (n, x))`; neither is idempotent. A colored natural number carries an
-addition action and a color-reading coaction that are compatible, whereas a parity coaction is
-not compatible with addition. Compatible Kleisli arrows carry a nonzero writer effect, and
-compatible co-Kleisli arrows read the same environment twice.
+the law `(n, (e, x)) ↦ (e, (n, x))`; neither is idempotent. Discarding the writer effect is a
+natural transformation that satisfies every law but the counit law, so it is no mixed distributive
+law. A colored natural number carries an addition action and a color-reading coaction that are
+compatible, whereas a parity coaction is not compatible with addition. Compatible Kleisli arrows
+carry a nonzero writer effect, and compatible co-Kleisli arrows read the same environment twice.
 -/
 
 open CategoryTheory
@@ -37,6 +38,17 @@ variable {C : Type u} [Category.{v} C] {T : Monad C} {G : Comonad C}
 example {X Y : C} (f : X ⟶ Y) :
     T.map (G.map f) ≫ Λ.app Y = Λ.app X ≫ G.map (T.map f) :=
   Λ.naturality_map f
+
+-- Two laws with the same components are equal, and the unit and counit laws are `simp` lemmas.
+example (Λ' : MixedDistributiveLaw T G) (h : Λ.app = Λ'.app) : Λ = Λ' :=
+  MixedDistributiveLaw.ext h
+
+example (X : C) {Y : C} (g : G.obj (T.obj X) ⟶ Y) :
+    T.η.app (G.obj X) ≫ Λ.app X ≫ g = G.map (T.η.app X) ≫ g := by
+  simp
+
+example (X : C) : Λ.app X ≫ G.ε.app (T.obj X) = T.map (G.ε.app X) := by
+  simp
 
 example {X Y : C} (f : X ⟶ Y) :
     (G.toFunctor ⋙ T.toFunctor).map f ≫ Λ.toNatTrans.app Y =
@@ -66,6 +78,32 @@ example (A : T.Algebra) : (Λ.liftComonadToAlgebra.ε.app A).f = G.ε.app A.A :=
 example (A : T.Algebra) : (Λ.liftComonadToAlgebra.δ.app A).f = G.δ.app A.A :=
   Λ.liftComultiplication_app_f A
 
+-- `simp` sees through the lifted comonad.
+example (A : T.Algebra) : (Λ.liftComonadToAlgebra.obj A).A = G.obj A.A :=
+  Λ.liftComonadToAlgebra_obj_A A
+
+example (A : T.Algebra) : (Λ.liftComonadToAlgebra.obj A).a = Λ.app A.A ≫ G.map A.a :=
+  Λ.liftComonadToAlgebra_obj_a A
+
+example {A B : T.Algebra} (f : A ⟶ B) : (Λ.liftComonadToAlgebra.map f).f = G.map f.f :=
+  Λ.liftComonadToAlgebra_map_f f
+
+example (A : T.Algebra) : (Λ.liftComonadToAlgebra.ε.app A).f = G.ε.app A.A :=
+  Λ.liftComonadToAlgebra_ε_app_f A
+
+example (A : T.Algebra) : (Λ.liftComonadToAlgebra.δ.app A).f = G.δ.app A.A :=
+  Λ.liftComonadToAlgebra_δ_app_f A
+
+example (A : T.Algebra) :
+    T.map (Λ.liftComonadToAlgebra.ε.app A).f ≫ A.a =
+      (Λ.liftComonadToAlgebra.obj A).a ≫ (Λ.liftComonadToAlgebra.ε.app A).f := by
+  simp
+
+example (A : T.Algebra) :
+    (Λ.liftComonadToAlgebra.δ.app A).f ≫ (Λ.liftComonadToAlgebra.map
+      (Λ.liftComonadToAlgebra.ε.app A)).f = 𝟙 (Λ.liftComonadToAlgebra.obj A).A := by
+  simp
+
 -- The lifted monad on `G`-coalgebras, with the transported coaction `T c ≫ Λ_A`.
 example (A : G.Coalgebra) : Λ.liftMonadToCoalgebra.obj A = Λ.liftCoalgebraObj A := rfl
 
@@ -87,6 +125,27 @@ example (A : G.Coalgebra) : (Λ.liftMonadToCoalgebra.η.app A).f = T.η.app A.A 
 
 example (A : G.Coalgebra) : (Λ.liftMonadToCoalgebra.μ.app A).f = T.μ.app A.A :=
   Λ.liftMultiplication_app_f A
+
+-- `simp` sees through the lifted monad.
+example (A : G.Coalgebra) : (Λ.liftMonadToCoalgebra.obj A).A = T.obj A.A :=
+  Λ.liftMonadToCoalgebra_obj_A A
+
+example (A : G.Coalgebra) : (Λ.liftMonadToCoalgebra.obj A).a = T.map A.a ≫ Λ.app A.A :=
+  Λ.liftMonadToCoalgebra_obj_a A
+
+example {A B : G.Coalgebra} (f : A ⟶ B) : (Λ.liftMonadToCoalgebra.map f).f = T.map f.f :=
+  Λ.liftMonadToCoalgebra_map_f f
+
+example (A : G.Coalgebra) : (Λ.liftMonadToCoalgebra.η.app A).f = T.η.app A.A :=
+  Λ.liftMonadToCoalgebra_η_app_f A
+
+example (A : G.Coalgebra) : (Λ.liftMonadToCoalgebra.μ.app A).f = T.μ.app A.A :=
+  Λ.liftMonadToCoalgebra_μ_app_f A
+
+example (A : G.Coalgebra) :
+    (Λ.liftMonadToCoalgebra.map (Λ.liftMonadToCoalgebra.η.app A)).f ≫
+      (Λ.liftMonadToCoalgebra.μ.app A).f = 𝟙 (Λ.liftMonadToCoalgebra.obj A).A := by
+  simp
 
 -- Invertible multiplication and comultiplication lift.
 example [IsIso T.μ] : IsIso Λ.liftMonadToCoalgebra.μ :=
@@ -179,7 +238,7 @@ example {A B D : Kleisli Λ.liftMonadToCoalgebra} (f : A ⟶ B) (g : B ⟶ D) :
 example {A B D : G.Coalgebra} {p : A.A ⟶ T.obj B.A} {q : B.A ⟶ T.obj D.A}
     (hp : Λ.IsCoalgebraCompatible A B p) (hq : Λ.IsCoalgebraCompatible B D q) :
     Λ.IsCoalgebraCompatible A D (p ≫ T.map q ≫ T.μ.app D.A) :=
-  hp.kleisliComp Λ hq
+  hp.kleisli_comp hq
 
 example (A : Kleisli Λ.liftMonadToCoalgebra) :
     (Λ.underlyingKleisliFunctor.obj A).of = A.of.A :=
@@ -225,7 +284,7 @@ example {A B D : Cokleisli Λ.liftComonadToAlgebra} (f : A ⟶ B) (g : B ⟶ D) 
 example {A B D : T.Algebra} {p : G.obj A.A ⟶ B.A} {q : G.obj B.A ⟶ D.A}
     (hp : Λ.IsAlgebraCompatible A B p) (hq : Λ.IsAlgebraCompatible B D q) :
     Λ.IsAlgebraCompatible A D (G.δ.app A.A ≫ G.map p ≫ q) :=
-  hp.cokleisliComp Λ hq
+  hp.cokleisli_comp hq
 
 example (A : Cokleisli Λ.liftComonadToAlgebra) :
     (Λ.underlyingCokleisliFunctor.obj A).of = A.of.A :=
@@ -315,15 +374,38 @@ private abbrev law := writerEnvironmentLaw Bool
 
 example : law.toNatTrans.app PUnit (3, true, PUnit.unit) = (true, 3, PUnit.unit) := rfl
 
--- Discarding the writer effect gives a natural map that breaks the counit law
--- `Λ_X ≫ ε_{T X} = T ε_X`, so the laws of a mixed distributive law are not automatic.
-private def forgetEffect : writerMonad.obj ((environmentComonad Bool).obj PUnit.{1}) ⟶
-    (environmentComonad Bool).obj (writerMonad.obj PUnit.{1}) :=
-  ↾fun p => (p.2.1, 0, p.2.2)
+-- Discarding the writer effect, `(n, (e, x)) ↦ (e, (0, x))`, is a natural transformation
+-- `G ⋙ T ⟶ T ⋙ G`. It satisfies the unit, multiplication and comultiplication laws but not the
+-- counit law `Λ_X ≫ ε_{T X} = T ε_X`, so it is the transformation of no mixed distributive law.
+private def forgetEffect :
+    (environmentComonad Bool).toFunctor ⋙ writerMonad.toFunctor ⟶
+      writerMonad.toFunctor ⋙ (environmentComonad Bool).toFunctor where
+  app X := ↾fun p => (p.2.1, 0, p.2.2)
+  naturality _ _ f := by ext p; rfl
 
-example : forgetEffect ≫ (environmentComonad Bool).ε.app (writerMonad.obj PUnit.{1}) ≠
-    writerMonad.map ((environmentComonad Bool).ε.app PUnit.{1}) := by
-  intro h
+example (X : Type) :
+    writerMonad.η.app ((environmentComonad Bool).obj X) ≫ forgetEffect.app X =
+      (environmentComonad Bool).map (writerMonad.η.app X) := by
+  ext p; rfl
+
+example (X : Type) :
+    writerMonad.μ.app ((environmentComonad Bool).obj X) ≫ forgetEffect.app X =
+      writerMonad.map (forgetEffect.app X) ≫ forgetEffect.app (writerMonad.obj X) ≫
+        (environmentComonad Bool).map (writerMonad.μ.app X) := by
+  ext p; rfl
+
+example (X : Type) :
+    forgetEffect.app X ≫ (environmentComonad Bool).δ.app (writerMonad.obj X) =
+      writerMonad.map ((environmentComonad Bool).δ.app X) ≫
+        forgetEffect.app ((environmentComonad Bool).obj X) ≫
+          (environmentComonad Bool).map (forgetEffect.app X) := by
+  ext p; rfl
+
+example : ¬ ∃ Λ : MixedDistributiveLaw writerMonad (environmentComonad Bool),
+    Λ.toNatTrans = forgetEffect := by
+  rintro ⟨Λ, hΛ⟩
+  have h := Λ.app_ε PUnit.{1}
+  rw [hΛ] at h
   have h' := congrArg (fun f => (f (1, true, PUnit.unit)).1) h
   have h'' : (0 : ℕ) = 1 := h'
   exact Nat.zero_ne_one h''
