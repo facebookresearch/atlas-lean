@@ -91,7 +91,7 @@ These formulas are exact for a sphere and a map expressed in the same length uni
 
 ## Depends on
 
-- [Spherical coordinate norm identity](../spherical-point-norm-sq.md)
+None.
 
 ## Proof depends on
 
