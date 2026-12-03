@@ -1,18 +1,13 @@
 # Detailed balance and complex balance under formal balancing
 
-For a reversible mass-action system with reaction graph $G$ and complex matrix $Y$, the rate constants are formally balanced when they satisfy the Wegscheider (Feinberg circuit) conditions: around every cycle of the reaction graph, the product of forward rate constants equals the product of backward ones. Dickenstein and Pérez Millán (2011, Theorem 1.1) prove that under formal balancing a reversible system is detailed balanced if and only if it is complex balanced: $CB_Y \cap FB_Y = DB_Y$. This generalizes the cases where the reaction graph has no cycles and where the network has deficiency zero.
+Let $V$ and $S$ be finite sets of vertices and species, let $y : V \to \mathbb{N}^S$ label the vertices by complexes, not necessarily distinct, and let $\kappa$ be the rate matrix of a [reversible mass-action system](../reaction-network-structure/weakly-reversible-deficiency-zero-realizations/complex-detailed-balance/is-reversible-rates.md): $\kappa_{ii} = 0$, $\kappa_{ij} \ge 0$, and $\kappa_{ij} > 0$ implies $\kappa_{ji} > 0$. Then the rate constants are [formally balanced](../reaction-network-structure/weakly-reversible-deficiency-zero-realizations/complex-detailed-balance/is-formally-balanced.md) and the system is [complex balanced](../reaction-network-structure/weakly-reversible-deficiency-zero-realizations/complex-detailed-balance/is-complex-balanced.md) if and only if the system is [detailed balanced](../reaction-network-structure/weakly-reversible-deficiency-zero-realizations/complex-detailed-balance/is-detailed-balanced.md). Here, with the [monomials](../reaction-network-structure/weakly-reversible-deficiency-zero-realizations/complex-detailed-balance/monomial.md) $c^{y_i} = \prod_s c_s^{y_{i,s}}$:
+- *formally balanced*: for every cycle $v_0, \dots, v_{m+2}$ of at least $3$ distinct vertices with $\kappa_{v_i v_{i+1}} > 0$ for every $i$ (indices modulo the length), the product of the rate constants along the cycle equals the product along the reversed cycle;
+- *complex balanced*: some positive $c \in \mathbb{R}^S$ has $\sum_j \kappa_{ji} c^{y_j} = \big(\sum_j \kappa_{ij}\big) c^{y_i}$ at every vertex $i$;
+- *detailed balanced*: some positive $c$ has $\kappa_{ij} c^{y_i} = \kappa_{ji} c^{y_j}$ for all vertices $i$, $j$.
 
-## Depends on
+## Remarks
 
-- [Mass-action vector field](../../../Dynamics/smooth-dynamics/polynomial-networks-and-deficiency/mass-action-field.md)
-- [Complex-balanced concentrations](../reaction-network-structure/complex-balancing-and-the-deficiency-zero-theore/is-complex-balanced.md)
-
-## Expansion
-
-1. Definitions: reversible networks, detailed balance, complex balance, formal balancing; the source allows repeated complexes (its labelling convention).
-2. The inclusion $DB_Y \subseteq CB_Y \cap FB_Y$.
-3. The converse via the toric description of complex-balanced rate constants and the cycle conditions.
-4. The special cases (acyclic reaction graph; deficiency zero, where $DB_Y = FB_Y$).
+Dickenstein and Pérez Millán (Theorem 1.1) write, for a reversible network with complex matrix $Y$, $CB_Y \cap FB_Y = DB_Y$: under formal balancing, the Wegscheider (Feinberg circuit) conditions on the rate constants, a reversible system is detailed balanced if and only if it is complex balanced. Their reaction graph labels its vertices by complexes and allows a complex to label several vertices, and complex balance is balance at every vertex, as here. When the labels are distinct, so that vertices are complexes, this is the complex balance of [complex-balanced concentrations](../reaction-network-structure/complex-balancing-and-the-deficiency-zero-theore/is-complex-balanced.md), balance at every complex, for the network whose reactions are the edges with their rates; when a complex labels two vertices, balance at every vertex is strictly stronger. The theorem generalizes the cases where the reaction graph has no cycles and where the network has deficiency zero.
 
 ## Sources
 

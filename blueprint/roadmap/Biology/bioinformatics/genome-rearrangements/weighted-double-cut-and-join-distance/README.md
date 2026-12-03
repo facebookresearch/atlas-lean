@@ -31,4 +31,3 @@ Genome rearrangement by double cut and join operations that also redistribute in
 - [Is Unary](is-unary.md)
 - [Of Unary](of-unary.md)
 - [Wdcj Unary Dec](wdcj-unary-dec.md)
-- [The wDCJ distance formula and its complexity](wdcj-distance.md)
