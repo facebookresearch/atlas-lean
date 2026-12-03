@@ -17,7 +17,6 @@ public import MathlibExt.NumberTheory.DivisibilityRunsGibonacciNumberEqFib
 import Mathlib.Algebra.BigOperators.Group.Finset.Sigma
 import Mathlib.Algebra.BigOperators.Ring.Finset
 import Mathlib.Algebra.Order.Floor.Semifield
-import Mathlib.Analysis.Complex.ExponentialBounds
 import Mathlib.NumberTheory.ArithmeticFunction.Misc
 import Mathlib.Order.Interval.Finset.Nat
 import MathlibExt.NumberTheory.DivisorSummatoryAsymptotic
@@ -340,8 +339,7 @@ Tribonacci Sequences*, INTEGERS 26 (2026), Article A122, Proposition 5
 public theorem divRunCount_two_asymptotic :
     ∃ K : ℝ, ∀ B : ℕ, 2 ≤ B →
       |(divRunCount B 2 : ℝ) - 32 * (B : ℝ) ^ 3 * Real.log B ^ 2|
-        ≤ K * (B : ℝ) ^ 3 * Real.log B
-    := by
+        ≤ K * (B : ℝ) ^ 3 * Real.log B := by
   obtain ⟨C, hC⟩ := divisor_summatory_asymptotic
   let c : ℝ := |C| + |2 * Real.eulerMascheroniConstant - 1|
   let M : ℝ := 2 * c + 1
@@ -373,9 +371,7 @@ public theorem divRunCount_two_asymptotic :
   have hDir := hC b hb₁
   have hfloor : ⌊b⌋₊ = B := Nat.floor_natCast B
   rw [hfloor, hDiv] at hDir
-  have hsqrt : Real.sqrt b ≤ b := calc
-    _ ≤ Real.sqrt (b ^ 2) := Real.sqrt_le_sqrt (by nlinarith [mul_nonneg hb₀ (sub_nonneg.mpr hb₁)])
-    _ = b := Real.sqrt_sq hb₀
+  have hsqrt : Real.sqrt b ≤ b := Real.sqrt_le_self_iff.mpr (Or.inr hb₁)
   have hD : |D - b * l| ≤ c * b := calc
     _ ≤ |D - (b * l + (2 * Real.eulerMascheroniConstant - 1) * b)| +
           |(2 * Real.eulerMascheroniConstant - 1) * b| := by
