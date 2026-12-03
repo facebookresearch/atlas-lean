@@ -12,6 +12,7 @@ public import CSLibExt.Algorithms.Lean.DataStructures.FibonacciHeap.Marked
 public import Mathlib.Analysis.SpecialFunctions.Log.Base
 public import Mathlib.NumberTheory.Real.GoldenRatio
 import Mathlib.Data.List.Nodup
+import Mathlib.Data.Multiset.Bind
 import Mathlib.Data.Nat.Log
 
 /-!
@@ -45,14 +46,7 @@ private theorem Forest.child_live {h : Heap α} (f : Forest h) {y x : Nat}
     (hx : x ∈ h.live) (hy : y ∈ h.children x) : y ∈ h.live :=
   (f.edge.mp ⟨hx, hy⟩).1
 
-private theorem edge_mono_acc {h g : Heap α} (f : Forest h)
-    (sub : ∀ {a b}, Edge g a b → Edge h a b) (x : Nat) : Acc (Edge g) x := by
-  induction f.acc x with
-  | intro y _ ih => exact ⟨y, fun z hz => ih z (sub hz)⟩
-
-private theorem Forest.not_self {h : Heap α} (f : Forest h) (x : Nat) : ¬ Edge h x x := by
-  induction f.acc x with
-  | intro y _ ih => exact fun hy => ih y hy hy
+private theorem Forest.wf {h : Heap α} (f : Forest h) : WellFounded (Edge h) := ⟨f.acc⟩
 
 private theorem Forest.empty (dummy : α) : Forest (Heap.empty dummy) where
   nodup := by simp [Heap.empty]
@@ -69,7 +63,7 @@ private theorem Forest.insert [LinearOrder α] {h : Heap α} (f : Forest h)
     · subst p
       simp [Edge, Heap.insert, fresh]
     · simp [Edge, Heap.insert, hp]
-  refine ⟨?_, ?_, edge_mono_acc f (fun ez => edgeEq.mp ez)⟩
+  refine ⟨?_, ?_, fun z => Subrelation.accessible (fun ez => edgeEq.mp ez) (f.acc z)⟩
   · intro p hp
     rcases Finset.mem_insert.mp hp with rfl | hp
     · simp [Heap.insert]
@@ -98,7 +92,7 @@ private theorem Forest.cut {h : Heap α} (f : Forest h) {x p : Nat}
       · intro he
         exact ⟨he, fun e => nxy (e ▸ he)⟩
       · exact And.left
-  refine ⟨?_, ?_, edge_mono_acc f (fun ez => (ee.mp ez).1)⟩
+  refine ⟨?_, ?_, fun z => Subrelation.accessible (fun ez => (ee.mp ez).1) (f.acc z)⟩
   · intro q hq
     by_cases eq : q = p
     · subst q
@@ -447,11 +441,6 @@ private theorem cheaper_none [LinearOrder α] {key : Nat → α} {a b : Option N
   cases a <;> cases b <;> simp [cheaper]
   split <;> simp
 
-private theorem Forest.no_cycle {h : Heap α} (f : Forest h) (x : Nat) :
-    ¬ Relation.TransGen (Edge h) x x := by
-  induction (f.acc x).transGen with
-  | intro y _ ih => exact fun hy => ih y hy hy
-
 private theorem Forest.reaches_root {h : Heap α} (f : Forest h) {x : Nat} (hx : x ∈ h.live) :
     ∃ r ∈ h.live, h.parent r = none ∧ Relation.ReflTransGen (Edge h) x r := by
   classical
@@ -477,23 +466,12 @@ private theorem Forest.reaches_root {h : Heap α} (f : Forest h) {x : Nat} (hx :
         · intro eq
           have hy' : y ∈ ancestors y := Finset.mem_filter.mpr ⟨hy, .refl⟩
           have path := (Finset.mem_filter.mp (eq ▸ hy' : y ∈ ancestors p)).2
-          exact f.no_cycle y (show Relation.TransGen (Edge h) y y from
-            (show ∀ {z}, Relation.ReflTransGen (Edge h) p z → Relation.TransGen (Edge h) y z by
-              intro z path
-              induction path with
-              | refl => exact .single ep
-              | tail _ edge ih => exact ih.tail edge) path)
+          exact f.wf.transGen.irrefl.irrefl y (Relation.TransGen.head' ep path)
       obtain ⟨r, hr, par, path⟩ := ih _ (lt.trans_eq card) p ep.1 rfl
       exact ⟨r, hr, par, path.head ep⟩
 
 private def HeapOrder [LE α] (h : Heap α) : Prop :=
   ∀ ⦃y x⦄, Edge h y x → h.key x ≤ h.key y
-
-private theorem path_order [Preorder α] {h : Heap α} (ord : HeapOrder h) {x r : Nat}
-    (path : Relation.ReflTransGen (Edge h) x r) : h.key r ≤ h.key x := by
-  induction path with
-  | refl => rfl
-  | tail _ edge ih => exact (ord edge).trans ih
 
 private theorem cheaper_le [LinearOrder α] {key : Nat → α} {a b : Option Nat} {x : Nat}
     (hx : x ∈ a ∨ x ∈ b) : ∃ z ∈ cheaper key a b, key z ≤ key x := by
@@ -675,7 +653,7 @@ private theorem Valid.decrease [LinearOrder α] {h : Heap α} (v : Valid h) {x :
   have cacheA (hr : x ∈ h.roots) : ∀ y ∈ a.minimum, y ∈ a.roots :=
     cheaper_mem v.cached (by simpa using hr)
   have keysA {y q : Nat} (edge : Edge h y q) (ok : y = x → h.key q ≤ k) : a.key q ≤ a.key y := by
-    have ne : y ≠ q := fun e => v.shape.forest.not_self q (e ▸ edge)
+    have ne : y ≠ q := fun e => v.shape.forest.wf.irrefl.irrefl q (e ▸ edge)
     by_cases ye : y = x
     · subst y
       simpa [a, key', ne.symm] using ok rfl
@@ -822,8 +800,9 @@ private theorem removeRoot_valid [LE α] {h : Heap α} (v : Valid h) {x : Nat} (
       a ∈ h.children x ∨ h.parent a = none := by
     rw [parent]
     by_cases e : a ∈ h.children x <;> simp [e]
-  refine ⟨⟨⟨?_, ?_, edge_mono_acc v.shape.forest (fun e => (edgeEq.mp e).1)⟩, ?_, ?_⟩,
-    ?_, ?_, ?_⟩
+  have acc (z : Nat) : Acc (Edge g) z :=
+    Subrelation.accessible (fun e => (edgeEq.mp e).1) (v.shape.forest.acc z)
+  refine ⟨⟨⟨?_, ?_, acc⟩, ?_, ?_⟩, ?_, ?_, ?_⟩
   · intro a ha
     rw [live] at ha
     rw [children, Function.update_of_ne (Finset.mem_erase.mp ha).1]
@@ -897,53 +876,13 @@ private theorem Forest.parent_unique {h : Heap α} (f : Forest h) {a b c : Nat}
     (ab : Edge h a b) (ac : Edge h a c) : b = c :=
   Option.some.inj ((f.edge.mp ab).2.symm.trans (f.edge.mp ac).2)
 
-private theorem comparable_paths {h : Heap α} (f : Forest h) {a b : Nat}
-    (ab : ReflTransGen (Edge h) a b) : ∀ {c}, ReflTransGen (Edge h) a c →
-    ReflTransGen (Edge h) b c ∨ ReflTransGen (Edge h) c b := by
-  induction ab using ReflTransGen.head_induction_on with
-  | refl => exact fun ac => Or.inl ac
-  | @head a d ad db ih =>
-    intro c ac
-    rcases ac.cases_head with eq | ⟨e, ae, ec⟩
-    · exact Or.inr (eq ▸ db.head ad)
-    · have eq := f.parent_unique ad ae
-      subst e
-      exact ih ec
-
-private theorem path_edge_trans {r : Nat → Nat → Prop} {a b c : Nat}
-    (ab : ReflTransGen r a b) (bc : r b c) : TransGen r a c := by
-  induction ab using ReflTransGen.head_induction_on with
-  | refl => exact .single bc
-  | head hb _ ih => exact ih.head hb
-
 private theorem sibling_path {h : Heap α} (f : Forest h) {a b x : Nat}
     (ax : Edge h a x) (bx : Edge h b x) (ab : ReflTransGen (Edge h) a b) : a = b := by
   rcases ab.cases_head with eq | ⟨y, ay, yb⟩
   · exact eq
   · have eq := f.parent_unique ax ay
     subst y
-    exact (f.no_cycle x (path_edge_trans yb bx)).elim
-
-private theorem tree_sum_mem {cs : List (FibonacciTree Nat)} {y : Nat} :
-    y ∈ (cs.map FibonacciTree.elements).sum ↔ ∃ t ∈ cs, y ∈ t.elements := by
-  induction cs with
-  | nil => simp
-  | cons c cs ih => simp [Multiset.mem_add, ih, or_and_right, exists_or]
-
-private theorem tree_sum_nodup {cs : List (FibonacciTree Nat)}
-    (each : ∀ t ∈ cs, t.elements.Nodup)
-    (sep : cs.Pairwise (fun t u => Disjoint t.elements u.elements)) :
-    (cs.map FibonacciTree.elements).sum.Nodup := by
-  induction cs with
-  | nil => simp
-  | cons c cs ih =>
-    obtain ⟨head, tail⟩ := List.pairwise_cons.mp sep
-    simp only [List.map_cons, List.sum_cons, Multiset.nodup_add]
-    refine ⟨each c (by simp), ih (fun t ht => each t (by simp [ht])) tail, ?_⟩
-    apply Multiset.disjoint_left.mpr
-    intro y hy hy'
-    obtain ⟨t, ht, hm⟩ := tree_sum_mem.mp hy'
-    exact Multiset.disjoint_left.mp (head t ht) hy hm
+    exact (f.wf.transGen.irrefl.irrefl x (TransGen.tail' yb bx)).elim
 
 -- We construct the view by well-founded recursion on child edges. Unique parents and
 -- acyclicity then rule out shared addresses, both between siblings and at the root.
@@ -978,21 +917,26 @@ private theorem Forest.view {h : Heap α} (f : Forest h) {x : Nat} (hx : x ∈ h
       intro y hy hy'
       have pc := props hc
       have pd := props hd
-      rcases comparable_paths f (pc.2.2 y hy).2 (pd.2.2 y hy').2 with hcd | hdc
+      have unique : Relator.RightUnique (Edge h) := @Forest.parent_unique _ _ f
+      rcases ReflTransGen.total_of_right_unique unique (pc.2.2 y hy).2 (pd.2.2 y hy').2 with
+        hcd | hdc
       · exact ne (sibling_path f pc.1 pd.1 hcd)
       · exact ne (sibling_path f pd.1 pc.1 hdc).symm
+    have childElements : (cs.map FibonacciTree.elements).sum =
+        (cs : Multiset (FibonacciTree Nat)).bind FibonacciTree.elements := rfl
     refine ⟨.node cs.length x cs, .node fields below, rfl, ?_, ?_⟩
-    · rw [FibonacciTree.elements, Multiset.nodup_cons]
-      refine ⟨?_, tree_sum_nodup (fun c hc => (props hc).2.1) sep⟩
+    · rw [FibonacciTree.elements, Multiset.nodup_cons, childElements]
+      refine ⟨?_, Multiset.nodup_bind.mpr ⟨fun c hc => (props hc).2.1, ⟨cs, rfl, sep⟩⟩⟩
       intro hx'
-      obtain ⟨c, hc, hr⟩ := tree_sum_mem.mp hx'
-      exact f.no_cycle x (path_edge_trans ((props hc).2.2 x hr).2 (props hc).1)
+      obtain ⟨c, hc, hr⟩ := Multiset.mem_bind.mp hx'
+      have pc := props hc
+      exact f.wf.transGen.irrefl.irrefl x (TransGen.tail' (pc.2.2 x hr).2 pc.1)
     · intro y hy
-      rw [FibonacciTree.elements, Multiset.mem_cons] at hy
+      rw [FibonacciTree.elements, Multiset.mem_cons, childElements] at hy
       rcases hy with eq | hy
       · subst y
         exact ⟨hx, .refl⟩
-      · obtain ⟨c, hc, hy⟩ := tree_sum_mem.mp hy
+      · obtain ⟨c, hc, hy⟩ := Multiset.mem_bind.mp hy
         obtain ⟨live, path⟩ := (props hc).2.2 y hy
         exact ⟨live, path.tail (props hc).1⟩
 
@@ -1257,10 +1201,6 @@ private theorem prefix_length (bins : List (Option Nat)) (d : Nat) :
   simp only [List.length_append, List.length_take, List.length_replicate]
   omega
 
-private theorem filter_empty_slots (k : Nat) :
-    (List.replicate k (none : Option Nat)).filterMap id = [] := by
-  simp
-
 private theorem scan_spec [LinearOrder α] {h : Heap α} {bins : List (Option Nat)} {todo : List Nat}
     {R : Nat} (s : WorkForest h) (f : Frontier h (todo ++ bins.filterMap id))
     (fits : Fits h 0 bins) (width : bins.length ≤ R + 1) (bound : 2 * h.live.card.log2 + 1 ≤ R) :
@@ -1281,7 +1221,8 @@ private theorem scan_spec [LinearOrder α] {h : Heap α} {bins : List (Option Na
     have dr : d ≤ R := rankBound s.shape ((f.2 x).mp (by simp)).1 bound
     have splitWidth : d + suf.length ≤ R + 1 := by simp only [suf, List.length_drop]; omega
     have parts : pre.filterMap id ++ suf.filterMap id = bins.filterMap id := by
-      simp only [pre, suf, List.filterMap_append, filter_empty_slots, List.append_nil]
+      simp only [pre, suf, List.filterMap_append,
+        List.filterMap_replicate_of_none (f := id) (a := (none : Option Nat)) rfl, List.append_nil]
       rw [← List.filterMap_append, List.take_append_drop]
     have shuffled : Frontier h (x :: suf.filterMap id ++ (xs ++ pre.filterMap id)) := by
       apply f.perm
@@ -1417,7 +1358,9 @@ private theorem extract_some [LinearOrder α] {h : Heap α} (v : Valid h) {x : N
         exact (empty e).1
       · intro r hr y hy
         obtain ⟨a, ha, p, path⟩ := sg.shape.forest.reaches_root hy
-        exact (least r hr a (Or.inl ((fg.2 a).mpr ⟨ha, p⟩))).trans (path_order sg.order path)
+        have keyPath := ReflTransGen.lift (p := (· ≥ ·)) g.key (fun _ _ e => sg.order e) y a path
+        rw [reflTransGen_eq_self] at keyPath
+        exact (least r hr a (Or.inl ((fg.2 a).mpr ⟨ha, p⟩))).trans keyPath
     have mk : out.marked.card ≤ h.marked.card :=
       Finset.card_le_card fun y hy => ((sm y).mp (marks hy)).1
     have rank := v.shape.rank_le_log xl
@@ -1508,10 +1451,6 @@ private theorem meld_credit [LinearOrder α] {h g : Heap α} (v : Valid h) (vg :
   exact Finset.disjoint_left.mpr fun _ a b =>
     Finset.disjoint_left.mp sep (v.shape.marks a).1 (vg.shape.marks b).1
 
-private theorem log2_mono {a b : Nat} (le : a ≤ b) : a.log2 ≤ b.log2 := by
-  rw [Nat.log2_eq_log_two, Nat.log2_eq_log_two]
-  exact Nat.log_mono_right le
-
 -- `q` counts just successful removals. A separate conservation law, rather than an
 -- upper bound of `m` logarithmic charges, keeps the total logarithmic term at `n log₂ n`.
 private theorem history_budget [LinearOrder α] {e : Bool} {h : Heap α} {m n w : Nat}
@@ -1527,8 +1466,10 @@ private theorem history_budget [LinearOrder α] {e : Bool} {h : Heap α} {m n w 
     refine ⟨v', q + a, by omega, ?_⟩
     have hm : h.live.card ≤ n' := by dsimp [n']; omega
     have hn : n ≤ n' := by dsimp [n']; omega
-    have qBound := Nat.mul_le_mul_left q (log2_mono hn)
-    have aBound := Nat.mul_le_mul_left a (log2_mono hm)
+    have qBound := Nat.mul_le_mul_left q (show n.log2 ≤ n'.log2 by
+      simpa only [Nat.log2_eq_log_two] using Nat.log_mono_right (b := 2) hn)
+    have aBound := Nat.mul_le_mul_left a (show h.live.card.log2 ≤ n'.log2 by
+      simpa only [Nat.log2_eq_log_two] using Nat.log_mono_right (b := 2) hm)
     have q' : (q + a) * n'.log2 = q * n'.log2 + a * n'.log2 := Nat.add_mul ..
     change w + c + 4 * h'.potential ≤ 20 * (m + 1 + (q + a) * n'.log2)
     change c + 4 * h'.potential ≤ 4 * h.potential + 20 * (1 + a * h.live.card.log2) at b
@@ -1541,8 +1482,10 @@ private theorem history_budget [LinearOrder α] {e : Bool} {h : Heap α} {m n w 
       rw [Finset.card_union_of_disjoint sep]
       omega
     · rw [meld_credit v vg sep, Nat.add_mul]
-      have hq := Nat.mul_le_mul_left q (log2_mono (show n ≤ n + n' by omega))
-      have hg := Nat.mul_le_mul_left q' (log2_mono (show n' ≤ n + n' by omega))
+      have hq := Nat.mul_le_mul_left q (show n.log2 ≤ (n + n').log2 by
+        simpa only [Nat.log2_eq_log_two] using Nat.log_mono_right (b := 2) (Nat.le_add_right n n'))
+      have hg := Nat.mul_le_mul_left q' (show n'.log2 ≤ (n + n').log2 by
+        simpa only [Nat.log2_eq_log_two] using Nat.log_mono_right (b := 2) (Nat.le_add_left n' n))
       omega
 
 /-- **Rank bound and amortized costs of marked Fibonacci heaps.** Starting from empty, for every
