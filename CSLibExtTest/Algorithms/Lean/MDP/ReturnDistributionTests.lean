@@ -30,9 +30,17 @@ private theorem secondMoment : laws.HasFiniteMoment 2 :=
 private theorem firstMoment : laws.HasFiniteMoment 1 := secondMoment.mono le_rfl (by norm_num)
 
 -- The mean uses both indices and is the signed return, not its absolute value.
-example : laws.mean firstMoment false false = -1 ∧ laws.mean firstMoment false true = 1 ∧
-    laws.mean firstMoment true false = 2 := by
+example : laws.mean false false = -1 ∧ laws.mean false true = 1 ∧ laws.mean true false = 2 := by
   simp [laws, returns]
+
+-- Rewriting a family equality under `mean` needs no integrability witness.
+example (η ν : ReturnDistribution Bool Bool) (h : η = ν) (s a : Bool) :
+    η.mean s a = ν.mean s a := by
+  rw [h]
+
+example (η : ReturnDistribution Bool Bool) (s a : Bool)
+    (h : ¬ Integrable (id : ℝ → ℝ) (η s a : Measure ℝ)) : η.mean s a = 0 :=
+  integral_undef h
 
 -- The jump includes the atom at the threshold; the other component is still below its jump.
 example : laws.cdf true true 2 = 0 ∧ laws.cdf true true 3 = 1 ∧ laws.cdf true false 2 = 1 := by
