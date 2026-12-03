@@ -12,10 +12,10 @@ import MathlibExt.RingTheory.FormalGroup.LazardRing
 open LazardRing
 
 private noncomputable def toAdd : LazardRing.Ring →+* ℤ :=
-  classify (FormalGroup.𝔾ₐ (R := ℤ)) inferInstance
+  classify (FormalGroup.𝔾ₐ (R := ℤ))
 
 private noncomputable def toMul : LazardRing.Ring →+* ℤ :=
-  classify (FormalGroup.𝔾ₘ (R := ℤ)) inferInstance
+  classify (FormalGroup.𝔾ₘ (R := ℤ))
 
 private theorem add_XY : toAdd (generator (0, 0)) = 0 := by
   rw [toAdd, classify_generator]
@@ -38,9 +38,9 @@ example : generator (0, 0) ≠ 0 := by
   rw [h, map_zero] at he
   exact zero_ne_one he
 
-example {R : Type*} [CommRing R] (F : FormalGroup R) (hF : FormalGroup.IsComm F) :
+example {R : Type*} [CommRing R] (F : FormalGroup R) [F.IsComm] :
     ∃! f : LazardRing.Ring →+* R, universal.map f = F := by
-  refine ⟨classify F hF, map_classify F hF, ?_⟩
+  refine ⟨classify F, map_classify F, ?_⟩
   intro f hf
   apply LazardRing.hom_ext
   intro p

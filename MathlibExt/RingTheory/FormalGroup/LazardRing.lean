@@ -5,6 +5,14 @@ All rights reserved.
 This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
+/-
+Portions of this file are adapted from:
+
+`Mathlib/RingTheory/FormalGroup/Basic.lean` (Mathlib), the proof of `FormalGroup.map`.
+Copyright (c) 2026 Wenrong Zou. All rights reserved.
+Licensed under the Apache License, Version 2.0 (https://www.apache.org/licenses/LICENSE-2.0).
+Authors: Wenrong Zou
+-/
 module
 
 public import Mathlib.Algebra.MvPolynomial.Basic
@@ -16,9 +24,10 @@ public import Mathlib.RingTheory.Ideal.Quotient.Operations
 
 The mixed coefficients of a normalized binary series generate a polynomial ring over `ℤ`.
 Quotienting by the coefficients of the commutativity and associativity equations produces
-a universal formal group law: its homomorphisms to `R` correspond to laws in a fixed coordinate
-over `R`, not to their isomorphism classes. This construction does not choose polynomial
-generators for the quotient.
+a ring carrying the universal law. For every commutative ring `R`, ring homomorphisms from
+this quotient to `R` correspond bijectively to one-dimensional **commutative** formal group
+laws over `R` in a fixed coordinate, not to isomorphism classes. This construction does not
+choose polynomial generators for the quotient.
 
 Reference: M. Lazard, *Sur les groupes de Lie formels à un paramètre* (1955), pp. 251–274.
 -/
@@ -27,14 +36,15 @@ Reference: M. Lazard, *Sur les groupes de Lie formels à un paramètre* (1955), 
 
 namespace LazardRing
 
-/-- The variable with index `(i,j)` is the coefficient of `X^(i+1) Y^(j+1)`. -/
+/-- The polynomial ring $\mathbb{Z}[a_{ij} \mid i,j\ge 0]$, where $a_{ij}$ is the
+coefficient of $X^{i+1}Y^{j+1}$ in the generic normalized series. -/
 abbrev CoeffRing := MvPolynomial (ℕ × ℕ) ℤ
 
-/-- Weight of a mixed coefficient, in the positive-weight convention. -/
+/-- The variable $a_{ij}$ has weight $i+j+1$, one less than the total degree of its monomial. -/
 def weight (p : ℕ × ℕ) : ℕ := p.1 + p.2 + 1
 
-/-- The normalized series with prescribed mixed coefficients. Its restrictions
-along the two coordinate axes are precisely the corresponding variables. -/
+/-- The binary series $X+Y+\sum_{i,j\ge 0} a(i,j)X^{i+1}Y^{j+1}$ over `R`.
+Its restrictions to the coordinate axes are $X$ and $Y$, respectively. -/
 def series {R : Type*} [CommRing R] (a : ℕ × ℕ → R) : MvPowerSeries (Fin 2) R :=
   fun d => match d 0, d 1 with
     | 0, j => if j = 1 then 1 else 0
@@ -48,7 +58,8 @@ def series {R : Type*} [CommRing R] (a : ℕ × ℕ → R) : MvPowerSeries (Fin 
   change (series a) _ = _
   simp [series]
 
-/-- Before imposing identities, the mixed coefficients are independent indeterminates. -/
+/-- The generic series $F(X,Y)=X+Y+\sum_{i,j\ge 0} a_{ij}X^{i+1}Y^{j+1}$,
+whose mixed coefficients are the independent variables of `CoeffRing`. -/
 noncomputable def generic : MvPowerSeries (Fin 2) CoeffRing := series MvPolynomial.X
 
 noncomputable section
@@ -60,15 +71,22 @@ local notation "var₃" => (MvPowerSeries.X (σ := Fin 3))
 def swapSeries {R : Type*} [CommRing R] (s : MvPowerSeries (Fin 2) R) :
     MvPowerSeries (Fin 2) R := s.subst ![var₂ 1, var₂ 0]
 
-/-- Left-associated composition of a binary series. -/
+/-- The total substitution `MvPowerSeries.subst` for $s(s(X,Y),Z)$. It agrees with formal
+composition when the outer substitution is admissible (`HasSubst`), in particular if
+`s.constantCoeff = 0`. A polynomial outer series can always be evaluated; outside these
+cases `subst` uses a dummy value. -/
 def assocLeft {R : Type*} [CommRing R] (s : MvPowerSeries (Fin 2) R) :
     MvPowerSeries (Fin 3) R := s.subst ![s.subst ![var₃ 0, var₃ 1], var₃ 2]
 
-/-- Right-associated composition of a binary series. -/
+/-- The total substitution `MvPowerSeries.subst` for $s(X,s(Y,Z))$. It agrees with formal
+composition when the outer substitution is admissible (`HasSubst`), in particular if
+`s.constantCoeff = 0`. A polynomial outer series can always be evaluated; outside these
+cases `subst` uses a dummy value. -/
 def assocRight {R : Type*} [CommRing R] (s : MvPowerSeries (Fin 2) R) :
     MvPowerSeries (Fin 3) R := s.subst ![var₃ 0, s.subst ![var₃ 1, var₃ 2]]
 
-/-- A coefficient of the commutativity or associativity identity, respectively. -/
+/-- For a binary multi-index, the indicated coefficient of $F(X,Y)-F(Y,X)$; for a ternary
+multi-index, that of $F(F(X,Y),Z)-F(X,F(Y,Z))$, where $F$ is the generic series. -/
 def relation : (Fin 2 →₀ ℕ) ⊕ (Fin 3 →₀ ℕ) → CoeffRing
   | .inl d => generic.coeff d - (swapSeries generic).coeff d
   | .inr d => (assocLeft generic).coeff d - (assocRight generic).coeff d
@@ -76,7 +94,8 @@ def relation : (Fin 2 →₀ ℕ) ⊕ (Fin 3 →₀ ℕ) → CoeffRing
 /-- The ideal imposing all commutativity and associativity coefficients. -/
 def relationIdeal : Ideal CoeffRing := Ideal.span (Set.range relation)
 
-/-- The integral Lazard relation ring in normalized coordinates. -/
+/-- The integral Lazard ring `CoeffRing ⧸ relationIdeal`: the quotient of the mixed-coefficient
+polynomial ring by all coefficients of the commutativity and associativity relations. -/
 abbrev Ring := CoeffRing ⧸ relationIdeal
 
 /-- Each defining coefficient relation vanishes in the quotient. -/
@@ -124,11 +143,13 @@ private theorem coeff_zeroX_axis {R : Type*} [CommRing R] (F : FormalGroup R) (n
     · simp [h₀]
   · exact HasSubst.zero_X
 
-/-- Mixed coefficients, with `(0,0)` denoting the coefficient of `XY`. -/
+/-- The coefficient of $X^{i+1}Y^{j+1}$ in the underlying series of `F` at index `(i,j)`.
+In particular `(0,0)` picks out the coefficient of $XY$. -/
 def mixedCoeff {R : Type*} [CommRing R] (F : FormalGroup R) (p : ℕ × ℕ) : R :=
   F.toPowerSeries.coeff (single 0 (p.1 + 1) + single 1 (p.2 + 1))
 
-/-- Evaluation of the integral coefficient polynomials at a law. -/
+/-- Evaluate an integral coefficient polynomial by sending $a_{ij}$ to `mixedCoeff F (i,j)`
+and each integer to its image in `R`. This evaluation does not require `F` to be commutative. -/
 def evalCoeffs {R : Type*} [CommRing R] (F : FormalGroup R) : CoeffRing →+* R :=
   MvPolynomial.eval₂Hom (Int.castRingHom R) (mixedCoeff F)
 
@@ -200,7 +221,9 @@ private theorem generic_const : generic.constantCoeff = 0 := by
   change (series (R := CoeffRing) MvPolynomial.X) 0 = 0
   simp [series]
 
-/-- The generic series over the relation ring is a formal group law. -/
+/-- The universal law has series $X+Y+\sum_{i,j\ge 0}\bar a_{ij}X^{i+1}Y^{j+1}$,
+where $\bar a_{ij}$ denotes the class of the variable $a_{ij}$ in `CoeffRing ⧸ relationIdeal`.
+The relations impose associativity and commutativity. -/
 def universal : FormalGroup Ring where
   toPowerSeries := universalSeries
   zero_constantCoeff := by
@@ -256,8 +279,9 @@ private theorem eval_relation {R : Type*} [CommRing R] (F : FormalGroup R)
         exact congrArg (fun s : MvPowerSeries (Fin 3) R => s.coeff d) F.assoc
       _ = _ := by rw [assocRight_map _ _ generic_const, coeff_map]
 
-/-- The classifying homomorphism of a commutative formal group law. -/
-def classify {R : Type*} [CommRing R] (F : FormalGroup R) (hF : FormalGroup.IsComm F) :
+/-- For a commutative law `F` over `R`, the homomorphism from the Lazard ring to `R` sending
+the residue class of $a_{ij}$ to `mixedCoeff F (i,j)`. -/
+def classify {R : Type*} [CommRing R] (F : FormalGroup R) [hF : F.IsComm] :
     Ring →+* R := Ideal.Quotient.lift relationIdeal (evalCoeffs F) (by
   have h : relationIdeal ≤ RingHom.ker (evalCoeffs F) := Ideal.span_le.mpr (by
     rintro _ ⟨e, rfl⟩
@@ -268,7 +292,7 @@ def classify {R : Type*} [CommRing R] (F : FormalGroup R) (hF : FormalGroup.IsCo
 def generator (p : ℕ × ℕ) : Ring := Ideal.Quotient.mk relationIdeal (MvPolynomial.X p)
 
 @[simp] theorem classify_generator {R : Type*} [CommRing R] (F : FormalGroup R)
-    (hF : FormalGroup.IsComm F) (p : ℕ × ℕ) : classify F hF (generator p) = mixedCoeff F p :=
+    [F.IsComm] (p : ℕ × ℕ) : classify F (generator p) = mixedCoeff F p :=
   evalCoeffs_X F p
 
 @[simp] theorem mixedCoeff_map_universal {R : Type*} [CommRing R] (f : Ring →+* R)
@@ -286,16 +310,10 @@ theorem hom_ext {R : Type*} [CommRing R] {f g : Ring →+* R}
   obtain ⟨p, rfl⟩ := Ideal.Quotient.mk_surjective x
   exact DFunLike.congr_fun he p
 
-private theorem fg_ext {R : Type*} [CommRing R] {F G : FormalGroup R}
-    (h : F.toPowerSeries = G.toPowerSeries) : F = G := by
-  cases F
-  cases G
-  congr
-
 /-- Base change along the classifying homomorphism recovers the given law. -/
 @[simp] theorem map_classify {R : Type*} [CommRing R] (F : FormalGroup R)
-    (hF : FormalGroup.IsComm F) : universal.map (classify F hF) = F := by
-  apply fg_ext
+    [F.IsComm] : universal.map (classify F) = F := by
+  apply FormalGroup.ext
   ext1 d
   change (generic.map (evalCoeffs F)).coeff d = F.toPowerSeries.coeff d
   rw [map_generic_eq]
@@ -315,12 +333,17 @@ coordinate, not isomorphism classes of laws. The forward map is coefficientwise 
 def lawEquiv (R : Type*) [CommRing R] :
     (Ring →+* R) ≃ {F : FormalGroup R // FormalGroup.IsComm F} where
   toFun f := ⟨universal.map f, comm_map_universal f⟩
-  invFun G := classify G.1 G.2
+  invFun G := by
+    letI := G.2
+    exact classify G.1
   left_inv f := by
+    let := comm_map_universal f
     apply hom_ext
     intro p
-    exact (classify_generator _ (comm_map_universal f) p).trans (mixedCoeff_map_universal f p)
-  right_inv G := Subtype.ext (map_classify G.1 G.2)
+    exact (classify_generator (universal.map f) p).trans (mixedCoeff_map_universal f p)
+  right_inv G := by
+    let := G.2
+    exact Subtype.ext (map_classify G.1)
 
 end
 
