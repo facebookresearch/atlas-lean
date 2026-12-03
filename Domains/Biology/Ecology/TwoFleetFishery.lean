@@ -27,10 +27,11 @@ Section 2).
 
 For `r, K, q, P, C > 0` this file proves their analysis: `K₀` is globally asymptotically stable
 for `N(0) > 0`; each fleet's best response to the other's effort is unique, given by Cardano's
-formula below a threshold effort and `0` above it; the Nash equilibria are the intersections of
-the two best-response curves; and in their numerical example `(1, 1)` is the only Nash
-equilibrium, its total harvest is also obtained with a quarter of its total effort, and both
-fleets do better at that lower effort.
+formula below a threshold effort and `0` at or above it; and the Nash equilibria are the
+intersections of the two best-response curves. In their numerical example, where they find the
+equilibrium `(1, 1)` numerically, it derives that `(1, 1)` is the only Nash equilibrium, that its
+total harvest is also obtained with a quarter of its total effort (the exact efforts recomputed
+from their (2.3)), and that both fleets do better at that lower effort.
 
 ## Main definitions
 
@@ -90,9 +91,12 @@ noncomputable def fisheryGame (r K q P C : ℝ) : StrategicGame (Fin 2) (fun _ =
     C * E j
   strategy_nonempty _ := ⟨0⟩
 
--- The best response to the other fleet's effort `e`: with `A = r² P / (q C)`,
--- `β = r / (q K) + e` and `s = √(β² + A / 27)`, Cardano's expression
--- `(A (β + s))^{1/3} - (A (s - β))^{1/3} - β` when `e < r (√(P / (q C)) - 1 / (q K))`, else `0`.
+/-- **Best-response effort in the two-fleet fishery game.** For the other fleet's effort `e`, with
+`A = r² P / (q C)`, `β = r / (q K) + e` and `s = √(β² + A / 27)`, it is Cardano's expression
+`(A (β + s))^{1/3} - (A (s - β))^{1/3} - β` when `e < r (√(P / (q C)) - 1 / (q K))`, and `0`
+otherwise (`x / 0 = 0`; `^{1/3}` is `Real.rpow`).
+
+Source: Sorouri, Eshaghi Gordji and Memarbashi (2019), Section 2. -/
 noncomputable def bestResponse (r K q P C e : ℝ) : ℝ :=
   let A := r ^ 2 * P / (q * C)
   let β := r / (q * K) + e
@@ -232,10 +236,6 @@ private theorem eq_of_root {A β x y : ℝ} (hA : 0 < A) (hx : (x + β) ^ 3 = A 
   have := (mul_eq_zero.1 hfac).resolve_right hpos.ne'
   linarith
 
-private theorem rpow_third_pow_three {x : ℝ} (hx : 0 ≤ x) : (x ^ (1 / 3 : ℝ)) ^ 3 = x := by
-  rw [← Real.rpow_natCast, ← Real.rpow_mul hx]
-  norm_num
-
 -- Cardano's formula: `y = (A (β + s))^{1/3} - (A (s - β))^{1/3}` solves `y³ = A (2 β - y)`.
 private theorem cardano_root {A β : ℝ} (hA : 0 < A) (hβ : 0 < β) :
     ((A * (β + √(β ^ 2 + A / 27))) ^ (1 / 3 : ℝ) -
@@ -246,8 +246,10 @@ private theorem cardano_root {A β : ℝ} (hA : 0 < A) (hβ : 0 < β) :
   have hss : √(β ^ 2 + A / 27) ^ 2 = β ^ 2 + A / 27 := Real.sq_sqrt (by positivity)
   have h1 : 0 ≤ A * (β + √(β ^ 2 + A / 27)) := by positivity
   have h2 : 0 ≤ A * (√(β ^ 2 + A / 27) - β) := mul_nonneg hA.le (by linarith)
-  have hu3 := rpow_third_pow_three h1
-  have hw3 := rpow_third_pow_three h2
+  have hu3 : ((A * (β + √(β ^ 2 + A / 27))) ^ (1 / 3 : ℝ)) ^ 3 = A * (β + √(β ^ 2 + A / 27)) := by
+    simpa [one_div] using Real.rpow_inv_natCast_pow h1 (n := 3) (by norm_num)
+  have hw3 : ((A * (√(β ^ 2 + A / 27) - β)) ^ (1 / 3 : ℝ)) ^ 3 = A * (√(β ^ 2 + A / 27) - β) := by
+    simpa [one_div] using Real.rpow_inv_natCast_pow h2 (n := 3) (by norm_num)
   have huw : (A * (β + √(β ^ 2 + A / 27))) ^ (1 / 3 : ℝ) *
       (A * (√(β ^ 2 + A / 27) - β)) ^ (1 / 3 : ℝ) = A / 3 := by
     have h : ((A * (β + √(β ^ 2 + A / 27))) ^ (1 / 3 : ℝ) *
@@ -422,7 +424,7 @@ private theorem example_threshold :
   norm_num
 
 -- Below the threshold `√27 - 1`, the example's best response is positive and solves
--- `(x + 1 + e)³ = 27 (1 + e - x)`; above it, it is `0`.
+-- `(x + 1 + e)³ = 27 (1 + e - x)`; at or above it, it is `0`.
 private theorem example_spec {e : ℝ} (he : 0 ≤ e) (hlt : e < √27 - 1) :
     0 < bestResponse 1 √27 (1 / √27) 1 (1 / √27) e ∧
       (bestResponse 1 √27 (1 / √27) 1 (1 / √27) e + (1 + e)) ^ 3 =
@@ -537,7 +539,10 @@ end Example
    exceeds its payoff at `(1, 1)`.
 
 Source: E. Sorouri, M. Eshaghi Gordji, R. Memarbashi, arXiv:1905.05823 (2019), Section 2,
-published in Int. J. Nonlinear Anal. Appl. 11 (2020) 73–80. -/
+published in Int. J. Nonlinear Anal. Appl. 11 (2020) 73–80, give the model and items 1–3, and in
+the example find `(1, 1)` numerically, with the equal-harvest efforts `≈ 0.49` and `≈ 2.03`. The
+uniqueness of `(1, 1)`, the exact efforts `1 / 2` and `2` (recomputed from their (2.3)), the least
+effort and the comparison at `(1 / 4, 1 / 4)` are derived here. -/
 theorem two_fleet_fishery_nash_equilibrium {r K q P C : ℝ} (hr : 0 < r) (hK : 0 < K)
     (hq : 0 < q) (hP : 0 < P) (hC : 0 < C) :
     (∀ E : ℝ, 0 ≤ E →
