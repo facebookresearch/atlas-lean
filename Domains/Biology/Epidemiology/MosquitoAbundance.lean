@@ -64,13 +64,13 @@ private lemma tendsto_of_tendsto_singleton {μs : ℝ → ProbabilityMeasure ℕ
   · exact h n
 
 /-- **Immigration–death model of mosquito abundance and its fadeout probability.** Let the
-recruitment rate `λ(R, T) > 0` of adult mosquitoes depend on the rainfall `R` and the temperature
-`T`, and their per-capita mortality `μ(T) > 0` on the temperature. Fix `R`, `T` and an initial
-number `m₀` of adults, and write `λ = λ(R, T)` and `μ = μ(T)`. Let `P t`, for real `t`, be
-probability laws on `ℕ`, the laws of the number `M(t)` of adults, whose masses solve the
-Kolmogorov forward equations of the immigration–death chain with transitions `M → M + 1` at rate
-`λ` and `M → M - 1` at rate `μ M`, started at `m₀` (`IsImmigrationDeathForward`): `P 0` is the
-point mass at `m₀` and, for every state `n` and every `t ≥ 0`,
+recruitment rate `λ(R, T) > 0` (`lam R T`) of adult mosquitoes depend on the rainfall `R` and the
+temperature `T`, and their per-capita mortality `μ(T) > 0` (`mu T`) on the temperature. Fix `R`,
+`T` and an initial number `m₀` of adults, and write `λ = λ(R, T)` and `μ = μ(T)`. Let `P t`, for
+real `t`, be probability laws on `ℕ`, the laws of the number `M(t)` of adults, whose masses solve
+the Kolmogorov forward equations of the immigration–death chain with transitions `M → M + 1` at
+rate `λ` and `M → M - 1` at rate `μ M`, started at `m₀` (`IsImmigrationDeathForward`): `P 0` is
+the point mass at `m₀` and, for every state `n` and every `t ≥ 0`,
 `d/dt P t {n} = λ P t {n - 1} + μ (n + 1) P t {n + 1} - (λ + μ n) P t {n}`, with no first term at
 `n = 0` and a right derivative at `t = 0`. Then:
 
@@ -79,11 +79,11 @@ point mass at `m₀` and, for every state `n` and every `t ≥ 0`,
 2. as `t → ∞`, `P t` converges weakly to the Poisson law with mean `λ / μ`, that is `M(t)`
    converges in distribution to it, whatever `m₀`;
 3. the probability of no adult mosquitoes tends to `e^{-λ(R, T)/μ(T)}`: `P t {0} → e^{-λ/μ}`;
-4. for every rainfall `R'`, every temperature `T'` and every factor `κ(T')` that does not depend
-   on rainfall, the Ross–Macdonald-type basic reproduction number `R₀ = κ(T') M`, proportional to
-   the vector abundance `M`, evaluated at the climatic equilibrium mean of `M`, the mean of the
-   Poisson law with mean `λ(R', T') / μ(T')`, is `R₀ = (κ(T') / μ(T')) λ(R', T')`, so it depends
-   on rainfall only through `λ`.
+4. at every rainfall `R'` and temperature `T'`, put the climatic equilibrium mean of `M`, the mean
+   of the Poisson law with mean `λ(R', T') / μ(T')`, into a Ross–Macdonald-type basic
+   reproduction number `R₀ = κ(T') M`, proportional to the vector abundance `M` with a factor
+   `κ(T')` that does not depend on rainfall: then `R₀ = (κ(T') / μ(T')) λ(R', T')`, so `R₀`
+   depends on rainfall only through `λ`.
 
 Source: P. E. Parham and E. Michael, *Modeling the effects of weather and climate change on
 malaria transmission*, Environ. Health Perspect. 118 (2010), 620–626: Results, "Anopheles mosquito

@@ -21,9 +21,9 @@ In the immigration–death chain on `ℕ`, individuals arrive at rate `κ` (`n �
 them dies at rate `γ` (`n → n - 1` at rate `γ n`). The chain enters through the Kolmogorov
 forward equations `d/dt p t n = immigrationDeathFlow κ γ (p t) n` of its one-dimensional laws, with
 the flow `immigrationDeathFlow` of `MathlibExt.Probability.Distributions.NegativeBinomial`. For
-`γ > 0` and the initial state `m₀`, the only solution that is bounded on `[0, ∞) × ℕ` is the
-convolution of the binomial weights with parameters `m₀` and `q = e^{-γ t}` and the Poisson
-weights with mean `ν = (κ / γ)(1 - q)`.
+`γ > 0`, every solution started at `m₀` that is bounded on `[0, ∞) × ℕ` is, at every time
+`t ≥ 0`, the convolution of the binomial weights with parameters `m₀` and `q = e^{-γ t}` and the
+Poisson weights with mean `ν = (κ / γ)(1 - q)`, which solves the equations.
 
 ## Main definitions
 
