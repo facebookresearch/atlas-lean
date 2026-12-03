@@ -56,7 +56,7 @@ theorem singleH0TruncLEIso_hom_comp_projection (K : Plus C) [K.IsGE 0] :
   have h : (s ≫ e.inv) ≫ e.hom = s :=
     (Category.assoc s e.inv e.hom).trans
       ((congrArg (fun q => s ≫ q) e.inv_hom_id).trans (Category.comp_id s))
-  simpa only [singleH0TruncLEIso, Iso.trans_hom, Iso.symm_hom, NatIso.app_inv,
+  simpa only [singleH0TruncLEIso, Iso.trans_hom, Iso.symm_hom, Iso.app_inv,
     s, e, π, asIso_hom, Triangulated.TStructure.truncLE,
     Triangulated.TStructure.truncGELT, Functor.id_obj, Functor.comp_obj, zero_add] using! h
 
