@@ -11,10 +11,13 @@ module
 public import Mathlib.Algebra.Polynomial.AlgebraMap
 public import Mathlib.Topology.Algebra.InfiniteSum.Real
 public import MathlibExt.NumberTheory.GeneralizedFibonacciPolynomial
+public import MathlibExt.NumberTheory.LucasSequence
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.LinearCombination
+import Mathlib.Tactic.NormNum
 import Mathlib.Tactic.Positivity
 import MathlibExt.NumberTheory.GibonacciPolynomialPowerSums
+import MathlibExt.NumberTheory.LucasOddIndexCubicSums
 import MathlibExt.NumberTheory.LucasPolynomialOddPowerSub
 import MathlibExt.NumberTheory.Recurrences.LucasPolynomialSquareFamily
 
@@ -26,12 +29,13 @@ For real `x > 0`, the series centered at Lucas polynomial indices `3, 5, …` wi
 cubes. The shift `1` leaves index `2`; the shift `2` has the extra factor `1 / (x ^ 2 + 4)`
 and leaves indices `1` and `3`. At even centres, starting at indices `2` and `4`
 respectively, shift `1` leaves index `1` and shift `2` leaves indices `2` and `4`,
-again with the factor `1 / (x ^ 2 + 4)` for shift `2`.
+again with the factor `1 / (x ^ 2 + 4)` for shift `2`. Specializing the even-center series
+at `x = 1` gives the two cubic sums over Lucas and Fibonacci numbers.
 
 ## References
 
 * Yinqi Lin and Bo Zhou, *Infinite Sums Involving Powers of Gibonacci Polynomials*,
-  The Fibonacci Quarterly 62 (2024), no. 2, 147–156, Corollaries 4.5 and 4.9 (p. 155),
+  The Fibonacci Quarterly 62 (2024), no. 2, 147–156, Corollaries 4.5, 4.6 and 4.9 (p. 155),
   Theorems 1.6 and 1.8 and Lemmas 2.1–2.5 and 4.2.
 * Thomas Koshy, *Sums Involving Gibonacci Polynomial Squares*, The Fibonacci Quarterly
   61 (2023), no. 2, 98–104, §1.1, Eq. (4), and §1.3, Lemmas 1–4, cited by Lin and Zhou
@@ -39,7 +43,9 @@ again with the factor `1 / (x ^ 2 + 4)` for shift `2`.
 * The term-by-term rewriting and telescoping adapt `tsum_fibPoly_cube_odd_index` from
   `MathlibExt.NumberTheory.GibonacciPolynomialPowerSumsCubeOddIndex`. Positivity uses
   `pos_of_gibonacci_recurrence`, as in `tsum_fibPoly_cube_even_index` from
-  `MathlibExt.NumberTheory.GibonacciPolynomialPowerSumsCubeEvenIndex`.
+  `MathlibExt.NumberTheory.GibonacciPolynomialPowerSumsCubeEvenIndex`. The specialization at one
+  follows `tsum_fib_cube_even_index` there and uses the evaluation lemmas from
+  `MathlibExt.NumberTheory.LucasOddIndexCubicSums`.
 -/
 
 namespace MetaMathlibExt
@@ -239,5 +245,25 @@ public theorem tsum_lucasPoly_cube_even_index {x : ℝ} (hx : 0 < x) :
           ring
         rw [show 2 * (1 : ℕ) = 2 by decide, show 2 * (2 : ℕ) = 4 by decide,
           lucas_eval_two, h₄]
+
+/-- **Cubic series over even-indexed Lucas numbers.** Let $F_n$ and $L_n$ denote the Fibonacci and
+Lucas numbers, given by $F_0 = 0$, $F_1 = 1$, $L_0 = 2$, $L_1 = 1$ and the recurrence
+$z_{n+2} = z_{n+1} + z_n$ for both. Then
+$$\sum_{n=1}^{\infty} \frac{4L_{6n} - 3L_{2n}}{(L_{2n}^2 - 5)^3} = 1$$
+and
+$$\sum_{n=2}^{\infty} \frac{8F_{6n} + 3F_{2n}}{(L_{2n}^2 + 5)^3} = \frac{74}{9261}.$$
+
+Source: Yinqi Lin and Bo Zhou, *Infinite Sums Involving Powers of Gibonacci Polynomials*,
+The Fibonacci Quarterly 62 (2024), Article linzhou02172024,
+Corollary 4.6 (`fq-2024-linzhou02172024-cor-4.6`). -/
+public theorem tsum_lucas_cube_even_index :
+    ∑' n : ℕ, (4 * (lucasNumber (6 * (n + 1)) : ℝ) - 3 * (lucasNumber (2 * (n + 1)) : ℝ)) /
+        ((lucasNumber (2 * (n + 1)) : ℝ) ^ 2 - 5) ^ 3 = 1 ∧
+      ∑' n : ℕ, (8 * (Nat.fib (6 * (n + 2)) : ℝ) + 3 * (Nat.fib (2 * (n + 2)) : ℝ)) /
+          ((lucasNumber (2 * (n + 2)) : ℝ) ^ 2 + 5) ^ 3 = 74 / 9261 := by
+  have h := tsum_lucasPoly_cube_even_index (x := 1) one_pos
+  simp (disch := omega) only [aeval_one_fibPoly, aeval_one_lucasPoly] at h
+  norm_num at h
+  exact h
 
 end MetaMathlibExt

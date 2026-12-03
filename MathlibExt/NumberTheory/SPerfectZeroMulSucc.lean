@@ -14,11 +14,11 @@ import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Ring
 
 /-!
-# Infinitely many weighted perfect numbers with weights zero and a fixed natural number
+# Infinitely many weighted perfect numbers with weights zero and a fixed positive integer
 
 The old proper divisors keep their weights, the original number receives weight `m`, and all
-other proper divisors of the larger number receive weight zero. Starting from the product
-`(m + 1) * (m² + m + 1)`, iterating this lift gives infinitely many positive examples.
+other proper divisors of the larger number receive weight zero. For `m ≥ 1`, starting from
+`(m + 1) * (m² + m + 1)` and iterating this lift gives infinitely many positive examples.
 
 ## References
 
@@ -146,9 +146,6 @@ public theorem setOf_isSPerfect_zero_infinite (m : ℕ) (hm : 1 ≤ m) :
     have hpos : 0 < f j := by dsimp [f, seed]; positivity
     rw [hstep]
     simpa using Nat.mul_lt_mul_of_pos_right (by omega : 1 < m + 1) hpos
-  have hsub : Set.range f ⊆ {n : ℕ | IsSPerfect {0, (m : ℤ)} n} := by
-    rintro _ ⟨j, rfl⟩
-    exact hmem j
-  exact Set.Infinite.mono hsub (Set.infinite_range_of_injective hmono.injective)
+  exact Set.infinite_of_injective_forall_mem hmono.injective hmem
 
 end MetaMathlibExt
