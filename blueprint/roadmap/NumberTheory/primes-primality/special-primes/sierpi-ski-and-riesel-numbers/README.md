@@ -13,6 +13,7 @@
 - [Empty Sierpiński covering data](not-is-sierpinski-covering-data-empty.md)
 - [The empty set is not Riesel covering data](not-is-riesel-covering-data-empty.md)
 - [Theorem 3.2 (no Sierpiński $2$-repdigits from coverings)](not-is-sierpinski-covering-data-two-pow.md)
+- [Repstrings as geometric sums](repstring-eq-mul-geom-sum.md)
 - [Covering-produced Sierpiński numbers give infinitely many Sierpiński repintegers](infinite-sierpinski-repintegers.md)
 - [Covering-produced Riesel numbers give infinitely many Riesel repintegers](infinite-riesel-repintegers.md)
 - [Binary repintegers of 18107 that are Sierpiński numbers](is-sierpinski-number-repstring-18107.md)
