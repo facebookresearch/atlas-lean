@@ -5,7 +5,7 @@ For v:Σ^dV→V, the periodic mapping construction uses Map_*(V,X) at levels kd 
 ## Depends on
 
 - [v_n-periodic homotopy groups](vn-periodic-homotopy-groups.md)
-- [Sequential spectra of based spaces](../../stable-homotopy-theory/sequential-spectra.md)
+- [Sequential spectra of based spaces](../../../stable-homotopy-theory/sequential-spectra.md)
 
 ## Sources
 

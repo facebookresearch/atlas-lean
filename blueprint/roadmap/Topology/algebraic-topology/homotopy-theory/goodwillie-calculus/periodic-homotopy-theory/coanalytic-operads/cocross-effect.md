@@ -4,7 +4,7 @@ For a reduced functor F on Sp_T(n), cr^co_ell(F)(E_1,…,E_ell) is the total cof
 
 ## Depends on
 
-- [Homotopy cartesian and cocartesian cubes](../../goodwillie-calculus/homotopy-cube.md)
+- [Homotopy cartesian and cocartesian cubes](../../homotopy-cube.md)
 - [Dual excisive approximation of finitary spectral functors](dual-excisive-approximation.md)
 
 ## Sources

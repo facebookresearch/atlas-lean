@@ -48,5 +48,4 @@ Sources: [Frédéric Paulin, *Topologie, analyse et calcul différentiel*, E.92,
 - [Completion and arithmetic fracture](completion-and-arithmetic-fracture/README.md)
 - [Goodwillie calculus](goodwillie-calculus/README.md)
 - [Iterated loop spaces](iterated-loop-spaces/README.md)
-- [Periodic homotopy theory](periodic-homotopy-theory/README.md)
 - [Rational homotopy theory](rational-homotopy-theory/README.md)

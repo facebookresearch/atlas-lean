@@ -21,3 +21,5 @@ The statements below develop goodwillie calculus.
 - [The finitary homogeneous-layer formula](finitary-homogeneous-layer-formula.md)
 - [The universal n-excisive approximation](goodwillie-excisive-approximation.md)
 - [n-excisive homotopy functors](n-excisive-functor.md)
+
+- [Periodic homotopy theory](periodic-homotopy-theory/README.md)

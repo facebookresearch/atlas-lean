@@ -8,9 +8,9 @@ Every pointed set is a filtered union of finite pointed subsets, and every point
 
 ## Depends on
 
-- [Ind-completion of a small infinity-category](../../../../../CategoryTheory/accessible-and-presentable-categories/infinity-categories/accessibility-and-ind-categories/ind-completion.md)
-- [Representables generate presheaves under small colimits](../../../../../CategoryTheory/adjunctions-and-kan-extensions/infinity-kan-extensions/presheaves-generated-by-representables.md)
-- [The realization–singular unit is a weak equivalence](../../../../simplicial-homotopy-theory/quasi-category-foundations/classical-space-models/singular-realization-unit-weak-equivalence.md)
+- [Ind-completion of a small infinity-category](../../../../../../CategoryTheory/accessible-and-presentable-categories/infinity-categories/accessibility-and-ind-categories/ind-completion.md)
+- [Representables generate presheaves under small colimits](../../../../../../CategoryTheory/adjunctions-and-kan-extensions/infinity-kan-extensions/presheaves-generated-by-representables.md)
+- [The realization–singular unit is a weak equivalence](../../../../../simplicial-homotopy-theory/quasi-category-foundations/classical-space-models/singular-realization-unit-weak-equivalence.md)
 
 ## Sources
 

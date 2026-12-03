@@ -8,7 +8,7 @@ Represent each slice by categorical fibrations over the base. Pullback gives a t
 
 ## Depends on
 
-- [Truncation and free extension of a stable ∞-operad](../../../../../CategoryTheory/higher-categories/infinity-category-theory/goodwillie-approximations/stable-operad-truncation.md)
+- [Truncation and free extension of a stable ∞-operad](../../../../../../CategoryTheory/higher-categories/infinity-category-theory/goodwillie-approximations/stable-operad-truncation.md)
 
 ## Sources
 

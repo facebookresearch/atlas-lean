@@ -4,8 +4,8 @@ For reduced finitary functors F:Sp_T(n)→Sp_T(n), P^kF→F is the universal map
 
 ## Depends on
 
-- [n-excisive homotopy functors](../../goodwillie-calculus/n-excisive-functor.md)
-- [Kappa-compact object in an infinity-category](../../../../../CategoryTheory/accessible-and-presentable-categories/infinity-categories/accessibility-and-ind-categories/kappa-compact-object.md)
+- [n-excisive homotopy functors](../../n-excisive-functor.md)
+- [Kappa-compact object in an infinity-category](../../../../../../CategoryTheory/accessible-and-presentable-categories/infinity-categories/accessibility-and-ind-categories/kappa-compact-object.md)
 
 ## Sources
 

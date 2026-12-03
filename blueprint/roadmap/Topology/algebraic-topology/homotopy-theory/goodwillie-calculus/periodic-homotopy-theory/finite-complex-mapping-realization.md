@@ -8,12 +8,12 @@ Induct on the cells of W. It holds for S^0 and finite wedges because realization
 
 ## Depends on
 
-- [CW complexes](../cw-complex.md)
-- [Connectedness of a space in degree n](../higher-homotopy-groups/n-connected-space.md)
+- [CW complexes](../../cw-complex.md)
+- [Connectedness of a space in degree n](../../higher-homotopy-groups/n-connected-space.md)
 
 ## Proof depends on
 
-- [Homotopy realization over connected base levels](../../../simplicial-homotopy-theory/quasi-category-foundations/classical-space-models/topological-realization/connected-base-homotopy-realization-pullback.md)
+- [Homotopy realization over connected base levels](../../../../simplicial-homotopy-theory/quasi-category-foundations/classical-space-models/topological-realization/connected-base-homotopy-realization-pullback.md)
 
 ## Sources
 

@@ -4,8 +4,8 @@ The trivial nonunital commutative algebra on a T(n)-local spectrum E has identit
 
 ## Depends on
 
-- [Augmented and nonunital commutative algebras](../../../stable-homotopy-theory/spectral-structures-and-cohomology/spectral-algebra/structured-ring-spectra/augmented-nonunital-commutative-algebras.md)
-- [Algebra for an infinity-operad](../../../../../CategoryTheory/monoidal-categories/infinity-operads/operadic-algebra.md)
+- [Augmented and nonunital commutative algebras](../../../../stable-homotopy-theory/spectral-structures-and-cohomology/spectral-algebra/structured-ring-spectra/augmented-nonunital-commutative-algebras.md)
+- [Algebra for an infinity-operad](../../../../../../CategoryTheory/monoidal-categories/infinity-operads/operadic-algebra.md)
 
 ## Sources
 

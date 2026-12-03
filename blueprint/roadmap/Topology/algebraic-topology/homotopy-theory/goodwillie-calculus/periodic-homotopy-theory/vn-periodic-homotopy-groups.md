@@ -4,9 +4,9 @@ Fix a prime p, height n≥1, a finite pointed p-local type-n complex V and an un
 
 ## Depends on
 
-- [Chromatic type](../../chromatic-homotopy-theory/chromatic-type.md)
-- [Periodic self-map at a chromatic height](../../chromatic-homotopy-theory/vn-self-map.md)
-- [Homotopies fixing the basepoint](../based-spaces-and-maps/homotopy-products-and-retracts/based-homotopy.md)
+- [Chromatic type](../../../chromatic-homotopy-theory/chromatic-type.md)
+- [Periodic self-map at a chromatic height](../../../chromatic-homotopy-theory/vn-self-map.md)
+- [Homotopies fixing the basepoint](../../based-spaces-and-maps/homotopy-products-and-retracts/based-homotopy.md)
 
 ## Sources
 
