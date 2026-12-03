@@ -36,6 +36,7 @@ open WeierstrassCurve
 #check @WeierstrassCurve.Isogeny.zsmul_ne_zero
 #check @WeierstrassCurve.Isogeny.pullback_zsmul
 #check @WeierstrassCurve.Isogeny.degree_zsmul_le
+#check @WeierstrassCurve.Isogeny.degree_zsmul
 
 /-- The zero isogeny has degree `0`. -/
 example {F : Type*} [Field F] (W₁ W₂ : WeierstrassCurve F) [W₁.IsElliptic] [W₂.IsElliptic] :
@@ -56,6 +57,17 @@ example {F : Type*} [Field F] [IsAlgClosed F] [DecidableEq F] [CharZero F]
     (W : WeierstrassCurve F) [W.IsElliptic] :
     (Isogeny.zsmul W 2 (by norm_num)).degree ≤ 4 :=
   Isogeny.degree_zsmul_le W 2 _
+
+/-- Over an algebraically closed field of characteristic zero, `[2]` has degree `4`. -/
+example {F : Type*} [Field F] [IsAlgClosed F] [DecidableEq F] [CharZero F]
+    (W : WeierstrassCurve F) [W.IsElliptic] :
+    (Isogeny.zsmul W 2 (by norm_num)).degree = 4 :=
+  Isogeny.degree_zsmul W 2 _
+
+/-- `[-3]` has degree `9` whenever `3 ≠ 0`. -/
+example {F : Type*} [Field F] [IsAlgClosed F] [DecidableEq F] (W : WeierstrassCurve F)
+    [W.IsElliptic] (h : ((-3 : ℤ) : F) ≠ 0) : (Isogeny.zsmul W (-3) h).degree = 9 :=
+  Isogeny.degree_zsmul W (-3) h
 
 /-- A function with a pole at the origin, here the coordinate `x`, is transcendental. -/
 example {F : Type*} [Field F] (W : WeierstrassCurve F) [W.IsElliptic] :

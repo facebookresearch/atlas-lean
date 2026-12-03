@@ -50,8 +50,8 @@ noncomputable def characterField {G : Type} [Group G] (V : FDRep ℂ G) : Interm
 
 /-- Navarro's question (Oberwolfach Report 9/2020, p. 526), answered: a subfield `F ⊆ ℂ` is the
 field of values `ℚ(χ)` of an odd-degree irreducible complex character `χ` of some finite group if
-and only if `F/ℚ` is abelian (`F ⊆ ℚ(ζ_f)` for some `f ≥ 1`) and `ℚ(ζ_{2^a}) ⊆ F`, where `2^a` is
-the `2`-part of the conductor of `F`. -/
+and only if `F ⊆ ℚ(ζ_f)` for some `f ≥ 1` and `ℚ(ζ_{2^a}) ⊆ F`, where `2^a` is the `2`-part of
+the conductor of `F`, the least `f ≥ 1` with `F ⊆ ℚ(ζ_f)`. -/
 def oddDegreeCharacterFields : Prop :=
   ∀ F : IntermediateField ℚ ℂ,
     (∃ (G : Type) (_ : Group G) (_ : Finite G) (V : FDRep ℂ G), CategoryTheory.Simple V ∧

@@ -368,14 +368,13 @@ theorem tendstoInMeasure_inv_sqrt_smul_sum_sub_of_hasFDerivAt {U : ℕ → E →
     exact this.not_ge hω
   · exact ((measure_union_le _ _).trans (add_le_add (hK₀ n) hn')).trans_eq (ENNReal.add_halves ρ)
 
-/-- **Central limit theorem for the estimated-weight score** (asymptotic centering). Under the
-hypotheses of `tendstoInMeasure_inv_sqrt_smul_sum_sub_of_hasFDerivAt` on
-the nuisance, and the cluster CLT hypotheses of
+/-- **Central limit theorem for the estimated-weight score** (asymptotic centering). Let `E` be a
+finite-dimensional real inner product space and `F` a real normed space. Under the hypotheses of
+`tendstoInMeasure_inv_sqrt_smul_sum_sub_of_hasFDerivAt` on the nuisance, and the cluster CLT
+hypotheses of
 `tendstoInDistribution_inv_sqrt_smul_sum_of_lindeberg` for the scores `U k β₀ θ₀` at the
-limiting nuisance value `θ₀`, the estimated-weight score `(√n)⁻¹ • ∑_{i<n} U i β₀ (θhat n)`
-converges in distribution to the same centered limit `Y` as with the nuisance known. In finite
-samples the estimated-weight score need not have mean zero (see the tests); only its limit in
-distribution is centered, and nothing is claimed about the limit of its expectation. -/
+limiting nuisance value `θ₀`, the estimated-weight score `(√n)⁻¹ • ∑_{i<n} U i β₀ (θhat n)`,
+assumed almost everywhere measurable, converges in distribution to `Y`. -/
 theorem tendstoInDistribution_inv_sqrt_smul_sum_estimatedWeights {U : ℕ → E → F → Ω → E}
     {DθU : ℕ → F → Ω → F →L[ℝ] E} {β₀ : E} {θ₀ : F} {δ : ℝ} (hδ : 0 < δ)
     (hdiff : ∀ i ω, ∀ θ ∈ Metric.ball θ₀ δ, HasFDerivAt (fun a ↦ U i β₀ a ω) (DθU i θ ω) θ)
@@ -403,7 +402,8 @@ theorem tendstoInDistribution_inv_sqrt_smul_sum_estimatedWeights {U : ℕ → E 
 /-! ### Asymptotic normality and the sandwich with estimated weights -/
 
 /-- **GEE asymptotic normality with estimated working-correlation weights** (Liang and Zeger
-1986, Theorem 2). Let `U i β θ` be the cluster scores, `θhat n` a random nuisance estimate
+1986, Theorem 2). Let `E` be a finite-dimensional real inner product space and `F` a real normed
+space. Let `U i β θ` be the cluster scores, `θhat n` a random nuisance estimate
 (working correlation and scale, possibly depending on all responses and on a preliminary
 estimate of `β`), and `βhat n` a root of the estimated-weight equation
 `∑_{i<n} U i (βhat n) (θhat n) = 0` with probability tending to one that linearizes in `β` with
@@ -412,12 +412,11 @@ an invertible derivative `A`:
 with probability tending to one, for every `ε > 0`. Assume the nuisance hypotheses of
 `tendstoInMeasure_inv_sqrt_smul_sum_sub_of_hasFDerivAt` (the averaged nuisance derivative is
 asymptotically negligible and `θhat` is `√n`-consistent for `θ₀`) and the cluster CLT hypotheses
-at `(β₀, θ₀)` with meat quadratic form `⟪B t, t⟫`. Then
-`√n • (βhat n - β₀) → N(0, sandwichCovariance A B)` in distribution: the same sandwich as with
-the nuisance fixed at its limit `θ₀`. The working correlation at `θ₀` need not be the true
-correlation. If `θhat` is evaluated at `βhat` itself, its `√n`-consistency presupposes that of
-`βhat`; this theorem does not resolve that circularity, so plug a preliminary `√n`-consistent
-estimate of `β` into the nuisance estimator instead. -/
+at `(β₀, θ₀)` with meat quadratic form `⟪B t, t⟫`, and that `βhat n` and the sums
+`∑_{i<n} U i β₀ (θhat n)` are almost everywhere measurable. Then
+`√n • (βhat n - β₀) → N(0, sandwichCovariance A B)` in distribution, to every almost everywhere
+measurable `W` whose projections `⟪W, t⟫` are centered Gaussians with variance
+`⟪sandwichCovariance A B t, t⟫`. -/
 theorem tendstoInDistribution_sqrt_smul_sub_sandwich_estimatedWeights {U : ℕ → E → F → Ω → E}
     {DθU : ℕ → F → Ω → F →L[ℝ] E} {β₀ : E} {θ₀ : F} {δ : ℝ} (hδ : 0 < δ)
     {A B : E →L[ℝ] E} (hA : IsUnit A)
@@ -558,15 +557,18 @@ theorem linearization_estimatedWeights_of_hasFDerivAt {U : ℕ → E → F → �
   rw [heq] at hmv
   exact hω.not_ge hmv
 
-/-- **GEE asymptotic normality with estimated weights from differentiable scores.** The
-combination of `linearization_estimatedWeights_of_hasFDerivAt` and
-`tendstoInDistribution_sqrt_smul_sub_sandwich_estimatedWeights`: with scores differentiable in
-`β` and in the nuisance `θ`, an averaged `β`-Jacobian converging uniformly near `(β₀, θ₀)` to a
-sensitivity `Abar` continuous at `(β₀, θ₀)` with `Abar (β₀, θ₀)` invertible, an asymptotically
-negligible averaged nuisance derivative, a `√n`-consistent nuisance estimator `θhat`, a
-consistent root `βhat` of the estimated-weight equation, and the cluster CLT hypotheses at
-`(β₀, θ₀)`,
-`√n • (βhat n - β₀) → N(0, sandwichCovariance (Abar (β₀, θ₀)) B)` in distribution. -/
+/-- **GEE asymptotic normality with estimated weights from differentiable scores.** Let `E` be a
+finite-dimensional real inner product space and `F` a real normed space. With scores differentiable
+in `β` near `(β₀, θ₀)` and, at `β₀`, in the nuisance `θ`, an averaged `β`-Jacobian converging in
+probability, uniformly near `(β₀, θ₀)`, to a sensitivity `Abar` continuous at `(β₀, θ₀)` with
+`Abar (β₀, θ₀)` invertible, an asymptotically negligible averaged nuisance derivative, a
+`√n`-consistent nuisance estimator `θhat`, a consistent root `βhat` of the estimated-weight
+equation with probability tending to one, the cluster CLT hypotheses at `(β₀, θ₀)` with meat
+quadratic form `⟪B t, t⟫`, and `βhat n` and the sums `∑_{i<n} U i β₀ (θhat n)` almost everywhere
+measurable,
+`√n • (βhat n - β₀) → N(0, sandwichCovariance (Abar (β₀, θ₀)) B)` in distribution, to every almost
+everywhere measurable `W` whose projections `⟪W, t⟫` are centered Gaussians with variance
+`⟪sandwichCovariance (Abar (β₀, θ₀)) B t, t⟫`. -/
 theorem tendstoInDistribution_sqrt_smul_sub_sandwich_estimatedWeights_of_hasFDerivAt
     {U : ℕ → E → F → Ω → E} {DU : ℕ → E → F → Ω → E →L[ℝ] E}
     {DθU : ℕ → F → Ω → F →L[ℝ] E} {β₀ : E} {θ₀ : F} {δ : ℝ} (hδ : 0 < δ)

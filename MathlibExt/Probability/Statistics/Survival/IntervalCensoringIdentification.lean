@@ -96,16 +96,22 @@ open MathlibExt.Probability.Statistics.Censoring (hazard survivalMass measureRea
 
 variable {k : ℕ}
 
-/-- The inspection times of `S` at which the event, occurring at `t`, has already happened. -/
+/-- On the finite ordered grid `Fin k` of times `0, 1, …, k - 1`: for a set `S` of grid points
+(a `Finset (Fin k)`) and an event at grid time `t`, the inspection times of `S` at which the event
+has already happened, `{c ∈ S | t ≤ c}`. -/
 def inspect (S : Finset (Fin k)) (t : Fin k) : Finset (Fin k) :=
   S.filter (t ≤ ·)
 
-/-- The law of what is seen at a fixed inspection set `S` when the event time has law `pT`. -/
+/-- On the finite ordered grid `Fin k` of times `0, 1, …, k - 1`: the law of what is seen at a
+fixed set `S` of grid points, namely of `inspect S T = {c ∈ S | T ≤ c}`, when the event time `T`
+has law `pT` on the grid. -/
 noncomputable def inspectLaw (pT : PMF (Fin k)) (S : Finset (Fin k)) : PMF (Finset (Fin k)) :=
   pT.map (inspect S)
 
-/-- The **observed-data law under interval censoring**: the law of `(S, inspect S T)` for an
-inspection set `S` with law `pS` independent of the event time `T` with law `pT`. -/
+/-- The **observed-data law under interval censoring** on the finite ordered grid `Fin k` of times
+`0, 1, …, k - 1`: the law of `(S, inspect S T)`, with `inspect S T = {c ∈ S | T ≤ c}`, for a set
+`S` of grid points (a `Finset (Fin k)`) with law `pS`, independent of the event time `T` with law
+`pT` on the grid. -/
 noncomputable def icObsLaw (pT : PMF (Fin k)) (pS : PMF (Finset (Fin k))) :
     PMF (Finset (Fin k) × Finset (Fin k)) :=
   pS.bind fun S => (inspectLaw pT S).map (Prod.mk S)
@@ -152,8 +158,10 @@ theorem measurableSet_inspect_eq (S A : Finset (Fin k)) :
     rw [this]
     exact hgen.compl
 
-/-- At a fixed inspection set `S`, distribution functions agreeing on `S` give the same law of
-what is seen. -/
+/-- On the finite ordered grid `Fin k` of times `0, 1, …, k - 1`: if two event-time laws `pT` and
+`pT'` on the grid have the same distribution function `F(c) = P(T ≤ c)` at every point `c` of a
+set `S` of grid points, they give the same law of what is seen at `S`, namely of
+`{c ∈ S | T ≤ c}`. -/
 theorem inspectLaw_eq_of_eqOn {pT pT' : PMF (Fin k)} {S : Finset (Fin k)}
     (h : ∀ c ∈ S, pT.toMeasure (Iic c) = pT'.toMeasure (Iic c)) :
     inspectLaw pT S = inspectLaw pT' S := by
@@ -169,7 +177,9 @@ theorem inspectLaw_eq_of_eqOn {pT pT' : PMF (Fin k)} {S : Finset (Fin k)}
   rintro _ ⟨c, hc, rfl⟩
   exact h c hc
 
-/-- At a fixed inspection set `S`, the law of what is seen determines `F(c)` at every `c ∈ S`. -/
+/-- On the finite ordered grid `Fin k` of times `0, 1, …, k - 1`: if two event-time laws `pT` and
+`pT'` on the grid give the same law of what is seen at a set `S` of grid points, namely of
+`{c ∈ S | T ≤ c}`, then their distribution functions `F(c) = P(T ≤ c)` agree at every `c ∈ S`. -/
 theorem eqOn_of_inspectLaw_eq {pT pT' : PMF (Fin k)} {S : Finset (Fin k)} {c : Fin k}
     (hc : c ∈ S) (h : inspectLaw pT S = inspectLaw pT' S) :
     pT.toMeasure (Iic c) = pT'.toMeasure (Iic c) := by
@@ -183,8 +193,11 @@ theorem eqOn_of_inspectLaw_eq {pT pT' : PMF (Fin k)} {S : Finset (Fin k)} {c : F
     simp [inspect, hc]
   rw [key, key, h]
 
-/-- For a fixed inspection set `S`, the law of what is seen is exactly as informative as the
-distribution function on `S`. -/
+/-- On the finite ordered grid `Fin k` of times `0, 1, …, k - 1`: for event-time laws `pT` and
+`pT'` on the grid and a set `S` of grid points, where what is seen of an event at `T` is
+`{c ∈ S | T ≤ c}`, the two laws give the same law of what is seen if and only if their
+distribution functions `F(c) = P(T ≤ c)` agree at every point of `S`. So the law of what is seen
+is exactly as informative as the distribution function on `S`. -/
 theorem inspectLaw_eq_iff {pT pT' : PMF (Fin k)} {S : Finset (Fin k)} :
     inspectLaw pT S = inspectLaw pT' S ↔
       ∀ c ∈ S, pT.toMeasure (Iic c) = pT'.toMeasure (Iic c) :=
@@ -357,7 +370,8 @@ theorem hazard_identified_iff {pS : PMF (Finset (Fin k))} {j : Fin k} :
 
 /-! ### Current status data -/
 
-/-- **Current status data**: a single inspection time with law `pC`. -/
+/-- **Current status data** on the finite ordered grid `Fin k` of times `0, 1, …, k - 1`: a single
+inspection time `C`, a grid point with law `pC`; the inspection set is `{C}`. -/
 noncomputable def currentStatus (pC : PMF (Fin k)) : PMF (Finset (Fin k)) :=
   pC.map ({·})
 

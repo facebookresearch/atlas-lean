@@ -30,7 +30,7 @@ compiled by L. Carbone, Question 1 (contributed by S. Miller and H. Cohn),
 https://aimath.org/WWN/spherepacking/spherepacking.pdf. UnsolvedMath record UM-20001942
 (`AIM-GEOMETRY-0280`), dataset ulamai/UnsolvedMath v1.8.0.
 
-Densities are those of `WantedExt.Geometry.KeplerConjectureWanted`: a packing is a set of centres
+Densities are those of `MathlibExt.Geometry.KeplerPackingComparison`: a packing is a set of centres
 whose open unit balls are pairwise disjoint, its density is the limit superior of the covered
 fraction of `B_R(0)`, and `Δ d` is the supremum over all packings, lattice or not. The answer is
 stated as the optimal densities: `π⁴/384` is the density of the `E₈` lattice packing and `π¹²/12!`
@@ -39,7 +39,7 @@ question's method clause (both proofs use the Cohn-Elkies linear programming bou
 formalized, so the declaration is labeled `partial_scope`.
 -/
 
-open MathlibExt.Geometry.KeplerConjectureWanted.Geometry.KeplerConjectureProblem
+open MathlibExt.Geometry.KeplerPackingComparison (Δ)
 
 /-- AIM Sphere packings, lattices, and infinite dimensional algebra, Question 1, as a claim on the
 optimal densities: the largest density of a packing of unit balls is `π⁴/384` (the density of the
