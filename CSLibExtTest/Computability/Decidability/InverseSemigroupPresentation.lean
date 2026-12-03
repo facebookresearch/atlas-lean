@@ -1,0 +1,107 @@
+/-
+Copyright (c) Meta Platforms, Inc. and affiliates.
+All rights reserved.
+
+This source code is licensed under the license found in the
+LICENSE file in the root directory of this source tree.
+-/
+
+module
+
+import CSLibExt.Computability.Decidability.InverseSemigroupPresentation
+
+/-! Tests for signed words and inverse semigroup and monoid presentations. -/
+
+open Cslib.Decidability.InverseSemigroupPresentation
+
+private def a : Word (Fin 2) := FreeMonoid.of (0, true)
+private def b : Word (Fin 2) := FreeMonoid.of (1, true)
+private def sa : NonemptyWord (Fin 2) := FreeSemigroup.of (0, true)
+private def sb : NonemptyWord (Fin 2) := FreeSemigroup.of (1, true)
+
+example : inverseWord (a * inverseWord b) = b * inverseWord a := rfl
+example : inverseNonemptyWord (sa * inverseNonemptyWord sb) = sb * inverseNonemptyWord sa := rfl
+
+private def killA (u v : Word (Fin 2)) : Prop := u = a ∧ v = 1
+
+example : wordProblem killA (b * a) b := by
+  change monoidWord killA (b * a) = monoidWord killA b
+  rw [map_mul, monoidWord_eq_of_rel (rel := killA) (u := a) (v := 1) ⟨rfl, rfl⟩,
+    map_one, mul_one]
+
+example : IsPositiveSpecial killA := by
+  refine ⟨fun _ _ h ↦ h.2, ?_⟩
+  rintro _ _ ⟨rfl, rfl⟩
+  exact ⟨FreeMonoid.of_ne_one _, by simp [a]⟩
+
+private def identify (u v : NonemptyWord (Fin 2)) : Prop := u = sa ∧ v = sb
+
+example : IsFinitePresentation killA := by
+  refine ⟨inferInstance, (Set.finite_singleton (a, 1)).subset ?_⟩
+  rintro ⟨u, v⟩ h
+  change u = a ∧ v = 1 at h
+  obtain ⟨rfl, rfl⟩ := h
+  simp
+
+example : IsFiniteSemigroupPresentation identify := by
+  refine ⟨inferInstance, (Set.finite_singleton (sa, sb)).subset ?_⟩
+  rintro ⟨u, v⟩ h
+  change u = sa ∧ v = sb at h
+  obtain ⟨rfl, rfl⟩ := h
+  simp
+
+-- Finitely many relations do not make an infinite generating alphabet finite.
+example : ¬ IsFinitePresentation (fun _ _ : Word ℕ ↦ False) := fun h ↦
+  (not_finite_iff_infinite.mpr inferInstance : ¬ Finite ℕ) h.1
+
+example : ¬ IsFiniteSemigroupPresentation (fun _ _ : NonemptyWord ℕ ↦ False) := fun h ↦
+  (not_finite_iff_infinite.mpr inferInstance : ¬ Finite ℕ) h.1
+
+example : semigroupWordProblem identify (sa * sb) (sb * sb) := by
+  change semigroupWord identify (sa * sb) = semigroupWord identify (sb * sb)
+  exact congrArg (· * semigroupWord identify sb) (semigroupWord_eq_of_rel ⟨rfl, rfl⟩)
+
+example : ∃! x, MutualInverse (semigroupWord identify (sa * inverseNonemptyWord sb)) x :=
+  semigroup_existsUnique_inverse identify _
+
+private def noR : Word (Fin 2) → Word (Fin 2) → Prop := fun _ _ ↦ False
+
+-- Sending every signed letter to zero models the Vagner relations in the multiplicative
+-- monoid of naturals. It distinguishes the empty word from a letter followed by its inverse.
+private def evalZero : Word (Fin 2) →* ℕ := FreeMonoid.lift fun _ ↦ 0
+
+private theorem evalZero_list (w : List (Fin 2 × Bool)) :
+    evalZero (FreeMonoid.ofList w) = if w.isEmpty then 1 else 0 := by
+  cases w <;> simp [evalZero, FreeMonoid.lift_ofList]
+
+private theorem evalZero_inverse (w : Word (Fin 2)) : evalZero (inverseWord w) = evalZero w := by
+  rw [← FreeMonoid.ofList_toList w, inverseWord, FreeMonoid.toList_ofList, evalZero_list,
+    evalZero_list]
+  cases w.toList <;> simp [FreeGroup.invRev]
+
+private theorem evalZero_cases (w : Word (Fin 2)) : evalZero w = 0 ∨ evalZero w = 1 := by
+  rw [← FreeMonoid.ofList_toList w, evalZero_list]
+  split <;> simp
+
+private def zeroModel : MonoidOf noR →* ℕ :=
+  (conGen (relations inverseWord noR)).lift evalZero (Con.conGen_le.2 (by
+    intro u v h
+    change evalZero u = evalZero v
+    rcases h with h | h
+    · cases h with
+      | sandwich =>
+        simp only [map_mul, evalZero_inverse]
+        rcases evalZero_cases v with h | h <;> simp [h]
+      | commute w v => simp only [map_mul, Nat.mul_comm]
+    · exact h.elim))
+
+example : ¬wordProblem noR (a * inverseWord a) 1 := by
+  intro h
+  have heq : (0 : ℕ) = 1 := congrArg zeroModel h
+  exact Nat.zero_ne_one heq
+
+example : toGroupOf noR (monoidWord noR (a * inverseWord a)) = 1 := by
+  rw [toGroupOf_monoidWord, map_mul]
+  change PresentedGroup.mk _ (FreeGroup.mk a.toList) *
+    PresentedGroup.mk _ (FreeGroup.mk (FreeGroup.invRev a.toList)) = 1
+  rw [← FreeGroup.inv_mk, map_inv, mul_inv_cancel]
