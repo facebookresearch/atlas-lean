@@ -28,22 +28,31 @@ open MathlibExt.Probability.ReducedSplitting
 
 namespace WantedExt.Probability.ReducedSplitting
 
-/-- **Lambert's reduced splitting-tree law**, on the observable horizon. From one root at zero,
-condition the clock-built tree on having a tip at `T`. Its probabilities on all fixed-length
-plane-order rectangles equal those of an independent sequence of positive depths stopped at
-its first strict exceedance. The stopping probability is positive. Only depths through `T`
-(and total mass above `T`) are identifiable; the law `ν` is not claimed unique beyond `T`.
+/-- **Lambert's reduced splitting-tree law on a finite horizon** (arXiv:1710.02220v1, Theorem 1).
+Start with one root at time zero and observe at `T > 0`. Assume the birth rate `λ` is
+nonnegative, measurable and integrable on `[0,T]`. The nonnegative death rate `μ(v,x)` is
+measurable on `0 ≤ x ≤ v ≤ T`, and `v ↦ μ(v,v−b)` is integrable on `[b,T]` for each birth
+time `b ∈ [0,T]`. These are assumptions on rates, not on the inverse tail or the tree law.
 
-The measurable nonnegative rates have integrable birth rate on the horizon and integrable
-death hazard along each possible birth cohort (no instantaneous killing). The integrated
-equation is imposed for these rates. For continuous rates on the relevant calendar/age
-triangle the derivative in (3) holds pointwise, one-sided at the endpoints. Uniqueness is on
-`[0,T]`, not equality of arbitrary extensions. The one-dimensional density on `(0,T)` is
-specified by all its integrals and satisfies `f = F'/F²` almost everywhere there.
+The conclusions are as follows. Finite-fuel exploration stabilizes almost surely, and
+survival at `T` is measurable with positive probability. Conditional on survival, all
+measurable rectangles of consecutive-tip depths in plane order have the law of i.i.d.
+positive depths with common, absolutely continuous probability law `ν`, stopped *before*
+the first depth strictly above `T`. A rectangle of length `k` represents `k+1` tips.
+The strict tail at `T` is positive. Write `F(t) = 1/ν((t,∞))`; on `(0,T)` the depth
+density `f` is nonnegative and integrable, with `f = F′/F²` almost everywhere.
 
-The count mass, normalization across all finite strata and integrated oriented likelihood are
-proved for the stopped process in `MathlibExt.Probability.ReducedSplitting`. They apply to the
-reduced tree via the rectangle identity below, not by postulating its count or its likelihood. -/
+For `0 ≤ b ≤ v ≤ T`, put `g(b,v) = μ(v,v−b) exp(−∫_b^v μ(y,y−b) dy)`. For a candidate
+`U`, write `R_U(t) = λ(T−t) · (U(t) − ∫₀ᵗ U(s) g(T−t,T−s) ds)`. The inverse tail `F`
+is the unique solution **on `[0,T]`** of `F(t) = 1 + ∫₀ᵗ R_F(u) du` among continuous
+solutions with integrable right-hand side. If the rates are continuous on their respective
+domains, `F(0) = 1` and `F′(t) = R_F(t)` pointwise within `[0,T]`, one-sided at its
+endpoints; this classical initial-value problem also has a unique solution on that interval.
+Neither uniqueness conclusion fixes an extension past `T`.
+
+If `μ(v,v−b) = d(v)` throughout the cohort triangle, then for `0 ≤ t ≤ T`,
+`F(t) = 1 + ∫_{T−t}^T λ(s) exp(∫_s^T (λ(u)−d(u)) du) ds`. No constancy in calendar
+time is required for this specialization. -/
 public theorem_wanted reducedSplittingTree_isCPP (birth : ℝ → ℝ) (μ : ℝ → ℝ → ℝ) (T : ℝ)
     (hT : 0 < T)
     (hb : Measurable (fun u : Icc 0 T => birth u))
