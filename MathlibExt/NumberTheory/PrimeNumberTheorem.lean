@@ -134,13 +134,6 @@ private lemma pnt_theta_isEquivalent :
   exact Asymptotics.isEquivalent_id_of_monotoneOn_of_tendsto_integral_sub_div_sq
     Chebyshev.theta (Chebyshev.theta_mono.monotoneOn _) ⟨L, hL⟩
 
-/-- Step (VI) over `ℝ`. -/
-private lemma pnt_primeCounting_floor_isEquivalent :
-    (fun x : ℝ => (Nat.primeCounting ⌊x⌋₊ : ℝ)) ~[Filter.atTop]
-      (fun x => x / Real.log x) :=
-  Chebyshev.primeCounting_isEquivalent_of_theta_isEquivalent
-    pnt_theta_isEquivalent
-
 /-- Transfer from `ℝ` to `ℕ`. -/
 private lemma pnt_nat_transfer
     (h : (fun x : ℝ => (Nat.primeCounting ⌊x⌋₊ : ℝ)) ~[Filter.atTop]
@@ -171,6 +164,14 @@ form of D. Zagier, "Newman's short proof of the prime number theorem", Amer. Mat
 `prime_number_theorem`.
 -/
 
+/-- **Prime number theorem at real cutoffs.** The number of primes $p\le x$ is asymptotic
+ to $x/\log x$ as $x\to+\infty$ through the reals. -/
+public lemma prime_number_theorem_floor :
+    (fun x : ℝ => (Nat.primeCounting ⌊x⌋₊ : ℝ)) ~[Filter.atTop]
+      (fun x => x / Real.log x) :=
+  Chebyshev.primeCounting_isEquivalent_of_theta_isEquivalent
+    pnt_theta_isEquivalent
+
 /--
 **Prime number theorem.** Let $\pi(n)$ be the number of primes $p \le n$. Then
 $\pi(n) \sim n / \log n$ as $n \to \infty$ through the natural numbers, that is,
@@ -187,6 +188,6 @@ public theorem prime_number_theorem :
     Asymptotics.IsEquivalent (Filter.atTop : Filter ℕ)
       (fun n : ℕ => (Nat.primeCounting n : ℝ))
       (fun n : ℕ => (n : ℝ) / Real.log (n : ℝ)) :=
-  pnt_nat_transfer pnt_primeCounting_floor_isEquivalent
+  pnt_nat_transfer prime_number_theorem_floor
 
 end MathlibExt.NumberTheory.PrimeNumberTheoremWanted

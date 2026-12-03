@@ -42,7 +42,10 @@ private lemma mainTerm_deriv {β x : ℝ} (hβ : 0 < β) (hx : 1 < x) :
   · rw [weight, rpow_sub_one hx₀.ne']
     field_simp
 
-private lemma mainTerm_atTop {β : ℝ} (hβ : 0 < β) : Tendsto (mainTerm β) atTop atTop := by
+/-- **Divergence of the logarithmic-integral scale.** For each real $\beta>0$,
+$x^\beta/(\beta\log x)$ tends to $+\infty$ as $x\to+\infty$. -/
+public lemma _root_.Real.tendsto_rpow_div_mul_log_atTop {β : ℝ} (hβ : 0 < β) :
+    Tendsto (fun x : ℝ => x ^ β / (β * log x)) atTop atTop := by
   have h := (isLittleO_log_rpow_atTop hβ).tendsto_div_nhds_zero
   have hpos : ∀ᶠ x : ℝ in atTop, 0 < log x / x ^ β := by
     filter_upwards [eventually_gt_atTop (1 : ℝ)] with x hx
@@ -125,7 +128,7 @@ public theorem sum_rpow_div_log_isEquivalent {β : ℝ} (hβ : 0 < β) :
     intro n
     simpa only [Nat.succ_add, Nat.succ_eq_add_one] using sub_pos.mp (hN (n + N) (by omega))
   have hlim := stolz_cesaro (a := fun n => S (n + N)) hmono
-    (((mainTerm_atTop hβ).comp tendsto_natCast_atTop_atTop).comp hshift) (by
+    (((tendsto_rpow_div_mul_log_atTop hβ).comp tendsto_natCast_atTop_atTop).comp hshift) (by
       simpa only [Function.comp_def, Pi.div_apply, d, Nat.succ_add, Nat.succ_eq_add_one] using
         hratio.comp hshift)
   apply isEquivalent_of_tendsto_one
