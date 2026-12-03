@@ -21,10 +21,12 @@ adjacent digits are nonzero (`IsNAF`). Digit lists are read least significant di
 
 The right-to-left algorithm (`naf`) computes one: while `a ≠ 0`, it emits `0` if `a` is even and
 otherwise the digit `d ∈ {-1, 1}` with `d ≡ a (mod 4)`, then replaces `a` by `(a - d) / 2`. Its
-output is a NAF of `a` whose last digit is nonzero (`isNAF_naf`). Negating the digits of a NAF of
-`a` gives a NAF of `-a` (`IsNAF.neg`). Subtracting the binary digits of a natural number `a` from
-those of `3 * a` position by position, without carries, and dropping the least significant digit
-of the result (`threeMulSubDigits`) also gives a NAF of `a`, the one the algorithm computes
+output is a NAF of `a`, whose last digit is nonzero when the list is nonempty (`isNAF_naf`). In
+particular every integer has a NAF, and every nonzero integer, in particular every positive integer,
+has one whose last digit is nonzero. Negating the digits of a NAF of `a` gives a NAF of `-a`
+(`IsNAF.neg`). Subtracting the binary digits of a natural number `a` from those of `3 * a`
+position by position, without carries, and dropping the least significant digit of the result
+(`threeMulSubDigits`) also gives a NAF of `a`, the one the algorithm computes
 (`isNAF_threeMulSubDigits`).
 
 ## Main definitions
@@ -35,7 +37,9 @@ of the result (`threeMulSubDigits`) also gives a NAF of `a`, the one the algorit
 
 ## Main statements
 
-* `isNAF_naf`: the right-to-left algorithm outputs a NAF of its input, with a nonzero last digit.
+* `isNAF_naf`: the right-to-left algorithm outputs a NAF of its input, whose last digit is nonzero
+  when the list is nonempty. In particular every integer has a NAF, and every nonzero integer, in
+  particular every positive integer, has one whose last digit is nonzero.
 * `IsNAF.neg`: negating every digit of a NAF of `a` gives a NAF of `-a`.
 * `isNAF_threeMulSubDigits`: the signed expansion `((3a) - (a)) / 2` is a NAF of `a`, and it is
   the output of the right-to-left algorithm.
@@ -81,8 +85,8 @@ every digit lies in `{-1, 0, 1}`, and `ds[i] * ds[i + 1] = 0` whenever `i + 1 < 
 no two adjacent digits are nonzero. When the last digit is nonzero, the NAF has length
 `ds.length`.
 
-Source: S. D. Galbraith, *Mathematics of Public Key Cryptography*, Definition 11.1.1, for
-`a ≥ 1`. -/
+Source: S. D. Galbraith, *Mathematics of Public Key Cryptography*, Chapter 11 in the author's
+version 2.0: Definition 11.1.1, for `a ≥ 1`. -/
 def IsNAF (a : ℤ) (ds : List ℤ) : Prop :=
   value ds = a ∧ (∀ d ∈ ds, d ∈ ({-1, 0, 1} : Finset ℤ)) ∧ ds.IsChain fun x y => x * y = 0
 
@@ -102,7 +106,8 @@ theorem isNAF_cons_iff {a d : ℤ} {ds : List ℤ} :
 /-- **Negating a non-adjacent form.** If a list `ds` of integers is a non-adjacent form of an
 integer `a`, then negating each of its digits gives a non-adjacent form of `-a`.
 
-Source: S. D. Galbraith, *Mathematics of Public Key Cryptography*, Exercise 11.1.7. -/
+Source: S. D. Galbraith, *Mathematics of Public Key Cryptography*, Chapter 11 in the author's
+version 2.0: Exercise 11.1.7. -/
 theorem IsNAF.neg {a : ℤ} {ds : List ℤ} (h : IsNAF a ds) : IsNAF (-a) (ds.map Neg.neg) := by
   induction ds generalizing a with
   | nil =>
@@ -177,11 +182,12 @@ right-to-left algorithm stops when `a = 0`; otherwise it emits a digit `d`, name
 even and the `d ∈ {-1, 1}` with `d ≡ a (mod 4)` if `a` is odd, and continues with `(a - d) / 2`.
 For every integer `a`, the list `naf a` of the digits it emits, least significant first, is a
 non-adjacent form of `a`, and its last digit is nonzero when the list is nonempty. In particular
-every integer, and so every positive integer, has a non-adjacent form whose last digit is
-nonzero.
+every integer has a non-adjacent form, and every nonzero integer, in particular every positive
+integer, has one whose last digit is nonzero.
 
-Source: S. D. Galbraith, *Mathematics of Public Key Cryptography*, Algorithm 6 (the algorithm,
-for `a ≥ 1`) and Exercise 11.1.2 (its output is a non-adjacent form). -/
+Source: S. D. Galbraith, *Mathematics of Public Key Cryptography*, Chapter 11 in the author's
+version 2.0: Algorithm 6 (the algorithm, for `a ≥ 1`) and Exercise 11.1.2 (its output is a
+non-adjacent form). -/
 theorem isNAF_naf (a : ℤ) : IsNAF a (naf a) ∧ ∀ h : naf a ≠ [], (naf a).getLast h ≠ 0 := by
   induction a using naf.induct with
   | case1 => simp [IsNAF]
@@ -422,9 +428,10 @@ digit of the result. The list `threeMulSubDigits a` so obtained, least significa
 is a non-adjacent form of `a`, and it is the list `naf a` of the digits that the right-to-left
 algorithm emits for `a` (`isNAF_naf`).
 
-Source: S. D. Galbraith, *Mathematics of Public Key Cryptography*, Lemma 11.1.4 and the paragraph
-before it (a non-adjacent form of `a`, for `a ≥ 1`); the equality with the output of the
-right-to-left algorithm follows from the uniqueness of the non-adjacent form (Lemma 11.1.8). -/
+Source: S. D. Galbraith, *Mathematics of Public Key Cryptography*, Chapter 11 in the author's
+version 2.0: Lemma 11.1.4 and the paragraph before it (a non-adjacent form of `a`, for `a ≥ 1`);
+the equality with the output of the right-to-left algorithm follows from the uniqueness of the
+non-adjacent form (Lemma 11.1.8). -/
 theorem isNAF_threeMulSubDigits (a : ℕ) :
     IsNAF a (threeMulSubDigits a) ∧ threeMulSubDigits a = naf a := by
   have hNAF : IsNAF a (threeMulSubDigits a) := by

@@ -14,9 +14,9 @@ public import CSLibExt.Crypto.PublicKey.NonAdjacentForm
 # Non-adjacent form tests
 
 Galbraith's worked example `a = 91` (Examples 11.1.3 and 11.1.5 of *Mathematics of Public Key
-Cryptography*), computed both by the right-to-left algorithm and as `((3a) - (a)) / 2`; the four
-values of his Exercise 11.1.6; negative inputs and `0`; and lists that fail each condition of
-`IsNAF`, so that none of them is idle.
+Cryptography*, Chapter 11 in the author's version 2.0), computed both by the right-to-left
+algorithm and as `((3a) - (a)) / 2`; the four values of his Exercise 11.1.6; negative inputs and
+`0`; and lists that fail each condition of `IsNAF`, so that none of them is idle.
 -/
 
 set_option autoImplicit false
@@ -87,7 +87,7 @@ example : IsNAF (-91) [1, 0, 1, 0, 0, 1, 0, -1] := by
 /-! ### The signed expansion `((3a) - (a)) / 2` -/
 
 /- Galbraith, Example 11.1.5: `3 * 91 = 273 = (100010001)₂`, `91 = (1011011)₂`, and their
-digitwise difference `1 0 1 0 0 -1 0 -1 0`, without its least significant digit, is the NAF of
+digitwise difference `1 0 -1 0 0 -1 0 -1 0`, without its least significant digit, is the NAF of
 `91`. -/
 example : threeMulSubDigits 91 = [-1, 0, -1, 0, 0, -1, 0, 1] := by
   norm_num [threeMulSubDigits, List.range_succ]
