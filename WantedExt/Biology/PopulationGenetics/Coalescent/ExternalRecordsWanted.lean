@@ -22,15 +22,18 @@ Equation numbers below are from arXiv:2310.14882v3. The primitive arrays in this
 product laws. Neither random records nor a weak limit are supplied as parameters.
 -/
 
-open MeasureTheory ProbabilityTheory Filter KingmanRecord
+open MeasureTheory ProbabilityTheory Filter
 open MathlibExt.Probability.MarkovChainConstruction
+open Domains.Biology.PopulationGenetics.Coalescent.ExternalRecords
 
-namespace KingmanRecord
+namespace WantedExt.Biology.PopulationGenetics.Coalescent.ExternalRecordsWanted
 
-/-- Given the older tree, the attachment law disintegrates by target label. Its survival
-is `attachment_survival`. All living blocks have the same density at the attachment time,
-so the target is uniform among them. The fixed-tree formulation uses a fresh independent
-row, as in `attachment`. -/
+/-- Fix an older tree whose finite edge labels are distinct and at least $2$, and whose
+finite heights are positive. For a fresh row of clocks, the probability of hitting label
+$j$ at a time in a measurable set $S$ is the integral over $S$ of its density: at $t\ge 0$
+this is $\exp(-\operatorname{exposure}(es,t))$ if the edge is live and zero otherwise.
+It is zero for $t<0$. Thus each live target contributes the same density; summing over
+live targets, rather than computing an individual target's density, gives the block factor. -/
 theorem_wanted attachment_target_density (es : List (ℕ × ℝ)) (n : ℕ)
     (hlabels : (es.map Prod.fst).Nodup) (hvalid : ∀ e ∈ es, 2 ≤ e.1 ∧ 0 < e.2)
     (j : ℕ) (s : Set ℝ) (hs : MeasurableSet s) :
@@ -51,11 +54,18 @@ theorem_wanted lengths_not_markov :
         (Kernel.trajMeasure (X := fun _ : ℕ => ℝ) (expMeasure 1)
           (fun n => markovLiftKernel (κ n) n)) treeMeasure
 
-/-- Theorem 1. Records of the actual attachments have a homogeneous Markov path law.
-At every step the rank is below the arrival; the next rank is strictly larger and at
-most the current arrival. The initial arrival has the stated *point mass*. The two kernel
-identities are *survival* probabilities: the second conditions additionally on the new
-rank, and is written in joint-mass form so it makes no division by a null event. -/
+/-- Theorem 1. The attachment records $(R_i,A_i)$ form a homogeneous Markov chain with
+$R_1=1$. For $n\ge 2$, $P(A_1=n)=2/(n(n+1))$ and $P(A_1\ge n)=2/n$.
+From $(r,a)$ with $1\le r<a$, the next record $(r',a')$ satisfies $r<r'\le a<a'$.
+For $1\le x\le a-r$ the conditional survival of the rank increment is
+
+$$
+P(r'\ge r+x\mid r,a)=\binom{2a-1}{a-r-x}\big/\binom{2a-1}{a-r-1}.
+$$
+
+Given also the next rank $r'$, the arrival survival for $y\ge 1$ is
+$P(a'\ge a+y\mid r,a,r')=(a+r')/(a+r'+y-1)$. The kernel identity multiplies this
+factor by the mass of $r'$ to avoid conditioning on a null event. -/
 theorem_wanted record_chain_law :
     (∀ᵐ ω ∂treeMeasure, (record 0 ω).1 = 1 ∧ ∀ i,
       (record i ω).1 < (record i ω).2 ∧
@@ -72,10 +82,12 @@ theorem_wanted record_chain_law :
           (κ (r, a)).real {z | z.1 = r' ∧ a + y ≤ z.2} =
             (κ (r, a)).real {z | z.1 = r'} * arrivalTail a r' y
 
-/-- Theorem 2. Weak convergence on every finite set of coordinates to (3.6), with the
-initial exponential independent of all innovations. The limit path law is Markov and
-invariant under every time shift. The exponential law is the first-coordinate marginal;
-(3.7) is the joint law of the two outputs, not a claim that the outputs are independent. -/
+/-- Theorem 2. As $n$ tends to infinity, the rescaled pairs converge on every finite set of
+coordinates to $(\xi_i,\eta_i)$, where $\xi_i=(\xi_{i-1}+X_i)\eta_i$. The inputs are jointly
+independent: $\xi_0$ and the $X_i$ have rate-one exponential law, and each $\eta_i$ is uniform
+on $(0,1)$. The limit is Markov and its path law is invariant under every time shift.
+Each $\xi_i$ has rate-one exponential law. The joint density of $(\xi_1,\eta_1)$ at $(s,t)$
+is $(s/t^2)\exp(-s/t)$ for $s\ge 0$ and $0<t<1$, and zero elsewhere. -/
 theorem_wanted record_scaling_limit :
     (∀ J : Finset ℕ, TendstoInDistribution
       (fun n (ω : Clocks) (j : J) => rescale (fun i => record i ω) n j)
@@ -88,4 +100,4 @@ theorem_wanted record_scaling_limit :
       HasLaw (fun u j => limitPair j u)
         (markovChainMeasure κ (limitMeasure.map (limitPair 0))) limitMeasure
 
-end KingmanRecord
+end WantedExt.Biology.PopulationGenetics.Coalescent.ExternalRecordsWanted
