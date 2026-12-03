@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/GroupTheory/LargeAutomorphismCyclicSubgroupKourovka15Problem32.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "0c0bf5a4448dfa773e7839a2e2caaa67fb26a49efeaac406d925284d7e3c5ab9", "rationale": "Moved from WantedExt/GroupTheory/LargeAutomorphismCyclicSubgroupKourovka15Problem32Wanted.lean when the wanted statement was proved, with the same names and statements. Also: The moved docstring keeps ATLAS-side text from WantedExt/GroupTheory/LargeAutomorphismCyclicSubgroupKourovka15Problem32Wanted.lean that Formal-Math does not have yet (its backport is still owed). Also: proves a repeated argument once (quality pass); no statement or docstring changes."}
+  ]
+}
