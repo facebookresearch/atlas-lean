@@ -19,7 +19,50 @@ import Mathlib.Data.List.GetD
 /-!
 # Maximal repeats and minimal absent words
 
-Draft.
+Let `S` be a finite string over an alphabet `σ`. Positions are zero-based: a word `α` occurs at
+`p` when `p ≤ |S|` and `α` is a prefix of `S` with its first `p` letters removed
+(`StringMatching.MatchAt`), so the empty word occurs at each of `0, …, |S|`. The left character of
+an occurrence at `p` is `S[p - 1]`, or a virtual start character `#` when `p = 0`; its right
+character is `S[p + |α|]`, or a virtual end character `†` when the occurrence ends `S`. Both
+virtual characters lie outside `σ` and are written `none`; a left character is only ever compared
+with a left character, and a right one with a right one. A maximal repeated pair is a pair of
+distinct occurrences of one word whose left characters differ and whose right characters differ,
+and a maximal repeat is a word with such a pair.
+
+Following Pinho, Ferreira, Garcia and Rodrigues, a minimal absent word is a word `γ` with
+`|γ| ≥ 3` that does not occur in `S` while `γ` without its first letter and `γ` without its last
+letter do. For words of length at least two that is `MinimalAbsentWords.IsMinimalAbsent`, so here
+a minimal absent word is a word of length at least three satisfying it.
+
+## Main results
+
+* `isMaximalRepeat_of_isMinimalAbsent` (Theorem 1): if `lαr`, with letters `l` and `r`, satisfies
+  `IsMinimalAbsent`, then `α` is a maximal repeat.
+* `isMinimalAbsent_iff_not_mem_enclosingPairs` (Theorem 2): for letters `l` left of an occurrence
+  of `α` and `r` right of one, `lαr` satisfies `IsMinimalAbsent` exactly when the pair `(l, r)`
+  encloses no occurrence of `α`. For minimal absent words of length at least three `α` must be
+  nonempty, as `nil_middle_counterexample` shows with `S = ab`.
+* `encard_isMaximalRepeat_le` and `encard_isMinimalAbsent_le`: `S` has at most `|S|` maximal
+  repeats, and over a finite alphabet at most `|S| |σ|²` minimal absent words.
+* `isLeftDiverseInternalLabel_iff`: the maximal repeats are the path labels of the left-diverse
+  internal nodes of the suffix tree of `S`.
+* `isMaximalRepeat_iff_suffixArray` and `enclosing_iff_suffixArray`, over a linearly ordered
+  alphabet: the maximal repeats, and the characters around the occurrences of a word, read off the
+  suffix array of `S` with a sentinel appended, its LCP array and the Burrows–Wheeler transform.
+* `isMinimalAbsent_iff_exists_isMaximalRepeat`: the minimal absent words are the words `lαr` with
+  `α` a nonempty maximal repeat and `(l, r)` a pair of letters that Theorem 2 accepts.
+* `minimalAbsentWords_maximalRepeats`: all of these together, over a finite linearly ordered
+  alphabet.
+
+The bound on maximal repeats sends each of them to its last occurrence whose right character
+differs from that of its very last occurrence, which is one-to-one into `{0, …, |S| - 1}`. No
+running time is claimed for finding maximal repeats or minimal absent words.
+
+## References
+
+* A. J. Pinho, P. J. S. G. Ferreira, S. P. Garcia and J. M. O. S. Rodrigues, *On finding minimal
+  absent words*, BMC Bioinformatics 10 (2009), 137, Definitions 1–6, Theorems 1–2 and the
+  subsections "Suffix trees" and "Suffix arrays", <https://doi.org/10.1186/1471-2105-10-137>.
 -/
 
 @[expose] public section
@@ -50,7 +93,7 @@ def rightChar (S α : List σ) (p : ℕ) : Option σ :=
 @[simp] theorem leftChar_succ (S : List σ) (p : ℕ) : leftChar S (p + 1) = S[p]? := rfl
 
 -- A word followed by a letter is a prefix exactly when the word is and the letter comes next.
-theorem append_singleton_prefix_iff {α L : List σ} {r : σ} :
+private theorem append_singleton_prefix_iff {α L : List σ} {r : σ} :
     α ++ [r] <+: L ↔ α <+: L ∧ L[α.length]? = some r := by
   constructor
   · intro h
@@ -97,7 +140,7 @@ theorem matchAt_cons_append_singleton_iff {S α : List σ} {l r : σ} {p : ℕ} 
     exact ⟨⟨h, hr⟩, hl⟩
 
 -- An occurrence of `β` at `p` reads `β` from position `p` on.
-theorem getElem?_add_of_matchAt {S β : List σ} {p i : ℕ} (h : MatchAt β S p)
+private theorem getElem?_add_of_matchAt {S β : List σ} {p i : ℕ} (h : MatchAt β S p)
     (hi : i < β.length) : S[p + i]? = β[i]? := by
   rw [← List.getElem?_drop, List.getElem?_eq_getElem hi]
   exact (List.prefix_iff_getElem?.mp h.2) i hi
@@ -120,7 +163,7 @@ maximal repeat of `S` when some pair of zero-based positions `p₁`, `p₂` make
 maximal repeated pair of `S`: two distinct occurrences of `α` whose left characters differ and
 whose right characters differ, where the left character of the occurrence at position `0` is a
 virtual start character `#` and the right character of an occurrence that ends `S` is a virtual
-end character `†`, both outside `σ`. The empty word occurs at every position `0, …, |S|`. -/
+end character `†`, both outside `σ`. -/
 def IsMaximalRepeat (S α : List σ) : Prop :=
   ∃ p₁ p₂, IsMaximalRepeatedPair S p₁ p₂ α
 
@@ -215,7 +258,7 @@ end Enclosing
 /-! ### Minimal absent words -/
 
 -- A word of length at least two splits into its first letter, a middle and its last letter.
-theorem exists_cons_append_singleton {γ : List σ} (h : 2 ≤ γ.length) :
+private theorem exists_cons_append_singleton {γ : List σ} (h : 2 ≤ γ.length) :
     ∃ l α r, γ = l :: (α ++ [r]) := by
   obtain _ | ⟨l, s⟩ := γ
   · simp at h
@@ -447,7 +490,7 @@ end Count
 /-! ### Left and right diversity -/
 
 -- Two occurrences with different left characters and two with different right characters give a
--- maximal repeated pair (Gusfield, Theorem 7.12.2).
+-- maximal repeated pair.
 theorem isMaximalRepeat_of_leftChar_ne_of_rightChar_ne {S α : List σ} {i j p q : ℕ}
     (hi : MatchAt α S i) (hj : MatchAt α S j) (hl : leftChar S i ≠ leftChar S j)
     (hp : MatchAt α S p) (hq : MatchAt α S q) (hr : rightChar S α p ≠ rightChar S α q) :
@@ -473,7 +516,7 @@ open Cslib.Algorithms.Lean.SuffixTree
 
 -- A word tagged with `some` starts the terminated suffix at `i ≤ |S|` exactly when it occurs
 -- at `i`.
-theorem map_some_prefix_terminated_drop_iff {S α : List σ} {i : ℕ} (hi : i ≤ S.length) :
+private theorem map_some_prefix_terminated_drop_iff {S α : List σ} {i : ℕ} (hi : i ≤ S.length) :
     α.map some <+: (terminated S).drop i ↔ MatchAt α S i := by
   rw [terminated_drop S hi, matchAt_iff]
   constructor
@@ -482,7 +525,7 @@ theorem map_some_prefix_terminated_drop_iff {S α : List σ} {i : ℕ} (hi : i �
 
 -- In the terminated suffix at an occurrence of `α`, the symbol after `α` is its right
 -- character, the terminator standing for `†`.
-theorem map_some_append_prefix_terminated_drop {S α : List σ} {i : ℕ} (h : MatchAt α S i) :
+private theorem map_some_append_prefix_terminated_drop {S α : List σ} {i : ℕ} (h : MatchAt α S i) :
     α.map some ++ [rightChar S α i] <+: (terminated S).drop i := by
   rw [append_singleton_prefix_iff, map_some_prefix_terminated_drop_iff h.1, List.length_map]
   refine ⟨h, ?_⟩
@@ -500,8 +543,8 @@ theorem map_some_append_prefix_terminated_drop {S α : List σ} {i : ℕ} (h : M
     simp [he]
 
 -- A path below which the terminated suffix at `i` continues tags an occurrence at `i`.
-theorem exists_map_some_of_append_cons_eq {S : List σ} {w s : List (Option σ)} {c : Option σ}
-    {i : ℕ} (hi : i ≤ S.length) (h : w ++ c :: s = (terminated S).drop i) :
+private theorem exists_map_some_of_append_cons_eq {S : List σ} {w s : List (Option σ)}
+    {c : Option σ} {i : ℕ} (hi : i ≤ S.length) (h : w ++ c :: s = (terminated S).drop i) :
     ∃ α : List σ, w = α.map some ∧ MatchAt α S i := by
   rw [terminated_drop S hi] at h
   have hw : w <+: (S.drop i).map some := by
@@ -515,7 +558,7 @@ theorem exists_map_some_of_append_cons_eq {S : List σ} {w s : List (Option σ)}
   exact List.prefix_iff_eq_take.mp hw
 
 -- The symbol after an occurrence, read off a terminated suffix, is its right character.
-theorem rightChar_eq_of_append_cons_eq {S α : List σ} {s : List (Option σ)} {a : Option σ}
+private theorem rightChar_eq_of_append_cons_eq {S α : List σ} {s : List (Option σ)} {a : Option σ}
     {i : ℕ} (hi : i ≤ S.length) (h : α.map some ++ a :: s = (terminated S).drop i) :
     MatchAt α S i ∧ rightChar S α i = a := by
   have hm : MatchAt α S i := (map_some_prefix_terminated_drop_iff hi).mp ⟨a :: s, h⟩
@@ -527,14 +570,19 @@ theorem rightChar_eq_of_append_cons_eq {S α : List σ} {s : List (Option σ)} {
 variable [DecidableEq σ]
 
 -- The entries of the suffix tree are its terminated suffixes, each with its starting position.
-theorem mem_suffixTree_entries {S : List σ} {k : List (Option σ)} {i : ℕ} :
+private theorem mem_suffixTree_entries {S : List σ} {k : List (Option σ)} {i : ℕ} :
     (k, i) ∈ (suffixTree S).entries ↔ i ≤ S.length ∧ k = (terminated S).drop i := by
   rw [← RadixTrie.lookup_eq_some_iff_mem_entries (valid_suffixTree S)]
   exact ⟨eq_drop_of_lookup_suffixTree, fun ⟨hi, hk⟩ => hk ▸ lookup_suffix hi⟩
 
--- `w` is the path label of a left-diverse internal node of the suffix tree of `S`: a node, reached
--- from the root along whole edges, that has a child and two stored suffixes below it whose
--- starting positions have different left characters.
+/-- **Left-diverse internal node of the suffix tree of a string.** For a finite string `S` over an
+alphabet `σ` with decidable equality and a list `w` of letters of `σ` and terminators (`none`), `w`
+is the path label of a left-diverse internal node of the suffix tree of `S` (the radix trie of the
+suffixes of `S` with a terminator appended, each stored with its starting position) when some node
+of the suffix tree, reached from the root along whole edges whose labels spell `w`, has at least
+one child and stores below it two suffixes whose starting positions have different left
+characters. The left character of position `p` is `S[p - 1]`, or a virtual start character `#`
+outside `σ` when `p = 0`. -/
 def IsLeftDiverseInternalLabel (S : List σ) (w : List (Option σ)) : Prop :=
   ∃ u, (w, u) ∈ CCC.sites [] (suffixTree S) ∧ 0 < CCC.arity u ∧
     ∃ k₁ i k₂ j, (k₁, i) ∈ u.entries ∧ (k₂, j) ∈ u.entries ∧ leftChar S i ≠ leftChar S j
@@ -795,17 +843,14 @@ theorem isMaximalRepeat_iff_suffixArray {S α : List σ} :
     · rw [getD_bwt hk₁, getD_bwt hk₂] at hb
       exact fun h => hb (by rw [h])
     · intro hr
-      have hsame : sym k = sym (k + 1) := by rw [hs₀, hs₁, hr]
+      have hpre₀ := append_singleton_prefix_iff.mpr ⟨hpk₀, by rw [List.length_map]; exact hs₀⟩
+      have hpre₁ := append_singleton_prefix_iff.mpr ⟨hpk, by rw [List.length_map]; exact hs₁⟩
       have hgt : α.length + 1 ≤ lcp (row k) (row (k + 1)) := by
         refine le_lcp_iff.mpr ⟨le_min ?_ ?_, ?_⟩
-        · have := (append_singleton_prefix_iff.mpr ⟨hpk₀, by rw [List.length_map]; exact hs₀⟩).length_le
-          simpa using this
-        · have := (append_singleton_prefix_iff.mpr ⟨hpk, by rw [List.length_map]; exact hs₁⟩).length_le
-          simpa using this
-        · have e₀ := List.prefix_iff_eq_take.mp
-            (append_singleton_prefix_iff.mpr ⟨hpk₀, by rw [List.length_map]; exact hs₀⟩)
-          have e₁ := List.prefix_iff_eq_take.mp
-            (append_singleton_prefix_iff.mpr ⟨hpk, by rw [List.length_map]; exact hs₁⟩)
+        · simpa using hpre₀.length_le
+        · simpa using hpre₁.length_le
+        · have e₀ := List.prefix_iff_eq_take.mp hpre₀
+          have e₁ := List.prefix_iff_eq_take.mp hpre₁
           simp only [List.length_append, List.length_map, List.length_singleton] at e₀ e₁
           rw [← e₀, ← e₁, hr]
       rw [← getD_lcpArray hk, hk'] at hgt
@@ -866,5 +911,87 @@ theorem enclosing_iff_suffixArray {S α : List σ} {l r : σ} :
       exact ⟨_, hp, by rw [hl, hr]⟩
 
 end SuffixArray
+
+open Cslib.Algorithms.Lean.SuffixArray (suffix suffixArray lcpArray) in
+open BWT (withSentinel bwt) in
+/-- **Minimal absent words and maximal repeats.** Let `S` be a finite string over a finite,
+linearly ordered alphabet `σ`. Positions are zero-based, and a word `α` occurs at `p` when
+`p ≤ |S|` and `α` is a prefix of `S` with its first `p` letters removed. The left character of an
+occurrence at `p` is `S[p - 1]`, or a virtual start character `#` when `p = 0`, and its right
+character is `S[p + |α|]`, or a virtual end character `†` when `p + |α| = |S|`; both lie outside
+`σ`. Let `L_α` and `R_α` be the sets of left and right characters of the occurrences of `α`, and
+`E_α` the set of their pairs, the enclosing pairs. A minimal absent word of `S` is a word `γ` with
+`|γ| ≥ 3` and `IsMinimalAbsent S γ`. Then:
+
+1. a word `γ` with `|γ| ≥ 3` satisfies `IsMinimalAbsent S γ` exactly when `γ` does not occur in `S`
+   while `γ` without its first letter and `γ` without its last letter do;
+2. (Theorem 1) if `lαr`, with letters `l` and `r`, is a minimal absent word, then `α` is a maximal
+   repeat of `S`;
+3. (Theorem 2) if `α` is nonempty and the letters `l` and `r` lie in `L_α` and `R_α`, then `lαr`
+   is a minimal absent word exactly when `(l, r)` is not in `E_α`;
+4. for letters `a ≠ b`, the string `ab`, the empty word and `l = b`, `r = a` satisfy `b ∈ L_ε`,
+   `a ∈ R_ε` and `(b, a) ∉ E_ε`, yet `ba` is not a minimal absent word of `ab`;
+5. `S` has at most `|S|` maximal repeats and at most `|S| |σ|²` minimal absent words;
+6. the path labels of the left-diverse internal nodes of the suffix tree of `S`, in the sense of
+   `IsLeftDiverseInternalLabel`, are exactly the maximal repeats of `S` with each letter `c`
+   written `some c`;
+7. `α` is a maximal repeat of `S` exactly when, in the suffix array of `S` with the sentinel `⊥`
+   appended (the rows are the suffixes of that text in suffix-array order), some rows `k` and
+   `k + 1` with `k < |S|` have LCP-array entry `|α|` and row `k + 1` starts with `α`, and two rows
+   that start with `α` have different symbols in the Burrows–Wheeler transform of `S`;
+8. for letters `l` and `r`: `l ∈ L_α` exactly when some row that starts with `α` has the
+   Burrows–Wheeler symbol `l`; `r ∈ R_α` exactly when some row starts with `αr`; and
+   `(l, r) ∈ E_α` exactly when some row that starts with `αr` has the Burrows–Wheeler symbol `l`;
+9. the minimal absent words of `S` are exactly the words `lαr` with `α` a nonempty maximal repeat,
+   letters `l ∈ L_α` and `r ∈ R_α`, and `(l, r)` not in `E_α`.
+
+Source: A. J. Pinho, P. J. S. G. Ferreira, S. P. Garcia and J. M. O. S. Rodrigues, *On finding
+minimal absent words*, BMC Bioinformatics 10 (2009), 137, Definitions 1–6, Theorems 1–2 and the
+subsections "Suffix trees" and "Suffix arrays", <https://doi.org/10.1186/1471-2105-10-137>. -/
+theorem minimalAbsentWords_maximalRepeats [LinearOrder σ] [Fintype σ] (S : List σ) :
+    (∀ γ : List σ, 3 ≤ γ.length →
+      (IsMinimalAbsent S γ ↔ ¬ γ <:+: S ∧ γ.tail <:+: S ∧ γ.dropLast <:+: S)) ∧
+    (∀ (α : List σ) (l r : σ), 3 ≤ (l :: (α ++ [r])).length →
+      IsMinimalAbsent S (l :: (α ++ [r])) → IsMaximalRepeat S α) ∧
+    (∀ (α : List σ) (l r : σ), α ≠ [] → some l ∈ leftChars S α → some r ∈ rightChars S α →
+      (3 ≤ (l :: (α ++ [r])).length ∧ IsMinimalAbsent S (l :: (α ++ [r])) ↔
+        (some l, some r) ∉ enclosingPairs S α)) ∧
+    (∀ a b : σ, a ≠ b → some b ∈ leftChars [a, b] [] ∧ some a ∈ rightChars [a, b] [] ∧
+      (some b, some a) ∉ enclosingPairs [a, b] [] ∧
+      ¬ (3 ≤ [b, a].length ∧ IsMinimalAbsent [a, b] [b, a])) ∧
+    {α | IsMaximalRepeat S α}.encard ≤ S.length ∧
+    {γ | 3 ≤ γ.length ∧ IsMinimalAbsent S γ}.encard ≤ S.length * Fintype.card σ ^ 2 ∧
+    (∀ w : List (Option σ),
+      IsLeftDiverseInternalLabel S w ↔ ∃ α, IsMaximalRepeat S α ∧ w = α.map some) ∧
+    (∀ α : List σ, IsMaximalRepeat S α ↔
+      (∃ k < S.length, (lcpArray (withSentinel S)).getD k 0 = α.length ∧
+        α.map (↑) <+: suffix (withSentinel S) ((suffixArray (withSentinel S)).getD (k + 1) 0)) ∧
+      ∃ k₁ < S.length + 1, ∃ k₂ < S.length + 1,
+        α.map (↑) <+: suffix (withSentinel S) ((suffixArray (withSentinel S)).getD k₁ 0) ∧
+        α.map (↑) <+: suffix (withSentinel S) ((suffixArray (withSentinel S)).getD k₂ 0) ∧
+        (bwt S).getD k₁ ⊥ ≠ (bwt S).getD k₂ ⊥) ∧
+    (∀ (α : List σ) (l r : σ),
+      (some l ∈ leftChars S α ↔ ∃ k < S.length + 1,
+        α.map (↑) <+: suffix (withSentinel S) ((suffixArray (withSentinel S)).getD k 0) ∧
+        (bwt S).getD k ⊥ = ↑l) ∧
+      (some r ∈ rightChars S α ↔ ∃ k < S.length + 1,
+        (α ++ [r]).map (↑) <+: suffix (withSentinel S) ((suffixArray (withSentinel S)).getD k 0)) ∧
+      ((some l, some r) ∈ enclosingPairs S α ↔ ∃ k < S.length + 1,
+        (α ++ [r]).map (↑) <+: suffix (withSentinel S) ((suffixArray (withSentinel S)).getD k 0) ∧
+        (bwt S).getD k ⊥ = ↑l)) ∧
+    (∀ γ : List σ, 3 ≤ γ.length ∧ IsMinimalAbsent S γ ↔ ∃ α l r, IsMaximalRepeat S α ∧ α ≠ [] ∧
+      some l ∈ leftChars S α ∧ some r ∈ rightChars S α ∧
+        (some l, some r) ∉ enclosingPairs S α ∧ γ = l :: (α ++ [r])) := by
+  refine ⟨fun γ h => isMinimalAbsent_iff (by omega), fun α l r _ h =>
+    isMaximalRepeat_of_isMinimalAbsent h, ?_, fun a b hab => nil_middle_counterexample hab,
+    encard_isMaximalRepeat_le S, encard_isMinimalAbsent_le S,
+    fun w => isLeftDiverseInternalLabel_iff, fun α => isMaximalRepeat_iff_suffixArray,
+    fun α l r => enclosing_iff_suffixArray, fun γ => isMinimalAbsent_iff_exists_isMaximalRepeat⟩
+  intro α l r hα hl hr
+  rw [← isMinimalAbsent_iff_not_mem_enclosingPairs hl hr]
+  refine ⟨fun h => h.2, fun h => ⟨?_, h⟩⟩
+  have := List.length_pos_iff.mpr hα
+  simp only [List.length_cons, List.length_append]
+  omega
 
 end Cslib.Bioinformatics.Indexing.MaximalRepeats
