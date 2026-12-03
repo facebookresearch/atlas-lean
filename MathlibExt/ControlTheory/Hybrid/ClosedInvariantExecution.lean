@@ -23,14 +23,24 @@ Jump labels are edge identifiers, so parallel edges may have different guards an
 Finite executions and finite paths in the timed transition system reach the same states.
 The half-open ODE model uses a separate execution semantics.
 
+The state space is the full product of locations and continuous coordinates.
+An initial state need not satisfy its location invariant, and a jump need not start
+inside its source invariant. A jump must still land in its target invariant, and each
+time step stays inside the invariant, including its endpoints.
+
 ## References
 
 * T. A. Henzinger, P. W. Kopke, A. Puri and P. Varaiya,
   *What's Decidable About Hybrid Automata?*, §2 (multigraph and timed transitions).
   <https://www2.eecs.berkeley.edu/Pubs/TechRpts//1998/ERL-98-22.pdf>
+  Their rectangular model uses invariant-respecting states and admits a single smooth arc for each
+  positive time transition. Here the sets need not be rectangular, and positive time steps may
+  concatenate arcs without requiring a derivative at the join.
 * S. Prajna and A. Jadbabaie, *Safety Verification of Hybrid Systems Using Barrier
   Certificates*, §2 (differential inclusion and relational jumps).
   <https://web.mit.edu/~jadbabai/www/papers/hscc04_2.pdf>
+  Their well-posedness assumption requires initial states and both endpoints of jumps to satisfy
+  their location invariants. Here only the target endpoint of a jump must do so.
 -/
 
 public section
@@ -102,7 +112,8 @@ theorem TimeStep.location_eq {r : ℝ≥0} {s t : State} (h : H.TimeStep r s t) 
   | append _ _ ih₁ ih₂ => exact ih₁.trans ih₂
 
 /-- A jump follows a specified edge, checks its guard and reset, and enters a state
-    satisfying the target invariant. -/
+    satisfying the target invariant. The pre-jump coordinate need not satisfy the source
+    invariant. -/
 inductive JumpStep (e : E) : State → State → Prop where
   /-- An enabled reset into the invariant at the target of `e`. -/
   | step (x y : Point) (guard : x ∈ H.guard e) (reset : y ∈ H.reset e x)
@@ -127,7 +138,9 @@ private abbrev Step (s t : State) := ∃ label, H.Transition label s t
 def Executes (s t : State) : Prop :=
   ∃ u, Relation.ReflTransGen (Block H) s u ∧ Dwell H u t
 
-/-- A state is reachable if it ends a finite execution from an initial state. -/
+/-- A state is reachable if it ends a finite execution from an initial state.
+    Every initial state is reachable by the empty execution, even if it is outside its location
+    invariant. An enabled jump from such an initial state also gives a reachable state. -/
 def Reachable (t : State) : Prop := ∃ s ∈ H.initial, H.Executes s t
 
 private theorem dwellThenTime {s t u : State} {r : ℝ≥0}
@@ -177,6 +190,21 @@ theorem reachable_iff_timedPath (t : State) :
   constructor <;> rintro ⟨s, hs, h⟩
   · exact ⟨s, hs, (H.executes_iff_timedPath s t).1 h⟩
   · exact ⟨s, hs, (H.executes_iff_timedPath s t).2 h⟩
+
+/-- If the initial states satisfy their location invariants, then so do all reachable states. -/
+theorem Reachable.mem_invariant {t : State} (h : H.Reachable t)
+    (initial_mem : ∀ s ∈ H.initial, s.2 ∈ H.invariant s.1) :
+    t.2 ∈ H.invariant t.1 := by
+  obtain ⟨s, hs, path⟩ := (H.reachable_iff_timedPath t).1 h
+  induction path with
+  | refl => exact initial_mem s hs
+  | tail _ step _ =>
+    obtain ⟨_, step⟩ := step
+    cases step with
+    | time ht => exact ht.endpoint_mem.2
+    | jump hj =>
+      cases hj with
+      | step _ _ _ _ hm => exact hm
 
 end ClosedInvariantAutomaton
 
