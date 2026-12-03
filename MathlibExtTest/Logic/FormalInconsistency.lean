@@ -17,6 +17,7 @@ open MathlibExt.Logic.FormalInconsistency FirstOrder
 private inductive Op : ℕ → Type
   | neg : Op 1
   | cons : Op 1
+  | conj : Op 2
 
 private abbrev sig : Language := ⟨Op, fun _ => Empty⟩
 private abbrev negSym : sig.Functions 1 := Op.neg
@@ -35,6 +36,7 @@ private def val {V : Type*} (v : V → Fin 3) : sig.Term V → Fin 3
   | .var i => v i
   | .func .neg ts => val v (ts 0) + 1
   | .func .cons ts => val v (ts 0) + 2
+  | .func .conj ts => min (val v (ts 0)) (val v (ts 1))
 
 private def entails (Γ : Set (sig.Term ℕ)) (a : sig.Term ℕ) : Prop :=
   ∀ v : ℕ → Fin 3, (∀ b ∈ Γ, val v b ≠ 2) → val v a ≠ 2
@@ -103,43 +105,114 @@ example : ¬ FinitelyGentlyExplosive negSym (fun _ _ => True) ∅ := by
 -- with no positive connectives, atom 0 is a positive conclusion at the empty context.
 example {B : Language} (θ : B.Functions 1)
     (e : positiveLanguage sig negSym ≃ᴸ positiveLanguage B θ) :
-    ¬ PositivelyPreserving negSym (fun _ _ => True) θ (fun _ _ => False) e := by
+    ¬ PositivelyPreserving negSym (fun _ _ => True) θ (fun _ _ => False) none e := by
   intro h
   exact (h ∅ (.var 0)).mp trivial
 
--- Primitive negation is not in the positive signature, whereas the other primitive
--- unary connective is. Both positive consequences and their arities are therefore tested.
+-- A nondesignated unary symbol remains available; declaring it the primitive consistency
+-- connective removes it from the positive language.
 example : ∃ c : (positiveLanguage sig negSym).Functions 1,
-    (positiveInclusion negSym).onFunction c = consSym :=
-  ⟨⟨consSym, by intro h; cases h⟩, rfl⟩
+    (positiveInclusion negSym).onFunction c = consSym := by
+  refine ⟨⟨consSym, ?_, ?_⟩, rfl⟩
+  · intro h; cases h
+  · simp
 
-example (c : (positiveLanguage sig negSym).Functions 1) :
-    (positiveInclusion negSym).onFunction c ≠ negSym := by
-  intro h
-  exact c.property (by simpa [positiveInclusion] using congrArg (Sigma.mk 1) h)
+private abbrev extPos := positiveLanguage sig negSym (some consSym)
 
--- Give the base logic a negation that exchanges designated and undesignated values, while
--- keeping the interpretation of every positive connective and variable identical.
-private def baseVal (v : ℕ → Fin 3) : sig.Term ℕ → Fin 3
+example (c : extPos.Functions 1) :
+    (positiveInclusion negSym (some consSym)).onFunction c ≠ consSym := by
+  intro heq
+  exact c.property.2 _ rfl (congrArg (Sigma.mk 1) heq)
+
+-- The base has conjunction and negation but no primitive consistency symbol. The positive
+-- language still has a binary connective, so its formulas need not be just variables.
+private inductive BaseOp : ℕ → Type
+  | neg : BaseOp 1
+  | conj : BaseOp 2
+
+private abbrev baseSig : Language := ⟨BaseOp, fun _ => Empty⟩
+private abbrev baseNeg : baseSig.Functions 1 := BaseOp.neg
+private abbrev basePos := positiveLanguage baseSig baseNeg
+
+private def extConj : extPos.Functions 2 := by
+  refine ⟨Op.conj, ?_, ?_⟩
+  · intro h; cases h
+  · rintro c _ h; cases h
+
+private def baseConj : basePos.Functions 2 := by
+  refine ⟨BaseOp.conj, ?_, ?_⟩
+  · intro h; cases h
+  · simp
+
+private def toBase {n : ℕ} (f : extPos.Functions n) : basePos.Functions n := by
+  obtain ⟨f, hf, hc⟩ := f
+  cases f with
+  | neg => exact (hf rfl).elim
+  | cons => exact (hc _ rfl rfl).elim
+  | conj => exact baseConj
+
+private def fromBase {n : ℕ} (f : basePos.Functions n) : extPos.Functions n := by
+  obtain ⟨f, hf, _⟩ := f
+  cases f with
+  | neg => exact (hf rfl).elim
+  | conj => exact extConj
+
+private def basisEquiv : extPos ≃ᴸ basePos where
+  toLHom := ⟨fun {_} f => toBase f, fun {_} r => nomatch r⟩
+  invLHom := ⟨fun {_} f => fromBase f, fun {_} r => nomatch r⟩
+  left_inv := by
+    apply Language.LHom.funext
+    · funext n f
+      obtain ⟨f, hf, hc⟩ := f
+      cases f with
+      | neg => exact (hf rfl).elim
+      | cons => exact (hc _ rfl rfl).elim
+      | conj => rfl
+    · funext n r; exact nomatch r
+  right_inv := by
+    apply Language.LHom.funext
+    · funext n f
+      obtain ⟨f, hf, _⟩ := f
+      cases f with
+      | neg => exact (hf rfl).elim
+      | conj => rfl
+    · funext n r; exact nomatch r
+
+-- If only negation is removed from the extension, no language equivalence can exist:
+-- the image of the consistency connective would have to be a positive unary base symbol.
+example : ¬ Nonempty (positiveLanguage sig negSym ≃ᴸ basePos) := by
+  rintro ⟨e⟩
+  have c : (positiveLanguage sig negSym).Functions 1 := by
+    refine ⟨consSym, ?_, ?_⟩
+    · intro h; cases h
+    · simp
+  obtain ⟨op, h, _⟩ := e.toLHom.onFunction c
+  cases op with
+  | neg => exact h rfl
+
+private def baseVal (v : ℕ → Fin 3) : baseSig.Term ℕ → Fin 3
   | .var n => v n
   | .func .neg ts => if baseVal v (ts 0) = 2 then 0 else 2
-  | .func .cons ts => baseVal v (ts 0) + 2
+  | .func .conj ts => min (baseVal v (ts 0)) (baseVal v (ts 1))
 
-private def baseEntails (Γ : Set (sig.Term ℕ)) (a : sig.Term ℕ) : Prop :=
+private def baseEntails (Γ : Set (baseSig.Term ℕ)) (a : baseSig.Term ℕ) : Prop :=
   ∀ v : ℕ → Fin 3, (∀ b ∈ Γ, baseVal v b ≠ 2) → baseVal v a ≠ 2
 
-private theorem same_positive (v : ℕ → Fin 3) (a : (positiveLanguage sig negSym).Term ℕ) :
-    baseVal v ((positiveInclusion negSym).onTerm a) = val v ((positiveInclusion negSym).onTerm a) := by
+private theorem same_positive (v : ℕ → Fin 3) (a : extPos.Term ℕ) :
+    baseVal v ((positiveInclusion baseNeg).onTerm (basisEquiv.onTerm a)) =
+      val v ((positiveInclusion negSym (some consSym)).onTerm a) := by
   induction a with
   | var => rfl
   | @func k f xs ih =>
-    obtain ⟨op, h⟩ := f
+    obtain ⟨op, h, hc⟩ := f
     cases op with
     | neg => exact (h rfl).elim
-    | cons => exact congrArg (· + 2) (ih 0)
+    | cons => exact (hc _ rfl rfl).elim
+    | conj => exact congrArg₂ min (ih 0) (ih 1)
 
-example : IsCSystemWithConsistencyOver negSym entails negSym baseEntails (.refl _) := by
-  refine ⟨⟨consSchema, cyclic_lfi⟩, ?_, ?_⟩
+example : IsCSystemWithConsistencyOver negSym entails baseNeg baseEntails (some consSym)
+    basisEquiv := by
+  refine ⟨cyclic_lfi, ?_, ?_⟩
   · rintro ⟨Γ, ⟨a, ha, hn⟩, h⟩
     apply h
     intro b v hΓ
@@ -148,10 +221,20 @@ example : IsCSystemWithConsistencyOver negSym entails negSym baseEntails (.refl 
     change (if baseVal v a = 2 then 0 else 2) ≠ 2 at h₂
     simp [h₁] at h₂
   · intro Γ a
-    have hid : ∀ t : (positiveLanguage sig negSym).Term ℕ,
-        (Language.LEquiv.refl _).onTerm t = t := by intro t; simp [Language.LEquiv.onTerm]
-    change entails _ _ ↔ baseEntails _ _
-    simp only [entails, baseEntails, Set.forall_mem_image, Function.comp_apply, hid, same_positive]
+    simp only [entails, baseEntails, Set.forall_mem_image, Function.comp_apply]
+    constructor
+    · intro h v hv
+      rw [same_positive v a]
+      apply h v
+      intro t ht
+      rw [← same_positive v t]
+      exact hv ht
+    · intro h v hv
+      rw [← same_positive v a]
+      apply h v
+      intro t ht
+      rw [same_positive v t]
+      exact hv ht
 
 -- Pac has no unary consistency schemata that restore explosion. At the middle truth value,
 -- negation and all three binary connectives preserve the middle value. Give atom 0 that
