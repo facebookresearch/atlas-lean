@@ -54,6 +54,7 @@
 - [Deficiency via the stoichiometric matrix rank, and its nonnegativity](complexes-linkage-rank-nonneg.md)
 - [A network with linearly independent complexes has deficiency zero](complexes-linkage-finrank-eq-zero-of-lin.md)
 - [Deficiency-zero theorem, non-weakly-reversible case](not-exists-positive-equilibrium.md)
+- [Local asymptotic stability at deficiency zero](stability-composition/README.md)
 
 ## Related topics
 
