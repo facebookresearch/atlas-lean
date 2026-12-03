@@ -106,7 +106,13 @@ first point, whose law is `ProbabilityTheory.IsPoissonProcess.hasLaw_interarriva
 
 * S. Nik-Zainal, L. B. Alexandrov, D. C. Wedge et al., *Mutational processes molding the genomes
   of 21 breast cancers*, Cell 149 (2012), 979–993, doi:10.1016/j.cell.2012.04.024, PMC3414841,
-  Results, "Regional Hypermutation, Kataegis, Is Common in Breast Cancer", and Figures 3 and S2.
+  Results, "Regional Hypermutation, Kataegis, Is Common in Breast Cancer", and Figures 3 and S2
+  (intermutation distances and rainfall plots).
+* W. Feller, *An Introduction to Probability Theory and Its Applications*, Vol. I, 3rd ed., Wiley
+  (1968), §VI.1 and §VI.8 (Bernoulli trials and their waiting times).
+* J. F. C. Kingman, *Poisson Processes*, Oxford University Press (1993), ch. 4.
+* S. Karlin, H. M. Taylor, *A First Course in Stochastic Processes*, 2nd ed., Academic Press
+  (1975), ch. 4.
 -/
 
 @[expose] public section
@@ -139,7 +145,9 @@ def intermutationDistance {α : Type*} [Sub α] (p : ℕ → α) (i : ℕ) : α 
 the mutations genomically along the horizontal axis and shows the mutation at `p (i + 1)` at
 height `log₁₀ (d i)`, where `d i = p (i + 1) - p i` is its intermutation distance; here the
 horizontal coordinate is the position itself, so the point is `(p (i + 1), log₁₀ (d i))`. A
-cluster of closely spaced mutations appears as a band below the bulk.
+cluster of closely spaced mutations appears as a band below the bulk. For `d i ≤ 0`, which does
+not occur for increasing positions, the height is `Real.logb 10 (d i)`, that is `log₁₀ |d i|`
+for `d i < 0` and `0` for `d i = 0`.
 
 Source: S. Nik-Zainal et al., *Mutational processes molding the genomes of 21 breast cancers*,
 Cell 149 (2012), 979–993, PMC3414841, Results, "Regional Hypermutation, Kataegis, Is Common in
@@ -200,7 +208,10 @@ def IsShortGapRun {α : Type*} [Sub α] [LE α] (p : ℕ → α) (i k : ℕ) (x 
 
 /-- **Bernoulli model of uniform mutation.** The random variables `X s : Ω → Bool` record whether
 base `s = 0, 1, 2, …` of a half-infinite chromosome is mutated: they are independent under the
-probability measure `P`, and each base is mutated with probability `q`. -/
+probability measure `P`, and each base is mutated with probability `q`.
+
+Source: W. Feller, *An Introduction to Probability Theory and Its Applications*, Vol. I, 3rd ed.,
+Wiley (1968), §VI.1. -/
 structure IsBernoulliSiteModel (X : ℕ → Ω → Bool) (q : unitInterval) (P : Measure Ω) : Prop where
   /-- `P` is a probability measure. -/
   isProbabilityMeasure : IsProbabilityMeasure P
@@ -214,7 +225,11 @@ structure IsBernoulliSiteModel (X : ℕ → Ω → Bool) (q : unitInterval) (P :
 /-- **Mutated bases in genomic order.** `mutationSite X k ω` is the `k`-th base `s` (counted from
 `0`) with `X s ω = true`, so that `mutationSite X 0 ω < mutationSite X 1 ω < ⋯` are the mutated
 bases in order when infinitely many bases are mutated; otherwise `Nat.nth` returns `0` past the
-last one. -/
+last one.
+
+Source: W. Feller, *An Introduction to Probability Theory and Its Applications*, Vol. I, 3rd ed.,
+Wiley (1968), §VI.8; S. Nik-Zainal et al., *Mutational processes molding the genomes of 21 breast
+cancers*, Cell 149 (2012), 979–993, PMC3414841, Figure 3. -/
 noncomputable def mutationSite (X : ℕ → Ω → Bool) (k : ℕ) (ω : Ω) : ℕ :=
   Nat.nth (fun s => X s ω = true) k
 
@@ -682,9 +697,8 @@ private lemma iIndepFun_siteSeq (hX : IsBernoulliSiteModel X q P) (hq : q ≠ 0)
 mutated independently with probability `q ≠ 0`, the intermutation distances
 `d j = mutationSite X (j + 1) - mutationSite X j` of the mutated bases are independent.
 
-Source: S. Nik-Zainal et al., *Mutational processes molding the genomes of 21 breast cancers*,
-Cell 149 (2012), 979–993, PMC3414841, Results, "Regional Hypermutation, Kataegis, Is Common in
-Breast Cancer" (intermutation distances and rainfall plots). -/
+Source: W. Feller, *An Introduction to Probability Theory and Its Applications*, Vol. I, 3rd ed.,
+Wiley (1968), §VI.8. -/
 theorem iIndepFun_intermutationDistance (hX : IsBernoulliSiteModel X q P) (hq : q ≠ 0) :
     ProbabilityTheory.iIndepFun (fun j ω => intermutationDistance (mutationSite X · ω) j) P :=
   (hX.iIndepFun_siteSeq hq).1.precomp (g := Nat.succ) Nat.succ_injective
@@ -696,9 +710,8 @@ of `geometricMeasure q` (the law of the number of failures before the first succ
 `n ↦ n + 1`, so that `P(d j = x) = (1 - q)^(x - 1) q` for `x ≥ 1`
 (`IsBernoulliSiteModel.measureReal_intermutationDistance_eq`).
 
-Source: S. Nik-Zainal et al., *Mutational processes molding the genomes of 21 breast cancers*,
-Cell 149 (2012), 979–993, PMC3414841, Results, "Regional Hypermutation, Kataegis, Is Common in
-Breast Cancer" (intermutation distances and rainfall plots). -/
+Source: W. Feller, *An Introduction to Probability Theory and Its Applications*, Vol. I, 3rd ed.,
+Wiley (1968), §VI.8. -/
 theorem hasLaw_intermutationDistance (hX : IsBernoulliSiteModel X q P) (hq : q ≠ 0) (j : ℕ) :
     HasLaw (fun ω => intermutationDistance (mutationSite X · ω) j)
       ((geometricMeasure q).map Nat.succ) P :=
@@ -708,9 +721,8 @@ theorem hasLaw_intermutationDistance (hX : IsBernoulliSiteModel X q P) (hq : q �
 mutated independently with probability `q ≠ 0`, each intermutation distance takes the value
 `x ≥ 1` with probability `(1 - q)^(x - 1) q`.
 
-Source: S. Nik-Zainal et al., *Mutational processes molding the genomes of 21 breast cancers*,
-Cell 149 (2012), 979–993, PMC3414841, Results, "Regional Hypermutation, Kataegis, Is Common in
-Breast Cancer" (intermutation distances and rainfall plots). -/
+Source: W. Feller, *An Introduction to Probability Theory and Its Applications*, Vol. I, 3rd ed.,
+Wiley (1968), §VI.8. -/
 theorem measureReal_intermutationDistance_eq (hX : IsBernoulliSiteModel X q P) (hq : q ≠ 0)
     (j : ℕ) {x : ℕ} (hx : 1 ≤ x) :
     P.real {ω | intermutationDistance (mutationSite X · ω) j = x} = (1 - q) ^ (x - 1) * q := by
@@ -743,9 +755,8 @@ private lemma measure_le (hX : IsBernoulliSiteModel X q P) (hq : q ≠ 0) (j x :
 are mutated independently with probability `q ≠ 0`, each intermutation distance is at most
 `x ∈ ℕ` with probability `1 - (1 - q)^x`.
 
-Source: S. Nik-Zainal et al., *Mutational processes molding the genomes of 21 breast cancers*,
-Cell 149 (2012), 979–993, PMC3414841, Results, "Regional Hypermutation, Kataegis, Is Common in
-Breast Cancer" (intermutation distances and rainfall plots). -/
+Source: W. Feller, *An Introduction to Probability Theory and Its Applications*, Vol. I, 3rd ed.,
+Wiley (1968), §VI.8. -/
 theorem measureReal_intermutationDistance_le (hX : IsBernoulliSiteModel X q P) (hq : q ≠ 0)
     (j x : ℕ) :
     P.real {ω | intermutationDistance (mutationSite X · ω) j ≤ x} = 1 - (1 - q) ^ x := by
@@ -757,9 +768,8 @@ theorem measureReal_intermutationDistance_le (hX : IsBernoulliSiteModel X q P) (
 /-- **Mean intermutation distance in the Bernoulli model.** If the bases are mutated independently
 with probability `q ≠ 0`, each intermutation distance has mean `1 / q`.
 
-Source: S. Nik-Zainal et al., *Mutational processes molding the genomes of 21 breast cancers*,
-Cell 149 (2012), 979–993, PMC3414841, Results, "Regional Hypermutation, Kataegis, Is Common in
-Breast Cancer" (intermutation distances and rainfall plots). -/
+Source: W. Feller, *An Introduction to Probability Theory and Its Applications*, Vol. I, 3rd ed.,
+Wiley (1968), §VI.8. -/
 theorem integral_intermutationDistance (hX : IsBernoulliSiteModel X q P) (hq : q ≠ 0) (j : ℕ) :
     ∫ ω, ((intermutationDistance (mutationSite X · ω) j : ℕ) : ℝ) ∂P = (q : ℝ)⁻¹ := by
   have hlaw := hX.hasLaw_intermutationDistance hq j
@@ -806,9 +816,8 @@ theorem integral_intermutationDistance (hX : IsBernoulliSiteModel X q P) (hq : q
 independently with probability `q ≠ 0`, the `k` consecutive intermutation distances
 `d i, …, d (i + k - 1)` are all at most `x ∈ ℕ` with probability `(1 - (1 - q)^x)^k`.
 
-Source: S. Nik-Zainal et al., *Mutational processes molding the genomes of 21 breast cancers*,
-Cell 149 (2012), 979–993, PMC3414841, Results, "Regional Hypermutation, Kataegis, Is Common in
-Breast Cancer" (intermutation distances and rainfall plots). -/
+Source: W. Feller, *An Introduction to Probability Theory and Its Applications*, Vol. I, 3rd ed.,
+Wiley (1968), §VI.8. -/
 theorem measureReal_isShortGapRun (hX : IsBernoulliSiteModel X q P) (hq : q ≠ 0) (i k x : ℕ) :
     P.real {ω | IsShortGapRun (mutationSite X · ω) i k x} = (1 - (1 - q) ^ x) ^ k := by
   have hind := (hX.iIndepFun_intermutationDistance hq).precomp (g := fun j => i + j)
@@ -840,9 +849,8 @@ are mutated independently with probability `q`, `0 < q < 1`, then for every thre
 start `i`, the probability `(1 - (1 - q)^x)^k` that the `k` consecutive intermutation distances
 `d i, …, d (i + k - 1)` are all at most `x` tends to `0` as `k → ∞`.
 
-Source: S. Nik-Zainal et al., *Mutational processes molding the genomes of 21 breast cancers*,
-Cell 149 (2012), 979–993, PMC3414841, Results, "Regional Hypermutation, Kataegis, Is Common in
-Breast Cancer" (intermutation distances and rainfall plots). -/
+Source: W. Feller, *An Introduction to Probability Theory and Its Applications*, Vol. I, 3rd ed.,
+Wiley (1968), §VI.8. -/
 theorem tendsto_measureReal_isShortGapRun (hX : IsBernoulliSiteModel X q P) (hq : q ≠ 0)
     (hq1 : (q : ℝ) < 1) (i x : ℕ) :
     Tendsto (fun k => P.real {ω | IsShortGapRun (mutationSite X · ω) i k x}) atTop (𝓝 0) := by
@@ -859,9 +867,8 @@ independently with probability `q ≠ 0`, the probability that for some start `i
 consecutive intermutation distances `d i, …, d (i + k - 1)` are all at most `x ∈ ℕ` is at most
 `n (1 - (1 - q)^x)^k`.
 
-Source: S. Nik-Zainal et al., *Mutational processes molding the genomes of 21 breast cancers*,
-Cell 149 (2012), 979–993, PMC3414841, Results, "Regional Hypermutation, Kataegis, Is Common in
-Breast Cancer" (intermutation distances and rainfall plots). -/
+Source: W. Feller, *An Introduction to Probability Theory and Its Applications*, Vol. I, 3rd ed.,
+Wiley (1968), §VI.8. -/
 theorem measureReal_exists_isShortGapRun_le (hX : IsBernoulliSiteModel X q P) (hq : q ≠ 0)
     (n k x : ℕ) :
     P.real {ω | ∃ i < n, IsShortGapRun (mutationSite X · ω) i k x} ≤
@@ -883,13 +890,20 @@ end IsBernoulliSiteModel
 points are the mutations along a chromosome (positions in bases from the origin `0`),
 `poissonMutationSite N k ω` is the position of the `(k + 1)`-th point, the first time
 `PoissonProcess.hittingTime N (k + 1) ω` at which the path of `N` reaches `k + 1`; so the
-`k`-th mutation, counted from `0`, is at `poissonMutationSite N k ω`. -/
+`k`-th mutation, counted from `0`, is at `poissonMutationSite N k ω`. When the path never
+reaches `k + 1`, the hitting time, an infimum over the empty set, is `0`.
+
+Source: J. F. C. Kingman, *Poisson Processes*, Oxford University Press (1993), ch. 4; S. Karlin,
+H. M. Taylor, *A First Course in Stochastic Processes*, 2nd ed., Academic Press (1975), ch. 4. -/
 noncomputable def poissonMutationSite (N : ℝ≥0 → Ω → ℕ) (k : ℕ) (ω : Ω) : ℝ :=
   PoissonProcess.hittingTime N (k + 1) ω
 
 /-- **Intermutation distances of a Poisson process are interarrival times.** The intermutation
 distance `d j` of the points of a counting process `N` is the interarrival time
-`PoissonProcess.interarrival N (j + 1)` between its `(j + 1)`-th and `(j + 2)`-th points. -/
+`PoissonProcess.interarrival N (j + 1)` between its `(j + 1)`-th and `(j + 2)`-th points.
+
+Source: J. F. C. Kingman, *Poisson Processes*, Oxford University Press (1993), ch. 4; S. Karlin,
+H. M. Taylor, *A First Course in Stochastic Processes*, 2nd ed., Academic Press (1975), ch. 4. -/
 theorem intermutationDistance_poissonMutationSite (N : ℝ≥0 → Ω → ℕ) (ω : Ω) (j : ℕ) :
     intermutationDistance (poissonMutationSite N · ω) j = PoissonProcess.interarrival N (j + 1) ω :=
   rfl
@@ -899,9 +913,8 @@ variable {N : ℝ≥0 → Ω → ℕ} {r : ℝ≥0}
 /-- **Independent intermutation distances in the Poisson model.** If the mutations are the points
 of a Poisson process `N` of rate `r > 0` per base, their intermutation distances are independent.
 
-Source: S. Nik-Zainal et al., *Mutational processes molding the genomes of 21 breast cancers*,
-Cell 149 (2012), 979–993, PMC3414841, Results, "Regional Hypermutation, Kataegis, Is Common in
-Breast Cancer" (intermutation distances and rainfall plots). -/
+Source: J. F. C. Kingman, *Poisson Processes*, Oxford University Press (1993), ch. 4; S. Karlin,
+H. M. Taylor, *A First Course in Stochastic Processes*, 2nd ed., Academic Press (1975), ch. 4. -/
 theorem iIndepFun_intermutationDistance_poissonMutationSite (hN : IsPoissonProcess N r P)
     (hr : 0 < r) :
     iIndepFun (fun j ω => intermutationDistance (poissonMutationSite N · ω) j) P :=
@@ -911,9 +924,8 @@ theorem iIndepFun_intermutationDistance_poissonMutationSite (hN : IsPoissonProce
 of a Poisson process `N` of rate `r > 0` per base, each intermutation distance has the exponential
 law of rate `r`.
 
-Source: S. Nik-Zainal et al., *Mutational processes molding the genomes of 21 breast cancers*,
-Cell 149 (2012), 979–993, PMC3414841, Results, "Regional Hypermutation, Kataegis, Is Common in
-Breast Cancer" (intermutation distances and rainfall plots). -/
+Source: J. F. C. Kingman, *Poisson Processes*, Oxford University Press (1993), ch. 4; S. Karlin,
+H. M. Taylor, *A First Course in Stochastic Processes*, 2nd ed., Academic Press (1975), ch. 4. -/
 theorem hasLaw_intermutationDistance_poissonMutationSite (hN : IsPoissonProcess N r P)
     (hr : 0 < r) (j : ℕ) :
     HasLaw (fun ω => intermutationDistance (poissonMutationSite N · ω) j) (expMeasure r) P :=
@@ -923,9 +935,8 @@ theorem hasLaw_intermutationDistance_poissonMutationSite (hN : IsPoissonProcess 
 are the points of a Poisson process of rate `r > 0` per base, each intermutation distance is at
 most `x ≥ 0` with probability `1 - e^{-r x}`.
 
-Source: S. Nik-Zainal et al., *Mutational processes molding the genomes of 21 breast cancers*,
-Cell 149 (2012), 979–993, PMC3414841, Results, "Regional Hypermutation, Kataegis, Is Common in
-Breast Cancer" (intermutation distances and rainfall plots). -/
+Source: J. F. C. Kingman, *Poisson Processes*, Oxford University Press (1993), ch. 4; S. Karlin,
+H. M. Taylor, *A First Course in Stochastic Processes*, 2nd ed., Academic Press (1975), ch. 4. -/
 theorem measureReal_intermutationDistance_poissonMutationSite_le (hN : IsPoissonProcess N r P)
     (hr : 0 < r) (j : ℕ) {x : ℝ} (hx : 0 ≤ x) :
     P.real {ω | intermutationDistance (poissonMutationSite N · ω) j ≤ x} =
@@ -936,9 +947,8 @@ theorem measureReal_intermutationDistance_poissonMutationSite_le (hN : IsPoisson
 /-- **Mean intermutation distance in the Poisson model.** If the mutations are the points of a
 Poisson process of rate `r > 0` per base, each intermutation distance has mean `1 / r`.
 
-Source: S. Nik-Zainal et al., *Mutational processes molding the genomes of 21 breast cancers*,
-Cell 149 (2012), 979–993, PMC3414841, Results, "Regional Hypermutation, Kataegis, Is Common in
-Breast Cancer" (intermutation distances and rainfall plots). -/
+Source: J. F. C. Kingman, *Poisson Processes*, Oxford University Press (1993), ch. 4; S. Karlin,
+H. M. Taylor, *A First Course in Stochastic Processes*, 2nd ed., Academic Press (1975), ch. 4. -/
 theorem integral_intermutationDistance_poissonMutationSite (hN : IsPoissonProcess N r P)
     (hr : 0 < r) (j : ℕ) :
     ∫ ω, intermutationDistance (poissonMutationSite N · ω) j ∂P = (r : ℝ)⁻¹ :=
@@ -956,9 +966,8 @@ private lemma measure_le_poissonMutationSite (hN : IsPoissonProcess N r P) (hr :
 points of a Poisson process of rate `r > 0` per base, the `k` consecutive intermutation distances
 `d i, …, d (i + k - 1)` are all at most `x ≥ 0` with probability `(1 - e^{-r x})^k`.
 
-Source: S. Nik-Zainal et al., *Mutational processes molding the genomes of 21 breast cancers*,
-Cell 149 (2012), 979–993, PMC3414841, Results, "Regional Hypermutation, Kataegis, Is Common in
-Breast Cancer" (intermutation distances and rainfall plots). -/
+Source: J. F. C. Kingman, *Poisson Processes*, Oxford University Press (1993), ch. 4; S. Karlin,
+H. M. Taylor, *A First Course in Stochastic Processes*, 2nd ed., Academic Press (1975), ch. 4. -/
 theorem measureReal_isShortGapRun_poissonMutationSite (hN : IsPoissonProcess N r P) (hr : 0 < r)
     (i k : ℕ) {x : ℝ} (hx : 0 ≤ x) :
     P.real {ω | IsShortGapRun (poissonMutationSite N · ω) i k x} =
@@ -997,9 +1006,8 @@ are the points of a Poisson process of rate `r > 0` per base, then for every thr
 and start `i`, the probability `(1 - e^{-r x})^k` that the `k` consecutive intermutation
 distances `d i, …, d (i + k - 1)` are all at most `x` tends to `0` as `k → ∞`.
 
-Source: S. Nik-Zainal et al., *Mutational processes molding the genomes of 21 breast cancers*,
-Cell 149 (2012), 979–993, PMC3414841, Results, "Regional Hypermutation, Kataegis, Is Common in
-Breast Cancer" (intermutation distances and rainfall plots). -/
+Source: J. F. C. Kingman, *Poisson Processes*, Oxford University Press (1993), ch. 4; S. Karlin,
+H. M. Taylor, *A First Course in Stochastic Processes*, 2nd ed., Academic Press (1975), ch. 4. -/
 theorem tendsto_measureReal_isShortGapRun_poissonMutationSite (hN : IsPoissonProcess N r P)
     (hr : 0 < r) (i : ℕ) {x : ℝ} (hx : 0 ≤ x) :
     Tendsto (fun k => P.real {ω | IsShortGapRun (poissonMutationSite N · ω) i k x}) atTop
@@ -1018,9 +1026,8 @@ points of a Poisson process of rate `r > 0` per base, the probability that for s
 the `k` consecutive intermutation distances `d i, …, d (i + k - 1)` are all at most `x ≥ 0` is at
 most `n (1 - e^{-r x})^k`.
 
-Source: S. Nik-Zainal et al., *Mutational processes molding the genomes of 21 breast cancers*,
-Cell 149 (2012), 979–993, PMC3414841, Results, "Regional Hypermutation, Kataegis, Is Common in
-Breast Cancer" (intermutation distances and rainfall plots). -/
+Source: J. F. C. Kingman, *Poisson Processes*, Oxford University Press (1993), ch. 4; S. Karlin,
+H. M. Taylor, *A First Course in Stochastic Processes*, 2nd ed., Academic Press (1975), ch. 4. -/
 theorem measureReal_exists_isShortGapRun_poissonMutationSite_le (hN : IsPoissonProcess N r P)
     (hr : 0 < r) (n k : ℕ) {x : ℝ} (hx : 0 ≤ x) :
     P.real {ω | ∃ i < n, IsShortGapRun (poissonMutationSite N · ω) i k x} ≤
@@ -1038,7 +1045,10 @@ theorem measureReal_exists_isShortGapRun_poissonMutationSite_le (hN : IsPoissonP
 
 /-- **Occupancy probability of a base.** For a rate `r` per base, `occupancyProb r = 1 - e^{-r}`
 is the probability that a Poisson process of rate `r` has at least one point in a base
-`(s, s + 1]` (`isBernoulliSiteModel_occupiedSite`). -/
+`(s, s + 1]`, where its number of points is Poisson with mean `r`.
+
+Source: S. Karlin, H. M. Taylor, *A First Course in Stochastic Processes*, 2nd ed., Academic Press
+(1975), ch. 4. -/
 noncomputable def occupancyProb (r : ℝ≥0) : unitInterval :=
   ⟨1 - Real.exp (-r), by
     have : Real.exp (-(r : ℝ)) ≤ 1 := Real.exp_le_one_iff.2 (neg_nonpos.2 r.2)
@@ -1046,7 +1056,10 @@ noncomputable def occupancyProb (r : ℝ≥0) : unitInterval :=
 
 /-- **Occupied bases.** For a counting process `N : ℝ≥0 → Ω → ℕ` of mutations along a
 chromosome, base `s` (the interval `(s, s + 1]`) is occupied when `N` has at least one point in
-it, `N s < N (s + 1)`. -/
+it, `N s < N (s + 1)`.
+
+Source: J. F. C. Kingman, *Poisson Processes*, Oxford University Press (1993), ch. 4; S. Karlin,
+H. M. Taylor, *A First Course in Stochastic Processes*, 2nd ed., Academic Press (1975), ch. 4. -/
 def occupiedSite (N : ℝ≥0 → Ω → ℕ) (s : ℕ) (ω : Ω) : Bool :=
   decide (N (s : ℝ≥0) ω < N ((s + 1 : ℕ) : ℝ≥0) ω)
 
@@ -1056,9 +1069,8 @@ independently, each with probability `1 - e^{-r}`: recording at each base whethe
 least one mutation gives the discrete model with `q = 1 - e^{-r}` (`occupancyProb r`), not
 `q = r`.
 
-Source: S. Nik-Zainal et al., *Mutational processes molding the genomes of 21 breast cancers*,
-Cell 149 (2012), 979–993, PMC3414841, Results, "Regional Hypermutation, Kataegis, Is Common in
-Breast Cancer" (intermutation distances and rainfall plots). -/
+Source: S. Karlin, H. M. Taylor, *A First Course in Stochastic Processes*, 2nd ed., Academic Press
+(1975), ch. 4. -/
 theorem isBernoulliSiteModel_occupiedSite (hN : IsPoissonProcess N r P) :
     IsBernoulliSiteModel (occupiedSite N) (occupancyProb r) P where
   isProbabilityMeasure := hN.isProbabilityMeasure
@@ -1095,14 +1107,21 @@ theorem isBernoulliSiteModel_occupiedSite (hN : IsPoissonProcess N r P) :
 /-- **Base occupancy matches the exponential distribution function at integers.** With
 `q = 1 - e^{-r}` (`occupancyProb r`), `(1 - q)^x = e^{-r x}` for every `x ∈ ℕ`, so the geometric
 distribution function `1 - (1 - q)^x` equals the exponential one `1 - e^{-r x}` at every
-integer. -/
+integer.
+
+Source: S. Karlin, H. M. Taylor, *A First Course in Stochastic Processes*, 2nd ed., Academic Press
+(1975), ch. 4; W. Feller, *An Introduction to Probability Theory and Its Applications*, Vol. I, 3rd
+ed., Wiley (1968), §VI.8. -/
 theorem one_sub_occupancyProb_pow (r : ℝ≥0) (x : ℕ) :
     (1 - (occupancyProb r : ℝ)) ^ x = Real.exp (-(r * x)) := by
   rw [show 1 - (occupancyProb r : ℝ) = Real.exp (-r) by simp [occupancyProb], ← Real.exp_nat_mul]
   ring_nf
 
 /-- **Positive rates give positive occupancy.** For a rate `r > 0` per base, the occupancy
-probability `1 - e^{-r}` is nonzero. -/
+probability `1 - e^{-r}` is nonzero.
+
+Source: S. Karlin, H. M. Taylor, *A First Course in Stochastic Processes*, 2nd ed., Academic Press
+(1975), ch. 4. -/
 theorem occupancyProb_ne_zero (hr : 0 < r) : occupancyProb r ≠ 0 := by
   intro h
   have h' : 1 - Real.exp (-(r : ℝ)) = 0 := congrArg Subtype.val h
@@ -1116,9 +1135,9 @@ mutations are the points of a Poisson process of rate `r > 0` per base, each int
 distance between occupied bases is at most `x ∈ ℕ` with probability `1 - e^{-r x}`, the value at
 `x` of the distribution function of the exponential distances between the points themselves.
 
-Source: S. Nik-Zainal et al., *Mutational processes molding the genomes of 21 breast cancers*,
-Cell 149 (2012), 979–993, PMC3414841, Results, "Regional Hypermutation, Kataegis, Is Common in
-Breast Cancer" (intermutation distances and rainfall plots). -/
+Source: S. Karlin, H. M. Taylor, *A First Course in Stochastic Processes*, 2nd ed., Academic Press
+(1975), ch. 4; W. Feller, *An Introduction to Probability Theory and Its Applications*, Vol. I, 3rd
+ed., Wiley (1968), §VI.8. -/
 theorem measureReal_intermutationDistance_occupiedSite_le (hN : IsPoissonProcess N r P)
     (hr : 0 < r) (j x : ℕ) :
     P.real {ω | intermutationDistance (mutationSite (occupiedSite N) · ω) j ≤ x} =
@@ -1127,7 +1146,11 @@ theorem measureReal_intermutationDistance_occupiedSite_le (hN : IsPoissonProcess
     (occupancyProb_ne_zero hr) j x, one_sub_occupancyProb_pow]
 
 /-- **`q = r` overestimates the occupancy probability.** For every rate `r > 0` per base,
-`1 - e^{-r} < r`, so the occupancy probability of a base is strictly below the rate. -/
+`1 - e^{-r} < r`, so the occupancy probability of a base is strictly below the rate, the mean
+number of points in the base.
+
+Source: S. Karlin, H. M. Taylor, *A First Course in Stochastic Processes*, 2nd ed., Academic Press
+(1975), ch. 4. -/
 theorem occupancyProb_lt (hr : 0 < r) : (occupancyProb r : ℝ) < r := by
   have := Real.one_sub_lt_exp_neg (x := (r : ℝ)) (by simpa using hr.ne')
   change 1 - Real.exp (-(r : ℝ)) < r
@@ -1135,7 +1158,11 @@ theorem occupancyProb_lt (hr : 0 < r) : (occupancyProb r : ℝ) < r := by
 
 /-- **`q = r` is a first-order approximation.** As the rate `r` per base tends to `0` from
 above, `(1 - e^{-r}) / r → 1`: the occupancy probability `1 - e^{-r}` and the rate `r` agree to
-first order. -/
+first order. Equivalently, a Poisson process of rate `λ > 0` has at least one point in an interval
+of length `h` with probability `1 - e^{-λ h} = λ h + o(h)` as `h → 0⁺`.
+
+Source: S. Karlin, H. M. Taylor, *A First Course in Stochastic Processes*, 2nd ed., Academic Press
+(1975), ch. 4. -/
 theorem tendsto_one_sub_exp_neg_div :
     Tendsto (fun r : ℝ => (1 - Real.exp (-r)) / r) (𝓝[>] 0) (𝓝 1) := by
   have hd : HasDerivAt (fun x : ℝ => 1 - Real.exp (-x)) 1 0 := by
