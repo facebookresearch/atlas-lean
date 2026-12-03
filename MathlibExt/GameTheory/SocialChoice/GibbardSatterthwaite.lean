@@ -111,6 +111,19 @@ def IsStrategyProof {Alt Voter : Type*} (F : SocialChoiceFunction Alt Voter) : P
   ∀ (p₁ : Profile Alt Voter) (i : Voter) (p₂ : Profile Alt Voter),
     DiffAtMostAt p₁ p₂ i → ¬ (p₁ i).lt (F p₂) (F p₁)
 
+/-- **Maskin monotonicity.** The winner stays the same if every voter continues to rank it
+above every alternative that voter previously ranked below it. -/
+def IsMaskinMonotone {Alt Voter : Type*} (F : SocialChoiceFunction Alt Voter) : Prop :=
+  ∀ (p q : Profile Alt Voter),
+    (∀ (i : Voter) (b : Alt), (p i).lt (F p) b → (q i).lt (F p) b) → F q = F p
+
+/-- **Single-voter monotonicity.** If changing just one ballot changes the winner, that voter
+must prefer the old winner to the new one before the change, and the new winner to the old one
+afterwards. Unchanged outcomes impose no condition. -/
+def IsSingleVoterMonotone {Alt Voter : Type*} (F : SocialChoiceFunction Alt Voter) : Prop :=
+  ∀ (p q : Profile Alt Voter) (i : Voter), DiffAtMostAt p q i → F p ≠ F q →
+    (p i).lt (F p) (F q) ∧ (q i).lt (F q) (F p)
+
 /-- **Dictator of a social choice function.** For a resolute social choice function $F$, a voter
 $d$ is a dictator when, for every profile $p$, the chosen alternative $F(p)$ is top-ranked in the
 preference order $p(d)$ of voter $d$. -/
@@ -178,10 +191,8 @@ private theorem mono_one {Alt Voter : Type*} [DecidableEq Voter]
 comparison won by the old winner, the outcome is unchanged. Proved by
 changing voters one at a time (`Finset.induction`). -/
 private theorem mono_many {Alt Voter : Type*} [Finite Voter]
-    (F : SocialChoiceFunction Alt Voter) (hSP : IsStrategyProof F)
-    (R S : Profile Alt Voter)
-    (hpres : ∀ (i : Voter) (b : Alt), (R i).lt (F R) b → (S i).lt (F R) b) :
-    F S = F R := by
+    (F : SocialChoiceFunction Alt Voter) (hSP : IsStrategyProof F) : IsMaskinMonotone F := by
+  intro R S hpres
   classical
   have := Fintype.ofFinite Voter
   let x : Alt := F R

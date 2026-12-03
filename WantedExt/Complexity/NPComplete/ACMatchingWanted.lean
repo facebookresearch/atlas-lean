@@ -23,6 +23,7 @@ NP-complete").
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
@@ -56,17 +57,16 @@ them.
 
 Terms are given by Mathlib's prefix encoding `Term.listEncode`, as token lists (`tokens`): `(0, v)`
 is the variable `v` and `(1, f)` the function symbol `f`, followed by the tokens of its arguments.
-Since the arity of every symbol is part of the instance, a token list determines the term.
+Since the arity of every symbol is part of the instance, a token list determines the term (not
+proved here).
 
 Encoding: the instance is decoded from a bitstring with the repository's
 canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
 bitstrings decoding to malformed instances, are no-instances.
 
-NP-completeness is stated in the same form as the proved results in
-`CSLibExt.Computability.Complexity.Karp`: membership in
-`MetaMathlibExt.ComplexityTheory.NP`, plus a polynomial-time many-one
-reduction from every language in `NP`
-(`Cslib.CookLevin.PolyManyOneRed`).
+The module states the two halves of NP-completeness described in `WantedExt/README.md`: membership
+in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed`
+from SAT (`Cslib.CookLevin.satDec`).
 -/
 
 /-- Equality modulo associativity and commutativity of the AC symbols `acs` (indices of binary
@@ -113,11 +113,17 @@ noncomputable def acMatchingDec :
   | some i => decide (WellFormed i ∧ ACMatchingFeasible i)
   | none => false
 
-/-- **AC-MATCHING is NP-complete.** Source: Benanav, Kapur and Narendran (1987). -/
-public theorem_wanted acMatching_npComplete :
-    acMatchingDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L acMatchingDec
+/-- **AC-MATCHING belongs to NP.** A yes-instance has a polynomially bounded certificate checkable
+in polynomial time. -/
+public theorem_wanted acMatching_mem_NP :
+    acMatchingDec ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to AC-MATCHING.** The reduction is polynomial-time and preserves the decision on
+every bit string.
+
+For the underlying NP-hardness result: Benanav, Kapur and Narendran (1987). -/
+public theorem_wanted satDec_polyManyOneRed_acMatching :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec acMatchingDec
 
 end MetaMathlibExt.Complexity.NPComplete.ACMatching

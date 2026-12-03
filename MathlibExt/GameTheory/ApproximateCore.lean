@@ -66,6 +66,25 @@ structure IsBalancedWeights (w : Finset Agent → ℝ) : Prop where
   /-- The sum of the weights of coalitions containing each agent is one. -/
   coverage : ∀ j : Agent, ∑ S ∈ Finset.univ.filter (fun S => j ∈ S), w S = 1
 
+/-- **A partition gives balanced coalition weights.** On a finite player type, if each player
+lies in exactly one coalition of a collection `B` of nonempty coalitions, its indicator gives
+balanced weights: coalitions in `B` have weight one and all others have weight zero. The empty
+collection has balanced indicator weights when there are no players. -/
+theorem isBalancedWeights_indicator {B : Finset (Finset Agent)} (hB : ∅ ∉ B)
+    (hcover : ∀ i : Agent, (B.filter (i ∈ ·)).card = 1) :
+    IsBalancedWeights (fun S => if S ∈ B then 1 else 0) := by
+  refine ⟨by simp [hB], fun S => ?_, fun i => ?_⟩
+  · split <;> simp
+  · calc
+      ∑ S ∈ Finset.univ.filter (i ∈ ·), (if S ∈ B then (1 : ℝ) else 0) =
+          ∑ S ∈ (Finset.univ.filter (i ∈ ·)).filter (· ∈ B), (1 : ℝ) :=
+        (Finset.sum_filter ..).symm
+      _ = ∑ S ∈ B.filter (i ∈ ·), (1 : ℝ) := by
+        congr 1
+        ext S
+        simp [and_comm]
+      _ = 1 := by simp [hcover i]
+
 /-- **Integral balanced coalition weights** (Jain and Mahdian, "Cost Sharing", §15.2.2 and
 (15.2)). Every nonempty coalition has weight `0` or `1`, and those containing any fixed agent
 have total weight `1`. The empty coalition has weight `0`, including when there are no agents. -/
