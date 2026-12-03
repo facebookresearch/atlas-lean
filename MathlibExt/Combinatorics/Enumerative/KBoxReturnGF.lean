@@ -1341,4 +1341,416 @@ public theorem card_tailed_kBoxPaths {k n : ℕ} (hk : 1 ≤ k) (hn : 1 ≤ n) :
     rw [show m + 1 - 2 = m - 1 by omega]
     exact hmul (by omega)
 
+
+/-! ### Generating functions by long ascents -/
+
+section
+
+local notation "𝒙" => (PowerSeries.X : PowerSeries (Polynomial ℤ))
+local notation "𝒕" => PowerSeries.C (Polynomial.X : Polynomial ℤ)
+
+-- Count the first index of each maximal ascent, remembering whether an ascent has already begun.
+private def startFlag (prev : Bool) (w : List SkewDyckStep) (i : ℕ) : Bool :=
+  decide (w[i]? = some U ∧ w[i + 1]? = some U) &&
+    (if i = 0 then !prev else decide (w[i - 1]? ≠ some U))
+
+private def longFrom (prev : Bool) : List SkewDyckStep → ℕ
+  | [] => 0
+  | a :: w => (if startFlag prev (a :: w) 0 then 1 else 0) + longFrom (decide (a = U)) w
+
+private theorem longFrom_cons (prev : Bool) (a : SkewDyckStep) (w : List SkewDyckStep) :
+    longFrom prev (a :: w) =
+      (if prev = false ∧ a = U ∧ w[0]? = some U then 1 else 0) +
+        longFrom (decide (a = U)) w := by
+  cases prev <;> cases a <;> simp [longFrom, startFlag]
+
+private theorem startFlag_cons_succ (prev : Bool) (a : SkewDyckStep)
+    (w : List SkewDyckStep) (i : ℕ) :
+    startFlag prev (a :: w) (i + 1) = startFlag (decide (a = U)) w i := by
+  cases i with
+  | zero => cases a <;> simp [startFlag]
+  | succ i => simp [startFlag, Nat.add_assoc]
+
+private theorem longFrom_count (prev : Bool) (w : List SkewDyckStep) :
+    longFrom prev w = (List.range w.length).countP (startFlag prev w) := by
+  induction w generalizing prev with
+  | nil => rfl
+  | cons a w ih =>
+      have h : startFlag prev (a :: w) ∘ Nat.succ = startFlag (decide (a = U)) w :=
+        funext (startFlag_cons_succ prev a w)
+      rw [List.length_cons, List.range_succ_eq_map, List.countP_cons, List.countP_map, longFrom,
+        ih, h, Nat.add_comm]
+
+private theorem skewLongAscents_eq (w : List SkewDyckStep) :
+    skewLongAscents w = longFrom false w := by
+  rw [skewLongAscents, ← List.countP_eq_length_filter, longFrom_count]
+  congr 1
+  funext i
+  by_cases h : i = 0 <;> simp [startFlag, h, Bool.decide_and, Bool.and_assoc]
+
+-- Runs of true letters in the unaugmented word. A final artificial U supplies the box marker.
+private def trueRuns (prev : Bool) : List Bool → ℕ
+  | [] => 0
+  | b :: w => (if b = true ∧ prev = false then 1 else 0) + trueRuns b w
+
+private theorem longFrom_downs (w : List SkewDyckStep) (n : ℕ) (prev : Bool) :
+    longFrom prev (List.replicate n D ++ L :: D :: w) = longFrom false w := by
+  induction n generalizing prev with
+  | zero => simp [longFrom_cons]
+  | succ n ih => simp [List.replicate_succ, longFrom_cons, ih]
+
+private theorem longFrom_boxTail (k : ℕ) (prev : Bool) :
+    longFrom prev (boxFactor k) = 0 := by
+  have hn (n : ℕ) (p : Bool) : longFrom p (List.replicate n D ++ [L]) = 0 := by
+    induction n generalizing p with
+    | zero => simp [longFrom_cons, longFrom]
+    | succ n ih => simp [List.replicate_succ, longFrom_cons, ih]
+  change longFrom prev (U :: (List.replicate k D ++ [L])) = 0
+  rw [longFrom_cons]
+  have h : (List.replicate k D ++ [L])[0]? ≠ some U := by
+    cases k <;> simp [List.replicate_succ]
+  rw [ite_eq_right (fun hstart => h hstart.2.2), Nat.zero_add]
+  exact hn k _
+
+private theorem head_augment_cons (k : ℕ) (a : Bool) (v : List Bool)
+    (tail : List SkewDyckStep) : (augmentKDyckWord k (a :: v) ++ tail)[0]? = some U := by
+  cases a <;> simp [augmentKDyckWord]
+
+private theorem longFrom_augment_append (k : ℕ) (prev : Bool) (v : List Bool)
+    (tail : List SkewDyckStep) (hzero : ∀ p, longFrom p tail = 0)
+    (hend : v.getLast? ≠ some true ∨ tail[0]? = some U) :
+    longFrom prev (augmentKDyckWord k v ++ tail) = trueRuns prev v := by
+  induction v generalizing prev with
+  | nil => simpa [augmentKDyckWord, trueRuns] using hzero prev
+  | cons a v ih =>
+      have hv : v.getLast? ≠ some true ∨ tail[0]? = some U := by
+        cases v with
+        | nil => simp
+        | cons b v => simpa using hend
+      have hfalse : augmentKDyckWord k (false :: v) ++ tail =
+          U :: (List.replicate (k - 1) D ++ L :: D :: (augmentKDyckWord k v ++ tail)) := by
+        simp [augmentKDyckWord, List.append_assoc]
+      cases a with
+      | false =>
+          rw [hfalse, longFrom_cons, longFrom_downs, ih false hv]
+          have hd : (List.replicate (k - 1) D ++ L :: D :: (augmentKDyckWord k v ++ tail))[0]? ≠
+              some U := by
+            cases k - 1 <;> simp [List.replicate_succ]
+          rw [ite_eq_right (fun hstart => hd hstart.2.2), Nat.zero_add]
+          simp [trueRuns]
+      | true =>
+          have ha : (augmentKDyckWord k v ++ tail)[0]? = some U := by
+            cases v with
+            | nil => simpa [augmentKDyckWord] using hend
+            | cons b v => exact head_augment_cons k b v tail
+          rw [show augmentKDyckWord k (true :: v) ++ tail =
+            U :: (augmentKDyckWord k v ++ tail) by simp [augmentKDyckWord]]
+          rw [longFrom_cons, show decide (U = U) = true by decide, ih true hv]
+          simp [trueRuns, ha]
+
+-- The same runs, counted by the transition that ends them instead of the one that starts them.
+private def falseTrue (w : List Bool) : ℕ :=
+  match w with
+  | [] => 0
+  | b :: v => (if b = false ∧ v.head? = some true then 1 else 0) + falseTrue v
+
+private theorem trueRuns_snoc (b : Bool) (v : List Bool) (p : Bool) :
+    trueRuns p (v ++ [b]) =
+      trueRuns p v + (if b = true ∧ v.getLast?.getD p = false then 1 else 0) := by
+  induction v generalizing p with
+  | nil => cases p <;> cases b <;> rfl
+  | cons x v ih =>
+      cases v with
+      | nil => cases p <;> cases x <;> cases b <;> rfl
+      | cons y v =>
+          change (if x = true ∧ p = false then 1 else 0) + trueRuns x ((y :: v) ++ [b]) =
+            ((if x = true ∧ p = false then 1 else 0) + trueRuns x (y :: v)) +
+              (if b = true ∧ (x :: y :: v).getLast?.getD p = false then 1 else 0)
+          rw [ih x, List.getLast?_cons_cons, List.getLast?_eq_some_getLast (by simp)]
+          exact (Nat.add_assoc _ _ _).symm
+
+private theorem runStarts_reverse (w : List Bool) :
+    trueRuns false w.reverse = falseTrue w + (if w.head? = some true then 1 else 0) := by
+  induction w with
+  | nil => rfl
+  | cons a w ih =>
+      rw [List.reverse_cons, trueRuns_snoc, ih, List.getLast?_reverse]
+      cases a <;> cases w with
+      | nil => decide
+      | cons a w => cases a <;> simp [falseTrue, Nat.add_comm]
+
+private theorem falseTrue_append_true (a b : List Bool) :
+    falseTrue (a ++ true :: b) = falseTrue a + falseTrue b +
+      (if a.getLast? = some false then 1 else 0) := by
+  induction a with
+  | nil => simp [falseTrue]
+  | cons x a ih =>
+      cases a with
+      | nil => cases x <;> simp [falseTrue, Nat.add_comm]
+      | cons y a =>
+          change (if x = false ∧ some y = some true then 1 else 0) +
+              falseTrue ((y :: a) ++ true :: b) =
+            ((if x = false ∧ some y = some true then 1 else 0) + falseTrue (y :: a)) +
+              falseTrue b + (if (x :: y :: a).getLast? = some false then 1 else 0)
+          rw [ih, List.getLast?_cons_cons]
+          omega
+
+private theorem no_true_head {k : ℕ} {w : List Bool} (hw : Walk (boolStep k) 0 w) :
+    w.head? ≠ some true := by
+  cases w with
+  | nil => simp
+  | cons a w =>
+      cases a with
+      | false => simp
+      | true =>
+          have hs := (stays_iff _ _ _).mp hw.1 1 (by simp)
+          simp [boolStep] at hs
+
+private theorem no_false_last {k : ℕ} {w : List Bool} (hw : Walk (boolStep k) 0 w) :
+    w.getLast? ≠ some false := by
+  intro hlast
+  have hf : w.reverse.head? = some false := by rwa [List.head?_reverse]
+  cases hr : w.reverse with
+  | nil => simp [hr] at hf
+  | cons x v =>
+      have hx : x = false := by simpa [hr] using hf
+      have h : w = v.reverse ++ [false] := by
+        simpa [hx] using congrArg List.reverse hr
+      rw [h] at hw
+      have hn := (stays_iff _ _ _).mp hw.1 v.reverse.length (by simp)
+      have he := hw.2
+      rw [List.take_left, Int.zero_add] at hn
+      change (0 : ℤ) + rise (boolStep k) (v.reverse ++ [false]) = 0 at he
+      rw [rise_append, rise_cons, rise_nil] at he
+      change (0 : ℤ) + (rise (boolStep k) v.reverse + ((k : ℤ) + 1 + 0)) = 0 at he
+      omega
+
+private def headMarked (w : List Bool) : ℕ :=
+  falseTrue w + if w.head? = some true then 1 else 0
+
+private def emptyMarked (w : List Bool) : ℕ :=
+  if w = [] then 1 else falseTrue w
+
+private theorem falseTrue_cut {k : ℕ} {a b : List Bool} (ha : Walk (boolStep k) 0 a) :
+    falseTrue (a ++ true :: b) = falseTrue a + falseTrue b := by
+  rw [falseTrue_append_true, ite_eq_right (no_false_last ha), add_zero]
+
+private theorem headMarked_cut {k : ℕ} {a b : List Bool} (ha : Walk (boolStep k) 0 a) :
+    headMarked (a ++ true :: b) = emptyMarked a + falseTrue b := by
+  rw [headMarked, falseTrue_cut ha, emptyMarked]
+  cases a with
+  | nil => simp [falseTrue, Nat.add_comm]
+  | cons x a =>
+      have hh : (x :: a).head? ≠ some true := no_true_head ha
+      have hx : x ≠ true := by simpa using hh
+      simp [hx]
+
+private noncomputable def ascentWalkGF (k h : ℕ) (stat : List Bool → ℕ) :
+    PowerSeries (Polynomial ℤ) :=
+  PowerSeries.mk fun n => ∑ w ∈ walks k h n, Polynomial.X ^ stat w
+
+private theorem ascentWalkGF_cut (k h : ℕ) (s l : List Bool → ℕ)
+    (score : ∀ {a b}, Walk (boolStep k) 0 a → s (a ++ true :: b) = l a + falseTrue b) :
+    ascentWalkGF k (h + 1) s = ascentWalkGF k 0 l * ascentWalkGF k h falseTrue := by
+  classical
+  apply PowerSeries.ext
+  intro n
+  simp only [PowerSeries.coeff_mul, ascentWalkGF, PowerSeries.coeff_mk]
+  symm
+  have hsum (ij : ℕ × ℕ) :
+      (∑ a ∈ walks k 0 ij.1, (Polynomial.X : Polynomial ℤ) ^ l a) *
+          (∑ b ∈ walks k h ij.2, (Polynomial.X : Polynomial ℤ) ^ falseTrue b) =
+        ∑ p ∈ walks k 0 ij.1 ×ˢ walks k h ij.2,
+          (Polynomial.X : Polynomial ℤ) ^ (l p.1 + falseTrue p.2) := by
+    rw [Finset.sum_product, Finset.sum_mul]
+    simp only [Finset.mul_sum, pow_add]
+  simp only [hsum]
+  rw [Finset.sum_sigma' (Finset.antidiagonal n)
+    (fun ij => walks k 0 ij.1 ×ˢ walks k h ij.2)
+    (fun _ p => (Polynomial.X : Polynomial ℤ) ^ (l p.1 + falseTrue p.2))]
+  refine Finset.sum_bij (fun p _ => p.2.1 ++ true :: p.2.2) ?_ ?_ ?_ ?_
+  · intro p hp
+    obtain ⟨hn, ha, hb⟩ := (Finset.mem_sigma.mp hp).imp Finset.mem_antidiagonal.mp
+      Finset.mem_product.mp
+    obtain ⟨ha₁, ha₂⟩ := mem_walks.mp ha
+    obtain ⟨hb₁, hb₂⟩ := mem_walks.mp hb
+    exact mem_walks.mpr ⟨by simp [List.count_append, ha₁, hb₁, hn], walk_append_true ha₂ hb₂⟩
+  · rintro ⟨ij, a, b⟩ hp ⟨ij', c, d⟩ hp' he
+    have hab := Finset.mem_product.mp (Finset.mem_sigma.mp hp).2
+    have hcd := Finset.mem_product.mp (Finset.mem_sigma.mp hp').2
+    obtain ⟨rfl, rfl⟩ := cut_injective (mem_walks.mp hab.1).2 (mem_walks.mp hcd.1).2 he
+    have hij : ij = ij' := Prod.ext
+      ((mem_walks.mp hab.1).1.symm.trans (mem_walks.mp hcd.1).1)
+      ((mem_walks.mp hab.2).1.symm.trans (mem_walks.mp hcd.2).1)
+    subst ij'
+    rfl
+  · intro w hw
+    obtain ⟨hn, hw⟩ := mem_walks.mp hw
+    obtain ⟨a, b, rfl, ha, hb⟩ := exists_cut hw
+    exact ⟨⟨(a.count false, b.count false), (a, b)⟩,
+      Finset.mem_sigma.mpr ⟨Finset.mem_antidiagonal.mpr (by simpa [List.count_append] using hn),
+        Finset.mem_product.mpr ⟨mem_walks.mpr ⟨rfl, ha⟩, mem_walks.mpr ⟨rfl, hb⟩⟩⟩, rfl⟩
+  · intro p hp
+    have ha := (Finset.mem_product.mp (Finset.mem_sigma.mp hp).2).1
+    rw [score (mem_walks.mp ha).2]
+
+private theorem ascentWalkGF_pow (k h : ℕ) :
+    ascentWalkGF k h falseTrue = ascentWalkGF k 0 falseTrue ^ (h + 1) := by
+  induction h with
+  | zero => simp
+  | succ h ih =>
+      rw [ascentWalkGF_cut k h falseTrue falseTrue falseTrue_cut, ih]
+      exact (pow_succ' _ (h + 1)).symm
+
+private theorem ascentWalks_zero (k : ℕ) : walks k 0 0 = {[]} := by
+  ext w
+  constructor
+  · intro hw
+    obtain ⟨hw, _, he⟩ := mem_walks.mp hw
+    rw [bool_rise, hw] at he
+    simpa using List.eq_nil_of_length_eq_zero (by rw [bool_length, hw]; omega)
+  · intro hw
+    have : w = [] := by simpa using hw
+    simp [this, mem_walks, Walk, Stays]
+
+private theorem emptyMarkedGF (k : ℕ) :
+    ascentWalkGF k 0 emptyMarked = ascentWalkGF k 0 falseTrue - 1 + 𝒕 := by
+  apply PowerSeries.ext
+  intro n
+  cases n with
+  | zero => simp [ascentWalkGF, ascentWalks_zero, emptyMarked, falseTrue]
+  | succ n =>
+      simp only [map_add, map_sub, PowerSeries.coeff_one, Nat.succ_ne_zero, ite_false, sub_zero,
+        PowerSeries.coeff_succ_C, add_zero, ascentWalkGF, PowerSeries.coeff_mk]
+      apply Finset.sum_congr rfl
+      intro w hw
+      have hn : w ≠ [] := by
+        intro h
+        simpa [h] using (mem_walks.mp hw).1
+      rw [emptyMarked, ite_eq_right hn]
+
+private theorem ascentWalkGF_zero_height (k : ℕ) :
+    ascentWalkGF k 0 falseTrue = 1 + 𝒙 * ascentWalkGF k (k + 1) headMarked := by
+  apply PowerSeries.ext
+  intro n
+  cases n with
+  | zero => simp [ascentWalkGF, ascentWalks_zero, falseTrue]
+  | succ n =>
+      simp only [map_add, PowerSeries.coeff_one, Nat.succ_ne_zero, ite_false, zero_add,
+        PowerSeries.coeff_succ_X_mul, ascentWalkGF, PowerSeries.coeff_mk]
+      symm
+      refine Finset.sum_bij (fun w _ => false :: w) ?_ ?_ ?_ ?_
+      · intro w hw
+        obtain ⟨hn, hw⟩ := mem_walks.mp hw
+        simpa [mem_walks, Walk, Stays, boolStep, hn, add_assoc] using hw
+      · intro a _ b _ hab
+        exact (List.cons.inj hab).2
+      · intro w hw
+        obtain ⟨hn, hp⟩ := mem_walks.mp hw
+        cases w with
+        | nil => simp at hn
+        | cons a w =>
+            cases a with
+            | false =>
+                exact ⟨w, mem_walks.mpr ⟨by simpa using hn,
+                  by simpa [Walk, Stays, boolStep, add_assoc] using hp⟩, rfl⟩
+            | true => exact (no_true_head hp rfl).elim
+      · intro w _
+        simp [headMarked, falseTrue, Nat.add_comm]
+
+private theorem headMarkedGF (k h : ℕ) :
+    ascentWalkGF k (h + 1) headMarked = ascentWalkGF k 0 falseTrue ^ (h + 1) *
+      (ascentWalkGF k 0 falseTrue - 1 + 𝒕) := by
+  rw [ascentWalkGF_cut k h headMarked emptyMarked headMarked_cut, emptyMarkedGF,
+    ascentWalkGF_pow k h]
+  exact mul_comm (ascentWalkGF k 0 falseTrue - 1 + 𝒕) (ascentWalkGF k 0 falseTrue ^ (h + 1))
+
+private theorem ascents_augment {k : ℕ} {w : List Bool} (hw : Walk (boolStep k) 0 w) :
+    skewLongAscents (augmentKDyckWord (k + 1) w.reverse) = falseTrue w := by
+  have h : w.reverse.getLast? ≠ some true := by
+    simpa using no_true_head hw
+  rw [skewLongAscents_eq, ← List.append_nil (augmentKDyckWord (k + 1) w.reverse),
+    longFrom_augment_append _ false _ [] (fun _ => rfl) (Or.inl h), runStarts_reverse,
+    ite_eq_right (no_true_head hw), Nat.add_zero]
+
+private theorem ascents_box (k : ℕ) (w : List Bool) :
+    skewLongAscents (box k w) = headMarked w := by
+  rw [box, skewLongAscents_eq,
+    longFrom_augment_append _ false _ _ (longFrom_boxTail k) (Or.inr rfl),
+    runStarts_reverse, headMarked]
+
+private theorem dyckLongGF {k : ℕ} (hk : 1 ≤ k) :
+    augmentedKDyckLongAscentGF (k + 1) = ascentWalkGF k 0 falseTrue := by
+  classical
+  apply PowerSeries.ext
+  intro n
+  simp only [augmentedKDyckLongAscentGF, ascentWalkGF, PowerSeries.coeff_mk]
+  symm
+  refine Finset.sum_bij (fun w _ => augmentKDyckWord (k + 1) w.reverse) ?_ ?_ ?_ ?_
+  · intro w hw
+    exact Finset.mem_image.mpr ⟨w.reverse, mem_kDyckWords_reverse.mpr hw, rfl⟩
+  · intro a _ b _ h
+    exact List.reverse_inj.mp (augment_injective hk h)
+  · intro w hw
+    obtain ⟨u, hu, rfl⟩ := Finset.mem_image.mp hw
+    exact ⟨u.reverse, mem_kDyckWords_reverse.mp (by simpa using hu), by simp⟩
+  · intro w hw
+    rw [ascents_augment (mem_walks.mp hw).2]
+
+private theorem boxLongGF (k : ℕ) (hk : 1 ≤ k) :
+    kBoxLongAscentGF k = 𝒙 * ascentWalkGF k k headMarked := by
+  apply PowerSeries.ext
+  intro n
+  cases n with
+  | zero => simp [kBoxLongAscentGF]
+  | succ n =>
+      simp only [PowerSeries.coeff_succ_X_mul, kBoxLongAscentGF, ascentWalkGF,
+        PowerSeries.coeff_mk, Nat.succ_ne_zero, ite_false]
+      symm
+      refine Finset.sum_bij (fun w _ => box k w) (fun w hw => (box_mem hk w).mpr hw)
+        (fun _ _ _ _ h => box_injective hk h) ?_ ?_
+      · intro w hw
+        obtain ⟨v, hv, he⟩ := box_surjective hk hw
+        exact ⟨v, hv, he⟩
+      · intro w _
+        rw [ascents_box]
+
+/-- **Long-ascent functional equations for $k$-box paths.** Let $\acute F_k(t, x)$ be the
+long-ascent generating function of $k$-box paths and $\acute G_k(t, x)$ that of augmented
+$k$-Dyck paths, including the empty path, both in $\mathbb{Z}[t][[x]]$. Then for every $k \ge 1$
+$$
+\acute F_k = x \, \acute G_{k+1}^{k} \, (\acute G_{k+1} - 1 + t),
+$$
+and for every $k \ge 2$
+$$
+\acute G_k = 1 + x \, \acute G_k^{k} \, (\acute G_k - 1 + t).
+$$
+
+The source's displayed sum for $\acute G_k$ omits the empty path; here $\acute G_k$ includes it
+(constant term $1$), as both equations require.
+
+Source: Zhang and Zhuang, *A Subfamily of Skew Dyck Paths Related to `k`-ary
+Trees*, Journal of Integer Sequences 27 (2024), Article 24.2.4, Lemma 12
+(`jis-2024-24.2.4-lem-12`). -/
+public theorem kBoxLongAscentGF_functional_equations :
+    (∀ k : ℕ, 1 ≤ k → kBoxLongAscentGF k =
+      𝒙 * augmentedKDyckLongAscentGF (k + 1) ^ k *
+        (augmentedKDyckLongAscentGF (k + 1) - 1 + 𝒕)) ∧
+    ∀ k : ℕ, 2 ≤ k → augmentedKDyckLongAscentGF k =
+      1 + 𝒙 * augmentedKDyckLongAscentGF k ^ k * (augmentedKDyckLongAscentGF k - 1 + 𝒕) := by
+  constructor
+  · intro k hk
+    obtain ⟨j, rfl⟩ := Nat.exists_eq_succ_of_ne_zero (by omega : k ≠ 0)
+    rw [boxLongGF (j + 1) (by omega), headMarkedGF, ← dyckLongGF (by omega : 1 ≤ j + 1),
+      ← mul_assoc]
+  · intro k hk
+    obtain ⟨j, rfl⟩ := Nat.exists_eq_succ_of_ne_zero (by omega : k ≠ 0)
+    have hj : 1 ≤ j := by omega
+    calc
+      augmentedKDyckLongAscentGF (j + 1) = 1 + 𝒙 * ascentWalkGF j (j + 1) headMarked := by
+        rw [dyckLongGF hj, ascentWalkGF_zero_height]
+      _ = _ := by rw [headMarkedGF, ← dyckLongGF hj, ← mul_assoc]
+
+end
+
 end MetaMathlibExt

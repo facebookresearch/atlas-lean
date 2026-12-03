@@ -475,11 +475,10 @@ theorem freeInfiniteVolume_tail_trivial_generalQ
   have hdecomp : mu = mu s • (mu[|s]) + mu sᶜ • (mu[|sᶜ]) :=
     fec_invariant_decomp hs.measurableSet hs0 hsc0
   have htop : mu s ≠ ⊤ := measure_ne_top mu s
-  have hsctop : mu sᶜ ≠ ⊤ := measure_ne_top mu sᶜ
   have heq := Ising.gec_min_extreme (E := Sym2 (Site d))
     (μ := mu) (ν₁ := mu[|s]) (ν₂ := mu[|sᶜ])
     (pos_iff_ne_zero.mpr hs0) (pos_iff_ne_zero.mpr hsc0)
-    hsum htop hsctop hdecomp (by simpa only [mu] using hdom1)
+    hsum hdecomp (by simpa only [mu] using hdom1)
       (by simpa only [mu] using hdom2)
   right
   have hself : (mu[|s]) s = 1 := cond_apply_self hs0 htop
