@@ -31,8 +31,10 @@ universe v u w
 
 variable {C : Type u} [Category.{v} C]
 
-/-- Transporting representability applies the component isomorphism after the original
-representing equivalence. -/
+/-- For a representation `e : F.RepresentableBy Y`, an isomorphism `i : F ≅ G` and
+`f : X ⟶ Y`, transport satisfies
+`(e.ofIso i).homEquiv f = (i.app (Opposite.op X)).hom (e.homEquiv f)`.
+The presheaf-value universe is independent of the category's morphism universe. -/
 @[simp]
 theorem RepresentableBy.ofIso_homEquiv_apply
     {F G : Cᵒᵖ ⥤ Type w} {X Y : C}
@@ -40,7 +42,9 @@ theorem RepresentableBy.ofIso_homEquiv_apply
     (e.ofIso i).homEquiv f =
       (i.app (Opposite.op X)).hom (e.homEquiv f) := rfl
 
-/-- Transporting along the inverse presheaf isomorphism applies its inverse component. -/
+/-- For `e : F.RepresentableBy Y`, `i : G ≅ F` and `f : X ⟶ Y`, inverse transport satisfies
+`(e.ofIso i.symm).homEquiv f = (i.app (Opposite.op X)).toEquiv.symm (e.homEquiv f)`.
+This uses the same selected representation and an independent presheaf-value universe. -/
 @[simp]
 theorem RepresentableBy.ofIso_symm_homEquiv_apply
     {F G : Cᵒᵖ ⥤ Type w} {X Y : C}
@@ -51,8 +55,10 @@ theorem RepresentableBy.ofIso_symm_homEquiv_apply
   exact congrFun (Iso.toEquiv_symm_fun (i.app (Opposite.op X))).symm
     (e.homEquiv f)
 
-/-- A natural transformation from a represented presheaf is determined by its value on the
-universal element, independently of the presheaf's value universe. -/
+/-- For `e : F.RepresentableBy Y` and `α β : F ⟶ G`, equality
+`α.app (Opposite.op Y) (e.homEquiv (𝟙 Y)) = β.app (Opposite.op Y) (e.homEquiv (𝟙 Y))`
+implies `α = β`. The universal element is at the representing object `Y`; the presheaf-value
+universe need not equal the category's morphism universe. -/
 theorem RepresentableBy.natTrans_ext
     {F G : Cᵒᵖ ⥤ Type w} {Y : C}
     (e : F.RepresentableBy Y) {α β : F ⟶ G}

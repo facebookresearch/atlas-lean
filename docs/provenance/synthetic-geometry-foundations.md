@@ -31,19 +31,25 @@ Mathlib already provides `CartesianMonoidalCategory.homEquivToProd` and
 `MathlibExt/CategoryTheory/Limits/Shapes/IteratedProducts.lean` remains the owner
 of its iterated-product API.
 
+Equal-arrow pullback components reuse Mathlib's `pullback.congrHom` inside the
+slice comparison. Second-projection equations for slice morphisms and canonical
+pullback compositors use the existing `Over.w` and its reassociated form.
+
 ## Assumptions and separation
 
 Each statement uses the structures its proof needs:
 
 - Mates permit four categories with independent object and morphism universes.
-- Slice pullback coherence uses a category with pullbacks. Vertical pullback
-  choices remain explicit. Dependent-product base change requires the two
-  specified arrows to be exponentiable, without assuming all slices are closed.
+- Slice pullback coherence uses only pullbacks along the indicated arrows.
+  Contravariant squares require commutativity; left Beck--Chevalley and
+  dependent-product invertibility require a Cartesian square. Vertical pullback
+  choices remain explicit, and dependent products use the two specified
+  exponentiable arrows without assuming all slices are closed.
 - Slice postcomposition requires pullback preservation over the specified base;
   it does not require preservation of unrelated pullbacks.
 - Monic base change uses only the indicated source pullback for a single
-  cospan. Its fixed-base form needs source pullbacks and derives that the image
-  of the base monomorphism is monic. Target pullbacks are unnecessary there.
+  cospan. Its fixed-base form needs source pullbacks over the smaller base.
+  Neither target pullbacks nor monicity of the image base map are required.
 - Generalized-element restrictions require the particular pullback or
   equalizer. The restriction arrow is arbitrary, including nonmonic arrows.
 - Representability transport and extensionality allow the presheaf value
@@ -64,10 +70,11 @@ explicit rather than being inferred from cohesion or Cartesian closedness.
 ## Consumer checks
 
 `Adjunction/PullbackCoherenceTests.lean` checks arbitrary chosen pullbacks,
-the dependent-product inverse comparison and a cancelled three-stage
+commuting non-Cartesian squares, pullbacks in a category lacking an unrelated
+pullback, the dependent-product inverse comparison and a cancelled three-stage
 compositor. `Comma/Over/PostFiniteProductsTests.lean` checks fixed-base product
-preservation, monic descent with no target pullbacks and constant-object
-naturality. `Yoneda/GeneralizedElementsTests.lean` checks the local limit
+preservation, monic descent with no target pullback or image-mono premise, and
+constant-object naturality. `Yoneda/GeneralizedElementsTests.lean` checks the local limit
 assumptions, noninjective restrictions and independent representability
 universes. These paths are relative to `MathlibExtTest/CategoryTheory`.
 

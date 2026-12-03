@@ -39,6 +39,10 @@ g* Π_f ≅ Π_f' i*.
 The first statement is proved directly from the universal property of pullbacks.  The second is
 then obtained by uniqueness of right adjoints.  In particular, its proof does not unfold any
 concrete implementation of dependent products.
+
+The contravariant comparison between the two iterated pullbacks needs only a commutative square.
+All pullback hypotheses are local to the indicated arrows; the two vertical arrows must be
+exponentiable only for the dependent-product statements.
 -/
 
 @[expose] public section
@@ -53,7 +57,10 @@ universe v u
 
 variable {C : Type u} [Category.{v} C]
 variable {X' X Y' Y : C} {i : X' ⟶ X} {f' : X' ⟶ Y'} {f : X ⟶ Y} {g : Y' ⟶ Y}
-variable [HasPullbacks C]
+
+section LeftBaseChange
+
+variable [HasPullbacksAlong f]
 
 /-- The map from the pullback of `E ⟶ Y' ⟶ Y` along `f` to the pullback object `X'`. -/
 def baseChangeLift (h : IsPullback i f' f g) (E : Over Y') :
@@ -83,7 +90,11 @@ theorem leftBCSourceIsPullback
     IsPullback (pullback.fst (E.hom ≫ g) f) (baseChangeLift h E) E.hom f' :=
   (IsPullback.of_right' (IsPullback.of_hasPullback (E.hom ≫ g) f).flip h).flip
 
-/-- The forward map between the two pullback presentations of the left base-change functor. -/
+variable [HasPullbacksAlong f']
+
+/-- For a Cartesian square and `E : Over Y'`, the canonical forward map
+`pullback (E.hom ≫ g) f ⟶ pullback E.hom f'` between the two limit-chosen pullback objects.
+It preserves the projection to `E.left` and sends the other projection to `baseChangeLift h E`. -/
 def leftBCHom (h : IsPullback i f' f g) (E : Over Y') :
     pullback (E.hom ≫ g) f ⟶ pullback E.hom f' :=
   ((leftBCSourceIsPullback h E).isoIsPullback E.left X'
@@ -102,7 +113,9 @@ theorem leftBCHom_snd (h : IsPullback i f' f g) (E : Over Y') :
   IsPullback.isoIsPullback_hom_snd E.left X'
     (leftBCSourceIsPullback h E) (IsPullback.of_hasPullback E.hom f')
 
-/-- The inverse map between the two pullback presentations of the left base-change functor. -/
+/-- For a Cartesian square and `E : Over Y'`, the canonical inverse map
+`pullback E.hom f' ⟶ pullback (E.hom ≫ g) f` between the two limit-chosen pullback objects.
+Its projections are `pullback.fst E.hom f'` and `pullback.snd E.hom f' ≫ i`. -/
 def leftBCInv (h : IsPullback i f' f g) (E : Over Y') :
     pullback E.hom f' ⟶ pullback (E.hom ≫ g) f :=
   ((leftBCSourceIsPullback h E).isoIsPullback E.left X'
@@ -128,19 +141,18 @@ theorem overPullbackMap_fst {A B : Over Y} (k : A ⟶ B) :
       pullback.fst A.hom f ≫ k.left :=
   pullback.lift_fst _ _ _
 
-@[reassoc (attr := simp)]
-theorem overPullbackMap_snd {A B : Over Y} (k : A ⟶ B) :
-    ((Over.pullback f).map k).left ≫ pullback.snd B.hom f =
-      pullback.snd A.hom f :=
-  pullback.lift_snd _ _ _
-
-/-- The component isomorphism underlying left Beck--Chevalley. -/
+/-- For a Cartesian square and `E : Over Y'`, the objectwise isomorphism
+`pullback (E.hom ≫ g) f ≅ pullback E.hom f'`. These are Mathlib's limit-chosen pullback
+objects; the isomorphism has forward map `leftBCHom h E` and inverse `leftBCInv h E`. -/
 def leftBCIso (h : IsPullback i f' f g) (E : Over Y') :
     pullback (E.hom ≫ g) f ≅ pullback E.hom f' :=
   (leftBCSourceIsPullback h E).isoIsPullback E.left X'
     (IsPullback.of_hasPullback E.hom f')
 
-/-- Left Beck--Chevalley for the standard pullback functors. -/
+/-- For a Cartesian square and `E : Over Y'`, the comparison in `Over X` between
+`(Over.map g ⋙ Over.pullback f).obj E` and `(Over.pullback f' ⋙ Over.map i).obj E` is an
+isomorphism. Its underlying objectwise isomorphism is `leftBCIso h E`, using limit-chosen
+pullbacks along `f` and `f'`. -/
 def leftBCApp (h : IsPullback i f' f g) (E : Over Y') :
     ((Over.map g ⋙ Over.pullback f).obj E) ≅
       ((Over.pullback f' ⋙ Over.map i).obj E) :=
@@ -149,8 +161,10 @@ def leftBCApp (h : IsPullback i f' f g) (E : Over Y') :
         pullback.snd (E.hom ≫ g) f from
     (leftBCHom_snd_assoc h E i).trans (baseChangeLift_i h E))
 
-/-- A Cartesian square induces an isomorphism between its two composite left-adjoint base-change
-functors. -/
+/-- A Cartesian square gives the natural isomorphism
+`Over.map g ⋙ Over.pullback f ≅ Over.pullback f' ⋙ Over.map i` from `Over Y'` to `Over X`.
+The pullback functors are Mathlib's limit-chosen ones, and its component at `E` is `leftBCApp h E`.
+No exponentiability or left adjointness of the pullback functors is required. -/
 def leftBC (h : IsPullback i f' f g) :
     Over.map g ⋙ Over.pullback f ≅ Over.pullback f' ⋙ Over.map i :=
   NatIso.ofComponents (leftBCApp h) (by
@@ -164,8 +178,8 @@ def leftBC (h : IsPullback i f' f g) :
         overPullbackMap_fst (f := f) ((Over.map g).map k)
     have hkf_snd : kf ≫ pullback.snd (B.hom ≫ g) f =
         pullback.snd (A.hom ≫ g) f := by
-      simpa only [kf, Over.map_obj_left, Over.map_obj_hom] using
-        overPullbackMap_snd (f := f) ((Over.map g).map k)
+      simpa only [kf, Over.map_obj_left, Over.map_obj_hom, Over.pullback_obj_hom] using
+        Over.w ((Over.pullback f).map ((Over.map g).map k))
     have hkf'_fst : kf' ≫ pullback.fst B.hom f' =
         pullback.fst A.hom f' ≫ k.left :=
       overPullbackMap_fst (f := f') k
@@ -197,7 +211,7 @@ def leftBC (h : IsPullback i f' f g) :
           ((leftBCHom_snd_assoc h A i).trans (baseChangeLift_i h A)).symm
         _ = leftBCHom h A ≫ (kf' ≫ pullback.snd B.hom f' ≫ i) :=
           congrArg (fun q ↦ leftBCHom h A ≫ q)
-            (overPullbackMap_snd_assoc (f := f') k i).symm
+            (Over.w_assoc ((Over.pullback f').map k) i).symm
         _ = ((leftBCHom h A ≫ kf') ≫ pullback.snd B.hom f') ≫ i := by
           simp only [Category.assoc]
     have hcondition {Z : C} (q : Z ⟶ pullback B.hom f') :
@@ -218,10 +232,18 @@ def leftBC (h : IsPullback i f' f g) :
           (congrArg (fun q ↦ q ≫ B.hom) hfst).trans
             (hcondition (leftBCHom h A ≫ kf')).symm)
 
-/-- The canonical map comparing the two iterated pullbacks around a Cartesian square.  This
-direct universal-property presentation makes its projections, and hence its mate, independent
-of the implementation of pullback-composition isomorphisms. -/
-def pullbackSquareHom (h : IsPullback i f' f g) (E : Over Y) :
+end LeftBaseChange
+
+section PullbackSquare
+
+variable [HasPullbacksAlong f] [HasPullbacksAlong f']
+  [HasPullbacksAlong g] [HasPullbacksAlong i]
+
+/-- For a commutative square and `E : Over Y`, the canonical map
+`pullback (pullback.snd E.hom f) i ⟶ pullback (pullback.snd E.hom g) f'`.
+It uses the limit-chosen pullbacks and preserves the composite projection to `E.left` and the
+projection to `X'`. Its mate is considered separately under the Cartesian-square hypothesis. -/
+def pullbackSquareHom (h : CommSq i f' f g) (E : Over Y) :
     pullback (pullback.snd E.hom f) i ⟶
       pullback (pullback.snd E.hom g) f' :=
   pullback.lift
@@ -237,8 +259,11 @@ def pullbackSquareHom (h : IsPullback i f' f g) (E : Over Y) :
     (pullback.snd (pullback.snd E.hom f) i)
     (pullback.lift_snd _ _ _)
 
-/-- The inverse canonical map comparing the two iterated pullbacks around a Cartesian square. -/
-def pullbackSquareInv (h : IsPullback i f' f g) (E : Over Y) :
+/-- For a commutative square and `E : Over Y`, the inverse canonical map
+`pullback (pullback.snd E.hom g) f' ⟶ pullback (pullback.snd E.hom f) i`.
+The two iterated pullbacks are limit-chosen; the map preserves the composite projection to
+`E.left` and the projection to `X'`. -/
+def pullbackSquareInv (h : CommSq i f' f g) (E : Over Y) :
     pullback (pullback.snd E.hom g) f' ⟶
       pullback (pullback.snd E.hom f) i :=
   pullback.lift
@@ -255,14 +280,14 @@ def pullbackSquareInv (h : IsPullback i f' f g) (E : Over Y) :
     (pullback.lift_snd _ _ _)
 
 @[reassoc (attr := simp)]
-theorem pullbackSquareHom_fst_fst (h : IsPullback i f' f g) (E : Over Y) :
+theorem pullbackSquareHom_fst_fst (h : CommSq i f' f g) (E : Over Y) :
     pullbackSquareHom h E ≫ pullback.fst (pullback.snd E.hom g) f' ≫
         pullback.fst E.hom g =
       pullback.fst (pullback.snd E.hom f) i ≫ pullback.fst E.hom f := by
   simp [pullbackSquareHom]
 
 @[reassoc (attr := simp)]
-theorem pullbackSquareHom_fst_snd (h : IsPullback i f' f g) (E : Over Y) :
+theorem pullbackSquareHom_fst_snd (h : CommSq i f' f g) (E : Over Y) :
     pullbackSquareHom h E ≫ pullback.fst (pullback.snd E.hom g) f' ≫
         pullback.snd E.hom g =
       pullback.snd (pullback.snd E.hom f) i ≫ f' := by
@@ -270,20 +295,20 @@ theorem pullbackSquareHom_fst_snd (h : IsPullback i f' f g) (E : Over Y) :
   rw [pullback.lift_fst_assoc, pullback.lift_snd]
 
 @[reassoc (attr := simp)]
-theorem pullbackSquareHom_snd (h : IsPullback i f' f g) (E : Over Y) :
+theorem pullbackSquareHom_snd (h : CommSq i f' f g) (E : Over Y) :
     pullbackSquareHom h E ≫ pullback.snd (pullback.snd E.hom g) f' =
       pullback.snd (pullback.snd E.hom f) i := by
   simp [pullbackSquareHom]
 
 @[reassoc (attr := simp)]
-theorem pullbackSquareInv_fst_fst (h : IsPullback i f' f g) (E : Over Y) :
+theorem pullbackSquareInv_fst_fst (h : CommSq i f' f g) (E : Over Y) :
     pullbackSquareInv h E ≫ pullback.fst (pullback.snd E.hom f) i ≫
         pullback.fst E.hom f =
       pullback.fst (pullback.snd E.hom g) f' ≫ pullback.fst E.hom g := by
   simp [pullbackSquareInv]
 
 @[reassoc (attr := simp)]
-theorem pullbackSquareInv_fst_snd (h : IsPullback i f' f g) (E : Over Y) :
+theorem pullbackSquareInv_fst_snd (h : CommSq i f' f g) (E : Over Y) :
     pullbackSquareInv h E ≫ pullback.fst (pullback.snd E.hom f) i ≫
         pullback.snd E.hom f =
       pullback.snd (pullback.snd E.hom g) f' ≫ i := by
@@ -291,12 +316,12 @@ theorem pullbackSquareInv_fst_snd (h : IsPullback i f' f g) (E : Over Y) :
   rw [pullback.lift_fst_assoc, pullback.lift_snd]
 
 @[reassoc (attr := simp)]
-theorem pullbackSquareInv_snd (h : IsPullback i f' f g) (E : Over Y) :
+theorem pullbackSquareInv_snd (h : CommSq i f' f g) (E : Over Y) :
     pullbackSquareInv h E ≫ pullback.snd (pullback.snd E.hom f) i =
       pullback.snd (pullback.snd E.hom g) f' := by
   simp [pullbackSquareInv]
 
-theorem pullbackSquareHom_inv (h : IsPullback i f' f g) (E : Over Y) :
+theorem pullbackSquareHom_inv (h : CommSq i f' f g) (E : Over Y) :
     pullbackSquareHom h E ≫ pullbackSquareInv h E = 𝟙 _ := by
   apply pullback.hom_ext
   · apply pullback.hom_ext
@@ -315,7 +340,7 @@ theorem pullbackSquareHom_inv (h : IsPullback i f' f g) (E : Over Y) :
     have q' := q.trans (pullbackSquareHom_snd h E)
     simpa only [Category.assoc, Category.id_comp] using q'
 
-theorem pullbackSquareInv_hom (h : IsPullback i f' f g) (E : Over Y) :
+theorem pullbackSquareInv_hom (h : CommSq i f' f g) (E : Over Y) :
     pullbackSquareInv h E ≫ pullbackSquareHom h E = 𝟙 _ := by
   apply pullback.hom_ext
   · apply pullback.hom_ext
@@ -334,8 +359,11 @@ theorem pullbackSquareInv_hom (h : IsPullback i f' f g) (E : Over Y) :
     have q' := q.trans (pullbackSquareInv_snd h E)
     simpa only [Category.assoc, Category.id_comp] using q'
 
-/-- The component isomorphism between the two iterated pullbacks around a Cartesian square. -/
-def pullbackSquareApp (h : IsPullback i f' f g) (E : Over Y) :
+/-- For a commutative square and `E : Over Y`, the isomorphism in `Over X'` between
+`(Over.pullback f ⋙ Over.pullback i).obj E` and
+`(Over.pullback g ⋙ Over.pullback f').obj E`. Its underlying forward and inverse maps are
+`pullbackSquareHom h E` and `pullbackSquareInv h E` on the limit-chosen pullback objects. -/
+def pullbackSquareApp (h : CommSq i f' f g) (E : Over Y) :
     ((Over.pullback f ⋙ Over.pullback i).obj E) ≅
       ((Over.pullback g ⋙ Over.pullback f').obj E) :=
   Over.isoMk
@@ -345,10 +373,11 @@ def pullbackSquareApp (h : IsPullback i f' f g) (E : Over Y) :
       inv_hom_id := pullbackSquareInv_hom h E }
     (pullbackSquareHom_snd h E)
 
-/-- The contravariant pullback functor carries a Cartesian square to a commuting square.  Its
-components are defined directly by the pullback universal property so this square can be related
-definitionally to left Beck--Chevalley by the mates calculus. -/
-def pullbackSquare (h : IsPullback i f' f g) :
+/-- A commutative square gives the natural isomorphism
+`Over.pullback f ⋙ Over.pullback i ≅ Over.pullback g ⋙ Over.pullback f'` from `Over Y` to
+`Over X'`. These four pullback functors are limit-chosen, and the component at `E` is
+`pullbackSquareApp h E`. Commutativity suffices without a Cartesian-square hypothesis. -/
+def pullbackSquare (h : CommSq i f' f g) :
     Over.pullback f ⋙ Over.pullback i ≅
       Over.pullback g ⋙ Over.pullback f' :=
   NatIso.ofComponents (pullbackSquareApp h) (by
@@ -384,11 +413,17 @@ def pullbackSquare (h : IsPullback i f' f g) :
       slice_lhs 2 3 => erw [hHF]
       simp [Category.assoc])
 
+end PullbackSquare
+
 section ChosenPullbacks
 
 variable [ChosenPullbacksAlong f] [ChosenPullbacksAlong f']
 
-/-- Left Beck--Chevalley for arbitrary functorial choices of pullbacks. -/
+/-- A Cartesian square gives the natural isomorphism
+`Over.map g ⋙ ChosenPullbacksAlong.pullback f ≅
+ChosenPullbacksAlong.pullback f' ⋙ Over.map i` from `Over Y'` to `Over X`.
+Both vertical pullback functors are the caller's selected ones. The objectwise components are
+transported from `leftBCApp h` through the canonical comparisons with limit-chosen pullbacks. -/
 noncomputable def chosenLeftBC (h : IsPullback i f' f g) :
     Over.map g ⋙ ChosenPullbacksAlong.pullback f ≅
       ChosenPullbacksAlong.pullback f' ⋙ Over.map i :=
@@ -398,9 +433,16 @@ noncomputable def chosenLeftBC (h : IsPullback i f' f g) :
       Functor.isoWhiskerRight
         (ChosenPullbacksAlong.pullbackIsoOverPullback f').symm (Over.map i)
 
-/-- Pullback around a Cartesian square, with the two vertical pullbacks supplied by arbitrary
-functorial choices. -/
-noncomputable def chosenPullbackSquare (h : IsPullback i f' f g) :
+section HorizontalPullbacks
+
+variable [HasPullbacksAlong g] [HasPullbacksAlong i]
+
+/-- A commutative square gives the natural isomorphism
+`ChosenPullbacksAlong.pullback f ⋙ Over.pullback i ≅
+Over.pullback g ⋙ ChosenPullbacksAlong.pullback f'` from `Over Y` to `Over X'`.
+The vertical pullbacks along `f` and `f'` are selected by the caller; the horizontal pullbacks
+along `g` and `i` are Mathlib's limit-chosen ones. -/
+noncomputable def chosenPullbackSquare (h : CommSq i f' f g) :
     ChosenPullbacksAlong.pullback f ⋙ Over.pullback i ≅
       Over.pullback g ⋙ ChosenPullbacksAlong.pullback f' :=
   Functor.isoWhiskerRight
@@ -409,11 +451,13 @@ noncomputable def chosenPullbackSquare (h : IsPullback i f' f g) :
       Functor.isoWhiskerLeft (Over.pullback g)
         (ChosenPullbacksAlong.pullbackIsoOverPullback f').symm
 
-/-- The chosen contravariant pullback square is exactly the vertical mate of left
-Beck--Chevalley.  This is the geometric coherence theorem needed to obtain strong, rather than
-merely lax, monadic and comonadic base change from a Cartesian square. -/
+/-- For a Cartesian square, the inverse comparison with selected vertical and limit-chosen
+horizontal pullbacks satisfies
+`(chosenPullbackSquare h.toCommSq).inv =
+mateEquiv (Over.mapPullbackAdj g) (Over.mapPullbackAdj i) (chosenLeftBC h).inv`.
+Thus the actual contravariant comparison is the vertical mate of left Beck--Chevalley. -/
 theorem chosenPullbackSquare_inv_eq_mate (h : IsPullback i f' f g) :
-    (chosenPullbackSquare h).inv =
+    (chosenPullbackSquare h.toCommSq).inv =
       mateEquiv (Over.mapPullbackAdj g) (Over.mapPullbackAdj i)
         (chosenLeftBC h).inv := by
   apply NatTrans.ext
@@ -453,30 +497,36 @@ theorem chosenPullbackSquare_inv_eq_mate (h : IsPullback i f' f g) :
   · simp [pullbackSquareInv, leftBC, leftBCApp, leftBCIso, Category.assoc]
   · rw [Category.assoc]
     erw [pullbackSquareInv_fst_snd
-      (i := i) (f' := f') (f := f) (g := g) h E]
+      (i := i) (f' := f') (f := f) (g := g) h.toCommSq E]
     rw [Category.assoc]
-    have hc := overPullbackMap_snd (f := f) ((Over.mapPullbackAdj g).counit.app E)
-    simp only [Over.mapPullbackAdj_counit_app, Functor.id_obj] at hc
+    have hc := Over.w ((Over.pullback f).map ((Over.mapPullbackAdj g).counit.app E))
+    simp only [Over.mapPullbackAdj_counit_app, Functor.id_obj, Over.pullback_obj_hom] at hc
     rw [hc]
     change _ = leftBCInv h ((Over.pullback g).obj E) ≫
       pullback.snd (pullback.snd E.hom g ≫ g) f
     exact (leftBCInv_snd h ((Over.pullback g).obj E)).symm
 
-/-- A Cartesian square in the base category is an exact mate square between the corresponding
-slice adjunctions.  Thus all four adjoints participate in one doctrinally coherent square. -/
+/-- A Cartesian square gives an exact mate square for `Over.map g ⊣ Over.pullback g` and
+`Over.map i ⊣ Over.pullback i`. Its left cell is `(chosenLeftBC h).symm`, and its right cell
+is `(chosenPullbackSquare h.toCommSq).symm`, with the given vertical pullbacks selected by the
+caller and the horizontal pullbacks limit-chosen. -/
 def exactMateSquare (h : IsPullback i f' f g) :
     Adjunction.ExactMateSquare
       (Over.mapPullbackAdj g) (Over.mapPullbackAdj i)
       (ChosenPullbacksAlong.pullback f)
       (ChosenPullbacksAlong.pullback f') where
   left := (chosenLeftBC h).symm
-  right := (chosenPullbackSquare h).symm
+  right := (chosenPullbackSquare h.toCommSq).symm
   right_hom := chosenPullbackSquare_inv_eq_mate h
 
 variable [ExponentiableMorphism f] [ExponentiableMorphism f']
 
-/-- Beck--Chevalley for dependent products.  It is obtained from left base change solely by
-uniqueness of right adjoints. -/
+/-- For a Cartesian square and exponentiable `f` and `f'`, dependent products satisfy
+`g* Π_f ≅ Π_f' i*`, namely
+`ExponentiableMorphism.pushforward f ⋙ Over.pullback g ≅
+Over.pullback i ⋙ ExponentiableMorphism.pushforward f'` from `Over X` to `Over Y'`.
+The dependent products are right adjoints to the selected vertical pullbacks, while the
+horizontal pullbacks along `g` and `i` are limit-chosen. -/
 noncomputable def dependentProduct (h : IsPullback i f' f g) :
     ExponentiableMorphism.pushforward f ⋙ Over.pullback g ≅
       Over.pullback i ⋙ ExponentiableMorphism.pushforward f' := by
@@ -486,15 +536,16 @@ noncomputable def dependentProduct (h : IsPullback i f' f g) :
     (Over.mapPullbackAdj i)
   exact adj₁.rightAdjointUniq (adj₂.ofNatIsoLeft (chosenLeftBC h).symm)
 
-/-- The horizontal mate of the contravariant pullback square is precisely dependent-product
-Beck--Chevalley.  Thus the usual `Π`-base-change map is forced by the exact square of all four
-slice adjunctions, rather than being an unrelated appeal to uniqueness of right adjoints. -/
+/-- For a Cartesian square and the selected vertical dependent-product adjunctions,
+the horizontal mate of `(chosenPullbackSquare h.toCommSq).inv` equals `(dependentProduct h).hom`.
+Both maps go from `Π_f ⋙ g*` to `i* ⋙ Π_f'` in Lean's functor-composition convention; the
+horizontal pullbacks are limit-chosen. -/
 theorem mate_chosenPullbackSquare_eq_dependentProduct_hom
     (h : IsPullback i f' f g) :
     mateEquiv
         (ExponentiableMorphism.pullbackPushforwardAdj f)
         (ExponentiableMorphism.pullbackPushforwardAdj f')
-        (chosenPullbackSquare h).inv =
+        (chosenPullbackSquare h.toCommSq).inv =
       (dependentProduct h).hom := by
   let S := exactMateSquare h
   change mateEquiv
@@ -506,42 +557,63 @@ theorem mate_chosenPullbackSquare_eq_dependentProduct_hom
       (ExponentiableMorphism.pullbackPushforwardAdj f')
       (Over.mapPullbackAdj g) (Over.mapPullbackAdj i)
 
-/-- The dependent-product mate of a Cartesian square is automatically invertible. -/
+/-- For a Cartesian square and exponentiable selected vertical arrows, the horizontal mate
+of `(chosenPullbackSquare h.toCommSq).inv` is invertible as a map
+`ExponentiableMorphism.pushforward f ⋙ Over.pullback g ⟶
+Over.pullback i ⋙ ExponentiableMorphism.pushforward f'`.
+The horizontal pullbacks are limit-chosen. -/
 noncomputable instance mate_chosenPullbackSquare_isIso
     (h : IsPullback i f' f g) :
     IsIso (mateEquiv
       (ExponentiableMorphism.pullbackPushforwardAdj f)
       (ExponentiableMorphism.pullbackPushforwardAdj f')
-      (chosenPullbackSquare h).inv) :=
+      (chosenPullbackSquare h.toCommSq).inv) :=
   (exactMateSquare h).isIso_horizontalMate
     (ExponentiableMorphism.pullbackPushforwardAdj f)
     (ExponentiableMorphism.pullbackPushforwardAdj f')
 
-/-- Package the dependent-product mate itself as a natural isomorphism. -/
+/-- For a Cartesian square and exponentiable selected vertical arrows, the horizontal mate
+gives `g* Π_f ≅ Π_f' i*`, using limit-chosen horizontal pullbacks. Its forward map is
+`mateEquiv (ExponentiableMorphism.pullbackPushforwardAdj f)
+(ExponentiableMorphism.pullbackPushforwardAdj f') (chosenPullbackSquare h.toCommSq).inv`. -/
 noncomputable def dependentProductMateIso (h : IsPullback i f' f g) :
     ExponentiableMorphism.pushforward f ⋙ Over.pullback g ≅
-      Over.pullback i ⋙ ExponentiableMorphism.pushforward f' :=
-  asIso (mateEquiv
+      Over.pullback i ⋙ ExponentiableMorphism.pushforward f' := by
+  letI := mate_chosenPullbackSquare_isIso h
+  exact asIso (mateEquiv
     (ExponentiableMorphism.pullbackPushforwardAdj f)
     (ExponentiableMorphism.pullbackPushforwardAdj f')
-    (chosenPullbackSquare h).inv)
+    (chosenPullbackSquare h.toCommSq).inv)
 
-/-- The mate-packaged dependent-product isomorphism agrees with the original construction. -/
+/-- For a Cartesian square and exponentiable selected vertical arrows,
+`dependentProductMateIso h = dependentProduct h` as natural isomorphisms
+`ExponentiableMorphism.pushforward f ⋙ Over.pullback g ≅
+Over.pullback i ⋙ ExponentiableMorphism.pushforward f'`, with limit-chosen horizontal pullbacks. -/
 theorem dependentProductMateIso_eq_dependentProduct (h : IsPullback i f' f g) :
     dependentProductMateIso h = dependentProduct h := by
   apply Iso.ext
   exact mate_chosenPullbackSquare_eq_dependentProduct_hom h
 
-/-- The inverse formula accompanying dependent-product mate coherence. -/
+/-- For a Cartesian square and exponentiable selected vertical arrows,
+`(dependentProductMateIso h).inv = (dependentProduct h).inv`.
+These inverse natural transformations go from `Over.pullback i ⋙ Π_f'` to
+`Π_f ⋙ Over.pullback g`, where the horizontal pullbacks are limit-chosen. -/
 theorem dependentProductMateIso_inv_eq_dependentProduct_inv
     (h : IsPullback i f' f g) :
     (dependentProductMateIso h).inv = (dependentProduct h).inv :=
   congrArg Iso.inv (dependentProductMateIso_eq_dependentProduct h)
 
-variable [ChosenPullbacksAlong g] [ChosenPullbacksAlong i]
+end HorizontalPullbacks
 
-/-- Beck--Chevalley expressed entirely using the selected pullback functors.  The intervening
-comparison with limit-chosen pullbacks is canonical and hidden from downstream bundle code. -/
+variable [ChosenPullbacksAlong g] [ChosenPullbacksAlong i]
+  [ExponentiableMorphism f] [ExponentiableMorphism f']
+
+/-- For a Cartesian square and exponentiable `f` and `f'`, the fully selected version of
+`g* Π_f ≅ Π_f' i*` is
+`ExponentiableMorphism.pushforward f ⋙ ChosenPullbacksAlong.pullback g ≅
+ChosenPullbacksAlong.pullback i ⋙ ExponentiableMorphism.pushforward f'`.
+All four pullback functors, including the ones to which the dependent products are right
+adjoints, are the caller's selected ones. -/
 noncomputable def chosenDependentProduct (h : IsPullback i f' f g) :
     ExponentiableMorphism.pushforward f ⋙ ChosenPullbacksAlong.pullback g ≅
       ChosenPullbacksAlong.pullback i ⋙ ExponentiableMorphism.pushforward f' :=

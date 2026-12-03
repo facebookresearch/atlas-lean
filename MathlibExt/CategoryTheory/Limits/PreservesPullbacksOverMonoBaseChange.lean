@@ -9,20 +9,26 @@ Adapted from
 `SyntheticGeometry/CategoryTheory/Limits/PreservesPullbacksOverMonoBaseChange.lean`
 (Apache License 2.0).
 -/
+/-
+The mapped-cone universal-property argument is adapted from
+`Mathlib/CategoryTheory/Limits/Shapes/Pullback/Mono.lean` (Mathlib):
+Copyright (c) 2018 Kim Morrison. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Bhavik Mehta, Andrew Yang
+-/
 
 module
 
 public import MathlibExt.CategoryTheory.Comma.Over.OverPostFiniteProducts
-public import Mathlib.CategoryTheory.Limits.Constructions.EpiMono
+public import Mathlib.CategoryTheory.Limits.Shapes.Pullback.Mono
 
 @[expose] public section
 
 /-!
 # Fixed-base pullback preservation along monomorphisms
 
-Pullback preservation over an object descends to any monic subobject. The fixed-base hypothesis
-already includes preservation of the monomorphism's kernel pair, so the functor automatically
-sends the base-change map to a monomorphism.
+Pullback preservation over an object descends to any monic subobject. The source needs only the
+pullbacks over the smaller base. No monicity or pullback hypothesis in the target is required.
 -/
 
 noncomputable section
@@ -37,9 +43,9 @@ variable {C : Type u₁} [Category.{v₁} C]
 variable {D : Type u₂} [Category.{v₂} D]
 
 /-- Pullback preservation descends from a pair of arrows after postcomposing both arrows with a
-monomorphism, provided the image of that monomorphism is still monic. -/
+monomorphism. The image of the monomorphism need not be monic. -/
 theorem preservesPullback_of_mono_baseChange
-    (F : C ⥤ D) {X Y : C} (i : X ⟶ Y) [Mono i] [Mono (F.map i)]
+    (F : C ⥤ D) {X Y : C} (i : X ⟶ Y) [Mono i]
     {A B : C} (f : A ⟶ X) (g : B ⟶ X) [HasPullback f g]
     [hpres : PreservesLimit (cospan (f ≫ i) (g ≫ i)) F] :
     PreservesLimit (cospan f g) F := by
@@ -62,10 +68,18 @@ theorem preservesPullback_of_mono_baseChange
     rw [← F.map_comp, ← F.map_comp, s.condition]
   let mapped : PullbackCone (F.map f) (F.map g) :=
     PullbackCone.mk (F.map s.fst) (F.map s.snd) hcomm
-  have hMapped : IsLimit mapped :=
-    PullbackCone.isLimitOfFactors
-      (F.map (f ≫ i)) (F.map (g ≫ i)) (F.map i)
-      (F.map f) (F.map g) hf hg (t.map F) hFt
+  have hMapped : IsLimit mapped := by
+    apply PullbackCone.isLimitAux'
+    intro r
+    let rt : PullbackCone (F.map (f ≫ i)) (F.map (g ≫ i)) :=
+      PullbackCone.mk r.fst r.snd (by
+        rw [← hf, ← hg, ← Category.assoc, ← Category.assoc, r.condition])
+    refine ⟨hFt.lift rt, hFt.fac rt WalkingCospan.left,
+      hFt.fac rt WalkingCospan.right, ?_⟩
+    intro m hm₁ hm₂
+    apply PullbackCone.IsLimit.hom_ext hFt
+    · exact hm₁.trans (hFt.fac rt WalkingCospan.left).symm
+    · exact hm₂.trans (hFt.fac rt WalkingCospan.right).symm
   let mappedIso : mapped ≅ s.map F :=
     PullbackCone.ext (Iso.refl _)
       (by simp only [mapped, PullbackCone.map, PullbackCone.mk_fst,
@@ -75,16 +89,13 @@ theorem preservesPullback_of_mono_baseChange
   exact (IsLimit.equivIsoLimit mappedIso) hMapped
 
 /-- Fixed-base pullback preservation descends from `Y` to a monic subobject `X ⟶ Y`.
-Preservation over `Y` already includes the kernel-pair pullback of `i`, so it forces `F.map i`
-to be monic; no separate preservation-of-monomorphisms assumption is needed. -/
+Only source pullbacks over `X` are required, and no preservation-of-monomorphisms assumption
+is needed. -/
 theorem preservesPullbacksOverOfMonoBaseChange
-    (F : C ⥤ D) [HasPullbacks C] {X Y : C} (i : X ⟶ Y)
+    (F : C ⥤ D) {X Y : C} (i : X ⟶ Y)
+    [∀ {A : C} (f : A ⟶ X), HasPullbacksAlong f]
     [Mono i] [PreservesPullbacksOver F Y] :
     PreservesPullbacksOver F X := by
-  let : PreservesLimit (cospan i i) F :=
-    PreservesPullbacksOver.preserves (F := F) (X := Y)
-      (Over.mk i) (Over.mk i)
-  let : Mono (F.map i) := preserves_mono_of_preservesLimit F i
   refine ⟨fun A B ↦ ?_⟩
   let : PreservesLimit (cospan (A.hom ≫ i) (B.hom ≫ i)) F :=
     PreservesPullbacksOver.preserves (F := F) (X := Y)
