@@ -23,6 +23,8 @@ The digraph `G` on `Fin 5` has the source `0`, edges `0 → 1`, `1 → 2`, `1 �
   and 10), and those to `1` are `[0, 1]` and `[0, 4, 2, 1]` (lengths 1 and 11).
 * For `k = 2` the path `[0, 4, 2, 1]` is a top-2 path to `1`, and its prefix `[0, 4, 2]` is a dummy
   node of the pseudo tree: two simple paths to `2` are shorter. So dummy nodes occur.
+* For `k = 2` the tree node `[0, 1, 2]` is a path node, and the root `[0]` is neither a path node
+  nor a dummy node.
 * The top-2 paths to `2` are `[0, 1, 2]` and `[0, 1, 3, 2]`; each meets the suffix `[2, 1]` of
   `[0, 4, 2, 1]` at the vertex `1`, and neither is a prefix of a top-2 path to `1`, so in the
   dummy-node structure only the first alternative holds here.
@@ -149,6 +151,18 @@ theorem topPaths_two : topPaths G d 0 2 2 = {[0, 1, 2], [0, 1, 3, 2]} := by
         | rfl
         | (simp only [h1, h2, h3] at hlt; norm_num at hlt)
     exact (Finset.card_le_card hsub).trans_lt (by simp)
+
+/-- The tree node `[0, 1, 2]` is a path node for `k = 2`: it is a top-2 path to `2`. -/
+theorem isPathNode_012_at_two : IsPathNode G d 0 2 [0, 1, 2] :=
+  isPathNode_iff.mpr ⟨2, by decide, by rw [topPaths_two]; simp⟩
+
+/-- The root `[0]` is not a path node. -/
+theorem root_not_isPathNode_at_two : ¬ IsPathNode G d 0 2 [0] := fun h => h.2.1 rfl
+
+/-- The root `[0]` is not a dummy node, although it is a tree node. -/
+theorem root_not_isDummyNode_at_two :
+    [0] ∈ pseudoTree G d 0 2 ∧ ¬ IsDummyNode G d 0 2 [0] :=
+  ⟨singleton_mem_pseudoTree, fun h => h.2.1 rfl⟩
 
 /-- In the dummy-node structure for this dummy node, every top-2 path to `2` meets the suffix
 `[2, 1]` at a vertex other than `2`, and none is a prefix of a top-2 path to `1`. -/
