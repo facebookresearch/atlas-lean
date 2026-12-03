@@ -27,9 +27,10 @@ to be all `n A` sites; the free fraction is then `f = (KD / n) / (A + KD / n)`
 solves `F C' = -(PS / L) f C` along the capillary. Its unique solution is an exponential path
 (`ExponentialGrowth.expGrowthPath`), and the single-pass extraction fraction
 `E = 1 - C_out / C_in` (`CapillaryTransit.extraction`) is `1 - exp (-(f PS / F))`, the
-Renkin–Crone equation when `A = 0`. Measured at two protein concentrations, `E` determines
-`PS / F` and `KD / n`. In the brain uptake index method, `brainUptakeIndex` gives the extraction
-of a test solute relative to that of a reference injected with it.
+Renkin–Crone equation when `A = 0`. When `PS > 0`, `E` measured at two protein
+concentrations determines `PS / F` and `KD / n`. In the brain uptake index method,
+`brainUptakeIndex` gives the extraction of a test solute relative to that of a reference injected
+with it.
 
 `renkin_crone_extraction` collects the results. With the exact equilibrium, in which `b` of the
 `n A` sites are occupied, the free fraction is `freeFraction` of the unoccupied protein
@@ -74,7 +75,10 @@ molecule. A transit is a pair of concentration profiles along the capillary, the
   `-(PS / L) · free x / F` at every `x ∈ (0, L)`, which for `F ≠ 0` is the mass balance
   `F (free + bound)' = -(PS / L) · free`.
 
-Source: W. M. Pardridge, Pharmaceutics 14 (2022) 1283, Section 11.2 and Equation (4). -/
+Source: W. M. Pardridge, Pharmaceutics 14 (2022) 1283, Section 11.2 and Equation (4), for the
+binding parameters, the free fraction available for transport and the unoccupied protein
+concentration approximated by the total one; the source does not write out the plug-flow mass
+balance. -/
 structure CapillaryTransit (F PS L : ℝ) (n : ℕ) (KD A : ℝ) where
   /-- The free solute concentration at each position along the capillary. -/
   free : ℝ → ℝ
@@ -96,7 +100,9 @@ variable {F PS L : ℝ} {n : ℕ} {KD A : ℝ}
 `C = free + bound`, the inflow concentration `C 0` and the outflow concentration `C L`, the
 extraction fraction is `1 - C L / C 0`, with Lean's division (`x / 0 = 0`).
 
-Source: W. M. Pardridge, Pharmaceutics 14 (2022) 1283, Equation (4). -/
+Source: W. M. Pardridge, Pharmaceutics 14 (2022) 1283, Section 11.2, which calls `E` in
+Equation (4) the extraction of unidirectional influx; the source does not write it in terms of
+the inflow and outflow concentrations. -/
 noncomputable def extraction (T : CapillaryTransit F PS L n KD A) : ℝ :=
   1 - (T.free L + T.bound L) / (T.free 0 + T.bound 0)
 
