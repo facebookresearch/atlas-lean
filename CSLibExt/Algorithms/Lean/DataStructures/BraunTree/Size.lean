@@ -151,7 +151,7 @@ theorem braun2_of_spec (x : α) (n : ℕ) :
   induction n using Nat.strong_induction_on with
   | _ n ih =>
     by_cases hn0 : n = 0
-    · subst hn0; simp [braun2_of, list, braun_node, splice, braun]
+    · subst hn0; simp [braun2_of, list, braun_node, braun]
     · by_cases hpar : n % 2 = 1
       · have hm : (n - 1) / 2 < n := by omega
         obtain ⟨hs1, hs2, hb1, hb2, hl1, hl2⟩ := ih ((n - 1) / 2) hm
@@ -173,15 +173,15 @@ theorem braun2_of_spec (x : α) (n : ℕ) :
         · change braun (Tree.Node (braun2_of x ((n - 1) / 2)).2 x
               (braun2_of x ((n - 1) / 2)).1)
           exact braun_node.mpr ⟨Or.inr (by omega), hb2, hb1⟩
-        · change x :: splice (list (braun2_of x ((n - 1) / 2)).1)
+        · change x :: List.interleave (list (braun2_of x ((n - 1) / 2)).1)
               (list (braun2_of x ((n - 1) / 2)).1) = List.replicate n x
-          rw [hl1, splice_replicate]
+          rw [hl1, interleave_replicate]
           conv_rhs => rw [show n = (n - 1) + 1 from by omega, List.replicate_succ]
           have hAB : (n - 1) / 2 + (n - 1) / 2 = n - 1 := by omega
           rw [hAB]
-        · change x :: splice (list (braun2_of x ((n - 1) / 2)).2)
+        · change x :: List.interleave (list (braun2_of x ((n - 1) / 2)).2)
               (list (braun2_of x ((n - 1) / 2)).1) = List.replicate (n + 1) x
-          rw [hl2, hl1, splice_replicate]
+          rw [hl2, hl1, interleave_replicate]
           conv_rhs => rw [List.replicate_succ]
           have hAB : (n - 1) / 2 + 1 + (n - 1) / 2 = n := by omega
           rw [hAB]
@@ -206,15 +206,15 @@ theorem braun2_of_spec (x : α) (n : ℕ) :
         · change braun (Tree.Node (braun2_of x (n / 2 - 1)).2 x
               (braun2_of x (n / 2 - 1)).2)
           exact braun_node.mpr ⟨Or.inl rfl, hb2, hb2⟩
-        · change x :: splice (list (braun2_of x (n / 2 - 1)).2)
+        · change x :: List.interleave (list (braun2_of x (n / 2 - 1)).2)
               (list (braun2_of x (n / 2 - 1)).1) = List.replicate n x
-          rw [hl2, hl1, splice_replicate]
+          rw [hl2, hl1, interleave_replicate]
           conv_rhs => rw [show n = (n - 1) + 1 from by omega, List.replicate_succ]
           have hAB : n / 2 - 1 + 1 + (n / 2 - 1) = n - 1 := by omega
           rw [hAB]
-        · change x :: splice (list (braun2_of x (n / 2 - 1)).2)
+        · change x :: List.interleave (list (braun2_of x (n / 2 - 1)).2)
               (list (braun2_of x (n / 2 - 1)).2) = List.replicate (n + 1) x
-          rw [hl2, splice_replicate]
+          rw [hl2, interleave_replicate]
           conv_rhs => rw [List.replicate_succ]
           have hAB : n / 2 - 1 + 1 + (n / 2 - 1 + 1) = n := by omega
           rw [hAB]
@@ -267,12 +267,12 @@ theorem braun_of_naive_list (x : α) (n : ℕ) :
       by_cases hpar : n' % 2 = 0
       · rw [ite_eq_left hpar]
         simp only [list]
-        rw [ih (n' / 2) (by omega), splice_replicate]
+        rw [ih (n' / 2) (by omega), interleave_replicate]
         have hnn : n' / 2 + n' / 2 = n' := by omega
         rw [hnn, List.replicate_succ]
       · rw [ite_eq_right hpar]
         simp only [list]
-        rw [ih (n' / 2 + 1) (by omega), ih (n' / 2) (by omega), splice_replicate]
+        rw [ih (n' / 2 + 1) (by omega), ih (n' / 2) (by omega), interleave_replicate]
         have hnn : n' / 2 + 1 + n' / 2 = n' := by omega
         rw [hnn, List.replicate_succ]
 

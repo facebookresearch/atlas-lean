@@ -70,7 +70,7 @@ def add_lo : α → Tree α → Tree α
   | x, .Leaf => .Node .Leaf x .Leaf
   | x, .Node l a r => .Node (add_lo a r) x l
 
-/-- `merge l r`: the tree with list `splice (list l) (list r)`
+/-- `merge l r`: the tree with list `List.interleave (list l) (list r)`
 (book §11.4, `merge`). -/
 def merge : Tree α → Tree α → Tree α
   | .Leaf, r => r
@@ -88,36 +88,37 @@ theorem dropLast_cons_of_ne {a : α} {l : List α} (h : l ≠ []) :
   | nil => exact absurd rfl h
   | cons b l' => rfl
 
-/-- `butlast_splice`: deleting the last element of a `splice`. -/
-theorem butlast_splice (xs ys : List α) :
-    (splice xs ys).dropLast
-      = if ys.length < xs.length then splice xs.dropLast ys
-        else splice xs ys.dropLast := by
-  refine splice_ind (P := fun xs ys =>
-    (splice xs ys).dropLast
-      = if ys.length < xs.length then splice xs.dropLast ys
-        else splice xs ys.dropLast) ?_ ?_ xs ys
-  · intro ys; simp [splice]
+/-- `butlast_interleave`: deleting the last element of a `List.interleave`. -/
+theorem butlast_interleave (xs ys : List α) :
+    (List.interleave xs ys).dropLast
+      = if ys.length < xs.length then List.interleave xs.dropLast ys
+        else List.interleave xs ys.dropLast := by
+  refine interleave_ind (P := fun xs ys =>
+    (List.interleave xs ys).dropLast
+      = if ys.length < xs.length then List.interleave xs.dropLast ys
+        else List.interleave xs ys.dropLast) ?_ ?_ xs ys
+  · intro ys; simp
   · intro a xs ys ih
     have hlen : (a :: xs).length = xs.length + 1 := rfl
-    by_cases hsp : splice ys xs = []
+    by_cases hsp : List.interleave ys xs = []
     · have hnil : ([ ] : List α).length = 0 := rfl
       have h1 : ys = [] := by
         have hl := congrArg List.length hsp
-        rw [splice_length] at hl
+        rw [List.length_interleave] at hl
         exact List.eq_nil_of_length_eq_zero (by omega)
       have h2 : xs = [] := by
         have hl := congrArg List.length hsp
-        rw [splice_length] at hl
+        rw [List.length_interleave] at hl
         exact List.eq_nil_of_length_eq_zero (by omega)
       subst h1; subst h2
-      simp [splice]
-    · have hpos : 0 < (splice ys xs).length :=
+      simp
+    · have hpos : 0 < (List.interleave ys xs).length :=
         Nat.pos_of_ne_zero (by
           intro hc; exact hsp (List.eq_nil_of_length_eq_zero hc))
-      rw [splice_length] at hpos
-      have hLHS : (splice (a :: xs) ys).dropLast = a :: (splice ys xs).dropLast := by
-        simp only [splice]
+      rw [List.length_interleave] at hpos
+      have hLHS : (List.interleave (a :: xs) ys).dropLast
+          = a :: (List.interleave ys xs).dropLast := by
+        simp only [List.interleave]
         exact dropLast_cons_of_ne hsp
       rw [hLHS, ih]
       by_cases hcase : ys.length < (a :: xs).length
@@ -128,21 +129,21 @@ theorem butlast_splice (xs ys : List α) :
           omega
         rw [ite_eq_right (by omega : ¬ xs.length < ys.length), ite_eq_left hcase,
           dropLast_cons_of_ne hxs]
-        simp only [splice]
+        simp only [List.interleave]
       · have hlt : xs.length < ys.length := by
           have hlen : (a :: xs).length = xs.length + 1 := rfl; omega
         rw [ite_eq_left hlt, ite_eq_right hcase]
-        simp only [splice]
+        simp only [List.interleave]
 
-/-- `list_merge` + `braun_merge`: `merge` splices the lists and
+/-- `list_merge` + `braun_merge`: `merge` interleaves the lists and
 preserves Braun-ness (for the two children of a Braun node). -/
 theorem merge_spec {l r : Tree α} {x : α} (h : braun (Tree.Node l x r)) :
-    braun (merge l r) ∧ list (merge l r) = splice (list l) (list r)
+    braun (merge l r) ∧ list (merge l r) = List.interleave (list l) (list r)
       ∧ size (merge l r) = size l + size r := by
   induction l generalizing r x with
   | Leaf =>
     obtain ⟨-, -, hbr⟩ := braun_node.mp h
-    refine ⟨hbr, by simp [merge, list, splice], by simp [merge, size]⟩
+    refine ⟨hbr, by simp [merge, list], by simp [merge, size]⟩
   | Node l1 a r1 ihl ihr =>
     obtain ⟨hsz, hbl, hbr⟩ := braun_node.mp h
     obtain ⟨hb1, hl1, hs1⟩ := ihl (r := r1) (x := a) hbl
@@ -150,10 +151,10 @@ theorem merge_spec {l r : Tree α} {x : α} (h : braun (Tree.Node l x r)) :
     · exact braun_node.mpr
         ⟨by have h1 : size (Tree.Node l1 a r1) = size l1 + size r1 + 1 := rfl; omega,
           hbr, hb1⟩
-    · change a :: splice (list r) (list (merge l1 r1))
-          = splice (list (Tree.Node l1 a r1)) (list r)
+    · change a :: List.interleave (list r) (list (merge l1 r1))
+          = List.interleave (list (Tree.Node l1 a r1)) (list r)
       rw [hl1]
-      simp only [list, splice]
+      simp only [list, List.interleave]
     · change size r + size (merge l1 r1) + 1
           = size (Tree.Node l1 a r1) + size r
       rw [hs1]; simp only [size_node]; omega
@@ -171,7 +172,7 @@ theorem del_lo_spec {t : Tree α} (h : braun t) :
       merge_spec (l := l) (r := r) (x := a) (braun_node.mpr ⟨hsz, hbl, hbr⟩)
     refine ⟨hb, ?_, ?_⟩
     · change list (merge l r) = (list (Tree.Node l a r)).tail
-      rw [hl, show (list (Tree.Node l a r)).tail = splice (list l) (list r) from rfl]
+      rw [hl, show (list (Tree.Node l a r)).tail = List.interleave (list l) (list r) from rfl]
     · change size (merge l r) = size (Tree.Node l a r) - 1
       rw [hs]; simp only [size_node]; omega
 
@@ -181,17 +182,17 @@ theorem add_lo_spec {t : Tree α} (h : braun t) (x : α) :
       ∧ size (add_lo x t) = size t + 1 := by
   induction t generalizing x with
   | Leaf =>
-    refine ⟨?_, ?_, ?_⟩ <;> simp [add_lo, list, splice, size, braun_node, braun]
+    refine ⟨?_, ?_, ?_⟩ <;> simp [add_lo, list, size, braun_node, braun]
   | Node l a r ihl ihr =>
     obtain ⟨hsz, hbl, hbr⟩ := braun_node.mp h
     obtain ⟨hb1, hl1, hs1⟩ := ihr hbr a
     refine ⟨?_, ?_, ?_⟩
     · exact braun_node.mpr
         ⟨by omega, hb1, hbl⟩
-    · change x :: splice (list (add_lo a r)) (list l)
-          = x :: (a :: splice (list l) (list r))
+    · change x :: List.interleave (list (add_lo a r)) (list l)
+          = x :: (a :: List.interleave (list l) (list r))
       rw [hl1]
-      simp only [splice]
+      simp only [List.interleave]
     · change size (add_lo a r) + size l + 1 = size (Tree.Node l a r) + 1
       rw [hs1]; simp only [size_node]; omega
 
@@ -217,7 +218,7 @@ theorem del_hi_spec {t : Tree α} (h : braun t) :
       refine ⟨braun_leaf, ?_, ?_⟩
       · change list (del_hi 1 (Tree.Node .Leaf a .Leaf))
             = (list (Tree.Node .Leaf a .Leaf)).dropLast
-        simp [del_hi, list, splice]
+        simp [del_hi, list]
       · change size (del_hi 1 (Tree.Node .Leaf a .Leaf))
             = size (Tree.Node .Leaf a .Leaf) - 1
         simp [del_hi, size]
@@ -233,16 +234,16 @@ theorem del_hi_spec {t : Tree α} (h : braun t) :
         rw [e]
         refine ⟨?_, ?_, ?_⟩
         · exact braun_node.mpr ⟨by omega, hb1, hbr⟩
-        · change a :: splice (list (del_hi (size l) l)) (list r)
-              = (a :: splice (list l) (list r)).dropLast
+        · change a :: List.interleave (list (del_hi (size l) l)) (list r)
+              = (a :: List.interleave (list l) (list r)).dropLast
           rw [hl1]
-          have hne : splice (list l) (list r) ≠ [] := by
+          have hne : List.interleave (list l) (list r) ≠ [] := by
             intro hc
             have hl := congrArg List.length hc
-            rw [splice_length, list_length, list_length] at hl
+            rw [List.length_interleave, list_length, list_length] at hl
             simp only [List.length_nil] at hl
             have hs : size (Tree.Node l a r) = size l + size r + 1 := rfl; omega
-          rw [dropLast_cons_of_ne hne, butlast_splice,
+          rw [dropLast_cons_of_ne hne, butlast_interleave,
             ite_eq_left (by rw [list_length, list_length]; omega)]
         · simp only [size_node]; omega
       · have hsl : size l = size r := by
@@ -256,18 +257,18 @@ theorem del_hi_spec {t : Tree α} (h : braun t) :
         rw [e]
         refine ⟨?_, ?_, ?_⟩
         · exact braun_node.mpr ⟨by omega, hbl, hb2⟩
-        · change a :: splice (list l) (list (del_hi (size r) r))
-              = (a :: splice (list l) (list r)).dropLast
+        · change a :: List.interleave (list l) (list (del_hi (size r) r))
+              = (a :: List.interleave (list l) (list r)).dropLast
           rw [hl2]
-          have hne : splice (list l) (list r) ≠ [] := by
+          have hne : List.interleave (list l) (list r) ≠ [] := by
             intro hc
             have hl := congrArg List.length hc
-            rw [splice_length, list_length, list_length] at hl
+            rw [List.length_interleave, list_length, list_length] at hl
             simp only [List.length_nil] at hl
             have hn : size (Tree.Node l a r) = 1 := by
               have hs : size (Tree.Node l a r) = size l + size r + 1 := rfl; omega
             exact hn1 hn
-          rw [dropLast_cons_of_ne hne, butlast_splice,
+          rw [dropLast_cons_of_ne hne, butlast_interleave,
             ite_eq_right (by rw [list_length, list_length]; omega)]
         · simp only [size_node]; omega
 
