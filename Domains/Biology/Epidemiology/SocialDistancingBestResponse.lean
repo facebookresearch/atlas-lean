@@ -356,7 +356,8 @@ private theorem exists_isMinOn_auxCost (hu : uMin ≤ uMax) :
 private theorem exists_candidate_isMinOn (hr : 0 < r) (hu : uMin ≤ uMax) (hI : ∀ k, 0 < I k)
     (hb : 0 ≤ b) :
     ∃ lam ∈ insert (0 : ℝ) (Finset.univ.image fun k => ubar k / I k),
-      IsMinOn (auxCost r b I ubar) (actionSet uMin uMax) (thresholdAction uMin uMax lam I ubar) := by
+      IsMinOn (auxCost r b I ubar) (actionSet uMin uMax)
+        (thresholdAction uMin uMax lam I ubar) := by
   rcases hb.lt_or_eq with hb' | hb0
   · obtain ⟨u, hu', hmin⟩ := exists_isMinOn_auxCost (r := r) (b := b) (I := I) (ubar := ubar) hu
     have hbb := bangBang_of_isMinOn hr hI hb (Or.inl hb') hu' hmin
@@ -421,7 +422,7 @@ private theorem exists_candidate_isMinOn (hr : 0 < r) (hu : uMin ≤ uMax) (hI :
         linarith
       nlinarith [hv'.1]
 
-private theorem exposure_antitone (hb : b < b') (hu₁ : u ∈ actionSet uMin uMax)
+private theorem exposure_antitone {b' : ℝ} (hb : b < b') (hu₁ : u ∈ actionSet uMin uMax)
     {v : Fin N → ℝ} (hv : v ∈ actionSet uMin uMax)
     (h₁ : IsMinOn (auxCost r b I ubar) (actionSet uMin uMax) u)
     (h₂ : IsMinOn (auxCost r b' I ubar) (actionSet uMin uMax) v) :
@@ -491,7 +492,7 @@ private theorem exists_inner_isMin (hr : 0 < r) (hu : uMin ≤ uMax) (hI : ∀ k
     · refine ⟨fun _ => uMin, mem_actionSet.2 fun _ => left_mem_Icc.2 hu, ?_⟩
       rw [hS, mul_zero, mul_zero] at hA
       have hA0 : A = 0 := le_antisymm hA.2 hA.1
-      show ∑ k, uMin * I k = A / r
+      change ∑ k, uMin * I k = A / r
       rw [← Finset.mul_sum, hS, hA0]
       simp
     · have hSpos : 0 < ∑ k, I k :=
@@ -499,7 +500,7 @@ private theorem exists_inner_isMin (hr : 0 < r) (hu : uMin ≤ uMax) (hI : ∀ k
       refine ⟨fun _ => A / r / ∑ k, I k, mem_actionSet.2 fun _ => ⟨?_, ?_⟩, ?_⟩
       · rw [le_div_iff₀ hSpos, le_div_iff₀ hr]; nlinarith [hA.1]
       · rw [div_le_iff₀ hSpos, div_le_iff₀ hr]; nlinarith [hA.2]
-      · show ∑ k, (A / r / ∑ k', I k') * I k = A / r
+      · change ∑ k, (A / r / ∑ k', I k') * I k = A / r
         rw [← Finset.mul_sum]
         field_simp
   obtain ⟨u, ⟨hu1, hu2⟩, hmin⟩ := (isCompact_actionSet.inter_right
@@ -803,16 +804,19 @@ private theorem exposureValue_shape (hr : 0 < r) (hu : uMin ≤ uMax) (hI : ∀ 
     refine ⟨fun _ => 0, fun A hA => ?_, continuousOn_const, convexOn_const _ (convex_Icc _ _),
       fun _ => antitoneOn_const, 0, le_rfl, fun _ => 0, monotone_const, by simp, by simp,
       fun j => j.elim0⟩
-    simp only [Finset.univ_eq_empty, Finset.sum_empty, mul_zero, Set.Icc_self, mem_singleton_iff] at hA
+    simp only [Finset.univ_eq_empty, Finset.sum_empty, mul_zero, Set.Icc_self,
+      mem_singleton_iff] at hA
     subst hA
     rw [exposureValue_eq (u := fun _ => uMin) (mem_actionSet.2 fun k => k.elim0) (by simp)
       (fun v _ _ => by simp)]
     simp
   set hne : (Finset.univ : Finset (Fin N)).Nonempty := univ_nonempty_of_pos hN
-  set φ : ℝ → ℝ := fun A => Finset.univ.sup' hne fun i => dualValue uMin uMax (ubar i / I i) I ubar (A / r)
+  set φ : ℝ → ℝ := fun A =>
+    Finset.univ.sup' hne fun i => dualValue uMin uMax (ubar i / I i) I ubar (A / r)
   have haff : ∀ (lam a b x y : ℝ), a + b = 1 →
       dualValue uMin uMax lam I ubar ((a * x + b * y) / r) =
-        a * dualValue uMin uMax lam I ubar (x / r) + b * dualValue uMin uMax lam I ubar (y / r) := by
+        a * dualValue uMin uMax lam I ubar (x / r) +
+          b * dualValue uMin uMax lam I ubar (y / r) := by
     intro lam a b x y hab
     simp only [dualValue]
     linear_combination
@@ -847,7 +851,8 @@ private theorem exposureValue_shape (hr : 0 < r) (hu : uMin ≤ uMax) (hI : ∀ 
         -∑ k, max (uMin * (ubar k - ubar (sortPerm I ubar j) / I (sortPerm I ubar j) * I k))
           (uMax * (ubar k - ubar (sortPerm I ubar j) / I (sortPerm I ubar j) * I k)),
         fun A hA => ?_⟩
-      have hc : A / r ∈ Icc (breakpoint uMin uMax I ubar j) (breakpoint uMin uMax I ubar (j + 1)) := by
+      have hc : A / r ∈
+          Icc (breakpoint uMin uMax I ubar j) (breakpoint uMin uMax I ubar (j + 1)) := by
         simp only [Fin.val_castSucc, Fin.val_succ] at hA
         constructor
         · rw [le_div_iff₀ hr]; linarith [hA.1]
@@ -1103,9 +1108,6 @@ theorem bestResponse_bangBang_threshold {r uMin uMax : ℝ} {I ubar : Fin N → 
         linarith
       have hf := exposureValue_eq hu' hfeas hinner
       refine ⟨r * ∑ k, u k * I k, isMinOn_univ_iff.2 fun A' => ?_, hfeas, hf⟩
-      show ((-b * Real.exp (-(r * ∑ k, u k * I k)) : ℝ) : EReal) +
-          exposureValue r uMin uMax I ubar (r * ∑ k, u k * I k) ≤
-        ((-b * Real.exp (-A') : ℝ) : EReal) + exposureValue r uMin uMax I ubar A'
       rw [hf, ← EReal.coe_add]
       rcases composite_cases (b := b) (ubar := ubar) hr hu hI A' with ⟨v, hv, -, hg⟩ | hg
       · rw [hg]
