@@ -23,7 +23,7 @@ distinct face cells disjoint, proves coverage in general position:
 every free-space point lies in a listed face cell or on a vertex
 wall, and assembles the listed face cells and the vertex walls into
 a trapezoidal decomposition of free space in general position.
-The uniform cell count comes later.
+A uniform linear bound on the assembled cell count closes the construction.
 -/
 
 @[expose] public section
@@ -4363,5 +4363,107 @@ theorem card_filter_faceQuadruples_le_five {W : Workspace}
     ((faceQuadruples W).filter (fun q => q.2.2.1 = a)).card ≤ 5 := by
   exact le_trans (card_filter_faceQuadruples_le_startPairsAt W a)
     (card_startPairsAt_le_five hGP hslabL)
+
+/-- The face quadruple count is the sum of the fiber counts over the critical
+abscissas, since every quadruple starts at a critical abscissa. -/
+private theorem card_faceQuadruples_eq_sum_fiber (W : Workspace) :
+    (faceQuadruples W).card =
+      ∑ a ∈ (critX W).toFinset,
+        ((faceQuadruples W).filter (fun q => q.2.2.1 = a)).card := by
+  have hmaps : Set.MapsTo
+      (fun q : (plane × plane) × (plane × plane) × ℝ × ℝ => q.2.2.1)
+      ↑(faceQuadruples W) ↑((critX W).toFinset) := by
+    intro q hq
+    have hmem := (mem_faceQuadruples.mp hq).2.2.1
+    exact List.mem_toFinset.mpr hmem
+  exact Finset.card_eq_sum_card_fiberwise hmaps
+
+/-- The fiber over any abscissa is bounded by the vertex count: on a
+nonempty fiber the right slab comes from a member quadruple strip end. -/
+private theorem card_fiber_le_vertexCount (W : Workspace) {a₀ : ℝ} :
+    ((faceQuadruples W).filter (fun q => q.2.2.1 = a₀)).card ≤
+      W.vertexCount := by
+  by_cases hnonempty :
+      ((faceQuadruples W).filter (fun q => q.2.2.1 = a₀)).Nonempty
+  · obtain ⟨q, hq⟩ := hnonempty
+    rw [Finset.mem_filter] at hq
+    obtain ⟨hqmem, hqa⟩ := hq
+    obtain ⟨-, -, -, -, hface⟩ := mem_faceQuadruples.mp hqmem
+    rw [hqa] at hface
+    obtain ⟨ha₀, hb', hlt, -, -⟩ := hface.2.1
+    obtain ⟨a₁, hslab, -⟩ := exists_isSlab_right ha₀ hb' hlt
+    exact card_filter_faceQuadruples_le_vertexCount hslab
+  · rw [Finset.not_nonempty_iff_eq_empty.mp hnonempty]
+    exact Nat.zero_le _
+
+/-- A fiber over a non-least critical abscissa has at most five quadruples:
+a smaller critical abscissa supplies the left slab. -/
+private theorem card_fiber_le_five (W : Workspace)
+    (hGP : W.GeneralPosition) {a₀ a : ℝ} (ha₀ : a₀ ∈ critX W)
+    (ha : a ∈ critX W) (hlt : a₀ < a) :
+    ((faceQuadruples W).filter (fun q => q.2.2.1 = a)).card ≤ 5 := by
+  obtain ⟨a', hslab, -⟩ := exists_isSlab_left ha₀ ha hlt
+  exact card_filter_faceQuadruples_le_five hGP hslab
+
+/-- The face quadruple count is at most six times the vertex count: the
+least fiber uses the vertex bound, the rest use five each, and critical
+abscissas number at most the vertices. -/
+private theorem card_faceQuadruples_le (W : Workspace)
+    (hGP : W.GeneralPosition) :
+    (faceQuadruples W).card ≤ W.vertexCount + 5 * W.vertexCount := by
+  rw [card_faceQuadruples_eq_sum_fiber W]
+  by_cases hC : ((critX W).toFinset).Nonempty
+  · obtain ⟨a₀, ha₀S, hmin⟩ := Finset.exists_min_image _ id hC
+    have ha₀ : a₀ ∈ critX W := List.mem_toFinset.mp ha₀S
+    have hsplit : ((faceQuadruples W).filter (fun q => q.2.2.1 = a₀)).card +
+          ∑ x ∈ ((critX W).toFinset).erase a₀,
+            ((faceQuadruples W).filter (fun q => q.2.2.1 = x)).card =
+          ∑ a ∈ (critX W).toFinset,
+            ((faceQuadruples W).filter (fun q => q.2.2.1 = a)).card :=
+      Finset.add_sum_erase _
+        (fun a => ((faceQuadruples W).filter (fun q => q.2.2.1 = a)).card)
+        ha₀S
+    have hle0 := card_fiber_le_vertexCount (a₀ := a₀) W
+    have hrest : ∑ x ∈ ((critX W).toFinset).erase a₀,
+          ((faceQuadruples W).filter (fun q => q.2.2.1 = x)).card ≤
+          5 * W.vertexCount := by
+      have hsum : ∑ x ∈ ((critX W).toFinset).erase a₀,
+              ((faceQuadruples W).filter (fun q => q.2.2.1 = x)).card ≤
+              (((critX W).toFinset).erase a₀).card * 5 := by
+        apply Finset.sum_le_card_nsmul
+        intro x hx
+        rw [Finset.mem_erase] at hx
+        have hxmem : x ∈ critX W := List.mem_toFinset.mp hx.2
+        have hle : a₀ ≤ x := hmin x hx.2
+        have hne : a₀ ≠ x := fun h => hx.1 h.symm
+        have hlt : a₀ < x := lt_of_le_of_ne hle hne
+        exact card_fiber_le_five W hGP ha₀ hxmem hlt
+      have hcard : (((critX W).toFinset).erase a₀).card ≤ W.vertexCount :=
+        Finset.card_erase_le.trans
+          ((List.toFinset_card_le _).trans (length_critX_le W))
+      omega
+    omega
+  · rw [Finset.not_nonempty_iff_eq_empty.mp hC]
+    simp
+
+/-- The assembled decomposition has at most eight cells per vertex. -/
+theorem verticalTrapDecomp_card_le {W : Workspace}
+    (hGP : W.GeneralPosition) :
+    (verticalTrapDecomp W hGP).m + (verticalTrapDecomp W hGP).k ≤
+      8 * W.vertexCount := by
+  have hm : (verticalTrapDecomp W hGP).m = (faceTrapList W).length := rfl
+  have hk : (verticalTrapDecomp W hGP).k = (wallList W).length := rfl
+  rw [hm, length_faceTrapList W]
+  have hfaces := card_faceQuadruples_le W hGP
+  have hwalls := length_wallList_le W
+  omega
+
+/-- The assembled cell count is bounded by a uniform linear function of the
+vertex count. -/
+theorem exists_uniform_card_le :
+    ∃ K C : ℕ, ∀ (W : Workspace) (hGP : W.GeneralPosition),
+      (verticalTrapDecomp W hGP).m + (verticalTrapDecomp W hGP).k ≤
+        K * W.vertexCount + C :=
+  ⟨8, 0, fun _ hGP => verticalTrapDecomp_card_le hGP⟩
 
 end Cslib.Planning.MotionPlanning.VerticalDecomposition
