@@ -1,0 +1,681 @@
+/-
+Copyright (c) Meta Platforms, Inc. and affiliates.
+All rights reserved.
+
+This source code is licensed under the license found in the
+LICENSE file in the root directory of this source tree.
+-/
+
+module
+
+public import Domains.Biology.Dynamics.TuringBranches
+public import Mathlib.Algebra.Algebra.Spectrum.Basic
+public import Mathlib.Analysis.Calculus.Deriv.Basic
+public import Mathlib.Analysis.Complex.Basic
+public import Mathlib.Analysis.SpecialFunctions.Exp
+public import Mathlib.LinearAlgebra.Matrix.Notation
+public import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
+import Domains.Biology.Dynamics.PlanarStability
+import MathlibExt.Analysis.ODE.Duhamel
+import MathlibExt.Analysis.ODE.ForwardLinear
+import MathlibExt.Analysis.ODE.ScalarRelaxation
+import MathlibExt.Analysis.SpecialFunctions.ExpSumZeros
+import Mathlib.Analysis.Calculus.Deriv.Prod
+import Mathlib.Analysis.SpecialFunctions.ExpDeriv
+import Mathlib.Analysis.SpecialFunctions.Sqrt
+import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
+import Mathlib.Order.Interval.Set.Infinite
+
+/-!
+# Biphasic environmental decay of pathogens
+
+Draft.
+-/
+
+@[expose] public section
+
+open Real Set Filter Topology MeasureTheory intervalIntegral
+
+namespace Domains.Biology.Epidemiology.BiphasicDecay
+
+open MathlibExt.Biology.Dynamics.TuringBranches (leadingEigenvalue)
+open MathlibExt.Biology.Dynamics.FeedForwardLoop (relaxation hasDerivAt_relaxation)
+
+/-- **Two-compartment biphasic decay model: parameters.** -/
+structure Params where
+  /-- decay rate `θ₁` of the labile population -/
+  θ₁ : ℝ
+  /-- decay rate `θ₂` of the resistant population -/
+  θ₂ : ℝ
+  /-- dormancy rate `δ₁` (labile to resistant) -/
+  δ₁ : ℝ
+  /-- resuscitation rate `δ₂` (resistant to labile) -/
+  δ₂ : ℝ
+  /-- initial total population `ω` -/
+  ω : ℝ
+  /-- initial labile fraction `ρ` -/
+  ρ : ℝ
+  /-- labile fraction `η` of the input -/
+  η : ℝ
+
+-- The system matrix of the model, acting on `(E₁, E₂)`.
+def systemMatrix (p : Params) : Matrix (Fin 2) (Fin 2) ℝ :=
+  !![-(p.θ₁ + p.δ₁), p.δ₂; p.δ₁, -(p.θ₂ + p.δ₂)]
+
+/-- **Two-compartment biphasic decay model.** -/
+structure IsSolution (p : Params) (u E₁ E₂ : ℝ → ℝ) : Prop where
+  init_labile : E₁ 0 = p.ρ * p.ω
+  init_resistant : E₂ 0 = (1 - p.ρ) * p.ω
+  deriv_labile : ∀ t, 0 ≤ t →
+    HasDerivWithinAt E₁ (-(p.θ₁ + p.δ₁) * E₁ t + p.δ₂ * E₂ t + p.η * u t) (Ici 0) t
+  deriv_resistant : ∀ t, 0 ≤ t →
+    HasDerivWithinAt E₂ (p.δ₁ * E₁ t - (p.θ₂ + p.δ₂) * E₂ t + (1 - p.η) * u t) (Ici 0) t
+
+/-- **Two-compartment biphasic decay model: observations.** -/
+inductive Observation where
+  /-- the total population `E = E₁ + E₂` is observed -/
+  | total : Observation
+  /-- only the labile (culturable) population `E₁` is observed -/
+  | labile : Observation
+
+namespace Observation
+
+-- The observed curve: `E₁ + E₂` for `total`, `E₁` for `labile`.
+def curve : Observation → (ℝ → ℝ) → (ℝ → ℝ) → ℝ → ℝ
+  | total, E₁, E₂ => fun t => E₁ t + E₂ t
+  | labile, E₁, _ => E₁
+
+-- The measured input `υ`: `u` for `total`, `η u` for `labile`.
+def measuredInput : Observation → Params → (ℝ → ℝ) → ℝ → ℝ
+  | total, _, u => u
+  | labile, p, u => fun t => p.η * u t
+
+end Observation
+
+/-- **Two-compartment biphasic decay model: apparent parameters.** -/
+structure ApparentParams where
+  /-- the fast apparent rate -/
+  a : ℝ
+  /-- the slow apparent rate -/
+  b : ℝ
+  /-- the weight of the fast exponential in the free response -/
+  c : ℝ
+  /-- the initial observed amount -/
+  d : ℝ
+  /-- the weight of the fast exponential in the impulse response -/
+  h : ℝ
+
+/-- **Two-compartment biphasic decay model: the biphasic form.** -/
+noncomputable def ApparentParams.curve (q : ApparentParams) (υ : ℝ → ℝ) (t : ℝ) : ℝ :=
+  q.d * (q.c * exp (-q.a * t) + (1 - q.c) * exp (-q.b * t)) +
+    ∫ s in (0 : ℝ)..t, (q.h * exp (-q.a * (t - s)) + (1 - q.h) * exp (-q.b * (t - s))) * υ s
+
+-- The slow rate `b`, minus the leading eigenvalue of the system matrix.
+noncomputable def slowRate (p : Params) : ℝ := -leadingEigenvalue (systemMatrix p)
+
+-- The fast rate `a`, minus the other eigenvalue of the system matrix.
+noncomputable def fastRate (p : Params) : ℝ :=
+  leadingEigenvalue (systemMatrix p) - (systemMatrix p).trace
+
+-- The weighted rate `c a + (1 - c) b` of the free response.
+noncomputable def initialRate : Observation → Params → ℝ
+  | .total, p => p.ρ * p.θ₁ + (1 - p.ρ) * p.θ₂
+  | .labile, p => p.θ₁ + p.δ₁ + p.δ₂ * (1 - 1 / p.ρ)
+
+-- The weighted rate `h a + (1 - h) b` of the impulse response.
+noncomputable def inputRate : Observation → Params → ℝ
+  | .total, p => p.η * p.θ₁ + (1 - p.η) * p.θ₂
+  | .labile, p => p.θ₁ + p.δ₁ + p.δ₂ * (1 - 1 / p.η)
+
+-- The initial observed amount `d`.
+def initialAmount : Observation → Params → ℝ
+  | .total, p => p.ω
+  | .labile, p => p.ρ * p.ω
+
+/-- **Two-compartment biphasic decay model: apparent parameters of an observation.** -/
+noncomputable def apparent (Y : Observation) (p : Params) : ApparentParams where
+  a := fastRate p
+  b := slowRate p
+  c := (initialRate Y p - slowRate p) / (fastRate p - slowRate p)
+  d := initialAmount Y p
+  h := (inputRate Y p - slowRate p) / (fastRate p - slowRate p)
+
+-- The standing conditions `θ₁, θ₂ > 0`, `δ₁, δ₂ ≥ 0`, `ω > 0` and `0 < ρ ≤ 1`.
+structure Params.Standing (p : Params) : Prop where
+  θ₁_pos : 0 < p.θ₁
+  θ₂_pos : 0 < p.θ₂
+  δ₁_nonneg : 0 ≤ p.δ₁
+  δ₂_nonneg : 0 ≤ p.δ₂
+  ω_pos : 0 < p.ω
+  ρ_pos : 0 < p.ρ
+  ρ_le_one : p.ρ ≤ 1
+
+-- The hypotheses of Proposition 1 for an observation: the standing conditions, distinct
+-- eigenvalues, and `θ₁ ≠ θ₂` when `E` is observed, `δ₂ ≠ 0` when `E₁` is observed.
+def Nondegenerate (Y : Observation) (p : Params) : Prop :=
+  p.Standing ∧ 0 < (p.θ₁ + p.δ₁ - p.θ₂ - p.δ₂) ^ 2 + 4 * p.δ₁ * p.δ₂ ∧
+    match Y with
+    | .total => p.θ₁ ≠ p.θ₂
+    | .labile => p.δ₂ ≠ 0
+
+/-! ### The rates -/
+
+section Rates
+
+variable (p : Params)
+
+-- `S = θ₁ + θ₂ + δ₁ + δ₂`, `Π = (θ₁ + δ₁)(θ₂ + δ₂) - δ₁ δ₂` and the discriminant `D`.
+private def sumRate : ℝ := p.θ₁ + p.θ₂ + p.δ₁ + p.δ₂
+
+private def prodRate : ℝ := (p.θ₁ + p.δ₁) * (p.θ₂ + p.δ₂) - p.δ₁ * p.δ₂
+
+private def disc : ℝ := (p.θ₁ + p.δ₁ - p.θ₂ - p.δ₂) ^ 2 + 4 * p.δ₁ * p.δ₂
+
+private theorem trace_systemMatrix : (systemMatrix p).trace = -sumRate p := by
+  simp [systemMatrix, Matrix.trace_fin_two_of, sumRate]
+  ring
+
+private theorem det_systemMatrix : (systemMatrix p).det = prodRate p := by
+  simp [systemMatrix, Matrix.det_fin_two_of, prodRate]
+  ring
+
+private theorem disc_eq : disc p = sumRate p ^ 2 - 4 * prodRate p := by
+  simp only [disc, sumRate, prodRate]
+  ring
+
+private theorem slowRate_eq : slowRate p = (sumRate p - √(disc p)) / 2 := by
+  simp only [slowRate, leadingEigenvalue, trace_systemMatrix, det_systemMatrix, disc_eq]
+  ring_nf
+
+private theorem fastRate_eq : fastRate p = (sumRate p + √(disc p)) / 2 := by
+  simp only [fastRate, leadingEigenvalue, trace_systemMatrix, det_systemMatrix, disc_eq]
+  ring_nf
+
+private theorem fastRate_add_slowRate : fastRate p + slowRate p = sumRate p := by
+  rw [fastRate_eq, slowRate_eq]
+  ring
+
+private theorem fastRate_sub_slowRate : fastRate p - slowRate p = √(disc p) := by
+  rw [fastRate_eq, slowRate_eq]
+  ring
+
+variable {p}
+
+private theorem fastRate_mul_slowRate (hD : 0 ≤ disc p) :
+    fastRate p * slowRate p = prodRate p := by
+  rw [fastRate_eq, slowRate_eq]
+  have h := Real.sq_sqrt hD
+  linear_combination (-1 / 4 : ℝ) * h + (-1 / 4 : ℝ) * disc_eq p
+
+private theorem slowRate_lt_fastRate (hD : 0 < disc p) : slowRate p < fastRate p := by
+  have := fastRate_sub_slowRate p
+  have hs : 0 < √(disc p) := Real.sqrt_pos.2 hD
+  linarith
+
+private theorem prodRate_pos (hp : p.Standing) : 0 < prodRate p := by
+  have := hp.θ₁_pos; have := hp.θ₂_pos; have := hp.δ₁_nonneg; have := hp.δ₂_nonneg
+  simp only [prodRate]
+  nlinarith [mul_nonneg this ‹0 ≤ p.δ₁›, mul_pos ‹0 < p.θ₁› ‹0 < p.θ₂›,
+    mul_nonneg hp.θ₁_pos.le hp.δ₂_nonneg, mul_nonneg hp.δ₁_nonneg hp.θ₂_pos.le]
+
+private theorem sumRate_pos (hp : p.Standing) : 0 < sumRate p := by
+  have := hp.θ₁_pos; have := hp.θ₂_pos; have := hp.δ₁_nonneg; have := hp.δ₂_nonneg
+  simp only [sumRate]
+  linarith
+
+private theorem disc_nonneg (hp : p.Standing) : 0 ≤ disc p := by
+  have := hp.δ₁_nonneg; have := hp.δ₂_nonneg
+  simp only [disc]
+  nlinarith [sq_nonneg (p.θ₁ + p.δ₁ - p.θ₂ - p.δ₂), mul_nonneg this ‹0 ≤ p.δ₁›]
+
+private theorem slowRate_pos (hp : p.Standing) : 0 < slowRate p := by
+  have hD := disc_nonneg hp
+  have hS := sumRate_pos hp
+  have hP := prodRate_pos hp
+  rw [slowRate_eq]
+  have hlt : √(disc p) < sumRate p := by
+    rw [Real.sqrt_lt' hS, disc_eq]
+    linarith
+  linarith
+
+end Rates
+
+/-! ### Eigenvalues -/
+
+section Eigen
+
+variable {p : Params}
+
+private theorem spectrum_systemMatrix (hD : 0 ≤ disc p) :
+    spectrum ℂ ((systemMatrix p).map (algebraMap ℝ ℂ)) =
+      {-(fastRate p : ℂ), -(slowRate p : ℂ)} := by
+  ext z
+  rw [MathlibExt.Biology.Dynamics.PlanarStability.mem_spectrum_iff_isCharRoot,
+    MathlibExt.Biology.Dynamics.PlanarStability.IsCharRoot, trace_systemMatrix,
+    det_systemMatrix, ← fastRate_add_slowRate p, ← fastRate_mul_slowRate hD]
+  have key : z ^ 2 - ((-(fastRate p + slowRate p) : ℝ) : ℂ) * z +
+      ((fastRate p * slowRate p : ℝ) : ℂ) = (z + fastRate p) * (z + slowRate p) := by
+    push_cast
+    ring
+  rw [key, mul_eq_zero, Set.mem_insert_iff, Set.mem_singleton_iff, add_eq_zero_iff_eq_neg,
+    add_eq_zero_iff_eq_neg]
+
+end Eigen
+
+/-! ### Well-posedness -/
+
+section WellPosed
+
+variable {p : Params}
+
+-- The system matrix as a continuous linear map on `ℝ × ℝ`.
+private noncomputable def generator (p : Params) : ℝ × ℝ →L[ℝ] ℝ × ℝ :=
+  ((-(p.θ₁ + p.δ₁)) • ContinuousLinearMap.fst ℝ ℝ ℝ + p.δ₂ • ContinuousLinearMap.snd ℝ ℝ ℝ).prod
+    (p.δ₁ • ContinuousLinearMap.fst ℝ ℝ ℝ + (-(p.θ₂ + p.δ₂)) • ContinuousLinearMap.snd ℝ ℝ ℝ)
+
+private theorem generator_apply (x : ℝ × ℝ) :
+    generator p x =
+      (-(p.θ₁ + p.δ₁) * x.1 + p.δ₂ * x.2, p.δ₁ * x.1 - (p.θ₂ + p.δ₂) * x.2) := by
+  ext <;> simp [generator]
+  ring
+
+-- Every solution is the Duhamel solution on `t ≥ 0`.
+private theorem IsSolution.eqOn_duhamel {u E₁ E₂ : ℝ → ℝ} (hu : ContinuousOn u (Ici 0))
+    (h : IsSolution p u E₁ E₂) :
+    EqOn (fun t => (E₁ t, E₂ t)) (fun t => (NormedSpace.exp (t • generator p))
+        (p.ρ * p.ω, (1 - p.ρ) * p.ω) +
+      ∫ s in (0 : ℝ)..t, (NormedSpace.exp ((t - s) • generator p))
+        (p.η * u s, (1 - p.η) * u s)) (Ici 0) := by
+  refine MathlibExt.Analysis.ODE.ForwardLinear.forward_duhamel_eqOn (generator p)
+    (b := fun t => (p.η * u t, (1 - p.η) * u t))
+    ((continuousOn_const.mul hu).prodMk (continuousOn_const.mul hu)) _ ?_ ?_ ?_
+  · simp [h.init_labile, h.init_resistant]
+  · intro t ht
+    exact (h.deriv_labile t ht).continuousWithinAt.prodMk
+      (h.deriv_resistant t ht).continuousWithinAt
+  · intro t ht
+    have h1 := (h.deriv_labile t ht).mono (Ici_subset_Ici.2 ht)
+    have h2 := (h.deriv_resistant t ht).mono (Ici_subset_Ici.2 ht)
+    convert h1.prodMk h2 using 1
+    rw [generator_apply]
+    simp only [Prod.mk_add_mk]
+
+-- Two solutions agree on `t ≥ 0`.
+private theorem IsSolution.eqOn {u E₁ E₂ F₁ F₂ : ℝ → ℝ} (hu : ContinuousOn u (Ici 0))
+    (hE : IsSolution p u E₁ E₂) (hF : IsSolution p u F₁ F₂) :
+    EqOn E₁ F₁ (Ici 0) ∧ EqOn E₂ F₂ (Ici 0) := by
+  have h1 := hE.eqOn_duhamel hu
+  have h2 := hF.eqOn_duhamel hu
+  refine ⟨fun t ht => ?_, fun t ht => ?_⟩
+  · exact congrArg Prod.fst ((h1 ht).trans (h2 ht).symm)
+  · exact congrArg Prod.snd ((h1 ht).trans (h2 ht).symm)
+
+-- A solution exists for every input continuous on `t ≥ 0`.
+private theorem exists_isSolution {u : ℝ → ℝ} (hu : ContinuousOn u (Ici 0)) :
+    ∃ E₁ E₂, IsSolution p u E₁ E₂ := by
+  have hc : Continuous fun t => u (max t 0) :=
+    hu.comp_continuous (continuous_id.max continuous_const) fun t => le_max_right t 0
+  obtain ⟨x, hx0, -, hx, -⟩ :=
+    MathlibExt.Analysis.ODE.DuhamelWanted.duhamel_variation_of_constants (generator p)
+      (fun t => (p.η * u (max t 0), (1 - p.η) * u (max t 0))) 0 (p.ρ * p.ω, (1 - p.ρ) * p.ω)
+      ((continuous_const.mul hc).prodMk (continuous_const.mul hc))
+  refine ⟨fun t => (x t).1, fun t => (x t).2, ?_, ?_, fun t ht => ?_, fun t ht => ?_⟩
+  · simp [hx0]
+  · simp [hx0]
+  · have h : HasDerivAt (fun t => (x t).1)
+        (generator p (x t) + (p.η * u (max t 0), (1 - p.η) * u (max t 0))).1 t :=
+      (ContinuousLinearMap.fst ℝ ℝ ℝ).hasFDerivAt.comp_hasDerivAt t (hx t)
+    refine (h.congr_deriv ?_).hasDerivWithinAt
+    simp [generator_apply, max_eq_left ht]
+  · have h : HasDerivAt (fun t => (x t).2)
+        (generator p (x t) + (p.η * u (max t 0), (1 - p.η) * u (max t 0))).2 t :=
+      (ContinuousLinearMap.snd ℝ ℝ ℝ).hasFDerivAt.comp_hasDerivAt t (hx t)
+    refine (h.congr_deriv ?_).hasDerivWithinAt
+    simp [generator_apply, max_eq_left ht]
+
+end WellPosed
+
+/-! ### The explicit solution -/
+
+section Explicit
+
+variable {p : Params}
+
+-- The input clamped to `t ≥ 0`, continuous on all of `ℝ` when `u` is continuous on `t ≥ 0`.
+private noncomputable def clamp (u : ℝ → ℝ) (t : ℝ) : ℝ := u (max t 0)
+
+private theorem continuous_clamp {u : ℝ → ℝ} (hu : ContinuousOn u (Ici 0)) :
+    Continuous (clamp u) :=
+  hu.comp_continuous (continuous_id.max continuous_const) fun t => le_max_right t 0
+
+private theorem clamp_of_nonneg (u : ℝ → ℝ) {t : ℝ} (ht : 0 ≤ t) : clamp u t = u t := by
+  simp [clamp, max_eq_left ht]
+
+-- `∫₀ᵗ e^{-k (t - s)} g(s) ds`.
+private noncomputable def conv (k : ℝ) (g : ℝ → ℝ) (t : ℝ) : ℝ :=
+  ∫ s in (0 : ℝ)..t, exp (-k * (t - s)) * g s
+
+private theorem relaxation_const_mul (k β z : ℝ) (g : ℝ → ℝ) (t : ℝ) :
+    relaxation k (fun s => β * g s) z t = z * exp (-k * t) + β * conv k g t := by
+  simp only [relaxation, conv]
+  rw [← intervalIntegral.integral_const_mul]
+  congr 1
+  refine integral_congr fun s _ => ?_
+  ring
+
+private theorem conv_clamp (k : ℝ) (u : ℝ → ℝ) {t : ℝ} (ht : 0 ≤ t) :
+    conv k (clamp u) t = conv k u t := by
+  refine integral_congr fun s hs => ?_
+  rw [uIcc_of_le ht] at hs
+  simp only [clamp_of_nonneg u hs.1]
+
+private theorem hasDerivAt_rel {k z β : ℝ} {u : ℝ → ℝ} (hu : ContinuousOn u (Ici 0)) (t : ℝ) :
+    HasDerivAt (relaxation k (fun s => β * clamp u s) z)
+      (β * clamp u t - k * relaxation k (fun s => β * clamp u s) z t) t :=
+  hasDerivAt_relaxation z
+    (fun _ _ => (continuous_const.mul (continuous_clamp hu)).intervalIntegrable _ _)
+    (continuous_const.mul (continuous_clamp hu)).continuousAt
+
+-- The four relaxations from which the explicit solution is assembled.
+private noncomputable def rel (p : Params) (u : ℝ → ℝ) (k : ℝ) (i : Fin 2) : ℝ → ℝ :=
+  match i with
+  | 0 => relaxation k (fun s => p.η * clamp u s) (p.ρ * p.ω)
+  | 1 => relaxation k (fun s => (1 - p.η) * clamp u s) ((1 - p.ρ) * p.ω)
+
+-- The explicit labile and resistant populations.
+private noncomputable def candLabile (p : Params) (u : ℝ → ℝ) (t : ℝ) : ℝ :=
+  ((p.θ₁ + p.δ₁ - slowRate p) * rel p u (fastRate p) 0 t - p.δ₂ * rel p u (fastRate p) 1 t +
+      (fastRate p - (p.θ₁ + p.δ₁)) * rel p u (slowRate p) 0 t +
+      p.δ₂ * rel p u (slowRate p) 1 t) / (fastRate p - slowRate p)
+
+private noncomputable def candResistant (p : Params) (u : ℝ → ℝ) (t : ℝ) : ℝ :=
+  (-p.δ₁ * rel p u (fastRate p) 0 t + (p.θ₂ + p.δ₂ - slowRate p) * rel p u (fastRate p) 1 t +
+      p.δ₁ * rel p u (slowRate p) 0 t +
+      (fastRate p - (p.θ₂ + p.δ₂)) * rel p u (slowRate p) 1 t) / (fastRate p - slowRate p)
+
+private theorem hasDerivAt_candLabile (hD : 0 < disc p) {u : ℝ → ℝ}
+    (hu : ContinuousOn u (Ici 0)) (t : ℝ) :
+    HasDerivAt (candLabile p u)
+      (-(p.θ₁ + p.δ₁) * candLabile p u t + p.δ₂ * candResistant p u t + p.η * clamp u t) t := by
+  have hab : fastRate p - slowRate p ≠ 0 := (sub_pos.2 (slowRate_lt_fastRate hD)).ne'
+  have hsum := fastRate_add_slowRate p
+  have hprod := fastRate_mul_slowRate hD.le
+  have h1 := hasDerivAt_rel (k := fastRate p) (z := p.ρ * p.ω) (β := p.η) hu t
+  have h2 := hasDerivAt_rel (k := fastRate p) (z := (1 - p.ρ) * p.ω) (β := 1 - p.η) hu t
+  have h3 := hasDerivAt_rel (k := slowRate p) (z := p.ρ * p.ω) (β := p.η) hu t
+  have h4 := hasDerivAt_rel (k := slowRate p) (z := (1 - p.ρ) * p.ω) (β := 1 - p.η) hu t
+  have h := ((((h1.const_mul (p.θ₁ + p.δ₁ - slowRate p)).sub (h2.const_mul p.δ₂)).add
+    (h3.const_mul (fastRate p - (p.θ₁ + p.δ₁)))).add (h4.const_mul p.δ₂)).div_const
+    (fastRate p - slowRate p)
+  refine h.congr_deriv ?_
+  simp only [candLabile, candResistant, rel, sumRate, prodRate] at *
+  set r1 := relaxation (fastRate p) (fun s => p.η * clamp u s) (p.ρ * p.ω) t
+  set r2 := relaxation (fastRate p) (fun s => (1 - p.η) * clamp u s) ((1 - p.ρ) * p.ω) t
+  set r3 := relaxation (slowRate p) (fun s => p.η * clamp u s) (p.ρ * p.ω) t
+  set r4 := relaxation (slowRate p) (fun s => (1 - p.η) * clamp u s) ((1 - p.ρ) * p.ω) t
+  field_simp
+  linear_combination (r1 - r3) * (hprod - (p.θ₁ + p.δ₁) * hsum) + p.δ₂ * (r2 - r4) * hsum
+
+private theorem hasDerivAt_candResistant (hD : 0 < disc p) {u : ℝ → ℝ}
+    (hu : ContinuousOn u (Ici 0)) (t : ℝ) :
+    HasDerivAt (candResistant p u)
+      (p.δ₁ * candLabile p u t - (p.θ₂ + p.δ₂) * candResistant p u t +
+        (1 - p.η) * clamp u t) t := by
+  have hab : fastRate p - slowRate p ≠ 0 := (sub_pos.2 (slowRate_lt_fastRate hD)).ne'
+  have hsum := fastRate_add_slowRate p
+  have hprod := fastRate_mul_slowRate hD.le
+  have h1 := hasDerivAt_rel (k := fastRate p) (z := p.ρ * p.ω) (β := p.η) hu t
+  have h2 := hasDerivAt_rel (k := fastRate p) (z := (1 - p.ρ) * p.ω) (β := 1 - p.η) hu t
+  have h3 := hasDerivAt_rel (k := slowRate p) (z := p.ρ * p.ω) (β := p.η) hu t
+  have h4 := hasDerivAt_rel (k := slowRate p) (z := (1 - p.ρ) * p.ω) (β := 1 - p.η) hu t
+  have h := ((((h1.const_mul (-p.δ₁)).add (h2.const_mul (p.θ₂ + p.δ₂ - slowRate p))).add
+    (h3.const_mul p.δ₁)).add (h4.const_mul (fastRate p - (p.θ₂ + p.δ₂)))).div_const
+    (fastRate p - slowRate p)
+  refine h.congr_deriv ?_
+  simp only [candLabile, candResistant, rel, sumRate, prodRate] at *
+  set r1 := relaxation (fastRate p) (fun s => p.η * clamp u s) (p.ρ * p.ω) t
+  set r2 := relaxation (fastRate p) (fun s => (1 - p.η) * clamp u s) ((1 - p.ρ) * p.ω) t
+  set r3 := relaxation (slowRate p) (fun s => p.η * clamp u s) (p.ρ * p.ω) t
+  set r4 := relaxation (slowRate p) (fun s => (1 - p.η) * clamp u s) ((1 - p.ρ) * p.ω) t
+  field_simp
+  linear_combination p.δ₁ * (r1 - r3) * hsum + (r2 - r4) * (hprod - (p.θ₂ + p.δ₂) * hsum)
+
+-- The explicit populations solve the model when the eigenvalues are distinct.
+private theorem isSolution_cand (hD : 0 < disc p) {u : ℝ → ℝ} (hu : ContinuousOn u (Ici 0)) :
+    IsSolution p u (candLabile p u) (candResistant p u) := by
+  have hab : fastRate p - slowRate p ≠ 0 := (sub_pos.2 (slowRate_lt_fastRate hD)).ne'
+  refine ⟨?_, ?_, fun t ht => ?_, fun t ht => ?_⟩
+  · simp only [candLabile, rel, relaxation, mul_zero, exp_zero, mul_one, integral_same,
+      add_zero]
+    field_simp
+    ring
+  · simp only [candResistant, rel, relaxation, mul_zero, exp_zero, mul_one, integral_same,
+      add_zero]
+    field_simp
+    ring
+  · have h := (hasDerivAt_candLabile hD hu t).hasDerivWithinAt (s := Ici 0)
+    rwa [clamp_of_nonneg u ht] at h
+  · have h := (hasDerivAt_candResistant hD hu t).hasDerivWithinAt (s := Ici 0)
+    rwa [clamp_of_nonneg u ht] at h
+
+private theorem ApparentParams.curve_eq (q : ApparentParams) {υ : ℝ → ℝ} {t : ℝ}
+    (hυ : IntervalIntegrable υ volume 0 t) :
+    q.curve υ t = q.d * (q.c * exp (-q.a * t) + (1 - q.c) * exp (-q.b * t)) +
+      q.h * conv q.a υ t + (1 - q.h) * conv q.b υ t := by
+  have hi : ∀ k : ℝ, IntervalIntegrable (fun s => exp (-k * (t - s)) * υ s) volume 0 t :=
+    fun k => hυ.continuousOn_mul (by fun_prop)
+  simp only [ApparentParams.curve, conv, add_assoc, ← intervalIntegral.integral_const_mul]
+  rw [← integral_add ((hi _).const_mul _) ((hi _).const_mul _)]
+  congr 1
+  refine integral_congr fun s _ => ?_
+  ring
+
+private theorem intervalIntegrable_of_continuousOn {u : ℝ → ℝ} (hu : ContinuousOn u (Ici 0))
+    {t : ℝ} (ht : 0 ≤ t) : IntervalIntegrable u volume 0 t :=
+  (hu.mono (by rw [uIcc_of_le ht]; exact Icc_subset_Ici_self)).intervalIntegrable
+
+private theorem conv_const_mul (k β : ℝ) (g : ℝ → ℝ) (t : ℝ) :
+    conv k (fun s => β * g s) t = β * conv k g t := by
+  simp only [conv]
+  rw [← intervalIntegral.integral_const_mul]
+  refine integral_congr fun s _ => ?_
+  ring
+
+-- Proposition 1 for every solution, with distinct eigenvalues, `ρ ≠ 0` and, when `E₁` is
+-- observed, `η ≠ 0` or no input.
+private theorem curve_eq_of_isSolution {Y : Observation} (hD : 0 < disc p) (hρ : p.ρ ≠ 0)
+    {u E₁ E₂ : ℝ → ℝ} (hu : ContinuousOn u (Ici 0))
+    (hη : Y = .labile → p.η ≠ 0 ∨ ∀ t, 0 ≤ t → u t = 0)
+    (h : IsSolution p u E₁ E₂) {t : ℝ} (ht : 0 ≤ t) :
+    Y.curve E₁ E₂ t = (apparent Y p).curve (Y.measuredInput p u) t := by
+  have hab : fastRate p - slowRate p ≠ 0 := (sub_pos.2 (slowRate_lt_fastRate hD)).ne'
+  obtain ⟨h1, h2⟩ := h.eqOn hu (isSolution_cand hD hu)
+  have hc : ∀ k (i : Fin 2), rel p u k i t =
+      (if i = 0 then p.ρ * p.ω else (1 - p.ρ) * p.ω) * exp (-k * t) +
+        (if i = 0 then p.η else 1 - p.η) * conv k u t := by
+    intro k i
+    fin_cases i <;> simp [rel, relaxation_const_mul, conv_clamp k u ht]
+  have hui := intervalIntegrable_of_continuousOn hu ht
+  cases Y with
+  | total =>
+    simp only [Observation.curve, Observation.measuredInput, h1 ht, h2 ht]
+    rw [ApparentParams.curve_eq _ hui]
+    simp only [candLabile, candResistant, hc, apparent, initialRate, inputRate, initialAmount]
+    simp only [Fin.isValue, ite_true, one_ne_zero, ite_false]
+    field_simp
+    ring
+  | labile =>
+    simp only [Observation.curve, Observation.measuredInput, h1 ht]
+    rw [ApparentParams.curve_eq _ (hui.const_mul p.η), conv_const_mul, conv_const_mul]
+    simp only [candLabile, hc, apparent, initialRate, inputRate, initialAmount]
+    simp only [Fin.isValue, ite_true, one_ne_zero, ite_false]
+    rcases hη rfl with hη | hu0
+    · field_simp
+      ring
+    · have h0 : ∀ k, conv k u t = 0 := fun k => by
+        simp only [conv]
+        rw [integral_congr (g := fun _ => (0 : ℝ)) fun s hs => by
+          rw [uIcc_of_le ht] at hs
+          simp [hu0 s hs.1]]
+        simp
+      simp only [h0, mul_zero, add_zero]
+      field_simp
+      ring
+
+end Explicit
+
+/-! ### Identifiability -/
+
+section Identifiability
+
+variable {p : Params}
+
+-- A biexponential with distinct rates and two nonzero coefficients determines its rates and
+-- coefficients among biexponentials with distinct rates (`Real.eq_zero_of_sum_mul_exp_eq_zero`).
+private theorem biexp_unique {a b c d a' b' c' d' : ℝ} (hab : b < a) (hab' : b' < a')
+    (hd : d ≠ 0) (hc0 : c ≠ 0) (hc1 : c ≠ 1)
+    (h : ∀ t, 0 ≤ t → d * (c * exp (-a * t) + (1 - c) * exp (-b * t)) =
+      d' * (c' * exp (-a' * t) + (1 - c') * exp (-b' * t))) :
+    a = a' ∧ b = b' ∧ c = c' ∧ d = d' := by
+  classical
+  set C : ℝ → ℝ := fun x => (if x = a then d * c else 0) + (if x = b then d * (1 - c) else 0) -
+    (if x = a' then d' * c' else 0) - (if x = b' then d' * (1 - c') else 0) with hC
+  set S : Finset ℝ := {a, b, a', b'}
+  have hS : S.card ≤ ({0, 1, 2, 3} : Finset ℝ).card := by
+    refine (Finset.card_le_four).trans ?_
+    norm_num
+  have hsum : ∀ t ∈ ({0, 1, 2, 3} : Finset ℝ), ∑ x ∈ S, C x * exp (-(t * x)) = 0 := by
+    intro t ht
+    have ht0 : 0 ≤ t := by
+      simp only [Finset.mem_insert, Finset.mem_singleton] at ht
+      rcases ht with rfl | rfl | rfl | rfl <;> norm_num
+    have key : ∀ y z : ℝ, y ∈ S → ∑ x ∈ S, (if x = y then z else 0) * exp (-(t * x)) =
+        z * exp (-(t * y)) := by
+      intro y z hy
+      simp only [ite_mul, zero_mul]
+      rw [Finset.sum_ite_eq' S y]
+      simp only [hy, ↓reduceIte]
+    have hmem : a ∈ S ∧ b ∈ S ∧ a' ∈ S ∧ b' ∈ S := by simp [S]
+    simp only [hC, add_mul, sub_mul, Finset.sum_add_distrib, Finset.sum_sub_distrib]
+    rw [key a _ hmem.1, key b _ hmem.2.1, key a' _ hmem.2.2.1, key b' _ hmem.2.2.2]
+    have := h t ht0
+    rw [mul_comm t a, mul_comm t b, mul_comm t a', mul_comm t b', ← neg_mul, ← neg_mul,
+      ← neg_mul, ← neg_mul]
+    linear_combination this
+  have hz := Real.eq_zero_of_sum_mul_exp_eq_zero hS C hsum
+  have hCa := hz a (by simp [S])
+  have hCb := hz b (by simp [S])
+  have hne : a ≠ b := hab.ne'
+  have hne' : a' ≠ b' := hab'.ne'
+  simp only [hC, ↓reduceIte, hne, hne.symm, add_zero, zero_add] at hCa hCb
+  have hdc : d * c ≠ 0 := mul_ne_zero hd hc0
+  have hdc' : d * (1 - c) ≠ 0 := mul_ne_zero hd (sub_ne_zero.2 (Ne.symm hc1))
+  -- `a` is one of `a', b'`, and so is `b`
+  have ha : a = a' := by
+    by_contra ha
+    by_cases hb' : a = b'
+    · -- then `b = a'`, so `b' < a' = b < a = b'`
+      have hb : b = a' := by
+        by_contra hb
+        have hbb' : b ≠ b' := fun h => hne (hb'.trans h.symm)
+        simp only [hb, hbb', ↓reduceIte, sub_zero] at hCb
+        exact hdc' hCb
+      linarith
+    · simp only [ha, hb', ↓reduceIte, sub_zero] at hCa
+      exact hdc hCa
+  have hb : b = b' := by
+    by_contra hb
+    have hba : b ≠ a' := fun h => hne (ha.trans h.symm)
+    simp only [hb, hba, ↓reduceIte, sub_zero] at hCb
+    exact hdc' hCb
+  subst ha hb
+  simp only [hne', hne'.symm, ↓reduceIte, sub_zero] at hCa hCb
+  have hdd : d = d' := by linear_combination hCa + hCb
+  subst hdd
+  refine ⟨rfl, rfl, ?_, rfl⟩
+  have : d * (c - c') = 0 := by linear_combination hCa
+  rcases mul_eq_zero.1 this with h0 | h0
+  · exact absurd h0 hd
+  · linarith
+
+-- The biphasic form with no input on `[0, t]`.
+private theorem ApparentParams.curve_of_eqOn_zero (q : ApparentParams) {υ : ℝ → ℝ} {t : ℝ}
+    (ht : 0 ≤ t) (hυ : ∀ s, 0 ≤ s → υ s = 0) :
+    q.curve υ t = q.d * (q.c * exp (-q.a * t) + (1 - q.c) * exp (-q.b * t)) := by
+  simp only [ApparentParams.curve]
+  rw [integral_congr (g := fun _ => (0 : ℝ)) fun s hs => by
+    rw [uIcc_of_le ht] at hs
+    simp [hυ s hs.1]]
+  simp
+
+-- `∫₀ᵗ e^{-a(t-s)} υ(s) ds = ∫₀ᵗ e^{-b(t-s)} υ(s) ds` for all `t ≥ 0`, with `a ≠ b` and `υ`
+-- continuous on `t ≥ 0`, forces `υ = 0` on `t ≥ 0`.
+private theorem eq_zero_of_conv_eq {a b : ℝ} (hab : a ≠ b) {υ : ℝ → ℝ}
+    (hυ : ContinuousOn υ (Ici 0)) (h : ∀ t, 0 ≤ t → conv a υ t = conv b υ t) :
+    ∀ t, 0 ≤ t → υ t = 0 := by
+  set R : ℝ → ℝ → ℝ := fun k => relaxation k (fun s => 1 * clamp υ s) 0 with hRdef
+  have hR : ∀ k t, 0 ≤ t → R k t = conv k υ t := fun k t ht => by
+    show relaxation k (fun s => 1 * clamp υ s) 0 t = conv k υ t
+    rw [relaxation_const_mul, conv_clamp k υ ht]
+    ring
+  have hder : ∀ k t, HasDerivAt (R k) (1 * clamp υ t - k * R k t) t :=
+    fun k t => hasDerivAt_rel hυ t
+  have hloc : ∀ {f : ℝ → ℝ} {f' t : ℝ}, HasDerivAt f f' t → 0 < t →
+      (∀ s, 0 ≤ s → f s = 0) → f' = 0 := by
+    intro f f' t hf ht h0
+    have hev : f =ᶠ[𝓝 t] fun _ => 0 := by
+      filter_upwards [Ioi_mem_nhds ht] with s hs using h0 s (le_of_lt hs)
+    exact hf.unique ((hasDerivAt_const t (0 : ℝ)).congr_of_eventuallyEq hev)
+  have hRb : ∀ t, 0 ≤ t → R b t = 0 := by
+    intro t ht
+    rcases ht.eq_or_lt with rfl | ht
+    · simp [hRdef, relaxation]
+    · have h0 := hloc ((hder a t).sub (hder b t)) ht fun s hs => by
+        show R a s - R b s = 0
+        rw [hR a s hs, hR b s hs, h s hs, sub_self]
+      have hab' : R a t = R b t := by rw [hR a t ht.le, hR b t ht.le, h t ht.le]
+      rw [hab'] at h0
+      have h1 : (b - a) * R b t = 0 := by linear_combination h0
+      rcases mul_eq_zero.1 h1 with h2 | h2
+      · exact absurd (sub_eq_zero.1 h2).symm hab
+      · exact h2
+  have hpos : ∀ t, 0 < t → clamp υ t = 0 := by
+    intro t ht
+    have h0 := hloc (hder b t) ht hRb
+    rw [hRb t ht.le] at h0
+    linarith
+  have hclosed : IsClosed {s | clamp υ s = 0} := isClosed_eq (continuous_clamp hυ) continuous_const
+  intro t ht
+  have hsub := hclosed.closure_subset_iff.2 (fun s (hs : s ∈ Ioi (0 : ℝ)) => hpos s hs)
+  rw [closure_Ioi] at hsub
+  have h' : clamp υ t = 0 := hsub ht
+  rwa [clamp_of_nonneg υ ht] at h'
+
+-- With equal `a ≠ b`, `c` and `d`, equal forced curves under a measured input `υ ≢ 0` force
+-- equal `h`.
+private theorem h_eq_of_curve_eq {q q' : ApparentParams} (hab : q.a ≠ q.b) (ha : q.a = q'.a)
+    (hb : q.b = q'.b) (hc : q.c = q'.c) (hd : q.d = q'.d) {υ υ' : ℝ → ℝ}
+    (hυ : ContinuousOn υ (Ici 0)) (hυυ' : EqOn υ υ' (Ici 0)) (hne : ∃ t, 0 ≤ t ∧ υ t ≠ 0)
+    (h : ∀ t, 0 ≤ t → q.curve υ t = q'.curve υ' t) : q.h = q'.h := by
+  by_contra hh
+  have hconv : ∀ t, 0 ≤ t → conv q.a υ t = conv q.b υ t := by
+    intro t ht
+    have hυ' : ContinuousOn υ' (Ici 0) := hυ.congr fun s hs => (hυυ' hs).symm
+    have e1 := h t ht
+    rw [ApparentParams.curve_eq _ (intervalIntegrable_of_continuousOn hυ ht),
+      ApparentParams.curve_eq _ (intervalIntegrable_of_continuousOn hυ' ht)] at e1
+    have hcv : ∀ k, conv k υ' t = conv k υ t := fun k => by
+      refine integral_congr fun s hs => ?_
+      rw [uIcc_of_le ht] at hs
+      simp only [hυυ' hs.1]
+    rw [hcv, hcv, ← ha, ← hb, ← hc, ← hd] at e1
+    have e2 : (q.h - q'.h) * (conv q.a υ t - conv q.b υ t) = 0 := by linear_combination e1
+    rcases mul_eq_zero.1 e2 with e3 | e3
+    · exact absurd (sub_eq_zero.1 e3) hh
+    · exact sub_eq_zero.1 e3
+  obtain ⟨t, ht, hυt⟩ := hne
+  exact hυt (eq_zero_of_conv_eq hab hυ hconv t ht)
+
+end Identifiability
+
+end Domains.Biology.Epidemiology.BiphasicDecay
