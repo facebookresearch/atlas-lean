@@ -11,12 +11,13 @@ module
 import MathlibExt.AlgebraicGeometry.EllipticCurve.ShaComparison
 
 /-!
-# The classical Tate-Shafarevich group of an elliptic curve
+# The Tate-Shafarevich group of a Weierstrass curve with local algebraic closures
 
 The points over the algebraic closure of an extension are a discrete module on which its absolute
 Galois group acts through automorphisms over the base field; the comparison of points is
-equivariant and injective; Mathlib's Tate-Shafarevich group lies in the classical one, with
-equality under the injectivity of the local maps; for the empty family both groups are everything.
+equivariant and injective; Mathlib's Tate-Shafarevich group lies in the one with local coefficients
+over the algebraic closures of the extensions, with equality under the injectivity of the local
+maps; for the empty family both groups are everything.
 -/
 
 open CategoryTheory
@@ -47,7 +48,8 @@ example : (W.galoisPointsLocalMap L).hom 0 = 0 := by
 
 example (P Q : (W.toAffine⁄(AlgebraicClosure K)).Point)
     (h : (W.galoisPointsLocalMap L).hom P = (W.galoisPointsLocalMap L).hom Q) : P = Q :=
-  W.galoisPointsLocalMap_injective L h
+  WeierstrassCurve.Affine.Point.map_injective
+    (Field.absoluteGaloisGroup.algebraicClosureAlgHom K L) h
 
 variable {V : Type v} (f : V → Type u) [∀ v, Field (f v)] [∀ v, Algebra K (f v)]
   [∀ v, DecidableEq (AlgebraicClosure (f v))]
