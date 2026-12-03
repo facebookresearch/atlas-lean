@@ -11,39 +11,42 @@ module
 public import Domains.Biology.Biophysics.Pharmacodynamics.EffectCompartment
 public import Mathlib.Analysis.Calculus.Deriv.Basic
 import Mathlib.Analysis.SpecialFunctions.ExpDeriv
-import Mathlib.MeasureTheory.Integral.DivergenceTheorem
 import Mathlib.MeasureTheory.Integral.DominatedConvergence
 
 /-!
 # Identifiability of the plasma profile from two interstitial-fluid sites
 
 When a drug moves between plasma and the interstitial fluid (ISF) only by passive exchange, the
-ISF concentration $C$ at a site with rate constant $k > 0$ obeys $C' = k (C_P - C)$, the equation
-of the effect compartment, and from a drug-free start it is the effect-compartment concentration
+ISF concentration $C$ at a site with rate constant $k > 0$ obeys $C' = k (C_P - C)$, where $C'$ is
+the derivative of $C$. This is the equation of the effect compartment, and from a drug-free start
+$C$ is the effect-compartment concentration
 `MathlibExt.Biology.Biophysics.Pharmacodynamics.EffectCompartment.effectConc` with initial value
 `0`. From one site the rate and the plasma profile $C_P$ cannot be recovered: for every other rate
-$k'$, the plasma profile $C + C'/k'$ gives the same ISF profile. From two sites with different
-rates whose ISF profiles differ, they can (`plasma_identifiable_from_two_isf_sites`).
+$\bar k$, the plasma profile $C + C'/\bar k$ gives the same ISF profile at rate $\bar k$. From two
+sites with different rates whose ISF profiles differ, they can
+(`plasma_identifiable_from_two_isf_sites`).
 
 ## Conventions
 
 A plasma profile vanishes for $t < 0$ and is continuous for $t \ge 0$ (`IsPlasmaProfile`); it may
-jump at $t = 0$, as after an intravenous bolus. Continuity for $t \ge 0$ makes the plasma profile
-the function $C + C'/k$ of the ISF profile at every $t > 0$, and at $t = 0$ by continuity, so two
-parameter values that give the same output coincide as functions, not only almost everywhere.
-"Uniquely identifiable" is `Set.InjOn` of the map from parameter values to outputs.
+jump at $t = 0$, as after an intravenous bolus. This is one convention under which two parameter
+values that give the same output coincide as functions, not only almost everywhere: continuity for
+$t \ge 0$ makes the plasma profile the function $C + C'/k$ of the ISF profile at every $t > 0$, and
+at $t = 0$ by continuity. "Uniquely identifiable" is `Set.InjOn` of the map from parameter values
+to outputs.
 
 ## Proof
 
-Both sites give $C_P = C_i + C_i'/k_i$ for $t > 0$. If two parameter values give the same pair of
-ISF profiles, then $(1/k_1 - 1/k_1') C_1' = (1/k_2 - 1/k_2') C_2'$, so the same relation holds
-between $C_1$ and $C_2$, which vanish at $0$. Unless both coefficients vanish, one of $C_1$ and
-$C_2$ is then a multiple of the other, and $C_1 - C_2 = C_2'/k_2 - C_1'/k_1$ forces $C_1 = C_2$,
-by uniqueness for $D' = c D$ with $D(0) = 0$, which contradicts $C_1 \ne C_2$. So the rates agree,
-and with them the plasma profiles. Each uniqueness step is the fundamental theorem of calculus for a
-function differentiable outside a countable set
-(`MeasureTheory.integral_eq_of_hasDerivAt_off_countable_of_le`). The source argues with Laplace
-transforms instead.
+Both sites give $C_P = C_i + C_i'/k_i$ for $t > 0$. If another parameter value
+$(\bar k_1, \bar k_2, \bar C_P)$ gives the same pair of ISF profiles, then
+$(1/k_1 - 1/\bar k_1) C_1' = (1/k_2 - 1/\bar k_2) C_2'$, so the same relation holds between $C_1$
+and $C_2$, which vanish at $0$. Unless both coefficients vanish, one of $C_1$ and $C_2$ is then a
+multiple of the other, and $C_1 - C_2 = C_2'/k_2 - C_1'/k_1$ forces $C_1 = C_2$, by uniqueness for
+$D' = c D$ with $D(0) = 0$, which contradicts $C_1 \ne C_2$. So the rates agree, and with them the
+plasma profiles. Each uniqueness step is
+`MathlibExt.Biology.Biophysics.Pharmacodynamics.EffectCompartment.eq_effectConc_of_ode`, the
+fundamental theorem of calculus for a function differentiable outside a countable set. The source
+argues with Laplace transforms instead.
 
 ## References
 
@@ -57,7 +60,8 @@ transforms instead.
 
 open Real Set MeasureTheory
 open MathlibExt.Biology.Biophysics.Pharmacodynamics.EffectCompartment
-  (effectConc effectConc_nonneg effectConc_zero effectConc_zero_input hasDerivAt_effectConc)
+  (effectConc effectConc_nonneg effectConc_zero effectConc_zero_input eq_effectConc_of_ode
+    hasDerivAt_effectConc)
 
 namespace Domains.Biology.Biophysics.InterstitialFluid
 
@@ -125,36 +129,6 @@ private theorem hasDerivAt_effectConc_of_pos (hCP : IsPlasmaProfile CP) {t : ℝ
     HasDerivAt (effectConc k 0 CP) (k * (CP t - effectConc k 0 CP t)) t :=
   hasDerivAt_effectConc hCP.intervalIntegrable (hCP.2.continuousAt (Ici_mem_nhds ht))
 
-/- Uniqueness for `D' = c D` from `D 0 = 0`: by the fundamental theorem of calculus for
-`exp (-c t) * D t`, whose derivative vanishes outside the countable set `S`. -/
-private theorem eq_zero_of_hasDerivAt_eq_mul {c : ℝ} {D : ℝ → ℝ} {S : Set ℝ} (hS : S.Countable)
-    (hcont : ContinuousOn D (Ici 0)) (h0 : D 0 = 0)
-    (hD : ∀ t, 0 < t → t ∉ S → HasDerivAt D (c * D t) t) {T : ℝ} (hT : 0 ≤ T) : D T = 0 := by
-  have hg : ∀ s ∈ Ioo 0 T \ S, HasDerivAt (fun y => exp (-c * y) * D y) 0 s := by
-    intro s hs
-    have he : HasDerivAt (fun y => exp (-c * y)) (exp (-c * s) * (-c)) s := by
-      simpa using ((hasDerivAt_id s).const_mul (-c)).exp
-    exact (he.mul (hD s hs.1.1 hs.2)).congr_deriv (by ring)
-  have hcg : ContinuousOn (fun y => exp (-c * y) * D y) (Icc 0 T) :=
-    (Continuous.continuousOn (by fun_prop)).mul (hcont.mono Icc_subset_Ici_self)
-  have hftc := integral_eq_of_hasDerivAt_off_countable_of_le _ (fun _ => (0 : ℝ)) hT hS hcg hg
-    intervalIntegrable_const
-  simp only [intervalIntegral.integral_zero, h0, mul_zero, sub_zero] at hftc
-  exact (mul_eq_zero.mp hftc.symm).resolve_left (exp_pos _).ne'
-
-/- A function that is continuous for `t ≥ 0`, vanishes at `0` and solves `D' = k (C_P - D)` at
-every `t > 0` outside a countable set is the ISF profile for `t ≥ 0`. -/
-private theorem eq_effectConc_of_hasDerivAt {C : ℝ → ℝ} {S : Set ℝ} (hCP : IsPlasmaProfile CP)
-    (hS : S.Countable) (hcont : ContinuousOn C (Ici 0)) (h0 : C 0 = 0)
-    (hC : ∀ t, 0 < t → t ∉ S → HasDerivAt C (k * (CP t - C t)) t) {T : ℝ} (hT : 0 ≤ T) :
-    C T = effectConc k 0 CP T := by
-  have h := eq_zero_of_hasDerivAt_eq_mul (c := -k) (D := fun t => C t - effectConc k 0 CP t) hS
-    (hcont.sub (continuous_effectConc (k := k) hCP).continuousOn)
-    (by simp [h0, effectConc_zero])
-    (fun t ht htS => ((hC t ht htS).sub (hasDerivAt_effectConc_of_pos hCP ht)).congr_deriv
-      (by ring)) hT
-  exact sub_eq_zero.mp h
-
 /- A plasma profile whose ISF profile vanishes is zero: at every `t > 0`, `0 = k C_P(t)`. -/
 private theorem eq_zero_of_effectConc_eq_zero (hk : k ≠ 0) (hCP : IsPlasmaProfile CP)
     (h : effectConc k 0 CP = 0) : CP = 0 := by
@@ -187,8 +161,8 @@ private theorem one_site_partner {k' : ℝ} (hk' : 0 < k') (hCP : IsPlasmaProfil
     · exact (continuousOn_const.mul hCP.2).add (continuousOn_const.mul hE.continuousOn)
   refine ⟨hadm, funext fun t => ?_, fun hk hkk' hnn t => ?_⟩
   · rcases le_or_gt 0 t with ht | ht
-    · refine (eq_effectConc_of_hasDerivAt hadm countable_empty hE.continuousOn
-        (effectConc_zero k 0 CP) (fun s hs _ => ?_) ht).symm
+    · refine (eq_effectConc_of_ode (fun T _ => hadm.intervalIntegrable 0 T) hE.continuousOn
+        (effectConc_zero k 0 CP) countable_empty (fun s hs _ => ?_) ht).symm
       refine (hasDerivAt_effectConc_of_pos hCP hs).congr_deriv ?_
       field_simp
       ring
@@ -213,11 +187,13 @@ private theorem eq_of_two_site {C₁ C₂ d₁ d₂ : ℝ → ℝ} {u₁ u₂ a 
   set l := a / b with hl
   have hd : ∀ t, 0 < t → d₂ t = l * d₁ t := fun t ht => by
     rw [hl, div_mul_eq_mul_div, eq_div_iff hb, hab t ht, mul_comm]
+  -- `C₂ - l C₁` has derivative `0` for `t > 0`, so it solves the equation with rate and input `0`.
   have hC : ∀ t, 0 ≤ t → C₂ t = l * C₁ t := fun t ht => sub_eq_zero.mp
-    (eq_zero_of_hasDerivAt_eq_mul (c := 0) (D := fun t => C₂ t - l * C₁ t) countable_empty
-      (hc₂.sub (continuousOn_const.mul hc₁)) (by simp [h₁, h₂])
+    ((eq_effectConc_of_ode (ke0 := 0) (Cp := fun _ => 0) (Ce := fun t => C₂ t - l * C₁ t)
+      (fun _ _ => intervalIntegrable_const) (hc₂.sub (continuousOn_const.mul hc₁))
+      (by simp [h₁, h₂]) countable_empty
       (fun s hs _ => ((hd₂ s hs).sub ((hd₁ s hs).const_mul l)).congr_deriv
-        (by rw [hd s hs]; ring)) ht)
+        (by rw [hd s hs]; ring)) ht).trans (effectConc_zero_input 0 t))
   have hrel : ∀ t, 0 < t → (1 - l) * C₁ t = (l * u₂ - u₁) * d₁ t := fun t ht => by
     have := h t ht
     rw [hC t ht.le, hd t ht] at this
@@ -228,11 +204,17 @@ private theorem eq_of_two_site {C₁ C₂ d₁ d₂ : ℝ → ℝ} {u₁ u₂ a 
       rcases ht.eq_or_lt with rfl | ht'
       · rw [h₁, mul_zero]
       · rw [hrel t ht', hμ, zero_mul]
-    · intro t ht
-      have h0 : C₁ t = 0 := eq_zero_of_hasDerivAt_eq_mul (c := (1 - l) / (l * u₂ - u₁))
-        countable_empty hc₁ h₁ (fun s hs _ => (hd₁ s hs).congr_deriv (by
-          rw [div_mul_eq_mul_div, eq_div_iff hμ, hrel s hs]
-          ring)) ht
+    · -- `C₁' = c C₁` with `c = (1 - l) / (l u₂ - u₁)`: the equation with rate `-c` and input `0`.
+      intro t ht
+      have hd₁' : ∀ s, 0 < s → d₁ s = (1 - l) / (l * u₂ - u₁) * C₁ s := fun s hs => by
+        rw [div_mul_eq_mul_div, eq_div_iff hμ, hrel s hs]
+        ring
+      have h0 : C₁ t = 0 := (eq_effectConc_of_ode (ke0 := -((1 - l) / (l * u₂ - u₁)))
+        (Cp := fun _ => 0) (fun _ _ => intervalIntegrable_const) hc₁ h₁ countable_empty
+        (fun s hs _ => (hd₁ s hs).congr_deriv (by
+          show d₁ s = -((1 - l) / (l * u₂ - u₁)) * (0 - C₁ s)
+          rw [hd₁' s hs]
+          ring)) ht).trans (effectConc_zero_input _ t)
       rw [h0, mul_zero]
   rw [hC T hT]
   rcases mul_eq_zero.mp (hz T hT) with hl1 | hC0
@@ -251,24 +233,26 @@ from an output when any two distinct values give distinct outputs (`Set.InjOn`).
    $k (C_P(t) - C(t))$ at every $t > 0$; and every function $D$ that is continuous for $t \ge 0$,
    has $D(0) = 0$ and has derivative $k (C_P(t) - D(t))$ at every $t > 0$ outside a countable set
    equals $C$ for $t \ge 0$.
-2. One site: for $k, k' > 0$, the profile $C_P' = \frac{k}{k'} C_P + (1 - \frac{k}{k'}) C$,
-   which is $C + C'/k'$ for $t > 0$, is a plasma profile whose ISF profile at rate $k'$ is $C$,
-   and it is nonnegative when $C_P$ is and $k \le k'$. So the pair $(k, C_P)$, with $k > 0$, is
-   not uniquely identifiable from $C$, at either site, even among the nonnegative plasma profiles
-   whose ISF profile is not zero.
+2. One site: for $k, \bar k > 0$, the profile
+   $\bar C_P = \frac{k}{\bar k} C_P + (1 - \frac{k}{\bar k}) C$, which is $C + C'/\bar k$ for
+   $t > 0$, where $C'$ is the derivative of $C$, is a plasma profile whose ISF profile at rate
+   $\bar k$ is $C$, and it is nonnegative when $C_P$ is and $k \le \bar k$. So the pair
+   $(k, C_P)$, with $k > 0$, is not uniquely identifiable from $C$, at either site, even among the
+   nonnegative plasma profiles whose ISF profile is not zero.
 3. Two sites: let $C_1$ and $C_2$ be the ISF profiles at rates $k_1$ and $k_2$. Among the
    parameter values $(k_1, k_2, C_P)$ with $k_1, k_2 > 0$, $k_1 \ne k_2$ and $C_1 \ne C_2$, the
    parameters are uniquely identifiable from the pair $(C_1, C_2)$: two such values that give the
    same pair coincide.
-4. $C_P = 0$ gives $C_1 = C_2 = 0$ for every pair of rates, and for $k_1, k_2 > 0$ with
-   $k_1 \ne k_2$, the profiles differ, $C_1 \ne C_2$, exactly when $C_P \ne 0$.
+4. $C_P = 0$ gives $C = 0$ at every rate, so $C_1 = C_2 = 0$ for every pair of rates; and for
+   $k_1, k_2 > 0$ with $k_1 \ne k_2$, the profiles differ, $C_1 \ne C_2$, exactly when
+   $C_P \ne 0$.
 
 Source: M. K. Erdal, T. E. Kippin, J. P. Hespanha and K. W. Plaxco, *Methods of estimating plasma
 pharmacokinetics from minimally invasive, high temporal resolution measurements of interstitial
 fluid drug concentrations*, Clin. Transl. Sci. 18 (2025), e70248: Eq. (2), Definition 2 and
 Theorem 2, proved in its Supporting Information with Laplace transforms, Eqs. (S16)–(S20). The
 first statement of Theorem 2 is item 2, through the profile of (S17), and its second statement is
-item 3. -/
+item 3. Items 1 and 4, and the nonnegativity in item 2, are not stated in the source. -/
 theorem plasma_identifiable_from_two_isf_sites :
     (∀ (k : ℝ) (CP : ℝ → ℝ), IsPlasmaProfile CP →
       (∀ t ≤ 0, effectConc k 0 CP t = 0) ∧ Continuous (effectConc k 0 CP) ∧
@@ -285,14 +269,14 @@ theorem plasma_identifiable_from_two_isf_sites :
     InjOn (fun p : ℝ × ℝ × (ℝ → ℝ) => (effectConc p.1 0 p.2.2, effectConc p.2.1 0 p.2.2))
       {p | 0 < p.1 ∧ 0 < p.2.1 ∧ IsPlasmaProfile p.2.2 ∧ p.1 ≠ p.2.1 ∧
         effectConc p.1 0 p.2.2 ≠ effectConc p.2.1 0 p.2.2} ∧
-    (∀ k₁ k₂ : ℝ, effectConc k₁ 0 0 = 0 ∧ effectConc k₂ 0 0 = 0) ∧
+    (∀ k : ℝ, effectConc k 0 0 = 0) ∧
     ∀ (k₁ k₂ : ℝ) (CP : ℝ → ℝ), 0 < k₁ → 0 < k₂ → k₁ ≠ k₂ → IsPlasmaProfile CP →
       (effectConc k₁ 0 CP ≠ effectConc k₂ 0 CP ↔ CP ≠ 0) := by
   refine ⟨fun k CP hCP => ⟨fun t ht => effectConc_eq_zero_of_nonpos hCP ht,
     continuous_effectConc hCP, fun t ht => hasDerivAt_effectConc_of_pos hCP ht,
-    fun D S hS hcont h0 hD t ht => eq_effectConc_of_hasDerivAt hCP hS hcont h0 hD ht⟩,
-    ?_, ?_, ?_, fun k₁ k₂ => ⟨funext fun t => effectConc_zero_input k₁ t,
-      funext fun t => effectConc_zero_input k₂ t⟩, ?_⟩
+    fun D S hS hcont h0 hD t ht =>
+      eq_effectConc_of_ode (fun T _ => hCP.intervalIntegrable 0 T) hcont h0 hS hD ht⟩,
+    ?_, ?_, ?_, fun k => funext fun t => effectConc_zero_input k t, ?_⟩
   · -- One site: the matching plasma profile at another rate.
     intro k k' CP hk hk' hCP
     obtain ⟨hadm, hout, hnn⟩ := one_site_partner (k := k) hk' hCP
@@ -397,11 +381,13 @@ theorem plasma_identifiable_from_two_isf_sites :
         rcases mul_eq_zero.mp h3 with h | h
         · exact absurd (sub_eq_zero.mp h) hk
         · linarith
+      -- The common profile has derivative `0` for `t > 0`: it solves the equation with rate and
+      -- input `0`.
       have hC0 : ∀ t, 0 ≤ t → effectConc k₁ 0 CP t = 0 := fun t ht =>
-        eq_zero_of_hasDerivAt_eq_mul (c := 0) countable_empty
-          (continuous_effectConc hCP).continuousOn (effectConc_zero k₁ 0 CP)
+        (eq_effectConc_of_ode (ke0 := 0) (Cp := fun _ => 0) (fun _ _ => intervalIntegrable_const)
+          (continuous_effectConc hCP).continuousOn (effectConc_zero k₁ 0 CP) countable_empty
           (fun s hs _ => (hasDerivAt_effectConc_of_pos hCP hs).congr_deriv
-            (by rw [← hCPeq s hs]; ring)) ht
+            (by rw [← hCPeq s hs]; ring)) ht).trans (effectConc_zero_input 0 t)
       refine eq_zero_of_effectConc_eq_zero hk₁.ne' hCP (funext fun t => ?_)
       rcases lt_or_ge t 0 with ht | ht
       · exact effectConc_eq_zero_of_nonpos hCP ht.le
