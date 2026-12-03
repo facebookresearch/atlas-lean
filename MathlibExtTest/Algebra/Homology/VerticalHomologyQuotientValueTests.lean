@@ -152,9 +152,11 @@ private lemma vertical_one : ((B.verticalHomologyComplexOfShapes 0).d 1 0).hom c
   have hv := congrArg (fun f : L.homology 0 ⟶ L.homology 0 => f.hom c₁) hm
   have h3 : (((3 : ℤ) • 𝟙 (L.homology 0) :
       L.homology 0 ⟶ L.homology 0).hom c₁) = c₁ := by
-    have he := (LinearMap.applyₗ (R := ℤ) c₁).map_zsmul
+    let eval : (L.homology 0 →ₗ[ℤ] L.homology 0) →ₗ[ℤ] L.homology 0 :=
+      LinearMap.applyₗ (R := ℤ) c₁
+    have he := _root_.map_zsmul eval
       (LinearMap.id : L.homology 0 →ₗ[ℤ] L.homology 0) (3 : ℤ)
-    simpa only [ModuleCat.hom_zsmul, ModuleCat.hom_id,
+    simpa only [ModuleCat.hom_zsmul, ModuleCat.hom_id, eval,
       LinearMap.applyₗ_apply_apply, LinearMap.id_apply] using he.trans class_three
   exact hv.trans h3
 
@@ -170,14 +172,12 @@ example : decoder.hom (((B.verticalHomologyComplexOfShapes 0).d 1 0).hom c₁) =
 
 example : (B.verticalHomologyComplexOfShapes 0).d 1 0 ≠ 0 := by
   intro h
-  have hm : ((B.verticalHomologyComplexOfShapes 0).d 1 0 :
-      L.homology 0 ⟶ L.homology 0) = (0 : L.homology 0 ⟶ L.homology 0) := h
+  let d : L.homology 0 ⟶ L.homology 0 := (B.verticalHomologyComplexOfShapes 0).d 1 0
+  have hm : d = (0 : L.homology 0 ⟶ L.homology 0) := h
   have hc := congrArg (fun f : L.homology 0 ⟶ L.homology 0 => f.hom c₁) hm
-  have hz : (((B.verticalHomologyComplexOfShapes 0).d 1 0 :
-      L.homology 0 ⟶ L.homology 0).hom c₁) = 0 := by
+  have hz : d.hom c₁ = 0 := by
     simpa only [ModuleCat.hom_zero, LinearMap.zero_apply] using hc
-  have hv : (((B.verticalHomologyComplexOfShapes 0).d 1 0 :
-      L.homology 0 ⟶ L.homology 0).hom c₁) = c₁ := vertical_one
+  have hv : d.hom c₁ = c₁ := vertical_one
   exact class_ne_zero (hv.symm.trans hz)
 
 end VerticalHomologyQuotientValueTests
