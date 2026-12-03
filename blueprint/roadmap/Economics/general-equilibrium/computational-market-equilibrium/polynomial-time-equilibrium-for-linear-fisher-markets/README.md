@@ -12,4 +12,4 @@ The equilibria of a linear Fisher market are the optimal solutions of the Eisenb
 
 ## Sources
 
-- N. R. Devanur, C. H. Papadimitriou, A. Saberi and V. V. Vazirani, "Market equilibrium via a primal–dual algorithm for a convex program", *Journal of the ACM* 55(5), Article 22, 2008, <https://doi.org/10.1145/1411509.1411512>: Section 2 (the model, the integrality normalization and the Eisenberg–Gale program), Sections 5–7 (the network, Lemmas 5.1, 6.4, 7.1 and 7.2) and Section 8 (balanced flows, Algorithm 2, Theorem 8.12).
+- N. R. Devanur, C. H. Papadimitriou, A. Saberi and V. V. Vazirani, "Market equilibrium via a primal–dual algorithm for a convex program", *Journal of the ACM* 55(5), Article 22, 2008, <https://doi.org/10.1145/1411509.1411512>: Section 2 (the model, the integrality normalization and the Eisenberg–Gale program), Sections 5–7 (the network, Lemmas 5.1, 6.4, 7.1 and 7.2) and Section 8 (balanced flows, Algorithm 2, Theorem 8.12). Locators are to the published article, read from the copy on the fourth author's university page.
