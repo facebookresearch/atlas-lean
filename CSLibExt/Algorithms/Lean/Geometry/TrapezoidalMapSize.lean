@@ -232,7 +232,8 @@ noncomputable def mapVertices : Finset Plane := by
   exact ((D.rectangleCorners ∪ D.endpointFinset) ∪ D.endpointFinset.image D.hitAbove) ∪
     D.endpointFinset.image D.hitBelow
 
-/-- A vertex is a corner, an input endpoint or a first hit in either direction. -/
+/-- A point is a vertex of the trapezoidal map if and only if it is a box corner, an input
+endpoint, or the first support hit strictly above or below an input endpoint. -/
 theorem mem_mapVertices {p : Plane} : p ∈ D.mapVertices ↔
     p ∈ D.rectangleCorners ∨ p ∈ D.endpoints ∨
       (∃ e ∈ D.endpoints, p = D.hitAbove e ∨ p = D.hitBelow e) := by
@@ -364,21 +365,6 @@ private theorem height_continuous (s : Seg) : Continuous Y[s] := by
   unfold lineY
   fun_prop
 
-private theorem exists_right_near {l r : ℝ} {P : ℝ → Prop} (h : l < r)
-    (hp : ∀ᶠ x in 𝓝 l, P x) : ∃ x ∈ Ioo l r, P x := by
-  obtain ⟨ε, hε, hnear⟩ := Metric.eventually_nhds_iff.mp hp
-  let d := min ε (r - l) / 2
-  have hd : 0 < d := div_pos (lt_min hε (sub_pos.mpr h)) (by norm_num)
-  have h₁ : d < ε := by
-    dsimp only [d]
-    linarith [min_le_left ε (r - l)]
-  have h₂ : d < r - l := by
-    dsimp only [d]
-    linarith [min_le_right ε (r - l)]
-  refine ⟨l + d, ⟨by linarith, by linarith⟩, hnear ?_⟩
-  rw [Real.dist_eq, add_sub_cancel_left, abs_of_pos hd]
-  exact h₁
-
 private theorem face_eq_of_both_below {F G : faces[D]} (u : FaceBounds D F.val)
     (v : FaceBounds D G.val) (e : Plane) (hu : u.left = e.1) (hv : v.left = e.1)
     (hbu : Y[u.bottom] e.1 < e.2) (hbv : Y[v.bottom] e.1 < e.2)
@@ -399,11 +385,11 @@ private theorem face_eq_of_both_below {F G : faces[D]} (u : FaceBounds D F.val)
     continuousAt_const.eventually_lt (height_continuous v.top).continuousAt (hup.trans_le htv)
   have hright : e.1 < min u.right v.right :=
     lt_min (hu.symm.trans_lt u.interval) (hv.symm.trans_lt v.interval)
-  obtain ⟨x, hx, ⟨hbu', htu'⟩, ⟨hbv', htv'⟩⟩ :=
-    exists_right_near hright ((subu.and supu).and (subv.and supv))
+  obtain ⟨x, hxl, hxr, ⟨hbu', htu'⟩, ⟨hbv', htv'⟩⟩ :=
+    ((eventually_lt_nhds hright).and ((subu.and supu).and (subv.and supv))).exists_gt
   apply D.face_eq_of_common_point (p := (x, y))
-  · rw [u.face_eq]; exact ⟨⟨hu.trans_lt hx.1, hx.2.trans_le (min_le_left _ _)⟩, hbu', htu'⟩
-  · rw [v.face_eq]; exact ⟨⟨hv.trans_lt hx.1, hx.2.trans_le (min_le_right _ _)⟩, hbv', htv'⟩
+  · rw [u.face_eq]; exact ⟨⟨hu.trans_lt hxl, hxr.trans_le (min_le_left _ _)⟩, hbu', htu'⟩
+  · rw [v.face_eq]; exact ⟨⟨hv.trans_lt hxl, hxr.trans_le (min_le_right _ _)⟩, hbv', htv'⟩
 
 private theorem bounds_bottom_at_left {F : faces[D]} (w : FaceBounds D F.val)
     (hl : w.left = D.lo.1) : w.bottom = (D.lo, (D.hi.1, D.lo.2)) := by
