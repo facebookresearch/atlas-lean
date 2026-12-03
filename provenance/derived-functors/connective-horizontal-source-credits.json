@@ -30,7 +30,7 @@
     },
     {
       "path": "MathlibExt/Algebra/Homology/DerivedCategory/RightDerivedFunctorPlusHorizontalTruncation.lean",
-      "published_sha256": "54c42001d529e19d4d94bc1a972fc700b52d6fd1aaf7076aeaf34d709e9a0982",
+      "published_sha256": "046cbf7630f41c618e2a0fc9d419fd2a3819ab31a8a66369a207d4656a3bbb64",
       "classification": "authored glue using native Mathlib truncation and right-derived APIs",
       "authors": [
         "@toskua",

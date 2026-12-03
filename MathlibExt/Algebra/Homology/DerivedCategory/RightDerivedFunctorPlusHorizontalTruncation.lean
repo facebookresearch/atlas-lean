@@ -48,8 +48,17 @@ theorem singleH0TruncLEIso_hom_comp_projection (K : Plus C) [K.IsGE 0] :
     (singleH0TruncLEIso K).hom ≫
         (TStructure.t.truncGEπ 0).app ((TStructure.t.truncLT 1).obj K) =
       (truncGELTIsoHomologyFunctorCompSingleFunctor 0).inv.app K := by
-  change (_ ≫ inv _) ≫ _ = _
-  rw [Category.assoc, IsIso.inv_hom_id, Category.comp_id]
+  let π := (TStructure.t.truncGEπ 0).app ((TStructure.t.truncLT 1).obj K)
+  let e := asIso π
+  let s : (singleFunctor C 0).obj ((homologyFunctor C 0).obj K) ⟶
+      (TStructure.t.truncGE 0).obj ((TStructure.t.truncLT 1).obj K) :=
+    (truncGELTIsoHomologyFunctorCompSingleFunctor 0).inv.app K
+  have h : (s ≫ e.inv) ≫ e.hom = s :=
+    (Category.assoc s e.inv e.hom).trans
+      ((congrArg (fun q => s ≫ q) e.inv_hom_id).trans (Category.comp_id s))
+  simpa only [singleH0TruncLEIso, Iso.trans_hom, Iso.symm_hom, NatIso.app_inv,
+    s, e, π, asIso_hom, Triangulated.TStructure.truncLE,
+    Triangulated.TStructure.truncGELT, Functor.id_obj, Functor.comp_obj, zero_add] using! h
 
 /-- The actual singleton-to-upper-truncation isomorphism is natural on connective inputs. -/
 @[reassoc]
@@ -58,13 +67,24 @@ theorem singleH0TruncLEIso_naturality {K L : Plus C} [K.IsGE 0] [L.IsGE 0] (f : 
       (singleH0TruncLEIso K).hom ≫ (TStructure.t.truncLE 0).map f := by
   let πK := (TStructure.t.truncGEπ 0).app ((TStructure.t.truncLT 1).obj K)
   let πL := (TStructure.t.truncGEπ 0).app ((TStructure.t.truncLT 1).obj L)
-  have hπ := (TStructure.t.truncGEπ 0).naturality ((TStructure.t.truncLT 1).map f)
-  have he := (truncGELTIsoHomologyFunctorCompSingleFunctor (C := C) 0).inv.naturality f
+  have hπ : (TStructure.t.truncLT 1).map f ≫ πL =
+      πK ≫ (TStructure.t.truncGELT 0 1).map f := by
+    simpa only [πK, πL, Functor.id_map, Functor.comp_map] using!
+      (TStructure.t.truncGEπ 0).naturality ((TStructure.t.truncLT 1).map f)
+  have he : (singleFunctor C 0).map ((homologyFunctor C 0).map f) ≫
+      (truncGELTIsoHomologyFunctorCompSingleFunctor 0).inv.app L =
+        (truncGELTIsoHomologyFunctorCompSingleFunctor 0).inv.app K ≫
+          (TStructure.t.truncGELT 0 1).map f := by
+    simpa only [Functor.comp_map, zero_add] using!
+      (truncGELTIsoHomologyFunctorCompSingleFunctor (C := C) 0).inv.naturality f
   apply (cancel_mono πL).1
   calc
     _ = (singleFunctor C 0).map ((homologyFunctor C 0).map f) ≫
         (truncGELTIsoHomologyFunctorCompSingleFunctor 0).inv.app L := by
-      rw [Category.assoc, singleH0TruncLEIso_hom_comp_projection]
+      simpa only [πL, Category.assoc, Triangulated.TStructure.truncLE,
+        Triangulated.TStructure.truncGELT, Functor.id_obj, Functor.comp_obj, zero_add] using!
+        congrArg (fun q => (singleFunctor C 0).map ((homologyFunctor C 0).map f) ≫ q)
+          (singleH0TruncLEIso_hom_comp_projection L)
     _ = (truncGELTIsoHomologyFunctorCompSingleFunctor 0).inv.app K ≫
         (TStructure.t.truncGELT 0 1).map f := he
     _ = ((singleH0TruncLEIso K).hom ≫ πK) ≫ (TStructure.t.truncGELT 0 1).map f :=
