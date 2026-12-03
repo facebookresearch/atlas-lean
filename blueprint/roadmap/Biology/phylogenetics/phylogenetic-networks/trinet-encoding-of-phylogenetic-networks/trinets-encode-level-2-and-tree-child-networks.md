@@ -14,6 +14,7 @@ Level-1 networks were already known to be encoded by their trinets. By contrast,
 ## Depends on
 
 - [Trinets and cut-arc sets of a phylogenetic network](trinets-and-cut-arc-sets.md)
+- [Tree-child networks](../classes-of-phylogenetic-networks/tree-child-networks.md)
 
 ## Expansion
 
