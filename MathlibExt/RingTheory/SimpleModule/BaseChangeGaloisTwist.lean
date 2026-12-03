@@ -44,13 +44,11 @@ variable {k K A V : Type*} [Field k] [Field K] [Algebra k K] [Ring A] [Algebra k
 -- `σ ⊗ id` and its inverse form a pair of inverse ring homomorphisms.
 instance (σ : K ≃ₐ[k] K) : RingHomInvPair (galoisRingEquiv (A := A) σ).toRingHom
     (galoisRingEquiv (A := A) σ).symm.toRingHom :=
-  ⟨RingHom.ext fun x => (galoisRingEquiv (A := A) σ).symm_apply_apply x,
-    RingHom.ext fun x => (galoisRingEquiv (A := A) σ).apply_symm_apply x⟩
+  RingHomInvPair.of_ringEquiv (galoisRingEquiv (A := A) σ)
 
 instance (σ : K ≃ₐ[k] K) : RingHomInvPair (galoisRingEquiv (A := A) σ).symm.toRingHom
     (galoisRingEquiv (A := A) σ).toRingHom :=
-  ⟨RingHom.ext fun x => (galoisRingEquiv (A := A) σ).apply_symm_apply x,
-    RingHom.ext fun x => (galoisRingEquiv (A := A) σ).symm_apply_apply x⟩
+  RingHomInvPair.of_ringEquiv_symm (galoisRingEquiv (A := A) σ)
 
 /-- The bijection `x ⊗ v ↦ σ x ⊗ v` of `K ⊗[k] V`, semilinear over the automorphism `σ ⊗ id` of
 `K ⊗[k] A`: an isomorphism of `K ⊗[k] A`-modules from the conjugate `σ(K ⊗[k] V)` onto

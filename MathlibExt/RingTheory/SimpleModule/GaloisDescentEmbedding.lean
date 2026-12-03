@@ -150,11 +150,11 @@ end TensorProduct.Algebra
 attribute [local instance] TensorProduct.Algebra.module TensorProduct.Algebra.isScalarTower_left in
 /-- **A Galois-stable semisimple module over a finite field contains an extension of scalars.**
 Let `k` be a finite field, `K/k` a finite Galois extension, `A` a `k`-algebra, `V` an `A`-module
-with a commuting `K`-vector space structure of finite dimension over `K`, semisimple as a
-`K ⊗[k] A`-module, and `P ≠ 0` a `K ⊗[k] A`-submodule of `V` such that for every `a ∈ A` the
-characteristic polynomial over `K` of `1 ⊗ a` on `P` has coefficients in `k`. Then there are a
-simple `A`-submodule `V₁` of `V`, contained in `P`, and an injective `K ⊗[k] A`-linear map
-`K ⊗[k] V₁ → P`. -/
+with a commuting `K`-vector space structure of finite dimension over `K`, the two inducing the same
+`k`-action, semisimple as a `K ⊗[k] A`-module, and `P ≠ 0` a `K ⊗[k] A`-submodule of `V` such that
+for every `a ∈ A` the characteristic polynomial over `K` of `1 ⊗ a` on `P` has coefficients in `k`.
+Then there are a simple `A`-submodule `V₁` of `V`, contained in `P`, and an injective
+`K ⊗[k] A`-linear map `K ⊗[k] V₁ → P`. -/
 theorem IsSemisimpleModule.exists_injective_baseChange_of_charpoly_mem {k K A V : Type*}
     [Field k] [Finite k] [Field K] [Algebra k K] [FiniteDimensional k K] [IsGalois k K] [Ring A]
     [Algebra k A] [AddCommGroup V] [Module k V] [Module K V] [Module A V] [IsScalarTower k K V]
