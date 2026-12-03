@@ -16,9 +16,13 @@ $$
 
 where $V_j=\mathrm{diag}(v_j(1),\dots,v_j(n))$. Moreover $F_k^{\mathbf v}(t,\mathbf x)\to\mathbf 1_{\mathbb{R}_+^d}(\mathbf x)\,\mathbb{P}\{X(0)=k\}$ as $t\to0^+$ for $\mathbf x\notin\partial\mathbb{R}_+^d$.
 
+## Remarks
+
+Miroshnikov and Steinrücken (Proposition A.14) take $X(0)=n$, $Q$ lower triangular, $t\mapsto\mathbf v(X(t))$ non-increasing and $\mathbf m^{\mathbf v}<\mathbf M^{\mathbf v}$, the componentwise minimum and maximum of $\mathbf v$, and state that then $F_i^{\mathbf v}$ is Lipschitz continuous on $\mathbb{R}_+\times\mathbb{R}^d$ for each state $i$ with $\mathbf v(i)<\mathbf M^{\mathbf v}$, and that $\mathbf F^{\mathbf v}$ is a strong solution of the system in the region $\{(t,\mathbf x):t>0,\ \mathbf x<\mathbf M^{\mathbf v}t\}$, with explicit boundary values. Derived, not stated in the source: as stated, this fails. For $n=2$, $d=1$, $v(1)=1$, $v(2)=-1$, $Q=0$ and $X(0)=2$, every hypothesis holds and $v(2)<M^v=1$, but $X(t)=2$ for all $t$, so $F_2^v(t,x)=\mathbf 1_{\{x\ge -t\}}$, which jumps across the line $x=-t$, for instance at $(t,x)=(1,-1)$, inside the region $x<t$.
+
 ## Expansion
 
-Over a short interval $[t,t+\varepsilon]$ the chain either stays in state $k$, in which case the path integral moves deterministically by $\varepsilon\,\mathbf v(k)$, or jumps with probability $q_{ik}(t)\varepsilon+o(\varepsilon)$. Bounding $\mathbf L^{\mathbf v}(t+\varepsilon)$ between $\mathbf L^{\mathbf v}(t)+\varepsilon\mathbf m^{\mathbf v}$ and $\mathbf L^{\mathbf v}(t)+\varepsilon\mathbf M^{\mathbf v}$ (componentwise minima and maxima of $\mathbf v$) and letting $\varepsilon\to0$ gives the forward equation in which transport at speed $v_j(k)$ in direction $x_j$ is added to the Kolmogorov forward equation $\partial_t\mathbf p=\mathbf pQ(t)$. Each component is transported along its own characteristic, which makes the system linear hyperbolic and suited to the method of characteristics; when $\mathbf v$ is monotone along the paths and $Q$ is lower triangular, the solution is a strong solution in the region $\mathbf x<\mathbf M^{\mathbf v}t$ with explicit boundary values.
+Over a short interval $[t,t+\varepsilon]$ the chain either stays in state $k$, in which case the path integral moves deterministically by $\varepsilon\,\mathbf v(k)$, or jumps with probability $q_{ik}(t)\varepsilon+o(\varepsilon)$. Bounding $\mathbf L^{\mathbf v}(t+\varepsilon)$ between $\mathbf L^{\mathbf v}(t)+\varepsilon\mathbf m^{\mathbf v}$ and $\mathbf L^{\mathbf v}(t)+\varepsilon\mathbf M^{\mathbf v}$ (componentwise minima and maxima of $\mathbf v$) and letting $\varepsilon\to0$ gives the forward equation in which transport at speed $v_j(k)$ in direction $x_j$ is added to the Kolmogorov forward equation $\partial_t\mathbf p=\mathbf pQ(t)$. Each component is transported along its own characteristic, which makes the system linear hyperbolic and suited to the method of characteristics.
 
 ## Sources
 
