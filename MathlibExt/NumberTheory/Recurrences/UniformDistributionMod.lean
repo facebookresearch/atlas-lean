@@ -10,12 +10,12 @@ module
 
 public import Mathlib.Algebra.Field.ZMod
 public import Mathlib.Data.Finset.Card
+public import MathlibExt.NumberTheory.Recurrences.RegularRecurrencePeriods
 import Mathlib.Algebra.CharP.Lemmas
 import Mathlib.Data.Nat.Periodic
 import Mathlib.LinearAlgebra.Matrix.CharP
 import Mathlib.LinearAlgebra.Matrix.Charpoly.Coeff
 import Mathlib.LinearAlgebra.Matrix.NonsingularInverse
-import MathlibExt.NumberTheory.Recurrences.IrregularRecurrenceDivisibility
 import Mathlib.Tactic.FinCases
 import Mathlib.Tactic.LinearCombination
 
@@ -46,15 +46,6 @@ open Matrix
 namespace MetaMathlibExt
 
 @[expose] public section
-
-/-- The period length `λ_w(m)`: the least positive `ℓ` with `w (n + ℓ) ≡ w n (mod m)` for all
-`n` (`0` if there is none).
-
-Source: Somer and Křížek, *Generalization of a Theorem of Vélez on
-Uniform Distribution in Second-Order Linear Recurrences*, INTEGERS
-25 (2025), Article A1, Section 1. -/
-public noncomputable def recurrencePeriodMod (w : ℕ → ℤ) (m : ℕ) : ℕ :=
-  sInf {ℓ | 0 < ℓ ∧ ∀ n : ℕ, w (n + ℓ) ≡ w n [ZMOD m]}
 
 /-- The number of `n < L` with `w n ≡ x (mod m)`.
 

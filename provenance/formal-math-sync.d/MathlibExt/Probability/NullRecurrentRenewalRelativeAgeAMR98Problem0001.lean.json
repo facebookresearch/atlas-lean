@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/Probability/NullRecurrentRenewalRelativeAgeAMR98Problem0001.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "bfbd8927c54aed896085a51c8639e42cc5f77b4b985771ca674dad2f05146257", "rationale": "Moved `renewalEpoch`, `relativeAgeLE` and `nullRecurrentRelativeAgeUniform` from WantedExt/Probability/NullRecurrentRenewalRelativeAgeAMR98Problem0001Wanted.lean when `nullRecurrentRelativeAgeUniform_refuted` was proved, preserving their names, definitions, statements and the ATLAS-side docstring edits recorded for that file."}
+  ]
+}
