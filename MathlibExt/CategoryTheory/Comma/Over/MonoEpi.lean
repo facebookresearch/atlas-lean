@@ -15,9 +15,11 @@ public import Mathlib.CategoryTheory.Functor.ReflectsIso.Balanced
 
 For a morphism `f : X ⟶ Y` in an arbitrary category, the postcomposition functor
 `Over.map f : Over X ⥤ Over Y` is faithful, and it is full when `f` is a monomorphism
-(`Over.map_full_of_mono`). If the category has pushouts and is balanced, then every slice
-`Over X` is balanced (`Over.balanced`), so a faithful functor out of a slice reflects
-isomorphisms by Mathlib's `reflectsIsomorphisms_of_reflectsMonomorphisms_of_reflectsEpimorphisms`.
+(`Over.map_full_of_mono`). The forgetful functor `Over.forget X` preserves monomorphisms
+(`Over.forget_preservesMonomorphisms`). If the category has pushouts and is balanced, then every
+slice `Over X` is balanced (`Over.balanced`, from Mathlib's `Functor.balanced_of_preserves`), so a
+faithful functor out of a slice reflects isomorphisms by Mathlib's
+`reflectsIsomorphisms_of_reflectsMonomorphisms_of_reflectsEpimorphisms`.
 -/
 
 @[expose] public section
@@ -42,17 +44,12 @@ instance map_full_of_mono {X Y : C} (f : X ⟶ Y) [Mono f] : (Over.map f).Full w
       rw [← cancel_mono f, Category.assoc]
       exact Over.w k), by ext; rfl⟩
 
-/-- In a balanced category `C` with pushouts, every slice `Over X` is balanced: a morphism of
-`Over X` that is both a monomorphism and an epimorphism has underlying morphism both a
-monomorphism and an epimorphism of `C`, hence an isomorphism. -/
-instance balanced [Limits.HasPushouts C] [Balanced C] (X : C) : Balanced (Over X) where
-  isIso_of_mono_of_epi f _ _ := by
-    have : Mono f.left := Over.mono_left_of_mono f
-    have : Epi f.left := Over.epi_left_of_epi f
-    have : IsIso f.left := isIso_of_mono_of_epi f.left
-    have : IsIso ((Over.forget X).map f) := by
-      change IsIso f.left
-      infer_instance
-    exact isIso_of_reflects_iso f (Over.forget X)
+/-- The forgetful functor `Over.forget X : Over X ⥤ C` preserves monomorphisms. -/
+instance forget_preservesMonomorphisms (X : C) : (Over.forget X).PreservesMonomorphisms :=
+  ⟨fun f _ => Over.mono_left_of_mono f⟩
+
+/-- In a balanced category `C` with pushouts, every slice `Over X` is balanced. -/
+instance balanced [Limits.HasPushouts C] [Balanced C] (X : C) : Balanced (Over X) :=
+  (Over.forget X).balanced_of_preserves
 
 end CategoryTheory.Over
