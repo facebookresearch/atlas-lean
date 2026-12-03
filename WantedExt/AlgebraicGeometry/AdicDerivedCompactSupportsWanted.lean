@@ -42,6 +42,9 @@ open MathlibExt.AlgebraicGeometry.AdicDerivedCompactSupports
 
 attribute [local instance] HasDerivedCategory.standard
 
+@[deprecated (since := "2026-12-03")]
+alias sectionsPushforwardNormalization :=
+  MathlibExt.AlgebraicGeometry.AdicModuleSectionsPushforward.sectionsPushforwardNormalization
 
 /-- The derived adjunction for extension by zero along an open immersion. -/
 public def_wanted openDerivedAdjunction (E : Type) [CommRing E] [TopologicalSpace E]
