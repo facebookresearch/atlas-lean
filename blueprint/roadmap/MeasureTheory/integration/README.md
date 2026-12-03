@@ -27,7 +27,6 @@ The Lebesgue integral and its convergence theorems, modes of convergence of meas
 - [Egorov's theorem on the real line under integrable domination](egorov-s-theorem/README.md)
 - [Lusin's theorem](lusin-s-theorem/README.md)
 - [Monotonicity of Lorentzian integrals in the width](lorentzian-width-monotonicity/README.md)
-- [Dominated convergence theorem along a countably generated filter](dominated-convergence-theorem-along-a-countably-generated-filter.md)
 - [Absolute continuity of finite products of probability measures](pi-absolutely-continuous-fintype.md)
 
 ## Sources
