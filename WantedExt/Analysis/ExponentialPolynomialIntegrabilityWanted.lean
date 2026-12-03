@@ -11,3 +11,13 @@ module
 public import MathlibExt.Analysis.Control.ExponentialPolynomialIntegrability
 
 /-! # Compatibility import for the proved exponential-polynomial criteria -/
+
+namespace WantedExt.Analysis.ExponentialPolynomialIntegrabilityWanted
+
+open MathlibExt.Analysis.Control
+
+@[deprecated (since := "2026-12-03")]
+public alias exponential_polynomial_integrability_criteria :=
+  ExponentialPolynomialIntegrability.exponential_polynomial_integrability_criteria
+
+end WantedExt.Analysis.ExponentialPolynomialIntegrabilityWanted
