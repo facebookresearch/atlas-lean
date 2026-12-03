@@ -265,6 +265,13 @@ Carlitz q-Bernoulli Numbers and Polynomials*, INTEGERS 26 (2026), Article A85, S
 public noncomputable def qBracket (q x : ℝ) : ℝ :=
   (q ^ x - 1) / (q - 1)
 
+/-- **The $q$-bracket at a natural number.** For every real base $q$ and natural number $n$,
+$[n]_q = (q^n - 1)/(q - 1)$ uses ordinary natural powers of $q$. When $q = 1$ the quotient is $0$.
+-/
+public theorem qBracket_natCast (q : ℝ) (n : ℕ) :
+    qBracket q (n : ℝ) = (q ^ n - 1) / (q - 1) := by
+  rw [qBracket, Real.rpow_natCast]
+
 /-- **The $q$-analogue of $0$ is $0$.** For every real number $q$, $[0]_q = 0$, where
 $[x]_q = (q^x - 1)/(q - 1)$ is the $q$-analogue of a real number $x$, taken to be $0$ when
 $q = 1$.
@@ -514,6 +521,22 @@ public theorem extendedCarlitzBetaPoly_succ (q : ℝ) (r n : ℕ) (x : ℝ) :
     extendedCarlitzBetaPoly q (r + 1) n x = q ^ (-x) *
       (extendedCarlitzBetaPoly q r n x + (q - 1) * extendedCarlitzBetaPoly q r (n + 1) x) := by
   simp [extendedCarlitzBetaPoly]
+
+/-- **Order one recovers the ordinary Carlitz polynomials.** For real $q > 0$ with $q \ne 1$,
+all natural $n$, and all real $x$, the extended Carlitz polynomial $\beta_n^{(1)}(x)$ equals
+Carlitz's $q$-Bernoulli polynomial $\beta_n(x)$.
+
+Source: Bakir Farhi, *q-Analogues of Sums of Consecutive Powers of Natural Numbers and Extended
+Carlitz q-Bernoulli Numbers and Polynomials*, INTEGERS 26 (2026), Article A85, Section 2.2.1,
+p. 17 (after Definition 2.8). -/
+public theorem extendedCarlitzBetaPoly_one {q : ℝ} (hq0 : 0 < q) (hq1 : q ≠ 1)
+    (n : ℕ) (x : ℝ) : extendedCarlitzBetaPoly q 1 n x = carlitzBetaPoly q n x := by
+  have hη : IsCarlitzTypeWith q (carlitzEtaPoly q) fun k =>
+      if k = 0 then 1 else (k : ℝ) / qBracket q k := fun _ _ => rfl
+  have h := (isCarlitzTypeWith_closure q hq0 hq1 _ _ hη).2.2.1 n x
+  rw [extendedCarlitzBetaPoly_succ, extendedCarlitzBetaPoly_zero, extendedCarlitzBetaPoly_zero,
+    carlitzBetaPoly]
+  simpa only [Nat.succ_ne_zero, ite_false, Nat.cast_succ] using h
 
 /-- **Weighted $q$-power sums via the extended Carlitz $q$-Bernoulli polynomials.** Let $q > 0$
 with $q \ne 1$, let $[x] = (q^x - 1)/(q - 1)$, and let $\beta_n^{(r)}(x)$ be the extended Carlitz

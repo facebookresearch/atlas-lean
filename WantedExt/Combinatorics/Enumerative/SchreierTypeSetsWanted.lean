@@ -75,17 +75,6 @@ def partitionNoSmallNoEvenCount (n l : ℕ) : ℕ :=
   (Nat.Partition.restricted n
     (fun x => ¬ (2 ≤ x ∧ x ≤ l) ∧ (Even x → x ≤ 2 * l))).card
 
-/-- **Sparse strong Schreier sets as a sum of partition counts.** For every integer $n \ge 1$
-and every natural number $\ell$, the number of sparse $\ell$-strong Schreier sets
-$A \subseteq \{1, \dots, n\}$ with $n \in A$ equals $\sum_{i=0}^{n-1} |E_{i,\ell+1}|$, where
-$|E_{i,\ell+1}|$ is the number of partitions of $i$ into parts that are all at least $\ell + 1$.
-
-Source: Kevin Beanland and Hùng Việt Chu, "On Schreier-Type
-Sets, Partitions, and Compositions", Theorem 6. -/
-theorem_wanted sparseStrongCount_eq_sum (n l : ℕ) (hn : 1 ≤ n) :
-    sparseStrongCount n l =
-      ∑ i ∈ Finset.range n, partitionMinPartCount i (l + 1)
-
 /-- **Strongly sparse strong Schreier sets and partitions with restricted parts.** For all natural
 numbers $n \ge 1$ and $\ell \ge 1$, the number $|A^s_{n,\ell}|$ of strongly sparse $\ell$-strong
 Schreier sets $A \subseteq \{1, \dots, n\}$ with $n \in A$ equals $|H_{n-1,\ell}|$, the number of
