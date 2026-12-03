@@ -322,15 +322,16 @@ the order FOLDER listed them, adds a row to the move ledger for every page and
 folder that moves, makes a folder nested in a field a subfield in
 `scripts/taxonomy.json` and moves the placements of the topics it takes there
 (it refuses a nest that would leave a page of a moved placement behind), then
-runs `card_moves.py check` and `autoform check`. The ledger rows go to the
-branch's fragment if it already has one beside `--base` (`origin/main` by
-default), so a PR that regroups twice keeps one fragment; a branch with several
-new fragments is refused. `--dry-run` prints the moves and the ledger rows and
-writes nothing. An apply stopped part way, by an error, Ctrl-C, SIGTERM or
-SIGHUP, puts back what it wrote, except files someone else changed meanwhile,
-which it leaves and names; `kill -9` or a crash is not rolled back. A final
-check that fails leaves the regroup in place for inspection. What to group and
-the new folder's title stay the editor's choice.
+runs `card_moves.py check` and `autoform check`. `--base` (`origin/main` by
+default) must be in the branch: merge it first. The ledger rows go to the
+branch's fragment if it already has one beside `--base`, so a PR that regroups
+twice keeps one fragment; a branch with several new fragments is refused.
+`--dry-run` prints the moves and the ledger rows and writes nothing. An apply
+stopped part way, by an error, Ctrl-C, SIGTERM or SIGHUP (unless ignored, as
+under `nohup`), puts back what it wrote, except files someone else changed
+meanwhile, which it leaves and names; `kill -9` or a crash is not rolled back.
+A final check that fails leaves the regroup in place for inspection. What to
+group and the new folder's title stay the editor's choice.
 
 #### Expanding a node
 
