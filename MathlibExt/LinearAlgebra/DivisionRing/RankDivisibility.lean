@@ -19,6 +19,10 @@ public import Mathlib.LinearAlgebra.Matrix.Rank
 Let F,L be fields,D a division F-algebra,dim_F L=d>0 and dim_F D=d². If an L-linear map from a
 finite-dimensional L-space also preserves compatible D-actions on source and target, its
 L-rank is divisible by d. The D and L actions agree over F, not necessarily over each other.
+
+Reference: Gábor Ivanyos, Youming Qiao and K. V. Subrahmanyam,
+*Constructive noncommutative rank computation in deterministic polynomial time over fields of
+arbitrary characteristics*.
 -/
 
 @[expose] public section
