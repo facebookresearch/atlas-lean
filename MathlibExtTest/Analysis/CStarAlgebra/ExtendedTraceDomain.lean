@@ -27,3 +27,12 @@ example {A : Type*} [NonUnitalCStarAlgebra A] (φ ψ : ExtendedTrace A) (x : A)
   intro hx
   have hfin : ψ.1.value (leftSquare x) < ⊤ := hx.2
   simp [hinf] at hfin
+
+-- A norm limit of elements in the sum's finite domain belongs to each summand's closed
+-- domain, even without any assumption that the limit itself has finite square trace.
+example {A : Type*} [NonUnitalCStarAlgebra A] (φ ψ : ExtendedTrace A) (u : ℕ → A) (x : A)
+    (hu : ∀ n, u n ∈ (ExtendedTrace.add φ ψ).1.finiteSquareDomain)
+    (hx : Filter.Tendsto u Filter.atTop (nhds x)) :
+    x ∈ closure φ.1.finiteSquareDomain ∧ x ∈ closure ψ.1.finiteSquareDomain := by
+  apply ExtendedTrace.closedSquareDomain_add_subset φ ψ
+  exact isClosed_closure.mem_of_tendsto hx (.of_forall fun n ↦ subset_closure (hu n))
