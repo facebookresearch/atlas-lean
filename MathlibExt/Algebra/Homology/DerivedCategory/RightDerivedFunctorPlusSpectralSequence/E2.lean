@@ -89,6 +89,8 @@ theorem rightDerivedFunctorPlusSpectralSequenceE2IntervalIso_naturality
           ((DerivedCategory.Plus.TStructure.t.truncGELT q (q + 1)).map f)) := by
   simpa only [rightDerivedFunctorPlusSpectralSequencePageMap,
     rightDerivedFunctorPlusSpectralSequence, rightDerivedFunctorPlusSpectralObject,
+    CategoryTheory.Abelian.SpectralObject.spectralSequence,
+    CategoryTheory.Abelian.SpectralObject.SpectralSequence.page,
     rightDerivedFunctorPlusSpectralSequenceE2IntervalIso,
     Hom.spectralSequencePageMap, Hom.pageMap,
     rightDerivedFunctorPlusSpectralObject_H_obj,
