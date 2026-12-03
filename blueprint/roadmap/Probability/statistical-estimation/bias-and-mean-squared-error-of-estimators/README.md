@@ -43,3 +43,7 @@
 - [A biased variance estimator with smaller mean squared error](biased-variance-estimator-with-smaller-mean-squared-error.md)
 - [Chebyshev confidence interval for the sample mean](chebyshev-sample-mean-interval-failure-b.md)
 - [Unbiasedness of the sample covariance](unbiasedness-of-the-sample-covariance/README.md)
+- [L2 Medoid Set](l2-medoid-set.md)
+- [Mean Squared Distance](mean-squared-distance.md)
+- [L2 Medoid Set nonempty](l2-medoid-set-nonempty.md)
+- [Mean Squared Distance le of mem l2 Medoid Set](mean-squared-distance-le-of-mem-l2-medoi.md)

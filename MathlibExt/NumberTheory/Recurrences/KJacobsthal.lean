@@ -35,6 +35,12 @@ def kJacobsthalParams (k : ℕ) : LucasSequenceParams where
   q := -2
   q_ne_zero := by decide
 
+/-- **Coefficients of the k-Jacobsthal recurrence.** For natural $k$, the Lucas parameters of
+both k-Jacobsthal sequences are $P=k$ and $Q=-2$. -/
+theorem kJacobsthalParams_p_q (k : ℕ) :
+    (kJacobsthalParams k).p = k ∧ (kJacobsthalParams k).q = -2 :=
+  ⟨rfl, rfl⟩
+
 /-- **The second k-Jacobsthal number.** For every natural number $k$, the $k$-Jacobsthal number
 $J_{k,2} = U_2(k, -2)$ equals $k$.
 
@@ -68,12 +74,6 @@ def companionKJacobsthal (k : ℕ) (a b : ℤ) : ℕ → ℤ
   | 0 => a
   | 1 => b
   | n + 2 => k * companionKJacobsthal k a b (n + 1) + 2 * companionKJacobsthal k a b n
-
-/- The zeroth companion k-Jacobsthal number is its first seed. -/
-theorem companionKJacobsthal_zero (k : ℕ) (a b : ℤ) : companionKJacobsthal k a b 0 = a := rfl
-
-/- The first companion k-Jacobsthal number is its second seed. -/
-theorem companionKJacobsthal_one (k : ℕ) (a b : ℤ) : companionKJacobsthal k a b 1 = b := rfl
 
 /-- **Recurrence of the companion $k$-Jacobsthal numbers.** For every natural number $k$, all
 integers $a, b$ and every natural number $n$, the companion $k$-Jacobsthal numbers satisfy
