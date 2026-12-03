@@ -38,8 +38,8 @@ running-time bounds for the §11.3.2 sketches (`Tlookup1`, `Tupdate1`,
 `lookup1` returns `Option α` (`none` outside the range) whereas the
 book / Isabelle version is total (arbitrary outside the range);
 (11.1) / (11.2) are therefore stated with `some` on the Lean side.
-`update1` takes a value (not a function) and its `Leaf` case creates a
-`Node`, which is what `add_hi` / `adds` need. `log2_mono` /
+`update1`'s `Leaf` case creates a `Node`, which is what `add_hi` /
+`adds` need. `log2_mono` /
 `log2_succ_le` are general `Nat.log2` lemmas, kept in this module
 rather than moved to `MathlibExt`.
 
@@ -117,7 +117,8 @@ theorem div2_in_bounds_even {l r : Tree α} {x : α} {n : ℕ}
   have h1 : size (Tree.Node l x r) = size l + size r + 1 := rfl
   omega
 
-/-- `div2_in_bounds_odd`: for a Braun node and an odd `n ∈ {2, …, |Node|}`, the recursive index `n / 2` lies in range for the right child. -/
+/-- `div2_in_bounds_odd`: for a Braun node and an odd `n ∈ {2, …, |Node|}`,
+the recursive index `n / 2` lies in range for the right child. -/
 theorem div2_in_bounds_odd {l r : Tree α} {x : α} {n : ℕ}
     (h : braun (Tree.Node l x r))
     (hn : 1 ≤ n) (hn2 : n ≤ size (Tree.Node l x r)) (hn1 : n ≠ 1) (hpar : n % 2 ≠ 0) :
@@ -126,7 +127,7 @@ theorem div2_in_bounds_odd {l r : Tree α} {x : α} {n : ℕ}
   have h1 : size (Tree.Node l x r) = size l + size r + 1 := rfl
   omega
 
-/-- (23) `size_update1`: updating an in-range index preserves the size. -/
+/-- `size_update1`: for a Braun tree, updating an in-range index preserves the size. -/
 theorem size_update1 {t : Tree α} (h : braun t) {n : ℕ} (hn : 1 ≤ n) (hn2 : n ≤ size t)
     (x : α) : size (update1 x n t) = size t := by
   induction t generalizing n with
@@ -147,7 +148,7 @@ theorem size_update1 {t : Tree α} (h : braun t) {n : ℕ} (hn : 1 ≤ n) (hn2 :
             = Tree.Node l a (update1 x (n / 2) r) := by simp [update1, hn1, hpar]
         rw [e]; simp only [size_node]; omega
 
-/-- (24) `braun_update1`: updating an in-range index preserves Braun-ness. -/
+/-- `braun_update1`: for a Braun tree, updating an in-range index preserves Braun-ness. -/
 theorem braun_update1 {t : Tree α} (h : braun t) {n : ℕ} (hn : 1 ≤ n) (hn2 : n ≤ size t)
     (x : α) : braun (update1 x n t) := by
   induction t generalizing n with
@@ -232,8 +233,8 @@ theorem lookup1_some_range {t : Tree α} (h : braun t) {i : ℕ} {y : α}
         obtain ⟨h1, h2⟩ := ihr hbr e
         have h3 : size (Tree.Node l a r) = size l + size r + 1 := rfl; omega
 
-/-- Looking up an out-of-range index gives `none` (contrapositive of
-`lookup1_some_range`). -/
+/-- Looking up an out-of-range index (`size t < i`) in a Braun tree
+gives `none` (contrapositive of `lookup1_some_range`). -/
 theorem lookup1_eq_none {t : Tree α} (h : braun t) {i : ℕ} (hi : size t < i) :
     lookup1 i t = none := by
   cases hlookup : lookup1 i t with
@@ -256,7 +257,7 @@ theorem list_eq_map_lookup1 {t : Tree α} (h : braun t) :
   · have hli : i < (list t).length := by rw [list_length]; exact hi
     rw [List.getElem?_map, List.getElem?_range hi,
       List.getElem?_map, List.getElem?_eq_getElem hli]
-    show some (lookup1 (i + 1) t) = some (some (list t)[i])
+    change some (lookup1 (i + 1) t) = some (some (list t)[i])
     rw [lookup1_list h (i + 1) (by omega), Nat.add_sub_cancel,
       List.getElem?_eq_getElem hli]
   · rw [List.getElem?_map,
@@ -264,7 +265,8 @@ theorem list_eq_map_lookup1 {t : Tree α} (h : braun t) :
       List.getElem?_map, List.getElem?_eq_none_iff.mpr (by rw [list_length]; omega)]
     rfl
 
-/-- (25) `lookup1_update1`: looking up after an update. -/
+/-- `lookup1_update1`: for a Braun tree, looking up index `m` after an
+in-range update at `n` gives `some x` if `n = m`, else the old lookup. -/
 theorem lookup1_update1 {t : Tree α} (h : braun t) {n : ℕ} (hn : 1 ≤ n) (hn2 : n ≤ size t)
     (x : α) (m : ℕ) :
     lookup1 m (update1 x n t) = if n = m then some x else lookup1 m t := by
@@ -336,7 +338,8 @@ theorem lookup1_update1 {t : Tree α} (h : braun t) {n : ℕ} (hn : 1 ≤ n) (hn
             · have hne : n / 2 ≠ m / 2 := by omega
               rw [ite_eq_right hnm, ite_eq_right hne]
 
-/-- (26) `list_update1`: the list of an updated tree. -/
+/-- `list_update1`: for a Braun tree, the list of the tree updated at
+an in-range index `n` is the list with position `n - 1` set to `x`. -/
 theorem list_update1 {t : Tree α} (h : braun t) {n : ℕ} (hn : 1 ≤ n) (hn2 : n ≤ size t)
     (x : α) : list (update1 x n t) = (list t).set (n - 1) x := by
   apply List.ext_getElem?
@@ -355,8 +358,9 @@ theorem list_update1 {t : Tree α} (h : braun t) {n : ℕ} (hn : 1 ≤ n) (hn2 :
     rw [ite_eq_right hnm, ite_eq_right hni]
     simp only [Nat.add_sub_cancel]
 
-/-- (11.3)–(11.5) `size_add_hi`, `braun_add_hi`, `list_add_hi`: updating
-at index `|t| + 1` appends. Proved together by induction on `t`. -/
+/-- (11.3)–(11.5) `size_add_hi`, `braun_add_hi`, `list_add_hi`: for a
+Braun tree `t`, updating at index `|t| + 1` appends. Proved together by
+induction on `t`. -/
 theorem add_hi_spec {t : Tree α} (h : braun t) (x : α) :
     size (update1 x (size t + 1) t) = size t + 1 ∧
     braun (update1 x (size t + 1) t) ∧
@@ -385,7 +389,7 @@ theorem add_hi_spec {t : Tree α} (h : braun t) (x : α) :
       refine ⟨?_, ?_, ?_⟩
       · simp only [size_node]; omega
       · exact braun_node.mpr ⟨Or.inr (by omega), hb1, hbr⟩
-      · show a :: splice (list (update1 x (size l + 1) l)) (list r)
+      · change a :: splice (list (update1 x (size l + 1) l)) (list r)
             = list (Tree.Node l a r) ++ [x]
         rw [hl1, splice_append_left (by rw [list_length, list_length]; omega) x]
         rfl
@@ -406,67 +410,25 @@ theorem add_hi_spec {t : Tree α} (h : braun t) (x : α) :
       refine ⟨?_, ?_, ?_⟩
       · simp only [size_node]; omega
       · exact braun_node.mpr ⟨Or.inl (by omega), hbl, hb2⟩
-      · show a :: splice (list l) (list (update1 x (size r + 1) r))
+      · change a :: splice (list l) (list (update1 x (size r + 1) r))
             = list (Tree.Node l a r) ++ [x]
         rw [hl2, splice_append_right (by rw [list_length, list_length]; omega) x]
         rfl
 
-/-- `size (update1 x (|t| + 1) t) = size t + 1`. -/
+/-- For a Braun tree `t`, `size (update1 x (|t| + 1) t) = size t + 1`. -/
 theorem size_add_hi {t : Tree α} (h : braun t) (x : α) :
     size (update1 x (size t + 1) t) = size t + 1 :=
   (add_hi_spec h x).1
 
-/-- `braun (update1 x (|t| + 1) t)`. -/
+/-- For a Braun tree `t`, `braun (update1 x (|t| + 1) t)`. -/
 theorem braun_add_hi {t : Tree α} (h : braun t) (x : α) :
     braun (update1 x (size t + 1) t) :=
   (add_hi_spec h x).2.1
 
-/-- `list (update1 x (|t| + 1) t) = list t ++ [x]`. -/
+/-- For a Braun tree `t`, `list (update1 x (|t| + 1) t) = list t ++ [x]`. -/
 theorem list_add_hi {t : Tree α} (h : braun t) (x : α) :
     list (update1 x (size t + 1) t) = list t ++ [x] :=
   (add_hi_spec h x).2.2
-
-/-- Append a whole list, by repeated `update1`-appending (starting from the
-leaf). `ofListAux_eq_adds` below shows this is `adds` starting from the
-tree's own size. -/
-def ofListAux : Tree α → List α → Tree α
-  | t, [] => t
-  | t, x :: xs => ofListAux (update1 x (size t + 1) t) xs
-
-/-- `ofListAux` appends, preserving Braunness and size. -/
-theorem ofListAux_spec {t : Tree α} (h : braun t) (xs : List α) :
-    list (ofListAux t xs) = list t ++ xs ∧ braun (ofListAux t xs)
-      ∧ size (ofListAux t xs) = size t + xs.length := by
-  induction xs generalizing t with
-  | nil => refine ⟨?_, h, ?_⟩ <;> simp [ofListAux]
-  | cons x xs ih =>
-    obtain ⟨hl, hb, hs⟩ := ih (t := update1 x (size t + 1) t) (braun_add_hi h x)
-    refine ⟨?_, hb, ?_⟩
-    · show list (ofListAux (update1 x (size t + 1) t) xs) = list t ++ (x :: xs)
-      rw [hl, list_add_hi h x]
-      simp [List.append_assoc]
-    · show size (ofListAux (update1 x (size t + 1) t) xs)
-        = size t + (x :: xs).length
-      rw [hs, size_add_hi h x]
-      simp [List.length_cons]; omega
-
-/-- `ofList xs`: the Braun tree with list `xs`, built by repeated appending. -/
-def ofList : List α → Tree α
-  | xs => ofListAux .Leaf xs
-
-/-- `list (ofList xs) = xs`. -/
-theorem ofList_list (xs : List α) : list (ofList xs) = xs := by
-  have h := (ofListAux_spec braun_leaf xs).1
-  simpa [ofList, list] using h
-
-/-- `braun (ofList xs)`. -/
-theorem ofList_braun (xs : List α) : braun (ofList xs) :=
-  (ofListAux_spec braun_leaf xs).2.1
-
-/-- `size (ofList xs) = xs.length`. -/
-theorem ofList_size (xs : List α) : size (ofList xs) = xs.length := by
-  have h := (ofListAux_spec braun_leaf xs).2.2
-  simpa [ofList, size] using h
 
 /-- `adds xs n t`: append `xs` to the tree `t`, where `n` is the current
 size of `t` (book §11.3; `adds` in `Array_Braun.thy`). The caller must
@@ -477,8 +439,8 @@ def adds : List α → ℕ → Tree α → Tree α
   | [], _, t => t
   | x :: xs, n, t => adds xs (n + 1) (update1 x (n + 1) t)
 
-/-- (30) `size_braun_adds` + (31) `list_adds`: appending with the correct
-starting index `n = |t|`. The induction maintains `n = |t|` at each step
+/-- `adds` appends, preserving Braunness and size, when started at the
+correct index `n = |t|`. The induction maintains `n = |t|` at each step
 (via `size_add_hi`): the tree grows by one, and so does the index. -/
 theorem adds_spec_gen (xs : List α) (t : Tree α) (h : braun t) (n : ℕ)
     (hn : n = size t) :
@@ -494,51 +456,78 @@ theorem adds_spec_gen (xs : List α) (t : Tree α) (h : braun t) (n : ℕ)
     have hn' : n + 1 = size (update1 x (n + 1) t) := by omega
     obtain ⟨hl, hb, hs⟩ := ih (t := update1 x (n + 1) t) hb1 (n := n + 1) hn'
     refine ⟨?_, hb, ?_⟩
-    · show list (adds xs (n + 1) (update1 x (n + 1) t)) = list t ++ (x :: xs)
+    · change list (adds xs (n + 1) (update1 x (n + 1) t)) = list t ++ (x :: xs)
       rw [hl]
       have hlist : list (update1 x (n + 1) t) = list t ++ [x] := by
         rw [hn]; exact list_add_hi h x
       rw [hlist]
       simp [List.append_assoc]
-    · show size (adds xs (n + 1) (update1 x (n + 1) t)) = size t + (x :: xs).length
+    · change size (adds xs (n + 1) (update1 x (n + 1) t)) = size t + (x :: xs).length
       rw [hs, hs1]
       simp [List.length_cons]; omega
 
-/-- (31) `list_adds`. -/
+/-- `list_adds`. -/
 theorem list_adds (xs : List α) {t : Tree α} (h : braun t) :
     list (adds xs (size t) t) = list t ++ xs :=
   (adds_spec_gen xs t h (size t) rfl).1
 
-/-- (30) `braun_adds` (Braun part). -/
+/-- `braun_adds` (Braun part). -/
 theorem braun_adds (xs : List α) {t : Tree α} (h : braun t) :
     braun (adds xs (size t) t) :=
   (adds_spec_gen xs t h (size t) rfl).2.1
 
-/-- (30) `size_braun_adds` (size part). -/
+/-- `size_adds` (size part). -/
 theorem size_adds (xs : List α) {t : Tree α} (h : braun t) :
     size (adds xs (size t) t) = size t + xs.length :=
   (adds_spec_gen xs t h (size t) rfl).2.2
 
-/-- `ofListAux` is `adds` starting from the tree's own size: for Braun `t`,
-`ofListAux t xs = adds xs (size t) t` (the two repeated-appending loops
-coincide, since `size_add_hi` keeps the index in step). -/
-theorem ofListAux_eq_adds {t : Tree α} (h : braun t) (xs : List α) :
-    ofListAux t xs = adds xs (size t) t := by
-  induction xs generalizing t with
-  | nil => rfl
-  | cons x xs ih =>
-    show ofListAux (update1 x (size t + 1) t) xs
-        = adds xs (size t + 1) (update1 x (size t + 1) t)
-    rw [ih (braun_add_hi h x), size_add_hi h x]
+/-- Append a whole list to `t` by repeated `update1`-appending. This is
+`adds` starting from the tree's own size: the starting size is computed
+once and `adds` carries the growing index forward, so appending costs
+one `update1` per element rather than a fresh `size` traversal per
+element. -/
+def ofListAux : Tree α → List α → Tree α
+  | t, xs => adds xs (size t) t
+
+/-- For a Braun tree `t`, `ofListAux` appends, preserving Braunness and size. -/
+theorem ofListAux_spec {t : Tree α} (h : braun t) (xs : List α) :
+    list (ofListAux t xs) = list t ++ xs ∧ braun (ofListAux t xs)
+      ∧ size (ofListAux t xs) = size t + xs.length :=
+  adds_spec_gen xs t h (size t) rfl
+
+/-- `ofList xs`: the Braun tree with list `xs`, built by the book's `adds`
+starting from the leaf (the book's `array xs`, Fig. 11.3). -/
+def ofList : List α → Tree α
+  | xs => adds xs 0 (.Leaf : Tree α)
+
+/-- `list (ofList xs) = xs`. -/
+theorem ofList_list (xs : List α) : list (ofList xs) = xs := by
+  have h := (adds_spec_gen xs (.Leaf : Tree α) braun_leaf 0 rfl).1
+  simpa [ofList, list] using h
+
+/-- `braun (ofList xs)`. -/
+theorem ofList_braun (xs : List α) : braun (ofList xs) :=
+  (adds_spec_gen xs (.Leaf : Tree α) braun_leaf 0 rfl).2.1
+
+/-- `size (ofList xs) = xs.length`. -/
+theorem ofList_size (xs : List α) : size (ofList xs) = xs.length := by
+  have h := (adds_spec_gen xs (.Leaf : Tree α) braun_leaf 0 rfl).2.2
+  simpa [ofList, size] using h
+
+/-- `ofListAux` is `adds` starting from the tree's own size. -/
+theorem ofListAux_eq_adds {t : Tree α} (xs : List α) :
+    ofListAux t xs = adds xs (size t) t :=
+  rfl
 
 /-- `ofList xs = adds xs 0 ⟨⟩`: the book's `array xs`
 (`adds xs 0 ⟨⟩, |xs|`). -/
 theorem ofList_eq_adds (xs : List α) : ofList xs = adds xs 0 (.Leaf : Tree α) :=
-  ofListAux_eq_adds braun_leaf xs
+  rfl
 
-/-- The `Array` ADT (book Fig. 11.1): a Braun tree together with its size
-(here kept as the tree itself; `n` is redundant but matches the book's
-`(tree, size)` pair representation). -/
+/-- The `Array` ADT (book Fig. 11.1): a tree together with its cached
+size `n`. The specifications below are stated for arrays satisfying
+`Array.invar` (the tree is Braun and `n` is its size); a bare `Array`
+value need not satisfy it. -/
 structure Array (α : Type u) where
   tree : Tree α
   n : ℕ
@@ -570,12 +559,12 @@ def Array.invar (a : Array α) : Prop := braun a.tree ∧ a.n = size a.tree
 invariant. -/
 theorem Array.ofList_invar (xs : List α) : (Array.ofList xs).invar := by
   -- Bare `ofList` here would resolve to `Array.ofList`; qualify it.
-  show braun (BraunTree.ofList xs) ∧ xs.length = size (BraunTree.ofList xs)
+  change braun (BraunTree.ofList xs) ∧ xs.length = size (BraunTree.ofList xs)
   exact ⟨ofList_braun xs, by rw [ofList_size]⟩
 
 /-- (array): the list of the array built from a list is the list. -/
 theorem Array.ofList_toList (xs : List α) : (Array.ofList xs).toList = xs := by
-  show list (BraunTree.ofList xs) = xs
+  change list (BraunTree.ofList xs) = xs
   exact ofList_list xs
 
 /-- The book's `array xs = (adds xs 0 ⟨⟩, |xs|)` (Fig. 11.3). -/
@@ -591,28 +580,29 @@ theorem Array.invar_len {a : Array α} (h : a.invar) : a.n = (a.toList).length :
 /-- (lookup) for an arbitrary invariant array. -/
 theorem array_lookup_spec_invar {a : Array α} (h : a.invar) (i : ℕ) :
     a.lookup i = (a.toList)[i]? := by
-  show lookup1 (i + 1) a.tree = (list a.tree)[i]?
+  change lookup1 (i + 1) a.tree = (list a.tree)[i]?
   rw [lookup1_list h.1 (i + 1) (by omega), Nat.add_sub_cancel]
 
-/-- (update), (update-inv) for an arbitrary invariant array: updating
-preserves the list-up-to-update and the invariant. -/
+/-- (update), (update-inv) for an arbitrary invariant array and an
+in-range index `i < a.n`: updating preserves the list-up-to-update
+and the invariant. -/
 theorem array_update_spec_invar {a : Array α} (h : a.invar) (i : ℕ) (x : α)
     (hi : i < a.n) :
     ((a.update i x).toList = (a.toList).set i x) ∧ (a.update i x).invar := by
   obtain ⟨hb, hsz⟩ := h
   have hn2 : i + 1 ≤ size a.tree := by omega
   refine ⟨?_, ?_⟩
-  · show list (update1 x (i + 1) a.tree) = (list a.tree).set i x
+  · change list (update1 x (i + 1) a.tree) = (list a.tree).set i x
     rw [list_update1 hb (by omega) hn2 x]
     simp only [Nat.add_sub_cancel]
-  · show braun (update1 x (i + 1) a.tree) ∧ a.n = size (update1 x (i + 1) a.tree)
+  · change braun (update1 x (i + 1) a.tree) ∧ a.n = size (update1 x (i + 1) a.tree)
     exact ⟨braun_update1 hb (by omega) hn2 x,
       by rw [size_update1 hb (by omega) hn2 x]; exact hsz⟩
 
 /-- (lookup) The lookup specification for the array implementation. -/
 theorem array_lookup_spec (xs : List α) (i : ℕ) :
     (Array.ofList xs).lookup i = xs[i]? := by
-  show lookup1 (i + 1) (ofList xs) = xs[i]?
+  change lookup1 (i + 1) (ofList xs) = xs[i]?
   rw [lookup1_list (ofList_braun xs) (i + 1) (by omega), ofList_list]
   simp only [Nat.add_sub_cancel]
 
@@ -620,7 +610,7 @@ theorem array_lookup_spec (xs : List α) (i : ℕ) :
 (for in-range indices). -/
 theorem array_update_spec (xs : List α) (i : ℕ) (x : α) (hi : i < xs.length) :
     ((Array.ofList xs).update i x).toList = xs.set i x := by
-  show list (update1 x (i + 1) (ofList xs)) = xs.set i x
+  change list (update1 x (i + 1) (ofList xs)) = xs.set i x
   have hn2 : i + 1 ≤ size (ofList xs) := by rw [ofList_size]; omega
   rw [list_update1 (ofList_braun xs) (by omega) hn2 x, ofList_list]
   simp only [Nat.add_sub_cancel]
@@ -685,55 +675,44 @@ theorem lookup_trie_spec {t : Tree α} {bs : List Bool} (h : braun t)
         rw [show lookup_trie (.Node l x r) (true :: bs) = lookup_trie r bs from rfl, e]
         exact ih hbr (by omega) hb
 
-/-- `update_trie bs x t`: update the element at trie path `bs` to `x`. -/
+/-- `update_trie bs x t`: update the element at trie path `bs` to `x`.
+A `Leaf` on the path is created as a node, so this is `update1` at
+`nat_of bs` unconditionally (Exercise 11.5). -/
 def update_trie : List Bool → α → Tree α → Tree α
+  | _, x, .Leaf => .Node .Leaf x .Leaf
   | [], x, .Node l _ r => .Node l x r
-  | [], _, .Leaf => .Leaf
   | false :: bs, x, .Node l y r => .Node (update_trie bs x l) y r
   | true :: bs, x, .Node l y r => .Node l y (update_trie bs x r)
-  | _ :: _, _, .Leaf => .Leaf
 
-/-- **Exercise 11.5.** Trie update is 1-based update at `nat_of bs`. -/
-theorem update_trie_spec {t : Tree α} {bs : List Bool} (x : α) (h : braun t)
-    (h1 : 1 ≤ nat_of bs) (h2 : nat_of bs ≤ size t) :
+/-- **Exercise 11.5.** Trie update is 1-based update at `nat_of bs`,
+unconditionally: a missing node on the path is created, as `update1`
+creates it. -/
+theorem update_trie_spec {t : Tree α} {bs : List Bool} (x : α) :
     update_trie bs x t = update1 x (nat_of bs) t := by
   induction bs generalizing t with
   | nil =>
-    cases t with
-    | Leaf => have hz : size (Tree.Leaf : Tree α) = 0 := rfl; omega
-    | Node l y r => rfl
+    cases t <;> simp [update_trie, update1, nat_of]
   | cons b bs ih =>
-    cases t with
-    | Leaf => have hz : size (Tree.Leaf : Tree α) = 0 := rfl; omega
-    | Node l y r =>
-      obtain ⟨hsz, hbl, hbr⟩ := braun_node.mp h
-      have hsize : size (Tree.Node l y r) = size l + size r + 1 := rfl
-      have hpos := nat_of_pos bs
-      cases b with
-      | false =>
-        have hnat : nat_of (false :: bs) = 2 * nat_of bs := by simp [nat_of]
-        have hne : nat_of (false :: bs) ≠ 1 := by omega
-        have hpar : nat_of (false :: bs) % 2 = 0 := by omega
-        have hdiv : nat_of (false :: bs) / 2 = nat_of bs := by omega
-        have hb : nat_of bs ≤ size l := by omega
-        have e : update1 x (nat_of (false :: bs)) (Tree.Node l y r)
-            = Tree.Node (update1 x (nat_of bs) l) y r := by
-          simp [update1, hne, hpar, hdiv]
-        rw [show update_trie (false :: bs) x (.Node l y r)
-            = .Node (update_trie bs x l) y r from rfl, e,
-          ih hbl (by omega) hb]
-      | true =>
-        have hnat : nat_of (true :: bs) = 2 * nat_of bs + 1 := by simp [nat_of]
-        have hne : nat_of (true :: bs) ≠ 1 := by omega
-        have hpar : nat_of (true :: bs) % 2 ≠ 0 := by omega
-        have hdiv : nat_of (true :: bs) / 2 = nat_of bs := by omega
-        have hb : nat_of bs ≤ size r := by omega
-        have e : update1 x (nat_of (true :: bs)) (Tree.Node l y r)
-            = Tree.Node l y (update1 x (nat_of bs) r) := by
-          simp [update1, hne, hpar, hdiv]
-        rw [show update_trie (true :: bs) x (.Node l y r)
-            = .Node l y (update_trie bs x r) from rfl, e,
-          ih hbr (by omega) hb]
+    have hpos := nat_of_pos bs
+    cases b with
+    | false =>
+      have hnat : nat_of (false :: bs) = 2 * nat_of bs := by simp [nat_of]
+      have h1 : nat_of (false :: bs) ≠ 1 := by omega
+      have h2 : nat_of (false :: bs) % 2 = 0 := by omega
+      have h3 : nat_of (false :: bs) / 2 = nat_of bs := by omega
+      cases t with
+      | Leaf => simp [update_trie, update1]
+      | Node l y r =>
+        simp [update_trie, update1, h1, h2, h3, ih]
+    | true =>
+      have hnat : nat_of (true :: bs) = 2 * nat_of bs + 1 := by simp [nat_of]
+      have h1 : nat_of (true :: bs) ≠ 1 := by omega
+      have h2 : nat_of (true :: bs) % 2 ≠ 0 := by omega
+      have h3 : nat_of (true :: bs) / 2 = nat_of bs := by omega
+      cases t with
+      | Leaf => simp [update_trie, update1]
+      | Node l y r =>
+        simp [update_trie, update1, h1, h2, h3, ih]
 
 /-- The set of Braun indices of a tree: `{i | lookup1 i t ≠ none}`. -/
 def braun_indices (t : Tree α) : Set ℕ := {i | lookup1 i t ≠ none}
@@ -752,7 +731,7 @@ theorem lookup1_even {j : ℕ} (_hj : 1 ≤ j) {l r : Tree α} {x : α} :
   have h1 : 2 * j ≠ 1 := by omega
   have h2 : (2 * j) % 2 = 0 := by omega
   have h3 : (2 * j) / 2 = j := by omega
-  show (if 2 * j = 1 then some x
+  change (if 2 * j = 1 then some x
       else if (2 * j) % 2 = 0 then lookup1 ((2 * j) / 2) l
       else lookup1 ((2 * j) / 2) r) = lookup1 j l
   rw [ite_eq_right h1, ite_eq_left h2, h3]
@@ -763,7 +742,7 @@ theorem lookup1_odd {j : ℕ} (hj : 1 ≤ j) {l r : Tree α} {x : α} :
   have h1 : 2 * j + 1 ≠ 1 := by omega
   have h2 : (2 * j + 1) % 2 ≠ 0 := by omega
   have h3 : (2 * j + 1) / 2 = j := by omega
-  show (if 2 * j + 1 = 1 then some x
+  change (if 2 * j + 1 = 1 then some x
       else if (2 * j + 1) % 2 = 0 then lookup1 ((2 * j + 1) / 2) l
       else lookup1 ((2 * j + 1) / 2) r) = lookup1 j r
   rw [ite_eq_right h1, ite_eq_right h2, h3]
@@ -1002,7 +981,7 @@ theorem Tlist_le (t : Tree α) : Tlist t ≤ (size t + 1) * (height t + 1) := by
       have hH : height (Tree.Node l x r) = max (height l) (height r) + 1 := rfl
       rw [hH]; ring
     have hsz : size (Tree.Node l x r) = size l + size r + 1 := rfl
-    show 1 + Tlist l + Tlist r + Tsplice (list l) (list r)
+    change 1 + Tlist l + Tlist r + Tsplice (list l) (list r)
         ≤ (size (Tree.Node l x r) + 1) * (height (Tree.Node l x r) + 1)
     rw [hsz, e4]
     omega
@@ -1019,17 +998,7 @@ theorem Tlist_le_braun {t : Tree α} (h : braun t) :
 
 /-- `log2` is monotone. -/
 theorem log2_mono {m n : ℕ} (h : m ≤ n) : Nat.log2 m ≤ Nat.log2 n := by
-  by_cases hm0 : m = 0
-  · subst hm0; simp [Nat.log2_zero]
-  · by_cases hn0 : n = 0
-    · subst hn0; omega
-    · have h1 := (Nat.log2_eq_iff hm0).mp rfl
-      have h2 := (Nat.log2_eq_iff hn0).mp rfl
-      by_contra hgt
-      push Not at hgt
-      have hle : (2 : ℕ) ^ (Nat.log2 n + 1) ≤ 2 ^ Nat.log2 m :=
-        Nat.pow_le_pow_right (by norm_num) (by omega)
-      omega
+  simpa only [Nat.log2_eq_log_two] using Nat.log_mono_right h
 
 /-- `log2 (n + 1) ≤ log2 n + 1`: the logarithm grows by at most one. -/
 theorem log2_succ_le (n : ℕ) : Nat.log2 (n + 1) ≤ Nat.log2 n + 1 := by
@@ -1149,7 +1118,7 @@ theorem Tadds_le (xs : List α) (n : ℕ) (t : Tree α) (h : braun t) (hn : n �
         = (xs'.length + 1) * (Nat.log2 (size t + (x :: xs').length) + 3)
           + (Nat.log2 (size t + (x :: xs').length) + 3) := by
       simp only [List.length_cons]; ring
-    show 1 + Tupdate1 x (n + 1) t + Tadds xs' (n + 1) (update1 x (n + 1) t)
+    change 1 + Tupdate1 x (n + 1) t + Tadds xs' (n + 1) (update1 x (n + 1) t)
         ≤ ((x :: xs').length + 1) * (Nat.log2 (size t + (x :: xs').length) + 3)
     rw [e]
     calc 1 + Tupdate1 x (n + 1) t + Tadds xs' (n + 1) (update1 x (n + 1) t)

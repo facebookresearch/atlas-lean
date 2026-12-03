@@ -117,6 +117,12 @@ example : update_trie [false] 9 t3 =
 example : update_trie [true] 9 t3 =
     .Node (.Node .Leaf 2 .Leaf) 1 (.Node .Leaf 9 .Leaf) := by decide
 
+/-- Exercise 11.5, missing path: a `Leaf` on the path is created. -/
+example : update_trie [false] 9 (.Leaf : Tree Nat) = .Node .Leaf 9 .Leaf := by decide
+example : update_trie [true, false] 9 (.Leaf : Tree Nat) = .Node .Leaf 9 .Leaf := by decide
+example : update_trie [false] 9 (.Node .Leaf 1 .Leaf : Tree Nat) =
+    .Node (.Node .Leaf 9 .Leaf) 1 .Leaf := by decide
+
 /-- (11.1): 1-based lookup reads the index-order list. -/
 example {α : Type u} {t : Tree α} (h : braun t) (i : ℕ) (hi : 1 ≤ i) :
     lookup1 i t = (list t)[i - 1]? :=
@@ -210,6 +216,15 @@ example {α : Type u} (xs : List α) (i : ℕ) (x : α) (hi : i < xs.length) :
     ((Array.ofList xs).update i x).toList = xs.set i x :=
   array_update_spec xs i x hi
 
+/-- First and last valid indices of an array built from a list. -/
+example : (Array.ofList [1, 2, 3, 4]).lookup 0 = some 1 := by decide
+example : (Array.ofList [1, 2, 3, 4]).lookup 3 = some 4 := by decide
+
+/-- An out-of-range update breaks the cached-size invariant: the tree
+grows by one node while `n` stays put. -/
+example : ((Array.ofList [1, 2]).update 2 99).n ≠
+    size ((Array.ofList [1, 2]).update 2 99).tree := by decide
+
 /-- Braunness is the index-set characterisation. -/
 example {α : Type u} {t : Tree α} :
     braun t ↔ braun_indices t = Set.Icc 1 (size t) :=
@@ -221,11 +236,11 @@ example {α : Type u} {t : Tree α} {bs : List Bool} (h : braun t)
     lookup_trie t bs = lookup1 (nat_of bs) t :=
   lookup_trie_spec h h1 h2
 
-/-- Exercise 11.5: trie update is 1-based update at `nat_of bs`. -/
-example {α : Type u} {t : Tree α} {bs : List Bool} (x : α) (h : braun t)
-    (h1 : 1 ≤ nat_of bs) (h2 : nat_of bs ≤ size t) :
+/-- Exercise 11.5: trie update is 1-based update at `nat_of bs`, even
+for paths that run off the tree (a missing node is created). -/
+example {α : Type u} {t : Tree α} {bs : List Bool} (x : α) :
     update_trie bs x t = update1 x (nat_of bs) t :=
-  update_trie_spec x h h1 h2
+  update_trie_spec x
 
 /-- `nat_of` is positive. -/
 example (bs : List Bool) : 0 < nat_of bs :=

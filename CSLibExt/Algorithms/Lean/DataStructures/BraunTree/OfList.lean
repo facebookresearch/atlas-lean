@@ -33,7 +33,8 @@ and the running time of `brauns` (Lemma 11.7 via `Tbrauns_le`).
 ## Cost model
 
 `Ttake` / `Tdrop` are `min n |xs| + 1`: one unit per element
-traversed, plus one for the call. `Tnodes` is `|xs| + 1` (11.18).
+traversed, plus one for the call. `Tnodes` follows the equations of
+`nodes`; `Tnodes_eq` proves it is `|xs| + 1` (11.18).
 `Tbrauns` is the book's recurrence with a trailing `+ 1` for the
 dispatch itself. The counters measure calls of these functions,
 not allocation, traversal, or total runtime.
@@ -48,7 +49,7 @@ All `min … (2 ^ k)` bounds are written with explicit parentheses:
 Tobias Nipkow (ed.), *Functional Data Structures and Algorithms*
 (ACM Books, 2025; text version of July 27, 2026). The same
 development is formalised in Isabelle in the Isabelle
-distribution's `HOL-Data_Structures` theory (`Braun_Tree.thy`).
+distribution's `HOL-Data_Structures` theory (`Array_Braun.thy`).
 -/
 
 @[expose] public section
@@ -113,7 +114,7 @@ theorem take_nths_00 (xs : List α) : take_nths 0 0 xs = xs := by
   induction xs with
   | nil => rfl
   | cons x xs ih =>
-    show x :: take_nths (2 ^ 0 - 1) 0 xs = x :: xs
+    change x :: take_nths (2 ^ 0 - 1) 0 xs = x :: xs
     rw [show (2 : ℕ) ^ 0 - 1 = 0 from by norm_num, ih]
 
 /-- (11.9) `take_nths_01_splice`. -/
@@ -219,7 +220,7 @@ theorem take_nths_take_nths (i m j n : ℕ) (xs : List α) :
       cases j with
       | zero =>
         rw [show 0 * 2 ^ n + 0 = 0 from by omega]
-        show x :: take_nths (2 ^ m - 1) m (take_nths (2 ^ n - 1) n xs)
+        change x :: take_nths (2 ^ m - 1) m (take_nths (2 ^ n - 1) n xs)
           = x :: take_nths (2 ^ (m + n) - 1) (m + n) xs
         rw [ih (2 ^ m - 1) (2 ^ n - 1)]
         congr 1
@@ -228,7 +229,7 @@ theorem take_nths_take_nths (i m j n : ℕ) (xs : List α) :
         congr 1
         omega
       | succ j' =>
-        show take_nths 0 m (take_nths j' n xs)
+        change take_nths 0 m (take_nths j' n xs)
           = take_nths ((0 * 2 ^ n + (j' + 1)) - 1) (m + n) xs
         rw [show 0 * 2 ^ n + (j' + 1) - 1 = j' from by omega]
         have h0 := ih 0 j'
@@ -241,14 +242,14 @@ theorem take_nths_take_nths (i m j n : ℕ) (xs : List α) :
       | zero =>
         have hA : 0 < (i' + 1) * 2 ^ n := Nat.mul_pos (by omega) hn
         rw [show (i' + 1) * 2 ^ n + 0 = ((i' + 1) * 2 ^ n - 1) + 1 from by omega]
-        show take_nths i' m (take_nths (2 ^ n - 1) n xs)
+        change take_nths i' m (take_nths (2 ^ n - 1) n xs)
           = take_nths (((i' + 1) * 2 ^ n) - 1) (m + n) xs
         rw [ih i' (2 ^ n - 1)]
         congr 1
         have h2 : (i' + 1) * 2 ^ n = i' * 2 ^ n + 2 ^ n := by ring
         omega
       | succ j' =>
-        show take_nths (i' + 1) m (take_nths j' n xs)
+        change take_nths (i' + 1) m (take_nths j' n xs)
           = take_nths ((i' + 1) * 2 ^ n + (j' + 1) - 1) (m + n) xs
         rw [show (i' + 1) * 2 ^ n + (j' + 1) - 1 = (i' + 1) * 2 ^ n + j' from by omega]
         exact ih (i' + 1) j'
@@ -324,7 +325,7 @@ theorem braun_list_eq {t : Tree α} {xs : List α} (h : braun_list t xs) :
     · exact braun_node.mpr ⟨by
         rw [← list_length, ← list_length, ← hl1, ← hl2, htake1, htake2]
         exact hlen, hb1, hb2⟩
-    · show xs = a :: splice (list l) (list r)
+    · change xs = a :: splice (list l) (list r)
       rw [hxs, ← hl1, ← hl2, htake1, htake2, take_nths_01_splice]
 
 /-- Converse of Lemma 11.4: a Braun tree with list `xs` satisfies
@@ -333,8 +334,8 @@ theorem braun_list_of_braun {t : Tree α} (h : braun t) {ys : List α}
     (hys : list t = ys) : braun_list t ys := by
   induction t generalizing ys with
   | Leaf =>
-    simp [braun_list]
-    rw [← hys]; rfl
+    rw [braun_list_leaf]
+    exact hys.symm
   | Node l a r ihl ihr =>
     obtain ⟨hsz, hbl, hbr⟩ := braun_node.mp h
     have hcond : (list l).length = (list r).length ∨ (list l).length = (list r).length + 1 := by
@@ -367,7 +368,7 @@ theorem length_nodes (ls : List (Tree α)) (xs : List α) (rs : List (Tree α)) 
   induction xs generalizing ls rs with
   | nil => rfl
   | cons x xs ih =>
-    show (nodes ls.tail xs rs.tail).length + 1 = xs.length + 1
+    change (nodes ls.tail xs rs.tail).length + 1 = xs.length + 1
     rw [ih]
 
 /-- `nthOrLeaf ts i`: the `i`-th tree of `ts`, or `Leaf` if out of range. -/
@@ -390,12 +391,12 @@ theorem nth_nodes (ls : List (Tree α)) (xs : List α) (rs : List (Tree α)) (i 
       simp [nodes, nthOrLeaf, hls, hrs]
     | succ j =>
       have hA : nthOrLeaf ls.tail j = nthOrLeaf ls (j + 1) := by
-        show ((ls.tail)[j]?).getD .Leaf = ((ls[j + 1]?).getD .Leaf)
+        change ((ls.tail)[j]?).getD .Leaf = ((ls[j + 1]?).getD .Leaf)
         cases ls with
         | nil => rfl
         | cons y ls' => simp [List.getElem?_cons_succ]
       have hB : nthOrLeaf rs.tail j = nthOrLeaf rs (j + 1) := by
-        show ((rs.tail)[j]?).getD .Leaf = ((rs[j + 1]?).getD .Leaf)
+        change ((rs.tail)[j]?).getD .Leaf = ((rs[j + 1]?).getD .Leaf)
         cases rs with
         | nil => rfl
         | cons y rs' => simp [List.getElem?_cons_succ]
@@ -459,7 +460,7 @@ theorem head_take_nths {i k : ℕ} {xs : List α} (h : i < xs.length) :
       have hj : j < xs.length := by
         have hlen : (x :: xs).length = xs.length + 1 := rfl; omega
       have h' := ih (i := j) hj
-      show (take_nths j k xs).head? = (x :: xs)[j + 1]?
+      change (take_nths j k xs).head? = (x :: xs)[j + 1]?
       rw [h', List.getElem?_cons_succ]
 
 /-- **Theorem 11.5** (`brauns_correct` in `Array_Braun.thy`), by the book's
@@ -530,7 +531,7 @@ theorem brauns_correct_aux : ∀ (n : ℕ) {k : ℕ} {xs : List α}, xs.length =
           obtain ⟨t, ht, hbl⟩ := ih _ hzs (k := k + 1)
             (xs := (x :: xs').drop (2 ^ k)) rfl hlt'
           have hnth : nthOrLeaf (brauns (k + 1) ((x :: xs').drop (2 ^ k))) i = t := by
-            show ((brauns (k + 1) ((x :: xs').drop (2 ^ k)))[i]?).getD .Leaf = t
+            change ((brauns (k + 1) ((x :: xs').drop (2 ^ k)))[i]?).getD .Leaf = t
             rw [ht]
             rfl
           rw [hnth]
@@ -541,7 +542,7 @@ theorem brauns_correct_aux : ∀ (n : ℕ) {k : ℕ} {xs : List α}, xs.length =
           exact hbl
         · have hleaf : nthOrLeaf (brauns (k + 1) ((x :: xs').drop (2 ^ k))) i
               = .Leaf := by
-            show ((brauns (k + 1) ((x :: xs').drop (2 ^ k)))[i]?).getD .Leaf = .Leaf
+            change ((brauns (k + 1) ((x :: xs').drop (2 ^ k)))[i]?).getD .Leaf = .Leaf
             rw [List.getElem?_eq_none_iff.mpr
               (by omega : (brauns (k + 1) ((x :: xs').drop (2 ^ k))).length ≤ i)]
             rfl
@@ -569,7 +570,7 @@ theorem brauns_correct_aux : ∀ (n : ℕ) {k : ℕ} {xs : List α}, xs.length =
         have hdrop_nth : nthOrLeaf
             ((brauns (k + 1) ((x :: xs').drop (2 ^ k))).drop (2 ^ k)) i
             = nthOrLeaf (brauns (k + 1) ((x :: xs').drop (2 ^ k))) (2 ^ k + i) := by
-          show (((brauns (k + 1) ((x :: xs').drop (2 ^ k))).drop (2 ^ k))[i]?).getD .Leaf
+          change (((brauns (k + 1) ((x :: xs').drop (2 ^ k))).drop (2 ^ k))[i]?).getD .Leaf
               = ((brauns (k + 1) ((x :: xs').drop (2 ^ k)))[2 ^ k + i]?).getD .Leaf
           rw [List.getElem?_drop]
         rw [hdrop_nth]
@@ -580,7 +581,7 @@ theorem brauns_correct_aux : ∀ (n : ℕ) {k : ℕ} {xs : List α}, xs.length =
             (xs := (x :: xs').drop (2 ^ k)) rfl hlt'
           have hnth : nthOrLeaf (brauns (k + 1) ((x :: xs').drop (2 ^ k))) (2 ^ k + i)
               = t := by
-            show ((brauns (k + 1) ((x :: xs').drop (2 ^ k)))[2 ^ k + i]?).getD .Leaf = t
+            change ((brauns (k + 1) ((x :: xs').drop (2 ^ k)))[2 ^ k + i]?).getD .Leaf = t
             rw [ht]
             rfl
           rw [hnth]
@@ -593,7 +594,7 @@ theorem brauns_correct_aux : ∀ (n : ℕ) {k : ℕ} {xs : List α}, xs.length =
           exact hbl
         · have hleaf : nthOrLeaf (brauns (k + 1) ((x :: xs').drop (2 ^ k))) (2 ^ k + i)
               = .Leaf := by
-            show ((brauns (k + 1) ((x :: xs').drop (2 ^ k)))[2 ^ k + i]?).getD .Leaf
+            change ((brauns (k + 1) ((x :: xs').drop (2 ^ k)))[2 ^ k + i]?).getD .Leaf
                 = .Leaf
             rw [List.getElem?_eq_none_iff.mpr
               (by omega : (brauns (k + 1) ((x :: xs').drop (2 ^ k))).length ≤ 2 ^ k + i)]
@@ -639,10 +640,10 @@ theorem brauns1_correct (xs : List α) :
   | nil =>
     have h0 : brauns 0 ([] : List α) = [] := by simp [brauns]
     refine ⟨?_, ?_⟩
-    · show braun ((brauns 0 ([] : List α)).head?.getD .Leaf)
+    · change braun ((brauns 0 ([] : List α)).head?.getD .Leaf)
       rw [h0]
       exact braun_leaf
-    · show list ((brauns 0 ([] : List α)).head?.getD .Leaf) = []
+    · change list ((brauns 0 ([] : List α)).head?.getD .Leaf) = []
       rw [h0]
       rfl
   | cons x xs' =>
@@ -662,10 +663,10 @@ theorem brauns1_correct (xs : List α) :
       rw [h0, ht]
       rfl
     refine ⟨?_, ?_⟩
-    · show braun ((brauns 0 (x :: xs')).head?.getD .Leaf)
+    · change braun ((brauns 0 (x :: xs')).head?.getD .Leaf)
       rw [hhead]
       exact hb
-    · show list ((brauns 0 (x :: xs')).head?.getD .Leaf) = (x :: xs')
+    · change list ((brauns 0 (x :: xs')).head?.getD .Leaf) = (x :: xs')
       rw [hhead, ← hl]
 
 /-- Running time of `List.take`: one unit per element traversed, plus one
@@ -675,9 +676,21 @@ def Ttake (n : ℕ) (xs : List α) : ℕ := min n xs.length + 1
 /-- Running time of `List.drop`: as `Ttake`. -/
 def Tdrop (n : ℕ) (xs : List α) : ℕ := min n xs.length + 1
 
-/-- **(11.18)** `Tnodes ls xs rs = |xs| + 1`: running time of `nodes`. -/
-def Tnodes (_ls : List (Tree α)) (xs : List α) (_rs : List (Tree α)) : ℕ :=
-  xs.length + 1
+/-- Running time of `nodes`: one unit per element of `xs` traversed, plus
+one for the call itself (the book's cost model, Appendix B.4). -/
+def Tnodes : List (Tree α) → List α → List (Tree α) → ℕ
+  | _, [], _ => 1
+  | ls, _ :: xs, rs => 1 + Tnodes ls.tail xs rs.tail
+
+/-- **(11.18)** `Tnodes ls xs rs = |xs| + 1`. -/
+theorem Tnodes_eq (ls : List (Tree α)) (xs : List α) (rs : List (Tree α)) :
+    Tnodes ls xs rs = xs.length + 1 := by
+  induction xs generalizing ls rs with
+  | nil => rfl
+  | cons _ xs ih =>
+    have h := ih (ls := ls.tail) (rs := rs.tail)
+    simp only [Tnodes, List.length_cons]
+    omega
 
 /-- `Tbrauns k xs`: running time of `brauns k xs` (book §11.5.3.2). The
 trailing `+ 1` is the cost of the dispatch itself. The recursive result
@@ -734,7 +747,7 @@ theorem Tbrauns_le (k : ℕ) (xs : List α) : Tbrauns k xs ≤ 9 * (xs.length + 
             (min ((x :: xs').drop (2 ^ k)).length (2 ^ (k + 1)))
             = min (2 ^ k) ((x :: xs').drop (2 ^ k)).length := by
           rw [← min_assoc, Nat.min_eq_left hle]
-        simp only [Tbrauns, Ttake, Tdrop, Tnodes, List.length_take, brauns_length, hmin]
+        simp only [Tbrauns, Ttake, Tdrop, Tnodes_eq, List.length_take, brauns_length, hmin]
         rcases le_total (2 ^ k) (x :: xs').length with hle | hle
         · rw [Nat.min_eq_left hle]
           have hB : min (2 ^ k) ((x :: xs').drop (2 ^ k)).length ≤ 2 ^ k :=
