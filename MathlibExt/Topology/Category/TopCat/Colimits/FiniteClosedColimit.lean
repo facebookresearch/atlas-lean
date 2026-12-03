@@ -101,11 +101,12 @@ noncomputable def isColimitOfIsColimitForgetOfIsClosedMap
   intro S
   constructor
   · intro hS
-    exact (isClosed_sup_coinduced_iff c S).2 fun j =>
-      hS.preimage (c.ι.app j).hom.continuous
+    simpa only [isClosed_iSup_iff, isClosed_coinduced] using
+      (show ∀ j, IsClosed ((c.ι.app j : F.obj j → c.pt) ⁻¹' S) from
+        fun j => hS.preimage (c.ι.app j).hom.continuous)
   · intro hS
     exact isClosed_of_forall_preimage_isClosed c hcType hclosed
-      ((isClosed_sup_coinduced_iff c S).1 hS)
+      (by simpa only [isClosed_iSup_iff, isClosed_coinduced] using hS)
 
 /-!
 ## Descent of closed maps and closed embeddings
