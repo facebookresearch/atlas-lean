@@ -40,3 +40,9 @@
 - [Divisibility of $n\,\tau_k(n + 1)$ by $|k|$](mul-generalized-tau-succ-mod-eq-zero.md)
 - [Vanishing of the generalized tau function modulo $|k|/d$](generalized-tau-mod-eq-zero-of-coprime.md)
 - [Ramanujan's tau function modulo divisors of $24$](ramanujan-tau-mod-eq-divisors-twentyfour.md)
+
+- [Convolution with a dilated pentagonal series](coeff-mul-expand-pentagonal-series.md)
+
+- [Generalized tau at a successor index](generalized-tau-nat-cast-succ.md)
+
+- [Reciprocal series for negative generalized tau exponents](generalized-tau-neg-nat-cast-mul-pentago.md)
