@@ -23,3 +23,16 @@ example : ∃ v ∈ fibonacciPairOrbit (1, 1), 5 * knappM 1 0 v.1 v.2 ^ 2 ≤ 1 
 example : (0, 1) ∈ fibonacciPairOrbit (1, 1) ∧ knappM 1 0 0 1 = 0 := by
   refine ⟨⟨1, Or.inr rfl⟩, ?_⟩
   norm_num [knappM]
+
+-- The good fraction 1/3 for (a,b) = (2,1) has discriminant 5. The seed misses the
+-- bound; its first backward step (2,1) attains equality with a nonzero Knapp value.
+example : (2, 1) ∈ fibonacciPairOrbit (1, 3) ∧ knappM 2 1 1 3 = 4 ∧
+    knappM 2 1 2 1 = -1 ∧ 5 * knappM 2 1 2 1 ^ 2 = 5 := by
+  refine ⟨⟨1, Or.inr rfl⟩, ?_⟩
+  norm_num [knappM]
+
+example : ∃ v ∈ fibonacciPairOrbit (1, 3), 5 * knappM 2 1 v.1 v.2 ^ 2 ≤ 5 := by
+  have hgood : IsGibonacciGood 2 1 ((1 : ℚ) / 3) := by
+    refine ⟨by norm_num, (3 : ℤ), ?_⟩
+    norm_num [gibonacciGeneratingValue]
+  simpa using knappM_small_of_pos 2 1 1 3 (by decide) (by decide) (by decide) hgood
