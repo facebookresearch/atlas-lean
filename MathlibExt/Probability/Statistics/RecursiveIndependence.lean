@@ -33,21 +33,15 @@ open MeasureTheory ProbabilityTheory
 
 variable {V : Type*} {E : V → Type*} [∀ i, MeasurableSpace (E i)]
 
-/-- Projection of the joint observation onto the coordinates of `S`. -/
-def block (S : Finset V) (x : ∀ i, E i) : ∀ i : S, E i := fun i => x i
-
-theorem measurable_block (S : Finset V) : Measurable (block (E := E) S) :=
-  Measurable.of_eval fun i => measurable_pi_apply i.val
-
 variable [Fintype V] [DecidableEq V] [∀ i, StandardBorelSpace (E i)]
 
 /-- Block independence given the observations on `S`. With an empty context this is ordinary
 independence; with a nonempty context it is conditional independence given the sigma-algebra
 of the observed block, not independence in one arbitrarily chosen stratum. -/
 def BlockCI (μ : Measure (∀ i, E i)) [IsProbabilityMeasure μ] (A B S : Finset V) : Prop :=
-  if S = ∅ then IndepFun (block A) (block B) μ else
-    CondIndepFun (.comap (block S) inferInstance) (measurable_block S).comap_le
-      (block A) (block B) μ
+  if S = ∅ then IndepFun A.restrict B.restrict μ else
+    CondIndepFun (.comap (S.restrict (π := E)) inferInstance) S.measurable_restrict.comap_le
+      A.restrict B.restrict μ
 
 /-- The two extra independence laws in the PCWT class. The extra variable in weak
 transitivity is a *single* variable outside all three blocks. -/

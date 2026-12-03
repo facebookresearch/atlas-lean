@@ -14,8 +14,10 @@ public import Mathlib.Data.Finset.Lattice.Fold
 /-!
 # Multiple testing in recursive independence screening
 
-Nilsson, Peña, Björkegren and Tegnér (2007), supplement 1, Theorem 4, and supplementary
-figure 2. The maximum tests a union null for one route; the minimum is taken across routes.
+Nilsson, Peña, Björkegren and Tegnér, BMC Bioinformatics 8 (2007), 150, Supplement 1,
+Theorem 4, and supplementary figure 2. The maximum tests a union null for one route; the
+minimum is taken across routes. For the final BH step, see
+`integral_falseDiscoveryProportion_bhRejections_le_of_isPRDSOn` in the `MultipleTesting` namespace.
 The fixed-frontier lemma uses marginal super-uniformity at a fixed frontier. Its adaptive
 counterpart assumes super-uniformity under each positive-probability selection history.
 The final BH bound assumes validity and positive regression dependence of the *assigned*
@@ -132,23 +134,5 @@ noncomputable def assignedScores (a : ℝ) (first : Fin n → ℝ) (pair : Fin n
     Fin n → ℝ :=
   let F := bhRejections a first
   extendScores a pair n F (Finset.univ \ F) (bhSeedScore first)
-
-/-- The final BH step controls FDR at level `a` when the assigned scores are measurable,
-valid on the true nulls, and PRDS there. These hypotheses are not implied by PCWT. -/
-theorem finalBH_fdr_le {Ω : Type*} [MeasurableSpace Ω] (μ : Measure Ω) [IsProbabilityMeasure μ]
-    (a : ℝ) (ha₀ : 0 ≤ a) (ha₁ : a ≤ 1) (H₀ : Finset (Fin n))
-    (first : Ω → Fin n → ℝ) (pair : Ω → Fin n → Fin n → ℝ)
-    (hm : ∀ i, Measurable (fun ω => assignedScores a (first ω) (pair ω) i))
-    (hv : ∀ i ∈ H₀, IsValidPValue μ (fun ω => assignedScores a (first ω) (pair ω) i))
-    (hd : IsPRDSOn μ (fun i ω => assignedScores a (first ω) (pair ω) i) H₀) :
-    ∫ ω, falseDiscoveryProportion H₀ (bhRejections a (assignedScores a (first ω) (pair ω))) ∂μ
-      ≤ a := by
-  refine (integral_falseDiscoveryProportion_bhRejections_le_of_isPRDSOn
-    μ _ hm H₀ hd hv a ha₀ ha₁).trans ?_
-  rcases Nat.eq_zero_or_pos n with rfl | hn
-  · simpa using ha₀
-  · have hcard : (H₀.card : ℝ) ≤ n := by
-      exact_mod_cast (Finset.card_le_univ H₀).trans_eq (Fintype.card_fin n)
-    exact (div_le_iff₀ (by exact_mod_cast hn : (0 : ℝ) < n)).2 (mul_le_mul_of_nonneg_left hcard ha₀)
 
 end MathlibExt.Probability.RecursiveIndependence

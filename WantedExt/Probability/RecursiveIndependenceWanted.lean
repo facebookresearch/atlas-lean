@@ -20,7 +20,8 @@ Nilsson, Peña, Björkegren and Tegnér, *Detecting multivariate differentially 
 BMC Bioinformatics 8 (2007), 150, Eq. (2), Theorems 1–3 and Supplement 1.
 
 Peña, Nilsson, Björkegren and Tegnér, *Identifying the Relevant Nodes Without Learning
-the Model*, Theorem 5, gives a sufficient condition for pointwise closure under conditioning:
+the Model*, Proc. UAI (2006), arXiv:1206.6847, Theorem 5, give a sufficient condition for
+pointwise closure under conditioning:
 the full remaining vector has the same independencies in every stratum. The closure statements
 below use strictly positive finite discrete laws. Theorem 6 of that reference concerns
 Lebesgue measure on multinomial DAG parameters; it is not a statement about draws of the
@@ -76,7 +77,7 @@ arbitrary block preserves PCWT; no context-invariance assumption is needed. Coun
 on each coordinate makes positivity a requirement on every joint cell. -/
 theorem_wanted isPCWT_marginal (μ : Measure (∀ i, E i)) [IsProbabilityMeasure μ]
     (h : IsPCWT μ (fun _ => Measure.count)) (K : Finset V) :
-    IsPCWT (μ.map (block K)) (fun _ => Measure.count)
+    IsPCWT (μ.map K.restrict) (fun _ => Measure.count)
 
 /-- Conditional clause of Peña et al., Theorem 5, for positive finite tables. Suppose the
 conditional law of the **entire complement** of `T` has the same conditional independencies
@@ -86,7 +87,7 @@ be omitted by the marginal clause. Context invariance is a sufficient hypothesis
 theorem_wanted isPCWT_conditional_of_invariant (μ : Measure (∀ i, E i)) [IsProbabilityMeasure μ]
     (h : IsPCWT μ (fun _ => Measure.count)) (T : Finset V) :
     let K := Tᶜ
-    let κ := condDistrib (block (E := E) K) (block T) μ
+    let κ := condDistrib (K.restrict (π := E)) T.restrict μ
     (∀ t u : (∀ i : T, E i), ∀ A B C : Finset K, Disjoint A B → Disjoint A C → Disjoint B C →
       (BlockCI (κ t) A B C ↔ BlockCI (κ u) A B C)) →
     ∀ t : (∀ i : T, E i), IsPCWT (κ t) (fun _ => Measure.count)

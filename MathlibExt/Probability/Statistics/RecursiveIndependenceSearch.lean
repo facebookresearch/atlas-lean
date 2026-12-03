@@ -16,7 +16,8 @@ public import Mathlib.Logic.Relation
 A round queries each vertex on its current frontier against every remaining candidate, and
 recurses with only the newly discovered vertices. The stopping round also costs queries.
 The initial frontier consists of the response alone. Only the Boolean decisions of the
-marginal tests enter this part of the algorithm.
+marginal tests enter this part of the algorithm. See Nilsson, Peña, Björkegren and Tegnér,
+BMC Bioinformatics 8 (2007), 150, Figure 2.
 -/
 
 @[expose] public section

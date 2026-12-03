@@ -17,7 +17,8 @@ public import Mathlib.Topology.Instances.ENNReal.Lemmas
 With a fixed finite set of coordinates, the event of a wrong component is contained in the
 union of the edge-decision error events. No independence of these decisions is needed.
 Consistency here requires vanishing errors under both the null and the alternative; power
-alone at a fixed nonvanishing size is not enough.
+alone at a fixed nonvanishing size is not enough. See Nilsson, Peña, Björkegren and Tegnér,
+BMC Bioinformatics 8 (2007), 150, the consistency argument following Theorem 1.
 -/
 
 @[expose] public section
@@ -27,9 +28,9 @@ namespace MathlibExt.Probability.RecursiveIndependence
 open Filter MeasureTheory Topology
 
 /-- If the error probability of each pairwise decision tends to zero, the output converges
-in probability to the response component with the response removed. Sample laws may vary
-with sample size. The population reachability theorem identifies this component with the
-conditionally relevant set for PCWT distributions. -/
+in probability to the vertices other than `y` reachable from `y` along the directed relation
+`truth`. Sample laws may vary with sample size. For the symmetric marginal dependence graph of
+a PCWT law, the population characterization identifies these vertices with the relevant set. -/
 theorem tendsto_search_error {V Ω : Type*} [Fintype V] [DecidableEq V] [MeasurableSpace Ω]
     (P : ℕ → Measure Ω) [∀ m, IsProbabilityMeasure (P m)] (y : V) (truth : V → V → Bool)
     (test : ℕ → Ω → V → V → Bool) (output : ℕ → Ω → Finset V)

@@ -106,7 +106,7 @@ example (pair : Fin 1 → Fin 1 → ℝ) :
 private noncomputable abbrev unitLaw := Measure.pi (fun _ : Fin 3 => Measure.dirac PUnit.unit)
 
 private theorem unitCI (A B S : Finset (Fin 3)) : BlockCI unitLaw A B S := by
-  have eq : block (E := fun _ : Fin 3 => PUnit) A = fun _ => fun _ => PUnit.unit :=
+  have eq : A.restrict (π := fun _ : Fin 3 => PUnit) = fun _ => fun _ => PUnit.unit :=
     Subsingleton.elim _ _
   unfold BlockCI
   split
