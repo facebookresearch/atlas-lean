@@ -10,7 +10,6 @@ module
 
 public import Batteries.Util.ProofWanted
 public import Domains.Biology.CancerGenomics.GompertzSurfaceDynamics
-public import Mathlib.MeasureTheory.Function.AbsolutelyContinuous
 
 /-!
 # Extinction, barriers, and terminal control in a surface-loss volume model
@@ -57,12 +56,16 @@ public theorem_wanted adjustedGrowth_forwardInvariant {r K loss δ b a : ℝ}
     (hx : IsForwardVolume (fun v ↦ growth r K loss v - δ * v) a x) (hstart : x a ∈ Icc 0 b) :
     MapsTo x (Ici a) (Icc 0 b)
 
-/-- Theorem 4.1, equation (4.2), in forward physical time: the signed root profile gives the
-uncut cube while positive. Its positive part cubed is the nonnegative continuation on the
-whole half-line, including the first zero and subsequent times. -/
-public theorem_wanted earlyGrowth_absorbedProfile {r κ a : ℝ} (hr : r ≠ 0) (hκ : 0 < κ)
-    (x : ℝ → ℝ) (hx : IsForwardVolume (earlyGrowth r κ) a x) (hstart : 0 < x a) :
-    ∀ t ≥ a, x t = (max 0 (rootProfile r κ (x a) (t - a))) ^ 3
+/-- Theorem 4.1, equation (4.2): for a positive initial volume and `r ≠ 0`, the positive
+part of the signed root profile, cubed, solves the IVP on the whole forward half-line,
+including at first contact with zero. It is the unique nonnegative solution there (not
+before the initial time). The profile allows zero surface loss as in Table 1; the
+finite-extinction assertion below requires strictly positive loss. -/
+public theorem_wanted earlyGrowth_absorbedProfile {r κ v₀ : ℝ} (hr : r ≠ 0) (hκ : 0 ≤ κ)
+    (hv₀ : 0 < v₀) (a : ℝ) :
+    let φ := fun t : ℝ ↦ (max 0 (rootProfile r κ v₀ (t - a))) ^ 3
+    φ a = v₀ ∧ IsForwardVolume (earlyGrowth r κ) a φ ∧
+      ∀ x, x a = v₀ → IsForwardVolume (earlyGrowth r κ) a x → EqOn x φ (Ici a)
 
 /-- Theorem 4.1(i): negative net rate gives the first-zero time (4.3); strict decrease is
 only up to extinction, not during the constant zero continuation. -/
@@ -81,25 +84,30 @@ public theorem_wanted earlyGrowth_positiveRate_threshold {r κ a : ℝ} (hr : 0 
     (x a = vStar → ∀ t ≥ a, x t = vStar) ∧
     (vStar < x a → StrictMonoOn x (Ici a))
 
-/-- State identity used by Theorem 4.4: for an absolutely continuous solution of the controlled
-multiplicative ODE, the terminal objective is obtained by integrating the actual equation. -/
+/-- The state identity in Theorem 4.4, including IVP existence for every admissible control.
+For fixed initial value `v₀` the explicit integrated profile is an absolutely continuous
+solution, and every other solution for that control and initial value agrees with it on
+`[0,T]`. In particular the actual terminal state is `terminalVolume T v₀ ψ u`. -/
 public theorem_wanted controlledVolume_terminal {T cap budget : ℝ} (hT : 0 < T)
-    {u ψ x : ℝ → ℝ} (hu : AdmissibleControl T cap budget u) (hψ : ContinuousOn ψ (Icc 0 T))
-    (hx : AbsolutelyContinuousOnInterval x 0 T)
-    (hODE : ∀ᵐ t ∂volume.restrict (Icc 0 T), HasDerivAt x (-(ψ t * u t) * x t) t) :
-    x T = terminalVolume T (x 0) ψ u
+    (v₀ : ℝ) {u ψ : ℝ → ℝ} (hu : AdmissibleControl T cap budget u)
+    (hψ : ContinuousOn ψ (Icc 0 T)) :
+    let φ := fun t ↦ terminalVolume t v₀ ψ u
+    IsControlledState T v₀ ψ u φ ∧ ∀ x, IsControlledState T v₀ ψ u x → EqOn x φ (Icc 0 T)
 
-/-- Theorem 4.4: each minimizer for a positive initial volume has a nonnegative threshold.
-Strict superlevel and sublevel conditions hold only almost everywhere on the time interval.
-Ties retain the box and budget constraints, not a forced extreme value. A positive threshold
-requires budget exhaustion; a slack budget allows a zero threshold. -/
+/-- Theorem 4.4: each feasible state-control pair minimizing the *actual* terminal state at
+a common positive initial value has a nonnegative threshold. Strict superlevel and sublevel
+conditions hold almost everywhere on the time interval. Ties retain the box and budget
+constraints. A positive threshold requires budget exhaustion. The preceding IVP statement
+supplies a state for every admissible competitor; no optimizer existence is assumed here
+beyond the given minimizing pair. -/
 public theorem_wanted minimizingControl_threshold {T cap budget v₀ α β τ : ℝ}
     (hT : 0 < T) (hcap : 0 < cap) (hbudget : 0 < budget) (hv : 0 < v₀)
     (hα : 0 ≤ α) (hβ : 0 ≤ β) (hτ : 0 < τ)
     (hψ : ∀ t ∈ Icc 0 T, 0 ≤ sensitivity α β τ t)
-    (u : ℝ → ℝ) (hu : AdmissibleControl T cap budget u)
-    (hmin : ∀ w, AdmissibleControl T cap budget w →
-      terminalVolume T v₀ (sensitivity α β τ) u ≤ terminalVolume T v₀ (sensitivity α β τ) w) :
+    (u x : ℝ → ℝ) (hu : AdmissibleControl T cap budget u)
+    (hx : IsControlledState T v₀ (sensitivity α β τ) u x)
+    (hmin : ∀ w y, AdmissibleControl T cap budget w →
+      IsControlledState T v₀ (sensitivity α β τ) w y → x T ≤ y T) :
     ∃ c ≥ 0, (0 < c → (∫ t in Icc 0 T, u t) = budget) ∧
       ∀ᵐ t ∂volume.restrict (Icc 0 T),
         (c < sensitivity α β τ t → u t = cap) ∧ (sensitivity α β τ t < c → u t = 0)
