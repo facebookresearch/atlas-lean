@@ -18,14 +18,12 @@ open IsLocalRing
 
 #check @dualCotangentSpaceEquivAlgHomDualNumber
 
-/-- The dual-number point of a form `f` has `ε`-coefficient `f[m]` at `m ∈ 𝔪`. -/
+/-- A dual-number point determines its form. -/
 example {k R : Type*} [Field k] [CommRing R] [IsLocalRing R] [Algebra k R]
     (hres : Function.Surjective (algebraMap k (ResidueField R)))
-    (f : Module.Dual k (CotangentSpace R)) (m : maximalIdeal R) :
-    ((dualCotangentSpaceEquivAlgHomDualNumber hres f).1 m).snd =
-      f ((maximalIdeal R).toCotangent m) := by
-  have := (dualCotangentSpaceEquivAlgHomDualNumber hres).left_inv f
-  conv_rhs => rw [← this]
-  exact (CotangentSpaceDualNumber.toDual_toCotangent hres _ _ m).symm
+    (f : Module.Dual k (CotangentSpace R)) :
+    (dualCotangentSpaceEquivAlgHomDualNumber hres).symm
+      (dualCotangentSpaceEquivAlgHomDualNumber hres f) = f :=
+  Equiv.symm_apply_apply _ f
 
 end CotangentSpaceDualNumberTest

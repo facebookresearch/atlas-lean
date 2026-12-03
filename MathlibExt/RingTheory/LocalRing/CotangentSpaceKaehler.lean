@@ -49,7 +49,7 @@ lemma lift_eq_iff (r : R) (c : k) :
   rw [← algebraMap_lift hres r]
   exact ⟨fun h => h ▸ rfl, fun h => (algebraMap k (ResidueField R)).injective h⟩
 
-lemma residue_algebraMap (c : k) :
+private lemma residue_algebraMap (c : k) :
     residue R (algebraMap k R c) = algebraMap k (ResidueField R) c :=
   (IsScalarTower.algebraMap_apply k R (ResidueField R) c).symm
 

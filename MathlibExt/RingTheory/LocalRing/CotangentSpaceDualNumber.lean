@@ -24,7 +24,7 @@ space `𝔪/𝔪²` of `R` correspond to the `k`-algebra maps `φ : R → k[ε]`
 * `IsLocalRing.dualCotangentSpaceEquivAlgHomDualNumber`.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 namespace IsLocalRing
 
@@ -38,14 +38,14 @@ variable (hres : Function.Surjective (algebraMap k (ResidueField R)))
 
 include hres in
 -- On `𝔪/𝔪²`, an element of `R` acts as its residue `c(r) ∈ k`.
-lemma smul_eq_lift_smul (r : R) (v : CotangentSpace R) : r • v = lift hres r • v := by
+private lemma smul_eq_lift_smul (r : R) (v : CotangentSpace R) : r • v = lift hres r • v := by
   obtain ⟨n, rfl⟩ := (maximalIdeal R).toCotangent_surjective v
   rw [← algebraMap_smul R (lift hres r), ← sub_eq_zero, ← sub_smul, ← map_smul,
     Ideal.toCotangent_eq_zero, Submodule.coe_smul, smul_eq_mul, pow_two]
   exact Ideal.mul_mem_mul (sub_lift_mem hres r) n.2
 
 -- The dual-number point `r ↦ c(r) + f[r - c(r)] ε` of a form `f` on `𝔪/𝔪²`.
-def toAlgHom (f : Module.Dual k (CotangentSpace R)) : R →ₐ[k] DualNumber k where
+private def toAlgHom (f : Module.Dual k (CotangentSpace R)) : R →ₐ[k] DualNumber k where
   toFun r := inl (lift hres r) + inr (f (derivation hres r))
   map_one' := by
     rw [show lift hres 1 = 1 by rw [lift_eq_iff, map_one, map_one], Derivation.map_one_eq_zero,
@@ -68,11 +68,11 @@ def toAlgHom (f : Module.Dual k (CotangentSpace R)) : R →ₐ[k] DualNumber k w
     rw [lift_algebraMap, Derivation.map_algebraMap, map_zero, inr_zero, add_zero]
     rfl
 
-lemma fst_toAlgHom (f : Module.Dual k (CotangentSpace R)) (r : R) :
+private lemma fst_toAlgHom (f : Module.Dual k (CotangentSpace R)) (r : R) :
     (toAlgHom hres f r).fst = lift hres r := by
   simp [toAlgHom]
 
-lemma snd_toAlgHom (f : Module.Dual k (CotangentSpace R)) (r : R) :
+private lemma snd_toAlgHom (f : Module.Dual k (CotangentSpace R)) (r : R) :
     (toAlgHom hres f r).snd = f (derivation hres r) := by
   simp [toAlgHom]
 
@@ -85,7 +85,7 @@ lemma fst_eq_lift (φ : R →ₐ[k] DualNumber k) (hφ : ∀ m ∈ maximalIdeal 
   exact h
 
 -- The `R`-linear map `𝔪 → κ`, `m ↦` the `ε`-coefficient of `φ m`.
-def sndLinear (φ : R →ₐ[k] DualNumber k) (hφ : ∀ m ∈ maximalIdeal R, (φ m).fst = 0) :
+private def sndLinear (φ : R →ₐ[k] DualNumber k) (hφ : ∀ m ∈ maximalIdeal R, (φ m).fst = 0) :
     maximalIdeal R →ₗ[R] ResidueField R where
   toFun m := algebraMap k _ (φ m).snd
   map_add' m n := by simp
@@ -95,7 +95,7 @@ def sndLinear (φ : R →ₐ[k] DualNumber k) (hφ : ∀ m ∈ maximalIdeal R, (
     rfl
 
 -- The form `[m] ↦` the `ε`-coefficient of `φ m` on `𝔪/𝔪²`.
-def toDual (φ : R →ₐ[k] DualNumber k) (hφ : ∀ m ∈ maximalIdeal R, (φ m).fst = 0) :
+private def toDual (φ : R →ₐ[k] DualNumber k) (hφ : ∀ m ∈ maximalIdeal R, (φ m).fst = 0) :
     Module.Dual k (CotangentSpace R) :=
   (LinearEquiv.ofBijective (Algebra.linearMap k (ResidueField R))
       ⟨(algebraMap k (ResidueField R)).injective, hres⟩).symm.toLinearMap ∘ₗ
@@ -105,8 +105,9 @@ def toDual (φ : R →ₐ[k] DualNumber k) (hφ : ∀ m ∈ maximalIdeal R, (φ 
       rw [Submodule.coe_smul, smul_eq_mul, map_mul, snd_mul, hφ _ ha, hφ _ n.2, zero_smul,
         MulOpposite.op_zero, zero_smul, add_zero, map_zero])).restrictScalars k
 
-lemma toDual_toCotangent (φ : R →ₐ[k] DualNumber k) (hφ : ∀ m ∈ maximalIdeal R, (φ m).fst = 0)
-    (m : maximalIdeal R) : toDual hres φ hφ ((maximalIdeal R).toCotangent m) = (φ m).snd := by
+private lemma toDual_toCotangent (φ : R →ₐ[k] DualNumber k)
+    (hφ : ∀ m ∈ maximalIdeal R, (φ m).fst = 0) (m : maximalIdeal R) :
+    toDual hres φ hφ ((maximalIdeal R).toCotangent m) = (φ m).snd := by
   change (LinearEquiv.ofBijective (Algebra.linearMap k (ResidueField R))
       ⟨(algebraMap k (ResidueField R)).injective, hres⟩).symm
     (algebraMap k (ResidueField R) (φ m).snd) = _
