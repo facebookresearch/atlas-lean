@@ -76,13 +76,12 @@ private lemma cycleAugmentation_quasiIso (K : CochainComplex C ℤ)
           (by
             change 𝟙 (K.cycles 0) ≫ K.iCycles 0 =
               (cycleAugmentation K).f 0 ≫ 𝟙 (K.X 0)
-            simpa only [Category.id_comp, Category.comp_id] using
-              (cycleAugmentation_f_zero K).symm)
+            rw [cycleAugmentation_f_zero K]
+            exact (Category.id_comp _).trans (Category.comp_id _).symm)
           (by
             change 𝟙 (K.X 0) ≫ K.d 0 1 =
-              (nonnegativePart K).d 0 1 ≫ 𝟙 (K.X 1)
-            simpa only [Category.id_comp, Category.comp_id] using
-              (rfl : K.d 0 1 = (nonnegativePart K).d 0 1))
+              K.d 0 1 ≫ 𝟙 (K.X 1)
+            exact (Category.id_comp _).trans (Category.comp_id _).symm)
       all_goals first | rfl | exact (nonnegativePart K).shape 0 0 (by simp)
   | succ n =>
       rw [quasiIsoAt_iff_exactAt]
