@@ -53,7 +53,13 @@ example :
   change ((preliminaryEnlargement.functor.map diagonalMap).f (-3)).hom
       (((preliminaryEnlargement.inclusion.app originalComplex).f (-3)).hom rawPoint) =
     ((preliminaryEnlargement.inclusion.app originalComplex).f (-3)).hom (2, 6)
-  simpa only [LinearMap.comp_apply, diagonalMap_rawPoint] using hp.symm
+  change ((preliminaryEnlargement.inclusion.app originalComplex).f (-3)).hom
+      ((diagonalMap.f (-3)).hom rawPoint) =
+    ((preliminaryEnlargement.functor.map diagonalMap).f (-3)).hom
+      (((preliminaryEnlargement.inclusion.app originalComplex).f (-3)).hom rawPoint) at hp
+  have hraw : (diagonalMap.f (-3)).hom rawPoint = (2, 6) := rfl
+  rw [hraw] at hp
+  exact hp.symm
 
 example :
     (preliminaryEnlargement.inclusion.app originalComplex).f (-1) rawPoint ≠

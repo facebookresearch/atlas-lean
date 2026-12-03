@@ -52,7 +52,12 @@ example :
   have hp := LinearMap.congr_fun hlinear rawPoint
   change (((kInjectiveResolutionFunctor (ModuleCat.{0} ℤ)).map diagonalMap).f 4).hom
     ((resolutionInclusion.f 4).hom rawPoint) = (resolutionInclusion.f 4).hom (2, 6)
-  simpa only [LinearMap.comp_apply, diagonalMap_rawPoint] using hp.symm
+  change (resolutionInclusion.f 4).hom ((diagonalMap.f 4).hom rawPoint) =
+    (((kInjectiveResolutionFunctor (ModuleCat.{0} ℤ)).map diagonalMap).f 4).hom
+      ((resolutionInclusion.f 4).hom rawPoint) at hp
+  have hraw : (diagonalMap.f 4).hom rawPoint = (2, 6) := rfl
+  rw [hraw] at hp
+  exact hp.symm
 
 example : resolutionInclusion.f 2 rawPoint ≠ resolutionInclusion.f 2 (2, 6) := by
   intro h
