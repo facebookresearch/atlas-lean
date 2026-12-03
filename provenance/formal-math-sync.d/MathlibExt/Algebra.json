@@ -3817,13 +3817,6 @@
       "rationale": "Move and prove Lemma 10 from WantedExt/Algebra/IntegerGroupDeterminantsC4SqWanted.lean, preserving the declaration name, statement and docstring. Also: Make the existing signed congruence public so that the product classification can reuse it without duplicating the proof."
     },
     {
-      "path": "MathlibExt/Algebra/IntegerGroupDeterminantsC4SqProductTwoPower.lean",
-      "backport": "pending",
-      "disposition": "diverged",
-      "published_sha256": "7146660fcd37d3b1c6565cb3bdc077c9e16ce716b86ed89113a10e28cde6b729",
-      "rationale": "Move and prove Lemma 15 from WantedExt/Algebra/IntegerGroupDeterminantsC4SqWanted.lean, preserving the declaration name, statement, and docstring."
-    },
-    {
       "path": "MathlibExt/Algebra/IntegerGroupDeterminantsC4SqSums.lean",
       "backport": "pending",
       "disposition": "diverged",
