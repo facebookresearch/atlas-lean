@@ -78,7 +78,7 @@ public theorem c4Sq_circulantDetFour_product_classes (a : Fin 4 × Fin 4 → ℤ
     have hsign : s = 1 ∨ s = -1 := by dsimp only [s]; omega
     rcases hsign with hsign | hsign <;> rw [hsign] <;> decide
   have hparity (i j : Fin 4) : (b i + b j) % 2 = (c i + c j) % 2 := by
-    simp only [b, c, c4SqB, c4SqC]
+    simp only [b, c, c4SqB_apply, c4SqC_apply]
     omega
   have hb : circulantDetFour b ≡ s * (1 - 4 * x) [ZMOD 16] :=
     circulantDetFour_mod_sixteen_signed b
@@ -144,9 +144,12 @@ public theorem five_thirteen_mem_primesFiveModEight :
   ⟨⟨by norm_num, Int.prime_iff_natAbs_prime.2 (by decide), by norm_num⟩,
     ⟨by norm_num, Int.prime_iff_natAbs_prime.2 (by decide), by norm_num⟩⟩
 
--- The Gaussian-norm instance of Corollary 3. The square part is 1 modulo 8;
--- if every prime in the remaining part were 1 modulo 8, so would be the norm.
-private theorem gaussianNorm_prime_five_mod_eight (z : GaussianInt)
+/-- **Prime factor of a Gaussian norm congruent to $-3$ modulo $8$.** If the norm of a
+Gaussian integer is congruent to $-3$ modulo $8$, it is the product of a positive prime
+$8l-3$ and an integer $8k+1$.
+
+This is Corollary 3 of Yamaguchi–Yamaguchi, applied to the two coordinates. -/
+public theorem _root_.GaussianInt.exists_norm_eq_mul_of_modEq_neg_three (z : GaussianInt)
     (hz : z.norm ≡ -3 [ZMOD 8]) :
     ∃ k l : ℤ, 8 * l - 3 ∈ primesFiveModEight ∧ z.norm = (8 * k + 1) * (8 * l - 3) := by
   let n := z.re.natAbs ^ 2 + z.im.natAbs ^ 2
@@ -247,8 +250,8 @@ public theorem c4Sq_norm_beta_gamma_prime_factors (a : Fin 4 × Fin 4 → ℤ)
     have hcongr : (c4SqGamma a).norm ≡ (c4SqBeta a).norm [ZMOD 8] := by
       simpa only [sub_sub_cancel, sub_zero] using hself.sub hzero
     exact hcongr.trans hβ
-  obtain ⟨m', m, hm, hβFac⟩ := gaussianNorm_prime_five_mod_eight _ hβ
-  obtain ⟨n', n, hn, hγFac⟩ := gaussianNorm_prime_five_mod_eight _ hγ
+  obtain ⟨m', m, hm, hβFac⟩ := GaussianInt.exists_norm_eq_mul_of_modEq_neg_three _ hβ
+  obtain ⟨n', n, hn, hγFac⟩ := GaussianInt.exists_norm_eq_mul_of_modEq_neg_three _ hγ
   let j := 8 * m' * n' + m' + n'
   have hN : N = (8 * j + 1) * (8 * m - 3) * (8 * n - 3) := by
     dsimp only [N, j]

@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/Algebra/IntegerGroupDeterminantsC4SqParity.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "dd9aa272a3f88d8b3827232efb3389b1e84b7c87909e42a2a383203f8f8c5b16", "rationale": "Move and prove the modulo-two group determinant congruences from WantedExt/Algebra/IntegerGroupDeterminantsC4SqWanted.lean, preserving the declaration name, statement and docstring. Also: Move and prove Lemma 19 using the exact determinant and Gaussian norm residue cases, and use the public factor formulas for the modulo-two comparison."}
+  ]
+}
