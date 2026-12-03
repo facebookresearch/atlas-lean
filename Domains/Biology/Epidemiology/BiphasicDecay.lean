@@ -29,7 +29,50 @@ import Mathlib.Order.Interval.Set.Infinite
 /-!
 # Biphasic environmental decay of pathogens
 
-Draft.
+A pathogen population in an environmental compartment consists of labile individuals `E₁` and
+resistant individuals `E₂`. They decay at rates `θ₁` and `θ₂`, labile ones become resistant at
+rate `δ₁` (dormancy) and resistant ones labile again at rate `δ₂` (resuscitation), and an input
+`u` (shedding) adds a labile fraction `η` and a resistant fraction `1 - η`:
+
+  `E₁' = -(θ₁ + δ₁) E₁ + δ₂ E₂ + η u`,   `E₂' = δ₁ E₁ - (θ₂ + δ₂) E₂ + (1 - η) u`,
+
+with `E₁(0) = ρ ω` and `E₂(0) = (1 - ρ) ω`. One observes either the total population
+`E = E₁ + E₂`, with measured input `υ = u`, or only the labile (culturable) population `E₁`, with
+measured input `υ = η u`. Population heterogeneity (`δ₁ = δ₂ = 0`, `E` observed), hardening-off
+(`δ₂ = 0`, `η = 1`, `E` observed) and viable-but-not-culturable pathogens (`η = 1`, `θ₁ = θ₂`,
+`E₁` observed) are special cases.
+
+For inputs continuous on `t ≥ 0` the model has a unique solution there. Assume the standing
+conditions `θ₁, θ₂ > 0`, `δ₁, δ₂ ≥ 0`, `ω > 0` and `0 < ρ ≤ 1`, that the system matrix has
+distinct eigenvalues `-a < -b`, and that `θ₁ ≠ θ₂` if `E` is observed, `δ₂ ≠ 0` if `E₁` is, with
+`0 < η ≤ 1` if `E₁` is observed with an input that is not zero on `t ≥ 0`. Then every observed
+curve has the biphasic form
+`d (c e^{-a t} + (1 - c) e^{-b t}) + ∫₀ᵗ (h e^{-a (t - s)} + (1 - h) e^{-b (t - s)}) υ(s) ds`
+on `t ≥ 0`, and these apparent parameters `(a, b, c, d, h)` carry exactly the information in the
+curves: equal apparent parameters give equal curves (under the same measured input); two
+parameter sets with `c, c' ∉ {0, 1}` and equal unforced curves have equal `(a, b, c, d)`, and with
+these equal, equal forced curves under a measured input that is not zero on `t ≥ 0` give equal
+`h`; every parameter set shares its apparent parameters with infinitely many others; and every
+measurement of `E` with `0 ≤ η ≤ 1` is also a measurement of `E₁`, with other parameters and the
+same measured input.
+
+## Main definitions and results
+
+* `Params`, `IsSolution`: the parameters and the model.
+* `ApparentParams`, `ApparentParams.curve`, `apparent`: the apparent parameters, the biphasic
+  form, and the apparent parameters of a parameter set for an observation.
+* `biphasic_decay_identifiability`: well-posedness, the biphasic form (Proposition 1 of Brouwer et
+  al.), the identifiability of `(a, b, c, d)` from the unforced curve and of `h` from a forced
+  one (Proposition 2), two examples of what the hypotheses allow, the structural
+  unidentifiability of the full model (Proposition 3) and the indistinguishability of the two
+  observations (Proposition 4).
+
+## References
+
+* A. F. Brouwer, M. C. Eisenberg, J. V. Remais, P. A. Collender, R. Meza and J. N. Eisenberg,
+  "Modeling biphasic environmental decay of pathogens and implications for risk analysis",
+  Environmental Science & Technology 51(4) (2017), 2186–2196, Eqs. (4)–(9) and
+  Propositions 1–4. https://doi.org/10.1021/acs.est.6b04030
 -/
 
 @[expose] public section
@@ -41,7 +84,16 @@ namespace Domains.Biology.Epidemiology.BiphasicDecay
 open MathlibExt.Biology.Dynamics.TuringBranches (leadingEigenvalue)
 open MathlibExt.Biology.Dynamics.FeedForwardLoop (relaxation hasDerivAt_relaxation)
 
-/-- **Two-compartment biphasic decay model: parameters.** -/
+/-- **Two-compartment biphasic decay model: parameters.** A parameter set of the model of
+environmental pathogen decay with a labile and a resistant population: the decay rate `θ₁` of the
+labile and `θ₂` of the resistant population, the dormancy rate `δ₁` (labile to resistant), the
+resuscitation rate `δ₂` (resistant to labile), the initial total population `ω`, the initial
+labile fraction `ρ` and the labile fraction `η` of the input. The fields are arbitrary real
+numbers.
+
+Source: A. F. Brouwer, M. C. Eisenberg, J. V. Remais, P. A. Collender, R. Meza and
+J. N. Eisenberg, Environmental Science & Technology 51(4) (2017), 2186–2196, Eq. (4) and
+Table 1. -/
 structure Params where
   /-- decay rate `θ₁` of the labile population -/
   θ₁ : ℝ
@@ -62,7 +114,16 @@ structure Params where
 def systemMatrix (p : Params) : Matrix (Fin 2) (Fin 2) ℝ :=
   !![-(p.θ₁ + p.δ₁), p.δ₂; p.δ₁, -(p.θ₂ + p.δ₂)]
 
-/-- **Two-compartment biphasic decay model.** -/
+/-- **Two-compartment biphasic decay model.** `IsSolution p u E₁ E₂` says that the labile
+population `E₁` and the resistant population `E₂` solve the model with parameters `p` and input
+`u` on `t ≥ 0`: at every `t ≥ 0`,
+`E₁' = -(θ₁ + δ₁) E₁ + δ₂ E₂ + η u` and `E₂' = δ₁ E₁ - (θ₂ + δ₂) E₂ + (1 - η) u`,
+the derivatives taken within `t ≥ 0` (one-sided at `t = 0`), and `E₁(0) = ρ ω`,
+`E₂(0) = (1 - ρ) ω`. The total population is `E₁ + E₂`.
+
+Source: A. F. Brouwer et al., Environmental Science & Technology 51(4) (2017), 2186–2196,
+Eq. (4) with its initial conditions; the derivatives within `t ≥ 0` are original to this
+formalization. -/
 structure IsSolution (p : Params) (u E₁ E₂ : ℝ → ℝ) : Prop where
   init_labile : E₁ 0 = p.ρ * p.ω
   init_resistant : E₂ 0 = (1 - p.ρ) * p.ω
@@ -71,11 +132,11 @@ structure IsSolution (p : Params) (u E₁ E₂ : ℝ → ℝ) : Prop where
   deriv_resistant : ∀ t, 0 ≤ t →
     HasDerivWithinAt E₂ (p.δ₁ * E₁ t - (p.θ₂ + p.δ₂) * E₂ t + (1 - p.η) * u t) (Ici 0) t
 
-/-- **Two-compartment biphasic decay model: observations.** -/
+-- What is observed: the total population `E₁ + E₂` or the labile population `E₁`.
 inductive Observation where
-  /-- the total population `E = E₁ + E₂` is observed -/
+  -- the total population `E = E₁ + E₂`
   | total : Observation
-  /-- only the labile (culturable) population `E₁` is observed -/
+  -- the labile (culturable) population `E₁`
   | labile : Observation
 
 namespace Observation
@@ -92,20 +153,32 @@ def measuredInput : Observation → Params → (ℝ → ℝ) → ℝ → ℝ
 
 end Observation
 
-/-- **Two-compartment biphasic decay model: apparent parameters.** -/
+/-- **Two-compartment biphasic decay model: apparent parameters.** A tuple `(a, b, c, d, h)` of
+real numbers: the apparent labile and resistant decay rates `a` and `b`, the apparent initial
+labile fraction `c`, the initial observed population `d` and the apparent labile fraction `h` of
+the input.
+
+Source: A. F. Brouwer et al., Environmental Science & Technology 51(4) (2017), 2186–2196,
+Proposition 1 and the paragraph after it, which name `a`, `b`, `c`, `d` and `h` so. -/
 structure ApparentParams where
-  /-- the fast apparent rate -/
+  /-- the apparent labile decay rate `a` -/
   a : ℝ
-  /-- the slow apparent rate -/
+  /-- the apparent resistant decay rate `b` -/
   b : ℝ
-  /-- the weight of the fast exponential in the free response -/
+  /-- the apparent initial labile fraction `c` -/
   c : ℝ
-  /-- the initial observed amount -/
+  /-- the initial observed population `d` -/
   d : ℝ
-  /-- the weight of the fast exponential in the impulse response -/
+  /-- the apparent labile fraction `h` of the input -/
   h : ℝ
 
-/-- **Two-compartment biphasic decay model: the biphasic form.** -/
+/-- **Two-compartment biphasic decay model: biphasic form.** For apparent parameters
+`q = (a, b, c, d, h)`, a measured input `υ` and a time `t`, the value
+`d (c e^{-a t} + (1 - c) e^{-b t}) + ∫₀ᵗ (h e^{-a (t - s)} + (1 - h) e^{-b (t - s)}) υ(s) ds`,
+with Lean's interval integral, which is `0` when the integrand is not integrable.
+
+Source: A. F. Brouwer et al., Environmental Science & Technology 51(4) (2017), 2186–2196,
+Eqs. (5) and (6). -/
 noncomputable def ApparentParams.curve (q : ApparentParams) (υ : ℝ → ℝ) (t : ℝ) : ℝ :=
   q.d * (q.c * exp (-q.a * t) + (1 - q.c) * exp (-q.b * t)) +
     ∫ s in (0 : ℝ)..t, (q.h * exp (-q.a * (t - s)) + (1 - q.h) * exp (-q.b * (t - s))) * υ s
@@ -122,17 +195,30 @@ noncomputable def initialRate : Observation → Params → ℝ
   | .total, p => p.ρ * p.θ₁ + (1 - p.ρ) * p.θ₂
   | .labile, p => p.θ₁ + p.δ₁ + p.δ₂ * (1 - 1 / p.ρ)
 
--- The weighted rate `h a + (1 - h) b` of the impulse response.
+-- The weighted rate `h a + (1 - h) b` of the response to the input.
 noncomputable def inputRate : Observation → Params → ℝ
   | .total, p => p.η * p.θ₁ + (1 - p.η) * p.θ₂
   | .labile, p => p.θ₁ + p.δ₁ + p.δ₂ * (1 - 1 / p.η)
 
--- The initial observed amount `d`.
+-- The initial observed population `d`.
 def initialAmount : Observation → Params → ℝ
   | .total, p => p.ω
   | .labile, p => p.ρ * p.ω
 
-/-- **Two-compartment biphasic decay model: apparent parameters of an observation.** -/
+/-- **Two-compartment biphasic decay model: apparent parameters of an observation.** For an
+observation `Y` (`total`: the total population `E = E₁ + E₂`; `labile`: the labile population
+`E₁`) and parameters `p`, the apparent parameters `(a, b, c, d, h)` with
+`a = λ - tr M` and `b = -λ`, where `M` is the system matrix with rows `(-(θ₁ + δ₁), δ₂)` and
+`(δ₁, -(θ₂ + δ₂))` and `λ = (tr M + √(tr M ^ 2 - 4 det M)) / 2` is its `leadingEigenvalue`, so
+that `a = (S + √D) / 2` and `b = (S - √D) / 2` with `S = θ₁ + θ₂ + δ₁ + δ₂` and
+`D = (θ₁ + δ₁ - θ₂ - δ₂) ^ 2 + 4 δ₁ δ₂`; `c = (k - b) / (a - b)` and `h = (k' - b) / (a - b)`, where
+`k = ρ θ₁ + (1 - ρ) θ₂` and `k' = η θ₁ + (1 - η) θ₂` for `E`, and `k = θ₁ + δ₁ + δ₂ (1 - 1 / ρ)`
+and `k' = θ₁ + δ₁ + δ₂ (1 - 1 / η)` for `E₁`; and `d = ω` for `E`, `d = ρ ω` for `E₁`. Lean's
+conventions apply: `x / 0 = 0`, and `√x = 0` for `x < 0`.
+
+Source: A. F. Brouwer et al., Environmental Science & Technology 51(4) (2017), 2186–2196,
+Eqs. (7)–(9); Eq. (9) writes `c` and `h` for `E₁` as `(δ₂ / ρ + θ₂ - a) / (b - a)` and
+`(δ₂ / η + θ₂ - a) / (b - a)`, the same numbers since `a + b = S`. -/
 noncomputable def apparent (Y : Observation) (p : Params) : ApparentParams where
   a := fastRate p
   b := slowRate p
@@ -151,7 +237,7 @@ structure Params.Standing (p : Params) : Prop where
   ρ_le_one : p.ρ ≤ 1
 
 -- The hypotheses of Proposition 1 for an observation: the standing conditions, distinct
--- eigenvalues, and `θ₁ ≠ θ₂` when `E` is observed, `δ₂ ≠ 0` when `E₁` is observed.
+-- eigenvalues of the system matrix, and `θ₁ ≠ θ₂` when `E` is observed, `δ₂ ≠ 0` when `E₁` is.
 def Nondegenerate (Y : Observation) (p : Params) : Prop :=
   p.Standing ∧ 0 < (p.θ₁ + p.δ₁ - p.θ₂ - p.δ₂) ^ 2 + 4 * p.δ₁ * p.δ₂ ∧
     match Y with
@@ -615,7 +701,7 @@ private theorem eq_zero_of_conv_eq {a b : ℝ} (hab : a ≠ b) {υ : ℝ → ℝ
     ∀ t, 0 ≤ t → υ t = 0 := by
   set R : ℝ → ℝ → ℝ := fun k => relaxation k (fun s => 1 * clamp υ s) 0 with hRdef
   have hR : ∀ k t, 0 ≤ t → R k t = conv k υ t := fun k t ht => by
-    show relaxation k (fun s => 1 * clamp υ s) 0 t = conv k υ t
+    change relaxation k (fun s => 1 * clamp υ s) 0 t = conv k υ t
     rw [relaxation_const_mul, conv_clamp k υ ht]
     ring
   have hder : ∀ k t, HasDerivAt (R k) (1 * clamp υ t - k * R k t) t :=
@@ -631,7 +717,7 @@ private theorem eq_zero_of_conv_eq {a b : ℝ} (hab : a ≠ b) {υ : ℝ → ℝ
     rcases ht.eq_or_lt with rfl | ht
     · simp [hRdef, relaxation]
     · have h0 := hloc ((hder a t).sub (hder b t)) ht fun s hs => by
-        show R a s - R b s = 0
+        change R a s - R b s = 0
         rw [hR a s hs, hR b s hs, h s hs, sub_self]
       have hab' : R a t = R b t := by rw [hR a t ht.le, hR b t ht.le, h t ht.le]
       rw [hab'] at h0
@@ -787,7 +873,7 @@ private theorem mem_fibre_moveθ₂ (hp : Nondegenerate .total p) (hlt : p.θ₂
   · simp only [moveθ₂]
     rw [hk, div_le_one hpos]
     nlinarith [hs.ρ_le_one]
-  · show 0 < disc (moveθ₂ p τ)
+  · change 0 < disc (moveθ₂ p τ)
     rw [disc_eq_of hS hP]
     exact hD
   · simp only [moveθ₂]
@@ -836,7 +922,7 @@ private theorem mem_fibre_moveθ₁ (hp : Nondegenerate .total p) (hlt : p.θ₁
   · simp only [moveθ₁]
     rw [hk, div_le_one hpos]
     nlinarith [hs.ρ_le_one]
-  · show 0 < disc (moveθ₁ p σ)
+  · change 0 < disc (moveθ₁ p σ)
     rw [disc_eq_of hS hP]
     exact hD
   · simp only [moveθ₁]
@@ -896,7 +982,7 @@ private theorem mem_fibre_scaleResistant (hp : Nondegenerate .labile p) (hη : 0
   · simp only [scaleResistant]
     rw [div_le_one hρd]
     linarith [hs.ρ_le_one]
-  · show 0 < disc (scaleResistant p l)
+  · change 0 < disc (scaleResistant p l)
     rw [disc_eq_of hS hP]
     exact hD
   · exact mul_ne_zero hlne hδ₂
@@ -965,7 +1051,7 @@ private theorem exists_total_of_apparent {q : ApparentParams} (hab : q.b < q.a) 
   have hab' : a - b ≠ 0 := sub_ne_zero.2 hab.ne'
   refine ⟨⟨a, b, 0, 0, d, c, h⟩, ⟨⟨by linarith, hb, le_rfl, le_rfl, hd, hc, hc1⟩, ?_, hab.ne'⟩,
     ?_⟩
-  · show 0 < (a + 0 - b - 0) ^ 2 + 4 * 0 * 0
+  · change 0 < (a + 0 - b - 0) ^ 2 + 4 * 0 * 0
     nlinarith
   · obtain ⟨ha, hb'⟩ := rates_of_δ₁_eq_zero (p := ⟨a, b, 0, 0, d, c, h⟩) rfl
       (by simp only; linarith)
@@ -996,9 +1082,9 @@ private theorem exists_labile_of_apparent {q : ApparentParams} (hab : q.b < q.a)
   refine ⟨⟨a, b / 2, 0, b / 2, d / ρ, ρ, η⟩,
     ⟨⟨by linarith, by linarith, le_rfl, by linarith, div_pos hd hρ0, hρ0, hρ1⟩, ?_, ?_⟩,
     ⟨hη0, hη1⟩, ?_⟩
-  · show 0 < (a + 0 - b / 2 - b / 2) ^ 2 + 4 * 0 * (b / 2)
+  · change 0 < (a + 0 - b / 2 - b / 2) ^ 2 + 4 * 0 * (b / 2)
     nlinarith
-  · show b / 2 ≠ 0
+  · change b / 2 ≠ 0
     linarith
   · obtain ⟨ha, hb'⟩ := rates_of_δ₁_eq_zero (p := ⟨a, b / 2, 0, b / 2, d / ρ, ρ, η⟩) rfl
       (by simp only; linarith)
@@ -1025,11 +1111,11 @@ private theorem exists_labile_twin (hp : Nondegenerate .total p) (hη0 : 0 ≤ p
   have hθ₁ : p.θ₁ ≤ fastRate p := by linarith [hs.δ₁_nonneg]
   have hθ₂ : p.θ₂ ≤ fastRate p := by linarith [hs.δ₂_nonneg]
   refine exists_labile_of_apparent (q := apparent .total p) hab hb ?_ hs.ω_pos ?_
-  · show (initialRate .total p - slowRate p) / (fastRate p - slowRate p) ≤ 1
+  · change (initialRate .total p - slowRate p) / (fastRate p - slowRate p) ≤ 1
     rw [div_le_one (sub_pos.2 hab)]
     simp only [initialRate]
     nlinarith [hs.ρ_pos, hs.ρ_le_one]
-  · show (inputRate .total p - slowRate p) / (fastRate p - slowRate p) ≤ 1
+  · change (inputRate .total p - slowRate p) / (fastRate p - slowRate p) ≤ 1
     rw [div_le_one (sub_pos.2 hab)]
     simp only [inputRate]
     nlinarith
@@ -1120,6 +1206,65 @@ private theorem curve_eq_unforced {Y : Observation} {p : Params} (hp : Nondegene
   rw [curve_eq hp continuousOn_const (fun _ ⟨s, _, hs⟩ => absurd rfl hs) h ht]
   exact ApparentParams.curve_of_eqOn_zero _ ht fun s _ => measuredInput_zero Y p s
 
+/-- **Two-compartment biphasic decay: biphasic form and identifiable combinations.** Let `p`
+range over parameter sets `(θ₁, θ₂, δ₁, δ₂, ω, ρ, η)` (`Params`), inputs `u` over functions
+continuous on `t ≥ 0`, and solutions over pairs `(E₁, E₂)` with `IsSolution p u E₁ E₂`. For an
+observation `Y`, the total population `E = E₁ + E₂` with measured input `υ = u`, or the labile
+population `E₁` with `υ = η u` (`Observation.curve`, `Observation.measuredInput`), write
+`(a, b, c, d, h) = apparent Y p`, and call `p` nondegenerate for `Y` (`Nondegenerate Y p`) when
+`θ₁, θ₂ > 0`, `δ₁, δ₂ ≥ 0`, `ω > 0`, `0 < ρ ≤ 1`, the system matrix `M` with rows
+`(-(θ₁ + δ₁), δ₂)` and `(δ₁, -(θ₂ + δ₂))` has distinct eigenvalues,
+`(θ₁ + δ₁ - θ₂ - δ₂) ^ 2 + 4 δ₁ δ₂ > 0`, and `θ₁ ≠ θ₂` if `Y = E`, `δ₂ ≠ 0` if `Y = E₁`. Then:
+
+1. *The model.* For every `p` and `u` there is a solution, and two solutions agree on `t ≥ 0`.
+2. *Proposition 1.* If `p` is nondegenerate for `Y`, then `a > b > 0`,
+   `a + b = θ₁ + θ₂ + δ₁ + δ₂`, `a b = (θ₁ + δ₁)(θ₂ + δ₂) - δ₁ δ₂`, and the complex eigenvalues of
+   `M` are exactly `-a` and `-b`; `d = ω` and `c a + (1 - c) b = ρ θ₁ + (1 - ρ) θ₂` if `Y = E`, and
+   `d = ρ ω` and `c a + (1 - c) b = θ₁ + δ₁ + δ₂ (1 - 1 / ρ)` if `Y = E₁`. For every input, with
+   `0 < η ≤ 1` if `Y = E₁` and `u` is not zero on `t ≥ 0`, every solution's observed curve
+   equals the biphasic form `ApparentParams.curve` of `(a, b, c, d, h)` and `υ` at every `t ≥ 0`.
+3. *Proposition 2.* Let `p` and `p'` be nondegenerate for `Y`, with apparent parameters
+   `(a, b, c, d, h)` and `(a', b', c', d', h')` and `c, c' ∉ {0, 1}`. If solutions for `p` and
+   `p'` without input (`u = 0`) have the same observed curve on `t ≥ 0`, then `a' = a`, `b' = b`,
+   `c' = c` and `d' = d`. If `a' = a`, `b' = b`, `c' = c` and `d' = d`, with `0 < η, η' ≤ 1` if
+   `Y = E₁`, and inputs `u` for `p` and `u'` for `p'` have the same measured input on `t ≥ 0`,
+   not zero there, then solutions with the same observed curve on `t ≥ 0` have `h' = h`.
+4. *First example.* For `θ₁ = 2`, `ρ = 1`, `δ₁ = δ₂ = 0` and `u = 0`, every solution has
+   `E(t) = ω e^{-2t}` for `t ≥ 0`, whatever `θ₂`, `ω` and `η`; for `0 < θ₂ < 2` and `ω > 0` this
+   parameter set is nondegenerate for `E`, with `(a, b, c, d, h) = (2, θ₂, 1, ω, η)`.
+5. *Second example (population heterogeneity).* With `u(t) = e^{-2t}`, which is continuous and
+   positive, the parameter sets `(3, 1, 0, 0, 2, 1/4, 1/2)` and `(4, 1, 0, 0, 2, 1/6, 2/3)` are
+   nondegenerate for `E`, with apparent parameters `(3, 1, 1/4, 2, 1/2)` and
+   `(4, 1, 1/6, 2, 2/3)`, and every solution for either has `E(t) = 2 e^{-t}` for `t ≥ 0`.
+6. *Proposition 3.* If `p` is nondegenerate for `Y`, with `0 < η ≤ 1` if `Y = E₁`, then
+   infinitely many parameter sets that are nondegenerate for `Y`, with `0 < η ≤ 1` if `Y = E₁`,
+   have the apparent parameters of `p`. If `p` and `p'` are nondegenerate for `Y`, then equal
+   `a, b, c, d` give the same observed curve on `t ≥ 0` for all solutions without input, and
+   equal apparent parameters, with `0 < η, η' ≤ 1` if `Y = E₁`, give the same observed curve on
+   `t ≥ 0` for all solutions with inputs `u` for `p` and `u'` for `p'` that have the same
+   measured input on `t ≥ 0`. Every `(a, b, c, d, h)` with `a > b > 0`, `0 < c < 1`, `d > 0` and
+   `0 < h < 1` is `apparent Y p` for some `p` nondegenerate for `Y`, with `0 < η ≤ 1` if
+   `Y = E₁`.
+7. *Proposition 4.* If `p` is nondegenerate for `E`, `0 ≤ η ≤ 1`, and `u ≥ 0` on `t ≥ 0`, then
+   there are parameters `p'` nondegenerate for `E₁` with `0 < η' ≤ 1` and an input `u'`,
+   continuous and nonnegative on `t ≥ 0`, with measured input `η' u' = u` on `t ≥ 0`, such that
+   the total population of every solution for `(p, u)` equals the labile population of every
+   solution for `(p', u')` on `t ≥ 0`. In particular, for every measured input `υ`, continuous
+   and nonnegative on `t ≥ 0`, some `p` nondegenerate for `E` with input `υ` has such a `(p', u')`.
+
+Source: A. F. Brouwer, M. C. Eisenberg, J. V. Remais, P. A. Collender, R. Meza and
+J. N. Eisenberg, Environmental Science & Technology 51(4) (2017), 2186–2196: Eq. (4) (the
+model); Proposition 1 with Eqs. (5)–(9) (item 2, stated there "except for degenerate parameter
+combinations", with the degenerate cases `θ₁ = θ₂` for `E` and `δ₂ = 0` for `E₁` in the paragraph
+after it), with `a + b`, `a b` and `c a + (1 - c) b` as in Proposition 3 and the paragraph after
+Eq. (9); Proposition 2 (identifiability of `a, b, c, d, h`); Proposition 3 and its take-away (six
+parameters, seven with a known input, against four, five, pieces of information); Proposition 4
+with Example 2. Original to this formalization: item 1, the eigenvalue clause, the conditions of
+distinct eigenvalues and `c, c' ∉ {0, 1}`, the split of Proposition 2 into `a, b, c, d` from
+unforced curves and `h` from forced ones, items 4 and 5, the readings of "unidentifiable" as
+infinitely many parameter sets with the same apparent parameters, of "independent combinations"
+as apparent parameters filling an open set, and of "cannot be determined" as item 7, and the
+continuity of the inputs. -/
 theorem biphasic_decay_identifiability :
     -- the model is well posed for inputs continuous on `t ≥ 0`
     (∀ (p : Params) (u : ℝ → ℝ), ContinuousOn u (Ici 0) →
@@ -1272,9 +1417,9 @@ theorem biphasic_decay_identifiability :
         (by simp only; linarith)
       have h2' : (2 : ℝ) - θ₂ ≠ 0 := by linarith
       refine ⟨⟨⟨two_pos, h0, le_rfl, le_rfl, hω, one_pos, le_rfl⟩, ?_, ?_⟩, ?_⟩
-      · show 0 < (2 + 0 - θ₂ - 0) ^ 2 + 4 * 0 * 0
+      · change 0 < (2 + 0 - θ₂ - 0) ^ 2 + 4 * 0 * 0
         nlinarith
-      · show (2 : ℝ) ≠ θ₂
+      · change (2 : ℝ) ≠ θ₂
         linarith
       · simp only [apparent, ha, hb, initialRate, inputRate, initialAmount, add_zero,
           ApparentParams.mk.injEq, true_and]
@@ -1294,9 +1439,9 @@ theorem biphasic_decay_identifiability :
         Nondegenerate .total ⟨θ₁, 1, 0, 0, 2, ρ, η⟩ := by
       intro θ₁ ρ η hθ hρ hρ1
       refine ⟨⟨by linarith, one_pos, le_rfl, le_rfl, two_pos, hρ, hρ1⟩, ?_, ?_⟩
-      · show 0 < (θ₁ + 0 - 1 - 0) ^ 2 + 4 * 0 * 0
+      · change 0 < (θ₁ + 0 - 1 - 0) ^ 2 + 4 * 0 * 0
         nlinarith
-      · show θ₁ ≠ 1
+      · change θ₁ ≠ 1
         linarith
     refine ⟨⟨by fun_prop, fun t => exp_pos _⟩, hnd (by norm_num) (by norm_num) (by norm_num),
       hnd (by norm_num) (by norm_num) (by norm_num), ?_, ?_,
@@ -1341,9 +1486,9 @@ theorem biphasic_decay_identifiability :
     intro υ hυ hυ0
     have hp : Nondegenerate .total ⟨2, 1, 0, 0, 1, 1 / 2, 1 / 2⟩ := by
       refine ⟨⟨two_pos, one_pos, le_rfl, le_rfl, one_pos, by norm_num, by norm_num⟩, ?_, ?_⟩
-      · show (0 : ℝ) < (2 + 0 - 1 - 0) ^ 2 + 4 * 0 * 0
+      · change (0 : ℝ) < (2 + 0 - 1 - 0) ^ 2 + 4 * 0 * 0
         norm_num
-      · show (2 : ℝ) ≠ 1
+      · change (2 : ℝ) ≠ 1
         norm_num
     obtain ⟨p', u', h⟩ := twin _ υ hp (by norm_num) (by norm_num) hυ hυ0
     exact ⟨_, p', u', hp, h⟩
