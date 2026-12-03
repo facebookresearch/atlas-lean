@@ -8,6 +8,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 import MathlibExt.CategoryTheory.Monad.EilenbergMooreCopresentation
+import MathlibExt.CategoryTheory.Monad.EilenbergMooreDoctrine
 
 open CategoryTheory
 
@@ -192,3 +193,19 @@ example (G : Comonad C) :
   (StrongBaseChange.id (literal G)).comp (StrongBaseChange.id (literal G))
 
 end CategoryTheory.EilenbergMooreCopresentation
+
+namespace CategoryTheory.Monad.EMDoctrine
+
+-- Native lax transformations recover ordinary comparison data.
+example (C D : Type u₁) [Category.{v₁} C] [Category.{v₁} D]
+    (T : Monad C) (S : Monad D) (F : C ⥤ D) (M : EMBaseChange T S F) (A : C) :
+    (OneCell.baseChange (OneCell.ofBaseChange M)).comparison.app A = M.comparison.app A := rfl
+
+example (C : Type u₁) [Category.{v₁} C] (T : Monad C) :
+    (Object.ofMonad C T).monad = T := Object.ofMonad_monad C T
+
+example (C D : Type u₁) [Category.{v₁} C] [Category.{v₁} D]
+    (T : Monad C) (S : Monad D) (F : C ⥤ D) (M : EMBaseChange T S F) (A : T.Algebra) :
+    ((OneCell.ofBaseChange M).lift.obj A).A = F.obj A.A := rfl
+
+end CategoryTheory.Monad.EMDoctrine
