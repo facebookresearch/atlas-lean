@@ -11,6 +11,7 @@ module
 
 public import MathlibExt.Algebra.Homology.ChainComplexAugmentation
 public import MathlibExt.CategoryTheory.Abelian.Injective.AugmentedExactComparisonExistence
+public import MathlibExt.CategoryTheory.Abelian.Projective.ComplexLift
 public import Mathlib.Algebra.Homology.Opposite
 public import Mathlib.CategoryTheory.EpiMono
 
@@ -128,62 +129,13 @@ theorem exists_projectiveAugmentedExactComparison
     (ρ : Q ⟶ (ChainComplex.single₀ C).obj Y) [QuasiIso ρ]
     (hP : ∀ n : ℕ, Projective (P.X n)) (f : X ⟶ Y) :
     ∃ a : P ⟶ Q, a ≫ ρ = ε ≫ (ChainComplex.single₀ C).map f := by
-  let ι := ChainComplex.opCoaugmentation ρ
-  let κ := ChainComplex.opCoaugmentation ε
-  letI : Epi (ρ.f 0) := ChainComplex.epi_augmentation_f_zero ρ
-  letI : Mono (ι.f 0) := by
-    have hm : Mono ((ρ.f 0).op) := @CategoryTheory.op_mono_of_epi C _
-      (((ChainComplex.single₀ C).obj Y).X 0) (Q.X 0) (ρ.f 0)
-      (ChainComplex.epi_augmentation_f_zero ρ)
-    exact (ChainComplex.opCoaugmentation_f_zero ρ).symm ▸ hm
-  have hI : ∀ n : ℕ, Injective (P.op.X n) := by
-    intro n
-    letI : Projective (P.X n) := hP n
-    change Injective (Opposite.op (P.X n))
-    infer_instance
-  obtain ⟨a, ha⟩ := exists_augmentedExactComparison ι κ
-    (ChainComplex.opCoaugmentation_exact_zero ρ)
-    (ChainComplex.opCoaugmentation_exact_succ ρ) hI f.op
-  let b : P ⟶ Q := ((HomologicalComplex.opInverse C (ComplexShape.down ℕ)).map a).unop
-  refine ⟨b, ?_⟩
-  apply HomologicalComplex.hom_ext
-  intro n
-  cases n with
-  | zero =>
-    let m := (CochainComplex.single₀ Cᵒᵖ).map f.op
-    have hL : @Eq (Opposite.op Y ⟶ P.op.X 0)
-        ((ι ≫ a).f 0) ((ρ.f 0).op ≫ a.f 0) :=
-      (HomologicalComplex.comp_f ι a 0).trans
-        (congrArg (fun z => z ≫ a.f 0) (ChainComplex.opCoaugmentation_f_zero ρ))
-    have hR : @Eq (Opposite.op Y ⟶ P.op.X 0)
-        ((m ≫ κ).f 0) (f.op ≫ (ε.f 0).op) :=
-      (HomologicalComplex.comp_f m κ 0).trans
-        (congrArg₂ (fun z w => z ≫ w)
-          (CochainComplex.single₀_map_f_zero f.op) (ChainComplex.opCoaugmentation_f_zero ε))
-    have hCore : @Eq (Opposite.op Y ⟶ P.op.X 0)
-        ((ρ.f 0).op ≫ a.f 0) (f.op ≫ (ε.f 0).op) :=
-      hL.symm.trans ((HomologicalComplex.congr_hom ha 0).trans hR)
-    have hU := congrArg Quiver.Hom.unop hCore
-    have hUL : @Eq (P.X 0 ⟶ Y)
-        (((ρ.f 0).op ≫ a.f 0).unop) (b.f 0 ≫ ρ.f 0) :=
-      (CategoryTheory.unop_comp (f := (ρ.f 0).op) (g := a.f 0)).trans
-        (congrArg₂ (fun z w => z ≫ w)
-          (show (a.f 0).unop = b.f 0 from rfl)
-          (show ((ρ.f 0).op).unop = ρ.f 0 from rfl))
-    have hUR : @Eq (P.X 0 ⟶ Y)
-        ((f.op ≫ (ε.f 0).op).unop) (ε.f 0 ≫ f) :=
-      (CategoryTheory.unop_comp (f := f.op) (g := (ε.f 0).op)).trans
-        (congrArg₂ (fun z w => z ≫ w)
-          (show ((ε.f 0).op).unop = ε.f 0 from rfl) (show f.op.unop = f from rfl))
-    have hOriginalL : @Eq (P.X 0 ⟶ Y) ((b ≫ ρ).f 0) (b.f 0 ≫ ρ.f 0) := rfl
-    have hOriginalR : @Eq (P.X 0 ⟶ Y)
-        ((ε ≫ (ChainComplex.single₀ C).map f).f 0) (ε.f 0 ≫ f) :=
-      (HomologicalComplex.comp_f ε ((ChainComplex.single₀ C).map f) 0).trans
-        (congrArg (fun z => ε.f 0 ≫ z) (ChainComplex.single₀_map_f_zero f))
-    exact hOriginalL.trans (hUL.symm.trans (hU.trans (hUR.trans hOriginalR.symm)))
-  | succ n =>
-    exact (HomologicalComplex.isZero_single_obj_X (ComplexShape.down ℕ) 0 Y
-      (n + 1) (by omega)).eq_of_tgt _ _
+  have : Epi (ρ.f 0) := ChainComplex.epi_augmentation_f_zero ρ
+  exact ⟨ChainComplex.liftToAugmentedExact f P Q ε ρ hP
+      (ChainComplex.exact_augmentation ρ)
+      (ChainComplex.exact_succ_of_augmentedQuasiIso ρ),
+    ChainComplex.liftToAugmentedExact_commutes f P Q ε ρ hP
+      (ChainComplex.exact_augmentation ρ)
+      (ChainComplex.exact_succ_of_augmentedQuasiIso ρ)⟩
 
 /-- In an abelian category `C`, let `P` have projective terms and
 `ρ : Q → Y[0]` be a quasi-isomorphism. Maps `a,b : P → Q`
@@ -197,7 +149,7 @@ def projectiveAugmentedExactComparisonHomotopy
   let B := (HomologicalComplex.opFunctor C (ComplexShape.down ℕ)).map b.op
   have hI : ∀ n : ℕ, Injective (P.op.X n) := by
     intro n
-    letI : Projective (P.X n) := hP n
+    have : Projective (P.X n) := hP n
     change Injective (Opposite.op (P.X n))
     infer_instance
   have hAB : ι ≫ A = ι ≫ B := by

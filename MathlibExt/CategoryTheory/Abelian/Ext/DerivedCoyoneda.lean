@@ -14,6 +14,7 @@ Authors: @junekim623, @toskua
 module
 
 public import Mathlib.Algebra.Homology.ComplexShape
+public import Mathlib.Algebra.Category.Grp.Kernels
 public import Mathlib.Algebra.Homology.ShortComplex.HomologicalComplex
 public import Mathlib.Algebra.Homology.ShortComplex.Homology
 public import Mathlib.Algebra.Homology.ShortComplex.LeftHomology
@@ -66,20 +67,8 @@ noncomputable abbrev mappedCocomplex : CochainComplex AddCommGrpCat.{v} ℕ :=
 `I` an injective resolution of `Y`. The degree-`n` cocycle subgroup consists of maps
 `f : X → I^n` satisfying `f ≫ d_I^n=0`, with its inherited
 additive group structure. -/
-def cocycleSubgroup : AddSubgroup (X ⟶ R.cocomplex.X n) where
-  carrier := {f | f ≫ R.cocomplex.d n (n + 1) = 0}
-  add_mem' := fun {a b} ha hb => by
-    have ha' : a ≫ R.cocomplex.d n (n + 1) = 0 := ha
-    have hb' : b ≫ R.cocomplex.d n (n + 1) = 0 := hb
-    change (a + b) ≫ R.cocomplex.d n (n + 1) = 0
-    rw [Preadditive.add_comp, ha', hb', add_zero]
-  zero_mem' := by
-    change (0 : X ⟶ R.cocomplex.X n) ≫ R.cocomplex.d n (n + 1) = 0
-    rw [zero_comp]
-  neg_mem' := fun {a} ha => by
-    have ha' : a ≫ R.cocomplex.d n (n + 1) = 0 := ha
-    change (-a) ≫ R.cocomplex.d n (n + 1) = 0
-    rw [_root_.CategoryTheory.Preadditive.neg_comp, ha', neg_zero]
+def cocycleSubgroup : AddSubgroup (X ⟶ R.cocomplex.X n) :=
+  ((mappedCocomplex X R).d n (n + 1)).hom.ker
 
 /-- Let `C` be abelian with hom-set universe `v`, `X : C`, and
 `I` an injective resolution of `Y`. The degree-`n` cocycle subgroup of `Hom_C(X,I^n)` defines
@@ -117,11 +106,7 @@ lemma sc_f_apply (t : ↥(((mappedCocomplex X R).sc n).X₁)) :
 `Hom_C(X,I^n)` by its underlying morphism. -/
 def cocycleInclusion :
     cocyclesObj X R n ⟶ ((mappedCocomplex X R).sc n).X₂ :=
-  AddCommGrpCat.ofHom
-    { toFun := fun c ↦ ((c.val : X ⟶ R.cocomplex.X n) :
-        ↥(((mappedCocomplex X R).sc n).X₂))
-      map_zero' := rfl
-      map_add' := fun _ _ => rfl }
+  AddCommGrpCat.ofHom (cocycleSubgroup X R n).subtype
 
 /- The proof rewrites the index equality in C before using the mapped short-complex type. -/
 
@@ -144,48 +129,39 @@ lemma cocycle_wi :
 
 /- The kernel proof uses a C-valued intermediary for the index equality. -/
 
+private lemma cocycleSubgroup_eq_kernel :
+    cocycleSubgroup X R n = ((mappedCocomplex X R).sc n).g.hom.ker := by
+  ext f
+  change (f ≫ R.cocomplex.d n (n + 1) = 0) ↔
+    ((mappedCocomplex X R).sc n).g f = 0
+  have hn : (ComplexShape.up ℕ).next n = n + 1 :=
+    ComplexShape.next_eq' _ (ComplexShape.up_mk _ _ rfl)
+  constructor
+  · intro hf
+    have hg := sc_g_apply X R n f
+    rw [hg]
+    rw [← hn] at hf
+    exact hf
+  · intro hf
+    have hg := sc_g_apply X R n f
+    rw [hg] at hf
+    have h : f ≫ R.cocomplex.d n ((ComplexShape.up ℕ).next n) = 0 := hf
+    rwa [hn] at h
+
 /-- Let `C` be abelian with hom-set universe `v`, `X : C`, and
 `I` an injective resolution of `Y`. The degree-`n` cocycle inclusion is a kernel of the outgoing
 postcomposition differential `Hom_C(X,I^n) → Hom_C(X,I^(n+1))`. -/
 noncomputable def cocycleIsKernel :
-    IsLimit (KernelFork.ofι (cocycleInclusion X R n) (cocycle_wi X R n)) :=
-  Fork.IsLimit.mk _ (fun s ↦ AddCommGrpCat.ofHom
-    { toFun := fun x ↦
-        ⟨((s.ι x : X ⟶ R.cocomplex.X n)), by
-          have h : ((mappedCocomplex X R).sc n).g (s.ι x) = 0 :=
-            _root_.CategoryTheory.ConcreteCategory.congr_hom s.condition x
-          have hnext : (ComplexShape.up ℕ).next n = n + 1 :=
-            ComplexShape.next_eq' _ (ComplexShape.up_mk _ _ rfl)
-          have hg := sc_g_apply X R n (s.ι x)
-          rw [hg] at h
-          have h2 : ((s.ι x : X ⟶ R.cocomplex.X n) ≫
-              R.cocomplex.d n ((ComplexShape.up ℕ).next n)) = 0 := h
-          rw [hnext] at h2
-          exact h2⟩
-      map_zero' := by refine Subtype.ext ?_; exact map_zero _
-      map_add' := fun _ _ => by refine Subtype.ext ?_; exact map_add _ _ _ })
-    (by intro s; apply AddCommGrpCat.ext; intro x; rfl)
-    (fun s l hl ↦ by
-      apply AddCommGrpCat.ext
-      intro x
-      have h2 := _root_.CategoryTheory.ConcreteCategory.congr_hom hl x
-      have h3 : ((l x).val : X ⟶ R.cocomplex.X n) =
-          ((s.ι x : X ⟶ R.cocomplex.X n)) := h2
-      exact Subtype.ext h3)
+    IsLimit (KernelFork.ofι (cocycleInclusion X R n) (cocycle_wi X R n)) := by
+  simpa only [cocycleInclusion, cocyclesObj, cocycleSubgroup_eq_kernel,
+    AddCommGrpCat.kernelCone] using
+      AddCommGrpCat.kernelIsLimit ((mappedCocomplex X R).sc n).g
 
-variable [HasInjectiveResolutions C] [HasExt.{v} C]
+variable [HasExt.{v} C]
 
-/-- Let `C` be abelian with hom-set universe `v`, injective
-resolutions, and Ext in universe `v`. Let `X : C` and `I` be an
-injective resolution of `Y`. For `g : Y → Y′`, Ext postcomposition by its degree-zero
-class is the additive map `Ext^n(X,Y) → Ext^n(X,Y′)`. -/
-noncomputable abbrev extPostcompMk₀ {Y Y' : C} (g : Y ⟶ Y') (n : ℕ) :
-    _root_.CategoryTheory.Abelian.Ext X Y n →+ _root_.CategoryTheory.Abelian.Ext X Y' n :=
-  (_root_.CategoryTheory.Abelian.Ext.mk₀ g).postcomp X (add_zero n)
-
-/-- Let `C` be abelian with hom-set universe `v`, injective
-resolutions, and Ext in universe `v`. Let `X : C` and `I` be an
-injective resolution of `Y`. The projection from degree-`n` cocycles to `Ext^n(X,Y)`
+/-- Let `C` be abelian with hom-set universe `v` and Ext in universe `v`.
+Let `X : C` and let `I` be a supplied injective resolution of `Y`.
+The projection from degree-`n` cocycles to `Ext^n(X,Y)`
 sends `f : X → I^n` to the canonical Ext class represented by that
 resolution cocycle. -/
 noncomputable def cocycleToExt :
@@ -196,8 +172,7 @@ noncomputable def cocycleToExt :
       map_add' := fun a b ↦
         (R.add_extMk a.val b.val (n + 1) rfl a.property b.property).symm }
 
-/-- Let `C` be abelian with hom-set universe `v`, injective
-resolutions, and Ext in universe `v`. Let `X : C` and `I` be an
+/-- Let `C` be abelian with hom-set universe `v`, let `X : C`, and let `I` be a supplied
 injective resolution of `Y`. The incoming Hom-complex differential factors through the
 cocycle subgroup, giving the boundary map from its preceding term
 to the degree-`n` cocycles. -/
@@ -206,7 +181,7 @@ noncomputable def cyclesLiftMap :
   (cocycleIsKernel X R n).lift
     (KernelFork.ofι _ (((mappedCocomplex X R).sc n).zero))
 
-omit [HasInjectiveResolutions C] [HasExt C] in
+omit [HasExt C] in
 /-- Let `C` be abelian with hom-set universe `v`, let `X : C`, and let `I` be a supplied
 injective resolution of `Y`. The incoming boundary map followed by the cocycle inclusion
 is the incoming differential of the degree-`n` Hom short complex. -/
@@ -216,15 +191,13 @@ lemma cyclesLiftMap_spec (t : ↥(((mappedCocomplex X R).sc n).X₁)) :
       ((((mappedCocomplex X R).sc n).f t : X ⟶ R.cocomplex.X n)) := by
   have hfac : cyclesLiftMap X R n ≫ cocycleInclusion X R n =
       ((mappedCocomplex X R).sc n).f := by
-    apply AddCommGrpCat.ext
-    intro t
-    rfl
+    exact (cocycleIsKernel X R n).fac
+      (KernelFork.ofι _ (((mappedCocomplex X R).sc n).zero)) WalkingParallelPair.zero
   exact _root_.CategoryTheory.ConcreteCategory.congr_hom hfac t
 
-omit [HasInjectiveResolutions C] in
-/-- Let `C` be abelian with hom-set universe `v`, injective
-resolutions, and Ext in universe `v`. Let `X : C` and `I` be an
-injective resolution of `Y`. If a degree-zero cocycle `f : X → I⁰` represents the zero
+/-- Let `C` be abelian with hom-set universe `v` and Ext in universe `v`.
+Let `X : C` and let `I` be a supplied injective resolution of `Y`.
+If a degree-zero cocycle `f : X → I⁰` represents the zero
 class in `Ext⁰(X,Y)`, then `f=0`. -/
 lemma extMk_zero_eq_zero {f : X ⟶ R.cocomplex.X 0}
     (hf : f ≫ R.cocomplex.d 0 1 = 0) (h0 : R.extMk f 1 rfl hf = 0) : f = 0 := by
@@ -248,13 +221,12 @@ lemma extMk_zero_eq_zero {f : X ⟶ R.cocomplex.X 0}
   rw [hfi, zero_comp] at h2
   exact h2
 
-omit [HasInjectiveResolutions C] in
 /- The proof handles predecessor and successor indices in explicitly typed C-valued
 intermediaries. -/
 
-/-- Let `C` be abelian with hom-set universe `v`, injective
-resolutions, and Ext in universe `v`. Let `X : C` and `I` be an
-injective resolution of `Y`. Every incoming boundary maps to zero under the cocycle
+/-- Let `C` be abelian with hom-set universe `v` and Ext in universe `v`.
+Let `X : C` and let `I` be a supplied injective resolution of `Y`.
+Every incoming boundary maps to zero under the cocycle
 projection to `Ext^n(X,Y)`. -/
 lemma cocycle_wπ :
     cyclesLiftMap X R n ≫ cocycleToExt X R n = 0 := by
@@ -303,10 +275,9 @@ lemma cocycle_wπ :
       exact ⟨_, hmem⟩
     exact hvan
 
-omit [HasInjectiveResolutions C] in
-/-- Let `C` be abelian with hom-set universe `v`, injective
-resolutions, and Ext in universe `v`. Let `X : C` and `I` be an
-injective resolution of `Y`. If two degree-`n` cocycles represent the same Ext class,
+/-- Let `C` be abelian with hom-set universe `v` and Ext in universe `v`.
+Let `X : C` and let `I` be a supplied injective resolution of `Y`.
+If two degree-`n` cocycles represent the same Ext class,
 any additive-group map from cocycles annihilating incoming boundaries
 takes them to the same value. -/
 lemma cocycle_indep (s : CokernelCofork (cyclesLiftMap X R n))
@@ -364,9 +335,9 @@ lemma cocycle_indep (s : CokernelCofork (cyclesLiftMap X R n))
       exact hfin
     exact sub_eq_zero.mp hsub2
 
-/-- Let `C` be abelian with hom-set universe `v`, injective
-resolutions, and Ext in universe `v`. Let `X : C` and `I` be an
-injective resolution of `Y`. The cocycle projection to `Ext^n(X,Y)` exhibits that group
+/-- Let `C` be abelian with hom-set universe `v` and Ext in universe `v`.
+Let `X : C` and let `I` be a supplied injective resolution of `Y`.
+The cocycle projection to `Ext^n(X,Y)` exhibits that group
 as the cokernel of the incoming boundary map into the cocycles. -/
 noncomputable def cocycleCokernelIsColimit :
     IsColimit (CokernelCofork.ofπ (cocycleToExt X R n) (cocycle_wπ X R n)) := by
@@ -454,9 +425,9 @@ noncomputable def cocycleCokernelIsColimit :
 
 /- The abbreviation keeps its projections reducible for short-complex rewrite motives. -/
 
-/-- Let `C` be abelian with hom-set universe `v`, injective
-resolutions, and Ext in universe `v`. Let `X : C` and `I` be an
-injective resolution of `Y`. The cocycle kernel and its quotient to `Ext^n(X,Y)` give
+/-- Let `C` be abelian with hom-set universe `v` and Ext in universe `v`.
+Let `X : C` and let `I` be a supplied injective resolution of `Y`.
+The cocycle kernel and its quotient to `Ext^n(X,Y)` give
 left-homology data for the degree-`n` short complex of `Hom_C(X,I)`:
 its homology object is the Ext group. -/
 noncomputable abbrev homologyDataExt :
@@ -470,10 +441,12 @@ noncomputable abbrev homologyDataExt :
   wπ := cocycle_wπ X R n
   hπ := cocycleCokernelIsColimit X R n
 
-/-- Let `C` be abelian with hom-set universe `v`, injective
-resolutions, and Ext in universe `v`. Let `X : C` and `I` be an
-injective resolution of `Y`. The chosen resolution comparisons and its Ext homology
-presentation give an additive equivalence
+variable [HasInjectiveResolutions C]
+
+/-- Let `C` be abelian with hom-set universe `v` and Ext in universe `v`.
+Let `X : C` and let `I` be a supplied injective resolution of `Y`.
+Category-wide injective resolutions define the right-derived functor;
+the supplied resolution and its Ext homology presentation give an additive equivalence
 `R^nHom_C(X,-)(Y) ≃+ Ext^n(X,Y)`. -/
 noncomputable def rightDerivedCoyonedaObjAddEquiv :
     ↥(((preadditiveCoyoneda.obj (Opposite.op X)).rightDerived n).obj Y) ≃+
@@ -484,8 +457,7 @@ noncomputable def rightDerivedCoyonedaObjAddEquiv :
 
 /- The cochain compatibility equation is exposed in C before rewriting subgroup membership. -/
 
-/-- Let `C` be abelian with hom-set universe `v`, injective
-resolutions, and Ext in universe `v`. Let `X : C` and `I` be an
+/-- Let `C` be abelian with hom-set universe `v`, let `X : C`, and let `I` be a supplied
 injective resolution of `Y`. For an injective resolution `I′` of `Y′` and a lift
 `φ : I → I′` of `g : Y → Y′`, the map on degree-`n` cocycles
 is postcomposition `f ↦ f ≫ φ^n`. -/
@@ -514,7 +486,7 @@ noncomputable def gammaCyclesMap {Y' : C} (R' : InjectiveResolution Y')
         refine Subtype.ext ?_
         simp [Preadditive.add_comp] }
 
-omit [HasInjectiveResolutions C] [HasExt C] in
+omit [HasExt C] in
 /-- Let `C` be abelian with hom-set universe `v`, let `X : C`, and let `I,I′` be supplied
 injective resolutions of `Y,Y′`. For a resolution lift `φ : I → I′` over `g : Y → Y′`,
 postcomposition on cocycles commutes with their inclusions into
@@ -531,9 +503,9 @@ lemma gammaCyclesMap_commi {Y' : C} (R' : InjectiveResolution Y')
   intro c
   rfl
 
-/-- Let `C` be abelian with hom-set universe `v`, injective
-resolutions, and Ext in universe `v`. Let `X : C` and `I` be an
-injective resolution of `Y`. A resolution lift `φ : I → I′` over `g : Y → Y′` gives
+/-- Let `C` be abelian with hom-set universe `v` and Ext in universe `v`.
+Let `X : C` and let `I` be a supplied injective resolution of `Y`.
+A resolution lift `φ : I → I′` over `g : Y → Y′` gives
 left-homology map data: its cycle map is postcomposition by `φ^n`,
 and its Ext map is postcomposition by the degree-zero class of `g`. -/
 noncomputable def gammaMapData {Y' : C} (R' : InjectiveResolution Y')
@@ -545,7 +517,7 @@ noncomputable def gammaMapData {Y' : C} (R' : InjectiveResolution Y')
           (ComplexShape.up ℕ)).map φ.hom))
       (homologyDataExt X R n) (homologyDataExt X R' n) where
   φK := gammaCyclesMap X R n R' φ
-  φH := AddCommGrpCat.ofHom (extPostcompMk₀ X g n)
+  φH := ((Abelian.extFunctorObj X n).map g)
   commi := gammaCyclesMap_commi X R n R' φ
   -- Entirely term-style (`Category.assoc` and `congrArg` with explicit
   -- lambdas, checked by `exact` at default transparency): no `rw`/`simp`
@@ -586,9 +558,9 @@ noncomputable def gammaMapData {Y' : C} (R' : InjectiveResolution Y')
     intro c
     exact R.extMk_comp_mk₀ c.val (n + 1) rfl c.property φ
 
-/-- Let `C` be abelian with hom-set universe `v`, injective
-resolutions, and Ext in universe `v`. Let `X : C` and `I` be an
-injective resolution of `Y`. For a resolution lift over `g : Y → Y′`, the additive
+/-- Let `C` be abelian with hom-set universe `v`, category-wide injective resolutions and
+Ext in universe `v`. Let `X : C` and let `I` be a supplied injective resolution of `Y`.
+For a resolution lift over `g : Y → Y′`, the additive
 comparisons intertwine the derived coefficient map with
 `a ↦ a.comp(Ext.mk₀(g))` on `Ext^n(X,Y)`. -/
 theorem rightDerivedCoyonedaObjAddEquiv_naturality {Y' : C}
@@ -623,13 +595,13 @@ theorem rightDerivedCoyonedaObjAddEquiv_naturality {Y' : C}
       ((congrArg (fun x => x ≫ (homologyDataExt X R' n).homologyIso.hom)
         (Iso.inv_hom_id _)).trans (Category.id_comp _))
   have hφH : (gammaMapData X R n R' φ).φH =
-      AddCommGrpCat.ofHom (extPostcompMk₀ X g n) := rfl
+      ((Abelian.extFunctorObj X n).map g) := rfl
   have hmor : (F.rightDerived n).map g ≫
       ((R'.isoRightDerivedObj F n).trans
         (homologyDataExt X R' n).homologyIso).hom =
       ((R.isoRightDerivedObj F n).trans
         (homologyDataExt X R n).homologyIso).hom ≫
-      AddCommGrpCat.ofHom (extPostcompMk₀ X g n) := by
+      ((Abelian.extFunctorObj X n).map g) := by
     rw [hmap, hmap2]
     change (((R.isoRightDerivedObj F n).hom ≫ _root_.CategoryTheory.ShortComplex.homologyMap scMap ≫
         (R'.isoRightDerivedObj F n).inv) ≫
@@ -637,7 +609,7 @@ theorem rightDerivedCoyonedaObjAddEquiv_naturality {Y' : C}
           (homologyDataExt X R' n).homologyIso.hom)) =
       (((R.isoRightDerivedObj F n).hom ≫
         (homologyDataExt X R n).homologyIso.hom) ≫
-        AddCommGrpCat.ofHom (extPostcompMk₀ X g n))
+        ((Abelian.extFunctorObj X n).map g))
     exact (Category.assoc _ _ _).trans
       ((congrArg (fun x => ((R.isoRightDerivedObj F n).hom ≫
         _root_.CategoryTheory.ShortComplex.homologyMap scMap) ≫ x) key').trans
