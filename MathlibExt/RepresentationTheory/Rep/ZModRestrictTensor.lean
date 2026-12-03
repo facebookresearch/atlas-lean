@@ -13,7 +13,7 @@ public import Mathlib.LinearAlgebra.TensorProduct.Basic
 public import MathlibExt.RepresentationTheory.Rep.ZModRestrict
 
 /-!
-# Tensor compatibility for restriction from `ZMod n` to `ℤ`
+# Tensor compatibility for restriction from residue rings to the integers
 
 Let `G` be a group in universe `u`, `n` a natural number, and `A`, `B`
 representations of `G` over `ZMod n` whose coefficient carriers lie in universe zero.

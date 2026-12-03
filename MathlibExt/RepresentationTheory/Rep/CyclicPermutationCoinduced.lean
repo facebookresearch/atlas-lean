@@ -144,6 +144,19 @@ theorem cyclicPermutationCoinducedLinearEquiv_apply
     unfold cyclicPermutationCoinducedLinearEquiv
     rfl
 
+/-- Let `k` be a commutative ring, `G` a group, and `A` a representation with the
+original group and coefficient-carrier universe. For a surjective character
+`χ : G → Multiplicative (ZMod ℓ)`, the inverse coinduction comparison evaluates a
+coinduced function at the chosen lift of `i`, then acts by the inverse of that lift. -/
+@[simp]
+theorem cyclicPermutationCoinducedLinearEquiv_symm_apply
+    (ell : ℕ) (chi : G →* Multiplicative (ZMod ell))
+    (hsurj : Function.Surjective chi) (A : Rep.{u} k G)
+    (F : coind chi.ker.subtype (Rep.res chi.ker.subtype A)) (i : ZMod ell) :
+    (cyclicPermutationCoinducedLinearEquiv ell chi hsurj A).symm F i =
+      A.ρ (cyclicCharacterLift chi hsurj i)⁻¹
+        (F.1 (cyclicCharacterLift chi hsurj i)) := rfl
+
 /-- Let k be a commutative ring and G a group in universe u,
 and let A be a k-linear G-representation with coefficient carrier u.
 Let χ:G→Multiplicative(ZMod ℓ) be surjective and H=ker χ.
@@ -186,6 +199,18 @@ theorem cyclicPermutationCoinducedIso_hom_apply
     unfold cyclicPermutationCoinducedIso
       cyclicPermutationCoinducedLinearEquiv
     rfl
+
+/-- For a surjective character and the original group/coefficient universe, the
+inverse representation isomorphism evaluates the coinduced function at the chosen
+character lift and applies the inverse lift action. -/
+@[simp]
+theorem cyclicPermutationCoinducedIso_inv_apply
+    (ell : ℕ) (chi : G →* Multiplicative (ZMod ell))
+    (hsurj : Function.Surjective chi) (A : Rep.{u} k G)
+    (F : coind chi.ker.subtype (Rep.res chi.ker.subtype A)) (i : ZMod ell) :
+    (cyclicPermutationCoinducedIso ell chi hsurj A).inv.hom F i =
+      A.ρ (cyclicCharacterLift chi hsurj i)⁻¹
+        (F.1 (cyclicCharacterLift chi hsurj i)) := rfl
 
 /-- Let k be a commutative ring and G a group in universe u,
 and let A be a k-linear G-representation with coefficient carrier u.

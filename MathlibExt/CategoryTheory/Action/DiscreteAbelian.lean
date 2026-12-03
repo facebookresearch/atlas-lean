@@ -303,7 +303,7 @@ variable {G : Type u} [Group G] [TopologicalSpace G]
 /-- Let G be a group with a topology, X a jointly continuous additive action on a discrete abelian
 group and x∈X. The stabilizer subgroup {g:g•x=x} is open in G, as the inverse image of the open
 singleton {x} under its orbit map. -/
-lemma stabilizer_isOpen (X : DiscreteAbelianAction.{u, v} G) (x : underlying X) :
+private lemma stabilizer_isOpen (X : DiscreteAbelianAction.{u, v} G) (x : underlying X) :
     IsOpen (MulAction.stabilizer G x : Set G) := _root_.stabilizer_isOpen G x
 
 variable [IsTopologicalGroup G]
@@ -311,7 +311,7 @@ variable [IsTopologicalGroup G]
 /-- Let G be a topological group and M a discrete abelian group with a distributive G-action. Joint
 continuity of G×M→M is equivalent to openness of the stabilizer subgroup of each x∈M. The monoid
 and coefficient sizes need no equality or finiteness condition. -/
-lemma continuousSMul_iff_open_stabilizers (M : Type v) [AddCommGroup M]
+private lemma continuousSMul_iff_open_stabilizers (M : Type v) [AddCommGroup M]
     [TopologicalSpace M] [DiscreteTopology M] [DistribMulAction G M] :
     ContinuousSMul G M ↔ ∀ x : M, IsOpen (MulAction.stabilizer G x : Set G) :=
   continuousSMul_iff_stabilizer_isOpen
