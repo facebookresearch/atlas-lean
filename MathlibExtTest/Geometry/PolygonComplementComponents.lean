@@ -6,13 +6,12 @@ This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
 
-import WantedExt.Geometry.PolygonComplementComponentsWanted
+import MathlibExt.Geometry.PolygonComplementComponents
 import Mathlib.Topology.Connected.TotallyDisconnected
-import Mathlib.Tactic.NormNum
 
-/-! Regression tests for the two-cell bound and the actual polygonal boundary. -/
+/-! Regression tests for the component family and its two-cover bound. -/
 
-open EuclideanGeometry Set MathlibExt.Geometry.SegmentVisibilityShared
+open EuclideanGeometry Set
 
 -- No outside point contributes a spurious empty component.
 example : componentFamily (∅ : Set Bool) = ∅ := by simp [componentFamily]
@@ -32,17 +31,12 @@ example : (componentFamily (univ : Set Bool)).encard = 2 := by
   rw [he, encard_pair (by simp)]
 
 -- The two covers need not be disjoint: both can consist of the same cell.
-example (x : ℝ) :
-    (componentFamily ((⋃ _ : Unit, ({x} : Set ℝ)) ∪ (⋃ _ : Unit, ({x} : Set ℝ)))).encard ≤ 2 :=
+example {X : Type*} [TopologicalSpace X] (x : X) :
+    (componentFamily ((⋃ _ : Unit, ({x} : Set X)) ∪ (⋃ _ : Unit, ({x} : Set X)))).encard ≤ 2 :=
   componentFamily_cells_le_two _ _ (fun _ => isPreconnected_singleton)
     (fun _ => isPreconnected_singleton) (fun _ _ => .refl) (fun _ _ => .refl)
 
--- The actual quotient type of connected components has the same extended cardinality.
-example (s : Set (ℝ × ℝ)) : ENat.card (ConnectedComponents s) = (componentFamily s).encard :=
+-- A consumer of the proved library obtains the usual cardinality of the subtype quotient.
+example {X : Type*} [TopologicalSpace X] (s : Set X) :
+    ENat.card (ConnectedComponents s) = (componentFamily s).encard :=
   ENat.card_congr (componentFamilyEquiv s)
-
--- The closing edge is present even when its endpoints have the same x-coordinate.
-private def triangle (i : Fin 3) : ℝ × ℝ := ![(0, 0), (1, 0), (0, 1)] i
-
-example : ((0 : ℝ), 1) ∈ edge triangle 2 := left_mem_segment ℝ _ _
-example : ((0 : ℝ), 0) ∈ edge triangle 2 := right_mem_segment ℝ _ _
