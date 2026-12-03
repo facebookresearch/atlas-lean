@@ -280,6 +280,54 @@ example (x y : Nat) (t : BinaryTree Nat) (hOrd : Ordered t) :
 
 example : (SplayTree.delete 4 balanced).numNodes = 6 := by decide
 
+/-- The join fixture: deleting `8` promotes `7` via a `splayMax` that rotates
+the right spine `1 → 3 → 5 → 7` of the left subtree. -/
+private def joinTree : BinaryTree Nat :=
+  .node 8 (.node 1 .nil (.node 3 .nil (.node 5 .nil (.node 7 .nil .nil))))
+    (.node 9 .nil .nil)
+
+/-- Deleting `8` from the join fixture promotes `7`, not a successor: the exact
+resulting tree, not only its inorder traversal. -/
+example : SplayTree.delete 8 joinTree =
+    .node 7 (.node 3 (.node 1 .nil .nil) (.node 5 .nil .nil))
+      (.node 9 .nil .nil) := by decide
+
+/-- `splayMax` on the left subtree of the join fixture rotates its right spine. -/
+example : SplayTree.splayMax
+      (.node 1 .nil (.node 3 .nil (.node 5 .nil (.node 7 .nil .nil)))) =
+    .node 7 (.node 3 (.node 1 .nil .nil) (.node 5 .nil .nil)) .nil := by decide
+
+/-- An unordered tree: `5` is present, but the splayed root is `1`. -/
+private def unorderedTree : BinaryTree Nat := .node 1 (.node 5 .nil .nil) .nil
+
+/-- Deleting `5` from the unordered tree is a miss and returns the tree unchanged. -/
+example : SplayTree.delete 5 unorderedTree = unorderedTree := by decide
+
+/-- The same miss for insertion: the splay misses `5`, so a second `5` is added
+at the root. -/
+example : SplayTree.nipkowInsert 5 unorderedTree =
+    .node 5 (.node 1 (.node 5 .nil .nil) .nil) .nil := by decide
+
+/-- An ordered hit, exactly: deleting the root `2` promotes `1`. -/
+example : SplayTree.delete 2
+      (.node 2 (.node 1 .nil .nil) (.node 3 .nil .nil) : BinaryTree Nat) =
+    .node 1 .nil (.node 3 .nil .nil) := by decide
+
+/-- An ordered hit for insertion: inserting the root key returns the splayed tree. -/
+example : SplayTree.nipkowInsert 2
+      (.node 2 (.node 1 .nil .nil) (.node 3 .nil .nil) : BinaryTree Nat) =
+    .node 2 (.node 1 .nil .nil) (.node 3 .nil .nil) := by decide
+
+/-- An ordered miss, exactly: deleting absent `0` returns the splayed tree,
+with `1` at the root, not the original tree. -/
+example : SplayTree.delete 0
+      (.node 2 (.node 1 .nil .nil) (.node 3 .nil .nil) : BinaryTree Nat) =
+    .node 1 .nil (.node 2 .nil (.node 3 .nil .nil)) := by decide
+
+/-- Inserting into the empty tree creates a singleton. -/
+example : SplayTree.nipkowInsert 0 (BinaryTree.nil : BinaryTree Nat) =
+    .node 0 .nil .nil := by decide
+
 example : SplayTree.root? (SplayTree.nipkowInsert 0 balanced) = some 0 := by decide
 
 example : SplayTree.root? (SplayTree.nipkowInsert 8 balanced) = some 8 := by decide
@@ -328,6 +376,7 @@ example :
 #check SplayTree.numNodes_splayMax
 #check SplayTree.ordered_splayMax
 #check SplayTree.splay_max_eq_splay
+#check SplayTree.exists_max_splay
 #check SplayTree.mem_delete
 #check SplayTree.ordered_delete
 #check SplayTree.inorder_delete
@@ -345,6 +394,7 @@ example :
 #print axioms SplayTree.numNodes_splayMax
 #print axioms SplayTree.ordered_splayMax
 #print axioms SplayTree.splay_max_eq_splay
+#print axioms SplayTree.exists_max_splay
 #print axioms SplayTree.mem_delete
 #print axioms SplayTree.ordered_delete
 #print axioms SplayTree.inorder_delete

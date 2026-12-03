@@ -131,6 +131,27 @@ example : costDelete 5 path4 = 1 := rfl
 
 example : delete 1 path4 = .node 3 (.node 2 .nil .nil) (.node 4 .nil .nil) := rfl
 
+/-- The join fixture: deleting `8` promotes `7` via a `splayMax` that rotates
+the right spine of the left subtree. -/
+def joinTree : BinaryTree ℕ :=
+  .node 8 (.node 1 .nil (.node 3 .nil (.node 5 .nil (.node 7 .nil .nil))))
+    (.node 9 .nil .nil)
+
+/-- Deleting `8` from the join fixture: the exact resulting tree. -/
+example : delete 8 joinTree =
+    .node 7 (.node 3 (.node 1 .nil .nil) (.node 5 .nil .nil))
+      (.node 9 .nil .nil) := by decide
+
+/-- Deleting `8` from the join fixture: the splay costs 1 and the `splayMax`
+on the left subtree costs 3, for a total charge of 4. -/
+example : costDelete 8 joinTree = 4 := rfl
+
+/-- Inserting into the empty tree charges 1 in this cost model: a splay with
+no rotations still costs one. -/
+example : costInsert 0 (.nil : BinaryTree ℕ) = 1 := rfl
+
+example : cost 0 (.nil : BinaryTree ℕ) = 1 := rfl
+
 /-- Inserting below the minimum costs the splay alone; the rebuild is free. -/
 example : costInsert 0 path4 = cost 0 path4 := rfl
 

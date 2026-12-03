@@ -43,12 +43,13 @@ nodes of the subtree (`potential`).
   `3 log₂ n + 1`.
 * `balance_theorem`: any `m` successive splays starting from an `n`-node tree cost in total
   at most `m (3 log₂ n + 1) + n log₂ n`, the explicit form of Theorem 1 (Balance Theorem).
-* `amortized_splayMax_le`: the amortized cost of `splayMax t` is at most `3 log₂ n + 1`
-  in the repo's rotation-based cost model (the FDSA/AFP `A_splay_max` analogue; AFP
-  states `3 * φ t + 1` with `φ t = log₂ (size1 t)`).
-* `amortized_delete_le`: the amortized cost of `delete x t` is at most `5 log₂ n + 2`
-  in the repo's rotation-based cost model (the FDSA/AFP `A_delete` analogue; AFP
-  states `6 log₂ (size1 t) + 2`).
+* `amortized_splayMax_le`: the amortized cost of `splayMax t` on an `n`-node
+  search tree is at most `3 log₂ n + 1` in the repo's rotation-based cost
+  model (the FDSA/AFP `A_splay_max` analogue; AFP states `3 * φ t + 1`
+  with `φ t = log₂ (size1 t)`).
+* `amortized_delete_le`: the amortized cost of `delete x t` on an `n`-node
+  search tree is at most `5 log₂ n + 2` in the repo's rotation-based cost
+  model (the FDSA/AFP `A_delete` analogue; AFP states `6 log₂ (size1 t) + 2`).
 * `amortized_nipkowInsert_le`: the amortized cost of the book's `nipkowInsert x t`
   is at most `4 log₂ n + 2` in the repo's rotation-based cost model (the FDSA/AFP
   `A_insert` analogue; AFP states `4 log₂ (size1 t) + 2`). The tree is the same as
@@ -816,7 +817,11 @@ def costDelete [LinearOrder α] (x : α) (t : BinaryTree α) : ℕ :=
 of the splay; the rebuilding of the tree around the new root is free, as in Nipkow's
 time function `Tinsert = Tsplay` (FDSA Appendix B.9). It charges the book's
 splay-then-rebuild: `SplayTree.insert x t` is the same tree (`insert_eq_nipkowInsert`),
-but the `split` that `SplayTree.insert` performs instead of the rebuild is not charged. -/
+but the `split` that `SplayTree.insert` performs instead of the rebuild is not charged.
+Exception: on the empty tree this cost is `1` (a splay with no rotations still costs
+one), whereas the reference's time function `Tinsert` is `0` there. The two cost models
+agree on nonempty trees, where only the splay is charged; this cost counts rotations
+(or one if none), not time-function steps. -/
 def costInsert [LinearOrder α] (x : α) (t : BinaryTree α) : ℕ :=
   cost x t
 
@@ -1013,7 +1018,9 @@ private theorem rotationsMax_eq_rotations_aux [LinearOrder α] (n : Nat) (t : Bi
                           _ = rotations a (.node k l (.node rk rl (.node s b c))) :=
                               hrot.symm
 
-/-- **Splaying for the maximum costs as many rotations as splaying for that key.** -/
+/-- **Splaying for the rightmost key costs as many rotations as splaying for
+an upper bound.** For a search tree `t` and a key `a` at least every key of
+`t`, splaying for the rightmost key costs as many rotations as splaying for `a`. -/
 public theorem rotationsMax_eq_rotations [LinearOrder α] {t : BinaryTree α}
     (hOrd : BinarySearchTree.Ordered t) {a : α} (ha : ∀ y ∈ t, y ≤ a) :
     rotationsMax t = rotations a t :=
@@ -1033,7 +1040,7 @@ public theorem amortized_splayMax_le [LinearOrder α] (t : BinaryTree α)
   cases t with
   | nil => simp [costMax, rotationsMax, splayMax_nil, potential, Real.logb_zero]
   | node k l r =>
-      obtain ⟨a, ha, hEq⟩ := exists_max_splay hOrd (by simp)
+      obtain ⟨a, -, ha, hEq⟩ := exists_max_splay hOrd (by simp)
       have hcost : costMax (.node k l r) = cost a (.node k l r) := by
         simp only [costMax, cost, rotationsMax_eq_rotations hOrd ha]
       rw [hEq, hcost]
