@@ -53,9 +53,10 @@ the state `(x, 1 - x)`, and `IsSolution P ι p` says that `p` solves `ẋ = fiel
 * `replicator_dynamics_of_self_restraint`: for all real parameters, the replicator equation
   `ẋ = x (1 - x) (π_G - π_S) = x (1 - x) (Δ - η c x - σ_ι (ζ₀ - ζ₁ x))`; forward solutions from
   every share in `[0, 1]`, which stay in `[0, 1]`; the rest points (`0`, `1` and `x̂_ι` when
-  `η c ≠ σ_ι ζ₁`); the existence conditions of an interior `x̂_ι` and the stability of the rest
-  points in the regimes `η c > σ_ι ζ₁` and `η c < σ_ι ζ₁`; and, for `η, c, σ, ρ, ζ₁ > 0`, the
-  effect of the declaration and the comparative statics of an interior stable `x̂_ι`.
+  `η c ≠ σ_ι ζ₁`); in each of the regimes `η c > σ_ι ζ₁` and `η c < σ_ι ζ₁`, the condition for
+  `x̂_ι ∈ (0, 1)` and, when it holds, the stability of `0`, `1` and `x̂_ι`; and, for
+  `η, c, σ, ρ, ζ₁ > 0`, the effect of the declaration and the comparative statics of an interior
+  rest point `x̂_ι` of the regime `η c > σ_ι ζ₁`.
 * `gain_lt_of_mem_Ioo`: if `ζ₀ > ζ₁ > 0`, then `Δ < (ζ₀ / ζ₁) η c` at every interior rest point
   of the regime `η c > σ_ι ζ₁`.
 
@@ -284,13 +285,12 @@ against going out and `π_G(0) = u_out - σ_ι ζ₀` against staying home, and 
 
 Source: K. Kurita and S. Managi, Dynamic Games and Applications 12 (2022) 168–182, Eqs. (1)–(5)
 and (10) give the payoffs `π_G(x) = u_out - η x c - (1 + ρ ι) σ (ζ₀ - ζ₁ x)` and `π_S = u_home`
-and the replicator dynamics of the share going out. The payoff matrix, which carries these
-payoffs since `π_G` is affine in `x`, is original to this formalization; forward solutions are
-standard; not stated in the cited source. -/
+and the replicator dynamics of the share going out. The payoff matrix is original to this
+formalization; the notion of forward solution is standard; not stated in the cited source. -/
 def IsSolution (P : Params) (ι : Fin 2) (p : ℝ → ℝ) : Prop :=
   ∀ t, 0 ≤ t → HasDerivAt p (field P ι (p t)) t
 
-/-- **Interior rest point of the self-restraint replicator dynamics.**
+/-- **Formula for the rest point `x̂_ι` of the self-restraint replicator dynamics.**
 `x̂_ι = (Δ - σ_ι ζ₀) / (η c - σ_ι ζ₁)`, where `Δ = u_out - u_home` and `σ_ι = (1 + ρ ι) σ`.
 Division by zero gives `0`, so `x̂_ι = 0` when `η c = σ_ι ζ₁`.
 
@@ -369,26 +369,28 @@ theorem exists_isSolution {x₀ : ℝ} (hx₀ : x₀ ∈ Icc (0 : ℝ) 1) :
   rw [hyt] at h
   exact h
 
+-- Forward solutions are exactly the shares going out of the forward solutions of the replicator
+-- dynamics of the game (`IsReplicatorSolution`) that move on the edge `(x, 1 - x)`.
+theorem isSolution_iff {p : ℝ → ℝ} :
+    IsSolution P ι p ↔ IsReplicatorSolution (payoffMatrix P ι) fun t => ![p t, 1 - p t] := by
+  refine ⟨fun hp i s hs => ?_, fun h t ht => h 0 t ht⟩
+  fin_cases i
+  · exact hp s hs
+  · have h := (hp s hs).const_sub 1
+    rw [← replicatorField_one] at h
+    exact h
+
 -- Forward solutions starting in `[0, 1]` stay in `[0, 1]`.
 theorem IsSolution.mem_Icc {P : Params} {ι : Fin 2} {p : ℝ → ℝ} (hp : IsSolution P ι p)
     (hp0 : p 0 ∈ Icc (0 : ℝ) 1) {t : ℝ} (ht : 0 ≤ t) : p t ∈ Icc (0 : ℝ) 1 := by
-  let y : ℝ → Fin 2 → ℝ := fun s => ![p s, 1 - p s]
-  have hrep : IsReplicatorSolution (payoffMatrix P ι) y := by
-    intro i s hs
-    fin_cases i
-    · exact hp s hs
-    · have h := (hp s hs).const_sub 1
-      rw [← replicatorField_one] at h
-      exact h
-  have hsol := isReplicatorSolution_iff_isSolution_mulVec.mp hrep
+  have hsol := isReplicatorSolution_iff_isSolution_mulVec.mp ((isSolution_iff P ι).1 hp)
   have hf := MathlibExt.Biology.Dynamics.Replicator.continuous_mulVec_fitness (payoffMatrix P ι)
   have h := hsol.mem_simplex hf (fun i => by
     fin_cases i
-    · simpa [y] using hp0.1
-    · simpa [y] using hp0.2) (by simp [y, Fin.sum_univ_two]) ht
-  refine ⟨by simpa [y] using h.1 0, ?_⟩
+    · simpa using hp0.1
+    · simpa using hp0.2) (by simp [Fin.sum_univ_two]) ht
+  refine ⟨by simpa using h.1 0, ?_⟩
   have := h.1 1
-  simp only [y] at this
   simp at this
   linarith
 

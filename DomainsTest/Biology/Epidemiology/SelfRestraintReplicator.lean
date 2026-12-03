@@ -61,14 +61,19 @@ example : field figureParams 0 (1 / 2) = 1 / 320 := by
 example : restPoint figureParams 0 = 28 / 55 ∧ restPoint figureParams 1 = 26 / 95 := by
   refine ⟨?_, ?_⟩ <;> norm_num [restPoint, gain, stigmaWeight, figureParams]
 
-/-- A constant forward solution at the rest point `x̂_0 = 28/55` of the figures. -/
-example : IsSolution figureParams 0 fun _ => 28 / 55 := by
-  intro t _
-  have h : field figureParams 0 (28 / 55) = 0 := by
-    rw [field_eq]
-    norm_num [payoffOut, stigmaWeight, figureParams]
-  rw [h]
-  exact hasDerivAt_const t _
+/-- A constant forward solution at the rest point `x̂_0 = 28/55` of the figures, which is also a
+forward solution of the replicator dynamics of the game on the edge `(x, 1 - x)`. -/
+example : IsSolution figureParams 0 (fun _ => 28 / 55) ∧
+    WantedExt.Biology.Ecology.BoundaryESSStabilityWanted.IsReplicatorSolution
+      (payoffMatrix figureParams 0) fun _ => ![28 / 55, 1 - 28 / 55] := by
+  have hsol : IsSolution figureParams 0 fun _ => 28 / 55 := by
+    intro t _
+    have h : field figureParams 0 (28 / 55) = 0 := by
+      rw [field_eq]
+      norm_num [payoffOut, stigmaWeight, figureParams]
+    rw [h]
+    exact hasDerivAt_const t _
+  exact ⟨hsol, (isSolution_iff figureParams 0).1 hsol⟩
 
 /-- The figures without the declaration: forward solutions exist from every share in `[0, 1]`
 and stay there, `x̂_0 = 28/55` is asymptotically stable on `[0, 1]`, and `0` and `1` are
