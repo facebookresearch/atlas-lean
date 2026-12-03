@@ -176,7 +176,8 @@ theorem coneBase_isEmbedding (X : TopCat.{u}) :
       simp [zero_ne_one_I]
     exact Option.some.inj (hx.symm.trans ((congrArg (fun z ↦ label z) hxy).trans hy))
 
-/-- The apex of the topological cone. -/
+/-- The apex of the topological cone on `X`: the map from a point given by the
+second leg of the pushout defining the cone, collapsing all of `X × {1}`. -/
 noncomputable def conePoint (X : TopCat.{u}) : TopCat.of PUnit ⟶ cone X :=
   pushout.inr _ _
 

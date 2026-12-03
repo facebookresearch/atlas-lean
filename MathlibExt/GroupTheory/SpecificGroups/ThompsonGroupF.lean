@@ -9,8 +9,6 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import Mathlib.Algebra.Group.Subgroup.Basic
-public import Mathlib.GroupTheory.FreeGroup.Basic
-public import Mathlib.GroupTheory.QuotientGroup.Basic
 import MathlibExt.GroupTheory.ThompsonGroupHowson
 
 @[expose] public section
@@ -24,27 +22,10 @@ the normal closure of the two relators of the Cannon–Floyd–Parry finite pres
 (J. W. Cannon, W. J. Floyd, W. R. Parry, *Introductory notes on Richard Thompson's groups*,
 Enseign. Math. 42 (1996)).
 
-The statements that use this presentation share one definition.
+The alias below gives this presentation a single shared name.
 -/
 
 namespace CannonFloydParry
-
-/-- First generator `A = x₀` of Thompson's group `F`, as an element of `FreeGroup (Fin 2)`. -/
-def genA : FreeGroup (Fin 2) := FreeGroup.of 0
-
-/-- Second generator `B = x₁` of Thompson's group `F`, as an element of `FreeGroup (Fin 2)`. -/
-def genB : FreeGroup (Fin 2) := FreeGroup.of 1
-
-/-- First relator `[AB⁻¹, A⁻¹BA]` of the Cannon–Floyd–Parry finite presentation,
-written out as `x * y * x⁻¹ * y⁻¹`. -/
-def relator₁ : FreeGroup (Fin 2) :=
-  (genA * genB⁻¹) * (genA⁻¹ * genB * genA) * (genA * genB⁻¹)⁻¹ * (genA⁻¹ * genB * genA)⁻¹
-
-/-- Second relator `[AB⁻¹, A⁻²BA²]` of the Cannon–Floyd–Parry finite presentation,
-written out as `x * y * x⁻¹ * y⁻¹`. -/
-def relator₂ : FreeGroup (Fin 2) :=
-  (genA * genB⁻¹) * (genA⁻¹ * genA⁻¹ * genB * genA * genA) *
-    (genA * genB⁻¹)⁻¹ * (genA⁻¹ * genA⁻¹ * genB * genA * genA)⁻¹
 
 /-- Thompson's group `F`, via the Cannon–Floyd–Parry finite presentation
 `F = ⟨A, B | [AB⁻¹, A⁻¹BA], [AB⁻¹, A⁻²BA²]⟩`. -/

@@ -192,7 +192,8 @@ lemma chainBothMap_comp {C' D E : OrderedTwoSetCover.{w}} (f : C' ⟶ D) (g : D 
   rw [smallChainMapOfImageLE_comp]
   rfl
 
-/-- Naturality of `mapInterLeft` with respect to cover morphisms. Categorical proof via mono. -/
+/-- The square relating `mapInterLeft` to the chain maps of a map `f` of
+two-set covers commutes: `mapInterLeft C' ≫ chainLeftMap f = chainInterMap f ≫ mapInterLeft D`. -/
 lemma chainInterMap_naturality_left {C' D : OrderedTwoSetCover.{w}} (f : C' ⟶ D) :
     mapInterLeft C'.left C'.right R ≫ chainLeftMap R f =
       chainInterMap R f ≫ mapInterLeft D.left D.right R := by
@@ -234,7 +235,8 @@ lemma chainInterMap_naturality_left {C' D : OrderedTwoSetCover.{w}} (f : C' ⟶ 
           smallChainInclusion R (smallCoverLeft D.left) := by
         rw [Category.assoc]
 
-/-- Naturality of `mapInterRight`. -/
+/-- The square relating `mapInterRight` to the chain maps of a map `f` of
+two-set covers commutes: `mapInterRight C' ≫ chainRightMap f = chainInterMap f ≫ mapInterRight D`. -/
 lemma chainInterMap_naturality_right {C' D : OrderedTwoSetCover.{w}} (f : C' ⟶ D) :
     mapInterRight C'.left C'.right R ≫ chainRightMap R f =
       chainInterMap R f ≫ mapInterRight D.left D.right R := by
@@ -276,7 +278,8 @@ lemma chainInterMap_naturality_right {C' D : OrderedTwoSetCover.{w}} (f : C' ⟶
           smallChainInclusion R (smallCoverRight D.right) := by
         rw [Category.assoc]
 
-/-- Naturality of `mapLeftBoth`. -/
+/-- The square relating `mapLeftBoth` to the chain maps of a map `f` of
+two-set covers commutes: `mapLeftBoth C' ≫ chainBothMap f = chainLeftMap f ≫ mapLeftBoth D`. -/
 lemma chainLeftMap_naturality_both {C' D : OrderedTwoSetCover.{w}} (f : C' ⟶ D) :
     mapLeftBoth C'.left C'.right R ≫ chainBothMap R f =
       chainLeftMap R f ≫ mapLeftBoth D.left D.right R := by
@@ -318,7 +321,8 @@ lemma chainLeftMap_naturality_both {C' D : OrderedTwoSetCover.{w}} (f : C' ⟶ D
           smallChainInclusion R (smallCoverBoth D.left D.right) := by
         rw [Category.assoc]
 
-/-- Naturality of `mapRightBoth`. -/
+/-- The square relating `mapRightBoth` to the chain maps of a map `f` of
+two-set covers commutes: `mapRightBoth C' ≫ chainBothMap f = chainRightMap f ≫ mapRightBoth D`. -/
 lemma chainRightMap_naturality_both {C' D : OrderedTwoSetCover.{w}} (f : C' ⟶ D) :
     mapRightBoth C'.left C'.right R ≫ chainBothMap R f =
       chainRightMap R f ≫ mapRightBoth D.left D.right R := by

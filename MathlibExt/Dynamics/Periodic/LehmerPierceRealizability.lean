@@ -1392,8 +1392,8 @@ public theorem isRealizable_bernoulli_den :
     (fun p hp => lprBernoulliLocal p hp)
 
 /--
-Every Lehmer--Pierce sequence, for monic `f ∈ ℤ[X]` with `Res(f, Xⁿ − 1) ≠ 0`
-for all `n ≥ 1`, is everywhere locally realizable and hence realizable, the Fibonacci sequence is locally realizable at primes congruent
+Every Lehmer--Pierce sequence, for monic `f ∈ ℤ[X]` with `1 ≤ f.natDegree` and
+`Res(f, Xⁿ − 1) ≠ 0` for all `n ≥ 1`, is everywhere locally realizable and hence realizable, the Fibonacci sequence is locally realizable at primes congruent
 to `\pm1` modulo 5, and the denominator sequence of `B_{2n}` is everywhere
 locally realizable and hence realizable.
 

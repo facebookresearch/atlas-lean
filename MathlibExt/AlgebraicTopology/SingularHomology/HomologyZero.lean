@@ -519,7 +519,9 @@ section PointHomologyClass
 
 variable (R : C)
 
-/-- The degree-zero point class. -/
+/-- The degree-zero homology class of a point `x : X`: the inclusion of the
+`R`-summand indexed by the path component of `x`, followed by the identification
+of `H₀(X)` with the coproduct over path components. -/
 noncomputable def pointHomologyClass (X : TopCat.{w}) (x : X) :
     R ⟶ ((singularHomologyFunctor C 0).obj R).obj X :=
   Sigma.ι (fun _ : ZerothHomotopy X => R) (ZerothHomotopy.mk x) ≫
