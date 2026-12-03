@@ -8,6 +8,7 @@ LICENSE file in the root directory of this source tree.
 
 module
 
+import Mathlib.Algebra.Group.PUnit
 import MathlibExt.GroupTheory.DiophantineAbelianPredicates
 
 /-! # Tests for joint satisfiability of group equations and abelianization constraints -/
@@ -47,3 +48,32 @@ private def commutatorWord : List ((Fin 2 ⊕ ℕ) × Bool) :=
 /-- A commutator of constant words is a valid constraint in the abelianization. -/
 example : Satisfiable (FreeGroup.of : Fin 2 → FreeGroup (Fin 2)) [] [commutatorWord] := by
   exact ⟨fun _ ↦ 1, by simp [commutatorWord]⟩
+
+/-- On the trivial group every system is satisfiable, so a constant decider works. -/
+example : HasDecidableAbelianPredicateProblem (fun _ : Fin 0 ↦ (1 : PUnit.{1})) := by
+  refine ⟨?_, ComputablePred.computable_iff.mpr ?_⟩
+  · intro g
+    exact ⟨1, Subsingleton.elim _ _⟩
+  · refine ⟨fun _ ↦ true, Computable.const true, ?_⟩
+    funext problem
+    apply propext
+    constructor
+    · intro _
+      rfl
+    · intro _
+      refine ⟨fun _ ↦ 1, ?_, ?_⟩
+      · intro _ _
+        exact Subsingleton.elim _ _
+      · intro word _
+        have h : FreeGroup.lift (Sum.elim (fun _ : Fin 0 ↦ (1 : PUnit.{1}))
+            (fun _ : ℕ ↦ 1)) (FreeGroup.mk word) = 1 := Subsingleton.elim _ _
+        rw [h, map_one]
+
+/-- The empty family cannot generate a nontrivial group. -/
+example {G : Type*} [Group G] [Nontrivial G] :
+    ¬ HasDecidableAbelianPredicateProblem (fun _ : Fin 0 ↦ (1 : G)) := by
+  intro h
+  obtain ⟨g, hg⟩ := exists_ne (1 : G)
+  obtain ⟨w, hw⟩ := h.1 g
+  have he : w = 1 := Subsingleton.elim _ _
+  exact hg (by simpa [he] using hw.symm)
