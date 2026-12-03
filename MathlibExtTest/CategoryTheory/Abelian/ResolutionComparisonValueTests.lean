@@ -14,6 +14,8 @@ public import Mathlib.Algebra.Category.ModuleCat.Abelian
 public import Mathlib.Algebra.Category.ModuleCat.Colimits
 public import Mathlib.Algebra.Category.ModuleCat.EnoughInjectives
 public import Mathlib.Algebra.Category.ModuleCat.Projective
+public import Mathlib.Algebra.Category.Grp.Ulift
+public import Mathlib.Algebra.Homology.ShortComplex.PreservesHomology
 public import Mathlib.Algebra.Homology.SingleHomology
 public import Mathlib.Data.ZMod.Basic
 public meta import Mathlib.Tactic.NormNum
@@ -45,8 +47,8 @@ namespace ResolutionComparisonValueTests
 
 private abbrev C := ModuleCat.{0} ℤ
 
-private def integerObject : C := ModuleCat.of ℤ ℤ
-private def quotientObject : C := ModuleCat.of ℤ (ZMod 2)
+private abbrev integerObject : C := ModuleCat.of ℤ ℤ
+private abbrev quotientObject : C := ModuleCat.of ℤ (ZMod 2)
 
 private def quotient : integerObject ⟶ quotientObject :=
   ModuleCat.ofHom (Algebra.linearMap ℤ (ZMod 2))
@@ -54,16 +56,18 @@ private def quotient : integerObject ⟶ quotientObject :=
 private instance : Epi quotient := by
   apply (ModuleCat.epi_iff_surjective quotient).2
   intro x
-  refine ⟨(x.val : ℤ), ?_⟩
-  simp [quotient]
+  obtain ⟨z, hz⟩ := ZMod.intCast_surjective (n := 2) x
+  refine ⟨z, ?_⟩
+  change (z : ZMod 2) = x
+  exact hz
 
 private instance : Projective integerObject :=
   ModuleCat.projective_of_free (Module.Free.chooseBasis ℤ ℤ)
 
-private def integerResolution : ProjectiveResolution integerObject :=
+private abbrev integerResolution : ProjectiveResolution integerObject :=
   ProjectiveResolution.self integerObject
 
-private def target : ChainComplex C ℕ := (ChainComplex.single₀ C).obj quotientObject
+private abbrev target : ChainComplex C ℕ := (ChainComplex.single₀ C).obj quotientObject
 
 private def chosenComparison : integerResolution.complex ⟶ target :=
   (integerResolution.comparisonToAugmentedExact target (𝟙 target) quotient).val
@@ -129,14 +133,16 @@ private theorem augmentedValue_eq (n : ℤ) : augmentedValue n = (n : ZMod 2) :=
 /-- The chosen augmented target has a genuinely nonprojective degree-zero term. -/
 example : ¬ Projective quotientObject := by
   intro h
-  letI := h
+  let _ : Projective quotientObject := h
   let a := Projective.factorThru (𝟙 quotientObject) quotient
   have ha := ConcreteCategory.congr_hom
     (Projective.factorThru_comp (𝟙 quotientObject) quotient) (1 : ZMod 2)
   change quotient (a (1 : ZMod 2)) = (1 : ZMod 2) at ha
   have htwo : (2 : ℤ) * a (1 : ZMod 2) = 0 := by
     have hm := a.hom.map_smul (2 : ℤ) (1 : ZMod 2)
-    have hz : (2 : ℤ) • (1 : ZMod 2) = 0 := by norm_num
+    have hz : (2 : ℤ) • (1 : ZMod 2) = 0 := by
+      rw [zsmul_eq_mul]
+      norm_num
     rw [hz, map_zero] at hm
     simpa only [smul_eq_mul] using hm.symm
   have hz : a (1 : ZMod 2) = 0 := by omega
@@ -170,31 +176,34 @@ example : augmentedValue 2 = 0 := by
   rw [augmentedValue_eq]
   norm_num
 
-private def F : C ⥤ AddCommGrpCat.{0} := forget₂ C AddCommGrpCat.{0}
-private def U : AddCommGrpCat.{0} ⥤ AddCommGrpCat.{1} :=
+private abbrev F : C ⥤ AddCommGrpCat.{0} := forget₂ C AddCommGrpCat.{0}
+private abbrev U : AddCommGrpCat.{0} ⥤ AddCommGrpCat.{1} :=
   AddCommGrpCat.uliftFunctor.{1, 0}
-private def P : C ⥤ AddCommGrpCat.{1} := F ⋙ U
+private abbrev P : C ⥤ AddCommGrpCat.{1} := F ⋙ U
 
 private instance : F.Additive := by dsimp [F]; infer_instance
 private instance : U.Additive := by dsimp [U]; infer_instance
-private instance : U.PreservesHomology := by dsimp [U]; infer_instance
+private instance : U.PreservesHomology := by
+  have : PreservesFiniteLimits U := inferInstance
+  have : PreservesFiniteColimits U := inferInstance
+  infer_instance
 private instance : P.Additive := by dsimp [P]; infer_instance
 private instance : PreservesFiniteLimits F := by dsimp [F]; infer_instance
 private instance : PreservesFiniteColimits F := by dsimp [F]; infer_instance
 private instance : F.PreservesHomology := by infer_instance
 
-private def R : InjectiveResolution integerObject := injectiveResolution integerObject
-private def K : CochainComplex AddCommGrpCat.{0} ℕ :=
+private abbrev R : InjectiveResolution integerObject := injectiveResolution integerObject
+private abbrev K : CochainComplex AddCommGrpCat.{0} ℕ :=
   (F.mapHomologicalComplex (ComplexShape.up ℕ)).obj R.cocomplex
-private def T : CochainComplex AddCommGrpCat.{1} ℕ :=
+private abbrev T : CochainComplex AddCommGrpCat.{1} ℕ :=
   (P.mapHomologicalComplex (ComplexShape.up ℕ)).obj R.cocomplex
-private def initialComplex : CochainComplex AddCommGrpCat.{0} ℕ :=
+private abbrev initialComplex : CochainComplex AddCommGrpCat.{0} ℕ :=
   (F.mapHomologicalComplex (ComplexShape.up ℕ)).obj
     ((CochainComplex.single₀ C).obj integerObject)
-private def mappedInjection : initialComplex ⟶ K :=
+private abbrev mappedInjection : initialComplex ⟶ K :=
   (F.mapHomologicalComplex (ComplexShape.up ℕ)).map R.ι
 
-private def shortInjection : initialComplex.sc 0 ⟶ K.sc 0 :=
+private abbrev shortInjection : initialComplex.sc 0 ⟶ K.sc 0 :=
   (HomologicalComplex.shortComplexFunctor AddCommGrpCat.{0} (ComplexShape.up ℕ) 0).map
     mappedInjection
 
@@ -203,7 +212,7 @@ private instance : QuasiIso mappedInjection := by
   dsimp [mappedInjection]
   infer_instance
 
-private def initialData : (initialComplex.sc 0).LeftHomologyData :=
+private abbrev initialData : (initialComplex.sc 0).LeftHomologyData :=
   ShortComplex.LeftHomologyData.ofZeros _
     (by simp [initialComplex, HomologicalComplex.sc, HomologicalComplex.shortComplexFunctor])
     (by simp [initialComplex, HomologicalComplex.sc, HomologicalComplex.shortComplexFunctor])
@@ -211,7 +220,8 @@ private def initialData : (initialComplex.sc 0).LeftHomologyData :=
 private def initialCycle (n : ℤ) : (initialComplex.sc 0).g.hom.ker :=
   ⟨n, by
     have hg := ConcreteCategory.congr_hom initialData.wi n
-    simpa [initialData] using hg⟩
+    change (initialComplex.sc 0).g.hom n = 0
+    simpa only [AddCommGrpCat.hom_zero, AddMonoidHom.zero_apply] using hg⟩
 
 private def initialClass (n : ℤ) : initialComplex.homology 0 :=
   (initialComplex.sc 0).homologyπ ((initialComplex.sc 0).abCyclesIso.inv (initialCycle n))
@@ -271,7 +281,7 @@ private def liftedCycle (n : ℤ) : (T.sc 0).g.hom.ker :=
     change (U.map (K.sc 0).g) (ULift.up (rawCycle n).val) = 0
     exact congrArg ULift.up (rawCycle n).property⟩
 
-private def hP : (T.sc 0).LeftHomologyData := (T.sc 0).leftHomologyData
+private abbrev hP : (T.sc 0).LeftHomologyData := (T.sc 0).leftHomologyData
 
 private def cP (n : ℤ) : hP.K :=
   hP.cyclesIso.hom ((T.sc 0).abCyclesIso.inv (liftedCycle n))
@@ -293,7 +303,7 @@ private def expectedLiftedValue (n : ℤ) : U.obj ((F.rightDerived 0).obj intege
 
 private theorem actualLiftedValue_eq (n : ℤ) :
     actualLiftedValue n = expectedLiftedValue n := by
-  have hval : (𝟙 P).app (R.cocomplex.X 0) (hP.i (cP n)) =
+  have hval : (𝟙 P : P ⟶ P).app (R.cocomplex.X 0) (hP.i (cP n)) =
       ULift.up (rawCycle n).val := by
     change hP.i (cP n) = ULift.up (rawCycle n).val
     exact cP_value n
@@ -315,14 +325,17 @@ private theorem liftedDecoder_actual (n : ℤ) : liftedDecoder (actualLiftedValu
   (congrArg liftedDecoder (actualLiftedValue_eq n)).trans (liftedDecoder_expected n)
 
 private theorem liftedDecoder_zero : liftedDecoder 0 = 0 := by
-  simp [liftedDecoder, scalarDecoder]
+  change initialData.homologyIso.hom.hom
+    ((asIso (HomologicalComplex.homologyMap mappedInjection 0)).inv.hom
+      ((R.isoRightDerivedObj F 0).hom.hom 0)) = 0
+  rw [map_zero, map_zero, map_zero]
 
 private def actualNegatedValue : U.obj ((F.rightDerived 0).obj integerObject) :=
   ((F.rightDerivedCompIsoOfPreservesHomology U 0).app integerObject).inv
     ((NatTrans.rightDerived (-𝟙 P) 0).app integerObject (liftedDerivedInput 3))
 
 private theorem actualNegatedValue_eq : actualNegatedValue = expectedLiftedValue (-3) := by
-  have hval : (-𝟙 P).app (R.cocomplex.X 0) (hP.i (cP 3)) =
+  have hval : (-𝟙 P : P ⟶ P).app (R.cocomplex.X 0) (hP.i (cP 3)) =
       ULift.up (rawCycle (-3)).val := by
     rw [cP_value]
     change -(ULift.up (mappedInjection.f 0 (3 : ℤ))) =
@@ -337,7 +350,10 @@ example : scalarDecoder (rawClass 3) = 3 := scalarDecoder_rawClass 3
 /-- It is a genuinely nonzero homology class of the actual mapped injective resolution. -/
 example : rawClass 3 ≠ 0 := by
   intro h
-  have hzero : scalarDecoder 0 = 0 := by simp [scalarDecoder]
+  have hzero : scalarDecoder 0 = 0 := by
+    change initialData.homologyIso.hom.hom
+      ((asIso (HomologicalComplex.homologyMap mappedInjection 0)).inv.hom 0) = 0
+    rw [map_zero, map_zero]
   have hbad : (3 : ℤ) = 0 :=
     (scalarDecoder_rawClass 3).symm.trans ((congrArg scalarDecoder h).trans hzero)
   norm_num at hbad
