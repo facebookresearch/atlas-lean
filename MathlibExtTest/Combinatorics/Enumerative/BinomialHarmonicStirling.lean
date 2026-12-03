@@ -252,3 +252,19 @@ example : (3 : ℚ) * (2 * 3 + 1) / 3 * ((3 : ℕ).centralBinom : ℚ) / 4 ^ (3 
 example (r : ℕ) : centralBinomPowSum oddHarmonic r 0 = 0 := by
   rw [(centralBinomPowSum_oddHarmonic_eq_rStirling 0 r).1]
   simp
+
+private def inverseOddHarmonicRhs (n r : ℕ) : ℚ :=
+  1 / ((2 * n + 1) * (n.centralBinom : ℚ)) * ∑ k ∈ range (min r n + 1),
+    (-1) ^ k * k.factorial * (Nat.stirlingSecond r k : ℚ) * 4 ^ k *
+      ((n - k).centralBinom : ℚ) * oddHarmonic (n - k)
+
+-- At n = 2 and r = 3, only the term k = 1 survives on the left.
+example : inverseOddHarmonicRhs 2 3 = -(4 / 15) := by
+  unfold inverseOddHarmonicRhs
+  refine (sum_alternating_inv_centralBinom_oddHarmonic_eq_stirling 2 3).symm.trans ?_
+  norm_num [sum_range_succ, oddHarmonic, Nat.centralBinom, Nat.choose]
+
+-- At n = 0 the only odd-harmonic difference is zero, for every exponent.
+example (r : ℕ) : inverseOddHarmonicRhs 0 r = 0 := by
+  rw [inverseOddHarmonicRhs, ← sum_alternating_inv_centralBinom_oddHarmonic_eq_stirling 0 r]
+  simp
