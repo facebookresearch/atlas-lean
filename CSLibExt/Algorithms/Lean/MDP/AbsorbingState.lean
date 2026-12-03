@@ -40,11 +40,17 @@ policy comes from Mathlib's `ContractingWith.fixedPoint_lipschitz_in_map`: the B
 `π` in `M_{s,u}` and `M_{s,u'}` are `γ`-contractions (`policyBellman_contracting`) whose images of
 any value differ by at most `(1 - γ) * |u - u'|`, as the rewards differ only at `s`, by
 `(1 - γ) * |u - u'|`, and the transition probabilities agree; so their fixed points, the values of
-`π`, are within `|u - u'|`, and then so are its action values (`abs_qValue_sub_le`). The optimal
-bound follows the source's proof of Lemma 9: a policy greedy for the optimal value of `M_{s,u}`
-attains it (`policyValue_greedy`) and does no better than the optimal value of `M_{s,u'}`
-(`policyValue_le_optimalValue`), so the optimal action values differ by at most as much as that
-policy's.
+`π`, are within `|u - u'|`, and then so are its action values (`abs_qValue_sub_le`).
+
+The optimal bound follows the source's proof of Lemma 9 and bounds one direction at a time. Write
+`Q⋆_{s,u}` and `Q^π_{s,u}` for the action values of `M_{s,u}` against its optimal value and against
+the value of `π`. A policy `π` greedy for the optimal value of `M_{s,u}` attains it
+(`policyValue_greedy`), so `Q⋆_{s,u} = Q^π_{s,u}`, and its value in `M_{s,u'}` is at most the
+optimal value there (`policyValue_le_optimalValue`), so `Q^π_{s,u'} ≤ Q⋆_{s,u'}` (`qValue_mono`).
+Hence `Q⋆_{s,u} - Q⋆_{s,u'} ≤ Q^π_{s,u} - Q^π_{s,u'} ≤ |u - u'|` in every state and action, by the
+policy bound (`qValue_optimalValue_absorbing_sub_le`). Swapping `u` and `u'`, with a policy greedy
+for the optimal value of `M_{s,u'}`, bounds `Q⋆_{s,u'} - Q⋆_{s,u}` in the same way. The optimal
+values are bounded in the same way, one direction at a time (`optimalValue_absorbing_sub_le`).
 -/
 
 @[expose] public section
@@ -273,7 +279,8 @@ theorem qValue_optimalValue_absorbing_sub_le (s : S) (u u' : ℝ) (t : S) (a : A
   rw [hπ] at h
   linarith [(abs_le.1 h).2]
 
--- Moving `u` to `u'` moves the optimal action values by at most `|u - u'|`.
+-- Moving `u` to `u'` moves the optimal action values by at most `|u - u'|`: the one-sided bound
+-- above, and the same bound with `u` and `u'` swapped.
 theorem abs_qValue_optimalValue_absorbing_sub_le (s : S) (u u' : ℝ) (t : S) (a : A) :
     |qValue (M.absorbing γ s u) γ (optimalValue (M.absorbing γ s u) γ (hM.absorbing γ s u) hγ0 hγ1)
         t a -
@@ -294,7 +301,8 @@ theorem optimalValue_absorbing_sub_le (s : S) (u u' : ℝ) (t : S) :
   rw [hπ] at h
   linarith [(abs_le.1 h).2]
 
--- Moving `u` to `u'` moves the optimal values by at most `|u - u'|`.
+-- Moving `u` to `u'` moves the optimal values by at most `|u - u'|`: the one-sided bound above,
+-- and the same bound with `u` and `u'` swapped.
 theorem abs_optimalValue_absorbing_sub_le (s : S) (u u' : ℝ) (t : S) :
     |optimalValue (M.absorbing γ s u) γ (hM.absorbing γ s u) hγ0 hγ1 t -
       optimalValue (M.absorbing γ s u') γ (hM.absorbing γ s u') hγ0 hγ1 t| ≤ |u - u'| :=
