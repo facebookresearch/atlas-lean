@@ -299,3 +299,20 @@ example : nondecreasingDyckSubwordTotal [D, U, U] 5 = 25 := by
   have h := nondecreasingDyck_subword_DUU.2.2 5 (by decide)
   norm_num [Nat.fib, lucasNumber] at h
   omega
+
+-- A longer up run still has exactly one factor UUUD, ending at its first down step.
+example : dyckSubwordCount [U, U, U, D] [U, U, U, U, D, D, D, D] = 1 := by decide
+
+-- At semilength three, the only path with one marked occurrence is the pyramid.
+example : (PowerSeries.coeff 3 (nondecreasingDyckSubwordBivariateGF [U, U, U, D])).coeff 1 = 1 := by
+  rw [markedCoeff _ _ _ (by decide)]
+  exact_mod_cast (show (((nondecreasingDyckWords 3).filter fun p =>
+    1 = dyckSubwordCount [U, U, U, D] p.val.toList).card) = 1 from by decide +kernel)
+
+-- Check the first allowed index and a later index, beyond the numerator terms.
+example : nondecreasingDyckSubwordTotal [U, U, U, D] 3 = 1 ∧
+    nondecreasingDyckSubwordTotal [U, U, U, D] 7 = 191 := by
+  have h₃ := nondecreasingDyck_subword_UUUD.2.2 3 (by decide)
+  have h₇ := nondecreasingDyck_subword_UUUD.2.2 7 (by decide)
+  norm_num [Nat.fib, lucasNumber] at h₃ h₇
+  omega

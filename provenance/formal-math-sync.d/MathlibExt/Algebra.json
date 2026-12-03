@@ -56,6 +56,15 @@
       "upstream_sha256": "199729ac53ab8f8c73d1f6f17883140785047f06092a6f129b014c38aaf228af"
     },
     {
+      "backport": "pending",
+      "disposition": "diverged",
+      "path": "MathlibExt/Algebra/Category/CommAlgCat/ExtendScalars.lean",
+      "published_sha256": "4c2b80dceb0409663f32a281ae4c0cf7479180f7f346d43d7e827a034c8d7425",
+      "rationale": "Present tensor scalar extension of commutative algebras, its generator maps and natural unit/counit with the original independent ring/carrier universes. Remove the stale source-status comment and replace deprecated tensor induction by native inductionOn; no zero branch, new hypothesis or resource option is added.",
+      "upstream_commit": "9a495da20622876d4a72852b4de7e0921e976bc0",
+      "upstream_sha256": "3d9bb32956bbbc66005971ecbf1fa4cc04aa3056e3af34389a984f494947cb60"
+    },
+    {
       "path": "MathlibExt/Algebra/Category/CommAlgCat/FiniteEtale/SeparableClosure.lean",
       "backport": "pending",
       "disposition": "diverged",
@@ -72,6 +81,24 @@
       "rationale": "Polynomial free/forget unit, counit and adjunction retain joint ring/carrier universes. Atlas documentation describes variable inclusion, evaluation and the hom correspondence. The adapted Mathlib Ring/Adjunctions construction retains the complete Kim Morrison copyright, Kim Morrison/Johannes H\u00f6lzl/Andrew Yang authorship and Apache2.0 notice, with separate adapter credit.",
       "upstream_commit": "9a495da20622876d4a72852b4de7e0921e976bc0",
       "upstream_sha256": "3502b172d9e89810bdfe09491e8c571abcc9b044372ecfbacb7c9c76bba2914f"
+    },
+    {
+      "backport": "pending",
+      "disposition": "diverged",
+      "path": "MathlibExt/Algebra/Category/CommAlgCat/RestrictScalars.lean",
+      "published_sha256": "3f3007ba2c73509a599d98814268bbfb365a56faa374d79c735b3dcbafdb66a3",
+      "rationale": "Present the restriction-of-scalars functor for commutative algebras with the original independent ring and carrier universes, actual composed algebra action and natural maps. Mathematical documentation and original source attribution are retained; no other cohomology or derived construction is claimed.",
+      "upstream_commit": "9a495da20622876d4a72852b4de7e0921e976bc0",
+      "upstream_sha256": "c22aa4b14c8dea195fe89f7297bfbc7e592b65c3605cf587d44ec14b94ec838d"
+    },
+    {
+      "backport": "pending",
+      "disposition": "diverged",
+      "path": "MathlibExt/Algebra/Category/CommAlgCat/ScalarExtensionAdjunction.lean",
+      "published_sha256": "f69df316dbdd64b36edb13c7f110ab665854410fed7b32e0c40496231ce85204",
+      "rationale": "Retain the tensor extension/restriction adjunction, unit/counit and triangle identities on the original independent algebra carrier universes. Remove the stale source-status comment and use native tensor inductionOn in the unchanged triangle calculation.",
+      "upstream_commit": "9a495da20622876d4a72852b4de7e0921e976bc0",
+      "upstream_sha256": "9230197f5f07be7952e8a97c73094e38c11fe88365287a6ddc81b0510a4d126a"
     },
     {
       "path": "MathlibExt/Algebra/Category/FGModuleCat/ProjectiveResolution.lean",
@@ -755,6 +782,13 @@
       "rationale": "Import the reusable MathlibExt API with Atlas copyright headers and mathematical module and declaration documentation, omitting source-campaign and textbook-consumer commentary.",
       "upstream_commit": "9a495da20622876d4a72852b4de7e0921e976bc0",
       "upstream_sha256": "0dfcd4f8258356bbfe69e2cb02f35488ddd9817047358dca9974740a9f7a7b32"
+    },
+    {
+      "backport": "pending",
+      "disposition": "diverged",
+      "path": "MathlibExt/Algebra/Category/ModuleCat/TensorFold.lean",
+      "published_sha256": "8f97095c239819ddd057768217901e4ee3b8d88f0217578f8f64e76e22ebdf0a",
+      "rationale": "Specialize the general bifunctor-fold engine to independently sized module tensors, retaining ordered tensor objects/maps and the native TensorProduct.congr successor step. Finish the zero/successor list-transport comparison by definitional equality after the native fold recurrence and tensor-isomorphism rewrite. Factor order, scalar/carrier universes and naturality hypotheses remain unchanged."
     },
     {
       "path": "MathlibExt/Algebra/Category/ModuleCat/TensorMonad.lean",
@@ -3821,20 +3855,6 @@
       "disposition": "diverged",
       "published_sha256": "079aa860a4a25696fd6e1b7350264aaaca07aefd10c04cf283f8f436d06d52ff",
       "rationale": "Moved from WantedExt/Algebra/IntegerGroupDeterminantsC4SqWanted.lean when the two Gaussian norm product formulas were proved, preserving the declaration name and statement. Also: Prove the two Gaussian norm formulas as differences of squares and move the declaration here unchanged. Also: Move and prove Lemma 16 with its statement and docstring intact."
-    },
-    {
-      "path": "MathlibExt/Algebra/IntegerGroupDeterminantsC4SqParity.lean",
-      "backport": "pending",
-      "disposition": "diverged",
-      "published_sha256": "05f45472995cf1e7595a1dbe1c85c6df102919c9f14f7d3d1a13ba0f71ae99a2",
-      "rationale": "Move and prove the modulo-two group determinant congruences from WantedExt/Algebra/IntegerGroupDeterminantsC4SqWanted.lean, preserving the declaration name, statement and docstring."
-    },
-    {
-      "path": "MathlibExt/Algebra/IntegerGroupDeterminantsC4SqProductClasses.lean",
-      "backport": "pending",
-      "disposition": "diverged",
-      "published_sha256": "2bfe627aa743808e8d40f98eb8ac629e38483f3a27c4d258ad425f9568bdb798",
-      "rationale": "Move and prove Lemma 9 from WantedExt/Algebra/IntegerGroupDeterminantsC4SqWanted.lean, preserving the declaration name, statement, and docstring. Also: Move and prove Lemma 13 and take ownership of the prime set and its example, preserving their names and statements."
     },
     {
       "path": "MathlibExt/Algebra/IntegerGroupDeterminantsC4SqProductModSixteen.lean",
