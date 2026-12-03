@@ -189,10 +189,20 @@ theorem partialTotalSpectralObject_δ
         ((HomotopyCategory.quotient C (ComplexShape.up ℤ)).map
           (CochainComplex.mappingCone.map (G.map f) (G.map f) (𝟙 _) (𝟙 _)
             (by simp only [Category.id_comp, Category.comp_id])))⟦(1 : ℤ)⟧' = _
-    simpa only [CochainComplex.mappingCone.map_id, Functor.map_id, Category.id_comp] using
-      (Category.comp_id
-        (((HomotopyCategory.quotient C (ComplexShape.up ℤ)).mapTriangle.obj
-          (CochainComplex.mappingConeCompTriangle (G.map f) (G.map g))).mor₃))
+    let Q := HomotopyCategory.quotient C (ComplexShape.up ℤ)
+    have hIdG : Q.map (𝟙 (CochainComplex.mappingCone (G.map g))) =
+        𝟙 (Q.obj (CochainComplex.mappingCone (G.map g))) := Q.map_id _
+    have hIdF : Q.map (𝟙 (CochainComplex.mappingCone (G.map f))) =
+        𝟙 (Q.obj (CochainComplex.mappingCone (G.map f))) := Q.map_id _
+    have hShift : (𝟙 (Q.obj (CochainComplex.mappingCone (G.map f))))⟦(1 : ℤ)⟧' =
+        𝟙 ((Q.obj (CochainComplex.mappingCone (G.map f)))⟦(1 : ℤ)⟧) :=
+      (shiftFunctor (HomotopyCategory C (ComplexShape.up ℤ)) (1 : ℤ)).map_id _
+    rw [CochainComplex.mappingCone.map_id]
+    change Q.map (𝟙 (CochainComplex.mappingCone (G.map g))) ≫
+      (Q.mapTriangle.obj
+        (CochainComplex.mappingConeCompTriangle (G.map f) (G.map g))).mor₃ ≫
+      (Q.map (𝟙 (CochainComplex.mappingCone (G.map f))))⟦(1 : ℤ)⟧' = _
+    rw [hIdG, hIdF, hShift, Category.id_comp, Category.comp_id]
   have hδ' : K.partialTotalHomotopySpectralObject.δ f g =
       ((HomotopyCategory.quotient C (ComplexShape.up ℤ)).mapTriangle.obj
         (CochainComplex.mappingConeCompTriangle
