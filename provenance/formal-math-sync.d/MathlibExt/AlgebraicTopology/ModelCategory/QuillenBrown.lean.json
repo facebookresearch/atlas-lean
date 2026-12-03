@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/AlgebraicTopology/ModelCategory/QuillenBrown.lean", "backport": "not-needed", "disposition": "diverged", "published_sha256": "595f62ea12354939227060a6abcdfab67b47639db55c06f7b0b5d4a4caef519c", "rationale": "Keep the pinned Mathlib cofibrant Brown factorization and the opposite-adjunction proof of fibrant Brown preservation. Cite Hovey Lemma 1.1.12 in the module overview, preserving the original Formal-Math author credit and source identity in provenance/chosen-replacement-derived-apis.json; all declarations, proofs, and replacement choices remain unchanged.", "upstream_commit": "efb0b86f464b1cd2243085ad50810fd0ac3c0d07", "upstream_sha256": "572ffe5c869b6205ab6b09db24a821b504e2f5355bd1761050d6064153e3f217"}
+  ]
+}
