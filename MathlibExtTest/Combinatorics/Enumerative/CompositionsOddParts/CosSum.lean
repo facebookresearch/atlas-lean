@@ -10,7 +10,7 @@ module
 
 import MathlibExt.Combinatorics.Enumerative.CompositionsOddParts
 
-/-! # Tests for the cosine formula for unrestricted linear compositions -/
+/-! # Tests for the cosine formulas for unrestricted linear and circular compositions -/
 
 namespace MathlibExtTest.CompositionsOddParts
 
@@ -59,5 +59,44 @@ example : (compositionCountMod (setMultiplicity Set.univ) 2 0 2 : ℝ) = 1 := by
     (by decide) (Or.inl (by decide)),
     show Finset.Icc 1 ((2 - 1) / 2) = ∅ by decide, Finset.sum_empty]
   norm_num
+
+-- Of the three circular cut sets for size two, only the double cut has even size.
+example : circularCompositionCountMod (setMultiplicity Set.univ) 2 0 2 = 1 := by
+  have hb : compositionCountMod (setMultiplicity Set.univ) 2 1 3 = 2 := by
+    rw [compositionCountMod_univ_succ_eq_sum_choose (r := 2) (by decide)]
+    decide
+  have h := compositionCountMod_univ_eq_circular_pred (m := 2) (q := 1) (n := 3)
+    (by decide) (by decide) (by decide)
+  norm_num [hb] at h
+  omega
+
+-- Either individual cut gives one circular part at size two.
+example : circularCompositionCountMod (setMultiplicity Set.univ) 3 1 2 = 2 := by
+  have hb : compositionCountMod (setMultiplicity Set.univ) 3 2 3 = 2 := by
+    rw [compositionCountMod_univ_succ_eq_sum_choose (r := 2) (by decide)]
+    decide
+  simpa [hb] using
+    (compositionCountMod_univ_eq_circular_pred (m := 3) (q := 2) (n := 3)
+      (by decide) (by decide) (by decide)).symm
+
+-- Modulo one all three nonempty cut sets contribute.
+example : circularCompositionCountMod (setMultiplicity Set.univ) 1 0 2 = 3 := by
+  norm_num [circularCompositionCountMod_univ_one]
+
+-- For size four modulo three, residue two counts the six possible pairs of cuts. The
+-- predecessor identity uses linear residue zero, so this also checks the wrapped phase.
+example : circularCompositionCountMod (setMultiplicity Set.univ) 3 2 4 = 6 := by
+  have hb : compositionCountMod (setMultiplicity Set.univ) 3 0 5 = 6 := by
+    rw [compositionCountMod_univ_succ_eq_sum_choose (r := 4) (by decide)]
+    decide
+  simpa [hb] using
+    (compositionCountMod_univ_eq_circular_pred (m := 3) (q := 0) (n := 5)
+      (by decide) (by decide) (by decide)).symm
+
+example : (circularCompositionCountMod (setMultiplicity Set.univ) 3 2 4 : ℝ) = 6 := by
+  rw [circularCompositionCountMod_univ_eq_cos_sum (m := 3) (q := 2) (n := 4)
+    (by decide) (by decide),
+    show Finset.Icc 1 ((3 - 1) / 2) = {1} by decide, Finset.sum_singleton]
+  norm_num [Real.cos_pi_div_three]
 
 end MathlibExtTest.CompositionsOddParts
