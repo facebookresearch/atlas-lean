@@ -27,8 +27,8 @@ have explicit values; the shifted residue-count formula applies outside $n=1,2,5
   Numerator*, Journal of Integer Sequences 27 (2024), Article 24.2.5, Proposition 48 and
   Corollary 49 (p. 36). https://cs.uwaterloo.ca/journals/JIS/VOL27/Shor/shor3.pdf
 - L. E. Dickson, *Introduction to the Theory of Numbers*, Dover, 1957 (divisor formula).
-- The partition by squared radius follows `MathlibExt.NumberTheory.RoundedQuotientLatticeDisc`,
-  `discEquivSigma` and `card_disc_eq_sum`.
+- The shell summation follows `card_disc_eq_sum` in
+  `MathlibExt.NumberTheory.RoundedQuotientLatticeDisc`. The partition uses `Equiv.sigmaFiberEquiv`.
 -/
 
 namespace MetaMathlibExt
@@ -69,17 +69,20 @@ public theorem card_sq_add_two_mul_sq_eq (n : ℕ) (hn : 0 < n) :
 private abbrev EllipseShell (j : ℕ) := {p : ℤ × ℤ // p.1 ^ 2 + 2 * p.2 ^ 2 = (j : ℤ)}
 
 private def ellipseEquivSigma (n : ℕ) :
-    {p : ℤ × ℤ // p.1 ^ 2 + 2 * p.2 ^ 2 ≤ (n : ℤ)} ≃ (j : Fin (n + 1)) × EllipseShell j where
-  toFun p := by
-    have h : 0 ≤ p.1.1 ^ 2 + 2 * p.1.2 ^ 2 := by positivity
-    have hcast := Int.toNat_of_nonneg h
-    exact ⟨⟨(p.1.1 ^ 2 + 2 * p.1.2 ^ 2).toNat, by have := p.2; omega⟩, ⟨p.1, hcast.symm⟩⟩
-  invFun q := ⟨q.2.1, by rw [q.2.2]; have := q.1.isLt; omega⟩
-  left_inv _ := Subtype.ext rfl
-  right_inv := by
-    rintro ⟨j, p, hp⟩
-    have hj : (p.1 ^ 2 + 2 * p.2 ^ 2).toNat = (j : ℕ) := by rw [hp, Int.toNat_natCast]
-    exact Sigma.subtype_ext (Fin.ext hj) rfl
+    {p : ℤ × ℤ // p.1 ^ 2 + 2 * p.2 ^ 2 ≤ (n : ℤ)} ≃ (j : Fin (n + 1)) × EllipseShell j := by
+  let radius (p : {p : ℤ × ℤ // p.1 ^ 2 + 2 * p.2 ^ 2 ≤ (n : ℤ)}) : Fin (n + 1) :=
+    ⟨(p.1.1 ^ 2 + 2 * p.1.2 ^ 2).toNat, by have := p.2; omega⟩
+  refine (Equiv.sigmaFiberEquiv radius).symm.trans (Equiv.sigmaCongrRight fun j => ?_)
+  refine (Equiv.subtypeSubtypeEquivSubtypeExists _ _).trans (Equiv.subtypeEquivRight ?_)
+  intro p
+  constructor
+  · rintro ⟨_, hj⟩
+    have h : 0 ≤ p.1 ^ 2 + 2 * p.2 ^ 2 := by positivity
+    have he := congrArg (fun k : Fin (n + 1) => (k.val : ℤ)) hj
+    simpa only [radius, Int.toNat_of_nonneg h] using he
+  · intro h
+    refine ⟨h.le.trans (by have := j.isLt; omega), Fin.ext ?_⟩
+    simp only [radius, h, Int.toNat_natCast]
 
 private lemma card_ellipse_shell_zero : Nat.card (EllipseShell 0) = 1 := by
   let : Unique (EllipseShell 0) :=
