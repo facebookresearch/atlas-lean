@@ -208,7 +208,7 @@ variable {W : WeierstrassCurve F} [W.IsShortNF]
 
 -- The chord: for `x₁ ≠ x₂`, `(x₁, y₁) + (x₂, y₂) = (x₃, y₃)` with `ℓ = (y₂ - y₁) / (x₂ - x₁)`,
 -- `x₃ = ℓ ^ 2 - x₁ - x₂` and `y₃ = (x₁ - x₃) * ℓ - y₁`.
-theorem some_add_some_of_X_ne {x₁ y₁ x₂ y₂ ℓ x₃ y₃ : F} (h₁ : W.toAffine.Nonsingular x₁ y₁)
+private theorem some_add_some_of_X_ne {x₁ y₁ x₂ y₂ ℓ x₃ y₃ : F} (h₁ : W.toAffine.Nonsingular x₁ y₁)
     (h₂ : W.toAffine.Nonsingular x₂ y₂) (hx : x₁ ≠ x₂) (hℓ : ℓ = (y₂ - y₁) / (x₂ - x₁))
     (hx₃ : x₃ = ℓ ^ 2 - x₁ - x₂) (hy₃ : y₃ = (x₁ - x₃) * ℓ - y₁) :
     ∃ h₃ : W.toAffine.Nonsingular x₃ y₃,
@@ -231,7 +231,7 @@ theorem some_add_some_of_X_ne {x₁ y₁ x₂ y₂ ℓ x₃ y₃ : F} (h₁ : W.
 
 -- The tangent: for `2 * y ≠ 0`, `(x, y) + (x, y) = (x', y')` with `ℓ = (3 * x ^ 2 + a₄) / (2 * y)`,
 -- `x' = ℓ ^ 2 - 2 * x` and `y' = (x - x') * ℓ - y`.
-theorem some_add_self_of_two_mul_ne {x y ℓ x' y' : F} (h : W.toAffine.Nonsingular x y)
+private theorem some_add_self_of_two_mul_ne {x y ℓ x' y' : F} (h : W.toAffine.Nonsingular x y)
     (hy : 2 * y ≠ 0) (hℓ : ℓ = (3 * x ^ 2 + W.a₄) / (2 * y)) (hx' : x' = ℓ ^ 2 - 2 * x)
     (hy' : y' = (x - x') * ℓ - y) :
     ∃ h' : W.toAffine.Nonsingular x' y',
@@ -259,7 +259,7 @@ theorem some_add_self_of_two_mul_ne {x y ℓ x' y' : F} (h : W.toAffine.Nonsingu
   exact ⟨hX, hY⟩
 
 -- For a point `(x, y)`, `(x, y) + (x, y) = 0` exactly when `2 * y = 0`.
-theorem some_add_self_eq_zero_iff {x y : F} (h : W.toAffine.Nonsingular x y) :
+private theorem some_add_self_eq_zero_iff {x y : F} (h : W.toAffine.Nonsingular x y) :
     Point.some x y h + Point.some x y h = 0 ↔ 2 * y = 0 := by
   have hneg : y = W.toAffine.negY x y ↔ 2 * y = 0 := by
     rw [negY, W.a₁_of_isShortNF, W.a₃_of_isShortNF]
@@ -345,9 +345,14 @@ $y_3 = (x_1 - x_3)\lambda_1 - y_1$ (`ℓ₁`, `x₃` and `y₃`). Then:
 
 Costs are those of Cslib's cost monad `TimeM` with `FieldOpCount` records: each field
 multiplication, squaring or division counts once, and additions, subtractions, negations,
-multiplications by the constants $2$ and $3$, and comparisons are free. The proof does not use the
-hypothesis on the characteristic. The formulas are those of Eisenträger, Lauter and Montgomery,
-Section 3.1, and the operation counts those of their Sections 2 and 3 and Table 1. -/
+multiplications by the constants $2$ and $3$, and comparisons are free. The hypothesis on the
+characteristic is not needed: the formulas hold over every field.
+
+Source: K. Eisenträger, K. Lauter and P. L. Montgomery, "Fast elliptic curve arithmetic and improved
+Weil pairing evaluation", CT-RSA 2003, LNCS 2612, numbering from arXiv:math/0208038v2: Section 3.1
+(the formulas, for $x_1 \ne x_2$ and $x_3 \ne x_1$, on curves $y^2 = x^3 + ax + b$ over a finite
+field $\mathbb{F}_q$ with $\gcd(q, 6) = 1$), and Sections 2 and 3 with Table 1 (the operation
+counts, not counting multiplications by $2$ or $3$). -/
 theorem two_nsmul_add_of_X_ne (_hchar : ringChar F ≠ 2 ∧ ringChar F ≠ 3)
     (W : WeierstrassCurve F) [W.IsElliptic] [W.IsShortNF] {x₁ y₁ x₂ y₂ : F}
     (h₁ : W.toAffine.Equation x₁ y₁) (h₂ : W.toAffine.Equation x₂ y₂) (hx : x₁ ≠ x₂) :

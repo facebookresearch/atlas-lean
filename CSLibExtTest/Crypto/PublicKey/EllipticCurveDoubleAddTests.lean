@@ -46,8 +46,8 @@ example : (doubleThenAdd (0 : ℚ) (some (-1, 4)) (some (2, 5))).ret = some (523
   simp only [doubleThenAdd, affineDouble, affineAdd, divT, sqT, mulT, TimeM.ret_bind]
   norm_num
 
-example :
-    (doubleThenAdd (0 : ℚ) (some (-1, 4)) (some (2, 5))).time = { mul := 2, sq := 3, div := 2 } := by
+example : (doubleThenAdd (0 : ℚ) (some (-1, 4)) (some (2, 5))).time =
+    { mul := 2, sq := 3, div := 2 } := by
   simp only [doubleThenAdd, affineDouble, affineAdd, divT, sqT, mulT, TimeM.time_bind]
   norm_num
   rfl
