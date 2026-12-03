@@ -135,9 +135,12 @@ theorem rightMap_hom (M : Mod C A) : (rightMap p M).hom =
     (α_ B A M.X).inv ≫ (rightAction p ▷ M.X) := by
   have h := Mod.freeForgetAdjunction_homEquiv_symm_apply_hom B
     ((Mod.free B).obj M.X) (p ▷ M.X)
-  change (rightMap p M).hom = (𝟙 (B ⊗ (A ⊗ M.X))) ≫
-    (B ◁ (p ▷ M.X)) ≫ (α_ B B M.X).inv ≫ (μ[B] ▷ M.X) at h
-  rw [Category.id_comp] at h
+  have hCast : eqToHom (Mod.free_obj B (A ⊗ M.X)) =
+      𝟙 (B ⊗ (A ⊗ M.X)) := by rfl
+  have hAction : ((Mod.free B).obj M.X).mod.smul =
+      (α_ B B M.X).inv ≫ (μ[B] ▷ M.X) :=
+    MathlibExt.SpectraSource.freeMod_smul B M.X
+  simp only [hCast, Category.id_comp, hAction, Category.assoc] at h
   have hn : (B ◁ (p ▷ M.X)) ≫ (α_ B B M.X).inv =
       (α_ B A M.X).inv ≫ ((B ◁ p) ▷ M.X) :=
     associator_inv_naturality_middle B p M.X
