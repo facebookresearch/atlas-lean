@@ -13,9 +13,10 @@ public import MathlibExt.NumberTheory.ModularForms.UpperHalfPlaneStripMeasure
 public import MathlibExt.NumberTheory.ModularForms.EisensteinSeriesGamma0Unfolding
 
 /-!
-# Rankin's unfolding identity on `Γ₀(N)`
+# Rankin's unfolding identity on `Γ₁(N)`
 
-For cusp forms `f = ∑ a_n qⁿ` and `g = ∑ b_n qⁿ` of weight `k` on `Γ₀(N)` and `Re s > 1`,
+For an integer `k ≥ 0`, cusp forms `f = ∑ a_n qⁿ` and `g = ∑ b_n qⁿ` of weight `k` on `Γ₁(N)` such
+that `f(z) conj(g(z)) y^k` is invariant under `Γ₀(N)`, and `Re s > 1`,
 `∫_D f ḡ y^k E_N(z, s) dμ = (4π)^{-(s+k-1)} Γ(s+k-1) ∑ a_n b̄_n n^{-(s+k-1)}`
 (`MetaMathlibExt.rankin_unfolding_identity`).
 -/
@@ -57,61 +58,6 @@ lemma lintegral_strip_eq_iterated_of_continuous {G : ℍ → ℝ≥0∞} (hG : C
   rw [hH, Set.piecewise_eq_of_mem _ _ _ hpos]
   rfl
 
--- The same for the Bochner integral of a continuous function whose norm has a finite integral.
-lemma integral_strip_eq_iterated_of_continuous {Φ : ℍ → ℂ} (hΦ : Continuous Φ)
-    (hfin : ∫⁻ z in ModularGroup.strip, ‖Φ z‖ₑ ≠ ⊤) :
-    ∫ z in ModularGroup.strip, Φ z =
-      ∫ y in Ioi (0 : ℝ), ∫ x in Ioc (0 : ℝ) 1,
-        (y ^ (-2 : ℝ) : ℝ) • Φ (ofComplex (x + y * Complex.I)) := by
-  classical
-  set U : Set ℂ := {w | 0 < w.im} with hU
-  have hUo : IsOpen U := isOpen_lt continuous_const Complex.continuous_im
-  set H : ℂ → ℂ := U.piecewise (Φ ∘ ofComplex) 0 with hH
-  have hHm : Measurable H := by
-    refine ContinuousOn.measurable_piecewise ?_ continuousOn_const hUo.measurableSet
-    rw [continuousOn_iff_continuous_domRestrict]
-    have he : U.domRestrict (Φ ∘ ofComplex) = Φ ∘ (fun w : U => (⟨w.1, w.2⟩ : ℍ)) := by
-      funext w
-      change Φ (ofComplex w.1) = Φ ⟨w.1, w.2⟩
-      rw [ofComplex_apply_of_im_pos w.2]
-    rw [he]
-    exact hΦ.comp (UpperHalfPlane.isEmbedding_coe.continuous_iff.2 continuous_subtype_val)
-  have hz : ∀ z : ℍ, H z = Φ z := fun z => by
-    rw [hH, Set.piecewise_eq_of_mem _ _ _ (show (z : ℂ) ∈ U from z.im_pos)]
-    simp [ofComplex_apply]
-  have hIO : IntegrableOn (fun z : ℍ => H z) ModularGroup.strip := by
-    simp only [hz]
-    exact ⟨hΦ.measurable.aestronglyMeasurable, hfin.lt_top⟩
-  have hl := setIntegral_strip_eq hIO
-  simp_rw [hz] at hl
-  rw [hl]
-  refine setIntegral_congr_fun measurableSet_Ioi fun y hy => ?_
-  -- `0 ≤ x < 1` and `0 < x ≤ 1` differ by a null set
-  refine (setIntegral_congr_set Ico_ae_eq_Ioc).trans ?_
-  refine setIntegral_congr_fun measurableSet_Ioc fun x _ => ?_
-  have hpos : (x + y * Complex.I : ℂ) ∈ U := by simpa [hU] using hy
-  simp only [hH, Set.piecewise_eq_of_mem _ _ _ hpos]
-  rfl
-
--- `f(z) conj(g(z)) y^k` is invariant under `Γ₀(N)` for `f, g` of weight `k` on `Γ₀(N)`.
-lemma rankinProduct_smul {N : ℕ} {k : ℤ} (f g : CuspForm (Gamma0 N) k) {γ : SL(2, ℤ)}
-    (hγ : γ ∈ Gamma0 N) (z : ℍ) :
-    f (γ • z) * (starRingEnd ℂ) (g (γ • z)) * (((γ • z).im : ℝ) : ℂ) ^ k =
-      f z * (starRingEnd ℂ) (g z) * ((z.im : ℝ) : ℂ) ^ k := by
-  set d := denom (Matrix.SpecialLinearGroup.toGL
-    ((Matrix.SpecialLinearGroup.map (Int.castRingHom ℝ)) γ)) (z : ℂ) with hd
-  have hd0 : d ≠ 0 := denom_ne_zero _ z
-  have hn0 : (Complex.normSq d : ℂ) ≠ 0 := by
-    exact_mod_cast (Complex.normSq_pos.2 hd0).ne'
-  rw [SlashInvariantForm.slash_action_eqn_SL'' f hγ z,
-    SlashInvariantForm.slash_action_eqn_SL'' g hγ z, ModularGroup.im_smul_eq_div_normSq, ← hd,
-    map_mul, map_zpow₀, Complex.ofReal_div, div_zpow]
-  have hmul : d ^ k * (starRingEnd ℂ) d ^ k = (Complex.normSq d : ℂ) ^ k := by
-    rw [← mul_zpow, Complex.mul_conj]
-  have hz0 : ((z.im : ℝ) : ℂ) ^ k ≠ 0 := zpow_ne_zero _ (by exact_mod_cast z.im_pos.ne')
-  field_simp
-  linear_combination (f z * (starRingEnd ℂ) (g z)) * hmul
-
 -- On the line `Im w = y > 0`, a cusp form is its `q`-series.
 lemma cuspForm_ofComplex_eq_qSeries {Γ : Subgroup (GL (Fin 2) ℝ)} [Γ.IsArithmetic] {k : ℤ}
     {F : Type*} [FunLike F ℍ ℂ] [CuspFormClass F Γ k] (f : F) (hΓ : (1 : ℝ) ∈ Γ.strictPeriods)
@@ -146,10 +92,10 @@ lemma lintegral_strip_norm_sq_im_ne_top {N : ℕ} [NeZero N] {k : ℤ} (hk : 0 �
     rw [← Real.rpow_add hy0]; ring_nf
   rw [← this]; ring
 
-/-- **Rankin's unfolding identity on `Γ₀(N)`.** Let `N ≥ 1`, let `k ≥ 0` be an integer, and let
+/-- **Rankin's unfolding identity on `Γ₁(N)`.** Let `N ≥ 1`, let `k ≥ 0` be an integer, and let
 `f = ∑ a_n qⁿ` and `g = ∑ b_n qⁿ` (`a_n = (qExpansion 1 f).coeff n`) be cusp forms of weight `k` on
 `Γ₁(N)` such that `f(z) conj(g(z)) y^k` is invariant under `Γ₀(N)`: for example cusp forms on
-`Γ₀(N)` (`rankinProduct_smul`), or cusp forms of type `(k, ε)` for one Dirichlet character `ε`. For
+`Γ₀(N)`, or cusp forms of type `(k, ε)` for one Dirichlet character `ε`. For
 `z = x + iy` in the upper half-plane and `Re s > 1` let $$E_N(z, s) = y^s + \sum_{c > 0,\ N \mid c}
 \ \sum_{(c, d) = 1} \frac{y^s}{|cz + d|^{2s}}$$ be the Eisenstein series of `Γ₀(N)` at `∞`
 (`eisensteinSeriesGamma0 N z s`), let `D = gammaFundamentalSet Γ₀(N)`, a fundamental set for
@@ -260,7 +206,13 @@ theorem rankin_unfolding_identity {N : ℕ} [NeZero N] {k : ℤ} (hk : 0 ≤ k)
       ∫ y in Ioi (0 : ℝ), (∫ x in (0 : ℝ)..1,
         qSeries a (x + y * Complex.I) * (starRingEnd ℂ) (qSeries b (x + y * Complex.I))) *
           (y : ℂ) ^ (s + k - 2) := by
-    rw [integral_strip_eq_iterated_of_continuous hΦc hΦfin]
+    have hφ : IntegrableOn (fun z : ℍ => Φ (ofComplex (z : ℂ))) ModularGroup.strip := by
+      simp only [ofComplex_apply]
+      exact ⟨hΦc.aestronglyMeasurable, hΦfin.lt_top⟩
+    have hrw : ∫ z in ModularGroup.strip, Φ z =
+        ∫ z in ModularGroup.strip, Φ (ofComplex (z : ℂ)) := by
+      simp only [ofComplex_apply]
+    rw [hrw, setIntegral_strip_eq_intervalIntegral (φ := fun w : ℂ => Φ (ofComplex w)) hφ]
     refine setIntegral_congr_fun measurableSet_Ioi fun y hy => ?_
     have hy0 : 0 < y := hy
     have him : ∀ x : ℝ, (ofComplex (x + y * Complex.I)).im = y := fun x => by
@@ -273,7 +225,8 @@ theorem rankin_unfolding_identity {N : ℕ} [NeZero N] {k : ℤ} (hk : 0 ≤ k)
       congr 1
       push_cast
       ring
-    rw [intervalIntegral.integral_of_le zero_le_one, ← integral_mul_const]
+    rw [intervalIntegral.integral_of_le zero_le_one, intervalIntegral.integral_of_le zero_le_one,
+      ← integral_mul_const]
     refine setIntegral_congr_fun measurableSet_Ioc fun x _ => ?_
     simp only [hΦ, hF, him x, cuspForm_ofComplex_eq_qSeries f h1 x hy0,
       cuspForm_ofComplex_eq_qSeries g h1 x hy0, Complex.real_smul]
