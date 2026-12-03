@@ -58,11 +58,6 @@ variable {𝕜 : Type v} [Field 𝕜]
 instance (W : AugmentedWeilAlgebra.{u} 𝕜) : Module.Finite 𝕜 W.carrier :=
   W.moduleFinite
 
-/-- The augmentation of an augmented Weil algebra is surjective. -/
-theorem augmentation_surjective (W : AugmentedWeilAlgebra.{u} 𝕜) :
-    Function.Surjective W.augmentation :=
-  fun r ↦ ⟨algebraMap 𝕜 W.carrier r, W.augmentation.commutes r⟩
-
 /-- Every element of the augmentation ideal of an augmented Weil algebra is nilpotent:
 `RingHom.ker W.augmentation ≤ nilradical W.carrier`. -/
 theorem ker_augmentation_le_nilradical (W : AugmentedWeilAlgebra.{u} 𝕜) :
@@ -93,16 +88,16 @@ of the over category of `CommAlgCat 𝕜` at `ULift.{u} 𝕜`. -/
 def toOver (W : AugmentedWeilAlgebra.{u} 𝕜) : Over (CommAlgCat.of 𝕜 (ULift.{u} 𝕜)) :=
   Over.mk (CommAlgCat.ofHom W.liftedAugmentation)
 
-/-- The category of augmented Weil algebras, induced from the over category of `CommAlgCat 𝕜`
-at `ULift.{u} 𝕜` along `toOver`. A morphism `A ⟶ B` is a `𝕜`-algebra map `f` with
-`B.augmentation ∘ f = A.augmentation` (see `homEquiv`), and morphisms compose as algebra maps. -/
+/-- The category structure induced from the over category of `CommAlgCat 𝕜` at `ULift.{u} 𝕜`
+along `toOver`: the morphisms `A ⟶ B` are the morphisms `A.toOver ⟶ B.toOver`, with identities
+and composition of the over category (see `homEquiv`). -/
 instance : Category (AugmentedWeilAlgebra.{u} 𝕜) :=
   inferInstanceAs <| Category
     (InducedCategory (Over (CommAlgCat.of 𝕜 (ULift.{u} 𝕜)))
       (fun W : AugmentedWeilAlgebra.{u} 𝕜 => W.toOver))
 
 /-- The functor to the over category of `CommAlgCat 𝕜` at `ULift.{u} 𝕜`, sending `W` to
-`W.toOver` and a morphism to its algebra map; it is full and faithful. -/
+`W.toOver` and a morphism to its algebra map. -/
 def toOverFunctor : AugmentedWeilAlgebra.{u} 𝕜 ⥤ Over (CommAlgCat.of 𝕜 (ULift.{u} 𝕜)) :=
   inducedFunctor (fun W : AugmentedWeilAlgebra.{u} 𝕜 => W.toOver)
 
@@ -114,8 +109,8 @@ instance : (toOverFunctor.{u} (𝕜 := 𝕜)).Full :=
 instance : (toOverFunctor.{u} (𝕜 := 𝕜)).Faithful :=
   (fullyFaithfulInducedFunctor (fun W : AugmentedWeilAlgebra.{u} 𝕜 => W.toOver)).faithful
 
-/-- The faithful forgetful functor to `CommAlgCat 𝕜`, sending `W` to `W.carrier` and a morphism
-to its algebra map. -/
+/-- The forgetful functor to `CommAlgCat 𝕜`, sending `W` to `W.carrier` and a morphism to its
+algebra map. -/
 def forgetToCommAlgCat : AugmentedWeilAlgebra.{u} 𝕜 ⥤ CommAlgCat.{max u v} 𝕜 :=
   toOverFunctor ⋙ Over.forget _
 
@@ -156,9 +151,9 @@ theorem forgetToCommAlgCat_map_homMk {A B : AugmentedWeilAlgebra.{u} 𝕜}
     (f : A.carrier →ₐ[𝕜] B.carrier) (hf : B.augmentation.comp f = A.augmentation) :
     (forgetToCommAlgCat.map (homMk f hf)).hom = f := rfl
 
-/-- Morphisms `A ⟶ B` correspond to the algebra maps `f : A.carrier →ₐ[𝕜] B.carrier` with
-`B.augmentation.comp f = A.augmentation`: the equivalence sends a morphism to its algebra map,
-and its inverse sends `⟨f, hf⟩` to `homMk f hf`. -/
+/-- The equivalence between morphisms `A ⟶ B` and algebra maps `f : A.carrier →ₐ[𝕜] B.carrier`
+with `B.augmentation.comp f = A.augmentation`: it sends a morphism to its algebra map, and its
+inverse sends `⟨f, hf⟩` to `homMk f hf`. -/
 def homEquiv (A B : AugmentedWeilAlgebra.{u} 𝕜) :
     (A ⟶ B) ≃ {f : A.carrier →ₐ[𝕜] B.carrier // B.augmentation.comp f = A.augmentation} where
   toFun f := ⟨(forgetToCommAlgCat.map f).hom, augmentation_comm f⟩
