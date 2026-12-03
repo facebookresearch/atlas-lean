@@ -46,8 +46,8 @@ section of an avoiding set to that of the union of two open rectangles attaining
 ## References
 
 * Jesse Geneson, *Continuous Turán Numbers*, INTEGERS 24 (2024), Article A1, pp. 1–37,
-  Lemmas 2.8 and 2.9 (pp. 7–8), Theorems 4.1 and 4.2 (pp. 15–16), Lemma 5.3 (pp. 24–25),
-  and Proposition 5.4 (p. 25).
+  Lemmas 2.8 and 2.9 (pp. 7–8), Theorems 4.1 and 4.2 (pp. 15–16),
+  Lemmas 5.2 and 5.3 (pp. 24–25), and Proposition 5.4 (p. 25).
   <https://math.colgate.edu/~integers/y1/y1.pdf>
 -/
 
@@ -296,11 +296,6 @@ public theorem isOpxSaturating_singleton_iff {n : ℝ} {p : ℝ × ℝ} {S : Set
       exact Set.not_nonempty_empty
     · exact pointSetContainsPattern_singleton_iff.mpr (empty_ssubset.mp hT)
 
-/-- **The saturation function of the empty pattern.** For every real side length `n`, no set
-saturates the empty pattern, and the saturation function is zero by the empty-infimum convention. -/
-public theorem osat_empty (n : ℝ) : osat n ∅ = 0 := by
-  simp [osat, IsOpxSaturating, pointSetContainsPattern_empty]
-
 open Set in
 /-- **Saturation function and continuous Turán number of a single point.** For every real number
 $n$ and every point $p \in \mathbb{R}^2$, $\operatorname{osat}(n, \{p\}) = 0$ and
@@ -439,16 +434,33 @@ public theorem opxD_mono_of_containsPatternD {d : ℕ} (n : ℝ) {P Q : Set (Fin
   have hlt' := sub_pos.mp ((sub_pos.mpr hlt).trans_le hgap)
   exact hgap.trans (hg i _ (hfQ p hp) _ (hfQ q hq) hlt')
 
+/-- **Higher-dimensional continuous Turán numbers are monotone in the side length.** For every
+set $P \subseteq \mathbb{R}^d$ and all real numbers $m \le n$,
+$\mathrm{opx}(m, P, d) \le \mathrm{opx}(n, P, d)$.
+
+The source defines $\mathrm{opx}(n, P, d)$ only for positive side lengths $n$; under the definition
+used here, the inequality also holds when either side length is nonpositive.
+
+Source: Jesse Geneson, *Continuous Turán Numbers*, INTEGERS 24 (2024), Article A1, Lemma 5.2
+(`integers-2024-A1-lem-5-2`). -/
+public theorem opxD_mono_left {d : ℕ} (P : Set (Fin d → ℝ)) {m n : ℝ} (hmn : m ≤ n) :
+    opxD d m P ≤ opxD d n P := by
+  have hboxes : Icc (0 : Fin d → ℝ) (fun _ => m) ⊆ Icc 0 (fun _ => n) :=
+    Icc_subset_Icc_right (fun _ => hmn)
+  apply Real.sSup_le _ (opxD_nonneg d n P)
+  rintro _ ⟨S, ⟨hS, hSm, hfree⟩, rfl⟩
+  refine le_csSup ?_ ⟨S, ⟨hS, hSm.trans hboxes, hfree⟩, rfl⟩
+  refine ⟨volume.real (Icc (0 : Fin d → ℝ) (fun _ => n)), ?_⟩
+  rintro _ ⟨T, ⟨_, hTn, _⟩, rfl⟩
+  exact measureReal_mono hTn isCompact_Icc.measure_ne_top
+
 -- Truncating a competitor to the open inner cube loses at most the shell volume.
 private theorem opxD_bounds {d : ℕ} (P : Set (Fin d → ℝ)) {m n : ℝ}
     (hm : 0 < m) (hmn : m ≤ n) :
     opxD d m P ≤ opxD d n P ∧ opxD d n P ≤ opxD d m P + (n ^ d - m ^ d) := by
   have hboxes : Icc (0 : Fin d → ℝ) (fun _ => m) ⊆ Icc 0 (fun _ => n) :=
     Icc_subset_Icc_right (fun _ => hmn)
-  constructor
-  · apply (opxD_le_iff (opxD_nonneg ..)).2
-    intro S hS hSn hP
-    exact volumeReal_le_opxD hS (hSn.trans hboxes) hP
+  refine ⟨opxD_mono_left P hmn, ?_⟩
   -- Cutting an open competitor down to the open inner cube preserves pattern avoidance.
   -- The discarded part lies in the shell between the two cubes.
   let U := univ.pi fun _ : Fin d => Ioo 0 m
