@@ -9,9 +9,10 @@ LICENSE file in the root directory of this source tree.
 /-
 Portions of this file are adapted from:
 
-`Theorems/Thm_ModularFormClass_eq_of_forall_qCoeff_eq.lean`
-and
+`Theorems/Thm_ModularFormClass_eq_of_forall_qCoeff_eq.lean`,
 `P2M/Sol/S_ModularFormClass_eq_of_forall_qCoeff_eq.lean`
+and
+`P2M/Sol/S_CuspForm_exists_isNormalizedEigenform.lean`
 (https://github.com/anthropics/fermats-last-theorem):
 Compared with the source files at commit
 `6e837e75355538c7f80bab5b956861e86c4eacc2`.

@@ -186,7 +186,7 @@ theorem atkinLehner_atkinLehner (W : AtkinLehnerDatum N Q) (k : ℤ) (f : CuspFo
   apply DFunLike.coe_injective
   rw [FunLike.coe_smul]
   change (⇑f ∣[k] W.alGL) ∣[k] W.alGL = _
-  rw [← SlashAction.slash_mul, IsGamma0Newform.alGL_mul_alGL (Nat.cast_ne_zero.2 W.q_pos.ne') W,
+  rw [← SlashAction.slash_mul, IsGamma0Newform.alGL_mul_alGL W,
     SlashAction.slash_mul, SlashInvariantFormClass.slash_action_eq f _
       (Subgroup.mem_map_of_mem _ (IsGamma0Newform.alSqSL_mem W)),
     slash_scalar_natCast]

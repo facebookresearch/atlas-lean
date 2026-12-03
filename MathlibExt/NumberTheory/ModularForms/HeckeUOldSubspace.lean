@@ -103,7 +103,10 @@ private lemma heckeULin_rescaleLin_add [NeZero N] {R d p : ℕ} [NeZero R] (hp :
     rw [ite_eq_right (fun h => hd (hcop.dvd_of_dvd_mul_right h)), ite_eq_right hdp,
       ite_eq_right hd, add_zero]
 
--- `U_p`, for a prime `p ∣ N`, maps the old subspace of `S_k(Γ₀(N))` to itself.
+/-- **U_p preserves the old subspace.** Let `N ≥ 1`, let `p` be a prime dividing `N`, and let `k` be
+any weight. The operator `U_p f = Σ_{j < p} f ∣ₖ !![1, j; 0, p]` (`CuspForm.heckeULin`), with
+`a_n(U_p f) = a_{np}(f)`, maps the old subspace of `S_k(Γ₀(N))` (`CuspForm.oldSubmoduleGamma0`)
+into itself. -/
 theorem heckeULin_mem_oldSubmoduleGamma0 [NeZero N] {p : ℕ} (hp : p.Prime) (hpN : p ∣ N)
     {f : CuspForm (Gamma0 N) k} (hf : f ∈ oldSubmoduleGamma0 N k) :
     heckeULin k hpN f ∈ oldSubmoduleGamma0 N k := by
