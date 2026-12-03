@@ -2,7 +2,7 @@
 
 Reference evapotranspiration fixes a standardized, adequately watered surface so that crop-water calculations use a common climatic reference rather than the actual water loss of each crop.
 
-For a specified site and day, **reference evapotranspiration** $ET_o$ is the evapotranspiration rate, in mm/day, of FAO-56's hypothetical reference crop with height 0.12 m, fixed bulk surface resistance 70 s/m, and albedo 0.23. The reference resembles an extensive, uniformly high, actively growing green-grass surface that completely shades the ground and has adequate water.
+For a specified site and day, **reference evapotranspiration** $ET_o$ is the evapotranspiration rate, in mm/day, of FAO-56's hypothetical reference crop with height 0.12 m, fixed bulk surface resistance 70 s/m, and albedo 0.23. The reference resembles an extensive surface of actively growing green grass of uniform height that completely shades the ground and has adequate water.
 
 This description fixes the reference surface, not a mathematical function or a crop-specific water loss. Rates are equivalent water depth per unit horizontal area per day. The crop models in this route take a supplied real value $ET_o\ge0$ in mm/day; this exposition explains what that input represents.
 
