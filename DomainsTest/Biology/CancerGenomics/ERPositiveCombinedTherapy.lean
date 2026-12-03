@@ -22,7 +22,7 @@ one-sided convention at `t = 0`; and a parameter set with `ξ = 0` from whose in
 `(0, 0, 0, 0, 1) ∈ ℝ⁵₊` no solution starts. -/
 
 open Set Filter Topology Domains.Biology.CancerGenomics.ERPositiveCombinedTherapy
-open MathlibExt.Biology.Biophysics.CompartmentKinetics (amount hasDerivAt_amount amount_zero)
+open MathlibExt.Biology.Biophysics.CompartmentKinetics (amount hasDerivAt_amount)
 
 namespace DomainsTest.Biology.CancerGenomics.ERPositiveCombinedTherapy
 
