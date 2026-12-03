@@ -30,8 +30,9 @@ subtree's strategic form.
 
 ## Main results
 
-* `PerfectInfoChanceGame.exists_isSubgamePerfect`: backward induction gives every finite
-  perfect-information game tree with chance nodes a pure subgame-perfect equilibrium.
+* `PerfectInfoChanceGame.exists_isSubgamePerfect`: for finitely many players, backward induction
+  gives every finite perfect-information game tree with chance nodes a pure subgame-perfect
+  equilibrium.
 
 ## Further results
 
