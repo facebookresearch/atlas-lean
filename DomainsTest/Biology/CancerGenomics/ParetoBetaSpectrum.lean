@@ -73,20 +73,14 @@ example : mixed.density 1 = ENNReal.ofReal (11 / 8) := by
     ← ENNReal.ofReal_add (by norm_num) (by norm_num)]
   norm_num
 
-public theorem singular_left_endpoint : closedBetaPDF (1 / 2) 1 0 = ∞ := by
-  have hn : 0 < ENNReal.ofReal (1 / beta (1 / 2) 1) :=
-    ENNReal.ofReal_pos.mpr (one_div_pos.mpr (beta_pos (by norm_num) (by norm_num)))
-  rw [closedBetaPDF, ite_eq_left rfl, ENNReal.zero_rpow_of_neg (by norm_num : (1 : ℝ) / 2 - 1 < 0),
-    ENNReal.mul_top hn.ne']
-
-example : closedBetaPDF 1 (1 / 2) 1 = ∞ := by
-  have hn : 0 < ENNReal.ofReal (1 / beta 1 (1 / 2)) :=
-    ENNReal.ofReal_pos.mpr (one_div_pos.mpr (beta_pos (by norm_num) (by norm_num)))
-  rw [closedBetaPDF, ite_eq_right (by norm_num), ite_eq_left rfl,
-    ENNReal.zero_rpow_of_neg (by norm_num : (1 : ℝ) / 2 - 1 < 0), ENNReal.mul_top hn.ne']
-
-example : closedBetaPDF 2 1 0 = 0 := by
-  norm_num [closedBetaPDF, beta21]
+/-- A sample minimum of zero precludes a positive Pareto scale, whatever the tail responsibility. -/
+public theorem zero_cutoff_no_shape (z : Fin 1 → PMF (Option (Fin 1))) :
+    paretoShapeUpdate (fun _ : Fin 1 => (0 : I)) z = none := by
+  have h : sampleCutoff (fun _ : Fin 1 => (0 : I)) = 0 := by
+    apply le_antisymm _ bot_le
+    exact Finset.min'_le _ _ (Finset.mem_image_of_mem (fun _ : Fin 1 => (0 : I))
+      (Finset.mem_univ (0 : Fin 1)))
+  simp [paretoShapeUpdate, h]
 
 -- Two different observations: the product of marginal mixtures, not a mixture of products.
 private theorem mixed_sample_likelihood :
@@ -312,7 +306,7 @@ private theorem pairRegular (i : Fin 2) : mixed.density (pairData i) ∈ Set.Ioo
 private theorem pairAbsoluteBIC :
     mixed.score pairData pairRegular true (by simp) .bic =
       2 * Real.log (8 / 5) + 8 * Real.log 2 := by
-  have logL := mixed.log_likelihood pairData pairRegular
+  have logL := mixed.log_toReal_likelihood pairData pairRegular
   rw [show mixed.likelihood pairData = ENNReal.ofReal (5 / 8) from mixed_sample_likelihood] at logL
   simp only [Model.score, ← logL]
   norm_num [Real.log_div, show (8 : ℝ) = 2 ^ 3 by norm_num, Real.log_pow]

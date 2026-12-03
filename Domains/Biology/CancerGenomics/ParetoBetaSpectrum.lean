@@ -9,9 +9,9 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import Mathlib.Analysis.SpecialFunctions.Log.NegMulLog
-public import Mathlib.Probability.Distributions.Beta
-public import Mathlib.Probability.Distributions.Pareto
 public import Mathlib.Probability.ProbabilityMassFunction.Constructions
+public import MathlibExt.Probability.Distributions.ClosedBetaPDF
+public import MathlibExt.Probability.Distributions.ParetoScaleMLE
 
 /-!
 # Pareto–Beta mixture for an allele-fraction spectrum
@@ -38,26 +38,6 @@ open scoped ENNReal unitInterval
 
 namespace Domains.Biology.CancerGenomics.ParetoBetaSpectrum
 
-/-- The Beta density on its closed support, using one-sided endpoint values. At zero the
-factor `0 ^ (a - 1)` is infinite, one or zero according as `a < 1`, `a = 1` or `a > 1`;
-at one the analogous rule uses `b`. For positive shapes these changes on two points leave
-the Beta law unchanged. -/
-def closedBetaPDF (a b x : ℝ) : ℝ≥0∞ :=
-  if x = 0 then ENNReal.ofReal (1 / beta a b) * (0 : ℝ≥0∞) ^ (a - 1)
-  else if x = 1 then ENNReal.ofReal (1 / beta a b) * (0 : ℝ≥0∞) ^ (b - 1)
-  else betaPDF a b x
-
-private theorem closedBetaPDF_ae (a b : ℝ) : closedBetaPDF a b =ᵐ[volume] betaPDF a b := by
-  filter_upwards [Measure.ae_ne (volume : Measure ℝ) 0, Measure.ae_ne (volume : Measure ℝ) 1]
-    with x h0 h1
-  simp [closedBetaPDF, h0, h1]
-
-private theorem measurable_closedBetaPDF (a b : ℝ) : Measurable (closedBetaPDF a b) := by
-  unfold closedBetaPDF
-  exact Measurable.ite (measurableSet_singleton 0) measurable_const
-    (Measurable.ite (measurableSet_singleton 1) measurable_const
-      (measurable_betaPDFReal a b).ennreal_ofReal)
-
 /-- Parameters of the model with `k ≥ 1` Beta components. The mixing proportions are a
 probability vector indexed by `none` (Pareto) and `some j` (Beta number `j`); zero weights,
 including a vanishing Pareto weight, are allowed. -/
@@ -77,20 +57,30 @@ namespace Model
 
 variable {k : ℕ} [NeZero k] (M : Model k)
 
-/-- The density of each component before weighting. -/
+/-- For label `none`, the density is $g(x)=r s^r x^{-(r+1)}$ for $s\le x$, zero otherwise,
+with scale $s>0$ and shape $r>0$. For `some j` it is the Beta density
+$h_j(x)=x^{a_j-1}(1-x)^{b_j-1}/B(a_j,b_j)$ on $(0,1)$, with positive shapes, its one-sided
+values at zero and one, and zero outside $[0,1]$.
+
+Source: Caravagna et al., “Subclonal reconstruction of tumors by using machine learning and
+population genetics” (2020), Results and Online Methods, “Distributions and likelihood”. -/
 def componentPDF : Option (Fin k) → ℝ → ℝ≥0∞
   | none => paretoPDF M.scale M.shape
   | some j => closedBetaPDF (M.a j) (M.b j)
 
-/-- Marginal density: mix one Pareto and all `k` Beta densities at the observation. -/
+/-- The marginal density on the real line is $p(x)=\sum_c \pi_c f_c(x)$, where $c$ ranges
+over the tail and all $k$ Beta labels, $f_c$ is the component density, and the nonnegative
+weights sum to one. A zero-weight component contributes zero even at an infinite endpoint. -/
 def density (x : ℝ) : ℝ≥0∞ := ∑ j, M.weight j * M.componentPDF j x
 
-/-- Likelihood conditional on the parameters, for independent observations from the mixture.
-Each observation has its own component label, and repeated observations count with multiplicity. -/
+/-- For independent observed fractions $x_1,\ldots,x_n$ in $[0,1]$, the conditional likelihood
+is $L(x)=\prod_{i=1}^n p(x_i)$, with the *mixture* density evaluated separately at each
+observation. Repetitions count with multiplicity; the empty product is one. -/
 def likelihood {n : ℕ} (x : Fin n → I) : ℝ≥0∞ := ∏ i, M.density (x i)
 
-/-- Written with a distinguished tail and `k` separate cluster terms, the one-observation
-likelihood includes the last Beta even when `k = 1`. -/
+/-- Separating the Pareto label from the $k$ Beta labels gives
+$p(x)=\pi_{\rm tail}g(x)+\sum_{j=1}^k \pi_j h_j(x)$, including the single Beta term
+when $k=1$. Here $g$ is the Type-I Pareto density and $h_j$ the closed-endpoint Beta density. -/
 theorem density_eq (x : ℝ) : M.density x =
     M.weight none * paretoPDF M.scale M.shape x +
       ∑ j, M.weight (some j) * closedBetaPDF (M.a j) (M.b j) x :=
@@ -98,7 +88,7 @@ theorem density_eq (x : ℝ) : M.density x =
 
 /-- At observations with positive finite density, the log of the joint likelihood is the sum
 of log densities used in the information criteria. -/
-theorem log_likelihood {n : ℕ} (x : Fin n → I) (h : ∀ i, M.density (x i) ∈ Set.Ioo 0 ∞) :
+theorem log_toReal_likelihood {n : ℕ} (x : Fin n → I) (h : ∀ i, M.density (x i) ∈ Set.Ioo 0 ∞) :
     Real.log (M.likelihood x).toReal = ∑ i, Real.log (M.density (x i)).toReal := by
   rw [likelihood, ENNReal.toReal_prod]
   exact Real.log_prod fun i _ => (ENNReal.toReal_pos_iff.mpr (h i)).ne'
@@ -122,15 +112,16 @@ private theorem lintegral_componentPDF (j) : ∫⁻ x, M.componentPDF j x = 1 :=
 
 /-- The mixture integrates to one on the real line, without truncating at one or removing
 any part of the Beta densities below the Pareto cutoff. -/
-theorem lintegral_density : ∫⁻ x, M.density x = 1 := by
+theorem lintegral_density_eq_one : ∫⁻ x, M.density x = 1 := by
   unfold density
   rw [lintegral_finsetSum (f := fun j x => M.weight j * M.componentPDF j x) Finset.univ
     (fun j _ => measurable_const.mul (M.measurable_componentPDF j))]
   simp only [lintegral_const_mul _ (M.measurable_componentPDF _), M.lintegral_componentPDF, mul_one]
   simpa only [tsum_fintype] using M.weight.tsum_coe
 
-/-- Component probabilities conditional on an observation of positive finite mixture density.
-Zero density, or a singular endpoint with infinite density, does not define this ratio. -/
+/-- Component probabilities conditional on an observation: $z_c(x)=\pi_c f_c(x)/p(x)$,
+where $p$ is the mixture density. This row is defined only for $0<p(x)<\infty$; zero density
+and singular endpoints of infinite density do not define the ratio. -/
 def responsibilities (x : I) (h : M.density x ∈ Set.Ioo 0 ∞) : PMF (Option (Fin k)) :=
   PMF.normalize (fun j => M.weight j * M.componentPDF j x)
     (by simpa only [tsum_fintype, density] using h.1.ne')
@@ -155,25 +146,24 @@ theorem purePareto_scale_max {n : ℕ} (x : Fin (n + 1) → I) {r : ℝ} (hr : 0
     (hmin : 0 < (sampleCutoff x : ℝ)) :
     IsGreatest ((fun s : ℝ => ∏ i, paretoPDF s r (x i)) '' Set.Ioi 0)
       (∏ i, paretoPDF (sampleCutoff x) r (x i)) := by
+  have least : IsLeast (Set.range (fun i => (x i : ℝ))) (sampleCutoff x : ℝ) := by
+    constructor
+    · obtain ⟨i, -, hi⟩ := Finset.mem_image.mp (Finset.min'_mem (Finset.univ.image x) _)
+      exact ⟨i, congrArg Subtype.val hi⟩
+    · rintro _ ⟨i, rfl⟩
+      exact Finset.min'_le _ _ (Finset.mem_image_of_mem x (Finset.mem_univ i))
   refine ⟨⟨_, hmin, rfl⟩, ?_⟩
   rintro _ ⟨s, hs, rfl⟩
-  change (∏ i, paretoPDF s r (x i)) ≤ ∏ i, paretoPDF (sampleCutoff x) r (x i)
-  have lower (i) : (sampleCutoff x : ℝ) ≤ x i :=
-    Finset.min'_le _ _ (Finset.mem_image_of_mem x (Finset.mem_univ i))
-  by_cases h : s ≤ sampleCutoff x
-  · apply Finset.prod_le_prod (fun i _ => ?_)
-    rw [paretoPDF_of_le (h.trans (lower i)), paretoPDF_of_le (lower i)]
-    exact ENNReal.ofReal_le_ofReal (mul_le_mul_of_nonneg_right
-      (mul_le_mul_of_nonneg_left (Real.rpow_le_rpow (le_of_lt hs) h hr.le) hr.le)
-      (Real.rpow_nonneg (x i).2.1 _))
-  · have hm : sampleCutoff x ∈ Finset.univ.image x := Finset.min'_mem _ _
-    obtain ⟨i, -, hi⟩ := Finset.mem_image.mp hm
-    have hz := paretoPDF_of_lt (r := r) (show (x i : ℝ) < s by rw [hi]; exact lt_of_not_ge h)
-    rw [Finset.prod_eq_zero (Finset.mem_univ i) hz]
-    exact bot_le
+  exact isMaxOn_iff.mp (isMaxOn_prod_paretoPDF _ hr least hmin) s hs
 
-/-- The weighted Pareto shape update at the sample cutoff. It is undefined for a zero cutoff,
-zero tail mass, or a vanishing weighted log-ratio (in particular if all frequencies coincide). -/
+/-- For a nonempty sample let $s=\min_i x_i$. Take any row of component probabilities $z_i$
+for each observation (the posterior probabilities in a fitting step), and let $w_i$ be its tail
+probability. Put $D=\sum_i w_i$ and $T=\sum_i w_i\log(x_i/s)$. The shape update is `some`
+$D/T$ when $s,D,T$ are all positive and `none` otherwise. Equal observations give $T=0$
+when $s>0$. This is a fixed-cutoff update, not a joint estimate of scale and shape.
+
+Source: Caravagna et al., “Subclonal reconstruction of tumors by using machine learning and
+population genetics” (2020), Online Methods, “Fitting MOBSTER”. -/
 def paretoShapeUpdate {n k : ℕ} (x : Fin (n + 1) → I) (z : Fin (n + 1) → PMF (Option (Fin k))) :
     Option ℝ :=
   let s := (sampleCutoff x : ℝ)
@@ -181,11 +171,18 @@ def paretoShapeUpdate {n k : ℕ} (x : Fin (n + 1) → I) (z : Fin (n + 1) → P
   let denom := ∑ i, (z i none).toReal * Real.log ((x i : ℝ) / s)
   if 0 < s ∧ 0 < mass ∧ 0 < denom then some (mass / denom) else none
 
-/-- Method-of-moments update for Beta cluster `j` using the model's posterior responsibilities.
-Both empirical moments divide by the cluster's expected count, namely `n` times its *updated*
-mixing proportion for nonempty data. The incoming weight is used only to compute the posterior.
-Responsibilities require positive finite observation densities. A zero expected count, zero
-variance, or variance at least `μ * (1 - μ)` yields no finite positive shape pair. -/
+/-- For observations of positive finite mixture density let $w_i$ be the posterior probability
+of Beta cluster $j$, and $d=\sum_i w_i$. For $n>0$ this is $n\pi_j^+$, where $\pi_j^+=d/n$
+is the updated weight, not the incoming weight used to compute $w_i$. The weighted mean and
+variance are $\mu=\sum_i w_i x_i/d$ and $v=\sum_i w_i(x_i-\mu)^2/d$. When $d>0$ and
+$0<v<\mu(1-\mu)$, set $c=\mu(1-\mu)/v-1$. The result is `some` $(\mu c,(1-\mu)c)$;
+otherwise it is `none`. These shapes invert the Beta mean and variance, not its likelihood.
+
+Source: Caravagna et al., “Subclonal reconstruction of tumors by using machine learning and
+population genetics” (2020), Online Methods, “Fitting MOBSTER” (Beta mean, variance and
+weighted moments), crediting C. Schröder and S. Rahmann, “A hybrid parameter estimation
+algorithm for beta mixtures and applications to methylation state classification”, *Algorithms
+for Molecular Biology* 12 (2017), 21, <https://doi.org/10.1186/s13015-017-0112-1>. -/
 def Model.betaMomentUpdate {n k : ℕ} [NeZero k] (M : Model k) (x : Fin n → I)
     (h : ∀ i, M.density (x i) ∈ Set.Ioo 0 ∞) (j : Fin k) : Option (ℝ × ℝ) :=
   let w i := (M.responsibilities (x i) (h i) (some j)).toReal
@@ -195,10 +192,10 @@ def Model.betaMomentUpdate {n k : ℕ} [NeZero k] (M : Model k) (x : Fin n → I
   let c := μ * (1 - μ) / v - 1
   if 0 < d ∧ 0 < v ∧ v < μ * (1 - μ) then some (μ * c, (1 - μ) * c) else none
 
-/-- Contribution of one observation to the reduced classification entropy (natural logs).
-Keep the observation exactly when some Beta responsibility is greater than the tail's,
-choosing the tail in a tie for maximum. On a retained row the Beta mass is positive;
-renormalize over all Betas before taking the entropy. -/
+/-- One row's reduced classification entropy in nats. Write $p_0$ for its tail probability
+and $p_j$ for its Beta probabilities. If $\max_j p_j>p_0$, put $q_j=p_j/\sum_l p_l$ over
+Betas only and return $-\sum_j q_j\log q_j$, with $0\log 0=0$. Otherwise return zero:
+the tail wins ties. With no Beta labels, or zero total Beta mass, no row is retained. -/
 def reducedRowEntropy {k : ℕ} (p : PMF (Option (Fin k))) : ℝ :=
   if ∃ j, p none < p (some j) then
     let mass := ∑ j : Fin k, (p (some j)).toReal
@@ -207,12 +204,24 @@ def reducedRowEntropy {k : ℕ} (p : PMF (Option (Fin k))) : ℝ :=
 
 /-- The model-selection scores compared across numbers of Beta components and tail choices. -/
 inductive Criterion where
-  | bic | icl | reducedICL
+  /-- Bayesian information criterion: penalize the negative log-likelihood by model size. -/
+  | bic
+  /-- Integrated classification likelihood: add the entropy of all component assignments. -/
+  | icl
+  /-- Reduced ICL: add only the renormalized Beta entropies of rows not assigned to the tail. -/
+  | reducedICL
 
-/-- Score of a fitted model for nonempty data with positive finite densities. BIC uses the
-paper's parameter counts (`3k + 2` or `3k - 1`); ICL adds full assignment entropy, and reICL
-adds `reducedRowEntropy` instead. The tail-free *family* requires zero tail weight. The
-penalty is determined by the fitted family, not by an estimate landing on a simplex face. -/
+/-- For $N=n+1$ observations of positive finite density $p(x_i)$, put
+$\mathrm{NLL}=-\sum_i\log p(x_i)$ and $\mathrm{BIC}=2\,\mathrm{NLL}+d\log N$.
+With $k$ Beta components, $d=3k+2$ in the tail-included family and $d=3k-1$ in the
+tail-free family. The latter requires zero tail weight; the former may fit zero tail weight.
+For posterior assignments $z_{ic}$ over *all* labels, ICL is
+$\mathrm{BIC}-\sum_i\sum_c z_{ic}\log z_{ic}$, with natural logs and $0\log 0=0$.
+Reduced ICL instead adds `reducedRowEntropy` for each row: omit tail maxima (ties included),
+and normalize the remaining rows over their Beta components before taking entropy.
+
+Source: Caravagna et al., “Subclonal reconstruction of tumors by using machine learning and
+population genetics” (2020), Online Methods, “Clustering assignments and model selection”. -/
 def Model.score {n k : ℕ} [NeZero k] (M : Model k) (x : Fin (n + 1) → I)
     (h : ∀ i, M.density (x i) ∈ Set.Ioo 0 ∞) (includeTail : Bool)
     (_hFit : includeTail = false → M.weight none = 0) (criterion : Criterion) : ℝ :=
