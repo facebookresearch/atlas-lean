@@ -108,7 +108,7 @@ example : g 1 ≤ g 2 ∧ g 2 - g 1 = 1 ∧ g 5 ≤ g 6 ∧ g 6 - g 5 = 0 := by
   decide
 
 -- The set of occurrences of 1 is exactly {2}.
-example : {m : ℕ | 1 ≤ m ∧ g m = 1}.ncard = 1 := by
+private theorem ncard_first_fiber : {m : ℕ | 1 ≤ m ∧ g m = 1}.ncard = 1 := by
   have h : {m : ℕ | 1 ≤ m ∧ g m = 1} = {2} := by
     ext m
     simp only [Set.mem_ofPred_eq, Set.mem_singleton_iff]
@@ -149,3 +149,57 @@ example : {m : ℕ | 1 ≤ m ∧ g m = 4}.ncard = 2 := by
 
 example : {m : ℕ | 1 ≤ m ∧ g m = 4}.ncard ∈ ({1, 2} : Set ℕ) :=
   MetaMathlibExt.ceil_cot_pi_div_two_mul_steps.2.2 4 (by decide)
+
+-- Compute the two counts for r = 1 without the counting theorem.
+example : {m : ℕ | 2 ≤ m ∧ g m ≤ 1}.ncard = 1 ∧
+    2 * 1 - ((Finset.Icc 1 (1 : ℕ)).filter fun j : ℕ => {m : ℕ | 1 ≤ m ∧ g m = (j : ℤ)}.ncard = 1).card = 1 := by
+  constructor
+  · have hfiber : {m : ℕ | 2 ≤ m ∧ g m ≤ 1} = {2} := by
+      ext m
+      simp only [Set.mem_ofPred_eq, Set.mem_singleton_iff]
+      constructor
+      · rintro ⟨hm, hgm⟩
+        by_contra! hne
+        have hmono := cot_ceil_mono_from_two (show 3 ∈ Set.Ici (2 : ℕ) by decide)
+          (show m ∈ Set.Ici (2 : ℕ) from hm) (show 3 ≤ m by omega)
+        linarith [first_ceilings.2.2]
+      · rintro rfl
+        exact ⟨le_rfl, first_ceilings.2.1.le⟩
+    rw [hfiber, Set.ncard_singleton]
+  · rw [Finset.Icc_self, Finset.filter_singleton, Nat.cast_one, ite_eq_left ncard_first_fiber]
+    decide
+
+example : {m : ℕ | 2 ≤ m ∧ g m ≤ 1}.ncard =
+    2 * 1 - ((Finset.Icc 1 (1 : ℕ)).filter fun j : ℕ => {m : ℕ | 1 ≤ m ∧ g m = (j : ℤ)}.ncard = 1).card :=
+  MetaMathlibExt.ncard_ceil_cot_le_eq_two_mul_sub_singletons 1 le_rfl
+
+local notation "f" => (fun m : ℤ => ⌊cot (π / (2 * (m : ℝ)))⌋)
+local notation "A" =>
+  (fun k : ℕ => 1 ≤ k ∧ ∃! m : ℕ, 2 ≤ m ∧ -(k : ℤ) = f (-(m : ℤ)))
+local notation "B" =>
+  (fun k : ℕ => 2 ≤ k ∧ f (-(k : ℤ) - 1) < f (-(k : ℤ)) ∧ f (-(k : ℤ)) < f (-(k : ℤ) + 1))
+
+-- The first singleton and its location are 1 and 2, independently of the counting identity.
+example : Nat.nth A 0 = 1 ∧ Nat.nth B 0 = 2 := by
+  have hneg (m : ℕ) : f (-(m : ℤ)) = -g m := by
+    simp only [Int.cast_neg, Int.cast_natCast, mul_neg, div_neg, ← tan_inv_eq_cot, tan_neg,
+      inv_neg, Int.floor_neg]
+  obtain ⟨h₁, h₂, h₃⟩ := first_ceilings
+  have hfiber := (MetaMathlibExt.ceil_cot_singleton_iff 1 2 le_rfl le_rfl).mpr
+    ⟨show g 1 = (1 : ℤ) - 1 from h₁, h₂, show g 3 = (1 : ℤ) + 1 from h₃⟩
+  have hu := (Set.eq_singleton_iff_unique_mem.mp hfiber).2
+  have ha : A 1 := ⟨le_rfl, 2, ⟨le_rfl, by rw [hneg, h₂]; norm_num⟩, fun m hm =>
+    hu m ⟨by omega, by simpa only [hneg, neg_inj] using hm.2.symm⟩⟩
+  have hb : B 2 := by
+    refine ⟨le_rfl, ?_⟩
+    change f (-(↑(3 : ℕ) : ℤ)) < f (-(↑(2 : ℕ) : ℤ)) ∧
+      f (-(↑(2 : ℕ) : ℤ)) < f (-(↑(1 : ℕ) : ℤ))
+    rw [hneg 3, hneg 2, hneg 1, h₁, h₂, h₃]
+    decide
+  have hleastA : IsLeast (Set.ofPred A) 1 := ⟨ha, fun _ hx => hx.1⟩
+  have hleastB : IsLeast (Set.ofPred B) 2 := ⟨hb, fun _ hx => hx.1⟩
+  simp only [Nat.nth_zero, hleastA.csInf_eq, hleastB.csInf_eq, and_self]
+
+example : 2 * Nat.nth A 0 = Nat.nth B 0 := by
+  simpa only [Nat.sub_self, Nat.add_sub_cancel] using
+    MetaMathlibExt.jeffery_floor_cot_singletons 1 le_rfl

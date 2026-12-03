@@ -21,7 +21,8 @@ For a modulus `n` and a length `L`, the rows of a repetend table are the bases `
 `1 ≤ b < n`, `gcd(b, n) = 1` and multiplicative order `L` modulo `n`, and column `j` holds the
 digits `⌊b^(j+1)/n⌋ mod b`. If `j j' ≡ 1 (mod L)`, then columns `j` and `j'` are equal as
 multisets (`MetaMathlibExt.repetend_column_eq_column_of_mul_modEq_one`; its docstring gives the
-source).
+source). Column `L - 1` is its own inverse column: in it, each row `b` has the same digit as the
+row `b ^ (L - 1) % n` (`MetaMathlibExt.repetend_last_column_inv_eq`).
 
 ## Proof outline
 
@@ -30,6 +31,13 @@ The digit `⌊c^(k+1)/n⌋ mod c` is the long-division digit `⌊c (c^k mod n)/n
 (mod `n`), so `c^(j') mod n = b`. Hence the digit of `c` in column `j'` is
 `⌊c b/n⌋ = ⌊b (b^j mod n)/n⌋`, the digit of `b` in column `j`. The map `b ↦ b^j mod n` permutes
 the rows, with inverse `c ↦ c^(j') mod n`, so the two columns are equal as multisets.
+
+## References
+
+* R. J. Booth and D. J. Horton, *Matched Column Sets in Repetend Tables*, INTEGERS 25 (2025),
+  Article A26, pp. 1–53, Lemma 5 and equation (2), p. 5 (the long-division digit formula);
+  Lemma 6, p. 7 (inverse indices); Theorem 2, pp. 7–8, last assertion on p. 8 (the final column).
+  https://math.colgate.edu/~integers/z26/z26.pdf#page=8
 -/
 
 public section
@@ -80,6 +88,43 @@ private theorem repetend_column_row_pow_mod {n L k k' b : ℕ} (hkk : k * k' ≡
         pow_one]
     rw [ZMod.natCast_eq_natCast_iff', Nat.mod_eq_of_lt hbn] at hpow
     exact hpow
+
+/-!
+### Pairing in the final column
+
+If `0 < L`, `b < n` and `b` has order `L` in `ZMod n`, the final-column digit expressions
+for `b` and its inverse representative both reduce to `b * (b ^ (L - 1) % n) / n`.
+The arithmetic identity includes the degenerate cases `n = 1` and `b = 1`, where both
+expressions are zero, without interpreting them as digits of a positional expansion.
+-/
+
+/-- **The last column pairs a base with its inverse.** Let $n$ and $L \ge 1$ be natural numbers
+and let $b < n$ have multiplicative order $L$ modulo $n$. Put $b' = b^{L-1} \bmod n$, the inverse
+of $b$ modulo $n$. Then $b$ and $b'$ have the same digit in column $L - 1$:
+$\lfloor b'^{L}/n \rfloor \bmod b' = \lfloor b^{L}/n \rfloor \bmod b$.
+
+Source: R. J. Booth and D. J. Horton, *Matched Column Sets in Repetend Tables*, INTEGERS 25 (2025),
+Article A26, Theorem 2 (`integers-2025-A26-thm-2`). -/
+theorem repetend_last_column_inv_eq (n L b : ℕ) (hL : 0 < L) (hbn : b < n)
+    (hb : orderOf (b : ZMod n) = L) :
+    (b ^ (L - 1) % n) ^ (L - 1 + 1) / n % (b ^ (L - 1) % n) = b ^ (L - 1 + 1) / n % b := by
+  have hn : 0 < n := Nat.zero_lt_of_lt hbn
+  let c := b ^ (L - 1) % n
+  have hc : (c : ZMod n) = (b : ZMod n) ^ (L - 1) := by
+    simp only [c, ZMod.natCast_mod, Nat.cast_pow]
+  have hcb : (c : ZMod n) * b = 1 := by
+    rw [hc, ← pow_succ, Nat.sub_add_cancel hL, ← hb, pow_orderOf_eq_one]
+  have hcc : (c : ZMod n) ^ (L - 1) * c = 1 := by
+    simpa only [mul_pow, one_pow, ← hc] using
+      congrArg (fun z : ZMod n => z ^ (L - 1)) hcb
+  have hback : c ^ (L - 1) % n = b := by
+    have hpow : ((c ^ (L - 1) : ℕ) : ZMod n) = b := by
+      rw [Nat.cast_pow]
+      exact left_inv_eq_right_inv hcc hcb
+    rwa [ZMod.natCast_eq_natCast_iff', Nat.mod_eq_of_lt hbn] at hpow
+  change c ^ (L - 1 + 1) / n % c = b ^ (L - 1 + 1) / n % b
+  rw [repetend_column_digit_eq c _ _ hn, repetend_column_digit_eq b _ _ hn, hback]
+  exact congrArg (· / n) (Nat.mul_comm c b)
 
 -- The proof uses only `j * j' ≡ 1 [MOD L]`: it gives `Nat.Coprime j L` and, when `L = 0`, forces
 -- `j = j' = 1`. The hypothesis `j ^ 2 ≢ 1` only makes the two columns distinct in the source.

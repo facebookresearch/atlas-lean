@@ -57,11 +57,11 @@ input that is checked in polynomial time.
 
 Encoding. The machine environment, jobs and precedence relation are a PRECEDENCE CONSTRAINED
 SCHEDULING instance (`P|prec; p_i = 1|C_max`, Garey and Johnson [SS9],
-`PrecedenceConstrainedSchedulingWanted`): the processing times (job `t` is the `t`-th entry, all
-`1`, so the jobs are listed one by one), the number `m > 0` of machines, the pairs `(t, t')` with
-`t → t'` in the transitive closure, required to form a strict order, and the bound `K` (that
-module's deadline `D`, which its well-formedness asks to be positive; with `K = 0` only the
-instance without jobs would be a yes-instance). The schedule conditions (`running`: at most `m`
+`PrecedenceConstrainedSchedulingWanted`): the processing times (job `t` is the `t`-th entry,
+required to be `1`, so the jobs are listed one by one), the number `m > 0` of machines, the pairs
+`(t, t')` with `t → t'` in the transitive closure, required to form a strict order, and the bound
+`K` (that module's deadline `D`, which its well-formedness asks to be positive; with `K = 0` only
+the instance without jobs would be a yes-instance). The schedule conditions (`running`: at most `m`
 jobs in process at each time; precedence; completion by `K`) are those of that module, plus the
 release dates, listed one per job. The in-tree condition says that no job has more than one
 immediate successor (`ImmediatePredecessor`, from
@@ -81,9 +81,9 @@ reduction from every language in `NP`
 (`Cslib.CookLevin.PolyManyOneRed`).
 -/
 
-/-- An instance: a PRECEDENCE CONSTRAINED SCHEDULING instance (processing times, all `1`; the
-number `m` of machines; the pairs `(t, t')` with `t → t'`; the bound `K`) and the release dates,
-job `t` having the `t`-th listed release date `r_t`. -/
+/-- An instance: a PRECEDENCE CONSTRAINED SCHEDULING instance (processing times, all `1` in a
+well-formed instance; the number `m` of machines; the pairs `(t, t')` with `t → t'`; the bound
+`K`) and the release dates, job `t` having the `t`-th listed release date `r_t`. -/
 abbrev ParallelMachinesInTreeReleaseMakespanInstance :=
   PrecedenceConstrainedSchedulingInstance × List ℕ
 
@@ -99,8 +99,8 @@ def WellFormed (i : ParallelMachinesInTreeReleaseMakespanInstance) : Prop :=
   PrecedenceConstrainedScheduling.WellFormed i.1 ∧ i.2.length = i.1.1.length ∧
     ∀ t a b, ImmediatePredecessor i.1 t a → ImmediatePredecessor i.1 t b → a = b
 
-/-- Some schedule of the unit-time jobs on `m` machines respects the release dates and the
-precedence constraints and has makespan at most `K`. -/
+/-- Some schedule of the jobs (unit-time in a well-formed instance) on `m` machines respects the
+release dates and the precedence constraints and has makespan at most `K`. -/
 def ParallelMachinesInTreeReleaseMakespanFeasible
     (i : ParallelMachinesInTreeReleaseMakespanInstance) : Prop :=
   ∃ σ : Task i.1 → ℕ, (∀ u, (running i.1 σ u).card ≤ i.1.2.1) ∧
