@@ -1,6 +1,6 @@
 # Positive semi-definiteness of the generic string kernel
 
-**Definitions.** Let $\Sigma$ be the amino-acid alphabet and $\psi : \Sigma \to \mathbb R^d$ an encoding of residues by physico-chemical descriptors; for $y = (y_1,\dots,y_l) \in \Sigma^l$ let $\psi_l(y) \in \mathbb R^{ld}$ be the concatenation of $\psi(y_1),\dots,\psi(y_l)$. For strings $x, x'$, an integer $L \ge 1$ and $\sigma_p, \sigma_c > 0$, the generic string (GS) kernel is
+**Definitions.** Let $\Sigma$ be an alphabet and $\psi : \Sigma \to \mathbb R^d$ an encoding of its letters; for $y = (y_1,\dots,y_l) \in \Sigma^l$ let $\psi_l(y) \in \mathbb R^{ld}$ be the concatenation of $\psi(y_1),\dots,\psi(y_l)$. For strings $x, x'$ over $\Sigma$, an integer $L \ge 0$ and $\sigma_p, \sigma_c > 0$, the generic string (GS) kernel is
 
 $$\mathrm{GS}(x,x',L,\sigma_p,\sigma_c) = \sum_{l=1}^{L}\ \sum_{i=0}^{|x|-l}\ \sum_{j=0}^{|x'|-l} e^{-\frac{(i-j)^2}{2\sigma_p^2}}\, e^{-\frac{\|\psi_l(x_{i+1..i+l}) - \psi_l(x'_{j+1..j+l})\|^2}{2\sigma_c^2}}.$$
 
@@ -10,28 +10,27 @@ $$K(x,x') = \sum_{l=1}^{L}\ \sum_{i=0}^{|x|-l}\ \sum_{j=0}^{|x'|-l} A(i - j)\, K
 
 is symmetric positive semi-definite on strings of length at least $L$.
 
-**Corollary.** The GS kernel is symmetric positive semi-definite for all $(L,\sigma_p,\sigma_c)$, so there is a feature map $\phi$ with $\mathrm{GS}(x,x') = \phi(x)\cdot\phi(x')$; in particular the kernel ridge regression solution $\alpha = (K + I/C)^{-1} e$ exists and is unique for every $C > 0$.
+**Corollary.** For all $L \ge 0$ and $\sigma_p, \sigma_c > 0$:
 
-**Computation.** With $E(a,a') = \|\psi(a) - \psi(a')\|^2$ precomputed for all residue pairs, $\|\psi_l(y) - \psi_l(y')\|^2 = \sum_{k=1}^l E(y_k,y'_k)$, and
+- the GS kernel is symmetric positive semi-definite on all strings over $\Sigma$;
+- there are a real Hilbert space $H$ and a map $\phi$ from the strings over $\Sigma$ to $H$ with $\mathrm{GS}(x, x') = \langle \phi(x), \phi(x') \rangle$ for all strings $x, x'$;
+- for strings $x_1, \dots, x_m$, targets $e \in \mathbb R^m$ and $C > 0$, with $K$ the kernel matrix, $K + I/C$ is invertible, and $\alpha = (K + I/C)^{-1} e$ is the unique solution of $(K + I/C)\,\alpha = e$.
 
-$$\mathrm{GS}(x,x',L,\sigma_p,\sigma_c) = \sum_{i=0}^{|x|}\sum_{j=0}^{|x'|} e^{-\frac{(i-j)^2}{2\sigma_p^2}}\, S_{i,j},\qquad S_{i,j} = \sum_{l=1}^{\min(L,|x|-i,|x'|-j)} e^{-\frac{1}{2\sigma_c^2}\sum_{k=1}^{l} E(x_{i+k},x'_{j+k})},$$
+**Computation.** With $E(a,a') = \|\psi(a) - \psi(a')\|^2$ precomputed for all pairs of letters, $\|\psi_l(y) - \psi_l(y')\|^2 = \sum_{k=1}^l E(y_k,y'_k)$ for all words $y, y'$ of length $l$, and
 
-where the inner sums of $S_{i,j}$ share prefixes and are accumulated incrementally in $l$.
+$$\mathrm{GS}(x,x',L,\sigma_p,\sigma_c) = \sum_{i=0}^{|x|}\sum_{j=0}^{|x'|} e^{-\frac{(i-j)^2}{2\sigma_p^2}}\, S_{i,j},\qquad S_{i,j} = \sum_{l=1}^{\min(L,|x|-i,|x'|-j)} e^{-\frac{1}{2\sigma_c^2}\sum_{k=1}^{l} E(x_{i+k},x'_{j+k})}.$$
+
+Computing each $S_{i,j}$ incrementally in $l$, multiplying a running product $t$, started at $1$, by $e^{-E(x_{i+l}, x'_{j+l})/(2\sigma_c^2)}$ and adding $t$ to $S_{i,j}$, takes one step for each of its $\min(L, |x|-i, |x'|-j)$ terms; so the evaluation of $\mathrm{GS}(x, x')$ by these sums takes $\sum_{i=0}^{|x|}\sum_{j=0}^{|x'|}\min(L,|x|-i,|x'|-j) \le L\,|x|\,|x'|$ steps.
 
 ## Remarks
 
-Giguère et al. (Theorem 1) state the theorem for any $A$ that is a convolution of a function $B$ by itself, $A(z - z') = \int_{-\infty}^{\infty} B(z - t)\,B(z' - t)\,dt$ for all real $z, z'$, and state no condition on $B$. That equation presupposes that these integrals exist, which is the integrability hypothesis of the statement. For a measurable $B$, the hypothesis amounts to the square-integrability of $B$, by the case $z = z'$ and the Cauchy–Schwarz inequality (derived). The hypothesis cannot be dropped if the integral of a function that is not Lebesgue integrable is read as $0$ (derived): $B(t) = |t|^{-1/2} e^{-t^2}$ gives $A(0) = 0 < A(1) = A(-1)$, and with $L = 1$ and $K_1(a, b) = 1$ if $a = b$ and $0$ otherwise, the strings $pq$ and $qp$ ($p \ne q$) have the kernel matrix with diagonal entries $0$ and off-diagonal entries $2A(1) > 0$, which is not positive semi-definite.
+Giguère et al. (Theorem 1) state the theorem for any $A$ that is a convolution of a function $B$ by itself, $A(z - z') = \int_{-\infty}^{\infty} B(z - t)\,B(z' - t)\,dt$ for all real $z, z'$, and state no condition on $B$. That equation presupposes that these integrals exist, which is the integrability hypothesis of the statement. For a measurable $B$, the hypothesis amounts to the square-integrability of $B$, by the case $z = z'$ and the Cauchy–Schwarz inequality (derived).
 
 The hypothesis is implicit in the displayed equation of the source's Theorem 1, in its section "Symmetric positive semi-definiteness of the GS kernel", whose proof the source gives in its Additional file 1.
 
-## Depends on
+In the source the alphabet is that of the amino acids, with Theorem 1 for any alphabet, $L \ge 1$, and the GS kernel defined on strings of length at least $L$; for $L = 0$ every sum is empty.
 
-- [Positive-definite kernel](../../../../Analysis/hilbert-spaces/positive-definite-kernels/is-pos-def-kernel.md)
-
-## Proof depends on
-
-- [Inner products of features form a positive-definite kernel](../../../../Analysis/hilbert-spaces/positive-definite-kernels/is-pos-def-kernel-of-eq-inner.md)
-- [Regularized kernel matrices are invertible](../../../../ComputerScience/machine-learning/supervised-learning/gaussian-process-regression/is-unit-det-kernel-matrix-add.md)
+The source counts the steps above as $O(L)$ operations for each $B_{i,j}$ (the $S_{i,j}$ above) and $O(|x||x'|L)$ for each evaluation (Eqs. (10)–(11)), leaving out the precomputation of $E$; each step is one step of the recurrence (10), one per term of (11).
 
 ## Expansion
 
@@ -49,4 +48,4 @@ Letting $\sigma_p \to 0$ forces aligned positions (weighted-degree type kernels)
 
 ## Sources
 
-- S. Giguère, M. Marchand, F. Laviolette, A. Drouin, J. Corbeil, "Learning a peptide-protein binding affinity predictor with kernel ridge regression", BMC Bioinformatics 14:82 (2013), Eq (1), GS kernel definition, Theorem 1 and Eqs (5)–(11), <https://doi.org/10.1186/1471-2105-14-82>, PMCID PMC3651388.
+- S. Giguère, M. Marchand, F. Laviolette, A. Drouin, J. Corbeil, "Learning a peptide-protein binding affinity predictor with kernel ridge regression", BMC Bioinformatics 14:82 (2013), Eq (1) and the remark after it (the inverse of $K + I/C$), the GS kernel definition, Eq (4), the paragraph before the subsection of Theorem 1 (the feature map), Theorem 1 and Eqs (5)–(11), <https://doi.org/10.1186/1471-2105-14-82>, PMCID PMC3651388.
