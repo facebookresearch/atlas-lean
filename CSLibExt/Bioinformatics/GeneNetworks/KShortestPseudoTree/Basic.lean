@@ -160,7 +160,9 @@ theorem IsSimplePath.eq_singleton {p : List V} (h : IsSimplePath G s s p) : p = 
   obtain ⟨t, rfl⟩ : ∃ t, p = s :: t := by
     cases p with
     | nil => simp at h1
-    | cons u t => simp at h1; exact ⟨t, by rw [h1]⟩
+    | cons u t =>
+      have hu : u = s := Option.some.inj h1
+      exact ⟨t, by rw [hu]⟩
   cases t with
   | nil => rfl
   | cons w t =>
@@ -676,9 +678,11 @@ theorem mem_topPaths_one {a : V} {p : List V} :
 
 -- With nonnegative edge lengths, every nonempty prefix of a shortest simple path is a shortest
 -- simple path to its last vertex.
+omit [DecidableEq V] in
 theorem take_mem_topPaths_one (hd : ∀ u v, G.Adj u v → 0 ≤ d u v) {a : V} {P : List V}
     (hP : P ∈ topPaths G d s 1 a) {i : ℕ} (hi : i < P.length) :
     P.take (i + 1) ∈ topPaths G d s 1 P[i] := by
+  classical
   have hPs := mem_simplePaths.mp (topPaths_subset_simplePaths hP)
   have hP1s := hPs.take hi
   rw [mem_topPaths_one]
