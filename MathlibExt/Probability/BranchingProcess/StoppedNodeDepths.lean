@@ -99,11 +99,16 @@ theorem hasSum_tipCount (ν : Measure ℝ) [IsProbabilityMeasure ν] (T : ℝ)
 positive tail this is `1/P(H>t)`; Lean's total inverse returns zero at a zero denominator. -/
 noncomputable def inverseTail (ν : Measure ℝ) (t : ℝ) : ℝ := (ν.real (Ioi t))⁻¹
 
-/-- The function `x ↦ q · ∏_{i<k} f(xᵢ)` on real tuples of length `k`, in plane order.
-For `k = 0` the empty product is one and the value is `q`. No positivity, density, or
-support hypothesis is part of this definition. For a stopped depth law with marginal
-density `f` on `(0,T)` and stopping probability `q`, its rectangle integrals give the joint
-mass on the `k+1`-tip stratum (`integral_planeLikelihood`). -/
+/-- The function `x ↦ q · ∏_{i<k} f(xᵢ)` on real tuples of length `k`, in plane order;
+for `k = 0` its value is `q`. The definition assumes no positivity, support, or density.
+
+For the stopped-law interpretation, let `ν` be the common probability law of i.i.d. depths,
+`q = P(H>T)`, and suppose `∫_{A ∩ (0,T)} f(x) dx = ν.real(A ∩ (−∞,T])` for every measurable
+`A`. Thus `f` represents the entire retained measure, not just its part inside `(0,T)`;
+in particular, an atom at `T` is retained but cannot be represented by this density.
+For measurable sets `Bᵢ`, the integral over `∏_{i<k} (Bᵢ ∩ (0,T))` is the joint probability
+`q · ∏_{i<k} ν.real(Bᵢ ∩ (−∞,T])` of those `k` depths followed by a strict exceedance.
+No positive count mass is needed for this joint rectangle identity. -/
 noncomputable def planeLikelihood (q : ℝ) (f : ℝ → ℝ) {k : ℕ} (x : Fin k → ℝ) : ℝ :=
   q * ∏ i, f (x i)
 
@@ -126,11 +131,16 @@ theorem integral_planeLikelihood (ν : Measure ℝ) [IsProbabilityMeasure ν] (T
     ENNReal.toReal_prod]
   exact mul_comm ..
 
-/-- For `q ≠ 0`, real `a`, and a real tuple `x` of length `k`,
-`(q · ∏_{i<k} f(xᵢ)) / (q · a^k) = ∏_{i<k} (f(xᵢ) / a)`. For the stopped law
-`q = P(H>T)`, `a = P(H≤T)`: division by a positive stratum mass gives the conditional
-density for that count. The algebraic identity uses total division even at `a = 0`; it
-does not define conditioning on a null event. -/
+/-- For real `q ≠ 0`, any real `a`, any `f : ℝ → ℝ` and any real tuple `x` of length `k`,
+`(q · ∏_{i<k} f(xᵢ)) / (q · a^k) = ∏_{i<k} (f(xᵢ) / a)`. This algebraic identity uses
+total division; it does not assume `a ≠ 0` or assert a probability law.
+
+For i.i.d. depths of law `ν`, take `q = P(H>T)` and `a = P(H≤T)`. Suppose `f` is a density
+of the entire retained measure: `∫_{A ∩ (0,T)} f(x) dx = ν.real(A ∩ (−∞,T])` for every
+measurable `A`. If `q · a^k > 0`, conditioning on exactly `k` retained depths divides their
+joint rectangle mass by `q · a^k`. The conditional density on `(0,T)^k` is then the product
+on the right, including the empty product `1` for `k = 0`. There is no conditional-density
+claim for a zero-mass count or for a retained atom missed by `f`. -/
 theorem planeLikelihood_div_tipCount {q : ℝ} (a : ℝ) (hq : q ≠ 0) (f : ℝ → ℝ)
     {k : ℕ} (x : Fin k → ℝ) :
     planeLikelihood q f x / (q * a ^ k) = ∏ i, (f (x i) / a) := by
