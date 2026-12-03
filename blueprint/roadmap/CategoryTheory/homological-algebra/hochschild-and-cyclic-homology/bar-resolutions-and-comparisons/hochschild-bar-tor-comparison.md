@@ -1,8 +1,9 @@
 # Hochschild homology as an enveloping Tor
 
-Over a field k, the existing coefficient Hochschild homology HH_n(A,N) is canonically
-Tor_n^{A⊗Aᵒᵖ}(N,A), where N is a right enveloping module by n·(a⊗bᵒᵖ)=bna and A is the
-usual left enveloping module.
+For a field k, an associative unital k-algebra A and a unital A-bimodule N,
+$HH_n(A,N)\cong\operatorname{Tor}^{A\otimes_k A^{\mathrm{op}}}_n(N,A)$. Here N is a right
+enveloping module by $n\cdot(a\otimes b^{\mathrm{op}})=bna$, and A is the left
+enveloping module by $(a\otimes b^{\mathrm{op}})\cdot x=axb$.
 
 ## Proof sketch
 
