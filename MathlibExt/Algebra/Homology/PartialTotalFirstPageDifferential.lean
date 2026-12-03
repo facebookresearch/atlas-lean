@@ -122,9 +122,11 @@ theorem partialTotalE₁RowDifferential_eq_connectingDifferential (m q : ℕ) :
       simpa only [Iso.trans_hom, Iso.app_hom, Category.assoc,
         Iso.hom_inv_id_assoc] using h)
   have hmid : e₀.hom.app 1 = e₁.hom.app 0 := by
-    change (e₀.app 1).hom = ((eC.app 0).hom ≫ a.hom)
-    simp only [eC, Iso.trans_hom, NatTrans.comp_app, Iso.app_hom,
-      CategoryTheory.Abelian.SpectralObject.firstPageMappedIndexArrowIso_app_zero]
+    change (e₀.app 1).hom =
+      ((idxC.app 0).hom ≫
+        ((B.partialTotalE₁CochainStepIso (m + 1) q).app 0).hom) ≫ a.hom
+    rw [CategoryTheory.Abelian.SpectralObject.firstPageMappedIndexArrowIso_app_zero,
+      Category.assoc]
     exact (B.partialTotalE₁CochainMiddleChart m q).symm
   let E := HomotopyCategory.spectralObjectMappingCone C
   let F := HomotopyCategory.homologyFunctor C (ComplexShape.up ℤ) 0
@@ -151,7 +153,7 @@ theorem partialTotalE₁RowDifferential_eq_connectingDifferential (m q : ℕ) :
     ext k
     fin_cases k <;> simp only [e₁, CochainComplex.mappingCone.middleIsoArrow,
       Iso.trans_hom, NatTrans.comp_app, ComposableArrows.isoMk₁,
-      Category.assoc, Iso.hom_inv_id_assoc, Category.comp_id]
+      Category.assoc, Iso.hom_inv_id, Category.comp_id]
   have h₁C : (A.H n).map eC.hom ≫ ν.hom.app (CochainComplex.mappingCone S.f) =
       h₁.hom := by
     let φ := (HomotopyCategory.composableArrowsFunctor C).map eC.hom
