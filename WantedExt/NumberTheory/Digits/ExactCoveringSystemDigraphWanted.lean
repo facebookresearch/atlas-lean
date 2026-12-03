@@ -26,8 +26,9 @@ public import MathlibExt.NumberTheory.Digits.ExactCoveringSystemDigraphNegTwoCyc
 /-!
 # Exact covering system digraphs of degree 2
 
-Statements from Dana Neidmann, *Exact Covering System Digraphs of Degree 2 and
-Non-Standard Binary Representations of Integers*, INTEGERS 26 (2026), Article A107.
+Statements from Dana Neidmann, [*Exact Covering System Digraphs of Degree 2 and
+Non-Standard Binary Representations of Integers*](https://math.colgate.edu/~integers/aa107/aa107.pdf),
+INTEGERS 26 (2026), Article A107.
 The theorem `ecsd_type_three_relIso` is proved in
 `MathlibExt.NumberTheory.Digits.ExactCoveringSystemDigraphEcsdTypeThreeRelIso`, the
 theorem `ecsd_two_neg_two_descendants` is proved in
