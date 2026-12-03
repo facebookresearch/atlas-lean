@@ -48,6 +48,72 @@ private def exampleGrammar : Grammar (Fin 5) Unit Unit where
     subst t
     simp [auxiliaryTree, Tree.ConstraintsWithin, Forest.ConstraintsWithin]
 
+private def epsilonTree : ExampleTree := .branch () .none .epsilon .nil
+
+private def epsilonGrammar : Grammar (Fin 5) Unit Unit where
+  terminalFinite := inferInstance
+  nonterminalFinite := inferInstance
+  start := ()
+  initial := {epsilonTree}
+  auxiliary := fun _ => none
+  initialFinite := Set.finite_singleton _
+  auxiliaryFinite := Set.toFinite _
+  initialShape t ht := by
+    have e : t = epsilonTree := Set.mem_singleton_iff.mp ht
+    subst t
+    exact ⟨rfl, rfl⟩
+  auxiliaryShape _ _ h := by cases h
+  initialConstraints t ht := by
+    have e : t = epsilonTree := Set.mem_singleton_iff.mp ht
+    subst t
+    simp [epsilonTree, Tree.ConstraintsWithin, Forest.ConstraintsWithin, Constraint.none,
+      Constraint.Allows]
+  auxiliaryConstraints _ _ h := by cases h
+
+-- The empty leaf is already complete, does not introduce a foot, and emits nothing.
+example : (Tree.epsilon : ExampleTree).Completed ∧
+    (Tree.epsilon : ExampleTree).feet = [] ∧ (Tree.epsilon : ExampleTree).yield = [] :=
+  ⟨trivial, rfl, rfl⟩
+
+private theorem epsilon_root_no_step {s t : ExampleTree} (h : epsilonGrammar.RootStep s t) :
+    ∃ n, s = .substitution n := by
+  cases h with
+  | substitute _ _ => exact ⟨_, rfl⟩
+  | adjoin he _ _ => cases he
+
+private theorem epsilon_no_step {t : ExampleTree} (h : epsilonGrammar.Step epsilonTree t) :
+    False := by
+  unfold epsilonTree at h
+  cases h with
+  | root hr =>
+    obtain ⟨_, he⟩ := epsilon_root_no_step hr
+    cases he
+  | first hf =>
+    cases hf with
+    | root hr =>
+      obtain ⟨_, he⟩ := epsilon_root_no_step hr
+      cases he
+  | rest hr => cases hr
+
+private theorem epsilon_derives_eq {t : ExampleTree}
+    (h : epsilonGrammar.Derives epsilonTree t) : t = epsilonTree := by
+  induction h with
+  | refl => rfl
+  | tail _ last ih =>
+    rw [ih] at last
+    exact (epsilon_no_step last).elim
+
+-- The one-tree grammar S(ε) generates exactly the empty word, not a one-letter word.
+example (w : List (Fin 5)) : w ∈ epsilonGrammar.language ↔ w = [] := by
+  constructor
+  · rintro ⟨t, ⟨_, s, hs, _, hst⟩, hw⟩
+    have h : s = epsilonTree := Set.mem_singleton_iff.mp hs
+    subst s
+    rw [epsilon_derives_eq hst] at hw
+    exact hw.symm
+  · rintro rfl
+    exact ⟨epsilonTree, ⟨⟨trivial, trivial, trivial⟩, epsilonTree, rfl, rfl, .refl⟩, rfl⟩
+
 private def firstDerived : ExampleTree :=
   auxiliaryTree.fillFoot (fun c => .branch () c (.terminal 2) .nil)
 
