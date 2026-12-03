@@ -162,6 +162,14 @@ private theorem prob_relation {θ : ℕ → ι → ℝ} {p : ℕ → ι → ℝ}
     p t a = exp (θ t a - θ t b) * p t b := by
   rw [hp t a, hp t b, ← mul_div_assoc, ← exp_add, sub_add_cancel]
 
+/-- Softmax probabilities are ordered like their logits. -/
+private theorem prob_le_of_logit_le {θ : ℕ → ι → ℝ} {p : ℕ → ι → ℝ}
+    (hp : ∀ t a, p t a = exp (θ t a) / ∑ b, exp (θ t b)) {t : ℕ} {a b : ι}
+    (h : θ t a ≤ θ t b) : p t a ≤ p t b := by
+  rw [hp t a, hp t b]
+  exact div_le_div_of_nonneg_right (exp_le_exp.mpr h)
+    (sum_nonneg fun c _ => (exp_pos (θ t c)).le)
+
 -- The comparison below is a tail-bound version of the last-excursion argument in
 -- AKLM Lemma C.11. If an eventually negative logit stayed above L, then any logit
 -- below L could lose at most a constant times the loss of that negative logit.
@@ -181,23 +189,19 @@ private theorem not_bddBelow_of_negative_limit [Nonempty ι]
   have hp0 (t : ℕ) (a : ι) : 0 ≤ p t a := by
     rw [hp]
     exact div_nonneg (exp_pos _).le (sum_nonneg fun b _ => (exp_pos (θ t b)).le)
-  have hplus (t : ℕ) (ht : N ≤ t) : θ N aPlus ≤ θ t aPlus := by
-    induction t, ht using Nat.le_induction with
-    | base => exact le_rfl
-    | succ t ht ih =>
+  have hplus (t : ℕ) (ht : N ≤ t) : θ N aPlus ≤ θ t aPlus :=
+    monotoneOn_nat_Ici_of_le_succ (f := (θ · aPlus)) (fun t ht => by
       rw [hstep]
-      exact ih.trans (le_add_of_nonneg_right (mul_nonneg (hc t)
-        (mul_nonneg (hp0 t aPlus) (hpos t ht))))
+      exact le_add_of_nonneg_right (mul_nonneg (hc t) (mul_nonneg (hp0 t aPlus) (hpos t ht))))
+      (le_refl N) ht ht
   let C := B / δ
   have hC : 0 < C := div_pos hB hδ
   have hdec (t : ℕ) (ht : N ≤ t) : θ (t + 1) aMinus ≤ θ t aMinus := by
     rw [hstep]
     exact add_le_of_nonpos_right (mul_nonpos_of_nonneg_of_nonpos (hc t)
       (mul_nonpos_of_nonneg_of_nonpos (hp0 t aMinus) (by linarith [hneg t ht])))
-  have hmono (t : ℕ) (ht : N ≤ t) : θ t aMinus ≤ θ N aMinus := by
-    induction t, ht using Nat.le_induction with
-    | base => exact le_rfl
-    | succ t ht ih => exact (hdec t ht).trans ih
+  have hmono (t : ℕ) (ht : N ≤ t) : θ t aMinus ≤ θ N aMinus :=
+    antitoneOn_nat_Ici_of_succ_le (f := (θ · aMinus)) hdec (le_refl N) ht ht
   let l := min (L - K) (univ.inf' univ_nonempty (θ N))
   have hlow (b : ι) (t : ℕ) (ht : N ≤ t) :
       l - C * (θ N aMinus - θ t aMinus) ≤ θ t b := by
@@ -212,11 +216,8 @@ private theorem not_bddBelow_of_negative_limit [Nonempty ι]
         have hC' := mul_nonneg hC.le (sub_nonneg.mpr (hmono (t + 1) (by omega)))
         have hl : l ≤ L - K := min_le_left _ _
         linarith
-      · have hpb : p t b ≤ p t aMinus := by
-          rw [hp t b, hp t aMinus]
-          exact div_le_div_of_nonneg_right
-            (exp_le_exp.mpr ((le_of_not_ge hb).trans (hL t ht)))
-            (sum_nonneg fun a _ => (exp_pos (θ t a)).le)
+      · have hpb : p t b ≤ p t aMinus :=
+          prob_le_of_logit_le hp ((le_of_not_ge hb).trans (hL t ht))
         have hdelta : C * δ = B := div_mul_cancel₀ _ hδ.ne'
         have hcmp : C * (p t aMinus * g t aMinus) ≤ p t b * g t b := calc
           _ ≤ C * (p t aMinus * -δ) :=
@@ -270,11 +271,6 @@ private theorem limit_advantage_nonpos [Nonempty ι]
   have hpp (t : ℕ) (a : ι) : 0 < p t a := by
     rw [hp]
     exact div_pos (exp_pos _) (sum_pos (fun a _ => exp_pos (θ t a)) univ_nonempty)
-  have hrank (t : ℕ) {a b : ι} (h : θ t a ≤ θ t b) : p t a ≤ p t b := by
-    rw [prob_relation hp t a b]
-    have hExp : exp (θ t a - θ t b) ≤ 1 := by
-      simpa only [exp_zero] using exp_le_exp.mpr (sub_nonpos.mpr h)
-    simpa only [one_mul] using mul_le_mul_of_nonneg_right hExp (hpp t b).le
   have hsum (t : ℕ) : ∑ a, θ t a = ∑ a, θ 0 a := by
     induction t with
     | zero => rfl
@@ -297,13 +293,11 @@ private theorem limit_advantage_nonpos [Nonempty ι]
     · exact Eventually.of_forall (fun _ h => False.elim (ha h))
   obtain ⟨N, hN⟩ := eventually_atTop.mp (hpos.and hsep)
   let L := θ N aPlus
-  have hL (t : ℕ) (ht : N ≤ t) : L ≤ θ t aPlus := by
-    induction t, ht using Nat.le_induction with
-    | base => exact le_rfl
-    | succ t ht ih =>
+  have hL (t : ℕ) (ht : N ≤ t) : L ≤ θ t aPlus :=
+    monotoneOn_nat_Ici_of_le_succ (f := (θ · aPlus)) (fun t ht => by
       rw [hstep]
-      exact ih.trans (le_add_of_nonneg_right (mul_nonneg (hc t)
-        (mul_nonneg (hpp t aPlus).le (hδ.le.trans (hN t ht).1))))
+      exact le_add_of_nonneg_right (mul_nonneg (hc t)
+        (mul_nonneg (hpp t aPlus).le (hδ.le.trans (hN t ht).1)))) (le_refl N) ht ht
   -- Negative limiting advantage forces the logit to −∞ (C.11).
   have hnegLogit (a : ι) (ha : gLim a < 0) : Tendsto (fun t => θ t a) atTop atBot := by
     let δ' := -gLim a / 2
@@ -314,19 +308,18 @@ private theorem limit_advantage_nonpos [Nonempty ι]
     obtain ⟨J, hJ⟩ := eventually_atTop.mp (hn.and (eventually_ge_atTop N))
     have hno := not_bddBelow_of_negative_limit hB hp hc hg hstep hstepBound hsum hpPlus hδ'
       (N := J) (fun t ht => hδ.le.trans (hN t (hJ t ht).2).1) (fun t ht => (hJ t ht).1)
+    have hdec (t : ℕ) (ht : J ≤ t) : θ (t + 1) a ≤ θ t a := by
+      rw [hstep]
+      exact add_le_of_nonpos_right (mul_nonpos_of_nonneg_of_nonpos (hc t)
+        (mul_nonpos_of_nonneg_of_nonpos (hpp t a).le
+          ((hJ t ht).1.trans (neg_nonpos.mpr hδ'.le))))
     apply tendsto_atBot.mpr
     intro b
     push Not at hno
     obtain ⟨j, hj, hjb⟩ := hno b
     apply eventually_atTop.mpr
     refine ⟨j, fun t ht => hjb.le.trans' ?_⟩
-    induction t, ht using Nat.le_induction with
-    | base => exact le_rfl
-    | succ t ht ih =>
-      rw [hstep]
-      exact (add_le_of_nonpos_right (mul_nonpos_of_nonneg_of_nonpos (hc t)
-        (mul_nonpos_of_nonneg_of_nonpos (hpp t a).le
-          ((hJ t (hj.trans ht)).1.trans (neg_nonpos.mpr hδ'.le))))).trans ih
+    exact antitoneOn_nat_Ici_of_succ_le (f := (θ · a)) hdec hj (hj.trans ht) ht
   -- `D` is the source's set B₀: zero-limit actions that stay ahead of `aPlus`.
   let D := univ.filter fun a => gLim a = 0 ∧ ∀ t ≥ N, θ t aPlus < θ t a
   have hD (a : ι) (ha : a ∈ D) : ∀ t ≥ N, L ≤ θ t a := fun t ht =>
@@ -345,13 +338,13 @@ private theorem limit_advantage_nonpos [Nonempty ι]
       have ht' := hN t (hj.trans ht)
       have hinc : p t a * g t a ≤ p t aPlus * g t aPlus :=
         (mul_le_mul_of_nonneg_left (ht'.2 a ha0) (hpp t a).le).trans
-          (mul_le_mul_of_nonneg_right (hrank t ih) (hδ.le.trans ht'.1))
+          (mul_le_mul_of_nonneg_right (prob_le_of_logit_le hp ih) (hδ.le.trans ht'.1))
       rw [hstep t a, hstep t aPlus]
       exact add_le_add ih (mul_le_mul_of_nonneg_left hinc (hc t))
   have hDout (a : ι) (ha : a ∉ D) : Tendsto (fun t => p t a) atTop (𝓝 0) := by
     by_cases ha0 : gLim a = 0
     · exact squeeze_zero' (Eventually.of_forall (fun t => (hpp t a).le))
-        ((hstay a ha ha0).mono (fun t ht => hrank t ht)) hpPlus
+        ((hstay a ha ha0).mono (fun t ht => prob_le_of_logit_le hp ht)) hpPlus
     · exact hpZero a ha0
   let ε := δ / (Fintype.card ι + 1)
   have hε : 0 < ε := div_pos hδ (by positivity)
@@ -385,7 +378,8 @@ private theorem limit_advantage_nonpos [Nonempty ι]
         rw [Real.dist_eq, sub_zero] at h
         exact (abs_lt.mp h).1.le
       calc -(p t aPlus * ε) = p t aPlus * -ε := by ring
-        _ ≤ p t a * -ε := mul_le_mul_of_nonpos_right (hrank t ht) (neg_nonpos.mpr hε.le)
+        _ ≤ p t a * -ε :=
+          mul_le_mul_of_nonpos_right (prob_le_of_logit_le hp ht) (neg_nonpos.mpr hε.le)
         _ ≤ _ := mul_le_mul_of_nonneg_left hg' (hpp t a).le
     · filter_upwards [tendsto_const_nhds.eventually_lt (hlim a) hgt] with t ht
       exact (neg_nonpos.mpr (mul_nonneg (hpp t aPlus).le hε.le)).trans
@@ -418,13 +412,12 @@ private theorem limit_advantage_nonpos [Nonempty ι]
     have he := sum_erase_add E (fun a => p t a * g t a) hplusE
     nlinarith only [h, href, hcost, he]
   obtain ⟨J, hJ⟩ := eventually_atTop.mp (hinc.and (eventually_ge_atTop N))
-  have hDsum (t : ℕ) (ht : J ≤ t) : ∑ a ∈ D, θ t a ≤ ∑ a ∈ D, θ J a := by
-    induction t, ht using Nat.le_induction with
-    | base => exact le_rfl
-    | succ t ht ih =>
-      have hnonpos : ∑ a ∈ D, p t a * g t a ≤ 0 := by linarith [hE t, (hJ t ht).1]
-      simp_rw [hstep, sum_add_distrib, ← mul_sum]
-      exact (add_le_of_nonpos_right (mul_nonpos_of_nonneg_of_nonpos (hc t) hnonpos)).trans ih
+  have hDdec (t : ℕ) (ht : J ≤ t) : ∑ a ∈ D, θ (t + 1) a ≤ ∑ a ∈ D, θ t a := by
+    have hnonpos : ∑ a ∈ D, p t a * g t a ≤ 0 := by linarith [hE t, (hJ t ht).1]
+    simp_rw [hstep, sum_add_distrib, ← mul_sum]
+    exact add_le_of_nonpos_right (mul_nonpos_of_nonneg_of_nonpos (hc t) hnonpos)
+  have hDsum (t : ℕ) (ht : J ≤ t) : ∑ a ∈ D, θ t a ≤ ∑ a ∈ D, θ J a :=
+    antitoneOn_nat_Ici_of_succ_le (f := fun t => ∑ a ∈ D, θ t a) hDdec (le_refl J) ht ht
   -- A bounded sum and a common lower bound would bound every logit in D.
   -- Then their probabilities would also vanish, contradicting total mass 1.
   have hall (a : ι) : Tendsto (fun t => p t a) atTop (𝓝 0) := by
