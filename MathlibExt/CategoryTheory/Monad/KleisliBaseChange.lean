@@ -137,11 +137,14 @@ def kleisliFunctor (M : StrongEMBaseChange T S F) : Kleisli T ⥤ Kleisli S wher
         (S.map (M.comparisonIso.inv.app Z.of))
     simp only [Category.assoc]
 
+/-- The carrier of a transported Kleisli object is `F.obj X.of`. -/
 @[simp]
 theorem kleisliFunctor_obj_of (M : StrongEMBaseChange T S F) (X : Kleisli T) :
     (M.kleisliFunctor.obj X).of = F.obj X.of :=
   rfl
 
+/-- A transported Kleisli arrow is represented by `F.map f.of` followed by the inverse
+comparison at its target. -/
 @[simp]
 theorem kleisliFunctor_map_of (M : StrongEMBaseChange T S F)
     {X Y : Kleisli T} (f : X ⟶ Y) :
@@ -238,6 +241,8 @@ def kleisliNatTrans (M : StrongEMBaseChange T S F₁)
             S.μ.app (F₂.obj Y.of) := by
               simp only [h, S.map_comp, Category.assoc]
 
+/-- The component induced by a compatible carrier transformation is represented by
+`α.carrier.app X.of ≫ S.η.app (F₂.obj X.of)`. -/
 @[simp]
 theorem kleisliNatTrans_app_of (M : StrongEMBaseChange T S F₁)
     (N : StrongEMBaseChange T S F₂)
@@ -247,6 +252,8 @@ theorem kleisliNatTrans_app_of (M : StrongEMBaseChange T S F₁)
       α.carrier.app X.of ≫ S.η.app (F₂.obj X.of) :=
   rfl
 
+/-- The identity compatible carrier transformation induces the identity Kleisli
+transformation. -/
 @[simp]
 theorem kleisliNatTrans_id (M : StrongEMBaseChange T S F₁) :
     kleisliNatTrans M M (EMBaseChange.TwoCell.id M.toEMBaseChange) =
@@ -254,6 +261,8 @@ theorem kleisliNatTrans_id (M : StrongEMBaseChange T S F₁) :
   ext X
   simp [kleisliNatTrans, EMBaseChange.TwoCell.id]
 
+/-- Kleisli transformations induced by compatible carrier transformations preserve
+vertical composition. -/
 @[simp]
 theorem kleisliNatTrans_comp
     (M : StrongEMBaseChange T S F₁)
