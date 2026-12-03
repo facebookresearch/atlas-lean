@@ -10,6 +10,7 @@ module
 
 public import Domains.Biology.ComputationalBiology.IntermediateGenomes
 public import Mathlib.Algebra.BigOperators.Ring.Finset
+public import Mathlib.Algebra.BigOperators.Ring.Nat
 public import Mathlib.Algebra.Order.BigOperators.Group.Finset
 
 /-!
@@ -22,8 +23,8 @@ adjacency, a black edge, so a circular genome on `n` synteny blocks has `n = |V|
 its connected components, the black-gray cycles; an adjacency common to `P` and `Q` is a cycle
 with one black and one gray edge. A `k`-break (`IsKBreak k`) cuts at most `k` adjacencies and
 joins their extremities in a new way. It makes `numBreaks X Y` breaks, the number of adjacencies
-of `X` that it cuts, and it is complete when it makes `k` breaks. The `k`-break distance
-(`kBreakDist k`) is the least number of `k`-breaks from one genome to another, and
+of `X` that are not adjacencies of `Y`, and it is complete when it makes `k` breaks. The `k`-break
+distance (`kBreakDist k`) is the least number of `k`-breaks from one genome to another, and
 `numOddCycles P Q` counts the cycles with an odd number of black edges.
 
 ## Main results
@@ -150,7 +151,6 @@ def numCompleteAlong (k : ℕ) : (V → V) → List (V → V) → ℕ
   | _, [] => 0
   | X, Y :: l => (if numBreaks X Y = k then 1 else 0) + numCompleteAlong k Y l
 
-
 -- The number of reuses in a list of positions: entries at a position that occurs earlier.
 def numReuses {α : Type*} [DecidableEq α] (pos : List α) : ℕ := pos.length - pos.dedup.length
 
@@ -161,8 +161,8 @@ section Counting
 omit [Fintype V] in
 -- A set closed under a fixed-point-free involution has twice as many elements as the pairs it
 -- holds.
-theorem card_eq_two_mul_card_image {X : V → V} (hX : Function.Involutive X) (hXf : ∀ v, X v ≠ v)
-    (S : Finset V) (hS : ∀ v ∈ S, X v ∈ S) :
+private theorem card_eq_two_mul_card_image {X : V → V} (hX : Function.Involutive X)
+    (hXf : ∀ v, X v ≠ v) (S : Finset V) (hS : ∀ v ∈ S, X v ∈ S) :
     S.card = 2 * (S.image fun v => s(v, X v)).card := by
   rw [Finset.card_eq_sum_card_image (fun v => s(v, X v)) S, mul_comm, ← smul_eq_mul,
     ← Finset.sum_const]
@@ -180,20 +180,17 @@ theorem card_eq_two_mul_card_image {X : V → V} (hX : Function.Involutive X) (h
       · exact ⟨hS v hv, Or.inr ⟨rfl, hX v⟩⟩
   rw [this, Finset.card_pair (hXf v).symm]
 
--- The parity of a sum is the parity of the number of odd terms.
-theorem card_filter_odd_mod_two {α : Type*} (s : Finset α) (f : α → ℕ) :
+-- The parity of a sum is the parity of the number of odd terms
+-- (`Finset.even_sum_iff_even_card_odd`, read modulo `2`).
+private theorem card_filter_odd_mod_two {α : Type*} (s : Finset α) (f : α → ℕ) :
     (s.filter fun a => Odd (f a)).card % 2 = (∑ a ∈ s, f a) % 2 := by
-  rw [Finset.card_filter, Finset.sum_nat_mod, Finset.sum_nat_mod s 2 f]
-  congr 1
-  refine Finset.sum_congr rfl fun a _ => ?_
-  rcases Nat.even_or_odd (f a) with h | h
-  · have h' : ¬ Odd (f a) := Nat.not_odd_iff_even.2 h
-    simp [h', Nat.even_iff.1 h]
-  · simp [h, Nat.odd_iff.1 h]
+  have := Finset.even_sum_iff_even_card_odd (s := s) f
+  rw [Nat.even_iff, Nat.even_iff] at this
+  omega
 
 -- Two maps that identify the same elements of `s` have images of the same size.
-theorem card_image_eq_card_image {α β γ : Type*} [DecidableEq β] [DecidableEq γ] {s : Finset α}
-    {f : α → β} {g : α → γ} (h : ∀ a ∈ s, ∀ b ∈ s, f a = f b ↔ g a = g b) :
+private theorem card_image_eq_card_image {α β γ : Type*} [DecidableEq β] [DecidableEq γ]
+    {s : Finset α} {f : α → β} {g : α → γ} (h : ∀ a ∈ s, ∀ b ∈ s, f a = f b ↔ g a = g b) :
     (s.image f).card = (s.image g).card := by
   have h1 : ((s.image fun a => (f a, g a)).image Prod.fst) = s.image f := by
     rw [Finset.image_image]; rfl
