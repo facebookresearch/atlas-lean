@@ -24,7 +24,7 @@ import Mathlib.Tactic.Positivity
 /-!
 # Schnirelmann density of a sum with an exact additive basis
 
-A finite - prefix proof combines truncated Plünnecke growth with induction on the prefix length.
+A finite-prefix proof combines truncated Plünnecke growth with induction on the prefix length.
 When the prefix can be split without losing the lower density bound on the tail, the two smaller
 estimates add. Otherwise the least element of a nonempty subset reaches an entire tail after `k`
 additions. This gives a lower bound for the `k`-step growth ratio, and Bernoulli's inequality turns
@@ -153,7 +153,7 @@ private lemma card_cutAdd_cutAdd_le {N : ℕ} {X B : Finset ℕ} {d : ℝ}
 
 /-- A nonempty finite set of positive naturals contained in `[1, N]` has a nonempty subset
 whose growth under every iterated addition by `B`, truncated to `[1, N]`, is bounded by
-its containing set's one - step truncated growth ratio raised to the number of steps. -/
+its containing set's one-step truncated growth ratio raised to the number of steps. -/
 private lemma exists_truncated_pluennecke {N : ℕ} {A : Finset ℕ} (B : Finset ℕ)
     (hA : A ⊆ Icc 1 N) (hAn : A.Nonempty) :
     ∃ X ⊆ A, X.Nonempty ∧ ∀ k : ℕ,
@@ -498,10 +498,20 @@ def schnirelmannExactBasisSumBound : Prop :=
     ∀ A : Set ℕ, schnirelmannDensity A +
         schnirelmannDensity A * (1 - schnirelmannDensity A) / k ≤ schnirelmannDensity (A + B)
 
-/-- **Schnirelmann density bound for an exact additive basis.** If `B` contains `0` and every
-natural number is a sum of exactly `k` members of `B`, then the Schnirelmann density of `A + B`
-is at least `α + α(1 - α) / k`, where `α` is the Schnirelmann density of `A`. This does not assume
-that `0 ∈ A` and applies to exact bases, not merely asymptotic ones. -/
+/--
+Resolved true for the exact-basis variant only (bases in the sense of Plünnecke's theorem): if
+`0 ∈ B` and every `n ∈ ℕ` is a sum of exactly `k` elements of `B`, Plünnecke proved
+`d_s(A + B) ≥ d_s(A)^{1 - 1/k}` for every `A` with `d_s(A) > 0`, and `α^{1 - 1/k} ≥ α + α (1 - α)/k`
+on `[0, 1]` (Ruzsa's observation; Erdős had the bound with `2k`). The statement uses that definition
+because the resolution does: with erdosproblems.com's asymptotic definition (all large integers are
+sums of at most `k` elements of `B`) the claim is false, e.g. `B = {0} ∪ [M, ∞)` and
+`A = [1, L] ∪ [M + 1, ∞)` with `0 < L < M` give `d_s(A + B) = d_s(A) = L/M`. Source of the variant:
+H. Plünnecke, Eine zahlentheoretische Anwendung der Graphentheorie, J. Reine Angew. Math. (1970),
+171-183; related problem: T. F. Bloom, Erdős Problems, Problem #35, https://www.erdosproblems.com/35
+(status PROVED (LEAN)), where Ruzsa observed that the claim follows from Plünnecke's inequality
+d_s(A + B) ≥ d_s(A)^{1 - 1/k}, since α^{1 - 1/k} ≥ α + α(1 - α)/k for α ∈ [0, 1],
+https://www.erdosproblems.com/35.
+-/
 theorem schnirelmannExactBasisSumBound_holds : schnirelmannExactBasisSumBound :=
   exact_basis_density
 

@@ -1,5 +1,5 @@
 {
   "rows": [
-    {"path": "MathlibExt/NumberTheory/SchnirelmannExactBasisSumBound.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "c55f43d34229fa2629e27a0918917c8c303680359e3919e6747ea15e8ec8d54f", "rationale": "Prove the exact-basis variant of Erdős Problem 35 by truncated Plünnecke growth and finite-prefix induction. Move the unchanged proposition and its proved theorem to MathlibExt and publicly re-export them from the original WantedExt module."}
+    {"path": "MathlibExt/NumberTheory/SchnirelmannExactBasisSumBound.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "639d5f3fa1b4665fd1f5df595048e0dfcb09d2e5144a9a8fc9eb29de8f39798b", "rationale": "Prove the exact-basis variant of Erdős Problem 35 by truncated Plünnecke growth and finite-prefix induction. Move the unchanged proposition and its proved theorem to MathlibExt and publicly re-export them from the original WantedExt module. Also: restore the original theorem docstring, including the counterexample for asymptotic bases, and fix two hyphenations without changing the proof."}
   ]
 }
