@@ -22,9 +22,9 @@ $\partial_t\Psi_Y(t, u) = R^Y(\Psi_Y(t, u), e^{\beta_Zt}w)$ with $\Psi_Y(0, u) =
 
 None among the pages here.
 
-## Expansion
+## Proof outline
 
-The source proves this as Proposition 6.1. A proof page must establish, as pages of their own or derived arguments:
+The source proves this as Proposition 6.1. A proof must establish, as pages of their own or derived arguments:
 
 - Lemma 5.3: $R^Y$ is analytic in $v$ on $\mathbb{C}_{--}^m$ with derivatives jointly continuous on $\mathbb{R} \times \mathcal U^\circ$, so that the vector field $(t, v) \mapsto R^Y(v, e^{\beta_Zt}w)$ is locally
   Lipschitz in $v$, uniformly in $(t, w)$ on compact sets, and the local existence and uniqueness of solutions of ordinary differential equations applies;

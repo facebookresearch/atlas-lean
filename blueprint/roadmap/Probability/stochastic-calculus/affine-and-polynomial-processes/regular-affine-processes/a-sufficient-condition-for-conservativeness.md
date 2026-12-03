@@ -21,9 +21,9 @@ $p_t(x, D) = 1$ for all $t \ge 0$ and $x \in D$.
 
 - [Conservativeness of a regular affine process](conservativeness-of-a-regular-affine-process.md)
 
-## Expansion
+## Proof outline
 
-The source proves this as Lemma 9.2. A proof page must establish, as derived arguments: that under the integrability condition the partial derivatives $\nabla_IR^Y_i$ exist and
+The source proves this as Lemma 9.2. A proof must establish, as derived arguments: that under the integrability condition the partial derivatives $\nabla_IR^Y_i$ exist and
 are continuous on $\mathbb{C}_-^m \times i\mathbb{R}^n$, by differentiating the jump integrals of $R^Y_i$ under the integral sign as in the source's Lemma 5.3, which gives the local Lipschitz
 property; and that with $\gamma = 0$, so that $R^Y(0, 0) = 0$, the problem $\partial_tg = \mathrm{Re}\,R^Y(g, 0)$, $g(0) = 0$, then has the unique solution $g \equiv 0$, after which the linked
 criterion applies.

@@ -27,12 +27,12 @@ right-hand derivatives $\partial_t^+\varphi_t(u)|_{t=0}$ and $\partial_t^+\psi_t
 
 None among the pages here.
 
-## Expansion
+## Proof outline
 
 The source proves item 1 as Proposition 7.4(i) from Lemma 7.1 (a function is in $\mathcal C$ exactly when $e^{\varphi}$ is the transform $\int f_u\,d\mu$ of an infinitely divisible
 substochastic measure $\mu$ on $D$, with a unique representation) and Proposition 7.2(i)–(iii) (the analogous kernels for $\mathcal C(m, n)$ and closure under composition),
 with the Chapman–Kolmogorov equation from the semiflow identities; and item 2 as Proposition 7.4(ii), from Proposition 7.2(iv)–(v) (closure of $\mathcal C$ and $\mathcal C(m, n)$
-under pointwise limits on the interior) applied to approximations of the Riccati solutions (Lemma 7.5). A proof page must establish Lemma 7.1, Proposition 7.2 and
+under pointwise limits on the interior) applied to approximations of the Riccati solutions (Lemma 7.5). A proof must establish Lemma 7.1, Proposition 7.2 and
 Lemma 7.5 as pages of their own; Lemma 7.1 rests on the Lévy–Khintchine representation of infinitely divisible distributions and an extension from $i\mathbb{R}^d$ to $\mathcal U$.
 
 ## Sources

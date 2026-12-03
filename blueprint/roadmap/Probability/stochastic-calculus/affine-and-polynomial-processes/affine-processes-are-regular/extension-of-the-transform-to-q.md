@@ -38,10 +38,10 @@ $a_n = \mathrm{Im}(w_n - w)$, so dominated convergence on $[0, 1]$ (the linked t
 of $sa_n$ and combined by additivity) gives $\int_0^1 e^{isa_n}\,ds \to 1$, while $\int_0^1 e^{isa_n}\,ds = (e^{ia_n} - 1)/(ia_n) \to 0$. Hence $w_n \to w$, and
 $\psi$ is continuous; $\Phi = g(\cdot, \cdot, 0)$ is continuous directly.
 
-## Expansion
+## Proof outline
 
 The source obtains $\psi$ on $\mathcal Q$ from $h(x) = \Phi(t, u)^{-1}g(t, u, x)$, which is measurable with $h(x)h(\xi) = h(x + \xi)$ for $x, \xi \in D$, by a result on
-measurable solutions of Cauchy's equation (Aczél, *Functional Equations and their Applications*, 1966, Section 2.2). A proof page must establish, as
+measurable solutions of Cauchy's equation (Aczél, *Functional Equations and their Applications*, 1966, Section 2.2). A proof must establish, as
 pages of their own:
 
 - that a Borel measurable $G : D \to \mathbb{C}$ with $G(x + \xi) = G(x)G(\xi)$ for all $x, \xi \in D$ that vanishes nowhere on $D$ is of the form $G(x) = e^{\langle x, w\rangle}$ for

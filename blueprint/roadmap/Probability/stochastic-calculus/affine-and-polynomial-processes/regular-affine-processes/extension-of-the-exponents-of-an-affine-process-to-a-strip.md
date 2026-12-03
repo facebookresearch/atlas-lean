@@ -20,10 +20,10 @@ $P_tf_u(x) = e^{\phi(t, u) + \langle\psi(t, u), x\rangle}$ for all $x \in D$ and
 
 None among the pages here.
 
-## Expansion
+## Proof outline
 
 The source proves this as Lemma 3.2, from the continuity of $u \mapsto P_tf_u(0)$ on $S$ by dominated convergence and the arguments of
-Lemmas 3.1 and A.2. A proof page must establish:
+Lemmas 3.1 and A.2. A proof must establish:
 
 - continuity of $u \mapsto P_tf_u(x)$ on $S$, by dominated convergence with the bound $|f_u(\xi)| \le \sum e^{\langle c, \xi\rangle}$ over the vertices $c$ of $V$, so that $\mathcal O(t)$ is open;
 - the product identity $P_tf_u(x)P_tf_u(\xi) = P_tf_u(x + \xi)P_tf_u(0)$ on $S$, from $i\mathbb{R}^d$, for which the page on [exponential moments of a finite measure](exponential-moments-of-a-finite-measure-on-a-strip.md) gives

@@ -24,10 +24,10 @@ $$
 
 - [Lévy–Khintchine form of the generator of a regular process at a point of a nonnegative axis](generator-at-a-point-of-a-boundary-axis.md)
 
-## Expansion
+## Proof outline
 
 The source proves this as Proposition 5.2, from $F(u) = \tilde Af_u(0)$ and $R_i(u) = \tilde Af_u(e_i)/f_u(e_i) - F(u)$ (its (3.15)–(3.16)), the linked Lévy–Khintchine form
-at points of the axes, and Lemma 5.3. A proof page must establish, as pages of their own:
+at points of the axes, and Lemma 5.3. A proof must establish, as pages of their own:
 
 - the identities (3.12)–(3.16) relating $F$ and $R$ to $\tilde Af_u$, from (2.2) and the semiflow equations (3.8)–(3.9);
 - the reduction to $(m, n) = (1, 0)$ and the constraints there ($\tilde a = 0$ and $\int\chi\,dm \le \tilde b$ in the source's notation), and the comparison of the representations at $0$

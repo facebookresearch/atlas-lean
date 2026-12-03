@@ -19,12 +19,12 @@ None.
 
 None among the pages here.
 
-## Expansion
+## Proof outline
 
 The source proves item 1 by passing to the marginal $\nu_j = \nu \circ (x \mapsto x_j)^{-1}$ on $\mathbb{R}$, whose characteristic function is $s \mapsto g(se_j)$, so that
 $(\partial_s)^{2k}g(se_j)|_{s=0} = (\partial_{y_j})^{2k}g(0)$, and applying the one-dimensional result (Lukacs, *Characteristic Functions*, 2nd ed., 1970, Theorem 2.3.1): if the
 characteristic function of a finite measure on $\mathbb{R}$ has a derivative of order $2k$ at $0$, the measure has a finite moment of order $2k$. That one-dimensional result is not linked from this
-page; a proof page must establish it (by induction on $k$, from the second symmetric difference quotient and Fatou's lemma) or link it. Item 2 is differentiation under
+page; a proof must establish it (by induction on $k$, from the second symmetric difference quotient and Fatou's lemma) or link it. Item 2 is differentiation under
 the integral sign: the derivatives of $y \mapsto e^{i\langle y, x\rangle}$ of order $l \le k$ are bounded by $|x|^l \le 1 + |x|^k$, which is $\nu$-integrable, and continuity of the derivatives
 follows by dominated convergence.
 

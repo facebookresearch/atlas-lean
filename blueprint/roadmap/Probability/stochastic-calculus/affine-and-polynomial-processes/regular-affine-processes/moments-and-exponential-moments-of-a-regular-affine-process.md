@@ -23,10 +23,10 @@ $$
 - [Exponential moments of a finite measure are holomorphic on a strip](exponential-moments-of-a-finite-measure-on-a-strip.md)
 - [Exponential moments of a finite measure from an analytic characteristic function](exponential-moments-from-an-analytic-characteristic-function.md)
 
-## Expansion
+## Proof outline
 
 The source proves this by combining Lemmas A.1, A.2 and A.4, applied for fixed $x$ to the probability measure $\nu = p_t(x, \cdot)$ on $\mathbb{R}^d \supseteq D$, whose characteristic function is
-$g(\lambda)$ $= e^{\phi(t, i\lambda) + \langle\psi(t, i\lambda), x\rangle}$. A proof page must establish, as derived arguments:
+$g(\lambda)$ $= e^{\phi(t, i\lambda) + \langle\psi(t, i\lambda), x\rangle}$. A proof must establish, as derived arguments:
 
 - for item 1, that the existence of the stated derivatives of $\phi$ and $\psi$ at $\lambda = 0$ gives the existence of $\partial_{\lambda_l}^{2k}g(0)$, by the chain rule for the exponential of the
   affine combination, after which the first linked result applies;

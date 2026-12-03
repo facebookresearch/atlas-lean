@@ -15,12 +15,12 @@ $\phi(\cdot, u)$ and $\psi(\cdot, u)$ are continuously differentiable and solve 
 - [Extension of the exponents of a regular affine process in time](extension-of-the-exponents-of-a-regular-affine-process.md)
 - [Solutions of the generalized Riccati equations](solutions-of-the-generalized-riccati-equations.md)
 
-## Expansion
+## Proof outline
 
 The source proves this as Proposition 6.4: on the set $\mathcal O$ of the linked extension, the semiflow identities (3.8)–(3.9) give the right-hand derivatives
 $\partial_t^+\phi = F(\psi)$ and $\partial_t^+\psi = R(\psi)$ (its (3.13)–(3.14)); a continuous function with a continuous right-hand derivative is continuously differentiable, so $\phi$, $\psi$ agree
 with the solutions $\Phi$, $\Psi$ for $u \in \mathcal U^\circ$ up to the exit time from $\mathcal O$, which is therefore infinite because $\Phi$ stays finite; and a limiting argument passes to
-$u$ on the boundary of $\mathcal U$. A proof page must establish, as pages of their own:
+$u$ on the boundary of $\mathcal U$. A proof must establish, as pages of their own:
 
 - the semiflow identities (3.8)–(3.9) and the right-hand derivatives (3.13)–(3.14) on $\mathcal O$;
 - that a continuous real function on an interval with a continuous right-hand derivative is continuously differentiable;

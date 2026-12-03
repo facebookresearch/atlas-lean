@@ -18,9 +18,9 @@ $(t, u) \in \mathcal O$.
 
 None among the pages here.
 
-## Expansion
+## Proof outline
 
-The source proves this as Lemma 3.1. A proof page must establish, as pages of their own or derived arguments:
+The source proves this as Lemma 3.1. A proof must establish, as pages of their own or derived arguments:
 
 - that $P_sf_u(x) \to P_tf_u(x)$ as $s \to t$ uniformly for $u$ in compact subsets of $\mathcal U$, from stochastic continuity and tightness, so that $(t, u) \mapsto P_tf_u(x)$ is
   jointly continuous and $\mathcal O$ is open;

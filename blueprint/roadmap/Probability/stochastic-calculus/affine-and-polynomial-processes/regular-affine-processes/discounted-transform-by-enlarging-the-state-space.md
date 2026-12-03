@@ -24,10 +24,10 @@ $\phi'(t, u, q)$ $= \int_0^tF(\psi'_Y(s, u, q), \psi'_Z(s, u, q))\,ds + t\ell q$
 
 - [Semimartingale characteristics of a regular affine process](semimartingale-characteristics-of-a-regular-affine-process.md)
 
-## Expansion
+## Proof outline
 
 The source proves this as Proposition 11.2: the generator of $X'$ on $C^2_c(D \times \mathbb{R})$ is $A^\sharp f(x, r) + L(x)\partial_rf(x, r)$; the process $(X, R^r)$ is a semimartingale with
-characteristics $((B, R), \operatorname{diag}(C, 0), \nu \times \delta_0)$; and the converse part of the linked theorem identifies its law. A proof page must establish the generator
+characteristics $((B, R), \operatorname{diag}(C, 0), \nu \times \delta_0)$; and the converse part of the linked theorem identifies its law. A proof must establish the generator
 formula for $X'$ from the characterization with these parameters, the characteristics of $(X, R^r)$, and the Riccati formulas above from the generalized Riccati equations of $X'$
 (variation of constants for $\psi'_Z$), as pages of their own or derived arguments. The extension to $q = -1$, the discounted price, is not claimed; the source gives conditions in its
 Theorem 2.16(ii).

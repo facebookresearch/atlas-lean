@@ -28,10 +28,10 @@ integrability condition with $\chi_I$ and $\chi_J$ in place of $\chi_{I(i)}$ and
 
 None among the pages here.
 
-## Expansion
+## Proof outline
 
 The source proves the first statement as Lemma 4.1 in four steps, after Stroock–Varadhan (its reference [88], Theorem 9.5.1), and the second as
-Lemma 4.2 by the same argument. A proof page must establish:
+Lemma 4.2 by the same argument. A proof must establish:
 
 - the decomposition of $(P_tf_u(x) - f_u(x))/t$ into a quadratic part and an integral against $p_t(x, \cdot)/t$, and the tightness of these measures off $x$ as $t \downarrow 0$;
 - the limit along a subsequence, the uniqueness of the Lévy–Khintchine representation (the source's reference [79], Theorem 8.1), and the sign and support

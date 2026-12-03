@@ -18,9 +18,9 @@ where $Y_t = \Delta$ on $\{X_t = \Delta\}$ and $e^{\langle v, \Delta\rangle} = 0
 
 - [Characterization of regular affine processes](characterization-of-regular-affine-processes.md)
 
-## Expansion
+## Proof outline
 
-The source states this as Corollary 2.9 of the characterization. A proof page must establish, as derived arguments: that $\psi_Z(t, (v, 0)) = e^{\beta_Zt}\cdot 0 = 0$ by the
+The source states this as Corollary 2.9 of the characterization. A proof must establish, as derived arguments: that $\psi_Z(t, (v, 0)) = e^{\beta_Zt}\cdot 0 = 0$ by the
 characterization's formula for $\psi_Z$, which removes the dependence on $z$ from the displayed transform; that the kernels $\bar p_t$ satisfy the Chapman–Kolmogorov equations and
 the Markov property for $Y$, because the conditional transform of $Y_{t+s}$ given $\mathcal F^0_t$ is a function of $Y_t$ alone; and regularity of $Y$, with stochastic continuity
 inherited from $X$ and the right derivative at $t = 0$ given by $F$ and $R_Y$ at $(v, 0)$.

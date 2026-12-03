@@ -27,9 +27,9 @@ regular: take $k = 1$, so that $P^x = P^{(1), x}$.)
 - [Characterization of regular affine processes](characterization-of-regular-affine-processes.md)
 - [Admissible parameters of an affine process](admissible-parameters-of-an-affine-process.md)
 
-## Expansion
+## Proof outline
 
-The source proves this in its Section 10.3, following its reference [85], through its Lemma 10.3. A proof page must establish, as pages of their own or derived arguments:
+The source proves this in its Section 10.3, following its reference [85], through its Lemma 10.3. A proof must establish, as pages of their own or derived arguments:
 
 - the lemma: for regular Markov families $(P^{(i), x})$, $i = 1, 2, 3$, the identity $P^{(1), x} * P^{(2), \xi} = P^{(3), x + \xi}$ for all $x, \xi \in D$ holds if and only if every finite-dimensional
   transform $g^{(i)}(x)$ $= E^{(i), x}[\exp\sum_{l=0}^N\langle u^{(l)}, X_{t_l}\rangle]$, $u^{(l)} \in \mathbb{C}_-^m \times i\mathbb{R}^n$, has the form $\rho^{(i)}e^{\langle\psi, x\rangle}$ with a common $\psi \in \mathbb{C}^d$ and $\rho^{(1)}\rho^{(2)} = \rho^{(3)}$;

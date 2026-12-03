@@ -30,11 +30,11 @@ where $\alpha_{I,kl} = (\alpha_{1,kl}, \dots, \alpha_{m,kl})$.
 
 - [The exponents of a regular affine process solve the generalized Riccati equations](exponents-of-a-regular-affine-process-solve-the-riccati-equations.md)
 
-## Expansion
+## Proof outline
 
 The source proves this as Proposition 8.2 with Lemmas 8.1, 8.3 and 8.4: it works on the space $L(\Theta)$ spanned by the functions $e^{\langle v, y\rangle}g(z)$ with $v \in \mathbb{C}_{--}^m$ and
 $g$ rapidly decreasing, shows by Fourier inversion and the transform formula that $P_t$ maps $C_0(D)$ to itself and is strongly continuous there, and identifies the generator on a
-dense core. A proof page must establish Lemmas 8.1, 8.3 and 8.4 and the density and Fourier-inversion steps as pages of their own.
+dense core. A proof must establish Lemmas 8.1, 8.3 and 8.4 and the density and Fourier-inversion steps as pages of their own.
 
 ## Sources
 

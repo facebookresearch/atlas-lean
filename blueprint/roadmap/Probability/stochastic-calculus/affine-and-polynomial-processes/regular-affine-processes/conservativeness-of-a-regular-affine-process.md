@@ -23,9 +23,9 @@ $$
 - [The exponents of a regular affine process solve the generalized Riccati equations](exponents-of-a-regular-affine-process-solve-the-riccati-equations.md)
 - [Solutions of the generalized Riccati equations](solutions-of-the-generalized-riccati-equations.md)
 
-## Expansion
+## Proof outline
 
-The source proves this as Proposition 9.1. A proof page must establish, as derived arguments:
+The source proves this as Proposition 9.1. A proof must establish, as derived arguments:
 
 - that $X$ is conservative if and only if $\phi(t, 0) = 0$ and $\psi(t, 0) = 0$ for all $t$, and, since $\phi(t, (v, 0))$ and $\psi(t, (v, 0))$ are real for $v \in \mathbb{R}_-^m$, if and only if
   $\mathrm{Re}\,\phi(t, (v, 0)) \to 0$ and $\mathrm{Re}\,\psi(t, (v, 0)) \to 0$ as $v \to 0$ in $\mathbb{R}_-^m$, for every $t$;

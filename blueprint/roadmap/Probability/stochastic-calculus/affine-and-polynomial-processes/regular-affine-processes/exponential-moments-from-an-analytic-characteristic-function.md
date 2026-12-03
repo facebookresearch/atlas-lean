@@ -23,9 +23,9 @@ $g(y) = G(iy)$ for every $y \in \mathbb{R}^N$ with $iy \in W$. Then:
 - [Moments of a finite measure from derivatives of its characteristic function](moments-from-derivatives-of-a-characteristic-function.md)
 - [Exponential moments of a finite measure are holomorphic on a strip](exponential-moments-of-a-finite-measure-on-a-strip.md)
 
-## Expansion
+## Proof outline
 
-The source proves item 1 as Lemma A.3 and item 2 as Lemma A.4. A proof page must establish, as pages of their own or derived arguments:
+The source proves item 1 as Lemma A.3 and item 2 as Lemma A.4. A proof must establish, as pages of their own or derived arguments:
 
 - item 1: on a polydisc $P_{t\rho} \subseteq W$, $0 < t < 1$, the power series of $G(i\,\cdot)$ at $0$ converges absolutely, and its coefficients are
 

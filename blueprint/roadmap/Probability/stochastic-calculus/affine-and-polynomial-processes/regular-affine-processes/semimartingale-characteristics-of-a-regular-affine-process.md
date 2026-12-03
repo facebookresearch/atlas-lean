@@ -31,9 +31,9 @@ given by these formulas with $X'$ in place of $X$, then the law of $X'$ is $\mat
 - [The exponents of a regular affine process solve the generalized Riccati equations](exponents-of-a-regular-affine-process-solve-the-riccati-equations.md)
 - [Feller property and generator of a regular affine process](feller-property-and-generator-of-a-regular-affine-process.md)
 
-## Expansion
+## Proof outline
 
-The source proves this in its Section 10.2. A proof page must establish, as pages of their own or derived arguments:
+The source proves this in its Section 10.2. A proof must establish, as pages of their own or derived arguments:
 
 - the semimartingale property:
 
