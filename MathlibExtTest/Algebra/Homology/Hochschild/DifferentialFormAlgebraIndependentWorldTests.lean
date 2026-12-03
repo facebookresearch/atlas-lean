@@ -15,6 +15,7 @@ import Mathlib.Algebra.Module.ULift
 import Mathlib.Data.ZMod.Basic
 import Mathlib.Tactic.Ring
 import Mathlib.Tactic.NormNum
+import Mathlib.Tactic.Convert
 
 /-!
 # A raw form square across independent algebra and coefficient universes
@@ -136,8 +137,13 @@ private def image : N ⊗[B] (⋀[B]^1 (KaehlerDifferential k B)) := by
 
 private lemma square : forwardImage = image := by
   dsimp only [forwardImage, image]
-  simpa only [LinearMap.comp_apply] using
-    LinearMap.congr_fun (coefficientFormProjection_algebra g f compatible 1) word
+  have hmap :
+      (coefficientFormAlgebraLinearMap g f compatible 1).comp
+          (coefficientFormProjection k A A 1) =
+        (coefficientFormProjection k B N 1).comp
+          (ModuleCat.Algebra.Hochschild.linearMap g.toNonUnitalAlgHom f 1) :=
+    coefficientFormProjection_algebra g f compatible 1
+  convert LinearMap.congr_fun hmap word using 1 <;> rfl
 
 private lemma read_forward : read forwardImage = (2 : A) := by
   change baseRead
