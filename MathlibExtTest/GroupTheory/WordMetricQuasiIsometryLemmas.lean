@@ -10,7 +10,8 @@ module
 
 import Mathlib.Algebra.Group.PUnit
 import MathlibExt.GroupTheory.IntWordMetric
-import MathlibExt.GroupTheory.WordMetricQuasiIsometry
+import MathlibExt.GroupTheory.WordMetricComparison
+import MathlibExt.GroupTheory.WordMetricQuasiIsometryLemmas
 
 /-!
 # Regression tests for word-metric quasi-isometry
