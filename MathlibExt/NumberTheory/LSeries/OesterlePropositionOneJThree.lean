@@ -139,8 +139,7 @@ $$J_3 = \frac{\pi^2}{4}\frac{h^2}{\sqrt d}\int_{\sigma-i\infty}^{\sigma+i\infty}
   \le c_6 \frac{h^2}{\sqrt d}, \qquad c_6 = 4\pi^2 e M^{3/2} \sup(2, \log(4M)).$$
 
 Here the line integral is `(2π)⁻¹ ∫_ℝ … dt` on `s = σ + it`, and `≤` is the order of
-`ComplexOrder` (so `J₃` is real). `J₃` is the integral (3.4.6) of
-`MetaMathlibExt.dominatingIntegral_le_threeIntegrals`.
+`ComplexOrder` (so `J₃` is real). `J₃` is Oesterlé's integral (3.4.6).
 
 Source: recomputed; it is Oesterlé's Proposition 1 c), J. Oesterlé, *Nombres de classes des corps
 quadratiques imaginaires*, Séminaire Bourbaki exposé 631, Astérisque 121–122 (1985), 309–323,
