@@ -6,6 +6,8 @@ This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
 
+module
+
 import Domains.Biology.CancerGenomics.BetaBinomialAncestorDating
 
 /-!
@@ -85,27 +87,24 @@ example {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω} {U : Fin 2 → Ω →
     show {k : ℕ | k = 1} = {1} from rfl, binomial_real_singleton]
   norm_num
 
-private lemma tendsto_two_mul : Tendsto (fun i : ℕ => 2 * i) atTop atTop :=
-  tendsto_atTop_mono (fun i : ℕ => (by omega : i ≤ 2 * i)) tendsto_id
-
-private lemma tendsto_half :
-    Tendsto (fun i : ℕ => ((i : ℕ) : ℝ) / ((2 * i : ℕ) : ℝ)) atTop (𝓝 (1 / 2)) := by
-  refine tendsto_const_nhds.congr' ?_
-  filter_upwards [eventually_ge_atTop 1] with i hi
-  have : (i : ℝ) ≠ 0 := by positivity
-  push_cast
-  field_simp
-
 /-- Half of the founder mutations shared, `n_k = 2 i → ∞`, diagnosis at `60`: the posterior mean
 tends to `30`, and the probability of missing `30` by at least `1` tends to `0`. -/
 example : Tendsto (fun i : ℕ => ∫ x, x ∂agePosterior 60 34 1.6 (2 * i) i) atTop
       (𝓝 (1 / 2 * 60)) ∧
     Tendsto (fun i : ℕ => agePosterior 60 34 1.6 (2 * i) i {x | 1 ≤ |x - 1 / 2 * 60|}) atTop
-      (𝓝 0) :=
-  ⟨tendsto_integral_agePosterior (by norm_num) (by norm_num) 60 (1 / 2) (fun i => by omega)
-      tendsto_two_mul tendsto_half,
+      (𝓝 0) := by
+  have hnk : Tendsto (fun i : ℕ => 2 * i) atTop atTop :=
+    tendsto_atTop_mono (fun i : ℕ => (by omega : i ≤ 2 * i)) tendsto_id
+  have hf : Tendsto (fun i : ℕ => ((i : ℕ) : ℝ) / ((2 * i : ℕ) : ℝ)) atTop (𝓝 (1 / 2)) := by
+    refine tendsto_const_nhds.congr' ?_
+    filter_upwards [eventually_ge_atTop 1] with i hi
+    have : (i : ℝ) ≠ 0 := by positivity
+    push_cast
+    field_simp
+  exact ⟨tendsto_integral_agePosterior (by norm_num) (by norm_num) 60 (1 / 2) (fun i => by omega)
+      hnk hf,
     tendsto_agePosterior_le_abs_sub (by norm_num) (by norm_num) 60 (1 / 2) (fun i => by omega)
-      tendsto_two_mul tendsto_half one_pos⟩
+      hnk hf one_pos⟩
 
 /-- Three lesions with the same prior, `30 ≤ 40 ≤ 45` mutations and the last diagnosis at `70`:
 `E[t_j] = 70 · (64 / 75.6) · (74 / 80.6) = 592000/10881`. -/

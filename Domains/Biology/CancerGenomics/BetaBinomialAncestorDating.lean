@@ -8,7 +8,8 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-public import MathlibExt.Probability.Distributions.BetaBinomialPosterior
+public import CSLibExt.MachineLearning.Bayesian.BetaBinomial
+public import MathlibExt.Probability.Distributions.BetaVariance
 public import Mathlib.Probability.Distributions.Uniform
 public import Mathlib.Probability.Independence.Basic
 
@@ -32,11 +33,13 @@ before the common ancestor (loss and sampling error are ignored).
 `n_j ~ Bin(n_k, t_j / t_k)` (`hasLaw_ncard_lt_binomial`).
 
 **Posterior.** With the conjugate prior `r = t_j / t_k ~ Beta(a, b)`, `a, b > 0`, the joint law of
-`(r, n_j)` given `n_k` is `jointLaw a b n_k`: `r ~ Beta(a, b)` and, given `r`, `n_j ~ Bin(n_k, r)`.
-The posterior law of `r` is its conditional law given the observed count (`ratioPosterior`), and
-that of the birth age `t_j = t_k r` its image (`agePosterior`). For `n_j ≤ n_k`:
+`(r, n_j)` given `n_k` is `jointLaw a b n_k`: `r ~ Beta(a, b)` and, given `r`, `n_j ~ Bin(n_k, r)`,
+with the binomial likelihood kernel `Cslib.MachineLearning.Bayesian.binomialKernel`. The posterior
+law of `r` is its conditional law given the observed count (`ratioPosterior`), and that of the birth
+age `t_j = t_k r` its image (`agePosterior`). For `n_j ≤ n_k`:
 
-* `r | n_j, n_k ~ Beta(a + n_j, b + n_k - n_j)` (`ratioPosterior_eq`);
+* `r | n_j, n_k ~ Beta(a + n_j, b + n_k - n_j)` (`ratioPosterior_eq`), which is also the posterior
+  kernel `κ†μ` of the beta-binomial model at `n_j` (`ratioPosterior_eq_posterior`);
 * `E[t_j | n_j, n_k] = t_k (a + n_j) / (a + b + n_k)` (`integral_agePosterior`) and
   `Var[t_j | n_j, n_k] = t_k ^ 2 (a + n_j) (b + n_k - n_j) / ((a + b + n_k) ^ 2 (a + b + n_k + 1))`
   (`variance_agePosterior`);
@@ -46,16 +49,19 @@ that of the birth age `t_j = t_k r` its image (`agePosterior`). For `n_j ≤ n_k
 * the prior acts as `a` shared and `b` private pseudo-mutations: updating `Beta(a, b)` by one set of
   counts and then by another gives the update by the pooled counts (`ratioPosterior_update`).
 
-**Property 1 (concentration).** As `n_k → ∞` with `n_j / n_k → f` (then `f ∈ [0, 1]`), the
+**Concentration.** As `n_k → ∞` with `n_j / n_k → f` (then `f ∈ [0, 1]`), the
 posterior mean tends to `f t_k`, the posterior variance to `0`, and for every `ε > 0` the posterior
 probability of `|t_j - f t_k| ≥ ε` to `0` (`tendsto_integral_agePosterior`,
 `tendsto_variance_agePosterior`, `tendsto_agePosterior_le_abs_sub`).
 
-**Property 2 (three lesions `j → k → l`).** For lesions in linear order, with the last one `l`
-diagnosed at age `t_l`, the posterior law of `t_k` is `agePosterior t_l a₂ b₂ n_l n_k`, from lesions
-`k` and `l`. The marginal posterior law of `t_j` (`chainAgePosterior`) integrates the conditional
-posterior `agePosterior t_k a₁ b₁ n_k n_j` of `t_j` given `t_k` over it, and by the law of total
-expectation `E[t_j] = t_l · (a₁ + n_j) / (a₁ + b₁ + n_k) · (a₂ + n_k) / (a₂ + b₂ + n_l)`
+**Three lesions `j → k → l`.** For lesions in linear order, with the last one `l` diagnosed at age
+`t_l`, let the founder cell of `l` carry `n_l` somatic mutations, of which `n_k` are also present in
+`k` and, among those, `n_j` also in `j` (so `n_j ≤ n_k ≤ n_l`). The pair `(n_k, n_l)` dates `t_k`
+against `t_l` and the pair `(n_j, n_k)` dates `t_j` against `t_k`: the posterior law of `t_k` is
+`agePosterior t_l a₂ b₂ n_l n_k`, and the marginal posterior law of `t_j` (`chainAgePosterior`)
+integrates the conditional posterior `agePosterior t_k a₁ b₁ n_k n_j` of `t_j` given `t_k` over it,
+and by the law of total expectation
+`E[t_j] = t_l · (a₁ + n_j) / (a₁ + b₁ + n_k) · (a₂ + n_k) / (a₂ + b₂ + n_l)`
 (`integral_chainAgePosterior`).
 
 Conventions: counts are natural numbers; `ratioPosterior a b n_k n_j` is the zero measure when
@@ -74,6 +80,8 @@ timeline of ovarian cancer development”, and Methods, “Estimating an evoluti
 @[expose] public section
 
 open MeasureTheory ProbabilityTheory Set Filter Topology
+open Cslib.MachineLearning.Bayesian (binomialKernel binomialKernel_comp_betaMeasure
+  posterior_binomialKernel_betaMeasure withDensity_binomialKernel)
 open scoped ENNReal
 
 namespace Domains.Biology.CancerGenomics.BetaBinomialAncestorDating
@@ -146,12 +154,29 @@ instance (tk a b : ℝ) (nk nj : ℕ) : IsFiniteMeasure (agePosterior tk a b nk 
   unfold agePosterior
   infer_instance
 
-/-- **Evidence.** For `a, b > 0` the shared count has the beta-binomial law:
-`P(n_j) = C(n_k, n_j) a⁽ⁿʲ⁾ b⁽ⁿᵏ⁻ⁿʲ⁾ / (a + b)⁽ⁿᵏ⁾` under `jointLaw a b n_k`, with rising factorials
+/-- **Joint masses of the ratio and the shared count.** For `a, b > 0`, natural `n_k, n_j` and a
+measurable `A ⊆ ℝ`, `jointLaw a b n_k` gives the event `{r ∈ A, shared count = n_j}` the mass
+`C(n_k, n_j) B(a + n_j, b + (n_k - n_j)) / B(a, b) · Beta(a + n_j, b + (n_k - n_j))(A)`, where `B`
+is the beta function and `n_k - n_j` is natural subtraction (both sides vanish for `n_j > n_k`). -/
+theorem jointLaw_prod_singleton {a b : ℝ} (ha : 0 < a) (hb : 0 < b) (nk nj : ℕ) {A : Set ℝ}
+    (hA : MeasurableSet A) :
+    jointLaw a b nk (A ×ˢ {nj}) =
+      ENNReal.ofReal (nk.choose nj * (beta (a + nj) (b + (nk - nj : ℕ)) / beta a b)) *
+        betaMeasure (a + nj) (b + (nk - nj : ℕ)) A := by
+  have := isProbabilityMeasureBeta ha hb
+  rw [jointLaw, Measure.compProd_apply_prod hA (measurableSet_singleton nj),
+    ← withDensity_apply (fun r => binomialKernel nk r {nj}) hA, withDensity_binomialKernel ha hb,
+    smul_apply, smul_eq_mul]
+
+/-- **Beta-binomial evidence of the shared count.** For `a, b > 0` the shared count has the
+beta-binomial law under `jointLaw a b n_k`:
+`P(n_j) = C(n_k, n_j) a⁽ⁿʲ⁾ b⁽ⁿᵏ⁻ⁿʲ⁾ / (a + b)⁽ⁿᵏ⁾`, with rising factorials
 `x⁽ᵐ⁾ = x (x + 1) ⋯ (x + m - 1)` (zero for `n_j > n_k`). -/
 theorem jointLaw_snd_singleton {a b : ℝ} (ha : 0 < a) (hb : 0 < b) (nk nj : ℕ) :
-    (jointLaw a b nk).snd {nj} = ENNReal.ofReal (betaBinomialPMF nk a b nj) :=
-  snd_betaMeasure_compProd_binomialKernel_singleton ha hb nk nj
+    (jointLaw a b nk).snd {nj} = ENNReal.ofReal (betaBinomialPMF nk a b nj) := by
+  have := isProbabilityMeasureBeta ha hb
+  rw [jointLaw, Measure.snd_compProd, binomialKernel_comp_betaMeasure ha hb,
+    choose_mul_beta_div_beta_eq_betaBinomialPMF ha hb]
 
 /-- **Conjugate posterior.** For `a, b > 0` and `n_j ≤ n_k`, the posterior law of
 `r = t_j / t_k` is `Beta(a + n_j, b + n_k - n_j)`.
@@ -159,8 +184,33 @@ theorem jointLaw_snd_singleton {a b : ℝ} (ha : 0 < a) (hb : 0 < b) (nk nj : �
 Source: Labidi-Galy et al. (2017), Methods, “Estimating an evolutionary timeline”. -/
 theorem ratioPosterior_eq {a b : ℝ} (ha : 0 < a) (hb : 0 < b) {nk nj : ℕ} (h : nj ≤ nk) :
     ratioPosterior a b nk nj = betaMeasure (a + nj) (b + nk - nj) := by
-  rw [ratioPosterior, jointLaw, map_fst_cond_betaMeasure_compProd_binomialKernel ha hb h,
-    Nat.cast_sub h, ← add_sub_assoc]
+  have := isProbabilityMeasureBeta (α := a + nj) (β := b + (nk - nj : ℕ)) (by positivity)
+    (by positivity)
+  set c := ENNReal.ofReal (nk.choose nj * (beta (a + nj) (b + (nk - nj : ℕ)) / beta a b)) with hc
+  have hS : MeasurableSet (Prod.snd ⁻¹' {nj} : Set (ℝ × ℕ)) :=
+    measurable_snd (measurableSet_singleton nj)
+  have hmass : jointLaw a b nk (Prod.snd ⁻¹' {nj}) = c := by
+    rw [← univ_prod, jointLaw_prod_singleton ha hb nk nj MeasurableSet.univ, measure_univ,
+      mul_one]
+  have hc0 : c ≠ 0 := (ENNReal.ofReal_pos.mpr (mul_pos (Nat.cast_pos.mpr (Nat.choose_pos h))
+    (div_pos (beta_pos (by positivity) (by positivity)) (beta_pos ha hb)))).ne'
+  have key : ratioPosterior a b nk nj = betaMeasure (a + nj) (b + (nk - nj : ℕ)) := by
+    ext A hA
+    rw [ratioPosterior, Measure.map_apply measurable_fst hA, cond_apply hS, hmass, inter_comm,
+      ← Set.prod_eq, jointLaw_prod_singleton ha hb nk nj hA, ← hc, ← mul_assoc,
+      ENNReal.inv_mul_cancel hc0 ENNReal.ofReal_ne_top, one_mul]
+  rw [key, Nat.cast_sub h, ← add_sub_assoc]
+
+/-- For `a, b > 0` and `n_j ≤ n_k`, the posterior law `ratioPosterior a b n_k n_j` of
+`r = t_j / t_k` is the posterior kernel `κ†μ` of the binomial likelihood `κ = binomialKernel n_k`
+under the prior `μ = Beta(a, b)`, evaluated at the observed shared count `n_j`. -/
+theorem ratioPosterior_eq_posterior {a b : ℝ} (ha : 0 < a) (hb : 0 < b) {nk nj : ℕ}
+    (h : nj ≤ nk) :
+    haveI := isProbabilityMeasureBeta ha hb
+    ratioPosterior a b nk nj = ((binomialKernel nk)†(betaMeasure a b)) nj := by
+  have := isProbabilityMeasureBeta ha hb
+  rw [posterior_binomialKernel_betaMeasure ha hb h, ratioPosterior_eq ha hb h, Nat.cast_sub h,
+    ← add_sub_assoc]
 
 /-- For `n_j > n_k` the observation has probability zero and `ratioPosterior a b n_k n_j` is the
 zero measure (the convention of `ProbabilityTheory.cond`). -/
@@ -281,7 +331,7 @@ theorem ratioPosterior_update {a b : ℝ} (ha : 0 < a) (hb : 0 < b) {n₁ m₁ n
   push_cast
   congr 1 <;> ring
 
-/-! ### Property 1: concentration -/
+/-! ### Concentration as founder mutations accumulate -/
 
 /-- If `n_j(i) ≤ n_k(i)` for every `i` and `n_j(i) / n_k(i) → f`, then `f ∈ [0, 1]`. -/
 theorem mem_Icc_of_tendsto_div {nk nj : ℕ → ℕ} {f : ℝ} (hle : ∀ i, nj i ≤ nk i)
@@ -289,9 +339,9 @@ theorem mem_Icc_of_tendsto_div {nk nj : ℕ → ℕ} {f : ℝ} (hle : ∀ i, nj 
   isClosed_Icc.mem_of_tendsto hf (Eventually.of_forall fun i =>
     ⟨by positivity, div_le_one_of_le₀ (Nat.cast_le.mpr (hle i)) (Nat.cast_nonneg _)⟩)
 
-/-- **Property 1, mean.** For `a, b > 0` and every real `t_k`, if `n_j(i) ≤ n_k(i)`,
-`n_k(i) → ∞` and `n_j(i) / n_k(i) → f`, then the posterior mean of `t_j` tends to the
-molecular-clock estimate `f t_k`. -/
+/-- **Posterior mean tends to the molecular-clock estimate.** For `a, b > 0` and every real `t_k`,
+if `n_j(i) ≤ n_k(i)`, `n_k(i) → ∞` and `n_j(i) / n_k(i) → f`, then the posterior mean of `t_j` tends
+to the molecular-clock estimate `f t_k`. -/
 theorem tendsto_integral_agePosterior {a b : ℝ} (ha : 0 < a) (hb : 0 < b) (tk f : ℝ)
     {nk nj : ℕ → ℕ} (hle : ∀ i, nj i ≤ nk i) (hnk : Tendsto nk atTop atTop)
     (hf : Tendsto (fun i => (nj i : ℝ) / nk i) atTop (𝓝 f)) :
@@ -311,8 +361,8 @@ theorem tendsto_integral_agePosterior {a b : ℝ} (ha : 0 < a) (hb : 0 < b) (tk 
   rw [integral_agePosterior ha hb (hle i)]
   field_simp
 
-/-- **Property 1, variance.** For `a, b > 0` and every real `t_k`, if `n_j(i) ≤ n_k(i)` and
-`n_k(i) → ∞`, then the posterior variance of `t_j` tends to `0`. -/
+/-- **Posterior variance vanishes as founder mutations accumulate.** For `a, b > 0` and every real
+`t_k`, if `n_j(i) ≤ n_k(i)` and `n_k(i) → ∞`, then the posterior variance of `t_j` tends to `0`. -/
 theorem tendsto_variance_agePosterior {a b : ℝ} (ha : 0 < a) (hb : 0 < b) (tk : ℝ)
     {nk nj : ℕ → ℕ} (hle : ∀ i, nj i ≤ nk i) (hnk : Tendsto nk atTop atTop) :
     Tendsto (fun i => variance id (agePosterior tk a b (nk i) (nj i))) atTop (𝓝 0) := by
@@ -336,9 +386,10 @@ theorem tendsto_variance_agePosterior {a b : ℝ} (ha : 0 < a) (hb : 0 < b) (tk 
     _ ≤ tk ^ 2 * (a + b + nk i) ^ 2 * (a + b + nk i + 1) := h2
     _ = tk ^ 2 * ((a + b + nk i) ^ 2 * (a + b + nk i + 1)) := by ring
 
-/-- **Property 1, concentration.** For `a, b > 0` and every real `t_k`, if `n_j(i) ≤ n_k(i)`,
-`n_k(i) → ∞` and `n_j(i) / n_k(i) → f`, then for every `ε > 0` the posterior probability that
-`|t_j - f t_k| ≥ ε` tends to `0`: the posterior concentrates at `t_j = f t_k`.
+/-- **Posterior concentration at the molecular-clock estimate.** For `a, b > 0` and every real
+`t_k`, if `n_j(i) ≤ n_k(i)`, `n_k(i) → ∞` and `n_j(i) / n_k(i) → f`, then for every `ε > 0` the
+posterior probability that `|t_j - f t_k| ≥ ε` tends to `0`: the posterior concentrates at
+`t_j = f t_k`.
 
 Source: Labidi-Galy et al. (2017), Methods, “Estimating an evolutionary timeline”. -/
 theorem tendsto_agePosterior_le_abs_sub {a b : ℝ} (ha : 0 < a) (hb : 0 < b) (tk f : ℝ)
@@ -366,7 +417,7 @@ theorem tendsto_agePosterior_le_abs_sub {a b : ℝ} (ha : 0 < a) (hb : 0 < b) (t
     _ ≤ _ := meas_ge_le_variance_div_sq (memLp_id_agePosterior ha hb (hle i) tk 2)
         (by positivity)
 
-/-! ### Property 2: three lesions in linear order -/
+/-! ### Three lesions in linear order -/
 
 /-- The conditional posterior kernel of `t_j` given `t_k`: `t ↦ agePosterior t a b n_k n_j`, the
 law of `t r` for `r` with the posterior law `ratioPosterior a b n_k n_j`. -/
@@ -381,9 +432,11 @@ theorem ageKernel_apply (a b : ℝ) (nk nj : ℕ) (t : ℝ) :
     Kernel.const_apply, Measure.dirac_prod, Measure.map_map (by fun_prop) measurable_prodMk_left]
   rfl
 
-/-- The marginal posterior law of the birth age `t_j` for three lesions `j → k → l` in linear
-order: the posterior law `agePosterior t_l a₂ b₂ n_l n_k` of `t_k`, computed from lesions `k` and
-`l` with prior `Beta(a₂, b₂)` on `t_k / t_l`, integrated against the conditional posterior
+/-- The marginal posterior law of the birth age `t_j` for three lesions `j → k → l` in linear order,
+where the founder cell of `l` carries `n_l` somatic mutations, of which `n_k` are also present in
+`k` and, among those, `n_j` also in `j` (`n_j ≤ n_k ≤ n_l`): the posterior law
+`agePosterior t_l a₂ b₂ n_l n_k` of `t_k`, computed from lesions `k` and `l` with prior
+`Beta(a₂, b₂)` on `t_k / t_l`, integrated against the conditional posterior
 `agePosterior t_k a₁ b₁ n_k n_j` of `t_j` given `t_k` (prior `Beta(a₁, b₁)` on `t_j / t_k`). -/
 noncomputable def chainAgePosterior (tl a₁ b₁ a₂ b₂ : ℝ) (nj nk nl : ℕ) : Measure ℝ :=
   (agePosterior tl a₂ b₂ nl nk).bind (ageKernel a₁ b₁ nk nj)
@@ -424,8 +477,10 @@ theorem isProbabilityMeasure_chainAgePosterior {a₁ b₁ a₂ b₂ : ℝ} (ha�
   rw [chainAgePosterior_eq_map_prod]
   infer_instance
 
-/-- **Property 2, posterior mean for three lesions.** For `a₁, b₁, a₂, b₂ > 0`,
-`n_j ≤ n_k ≤ n_l` and every real `t_l`, the three-lesion marginal posterior mean of `t_j` is
+/-- **Three-lesion posterior mean of the ancestor's birth age.** For `a₁, b₁, a₂, b₂ > 0`, every
+real `t_l` and counts `n_j ≤ n_k ≤ n_l` (the founder cell of `l` carries `n_l` somatic mutations,
+of which `n_k` are also in `k` and, among those, `n_j` also in `j`), the three-lesion marginal
+posterior mean of `t_j` is
 `t_l · (a₁ + n_j) / (a₁ + b₁ + n_k) · (a₂ + n_k) / (a₂ + b₂ + n_l)`.
 
 Source: Labidi-Galy et al. (2017), Methods, “Estimating an evolutionary timeline”. -/
@@ -438,9 +493,10 @@ theorem integral_chainAgePosterior {a₁ b₁ a₂ b₂ : ℝ} (ha₁ : 0 < a₁
     integral_agePosterior ha₂ hb₂ hkl, integral_ratioPosterior ha₁ hb₁ hjk]
   ring
 
-/-- **Property 2, law of total expectation.** For `a₁, b₁, a₂, b₂ > 0`, `n_j ≤ n_k ≤ n_l` and every
-real `t_l`, the three-lesion marginal posterior mean of `t_j` is the posterior mean over `t_k` of
-the conditional posterior mean `E[t_j | t_k] = t_k (a₁ + n_j) / (a₁ + b₁ + n_k)`. -/
+/-- **Three-lesion law of total expectation.** For `a₁, b₁, a₂, b₂ > 0`, nested counts
+`n_j ≤ n_k ≤ n_l` as in `chainAgePosterior` and every real `t_l`, the three-lesion marginal
+posterior mean of `t_j` is the posterior mean over `t_k` of the conditional posterior mean
+`E[t_j | t_k] = t_k (a₁ + n_j) / (a₁ + b₁ + n_k)`. -/
 theorem integral_chainAgePosterior_eq_integral_integral {a₁ b₁ a₂ b₂ : ℝ} (ha₁ : 0 < a₁)
     (hb₁ : 0 < b₁) (ha₂ : 0 < a₂) (hb₂ : 0 < b₂) {nj nk nl : ℕ} (hjk : nj ≤ nk) (hkl : nk ≤ nl)
     (tl : ℝ) :
