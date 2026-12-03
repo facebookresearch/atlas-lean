@@ -34,8 +34,9 @@ public import Mathlib.Tactic.FinCases
 
 @[expose] public section
 
-namespace Domains.Biology.CancerGenomics.CopyNumberProfileTransformation
+namespace DomainsTest.Biology.CancerGenomics.CopyNumberProfileTransformation
 
+open Domains.Biology.CancerGenomics.CopyNumberProfileTransformation
 open MetaMathlibExt.BitstringEncoding (bitEncode bitDecode_bitEncode)
 
 /-! ### Zero absorption -/
@@ -240,4 +241,4 @@ theorem dec_rejects_null_position :
   have := (h.1.2 0 (by simp)).1
   exact absurd this (by decide)
 
-end Domains.Biology.CancerGenomics.CopyNumberProfileTransformation
+end DomainsTest.Biology.CancerGenomics.CopyNumberProfileTransformation
