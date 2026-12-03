@@ -112,9 +112,8 @@ local instance sequentialRightKanExtensionsForClient :
     ∀ V : Discrete ℕᵒᵖ ⥤ A,
       Functor.HasRightKanExtension (discreteCofreeInclusion ℕᵒᵖ) V := by
   intro V
-  have : Functor.HasPointwiseRightKanExtension sequentialDiscreteInclusion V :=
-    sequentialDiscreteHasPointwiseRightKanExtension A V
-  change Functor.HasRightKanExtension sequentialDiscreteInclusion V
+  have : Functor.HasPointwiseRightKanExtension (discreteCofreeInclusion ℕᵒᵖ) V :=
+    discreteCofreeHasPointwiseRightKanExtension A V
   infer_instance
 
 /-- The existing sequential availability needs only finite products in this general formula. -/

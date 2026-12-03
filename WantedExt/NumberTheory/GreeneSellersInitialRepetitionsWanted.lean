@@ -15,37 +15,20 @@ public import Mathlib.Data.Int.ModEq
 public import Mathlib.NumberTheory.LegendreSymbol.Basic
 public import MathlibExt.Analysis.SpecialFunctions.QPochhammer
 public import MathlibExt.NumberTheory.InitialRepetitionsC3
+public import MathlibExt.NumberTheory.InitialRepetitionsC3ElevenMulAddEven
 public import MathlibExt.NumberTheory.InitialRepetitionsC8
 public import MathlibExt.NumberTheory.InitialRepetitionsC8FortyNineMulAddEven
 public import MathlibExt.NumberTheory.InitialRepetitionsC8Prime
+public import MathlibExt.NumberTheory.InitialRepetitionsC8PrimeTwoPowParity
+public import MathlibExt.NumberTheory.InitialRepetitionsC8TwoPowParity
 public import MathlibExt.NumberTheory.InitialRepetitionsQuadraticNonresidues
 public import MathlibExt.NumberTheory.SquaresModTwoPow
 public import MathlibExt.NumberTheory.GreeneSellersInitialRepetitionsCardNotIsSquareTwelveMulAddOneEightMulAddOne
+public import MathlibExt.Combinatorics.Enumerative.Partition.Counting
 
 namespace MetaMathlibExt
 
 @[expose] public section
-
-/-- **Andrews' theorem on partitions with initial repetitions.** Let $k \ge 1$ and $n \ge 0$ be
-integers. Say that a partition has initial $k$-repetitions if, whenever a part $j$ appears at
-least $k$ times, every integer $i$ with $1 \le i < j$ appears at least $k$ times. Then the number
-of partitions of $n$ with initial $k$-repetitions equals the number of partitions of $n$ into parts
-not divisible by $2k$, and this number equals the number of partitions of $n$ in which no part
-appears more than $2k - 1$ times.
-
-Source: John Greene and James A. Sellers, *Extending Recent Parity Results of Nyirenda and
-Mugwangwavari for Partitions with Initial Repetitions*, INTEGERS 25 (2025), Article A32,
-Theorem 1 (`integers-2025-A32-thm-1`), quoting Andrews. -/
-public theorem_wanted card_initialRepetitions_eq_card_not_dvd_eq_card_count_le (n k : ℕ)
-    (hk : 1 ≤ k) :
-    ((Finset.univ : Finset (Nat.Partition n)).filter fun p =>
-        ∀ j ∈ p.parts, k ≤ p.parts.count j → ∀ i ∈ Finset.Ico 1 j, k ≤ p.parts.count i).card =
-      ((Finset.univ : Finset (Nat.Partition n)).filter fun p =>
-        ∀ a ∈ p.parts, ¬ 2 * k ∣ a).card ∧
-    ((Finset.univ : Finset (Nat.Partition n)).filter fun p =>
-        ∀ a ∈ p.parts, ¬ 2 * k ∣ a).card =
-      ((Finset.univ : Finset (Nat.Partition n)).filter fun p =>
-        ∀ a ∈ p.parts, p.parts.count a ≤ 2 * k - 1).card
 
 /-- **The partition function $c_2$ of Nyirenda and Mugwangwavari.** For an integer $n \ge 0$,
 $c_2(n)$ is the number of partitions of $n$ for which there is an integer $j$ with
@@ -106,20 +89,6 @@ public theorem_wanted initialRepetitionsC2_prime_mul_add_even (p r n : ℕ) (hp 
     (h16 : ¬ IsSquare ((16 * r + 1 : ℕ) : ZMod p)) (h8 : ¬ IsSquare ((8 * r + 1 : ℕ) : ZMod p)) :
     Even (initialRepetitionsC2 (p * n + r))
 
-/-- **Parity of $c_3(11n + 5)$, $c_3(11n + 7)$ and $c_3(11n + 9)$.** Let $c_3(m)$ be the number
-of partitions of $m$ for which there is an integer $j$ with $1 \le j \le m$ such that the part $1$
-appears exactly $j^2$ or $j^2 + 1$ times, the odd parts greater than $1$ are distinct, the even
-parts are distinct, and every even part greater than $2j$ is divisible by $4$ and at least
-$4j + 4$. Nyirenda and Mugwangwavari: for every integer $n \ge 0$, the numbers $c_3(11n + 5)$,
-$c_3(11n + 7)$ and $c_3(11n + 9)$ are all even.
-
-Source: John Greene and James A. Sellers, *Extending Recent Parity Results of Nyirenda and
-Mugwangwavari for Partitions with Initial Repetitions*, INTEGERS 25 (2025), Article A32,
-Theorem 6 (`integers-2025-A32-thm-6`). -/
-public theorem_wanted initialRepetitionsC3_eleven_mul_add_even (n : ℕ) :
-    Even (initialRepetitionsC3 (11 * n + 5)) ∧ Even (initialRepetitionsC3 (11 * n + 7)) ∧
-      Even (initialRepetitionsC3 (11 * n + 9))
-
 /-- **Andrews' identity for the first Rogers–Ramanujan series.** Let $q$ be a complex number with
 $|q| < 1$, write $(q;q)_j = \prod_{i=1}^{j} (1 - q^i)$ for $j \ge 0$, and let
 $(q^2;q^2)_\infty = \prod_{n=0}^{\infty} (1 - q^{2n+2})$ be the infinite q-Pochhammer symbol. Then
@@ -159,61 +128,6 @@ public theorem_wanted andrews_rogersRamanujan_second_dissection (q : ℂ) (hq : 
       ∑' j : ℕ, q ^ (j ^ 2 + j) / ∏ i ∈ Finset.range j, (1 - q ^ (i + 1)) =
     ∑' l : ℤ, (q ^ (60 * l ^ 2 + 8 * l) - q ^ (60 * l ^ 2 + 32 * l + 4) +
       q ^ (60 * l ^ 2 + 28 * l + 3) - q ^ (60 * l ^ 2 + 52 * l + 11))
-
-/-- **$c_8'(N)$ is even when $15N + 4$ is not a square.** Let $c_8'$ be the partition function
-that counts partitions with a possibly distinguished part. For every integer $N \ge 0$ such that
-$15N + 4$ is not a perfect square, $c_8'(N)$ is even.
-
-Source: John Greene and James A. Sellers, *Extending Recent Parity Results of Nyirenda and
-Mugwangwavari for Partitions with Initial Repetitions*, INTEGERS 25 (2025), Article A32,
-Theorem 13 (`integers-2025-A32-thm-13`). -/
-public theorem_wanted initialRepetitionsC8Prime_even_of_not_isSquare (N : ℕ)
-    (hN : ¬ IsSquare (15 * N + 4)) :
-    Even (initialRepetitionsC8Prime N)
-
-/-- **Parity of $c_8$ on residue classes modulo powers of $2$.** Let $c_8$ be the
-initial-repetitions partition function of Nyirenda and Mugwangwavari, and let $k \ge 1$,
-$n \ge 0$ and $r \ge 0$ be integers. If $r < 2^{2k}$ and $15r \equiv 2^{2k-1} - 1 \pmod{2^{2k}}$,
-then $c_8(2^{2k} n + r)$ is even. If $r < 2^{2k}$ and
-$15r \equiv 2^{2k-1} + 2^{2k-2} - 1 \pmod{2^{2k}}$, then $c_8(2^{2k} n + r)$ is even. If
-$r < 2^{2k+1}$ and $15r \equiv 2^{2k} + 2^{2k-2} - 1 \pmod{2^{2k+1}}$, then
-$c_8(2^{2k+1} n + r)$ is even.
-
-These $r$ are the paper's least nonnegative residues $r_{k,1}$, $r_{k,2}$, $r_{k,3}$.
-
-Source: John Greene and James A. Sellers, *Extending Recent Parity Results of Nyirenda and
-Mugwangwavari for Partitions with Initial Repetitions*, INTEGERS 25 (2025), Article A32,
-Corollary 1 (`integers-2025-A32-cor-1`). -/
-public theorem_wanted initialRepetitionsC8_two_pow_mul_add_even (k n r : ℕ) (hk : 1 ≤ k) :
-    (r < 2 ^ (2 * k) → (15 * r : ℤ) ≡ 2 ^ (2 * k - 1) - 1 [ZMOD 2 ^ (2 * k)] →
-        Even (initialRepetitionsC8 (2 ^ (2 * k) * n + r))) ∧
-      (r < 2 ^ (2 * k) → (15 * r : ℤ) ≡ 2 ^ (2 * k - 1) + 2 ^ (2 * k - 2) - 1 [ZMOD 2 ^ (2 * k)] →
-        Even (initialRepetitionsC8 (2 ^ (2 * k) * n + r))) ∧
-      (r < 2 ^ (2 * k + 1) →
-        (15 * r : ℤ) ≡ 2 ^ (2 * k) + 2 ^ (2 * k - 2) - 1 [ZMOD 2 ^ (2 * k + 1)] →
-        Even (initialRepetitionsC8 (2 ^ (2 * k + 1) * n + r)))
-
-/-- **Parity of $c_8'$ on residue classes modulo powers of $2$.** Let $c_8'$ be the partition
-function that counts partitions with a possibly distinguished part, and let $k \ge 1$, $n \ge 0$
-and $r \ge 0$ be integers. If $r < 2^{2k}$ and $15r \equiv 2^{2k-1} - 4 \pmod{2^{2k}}$, then
-$c_8'(2^{2k} n + r)$ is even. If $r < 2^{2k}$ and
-$15r \equiv 2^{2k-1} + 2^{2k-2} - 4 \pmod{2^{2k}}$, then $c_8'(2^{2k} n + r)$ is even. If
-$r < 2^{2k+1}$ and $15r \equiv 2^{2k} + 2^{2k-2} - 4 \pmod{2^{2k+1}}$, then
-$c_8'(2^{2k+1} n + r)$ is even.
-
-These $r$ are the paper's least nonnegative residues $r'_{k,1}$, $r'_{k,2}$, $r'_{k,3}$.
-
-Source: John Greene and James A. Sellers, *Extending Recent Parity Results of Nyirenda and
-Mugwangwavari for Partitions with Initial Repetitions*, INTEGERS 25 (2025), Article A32,
-Corollary 3 (`integers-2025-A32-cor-3`). -/
-public theorem_wanted initialRepetitionsC8Prime_two_pow_mul_add_even (k n r : ℕ) (hk : 1 ≤ k) :
-    (r < 2 ^ (2 * k) → (15 * r : ℤ) ≡ 2 ^ (2 * k - 1) - 4 [ZMOD 2 ^ (2 * k)] →
-        Even (initialRepetitionsC8Prime (2 ^ (2 * k) * n + r))) ∧
-      (r < 2 ^ (2 * k) → (15 * r : ℤ) ≡ 2 ^ (2 * k - 1) + 2 ^ (2 * k - 2) - 4 [ZMOD 2 ^ (2 * k)] →
-        Even (initialRepetitionsC8Prime (2 ^ (2 * k) * n + r))) ∧
-      (r < 2 ^ (2 * k + 1) →
-        (15 * r : ℤ) ≡ 2 ^ (2 * k) + 2 ^ (2 * k - 2) - 4 [ZMOD 2 ^ (2 * k + 1)] →
-        Even (initialRepetitionsC8Prime (2 ^ (2 * k + 1) * n + r)))
 
 end
 

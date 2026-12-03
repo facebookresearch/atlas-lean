@@ -12,7 +12,7 @@ A good expansion first fixes, from Wiuf and Hein (1999), the full carried state 
 Prerequisites:
 
 - [Continuum ARG (homogeneous rho dx): finite-locus marginals and two-point law](continuum-arg-homogeneous-rho-dx-finite-locus-ma.md)
-- [Candidate vs visible local-tree changes: expected counts (homogeneous rho dx)](../pairwise-differences-under-poisson-mutation/candidate-vs-visible-local-tree-changes-expected.md)
+- [Candidate vs visible local-tree changes: expected counts (homogeneous rho dx)](../site-frequency-spectrum/pairwise-differences-under-poisson-mutation/candidate-vs-visible-local-tree-changes-expected.md)
 
 ## Sources
 
