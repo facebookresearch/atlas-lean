@@ -24,7 +24,8 @@ private def falling : Seg := ((1 / 4, 3 / 4), (3 / 4, 1 / 4))
 private noncomputable def pair : Finset Seg := {rising, falling}
 
 -- The midpoint is strictly inside both segments, not an endpoint of either.
-example : ((1 / 2, 1 / 2) : Pt) ∈ events pair := by
+private theorem midpoint_event : ((1 / 2, 1 / 2) : Pt) ∈ events pair := by
+  apply mem_events_iff.mpr
   right
   refine ⟨rising, by simp [pair], falling, by simp [pair], by norm_num [rising, falling], ?_, ?_⟩
   · refine ⟨1 / 2, 1 / 2, by norm_num, by norm_num, by norm_num, ?_⟩
@@ -60,3 +61,30 @@ example : ((1 / 2, 1) : Pt) ∉ verticalExtension {shelf} (1 / 2, 1 / 2) := by
 example : ((0, 1 / 4) : Pt) ∉ verticalExtension ∅ (0, 3 / 4) := by
   intro h
   exact h.2.2 ⟨1 / 2, by norm_num, Or.inl rfl⟩
+
+-- A crossing in the interior is a launch point of the union of walls, not just an event.
+example : ((1 / 2, 1 / 2) : Pt) ∈ walls pair :=
+  mem_walls_of_event midpoint_event (by norm_num)
+
+-- With no input there are no walls, and the map has exactly the four corners as vertices.
+example : walls (∅ : Finset Seg) = ∅ := by simp [walls]
+
+example : (trapezoidalMap (∅ : Finset Seg)).vertices =
+    ({0, 1} : Set ℝ) ×ˢ ({0, 1} : Set ℝ) := by
+  simp [trapezoidalMap, walls, strokes]
+
+-- Its only face is the whole open square, not its closure or the empty set.
+example : (trapezoidalMap (∅ : Finset Seg)).faces =
+    {(Ioo (0 : ℝ) 1 ×ˢ Ioo (0 : ℝ) 1 : Set Pt)} := by
+  let U : Set Pt := Ioo (0 : ℝ) 1 ×ˢ Ioo (0 : ℝ) 1
+  have hU : freeRegion (∅ : Finset Seg) = U := by simp [U, freeRegion, strokes, walls]
+  have hconn : IsPreconnected U := isPreconnected_Ioo.prod isPreconnected_Ioo
+  ext F
+  change (∃ p ∈ freeRegion (∅ : Finset Seg), connectedComponentIn (freeRegion ∅) p = F) ↔ F = U
+  rw [hU]
+  constructor
+  · rintro ⟨p, hp, rfl⟩
+    exact hconn.connectedComponentIn hp
+  · rintro rfl
+    have hp : ((1 / 2, 1 / 2) : Pt) ∈ U := by norm_num [U]
+    exact ⟨_, hp, hconn.connectedComponentIn hp⟩

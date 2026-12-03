@@ -8,6 +8,7 @@ LICENSE file in the root directory of this source tree.
 
 module
 
+public import CSLibExt.Algorithms.Lean.Geometry.SegmentSweepAdjacency
 public import Mathlib.Analysis.Convex.Segment
 public import Mathlib.Topology.Connected.Basic
 public import Mathlib.Topology.Instances.Real.Lemmas
@@ -40,8 +41,32 @@ local notation "seg[" s "]" => segment ℝ (s : Seg).1 s.2
 /-- **Events of a segment arrangement.** These are the endpoints of input segments and all
 points at which two distinct input segments meet. A shared endpoint is just one event. -/
 def events (S : Finset Seg) : Set Pt :=
-  {p | (∃ s ∈ S, p = s.1 ∨ p = s.2) ∨
-    ∃ s ∈ S, ∃ t ∈ S, s ≠ t ∧ p ∈ seg[s] ∧ p ∈ seg[t]}
+  {p | ∃ e : Fin (Fintype.card (↥S)) ≃ ↥S, p ∈ segmentSweepEvents (fun i => (e i).val)}
+
+-- Membership is independent of the enumeration used for the indexed sweep.
+theorem mem_events_iff {S : Finset Seg} {p : Pt} :
+    p ∈ events S ↔ (∃ s ∈ S, p = s.1 ∨ p = s.2) ∨
+      ∃ s ∈ S, ∃ t ∈ S, s ≠ t ∧ p ∈ seg[s] ∧ p ∈ seg[t] := by
+  classical
+  constructor
+  · rintro ⟨e, h⟩
+    rcases mem_segmentSweepEvents_iff.mp h with ⟨i, he⟩ | ⟨i, j, hij, hp, hq⟩
+    · exact Or.inl ⟨(e i).val, (e i).property, he⟩
+    · exact Or.inr ⟨(e i).val, (e i).property, (e j).val, (e j).property,
+        fun h => hij (e.injective (Subtype.ext h)), hp, hq⟩
+  · intro h
+    let e := Fintype.equivFin (↥S)
+    refine ⟨e.symm, mem_segmentSweepEvents_iff.mpr ?_⟩
+    rcases h with ⟨s, hs, he⟩ | ⟨s, hs, t, ht, hst, hp, hq⟩
+    · exact Or.inl ⟨e ⟨s, hs⟩, by simpa using he⟩
+    · right
+      refine ⟨e ⟨s, hs⟩, e ⟨t, ht⟩, fun h => hst (congrArg Subtype.val (e.injective h)), ?_, ?_⟩
+      · simpa using hp
+      · simpa using hq
+
+@[simp] theorem events_empty : events (∅ : Finset Seg) = ∅ := by
+  ext p
+  simp [mem_events_iff]
 
 /-- **General position in the closed unit square.** Segments are oriented left to right.
 Distinct segments meet in at most one point, either a common endpoint or a point interior to
@@ -57,19 +82,20 @@ structure InGeneralPosition (S : Finset Seg) : Prop where
     seg[s] ∩ seg[t] ∩ seg[u] = ∅
   distinctX : (events S).InjOn Prod.fst
 
-/-- **Vertical extensions of one event.** A point is visible straight up or down from the
-launch point until the first hit. The hit itself is included. The sides of the box are
-features too: an extension along a vertical box side has length zero. -/
+/-- **Vertical extension from a point.** A point $p$ in the closed unit square belongs to the
+extension from $e$ if $p_x=e_x$ and no point $(p_x,y)$ with $y$ strictly between $e_y$ and
+$p_y$ lies on a box edge or an input segment. The strict inequality allows the first hit. -/
 def verticalExtension (S : Finset Seg) (e : Pt) : Set Pt :=
   {p ∈ Icc (0 : ℝ) 1 ×ˢ Icc (0 : ℝ) 1 | e.1 = p.1 ∧
     ¬ ∃ y ∈ Ioo (min e.2 p.2) (max e.2 p.2),
       p.1 = 0 ∨ p.1 = 1 ∨ y = 0 ∨ y = 1 ∨ ∃ s ∈ S, (p.1, y) ∈ seg[s]}
 
-/-- **Vertical walls of an arrangement.** The union of the two closed extensions from each
-event, including proper crossings and shared endpoints. -/
+/-- **Vertical walls of an arrangement.** The union of `verticalExtension S e` over all
+$e$ in `events S`, including proper crossings and shared endpoints. -/
 def walls (S : Finset Seg) : Set Pt := ⋃ e ∈ events S, verticalExtension S e
 
-/-- Every event launches a wall, even when it is already on the boundary. -/
+/-- If $e$ is an event of $S$ in the closed unit square, then $e$ belongs to `walls S`.
+This includes events on the boundary of the square. -/
 theorem mem_walls_of_event {S : Finset Seg} {e : Pt} (he : e ∈ events S)
     (hbox : e ∈ Icc (0 : ℝ) 1 ×ˢ Icc (0 : ℝ) 1) : e ∈ walls S := by
   unfold walls
@@ -80,23 +106,23 @@ theorem mem_walls_of_event {S : Finset Seg} {e : Pt} (he : e ∈ events S)
 /-- **Input strokes.** The union of the given closed line segments. -/
 def strokes (S : Finset Seg) : Set Pt := ⋃ s ∈ S, seg[s]
 
-/-- **Open region cut by the construction.** Removing the closed walls and the input strokes
-from the interior of the square leaves exactly the union of the open faces. -/
+/-- **Free region.** The interior $(0,1)^2$ of the unit square, minus the union of the
+input strokes and the vertical walls. -/
 def freeRegion (S : Finset Seg) : Set Pt :=
   (Ioo (0 : ℝ) 1 ×ˢ Ioo (0 : ℝ) 1) \ (strokes S ∪ walls S)
 
-/-- **Cells of a planar subdivision.** Vertices are points; edges and faces are their
-relatively open point sets, without their bounding vertices or edges. -/
+/-- **Cell data.** A set of points called vertices and two families of point sets called edges
+and faces. The record imposes no incidence, openness or shape conditions on these sets. -/
 structure Cells where
   vertices : Set Pt
   edges : Set (Set Pt)
   faces : Set (Set Pt)
 
-/-- **Trapezoidal map of possibly crossing segments.** Draw the input segments, the boundary
-of the unit square, and the vertical extensions of all events. The vertices are the corners,
-events and wall hits. The open edges are the components of the drawn lines minus the vertices;
-the open faces are the components of the free region. For inputs in general position the
-faces are trapezoids, with triangular faces allowed (ETH Zürich, Definition 10.1). -/
+/-- **Trapezoidal map of possibly crossing segments.** Its vertex set $V$ is the union of
+the four corners, the events, and the wall points that meet a stroke or a horizontal box edge.
+The edges are the connected components of the union of the box boundary, strokes, and walls
+after removing $V$. The faces are the connected components of `freeRegion S`. These sets are
+defined without assuming general position or a particular face shape. -/
 def trapezoidalMap (S : Finset Seg) : Cells :=
   let box : Set Pt := Icc (0 : ℝ) 1 ×ˢ Icc (0 : ℝ) 1
   let boundary := box \ (Ioo (0 : ℝ) 1 ×ˢ Ioo (0 : ℝ) 1)
@@ -107,10 +133,10 @@ def trapezoidalMap (S : Finset Seg) : Cells :=
   ⟨vertices, {E | ∃ p ∈ openEdges, connectedComponentIn openEdges p = E},
     {F | ∃ p ∈ freeRegion S, connectedComponentIn (freeRegion S) p = F}⟩
 
-/-- **Four supporting sides of a face.** Over an open horizontal interval the face lies
-between two input segments or horizontal sides of the square. Both supports span the closed
-interval. Their vertical gaps there are nonnegative and at least one endpoint gap is positive,
-so at most one of the two vertical sides can collapse. -/
+/-- **Trapezoidal bounds.** There are $l<r$ and functions $a,b$ such that $F$ consists exactly
+of the points $(x,y)$ with $l<x<r$ and $a(x)<y<b(x)$. On $[l,r]$ the graphs of $a$ and $b$
+lie on their respective supports, each an input segment or a horizontal box edge, and
+$a(x)≤b(x)$. At least one of the endpoint gaps is positive: $a(l)<b(l)$ or $a(r)<b(r)$. -/
 def HasTrapezoidalBounds (S : Finset Seg) (F : Set Pt) : Prop :=
   let supports : Set Seg := (S : Set Seg) ∪ {((0, 0), (1, 0)), ((0, 1), (1, 1))}
   ∃ b ∈ supports, ∃ t ∈ supports, ∃ l r : ℝ, ∃ low high : ℝ → ℝ, l < r ∧
