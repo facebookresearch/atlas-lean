@@ -276,27 +276,4 @@ theorem_wanted compProdSum_odd (l m n : ℕ) (hl : 1 ≤ l)
         else fibStep (m + 2 * j.val + 1) k -
           fibStep (m + 2 * j.val) k) n
 
-/-- **Two convolution forms of the Fibonacci–tribonacci–tetranacci triple sum.** Write $F_k$,
-$T_k$ and $Q_k$ for the Fibonacci $2$-, $3$- and $4$-step numbers, and write $\sum_{K(3,N)}$ for
-a sum over all $(k_1, k_2, k_3) \in \mathbb{N}^3$ with $k_1 + k_2 + k_3 = N$. For every natural
-number $n \ge 2$,
-$$
-\sum_{K(3, n - 2)} F_{k_1} T_{k_2} Q_{k_3} = \sum_{j=0}^{n} (T_j - F_j) Q_{n-j} =
-\sum_{j=0}^{n+1} F_{n+1-j} (Q_j - T_j).
-$$
-
-Source: Robert Frontczak and Karol Gryszka, "General
-Convolution Sums Involving Fibonacci `m`-Step Numbers",
-Corollary 36. -/
-theorem_wanted compProdSum_fib_trib_tetra_eq (n : ℕ)
-    (hn : 2 ≤ n) :
-    compProdSum (fun i k => ![fibStep 2, fibStep 3, fibStep 4] i k)
-          (n - 2) =
-        ∑ j ∈ Finset.range (n + 1),
-          (fibStep 3 j - fibStep 2 j) * fibStep 4 (n - j) ∧
-      compProdSum (fun i k => ![fibStep 2, fibStep 3, fibStep 4] i k)
-          (n - 2) =
-        ∑ j ∈ Finset.range (n + 2),
-          fibStep 2 (n + 1 - j) * (fibStep 4 j - fibStep 3 j)
-
 end MathlibExt.Combinatorics.Enumerative.FibStepConvolutionWanted
