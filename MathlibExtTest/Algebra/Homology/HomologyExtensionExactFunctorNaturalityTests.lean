@@ -547,7 +547,7 @@ private lemma lowerBoundary :
     change (ComplexShape.up ℤ).prev 0 = -1
     rw [CochainComplex.prev]
     rfl
-  simpa only [hp] using lowerIncoming
+  exact Eq.mpr (congrArg (fun i : ℤ => M.d i 0 ≫ lowerProjection = 0) hp) lowerIncoming
 
 private def lowerDecoder : M.homology 0 ⟶ N3 :=
   (M.sc 0).descHomology (M.iCycles 0 ≫ lowerProjection) lowerBoundary
@@ -628,15 +628,26 @@ private def targetCokernelReader : EG₀.X₁ ⟶ G.obj N3 :=
 
 private lemma cokernelReaderComparison :
     eC.hom ≫ targetCokernelReader = G.map sourceCokernelReader := by
-  have hs : eC.hom ≫ EG₀.f = G.map E₀.f ≫ eM₀.inv := by
-    have hh := eE₀.hom.comm₁
-    simpa only [homologyExtensionMapFunctorIso_hom_τ₁,
-      homologyExtensionMapFunctorIso_hom_τ₂, ShortComplex.map_f] using hh
+  have hs : eC.hom ≫ EG₀.f = G.map E₀.f ≫ eM₀.inv := eE₀.hom.comm₁₂
   change eC.hom ≫ (EG₀.f ≫ eM₀.hom ≫ G.map lowerDecoder) =
     G.map (E₀.f ≫ lowerDecoder)
-  rw [← Category.assoc, ← Category.assoc, hs]
-  simp only [Category.assoc, Iso.inv_hom_id_assoc]
-  exact (G.map_comp _ _).symm
+  calc
+    _ = (eC.hom ≫ EG₀.f) ≫ eM₀.hom ≫ G.map lowerDecoder :=
+      (Category.assoc eC.hom EG₀.f (eM₀.hom ≫ G.map lowerDecoder)).symm
+    _ = (G.map E₀.f ≫ eM₀.inv) ≫ eM₀.hom ≫ G.map lowerDecoder :=
+      congrArg (fun z : G.obj (cokernel δ₀) ⟶ EG₀.X₂ =>
+        z ≫ eM₀.hom ≫ G.map lowerDecoder) hs
+    _ = G.map E₀.f ≫ (eM₀.inv ≫ eM₀.hom) ≫ G.map lowerDecoder :=
+      (Category.assoc (G.map E₀.f) eM₀.inv (eM₀.hom ≫ G.map lowerDecoder)).trans
+        (congrArg (fun z : G.obj (M.homology 0) ⟶ G.obj N3 => G.map E₀.f ≫ z)
+          (Category.assoc eM₀.inv eM₀.hom (G.map lowerDecoder)).symm)
+    _ = G.map E₀.f ≫ 𝟙 (G.obj (M.homology 0)) ≫ G.map lowerDecoder :=
+      congrArg (fun z : G.obj (M.homology 0) ⟶ G.obj (M.homology 0) =>
+        G.map E₀.f ≫ z ≫ G.map lowerDecoder) eM₀.inv_hom_id
+    _ = G.map E₀.f ≫ G.map lowerDecoder :=
+      congrArg (fun z : G.obj (M.homology 0) ⟶ G.obj N3 => G.map E₀.f ≫ z)
+        (Category.id_comp (G.map lowerDecoder))
+    _ = _ := (G.map_comp E₀.f lowerDecoder).symm
 
 private lemma cokernelComparisonValue :
     targetCokernelReader.hom (eC.hom.hom liftedCokernelClass) = ULift.up (1 : ZMod 3) := by
@@ -705,9 +716,12 @@ example :
     rw [hz, map_zero] at h
     exact (by decide : (0 : ZMod 3) ≠ 1) h
   · intro hz
-    have h := cokernelComparisonValue
-    rw [hz, map_zero] at h
-    have hd := congrArg ULift.down h
+    let r : EG₀.X₁ →ₗ[ℤ] G.obj N3 := targetCokernelReader.hom
+    have hc : r (eC.hom.hom liftedCokernelClass) = ULift.up (1 : ZMod 3) :=
+      cokernelComparisonValue
+    have hzero : r (eC.hom.hom liftedCokernelClass) = 0 :=
+      (congrArg r hz).trans r.map_zero
+    have hd := congrArg (ULift.down : G.obj N3 → ZMod 3) (hzero.symm.trans hc)
     exact (by decide : (0 : ZMod 3) ≠ 1) hd
 
 example :
