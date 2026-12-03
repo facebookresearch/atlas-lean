@@ -61,8 +61,8 @@ theorem coefficientBarι_map (α : M ⟶ N) {n : ℕ}
 @[simp]
 theorem coefficientBarMap_id (n : ℕ) :
     coefficientBarMap (𝟙 M) n = 𝟙 _ := by
-  change Sigma.map (fun F : ComposableArrows C n ↦ 𝟙 (M.obj F.left)) = 𝟙 _
-  exact Sigma.map_id
+  change Limits.Sigma.map (fun F : ComposableArrows C n ↦ 𝟙 (M.obj F.left)) = 𝟙 _
+  exact Limits.Sigma.map_id
 
 /-- For `α : M ⟶ N` and `β : N ⟶ P`, the degree-`n` map of their composite is
 `coefficientBarMap (α ≫ β) n = coefficientBarMap α n ≫ coefficientBarMap β n`. -/
@@ -70,10 +70,10 @@ theorem coefficientBarMap_id (n : ℕ) :
 theorem coefficientBarMap_comp (α : M ⟶ N) (β : N ⟶ P) (n : ℕ) :
     coefficientBarMap (α ≫ β) n =
       coefficientBarMap α n ≫ coefficientBarMap β n := by
-  change Sigma.map (fun F : ComposableArrows C n ↦ α.app F.left ≫ β.app F.left) =
-    Sigma.map (fun F : ComposableArrows C n ↦ α.app F.left) ≫
-      Sigma.map (fun F : ComposableArrows C n ↦ β.app F.left)
-  exact (Sigma.map_comp_map
+  change Limits.Sigma.map (fun F : ComposableArrows C n ↦ α.app F.left ≫ β.app F.left) =
+    Limits.Sigma.map (fun F : ComposableArrows C n ↦ α.app F.left) ≫
+      Limits.Sigma.map (fun F : ComposableArrows C n ↦ β.app F.left)
+  exact (Limits.Sigma.map_comp_map
     (fun F : ComposableArrows C n ↦ β.app F.left)
     (fun F : ComposableArrows C n ↦ α.app F.left)).symm
 
@@ -226,7 +226,8 @@ variable [Abelian A]
 
 /-- The functor sending `M` to the normalized Moore complex of
 `coefficientBarSimplicial M`, and `α` to the normalized Moore complex map induced by
-`coefficientBarSimplicialMap α`. It is the composite with `AlgebraicTopology.normalizedMooreComplex A`. -/
+`coefficientBarSimplicialMap α`. It is the composite with
+`AlgebraicTopology.normalizedMooreComplex A`. -/
 noncomputable def normalizedCoefficientBarComplexFunctor :
     (C ⥤ A) ⥤ ChainComplex A ℕ :=
   coefficientBarSimplicialFunctor ⋙ AlgebraicTopology.normalizedMooreComplex A
