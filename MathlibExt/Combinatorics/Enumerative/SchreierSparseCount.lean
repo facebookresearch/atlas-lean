@@ -35,11 +35,15 @@ partitions of the integers `0` through `n - 1` into distinct parts at least `ℓ
 Adding `ℓ` to each positive, strictly increasing gap gives the parts; the maximum
 determines the starting point for reconstructing the set.
 
+For `n ≥ 1` and `ℓ ≥ 1`, the sparse `ℓ`-strong Schreier sets with maximum `n` match the partitions
+of `n - 1` with no part from `2` through `ℓ`. Transferring `ℓ - 1` units from the padding into
+each gap makes every non-one part exceed `ℓ`.
+
 ## References
 
 * Kevin Beanland and Hùng Việt Chu, *On Schreier-Type Sets, Partitions, and Compositions*,
   Journal of Integer Sequences 27 (2024), Article 24.4.4, pp. 1–13, Proposition 2, p. 2,
-  Corollaries 3, 12 and 13, and Theorem 6, identity (4), p. 4.
+  Corollaries 3, 12 and 13, and Theorems 6 and 7, identities (4) and (5), p. 4.
   <https://cs.uwaterloo.ca/journals/JIS/VOL27/Beanland/bean4.pdf>
 
 The proof with prescribed minimum restricts this module's bijections
@@ -1203,6 +1207,7 @@ theorem stronglySparseStrongCount_eq_sum (n l : ℕ)
       · change (points (n - (S.sort.map (· - l)).sum) (S.sort.map (· - l))).toFinset = A
         rw [hback, hstart, hset]
 
+/-! ### Sparse strong Schreier sets and partitions avoiding small parts -/
 
 /-- **Number of sparse strong Schreier sets with maximum $n$.** For natural numbers $n$ and
 $\ell$, $|A_{n,\ell}|$ is the number of sets $A \subseteq \{1, \dots, n\}$ with $n \in A$ that
@@ -1217,28 +1222,11 @@ $\{2, \dots, \ell\}$. -/
 def partitionNoSmallPartCount (n l : ℕ) : ℕ :=
   (Nat.Partition.restricted n (fun x => ¬ (2 ≤ x ∧ x ≤ l))).card
 
-private theorem shiftGap_sum (t : ℕ) (xs : List ℕ) :
-    (xs.map (· + t)).sum = xs.sum + t * xs.length := by
-  induction xs with
-  | nil => simp
-  | cons x xs ih =>
-    simp only [List.map_cons, List.sum_cons, List.length_cons, Nat.mul_succ, ih]
-    omega
-
 private theorem shiftGap_up_down (t : ℕ) (xs : List ℕ) :
     ((xs.map (· + t)).map (· - t)) = xs := by
   induction xs with
   | nil => rfl
   | cons x xs ih => simp only [List.map_cons, Nat.add_sub_cancel, ih]
-
-private theorem shiftGap_down_up (t : ℕ) (xs : List ℕ) (h : ∀ x ∈ xs, t < x) :
-    ((xs.map (· - t)).map (· + t)) = xs := by
-  induction xs with
-  | nil => rfl
-  | cons x xs ih =>
-    have hx := h x (.head _)
-    have hxs := ih (fun y hy => h y (.tail _ hy))
-    simp only [List.map_cons, hxs, Nat.sub_add_cancel hx.le]
 
 private theorem GapData.eq_of_ones_gaps {u : ℕ} {c d : GapData u}
     (hk : c.ones = d.ones) (hg : c.gaps = d.gaps) : c = d := by
@@ -1257,7 +1245,7 @@ private def GapData.shiftOut {u : ℕ} (t : ℕ)
     have := c.val.positive d hd
     omega
   · exact c.val.ordered.map (· + t) (fun _ _ h => Nat.add_le_add_right h t)
-  · simp only [List.length_map, shiftGap_sum]
+  · simp only [List.length_map, sum_map_add]
     have := c.property
     have := c.val.total
     omega
@@ -1269,8 +1257,8 @@ private def GapData.shiftOut {u : ℕ} (t : ℕ)
 private def GapData.shiftIn {u : ℕ} (t : ℕ)
     (c : {v : GapData u // ∀ d ∈ v.gaps, t < d}) :
     {v : GapData u // t * v.gaps.length ≤ v.ones} := by
-  have hsum := shiftGap_sum t (c.val.gaps.map (· - t))
-  rw [shiftGap_down_up t c.val.gaps c.property, List.length_map] at hsum
+  have hsum := sum_map_add t (c.val.gaps.map (· - t))
+  rw [unshift_parts (fun x hx => Nat.add_one_le_of_lt (c.property x hx)), List.length_map] at hsum
   refine ⟨⟨c.val.ones + t * c.val.gaps.length, c.val.gaps.map (· - t), ?_, ?_, ?_⟩, ?_⟩
   · intro x hx
     obtain ⟨d, hd, rfl⟩ := List.mem_map.mp hx
@@ -1300,7 +1288,7 @@ private def GapData.shiftEquiv (u t : ℕ) :
     · change (c.val.ones + t * c.val.gaps.length) -
           t * (c.val.gaps.map (· - t)).length = c.val.ones
       simp
-    · exact shiftGap_down_up t c.val.gaps c.property
+    · exact unshift_parts (fun x hx => Nat.add_one_le_of_lt (c.property x hx))
 
 private theorem GapData.noSmall_iff {u t : ℕ} (c : GapData u) :
     c.toPartition ∈ Nat.Partition.restricted u (fun x => ¬ (2 ≤ x ∧ x ≤ t + 1)) ↔
@@ -1359,31 +1347,17 @@ private theorem GapData.strong_iff {u t : ℕ} (c : GapData u) :
       fun x hx => (harith.mpr h).trans (Nat.add_le_add_right (hlow x hx) _)⟩
 
 private noncomputable def GapData.strongSetEquiv (u t : ℕ) :
-    {v : GapData u // t * v.gaps.length ≤ v.ones} ≃ strongFamily (u + 1) (t + 1) := by
-  let e := Equiv.ofBijective _ (GapData.toSet_bijective u)
-  let lift (F : strongFamily (u + 1) (t + 1)) : family (u + 1) :=
-    ⟨F.val, strongFamily_sub F.property⟩
-  exact {
-    toFun := fun c => ⟨(e c.val).val, (GapData.strong_iff c.val).2 c.property⟩
-    invFun := fun F => ⟨e.symm (lift F), (GapData.strong_iff _).1 (by
-      change (e (e.symm (lift F))).val ∈ strongFamily (u + 1) (t + 1)
-      simpa only [e.apply_symm_apply] using F.property)⟩
-    left_inv := fun c => Subtype.ext (e.symm_apply_apply c.val)
-    right_inv := fun F => Subtype.ext (by
-      change (e (e.symm (lift F))).val = F.val
-      rw [e.apply_symm_apply]) }
+    {v : GapData u // t * v.gaps.length ≤ v.ones} ≃ strongFamily (u + 1) (t + 1) :=
+  ((Equiv.ofBijective _ (GapData.toSet_bijective u)).subtypeEquiv
+    (q := fun F => F.val ∈ strongFamily (u + 1) (t + 1))
+    (fun c => (GapData.strong_iff (t := t) c).symm)).trans
+    (Equiv.subtypeSubtypeEquivSubtype strongFamily_sub)
 
 private noncomputable def GapData.noSmallEquiv (u t : ℕ) :
     {v : GapData u // ∀ d ∈ v.gaps, t < d} ≃
-      (Nat.Partition.restricted u (fun x => ¬ (2 ≤ x ∧ x ≤ t + 1))) := by
-  let e := Equiv.ofBijective _ (GapData.toPartition_bijective u)
-  exact {
-    toFun := fun c => ⟨e c.val, (GapData.noSmall_iff c.val).2 c.property⟩
-    invFun := fun P => ⟨e.symm P.val, (GapData.noSmall_iff _).1 (by
-      change e (e.symm P.val) ∈ Nat.Partition.restricted u (fun x => ¬ (2 ≤ x ∧ x ≤ t + 1))
-      simpa only [e.apply_symm_apply] using P.property)⟩
-    left_inv := fun c => Subtype.ext (e.symm_apply_apply c.val)
-    right_inv := fun P => Subtype.ext (e.apply_symm_apply P.val) }
+      (Nat.Partition.restricted u (fun x => ¬ (2 ≤ x ∧ x ≤ t + 1))) :=
+  (Equiv.ofBijective _ (GapData.toPartition_bijective u)).subtypeEquiv
+    fun c => (GapData.noSmall_iff (t := t) c).symm
 
 /-- **Sparse strong Schreier sets and partitions avoiding small parts.** For all integers
 $n \ge 1$ and $\ell \ge 1$, the number of sparse $\ell$-strong Schreier sets
@@ -1407,7 +1381,5 @@ theorem sparseStrongCount_eq_noSmall (n l : ℕ) (hn : 1 ≤ n)
   rw [← Fintype.card_coe A, ← Fintype.card_coe B]
   exact Fintype.card_congr (((GapData.strongSetEquiv u t).symm.trans
     (GapData.shiftEquiv u t)).trans (GapData.noSmallEquiv u t))
-
-
 
 end MathlibExt.Combinatorics.Enumerative.SchreierTypeSetsWanted
