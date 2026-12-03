@@ -99,6 +99,30 @@ private theorem target_survives : (stair 1).classOf 0 0 (oneAt 1 0 0 (by decide)
   rw [hzero, sub_zero] at hm
   exact one_ne_zero hm
 
+-- Both ends enter level zero, so the bundled differential sends the unit to the nonzero unit.
+example : let F := stair 0
+    let u := (F.previous 0 1).mkQ (oneAt 0 0 1 (by decide))
+    let v := (F.previous 0 0).mkQ (oneAt 0 0 0 (by decide))
+    ((F.associatedGraded 0).d 1 0).hom u = v ∧ v ≠ 0 := by
+  dsimp only
+  constructor
+  · rw [Filtration.associatedGraded_d]
+    apply ((stair 0).gradedD_mk_eq_iff 0 1 0 _ _).2
+    change (1 : ℤ) - 1 ∈ _
+    rw [sub_self]
+    exact Submodule.zero_mem _
+  · intro h
+    have hm := (Submodule.Quotient.mk_eq_zero ((stair 0).previous 0 0)).1 h
+    exact one_ne_zero (show (1 : ℤ) ∈ (⊥ : Submodule ℤ ℤ) from hm)
+
+-- Mathlib homology of the actual bundle, at an arbitrary bidegree, not a model complex.
+noncomputable example {R : Type*} [Ring R] {C : ChainComplex (ModuleCat R) ℤ} (F : Filtration C) (p q : ℤ) :
+    (F.associatedGraded p).homology (p + q) ≅ ModuleCat.of R (F.E₁ p q) :=
+  F.associatedGradedHomologyIso p (p + q)
+
+example {R : Type*} [Ring R] {C : ChainComplex (ModuleCat R) ℤ} (F : Filtration C) (p q : ℤ)
+    (a : F.E₁ p q) : F.d₁ (p - 1) q (F.d₁ p q a) = 0 := F.d₁_comp_apply p q a
+
 -- Here the source has filtration one and its differential is the surviving target unit.
 example : ∃ a : (stair 1).E₁ 1 0, (stair 1).d₁ 1 0 a ≠ 0 := by
   have hx : (singleArrow.d 1 (1 - 1)).hom (oneAt 1 1 1 (by decide)).val ∈
@@ -106,8 +130,7 @@ example : ∃ a : (stair 1).E₁ 1 0, (stair 1).d₁ 1 0 a ≠ 0 := by
     change (1 : ℤ) ∈ (⊤ : Submodule ℤ ℤ)
     simp
   refine ⟨(stair 1).classOf 1 1 (oneAt 1 1 1 (by decide)) hx, ?_⟩
-  change (stair 1).firstD 1 1 ((stair 1).classOf 1 1 _ hx) ≠ 0
-  rw [Filtration.firstD_classOf]
-  exact target_survives
+  intro h
+  exact target_survives (((stair 1).d₁_classOf 1 0 (oneAt 1 1 1 (by decide)) hx).symm.trans h)
 
 end FilteredChainComplexTest
