@@ -9,7 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import Mathlib.Probability.Distributions.Exponential
-public import MathlibExt.Probability.BranchingProcess.GaltonWatson
+public import MathlibExt.Probability.BranchingProcess.Binary
 import Mathlib.Analysis.SpecialFunctions.Gamma.Basic
 import Mathlib.MeasureTheory.Integral.DominatedConvergence
 import Mathlib.Topology.Order.IntermediateValue
@@ -45,7 +45,8 @@ exactly when `m ≥ m_*`.
 * `cycleLaplace μ m`: the Laplace transform `ℒμ(m) = ∫ e^{-m τ} dμ(τ)`.
 * `meanOffspring μ m`: the mean offspring number `2 ℒμ(m)` of a lineage.
 * `extinctionThreshold μ`: the threshold `m_*`.
-* `lineageOffspring μ m`: the offspring law `(1 - ℒμ(m)) δ₀ + ℒμ(m) δ₂` of a lineage.
+* `lineageOffspring μ m`: the offspring law `(1 - ℒμ(m)) δ₀ + ℒμ(m) δ₂` of a lineage, the
+  binary law `binaryOffspring (ℒμ(m))` of `MathlibExt.Probability.BranchingProcess.Binary`.
 
 ## Main results
 
@@ -60,7 +61,8 @@ exactly when `m ≥ m_*`.
   `extinctionThreshold_expMeasure`, `extinctionThreshold_dirac`: closed forms for Gamma,
   exponential and deterministic cycle lengths.
 * `mean_lineageOffspring`, `extinctionProb_lineageOffspring_eq_one_iff`: the lineage process has
-  mean `2 ℒμ(m)`, and it dies out almost surely iff `m ≥ m_*`.
+  mean `2 ℒμ(m)`, and it dies out almost surely iff `m ≥ m_*`, from the binary-law results
+  `mean_binaryOffspring` and `extinctionProb_binaryOffspring_eq_one_iff`.
 
 ## References
 
@@ -71,7 +73,7 @@ exactly when `m ≥ m_*`.
 
 @[expose] public section
 
-open MeasureTheory Set Filter Topology ProbabilityTheory
+open MeasureTheory Set Filter Topology ProbabilityTheory MathlibExt.Probability.GaltonWatson
 open scoped ENNReal
 
 namespace Domains.Biology.CancerGenomics.DriftDivisionThreshold
@@ -81,8 +83,7 @@ of a tumour cell and a death rate $m$, the real number
 $\mathcal L\mu(m) = \int e^{-m\tau}\,d\mu(\tau)$, the probability that a cell survives its whole
 cycle when therapy kills it at constant rate $m$. For $\mu = g(\tau)\,d\tau$ it is the Laplace
 transform $\widehat g(m) = \int_0^\infty e^{-m\tau} g(\tau)\,d\tau$ of the cycle-length density.
-As a Bochner integral it is $0$ when $\tau \mapsto e^{-m\tau}$ is not $\mu$-integrable, which does
-not happen for $m \ge 0$ and $\mu$ concentrated on $[0, \infty)$.
+As a Bochner integral it is $0$ when $\tau \mapsto e^{-m\tau}$ is not $\mu$-integrable.
 
 Source: Y. Kozitsky and K. Pilorz, arXiv:2003.09342 (2020), Section 3.1, Eq. (3.2),
 <https://arxiv.org/abs/2003.09342>. -/
@@ -112,16 +113,16 @@ noncomputable def extinctionThreshold (μ : Measure ℝ) : ℝ :=
   sInf {m : ℝ | 0 ≤ m ∧ meanOffspring μ m ≤ 1}
 
 /-- **Offspring law of a tumour cell lineage.** For a cycle-length law $\mu$ and a death rate
-$m$, the measure $(1 - \mathcal L\mu(m))\,\delta_0 + \mathcal L\mu(m)\,\delta_2$ on $\mathbb N$
-(coefficients through `ENNReal.ofReal`): a cell dies before dividing, leaving $0$ offspring, or
-survives its cycle and leaves $2$. For $m \ge 0$ and a probability law $\mu$ with
+$m$, the binary offspring law `binaryOffspring` with survival probability
+$p = \mathcal L\mu(m)$: the measure $(1 - \mathcal L\mu(m))\,\delta_0 + \mathcal L\mu(m)\,\delta_2$
+on $\mathbb N$ (coefficients through `ENNReal.ofReal`). A cell dies before dividing, leaving $0$
+offspring, or survives its cycle and leaves $2$. For $m \ge 0$ and a probability law $\mu$ with
 $\mu((-\infty, 0]) = 0$ it is a probability law (`isProbabilityMeasure_lineageOffspring`).
 
 Source: Y. Kozitsky and K. Pilorz, arXiv:2003.09342 (2020), Section 3.1 ($p_0 = 1 - e^{-m\tau}$,
 $p_2 = e^{-m\tau}$, averaged over $\tau$ as in Eq. (3.2)), <https://arxiv.org/abs/2003.09342>. -/
 noncomputable def lineageOffspring (μ : Measure ℝ) (m : ℝ) : Measure ℕ :=
-  ENNReal.ofReal (1 - cycleLaplace μ m) • Measure.dirac 0 +
-    ENNReal.ofReal (cycleLaplace μ m) • Measure.dirac 2
+  binaryOffspring (cycleLaplace μ m)
 
 section Shape
 
@@ -464,28 +465,21 @@ $(1 - \mathcal L\mu(m))\,\delta_0 + \mathcal L\mu(m)\,\delta_2$ has total mass $
 Source: Y. Kozitsky and K. Pilorz, arXiv:2003.09342 (2020), Section 3.1,
 <https://arxiv.org/abs/2003.09342>. -/
 theorem isProbabilityMeasure_lineageOffspring (hμ : μ (Iic 0) = 0) {m : ℝ} (hm : 0 ≤ m) :
-    IsProbabilityMeasure (lineageOffspring μ m) := by
-  obtain ⟨h0, h1⟩ := cycleLaplace_mem_Ioc hμ hm
-  constructor
-  simp only [lineageOffspring, add_apply, smul_apply, measure_univ, smul_eq_mul, mul_one]
-  rw [← ENNReal.ofReal_add (by linarith) h0.le]
-  simp
+    IsProbabilityMeasure (lineageOffspring μ m) :=
+  binaryOffspring_isProbabilityMeasure (cycleLaplace_mem_Ioc hμ hm).1.le
+    (cycleLaplace_mem_Ioc hμ hm).2
 
 omit [IsProbabilityMeasure μ] in
 /-- **Mean of the lineage offspring law.** For a cycle-length law $\mu$ and a death rate $m$, the
 offspring law $(1 - \mathcal L\mu(m))\,\delta_0 + \mathcal L\mu(m)\,\delta_2$ has mean
 $2\,\mathcal L\mu(m)$, the mean offspring number $\langle a\rangle$ (in `ℝ≥0∞`, as the
-Galton–Watson mean).
+Galton–Watson mean): `mean_binaryOffspring` at $p = \mathcal L\mu(m)$.
 
 Source: Y. Kozitsky and K. Pilorz, arXiv:2003.09342 (2020), Section 2.2, Eq. (2.2), and
 Section 3.1, Eqs. (3.1) and (3.2), <https://arxiv.org/abs/2003.09342>. -/
 theorem mean_lineageOffspring (m : ℝ) :
-    MathlibExt.Probability.GaltonWatson.mean (lineageOffspring μ m) =
-      ENNReal.ofReal (meanOffspring μ m) := by
-  rw [MathlibExt.Probability.GaltonWatson.mean, lineageOffspring, lintegral_add_measure,
-    lintegral_smul_measure, lintegral_smul_measure, lintegral_dirac, lintegral_dirac,
-    meanOffspring, ENNReal.ofReal_mul (by norm_num)]
-  simp [mul_comm]
+    mean (lineageOffspring μ m) = ENNReal.ofReal (meanOffspring μ m) :=
+  mean_binaryOffspring
 
 /-- **Lineage extinction is almost sure exactly from the threshold on.** For a probability law
 $\mu$ of the cycle length with $\mu((-\infty, 0]) = 0$ and a death rate $m \ge 0$, the
@@ -497,16 +491,14 @@ $m < m_*$ (supercritical, where the extinction probability is less than $1$).
 
 Source: Y. Kozitsky and K. Pilorz, arXiv:2003.09342 (2020), Section 2.2 and Section 3.1,
 Eqs. (3.3) and (3.4), <https://arxiv.org/abs/2003.09342>; the Galton–Watson extinction
-criterion, K. B. Athreya and P. E. Ney, *Branching Processes*, Springer (1972), ch. I. -/
+criterion, K. B. Athreya and P. E. Ney, *Branching Processes*, Springer (1972), ch. I, for the
+binary law (`extinctionProb_binaryOffspring_eq_one_iff`). -/
 theorem extinctionProb_lineageOffspring_eq_one_iff (hμ : μ (Iic 0) = 0) {m : ℝ} (hm : 0 ≤ m) :
-    MathlibExt.Probability.GaltonWatson.extinctionProb (lineageOffspring μ m) = 1 ↔
-      extinctionThreshold μ ≤ m := by
-  have := isProbabilityMeasure_lineageOffspring hμ hm
-  have h1 : lineageOffspring μ m {1} ≠ 1 := by
-    simp [lineageOffspring]
-  rw [MathlibExt.Probability.GaltonWatson.extinctionProb_eq_one_iff _ h1,
-    mean_lineageOffspring, ENNReal.ofReal_le_one,
-    extinctionThreshold_le_iff hμ hm]
+    extinctionProb (lineageOffspring μ m) = 1 ↔ extinctionThreshold μ ≤ m := by
+  rw [lineageOffspring, extinctionProb_binaryOffspring_eq_one_iff
+    (cycleLaplace_mem_Ioc hμ hm).1.le (cycleLaplace_mem_Ioc hμ hm).2,
+    extinctionThreshold_le_iff hμ hm, meanOffspring]
+  constructor <;> intro h <;> linarith
 
 end Lineage
 

@@ -39,19 +39,19 @@ space with its Lebesgue–Poisson measure, the state space `E = L¹(λ)`, the do
 
 * A configuration of `n` cells is represented by its labelled traits: a pair `⟨n, x⟩` with
   `x : Fin n → ℝ`. A function of configurations is a function of labelled configurations that is
-  symmetric in the labels (formula (3.8) of the source); configurations with repeated or negative
-  traits form a `λ`-null set.
+  symmetric in the labels (formula (3.8) of the source); labelled configurations with a negative
+  trait carry no `λ`-mass (`ae_mem_orthant`).
 * The Lebesgue–Poisson measure is `λ = ∑_n (1 / n!) · Lebesgue on [0, ∞)^n`, as in formula (3.9):
   its integrals are `f(∅) + ∑_{n ≥ 1} (1/n!) ∫_{[0,∞)^n} f(x₁, …, xₙ) dx`.
-* The state space is `L¹(λ)` on labelled configurations. Its elements that come from functions
-  of configurations are the symmetric classes; the generator's graph consists of pairs of such
-  classes, and so does its closure.
-* Membership in `W` is given through the representative of Remark 3.1 of the source: a symmetric
-  function, absolutely continuous along almost every line in the first trait on `[0, ∞)`, with
-  integrable partial derivative, and with the finite series of formula (3.14) in its second form.
-  Its values with one trait equal to `0` are the boundary values that the division term uses.
+* The state space is `L¹(λ)` on labelled configurations; the domain of the generator consists of
+  classes with symmetric representatives.
+* Membership in `W` is expressed through a representative, by the conditions that Remark 3.1 and
+  formula (3.14) of the source state for the elements of `W`: a symmetric function, absolutely
+  continuous along almost every line in the first trait on `[0, ∞)`, with integrable partial
+  derivative, and with the series of formula (3.14), in its second expression, finite. Its values
+  with one trait equal to `0` are the boundary values that the division term uses.
 * Partial derivatives are classical derivatives (`deriv`) of the representative along coordinate
-  lines; along almost every line they are the derivatives of an absolutely continuous function.
+  lines.
 
 ## Main definitions
 
@@ -118,9 +118,7 @@ configurations of $n$ cells is $\frac{1}{n!}$ times Lebesgue measure on $[0, \in
 (`lintegral_lebesguePoisson`)
 
 $$\int F\,d\lambda = F(\emptyset) + \sum_{n \ge 1} \frac{1}{n!} \int_{[0,\infty)^n}
-F(x_1, \dots, x_n)\,dx;$$
-
-the empty configuration has mass $1$.
+F(x_1, \dots, x_n)\,dx.$$
 
 Source: Y. Kozitsky and K. Pilorz, arXiv:2003.09342 (2020), Section 3.2, formula (3.9),
 <https://arxiv.org/abs/2003.09342>. -/
@@ -205,8 +203,7 @@ variable (G : DaughterDensity)
 
 /-- **Cycle-length density of the drift–division model.** The marginal
 $g(y) = \int G(y, z)\,dz$ of a daughter-trait density $G$, the density of the time to division
-of one daughter. As a Bochner integral it is $0$ where $z \mapsto G(y, z)$ is not integrable,
-which happens only for a Lebesgue-null set of $y$.
+of one daughter. As a Bochner integral it is $0$ where $z \mapsto G(y, z)$ is not integrable.
 
 Source: Y. Kozitsky and K. Pilorz, arXiv:2003.09342 (2020), Section 3.3 (after formula (3.17)),
 <https://arxiv.org/abs/2003.09342>. -/
@@ -296,7 +293,9 @@ end DaughterDensity
 
 /-- **Honesty threshold of the drift–division model.** For the constants $b$ and $\beta$ of the
 decay bound (3.21), the death rate $m_0 = \frac{(\beta - 1)(b - \beta)}{2\beta - 5}$ if
-$b > \beta$, and $m_0 = 0$ otherwise.
+$b > \beta$, and $m_0 = 0$ otherwise. The source uses it for $\beta \ge 3$, where
+$2\beta - 5 \ge 1$; for other $\beta$ the formula is evaluated as written, with Lean's convention
+$x / 0 = 0$ at $\beta = 5/2$.
 
 Source: Y. Kozitsky and K. Pilorz, arXiv:2003.09342 (2020), Section 3.4, formula (3.30),
 <https://arxiv.org/abs/2003.09342>. -/
@@ -327,9 +326,10 @@ noncomputable def partialDeriv (u : LabelledConfig → ℝ) (n : ℕ) (i : Fin n
 
 /-- **Drift term of the generator.** For a function $u$ of labelled configurations,
 $(Du)(\langle n, x\rangle) = \sum_{i=1}^n \frac{\partial}{\partial x_i} u(\langle n, x\rangle)$,
-the derivative $\frac{d}{dt} u(\gamma_t)$ at $t = 0$ along the shift
-$\gamma_t = \{x + t : x \in \gamma\}$, for the classical partial derivatives `partialDeriv`. It
-describes aging, the drift of each time to division towards $0$.
+with the classical partial derivatives `partialDeriv`: the operator $D$ of formula (3.12), which
+the source also writes as $\frac{d}{dt} u(\gamma_t)$ at $t = 0$ for the shift
+$\gamma_t = \{x + t : x \in \gamma\}$. It describes aging, the drift of each time to division
+towards $0$.
 
 Source: Y. Kozitsky and K. Pilorz, arXiv:2003.09342 (2020), Section 3.2, formulas (3.12) and
 (3.13), <https://arxiv.org/abs/2003.09342>. -/
@@ -348,13 +348,14 @@ noncomputable def deathInflow (u : LabelledConfig → ℝ) (γ : LabelledConfig)
   ∫ x in Ici 0, u ⟨γ.1 + 1, Fin.cons x γ.2⟩
 
 /-- **Division inflow term of the generator.** For a function $G$ of two traits and a function $u$
-of labelled configurations, the sum
+of labelled configurations of $n$ cells with traits $x_1, \dots, x_n$, the sum over ordered pairs
+$i \ne j$ of labels of
+$G(x_i, x_j)\,u(\langle n - 1, (0, \text{the other } n - 2 \text{ traits})\rangle)$, and $0$ on
+configurations of fewer than $2$ cells. The source writes this term as
 
 $$2\sum_{\{x, y\} \subset \gamma} G(x, y)\,u(\gamma \setminus \{x, y\} \cup 0),$$
 
-written as the sum over ordered pairs $i \ne j$ of labels of
-$G(x_i, x_j)\,u(\langle n - 1, (0, \text{the other } n - 2 \text{ traits})\rangle)$, which equals
-it for symmetric $G$ and $u$. It is $0$ on configurations of fewer than $2$ cells. It is the
+a sum over unordered pairs; here the pairs $(i, j)$ and $(j, i)$ are separate terms. It is the
 density flowing into $\gamma$ when a cell of $\gamma \setminus \{x, y\} \cup 0$ at trait $0$
 divides into daughters with traits $x$ and $y$.
 
@@ -395,10 +396,11 @@ $y \ge 0$; $\partial_1 u$ is integrable on $[0, \infty)^{n+1}$ for every $n$; an
 $$\sum_{n \ge 0} \frac{1}{n!} \int_{[0,\infty)^{n+1}}
 |\partial_1 u(\langle n + 1, x\rangle)|\,dx < \infty.$$
 
-By symmetry the same holds in every trait. The components of such an $f$ lie in the symmetric
-Sobolev spaces $W^{1,1}_{n,s}$, so $f$ lies in the space $W$ of the source, and $u$ is the
-representative of Remark 3.1 of the source, whose values with one trait equal to $0$ are its
-boundary values. The series is the second form of formula (3.14), which bounds the first.
+These are the conditions that Remark 3.1 and formula (3.14) of the source state for the elements
+of its space $W$ (densities whose components lie in the symmetric Sobolev spaces
+$W^{1,1}_{n,s}$), written in the first trait for a symmetric representative; the series is the
+second expression of formula (3.14). The values of $u$ with one trait equal to $0$ are the
+boundary values that the division term uses.
 
 Source: Y. Kozitsky and K. Pilorz, arXiv:2003.09342 (2020), Section 3.2, Remark 3.1 and formula
 (3.14), <https://arxiv.org/abs/2003.09342>. -/
@@ -419,8 +421,7 @@ structure IsRegularRepresentative (u : LabelledConfig → ℝ) (f : LabelledConf
 
 /-- **Finite first moment of a density.** For a death rate $m$ and a function $f$ of labelled
 configurations, $\int |f(\gamma)|\,(1 + m|\gamma|)\,\lambda(d\gamma) < \infty$: $f$ lies in the
-weighted space $E_m = L^1((1 + m|\gamma|)\,d\lambda)$ (for $m > 0$, the densities whose expected
-number of cells is finite).
+weighted space $E_m = L^1((1 + m|\gamma|)\,d\lambda)$.
 
 Source: Y. Kozitsky and K. Pilorz, arXiv:2003.09342 (2020), Section 3.3, formulas (3.23) and
 (3.24), <https://arxiv.org/abs/2003.09342>. -/
@@ -456,8 +457,9 @@ def IsInitialDensity (m : ℝ) (f : StateSpace) : Prop :=
 /-- **Graph of the Fokker–Planck generator on its domain.** For a daughter-trait density $G$ and a
 death rate $m$, the set of pairs $(f, h) \in E \times E$ such that $f$ has a finite first moment
 and a regular representative $u$ with $h = Lu$ $\lambda$-almost everywhere (`generatorApply`):
-the graph of $L = A + B$ on $D(A) = W \cap E_m$. The domain of the closure $\bar L$ is the set of
-first components of the closure of this graph.
+the graph of $L = A + B$ on $D(A) = W \cap E_m$. The closure $\bar L$ of the source is the
+operator whose graph is the closure of this set in $E \times E$, when that closure is the graph of
+an operator.
 
 Source: Y. Kozitsky and K. Pilorz, arXiv:2003.09342 (2020), Section 3.3, formulas (3.20),
 (3.22) and (3.27), and Section 3.4, <https://arxiv.org/abs/2003.09342>. -/
@@ -470,8 +472,9 @@ death rate $m$, a path $t \mapsto f_t \in E$ is a classical solution of
 $\frac{d}{dt} f_t = \bar L f_t$ on $[0, \infty)$ when there is $f' : \mathbb R \to E$,
 continuous on $[0, \infty)$, such that for every $t \ge 0$, $f'_t$ is the derivative of $f$ at
 $t$ within $[0, \infty)$ (one-sided at $t = 0$) and $(f_t, f'_t)$ lies in the closure of the
-graph of $L$ on $D(A)$ (`generatorGraph`): $f_t$ lies in the domain of the closure and
-$f'_t = \bar L f_t$. The initial condition $f_0$ is imposed separately.
+graph of $L$ on $D(A)$ (`generatorGraph`); when that closure is the graph of the closure
+$\bar L$, this says that $f_t$ lies in the domain of $\bar L$ and $f'_t = \bar L f_t$. The
+initial condition $f_0$ is imposed separately.
 
 Source: Y. Kozitsky and K. Pilorz, arXiv:2003.09342 (2020), Section 3.4 (before Theorem 3.3),
 <https://arxiv.org/abs/2003.09342>. -/
