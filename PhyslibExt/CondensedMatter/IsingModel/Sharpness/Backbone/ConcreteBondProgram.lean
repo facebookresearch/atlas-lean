@@ -450,7 +450,7 @@ private lemma program_complete_encode_ne_diagonal
 /-- A one-letter word `[s]` has a complete event at `m` iff `s` is the canonical segment of an
 edge `e` that the scan accepts first, whose canonical segment is active, and whose endpoints are
 the sources of `m`. -/
-lemma program_complete_singleton_iff
+private lemma program_complete_singleton_iff
     (d : shb_ExplorationDomain V) (m : d.graph.edgeFinset -> Nat)
     (s : shb_ExplorationSegment V) :
     program.CompleteEvent d [s] m <->
