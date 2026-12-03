@@ -185,7 +185,7 @@ theorem exists_error_of_mem {x r : ZMod (2 ^ ℓ)} (hx : x.val ≤ 2 ^ ℓx ∨ 
       ring
 
 -- At most `2 ^ (ℓx + 1)` residues lie outside `[2 ^ ℓx, 2 ^ ℓ - 2 ^ ℓx)`.
-theorem two_pow_le_card_filter_add_two_pow (ℓ ℓx : ℕ) :
+private theorem two_pow_le_card_filter_add_two_pow (ℓ ℓx : ℕ) :
     2 ^ ℓ ≤ #{r : ZMod (2 ^ ℓ) | 2 ^ ℓx ≤ r.val ∧ r.val < 2 ^ ℓ - 2 ^ ℓx} + 2 ^ (ℓx + 1) := by
   have hsplit := card_filter_add_card_filter_not (s := (univ : Finset (ZMod (2 ^ ℓ))))
     fun r : ZMod (2 ^ ℓ) => 2 ^ ℓx ≤ r.val ∧ r.val < 2 ^ ℓ - 2 ^ ℓx
