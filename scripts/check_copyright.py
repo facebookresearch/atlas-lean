@@ -49,10 +49,20 @@ def problem(text: str) -> str | None:
     return "leading comment is not a copyright header"
 
 
-# How --all reads the index and its blobs: locally only, with no lazy fetch of missing objects, no
-# replacement objects, no hooks, no fsmonitor and no transport.
-GIT = ["git", "--no-lazy-fetch", "--no-replace-objects", "-c", "core.fsmonitor=false", "-c", "core.hooksPath=/dev/null",
+# How --all reads the index and its blobs: locally only, with no replacement objects, no hooks, no
+# fsmonitor, and no transport (protocol.allow=never), so a lazy fetch of a missing object fails
+# instead of fetching, whatever the Git version. Where Git has --no-lazy-fetch, it is used too.
+GIT = ["git", "--no-replace-objects", "-c", "core.fsmonitor=false", "-c", "core.hooksPath=/dev/null",
        "-c", "protocol.allow=never"]
+_reader: list[str] = []
+
+
+def git_reader() -> list[str]:
+    """GIT, with --no-lazy-fetch if this Git knows it (a local probe that runs no command)."""
+    if not _reader:
+        probe = subprocess.run(["git", "--no-lazy-fetch", "version"], capture_output=True)
+        _reader.extend(GIT[:1] + ["--no-lazy-fetch"] + GIT[1:] if probe.returncode == 0 else GIT)
+    return _reader
 REGULAR_MODES = ("100644", "100755")
 OBJECT_ID = re.compile(r"[0-9a-f]{40}(?:[0-9a-f]{24})?")
 
@@ -63,7 +73,7 @@ def fail_hard(message: str) -> None:
 
 def tracked_entries() -> dict[str, list[list[str]]]:
     """The index entries of every tracked Lean file, as [tag, mode, object id, stage] by path."""
-    done = subprocess.run(GIT + ["ls-files", "-z", "-s", "-t", "--", "*.lean"], capture_output=True)
+    done = subprocess.run(git_reader() + ["ls-files", "-z", "-s", "-t", "--", "*.lean"], capture_output=True)
     if done.returncode:
         fail_hard(f"git ls-files failed: {done.stderr.decode(errors='replace').strip()}")
     entries: dict[str, list[list[str]]] = {}
@@ -173,7 +183,7 @@ def read_blobs(oids: list[str]) -> dict[str, bytes | None]:
     """The content of each blob, or None when it is missing or not a blob. No object is fetched."""
     if not oids:
         return {}
-    done = subprocess.run(GIT + ["cat-file", "--batch"],
+    done = subprocess.run(git_reader() + ["cat-file", "--batch"],
                           input="".join(oid + "\n" for oid in oids).encode(), capture_output=True)
     if done.returncode:
         return dict.fromkeys(oids)

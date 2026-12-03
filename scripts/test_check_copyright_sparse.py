@@ -392,22 +392,83 @@ class SparseCopyrightTest(unittest.TestCase):
         self.assertEqual((decoy / "x.lean").read_text(), BODY)
 
     def test_git_reads_are_local_only(self) -> None:
-        calls = []
+        for known, prefix in ((True, ["git", "--no-lazy-fetch", "--no-replace-objects"]),
+                              (False, ["git", "--no-replace-objects"])):
+            calls = []
 
-        def run(argv, **kwargs):
-            calls.append(argv)
-            out = b"" if "ls-files" in argv else ("a" * 40 + " missing\n").encode()
-            return subprocess.CompletedProcess(argv, 0, out, b"")
-        with mock.patch.object(CC.subprocess, "run", run):
-            CC.tracked_entries()
-            CC.read_blobs(["a" * 40])
-        self.assertEqual(len(calls), 2)
-        for argv in calls:
-            command = argv.index("ls-files") if "ls-files" in argv else argv.index("cat-file")
-            options = argv[:command]
-            self.assertEqual(options[:3], ["git", "--no-lazy-fetch", "--no-replace-objects"])
-            for setting in ("core.fsmonitor=false", "core.hooksPath=/dev/null", "protocol.allow=never"):
-                self.assertIn(setting, options)
+            def run(argv, **kwargs):
+                calls.append(argv)
+                if argv[-1] == "version":
+                    return subprocess.CompletedProcess(argv, 0 if known else 129, b"", b"")
+                out = b"" if "ls-files" in argv else ("a" * 40 + " missing\n").encode()
+                return subprocess.CompletedProcess(argv, 0, out, b"")
+            with mock.patch.object(CC.subprocess, "run", run), mock.patch.object(CC, "_reader", []):
+                CC.tracked_entries()
+                CC.read_blobs(["a" * 40])
+            self.assertEqual(calls[0], ["git", "--no-lazy-fetch", "version"])
+            self.assertEqual(len(calls), 3)
+            for argv in calls[1:]:
+                command = argv.index("ls-files") if "ls-files" in argv else argv.index("cat-file")
+                options = argv[:command]
+                self.assertEqual(options[:len(prefix)], prefix, known)
+                self.assertEqual("--no-lazy-fetch" in options, known)
+                for setting in ("core.fsmonitor=false", "core.hooksPath=/dev/null", "protocol.allow=never"):
+                    self.assertIn(setting, options)
+
+    def use_git_without_no_lazy_fetch(self) -> Path:
+        """Put a git on PATH that rejects --no-lazy-fetch, as Git did before it had the option."""
+        log = self.tmp / "old-git.log"
+        (self.bin / "git").unlink()
+        wrapper = self.bin / "git"
+        wrapper.write_text(
+            "#!/bin/sh\n"
+            f"printf '%s\\n' \"$*\" >> {log}\n"
+            'for arg in "$@"; do\n'
+            '  if [ "$arg" = --no-lazy-fetch ]; then echo "unknown option: --no-lazy-fetch" >&2; exit 129; fi\n'
+            "done\n"
+            f'exec {GIT_BIN} "$@"\n')
+        wrapper.chmod(0o755)
+        return log
+
+    def test_git_without_no_lazy_fetch_checks_ordinary_and_sparse(self) -> None:
+        self.commit({"A/a.lean": META, "B/b.lean": META})
+        self.hide("B/b.lean")
+        log = self.use_git_without_no_lazy_fetch()
+        done = self.check("--all")
+        self.assertEqual(done.returncode, 0, done.stderr)
+        self.assertEqual(done.stdout,
+                         "ok [copyright]: 2 file(s) checked (1 skip-worktree file(s) read from the index).\n")
+        reads = [line for line in log.read_text().splitlines() if "ls-files" in line or "cat-file" in line]
+        self.assertEqual(len(reads), 2)
+        for line in reads:
+            self.assertIn("protocol.allow=never", line)
+            self.assertIn("--no-replace-objects", line)
+
+    def test_git_without_no_lazy_fetch_still_fails_a_missing_object(self) -> None:
+        self.commit({"A/a.lean": META})
+        blob = self.git("hash-object", "-w", "--stdin", input=b"-- lost\n")
+        self.git("update-index", "--add", "--cacheinfo", f"100644,{blob},B/lost.lean")
+        self.git("update-index", "--skip-worktree", "--", "B/lost.lean")
+        (self.repo / ".git" / "objects" / blob[:2] / blob[2:]).unlink()
+        self.use_git_without_no_lazy_fetch()
+        done = self.check("--all")
+        self.assertEqual(done.returncode, 1)
+        self.assertIn("B/lost.lean: skip-worktree file absent from the working tree; "
+                      "its index entry could not be read as UTF-8 text\n", done.stderr)
+
+    def test_sparse_index_is_read_without_materializing(self) -> None:
+        self.commit({"A/a.lean": META, "B/b.lean": META, "B/c.lean": BODY})
+        self.git("sparse-checkout", "init", "--cone", "--sparse-index")
+        self.git("sparse-checkout", "set", "A")
+        self.assertFalse((self.repo / "B").exists())
+        before = self.index_digest()
+        done = self.check("--all", "--fix")
+        self.assertEqual(done.returncode, 1)
+        self.assertIn("B/c.lean: missing copyright header (skip-worktree, read from the index)", done.stderr)
+        self.assertIn("note [copyright]: 3 file(s) listed (2 skip-worktree file(s) read from the index).",
+                      done.stderr)
+        self.assertFalse((self.repo / "B").exists())
+        self.assertEqual(self.index_digest(), before)
 
     def test_index_problem_rejects_unsafe_entries(self) -> None:
         oid = "a" * 40
