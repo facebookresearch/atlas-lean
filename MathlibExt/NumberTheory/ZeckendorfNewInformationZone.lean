@@ -75,7 +75,7 @@ but stays below the upper cutoff. The Fibonacci recurrence compares these cutoff
 
 At order $\ell \ge 3$ for the shift $r = F_\ell$, the levels in the new-information zone
 have zeros at $\ell-1$, $\ell$ and $\ell+1$. Only digit $\ell$ is set by the addition,
-so the digit-sum variation is $1$ (Lemma 40, pp. 39–40).
+so the digit-sum variation is $1$ (`zeckNIZ_fib_variation_order`, Lemma 40, pp. 39–40).
 
 ## References
 
@@ -577,7 +577,7 @@ private theorem sum_toNat_ofNat {n k : ℕ} (hk : n < fib (k + 1)) :
 /-- **Digit-sum variation at a natural number.** For natural numbers $r$ and $v$, the
 variation after adding $r$ to the Zeckendorf-adic image of $v$ is the number of Fibonacci
 summands in the Zeckendorf representation of $v+r$ minus that in the representation of $v$. -/
-public theorem _root_.MetaMathlibExt.zeckAdicVariation_ofNat (r v : ℕ) :
+public theorem _root_.MetaMathlibExt.zeckAdicVariation_zeckAdicOfNat (r v : ℕ) :
     zeckAdicVariation r (zeckAdicOfNat v) =
       ((zeckendorf (v + r)).length : ℤ) - (zeckendorf v).length := by
   apply zeckAdicVariation_eq_of_eventually
@@ -778,12 +778,12 @@ public theorem zeckNIZ_fib_variation_order_succ {ℓ : ℕ} (hℓ : 3 ≤ ℓ) :
       · rintro ⟨hv, hniz, hc⟩
         obtain ⟨h1, h2⟩ := (mem_zeckNIZ_iff (n := n) hv).1 hniz
         refine ⟨v - Nat.fib (n + 1), ⟨by omega, ?_⟩, by omega⟩
-        rw [Nat.add_sub_cancel' h1, ← hc, zeckAdicVariation_ofNat]
+        rw [Nat.add_sub_cancel' h1, ← hc, zeckAdicVariation_zeckAdicOfNat]
       · rintro ⟨u, ⟨hu, hc⟩, rfl⟩
         have hlt : Nat.fib (n + 1) + u < Nat.fib (n + 3) := by omega
         refine ⟨show Nat.fib (n + 1) + u < Nat.fib (n + 5) by omega,
           (mem_zeckNIZ_iff (by omega)).2 ⟨by omega, hlt⟩, ?_⟩
-        rw [zeckAdicVariation_ofNat, hc]
+        rw [zeckAdicVariation_zeckAdicOfNat, hc]
     rw [hset, Set.ncard_coe_finset, Finset.card_image_of_injective _ (add_right_injective _)]
     rfl
   -- Split `[F_{ℓ-1}, F_{ℓ+1})` at `F_ℓ`: the variation is `0` below `F_ℓ`, and above it is the
@@ -896,7 +896,7 @@ public theorem zeckNIZ_fib_variation_order {ℓ : ℕ} (hℓ : 3 ≤ ℓ) :
       zeckAdicPrefixValue_succ m x, hp, ite_eq_left rfl] at hv
     omega
   obtain ⟨hnext, hmid⟩ := zeckNIZ_leading_zeros hr hℓ₂ hx hniz
-  have hshift := zeckOdometer_iterate_fib_eq_update hx hℓ hprev hmid hnext
+  have hshift := zeckOdometer_iterate_fib_eq_update hx hℓ₂ hprev hmid hnext
   apply zeckAdicVariation_eq_of_eventually
   refine Filter.eventually_atTop.2 ⟨ℓ, fun k hk => ?_⟩
   rw [zeckAdicTruncVariation, hshift]
