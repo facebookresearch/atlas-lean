@@ -99,6 +99,26 @@ example : ∫⁻ x in Ioc 0 1, logNormalPDF 0 1 x = gaussianReal 0 1 (Iic 0) := 
 /-- The total mass of the density is `1`. -/
 example : ∫⁻ x, logNormalPDF 2 3 x = 1 := lintegral_logNormalPDF_eq_one 2 (by norm_num)
 
+/-- `logNormalPDF` is `ENNReal.ofReal` of the real density. -/
+example (μ : ℝ) (v : ℝ≥0) (x : ℝ) : logNormalPDF μ v x = ENNReal.ofReal (logNormalPDFReal μ v x) :=
+  rfl
+
+/-- At `v = 0` the density integrates to `0`, not `1`: the hypothesis `v ≠ 0` of
+`lintegral_logNormalPDF_eq_one` is needed. -/
+example (μ : ℝ) : ∫⁻ x, logNormalPDF μ 0 x = 0 := by
+  have : logNormalPDF μ 0 = fun _ => 0 := by
+    funext x
+    unfold logNormalPDF logNormalPDFReal
+    split_ifs <;> simp
+  rw [this, lintegral_zero]
+
+/-- A nonpositive point is never the mode: `f(-1) = 0 < f(exp (-1))`. -/
+example : ¬ logNormalPDFReal 0 1 (-1) = logNormalPDFReal 0 1 (exp (0 - ((1 : ℝ≥0) : ℝ))) := by
+  rw [logNormalPDFReal_eq_mode_iff 0 one_ne_zero]
+  intro h
+  have := exp_pos (0 - ((1 : ℝ≥0) : ℝ))
+  linarith
+
 /-- **Mode, not median.** With `μ = 0` and `v = 1` the density at the median `1` is strictly below
 its value at the mode `exp (-1)`. -/
 example : logNormalPDFReal 0 1 1 < logNormalPDFReal 0 1 (exp (-1)) := by
@@ -106,7 +126,8 @@ example : logNormalPDFReal 0 1 1 < logNormalPDFReal 0 1 (exp (-1)) := by
   have hle := logNormalPDFReal_le_mode 0 (v := 1) one_ne_zero 1
   rw [hmode] at hle
   refine lt_of_le_of_ne hle fun h => ?_
-  have := (logNormalPDFReal_eq_mode_iff 0 (v := 1) one_ne_zero one_pos).1 (by rw [hmode]; exact h)
+  have := (logNormalPDFReal_eq_mode_iff 0 (v := 1) (x := 1) one_ne_zero).1
+    (by rw [hmode]; exact h)
   rw [hmode] at this
   have : exp (-1 : ℝ) < 1 := by norm_num
   linarith
