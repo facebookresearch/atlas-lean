@@ -17,7 +17,8 @@ import Mathlib.Analysis.Complex.Liouville
 # Rapid decay of `Λ(f, s)` in vertical strips for weight-two cusp forms on `Γ₀(N)`
 
 For `N ≥ 1` and `f ∈ S₂(Γ₀(N))`, the completed `L`-function
-`Λ(f, s) = N^{s/2} (2π)^{-s} Γ(s) L(f, s)` (`CuspForm.completedLFunction`) decays rapidly in every
+`Λ(f, s) = N^{s/2} ∫₀^∞ f(it) t^{s-1} dt` (`CuspForm.completedLFunction`) is entire and agrees with
+`N^{s/2} (2π)^{-s} Γ(s) L(f, s)` for `Re s > 2`. This entire function decays rapidly in every
 vertical strip: for every `k` and `σ₁ ≤ σ₂`, `|t|^k |Λ(f, σ + it)|` is bounded for
 `σ ∈ [σ₁, σ₂]` (`MetaMathlibExt.OesterleFundamentalIdentity.RapidDecayInStrips`).
 
