@@ -8,10 +8,6 @@ $$
 
 Probability and expectation are over the product measure on all unordered edge sets.
 
-## Depends on
-
-- Unlabelled non-induced graph copies, independent-edge distribution, two infima at probability or expectation cutoff one half.
-
 ## Proof outline
 
 Reconcile copy counting and isolated vertices with the native graph API, then separate the first threshold estimate and its $n$-bound consequence. This expectation threshold does not optimize arbitrary containment covers of a monotone family.
