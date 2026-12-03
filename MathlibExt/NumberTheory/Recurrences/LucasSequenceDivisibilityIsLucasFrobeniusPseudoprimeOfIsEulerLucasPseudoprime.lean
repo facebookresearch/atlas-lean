@@ -19,6 +19,7 @@ public import Mathlib.Basic.Complex.Basic
 public import Mathlib.RingTheory.RootsOfUnity.PrimitiveRoots
 import MathlibExt.NumberTheory.Recurrences.LucasCompanionSquare
 import MathlibExt.NumberTheory.Recurrences.LucasSequenceAddition
+import MathlibExt.NumberTheory.Recurrences.LucasSequenceNegation
 import Mathlib.Tactic.LinearCombination
 import Mathlib.Tactic.Ring
 
@@ -34,10 +35,16 @@ pseudoprime index (`lucasPseudoprimeIndex`), Lucas pseudoprimes
 Dickson pseudoprimes of the second kind (`IsDicksonPseudoprimeSecondKind`),
 Frobenius pseudoprimes (`IsLucasFrobeniusPseudoprime`), Euler pseudoprimes
 (`IsEulerPseudoprime`) and Euler–Lucas pseudoprimes
-(`IsEulerLucasPseudoprime`).
+(`IsEulerLucasPseudoprime`). For nondegenerate parameters and an odd natural number $N > 1$
+with $\gcd(N,QD)=1$, the four Lucas and Dickson tests and their Frobenius combination are
+unchanged by negating $P$.
 
-Source: Lawrence Somer and Michal Křížek, *On Lucas and Frobenius Pseudoprimes*,
-INTEGERS 25 (2025), Article A107, Theorem 3.18.
+## References
+
+* Lawrence Somer and Michal Křížek, *On Lucas and Frobenius Pseudoprimes*, INTEGERS 25
+  (2025), Article A107, pp. 1–32, Theorem 3.18 (p. 9) and Theorem 4.7 (i)–(v)
+  (pp. 12–13), using Proposition 2.3 (vii)–(viii) (p. 4) for the sign formulas.
+  <https://math.colgate.edu/~integers/z107/z107.pdf#page=12>
 -/
 
 namespace MetaMathlibExt
@@ -158,9 +165,10 @@ private theorem lucasV_eq_two_mul_lucasU_succ_sub (L : LucasSequenceParams) (n :
   simp only [lucasU, lucasV] at h
   linear_combination -h
 
-/-- Addition formula $2V_{m+n} = V_m V_n + D U_m U_n$ for Lucas sequences, where
-$D = P^2 - 4Q$ is the discriminant. -/
-private theorem two_mul_lucasV_add (L : LucasSequenceParams) (m n : ℕ) :
+/-- **Addition formula for the companion Lucas sequence.** For Lucas parameters $(P,Q)$ with
+$Q\ne 0$ and natural indices $m,n$, one has $2V_{m+n} = V_m V_n + D U_m U_n$, where
+$D = P^2 - 4Q$. -/
+public theorem two_mul_lucasV_add (L : LucasSequenceParams) (m n : ℕ) :
     2 * lucasV L (m + n) =
       lucasV L m * lucasV L n + (L.p ^ 2 - 4 * L.q) * lucasU L m * lucasU L n := by
   induction n using Nat.twoStepInduction with
@@ -180,8 +188,9 @@ private theorem two_mul_lucasV_add (L : LucasSequenceParams) (m n : ℕ) :
     rw [show m + (n + 2) = m + n + 2 by omega, hVm, hVn, lucasU_add_two L n]
     linear_combination L.p * ih1 - L.q * ih0
 
-/-- Doubling formula $V_{2n} = V_n^2 - 2Q^n$ for Lucas sequences. -/
-private theorem lucasV_two_mul (L : LucasSequenceParams) (n : ℕ) :
+/-- **Doubling a companion Lucas index.** For integers $P,Q$ with $Q \ne 0$ and
+$n \ge 0$, the companion Lucas sequence satisfies $V_{2n} = V_n^2 - 2Q^n$. -/
+public theorem lucasV_two_mul (L : LucasSequenceParams) (n : ℕ) :
     lucasV L (2 * n) = lucasV L n ^ 2 - 2 * L.q ^ n := by
   have h := two_mul_lucasV_add L n n
   rw [show n + n = 2 * n by omega] at h
@@ -448,6 +457,66 @@ public theorem isLucasFrobeniusPseudoprime_of_isEulerLucasPseudoprime
     (((1 - jacobiSym (L.p ^ 2 - 4 * L.q) N) / 2).toNat) hM rfl hNodd hN1 hNprime
     hgcdQD hUhalf hVhalf hgcdQN hEuler hcop hδ
   exact h
+
+/-- **Lucas-type pseudoprime properties are unchanged by $P \mapsto -P$.** Let $P$ and $Q$ be
+integers such that the Lucas pair $(P, Q)$ is nondegenerate, let $D = P^2 - 4Q$, and let $N > 1$
+be an odd natural number with $\gcd(N, QD) = 1$. Then $N$ is a Lucas pseudoprime for $(P, Q)$ if
+and only if it is one for $(-P, Q)$, and the same holds for Lucas pseudoprimes of the second
+kind, Dickson pseudoprimes, Dickson pseudoprimes of the second kind, and Frobenius pseudoprimes.
+
+Source: Lawrence Somer and Michal Křížek, *On Lucas and Frobenius Pseudoprimes*,
+INTEGERS 25 (2025), Article A107, Theorem 4.7 (`integers-2025-A107-thm-4-7`). -/
+public theorem pseudoprime_iff_neg_p
+    (L : LucasSequenceParams) (hL : IsNondegenerateLucasPair L.p L.q) (N : ℕ) (hN : Odd N)
+    (hN1 : 1 < N)
+    (hcop : Int.gcd N (L.q * (L.p ^ 2 - 4 * L.q)) = 1) :
+    (IsLucasPseudoprime L N ↔ IsLucasPseudoprime ⟨-L.p, L.q, L.q_ne_zero⟩ N) ∧
+    (IsLucasPseudoprimeSecondKind L N ↔
+      IsLucasPseudoprimeSecondKind ⟨-L.p, L.q, L.q_ne_zero⟩ N) ∧
+    (IsDicksonPseudoprime L N ↔ IsDicksonPseudoprime ⟨-L.p, L.q, L.q_ne_zero⟩ N) ∧
+    (IsDicksonPseudoprimeSecondKind L N ↔
+      IsDicksonPseudoprimeSecondKind ⟨-L.p, L.q, L.q_ne_zero⟩ N) ∧
+    (IsLucasFrobeniusPseudoprime L N ↔ IsLucasFrobeniusPseudoprime ⟨-L.p, L.q, L.q_ne_zero⟩ N) := by
+  -- The sign formulas themselves do not require the nondegeneracy assumption of the source.
+  have _ := hL
+  let L' : LucasSequenceParams := ⟨-L.p, L.q, L.q_ne_zero⟩
+  have hp : L'.p = -L.p := rfl
+  have hq : L'.q = L.q := rfl
+  have hD : L'.p ^ 2 - 4 * L'.q = L.p ^ 2 - 4 * L.q := by rw [hp, hq, neg_sq]
+  have hindex : lucasPseudoprimeIndex L' N = lucasPseudoprimeIndex L N := by
+    simp only [lucasPseudoprimeIndex, hD]
+  have hδ : jacobiSym (L.p ^ 2 - 4 * L.q) N = 1 ∨
+      jacobiSym (L.p ^ 2 - 4 * L.q) N = -1 := by
+    apply jacobiSym.eq_one_or_neg_one
+    rw [Int.gcd_comm]
+    exact Nat.dvd_one.mp (hcop ▸ Int.gcd_dvd_gcd_of_dvd_right (N : ℤ) (dvd_mul_left _ _))
+  have hM : Even (lucasPseudoprimeIndex L N) := by
+    obtain ⟨k, hk⟩ := hN
+    rcases hδ with hj | hj
+    · exact ⟨k, by simp only [lucasPseudoprimeIndex, hj]; omega⟩
+    · exact ⟨k + 1, by simp only [lucasPseudoprimeIndex, hj]; omega⟩
+  have hNs : Even (N + 1) := hN.add_one
+  have hMs : Odd (lucasPseudoprimeIndex L N + 1) := hM.add_one
+  obtain ⟨hUN, hVN⟩ := lucasU_lucasV_neg_p L N
+  obtain ⟨hUM, hVM⟩ := lucasU_lucasV_neg_p L (lucasPseudoprimeIndex L N)
+  change lucasU L' N = _ at hUN
+  change lucasV L' N = _ at hVN
+  change lucasU L' (lucasPseudoprimeIndex L N) = _ at hUM
+  change lucasV L' (lucasPseudoprimeIndex L N) = _ at hVM
+  simp only [hNs.neg_one_pow, hN.neg_one_pow, hMs.neg_one_pow, hM.neg_one_pow, one_mul,
+    neg_one_mul] at hUN hVN hUM hVM
+  have h₁ : IsLucasPseudoprime L N ↔ IsLucasPseudoprime L' N := by
+    simp only [IsLucasPseudoprime, hp, hq, neg_sq, hindex, hUM, Int.dvd_neg]
+  have h₂ : IsLucasPseudoprimeSecondKind L N ↔ IsLucasPseudoprimeSecondKind L' N := by
+    simp only [IsLucasPseudoprimeSecondKind, hp, hq, neg_sq, hUN]
+  have h₃ : IsDicksonPseudoprime L N ↔ IsDicksonPseudoprime L' N := by
+    simp only [IsDicksonPseudoprime, hp, hq, neg_sq, hVN, Int.neg_modEq_neg]
+  have h₄ : IsDicksonPseudoprimeSecondKind L N ↔ IsDicksonPseudoprimeSecondKind L' N := by
+    simp only [IsDicksonPseudoprimeSecondKind, hp, hq, neg_sq, hindex, hVM]
+  refine ⟨h₁, h₂, h₃, h₄, ?_⟩
+  change IsLucasFrobeniusPseudoprime L N ↔ IsLucasFrobeniusPseudoprime L' N
+  simp only [IsLucasFrobeniusPseudoprime, hp, hq, neg_sq, neg_mul, Int.gcd, Int.natAbs_neg,
+    ← h₁, ← h₂, ← h₃, ← h₄]
 
 end
 
