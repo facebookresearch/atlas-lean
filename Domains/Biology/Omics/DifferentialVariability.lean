@@ -55,7 +55,8 @@ be the count of gene `i` in cell `j`, with
 `ρ_ij ∼ Gamma(1/δ_i, 1/δ_i)` (shape, rate), where `μ_i > 0` is the mean expression of gene `i`,
 `φ_j`, `s_j` are cell normalization factors, `θ` is the global technical noise and `δ_i > 0` the
 biological over-dispersion. Under the regression prior `μ_i ∼ log-N(0, s_μ²)`,
-`log δ_i = f(μ_i) + ε_i`, `ε_i ∼ t_η(0, σ²)`, with trend
+`log δ_i = f(μ_i) + ε_i`, `ε_i ∼ t_η(0, σ²)` for an integer number of degrees of freedom `η ≥ 1`,
+with trend
 `f(μ) = α₀ + α₁ log μ + ∑_{l=1}^{L} β_l exp(-½ ((log μ - m_l)/h_l)²)` (fixed centres `m_l` and
 widths `h_l`), `β ∣ σ² ∼ N(m_β, σ² V_β)` and `σ² ∼ Inv-Gamma(a_σ², b_σ²)`, the residual
 over-dispersion is `ε_i = log δ_i - f(μ_i)`: positive when gene `i` varies more than the trend

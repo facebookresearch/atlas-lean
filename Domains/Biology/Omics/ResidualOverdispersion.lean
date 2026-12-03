@@ -34,14 +34,16 @@ the count has mean `m = φ_j ν_j μ_i` and variance `m + δ_i m²`.
 Over-dispersion is confounded with mean expression, so the regression model puts the joint
 prior `μ_i ∼ log-N(0, s_μ²)`, `log δ_i = f(μ_i) + ε_i`, `ε_i ∼ t_η(0, σ²)` on each gene, with
 the mean–dispersion trend `f(μ) = α₀ + α₁ log μ + ∑_{l=1}^{L} β_l exp(-½((log μ - m_l)/h_l)²)`.
-The latent `ε_i = log δ_i - f(μ_i)` is the residual over-dispersion.
+The latent `ε_i = log δ_i - f(μ_i)` is the residual over-dispersion. Throughout, the degrees of
+freedom `η` are a natural number, as `studentTMeasure` takes them (the default is `η = 5`);
+non-integer `η` is not covered.
 
 ## Main definitions
 
 * `technicalNoiseLaw θ s`, `biologicalNoiseLaw δ`: the laws of `ν_j` and `ρ_ij`.
 * `grbf`, `trend`: the Gaussian radial basis functions and the trend `f`.
 * `residualOverdispersion f μ δ = log δ - f(μ)`: residual over-dispersion.
-* `residualPrior η σ²`: the scaled Student law `t_η(0, σ²)` of `ε_i`.
+* `residualPrior η σ²`: the scaled Student law `t_η(0, σ²)` of `ε_i`, for a natural number `η`.
 * `jointPrior f s_μ² η σ²`: the joint prior of `(μ_i, δ_i)`;
   `logTKernel f η σ²`: the conditional law `δ_i ∣ μ_i ∼ log-t_η(f(μ_i), σ²)`.
 * `tailProb`, `upProb`, `signStatistic`: posterior summaries of the residual change
@@ -57,7 +59,8 @@ The latent `ε_i = log δ_i - f(μ_i)` is the residual over-dispersion.
   mean expression.
 * `jointPrior_eq_compProd`: the regression form of the prior is the hierarchical form
   `μ_i ∼ log-N(0, s_μ²)`, `δ_i ∣ μ_i ∼ log-t_η(f(μ_i), σ²)`.
-* `bind_gaussianReal_gammaMeasure_eq_residualPrior`: `t_η(0, σ²)` is the scale mixture
+* `bind_gaussianReal_gammaMeasure_eq_residualPrior`: for an integer `η ≥ 1`, `t_η(0, σ²)` is the
+  scale mixture
   `ε ∣ λ ∼ N(0, σ²/λ)`, `λ ∼ Gamma(η/2, η/2)`.
 * `logb_div_eq_mean_add_residual`: the log₂ fold change of over-dispersion splits into a mean
   contribution and a residual change.
@@ -283,11 +286,12 @@ theorem residualOverdispersion_neg_iff (f : ℝ → ℝ) (μ : ℝ) {δ : ℝ} (
 
 /-! ### The regression prior -/
 
-/-- **Prior law of residual over-dispersion.** For `η` degrees of freedom and scale parameter
+/-- **Prior law of residual over-dispersion.** For a natural number `η` of degrees of freedom
+(the argument of `studentTMeasure`; non-integer `η` is not covered) and scale parameter
 `σ² ≥ 0`, `t_η(0, σ²)` is the law of `σ T` with `T` Student's `t` with `η` degrees of freedom:
-the image of `studentTMeasure η` under `t ↦ √σ² t`. It is a probability law for `η ≥ 1` (the
-default is `η = 5`); for `η = 0` it is the zero measure, and for `σ² = 0` the point mass at `0`
-when `η ≥ 1`. -/
+the image of `studentTMeasure η` under `t ↦ √σ² t`. It is a probability law for an integer
+`η ≥ 1` (the default is `η = 5`); for `η = 0` it is the zero measure, and for `σ² = 0` the point
+mass at `0` when `η ≥ 1`. -/
 def residualPrior (η : ℕ) (σsq : ℝ≥0) : Measure ℝ :=
   (studentTMeasure η).map fun t => √(σsq : ℝ) * t
 
@@ -295,8 +299,8 @@ instance sFinite_residualPrior (η : ℕ) (σsq : ℝ≥0) : SFinite (residualPr
   unfold residualPrior studentTMeasure
   infer_instance
 
-/-- **The residual prior is a probability law.** For `η ≥ 1` degrees of freedom and every scale
-parameter `σ² ≥ 0`, `t_η(0, σ²)` has total mass `1`. -/
+/-- **The residual prior is a probability law.** For an integer number of degrees of freedom
+`η ≥ 1` and every scale parameter `σ² ≥ 0`, `t_η(0, σ²)` has total mass `1`. -/
 theorem isProbabilityMeasure_residualPrior {η : ℕ} (hη : 0 < η) (σsq : ℝ≥0) :
     IsProbabilityMeasure (residualPrior η σsq) := by
   have := isProbabilityMeasure_studentTMeasure hη
@@ -304,9 +308,9 @@ theorem isProbabilityMeasure_residualPrior {η : ℕ} (hη : 0 < η) (σsq : ℝ
   infer_instance
 
 /-- **Joint regression prior of mean and over-dispersion.** For a trend `f`,
-log-variance `s_μ² ≥ 0`, `η` degrees of freedom and scale `σ² ≥ 0`, the joint prior of
-`(μ, δ)` is the law of `(μ, exp(f(μ) + ε))` for independent `μ ∼ log-N(0, s_μ²)` and
-`ε ∼ t_η(0, σ²)`, so that `log δ = f(μ) + ε`. It is a probability law for `η ≥ 1`. -/
+log-variance `s_μ² ≥ 0`, a natural number `η` of degrees of freedom and scale `σ² ≥ 0`, the joint
+prior of `(μ, δ)` is the law of `(μ, exp(f(μ) + ε))` for independent `μ ∼ log-N(0, s_μ²)` and
+`ε ∼ t_η(0, σ²)`, so that `log δ = f(μ) + ε`. It is a probability law for an integer `η ≥ 1`. -/
 def jointPrior (f : ℝ → ℝ) (sμsq : ℝ≥0) (η : ℕ) (σsq : ℝ≥0) : Measure (ℝ × ℝ) :=
   ((logNormalMeasure 0 sμsq).prod (residualPrior η σsq)).map fun p => (p.1, exp (f p.1 + p.2))
 
@@ -318,9 +322,9 @@ private lemma measurable_residual {f : ℝ → ℝ} (hf : Measurable f) :
     Measurable fun q : ℝ × ℝ => residualOverdispersion f q.1 q.2 :=
   (measurable_log.comp measurable_snd).sub (hf.comp measurable_fst)
 
-/-- **The joint prior is a probability law.** For `η ≥ 1` degrees of freedom, every measurable
-trend `f` and all `s_μ², σ² ≥ 0`, the joint prior of mean and over-dispersion has total mass
-`1`. -/
+/-- **The joint prior is a probability law.** For an integer number of degrees of freedom
+`η ≥ 1`, every trend `f` and all `s_μ², σ² ≥ 0`, the joint prior of mean and over-dispersion has
+total mass `1`. -/
 theorem isProbabilityMeasure_jointPrior (f : ℝ → ℝ) (sμsq : ℝ≥0) {η : ℕ} (hη : 0 < η)
     (σsq : ℝ≥0) : IsProbabilityMeasure (jointPrior f sμsq η σsq) := by
   have := isProbabilityMeasure_residualPrior hη σsq
@@ -328,9 +332,10 @@ theorem isProbabilityMeasure_jointPrior (f : ℝ → ℝ) (sμsq : ℝ≥0) {η 
   infer_instance
 
 /-- **Residual over-dispersion removes the mean–variance confounding.** For a measurable trend
-`f`, `s_μ² ≥ 0`, `η` degrees of freedom and `σ² ≥ 0`, mapping the joint prior of `(μ, δ)` by
-`(μ, δ) ↦ (μ, log δ - f(μ))` gives the product law `log-N(0, s_μ²) ⊗ t_η(0, σ²)`: a priori the
-residual over-dispersion has law `t_η(0, σ²)` whatever the mean expression. -/
+`f`, `s_μ² ≥ 0`, a natural number `η` of degrees of freedom and `σ² ≥ 0`, mapping the joint prior
+of `(μ, δ)` by `(μ, δ) ↦ (μ, log δ - f(μ))` gives the product law
+`log-N(0, s_μ²) ⊗ t_η(0, σ²)`: a priori the residual over-dispersion has law `t_η(0, σ²)`
+whatever the mean expression. -/
 theorem map_residualOverdispersion_jointPrior {f : ℝ → ℝ} (hf : Measurable f) (sμsq : ℝ≥0) (η : ℕ)
     (σsq : ℝ≥0) :
     (jointPrior f sμsq η σsq).map (fun q => (q.1, residualOverdispersion f q.1 q.2)) =
@@ -344,9 +349,9 @@ theorem map_residualOverdispersion_jointPrior {f : ℝ → ℝ} (hf : Measurable
   rw [hid, Measure.map_id]
 
 /-- **Residual over-dispersion is a priori independent of mean expression.** For a measurable
-trend `f`, `s_μ² ≥ 0`, `η ≥ 1` degrees of freedom and `σ² ≥ 0`, under the joint prior of
-`(μ, δ)` the mean `μ` and the residual over-dispersion `log δ - f(μ)` are independent, with laws
-`log-N(0, s_μ²)` and `t_η(0, σ²)`. -/
+trend `f`, `s_μ² ≥ 0`, an integer number of degrees of freedom `η ≥ 1` and `σ² ≥ 0`, under the
+joint prior of `(μ, δ)` the mean `μ` and the residual over-dispersion `log δ - f(μ)` are
+independent, with laws `log-N(0, s_μ²)` and `t_η(0, σ²)`. -/
 theorem indepFun_residualOverdispersion_jointPrior {f : ℝ → ℝ} (hf : Measurable f) (sμsq : ℝ≥0)
     {η : ℕ} (hη : 0 < η) (σsq : ℝ≥0) :
     IndepFun Prod.fst (fun q : ℝ × ℝ => residualOverdispersion f q.1 q.2)
@@ -372,10 +377,10 @@ theorem indepFun_residualOverdispersion_jointPrior {f : ℝ → ℝ} (hf : Measu
     (measurable_residual hf).aemeasurable, h1, h2]
   exact hJ
 
-/-- **Conditional prior of over-dispersion given the mean.** For a trend `f`, `η` degrees of
-freedom and scale `σ² ≥ 0`, the kernel sends mean expression `μ` to the log-`t` law
-`log-t_η(f(μ), σ²)`, the law of `exp(f(μ) + ε)` for `ε ∼ t_η(0, σ²)` (`logTKernel_apply`, for
-measurable `f`). -/
+/-- **Conditional prior of over-dispersion given the mean.** For a trend `f`, a natural number
+`η` of degrees of freedom and scale `σ² ≥ 0`, the kernel sends mean expression `μ` to the log-`t`
+law `log-t_η(f(μ), σ²)`, the law of `exp(f(μ) + ε)` for `ε ∼ t_η(0, σ²)` (`logTKernel_apply`,
+for measurable `f`). -/
 def logTKernel (f : ℝ → ℝ) (η : ℕ) (σsq : ℝ≥0) : Kernel ℝ ℝ :=
   (Kernel.deterministic id measurable_id ×ₖ Kernel.const ℝ (residualPrior η σsq)).map
     fun p => exp (f p.1 + p.2)
@@ -385,9 +390,9 @@ instance isSFiniteKernel_logTKernel (f : ℝ → ℝ) (η : ℕ) (σsq : ℝ≥0
   unfold logTKernel
   infer_instance
 
-/-- **The log-`t` kernel at a mean.** For a measurable trend `f`, `η` degrees of freedom, scale
-`σ² ≥ 0` and mean expression `μ`, the conditional prior of over-dispersion is the image of
-`t_η(0, σ²)` under `ε ↦ exp(f(μ) + ε)`. -/
+/-- **The log-`t` kernel at a mean.** For a measurable trend `f`, a natural number `η` of degrees
+of freedom, scale `σ² ≥ 0` and mean expression `μ`, the conditional prior of over-dispersion is
+the image of `t_η(0, σ²)` under `ε ↦ exp(f(μ) + ε)`. -/
 theorem logTKernel_apply {f : ℝ → ℝ} (hf : Measurable f) (η : ℕ) (σsq : ℝ≥0) (μ : ℝ) :
     logTKernel f η σsq μ = (residualPrior η σsq).map fun e => exp (f μ + e) := by
   have hg : Measurable fun p : ℝ × ℝ => exp (f p.1 + p.2) :=
@@ -396,10 +401,10 @@ theorem logTKernel_apply {f : ℝ → ℝ} (hf : Measurable f) (η : ℕ) (σsq 
     Kernel.const_apply, Measure.dirac_prod, Measure.map_map hg measurable_prodMk_left]
   rfl
 
-/-- **Regression prior as a hierarchical prior.** For a measurable trend `f`, `s_μ² ≥ 0`, `η`
-degrees of freedom and `σ² ≥ 0`, the joint prior of `(μ, δ)` built from `log δ = f(μ) + ε` with
-independent `μ ∼ log-N(0, s_μ²)` and `ε ∼ t_η(0, σ²)` equals the composition
-`μ ∼ log-N(0, s_μ²)`, `δ ∣ μ ∼ log-t_η(f(μ), σ²)`. -/
+/-- **Regression prior as a hierarchical prior.** For a measurable trend `f`, `s_μ² ≥ 0`, a
+natural number `η` of degrees of freedom and `σ² ≥ 0`, the joint prior of `(μ, δ)` built from
+`log δ = f(μ) + ε` with independent `μ ∼ log-N(0, s_μ²)` and `ε ∼ t_η(0, σ²)` equals the
+composition `μ ∼ log-N(0, s_μ²)`, `δ ∣ μ ∼ log-t_η(f(μ), σ²)`. -/
 theorem jointPrior_eq_compProd {f : ℝ → ℝ} (hf : Measurable f) (sμsq : ℝ≥0) (η : ℕ)
     (σsq : ℝ≥0) :
     jointPrior f sμsq η σsq = logNormalMeasure 0 sμsq ⊗ₘ logTKernel f η σsq := by
@@ -412,8 +417,8 @@ theorem jointPrior_eq_compProd {f : ℝ → ℝ} (hf : Measurable f) (sμsq : �
   rfl
 
 /-- **Means and over-dispersions are positive under the joint prior.** For a measurable trend
-`f`, `s_μ² ≥ 0`, `η` degrees of freedom and `σ² ≥ 0`, almost every draw `(μ, δ)` of the joint
-prior has `μ > 0` and `δ > 0`. -/
+`f`, `s_μ² ≥ 0`, a natural number `η` of degrees of freedom and `σ² ≥ 0`, almost every draw
+`(μ, δ)` of the joint prior has `μ > 0` and `δ > 0`. -/
 theorem ae_pos_jointPrior {f : ℝ → ℝ} (hf : Measurable f) (sμsq : ℝ≥0) (η : ℕ) (σsq : ℝ≥0) :
     ∀ᵐ q ∂jointPrior f sμsq η σsq, 0 < q.1 ∧ 0 < q.2 := by
   have hμ : ∀ᵐ x ∂logNormalMeasure 0 sμsq, 0 < x := by
@@ -429,10 +434,10 @@ theorem ae_pos_jointPrior {f : ℝ → ℝ} (hf : Measurable f) (sμsq : ℝ≥0
   filter_upwards [Measure.quasiMeasurePreserving_fst.ae hμ] with p hp
   exact ⟨hp, exp_pos _⟩
 
-/-- **Student's law as a scale mixture of Gaussians.** For `η ≥ 1` degrees of freedom and scale
-`σ² ≥ 0`, drawing a precision `λ ∼ Gamma(η/2, η/2)` (shape, rate) and then
-`ε ∣ λ ∼ N(0, σ²/λ)` gives `ε ∼ t_η(0, σ²)`. Off the support (`λ ≤ 0`) the variance `σ²/λ` is
-read as `0`, which concerns a null set. -/
+/-- **Student's law as a scale mixture of Gaussians.** For an integer number of degrees of
+freedom `η ≥ 1` and scale `σ² ≥ 0`, drawing a precision `λ ∼ Gamma(η/2, η/2)` (shape, rate) and
+then `ε ∣ λ ∼ N(0, σ²/λ)` gives `ε ∼ t_η(0, σ²)`. Off the support (`λ ≤ 0`) the variance `σ²/λ`
+is read as `0`, which concerns a null set. -/
 theorem bind_gaussianReal_gammaMeasure_eq_residualPrior {η : ℕ} (hη : 0 < η) (σsq : ℝ≥0) :
     (gammaMeasure ((η : ℝ) / 2) ((η : ℝ) / 2)).bind
         (fun w => gaussianReal 0 (σsq / w.toNNReal)) = residualPrior η σsq := by
@@ -489,13 +494,15 @@ theorem bind_gaussianReal_gammaMeasure_eq_residualPrior {η : ℕ} (hη : 0 < η
   rw [← key v, Measure.map_apply (by fun_prop) hs]
   rfl
 
-/-- **Conjugate update of the mixing precision.** For `η ≥ 1` degrees of freedom, scale
-`σ² > 0`, a residual value `e` and a precision `λ > 0`, the density of `N(0, σ²/λ)` at `e` times
-the `Gamma(η/2, η/2)` density at `λ` equals `c(e)` times the
+/-- **Conjugate update of the mixing precision.** For an integer number of degrees of freedom
+`η ≥ 1`, scale `σ² > 0`, a residual value `e` and a precision `λ > 0`, the density of
+`N(0, σ²/λ)` at `e` times the `Gamma(η/2, η/2)` density at `λ` equals `c(e)` times the
 `Gamma((η + 1)/2, (η + e²/σ²)/2)` density at `λ` (shape, rate), with
-`c(e) = Γ((η + 1)/2) / (√(η π σ²) Γ(η/2)) · (1 + e²/(η σ²))^{-(η+1)/2}` free of `λ`. So given
-the residual `e`, the full conditional of the precision is
-`λ ∣ e ∼ Gamma((η + 1)/2, (η + e²/σ²)/2)`. -/
+`c(e) = Γ((η + 1)/2) / (√(η π σ²) Γ(η/2)) · (1 + e²/(η σ²))^{-(η+1)/2}` free of `λ`. This is a
+pointwise identity of densities at each `λ > 0`: as a function of `λ`, the Gaussian likelihood
+of `e` times the gamma prior density is proportional to the
+`Gamma((η + 1)/2, (η + e²/σ²)/2)` density, the conjugate form of the update of `λ` given `e`;
+no conditional law is formed as a measure here. -/
 theorem gaussianPDFReal_mul_gammaPDFReal {η : ℕ} (hη : 0 < η) {σsq : ℝ≥0} (hσ : 0 < σsq)
     (e : ℝ) {w : ℝ} (hw : 0 < w) :
     gaussianPDFReal 0 (σsq / w.toNNReal) e * gammaPDFReal ((η : ℝ) / 2) ((η : ℝ) / 2) w =
