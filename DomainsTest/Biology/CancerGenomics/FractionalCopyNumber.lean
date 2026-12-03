@@ -20,8 +20,8 @@ Mixtures of two segments (`0`, `1`), two clones (`0` normal, `1` tumour) and two
 which the normal clone has proportion `1/4` in sample `0` and `1/2` in sample `1`:
 
 * without a whole-genome duplication, the tumour clone has states `(1, 1)` and `(2, 1)`, so
-  segment `0` is diploid in every clone (case 2 of the theorem);
-* after one, it has states `(2, 2)` and `(2, 1)`, of total copy numbers `4` and `3` (case 3).
+  segment `0` has total copy number `2` in every clone (case 1 of the theorem);
+* after one, it has states `(2, 2)` and `(2, 1)`, of total copy numbers `4` and `3` (case 2).
 
 The read-depth ratios use the factors `γ 0 = 2` and `γ 1 = 4`. -/
 
@@ -66,28 +66,29 @@ private def wgdMixture : CopyNumberMixture (Fin 2) (Fin 2) (Fin 2) where
   u := sampleProportions
 
 -- The factors of the read-depth ratios in the two samples.
-private def scale : Fin 2 → ℝ := ![2, 4]
+private def ratioFactor : Fin 2 → ℝ := ![2, 4]
 
--- Read-depth ratios `f s p / scale p` of `noWgdMixture`, indexed by segment then sample.
+-- Read-depth ratios `f s p / ratioFactor p` of `noWgdMixture`, indexed by segment then sample.
 private def noWgdRatio : Fin 2 → Fin 2 → ℝ := ![![1, 1 / 2], ![11 / 8, 5 / 8]]
 
--- Read-depth ratios `f s p / scale p` of `wgdMixture`, indexed by segment then sample.
+-- Read-depth ratios `f s p / ratioFactor p` of `wgdMixture`, indexed by segment then sample.
 private def wgdRatio : Fin 2 → Fin 2 → ℝ := ![![7 / 4, 3 / 4], ![11 / 8, 5 / 8]]
 
 -- `noWgdRatio` is proportional to the fractional copy numbers of `noWgdMixture`, with factors
--- `scale`.
+-- `ratioFactor`.
 private theorem noWgdRatio_spec (s p : Fin 2) :
-    noWgdMixture.fractionalCopyNumber s p = scale p * noWgdRatio s p := by
+    noWgdMixture.fractionalCopyNumber s p = ratioFactor p * noWgdRatio s p := by
   fin_cases s <;> fin_cases p <;>
     norm_num [fractionalCopyNumber, Fin.sum_univ_two, sampleProportions_weights, noWgdMixture,
-      scale, noWgdRatio]
+      ratioFactor, noWgdRatio]
 
--- `wgdRatio` is proportional to the fractional copy numbers of `wgdMixture`, with factors `scale`.
+-- `wgdRatio` is proportional to the fractional copy numbers of `wgdMixture`, with factors
+-- `ratioFactor`.
 private theorem wgdRatio_spec (s p : Fin 2) :
-    wgdMixture.fractionalCopyNumber s p = scale p * wgdRatio s p := by
+    wgdMixture.fractionalCopyNumber s p = ratioFactor p * wgdRatio s p := by
   fin_cases s <;> fin_cases p <;>
     norm_num [fractionalCopyNumber, Fin.sum_univ_two, sampleProportions_weights, wgdMixture,
-      scale, wgdRatio]
+      ratioFactor, wgdRatio]
 
 /-! ### The definitions on concrete values -/
 
@@ -123,7 +124,7 @@ example :
 /-- Segment `0` has total copy number `2` in both clones, so the read-depth ratios give
 `γ 1 = 2 / r 0 1 = 4` and `f 1 1 = 2 * r 1 1 / r 0 1 = 2 * (5/8) / (1/2) = 5/2`, the value of
 `2/2 + 3 * 1/2`. -/
-example : scale 1 = 4 ∧ noWgdMixture.fractionalCopyNumber 1 1 = 5 / 2 := by
+example : ratioFactor 1 = 4 ∧ noWgdMixture.fractionalCopyNumber 1 1 = 5 / 2 := by
   obtain ⟨hγ, hf⟩ := (noWgdMixture.fractionalCopyNumber_eq_of_readDepthRatio
     noWgdRatio_spec).2.1 0 (by decide) 1
   rw [hγ, hf 1]
@@ -135,7 +136,7 @@ example : scale 1 = 4 ∧ noWgdMixture.fractionalCopyNumber 1 1 = 5 / 2 := by
 sample `0` the determinant is `r 0 0 * (3 - 2) - r 1 0 * (4 - 2) = 7/4 - 11/4 = -1`, so
 `γ 0 = 2 * (3 - 4) / (-1) = 2` and `f 0 0 = 2 * (3 - 4) * (7/4) / (-1) = 7/2`, the value of
 `2/4 + 4 * 3/4`. -/
-example : scale 0 = 2 ∧ wgdMixture.fractionalCopyNumber 0 0 = 7 / 2 := by
+example : ratioFactor 0 = 2 ∧ wgdMixture.fractionalCopyNumber 0 0 = 7 / 2 := by
   obtain ⟨hγ, hf⟩ := (wgdMixture.fractionalCopyNumber_eq_of_readDepthRatio wgdRatio_spec).2.2
     0 1 4 3 (by decide) (by decide) 0 (by norm_num [wgdRatio])
   rw [hγ, hf 0]
@@ -143,7 +144,7 @@ example : scale 0 = 2 ∧ wgdMixture.fractionalCopyNumber 0 0 = 7 / 2 := by
 
 /-- In sample `1` the factor times the determinant is
 `4 * (r 0 1 * (3 - 2) - r 1 1 * (4 - 2)) = 4 * (3/4 - 5/4) = -2 = 2 * (3 - 4)`. -/
-example : scale 1 * (wgdRatio 0 1 * ((3 : ℕ) - 2) - wgdRatio 1 1 * ((4 : ℕ) - 2)) =
+example : ratioFactor 1 * (wgdRatio 0 1 * ((3 : ℕ) - 2) - wgdRatio 1 1 * ((4 : ℕ) - 2)) =
     2 * ((3 : ℕ) - (4 : ℕ) : ℝ) :=
   wgdMixture.scale_mul_det_eq wgdRatio_spec (by decide) (by decide) 1
 
@@ -152,8 +153,9 @@ total copy numbers `4` and `3` differ, and zero for segment `0` taken twice. -/
 example : wgdRatio 0 1 * ((3 : ℕ) - 2) ≠ wgdRatio 1 1 * ((4 : ℕ) - 2 : ℝ) ∧
     ¬ wgdRatio 0 1 * ((4 : ℕ) - 2) ≠ wgdRatio 0 1 * ((4 : ℕ) - 2 : ℝ) := by
   refine ⟨(wgdMixture.det_ne_zero_iff wgdRatio_spec (by decide) (by decide)
-    (by norm_num [scale])).2 (by decide), ?_⟩
-  rw [wgdMixture.det_ne_zero_iff wgdRatio_spec (by decide) (by decide) (by norm_num [scale])]
+    (by norm_num [ratioFactor])).2 (by decide), ?_⟩
+  rw [wgdMixture.det_ne_zero_iff wgdRatio_spec (by decide) (by decide)
+    (by norm_num [ratioFactor])]
   exact not_not.mpr rfl
 
 /-! ### Read-depth ratios alone do not fix the scale -/
