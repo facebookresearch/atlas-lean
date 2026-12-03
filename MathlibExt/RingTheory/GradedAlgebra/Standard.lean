@@ -67,7 +67,8 @@ theorem finiteType
   refine ⟨s, ?_⟩
   simpa [s] using hstd.adjoin_eq_top
 
-/-- A standard graded algebra over a Noetherian coefficient ring `A` is Noetherian. -/
+/-- If `A` is Noetherian and `S` is generated as an `A`-algebra by finitely many
+degree-one elements, then `S` is Noetherian. -/
 theorem isNoetherianRing
     [IsNoetherianRing A]
     (hstd : StandardGradedPresentation A S Sgrade r) :
