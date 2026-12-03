@@ -1,6 +1,6 @@
 # Exact division of two additive shares by a public integer
 
-For additive shares $a_0+a_1\equiv a\pmod n$ and a public integer $0<d<n$, the signed quotient satisfies $\mathrm{rdiv}(a,d)\equiv\mathrm{rdiv}(a_0,d)+\mathrm{rdiv}(a_1,d)+\mathrm{corr}\cdot n^1+1-C-B\pmod n$, where $n=n^1d+n^0$ and $\mathrm{corr},B,C$ are integers determined by the shares' signs and low-order remainders.
+For additive shares $a_0+a_1\equiv a\pmod n$ and a public integer $0<d<n$, the signed quotient of $a$ by $d$ is the sum of the shares' signed quotients and correction terms: $\mathrm{rdiv}(a,d)\equiv\mathrm{rdiv}(a_0,d)+\mathrm{rdiv}(a_1,d)+\mathrm{corr}\cdot n^1+1-C-B\pmod n$, where $n=n^1d+n^0$, $\mathrm{corr}$ compares the signs of $a$ and of the shares, $B$ depends on the shares' signs and low-order remainders, and $C$ on these and on $\mathrm{corr}$.
 
 Let $\mathrm{idiv}$ be integer division rounding the quotient toward $-\infty$. For $x\in\mathbb{Z}_n$ with unsigned lift $x_u\in\{0,\dots,n-1\}$, let $n'=\lceil n/2\rceil$ and $\mathrm{rdiv}(x,d)=\mathrm{idiv}(x_u-\mathbf 1\{x_u\ge n'\}n,\,d)\bmod n$. Let $n=n^1d+n^0$ with $0\le n^0<d$; let $a_u,a_0,a_1$ be the lifts of $a$ and of the shares, and $a_b=a_b^1d+a_b^0$ with $0\le a_b^0<d$. Define
 
@@ -13,14 +13,6 @@ $A=a_0^0+a_1^0-(\mathbf 1\{a_0\ge n'\}+\mathbf 1\{a_1\ge n'\}-\mathrm{corr})n^0$
 $$
 \mathrm{rdiv}(a_0,d)+\mathrm{rdiv}(a_1,d)+(\mathrm{corr}\cdot n^1+1-C-B)\equiv\mathrm{rdiv}(a,d)\pmod n .
 $$
-
-## Depends on
-
-None.
-
-## Proof depends on
-
-None.
 
 ## Expansion
 
