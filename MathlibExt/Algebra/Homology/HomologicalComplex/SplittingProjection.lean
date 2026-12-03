@@ -284,7 +284,7 @@ lemma normalizedHomologyProjectorComponent_ofIso (s : Splitting K) (e : K ≅ L)
           s.normalize.hom i (c.prev i) ≫ K.d (c.prev i) i)) ≫ e.hom.f i
   rw [ofIso_dNext_hom, ofIso_prevD_hom]
   simp only [Preadditive.comp_sub, Preadditive.sub_comp,
-    Preadditive.comp_add, Preadditive.add_comp, Category.id_comp, Category.comp_id, hi]
+    Preadditive.comp_add, Preadditive.add_comp, Category.id_comp, hi]
 
 /--
 Let K,L be c-complexes in a preadditive category C, s a splitting of K and e:K≅L a complex
@@ -309,7 +309,7 @@ lemma normalizedHomologyProjectorComponent_map (s : Splitting K)
     (s.map F).normalizedHomologyProjectorComponent i =
       F.map (s.normalizedHomologyProjectorComponent i) := by
   simp only [normalizedHomologyProjectorComponent, map_normalize]
-  change 𝟙 (F.obj (K.X i)) -
+  change 𝟙 (((F.mapHomologicalComplex c).obj K).X i) -
       (((F.mapHomologicalComplex c).obj K).d i (c.next i) ≫
           (s.normalize.map F).hom (c.next i) i +
         (s.normalize.map F).hom i (c.prev i) ≫
