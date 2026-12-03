@@ -18,15 +18,44 @@ example (O : Subring ℂ) (ε : DirichletCharacter ℂ 4) (hε : ∀ d, ε d ∈
     ε (3 : ZMod 4) * (3 : ℂ) ^ (2 - 1) ∈ O := by
   simpa using mem_e (k := 2) hε 3
 
+-- For `p ∤ n`, the coefficient of `q^n` in `f | T_p` is `a_{pn}(f)`: the second term of (1.6.1)
+-- is absent.
+example {N k : ℕ} (ε : DirichletCharacter ℂ N)
+    (f : ModularForm (CongruenceSubgroup.Gamma1 N) (k : ℤ)) {p n : ℕ} (h : ¬p ∣ n) :
+    heckeCoeff N ε f p n = ModularFormClass.qCoeff f (p * n) := by
+  simp [heckeCoeff, h]
+
+-- For a prime `p ∤ Nℓ`, the eigenvalue `a p` lies in the field `k_f`.
+example (O : Subring ℂ) [IsLocalRing O] (N ℓ : ℕ) (ε : DirichletCharacter ℂ N)
+    (a : ℕ → IsLocalRing.ResidueField O) {p : ℕ} (hp : p.Prime) (hpN : ¬p ∣ N * ℓ) :
+    a p ∈ kf O N ℓ ε a :=
+  Subfield.subset_closure ⟨p, hp, hpN, Or.inl rfl⟩
+
+-- `repOf ρ` acts on column vectors: `σ` sends `v` to `ρ(σ) *ᵥ v`.
+example {F : Type} [Field F] (ρ : GQ →* GL (Fin 2) F) (σ : GQ) (v : Fin 2 → F) :
+    repOf ρ σ v = Matrix.mulVec (ρ σ : Matrix (Fin 2) (Fin 2) F) v :=
+  rfl
+
+-- The zero form is never a datum: a datum is `≢ 0` modulo `𝔪`.
+example (O : Subring ℂ) [IsLocalRing O] (N ℓ k : ℕ) (ε : DirichletCharacter ℂ N)
+    (a : ℕ → IsLocalRing.ResidueField O) :
+    ¬IsDatum O N ℓ k ε 0 a := by
+  rintro ⟨-, -, -, -, ⟨n, hn⟩, -⟩
+  apply hn
+  refine ⟨0, Ideal.zero_mem _, ?_⟩
+  simp [UpperHalfPlane.qExpansion_zero]
+
+-- An attached representation identifies `F` with the field `k_f` through `ι`.
+example (O : Subring ℂ) [IsLocalRing O] (N ℓ k : ℕ) (ε : DirichletCharacter ℂ N)
+    (a : ℕ → IsLocalRing.ResidueField O) {F : Type} [Field F] (ρ : GQ →* GL (Fin 2) F)
+    (ι : F →+* IsLocalRing.ResidueField O) (h : IsAttached O N ℓ k ε a ρ ι) :
+    Set.range ι = kf O N ℓ ε a :=
+  h.1
+
 -- `heckeCoeff` when `p ∣ n`: at level `4`, `p = 3` and `n = 6`, it is `a₁₈ + ε(3) 3^(k-1) a₂`.
 example {k : ℕ} (ε : DirichletCharacter ℂ 4) (f : ModularForm (Gamma1 4) (k : ℤ)) :
     heckeCoeff 4 ε f 3 6 =
       qCoeff f 18 + ε ((3 : ℕ) : ZMod 4) * ((3 : ℕ) : ℂ) ^ (k - 1) * qCoeff f 2 := by
-  norm_num [heckeCoeff]
-
--- `heckeCoeff` when `p ∤ n`: at level `4`, `p = 3` and `n = 2`, it is `a₆` alone.
-example {k : ℕ} (ε : DirichletCharacter ℂ 4) (f : ModularForm (Gamma1 4) (k : ℤ)) :
-    heckeCoeff 4 ε f 3 2 = qCoeff f 6 := by
   norm_num [heckeCoeff]
 
 -- A datum has positive weight: no form of weight `0` is one.
@@ -34,15 +63,6 @@ example (O : Subring ℂ) [IsLocalRing O] (ε : DirichletCharacter ℂ 4)
     (f : ModularForm (Gamma1 4) ((0 : ℕ) : ℤ)) (a : ℕ → IsLocalRing.ResidueField O) :
     ¬IsDatum O 4 3 0 ε f a :=
   fun h ↦ absurd h.1 (by norm_num)
-
--- The zero form is not a datum: a datum has a coefficient outside the maximal ideal.
-example (O : Subring ℂ) [IsLocalRing O] (N ℓ k : ℕ) (ε : DirichletCharacter ℂ N)
-    (a : ℕ → IsLocalRing.ResidueField O) :
-    ¬IsDatum O N ℓ k ε (0 : ModularForm (Gamma1 N) (k : ℤ)) a := by
-  rintro ⟨-, -, -, -, ⟨n, hn⟩, -⟩
-  apply hn
-  refine ⟨0, zero_mem _, ?_⟩
-  simp [ModularFormClass.qCoeff, UpperHalfPlane.qExpansion_zero]
 
 -- `k_f` contains the eigenvalue and the reduction of `ε(p)` at a good prime: `p = 5` for
 -- `N = 4` and `ℓ = 3`.
