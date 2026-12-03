@@ -96,7 +96,8 @@ theorem coefficientChangeSpectralObject_app_hom_app (γ : U ⟶ V) (ι : Type uI
 
 /-- Identity coefficient transformations induce identity transformations of spectral objects. -/
 @[simp]
-theorem coefficientChangeSpectralObject_id (U : C ⥤ D) [U.PreservesZeroMorphisms] [U.PreservesHomology]
+theorem coefficientChangeSpectralObject_id (U : C ⥤ D)
+    [U.PreservesZeroMorphisms] [U.PreservesHomology]
     (ι : Type uI) [Category.{vI} ι] :
     NatTrans.coefficientChangeSpectralObject (𝟙 U) ι = 𝟙 (U.coefficientChangeSpectralObject ι) := by
   apply NatTrans.ext
@@ -111,7 +112,8 @@ of transformations of spectral-object functors. -/
 @[simp]
 theorem coefficientChangeSpectralObject_comp (γ : U ⟶ V) (η : V ⟶ W)
     (ι : Type uI) [Category.{vI} ι] :
-    (γ ≫ η).coefficientChangeSpectralObject ι = γ.coefficientChangeSpectralObject ι ≫ η.coefficientChangeSpectralObject ι := by
+    (γ ≫ η).coefficientChangeSpectralObject ι =
+      γ.coefficientChangeSpectralObject ι ≫ η.coefficientChangeSpectralObject ι := by
   apply NatTrans.ext
   funext X
   apply Abelian.SpectralObject.Hom.ext
@@ -205,13 +207,13 @@ preservation, without adding hypotheses to either coefficient functor. -/
 instance preservesHomology_comp (U : C ⥤ D)
     [U.Additive] [U.PreservesHomology] (V : D ⥤ E) [V.Additive] [V.PreservesHomology] :
     (U ⋙ V).PreservesHomology := by
-  letI instFiniteLimitsFirst : PreservesFiniteLimits U :=
+  let instFiniteLimitsFirst : PreservesFiniteLimits U :=
     Functor.preservesFiniteLimits_of_preservesHomology U
-  letI instFiniteColimitsFirst : PreservesFiniteColimits U :=
+  let instFiniteColimitsFirst : PreservesFiniteColimits U :=
     Functor.preservesFiniteColimits_of_preservesHomology U
-  letI instFiniteLimitsSecond : PreservesFiniteLimits V :=
+  let instFiniteLimitsSecond : PreservesFiniteLimits V :=
     Functor.preservesFiniteLimits_of_preservesHomology V
-  letI instFiniteColimitsSecond : PreservesFiniteColimits V :=
+  let instFiniteColimitsSecond : PreservesFiniteColimits V :=
     Functor.preservesFiniteColimits_of_preservesHomology V
   infer_instance
 

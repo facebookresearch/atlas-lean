@@ -85,7 +85,7 @@ private instance inclusion_mono : Mono inclusion := by
     exact ⟨fun f g _ => hz.eq_of_tgt _ _⟩
 
 private instance zero_mono : Mono (0 : O ⟶ F₀) :=
-  ⟨fun f g _ => HomologicalComplex.isZero_zero.eq_of_tgt _ _⟩
+  ⟨fun _f _g _ => HomologicalComplex.isZero_zero.eq_of_tgt _ _⟩
 
 private abbrev diagram : Fin 3 ⥤ CochainComplex C ℤ := mk₂ (0 : O ⟶ F₀) inclusion
 
@@ -207,7 +207,7 @@ private theorem rawCone_cycle : rawConeRepresentative ≫ rawCone.d (-1) 0 = 0 :
         (f := (CochainComplex.mappingCone.fst inclusion).1.v (-1) 0 (by rfl))
         (Z := F₀.X 1)
       exact (congrArg (fun a : rawCone.X (-1) ⟶ F₀.X 1 => -a) hz).trans neg_zero
-    simpa only [Category.assoc, hd, comp_zero, zero_comp]
+    simp only [Category.assoc, hd, comp_zero, zero_comp]
   · have hs : rawConeRepresentative ≫ rawCone.d (-1) 0 ≫
         (CochainComplex.mappingCone.snd inclusion).v 0 0 (add_zero _) = 0 := by
       calc
@@ -253,7 +253,7 @@ private theorem rawCone_to_quotient_class :
   dsimp only [rawConeClass, rawConeCycles]
   rw [Category.assoc, HomologicalComplex.homologyπ_naturality,
     HomologicalComplex.liftCycles_comp_cyclesMap_assoc]
-  simpa only [rawCone_quotient_representative]
+  simp only [rawCone_quotient_representative]
 
 -- This is the actual native triangle component, decoded through the shift, not a
 -- user-supplied boundary output. Its cochain is Mathlib's negative first projection.
@@ -266,7 +266,7 @@ private theorem native_minus_first_of_raw :
   simp only [nativeMinusFirst, rawConeRepresentative, add_comp, neg_comp,
     Category.assoc, CochainComplex.mappingCone.inl_v_triangle_mor₃_f_assoc,
     CochainComplex.mappingCone.inr_f_triangle_mor₃_f_assoc,
-    comp_neg, neg_neg, comp_zero, zero_comp, neg_zero, add_zero,
+    comp_neg, neg_neg, comp_zero, zero_comp, add_zero,
     Iso.inv_hom_id, Category.comp_id]
 
 private abbrev nativeConeBoundary : rawCone.homology (-1) ⟶ F₀.homology 0 :=
