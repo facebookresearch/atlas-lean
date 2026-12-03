@@ -16,8 +16,9 @@ import Mathlib.Tactic.FieldSimp
 
 /-! Tests of the discrete hardcore Poisson model of reinfections: the infection count on concrete
 exposure patterns, Cherednik's term `P(r, N, β)`, the weights for `N = 4` and `L = 1` by brute
-force at `β = 1/2` and from `infectionCount_distribution` for every `β`, the positivity range, the
-derivative form, and the continuous limit for `L_N = N`, `L_N = 0` and `L_N = 2 ⌊N / 5⌋`. -/
+force at `β = 1/2` and from `infectionCount_distribution` for every `β`, the positivity range and
+why it needs `0 < β < 1`, the derivative form, and the continuous limit for `L_N = N`, `L_N = 0`
+and `L_N = 2 ⌊N / 5⌋`. -/
 
 open Domains.Biology.Epidemiology.ReinfectionCounts
 open Filter Topology ProbabilityTheory Finset
@@ -141,6 +142,15 @@ example (β : ℝ) (h0 : 0 < β) (h1 : β < 1) :
     rw [h]
     exact MeasureTheory.measureReal_nonneg
   linarith [not_lt.mp hnot]
+
+/-- Why item 4 needs `0 < β < 1`: for `N = 2` and `L = 1`, both `r = 0` and `r = 1` satisfy
+`r ≤ (N + L) / (L + 1) = 3/2`, yet `π_1 = 0` at `β = 0` and `π_0 = 0` at `β = 1`. -/
+example : infectionWeight 2 1 0 1 = 0 ∧ infectionWeight 2 1 1 0 = 0 := by
+  constructor
+  · rw [infectionCount_distribution.2.1 2 1 0 le_rfl zero_le_one 1]
+    norm_num [hardcoreTerm]
+  · rw [infectionCount_distribution.2.2.2.2.2.1 2 1 1 zero_le_one le_rfl]
+    norm_num
 
 /-- `π_0 = (1 - β)^4` whatever the immunity interval. -/
 example (β : ℝ) (h0 : 0 ≤ β) (h1 : β ≤ 1) (L : ℕ) : infectionWeight 4 L β 0 = (1 - β) ^ 4 :=
