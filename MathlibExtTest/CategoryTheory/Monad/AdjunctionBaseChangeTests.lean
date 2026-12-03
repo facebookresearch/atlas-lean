@@ -48,12 +48,12 @@ private def identityMateBaseChange (adj : L ⊣ R) :
 
 -- The construction recovers the identity monad comparison from a genuine mate calculation.
 example (adj : L ⊣ R) (X : C) :
-    (identityMateBaseChange adj).comparison.hom.app X = 𝟙 (adj.toMonad.obj X) := by
+    (identityMateBaseChange adj).comparison.app X = 𝟙 (adj.toMonad.obj X) := by
   let _ : IsIso (mateEquiv adj adj (identityLeftSquare L).hom) := by
     rw [identityLeftSquare_mate]
     infer_instance
-  change (monadComparisonIso adj adj (identityLeftSquare L)).hom.app X = _
-  rw [monadComparisonIso_hom_app]
+  change (monadBaseChangeComparisonIso adj adj (identityLeftSquare L)).hom.app X = _
+  rw [monadBaseChangeComparisonIso_hom_app]
   change R.map ((identityLeftSquare L).hom.app X) ≫
     (asIso (mateEquiv adj adj (identityLeftSquare L).hom)).inv.app (L.obj X) =
       𝟙 (R.obj (L.obj X))
@@ -84,13 +84,13 @@ example (adj₁ : L₁ ⊣ R₁) (adj₂ : L₂ ⊣ R₂) (adjG : K ⊣ G) (adjH
 -- The inverse horizontal mate is the uniqueness comparison of the composite right adjoints.
 example (adj₁ : L₁ ⊣ R₁) (adj₂ : L₂ ⊣ R₂) (adjG : K ⊣ G) (adjH : M ⊣ H)
     (S : ExactMateSquare adjG adjH L₁ L₂) (X : A) :
-    (S.strongEMBaseChange adj₁ adj₂).comparison.hom.app X =
+    (S.strongEMBaseChange adj₁ adj₂).comparison.app X =
       R₂.map (S.right.hom.app X) ≫
         ((adjG.comp adj₁).rightAdjointUniq
           ((adj₂.comp adjH).ofNatIsoLeft S.left)).inv.app (L₁.obj X) := by
   let _ : IsIso (mateEquiv adj₁ adj₂ S.right.hom) := S.isIso_horizontalMate adj₁ adj₂
-  change (monadComparisonIso adj₁ adj₂ S.right).hom.app X = _
-  rw [monadComparisonIso_hom_app]
+  change (monadBaseChangeComparisonIso adj₁ adj₂ S.right).hom.app X = _
+  rw [monadBaseChangeComparisonIso_hom_app]
   change R₂.map (S.right.hom.app X) ≫ (S.horizontalMateIso adj₁ adj₂).inv.app (L₁.obj X) = _
   rw [S.horizontalMateIso_inv_eq_rightAdjointUniq_inv]
 

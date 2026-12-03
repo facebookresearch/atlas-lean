@@ -1,9 +1,11 @@
 /-
-Copyright (c) 2026. All rights reserved.
-Released under Apache 2.0 license as described in the file LICENSE.
+Copyright (c) Meta Platforms, Inc. and affiliates.
+All rights reserved.
+
+This source code is licensed under the license found in the
+LICENSE file in the root directory of this source tree.
 -/
 
--- Author: @toskua
 module
 
 public import MathlibExt.CategoryTheory.Monad.EilenbergMooreBaseChange
@@ -11,7 +13,7 @@ public import MathlibExt.CategoryTheory.Adjunction.MateUniqueness
 public import Mathlib.CategoryTheory.Monad.Adjunction
 
 /-!
-# Monad base change from a Beck--Chevalley square
+# Monad base change from an adjunction square
 
 An invertible square of left adjoints with invertible right mate induces strong base
 change between the adjunction monads. The unit and multiplication equations follow
@@ -19,8 +21,6 @@ from the mate identities. For an exact square with four adjunctions, the inverti
 of the horizontal mate follows from uniqueness of composite right adjoints.
 
 The construction uses Mathlib's mate correspondence and the exact-square API directly.
-
-Adapted from `SyntheticGeometry/CategoryTheory/Monad/AdjunctionBaseChange.lean`.
 -/
 
 @[expose] public section
@@ -40,7 +40,7 @@ variable {G : Functor A C} {H : Functor B D}
 
 /-- The invertible monad comparison induced by a square of left adjoints with invertible right
 mate.  Its component is `R₂(α)`, followed by the inverse mate at the free object. -/
-def monadComparisonIso (alpha : G ⋙ L₂ ≅ L₁ ⋙ H)
+def monadBaseChangeComparisonIso (alpha : G ⋙ L₂ ≅ L₁ ⋙ H)
     [IsIso (mateEquiv adj₁ adj₂ alpha.hom)] :
     G ⋙ adj₂.toMonad.toFunctor ≅ adj₁.toMonad.toFunctor ⋙ G :=
   (Functor.associator G L₂ R₂).symm ≪≫
@@ -51,9 +51,9 @@ def monadComparisonIso (alpha : G ⋙ L₂ ≅ L₁ ⋙ H)
             (Functor.associator L₁ R₁ G).symm
 
 @[simp]
-theorem monadComparisonIso_hom_app (alpha : G ⋙ L₂ ≅ L₁ ⋙ H)
+theorem monadBaseChangeComparisonIso_hom_app (alpha : G ⋙ L₂ ≅ L₁ ⋙ H)
     [IsIso (mateEquiv adj₁ adj₂ alpha.hom)] (X : A) :
-    (monadComparisonIso adj₁ adj₂ alpha).hom.app X =
+    (monadBaseChangeComparisonIso adj₁ adj₂ alpha).hom.app X =
       R₂.map (alpha.hom.app X) ≫
         (asIso (mateEquiv adj₁ adj₂ alpha.hom)).inv.app (L₁.obj X) := by
   change
@@ -68,12 +68,12 @@ theorem monadComparisonIso_hom_app (alpha : G ⋙ L₂ ≅ L₁ ⋙ H)
     Category.id_comp, Category.comp_id]
 
 /-- The mate-induced comparison respects the units of the adjunction monads. -/
-theorem monadComparisonIso_unit_app (alpha : G ⋙ L₂ ≅ L₁ ⋙ H)
+theorem monadBaseChangeComparisonIso_unit_app (alpha : G ⋙ L₂ ≅ L₁ ⋙ H)
     [IsIso (mateEquiv adj₁ adj₂ alpha.hom)] (X : A) :
     adj₂.toMonad.η.app (G.obj X) ≫
-        (monadComparisonIso adj₁ adj₂ alpha).hom.app X =
+        (monadBaseChangeComparisonIso adj₁ adj₂ alpha).hom.app X =
       G.map (adj₁.toMonad.η.app X) := by
-  rw [monadComparisonIso_hom_app]
+  rw [monadBaseChangeComparisonIso_hom_app]
   change adj₂.unit.app (G.obj X) ≫
       R₂.map (alpha.hom.app X) ≫
         (asIso (mateEquiv adj₁ adj₂ alpha.hom)).inv.app (L₁.obj X) =
@@ -86,15 +86,15 @@ theorem monadComparisonIso_unit_app (alpha : G ⋙ L₂ ≅ L₁ ⋙ H)
   simp
 
 /-- The mate-induced comparison respects the multiplications of the adjunction monads. -/
-theorem monadComparisonIso_multiplication_app
+theorem monadBaseChangeComparisonIso_multiplication_app
     (alpha : G ⋙ L₂ ≅ L₁ ⋙ H)
     [IsIso (mateEquiv adj₁ adj₂ alpha.hom)] (X : A) :
     adj₂.toMonad.μ.app (G.obj X) ≫
-        (monadComparisonIso adj₁ adj₂ alpha).hom.app X =
-      adj₂.toMonad.map ((monadComparisonIso adj₁ adj₂ alpha).hom.app X) ≫
-        (monadComparisonIso adj₁ adj₂ alpha).hom.app (adj₁.toMonad.obj X) ≫
+        (monadBaseChangeComparisonIso adj₁ adj₂ alpha).hom.app X =
+      adj₂.toMonad.map ((monadBaseChangeComparisonIso adj₁ adj₂ alpha).hom.app X) ≫
+        (monadBaseChangeComparisonIso adj₁ adj₂ alpha).hom.app (adj₁.toMonad.obj X) ≫
           G.map (adj₁.toMonad.μ.app X) := by
-  simp only [monadComparisonIso_hom_app]
+  simp only [monadBaseChangeComparisonIso_hom_app]
   change
     R₂.map (adj₂.counit.app (L₂.obj (G.obj X))) ≫
         (R₂.map (alpha.hom.app X) ≫
@@ -179,14 +179,15 @@ theorem monadComparisonIso_multiplication_app
       rw [L₂.map_comp, R₂.map_comp]
       simp only [Category.assoc]
 
-/-- A Beck--Chevalley square of left adjoints induces strong algebraic base change.  The
-hypothesis is intrinsic: its right mate is invertible. -/
+/-- An invertible square of left adjoints with invertible right mate induces a strong monad
+comparison. At `X` it is `R₂.map (alpha.hom.app X)` followed by the inverse mate at `L₁.obj X`. -/
 def strongEMBaseChange (alpha : G ⋙ L₂ ≅ L₁ ⋙ H)
     [IsIso (mateEquiv adj₁ adj₂ alpha.hom)] :
     Monad.StrongEMBaseChange adj₁.toMonad adj₂.toMonad G where
-  comparison := monadComparisonIso adj₁ adj₂ alpha
-  unit_app := monadComparisonIso_unit_app adj₁ adj₂ alpha
-  multiplication_app := monadComparisonIso_multiplication_app adj₁ adj₂ alpha
+  comparison := (monadBaseChangeComparisonIso adj₁ adj₂ alpha).hom
+  unit_app := monadBaseChangeComparisonIso_unit_app adj₁ adj₂ alpha
+  multiplication_app := monadBaseChangeComparisonIso_multiplication_app adj₁ adj₂ alpha
+  comparison_isIso := (monadBaseChangeComparisonIso adj₁ adj₂ alpha).isIso_hom
 
 
 /-- An exact square of four adjunctions induces strong monad base change. The required

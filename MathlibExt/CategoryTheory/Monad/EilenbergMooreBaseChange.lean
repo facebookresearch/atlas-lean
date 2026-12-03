@@ -1,9 +1,11 @@
 /-
-Copyright (c) 2026. All rights reserved.
-Released under Apache 2.0 license as described in the file LICENSE.
+Copyright (c) Meta Platforms, Inc. and affiliates.
+All rights reserved.
+
+This source code is licensed under the license found in the
+LICENSE file in the root directory of this source tree.
 -/
 
--- Author: @toskua
 module
 
 public import Mathlib.CategoryTheory.Monad.Algebra
@@ -19,8 +21,6 @@ carrier adjunction are compatible transformations, that adjunction lifts as well
 An invertible comparison additionally transports free algebras by a natural isomorphism.
 All categories have independent object and morphism universes. No limit, closedness,
 or monadicity hypothesis is used.
-
-Adapted from `SyntheticGeometry/CategoryTheory/Monad/EilenbergMooreBaseChange.lean`.
 -/
 
 @[expose] public section
@@ -40,12 +40,17 @@ namespace Monad
 
 variable (T : Monad C) (S : Monad D) (F : C ⥤ D)
 
-/-- A base-change comparison for Eilenberg--Moore algebras.
+/-- For monads `T` on `C` and `S` on `D` and a carrier functor `F : C ⥤ D`, a natural
+comparison `λ : F ⋙ S ⟶ T ⋙ F` between functors `C ⥤ D`, satisfying for every `X : C`:
 
-The orientation `S F ⟶ F T` is precisely the one that sends a `T`-action
-`T X ⟶ X` to the composite `S(F X) ⟶ F(T X) ⟶ F X`. -/
+$$\eta^S_{FX} \gg \lambda_X = F(\eta^T_X),$$
+
+$$\mu^S_{FX} \gg \lambda_X = S(\lambda_X) \gg \lambda_{TX} \gg F(\mu^T_X).$$
+
+These are the unit and multiplication axioms for the monad comparison. -/
 structure EMBaseChange where
-  /-- Comparison of the two underlying endofunctors. -/
+  /-- The natural comparison between the composites `F ⋙ S` and `T ⋙ F`, both functors
+  from `C` to `D`. -/
   comparison : F ⋙ S.toFunctor ⟶ T.toFunctor ⋙ F
   /-- Compatibility with the monad units. -/
   unit_app : ∀ X,
@@ -59,7 +64,8 @@ namespace EMBaseChange
 
 variable {T S F}
 
-/-- Transport an Eilenberg--Moore algebra through a monad base-change comparison. -/
+/-- Transport a `T`-algebra `(A, a)` to the `S`-algebra
+`(F.obj A, M.comparison.app A ≫ F.map a)`. -/
 def liftObj (M : EMBaseChange T S F) (A : T.Algebra) : S.Algebra where
   A := F.obj A.A
   a := M.comparison.app A.A ≫ F.map A.a
@@ -114,7 +120,7 @@ def liftObj (M : EMBaseChange T S F) (A : T.Algebra) : S.Algebra where
         rw [S.map_comp]
         exact (Category.assoc _ _ _).symm
 
-/-- Transport a morphism of Eilenberg--Moore algebras through base change. -/
+/-- Transport an algebra morphism `f` by the carrier morphism `F.map f.f`. -/
 def liftMap (M : EMBaseChange T S F) {A B : T.Algebra} (f : A ⟶ B) :
     M.liftObj A ⟶ M.liftObj B where
   f := F.map f.f
@@ -143,7 +149,8 @@ def liftMap (M : EMBaseChange T S F) {A B : T.Algebra} (f : A ⟶ B) :
       _ = (M.comparison.app A.A ≫ F.map A.a) ≫
           F.map f.f := (Category.assoc _ _ _).symm
 
-/-- The induced functor between Eilenberg--Moore categories. -/
+/-- The algebra transport functor: `(A, a) ↦ (F.obj A, M.comparison.app A ≫ F.map a)`
+on objects, and `f ↦ F.map f.f` on carrier morphisms. -/
 def lift (M : EMBaseChange T S F) : T.Algebra ⥤ S.Algebra where
   obj := M.liftObj
   map := M.liftMap
@@ -186,7 +193,8 @@ def liftIdIso (T : Monad C) : (id T).lift ≅ 𝟭 T.Algebra :=
 variable {E : Type u₃} [Category.{v₃} E]
 variable {U : Monad E} {G : D ⥤ E}
 
-/-- Composition of lax Eilenberg--Moore base-change comparisons. -/
+/-- The composite comparison at `X` is
+`N.comparison.app (F.obj X) ≫ G.map (M.comparison.app X)`. -/
 def comp (M : EMBaseChange T S F) (N : EMBaseChange S U G) :
     EMBaseChange T U (F ⋙ G) where
   comparison :=
@@ -295,9 +303,11 @@ def liftCompIso (M : EMBaseChange T S F) (N : EMBaseChange S U G) :
 
 variable {F₁ F₂ F₃ : C ⥤ D}
 
-/-- A compatible transformation between Eilenberg--Moore base changes is a natural
-transformation of the carrier functors commuting with the monad comparisons.
-This equation lets the transformation act on algebras through the transport functors. -/
+/-- A carrier natural transformation `α : F₁ ⟶ F₂` whose components satisfy the square
+
+$$S(\alpha_X) \gg \lambda^N_X = \lambda^M_X \gg \alpha_{TX}$$
+
+for every `X : C`, where `λ^M` and `λ^N` are the comparisons of `M` and `N`. -/
 structure TwoCell (M : EMBaseChange T S F₁) (N : EMBaseChange T S F₂) where
   /-- The transformation between the underlying carrier functors. -/
   carrier : F₁ ⟶ F₂
@@ -332,8 +342,8 @@ variable {G₁ G₂ : D ⥤ E}
 variable {M₁ : EMBaseChange T S F₁} {M₂ : EMBaseChange T S F₂}
 variable {N₁ : EMBaseChange S U G₁} {N₂ : EMBaseChange S U G₂}
 
-/-- Horizontal composition of compatible 2-cells.  Together with `id` and `comp`, this is the
-2-dimensional composition law for lax monad base change. -/
+/-- Binary horizontal composition of compatible carrier transformations. Its carrier component
+at `X` is `β.carrier.app (F₁.obj X) ≫ G₂.map (α.carrier.app X)`. -/
 def hcomp (α : TwoCell M₁ M₂) (β : TwoCell N₁ N₂) :
     TwoCell (M₁.comp N₁) (M₂.comp N₂) where
   carrier := α.carrier ◫ β.carrier
@@ -360,7 +370,7 @@ def hcomp (α : TwoCell M₁ M₂) (β : TwoCell N₁ N₂) :
       G₂.map (M₁.comparison.app X) ≫
         G₂.map (α.carrier.app (T.obj X)) :=
       G₂.map_comp _ _
-    erw [hmap]
+    rw [hmap]
     slice_lhs 2 3 => exact
       (β.carrier.naturality (M₁.comparison.app X)).symm
     simp only [Functor.comp_obj, Category.assoc]
@@ -415,8 +425,9 @@ theorem lift_hcomp (α : TwoCell M₁ M₂) (β : TwoCell N₁ N₂) :
   simp [lift, hcomp, EMBaseChange.liftCompIso, EMBaseChange.lift,
     EMBaseChange.liftObj, EMBaseChange.liftMap, NatIso.ofComponents, Algebra.isoMk]
 
-/-- An invertible compatible carrier transformation lifts to an isomorphism of
-algebra transport functors. Compatibility of the inverse follows automatically. -/
+/-- A carrier isomorphism `e : F₁ ≅ F₂` whose forward map satisfies the monad-comparison
+square lifts to an isomorphism of algebra transport functors. At the algebra `(A, a)`, the
+forward and inverse carrier components are `e.hom.app A` and `e.inv.app A`, respectively. -/
 def liftIso (e : F₁ ≅ F₂)
     (compatibility_app : ∀ X,
       S.map (e.hom.app X) ≫ N.comparison.app X =
@@ -514,50 +525,61 @@ end LiftAdjunction
 
 end EMBaseChange
 
-/-- An invertible Eilenberg--Moore base-change comparison.  This is the strong
-Beck--Chevalley datum expected from pullback of an internal algebraic theory. -/
-structure StrongEMBaseChange where
-  /-- Invertible comparison `S F ≅ F T`. -/
-  comparison : F ⋙ S.toFunctor ≅ T.toFunctor ⋙ F
-  /-- Compatibility with the monad units. -/
-  unit_app : ∀ X,
-    S.η.app (F.obj X) ≫ comparison.hom.app X = F.map (T.η.app X)
-  /-- Compatibility with the monad multiplications. -/
-  multiplication_app : ∀ X,
-    S.μ.app (F.obj X) ≫ comparison.hom.app X =
-      S.map (comparison.hom.app X) ≫ comparison.hom.app (T.obj X) ≫
-        F.map (T.μ.app X)
+/-- For monads `T` on `C` and `S` on `D` and `F : C ⥤ D`, an invertible natural comparison
+`λ : F ⋙ S ≅ T ⋙ F` between functors `C ⥤ D`. Its forward map satisfies for every `X : C`:
+
+$$\eta^S_{FX} \gg \lambda_X = F(\eta^T_X),$$
+
+$$\mu^S_{FX} \gg \lambda_X = S(\lambda_X) \gg \lambda_{TX} \gg F(\mu^T_X).$$
+
+The structure extends `EMBaseChange` with invertibility of that same comparison. -/
+structure StrongEMBaseChange extends EMBaseChange T S F where
+  /-- Invertibility of the inherited comparison `F ⋙ S ⟶ T ⋙ F`. -/
+  comparison_isIso : IsIso comparison
+
+attribute [instance] StrongEMBaseChange.comparison_isIso
 
 namespace StrongEMBaseChange
 
 variable {T S F}
 
-/-- Forget invertibility and retain the algebra-transport comparison. -/
-def toEMBaseChange (M : StrongEMBaseChange T S F) : EMBaseChange T S F where
-  comparison := M.comparison.hom
-  unit_app := M.unit_app
-  multiplication_app := M.multiplication_app
+/-- The natural isomorphism determined by the inherited invertible comparison. -/
+def comparisonIso (M : StrongEMBaseChange T S F) :
+    F ⋙ S.toFunctor ≅ T.toFunctor ⋙ F :=
+  asIso M.comparison
+
+/-- The forward map of the derived isomorphism is the inherited comparison itself. -/
+@[simp]
+theorem comparisonIso_hom (M : StrongEMBaseChange T S F) :
+    M.comparisonIso.hom = M.comparison :=
+  rfl
+
+/-- The inverse of the derived isomorphism is the categorical inverse of the base comparison. -/
+@[simp]
+theorem comparisonIso_inv (M : StrongEMBaseChange T S F) :
+    M.comparisonIso.inv = inv M.comparison :=
+  rfl
 
 /-- The functor induced by a strong base-change comparison on Eilenberg--Moore algebras. -/
 def lift (M : StrongEMBaseChange T S F) : T.Algebra ⥤ S.Algebra :=
   M.toEMBaseChange.lift
 
-/-- Strong base change carries free algebras to free algebras.  This is the algebraic
-Beck--Chevalley isomorphism, not merely an objectwise preservation statement. -/
+/-- The natural comparison of free-algebra transports. Its carrier component at `X` is
+`M.comparison.app X : S.obj (F.obj X) ⟶ F.obj (T.obj X)`. -/
 def freeIso (M : StrongEMBaseChange T S F) :
     F ⋙ S.free ≅ T.free ⋙ M.lift :=
   NatIso.ofComponents
-    (fun X => Algebra.isoMk (M.comparison.app X) (by
-      change S.map (M.comparison.hom.app X) ≫
-          (M.comparison.hom.app (T.obj X) ≫ F.map (T.μ.app X)) =
-        S.μ.app (F.obj X) ≫ M.comparison.hom.app X
+    (fun X => Algebra.isoMk (M.comparisonIso.app X) (by
+      change S.map (M.comparison.app X) ≫
+          (M.comparison.app (T.obj X) ≫ F.map (T.μ.app X)) =
+        S.μ.app (F.obj X) ≫ M.comparison.app X
       simpa only [Category.assoc] using (M.multiplication_app X).symm))
     (by
       intro X Y f
       apply Algebra.Hom.ext
-      change S.map (F.map f) ≫ M.comparison.hom.app Y =
-        M.comparison.hom.app X ≫ F.map (T.map f)
-      simpa only [Functor.comp_map] using M.comparison.hom.naturality f)
+      change S.map (F.map f) ≫ M.comparison.app Y =
+        M.comparison.app X ≫ F.map (T.map f)
+      simpa only [Functor.comp_map] using M.comparison.naturality f)
 
 /-- The strong lift commutes strictly with the two forgetful functors. -/
 @[simp]
@@ -565,11 +587,14 @@ theorem lift_comp_forget (M : StrongEMBaseChange T S F) :
     M.lift ⋙ S.forget = T.forget ⋙ F :=
   rfl
 
-/-- The identity strong Beck--Chevalley comparison. -/
+/-- The identity monad comparison, with invertibility of its identity components. -/
 def id (T : Monad C) : StrongEMBaseChange T T (𝟭 C) where
-  comparison := NatIso.ofComponents (fun _ => Iso.refl _) (by simp)
-  unit_app := by simp
-  multiplication_app := by simp
+  toEMBaseChange := EMBaseChange.id T
+  comparison_isIso := by
+    let _ : ∀ X : C, IsIso ((EMBaseChange.id T).comparison.app X) := fun X => by
+      change IsIso (𝟙 (T.obj X))
+      infer_instance
+    exact NatIso.isIso_of_isIso_app _
 
 /-- The lift of the identity strong comparison is the identity Eilenberg--Moore functor. -/
 def liftIdIso (T : Monad C) : (id T).lift ≅ 𝟭 T.Algebra :=
@@ -581,14 +606,13 @@ variable {U : Monad E} {G : D ⥤ E}
 /-- Strong Eilenberg--Moore base-change comparisons compose. -/
 def comp (M : StrongEMBaseChange T S F) (N : StrongEMBaseChange S U G) :
     StrongEMBaseChange T U (F ⋙ G) where
-  comparison :=
-    NatIso.ofComponents
-      (fun X => N.comparison.app (F.obj X) ≪≫ G.mapIso (M.comparison.app X))
-      (by
-        intro X Y f
-        exact (M.toEMBaseChange.comp N.toEMBaseChange).comparison.naturality f)
-  unit_app := (M.toEMBaseChange.comp N.toEMBaseChange).unit_app
-  multiplication_app := (M.toEMBaseChange.comp N.toEMBaseChange).multiplication_app
+  toEMBaseChange := M.toEMBaseChange.comp N.toEMBaseChange
+  comparison_isIso := by
+    let _ : ∀ X : C,
+        IsIso ((M.toEMBaseChange.comp N.toEMBaseChange).comparison.app X) := fun X => by
+      change IsIso (N.comparison.app (F.obj X) ≫ G.map (M.comparison.app X))
+      infer_instance
+    exact NatIso.isIso_of_isIso_app _
 
 /-- The compositor on Eilenberg--Moore lifts underlying composite strong base change. -/
 def liftCompIso (M : StrongEMBaseChange T S F) (N : StrongEMBaseChange S U G) :
