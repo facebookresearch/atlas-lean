@@ -130,28 +130,6 @@ public theorem_wanted dumontThomasRep_iff_strictMono_range {A : Type*} (η : A �
       ((∀ n n', n < n' → ComplementRadixLT (f n) (f n')) ∧
         Set.range f = dumontThomasLanguage η u p ∧ f 0 = [0])
 
-/-- **Two's complement as a Dumont–Thomas numeration system.** Let $\psi$ send each letter of an
-alphabet $A$ to a word of length $2$ over $A$, and let $\beta$ be a two-sided infinite word over
-$A$ that is a periodic point of $\psi$ with period $1$, that is, $\psi(\beta) = \beta$. For a
-finite word $w = w_{k-1} \cdots w_1 w_0$ of natural numbers (most significant digit first), let
-$\operatorname{val}_{2c}(w) = \sum_{i=0}^{k-1} w_i 2^i - w_{k-1} 2^k$ be its two's complement
-value. Then for every integer $n$ and every such word $w$, $w$ is the Dumont–Thomas complement
-representation $\operatorname{rep}_\beta(n)$ of $n$ for $\psi$, $\beta$ and period $1$ if and
-only if $w$ is the two's complement representation of $n$: $w$ is nonempty, every digit of $w$
-is $0$ or $1$, $w$ does not begin with $00$ or with $11$, and $\operatorname{val}_{2c}(w) = n$.
-
-The hypotheses that $\psi$ is a substitution with a growing seed are implied by this
-$2$-uniformity, and period $1$ is automatically the least period.
-
-Source: Sébastien Labbé and Jana Lepšová, *Dumont-Thomas Complement Numeration Systems for
-ℤ*, INTEGERS 24 (2024), Article A112, Proposition 9.1. -/
-public theorem_wanted dumontThomasRep_uniform_two_iff_twosComplement {A : Type*}
-    (ψ : A → List A) (hψ : ∀ c, (ψ c).length = 2) (β : ℤ → A)
-    (hβ : IsTwoSidedPeriodicPoint ψ β 1) (n : ℤ) (w : List ℕ) :
-    IsDumontThomasRep ψ β 1 n w ↔
-      (w ≠ [] ∧ (∀ d ∈ w, d < 2) ∧ ¬ [0, 0] <+: w ∧ ¬ [1, 1] <+: w ∧
-        twosComplementValue w = n)
-
 /-- **Fibonacci complement numeration.** Let $\varphi$ be the Fibonacci substitution on
 $\{0, 1\}$, given by $\varphi(0) = 01$ and $\varphi(1) = 0$, and let
 $\gamma : \mathbb{Z} \to \{0, 1\}$ be a two-sided periodic point of $\varphi$ with period $2$
