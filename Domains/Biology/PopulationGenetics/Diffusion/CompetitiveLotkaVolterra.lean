@@ -30,9 +30,13 @@ Czuppon and Traulsen (2018) follow a mutant type `X` and a resident type `Y` wit
 per-capita birth rate `β` and death rate `γ`. Each individual also dies from competition: an
 `X` individual at per-capita rate `x / a + y / b` and a `Y` individual at rate `x / c + y / d`,
 where `x = X / M` and `y = Y / M` are the numbers of individuals divided by the system size `M`
-and `a, b, c, d > 0` are inverse competition strengths. The diffusion approximation of this
-system (their Eq. (4), driven by two independent Brownian motions) has the generator of their
-Eq. (5), with `β_X = β_Y = β` and `γ_X = γ_Y = γ`,
+and `a, b, c, d > 0` are inverse competition strengths. Individuals reproduce asexually: each
+offspring has its parent's type (`X → X + X`, `Y → Y + Y`). Time is measured in the units of the
+rates `β` and `γ`, and `M` is the system size of Czuppon and Traulsen, which sets the scale of the
+equilibrium population; it is neither the number `2N` of gene copies nor the `2N`-generation
+time unit of the conventions of `Domains/Biology/README.md`. The diffusion approximation of
+this system (their Eq. (4), driven by two independent Brownian motions) has the generator of
+their Eq. (5), with `β_X = β_Y = β` and `γ_X = γ_Y = γ`,
 
 `G f = x (β - γ - x / a - y / b) ∂ₓ f + y (β - γ - x / c - y / d) ∂_y f`
 `    + x / (2 M) (β + γ + x / a + y / b) ∂ₓ² f + y / (2 M) (β + γ + x / c + y / d) ∂_y² f`.
@@ -42,8 +46,10 @@ coordinates `p = x / (x + y)` and `z = x + y`, the mutant frequency of the inter
 of the deterministic system is `p* = a c (b - d) / (a c (b - d) + b d (c - a))`. Their
 Theorem 1 states that under weak selection the fixation probability is
 `p + p (1 - p) (1 - p / p*) (1 - d / b) ψ(z) + O((1 - d / b) ^ 2)`, where `ψ` solves the linear
-equation of their Eq. (10) with `ψ(z) → 0` as `z → 0⁺` and `ψ(z) ∼ log z` as `z → ∞`;
-`WantedExt.Biology.PopulationGenetics.Diffusion.CompetitiveLotkaVolterraWanted` states it.
+equation of their Eq. (10); their Appendix E singles out the solution with `ψ(z) → 0` as
+`z → 0⁺` and `ψ(z) ∼ log z` as `z → ∞`.
+`WantedExt.Biology.PopulationGenetics.Diffusion.CompetitiveLotkaVolterraWanted` states the
+theorem with that `ψ`.
 
 ## Main definitions
 
@@ -86,15 +92,18 @@ open scoped NNReal
 /-- **Generator of the competitive Lotka–Volterra diffusion** (Czuppon and Traulsen 2018,
 Eq. (5), with common birth rate `β` and death rate `γ`). For a test function
 `f : ℝ × ℝ → ℝ` and a point `q = (x, y)`, with `∂ₓ` and `∂_y` the partial derivatives
-(`deriv` of the restrictions of `f` to the horizontal and vertical lines through `q`),
+(`deriv` of the restrictions of `f` to the horizontal and vertical lines through `q`) and
+Lean's convention `t / 0 = 0`,
 
 `G f (x, y) = x (β - γ - x / a - y / b) ∂ₓ f + y (β - γ - x / c - y / d) ∂_y f`
 `    + x / (2 M) (β + γ + x / a + y / b) ∂ₓ² f + y / (2 M) (β + γ + x / c + y / d) ∂_y² f`.
 
 Here `x` and `y` are the numbers of mutant (`X`) and resident (`Y`) individuals divided by
-the system size `M`; each individual is born at per-capita rate `β` and dies at per-capita
-rate `γ`, an `X` individual also dies from competition at per-capita rate `x / a + y / b`
-and a `Y` individual at rate `x / c + y / d`. -/
+the system size `M`. Each individual gives birth to an offspring of its own type at per-capita
+rate `β` and dies at per-capita rate `γ`; an `X` individual also dies from competition at
+per-capita rate `x / a + y / b` and a `Y` individual at rate `x / c + y / d`. Time is in the
+units of the rates, and `M` is the source's system size, not the number `2N` of gene copies of
+`Domains/Biology/README.md`. -/
 noncomputable def generator (β γ M a b c d : ℝ) (f : ℝ × ℝ → ℝ) (q : ℝ × ℝ) : ℝ :=
   q.1 * (β - γ - q.1 / a - q.2 / b) * deriv (fun x => f (x, q.2)) q.1 +
     q.2 * (β - γ - q.1 / c - q.2 / d) * deriv (fun y => f (q.1, y)) q.2 +
