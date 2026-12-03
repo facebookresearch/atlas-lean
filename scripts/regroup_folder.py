@@ -1307,6 +1307,8 @@ class Journal:
         #: For each file this run writes, every content it may leave in it, None for no file.
         self.wrote: dict[Path, list[bytes | None]] = {}
         self.made: list[Path] = []
+        #: Each file a move of the run copies a file to, resolved, to the file it copies (move_map).
+        self.copies: dict[Path, Path] = {}
 
     def keep(self, path: Path) -> None:
         if path not in self.saved:
@@ -1350,24 +1352,30 @@ class Journal:
         if path.exists():
             path.unlink()
 
-    def undo(self) -> tuple[list[str], list[str]]:
+    def undo(self) -> tuple[list[str], list[str], list[str]]:
         """Put back, whole, each file this run wrote that holds what this run may have left in it, and remove the
-        folders made once empty; then check that each of them has its before bytes. What is not back, and the files
-        someone else changed during the run, which are left as they are."""
-        left, changed = [], []
-        for path, (data, mode) in reversed(list(self.saved.items())):
-            if path not in self.wrote:
-                continue
-            try:
-                now = path.read_bytes() if path.is_file() else None
-            except OSError as error:
-                left.append(f"{path}: {error}")
-                continue
-            if now == data:
-                continue
-            if now not in self.wrote[path]:
-                changed.append(str(path))
-                continue
+        folders made once empty; then check that each of them has its before bytes. A file that may be the only copy
+        left of another file's bytes from before the run is put back only once that file has them again: a moved
+        file's new copy (copies) while its old path does not hold its bytes from before, or a file holding exactly the
+        bytes from before of a file that does not; otherwise it is kept. What is not back, the files someone else changed
+        during the run, which are left as they are, and the copies kept."""
+        left, changed, kept = [], [], []
+        written = {path for path in self.saved if path in self.wrote}
+
+        def now_of(path: Path) -> bytes | None:
+            return path.read_bytes() if path.is_file() else None
+
+        def back(path: Path) -> bool:
+            return now_of(path) == self.saved[path][0]
+
+        def originals(path: Path, now: bytes | None) -> list[Path]:
+            """The files whose bytes from before *path* may be the only copy of."""
+            found = [other for other in written if other != path and now is not None and self.saved[other][0] == now]
+            source = self.copies.get(path.resolve())
+            return found + [other for other in written if source is not None and other != path
+                            and other.resolve() == source and other not in found]
+
+        def put_back(path: Path, data: bytes | None, mode: int | None) -> None:
             try:
                 if data is None:
                     path.unlink()
@@ -1376,20 +1384,52 @@ class Journal:
                     install(path, data, mode)
             except OSError as error:
                 left.append(f"{path}: {error}")
+
+        waiting = []
+        for path, (data, mode) in reversed(list(self.saved.items())):
+            if path not in self.wrote:
+                continue
+            try:
+                now = now_of(path)
+            except OSError as error:
+                left.append(f"{path}: {error}")
+                continue
+            if now == data:
+                continue
+            if now not in self.wrote[path]:
+                changed.append(str(path))
+                continue
+            if originals(path, now):
+                waiting.append((path, data, mode, now))
+                continue
+            put_back(path, data, mode)
+        # Then each file that may be another's only copy, once each of those others has its bytes from before again.
+        while waiting:
+            ready = [entry for entry in waiting if all(back(other) for other in originals(entry[0], entry[3]))]
+            if not ready:
+                break
+            for path, data, mode, _ in ready:
+                put_back(path, data, mode)
+            waiting = [entry for entry in waiting if entry not in ready]
+        for path, _, _, now in waiting:
+            for other in originals(path, now):
+                if not back(other):
+                    state = "holds someone else's version" if other.exists() else "is gone"
+                    kept.append(f"original of {other} kept at {path}; {other} {state}")
         for folder in reversed(self.made):
             try:
                 folder.rmdir()
             except OSError:
                 pass
-        # A full restore is said only of a checked one: each file this run wrote, but those someone else changed, has
-        # its before bytes.
-        named = {entry.split(": ", 1)[0] for entry in left} | set(changed)
+        # A full restore is said only of a checked one: each file this run wrote, but those someone else changed and
+        # the copies kept, has its before bytes.
+        named = {entry.split(": ", 1)[0] for entry in left} | set(changed) | {str(path) for path, *_ in waiting}
         for path, (data, _) in self.saved.items():
             if path in self.wrote and str(path) not in named:
                 now = path.read_bytes() if path.is_file() else None
                 if now != data:
                     left.append(f"{path}: not back to its bytes before the run")
-        return left, changed
+        return left, changed, kept
 
 
 def row_id(line: str) -> str | None:
@@ -1653,6 +1693,7 @@ def main(argv: list[str]) -> int:
         return 1
     scratch_root = Path(tempfile.mkdtemp(prefix="regroup-"))
     journal = Journal()
+    journal.copies = {Path(new).resolve(): Path(old).resolve() for old, new in planned_map[0].items()}
     writing = False
     try:
         if options.whole_vault and options.dry_run:
@@ -1729,14 +1770,16 @@ def main(argv: list[str]) -> int:
             raise
         # Stopped part way, by an error, a refusal or an interrupt: put back exactly the files this run wrote, as the
         # journal kept them, and nothing else.
-        left, changed = journal.undo()
-        if not left and not changed:
+        left, changed, kept = journal.undo()
+        if not left and not changed and not kept:
             state = "every file this run wrote is as it was before the run"
         else:
             state = "the other files this run wrote are as they were before the run"
             if changed:
                 state = ("these files changed during the run by someone else and were not restored: "
                          + ", ".join(changed[:10]) + "; " + state)
+            if kept:
+                state = "; ".join(kept[:10]) + "; " + state
             if left:
                 state = "these files this run wrote could not be put back: " + "; ".join(left[:5]) + "; " + state
         notes = "".join(f"; {note}" for note in getattr(error, "__notes__", ()))

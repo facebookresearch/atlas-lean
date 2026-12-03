@@ -1060,8 +1060,8 @@ class FourthReview(unittest.TestCase):
         journal.keep(root / "kept.md")
         (root / "theirs.md").write_bytes(b"someone else\n")
         (root / "kept.md").write_bytes(b"someone else\n")
-        left, changed = journal.undo()
-        self.assertEqual((left, changed), ([], [str(root / "theirs.md")]))
+        left, changed, kept = journal.undo()
+        self.assertEqual((left, changed, kept), ([], [str(root / "theirs.md")], []))
         self.assertEqual((root / "mine.md").read_bytes(), b"before\n")
         self.assertEqual((root / "theirs.md").read_bytes(), b"someone else\n")
         self.assertEqual((root / "kept.md").read_bytes(), b"someone else\n")
@@ -1165,7 +1165,7 @@ class FifthReview(unittest.TestCase):
         (root / "new").mkdir()
         (root / "moved.md").rename(root / "new" / "moved.md")
         (root / "edited.md").write_bytes(b"after\n")
-        self.assertEqual(journal.undo(), ([], []))
+        self.assertEqual(journal.undo(), ([], [], []))
         self.assertEqual((root / "moved.md").read_bytes(), b"page\n")
         self.assertEqual((root / "edited.md").read_bytes(), b"before\n")
         self.assertEqual((root / "untouched.md").read_bytes(), b"before\n")
@@ -1251,6 +1251,98 @@ class SeventhReview(unittest.TestCase):
         self.assertIn("every file this run wrote is as it was before the run", result.stderr)
         self.assertEqual(self.snapshot(fixture), before)
         self.assertEqual(fixture.status(), "")
+
+
+@unittest.skipUnless(shutil.which("git"), "git is needed")
+class EighthReview(unittest.TestCase):
+    """The case of the independent review of 714c9653 (finding 24): a rollback never deletes the only copy left of a
+    file's bytes from before the run."""
+
+    SOURCE = f"blueprint/roadmap/{FIRST_1}.md"
+    DESTINATION = f"blueprint/roadmap/{NESTED_1}.md"
+    EDITOR = b"# First 1\n\nAn editor's version, saved at the old path.\n"
+
+    def snapshot(self, fixture: Fixture) -> dict[str, bytes]:
+        return {path.relative_to(fixture.root).as_posix(): path.read_bytes()
+                for path in sorted(fixture.root.rglob("*")) if path.is_file() and ".git" not in path.parts
+                and "__pycache__" not in path.parts}
+
+    def test_24_the_copy_of_an_uncommitted_page_is_kept_while_its_old_path_holds_another_version(self) -> None:
+        hooks = {
+            # r33's case: the editor saves another version at the old path just before apply_move's read-back, which
+            # refuses; Autoform cannot put the page back over the editor's version and keeps its new copy.
+            ("--whole-vault",): ("from pathlib import Path\nimport autoform_cli.move as m\nreal = m._read_back\n"
+                                 "def edit_then_read(*args, **kwargs):\n"
+                                 f"    Path({self.SOURCE!r}).write_bytes({self.EDITOR!r})\n"
+                                 "    return real(*args, **kwargs)\n"
+                                 "m._read_back = edit_then_read"),
+            # The default mode: the editor saves at the old path once the copy is written back, and the run is stopped.
+            (): ("from pathlib import Path\nreal = r.copy_back\n"
+                 "def copy_then_edit(*args):\n"
+                 "    real(*args)\n"
+                 f"    Path({self.SOURCE!r}).write_bytes({self.EDITOR!r})\n"
+                 "    raise KeyboardInterrupt\n"
+                 "r.copy_back = copy_then_edit"),
+        }
+        sentences = {
+            # The page's new copy holds its very bytes, and, with a link the move rewrites, a copy with other bytes.
+            "same bytes": "An uncommitted sentence.\n",
+            "rewritten copy": "An uncommitted sentence, after [First 2](first-2.md).\n",
+        }
+        for case, sentence in sentences.items():
+            for extra, setup in hooks.items():
+                with self.subTest(case=case, extra=extra):
+                    fixture = Fixture(self)
+                    fixture.write(self.SOURCE, fixture.read(self.SOURCE) + sentence)
+                    before = self.snapshot(fixture)
+                    result = fixture.hooked(setup, *NEST, *extra)
+                    self.assertNotEqual(result.returncode, 0, result.stdout + result.stderr)
+                    self.assertNotIn("every file this run wrote is as it was before the run", result.stderr)
+                    self.assertRegex(result.stderr, r"original of \S*/big-topic/first-1\.md kept at "
+                                                    r"\S*/big-topic/nested/first-1\.md; \S*/big-topic/first-1\.md "
+                                                    r"holds someone else's version")
+                    after = self.snapshot(fixture)
+                    self.assertEqual(after.pop(self.SOURCE), self.EDITOR)
+                    copy = after.pop(self.DESTINATION).decode()
+                    self.assertIn("An uncommitted sentence", copy)
+                    before.pop(self.SOURCE)
+                    self.assertEqual(after, before)
+
+    def test_24_the_journal_never_removes_the_only_copy_of_a_file_s_bytes_from_before(self) -> None:
+        root = Path(tempfile.mkdtemp(prefix="regroup-journal-")).resolve()
+        self.addCleanup(shutil.rmtree, root, True)
+        for paired in (True, False):
+            with self.subTest(paired=paired):
+                source, copy = root / f"page-{paired}.md", root / "new" / f"page-{paired}.md"
+                source.write_bytes(b"original\n")
+                journal = regroup.Journal()
+                if paired:
+                    journal.copies[copy.resolve()] = source.resolve()
+                journal.mark(source, None)
+                journal.parents(copy)
+                # The copy as the move rewrote it, or with the very bytes (found without the pair).
+                moved = b"original, rewritten\n" if paired else b"original\n"
+                journal.mark(copy, moved)
+                copy.parent.mkdir(exist_ok=True)
+                copy.write_bytes(moved)
+                source.unlink()
+                source.write_bytes(b"someone else\n")
+                left, changed, kept = journal.undo()
+                self.assertEqual(left, [])
+                self.assertEqual(changed, [str(source)])
+                self.assertEqual(kept, [f"original of {source} kept at {copy}; {source} holds someone else's version"])
+                self.assertEqual(copy.read_bytes(), moved)
+                # Once the old path holds its bytes again, the copy goes.
+                source.write_bytes(b"original\n")
+                journal = regroup.Journal()
+                if paired:
+                    journal.copies[copy.resolve()] = source.resolve()
+                journal.saved[source], journal.wrote[source] = (b"original\n", 0o100644), [None]
+                journal.saved[copy], journal.wrote[copy] = (None, None), [moved]
+                source.unlink()
+                self.assertEqual(journal.undo(), ([], [], []))
+                self.assertEqual(source.read_bytes(), b"original\n")
+                self.assertFalse(copy.exists())
 
 
 if __name__ == "__main__":
