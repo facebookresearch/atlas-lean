@@ -36,6 +36,7 @@ and draws data sets with [Mapper](algebraic-topology/topological-data-analysis/m
 - [Continuum theory and infinite-dimensional topology](continua-infinite-dimensional/README.md)
 - [Topological groups](topological-groups/README.md)
 - [Infinite sums and products](infinite-sums/README.md)
+- [Categories of spaces and locales](categorical-topology/README.md)
 - [Topological modules and vector spaces](topological-modules/README.md)
 - [Algebraic topology](algebraic-topology/README.md)
 - [Manifolds and geometric topology](manifolds-geometric-topology/README.md)

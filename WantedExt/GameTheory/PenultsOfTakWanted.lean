@@ -23,17 +23,6 @@ namespace MetaMathlibExt
 
 @[expose] public section
 
-/-- **The first player wins Impartial Tak on the $5 \times 5$ board.** Impartial Tak is the
-impartial placement game on the $n \times n$ board in which the players alternately place a token
-on an empty cell, play ends once the tokens contain a road, and the player unable to move loses.
-On the $5 \times 5$ board the first player wins from the empty board.
-
-Source: Boris Alexeev, Paul Ellis, Michael Richter, and Thotsaporn Aek Thanatipanonda, *The
-Penults of Tak: Adventures in Impartial, Normal-Play, Positional Games*, INTEGERS 25 (2025),
-Article G1, Proposition 3 (`integers-2025-G1-prop-3`). -/
-public theorem_wanted impartialTak_five_firstPlayerWins :
-    placementFirstPlayerWins takHasRoad (∅ : Finset (Fin 5 × Fin 5))
-
 /-- **Impartial Tak penults with about $n^2/3$ tokens.** Impartial Tak is the placement game on
 the $n \times n$ board whose play ends once the tokens contain a road. For every $n \ge 6$ there
 is an Impartial Tak penult $S$ on the $n \times n$ board whose number of tokens $|S|$ satisfies
