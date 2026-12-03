@@ -42,6 +42,27 @@ private def overlapCoordinate (p q : Coeff →ₗ[ℤ] ℤ) :
     Coeff ⊗[ℤ] (Coeff ⊗[ℤ] ℤ) →ₗ[ℤ] ℤ :=
   (TensorProduct.lid ℤ ℤ).toLinearMap.comp (TensorProduct.map p (coordinate q))
 
+/-- The coordinate functional evaluates a pure tensor by integer multiplication. -/
+private theorem coordinate_tmul (p : Coeff →ₗ[ℤ] ℤ) (b : Coeff) (m : ℤ) :
+    coordinate p (b ⊗ₜ[ℤ] m) = p b * m := by
+  change ((TensorProduct.lid ℤ ℤ).toLinearMap.comp
+    (TensorProduct.map p (LinearMap.id : ℤ →ₗ[ℤ] ℤ))) (b ⊗ₜ[ℤ] m) = p b * m
+  rw [LinearMap.comp_apply, TensorProduct.map_tmul, LinearMap.id_apply]
+  change TensorProduct.lid ℤ ℤ (p b ⊗ₜ[ℤ] m) = p b * m
+  rw [TensorProduct.lid_tmul]
+  rfl
+
+/-- The overlap functional evaluates both actual coefficient factors. -/
+private theorem overlapCoordinate_tmul (p q : Coeff →ₗ[ℤ] ℤ)
+    (b c : Coeff) (m : ℤ) :
+    overlapCoordinate p q (b ⊗ₜ[ℤ] (c ⊗ₜ[ℤ] m)) = p b * (q c * m) := by
+  change ((TensorProduct.lid ℤ ℤ).toLinearMap.comp (TensorProduct.map p (coordinate q)))
+    (b ⊗ₜ[ℤ] (c ⊗ₜ[ℤ] m)) = p b * (q c * m)
+  rw [LinearMap.comp_apply, TensorProduct.map_tmul, coordinate_tmul]
+  change TensorProduct.lid ℤ ℤ (p b ⊗ₜ[ℤ] (q c * m)) = p b * (q c * m)
+  rw [TensorProduct.lid_tmul]
+  rfl
+
 -- The unit uses the actual multiplicative unit (1, 1), not either idempotent.
 example :
     TensorProduct.cechUnit ℤ Coeff ℤ 3 = (1 : Coeff) ⊗ₜ[ℤ] (3 : ℤ) := by
@@ -50,21 +71,26 @@ example :
 example :
     coordinate (LinearMap.fst ℤ ℤ ℤ) (TensorProduct.cechUnit ℤ Coeff ℤ 3) = 3 ∧
       coordinate (LinearMap.snd ℤ ℤ ℤ) (TensorProduct.cechUnit ℤ Coeff ℤ 3) = 3 := by
-  constructor <;> norm_num [coordinate, TensorProduct.cechUnit, LinearMap.comp_apply]
+  constructor <;>
+    change coordinate _ ((1 : Coeff) ⊗ₜ[ℤ] (3 : ℤ)) = 3
+  all_goals rw [coordinate_tmul]
+  all_goals norm_num
 
 -- On (1, 0), the first-outer/second-inner overlap coordinate is +1.
 example :
     overlapCoordinate (LinearMap.fst ℤ ℤ ℤ) (LinearMap.snd ℤ ℤ ℤ)
       (TensorProduct.cechDifference ℤ Coeff ℤ (((1, 0) : Coeff) ⊗ₜ[ℤ] (1 : ℤ))) = 1 := by
   rw [TensorProduct.cechDifference_tmul]
-  norm_num [overlapCoordinate, coordinate, LinearMap.comp_apply]
+  rw [map_sub, overlapCoordinate_tmul, overlapCoordinate_tmul]
+  norm_num
 
 -- The opposite ordered coordinate is -1; swapping the overlap terms fails both checks.
 example :
     overlapCoordinate (LinearMap.snd ℤ ℤ ℤ) (LinearMap.fst ℤ ℤ ℤ)
       (TensorProduct.cechDifference ℤ Coeff ℤ (((1, 0) : Coeff) ⊗ₜ[ℤ] (1 : ℤ))) = -1 := by
   rw [TensorProduct.cechDifference_tmul]
-  norm_num [overlapCoordinate, coordinate, LinearMap.comp_apply]
+  rw [map_sub, overlapCoordinate_tmul, overlapCoordinate_tmul]
+  norm_num
 
 -- A scalar unit has zero overlap difference in this nontrivial product algebra.
 example :
@@ -88,6 +114,6 @@ example :
       coordinate (LinearMap.snd ℤ ℤ ℤ)
         (TensorProduct.cechScalarAction ℤ Coeff ℤ
           (((2, 3) : Coeff) ⊗ₜ[ℤ] (((5, 7) : Coeff) ⊗ₜ[ℤ] (2 : ℤ)))) = 42 := by
-  constructor <;> rw [TensorProduct.cechScalarAction_tmul] <;> norm_num [coordinate, LinearMap.comp_apply]
+  constructor <;> rw [TensorProduct.cechScalarAction_tmul, coordinate_tmul] <;> norm_num
 
 end CechBoundaryConsumer

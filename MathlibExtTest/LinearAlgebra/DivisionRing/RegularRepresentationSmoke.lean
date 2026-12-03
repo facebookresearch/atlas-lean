@@ -222,6 +222,8 @@ private theorem dimensionRepresentation_entry
     (A : Matrix (Fin 2) (Fin 2) ℂ) (i j : Fin 2) :
     dimensionRepresentation A (i, 0) (j, 0) = A i j := by
   let := (RingHom.id ℂ).rightModule
+  let : Module ℂ (Fin 1 → ℂ) :=
+    @Pi.Function.module (Fin 1) ℂ ℂ _ _ Semiring.toModule
   let b := dimensionBasis
   change Matrix.regularRepresentationWithBasis (RingHom.id ℂ) b A (i, 0) (j, 0) = _
   rw [Matrix.regularRepresentationWithBasis_apply]
