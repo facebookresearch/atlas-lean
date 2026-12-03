@@ -10,7 +10,7 @@ The direct implication is clear. For the converse, $f$ is equivalent over $\math
 
 ## Informally uses
 
-- [Hasse–Minkowski theorem for binary forms](binary-case.md), for $n = 2$
+- [Hasse–Minkowski theorem for diagonal binary forms over $\mathbb{Q}$](binary-case.md), for $n = 2$
 - [Hasse–Minkowski theorem for diagonal ternary forms over $\mathbb{Q}$](exists-ternary-eq-zero-of-forall-local.md), for $n = 3$
 - [Hasse–Minkowski theorem for diagonal quaternary forms over $\mathbb{Q}$](exists-quaternary-eq-zero-of-forall-loca.md), for $n = 4$
 - [Hasse–Minkowski theorem in rank at least five, from the two ranks below](inductive-step-rank-five.md), for $n \geq 5$

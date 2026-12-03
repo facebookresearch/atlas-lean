@@ -1,4 +1,4 @@
-# Hasse–Minkowski theorem for binary forms
+# Hasse–Minkowski theorem for diagonal binary forms over $\mathbb{Q}$
 
 Let $a, b$ be rational numbers. If $a x^2 + b y^2$ has a nonzero zero in $\mathbb{R}^2$ and in $\mathbb{Q}_p^2$ for every prime $p$, then it has a nonzero zero in $\mathbb{Q}^2$.
 
