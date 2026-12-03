@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/Combinatorics/Additive/DavenportElementaryTwo.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "9a86d46a631d7c95086ff13bb57012fa2941a994740fa149d43aa54fc316d831", "rationale": "Move the statement and docstring of davenport_zmod_two_pow from WantedExt/NumberTheory/UnitWeightedZeroSumConstantsWanted.lean unchanged and prove the Davenport constant formula from Theorem 4.1. Also: Prove the fixed-length zero-sum theorem using the support of a fixed-weight orthogonal vector."}
+  ]
+}

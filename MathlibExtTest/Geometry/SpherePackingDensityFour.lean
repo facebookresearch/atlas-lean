@@ -37,7 +37,7 @@ private def singletonPacking : Packing where
   radius := 1
   radius_pos := by norm_num
   centers := {(0 : Space)}
-  interior_disjoint := by simp [Set.PairwiseDisjoint]
+  interior_disjoint := by simp
 
 private def unitObservationRadius : PositiveRadius := ⟨1, by norm_num⟩
 

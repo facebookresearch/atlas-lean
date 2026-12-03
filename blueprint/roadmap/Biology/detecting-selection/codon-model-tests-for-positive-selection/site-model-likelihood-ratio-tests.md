@@ -13,8 +13,8 @@ Positive selection on some sites is inferred when $2\Delta\ell = 2(\ell_1 - \ell
 
 ## Depends on
 
-- [Goldman–Yang codon rate matrix](../../phylogenetics/codon-substitution-models-and-dn-ds/gy-rate.md)
-- [Site likelihood of a phylogenetic tree](../../phylogenetics/felsenstein-s-pruning-algorithm/likelihood.md)
+- [Goldman–Yang codon rate matrix](../../phylogenetics/substitution-models/codon-substitution-models-and-dn-ds/gy-rate.md)
+- [Site likelihood of a phylogenetic tree](../../phylogenetics/likelihood-and-parsimony/felsenstein-s-pruning-algorithm/likelihood.md)
 
 ## Expansion
 

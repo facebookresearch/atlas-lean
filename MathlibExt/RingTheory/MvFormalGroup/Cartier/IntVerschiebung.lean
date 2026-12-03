@@ -22,6 +22,7 @@ license in the root LICENSE file.
 module
 
 public import MathlibExt.RingTheory.MvFormalGroup.Cartier.WittAction
+public import MathlibExt.RingTheory.WittVector.FrobeniusTeichmuller
 
 /-!
 # The Verschiebung defined over any base
@@ -50,40 +51,6 @@ namespace WittVector
 open MvPolynomial
 
 variable (p : ℕ) [hp : Fact p.Prime]
-
-theorem teichmuller_coeff_zero_isPoly :
-    WittVector.IsPoly p fun (S : Type u) (_ : CommRing S) (x : WittVector p S) =>
-      WittVector.teichmuller p (x.coeff 0) := by
-  refine ⟨⟨fun n => if n = 0 then X 0 else 0, ?_⟩⟩
-  intro S _ x
-  funext n
-  cases n with
-  | zero => simp [WittVector.teichmuller_coeff_zero]
-  | succ n => simp [WittVector.teichmuller_coeff_pos p _ _ (Nat.succ_pos n)]
-
-theorem teichmuller_coeff_zero_pow_isPoly :
-    WittVector.IsPoly p fun (S : Type u) (_ : CommRing S) (x : WittVector p S) =>
-      WittVector.teichmuller p (x.coeff 0 ^ p) := by
-  refine ⟨⟨fun n => if n = 0 then X 0 ^ p else 0, ?_⟩⟩
-  intro S _ x
-  funext n
-  cases n with
-  | zero =>
-    rw [WittVector.teichmuller_coeff_zero]
-    simp
-  | succ n =>
-    rw [WittVector.teichmuller_coeff_pos p _ _ (Nat.succ_pos n)]
-    simp
-
-theorem frobenius_teichmuller_eq {A : Type u} [CommRing A] (a : A) :
-    WittVector.frobenius (WittVector.teichmuller p a) = WittVector.teichmuller p (a ^ p) := by
-  have hf : WittVector.IsPoly p fun (S : Type u) (_ : CommRing S) (x : WittVector p S) =>
-      WittVector.frobenius (WittVector.teichmuller p (x.coeff 0)) :=
-    @WittVector.IsPoly.comp p _ _ (WittVector.frobenius_isPoly p) (teichmuller_coeff_zero_isPoly p)
-  have key := WittVector.IsPoly.ext hf (teichmuller_coeff_zero_pow_isPoly p) (fun S _ x n => by
-    simp only [WittVector.ghostComponent_frobenius, WittVector.ghostComponent_teichmuller]
-    rw [← pow_mul, ← pow_succ']) A (WittVector.teichmuller p a)
-  simpa only [WittVector.teichmuller_coeff_zero] using key
 
 theorem isWeightedHomogeneous_frobeniusPoly (n : ℕ) :
     IsWeightedHomogeneous (fun m : ℕ => p ^ m) (WittVector.frobeniusPoly p n) (p ^ (n + 1)) := by

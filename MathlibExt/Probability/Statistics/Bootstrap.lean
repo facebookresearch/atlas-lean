@@ -139,16 +139,19 @@ instance isProbabilityMeasure_empirical (x : ℕ → α) (n : ℕ) :
   · rw [empirical_eq_empiricalLaw hn]
     exact isProbabilityMeasure_empiricalLaw x (Nat.pos_of_ne_zero hn)
 
-/-- Every function is integrable for the empirical distribution (finitely many atoms). -/
+/-- If singletons are measurable, every real function is integrable for the empirical distribution
+(finitely many atoms). -/
 theorem integrable_empirical [MeasurableSingletonClass α] (x : ℕ → α) (n : ℕ) (f : α → ℝ) :
     Integrable f (empirical x n) := by
   by_cases hn : n = 0
   · simp only [empirical, hn, ite_true]
-    exact integrable_dirac enorm_lt_top
+    exact integrable_dirac eNorm_lt_top
   · rw [empirical_eq_empiricalLaw hn]
     exact integrable_empiricalLaw x n f
 
-/-- Integrals against the empirical distribution are sample averages. -/
+/-- Integrals against the empirical distribution are sample averages: if singletons are
+measurable in `α` and `n ≠ 0` (`hn`), the integral of every real function `f` against
+`empirical x n` is the average of `f (x i)` over `i < n`. -/
 theorem integral_empirical [MeasurableSingletonClass α] {x : ℕ → α} {n : ℕ} (hn : n ≠ 0)
     (f : α → ℝ) :
     ∫ y, f y ∂empirical x n = (n : ℝ)⁻¹ * ∑ i ∈ range n, f (x i) := by
@@ -174,7 +177,9 @@ theorem measurePreserving_world_eval (x : ℕ → α) (n k : ℕ) :
     (measurePreserving_eval_infinitePi
       (fun n => Measure.infinitePi fun _ : ℕ => empirical x n) n)
 
-/-- Expectations of a single bootstrap draw are sample averages of the data. -/
+/-- Expectations of a single bootstrap draw are sample averages of the data: if singletons are
+measurable in `α`, `n ≠ 0` (`hn`) and `f` is measurable (`hf`), then for every `k` the
+expectation of `f (ω n k)` under `world x` is the average of `f (x i)` over `i < n`. -/
 theorem integral_world [MeasurableSingletonClass α] {x : ℕ → α} {n : ℕ} (hn : n ≠ 0) (k : ℕ)
     {f : α → ℝ} (hf : Measurable f) :
     ∫ ω, f (ω n k) ∂world x = (n : ℝ)⁻¹ * ∑ i ∈ range n, f (x i) := by
@@ -189,8 +194,9 @@ theorem integrable_world [MeasurableSingletonClass α] (x : ℕ → α) (n k : �
   ((measurePreserving_world_eval x n k).integrable_comp hf.aestronglyMeasurable).2
     (integrable_empirical x n f)
 
-/-- Pushing the empirical distribution forward along a map fixing `0` gives the empirical
-distribution of the transformed data. -/
+/-- If singletons are measurable in `α` and in `β`, pushing the empirical distribution forward
+along a measurable map `f` (`hf`) fixing `0` (`hf0`) gives the empirical distribution of the
+transformed data. -/
 theorem map_empirical [MeasurableSingletonClass α] {β : Type*} [MeasurableSpace β] [Zero β]
     [MeasurableSingletonClass β]
     (x : ℕ → α) (n : ℕ) {f : α → β} (hf : Measurable f) (hf0 : f 0 = 0) :
@@ -201,8 +207,9 @@ theorem map_empirical [MeasurableSingletonClass α] {β : Type*} [MeasurableSpac
       Measure.map_finset_sum hf.aemeasurable]
     simp [Measure.map_dirac]
 
-/-- Transforming every bootstrap draw by a map fixing `0` turns the bootstrap world of `x` into
-the bootstrap world of the transformed data. -/
+/-- If singletons are measurable in `α` and in `β`, transforming every bootstrap draw by a
+measurable map `f` (`hf`) fixing `0` (`hf0`) turns the bootstrap world of `x` into the
+bootstrap world of the transformed data. -/
 theorem map_world [MeasurableSingletonClass α] {β : Type*} [MeasurableSpace β] [Zero β]
     [MeasurableSingletonClass β]
     (x : ℕ → α) {f : α → β} (hf : Measurable f) (hf0 : f 0 = 0) :
@@ -368,9 +375,9 @@ namespace ProbabilityTheory.Bootstrap
 /-- **Bootstrap validity for a smooth function of the mean (deterministic data).**
 
 Under the hypotheses of `tendstoInDistribution_bootMean`, if moreover the sample means converge
-to `θ` and `g` is strictly differentiable at `θ` with derivative `g'`, then, conditionally on
-the data, the bootstrap statistic `√n (g(x̄*ₙ) - g(x̄ₙ))` converges in distribution to
-`N(0, g'² v)`, the same limit as the sampling distribution of `√n (g(x̄ₙ) - g(θ))`. -/
+to `θ` and `g` is measurable and strictly differentiable at `θ` with derivative `g'`, then,
+conditionally on the data, the bootstrap statistic `√n (g(x̄*ₙ) - g(x̄ₙ))` converges in
+distribution to `N(0, g'² v)`. -/
 theorem tendstoInDistribution_bootstrap_of_hasStrictDerivAt (x : ℕ → ℝ) {v : ℝ≥0}
     (hvar : Tendsto (empiricalVar x) atTop (𝓝 v))
     (hLind : ∀ ε : ℝ, 0 < ε → Tendsto (fun n : ℕ => (n : ℝ)⁻¹ * ∑ i ∈ range n,
@@ -476,8 +483,7 @@ private theorem eventually_forall_sq_le {x : ℕ → ℝ}
 
 /-- **The data Lindeberg condition from convergent first and second running means.** If the
 sample means converge and the running means of squares converge, then the centred data
-satisfy the Lindeberg condition of `tendstoInDistribution_bootMean`; in fact the truncated sums
-are eventually `0`, because `max_{i<n} |x i - x̄ₙ| = o(√n)`. -/
+satisfy the Lindeberg condition of `tendstoInDistribution_bootMean`. -/
 theorem lindeberg_of_tendsto_sampleMean {x : ℕ → ℝ} {θ a : ℝ}
     (hθ : Tendsto (fun n : ℕ => sampleMean x (range n)) atTop (𝓝 θ))
     (hsq : Tendsto (fun n : ℕ => (n : ℝ)⁻¹ * ∑ i ∈ range n, x i ^ 2) atTop (𝓝 a))
@@ -533,7 +539,7 @@ private theorem ae_data_limits (X : ℕ → Ω → ℝ) (hint : MemLp (X 0) 2 P)
 be iid (pairwise independence suffices) square-integrable real observations with variance
 `σ²`. Then for `P`-almost every realised data sequence `x = (X i ω)ᵢ`, the
 conditional law of the bootstrap statistic `√n (x̄*ₙ - x̄ₙ)` given the data converges weakly to
-`N(0, σ²)`, the limit law of `√n (x̄ₙ - E X)`. -/
+`N(0, σ²)`. -/
 theorem ae_tendstoInDistribution_bootMean (X : ℕ → Ω → ℝ) (hint : MemLp (X 0) 2 P)
     (hindep : Pairwise ((· ⟂ᵢ[P] ·) on X)) (hident : ∀ i, IdentDistrib (X i) (X 0) P P) :
     ∀ᵐ ω ∂P, TendstoInDistribution
@@ -635,9 +641,9 @@ theorem tendstoInDistribution_bootMeanVec (x : ℕ → E) {Ω' : Type*} [Measura
 /-- **Bootstrap validity for smooth finite-dimensional statistics (deterministic data).**
 
 Under the hypotheses of `tendstoInDistribution_bootMeanVec`, if the sample means converge to
-`θ` and `g : E → F` is strictly differentiable at `θ` with derivative `L`, then, conditionally
-on the data, `√n (g(x̄*ₙ) - g(x̄ₙ))` converges in distribution to `L Z`; this is the delta-method
-limit of `√n (g(x̄ₙ) - g(θ))` when `√n (x̄ₙ - θ) →ᵈ Z`. -/
+`θ` and `g : E → F`, with `F` a second-countable real normed space, is measurable and strictly
+differentiable at `θ` with derivative `L`, then, conditionally on the data,
+`√n (g(x̄*ₙ) - g(x̄ₙ))` converges in distribution to `L Z`. -/
 theorem tendstoInDistribution_bootstrapVec_of_hasStrictFDerivAt {F : Type*}
     [NormedAddCommGroup F] [NormedSpace ℝ F] [SecondCountableTopology F] [MeasurableSpace F]
     [BorelSpace F] (x : ℕ → E) {Ω' : Type*} [MeasurableSpace Ω']
@@ -722,7 +728,7 @@ private theorem ae_vec_data_limits (X : ℕ → Ω → E) (hint : MemLp (X 0) 2 
 inner product space `E` (the covariance may be singular), and let
 `Z` be a centred Gaussian vector with the same covariance (`⟪Z, t⟫ ~ N(0, Var ⟪X 0, t⟫)`). Then
 for `P`-almost every realised data sequence, the conditional law of `√n (x̄*ₙ - x̄ₙ)` given the
-data converges weakly to the law of `Z`, the multivariate CLT limit of `√n (x̄ₙ - E X)`. -/
+data converges weakly to the law of `Z`. -/
 theorem ae_tendstoInDistribution_bootMeanVec (X : ℕ → Ω → E) (hint : MemLp (X 0) 2 P)
     (hindep : Pairwise ((· ⟂ᵢ[P] ·) on X)) (hident : ∀ i, IdentDistrib (X i) (X 0) P P)
     {Ω' : Type*} [MeasurableSpace Ω'] {μ' : Measure Ω'} [IsProbabilityMeasure μ']
@@ -749,10 +755,10 @@ theorem ae_tendstoInDistribution_bootMeanVec (X : ℕ → Ω → E) (hint : MemL
   exact tendsto_empiricalVar (hm t) (hsq t)
 
 /-- **Almost-sure bootstrap validity for smooth finite-dimensional statistics.** Under the
-hypotheses of `ae_tendstoInDistribution_bootMeanVec`, let `g : E → F` be measurable and
-strictly differentiable at the mean `E X` with derivative `L`. Then for `P`-almost every
-realised data sequence, the conditional law of `√n (g(x̄*ₙ) - g(x̄ₙ))` given the data converges
-weakly to the law of `L Z`, the delta-method limit of `√n (g(x̄ₙ) - g(E X))`. -/
+hypotheses of `ae_tendstoInDistribution_bootMeanVec`, let `g : E → F`, with `F` a
+second-countable real normed space, be measurable and strictly differentiable at the mean `E X`
+with derivative `L`. Then for `P`-almost every realised data sequence, the conditional law of
+`√n (g(x̄*ₙ) - g(x̄ₙ))` given the data converges weakly to the law of `L Z`. -/
 theorem ae_tendstoInDistribution_bootstrapVec_of_hasStrictFDerivAt {F : Type*}
     [NormedAddCommGroup F] [NormedSpace ℝ F] [SecondCountableTopology F] [MeasurableSpace F]
     [BorelSpace F] (X : ℕ → Ω → E) (hint : MemLp (X 0) 2 P)

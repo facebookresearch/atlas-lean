@@ -1,9 +1,11 @@
 # Continuous Turán numbers of planar patterns
 
 - [Containment of planar point sets](point-set-contains-pattern.md)
+- [Containment via monotone coordinate displacements](point-set-contains-pattern-iff-monotone.md)
 - [Every planar set contains the empty pattern](point-set-contains-pattern-empty.md)
 - [Continuous Turán number in the plane](opx.md)
 - [Nonnegativity of the continuous Turán number](opx-nonneg.md)
+- [Upper bounds for the planar continuous Turán number](opx-le-iff.md)
 - [Continuous Turán number of the empty pattern](opx-empty.md)
 - [Rotation and reflection invariance of the continuous Turán number](opx-rotate-reflect.md)
 - [Translation invariance of the continuous Turán number](opx-translate.md)
@@ -17,6 +19,7 @@
 - [Adding a point to the right of a pattern](opx-insert-point-le.md)
 - [Continuous Turán number of a dilated finite pattern](opx-dilate-le.md)
 - [Continuous Turán number of a horizontal segment](opx-horizontal-segment.md)
+- [Diagonal sections of a union of two rectangles](diagonal-section-union-rectangles.md)
 - [Continuous Turán number of a diagonal segment](opx-diagonal-segment.md)
 - [Open patterns have quadratic continuous Turán number](opx-open-is-theta.md)
 - [Rational points of open patterns have quadratic continuous Turán number](opx-rational-points-is-theta.md)
@@ -55,6 +58,7 @@
 - [Continuous Turán number in $\mathbb{R}^d$](opx-d.md)
 - [Higher-dimensional continuous Turán numbers are nonnegative](opx-d-nonneg.md)
 - [The higher-dimensional continuous Turán number of the empty pattern](opx-d-empty.md)
+- [Volume of an open avoiding set](volume-real-le-opx-d.md)
 - [Containment of a point pattern in d-dimensional grid cells](cells-contain-pattern-d.md)
 - [Extremal function of a $d$-dimensional pattern](pattern-ex-d.md)
 - [The $d$-dimensional extremal function of the empty pattern vanishes](pattern-ex-d-empty.md)
