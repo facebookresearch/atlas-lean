@@ -37,14 +37,16 @@ the length of a shortest walk (`minDistance`).
 
 A circular genome with `N` regions has positions `ZMod N` (the source's `1, …, N`, with `N = 0`),
 the adjacent-pair inversions `(i, i + 1)` (`circularSwaps`) and the symmetries of the circle, the
-dihedral group `D_N` (`dihedralSubgroup`); a genome free to rotate is a coset `g D_N`, whose
+rotations and reflections (`dihedralSubgroup`), which for `N ≥ 3` form the dihedral group `D_N`
+of order `2N` (`card_dihedralSubgroup`); a genome free to rotate is a coset `g D_N`, whose
 likelihood is that of the walk ending in the coset (`setLikelihood`).
 
 `maximum_likelihood_rearrangement_distance` states the walk-count recursion, the convergence of
 the likelihood series (`0 ≤ α_i(g) / n^i ≤ 1`), the coset formula
 `L(λ | g D) = ∑_{d ∈ D} L(λ | g d)` for a finite subgroup `D` of the normaliser of `S` (which
-`D_N` is), the closed forms of the three-region example, the Proposition (conjugation by an element
-of the normaliser of `S` preserves walk counts, likelihoods and maximum likelihood estimates) and
+`D_N` is), also for the coset `D g`, the closed forms of the three-region example, the
+Proposition (conjugation by an element of the normaliser of `S` preserves walk counts,
+likelihoods and maximum likelihood estimates) and
 the minimal distances `d_min((2,7,6,5,3)) = 6` and `d_min((2,3)(4,6)(7,9)) = 7` of the source's
 nine-region example. The recursion splits a walk at its last arc; the Proposition maps walks to
 walks by conjugation; the coset formula moves the start of a walk within `D` by conjugation, which
@@ -60,7 +62,7 @@ source from truncated likelihood series, is not stated here.
 Source: S. Serdoz, A. Egri-Nagy, J. Sumner, B. R. Holland, P. D. Jarvis, M. M. Tanaka and
 A. R. Francis, "Maximum likelihood estimates of pairwise rearrangement distances", Journal of
 Theoretical Biology 423 (2017), 31–40, doi:10.1016/j.jtbi.2017.04.015; arXiv:1602.03962v3,
-Sections 2–6 and the proof of the Proposition in its appendix.
+Sections 2–6 and 9 and the proof of the Proposition in its appendix.
 -/
 
 @[expose] public section
@@ -321,9 +323,9 @@ section Coset
 /-- **Likelihood of reaching a set of genome arrangements.** For `a : G`, `X ⊆ G` and `μ ≥ 0`,
 `setLikelihood S a X μ` is `∑_{i ≥ 0} e^{-μ} μ^i / i! · α_i(a, X) / n^i`, with `n = |S|`, where
 `α_i(a, X)` is the number of words `(s₁, …, sᵢ) ∈ Sⁱ` with `a s₁ ⋯ sᵢ ∈ X`: the walks of length `i`
-from `a` that end in `X`. For a genome taken as a coset `X = g D` and a representative `a` of the
-reference genome `D`, this is the likelihood `L(μ | g D)` of the genome. It is a `tsum`, which is
-`0` for a family that is not summable, read with `x / 0 = 0`.
+from `a` that end in `X`. With `a = 1` and a coset `X = g D` it is the source's `L(μ | g D)`, the
+likelihood of the coset `g D` of a genome free to rotate. It is a `tsum`, which is `0` for a family
+that is not summable, read with `x / 0 = 0`.
 
 Source: S. Serdoz, A. Egri-Nagy, J. Sumner, B. R. Holland, P. D. Jarvis, M. M. Tanaka and
 A. R. Francis, "Maximum likelihood estimates of pairwise rearrangement distances", Journal of
@@ -373,6 +375,52 @@ theorem setLikelihood_coset (S : Finset G) (D : Subgroup G) [Fintype D]
   funext i
   rw [card_walks_coset S D hD g ha i, Nat.cast_sum, Finset.sum_div, Finset.mul_sum]
 
+-- The walks from a representative `a` of `D` to the right coset `D g` (`a⁻¹ D g = D g`), counted
+-- by their endpoint; conjugation by an element of `D` then turns `d g` into `g d`.
+private theorem card_walks_rightCoset (S : Finset G) (D : Subgroup G) [Fintype D]
+    (hD : D ≤ Subgroup.normalizer (S : Set G)) (g : G) {a : G} (ha : a ∈ D) (i : ℕ) :
+    Nat.card {w : Fin i → S // a * wordProd w ∈ MulOpposite.op g • (D : Set G)} =
+      ∑ d : D, walkCount S i (g * d) := by
+  have e : {w : Fin i → S // a * wordProd w ∈ MulOpposite.op g • (D : Set G)} ≃
+      Σ d : D, {w : Fin i → S // wordProd w = a⁻¹ * (d * g)} :=
+    { toFun := fun w => ⟨⟨a * wordProd w.1 * g⁻¹, by
+          obtain ⟨d, hd, hdw⟩ := w.2
+          simp only [MulOpposite.smul_eq_mul_unop, MulOpposite.unop_op] at hdw
+          rw [← hdw, mul_inv_cancel_right]
+          exact hd⟩, ⟨w.1, by group⟩⟩
+      invFun := fun p => ⟨p.2.1, by
+        rw [p.2.2, mul_inv_cancel_left]
+        exact ⟨p.1, p.1.2, by simp⟩⟩
+      left_inv := fun w => rfl
+      right_inv := fun p => by
+        rcases p with ⟨d, w, hw⟩
+        refine Sigma.subtype_ext ?_ rfl
+        ext
+        simp [hw] }
+  rw [Nat.card_congr e, Nat.card_sigma]
+  calc ∑ d : D, Nat.card {w : Fin i → S // wordProd w = a⁻¹ * (d * g)}
+      = ∑ d : D, walkCount S i (g * ↑(⟨a, ha⟩⁻¹ * d)) := by
+        refine Fintype.sum_congr _ _ fun d => ?_
+        change walkCount S i (a⁻¹ * (d * g)) = _
+        have hc : (g * ↑(⟨a, ha⟩⁻¹ * d) : G) = (a⁻¹ * d)⁻¹ * (a⁻¹ * (d * g)) * (a⁻¹ * d) := by
+          simp only [Subgroup.coe_mul, Subgroup.coe_inv]
+          group
+        rw [hc, walkCount_conj S (hD (D.mul_mem (D.inv_mem ha) d.2))]
+    _ = ∑ d : D, walkCount S i (g * d) :=
+        Fintype.sum_equiv (Equiv.mulLeft (⟨a, ha⟩⁻¹ : D)) _ _ fun d => rfl
+
+-- The same sum for the right coset `D g`, which is the source's coset `g D` for its
+-- left-to-right products of permutations.
+theorem setLikelihood_rightCoset (S : Finset G) (D : Subgroup G) [Fintype D]
+    (hD : D ≤ Subgroup.normalizer (S : Set G)) (g : G) {a : G} (ha : a ∈ D) (μ : ℝ≥0) :
+    setLikelihood S a (MulOpposite.op g • (D : Set G)) μ = ∑ d : D, likelihood S (g * d) μ := by
+  have h := hasSum_sum (s := (Finset.univ : Finset D))
+    fun d _ => hasSum_likelihood S (g * d) μ
+  refine HasSum.tsum_eq ?_
+  convert h using 1
+  funext i
+  rw [card_walks_rightCoset S D hD g ha i, Nat.cast_sum, Finset.sum_div, Finset.mul_sum]
+
 end Coset
 
 section MinDistance
@@ -413,13 +461,15 @@ variable (N : ℕ)
 
 /-- **Adjacent-pair inversions of a circular genome.** For a circular genome with `N` regions in
 the positions `ZMod N` (the source's positions `1, …, N`, with `N = 0`), `circularSwaps N` is the
-set of the transpositions `(i, i + 1)`, `i : ZMod N`, each of which swaps the regions in two
-adjacent positions (an inversion of two adjacent regions, their orientation ignored).
+set of the permutations `swap i (i + 1)`, `i : ZMod N`, each of which swaps the regions in the
+adjacent positions `i` and `i + 1` (an inversion of two adjacent regions, their orientation
+ignored). For `N ≥ 2` these are the transpositions `(i, i + 1)`; for `N = 1`, `swap 0 0` is the
+identity.
 
 Source: S. Serdoz, A. Egri-Nagy, J. Sumner, B. R. Holland, P. D. Jarvis, M. M. Tanaka and
 A. R. Francis, "Maximum likelihood estimates of pairwise rearrangement distances", Journal of
 Theoretical Biology 423 (2017), 31–40, doi:10.1016/j.jtbi.2017.04.015; arXiv:1602.03962v3,
-Sections 2 and 3. -/
+Sections 2.1, 5 and 9. -/
 def circularSwaps [NeZero N] : Finset (Perm (ZMod N)) :=
   Finset.univ.image fun i : ZMod N => swap i (i + 1)
 
@@ -431,18 +481,12 @@ theorem mem_circularSwaps [NeZero N] {s : Perm (ZMod N)} :
 
 variable (N)
 
--- The reflection `x ↦ -x - i` of the positions `ZMod N`.
-def reflection (i : ZMod N) : Perm (ZMod N) where
-  toFun x := -x - i
-  invFun x := -x - i
-  left_inv x := by ring
-  right_inv x := by ring
-
--- `DihedralGroup N` acting on the positions `ZMod N`: `r i` rotates by `i`, `sr i` reflects.
+-- `DihedralGroup N` acting on the positions `ZMod N`: `r i` is the rotation `x ↦ x + i` and
+-- `sr i` the reflection `x ↦ -i - x`.
 def dihedralPerm : DihedralGroup N →* Perm (ZMod N) where
   toFun
     | .r i => Equiv.addRight i
-    | .sr i => reflection N i
+    | .sr i => Equiv.subLeft (-i)
   map_one' := by
     change Equiv.addRight (0 : ZMod N) = 1
     ext x
@@ -450,12 +494,12 @@ def dihedralPerm : DihedralGroup N →* Perm (ZMod N) where
   map_mul' := by
     rintro (i | i) (j | j) <;> ext x <;>
       simp [DihedralGroup.r_mul_r, DihedralGroup.r_mul_sr, DihedralGroup.sr_mul_r,
-        DihedralGroup.sr_mul_sr, reflection] <;> ring
+        DihedralGroup.sr_mul_sr, Equiv.subLeft_apply] <;> ring
 
 /-- **Dihedral group of a circular genome.** `dihedralSubgroup N` is the subgroup `D_N` of the
 permutations of the positions `ZMod N` of a circular genome formed by the rotations `x ↦ x + i`
-and the reflections `x ↦ -x - i`, `i : ZMod N`: the image of `DihedralGroup N`, with `r i` acting
-as the rotation by `i` and `sr i` as the reflection `x ↦ -x - i`.
+and the reflections `x ↦ -i - x`, `i : ZMod N`: the image of `DihedralGroup N`, with `r i` acting
+as the rotation by `i` and `sr i` as the reflection `x ↦ -i - x` (`Equiv.subLeft (-i)`).
 
 Source: S. Serdoz, A. Egri-Nagy, J. Sumner, B. R. Holland, P. D. Jarvis, M. M. Tanaka and
 A. R. Francis, "Maximum likelihood estimates of pairwise rearrangement distances", Journal of
@@ -465,6 +509,32 @@ def dihedralSubgroup : Subgroup (Perm (ZMod N)) := (dihedralPerm N).range
 
 instance [NeZero N] : Fintype (dihedralSubgroup N) :=
   inferInstanceAs (Fintype (dihedralPerm N).range)
+
+-- For `N ≥ 3`, `DihedralGroup N` acts faithfully on the positions, so `D_N` has `2N` elements.
+theorem dihedralPerm_injective (hN : 3 ≤ N) : Function.Injective (dihedralPerm N) := by
+  have h2 : (2 : ZMod N) ≠ 0 := by
+    intro h
+    have := (ZMod.natCast_eq_zero_iff 2 N).1 (by exact_mod_cast h)
+    have := Nat.le_of_dvd two_pos this
+    omega
+  rintro (i | i) (j | j) h <;> have h0 := DFunLike.congr_fun h 0 <;>
+    have h1 := DFunLike.congr_fun h 1
+  · simp only [dihedralPerm, MonoidHom.coe_mk, OneHom.coe_mk, Equiv.coe_addRight, zero_add] at h0
+    rw [h0]
+  · simp only [dihedralPerm, MonoidHom.coe_mk, OneHom.coe_mk, Equiv.coe_addRight,
+      Equiv.subLeft_apply] at h0 h1
+    exact absurd (by linear_combination h1 - h0) h2
+  · simp only [dihedralPerm, MonoidHom.coe_mk, OneHom.coe_mk, Equiv.coe_addRight,
+      Equiv.subLeft_apply] at h0 h1
+    exact absurd (by linear_combination h0 - h1) h2
+  · simp only [dihedralPerm, MonoidHom.coe_mk, OneHom.coe_mk, Equiv.subLeft_apply, sub_zero,
+      neg_inj] at h0
+    rw [h0]
+
+theorem card_dihedralSubgroup (hN : 3 ≤ N) : Nat.card (dihedralSubgroup N) = 2 * N := by
+  rw [dihedralSubgroup,
+    ← Nat.card_congr (MonoidHom.ofInjective (dihedralPerm_injective N hN)).toEquiv,
+    DihedralGroup.nat_card]
 
 theorem dihedralSubgroup_le_normalizer [NeZero N] :
     dihedralSubgroup N ≤ Subgroup.normalizer (circularSwaps N : Set (Perm (ZMod N))) := by
@@ -481,7 +551,7 @@ theorem dihedralSubgroup_le_normalizer [NeZero N] :
       rw [← Equiv.swap_apply_apply]
       refine mem_circularSwaps.2 ⟨-a - 1 - i, ?_⟩
       rw [Equiv.swap_comm]
-      simp only [dihedralPerm, MonoidHom.coe_mk, OneHom.coe_mk, reflection, Equiv.coe_fn_mk]
+      simp only [dihedralPerm, MonoidHom.coe_mk, OneHom.coe_mk, Equiv.subLeft_apply]
       congr 1 <;> ring
   rintro _ ⟨x, rfl⟩ s
   simp only [Finset.mem_coe]
@@ -889,10 +959,11 @@ Let `G` be a group and `S` a finite set of `n = |S|` rearrangement events, with 
   `N_G(S) = {h : h⁻¹ S h = S}`, then for every `g`, every representative `a ∈ D` of the reference
   genome `D` and every `μ`, the likelihood `L(μ | g D)` of reaching the coset `g D` from `a`
   (`setLikelihood`) is `∑_{d ∈ D} L(μ | g d)`;
-* (circular genomes) for `N ≥ 1` regions, the dihedral group `D_N` (`dihedralSubgroup`) lies in
-  the normaliser of the adjacent-pair inversions (`circularSwaps`), and so, for every permutation
-  `g` of the `N` positions and every representative `a ∈ D_N` of the reference genome,
-  `L(μ | g D_N) = ∑_{d ∈ D_N} L(μ | g d)`;
+* (circular genomes) for `N ≥ 1` regions, the group `D_N` of the rotations and reflections of the
+  positions (`dihedralSubgroup`), which has `2N` elements for `N ≥ 3`, lies in the normaliser of
+  the adjacent-pair inversions (`circularSwaps`); so, for every permutation `g` of the `N`
+  positions and every representative `a ∈ D_N` of the reference genome, the likelihoods of
+  reaching the cosets `g D_N` and `D_N g` from `a` are both `∑_{d ∈ D_N} L(μ | g d)`;
 * (three regions) the adjacent-pair inversions of three regions are `(12)`, `(23)` and `(31)`, and
   `L(μ | e) = e^{-μ}/3 · (2 + cosh μ)`, `L(μ | (12)) = e^{-μ}/3 · sinh μ` and
   `L(μ | (123)) = e^{-μ}/3 · (cosh μ - 1)`;
@@ -904,14 +975,17 @@ Let `G` be a group and `S` a finite set of `n = |S|` rearrangement events, with 
 Positions are `ZMod N`, so the source's positions `1, …, N` are written with `N = 0`. Products of
 permutations compose from the right, `(σ τ)(x) = σ (τ x)`, while the source composes from the
 left; reversing a word turns one product into the other, so walk counts, likelihoods and minimal
-distances are the same in both conventions.
+distances are the same in both conventions. The source's coset `g D_N` is therefore the coset
+`D_N g` of the products here, and its sum `∑_{d ∈ D_N} L(μ | d g)` is the same as
+`∑_{d ∈ D_N} L(μ | g d)`, since conjugation by `d ∈ N_G(S)` preserves walk counts.
 
 Source: S. Serdoz, A. Egri-Nagy, J. Sumner, B. R. Holland, P. D. Jarvis, M. M. Tanaka and
 A. R. Francis, "Maximum likelihood estimates of pairwise rearrangement distances", Journal of
 Theoretical Biology 423 (2017), 31–40, doi:10.1016/j.jtbi.2017.04.015; arXiv:1602.03962v3,
-Section 3 (Eq. (2), the walk-count recursion and the three-region example), Section 4 (the
-minimal distances of the nine-region example of Figure 2), Section 5 (the Proposition, proved in
-the appendix) and Section 6 (Eq. (3)). -/
+Section 2.1 (circular genomes and the dihedral group), Section 3 (Eq. (2), the walk-count
+recursion and the three-region example), Section 4 (the minimal distances of the nine-region
+example of Figure 2, in the circular model that Sections 2.1, 5 and 9 use), Section 5 (the
+Proposition, proved in the appendix) and Section 6 (Eq. (3)). -/
 theorem maximum_likelihood_rearrangement_distance [DecidableEq G] (S : Finset G) :
     (∀ (i : ℕ) (g : G), walkCount S i g = Nat.card {v : Fin (i + 1) → G // v 0 = 1 ∧
       v (Fin.last i) = g ∧ ∀ j : Fin i,
@@ -926,9 +1000,13 @@ theorem maximum_likelihood_rearrangement_distance [DecidableEq G] (S : Finset G)
       ∀ (g a : G), a ∈ D → ∀ μ : ℝ≥0,
         setLikelihood S a (g • (D : Set G)) μ = ∑ d : D, likelihood S (g * d) μ) ∧
     (∀ (N : ℕ) [NeZero N],
+      (3 ≤ N → Nat.card (dihedralSubgroup N) = 2 * N) ∧
       dihedralSubgroup N ≤ Subgroup.normalizer (circularSwaps N : Set (Perm (ZMod N))) ∧
       ∀ (g a : Perm (ZMod N)), a ∈ dihedralSubgroup N → ∀ μ : ℝ≥0,
         setLikelihood (circularSwaps N) a (g • (dihedralSubgroup N : Set (Perm (ZMod N)))) μ =
+          ∑ d : dihedralSubgroup N, likelihood (circularSwaps N) (g * d) μ ∧
+        setLikelihood (circularSwaps N) a
+            (MulOpposite.op g • (dihedralSubgroup N : Set (Perm (ZMod N)))) μ =
           ∑ d : dihedralSubgroup N, likelihood (circularSwaps N) (g * d) μ) ∧
     (circularSwaps 3 = {swap 1 2, swap 2 3, swap 3 1} ∧ ∀ μ : ℝ≥0,
       likelihood (circularSwaps 3) 1 μ = exp (-(μ : ℝ)) / 3 * (2 + cosh μ) ∧
@@ -942,8 +1020,10 @@ theorem maximum_likelihood_rearrangement_distance [DecidableEq G] (S : Finset G)
   refine ⟨walkCount_eq_card_walks S, walkCount_zero S, walkCount_succ S,
     fun i g => ⟨walkCount_div_nonneg S i g, walkCount_div_le_one S i g⟩, hasSum_likelihood S,
     fun D _ hD g a ha μ =>
-    setLikelihood_coset S D hD g ha μ, fun N _ => ⟨dihedralSubgroup_le_normalizer N,
-    fun g a ha μ => setLikelihood_coset _ _ (dihedralSubgroup_le_normalizer N) g ha μ⟩,
+    setLikelihood_coset S D hD g ha μ, fun N _ => ⟨card_dihedralSubgroup N,
+    dihedralSubgroup_le_normalizer N, fun g a ha μ =>
+    ⟨setLikelihood_coset _ _ (dihedralSubgroup_le_normalizer N) g ha μ,
+      setLikelihood_rightCoset _ _ (dihedralSubgroup_le_normalizer N) g ha μ⟩⟩,
     ⟨by decide, fun μ => ⟨likelihood_three_one μ, likelihood_three_swap μ,
     likelihood_three_cycle μ⟩⟩, fun h hh g₁ g₂ e => normalizer_conj S hh e, ?_, ?_⟩
   · have hc : (c[2, 7, 6, 5, 3] : Perm (ZMod 9)) =
