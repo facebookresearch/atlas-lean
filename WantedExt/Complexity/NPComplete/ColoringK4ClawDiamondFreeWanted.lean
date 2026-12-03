@@ -23,13 +23,14 @@ NP-Completeness*, W. H. Freeman (1979), problem [GT4] GRAPH K-COLORABILITY.
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import Mathlib.Combinatorics.SimpleGraph.Clique
 public import Mathlib.Combinatorics.SimpleGraph.Copy
 public import Mathlib.Combinatorics.SimpleGraph.DeleteEdges
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
-public import WantedExt.Complexity.NPComplete.GraphColoringWanted
+public import CSLibExt.Complexity.NPComplete.GraphColoringDefs
 
 @[expose] public section
 
@@ -62,11 +63,9 @@ Encoding: the instance is decoded from a bitstring with the repository's
 canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
 bitstrings decoding to malformed instances, are no-instances.
 
-NP-completeness is stated in the same form as the proved results in
-`CSLibExt.Computability.Complexity.Karp`: membership in
-`MetaMathlibExt.ComplexityTheory.NP`, plus a polynomial-time many-one
-reduction from every language in `NP`
-(`Cslib.CookLevin.PolyManyOneRed`).
+The module states the two halves of NP-completeness described in `WantedExt/README.md`: membership
+in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed`
+from SAT (`Cslib.CookLevin.satDec`).
 -/
 
 /-- The diamond: `K_4` on `Fin 4` minus the edge `{0, 1}`. -/
@@ -90,12 +89,18 @@ noncomputable def coloringK4ClawDiamondFreeDec :
   | some i => decide (WellFormed i ∧ GraphColoring.GraphColoringFeasible i)
   | none => false
 
-/-- **GRAPH K-COLORABILITY on `(K_4, claw, diamond)`-free graphs is NP-complete.** Source:
-Král', Kratochvíl, Tuza and Woeginger (2001); Golovach, Johnson, Paulusma and Song (2017). -/
-public theorem_wanted coloringK4ClawDiamondFree_npComplete :
-    coloringK4ClawDiamondFreeDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L coloringK4ClawDiamondFreeDec
+/-- **GRAPH K-COLORABILITY on `(K_4, claw, diamond)`-free graphs belongs to NP.** A yes-instance
+has a polynomially bounded certificate checkable in polynomial time. -/
+public theorem_wanted coloringK4ClawDiamondFree_mem_NP :
+    coloringK4ClawDiamondFreeDec ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to GRAPH K-COLORABILITY on `(K_4, claw, diamond)`-free graphs.** The reduction
+is polynomial-time and preserves the decision on every bit string.
+
+For the underlying NP-hardness result: Král', Kratochvíl, Tuza and Woeginger (2001); Golovach,
+Johnson, Paulusma and Song (2017). -/
+public theorem_wanted satDec_polyManyOneRed_coloringK4ClawDiamondFree :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec coloringK4ClawDiamondFreeDec
 
 end MetaMathlibExt.Complexity.NPComplete.ColoringK4ClawDiamondFree

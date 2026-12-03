@@ -3256,14 +3256,9 @@ section Divisible
 
 variable {τ : Type*}
 
-include p in
-
 theorem pow_card_eq_subst_X_pow (g : MvPowerSeries τ k) :
     g ^ Fintype.card k = subst (fun s : τ => (X s : MvPowerSeries τ k) ^ Fintype.card k) g := by
-  obtain ⟨n, hp, hn⟩ := FiniteField.card k p
-  have hp0 : p ≠ 0 := hp.ne_zero
-  rw [hn, ← map_iterateFrobenius_expand p hp0 g n, iterateFrobenius_eq_pow,
-    FiniteField.frobenius_pow hn, RingHom.one_def, MvPowerSeries.map_id, RingHom.id_apply]
+  rw [← FiniteField.MvPowerSeries.expand_card g]
   unfold MvPowerSeries.expand
   rw [substAlgHom_apply]
 
