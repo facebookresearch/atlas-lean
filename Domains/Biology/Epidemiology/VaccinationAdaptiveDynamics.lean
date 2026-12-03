@@ -39,12 +39,13 @@ For a differentiable `π` it is `f(P) = π(P) - r - ε π'(P) (1 - P)` (`adaptiv
 
 The risk function is non-increasing on `[0, 1]`, `π(0) = 1` and `π = 0` on `[p*, 1]`, where
 `p* ≤ 1` is the herd-immunity threshold (`IsRiskFunction`). Then the dynamics has an equilibrium
-in `(0, p*)`; for convex `π` it is unique, stable, a Nash equilibrium of the game against
-residents playing it, decreasing in `r` and increasing in `ε`; non-degenerate equilibria are odd
-in number and alternate between stable and unstable; the equilibrium set is the rotated graph of
-`P ↦ π(P) - ε π'(P) (1 - P)` in `r` and, away from the zeros of `π'(P) (1 - P)`, of
-`P ↦ (π(P) - r) / (π'(P) (1 - P))` in `ε`; equilibria persist where `f' ≠ 0` and undergo
-saddle-node bifurcations where `f' = 0 ≠ f''`; and the equilibria tend to `p*` as `r → 0`.
+in `(0, p*)`. For convex `π` it is unique, stable, a Nash equilibrium of the game against
+residents playing it, and decreasing in `r` and increasing in `ε`. If all equilibria are
+non-degenerate, they are odd in number and alternate between stable and unstable. The equilibrium
+set is the rotated graph of `P ↦ π(P) - ε π'(P) (1 - P)` in `r` and, away from the zeros of
+`π'(P) (1 - P)`, of `P ↦ (π(P) - r) / (π'(P) (1 - P))` in `ε`. Equilibria persist where `f' ≠ 0`
+and undergo saddle-node bifurcations where `f' = 0 ≠ f''` (as `ε` varies, also `π' ≠ 0`). When
+`π > 0` on `[0, p*)`, the equilibria tend to `p*` as `r → 0`.
 
 ## Main definitions
 
@@ -1471,7 +1472,8 @@ when `f'(P) < 0` and unstable when `f'(P) > 0`. Unless stated otherwise, `0 < r 
    each `r`, the pairs `(ε, P)` with `0 ≤ ε ≤ 1` and `P` an equilibrium are the points
    `(h(P), P)` with `P ∈ [0, 1]`, `π'(P) (1 - P) ≠ 0` and `0 ≤ h(P) ≤ 1`, where
    `h(P) = (π(P) - r) / (π'(P) (1 - P))`, and the points `(ε, P)` with `0 ≤ ε ≤ 1`,
-   `P ∈ [0, p*)`, `π'(P) = 0` and `π(P) = r`. Let `Pc` be an equilibrium for `rc` and `εc`.
+   `P ∈ [0, p*)`, `π'(P) = 0` and `π(P) = r`. Let `Pc` be an equilibrium for `rc ∈ (0, 1)` and
+   `εc ∈ [0, 1]`.
    * If `f'(Pc) ≠ 0`, there are `δ > 0` with `(Pc - δ, Pc + δ) ⊆ (0, 1)` and `η > 0` such that,
      for every real `r` with `|r - rc| < η`, the field for `r` and `εc` has exactly one zero in
      `(Pc - δ, Pc + δ)` and its derivative has the sign of `f'(Pc)` on that interval; the same
