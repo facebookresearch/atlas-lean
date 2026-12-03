@@ -92,14 +92,6 @@ private theorem isCycleOn_permOrbit {α : Type*} [Fintype α] [DecidableEq α]
       (Equiv.Perm.sameCycle_apply_right (f := φ) (x := a) (y := b))
   · exact (mem_permOrbit_iff_sameCycle.mp hb).symm.trans (mem_permOrbit_iff_sameCycle.mp hc)
 
-private theorem pow_apply_mod_of_fixed {T : Type*} {σ : Equiv.Perm T} {k : ℕ} {d : T}
-    (h : (σ ^ k) d = d) (n : ℕ) : (σ ^ (n % k)) d = (σ ^ n) d := by
-  calc
-    (σ ^ (n % k)) d = (σ ^ (n % k)) (((σ ^ k) ^ (n / k)) d) := by
-      rw [Function.IsFixedPt.perm_pow h]
-    _ = (σ ^ (n % k + k * (n / k))) d := by rw [pow_add, pow_mul, Equiv.Perm.mul_apply]
-    _ = (σ ^ n) d := by rw [Nat.mod_add_div]
-
 private noncomputable def fixedTilingsOrbitEquiv {α T : Type*}
     [Fintype α] [DecidableEq α] (φ : Equiv.Perm α) (σ : Equiv.Perm T) :
     {F : α → T // ∀ c, F (φ c) = σ (F c)} ≃
@@ -132,9 +124,13 @@ private noncomputable def fixedTilingsOrbitEquiv {α T : Type*}
       simpa only [ho] using hstep c
     have hm : step c % θ.val.card = n % θ.val.card :=
       ((hcycle θ).pow_apply_eq_pow_apply (hmem θ)).mp he
+    have hperiod : Function.IsPeriodicPt (σ : T → T) θ.val.card (g θ).val := by
+      rw [Function.IsPeriodicPt, Function.IsFixedPt, ← Equiv.Perm.coe_pow]
+      exact (g θ).property
     change (σ ^ step c) (g (orbit c)).val = (σ ^ n) (g θ).val
-    rw [ho, ← pow_apply_mod_of_fixed (g θ).property (step c), hm,
-      pow_apply_mod_of_fixed (g θ).property n]
+    rw [ho]
+    simp only [Equiv.Perm.coe_pow]
+    rw [← hperiod.iterate_mod_apply (step c), hm, hperiod.iterate_mod_apply n]
   have map_pow (F : {F : α → T // ∀ c, F (φ c) = σ (F c)}) (n : ℕ) (c : α) :
       F.val ((φ ^ n) c) = (σ ^ n) (F.val c) := by
     induction n with
