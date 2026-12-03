@@ -138,6 +138,7 @@ theorem qValue_absorbing_sub_qValue_absorbing (u u' : K) (V : S → K) (t : S) (
     ring
   · rw [qValue_absorbing_of_ne h, qValue_absorbing_of_ne h, ite_eq_right h, sub_self]
 
+-- For `γ ≤ 1`, that change is at most `(1 - γ) * |u - u'|`.
 theorem abs_qValue_absorbing_sub_qValue_absorbing_le [LinearOrder K] [IsStrictOrderedRing K]
     (hγ1 : γ ≤ 1) (u u' : K) (V : S → K) (t : S) (a : A) :
     |qValue (M.absorbing γ s u) γ V t a - qValue (M.absorbing γ s u') γ V t a| ≤
@@ -150,6 +151,7 @@ theorem abs_qValue_absorbing_sub_qValue_absorbing_le [LinearOrder K] [IsStrictOr
 
 variable [LinearOrder K] [Fintype A] [Nonempty A]
 
+-- The Bellman optimality update of `M.absorbing γ s u`, at `s` and at the other states.
 theorem bellman_absorbing_self (u : K) (V : S → K) :
     bellman (M.absorbing γ s u) γ V s = (1 - γ) * u + γ * V s := by
   simp only [bellman, qValue_absorbing_self]
@@ -179,6 +181,7 @@ private theorem dist_le_of_abs_sub_le (hγ0 : 0 ≤ γ) (hγ1 : γ < 1) {V W : S
   have : (1 - γ) * dist V W ≤ (1 - γ) * c := by linarith
   exact le_of_mul_le_mul_left this hγ
 
+-- Each difference of two real functions on finitely many states is at most their sup distance.
 omit [DecidableEq S] in
 private theorem abs_sub_le_dist (V W : S → ℝ) (t : S) : |V t - W t| ≤ dist V W :=
   (Real.dist_eq (V t) (W t)).symm.trans_le (dist_le_pi_dist V W t)
