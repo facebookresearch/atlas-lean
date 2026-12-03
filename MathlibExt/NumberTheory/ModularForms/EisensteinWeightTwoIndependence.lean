@@ -60,12 +60,28 @@ import MathlibExt.NumberTheory.ModularForms.QCoeffExt
 
 For `k : ℕ` and Dirichlet characters `ψ` modulo `u` and `φ` modulo `v`, the twisted divisor sum
 `EisensteinSeries.sigmaChar k ψ φ n` is `σ_k^{ψ,φ}(n) = ∑_{d ∣ n} ψ(n / d) φ(d) d ^ k`. For
-primitive `ψ` and `φ` with `t u v ∣ N` and `ψ φ` inducing a character `χ` modulo `N`, the power
-series `∑_{n ≥ 1} σ₁^{ψ,φ}(n) q^{t n}` has, up to a constant factor, the coefficients of positive
-index of the weight-two Eisenstein series `E₂^{ψ,φ}(t τ)` with character `χ` of Diamond–Shurman,
-§4.5–4.6 (for `ψ = φ = 1` this is `E₂(t τ)`, which is not modular; Diamond–Shurman use
-`E₂(τ) - t E₂(t τ)` instead). This file works with the power series only and does not construct
-the Eisenstein series.
+primitive `ψ` and `φ` with `t u v ∣ N` and `ψ φ` inducing a character `χ` modulo `N`, this file
+studies the power series `∑_{n ≥ 1} σ₁^{ψ,φ}(n) q^{t n}`. They are formal divisor-sum series,
+defined for every such pair `(ψ, φ)`, and the linear independence and the statement on cusp forms
+below hold for all of them, with no parity condition.
+
+The classical interpretation of these series needs admissible characters. In Diamond–Shurman,
+§4.5–4.6, the numbers `σ_k^{ψ,φ}(n)`, `n ≥ 1`, are, up to a constant factor, the coefficients of
+positive index of the Eisenstein series `E_{k+1}^{ψ,φ}` of weight `k + 1` with character `ψ φ`
+only for admissible pairs, which satisfy in particular `ψ(-1) φ(-1) = (-1) ^ (k + 1)`. In weight
+two this asks that `ψ φ` be even, and then `∑_{n ≥ 1} σ₁^{ψ,φ}(n) q^{t n}` has, up to a constant
+factor, the coefficients of positive index of `E₂^{ψ,φ}(t τ)`, with a separate exception for the
+trivial pair: for `ψ = φ = 1` the Eisenstein series would be `E₂(t τ)`, which is not modular, and
+Diamond–Shurman use `E₂(τ) - t E₂(t τ)` instead.
+
+For odd `ψ φ` there is no such Eisenstein series: a modular form `f` of weight two with an odd
+character is zero, as its transformation law under `-1` gives `f = -f` (see
+`ModularForm.HasNebentypus.neg_one_eq`). For example, for `N = 3` and `t = 1`, the nontrivial
+character `ψ` modulo `3` and the trivial character `φ` modulo `1` form a triple of
+`CharacterTriple 3 ψ`. Here `ψ(-1) = -1`, so every modular form of weight two with character `ψ`
+is zero, while the series of the triple has the coefficient `1` at `q`.
+
+This file works with the power series only and does not construct the Eisenstein series.
 
 ## Main definitions
 
@@ -76,8 +92,10 @@ the Eisenstein series.
 
 ## Main results
 
-* `EisensteinSeries.isEigensystem_sigmaChar`: `σ_k^{ψ,φ}` is a formal Hecke eigensystem with
-  nebentypus values `ψ(ℓ) φ(ℓ) ℓ ^ k`.
+* `EisensteinSeries.isEigensystem_sigmaChar`: `σ_k^{ψ,φ}` is a formal Hecke eigensystem, the
+  coefficient of the Hecke recurrence at a prime `ℓ` being `ψ(ℓ) φ(ℓ) ℓ ^ k`. This coefficient is
+  not the value of the nebentypus: for the trivial characters it is `ℓ ^ k`, while the character
+  value at a good prime is `1`.
 * `EisensteinSeries.linearIndependent_expand_sigmaChar`: the power series
   `∑_n σ₁^{ψ,φ}(n) q^{t n}`, over the triples of `CharacterTriple N χ`, are linearly independent
   over `ℂ`.
@@ -573,10 +591,14 @@ namespace EisensteinSeries
 
 /-- **Twisted divisor sums.** For `k : ℕ` and Dirichlet characters `ψ` modulo `u` and `φ` modulo
 `v`, `sigmaChar k ψ φ n = ∑_{d ∣ n} ψ(n / d) φ(d) d ^ k`, the divisor sum `σ_k^{ψ,φ}(n)` of
-Diamond–Shurman, §4.5, whose Eisenstein series of weight `k + 1` have, up to a constant factor,
-the coefficients `σ_k^{ψ,φ}(n)` for `n ≥ 1`. It is `0` for `n = 0`, which has no divisors in
-Mathlib's convention, and for the trivial characters modulo `1` it is `σ_k`
-(`sigmaChar_one_one`). -/
+Diamond–Shurman, §4.5. It is `0` for `n = 0`, which has no divisors in Mathlib's convention, and
+for the trivial characters modulo `1` it is `σ_k` (`sigmaChar_one_one`).
+
+It is defined for every pair `(ψ, φ)`, and `∑_{n ≥ 1} σ_k^{ψ,φ}(n) qⁿ` is a formal divisor-sum
+series. Only for admissible pairs, in particular with `ψ(-1) φ(-1) = (-1) ^ (k + 1)`, are the
+`σ_k^{ψ,φ}(n)`, `n ≥ 1`, up to a constant factor, the coefficients of the Eisenstein series
+`E_{k+1}^{ψ,φ}` of weight `k + 1` with character `ψ φ`; in weight two the trivial pair is a
+separate exception, as `E₂` is not modular. -/
 def sigmaChar (k : ℕ) {u v : ℕ} (ψ : DirichletCharacter ℂ u) (φ : DirichletCharacter ℂ v)
     (n : ℕ) : ℂ :=
   ∑ d ∈ n.divisors, ψ ((n / d : ℕ) : ZMod u) * φ (d : ZMod v) * (d : ℂ) ^ k
@@ -671,11 +693,12 @@ private theorem sum_divisors_mul_prime (α β : ℕ → ℂ) (hα : ∀ a b, α 
 
 /-- **Twisted divisor sums are formal Hecke eigensystems.** For `k : ℕ` and Dirichlet characters
 `ψ` modulo `u` and `φ` modulo `v`, the sequence `σ_k^{ψ,φ}` satisfies
-`FormalHecke.IsEigensystem` with nebentypus values `ψ(ℓ) φ(ℓ) ℓ ^ k`: `σ_k^{ψ,φ}(1) = 1`, and for
-every prime `ℓ` and every `n`,
+`FormalHecke.IsEigensystem` with coefficient of the Hecke recurrence `ψ(ℓ) φ(ℓ) ℓ ^ k`:
+`σ_k^{ψ,φ}(1) = 1`, and for every prime `ℓ` and every `n`,
 `σ_k^{ψ,φ}(ℓ n) + ψ(ℓ) φ(ℓ) ℓ ^ k σ_k^{ψ,φ}(n / ℓ) = σ_k^{ψ,φ}(ℓ) σ_k^{ψ,φ}(n)`,
 the middle term read as `0` when `ℓ ∤ n`. Here `σ_k^{ψ,φ}(ℓ) = ψ(ℓ) + φ(ℓ) ℓ ^ k`
-(`sigmaChar_prime`). -/
+(`sigmaChar_prime`). The coefficient `ψ(ℓ) φ(ℓ) ℓ ^ k` is not the value of the nebentypus: for the
+trivial characters it is `ℓ ^ k`, while the character value at a good prime is `1`. -/
 theorem isEigensystem_sigmaChar (k : ℕ) {u v : ℕ} (ψ : DirichletCharacter ℂ u)
     (φ : DirichletCharacter ℂ v) :
     FormalHecke.IsEigensystem (fun ℓ : ℕ => ψ (ℓ : ZMod u) * φ (ℓ : ZMod v) * (ℓ : ℂ) ^ k)
@@ -1075,7 +1098,9 @@ modulo `u`, a primitive Dirichlet character `φ` modulo `v` and a natural number
 `u ∣ N`, `v ∣ N` and `t u v ∣ N`, such that `ψ φ` induces `χ`: the product of the characters modulo
 `N` induced by `ψ` and `φ` is `χ`. These are the triples of Diamond–Shurman, §4.5–4.6, that index
 the Eisenstein series `E₂^{ψ,φ,t}` with character `χ`, except that no parity condition is imposed
-and the pair `u = v = 1` of trivial characters is allowed. -/
+and the pair `u = v = 1` of trivial characters is allowed. For odd `χ` the series of the triples
+are formal divisor-sum series only, as every modular form of weight two with an odd character is
+zero (see the module docstring). -/
 structure CharacterTriple (N : ℕ) (χ : DirichletCharacter ℂ N) where
   /-- The level of `ψ`. -/
   u : ℕ
