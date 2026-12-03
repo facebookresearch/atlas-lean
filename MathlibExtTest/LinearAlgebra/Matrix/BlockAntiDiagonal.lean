@@ -17,9 +17,9 @@ import Mathlib.Tactic.NormNum
 /-! Tests for block anti-diagonal matrices `[[0, L], [M, 0]]`: a star with one node on one side
 and two on the other (`L = (1 1)`, `M = (1 1)ᵀ`) is irreducible, with `ρ(L M) = ρ(M L) = 2` and
 `ρ([[0, L], [M, 0]])² = 2`, so the hypothesis of the eigenvector theorem is satisfiable for
-rectangular blocks (non-vacuity witness); with `1 × 1` zero blocks the matrix is reducible, as is
-the `1 × 1` zero matrix `L M`; and a matrix with a zero row sends no positive vector to a positive
-one. -/
+rectangular blocks (non-vacuity witness); the spectral identity holds for the nilpotent
+`[[0, 1], [0, 0]]`; and with `1 × 1` zero blocks the matrix is reducible, as is the `1 × 1` zero
+matrix `L M`. -/
 
 open Matrix
 
@@ -54,11 +54,10 @@ private theorem M_mul_L : M * L = !![1, 1; 1, 1] := by
 
 /-- **Non-vacuity witness.** The star `[[0, L], [M, 0]]` is irreducible: `L M = (2)` and
 `M L = [[1, 1], [1, 1]]` are positive, and no row of `L` or `M` vanishes. -/
-theorem isIrreducible_star : (fromBlocks 0 L M 0).IsIrreducible := by
+private theorem isIrreducible_star : (fromBlocks 0 L M 0).IsIrreducible := by
   have hpos : ∀ {k : Type} [Fintype k] [DecidableEq k] {A : Matrix k k ℝ},
       (∀ i j, 0 < A i j) → A.IsIrreducible := fun hA =>
-    (isIrreducible_iff_exists_pow_pos fun i j => (hA i j).le).2 fun i j =>
-      ⟨1, one_pos, by simpa using hA i j⟩
+    IsPrimitive.isIrreducible ⟨fun i j => (hA i j).le, 1, one_pos, by simpa using hA⟩
   refine (isIrreducible_fromBlocks_zero₁₁_zero₂₂_iff L_nonneg M_nonneg).2 ⟨?_, ?_, ?_, ?_⟩
   · rw [L_mul_M]
     exact hpos fun i j => by fin_cases i; fin_cases j; norm_num
@@ -68,7 +67,7 @@ theorem isIrreducible_star : (fromBlocks 0 L M 0).IsIrreducible := by
   · exact fun j => ⟨0, by fin_cases j <;> simp [M]⟩
 
 /-- The spectral radius of `L M = (2)` is `2`. -/
-theorem spectralRadius_L_mul_M : spectralRadius ℂ ((L * M).map (algebraMap ℝ ℂ)) = 2 := by
+private theorem spectralRadius_L_mul_M : spectralRadius ℂ ((L * M).map (algebraMap ℝ ℂ)) = 2 := by
   rw [L_mul_M, spectralRadius, quasispectrum_eq_spectrum_union_zero, Matrix.spectrum_smul_one,
     Set.union_singleton, iSup_insert, iSup_singleton]
   simp
@@ -115,17 +114,5 @@ example : ¬ (fromBlocks 0 (0 : Matrix (Fin 1) (Fin 1) ℝ) 0 0).IsIrreducible :
   obtain ⟨j, hj⟩ := ((isIrreducible_fromBlocks_zero₁₁_zero₂₂_iff (fun _ _ => le_rfl)
     (fun _ _ => le_rfl)).1 h).2.2.1 0
   exact lt_irrefl 0 hj
-
-/-- A nonnegative matrix with a zero row sends no positive vector to a positive one. -/
-example : ¬ ∃ v : Fin 2 → ℝ, (∀ j, 0 < v j) ∧ ∀ i, 0 < (!![1, 0; 0, 0] *ᵥ v) i := by
-  rw [exists_pos_mulVec_pos_iff fun i j => by fin_cases i <;> fin_cases j <;> norm_num]
-  intro h
-  obtain ⟨j, hj⟩ := h 1
-  fin_cases j <;> simp at hj
-
-/-- A nonnegative matrix with no zero row sends every positive vector to a positive one. -/
-example (v : Fin 2 → ℝ) (hv : ∀ j, 0 < v j) : ∀ i, 0 < (!![1, 0; 1, 1] *ᵥ v) i :=
-  (forall_pos_mulVec_pos_iff fun i j => by fin_cases i <;> fin_cases j <;> norm_num).2
-    (fun i => ⟨0, by fin_cases i <;> norm_num⟩) v hv
 
 end MathlibExtTest.LinearAlgebra.Matrix.BlockAntiDiagonal

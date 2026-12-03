@@ -55,11 +55,10 @@ variable {ι : Type*} [Fintype ι]
 
 /-! ### The examples of Remark 2.3 -/
 
--- A `2 × 2` matrix with all entries positive is irreducible.
+-- A `2 × 2` matrix with all entries positive is primitive, hence irreducible.
 private theorem isIrreducible_of_pos {A : Matrix (Fin 2) (Fin 2) ℝ} (hA : ∀ i j, 0 < A i j) :
     A.IsIrreducible :=
-  (isIrreducible_iff_exists_pow_pos fun i j => (hA i j).le).2 fun i j =>
-    ⟨1, one_pos, by simpa using hA i j⟩
+  IsPrimitive.isIrreducible ⟨fun i j => (hA i j).le, 1, one_pos, by simpa using hA⟩
 
 -- `C = [[0, 1], [1, 0]]` is irreducible.
 private theorem isIrreducible_C : (!![0, 1; 1, 0] : Matrix (Fin 2) (Fin 2) ℝ).IsIrreducible := by
@@ -136,6 +135,15 @@ private theorem isIrreducible_fromBlocks_D :
 
 /-! ### The proposition -/
 
+-- For nonnegative `L` and entrywise positive `v`, `(L v)_i > 0` iff row `i` of `L` has a
+-- positive entry.
+private theorem mulVec_apply_pos_iff {L : Matrix ι ι ℝ} (hL : ∀ i j, 0 ≤ L i j) {v : ι → ℝ}
+    (hv : ∀ j, 0 < v j) (i : ι) : 0 < (L *ᵥ v) i ↔ ∃ j, 0 < L i j := by
+  simp only [mulVec, dotProduct]
+  rw [Finset.sum_pos_iff_of_nonneg fun j _ => mul_nonneg (hL i j) (hv j).le]
+  simp only [Finset.mem_univ, true_and]
+  exact exists_congr fun j => mul_pos_iff_of_pos_right (hv j)
+
 omit [Fintype ι] in
 -- For a nonnegative matrix, a row has a positive entry iff it does not vanish.
 private theorem exists_pos_iff_ne_zero {A : Matrix ι ι ℝ} (hA : ∀ i j, 0 ≤ A i j) (i : ι) :
@@ -206,20 +214,25 @@ theorem contactNetwork_irreducibility [Nonempty ι] {L M : Matrix ι ι ℝ}
       ¬ (!![1, 0; 1, 1] : Matrix (Fin 2) (Fin 2) ℝ)ᵀ.IsIrreducible ∧
       (fromBlocks 0 !![1, 0; 1, 1]ᵀ !![1, 0; 1, 1] 0 :
         Matrix (Fin 2 ⊕ Fin 2) (Fin 2 ⊕ Fin 2) ℝ).IsIrreducible) := by
+  have hone : ∀ j : ι, (0 : ℝ) < (fun _ => 1 : ι → ℝ) j := fun _ => one_pos
   have hrows : (∃ v : ι → ℝ, (∀ i, 0 < v i) ∧ (∀ i, 0 < (L *ᵥ v) i) ∧ ∀ i, 0 < (M *ᵥ v) i) ↔
       (∀ i, ∃ j, 0 < L i j) ∧ ∀ i, ∃ j, 0 < M i j := by
     constructor
     · rintro ⟨v, hv, hLv, hMv⟩
-      exact ⟨(exists_pos_mulVec_pos_iff hL).1 ⟨v, hv, hLv⟩,
-        (exists_pos_mulVec_pos_iff hM).1 ⟨v, hv, hMv⟩⟩
+      exact ⟨fun i => (mulVec_apply_pos_iff hL hv i).1 (hLv i),
+        fun i => (mulVec_apply_pos_iff hM hv i).1 (hMv i)⟩
     · rintro ⟨hLr, hMr⟩
-      exact ⟨fun _ => 1, fun _ => one_pos, (forall_pos_mulVec_pos_iff hL).2 hLr _ fun _ => one_pos,
-        (forall_pos_mulVec_pos_iff hM).2 hMr _ fun _ => one_pos⟩
+      exact ⟨fun _ => 1, hone, fun i => (mulVec_apply_pos_iff hL hone i).2 (hLr i),
+        fun i => (mulVec_apply_pos_iff hM hone i).2 (hMr i)⟩
   have hevery : (∀ v : ι → ℝ, (∀ i, 0 < v i) → (∀ i, 0 < (L *ᵥ v) i) ∧ ∀ i, 0 < (M *ᵥ v) i) ↔
       (∀ i, ∃ j, 0 < L i j) ∧ ∀ i, ∃ j, 0 < M i j := by
-    rw [← forall_pos_mulVec_pos_iff hL, ← forall_pos_mulVec_pos_iff hM]
-    exact ⟨fun h => ⟨fun v hv => (h v hv).1, fun v hv => (h v hv).2⟩,
-      fun h v hv => ⟨h.1 v hv, h.2 v hv⟩⟩
+    constructor
+    · intro h
+      exact ⟨fun i => (mulVec_apply_pos_iff hL hone i).1 ((h _ hone).1 i),
+        fun i => (mulVec_apply_pos_iff hM hone i).1 ((h _ hone).2 i)⟩
+    · rintro ⟨hLr, hMr⟩ v hv
+      exact ⟨fun i => (mulVec_apply_pos_iff hL hv i).2 (hLr i),
+        fun i => (mulVec_apply_pos_iff hM hv i).2 (hMr i)⟩
   refine ⟨?_, by rw [hrows, hevery], ?_, fun h => ?_, ⟨isIrreducible_C,
     not_isIrreducible_fromBlocks_C, pos_fromBlocks_C_iff⟩, ⟨not_isIrreducible_D,
     not_isIrreducible_D_transpose, isIrreducible_fromBlocks_D⟩⟩
