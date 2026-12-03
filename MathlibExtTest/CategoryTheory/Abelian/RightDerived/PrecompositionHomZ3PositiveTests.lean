@@ -43,7 +43,8 @@ private theorem lifted_hom_integer_zero (f : liftedQ ⟶ liftedZ) : f = 0 := by
     apply ULift.ext
     change (3 : ℕ) • x.down = 0
     rw [nsmul_eq_mul]
-    norm_num
+    change (3 : ZMod 3) * (x.down : ZMod 3) = 0
+    rw [show (3 : ZMod 3) = 0 from ZMod.natCast_self 3, zero_mul]
   have hvalue : (3 : ℕ) • f.hom x = 0 := by rw [← map_nsmul, hthree, map_zero]
   have hdown : (3 : ℕ) • (f.hom x).down = 0 := congrArg ULift.down hvalue
   apply ULift.ext
@@ -99,7 +100,8 @@ private theorem lifted_identity_three : (3 : ℕ) • (𝟙 liftedQ : liftedQ �
   apply ULift.ext
   change (3 : ℕ) • x.down = 0
   rw [nsmul_eq_mul]
-  norm_num
+  change (3 : ZMod 3) * (x.down : ZMod 3) = 0
+  rw [show (3 : ZMod 3) = 0 from ZMod.natCast_self 3, zero_mul]
 
 private theorem sourceClass_three : (3 : ℕ) • sourceClass = 0 := by
   let e : A.obj Q := 𝟙 liftedQ
@@ -134,6 +136,10 @@ private def comparisonZero :
 private def comparisonOne :
     (A.rightDerived 1).obj Z ⟶ (B.rightDerived 1).obj liftedZ :=
   (Functor.rightDerivedPrecompIsoOfIso T B coefficientIso 1).hom.app Z
+
+private instance comparisonOne_isIso : IsIso comparisonOne := by
+  change IsIso ((Functor.rightDerivedPrecompIsoOfIso T B coefficientIso 1).hom.app Z)
+  infer_instance
 
 private theorem comparison_zero_normalization :
     comparisonZero ≫ B.rightDerivedZeroIsoSelf.hom.app liftedQ =

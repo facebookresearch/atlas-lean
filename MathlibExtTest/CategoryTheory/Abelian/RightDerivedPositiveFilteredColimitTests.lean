@@ -39,7 +39,8 @@ private theorem three_smul_hom (X : C) (f : Q ⟶ X) : (3 : ℤ) • f = 0 := by
     ext x
     change (3 : ℤ) • x = 0
     rw [zsmul_eq_mul]
-    norm_num
+    change (3 : ZMod 3) * (x : ZMod 3) = 0
+    rw [show (3 : ZMod 3) = 0 from ZMod.natCast_self 3, zero_mul]
   calc
     (3 : ℤ) • f = ((3 : ℤ) • 𝟙 Q) ≫ f := by simp
     _ = 0 := by rw [hQ, zero_comp]
@@ -48,10 +49,11 @@ private def twiceEnd : A ⟶ A := ObjectProperty.homMk twice
 
 private theorem twiceEnd_square : twiceEnd ≫ twiceEnd = 𝟙 A := by
   ext X f
-  change (2 : ℤ) • ((2 : ℤ) • f) = f
+  let g : Q ⟶ X := f
+  change (2 : ℤ) • ((2 : ℤ) • g) = g
   calc
-    (2 : ℤ) • ((2 : ℤ) • f) = (3 : ℤ) • f + f := by abel
-    _ = f := by rw [three_smul_hom]; simp
+    (2 : ℤ) • ((2 : ℤ) • g) = (3 : ℤ) • g + g := by abel
+    _ = g := by rw [three_smul_hom X g]; simp
 
 private def twiceIso : A ≅ A where
   hom := twiceEnd
@@ -81,14 +83,16 @@ private theorem Phi_transition (n : ℕ) :
   · have hs : ¬ Even (n + 1) := by
       rw [Nat.even_add_one]
       exact not_not.mpr hn
-    simp only [trivialization, if_pos hn, if_neg hs, Iso.refl_hom, Category.id_comp]
+    simp only [trivialization, ite_eq_left hn, ite_eq_right hs, Iso.refl_hom,
+      Category.id_comp]
     rfl
   · have hs : Even (n + 1) := Nat.even_add_one.mpr hn
-    simp only [trivialization, if_neg hn, if_pos hs, Iso.refl_inv, Category.comp_id]
+    simp only [trivialization, ite_eq_right hn, ite_eq_left hs, Iso.refl_inv,
+      Category.comp_id]
     rfl
 
-private theorem no_terminal_vertex (n : ℕ) : ¬ IsTerminal n := by
-  intro h
+private theorem no_terminal_vertex (n : ℕ) : ¬ Nonempty (IsTerminal n) := by
+  rintro ⟨h⟩
   have hle : n + 1 ≤ n := leOfHom (h.from (n + 1))
   omega
 
@@ -121,13 +125,15 @@ private def diagramClass (j : ℕ) : (colimit D).obj Z :=
 private theorem detector_class (j : ℕ) :
     detector.app Z (diagramClass j) =
       ((RightDerivedDiagram.degreeFamily 1).map (trivialization j).hom).app Z rawClass := by
-  have h := congrArg (fun t => t.app Z) (colimit.ι_desc D detectingCocone j)
-  exact ConcreteCategory.congr_hom h rawClass
+  have h : colimit.ι D j ≫ detector = detectingCocone.ι.app j :=
+    colimit.ι_desc detectingCocone j
+  have hz := congrArg (fun t : colimit D ⟶ F.rightDerived 1 => t.app Z) h
+  exact ConcreteCategory.congr_hom hz rawClass
 
 private theorem detector_zero : detector.app Z (diagramClass 0) = rawClass := by
   have h := detector_class 0
   rw [trivialization_zero] at h
-  simpa using h
+  simpa [id] using h
 
 private theorem detector_one :
     detector.app Z (diagramClass 1) = (2 : ℕ) • rawClass := by
@@ -163,15 +169,17 @@ private theorem stage_one_ne_zero_stage : stageClass 1 ≠ stageClass 0 := by
   exact twice_rawClass_ne_self hd
 
 private theorem stage_zero_three : (3 : ℕ) • stageClass 0 = 0 := by
+  let x : (((RightDerivedColimit.underlying Phi).obj 0).rightDerived 1).obj Z := rawClass
+  have hx : (3 : ℕ) • x = 0 := rawClass_three
   change (3 : ℕ) •
     ((NatTrans.rightDerived (colimit.ι (RightDerivedColimit.underlying Phi) 0) 1).app Z).hom
-      rawClass = 0
+      x = 0
   rw [← map_nsmul
     ((NatTrans.rightDerived (colimit.ι (RightDerivedColimit.underlying Phi) 0) 1).app Z).hom
-      3 rawClass, rawClass_three, map_zero]
+      3 x, hx, map_zero]
 
 example :
-    (∀ n : ℕ, ¬ IsTerminal n) ∧
+    (∀ n : ℕ, ¬ Nonempty (IsTerminal n)) ∧
     (∀ n : ℕ, (Phi.map (homOfLE (Nat.le_succ n))).hom = (2 : ℤ) • 𝟙 F) ∧
     extClass ≠ 0 ∧ (3 : ℕ) • extClass = 0 ∧
     stageClass 0 ≠ 0 ∧ (3 : ℕ) • stageClass 0 = 0 ∧
