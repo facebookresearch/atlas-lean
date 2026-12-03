@@ -53,8 +53,8 @@ example {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [CompleteSpace E]
     (v : (x : E) → TangentSpace 𝓘(ℝ, E) x)
     (hv : CMDiff 1 (fun x ↦ (⟨x, v x⟩ : TangentBundle 𝓘(ℝ, E) E))) (p : E) :
     (0 : ℝ) ∈ maximalMIntegralCurveDomain v p ∧ ((0 : ℝ), p) ∈ maximalMFlowDomain v :=
-  ⟨zero_mem_maximalMIntegralCurveDomain hv.contMDiffAt,
-    zero_mem_maximalMFlowDomain hv.contMDiffAt⟩
+  ⟨zero_mem_maximalMIntegralCurveDomain_of_contMDiffAt hv.contMDiffAt,
+    zero_mem_maximalMFlowDomain_of_contMDiffAt hv.contMDiffAt⟩
 
 -- The domain is an open interval, whatever the field.
 example {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]

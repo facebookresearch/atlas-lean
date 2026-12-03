@@ -2,6 +2,22 @@
 
 The decision problem SEQUENCING UNIT TASKS WITH CHAIN PRECEDENCE TO MINIMIZE TOTAL TARDINESS belongs to NP, and every decision problem in NP has a polynomial-time many-one reduction to it.
 
+Here NP-complete means: in NP and NP-hard, that is, every decision problem in NP reduces to it by a polynomial-time many-one reduction.
+
+The proof has two independent parts: [SINGLE-MACHINE TOTAL TARDINESS with chains and unit processing times belongs to NP](part-01/chains-unit-task-tardiness-mem-np.md), and [SAT reduces to SINGLE-MACHINE TOTAL TARDINESS with chains and unit processing times](part-01/sat-dec-poly-many-one-red-chains-unit-ta.md), a reduction in the direction from SAT to this problem. Since SAT is NP-complete and NP-hardness transfers along polynomial-time many-one reductions, the reduction gives NP-hardness.
+
+## Depends on
+
+- [SEQUENCING UNIT TASKS WITH CHAIN PRECEDENCE TO MINIMIZE TOTAL TARDINESS as a decision problem](chains-unit-task-tardiness-dec.md)
+- [NP-complete decision problems](../../../complexity-classes/mahaney-s-theorem/npcomplete.md)
+
+## Proof depends on
+
+- [SINGLE-MACHINE TOTAL TARDINESS with chains and unit processing times belongs to NP](part-01/chains-unit-task-tardiness-mem-np.md)
+- [SAT reduces to SINGLE-MACHINE TOTAL TARDINESS with chains and unit processing times](part-01/sat-dec-poly-many-one-red-chains-unit-ta.md)
+- [Cook–Levin theorem](../../cook-levin/polynomial-time-verifier-for-sat/part-08/cook-levin-sat-np-complete.md)
+- [NP-hardness transfers along reductions](../../satisfiability/3-satisfiability/np-hard-of-poly-many-one-red.md)
+
 ## Sources
 
 - J. Y.-T. Leung and G. H. Young, "Minimizing total tardiness on a single machine with precedence constraints", ORSA Journal on Computing 2 (1990), 346-352, doi:10.1287/ijoc.2.4.346 (`1|chains, pⱼ = 1|∑ Tⱼ`).

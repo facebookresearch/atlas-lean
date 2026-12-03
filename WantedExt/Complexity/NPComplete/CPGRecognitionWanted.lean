@@ -19,6 +19,7 @@ Z. Deniz, E. Galby, A. Munaro and B. Ries, "On contact graphs of paths on a grid
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import CSLibExt.Computability.Complexity.Karp.Color
 public import MathlibExt.Computability.BinaryNatEncoding
@@ -64,11 +65,9 @@ Encoding: the instance is decoded from a bitstring with the repository's
 canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
 bitstrings decoding to malformed instances, are no-instances.
 
-NP-completeness is stated in the same form as the proved results in
-`CSLibExt.Computability.Complexity.Karp`: membership in
-`MetaMathlibExt.ComplexityTheory.NP`, plus a polynomial-time many-one
-reduction from every language in `NP`
-(`Cslib.CookLevin.PolyManyOneRed`).
+The module states the two halves of NP-completeness described in `WantedExt/README.md`: membership
+in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed`
+from SAT (`Cslib.CookLevin.satDec`).
 -/
 
 /-- An instance: vertex count `n` (vertices `0, …, n - 1`) and edge list. -/
@@ -99,7 +98,8 @@ def IsCPGRepresentation {V : Type*} (G : SimpleGraph V) (N : ℕ) (a b : V → F
       ∀ x, x ∈ (P u).support → x ∈ (P v).support → x = a u ∨ x = b u ∨ x = a v ∨ x = b v) ∧
     ∀ u v, u ≠ v → (G.Adj u v ↔ ∃ x, x ∈ (P u).support ∧ x ∈ (P v).support)
 
-/-- The graph of the instance is a CPG graph: it has a CPG representation on some grid. -/
+/-- The graph of the instance is a CPG graph: for some `N`, it has a CPG representation on the
+`N × N` grid, whose grid points are `Fin N × Fin N`. -/
 def CPGRecognitionFeasible (i : CPGRecognitionInstance) : Prop :=
   ∃ (N : ℕ) (a b : Fin i.1 → Fin N × Fin N) (P : ∀ v, (grid N).Walk (a v) (b v)),
     IsCPGRepresentation (Graph i) N a b P
@@ -113,12 +113,18 @@ noncomputable def cpgRecognitionDec :
   | some i => decide (WellFormed i ∧ CPGRecognitionFeasible i)
   | none => false
 
-/-- **RECOGNITION OF CPG GRAPHS is NP-complete.** Source: Champseix, Galby, Munaro and Ries
-(2021), Theorems 4 and 10. -/
-public theorem_wanted cpgRecognition_npComplete :
-    cpgRecognitionDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L cpgRecognitionDec
+/-- **RECOGNITION OF CPG GRAPHS belongs to NP.** A yes-instance has a polynomially bounded
+certificate checkable in polynomial time. -/
+public theorem_wanted cpgRecognition_mem_NP :
+    cpgRecognitionDec ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to RECOGNITION OF CPG GRAPHS.** The reduction is polynomial-time and preserves
+the decision on every bit string.
+
+For the underlying NP-hardness result: Champseix, Galby, Munaro and Ries (2021), Theorems 4 and
+10. -/
+public theorem_wanted satDec_polyManyOneRed_cpgRecognition :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec cpgRecognitionDec
 
 end MetaMathlibExt.Complexity.NPComplete.CPGRecognition
