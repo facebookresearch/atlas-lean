@@ -39,20 +39,47 @@ private theorem singleZeroShiftHomologyIso_eq_refl :
         F.rightDerivedFunctorPlus 0 0 0 (zero_add 0) =
       Iso.refl (DerivedCategory.Plus.singleFunctor C 0 ⋙ F.rightDerivedFunctorPlus ⋙
         DerivedCategory.Plus.homologyFunctor D 0) := by
-  have hH0 : (DerivedCategory.Plus.homologyFunctor D 0).shift (0 : ℤ) =
-      DerivedCategory.Plus.homologyFunctor D 0 := rfl
   ext A
-  simp only [DerivedCategory.Plus.singleFunctorCompHomologyFunctorShiftIsoOfEq,
-    show -(0 : ℤ) = 0 from rfl, Iso.trans_hom, Iso.symm_hom,
-    Functor.isoWhiskerRight_hom, Functor.isoWhiskerLeft_hom,
-    NatTrans.comp_app, Functor.whiskerRight_app, Functor.whiskerLeft_app]
-  simp only [SingleFunctors.shiftIso_zero_inv_app,
-    Functor.commShiftIso_zero, Functor.CommShift.isoZero_hom_app,
-    Functor.shiftIso_zero_hom_app, hH0, Functor.comp_map,
-    Functor.map_comp, Category.assoc]
-  simp only [← Functor.map_comp_assoc, ← Functor.map_comp, Iso.inv_hom_id_app,
-    Functor.map_id, Functor.comp_obj, Category.comp_id, Category.id_comp,
-    Iso.refl_hom, NatTrans.id_app]
+  let Φ := F.rightDerivedFunctorPlus
+  let H := DerivedCategory.Plus.homologyFunctor D 0
+  let X := (DerivedCategory.Plus.singleFunctor C 0).obj A
+  let eC : (shiftFunctor (DerivedCategory.Plus C) (0 : ℤ)).obj X ≅ X :=
+    (shiftFunctorZero (DerivedCategory.Plus C) ℤ).app X
+  let eD : (shiftFunctor (DerivedCategory.Plus D) (0 : ℤ)).obj (Φ.obj X) ≅ Φ.obj X :=
+    (shiftFunctorZero (DerivedCategory.Plus D) ℤ).app (Φ.obj X)
+  let s : X ⟶ (shiftFunctor (DerivedCategory.Plus C) (0 : ℤ)).obj X :=
+    ((DerivedCategory.Plus.singleFunctors C).shiftIso 0 0 0 (zero_add 0)).inv.app A
+  let m : Φ.obj ((shiftFunctor (DerivedCategory.Plus C) (0 : ℤ)).obj X) ⟶
+      (shiftFunctor (DerivedCategory.Plus D) (0 : ℤ)).obj (Φ.obj X) :=
+    (Φ.commShiftIso (0 : ℤ)).hom.app X
+  let t : H.obj ((shiftFunctor (DerivedCategory.Plus D) (0 : ℤ)).obj (Φ.obj X)) ⟶
+      H.obj (Φ.obj X) := (H.shiftIso 0 0 0 (zero_add 0)).hom.app (Φ.obj X)
+  have hs : s = eC.inv :=
+    SingleFunctors.shiftIso_zero_inv_app (DerivedCategory.Plus.singleFunctors C) 0 A
+  have hm0 : Φ.commShiftIso (0 : ℤ) = Functor.CommShift.isoZero Φ ℤ :=
+    Φ.commShiftIso_zero ℤ
+  have hm : m = Φ.map eC.hom ≫ eD.inv :=
+    (congrArg (fun e : shiftFunctor (DerivedCategory.Plus C) (0 : ℤ) ⋙ Φ ≅
+        Φ ⋙ shiftFunctor (DerivedCategory.Plus D) (0 : ℤ) => e.hom.app X) hm0).trans
+      (Functor.CommShift.isoZero_hom_app Φ ℤ X)
+  have ht : t = H.map eD.hom := Functor.shiftIso_zero_hom_app H 0 (Φ.obj X)
+  have hc : (DerivedCategory.Plus.singleFunctorCompHomologyFunctorShiftIsoOfEq
+      Φ 0 0 0 (zero_add 0)).hom.app A = H.map (Φ.map s) ≫ H.map m ≫ t := rfl
+  have hp : Φ.map s ≫ m = eD.inv := by
+    calc
+      _ = Φ.map eC.inv ≫ (Φ.map eC.hom ≫ eD.inv) :=
+        congrArg₂ (fun a b => Φ.map a ≫ b) hs hm
+      _ = Φ.map (eC.inv ≫ eC.hom) ≫ eD.inv := by
+        rw [← Category.assoc, ← Φ.map_comp]
+      _ = eD.inv := by rw [eC.inv_hom_id, Φ.map_id, Category.id_comp]
+  calc
+    _ = H.map (Φ.map s) ≫ H.map m ≫ t := hc
+    _ = H.map (Φ.map s ≫ m) ≫ t := (H.map_comp_assoc _ _ _).symm
+    _ = H.map eD.inv ≫ t := congrArg (fun a => H.map a ≫ t) hp
+    _ = H.map eD.inv ≫ H.map eD.hom := congrArg (fun a => H.map eD.inv ≫ a) ht
+    _ = 𝟙 (H.obj (Φ.obj X)) :=
+      (H.map_comp eD.inv eD.hom).symm.trans
+        ((congrArg (fun a => H.map a) eD.inv_hom_id).trans (H.map_id (Φ.obj X)))
 
 /-- In degree zero the shifted singleton calculation is the actual-unit zero
 comparison, under the original functor associator. -/
