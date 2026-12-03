@@ -56,25 +56,6 @@ public theorem_wanted isSelfSimilarCompactSet_layer_enum {K : Set ℝ} {μ : ℕ
     {α : Ordinal.{0}} (hα : α < ω ^ ω) :
     t α = f (ω ^ (u : Ordinal) * (α + 1))
 
-/-- **Limits across the last layer of a self-similar compact set.** Let $K$ be a self-similar
-compact set of module $\mu$ and ratio $\rho$, with layers $T_u = K^{(u)} \setminus K^{(u+1)}$
-for $u \ge 0$, where $K^{(u)}$ is the $u$-th derived set of $K$. Suppose that for every $u$,
-$\alpha \mapsto T_u[\alpha]$ is a strictly decreasing map from the ordinals $\alpha < \omega^\omega$
-onto $T_u$. Then for every ordinal $\alpha < \omega^\omega$,
-$T_{\mu-1}[\omega \alpha + n] \to T_0[\alpha] / \rho$ as $n \to \infty$ through the natural numbers
-(ordinal arithmetic in the index).
-
-These hypotheses force $\mu \ge 1$, so $\mu - 1$ is a genuine index.
-
-Source: J. Arias de Reyna, *Arithmetical Self-Similar Compact Sets*, INTEGERS 24
-(2024), Article A21, Proposition 4. -/
-public theorem_wanted isSelfSimilarCompactSet_layer_enum_tendsto_last {K : Set ℝ} {μ : ℕ}
-    {ρ : ℝ} (hK : IsSelfSimilarCompactSet K μ ρ) {t : ℕ → Ordinal.{0} → ℝ}
-    (ht : ∀ u, StrictAntiOn (t u) (Set.Iio (ω ^ ω)))
-    (htK : ∀ u, t u '' Set.Iio (ω ^ ω) = selfSimilarLayer K u)
-    {α : Ordinal.{0}} (hα : α < ω ^ ω) :
-    Tendsto (fun n : ℕ => t (μ - 1) (ω * α + n)) atTop (𝓝 (t 0 α / ρ))
-
 /-- **The closure of $T_0$ is an arithmetical compact set (Theorem 2).** Let $T_0$ be the set of
 reals $n / 3^k$, where $n$ and $k$ are natural numbers, $n$ is stable and
 $\lVert n \rVert = 3k + 2$ (with $\lVert n \rVert$ the integer complexity of $n$), and let $K$ be
