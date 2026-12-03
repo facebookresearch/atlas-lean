@@ -10,13 +10,14 @@ module
 
 public import MathlibExt.NumberTheory.BronzeMetallicIdentities
 import Mathlib.Algebra.BigOperators.Intervals
-import MathlibExt.NumberTheory.OlympicGamesNumerationExistsTwoPellHalfCompanionRepresentation
+import Mathlib.Order.Filter.AtTopBot.Tendsto
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.IntervalCases
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.NormNum
 import Mathlib.Tactic.Positivity
 import Mathlib.Tactic.Ring
+import MathlibExt.Data.Nat.GreedyDigits
 
 /-!
 # Floor of greedy bronze sums
@@ -32,8 +33,8 @@ digit restrictions of Theorem 9 (1)–(5).
   Games with Infinite Octal Codes*, INTEGERS 24 (2024), Article G3, pp. 1–38,
   Theorem 9 (1)–(5) (p. 21) and Theorem 10 (1).
   <https://math.colgate.edu/~integers/yg3/yg3.pdf>
-* The greedy construction reuses `exists_nat_greedy_place` and `exists_nat_greedy_digits` from
-  `MathlibExt.NumberTheory.OlympicGamesNumerationExistsTwoPellHalfCompanionRepresentation`.
+* The greedy construction reuses `exists_nat_greedy_digits` from
+  `MathlibExt.Data.Nat.GreedyDigits`.
 -/
 
 namespace MetaMathlibExt
@@ -86,10 +87,13 @@ private theorem digit_bounds (b p s x y z : ℤ) (hb : 0 < b) (hp : 0 ≤ p)
   interval_cases y <;> interval_cases z <;> interval_cases x <;>
     norm_num at * <;> omega
 
-/-- **Three successive bronze companion weights and the next bronze weight.** For the
-weight sequence $R_{3m+1}=B_{2m+1}$, $R_{3m+2}=C_{2m+2}$, $R_{3m}=D_{2m}$, write
-$b=B_{2m+1}$ and $p=B_{2m}$. From position $3m+1$, the next four values are
-$b$, $4b+p$, $7b+2p$, and $10b+3p$. -/
+/-- **Four successive bronze and companion weights.** Let $B$ be the bronze sequence
+($B_0 = 0$, $B_1 = 1$, $B_{j+2} = 3B_{j+1} + B_j$), and let $C_j = B_{j+1} - 2B_j$ and
+$D_j = B_{j+1} - B_j$ be the companion bronze numbers of the first and second type. Let `R` be
+the integer weight sequence given by $R_{3m+1} = B_{2m+1}$, $R_{3m+2} = C_{2m+2}$ and
+$R_{3m} = D_{2m}$ for all natural numbers $m$. For each such $m$, write $b = B_{2m+1}$ and
+$p = B_{2m}$. Then $R_{3m+1} = b$, $R_{3m+2} = 4b + p$, $R_{3m+3} = 7b + 2p$ and
+$R_{3m+4} = 10b + 3p$. -/
 theorem bronze_companion_weights (R : ℕ → ℤ)
     (hR : ∀ k, R k =
       if k % 3 = 1 then lucasU bronzeLucasParams (2 * (k / 3) + 1)
@@ -305,7 +309,7 @@ private theorem grouped_bound (R R' : ℕ → ℤ)
   induction m with
   | zero =>
     simp only [Nat.mul_zero, greedySum, errorSum, zero_add, Ico_self, sum_empty, pow_zero]
-    norm_num [lucasU]
+    norm_num [lucasU_zero, lucasU_one]
   | succ m ih =>
     have hprev := ih (fun j hj hjm => ha j hj (by omega))
     have hw := bronze_companion_weights R hR m
@@ -516,7 +520,7 @@ private theorem exists_companion_greedy_digits (R : ℕ → ℤ)
     intro k
     exact_mod_cast (by simpa only [hS] using weights_lt_succ R hR (k + 1) (by omega) :
       (S k : ℤ) < (S (k + 1) : ℤ))
-  obtain ⟨j, hlo, hhi⟩ := exists_nat_greedy_place S h₀ hmono t ht
+  obtain ⟨j, -, hlo, hhi⟩ := hmono.tendsto_atTop.exists_le_lt_succ (show S 0 ≤ t by omega)
   obtain ⟨digits, hdigits⟩ := exists_nat_greedy_digits S h₀ hmono (j + 1) t hhi
   let a : ℕ → ℕ | 0 => 0 | k + 1 => digits k
   have hsum (m : ℕ) : greedySum R a m = ↑(∑ k ∈ range m, digits k * S k) := by
