@@ -9,13 +9,17 @@ LICENSE file in the root directory of this source tree.
 module
 
 import MathlibExt.AlgebraicGeometry.EllipticCurve.PointsDiscreteDivisible
+import MathlibExt.AlgebraicGeometry.EllipticCurve.ShaComparison
+import MathlibExt.RepresentationTheory.Homological.ContCohomology.KummerMap
+import MathlibExt.RepresentationTheory.Homological.ContCohomology.SelmerGroup
 
 /-!
 # The points of an elliptic curve as a discrete divisible Galois module
 
 The generic Kummer sequence, Kummer map and Selmer sequence applied to the points of an elliptic
 curve over an algebraic closure, the comparison of the generic `m`-torsion with the `m`-torsion
-points, and the classical Tate-Shafarevich group as a group along comparison maps.
+points, and the Tate-Shafarevich group with local coefficients over the algebraic closures of the
+extensions as a group along comparison maps.
 -/
 
 open CategoryTheory
