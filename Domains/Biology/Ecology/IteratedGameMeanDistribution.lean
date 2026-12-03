@@ -24,8 +24,9 @@ zero-determinant modules (`markovMatrix`, `payoffX`, `payoffY`). A behaviour str
 (`Strategy`) gives, after every history of earlier outcomes read from the player's own side, a
 probability of cooperating: player II reads player I's history with `CD` and `DC` exchanged, so
 that the same strategy can be used by either player. Two strategies determine the distribution
-`v(t)` of the outcome of round `t` (`outcomeDist`) and, for a discount factor `δ`, the discounted
-mean distribution `v = (1 - δ) ∑ₜ δᵗ v(t)` (`discountedDist`).
+`v(t)` of the outcome of round `t` (`outcomeDist`) and, for a real `δ`, the normalized discounted
+sum `v = (1 - δ) ∑ₜ δᵗ v(t)` (`discountedDist`), the discounted mean distribution when
+`0 ≤ δ < 1`.
 
 A memory-one strategy `(p; p₀)` (`memoryOne`, with `IsStrategy p`) cooperates first with
 probability `p₀` and afterwards with probability `p a`, where `a` is the previous outcome. Whatever
@@ -71,12 +72,13 @@ theorem isStrategy_vecCons {a b c d : ℝ} (ha : a ∈ Set.Icc (0 : ℝ) 1) (hb 
 /-- **Memory-one strategy in the iterated prisoner's dilemma.** For `p = (p_CC, p_CD, p_DC, p_DD)`
 with entries in `[0, 1]` (`IsStrategy p`) and `p₀ ∈ [0, 1]`, `memoryOne p p₀` is the strategy
 that cooperates in round `0` with probability `p₀` and in round `t + 1` with probability `p a`,
-where `a` is the outcome of round `t`, own action first. For vectors and initial probabilities
-written with the literals `0` and `1`, the two proofs are found automatically.
+where `a` is the outcome of round `t`, own action first.
 
 Source: C. Hilbe, A. Traulsen and K. Sigmund, Games and Economic Behavior 92 (2015), 41–52,
 Definition 1. -/
 def memoryOne (p : Fin 4 → ℝ) (p₀ : ℝ)
+    -- For a vector and an initial probability written with the literals `0` and `1`, these two
+    -- proofs are found automatically.
     (hp : IsStrategy p := by
       apply isStrategy_vecCons <;>
         first | exact Set.left_mem_Icc.2 zero_le_one | exact Set.right_mem_Icc.2 zero_le_one)
@@ -115,11 +117,11 @@ Eq. (3). -/
 def outcomeDist (σ τ : Strategy) (t : ℕ) (o : Fin 4) : ℝ :=
   ∑ h : Fin t → Fin 4, histProb σ τ t h * stepProb σ τ t h o
 
-/-- **Discounted mean of the round distributions of the iterated prisoner's dilemma.** For
-strategies `σ` of player I and `τ` of player II and a discount factor `δ`,
+/-- **Normalized discounted sum of the round distributions of the iterated prisoner's dilemma.**
+For strategies `σ` of player I and `τ` of player II and a real `δ`,
 `discountedDist σ τ δ o = (1 - δ) ∑' t, δ ^ t · outcomeDist σ τ t o`, written with the discounted
 value `discountedValue`; `∑'` is Mathlib's sum, which is `0` for a family that is not summable.
-Hilbe, Traulsen and Sigmund call it the (Abelian) mean distribution.
+For `0 ≤ δ < 1` this is what Hilbe, Traulsen and Sigmund call the (Abelian) mean distribution.
 
 Source: C. Hilbe, A. Traulsen and K. Sigmund, Games and Economic Behavior 92 (2015), 41–52,
 Eq. (5). -/
