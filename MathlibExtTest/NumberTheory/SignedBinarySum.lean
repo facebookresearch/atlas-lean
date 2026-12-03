@@ -109,4 +109,23 @@ example (h : IsSPerfect {-1, 5} 112) : (2 : ℤ) ^ 2 ≡ 1 [ZMOD 3] := by
   exact (isSPerfect_neg_one_two_pow_mul_prime_iff 5 (by decide) 7 (by decide) (by decide)).1
     2 2 (by decide) (by decide) isSPerfect_five_twentyEight h
 
+-- Independently verify an explicit signed-divisor presentation of 160.
+-- The positive coefficients are at 16, 20, 32, 40, 80; all other proper divisors above one
+-- carry coefficient -1.
+example : IsSPerfect {-1, 1} 160 := by
+  apply (isSPerfect_iff _ _).mpr
+  refine ⟨by decide, fun d => if d ∈ ({16, 20, 32, 40, 80} : Finset ℕ) then 1 else -1, ?_, ?_⟩
+  · intro d _
+    dsimp only
+    split_ifs <;> simp
+  · have hD : (160 : ℤ).natAbs.properDivisors.erase 1 = {2, 4, 5, 8, 10, 16, 20, 32, 40, 80} := by
+      decide
+    rw [hD]
+    decide
+
+-- At m = 1 and α = 2 the odd part of m + 1 is one; the prime p = 5 qualifies.
+example : ∃ k : ℕ, 2 ≤ k ∧ IsSPerfect {-1, 1} ((2 : ℤ) ^ k * 5) := by
+  exact exists_isSPerfect_neg_one_two_pow_mul_prime 1 2 5 (by decide) (by decide +kernel)
+    (by decide +kernel) (by decide) (by decide)
+
 end MetaMathlibExt
