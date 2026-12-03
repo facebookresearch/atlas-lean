@@ -11,10 +11,14 @@ Formal Conjectures (Apache 2.0). `--fix` prepends the Meta header to files that 
 
 In a sparse checkout, `--all` reads a skip-worktree file that is absent from the working tree from
 the index (a stage-0 regular file only), says how many it read that way, and never writes it. Any
-other tracked file missing from the working tree fails.
+other tracked file missing from the working tree fails. `--all` reads and fixes files only as
+regular files reached without following a symlink.
 """
 import argparse
+import errno
+import io
 import os
+import stat
 import re
 import subprocess
 import sys
@@ -88,6 +92,66 @@ def index_problem(path: str, entries: list[list[str]]) -> str | None:
     return None
 
 
+def decode(data: bytes) -> str:
+    """Text as Path.read_text(encoding="utf-8") gives it: UTF-8, universal newlines."""
+    return io.TextIOWrapper(io.BytesIO(data), encoding="utf-8").read()
+
+
+def open_in_tree(path: str, flags: int) -> int:
+    """Open a path below the current directory without following a symlink at any level."""
+    parts = PurePosixPath(path).parts
+    if not parts or path.startswith("/") or "\\" in path or ".." in parts:
+        raise ValueError(path)
+    directory = os.open(".", os.O_RDONLY | os.O_DIRECTORY)
+    try:
+        for part in parts[:-1]:
+            child = os.open(part, os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW, dir_fd=directory)
+            os.close(directory)
+            directory = child
+        return os.open(parts[-1], flags | os.O_NOFOLLOW | os.O_NONBLOCK, dir_fd=directory)
+    finally:
+        os.close(directory)
+
+
+def in_tree_error(error: Exception) -> str:
+    if isinstance(error, ValueError):
+        return "has an unsafe path"
+    if isinstance(error, OSError) and error.errno in (errno.ELOOP, errno.ENOTDIR):
+        return "is reached through a symlink or a non-directory in the working tree"
+    return f"cannot be read ({type(error).__name__})"
+
+
+def read_in_tree(path: str) -> tuple[str | None, str | None]:
+    """(text, None), or (None, why it cannot be checked). FileNotFoundError means it is absent."""
+    try:
+        fd = open_in_tree(path, os.O_RDONLY)
+    except FileNotFoundError:
+        raise
+    except (OSError, ValueError) as error:
+        return None, in_tree_error(error)
+    with os.fdopen(fd, "rb") as handle:
+        if not stat.S_ISREG(os.fstat(handle.fileno()).st_mode):
+            return None, "is not a regular file in the working tree"
+        try:
+            return decode(handle.read()), None
+        except (OSError, UnicodeDecodeError) as error:
+            return None, f"cannot be read ({type(error).__name__})"
+
+
+def write_in_tree(path: str, text: str) -> str | None:
+    """Replace a regular file's content without following a symlink; why it failed, or None."""
+    try:
+        fd = open_in_tree(path, os.O_WRONLY)
+    except (OSError, ValueError) as error:
+        return "not fixed: " + in_tree_error(error)
+    with os.fdopen(fd, "wb") as handle:
+        if not stat.S_ISREG(os.fstat(handle.fileno()).st_mode):
+            return "not fixed: is not a regular file in the working tree"
+        handle.truncate(0)
+        handle.write(text.encode("utf-8"))
+    return None
+
+
 def read_blobs(oids: list[str]) -> dict[str, bytes | None]:
     """The content of each blob, or None when it is missing or not a blob. No object is fetched."""
     if not oids:
@@ -132,11 +196,22 @@ def main() -> int:
     failures = 0
     indexed: dict[str, str] = {}  # skip-worktree files absent from the working tree: path -> blob id
     for f in files:
-        if a.all and not os.path.lexists(f):
-            why = index_problem(f, entries[f])
-            if why is None:
-                indexed[f] = entries[f][0][2]
-                continue
+        if a.all:
+            try:
+                text, why = read_in_tree(f)
+            except FileNotFoundError:
+                why = index_problem(f, entries[f])
+                if why is None:
+                    indexed[f] = entries[f][0][2]
+                    continue
+            else:
+                if why is None:
+                    why = problem(text)
+                    if why == "missing copyright header" and a.fix:
+                        fixed = write_in_tree(f, META + "\n" + text.lstrip("\n"))
+                        if fixed is None:
+                            continue
+                        why = f"{why}; {fixed}"
         else:
             try:
                 text = Path(f).read_text(encoding="utf-8")
@@ -151,21 +226,32 @@ def main() -> int:
             print(f"FAIL [copyright]: {f}: {why}", file=sys.stderr)
             failures += 1
     blobs = read_blobs(sorted(set(indexed.values())))
+    read, unreadable = 0, 0
     for f, oid in indexed.items():
+        # --fix never writes a file the sparse checkout leaves out.
         data = blobs.get(oid)
         try:
-            why = "cannot be read from the index" if data is None else problem(data.decode("utf-8"))
+            text = None if data is None else decode(data)
         except UnicodeDecodeError:
-            why = "cannot be read from the index (UnicodeDecodeError)"
+            text = None
+        if text is None:
+            unreadable += 1
+            print(f"FAIL [copyright]: {f}: skip-worktree file absent from the working tree; "
+                  "its index entry could not be read as UTF-8 text", file=sys.stderr)
+            failures += 1
+            continue
+        read += 1
+        why = problem(text)
         if why:
-            # --fix never writes a file the sparse checkout leaves out.
             print(f"FAIL [copyright]: {f}: {why} (skip-worktree, read from the index)", file=sys.stderr)
             failures += 1
-    note = f" ({len(indexed)} skip-worktree file(s) read from the index)" if indexed else ""
+    counts = [f"{read} skip-worktree file(s) read from the index"] if read else []
+    counts += [f"{unreadable} could not be read from the index"] if unreadable else []
+    note = f" ({', '.join(counts)})" if counts else ""
     if not failures:
         print(f"ok [copyright]: {len(files)} file(s) checked{note}.")
-    elif indexed:
-        print(f"note [copyright]: {len(files)} file(s) checked{note}.", file=sys.stderr)
+    elif counts:
+        print(f"note [copyright]: {len(files)} file(s) listed{note}.", file=sys.stderr)
     return 1 if failures else 0
 
 

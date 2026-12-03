@@ -102,7 +102,7 @@ class SparseCopyrightTest(unittest.TestCase):
             (self.repo / path).unlink()
 
     def check(self, *args: str) -> subprocess.CompletedProcess:
-        return subprocess.run([sys.executable, str(SCRIPT), *args], cwd=self.repo, env=self.env,
+        return subprocess.run([sys.executable, "-I", "-B", str(SCRIPT), *args], cwd=self.repo, env=self.env,
                               capture_output=True, text=True, timeout=60)
 
     def index_digest(self) -> str:
@@ -131,7 +131,7 @@ class SparseCopyrightTest(unittest.TestCase):
         done = self.check("--all")
         self.assertEqual(done.returncode, 1)
         self.assertIn("FAIL [copyright]: A/a.lean: missing copyright header\n", done.stderr)
-        self.assertIn("note [copyright]: 2 file(s) checked (1 skip-worktree file(s) read from the index).",
+        self.assertIn("note [copyright]: 2 file(s) listed (1 skip-worktree file(s) read from the index).",
                       done.stderr)
 
     def test_hidden_bad_header_fails_from_index(self) -> None:
@@ -220,8 +220,10 @@ class SparseCopyrightTest(unittest.TestCase):
         (self.repo / ".git" / "objects" / blob[:2] / blob[2:]).unlink()
         done = self.check("--all")
         self.assertEqual(done.returncode, 1)
-        self.assertIn("B/lost.lean: cannot be read from the index (skip-worktree, read from the index)",
-                      done.stderr)
+        self.assertIn("FAIL [copyright]: B/lost.lean: skip-worktree file absent from the working tree; "
+                      "its index entry could not be read as UTF-8 text\n", done.stderr)
+        self.assertIn("note [copyright]: 2 file(s) listed (1 could not be read from the index).", done.stderr)
+        self.assertNotIn("(skip-worktree, read from the index)", done.stderr)
 
     def test_unreadable_index_fails_cleanly(self) -> None:
         self.commit({"A/a.lean": META})
@@ -253,6 +255,86 @@ class SparseCopyrightTest(unittest.TestCase):
         self.assertEqual(done.returncode, 1)
         self.assertIn("New.lean", done.stderr)
         self.assertNotIn("Doc.lean", done.stderr)
+
+    def make_decoy(self) -> Path:
+        """A file outside the repository, which the check must never read or write."""
+        decoy = self.tmp / "decoy"
+        decoy.mkdir()
+        (decoy / "x.lean").write_text(BODY)
+        return decoy
+
+    def test_leaf_symlink_is_rejected_and_not_written(self) -> None:
+        self.commit({"A/a.lean": META, "A/x.lean": META})
+        decoy = self.make_decoy()
+        (self.repo / "A" / "x.lean").unlink()
+        (self.repo / "A" / "x.lean").symlink_to(decoy / "x.lean")
+        done = self.check("--all", "--fix")
+        self.assertEqual(done.returncode, 1)
+        self.assertIn("A/x.lean: is reached through a symlink or a non-directory in the working tree",
+                      done.stderr)
+        self.assertEqual((decoy / "x.lean").read_text(), BODY)
+
+    def test_parent_symlink_is_rejected_and_not_written(self) -> None:
+        self.commit({"M.lean": META, "A/x.lean": META})
+        decoy = self.make_decoy()
+        shutil.rmtree(self.repo / "A")
+        (self.repo / "A").symlink_to(decoy)
+        done = self.check("--all", "--fix")
+        self.assertEqual(done.returncode, 1)
+        self.assertIn("A/x.lean: is reached through a symlink or a non-directory in the working tree",
+                      done.stderr)
+        self.assertEqual((decoy / "x.lean").read_text(), BODY)
+        self.assertEqual(sorted(p.name for p in decoy.iterdir()), ["x.lean"])
+
+    def test_non_regular_visible_paths_fail(self) -> None:
+        self.commit({"A/a.lean": META, "A/d.lean": META, "A/f.lean": META})
+        (self.repo / "A" / "d.lean").unlink()
+        (self.repo / "A" / "d.lean").mkdir()
+        (self.repo / "A" / "f.lean").unlink()
+        os.mkfifo(self.repo / "A" / "f.lean")
+        done = self.check("--all", "--fix")
+        self.assertEqual(done.returncode, 1)
+        self.assertIn("A/d.lean: is not a regular file in the working tree", done.stderr)
+        self.assertIn("A/f.lean: is not a regular file in the working tree", done.stderr)
+
+    @unittest.skipIf(hasattr(os, "geteuid") and os.geteuid() == 0, "root reads any directory")
+    def test_unreadable_parent_is_not_treated_as_absent(self) -> None:
+        self.commit({"A/a.lean": META, "B/b.lean": META})
+        self.hide("B/b.lean")
+        (self.repo / "B").chmod(0)
+        self.addCleanup((self.repo / "B").chmod, 0o755)
+        done = self.check("--all")
+        self.assertEqual(done.returncode, 1)
+        self.assertIn("FAIL [copyright]: B/b.lean: cannot be read (PermissionError)", done.stderr)
+        self.assertNotIn("read from the index", done.stderr)
+
+    def test_crlf_file_gets_the_same_verdict_visible_and_hidden(self) -> None:
+        crlf = META.replace("\n", "\r\n")
+        self.commit({"A/v.lean": crlf, "B/h.lean": crlf})
+        self.hide("B/h.lean")
+        done = self.check("--all")
+        self.assertEqual(done.returncode, 0, done.stderr)
+        self.assertEqual(done.stdout,
+                         "ok [copyright]: 2 file(s) checked (1 skip-worktree file(s) read from the index).\n")
+        self.assertEqual((self.repo / "A" / "v.lean").read_bytes(), crlf.encode())
+        blob = subprocess.run(GIT + ["cat-file", "blob", ":B/h.lean"], cwd=self.repo, env=self.env,
+                              capture_output=True, timeout=60).stdout
+        self.assertEqual(blob, crlf.encode())
+
+    def test_counts_say_which_index_reads_failed(self) -> None:
+        self.commit({"B/b.lean": META})
+        blob = self.git("hash-object", "-w", "--stdin", input=b"-- lost\n")
+        self.git("update-index", "--add", "--cacheinfo", f"100644,{blob},B/lost.lean")
+        self.hide("B/b.lean")
+        self.git("update-index", "--skip-worktree", "--", "B/lost.lean")
+        (self.repo / ".git" / "objects" / blob[:2] / blob[2:]).unlink()
+        done = self.check("--all")
+        self.assertEqual(done.returncode, 1)
+        self.assertIn("B/lost.lean: skip-worktree file absent from the working tree; "
+                      "its index entry could not be read as UTF-8 text\n", done.stderr)
+        self.assertIn("note [copyright]: 2 file(s) listed (1 skip-worktree file(s) read from the index, "
+                      "1 could not be read from the index).", done.stderr)
+        self.assertNotIn("B/b.lean", done.stderr)
 
     def test_index_problem_rejects_unsafe_entries(self) -> None:
         oid = "a" * 40
