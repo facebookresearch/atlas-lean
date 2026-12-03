@@ -45,6 +45,7 @@ public import MathlibExt.Combinatorics.Enumerative.ArndtSmallPartCounts
 public import MathlibExt.Combinatorics.Enumerative.ArndtSumProd
 public import MathlibExt.Combinatorics.Enumerative.ColoredArndt
 public import MathlibExt.Combinatorics.Enumerative.ColoredArndtFixedLength
+public import MathlibExt.Combinatorics.Enumerative.ColoredArndtFixedLengthGrowth
 public import MathlibExt.Combinatorics.Enumerative.ColoredArndtTotal
 public import MathlibExt.Combinatorics.Enumerative.NarayanaSequence
 public import MathlibExt.NumberTheory.PadovanSequence
@@ -108,22 +109,6 @@ public theorem_wanted arndtGF_le_mul (ℓ : ℕ) :
             PowerSeries.X ^ 2 * (-1 + PowerSeries.C (Polynomial.X ^ 2)))) =
       (1 - PowerSeries.X ^ 2) *
         (1 - PowerSeries.X + PowerSeries.X * (1 - PowerSeries.X ^ ℓ) * PowerSeries.C Polynomial.X)
-
-/-- **Generating function of Arndt compositions with bounded smallest part.** For a natural
-number $\ell \ge 1$, let $B(x, y; \ell)$ be the formal power series in $x$ over $\mathbb{Z}[y]$
-whose coefficient of $x^n y^k$ is the number of Arndt compositions of $n$ with $k$ parts, all at
-least $\ell$. Then
-$$B(x, y; \ell) \left(1 - x - x^2 + x^3 - x^{2\ell+1} y^2\right) = (1 - x^2)(1 - x + x^\ell y).$$
-
-Source: Mohammed L. Nadji, Moussa Ahmia, Daniel F. Checa, and José L. Ramírez, *Arndt
-Compositions with Restricted Parts, Palindromes, and Colored Variants*, Journal of Integer
-Sequences 28 (2025), Article 25.3.6, Corollary 6 (`jis-2025-25.3.6-cor-6`). -/
-public theorem_wanted arndtGF_ge_mul (ℓ : ℕ) (hℓ : 1 ≤ ℓ) :
-    arndtGF (fun i => ℓ ≤ i) *
-        (1 - PowerSeries.X - PowerSeries.X ^ 2 + PowerSeries.X ^ 3 -
-          PowerSeries.X ^ (2 * ℓ + 1) * PowerSeries.C (Polynomial.X ^ 2)) =
-      (1 - PowerSeries.X ^ 2) *
-        (1 - PowerSeries.X + PowerSeries.X ^ ℓ * PowerSeries.C Polynomial.X)
 
 /-- **Generating functions of Arndt compositions with even parts and with odd parts.** Let
 $A_E(x, y)$ and $A_O(x, y)$ be the formal power series in $x$ over $\mathbb{Z}[y]$ whose
@@ -359,17 +344,6 @@ public theorem_wanted palindromicArndtGF_eq :
             MvPowerSeries.X 0 ^ 3 * MvPowerSeries.X 2] downUpEvenGF
 
 /-! ### Colored Arndt compositions (Section 4) -/
-
-/-- **Asymptotics of colored Arndt compositions with $k$ parts.** For every fixed $k \ge 1$, the
-number $c(n, k)$ of colored Arndt compositions of $n$ with $k$ parts satisfies
-$c(n, k) \sim \frac{n^{2k-1}}{2^{\lfloor k/2 \rfloor} (2k - 1)!}$ as $n \to \infty$.
-
-Source: Mohammed L. Nadji, Moussa Ahmia, Daniel F. Checa, and José L. Ramírez, *Arndt
-Compositions with Restricted Parts, Palindromes, and Colored Variants*, Journal of Integer
-Sequences 28 (2025), Article 25.3.6, Corollary 20 (`jis-2025-25.3.6-cor-20`). -/
-public theorem_wanted coloredArndtCount_isEquivalent (k : ℕ) (hk : 0 < k) :
-    Asymptotics.IsEquivalent Filter.atTop (fun n => (coloredArndtCount n k : ℝ))
-      fun n => (n : ℝ) ^ (2 * k - 1) / (2 ^ (k / 2) * (Nat.factorial (2 * k - 1) : ℝ))
 
 end
 
