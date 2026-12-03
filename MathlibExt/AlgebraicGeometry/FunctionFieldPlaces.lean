@@ -18,7 +18,8 @@ Authors: Junyan Xu
 Licensed under the Apache License, Version 2.0 (https://www.apache.org/licenses/LICENSE-2.0).
 For the adapted portions, see the Apache 2.0 terms and disclaimer of warranties.
 Modification notice (Apache License 2.0, Section 4). The declarations retain their ATLAS
-namespace. Finiteness of poles is proved here and used in the principal adele map.
+namespace. Finiteness of poles is proved here and used in the principal adele map. The scalar
+algebra is induced by this ring homomorphism, with its algebra map identified explicitly.
 -/
 
 module
@@ -249,6 +250,25 @@ $P$ of $F/K$, the coordinate at $P$ of the principal adele of $x$ is $x$.
 Source: see manifest Via leanprover/lean-eval@38361be, problem `faltings`. -/
 theorem Adele.principal_apply [BundledFunctionField K F] (x : F)
     (v : Place K F) : (Adele.principal K x) v = x := rfl
+
+variable (F)
+
+set_option linter.dupNamespace false in
+/-- The function field acts on its adeles by multiplying each coordinate by the same scalar.
+The associated algebra map is the principal adele map. -/
+noncomputable instance instAlgebraAdele [BundledFunctionField K F] : Algebra F (Adele K F) :=
+  (Adele.principal K).toAlgebra
+
+set_option linter.dupNamespace false in
+/-- **The adele algebra map is the principal embedding.** Let $F$ be a function field over a
+field $K$, that is, a finite extension of the rational function field $K(t)$. The algebra map
+$F \to \mathcal{A}_F$ of the $F$-algebra structure on the adele ring $\mathcal{A}_F$ equals the
+principal adele map $F \to \mathcal{A}_F$.
+
+Source: see manifest Via leanprover/lean-eval@38361be, problem `faltings`. -/
+theorem instAlgebraAdele_algebraMap [BundledFunctionField K F] :
+    algebraMap F (Adele K F) = Adele.principal K :=
+  RingHom.algebraMap_toAlgebra _
 
 end AlgebraicGeometry.Faltings
 

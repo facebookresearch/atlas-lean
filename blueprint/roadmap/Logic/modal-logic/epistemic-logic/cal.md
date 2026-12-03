@@ -1,0 +1,3 @@
+# CAL
+
+Coalition announcement logic.
