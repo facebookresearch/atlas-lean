@@ -8,8 +8,9 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-import MathlibExt.NumberTheory.CeilingHermiteIdentityTverbergSumCeilBounds
+import Mathlib.Algebra.BigOperators.Intervals
 import Mathlib.Tactic.NormNum
+import MathlibExt.NumberTheory.CeilingHermiteIdentityTverbergSumCeilBounds
 
 /-! # Tests for `MathlibExt.NumberTheory.CeilingHermiteIdentityTverbergSumRoundBounds` -/
 
@@ -77,5 +78,39 @@ example : ∑ k ∈ range 4, tverbergSum round ![-2, 1] 0 k = 0 := by
 open Finset in
 example : |∑ k ∈ range (3 + 1), tverbergSum round ![-2, 1] 3 k| ≤ 1 := by
   exact abs_le.mpr (tverbergPartialSum_round_two_bounds.1 (-2) 1 3 3)
+
+-- Evaluate concrete ceiling values using the floor normalization tactic.
+private theorem ceil_eq_neg_floor_neg (x : ℝ) : ⌈x⌉ = -⌊-x⌋ := by
+  rw [Int.floor_neg, neg_neg]
+
+open Finset in
+-- The first period at (-2, 1), m = 3, contributes -1, 0, 1, and the next term is -1.
+-- At (2, 2) the first two contributions are 0 and 1, attaining the upper bound.
+example :
+    (∑ k ∈ Icc (1 : ℕ) 4, tverbergSum (fun y : ℝ => ⌈y - 1 / 2⌉) ![-2, 1] 3 k) = -1 ∧
+    (∑ k ∈ Icc (1 : ℕ) 2, tverbergSum (fun y : ℝ => ⌈y - 1 / 2⌉) ![2, 2] 3 k) = 1 := by
+  norm_num [← Ico_add_one_right_eq_Icc, sum_Ico_eq_sum_range, sum_range_succ, tverbergSum_two,
+    ceil_eq_neg_floor_neg]
+
+open Finset in
+-- At the even modulus 4, both terms at the witness (2, 2) contribute -1.
+example : (∑ k ∈ Icc (1 : ℕ) 2, tverbergSum (fun y : ℝ => ⌈y - 1 / 2⌉) ![2, 2] 4 k) = -2 := by
+  norm_num [← Ico_add_one_right_eq_Icc, sum_Ico_eq_sum_range, sum_range_succ, tverbergSum_two,
+    ceil_eq_neg_floor_neg]
+
+open Finset in
+example (a b : ℤ) (K : ℕ) :
+    (∑ k ∈ Icc 1 K, tverbergSum (fun y : ℝ => ⌈y - 1 / 2⌉) ![a, b] 0 k) = 0 := by
+  simp [tverbergSum_two]
+
+open Finset in
+example (a b : ℤ) (m : ℕ) :
+    (∑ k ∈ Icc (1 : ℕ) 0, tverbergSum (fun y : ℝ => ⌈y - 1 / 2⌉) ![a, b] m k) = 0 := by
+  simp
+
+open Finset in
+example :
+    (∑ k ∈ Icc (1 : ℕ) 1, tverbergSum (fun y : ℝ => ⌈y - 1 / 2⌉) ![1, 1] 2 k) = -1 := by
+  exact tverbergTailSum_roundDown_two_bounds.2 1
 
 end MathlibExtTest.NumberTheory.CeilingHermiteIdentityTverbergSumRoundBounds
