@@ -24,6 +24,7 @@ projection coefficient `-1 / p` satisfies them too: the two direct effects diffe
 @[expose] public section
 
 open Matrix Filter Asymptotics Topology
+open MathlibExt.Probability.Statistics.LinearModel
 
 namespace DomainsTest.Biology.Omics.ConfoundedGLMIdentification
 
@@ -81,7 +82,7 @@ theorem isLittleO_τs {f : ℕ → ℝ} (hf : ∀ p, |f p| ≤ 2) : f =o[atTop] 
 `B_p - P_Γ^⊥ B_p → 0` follows. -/
 theorem identification_example :
     ∀ ε > 0, ∀ᶠ p in atTop, ∀ j ℓ,
-      |Bs p j ℓ - ((1 - colSpaceProj (Γs p) : Matrix (Fin p) (Fin p) ℝ) * Bs p) j ℓ| ≤ ε :=
+      |Bs p j ℓ - (residualMatrix (Γs p) * Bs p) j ℓ| ≤ ε :=
   (directEffect_identification Γs Sws Bs τs (fun _ => isHermitian_one)
     ⟨1, one_pos, fun p => le_max_right _ _⟩ spike_Γs (M := 1)
     (Eventually.of_forall fun p j => by rw [spiked_Γs]; simp)

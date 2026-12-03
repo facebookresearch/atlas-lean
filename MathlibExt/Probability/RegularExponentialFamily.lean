@@ -21,7 +21,7 @@ parameter and `A` the log-partition (cumulant) function. Here `h(y) dy` is a σ-
 measure `ν` on `ℝ`, and the family is regular: its natural parameters range over a nonempty open
 convex set `R` on which `exp(y θ - A(θ))` integrates to one against `ν`, and `A` is strictly convex
 and three times continuously differentiable on `R`. The log-likelihood `θ ↦ y θ - A(θ)` is then
-strictly concave, and the mean map `θ ↦ A'(θ)` is strictly increasing, so `θ` is determined by
+strictly concave, and the derivative `θ ↦ A'(θ)` is strictly increasing, so `θ` is determined by
 `A'(θ)`.
 
 ## Main definitions
@@ -45,9 +45,8 @@ strictly concave, and the mean map `θ ↦ A'(θ)` is strictly increasing, so `�
 
 The base measure, the log-partition function and the domain are data of the structure, tied
 together by the normalization `∫ exp(y θ - A(θ)) ν(dy) = 1` on the domain; values of `A` outside
-the domain play no role. Strict convexity and differentiability of `A` are part of the regularity
-assumption, as in the source, rather than derived from the base measure. That `A'(θ)` is the mean
-of the law is not formalized here.
+the domain play no role. Strict convexity and three-fold continuous differentiability of `A` on
+the domain are fields of the structure, not consequences of the base measure.
 
 ## References
 
@@ -136,8 +135,8 @@ theorem strictConcaveOn_logLik (y : ℝ) : StrictConcaveOn ℝ F.domain (F.logLi
   simp [logLik]
   ring
 
-/-- **The mean map is strictly increasing.** `θ ↦ A'(θ)` is strictly increasing on the natural
-parameter domain. -/
+/-- **The derivative of the log-partition function is strictly increasing.** `θ ↦ A'(θ)` is
+strictly increasing on the natural parameter domain. -/
 theorem strictMonoOn_deriv_logPartition :
     StrictMonoOn (deriv F.logPartition) F.domain :=
   F.strictConvexOn_logPartition.strictMonoOn_deriv fun θ hθ =>
@@ -145,9 +144,8 @@ theorem strictMonoOn_deriv_logPartition :
       (F.isOpen_domain.mem_nhds hθ)
 
 /-- **The natural parameter is determined by `A'(θ)`.** `θ ↦ A'(θ)` is injective on the natural
-parameter domain, so `θ` is the unique solution in the domain of `A'(θ) = m` for `m` in the
-range; in the source, `A'(θ)` is the conditional mean of the response and
-`θ = A'⁻¹(E[y | θ])`.
+parameter domain, so for every value `m` it takes there, `θ` is the unique solution in the domain
+of `A'(θ) = m`.
 
 Source: J.-H. Du, L. Wasserman and K. Roeder, "Simultaneous inference for generalized linear
 models with unmeasured confounders", arXiv:2309.07261v5,

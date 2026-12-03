@@ -40,6 +40,7 @@ The finite-`p` inequalities behind it are in
 namespace Domains.Biology.Omics.ConfoundedGLM
 
 open Matrix Filter Asymptotics Finset Topology
+open MathlibExt.Probability.Statistics.LinearModel
 
 section Identification
 
@@ -61,7 +62,8 @@ bounded below by a constant `c > 0`, satisfies as `p → ∞`:
 Then `B_p = P_Γp^⊥ B_p + o(1)` entrywise: for every `ε > 0`, eventually every entry of
 `B_p - P_Γp^⊥ B_p = P_Γp B_p` has absolute value at most `ε`. Moreover, eventually
 `‖P_Γp B_p‖_F ≤ M √p ‖B_p‖_(1,1) / τ_p`, the bound `‖P_Γ B‖_F ≲ √p ‖B‖_(1,1) / τ_p` of the source
-with its constant. Here `P_Γ = Γ (Γᵀ Γ)⁻¹ Γᵀ` (`Matrix.colSpaceProj`), `P_Γ^⊥ = I - P_Γ` and
+with its constant. Here `P_Γ = Γ (Γᵀ Γ)⁻¹ Γᵀ` is the hat matrix (`hatMatrix`), `P_Γ^⊥ = I - P_Γ`
+the residual-maker matrix (`residualMatrix`) and
 `‖B‖_(1,1) = ∑_(j,ℓ) |B_jℓ|`. Only an upper bound on the diagonal of `S_p` and the symmetry of
 `Σ_(w,p)` are used. That `P_Γ` and `B` are determined, asymptotically, by the second moments of
 `(x, θ)` is `directEffect_asymptotically_identified`.
@@ -76,8 +78,8 @@ theorem directEffect_identification (Γ : ∀ p : ℕ, Matrix (Fin p) (Fin r) �
     (hM : ∀ᶠ p in atTop, ∀ j, (Γ p * Sw p * (Γ p)ᵀ) j j ≤ M)
     (hB : ∀ ℓ, (fun p => ∑ j, |B p j ℓ|) =o[atTop] τ) :
     (∀ ε > 0, ∀ᶠ p in atTop, ∀ j ℓ,
-      |B p j ℓ - ((1 - colSpaceProj (Γ p) : Matrix (Fin p) (Fin p) ℝ) * B p) j ℓ| ≤ ε) ∧
-      ∀ᶠ p in atTop, √(∑ j, ∑ ℓ, (colSpaceProj (Γ p) * B p) j ℓ ^ 2) ≤
+      |B p j ℓ - (residualMatrix (Γ p) * B p) j ℓ| ≤ ε) ∧
+      ∀ᶠ p in atTop, √(∑ j, ∑ ℓ, (hatMatrix (Γ p) * B p) j ℓ ^ 2) ≤
         M * √(p : ℝ) * (∑ j, ∑ ℓ, |B p j ℓ|) / τ p := by
   obtain ⟨c, hc, hcτ⟩ := hτ
   have hτpos : ∀ p, 0 < τ p := fun p => hc.trans_le (hcτ p)
@@ -90,20 +92,20 @@ theorem directEffect_identification (Γ : ∀ p : ℕ, Matrix (Fin p) (Fin r) �
     have hev : ∀ᶠ p in atTop, ∀ ℓ, |M| * ((∑ j, |B p j ℓ|) / τ p) ≤ ε :=
       eventually_all.2 fun ℓ => (hlim ℓ).eventually (ge_mem_nhds hε)
     filter_upwards [hM, hev, hsp] with p hMp hevp hspp j ℓ
-    have hPB : B p - (1 - colSpaceProj (Γ p)) * B p = colSpaceProj (Γ p) * B p := by
-      rw [Matrix.sub_mul, Matrix.one_mul, sub_sub_cancel]
+    have hPB : B p - residualMatrix (Γ p) * B p = hatMatrix (Γ p) * B p := by
+      rw [residualMatrix, Matrix.sub_mul, Matrix.one_mul, sub_sub_cancel, hatMatrix]
     rw [← Matrix.sub_apply, hPB]
-    calc |(colSpaceProj (Γ p) * B p) j ℓ| ≤ M / τ p * ∑ l, |B p l ℓ| :=
-          abs_colSpaceProj_mul_apply_le (hSw p) (hτpos p) hspp hMp (B p) j ℓ
+    calc |(hatMatrix (Γ p) * B p) j ℓ| ≤ M / τ p * ∑ l, |B p l ℓ| :=
+          abs_hatMatrix_mul_apply_le (hSw p) (hτpos p) hspp hMp (B p) j ℓ
       _ ≤ |M| * ((∑ l, |B p l ℓ|) / τ p) := by
           rw [div_mul_eq_mul_div, mul_div_assoc]
           exact mul_le_mul_of_nonneg_right (le_abs_self M)
             (div_nonneg (sum_nonneg fun l _ => abs_nonneg _) (hτpos p).le)
       _ ≤ ε := hevp ℓ
   · filter_upwards [hM, hsp] with p hMp hspp
-    have h := sqrt_sum_sq_colSpaceProj_mul_le_sqrt_card (hSw p) (hτpos p) hspp hMp (B p)
+    have h := sqrt_sum_sq_hatMatrix_mul_le_sqrt_card (hSw p) (hτpos p) hspp hMp (B p)
     rw [Fintype.card_fin] at h
-    calc √(∑ j, ∑ ℓ, (colSpaceProj (Γ p) * B p) j ℓ ^ 2) ≤
+    calc √(∑ j, ∑ ℓ, (hatMatrix (Γ p) * B p) j ℓ ^ 2) ≤
           √(p : ℝ) * (M / τ p) * ∑ j, ∑ ℓ, |B p j ℓ| := h
       _ = M * √(p : ℝ) * (∑ j, ∑ ℓ, |B p j ℓ|) / τ p := by ring
 

@@ -113,7 +113,8 @@ def IsSubGaussianVector (μ : Measure Ω) {k : ℕ} (x : Ω → Fin k → ℝ) (
   0 < ν ∧ ∀ u : Fin k → ℝ, ∑ a, u a ^ 2 = 1 →
     ∫⁻ ω, ENNReal.ofReal (Real.exp ((∑ a, u a * x ω a) ^ 2 / ν ^ 2)) ∂μ ≤ 2
 
-/-- **Assumption 1 (model parameters).** For a constant `C`: the true natural parameters lie in
+/-- **Bounded natural parameters and sparse, bounded direct effects (Assumption 1).** For a
+constant `C`: the true natural parameters lie in
 `R_C^(n×p)` (`boundedDomain`) with probability at least `ι` (in the source, a deterministic
 sequence `ι_n → 1`); every column of `B` has at most `s` nonzero entries, for some `1 ≤ s ≤ p`;
 and every row `b_j` of `B` has `‖b_j‖₂ ≤ C`.
@@ -129,30 +130,28 @@ def Assumption1 (F : RegularExpFamily) (C : ℝ) (s : ℕ) (μ : Measure Ω)
     1 ≤ s ∧ s ≤ p ∧ (∀ ℓ, (univ.filter fun j => B j ℓ ≠ 0).card ≤ s) ∧
     ∀ j, √(∑ ℓ, B j ℓ ^ 2) ≤ C
 
-/-- **Assumption 2 (covariates).** The rows `x_i` of the design are `ν`-sub-Gaussian
-(`IsSubGaussianVector`) with second moment `Σ_x = E[x_i x_iᵀ]` satisfying
-`C⁻¹ ≤ λ_d(Σ_x) ≤ λ_1(Σ_x) ≤ C`, where `λ_k` is the `k`-th largest eigenvalue
+/-- **Sub-Gaussian covariates with a well-conditioned second moment (Assumption 2).** The rows `x_i`
+of the design are `ν`-sub-Gaussian (`IsSubGaussianVector`) with second moment `Σ_x = E[x_i x_iᵀ]`
+satisfying `C⁻¹ ≤ λ_d(Σ_x) ≤ λ_1(Σ_x) ≤ C`, where `λ_k` is the `k`-th largest eigenvalue
 (`Matrix.sortedEigenvalue`). Independence and identical distribution of the rows are part of
 `IsConfoundedSample`.
 
-Source: J.-H. Du, L. Wasserman and K. Roeder, "Simultaneous inference for generalized linear
-models with unmeasured confounders", arXiv:2309.07261v5,
-Section 3, Assumption 2. -/
+Source: J.-H. Du, L. Wasserman and K. Roeder, "Simultaneous inference for generalized linear models
+with unmeasured confounders", arXiv:2309.07261v5, Section 3, Assumption 2. -/
 def Assumption2 (μ : Measure Ω) (X : Ω → Matrix (Fin n) (Fin d) ℝ) (C ν : ℝ)
     (Sx : Matrix (Fin d) (Fin d) ℝ) : Prop :=
   (∀ i, IsSubGaussianVector μ (fun ω => X ω i) ν) ∧
     (∀ i a b, ∫ ω, X ω i a * X ω i b ∂μ = Sx a b) ∧
     C⁻¹ ≤ sortedEigenvalue Sx d ∧ sortedEigenvalue Sx 1 ≤ C
 
-/-- **Assumption 3 (latent vectors).** The uncorrelated latent factors `w_i` are `ν`-sub-Gaussian
-(`IsSubGaussianVector`) with zero mean and covariance `Σ_w` satisfying
-`C⁻¹ ≤ λ_r(Σ_w) ≤ λ_1(Σ_w) ≤ C`, and the loadings satisfy `C⁻¹ ≤ λ_r(p⁻¹ Γ Γᵀ) ≤ C` and
+/-- **Sub-Gaussian latent factors and well-spread loadings (Assumption 3).** The uncorrelated latent
+factors `w_i` are `ν`-sub-Gaussian (`IsSubGaussianVector`) with zero mean and covariance `Σ_w`
+satisfying `C⁻¹ ≤ λ_r(Σ_w) ≤ λ_1(Σ_w) ≤ C`, and the loadings satisfy `C⁻¹ ≤ λ_r(p⁻¹ Γ Γᵀ) ≤ C` and
 `‖γ_j‖₂ ≤ C` for every row `γ_j` of `Γ`. Here `λ_k` is the `k`-th largest eigenvalue
 (`Matrix.sortedEigenvalue`).
 
-Source: J.-H. Du, L. Wasserman and K. Roeder, "Simultaneous inference for generalized linear
-models with unmeasured confounders", arXiv:2309.07261v5,
-Section 3, Assumption 3. -/
+Source: J.-H. Du, L. Wasserman and K. Roeder, "Simultaneous inference for generalized linear models
+with unmeasured confounders", arXiv:2309.07261v5, Section 3, Assumption 3. -/
 def Assumption3 (μ : Measure Ω) (W : Ω → Matrix (Fin n) (Fin r) ℝ)
     (Γ : Matrix (Fin p) (Fin r) ℝ) (C ν : ℝ) (Sw : Matrix (Fin r) (Fin r) ℝ) : Prop :=
   (∀ i, IsSubGaussianVector μ (fun ω => W ω i) ν) ∧

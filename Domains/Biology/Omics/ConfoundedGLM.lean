@@ -42,8 +42,10 @@ from the second moments of `(x, θ)`.
 
 ## Implementation notes
 
-Vectors are functions `Fin k → ℝ`, `P_Γ = Γ (Γᵀ Γ)⁻¹ Γᵀ` is `Matrix.colSpaceProj`, and Mathlib's
-inverse of a singular matrix is `0`; the statements that need an inverse assume invertibility.
+Vectors are functions `Fin k → ℝ`. `P_Γ = Γ (Γᵀ Γ)⁻¹ Γᵀ` is the hat matrix `hatMatrix Γ` and
+`P_Γ^⊥ = I - P_Γ` the residual-maker matrix `residualMatrix Γ` of the linear model library.
+Mathlib's inverse of a singular matrix is `0`; the statements that need an inverse assume
+invertibility.
 Expectations are Bochner integrals with respect to an arbitrary measure, with integrability
 assumed where linearity is used. The regular exponential family itself is
 `MathlibExt.Probability.RegularExpFamily`.
@@ -59,6 +61,7 @@ assumed where linearity is used. The regular exponential family itself is
 namespace Domains.Biology.Omics.ConfoundedGLM
 
 open Matrix MeasureTheory Filter Asymptotics Finset Topology
+open MathlibExt.Probability.Statistics.LinearModel
 
 /-! ### The population model -/
 
@@ -118,18 +121,16 @@ theorem naturalParam_eq_confounded (B : Matrix (Fin p) (Fin d) ℝ) (Γ : Matrix
 
 /-- **Exact confounder elimination.** If `Γᵀ Γ` is invertible (`Γ` has full column rank), the
 projection `P_Γ^⊥ = I - P_Γ` onto the orthogonal complement of the column space of `Γ`, with
-`P_Γ = Γ (Γᵀ Γ)⁻¹ Γᵀ` (`Matrix.colSpaceProj`), removes the confounders exactly:
+`P_Γ = Γ (Γᵀ Γ)⁻¹ Γᵀ` (`residualMatrix Γ`), removes the confounders exactly:
 `P_Γ^⊥ θ = P_Γ^⊥ B x` for all `x` and `z`.
 
 Source: J.-H. Du, L. Wasserman and K. Roeder, "Simultaneous inference for generalized linear
 models with unmeasured confounders", arXiv:2309.07261v5,
 Section 2.1. -/
-theorem orthProj_naturalParam {Γ : Matrix (Fin p) (Fin r) ℝ} (hΓ : IsUnit (Γᵀ * Γ).det)
+theorem orthProj_naturalParam {Γ : Matrix (Fin p) (Fin r) ℝ} (hΓ : IsUnit (Γᵀ * Γ))
     (B : Matrix (Fin p) (Fin d) ℝ) (x : Fin d → ℝ) (z : Fin r → ℝ) :
-    (1 - colSpaceProj Γ) *ᵥ naturalParam B Γ x z = (1 - colSpaceProj Γ) *ᵥ (B *ᵥ x) := by
-  have h0 : (1 - colSpaceProj Γ) * Γ = 0 := by
-    rw [Matrix.sub_mul, Matrix.one_mul, colSpaceProj_mul_cancel hΓ, sub_self]
-  rw [naturalParam, mulVec_add, mulVec_mulVec z, h0, zero_mulVec, add_zero]
+    residualMatrix Γ *ᵥ naturalParam B Γ x z = residualMatrix Γ *ᵥ (B *ᵥ x) := by
+  rw [naturalParam, mulVec_add, mulVec_mulVec z, residualMatrix_mul hΓ, zero_mulVec, add_zero]
 
 end Population
 
@@ -255,23 +256,22 @@ Source: J.-H. Du, L. Wasserman and K. Roeder, "Simultaneous inference for genera
 models with unmeasured confounders", arXiv:2309.07261v5,
 Section 2.1. -/
 theorem orthProj_regressionCoef (μ : Measure Ω) (B : Matrix (Fin p) (Fin d) ℝ)
-    {Γ : Matrix (Fin p) (Fin r) ℝ} (hΓ : IsUnit (Γᵀ * Γ).det) (x : Ω → Fin d → ℝ)
+    {Γ : Matrix (Fin p) (Fin r) ℝ} (hΓ : IsUnit (Γᵀ * Γ)) (x : Ω → Fin d → ℝ)
     (z : Ω → Fin r → ℝ) (hxx : ∀ i j, Integrable (fun ω => x ω i * x ω j) μ)
     (hzx : ∀ i j, Integrable (fun ω => z ω i * x ω j) μ)
     (hS : IsUnit (secondMoment μ x x).det) :
-    (1 - colSpaceProj Γ) *
+    residualMatrix Γ *
         (secondMoment μ (fun ω => naturalParam B Γ (x ω) (z ω)) x * (secondMoment μ x x)⁻¹) =
-      (1 - colSpaceProj Γ) * B := by
-  have h0 : (1 - colSpaceProj Γ) * Γ = 0 := by
-    rw [Matrix.sub_mul, Matrix.one_mul, colSpaceProj_mul_cancel hΓ, sub_self]
-  rw [regressionCoef_naturalParam μ B Γ x z hxx hzx hS, Matrix.mul_add, ← Matrix.mul_assoc, h0,
+      residualMatrix Γ * B := by
+  rw [regressionCoef_naturalParam μ B Γ x z hxx hzx hS, Matrix.mul_add, ← Matrix.mul_assoc,
+    residualMatrix_mul hΓ,
     Matrix.zero_mul, add_zero]
 
 /-- **Covariance of the confounding component.** If the entries of `w wᵀ` are integrable, then
 `E[(Γ w) (Γ w)ᵀ] = Γ E[w wᵀ] Γᵀ`. For a mean-zero `w` with covariance `Σ_w` this is
 `Cov(Γ w) = Γ Σ_w Γᵀ`, the residual covariance of `θ` after its regression on `x`; when its `r`-th
 largest eigenvalue is positive it determines the projection `P_Γ`
-(`Matrix.colSpaceProj_eq_of_mul_mul_transpose_eq`).
+(`hatMatrix_eq_of_mul_mul_transpose_eq`).
 
 Source: J.-H. Du, L. Wasserman and K. Roeder, "Simultaneous inference for generalized linear
 models with unmeasured confounders", arXiv:2309.07261v5,
@@ -300,12 +300,17 @@ and projection coefficients `D_(i,p)`, `i = 1, 2`, that have, for every `p`, the
 covariance `Γ_(1,p) Σ_(1,p) Γ_(1,p)ᵀ = Γ_(2,p) Σ_(2,p) Γ_(2,p)ᵀ` (`secondMoment_latentComponent`)
 and the same confounded coefficient `B_(1,p) + Γ_(1,p) D_(1,p) = B_(2,p) + Γ_(2,p) D_(2,p)`, the
 regression coefficient of `θ` on `x` (`regressionCoef_naturalParam`). Here `θ` is itself
-determined by the conditional mean `A'(θ)` of the expression
-(`MathlibExt.Probability.RegularExpFamily.injOn_deriv_logPartition`). Suppose the first model
-satisfies the conditions of Proposition 1 (`directEffect_identification`) with `τ_p ≥ c > 0` and
-`M`, and both direct effects satisfy `‖B_(i,p,ℓ)‖₁ = o(τ_p)` for each column `ℓ`. Then, eventually,
-`P_Γ(1,p) = P_Γ(2,p)`, and `B_(1,p) - B_(2,p) → 0` entrywise: for every `ε > 0`, eventually every
-entry has absolute value at most `ε`.
+determined by `A'(θ)` (`MathlibExt.Probability.RegularExpFamily.injOn_deriv_logPartition`), which
+the source identifies with the conditional mean of the expression. Let `S_p` denote the common
+residual covariance and suppose that, for a sequence `τ_p ≥ c > 0` and a constant `M`:
+
+* `λ_r(S_p) ≥ τ_p` eventually, where `λ_r` is the `r`-th largest eigenvalue
+  (`Matrix.sortedEigenvalue`);
+* `(S_p)_jj ≤ M` for every gene `j`, eventually;
+* `‖B_(i,p,ℓ)‖₁ = o(τ_p)` for each column `ℓ` and both `i = 1, 2`.
+
+Then, eventually, `P_Γ(1,p) = P_Γ(2,p)` (`hatMatrix`), and `B_(1,p) - B_(2,p) → 0` entrywise: for
+every `ε > 0`, eventually every entry has absolute value at most `ε`.
 
 Source: J.-H. Du, L. Wasserman and K. Roeder, "Simultaneous inference for generalized linear
 models with unmeasured confounders", arXiv:2309.07261v5,
@@ -321,7 +326,7 @@ theorem directEffect_asymptotically_identified (Γ₁ Γ₂ : ∀ p : ℕ, Matri
     (hM : ∀ᶠ p in atTop, ∀ j, (Γ₁ p * Sw₁ p * (Γ₁ p)ᵀ) j j ≤ M)
     (hB₁ : ∀ ℓ, (fun p => ∑ j, |B₁ p j ℓ|) =o[atTop] τ)
     (hB₂ : ∀ ℓ, (fun p => ∑ j, |B₂ p j ℓ|) =o[atTop] τ) :
-    (∀ᶠ p in atTop, colSpaceProj (Γ₁ p) = colSpaceProj (Γ₂ p)) ∧
+    (∀ᶠ p in atTop, hatMatrix (Γ₁ p) = hatMatrix (Γ₂ p)) ∧
       ∀ ε > 0, ∀ᶠ p in atTop, ∀ j ℓ, |B₁ p j ℓ - B₂ p j ℓ| ≤ ε := by
   obtain ⟨c, hc, hcτ⟩ := hτ
   have hτpos : ∀ p, 0 < τ p := fun p => hc.trans_le (hcτ p)
@@ -332,9 +337,9 @@ theorem directEffect_asymptotically_identified (Γ₁ Γ₂ : ∀ p : ℕ, Matri
       τ p ≤ sortedEigenvalue (Γ₂ p * Sw₂ p * (Γ₂ p)ᵀ) (Fintype.card (Fin r)) := by
     filter_upwards [hsp₁] with p hp
     exact hS p ▸ hp
-  have hP : ∀ᶠ p in atTop, colSpaceProj (Γ₁ p) = colSpaceProj (Γ₂ p) := by
+  have hP : ∀ᶠ p in atTop, hatMatrix (Γ₁ p) = hatMatrix (Γ₂ p) := by
     filter_upwards [hsp₁] with p hp
-    exact colSpaceProj_eq_of_mul_mul_transpose_eq (hSw₁ p) (hSw₂ p) (hS p)
+    exact hatMatrix_eq_of_mul_mul_transpose_eq (hSw₁ p) (hSw₂ p) (hS p)
       ((hτpos p).trans_le hp)
   refine ⟨hP, fun ε hε => ?_⟩
   have hM₂ : ∀ᶠ p in atTop, ∀ j, (Γ₂ p * Sw₂ p * (Γ₂ p)ᵀ) j j ≤ M := by
@@ -345,18 +350,17 @@ theorem directEffect_asymptotically_identified (Γ₁ Γ₂ : ∀ p : ℕ, Matri
     (by simpa using hsp₂) hM₂ hB₂
   filter_upwards [h₁ (ε / 2) (half_pos hε), h₂ (ε / 2) (half_pos hε), hsp₁, hsp₂, hP]
     with p hp₁ hp₂ hs₁ hs₂ hPp j ℓ
-  have hd₁ := isUnit_det_transpose_mul_self_of_le_sortedEigenvalue (hSw₁ p) (hτpos p) hs₁
-  have hd₂ := isUnit_det_transpose_mul_self_of_le_sortedEigenvalue (hSw₂ p) (hτpos p) hs₂
-  have hQ : (1 - colSpaceProj (Γ₁ p)) * B₁ p = (1 - colSpaceProj (Γ₂ p)) * B₂ p := by
-    have h0₁ : (1 - colSpaceProj (Γ₁ p)) * Γ₁ p = 0 := by
-      rw [Matrix.sub_mul, Matrix.one_mul, colSpaceProj_mul_cancel hd₁, sub_self]
-    have h0₂ : (1 - colSpaceProj (Γ₂ p)) * Γ₂ p = 0 := by
-      rw [Matrix.sub_mul, Matrix.one_mul, colSpaceProj_mul_cancel hd₂, sub_self]
-    have := congrArg (fun N => (1 - colSpaceProj (Γ₁ p)) * N) (hF p)
-    simp only [Matrix.mul_add, ← Matrix.mul_assoc, h0₁, Matrix.zero_mul, add_zero] at this
-    rw [this, hPp, h0₂, Matrix.zero_mul, add_zero]
+  have hd₁ := isUnit_transpose_mul_self_of_le_sortedEigenvalue (hSw₁ p) (hτpos p) hs₁
+  have hd₂ := isUnit_transpose_mul_self_of_le_sortedEigenvalue (hSw₂ p) (hτpos p) hs₂
+  have hR : residualMatrix (Γ₁ p) = residualMatrix (Γ₂ p) := by
+    rw [residualMatrix, residualMatrix, ← hatMatrix, ← hatMatrix, hPp]
+  have hQ : residualMatrix (Γ₁ p) * B₁ p = residualMatrix (Γ₂ p) * B₂ p := by
+    have := congrArg (fun N => residualMatrix (Γ₁ p) * N) (hF p)
+    simp only [Matrix.mul_add, ← Matrix.mul_assoc, residualMatrix_mul hd₁, Matrix.zero_mul,
+      add_zero] at this
+    rw [this, hR, residualMatrix_mul hd₂, Matrix.zero_mul, add_zero]
   set Q : Matrix (Fin p) (Fin d) ℝ :=
-    (1 - colSpaceProj (Γ₂ p) : Matrix (Fin p) (Fin p) ℝ) * B₂ p with hQdef
+    residualMatrix (Γ₂ p) * B₂ p with hQdef
   have e₁ : |B₁ p j ℓ - Q j ℓ| ≤ ε / 2 := by
     have := hp₁ j ℓ
     rwa [hQ] at this
