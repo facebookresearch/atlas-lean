@@ -17,7 +17,7 @@ public section
 
 namespace DomainsTest.Biology.CancerGenomics.MolecularChronology
 
-open MathlibExt.Biology.CancerGenomics.MutationTiming TwoRateClock
+open Domains.Biology.CancerGenomics.MolecularChronology TwoRateClock
 
 /-- A test clock with a threefold rate change at age four and diagnosis at age ten. -/
 noncomputable def clock : TwoRateClock :=
@@ -37,6 +37,12 @@ example : clock.molecularTime 6 = 5 / 11 ∧
   norm_num [clock, molecularTime, cumulative, chronologicalTime]
 
 example : clock.chronologicalTime 0 = 0 ∧ clock.chronologicalTime 1 = 10 := by
+  norm_num [clock, chronologicalTime]
+
+-- The age bound cannot be extended to fractions outside [0, 1] in either direction.
+example : clock.chronologicalTime (3 / 2) = 41 / 3 ∧
+    clock.chronologicalTime (3 / 2) < (3 / 2 : ℝ) * 10 ∧
+    clock.chronologicalTime (-(1 / 2)) < (-(1 / 2) : ℝ) * 10 := by
   norm_num [clock, chronologicalTime]
 
 -- Outside the normalized interval the algebraic extension is not an admissible age.
@@ -62,5 +68,11 @@ example : pairedSampleAcceleration 20 1 10 2 = some (1 / 4) ∧
 
 example : pairedSampleAcceleration 0 6 10 2 = none ∧ pairedSampleAcceleration 5 6 10 0 = none ∧
     pairedSampleAcceleration 5 6 0 2 = none := by norm_num [pairedSampleAcceleration]
+
+-- A consequence of the complete chronology statement: its estimate can differ from its factor.
+example : pairedSampleAcceleration 20 1 clock.diagnosis 2 ≠ some clock.factor := by
+  obtain ⟨_, _, _, _, _, _, estimate⟩ := chronologicalTime_spec clock
+  rw [estimate 20 1 2 (by norm_num) (by norm_num)]
+  norm_num [clock]
 
 end DomainsTest.Biology.CancerGenomics.MolecularChronology
