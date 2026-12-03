@@ -8,6 +8,9 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import MathlibExt.Probability.BranchingProcess.FellerGenealogy
+import MathlibExt.Probability.Distributions.Gamma
+import Mathlib.MeasureTheory.Integral.Lebesgue.Countable
+import Mathlib.Analysis.SpecialFunctions.Exponential
 
 /-!
 # Tests for Feller genealogies
@@ -107,5 +110,180 @@ example : yuleFounder (fun _ => log 2) [1] 0 {parent (tips 2)} = 1/4 := by
   norm_num [p, ENNReal.ofReal_div_of_pos]
 -- A pure-birth lineage with no later cuts remains a single tip, for any clock.
 example (r : ℝ → ℝ) : yuleFounder r [] 0 = Measure.dirac (tips 1) := rfl
+
+-- Deleting the inserted middle cut must reattach each grandchild to its own founder.
+private def refined : CutForest :=
+  (parent ((parent (tips 2)).append (parent (tips 1)))).append (parent (parent (tips 1)))
+
+example : eraseLayer 1 refined = threeAndOne ∧
+    (eraseLayer 1 refined).width 0 = 2 ∧ (eraseLayer 1 refined).width 1 = refined.width 2 ∧
+    refined.width 1 = 3 ∧ refined.width 2 = 4 ∧ eraseLayer 1 refined ≠ nil := by decide
+
+example : eraseLayer 2 refined = (parent (tips 2)).append (parent (tips 1)) ∧
+    eraseLayer 1 nil = nil := by decide
+
+-- Independently sample the exponential family mass, then the Poisson families it founds.
+-- This is the one potential family in the critical single-cut calculation below.
+private noncomputable def family : Measure CutForest :=
+  ((FellerBranchingDiffusion.erlang 1 2).bind (fellerForest 0 2 [] 1)).map parent
+
+private lemma critical_oneStep (y : ℝ≥0) :
+    fellerForest 0 2 [] 1 y = (poissonMeasure (2*y)).map tips := by
+  simp only [fellerForest, FellerBranchingDiffusion.clusterMean, FellerBranchingDiffusion.growth,
+    ↓reduceIte]
+  congr 2
+  apply NNReal.eq
+  rw [Real.coe_toNNReal _ (by positivity)]
+  push_cast
+  norm_num
+
+private lemma critical_cut : fellerForest 0 2 [1] 0 1 =
+    (poissonMeasure 2).bind (forestPower family) := by
+  norm_num [fellerForest, FellerBranchingDiffusion.clusterMean,
+    FellerBranchingDiffusion.clusterRate, FellerBranchingDiffusion.growth, family]
+
+private lemma parent_tips_injective : Function.Injective (fun n => parent (tips n)) := by
+  have hw (n : ℕ) : (parent (tips n)).width 1 = n := by
+    cases n with
+    | zero => rfl
+    | succ n => change (1 + (tips n).width 0) + 0 = n+1; simp [Nat.add_comm]
+  intro n m h
+  simpa only [hw] using congrArg (fun f : CutForest => f.width 1) h
+
+private lemma family_prob (k : ℕ) :
+    family {parent (tips k)} = ENNReal.ofReal ((1/2 : ℝ)^(k+1)) := by
+  unfold family
+  rw [Measure.map_bind (measurable_fellerForest 0 2 1 []).aemeasurable
+    Measurable.of_discrete.aemeasurable, Measure.bind_apply (measurableSet_singleton _) (by
+      exact ((Measure.measurable_map parent Measurable.of_discrete).comp
+        (measurable_fellerForest 0 2 1 [])).aemeasurable)]
+  simp_rw [critical_oneStep, Measure.map_map Measurable.of_discrete Measurable.of_discrete]
+  have he (y : ℝ≥0) : ((poissonMeasure (2*y)).map (parent ∘ tips)) {parent (tips k)} =
+      ENNReal.ofReal (exp (-(2*(y:ℝ))) * (2*(y:ℝ))^k / k.factorial) := by
+    rw [Measure.map_apply Measurable.of_discrete (measurableSet_singleton _)]
+    have hpre : (parent ∘ tips) ⁻¹' {parent (tips k)} = {k} := by
+      ext n; exact parent_tips_injective.eq_iff
+    rw [hpre, poissonMeasure_singleton]
+    norm_cast
+  simp_rw [he]
+  simp only [FellerBranchingDiffusion.erlang, one_ne_zero, ↓reduceIte, Nat.cast_one]
+  rw [lintegral_map (by fun_prop) (by fun_prop)]
+  have hae := ae_nonneg_gammaMeasure 1 2
+  have h : (fun y : ℝ => ENNReal.ofReal
+      (exp (-(2*(y.toNNReal:ℝ))) * (2*(y.toNNReal:ℝ))^k / k.factorial)) =ᵐ[gammaMeasure 1 2]
+      fun y => ENNReal.ofReal ((2^k / k.factorial) * (y^k * exp (-(2*y)))) := by
+    filter_upwards [hae] with y hy
+    rw [Real.coe_toNNReal _ hy, mul_pow]; congr 1; ring
+  rw [lintegral_congr_ae h, ← ofReal_integral_eq_lintegral_ofReal
+    ((integrable_pow_mul_exp_neg_mul_gammaMeasure (a := 1) (b := 2) (c := 2) (by norm_num)
+      (by norm_num) (by norm_num) k).const_mul _)]
+  · rw [integral_const_mul, integral_pow_mul_exp_neg_mul_gammaMeasure (by norm_num) (by norm_num)
+      (by norm_num)]
+    congr 1
+    norm_num [Real.rpow_add (by norm_num : (0:ℝ) < 4), Real.rpow_natCast]
+    rw [show (4:ℝ) = 2 * 2 by norm_num, mul_pow, pow_succ, div_pow]
+    field_simp
+    ring
+  · filter_upwards [hae] with y hy using by positivity
+
+private lemma family_normalized : IsProbabilityMeasure family := by
+  have hmass : IsProbabilityMeasure (FellerBranchingDiffusion.erlang 1 2) := by
+    simp only [FellerBranchingDiffusion.erlang, one_ne_zero, ↓reduceIte, Nat.cast_one]
+    exact (Measure.isProbabilityMeasure_map_iff (by fun_prop)).2
+      (isProbabilityMeasure_gammaMeasure zero_lt_one (by norm_num))
+  apply (Measure.isProbabilityMeasure_map_iff (f := parent) Measurable.of_discrete.aemeasurable).2
+  constructor
+  rw [Measure.bind_apply MeasurableSet.univ (measurable_fellerForest 0 2 1 []).aemeasurable]
+  have h (y : ℝ≥0) : fellerForest 0 2 [] 1 y Set.univ = 1 :=
+    (isProbabilityMeasure_fellerForest _ _ _ _ _ (by simp) (by norm_num) (by simp)).measure_univ
+  simp [h]
+
+private lemma append_nil_iff (a b : CutForest) : a.append b = nil ↔ a = nil ∧ b = nil := by
+  cases a <;> simp [append]
+
+private lemma append_one_iff (a b c : CutForest) : a.append b = cons c nil ↔
+    (a = nil ∧ b = cons c nil) ∨ (a = cons c nil ∧ b = nil) := by
+  cases a <;> simp [append, append_nil_iff, and_assoc]
+
+private lemma power_step (n : ℕ) (c : CutForest) :
+    forestPower family (n+1) {cons c nil} = family {nil} * forestPower family n {cons c nil} +
+      family {cons c nil} * forestPower family n {nil} := by
+  have := family_normalized
+  have := isProbabilityMeasure_forestPower family n
+  have hpre : (fun p : CutForest × CutForest => p.1.append p.2) ⁻¹' {cons c nil} =
+      ({nil} ×ˢ {cons c nil}) ∪ ({cons c nil} ×ˢ {nil}) := by
+    ext p; exact append_one_iff _ _ _
+  rw [forestPower, Measure.map_apply (measurable_of_countable _) (measurableSet_singleton _), hpre,
+    measure_union (by simp) (by measurability),
+    Measure.prod_prod, Measure.prod_prod]
+
+private lemma power_zero_tips (n : ℕ) : forestPower family n {nil} = (1/2 : ENNReal)^n := by
+  have := family_normalized
+  induction n with
+  | zero => simp [forestPower]
+  | succ n ih =>
+    have := isProbabilityMeasure_forestPower family n
+    have hpre : (fun p : CutForest × CutForest => p.1.append p.2) ⁻¹' {nil} = {nil} ×ˢ {nil} := by
+      ext p; exact append_nil_iff _ _
+    rw [forestPower, Measure.map_apply (measurable_of_countable _) (measurableSet_singleton _),
+      hpre, Measure.prod_prod, ih]
+    have h := family_prob 0
+    change family {nil} = _ at h
+    rw [h]
+    norm_num [ENNReal.ofReal_div_of_pos, pow_succ, mul_comm]
+
+private lemma power_two_tips (n : ℕ) : forestPower family (n+1) {parent (tips 2)} =
+    (n+1 : ℕ) * (1/2 : ENNReal)^n * (1/8 : ENNReal) := by
+  have h0 := family_prob 0
+  change family {nil} = _ at h0
+  have h2 := family_prob 2
+  norm_num [ENNReal.ofReal_div_of_pos] at h0 h2
+  induction n with
+  | zero =>
+    rw [show parent (tips 2) = cons (tips 2) nil from rfl, power_step]
+    change family {cons (tips 2) nil} = _ at h2
+    simp [forestPower, h2]
+  | succ n ih =>
+    rw [show parent (tips 2) = cons (tips 2) nil from rfl, power_step, power_zero_tips]
+    change forestPower family (n+1) {cons (tips 2) nil} = _ at ih
+    change family {cons (tips 2) nil} = _ at h2
+    rw [h0, h2, ih, pow_succ]
+    push_cast
+    simp only [one_div]
+    ring
+
+/-- In the critical diffusion of unit initial mass observed at `2`, the unconditioned
+probability of one root with two children at cut `1` is `exp(-1)/4`. Calculated from
+the Feller Poisson–Erlang families, without a pure-birth identification. -/
+public theorem critical_one_root_two_children :
+    fellerForest 0 2 [1] 0 1 {parent (tips 2)} = ENNReal.ofReal (exp (-1) / 4) := by
+  rw [critical_cut, Measure.bind_apply (measurableSet_singleton _)
+    Measurable.of_discrete.aemeasurable,
+    lintegral_countable', tsum_eq_zero_add' (hf := CompleteLattice.summable)]
+  have hz : forestPower family 0 {parent (tips 2)} = 0 := by
+    simp [forestPower, tips, parent]
+  rw [hz, zero_mul, zero_add]
+  have hterm (n : ℕ) : (forestPower family (n+1)) {parent (tips 2)} * poissonMeasure 2 {n+1} =
+      ENNReal.ofReal ((exp (-2)/4) * (1 / (n.factorial:ℝ))) := by
+    rw [power_two_tips, poissonMeasure_singleton]
+    have hp : ((n+1:ℕ) : ENNReal) * (1/2 : ENNReal)^n * (1/8 : ENNReal) =
+        ENNReal.ofReal (((n:ℝ)+1) * (1/2 : ℝ)^n * (1/8)) := by
+      rw [ENNReal.ofReal_mul (by positivity), ENNReal.ofReal_mul (by positivity),
+        ENNReal.ofReal_pow (by positivity), ENNReal.ofReal_add (by positivity) (by positivity)]
+      norm_num [ENNReal.ofReal_div_of_pos]
+    rw [hp, ← ENNReal.ofReal_mul (by positivity)]
+    congr 1
+    push_cast [Nat.factorial_succ]
+    rw [pow_succ, div_pow]
+    field_simp
+    ring
+  simp_rw [hterm]
+  have hs : HasSum (fun k : ℕ => (1 / (k.factorial:ℝ))) (exp 1) := by
+    simpa [exp_eq_exp_ℝ] using NormedSpace.expSeries_div_hasSum_exp (1:ℝ)
+  rw [← ENNReal.ofReal_tsum_of_nonneg (fun _ => by positivity) (hs.mul_left _).summable,
+    (hs.mul_left _).tsum_eq]
+  congr 1
+  rw [div_mul_eq_mul_div, ← exp_add]
+  norm_num
 
 end MathlibExtTest.Probability.FellerGenealogy

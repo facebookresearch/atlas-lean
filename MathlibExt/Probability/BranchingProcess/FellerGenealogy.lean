@@ -205,6 +205,50 @@ theorem width_append (f g : CutForest) (k : ℕ) :
   | zero => rfl
   | succ n ih => simp [tips, width, ih, Nat.add_comm]
 
+/-- Erase the level of roots, keeping their children in sibling order. This is used
+inside their respective parents, so branches with different parents are never pooled. -/
+def dropRoots : CutForest → CutForest
+  | nil => nil
+  | cons c f => c.append f.dropRoots
+
+/-- Delete a layer. At the root layer, replace roots by their children. At a positive
+layer, keep each root and delete within its children. Deleting the last layer turns its
+parents into tips; in particular deleting a positive cut never removes a surviving root. -/
+def eraseLayer : ℕ → CutForest → CutForest
+  | 0, f => f.dropRoots
+  | _+1, nil => nil
+  | j+1, cons c f => cons (eraseLayer j c) (eraseLayer (j+1) f)
+
+@[simp] theorem width_dropRoots (f : CutForest) (k : ℕ) : f.dropRoots.width k = f.width (k+1) := by
+  induction f with
+  | nil => rfl
+  | cons c f _ ih => simp [dropRoots, width_append, ih, width]
+
+/-- An observable above the erased cut is unchanged; one at or after it reads the
+next level of the original tree. -/
+theorem width_eraseLayer (f : CutForest) (i j : ℕ) :
+    (eraseLayer j f).width i = f.width (if i < j then i else i+1) := by
+  induction f generalizing i j with
+  | nil => cases j <;> simp [eraseLayer, dropRoots, width]
+  | cons c f hc hf =>
+    cases j with
+    | zero => simp [eraseLayer]
+    | succ j => cases i with
+      | zero => simp [eraseLayer, width, hf]
+      | succ i =>
+        by_cases h : i < j <;> simp [eraseLayer, width, hc, hf, h]
+
+/-- On removing any noninitial cut, survival (a nonempty pruned forest) is unchanged. -/
+@[simp] theorem eraseLayer_succ_eq_nil_iff (f : CutForest) (j : ℕ) :
+    eraseLayer (j+1) f = nil ↔ f = nil := by cases f <;> simp [eraseLayer]
+
+/-- A pruned forest on `d+1` cuts: every tip is at depth `d`, and no surviving
+nonterminal lineage is childless. The empty forest is admissible at every depth. -/
+def AtDepth : ℕ → CutForest → Prop
+  | _, nil => True
+  | 0, cons c f => c = nil ∧ AtDepth 0 f
+  | d+1, cons c f => c ≠ nil ∧ AtDepth d c ∧ AtDepth (d+1) f
+
 end CutForest
 
 open CutForest
@@ -243,7 +287,8 @@ private theorem prob_bind {A B : Type*} [MeasurableSpace A] [MeasurableSpace B]
   rw [Measure.bind_apply MeasurableSet.univ hf.aemeasurable]
   simp [fun a => (h a).measure_univ]
 
-private theorem prob_power (μ : Measure CutForest) [IsProbabilityMeasure μ] (n : ℕ) :
+/-- An independent juxtaposition of finitely many random forests has probability one. -/
+theorem isProbabilityMeasure_forestPower (μ : Measure CutForest) [IsProbabilityMeasure μ] (n : ℕ) :
     IsProbabilityMeasure (forestPower μ n) := by
   induction n with
   | zero => exact Measure.dirac.isProbabilityMeasure
@@ -293,7 +338,7 @@ theorem isProbabilityMeasure_fellerForest (α t : ℝ) (cuts : List ℝ) (u : �
         (ht _ (by simp)) (fun w hw => ht w (by simp [hw])))
     have := (Measure.isProbabilityMeasure_map_iff (f := parent)
       Measurable.of_discrete.aemeasurable).2 hsub
-    exact prob_power _ n
+    exact isProbabilityMeasure_forestPower _ n
 
 /-- The forest of a single birth–death founder at cuts `u :: cuts`, pruned at `T`.
 At a cut, the `n` descendants have Kendall's one-founder law and branch independently.
@@ -340,5 +385,124 @@ The conditioning is on the same two-cut forest, not on the unpruned population a
 Used for `v < t` and positive initial mass. -/
 noncomputable def survivingWidthLaw (α t : ℝ) (x : ℝ≥0) (v : ℝ) : Measure ℕ :=
   (cond (fellerForest α t [v] 0 x) {f | f ≠ nil}).map (fun f => f.width 1)
+
+/-- Noninitial cut times in increasing order, strictly between zero and observation. -/
+def ValidCuts (t : ℝ) (cuts : List ℝ) : Prop :=
+  (0 :: cuts).Pairwise (· < ·) ∧ ∀ v ∈ cuts, v < t
+
+/-- One genealogy as compatible restrictions on *the same outcome*, with fixed founder cut
+and common observation. These are geometric conditions only: no stochastic law, birth rate,
+or terminal divergence is part of this space. Its measurable structure is the one generated
+by its finite-cut observations. -/
+def History (t : ℝ) := {g : List ℝ → CutForest //
+  (∀ l, ValidCuts t l → AtDepth l.length (g l)) ∧
+  ∀ a v b, ValidCuts t (a ++ v :: b) → eraseLayer (a.length+1) (g (a ++ v :: b)) = g (a ++ b)}
+
+instance (t : ℝ) : MeasurableSpace (History t) :=
+  MeasurableSpace.comap Subtype.val inferInstance
+
+/-- Every description of a history at positive cuts refers to the same survival event.
+Deleting all noninitial cuts never changes whether the forest is empty. -/
+theorem History.nonempty_iff {t : ℝ} (g : History t) (l : List ℝ) (hl : ValidCuts t l) :
+    g.val l ≠ nil ↔ g.val [] ≠ nil := by
+  induction l with
+  | nil => rfl
+  | cons v b ih =>
+    have hsub : ValidCuts t b := ⟨List.pairwise_cons.mpr
+      ⟨fun a ha => (List.pairwise_cons.mp hl.1).1 a (by simp [ha]),
+        (List.pairwise_cons.mp (List.pairwise_cons.mp hl.1).2).2⟩,
+      fun a ha => hl.2 a (by simp [ha])⟩
+    have h := g.property.2 [] v b hl
+    change eraseLayer 1 (g.val (v :: b)) = g.val b at h
+    rw [← ih hsub, ← h]
+    exact (not_congr (eraseLayer_succ_eq_nil_iff _ 0)).symm
+
+/-- Number of ancestors at time `u` of the observed population. A one-cut forest stores
+founders at level zero and their descendants at level one; at time zero count founders. -/
+noncomputable def History.lineages {t : ℝ} (g : History t) (u : ℝ) : ℕ :=
+  if u = 0 then (g.val []).width 0 else (g.val [u]).width 1
+
+/-- A joint observation of a pruned forest and a mass vector. On a grid with `n` noninitial
+cuts, coordinates `0` through `n` give the unpruned masses at its cuts, coordinate `n+1`
+is the mass at observation, and all later coordinates are zero. -/
+abbrev CutObservation := CutForest × (ℕ → ℝ≥0)
+
+/-- Concatenate independent family histories and add their mass vectors coordinatewise.
+A family extinct at `t` still contributes its masses at earlier cuts. -/
+noncomputable def observationPower (μ : Measure CutObservation) : ℕ → Measure CutObservation
+  | 0 => .dirac (.nil, 0)
+  | n+1 => (μ.prod (observationPower μ n)).map fun (a,b) => (a.1.append b.1, a.2 + b.2)
+
+/-- Joint forest and total masses from the independent-family construction of §2.3.
+With no intermediate cut, the same Poisson draw determines both founder count and the Erlang
+shape of terminal mass. In a subdivision, draw each family's mass once, recurse with it,
+then sum even the masses of families subsequently pruned away. Used for strictly positive
+interval lengths and diffusion coefficient `1/2`. -/
+noncomputable def fellerObservation (α t : ℝ) : List ℝ → ℝ → ℝ≥0 → Measure CutObservation
+  | [], u, x => (poissonMeasure (clusterMean (1/2) α (t-u) * x).toNNReal).bind fun k =>
+      (erlang k (clusterRate (1/2) α (t-u))).map fun y =>
+        (tips k, fun i => if i = 0 then x else if i = 1 then y else 0)
+  | v :: vs, u, x =>
+    let family := (erlang 1 (clusterRate (1/2) α (v-u))).bind (fellerObservation α t vs v)
+    let siblings := (poissonMeasure (clusterMean (1/2) α (v-u) * x).toNNReal).bind
+      (observationPower (family.map fun a => (parent a.1, a.2)))
+    siblings.map fun a => (a.1, fun i => Nat.casesOn (motive := fun _ => ℝ≥0) i x a.2)
+
+/-- Mass paths observed on `[0,t]`, with continuous sample paths there. The measurable
+structure is generated by coordinate evaluations. Values outside `[0,t]` are immaterial. -/
+def MassPath (t : ℝ) := {X : ℝ → ℝ≥0 // ContinuousOn X (Icc 0 t)}
+
+instance (t : ℝ) : MeasurableSpace (MassPath t) :=
+  MeasurableSpace.comap Subtype.val inferInstance
+
+/-- Successive total masses from the Feller transition kernel itself, with the same
+indexing as `CutObservation`. No forest or reconstructed birth rate enters this law. -/
+noncomputable def massGrid (α t : ℝ) : List ℝ → ℝ → ℝ≥0 → Measure (ℕ → ℝ≥0)
+  | [], u, x => (transitionKernel (1/2) α (t-u) x).map fun y i =>
+      if i = 0 then x else if i = 1 then y else 0
+  | v :: vs, u, x => ((transitionKernel (1/2) α (v-u) x).bind (massGrid α t vs v)).map
+      fun m i => Nat.casesOn (motive := fun _ => ℝ≥0) i x m
+
+/-- Read the same finite observation from a mass path and one compatible forest history. -/
+def observe {t : ℝ} (ω : MassPath t × History t) (l : List ℝ) : CutObservation :=
+  (ω.2.val l, fun i => (((0 :: l) ++ [t])[i]?).elim 0 ω.1.val)
+
+/-- Forget one noninitial observation time in both parts of a joint observation:
+contract its genealogical layer and omit exactly the matching mass coordinate. -/
+def forgetObservation (j : ℕ) (a : CutObservation) : CutObservation :=
+  (eraseLayer (j+1) a.1, fun i => a.2 (if i ≤ j then i else i+1))
+
+/-- Reading the mass at `t` and counting surviving founders is coupled: the same family
+count `k` gives `k` tips and an Erlang mass of shape `k` (zero mass for `k = 0`). -/
+theorem rootForest_noCuts (α t u : ℝ) (x : ℝ≥0) (h : u < t) :
+    (fellerObservation α t [] u x).map Prod.fst = fellerForest α t [] u x := by
+  have hr : 0 < clusterRate (1/2) α (t-u) := by
+    have := growth_pos α (sub_pos.mpr h)
+    unfold clusterRate
+    positivity
+  rw [fellerObservation, fellerForest, Measure.map_bind Measurable.of_discrete.aemeasurable
+    measurable_fst.aemeasurable, ← Measure.bind_dirac_eq_map _ Measurable.of_discrete]
+  congr 1
+  funext k
+  rw [Measure.map_map measurable_fst (by fun_prop)]
+  have hprob : IsProbabilityMeasure (erlang k (clusterRate (1/2) α (t-u))) := by
+    rcases k with _ | n
+    · exact Measure.dirac.isProbabilityMeasure
+    · simp only [erlang, Nat.succ_ne_zero, ↓reduceIte]
+      exact (Measure.isProbabilityMeasure_map_iff (by fun_prop)).2
+        (isProbabilityMeasure_gammaMeasure (by positivity) hr)
+  change Measure.map (fun _ => tips k) _ = _
+  rw [Measure.map_const, hprob.measure_univ, one_smul]
+
+/-- The one-step mass law is exactly the Feller transition kernel, before any survival
+conditioning: the Poisson count mixing the Erlang masses has not changed. -/
+theorem terminalMass_noCuts (α t u : ℝ) (x : ℝ≥0) (h : u < t) :
+    (fellerObservation α t [] u x).map (fun a => a.2 1) = transitionKernel (1/2) α (t-u) x := by
+  rw [fellerObservation, Measure.map_bind Measurable.of_discrete.aemeasurable (by fun_prop)]
+  simp only [transitionKernel, sub_pos.mpr h, ↓reduceIte]
+  congr 1
+  funext k
+  rw [Measure.map_map (by fun_prop) (by fun_prop)]
+  simp [Function.comp_def]
 
 end MathlibExt.Probability.FellerGenealogy
