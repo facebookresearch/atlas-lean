@@ -37,6 +37,7 @@ module
 
 public import Batteries.Util.ProofWanted
 public import MathlibExt.Combinatorics.PaperfoldingReducedComplexity
+public import MathlibExt.Combinatorics.PaperfoldingReducedComplexityModFourThree
 public import MathlibExt.Combinatorics.ThueMorseReducedComplexity
 
 set_option autoImplicit false
@@ -46,27 +47,6 @@ set_option autoImplicit false
 namespace MathlibExt.Combinatorics.ReducedComplexitiesWanted
 
 open MetaMathlibExt
-
-/-- **Reduced complexity of the Thue–Morse word at odd lengths.** Let $t$ be the Thue–Morse
-sequence and $\rho^{\mathrm{red}}_t$ its reduced factor complexity. For every odd natural
-number $n$, $\rho^{\mathrm{red}}_t(n) = \rho^{\mathrm{red}}_t((n+1)/2)$.
-
-Source: John M. Campbell, James D. Currie, and Narad
-Rampersad, "Reduced Complexities for Sequences Over Finite
-Alphabets", Theorem 1. -/
-theorem_wanted rhoRed_thueMorse_odd (n : ℕ) (hn : Odd n) :
-    rhoRed thueMorse n = rhoRed thueMorse ((n + 1) / 2)
-
-/-- **Reduced complexity of the paperfolding word at lengths 8n + 1.** Let $f$ be the regular
-paperfolding sequence and let $\rho^{\mathrm{red}}_f(n)$ be the number of distinct reductions of
-length-$n$ factors of $f$. For every $n \ge 1$, $\rho^{\mathrm{red}}_f(8n+1) = 4$.
-
-Source: John M. Campbell, James D. Currie, and Narad
-Rampersad, "Reduced Complexities for Sequences Over Finite
-Alphabets", Lemma 6. -/
-theorem_wanted rhoRed_paperfolding_eight_mul_add_one (n : ℕ)
-    (hn : 1 ≤ n) :
-    rhoRed paperfoldingSeq (8 * n + 1) = 4
 
 /-- **Reduced complexity of the paperfolding word at lengths 8n + 3.** Let $f$ be the regular
 paperfolding sequence and let $\rho^{\mathrm{red}}_f(n)$ be the number of distinct reductions of
@@ -113,41 +93,5 @@ theorem_wanted rhoRed_paperfolding_mod_eight (n : ℕ) (hn : 2 ≤ n) :
       rhoRed paperfoldingSeq n = 4) ∧
     (n % 8 = 3 ∨ n % 8 = 5 ∨ n % 8 = 7 →
       rhoRed paperfoldingSeq n = 6)
-
-/-- **Reduced abelian complexity of the paperfolding word at even lengths.** Let $f$ be the
-regular paperfolding sequence and let $\rho^{\mathrm{ab,red}}_f(n)$ be the number of reductions
-of length-$n$ factors of $f$, counted up to rearrangement of their letters. For every even
-$n > 0$, $\rho^{\mathrm{ab,red}}_f(n) = 3$.
-
-Source: John M. Campbell, James D. Currie, and Narad
-Rampersad, "Reduced Complexities for Sequences Over Finite
-Alphabets", Theorem 3. -/
-theorem_wanted rhoAbRed_paperfolding_even (n : ℕ) (hn : 0 < n)
-    (he : Even n) :
-    rhoAbRed paperfoldingSeq n = 3
-
-/-- **Reduced abelian complexity of the paperfolding word at lengths 1 mod 4.** Let $f$ be the
-regular paperfolding sequence and let $\rho^{\mathrm{ab,red}}_f(n)$ be the number of reductions
-of length-$n$ factors of $f$, counted up to rearrangement of their letters. For every $n > 1$
-with $n \equiv 1 \pmod 4$, $\rho^{\mathrm{ab,red}}_f(n) = 4$.
-
-Source: John M. Campbell, James D. Currie, and Narad
-Rampersad, "Reduced Complexities for Sequences Over Finite
-Alphabets", Theorem 3. -/
-theorem_wanted rhoAbRed_paperfolding_mod_four_one (n : ℕ)
-    (hn : 1 < n) (h : n % 4 = 1) :
-    rhoAbRed paperfoldingSeq n = 4
-
-/-- **Reduced abelian complexity of the paperfolding word at lengths 3 mod 4.** Let $f$ be the
-regular paperfolding sequence and let $\rho^{\mathrm{ab,red}}_f(n)$ be the number of reductions
-of length-$n$ factors of $f$, counted up to rearrangement of their letters. For every natural
-number $n \equiv 3 \pmod 4$, $\rho^{\mathrm{ab,red}}_f(n) = 5$.
-
-Source: John M. Campbell, James D. Currie, and Narad
-Rampersad, "Reduced Complexities for Sequences Over Finite
-Alphabets", Theorem 3. -/
-theorem_wanted rhoAbRed_paperfolding_mod_four_three (n : ℕ)
-    (h : n % 4 = 3) :
-    rhoAbRed paperfoldingSeq n = 5
 
 end MathlibExt.Combinatorics.ReducedComplexitiesWanted

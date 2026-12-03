@@ -13,6 +13,9 @@ ideal domain, equivalently a unique factorization domain. [Formal power series](
 Hahn series, and the subject also has Hilbert's syzygy theorem, the Quillen–Suslin theorem and the weak
 [Nullstellensatz](ideals-and-constructions/hilbert-s-nullstellensatz/README.md) over $\mathbb{C}$.
 
+For a first graduate course with examples and exercises, follow the
+[core commutative algebra reading route](ideals-and-constructions/core-commutative-algebra-reading-route.md).
+
 - [Dedekind domains and ideal theory](dedekind-domains/README.md)
 - [Ramification theory](ramification/README.md)
 - [Valuation rings and Henselian rings](valuation-rings/README.md)
