@@ -2,17 +2,15 @@
 
 A group extension $1 \to N \xrightarrow{\iota} E \xrightarrow{\pi} G \to 1$ is *central* if $\iota(N)$ is contained in the center $Z(E)$. Since $\iota$ is injective and $Z(E)$ is abelian, a central extension has abelian kernel $N$. For example, the extension $1 \to N \to N \rtimes_\varphi G \to G \to 1$ given by a semidirect product is central exactly when $\varphi$ is trivial and $N$ is abelian.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Abelian group](../../group-basics/abelian-group.md), for the abelian-kernel consequence
 
 - [Group extension](group-extension.md), for group extensions
 - [Center of a group](../../group-basics/group-center.md), for $Z(E)$
 - [Semidirect product of groups](semidirect-product.md), for the semidirect-product example
-
-## Proof depends on
-
-None.
 
 ## Sources
 

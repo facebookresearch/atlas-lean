@@ -17,3 +17,5 @@ Semidirect products and their recognition inside a group, isomorphism criteria f
 - [Equivalence of group extensions](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/GroupTheory/GroupExtension/Defs.lean#L155 "GroupExtension.Equiv")
 - [A split extension is equivalent to a semidirect product](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/GroupTheory/GroupExtension/Basic.lean#L154 "GroupExtension.Splitting.semidirectProductToGroupExtensionEquiv")
 - [Schur–Zassenhaus theorem: existence of complements](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/GroupTheory/SchurZassenhaus.lean#L277 "Subgroup.exists_right_complement'_of_coprime")
+
+- [Central extension](is-central.md)
