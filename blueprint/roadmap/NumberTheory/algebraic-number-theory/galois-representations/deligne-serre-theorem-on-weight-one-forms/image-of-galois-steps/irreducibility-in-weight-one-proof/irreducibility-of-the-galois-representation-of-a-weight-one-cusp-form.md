@@ -50,5 +50,3 @@ that step unnecessary.
   [doi:10.24033/asens.1277](https://doi.org/10.24033/asens.1277): §8.7, pp. 526–527 ("Il reste à montrer que ρ est
   irréductible. Si elle ne l'était pas, elle serait somme de deux représentations de degré 1"); Remarques 4.4 and 4.5,
   p. 514; Remarque 3.4, p. 513.
-- J.-P. Serre, *Cours d'arithmétique*, Presses Universitaires de France, Paris (1970), VI.4.2, as cited in Deligne–Serre
-  (1974), p. 526; not read.

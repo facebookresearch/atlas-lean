@@ -44,5 +44,3 @@ $\det(F_{\rho,p}) = \chi_1(p)\chi_2(p) = \varepsilon(p)$ for $p \nmid N$.
   série d'Eisenstein, il existe des caractères $\chi_1$ et $\chi_2$ de $(\mathbf{Z}/N\mathbf{Z})^*$ tels que
   $\chi_1 . \chi_2 = \varepsilon$ et que $a_p = \chi_1(p) + \chi_2(p)$ pour $p \nmid N$ (cf. [9], p. 690). On prend alors pour ρ
   la représentation réductible $\rho = \chi_1 \oplus \chi_2$"); §1.9, p. 510; Remarque 4.4, p. 514.
-- E. Hecke, *Mathematische Werke*, 2nd ed., Vandenhoeck und Ruprecht, Göttingen (1970), p. 690, as cited in
-  Deligne–Serre (1974), p. 525; not read.

@@ -21,8 +21,7 @@ This node is still to be broken down. A good expansion states and links:
   $q$-expansions, and the forms obtained from them by $z \mapsto tz$, as modular forms of type $(1, \varepsilon)$ on
   $\Gamma_0(N)$;
 - the theorem that these forms span the Eisenstein series of type $(1, \varepsilon)$ on $\Gamma_0(N)$, and that each is an
-  eigenvector of the $T_p$, $p \nmid N$, with eigenvalue $\chi(p) + \psi(p)$ (Hecke [9], p. 690, as cited in Deligne–Serre
-  (1974), p. 525; not read);
+  eigenvector of the $T_p$, $p \nmid N$, with eigenvalue $\chi(p) + \psi(p)$;
 - the linear algebra that gives the eigenvalues $a_p$ of $f$: a basis of eigenvectors may be taken among these forms, and
   every one of them with a nonzero coefficient in $f$ has the eigenvalues of $f$.
 
@@ -32,5 +31,3 @@ This node is still to be broken down. A good expansion states and links:
   [doi:10.24033/asens.1277](https://doi.org/10.24033/asens.1277): §8.1, p. 525 ("Si f est une série d'Eisenstein, il
   existe des caractères $\chi_1$ et $\chi_2$ de $(\mathbf{Z}/N\mathbf{Z})^*$ tels que $\chi_1 . \chi_2 = \varepsilon$ et que
   $a_p = \chi_1(p) + \chi_2(p)$ pour $p \nmid N$ (cf. [9], p. 690)"); §1.9, p. 510, for Eisenstein series.
-- E. Hecke, *Mathematische Werke*, 2nd ed., Vandenhoeck und Ruprecht, Göttingen (1970), p. 690, as cited in
-  Deligne–Serre (1974), p. 525; not read.
