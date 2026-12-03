@@ -84,6 +84,6 @@ theorem realHomeomorphUnitOpenInterval_symm_apply (t : Set.Ioo (0 : ℝ) 1) :
   have hden2 : 1 - |x| / (1 + |x|) ≠ 0 := by
     apply ne_of_gt
     exact sub_pos.mpr ((div_lt_one hden).mpr (by linarith))
-  field_simp [hden.ne', hden2] <;> ring
+  field_simp [hden.ne', hden2]; ring
 
 end Real
