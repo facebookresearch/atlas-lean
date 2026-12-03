@@ -24,11 +24,12 @@ anchor and replaces the row of any other vertex `u` by the element-wise XOR of `
 `A (succ u)`. Algorithm 1 inverts it: from a vertex, it follows `succ` to the first anchor and
 XORs the transformed rows on the way. A RowDiff cycle is a cycle of the successor map.
 
-Here the vertices form any type `V` and the successor choice is any partial function
-`succ : V → Option V`, with `succ u = none` exactly at the sinks; the labels form a type `L`, the
-annotation matrix is given by its rows `A : V → L → Bool`, and the anchor vector is `a : V → Bool`.
-The source takes for `succ u` the lexicographically largest out-neighbour of `u` in the de Bruijn
-graph of the `k`-mers of a set of sequences; none of the results depends on that choice.
+Here the vertices form any type `V`, the successor choice is any partial function
+`succ : V → Option V`, and the sinks are the vertices `u` with `succ u = none`; the labels form a
+type `L`, the annotation matrix is given by its rows `A : V → L → Bool`, and the anchor vector is
+`a : V → Bool`. The source takes for `succ u` the lexicographically largest out-neighbour of `u` in
+the de Bruijn graph of the `k`-mers of a set of sequences, defined exactly when `u` is not a sink;
+none of the results depends on that choice.
 
 ## Main definitions
 
@@ -53,14 +54,16 @@ graph of the `k`-mers of a set of sequences; none of the results depends on that
 * Algorithm 1 halts from `i` when its loop reaches an anchor after finitely many passes
   (`dom_reconstruct_iff`: some iterate `succⁿ i` is defined and is an anchor). A pass from a
   vertex that is neither an anchor nor has a successor is undefined, so the run does not halt.
-* The source requires sinks to be anchors, so it leaves the transformed row of a sink that is not
-  an anchor undefined; `transform` keeps the row there. Algorithm 1 never reads such a row on a
-  run that halts, and an anchor keeps its row in any case.
+* The source requires sinks to be anchors and does not define the transformed row of a sink that
+  is not an anchor; `transform` keeps the row there. Proposition 1 does not involve the
+  transformed rows, and a run of Algorithm 1 that halts never reaches such a sink, so
+  Proposition 2 does not depend on this choice either.
 * The source's anchor optimization makes an anchor of every vertex `v` with
   `popcount (A* v) > popcount (A v)`, for the transform `A*` of the anchors it starts from, and
   keeps the other anchors; Proposition 4 is about the transform for the new anchors.
   `popcount_transform_le` allows any larger set of anchors.
-* Only the "if" direction of Proposition 1 uses that there are finitely many vertices.
+* The "if" direction of Proposition 1 needs finitely many vertices: on an infinite vertex type, a
+  successor path without anchors may neither end nor close a cycle.
 * Not covered: the anchor assignment (the source's Algorithm 2 and Proposition 3), and the
   bounds on path lengths and running times.
 
@@ -80,10 +83,11 @@ namespace Cslib.Bioinformatics.Assembly.RowDiff
 variable {V L : Type*}
 
 /-- **RowDiff transform of an annotation matrix.** For a successor choice `succ : V → Option V`
-(`succ u = none` at a sink, which has no RowDiff successor), an anchor vector `a : V → Bool` and an
-annotation matrix given by its rows `A : V → L → Bool`, the row of the transformed matrix `A*` at
-a vertex `u` is `A u` if `u` is an anchor (`a u = true`), and otherwise the element-wise XOR of
-`A u` and `A v` for the successor `v` of `u`. At a sink that is not an anchor it is `A u`.
+(a vertex `u` with `succ u = none` is a sink: it has no RowDiff successor), an anchor vector
+`a : V → Bool` and an annotation matrix given by its rows `A : V → L → Bool`, the row of the
+transformed matrix `A*` at a vertex `u` is `A u` if `u` is an anchor (`a u = true`), and otherwise
+the element-wise XOR of `A u` and `A v` for the successor `v` of `u`, `succ u = some v`. At a sink
+that is not an anchor it is `A u`.
 
 Source: D. Danciu, M. Karasikov, H. Mustafa, A. Kahles and G. Rätsch, *Topology-based
 sparsification of graph annotations*, Bioinformatics 37 (Supplement 1) (2021) i169–i176,
@@ -110,8 +114,9 @@ def reconstructStep (succ : V → Option V) (a : V → Bool) (B : V → L → Bo
 `a`, from a vertex `i`: the accumulated row starts as `B i`; while the current vertex is not an
 anchor, the loop moves to its successor `j` and XORs `B j` into the row element-wise; at an anchor
 it returns the row. `reconstruct succ a B i` is the partial value of this loop (`PFun.fix`): it
-is defined, with the returned row as value, when the loop reaches an anchor after finitely many
-passes; a pass from a vertex that is neither an anchor nor has a successor is undefined.
+is defined exactly when the loop reaches an anchor after finitely many passes, and its value is
+then the returned row; a pass from a vertex that is neither an anchor nor has a successor is
+undefined.
 
 Source: D. Danciu, M. Karasikov, H. Mustafa, A. Kahles and G. Rätsch, *Topology-based
 sparsification of graph annotations*, Bioinformatics 37 (Supplement 1) (2021) i169–i176,
@@ -339,9 +344,10 @@ theorem eq_of_mem_reconstruct (succ : V → Option V) (a : V → Bool) (A : V �
 successor choice, `A : V → L → Bool` an annotation matrix and `a : V → Bool` an anchor vector, and
 let `a'` be an anchor vector that keeps every anchor of `a` and also makes an anchor of every
 vertex `v` whose transformed row has more set bits than its original row,
-`popcount (A v) < popcount (transform succ a A v)`. Then every row of the transform for the new
-anchors, `transform succ a' A`, has at most as many set bits as the corresponding row of `A`.
-(The source's optimization takes for `a'` exactly the anchors of `a` and those vertices.)
+`popcount (A v) < popcount (transform succ a A v)`, where `popcount x` counts the labels `l` with
+`x l = true`. Then every row of the transform for the new anchors, `transform succ a' A`, has at
+most as many set bits as the corresponding row of `A`. (The source's optimization takes for `a'`
+exactly the anchors of `a` and those vertices.)
 
 Source: D. Danciu, M. Karasikov, H. Mustafa, A. Kahles and G. Rätsch, *Topology-based
 sparsification of graph annotations*, Bioinformatics 37 (Supplement 1) (2021) i169–i176,
