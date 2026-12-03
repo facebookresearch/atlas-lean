@@ -14,6 +14,10 @@ module
 public import Mathlib.Algebra.BigOperators.Group.Finset.Basic
 public import Mathlib.Algebra.Ring.Hom.Defs
 public import Mathlib.Algebra.Star.Basic
+public import Mathlib.LinearAlgebra.Unimodular
+public import Mathlib.RingTheory.Ideal.Span
+
+import Mathlib.LinearAlgebra.Finsupp.LinearCombination
 
 /-!
 # Finite left- and right-generating tuples
@@ -23,6 +27,8 @@ Let R be a semiring, I a finite index type and a:I→R. The tuple is left-genera
 orientations
 differ over a noncommutative semiring; the left equation is Rieffel's Lg_n convention.
 Coefficient homomorphisms preserve both, and star reverses their orientation.
+The left predicate says that the entries generate Mathlib's full left ideal;
+the right predicate is Mathlib's `Module.IsUnimodular R a` on the left module `I → R`.
 
 Reference for the left-generating convention and topological stable rank: M. A. Rieffel,
 *Dimension and stable rank in the K-theory of C\*-algebras*, Proc. London Math. Soc. (3)
@@ -40,7 +46,8 @@ universe uR uS uI
 Let R be a semiring, I a finite index type and a:I→R. The tuple is left-generating when
 ∃c:I→R, $\sum_i c_i a_i = 1$, and right-generating when ∃c:I→R, $\sum_i a_i c_i = 1$.
 IsLeftGeneratingTuple a
-is the left equation $\sum_i c_i a_i = 1$ for some c.
+is the left equation $\sum_i c_i a_i = 1$ for some c. Equivalently,
+`Ideal.span (Set.range a) = ⊤`: the entries generate the full left ideal of R.
 -/
 @[expose] def IsLeftGeneratingTuple
     {R : Type uR} [Semiring R] {ι : Type uI} [Fintype ι]
@@ -52,12 +59,42 @@ is the left equation $\sum_i c_i a_i = 1$ for some c.
 Let R be a semiring, I a finite index type and a:I→R. The tuple is left-generating when
 ∃c:I→R, $\sum_i c_i a_i = 1$, and right-generating when ∃c:I→R, $\sum_i a_i c_i = 1$.
 IsRightGeneratingTuple a
-is the right equation $\sum_i a_i c_i = 1$ for some c.
+is the right equation $\sum_i a_i c_i = 1$ for some c. This is exactly
+Mathlib's `Module.IsUnimodular R a` for the left R-module of tuples.
 -/
 @[expose] def IsRightGeneratingTuple
     {R : Type uR} [Semiring R] {ι : Type uI} [Fintype ι]
     (a : ι → R) : Prop :=
   ∃ b : ι → R, ∑ i, a i * b i = 1
+
+
+/-- The explicit left-generating equation says that the entries generate the full left ideal.
+The semiring need not be commutative, and empty tuples and the zero semiring are included. -/
+theorem isLeftGeneratingTuple_iff_span_eq_top
+    {R : Type uR} [Semiring R] {ι : Type uI} [Fintype ι] (a : ι → R) :
+    IsLeftGeneratingTuple a ↔ Ideal.span (Set.range a) = ⊤ := by
+  rw [Ideal.eq_top_iff_one]
+  change (∃ b : ι → R, ∑ i, b i * a i = 1) ↔
+    (1 : R) ∈ Submodule.span R (Set.range a)
+  rw [Submodule.mem_span_range_iff_exists_fun]
+  simp only [smul_eq_mul]
+
+/-- The explicit right-generating equation is unimodularity in the left module of tuples.
+An R-linear functional on that module evaluates as a sum of entries times right coefficients. -/
+theorem isRightGeneratingTuple_iff_isUnimodular
+    {R : Type uR} [Semiring R] {ι : Type uI} [Fintype ι] (a : ι → R) :
+    IsRightGeneratingTuple a ↔ Module.IsUnimodular R a := by
+  classical
+  constructor
+  · rintro ⟨b, hb⟩
+    refine ⟨Fintype.linearCombination R b, ?_⟩
+    simpa only [Fintype.linearCombination_apply, smul_eq_mul] using hb
+  · rintro ⟨f, hf⟩
+    refine ⟨fun i => f (Pi.single i (1 : R)), ?_⟩
+    have hsum : (∑ i, a i • Pi.single i (1 : R)) = a := by
+      funext j
+      simp [Finset.sum_apply, Pi.smul_apply, Pi.single_apply]
+    simpa only [map_sum, map_smul, smul_eq_mul] using (congrArg f hsum).trans hf
 
 namespace IsLeftGeneratingTuple
 
