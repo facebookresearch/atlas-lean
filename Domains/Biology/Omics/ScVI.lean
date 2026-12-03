@@ -15,6 +15,7 @@ public import Mathlib.Probability.Distributions.Gamma
 public import Mathlib.Probability.Kernel.CondDistrib
 public import Mathlib.Probability.ConditionalProbability
 
+import Domains.Biology.Omics.HierarchicalCount
 import MathlibExt.Probability.Distributions.Gamma
 import Mathlib.Probability.Kernel.WithDensity
 
@@ -58,13 +59,15 @@ probabilistic model" and "Fast inference via stochastic optimization".
 namespace Domains.Biology.Omics.ScVI
 
 open MeasureTheory ProbabilityTheory
+open MathlibExt.Biology.Omics.HierarchicalCount (marginalLik marginalLik_eq_negBinomialReal
+  poissonExposureLik)
 open scoped ENNReal NNReal unitInterval
 
 /-! ### One gene -/
 
 /-- **Poisson count kernel of the scVI hierarchy.** At a scaling factor `ℓ` and a value `w` of the
-Gamma variable, the count `y` is Poisson with mean `ℓ w`; a negative product, which the hierarchy
-never produces (`ℓ ≥ 0`, `w ≥ 0`), is read as mean `0`.
+Gamma variable, the Poisson law with mean `ℓ w`; a negative product `ℓ w` is read as mean `0`
+(in the hierarchy `ℓ ≥ 0` and `w ≥ 0`).
 Source: Lopez, Regier, Cole, Jordan and Yosef, *Deep generative modeling for single-cell
 transcriptomics*, Nature Methods 15 (2018), 1053–1058, Online Methods, "The scVI probabilistic
 model": `y_{ng} ∼ Poisson(ℓ_n w_{ng})`. -/
@@ -73,10 +76,10 @@ def countKernel : Kernel (ℝ × ℝ) ℕ :=
     (measurable_fst.mul measurable_snd).real_toNNReal
 
 /-- **Latent law of one gene in the scVI hierarchy.** For inflation probability `π ∈ [0, 1]`,
-inverse dispersion `θ`, expression frequency `ρ` and scaling factor `ℓ`, the joint law of
-`(h, w, y) ∈ Bool × ℝ × ℕ`: `h ∼ Bernoulli(π)` (`true` with probability `π`) independent of
-`(w, y)`, where `w ∼ Gamma(shape θ, rate θ / ρ)` (mean `ρ` for `θ, ρ > 0`) and, given `w`,
-`y ∼ Poisson(ℓ w)` (`countKernel`). It is a probability law for `θ > 0` and `ρ > 0`.
+inverse dispersion `θ`, expression frequency `ρ` and scaling factor `ℓ`, the law on
+`(h, w, y) ∈ Bool × ℝ × ℕ` that is the product of `Bernoulli(π)` on `h` (`true` with
+probability `π`) and the law of `(w, y)` with `w ∼ Gamma(shape θ, rate θ / ρ)`, the source's
+parametrization by shape `θ` and mean `ρ`, and `y ∣ w ∼ Poisson(ℓ w)` (`countKernel`).
 Source: Lopez, Regier, Cole, Jordan and Yosef, *Deep generative modeling for single-cell
 transcriptomics*, Nature Methods 15 (2018), 1053–1058, Online Methods, "The scVI probabilistic
 model". -/
@@ -109,36 +112,8 @@ theorem isProbabilityMeasure_geneLatentLaw (π : I) {θ ρ : ℝ} (hθ : 0 < θ)
   unfold geneLatentLaw
   infer_instance
 
-/-- The Poisson–Gamma integral in mean form:
-`∫ e^{-ℓ w} (ℓ w)^k / k! dGamma(θ, θ/ρ)(w) = NB(k; θ, ℓ ρ)`. -/
-private theorem integral_poisson_gamma {θ ρ ℓ : ℝ} (hθ : 0 < θ) (hρ : 0 < ρ) (hℓ : 0 ≤ ℓ)
-    (k : ℕ) :
-    ∫ w, Real.exp (-(ℓ * w)) * (ℓ * w) ^ k / k.factorial ∂gammaMeasure θ (θ / ρ) =
-      negBinomialReal θ (ℓ * ρ) k := by
-  have hβ : 0 < θ / ρ := div_pos hθ hρ
-  have h := integral_pow_mul_exp_neg_mul_gammaMeasure (c := ℓ) hθ hβ (by positivity) k
-  have hf : (fun w => Real.exp (-(ℓ * w)) * (ℓ * w) ^ k / k.factorial) =
-      fun w => ℓ ^ k / k.factorial * (w ^ k * Real.exp (-(ℓ * w))) := by
-    funext w; ring
-  have ht : 0 < θ + ℓ * ρ := by positivity
-  have h1 : θ / ρ + ℓ = (θ + ℓ * ρ) / ρ := by field_simp
-  have h2 : θ / (θ + ℓ * ρ) = θ / ρ / ((θ + ℓ * ρ) / ρ) :=
-    (div_div_div_cancel_right₀ hρ.ne' θ (θ + ℓ * ρ)).symm
-  have h3 : ℓ * ρ / (θ + ℓ * ρ) = ℓ / ((θ + ℓ * ρ) / ρ) :=
-    (div_div_eq_mul_div ℓ (θ + ℓ * ρ) ρ).symm
-  have hq : 0 < (θ + ℓ * ρ) / ρ := div_pos ht hρ
-  rw [hf, integral_const_mul, h, negBinomialReal, h1, h2, h3,
-    Real.div_rpow hβ.le hq.le, Real.rpow_add hq, Real.rpow_natCast, div_pow]
-  have : ((θ + ℓ * ρ) / ρ) ^ θ ≠ 0 := (Real.rpow_pos_of_pos hq _).ne'
-  have : ((θ + ℓ * ρ) / ρ) ^ k ≠ 0 := (pow_pos hq _).ne'
-  have : (k.factorial : ℝ) ≠ 0 := Nat.cast_ne_zero.2 (Nat.factorial_ne_zero k)
-  have : (θ + ρ * ℓ) ^ k ≠ 0 := (pow_pos (by positivity) _).ne'
-  field_simp
-  rw [div_pow, mul_pow]
-  field_simp
-
-/-- Integrating out the Gamma rate: the count `y` of the Gamma–Poisson pair is negative
-binomial. -/
+/-- Integrating out the Gamma variable: the count `y` of the Gamma–Poisson pair is negative
+binomial, by the Gamma–Poisson marginal `marginalLik_eq_negBinomialReal` with exposure `ℓ`. -/
 private theorem snd_gamma_compProd {θ ρ ℓ : ℝ} (hθ : 0 < θ) (hρ : 0 < ρ) (hℓ : 0 ≤ ℓ) :
     (gammaMeasure θ (θ / ρ) ⊗ₘ countKernel.sectR ℓ).map Prod.snd =
       negBinomialMeasure θ (ℓ * ρ) := by
@@ -146,25 +121,28 @@ private theorem snd_gamma_compProd {θ ρ ℓ : ℝ} (hθ : 0 < θ) (hρ : 0 < �
   change (gammaMeasure θ (θ / ρ) ⊗ₘ countKernel.sectR ℓ).snd = _
   rw [Measure.snd_compProd]
   refine Measure.ext_of_singleton fun k => ?_
-  have hint : Integrable (fun w => Real.exp (-(ℓ * w)) * (ℓ * w) ^ k / k.factorial)
-      (gammaMeasure θ (θ / ρ)) := by
+  have hint : Integrable (poissonExposureLik ℓ k) (gammaMeasure θ (θ / ρ)) := by
     have h := (integrable_pow_mul_exp_neg_mul_gammaMeasure (c := ℓ) hθ (div_pos hθ hρ)
       (by positivity) k).const_mul (ℓ ^ k / k.factorial)
     refine h.congr (ae_of_all _ fun w => ?_)
-    simp only
+    simp only [poissonExposureLik]
     ring
-  have hnn : 0 ≤ᵐ[gammaMeasure θ (θ / ρ)]
-      fun w => Real.exp (-(ℓ * w)) * (ℓ * w) ^ k / k.factorial := by
+  have hnn : 0 ≤ᵐ[gammaMeasure θ (θ / ρ)] poissonExposureLik ℓ k := by
     filter_upwards [ae_nonneg_gammaMeasure θ (θ / ρ)] with w hw
     have : 0 ≤ ℓ * w := mul_nonneg hℓ hw
+    simp only [Pi.zero_apply, poissonExposureLik]
     positivity
+  have hnb : marginalLik θ (θ / ρ) ℓ k = negBinomialReal θ (ℓ * ρ) k := by
+    rw [marginalLik_eq_negBinomialReal hθ (div_pos hθ hρ) hℓ k]
+    congr 1
+    field_simp
   rw [Measure.bind_apply (measurableSet_singleton k) (Kernel.aemeasurable _),
-    negBinomialMeasure_singleton, ← integral_poisson_gamma hθ hρ hℓ k,
+    negBinomialMeasure_singleton, ← hnb, marginalLik,
     ofReal_integral_eq_lintegral_ofReal hint hnn]
   refine lintegral_congr_ae ?_
   filter_upwards [ae_nonneg_gammaMeasure θ (θ / ρ)] with w hw
   rw [Kernel.sectR_apply, countKernel, Kernel.comap_apply, poissonMeasureKernel_apply,
-    poissonMeasure_singleton, Real.coe_toNNReal _ (mul_nonneg hℓ hw)]
+    poissonMeasure_singleton, Real.coe_toNNReal _ (mul_nonneg hℓ hw), poissonExposureLik]
 
 /-- **Negative binomial component of the scVI hierarchy.** For `π ∈ [0, 1]`, `θ > 0`, `ρ > 0`
 and `ℓ ≥ 0`, integrating out the Gamma rate `w ∼ Gamma(shape θ, mean ρ)` of
@@ -231,8 +209,8 @@ theorem geneLatentLaw_real_observe_of_ne_zero (π : I) {θ ρ ℓ : ℝ} (hθ : 
     negBinomialMeasure_real_singleton_eq_gamma hθ hμ, Real.Gamma_nat_eq_factorial, add_comm θ]
   ring
 
-/-- **Mean of the negative binomial component.** For `π ∈ [0, 1]`, `θ > 0`, `ρ > 0` and
-`ℓ ≥ 0`, the count `y` of the latent triple `(h, w, y)` has mean `E[y] = ℓ ρ`.
+/-- **Mean of the negative binomial component of an scVI count.** For `π ∈ [0, 1]`, `θ > 0`,
+`ρ > 0` and `ℓ ≥ 0`, the count `y` of the latent triple `(h, w, y)` has mean `E[y] = ℓ ρ`.
 Source: Lopez, Regier, Cole, Jordan and Yosef, *Deep generative modeling for single-cell
 transcriptomics*, Nature Methods 15 (2018), 1053–1058, Online Methods, "Fast inference via
 stochastic optimization" (mean `ℓ_n ρ_{ng}`). -/
@@ -242,8 +220,8 @@ theorem integral_count_geneLatentLaw (π : I) {θ ρ ℓ : ℝ} (hθ : 0 < θ) (
     (measurable_of_countable _).aestronglyMeasurable, geneLatentLaw_map_count π hθ hρ hℓ,
     integral_negBinomialMeasure hθ (by positivity)]
 
-/-- **Variance of the negative binomial component.** For `π ∈ [0, 1]`, `θ > 0`, `ρ > 0`,
-`ℓ ≥ 0` and `μ = ℓ ρ`, the count `y` of the latent triple `(h, w, y)` has variance
+/-- **Variance of the negative binomial component of an scVI count.** For `π ∈ [0, 1]`, `θ > 0`,
+`ρ > 0`, `ℓ ≥ 0` and `μ = ℓ ρ`, the count `y` of the latent triple `(h, w, y)` has variance
 `Var[y] = μ + μ² / θ`.
 Source: Lopez, Regier, Cole, Jordan and Yosef, *Deep generative modeling for single-cell
 transcriptomics*, Nature Methods 15 (2018), 1053–1058, Online Methods, "The scVI probabilistic
@@ -412,10 +390,10 @@ theorem measurable_latentLaw (M : Model d S ι) (s : S) :
   exact (geneKernel _).measurable.comp (((M.measurable_dropout s g).comp measurable_fst).prodMk
     (((M.measurable_freq s g).comp measurable_fst).prodMk measurable_snd))
 
-/-- **Conditional latent law of one scVI cell.** Given the latent state `z`, the scaling factor
-`ℓ` and the batch `s`, the latent triples `(h_g, w_g, y_g)` of the genes are independent, gene
-`g` following `geneLatentLaw` with inflation `π_g = dropout z s g`, inverse dispersion `θ_g`,
-frequency `ρ_g = freq z s g` and scaling factor `ℓ`. As a Markov kernel in `(z, ℓ)`.
+/-- **Conditional latent law of one scVI cell.** For batch `s`, the kernel that sends the latent
+state and scaling factor `(z, ℓ)` to the product over genes `g` of
+`geneLatentLaw (dropout z s g) θ_g (freq z s g) ℓ`, a law on the genes' latent triples
+`(h_g, w_g, y_g)`.
 Source: Lopez, Regier, Cole, Jordan and Yosef, *Deep generative modeling for single-cell
 transcriptomics*, Nature Methods 15 (2018), 1053–1058, Online Methods, "The scVI probabilistic
 model". -/
@@ -430,9 +408,9 @@ instance (M : Model d S ι) (s : S) : IsMarkovKernel (M.latentKernel s) :=
       (M.freq_pos zl.1 s g) zl.2
     exact inferInstanceAs (IsProbabilityMeasure (Measure.pi _))⟩
 
-/-- **Prior of the latent state and scaling factor of one scVI cell.** For batch `s`, the law
-of `(z, ℓ)`: `z ∼ N(0, I_d)`, the product of `d` standard normal laws, independent of
-`ℓ ∼ LogNormal(ℓ_μ, ℓ_σ²)` with the log-mean and log-variance of batch `s`.
+/-- **Prior of the latent state and scaling factor of one scVI cell.** For batch `s`, the
+product of `N(0, I_d)` on `z`, written as the product of `d` standard normal laws, and
+`LogNormal(ℓ_μ, ℓ_σ²)` on `ℓ`, with the log-mean and log-variance of batch `s`.
 Source: Lopez, Regier, Cole, Jordan and Yosef, *Deep generative modeling for single-cell
 transcriptomics*, Nature Methods 15 (2018), 1053–1058, Online Methods, "The scVI probabilistic
 model". -/
@@ -444,9 +422,8 @@ instance (M : Model d S ι) (s : S) : IsProbabilityMeasure (M.latentPrior s) := 
   unfold latentPrior
   infer_instance
 
-/-- **Joint law of the scVI hierarchy for one cell.** For batch `s`, the law of
-`((z, ℓ), (h_g, w_g, y_g)_g)`: `(z, ℓ)` from `latentPrior`, then the latent triples of all genes
-from `latentKernel`.
+/-- **Joint law of the scVI hierarchy for one cell.** For batch `s`, the composition-product
+`latentPrior ⊗ₘ latentKernel`, a law on `((z, ℓ), (h_g, w_g, y_g)_g)`.
 Source: Lopez, Regier, Cole, Jordan and Yosef, *Deep generative modeling for single-cell
 transcriptomics*, Nature Methods 15 (2018), 1053–1058, Online Methods, "The scVI probabilistic
 model". -/
@@ -461,7 +438,10 @@ instance (M : Model d S ι) (s : S) : IsProbabilityMeasure (M.cellLaw s) := by
 end Model
 
 /-- **Observed count vector of one scVI cell.** The counts `x_g = y_g 1[h_g = 0]` of the genes,
-read off their latent triples (`observe`). -/
+read off their latent triples (`observe`).
+Source: Lopez, Regier, Cole, Jordan and Yosef, *Deep generative modeling for single-cell
+transcriptomics*, Nature Methods 15 (2018), 1053–1058, Online Methods, "The scVI probabilistic
+model". -/
 def counts {ι : Type*} (ω : ι → Bool × ℝ × ℕ) : ι → ℕ := fun g => observe (ω g)
 
 /-- **The observed count vector is measurable in the latent triples.** -/
@@ -475,8 +455,8 @@ variable {d : ℕ} {S ι : Type*} [Fintype ι]
 /-- **Closed-form scVI likelihood of one cell.** For batch `s`, latent state `z` and scaling
 factor `ℓ`, the product over genes of the zero-inflated negative binomial laws with inflation
 `π_g = dropout z s g`, inverse dispersion `θ_g` and mean `μ_g = ℓ ρ_g`, `ρ_g = freq z s g`:
-the law `p(x ∣ z, ℓ, s)` of a count vector under which the genes are independent; it is a
-probability law for `ℓ ≥ 0`.
+the closed form of `p(x ∣ z, ℓ, s)`. A negative `ℓ` gives negative means, outside the domain
+`μ ≥ 0` of `zinbMeasure`.
 Source: Lopez, Regier, Cole, Jordan and Yosef, *Deep generative modeling for single-cell
 transcriptomics*, Nature Methods 15 (2018), 1053–1058, Online Methods, "Fast inference via
 stochastic optimization". -/
