@@ -131,6 +131,10 @@ example : affineCost 1 1 shiftAlignment = 4 := by
   simp only [affineCost, h.1, h.2.1, h.2.2]
   norm_num
 
+-- The same cost, as minus the Gotoh score with gap-open score `-2` and gap-extend score `-1`.
+example : affineScore (fun a b => if a == b then 0 else -1) (-2) (-1) shiftAlignment = -4 := by
+  decide
+
 -- At `γo = γe = 1` and `d = 4` the offsets are restricted to `|p| ≤ ⌊(4 - 2) / 2⌋ = 1`.
 example : max 0 ⌊((4 : ℕ) - 2 * (1 : ℝ)) / (2 * 1)⌋ = 1 := by norm_num
 
