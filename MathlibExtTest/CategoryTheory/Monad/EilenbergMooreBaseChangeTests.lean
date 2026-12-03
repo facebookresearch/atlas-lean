@@ -33,16 +33,17 @@ variable {E : Type u₃} [Category.{v₃} E]
 
 private def identityMonadBaseChange (F : C ⥤ D) :
     StrongEMBaseChange (Monad.id C) (Monad.id D) F where
-  comparison := Functor.rightUnitor F ≪≫ (Functor.leftUnitor F).symm
+  comparison := (Functor.rightUnitor F ≪≫ (Functor.leftUnitor F).symm).hom
   unit_app := by simp [Monad.id]
   multiplication_app := by simp [Monad.id]
+  comparison_isIso := (Functor.rightUnitor F ≪≫ (Functor.leftUnitor F).symm).isIso_hom
 
 private def identityMonadTwoCell {F₁ F₂ : C ⥤ D} (α : F₁ ⟶ F₂) :
     EMBaseChange.TwoCell (identityMonadBaseChange F₁).toEMBaseChange
       (identityMonadBaseChange F₂).toEMBaseChange where
   carrier := α
   compatibility_app := by
-    simp [identityMonadBaseChange, StrongEMBaseChange.toEMBaseChange, Monad.id]
+    simp [identityMonadBaseChange, Monad.id]
 
 -- The carrier transformation need not be invertible.
 example {F₁ F₂ : C ⥤ D} (α : F₁ ⟶ F₂) :
@@ -54,6 +55,27 @@ example {F₁ F₂ : C ⥤ D} (α : F₁ ⟶ F₂) :
       (identityMonadBaseChange F₂).kleisliFunctor :=
   StrongEMBaseChange.kleisliNatTrans _ _ (identityMonadTwoCell α)
 
+-- Forward compatibility alone determines both algebra-isomorphism components.
+example {F₁ F₂ : C ⥤ D} (e : F₁ ≅ F₂) (A : (Monad.id C).Algebra) :
+    ((EMBaseChange.TwoCell.liftIso e (identityMonadTwoCell e.hom).compatibility_app).hom.app
+      A).f = e.hom.app A.A := rfl
+
+example {F₁ F₂ : C ⥤ D} (e : F₁ ≅ F₂) (A : (Monad.id C).Algebra) :
+    (Monad.id D).forget.map
+      ((EMBaseChange.TwoCell.liftIso e (identityMonadTwoCell e.hom).compatibility_app).inv.app
+        A) = e.inv.app A.A := rfl
+
+-- The inverse Kleisli component is the pure image of the inverse carrier map.
+example {F₁ F₂ : C ⥤ D} (e : F₁ ≅ F₂) (X : Kleisli (Monad.id C)) :
+    (StrongEMBaseChange.kleisliNatIso (identityMonadBaseChange F₁)
+      (identityMonadBaseChange F₂) e (identityMonadTwoCell e.hom).compatibility_app).hom.app X =
+        (Kleisli.Adjunction.toKleisli (Monad.id D)).map (e.hom.app X.of) := rfl
+
+example {F₁ F₂ : C ⥤ D} (e : F₁ ≅ F₂) (X : Kleisli (Monad.id C)) :
+    (StrongEMBaseChange.kleisliNatIso (identityMonadBaseChange F₁)
+      (identityMonadBaseChange F₂) e (identityMonadTwoCell e.hom).compatibility_app).inv.app X =
+        (Kleisli.Adjunction.toKleisli (Monad.id D)).map (e.inv.app X.of) := rfl
+
 -- Horizontal composition is available across a third independent category.
 example {F₁ F₂ : C ⥤ D} {G₁ G₂ : D ⥤ E} (α : F₁ ⟶ F₂) (β : G₁ ⟶ G₂) :
     ((identityMonadBaseChange F₁).toEMBaseChange.comp
@@ -64,22 +86,21 @@ example {F₁ F₂ : C ⥤ D} {G₁ G₂ : D ⥤ E} (α : F₁ ⟶ F₂) (β : G
 
 private def identityMonadTriple {L : C ⥤ D} {M : D ⥤ C} {R : C ⥤ D}
     (t : Adjunction.Triple L M R) : EMAdjointTriple (Monad.id C) (Monad.id D) L M R where
-  leftAdjunction := t.adj₁
-  rightAdjunction := t.adj₂
+  adjunctions := t
   leftComparison := (identityMonadBaseChange L).toEMBaseChange
   middleComparison := (identityMonadBaseChange M).toEMBaseChange
   rightComparison := (identityMonadBaseChange R).toEMBaseChange
   leftUnitCompatibility := by
-    simp [identityMonadBaseChange, StrongEMBaseChange.toEMBaseChange,
+    simp [identityMonadBaseChange,
       EMBaseChange.comp, EMBaseChange.id, Monad.id]
   leftCounitCompatibility := by
-    simp [identityMonadBaseChange, StrongEMBaseChange.toEMBaseChange,
+    simp [identityMonadBaseChange,
       EMBaseChange.comp, EMBaseChange.id, Monad.id]
   rightUnitCompatibility := by
-    simp [identityMonadBaseChange, StrongEMBaseChange.toEMBaseChange,
+    simp [identityMonadBaseChange,
       EMBaseChange.comp, EMBaseChange.id, Monad.id]
   rightCounitCompatibility := by
-    simp [identityMonadBaseChange, StrongEMBaseChange.toEMBaseChange,
+    simp [identityMonadBaseChange,
       EMBaseChange.comp, EMBaseChange.id, Monad.id]
 
 example {L : C ⥤ D} {M : D ⥤ C} {R : C ⥤ D} (t : Adjunction.Triple L M R) :
@@ -125,7 +146,7 @@ private def optionLiftComparison :
 
 private def optionLift :
     StrongEMBaseChange (ofTypeMonad Option) (ofTypeMonad Option) uliftFunctor.{w, u} where
-  comparison := optionLiftComparison
+  comparison := optionLiftComparison.hom
   unit_app := by
     intro X
     ext x
@@ -136,10 +157,25 @@ private def optionLift :
     cases x with
     | none => rfl
     | some x => cases x <;> rfl
+  comparison_isIso := optionLiftComparison.isIso_hom
+
+private theorem optionLift_comparisonIso :
+    optionLift.{w, u}.comparisonIso = optionLiftComparison.{w, u} := by
+  apply Iso.ext
+  rfl
+
+-- The left-adjoint comparison is pure identity, not the right-adjoint comparison.
+example {X : Type u} (x : ULift.{w} X) :
+    (optionLift.{w, u}.toKleisliIso.hom.app X).of x = some x := rfl
+
+example {X : Type u} (x : ULift.{w} X) :
+    (optionLift.{w, u}.toKleisliIso.inv.app X).of x = some x := rfl
 
 -- Free-algebra transport crosses universes while retaining the failure case.
 example (X : Type u) :
-    (optionLift.{w, u}.freeIso.inv.app X).f (ULift.up (none : Option X)) = none :=
+    (optionLift.{w, u}.freeIso.inv.app X).f (ULift.up (none : Option X)) = none := by
+  change optionLift.{w, u}.comparisonIso.inv.app X (ULift.up (none : Option X)) = none
+  rw [optionLift_comparisonIso]
   rfl
 
 example {X : Type u} (x : X) :
@@ -161,11 +197,18 @@ private def flipLift : Kleisli.mk (ofTypeMonad Option) Bool ⟶
     Kleisli.mk (ofTypeMonad Option) Bool :=
   ⟨↾(fun b => some (!b))⟩
 
-example : (optionLift.{1, 0}.kleisliFunctor.map failLift).of (ULift.up PUnit.unit) = none :=
+example : (optionLift.{1, 0}.kleisliFunctor.map failLift).of (ULift.up PUnit.unit) = none := by
+  change (uliftFunctor.{1, 0}.map failLift.of ≫
+    optionLift.{1, 0}.comparisonIso.inv.app Bool) (ULift.up PUnit.unit) = none
+  rw [optionLift_comparisonIso]
   rfl
 
 example : (optionLift.{1, 0}.kleisliFunctor.map flipLift).of (ULift.up true) =
-    some (ULift.up false) := rfl
+    some (ULift.up false) := by
+  change (uliftFunctor.{1, 0}.map flipLift.of ≫
+    optionLift.{1, 0}.comparisonIso.inv.app Bool) (ULift.up true) = some (ULift.up false)
+  rw [optionLift_comparisonIso]
+  rfl
 
 -- The comparison to free algebras is natural for an effectful operation.
 example :

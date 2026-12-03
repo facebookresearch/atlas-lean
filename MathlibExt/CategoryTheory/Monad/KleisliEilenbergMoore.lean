@@ -1,9 +1,11 @@
 /-
-Copyright (c) 2026. All rights reserved.
-Released under Apache 2.0 license as described in the file LICENSE.
+Copyright (c) Meta Platforms, Inc. and affiliates.
+All rights reserved.
+
+This source code is licensed under the license found in the
+LICENSE file in the root directory of this source tree.
 -/
 
--- Author: @toskua
 module
 
 public import MathlibExt.CategoryTheory.Monad.KleisliBaseChange
@@ -21,9 +23,6 @@ Strong base change intertwines this embedding with the lifted algebra functor. T
 comparison is natural in compatible carrier transformations and respects identity and
 composition of base changes. The construction uses Mathlib's free-forgetful adjunction
 and Kleisli category.
-
-Portions of this file are adapted from
-`SyntheticGeometry/CategoryTheory/Monad/KleisliEilenbergMoore.lean`.
 -/
 
 @[expose] public section
@@ -36,7 +35,8 @@ universe v u
 
 variable {C : Type u} [Category.{v} C]
 
-/-- The canonical functor from Kleisli arrows to morphisms of free algebras. -/
+/-- Send `X` to the free algebra `(T.obj X.of, T.μ.app X.of)` and a Kleisli arrow `f : X ⟶ Y`
+to the algebra morphism with carrier `T.map f.of ≫ T.μ.app Y.of`. -/
 def kleisliToFreeAlgebra (T : Monad C) : Kleisli T ⥤ T.Algebra where
   obj X := T.free.obj X.of
   map {X Y} f :=
@@ -108,8 +108,8 @@ variable {C : Type u₁} [Category.{v₁} C]
 variable {D : Type u₂} [Category.{v₂} D]
 variable {T : Monad C} {S : Monad D} {F : C ⥤ D}
 
-/-- Strong base change intertwines the Kleisli-to-free-algebra embeddings.  Its components are
-exactly the usual free-algebra Beck--Chevalley comparison. -/
+/-- Compare the transported Kleisli-to-free-algebra embeddings. Its carrier component at `X`
+is the inherited monad comparison `M.comparison.app X.of`. -/
 def kleisliToFreeAlgebraIso (M : StrongEMBaseChange T S F) :
     M.kleisliFunctor ⋙ kleisliToFreeAlgebra S ≅
       kleisliToFreeAlgebra T ⋙ M.lift :=
@@ -127,14 +127,14 @@ def kleisliToFreeAlgebraIso (M : StrongEMBaseChange T S F) :
 theorem kleisliToFreeAlgebraIso_hom_f (M : StrongEMBaseChange T S F)
     (X : Kleisli T) :
     (M.kleisliToFreeAlgebraIso.hom.app X).f =
-      M.comparison.hom.app X.of :=
+      M.comparisonIso.hom.app X.of :=
   rfl
 
 @[simp]
 theorem kleisliToFreeAlgebraIso_inv_f (M : StrongEMBaseChange T S F)
     (X : Kleisli T) :
     (M.kleisliToFreeAlgebraIso.inv.app X).f =
-      M.comparison.inv.app X.of :=
+      M.comparisonIso.inv.app X.of :=
   rfl
 
 variable {F₁ F₂ : C ⥤ D}
@@ -186,10 +186,10 @@ theorem kleisliToFreeAlgebraIso_comp
         Functor.whiskerRight M.kleisliToFreeAlgebraIso.hom N.lift := by
   ext X
   change
-    (N.comparison.hom.app (F.obj X.of) ≫ Q.map (M.comparison.hom.app X.of)) ≫ 𝟙 _ =
+    (N.comparisonIso.hom.app (F.obj X.of) ≫ Q.map (M.comparisonIso.hom.app X.of)) ≫ 𝟙 _ =
       (U.map (U.η.app (Q.obj (F.obj X.of))) ≫ U.μ.app (Q.obj (F.obj X.of))) ≫
-        N.comparison.hom.app (F.obj X.of) ≫ Q.map (M.comparison.hom.app X.of)
-  let k := N.comparison.hom.app (F.obj X.of) ≫ Q.map (M.comparison.hom.app X.of)
+        N.comparisonIso.hom.app (F.obj X.of) ≫ Q.map (M.comparisonIso.hom.app X.of)
+  let k := N.comparisonIso.hom.app (F.obj X.of) ≫ Q.map (M.comparisonIso.hom.app X.of)
   exact (Category.comp_id k).trans
     ((congrArg (fun a => a ≫ k) (U.right_unit (Q.obj (F.obj X.of)))).trans
       (Category.id_comp k)).symm
