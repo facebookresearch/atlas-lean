@@ -198,8 +198,8 @@ theorem coe_associatedGradedStandardPresentationOfSpan_generator
               hg.le (Ideal.subset_span ⟨i, rfl⟩)⟩) := by
   rfl
 
-/-- Enumerate the canonical minimal generating set of a finitely generated ideal by its
-span finrank. -/
+/-- Enumerate a chosen minimum-cardinality generating set of a finitely generated ideal
+by its span finrank. -/
 noncomputable def associatedGradedSpanFinrankGenerators
     (I : Ideal R) (hI : I.FG) :
     {g : Fin I.spanFinrank → R // Ideal.span (Set.range g) = I} := by
@@ -229,12 +229,12 @@ noncomputable def associatedGradedSpanFinrankGenerators
   rw [← Ideal.submodule_span_eq]
   simpa only [hrange, S] using Submodule.span_generators (I : Submodule R R)
 
-/-- The canonical finrank-indexed family spans the ideal. -/
+/-- The chosen minimum-cardinality finrank-indexed family spans the ideal. -/
 theorem associatedGradedSpanFinrankGenerators_span (I : Ideal R) (hI : I.FG) :
     Ideal.span (Set.range (associatedGradedSpanFinrankGenerators I hI).1) = I :=
   (associatedGradedSpanFinrankGenerators I hI).2
 
-/-- For a finitely generated ideal `I` in a commutative ring `R`, enumerate the canonical
+/-- For a finitely generated ideal `I` in a commutative ring `R`, enumerate a chosen minimum-cardinality family of
 `R`-module generators with cardinality `I.spanFinrank`. Their degree-one symbols give a
 `StandardGradedPresentation` over `R/I` of the total associated-graded ring, with its internal
 coordinate grading and exactly `I.spanFinrank` specified generators. -/
@@ -250,8 +250,8 @@ noncomputable def associatedGradedStandardPresentation
     (associatedGradedSpanFinrankGenerators I hI).1
     (associatedGradedSpanFinrankGenerators I hI).2
 
-/-- The minimal-generator presentation is the spanning-family presentation for the canonical
-finrank-indexed generators. This identifies its actual generators. -/
+/-- The minimal-generator presentation is the spanning-family presentation for the chosen
+minimum-cardinality finrank-indexed generators. This identifies its actual generators. -/
 theorem associatedGradedStandardPresentation_eq (I : Ideal R) (hI : I.FG) :
     I.associatedGradedStandardPresentation hI =
       I.associatedGradedStandardPresentationOfSpan
