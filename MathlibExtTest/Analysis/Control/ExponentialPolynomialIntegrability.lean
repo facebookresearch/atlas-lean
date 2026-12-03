@@ -13,7 +13,7 @@ import Mathlib.Analysis.SpecificLimits.Normed
 
 namespace MathlibExtTest.Analysis.Control.ExponentialPolynomialIntegrability
 
-open MeasureTheory Polynomial WantedExt.Analysis.ExponentialPolynomialIntegrabilityWanted
+open MeasureTheory Polynomial MathlibExt.Analysis.Control.ExponentialPolynomialIntegrability
 
 -- No restrictions on the exponent when its coefficient polynomial is zero.
 example (a : ℂ) :

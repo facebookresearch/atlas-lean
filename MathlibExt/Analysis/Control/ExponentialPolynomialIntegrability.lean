@@ -27,7 +27,7 @@ at the matching shift factor, while preserving nonzero terms at distinct shift f
 This isolates each nonzero term without estimates on cancellations between exponents.
 -/
 
-namespace WantedExt.Analysis.ExponentialPolynomialIntegrabilityWanted
+namespace MathlibExt.Analysis.Control.ExponentialPolynomialIntegrability
 
 open Asymptotics Filter MeasureTheory Polynomial Set
 open scoped BigOperators Topology
@@ -325,4 +325,4 @@ public theorem exponential_polynomial_integrability_criteria {ι : Type*} [Finty
         · exact summable_pow_term (lam i) (h i hp) (p i)
       exact summable_sum (s := Finset.univ) (fun i _ => hs i)
 
-end WantedExt.Analysis.ExponentialPolynomialIntegrabilityWanted
+end MathlibExt.Analysis.Control.ExponentialPolynomialIntegrability
