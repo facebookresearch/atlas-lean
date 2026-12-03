@@ -9,7 +9,14 @@ module
 
 import MathlibExt.AlgebraicGeometry.MultiplicativeGroupIntegerCharacter
 
-open CategoryTheory MathlibExt.AlgebraicGeometry.AlgebraicWeightBundleModels
+open AlgebraicGeometry CategoryTheory MathlibExt.AlgebraicGeometry.AlgebraicWeightBundleModels
+open MathlibExt.AlgebraicGeometry.EquivariantCharacterSources (gmUnit_zpow_injective)
+
+-- Test the injectivity API on powers viewed as global sections, not just as units.
+example {m n : ℤ} :
+    (((gmUnit ^ m : Γ(Gm.left, ⊤)ˣ) : Γ(Gm.left, ⊤)) =
+      ((gmUnit ^ n : Γ(Gm.left, ⊤)ˣ) : Γ(Gm.left, ⊤))) ↔ m = n :=
+  gmUnit_zpow_injective.eq_iff
 
 -- Check the public constructor at the exact dependent type of the original request.
 noncomputable example : (chi : Character Gm) → IntegerCharacter chi :=
@@ -21,7 +28,7 @@ private noncomputable def idCharacter : Character Gm := { map := 𝟙 Gm }
 example :
     (MathlibExt.AlgebraicGeometry.EquivariantCharacterSources.actual_integer_character
       idCharacter).weight = 1 := by
-  apply MathlibExt.AlgebraicGeometry.EquivariantCharacterSources.gmUnit_exponent_injective
+  apply gmUnit_zpow_injective
   simpa [idCharacter] using
     (MathlibExt.AlgebraicGeometry.EquivariantCharacterSources.actual_integer_character
       idCharacter).normalized.symm
