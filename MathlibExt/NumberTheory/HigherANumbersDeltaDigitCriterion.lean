@@ -32,7 +32,8 @@ digits sum to `p`, while the first fractional digits sum to `p - 1`; Lemma 3 exc
 For Theorem 3, multiplying the index by `p` inserts one copy of the constant fractional digit
 at the start of the integer stream. The modified indicator `δ₀` has period `τ_D * p`, where
 `τ_D` is the denominator of `τ`; on `0 ≤ i ≤ τ_D * p`, its values at `i` and `τ_D * p - i`
-sum to one unless `p` or `τ_D` divides `i`, when both values are zero.
+sum to one unless `p` or `τ_D` divides `i`, when both values are zero. The paper assumes
+an odd prime; the proof also covers `p = 2`, when `d = 1`.
 
 ## References
 
@@ -72,9 +73,7 @@ noncomputable def higherANumberDelta (p d i : ℕ) : ℕ :=
   if SeqLexGt (fun n => basePDigit p (towerTau p d * i) n)
       (fun n => basePDigit p (towerTau p d * i) (-1 - n)) then 0 else 1
 
-/-- **A first-difference criterion for $\delta(i) = 0$.** For natural numbers $p$, $d$ and $i$,
-$\delta(i)$ vanishes exactly when the first differing digit of the two base-$p$ streams of
-$\tau i$ is larger in the integer stream than in the fractional stream. -/
+/- The zero branch of the rounding indicator, with the defining comparison written pointwise. -/
 public lemma higherANumberDelta_eq_zero_iff (p d i : ℕ) :
     higherANumberDelta p d i = 0 ↔
       ∃ m : ℕ, (∀ j < m, basePDigit p (towerTau p d * i) j =
@@ -94,13 +93,6 @@ private theorem higherANumberDelta_eq_of_eq_zero_iff {p d i j : ℕ}
     higherANumberDelta p d i = higherANumberDelta p d j := by
   rcases higherANumberDelta_eq_zero_or_one p d i with hi | hi <;>
     rcases higherANumberDelta_eq_zero_or_one p d j with hj | hj <;> simp_all
-
-private theorem basePDigit_eq_floor_mul_zpow (p : ℕ) (x : ℚ) (k : ℤ) :
-    basePDigit p x k = ⌊x * (p : ℚ) ^ (-k)⌋ % p := by
-  simpa only [neg_neg] using basePDigit_neg_eq_floor_emod p x (-k)
-
-private theorem towerTau_eq (p d : ℕ) : towerTau p d = ((p : ℚ) + 1) / d := by
-  simpa using towerTau_mul_natCast p d 1
 
 /-- **Two values of $\delta$ for $p = 5$ and $d = 4$.** For $p = 5$ and $d = 4$, so that
 $\tau = (p + 1)/d = 3/2$, the rounding indicator satisfies $\delta(1) = 1$ and $\delta(2) = 0$.
@@ -422,14 +414,12 @@ Definition of `δ₀`. -/
 noncomputable def higherANumberDeltaZero (p d i : ℕ) : ℕ :=
   if p ∣ i then 0 else higherANumberDelta p d i
 
-/-- **Vanishing of $\delta_0$ on multiples of $p$.** For natural numbers $p$, $d$ and $i$
-with $p \mid i$, the modified indicator $\delta_0(i)$ is zero. -/
+/- The divisible branch of the definition of the modified indicator. -/
 public lemma higherANumberDeltaZero_eq_zero_of_dvd {p d i : ℕ} (hi : p ∣ i) :
     higherANumberDeltaZero p d i = 0 := by
   simp [higherANumberDeltaZero, hi]
 
-/-- **Agreement of $\delta_0$ and $\delta$ off multiples of $p$.** For natural numbers $p$,
-$d$ and $i$ with $p \nmid i$, the modified indicator equals the original indicator. -/
+/- The nondivisible branch of the definition of the modified indicator. -/
 public lemma higherANumberDeltaZero_eq_of_not_dvd {p d i : ℕ} (hi : ¬ p ∣ i) :
     higherANumberDeltaZero p d i = higherANumberDelta p d i := by
   simp [higherANumberDeltaZero, hi]
@@ -537,8 +527,8 @@ public theorem higherANumberDelta_periodicity (p d : ℕ) [Fact p.Prime] (hd : d
       (∀ i ≤ tauDen p d * p, ¬ tauDen p d ∣ i → ¬ p ∣ i →
         higherANumberDeltaZero p d i + higherANumberDeltaZero p d (tauDen p d * p - i) = 1) ∧
       (∀ i ≤ tauDen p d * p, (tauDen p d ∣ i ∨ p ∣ i) →
-        higherANumberDeltaZero p d i = 0 ∧
-          higherANumberDeltaZero p d (tauDen p d * p - i) = 0) := by
+        higherANumberDeltaZero p d i = 0 ∧ higherANumberDeltaZero p d (tauDen p d * p - i) = 0)
+    := by
   have hdiv : p ∣ tauDen p d * p := dvd_mul_left p _
   have href := higherANumberDelta_reflection p d hd
   have hnot (i : ℕ) (hi : i ≤ tauDen p d * p) (hpi : ¬ p ∣ i) :
