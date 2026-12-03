@@ -35,7 +35,7 @@
 - [Map right smul](map-right-smul.md)
 - [End](end.md)
 
-## Additional APIs
+## Ordinary Hilbert-space adjoint pairs on the scalar-right model
 
-- [Transport of a bounded complex-linear map](continuous-linear-map.md)
-- [Adjointable operator from an adjoint pair](of-ordinary-adjoint-pair.md)
+- [Continuous Linear Map](continuous-linear-map.md)
+- [Of Ordinary Adjoint Pair](of-ordinary-adjoint-pair.md)

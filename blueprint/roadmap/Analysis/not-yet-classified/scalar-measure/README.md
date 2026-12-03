@@ -1,4 +1,4 @@
-# Scalar coefficient measures of a PVM
+# Scalar Measure
 
 - [Finite complex coefficient measure of a PVM](scalar-measure.md)
 - [Local total-variation bound for a spectral coefficient](scalar-measure-variation-le.md)
