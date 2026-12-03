@@ -57,7 +57,7 @@ namespace BandedEditDistance
 /-! ### Facts about the unit-cost edit distance -/
 
 -- Running an edit script changes the length by at most its cost.
-theorem length_le_cost_add [BEq α] :
+private theorem length_le_cost_add [BEq α] :
     ∀ (σ : EditScript α) (x y : List α), σ.apply? x = some y →
       x.length ≤ σ.cost + y.length ∧ y.length ≤ σ.cost + x.length
   | [], [], y, h => by
@@ -96,14 +96,14 @@ theorem length_le_cost_add [BEq α] :
   | .substitute _ _ :: _, [], _, h => by simp [EditScript.apply?] at h
 
 -- The edit distance is at least the difference of the lengths.
-theorem length_le_editDistance_add [BEq α] [LawfulBEq α] (x y : List α) :
+private theorem length_le_editDistance_add [BEq α] [LawfulBEq α] (x y : List α) :
     x.length ≤ (editDistance x y).ret.distance + y.length ∧
       y.length ≤ (editDistance x y).ret.distance + x.length := by
   have := length_le_cost_add _ x y (editDistance_script_applies x y)
   rwa [editDistance_script_cost] at this
 
 -- The end-peeling recurrence of the edit distance.
-theorem editDistance_snoc [BEq α] [LawfulBEq α] (x y : List α) (a b : α) :
+private theorem editDistance_snoc [BEq α] [LawfulBEq α] (x y : List α) (a b : α) :
     (editDistance (x ++ [a]) (y ++ [b])).ret.distance =
       min ((editDistance x y).ret.distance + if a == b then 0 else 1)
         (min ((editDistance x (y ++ [b])).ret.distance + 1)
@@ -123,11 +123,11 @@ theorem editDistance_snoc [BEq α] [LawfulBEq α] (x y : List α) (a b : α) :
 
 -- Row `x` of the table capped at `d + 1`: the distance from `x` to the first `j` letters of `t`,
 -- capped at `d + 1`, for `j ≤ |t|`, and `d + 1` beyond.
-def cappedRow [BEq α] (t : List α) (d : ℕ) (x : List α) (j : ℕ) : ℕ :=
+private def cappedRow [BEq α] (t : List α) (d : ℕ) (x : List α) (j : ℕ) : ℕ :=
   if j ≤ t.length then min (editDistance x (t.take j)).ret.distance (d + 1) else d + 1
 
 -- The band of row `x`: band position `k` is column `|x| + k - d`, read as `d + 1` when negative.
-def bandTarget [BEq α] (t : List α) (d : ℕ) (x : List α) (k : ℕ) : ℕ :=
+private def bandTarget [BEq α] (t : List α) (d : ℕ) (x : List α) (k : ℕ) : ℕ :=
   if x.length + k < d then d + 1 else cappedRow t d x (x.length + k - d)
 
 /-! ### One band row -/
@@ -158,7 +158,7 @@ def bandRowFrom (n d : ℕ) (cost : ℕ → ℕ) (i : ℕ) : ℕ → List ℕ �
 
 -- A row computed from the band `P` of the previous row is the band `T` that satisfies the
 -- recurrence at every band position.
-theorem bandRowFrom_eq (n d : ℕ) (cost : ℕ → ℕ) (i : ℕ) (P T : ℕ → ℕ)
+private theorem bandRowFrom_eq (n d : ℕ) (cost : ℕ → ℕ) (i : ℕ) (P T : ℕ → ℕ)
     (hT : ∀ k, k ≤ 2 * d → T k = bandValue n d i k (P k) (if k < 2 * d then P (k + 1) else d + 1)
       (if k = 0 then d + 1 else T (k - 1)) (cost (i + k - d))) :
     ∀ m k, k + m = 2 * d + 1 →
@@ -184,7 +184,7 @@ theorem bandRowFrom_eq (n d : ℕ) (cost : ℕ → ℕ) (i : ℕ) (P T : ℕ →
       omega
 
 -- The band of the empty string is the first band row.
-theorem bandRowFrom_zero [BEq α] [LawfulBEq α] (t : List α) (d : ℕ) :
+private theorem bandRowFrom_zero [BEq α] [LawfulBEq α] (t : List α) (d : ℕ) :
     bandRowFrom t.length d (fun _ => 1) 0 0 (List.replicate (2 * d + 1) (d + 1)) (d + 1) =
       ⟨(List.range (2 * d + 1)).map (bandTarget t d []), 2 * d + 1⟩ := by
   have h := bandRowFrom_eq t.length d (fun _ => 1) 0 (fun _ => d + 1) (bandTarget t d []) ?_
@@ -201,7 +201,7 @@ theorem bandRowFrom_zero [BEq α] [LawfulBEq α] (t : List α) (d : ℕ) :
   split_ifs <;> omega
 
 -- One more band row adds a letter to the row's string.
-theorem bandRowFrom_snoc [BEq α] [LawfulBEq α] (t : List α) (d : ℕ) (x : List α) (a : α) :
+private theorem bandRowFrom_snoc [BEq α] [LawfulBEq α] (t : List α) (d : ℕ) (x : List α) (a : α) :
     bandRowFrom t.length d (diagCosts t a) (x.length + 1) 0
         ((List.range (2 * d + 1)).map (bandTarget t d x)) (d + 1) =
       ⟨(List.range (2 * d + 1)).map (bandTarget t d (x ++ [a])), 2 * d + 1⟩ := by
@@ -280,7 +280,7 @@ def bandRows [BEq α] (t : List α) (d : ℕ) : List α → ℕ → List ℕ →
     bandRows t d s (i + 1) cur
 
 -- The band rows below the band of `x` end at the band of `x ++ s`.
-theorem bandRows_eq [BEq α] [LawfulBEq α] (t : List α) (d : ℕ) :
+private theorem bandRows_eq [BEq α] [LawfulBEq α] (t : List α) (d : ℕ) :
     ∀ (s x : List α), bandRows t d s x.length ((List.range (2 * d + 1)).map (bandTarget t d x)) =
       ⟨(List.range (2 * d + 1)).map (bandTarget t d (x ++ s)), s.length * (2 * d + 1)⟩
   | [], x => by simp [bandRows]; rfl
