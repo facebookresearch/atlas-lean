@@ -8,27 +8,27 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-import Domains.Biology.PopulationGenetics.RenyiEntropyMajorization
+import MathlibExt.InformationTheory.RankedRenyiEntropyBounds
 import Mathlib.Tactic.NormNum
 
-/-! # Regression checks for the Rényi entropy bounds given the most frequent allele
+/-! # Tests for the Rényi entropy bounds given the largest entry
 
-The frequency vector `(2/5, 3/10, 3/10, 0, …)` with at most four alleles, which is neither the
-greedy nor the even vector, so that its Rényi entropies lie strictly between the bounds; the
-bounds `log 2` and `log (8/3)` of order `2` for the largest frequency `1/2` and three alleles;
-the boundary case `M = 1/4` with four alleles, where the greedy vector vanishes from index `4`
-and has Rényi entropy `log 4`, and where the even vector attains the upper bound; and the two
-statements with no bound on the number of alleles. -/
+The ranked frequency vector `(2/5, 3/10, 3/10, 0, …)` of length at most four, which is neither
+the greedy nor the even vector, so that its Rényi entropies lie strictly between the bounds; the
+bounds `log 2` and `log (8/3)` of order `2` for the largest entry `1/2` and length at most three;
+the boundary case `M = 1/4` with length at most four, where the greedy vector vanishes from index
+`4` and has Rényi entropy `log 4`, and where the even vector attains the upper bound; and the two
+statements with no bound on the length. -/
 
-namespace DomainsTest.Biology.PopulationGenetics.RenyiEntropyMajorization
+namespace MathlibExtTest.InformationTheory.RankedRenyiEntropyBounds
 
-open Domains.Biology.PopulationGenetics.RenyiEntropyMajorization
+open MathlibExt.InformationTheory.RankedRenyiEntropyBounds
 
 /-- `⌊1/(2/5)⌋ = 2` and `⌈1/(2/5)⌉ = 3`. -/
 lemma floor_ceil_two_fifths : ⌊1 / (2 / 5 : ℝ)⌋ = 2 ∧ ⌈1 / (2 / 5 : ℝ)⌉ = 3 :=
   ⟨Int.floor_eq_iff.2 ⟨by norm_num, by norm_num⟩, Int.ceil_eq_iff.2 ⟨by norm_num, by norm_num⟩⟩
 
-/-- The vector `(2/5, 3/10, 3/10, 0, …)` is a frequency vector with at most four alleles. -/
+/-- The vector `(2/5, 3/10, 3/10, 0, …)` is a ranked frequency vector of length at most four. -/
 lemma two_fifths_freq (p : ℕ → ℝ)
     (hp : ∀ i, p i = if i = 0 then 2 / 5 else if i < 3 then 3 / 10 else 0) :
     (∀ i, 0 ≤ p i) ∧ Antitone p ∧ (∀ i, 4 ≤ i → p i = 0) ∧ ∑ᶠ i, p i = 1 ∧ p 0 = 2 / 5 := by
@@ -45,7 +45,7 @@ lemma two_fifths_freq (p : ℕ → ℝ)
     simp only [Finset.sum_range_succ, Finset.sum_range_zero, hp]
     norm_num
 
-/-- The frequency vector `(2/5, 3/10, 3/10, 0, …)`, with at most four alleles, is neither the
+/-- The ranked frequency vector `(2/5, 3/10, 3/10, 0, …)`, of length at most four, is neither the
 greedy vector `(2/5, 2/5, 1/5, 0, …)` nor the even vector `(2/5, 1/5, 1/5, 1/5, 0, …)`, so each
 of its Rényi entropies lies strictly between the bounds
 `1 / (1 - α) * log (2 * (2/5) ^ α + (1/5) ^ α)` and
@@ -59,7 +59,7 @@ example (p : ℕ → ℝ) (hp : ∀ i, p i = if i = 0 then 2 / 5 else if i < 3 t
   obtain ⟨hnn, hanti, hvan, hsum, h0⟩ := two_fifths_freq p hp
   obtain ⟨hfl, hce⟩ := floor_ceil_two_fifths
   obtain ⟨hlo, hhi, hequ, heqt⟩ :=
-    (renyi_entropy_bounds_of_most_frequent_allele.1 4 (by norm_num) p hnn hanti hvan hsum).2.2
+    (renyi_entropy_bounds_of_largest_entry.1 4 (by norm_num) p hnn hanti hvan hsum).2.2
       α hα0 hα1
   have eL : (⌊1 / p 0⌋ : ℝ) * p 0 ^ α + (1 - p 0 * ⌊1 / p 0⌋) ^ α =
       2 * (2 / 5) ^ α + (1 / 5) ^ α := by
@@ -77,8 +77,8 @@ example (p : ℕ → ℝ) (hp : ∀ i, p i = if i = 0 then 2 / 5 else if i < 3 t
     rw [hp, h0] at h1
     norm_num at h1
 
-/-- Every frequency vector with at most three alleles whose most frequent allele has frequency
-`1/2` has Rényi entropy of order `2` between `log 2` and `log (8/3)`: the bounds of item 1 are
+/-- Every ranked frequency vector of length at most three whose largest entry is `1/2` has Rényi
+entropy of order `2` between `log 2` and `log (8/3)`: the bounds of item 1 are
 `-log (2 * (1/2) ^ 2)` and `-log ((1/2) ^ 2 + 2 * (1/4) ^ 2)`, and the order `2 > 1` reverses
 the bounds `3/8 ≤ J ≤ 1/2` on the homozygosity. -/
 example (p : ℕ → ℝ) (hp : ∀ i, 0 ≤ p i) (hanti : Antitone p) (hvan : ∀ i, 3 ≤ i → p i = 0)
@@ -86,7 +86,7 @@ example (p : ℕ → ℝ) (hp : ∀ i, 0 ≤ p i) (hanti : Antitone p) (hvan : �
     Real.log 2 ≤ -Real.log (∑ᶠ i, p i ^ (2 : ℝ)) ∧
       -Real.log (∑ᶠ i, p i ^ (2 : ℝ)) ≤ Real.log (8 / 3) := by
   obtain ⟨hlo, hhi, -, -⟩ :=
-    (renyi_entropy_bounds_of_most_frequent_allele.1 3 (by norm_num) p hp hanti hvan hsum).2.2
+    (renyi_entropy_bounds_of_largest_entry.1 3 (by norm_num) p hp hanti hvan hsum).2.2
       2 (by norm_num) (by norm_num)
   have hfl : ⌊1 / (1 / 2 : ℝ)⌋ = 2 := by norm_num
   rw [hM] at hlo hhi
@@ -108,15 +108,15 @@ example (p : ℕ → ℝ) (hp : ∀ i, 0 ≤ p i) (hanti : Antitone p) (hvan : �
   · rw [h2]; linarith
   · rw [h83]; linarith
 
-/-- For `M = 1/4` and four alleles, the greedy vector `t` has `⌊4⌋ = 4` entries `1/4`, and its
-next entry `1 - 4 * (1/4)` is `0`, so it is a frequency vector with at most four alleles; its
-Rényi entropy of every order is `log 4`, the entropy of the uniform vector (item 2). -/
+/-- For `M = 1/4` and length at most four, the greedy vector `t` has `⌊4⌋ = 4` entries `1/4`, and
+its next entry `1 - 4 * (1/4)` is `0`, so it is a ranked frequency vector of length at most four;
+its Rényi entropy of every order is `log 4`, the entropy of the uniform vector (item 2). -/
 example (t : ℕ → ℝ) (ht : ∀ i, t i = if (i : ℤ) < ⌊1 / (1 / 4 : ℝ)⌋ then (1 / 4 : ℝ)
       else if (i : ℤ) = ⌊1 / (1 / 4 : ℝ)⌋ then 1 - 1 / 4 * (⌊1 / (1 / 4 : ℝ)⌋ : ℝ) else 0)
     (α : ℝ) (hα0 : 0 < α) (hα1 : α ≠ 1) :
     (∀ i, 4 ≤ i → t i = 0) ∧ 1 / (1 - α) * Real.log (∑ᶠ i, t i ^ α) = Real.log 4 := by
   obtain ⟨-, -, hvan, -, -, -, hval⟩ :=
-    renyi_entropy_bounds_of_most_frequent_allele.2.1 4 (by norm_num) (1 / 4) (by norm_num)
+    renyi_entropy_bounds_of_largest_entry.2.1 4 (by norm_num) (1 / 4) (by norm_num)
       (by norm_num) t ht
   refine ⟨hvan, ?_⟩
   have hfl : ⌊1 / (1 / 4 : ℝ)⌋ = 4 := by norm_num
@@ -130,32 +130,33 @@ example (t : ℕ → ℝ) (ht : ∀ i, t i = if (i : ℤ) < ⌊1 / (1 / 4 : ℝ)
   rw [e, Real.log_rpow (by norm_num)]
   field_simp
 
-/-- For `M = 1/4` and four alleles, the even vector `u = (1/4, 1/4, 1/4, 1/4, 0, …)`, a frequency
-vector by item 3, attains the upper bound of item 1, by its equality case on the right. -/
+/-- For `M = 1/4` and length at most four, the even vector `u = (1/4, 1/4, 1/4, 1/4, 0, …)`, a
+ranked frequency vector by item 3, attains the upper bound of item 1, by its equality case on the
+right. -/
 example (u : ℕ → ℝ) (hu : ∀ i, u i = if i = 0 then 1 / 4 else if i < 4 then (1 - 1 / 4) / (4 - 1)
     else 0) (α : ℝ) (hα0 : 0 < α) (hα1 : α ≠ 1) :
     1 / (1 - α) * Real.log (∑ᶠ i, u i ^ α) =
       1 / (1 - α) * Real.log (u 0 ^ α + (4 - 1) * ((1 - u 0) / (4 - 1)) ^ α) := by
   obtain ⟨hnn, hanti, hvan, hsum, -, -⟩ :=
-    renyi_entropy_bounds_of_most_frequent_allele.2.2.1 4 (by norm_num) (1 / 4) (by norm_num)
+    renyi_entropy_bounds_of_largest_entry.2.2.1 4 (by norm_num) (1 / 4) (by norm_num)
       (by norm_num) u (by exact_mod_cast hu)
-  have h := ((renyi_entropy_bounds_of_most_frequent_allele.1 4 (by norm_num) u hnn hanti hvan
+  have h := ((renyi_entropy_bounds_of_largest_entry.1 4 (by norm_num) u hnn hanti hvan
     hsum).2.2 α hα0 hα1).2.2.1
   have h0 : u 0 = 1 / 4 := by rw [hu, ite_eq_left rfl]
   exact_mod_cast h.2 fun i hi1 hi4 => by
     rw [hu, ite_eq_right (by omega), ite_eq_left hi4, h0]
     norm_num
 
-/-- With no bound on the number of alleles, the Rényi entropy of order `1/2` exceeds `10` at some
-frequency vector whose most frequent allele has frequency `1/2` (item 4). -/
+/-- With no bound on the length, the Rényi entropy of order `1/2` exceeds `10` at some ranked
+frequency vector whose largest entry is `1/2` (item 4). -/
 example : ∃ p : ℕ → ℝ, (∀ i, 0 ≤ p i) ∧ Antitone p ∧ (Function.support p).Finite ∧
     ∑ᶠ i, p i = 1 ∧ p 0 = 1 / 2 ∧
       10 < 1 / (1 - 1 / 2) * Real.log (∑ᶠ i, p i ^ (1 / 2 : ℝ)) :=
-  renyi_entropy_bounds_of_most_frequent_allele.2.2.2.1 (1 / 2) (by norm_num) (by norm_num) (1 / 2)
+  renyi_entropy_bounds_of_largest_entry.2.2.2.1 (1 / 2) (by norm_num) (by norm_num) (1 / 2)
     (by norm_num) (by norm_num) 10
 
-/-- The frequency vector `(1/2, 1/2, 0, …)` has Rényi entropy `log 2` of order `2`, below the
-bound `2 * log 2` of item 5. -/
+/-- The ranked frequency vector `(1/2, 1/2, 0, …)` has Rényi entropy `log 2` of order `2`, below
+the bound `2 * log 2` of item 5. -/
 example (p : ℕ → ℝ) (hp : ∀ i, p i = if i < 2 then 1 / 2 else 0) :
     1 / (1 - 2) * Real.log (∑ᶠ i, p i ^ (2 : ℝ)) = Real.log 2 ∧
       1 / (1 - 2) * Real.log (∑ᶠ i, p i ^ (2 : ℝ)) ≤ 2 / (2 - 1) * Real.log (1 / p 0) := by
@@ -181,9 +182,9 @@ example (p : ℕ → ℝ) (hp : ∀ i, p i = if i < 2 then 1 / 2 else 0) :
     rw [h, h0, h1]; norm_num
   have hJ : ∑ᶠ i, p i ^ (2 : ℝ) = 1 / 2 := by
     rw [hsupp (fun x : ℝ => x ^ (2 : ℝ)) (by norm_num), h0, h1, Real.rpow_two]; norm_num
-  refine ⟨?_, renyi_entropy_bounds_of_most_frequent_allele.2.2.2.2 2 (by norm_num) p hnn hanti
+  refine ⟨?_, renyi_entropy_bounds_of_largest_entry.2.2.2.2 2 (by norm_num) p hnn hanti
     hfin hsum⟩
   rw [hJ, one_div (2 : ℝ), Real.log_inv]
   norm_num
 
-end DomainsTest.Biology.PopulationGenetics.RenyiEntropyMajorization
+end MathlibExtTest.InformationTheory.RankedRenyiEntropyBounds
