@@ -213,7 +213,8 @@ theorem mappingCone.mapComposableArrowsObjMk₁Iso_hom
     {X Y : D} (f : X ⟶ Y) :
     (HomotopyCategory.composableArrowsFunctor C).map
         (F.mapComposableArrowsObjMk₁Iso f).hom = 𝟙 _ := by
-  change mappingCone.map (F.map f) (F.map f) (𝟙 _) (𝟙 _) _ = _
+  change mappingCone.map (F.map f) (F.map f) (𝟙 _) (𝟙 _)
+    (by simp only [Category.comp_id, Category.id_comp]) = _
   exact mappingCone.map_id (F.map f)
 
 /-- The inverse canonical presentation of a mapped interval arrow
@@ -224,7 +225,8 @@ theorem mappingCone.mapComposableArrowsObjMk₁Iso_inv
     {X Y : D} (f : X ⟶ Y) :
     (HomotopyCategory.composableArrowsFunctor C).map
         (F.mapComposableArrowsObjMk₁Iso f).inv = 𝟙 _ := by
-  change mappingCone.map (F.map f) (F.map f) (𝟙 _) (𝟙 _) _ = _
+  change mappingCone.map (F.map f) (F.map f) (𝟙 _) (𝟙 _)
+    (by simp only [Category.comp_id, Category.id_comp]) = _
   exact mappingCone.map_id (F.map f)
 
 /-- An isomorphism of the source gives an isomorphism between the
@@ -234,7 +236,8 @@ def mappingCone.middleIsoArrow
     CategoryTheory.ComposableArrows.mk₁ (a.inv ≫ S.f) ≅
       CategoryTheory.ComposableArrows.mk₁ S.f :=
   CategoryTheory.ComposableArrows.isoMk₁ a.symm (Iso.refl _) (by
-    simp only [Iso.symm_hom, Iso.refl_hom, Category.comp_id])
+    change (a.inv ≫ S.f) ≫ 𝟙 S.X₂ = a.inv ≫ S.f
+    exact Category.comp_id _)
 
 /-- The cone isomorphism induced by transport of the inclusion's source. -/
 def mappingCone.middleIsoCone
@@ -251,8 +254,9 @@ theorem mappingCone.middleIsoCone_triangle
   let u := mappingCone.middleIsoArrow S T a
   let φ := mappingCone.triangleMap (a.inv ≫ S.f) S.f a.inv (𝟙 S.X₂)
     (CategoryTheory.ComposableArrows.naturality' u.hom 0 1)
-  exact φ.comm₃
+  exact φ.comm₃.symm
 
+set_option backward.isDefEq.respectTransparency false in
 /-- The cone-composition boundary is the connecting cochain followed by
 the middle-stage isomorphism and cone inclusion. -/
 theorem mappingCone.middleIsoCone_compTriangle
@@ -260,9 +264,10 @@ theorem mappingCone.middleIsoCone_compTriangle
     (mappingCone.middleIsoCone S T a).inv ≫
         (CochainComplex.mappingConeCompTriangle T.f (a.inv ≫ S.f)).mor₃ =
       (mappingCone.triangle S.f).mor₃ ≫ (a.hom ≫ mappingCone.inr T.f)⟦(1 : ℤ)⟧' := by
-  let e := mappingCone.middleIsoCone S T a
-  rw [CochainComplex.mappingConeCompTriangle_mor₃]
-  apply (cancel_epi e.hom).1
+  change (mappingCone.middleIsoCone S T a).inv ≫
+      ((mappingCone.triangle (a.inv ≫ S.f)).mor₃ ≫
+        (mappingCone.inr T.f)⟦(1 : ℤ)⟧') = _
+  apply (cancel_epi (mappingCone.middleIsoCone S T a).hom).1
   simp only [Category.assoc, Iso.hom_inv_id_assoc, Functor.map_comp]
   rw [mappingCone.middleIsoCone_triangle_assoc S T a]
   have ha := congrArg (CategoryTheory.shiftFunctor (CochainComplex C ℤ) (1 : ℤ)).map
@@ -289,6 +294,9 @@ theorem mappingCone.middleIsoCone_compTriangle_homology
       (by omega) = _
   rw [← CategoryTheory.Functor.shiftMap_comp', mappingCone.middleIsoCone_compTriangle,
     CategoryTheory.Functor.shiftMap_comp, mappingCone.shiftMap_eq_shortExact_delta S hS n n' hnn']
-  simp only [HomologicalComplex.homologyMap_comp, Category.assoc]
+  dsimp only [H]
+  rw [CochainComplex.homologyFunctor_shift]
+  simp only [HomologicalComplex.homologyFunctor_map,
+    HomologicalComplex.homologyMap_comp, Category.assoc]
 
 end CochainComplex

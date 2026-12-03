@@ -9,7 +9,6 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import Mathlib.Algebra.Homology.SpectralObject.FirstPage
-public import Mathlib.Tactic.FinCases
 
 /-!
 # Structural changes of first-page interval indices
@@ -40,8 +39,7 @@ def firstPageIndexArrowIso (data : SpectralSequenceDataCore ι c r₀) (pq : κ)
 theorem firstPageIndexArrowIso_refl (data : SpectralSequenceDataCore ι c r₀) (pq : κ) :
     firstPageIndexArrowIso data pq (data.i₁ pq) (data.i₂ pq) rfl rfl = Iso.refl _ := by
   apply Iso.ext
-  ext k
-  fin_cases k <;> rfl
+  exact Subsingleton.elim _ _
 
 /-- The mapped interval-arrow isomorphism induced by equalities of its endpoints. -/
 def firstPageMappedIndexArrowIso {D : Type*} [Category D] (F : ι ⥤ D)
@@ -65,7 +63,7 @@ theorem firstPageMappedIndexArrowIso_app_zero {D : Type*} [Category D] (F : ι �
   have h : firstPageMappedIndexArrowIso F data pq (data.i₁ pq) (data.i₂ pq)
       rfl rfl = Iso.refl _ := by
     simp only [firstPageMappedIndexArrowIso, firstPageIndexArrowIso_refl,
-      Functor.mapIso_refl, Iso.trans_refl, Iso.refl_trans, Iso.symm_trans_self]
+      Functor.mapIso_refl, Iso.trans_refl, Iso.refl_trans, Iso.symm_self_id]
   exact congrArg (fun e => e.app 0) h
 
 /-- The upper coordinate of the mapped interval isomorphism. -/
@@ -80,7 +78,7 @@ theorem firstPageMappedIndexArrowIso_app_one {D : Type*} [Category D] (F : ι �
   have h : firstPageMappedIndexArrowIso F data pq (data.i₁ pq) (data.i₂ pq)
       rfl rfl = Iso.refl _ := by
     simp only [firstPageMappedIndexArrowIso, firstPageIndexArrowIso_refl,
-      Functor.mapIso_refl, Iso.trans_refl, Iso.refl_trans, Iso.symm_trans_self]
+      Functor.mapIso_refl, Iso.trans_refl, Iso.refl_trans, Iso.symm_self_id]
   exact congrArg (fun e => e.app 1) h
 
 /-- The first-page presentation is natural under endpoint equalities. -/
