@@ -59,7 +59,7 @@ traversal, not an end-to-end bound.
 Tobias Nipkow (ed.), *Functional Data Structures and Algorithms*
 (ACM Books, 2025; text version of July 27, 2026). The same
 development is formalised in Isabelle in the Isabelle
-distribution's `HOL-Data_Structures` theory (`Braun_Tree.thy`).
+distribution's `HOL-Data_Structures` theory (`Array_Braun.thy`).
 -/
 
 @[expose] public section
@@ -188,7 +188,7 @@ theorem list_fast_rec_go_correct : ∀ (fuel : ℕ) (ts : List (Tree α)),
     cases fuel with
     | zero =>
       have hsum0 : (ts.map size).sum = 0 := by omega
-      show list_fast_rec_go 0 ts = list_fast_rec_go ((ts.map size).sum) ts
+      change list_fast_rec_go 0 ts = list_fast_rec_go ((ts.map size).sum) ts
       rw [hsum0]
     | succ m =>
       by_cases hfil : ts.filter isNonLeaf = []
@@ -197,7 +197,7 @@ theorem list_fast_rec_go_correct : ∀ (fuel : ℕ) (ts : List (Tree α)),
           rw [hfil] at hsum
           simp at hsum
           omega
-        show list_fast_rec_go (m + 1) ts = list_fast_rec_go ((ts.map size).sum) ts
+        change list_fast_rec_go (m + 1) ts = list_fast_rec_go ((ts.map size).sum) ts
         rw [hsum0]
         simp [list_fast_rec_go, hfil]
       · have hne : ts.filter isNonLeaf ≠ [] := hfil
@@ -212,9 +212,9 @@ theorem list_fast_rec_go_correct : ∀ (fuel : ℕ) (ts : List (Tree α)),
             (ts.filter isNonLeaf).map bright).map size).sum ≤ s := by omega
         have hneg : ¬ (ts.filter isNonLeaf).isEmpty = true :=
           isEmpty_ne_of_ne hne
-        show list_fast_rec_go (m + 1) ts = list_fast_rec_go ((ts.map size).sum) ts
+        change list_fast_rec_go (m + 1) ts = list_fast_rec_go ((ts.map size).sum) ts
         rw [hs]
-        show (if (ts.filter isNonLeaf).isEmpty then []
+        change (if (ts.filter isNonLeaf).isEmpty then []
             else (ts.filter isNonLeaf).filterMap bvalue ++
               list_fast_rec_go m ((ts.filter isNonLeaf).map bleft ++
                 (ts.filter isNonLeaf).map bright))
@@ -231,7 +231,7 @@ theorem list_fast_rec_eq (ts : List (Tree α)) :
       else (ts.filter isNonLeaf).filterMap bvalue ++
         list_fast_rec ((ts.filter isNonLeaf).map bleft ++
           (ts.filter isNonLeaf).map bright) := by
-  show list_fast_rec_go ((ts.map size).sum) ts = _
+  change list_fast_rec_go ((ts.map size).sum) ts = _
   by_cases hsum0 : (ts.map size).sum = 0
   · have hfil : ts.filter isNonLeaf = [] := filter_eq_nil_of_sum_zero hsum0
     rw [hsum0]
@@ -250,7 +250,7 @@ theorem list_fast_rec_eq (ts : List (Tree α)) :
     have hneg : ¬ (ts.filter isNonLeaf).isEmpty = true :=
       isEmpty_ne_of_ne hne
     rw [hs]
-    show (if (ts.filter isNonLeaf).isEmpty then []
+    change (if (ts.filter isNonLeaf).isEmpty then []
         else (ts.filter isNonLeaf).filterMap bvalue ++
           list_fast_rec_go s ((ts.filter isNonLeaf).map bleft ++
             (ts.filter isNonLeaf).map bright))
@@ -272,7 +272,7 @@ theorem list_fast_rec_eq_nil_of_all_leaf {ts : List (Tree α)}
   rw [list_fast_rec_eq, hfilter]
   simp [List.isEmpty]
 
-/-- If `ys` is shorter than `2^k`, its 0-th block is its first element. -/
+/-- If `y :: ys` has fewer than `2^k` elements, its 0-th block is `[y]`. -/
 theorem take_nths_0_cons_of_lt {k : ℕ} {y : α} {ys : List α}
     (h : (y :: ys).length < 2 ^ k) : take_nths 0 k (y :: ys) = [y] := by
   rw [take_nths_0_cons]
@@ -352,8 +352,8 @@ theorem filterMap_bvalue_map {xs : List α} :
   | nil => rfl
   | cons x xs ih => simp [bvalue, ih]
 
-/-- `filterMap bvalue` of a tree list whose `i`-th tree has value `xs[i]`
-is `take n xs`. -/
+/-- `filterMap bvalue` of a tree list of length `n` whose `i`-th tree
+has value `xs[i]` (for `i < n`) is `take n xs`. -/
 theorem filterMap_bvalue_eq_take {ts : List (Tree α)} {xs : List α} {n : ℕ}
     (hlen : ts.length = n) (hxs : n ≤ xs.length)
     (h : ∀ i, i < n → (ts[i]?).bind bvalue = xs[i]?) :
@@ -595,7 +595,7 @@ theorem list_fast_correct {t : Tree α} (h : braun t) : list_fast t = list t := 
     intro i hi
     have hi0 : i = 0 := by simp at hi; omega
     subst hi0
-    show braun_list t (take_nths 0 0 (list t))
+    change braun_list t (take_nths 0 0 (list t))
     rw [take_nths_00]
     exact braun_list_of_braun h rfl
   exact list_fast_rec_correct h0 h1
@@ -662,7 +662,7 @@ theorem Tlist_fast_rec_go_correct : ∀ (fuel : ℕ) (ts : List (Tree α)),
           rw [hfil] at hsum
           simp at hsum
           omega
-        show Tlist_fast_rec_go (m + 1) ts
+        change Tlist_fast_rec_go (m + 1) ts
             = Tlist_fast_rec_go ((ts.map size).sum + 2) ts
         rw [hsum0]
         simp [Tlist_fast_rec_go, hfil]
@@ -677,10 +677,10 @@ theorem Tlist_fast_rec_go_correct : ∀ (fuel : ℕ) (ts : List (Tree α)),
             (ts.filter isNonLeaf).map bright).map size).sum + 2 ≤ s + 2 := by omega
         have hneg : ¬ (ts.filter isNonLeaf).isEmpty = true :=
           isEmpty_ne_of_ne hne
-        show Tlist_fast_rec_go (m + 1) ts
+        change Tlist_fast_rec_go (m + 1) ts
             = Tlist_fast_rec_go ((ts.map size).sum + 2) ts
         rw [hs]
-        show (ts.length + 1 + (if (ts.filter isNonLeaf).isEmpty then 0
+        change (ts.length + 1 + (if (ts.filter isNonLeaf).isEmpty then 0
             else 5 * ((ts.filter isNonLeaf).length + 1) +
               Tlist_fast_rec_go m ((ts.filter isNonLeaf).map bleft
                 ++ (ts.filter isNonLeaf).map bright))) + 1
@@ -697,7 +697,7 @@ theorem Tlist_fast_rec_eq (ts : List (Tree α)) :
       else 5 * ((ts.filter isNonLeaf).length + 1) +
         Tlist_fast_rec ((ts.filter isNonLeaf).map bleft
           ++ (ts.filter isNonLeaf).map bright))) + 1 := by
-  show Tlist_fast_rec_go ((ts.map size).sum + 2) ts = _
+  change Tlist_fast_rec_go ((ts.map size).sum + 2) ts = _
   by_cases hsum0 : (ts.map size).sum = 0
   · have hfil : ts.filter isNonLeaf = [] := filter_eq_nil_of_sum_zero hsum0
     rw [hsum0]
@@ -714,7 +714,7 @@ theorem Tlist_fast_rec_eq (ts : List (Tree α)) :
     have hneg : ¬ (ts.filter isNonLeaf).isEmpty = true := isEmpty_ne_of_ne hne
     have hfuel : (ts.map size).sum + 2 = (s + 2) + 1 := by omega
     rw [hfuel]
-    show (ts.length + 1 + (if (ts.filter isNonLeaf).isEmpty then 0
+    change (ts.length + 1 + (if (ts.filter isNonLeaf).isEmpty then 0
         else 5 * ((ts.filter isNonLeaf).length + 1) +
           Tlist_fast_rec_go (s + 2) ((ts.filter isNonLeaf).map bleft
             ++ (ts.filter isNonLeaf).map bright))) + 1 = _

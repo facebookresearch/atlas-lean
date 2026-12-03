@@ -42,7 +42,7 @@ functions, not allocation, traversal, or total runtime.
 Tobias Nipkow (ed.), *Functional Data Structures and Algorithms*
 (ACM Books, 2025; text version of July 27, 2026). The same
 development is formalised in Isabelle in the Isabelle
-distribution's `HOL-Data_Structures` theory (`Braun_Tree.thy`).
+distribution's `HOL-Data_Structures` theory (`Array_Braun.thy`).
 -/
 
 @[expose] public section
@@ -66,10 +66,14 @@ def diff : Tree α → ℕ → ℕ
       else diff l (n / 2)
 
 /-- `size_fast t`: the size of a Braun tree, computed in time quadratic
-in the height (book §11.5.1). -/
+in the height (book §11.5.1). The recursive result on the right subtree
+is bound once and reused, so the cost model `Tsize_fast` — which charges
+one recursive call — describes this definition. -/
 def size_fast : Tree α → ℕ
   | .Leaf => 0
-  | .Node l _ r => 1 + 2 * size_fast r + diff l (size_fast r)
+  | .Node l _ r =>
+      let n := size_fast r
+      1 + 2 * n + diff l n
 
 /-- The `diff` correctness lemma (book §11.5.1). -/
 theorem diff_spec {t : Tree α} (n : ℕ) (h : braun t)
@@ -115,13 +119,12 @@ theorem size_fast_correct {t : Tree α} (h : braun t) : size_fast t = size t := 
     obtain ⟨hsz, hbl, hbr⟩ := braun_node.mp h
     have h1 := ihr hbr
     have h2 := diff_spec (t := l) (n := size r) hbl hsz
-    show 1 + 2 * size_fast r + diff l (size_fast r) = size l + size r + 1
+    change 1 + 2 * size_fast r + diff l (size_fast r) = size l + size r + 1
     rw [h1, h2]
     omega
 
 /-- `braun2_of x n`: the pair of Braun trees with `n` and `n + 1` copies
-of `x`, built in parallel (book §11.5.2). Halving the index at each step
-makes it logarithmic time. -/
+of `x`, built in parallel (book §11.5.2), halving the index at each step. -/
 def braun2_of : α → ℕ → Tree α × Tree α
   | x, n =>
       if n = 0 then (.Leaf, .Node .Leaf x .Leaf)
@@ -158,25 +161,25 @@ theorem braun2_of_spec (x : α) (n : ℕ) :
           conv_lhs => rw [braun2_of.eq_1, ite_eq_right hn0, ite_eq_left hpar]
         rw [e]
         refine ⟨?_, ?_, ?_, ?_, ?_, ?_⟩
-        · show size (Tree.Node (braun2_of x ((n - 1) / 2)).1 x
+        · change size (Tree.Node (braun2_of x ((n - 1) / 2)).1 x
               (braun2_of x ((n - 1) / 2)).1) = n
           simp only [size_node]; omega
-        · show size (Tree.Node (braun2_of x ((n - 1) / 2)).2 x
+        · change size (Tree.Node (braun2_of x ((n - 1) / 2)).2 x
               (braun2_of x ((n - 1) / 2)).1) = n + 1
           simp only [size_node]; omega
-        · show braun (Tree.Node (braun2_of x ((n - 1) / 2)).1 x
+        · change braun (Tree.Node (braun2_of x ((n - 1) / 2)).1 x
               (braun2_of x ((n - 1) / 2)).1)
           exact braun_node.mpr ⟨Or.inl rfl, hb1, hb1⟩
-        · show braun (Tree.Node (braun2_of x ((n - 1) / 2)).2 x
+        · change braun (Tree.Node (braun2_of x ((n - 1) / 2)).2 x
               (braun2_of x ((n - 1) / 2)).1)
           exact braun_node.mpr ⟨Or.inr (by omega), hb2, hb1⟩
-        · show x :: splice (list (braun2_of x ((n - 1) / 2)).1)
+        · change x :: splice (list (braun2_of x ((n - 1) / 2)).1)
               (list (braun2_of x ((n - 1) / 2)).1) = List.replicate n x
           rw [hl1, splice_replicate]
           conv_rhs => rw [show n = (n - 1) + 1 from by omega, List.replicate_succ]
           have hAB : (n - 1) / 2 + (n - 1) / 2 = n - 1 := by omega
           rw [hAB]
-        · show x :: splice (list (braun2_of x ((n - 1) / 2)).2)
+        · change x :: splice (list (braun2_of x ((n - 1) / 2)).2)
               (list (braun2_of x ((n - 1) / 2)).1) = List.replicate (n + 1) x
           rw [hl2, hl1, splice_replicate]
           conv_rhs => rw [List.replicate_succ]
@@ -191,25 +194,25 @@ theorem braun2_of_spec (x : α) (n : ℕ) :
           conv_lhs => rw [braun2_of.eq_1, ite_eq_right hn0, ite_eq_right hne]
         rw [e]
         refine ⟨?_, ?_, ?_, ?_, ?_, ?_⟩
-        · show size (Tree.Node (braun2_of x (n / 2 - 1)).2 x
+        · change size (Tree.Node (braun2_of x (n / 2 - 1)).2 x
               (braun2_of x (n / 2 - 1)).1) = n
           simp only [size_node]; omega
-        · show size (Tree.Node (braun2_of x (n / 2 - 1)).2 x
+        · change size (Tree.Node (braun2_of x (n / 2 - 1)).2 x
               (braun2_of x (n / 2 - 1)).2) = n + 1
           simp only [size_node]; omega
-        · show braun (Tree.Node (braun2_of x (n / 2 - 1)).2 x
+        · change braun (Tree.Node (braun2_of x (n / 2 - 1)).2 x
               (braun2_of x (n / 2 - 1)).1)
           exact braun_node.mpr ⟨Or.inr (by omega), hb2, hb1⟩
-        · show braun (Tree.Node (braun2_of x (n / 2 - 1)).2 x
+        · change braun (Tree.Node (braun2_of x (n / 2 - 1)).2 x
               (braun2_of x (n / 2 - 1)).2)
           exact braun_node.mpr ⟨Or.inl rfl, hb2, hb2⟩
-        · show x :: splice (list (braun2_of x (n / 2 - 1)).2)
+        · change x :: splice (list (braun2_of x (n / 2 - 1)).2)
               (list (braun2_of x (n / 2 - 1)).1) = List.replicate n x
           rw [hl2, hl1, splice_replicate]
           conv_rhs => rw [show n = (n - 1) + 1 from by omega, List.replicate_succ]
           have hAB : n / 2 - 1 + 1 + (n / 2 - 1) = n - 1 := by omega
           rw [hAB]
-        · show x :: splice (list (braun2_of x (n / 2 - 1)).2)
+        · change x :: splice (list (braun2_of x (n / 2 - 1)).2)
               (list (braun2_of x (n / 2 - 1)).2) = List.replicate (n + 1) x
           rw [hl2, splice_replicate]
           conv_rhs => rw [List.replicate_succ]
@@ -231,8 +234,8 @@ theorem braun_of_braun (x : α) (n : ℕ) : braun (braun_of x n) :=
 theorem braun_of_size (x : α) (n : ℕ) : size (braun_of x n) = n :=
   (braun2_of_spec x n).1
 
-/-- **Exercise 11.7.** `braun_of_naive`: the naive O(n lg n) version of
-`braun_of` (book §11.5.2). -/
+/-- **Exercise 11.7.** `braun_of_naive`: the naive version of `braun_of`
+(book §11.5.2), rebuilding both subtrees at each step. -/
 def braun_of_naive : α → ℕ → Tree α
   | _, 0 => .Leaf
   | x, n + 1 =>
@@ -329,7 +332,7 @@ theorem size_fast_time_le (t : Tree α) : Tsize_fast t ≤ (height t) ^ 2 := by
   induction t with
   | Leaf => rfl
   | Node l x r ihl ihr =>
-    show 1 + Tsize_fast r + Tdiff l (size_fast r) ≤ (height (.Node l x r)) ^ 2
+    change 1 + Tsize_fast r + Tdiff l (size_fast r) ≤ (height (.Node l x r)) ^ 2
     have hd := Tdiff_le_height l (size_fast r)
     have he : height (.Node l x r) = max (height l) (height r) + 1 := rfl
     rcases le_total (height l) (height r) with hle | hle

@@ -526,7 +526,7 @@ theorem acomplete_node_of_size {l r : Tree α} {x : α}
     exact acomplete_node.mpr ⟨hcl, hcr, Or.inr (Or.inl ⟨hhl, hmr⟩)⟩
 
 /-- Braun trees of the same size have the same height and min-height
-(the shape of a Braun tree is determined by its size — cf. `braun_unique`
+(the height and min-height are determined by the size — cf. `braun_unique`
 in `Braun_Tree.thy`). Proved by strong induction on the size: the
 children's sizes are forced by `braun` (the two children differ by at
 most one, summing to `size - 1`), so the induction hypothesis applies
@@ -591,8 +591,8 @@ theorem braun_acomplete {t : Tree α} (h : braun t) : acomplete t := by
 /-- Exercise 11.1, key inequality (cf. `height_size_braun` in
 `Priority_Queue_Braun.thy`): `2 ^ height t ≤ 2 * size t + 1` for Braun
 trees. The full equality form of Exercise 11.1 is `braun_height_log`
-below (proved from this inequality's proof together with
-`acomplete_size_sharp` / `acomplete_size_upper`). -/
+below (Lemma 4.7, via `acomplete_height_log`, since Braun trees are
+almost complete). -/
 theorem braun_height_bound {t : Tree α} (h : braun t) :
     2 ^ height t ≤ 2 * size t + 1 := by
   -- Strengthened statement, proved by induction: the bound above, plus

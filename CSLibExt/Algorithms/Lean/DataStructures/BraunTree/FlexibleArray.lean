@@ -57,7 +57,7 @@ namespace BraunTree
 variable {α : Type u}
 
 /-- `del_hi n t`: delete the element with the largest index from a tree
-of size `n` (book Fig. 11.5, `del_hi`). -/
+of size `n` (book §11.4, `del_hi`). -/
 def del_hi : ℕ → Tree α → Tree α
   | _, .Leaf => .Leaf
   | n, .Node l x r =>
@@ -65,18 +65,18 @@ def del_hi : ℕ → Tree α → Tree α
       else if n % 2 = 0 then .Node (del_hi (n / 2) l) x r
       else .Node l x (del_hi (n / 2) r)
 
-/-- `add_lo x t`: prepend `x` (book Fig. 11.5, `add_lo`). -/
+/-- `add_lo x t`: prepend `x` (book §11.4, `add_lo`). -/
 def add_lo : α → Tree α → Tree α
   | x, .Leaf => .Node .Leaf x .Leaf
   | x, .Node l a r => .Node (add_lo a r) x l
 
 /-- `merge l r`: the tree with list `splice (list l) (list r)`
-(book Fig. 11.5, `merge`). -/
+(book §11.4, `merge`). -/
 def merge : Tree α → Tree α → Tree α
   | .Leaf, r => r
   | .Node l a r, r' => .Node r' a (merge l r)
 
-/-- `del_lo t`: delete the first element (book Fig. 11.5, `del_lo`). -/
+/-- `del_lo t`: delete the first element (book §11.4, `del_lo`). -/
 def del_lo : Tree α → Tree α
   | .Leaf => .Leaf
   | .Node l _ r => merge l r
@@ -88,7 +88,7 @@ theorem dropLast_cons_of_ne {a : α} {l : List α} (h : l ≠ []) :
   | nil => exact absurd rfl h
   | cons b l' => rfl
 
-/-- (47) `butlast_splice`: deleting the last element of a `splice`. -/
+/-- `butlast_splice`: deleting the last element of a `splice`. -/
 theorem butlast_splice (xs ys : List α) :
     (splice xs ys).dropLast
       = if ys.length < xs.length then splice xs.dropLast ys
@@ -134,7 +134,7 @@ theorem butlast_splice (xs ys : List α) :
         rw [ite_eq_left hlt, ite_eq_right hcase]
         simp only [splice]
 
-/-- (49) `list_merge` + `braun_merge`: `merge` splices the lists and
+/-- `list_merge` + `braun_merge`: `merge` splices the lists and
 preserves Braun-ness (for the two children of a Braun node). -/
 theorem merge_spec {l r : Tree α} {x : α} (h : braun (Tree.Node l x r)) :
     braun (merge l r) ∧ list (merge l r) = splice (list l) (list r)
@@ -150,15 +150,15 @@ theorem merge_spec {l r : Tree α} {x : α} (h : braun (Tree.Node l x r)) :
     · exact braun_node.mpr
         ⟨by have h1 : size (Tree.Node l1 a r1) = size l1 + size r1 + 1 := rfl; omega,
           hbr, hb1⟩
-    · show a :: splice (list r) (list (merge l1 r1))
+    · change a :: splice (list r) (list (merge l1 r1))
           = splice (list (Tree.Node l1 a r1)) (list r)
       rw [hl1]
       simp only [list, splice]
-    · show size r + size (merge l1 r1) + 1
+    · change size r + size (merge l1 r1) + 1
           = size (Tree.Node l1 a r1) + size r
       rw [hs1]; simp only [size_node]; omega
 
-/-- (50) `list_del_lo` + `braun_del_lo`: deleting the first element. -/
+/-- `list_del_lo` + `braun_del_lo`: deleting the first element. -/
 theorem del_lo_spec {t : Tree α} (h : braun t) :
     braun (del_lo t) ∧ list (del_lo t) = (list t).tail
       ∧ size (del_lo t) = size t - 1 := by
@@ -170,12 +170,12 @@ theorem del_lo_spec {t : Tree α} (h : braun t) :
     obtain ⟨hb, hl, hs⟩ :=
       merge_spec (l := l) (r := r) (x := a) (braun_node.mpr ⟨hsz, hbl, hbr⟩)
     refine ⟨hb, ?_, ?_⟩
-    · show list (merge l r) = (list (Tree.Node l a r)).tail
+    · change list (merge l r) = (list (Tree.Node l a r)).tail
       rw [hl, show (list (Tree.Node l a r)).tail = splice (list l) (list r) from rfl]
-    · show size (merge l r) = size (Tree.Node l a r) - 1
+    · change size (merge l r) = size (Tree.Node l a r) - 1
       rw [hs]; simp only [size_node]; omega
 
-/-- (48) `list_add_lo` + `braun_add_lo`: prepending. -/
+/-- `list_add_lo` + `braun_add_lo`: prepending. -/
 theorem add_lo_spec {t : Tree α} (h : braun t) (x : α) :
     braun (add_lo x t) ∧ list (add_lo x t) = x :: list t
       ∧ size (add_lo x t) = size t + 1 := by
@@ -188,14 +188,14 @@ theorem add_lo_spec {t : Tree α} (h : braun t) (x : α) :
     refine ⟨?_, ?_, ?_⟩
     · exact braun_node.mpr
         ⟨by omega, hb1, hbl⟩
-    · show x :: splice (list (add_lo a r)) (list l)
+    · change x :: splice (list (add_lo a r)) (list l)
           = x :: (a :: splice (list l) (list r))
       rw [hl1]
       simp only [splice]
-    · show size (add_lo a r) + size l + 1 = size (Tree.Node l a r) + 1
+    · change size (add_lo a r) + size l + 1 = size (Tree.Node l a r) + 1
       rw [hs1]; simp only [size_node]; omega
 
-/-- (46) **(11.6)** `braun_del_hi` + `list_del_hi`: deleting the last element. -/
+/-- **(11.6)** `braun_del_hi` + `list_del_hi`: deleting the last element. -/
 theorem del_hi_spec {t : Tree α} (h : braun t) :
     braun (del_hi (size t) t) ∧ list (del_hi (size t) t) = (list t).dropLast
       ∧ size (del_hi (size t) t) = size t - 1 := by
@@ -215,10 +215,10 @@ theorem del_hi_spec {t : Tree α} (h : braun t) :
         exact size_eq_zero_iff.mp h1
       subst hl0; subst hr0
       refine ⟨braun_leaf, ?_, ?_⟩
-      · show list (del_hi 1 (Tree.Node .Leaf a .Leaf))
+      · change list (del_hi 1 (Tree.Node .Leaf a .Leaf))
             = (list (Tree.Node .Leaf a .Leaf)).dropLast
         simp [del_hi, list, splice]
-      · show size (del_hi 1 (Tree.Node .Leaf a .Leaf))
+      · change size (del_hi 1 (Tree.Node .Leaf a .Leaf))
             = size (Tree.Node .Leaf a .Leaf) - 1
         simp [del_hi, size]
     · by_cases hpar : size (Tree.Node l a r) % 2 = 0
@@ -233,7 +233,7 @@ theorem del_hi_spec {t : Tree α} (h : braun t) :
         rw [e]
         refine ⟨?_, ?_, ?_⟩
         · exact braun_node.mpr ⟨by omega, hb1, hbr⟩
-        · show a :: splice (list (del_hi (size l) l)) (list r)
+        · change a :: splice (list (del_hi (size l) l)) (list r)
               = (a :: splice (list l) (list r)).dropLast
           rw [hl1]
           have hne : splice (list l) (list r) ≠ [] := by
@@ -256,7 +256,7 @@ theorem del_hi_spec {t : Tree α} (h : braun t) :
         rw [e]
         refine ⟨?_, ?_, ?_⟩
         · exact braun_node.mpr ⟨by omega, hbl, hb2⟩
-        · show a :: splice (list l) (list (del_hi (size r) r))
+        · change a :: splice (list l) (list (del_hi (size r) r))
               = (a :: splice (list l) (list r)).dropLast
           rw [hl2]
           have hne : splice (list l) (list r) ≠ [] := by
@@ -271,7 +271,7 @@ theorem del_hi_spec {t : Tree α} (h : braun t) :
             ite_eq_right (by rw [list_length, list_length]; omega)]
         · simp only [size_node]; omega
 
-/-- Flexible-array operations on `Array` (book Fig. 11.4). -/
+/-- Flexible-array operations on `Array` (book Fig. 11.5). -/
 def Array.add_lo (a : Array α) (x : α) : Array α :=
   ⟨BraunTree.add_lo x a.tree, a.n + 1⟩
 
@@ -290,7 +290,7 @@ theorem flex_add_lo (xs : List α) (x : α) :
     ((Array.ofList xs).add_lo x).toList = x :: xs ∧
     braun (((Array.ofList xs).add_lo x).tree) ∧
     size (((Array.ofList xs).add_lo x).tree) = ((Array.ofList xs).add_lo x).n := by
-  show list (add_lo x (ofList xs)) = x :: xs ∧ braun (add_lo x (ofList xs))
+  change list (add_lo x (ofList xs)) = x :: xs ∧ braun (add_lo x (ofList xs))
     ∧ size (add_lo x (ofList xs)) = xs.length + 1
   obtain ⟨hb, hl, hs⟩ := add_lo_spec (ofList_braun xs) x
   refine ⟨?_, hb, ?_⟩
@@ -302,7 +302,7 @@ theorem flex_del_lo (xs : List α) :
     ((Array.ofList xs).del_lo).toList = xs.tail ∧
     braun (((Array.ofList xs).del_lo).tree) ∧
     size (((Array.ofList xs).del_lo).tree) = ((Array.ofList xs).del_lo).n := by
-  show list (del_lo (ofList xs)) = xs.tail ∧ braun (del_lo (ofList xs))
+  change list (del_lo (ofList xs)) = xs.tail ∧ braun (del_lo (ofList xs))
     ∧ size (del_lo (ofList xs)) = xs.length - 1
   obtain ⟨hb, hl, hs⟩ := del_lo_spec (ofList_braun xs)
   refine ⟨?_, hb, ?_⟩
@@ -314,7 +314,7 @@ theorem flex_add_hi (xs : List α) (x : α) :
     ((Array.ofList xs).add_hi x).toList = xs ++ [x] ∧
     braun (((Array.ofList xs).add_hi x).tree) ∧
     size (((Array.ofList xs).add_hi x).tree) = ((Array.ofList xs).add_hi x).n := by
-  show list (update1 x (xs.length + 1) (ofList xs)) = xs ++ [x] ∧
+  change list (update1 x (xs.length + 1) (ofList xs)) = xs ++ [x] ∧
     braun (update1 x (xs.length + 1) (ofList xs)) ∧
     size (update1 x (xs.length + 1) (ofList xs)) = xs.length + 1
   rw [← ofList_size xs]
@@ -327,7 +327,7 @@ theorem flex_del_hi (xs : List α) :
     ((Array.ofList xs).del_hi).toList = xs.dropLast ∧
     braun (((Array.ofList xs).del_hi).tree) ∧
     size (((Array.ofList xs).del_hi).tree) = ((Array.ofList xs).del_hi).n := by
-  show list (del_hi xs.length (ofList xs)) = xs.dropLast ∧
+  change list (del_hi xs.length (ofList xs)) = xs.dropLast ∧
     braun (del_hi xs.length (ofList xs)) ∧
     size (del_hi xs.length (ofList xs)) = xs.length - 1
   rw [← ofList_size xs]
@@ -341,9 +341,9 @@ theorem flex_add_lo_invar {a : Array α} (h : a.invar) (x : α) :
   obtain ⟨hb, hsz⟩ := h
   obtain ⟨hb', hl, hs⟩ := add_lo_spec hb x
   refine ⟨?_, ?_⟩
-  · show list (add_lo x a.tree) = x :: list a.tree
+  · change list (add_lo x a.tree) = x :: list a.tree
     exact hl
-  · show braun (add_lo x a.tree) ∧ a.n + 1 = size (add_lo x a.tree)
+  · change braun (add_lo x a.tree) ∧ a.n + 1 = size (add_lo x a.tree)
     exact ⟨hb', by omega⟩
 
 /-- (del_lo), (del_lo-inv) for an arbitrary invariant array. -/
@@ -352,9 +352,9 @@ theorem flex_del_lo_invar {a : Array α} (h : a.invar) :
   obtain ⟨hb, hsz⟩ := h
   obtain ⟨hb', hl, hs⟩ := del_lo_spec hb
   refine ⟨?_, ?_⟩
-  · show list (del_lo a.tree) = (list a.tree).tail
+  · change list (del_lo a.tree) = (list a.tree).tail
     exact hl
-  · show braun (del_lo a.tree) ∧ a.n - 1 = size (del_lo a.tree)
+  · change braun (del_lo a.tree) ∧ a.n - 1 = size (del_lo a.tree)
     exact ⟨hb', by omega⟩
 
 /-- (add_hi), (add_hi-inv) for an arbitrary invariant array. -/
@@ -364,10 +364,10 @@ theorem flex_add_hi_invar {a : Array α} (h : a.invar) (x : α) :
   have h1 : a.n + 1 = size a.tree + 1 := by omega
   obtain ⟨hs, hb', hl⟩ := add_hi_spec hb x
   refine ⟨?_, ?_⟩
-  · show list (update1 x (a.n + 1) a.tree) = list a.tree ++ [x]
+  · change list (update1 x (a.n + 1) a.tree) = list a.tree ++ [x]
     rw [h1]
     exact hl
-  · show braun (update1 x (a.n + 1) a.tree) ∧ a.n + 1 = size (update1 x (a.n + 1) a.tree)
+  · change braun (update1 x (a.n + 1) a.tree) ∧ a.n + 1 = size (update1 x (a.n + 1) a.tree)
     rw [h1]
     exact ⟨hb', by omega⟩
 
@@ -377,10 +377,10 @@ theorem flex_del_hi_invar {a : Array α} (h : a.invar) :
   obtain ⟨hb, hsz⟩ := h
   obtain ⟨hb', hl, hs⟩ := del_hi_spec hb
   refine ⟨?_, ?_⟩
-  · show list (del_hi a.n a.tree) = (list a.tree).dropLast
+  · change list (del_hi a.n a.tree) = (list a.tree).dropLast
     rw [hsz]
     exact hl
-  · show braun (del_hi a.n a.tree) ∧ a.n - 1 = size (del_hi a.n a.tree)
+  · change braun (del_hi a.n a.tree) ∧ a.n - 1 = size (del_hi a.n a.tree)
     rw [hsz]
     exact ⟨hb', by omega⟩
 
@@ -462,7 +462,7 @@ theorem Tadd_lo_le (t : Tree α) : Tadd_lo t ≤ height t + 1 := by
   induction t with
   | Leaf => simp [Tadd_lo]
   | Node l x r ihl ihr =>
-    show 1 + Tadd_lo r ≤ height (Tree.Node l x r) + 1
+    change 1 + Tadd_lo r ≤ height (Tree.Node l x r) + 1
     have hh : height (Tree.Node l x r) = max (height l) (height r) + 1 := rfl
     have hle : height r ≤ max (height l) (height r) := Nat.le_max_right _ _
     omega
@@ -478,7 +478,7 @@ theorem Tmerge_le (t₁ t₂ : Tree α) : Tmerge t₁ t₂ ≤ height t₁ + 1 :
   induction t₁ generalizing t₂ with
   | Leaf => simp [Tmerge]
   | Node l x r ihl ihr =>
-    show 1 + Tmerge l r ≤ height (Tree.Node l x r) + 1
+    change 1 + Tmerge l r ≤ height (Tree.Node l x r) + 1
     have hih := ihl r
     have hle : height l ≤ max (height l) (height r) := Nat.le_max_left _ _
     have hh : height (Tree.Node l x r) = max (height l) (height r) + 1 := rfl
@@ -495,7 +495,7 @@ theorem Tdel_lo_le (t : Tree α) : Tdel_lo t ≤ height t + 1 := by
   induction t with
   | Leaf => simp [Tdel_lo]
   | Node l x r ihl ihr =>
-    show 1 + Tmerge l r ≤ height (Tree.Node l x r) + 1
+    change 1 + Tmerge l r ≤ height (Tree.Node l x r) + 1
     have hm := Tmerge_le l r
     have hle : height l ≤ max (height l) (height r) := Nat.le_max_left _ _
     have hh : height (Tree.Node l x r) = max (height l) (height r) + 1 := rfl
