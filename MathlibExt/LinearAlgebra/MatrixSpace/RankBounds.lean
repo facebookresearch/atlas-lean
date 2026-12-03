@@ -28,9 +28,10 @@ gives rank C ≤ rank A · |D| for every C in the blow-up.
 ## References
 
 Gábor Ivanyos, Youming Qiao and K. V. Subrahmanyam, *Constructive noncommutative rank
-computation in deterministic polynomial time over fields of arbitrary characteristics*, §1,
-the shrunk-space upper bound preceding Theorem 1; and *Non-commutative Edmonds' problem and
-matrix semi-invariants*, §2.2, Fact 2.1 and §5.1.
+computation in deterministic polynomial time over fields of arbitrary characteristics*,
+arXiv:1512.03531v3, §1, the shrunk-space upper bound preceding Theorem 1; and their
+*Non-commutative Edmonds' problem and matrix semi-invariants*, arXiv:1508.00690v2, §2.2,
+Fact 2.1 and §5.1.
 -/
 
 @[expose] public section
@@ -40,13 +41,6 @@ universe u v w z
 namespace Matrix
 
 variable {K : Type u} [Field K] {i : Type v} {j : Type w} {d : Type z}
-
-private theorem map₂_toLin'_eq [Fintype j] [DecidableEq j]
-    (B : Submodule K (Matrix i j K)) (U : Submodule K (j → K)) :
-    Submodule.map₂ LinearMap.id (B.map Matrix.toLin'.toLinearMap) U =
-      Submodule.map₂ (Matrix.mulVecBilin K K) B U := by
-  rw [Submodule.map₂_map_left, LinearMap.id_comp]
-  rfl
 
 section Uniform
 
@@ -123,7 +117,7 @@ end Uniform
 
 section Wong
 
-variable {n : Type v} [Fintype n] [DecidableEq n] [Fintype d]
+variable {n : Type v} [Fintype n] [Fintype d]
 
 /-- **A blow-up rank bound from the Wong limit.**
 
@@ -133,16 +127,18 @@ be the stable value of W₀ = 0, Wⱼ₊₁ = B(A⁻¹Wⱼ). Suppose W∞ ⊆ im
 -/
 theorem rank_le_mul_card_of_secondWongLimit_le_range (A : Matrix n n K)
     (B : Submodule K (Matrix n n K))
-    (hW : LinearMap.secondWongLimit (Matrix.toLin' A) (B.map Matrix.toLin'.toLinearMap) ≤
-      (Matrix.toLin' A).range) {C : Matrix (n × d) (n × d) K}
+    (hW : LinearMap.secondWongLimit A.mulVecLin (B.map (Matrix.mulVecBilin K K)) ≤
+      A.mulVecLin.range) {C : Matrix (n × d) (n × d) K}
     (hC : C ∈ kroneckerBlowup B d) : C.rank ≤ A.rank * Fintype.card d := by
-  let f := Matrix.toLin' A
-  let H := B.map Matrix.toLin'.toLinearMap
+  let f := A.mulVecLin
+  let H := B.map (Matrix.mulVecBilin K K)
   let U := (LinearMap.secondWongLimit f H).comap f
   have hU : Module.finrank K (Submodule.map₂ (Matrix.mulVecBilin K K) B U) +
       Module.finrank K f.ker ≤ Module.finrank K U := by
-    rw [← map₂_toLin'_eq]
-    exact (LinearMap.secondWongLimit_deficiency f H hW).le
+    have hdef := (LinearMap.secondWongLimit_deficiency f H hW).le
+    dsimp only [H] at hdef
+    rw [Submodule.map₂_map_left, LinearMap.id_comp] at hdef
+    exact hdef
   have hbound := rank_add_mul_card_le_of_mem_kroneckerBlowup B U hU hC
   have hnull := f.finrank_range_add_finrank_ker
   change A.rank + Module.finrank K f.ker = Module.finrank K (n → K) at hnull
@@ -159,8 +155,8 @@ C ∈ B^[D] = span{X ⊗ T : X ∈ B, T ∈ Mat(D,D;K)}, one has (rank C)/|D| �
 -/
 theorem rank_div_card_le_of_secondWongLimit_le_range [Nonempty d] (A : Matrix n n K)
     (B : Submodule K (Matrix n n K))
-    (hW : LinearMap.secondWongLimit (Matrix.toLin' A) (B.map Matrix.toLin'.toLinearMap) ≤
-      (Matrix.toLin' A).range) {C : Matrix (n × d) (n × d) K}
+    (hW : LinearMap.secondWongLimit A.mulVecLin (B.map (Matrix.mulVecBilin K K)) ≤
+      A.mulVecLin.range) {C : Matrix (n × d) (n × d) K}
     (hC : C ∈ kroneckerBlowup B d) :
     (C.rank : ℚ) / (Fintype.card d : ℚ) ≤ (A.rank : ℚ) := by
   have h := rank_le_mul_card_of_secondWongLimit_le_range A B hW hC

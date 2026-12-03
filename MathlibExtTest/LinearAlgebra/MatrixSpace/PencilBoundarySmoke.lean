@@ -18,8 +18,9 @@ set_option autoImplicit false
 set_option relaxedAutoImplicit false
 
 /-!
-A singular rational pencil with a genuine first Wong exit. Its rank-one base matrix
-has a rank-two member, while an empty Kronecker amplification has rank zero.
+A regular rational pencil with a singular base matrix and a genuine first Wong exit.
+Its rank-one base matrix has a rank-two member, while an empty Kronecker amplification
+has rank zero.
 -/
 
 open Matrix

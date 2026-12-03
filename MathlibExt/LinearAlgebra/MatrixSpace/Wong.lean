@@ -27,9 +27,13 @@ subspace with at least that deficiency and makes A a maximum-rank member of B.
 ## References
 
 Gábor Ivanyos, Youming Qiao and K. V. Subrahmanyam, *Non-commutative Edmonds' problem and
-matrix semi-invariants*, §2.2 and Fact 2.1. The stable-space branch is also used in their
-*Constructive noncommutative rank computation in deterministic polynomial time over fields of
-arbitrary characteristics*, Theorem 5.
+matrix semi-invariants*, arXiv:1508.00690v2, §2.2 and Fact 2.1. The stable-space branch is also
+used in their *Constructive noncommutative rank computation in deterministic polynomial time
+over fields of arbitrary characteristics*, arXiv:1512.03531v3, Theorem 5.
+
+IQS attributes the stable-Wong criterion to G. Ivanyos, M. Karpinski, Y. Qiao and M. Santha,
+*Generalized Wong sequences and their applications to Edmonds' problems*,
+J. Comput. Syst. Sci. 81 (2015), 1373–1386, Lemmas 9 and 10.
 -/
 
 @[expose] public section
