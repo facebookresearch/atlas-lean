@@ -61,15 +61,6 @@ private lemma bar_eq_nextPos_bar_iff (x y : SignedPos n) :
   rcases x with ⟨p, _ | _⟩ <;> rcases y with ⟨q, _ | _⟩ <;>
     simp [eq_sub_iff_add_eq, sub_eq_iff_eq_add]
 
--- The flip `i ↦ c - i` of the junctions.
-def junctionRefl (c : ZMod n) : Perm (ZMod n) where
-  toFun i := c - i
-  invFun i := c - i
-  left_inv i := by simp
-  right_inv i := by simp
-
-@[simp] lemma junctionRefl_apply (c i : ZMod n) : junctionRefl c i = c - i := rfl
-
 -- Whether `α` sends position `p` to an inverted position.
 private def signAt (α : Perm (SignedPos n)) (p : ZMod n) : Bool := (α (p, false)).2
 
@@ -113,13 +104,13 @@ private lemma pairData_map_subRight (S : Finset (ZMod n)) (σ : ZMod n → Bool)
     sub_add_cancel]
   rw [show i - s + 1 + s = i + 1 by ring]
 
-private lemma pairData_map_junctionRefl (S : Finset (ZMod n)) (σ : ZMod n → Bool) (c : ZMod n) :
-    pairData (S.map (junctionRefl c).toEmbedding) (fun p => !σ (c + 1 - p)) = pairData S σ := by
+private lemma pairData_map_subLeft (S : Finset (ZMod n)) (σ : ZMod n → Bool) (c : ZMod n) :
+    pairData (S.map (Equiv.subLeft c).toEmbedding) (fun p => !σ (c + 1 - p)) = pairData S σ := by
   unfold pairData
   simp_rw [Finset.sum_map]
   rw [Finset.sum_comm]
   refine Finset.sum_congr rfl fun i _ => Finset.sum_congr rfl fun j _ => ?_
-  simp only [Equiv.coe_toEmbedding, junctionRefl_apply, sub_right_inj, sub_sub_sub_cancel_left]
+  simp only [Equiv.coe_toEmbedding, Equiv.subLeft_apply, sub_right_inj, sub_sub_sub_cancel_left]
   by_cases hij : i = j
   · simp [hij]
   · rw [ite_eq_right (Ne.symm hij), ite_eq_right hij,
@@ -130,6 +121,7 @@ variable [NeZero n]
 
 /-! ### Right multiplication by the dihedral group moves the cut set -/
 
+-- Right multiplication by the flip `p ↦ -j - p` flips the junctions by `i ↦ -j - 1 - i`.
 lemma mem_cuts_mul_refl {α : Perm (SignedPos n)} (hα : α ∈ hyperoctahedral n) (j i : ZMod n) :
     i ∈ cuts (α * CircularRearrangementCuts.refl j) ↔ -j - 1 - i ∈ cuts α := by
   have hb : ∀ x, α (bar n x) = bar n (α x) := mem_hyperoctahedral.1 hα
@@ -147,11 +139,12 @@ lemma mem_cuts_mul_refl {α : Perm (SignedPos n)} (hα : α ∈ hyperoctahedral 
 
 lemma cuts_mul_refl {α : Perm (SignedPos n)} (hα : α ∈ hyperoctahedral n) (j : ZMod n) :
     cuts (α * CircularRearrangementCuts.refl j) =
-      (cuts α).map (junctionRefl (-j - 1)).toEmbedding := by
+      (cuts α).map (Equiv.subLeft (-j - 1)).toEmbedding := by
   ext i
-  rw [mem_cuts_mul_refl hα, Finset.mem_map_equiv]
-  rfl
+  rw [mem_cuts_mul_refl hα, Finset.mem_map_equiv, Equiv.subLeft_symm_apply,
+    show -i + (-j - 1) = -j - 1 - i by ring]
 
+-- Right multiplication by the rotation by `s` moves the junctions by `i ↦ i - s`.
 lemma cuts_mul_rot (α : Perm (SignedPos n)) (s : ZMod n) :
     cuts (α * rot s) = (cuts α).map (Equiv.subRight s).toEmbedding := by
   ext i
@@ -179,6 +172,7 @@ theorem cuts_mul_mul {d₁ α d₂ : hyperoctahedral n} (hd₁ : d₁ ∈ dihedr
     rw [cuts_mul_refl α.2, Finset.map_eq_image]
     rfl
 
+-- Rearrangements with the same action have the same number of cuts.
 lemma card_cuts_mul_mul {d₁ α d₂ : hyperoctahedral n} (hd₁ : d₁ ∈ dihedral n)
     (hd₂ : d₂ ∈ dihedral n) : (cuts (d₁ * α * d₂).1).card = (cuts α.1).card := by
   obtain ⟨c, h | h⟩ := cuts_mul_mul (α := α) hd₁ hd₂ <;> rw [h]
@@ -214,7 +208,7 @@ private lemma actionData_mul_refl {α : Perm (SignedPos n)} (hα : α ∈ hypero
     funext p
     rw [signAt_mul_refl hα, show -j - 1 + 1 - p = -j - p by ring]
   rw [this]
-  exact pairData_map_junctionRefl _ _ _
+  exact pairData_map_subLeft _ _ _
 
 private theorem actionData_mul_mul {d₁ α d₂ : hyperoctahedral n} (hd₁ : d₁ ∈ dihedral n)
     (hd₂ : d₂ ∈ dihedral n) : actionData (d₁ * α * d₂).1 = actionData α.1 := by
@@ -228,7 +222,11 @@ private theorem actionData_mul_mul {d₁ α d₂ : hyperoctahedral n} (hd₁ : d
 /-! ### Rearrangement actions -/
 
 /-- **Rearrangement actions on a circular genome.** The double cosets `𝒟ₙ α 𝒟ₙ` of the signed
-permutations `α ∈ Hₙ`, as Mathlib's `DoubleCoset.Quotient`. -/
+permutations `α ∈ Hₙ` by the dihedral subgroup `𝒟ₙ` on both sides, as Mathlib's
+`DoubleCoset.Quotient`.
+
+Source: J. Stevenson, V. Terauds and J. Sumner, "Rearrangement Events on Circular Genomes",
+*Bull. Math. Biol.* 85 (2023), 107, Section 2.2. -/
 abbrev RearrangementAction (n : ℕ) :=
   DoubleCoset.Quotient (dihedral n : Set (hyperoctahedral n)) (dihedral n)
 
@@ -253,8 +251,11 @@ lemma actionOf_eq_of_genome_eq {α β : hyperoctahedral n}
   rw [show β = (β * α⁻¹) * α * 1 by rw [mul_one, inv_mul_cancel_right]]
   exact (actionOf_mul_mul hd (one_mem _)).symm
 
-/-- **Number of cuts of a rearrangement action on a circular genome.** The map
-`𝒟ₙ α 𝒟ₙ ↦ |cuts α|` on rearrangement actions. -/
+/-- **Number of cuts of a rearrangement action on a circular genome.** The map sending the
+action `𝒟ₙ α 𝒟ₙ` to the number `|cuts α|` of junctions that `α` cuts.
+
+Source: J. Stevenson, V. Terauds and J. Sumner, "Rearrangement Events on Circular Genomes",
+*Bull. Math. Biol.* 85 (2023), 107, Section 4.2. -/
 def RearrangementAction.cutCount : RearrangementAction n → ℕ :=
   Quotient.lift (s := DoubleCoset.setoid _ _) (fun α : hyperoctahedral n => (cuts α.1).card)
     fun α β h => by
@@ -276,21 +277,15 @@ private noncomputable def RearrangementAction.data : RearrangementAction n → M
 
 /-! ### Rotations, flips and arithmetic of positions -/
 
--- The rotation by `s` and the flip `p ↦ -j - p` as elements of `𝒟ₙ`.
-def rotD (s : ZMod n) : hyperoctahedral n := dihedralHom n (.r s)
-def reflD (j : ZMod n) : hyperoctahedral n := dihedralHom n (.sr j)
-
-omit [NeZero n] in
-lemma rotD_mem (s : ZMod n) : rotD s ∈ dihedral n := ⟨_, rfl⟩
-omit [NeZero n] in
-lemma reflD_mem (j : ZMod n) : reflD j ∈ dihedral n := ⟨_, rfl⟩
-
 omit [NeZero n] in
 private lemma rot_zero : rot (0 : ZMod n) = 1 := by
   ext x <;> simp
 
+-- A segment exchange read from position `s` is conjugate, by the rotation by `s`, to the one
+-- read from position `0`.
 lemma segPerm_eq_conj (s : ZMod n) {x p y : ℕ} {fx fy : Bool} (h : x + p + y ≤ n) :
-    segPerm s x p y fx fy h = rotD s * segPerm 0 x p y fx fy h * rotD (-s) := by
+    segPerm s x p y fx fy h =
+      dihedralHom n (.r s) * segPerm 0 x p y fx fy h * dihedralHom n (.r (-s)) := by
   apply Subtype.ext
   change rot s * swapPerm x p y fx fy h * rot (-s) =
     rot s * (rot 0 * swapPerm x p y fx fy h * rot (-0)) * rot (-s)
@@ -299,7 +294,7 @@ lemma segPerm_eq_conj (s : ZMod n) {x p y : ℕ} {fx fy : Bool} (h : x + p + y �
 lemma actionOf_segPerm (s : ZMod n) {x p y : ℕ} {fx fy : Bool} (h : x + p + y ≤ n) :
     actionOf (segPerm s x p y fx fy h) = actionOf (segPerm 0 x p y fx fy h) := by
   rw [segPerm_eq_conj]
-  exact actionOf_mul_mul (rotD_mem s) (rotD_mem (-s))
+  exact actionOf_mul_mul ⟨_, rfl⟩ ⟨_, rfl⟩
 
 omit [NeZero n] in
 private lemma natCast_sub_eq_of_add_eq {a b c : ℕ} (h : c + b = a) :
@@ -334,9 +329,9 @@ private lemma bSign_ff (x p y v : ℕ) : bSign x p y false false v = false := by
   unfold bSign; split_ifs <;> rfl
 
 -- The flip `p ↦ k - p` of positions, which flips the junctions by `i ↦ k - 1 - i`.
-private lemma cuts_mul_reflD {α : hyperoctahedral n} (k : ℕ) :
-    cuts (α * reflD (-(k : ZMod n))).1 =
-      (cuts α.1).map (junctionRefl ((k + n - 1 : ℕ) : ZMod n)).toEmbedding := by
+private lemma cuts_mul_flipAt {α : hyperoctahedral n} (k : ℕ) :
+    cuts (α * dihedralHom n (.sr (-(k : ZMod n)))).1 =
+      (cuts α.1).map (Equiv.subLeft ((k + n - 1 : ℕ) : ZMod n)).toEmbedding := by
   have : -(-(k : ZMod n)) - 1 = ((k + n - 1 : ℕ) : ZMod n) := by
     have := NeZero.pos n
     rw [Nat.cast_sub (by omega), Nat.cast_add, ZMod.natCast_self]; ring
@@ -344,8 +339,8 @@ private lemma cuts_mul_reflD {α : hyperoctahedral n} (k : ℕ) :
   rw [cuts_mul_refl α.2, this]
 
 omit [NeZero n] in
-private lemma signAt_mul_reflD {α : hyperoctahedral n} (k : ℕ) (p : ZMod n) :
-    signAt (α * reflD (-(k : ZMod n))).1 p = !signAt α.1 ((k : ZMod n) - p) := by
+private lemma signAt_mul_flipAt {α : hyperoctahedral n} (k : ℕ) (p : ZMod n) :
+    signAt (α * dihedralHom n (.sr (-(k : ZMod n)))).1 p = !signAt α.1 ((k : ZMod n) - p) := by
   change signAt (α.1 * CircularRearrangementCuts.refl _) p = _
   rw [signAt_mul_refl α.2, neg_neg]
 
@@ -544,17 +539,17 @@ private lemma signAt_exch_ff {x y : ℕ} (h : x + y < n) (q : ZMod n) :
   rw [exch, signAt_segPerm, bSign_ff]
 
 omit [NeZero n] in
-private lemma actionOf_eq_mul_reflD (α : hyperoctahedral n) (k : ℕ) :
-    actionOf α = actionOf (α * reflD (-(k : ZMod n))) := by
-  rw [← actionOf_mul_mul (one_mem _) (reflD_mem (-(k : ZMod n))), one_mul]
+private lemma actionOf_eq_mul_flipAt (α : hyperoctahedral n) (k : ℕ) :
+    actionOf α = actionOf (α * dihedralHom n (.sr (-(k : ZMod n)))) := by
+  rw [← actionOf_mul_mul (one_mem _) (⟨_, rfl⟩), one_mul]
 
 -- The flip `p ↦ x + y - 1 - p` exchanges the junction sets `cut3 n x y` and `cut3 n y x`.
 omit [NeZero n] in
 private lemma map_cut3_swap {x y : ℕ} (h : x + y < n) (hx : 0 < x) (hy : 0 < y) :
-    (cut3 n x y).map (junctionRefl ((x + y - 1 + n - 1 : ℕ) : ZMod n)).toEmbedding =
+    (cut3 n x y).map (Equiv.subLeft ((x + y - 1 + n - 1 : ℕ) : ZMod n)).toEmbedding =
       cut3 n y x := by
   rw [cut3, cut3, Finset.map_insert, Finset.map_insert, Finset.map_singleton]
-  simp only [Equiv.coe_toEmbedding, junctionRefl_apply]
+  simp only [Equiv.coe_toEmbedding, Equiv.subLeft_apply]
   rw [natCast_sub_eq_of_add_eq (b := n - 1) (c := x + y - 1) (by omega),
     natCast_sub_eq_of_add_add_eq (b := x - 1) (c := y - 1) (by omega),
     natCast_sub_eq_of_add_eq (b := x + y - 1) (c := n - 1) (by omega),
@@ -566,10 +561,10 @@ private lemma map_cut3_swap {x y : ℕ} (h : x + y < n) (hx : 0 < x) (hy : 0 < y
 -- The flip `p ↦ v - 1 - p` keeps the first segment and exchanges the other two.
 omit [NeZero n] in
 private lemma map_cut3_keep {v u : ℕ} (h : v + u < n) (hv : 0 < v) (hu : 0 < u) :
-    (cut3 n v u).map (junctionRefl ((v - 1 + n - 1 : ℕ) : ZMod n)).toEmbedding =
+    (cut3 n v u).map (Equiv.subLeft ((v - 1 + n - 1 : ℕ) : ZMod n)).toEmbedding =
       cut3 n v (n - v - u) := by
   rw [cut3, cut3, Finset.map_insert, Finset.map_insert, Finset.map_singleton]
-  simp only [Equiv.coe_toEmbedding, junctionRefl_apply]
+  simp only [Equiv.coe_toEmbedding, Equiv.subLeft_apply]
   rw [natCast_sub_eq_of_add_eq (b := n - 1) (c := v - 1) (by omega),
     natCast_sub_eq_of_add_eq (b := v - 1) (c := n - 1) (by omega),
     natCast_sub_eq_of_add_eq (b := v + u - 1) (c := v + (n - v - u) - 1) (by omega)]
@@ -593,22 +588,22 @@ private lemma exchAct_rotate {x y : ℕ} (h : x + y < n) (hx : 0 < x) (hy : 0 < 
 private lemma exchAct_swap {x y : ℕ} (h : x + y < n) (hx : 0 < x) (hy : 0 < y) :
     (exchAct x y false false : RearrangementAction n) = exchAct y x false false := by
   have h' : y + x < n := by omega
-  rw [exchAct_eq h, exchAct_eq h', actionOf_eq_mul_reflD _ (x + y - 1)]
+  rw [exchAct_eq h, exchAct_eq h', actionOf_eq_mul_flipAt _ (x + y - 1)]
   refine actionOf_eq_of_genome_eq (genome_eq_of_cut3 h' hy hx ?_ (cuts_exch h' hy hx (by simp))
     ?_ ?_)
-  · rw [cuts_mul_reflD, cuts_exch h hx hy (by simp), map_cut3_swap h hx hy]
-  all_goals simp only [signAt_mul_reflD, signAt_exch_ff]
+  · rw [cuts_mul_flipAt, cuts_exch h hx hy (by simp), map_cut3_swap h hx hy]
+  all_goals simp only [signAt_mul_flipAt, signAt_exch_ff]
 
 -- An exchange inverting its second segment is one inverting its first.
 private lemma exchAct_flip {x y : ℕ} (h : x + y < n) (hx : 0 < x) (hy : 0 < y) :
     (exchAct x y false true : RearrangementAction n) = exchAct y x true false := by
   have hn := NeZero.pos n
   have h' : y + x < n := by omega
-  rw [exchAct_eq h, exchAct_eq h', actionOf_eq_mul_reflD _ (x + y - 1)]
+  rw [exchAct_eq h, exchAct_eq h', actionOf_eq_mul_flipAt _ (x + y - 1)]
   refine actionOf_eq_of_genome_eq (genome_eq_of_cut3 h' hy hx ?_ (cuts_exch h' hy hx (by simp))
     ?_ ?_)
-  · rw [cuts_mul_reflD, cuts_exch h hx hy (by simp), map_cut3_swap h hx hy]
-  · rw [signAt_mul_reflD, signAt_mul_reflD, sub_zero,
+  · rw [cuts_mul_flipAt, cuts_exch h hx hy (by simp), map_cut3_swap h hx hy]
+  · rw [signAt_mul_flipAt, signAt_mul_flipAt, sub_zero,
       natCast_sub_eq_of_add_eq_add (a := x + y - 1) (b := y + x) (c := n - 1) (by omega),
       signAt_exch h (k := x + y - 1) (by omega), signAt_exch h (k := n - 1) (by omega),
       show (0 : ZMod n) = ((0 : ℕ) : ZMod n) from Nat.cast_zero.symm, signAt_exch h' hn,
@@ -617,7 +612,7 @@ private lemma exchAct_flip {x y : ℕ} (h : x + y < n) (hx : 0 < x) (hy : 0 < y)
       show x + y - 1 < x + y by omega, show ¬ (n - 1 < x) by omega,
       show ¬ (n - 1 < x + y) by omega, show ¬ (y + x < y) by omega, ite_true, ite_false]
     decide
-  · rw [signAt_mul_reflD, signAt_mul_reflD,
+  · rw [signAt_mul_flipAt, signAt_mul_flipAt,
       natCast_sub_eq_of_add_eq (a := x + y - 1) (b := y) (c := x - 1) (by omega),
       natCast_sub_eq_of_add_eq_add (a := x + y - 1) (b := y + x) (c := n - 1) (by omega),
       signAt_exch h (k := x - 1) (by omega), signAt_exch h (k := n - 1) (by omega),
@@ -631,11 +626,11 @@ private lemma exchAct_keep {v u : ℕ} (h : v + u < n) (hv : 0 < v) (hu : 0 < u)
     (exchAct v u true false : RearrangementAction n) = exchAct v (n - v - u) true false := by
   have hn := NeZero.pos n
   have h' : v + (n - v - u) < n := by omega
-  rw [exchAct_eq h, exchAct_eq h', actionOf_eq_mul_reflD _ (v - 1)]
+  rw [exchAct_eq h, exchAct_eq h', actionOf_eq_mul_flipAt _ (v - 1)]
   refine actionOf_eq_of_genome_eq (genome_eq_of_cut3 h' hv (by omega) ?_
     (cuts_exch h' hv (by omega) (by simp)) ?_ ?_)
-  · rw [cuts_mul_reflD, cuts_exch h hv hu (by simp), map_cut3_keep h hv hu]
-  · rw [signAt_mul_reflD, signAt_mul_reflD, sub_zero,
+  · rw [cuts_mul_flipAt, cuts_exch h hv hu (by simp), map_cut3_keep h hv hu]
+  · rw [signAt_mul_flipAt, signAt_mul_flipAt, sub_zero,
       natCast_sub_eq_of_add_eq_add (a := v - 1) (b := v + (n - v - u)) (c := v + u - 1)
         (by omega),
       signAt_exch h (k := v - 1) (by omega), signAt_exch h (k := v + u - 1) (by omega),
@@ -645,7 +640,7 @@ private lemma exchAct_keep {v u : ℕ} (h : v + u < n) (hv : 0 < v) (hu : 0 < u)
       show ¬ (v + u - 1 < v) by omega, show v + u - 1 < v + u by omega,
       show ¬ (v + (n - v - u) < v) by omega, ite_true, ite_false]
     decide
-  · rw [signAt_mul_reflD, signAt_mul_reflD,
+  · rw [signAt_mul_flipAt, signAt_mul_flipAt,
       natCast_sub_eq_of_add_eq_add (a := v - 1) (b := v) (c := n - 1) (by omega),
       natCast_sub_eq_of_add_eq_add (a := v - 1) (b := v + (n - v - u)) (c := v + u - 1)
         (by omega),
@@ -686,6 +681,7 @@ private lemma actionOf_inversion_compl {ℓ : ℕ} (hℓ : 0 < ℓ) (hℓn : ℓ
   · change allCut (cuts (inversion 0 ℓ hℓn.le).1).card = 1
     rw [card_cuts_inversion _ _ hℓ hℓn, allCut_two]
 
+-- The number of actions with two cuts.
 lemma card_cutCount_eq_two : Nat.card {a : RearrangementAction n // a.cutCount = 2} = n / 2 := by
   classical
   have hn := NeZero.pos n
@@ -966,6 +962,7 @@ private lemma card_parts_add (n : ℕ) :
       omega
 
 
+-- The number of actions with three cuts.
 lemma card_cutCount_eq_three :
     Nat.card {a : RearrangementAction n // a.cutCount = 3} = n ^ 2 / 3 - n / 2 := by
   rw [card_cutCount_eq_three_aux, ← card_parts_add n, Nat.add_sub_cancel]
@@ -973,11 +970,15 @@ lemma card_cutCount_eq_three :
 /-! ### The symmetrizer of the dihedral subgroup -/
 
 /-- **Symmetrizer of the dihedral subgroup of a circular genome.** The element
-`z = (2n)⁻¹ ∑_{d ∈ 𝒟ₙ} d` of the group algebra `ℂ[Hₙ]`, Mathlib's `MonoidAlgebra ℂ Hₙ`, written as
-the sum over Mathlib's `DihedralGroup n` of `dihedralHom n g`, which runs once through `𝒟ₙ`. -/
+`(2n)⁻¹ ∑_g dihedralHom n g` of the group algebra `ℂ[Hₙ]` (Mathlib's `MonoidAlgebra ℂ Hₙ`), the
+sum running over Mathlib's `DihedralGroup n`, whose image under `dihedralHom n` is `𝒟ₙ`.
+
+Source: J. Stevenson, V. Terauds and J. Sumner, "Rearrangement Events on Circular Genomes",
+*Bull. Math. Biol.* 85 (2023), 107, Section 2.2 (the symmetry element `z`). -/
 noncomputable def symmetrizer (n : ℕ) [NeZero n] : MonoidAlgebra ℂ (hyperoctahedral n) :=
   ∑ g : DihedralGroup n, MonoidAlgebra.single (dihedralHom n g) ((2 * n : ℂ)⁻¹)
 
+-- `z d = z` and `d z = z` for `d ∈ 𝒟ₙ`.
 lemma symmetrizer_mul_of {d : hyperoctahedral n} (hd : d ∈ dihedral n) :
     symmetrizer n * MonoidAlgebra.of ℂ _ d = symmetrizer n := by
   obtain ⟨h, rfl⟩ := hd
@@ -1052,7 +1053,8 @@ theorem symmetrizer_mul_mul_eq_iff (α β : hyperoctahedral n) :
 /-- **Distinct inversion and transposition actions on a circular genome.** For `n ≥ 1` regions,
 with `Hₙ` the signed permutations, `𝒟ₙ` the rotations and flips, the action of `α ∈ Hₙ` its double
 coset `𝒟ₙ α 𝒟ₙ` (`RearrangementAction n`, Mathlib's `DoubleCoset.Quotient`) and
-`z = (2n)⁻¹ ∑_{d ∈ 𝒟ₙ} d` in `ℂ[Hₙ]` (`symmetrizer n`):
+`z = (2n)⁻¹ ∑_g dihedralHom n g` in `ℂ[Hₙ]` over Mathlib's `DihedralGroup n` (`symmetrizer n`;
+`dihedralHom n` is one-to-one onto `𝒟ₙ` by `dihedralHom_injective`, so `z = (2n)⁻¹ ∑_{d ∈ 𝒟ₙ} d`):
 
 * `z α z = z β z` if and only if `α` and `β` have the same action;
 * if `z α z = z β z`, then the cut set of `β` is the image of that of `α` under a rotation
@@ -1065,8 +1067,8 @@ coset `𝒟ₙ α 𝒟ₙ` (`RearrangementAction n`, Mathlib's `DoubleCoset.Quot
   these are `⌊n/2⌋` and `⌊n²/3⌋ - ⌊n/2⌋`; the subtraction does not truncate, as
   `n / 2 ≤ n ^ 2 / 3`.
 
-J. Stevenson, V. Terauds and J. Sumner, "Rearrangement Events on Circular Genomes", *Bull. Math.
-Biol.* 85 (2023), 107: Section 2.2 and Section 4, Propositions 4.5, 4.8 and 4.11. -/
+Source: J. Stevenson, V. Terauds and J. Sumner, "Rearrangement Events on Circular Genomes",
+*Bull. Math. Biol.* 85 (2023), 107, Section 2.2 and Section 4: Propositions 4.5, 4.8 and 4.11. -/
 theorem distinct_inversion_transposition_actions :
     (∀ α β : hyperoctahedral n,
       symmetrizer n * MonoidAlgebra.of ℂ _ α * symmetrizer n =
