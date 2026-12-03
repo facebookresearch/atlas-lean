@@ -1962,13 +1962,25 @@ private theorem exists_expanding_map_of_lt_volume {U : Set ℝ} {n c : ℝ} (hU 
   · exact hKU (hgK x ⟨h, hx.2⟩)
 
 open Set MeasureTheory in
-private theorem volume_horizontal_section_le {a b c n : ℝ} {S : Set (ℝ × ℝ)}
-    (hS : IsOpen S) (hSn : S ⊆ Icc 0 n ×ˢ Icc 0 n)
-    (hfree : ¬ PointSetContainsPattern S (Icc a (a + c) ×ˢ {b})) (y : ℝ) :
-    volume ((fun x : ℝ => (x, y)) ⁻¹' S) ≤ ENNReal.ofReal c := by
+/-- **Sections of open sets avoiding a horizontal segment.** Let $a, b, c, n$ be real numbers with
+$c \ge 0$, and let $S \subseteq [0, n]^2$ be an open set that does not contain the closed
+horizontal segment $[a, a + c] \times \{b\}$ in the sense of containment of planar point sets.
+Then for every $y \in [0, n]$ the horizontal section $\{x \in \mathbb{R} : (x, y) \in S\}$ has
+one-dimensional Lebesgue measure at most $c$.
+
+Source: Jesse Geneson, *Continuous Turán Numbers*, INTEGERS 24 (2024), Article A1, Lemma 2.8
+(`integers-2024-A1-lem-2-8`). -/
+public theorem volume_section_le_of_segment_free {a b c n : ℝ} (hc : 0 ≤ c) {S : Set (ℝ × ℝ)}
+    (hS : IsOpen S) (hSn : S ⊆ Set.Icc 0 n ×ˢ Set.Icc 0 n)
+    (hfree : ¬ PointSetContainsPattern S (Set.Icc a (a + c) ×ˢ {b})) :
+    ∀ y ∈ Set.Icc 0 n, MeasureTheory.volume {x : ℝ | (x, y) ∈ S} ≤ ENNReal.ofReal c := by
+  intro y _
   let U := (fun x : ℝ => (x, y)) ⁻¹' S
   have hU : IsOpen U := hS.preimage (continuous_id.prodMk continuous_const)
   have hUsub : U ⊆ Icc 0 n := fun _ hx => (hSn hx).1
+  change volume U ≤ ENNReal.ofReal c
+  rcases U.eq_empty_or_nonempty with hUempty | _
+  · simpa only [hUempty, measure_empty, ENNReal.ofReal_zero] using ENNReal.ofReal_le_ofReal hc
   by_contra! hvol
   obtain ⟨g, hgU, hg⟩ := exists_expanding_map_of_lt_volume hU hUsub hvol
   have hshift (x : ℝ) (hx : x ∈ Icc a (a + c)) : x - a ∈ Icc 0 c :=
@@ -2021,7 +2033,7 @@ public theorem opx_horizontal_segment {a b c n : ℝ} (hc : 0 ≤ c) (hcn : c �
         (Icc 0 n).indicator (fun _ => ENNReal.ofReal c) y := by
       by_cases hy : y ∈ Icc 0 n
       · rw [indicator_of_mem hy]
-        exact volume_horizontal_section_le hS hSn hfree y
+        exact volume_section_le_of_segment_free hc hS hSn hfree y hy
       · rw [indicator_of_notMem hy]
         have he : (fun x : ℝ => (x, y)) ⁻¹' S = ∅ :=
           eq_empty_of_forall_notMem fun _ hx => hy (hSn hx).2
