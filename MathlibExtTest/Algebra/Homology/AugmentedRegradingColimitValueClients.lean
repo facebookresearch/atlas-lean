@@ -203,7 +203,7 @@ private lemma scale_zero_apply (n x : ℤ) : ((scale n).f 0).hom x = n * x := by
 
 private lemma I_isZero_X (i : ℤ) (hi : i ≠ 0) : IsZero (I.X i) := by
   change IsZero (if i = 0 then Z else (0 : C))
-  rw [if_neg hi]
+  rw [ite_eq_right hi]
   exact isZero_zero C
 
 private abbrev supported (n : ℤ) : (underCokernelNonnegativeProperty I).FullSubcategory :=
@@ -223,41 +223,47 @@ private def leg3 : supported 3 ⟶ supported 6 :=
     simpa only [show (3 : ℤ) * 2 = 6 from by decide] using scale_comp_scale 3 2))
 
 private def underDesc {T : Under I} (f : (supported 2).obj ⟶ T)
-    (g : (supported 3).obj ⟶ T) : (supported 6).obj ⟶ T :=
-  Under.homMk ((f.right : I ⟶ T.right) - (g.right : I ⟶ T.right)) (by
-    have hf : (2 : ℤ) • (f.right : I ⟶ T.right) = T.hom :=
-      (scale_comp 2 (f.right : I ⟶ T.right)).symm.trans (Under.w f)
-    have hg : (3 : ℤ) • (g.right : I ⟶ T.right) = T.hom :=
-      (scale_comp 3 (g.right : I ⟶ T.right)).symm.trans (Under.w g)
-    have h6f : (6 : ℤ) • (f.right : I ⟶ T.right) = (3 : ℤ) • T.hom := by
-      simpa only [smul_smul, show (3 : ℤ) * 2 = 6 from by decide] using
-        congrArg (fun z => (3 : ℤ) • z) hf
-    have h6g : (6 : ℤ) • (g.right : I ⟶ T.right) = (2 : ℤ) • T.hom := by
-      simpa only [smul_smul, show (2 : ℤ) * 3 = 6 from by decide] using
-        congrArg (fun z => (2 : ℤ) • z) hg
-    change scale 6 ≫ ((f.right : I ⟶ T.right) - (g.right : I ⟶ T.right)) = T.hom
-    simp only [Preadditive.comp_sub, scale_comp]
-    rw [h6f, h6g]
-    abel)
+    (g : (supported 3).obj ⟶ T) : (supported 6).obj ⟶ T := by
+  let f₀ : I ⟶ T.right := f.right
+  let g₀ : I ⟶ T.right := g.right
+  refine Under.homMk (f₀ - g₀) ?_
+  have hf : (2 : ℤ) • f₀ = T.hom :=
+    (scale_comp 2 f₀).symm.trans (Under.w f)
+  have hg : (3 : ℤ) • g₀ = T.hom :=
+    (scale_comp 3 g₀).symm.trans (Under.w g)
+  have h6f : (6 : ℤ) • f₀ = (3 : ℤ) • T.hom := by
+    simpa only [smul_smul, show (3 : ℤ) * 2 = 6 from by decide] using
+      congrArg (fun z => (3 : ℤ) • z) hf
+  have h6g : (6 : ℤ) • g₀ = (2 : ℤ) • T.hom := by
+    simpa only [smul_smul, show (2 : ℤ) * 3 = 6 from by decide] using
+      congrArg (fun z => (2 : ℤ) • z) hg
+  change scale 6 ≫ (f₀ - g₀) = T.hom
+  simp only [Preadditive.comp_sub, scale_comp]
+  rw [h6f, h6g]
+  abel
 
 private lemma leg2_desc {T : Under I} (f : (supported 2).obj ⟶ T)
     (g : (supported 3).obj ⟶ T) : leg2.hom ≫ underDesc f g = f := by
+  let f₀ : I ⟶ T.right := f.right
+  let g₀ : I ⟶ T.right := g.right
   apply Under.UnderMorphism.ext
-  change scale 3 ≫ ((f.right : I ⟶ T.right) - (g.right : I ⟶ T.right)) = (f.right : I ⟶ T.right)
-  have h : (3 : ℤ) • (g.right : I ⟶ T.right) = (2 : ℤ) • (f.right : I ⟶ T.right) :=
-    ((scale_comp 3 (g.right : I ⟶ T.right)).symm.trans (Under.w g)).trans
-      ((scale_comp 2 (f.right : I ⟶ T.right)).symm.trans (Under.w f)).symm
+  change scale 3 ≫ (f₀ - g₀) = f₀
+  have h : (3 : ℤ) • g₀ = (2 : ℤ) • f₀ :=
+    ((scale_comp 3 g₀).symm.trans (Under.w g)).trans
+      ((scale_comp 2 f₀).symm.trans (Under.w f)).symm
   simp only [Preadditive.comp_sub, scale_comp]
   rw [h]
   abel
 
 private lemma leg3_desc {T : Under I} (f : (supported 2).obj ⟶ T)
     (g : (supported 3).obj ⟶ T) : leg3.hom ≫ underDesc f g = g := by
+  let f₀ : I ⟶ T.right := f.right
+  let g₀ : I ⟶ T.right := g.right
   apply Under.UnderMorphism.ext
-  change scale 2 ≫ ((f.right : I ⟶ T.right) - (g.right : I ⟶ T.right)) = (g.right : I ⟶ T.right)
-  have h : (2 : ℤ) • (f.right : I ⟶ T.right) = (3 : ℤ) • (g.right : I ⟶ T.right) :=
-    ((scale_comp 2 (f.right : I ⟶ T.right)).symm.trans (Under.w f)).trans
-      ((scale_comp 3 (g.right : I ⟶ T.right)).symm.trans (Under.w g)).symm
+  change scale 2 ≫ (f₀ - g₀) = g₀
+  have h : (2 : ℤ) • f₀ = (3 : ℤ) • g₀ :=
+    ((scale_comp 2 f₀).symm.trans (Under.w f)).trans
+      ((scale_comp 3 g₀).symm.trans (Under.w g)).symm
   simp only [Preadditive.comp_sub, scale_comp]
   rw [h]
   abel
@@ -265,17 +271,20 @@ private lemma leg3_desc {T : Under I} (f : (supported 2).obj ⟶ T)
 private lemma underDesc_unique {T : Under I} (f : (supported 2).obj ⟶ T)
     (g : (supported 3).obj ⟶ T) (m : (supported 6).obj ⟶ T)
     (h2 : leg2.hom ≫ m = f) (h3 : leg3.hom ≫ m = g) : m = underDesc f g := by
+  let f₀ : I ⟶ T.right := f.right
+  let g₀ : I ⟶ T.right := g.right
+  let m₀ : I ⟶ T.right := m.right
   apply Under.UnderMorphism.ext
-  change (m.right : I ⟶ T.right) = (f.right : I ⟶ T.right) - (g.right : I ⟶ T.right)
+  change m₀ = f₀ - g₀
   have hf := congrArg (fun z : (supported 2).obj ⟶ T => z.right) h2
   have hg := congrArg (fun z : (supported 3).obj ⟶ T => z.right) h3
-  change scale 3 ≫ (m.right : I ⟶ T.right) = (f.right : I ⟶ T.right) at hf
-  change scale 2 ≫ (m.right : I ⟶ T.right) = (g.right : I ⟶ T.right) at hg
+  change scale 3 ≫ m₀ = f₀ at hf
+  change scale 2 ≫ m₀ = g₀ at hg
   rw [scale_comp] at hf hg
   calc
-    (m.right : I ⟶ T.right) =
-        (3 : ℤ) • (m.right : I ⟶ T.right) - (2 : ℤ) • (m.right : I ⟶ T.right) := by abel
-    _ = (f.right : I ⟶ T.right) - (g.right : I ⟶ T.right) := by rw [hf, hg]
+    m₀ =
+        (3 : ℤ) • m₀ - (2 : ℤ) • m₀ := by abel
+    _ = f₀ - g₀ := by rw [hf, hg]
 
 private abbrev D := pair (supported 2) (supported 3)
 private abbrev inclusion := (underCokernelNonnegativeProperty I).ι
@@ -361,9 +370,10 @@ private lemma scale_six_mod : scale 6 ≫ modSix = 0 := by
     apply ModuleCat.hom_ext
     apply LinearMap.ext
     intro x
-    change intToSix.hom (((scale 6).f 0).hom x) = 0
+    let x₀ : ℤ := x
+    change intToSix.hom (((scale 6).f 0).hom x₀) = 0
     rw [scale_zero_apply]
-    change ((6 * x : ℤ) : ZMod 6) = 0
+    change ((6 * x₀ : ℤ) : ZMod 6) = 0
     simp only [Int.cast_mul, show ((6 : ℤ) : ZMod 6) = 0 from by decide, zero_mul]
   · exact (I_isZero_X i hi).eq_of_src _ _
 
@@ -489,7 +499,7 @@ private instance identityReflection : i.ReflectsAdmissibleExact where
     change S.ShortExact
     simpa only [ShortComplex.map_id] using hS
 
-private def kernelClosure : ∀ {U V : C} (f : U ⟶ V) [Epi f],
+private theorem kernelClosure : ∀ {U V : C} (f : U ⟶ V) [Epi f],
     i.essImage U → i.essImage V → i.essImage (kernel f) := by
   intro U V f _ _ _
   exact ⟨kernel f, ⟨Iso.refl _⟩⟩
