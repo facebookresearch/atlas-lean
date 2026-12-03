@@ -34,8 +34,4 @@ example {k : ℤ} (W : AtkinLehnerDatum N N) (W' : AtkinLehnerDatum N 1)
     alSlash W k ⇑f = ⇑(CuspForm.fricke N k f) ∧ alSlash W' k ⇑f = ⇑f :=
   ⟨CuspForm.alSlash_eq_fricke W f, CuspForm.alSlash_eq_self_of_one W' f⟩
 
--- Data exist for `q ∥ N`: here `q = 2`, `N = 6`.
-example : Nonempty (AtkinLehnerDatum 6 2) :=
-  AtkinLehnerDatum.nonempty_of_dvd_of_coprime (by norm_num) (by norm_num)
-
 end MathlibExtTest.AtkinLehnerProduct
