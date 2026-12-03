@@ -62,8 +62,8 @@ example {P : Op 2} (hP : Pᴴ = P) (hPP : P * P = P)
     IsCorrectable P (fun E : locatedErrorSpace (Finset.univ : Finset (Fin 2)) => (E : Op 2)) :=
   isCorrectable_two_mul_located_of_unknownErrors hP hPP h _ (by decide)
 
--- Not knowing the location is substantive: the full one-qubit code cannot simultaneously undo
--- the identity and a phase flip. The latter has opposite diagonal entries on its two basis states.
+-- Even on a specified qubit the error can be unknown: the full one-qubit code cannot undo both
+-- identity and a phase flip. The latter has opposite diagonal entries on its two basis states.
 example : ¬ IsCorrectable (1 : Op 1)
     (fun e : {e : (Bits 1) × (Bits 1) // pauliWeight e.1 e.2 ≤ 1} => pauli e.1.1 e.1.2) := by
   intro h
