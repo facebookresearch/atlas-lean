@@ -10,7 +10,7 @@ module
 
 public import MathlibExt.Combinatorics.Enumerative.StirlingLuckyBounds
 import MathlibExt.Combinatorics.Enumerative.StirlingFirstUnluckyRun
-import all MathlibExt.Combinatorics.Enumerative.StirlingLuckyDisplacement
+import MathlibExt.Combinatorics.Enumerative.StirlingLuckyDisplacement
 
 /-!
 # The second lucky Stirling car at the midpoint

@@ -20,5 +20,16 @@ example : stirlingLuckySet (n := 3) ![3, 3, 1, 2, 2, 1] = {1, 3, 4} := by decide
 -- At the same odd order, with first preference 1, only cars 1 and 3 are lucky.
 example : stirlingLuckySet (n := 3) ![1, 1, 3, 3, 2, 2] = {1, 3} := by decide +kernel
 
--- The even-order example has midpoint preference 2 and exactly two lucky cars.
-example : stirlingLuckySet (n := 2) ![1, 2, 2, 1] = {1, 2} := stirlingLuckySet_small.2
+-- Invoke each clause through this ordinary import. Order two is the smallest possible
+-- even midpoint case; order three exercises the conditional odd clause.
+example : let w : Fin 4 → ℕ := ![1, 2, 2, 1]
+    w 0 = 1 ∧ w 1 = 2 ∧ (stirlingLuckySet (n := 2) w).card = 2 := by
+  dsimp only
+  exact (stirling_second_lucky_eq_n 2 _ (by decide +kernel) (by decide +kernel)
+    (by decide +kernel) 0 1 rfl rfl).1 (by decide)
+
+example : let w : Fin 6 → ℕ := ![1, 1, 3, 3, 2, 2]
+    w 2 = 3 ∧ (stirlingLuckySet (n := 3) w).card = 2 := by
+  dsimp only
+  exact (stirling_second_lucky_eq_n 3 _ (by decide +kernel) (by decide +kernel)
+    (by decide +kernel) 0 2 rfl rfl).2 (by decide) rfl
