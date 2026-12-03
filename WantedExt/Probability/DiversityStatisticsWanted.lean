@@ -64,21 +64,6 @@ theorem_wanted shannonCount_superpolynomial
       (fun N : ℕ => (shannonCount N : ℝ) / |q.eval (N : ℝ)|)
       Filter.atTop Filter.atTop
 
-/-- **Proposition 1** (quoted from Rosenberg, Thm. 2.7): for a
-probability vector `p` on `I ≥ 2` cells with at least two
-nonzero entries, `J = ∑ p_i^2` and `M = max p_i`,
-`M_min(J) ≤ M ≤ M_max(J)`.
-
-Source: Bradley K. Moon and Noah A. Rosenberg,
-"Integer Sequences for Diversity Statistics", Journal of
-Integer Sequences 29 (2026), Article 26.1.5, Proposition 1 (`jis-2026-26.1.5-prop-1`). `M` is any
-greatest value of `p`. -/
-theorem_wanted diversityMmin_le_max_le_diversityMmax {I : ℕ} (hI : 2 ≤ I) (p : Fin I → ℝ)
-    (hp0 : ∀ i, 0 ≤ p i) (hp1 : ∑ i, p i = 1)
-    (hp2 : ∃ i j, i ≠ j ∧ p i ≠ 0 ∧ p j ≠ 0)
-    (M : ℝ) (hM : IsGreatest (Set.range p) M) :
-    diversityMmin (∑ i, p i ^ 2) ≤ M ∧ M ≤ diversityMmax I (∑ i, p i ^ 2)
-
 /-- **Theorem 3**: for a probability vector `p` on `I ≥ 2`
 cells with at least two nonzero entries and Gini-Simpson index
 `H = 1 - ∑ p_i^2`, the Shannon index satisfies
