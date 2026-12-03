@@ -1,18 +1,27 @@
 # Depth reached by SOO along an optimal branch
 
 Let $(X_{h,i}, x_{h,i})$ be a [hierarchical partition](../hierarchical-partition.md) of a set $\mathcal X$ with
-branching factor $K$, let $\ell$ be a [semi-metric](../semi-metric.md) on $\mathcal X$, let
-$f \colon \mathcal X \to \mathbb{R}$ be [locally smooth around a maximizer](../local-smoothness-around-a-maximizer.md)
-$x^*$ with respect to $\ell$, with maximum $f^* = f(x^*)$, and let $\delta$
-[bound the diameters of the cells](../bounded-diameters.md). For $l \ge 0$ let
+branching factor $K$, let $\ell$ be a [semi-metric](../semi-metric.md) on $\mathcal X$, and let
+$f \colon \mathcal X \to \mathbb{R}$ be locally smooth around a maximizer $x^* \in \mathcal X$ with respect to $\ell$,
+the condition of [local smoothness around a maximizer](../local-smoothness-around-a-maximizer.md) at the point $x^*$:
+$f(x) \le f(x^*)$ and $f(x^*) - f(x) \le \ell(x, x^*)$ for every $x \in \mathcal X$. Let $f^* = f(x^*)$, and let
+$\delta$ [bound the diameters of the cells](../bounded-diameters.md). For $l \ge 0$ let
 $I_l = \{i : 0 \le i \le K^l - 1, \ f(x_{l,i}) + \delta(l) \ge f^*\}$. Let $H \ge 1$ and $t \ge 1$ be integers, and
-consider a run of [SOO](soo.md) with budget $n \ge t$ and the constant depth function equal to $H$. Let $h^*_t$ be the
-largest depth of a node whose cell contains $x^*$ among the first $t$ nodes that the run expands (the first is the
-root). Then, for every integer $h$ with $0 \le h \le H$,
+consider a run of [SOO](soo.md) with budget $n \ge t$ and the constant depth function equal to $H$, which expands the
+nodes $e_0, e_1, \dots$ in this order (the first is the root). Then, for every integer $h$ with $0 \le h \le H$, if
 
 $$
-t \ge H \sum_{l=0}^{h} |I_l| \quad \text{implies} \quad h^*_t \ge h.
+t \ge H \sum_{l=0}^{h} \lvert I_l \rvert,
 $$
+
+one of the first $t$ nodes $e_0, \dots, e_{t-1}$ that the run expands has a cell that contains $x^*$ and a depth at
+least $h$.
+
+## Remarks
+
+Let $h^*_t$ be the largest depth of a node whose cell contains $x^*$ among $e_0, \dots, e_{t-1}$; it exists, as $e_0$
+is the root, whose cell is $\mathcal X$. The conclusion is $h^*_t \ge h$, the form in which the sources state it, and
+the proof below uses this notation.
 
 The sources state this for any depth function, with $h_{\max}(t)$ in place of $H$. For a depth function that is not
 constant along the run, that statement can fail, as can the loss bound deduced from it: see the example on the page of
@@ -66,20 +75,3 @@ $$
   paper.
 - R. Munos, *Optimistic optimization of a deterministic function without the knowledge of its smoothness*, Advances
   in Neural Information Processing Systems 24 (NeurIPS 2011), Lemma 2.
-
-## Depends on
-
-- [Hierarchical partition](../hierarchical-partition.md)
-- [Semi-metric](../semi-metric.md)
-- [Local smoothness around a maximizer](../local-smoothness-around-a-maximizer.md)
-- [Bounded diameters of the cells](../bounded-diameters.md)
-- [Simultaneous optimistic optimization (SOO)](soo.md)
-- [Cardinality of a finite set](../../../../../../SetTheory/finite-sets/cardinality-of-finite-sets/card.md)
-- [Sum over a finite set](../../../../../../Algebra/big-operators/sums-and-products-over-finite-sets/sum.md)
-
-## Proof depends on
-
-- [Counting through a map that is injective on a finite set](../../../../../../SetTheory/finite-sets/cardinality-of-finite-sets/card-le-card-of-inj-on.md)
-- [Cardinality of a union of two finite sets](../../../../../../SetTheory/finite-sets/cardinality-of-finite-sets/card-union-le.md)
-- [Sum over the empty range](../../../../../../Algebra/big-operators/sums-and-products-over-finite-sets/sum-range-zero.md)
-- [Last term of a sum over a range](../../../../../../Algebra/big-operators/sums-and-products-over-finite-sets/sum-range-succ.md)

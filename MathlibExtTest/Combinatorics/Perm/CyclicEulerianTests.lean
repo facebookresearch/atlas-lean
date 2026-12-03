@@ -82,4 +82,31 @@ example : (∑ r : Fin 2, (descentBinomialPolynomial 2
   simpa only [Fin.val_zero, pow_zero, map_one, one_mul, hd, hv,
     show (2 : ℚ) * 2 = 4 by norm_num] using h
 
+example :
+    (∀ r : Fin 3,
+      (descentBinomialPolynomial 3
+        (descentNumber (headFixingHom 2 (Equiv.swap (0 : Fin 2) 1) *
+          finRotate 3 ^ r.val))).eval 2 = (![1, 0, 1] : Fin 3 → ℚ) r) ∧
+    (∑ r : Fin 3,
+      (descentBinomialPolynomial 3
+        (descentNumber (headFixingHom 2 (Equiv.swap (0 : Fin 2) 1) *
+          finRotate 3 ^ r.val))).eval 2) = 2 := by
+  constructor
+  · intro r
+    have hd : descentNumber (headFixingHom 2 (Equiv.swap (0 : Fin 2) 1) *
+        finRotate 3 ^ r.val) = (![1, 2, 1] : Fin 3 → ℕ) r := by
+      rw [fixed_tail]
+      fin_cases r <;> unfold descentNumber descentPositions <;> decide
+    rw [hd]
+    fin_cases r <;>
+      norm_num [descentBinomialPolynomial_eq_prod, Finset.prod_range_succ, Nat.factorial]
+  · have h := descentBinomial_rotation_average_two 2 (0 : Fin 3)
+      (Equiv.swap (0 : Fin 2) 1)
+    have hd : descentNumber (Equiv.swap (0 : Fin 2) 1) = 1 := by
+      unfold descentNumber descentPositions
+      decide
+    have hv : (descentBinomialPolynomial 2 1).eval 2 = 1 := by
+      norm_num [descentBinomialPolynomial_eq_prod, Finset.prod_range_succ, Nat.factorial]
+    simpa only [Fin.val_zero, pow_zero, one_mul, hd, hv, mul_one] using h
+
 end CyclicEulerianTests

@@ -25,7 +25,9 @@ such labelings is `choose(N+m-1-d,N)`.
 The stable-sort fiber `sort f = σ` is equivalent to descent labelings by `f ↦ f ∘ σ`, with
 inverse `g ↦ g ∘ σ⁻¹`.
 
-Reference: Stanley, *Enumerative Combinatorics*, Volume 1, Chapter 3.
+Reference: Stanley, *Enumerative Combinatorics*, Volume 1, second edition, Definition
+1.4.10 and Lemmas 1.4.11 and 1.4.12(a). Stanley uses weakly decreasing compatible
+labelings; reversing the finite alphabet gives the weakly increasing convention here.
 -/
 
 @[expose] public section

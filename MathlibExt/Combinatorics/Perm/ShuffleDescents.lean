@@ -26,7 +26,7 @@ between the blocks, meaning `j+1=p`. Thus a two-block shuffle has at most one de
 descents characterize the identity permutation, and a positive length `n` gives fewer than `n`
 descents.
 
-Reference: Stanley, *Enumerative Combinatorics*, Volume 1, Chapter 1.
+Reference: Stanley, *Enumerative Combinatorics*, Volume 1, second edition, §1.4.
 -/
 
 @[expose] public section

@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/Combinatorics/Words/PisaRelativePosition.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "5b029a123c1a0bd20caa0c211f9b073543667b3fde795ac5ec5e1f242d4012c2", "rationale": "Moved from WantedExt/Combinatorics/RelativePositionBinaryWordsWanted.lean when the wanted statement was proved; same name and statement. Also: Use the existing prefix-count congruence lemma from the shared binary-word module. Also: Use Nat.count_congr from the dedicated natural-number counting module."}
+  ]
+}

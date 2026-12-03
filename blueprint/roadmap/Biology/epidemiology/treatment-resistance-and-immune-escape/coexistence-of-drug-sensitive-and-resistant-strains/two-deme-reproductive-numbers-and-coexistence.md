@@ -15,7 +15,7 @@ Unlike the well-mixed case, comparing $R_0^w$ with $R_0^r$ no longer determines 
 ## Depends on
 
 - [Competitive exclusion of drug-sensitive and resistant strains under partial treatment](competitive-exclusion-under-partial-treatment.md)
-- [Basic reproduction number of the next-generation matrix](../../next-generation-matrix-and-the-basic-reproductio/r0.md)
+- [Basic reproduction number of the next-generation matrix](../../reproduction-numbers/next-generation-matrix-and-the-basic-reproductio/r0.md)
 
 ## Proof depends on
 

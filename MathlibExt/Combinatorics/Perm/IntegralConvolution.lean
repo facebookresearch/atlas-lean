@@ -16,7 +16,7 @@ public import Mathlib.Algebra.MonoidAlgebra.Basic
 public import Mathlib.Tactic.Ring
 
 /-!
-# Integral convolution and the parameter-signed lambda elements
+# Integral convolution and parameter signs
 
 For a commutative ring `R`, define `C_n(m)` in `R[S_n]` by summing every labeling `f : Fin n →
 Fin m`, with contribution `sign(sort f) [sort f]`. Its coefficient at `σ` is the size of the
@@ -25,10 +25,15 @@ sorting fiber at `σ`, multiplied by `sign σ`.
 These elements satisfy `C_n(a)C_n(b)=C_n(ab)` for all natural parameters. The empty word gives
 `C_0(m)=1`; a positive word with empty alphabet gives `C_n(0)=0`.
 
-For `m>0`, the parameter-signed lambda element is `λ_n(m)=(-1)^(m-1) C_n(m)`. Its composition
-law is `λ_n(l)λ_n(m)=(-1)^((l-1)(m-1)) λ_n(lm)` for positive `l,m`.
+The parameter-signed element is `Λ_n(m)=(-1)^(m-1) C_n(m)`, with subtraction in `ℕ`. Its
+composition law is `Λ_n(l)Λ_n(m)=(-1)^((l-1)(m-1)) Λ_n(lm)` for positive `l,m`. This
+definition specifies its parameter sign directly.
 
-Reference: Loday, *Cyclic Homology*, Section 4.5.
+The multiplication identity is the tensor-bialgebra form of the composition law for
+convolution powers of the identity, with odd generators giving the permutation signs.
+For that law in commutative or cocommutative graded bialgebras, see F. Patras,
+*La décomposition en poids des algèbres de Hopf*, Ann. Inst. Fourier 43 (1993),
+1067–1087, Proposition 1.4, credited there to Gerstenhaber and Schack.
 -/
 
 @[expose] public section
@@ -80,7 +85,7 @@ theorem integralConvolutionElement_coefficient (n m : ℕ) (σ : Perm (Fin n)) :
   classical
   rw [integralConvolutionElement_eq_fiber_sum]
   simp only [MonoidAlgebra.coeff_sum, Finsupp.finsetSum_apply, MonoidAlgebra.coeff_single,
-    Finsupp.single_apply, Finset.sum_ite_eq', Finset.mem_univ, if_true]
+    Finsupp.single_apply, Finset.sum_ite_eq', Finset.mem_univ, ite_true]
 
 /-- Let `R` be a commutative ring, `n,m : ℕ`, and `σ ∈ S_(n+1)`. The coefficient of `[σ]` in
 `integralConvolutionElement R (n+1) m` is `Nat.choose (n+m-descentNumber σ) (n+1) * sign(σ)`,
@@ -136,7 +141,7 @@ theorem integralConvolutionElement_mul (n a b : ℕ) :
 theorem integralConvolutionElement_degree_zero (m : ℕ) :
     integralConvolutionElement R 0 m = 1 := by
   classical
-  letI : Unique (Fin 0 → Fin m) :=
+  let : Unique (Fin 0 → Fin m) :=
     { default := Fin.elim0, uniq := fun f => funext (fun i => Fin.elim0 i) }
   have hs : Tuple.sort (default : Fin 0 → Fin m) = 1 := Subsingleton.elim _ _
   rw [integralConvolutionElement, Fintype.sum_unique, hs]
@@ -147,21 +152,28 @@ because no labeling `Fin n → Fin 0` exists. -/
 theorem integralConvolutionElement_zero_parameter (n : ℕ) (hn : 0 < n) :
     integralConvolutionElement R n 0 = 0 := by
   classical
-  haveI : IsEmpty (Fin n → Fin 0) :=
+  let : IsEmpty (Fin n → Fin 0) :=
     ⟨fun f => Fin.elim0 (f ⟨0, hn⟩)⟩
   rw [integralConvolutionElement, Finset.univ_eq_empty, Finset.sum_empty]
 
-/-- Let `R` be a commutative ring and `n,m : ℕ`. Define `C_n(m) = ∑ f : Fin n → Fin m, sign(sort
-f) [sort f]` in `R[S_n]`, with integer signs cast to `R`. For `0<m`, `trueLambdaElement R n m
-hm = (-1:R)^(m-1) • C_n(m)`. The sign depends on the positive parameter `m`. -/
-def trueLambdaElement (n m : ℕ) (_hm : 0 < m) : MonoidAlgebra R (Perm (Fin n)) :=
+/-- For a commutative ring `R` and `n,m : ℕ`, multiply the signed stable-sort sum `C_n(m)` by
+the parameter sign `(-1:R)^(m-1)`. Subtraction is in `ℕ`, so the element is defined also at
+`m = 0`; positivity is needed only for its composition law. -/
+def parameterSignedConvolutionElement (n m : ℕ) : MonoidAlgebra R (Perm (Fin n)) :=
   (-1 : R) ^ (m - 1) • integralConvolutionElement R n m
 
-/-- For a commutative ring `R` and `m : ℕ` with `0<m`, `trueLambdaElement R 0 m hm = (-1:R)^(m-1)
-• 1` in `R[S_0]`. -/
-theorem trueLambdaElement_degree_zero (m : ℕ) (hm : 0 < m) :
-    trueLambdaElement R 0 m hm = (-1 : R) ^ (m - 1) • (1 : MonoidAlgebra R (Perm (Fin 0))) := by
-  rw [trueLambdaElement, integralConvolutionElement_degree_zero]
+/-- For every parameter `m : ℕ`, the degree-zero parameter-signed element is
+`(-1:R)^(m-1) • 1` in `R[S_0]`. -/
+theorem parameterSignedConvolutionElement_degree_zero (m : ℕ) :
+    parameterSignedConvolutionElement R 0 m =
+      (-1 : R) ^ (m - 1) • (1 : MonoidAlgebra R (Perm (Fin 0))) := by
+  rw [parameterSignedConvolutionElement, integralConvolutionElement_degree_zero]
+
+/-- For a positive word length, the parameter-signed element at the empty alphabet is zero. -/
+theorem parameterSignedConvolutionElement_zero_parameter (n : ℕ) (hn : 0 < n) :
+    parameterSignedConvolutionElement R n 0 = 0 := by
+  rw [parameterSignedConvolutionElement, integralConvolutionElement_zero_parameter R n hn,
+    smul_zero]
 
 private theorem trueLambda_sign_composition (a b : ℕ) :
     (-1 : R) ^ a * (-1 : R) ^ b =
@@ -176,21 +188,47 @@ private theorem trueLambda_sign_composition (a b : ℕ) :
   conv_rhs => rw [← pow_add, ht, pow_add, pow_mul]
   simp only [neg_one_sq, one_pow, one_mul]
 
-/-- For a commutative ring `R`, `n,l,m : ℕ`, and `0<l`, `0<m`, the signed lambda elements satisfy
-`λ_n(l) * λ_n(m) = (-1:R)^((l-1)*(m-1)) • λ_n(l*m)`, where `λ_n(r)=trueLambdaElement R n r` at
-a positive parameter. -/
-theorem trueLambdaElement_mul (n l m : ℕ) (hl : 0 < l) (hm : 0 < m) :
-    trueLambdaElement R n l hl * trueLambdaElement R n m hm =
-      (-1 : R) ^ ((l - 1) * (m - 1)) • trueLambdaElement R n (l * m) (Nat.mul_pos hl hm) := by
+/-- For a commutative ring `R` and positive parameters `l,m`, the parameter-signed elements
+satisfy `Λ_n(l) * Λ_n(m) = (-1:R)^((l-1)*(m-1)) • Λ_n(l*m)`. -/
+theorem parameterSignedConvolutionElement_mul (n l m : ℕ) (hl : 0 < l) (hm : 0 < m) :
+    parameterSignedConvolutionElement R n l * parameterSignedConvolutionElement R n m =
+      (-1 : R) ^ ((l - 1) * (m - 1)) • parameterSignedConvolutionElement R n (l * m) := by
   cases l with
   | zero => omega
   | succ a =>
     cases m with
     | zero => omega
     | succ b =>
-      rw [trueLambdaElement, trueLambdaElement, smul_mul_assoc, mul_smul_comm,
-        integralConvolutionElement_mul, smul_smul, trueLambdaElement, smul_smul]
+      rw [parameterSignedConvolutionElement, parameterSignedConvolutionElement,
+        smul_mul_assoc, mul_smul_comm, integralConvolutionElement_mul, smul_smul,
+        parameterSignedConvolutionElement, smul_smul]
       simp only [Nat.succ_sub_one]
       rw [trueLambda_sign_composition]
+
+/-- For a commutative ring `R`, `n,m : ℕ`, and `hm : 0 < m`,
+`trueLambdaElement R n m hm = (-1:R)^(m-1) • integralConvolutionElement R n m`.
+The proof parameter retains the original positive-parameter call signature. -/
+@[deprecated "Use `parameterSignedConvolutionElement` without the positivity proof."
+  (since := "2026-12-03")]
+abbrev trueLambdaElement (n m : ℕ) (_hm : 0 < m) : MonoidAlgebra R (Perm (Fin n)) :=
+  parameterSignedConvolutionElement R n m
+
+/-- For a commutative ring `R`, `m : ℕ`, and `hm : 0 < m`,
+`trueLambdaElement R 0 m hm = (-1:R)^(m-1) • 1` in `R[S_0]`. -/
+@[deprecated "Use `parameterSignedConvolutionElement_degree_zero` without the positivity proof."
+  (since := "2026-12-03")]
+theorem trueLambdaElement_degree_zero (m : ℕ) (hm : 0 < m) :
+    trueLambdaElement R 0 m hm =
+      (-1 : R) ^ (m - 1) • (1 : MonoidAlgebra R (Perm (Fin 0))) :=
+  parameterSignedConvolutionElement_degree_zero R m
+
+/-- For a commutative ring `R`, `n,l,m : ℕ`, and positive-parameter proofs `hl` and `hm`,
+`trueLambdaElement R n l hl * trueLambdaElement R n m hm` equals
+`(-1:R)^((l-1)*(m-1)) • trueLambdaElement R n (l*m) (Nat.mul_pos hl hm)`. -/
+@[deprecated "Use `parameterSignedConvolutionElement_mul`." (since := "2026-12-03")]
+theorem trueLambdaElement_mul (n l m : ℕ) (hl : 0 < l) (hm : 0 < m) :
+    trueLambdaElement R n l hl * trueLambdaElement R n m hm =
+      (-1 : R) ^ ((l - 1) * (m - 1)) • trueLambdaElement R n (l * m) (Nat.mul_pos hl hm) :=
+  parameterSignedConvolutionElement_mul R n l m hl hm
 
 end Equiv.Perm
