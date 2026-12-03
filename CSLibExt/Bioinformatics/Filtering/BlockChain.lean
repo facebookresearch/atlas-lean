@@ -25,7 +25,62 @@ public import Mathlib.Algebra.Order.Archimedean.Real.Basic
 /-!
 # The block-chain lemma for edit-distance neighbours
 
-Draft.
+SlideSort (Shimizu and Tsuda 2011) finds all pairs of strings of a common length `ℓ` within
+unit-cost edit distance `d` of each other, the neighbours. It cuts the positions `0, …, ℓ - 1`
+into `b` consecutive blocks of widths `w 0, …, w (b - 1)`, block `i` starting at
+`q i = w 0 + ⋯ + w (i - 1)`, and searches for patterns: increasing block indices
+`y 0 < ⋯ < y (k - 1)` with a word of length `w (y m)` for each `m`, which match a string with
+integer offsets `p` when each word occurs at position `q (y m) + p m`. The block-chain lemma says
+that for `b > d` two neighbours share a pattern of `b - d` blocks, matching one of them with all
+offsets `0` and the other with offsets of absolute value at most `⌊d / 2⌋`: an optimal alignment
+has at most `d` mismatch and gap columns, so it copies at least `b - d` blocks exactly, and as many
+gaps in each string, at most `⌊d / 2⌋`, so it shifts no block by more than that.
+
+Strings are lists over a type with a Boolean equality test that agrees with equality; positions,
+blocks and the entries of patterns are numbered from `0`, and block widths may be `0`.
+
+## Main definitions
+
+* `Pattern`, `Pattern.Matches`: patterns over a block partition and matching with offsets.
+* `IsCanonicalMatch`: the canonical match of two strings, their lexicographically smallest pair
+  `(y, p)` of blocks and offsets, compared on the blocks first.
+* `canonicalCheck`: deciding canonicity in the cost monad `TimeM`.
+* `gapOpenings`, `affineCost`: gap openings and the affine gap cost `f + gₒ γo + gₑ γe` of an
+  alignment.
+
+## Main results
+
+* `block_chain_lemma`: the block-chain lemma (Theorem 1 of the source); every neighbour pair of a
+  collection is a pair sharing such a pattern; pruning the pattern tree at patterns matched by
+  fewer than two strings, or by none with all offsets `0`, loses no such pair; the banded
+  verification `bandedEditDistance` decides neighbourhood with `(ℓ + 1)(2 d + 1)` operations;
+  neighbours have exactly one canonical match, and `canonicalCheck` decides canonicity with at most
+  `2 d ℓ` operations; and, for affine gap costs with `γo ≥ 0`, the gap counts of an alignment of
+  strings of equal length, the bound `2 g γe ≤ d - 2 γo`, and, for `γe ≥ 1`, the block-chain lemma
+  with offsets of absolute value at most `max(0, ⌊(d - 2 γo) / (2 γe)⌋)`.
+
+## Implementation notes
+
+* An optimal unit-cost alignment comes from `exists_alignmentScore_eq_nwScore` and
+  `editDistance_distance_eq_neg_nwScore`, and is cut into one alignment per block of the first
+  string. A block whose alignment has no mismatch or gap column is copied exactly, at an offset
+  between minus the number of gaps in the second string and the number of gaps in the first.
+* For affine gap costs the pattern needs `γe ≥ 1`, which bounds the number of mismatch and gap
+  columns by `d`: with `γe < 1` a long run of deletions can cover more than `d` blocks, and the
+  tests give two strings with an alignment of cost `d` that share no pattern of `b - d` blocks.
+  The bound `2 g γe ≤ d - 2 γo` needs only `γo ≥ 0`.
+* The cost model of `canonicalCheck` charges one operation per entry compared; that of
+  `bandedEditDistance` one per band position.
+* The enumeration of the pattern tree in depth-first order and the radix sort that groups equal
+  block contents are not modelled: the facts above, pruning included, are what their correctness
+  needs.
+
+## References
+
+* K. Shimizu and K. Tsuda, *SlideSort: all pairs similarity search for short reads*,
+  Bioinformatics 27(4) (2011), 464–470, Section 2 (Theorem 1), Sections 2.1–2.2 (pattern growth,
+  canonical matches, Eq. (2)) and Section 2.3 (gap costs, Eq. (3)),
+  <https://doi.org/10.1093/bioinformatics/btq677>.
 -/
 
 @[expose] public section
@@ -970,43 +1025,47 @@ theorem canonicalCheck_spec [BEq α] [LawfulBEq α] {ℓ d b k : ℕ} (w : Fin b
 
 /-! ### The block-chain lemma and SlideSort -/
 
-/-- **Block-chain lemma for edit-distance neighbours** (Shimizu and Tsuda 2011, Theorem 1 and
-Sections 2.1–2.3). Let `ℓ, d, b ∈ ℕ` and let `w : Fin b → ℕ` be the widths of `b` consecutive
-blocks of positions `0, …, ℓ - 1`, so `w 0 + ⋯ + w (b - 1) = ℓ`, block `i` starting at
-`q i = w 0 + ⋯ + w (i - 1)` (blocks and positions numbered from `0`; widths `0` allowed). Strings
-are lists over a type with a Boolean equality test that agrees with equality, `D(s, t)` is their
-unit-cost edit distance (`editDistance`), and `s`, `t` are neighbours when `D(s, t) ≤ d`. Patterns
-and matching with offsets are `Pattern` and `Pattern.Matches`, and a bounded offset is an integer
-`r` with `-⌊d / 2⌋ ≤ r ≤ ⌊d / 2⌋`.
+/-- **Block-chain lemma for edit-distance neighbours.** (Shimizu and Tsuda 2011.)
+Let `ℓ, d, b ∈ ℕ` and let `w : Fin b → ℕ` be the widths of `b` consecutive blocks of the
+positions `0, …, ℓ - 1`, so `w 0 + ⋯ + w (b - 1) = ℓ`, block `i` starting at position
+`q i = w 0 + ⋯ + w (i - 1)` (blocks and positions numbered from `0`, widths `0` allowed).
+Strings are lists over a type with a Boolean equality test that agrees with equality, `D(s, t)`
+is their unit-cost edit distance (`editDistance`), and `s`, `t` are neighbours when
+`D(s, t) ≤ d`. Patterns and matching with offsets are `Pattern` and `Pattern.Matches`, and an
+offset `r ∈ ℤ` is bounded when `-⌊d / 2⌋ ≤ r ≤ ⌊d / 2⌋`.
 
-1. (The block-chain lemma) If `b > d` and `s`, `t` are neighbours of length `ℓ`, some pattern
+1. (The block-chain lemma.) If `b > d` and `s`, `t` are neighbours of length `ℓ`, some pattern
    `X` of length `b - d` matches `s` with all offsets `0` and `t` with bounded offsets.
-2. So, for strings `S 0, …, S (n - 1)` of length `ℓ` and `b > d`, every pair `(i, j)` with
-   `D(S i, S j) ≤ d` is a pair sharing such a pattern, matching `S i` with all offsets `0` and
-   `S j` with bounded offsets.
-3. (Pruning) If a pattern `X` of length `b - d` matches `S i` with all offsets `0` and `S j` with
-   bounded offsets, for `i ≠ j`, then for every `k ≤ b - d` the pattern of the first `k` blocks
-   of `X` matches two strings `S i₁`, `S i₂` with `i₁ ≠ i₂`, each with bounded offsets, and some
-   `S i₀` with all offsets `0`: pruning a pattern matched by fewer than two strings, or by none
-   with all offsets `0`, loses no such pair.
-4. (Banded verification) For lists `s`, `t` with `|s| = ℓ`, `bandedEditDistance s t d`, which
-   fills the diagonal band of width `2 d + 1` of the edit-distance table, returns
-   `min(D(s, t), d + 1)` with exactly `(ℓ + 1)(2 d + 1)` operations, so its value is at most `d`
-   exactly when `D(s, t) ≤ d`; and `(ℓ + 1)(2 d + 1) ≤ 6 d ℓ` when `d, ℓ ≥ 1`.
-5. (Canonical matches) If `b > d` and `s`, `t` are neighbours of length `ℓ`, exactly one pair
+2. So, if `b > d`, for strings `S 0, …, S (n - 1)` of length `ℓ`, every pair `(i, j)` with
+   `D(S i, S j) ≤ d` shares such a pattern, which matches `S i` with all offsets `0` and `S j`
+   with bounded offsets.
+3. (Pruning.) If a pattern `X` of length `b - d` matches `S i` with all offsets `0` and `S j` with
+   bounded offsets, where `i ≠ j`, then for every `k ≤ b - d` the pattern of the first `k` blocks
+   of `X` and their words matches two strings `S i₁` and `S i₂` with `i₁ ≠ i₂`, each with bounded
+   offsets, and some string `S i₀` with all offsets `0`. So pruning the patterns matched by fewer
+   than two strings, or by none with all offsets `0`, loses no such pair.
+4. (Banded verification.) For lists `s`, `t` with `|s| = ℓ`, the banded edit distance
+   `bandedEditDistance s t d`, which fills the diagonal band of width `2 d + 1` of the
+   edit-distance table, returns `min(D(s, t), d + 1)` with exactly `(ℓ + 1)(2 d + 1)` operations,
+   so its value is at most `d` exactly when `D(s, t) ≤ d`; and `(ℓ + 1)(2 d + 1) ≤ 6 d ℓ` when
+   `d ≥ 1` and `ℓ ≥ 1`.
+5. (Canonical matches.) If `b > d` and `s`, `t` are neighbours of length `ℓ`, exactly one pair
    `(y, p)` with `y : Fin (b - d) → Fin b` and `p : Fin (b - d) → ℤ` is their canonical match
-   (`IsCanonicalMatch`); and for `b > d`, every match `(y, p)` of `s` and `t` (as in
-   `IsCanonicalMatch`, with `y : Fin (b - d) → Fin b`) and lists `s`, `t`, the check
-   `canonicalCheck` returns `true` exactly when `(y, p)` is canonical, with at most `2 d ℓ`
-   operations.
-6. (Affine gap costs) Let `A` be an alignment of lists `s`, `t` of length `ℓ`, and let
-   `γo, γe ∈ ℝ`. Let `g` and `g'` be the numbers of columns of `A` pairing a gap with a letter
-   and a letter with a gap, `gₑ` the number of its gap columns (`gapColumns`) and `gₒ` its number
-   of gap openings (`gapOpenings`). Then `g = g'`, `gₑ = 2 g`, and `gₒ ≥ 2` when `g > 0`. If
-   `γo ≥ 0` and the affine gap cost `affineCost γo γe A` is at most `d`, then
+   (`IsCanonicalMatch`). If `b > d`, then for all lists `s`, `t` and every match `(y, p)` of them
+   with `y : Fin (b - d) → Fin b` (a match as in `IsCanonicalMatch`), `canonicalCheck` returns
+   `true` exactly when `(y, p)` is canonical, and charges at most `2 d ℓ` operations.
+6. (Affine gap costs.) Let `A` be an alignment of lists `s`, `t` of length `ℓ`, and `γo, γe ∈ ℝ`.
+   Let `g` and `g'` be the numbers of columns of `A` that pair a gap with a letter and a letter
+   with a gap, `gₑ` its number of gap columns (`gapColumns`) and `gₒ` its number of gap openings
+   (`gapOpenings`). Then `g = g'`, `gₑ = 2 g`, and `gₒ ≥ 2` when `g > 0`. If `γo ≥ 0` and the
+   affine gap cost `affineCost γo γe A = f + gₒ γo + gₑ γe` is at most `d`, then
    `2 g γe ≤ d - 2 γo` when `g > 0`. If moreover `γe ≥ 1` and `b > d`, some pattern of length
    `b - d` matches `s` with all offsets `0` and `t` with offsets `p` such that
-   `|p m| ≤ max(0, ⌊(d - 2 γo) / (2 γe)⌋)` for all `m`, and `p = 0` when `g = 0`. -/
+   `|p m| ≤ max(0, ⌊(d - 2 γo) / (2 γe)⌋)` for every `m`, and `p = 0` when `g = 0`.
+
+Source: K. Shimizu and K. Tsuda, *SlideSort: all pairs similarity search for short reads*,
+Bioinformatics 27(4) (2011), 464–470, Section 2 (Theorem 1), Sections 2.1–2.2 and Section 2.3
+(Eq. (3)). -/
 theorem block_chain_lemma [BEq α] [LawfulBEq α] {ℓ d b : ℕ} (w : Fin b → ℕ)
     (hw : ∑ j, w j = ℓ) :
     (d < b → ∀ s t : List α, s.length = ℓ → t.length = ℓ →

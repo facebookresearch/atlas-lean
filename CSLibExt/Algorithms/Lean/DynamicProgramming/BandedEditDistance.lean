@@ -29,9 +29,10 @@ distance that `editDistance` computes with its full table.
 
 ## Implementation notes
 
-A row is a function `ℕ → ℕ` from columns to capped values, and the cost model charges one
-operation per band position, whether or not a cell of the table lies there. The proof compares
-each computed row with the row of capped distances `min(D(x, t[0, j)), d + 1)`, using the
+A row is the list of its `2 d + 1` band values, each computed once from the previous row's
+values at the same and the next band position and from the value to its left, and the cost model
+charges one operation per band position, whether or not a cell of the table lies there. The proof
+compares each computed row with the capped distances `min(D(x, t[0, j)), d + 1)`, using the
 end-peeling recurrence of `editDistance` (from `nwScore_snoc` through
 `editDistance_distance_eq_neg_nwScore`) and the bound `D(x, y) ≥ ||x| - |y||`. For alignments,
 the corresponding band lemma is `isBanded_of_neg_le_alignmentScore` in `BandLemma`.
@@ -118,107 +119,18 @@ theorem editDistance_snoc [BEq α] [LawfulBEq α] (x y : List α) (a b : α) :
   · simp only [hab, Bool.false_eq_true, ↓reduceIte] at h ⊢
     omega
 
-/-! ### The capped table and one band row -/
+/-! ### Capped rows -/
 
 -- Row `x` of the table capped at `d + 1`: the distance from `x` to the first `j` letters of `t`,
 -- capped at `d + 1`, for `j ≤ |t|`, and `d + 1` beyond.
 def cappedRow [BEq α] (t : List α) (d : ℕ) (x : List α) (j : ℕ) : ℕ :=
   if j ≤ t.length then min (editDistance x (t.take j)).ret.distance (d + 1) else d + 1
 
--- The cell of row `i` at band position `k`, column `j = i + k - d`, computed from the previous
--- row `prev`, the substitution costs `diag` and the cells of row `i` to its left.
-def bandCell (t : List α) (d : ℕ) (prev diag : ℕ → ℕ) (i : ℕ) (cur : ℕ → ℕ) (k : ℕ) : ℕ → ℕ :=
-  if i + k < d then cur
-  else if i + k - d = 0 then Function.update cur 0 (min i (d + 1))
-  else if i + k - d ≤ t.length then
-    Function.update cur (i + k - d)
-      (min (d + 1) (min (prev (i + k - d - 1) + diag (i + k - d))
-        (min (prev (i + k - d) + 1) (cur (i + k - d - 1) + 1))))
-  else cur
+-- The band of row `x`: band position `k` is column `|x| + k - d`, read as `d + 1` when negative.
+def bandTarget [BEq α] (t : List α) (d : ℕ) (x : List α) (k : ℕ) : ℕ :=
+  if x.length + k < d then d + 1 else cappedRow t d x (x.length + k - d)
 
--- Row `i` of the band: the band positions `k = 0, …, 2 d`, one operation each.
-def bandRow (t : List α) (d : ℕ) (prev diag : ℕ → ℕ) (i : ℕ) : TimeM ℕ (ℕ → ℕ) :=
-  (List.range (2 * d + 1)).foldlM (fun cur k => do
-    TimeM.tick 1
-    pure (bandCell t d prev diag i cur k)) (fun _ => d + 1)
-
--- Value and cost of a fold that charges one operation per element.
-theorem foldlM_tick_one {β γ : Type*} (l : List β) (f : γ → β → γ) (init : γ) :
-    (l.foldlM (fun cur k => do
-        TimeM.tick 1
-        pure (f cur k)) init : TimeM ℕ γ) = ⟨l.foldl f init, l.length⟩ := by
-  induction l generalizing init with
-  | nil => rfl
-  | cons x l ih =>
-    rw [List.foldlM_cons]
-    ext
-    · simp only [TimeM.ret_bind, TimeM.ret_pure, ih, List.foldl_cons]
-    · simp only [TimeM.time_bind, TimeM.time_tick, TimeM.time_pure, ih, List.length_cons]
-      omega
-
--- A band row computes a row `T` that satisfies the recurrence and is `d + 1` off the band.
-theorem bandRow_eq (t : List α) (d : ℕ) (prev diag : ℕ → ℕ) (i : ℕ) (T : ℕ → ℕ)
-    (hzero : T 0 = min i (d + 1)) (hbeyond : ∀ j, t.length < j → T j = d + 1)
-    (hleft : ∀ j, j + d < i → T j = d + 1) (hright : ∀ j, i + d < j → T j = d + 1)
-    (hrec : ∀ j, 1 ≤ j → j ≤ t.length →
-      T j = min (d + 1) (min (prev (j - 1) + diag j) (min (prev j + 1) (T (j - 1) + 1)))) :
-    bandRow t d prev diag i = ⟨T, 2 * d + 1⟩ := by
-  rw [bandRow, foldlM_tick_one, List.length_range]
-  congr 1
-  -- after `n` band positions, the cells left of column `i + n - d` are those of `T`
-  have key : ∀ n, ∀ j, (List.range n).foldl (bandCell t d prev diag i) (fun _ => d + 1) j =
-      if j + d < i + n then T j else d + 1 := by
-    intro n
-    induction n with
-    | zero =>
-      intro j
-      simp only [List.range_zero, List.foldl_nil, Nat.add_zero]
-      split_ifs with h
-      · exact (hleft j h).symm
-      · rfl
-    | succ n ih =>
-      intro j
-      rw [List.range_succ, List.foldl_append, List.foldl_cons, List.foldl_nil]
-      set cur := (List.range n).foldl (bandCell t d prev diag i) (fun _ => d + 1)
-      -- off the new column, the target does not change
-      have hsame : ∀ j, j + d ≠ i + n → (if j + d < i + (n + 1) then T j else d + 1) =
-          if j + d < i + n then T j else d + 1 := by
-        intro j hj
-        by_cases h : j + d < i + n
-        · rw [ite_eq_left h, ite_eq_left (by omega)]
-        · rw [ite_eq_right h, ite_eq_right (by omega)]
-      by_cases h1 : i + n < d
-      · have hc : bandCell t d prev diag i cur n = cur := by simp [bandCell, h1]
-        rw [hc, ih j, hsame j (by omega)]
-      by_cases h2 : i + n - d = 0
-      · have hc : bandCell t d prev diag i cur n = Function.update cur 0 (min i (d + 1)) := by
-          simp [bandCell, h1, h2]
-        rw [hc]
-        rcases eq_or_ne j 0 with rfl | hj
-        · rw [Function.update_self, ite_eq_left (by omega), hzero]
-        · rw [Function.update_of_ne hj, ih j, hsame j (by omega)]
-      by_cases h3 : i + n - d ≤ t.length
-      · have hc : bandCell t d prev diag i cur n = Function.update cur (i + n - d)
-            (min (d + 1) (min (prev (i + n - d - 1) + diag (i + n - d))
-              (min (prev (i + n - d) + 1) (cur (i + n - d - 1) + 1)))) := by
-          simp [bandCell, h1, h2, h3]
-        rw [hc]
-        rcases eq_or_ne j (i + n - d) with rfl | hj
-        · rw [Function.update_self, ite_eq_left (by omega), hrec (i + n - d) (by omega) h3,
-            ih (i + n - d - 1), ite_eq_left (by omega)]
-        · rw [Function.update_of_ne hj, ih j, hsame j (by omega)]
-      · have hc : bandCell t d prev diag i cur n = cur := by simp [bandCell, h1, h2, h3]
-        rw [hc, ih j]
-        rcases eq_or_ne j (i + n - d) with rfl | hj
-        · rw [ite_eq_right (by omega), ite_eq_left (by omega), hbeyond _ (by omega)]
-        · rw [hsame j (by omega)]
-  funext j
-  rw [key (2 * d + 1) j]
-  split_ifs with h
-  · rfl
-  · exact (hright j (by omega)).symm
-
-/-! ### All the rows -/
+/-! ### One band row -/
 
 -- The substitution costs of row `x ++ [a]`: `0` at column `j` when `a` equals `t[j - 1]`.
 def diagCosts [BEq α] (t : List α) (a : α) (j : ℕ) : ℕ :=
@@ -226,59 +138,124 @@ def diagCosts [BEq α] (t : List α) (a : α) (j : ℕ) : ℕ :=
   | some b => if a == b then 0 else 1
   | none => 1
 
--- The rows of the band below a row `prev` of index `i`, one for each further letter of `s`.
-def bandRows [BEq α] (t : List α) (d : ℕ) : List α → ℕ → (ℕ → ℕ) → TimeM ℕ (ℕ → ℕ)
-  | [], _, prev => pure prev
-  | a :: s, i, prev => do
-    let cur ← bandRow t d prev (diagCosts t a) (i + 1)
-    bandRows t d s (i + 1) cur
+-- The value of the cell at band position `k` of row `i`, column `j = i + k - d`, from the cells
+-- `ul` above and to the left, `up` above and `left` to the left, with substitution cost `c`.
+def bandValue (n d i k ul up left c : ℕ) : ℕ :=
+  if i + k < d then d + 1
+  else if i + k - d = 0 then min i (d + 1)
+  else if i + k - d ≤ n then min (d + 1) (min (ul + c) (min (up + 1) (left + 1)))
+  else d + 1
 
--- The capped row of the empty string is the first band row.
-theorem bandRow_zero [BEq α] [LawfulBEq α] (t : List α) (d : ℕ) :
-    bandRow t d (fun _ => d + 1) (fun _ => 1) 0 = ⟨cappedRow t d [], 2 * d + 1⟩ := by
+-- The band positions `k, k + 1, …` of row `i`, from the previous row's band entries at the same
+-- positions and the entry `left` at position `k - 1`, one operation per entry.
+def bandRowFrom (n d : ℕ) (cost : ℕ → ℕ) (i : ℕ) : ℕ → List ℕ → ℕ → TimeM ℕ (List ℕ)
+  | _, [], _ => pure []
+  | k, ul :: rest, left => do
+    TimeM.tick 1
+    let v := bandValue n d i k ul (rest.headD (d + 1)) left (cost (i + k - d))
+    let vs ← bandRowFrom n d cost i (k + 1) rest v
+    pure (v :: vs)
+
+-- A row computed from the band `P` of the previous row is the band `T` that satisfies the
+-- recurrence at every band position.
+theorem bandRowFrom_eq (n d : ℕ) (cost : ℕ → ℕ) (i : ℕ) (P T : ℕ → ℕ)
+    (hT : ∀ k, k ≤ 2 * d → T k = bandValue n d i k (P k) (if k < 2 * d then P (k + 1) else d + 1)
+      (if k = 0 then d + 1 else T (k - 1)) (cost (i + k - d))) :
+    ∀ m k, k + m = 2 * d + 1 →
+      bandRowFrom n d cost i k ((List.range' k m).map P) (if k = 0 then d + 1 else T (k - 1)) =
+        ⟨(List.range' k m).map T, m⟩
+  | 0, k, _ => rfl
+  | m + 1, k, hkm => by
+    have hhead : ((List.range' (k + 1) m).map P).headD (d + 1) =
+        if k < 2 * d then P (k + 1) else d + 1 := by
+      cases m with
+      | zero =>
+        rw [ite_eq_right (by omega)]
+        rfl
+      | succ m =>
+        rw [ite_eq_left (by omega)]
+        rfl
+    have ih := bandRowFrom_eq n d cost i P T hT m (k + 1) (by omega)
+    rw [ite_eq_right (by omega), Nat.add_sub_cancel] at ih
+    simp only [List.range'_succ, List.map_cons, bandRowFrom, hhead, ← hT k (by omega), ih]
+    ext
+    · rfl
+    · simp only [TimeM.time_bind, TimeM.time_tick, TimeM.time_pure]
+      omega
+
+-- The band of the empty string is the first band row.
+theorem bandRowFrom_zero [BEq α] [LawfulBEq α] (t : List α) (d : ℕ) :
+    bandRowFrom t.length d (fun _ => 1) 0 0 (List.replicate (2 * d + 1) (d + 1)) (d + 1) =
+      ⟨(List.range (2 * d + 1)).map (bandTarget t d []), 2 * d + 1⟩ := by
+  have h := bandRowFrom_eq t.length d (fun _ => 1) 0 (fun _ => d + 1) (bandTarget t d []) ?_
+    (2 * d + 1) 0 (by omega)
+  · simpa [List.range_eq_range'] using h
+  intro k hk
   have hrow : ∀ j, cappedRow t d [] j = if j ≤ t.length then min j (d + 1) else d + 1 := by
     intro j
     simp only [cappedRow, editDistance_nil_left, List.length_take]
     split_ifs with h
     · rw [Nat.min_eq_left h]
     · rfl
-  apply bandRow_eq
-  · simp [hrow]
-  · intro j hj
-    rw [hrow, ite_eq_right (by omega)]
-  · intro j hj
-    omega
-  · intro j hj
-    rw [hrow]
-    split_ifs <;> omega
-  · intro j hj1 hj2
-    rw [hrow, hrow, ite_eq_left hj2, ite_eq_left (by omega)]
-    omega
+  simp only [bandTarget, bandValue, List.length_nil, Nat.zero_add, hrow]
+  split_ifs <;> omega
 
 -- One more band row adds a letter to the row's string.
-theorem bandRow_snoc [BEq α] [LawfulBEq α] (t : List α) (d : ℕ) (x : List α) (a : α) :
-    bandRow t d (cappedRow t d x) (diagCosts t a) (x.length + 1) =
-      ⟨cappedRow t d (x ++ [a]), 2 * d + 1⟩ := by
-  have hfar : ∀ (y : List α) j, j ≤ t.length → y.length + d < j ∨ j + d < y.length →
+theorem bandRowFrom_snoc [BEq α] [LawfulBEq α] (t : List α) (d : ℕ) (x : List α) (a : α) :
+    bandRowFrom t.length d (diagCosts t a) (x.length + 1) 0
+        ((List.range (2 * d + 1)).map (bandTarget t d x)) (d + 1) =
+      ⟨(List.range (2 * d + 1)).map (bandTarget t d (x ++ [a])), 2 * d + 1⟩ := by
+  have h := bandRowFrom_eq t.length d (diagCosts t a) (x.length + 1) (bandTarget t d x)
+    (bandTarget t d (x ++ [a])) ?_ (2 * d + 1) 0 (by omega)
+  · simpa [List.range_eq_range'] using h
+  intro k hk
+  -- cells off the band of their row are `d + 1`
+  have hfar : ∀ (y : List α) j, y.length + d < j ∨ j + d < y.length →
       cappedRow t d y j = d + 1 := by
-    intro y j hj hfar
-    have := length_le_editDistance_add y (t.take j)
-    simp only [List.length_take, Nat.min_eq_left hj] at this
-    simp only [cappedRow, ite_eq_left hj]
-    omega
-  apply bandRow_eq
-  · simp [cappedRow, editDistance_nil_right]
-  · intro j hj
-    simp [cappedRow, ite_eq_right (show ¬ j ≤ t.length by omega)]
-  · intro j hj
-    by_cases hjt : j ≤ t.length
-    · exact hfar _ j hjt (Or.inr (by simp; omega))
-    · simp [cappedRow, hjt]
-  · intro j hj
-    by_cases hjt : j ≤ t.length
-    · exact hfar _ j hjt (Or.inl (by simp; omega))
-    · simp [cappedRow, hjt]
-  · intro j hj1 hj2
+    intro y j hfar
+    by_cases hj : j ≤ t.length
+    · have := length_le_editDistance_add y (t.take j)
+      simp only [List.length_take, Nat.min_eq_left hj] at this
+      simp only [cappedRow, ite_eq_left hj]
+      omega
+    · simp [cappedRow, hj]
+  have hlen : (x ++ [a]).length = x.length + 1 := by simp
+  simp only [bandTarget, bandValue, hlen]
+  by_cases h1 : x.length + 1 + k < d
+  · simp [h1]
+  rw [ite_eq_right h1, ite_eq_right h1]
+  by_cases h2 : x.length + 1 + k - d = 0
+  · rw [ite_eq_left h2, h2]
+    simp [cappedRow, editDistance_nil_right]
+  rw [ite_eq_right h2]
+  by_cases h3 : x.length + 1 + k - d ≤ t.length
+  · rw [ite_eq_left h3]
+    set j := x.length + 1 + k - d with hj
+    -- the cell above and to the left, the cell above and the cell to the left
+    have hul : (if x.length + k < d then d + 1 else cappedRow t d x (x.length + k - d)) =
+        cappedRow t d x (j - 1) := by
+      rw [ite_eq_right (by omega)]
+      congr 1
+      omega
+    have hup : (if k < 2 * d then
+        (if x.length + (k + 1) < d then d + 1 else cappedRow t d x (x.length + (k + 1) - d))
+        else d + 1) = cappedRow t d x j := by
+      split_ifs with h4 h5
+      · omega
+      · congr 1
+        omega
+      · exact (hfar x j (Or.inl (by omega))).symm
+    have hleft : (if k = 0 then d + 1 else
+        if x.length + 1 + (k - 1) < d then d + 1
+        else cappedRow t d (x ++ [a]) (x.length + 1 + (k - 1) - d)) =
+          cappedRow t d (x ++ [a]) (j - 1) := by
+      split_ifs with h4 h5
+      · exact (hfar (x ++ [a]) (j - 1) (Or.inr (by simp; omega))).symm
+      · omega
+      · congr 1
+        omega
+    rw [hul, hup, hleft]
+    -- the end-peeling recurrence at column `j`
     have htake : t.take j = t.take (j - 1) ++ [t[j - 1]] := by
       rw [List.take_concat_get' t (j - 1) (by omega)]
       congr 1
@@ -287,17 +264,28 @@ theorem bandRow_snoc [BEq α] [LawfulBEq α] (t : List α) (d : ℕ) (x : List �
       simp [diagCosts, List.getElem?_eq_getElem (show j - 1 < t.length by omega)]
     have hrec := editDistance_snoc x (t.take (j - 1)) a t[j - 1]
     rw [← htake] at hrec
-    simp only [cappedRow, ite_eq_left hj2, ite_eq_left (show j - 1 ≤ t.length by omega), hdiag]
+    simp only [cappedRow, ite_eq_left h3, ite_eq_left (show j - 1 ≤ t.length by omega), hdiag]
     rw [hrec]
     split_ifs <;> omega
+  · rw [ite_eq_right h3]
+    simp [cappedRow, h3]
 
--- The band rows below the capped row of `x` end at the capped row of `x ++ s`.
+/-! ### All the rows -/
+
+-- The band rows below the band `prev` of row `i`, one for each further letter of `s`.
+def bandRows [BEq α] (t : List α) (d : ℕ) : List α → ℕ → List ℕ → TimeM ℕ (List ℕ)
+  | [], _, prev => pure prev
+  | a :: s, i, prev => do
+    let cur ← bandRowFrom t.length d (diagCosts t a) (i + 1) 0 prev (d + 1)
+    bandRows t d s (i + 1) cur
+
+-- The band rows below the band of `x` end at the band of `x ++ s`.
 theorem bandRows_eq [BEq α] [LawfulBEq α] (t : List α) (d : ℕ) :
-    ∀ (s x : List α), bandRows t d s x.length (cappedRow t d x) =
-      ⟨cappedRow t d (x ++ s), s.length * (2 * d + 1)⟩
+    ∀ (s x : List α), bandRows t d s x.length ((List.range (2 * d + 1)).map (bandTarget t d x)) =
+      ⟨(List.range (2 * d + 1)).map (bandTarget t d (x ++ s)), s.length * (2 * d + 1)⟩
   | [], x => by simp [bandRows]; rfl
   | a :: s, x => by
-    rw [bandRows, bandRow_snoc]
+    rw [bandRows, bandRowFrom_snoc]
     have ih := bandRows_eq t d s (x ++ [a])
     rw [List.length_append, List.length_singleton] at ih
     ext
@@ -310,19 +298,21 @@ end BandedEditDistance
 open BandedEditDistance
 
 /-- **Banded edit distance.** Let `s = s₁ ⋯ sₘ` and `t = t₁ ⋯ tₙ` be lists over a type with a
-Boolean equality test and let `d ∈ ℕ`. The algorithm runs in the cost monad `TimeM`. It fills the
-cells `(i, j)` of the edit-distance table that lie in the diagonal band `i - d ≤ j ≤ i + d`, row
-by row for `i = 0, …, m` and within a row for `j = i - d, …, i + d`, charging one operation for
-each of these `2 d + 1` band positions, also when `j < 0` or `j > n` and the position holds no
-cell. A cell outside the band or the table, and every cell of a row `-1` above row `0`, is read
-as `d + 1`. Cell `(i, 0)` gets `min(i, d + 1)`, and cell `(i, j)` with `1 ≤ j ≤ n` gets
-`min(d + 1, D(i - 1, j - 1) + c, D(i - 1, j) + 1, D(i, j - 1) + 1)`, where `D` reads the cells
-computed so far and `c` is `0` if `i ≥ 1` and the test reports `sᵢ = tⱼ`, and `1` otherwise. The
-result is the value read at cell `(m, n)`. -/
+Boolean equality test and let `d ∈ ℕ`. The algorithm runs in the cost monad `TimeM`. For
+`i = 0, …, m` it computes row `i` of the diagonal band of the edit-distance table: the list of the
+values at the `2 d + 1` band positions `k = 0, …, 2 d`, position `k` being column
+`j = i + k - d`, charging one operation per band position. Every value is capped at `d + 1`, and
+a cell outside the band or the table, or in a row `-1` above row `0`, is read as `d + 1`. The
+value at column `j < 0` or `j > n` is `d + 1`, at column `0` it is `min(i, d + 1)`, and at a
+column `1 ≤ j ≤ n` it is `min(d + 1, D(i - 1, j - 1) + c, D(i - 1, j) + 1, D(i, j - 1) + 1)`,
+where `D` reads the previous row and the positions to the left in the same row, and `c` is `0`
+if `i ≥ 1` and the test reports `sᵢ = tⱼ`, and `1` otherwise. The result is `d + 1` when
+`|m - n| > d`, and otherwise the value at column `n` of row `m`. -/
 def bandedEditDistance [BEq α] (s t : List α) (d : ℕ) : TimeM ℕ ℕ := do
-  let row ← bandRow t d (fun _ => d + 1) (fun _ => 1) 0
+  let row ← bandRowFrom t.length d (fun _ => 1) 0 0 (List.replicate (2 * d + 1) (d + 1)) (d + 1)
   let row ← bandRows t d s 0 row
-  pure (row t.length)
+  pure (if s.length + d < t.length ∨ t.length + d < s.length then d + 1
+    else row.getD (t.length + d - s.length) (d + 1))
 
 /-- **Correctness and cost of the banded edit distance.** For lists `s` and `t` over a type whose
 Boolean equality test agrees with equality and for every `d ∈ ℕ`, the banded edit distance
@@ -331,14 +321,20 @@ and `t`, and charges exactly `(|s| + 1)(2 d + 1)` operations. -/
 theorem bandedEditDistance_eq [BEq α] [LawfulBEq α] (s t : List α) (d : ℕ) :
     bandedEditDistance s t d =
       ⟨min (editDistance s t).ret.distance (d + 1), (s.length + 1) * (2 * d + 1)⟩ := by
-  have h0 := bandRow_zero t d
+  have h0 := bandRowFrom_zero t d
   have h1 := bandRows_eq t d s []
   simp only [List.nil_append, List.length_nil] at h1
   rw [bandedEditDistance, h0]
+  have hlen := length_le_editDistance_add s t
   ext
-  · simp [h1, cappedRow]
+  · simp only [TimeM.ret_bind, h1, TimeM.ret_pure]
+    split_ifs with h
+    · omega
+    · rw [List.getD_eq_getElem?_getD, List.getElem?_eq_getElem (by simp; omega),
+        Option.getD_some, List.getElem_map, List.getElem_range]
+      simp only [bandTarget, cappedRow]
+      rw [ite_eq_right (by omega), ite_eq_left (by omega), List.take_of_length_le (by omega)]
   · simp [h1]
     ring
-
 
 end Cslib.Algorithms.Lean
