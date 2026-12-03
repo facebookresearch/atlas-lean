@@ -57,7 +57,8 @@ $\zeta(2s - 1)^2$ at $139$ is $0$.
 
 ## Proof depends on
 
-- [Euler product and functional equation of a weight-two newform](newform-goldfeld-oesterle-conditions-proof/weight-two-newform-euler-product-and-sign.md), for the properties of §2.1: the Euler product (2.1.1), the bound $|a_p(f)| \le 2\sqrt p$, the values of $a_p(f)$ for $p \mid N$, the continuation and functional equation of $\Lambda(f, s)$, and $\varepsilon(f)$ for squarefree $N$
+- [Euler product and functional equation of a weight-two newform](newform-goldfeld-oesterle-conditions-proof/weight-two-newform-euler-product-and-sign.md), for the properties of §2.1: the Euler product (2.1.1), the bound $|a_p(f)| \le 2\sqrt p$, the values of $a_p(f)$ for $p \mid N$, the rapid decay of $\Lambda(f, s)$ in vertical strips, and the Fricke sign for squarefree $N$
+- [Functional equation of the $L$-function of a newform](../../zeta-l-functions/root-number-and-parity/functional-equation-of-the-l-function-of-a-newform.md), for the continuation and functional equation of $\Lambda(f, s)$, whose sign $-\varepsilon$ there is $\varepsilon(f)$ here
 - [Twists of weight-two newforms by quadratic characters](quadratic-twist-of-newform.md), for $f \otimes \chi$ and its sign (§2.2)
 - [Coefficientwise bound for $L(f, s) L(f \otimes \lambda, s)$](newform-goldfeld-oesterle-conditions-proof/psi-coefficient-bound.md), for (C1) for $\Psi$
 - [Coefficientwise bound for $L(f \otimes \chi, s) / L(f \otimes \lambda, s)$](newform-goldfeld-oesterle-conditions-proof/g-coefficient-bound.md), for (C1) for $G$

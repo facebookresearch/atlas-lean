@@ -13,4 +13,3 @@ which he deduces that
 - [Euler factors of $L(f \otimes \chi, s) / L(f \otimes \lambda, s)$](g-euler-factors.md)
 - [Completed product for Goldfeld's condition (C3) from a weight-two newform](completed-product-condition-c3.md)
 - [Goldfeld's condition (C4) for $L(f, s) L(f \otimes \lambda, s)$](condition-c4-for-newform.md)
-- [Rankin–Selberg series of a weight-two cusp form near its pole](rankin-selberg-series-near-its-pole.md)
