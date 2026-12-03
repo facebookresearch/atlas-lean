@@ -1,7 +1,8 @@
 # Generalized social marginal welfare weights and desirable tax reforms
 
-Consider a population of individuals $i$, with integral $\int \cdot\, di$ over the population. Individual $i$
-has a utility $u_i(c, z)$ of disposable income $c$ and earnings $z$; facing an income tax $T$, individual $i$
+Consider a continuum of individuals $i$ of total measure one, with $\int \cdot\, di$ the integral over this population. Individual $i$
+has the utility $u_i(c, z) = u\big(c - v(z; x_i^u, x_i^b)\big)$ of disposable income $c$ and earnings $z \ge 0$, where $x_i^u$ and $x_i^b$ are sets of
+characteristics and the functions $u$ (increasing and concave) and $v$ (increasing and convex in $z$) are common to all individuals; facing an income tax $T$, individual $i$
 chooses earnings $z_i(T)$ maximizing $u_i(z - T(z), z)$, and consumes $c_i = z_i(T) - T(z_i(T))$.
 
 - A *generalized social marginal welfare weight* on individual $i$ is $g_i = g(c_i, z_i; x_i^s, x_i^b)$ for a
@@ -20,7 +21,6 @@ chooses earnings $z_i(T)$ maximizing $u_i(z - T(z), z)$, and consumes $c_i = z_i
 By the envelope theorem the reform changes individual $i$'s utility to first order by $-\varepsilon\,
 u_{c}^i\,\Delta T(z_i)$, so $\Delta T(z_i)$ is the money-metric first-order loss of $i$; the generalized weights
 replace the marginal social utilities of a welfarist objective in aggregating these losses.
-
 
 ## Depends on
 

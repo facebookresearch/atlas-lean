@@ -1,9 +1,9 @@
 # Optimal taxation with multiple incomes and types
 
-When taxpayers earn several incomes and differ in several unobserved characteristics, the optimal non-linear tax on the vector of incomes
-can be studied either by perturbing the tax schedule, which needs a regular schedule and at least as many characteristics as incomes, or
-by choosing incentive-compatible allocations in two stages: first a utility profile over types, then the cheapest allocation that delivers
-it, which generally needs at least as many incomes as characteristics.
+Taxpayers differ in a vector of unobserved characteristics, distributed with a density over a set of types, and each chooses a vector of
+incomes, consuming the sum of the incomes minus a non-linear tax on the vector; the government chooses the tax function to maximize a
+social welfare function of the taxpayers' utilities subject to financing exogenous public spending, taking the taxpayers' choices into
+account.
 
 ## Idea
 

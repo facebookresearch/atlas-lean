@@ -2,14 +2,21 @@
 
 A continuum $I$ of individuals of measure one lives in discrete time $t = 0, 1, 2, \dots$. Individual $i$ has period
 utility $u(c^i_t, l^i_t \mid \theta^i_t)$ of consumption $c^i_t \ge 0$ and labour $l^i_t \in [0, \bar l]$, where the type
-$\theta^i_t$ lies in a finite ordered set $\Theta = \{\theta_0, \theta_1, \dots, \theta_N\}$ of reals ($\theta_i$ is a higher skill
-than $\theta_{i-1}$, and $\theta_0$ is the worst type). Each individual's lifetime type sequence $\theta^{i,\infty} \in \Theta^\infty$ is
+$\theta^i_t$ lies in a finite ordered set $\Theta = \{\theta_0, \theta_1, \dots, \theta_N\}$ of reals ($\theta_j$ is a higher skill
+than $\theta_{j-1}$, and $\theta_0$ is the worst type). Each individual's lifetime type sequence $\theta^{i,\infty} \in \Theta^\infty$ is
 drawn independently from the same measure $\mu^\infty$, so there is no aggregate uncertainty; $G^t$ is the distribution of
 histories $\theta^t \in \Theta^t$ across individuals. Individual $i$ knows only the history $\theta^{i,t}$ at time $t$, which no one
-else observes, and maximizes $\mathbb{E}\big[\sum_{s=0}^\infty \beta^s u(c^i_{t+s}, l^i_{t+s} \mid \theta^i_{t+s}) \mid \theta^{i,t}\big]$
+else observes, and maximizes
+
+$$\mathbb{E}\big[\sum_{s=0}^\infty \beta^s u(c^i_{t+s}, l^i_{t+s} \mid \theta^i_{t+s}) \mid \theta^{i,t}\big]$$
+
 with a common discount factor $\beta \in (0, 1)$.
 
-*Assumption 1 (utility)*: for every $\theta \in \Theta$, $u(\cdot, \cdot \mid \theta) : \mathbb{R}_+ \times [0, \bar l] \to \mathbb{R}$ is twice
+*Assumption 1 (utility)*: for every $\theta \in \Theta$,
+
+$$u(\cdot, \cdot \mid \theta) : \mathbb{R}_+ \times [0, \bar l] \to \mathbb{R}$$
+
+is twice
 continuously differentiable, jointly concave, non-decreasing in $c$ and non-increasing in $l$, and the single-crossing condition
 holds: $u_c(c, l \mid \theta)/|u_l(c, l \mid \theta)|$ is increasing in $\theta$ for all $c$ and $l$.
 

@@ -30,11 +30,19 @@ the degrees and evaluations at zero and one determine the integration constants.
 At two the harmonic part with the lagged weight vanishes, and an integer binomial
 expansion relates the finite logarithm to the Fermat quotient.
 
+For a prime `p > 3`, lifting the binomial quotient to modulus `p ^ 2` and
+using the vanishing lagged harmonic sum also gives the two congruences of Lemma 6.
+
 ## References
 
 * Chahinaze Djadi and Hacène Belbachir, *Congruence Properties for the Delannoy Triangle
   Coefficients*, Journal of Integer Sequences 29 (2026), Article 26.5.2, Lemma 7 and the
   vanishing harmonic sum at the end of the proof of Theorem 4.
+* Chahinaze Djadi and Hacène Belbachir, *Congruence Properties for the Delannoy Triangle
+  Coefficients*, Journal of Integer Sequences 29 (2026), Article 26.5.2, Lemma 6 (p. 5).
+  https://cs.uwaterloo.ca/journals/JIS/VOL29/Djadi/djadi6.html
+* Zhi-Hong Sun, *Congruences involving Bernoulli and Euler numbers*, Journal of Number
+  Theory 128 (2008), pp. 280–312, Theorem 4.1, the original source cited in Lemma 6.
 -/
 
 namespace MathlibExt.NumberTheory.DelannoyTriangleWanted
@@ -621,5 +629,127 @@ public theorem sum_harmonic_two_pow_div (p : ℕ)
       _ = _ := by ring
   rw [harmonicSum_eq_evals, finiteHarmonic_eq_neg_comp p hp5, eval_neg, eval_comp]
   simp [hdilog, hneg, show (1 : ZMod p) - 2 = -1 by ring, q]
+
+-- This is the first-order form of the binomial coefficient expansion, including j = 0.
+private theorem choose_pred_mod_sq (p : ℕ) (hp : p.Prime) {j : ℕ} (hj : j ≤ p - 1) :
+    ((p - 1).choose j : ZMod (p ^ 2)) =
+      (-1 : ZMod (p ^ 2)) ^ j * (1 - (p : ZMod (p ^ 2)) * harmonicMod (p ^ 2) j) := by
+  have hz : (p : ZMod (p ^ 2)) ^ 2 = 0 := by rw [← Nat.cast_pow, ZMod.natCast_self]
+  induction j with
+  | zero => simp
+  | succ j ih =>
+    let b : ZMod (p ^ 2) := ((j + 1 : ℕ) : ZMod (p ^ 2))
+    have hu : IsUnit b :=
+      (ZMod.isUnit_natCast_iff_not_dvd_pow hp (by decide)).2 (not_dvd_succ_of_lt_pred (by omega))
+    have hb : b * b⁻¹ = 1 := ZMod.mul_inv_of_unit b hu
+    have hc := congrArg (fun a : ℕ => (a : ZMod (p ^ 2))) (Nat.choose_succ_right_eq (p - 1) j)
+    simp only [Nat.cast_mul] at hc
+    have hs : ((p - 1 - j : ℕ) : ZMod (p ^ 2)) = p - b := by
+      have h : p - 1 - j + (j + 1) = p := by omega
+      rw [eq_sub_iff_add_eq, ← Nat.cast_add, h]
+    apply hu.mul_right_cancel
+    dsimp only [b] at hs hb ⊢
+    rw [hc, hs, ih (by omega), harmonicMod_succ, pow_succ (-1 : ZMod (p ^ 2)) j]
+    linear_combination -((-1 : ZMod (p ^ 2)) ^ j * harmonicMod (p ^ 2) j) * hz -
+      (-1 : ZMod (p ^ 2)) ^ j * p * hb
+
+private theorem signed_binomialQuotient_mod_sq (p : ℕ) (hp : p.Prime) {j : ℕ}
+    (hj : j < p - 1) :
+    (-1 : ZMod (p ^ 2)) ^ j * (binomialQuotient p j : ZMod (p ^ 2)) =
+      (1 - (p : ZMod (p ^ 2)) * harmonicMod (p ^ 2) j) * ((j + 1 : ℕ) : ZMod (p ^ 2))⁻¹ := by
+  have hu : IsUnit (((j + 1 : ℕ) : ZMod (p ^ 2))) :=
+    (ZMod.isUnit_natCast_iff_not_dvd_pow hp (by decide)).2 (not_dvd_succ_of_lt_pred hj)
+  have hq := congrArg (fun a : ℕ => (a : ZMod (p ^ 2))) (binomialQuotient_spec p hp hj).2
+  simp only [Nat.cast_mul] at hq
+  apply hu.mul_right_cancel
+  rw [mul_assoc _ _ (((j + 1 : ℕ) : ZMod (p ^ 2))), hq, choose_pred_mod_sq p hp (by omega),
+    ← mul_assoc, ← mul_pow, neg_one_mul, neg_neg, one_pow, one_mul, mul_assoc,
+    ZMod.inv_mul_of_unit _ hu, mul_one]
+
+private theorem mul_prime_lagged_harmonic_eq_zero (p : ℕ) (hp : p.Prime) (hp5 : 5 ≤ p) :
+    (p : ZMod (p ^ 2)) * (∑ j ∈ range (p - 1),
+      harmonicMod (p ^ 2) j * 2 ^ (j + 1) * ((j + 1 : ℕ) : ZMod (p ^ 2))⁻¹) = 0 := by
+  let red := ZMod.castHom (show p ∣ p ^ 2 by rw [pow_two]; exact dvd_mul_right p p) (ZMod p)
+  let s : ZMod (p ^ 2) := ∑ j ∈ range (p - 1),
+    harmonicMod (p ^ 2) j * 2 ^ (j + 1) * ((j + 1 : ℕ) : ZMod (p ^ 2))⁻¹
+  have hunit {i : ℕ} (hi : 0 < i) (hip : i < p) : IsUnit (i : ZMod (p ^ 2)) :=
+    (ZMod.isUnit_natCast_iff_not_dvd_pow hp (by decide)).2 (Nat.not_dvd_of_pos_of_lt hi hip)
+  have hs : red s = 0 := by
+    rw [show s = ∑ j ∈ range (p - 1),
+      harmonicMod (p ^ 2) j * 2 ^ (j + 1) * ((j + 1 : ℕ) : ZMod (p ^ 2))⁻¹ from rfl, map_sum]
+    refine (sum_congr rfl fun j hj => ?_).trans (sum_lagged_harmonic_two_pow_div_eq_zero p hp hp5)
+    have hj' := mem_range.mp hj
+    have hinv : red (((j + 1 : ℕ) : ZMod (p ^ 2))⁻¹) = ((j + 1 : ℕ) : ZMod p)⁻¹ := by
+      symm
+      apply ZMod.inv_eq_of_mul_eq_one
+      simpa only [map_mul, map_natCast, map_one] using
+        congrArg red (ZMod.mul_inv_of_unit _ (hunit (i := j + 1) (by omega) (by omega)))
+    simp only [map_mul, map_pow, map_ofNat, hinv, red]
+    rw [castHom_harmonicMod_of_isUnit _ (fun i hi =>
+      hunit (by have := (mem_Icc.mp hi).1; omega) (by have := (mem_Icc.mp hi).2; omega))]
+  have : NeZero (p ^ 2) := ⟨pow_ne_zero _ hp.ne_zero⟩
+  have hcast : (s.val : ZMod p) = 0 := by
+    have hval := congrArg red (ZMod.natCast_zmod_val s)
+    rwa [map_natCast, hs] at hval
+  obtain ⟨d, hd⟩ := (ZMod.natCast_eq_zero_iff _ _).mp hcast
+  change (p : ZMod (p ^ 2)) * s = 0
+  calc
+    _ = ((p * s.val : ℕ) : ZMod (p ^ 2)) := by rw [Nat.cast_mul, ZMod.natCast_zmod_val]
+    _ = 0 := by rw [hd, ← Nat.mul_assoc, ← pow_two, Nat.cast_mul, ZMod.natCast_self, zero_mul]
+
+/-- **Sums of $2^k/k$ and $2^k/k^2$ over $1 \le k \le p - 1$.** Let $p > 3$ be a prime and let
+$q_p(2) = (2^{p-1} - 1)/p$ be the Fermat quotient of $2$. Then
+$$\sum_{k=1}^{p-1} \frac{2^k}{k} \equiv -2\,q_p(2) \pmod{p^2}$$
+and
+$$\sum_{k=1}^{p-1} \frac{2^k}{k^2} \equiv -q_p(2)^2 \pmod{p},$$
+where $1/k$ is the inverse of $k$ modulo $p^2$ and $1/k^2$ the inverse of $k^2$ modulo $p$.
+
+Source: Chahinaze Djadi and Hacène Belbachir,
+"Congruence Properties for the Delannoy Triangle
+Coefficients", Lemma 6. -/
+public theorem sum_two_pow_div (p : ℕ) (hp : p.Prime)
+    (hp3 : 3 < p) (h2p : IsCoprime (2 : ℤ) (p : ℤ)) :
+    (∑ k ∈ Finset.Icc 1 (p - 1),
+        (2 : ZMod (p ^ 2)) ^ k * (k : ZMod (p ^ 2))⁻¹) =
+        -2 * (Int.fermatQuotient p hp 2 h2p : ZMod (p ^ 2)) ∧
+      (∑ k ∈ Finset.Icc 1 (p - 1),
+          (2 : ZMod p) ^ k * ((k : ZMod p) ^ 2)⁻¹) =
+        -((Int.fermatQuotient p hp 2 h2p : ZMod p)) ^ 2 := by
+  have hp5 : 5 ≤ p := by
+    obtain ⟨m, hm⟩ := hp.odd_of_ne_two (by omega)
+    omega
+  constructor
+  · rw [← sum_shift_to_Icc (fun k : ℕ => (2 : ZMod (p ^ 2)) ^ k * (k : ZMod (p ^ 2))⁻¹)]
+    have h := congrArg (fun a : ℤ => (a : ZMod (p ^ 2))) (signed_binomialQuotient_sum p hp hp5 h2p)
+    push_cast at h
+    rw [← h]
+    symm
+    calc
+      _ = ∑ j ∈ range (p - 1),
+          ((2 : ZMod (p ^ 2)) ^ (j + 1) * ((j + 1 : ℕ) : ZMod (p ^ 2))⁻¹ -
+            (p : ZMod (p ^ 2)) *
+              (harmonicMod (p ^ 2) j * 2 ^ (j + 1) * ((j + 1 : ℕ) : ZMod (p ^ 2))⁻¹)) := by
+        refine sum_congr rfl fun j hj => ?_
+        rw [signed_binomialQuotient_mod_sq p hp (mem_range.mp hj)]
+        ring
+      _ = _ := by
+        rw [sum_sub_distrib, ← mul_sum, mul_prime_lagged_harmonic_eq_zero p hp hp5, sub_zero]
+  · let : Fact p.Prime := ⟨hp⟩
+    rw [← sum_shift_to_Icc (fun k : ℕ => (2 : ZMod p) ^ k * ((k : ZMod p) ^ 2)⁻¹)]
+    have h := sum_harmonic_two_pow_div p hp hp5 h2p
+    rw [← sum_shift_to_Icc (fun k : ℕ => harmonicMod p k * (2 : ZMod p) ^ k * (k : ZMod p)⁻¹)] at h
+    have heq : (∑ j ∈ range (p - 1),
+        harmonicMod p (j + 1) * (2 : ZMod p) ^ (j + 1) * ((j + 1 : ℕ) : ZMod p)⁻¹) =
+        (∑ j ∈ range (p - 1), (2 : ZMod p) ^ (j + 1) * (((j + 1 : ℕ) : ZMod p) ^ 2)⁻¹) := by
+      conv_lhs =>
+        congr
+        · skip
+        · intro j
+          rw [harmonicMod_succ, add_mul, add_mul]
+      rw [sum_add_distrib, sum_lagged_harmonic_two_pow_div_eq_zero p hp hp5, zero_add]
+      refine sum_congr rfl fun j _ => ?_
+      rw [← inv_pow]
+      ring
+    exact heq.symm.trans h
 
 end MathlibExt.NumberTheory.DelannoyTriangleWanted

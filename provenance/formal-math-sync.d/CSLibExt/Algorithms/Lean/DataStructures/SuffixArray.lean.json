@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "CSLibExt/Algorithms/Lean/DataStructures/SuffixArray.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "26fc7fdeb7701696bfcb8ceb2417cb53a6e5d6d45df29b564436f752c664f506", "rationale": "Restate docstrings to match the Lean statements (Atlas wiki audit, #962). Also: add getD_adjLcp_eq_lcp, lcp_eq_length_of_concat_prefix and exists_getD_suffixArray_eq, moved from private lemmas of CSLibExt/Bioinformatics/Indexing/MinimalAbsentWords.lean, so that the minimal-absent-word and maximal-repeat developments share them.", "upstream_sha256": "002f7902befa382d33c49efdc0779f3aac62a00f48e87dfeac7c5f571219368e"}
+  ]
+}

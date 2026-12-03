@@ -9,95 +9,43 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import Batteries.Util.ProofWanted
-public import Mathlib.LinearAlgebra.Matrix.NonsingularInverse
-public import Mathlib.LinearAlgebra.Matrix.Trace
 public import Mathlib.Probability.ConditionalExpectation
 public import Mathlib.Probability.Distributions.Gaussian.HasGaussianLaw.Def
 public import Mathlib.Probability.Distributions.Gaussian.Real
-public import MathlibExt.Probability.Statistics.CovarianceMatrix
+public import MathlibExt.Probability.Statistics.LinearModel.AffineMMSE
 
-/-!
-# Affine minimum mean-square-error estimation
-
-The squared Euclidean loss is written as the sum of coordinate squares. For a general affine
-predictor its error second moment need not be its error covariance. They agree at the optimum,
-where the error has mean zero.
--/
+/-! # Gaussian identification of the affine minimum mean-square-error estimator -/
 
 open MeasureTheory ProbabilityTheory
-open scoped BigOperators Matrix
+open scoped Matrix
 
 namespace WantedExt.Probability.AffineMinimumMeanSquareError
 
+open MathlibExt.Probability.Statistics.LinearModel.AffineMMSE
+
 private abbrev Vec (n : ℕ) := Fin n → ℝ
 
-private noncomputable def mean {Ω : Type*} [MeasurableSpace Ω] {n : ℕ}
-    (μ : Measure Ω) (X : Ω → Vec n) : Vec n := fun i => ∫ ω, X ω i ∂μ
+/-- Let `X` and `Y` be jointly Gaussian, measurable, square-integrable real random vectors on a
+probability space, with positive definite observation covariance `S = Cov(Y, Y)`. The affine
+predictor with slope `K = Cov(X, Y) S⁻¹` and intercept `b₀ = E[X] - K E[Y]` agrees almost everywhere
+with the conditional expectation of `X` given `Y`. Its mean squared Euclidean error is therefore
+no greater than that of any square-integrable measurable function of `Y`.
 
-private noncomputable def selfCovariance {Ω : Type*} [MeasurableSpace Ω] {n : ℕ}
-    (μ : Measure Ω) (X : Ω → Vec n) : Matrix (Fin n) (Fin n) ℝ :=
-  MathlibExt.Probability.Finance.PortfolioVariance.covMatrix μ (fun i ω => X ω i)
-
-private noncomputable def crossCovariance {Ω : Type*} [MeasurableSpace Ω] {n p : ℕ}
-    (μ : Measure Ω) (X : Ω → Vec n) (Y : Ω → Vec p) : Matrix (Fin n) (Fin p) ℝ :=
-  Matrix.of fun i j => covariance (fun ω => X ω i) (fun ω => Y ω j) μ
-
-private noncomputable def secondMoment {Ω : Type*} [MeasurableSpace Ω] {n : ℕ}
-    (μ : Measure Ω) (R : Ω → Vec n) : Matrix (Fin n) (Fin n) ℝ :=
-  Matrix.of fun i j => ∫ ω, R ω i * R ω j ∂μ
-
-private noncomputable def meanSquare {Ω : Type*} [MeasurableSpace Ω] {n : ℕ}
-    (μ : Measure Ω) (R : Ω → Vec n) : ℝ :=
-  ∫ ω, ∑ i, (R ω i) ^ 2 ∂μ
-
-private def outerSquare {n : ℕ} (v : Vec n) : Matrix (Fin n) (Fin n) ℝ :=
-  Matrix.of fun i j => v i * v j
-
-private def residual {Ω : Type*} {n p : ℕ} (X : Ω → Vec n) (Y : Ω → Vec p)
-    (A : Matrix (Fin n) (Fin p) ℝ) (b : Vec n) : Ω → Vec n :=
-  fun ω => X ω - (A *ᵥ Y ω + b)
-
-/-- For square-integrable real random vectors `X` and `Y` with positive definite covariance
-`covYY`, the predictor with slope `K = covXY * covYY⁻¹` and intercept `mean X - K *ᵥ mean Y`
-uniquely minimizes the mean squared Euclidean error among affine predictors. The error second
-moment differs from its optimum by `(A - K) * covYY * (A - K)ᵀ` and the outer product of the
-mean error with itself. The corresponding trace identity gives the squared loss, while the
-matrix identity gives minimality in positive semidefinite order. The optimal error has zero
-mean and zero cross covariance with `Y`. For a jointly Gaussian pair the optimum agrees
-almost everywhere with the conditional expectation of `X` given `Y`, and is also optimal
-among square-integrable predictors measurable as functions of `Y`.
-
-Source: B. D. O. Anderson and J. B. Moore, [*Optimal Filtering*][source], §5.2, Theorems 2.1–2.3
-and 2.5 (printed pp. 93–95). Only the nonsingular case is stated here.
+Source: B. D. O. Anderson and J. B. Moore, [*Optimal Filtering*][source], §5.2, Theorems 2.1–2.2
+(printed pp. 93–94), nonsingular case.
 
 [source]: https://users.cecs.anu.edu.au/~john/papers/BOOK/B02.PDF#page=103 -/
 public theorem_wanted affineMinimumMeanSquareError {Ω : Type*} [MeasurableSpace Ω]
     {n p : ℕ} (μ : Measure Ω) [IsProbabilityMeasure μ] (X : Ω → Vec n) (Y : Ω → Vec p)
     (hX : Measurable X) (hY : Measurable Y) (hX₂ : MemLp X 2 μ) (hY₂ : MemLp Y 2 μ)
-    (hYY : (selfCovariance μ Y).PosDef) :
-    let covYY := selfCovariance μ Y
-    let covXY := crossCovariance μ X Y
-    let K := covXY * covYY⁻¹
-    let b₀ := mean μ X - K *ᵥ mean μ Y
-    let R₀ := residual X Y K b₀
-    let C := selfCovariance μ X - K * covXY.transpose
-    (∀ A : Matrix (Fin n) (Fin p) ℝ, ∀ b : Vec n,
-      let bias := mean μ X - (A *ᵥ mean μ Y + b)
-      let excess := (A - K) * covYY * (A - K).transpose
-      let R := residual X Y A b
-      secondMoment μ R = C + excess + outerSquare bias ∧
-        meanSquare μ R = C.trace + excess.trace + ∑ i, (bias i) ^ 2) ∧
-    (∀ A : Matrix (Fin n) (Fin p) ℝ, ∀ b : Vec n,
-      let R := residual X Y A b
-      meanSquare μ R₀ ≤ meanSquare μ R ∧
-        (meanSquare μ R = meanSquare μ R₀ ↔ A = K ∧ b = b₀) ∧
-        (secondMoment μ R - secondMoment μ R₀).PosSemidef) ∧
-    mean μ R₀ = 0 ∧ crossCovariance μ R₀ Y = 0 ∧
-    (HasGaussianLaw (fun ω => (X ω, Y ω)) μ →
-      (condExp (MeasurableSpace.comap Y inferInstance) μ X =ᵐ[μ]
-        fun ω => K *ᵥ Y ω + b₀) ∧
-      ∀ f : Vec p → Vec n, Measurable f → MemLp (f ∘ Y) 2 μ →
-        meanSquare μ R₀ ≤ meanSquare μ (fun ω => X ω - f (Y ω)))
+    (hYY : (crossCovariance μ Y Y).PosDef) (hGaussian : HasGaussianLaw (fun ω => (X ω, Y ω)) μ) :
+    let K := slope μ X Y
+    let b₀ := intercept μ X Y
+    let R₀ := affineResidual X Y K b₀
+    (condExp (MeasurableSpace.comap Y inferInstance) μ X =ᵐ[μ]
+      fun ω => K *ᵥ Y ω + b₀) ∧
+    ∀ f : Vec p → Vec n, Measurable f → MemLp (f ∘ Y) 2 μ →
+      meanSquare μ R₀ ≤ meanSquare μ (fun ω => X ω - f (Y ω))
 
 /-- With standard normal observation `Y` and target `X = Y²`, the best scalar affine predictor
 is the constant `1`, whereas the conditional mean given `Y` is `Y²`. The displayed quadratic

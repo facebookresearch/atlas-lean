@@ -1,6 +1,7 @@
 # Unemployment insurance in a matching model
 
-In a matching model with job search, recruiting costs and a generic wage mechanism, the response of equilibrium labor market tightness
+In a matching model with job search, recruiting costs and a generic wage mechanism, where employment satisfies $0 < l < 1$, the matching
+elasticity satisfies $\eta < 1$ and equilibrium tightness is differentiable in the utility gain from work, the response of equilibrium labor market tightness
 to the generosity of unemployment insurance is measured by the elasticity wedge $1 - \varepsilon^M/\varepsilon^m$ between the macro and micro
 elasticities of unemployment: when the microelasticity $\varepsilon^m$ is positive, tightness rises with more generous insurance exactly when the
 macroelasticity is below the microelasticity.

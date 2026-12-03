@@ -4,3 +4,12 @@ The Fréchet derivative and the derivative of functions of one variable over a n
 
 - [Fréchet derivative at a point](derivative-at-a-point.md)
 - [Chain rule for derivatives of functions of one variable over normed fields](chain-rule-holomorphic.md)
+- [Chain rule along a curve](chain-rule-along-a-curve.md)
+- [Product rule for derivatives in a normed algebra](product-rule-for-derivatives-in-a-normed-algebra.md)
+- [Derivative of a constant function](derivative-of-a-constant-function.md)
+- [Sum rule for derivatives](sum-rule-for-derivatives.md)
+- [Derivative of the identity](derivative-of-the-identity.md)
+- [Difference rule for derivatives](difference-rule-for-derivatives.md)
+- [Uniqueness of the derivative](uniqueness-of-the-derivative.md)
+- [Derivative of a local inverse](derivative-of-a-local-inverse.md)
+- [Derivative of a real power](derivative-of-a-real-power.md)

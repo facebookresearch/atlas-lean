@@ -12,7 +12,7 @@ Welfarist objectives tie the social value of income to a single concave function
 principles such as equality of opportunity, libertarian views or the special treatment of free riders. Specifying
 the weights directly keeps individual behavior and the envelope argument of tax-reform analysis intact while
 letting the weights encode the fairness principles. At a local optimum the weighted first-order losses of every
-budget-neutral reform cancel.
+budget-neutral reform whose weighted sum is finite cancel.
 
 ## Statements
 

@@ -8,3 +8,4 @@
 - [Negation turns a strict local maximum into a strict local minimum](neg-2.md)
 - [Strict second-derivative test, minimum version](is-strict-local-min-of-deriv-deriv-pos.md)
 - [Strict second-derivative test, maximum version](is-strict-local-max-of-deriv-deriv-neg.md)
+- [Fermat's theorem](fermat-rule.md)

@@ -14,7 +14,6 @@ Given outside options $\bar y_1, \dots, \bar y_N$, a *cooperative solution* is a
 expected surplus $Y = \sum_n y_n$ subject to $\sum_n w_n = W$, nonnegativity and the participation constraints
 $y_n \ge \bar y_n$.
 
-
 ## Depends on
 
 None: the definitions on this page use no other page.
@@ -26,3 +25,4 @@ None: a definition has no proof.
 ## Sources
 
 - Henrik Jacobsen Kleven, Claus Thustrup Kreiner and Emmanuel Saez, "Why Can Modern Governments Tax So Much? An Agency Model of Firms as Fiscal Intermediaries", *Economica* 83(330) (2016), 219–246, <https://doi.org/10.1111/ecca.12182>, Section 4.1 (setup) and Section 4.2 (the random shock model and the cooperative solution).
+  Source version: the authors' accepted version ("Article (Accepted version)", refereed), London School of Economics Research Online eprint 66114, <https://eprints.lse.ac.uk/66114/>; the section, proposition and equation locators above were read there.

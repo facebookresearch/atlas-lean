@@ -20,12 +20,18 @@ Social welfare in the feasible allocation indexed by $(\theta, \Delta U)$ is
 $$SW(\theta, \Delta U) = l^s(\theta, \Delta U)\,\Delta U + U(c^u(\theta, \Delta U)) - \psi(e^s(f(\theta), \Delta U)),$$
 
 where $c^u(\theta, \Delta U)$ solves
-$y\big(l^s/(1 + \tau(\theta))\big) = l^s\, U^{-1}(U(c^u) + \Delta U) + (1 - l^s)\,c^u$, and $w = y'(n)/(1 + \tau(\theta))$ is the
-notional wage. The statistics are the microelasticity $\varepsilon^m = (\Delta U/(1 - l))\,\partial l^s/\partial \Delta U|_\theta$, the
+
+$$y\big(l^s/(1 + \tau(\theta))\big) = l^s\, U^{-1}(U(c^u) + \Delta U) + (1 - l^s)\,c^u,$$
+
+and $w = y'(n)/(1 + \tau(\theta))$ is the
+notional wage. At an allocation with $e > 0$, $\theta > 0$ and $0 < l < 1$, the statistics are the microelasticity
+
+$$\varepsilon^m = (\Delta U/(1 - l))\,\partial l^s/\partial \Delta U|_\theta,$$
+
+the
 discouraged-worker elasticity $\varepsilon^f = (f(\theta)/e)\,\partial e^s/\partial f|_{\Delta U}$, the macroelasticity
 $\varepsilon^M = (\Delta U/(1 - l))\,dl/d\Delta U$ along the equilibrium, and the harmonic mean $\phi$ of marginal utilities,
 $1/\phi = l/U'(c^e) + (1 - l)/U'(c^u)$.
-
 
 ## Depends on
 
@@ -38,4 +44,5 @@ None: a definition has no proof.
 ## Sources
 
 - Camille Landais, Pascal Michaillat and Emmanuel Saez, "A Macroeconomic Approach to Optimal Unemployment Insurance: Theory", *American Economic Journal: Economic Policy* 10(2) (2018), 152–181, <https://doi.org/10.1257/pol.20150088>, Section I (labor market, firms, the UI program, workers, wage mechanism) and Section II.A–B (feasible allocation,
-  equilibrium (5), Definitions 1–3, equation (12)) and Definition 5.
+  equilibrium (5), Definitions 1–3, equation (12)) and Definition 5. The conditions $e > 0$, $\theta > 0$ and $0 < l < 1$ are added so that the statistics are defined.
+  Source version: the authors' accepted version ("Article (Accepted version)", refereed), London School of Economics Research Online eprint 88304, <https://eprints.lse.ac.uk/88304/>; the section, definition, proposition and equation locators above were read there.

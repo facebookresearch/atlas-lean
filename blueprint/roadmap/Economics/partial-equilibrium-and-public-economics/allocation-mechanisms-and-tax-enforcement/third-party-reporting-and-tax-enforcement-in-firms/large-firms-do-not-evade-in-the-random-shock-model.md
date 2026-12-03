@@ -1,7 +1,7 @@
 # Large firms do not evade taxes in the random shock model
 
 In the [random shock model of collusive tax evasion](random-shock-model-of-collusive-tax-evasion.md), let
-$(w, \bar w)$ be a cooperative solution at which the participation constraints do not bind. Then $\bar w_n \le w_n$ for every $n$ (over-reporting never pays), and
+$(w, \bar w)$ be a cooperative solution. Then $\bar w_n \le w_n$ for every $n$ (over-reporting never pays), and
 
 1. if $(1 - \varepsilon)^N < \theta / (1 + \theta)$, there is no evasion: $\bar w = w$;
 2. if $(1 - \varepsilon)^N > \theta / (1 + \theta)$, evasion is complete: $\bar w = 0$;
@@ -9,16 +9,17 @@ $(w, \bar w)$ be a cooperative solution at which the participation constraints d
    employees does not evade.
 
 With $\varepsilon = 0$ (employees committed never to reveal the records), the second case always applies and no tax is
-paid. When $(1 - \varepsilon)^N = \theta/(1 + \theta)$ the total surplus does not depend on reports below true wages.
+paid.
 
-This statement departs from the printed Proposition 2 in two places: the source states case 1 with "$\le$", which fails at
-equality, where every report between $0$ and $w_n$ is optimal; and the source does not assume slack participation constraints,
-without which a report could be held at an interior value to transfer surplus between employees.
+This page states case 1 with a strict inequality where Proposition 2 of the source has "$\le$".
 
-Proof: for $\bar w_n < w_n$, $\partial Y / \partial \bar w_n = \tau\,[-1 + (1 + \theta)(1 - (1 - \varepsilon)^N)]$, whose
-sign is that of $\theta/(1 + \theta) - (1 - \varepsilon)^N$; for $\bar w_n > w_n$, $\partial Y / \partial \bar w_n = -\tau < 0$.
-Since $Y$ is piecewise linear in each report and the participation constraints are slack, a report strictly inside a
-region where this slope is nonzero could be moved to raise $Y$; so each report sits at $w_n$ or at $0$ as stated.
+Proof: employee $n$'s payoff $y_n$ depends only on $n$'s own pair $(w_n, \bar w_n)$, so changing $\bar w_n$ alone changes no other
+payoff and leaves $\sum_n w_n = W$ and nonnegativity intact. If $\bar w_n > w_n$, lowering $\bar w_n$ to $w_n$ raises $y_n$ by
+$\tau(\bar w_n - w_n) > 0$. If $(1 - \varepsilon)^N < \theta/(1 + \theta)$ and $\bar w_n < w_n$, raising $\bar w_n$ to $w_n$ raises $y_n$ by
+$\tau(w_n - \bar w_n)[(1 + \theta)(1 - (1 - \varepsilon)^N) - 1] > 0$. If $(1 - \varepsilon)^N > \theta/(1 + \theta)$ and $0 < \bar w_n \le w_n$, lowering
+$\bar w_n$ to $0$ raises $y_n$ by $\tau\bar w_n[1 - (1 + \theta)(1 - (1 - \varepsilon)^N)] > 0$. Each move keeps every participation constraint
+(it only raises $y_n$) and raises $Y$, which a cooperative solution excludes; this gives cases 1 and 2 and $\bar w_n \le w_n$. Case 3
+follows from case 1, since $\log(1 - \varepsilon) < 0$ makes $N > \bar N$ equivalent to $(1 - \varepsilon)^N < \theta/(1 + \theta)$.
 
 ## Depends on
 
@@ -26,11 +27,9 @@ region where this slope is nonzero could be moved to raise $Y$; so each report s
 
 ## Proof depends on
 
-None beyond the model; the proof on this page uses only the sign of the derivative of total surplus in each report.
+None beyond the model; the proof on this page compares each employee's payoff before and after a change in that employee's report.
 
 ## Sources
 
 - Henrik Jacobsen Kleven, Claus Thustrup Kreiner and Emmanuel Saez, "Why Can Modern Governments Tax So Much? An Agency Model of Firms as Fiscal Intermediaries", *Economica* 83(330) (2016), 219–246, <https://doi.org/10.1111/ecca.12182>, Section 4: Proposition 1 (complete evasion under commitment) and Proposition 2 with its proof, equation (1).
-  The source states case 1 with a weak inequality; at equality the surplus is flat in the reports, so this page states
-  the strict cases and the tie separately. The source's proof argues from the sign of (1) alone; the slack participation
-  constraints that argument uses are stated here as a hypothesis.
+  Source version: the authors' accepted version ("Article (Accepted version)", refereed), London School of Economics Research Online eprint 66114, <https://eprints.lse.ac.uk/66114/>; the section, proposition and equation locators above were read there.

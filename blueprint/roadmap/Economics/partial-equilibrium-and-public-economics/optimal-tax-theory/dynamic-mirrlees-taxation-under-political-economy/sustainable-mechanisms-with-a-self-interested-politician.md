@@ -10,7 +10,8 @@ all $x \ge 0$, $v(0) = 0$, and $\delta \in (0, 1)$.
 A *submechanism* at time $t$ is a pair $M_t = (\tilde c_t, \tilde l_t)$ of maps from histories of messages $z^t \in Z^t = \prod_{s \le t} Z_s$
 (for general message spaces $Z_s$) to consumption $\tilde c_t(z^t) \ge 0$ and labour $\tilde l_t(z^t) \in [0, \bar l]$, including a message
 $z^\emptyset$ after which the individual supplies zero labour and receives zero consumption (freedom of labour supply); $\mathcal M_t$ is
-the set of feasible submechanisms. A *social plan* $(M, x)$ is a sequence of submechanisms $M = (M_t)_t$ and politician rents
+the set of *feasible* submechanisms, those that contain $z^\emptyset$ and satisfy the period resource constraint of stage 4 below
+(the source leaves it implicit; here, the politician's rents and the citizens' consumption do not exceed output, so that $K_{t+1} \ge 0$). A *social plan* $(M, x)$ is a sequence of submechanisms $M = (M_t)_t$ and politician rents
 $x = (x_t)_t$. In period $t$, with politician $\iota_t$ in power and capital $K_t$:
 
 1. the politician offers a submechanism $\tilde M_t \in \mathcal M_t$;

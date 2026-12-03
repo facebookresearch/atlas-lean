@@ -2,7 +2,7 @@
 
 When the employees of a firm collude on wage reports, evasion is deterred once the firm is large enough: if each
 employee independently reveals the true records with probability $\varepsilon > 0$ and evaded tax carries a fine of
-$\theta$ times the evaded amount, then at a cooperative solution where no employee's participation constraint binds, firms with
+$\theta$ times the evaded amount, then at every cooperative solution firms with
 more than $\log(\theta/(1+\theta))/\log(1-\varepsilon)$ employees report truthfully, however low the fine.
 
 ## Idea
