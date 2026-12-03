@@ -468,6 +468,17 @@ public lemma bergman_eq_of_value_eq {S T : Finset ℤ}
 
 end BasePhiRepresentations
 
+/-- **Identify a base phi expansion from a candidate.** If a finite Bergman support `T`
+has value `N`, then a finite support `S` is a base phi expansion of `N` exactly when `S = T`. -/
+public theorem IsBasePhiExpansion.iff_eq_of_bergman_value {N : ℕ} {S T : Finset ℤ}
+    (hT : IsBergmanExpansion T) (hval : basePhiValue T = (N : ℝ)) :
+    IsBasePhiExpansion N S ↔ S = T := by
+  constructor
+  · rintro ⟨hS, hSval⟩
+    exact BasePhiRepresentations.bergman_eq_of_value_eq hS hT (hSval.trans hval.symm)
+  · rintro rfl
+    exact ⟨hT, hval⟩
+
 open BasePhiRepresentations
 
 namespace naturalExpansionCount_fib

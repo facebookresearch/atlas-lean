@@ -27,3 +27,12 @@ Molecular biochemistry connects amino-acid chemistry, binding, folding and membr
 ## Evidence and scope
 
 Each leaf distinguishes its mathematical assumptions or study model and names a public source with a locator. Abstract-only evidence remains labeled as such. Empirical observations and perspectives carry no mathematical kind; their expansions call for a precise model or measurement interface, not a proof of experimental or clinical efficacy. Mathematical nodes identify the remaining model and prerequisite decomposition. The reading routes above are pedagogical; the leaves' dependency sections record their specific prerequisites.
+
+## Further mathematical reading
+
+- [Biochemical signals: occupancy, event histories and information](biochemical-signaling-and-feedback-reading-guide.md)
+- [Enzyme kinetics: a nullcline is not a reduced trajectory](enzyme-kinetics-and-reaction-networks-reading-guide.md)
+- [Flux balance: the optimal value versus the set of optimizers](metabolic-network-mathematics-reading-guide.md)
+- [Free-energy differences from work and equilibrium samples](molecular-biophysics-reading-guide.md)
+- [First-passage times: the starting point and absorbing boundary](spatial-biochemistry-reading-guide.md)
+- [Stochastic kinetics: paths, transient laws and stationary laws](stochastic-biochemical-kinetics-reading-guide.md)

@@ -16,6 +16,8 @@ public import Mathlib.Data.Matrix.Basic
 public import Mathlib.Order.Interval.Finset.Nat
 import Mathlib.Data.List.GetD
 import Mathlib.Data.Matrix.Mul
+import Mathlib.Data.Nat.ModEq
+import Mathlib.Data.Nat.Periodic
 
 /-!
 # Entries of the powers of the companion matrix `Q_p`
@@ -23,16 +25,21 @@ import Mathlib.Data.Matrix.Mul
 The forward and backward evaluators `hSeqForward` and `hSeqBackward`, the two-sided
 extension `hSeqZ`, the sequences `seqAZ` and `seqBZ`, the companion matrix `companionQ`,
 its power entry formula `qPowEntry`, and the proof `companionQ_pow_apply` that the formula
-gives the entries of `Q_p ^ n`.
+gives the entries of `Q_p ^ n`. For $p\ge 2$, an integer-valued sequence $H$ satisfying the
+$H(p)$ recurrence on $\mathbb{Z}$, and natural numbers $m\ge 1$ and $n$, right multiplication
+by $Q_p^n$ shifts its Hankel matrix $R_{p,m}$ to $R_{p,m+n}$.
 
 For natural numbers $p \ge 1$ and $n \ge 1$, the difference $A_p(n) - A_p(n-p)$ is the
 Fibonacci $p$-number $F_p(n)$. The proof uses the initial window and the recurrence for $A_p$
-to show that the difference obeys the Fibonacci $p$-recurrence.
+to show that the difference obeys the Fibonacci $p$-recurrence. For $p \ge 2$ and
+$n \ge 1$, the defect $A_p(n) - A_p(n-1) - A_p(n-p-1)$ is $1$ when
+$n \equiv 1 \pmod p$ and $0$ otherwise.
 
 ## References
 
 * Kantaphon Kuhapatanakul and Pongpol Ruankong, *On generalized Leonardo $p$-numbers*,
-  Journal of Integer Sequences 27 (2024), Article 24.4.6, Theorem 5 (p. 4) and Theorem 9 (p. 7).
+  Journal of Integer Sequences 27 (2024), Article 24.4.6, Theorem 5 (p. 4),
+  Proposition 7(i) (p. 6), Theorem 9 (p. 7), and Theorem 10 (pp. 7–8).
   <https://cs.uwaterloo.ca/journals/JIS/VOL27/Kuhapatanakul/kuha13.pdf>
 -/
 
@@ -113,6 +120,20 @@ def companionQ (p : ℕ) : Matrix (Fin (2 * p + 1)) (Fin (2 * p + 1)) ℤ :=
     else if (j.val = 0 ∧ (i.val = 0 ∨ i.val = p - 1)) ∨
         j.val = i.val + 1 then 1
     else 0
+
+/-- **The Hankel matrix $R_{p,m}$.** For a natural number $p$, a sequence
+$H : \mathbb{Z} \to \mathbb{Z}$ and a natural number $m$, $R_{p,m}$ is the $(2p+1) \times (2p+1)$
+integer matrix, with rows and columns indexed by $0, 1, \dots, 2p$, whose $(a, b)$ entry is
+$H(m - a - b)$. -/
+def rMatrix (p : ℕ) (H : ℤ → ℤ) (m : ℕ) :
+    Matrix (Fin (2 * p + 1)) (Fin (2 * p + 1)) ℤ :=
+  Matrix.of fun a b => H ((m : ℤ) - a.val - b.val)
+
+/-- **Entries of the Hankel matrix.** For natural numbers $p,m$, a sequence
+$H : \mathbb{Z} \to \mathbb{Z}$ and indices $0 \le a,b \le 2p$, the entry at $(a,b)$ is
+$H(m-a-b)$, with subtraction in $\mathbb{Z}$. -/
+theorem rMatrix_apply (p : ℕ) (H : ℤ → ℤ) (m : ℕ) (a b : Fin (2 * p + 1)) :
+    rMatrix p H m a b = H ((m : ℤ) - a.val - b.val) := rfl
 
 /-- **Entry formula for the powers of $Q_p$.** For natural numbers $p$ and $n$ and indices
 $a, b \in \{0, 1, \dots, 2p\}$, the value is the integer $A_p(n + 1 - b)$ if $a = 0$, the integer
@@ -460,6 +481,57 @@ theorem seqAZ_of_mem_one (p : ℕ) (z : ℤ)
   rw [hSeqZ_of_mem _ p z (by omega) (by omega)]
   simp [show ¬ (z ≤ 0) by omega]
 
+/-- **Recurrence for the sequence $A_p$.** For natural numbers $p \ge 2$ and $n \ge 1$, the
+auxiliary sequence $A_p$ satisfies $A_p(n) = A_p(n-1) + A_p(n-p-1) + 1$ if
+$n \equiv 1 \pmod p$, and $A_p(n) = A_p(n-1) + A_p(n-p-1)$ otherwise.
+
+Source: "On Generalized Leonardo `p`-Numbers", Journal
+of Integer Sequences 27 (2024), Article 24.4.6,
+Proposition 7. -/
+theorem seqAZ_recurrence (p n : ℕ) (hp : 2 ≤ p)
+    (hn : 1 ≤ n) :
+    seqAZ p (n : ℤ) =
+      seqAZ p ((n : ℤ) - 1) + seqAZ p ((n : ℤ) - p - 1) +
+        (if n % p = 1 % p then 1 else 0) := by
+  cases n with
+  | zero => omega
+  | succ m =>
+    -- Index the recurrence defect at `m + 1` so that its first period starts at zero.
+    let defect (k : ℕ) : ℤ :=
+      seqAZ p ((k : ℤ) + 1) - seqAZ p (k : ℤ) - seqAZ p ((k : ℤ) - p)
+    have hperiod : Function.Periodic defect p := by
+      intro k
+      have h := seqAZ_rec p (by omega) ((k : ℤ) + p + 1)
+      rw [add_sub_cancel_right,
+        show (k : ℤ) + p + 1 - p = (k : ℤ) + 1 by omega,
+        show (k : ℤ) + p + 1 - 2 * (p : ℤ) - 1 = (k : ℤ) - p by omega] at h
+      dsimp only [defect]
+      push_cast
+      rw [add_sub_cancel_right]
+      omega
+    have hwindow (k : ℕ) (hk : k < p) : defect k = if k = 0 then 1 else 0 := by
+      dsimp only [defect]
+      rw [seqAZ_of_mem_one p ((k : ℤ) + 1) (by omega) (by omega),
+        seqAZ_of_mem_zero p ((k : ℤ) - p) (by omega) (by omega)]
+      by_cases h : k = 0
+      · subst k
+        simp [seqAZ_of_mem_zero p 0 (by omega) le_rfl]
+      · rw [seqAZ_of_mem_one p (k : ℤ) (by omega) (by omega), ite_eq_right h]
+        simp
+    have hv : defect m = (if m % p = 0 then 1 else 0) := by
+      rw [← hperiod.map_mod_nat m, hwindow _ (Nat.mod_lt _ (by omega))]
+    have hmod : (m + 1) % p = 1 % p ↔ m % p = 0 := by
+      change (m + 1) ≡ (0 + 1) [MOD p] ↔ m % p = 0
+      constructor
+      · intro h
+        simpa [Nat.ModEq] using Nat.ModEq.add_right_cancel' 1 h
+      · intro h
+        exact (show m ≡ 0 [MOD p] by simpa [Nat.ModEq] using h).add_right 1
+    simp only [Nat.cast_add, Nat.cast_one, add_sub_cancel_right, hmod]
+    rw [show (m : ℤ) + 1 - (p : ℤ) - 1 = (m : ℤ) - p by omega]
+    dsimp only [defect] at hv
+    omega
+
 /-- **Fibonacci $p$-numbers as differences of $A_p$.** For all natural numbers $p \ge 1$ and
 $n \ge 1$, the Fibonacci $p$-number $F_p(n)$ equals $A_p(n) - A_p(n-p)$. Here
 $A_p : \mathbb{Z} \to \mathbb{Z}$ is the sequence with $A_p(t) = 0$ for $-p \le t \le 0$,
@@ -721,7 +793,10 @@ private theorem seqBZ_zero_backward_two (p : ℕ) (hp : 2 ≤ p) (t : ℤ)
       rw [h1, h2, h3]
       rfl
 
-private theorem companionQ_apply (p : ℕ) (i j : Fin (2 * p + 1)) :
+/-- **Entries of the companion matrix.** For a natural number $p$ and indices $i,j$ in
+$\{0,\ldots,2p\}$, the entry is $-1$ at $(2p,0)$, $1$ at $(0,0)$, $(p-1,0)$ and on the
+superdiagonal except where the $-1$ case applies, and $0$ otherwise. -/
+theorem companionQ_apply (p : ℕ) (i j : Fin (2 * p + 1)) :
     companionQ p i j =
       (if j.val = 0 ∧ i.val = 2 * p then (-1 : ℤ)
       else if (j.val = 0 ∧ (i.val = 0 ∨ i.val = p - 1)) ∨
@@ -742,17 +817,18 @@ private theorem companionQ_col_zero (p : ℕ) (k b : Fin (2 * p + 1))
       else 0) := by
   simp [companionQ_apply, hb]
 
-private theorem pow_succ_col_ne_zero (p n : ℕ) (a b : Fin (2 * p + 1))
+private theorem mul_companionQ_col_ne_zero (p : ℕ)
+    (M : Matrix (Fin (2 * p + 1)) (Fin (2 * p + 1)) ℤ) (a b : Fin (2 * p + 1))
     (hb : b.val ≠ 0) :
-    ((companionQ p ^ (n + 1)) a b) =
-      ((companionQ p ^ n) a ⟨b.val - 1, by
+    (M * companionQ p) a b =
+      (M a ⟨b.val - 1, by
         have hb_lt := b.isLt
         omega⟩) := by
-  rw [pow_succ, Matrix.mul_apply]
+  rw [Matrix.mul_apply]
   have hb_ge : 1 ≤ b.val := Nat.pos_of_ne_zero hb
   have hk0_eq : (⟨b.val - 1, by omega⟩ : Fin (2 * p + 1)).val = b.val - 1 := rfl
   have hsum := Finset.sum_eq_single (⟨b.val - 1, by omega⟩ : Fin (2 * p + 1))
-    (f := fun k => (companionQ p ^ n) a k * companionQ p k b)
+    (f := fun k => M a k * companionQ p k b)
     (s := Finset.univ)
     (fun k _ hk => by
       have hval : k.val ≠ b.val - 1 := by
@@ -778,13 +854,14 @@ private theorem pow_succ_col_ne_zero (p n : ℕ) (a b : Fin (2 * p + 1))
     exact ite_eq_left hcond0
   rw [hq0, mul_one]
 
-private theorem pow_succ_col_zero (p n : ℕ) (hp : 2 ≤ p)
-    (a b : Fin (2 * p + 1)) (hb : b.val = 0) :
-    ((companionQ p ^ (n + 1)) a b) =
-      ((companionQ p ^ n) a ⟨0, by omega⟩) +
-        ((companionQ p ^ n) a ⟨p - 1, by omega⟩) -
-        ((companionQ p ^ n) a ⟨2 * p, by omega⟩) := by
-  rw [pow_succ, Matrix.mul_apply]
+private theorem mul_companionQ_col_zero (p : ℕ) (hp : 2 ≤ p)
+    (M : Matrix (Fin (2 * p + 1)) (Fin (2 * p + 1)) ℤ) (a b : Fin (2 * p + 1))
+    (hb : b.val = 0) :
+    (M * companionQ p) a b =
+      (M a ⟨0, by omega⟩) +
+        (M a ⟨p - 1, by omega⟩) -
+        (M a ⟨2 * p, by omega⟩) := by
+  rw [Matrix.mul_apply]
   set z0 : Fin (2 * p + 1) := ⟨0, by omega⟩ with hz0
   set zpred : Fin (2 * p + 1) := ⟨p - 1, by omega⟩ with hzpred
   set z2p : Fin (2 * p + 1) := ⟨2 * p, by omega⟩ with hz2p
@@ -808,9 +885,9 @@ private theorem pow_succ_col_zero (p n : ℕ) (hp : 2 ≤ p)
   have hnotin1 : zpred ∉ ({z2p} : Finset (Fin (2 * p + 1))) := by
     simp [hne12]
   have hsub : (∑ x ∈ ({z0, zpred, z2p} : Finset (Fin (2 * p + 1))),
-      (companionQ p ^ n) a x * companionQ p x b) =
+      M a x * companionQ p x b) =
       ∑ x ∈ (Finset.univ : Finset (Fin (2 * p + 1))),
-        (companionQ p ^ n) a x * companionQ p x b := by
+        M a x * companionQ p x b := by
     apply Finset.sum_subset (Finset.subset_univ _)
     intro k _ hknotin
     have hk0 : k ≠ z0 := by
@@ -1040,14 +1117,13 @@ private theorem companionQ_pow_apply_aux (p : ℕ) (hp : 2 ≤ p) (n : ℕ)
     exact (qPowEntry_zero_eq_one p hp a b).symm
   | succ n ih =>
     by_cases hb : b.val = 0
-    · have hpow := pow_succ_col_zero p n hp a b hb
+    · have hpow := mul_companionQ_col_zero p hp (companionQ p ^ n) a b hb
       have hrec := qPowEntry_rec_zero p n hp a b hb
-      rw [hpow, hrec]
+      rw [pow_succ, hpow, hrec]
       rw [ih _ _, ih _ _, ih _ _]
-    · have hpow := pow_succ_col_ne_zero p n a b hb
+    · have hpow := mul_companionQ_col_ne_zero p (companionQ p ^ n) a b hb
       have hshift := qPowEntry_shift p n a b hb
-      rw [hpow]
-      rw [ih _ _]
+      rw [pow_succ, hpow, ih _ _]
       exact hshift.symm
 
 /-- **Entries of the powers of the companion matrix $Q_p$.** Let $p \ge 2$ and $n$ be natural
@@ -1070,5 +1146,44 @@ public theorem companionQ_pow_apply (p n : ℕ) (hp : 2 ≤ p)
     (a b : Fin (2 * p + 1)) :
     (companionQ p ^ n) a b = qPowEntry p n a b
     := by exact companionQ_pow_apply_aux p hp n a b
+
+private theorem rMatrix_mul_companionQ (p : ℕ) (hp : 2 ≤ p) (H : ℤ → ℤ)
+    (hH : ∀ n : ℤ, H n = H (n - 1) + H (n - p) - H (n - 2 * p - 1)) (m : ℕ) :
+    rMatrix p H m * companionQ p = rMatrix p H (m + 1) := by
+  ext a b
+  by_cases hb : b.val = 0
+  · rw [mul_companionQ_col_zero p hp _ a b hb]
+    simp only [rMatrix_apply, Nat.cast_zero, sub_zero, hb, Nat.cast_add, Nat.cast_one]
+    have h₁ : (m : ℤ) + 1 - a.val - 1 = (m : ℤ) - a.val := by omega
+    have h₂ : (m : ℤ) + 1 - a.val - p = (m : ℤ) - a.val - ((p - 1 : ℕ) : ℤ) := by omega
+    have h₃ : (m : ℤ) + 1 - a.val - 2 * p - 1 = (m : ℤ) - a.val - ((2 * p : ℕ) : ℤ) := by
+      omega
+    simpa only [h₁, h₂, h₃] using (hH ((m : ℤ) + 1 - a.val)).symm
+  · rw [mul_companionQ_col_ne_zero p _ a b hb]
+    simp only [rMatrix_apply]
+    congr 1
+    omega
+
+/-- **Powers of $Q_p$ shift the Hankel matrices $R_{p,m}$.** Let $p \ge 2$ be a natural number and
+let $H : \mathbb{Z} \to \mathbb{Z}$ satisfy $H(t) = H(t-1) + H(t-p) - H(t-2p-1)$ for every
+integer $t$. For a natural number $m$, let $R_{p,m}$ be the $(2p+1) \times (2p+1)$ integer matrix
+whose $(a, b)$ entry is $H(m - a - b)$ for $0 \le a, b \le 2p$, and let $Q_p$ be the
+$(2p+1) \times (2p+1)$ companion matrix with entries $1$ at $(0, 0)$, at $(p-1, 0)$ and on the
+superdiagonal, $-1$ at $(2p, 0)$, and $0$ elsewhere. Then $R_{p,m} Q_p^n = R_{p,m+n}$ for all
+natural numbers $m \ge 1$ and $n$.
+
+Source: "On Generalized Leonardo `p`-Numbers", Journal
+of Integer Sequences 27 (2024), Article 24.4.6,
+Theorem 10. -/
+theorem rMatrix_mul_companionQ_pow (p : ℕ) (hp : 2 ≤ p)
+    (H : ℤ → ℤ)
+    (hH : ∀ n : ℤ, H n = H (n - 1) + H (n - p) - H (n - 2 * p - 1))
+    (m n : ℕ) (hm : 1 ≤ m) :
+    rMatrix p H m * companionQ p ^ n = rMatrix p H (m + n) := by
+  obtain ⟨m, rfl⟩ := Nat.exists_eq_succ_of_ne_zero (Nat.ne_of_gt hm)
+  induction n with
+  | zero => simp
+  | succ n ih =>
+    rw [pow_succ, ← Matrix.mul_assoc, ih, rMatrix_mul_companionQ p hp H hH, Nat.add_assoc]
 
 end MathlibExt.NumberTheory.LeonardoPWanted

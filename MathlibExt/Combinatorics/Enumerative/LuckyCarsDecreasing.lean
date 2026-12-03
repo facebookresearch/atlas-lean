@@ -11,9 +11,11 @@ module
 public import Mathlib.Combinatorics.Enumerative.Catalan.Basic
 public import MathlibExt.Combinatorics.Enumerative.LuckyCars
 import Mathlib.Algebra.BigOperators.Fin
+import Mathlib.Algebra.BigOperators.Intervals
 import Mathlib.Data.Fintype.Sigma
 import Mathlib.Data.List.OfFn
 import Mathlib.Order.Fin.Basic
+import MathlibExt.Combinatorics.Enumerative.CatalanParity
 import MathlibExt.Combinatorics.Enumerative.DescendingNaplesPaddedDyckWord
 
 /-!
@@ -23,12 +25,16 @@ For a weakly decreasing parking function of length `n`, a spot `j : Fin n` is lu
 when it occurs among the preferences. In the corresponding Dyck word, such a column begins with
 an Up step. Removing that step, its matching Down step, and the Dyck word between them gives
 an ordered pair of Dyck words; the column determines where to insert the removed segment back.
+For $n \ge 1$, summing the spot counts and pairing complementary Catalan terms gives
+the mean $(n+1)/2$ over all weakly decreasing parking functions of length $n$.
 
 ## References
 
 * Steve Butler, Kimberly Hadaway, Victoria Lenius, Preston Martens, and Marshall Moats,
   *Lucky Cars and Lucky Spots in Parking Functions*, Journal of Integer Sequences 29 (2026),
-  Article 26.1.1, pp. 1–18, Theorem 24 and the parking-function correspondence in Section 4.
+  Article 26.1.1, pp. 1–18, Theorem 24 and the parking-function correspondence in Section 4,
+  and Theorem 25 (pp. 16–17). The proof of Theorem 25 below uses the finite Catalan
+  convolution in place of the generating-function calculation.
 * Richard P. Stanley, *Catalan Numbers*, Cambridge University Press (2015), and Catherine H. Yan,
   *Parking functions*, in *Handbook of Enumerative Combinatorics*, CRC Press (2015), pp. 835–893,
   cited in Section 4 for the Catalan enumeration.
@@ -356,5 +362,126 @@ public theorem card_dec_lucky_spot_eq_sum_catalan (n : ℕ)
       rw [Nat.card_sigma, Nat.cast_sum]
       simp only [Nat.card_prod, hdyck]
       exact Fin.sum_univ_eq_sum_range (fun k => ((catalan (n - 1 - k) * catalan k : ℕ) : ℚ)) _
+
+-- Count the same lucky pairs (preference map, car) by first fixing the car and then its spot.
+private theorem sum_luckyCount_eq_sum_qDec (n : ℕ) :
+    (∑ f ∈ Finset.univ.filter (fun f : Fin n → Fin n =>
+      IsParkingFunction n f ∧ Antitone f), (luckyCount f : ℚ)) =
+      ∑ j : Fin n, ∑ i : Fin n, (qDec n i j : ℚ) := by
+  classical
+  let P (f : Fin n → Fin n) := IsParkingFunction n f ∧ Antitone f
+  let S (i : Fin n) := Finset.univ.filter fun f : Fin n → Fin n =>
+    P f ∧ parkSpots f i = f i
+  have hq (i j : Fin n) : qDec n i j = ((S i).filter fun f => f i = j).card := by
+    rw [qDec_eq_card, Nat.card_eq_fintype_card, Fintype.card_subtype, Finset.filter_filter]
+    congr 1
+    ext f
+    simp only [Finset.mem_filter, Finset.mem_univ, true_and, P, isLuckyCar_iff_parkSpots_eq]
+    tauto
+  have hsum (i : Fin n) : (∑ j : Fin n, qDec n i j) = (S i).card := by
+    simp only [hq]
+    simpa using Finset.sum_card_fiberwise_eq_card_filter (S i) Finset.univ (fun f => f i)
+  calc
+    _ = ∑ f : Fin n → Fin n, ∑ i : Fin n, if P f ∧ parkSpots f i = f i then 1 else 0 := by
+      change (∑ f ∈ Finset.univ.filter P, (luckyCount f : ℚ)) = _
+      rw [Finset.sum_filter]
+      apply Finset.sum_congr rfl
+      intro f _
+      rw [luckyCount_eq_card_filter, Finset.card_filter, Nat.cast_sum]
+      by_cases hf : P f
+      · rw [ite_eq_left (show IsParkingFunction n f ∧ Antitone f from hf)]
+        simp only [hf, true_and, apply_ite, Nat.cast_one, Nat.cast_zero]
+      · rw [ite_eq_right (show ¬ (IsParkingFunction n f ∧ Antitone f) from hf)]
+        simp only [hf, false_and, ite_false, Finset.sum_const_zero]
+    _ = ∑ i : Fin n, ((S i).card : ℚ) := by
+      rw [Finset.sum_comm]
+      simp only [S, Finset.card_filter, Nat.cast_sum, apply_ite, Nat.cast_one, Nat.cast_zero]
+    _ = ∑ i : Fin n, ∑ j : Fin n, (qDec n i j : ℚ) := by
+      simp only [← hsum, Nat.cast_sum]
+    _ = _ := Finset.sum_comm
+
+-- A term with index k occurs at precisely the n - k spots with j + k < n.
+private theorem sum_range_sub_flip (n : ℕ) (a : ℕ → ℚ) :
+    (∑ j : Fin n, ∑ k ∈ Finset.range (n - j.val), a k) =
+      ∑ k ∈ Finset.range n, ((n - k : ℕ) : ℚ) * a k := by
+  have hrange (i : ℕ) : (Finset.range n).filter (fun j => i + j < n) =
+      Finset.range (n - i) := by
+    ext j
+    simp only [Finset.mem_filter, Finset.mem_range]
+    omega
+  calc
+    _ = ∑ j ∈ Finset.range n, ∑ k ∈ Finset.range (n - j), a k :=
+      Fin.sum_univ_eq_sum_range (fun j => ∑ k ∈ Finset.range (n - j), a k) n
+    _ = ∑ j ∈ Finset.range n, ∑ k ∈ Finset.range n, if j + k < n then a k else 0 := by
+      apply Finset.sum_congr rfl
+      intro j _
+      rw [← Finset.sum_filter, hrange]
+    _ = ∑ k ∈ Finset.range n, ∑ j ∈ Finset.range n, if j + k < n then a k else 0 :=
+      Finset.sum_comm
+    _ = _ := by
+      apply Finset.sum_congr rfl
+      intro k _
+      simp only [add_comm _ k, ← Finset.sum_filter, hrange, Finset.sum_const,
+        Finset.card_range, nsmul_eq_mul]
+
+-- Pair the weights m + 1 - k and k + 1 without dividing the Catalan convolution termwise.
+private theorem weighted_catalan_sum (m : ℕ) :
+    2 * (∑ k ∈ Finset.range (m + 1), ((m + 1 - k : ℕ) : ℚ) *
+      ((catalan (m - k) * catalan k : ℕ) : ℚ)) =
+      (((m + 1 : ℕ) : ℚ) + 1) * catalan (m + 1) := by
+  let a (k : ℕ) : ℚ := (catalan (m - k) * catalan k : ℕ)
+  let F (k : ℕ) : ℚ := ((m + 1 - k : ℕ) : ℚ) * a k
+  let G (k : ℕ) : ℚ := ((k + 1 : ℕ) : ℚ) * a k
+  have hreflect : (∑ k ∈ Finset.range (m + 1), F k) = ∑ k ∈ Finset.range (m + 1), G k := by
+    rw [← Finset.sum_range_reflect F (m + 1)]
+    apply Finset.sum_congr rfl
+    intro k hk
+    have hk' : k ≤ m := by have := Finset.mem_range.mp hk; omega
+    dsimp only [F, G, a]
+    rw [show m + 1 - 1 - k = m - k by omega,
+      show m + 1 - (m - k) = k + 1 by omega,
+      show m - (m - k) = k by omega, mul_comm (catalan k)]
+  have hsum : (∑ k ∈ Finset.range (m + 1), a k) = (catalan (m + 1) : ℚ) := by
+    rw [catalan_succ m, Nat.cast_sum, Fin.sum_univ_eq_sum_range
+      (fun k => ((catalan k * catalan (m - k) : ℕ) : ℚ)) (m + 1)]
+    apply Finset.sum_congr rfl
+    intro k _
+    simp only [a, mul_comm]
+  change 2 * (∑ k ∈ Finset.range (m + 1), F k) = _
+  calc
+    _ = (∑ k ∈ Finset.range (m + 1), F k) + ∑ k ∈ Finset.range (m + 1), G k := by
+      rw [two_mul, ← hreflect]
+    _ = ((m + 1 : ℕ) + 1 : ℚ) * ∑ k ∈ Finset.range (m + 1), a k := by
+      rw [← Finset.sum_add_distrib, Finset.mul_sum]
+      apply Finset.sum_congr rfl
+      intro k hk
+      have hk' : k ≤ m + 1 := (Finset.mem_range.mp hk).le
+      dsimp only [F, G]
+      rw [← add_mul, ← Nat.cast_add, show m + 1 - k + (k + 1) = m + 1 + 1 by omega]
+      simp only [Nat.cast_add, Nat.cast_one]
+    _ = _ := by rw [hsum]
+
+/-- **Expected number of lucky cars in weakly decreasing parking functions.** For $n \ge 1$, the
+sum of the numbers of lucky cars over all weakly decreasing parking functions $f$ of length $n$
+(those with $f(0) \ge f(1) \ge \dots \ge f(n-1)$), divided by the Catalan number $C_n$, equals
+$\frac{n+1}{2}$.
+
+There are $C_n$ weakly decreasing parking functions of length $n$, so this is the expected number
+of lucky cars, which equals the expected number of lucky spots.
+
+Source: Steve Butler et al., "Lucky Cars and Lucky Spots in
+Parking Functions", Theorem 25. -/
+public theorem expected_lucky_dec (n : ℕ) (hn : 1 ≤ n) :
+    ((∑ f ∈ Finset.univ.filter (fun f : Fin n → Fin n =>
+        IsParkingFunction n f ∧ Antitone f),
+      (luckyCount f : ℚ)) / (catalan n : ℚ)) =
+      ((n : ℚ) + 1) / 2 := by
+  obtain ⟨m, rfl⟩ := Nat.exists_eq_succ_of_ne_zero (by omega : n ≠ 0)
+  rw [sum_luckyCount_eq_sum_qDec]
+  simp_rw [card_dec_lucky_spot_eq_sum_catalan]
+  rw [sum_range_sub_flip]
+  apply (div_eq_iff (by exact_mod_cast catalan_ne_zero (m + 1))).2
+  rw [div_mul_eq_mul_div, eq_div_iff (by norm_num : (2 : ℚ) ≠ 0), mul_comm _ (2 : ℚ)]
+  simpa only [Nat.succ_eq_add_one, Nat.add_sub_cancel] using weighted_catalan_sum m
 
 end MathlibExt.Combinatorics.Enumerative.LuckyCarsWanted

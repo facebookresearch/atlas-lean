@@ -17,6 +17,7 @@ public import MathlibExt.Combinatorics.Enumerative.ExtraTribLeftExtension
 public import MathlibExt.Combinatorics.Enumerative.ExtraTribReversal
 public import MathlibExt.Combinatorics.Enumerative.FibternarySums
 public import MathlibExt.Combinatorics.Enumerative.TribDigitMultiples
+public import MathlibExt.Combinatorics.Enumerative.TribonacciCanonization
 public import MathlibExt.Combinatorics.Enumerative.TrithoffPrecolumns
 public import MathlibExt.Combinatorics.Enumerative.TrithoffRowDifference
 public import MathlibExt.Combinatorics.Enumerative.TrithoffRowNumber
@@ -344,34 +345,6 @@ public theorem_wanted extraTrib_difference_inverse (S : ℤ → ℤ) (hS : IsExt
 Words in this section are written most significant digit first, as in the paper; the
 procedure pads a word with a `0` on the left before each step. -/
 
-/-- **Leftmost carrying.** Let $w = w_0 w_1 \cdots w_{\ell-1}$ be a word of natural-number digits,
-written most significant digit first with positions numbered from $0$, and let $k$ be the least
-index with $k + 3 < \ell$ and $w_{k+1}, w_{k+2}, w_{k+3} > 0$. Leftmost carrying replaces the
-block $w_k w_{k+1} w_{k+2} w_{k+3}$ by $(w_k + 1)(w_{k+1} - 1)(w_{k+2} - 1)(w_{k+3} - 1)$ and
-leaves the other digits unchanged; it is undefined when there is no such $k$.
-
-Source: E. Chen et al., *Generalizing the Wythoff Array and Other Fibonacci Facts to
-Tribonacci Numbers*, Journal of Integer Sequences 28 (2025), Article 25.5.4,
-Section 6.1. -/
-public def tribonacciLeftmostCarry : List ℕ → Option (List ℕ)
-  | [] => none
-  | d :: tl =>
-    match tl with
-    | a :: b :: c :: rest =>
-      if 0 < a ∧ 0 < b ∧ 0 < c then some ((d + 1) :: (a - 1) :: (b - 1) :: (c - 1) :: rest)
-      else (tribonacciLeftmostCarry tl).map (d :: ·)
-    | _ => none
-
-/-- **Leftmost carrying of $0111$.** Leftmost carrying takes the word $0111$, written most
-significant digit first, to $1000$.
-
-Source: E. Chen et al., *Generalizing the Wythoff Array and Other Fibonacci Facts to
-Tribonacci Numbers*, Journal of Integer Sequences 28 (2025), Article 25.5.4,
-Section 5. -/
-public theorem tribonacciLeftmostCarry_zero_one_one_one :
-    tribonacciLeftmostCarry [0, 1, 1, 1] = some [1, 0, 0, 0] := by
-  decide
-
 /-- **Weight of an improper word.** Let $w$ be a word of natural-number digits, written most
 significant digit first, and let $v = 0w$ be $w$ padded with a $0$ on the left, with positions
 numbered from $0$. Let $p$ be the position of the leftmost digit $\ge 2$ of $v$ (the improper
@@ -394,64 +367,6 @@ Tribonacci Numbers*, Journal of Integer Sequences 28 (2025), Article 25.5.4,
 Section 6.1. -/
 public theorem tribonacciImproperWeight_example : tribonacciImproperWeight [0, 1, 0, 1, 1,
     3] = 5 := by
-  decide
-
-/-- **One step of Tribonacci canonization.** Let $w$ be a word of natural-number digits, written
-most significant digit first, and let $v = 0w$ be $w$ padded with a $0$ on the left, with
-positions numbered from $0$. If leftmost carrying applies to $v$, the step returns its result
-(Step 1). Otherwise let $p$ be the position of the leftmost digit $\ge 2$ of $v$ (the improper
-boundary), or the length of $v$ if there is no such digit. If $v$ has no position $p + 3$, the
-step is undefined. Otherwise, if $v_{p-1} = 0$, the step (Step 2a) sets $v_{p-1}$ to $1$,
-decreases $v_p$ by $2$ and increases $v_{p+3}$ by $1$, as in $0abcd \mapsto 1(a-2)bc(d+1)$; if
-$v_{p-1} \ne 0$, the step (Step 2b) sets $v_{p-2}$ to $1$ and $v_{p-1}$ to $0$, decreases $v_p$
-by $2$ and increases $v_{p+2}$ and $v_{p+3}$ by $1$, as in
-$01a0cd \mapsto 10(a-2)0(c+1)(d+1)$. All other digits of $v$ are unchanged.
-
-Source: E. Chen et al., *Generalizing the Wythoff Array and Other Fibonacci Facts to
-Tribonacci Numbers*, Journal of Integer Sequences 28 (2025), Article 25.5.4,
-Section 6.1. -/
-public def tribonacciCanonizationStep (w : List ℕ) : Option (List ℕ) :=
-  let v := 0 :: w
-  match tribonacciLeftmostCarry v with
-  | some u => some u
-  | none =>
-    let p := v.findIdx (fun d => 2 ≤ d)
-    if p + 3 < v.length then
-      if v.getD (p - 1) 0 = 0 then
-        some (((v.set (p - 1) 1).set p (v.getD p 0 - 2)).set (p + 3) (v.getD (p + 3) 0 + 1))
-      else
-        some (((((v.set (p - 2) 1).set (p - 1) 0).set p (v.getD p 0 - 2)).set (p + 2)
-          (v.getD (p + 2) 0 + 1)).set (p + 3) (v.getD (p + 3) 0 + 1))
-    else none
-
-/-- **Canonization run.** Words are written most significant digit first. The run of at most
-$n$ canonization steps on a word $w$ of natural numbers is defined by recursion on $n$: it
-returns $w$ if $n = 0$ or if $w$ is canonical (every digit is $0$ or $1$ and there are no
-three consecutive $1$s); otherwise it applies one canonization step to $w$ and returns the
-run of at most $n - 1$ steps on the result, and it is undefined when that step is undefined.
-
-Source: E. Chen et al., *Generalizing the Wythoff Array and Other Fibonacci Facts to
-Tribonacci Numbers*, Journal of Integer Sequences 28 (2025), Article 25.5.4,
-Section 6.1. -/
-public def tribonacciCanonizationRun : ℕ → List ℕ → Option (List ℕ)
-  | 0, w => some w
-  | n + 1, w =>
-    if (∀ d ∈ w, d ≤ 1) ∧ ¬ [1, 1, 1] <:+: w then some w
-    else (tribonacciCanonizationStep w).bind (tribonacciCanonizationRun n)
-
-/-- **Canonizing $2000000$.** Words are written most significant digit first. Running at most
-two steps of the canonization procedure on the word $2000000$ yields $10001000$.
-
-Both words have value $88$: with $T_n$ the Tribonacci numbers ($T_0 = T_1 = 0$, $T_2 = 1$)
-and the digit in position $i$ from the right (starting at $0$) weighted by $T_{i+3}$, they
-are $2 T_9 = 2 \cdot 44$ and $T_{10} + T_6 = 81 + 7$. A single Step 2a of the procedure
-produces the result.
-
-Source: E. Chen et al., *Generalizing the Wythoff Array and Other Fibonacci Facts to
-Tribonacci Numbers*, Journal of Integer Sequences 28 (2025), Article 25.5.4,
-Section 6.1. -/
-public theorem tribonacciCanonizationRun_example :
-    tribonacciCanonizationRun 2 [2, 0, 0, 0, 0, 0, 0] = some [1, 0, 0, 0, 1, 0, 0, 0] := by
   decide
 
 /-- **Leftmost carrying does not move the improper boundary left or raise the weight.** Let $w$ be
@@ -482,20 +397,6 @@ public theorem_wanted tribonacciCanonizationRun_terminates (w : List ℕ) (hw : 
     (k : ℕ) (hk : 3 * tribonacciImproperWeight w ≤ k) :
     ∃ n v, tribonacciCanonizationRun n (w ++ List.replicate k 0) = some v ∧
       (∀ d ∈ v, d ≤ 1) ∧ ¬ [1, 1, 1] <:+: v
-
-/-- **Canonizing a word followed by zeros.** Words are written most significant digit first.
-Let $w$ be a word of natural numbers with some digit at least $2$, and suppose that running at
-most $n$ steps of the canonization procedure on $w$ yields a word $v$ whose digits are all $0$
-or $1$ and which has no three consecutive $1$s. Then for every $k$, running at most $n$ steps
-of the canonization procedure on $w 0^k$ ($w$ followed by $k$ zeros) yields $v 0^k$.
-
-Source: E. Chen et al., *Generalizing the Wythoff Array and Other Fibonacci Facts to
-Tribonacci Numbers*, Journal of Integer Sequences 28 (2025), Article 25.5.4,
-Corollary 17 (`jis-2025-25.5.4-cor-17`). -/
-public theorem_wanted tribonacciCanonizationRun_append_zeros (w v : List ℕ) (n k : ℕ)
-    (hw : ∃ d ∈ w, 2 ≤ d) (hv : tribonacciCanonizationRun n w = some v)
-    (hcan : (∀ d ∈ v, d ≤ 1) ∧ ¬ [1, 1, 1] <:+: v) :
-    tribonacciCanonizationRun n (w ++ List.replicate k 0) = some (v ++ List.replicate k 0)
 
 end
 

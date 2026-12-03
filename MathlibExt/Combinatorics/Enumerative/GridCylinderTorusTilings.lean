@@ -84,6 +84,9 @@ quotients `-(j + 1)` and `k - (j + 1)`, and both residues solve the equation bec
 * The published Theorem 20 (p. 12) supplies the orbit argument for `fixedTilingsEquiv`.
   Its Lean construction was moved from `squareGrid_r2_odd.restrictEquiv` in
   `MathlibExt.Combinatorics.Enumerative.SquareGridR2Odd`.
+* The cylinder half-turn enumeration uses the shift-before-turn coordinates of Equation (23)
+  (p. 18). The finset filtering proof follows `torusShiftSum_cellR2_eq_sum_card_filter` in
+  `MathlibExt.Combinatorics.Enumerative.TorusHalfTurnEnumeration`.
 -/
 
 namespace MetaMathlibExt
@@ -206,6 +209,17 @@ Source: Peter Kagey, William Keehn, *Counting Tilings of the n × m Grid, Cylind
     (cellG : ZMod n × ZMod m → ZMod n × ZMod m) (σ : Equiv.Perm T) : ℕ :=
   ∑ a : ZMod n,
     fixedTilingCount (fun c => cellG (c.1 + a, c.2)) σ
+
+/-- **Enumerating tilings fixed by shifted cylinder half-turns.** For positive side lengths,
+finite tile designs with decidable equality, and any design permutation, the half-turn shift
+sum is the sum of the numbers of assignments fixed by each shift followed by a half-turn. -/
+public theorem cylinderShiftSum_cellR2_eq_sum_card_filter {T : Type*} [Fintype T] [DecidableEq T]
+    (n m : ℕ) [NeZero n] [NeZero m] (σ : Equiv.Perm T) :
+    cylinderShiftSum n m (cellR2 n m) σ = ∑ a : ZMod n,
+      (Finset.univ.filter fun F : ZMod n × ZMod m → T =>
+        ∀ c : ZMod n × ZMod m, F (-1 - (c.1 + a), -1 - c.2) = σ (F c)).card := by
+  simp only [cylinderShiftSum, cellR2, fixedTilingCount]
+  exact Finset.sum_congr rfl fun _ _ => Fintype.card_subtype _
 
 /-- **Torus shift sum.** Let $n, m \ge 1$, let $T$ be a finite set of tile designs, let $g$ be a
 map from $\mathbb{Z}/n \times \mathbb{Z}/m$ (the cells of the $n \times m$ torus) to itself and

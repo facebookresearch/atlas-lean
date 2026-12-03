@@ -93,22 +93,6 @@ public theorem_wanted restrictedCombinationCount_one_q_eq_card_windowedAdjacentS
           i₀ ≤ (j : ℕ) → (j : ℕ) < i₀ + q → (π i : ℕ) ≤ π j + q) ∧
         excedanceCount (n + 1) π = k}
 
-/-- **Forbidden differences m, 2m, …, jm and strongly restricted permutations.** For natural
-numbers $m \ge 1$, $j \ge 1$, $n$ and $k$, the number of $k$-subsets of $\{1, \dots, n\}$ in
-which no two elements differ by an element of $\{m, 2m, \dots, jm\}$ equals the number of
-permutations $\pi$ of $\{0, 1, \dots, n + jm - 1\}$ such that $\pi(i) - i \in \{-m, 0, jm\}$ for
-every $i$ and $\pi$ has exactly $k$ excedances (points $i$ with $\pi(i) > i$).
-
-Source: Michael A. Allen, *Connections Between Combinations Without Specified Separations and
-Strongly Restricted Permutations, Compositions, and Bit Strings*, Journal of Integer
-Sequences 28 (2025), Article 25.3.7, Theorem 13. -/
-public theorem_wanted restrictedCombinationCount_multiples_eq_card_strongPerms
-    (m j n k : ℕ) (hm : 1 ≤ m) (hj : 1 ≤ j) :
-    restrictedCombinationCount ((Finset.Icc 1 j).image fun u => u * m) n k =
-      Nat.card {π : Equiv.Perm (Fin (n + j * m)) //
-        (∀ i, ((π i : ℕ) : ℤ) - (i : ℕ) ∈ ({-(m : ℤ), 0, ((j * m : ℕ) : ℤ)} : Finset ℤ)) ∧
-        excedanceCount (n + j * m) π = k}
-
 /-- **Combinations avoiding an interval of differences with one value removed.** Let $p$, $q$
 and $n$ be natural numbers with $p < q < 2p$, let $Q = \{1, \dots, q\} \setminus \{p\}$, and let
 $S^Q_n$ be the number of subsets of $\{1, \dots, n\}$ in which no two elements differ by an

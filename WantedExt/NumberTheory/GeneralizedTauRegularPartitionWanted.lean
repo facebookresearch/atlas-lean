@@ -52,20 +52,6 @@ namespace MetaMathlibExt
 
 @[expose] public section
 
-/-- **Parity of the generalized tau function via part frequencies.** Let $k \ge 1$ and $n \ge 0$ be
-natural numbers, and let $A$ be the set of integers $a$ with $1 \le a \le k$ and $\binom{k}{a}$
-odd. Then $\tau_k(n + 1)$ is congruent modulo $2$ to the number of partitions of $n$ in which the
-number of times each part occurs lies in $A$.
-
-Source: S. Sriram and A. David Christopher, *Congruences Relating Regular Partition Functions, a
-Generalized Tau Function, and Partition Function Weighted Composition Sums*, INTEGERS 24 (2024),
-Article A39, Theorem 2 (`integers-2024-A39-thm-2`). -/
-public theorem_wanted generalizedTau_succ_modEq_card_frequency_two (k : ℕ) (hk : 0 < k) (n : ℕ) :
-    generalizedTau k (n + 1) ≡
-      ((Finset.univ.filter fun p : Nat.Partition n =>
-        ∀ i ∈ p.parts,
-          p.parts.count i ∈ (Finset.Icc 1 k).filter (fun a => Odd (k.choose a))).card : ℤ)
-      [ZMOD 2]
 
 /-- **Parity of $\tau_{14}$ and $\tau_6$ at odd arguments.** Let $\tau_k(m)$ be the generalized
 tau function, the coefficient of $q^m$ in $q \prod_{j \ge 1} (1 - q^j)^k$, and let $R_8(n)$ be
@@ -92,16 +78,6 @@ public theorem_wanted card_nine_regular_modEq_sigma (n : ℕ) (hn : 0 < n) :
     ((Nat.Partition.restricted (n) (¬ 9 ∣ ·)).card : ℤ)
         ≡ (ArithmeticFunction.sigma 1 (3 * n + 1) : ℤ) [ZMOD 3]
 
-/-- **Ramanujan's $\tau$ modulo $5$ via $25$-regular partitions.** Let $\tau = \tau_{24}$ be
-Ramanujan's tau function, where $\tau_k$ is the generalized tau function, and let $R_{25}(n)$ be
-the number of partitions of $n$ with no part divisible by $25$. For every integer $n \ge 1$,
-$\tau(n + 1) \equiv R_{25}(n) \pmod 5$.
-
-Source: S. Sriram and A. David Christopher, *Congruences Relating Regular Partition Functions, a
-Generalized Tau Function, and Partition Function Weighted Composition Sums*, INTEGERS 24 (2024),
-Article A39, Theorem 7 (`integers-2024-A39-thm-7`). -/
-public theorem_wanted ramanujanTau_succ_modEq_twentyfive_regular (n : ℕ) (hn : 0 < n) :
-    generalizedTau 24 (n + 1) ≡ ((Nat.Partition.restricted (n) (¬ 25 ∣ ·)).card : ℤ) [ZMOD 5]
 
 /-- **25-regular partitions modulo 5 and the divisor sum.** Let $R_{25}(m)$ denote the number of
 partitions of $m$ in which no part is divisible by $25$, and let $\sigma(m)$ be the sum of the
@@ -147,26 +123,6 @@ public theorem_wanted ramanujanTau_succ_modEq_pentagonal_sum_eleven (n : ℕ) (h
           ((l + m + s + r).negOnePow : ℤ)
         else 0 [ZMOD 11]
 
-/-- **Ramanujan's $\tau$ modulo $13$ via $\tau_{11}$.** Let $\tau = \tau_{24}$ be Ramanujan's tau
-function, where $\tau_k$ is the generalized tau function, and let $P(r) = r(3r - 1)/2$ for
-integers $r$. For every integer $n \ge 1$,
-$$\tau(n + 1) \equiv \sum_{13P(r) \le n} (-1)^r \tau_{11}(n - 13P(r) + 1) \pmod{13},$$
-the sum running over all integers $r$ with $13P(r) \le n$.
-
-The source record prints $\tau_{11}(s)$ in place of $\tau_{11}(s + 1)$, where $n = 13P(r) + s$;
-that version is false at $n = 1$. The shifted index comes from the identity
-$\prod_{m \ge 1} (1 - q^m)^{11} (1 - q^{13m}) = \sum_{r, s} (-1)^r \tau_{11}(s + 1) q^{13P(r) + s}$,
-which follows from Definition 1.1 and is used in the proof.
-
-Source: S. Sriram and A. David Christopher, *Congruences Relating Regular Partition Functions, a
-Generalized Tau Function, and Partition Function Weighted Composition Sums*, INTEGERS 24 (2024),
-Article A39, Theorem 10 (`integers-2024-A39-thm-10`). -/
-public theorem_wanted ramanujanTau_succ_modEq_pentagonal_tau_eleven (n : ℕ) (hn : 0 < n) :
-    generalizedTau 24 (n + 1) ≡
-      ∑ r ∈ Finset.Icc (-(n : ℤ)) n,
-        if 13 * pentagonal r ≤ n then
-          (r.negOnePow : ℤ) * generalizedTau 11 (n - 13 * pentagonal r + 1)
-        else 0 [ZMOD 13]
 
 /-- **Ramanujan's $\tau$ modulo $23$ via pentagonal numbers.** Let $\tau = \tau_{24}$ be
 Ramanujan's tau function, where $\tau_k$ is the generalized tau function, and let

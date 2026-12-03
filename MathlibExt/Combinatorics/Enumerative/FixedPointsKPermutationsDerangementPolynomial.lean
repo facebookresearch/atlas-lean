@@ -8,10 +8,8 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-public import Mathlib.Algebra.Polynomial.Splits
-public import Mathlib.Basic.Real.Basic
+public import MathlibExt.Algebra.Polynomial.SplitsDerivative
 public import MathlibExt.Combinatorics.Enumerative.FixedPointsKPermutations
-import Mathlib.Analysis.Calculus.LocalExtr.Polynomial
 import MathlibExt.Combinatorics.Enumerative.FixedPointsKPermutationsDistribution
 
 /-!
@@ -192,14 +190,6 @@ private theorem coeff_shiftedDerangementPoly (n k : ℕ) :
         show n + (k + 1) = n + k + 1 by ring]
       push_cast
       ring
-
--- Rolle's theorem: the derivative of a real polynomial with only real zeros has only real zeros.
-private theorem splits_derivative {p : ℝ[X]} (hp : p.Splits) : (derivative p).Splits := by
-  rw [splits_iff_card_roots] at hp ⊢
-  have h1 := card_roots_le_derivative p
-  have h2 := natDegree_derivative_le p
-  have h3 := card_roots' (derivative p)
-  omega
 
 private theorem X_pow_mul_shiftedDerangementPoly_succ (n : ℕ) :
     X ^ n * shiftedDerangementPoly (n + 1) =

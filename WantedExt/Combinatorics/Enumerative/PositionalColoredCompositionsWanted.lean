@@ -9,8 +9,11 @@ LICENSE file in the root directory of this source tree.
 module
 
 import Batteries.Util.ProofWanted
+public import MathlibExt.Combinatorics.Enumerative.PositionalColoredCompositionAvoidTwo
 public import MathlibExt.Combinatorics.Enumerative.PositionalColoredCompositionChooseTwo
+public import MathlibExt.Combinatorics.Enumerative.PositionalColoredCompositionOddTernary
 public import MathlibExt.Combinatorics.Enumerative.PositionalColoredCompositionRuns
+public import MathlibExt.Combinatorics.Enumerative.PositionalColoredCompositionTernary
 public import Mathlib.Data.Set.Card
 
 /-!
@@ -28,48 +31,6 @@ string avoids `01` and `12` when neither occurs as a contiguous factor (`List.Is
 namespace MetaMathlibExt
 
 @[expose] public section
-
-/-- **Avoiding color 2 counts even colored compositions.** For every $k \ge 0$, the number of
-$n$-color compositions of $k$ that do not use the color $2$ equals the number
-$e(k) = c_{2,0}(k)$ of even colored compositions of $k$, in which only the parts at even
-positions are colored. In such an $n$-color composition a part $p \ge 2$ has the $p - 1$ colors
-other than $2$ and a part $1$ has its single color, so their number is the sum, over all
-compositions $(p_1, \dots, p_r)$ of $k$, of $\prod_i q(p_i)$, where $q(1) = 1$ and
-$q(p) = p - 1$ for $p \ge 2$.
-
-The paper states this for positive $k$; at $k = 0$ both sides equal $1$.
-
-Source: Andrew Li and Hua Wang, *Combinatorics of Positional Colored Compositions*, INTEGERS 26
-(2026), Article A49, Theorem 1 (`integers-2026-A49-thm-1`). -/
-public theorem_wanted colorTwoRestrictedCompositions_eq_even (k : ℕ) :
-    ∑ c : Composition k, (c.blocks.map fun p => if 2 ≤ p then p - 1 else p).prod =
-      positionalColoredCompositionCount 2 0 k
-
-/-- **Odd colored compositions and ternary strings.** For every $k \ge 1$, the number
-$o(k) = c_{2,1}(k)$ of odd colored compositions of $k$, in which only the parts at odd positions
-are colored, equals the number of strings of length $k - 1$ over the alphabet $\{0, 1, 2\}$ that
-contain neither $01$ nor $12$ as two consecutive letters.
-
-Source: Andrew Li and Hua Wang, *Combinatorics of Positional Colored Compositions*, INTEGERS 26
-(2026), Article A49, Corollary 1 (`integers-2026-A49-cor-1`). -/
-public theorem_wanted odd_eq_ternaryStrings_avoiding (k : ℕ) (hk : 1 ≤ k) :
-    positionalColoredCompositionCount 2 1 k =
-      {w : List (Fin 3) | w.length = k - 1 ∧ ¬ [0, 1] <:+: w ∧ ¬ [1, 2] <:+: w}.ncard
-
-/-- **Even colored compositions and ternary strings.** For every $k \ge 0$, the number
-$e(k) = c_{2,0}(k)$ of even colored compositions of $k$, in which only the parts at even
-positions are colored, equals the number of strings of length $k$ over the alphabet
-$\{0, 1, 2\}$ that contain neither $01$ nor $12$ as two consecutive letters, do not begin with
-$2$ and do not end with $0$.
-
-At $k = 0$ both sides equal $1$, the empty string being counted.
-
-Source: Andrew Li and Hua Wang, *Combinatorics of Positional Colored Compositions*, INTEGERS 26
-(2026), Article A49, Theorem 3 (`integers-2026-A49-thm-3`). -/
-public theorem_wanted even_eq_ternaryStrings_avoiding (k : ℕ) :
-    positionalColoredCompositionCount 2 0 k =
-      {w : List (Fin 3) | w.length = k ∧ ¬ [0, 1] <:+: w ∧ ¬ [1, 2] <:+: w ∧
-        w.head? ≠ some 2 ∧ w.getLast? ≠ some 0}.ncard
 
 /-- **Odd colored compositions and runs in binary strings.** For every $k \ge 1$, the number
 $o(k) = c_{2,1}(k)$ of odd colored compositions of $k$, in which only the parts at odd positions

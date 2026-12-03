@@ -180,3 +180,23 @@ example : numericCoeff 4 0 = -(1 / 24 : ℂ) ∧
   obtain ⟨h₀, h₁, h₂, h₃⟩ := h
   obtain ⟨v₀, v₁, v₂, v₃⟩ := moments_four
   exact ⟨h₀.symm.trans v₀, h₁.symm.trans v₁, h₂.symm.trans v₂, h₃.symm.trans v₃⟩
+
+-- The independently computed signed coefficients at indices 1, 2 and 3 are
+-- -1, 3 and -71/24, so weighting by fourth powers gives -1541/8.
+private theorem quartic_three : numericMoment 3 4 = -(1541 / 8 : ℂ) := by
+  norm_num [numericMoment, sum_range_succ, term_zero, term_one, term_two, term_three]
+
+attribute [local irreducible] rStirlingSecond
+
+-- The second forward difference of (3 - i)^4 at zero is 81 - 2*16 + 1 = 50.
+example : (2 : ℤ) * (rStirlingSecond 5 3 1 : ℤ) = 50 := by
+  rw [rStirlingSecond_add_add 4 2 1]
+  decide
+
+example : (∑ j ∈ range 4,
+    (-1 : ℂ) ^ j * j.factorial * (rStirlingSecond (4 + (3 - j)) 3 (3 - j) : ℂ) *
+      Ring.choose ((3 : ℂ) - 7 / 2) (3 - j) *
+        (digamma (j - 7 / 2 + 1) - digamma (3 - 7 / 2 + 1))) = -(1541 / 8 : ℂ) := by
+  have h := sum_choose_harmonic_diff_rStirling 3 4 (7 / 2) sevenHalvesNotInteger
+  rw [origMoment, show min (4 : ℕ) 3 + 1 = 4 by decide] at h
+  simpa only [Nat.cast_ofNat] using h.symm.trans quartic_three

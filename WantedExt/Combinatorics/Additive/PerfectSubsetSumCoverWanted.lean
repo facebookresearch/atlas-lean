@@ -18,6 +18,7 @@ public import Mathlib.LinearAlgebra.Dimension.Finrank
 public import Mathlib.LinearAlgebra.Span.Defs
 public import Mathlib.Order.Interval.Finset.Fin
 public import MathlibExt.Combinatorics.Additive.PerfectCoverCoordinateOrders
+public import MathlibExt.Combinatorics.Additive.PerfectCoverZModTwoPowerCount
 public import MathlibExt.Combinatorics.Additive.PerfectCoverPrescribedOddCoordinates
 public import MathlibExt.Combinatorics.Additive.PerfectSubsetSumCoverErase
 public import MathlibExt.Combinatorics.Additive.PerfectSubsetSumCoverInit
@@ -46,15 +47,6 @@ namespace MetaMathlibExt
 @[expose] public section
 
 open PerfectSubsetSumCover
-
-/-- **Number of perfect covers of a cyclic 2-group.** For every $n \ge 0$, the cyclic group
-$\mathbb{Z}_{2^n}$ has exactly $2^{n(n-1)/2}$ perfect covers.
-
-Source: John Greene and Clayton Higgins, *Maximal Subset Sums in a Group of Order a Power
-of 2*, Journal of Integer Sequences 28 (2025), Article 25.7.8, Theorem 2
-(`jis-2025-25.7.8-thm-2`). -/
-public theorem_wanted count_zmod_two_pow (n : ℕ) :
-    count (ZMod (2 ^ n)) = 2 ^ (n * (n - 1) / 2)
 
 /-- **Perfect covers of a product of two cyclic 2-groups.** Write $C(K)$ for the number of
 perfect covers of a group $K$, and $a_{m,n} = C(\mathbb{Z}_{2^m} \oplus \mathbb{Z}_{2^n})$.

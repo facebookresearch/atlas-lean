@@ -9,7 +9,6 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import MathlibExt.NumberTheory.TruncatedLogResultantPrimePower
-import all MathlibExt.NumberTheory.TruncatedLogDiscriminant
 import MathlibExt.NumberTheory.TruncatedLogResultantPos
 import Mathlib.NumberTheory.Padics.PadicVal.Basic
 
@@ -30,14 +29,13 @@ namespace MetaMathlibExt
 
 open Polynomial
 
-open not_isSquare_discr_truncatedLog_three_five_seven_mul in
 private theorem discr_mul_lcm_of_mod_four {n : ℕ} (hn : n % 4 = 1) :
     (truncatedLogPolynomial n).discr * (truncatedLogLcm n : ℚ) ^ (n - 1) =
       (n : ℚ) * (truncatedLogResultantProduct n : ℚ) := by
   have hsign : Even (n * (n - 1) / 2) := by
     rw [Nat.mul_div_assoc _ (show 2 ∣ n - 1 by omega)]
     exact (show Even ((n - 1) / 2) from ⟨n / 4, by omega⟩).mul_left n
-  simpa [signedProduct, hsign.neg_one_pow] using discr_mul_lcm (show 0 < n by omega)
+  simpa only [hsign.neg_one_pow, one_mul] using discr_truncatedLog_mul_lcm (show 0 < n by omega)
 
 private theorem isSquare_mul_right_iff {x y : ℚ} (hy : IsSquare y) (hy0 : y ≠ 0) :
     IsSquare (x * y) ↔ IsSquare x :=
@@ -62,7 +60,7 @@ public theorem discr_truncatedLog_prime_power {p e : ℕ} (hp : p.Prime)
     rw [Nat.pow_mod, hp4, one_pow]
     decide
   have hL : (truncatedLogLcm (p ^ e) : ℚ) ^ (p ^ e - 1) ≠ 0 :=
-    pow_ne_zero _ (by exact_mod_cast Nat.lcmUpto_ne_zero (p ^ e))
+    pow_ne_zero _ (by exact_mod_cast truncatedLogLcm_ne_zero (p ^ e))
   have hEven : Even (p ^ e - 1) := ⟨(p ^ e - 1) / 2, by omega⟩
   have hpQ : (p : ℚ) ≠ 0 := by exact_mod_cast hp.ne_zero
   have hdiscr := discr_mul_lcm_of_mod_four hmod

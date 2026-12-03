@@ -14,6 +14,7 @@ public import MathlibExt.NumberTheory.GeneralizedMarkovCharacteristic
 import Mathlib.LinearAlgebra.Matrix.Adjugate
 import Mathlib.LinearAlgebra.Matrix.Determinant.Basic
 import Mathlib.Tactic.LinearCombination
+import MathlibExt.NumberTheory.GeneralizedMarkovUniquenessPairwiseCoprime
 
 /-!
 # A product identity for generalized Cohn matrices
@@ -41,6 +42,17 @@ Source: Y. Gyoda and S. Maruyama, *Uniqueness Theorem of Generalized Markov Numb
 Are Prime Powers*, INTEGERS 26 (2026), Article A91, Section 1.2. -/
 public def IsGenMarkovNumber (k b : ℕ) : Prop :=
   ∃ a c, IsGenMarkovTriple k a b c
+
+/-- **Coprime witnesses for a generalized Markov number.** A natural number $b$ is a
+$k$-generalized Markov number if and only if it is the middle entry of a $k$-generalized
+Markov triple $(a,b,c)$ with $b$ coprime to $ac$. -/
+public theorem isGenMarkovNumber_iff_exists_coprime_triple {k b : ℕ} :
+    IsGenMarkovNumber k b ↔ ∃ a c, IsGenMarkovTriple k a b c ∧ b.Coprime (a * c) := by
+  constructor
+  · rintro ⟨a, c, ht⟩
+    exact ⟨a, c, ht, ht.pairwise_coprime.1.symm.mul_right ht.pairwise_coprime.2.1⟩
+  · rintro ⟨a, c, ht, _⟩
+    exact ⟨a, c, ht⟩
 
 /-- **Generalized Cohn matrices.** Let $k$ be a natural number. An integer $2 \times 2$ matrix
 $P = (p_{ij})$ is a $k$-generalized Cohn matrix if $\det P = 1$, its entry $p_{12}$ is a
