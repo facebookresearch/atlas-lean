@@ -275,7 +275,10 @@ theorem hasLaw_typeCount (h : IsNeutralPhase P N k u W) {l : ℕ} (hl : l ≤ k)
     (fun n ↦ by rw [h.measureReal_occEvent n hl ht, hq])
 
 /-- **The occupancy probability is at most one.** In the homeostatic phase with at least one
-founder, `p_l(t) ≤ 1` for `l ≤ k` and `t ≥ 0`, as it is the probability of an event. -/
+founder, `p_l(t) ≤ 1` for `l ≤ k` and `t ≥ 0`, as it is the probability of an event.
+
+Source: R. Zhang, I. Bozic, *Bulletin of Mathematical Biology* 86(12) (2024), 142, Appendix A.2,
+Equations (A5) and (A6) (`p_l(t)` is the parameter of the Bernoulli law of `N'_l(t)`). -/
 theorem hypoexpOccupancy_le_one (h : IsNeutralPhase P N k u W) (hN : 0 < N) {l : ℕ}
     (hl : l ≤ k) {t : ℝ} (ht : 0 ≤ t) : hypoexpOccupancy u l t ≤ 1 := by
   have := h.isProbabilityMeasure
@@ -375,13 +378,19 @@ end IsNeutralPhase
 
 /-- **Event rates of a clone of the first growing type.** A clone of `m` cells divides
 (event `0`) at total rate `b m` and loses a cell (event `1`) at total rate `d m`, for division
-rate `b ≥ 0` and death rate `d ≥ 0` per cell. -/
+rate `b ≥ 0` and death rate `d ≥ 0` per cell.
+
+Source: R. Zhang, I. Bozic, *Bulletin of Mathematical Biology* 86(12) (2024), 142, model (1)
+(type-`i` cells divide at rate `b_i` and die at rate `d_i`) and Appendix A.1. -/
 def cloneRate (b d : ℝ≥0) (e : Fin 2) (m : ℕ) : ℝ :=
   (if e = 0 then (b : ℝ) else d) * m
 
 /-- **Event successors of a clone.** A division (event `0`) takes a clone of `m` cells to
 `m + 1`; a death (event `1`) takes it to `m - 1` (truncated subtraction, which is never used at
-`m = 0` since both rates vanish there). -/
+`m = 0` since both rates vanish there).
+
+Source: R. Zhang, I. Bozic, *Bulletin of Mathematical Biology* 86(12) (2024), 142, model (1)
+(a cell divides into two daughter cells of the same type, or dies) and Appendix A.1. -/
 def cloneSucc (e : Fin 2) (m : ℕ) : ℕ :=
   if e = 0 then m + 1 else m - 1
 
@@ -393,18 +402,26 @@ lemma cloneRate_nonneg (b d : ℝ≥0) (e : Fin 2) (m : ℕ) : 0 ≤ cloneRate b
 jump-chain/holding-time construction of the linear birth–death chain on `ℕ` with event rates
 `cloneRate b d` and successors `cloneSucc`: each step is a random jump map with independent
 coordinates distributed as the next event from each state, and an independent exponential clock
-of rate `1`. -/
+of rate `1`.
+
+Source: R. Zhang, I. Bozic, *Bulletin of Mathematical Biology* 86(12) (2024), 142, model (1) and
+Appendix A.1 (the Markov process started from one type-`(k + 1)` cell). -/
 def cloneInputMeasure (b d : ℝ≥0) : Measure (ℕ → (ℕ → ℕ) × ℝ) :=
   JumpHold.inputMeasure (EventJumpHold.jumpPMF (cloneRate b d) cloneSucc (cloneRate_nonneg b d))
 
 /-- **Size of a clone of the first growing type.** `cloneSize b d ω s` is the number of cells at
 age `s ≥ 0` of a clone founded by one cell, in the linear birth–death process with division rate
 `b` and death rate `d` per cell, built from the steps `ω` (of law `cloneInputMeasure b d`) by the
-jump-chain/holding-time construction: from `m ≥ 1` cells the clone waits an exponential time of
-rate `(b + d) m` and then gains a cell with probability `b / (b + d)` or loses one otherwise, and
-`0` is absorbing. It is the type-`(k + 1)` population of the process started from one
-type-`(k + 1)` cell (the source's `N''_{k+1}`, Appendix A) when type-`(k + 1)` cells do not mutate
-further. -/
+jump-chain/holding-time construction. When `b + d > 0`, from `m ≥ 1` cells the clone waits an
+exponential time of rate `(b + d) m` and then gains a cell with probability `b / (b + d)` or
+loses one otherwise, and `0` is absorbing. When `b = d = 0`, every state has total rate `0`, so
+the construction uses the holding rate `1` and the point mass at the current state as jump law
+(`EventJumpHold.holdRate`, `EventJumpHold.jumpPMF`): the clone keeps its one cell, almost surely.
+It is the type-`(k + 1)` population of the process started from one type-`(k + 1)` cell (the
+source's `N''_{k+1}`, Appendix A) when type-`(k + 1)` cells do not mutate further.
+
+Source: R. Zhang, I. Bozic, *Bulletin of Mathematical Biology* 86(12) (2024), 142, model (1),
+Appendix A (the process `N''` started from one type-`(k + 1)` cell), Appendix A.1 and A.1.1. -/
 def cloneSize (b d : ℝ≥0) (ω : ℕ → (ℕ → ℕ) × ℝ) (s : ℝ) : ℕ :=
   JumpHold.path (EventJumpHold.holdRate (cloneRate b d)) 1 ω s
 
