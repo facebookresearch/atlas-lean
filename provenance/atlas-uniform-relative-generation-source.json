@@ -1,0 +1,39 @@
+{
+  "schema": "atlas-uniform-relative-generation-source/v1",
+  "sources": [
+    {
+      "path": "MathlibExt/AlgebraicTopology/ModelCategory/CofibrantlyGenerated/RelativeSmallness.lean",
+      "sha256": "4fba0790d6cd287fabd72fbbf2b90b68999c85c5bc549a961a65b4edb2854e46",
+      "bytes": 5559
+    },
+    {
+      "path": "MathlibExtTest/AlgebraicTopology/ModelCategory/UniformRelativeGenerationReadback.lean",
+      "sha256": "38d6c4b2351adf7d57198f753363e56c634f9834acf15d3e88e80455aaa272ea",
+      "bytes": 2563
+    }
+  ],
+  "origin": {
+    "public_repository": "https://github.com/facebookresearch/atlas-lean",
+    "public_pr": 6275,
+    "published_head": "cf9dc0e690eabebfa763b01cf3492e08ef822c88",
+    "original_path": "MathlibExt/AlgebraicTopology/ModelCategory/CofibrantlyGenerated/RelativeSmallness.lean",
+    "original_sha256": "e47a8e3a827d064fdd4e88cac198d9e6be3252308c2d6ec0ed2dc55a246821bb",
+    "authors": [
+      "Tsutomu Okano",
+      "Avocado"
+    ]
+  },
+  "adaptation": "Use the existing Main generation-data interface directly; retain the common cardinal, complete eligibility and original I/J data construction proofs.",
+  "validation": {
+    "lean": "4.36.0",
+    "kernel_check": true,
+    "no_sorry": true,
+    "construction_theorems": 4,
+    "downstream_factorization_client": true,
+    "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ]
+  }
+}
