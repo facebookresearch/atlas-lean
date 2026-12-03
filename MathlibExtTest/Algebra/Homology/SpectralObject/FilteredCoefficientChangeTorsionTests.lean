@@ -496,31 +496,27 @@ private def negativeCoefficientIso : U ≅ U where
   hom := coefficientAction (-1)
   inv := coefficientAction (-1)
   hom_inv_id := by
-    apply NatTrans.ext
-    funext B
-    ext x
-    change (-1 : ℤ) • ((-1 : ℤ) • (x : B)) = x
-    rw [smul_smul]
-    have h : (-1 : ℤ) * (-1) = 1 := by decide
-    rw [h, one_smul]
+    have h : ModuleCat.smulNatTrans ℤ (-1) * ModuleCat.smulNatTrans ℤ (-1) =
+        (1 : End U) := by
+      rw [← map_mul]
+      norm_num
+    exact congrArg (fun f : End U => f.asHom) h
   inv_hom_id := by
-    apply NatTrans.ext
-    funext B
-    ext x
-    change (-1 : ℤ) • ((-1 : ℤ) • (x : B)) = x
-    rw [smul_smul]
-    have h : (-1 : ℤ) * (-1) = 1 := by decide
-    rw [h, one_smul]
+    have h : ModuleCat.smulNatTrans ℤ (-1) * ModuleCat.smulNatTrans ℤ (-1) =
+        (1 : End U) := by
+      rw [← map_mul]
+      norm_num
+    exact congrArg (fun f : End U => f.asHom) h
 
 private abbrev isomorphicCoefficientBoundary : U.obj A ⟶ U.obj A :=
   U.map quotientClass ≫
-    ((((negativeCoefficientIso.coefficientChangeSpectralObject (Fin 3)).hom.app X).hom
+    ((((NatIso.coefficientChangeSpectralObject negativeCoefficientIso (Fin 3)).hom.app X).hom
       (-1)).app (mk₁ f₁₂)) ≫ upperComparison.hom ≫
         Y.δ f₀₁ f₁₂ (-1) 0 (by decide) ≫ mappedDecode
 
 example : isomorphicCoefficientBoundary (1 : R) = (4 : R) := by
-  change adjustedBoundary (-1) (1 : R) = (4 : R)
-  rw [adjustedBoundary_formula]
+  have hBoundary : isomorphicCoefficientBoundary = adjustedBoundary (-1) := rfl
+  rw [hBoundary, adjustedBoundary_formula]
   change (2 : ℤ) • ((-1 : ℤ) • (1 : R)) = (4 : R)
   decide
 
@@ -548,8 +544,10 @@ private lemma coefficientEShort_g_zero : coefficientEShort.g = 0 :=
     0 1 (by decide)
 
 private abbrev rawECycles : U.obj A ⟶ coefficientEShort.cycles :=
-  coefficientEShort.liftCycles (U.map connectingClass)
-    (by rw [coefficientEShort_g_zero, comp_zero])
+  let k : U.obj A ⟶ coefficientEShort.X₂ := U.map connectingClass
+  coefficientEShort.liftCycles k
+    ((congrArg (fun g : coefficientEShort.X₂ ⟶ coefficientEShort.X₃ => k ≫ g)
+      coefficientEShort_g_zero).trans comp_zero)
 
 private abbrev rawEClass : U.obj A ⟶ coefficientEShort.homology :=
   rawECycles ≫ coefficientEShort.homologyπ
@@ -561,15 +559,21 @@ private abbrev rawEDecode : coefficientEShort.homology ⟶ U.obj A :=
   rawEDecodeH ≫ U.map lowerDecode
 
 private instance rawEDecodeIsIso : IsIso rawEDecode := by
-  dsimp only [rawEDecode, rawEDecodeH, lowerDecode]
+  let d : (X.H 0).obj (mk₁ f₀₁) ≅ A :=
+    (asIso (HomologicalComplex.homologyMap p₀ 0)).symm ≪≫ lowerHomologyIso
+  let eH : coefficientEShort.homology ≅ U.obj ((X.H 0).obj (mk₁ f₀₁)) :=
+    coefficientObject.EIsoH f₀₁ (-1) 0 1 (by decide) (by decide)
+  let eD : coefficientEShort.homology ≅ U.obj A := eH ≪≫ U.mapIso d
+  change IsIso eD.hom
   infer_instance
 
 private lemma EProjection_decode :
     coefficientEShort.homologyπ ≫ rawEDecodeH = coefficientEShort.iCycles := by
   let h : coefficientEShort.LeftHomologyData :=
     (coefficientObject.homologyDataIdId f₀₁ (-1) 0 1 (by decide) (by decide)).left
-  have hπ := ShortComplex.LeftHomologyData.homologyπ_comp_homologyIso_hom h
-  have hi := ShortComplex.LeftHomologyData.cyclesIso_hom_comp_i h
+  have hπ := ShortComplex.LeftHomologyData.homologyπ_comp_homologyIso_hom
+    (S := coefficientEShort) h
+  have hi := ShortComplex.LeftHomologyData.cyclesIso_hom_comp_i (S := coefficientEShort) h
   change coefficientEShort.homologyπ ≫ rawEDecodeH = h.cyclesIso.hom ≫ 𝟙 _ at hπ
   change h.cyclesIso.hom ≫ 𝟙 _ = coefficientEShort.iCycles at hi
   rw [Category.comp_id] at hπ hi
@@ -689,9 +693,11 @@ private lemma coefficientEBoundary_three_zero : coefficientEBoundary 3 = 0 := by
   change (2 : ℤ) • ((3 : ℤ) • (x : R)) = 0
   rw [smul_smul]
   change (6 : ℤ) • (x : R) = 0
-  rw [zsmul_eq_mul]
-  have h : ((6 : ℤ) : R) = 0 := by decide
-  rw [h, zero_mul]
+  have hz (y : ZMod 6) : (6 : ℤ) • y = 0 := by
+    rw [zsmul_eq_mul]
+    have h : ((6 : ℤ) : ZMod 6) = 0 := by decide
+    exact (congrArg (fun a : ZMod 6 => a * y) h).trans (zero_mul y)
+  exact hz (x : ZMod 6)
 
 example : rawEClass ≫ coefficientEMap 3 = 0 := by
   apply (cancel_mono rawEDecode).1
