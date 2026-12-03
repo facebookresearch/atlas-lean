@@ -106,17 +106,6 @@ public theorem_wanted exists_two_primes_dvd_sigmaBiunitary_thirteen_pow (g : ℕ
       q₂ ∣ sigmaBiunitary (13 ^ g) ∧ q₁ ∉ ({2, 3, 41, 547} : Finset ℕ) ∧
       q₂ ∉ ({2, 3, 41, 547} : Finset ℕ)
 
-/-- **No biunitary triperfect number divisible by $27$ is exactly divisible by $2^5$.** Let $N$
-be a biunitary triperfect number, that is, a positive integer with $\sigma^{**}(N) = 3N$, where
-$\sigma^{**}$ is the biunitary divisor sum. If $3^3$ divides $N$, then the exact power of $2$
-dividing $N$ is not $2^5$.
-
-Source: Tomohiro Yamada, *Determining all Biunitary Triperfect Numbers of a Certain Form*,
-Journal of Integer Sequences 28 (2025), Article 25.4.5, Lemma 10 (`jis-2025-25.4.5-lem-10`). -/
-public theorem_wanted factorization_two_ne_five_of_biunitaryTriperfect (N : ℕ) (hN : 0 < N)
-    (hσ : sigmaBiunitary N = 3 * N) (hf : 3 ≤ N.factorization 3) :
-    N.factorization 2 ≠ 5
-
 /-- **No biunitary triperfect number has $3$-exponent $3$ and $2$-exponent at least $7$.** Let
 $N$ be a positive integer with $\sigma^{**}(N) = 3N$, where $\sigma^{**}$ is the biunitary divisor
 sum, and let $e$ and $f$ be the exponents of $2$ and $3$ in the prime factorization of $N$. If
