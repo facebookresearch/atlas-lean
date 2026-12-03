@@ -10,6 +10,7 @@ module
 
 public import Mathlib.Data.Nat.Nth
 import Mathlib.Data.Bool.Basic
+import MathlibExt.Data.Nat.Count
 
 /-!
 # Relative position in binary words
@@ -166,13 +167,6 @@ theorem deleteFirst_apply (w : ℕ → Bool) (α : Bool) (i : ℕ) :
 theorem deletion_eq_deleteFirst (w : ℕ → Bool) :
     deletion w = deleteFirst (deleteFirst w false) true := rfl
 
-/-- **Counting predicates that agree on a prefix.** If two decidable predicates on `ℕ`
-agree at every index less than `n`, then their counts up to `n` are equal. -/
-theorem count_congr {p q : ℕ → Prop} [DecidablePred p] [DecidablePred q] {n : ℕ}
-    (h : ∀ i < n, p i ↔ q i) : Nat.count p n = Nat.count q n := by
-  simp only [Nat.count_eq_card_filter_range]
-  exact congrArg Finset.card (Finset.filter_congr fun i hi => h i (Finset.mem_range.1 hi))
-
 private theorem count_deleteFirst {w : ℕ → Bool} {a b : Bool}
     (ha : w (letterPosition w a 1) = a) {m : ℕ} (hm : letterPosition w a 1 ≤ m) :
     Nat.count (fun i => w i = b) (m + 1) =
@@ -182,7 +176,7 @@ private theorem count_deleteFirst {w : ℕ → Bool} {a b : Bool}
   | base =>
     have h : Nat.count (fun i => w i = b) d =
         Nat.count (fun i => deleteFirst w a i = b) d :=
-      count_congr fun i hi => by rw [deleteFirst_apply, ite_eq_left hi]
+      Nat.count_congr fun i hi => by rw [deleteFirst_apply, ite_eq_left hi]
     rw [Nat.count_succ, ha, h]
   | succ m hm ih =>
     rw [Nat.count_succ (fun i => w i = b) (m + 1),

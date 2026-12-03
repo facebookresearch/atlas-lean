@@ -14,6 +14,7 @@ import Mathlib.Data.List.GetD
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.LinearCombination
 import Mathlib.Tactic.Ring
+import MathlibExt.Data.Nat.Count
 
 /-!
 # Relative position of the extended Pisa fixed point
@@ -166,7 +167,7 @@ private theorem count_false_length_img (hfix : IsSubstitutionImage (pisa k l m) 
           getD_pisa_false hi]
         simp
     | true =>
-      rw [length_pisa_true, count_congr
+      rw [length_pisa_true, Nat.count_congr
         (p := fun i => w ((img (pisa k l m) w j).length + i) = false) (q := fun i => i = k)
         fun i hi => ?_]
       · have hone : Nat.count (fun i => i = k) (k + 1 + l) = 1 := by
