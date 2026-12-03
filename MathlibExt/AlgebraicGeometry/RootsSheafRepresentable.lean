@@ -41,8 +41,10 @@ local macro "sec(" X:term ", " U:term ")" : term =>
 
 variable (X : Scheme.{0}) (G : MultiplicativeNormalization X) (l : ℕ)
 
--- Deprecated: evaluation of sheaves at an étale `X`-scheme `U`; use Mathlib's
--- `(sheafSections X.smallEtaleTopology (ModuleCat.{1} Scalar)).obj (op U)`.
+/-- Evaluation of sheaves at an étale `X`-scheme `U`.
+
+Deprecated in favour of Mathlib's `CategoryTheory.sheafSections`: use
+`(sheafSections X.smallEtaleTopology (ModuleCat.{1} Scalar)).obj (op U)`. -/
 @[deprecated "use (sheafSections X.smallEtaleTopology (ModuleCat.{1} Scalar)).obj (op U)"
   (since := "2026-12-01")]
 abbrev sectionsFunctor (U : X.Etale) : Coefficients X ⥤ ModuleCat.{1} Scalar :=
