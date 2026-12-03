@@ -103,3 +103,35 @@ example : ∀ t, ReflTransGen (IsCommaSucc 4) 57 t → t < 64 := by
       rw [eq_of_terminal_reachable terminal22 ht]
       decide⟩
   exact h.2.2
+
+-- Lemma 14's decimal example: 921 leads to 940, and the shifted pair is 1244, 1265 in base 11.
+example : IsCommaSucc 11 1244 1265 := by
+  apply (commaSucc_overline_iff 11 3 2 1 4 0 (by decide) (by decide) (by decide) (by decide)
+    (by decide) (by decide) (by decide)).mp
+  rw [isCommaSucc_iff_near_pow (k := 3) (by decide) (by decide) (by decide) (by decide)]
+  decide
+
+-- Use the reverse implication on the smallest base pair admitting an internal step.
+example : IsCommaSucc 3 19 24 := by
+  apply (commaSucc_overline_iff 4 3 0 1 2 0 (by decide) (by decide) (by decide) (by decide)
+    (by decide) (by decide) (by decide)).mpr
+  rw [isCommaSucc_iff_near_pow (k := 3) (by decide) (by decide) (by decide) (by decide)]
+  decide
+
+-- At b = k = 3, the base-two successor is the boundary 8; its shifted source 22 is terminal.
+example : IsCommaSucc 2 5 8 ∧ ¬ IsCommaSucc 2 5 6 ∧ ¬ IsCommaSucc 3 22 24 := by
+  refine ⟨?_, ?_, terminal22 24⟩
+  · rw [isCommaSucc_iff_near_pow (k := 3) (by decide) (by decide) (by decide) (by decide)]
+    decide
+  · exact fun h => terminal22 24 ((commaSucc_overline_iff 3 3 0 1 1 0 (by decide) (by decide)
+      (by decide) (by decide) (by decide) (by decide) (by decide)).mp h)
+
+-- With last digit zero the two internal candidates use different last digits.
+example : IsCommaSucc 2 4 5 ∧ ¬ IsCommaSucc 3 21 22 := by
+  unfold IsCommaSucc IsCommaCandidate commaMsd
+  decide
+
+-- The digit-length restriction matters: the asserted equivalence fails for k = 2.
+example : IsCommaSucc 3 1 5 ∧ ¬ IsCommaSucc 4 5 10 := by
+  unfold IsCommaSucc IsCommaCandidate commaMsd
+  decide

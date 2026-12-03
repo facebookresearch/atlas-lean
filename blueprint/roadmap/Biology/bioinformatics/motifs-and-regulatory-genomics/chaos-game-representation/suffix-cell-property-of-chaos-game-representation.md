@@ -1,19 +1,22 @@
 # Suffix-cell property of chaos game representation
 
-**Construction (CGR and universal sequence map).** Let the alphabet have $M$ symbols and set $D = \lceil \log_2 M \rceil$. Assign each symbol a distinct vertex $U \in \{0,1\}^D$ of the unit hypercube. For a sequence $s_1 s_2 \dots s_N$ with vertex codes $U(i) = (U_1(i), \dots, U_D(i))$, the forward map is
+Let $\alpha$ be an alphabet, $D \in \mathbb N$, and $U \colon \alpha \to \{0,1\}^D$ a code that assigns each symbol a vertex of the unit hypercube. For a seed $x \in [0,1]^D$ and a word $s_1 s_2 \dots s_n$ over $\alpha$, the forward point $u^f(i)$ after the first $i$ letters is given by $u^f(0) = x$ and
 
-$$u^f_j(i) = \tfrac12\, u^f_j(i-1) + \tfrac12\, U_j(i), \qquad i = 1, \dots, N,\ j = 1, \dots, D,$$
+$$u^f_j(i) = \tfrac12\, u^f_j(i-1) + \tfrac12\, U_j(s_i), \qquad i = 1, \dots, n,\ j = 1, \dots, D.$$
 
-from a seed $u^f(0) \in [0,1]^D$, and the backward map $u^b_j(i) = \tfrac12 u^b_j(i+1) + \tfrac12 U_j(i)$ iterates from the end. For DNA ($M = 4$, $D = 2$) the forward map is the chaos game representation in the unit square. The scale-independent seeding uses the mirror sequence, $u^f_j(0) = u^b_j(2)$ and $u^b_j(N+1) = u^f_j(N-1)$.
+For a word $w = w_1 \dots w_k$, its closed dyadic cell is the subcube $\prod_{j=1}^{D} [c_j(w), c_j(w) + 2^{-k}]$ with lower corner
 
-**Proposition.** Unrolling the recursion,
+$$c_j(w) = \sum_{r=1}^{k} 2^{-r}\, U_j(w_{k-r+1}),$$
 
-$$u^f_j(i) = \sum_{k=1}^{i} 2^{-k}\, U_j(i-k+1) + 2^{-i}\, u^f_j(0).$$
+in which the last letter has weight $\tfrac12$.
 
-Consequently, for every position $i$ and every $k \le i$:
-1. the first $k$ binary digits of $u^f_j(i)$ are $U_j(i), U_j(i-1), \dots, U_j(i-k+1)$, up to the dyadic-boundary ambiguity, which does not arise when the seed lies in $[0,1)^D$;
-2. the point $u^f(i)$ lies in the closed dyadic subcube of side $2^{-k}$ indexed by the last $k$ symbols $s_{i-k+1} \dots s_i$ (in the half-open cube $\prod_j [a_j, a_j + 2^{-k})$ when the seed lies in $[0,1)^D$), and two positions whose preceding $k$ symbols coincide lie within distance $2^{-k}\sqrt D$ of each other, whatever precedes them;
-3. when $M = 2^D$ and the seed lies in $[0,1)^D$, counting the points $u^f(i)$ for the positions $i = k, \dots, N$ (those at which a complete $k$-mer ends) in the $M^k$ half-open dyadic cells of side $2^{-k}$ recovers exactly the frequency table of $k$-mers, that is, an order-$(k-1)$ Markov transition table, and finer cells resolve longer memories. A point at a position $i < k$ follows only the first $i$ symbols, a prefix of the sequence shorter than $k$, which is not an observed $k$-mer.
+**Theorem (suffix cells).** For all $a, k$ with $a + k \le n$, the forward point $u^f(a + k)$ lies in the closed dyadic cell of the window $s_{a+1} \dots s_{a+k}$: the point after a position lies in the cell of side $2^{-k}$ indexed by the last $k$ letters read, whatever precedes them.
+
+## Remarks
+
+In the source (Almeida and Vinga, Results, Equation 1), the alphabet has $M$ symbols, $D = \lceil \log_2 M \rceil$, and each symbol is assigned a distinct vertex of the unit hypercube; for a sequence $s_1 s_2 \dots s_N$ with vertex codes $U(i)$, the forward map $u^f_j(i) = \tfrac12 u^f_j(i-1) + \tfrac12 U_j(i)$ runs from a seed $u^f(0)$, and the backward map $u^b_j(i) = \tfrac12 u^b_j(i+1) + \tfrac12 U_j(i)$ iterates from the end. For DNA ($M = 4$, $D = 2$) the forward map is Jeffrey's chaos game representation in the unit square. The scale-independent seeding uses the mirror sequence, $u^f_j(0) = u^b_j(2)$ and $u^b_j(N+1) = u^f_j(N-1)$.
+
+Unrolling the recursion gives $u^f_j(i) = \sum_{k=1}^{i} 2^{-k}\, U_j(s_{i-k+1}) + 2^{-i}\, u^f_j(0)$. Consequently, for every position $i$ and every $k \le i$, the first $k$ binary digits of $u^f_j(i)$ are $U_j(s_i), U_j(s_{i-1}), \dots, U_j(s_{i-k+1})$, up to the dyadic-boundary ambiguity, which does not arise when the seed lies in $[0,1)^D$; in that case the point lies in the half-open cell $\prod_j [c_j, c_j + 2^{-k})$. Two positions whose preceding $k$ symbols coincide lie within distance $2^{-k}\sqrt D$ of each other, whatever precedes them. When $M = 2^D$ and the seed lies in $[0,1)^D$, counting the points $u^f(i)$ for the positions $i = k, \dots, N$ (those at which a complete $k$-mer ends) in the $M^k$ half-open dyadic cells of side $2^{-k}$ recovers exactly the frequency table of $k$-mers, that is, an order-$(k-1)$ Markov transition table, and finer cells resolve longer memories. A point at a position $i < k$ follows only the first $i$ symbols, a prefix of the sequence shorter than $k$, which is not an observed $k$-mer.
 
 The coordinate determines a suffix of the sequence, not the whole word: with the zero seed and a symbol at the zero vertex, the words consisting of one and of two copies of that symbol both end at the origin.
 
