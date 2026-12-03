@@ -6,12 +6,18 @@ This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
 
-import Domains.Biology.CancerGenomics.TumorSiteFrequencySpectrum
+module
+
+public import Domains.Biology.CancerGenomics.TumorSiteFrequencySpectrum
 
 /-! # Tests for the analytic part of the exact tumour site frequency spectra -/
 
+@[expose] public section
+
 open Real Filter Topology Asymptotics
 open Domains.Biology.CancerGenomics.TumorSiteFrequencySpectrum
+
+namespace DomainsTest.Biology.CancerGenomics.TumorSiteFrequencySpectrum
 
 /-- A non-vacuity witness: division rate `2`, death rate `1`. -/
 noncomputable def params21 : BirthDeathParams := ⟨2, 1, by norm_num, by norm_num⟩
@@ -91,3 +97,5 @@ example (w : ℝ) (N : ℕ) : (fun j : ℕ ↦ w * N * transitionSeries params21
 -- The telescoping sum behind the `1/j` law.
 example : HasSum (fun k : ℕ ↦ 1 / ((1 + (k : ℝ)) * (1 + k + 1))) 1 := by
   simpa using hasSum_one_div_mul_add_one (j := 1) le_rfl
+
+end DomainsTest.Biology.CancerGenomics.TumorSiteFrequencySpectrum

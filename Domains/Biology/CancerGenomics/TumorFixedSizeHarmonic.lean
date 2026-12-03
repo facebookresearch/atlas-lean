@@ -65,9 +65,8 @@ Source: E. B. Gunnarsson, K. Leder and J. Foo, arXiv:2102.11959v2, Proposition 2
 def absorbingTargets (N : ℕ) : Finset (ℕ × ℕ) :=
   insert (0, 0) ((range (N + 1)).image fun r ↦ (r, N - r))
 
-/-- The gambler's-ruin probability `(1 - p^ℓ) / (1 - p^N)` that the population random walk, which
-steps up with probability `1 / (1 + p)` and down with probability `p / (1 + p)`, reaches `N` before
-`0` from `ℓ` (eq. (50)); Lean's `x / 0 = 0` applies when `p^N = 1`.
+/-- The ratio `(1 - p^ℓ) / (1 - p^N)` of eq. (50); with Lean's `x / 0 = 0` it is `0` when
+`p^N = 1`.
 
 Source: E. B. Gunnarsson, K. Leder and J. Foo, arXiv:2102.11959v2, Appendix B, eq. (50). -/
 noncomputable def reachProb (N : ℕ) (p : ℝ) (ℓ : ℕ) : ℝ := (1 - p ^ ℓ) / (1 - p ^ N)
@@ -295,11 +294,9 @@ theorem exists_isFixedSizeHarmonic (N : ℕ) {p : ℝ} (hp : 0 ≤ p) (r s : ℕ
     have h2 : ℓ ≠ 0 := by omega
     simp [boundaryValue, h1, h2]
 
-/-- **The absorption probabilities `h^{(r,s)}_{(ℓ,m)}`**: for `p ≥ 0`, the solution on `S_N` of
-the harmonic system (23) with the boundary conditions (52) (`absorptionProb_spec`), unique there
-(`eq_absorptionProb`), extended by `0` off `S_N`; for `p < 0` it is `0`. For `p = p₀ ∈ [0, 1)` it
-is the probability that the chain (cells carrying a given mutation, cells without it), started at
-`(ℓ, m)`, is absorbed at `(r, s)`.
+/-- **The solution `h^{(r,s)}_{(ℓ,m)}` of the harmonic system (23)**: for `p ≥ 0` and
+`ℓ + m ≤ N`, the value at `(ℓ, m)` of a solution `h` of `IsFixedSizeHarmonic N p r s h` chosen by
+`Classical.choose` from `exists_isFixedSizeHarmonic`; `0` when `ℓ + m > N` or `p < 0`.
 
 Source: E. B. Gunnarsson, K. Leder and J. Foo, arXiv:2102.11959v2, Proposition 2(2), and Appendix
 B. -/
@@ -474,8 +471,8 @@ theorem sum_absorbingTargets_absorptionProb (N : ℕ) (hN : 1 ≤ N) {p : ℝ} (
     omega
 
 /-- **The fixed-size spectrum sum** `∑_{k=1}^{N-1} (1 - p^{N-k}) h^{(j,N-j)}_{(1,k)}` of eq. (22),
-with `h = absorptionProb N p`. For `N ≥ 2`, `1 ≤ j ≤ N` and `p = p₀`, the expected fixed-size
-spectrum `E[S_j(τ_N) | τ_N < ∞]` is `(w / q₀)` times it (Proposition 2(2)).
+with `h = absorptionProb N p` and natural-number subtraction in `N - j`; the sum is empty, so `0`,
+when `N ≤ 1`.
 
 Source: E. B. Gunnarsson, K. Leder and J. Foo, arXiv:2102.11959v2, Proposition 2(2), eq. (22). -/
 noncomputable def fixedSizeSpectrum (N : ℕ) (p : ℝ) (j : ℕ) : ℝ :=
