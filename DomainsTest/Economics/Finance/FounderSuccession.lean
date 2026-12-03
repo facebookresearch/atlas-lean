@@ -26,6 +26,15 @@ example : FounderSuccessionOutcome 6 10 2 1 40 (1 / 5) none (1 / 2) (1 / 5) 0 8 
 example : ¬ FounderSuccessionOutcome 6 10 2 1 40 (1 / 5) none (1 / 2) 0 0 8 := by
   rw [founderSuccessionOutcome_none_iff] <;> norm_num [mem_Icc]
 
+-- For negative family revenue, diversion to the cap would lower the date-3 payoff from
+-- −1/2 to −3/4. The family branch with mandatory cap diversion excludes this revenue.
+example :
+    (1 / 2 : ℝ) * (1 - 1 / 2) * (-1) + (1 / 2) * (-1) < (1 / 2 : ℝ) * (-1) ∧
+    ¬ FounderSuccessionOutcome (-1) 2 0 0 4 (1 / 2) none (1 / 2) (1 / 2) 0 (-1) := by
+  constructor
+  · norm_num
+  · rw [founderSuccessionOutcome_none_iff] <;> norm_num [mem_Icc]
+
 -- With the entire firm retained, a switch from zero diversion to the cap changes neither
 -- the date-3 payoff nor total welfare; both choices are admitted by the public model.
 example : FounderSuccessionOutcome 6 10 2 1 40 (1 / 5) none 1 0 0 8 ∧
