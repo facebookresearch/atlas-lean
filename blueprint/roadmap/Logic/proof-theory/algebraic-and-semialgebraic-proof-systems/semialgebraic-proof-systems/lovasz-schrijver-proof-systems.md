@@ -1,28 +1,35 @@
 # Lovász-Schrijver proof systems LS and LS+
 
-Work over $\mathbb{R}$ with variables $X_i$ and twins $\bar{X}_i$ for $i$ in an index set (in the source $1, \dots, n$), subject to the axioms
+Work over $\mathbb{R}$ with variables $X_1, \dots, X_n$ and twins $\bar{X}_1, \dots, \bar{X}_n$, subject to the axioms
 
 $$
 X_i^2 - X_i = 0, \qquad \bar{X}_i^2 - \bar{X}_i = 0, \qquad X_i + \bar{X}_i - 1 = 0 ,
 $$
 
-and the semialgebraic axioms $X_i \ge 0$, $\bar{X}_i \ge 0$, $1 - X_i \ge 0$, $1 - \bar{X}_i \ge 0$, $1 \ge 0$. Hypotheses are polynomial equations $P = 0$ and inequalities $P \ge 0$, an equation, axiom or hypothesis, being read as the two inequalities $P \ge 0$ and $-P \ge 0$.
+and the semialgebraic axioms $X_i \ge 0$, $\bar{X}_i \ge 0$, $1 - X_i \ge 0$, $1 - \bar{X}_i \ge 0$, $1 \ge 0$. Hypotheses are polynomial equations $P = 0$ and inequalities $P \ge 0$; each equation, whether an axiom or a hypothesis, is read as the two inequalities $P \ge 0$ and $-P \ge 0$.
 
-- An **LS proof** of $Q \ge 0$ from hypotheses $H$ is a nonempty sequence of inequalities $P_1 \ge 0, \dots, P_m \ge 0$ with $P_m = Q$, each a hypothesis, an axiom, or obtained from earlier lines by *addition* ($P \ge 0, R \ge 0 \vdash P + R \ge 0$) or by *multiplication* ($P \ge 0, R \ge 0 \vdash PR \ge 0$) with $R$ a positive scalar or a variable $X_i$ or $\bar X_i$.
+- An **LS proof** of $Q \ge 0$ from hypotheses $H$ is a sequence of inequalities ending with $Q \ge 0$, each a hypothesis, an axiom, or obtained from earlier lines by *addition* ($P \ge 0, R \ge 0 \vdash P + R \ge 0$), by *multiplication by a positive scalar*, which needs no premise for the scalar ($P \ge 0 \vdash cP \ge 0$ for a real $c > 0$), or by *multiplication by a variable* ($P \ge 0, X_i \ge 0 \vdash X_i P \ge 0$, and likewise with $\bar{X}_i$).
 - An **LS+ proof** (positive semidefinite Lovász-Schrijver) may also use *positivity of squares* ($\vdash P^2 \ge 0$ for any polynomial $P$).
+- A **refutation** of $H$ is a proof of $-1 \ge 0$. $\mathrm{LS}_d$ and $\mathrm{LS}^+_d$ denote the degree-$d$ versions; the original systems of Lovász and Schrijver manipulate quadratic polynomials only and are $\mathrm{LS}_2$ and $\mathrm{LS}^+_2$.
+
+Size is the number of symbols needed to write the polynomials as explicit sums of monomials, degree the maximum total degree in the proof, and **rank** the maximum nesting depth of multiplications by a variable; because of cancellations the degree could in principle be much smaller than the rank.
 
 ## Remarks
 
-In the source (Atserias and Ochremiak, Section 2.3), Lovász-Schrijver (LS) proofs are dynamic semialgebraic derivations over $\{0,1\}$-valued variables in which an inequality may be multiplied only by a positive scalar or by a variable or its twin; LS+ also admits squares $P^2 \ge 0$. Degree, size and rank are the main measures. A **semi-algebraic proof** of $Q \ge 0$ from hypotheses $H$ (equations read as two inequalities) is a sequence of inequalities, each a hypothesis, an axiom, or obtained by the rules *addition* ($P \ge 0, Q \ge 0 \vdash P + Q \ge 0$), *multiplication* ($P \ge 0, Q \ge 0 \vdash PQ \ge 0$) and *positivity of squares* ($\vdash P^2 \ge 0$); a **refutation** ends with $-1 \ge 0$. LS and LS+ proofs are the semi-algebraic proofs whose multiplication rule has $Q$ a positive scalar or a variable and, for LS, no positivity of squares. The source takes the variables indexed by $1, \dots, n$; over any index set the systems are the same, each proof using finitely many variables.
+In the source (Atserias and Ochremiak, Section 2.3), Lovász-Schrijver (LS) proofs are semialgebraic derivations over $\{0,1\}$-valued variables in which an inequality may be multiplied only by a positive scalar or by a variable or its twin; LS+ also admits squares $P^2 \ge 0$. Semi-algebraic proofs use the rules (5), *addition*, *multiplication* and *positivity of squares*, and LS restricts $Q$ in the multiplication rule to a positive scalar or a variable (p. 9). With $Q$ a variable the second premise $Q \ge 0$ is an axiom.
 
-$\mathrm{LS}_d$ and $\mathrm{LS}^+_d$ denote the degree-$d$ versions; the original systems of Lovász and Schrijver manipulate quadratic polynomials only and are $\mathrm{LS}_2$ and $\mathrm{LS}^+_2$.
+Rule (5) (p. 8) reads as two-premise, $P \ge 0, Q \ge 0 \vdash PQ \ge 0$. The reading above, in which multiplication by a positive scalar needs no premise for the scalar, follows the source's definition of Sherali-Adams as the subsystem of LS in which all multiplications precede all additions (p. 9) and its static form (6) of such proofs, which multiplies hypotheses and axioms by arbitrary positive scalars (p. 10).
 
-Size is the number of symbols needed to write the polynomials as explicit sums of monomials, degree the maximum total degree in the proof, and **rank** the maximum nesting depth of multiplications by a variable; because of cancellations the degree can be much smaller than the rank.
+The source relates these systems (Section 2.3): Sherali-Adams and positive semidefinite Sherali-Adams are the subsystems of LS and LS+ in which all multiplications precede all additions, and each positive semidefinite Sherali-Adams proof converts into a Sums-of-Squares proof of twice the degree; for Sherali-Adams itself see [Sums-of-Squares simulates Sherali-Adams and Polynomial Calculus](sum-of-squares-simulates-sherali-adams.md). Sherali-Adams and Sums-of-Squares refutations of sublinear degree exist exactly for the constraint languages of bounded width ([gap theorem for constraint satisfaction](csp-proof-complexity-gap-theorem.md)), whereas unsatisfiable systems of linear equations over $\mathbb{Z}_2$ have LS refutations of bounded degree and polynomial size ([bounded-degree Lovász-Schrijver refutes linear equations over Z2](lovasz-schrijver-refutes-parity-equations.md)); the source states these as its Theorems 1 and 2.
 
-## Proof sketch
+## Depends on
 
-Sherali-Adams and positive semidefinite Sherali-Adams are the static subsystems of LS and LS+ in which all multiplications precede all additions, and an LS proof of degree $d$ and rank $k$ converts into an SA proof of degree $d + k$ by reordering the rules. Each positive semidefinite SA proof converts into a Sums-of-Squares proof of twice the degree by replacing multiplication by $X$ with multiplication by $X^2$ and subtracting a multiple of $X^2 - X$. Sherali-Adams and Sums-of-Squares of sublinear degree cannot refute all unsatisfiable systems of linear equations over $\mathbb{Z}_2$, whereas bounded-degree LS simulates Gaussian elimination over $\mathbb{Z}_2$ in polynomial size.
+None.
+
+## Proof depends on
+
+None.
 
 ## Sources
 
-- Albert Atserias, Joanna Ochremiak, "Proof complexity meets algebra", *ACM Transactions on Computational Logic* 20(1), 2019, https://doi.org/10.1145/3265985; numbering of arXiv:1711.07320v2 (Section 2.3: the axioms (2) and (4), the rules (5), semi-algebraic proofs and refutations, size and degree, and, under "Some proof systems from the literature", LS, LS+, their degree-$d$ versions and rank).
+- Albert Atserias, Joanna Ochremiak, "Proof complexity meets algebra", *ACM Transactions on Computational Logic* 20(1), 2019, https://doi.org/10.1145/3265985; numbering of arXiv:1711.07320v2 (Section 2.3: the axioms (2) and (4), the rules (5), semi-algebraic proofs and refutations, size and degree, under "Some proof systems from the literature", LS, LS+, their degree-$d$ versions and rank, and the static form (6) of Sherali-Adams and the relations between the systems; Section 1, Theorems 1 and 2).
