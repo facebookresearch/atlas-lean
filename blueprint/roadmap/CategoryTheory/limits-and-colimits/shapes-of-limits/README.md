@@ -4,3 +4,4 @@ Initial and terminal objects, products, pullbacks, equalizers, kernels, images, 
 
 - [A category with all small products and equalizers has all small limits](limits-from-products-equalizers.md)
 - [Terminal object](terminal-object.md)
+- [Iterated products](iterated-products/README.md)

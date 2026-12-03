@@ -35,8 +35,9 @@ Generalized Cohn triples and trees, built on the generalized Cohn matrices of
 $k$-generalized Cohn triple are $k$-generalized Cohn triples for $k \in \mathbb{N}$.
 A $k$-generalized Cohn triple with associated entries $(a,b,c)$ and $a < b$, $c < b$ lies at a
 unique pair of tree parameter and path in the generalized Cohn trees. For each natural $k$
-and integer $\ell$, the middle matrix also uniquely determines the path in $\mathrm{GCT}(k,\ell)$.
-The index of the middle matrix lies strictly between those of its two endpoints.
+and integer $\ell$, the middle matrix uniquely determines the path in $\mathrm{WGCT}(k,\ell)$,
+and hence also in its left subtree $\mathrm{GCT}(k,\ell)$. The middle matrix index lies strictly
+between the endpoint indices; the two branches stay on opposite sides of it.
 In the classical case
 $k=0$, every Markov triple $(a,b,c)$ with $a \le b$ and $c \le b$ lifts to a Cohn triple by taking
 left and right steps from a Cohn triple over $(1,1,1)$, and both steps act by Vieta jumping on the
@@ -62,9 +63,9 @@ $(a,b,c)$ with $a < b$ and $c < b$ occurs along a unique path.
 * Yasuaki Gyoda and Shuhei Maruyama, *Uniqueness Theorem of Generalized Markov Numbers That
   Are Prime Powers*, INTEGERS 26 (2026), Article A91, pp. 1–27, Theorems 1.9 and 3.5,
   Proposition 2.1 and Corollary 2.2 (p. 7), Proposition 2.4 (p. 8), Corollary 2.8 (p. 9),
-  Propositions 3.4 (p. 10) and 3.17, Theorem 3.13 (pp. 15–16) and Corollary 3.16 (p. 16),
-  and Sections 2
-  and 3.1 (numerical descent and lifting). https://math.colgate.edu/~integers/aa91/aa91.pdf#page=7
+  Propositions 3.4 (p. 10) and 3.17 (p. 16), Theorem 3.13 (pp. 15–16),
+  Definition 3.14 (p. 15), Corollary 3.16 (p. 16), and Sections 2 and 3.1
+  (numerical descent and lifting). https://math.colgate.edu/~integers/aa91/aa91.pdf#page=7
 * Martin Aigner, *Markov's Theorem and 100 Years of the Uniqueness Conjecture:
   A Mathematical Journey from Irrational Numbers to Perfect Matchings*, Springer, Cham, 2013,
   Theorems 4.7 and 4.8, as cited by Gyoda and Maruyama for Theorem 1.9 and the $k=0$ case of
@@ -236,6 +237,10 @@ Are Prime Powers*, INTEGERS 26 (2026), Article A91, Section 3.1. -/
 public def genCohnTree (k : ℕ) (ℓ : ℤ) (w : List Bool) :
     Matrix (Fin 2) (Fin 2) ℤ × Matrix (Fin 2) (Fin 2) ℤ × Matrix (Fin 2) (Fin 2) ℤ :=
   wideGenCohnTree k ℓ (false :: w)
+
+/- The narrow tree is the left subtree of the wide tree. -/
+public theorem genCohnTree_eq_wideGenCohnTree (k : ℕ) (ℓ : ℤ) (w : List Bool) :
+    genCohnTree k ℓ w = wideGenCohnTree k ℓ (false :: w) := rfl
 
 /-- **Evaluate a path in the generalized Cohn tree.** For any natural $k$, integer $\ell$
 and path $w$, iterate the steps of $w$ from the left child of the wide root. Its endpoints
@@ -1091,22 +1096,21 @@ private theorem cohn_index_order {k a b c : ℕ} {P Q R : Matrix (Fin 2) (Fin 2)
   · apply (div_lt_div_iff₀ (pos hb) (pos hc)).mpr
     exact_mod_cast (sub_pos.mp (hr' ▸ add_pos_of_pos_of_nonneg ha (mul_nonneg hk hc.le)))
 
-private theorem cohn_tree_index_order (k : ℕ) (ℓ : ℤ) (w : List Bool) :
-    cohnIndex (genCohnTree k ℓ w).1 < cohnIndex (genCohnTree k ℓ w).2.1 ∧
-      cohnIndex (genCohnTree k ℓ w).2.1 < cohnIndex (genCohnTree k ℓ w).2.2 :=
-  let ⟨_, _, _, ht, _, _⟩ := cohn_tree_vertex k ℓ w
-  cohn_index_order ht
+private theorem wide_cohn_tree_index_order (k : ℕ) (ℓ : ℤ) (w : List Bool) :
+    cohnIndex (wideGenCohnTree k ℓ w).1 < cohnIndex (wideGenCohnTree k ℓ w).2.1 ∧
+      cohnIndex (wideGenCohnTree k ℓ w).2.1 < cohnIndex (wideGenCohnTree k ℓ w).2.2 :=
+  cohn_index_order ((wideGenCohnTree_isGenCohnTriple k ℓ).1 w)
 
 -- An extension of the path can only move the left endpoint up and the right endpoint down.
-private theorem cohn_tree_index_endpoints (k : ℕ) (ℓ : ℤ) (u v : List Bool) :
-    cohnIndex (genCohnTree k ℓ u).1 ≤ cohnIndex (genCohnTree k ℓ (u ++ v)).1 ∧
-      cohnIndex (genCohnTree k ℓ (u ++ v)).2.2 ≤ cohnIndex (genCohnTree k ℓ u).2.2 := by
+private theorem wide_cohn_tree_index_endpoints (k : ℕ) (ℓ : ℤ) (u v : List Bool) :
+    cohnIndex (wideGenCohnTree k ℓ u).1 ≤ cohnIndex (wideGenCohnTree k ℓ (u ++ v)).1 ∧
+      cohnIndex (wideGenCohnTree k ℓ (u ++ v)).2.2 ≤ cohnIndex (wideGenCohnTree k ℓ u).2.2 := by
   induction v using List.reverseRecOn with
   | nil => simp only [List.append_nil, le_refl, and_self]
   | append_singleton v d ih =>
-    have ho := cohn_tree_index_order k ℓ (u ++ v)
-    rw [← List.append_assoc, cohn_tree_append]
-    generalize genCohnTree k ℓ (u ++ v) = T at ih ho ⊢
+    have ho := wide_cohn_tree_index_order k ℓ (u ++ v)
+    rw [← List.append_assoc, wideGenCohnTree_append_singleton]
+    generalize wideGenCohnTree k ℓ (u ++ v) = T at ih ho ⊢
     obtain ⟨P, Q, R⟩ := T
     cases d
     · rw [genCohnStep_false]
@@ -1114,23 +1118,24 @@ private theorem cohn_tree_index_endpoints (k : ℕ) (ℓ : ℤ) (u v : List Bool
     · rw [genCohnStep_true]
       exact ⟨ih.1.trans ho.1.le, ih.2⟩
 
-private theorem cohn_tree_index_branch (k : ℕ) (ℓ : ℤ) (u v : List Bool) :
-    cohnIndex (genCohnTree k ℓ (u ++ false :: v)).2.1 < cohnIndex (genCohnTree k ℓ u).2.1 ∧
-      cohnIndex (genCohnTree k ℓ u).2.1 < cohnIndex (genCohnTree k ℓ (u ++ true :: v)).2.1 := by
-  have hl := (cohn_tree_index_order k ℓ ((u ++ [false]) ++ v)).2.trans_le
-    (cohn_tree_index_endpoints k ℓ (u ++ [false]) v).2
-  have hr := (cohn_tree_index_endpoints k ℓ (u ++ [true]) v).1.trans_lt
-    (cohn_tree_index_order k ℓ ((u ++ [true]) ++ v)).1
-  simp only [List.append_assoc, List.singleton_append, cohn_tree_append] at hl hr
-  generalize genCohnTree k ℓ u = T at hl hr ⊢
+private theorem wide_cohn_tree_index_branch (k : ℕ) (ℓ : ℤ) (u v : List Bool) :
+    cohnIndex (wideGenCohnTree k ℓ (u ++ false :: v)).2.1 < cohnIndex (wideGenCohnTree k ℓ u).2.1 ∧
+      cohnIndex (wideGenCohnTree k ℓ u).2.1 <
+        cohnIndex (wideGenCohnTree k ℓ (u ++ true :: v)).2.1 := by
+  have hl := (wide_cohn_tree_index_order k ℓ ((u ++ [false]) ++ v)).2.trans_le
+    (wide_cohn_tree_index_endpoints k ℓ (u ++ [false]) v).2
+  have hr := (wide_cohn_tree_index_endpoints k ℓ (u ++ [true]) v).1.trans_lt
+    (wide_cohn_tree_index_order k ℓ ((u ++ [true]) ++ v)).1
+  simp only [List.append_assoc, List.singleton_append, wideGenCohnTree_append_singleton] at hl hr
+  generalize wideGenCohnTree k ℓ u = T at hl hr ⊢
   obtain ⟨P, Q, R⟩ := T
   rw [genCohnStep_false] at hl
   rw [genCohnStep_true] at hr
   exact ⟨hl, hr⟩
 
-private theorem cohn_tree_index_injective_aux (k : ℕ) (ℓ : ℤ) (u v w : List Bool)
-    (h : cohnIndex (genCohnTree k ℓ (u ++ v)).2.1 =
-      cohnIndex (genCohnTree k ℓ (u ++ w)).2.1) : v = w := by
+private theorem wide_cohn_tree_index_injective_aux (k : ℕ) (ℓ : ℤ) (u v w : List Bool)
+    (h : cohnIndex (wideGenCohnTree k ℓ (u ++ v)).2.1 =
+      cohnIndex (wideGenCohnTree k ℓ (u ++ w)).2.1) : v = w := by
   induction v generalizing u w with
   | nil =>
     cases w with
@@ -1138,26 +1143,39 @@ private theorem cohn_tree_index_injective_aux (k : ℕ) (ℓ : ℤ) (u v w : Lis
     | cons d w =>
       rw [List.append_nil] at h
       cases d
-      · exact ((cohn_tree_index_branch k ℓ u w).1.ne h.symm).elim
-      · exact ((cohn_tree_index_branch k ℓ u w).2.ne h).elim
+      · exact ((wide_cohn_tree_index_branch k ℓ u w).1.ne h.symm).elim
+      · exact ((wide_cohn_tree_index_branch k ℓ u w).2.ne h).elim
   | cons d v ih =>
     cases w with
     | nil =>
       rw [List.append_nil] at h
       cases d
-      · exact ((cohn_tree_index_branch k ℓ u v).1.ne h).elim
-      · exact ((cohn_tree_index_branch k ℓ u v).2.ne h.symm).elim
+      · exact ((wide_cohn_tree_index_branch k ℓ u v).1.ne h).elim
+      · exact ((wide_cohn_tree_index_branch k ℓ u v).2.ne h.symm).elim
     | cons e w =>
       by_cases he : d = e
       · subst e
         exact congrArg (List.cons d) (ih (u ++ [d]) w (by simpa [List.append_assoc] using h))
       · cases d <;> cases e
         · exact (he rfl).elim
-        · exact (((cohn_tree_index_branch k ℓ u v).1.trans
-            (cohn_tree_index_branch k ℓ u w).2).ne h).elim
-        · exact (((cohn_tree_index_branch k ℓ u w).1.trans
-            (cohn_tree_index_branch k ℓ u v).2).ne h.symm).elim
+        · exact (((wide_cohn_tree_index_branch k ℓ u v).1.trans
+            (wide_cohn_tree_index_branch k ℓ u w).2).ne h).elim
+        · exact (((wide_cohn_tree_index_branch k ℓ u w).1.trans
+            (wide_cohn_tree_index_branch k ℓ u v).2).ne h.symm).elim
         · exact (he rfl).elim
+
+/-- **Distinct paths give distinct middle matrices in the wide generalized Cohn tree.** For
+every natural number $k$ and every integer $\ell$, if the vertices $(P, Q, R)$ and $(P', Q', R')$
+of the wide $k$-generalized Cohn tree $\mathrm{WGCT}(k, \ell)$ at paths $w$ and $w'$ (finite
+sequences of left and right steps) satisfy $Q = Q'$, then $w = w'$.
+
+Source: Y. Gyoda and S. Maruyama, *Uniqueness Theorem of Generalized Markov Numbers That
+Are Prime Powers*, INTEGERS 26 (2026), Article A91, Theorem 3.13. -/
+public theorem wideGenCohnTree_snd_injective (k : ℕ) (ℓ : ℤ) :
+    Function.Injective fun w => (wideGenCohnTree k ℓ w).2.1 := by
+  intro v w h
+  apply wide_cohn_tree_index_injective_aux k ℓ [] v w
+  exact congrArg cohnIndex h
 
 /-- **Middle matrices of the generalized Cohn tree are distinct.** For every natural number $k$
 and every integer $\ell$, vertices of the $k$-generalized Cohn tree $\mathrm{GCT}(k, \ell)$ at
@@ -1168,8 +1186,9 @@ Are Prime Powers*, INTEGERS 26 (2026), Article A91, Corollary 3.16. -/
 theorem genCohnTree_snd_injective (k : ℕ) (ℓ : ℤ) :
     Function.Injective fun w => (genCohnTree k ℓ w).2.1 := by
   intro v w h
-  apply cohn_tree_index_injective_aux k ℓ [] v w
-  exact congrArg cohnIndex h
+  have hw : (wideGenCohnTree k ℓ (false :: v)).2.1 = (wideGenCohnTree k ℓ (false :: w)).2.1 := by
+    simpa only [genCohnTree_eq_wideGenCohnTree] using h
+  exact (List.cons.inj (wideGenCohnTree_snd_injective k ℓ hw)).2
 
 private theorem cohn_step_order {k : ℕ}
     {T : Matrix (Fin 2) (Fin 2) ℤ × Matrix (Fin 2) (Fin 2) ℤ × Matrix (Fin 2) (Fin 2) ℤ}
@@ -1318,10 +1337,6 @@ public theorem IsGenCohnTriple.existsUnique_mem_genCohnTree {k a b c : ℕ}
   refine ⟨p, hp, ?_⟩
   rintro ⟨ℓ, w⟩ hw
   exact cohn_tree_injective (hw.trans hp.symm)
-
-/- The narrow tree is the left subtree of the wide tree. -/
-public theorem genCohnTree_eq_wideGenCohnTree (k : ℕ) (ℓ : ℤ) (w : List Bool) :
-    genCohnTree k ℓ w = wideGenCohnTree k ℓ (false :: w) := rfl
 
 /-- **Generalized Cohn triples with largest middle entry lie in wide generalized Cohn trees.**
 Let $k$ be a natural number and let $(P, Q, R)$ be a $k$-generalized Cohn triple associated with

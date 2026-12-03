@@ -7,3 +7,8 @@ Classical metric results on tetrahedra and their higher-dimensional analogues: C
 - [Euler's inequality for simplices](euler-inequality-for-simplices.md)
 - [Orthocentric tetrahedra](orthocentric-tetrahedra.md)
 - [Orthocentric tetrahedra and sums of squared opposite edges](squared-opposite-edges-of-an-orthocentric-tetrahedron.md)
+- [Is Orthocentric Tetrahedron](is-orthocentric-tetrahedron.md)
+- [Inner opposite eq zero](inner-opposite-eq-zero.md)
+- [Monge Point mem altitude](monge-point-mem-altitude.md)
+- [Eq monge Point of mem all altitudes](eq-monge-point-of-mem-all-altitudes.md)
+- [Exists Unique mem all altitudes](exists-unique-mem-all-altitudes.md)

@@ -47,6 +47,8 @@ Topics added since this subject's fields were last revised.
 
 ## [Part 10 of 10](part-10/README.md)
 
+- [Flux Port Sign Bridge](part-10/flux-port-sign-bridge/README.md)
+- [Grounded Kron Bridge](part-10/grounded-kron-bridge/README.md)
 - [Porous Storage](part-10/porous-storage/README.md)
 - [Zone Quadratic Dissipation](part-10/zone-quadratic-dissipation/README.md)
 - [Zone Thermal Plant](part-10/zone-thermal-plant/README.md)
