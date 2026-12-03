@@ -95,6 +95,7 @@ noncomputable def embedding : C ⥤ C :=
 
 /-- The values of `CategoryTheory.IsGrothendieckAbelian.FunctorialEmbedding.embedding` are injective
 objects. -/
+@[instance]
 theorem injective_embedding_obj (X : C) : Injective ((embedding C).obj X) := by
   have hzero : (isZero_zero C).from_ X = (0 : X ⟶ (0 : C)) :=
     (isZero_zero C).eq_of_tgt _ _
@@ -104,9 +105,6 @@ theorem injective_embedding_obj (X : C) : Injective ((embedding C).obj X) := by
   rw [hzero]
   exact inferInstanceAs (Injective
     (IsGrothendieckAbelian.monoMapFactorizationDataRlp (0 : X ⟶ 0)).Z)
-
-/-- Each value of the single canonical embedding functor is an injective object. -/
-instance (X : C) : Injective ((embedding C).obj X) := injective_embedding_obj C X
 
 /-- The natural embedding of the identity functor into
   `CategoryTheory.IsGrothendieckAbelian.FunctorialEmbedding.embedding`. -/
@@ -119,11 +117,9 @@ noncomputable def unit : 𝟭 C ⟶ embedding C where
 
 /-- `CategoryTheory.IsGrothendieckAbelian.FunctorialEmbedding.unit` is a monomorphism at every
 object. -/
+@[instance]
 theorem mono_unit_app (X : C) : Mono ((unit C).app X) :=
   (functorialFactorizationData (monomorphisms C) (monomorphisms C).rlp).hi _
-
-/-- Every component of the single canonical embedding unit is monic. -/
-instance (X : C) : Mono ((unit C).app X) := mono_unit_app C X
 
 /-- A Grothendieck abelian category has an actual functorial injective embedding:
 an endofunctor with injective values and a natural componentwise monomorphism into it. -/

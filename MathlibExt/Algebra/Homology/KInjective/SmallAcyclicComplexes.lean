@@ -483,8 +483,8 @@ theorem exists_small_boundedAbove_acyclic_subcomplex
   simpa [hg₀] using hg.symm
 
 /-- Every acyclic complex is an epimorphic image of a `w`-small coproduct of bounded-above
-acyclic complexes whose numbers of subobjects are bounded by `acyclicComplexSizeBound C` in
-the same Grothendieck colimit universe `w`. -/
+acyclic complexes each of whose terms has at most `acyclicComplexSizeBound C` subobjects,
+counted in the same Grothendieck colimit universe `w`. -/
 theorem exists_epi_coproduct_small_boundedAbove_acyclic
     (M : CochainComplex C ℤ) (hM : M.Acyclic) :
     ∃ (I : Type w) (N : I → CochainComplex C ℤ)

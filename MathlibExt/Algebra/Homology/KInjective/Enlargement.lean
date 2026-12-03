@@ -330,32 +330,18 @@ def injectiveEnvelopeπ : injectiveEnvelope C ⟶ injectiveEnvelopeQuotient C wh
   app M := cokernel.π ((injectiveEnvelopeι C).app M)
   naturality M N f := by simp [injectiveEnvelopeQuotient, envelopeQuotientMap]
 
-/-- The composite `M ⟶ J(M) ⟶ Q(M)` is zero. -/
-lemma injectiveEnvelopeι_comp_π (M : CochainComplex C ℤ) :
-    (injectiveEnvelopeι C).app M ≫ (injectiveEnvelopeπ C).app M = 0 :=
-  cokernel.condition _
-
-/-- The short exact sequence `0 ⟶ M ⟶ J(M) ⟶ Q(M) ⟶ 0`. -/
-def envelopeShortComplex (M : CochainComplex C ℤ) : ShortComplex (CochainComplex C ℤ) :=
-  ShortComplex.cokernelSequence ((injectiveEnvelopeι C).app M)
-
-/-- The sequence `0 ⟶ M ⟶ J(M) ⟶ Q(M) ⟶ 0` is short exact. -/
-lemma envelopeShortComplex_shortExact (M : CochainComplex C ℤ) :
-    (envelopeShortComplex C M).ShortExact := by
-  let f : Arrow (CochainComplex C ℤ) := Arrow.mk ((injectiveEnvelopeι C).app M)
-  letI : Mono f.hom := HomologicalComplex.mono_of_mono_f f.hom (fun n => by
-    change Mono (((injectiveEnvelopeι C).app M).f n)
-    infer_instance)
-  change (ShortComplex.cokernelSequence f.hom).ShortExact
-  simpa only [ShortComplex.cokernelSequenceFunctor_obj] using
-    (ShortComplex.cokernelSequence_shortExact f)
-
 /-- In every degree `n`, the sequence `0 ⟶ M ^ n ⟶ J(M) ^ n ⟶ Q(M) ^ n ⟶ 0` is short exact. -/
 lemma envelopeShortComplex_shortExact_eval (M : CochainComplex C ℤ) (n : ℤ) :
-    ((envelopeShortComplex C M).map
-      (HomologicalComplex.eval C (ComplexShape.up ℤ) n)).ShortExact :=
-  (HomologicalComplex.shortExact_iff_degreewise_shortExact _).1
-    (envelopeShortComplex_shortExact C M) n
+    ((ShortComplex.cokernelSequence ((injectiveEnvelopeι C).app M)).map
+      (HomologicalComplex.eval C (ComplexShape.up ℤ) n)).ShortExact := by
+  let f : Arrow (CochainComplex C ℤ) := Arrow.mk ((injectiveEnvelopeι C).app M)
+  letI : Mono f.hom := HomologicalComplex.mono_of_mono_f f.hom (fun i => by
+    change Mono (((injectiveEnvelopeι C).app M).f i)
+    infer_instance)
+  have hS : (ShortComplex.cokernelSequence f.hom).ShortExact := by
+    simpa only [ShortComplex.cokernelSequenceFunctor_obj] using
+      (ShortComplex.cokernelSequence_shortExact f)
+  exact (HomologicalComplex.shortExact_iff_degreewise_shortExact _).1 hS n
 
 /-- The map `J(M) ⟶ Q(M)` is an epimorphism in every degree. -/
 instance (M : CochainComplex C ℤ) (n : ℤ) : Epi (((injectiveEnvelopeπ C).app M).f n) :=
@@ -412,7 +398,7 @@ def enlargementι (M : CochainComplex C ℤ) :
     M ⟶ mappingCocone ((injectiveEnvelopeπ C).app M) :=
   mappingCocone.lift ((injectiveEnvelopeπ C).app M) ((injectiveEnvelopeι C).app M) 0 (by
     simp only [HomComplex.δ_zero, zero_add]
-    rw [injectiveEnvelopeι_comp_π]
+    rw [cokernel.condition ((injectiveEnvelopeι C).app M)]
     simp)
 
 /-- The first component of `M ⟶ N(M)` is the map `M ⟶ J(M)`. -/
@@ -516,7 +502,8 @@ lemma enlargementι_comp_π (M : CochainComplex C ℤ) :
   refine mappingCocone_hom_ext _ _ _ (fun n => ?_) (fun n => ?_)
   · simp only [HomologicalComplex.comp_f, Category.assoc, enlargementπ_f_fst,
       enlargementι_f_fst_assoc, HomologicalComplex.zero_f, Limits.zero_comp]
-    rw [← HomologicalComplex.comp_f, injectiveEnvelopeι_comp_π, HomologicalComplex.zero_f]
+    rw [← HomologicalComplex.comp_f,
+      cokernel.condition ((injectiveEnvelopeι C).app M), HomologicalComplex.zero_f]
   · simp only [HomologicalComplex.comp_f, Category.assoc, enlargementπ_f_snd,
       enlargementι_f_snd, HomologicalComplex.zero_f, Limits.zero_comp]
 
