@@ -30,7 +30,8 @@ DISPROVED). UnsolvedMath record UM-30006879 (`EP-449`), dataset ulamai/UnsolvedM
 statement of this problem.
 -/
 
-/-- `r(n)`: the number of pairs of divisors `d₁ < d₂ < 2 d₁` of `n`. -/
+/-- `r(n)`: the number of pairs of divisors `d₁ < d₂ < 2 d₁` of `n` (`r(0) = 0`, as `0` has no
+divisors in Mathlib). -/
 def closeDivisorPairCount (n : ℕ) : ℕ :=
   ((n.divisors ×ˢ n.divisors).filter fun p => p.1 < p.2 ∧ p.2 < 2 * p.1).card
 

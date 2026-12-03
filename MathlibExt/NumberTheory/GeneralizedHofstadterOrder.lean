@@ -8,8 +8,13 @@ LICENSE file in the root directory of this source tree.
 
 module
 
+public import Mathlib.Analysis.Asymptotics.Defs
+public import Mathlib.Analysis.SpecialFunctions.Log.Basic
+public import Mathlib.Analysis.SpecialFunctions.Sqrt
 public import Mathlib.Data.Finset.Card
 public import Mathlib.Data.Finset.Range
+import Mathlib.Algebra.Ring.GeomSum
+import Mathlib.Analysis.Asymptotics.AsymptoticEquivalent
 import Mathlib.Data.Nat.Find
 public import Mathlib.Logic.Function.Iterate
 import Mathlib.Order.Iterate
@@ -25,6 +30,19 @@ equal-length prefixes for consecutive alphabet sizes.
 The proof follows the simultaneous comparison of substitution lengths in Section 7 of
 Letouzey, Li, and Steiner, *Pointwise Order of Generalized Hofstadter Functions G, H,
 and Beyond*. Counting the blocks in each prefix then gives the order of the one counts.
+
+For positive indices, the positive roots of `X^k + X - 1` and `X^k - X^(k-1) - 1`
+are reciprocal. They increase and decrease, respectively, to `1`. A geometric sum
+gives the finite bounds for the second root, and a logarithmic squeeze gives the
+first-order asymptotics for both sequences.
+
+## References
+
+* Pierre Letouzey, Shuo Li, and Wolfgang Steiner, *Pointwise Order of Generalized Hofstadter
+  Functions G, H, and Beyond*, Journal of Integer Sequences 29 (2026), Article 26.3.3,
+  pp. 1–26, Section 1.2, Definition 5.1 and Proposition 5.2 (pp. 14–15), and
+  Theorem 7.2 (p. 19).
+  https://cs.uwaterloo.ca/journals/JIS/VOL29/Letouzey/letouzey3.pdf
 -/
 
 namespace MetaMathlibExt
@@ -461,6 +479,10 @@ theorem hofCount_eq_card (k : ℕ) (P : ℕ → Prop) [DecidablePred P] (n : ℕ
     Multiset.coe_card]
   rfl
 
+/- The count in the fixed-point prefix is the list count for the same predicate. -/
+theorem hofCount_eq_countP (k : ℕ) (P : ℕ → Prop) [DecidablePred P] (n : ℕ) :
+    hofCount k P n = (hofPrefix k n).countP (fun a => decide (P a)) := rfl
+
 /-- **First values of $x_2$, $x_3$ and $L_2$.** For a natural number $k$, let $x_k$ be the fixed
 point of the Hofstadter substitution $\tau_k$ ($k \mapsto k\,1$, $i \mapsto i + 1$ for $i \ne k$),
 and let $L_2(n)$ be the length of $\tau_2(x_2[0] \cdots x_2[n-1])$. The first eight letters of
@@ -476,6 +498,16 @@ theorem hofWord_small_values :
       (List.range 6).map (hofL 2) = [0, 2, 3, 5, 7, 8] := by
   decide
 
+/-- **Iterated substitution before a letter passes the top.** If $a+j \le k$, applying $j$
+iterations of the Hofstadter substitution to the letter $a$ yields the one-letter word $a+j$. -/
+theorem iterate_before_top {k a : ℕ} (j : ℕ) (h : a + j ≤ k) :
+    (hofTauList k)^[j] [a] = [a + j] := by
+  induction j with
+  | zero => rfl
+  | succ j ih =>
+    rw [Function.iterate_succ_apply', ih (by omega)]
+    simp [hofTauList, hofTau, show a + j ≠ k by omega, Nat.add_assoc]
+
 namespace hofCount_one_succ_le
 
 /-- **Iterated substitution distributes over concatenation.** Let $\tau_k$ be the substitution of
@@ -487,14 +519,6 @@ theorem iterate_append (k j : ℕ) (u v : List ℕ) :
   induction j with
   | zero => rfl
   | succ j ih => simp only [Function.iterate_succ_apply', ih, hofTauList, List.flatMap_append]
-
-private theorem iterate_before_top {k a : ℕ} (j : ℕ) (h : a + j ≤ k) :
-    (hofTauList k)^[j] [a] = [a + j] := by
-  induction j with
-  | zero => rfl
-  | succ j ih =>
-    rw [Function.iterate_succ_apply', ih (by omega)]
-    simp [hofTauList, hofTau, show a + j ≠ k by omega, Nat.add_assoc]
 
 private theorem iterate_top {k : ℕ} (j : ℕ) (hj : j ≤ k) :
     (hofTauList k)^[j] [k] = k :: List.range' 1 j := by
@@ -786,8 +810,6 @@ private theorem endpoint {k : ℕ} (hk : 1 ≤ k) (m : ℕ) :
       simp [hofTauList, hofTau, ht] at hi he
       omega
 
-/-- Compare image lengths simultaneously. The shifted comparison at shorter prefixes
-controls the number of top letters, which in turn controls the one-step image length. -/
 private theorem compare_images {k : ℕ} (hk : 2 ≤ k) (n : ℕ) :
     imageLength (k + 1) 1 n ≤ imageLength k 1 n ∧
       ∀ j ≤ k, 0 < n → imageLength k j n < imageLength (k + 1) (j + 1) n := by
@@ -974,6 +996,224 @@ theorem hofL_iterate_succ_le {k : ℕ} (hk : 1 ≤ k) (j : ℕ) :
       _ = hofL 1 n := by
         simpa [imageLength, hofL, prefix_length] using (image_last (k := 1) le_rfl n).symm
   · exact (compare_images hk' n).1
+
+open hofCount_one_succ_le in
+/-- **Comparing consecutive Hofstadter image-length functions.** For `k ≥ 2` and every natural
+number `n`, $L_{k+1}(n) \le L_k(n)$. If also `n > 0` and `j ≤ k`, then
+$L_k^j(n) < L_{k+1}^{j+1}(n)$. These are the `k ≥ 2` cases of the first inequality of (7.2)
+and of (7.3) in Theorem 7.2 (p. 19) of Letouzey, Li, and Steiner. -/
+theorem hofstadter_image_length_succ_comparison {k : ℕ} (hk : 2 ≤ k) (n : ℕ) :
+    hofL (k + 1) n ≤ hofL k n ∧
+      ∀ j ≤ k, 0 < n → (hofL k)^[j] n < (hofL (k + 1))^[j + 1] n := by
+  have hlength (a j x : ℕ) : (hofL a)^[j] x = imageLength a j x := by
+    induction j generalizing x with
+    | zero => exact (prefix_length a x).symm
+    | succ j ih =>
+      calc
+        _ = imageLength a j (hofL a x) := by rw [Function.iterate_succ_apply, ih]
+        _ = _ := image_comp a j x
+  obtain ⟨h₁, hshift⟩ := compare_images hk n
+  refine ⟨h₁, fun j hj hn => ?_⟩
+  rw [hlength, hlength]
+  exact hshift j hj hn
+
+-- Compare the two root equations through the reciprocal polynomial.
+private theorem hofstadter_root_inv {k : ℕ} (hk : 1 ≤ k) {a b : ℝ}
+    (ha : 0 < a) (hpa : a ^ k + a - 1 = 0)
+    (hb : 0 < b) (hpb : b ^ k - b ^ (k - 1) - 1 = 0) : b = a⁻¹ := by
+  have hpow : b ^ k = b ^ (k - 1) * b := by rw [← pow_succ, Nat.sub_add_cancel hk]
+  have hroot : (b⁻¹) ^ k = 1 - b⁻¹ := by
+    rw [inv_pow, inv_eq_one_div (b ^ k), div_eq_iff (pow_ne_zero _ hb.ne')]
+    calc
+      1 = b ^ k - b ^ (k - 1) := by linarith
+      _ = (1 - b⁻¹) * b ^ k := by
+        rw [hpow]
+        field_simp
+  have hmono : StrictMonoOn (fun x : ℝ => x ^ k + x) (Set.Ici 0) := by
+    intro x hx y _ hxy
+    exact add_lt_add_of_le_of_lt (pow_le_pow_left₀ hx hxy.le _) hxy
+  have he : a = b⁻¹ := hmono.injOn ha.le (inv_pos.mpr hb).le (by linarith)
+  rw [he, inv_inv]
+
+open Finset in
+-- In the geometric sum, every term is between `1` and the last term.
+private theorem hofstadter_beta_bounds {k : ℕ} (hk : 1 ≤ k) {b : ℝ} (hb : 0 < b)
+    (hroot : b ^ k - b ^ (k - 1) - 1 = 0) :
+    1 + 1 / (k : ℝ) ≤ b ∧ b ≤ 1 + 1 / Real.sqrt k ∧
+      Real.sqrt k ≤ b ^ (k - 1) ∧ b ^ (k - 1) ≤ k := by
+  let t := b ^ (k - 1)
+  have ht : 0 < t := pow_pos hb _
+  have hmul : t * (b - 1) = 1 := by
+    rw [mul_sub, mul_one, ← pow_succ, Nat.sub_add_cancel hk]
+    linarith
+  have hb1 : 1 < b := by
+    by_contra! h
+    have := mul_nonpos_of_nonneg_of_nonpos ht.le (sub_nonpos.mpr h)
+    linarith
+  have hsum : ∑ i ∈ range k, b ^ i = t * t := by
+    apply mul_right_cancel₀ (sub_pos.mpr hb1).ne'
+    rw [geom_sum_mul, mul_assoc, hmul, mul_one]
+    linarith
+  have hlo : (k : ℝ) ≤ t ^ 2 := by
+    rw [pow_two, ← hsum]
+    calc
+      _ = ∑ _ ∈ range k, (1 : ℝ) := by simp
+      _ ≤ _ := sum_le_sum fun _ _ => one_le_pow₀ hb1.le
+  have hhi : t ≤ (k : ℝ) := by
+    apply le_of_mul_le_mul_right _ ht
+    rw [← hsum]
+    calc
+      _ ≤ ∑ _ ∈ range k, t := sum_le_sum fun i hi =>
+        pow_le_pow_right₀ hb1.le (by have := mem_range.mp hi; omega)
+      _ = _ := by simp
+  have hsqrt : Real.sqrt (k : ℝ) ≤ t := (Real.sqrt_le_left ht.le).2 hlo
+  have hkpos : (0 : ℝ) < k := by exact_mod_cast (show 0 < k by omega)
+  have hbsub : b - 1 = 1 / t := (eq_div_iff ht.ne').2 (by simpa only [mul_comm] using hmul)
+  refine ⟨?_, ?_, hsqrt, hhi⟩
+  · linarith [one_div_le_one_div_of_le ht hhi]
+  · linarith [one_div_le_one_div_of_le (Real.sqrt_pos.2 hkpos) hsqrt]
+
+-- Write `y = k * (1 - a)`. The equation becomes `log y = log k + k * log a`.
+private theorem hofstadter_root_log_bounds {k : ℕ} {a : ℝ} (hk : 0 < (k : ℝ))
+    (hlog : 1 < Real.log k) (ha : 0 < a) (ha1 : a < 1) (hroot : a ^ k + a - 1 = 0) :
+    a * (Real.log k - Real.log (Real.log k)) ≤ k * (1 - a) ∧
+      k * (1 - a) ≤ Real.log k := by
+  let y : ℝ := k * (1 - a)
+  have hy : 0 < y := mul_pos hk (sub_pos.2 ha1)
+  have hpow : 1 - a = a ^ k := by linarith
+  have he : Real.log y = Real.log k + (k : ℝ) * Real.log a := by
+    rw [show y = k * (1 - a) from rfl, Real.log_mul hk.ne' (sub_pos.2 ha1).ne',
+      hpow, Real.log_pow]
+  have hlo : 1 - a ≤ -Real.log a := by linarith [Real.log_le_sub_one_of_pos ha]
+  have hup : -Real.log a ≤ (1 - a) / a := by
+    have h := Real.one_sub_inv_le_log_of_pos ha
+    rwa [show (1 - a) / a = -(1 - a⁻¹) by field_simp; ring, neg_le_neg_iff]
+  have hyL : y ≤ Real.log k := by
+    by_cases h : y ≤ 1
+    · exact h.trans hlog.le
+    · have hpos := Real.log_nonneg (le_of_lt (lt_of_not_ge h))
+      have hmul := mul_le_mul_of_nonneg_left hlo hk.le
+      linarith only [he, hpos, hmul, show y = k * (1 - a) from rfl]
+  refine ⟨?_, hyL⟩
+  calc
+    _ ≤ a * (Real.log k - Real.log y) := by gcongr
+    _ = a * ((k : ℝ) * -Real.log a) := by rw [he]; ring
+    _ ≤ a * ((k : ℝ) * ((1 - a) / a)) :=
+      mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_left hup hk.le) ha.le
+    _ = _ := by field_simp
+
+open Filter Topology Asymptotics in
+-- The logarithmic bounds squeeze the normalized gap to one.
+private theorem tendsto_hofstadter_root_gap (α : ℕ → ℝ)
+    (hα : ∀ k, 1 ≤ k → 0 < α k ∧ α k ^ k + α k - 1 = 0)
+    (hαlt : ∀ k, 1 ≤ k → α k < 1) :
+    Tendsto α atTop (𝓝 1) ∧
+      Tendsto (fun k : ℕ => (1 - α k) / (Real.log k / k)) atTop (𝓝 1) := by
+  have hcast : Tendsto (fun k : ℕ => (k : ℝ)) atTop atTop := tendsto_natCast_atTop_atTop
+  have hlog := Real.tendsto_log_atTop.comp hcast
+  have hlogk : ∀ᶠ k : ℕ in atTop, 1 < Real.log (k : ℝ) := hlog.eventually_gt_atTop 1
+  have hk : ∀ᶠ k : ℕ in atTop, 1 ≤ k := eventually_ge_atTop 1
+  have hq : Tendsto (fun k : ℕ => Real.log k / (k : ℝ)) atTop (𝓝 0) :=
+    (Real.isLittleO_log_id_atTop.comp_tendsto hcast).tendsto_div_nhds_zero
+  have hll : Tendsto (fun k : ℕ => Real.log (Real.log k) / Real.log k) atTop (𝓝 0) :=
+    (Real.isLittleO_log_id_atTop.comp_tendsto hlog).tendsto_div_nhds_zero
+  have hbd : ∀ᶠ k : ℕ in atTop,
+      α k * (Real.log k - Real.log (Real.log k)) ≤ (k : ℝ) * (1 - α k) ∧
+        (k : ℝ) * (1 - α k) ≤ Real.log k := by
+    filter_upwards [hk, hlogk] with k hk hl
+    exact hofstadter_root_log_bounds (by exact_mod_cast (show 0 < k by omega)) hl
+      (hα k hk).1 (hαlt k hk) (hα k hk).2
+  have hd : Tendsto (fun k => 1 - α k) atTop (𝓝 0) := by
+    refine tendsto_of_tendsto_of_tendsto_of_le_of_le' tendsto_const_nhds hq ?_ ?_
+    · exact hk.mono fun k hk => sub_nonneg.2 (hαlt k hk).le
+    · filter_upwards [hk, hbd] with k hk hb
+      exact (le_div_iff₀ (by exact_mod_cast (show 0 < k by omega))).2 (by linarith [hb.2])
+  have ha : Tendsto α atTop (𝓝 1) := by
+    simpa only [sub_zero, sub_sub_cancel] using tendsto_const_nhds (x := (1 : ℝ)) |>.sub hd
+  have hlow : Tendsto (fun k => α k * (1 - Real.log (Real.log k) / Real.log k))
+      atTop (𝓝 1) := by
+    simpa only [sub_zero, mul_one] using ha.mul (tendsto_const_nhds (x := (1 : ℝ)) |>.sub hll)
+  refine ⟨ha, ?_⟩
+  refine (tendsto_of_tendsto_of_tendsto_of_le_of_le' hlow tendsto_const_nhds ?_ ?_ :
+    Tendsto (fun k : ℕ => (k : ℝ) * (1 - α k) / Real.log k) atTop (𝓝 1)).congr' ?_
+  · filter_upwards [hlogk, hbd] with k hl hb
+    have hl0 : 0 < Real.log (k : ℝ) := one_pos.trans hl
+    have h : α k * ((Real.log k - Real.log (Real.log k)) / Real.log k) ≤
+        (k : ℝ) * (1 - α k) / Real.log k := by
+      simpa only [mul_div_assoc] using div_le_div_of_nonneg_right hb.1 hl0.le
+    simpa only [sub_div, div_self hl0.ne'] using h
+  · filter_upwards [hlogk, hbd] with k hl hb
+    rw [div_le_iff₀ (one_pos.trans hl), one_mul]
+    exact hb.2
+  · filter_upwards [hk, hlogk] with k hk hl
+    have hk0 : (k : ℝ) ≠ 0 := by exact_mod_cast (show k ≠ 0 by omega)
+    field_simp [(one_pos.trans hl).ne']
+
+open Filter Topology Asymptotics in
+/-- **Monotonicity and asymptotics of the Hofstadter constants.** For each integer $k \ge 1$ let
+$\alpha_k$ be a positive zero of $X^k + X - 1$ and $\beta_k$ a positive zero of
+$X^k - X^{k-1} - 1$. Then for every $k \ge 1$ we have $\alpha_k < \alpha_{k+1}$,
+$\beta_{k+1} < \beta_k$, $1 + 1/k \le \beta_k \le 1 + 1/\sqrt{k}$ and
+$\sqrt{k} \le \beta_k^{k-1} \le k$. Moreover $\beta_k \to 1$ and $\alpha_k \to 1$ as
+$k \to \infty$, and $\alpha_k = 1 - \ln k / k + o(\ln k / k)$ and
+$\beta_k = 1 + \ln k / k + o(\ln k / k)$.
+
+Source: Pierre Letouzey, Shuo Li, and Wolfgang Steiner, *Pointwise Order of Generalized
+Hofstadter Functions G, H, and Beyond*, Journal of Integer Sequences 29 (2026), Article 26.3.3,
+Definition 5.1 and Proposition 5.2 (pp. 14–15) (`jis-2026-26.3.3-prop-13`). -/
+public theorem hofstadter_roots_monotone_asymptotics (α β : ℕ → ℝ)
+    (hα : ∀ k, 1 ≤ k → 0 < α k ∧ α k ^ k + α k - 1 = 0)
+    (hβ : ∀ k, 1 ≤ k → 0 < β k ∧ β k ^ k - β k ^ (k - 1) - 1 = 0) :
+    (∀ k, 1 ≤ k → α k < α (k + 1)) ∧ (∀ k, 1 ≤ k → β (k + 1) < β k) ∧
+      (∀ k : ℕ, 1 ≤ k →
+        1 + 1 / (k : ℝ) ≤ β k ∧ β k ≤ 1 + 1 / Real.sqrt k ∧
+          Real.sqrt k ≤ β k ^ (k - 1) ∧ β k ^ (k - 1) ≤ k) ∧
+      Tendsto β atTop (𝓝 1) ∧ Tendsto α atTop (𝓝 1) ∧
+      (fun k : ℕ => α k - (1 - Real.log k / k)) =o[atTop] (fun k : ℕ => Real.log k / k) ∧
+      (fun k : ℕ => β k - (1 + Real.log k / k)) =o[atTop] (fun k : ℕ => Real.log k / k) := by
+  have hαlt (k : ℕ) (hk : 1 ≤ k) : α k < 1 := by
+    have h := hα k hk
+    linarith [pow_pos h.1 k, h.2]
+  have hβα (k : ℕ) (hk : 1 ≤ k) : β k = (α k)⁻¹ :=
+    hofstadter_root_inv hk (hα k hk).1 (hα k hk).2 (hβ k hk).1 (hβ k hk).2
+  have hinc (k : ℕ) (hk : 1 ≤ k) : α k < α (k + 1) := by
+    have hk' : 1 ≤ k + 1 := by omega
+    have hnext := hα (k + 1) hk'
+    by_contra! hn
+    have hle := pow_le_pow_left₀ hnext.1.le hn k
+    have hlt := mul_lt_mul_of_pos_left (hαlt (k + 1) hk') (pow_pos hnext.1 k)
+    have heq := hnext.2
+    rw [pow_succ] at heq
+    linarith [(hα k hk).2]
+  have hdec (k : ℕ) (hk : 1 ≤ k) : β (k + 1) < β k := by
+    have hk' : 1 ≤ k + 1 := by omega
+    rw [hβα (k + 1) hk', hβα k hk]
+    exact (inv_lt_inv₀ (hα (k + 1) hk').1 (hα k hk).1).2 (hinc k hk)
+  obtain ⟨ha, hgap⟩ := tendsto_hofstadter_root_gap α hα hαlt
+  have hk : ∀ᶠ k : ℕ in atTop, 1 ≤ k := eventually_ge_atTop 1
+  have hb : Tendsto β atTop (𝓝 1) := by
+    have hi : Tendsto (fun k => (α k)⁻¹) atTop (𝓝 1) := by
+      simpa only [inv_one] using ha.inv₀ one_ne_zero
+    exact hi.congr' (hk.mono fun k hk => (hβα k hk).symm)
+  have hgapβ : Tendsto (fun k : ℕ => (β k - 1) / (Real.log k / k)) atTop (𝓝 1) := by
+    have h := hgap.div ha one_ne_zero
+    rw [div_one] at h
+    refine h.congr' (hk.mono fun k hk => ?_)
+    change (1 - α k) / (Real.log k / k) / α k = (β k - 1) / (Real.log k / k)
+    rw [hβα k hk, div_right_comm, show (1 - α k) / α k = (α k)⁻¹ - 1 by
+      field_simp [(hα k hk).1.ne']]
+  have hsmallα := (isEquivalent_of_tendsto_one hgap).isLittleO
+  have hsmallβ := (isEquivalent_of_tendsto_one hgapβ).isLittleO
+  refine ⟨hinc, hdec, fun k hk => hofstadter_beta_bounds hk (hβ k hk).1 (hβ k hk).2,
+    hb, ha, ?_, ?_⟩
+  · convert hsmallα.neg_left using 1
+    funext k
+    simp only [Pi.sub_apply]
+    ring
+  · convert hsmallβ using 1
+    funext k
+    simp only [Pi.sub_apply]
+    ring
 
 end
 
