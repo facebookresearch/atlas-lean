@@ -57,10 +57,10 @@ otherwise.
 2. (Size.) If every vertex other than $s$ has at least $k$ simple paths from $s$, the pseudo tree
    has exactly $(n - 1) k$ path nodes. For $k \ge 1$ it has at most $n^2 k$ nodes. For each
    $k \ge 2$ there is a constant $c > 0$, depending on $k$, such that for every $N$ some digraph
-   with at least $N$ vertices, a source, nonnegative edge lengths and distinct lengths for distinct
-   simple paths from its source to the same vertex has a pseudo tree with at least $c\, m^2 k$
-   nodes, where $m$ is its number of vertices. As $c$ depends on $k$, this says that the order
-   $m^2 k$ is attained for each fixed $k \ge 2$.
+   on a finite set $W$ of at least $N$ vertices, with a source, nonnegative edge lengths and
+   distinct lengths for distinct simple paths from its source to the same vertex, has a pseudo tree
+   with at least $c\, |W|^2 k$ nodes. As $c$ depends on $k$, this says that the order $|W|^2 k$ is
+   attained for each fixed $k \ge 2$.
 3. (The case $k = 1$.) The pseudo tree for $k = 1$ is the shortest-path tree: every tree-path is a
    shortest simple path from $s$ to its last vertex, distinct tree nodes have distinct last
    vertices, every vertex reachable from $s$ is the last vertex of a tree node, and the tree has
@@ -89,7 +89,8 @@ theorem pseudoTree_dummy_structure_and_size {V : Type*} [Fintype V] [DecidableEq
       (∀ p ∈ pseudoTree G d s 1, ∀ p' ∈ pseudoTree G d s 1, p.getLast? = p'.getLast? → p = p') ∧
       (∀ b, (simplePaths G s b).Nonempty → ∃ p ∈ pseudoTree G d s 1, p.getLast? = some b) ∧
       ((∀ b, (simplePaths G s b).Nonempty) → (pseudoTree G d s 1).card = Fintype.card V)) := by
-  refine ⟨fun a P hP i hi hB Q hQ => exists_prefix_mem_topPaths_of_isDummyNode hP hi hB hQ,
+  refine ⟨fun a P hP i hi hB Q hQ =>
+    exists_mem_drop_or_exists_prefix_mem_topPaths_of_isDummyNode hP hi hB hQ,
     ncard_isPathNode hinj, card_pseudoTree_le hinj, fun hk => ?_, pseudoTree_one hd hinj⟩
   have hk0 : (0 : ℝ) < k := by exact_mod_cast (by omega : 0 < k)
   refine ⟨1 / (16 * k), by positivity, fun N => ?_⟩

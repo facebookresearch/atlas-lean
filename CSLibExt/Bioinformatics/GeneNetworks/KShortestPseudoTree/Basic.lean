@@ -42,8 +42,8 @@ distinct lengths, these are the `k` shortest ones, or all of them if there are f
   prefixes adds exactly its prefixes that are longer than every prefix of it already present (its
   longest common prefix with the set is shared), and `pseudoTree_eq_foldl_mergePath` builds the
   pseudo tree for `k ≥ 1` from the one for `k = 1` by merging the other top-$k$ paths in any order.
-* `exists_prefix_mem_topPaths_of_isDummyNode`: the dummy-node structure (Theorem 1 of the source),
-  with no assumption on the lengths.
+* `exists_mem_drop_or_exists_prefix_mem_topPaths_of_isDummyNode`: the dummy-node structure
+  (Theorem 1 of the source), with no assumption on the lengths.
 * `ncard_isPathNode`: when distinct simple paths to the same vertex have distinct lengths and every
   vertex other than `s` has at least `k` simple paths from `s`, there are exactly $(n-1)k$ path
   nodes (from the proof of Theorem 2 of the source).
@@ -503,8 +503,18 @@ theorem foldl_mergePath (T : Finset (List V)) (L : List (List V)) :
     rw [List.foldl_cons, ih, List.toFinset_cons, Finset.biUnion_insert, mergePath,
       Finset.union_assoc]
 
--- The pseudo tree for `k ≥ 1` is obtained from the one for `k = 1` by merging, in any order,
--- the top-`k` paths to the vertices other than `s` that are not top-`1` paths.
+/-- **Building the k-shortest-paths pseudo tree by merging paths.** Let $G$ be a digraph on a
+finite vertex type, $d$ a length on ordered pairs of vertices, $s$ a source vertex and $k \ge 1$
+a natural number. Let $L$ be a list of paths whose members are exactly the top-$k$ shortest simple
+paths from $s$ to the vertices $a \ne s$ that are not top-$1$ shortest simple paths to $a$, in any
+order and possibly repeated, and let merging a path into a set of paths add the nonempty prefixes
+of the path to the set. Then merging the paths of $L$ one after the other into the pseudo tree for
+$k = 1$ gives the pseudo tree for $k$.
+
+Source: Y.-K. Shih and S. Parthasarathy, "A single source k-shortest paths algorithm to infer
+regulatory pathways in a gene network", *Bioinformatics* 28 (2012), i49–i58, §4.2, Definition 1:
+for $k = 1$ the pseudo tree is the shortest-path tree, and for $k > 1$ the 2nd to $k$-th shortest
+paths are iteratively merged into it by sharing their longest common prefixes. -/
 theorem pseudoTree_eq_foldl_mergePath (hk : 1 ≤ k) (L : List (List V))
     (hL : ∀ p, p ∈ L ↔ ∃ a, a ≠ s ∧ p ∈ topPaths G d s k a ∧ p ∉ topPaths G d s 1 a) :
     pseudoTree G d s k = L.foldl mergePath (pseudoTree G d s 1) := by
@@ -553,7 +563,7 @@ variable {G : Digraph V} {d : V → V → ℝ} {s : V} {k : ℕ}
 -- every top-`k` path `Q` to `B` meets the suffix `P.drop i` of `P` from `B` at a vertex other than
 -- `B`, or is a prefix of a top-`k` path to `a`. No assumption on ties or signs of lengths is needed
 -- for the top-`k` sets as defined here.
-theorem exists_prefix_mem_topPaths_of_isDummyNode {a : V} {P : List V}
+theorem exists_mem_drop_or_exists_prefix_mem_topPaths_of_isDummyNode {a : V} {P : List V}
     (hP : P ∈ topPaths G d s k a) {i : ℕ} (hi : i < P.length)
     (hB : IsDummyNode G d s k (P.take (i + 1))) {Q : List V} (hQ : Q ∈ topPaths G d s k P[i]) :
     (∃ x ∈ Q, x ≠ P[i] ∧ x ∈ P.drop i) ∨ ∃ R ∈ topPaths G d s k a, Q <+: R := by
