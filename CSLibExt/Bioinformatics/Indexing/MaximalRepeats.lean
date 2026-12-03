@@ -204,9 +204,10 @@ def rightChars (S α : List σ) : Finset (Option σ) :=
 
 /-- **Enclosing character pairs of a word in a string.** For a finite string `S` over an alphabet
 `σ` with decidable equality and a word `α`, the enclosing pairs of `α` form the finite set of
-pairs `(S[p - 1], S[p + |α|])` over the zero-based occurrences `p` of `α` in `S`, where
-`S[p - 1]` is a virtual start character `#` (here `none`) when `p = 0` and `S[p + |α|]` is a
-virtual end character `†` (here `none`) when `p + |α| = |S|`. -/
+pairs `(S[p - 1], S[p + |α|])` over the zero-based occurrences `p` of `α` in `S` (the positions
+`p ≤ |S|` at which `α` is a prefix of `S` with its first `p` letters removed), where `S[p - 1]` is
+a virtual start character `#` (here `none`) when `p = 0` and `S[p + |α|]` is a virtual end
+character `†` (here `none`) when `p + |α| = |S|`. -/
 def enclosingPairs (S α : List σ) : Finset (Option σ × Option σ) :=
   ((occurrences α S).map fun p => (leftChar S p, rightChar S α p)).toFinset
 
@@ -588,7 +589,7 @@ def IsLeftDiverseInternalLabel (S : List σ) (w : List (Option σ)) : Prop :=
     ∃ k₁ i k₂ j, (k₁, i) ∈ u.entries ∧ (k₂, j) ∈ u.entries ∧ leftChar S i ≠ leftChar S j
 
 -- (b) The maximal repeats are the path labels of the left-diverse internal nodes of the suffix
--- tree (Gusfield, Theorem 7.12.2), and no such label holds the terminator.
+-- tree, and no such label holds the terminator (Pinho et al., subsection "Suffix trees").
 theorem isLeftDiverseInternalLabel_iff {S : List σ} {w : List (Option σ)} :
     IsLeftDiverseInternalLabel S w ↔ ∃ α, IsMaximalRepeat S α ∧ w = α.map some := by
   have ht := valid_suffixTree S
@@ -915,7 +916,8 @@ end SuffixArray
 open Cslib.Algorithms.Lean.SuffixArray (suffix suffixArray lcpArray) in
 open BWT (withSentinel bwt) in
 /-- **Minimal absent words and maximal repeats.** Let `S` be a finite string over a finite,
-linearly ordered alphabet `σ`. Positions are zero-based, and a word `α` occurs at `p` when
+linearly ordered alphabet `σ` (the order serves only the suffix array and the Burrows–Wheeler
+transform). Positions are zero-based, and a word `α` occurs at `p` when
 `p ≤ |S|` and `α` is a prefix of `S` with its first `p` letters removed. The left character of an
 occurrence at `p` is `S[p - 1]`, or a virtual start character `#` when `p = 0`, and its right
 character is `S[p + |α|]`, or a virtual end character `†` when `p + |α| = |S|`; both lie outside
@@ -929,8 +931,8 @@ character is `S[p + |α|]`, or a virtual end character `†` when `p + |α| = |S
    repeat of `S`;
 3. (Theorem 2) if `α` is nonempty and the letters `l` and `r` lie in `L_α` and `R_α`, then `lαr`
    is a minimal absent word exactly when `(l, r)` is not in `E_α`;
-4. for letters `a ≠ b`, the string `ab`, the empty word and `l = b`, `r = a` satisfy `b ∈ L_ε`,
-   `a ∈ R_ε` and `(b, a) ∉ E_ε`, yet `ba` is not a minimal absent word of `ab`;
+4. for letters `a ≠ b`, in the string `ab` the empty word `ε` has `b ∈ L_ε`, `a ∈ R_ε` and
+   `(b, a) ∉ E_ε`, yet `ba` is not a minimal absent word of `ab`;
 5. `S` has at most `|S|` maximal repeats and at most `|S| |σ|²` minimal absent words;
 6. the path labels of the left-diverse internal nodes of the suffix tree of `S`, in the sense of
    `IsLeftDiverseInternalLabel`, are exactly the maximal repeats of `S` with each letter `c`
