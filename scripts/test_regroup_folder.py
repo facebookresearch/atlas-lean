@@ -1764,8 +1764,8 @@ class LinksSignalsAndLedger(unittest.TestCase):
         self.assertEqual(fixture.status(), "")
 
     def test_two_runs_in_one_branch_keep_one_fragment(self) -> None:
-        # Two runs before a commit: the second appends to the first's uncommitted fragment. Two runs with a commit
-        # between: the second appends only to the fragment it is given (--fragment), and is refused without it.
+        # A run writes its own fragment; a second run in the same pull request adds to it only when it is named
+        # (--fragment), whether the first run's fragment is committed or not, and refuses without it.
         second = ("nest", "Algebra/groups/big-topic", "first-2.md", "first-3.md", "--title", "Other")
         for first_extra, second_extra in (((), ("--whole-vault",)), (("--whole-vault",), ())):
             for commit in (False, True):
@@ -1776,24 +1776,22 @@ class LinksSignalsAndLedger(unittest.TestCase):
                     self.assertIn("ledger: the rows go to a new fragment (new beside origin/main)", one.stdout)
                     fragments = sorted((fixture.root / "scripts/card-moves.d").iterdir())
                     self.assertEqual(len(fragments), 1)
-                    named = ()
+                    first_bytes = fragments[0].read_bytes()
                     if commit:
-                        # The first run committed on the branch, origin/main left where it was.
                         fixture.git("add", "-A")
                         fixture.git("commit", "-q", "-m", "first regroup")
-                        before = self.snapshot(fixture)
-                        refused = fixture.tool(*second, *second_extra)
-                        self.assertEqual(refused.returncode, 1, refused.stdout + refused.stderr)
-                        self.assertIn("the branch has committed fragments new beside ", refused.stderr)
-                        self.assertIn(f"that origin/main lacks: scripts/card-moves.d/{fragments[0].name}",
-                                      refused.stderr)
-                        self.assertIn("pass --fragment NAME to append to the branch's own", refused.stderr)
-                        self.assertEqual(self.snapshot(fixture), before)
-                        named = ("--fragment", fragments[0].name)
-                    two = fixture.tool(*second, *second_extra, *named)
+                    before = self.snapshot(fixture)
+                    refused = fixture.tool(*second, *second_extra)
+                    self.assertEqual(refused.returncode, 1, refused.stdout + refused.stderr)
+                    self.assertIn("the branch already has fragments that origin/main lacks: "
+                                  f"scripts/card-moves.d/{fragments[0].name}.", refused.stderr)
+                    self.assertIn("pass --fragment NAME to add the rows to the branch's own", refused.stderr)
+                    self.assertEqual(self.snapshot(fixture), before)
+                    self.assertEqual(fragments[0].read_bytes(), first_bytes)
+                    two = fixture.tool(*second, *second_extra, "--fragment", fragments[0].name)
                     self.assertEqual(two.returncode, 0, two.stdout + two.stderr)
-                    self.assertIn("ledger: the rows go to the branch's new fragment "
-                                  f"scripts/card-moves.d/{fragments[0].name}", two.stdout)
+                    self.assertIn("ledger: the rows go to the fragment named by --fragment, "
+                                  f"scripts/card-moves.d/{fragments[0].name},", two.stdout)
                     self.assertIn("card_moves.py check: exit 0", two.stdout)
                     self.assertEqual(sorted((fixture.root / "scripts/card-moves.d").iterdir()), fragments)
                     rows = [json.loads(line) for line in fragments[0].read_text().splitlines()]
@@ -1817,11 +1815,16 @@ class LinksSignalsAndLedger(unittest.TestCase):
             with self.subTest(extra=extra):
                 result = fixture.tool(*second, *extra)
                 self.assertEqual(result.returncode, 1, result.stdout + result.stderr)
-                self.assertIn("the branch has 2 uncommitted fragments new beside", result.stderr)
+                self.assertIn("the branch already has fragments that origin/main lacks: ", result.stderr)
                 self.assertNotIn("merge", result.stderr)
                 self.assertIn(made.name, result.stderr)
                 self.assertIn(other.name, result.stderr)
                 self.assertEqual(self.snapshot(fixture), before)
+        # Named, one of them is still refused: the other would be left beside it.
+        result = fixture.tool(*second, "--plan-only", "--fragment", made.name)
+        self.assertEqual(result.returncode, 1, result.stdout + result.stderr)
+        self.assertIn(f"--fragment {made.name}: the branch also has fragments that origin/main lacks "
+                      f"(scripts/card-moves.d/{other.name})", result.stderr)
 
     def test_plan_only_checks_the_slug_and_the_base(self) -> None:
         fixture = Fixture(self)
@@ -1929,29 +1932,21 @@ class LinksSignalsAndLedger(unittest.TestCase):
                                        cwd=fixture.root, capture_output=True, text=True)
                 self.assertEqual(check.returncode, 0, check.stdout + check.stderr)
 
-    def test_without_origin_main_only_an_uncommitted_fragment_is_appended_to(self) -> None:
+    def test_without_origin_main_a_run_never_adds_to_an_existing_fragment(self) -> None:
         fixture = Fixture(self)
         one = fixture.tool(*NEST, "--skip-checks")
         self.assertEqual(one.returncode, 0, one.stdout + one.stderr)
         made = next((fixture.root / "scripts/card-moves.d").iterdir())
         fixture.git("update-ref", "-d", "refs/remotes/origin/main")
-        # An uncommitted fragment is never main's: appended to, origin/main or not.
-        second = ("nest", "Algebra/groups/big-topic", "first-2.md", "--title", "Other", "--base", fixture.base)
-        result = fixture.tool(*second, "--skip-checks")
-        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
-        self.assertIn(f"ledger: the rows go to the branch's new fragment scripts/card-moves.d/{made.name}", result.stdout)
-        self.assertEqual(list((fixture.root / "scripts/card-moves.d").iterdir()), [made])
-        # Committed, it is refused, even named: that origin/main lacks it cannot be checked.
-        fixture.git("add", "-A")
-        fixture.git("commit", "-q", "-m", "two regroups")
         before = self.snapshot(fixture)
-        third = ("nest", "Algebra/groups/big-topic", "first-3.md", "--title", "Third", "--base", fixture.base)
+        # Without --fragment, the branch's fragment refuses the run; with it, no origin/main to check it against.
+        second = ("nest", "Algebra/groups/big-topic", "first-2.md", "--title", "Other", "--base", fixture.base)
         for extra in (("--plan-only",), ("--dry-run",), (), ("--fragment", made.name)):
             with self.subTest(extra=extra):
-                result = fixture.tool(*third, *extra)
+                result = fixture.tool(*second, *extra)
                 self.assertEqual(result.returncode, 1, result.stdout + result.stderr)
-                self.assertIn("committed fragments" if extra[:1] != ("--fragment",) else "origin/main cannot be read",
-                              result.stderr)
+                self.assertIn("there is no origin/main here" if extra[:1] == ("--fragment",)
+                              else f"the branch already has fragments that {fixture.base} lacks", result.stderr)
                 self.assertEqual(self.snapshot(fixture), before)
         # With no fragment new beside the base, a new one is made, origin/main or not.
         fixture = Fixture(self)
@@ -1959,6 +1954,125 @@ class LinksSignalsAndLedger(unittest.TestCase):
         result = fixture.tool(*NEST, "--base", fixture.base, "--skip-checks")
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
         self.assertEqual(len(list((fixture.root / "scripts/card-moves.d").iterdir())), 1)
+
+    def test_a_default_run_never_adds_to_an_uncommitted_fragment(self) -> None:
+        # An uncommitted fragment the branch made (or that an editor left) is never written to without --fragment:
+        # one fragment holds a pull request's rows, so the run refuses, naming it, and the fragment keeps its bytes.
+        for extra in ((), ("--whole-vault",)):
+            with self.subTest(extra=extra):
+                fixture = Fixture(self)
+                name = f"{datetime.now(timezone.utc) - timedelta(hours=1):%Y%m%dT%H%M%S}Z-editor.jsonl"
+                text = ('{"page": "Algebra/elsewhere/old", "to": "Algebra/elsewhere/new", '
+                        '"article_id": "af_000000000000000000000fff"}\n')
+                fixture.write(f"scripts/card-moves.d/{name}", text)
+                before = self.snapshot(fixture)
+                result = fixture.tool(*NEST, *extra)
+                self.assertEqual(result.returncode, 1, result.stdout + result.stderr)
+                self.assertIn(f"the branch already has fragments that origin/main lacks: scripts/card-moves.d/{name}.",
+                              result.stderr)
+                self.assertEqual(fixture.read(f"scripts/card-moves.d/{name}"), text)
+                self.assertEqual(self.snapshot(fixture), before)
+
+    def test_fragment_refuses_a_name_any_publication_source_has(self) -> None:
+        # The fragment, committed on the branch, is also in origin/main; or in the branch's configured @{upstream}
+        # (origin/main lacking it): --fragment refuses it, naming the source, in every mode.
+        for source in ("origin/main", "@{upstream}"):
+            with self.subTest(source=source):
+                fixture = Fixture(self)
+                old = fixture.base
+                made = fixture.tool(*NEST, "--skip-checks")
+                self.assertEqual(made.returncode, 0, made.stderr)
+                published = fixture.commit("a fragment that is also published")
+                name = next((fixture.root / "scripts/card-moves.d").iterdir()).name
+                if source == "origin/main":
+                    fixture.git("update-ref", "refs/remotes/origin/main", published)
+                    said = f"--fragment {name}: a fragment origin/main has, published, which is never edited"
+                else:
+                    fixture.git("update-ref", "refs/remotes/origin/main", old)
+                    fixture.git("update-ref", "refs/remotes/upstream/main", published)
+                    fixture.git("config", "remote.upstream.url", str(fixture.root))
+                    fixture.git("config", "remote.upstream.fetch", "+refs/heads/*:refs/remotes/upstream/*")
+                    fixture.git("config", "branch.main.remote", "upstream")
+                    fixture.git("config", "branch.main.merge", "refs/heads/main")
+                    self.assertEqual(fixture.git("rev-parse", "--symbolic-full-name", "@{upstream}").strip(),
+                                     "refs/remotes/upstream/main")
+                    said = f"--fragment {name}: a fragment @{{upstream}} (upstream/main) has, published"
+                before = self.snapshot(fixture)
+                for extra in (("--plan-only",), ("--dry-run",), (), ("--whole-vault",)):
+                    result = fixture.tool("nest", "Algebra/groups/big-topic", "first-2.md", "--title", "Other",
+                                          "--base", old, "--fragment", name, *extra)
+                    self.assertEqual(result.returncode, 1, result.stdout + result.stderr)
+                    self.assertIn(said, result.stderr)
+                    self.assertEqual(self.snapshot(fixture), before)
+
+    def test_an_origin_main_that_exists_but_cannot_be_read_refuses(self) -> None:
+        # refs/remotes/origin/main names a commit whose object is gone: never taken for an absent origin/main. Every
+        # mode refuses, with an explicit valid --base too, nothing written.
+        fixture = Fixture(self)
+        old = fixture.base
+        fixture.git("checkout", "-q", "-b", "mainline", old)
+        fixture.write("notes.txt", "Main moves on.\n")
+        fixture.git("add", "-A")
+        fixture.git("commit", "-q", "-m", "main moves on")
+        tip = fixture.git("rev-parse", "HEAD").strip()
+        fixture.git("checkout", "-q", "main")
+        fixture.git("branch", "-D", "mainline")
+        fixture.git("update-ref", "refs/remotes/origin/main", tip)
+        (fixture.root / ".git" / "objects" / tip[:2] / tip[2:]).unlink()
+        self.assertNotEqual(subprocess.run(["git", "cat-file", "-e", f"{tip}^{{commit}}"], cwd=fixture.root).returncode, 0)
+        before = self.snapshot(fixture)
+        for extra in (("--plan-only",), ("--dry-run",), (), ("--whole-vault",)):
+            with self.subTest(extra=extra):
+                result = fixture.tool(*NEST, "--base", old, *extra)
+                self.assertEqual(result.returncode, 1, result.stdout + result.stderr)
+                self.assertIn(f"origin/main ({tip[:12]}): its commit cannot be read from Git", result.stderr)
+                self.assertIn("(nothing written)", result.stderr)
+                self.assertEqual(self.snapshot(fixture), before)
+
+    def test_a_merge_begun_during_the_run_never_gets_the_rows(self) -> None:
+        # After planning and before the run's first write in the checkout, a real `git merge --no-ff --no-commit
+        # upstream/main` stages a published fragment. The default run writes its own new fragment; with --fragment
+        # the selection, made again before the ledger write, refuses and the run rolls back. The staged fragment
+        # keeps its bytes either way.
+        start = ("import subprocess\nfirst = []\n"
+                 "def once():\n"
+                 "    if not first:\n"
+                 "        first.append(1)\n"
+                 "        subprocess.run(['git', '-c', 'user.name=Editor', '-c', 'user.email=editor@example.com', 'merge',\n"
+                 "                        '--no-ff', '--no-commit', '-q', 'upstream/main'], check=True)\n"
+                 "for method in ('keep', 'mark', 'write', 'remove'):\n"
+                 "    real = getattr(r.Journal, method)\n"
+                 "    def hooked(self, *args, _real=real, **kwargs):\n"
+                 "        once()\n"
+                 "        return _real(self, *args, **kwargs)\n"
+                 "    setattr(r.Journal, method, hooked)")
+        for named in (False, True):
+            for mode in ((), ("--whole-vault",)):
+                with self.subTest(named=named, mode=mode):
+                    fixture = Fixture(self)
+                    name, text, upstream = self.upstream_with_a_fragment(fixture)
+                    fixture.git("update-ref", "refs/remotes/origin/main", fixture.base)
+                    args = list(NEST) + list(mode)
+                    if named:
+                        mine = f"{datetime.now(timezone.utc) - timedelta(hours=2):%Y%m%dT%H%M%S}Z-mine.jsonl"
+                        fixture.write(f"scripts/card-moves.d/{mine}", '{"page": "Algebra/mine/old", "to": '
+                                      '"Algebra/mine/new", "article_id": "af_000000000000000000000ffe"}\n')
+                        fixture.commit("the branch's own fragment")
+                        fixture.git("update-ref", "refs/remotes/origin/main", fixture.base)
+                        args += ["--base", fixture.base, "--fragment", mine]
+                        mine_bytes = fixture.read(f"scripts/card-moves.d/{mine}")
+                    result = fixture.hooked(start, *args)
+                    self.assertTrue((fixture.root / ".git" / "MERGE_HEAD").exists())
+                    self.assertEqual(fixture.read(f"scripts/card-moves.d/{name}"), text)
+                    if named:
+                        self.assertEqual(result.returncode, 1, result.stdout + result.stderr)
+                        self.assertIn(f"--fragment {mine}: a merge is in progress (MERGE_HEAD): finish or abort it first",
+                                      result.stderr)
+                        self.assertIn("every file this run wrote is as it was before the run", result.stderr)
+                        self.assertEqual(fixture.read(f"scripts/card-moves.d/{mine}"), mine_bytes)
+                    else:
+                        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+                        self.assertEqual(len(list((fixture.root / "scripts/card-moves.d").iterdir())), 2)
 
     def test_a_fragment_merged_from_main_while_origin_main_is_stale_is_never_appended_to(self) -> None:
         # The branch has merged a newer main carrying exactly one published fragment, but the local origin/main still
@@ -1981,8 +2095,8 @@ class LinksSignalsAndLedger(unittest.TestCase):
             with self.subTest(extra=extra):
                 result = fixture.tool(*NEST, *extra)
                 self.assertEqual(result.returncode, 1, result.stdout + result.stderr)
-                self.assertIn("the branch has committed fragments new beside ", result.stderr)
-                self.assertIn(f"that origin/main lacks: scripts/card-moves.d/{name}", result.stderr)
+                self.assertIn(f"the branch already has fragments that origin/main lacks: scripts/card-moves.d/{name}.",
+                              result.stderr)
                 self.assertEqual(fixture.read(f"scripts/card-moves.d/{name}"), text)
                 self.assertEqual(self.snapshot(fixture), before)
                 self.assertEqual(fixture.status(), "")
@@ -2053,7 +2167,7 @@ class LinksSignalsAndLedger(unittest.TestCase):
         fixture.git("merge", "--no-ff", "-qm", "update topic with main", published)
         result = fixture.tool("nest", "Algebra/groups/big-topic", "first-2.md", "first-3.md", "--title", "Other")
         self.assertEqual(result.returncode, 1, result.stdout + result.stderr)
-        self.assertIn(f"that origin/main lacks: scripts/card-moves.d/{fragment.name}", result.stderr)
+        self.assertIn(f"lacks: scripts/card-moves.d/{fragment.name}.", result.stderr)
         self.assertEqual(fragment.read_bytes(), before)
         self.assertEqual(fixture.status(), "")
         check = subprocess.run([sys.executable, "scripts/card_moves.py", "check", "--base", published], cwd=fixture.root,
@@ -2170,19 +2284,25 @@ class LinksSignalsAndLedger(unittest.TestCase):
                 self.assertEqual(result.returncode, 1, result.stdout + result.stderr)
                 self.assertIn(said, result.stderr)
 
-    def test_without_origin_main_a_readable_upstream_still_marks_its_fragments_as_published(self) -> None:
-        # origin/main absent, --base upstream/main~1: the published fragment, whether only staged (checked out from
-        # upstream/main, no operation in progress) or committed by a merge, is upstream's, never the branch's. A new
-        # fragment takes the rows; the published one keeps its bytes.
-        for committed in (False, True):
-            with self.subTest(committed=committed):
+    def test_without_origin_main_a_configured_upstream_still_marks_its_fragments_as_published(self) -> None:
+        # origin/main absent, the branch's @{upstream} configured to upstream/main, --base upstream/main~1 (or its
+        # shorthand '@{upstream}~1', which names the same commit): the published fragment, whether only staged or
+        # committed by a merge, is upstream's, never the branch's. A new fragment takes the rows; the published one
+        # keeps its bytes. Without the upstream configured, the same fragment refuses the run instead.
+        for committed, base in ((False, "upstream/main~1"), (False, "@{upstream}~1"), (True, "upstream/main~1"),
+                                (True, "@{upstream}~1")):
+            with self.subTest(committed=committed, base=base):
                 fixture = Fixture(self)
                 name, text, upstream = self.upstream_with_a_fragment(fixture)
+                fixture.git("config", "remote.upstream.url", str(fixture.root))
+                fixture.git("config", "remote.upstream.fetch", "+refs/heads/*:refs/remotes/upstream/*")
+                fixture.git("config", "branch.main.remote", "upstream")
+                fixture.git("config", "branch.main.merge", "refs/heads/main")
                 if committed:
                     fixture.git("merge", "--no-ff", "-q", "-m", "update with upstream main", "upstream/main")
                 else:
                     fixture.git("checkout", "upstream/main", "--", f"scripts/card-moves.d/{name}")
-                result = fixture.tool(*NEST, "--base", "upstream/main~1")
+                result = fixture.tool(*NEST, "--base", base)
                 self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
                 self.assertIn("ledger: the rows go to a new fragment", result.stdout)
                 self.assertIn("card_moves.py check: exit 0", result.stdout)
@@ -2191,6 +2311,14 @@ class LinksSignalsAndLedger(unittest.TestCase):
                 check = subprocess.run([sys.executable, "scripts/card_moves.py", "check", "--base", upstream],
                                        cwd=fixture.root, capture_output=True, text=True)
                 self.assertEqual(check.returncode, 0, check.stdout + check.stderr)
+        fixture = Fixture(self)
+        name, text, upstream = self.upstream_with_a_fragment(fixture)
+        fixture.git("checkout", "upstream/main", "--", f"scripts/card-moves.d/{name}")
+        result = fixture.tool(*NEST, "--base", "upstream/main~1")
+        self.assertEqual(result.returncode, 1, result.stdout + result.stderr)
+        self.assertIn(f"the branch already has fragments that upstream/main~1 lacks: scripts/card-moves.d/{name}.",
+                      result.stderr)
+        self.assertEqual(fixture.read(f"scripts/card-moves.d/{name}"), text)
 
     def test_a_process_forked_from_the_run_ends_on_sigterm_as_by_default(self) -> None:
         # A forked process (the scan pool's workers, which the pool ends with SIGTERM) inherits the run's handler: it
@@ -2283,6 +2411,97 @@ class LinksSignalsAndLedger(unittest.TestCase):
         check = subprocess.run([sys.executable, "scripts/card_moves.py", "check", "--base", tip], cwd=fixture.root,
                                capture_output=True, text=True)
         self.assertEqual(check.returncode, 0, check.stdout + check.stderr)
+
+    def test_a_staged_published_fragment_with_a_literal_or_tracking_base_gets_a_new_fragment_beside_it(self) -> None:
+        # The independent review's fixture (source-controls.py): upstream's fragment checked out (staged, no operation
+        # in progress), the branch's upstream set to upstream/main, --base upstream/main~1 or its shorthand
+        # @{upstream}~1. Both spellings plan and apply alike: a new fragment; the staged one keeps its bytes.
+        for base in ("upstream/main~1", "@{upstream}~1"):
+            with self.subTest(base=base):
+                fixture = Fixture(self)
+                old = fixture.base
+                name, text, tip = self.upstream_with_a_fragment(fixture)
+                fixture.git("remote", "add", "upstream", str(fixture.root))
+                fixture.git("branch", "--set-upstream-to", "upstream/main", "main")
+                self.assertEqual(fixture.git("rev-parse", base).strip(), old)
+                fragment = fixture.root / "scripts/card-moves.d" / name
+                fixture.git("checkout", "upstream/main", "--", fragment.relative_to(fixture.root).as_posix())
+                plan = fixture.tool(*NEST, "--base", base, "--plan-only")
+                self.assertEqual(plan.returncode, 0, plan.stdout + plan.stderr)
+                self.assertIn("ledger: the rows go to a new fragment", plan.stdout)
+                run = fixture.tool(*NEST, "--base", base)
+                self.assertEqual(run.returncode, 0, run.stdout + run.stderr)
+                self.assertEqual(fragment.read_text(), text)
+                check = subprocess.run([sys.executable, "scripts/card_moves.py", "check", "--base", tip],
+                                       cwd=fixture.root, capture_output=True, text=True)
+                self.assertEqual(check.returncode, 0, check.stdout + check.stderr)
+
+    def test_an_origin_main_commit_that_cannot_be_read_refuses_plan_and_apply(self) -> None:
+        # The independent review's fixture (source-controls.py): origin/main names upstream's tip, whose commit object
+        # is held away (ref, trees, file and base intact); its fragment is staged; --base the older commit. Plan and
+        # apply refuse; the staged fragment keeps its bytes.
+        fixture = Fixture(self)
+        old = fixture.base
+        name, text, tip = self.upstream_with_a_fragment(fixture)
+        fixture.git("update-ref", "refs/remotes/origin/main", tip)
+        fixture.git("checkout", "upstream/main", "--", f"scripts/card-moves.d/{name}")
+        fragment = fixture.root / "scripts/card-moves.d" / name
+        held = fixture.root / ".git" / "objects" / tip[:2] / tip[2:]
+        held.rename(held.with_suffix(".held"))
+        self.addCleanup(lambda: held.with_suffix(".held").rename(held))
+        for extra in (("--plan-only",), ()):
+            with self.subTest(extra=extra):
+                result = fixture.tool(*NEST, "--base", old, *extra)
+                self.assertEqual(result.returncode, 1, result.stdout + result.stderr)
+                self.assertIn(f"origin/main ({tip[:12]}): its commit cannot be read from Git", result.stderr)
+                self.assertNotIn("ledger: the rows go to", result.stdout)
+                self.assertEqual(fragment.read_text(), text)
+
+    def test_a_merge_begun_after_preflight_leaves_the_published_fragment_alone(self) -> None:
+        # The independent review's fixture (late-merge.py): after preflight, right as build_scratch (narrow) or
+        # placeholders (--whole-vault) starts, `git merge --no-ff --no-commit upstream/main` stages a published
+        # fragment. Without --fragment the run writes its own new fragment; with --fragment naming the branch's own,
+        # it refuses at the ledger write and rolls back. The published fragment keeps its bytes.
+        for named in (False, True):
+            for extra, function in (((), "build_scratch"), (("--whole-vault",), "placeholders")):
+                with self.subTest(named=named, extra=extra):
+                    fixture = Fixture(self)
+                    old = fixture.base
+                    name, content, published = self.upstream_with_a_fragment(fixture)
+                    fixture.git("update-ref", "refs/remotes/origin/main", old)
+                    args = list(NEST) + list(extra)
+                    if named:
+                        mine = f"{datetime.now(timezone.utc) - timedelta(hours=2):%Y%m%dT%H%M%S}Z-mine.jsonl"
+                        fixture.write(f"scripts/card-moves.d/{mine}", '{"page": "Algebra/mine/old", "to": '
+                                      '"Algebra/mine/new", "article_id": "af_000000000000000000000ffe"}\n')
+                        fixture.git("add", "-A")
+                        fixture.git("commit", "-qm", "the branch's own fragment")
+                        args += ["--base", old, "--fragment", mine]
+                    else:
+                        fixture.git("commit", "--allow-empty", "-qm", "independent topic change")
+                    fragment = fixture.root / "scripts/card-moves.d" / name
+                    hook = (f"import subprocess, pathlib\noriginal = r.{function}\n"
+                            "def begin(*args, **kw):\n"
+                            f"    r.{function} = original\n"
+                            "    subprocess.run(['git', '-c', 'user.name=t', '-c', 'user.email=t@t', 'merge', '--no-ff',\n"
+                            "                    '--no-commit', '-q', 'upstream/main'], check=True)\n"
+                            "    print('MERGE NOW PENDING', flush=True)\n"
+                            "    return original(*args, **kw)\n"
+                            f"r.{function} = begin")
+                    result = fixture.hooked(hook, *args)
+                    self.assertIn("MERGE NOW PENDING", result.stdout)
+                    self.assertEqual(fragment.read_text(), content)
+                    if named:
+                        self.assertEqual(result.returncode, 1, result.stdout + result.stderr)
+                        self.assertIn(f"--fragment {mine}: a merge is in progress (MERGE_HEAD)", result.stderr)
+                        self.assertIn("every file this run wrote is as it was before the run", result.stderr)
+                    else:
+                        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+                        self.assertIn("ledger: the rows go to a new fragment", result.stdout)
+                        self.assertEqual(len(list(fragment.parent.iterdir())), 2)
+                        check = subprocess.run([sys.executable, "scripts/card_moves.py", "check", "--base", published],
+                                               cwd=fixture.root, capture_output=True, text=True)
+                        self.assertEqual(check.returncode, 0, check.stdout + check.stderr)
 
     def test_a_module_folder_up_to_120_entries_is_not_warned_about(self) -> None:
         fixture = Fixture(self)
