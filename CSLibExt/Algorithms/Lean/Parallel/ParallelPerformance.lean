@@ -90,16 +90,18 @@ theorem strongEfficiency_pos : 0 < timing.strongEfficiency n p :=
 theorem weakEfficiency_pos : 0 < timing.weakEfficiency n p :=
   div_pos (timing.elapsed_pos n 1) (timing.elapsed_pos ((p : ℕ) * n) p)
 
-/-- **One-processor speedup.** The reference run is compared with itself. -/
+/-- **One-processor speedup.** At one processor, the speedup is `1` because the reference
+run is compared with itself. -/
 @[simp] theorem speedup_one : timing.speedup n 1 = 1 := by
   exact div_self (timing.elapsed_pos n 1).ne'
 
-/-- **One-processor strong-scaling efficiency.** The reference speedup is `1`. -/
+/-- **One-processor strong-scaling efficiency.** At one processor, the strong-scaling
+efficiency is `1`: the reference speedup is `1` and the processor count is `1`. -/
 @[simp] theorem strongEfficiency_one : timing.strongEfficiency n 1 = 1 := by
   simp [strongEfficiency]
 
-/-- **One-processor weak-scaling efficiency.** The total input size is unchanged at one
-processor, so the reference run is compared with itself. -/
+/-- **One-processor weak-scaling efficiency.** At one processor, the weak-scaling efficiency
+is `1`: the total input size is unchanged, so the reference run is compared with itself. -/
 @[simp] theorem weakEfficiency_one : timing.weakEfficiency n 1 = 1 := by
   simpa [weakEfficiency, speedup] using timing.speedup_one n
 
