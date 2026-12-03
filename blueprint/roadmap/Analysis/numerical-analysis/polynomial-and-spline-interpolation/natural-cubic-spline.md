@@ -1,6 +1,7 @@
 # Natural cubic spline
 
 Let $t_0 < t_1 < \cdots < t_n$, $n \ge 1$, be real knots and let $y_0, \dots, y_n$ be real numbers. A function $s : \mathbb{R} \to \mathbb{R}$ is a *natural cubic spline* with knots $t_0, \dots, t_n$ that interpolates the data $y_i$ if there are real polynomials $s_0, \dots, s_{n-1}$ of degree at most $3$ such that
+
 - on each interval $[t_i, t_{i+1}]$, $s$ agrees with $s_i$;
 - $s(t_i) = y_i$ for $0 \le i \le n$;
 - $s_{i-1}(t_i) = s_i(t_i)$, $s_{i-1}'(t_i) = s_i'(t_i)$ and $s_{i-1}''(t_i) = s_i''(t_i)$ for $1 \le i \le n - 1$;
