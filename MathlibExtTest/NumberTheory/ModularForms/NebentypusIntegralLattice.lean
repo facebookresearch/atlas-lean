@@ -20,3 +20,16 @@ example (ε : DirichletCharacter ℂ 5) (d : ZMod 5) : IsIntegral ℤ (ε d) :=
 -- `ℤ`-module.
 example (ε : DirichletCharacter ℂ 23) : Module.Finite ℤ (nebentypusIntLattice 23 1 ε) :=
   nebentypusIntLattice_fg 1 ε
+
+open CongruenceSubgroup ModularFormClass in
+open scoped MatrixGroups ModularForm in
+/-- Both span statements, with integral coefficients after every `Γ₀(23)`-translate, follow from
+the integral structure in weight `1` on `Γ₁(23)`. -/
+example (h : ModularForm.HasIntegralStructureGamma1 23 1) :
+    Submodule.span ℂ {f : ModularForm (Gamma1 23) 1 | ∀ γ : SL(2, ℤ), γ ∈ Gamma0 23 → ∀ n,
+        ∃ m : ℤ, qCoeff (⇑f ∣[(1 : ℤ)] (Matrix.SpecialLinearGroup.mapGL ℝ γ : GL (Fin 2) ℝ)) n =
+          m} = ⊤ ∧
+      Submodule.span ℂ {f : CuspForm (Gamma1 23) 1 | ∀ γ : SL(2, ℤ), γ ∈ Gamma0 23 → ∀ n,
+        ∃ m : ℤ, qCoeff (⇑f ∣[(1 : ℤ)] (Matrix.SpecialLinearGroup.mapGL ℝ γ : GL (Fin 2) ℝ)) n =
+          m} = ⊤ :=
+  ⟨h.1, h.2⟩
