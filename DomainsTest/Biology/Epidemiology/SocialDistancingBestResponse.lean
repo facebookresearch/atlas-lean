@@ -19,9 +19,11 @@ import Mathlib.Tactic.NormNum
 # Tests for `Domains.Biology.Epidemiology.SocialDistancingBestResponse`
 
 A two-period instance with `r = 1`, `u_m = 0`, `u_M = 1`, `I^f = (1, 1)` and `ū = (3, 1/10)`, so
-the ratios `ū_k / I^f_k` are `3` and `1/10`: for `b = 1` the best response is `(1, 0)`, with
-threshold `1/10`; for `b = 0` it is `(1, 1)`. A tie case with equal ratios, the exposure value
-function at and beyond the end of its domain, and a solution of the S-equation for the reduction.
+the ratios `ū_k / I^f_k` are `3` and `1/10`: `(1, 0)` is a best response for `b = 1`, with
+threshold `1/10`, and `(1, 1)` is one for `b = 0`. Also a tie case with equal ratios, the exposure
+value function at and beyond the ends of `[A_m, A_M]`, an optimal action that is not bang-bang when
+the hypothesis of items (1), (4) and (5) fails, and a solution of the S-equation for the
+reduction.
 -/
 
 open Set MeasureTheory Domains.Biology.Epidemiology.SocialDistancingBestResponse
@@ -63,7 +65,7 @@ theorem two_mem : (![1, 0] : Fin 2 → ℝ) ∈ actionSet 0 1 := by
   simp only [actionSet, Set.mem_univ_pi, Fin.forall_fin_two, Set.mem_Icc]
   norm_num
 
--- The best response of the two-period instance for `b = 1` is `(1, 0)`, by Corollary 1.
+-- `(1, 0)` is a best response of the two-period instance for `b = 1`, by Corollary 1.
 theorem two_isMinOn :
     IsMinOn (auxCost 1 1 twoI twoUbar) (actionSet 0 1) ![1, 0] := by
   obtain ⟨hr, hu, hI⟩ := two_hyp
@@ -97,7 +99,7 @@ theorem two_isMinOn :
     nlinarith [Real.exp_pos (-1)]
   · norm_num [auxCost, Fin.sum_univ_two]
 
-/-- Item (5): the optimal action `(1, 0)` follows a threshold rule in the ratios `3` and `1/10`. -/
+/-- Item (5): the best response `(1, 0)` for `b = 1` follows a threshold rule in the ratios. -/
 example : ∃ lam : ℝ, ∀ k, (twoUbar k / twoI k ≤ lam → (![1, 0] : Fin 2 → ℝ) k = 0) ∧
     (lam < twoUbar k / twoI k → (![1, 0] : Fin 2 → ℝ) k = 1) := by
   obtain ⟨hr, hu, hI⟩ := two_hyp
@@ -105,8 +107,8 @@ example : ∃ lam : ℝ, ∀ k, (twoUbar k / twoI k ≤ lam → (![1, 0] : Fin 2
     bestResponse_bangBang_threshold (ubar := twoUbar) hr hu hI
   exact h5 1 zero_le_one (Or.inl one_pos) _ two_mem two_isMinOn
 
-/-- For `b = 0` the best response of the two-period instance is `(1, 1)`, by Corollary 1 with
-the candidate `λ' = 0`. -/
+/-- `(1, 1)` is a best response of the two-period instance for `b = 0`, by Corollary 1 with the
+candidate `λ' = 0`. -/
 example : IsMinOn (auxCost 1 0 twoI twoUbar) (actionSet 0 1) ![1, 1] := by
   obtain ⟨hr, hu, hI⟩ := two_hyp
   obtain ⟨-, -, -, -, -, -, -, -, hcor1, -, -⟩ :=
@@ -126,8 +128,8 @@ example : IsMinOn (auxCost 1 0 twoI twoUbar) (actionSet 0 1) ![1, 1] := by
     Fin.exists_fin_two, Matrix.cons_val_zero, Matrix.cons_val_one] at hμ
   rcases hμ with rfl | rfl | rfl <;> norm_num [auxCost, Fin.sum_univ_two]
 
-/-- Proposition 2: for every `b₁ ∈ [0, 1)`, every best response dominates the best response
-`(1, 0)` of `b = 1` coordinatewise and has at least its exposure. -/
+/-- Proposition 2: for every `b₁ ∈ [0, 1)`, every best response for `b₁` dominates `(1, 0)`, a best
+response for `b = 1`, coordinatewise and has at least its exposure. -/
 example (b₁ : ℝ) (hb₁ : 0 ≤ b₁) (hb : b₁ < 1) (u₁ : Fin 2 → ℝ) (hu₁ : u₁ ∈ actionSet 0 1)
     (hmin : IsMinOn (auxCost 1 b₁ twoI twoUbar) (actionSet 0 1) u₁) :
     1 * ∑ k, (![1, 0] : Fin 2 → ℝ) k * twoI k ≤ 1 * ∑ k, u₁ k * twoI k ∧ ![1, 0] ≤ u₁ := by
@@ -137,7 +139,7 @@ example (b₁ : ℝ) (hb₁ : 0 ≤ b₁) (hb : b₁ < 1) (u₁ : Fin 2 → ℝ)
   exact hp2 b₁ 1 u₁ ![1, 0] hb₁ hb hu₁ two_mem hmin two_isMinOn
 
 /-- A tie: with `I^f = (1, 2)` and `ū = (1, 2)` both ratios are `1`, so every best response for
-`b = 1` plays the same action in both periods (items (1) and (5)). -/
+`b = 1` plays the same action in both periods (item (5)). -/
 example (u : Fin 2 → ℝ) (hu : u ∈ actionSet 0 1)
     (hmin : IsMinOn (auxCost 1 1 ![1, 2] ![1, 2]) (actionSet 0 1) u) : u 0 = u 1 := by
   have hI : ∀ k, (0 : ℝ) < (![1, 2] : Fin 2 → ℝ) k := fun k => by fin_cases k <;> norm_num
@@ -176,9 +178,10 @@ example : exposureValue 1 0 1 twoI twoUbar 2 = ((-(31 / 10) : ℝ) : EReal) := b
     rw [h0, h1]
     norm_num
 
-/-- The reduction of `J_i` is not vacuous: with one decision interval `[0, 1]`, constant
+/-- The reduction of `J_i` is not vacuous: with `r = 1`, one decision interval `[0, 1]`, constant
 aggregates `I_f = ū = 1` and `S(τ) = S₀ e^{-u₀ τ}`, which solves the S-equation, the cost
-`G (1 - S(1)) - s ∫₀¹ u ū` equals `G + s J̃(u)` with `b = S₀ G / s`. -/
+`G (1 - S(1)) - s ∫₀¹ u ū` equals `G + s J̃(u)` with `b = S₀ G / s`, for `s > 0` and every action
+`u ∈ [0, 1]`. -/
 example (S₀ G s : ℝ) (hs : 0 < s) (u : Fin 1 → ℝ) (hu : u ∈ actionSet 0 1) :
     G * (1 - S₀ * Real.exp (-(u 0 * 1))) -
         s * ∫ τ in (0 : ℝ)..1, piecewiseAction ![0, 1] u τ * 1 =
