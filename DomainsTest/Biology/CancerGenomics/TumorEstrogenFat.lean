@@ -63,12 +63,13 @@ theorem isSolution_tumorFree (p : Params) (E₀ F₀ : ℝ) :
     ring
   deriv_fat t _ := by simpa using hasDerivWithinAt_const t (Ici (0 : ℝ)) F₀
 
-/-- The bound `limsup E ≤ r F₀ / μ` is attained: for the tumor-free solution with `E₀ = 0` and
-`F₀ = 1`, `E(t) → r / μ` and the upper limit equals `r / μ`. -/
-example (p : Params) : limsup (relaxedEstrogen p 0 1) atTop = p.r * 1 / p.μ := by
+/-- The bound `limsup E ≤ r F₀ / μ` is attained: for the tumor-free solution
+(`isSolution_tumorFree`), `E(t) → r F₀ / μ`, so the upper limit of `E` equals `r F₀ / μ`. -/
+example (p : Params) (E₀ F₀ : ℝ) :
+    limsup (relaxedEstrogen p E₀ F₀) atTop = p.r * F₀ / p.μ := by
   have h : Tendsto (fun t => exp (-p.μ * t)) atTop (𝓝 0) :=
     tendsto_exp_atBot.comp (tendsto_id.const_mul_atTop_of_neg (neg_lt_zero.2 p.μ_pos))
-  have h' := (h.const_mul (0 - p.r * 1 / p.μ)).const_add (p.r * 1 / p.μ)
+  have h' := (h.const_mul (E₀ - p.r * F₀ / p.μ)).const_add (p.r * F₀ / p.μ)
   rw [mul_zero, add_zero] at h'
   exact h'.limsup_eq
 
