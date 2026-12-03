@@ -32,5 +32,6 @@ which makes $f$ flat on a neighbourhood of $x$, where
 
 ## Sources
 
-- The Stacks project, <https://stacks.math.columbia.edu>: Morphisms of Schemes, Lemma 29.37.15
-  (Tag 02GU), the equivalence of its conditions (1) and (2).
+- The Stacks project, <https://stacks.math.columbia.edu>, version of 14 July 2026 (commit
+  [`4ac4815`](https://github.com/stacks/stacks-project/commit/4ac4815d5a00dc2eacab7824cf4e4baafe2773ac)):
+  Morphisms of Schemes, Lemma 29.37.15 (Tag 02GU), the equivalence of its conditions (1) and (2).

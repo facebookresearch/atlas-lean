@@ -24,7 +24,8 @@ morphism locally of finite presentation is étale.
 
 ## Sources
 
-- The Stacks project, <https://stacks.math.columbia.edu>: Morphisms of Schemes, Lemma 29.37.8
-  (Tag 02GM), for "if"; Lemma 29.37.12 (Tag 02GS), that an étale morphism is flat, and the second
+- The Stacks project, <https://stacks.math.columbia.edu>, version of 14 July 2026 (commit
+  [`4ac4815`](https://github.com/stacks/stacks-project/commit/4ac4815d5a00dc2eacab7824cf4e4baafe2773ac)):
+  Morphisms of Schemes, Lemma 29.37.8 (Tag 02GM), for "if"; Lemma 29.37.12 (Tag 02GS), that an étale morphism is flat, and the second
   part of Lemma 29.37.7 (Tag 02GL), on the fibres of étale morphisms, with its first part, which
   identifies them as étale schemes over the residue fields, for "only if".

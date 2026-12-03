@@ -37,5 +37,6 @@ to $f_s$ and identifies their fibres, a step no read source states.
 
 ## Sources
 
-- The Stacks project, <https://stacks.math.columbia.edu>: Morphisms of Schemes, Lemma 29.37.15
-  (Tag 02GU).
+- The Stacks project, <https://stacks.math.columbia.edu>, version of 14 July 2026 (commit
+  [`4ac4815`](https://github.com/stacks/stacks-project/commit/4ac4815d5a00dc2eacab7824cf4e4baafe2773ac)):
+  Morphisms of Schemes, Lemma 29.37.15 (Tag 02GU).

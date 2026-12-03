@@ -56,7 +56,9 @@ and [the differential of a product](differential-of-a-product-of-morphisms.md).
 
 ## Sources
 
-- The Stacks project: More on Morphisms, Theorem 37.16.2,
+- The Stacks project, version of 14 July 2026 (commit
+  [`4ac4815`](https://github.com/stacks/stacks-project/commit/4ac4815d5a00dc2eacab7824cf4e4baafe2773ac)):
+  More on Morphisms, Theorem 37.16.2,
   <https://stacks.math.columbia.edu/tag/039C>; Morphisms of Schemes, Lemma 29.37.15,
   <https://stacks.math.columbia.edu/tag/02GU>.
 - D. Robert, *Theory of abelian varieties and their moduli spaces*, draft book (version of 7 March
