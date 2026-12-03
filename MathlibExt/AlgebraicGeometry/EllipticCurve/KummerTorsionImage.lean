@@ -9,7 +9,6 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import MathlibExt.AlgebraicGeometry.EllipticCurve.KummerSequence
-public import MathlibExt.AlgebraicGeometry.EllipticCurve.PointsDiscreteDivisible
 public import MathlibExt.RepresentationTheory.Homological.ContCohomology.LongExactSequence
 public import MathlibExt.RepresentationTheory.Homological.ContCohomology.MapAdditive
 
@@ -27,8 +26,6 @@ induced by the inclusion of the `m`-torsion is the `m`-torsion submodule of
 `Hⁿ(Gal(L/K), W'(L))` (`WeierstrassCurve.Affine.range_map_torsionTopRepι`). For
 `L = AlgebraicClosure K` and `n = 1` this is the statement that the image of
 `H¹(G_K, E[m]) → H¹(G_K, E)` is `H¹(G_K, E)[m]` (`WeierstrassCurve.range_map_torsionTopRepι`).
-This follows from the same statement for the discrete divisible representation `W.galoisPoints`
-(`TopRep.range_map_torsionByι`) through `WeierstrassCurve.galoisPointsTorsionByIso`.
 -/
 
 @[expose] public section
@@ -87,29 +84,8 @@ theorem range_map_torsionTopRepι [LocallyCompactSpace (Field.absoluteGaloisGrou
     [W.IsElliptic] {m : ℕ} (hm : m ≠ 0) (n : ℕ) :
     LinearMap.range (ContinuousCohomology.map (X := W.galoisTorsion m) (.id _)
         (W.toAffine.torsionTopRepι (AlgebraicClosure K) m) n).hom.toLinearMap =
-      Submodule.torsionBy ℤ (continuousCohomology n W.galoisPoints) m := by
-  have h3 : ContinuousCohomology.map (.id _) (W.galoisPointsTorsionByIso m).hom n ≫
-      ContinuousCohomology.map (X := W.galoisTorsion m) (.id _)
-        (W.toAffine.torsionTopRepι (AlgebraicClosure K) m) n =
-      ContinuousCohomology.map (X := W.galoisPoints.torsionBy m) (.id _)
-        (W.galoisPoints.torsionByι m) n := by
-    rw [← W.galoisPointsTorsionByIso_hom_comp m]
-    exact (ContinuousCohomology.map_comp (.id _) (.id _) _ _ n).symm
-  have hinv : ContinuousCohomology.map (.id _) (W.galoisPointsTorsionByIso m).inv n ≫
-      ContinuousCohomology.map (.id _) (W.galoisPointsTorsionByIso m).hom n =
-        𝟙 (continuousCohomology n (W.galoisTorsion m)) :=
-    (ContinuousCohomology.map_comp (.id _) (.id _) _ _ n).symm.trans
-      ((congrArg (fun f => ContinuousCohomology.map (.id _) f n)
-        (W.galoisPointsTorsionByIso m).inv_hom_id).trans
-          (ContinuousCohomology.map_id (W.galoisTorsion m) n))
-  have key : ∀ {A B C : TopModuleCat ℤ} (a : A ⟶ B) (b : B ⟶ A) (g : B ⟶ C), b ≫ a = 𝟙 B →
-      LinearMap.range g.hom.toLinearMap = LinearMap.range (a ≫ g).hom.toLinearMap := by
-    intro A B C a b g hba
-    exact (LinearMap.range_comp_of_range_eq_top g.hom.toLinearMap
-      (LinearMap.range_eq_top.2 fun y => ⟨b.hom y,
-        congrArg (fun f => TopModuleCat.Hom.hom f y) hba⟩)).symm
-  refine Eq.trans ?_ (W.galoisPoints.range_map_torsionByι (𝓜 := {m | m ≠ 0}) hm n)
-  rw [← h3]
-  exact key _ _ _ hinv
+      Submodule.torsionBy ℤ (continuousCohomology n W.galoisPoints) m :=
+  have : LocallyCompactSpace Gal(AlgebraicClosure K/K) := ‹_›
+  W.toAffine.range_map_torsionTopRepι (AlgebraicClosure K) hm n
 
 end WeierstrassCurve
