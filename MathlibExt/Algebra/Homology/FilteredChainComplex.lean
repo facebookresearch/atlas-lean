@@ -7,8 +7,8 @@ LICENSE file in the root directory of this source tree.
 -/
 module
 
-public import Mathlib.Algebra.Homology.HomologicalComplex
-public import Mathlib.Algebra.Category.ModuleCat.Basic
+public import Mathlib.Algebra.Homology.ShortComplex.HomologicalComplex
+public import Mathlib.Algebra.Homology.ShortComplex.ModuleCat
 public import Mathlib.LinearAlgebra.Quotient.Basic
 public import Mathlib.LinearAlgebra.Isomorphisms
 
@@ -17,6 +17,14 @@ public import Mathlib.LinearAlgebra.Isomorphisms
 
 For an integer-indexed chain complex, the associated graded at filtration index `p`
 uses the quotient by level `p - 1`. We use homological total degree `p + q`.
+The zeroth differential is induced by the chain differential; on the first page,
+its level-dropping boundary induces a differential of bidegree `(-1,0)`.
+
+## References
+
+* The Stacks Project, Tag 012K, *Spectral sequences: filtered complexes*
+  (cohomological indexing, reversed here).
+* C. Weibel, *An Introduction to Homological Algebra*, Chapter 5.
 -/
 
 public section
@@ -51,9 +59,13 @@ variable {C} (F : Filtration C)
 abbrev GradedPiece (p n : ℤ) := (F.level p n) ⧸ F.previous p n
 
 /-- The chain differential restricted to one filtration level. -/
-def levelD (p i j : ℤ) : F.level p i →ₗ[R] F.level p j :=
+@[expose] def levelD (p i j : ℤ) : F.level p i →ₗ[R] F.level p j :=
   ((C.d i j).hom.comp (F.level p i).subtype).codRestrict (F.level p j)
     (fun x => F.d_mem p i j x.property)
+
+/-- Forgetting the level after applying the restricted differential gives the ambient boundary. -/
+@[simp] theorem levelD_val (p i j : ℤ) (x : F.level p i) :
+    (F.levelD p i j x).val = (C.d i j).hom x.val := rfl
 
 /-- The differential induced on the associated graded by preservation of both levels. -/
 def gradedD (p i j : ℤ) : F.GradedPiece p i →ₗ[R] F.GradedPiece p j :=
@@ -77,8 +89,9 @@ theorem gradedD_comp_apply (p i j k : ℤ) (x : F.GradedPiece p i) :
   change F.gradedD p j k (F.gradedD p i j ((F.previous p i).mkQ y)) = 0
   rw [F.gradedD_mk, F.gradedD_mk, hy, map_zero]
 
-/-- The associated graded complex, with the same homological grading as the original. -/
-def associatedGraded (p : ℤ) : ChainComplex (ModuleCat.{v} R) ℤ where
+/-- The complex at a single filtration quotient `F_p C / F_{p-1} C`, with the
+homological grading of the original complex. -/
+@[expose, simps X d] def associatedGraded (p : ℤ) : ChainComplex (ModuleCat.{v} R) ℤ where
   X n := ModuleCat.of R (F.GradedPiece p n)
   d i j := ModuleCat.ofHom (F.gradedD p i j)
   shape i j hij := by
@@ -128,11 +141,18 @@ theorem gradedD_mk_eq_iff (p i j : ℤ) (y : F.level p i) (x : F.level p j) :
 /-- The incoming differential of the associated graded, with codomain its cycles. -/
 def toCycles (p n : ℤ) :
     F.GradedPiece p (n + 1) →ₗ[R] (F.gradedD p n (n - 1)).ker :=
-  (F.gradedD p (n + 1) n).codRestrict _ (F.gradedD_comp_apply p (n + 1) n (n - 1))
+  ((F.associatedGraded p).sc' (n + 1) n (n - 1)).moduleCatToCycles
 
 /-- Homology of the associated graded in degree `n`: cycles modulo boundaries. -/
 abbrev GradedHomology (p n : ℤ) :=
   (F.gradedD p n (n - 1)).ker ⧸ (F.toCycles p n).range
+
+/-- Mathlib's homology of the `p`-th graded complex in degree `n` is canonically
+isomorphic to its explicit module of cycles modulo boundaries. -/
+noncomputable def associatedGradedHomologyIso (p n : ℤ) :
+    (F.associatedGraded p).homology n ≅ ModuleCat.of R (F.GradedHomology p n) :=
+  (F.associatedGraded p).homologyIsoSc' (n + 1) n (n - 1) (by simp) (by simp) ≪≫
+    ((F.associatedGraded p).sc' (n + 1) n (n - 1)).moduleCatHomologyIso
 
 /-- The first page in bidegree `(p,q)` is the associated graded homology in degree `p + q`. -/
 abbrev E₁ (p q : ℤ) := F.GradedHomology p (p + q)
@@ -200,28 +220,30 @@ private theorem projectRep_surjective (p n : ℤ) : Function.Surjective (F.proje
   obtain ⟨x, hx, h⟩ := F.exists_classOf p n a
   exact ⟨⟨x, hx⟩, h⟩
 
-private def lowerRep (p n : ℤ) : F.representatives p n →ₗ[R] F.level (p - 1) (n - 1) :=
-  (((C.d n (n - 1)).hom.comp (F.level p n).subtype).comp
-    (F.representatives p n).subtype).codRestrict _ (fun x => x.property)
+private def lowerRep (p n m : ℤ) (hm : m = n - 1) :
+    F.representatives p n →ₗ[R] F.level (p - 1) m :=
+  (((C.d n m).hom.comp (F.level p n).subtype).comp
+    (F.representatives p n).subtype).codRestrict _ (fun x => by subst m; exact x.property)
 
-private def lowerCycle (p n : ℤ) :
-    F.representatives p n →ₗ[R] F.representatives (p - 1) (n - 1) :=
-  (F.lowerRep p n).codRestrict _ fun x => by
-    change (C.d (n - 1) (n - 1 - 1)).hom ((C.d n (n - 1)).hom x.val.val) ∈
-      F.level (p - 1 - 1) (n - 1 - 1)
+private def lowerCycle (p n m : ℤ) (hm : m = n - 1) :
+    F.representatives p n →ₗ[R] F.representatives (p - 1) m :=
+  (F.lowerRep p n m hm).codRestrict _ fun x => by
+    change (C.d m (m - 1)).hom ((C.d n m).hom x.val.val) ∈ F.level (p - 1 - 1) (m - 1)
     rw [ambient_d_d]
     exact Submodule.zero_mem _
 
-private def projectLower (p n : ℤ) :
-    F.representatives p n →ₗ[R] F.GradedHomology (p - 1) (n - 1) :=
-  (F.projectRep (p - 1) (n - 1)).comp (F.lowerCycle p n)
+private def projectLower (p n m : ℤ) (hm : m = n - 1) :
+    F.representatives p n →ₗ[R] F.GradedHomology (p - 1) m :=
+  (F.projectRep (p - 1) m).comp (F.lowerCycle p n m hm)
 
-private theorem ker_projectRep_le (p n : ℤ) :
-    (F.projectRep p n).ker ≤ (F.projectLower p n).ker := by
+private theorem ker_projectRep_le (p n m : ℤ) (hm : m = n - 1) :
+    (F.projectRep p n).ker ≤ (F.projectLower p n m hm).ker := by
+  subst m
   intro x hx
   have hz : F.classOf p n x.val x.property = 0 := hx
   obtain ⟨y, hy⟩ := (F.classOf_eq_zero_iff p n x.val x.property).1 hz
-  change F.classOf (p - 1) (n - 1) (F.lowerCycle p n x).val (F.lowerCycle p n x).property = 0
+  change F.classOf (p - 1) (n - 1) (F.lowerCycle p n _ rfl x).val
+    (F.lowerCycle p n _ rfl x).property = 0
   apply (F.classOf_eq_zero_iff _ _ _ _).2
   rw [show n - 1 + 1 = n by omega]
   refine ⟨⟨x.val.val - (C.d (n + 1) n).hom y.val, hy⟩, ?_⟩
@@ -230,23 +252,46 @@ private theorem ker_projectRep_le (p n : ℤ) :
   rw [map_sub, ambient_d_d, sub_zero, sub_self]
   exact Submodule.zero_mem _
 
-/-- The first differential on graded homology drops both filtration and total degree by one. -/
-noncomputable def firstD (p n : ℤ) :
-    F.GradedHomology p n →ₗ[R] F.GradedHomology (p - 1) (n - 1) :=
-  ((F.projectRep p n).ker.liftQ (F.projectLower p n) (F.ker_projectRep_le p n)).comp
+-- Give the differential its target degree explicitly. The index equation is used only
+-- in proofs of membership; there is no transport of modules or homology classes.
+private noncomputable def firstDTo (p n m : ℤ) (hm : m = n - 1) :
+    F.GradedHomology p n →ₗ[R] F.GradedHomology (p - 1) m :=
+  ((F.projectRep p n).ker.liftQ (F.projectLower p n m hm) (F.ker_projectRep_le p n m hm)).comp
     (LinearMap.quotKerEquivOfSurjective (F.projectRep p n)
       (F.projectRep_surjective p n)).symm.toLinearMap
 
-private theorem firstD_projectRep (p n : ℤ) (x : F.representatives p n) :
-    F.firstD p n (F.projectRep p n x) = F.projectLower p n x := by
+private theorem firstDTo_projectRep (p n m : ℤ) (hm : m = n - 1) (x : F.representatives p n) :
+    F.firstDTo p n m hm (F.projectRep p n x) = F.projectLower p n m hm x := by
   let e := LinearMap.quotKerEquivOfSurjective (F.projectRep p n) (F.projectRep_surjective p n)
   have he : e.symm (F.projectRep p n x) = (F.projectRep p n).ker.mkQ x := by
     apply e.injective
     exact (e.apply_symm_apply _).trans
       (LinearMap.quotKerEquivOfSurjective_apply_mk (F.projectRep p n)
         (F.projectRep_surjective p n) x).symm
-  let g := (F.projectRep p n).ker.liftQ (F.projectLower p n) (F.ker_projectRep_le p n)
+  let g := (F.projectRep p n).ker.liftQ (F.projectLower p n m hm) (F.ker_projectRep_le p n m hm)
   exact (congrArg g he).trans (Submodule.liftQ_apply _ _ _)
+
+private theorem firstDTo_classOf (p n m : ℤ) (hm : m = n - 1) (x : F.level p n)
+    (hx : (C.d n (n - 1)).hom x.val ∈ F.level (p - 1) (n - 1)) :
+    F.firstDTo p n m hm (F.classOf p n x hx) =
+      F.classOf (p - 1) m ⟨(C.d n m).hom x.val, by subst m; exact hx⟩ (by
+        exact (ambient_d_d n m (m - 1) x.val).symm ▸ Submodule.zero_mem _) :=
+  F.firstDTo_projectRep p n m hm ⟨x, hx⟩
+
+private theorem firstDTo_comp_apply (p n m k : ℤ) (hm : m = n - 1) (hk : k = m - 1)
+    (a : F.GradedHomology p n) :
+    F.firstDTo (p - 1) m k hk (F.firstDTo p n m hm a) = 0 := by
+  obtain ⟨x, rfl⟩ := F.projectRep_surjective p n a
+  rw [F.firstDTo_projectRep]
+  change F.firstDTo (p - 1) m k hk (F.projectRep _ _ (F.lowerCycle p n m hm x)) = 0
+  rw [F.firstDTo_projectRep]
+  have h : F.lowerCycle (p - 1) m k hk (F.lowerCycle p n m hm x) = 0 :=
+    Subtype.ext (Subtype.ext (ambient_d_d n m k x.val.val))
+  exact (congrArg (F.projectRep (p - 1 - 1) k) h).trans (map_zero _)
+
+/-- The first differential on graded homology drops both filtration and total degree by one. -/
+noncomputable def firstD (p n : ℤ) :
+    F.GradedHomology p n →ₗ[R] F.GradedHomology (p - 1) (n - 1) := F.firstDTo p n _ rfl
 
 /-- On a representative `x`, the first differential is represented by `d x` one
 filtration level down. The latter is even an ambient cycle. -/
@@ -254,31 +299,30 @@ theorem firstD_classOf (p n : ℤ) (x : F.level p n)
     (hx : (C.d n (n - 1)).hom x.val ∈ F.level (p - 1) (n - 1)) :
     F.firstD p n (F.classOf p n x hx) =
       F.classOf (p - 1) (n - 1) ⟨(C.d n (n - 1)).hom x.val, hx⟩ (by
-        change (C.d (n - 1) (n - 1 - 1)).hom ((C.d n (n - 1)).hom x.val) ∈
-          F.level (p - 1 - 1) (n - 1 - 1)
-        rw [ambient_d_d]
-        exact Submodule.zero_mem _) :=
-  F.firstD_projectRep p n ⟨x, hx⟩
+        exact (ambient_d_d _ _ _ x.val).symm ▸ Submodule.zero_mem _) :=
+  F.firstDTo_classOf p n _ rfl x hx
 
 /-- The first differential squares to zero on graded homology. -/
 theorem firstD_comp_apply (p n : ℤ) (a : F.GradedHomology p n) :
-    F.firstD (p - 1) (n - 1) (F.firstD p n a) = 0 := by
-  obtain ⟨x, rfl⟩ := F.projectRep_surjective p n a
-  rw [F.firstD_projectRep]
-  change F.firstD (p - 1) (n - 1) (F.projectRep _ _ (F.lowerCycle p n x)) = 0
-  rw [F.firstD_projectRep]
-  have h : F.lowerCycle (p - 1) (n - 1) (F.lowerCycle p n x) = 0 := by
-    apply Subtype.ext
-    apply Subtype.ext
-    exact ambient_d_d n (n - 1) (n - 1 - 1) x.val.val
-  change F.projectRep _ _ (F.lowerCycle (p - 1) (n - 1) (F.lowerCycle p n x)) = 0
-  rw [h, map_zero]
+    F.firstD (p - 1) (n - 1) (F.firstD p n a) = 0 :=
+  F.firstDTo_comp_apply p n _ _ rfl rfl a
 
 /-- In homological bidegrees, the first differential has degree `(-1,0)`. -/
-@[expose] noncomputable def d₁ (p q : ℤ) : F.E₁ p q →ₗ[R] F.E₁ (p - 1) q := by
-  change F.GradedHomology p (p + q) →ₗ[R] F.GradedHomology (p - 1) (p - 1 + q)
-  rw [show p - 1 + q = p + q - 1 by omega]
-  exact F.firstD p (p + q)
+noncomputable def d₁ (p q : ℤ) : F.E₁ p q →ₗ[R] F.E₁ (p - 1) q :=
+  F.firstDTo p (p + q) (p - 1 + q) (by omega)
+
+/-- In any bidegree `(p,q)`, the first differential of the class of `x` is the
+class of its boundary in bidegree `(p-1,q)`. -/
+theorem d₁_classOf (p q : ℤ) (x : F.level p (p + q))
+    (hx : (C.d (p + q) (p + q - 1)).hom x.val ∈ F.level (p - 1) (p + q - 1)) :
+    F.d₁ p q (F.classOf p (p + q) x hx) = F.classOf (p - 1) (p - 1 + q)
+      ⟨(C.d (p + q) (p - 1 + q)).hom x.val, by rwa [show p - 1 + q = p + q - 1 by omega]⟩
+      (by exact (ambient_d_d _ _ _ x.val).symm ▸ Submodule.zero_mem _) :=
+  F.firstDTo_classOf _ _ _ _ x hx
+
+/-- Two successive first-page differentials vanish in every bidegree. -/
+theorem d₁_comp_apply (p q : ℤ) (a : F.E₁ p q) : F.d₁ (p - 1) q (F.d₁ p q a) = 0 :=
+  F.firstDTo_comp_apply _ _ _ _ _ _ a
 
 end Filtration
 end FilteredChainComplex
