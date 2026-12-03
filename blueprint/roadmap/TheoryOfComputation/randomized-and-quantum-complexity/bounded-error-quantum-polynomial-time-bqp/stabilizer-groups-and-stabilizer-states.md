@@ -9,11 +9,13 @@ $2^{n - r}$. When $r = n$ it is one-dimensional, and a unit vector spanning it, 
 their signs. Examples are the computational basis states ($|x\rangle$ is stabilized by the $(-1)^{x_j} Z_j$), the state
 $|+\rangle$ (stabilized by $X$) and the Bell state $(|00\rangle + |11\rangle)/\sqrt{2}$ (stabilized by $XX$ and $ZZ$).
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [The Pauli group on $n$ qubits](../../../QuantumInformation/quantum-error-correction/stabilizer-formalism/pauli-group-on-n-qubits.md)
 
-## Proof depends on
+Proof prerequisites:
 
 - [Dimension of a stabilizer code](../../../QuantumInformation/quantum-error-correction/stabilizer-codes/finrank-stabilizer-code.md)
 
