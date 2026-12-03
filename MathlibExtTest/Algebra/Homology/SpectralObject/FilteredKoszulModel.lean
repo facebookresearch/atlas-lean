@@ -292,13 +292,33 @@ private theorem native_boundary_on_raw :
   rw [((CochainComplex.mappingCone.triangle inclusion).obj₁).liftCycles_shift_homologyπ_assoc
     _ _ _ _ 0 (by decide) 1 next_zero]
   dsimp only [e]
-  erw [Iso.inv_hom_id_app, Category.comp_id]
+  erw [Iso.inv_hom_id_app]
   have hr : rawConeRepresentative ≫
       (CochainComplex.mappingCone.triangle inclusion).mor₃.f (-1) ≫
         (((CochainComplex.mappingCone.triangle inclusion).obj₁).shiftFunctorObjXIso
           1 (-1) 0 (by rfl)).hom = lowerRepresentative :=
     native_minus_first_of_raw
-  simpa only [Category.assoc, hr]
+  let decoded : A ⟶ F₀.X 0 :=
+    (rawConeRepresentative ≫ (CochainComplex.mappingCone.triangle inclusion).mor₃.f (-1)) ≫
+      (((CochainComplex.mappingCone.triangle inclusion).obj₁).shiftFunctorObjXIso
+        1 (-1) 0 (by rfl)).hom
+  let cycleClass : (A ⟶ F₀.X 0) → (A ⟶ F₀.homology 0) := fun g =>
+    F₀.liftCycles g 1 next_zero (by
+      rw [HomologicalComplex.single_obj_d]
+      exact CategoryTheory.Limits.comp_zero) ≫ F₀.homologyπ 0
+  have hd : decoded = lowerRepresentative :=
+    (Category.assoc rawConeRepresentative
+      (CochainComplex.mappingCone.triangle inclusion).mor₃.f (-1)
+      (((CochainComplex.mappingCone.triangle inclusion).obj₁).shiftFunctorObjXIso
+        1 (-1) 0 (by rfl)).hom).trans hr
+  calc
+    _ = cycleClass decoded := by
+      exact congrArg (fun g : F₀.cycles 0 ⟶ F₀.homology 0 =>
+        F₀.liftCycles decoded 1 next_zero (by
+          rw [HomologicalComplex.single_obj_d]
+          exact CategoryTheory.Limits.comp_zero) ≫ g)
+        (Category.comp_id (F₀.homologyπ 0))
+    _ = cycleClass lowerRepresentative := congrArg cycleClass hd
 
 -- Only the existing native triangle comparison is used here. The connecting-map
 -- diagram chase remains in Mathlib; this client supplies no delta equation engine.
