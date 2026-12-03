@@ -8,12 +8,11 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-public import MathlibExt.Analysis.SpecialFunctions.LogSumExp
 public import MathlibExt.Probability.Distributions.LogNormal
+public import MathlibExt.Probability.Distributions.SoftmaxGaussian
 public import MathlibExt.Probability.Distributions.PoissonKernel
 public import MathlibExt.Probability.Distributions.NegativeBinomialMeasure
 public import Mathlib.Probability.Kernel.Composition.MeasureComp
-public import Mathlib.MeasureTheory.Measure.ProbabilityMeasure
 import MathlibExt.Probability.Distributions.GammaMoments
 import Domains.Biology.Omics.PseudobulkGammaPoisson
 
@@ -28,7 +27,9 @@ variational encoder approximates a posterior; it is not part of the generative l
 Source: V. Svensson, A. Gayoso, N. Yosef and L. Pachter, *Interpretable factor models of
 single-cell RNA-seq via variational autoencoders*, Bioinformatics 36 (2020), 3418–3421,
 §2, https://doi.org/10.1093/bioinformatics/btaa169. The softmax comes from the first display;
-the linear map in the second supplies its logits (here in column-vector notation).
+the linear map in the second supplies its logits (here in column-vector notation). The underlying
+scVI model is from R. Lopez et al., *Deep generative modeling for single-cell transcriptomics*,
+Nature Methods 15 (2018), 1053–1058, https://doi.org/10.1038/s41592-018-0229-2.
 The model and `conditionalCounts_eq_pi` are distributional statements, not fitting procedures.
 `count_moments` gives the conditional mean and variance; `log_ratio`, `model_shift` and
 `proportions_eq_iff` describe which loading contrasts the decoder can distinguish.
@@ -57,6 +58,9 @@ theorem proportions_pos (W : Matrix G D ℝ) (z : D → ℝ) (g : G) :
 theorem sum_proportions (W : Matrix G D ℝ) (z : D → ℝ) :
     ∑ g, proportions W z g = 1 := by simp only [proportions_apply, Real.sum_softmax]
 
+/-- For real loadings on finite output and factor sets, with at least one output, let
+`μ = softmax (W *ᵥ z)` at a fixed score vector `z`. For any outputs `g, h`, their log-ratio
+`log (μ g / μ h)` is the dot product of the row difference `W g - W h` with `z`. -/
 theorem log_ratio (W : Matrix G D ℝ) (z : D → ℝ) (g h : G) :
     Real.log (proportions W z g / proportions W z h) = (W g - W h) ⬝ᵥ z := by
   rw [Real.log_div (proportions_pos _ _ _).ne' (proportions_pos _ _ _).ne', proportions_apply,
@@ -66,6 +70,9 @@ theorem log_ratio (W : Matrix G D ℝ) (z : D → ℝ) (g h : G) :
     ((W h ⬝ᵥ z) - Real.logSumExp (W *ᵥ z)) = _
   ring
 
+/-- On finite sets of factors and outputs (with at least one output), let the proportions be
+`softmax (W *ᵥ z)`. Increasing factor `d` by one and holding all other scores fixed adds
+`W g d - W h d` to the log-ratio of outputs `g` and `h`, for any real loading matrix `W`. -/
 theorem log_ratio_step [DecidableEq D] (W : Matrix G D ℝ) (z : D → ℝ) (g h : G) (d : D) :
     Real.log (proportions W (z + Pi.single d 1) g / proportions W (z + Pi.single d 1) h) =
       Real.log (proportions W z g / proportions W z h) + (W g d - W h d) := by
@@ -154,37 +161,15 @@ def conditionalPairs (W : Matrix G D ℝ) (θ : G → Shape) :
 instance (W : Matrix G D ℝ) (θ : G → Shape) : IsMarkovKernel (conditionalPairs W θ) :=
   ⟨fun _ => inferInstanceAs (IsProbabilityMeasure (Measure.pi _))⟩
 
--- A standard logistic normal in softmax coordinates (not independent after the transform).
-def logisticNormal (D : Type*) [Fintype D] [Nonempty D] : ProbabilityMeasure (D → ℝ) :=
-  let Gaussian : ProbabilityMeasure (D → ℝ) := ⟨Measure.pi (fun _ => gaussianReal 0 1), by
-    infer_instance⟩
-  Gaussian.map (fun z d => (Real.softmaxDist z).weights d)
-
-theorem logisticNormal_simplex (D : Type*) [Fintype D] [Nonempty D] :
-    ∀ᵐ z ∂(logisticNormal D : Measure (D → ℝ)), (∀ d, 0 < z d) ∧ ∑ d, z d = 1 := by
-  change ∀ᵐ z ∂(Measure.pi (fun _ : D => gaussianReal 0 1)).map
-    (fun x d => (Real.softmaxDist x).weights d), _
-  simp only [Real.softmaxDist_weights]
-  refine Filter.Eventually.and ?_ ?_
-  · rw [ae_all_iff]
-    intro d
-    rw [ae_map_iff (by unfold Real.softmax; fun_prop)
-      (measurableSet_lt measurable_const (measurable_pi_apply d))]
-    exact ae_of_all _ fun z => Real.softmax_pos z d
-  · rw [ae_map_iff (by unfold Real.softmax; fun_prop)
-      (measurableSet_eq_fun (by fun_prop) measurable_const)]
-    exact ae_of_all _ Real.sum_softmax
-
 /-- **Linearly decoded Gamma–Poisson factor model**, for one observation. The latent scores
 have independent standard normal coordinates by default and are independent of the lognormal
 count depth (log-mean `a`, log-variance `b`). Given scores `z` and depth `s`, each output
-independently draws an intensity from Gamma with shape `θ g` and mean `softmax (W *ᵥ z) g`,
-then a Poisson count of mean `s` times that intensity. The law retains the scores, depth,
-intensities and counts. For the logistic-normal variant, use the softmax pushforward of the
-standard normal score law on a nonempty factor index. -/
+independently draws an intensity from Gamma with positive shape `θ g` and mean
+`softmax (W *ᵥ z) g`, then a Poisson count of mean `s` times that intensity. The law retains
+the scores, depth, intensities and counts. A different score law `Z` can be supplied: for
+example, `softmaxLaw (iidGaussianScores D)` gives simplex-valued scores for nonempty `D`. -/
 def model (W : Matrix G D ℝ) (θ : G → Shape) (a : ℝ) (b : ℝ≥0)
-    (Z : ProbabilityMeasure (D → ℝ) := ⟨Measure.pi (fun _ => gaussianReal 0 1), by
-      infer_instance⟩) :
+    (Z : ProbabilityMeasure (D → ℝ) := iidGaussianScores D) :
     Measure (((D → ℝ) × ℝ) × (G → ℝ × ℕ)) :=
   ((Z : Measure (D → ℝ)).prod (logNormalMeasure a b)) ⊗ₘ conditionalPairs W θ
 
@@ -198,6 +183,10 @@ theorem model_prior (W : Matrix G D ℝ) (θ : G → Shape) (a : ℝ) (b : ℝ�
     (model W θ a b Z).fst = (Z : Measure (D → ℝ)).prod (logNormalMeasure a b) :=
   Measure.fst_compProd ..
 
+/-- For finite factors and a nonempty finite output set, adding the same real vector to every
+loading row leaves the entire joint law of scores, depth, intensities and counts unchanged.
+The score prior is any probability law, the Gamma shapes are positive, and the lognormal
+depth can have any log-mean and any nonnegative log-variance. -/
 theorem model_shift (W : Matrix G D ℝ) (θ : G → Shape) (a : ℝ) (b : ℝ≥0)
     (Z : ProbabilityMeasure (D → ℝ)) (c : D → ℝ) :
     model (fun g => W g + c) θ a b Z = model W θ a b Z := by
@@ -228,6 +217,10 @@ theorem conditionalCounts_eq_pi (W : Matrix G D ℝ) (θ : G → Shape) (z : D �
   funext g
   exact pairKernel_snd _ (proportions_pos _ _ g) hs
 
+/-- In a linearly decoded Gamma–Poisson model with finite factors, a nonempty finite set
+of outputs and positive Gamma shapes, the output counts are mutually independent under the
+conditional law at each fixed score vector `z` and depth `s ≥ 0`. This is not a claim of
+independence after marginalizing over `z` and `s`. -/
 theorem independent_counts (W : Matrix G D ℝ) (θ : G → Shape) (z : D → ℝ)
     {s : ℝ} (hs : 0 ≤ s) :
     iIndepFun (fun g (y : G → ℕ) => y g) (conditionalCounts W θ z s) := by
@@ -236,6 +229,9 @@ theorem independent_counts (W : Matrix G D ℝ) (θ : G → Shape) (z : D → �
     (mul_nonneg hs (proportions_pos W z g).le)
   exact iIndepFun_pi (X := fun _ => id) (fun _ => aemeasurable_id)
 
+/-- For finite factors and a nonempty finite set of outputs with positive Gamma shapes,
+fix scores `z` and depth `s ≥ 0`. Under the conditional count law, output `g` has mean
+`m = s * softmax (W *ᵥ z) g` and variance `m + m² / θ g`, where `θ g` is its shape. -/
 theorem count_moments (W : Matrix G D ℝ) (θ : G → Shape) (z : D → ℝ) {s : ℝ}
     (hs : 0 ≤ s) (g : G) :
     let m := s * proportions W z g

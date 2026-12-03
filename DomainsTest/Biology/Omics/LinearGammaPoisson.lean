@@ -12,9 +12,6 @@ import Domains.Biology.Omics.LinearGammaPoisson
 
 /-! # Tests of the linearly decoded Gamma–Poisson model -/
 
--- This is a downstream test file; its fixtures and checks are intentionally private.
-set_option linter.privateModule false
-
 namespace Domains.Biology.Omics.LinearGammaPoisson.Tests
 
 open ProbabilityTheory MeasureTheory Matrix
@@ -93,9 +90,10 @@ private theorem fixed_depth : (model W θ 0 0).fst =
       model_prior W θ 0 0 _
     _ = _ := by rw [logNormalMeasure_zero_var, Real.exp_zero]
 
--- With only one factor coordinate the logistic-normal alternative lives at the vertex 1.
-private theorem simplex_vertex : ∀ᵐ x ∂(logisticNormal (Fin 1) : Measure (Fin 1 → ℝ)), x 0 = 1 := by
-  filter_upwards [logisticNormal_simplex (Fin 1)] with x hx
-  simpa only [Fin.sum_univ_one] using hx.2
+-- The simplex prior is optional: with one coordinate it gives a unit score in the joint law.
+private theorem optional_score_prior :
+    (model W θ 0 0 (softmaxLaw (iidGaussianScores (Fin 1)))).fst =
+      (softmaxLaw (iidGaussianScores (Fin 1)) : Measure (Fin 1 → ℝ)).prod (Measure.dirac 1) := by
+  rw [model_prior, logNormalMeasure_zero_var, Real.exp_zero]
 
 end Domains.Biology.Omics.LinearGammaPoisson.Tests
