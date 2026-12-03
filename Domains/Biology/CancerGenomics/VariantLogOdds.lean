@@ -44,8 +44,9 @@ def callMass (s : Site) (f : I) (i : Fin s.depth) (b : Fin 4) : ℝ :=
   ∑ err : Bool, ((f : ℝ) * alleleCallProb s.alt err b +
     (1 - (f : ℝ)) * alleleCallProb s.ref err b) * errorProb (s.quality i) err
 
-/-- The three cases of the observation law. In the last case `e/3` is the mass of *each*
-of the two remaining labels, not their combined mass. -/
+/-- Let `f` be the alternate fraction and `e = 10^(-qᵢ/10)` the error probability for read `i`.
+The probability of its called label `b` is `f * (e/3) + (1-f) * (1-e)` for the reference,
+`f * (1-e) + (1-f) * (e/3)` for the alternate, and `e/3` for each of the other two labels. -/
 theorem callMass_eq (s : Site) (f : I) (i : Fin s.depth) (b : Fin 4) :
     let e := phredErrorProb (s.quality i)
     callMass s f i b = if b = s.ref then (f : ℝ) * (e / 3) + (1 - f) * (1 - e)
@@ -109,9 +110,10 @@ def tumorLOD (s : Site) (f : I) (b : Fin s.depth → Fin 4) (baseline : I := 0) 
   logEvidence ⟨likelihood s f b, likelihood_nonneg ..⟩
     ⟨likelihood s baseline b, likelihood_nonneg ..⟩
 
-/-- With nonzero model masses and a prior strictly between zero and one, comparing posterior
-odds to `δ` is equivalent to comparing the finite score to the prior-adjusted threshold.
-Equality with the threshold is sufficient. -/
+/-- Let `L_f` and `L_baseline` be the positive likelihoods at the two fractions. For prior
+probability `0 < prior < 1` and odds threshold `0 < δ`, the posterior odds
+`(L_f / L_baseline) * (prior / (1-prior))` are at least `δ` if and only if the tumor score is
+finite and at least `log₁₀ δ - log₁₀ (prior / (1-prior))`. Equality suffices. -/
 theorem posterior_odds_iff (s : Site) (f baseline : I) (b : Fin s.depth → Fin 4)
     {prior δ : ℝ} (hp : prior ∈ Set.Ioo 0 1) (hδ : 0 < δ)
     (ha : 0 < likelihood s f b) (hz : 0 < likelihood s baseline b) :
@@ -239,8 +241,10 @@ theorem firstPassingCount_of_no_pass (n : ℕ) (hn : 0 < n) (q : ℝ≥0) (θ : 
     obtain ⟨y, _, v, hv, hθ⟩ := (firstPassingCount_le_iff n hn q θ (Fin.last n)).mp hk
     exact h y v hv hθ
 
-/-- In the separate worst-case sensitivity calculation every erroneous reference observation
-is counted as alternate. Thus its contribution is `(1-f)e`, not `(1-f)e/3`. -/
+/-- With alternate fraction `f` and common Phred error probability `e = 10^(-q/10)`, the
+worst-case binary model gives alternate-call probability `f * (1-e) + (1-f) * e`. The first
+term counts correctly read alternate molecules; the second counts every misread reference
+molecule, rather than just one third of those errors as in the four-label observation law. -/
 def worstCaseAltRate (f : I) (q : ℝ≥0) : I :=
   let e := phredErrorProb q
   have he := phredErrorProb_nonneg q
