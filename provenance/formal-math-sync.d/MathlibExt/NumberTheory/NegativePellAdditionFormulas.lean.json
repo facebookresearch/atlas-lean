@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/NumberTheory/NegativePellAdditionFormulas.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "935acea4784b0234466387102db31b7763ae3792ed5fed08ac76c4d8282b4940", "rationale": "Move and prove negPell_addition_formulas from WantedExt/NumberTheory/GeneralPellBisectorsWanted.lean, preserving its name, statement and docstring."}
+  ]
+}

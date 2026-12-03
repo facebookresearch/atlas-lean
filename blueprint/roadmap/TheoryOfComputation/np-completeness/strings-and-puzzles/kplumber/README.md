@@ -9,4 +9,6 @@
 - [Solves](solves.md)
 - [Feasible KPLUMBER instances](kplumber-feasible.md)
 - [The decision problem KPLUMBER](k-plumber-dec.md)
+- [KPLUMBER belongs to NP](k-plumber-mem-np.md)
+- [SAT reduces to KPLUMBER](sat-dec-poly-many-one-red-k-plumber.md)
 - [KPLUMBER is NP-complete](k-plumber-np-complete.md)

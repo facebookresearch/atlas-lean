@@ -21,6 +21,7 @@ Mathematics 8 (1984), 25-30, doi:10.1016/0166-218X(84)90075-1.
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import Mathlib.Combinatorics.SimpleGraph.Clique
 public import MathlibExt.Computability.BinaryNatEncoding
@@ -60,11 +61,9 @@ Encoding: the instance is decoded from a bitstring with the repository's
 canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
 bitstrings decoding to malformed instances, are no-instances.
 
-NP-completeness is stated in the same form as the proved results in
-`CSLibExt.Computability.Complexity.Karp`: membership in
-`MetaMathlibExt.ComplexityTheory.NP`, plus a polynomial-time many-one
-reduction from every language in `NP`
-(`Cslib.CookLevin.PolyManyOneRed`).
+The module states the two halves of NP-completeness described in `WantedExt/README.md`: membership
+in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed`
+from SAT (`Cslib.CookLevin.satDec`).
 -/
 
 /-- Well-formedness of an instance: a well-formed EDGE PARTITION INTO TRIANGLES instance (a
@@ -81,12 +80,18 @@ noncomputable def edgePartitionIntoTrianglesK4FreeDec :
   | some i => decide (WellFormed i ∧ EdgePartitionIntoTrianglesFeasible i)
   | none => false
 
-/-- **EDGE PARTITION INTO TRIANGLES for `K₄`-free graphs is NP-complete.** Source: Johnson (1982),
-recording Holyer (1981); Colbourn (1984) for tripartite graphs. -/
-public theorem_wanted edgePartitionIntoTrianglesK4Free_npComplete :
-    edgePartitionIntoTrianglesK4FreeDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L edgePartitionIntoTrianglesK4FreeDec
+/-- **EDGE PARTITION INTO TRIANGLES for `K₄`-free graphs belongs to NP.** A yes-instance has a
+polynomially bounded certificate checkable in polynomial time. -/
+public theorem_wanted edgePartitionIntoTrianglesK4Free_mem_NP :
+    edgePartitionIntoTrianglesK4FreeDec ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to EDGE PARTITION INTO TRIANGLES for `K₄`-free graphs.** The reduction is
+polynomial-time and preserves the decision on every bit string.
+
+For the underlying NP-hardness result: Johnson (1982), recording Holyer (1981); Colbourn (1984)
+for tripartite graphs. -/
+public theorem_wanted satDec_polyManyOneRed_edgePartitionIntoTrianglesK4Free :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec edgePartitionIntoTrianglesK4FreeDec
 
 end MetaMathlibExt.Complexity.NPComplete.EdgePartitionIntoTrianglesK4Free

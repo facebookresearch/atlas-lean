@@ -17,6 +17,7 @@ Heyawake", Fun with Algorithms (FUN 2007), Lecture Notes in Computer Science 447
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
@@ -58,15 +59,22 @@ Encoding: the instance is decoded from a bitstring with the repository's
 canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
 bitstrings decoding to malformed instances, are no-instances.
 
-NP-completeness is stated in the same form as the proved results in
-`CSLibExt.Computability.Complexity.Karp`: membership in
-`MetaMathlibExt.ComplexityTheory.NP`, plus a polynomial-time many-one
-reduction from every language in `NP`
-(`Cslib.CookLevin.PolyManyOneRed`).
+NP-completeness is split into the two statements that `WantedExt/README.md` ("Splitting an
+NP-completeness proof") describes: membership of `heyawakeDec` in `Cslib.Complexity.NP`, and a
+polynomial-time many-one reduction (`Cslib.Complexity.PolyManyOneRed`) to `heyawakeDec` from SAT
+(`Cslib.CookLevin.satDec`), which is already proved NP-complete.
+`Cslib.Complexity.NPHard.of_polyManyOneRed` with the proved hardness of SAT turns the reduction into
+NP-hardness, and `Cslib.Complexity.NPComplete.mk` combines it with membership into NP-completeness.
 -/
 
 /-- An instance: the grid row by row (the room index of each cell), and for each room whether
-it is numbered and its number. -/
+it is numbered and its number. The raw type is any such pair, and its two lists are
+independent: rows may have different lengths (`cols` is the first row's length and `roomOf`
+reads a missing cell as room `0`), a cell may name a room index that has no record, and a record
+may belong to no cell; the puzzle rules (`Solves`) ignore the number `k` of a decoded unnumbered
+record `(false, k)`. `WellFormed` asks for at least one row and one column, with all rows of
+equal length, every room index below the number of records, every record's room nonempty, and
+rectangular rooms. -/
 abbrev HeyawakeInstance := List (List ℕ) × List (Bool × ℕ)
 
 /-- The number of rows. -/
@@ -128,11 +136,17 @@ noncomputable def heyawakeDec :
   | some i => decide (WellFormed i ∧ HeyawakeFeasible i)
   | none => false
 
-/-- **HEYAWAKE is NP-complete.** Source: Holzer and Ruepp (2007). -/
-public theorem_wanted heyawake_npComplete :
-    heyawakeDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L heyawakeDec
+/-- **HEYAWAKE belongs to NP.** A yes-instance has a polynomially bounded certificate checkable in
+polynomial time. -/
+public theorem_wanted heyawake_mem_NP :
+    heyawakeDec ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to HEYAWAKE.** The reduction is polynomial-time and preserves the decision on
+every bit string.
+
+For the underlying NP-hardness result: Holzer and Ruepp (2007). -/
+public theorem_wanted satDec_polyManyOneRed_heyawake :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec heyawakeDec
 
 end MetaMathlibExt.Complexity.NPComplete.Heyawake

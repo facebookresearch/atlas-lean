@@ -38,7 +38,7 @@ integers in `[1, N]` covered by `A`.
 
 Proved in `MathlibExt.NumberTheory.ErdosGrahamCovering`,
 which this module imports: Lemma 2.2
-(`one_le_sum_inv_moduli`). Theorem 3.2
+(`one_le_sum_inv_moduli`) and Proposition 2.3 (`sum_inv_divisors_one_lt_eq`). Theorem 3.2
 (`not_covering_of_nonintersecting`) is proved in
 `MathlibExt.NumberTheory.NotCoveringOfNonintersecting`,
 which this module also imports.
@@ -56,46 +56,13 @@ public import Mathlib.Topology.Instances.Real.Lemmas
 public import Mathlib.Data.Nat.Factorization.Defs
 public import MathlibExt.NumberTheory.ErdosGrahamCovering
 public import MathlibExt.NumberTheory.NotCoveringOfNonintersecting
+public import MathlibExt.NumberTheory.ErdosGrahamPrimePowerCovering
 
 set_option autoImplicit false
 
 @[expose] public section
 
 namespace MathlibExt.NumberTheory.ErdosGrahamCoveringWanted
-
-/-- `a` gives a CD congruence set of `n`: the classes
-`a d (mod d)` for the divisors `d > 1` of `n`, where
-two distinct classes overlap (share an integer) only
-if their moduli are coprime.
-
-Source: Sarosh Adenwalla, "A Question of Erdős and
-Graham on Covering Systems", INTEGERS 26 (2026),
-Article A52, Section 1 (CD congruence set of `n`). -/
-def IsCDCongruenceSetOf (n : ℕ) (a : ℕ → ℤ) : Prop :=
-  ∀ d ∈ n.divisors, ∀ d' ∈ n.divisors, 1 < d → 1 < d' → d ≠ d' →
-    (∃ x : ℤ, x ≡ a d [ZMOD (d : ℤ)] ∧ x ≡ a d' [ZMOD (d' : ℤ)]) →
-      Nat.Coprime d d'
-
-/-- `n` is non-intersecting if it has a CD congruence
-set.
-
-Source: Sarosh Adenwalla, "A Question of Erdős and
-Graham on Covering Systems", INTEGERS 26 (2026),
-Article A52, Section 1. -/
-def IsNonIntersecting (n : ℕ) : Prop :=
-  ∃ a : ℕ → ℤ, IsCDCongruenceSetOf n a
-
-/-- Characteristic example: a prime is
-non-intersecting (its only divisor `d > 1` is itself).
-
-Source: Sarosh Adenwalla, "A Question of Erdős and
-Graham on Covering Systems", INTEGERS 26 (2026),
-Article A52, Section 1. -/
-theorem isNonIntersecting_of_prime {p : ℕ} (hp : p.Prime) :
-    IsNonIntersecting p := by
-  refine ⟨fun _ => 0, fun d hd d' hd' h1 h1' hne _ => ?_⟩
-  rw [Nat.Prime.divisors hp, Finset.mem_insert, Finset.mem_singleton] at hd hd'
-  omega
 
 /-- **Lemma 2.1**: a CD congruence set
 `{a_i (mod d_i)}` covers the integers with density
@@ -121,49 +88,6 @@ theorem_wanted tendsto_coveredCount_div_of_coprimeDisjoint {t : ℕ}
       (nhds (∑ S ∈ (Finset.univ : Finset (Fin t)).powerset.filter (fun S =>
           S.Nonempty ∧ ∀ i ∈ S, ∀ j ∈ S, i ≠ j → Nat.Coprime (d i) (d j)),
         (-1 : ℝ) ^ (S.card + 1) / ∏ i ∈ S, (d i : ℝ)))
-
-/-- **Proposition 2.3** (folklore): for `n ≥ 1`,
-`∑_{d ∣ n, d > 1} 1/d = -1 + ∑_{d ∣ n} 1/d
-= -1 + ∏_i ∑_{j=0}^{α_i} 1/p_i^j`, where
-`n = ∏ p_i^{α_i}`.
-
-Source: Sarosh Adenwalla, "A Question of Erdős and
-Graham on Covering Systems", INTEGERS 26 (2026),
-Article A52, Proposition 2.3 (`integers-2026-A52-prop-2-3`). -/
-theorem_wanted sum_inv_divisors_one_lt_eq (n : ℕ) (hn : 0 < n) :
-    ∑ d ∈ n.divisors.filter (1 < ·), (1 : ℚ) / d =
-        -1 + ∑ d ∈ n.divisors, (1 : ℚ) / d ∧
-      -1 + ∑ d ∈ n.divisors, (1 : ℚ) / d =
-        -1 + ∏ p ∈ n.primeFactors,
-          ∑ j ∈ Finset.range (n.factorization p + 1), (1 : ℚ) / (p : ℚ) ^ j
-
-/-- **Lemma 3.1**: if `n > 1` is non-intersecting and
-`p` is the smallest prime dividing `n`, then `n / p`
-has fewer than `p` distinct prime divisors.
-
-Source: Sarosh Adenwalla, "A Question of Erdős and
-Graham on Covering Systems", INTEGERS 26 (2026),
-Article A52, Lemma 3.1 (`integers-2026-A52-lem-3-1`). -/
-theorem_wanted card_primeFactors_div_minFac_lt (n : ℕ) (hn : 1 < n)
-    (h : IsNonIntersecting n) :
-    (n / n.minFac).primeFactors.card < n.minFac
-
-/-- **Proposition 4.1**: `p ^ k` (`p` prime, `k ≥ 1`)
-is non-intersecting, and every CD congruence set of
-`p ^ k` covers the integers with density
-`(p ^ k - 1) / (p ^ k (p - 1))`.
-
-Source: Sarosh Adenwalla, "A Question of Erdős and
-Graham on Covering Systems", INTEGERS 26 (2026),
-Article A52, Proposition 4.1 (`integers-2026-A52-prop-4-1`). -/
-theorem_wanted isNonIntersecting_prime_pow_and_density (p k : ℕ) (hp : p.Prime)
-    (hk : 1 ≤ k) :
-    IsNonIntersecting (p ^ k) ∧ ∀ a : ℕ → ℤ, IsCDCongruenceSetOf (p ^ k) a →
-      Filter.Tendsto
-        (fun N : ℕ => ((((Finset.Icc 1 N).filter fun x : ℕ =>
-          ∃ d ∈ (p ^ k).divisors, 1 < d ∧ (x : ℤ) ≡ a d [ZMOD (d : ℤ)]).card : ℕ) : ℝ) / N)
-        Filter.atTop
-        (nhds (((p : ℝ) ^ k - 1) / ((p : ℝ) ^ k * ((p : ℝ) - 1))))
 
 /-- **Proposition 4.2**: for distinct primes `p, q` and
 `k ≥ 1`, `q p ^ k` is non-intersecting if and only if
