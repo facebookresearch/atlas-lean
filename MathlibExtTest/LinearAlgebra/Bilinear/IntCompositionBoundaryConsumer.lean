@@ -9,6 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 import MathlibExt.LinearAlgebra.Bilinear.IntComposition
+import Mathlib.LinearAlgebra.Prod
 import Mathlib.Tactic.NormNum
 import Mathlib.Tactic.Ring
 
