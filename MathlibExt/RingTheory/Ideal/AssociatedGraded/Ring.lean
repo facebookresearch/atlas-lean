@@ -26,7 +26,6 @@ structure over `R/I`.
 
 Reference: Atiyah and Macdonald, *Introduction to Commutative Algebra*, Chapter 10.
 
-Place: Algebra/graded-structures
 -/
 
 @[expose] public section
@@ -124,7 +123,7 @@ theorem associatedGradedDegreeZeroEquiv_mk (I : Ideal R) (r : R) :
   rw [associatedGradedDegreeZeroEquiv]
   rfl
 
-theorem associatedGradedDegreeZeroEquiv_symm_initialForm
+theorem associatedGradedDegreeZeroEquiv_symm_adicSymbol
     (I : Ideal R) (x : (I ^ 0 : Ideal R)) :
     (associatedGradedDegreeZeroEquiv I).symm (adicSymbol I 0 x) =
       Ideal.Quotient.mk I x := by

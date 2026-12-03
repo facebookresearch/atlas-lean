@@ -27,7 +27,6 @@ are retained as deprecated compatibility declarations.
 * `Ideal.adicSymbol_surjective`
 * `Ideal.adicSymbol_eq_zero_iff`
 
-Place: Algebra/graded-structures
 -/
 
 @[expose] public section
@@ -71,11 +70,7 @@ noncomputable abbrev AssociatedGraded (I : Ideal R) : Type u :=
 /-- The class of an element of `I ^ n` in the degree-`n` associated-graded
 piece. -/
 @[deprecated adicSymbol (since := "2026-12-03")]
-abbrev initialForm (I : Ideal R) (n : ℕ) :
-    (I ^ n : Ideal R) →ₗ[R] I.adicGradedPiece n :=
-  I.adicSymbol n
-
-attribute [simp] adicSymbol_apply
+alias initialForm := adicSymbol
 
 @[deprecated adicSymbol_apply (since := "2026-12-03")]
 alias initialForm_apply := adicSymbol_apply

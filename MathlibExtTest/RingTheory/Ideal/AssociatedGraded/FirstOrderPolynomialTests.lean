@@ -159,6 +159,20 @@ example : I.toCotangent iX ≠ 0 := by
 example : E.symm xClass = sourceOne :=
   (congrArg E.symm one_value).symm.trans (E.symm_apply_apply sourceOne)
 
+/-- The public inverse-layer API recovers the nonzero unit tensor from the class of `X`. -/
+example : I.firstOrderLayerEquiv R xClass = sourceOne := by
+  apply (I.firstOrderMulEquiv R).injective
+  calc
+    _ = I.firstOrderMul R (I.firstOrderLayerEquiv R xClass) := equivalence_value _
+    _ = xClass := Ideal.firstOrderMul_firstOrderLayerEquiv I R xClass
+    _ = E sourceOne := one_value.symm
+
+/-- The tensor-to-product equivalence sends `X ⊗ 1` to the actual element `X` in `IR`. -/
+example : I.tensorSMulEquiv R (iX ⊗ₜ[R] (1 : R)) = xElement := by
+  rw [Ideal.tensorSMulEquiv_tmul]
+  apply Subtype.ext
+  simp only [iX, smul_eq_mul, mul_one]
+
 /-- A first coefficient in `(X)` gives zero after first-order multiplication. -/
 example : E sourceX = 0 := by
   have hx : (Submodule.Quotient.mk X : Reduced) = 0 :=
@@ -347,5 +361,25 @@ example : P.polynomialAlgHom (1 : MvPolynomial (Fin 1) (R ⧸ I)) =
 
 /-- Surjectivity is earned from this explicit one-generator presentation. -/
 example : Function.Surjective P.polynomialAlgHom := P.polynomialAlgHom_surjective
+
+private lemma ideal_finitelyGenerated : I.FG := by
+  refine ⟨{X}, ?_⟩
+  change Submodule.span R ({X} : Set R) = I
+  exact Ideal.submodule_span_eq (s := ({X} : Set R))
+
+/-- Noetherian coefficients suffice for the actual polynomial-ideal graded presentation. -/
+example : IsNoetherianRing I.adicAssociatedGraded := P.isNoetherianRing
+
+/-- The minimal-generator presentation exposes its canonical spanning family. -/
+example :
+    I.associatedGradedStandardPresentation ideal_finitelyGenerated =
+      I.associatedGradedStandardPresentationOfSpan
+        (I.associatedGradedSpanFinrankGenerators ideal_finitelyGenerated).1
+        (I.associatedGradedSpanFinrankGenerators ideal_finitelyGenerated).2 ∧
+      Ideal.span
+        (Set.range (I.associatedGradedSpanFinrankGenerators
+          ideal_finitelyGenerated).1) = I := by
+  exact ⟨I.associatedGradedStandardPresentation_eq ideal_finitelyGenerated,
+    I.associatedGradedSpanFinrankGenerators_span ideal_finitelyGenerated⟩
 
 end FirstOrderPolynomialTests

@@ -29,7 +29,6 @@ resulting degree-one family is the image of that chosen ideal-generating family.
 
 See Atiyah–Macdonald, *Introduction to Commutative Algebra*, Chapter 11.
 
-Place: Algebra/graded-structures
 -/
 
 @[expose] public section
@@ -199,36 +198,42 @@ theorem coe_associatedGradedStandardPresentationOfSpan_generator
               hg.le (Ideal.subset_span ⟨i, rfl⟩)⟩) := by
   rfl
 
-private noncomputable def associatedGradedSpanFinrankGenerators
+/-- Enumerate the canonical minimal generating set of a finitely generated ideal by its
+span finrank. -/
+noncomputable def associatedGradedSpanFinrankGenerators
     (I : Ideal R) (hI : I.FG) :
     {g : Fin I.spanFinrank → R // Ideal.span (Set.range g) = I} := by
-  have hgen : Nonempty {s : Finset R //
-      s.card = I.spanFinrank ∧ Submodule.span R (s : Set R) = I} := by
-    rcases Submodule.FG.exists_span_finset_card_eq_spanFinrank
-      (p := (I : Submodule R R)) hI with ⟨s, hsCard, hsSpan⟩
-    exact ⟨⟨s, hsCard, hsSpan⟩⟩
-  let s := Classical.choice hgen
-  have hsCard : s.1.card = I.spanFinrank := s.2.1
-  have hsSpan : Submodule.span R (s.1 : Set R) = I := s.2.2
-  let e : s.1 ≃ Fin I.spanFinrank := Finset.equivFinOfCardEq hsCard
-  let g : Fin I.spanFinrank → R := fun i => (e.symm i : s.1).1
+  classical
+  let S : Set R := (I : Submodule R R).generators
+  have hS : S.Finite := hI.finite_generators
+  let s : Finset R := hS.toFinset
+  have hsCard : s.card = I.spanFinrank := by
+    change hS.toFinset.card = I.spanFinrank
+    rw [← Set.ncard_eq_toFinset_card S hS]
+    exact hI.generators_ncard
+  let e : s ≃ Fin I.spanFinrank := Finset.equivFinOfCardEq hsCard
+  let g : Fin I.spanFinrank → R := fun i => (e.symm i : s).1
   refine ⟨g, ?_⟩
-  have hrange : Set.range g = (s.1 : Set R) := by
+  have hrange : Set.range g = S := by
     ext x
     constructor
     · rintro ⟨i, rfl⟩
-      exact (e.symm i : s.1).2
+      exact (hS.mem_toFinset).mp (e.symm i : s).2
     · intro hx
-      let y : s.1 := ⟨x, hx⟩
+      let y : s := ⟨x, (hS.mem_toFinset).mpr hx⟩
       exact ⟨e y, by simp [g, y]⟩
   rw [← Ideal.submodule_span_eq]
-  simpa only [hrange] using hsSpan
+  simpa only [hrange, S] using Submodule.span_generators (I : Submodule R R)
 
-/-- For a finitely generated ideal I in a commutative ring R, choose an R-module generating family
-for I of cardinality I.spanFinrank. Its degree-one initial forms give a
-StandardGradedPresentation over R/I of the total associated-graded ring, with its internal
-coordinate grading and exactly I.spanFinrank specified generators. The minimal cardinality
-refers to the chosen generators of the ideal I. -/
+/-- The canonical finrank-indexed family spans the ideal. -/
+theorem associatedGradedSpanFinrankGenerators_span (I : Ideal R) (hI : I.FG) :
+    Ideal.span (Set.range (associatedGradedSpanFinrankGenerators I hI).1) = I :=
+  (associatedGradedSpanFinrankGenerators I hI).2
+
+/-- For a finitely generated ideal `I` in a commutative ring `R`, enumerate the canonical
+`R`-module generators with cardinality `I.spanFinrank`. Their degree-one symbols give a
+`StandardGradedPresentation` over `R/I` of the total associated-graded ring, with its internal
+coordinate grading and exactly `I.spanFinrank` specified generators. -/
 @[no_expose]
 noncomputable def associatedGradedStandardPresentation
     (I : Ideal R) (hI : I.FG) :
@@ -240,5 +245,13 @@ noncomputable def associatedGradedStandardPresentation
   I.associatedGradedStandardPresentationOfSpan
     (associatedGradedSpanFinrankGenerators I hI).1
     (associatedGradedSpanFinrankGenerators I hI).2
+
+/-- The minimal-generator presentation is the spanning-family presentation for the canonical
+finrank-indexed generators. This identifies its actual generators. -/
+theorem associatedGradedStandardPresentation_eq (I : Ideal R) (hI : I.FG) :
+    I.associatedGradedStandardPresentation hI =
+      I.associatedGradedStandardPresentationOfSpan
+        (associatedGradedSpanFinrankGenerators I hI).1
+        (associatedGradedSpanFinrankGenerators I hI).2 := rfl
 
 end Ideal

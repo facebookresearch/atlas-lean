@@ -28,7 +28,6 @@ map `M/IM → IN/I²N` sending `[m]` to `[f m]`.
 
 Reference: Atiyah and Macdonald, *Introduction to Commutative Algebra*.
 
-Place: Algebra/graded-structures
 -/
 
 @[expose] public section

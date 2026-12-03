@@ -11,21 +11,19 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import Mathlib.RingTheory.GradedAlgebra.FiniteType
-public import Mathlib.RingTheory.HopkinsLevitzki
 
 /-!
 # Finite degree-one presentations of graded algebras
 
-Let S be a commutative A-algebra with an internal grading by ℕ. A standard graded presentation
-is a family of r elements in its degree-one submodule whose A-algebra adjoin is all of S. The
-generators define a surjective A-algebra map from MvPolynomial (Fin r) A to S, sending each
-variable to its chosen degree-one element.
+Let `S` be a commutative `A`-algebra with an internal grading by `ℕ`. A standard graded
+presentation is a family of `r` elements in its degree-one submodule whose `A`-algebra adjoin
+is all of `S`. The generators define a surjective `A`-algebra map from `MvPolynomial (Fin r) A`
+to `S`, sending each variable to its chosen degree-one element.
 
-Such a presentation makes S a finite-type A-algebra. If the coefficient ring A is Artinian, S
-is Noetherian. The number r records the supplied generating family; the structure does not
+Such a presentation makes `S` a finite-type `A`-algebra. If the coefficient ring `A` is
+Noetherian, `S` is Noetherian. The number r records the supplied generating family; the structure does not
 impose minimality.
 
-Place: Algebra/graded-structures
 -/
 
 @[expose] public section
@@ -76,10 +74,10 @@ theorem finiteType
 
 /-- Let A and S be commutative rings, S an A-algebra, and Sgrade : ℕ → Submodule A S an internal
 graded-algebra decomposition. Let hstd be a standard presentation with r degree-one
-generators. If A is Artinian, then S is a Noetherian ring. The presentation gives finite type
-over A, and an Artinian commutative coefficient ring is Noetherian. -/
-theorem isNoetherianRing_of_isArtinianRing
-    [IsArtinianRing A]
+generators. If `A` is Noetherian, then `S` is a Noetherian ring, since the presentation gives
+finite type over `A`. -/
+theorem isNoetherianRing
+    [IsNoetherianRing A]
     (hstd : StandardGradedPresentation A S Sgrade r) :
     IsNoetherianRing S := by
   let _ : Algebra.FiniteType A S := hstd.finiteType

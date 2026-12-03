@@ -49,9 +49,6 @@ private instance : I.IsMaximal := by
 
 private instance : Field S := Ideal.Quotient.field I
 
-private instance : Module S Q :=
-  (Module.isTorsionBySet_quotient_ideal_smul M I).module
-
 private lemma two_smul_zero (m : M) : (2 : ℤ) • m = 0 := by
   exact (Int.cast_smul_eq_zsmul (ZMod 2) (2 : ℤ) m).symm.trans
     (by
