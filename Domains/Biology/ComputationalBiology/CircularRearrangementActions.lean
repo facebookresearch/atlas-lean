@@ -834,4 +834,87 @@ lemma card_cutCount_eq_three_aux :
   rw [← Nat.card_congr (Equiv.ofBijective f hf), Nat.card_sum, Nat.card_eq_fintype_card,
     Nat.card_eq_fintype_card, Fintype.card_coe, Fintype.card_coe]
 
+
+/-! ### The closed form -/
+
+omit [NeZero n] in
+lemma card_oddParts_succ (k : ℕ) : (oddParts (k + 1)).card = (oddParts k).card + k / 2 := by
+  classical
+  have hsplit : oddParts (k + 1) =
+      oddParts k ∪ (Finset.Icc 1 (k / 2)).image fun u => (k + 1 - 2 * u, u) := by
+    ext ⟨v, u⟩
+    simp only [Finset.mem_union, Finset.mem_image, Finset.mem_Icc, Prod.mk.injEq]
+    rw [mem_oddParts, mem_oddParts]
+    constructor
+    · intro h
+      by_cases h' : u ≤ k - v - u
+      · exact Or.inl ⟨h.1, h.2.1, h'⟩
+      · exact Or.inr ⟨u, ⟨h.2.1, by omega⟩, by omega, rfl⟩
+    · rintro (h | ⟨w, ⟨hw1, hw2⟩, rfl, rfl⟩)
+      · exact ⟨h.1, h.2.1, by omega⟩
+      · exact ⟨by omega, hw1, by omega⟩
+  have hdisj : Disjoint (oddParts k) ((Finset.Icc 1 (k / 2)).image fun u => (k + 1 - 2 * u, u)) := by
+    rw [Finset.disjoint_left]
+    rintro ⟨v, u⟩ h h'
+    rw [mem_oddParts] at h
+    simp only [Finset.mem_image, Finset.mem_Icc, Prod.mk.injEq] at h'
+    obtain ⟨w, ⟨hw1, hw2⟩, rfl, rfl⟩ := h'
+    omega
+  rw [hsplit, Finset.card_union_of_disjoint hdisj, Finset.card_image_of_injective _
+    (fun a b hab => (Prod.mk.inj hab).2), Nat.card_Icc, Nat.add_sub_cancel]
+
+omit [NeZero n] in
+lemma card_pureParts_add_three (k : ℕ) :
+    (pureParts (k + 3)).card = (pureParts k).card + (k + 2) / 2 := by
+  classical
+  have hsplit : pureParts (k + 3) =
+      (pureParts k).image (fun q => (q.1 + 1, q.2 + 1)) ∪
+        (Finset.Icc 1 ((k + 2) / 2)).image fun y => (1, y) := by
+    ext ⟨x, y⟩
+    simp only [Finset.mem_union, Finset.mem_image, Finset.mem_Icc, Prod.mk.injEq, Prod.exists]
+    rw [mem_pureParts]
+    constructor
+    · intro h
+      by_cases hx : x = 1
+      · exact Or.inr ⟨y, ⟨by omega, by omega⟩, hx.symm, rfl⟩
+      · exact Or.inl ⟨x - 1, y - 1, mem_pureParts.2 ⟨by omega, by omega, by omega⟩, by omega,
+          by omega⟩
+    · rintro (⟨a, b, hab, rfl, rfl⟩ | ⟨w, ⟨hw1, hw2⟩, rfl, rfl⟩)
+      · rw [mem_pureParts] at hab
+        exact ⟨by omega, by omega, by omega⟩
+      · exact ⟨by omega, hw1, by omega⟩
+  have hdisj : Disjoint ((pureParts k).image (fun q => (q.1 + 1, q.2 + 1)))
+      ((Finset.Icc 1 ((k + 2) / 2)).image fun y => (1, y)) := by
+    rw [Finset.disjoint_left]
+    rintro ⟨x, y⟩ h h'
+    simp only [Finset.mem_image, Finset.mem_Icc, Prod.mk.injEq, Prod.exists] at h h'
+    obtain ⟨a, b, hab, rfl, rfl⟩ := h
+    obtain ⟨w, -, hw, -⟩ := h'
+    rw [mem_pureParts] at hab
+    omega
+  rw [hsplit, Finset.card_union_of_disjoint hdisj,
+    Finset.card_image_of_injective _ (fun a b hab => by
+      simp only [Prod.mk.injEq] at hab; exact Prod.ext (by omega) (by omega)),
+    Finset.card_image_of_injective _ (fun a b hab => (Prod.mk.inj hab).2), Nat.card_Icc,
+    Nat.add_sub_cancel]
+
+omit [NeZero n] in
+lemma card_parts_add (n : ℕ) : (pureParts n).card + (oddParts n).card + n / 2 = n ^ 2 / 3 := by
+  induction n using Nat.strong_induction_on with
+  | _ n ih =>
+    rcases Nat.lt_or_ge n 6 with hn | hn
+    · interval_cases n <;> decide
+    · obtain ⟨m, rfl⟩ : ∃ m, n = m + 6 := ⟨n - 6, by omega⟩
+      have h := ih m (by omega)
+      have p6 : (pureParts (m + 6)).card = (pureParts m).card + (m + 2) / 2 + (m + 5) / 2 := by
+        rw [card_pureParts_add_three (m + 3), card_pureParts_add_three m]
+      have o6 : (oddParts (m + 6)).card = (oddParts m).card + m / 2 + (m + 1) / 2 + (m + 2) / 2 +
+          (m + 3) / 2 + (m + 4) / 2 + (m + 5) / 2 := by
+        simp only [card_oddParts_succ, show m + 6 = m + 5 + 1 by rfl,
+          show m + 5 = m + 4 + 1 by rfl, show m + 4 = m + 3 + 1 by rfl,
+          show m + 3 = m + 2 + 1 by rfl, show m + 2 = m + 1 + 1 by rfl]
+      have sq : (m + 6) ^ 2 = m ^ 2 + 12 * m + 36 := by ring
+      rw [p6, o6, sq]
+      omega
+
 end Domains.Biology.ComputationalBiology.CircularRearrangementActions
