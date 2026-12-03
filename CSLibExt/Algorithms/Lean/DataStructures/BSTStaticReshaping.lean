@@ -16,9 +16,12 @@ import Mathlib.Data.List.Sort
 
 We use the single-pointer access model of John Iacono, *In pursuit of the dynamic
 optimality conjecture*, §1 (<https://arxiv.org/abs/1306.0207>), with a unit charge
-per request. To change the shape of a fixed-key BST, sweep both trees onto the
-same right spine, then run the target's sweep backward. Choosing a target by
-recursively splitting the sorted keys at their median gives the static bound.
+per request. The forward sweep follows the Tree-to-Vine phase of Quentin F. Stout
+and Bette L. Warren, *Tree Rebalancing in Optimal Time and Space*, CACM 29(9),
+1986, p. 904, Figure 2 (<https://web.eecs.umich.edu/~qstout/pap/CACM86.pdf>).
+To change the shape of a fixed-key BST, sweep both trees to the same right-spine
+cursor, then run the target's sweep backward using legal moves and rotations.
+Choosing the target by splitting the sorted keys at their median gives the static bound.
 -/
 
 @[expose] public section
@@ -209,18 +212,29 @@ theorem exists_balanced_reshape {n : ℕ} (start : Tree n) :
   exact ⟨target, by rw [← eq, tt]; exact le_antisymm hheight (Nat.succ_le_of_lt hlt),
     s, t, ops, visits, hs, ht, st, eq, walk, numNodes_eq_keyCount start ▸ bound⟩
 
-/-- **A static upper bound for the optimal BST cost.** For any full strict initial BST on
-`n > 0` keys and `m` requests, the normalized offline minimum lies between `m` and
-`m * (n.log2 + 1) + 6 * (n - 1)`. For a nonempty sequence, the first access pays for the
-reshaping walk and still visits its request; subsequent accesses start at the new root.
-The empty sequence costs zero. -/
-theorem exists_offlineMinimum_static_bounds {n : ℕ} (start : Tree n) (requests : List (Fin n)) :
-    ∃ cost, IsOfflineMinimum start requests cost ∧ requests.length ≤ cost ∧
-      cost ≤ requests.length * (n.log2 + 1) + 6 * (n - 1) := by
-  obtain ⟨cost, minimum⟩ := exists_offlineMinimum start requests
-  obtain ⟨_, _, legal⟩ := minimum.1
+/-- From any strict tree on the `n > 0` keys, there is a root-to-root reshaping walk to
+ a tree whose edge height is at most `Nat.log2 n`. Here `BinaryTree.height` counts nodes.
+ One right-vine sweep uses at most `n - 1` right advances and `n - 1` pairs of one left
+ move and one rotation. Both sweeps meet at the last key of the same vine; reversing the
+ target's sweep uses one parent move per right advance and a right move plus a rotation
+ per pair. Thus both sweeps together take at most `6 * (n - 1)` primitive operations. -/
+theorem exists_log_height_reshape {n : ℕ} (start : Tree n) :
+    ∃ target : Tree n, target.tree.height ≤ Nat.log2 n + 1 ∧
+      ReshapesWithin start target (6 * (n - 1)) := by
   obtain ⟨target, height, reshape⟩ := exists_balanced_reshape start
-  exact ⟨cost, minimum, legal.length_le_cost,
-    height ▸ minimum.le_of_reshapesWithin (target := target) reshape⟩
+  exact ⟨target, height.le, reshape⟩
+
+/-- If `cost` is the offline minimum from the given initial tree on the `n > 0` keys, it is
+ at least the number `m` of requests and at most `m * (Nat.log2 n + 1) + 6 * (n - 1)`.
+ Both inequalities include one unit per request. The additive budget is uniform in the
+ initial tree and the request list. The exact empty-list cost is proved separately in
+ `isOfflineMinimum_nil_iff`. -/
+theorem isOfflineMinimum_static_bounds {n : ℕ} {start : Tree n}
+    {requests : List (Fin n)} {cost : ℕ} (h : IsOfflineMinimum start requests cost) :
+    requests.length ≤ cost ∧ cost ≤ requests.length * (Nat.log2 n + 1) + 6 * (n - 1) := by
+  obtain ⟨_, _, legal⟩ := h.1
+  obtain ⟨target, height, reshape⟩ := exists_log_height_reshape start
+  exact ⟨legal.length_le_cost, (h.le_of_reshapesWithin reshape).trans
+    (Nat.add_le_add_right (Nat.mul_le_mul_left requests.length height) _)⟩
 
 end Cslib.Algorithms.Lean.BinarySearchTree.AccessModel
