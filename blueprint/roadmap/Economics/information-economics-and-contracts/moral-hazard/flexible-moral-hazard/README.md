@@ -1,6 +1,6 @@
 # Flexible moral hazard
 
-In a flexible moral hazard problem the agent chooses any distribution of output on a compact set, at a convex cost, and is paid by a bounded contract with limited liability. When the cost is smooth, every distribution is implementable, and the cheapest contract pays at each output the inverse utility of the agent's marginal cost of moving probability to that output, after adding to that marginal cost the least constant that keeps every wage nonnegative.
+In a flexible moral hazard problem the agent, whose utility of money is strictly increasing, continuous and unbounded with $u(0) = 0$, chooses any Borel probability distribution of output on a compact set of nonnegative outputs, at a nonnegative, weak\*-continuous and convex cost, and is paid by a bounded measurable contract with limited liability. When the cost is Gateaux differentiable, every distribution is implementable, and the contract that implements it at least expected cost is unique almost surely under that distribution: it pays at each output the inverse utility of the agent's marginal cost of moving probability to that output, after adding to that marginal cost the least constant that keeps every wage nonnegative.
 
 ## Idea
 

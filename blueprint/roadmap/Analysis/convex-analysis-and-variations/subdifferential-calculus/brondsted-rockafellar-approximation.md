@@ -4,7 +4,13 @@ Let $X$ be a real Banach space and let $f : X \to (-\infty, \infty]$ be convex, 
 
 $$\|\bar x - x\| \le \lambda, \qquad \|\bar x^* - x^*\| \le \varepsilon / \lambda, \qquad \bar x^* \in \partial f(\bar x).$$
 
-So every approximate subgradient is close to an exact subgradient at a nearby point, with the trade-off between the two distances set by $\lambda$; taking $\lambda = \sqrt{\varepsilon}$ makes both at most $\sqrt{\varepsilon}$. The proof orders the domain by $y \prec z$ when $(\varepsilon/\lambda)\|y - z\| \le [f(y) - \langle y, x^* \rangle] - [f(z) - \langle z, x^* \rangle]$, takes a maximal chain above $x$ by Zorn's lemma, uses completeness and lower semicontinuity to find its limit $\bar x$, and separates in $X \times \mathbb{R}$ the supergraph of $y \mapsto f(\bar x + y) - f(\bar x) - \langle y, x^* \rangle$ from the open cone $\{(y, \mu) : \mu < -(\varepsilon/\lambda)\|y\|\}$.
+So every approximate subgradient is close to an exact subgradient at a nearby point, with the trade-off between the two distances set by $\lambda$; taking $\lambda = \sqrt{\varepsilon}$ makes both at most $\sqrt{\varepsilon}$. The proof orders the domain by $y \prec z$ when
+
+$$
+(\varepsilon/\lambda)\|y - z\| \le [f(y) - \langle y, x^* \rangle] - [f(z) - \langle z, x^* \rangle],
+$$
+
+takes a maximal chain above $x$ by Zorn's lemma, uses completeness and lower semicontinuity to find its limit $\bar x$, and separates in $X \times \mathbb{R}$ the supergraph of $y \mapsto f(\bar x + y) - f(\bar x) - \langle y, x^* \rangle$ from the open cone $\{(y, \mu) : \mu < -(\varepsilon/\lambda)\|y\|\}$.
 
 ## Depends on
 

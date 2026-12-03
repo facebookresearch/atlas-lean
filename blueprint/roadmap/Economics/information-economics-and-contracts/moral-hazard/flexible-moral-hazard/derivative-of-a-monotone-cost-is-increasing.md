@@ -1,6 +1,6 @@
 # The derivative of a monotone cost of distributions is increasing
 
-In the [flexible moral hazard problem](flexible-moral-hazard-problem.md), suppose that for every $\mu \in \mathcal{M}$ there is a bounded measurable function $c_\mu : X \to \mathbb{R}$ with
+In the [flexible moral hazard problem](flexible-moral-hazard-problem.md), suppose that $X \subseteq [0, 1]$ and that for every $\mu \in \mathcal{M}$ there is a bounded measurable function $c_\mu : [0, 1] \to \mathbb{R}$ with
 
 $$
 \lim_{\epsilon \searrow 0} \frac{1}{\epsilon}\bigl(C(\mu + \epsilon(\mu' - \mu)) - C(\mu)\bigr) = \int_X c_\mu\, d(\mu' - \mu) \quad \text{for every } \mu' \in \mathcal{M},
@@ -20,4 +20,4 @@ No page beyond the model linked under Depends on: the source compares the costs 
 
 ## Sources
 
-- G. Georgiadis, D. Ravid and B. Szentes, "Flexible moral hazard problems", *Econometrica* 92(2) (2024), 387–409, <https://doi.org/10.3982/ecta21383>: Appendix, Lemma 3 with its proof (stated there with $c_\mu$ defined on $[0, 1]$), and footnote 8 (the lemma replaces the external monotonicity result in the proof of Corollary 2). Read in the authors' accepted manuscript.
+- G. Georgiadis, D. Ravid and B. Szentes, "Flexible moral hazard problems", *Econometrica* 92(2) (2024), 387–409, <https://doi.org/10.3982/ecta21383>: Appendix, Lemma 3 with its proof with $c_\mu$ defined on $[0, 1]$, and footnote 8 (the lemma replaces the external monotonicity result in the proof of Corollary 2). Read in the authors' accepted manuscript.

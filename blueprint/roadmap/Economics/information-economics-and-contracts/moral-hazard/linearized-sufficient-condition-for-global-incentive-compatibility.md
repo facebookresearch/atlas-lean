@@ -1,6 +1,12 @@
 # Linearized sufficient condition for global incentive compatibility
 
-An agent chooses an action $a = (a_1, \dots, a_m) \in A = \prod_{j=1}^m [\underline a_j, \bar a_j]$, which determines the joint distribution $F(\cdot \mid a)$ of $n \ge 1$ verifiable signals on the box $X = \prod_{i=1}^n [\underline x_i, \bar x_i]$, with strictly positive density $f(x \mid a)$ that is continuously differentiable in $a$. The distribution $F(x \mid a)$ has no mass points, distinct actions induce distributions that differ on a set of positive measure, and $F$ is continuously differentiable in $x$ and $a$ as needed. The agent's utility of money $v$ is strictly increasing, strictly concave and $2n + 1$ times differentiable, and his cost $c$ is differentiable, strictly increasing and convex. Facing a wage schedule $w : X \to \mathbb{R}$, he gets
+An agent chooses an action
+
+$$
+a = (a_1, \dots, a_m) \in A = \prod_{j=1}^m [\underline a_j, \bar a_j],
+$$
+
+which determines the joint distribution $F(\cdot \mid a)$ of $n \ge 1$ verifiable signals on the box $X = \prod_{i=1}^n [\underline x_i, \bar x_i]$, with strictly positive density $f(x \mid a)$ that is continuously differentiable in $a$. The distribution $F(x \mid a)$ has no mass points, distinct actions induce distributions that differ on a set of positive measure, and $F$ is continuously differentiable in $x$ and $a$ as needed. The agent's utility of money $v$ is strictly increasing, strictly concave and $2n + 1$ times differentiable, and his cost $c$ is differentiable, strictly increasing and convex. Facing a wage schedule $w : X \to \mathbb{R}$, he gets
 
 $$
 EU(a) = \int_X v(w(x))\, f(x \mid a)\, dx - c(a)

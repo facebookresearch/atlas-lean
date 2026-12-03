@@ -10,7 +10,7 @@ A distribution $\mu$ is *$w$-incentive compatible* ($w$-IC) if $\mu$ maximizes $
 
 Two further conditions on the cost recur:
 
-- *monotonicity*: $C(\mu) \ge C(\mu')$ whenever $\mu$ first-order stochastically dominates $\mu'$;
+- *monotonicity*: $C(\mu) \ge C(\mu')$ whenever $\mu$ first-order stochastically dominates $\mu'$, that is, $\mu(X \cap (-\infty, x]) \le \mu'(X \cap (-\infty, x])$ for every real $x$;
 - *smoothness*: $C$ is Gateaux differentiable, that is, every $\mu$ admits a continuous $c_\mu : X \to \mathbb{R}$ with
 
 $$
