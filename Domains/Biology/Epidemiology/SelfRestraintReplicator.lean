@@ -54,9 +54,10 @@ the state `(x, 1 - x)`, and `IsSolution P ι p` says that `p` solves `ẋ = fiel
   `ẋ = x (1 - x) (π_G - π_S) = x (1 - x) (Δ - η c x - σ_ι (ζ₀ - ζ₁ x))`; forward solutions from
   every share in `[0, 1]`, which stay in `[0, 1]`; the rest points (`0`, `1` and `x̂_ι` when
   `η c ≠ σ_ι ζ₁`); in each of the regimes `η c > σ_ι ζ₁` and `η c < σ_ι ζ₁`, the condition for
-  `x̂_ι ∈ (0, 1)` and, when it holds, the stability of `0`, `1` and `x̂_ι`; and, for
-  `η, c, σ, ρ, ζ₁ > 0`, the effect of the declaration and the comparative statics of an interior
-  rest point `x̂_ι` of the regime `η c > σ_ι ζ₁`.
+  `x̂_ι ∈ (0, 1)` and, when it holds, the stability of `0`, `1` and `x̂_ι`; for `σ, ρ, ζ₁ > 0`,
+  the effect of the declaration when `x̂_0` and `x̂_1` are interior rest points of the regimes
+  `η c > σ_0 ζ₁` and `η c > σ_1 ζ₁`; and, for `η, c, σ, ρ, ζ₁ > 0`, the comparative statics of an
+  interior rest point `x̂_ι` of the regime `η c > σ_ι ζ₁`.
 * `gain_lt_of_mem_Ioo`: if `ζ₀ > ζ₁ > 0`, then `Δ < (ζ₀ / ζ₁) η c` at every interior rest point
   of the regime `η c > σ_ι ζ₁`.
 
