@@ -95,7 +95,7 @@ instance [MeasurableSpace β] (μ : Measure β) [IsProbabilityMeasure μ] :
   unfold iidSeed
   infer_instance
 
-/-- Seeds on which `s` is first hit at index `n`, and the point at that index belongs to `t`. -/
+/-- Seeds on which no point before index `n` belongs to `s` and point `n` belongs to `t`. -/
 private def hitAt (s t : Set β) (n : ℕ) : Set (ℕ → β) :=
   {z | (∀ i < n, z i ∉ s) ∧ z n ∈ t}
 
@@ -380,8 +380,9 @@ theorem continuousSeed_marginal (d : α) (p : α → I) (hp : ∑ a, (p a : ℝ)
   have hn : (Fintype.card α : ℝ) ≠ 0 := by exact_mod_cast Fintype.card_ne_zero
   field_simp
 
-/-- The continuous agreement witness is exactly the event that the first hit of the union is
-in the intersection. Its mass is `(1 - δ) / (1 + δ)` for finite total variation `δ`. -/
+/-- For normalized probability vectors `p` and `q` on the same finite nonempty label set,
+the first hit of the union of their acceptance regions lies in the intersection with probability
+`(1 - δ) / (1 + δ)`, where `δ` is the total variation distance between `p` and `q`. -/
 theorem continuousSeed_firstHit_inter (p q : α → I)
     (hp : ∑ a, (p a : ℝ) = 1) (hq : ∑ a, (q a : ℝ) = 1) :
     (continuousSeed α {z | ∃ b ∈ below p ∩ below q,
@@ -397,8 +398,9 @@ theorem continuousSeed_firstHit_inter (p q : α → I)
   rw [sum_min_eq_one_sub_tvDist hp hq, sum_max_eq _ _ hp hq]
   exact div_div_div_cancel_right₀ (by exact_mod_cast Fintype.card_ne_zero) _ _
 
-/-- **Continuous shared-seed correlated sampling.** The two local outputs disagree with
-probability at most `2 * δ / (1 + δ)`, where `δ` is the finite total variation distance. -/
+/-- **Continuous shared-seed correlated sampling.** For normalized probability vectors `p` and `q`
+on the same finite nonempty label set, the two local outputs disagree with probability at most
+`2 * δ / (1 + δ)`, where `δ` is the total variation distance between `p` and `q`. -/
 theorem continuousSeed_disagreement_le (d : α) (p q : α → I)
     (hp : ∑ a, (p a : ℝ) = 1) (hq : ∑ a, (q a : ℝ) = 1) :
     let δ := MarkovMixing.tvDist (fun a ↦ (p a : ℝ)) (fun a ↦ (q a : ℝ))
@@ -522,7 +524,8 @@ theorem rankingSeed_rankedFirst [DecidableEq β] (s : Set β) [Fintype s] (hs : 
   have ht := ENNReal.natCast_ne_top (Fintype.card s)
   exact (ENNReal.mul_right_inj h0 ht).mp (hsum.trans (ENNReal.mul_inv_cancel h0 ht).symm)
 
-/-- A uniformly ranked subset has its first cell in `t` with probability `card t / card s`. -/
+/-- Under a uniformly random full ordering, the first cell in a nonempty set `s` belongs to
+`t ⊆ s` with probability `card t / card s`. -/
 theorem rankingSeed_rankedFirst_mem [DecidableEq β] (s t : Set β) [Fintype s] [Fintype t]
     (hs : s.Nonempty) (hts : t ⊆ s) :
     (rankingSeed β).toOuterMeasure {r | (rankedFirst s hs r).val ∈ t} =
