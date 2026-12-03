@@ -173,15 +173,15 @@ theorem nafDigit_sub_nafDigit_div_two {a : ℤ} (h : nafDigit a ≠ 0) :
   exact nafDigit_of_emod_two_eq_zero (by omega)
 
 /-- **The right-to-left algorithm computes a non-adjacent form.** For an integer `a`, the
-right-to-left algorithm stops when `a = 0`; otherwise it emits the digit `0` if `a` is even, and
-the digit `d ∈ {-1, 1}` with `d ≡ a (mod 4)` if `a` is odd, and continues with `(a - d) / 2`. For
-every integer `a`, the list `naf a` of the digits it emits, least significant first, is a
+right-to-left algorithm stops when `a = 0`; otherwise it emits a digit `d`, namely `0` if `a` is
+even and the `d ∈ {-1, 1}` with `d ≡ a (mod 4)` if `a` is odd, and continues with `(a - d) / 2`.
+For every integer `a`, the list `naf a` of the digits it emits, least significant first, is a
 non-adjacent form of `a`, and its last digit is nonzero when the list is nonempty. In particular
 every integer, and so every positive integer, has a non-adjacent form whose last digit is
 nonzero.
 
-Source: S. D. Galbraith, *Mathematics of Public Key Cryptography*, Algorithm 6 and
-Exercise 11.1.2, for `a ≥ 1`. -/
+Source: S. D. Galbraith, *Mathematics of Public Key Cryptography*, Algorithm 6 (the algorithm,
+for `a ≥ 1`) and Exercise 11.1.2 (its output is a non-adjacent form). -/
 theorem isNAF_naf (a : ℤ) : IsNAF a (naf a) ∧ ∀ h : naf a ≠ [], (naf a).getLast h ≠ 0 := by
   induction a using naf.induct with
   | case1 => simp [IsNAF]
@@ -277,8 +277,8 @@ private theorem eq_of_isNAF {a : ℤ} {ds es : List ℤ} (hd : IsNAF a ds) (he :
 /-! ### The signed expansion `((3a) - (a)) / 2` -/
 
 -- The signed expansion `((3a) - (a)) / 2` of a natural number `a`: the binary digits of `a`, read
--- as `0` past its last one, subtracted from those of `3 * a` position by position, without
--- carries, with the least significant digit of the result dropped.
+-- as `0` beyond its most significant digit, subtracted from those of `3 * a` position by
+-- position, without carries, with the least significant digit of the result dropped.
 def threeMulSubDigits (a : ℕ) : List ℤ :=
   ((List.range (Nat.digits 2 (3 * a)).length).map fun i =>
     ((Nat.digits 2 (3 * a)).getD i 0 : ℤ) - ((Nat.digits 2 a).getD i 0 : ℤ)).tail
@@ -422,8 +422,8 @@ non-adjacent form of `a`, and it is the list `naf a` of the digits that the righ
 algorithm emits for `a` (`isNAF_naf`).
 
 Source: S. D. Galbraith, *Mathematics of Public Key Cryptography*, Lemma 11.1.4 and the paragraph
-before it, for `a ≥ 1`; the equality with the output of the right-to-left algorithm follows from
-the uniqueness of the non-adjacent form (Lemma 11.1.8). -/
+before it (a non-adjacent form of `a`, for `a ≥ 1`); the equality with the output of the
+right-to-left algorithm follows from the uniqueness of the non-adjacent form (Lemma 11.1.8). -/
 theorem isNAF_threeMulSubDigits (a : ℕ) :
     IsNAF a (threeMulSubDigits a) ∧ threeMulSubDigits a = naf a := by
   have hNAF : IsNAF a (threeMulSubDigits a) := by
