@@ -1,7 +1,7 @@
 # Quantum conditional mutual information
 
-For a density matrixρ_ABC on three finite-dimensional complex systems,
-defineI(A:C|B)_ρ=H(ρ_AB)+H(ρ_BC)−H(ρ_B)−H(ρ_ABC), with logarithms base2. All marginals
+For a density matrix ρ_ABC on three finite-dimensional complex systems,
+define I(A:C|B)_ρ=H(ρ_AB)+H(ρ_BC)−H(ρ_B)−H(ρ_ABC), with logarithms base 2. All marginals
 are partial traces of the same state.
 
 ## Construction
@@ -16,5 +16,5 @@ quantum values of B.
 
 ## Sources
 
-- Omar Fawzi and Renato Renner, Quantum conditional mutual information and approximate Markov chains, Communications in Mathematical Physics 340 (2015), 575–611 — [checked edition](https://doi.org/10.1007/s00220-015-2466-x), Introduction equation definingI(A:C|B), p.1.
+- Omar Fawzi and Renato Renner, Quantum conditional mutual information and approximate Markov chains, Communications in Mathematical Physics 340 (2015), 575–611 — [checked edition](https://doi.org/10.1007/s00220-015-2466-x), Introduction equation defining I(A:C|B), p.1.
 - John Watrous, The Theory of Quantum Information, Cambridge University Press, 2018 — [checked edition](https://cs.uwaterloo.ca/~watrous/TQI/TQI.pdf), Theorem 5.36 and surrounding conditional-entropy discussion.

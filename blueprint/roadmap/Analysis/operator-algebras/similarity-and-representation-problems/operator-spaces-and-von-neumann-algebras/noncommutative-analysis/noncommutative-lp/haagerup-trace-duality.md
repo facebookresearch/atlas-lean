@@ -1,11 +1,11 @@
 # Duality for Haagerup Lp
 
-For 1≤p<∞,1/p+1/q=1,thepairingtr(xy) identifiesL_q(M) isometrically
-with L_p(M)*,andtr(xy)=tr(yx). Thefull norm dual of M atp=∞ isexcluded.
+For 1≤p<∞, 1/p+1/q=1, the pairing tr(xy) identifies L_q(M) isometrically
+with L_p(M)*, and tr(xy)=tr(yx). The full norm dual of M at p=∞ is excluded.
 
 ## Proof sketch
 
-Use the HaagerupHölder pairing and thepredual/density representation theorem from the
+Use the Haagerup Hölder pairing and the predual/density representation theorem from the
 source.
 
 ## Depends on

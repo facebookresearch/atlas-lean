@@ -2,7 +2,7 @@
 
 Let φ be a faithful normal semifinite weight on M and N⊂M a von Neumann subalgebra such
 that φ|_N is semifinite. A φ-preserving conditional expectation M→N exists if and only
-if σ_t^φ(N)=N for allt. When it exists it is unique, faithful and normal.
+if σ_t^φ(N)=N for all t. When it exists it is unique, faithful and normal.
 
 ## Proof sketch
 
@@ -18,4 +18,4 @@ explicit.
 
 ## Sources
 
-- Bruce Blackadar, Operator Algebras: Theory of C*-Algebras and von Neumann Algebras, Springer, 2006 — [checked edition](https://bruceblackadar.com/Mathematics/Cycr.pdf), Theorem III.4.7.7 and its weightGNS projection proof.
+- Bruce Blackadar, Operator Algebras: Theory of C*-Algebras and von Neumann Algebras, Springer, 2006 — [checked edition](https://bruceblackadar.com/Mathematics/Cycr.pdf), Theorem III.4.7.7 and its weight GNS projection proof.

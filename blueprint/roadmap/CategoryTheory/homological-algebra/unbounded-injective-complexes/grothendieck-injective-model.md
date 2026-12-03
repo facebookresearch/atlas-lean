@@ -19,7 +19,7 @@ monomorphism cofibrations to 0→C makes every C cofibrant.
 
 ## Sources
 
-- Beke, “Sheafifiable homotopy model categories, ” Mathematical Proceedings of the Cambridge Philosophical Society 129 (2000), 447–473 — [checked edition](https://doi.org/10.1017/S0305004100004722), Propositions 3.10 and 3.13, Theorem 1.7 and Proposition 1.12.
+- Beke, “Sheafifiable homotopy model categories,” Mathematical Proceedings of the Cambridge Philosophical Society 129 (2000), 447–473 — [checked edition](https://doi.org/10.1017/S0305004100004722), Propositions 3.10 and 3.13, Theorem 1.7 and Proposition 1.12.
 
 ## Expansion
 
