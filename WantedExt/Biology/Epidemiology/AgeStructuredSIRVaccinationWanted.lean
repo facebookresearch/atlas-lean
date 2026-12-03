@@ -68,7 +68,7 @@ open Domains.Biology.Epidemiology.AgeStructuredSIRVaccination
 
 /-- **Well-posedness of the nonlocal age-structured SIR model with age- or time-targeted
 vaccination** (Colombo and Garavello 2019, Theorems 2.1 and 2.2). Let `T > 0`. Let the rates `m`
-satisfy the source's hypotheses (λ) and (dr): `TransmissionBounds Λinf ΛL` for the kernel `λ`,
+satisfy their hypotheses (λ) and (dr): `TransmissionBounds Λinf ΛL` for the kernel `λ`,
 and `RateBounds T Rinf RL R1` for each of `d_S, d_I, d_R, r_I`. Assume moreover `λ(a, a') ≥ 0`
 for `a, a' ≥ 0` and `d_S, d_I, d_R, r_I ≥ 0` on `[0, T] × [0, ∞)`. Let the inflows `S_b, I_b, R_b`
 at age `0` be nonnegative, integrable and of bounded variation on `[0, T]` (`IsInflow T`). Then:
@@ -77,7 +77,9 @@ at age `0` be nonnegative, integrable and of bounded variation on `[0, T]` (`IsI
   * for all initial profiles `S₀, I₀, R₀` that are nonnegative, integrable and of bounded
     variation on `[0, ∞)` (`IsInitialProfile`), and every control `η` with values in `[0, 1]` and
     of bounded variation on `[0, T]` (`IsAgeControl T`), there is a solution `(S, I, R)`
-    (`IsAgeTargetedSolution`) with `S, I, R ∈ C^{0,1}([0, T]; L¹([0, ∞)))` and
+    (`IsAgeTargetedSolution`) with `S, I, R ∈ C^{0,1}([0, T]; L¹([0, ∞)))`, that is
+    `‖S(t) - S(t')‖_{L¹} + ‖I(t) - I(t')‖_{L¹} + ‖R(t) - R(t')‖_{L¹} ≤ L |t - t'|` on `[0, T]` for
+    some `L`, and
     `S, I, R ≥ 0` on `[0, T] × [0, ∞)`, and every solution agrees with it, for every
     `t ∈ [0, T]`, at almost every age `a ≥ 0`;
   * for every `K` there is `L` such that for all initial profiles `S₀, I₀, R₀, S₀', I₀', R₀'` with
@@ -93,11 +95,15 @@ at age `0` be nonnegative, integrable and of bounded variation on `[0, T]` (`IsI
   continuous in time in `L¹([0, ∞))` on each slab between consecutive campaign times
   (`slab T times k`) instead of on `[0, T]`.
 
-Here `‖(S, I, R)‖_{L¹} = ∫_0^∞ (|S| + |I| + |R|)` (`l1Dist`).
+Here `‖·‖_{L¹}` is the norm of `L¹([0, ∞))` (`eLpNorm · 1 (volume.restrict (Ici 0))`), and
+`‖(S, I, R)‖_{L¹} = ‖S‖_{L¹} + ‖I‖_{L¹} + ‖R‖_{L¹}`.
 
-The source prints the conclusion under (λ) and (dr) alone, and asserts `C^{0,1}([0, T]; L¹)` for
-the time-targeted policy too; its proofs give the statement above. -/
-public theorem_wanted wellPosed {T Λinf ΛL Rinf RL R1 : ℝ} (hT : 0 < T) (m : Rates)
+Colombo and Garavello print the conclusion under (λ) and (dr) alone, and assert
+`C^{0,1}([0, T]; L¹)` for the time-targeted policy too; their proofs give the statement above.
+
+Source: R. M. Colombo and M. Garavello, *Well posedness and control in a nonlocal SIR model*,
+Appl. Math. Optim. 84 (2021), 737–771; arXiv:1910.07389, Theorems 2.1 and 2.2. -/
+public theorem_wanted well_posed {T Λinf ΛL Rinf RL R1 : ℝ} (hT : 0 < T) (m : Rates)
     (hκ : TransmissionBounds Λinf ΛL m.transmission)
     (hdS : RateBounds T Rinf RL R1 m.deathS) (hdI : RateBounds T Rinf RL R1 m.deathI)
     (hdR : RateBounds T Rinf RL R1 m.deathR) (hrI : RateBounds T Rinf RL R1 m.recovery)
@@ -109,8 +115,10 @@ public theorem_wanted wellPosed {T Λinf ΛL Rinf RL R1 : ℝ} (hT : 0 < T) (m :
       (∀ (S₀ I₀ R₀ : ℝ → ℝ) (η : Fin N → ℝ → ℝ), IsInitialProfile S₀ → IsInitialProfile I₀ →
         IsInitialProfile R₀ → IsAgeControl T η →
         ∃ S I R : ℝ → ℝ → ℝ, IsAgeTargetedSolution T m Sb Ib Rb ages η S₀ I₀ R₀ S I R ∧
-          IsLipschitzL1On (Icc 0 T) S ∧ IsLipschitzL1On (Icc 0 T) I ∧
-          IsLipschitzL1On (Icc 0 T) R ∧
+          (∃ L : ℝ, ∀ t ∈ Icc 0 T, ∀ t' ∈ Icc 0 T,
+            eLpNorm (S t - S t') 1 (volume.restrict (Ici 0)) +
+              eLpNorm (I t - I t') 1 (volume.restrict (Ici 0)) +
+              eLpNorm (R t - R t') 1 (volume.restrict (Ici 0)) ≤ ENNReal.ofReal (L * |t - t'|)) ∧
           (∀ t ∈ Icc 0 T, ∀ a, 0 ≤ a → 0 ≤ S t a ∧ 0 ≤ I t a ∧ 0 ≤ R t a) ∧
           ∀ S' I' R' : ℝ → ℝ → ℝ, IsAgeTargetedSolution T m Sb Ib Rb ages η S₀ I₀ R₀ S' I' R' →
             ∀ t ∈ Icc 0 T, S' t =ᵐ[volume.restrict (Ici 0)] S t ∧
@@ -126,14 +134,21 @@ public theorem_wanted wellPosed {T Λinf ΛL Rinf RL R1 : ℝ} (hT : 0 < T) (m :
         IsAgeTargetedSolution T m Sb Ib Rb ages η S₀ I₀ R₀ S I R →
         IsAgeTargetedSolution T m Sb Ib Rb ages η' S₀' I₀' R₀' S' I' R' →
         (∀ j, ∀ᵐ t ∂(volume.restrict (Icc 0 T)), |η j t - η' j t| ≤ ε) →
-        ∀ t ∈ Icc 0 T, l1Dist (S t) (I t) (R t) (S' t) (I' t) (R' t) ≤
-          L * (l1Dist S₀ I₀ R₀ S₀' I₀' R₀' + ε)) ∧
+        ∀ t ∈ Icc 0 T,
+          eLpNorm (S t - S' t) 1 (volume.restrict (Ici 0)) +
+              eLpNorm (I t - I' t) 1 (volume.restrict (Ici 0)) +
+              eLpNorm (R t - R' t) 1 (volume.restrict (Ici 0)) ≤
+            ENNReal.ofReal L * (eLpNorm (S₀ - S₀') 1 (volume.restrict (Ici 0)) +
+              eLpNorm (I₀ - I₀') 1 (volume.restrict (Ici 0)) +
+              eLpNorm (R₀ - R₀') 1 (volume.restrict (Ici 0)) + ENNReal.ofReal ε)) ∧
     (∀ (N : ℕ) (times : Fin N → ℝ), IsCampaignTimes T times →
       (∀ (S₀ I₀ R₀ : ℝ → ℝ) (ν : Fin N → ℝ → ℝ), IsInitialProfile S₀ → IsInitialProfile I₀ →
         IsInitialProfile R₀ → IsTimeControl ν →
         ∃ S I R : ℝ → ℝ → ℝ, IsTimeTargetedSolution T m Sb Ib Rb times ν S₀ I₀ R₀ S I R ∧
-          (∀ k, IsLipschitzL1On (slab T times k) S ∧ IsLipschitzL1On (slab T times k) I ∧
-            IsLipschitzL1On (slab T times k) R) ∧
+          (∀ k, ∃ L : ℝ, ∀ t ∈ slab T times k, ∀ t' ∈ slab T times k,
+            eLpNorm (S t - S t') 1 (volume.restrict (Ici 0)) +
+              eLpNorm (I t - I t') 1 (volume.restrict (Ici 0)) +
+              eLpNorm (R t - R t') 1 (volume.restrict (Ici 0)) ≤ ENNReal.ofReal (L * |t - t'|)) ∧
           (∀ t ∈ Icc 0 T, ∀ a, 0 ≤ a → 0 ≤ S t a ∧ 0 ≤ I t a ∧ 0 ≤ R t a) ∧
           ∀ S' I' R' : ℝ → ℝ → ℝ,
             IsTimeTargetedSolution T m Sb Ib Rb times ν S₀ I₀ R₀ S' I' R' →
@@ -150,7 +165,12 @@ public theorem_wanted wellPosed {T Λinf ΛL Rinf RL R1 : ℝ} (hT : 0 < T) (m :
         IsTimeTargetedSolution T m Sb Ib Rb times ν S₀ I₀ R₀ S I R →
         IsTimeTargetedSolution T m Sb Ib Rb times ν' S₀' I₀' R₀' S' I' R' →
         (∀ k, ∀ᵐ a ∂(volume.restrict (Ici 0)), |ν k a - ν' k a| ≤ ε) →
-        ∀ t ∈ Icc 0 T, l1Dist (S t) (I t) (R t) (S' t) (I' t) (R' t) ≤
-          L * (l1Dist S₀ I₀ R₀ S₀' I₀' R₀' + ε))
+        ∀ t ∈ Icc 0 T,
+          eLpNorm (S t - S' t) 1 (volume.restrict (Ici 0)) +
+              eLpNorm (I t - I' t) 1 (volume.restrict (Ici 0)) +
+              eLpNorm (R t - R' t) 1 (volume.restrict (Ici 0)) ≤
+            ENNReal.ofReal L * (eLpNorm (S₀ - S₀') 1 (volume.restrict (Ici 0)) +
+              eLpNorm (I₀ - I₀') 1 (volume.restrict (Ici 0)) +
+              eLpNorm (R₀ - R₀') 1 (volume.restrict (Ici 0)) + ENNReal.ofReal ε))
 
 end WantedExt.Biology.Epidemiology.AgeStructuredSIRVaccinationWanted

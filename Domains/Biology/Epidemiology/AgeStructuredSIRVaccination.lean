@@ -45,27 +45,30 @@ imposed as the source's proofs of its Theorems 2.1 and 2.2 impose them:
 * for the age-targeted policy, set `ā₀ = 0`. On each strip `[ā_k, ā_{k+1})` (the last one
   `[ā_N, ∞)`), the solution is the shifted density `(t, x) ↦ (S, I, R)(t, ā_k + x)` of a solution
   on `[0, T] × [0, ∞)`, its strip function (the source's `u_{1+3k}, u_{2+3k}, u_{3+3k}` of
-  (4.53)). The strip function of strip `0` has inflow `(S_b, I_b, R_b)`; that of strip `j + 1` has
+  (4.47)). The strip function of strip `0` has inflow `(S_b, I_b, R_b)`; that of strip `j + 1` has
   as inflow the jump applied to the value of the strip function of strip `j` at the vaccination
   age, which is the limit of `(S, I, R)` along the characteristic that reaches age `ā_{j+1}` from
-  below (the source's (4.56)). The force of infection is that of the whole density `I`;
+  below (the source's (4.50)). The force of infection is that of the whole density `I`;
 * for the time-targeted policy, set `t̄₀ = 0`. On each slab `[t̄_k, t̄_{k+1})` (the last one
   `[t̄_N, T]`), the solution is the time-shifted density of a solution on
   `[0, t̄_{k+1} - t̄_k] × [0, ∞)` (on `[0, T - t̄_N] × [0, ∞)` for the last), its slab function,
   continuous in time in `L¹(ℝ⁺)` on that closed interval. The slab function of slab `0` starts
   from `(S₀, I₀, R₀)`, and that of slab `j + 1` from the jump applied to the final profile of the
-  slab function of slab `j` (the source's (4.57)). So the solution is right-continuous in time,
+  slab function of slab `j` (the source's (4.51)). So the solution is right-continuous in time,
   and its value at `t̄_k` is the profile after the campaign.
 
 For the age-targeted policy, `(S, I, R)` itself is continuous in time in `L¹(ℝ⁺)` on `[0, T]`.
 For the linear problem of each compartment, with the other densities fixed, the source's §4.2
 identifies its distributional solution with the solution along characteristics (formula
-(4.15)), which is how both notions agree.
+(4.9)), which is how both notions agree.
+
+Norms in `L¹([0, ∞))` are `eLpNorm · 1 (volume.restrict (Ici 0))`, and `MemLp · 1` is
+membership in `L¹`.
 
 ## Hypotheses
 
-* `TransmissionBounds Λ λ` is the source's hypothesis (λ), (2.2)–(2.3);
-* `RateBounds T R φ` is the source's hypothesis (dr), (2.4)–(2.6), for one of the rates
+* `TransmissionBounds Λinf ΛL κ` is the source's hypothesis (λ), (2.2)–(2.3), on the kernel `κ`;
+* `RateBounds T Rinf RL R1 φ` is the source's hypothesis (dr), (2.4)–(2.6), for one of the rates
   `d_S, d_I, d_R, r_I`, with `IsCaratheodory` its Definition 4.2;
 * `IsInitialProfile` and `IsInflow` are its hypothesis (IB), (2.7), for one compartment;
 * `IsAgeControl` and `IsTimeControl` are its controls, of bounded variation with values in
@@ -91,7 +94,7 @@ open Domains.Biology.Epidemiology.McKendrickVonFoerster (IsSolution)
 
 /-! ### Rates and hypotheses -/
 
-/-- The rates of the age-structured SIR model, as functions of time `t` and age `a` (read for
+/-- **Rates of the age-structured SIR model**, as functions of time `t` and age `a` (read for
 `t ∈ [0, T]` and `a ≥ 0`), and the transmission kernel `λ(a, a')` (read for `a, a' ≥ 0`), the
 rate at which susceptibles of age `a` are infected by infected individuals of age `a'`. -/
 structure Rates where
@@ -106,7 +109,7 @@ structure Rates where
   /-- The recovery rate `r_I(t, a)` of infected individuals. -/
   recovery : ℝ → ℝ → ℝ
 
-/-- The rates `d_S, d_I, d_R, r_I` with ages shifted by `c`: `(t, x) ↦ φ(t, c + x)`. The
+/-- **Rates shifted in age** by `c`, for `d_S, d_I, d_R, r_I`: `(t, x) ↦ φ(t, c + x)`. The
 transmission kernel is kept. -/
 def Rates.shiftAge (m : Rates) (c : ℝ) : Rates where
   transmission := m.transmission
@@ -115,7 +118,7 @@ def Rates.shiftAge (m : Rates) (c : ℝ) : Rates where
   deathR t x := m.deathR t (c + x)
   recovery t x := m.recovery t (c + x)
 
-/-- The rates `d_S, d_I, d_R, r_I` with times shifted by `d`: `(t, a) ↦ φ(d + t, a)`. The
+/-- **Rates shifted in time** by `d`, for `d_S, d_I, d_R, r_I`: `(t, a) ↦ φ(d + t, a)`. The
 transmission kernel is kept. -/
 def Rates.shiftTime (m : Rates) (d : ℝ) : Rates where
   transmission := m.transmission
@@ -124,7 +127,8 @@ def Rates.shiftTime (m : Rates) (d : ℝ) : Rates where
   deathR t a := m.deathR (d + t) a
   recovery t a := m.recovery (d + t) a
 
-/-- The source's hypothesis (λ), (2.2)–(2.3), with constants `Λinf, ΛL > 0`: the kernel `λ` is
+/-- **Hypothesis (λ) on the transmission kernel** (Colombo and Garavello 2019, (2.2)–(2.3)), with
+constants `Λinf, ΛL > 0`: the kernel `λ` is
 continuous on `[0, ∞) × [0, ∞)`; `‖λ‖_{L^∞} + TV(λ(·, a'); [0, ∞)) ≤ Λinf` for every `a' ≥ 0`,
 written with a bound `M` of `|λ|` on the quadrant (for a continuous kernel the essential supremum
 on the quadrant is the supremum); and `|λ(a₁, a') - λ(a₂, a')| ≤ ΛL |a₁ - a₂|` for all
@@ -136,111 +140,103 @@ def TransmissionBounds (Λinf ΛL : ℝ) (κ : ℝ → ℝ → ℝ) : Prop :=
         ENNReal.ofReal Λinf) ∧
     ∀ a₁ a₂ a', 0 ≤ a₁ → 0 ≤ a₂ → 0 ≤ a' → |κ a₁ a' - κ a₂ a'| ≤ ΛL * |a₁ - a₂|
 
-/-- A **Carathéodory function** on `[0, T] × [0, ∞)` (the source's Definition 4.2, items 1 and
-2): `t ↦ φ(t, a)` is measurable on `[0, T]` for every `a ≥ 0`, and `a ↦ φ(t, a)` is continuous on
-`[0, ∞)` for almost every `t ∈ [0, T]`. -/
+/-- **Carathéodory function** on `[0, T] × [0, ∞)` (Colombo and Garavello 2019, Definition 4.2,
+items 1 and 2): `t ↦ φ(t, a)` is measurable on `[0, T]` for every `a ≥ 0`, and `a ↦ φ(t, a)` is
+continuous on `[0, ∞)` for almost every `t ∈ [0, T]`. -/
 def IsCaratheodory (T : ℝ) (φ : ℝ → ℝ → ℝ) : Prop :=
   (∀ a, 0 ≤ a → AEStronglyMeasurable (fun t => φ t a) (volume.restrict (Icc 0 T))) ∧
     ∀ᵐ t ∂(volume.restrict (Icc 0 T)), ContinuousOn (φ t) (Ici 0)
 
--- Item 3 of the source's Definition 4.2 (local bounds and local Lipschitz bounds in age) follows
+-- Item 3 of Definition 4.2 of Colombo and Garavello (2019) (local bounds and local Lipschitz
+-- bounds in age) follows
 -- from the global bounds (2.4)–(2.5) of `RateBounds`.
 
-/-- The source's hypothesis (dr), (2.4)–(2.6), on one rate `φ` (one of `d_S, d_I, d_R, r_I`),
-with constants `Rinf, RL, R1 > 0`: `φ` is a Carathéodory function on `[0, T] × [0, ∞)`;
-`‖φ‖_{L^∞([0, T] × [0, ∞))} + TV(φ(t, ·); [0, ∞)) ≤ Rinf` for every `t ∈ [0, T]`, written with an
-almost-everywhere bound `M` of `|φ|`; `|φ(t, a₂) - φ(t, a₁)| ≤ RL |a₂ - a₁|` for every
-`t ∈ [0, T]` and all `a₁, a₂ ≥ 0`; and `φ ∈ C⁰([0, T]; L¹([0, ∞)))` with
-`‖φ(t, ·)‖_{L¹} ≤ R1` for every `t ∈ [0, T]`. -/
+/-- **Hypothesis (dr) on a rate** (Colombo and Garavello 2019, (2.4)–(2.6)), for one rate `φ` (one
+of `d_S, d_I, d_R, r_I`), with constants `Rinf, RL, R1 > 0`:
+
+* `φ` is a Carathéodory function on `[0, T] × [0, ∞)`;
+* `‖φ‖_{L^∞([0, T] × [0, ∞))} + TV(φ(t, ·); [0, ∞)) ≤ Rinf` for every `t ∈ [0, T]`, written with
+  an almost-everywhere bound `M` of `|φ|`;
+* `|φ(t, a₂) - φ(t, a₁)| ≤ RL |a₂ - a₁|` for every `t ∈ [0, T]` and all `a₁, a₂ ≥ 0`;
+* `φ ∈ C⁰([0, T]; L¹([0, ∞)))` with `‖φ(t, ·)‖_{L¹} ≤ R1` for every `t ∈ [0, T]`: each section
+  `φ(t, ·)` is in `L¹([0, ∞))`, with `L¹` norm at most `R1`, and `‖φ(t', ·) - φ(t, ·)‖_{L¹} → 0`
+  as `t' → t` in `[0, T]`. -/
 def RateBounds (T Rinf RL R1 : ℝ) (φ : ℝ → ℝ → ℝ) : Prop :=
   0 < Rinf ∧ 0 < RL ∧ 0 < R1 ∧ IsCaratheodory T φ ∧
     (∃ M : ℝ, (∀ᵐ p ∂(volume.restrict (Icc 0 T ×ˢ Ici 0)), |φ p.1 p.2| ≤ M) ∧
       ∀ t ∈ Icc 0 T, ENNReal.ofReal M + eVariationOn (φ t) (Ici 0) ≤ ENNReal.ofReal Rinf) ∧
     (∀ t ∈ Icc 0 T, ∀ a₁ a₂, 0 ≤ a₁ → 0 ≤ a₂ → |φ t a₂ - φ t a₁| ≤ RL * |a₂ - a₁|) ∧
-    (∀ t ∈ Icc 0 T, IntegrableOn (φ t) (Ici 0) ∧ ∫ a in Ici 0, |φ t a| ≤ R1) ∧
+    (∀ t ∈ Icc 0 T, MemLp (φ t) 1 (volume.restrict (Ici 0)) ∧
+      eLpNorm (φ t) 1 (volume.restrict (Ici 0)) ≤ ENNReal.ofReal R1) ∧
     ∀ t ∈ Icc 0 T,
-      Tendsto (fun t' => ∫ a in Ici 0, |φ t' a - φ t a|) (𝓝[Icc 0 T] t) (𝓝 0)
+      Tendsto (fun t' => eLpNorm (φ t' - φ t) 1 (volume.restrict (Ici 0))) (𝓝[Icc 0 T] t) (𝓝 0)
 
-/-- An initial age profile as in the source's hypothesis (IB), (2.7): a nonnegative function on
+/-- **Initial age profile** as in hypothesis (IB) of Colombo and Garavello (2019), (2.7): a
+nonnegative function on
 `[0, ∞)`, integrable there and of bounded variation there. -/
 def IsInitialProfile (u₀ : ℝ → ℝ) : Prop :=
   (∀ a, 0 ≤ a → 0 ≤ u₀ a) ∧ IntegrableOn u₀ (Ici 0) ∧ BoundedVariationOn u₀ (Ici 0)
 
-/-- An inflow at age `0` as in the source's hypothesis (IB), (2.7): a nonnegative function on
+/-- **Inflow at age `0`** as in hypothesis (IB) of Colombo and Garavello (2019), (2.7): a
+nonnegative function on
 `[0, T]`, integrable there and of bounded variation there. -/
 def IsInflow (T : ℝ) (b : ℝ → ℝ) : Prop :=
   (∀ t ∈ Icc 0 T, 0 ≤ b t) ∧ IntegrableOn b (Icc 0 T) ∧ BoundedVariationOn b (Icc 0 T)
 
-/-- Vaccination ages `0 < ā₀ < ā₁ < ⋯` of the age-targeted policy (the source's
-`ā₁ < ⋯ < ā_N`, indexed from `0` here). -/
+/-- **Vaccination ages** `0 < ā₀ < ā₁ < ⋯` of the age-targeted policy (the ages
+`ā₁ < ⋯ < ā_N` of Colombo and Garavello 2019, (1.2), indexed from `0` here). -/
 def IsVaccinationAges {N : ℕ} (ages : Fin N → ℝ) : Prop :=
   StrictMono ages ∧ ∀ j, 0 < ages j
 
-/-- An age-targeted control `η = (η_j)_j ∈ BV([0, T]; [0, 1]^N)`: each `η_j` takes values in
+/-- **Age-targeted control** `η = (η_j)_j ∈ BV([0, T]; [0, 1]^N)`: each `η_j` takes values in
 `[0, 1]` on `[0, T]` and has bounded variation on `[0, T]`. -/
 def IsAgeControl (T : ℝ) {N : ℕ} (η : Fin N → ℝ → ℝ) : Prop :=
   ∀ j, (∀ t ∈ Icc 0 T, η j t ∈ Icc (0 : ℝ) 1) ∧ BoundedVariationOn (η j) (Icc 0 T)
 
-/-- Campaign times `0 < t̄₀ < t̄₁ < ⋯ ≤ T` of the time-targeted policy (the source's
-`t̄₁ < ⋯ < t̄_N`, indexed from `0` here), in `(0, T]`. -/
+/-- **Campaign times** `0 < t̄₀ < t̄₁ < ⋯ ≤ T` of the time-targeted policy (the times
+`t̄₁ < ⋯ < t̄_N` of Colombo and Garavello 2019, (1.5), indexed from `0` here), in `(0, T]`. -/
 def IsCampaignTimes (T : ℝ) {N : ℕ} (times : Fin N → ℝ) : Prop :=
   StrictMono times ∧ ∀ k, times k ∈ Ioc 0 T
 
-/-- A time-targeted control `ν = (ν_k)_k`: each `ν_k` takes values in `[0, 1]` on `[0, ∞)` and
+/-- **Time-targeted control** `ν = (ν_k)_k`: each `ν_k` takes values in `[0, 1]` on `[0, ∞)` and
 has bounded variation on `[0, ∞)`. -/
 def IsTimeControl {N : ℕ} (ν : Fin N → ℝ → ℝ) : Prop :=
   ∀ k, (∀ a, 0 ≤ a → ν k a ∈ Icc (0 : ℝ) 1) ∧ BoundedVariationOn (ν k) (Ici 0)
 
 /-! ### The balance terms -/
 
-/-- The **force of infection** `Φ(t, a) = ∫_0^∞ λ(a, a') I(t, a') da'` on susceptibles of age
+/-- **Force of infection** `Φ(t, a) = ∫_0^∞ λ(a, a') I(t, a') da'` on susceptibles of age
 `a` at time `t`. -/
 noncomputable def forceOfInfection (κ : ℝ → ℝ → ℝ) (I : ℝ → ℝ → ℝ) (t a : ℝ) : ℝ :=
   ∫ a' in Ici 0, κ a a' * I t a'
 
-/-- The balance term `-d_S S - Φ S` of the susceptibles, for a force of infection `Φ`. -/
+/-- **Balance term of the susceptibles**, `-d_S S - Φ S`, for a force of infection `Φ`. -/
 def sourceS (m : Rates) (Φ S : ℝ → ℝ → ℝ) (t a : ℝ) : ℝ :=
   -(m.deathS t a * S t a) - Φ t a * S t a
 
-/-- The balance term `-d_I I + Φ S - r_I I` of the infected, for a force of infection `Φ`. -/
+/-- **Balance term of the infected**, `-d_I I + Φ S - r_I I`, for a force of infection `Φ`. -/
 def sourceI (m : Rates) (Φ S I : ℝ → ℝ → ℝ) (t a : ℝ) : ℝ :=
   -(m.deathI t a * I t a) + Φ t a * S t a - m.recovery t a * I t a
 
-/-- The balance term `-d_R R + r_I I` of the removed. -/
+/-- **Balance term of the removed**, `-d_R R + r_I I`. -/
 def sourceR (m : Rates) (I R : ℝ → ℝ → ℝ) (t a : ℝ) : ℝ :=
   -(m.deathR t a * R t a) + m.recovery t a * I t a
 
-/-! ### Regularity in time with values in `L¹` -/
-
-/-- The sections `u(t, ·)`, `t ∈ s`, are integrable on `[0, ∞)` and depend continuously on
-`t ∈ s` in `L¹([0, ∞))`: `u ∈ C⁰(s; L¹([0, ∞)))`. -/
-def IsContinuousL1On (s : Set ℝ) (u : ℝ → ℝ → ℝ) : Prop :=
-  (∀ t ∈ s, IntegrableOn (u t) (Ici 0)) ∧
-    ∀ t ∈ s, Tendsto (fun t' => ∫ a in Ici 0, |u t' a - u t a|) (𝓝[s] t) (𝓝 0)
-
-/-- The sections `u(t, ·)`, `t ∈ s`, are integrable on `[0, ∞)` and depend Lipschitz
-continuously on `t ∈ s` in `L¹([0, ∞))`: `u ∈ C^{0,1}(s; L¹([0, ∞)))`. -/
-def IsLipschitzL1On (s : Set ℝ) (u : ℝ → ℝ → ℝ) : Prop :=
-  (∀ t ∈ s, IntegrableOn (u t) (Ici 0)) ∧
-    ∃ L : ℝ, ∀ t ∈ s, ∀ t' ∈ s, ∫ a in Ici 0, |u t a - u t' a| ≤ L * |t - t'|
-
-/-- The `L¹([0, ∞); ℝ³)` distance `∫_0^∞ (|S - S'| + |I - I'| + |R - R'|)` between two triples of
-age profiles. -/
-noncomputable def l1Dist (S I R S' I' R' : ℝ → ℝ) : ℝ :=
-  ∫ a in Ici 0, (|S a - S' a| + |I a - I' a| + |R a - R' a|)
-
 /-! ### The age-targeted policy -/
 
-/-- The left end of strip `k` of the age-targeted policy: `0` for `k = 0`, and the vaccination
+/-- **Start of strip `k`** of the age-targeted policy: `0` for `k = 0`, and the vaccination
 age `ages j` for `k = j + 1`. -/
 def stripStart {N : ℕ} (ages : Fin N → ℝ) : Fin (N + 1) → ℝ :=
   Fin.cons 0 ages
 
-/-- `(S, I, R)` solves the nonlocal age-structured SIR model on `[0, T] × [0, ∞)` with rates
-`m`, inflows `S_b, I_b, R_b` at age `0`, initial profiles `S₀, I₀, R₀`, and the age-targeted
-vaccination policy at the ages `ages` with control `η` (the source's (1.1), (1.2) and (2.1)):
+/-- **Solution of the age-structured SIR model with age-targeted vaccination.** `(S, I, R)`
+solves the nonlocal age-structured SIR model on `[0, T] × [0, ∞)` with rates `m`, inflows
+`S_b, I_b, R_b` at age `0`, initial profiles `S₀, I₀, R₀`, and the age-targeted vaccination policy
+at the ages `ages` with control `η` (Colombo and Garavello 2019, (1.1), (1.2) and (2.1)):
 
-* `S, I, R ∈ C⁰([0, T]; L¹([0, ∞)))`;
+* `S, I, R ∈ C⁰([0, T]; L¹([0, ∞)))`: for `t ∈ [0, T]` the sections `S(t, ·), I(t, ·), R(t, ·)`
+  are in `L¹([0, ∞))`, and `‖S(t') - S(t)‖_{L¹} + ‖I(t') - I(t)‖_{L¹} + ‖R(t') - R(t)‖_{L¹} → 0`
+  as `t' → t` in `[0, T]`;
 * there are strip functions `Ss k, Is k, Rs k` (`k = 0, …, N`) such that, with `c_k` the left end
   of strip `k` (`stripStart ages k`), `Φ(t, a) = ∫_0^∞ λ(a, a') I(t, a') da'` the force of infection
   of the whole density `I`, and the rates and `Φ` shifted in age by `c_k`, the triple
@@ -254,7 +250,11 @@ vaccination policy at the ages `ages` with control `η` (the source's (1.1), (1.
   `a ≥ c_k` and `a < ages j` for every `j ≥ k`. -/
 def IsAgeTargetedSolution (T : ℝ) (m : Rates) (Sb Ib Rb : ℝ → ℝ) {N : ℕ} (ages : Fin N → ℝ)
     (η : Fin N → ℝ → ℝ) (S₀ I₀ R₀ : ℝ → ℝ) (S I R : ℝ → ℝ → ℝ) : Prop :=
-  IsContinuousL1On (Icc 0 T) S ∧ IsContinuousL1On (Icc 0 T) I ∧ IsContinuousL1On (Icc 0 T) R ∧
+  (∀ t ∈ Icc 0 T, MemLp (S t) 1 (volume.restrict (Ici 0)) ∧
+    MemLp (I t) 1 (volume.restrict (Ici 0)) ∧ MemLp (R t) 1 (volume.restrict (Ici 0))) ∧
+  (∀ t ∈ Icc 0 T, Tendsto (fun t' => eLpNorm (S t' - S t) 1 (volume.restrict (Ici 0)) +
+      eLpNorm (I t' - I t) 1 (volume.restrict (Ici 0)) +
+      eLpNorm (R t' - R t) 1 (volume.restrict (Ici 0))) (𝓝[Icc 0 T] t) (𝓝 0)) ∧
   ∃ Ss Is Rs : Fin (N + 1) → ℝ → ℝ → ℝ,
     (∀ k : Fin (N + 1),
       IsSolution T
@@ -285,24 +285,27 @@ def IsAgeTargetedSolution (T : ℝ) (m : Rates) (Sb Ib Rb : ℝ → ℝ) {N : �
 
 /-! ### The time-targeted policy -/
 
-/-- The start of slab `k` of the time-targeted policy: `0` for `k = 0`, and the campaign time
+/-- **Start of slab `k`** of the time-targeted policy: `0` for `k = 0`, and the campaign time
 `times j` for `k = j + 1`. -/
 def slabStart {N : ℕ} (times : Fin N → ℝ) : Fin (N + 1) → ℝ :=
   Fin.cons 0 times
 
-/-- The end of slab `k` of the time-targeted policy: the campaign time `times k` for `k < N`, and
+/-- **End of slab `k`** of the time-targeted policy: the campaign time `times k` for `k < N`, and
 the horizon `T` for `k = N`. -/
 def slabEnd (T : ℝ) {N : ℕ} (times : Fin N → ℝ) : Fin (N + 1) → ℝ :=
   Fin.snoc times T
 
-/-- `(S, I, R)` solves the nonlocal age-structured SIR model on `[0, T] × [0, ∞)` with rates
-`m`, inflows `S_b, I_b, R_b` at age `0`, initial profiles `S₀, I₀, R₀`, and the time-targeted
-vaccination policy at the campaign times `times` with control `ν` (the source's (1.1), (1.5)
+/-- **Solution of the age-structured SIR model with time-targeted vaccination.** `(S, I, R)`
+solves the nonlocal age-structured SIR model on `[0, T] × [0, ∞)` with rates `m`, inflows
+`S_b, I_b, R_b` at age `0`, initial profiles `S₀, I₀, R₀`, and the time-targeted vaccination
+policy at the campaign times `times` with control `ν` (Colombo and Garavello 2019, (1.1), (1.5)
 and (2.1)):
 there are slab functions `Ss k, Is k, Rs k` (`k = 0, …, N`) such that, with `d_k` and `e_k` the
 start and the end of slab `k` (`slabStart times k`, `slabEnd T times k`) and `D_k = e_k - d_k`,
 
-* `Ss k, Is k, Rs k ∈ C⁰([0, D_k]; L¹([0, ∞)))`;
+* `Ss k, Is k, Rs k ∈ C⁰([0, D_k]; L¹([0, ∞)))`: for `t ∈ [0, D_k]` their sections are in
+  `L¹([0, ∞))`, and the sum of the `L¹` distances of the three sections at `t'` and at `t` tends
+  to `0` as `t' → t` in `[0, D_k]`;
 * with the rates shifted in time by `d_k` and `Φ_k(t, a) = ∫_0^∞ λ(a, a') Is k (t, a') da'`, the
   triple `(Ss k, Is k, Rs k)` solves along characteristics on `[0, D_k] × [0, ∞)` the equations
   `∂ₜ Ss k + ∂ₐ Ss k = -d_S Ss k - Φ_k Ss k`, `∂ₜ Is k + ∂ₐ Is k = -d_I Is k + Φ_k Ss k - r_I Is k`,
@@ -316,10 +319,14 @@ start and the end of slab `k` (`slabStart times k`, `slabEnd T times k`) and `D_
 def IsTimeTargetedSolution (T : ℝ) (m : Rates) (Sb Ib Rb : ℝ → ℝ) {N : ℕ} (times : Fin N → ℝ)
     (ν : Fin N → ℝ → ℝ) (S₀ I₀ R₀ : ℝ → ℝ) (S I R : ℝ → ℝ → ℝ) : Prop :=
   ∃ Ss Is Rs : Fin (N + 1) → ℝ → ℝ → ℝ,
-    (∀ k : Fin (N + 1),
-      IsContinuousL1On (Icc 0 (slabEnd T times k - slabStart times k)) (Ss k) ∧
-      IsContinuousL1On (Icc 0 (slabEnd T times k - slabStart times k)) (Is k) ∧
-      IsContinuousL1On (Icc 0 (slabEnd T times k - slabStart times k)) (Rs k)) ∧
+    (∀ k : Fin (N + 1), ∀ t ∈ Icc 0 (slabEnd T times k - slabStart times k),
+      MemLp (Ss k t) 1 (volume.restrict (Ici 0)) ∧ MemLp (Is k t) 1 (volume.restrict (Ici 0)) ∧
+        MemLp (Rs k t) 1 (volume.restrict (Ici 0))) ∧
+    (∀ k : Fin (N + 1), ∀ t ∈ Icc 0 (slabEnd T times k - slabStart times k),
+      Tendsto (fun t' => eLpNorm (Ss k t' - Ss k t) 1 (volume.restrict (Ici 0)) +
+          eLpNorm (Is k t' - Is k t) 1 (volume.restrict (Ici 0)) +
+          eLpNorm (Rs k t' - Rs k t) 1 (volume.restrict (Ici 0)))
+        (𝓝[Icc 0 (slabEnd T times k - slabStart times k)] t) (𝓝 0)) ∧
     (∀ k : Fin (N + 1),
       IsSolution (slabEnd T times k - slabStart times k)
         (sourceS (m.shiftTime (slabStart times k)) (forceOfInfection m.transmission (Is k)) (Ss k))
@@ -343,12 +350,13 @@ def IsTimeTargetedSolution (T : ℝ) (m : Rates) (Sb Ib Rb : ℝ → ℝ) {N : �
       S t a = Ss k (t - slabStart times k) a ∧ I t a = Is k (t - slabStart times k) a ∧
         R t a = Rs k (t - slabStart times k) a
 
-/-- An initial profile (`IsInitialProfile`) whose `L¹` norm and total variation on `[0, ∞)` are
-at most `K`. -/
+/-- **Initial profile bounded by `K`**: an initial profile (`IsInitialProfile`) whose `L¹` norm
+and total variation on `[0, ∞)` are at most `K`. -/
 def IsInitialProfileBoundedBy (K : ℝ) (u₀ : ℝ → ℝ) : Prop :=
-  IsInitialProfile u₀ ∧ ∫ a in Ici 0, |u₀ a| ≤ K ∧ eVariationOn u₀ (Ici 0) ≤ ENNReal.ofReal K
+  IsInitialProfile u₀ ∧ eLpNorm u₀ 1 (volume.restrict (Ici 0)) ≤ ENNReal.ofReal K ∧
+    eVariationOn u₀ (Ici 0) ≤ ENNReal.ofReal K
 
-/-- Slab `k` of the time-targeted policy, as a set of times: `d_k ≤ t ≤ T` and `t < times j` for
+/-- **Slab `k`** of the time-targeted policy, as a set of times: `d_k ≤ t ≤ T` and `t < times j` for
 every `j ≥ k`, where `d_k = slabStart times k`; that is `[d_k, times k)` for `k < N`, and `[d_N, T]`
 for `k = N`. -/
 def slab (T : ℝ) {N : ℕ} (times : Fin N → ℝ) (k : Fin (N + 1)) : Set ℝ :=
