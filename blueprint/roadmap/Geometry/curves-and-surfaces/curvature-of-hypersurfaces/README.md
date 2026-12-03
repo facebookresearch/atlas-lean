@@ -1,6 +1,6 @@
 # Curvature of hypersurfaces
 
-A regular level gives curvature in terms of a defining function. The following topics compare that calculation with the derivative of a chosen unit normal and follow its consequences for curves, nearby sheets and surface coordinates.
+A regular level gives curvature in terms of a defining function. The following topics compare that calculation with the derivative of a chosen unit normal and follow its consequences for curves, nearby sheets and surface coordinates. On a closed oriented surface, counting the normal map’s sheets with their Jacobian signs gives its degree; counting them without signs measures absolute curvature.
 
 - [Local defining function](is-local-defining-function.md)
 - [A point with a local defining function lies in the set](mem.md)
@@ -22,3 +22,6 @@ A regular level gives curvature in terms of a defining function. The following t
 - [Comparing the bending of sheets in one-sided contact](support-comparison.md)
 - [Recovering surface curvature in a moving coordinate frame](metric-recovery.md)
 - [Curvature and the helical rim of a Dini sheet](dini-screw-sheet.md)
+- [Counting the sheets of a surface normal map](signed-normal-fibres.md)
+- [Zeros of a constant vector projected onto a surface](projected-vector-indices.md)
+- [How many times does curvature count the normal sphere?](total-curvature-and-multiplicity.md)
