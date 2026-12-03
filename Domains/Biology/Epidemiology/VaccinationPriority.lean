@@ -241,13 +241,13 @@ private theorem eventually_no_fixed_drop (m : ℝ → ℝ) (bad : ℝ → Prop) 
   have hfloor := csInf_le hlow (show m d ∈ S from ⟨d, ⟨hpos, hbad⟩, rfl⟩)
   linarith
 
-/-- Uniform exclusion in Theorem 2, equation (42), from the two comparison estimates in
-Appendix B (B226 and B229). Fix the time and dose thresholds in `delayedCoverage`. From a minimizer
-passing it at size `e`, suppose one can transfer its policy to all sufficiently small sizes
-without increasing its burden and then save a fixed positive `K` by redirection there.
-The smaller-size cutoff may depend on the original minimizer, but `K` may not. There is
-then a single neighborhood of zero in which *every* feasible policy passing the test is
-strictly worse than the minimum. No continuity of the optimal value is needed. -/
+/-- Uniform exclusion in Theorem 2, equation (42), from B226 and B229. At each positive
+size `e`, let `m e` be a nonnegative lower bound for the costs of all feasible policies.
+Fix the time and thresholds in `delayedCoverage`. The transfer hypothesis applies only if a
+feasible delayed policy attains `m e`: at all sufficiently small sizes there is a feasible
+comparison policy of no greater cost, whose redirection saves at least the same `K > 0`.
+The cutoff may depend on the attaining policy; `K` does not. Eventually *every* feasible
+delayed policy costs strictly more than `m e`. Attainment of the lower bound is not assumed. -/
 theorem eventually_strict_gap (v : ι) (A B : ℝ → ℝ) (N : ℝ → ι → ℝ)
     (H : ℝ → (ι → ℝ → ℝ) → ℝ) (m : ℝ → ℝ) (α τ w : ℝ)
     (hm : ∀ e > 0, 0 ≤ m e)
@@ -272,12 +272,12 @@ theorem eventually_strict_gap (v : ι) (A B : ℝ → ℝ) (N : ℝ → ι → �
   exact lt_of_le_of_ne (hmin e he V hV) (fun heq => hb ⟨V, hV, hdelay, heq.symm⟩)
 
 omit [DecidableEq ι] in
-/-- The last implication of Theorem 2 (B233–B237). At a time with positive integrated
-available rate, take a family of minimizing policies which uses the capped total (B233).
-If (42) strictly separates every policy leaving a fixed fraction uncovered after giving
-more than a fixed positive total, the minimizing family's coverage tends to one from
-positive group sizes. Here `H ε U` is the burden at size `ε`; there is no assertion that a
-minimizer exists, that every minimizer uses the capped total, or that (42) is automatic. -/
+/-- Fixed-time implication of Theorem 2 (B233–B237). At a time of positive integrated
+availability, the specified family `U` eventually is feasible, uses the capped total, and has
+cost `m ε`. If every feasible schedule meeting each fixed delay test eventually costs strictly
+more than `m ε`, uniformly over those schedules, then the coverage of `U` tends to one as
+`ε` decreases to zero. Here `m ε` is the selected schedule's value, not necessarily a lower
+bound on feasible costs. This result neither assumes nor constructs a globally optimal family. -/
 theorem tendsto_coverage_of_gap (v : ι) (A B : ℝ → ℝ) (N : ℝ → ι → ℝ)
     (H : ℝ → (ι → ℝ → ℝ) → ℝ) (m : ℝ → ℝ) (U : ℝ → ι → ℝ → ℝ) {t : ℝ} (ht : 0 ≤ t)
     (hpos : 0 < doses (availableRate A B) t)
@@ -307,10 +307,12 @@ theorem tendsto_coverage_of_gap (v : ι) (A B : ℝ → ℝ) (N : ℝ → ι →
     exact (hF.size v t ht).trans hs.le
 
 omit [DecidableEq ι] in
-/-- A single selection of optimal schedules for all observation times, as in (43). The
-input is pointwise existence at positive group sizes of a feasible minimizing schedule using
-the capped cumulative capacity at every time (B233), not existence of a converging selection.
-The neighborhood in (42) may depend on the observation time and the two delay thresholds. -/
+/-- A single selection of optimal schedules for all observation times, as in (43). Unlike
+the fixed-time implication, `m ε` here bounds every feasible cost from below and, for each
+positive size, is attained by some feasible schedule using the capped total at every time
+(B233). Select one such family first: it is optimal at every positive size and its coverage
+tends to one at every time of positive integrated availability. The threshold in (42) may
+depend on the observation time and delay thresholds; convergence is pointwise in time. -/
 theorem exists_optimal_coverage_limit (v : ι) (A B : ℝ → ℝ) (N : ℝ → ι → ℝ)
     (H : ℝ → (ι → ℝ → ℝ) → ℝ) (m : ℝ → ℝ)
     (hsize : ∀ᶠ ε in 𝓝[>] (0 : ℝ), N ε v = ε)
