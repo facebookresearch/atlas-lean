@@ -46,12 +46,18 @@ example : compositionOddMinusEven 3 (· = Composition.single 3 (by decide)) = 1 
 
 -- The part after a small part may equal the threshold precisely when it is last.
 example : IsHuangSmallPartPlacement 2 [2, 1, 2] := by
-  rw [isHuangSmallPartPlacement_iff_forall_fin]
-  decide
+  intro i a hi ha
+  obtain ⟨hi', rfl⟩ := List.getElem?_eq_some_iff.mp hi
+  change i < 3 at hi'
+  have : i = 0 ∨ i = 1 ∨ i = 2 := by omega
+  rcases this with rfl | rfl | rfl
+  · exact (Nat.lt_irrefl 2 ha).elim
+  · exact ⟨by decide, ⟨2, rfl, le_rfl⟩, 2, rfl, Or.inl rfl⟩
+  · exact (Nat.lt_irrefl 2 ha).elim
 
 example : ¬ IsHuangSmallPartPlacement 2 [2, 1, 2, 2] := by
-  rw [isHuangSmallPartPlacement_iff_forall_fin]
-  decide
+  intro h
+  simpa using (h 1 1 rfl (by decide)).2.2
 
 -- The only source composition of four with one exceptional part is [4].
 example : Nat.card {c : Composition 5 //
