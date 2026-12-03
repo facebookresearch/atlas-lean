@@ -95,27 +95,6 @@ public theorem isLinearlyRecurrentSeq_const {α : Type*} (c : α) :
 /-! ### Section 4: classification mod `p` -/
 
 
-/-- **Return to the initial coefficient vector modulo $p$.** Let $p$ be a prime, let
-$m \in \mathbb{N}$, and let $P$ be a Laurent polynomial with integer coefficients in variables
-$x_1, \dots, x_r$ with $\deg P \le m + 1$, where $\deg P$ is the largest absolute value of an
-exponent of a single variable in a monomial occurring in $P$ (and $0$ if $P = 0$). Let
-$T = \{-m, \dots, m\}^r$. Then there is $t_0 \in \mathbb{N}$ such that for every $n \in \mathbb{N}$
-for which $p$ does not divide the constant term of $P^n$, there is $j < p^{t_0}$ such that for
-every $i \in T$ the coefficient of $x^{-i}$ in $P^{p^{t_0} n + j}$ is congruent modulo $p$ to $1$
-if $i = 0$ and to $0$ otherwise.
-
-Equivalently, writing $V(n)$ for the vector of coefficients of $x^{-i}$ in $P^n$, $i \in T$,
-reduced modulo $p$, the block $V(p^{t_0} n), \dots, V(p^{t_0} n + p^{t_0} - 1)$ contains $V(0)$.
-
-Source: Nadav Kohen, *A Linear Representation for Constant Term Sequences mod p^a with
-Applications to Uniform Recurrence*, Journal of Integer Sequences 29 (2026), Article 26.4.2,
-Proposition 15 (`jis-2026-26.4.2-prop-15`). -/
-public theorem_wanted exists_sigma_pow_V_contains_V_zero {r p : ℕ} (hp : p.Prime)
-    (P : AddMonoidAlgebra ℤ (Fin r → ℤ)) (m : ℕ) (hm : laurentDeg P ≤ m + 1) :
-    ∃ t₀ : ℕ, ∀ n : ℕ, ¬ (p : ℤ) ∣ (P ^ n).coeff 0 → ∃ j < p ^ t₀,
-      ∀ i ∈ Fintype.piFinset (fun _ : Fin r => Finset.Icc (-(m : ℤ)) m),
-        (P ^ (p ^ t₀ * n + j)).coeff (-i) ≡ if i = 0 then 1 else 0 [ZMOD p]
-
 /-- **Linear recurrence of constant terms modulo $p$.** Let $p$ be a prime and let $P, Q$ be
 Laurent polynomials with integer coefficients in $r$ variables; write $\operatorname{ct}[f]$ for
 the constant term of $f$. Suppose $p \nmid \operatorname{ct}[P^n Q]$ for some $n \in \mathbb{N}$.
@@ -197,33 +176,6 @@ public theorem_wanted constantTerm_tilde_zero_density {r p a : ℕ} (hp : p.Prim
       (AddMonoidAlgebra.mapDomain (fun j => p • j) Pt).coeff j [ZMOD (p : ℤ) ^ a])
     (h : ∃ n₀, (p : ℤ) ∣ (Pt ^ n₀).coeff 0) (Q : AddMonoidAlgebra ℤ (Fin r → ℤ)) :
     ({n : ℕ | (p : ℤ) ^ a ∣ (Pt ^ n * Q).coeff 0} : Set ℕ).HasDensity 1
-
-/-- **Return to the initial coefficient vector modulo $p^a$.** Let $p$ be a prime, let
-$a, m \in \mathbb{N}$, and let $\tilde P$ be a Laurent polynomial with integer coefficients in
-variables $x_1, \dots, x_r$ such that for every $j \in \mathbb{Z}^r$ the coefficients of $x^j$ in
-$\tilde P(x_1, \dots, x_r)^p$ and in $\tilde P(x_1^p, \dots, x_r^p)$ are congruent modulo $p^a$.
-Suppose $\deg \tilde P \le m + 1$, where $\deg \tilde P$ is the largest absolute value of an
-exponent of a single variable in a monomial occurring in $\tilde P$ (and $0$ if $\tilde P = 0$),
-and let $T = \{-m, \dots, m\}^r$. Then there is $t_0 \in \mathbb{N}$ such that for every
-$n \in \mathbb{N}$ for which $p$ does not divide the constant term of $\tilde P^n$, there is
-$j < p^{t_0}$ such that for every $i \in T$ the coefficient of $x^{-i}$ in
-$\tilde P^{p^{t_0} n + j}$ is congruent modulo $p^a$ to $1$ if $i = 0$ and to $0$ otherwise.
-
-Equivalently, writing $\tilde V(n)$ for the vector of coefficients of $x^{-i}$ in $\tilde P^n$,
-$i \in T$, reduced modulo $p^a$, some $\tilde V(p^{t_0} n + j)$ with $j < p^{t_0}$ equals
-$\tilde V(0)$. This is the analogue modulo $p^a$ of Proposition 15.
-
-Source: Nadav Kohen, *A Linear Representation for Constant Term Sequences mod p^a with
-Applications to Uniform Recurrence*, Journal of Integer Sequences 29 (2026), Article 26.4.2,
-Proposition 32 (`jis-2026-26.4.2-prop-32`). -/
-public theorem_wanted exists_sigma_pow_V_contains_V_zero_tilde {r p a : ℕ} (hp : p.Prime)
-    (Pt : AddMonoidAlgebra ℤ (Fin r → ℤ))
-    (hPt : ∀ j, (Pt ^ p).coeff j ≡
-      (AddMonoidAlgebra.mapDomain (fun j => p • j) Pt).coeff j [ZMOD (p : ℤ) ^ a])
-    (m : ℕ) (hm : laurentDeg Pt ≤ m + 1) :
-    ∃ t₀ : ℕ, ∀ n : ℕ, ¬ (p : ℤ) ∣ (Pt ^ n).coeff 0 → ∃ j < p ^ t₀,
-      ∀ i ∈ Fintype.piFinset (fun _ : Fin r => Finset.Icc (-(m : ℤ)) m),
-        (Pt ^ (p ^ t₀ * n + j)).coeff (-i) ≡ if i = 0 then 1 else 0 [ZMOD (p : ℤ) ^ a]
 
 /-- **Linear recurrence of constant terms modulo $p^a$.** Let $p$ be a prime, let $a \ge 1$, and
 let $P, Q$ be Laurent polynomials with integer coefficients in $r$ variables; write

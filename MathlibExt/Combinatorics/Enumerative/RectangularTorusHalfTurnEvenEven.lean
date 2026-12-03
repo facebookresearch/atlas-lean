@@ -35,7 +35,9 @@ open scoped BigOperators
 
 namespace MetaMathlibExt
 
-private theorem card_reflection_fixed (n : ℕ) [NeZero n] (hn : Even n) (a : ZMod n) :
+/-- **Fixed residues of an even shifted reflection.** For positive even `n`, the reflection
+`x ↦ -1 - x - a` of `ZMod n` fixes two residues if `a.val` is odd, and none otherwise. -/
+public theorem card_reflection_shift_solutions_even (n : ℕ) [NeZero n] (hn : Even n) (a : ZMod n) :
     Fintype.card {x : ZMod n // x = -1 - x - a} = if Odd a.val then 2 else 0 := by
   rw [Fintype.card_subtype]
   by_cases ha : Odd a.val
@@ -70,7 +72,13 @@ private theorem card_reflection_fixed (n : ℕ) [NeZero n] (hn : Even n) (a : ZM
         (Nat.not_odd_iff_even.mp ha)) x
     rw [ite_eq_right ha, hs, Finset.card_empty]
 
-private theorem card_odd_shifts (n : ℕ) [NeZero n] (hn : Even n) :
+end MetaMathlibExt
+
+namespace ZMod
+
+/-- **Odd representatives modulo an even modulus.** For positive even `n`, exactly `n / 2`
+residues in `ZMod n` have odd canonical representatives. -/
+public theorem card_filter_odd_val (n : ℕ) [NeZero n] (hn : Even n) :
     (Finset.univ.filter fun a : ZMod n => Odd a.val).card = n / 2 := by
   have hmod := Nat.even_iff.mp hn
   have hval (i : Fin (n / 2)) : ((2 * i.val + 1 : ℕ) : ZMod n).val = 2 * i.val + 1 :=
@@ -84,6 +92,10 @@ private theorem card_odd_shifts (n : ℕ) [NeZero n] (hn : Even n) :
         change ((2 * (a.val.val / 2) + 1 : ℕ) : ZMod n) = a.val
         rw [show 2 * (a.val.val / 2) + 1 = a.val.val by omega, ZMod.natCast_zmod_val]) }
   simpa only [Fintype.card_fin, Fintype.card_subtype] using (Fintype.card_congr e).symm
+
+end ZMod
+
+namespace MetaMathlibExt
 
 private theorem fixedTilingCount_torusHalfTurn {T : Type*} [Fintype T] [DecidableEq T]
     (n m : ℕ) [NeZero n] [NeZero m] (hn : Even n) (hm : Even m) (a : ZMod n) (b : ZMod m)
@@ -130,8 +142,8 @@ private theorem fixedTilingCount_torusHalfTurn {T : Type*} [Fintype T] [Decidabl
       (Equiv.subtypeEquivRight fun ⟨x, y⟩ => by
         simp only [φ, cellR2, sub_add_eq_sub_sub, Prod.mk.injEq]
         exact and_congr eq_comm eq_comm).trans Equiv.subtypeProdEquivProd
-    rw [Fintype.card_congr e, Fintype.card_prod, card_reflection_fixed n hn,
-      card_reflection_fixed m hm]
+    rw [Fintype.card_congr e, Fintype.card_prod, card_reflection_shift_solutions_even n hn,
+      card_reflection_shift_solutions_even m hm]
     by_cases ha : Odd a.val <;> by_cases hb : Odd b.val <;> simp [ha, hb]
   have htile : Fintype.card {d : T // σ d = d} = tileFixedCount σ 1 := by
     rw [tileFixedCount]
@@ -170,7 +182,7 @@ public theorem rectangularTorus_r2_even_even {T : Type*} [Fintype T] [DecidableE
         (Finset.univ.filter fun b : ZMod m => Odd b.val) := by
       ext ab
       simp [s, p]
-    rw [hprod, Finset.card_product, card_odd_shifts n hn, card_odd_shifts m hm]
+    rw [hprod, Finset.card_product, ZMod.card_filter_odd_val n hn, ZMod.card_filter_odd_val m hm]
   have hfour : 4 * ((n / 2) * (m / 2)) = n * m := calc
     _ = (2 * (n / 2)) * (2 * (m / 2)) := by ring
     _ = n * m := by

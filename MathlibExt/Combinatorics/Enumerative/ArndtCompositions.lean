@@ -58,6 +58,21 @@ def arndtCompositionCount (S : ℕ → Prop) [DecidablePred S] (n k : ℕ) : ℕ
     (∀ i, 0 < c i ∧ S (c i)) ∧
       ∀ i j : Fin k, (i : ℕ) % 2 = 0 → (j : ℕ) = i + 1 → c j < c i).card
 
+/-- **Restricting the allowed parts to positive integers.** For a decidable set $S$ of
+natural numbers, the Arndt composition counts for $S$ and $S \cap \mathbb{N}_{>0}$ agree:
+all parts of an Arndt composition are already positive. -/
+theorem arndtCompositionCount_pos_and (S : ℕ → Prop) [DecidablePred S] (n k : ℕ) :
+    arndtCompositionCount (fun i => 0 < i ∧ S i) n k = arndtCompositionCount S n k := by
+  unfold arndtCompositionCount
+  congr 1
+  apply Finset.filter_congr
+  intro c _
+  constructor
+  · rintro ⟨hc, hd⟩
+    exact ⟨fun i => ⟨(hc i).1, (hc i).2.2⟩, hd⟩
+  · rintro ⟨hc, hd⟩
+    exact ⟨fun i => ⟨(hc i).1, hc i⟩, hd⟩
+
 /-- **Arndt compositions of 6 with two parts.** There are exactly $2$ Arndt compositions of $6$
 with two parts.
 
