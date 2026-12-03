@@ -12,3 +12,4 @@
 - [Final-size relation (Kermack–McKendrick 1927)](final-size.md)
 - [Final-size equation (Kermack–McKendrick 1927)](final-size-eq.md)
 - [Asymptotic speed of propagation for the spatial Kermack–McKendrick epidemic](asymptotic-speed-of-propagation-for-the-spatial-kendall-type-epidemic.md)
+- [Final symptomatic size of epidemics](final-symptomatic-size-of-epidemics/README.md)

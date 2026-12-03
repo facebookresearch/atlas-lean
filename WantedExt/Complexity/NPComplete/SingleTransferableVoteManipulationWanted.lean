@@ -61,8 +61,10 @@ reduction from every language in `NP`
 (`Cslib.CookLevin.PolyManyOneRed`).
 -/
 
-/-- An instance: the candidates `C` (in the fixed tie-breaking order), the sincere preferences
-`V` (each a list of all candidates, most preferred first), and the distinguished candidate `c`. -/
+/-- An instance of SINGLE TRANSFERABLE VOTE MANIPULATION is a value of type
+`List ℕ × List (List ℕ) × ℕ`: the candidates `C` (in the fixed tie-breaking order), the sincere
+preferences `V` (lists of candidates, most preferred first; in a well-formed instance each lists
+every candidate exactly once), and the distinguished candidate `c`. -/
 abbrev SingleTransferableVoteManipulationInstance := List ℕ × List (List ℕ) × ℕ
 
 /-- The candidate a ballot counts for while the candidates `R` remain: its most preferred
@@ -86,7 +88,8 @@ def winner (C : List ℕ) (ballots : List (List ℕ)) : Option ℕ :=
   ((eliminate ballots)^[C.length - 1] C).head?
 
 /-- Well-formedness of an instance: the candidates are listed without repetition, `c` is a
-candidate, and every sincere preference ranks every candidate exactly once. -/
+candidate, and every sincere preference is a permutation of the list `C` (`List.Perm`): it ranks
+every candidate exactly once and contains no other label. -/
 def WellFormed (i : SingleTransferableVoteManipulationInstance) : Prop :=
   i.1.Nodup ∧ i.2.2 ∈ i.1 ∧ ∀ b ∈ i.2.1, b.Perm i.1
 

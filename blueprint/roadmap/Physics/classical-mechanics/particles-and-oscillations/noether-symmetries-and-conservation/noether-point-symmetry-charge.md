@@ -16,14 +16,6 @@ $$
 
 Claim. For every solution $q$, the function $Q(t) = \partial_v L(t, q(t), \dot q(t)) \cdot \xi(q(t)) - F(t, q(t))$ is constant on $I$. When $F = 0$ (a strict symmetry) the charge is $\partial_v L \cdot \xi$.
 
-## Depends on
-
-None.
-
-## Proof depends on
-
-None.
-
 ## Expansion
 
 Differentiate: $\dot Q = \big(\tfrac{d}{dt}\partial_v L\big) \cdot \xi + \partial_v L \cdot D\xi\, \dot q - (\partial_t F + \partial_q F \cdot \dot q)$. Replace the first term by $\partial_q L \cdot \xi$ using the Euler–Lagrange equation; then $(\ast)$ at $(t, q(t), \dot q(t))$ gives $\dot Q = 0$. Condition $(\ast)$ is the derivative at $s = 0$ of $L(t, \Phi_s(q), D\Phi_s(q) v)$ for the local flow $\Phi_s$ of $\xi$, required to equal the total derivative of $F$ along every curve; it is weaker than invariance of the action for all $s$, and it is exactly what the proof uses. Vector fields that also depend on $t$ add the term $\partial_v L \cdot \partial_t \xi$ on the left of $(\ast)$, with the same proof. The boundary term matters: for a free particle, $L = \tfrac12 m |v|^2$, the Galilean boost generator $\xi = t\, e$ satisfies the time-dependent condition only with $F = m\, e \cdot q$, and its charge $-m\, e \cdot (q - t \dot q)$ records the initial position. Worked cases: [rotations and angular momentum](angular-momentum-from-rotation-invariance.md); time translations give the [energy function](energy-function-conservation.md), whose conservation is proved directly because a time shift is not a point transformation of $U$. Related library material at the linked revision: the Hamiltonian version for affine symplectic actions (Souriau's moment map, `AffineSymplecticAction.noether` in [`PhyslibAlpha/ClassicalMechanics/MomentMap/Basic.lean`](https://github.com/leanprover-community/physlib/blob/7d983883c51c3b2519026b9fff4a1d9d6bc44ad2/PhyslibAlpha/ClassicalMechanics/MomentMap/Basic.lean#L414)), the invariance of the Euler–Lagrange equations under adding a total time derivative (`totalTimeDerivative_hasVarGradientAt_equivalence` in [`Physlib/ClassicalMechanics/Lagrangian/TotalDerivativeEquivalence.lean`](https://github.com/leanprover-community/physlib/blob/7d983883c51c3b2519026b9fff4a1d9d6bc44ad2/Physlib/ClassicalMechanics/Lagrangian/TotalDerivativeEquivalence.lean#L272)), and the Noether identity for the Dirac current in the formal QED jet algebra (`current_conservation` in [`PhyslibAlpha/Particles/QED/CurrentCoupling.lean`](https://github.com/leanprover-community/physlib/blob/7d983883c51c3b2519026b9fff4a1d9d6bc44ad2/PhyslibAlpha/Particles/QED/CurrentCoupling.lean#L151)). The converse direction and Noether's second theorem on infinite-dimensional symmetry groups are not claimed.

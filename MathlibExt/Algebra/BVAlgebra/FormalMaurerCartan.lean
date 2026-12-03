@@ -30,11 +30,13 @@ ring in which `2` and `3` are invertible. Assume the `dΔ`-condition
 equation `dΦ + ½ [Φ, Φ] = 0`.
 
 The sequence is built one term at a time. At order `k`, the obstruction
-`Oₖ = ∑_{i + j = k} [φᵢ, φⱼ]` is `Δ`-exact, since `[φᵢ, φⱼ] = -Δ(φᵢ φⱼ)` for `Δ`-closed `φᵢ` of
-even degree, and `d`-closed: by the lower order equations, `2 dOₖ` is twice the sum of the
-`[φₐ, [φ_b, φ_c]]` over `a + b + c = k`, which vanishes by the graded Jacobi identity
-(`DGBVAlgebra.d_obstruction`). By the `dΔ`-condition, `Oₖ = dΔz`, where `z` may be replaced by
-its component of degree `3`, and `φₖ = -½ Δz` solves the equation of order `k`.
+`Oₖ = ∑_{i + j = k} [φᵢ, φⱼ]` is `Δ`-exact, since `[φᵢ, φⱼ] = -Δ(φᵢ φⱼ)` for `Δ`-closed `φᵢ` of even
+degree, and `d`-closed (`DGBVAlgebra.d_obstruction`). For the latter, the lower order equations give
+`2 dOₖ = 2 T`, where `T` is the sum of the `[φₐ, [φ_b, φ_c]]` over `a + b + c = k`. The graded
+Jacobi identity and a reindexing of this triple sum give `3 • T = 0`, so `T = 0` because `3` is
+invertible; then `2 • dOₖ = 0`, and `dOₖ = 0` because `2` is invertible. By the `dΔ`-condition,
+`Oₖ = dΔz`, where `z` may be replaced by its component of degree `3`, and `φₖ = -½ Δz` solves the
+equation of order `k`.
 
 This is the recursion for a single seed `φ₁` of degree `2`, not the whole of Huybrechts'
 Proposition 6.A.12 (which builds one solution `Φ ∈ 𝒜 ⊗ ℂ[H(𝒜)*]` over all of the cohomology);
@@ -199,7 +201,9 @@ theorem delta_obstruction {φ : ℕ → A} (hφ : ∀ i, φ i ∈ 𝒜 2)
 
 /-- **The obstruction is `d`-closed.** Let `φ` be a sequence of elements of degree `2` with
 `φ₀ = 0`, solving the Maurer–Cartan equations `2 dφⱼ + ∑_{a + b = j} [φₐ, φ_b] = 0` of all orders
-`j < k`. If `2` and `3` are invertible, then `d (∑_{i + j = k} [φᵢ, φⱼ]) = 0`. -/
+`j < k`. If `2` and `3` are invertible, then `d (∑_{i + j = k} [φᵢ, φⱼ]) = 0`. (In the proof,
+invertibility of `3` turns `3 • T = 0`, for the triple sum `T` of the `[φₐ, [φ_b, φ_c]]`, into
+`T = 0`, and invertibility of `2` then cancels the factor `2` of `2 • dOₖ = 2 T`.) -/
 theorem d_obstruction [Invertible (2 : R)] [Invertible (3 : R)] {φ : ℕ → A}
     (hφ : ∀ i, φ i ∈ 𝒜 2) (h0 : φ 0 = 0) {k : ℕ}
     (hMC : ∀ j < k, (2 : R) • G.d (φ j) + G.obstruction φ j = 0) :
