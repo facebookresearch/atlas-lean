@@ -189,6 +189,16 @@ example (M : MDP St Ac ℝ) (γ : ℝ) (hM : M.Stochastic) (hγ0 : 0 ≤ γ) (h�
     _ ≤ _ := (dist_le_pi_dist _ _ a).trans (dist_le_pi_dist _ _ t)
     _ ≤ |u - u'| := (absorbing_state_lemma hM hγ0 hγ1 s).2.2.1 u u'
 
+example (M : MDP St Ac ℝ) (γ : ℝ) (hM : M.Stochastic) (hγ0 : 0 ≤ γ) (hγ1 : γ < 1) (s t : St)
+    (a : Ac) (u u' : ℝ) (π : St → Ac) :
+    |qValue (M.absorbing γ s u) γ (policyValue (M.absorbing γ s u) γ (hM.absorbing γ s u) hγ0 hγ1 π)
+        t a -
+      qValue (M.absorbing γ s u') γ
+        (policyValue (M.absorbing γ s u') γ (hM.absorbing γ s u') hγ0 hγ1 π) t a| ≤ |u - u'| :=
+  calc _ = dist _ _ := (Real.dist_eq _ _).symm
+    _ ≤ _ := (dist_le_pi_dist _ _ a).trans (dist_le_pi_dist _ _ t)
+    _ ≤ |u - u'| := (absorbing_state_lemma hM hγ0 hγ1 s).2.2.2 u u' π
+
 #print axioms MDP.Stochastic.absorbing
 #print axioms policyValue_absorbing_self
 #print axioms optimalValue_absorbing_self
