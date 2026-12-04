@@ -1261,10 +1261,10 @@ private theorem ι_map_mapHomotopyPlusSingleIso_inv_app_eq (M : C) :
   dsimp only [q, z, HomotopyCategory.Plus.singleFunctor,
     HomotopyCategory.Plus.singleFunctors, HomotopyCategory.Plus.ι,
     HomotopyCategory.singleFunctor, HomotopyCategory.singleFunctors,
-    F.mapHomotopyCategoryPlus, SingleFunctors.lift, SingleFunctors.postcomp,
+    CategoryTheory.Functor.mapHomotopyCategoryPlus, SingleFunctors.lift, SingleFunctors.postcomp,
     ObjectProperty.lift, ObjectProperty.ι, inducedFunctor, CochainComplex.singleFunctor,
     Functor.comp_obj] at hfinish ⊢
-  simpa only [Category.assoc] using hfinish
+  simpa only [Category.assoc, Category.id_comp, Category.comp_id] using hfinish
 
 private theorem mapSingleQhIso_inv_app_eq (M : C) :
     (mapSingleQhIso F 0).inv.app M =
