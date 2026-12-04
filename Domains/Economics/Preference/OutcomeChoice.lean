@@ -27,10 +27,10 @@ along `t ↦ o (Function.update σ i t)`, and a best response is a greatest elem
 preference on a menu of own actions. Osborne and Rubinstein (§2.1) define a strategic game by
 preference relations on action profiles (Definition 11.1) and, right after it, by preferences on a
 set of consequences reached through a function of the profile; the pullback turns the second form
-into the first. Best-response sets are those of §2.2, after Definition 14.1. A finite nonempty
-menu always has one (`Preference.choice_nonempty`). When `P i` is represented by a
-real utility, these are exactly the best responses `StrategicGame.IsBestResponse` of the game whose
-payoffs are the utilities of outcomes, and of the game whose costs are their negatives.
+into the first. Best-response sets are those of §2.2, after Definition 14.1. Every finite nonempty
+menu contains a best response relative to that menu (`Preference.choice_nonempty`). On the full
+menu of own actions, these choices are exactly `StrategicGame.IsBestResponse` when the game's
+payoffs are the representing utilities of outcomes, or its costs are their negatives.
 
 Changing one coordinate of a profile leaves the others alone, so an additively separable aggregate
 changes by the difference in that coordinate's term; a change on a finite set of coordinates is the
@@ -203,8 +203,9 @@ theorem isBestResponse_iff_mem_bestResponsesOn {G : StrategicGame ι S}
   (isBestResponse_iff_isOutcomeBestResponse hu hG i σ s).trans
     (isOutcomeBestResponse_iff_mem_bestResponsesOn P o i σ s)
 
-/-- A profile is a Nash equilibrium of `G` exactly when every coordinate is an outcome best
-response. -/
+/-- Suppose `u i` represents player `i`'s preference `P i` for every player, and
+`G.payoff i τ = u i (o τ)` for every player and profile `τ`. Then `σ` is a Nash equilibrium of
+`G` if and only if each `σ i` is an outcome best response among all of player `i`'s actions. -/
 theorem isNash_iff_forall_isOutcomeBestResponse {G : StrategicGame ι S}
     {P : ι → Preference X} {u : ι → X → ℝ} {o : ((i : ι) → S i) → X}
     (hu : ∀ i, (P i).Represents (u i)) (hG : ∀ i σ, G.payoff i σ = u i (o σ))
@@ -271,20 +272,24 @@ interpersonal scales: they are not determined by the individual preferences. -/
 def welfare (w : ι → ℝ) (u : ι → X → ℝ) (x : X) : ℝ :=
   ∑ i, w i * u i x
 
-/-- **Expectation of a sum of utilities is the sum of the expectations.** -/
+/-- For finite player and outcome types, the expectation of the sum of the players' utilities
+is the sum of their expectations under the same lottery. -/
 theorem expectedUtility_sum [Fintype X] (u : ι → X → ℝ) (p : StdSimplex ℝ X) :
     expectedUtility (fun x => ∑ i, u i x) p = ∑ i, expectedUtility (u i) p := by
   simp only [expectedUtility, Finset.mul_sum]
   exact Finset.sum_comm
 
-/-- **Expected welfare is the weighted sum of individual expected utilities.** -/
+/-- For finite player and outcome types and arbitrary real weights, expected welfare equals
+`∑ i, w i * expectedUtility (u i) p`. Positivity is not required for this identity. -/
 theorem expectedUtility_welfare [Fintype X] (w : ι → ℝ) (u : ι → X → ℝ) (p : StdSimplex ℝ X) :
     expectedUtility (welfare w u) p = ∑ i, w i * expectedUtility (u i) p := by
   simp only [welfare, expectedUtility, Finset.mul_sum]
   rw [Finset.sum_comm]
   exact Finset.sum_congr rfl fun i _ => Finset.sum_congr rfl fun x _ => mul_left_comm _ _ _
 
-/-- With unit weights, welfare of an allocation is `FairDivision.Indivisible.socialWelfare`. -/
+/-- For an allocation of finitely many goods to finitely many players, take each player's
+utility to be the additive value of their own bundle under `v`. With unit weights this welfare
+is `FairDivision.Indivisible.socialWelfare v A` for the same valuations and allocation. -/
 theorem welfare_one_value {γ : Type*} [Fintype γ] [DecidableEq ι] (v : ι → γ → ℝ) (A : γ → ι) :
     welfare (fun _ => 1) (fun i B => FairDivision.Indivisible.value v B i) A =
       FairDivision.Indivisible.socialWelfare v A := by
