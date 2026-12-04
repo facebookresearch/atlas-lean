@@ -11,6 +11,8 @@ module
 public import MathlibExt.Analysis.PDE.PoissonDirichlet
 public import Mathlib.Analysis.Calculus.IteratedDeriv.Defs
 public import Mathlib.Analysis.Convex.Function
+public import Mathlib.Analysis.SpecialFunctions.Gamma.Basic
+public import Mathlib.Analysis.SpecialFunctions.Pow.Real
 public import Mathlib.MeasureTheory.Measure.Hausdorff
 public import Mathlib.MeasureTheory.Measure.Prod
 import Mathlib.Tactic.Linarith
@@ -37,13 +39,13 @@ admissible controls, the hypotheses (A1)–(A8), and the pointwise step of the s
 
 * Space-time functions are curried, `ℝ → ℝᵈ → ℝ` (time first); `Q`-integrals are taken for the
   Lebesgue measure on `ℝ × ℝᵈ` restricted to `(0, T) ×ˢ Ω` (`cylMeasure`), and `Σ`-integrals for
-  the product of Lebesgue measure on `(0, T)` with the `(d - 1)`-dimensional Hausdorff measure on
-  `∂Ω` (`lateralMeasure`).
+  the product of Lebesgue measure on `(0, T)` with the normalized `(d - 1)`-dimensional Hausdorff
+  measure on `∂Ω` (`surfaceMeasure`, `lateralMeasure`).
 * Weak derivatives are carried as explicit witnesses whose `L²` membership is required, so a
   non-integrable function cannot pass a weak-derivative identity through Lean's convention that a
   non-integrable integral is `0`.
-* Boundary values are traces: `γ` is a trace of `v ∈ H¹(Ω)` when smooth compactly supported
-  functions converge to `v` in `H¹(Ω)` and to `γ` in `L²(∂Ω)` (`IsTrace`).
+* Boundary values are traces: `γ ∈ L²(∂Ω)` is a trace of `v ∈ H¹(Ω)` when smooth compactly
+  supported functions converge to `v` in `H¹(Ω)` and to `γ` in `L²(∂Ω)` (`IsTrace`).
 * The equations are tested against products `θ(t) ζ(x)` with `θ ∈ C_c^∞((0, T))` and `ζ` in the
   spatial test space, with the time derivative moved onto `θ`; initial and terminal values are
   values of the `L²(Ω)`-continuous solution (`IsContL2`).
@@ -59,9 +61,11 @@ admissible controls, the hypotheses (A1)–(A8), and the pointwise step of the s
   of Section 2, the weak formulation (2.3) of Theorem 1, the optimality conditions (4.1)–(4.2) of
   Theorem 3, the adjoint system (4.15) and its weak form (4.16) in Theorem 6, the non-negative
   admissible sets (5.1) and Theorem 7 with its proof in Section 5.
-* L. C. Evans, *Partial Differential Equations*, 2nd ed., AMS (2010), §5.2.2 (weak derivatives
+* L. C. Evans, *Partial Differential Equations*, 2nd ed., AMS (2010), §5.2.1–5.2.2 (weak derivatives
   and Sobolev spaces) and §5.5, Theorem 1 (the trace operator as the continuous extension of
   restriction to the boundary).
+* L. C. Evans and R. F. Gariepy, *Measure Theory and Fine Properties of Functions*, revised ed.,
+  CRC Press (2015), Section 2.1, Definition 2.1 (normalized Hausdorff measure).
 -/
 
 open MeasureTheory Set Filter Topology
@@ -78,59 +82,111 @@ variable {d : ℕ}
 /-! ### Tensors -/
 
 /-- **Second-order tensors.** Real `d × d` arrays `A i j`, with the supremum norm of the product
-space. -/
+space.
+
+Source: H. Garcke, K. F. Lam, A. Signori, "Sparse optimal control of a phase field tumour model with
+mechanical effects", *SIAM J. Control Optim.* 59 (2021), 1555–1580 (arXiv:2010.03767v1), Section 1
+(the strain `ℰ(u)` and the tensors `ℰ̄`, `ℰ*`). -/
 abbrev Tensor2 (d : ℕ) := Fin d → Fin d → ℝ
 
-/-- **Fourth-order tensors.** Real arrays `𝒞 i j k l` with four indices in `Fin d`. -/
+/-- **Fourth-order tensors.** Real arrays `𝒞 i j k l` with four indices in `Fin d`.
+
+Source: H. Garcke, K. F. Lam, A. Signori, "Sparse optimal control of a phase field tumour model with
+mechanical effects", *SIAM J. Control Optim.* 59 (2021), 1555–1580 (arXiv:2010.03767v1), Section 1
+(the elasticity tensor `𝒞`). -/
 abbrev Tensor4 (d : ℕ) := Fin d → Fin d → Fin d → Fin d → ℝ
 
-/-- **Double contraction.** `A : B = ∑ᵢ ∑ⱼ Aᵢⱼ Bᵢⱼ`. -/
+/-- **Double contraction.** `A : B = ∑ᵢ ∑ⱼ Aᵢⱼ Bᵢⱼ`.
+
+Source: H. Garcke, K. F. Lam, A. Signori, "Sparse optimal control of a phase field tumour model with
+mechanical effects", *SIAM J. Control Optim.* 59 (2021), 1555–1580 (arXiv:2010.03767v1), Section 1
+(the elastic energy `𝒲` and the contraction `:`). -/
 def contract (A B : Tensor2 d) : ℝ := ∑ i, ∑ j, A i j * B i j
 
-/-- **Squared Frobenius norm.** `|A|² = A : A = ∑ᵢⱼ Aᵢⱼ²`. -/
+/-- **Squared Frobenius norm.** `|A|² = A : A = ∑ᵢⱼ Aᵢⱼ²`.
+
+Source: H. Garcke, K. F. Lam, A. Signori, "Sparse optimal control of a phase field tumour model with
+mechanical effects", *SIAM J. Control Optim.* 59 (2021), 1555–1580 (arXiv:2010.03767v1), (1.2), with
+`|A|` the Frobenius norm, and (1.4). -/
 def frobSq (A : Tensor2 d) : ℝ := contract A A
 
-/-- **Action of a fourth-order tensor.** `(𝒞A)ᵢⱼ = ∑ₖ ∑ₗ 𝒞ᵢⱼₖₗ Aₖₗ`. -/
+/-- **Action of a fourth-order tensor.** `(𝒞A)ᵢⱼ = ∑ₖ ∑ₗ 𝒞ᵢⱼₖₗ Aₖₗ`.
+
+Source: H. Garcke, K. F. Lam, A. Signori, "Sparse optimal control of a phase field tumour model with
+mechanical effects", *SIAM J. Control Optim.* 59 (2021), 1555–1580 (arXiv:2010.03767v1), Section 1
+(the elastic energy `𝒲`). -/
 def apply4 (C : Tensor4 d) (A : Tensor2 d) : Tensor2 d := fun i j => ∑ k, ∑ l, C i j k l * A k l
 
-/-- **Symmetric second-order tensor.** `Aᵢⱼ = Aⱼᵢ` for all `i, j`. -/
+/-- **Symmetric second-order tensor.** `Aᵢⱼ = Aⱼᵢ` for all `i, j`.
+
+Source: H. Garcke, K. F. Lam, A. Signori, "Sparse optimal control of a phase field tumour model with
+mechanical effects", *SIAM J. Control Optim.* 59 (2021), 1555–1580 (arXiv:2010.03767v1), (A1). -/
 def IsSymm2 (A : Tensor2 d) : Prop := ∀ i j, A i j = A j i
 
 /-- **Tensor derivative of a scalar function of a tensor.** For `g : ℝ^{d×d} → ℝ`,
 `g'(A)ᵢⱼ = ∂g/∂Aᵢⱼ (A) = Dg(A)(Eᵢⱼ)`, the Fréchet derivative applied to the matrix unit `Eᵢⱼ`
-(`0` where `g` is not differentiable). -/
+(`0` where `g` is not differentiable).
+
+Source: H. Garcke, K. F. Lam, A. Signori, "Sparse optimal control of a phase field tumour model with
+mechanical effects", *SIAM J. Control Optim.* 59 (2021), 1555–1580 (arXiv:2010.03767v1), Section
+2.2, the tensor derivative `g'(A)` after (A8). -/
 noncomputable def tensorDeriv (g : Tensor2 d → ℝ) (A : Tensor2 d) : Tensor2 d :=
   fun i j => fderiv ℝ g A (Pi.single i (Pi.single j (1 : ℝ)))
 
 /-! ### Measures on the cylinder and its lateral boundary -/
 
-/-- **Surface measure.** The `(d - 1)`-dimensional Hausdorff measure restricted to the boundary
-`∂Ω` (`frontier Ω`). -/
+/-- **Surface measure.** The normalized `(d - 1)`-dimensional Hausdorff measure
+`𝓗^{d-1} = ω_{d-1} 2^{-(d-1)} μH[d - 1]`, with `ω_s = π^{s/2} / Γ(s/2 + 1)`, restricted to the
+boundary `∂Ω` (`frontier Ω`); `μH[s]` is Mathlib's Hausdorff measure, the limit of
+`∑ (diam Cⱼ)^s` over fine covers.
+
+Source: L. C. Evans, R. F. Gariepy, *Measure Theory and Fine Properties of Functions*, revised ed.,
+CRC Press (2015), Section 2.1, Definition 2.1; H. Garcke, K. F. Lam, A. Signori, "Sparse optimal
+control of a phase field tumour model with mechanical effects", *SIAM J. Control Optim.* 59 (2021),
+1555–1580 (arXiv:2010.03767v1), Section 2.1 (the inner product of `L²(Γ)`). -/
 noncomputable def surfaceMeasure (Ω : Set (E d)) : Measure (E d) :=
-  (Measure.hausdorffMeasure ((d : ℝ) - 1)).restrict (frontier Ω)
+  ENNReal.ofReal (Real.pi ^ (((d : ℝ) - 1) / 2) / Real.Gamma (((d : ℝ) - 1) / 2 + 1) /
+      2 ^ ((d : ℝ) - 1)) •
+    (Measure.hausdorffMeasure ((d : ℝ) - 1)).restrict (frontier Ω)
 
 /-- **Lebesgue measure on the cylinder** `Q = (0, T) × Ω`: the Lebesgue measure of `ℝ × ℝᵈ`
-restricted to `Ioo 0 T ×ˢ Ω`. -/
+restricted to `Ioo 0 T ×ˢ Ω`.
+
+Source: H. Garcke, K. F. Lam, A. Signori, "Sparse optimal control of a phase field tumour model with
+mechanical effects", *SIAM J. Control Optim.* 59 (2021), 1555–1580 (arXiv:2010.03767v1),
+(1.1), `Q := Ω × (0, T)`. -/
 noncomputable def cylMeasure (T : ℝ) (Ω : Set (E d)) : Measure (ℝ × E d) :=
   volume.restrict (Ioo 0 T ×ˢ Ω)
 
 /-- **Measure on the lateral boundary** `Σ = (0, T) × ∂Ω`: the product of Lebesgue measure on
-`(0, T)` with `surfaceMeasure Ω`. -/
+`(0, T)` with `surfaceMeasure Ω`.
+
+Source: H. Garcke, K. F. Lam, A. Signori, "Sparse optimal control of a phase field tumour model with
+mechanical effects", *SIAM J. Control Optim.* 59 (2021), 1555–1580 (arXiv:2010.03767v1),
+(1.1), `Σ := Γ × (0, T)`, and (2.2). -/
 noncomputable def lateralMeasure (T : ℝ) (Ω : Set (E d)) : Measure (ℝ × E d) :=
   (volume.restrict (Ioo 0 T)).prod (surfaceMeasure Ω)
 
 /-! ### Spatial function classes -/
 
 /-- **`H¹(Ω)` with a weak gradient.** `v ∈ L²(Ω)` and `Dv i ∈ L²(Ω)` is the weak partial derivative
-`∂ᵢ v` on `Ω` for every `i`. -/
+`∂ᵢ v` on `Ω` for every `i`.
+
+Source: L. C. Evans, *Partial Differential Equations*, 2nd ed., American Mathematical Society
+(2010), §5.2.1–5.2.2 (weak derivatives and the Sobolev spaces `W^{k,p}`). -/
 def IsH1 (Ω : Set (E d)) (v : E d → ℝ) (Dv : Fin d → E d → ℝ) : Prop :=
   MemLp v 2 (volume.restrict Ω) ∧
     ∀ i, MemLp (Dv i) 2 (volume.restrict Ω) ∧ IsWeakPartialDerivOn Ω i v (Dv i)
 
-/-- **Boundary trace.** `γ` is a trace of `v` (with weak gradient `Dv`) on `∂Ω` when some sequence
-of smooth compactly supported functions `φₖ : ℝᵈ → ℝ` satisfies `φₖ → v` and `∂ᵢφₖ → Dv i` in
-`L²(Ω)` and `φₖ → γ` in `L²(∂Ω)` for `surfaceMeasure Ω`. -/
+/-- **Boundary trace.** `γ` is a trace of `v` (with weak gradient `Dv`) on `∂Ω` when
+`γ ∈ L²(∂Ω)` for `surfaceMeasure Ω` and some sequence of smooth compactly supported functions
+`φₖ : ℝᵈ → ℝ` satisfies `φₖ → v` and `∂ᵢφₖ → Dv i` in
+`L²(Ω)` and `φₖ → γ` in `L²(∂Ω)` for `surfaceMeasure Ω`.
+
+Source: L. C. Evans, *Partial Differential Equations*, 2nd ed., American Mathematical Society
+(2010), §5.5, Theorem 1 (trace theorem). -/
 def IsTrace (Ω : Set (E d)) (v : E d → ℝ) (Dv : Fin d → E d → ℝ) (γ : E d → ℝ) : Prop :=
+  MemLp γ 2 (surfaceMeasure Ω) ∧
   ∃ φ : ℕ → E d → ℝ, (∀ k, ContDiff ℝ ∞ (φ k) ∧ HasCompactSupport (φ k)) ∧
     Tendsto (fun k => eLpNorm (φ k - v) 2 (volume.restrict Ω)) atTop (𝓝 0) ∧
     (∀ i, Tendsto (fun k => eLpNorm (partialDeriv i (φ k) - Dv i) 2 (volume.restrict Ω)) atTop
@@ -140,21 +196,33 @@ def IsTrace (Ω : Set (E d)) (v : E d → ℝ) (Dv : Fin d → E d → ℝ) (γ 
 /-- **Weak homogeneous Neumann condition.** For `v ∈ H²(Ω)` with weak gradient `Dv` and weak
 Hessian `D2v`, `∂_n v = 0` on `∂Ω` in the sense of Green's formula:
 `∫_Ω (Δv) ψ + ∇v · ∇ψ = 0` for every smooth compactly supported `ψ : ℝᵈ → ℝ`, where
-`Δv = ∑ᵢ D2v i i`. -/
+`Δv = ∑ᵢ D2v i i`.
+
+Source: H. Garcke, K. F. Lam, A. Signori, "Sparse optimal control of a phase field tumour model with
+mechanical effects", *SIAM J. Control Optim.* 59 (2021), 1555–1580 (arXiv:2010.03767v1), Section 2.1
+(the space `H²_n(Ω)`). -/
 def IsNeumannZero (Ω : Set (E d)) (Dv : Fin d → E d → ℝ) (D2v : Fin d → Fin d → E d → ℝ) :
     Prop :=
   ∀ ψ : E d → ℝ, ContDiff ℝ ∞ ψ → HasCompactSupport ψ →
     ∫ x in Ω, ((∑ i, D2v i i x) * ψ x + ∑ i, Dv i x * partialDeriv i ψ x) = 0
 
 /-- **The space `H²_n(Ω)`.** `v ∈ H¹(Ω)` with weak gradient `Dv`, each `Dv i ∈ H¹(Ω)` with weak
-gradient `D2v i`, and `∂_n v = 0` on `∂Ω` (`IsNeumannZero`). -/
+gradient `D2v i`, and `∂_n v = 0` on `∂Ω` (`IsNeumannZero`).
+
+Source: H. Garcke, K. F. Lam, A. Signori, "Sparse optimal control of a phase field tumour model with
+mechanical effects", *SIAM J. Control Optim.* 59 (2021), 1555–1580 (arXiv:2010.03767v1), Section 2.1
+(the space `H²_n(Ω)`). -/
 def IsH2N (Ω : Set (E d)) (v : E d → ℝ) (Dv : Fin d → E d → ℝ)
     (D2v : Fin d → Fin d → E d → ℝ) : Prop :=
   IsH1 Ω v Dv ∧ (∀ i, IsH1 Ω (Dv i) (D2v i)) ∧ IsNeumannZero Ω Dv D2v
 
 /-- **The displacement space `X(Ω)`.** A vector field `η = (η i)` with components in `H¹(Ω)`
 (weak gradients `Dη i j = ∂ⱼ ηᵢ`), boundary traces `ηΓ i`, and `ηΓ = 0` almost everywhere on
-`Γ_D` for `surfaceMeasure Ω`. -/
+`Γ_D` for `surfaceMeasure Ω`.
+
+Source: H. Garcke, K. F. Lam, A. Signori, "Sparse optimal control of a phase field tumour model with
+mechanical effects", *SIAM J. Control Optim.* 59 (2021), 1555–1580 (arXiv:2010.03767v1), Section 2.1
+(the space `X(Ω)`). -/
 def IsX (Ω ΓD : Set (E d)) (η : Fin d → E d → ℝ) (Dη : Fin d → Fin d → E d → ℝ)
     (ηΓ : Fin d → E d → ℝ) : Prop :=
   ∀ i, IsH1 Ω (η i) (Dη i) ∧ IsTrace Ω (η i) (Dη i) (ηΓ i) ∧
@@ -162,26 +230,44 @@ def IsX (Ω ΓD : Set (E d)) (η : Fin d → E d → ℝ) (Dη : Fin d → Fin d
 
 /-! ### Space-time function classes -/
 
-/-- **Test functions in time.** `θ : ℝ → ℝ` smooth with compact support inside `(0, T)`. -/
+/-- **Test functions in time.** `θ : ℝ → ℝ` smooth with compact support inside `(0, T)`.
+
+Source: L. C. Evans, *Partial Differential Equations*, 2nd ed., American Mathematical Society
+(2010), §5.9.2 (weak time derivatives against `C_c^∞((0, T))`). -/
 def IsTimeTest (T : ℝ) (θ : ℝ → ℝ) : Prop :=
   ContDiff ℝ ∞ θ ∧ HasCompactSupport θ ∧ tsupport θ ⊆ Ioo 0 T
 
 /-- **The space `L²(0, T; H¹(Ω))`.** `v` and the gradient witnesses `Dv i` are in `L²(Q)`, and for
-almost every `t ∈ (0, T)`, `Dv i t` is the weak partial derivative `∂ᵢ (v t)` on `Ω`. -/
+almost every `t ∈ (0, T)`, `Dv i t` is the weak partial derivative `∂ᵢ (v t)` on `Ω`.
+
+Source: L. C. Evans, *Partial Differential Equations*, 2nd ed., American Mathematical Society
+(2010), §5.9.2 (the spaces `Lᵖ(0, T; X)`); H. Garcke, K. F. Lam, A. Signori, "Sparse optimal control
+of a phase field tumour model with mechanical effects", *SIAM J. Control Optim.* 59 (2021),
+1555–1580 (arXiv:2010.03767v1), Theorem 1. -/
 def IsL2H1 (T : ℝ) (Ω : Set (E d)) (v : ℝ → E d → ℝ) (Dv : Fin d → ℝ → E d → ℝ) : Prop :=
   MemLp (Function.uncurry v) 2 (cylMeasure T Ω) ∧
     (∀ i, MemLp (Function.uncurry (Dv i)) 2 (cylMeasure T Ω)) ∧
     ∀ᵐ t ∂(volume.restrict (Ioo 0 T)), ∀ i, IsWeakPartialDerivOn Ω i (v t) (Dv i t)
 
 /-- **`L²(0, T; H¹(Ω))` with a lateral trace.** `IsL2H1 T Ω v Dv`, `vΓ ∈ L²(Σ)`, and for almost
-every `t ∈ (0, T)`, `vΓ t` is a trace of `v t` on `∂Ω`. -/
+every `t ∈ (0, T)`, `vΓ t` is a trace of `v t` on `∂Ω`.
+
+Source: L. C. Evans, *Partial Differential Equations*, 2nd ed., American Mathematical Society
+(2010), §5.9.2 and §5.5, Theorem 1; H. Garcke, K. F. Lam, A. Signori, "Sparse optimal control of a
+phase field tumour model with mechanical effects", *SIAM J. Control Optim.* 59 (2021), 1555–1580
+(arXiv:2010.03767v1), Theorem 1, (2.3). -/
 def IsL2H1Trace (T : ℝ) (Ω : Set (E d)) (v : ℝ → E d → ℝ) (Dv : Fin d → ℝ → E d → ℝ)
     (vΓ : ℝ → E d → ℝ) : Prop :=
   IsL2H1 T Ω v Dv ∧ MemLp (Function.uncurry vΓ) 2 (lateralMeasure T Ω) ∧
     ∀ᵐ t ∂(volume.restrict (Ioo 0 T)), IsTrace Ω (v t) (fun i => Dv i t) (vΓ t)
 
 /-- **The space `L²(0, T; H²_n(Ω))`.** `IsL2H1 T Ω v Dv`, each `IsL2H1 T Ω (Dv i) (D2v i)`, and for
-almost every `t ∈ (0, T)` the weak Neumann condition `∂_n (v t) = 0` (`IsNeumannZero`). -/
+almost every `t ∈ (0, T)` the weak Neumann condition `∂_n (v t) = 0` (`IsNeumannZero`).
+
+Source: L. C. Evans, *Partial Differential Equations*, 2nd ed., American Mathematical Society
+(2010), §5.9.2 (the spaces `Lᵖ(0, T; X)`); H. Garcke, K. F. Lam, A. Signori, "Sparse optimal control
+of a phase field tumour model with mechanical effects", *SIAM J. Control Optim.* 59 (2021),
+1555–1580 (arXiv:2010.03767v1), Theorem 1. -/
 def IsL2H2N (T : ℝ) (Ω : Set (E d)) (v : ℝ → E d → ℝ) (Dv : Fin d → ℝ → E d → ℝ)
     (D2v : Fin d → Fin d → ℝ → E d → ℝ) : Prop :=
   IsL2H1 T Ω v Dv ∧ (∀ i, IsL2H1 T Ω (Dv i) (D2v i)) ∧
@@ -189,14 +275,24 @@ def IsL2H2N (T : ℝ) (Ω : Set (E d)) (v : ℝ → E d → ℝ) (Dv : Fin d →
       IsNeumannZero Ω (fun i => Dv i t) (fun i j => D2v i j t)
 
 /-- **The space `L^∞(0, T; H¹(Ω))`.** There is a constant `C` with `‖v t‖_{L²(Ω)} ≤ C` and
-`‖Dv i t‖_{L²(Ω)} ≤ C` for almost every `t ∈ (0, T)` and every `i`. -/
+`‖Dv i t‖_{L²(Ω)} ≤ C` for almost every `t ∈ (0, T)` and every `i`.
+
+Source: L. C. Evans, *Partial Differential Equations*, 2nd ed., American Mathematical Society
+(2010), §5.9.2 (the spaces `L^∞(0, T; X)`); H. Garcke, K. F. Lam, A. Signori, "Sparse optimal
+control of a phase field tumour model with mechanical effects", *SIAM J. Control Optim.* 59 (2021),
+1555–1580 (arXiv:2010.03767v1), Theorem 1. -/
 def IsLinfH1 (T : ℝ) (Ω : Set (E d)) (v : ℝ → E d → ℝ) (Dv : Fin d → ℝ → E d → ℝ) : Prop :=
   ∃ C : ℝ, ∀ᵐ t ∂(volume.restrict (Ioo 0 T)),
     eLpNorm (v t) 2 (volume.restrict Ω) ≤ ENNReal.ofReal C ∧
       ∀ i, eLpNorm (Dv i t) 2 (volume.restrict Ω) ≤ ENNReal.ofReal C
 
 /-- **Continuity into `L²(Ω)` on `[0, T]`.** `v t ∈ L²(Ω)` for every `t ∈ [0, T]`, and
-`‖v t - v s‖_{L²(Ω)} → 0` as `t → s` within `[0, T]`, for every `s ∈ [0, T]`. -/
+`‖v t - v s‖_{L²(Ω)} → 0` as `t → s` within `[0, T]`, for every `s ∈ [0, T]`.
+
+Source: L. C. Evans, *Partial Differential Equations*, 2nd ed., American Mathematical Society
+(2010), §5.9.2 (the spaces `C([0, T]; X)`); H. Garcke, K. F. Lam, A. Signori, "Sparse optimal
+control of a phase field tumour model with mechanical effects", *SIAM J. Control Optim.* 59 (2021),
+1555–1580 (arXiv:2010.03767v1), Theorem 1. -/
 def IsContL2 (T : ℝ) (Ω : Set (E d)) (v : ℝ → E d → ℝ) : Prop :=
   (∀ t ∈ Icc 0 T, MemLp (v t) 2 (volume.restrict Ω)) ∧
     ∀ s ∈ Icc 0 T,
@@ -206,7 +302,11 @@ def IsContL2 (T : ℝ) (Ω : Set (E d)) (v : ℝ → E d → ℝ) : Prop :=
 `L²(0, T; H¹(Ω))` with gradient witnesses `Du i j = ∂ⱼ uᵢ` and lateral trace `uΓ i`, the trace
 vanishes almost everywhere on `(0, T) × Γ_D` for `lateralMeasure T Ω`, and for some exponent
 `p > 2` there is a constant `C` with `‖u i t‖_{Lᵖ(Ω)} ≤ C` and `‖Du i j t‖_{Lᵖ(Ω)} ≤ C` for almost
-every `t ∈ (0, T)`. -/
+every `t ∈ (0, T)`.
+
+Source: H. Garcke, K. F. Lam, A. Signori, "Sparse optimal control of a phase field tumour model with
+mechanical effects", *SIAM J. Control Optim.* 59 (2021), 1555–1580 (arXiv:2010.03767v1), Theorem 1.
+-/
 def IsDisplacement (T : ℝ) (Ω ΓD : Set (E d)) (u : Fin d → ℝ → E d → ℝ)
     (Du : Fin d → Fin d → ℝ → E d → ℝ) (uΓ : Fin d → ℝ → E d → ℝ) : Prop :=
   (∀ i, IsL2H1Trace T Ω (u i) (Du i) (uΓ i) ∧
@@ -220,7 +320,12 @@ def IsDisplacement (T : ℝ) (Ω ΓD : Set (E d)) (u : Fin d → ℝ → E d →
 /-- **`C^{1,1}` boundary.** Near every boundary point `x ∈ ∂Ω` the set `Ω` lies below the graph of
 a `C^{1,1}` function: there are `r > 0`, a unit vector `ν` and a `C¹` function `a : ℝᵈ → ℝ` with
 Lipschitz derivative, constant along `ν` (`a (y + s ν) = a y`), such that
-`Ω ∩ B(x, r) = {y ∈ B(x, r) | ⟪y, ν⟫ < a y}`. -/
+`Ω ∩ B(x, r) = {y ∈ B(x, r) | ⟪y, ν⟫ < a y}`.
+
+Source: L. C. Evans, *Partial Differential Equations*, 2nd ed., American Mathematical Society
+(2010), Appendix C.1 (`C^k` boundaries); H. Garcke, K. F. Lam, A. Signori, "Sparse optimal control
+of a phase field tumour model with mechanical effects", *SIAM J. Control Optim.* 59 (2021),
+1555–1580 (arXiv:2010.03767v1), Section 1. -/
 def HasC11Boundary (Ω : Set (E d)) : Prop :=
   ∀ x ∈ frontier Ω, ∃ r > 0, ∃ ν : E d, ‖ν‖ = 1 ∧ ∃ a : E d → ℝ, ContDiff ℝ 1 a ∧
     (∃ K, LipschitzWith K (fderiv ℝ a)) ∧ (∀ y (s : ℝ), a (y + s • ν) = a y) ∧
@@ -237,8 +342,9 @@ potential `Ψ`, the functions `f, h, k : ℝ → ℝ` and `g : ℝ^{d×d} → �
 weights `α_Ω, α_Q, α_ℰ, γ₁, …, γ₅`; the box `w₁lo ≤ w₁ ≤ w₁hi` for the boundary supply and the bound
 `wbar` of the drug schedules.
 
-Source: H. Garcke, K. F. Lam, A. Signori, *SIAM J. Control Optim.* 59 (2021), 1555–1580
-(arXiv:2010.03767v1), (1.1), (1.4), (2.2) and (5.1). -/
+Source: H. Garcke, K. F. Lam, A. Signori, "Sparse optimal control of a phase field tumour model with
+mechanical effects", *SIAM J. Control Optim.* 59 (2021), 1555–1580 (arXiv:2010.03767v1), (1.1),
+(1.4), (2.2) and (5.1). -/
 structure ControlProblem (d : ℕ) where
   /-- The domain `Ω`. -/
   Ω : Set (E d)
@@ -316,7 +422,11 @@ structure ControlProblem (d : ℕ) where
   wbar : ℝ
 
 /-- **Controls.** A boundary nutrient supply `w₁ : (0, T) × ∂Ω → ℝ` (curried) and drug schedules
-`w₂, w₃ : (0, T) → ℝ`. -/
+`w₂, w₃ : (0, T) → ℝ`.
+
+Source: H. Garcke, K. F. Lam, A. Signori, "Sparse optimal control of a phase field tumour model with
+mechanical effects", *SIAM J. Control Optim.* 59 (2021), 1555–1580 (arXiv:2010.03767v1), (2.2) and
+(5.1). -/
 structure Control (d : ℕ) where
   /-- The boundary nutrient supply `w₁`. -/
   w₁ : ℝ → E d → ℝ
@@ -328,7 +438,11 @@ structure Control (d : ℕ) where
 /-- **State variables with their derivative witnesses.** The phase field `φ` with weak gradient
 `Dφ` and weak Hessian `D2φ`, the chemical potential `μ` with gradient `Dμ`, the nutrient `σ` with
 gradient `Dσ` and lateral trace `σΓ`, the displacement `u` with gradients `Du i j = ∂ⱼ uᵢ` and
-lateral trace `uΓ`. -/
+lateral trace `uΓ`.
+
+Source: H. Garcke, K. F. Lam, A. Signori, "Sparse optimal control of a phase field tumour model with
+mechanical effects", *SIAM J. Control Optim.* 59 (2021), 1555–1580 (arXiv:2010.03767v1), (1.1) and
+Theorem 1. -/
 structure State (d : ℕ) where
   /-- The phase field `φ`. -/
   φ : ℝ → E d → ℝ
@@ -355,7 +469,11 @@ structure State (d : ℕ) where
 
 /-- **Adjoint variables with their derivative witnesses.** `p` with weak gradient `Dp` and weak
 Hessian `D2p`, `q`, `r` with gradient `Dr` and lateral trace `rΓ`, and the vector field `s` with
-gradients `Ds i j = ∂ⱼ sᵢ` and lateral trace `sΓ`. -/
+gradients `Ds i j = ∂ⱼ sᵢ` and lateral trace `sΓ`.
+
+Source: H. Garcke, K. F. Lam, A. Signori, "Sparse optimal control of a phase field tumour model with
+mechanical effects", *SIAM J. Control Optim.* 59 (2021), 1555–1580 (arXiv:2010.03767v1), (4.15) and
+Theorem 6. -/
 structure Adjoint (d : ℕ) where
   /-- The adjoint phase variable `p`. -/
   p : ℝ → E d → ℝ
@@ -382,8 +500,9 @@ structure Adjoint (d : ℕ) where
 `t ∈ (0, T)`, `λ t ∈ [-1, 1]` with `λ t = 1` where `w t > 0` ((4.1) for a control with values in
 `[0, wbar]`).
 
-Source: H. Garcke, K. F. Lam, A. Signori, *SIAM J. Control Optim.* 59 (2021), 1555–1580
-(arXiv:2010.03767v1), (4.1), and (5.5) for non-negative controls. -/
+Source: H. Garcke, K. F. Lam, A. Signori, "Sparse optimal control of a phase field tumour model with
+mechanical effects", *SIAM J. Control Optim.* 59 (2021), 1555–1580 (arXiv:2010.03767v1), (4.1), and
+(5.5) for non-negative controls. -/
 def IsSignSubgradient (T : ℝ) (w lam : ℝ → ℝ) : Prop :=
   MemLp lam ⊤ (volume.restrict (Ioo 0 T)) ∧
     ∀ᵐ t ∂volume.restrict (Ioo 0 T), lam t ∈ Icc (-1) 1 ∧ (0 < w t → lam t = 1)
@@ -393,25 +512,45 @@ namespace ControlProblem
 variable (P : ControlProblem d)
 
 /-- **Linearized strain.** `ℰ(u)ᵢⱼ = (∂ⱼ uᵢ + ∂ᵢ uⱼ) / 2` at `(t, x)`, from gradient witnesses
-`Du i j = ∂ⱼ uᵢ`. -/
+`Du i j = ∂ⱼ uᵢ`.
+
+Source: H. Garcke, K. F. Lam, A. Signori, "Sparse optimal control of a phase field tumour model with
+mechanical effects", *SIAM J. Control Optim.* 59 (2021), 1555–1580 (arXiv:2010.03767v1), Section 1,
+after (1.1). -/
 noncomputable def strain (Du : Fin d → Fin d → ℝ → E d → ℝ) (t : ℝ) (x : E d) : Tensor2 d :=
   fun i j => (Du i j t x + Du j i t x) / 2
 
-/-- **Stress.** `𝒲_{,ℰ}(φ, ℰ) = 𝒞(ℰ - ℰ̄ - φ ℰ*)` for a phase value `φ` and a strain `ℰ`. -/
+/-- **Stress.** `𝒲_{,ℰ}(φ, ℰ) = 𝒞(ℰ - ℰ̄ - φ ℰ*)` for a phase value `φ` and a strain `ℰ`.
+
+Source: H. Garcke, K. F. Lam, A. Signori, "Sparse optimal control of a phase field tumour model with
+mechanical effects", *SIAM J. Control Optim.* 59 (2021), 1555–1580 (arXiv:2010.03767v1), Section 1,
+after (1.1). -/
 def stress (φ : ℝ) (Eu : Tensor2 d) : Tensor2 d :=
   apply4 P.C (fun i j => Eu i j - P.Ebar i j - φ * P.Estar i j)
 
 /-- **Growth term.** `U = λ_p σ f(φ) g(𝒲) - (λ_a + w₂) k(φ)` for a cytotoxic dose `w₂`, phase `φ`,
-nutrient `σ` and stress `𝒲`. -/
+nutrient `σ` and stress `𝒲`.
+
+Source: H. Garcke, K. F. Lam, A. Signori, "Sparse optimal control of a phase field tumour model with
+mechanical effects", *SIAM J. Control Optim.* 59 (2021), 1555–1580 (arXiv:2010.03767v1), Section 1,
+the growth term `U` between (1.1) and (1.2), with `w₂ = m(t)`. -/
 def growth (w₂ φ σ : ℝ) (W : Tensor2 d) : ℝ :=
   P.lamP * σ * P.f φ * P.gStress W - (P.lamA + w₂) * P.k φ
 
 /-- **Nutrient source.** `S = -h(φ)(λ_c σ - w₃) + B(σ_c - σ)` for a dose `w₃`, phase `φ` and
-nutrient `σ`. -/
+nutrient `σ`.
+
+Source: H. Garcke, K. F. Lam, A. Signori, "Sparse optimal control of a phase field tumour model with
+mechanical effects", *SIAM J. Control Optim.* 59 (2021), 1555–1580 (arXiv:2010.03767v1), Section 1,
+the source term `S` after (1.3), with `w₃ = s(t)`. -/
 def nutrientSource (w₃ φ σ : ℝ) : ℝ :=
   -P.h φ * (P.lamC * σ - w₃) + P.B * (P.sigC - σ)
 
-/-- **Stress of a state at `(t, x)`.** `𝒲 = 𝒞(ℰ(u) - ℰ̄ - φ ℰ*)` evaluated at `(t, x)`. -/
+/-- **Stress of a state at `(t, x)`.** `𝒲 = 𝒞(ℰ(u) - ℰ̄ - φ ℰ*)` evaluated at `(t, x)`.
+
+Source: H. Garcke, K. F. Lam, A. Signori, "Sparse optimal control of a phase field tumour model with
+mechanical effects", *SIAM J. Control Optim.* 59 (2021), 1555–1580 (arXiv:2010.03767v1), Section 1,
+after (1.1). -/
 noncomputable def stressAt (X : State d) (t : ℝ) (x : E d) : Tensor2 d :=
   P.stress (X.φ t x) (strain X.Du t x)
 
@@ -430,8 +569,9 @@ with `φ(0) = φ₀`; `μ ∈ L²(0, T; H¹)`; `σ ∈ L²(0, T; H¹) ∩ L^∞(
 
 Here `Ψ' = deriv Ψ`.
 
-Source: H. Garcke, K. F. Lam, A. Signori, *SIAM J. Control Optim.* 59 (2021), 1555–1580
-(arXiv:2010.03767v1), (1.1) and Theorem 1, (2.3). -/
+Source: H. Garcke, K. F. Lam, A. Signori, "Sparse optimal control of a phase field tumour model with
+mechanical effects", *SIAM J. Control Optim.* 59 (2021), 1555–1580 (arXiv:2010.03767v1), (1.1) and
+Theorem 1, (2.3). -/
 def IsWeakSolution (w : Control d) (X : State d) : Prop :=
   (IsL2H2N P.T P.Ω X.φ X.Dφ X.D2φ ∧ IsLinfH1 P.T P.Ω X.φ X.Dφ ∧ IsContL2 P.T P.Ω X.φ ∧
     X.φ 0 =ᵐ[volume.restrict P.Ω] P.φ₀) ∧
@@ -464,8 +604,9 @@ def IsWeakSolution (w : Control d) (X : State d) : Prop :=
 `lateralMeasure`-a.e. strongly measurable with `w₁lo ≤ w₁ ≤ w₁hi` almost everywhere on `Σ`, and
 `w₂`, `w₃` are a.e. strongly measurable on `(0, T)` with `0 ≤ wᵢ ≤ wbar` almost everywhere.
 
-Source: H. Garcke, K. F. Lam, A. Signori, *SIAM J. Control Optim.* 59 (2021), 1555–1580
-(arXiv:2010.03767v1), (2.2) and (5.1). -/
+Source: H. Garcke, K. F. Lam, A. Signori, "Sparse optimal control of a phase field tumour model with
+mechanical effects", *SIAM J. Control Optim.* 59 (2021), 1555–1580 (arXiv:2010.03767v1), (2.2) and
+(5.1). -/
 def Admissible (w : Control d) : Prop :=
   AEStronglyMeasurable (Function.uncurry w.w₁) (lateralMeasure P.T P.Ω) ∧
   (∀ᵐ z ∂lateralMeasure P.T P.Ω, P.w₁lo z.1 z.2 ≤ w.w₁ z.1 z.2 ∧ w.w₁ z.1 z.2 ≤ P.w₁hi z.1 z.2) ∧
@@ -479,8 +620,8 @@ def Admissible (w : Control d) : Prop :=
   + γ₁/2 ∫_Σ w₁² + γ₂/2 ∫_0^T w₂² + γ₃/2 ∫_0^T w₃² + γ₄ ∫_0^T |w₂| + γ₅ ∫_0^T |w₃|`,
 with `φ(T) = X.φ P.T` the value of the state's phase field at the horizon.
 
-Source: H. Garcke, K. F. Lam, A. Signori, *SIAM J. Control Optim.* 59 (2021), 1555–1580
-(arXiv:2010.03767v1), (1.4). -/
+Source: H. Garcke, K. F. Lam, A. Signori, "Sparse optimal control of a phase field tumour model with
+mechanical effects", *SIAM J. Control Optim.* 59 (2021), 1555–1580 (arXiv:2010.03767v1), (1.4). -/
 noncomputable def cost (X : State d) (w : Control d) : ℝ :=
   P.αΩ / 2 * (∫ x in P.Ω, (X.φ P.T x - P.φΩ x) ^ 2) +
   P.αQ / 2 * (∫ z, (X.φ z.1 z.2 - P.φQ z.1 z.2) ^ 2 ∂cylMeasure P.T P.Ω) +
@@ -492,8 +633,9 @@ noncomputable def cost (X : State d) (w : Control d) : ℝ :=
 /-- **Optimal control.** `w` is admissible with weak solution `X`, and `cost X w ≤ cost X' w'` for
 every admissible `w'` and every weak solution `X'` for `w'`.
 
-Source: H. Garcke, K. F. Lam, A. Signori, *SIAM J. Control Optim.* 59 (2021), 1555–1580
-(arXiv:2010.03767v1), Theorem 2. -/
+Source: H. Garcke, K. F. Lam, A. Signori, "Sparse optimal control of a phase field tumour model with
+mechanical effects", *SIAM J. Control Optim.* 59 (2021), 1555–1580 (arXiv:2010.03767v1), Theorem 2.
+-/
 def IsOptimal (w : Control d) (X : State d) : Prop :=
   P.Admissible w ∧ P.IsWeakSolution w X ∧
     ∀ w' X', P.Admissible w' → P.IsWeakSolution w' X' → P.cost X w ≤ P.cost X' w'
@@ -502,8 +644,8 @@ def IsOptimal (w : Control d) (X : State d) : Prop :=
 value `φq` and stress `𝒲`:
 `f₁ = α_Q (φ - φq) + (α_ℰ/2) ∂ᵣn(x, φ) |𝒲|² - α_ℰ n(x, φ) 𝒲 : 𝒞ℰ*`.
 
-Source: H. Garcke, K. F. Lam, A. Signori, *SIAM J. Control Optim.* 59 (2021), 1555–1580
-(arXiv:2010.03767v1), (4.15). -/
+Source: H. Garcke, K. F. Lam, A. Signori, "Sparse optimal control of a phase field tumour model with
+mechanical effects", *SIAM J. Control Optim.* 59 (2021), 1555–1580 (arXiv:2010.03767v1), (4.15). -/
 noncomputable def adjF1 (x : E d) (φ φq : ℝ) (W : Tensor2 d) : ℝ :=
   P.αQ * (φ - φq) + P.αE / 2 * deriv (P.n x) φ * frobSq W -
     P.αE * P.n x φ * contract W (apply4 P.C P.Estar)
@@ -514,8 +656,8 @@ noncomputable def adjF1 (x : E d) (φ φq : ℝ) (W : Tensor2 d) : ℝ :=
   + h'(φ)(λ_c σ - w₃) r + 𝒞ℰ* : ℰ(s)`, with `Ψ'' = iteratedDeriv 2 Ψ` and `g'` the tensor
 derivative (`tensorDeriv`).
 
-Source: H. Garcke, K. F. Lam, A. Signori, *SIAM J. Control Optim.* 59 (2021), 1555–1580
-(arXiv:2010.03767v1), (4.15). -/
+Source: H. Garcke, K. F. Lam, A. Signori, "Sparse optimal control of a phase field tumour model with
+mechanical effects", *SIAM J. Control Optim.* 59 (2021), 1555–1580 (arXiv:2010.03767v1), (4.15). -/
 noncomputable def adjG (w₂ w₃ φ σ : ℝ) (W : Tensor2 d) (p q r : ℝ) (Es : Tensor2 d) : ℝ :=
   iteratedDeriv 2 P.Ψ φ * q + (P.lamA + w₂) * deriv P.k φ * p +
     q * contract (apply4 P.C P.Estar) P.Estar -
@@ -526,16 +668,16 @@ noncomputable def adjG (w₂ w₃ φ σ : ℝ) (W : Tensor2 d) (p q r : ℝ) (Es
 /-- **Coupling term `𝒦` of the adjoint nutrient equation.**
 `𝒦 = h(φ) λ_c r - λ_p f(φ) g(𝒲) p - χ q`.
 
-Source: H. Garcke, K. F. Lam, A. Signori, *SIAM J. Control Optim.* 59 (2021), 1555–1580
-(arXiv:2010.03767v1), (4.15). -/
+Source: H. Garcke, K. F. Lam, A. Signori, "Sparse optimal control of a phase field tumour model with
+mechanical effects", *SIAM J. Control Optim.* 59 (2021), 1555–1580 (arXiv:2010.03767v1), (4.15). -/
 def adjK (φ : ℝ) (W : Tensor2 d) (p q r : ℝ) : ℝ :=
   P.h φ * P.lamC * r - P.lamP * P.f φ * P.gStress W * p - P.χ * q
 
 /-- **Coupling tensor `ℋ` of the adjoint displacement equation.**
 `ℋ = q ℰ* + λ_p p σ f(φ) g'(𝒲)`.
 
-Source: H. Garcke, K. F. Lam, A. Signori, *SIAM J. Control Optim.* 59 (2021), 1555–1580
-(arXiv:2010.03767v1), (4.15). -/
+Source: H. Garcke, K. F. Lam, A. Signori, "Sparse optimal control of a phase field tumour model with
+mechanical effects", *SIAM J. Control Optim.* 59 (2021), 1555–1580 (arXiv:2010.03767v1), (4.15). -/
 noncomputable def adjH (φ σ : ℝ) (W : Tensor2 d) (p q : ℝ) : Tensor2 d :=
   fun i j => q * P.Estar i j + P.lamP * p * σ * P.f φ * tensorDeriv P.gStress W i j
 
@@ -555,8 +697,9 @@ every `θ ∈ C_c^∞((0, T))`, every `ζ ∈ H²_n(Ω)` (resp. `ζ ∈ H¹(Ω)`
 The term `α_ℰ n(x, φ) 𝒞𝒲 : ∇η` stands for the pairing `(f₂, η)` of (4.16) with
 `f₂ = -div(α_ℰ n(·, φ) 𝒞𝒲)`.
 
-Source: H. Garcke, K. F. Lam, A. Signori, *SIAM J. Control Optim.* 59 (2021), 1555–1580
-(arXiv:2010.03767v1), (4.15) and Theorem 6, (4.16). -/
+Source: H. Garcke, K. F. Lam, A. Signori, "Sparse optimal control of a phase field tumour model with
+mechanical effects", *SIAM J. Control Optim.* 59 (2021), 1555–1580 (arXiv:2010.03767v1), (4.15) and
+Theorem 6, (4.16). -/
 def IsAdjoint (w : Control d) (X : State d) (Y : Adjoint d) : Prop :=
   (IsL2H2N P.T P.Ω Y.p Y.Dp Y.D2p ∧ IsContL2 P.T P.Ω Y.p ∧
     Y.p P.T =ᵐ[volume.restrict P.Ω] fun x => P.αΩ * (X.φ P.T x - P.φΩ x)) ∧
@@ -594,8 +737,9 @@ variables `Y`: there are sign subgradients `λ₂` of `w₂` and `λ₃` of `w�
 `0 ≤ ∫_Σ (κ rΓ + γ₁ w₁)(y₁ - w₁) + ∫_0^T (γ₂ w₂ + γ₄ λ₂ - ∫_Ω k(φ) p)(y₂ - w₂)
   + ∫_0^T (γ₃ w₃ + γ₅ λ₃ + ∫_Ω h(φ) r)(y₃ - w₃)`.
 
-Source: H. Garcke, K. F. Lam, A. Signori, *SIAM J. Control Optim.* 59 (2021), 1555–1580
-(arXiv:2010.03767v1), Theorem 3, (4.1)–(4.2). -/
+Source: H. Garcke, K. F. Lam, A. Signori, "Sparse optimal control of a phase field tumour model with
+mechanical effects", *SIAM J. Control Optim.* 59 (2021), 1555–1580 (arXiv:2010.03767v1), Theorem 3,
+(4.1)–(4.2). -/
 def FirstOrderConditions (w : Control d) (X : State d) (Y : Adjoint d) : Prop :=
   ∃ lam₂ lam₃ : ℝ → ℝ, IsSignSubgradient P.T w.w₂ lam₂ ∧ IsSignSubgradient P.T w.w₃ lam₃ ∧
     ∀ y : Control d, P.Admissible y →
@@ -609,19 +753,23 @@ def FirstOrderConditions (w : Control d) (X : State d) (Y : Adjoint d) : Prop :=
 /-! ### Hypotheses -/
 
 /-- **`C² ∩ W^{2,∞}` on the line.** `F` is `C²` and `F`, `F'` and `F''` are bounded by a common
-constant. -/
+constant.
+
+Source: H. Garcke, K. F. Lam, A. Signori, "Sparse optimal control of a phase field tumour model with
+mechanical effects", *SIAM J. Control Optim.* 59 (2021), 1555–1580 (arXiv:2010.03767v1), (A3) and
+(A6). -/
 def IsC2Bounded (F : ℝ → ℝ) : Prop :=
   ContDiff ℝ 2 F ∧ ∃ K : ℝ, ∀ r, |F r| ≤ K ∧ |deriv F r| ≤ K ∧ |iteratedDeriv 2 F r| ≤ K
 
-/-- **Hypotheses on the domain.** `2 ≤ d ≤ 3`, `T > 0`; `Ω` is open,
-bounded, and convex or with `C^{1,1}` boundary; `Γ_D` and `Γ_N` are relatively open in `∂Ω`,
-disjoint, `∂Ω = cl Γ_D ∪ cl Γ_N`, and both have positive `(d - 1)`-dimensional Hausdorff
-measure.
+/-- **Hypotheses on the domain.** `2 ≤ d ≤ 3`, `T > 0`; `Ω` is open, bounded and connected, and
+convex or with `C^{1,1}` boundary; `Γ_D` and `Γ_N` are relatively open in `∂Ω`, disjoint,
+`∂Ω = cl Γ_D ∪ cl Γ_N`, and both have positive `(d - 1)`-dimensional Hausdorff measure.
 
-Source: H. Garcke, K. F. Lam, A. Signori, *SIAM J. Control Optim.* 59 (2021), 1555–1580
-(arXiv:2010.03767v1), Section 1. -/
+Source: H. Garcke, K. F. Lam, A. Signori, "Sparse optimal control of a phase field tumour model with
+mechanical effects", *SIAM J. Control Optim.* 59 (2021), 1555–1580 (arXiv:2010.03767v1), Section 1.
+-/
 def DomainHypotheses : Prop :=
-  2 ≤ d ∧ d ≤ 3 ∧ 0 < P.T ∧ IsOpen P.Ω ∧ Bornology.IsBounded P.Ω ∧
+  2 ≤ d ∧ d ≤ 3 ∧ 0 < P.T ∧ IsOpen P.Ω ∧ Bornology.IsBounded P.Ω ∧ IsConnected P.Ω ∧
     (Convex ℝ P.Ω ∨ HasC11Boundary P.Ω) ∧
     (∃ U : Set (E d), IsOpen U ∧ P.ΓD = U ∩ frontier P.Ω) ∧
     (∃ U : Set (E d), IsOpen U ∧ P.ΓN = U ∩ frontier P.Ω) ∧
@@ -647,8 +795,9 @@ def DomainHypotheses : Prop :=
 * (A7) `α_Ω, α_Q, α_ℰ, γ₁, …, γ₅ ≥ 0`, not all zero, `γ₂ > 0` if `γ₄ > 0` and `γ₃ > 0` if `γ₅ > 0`.
 * (A8) `φ_Q ∈ L²(Q)` and `φ_Ω ∈ L²(Ω)`.
 
-Source: H. Garcke, K. F. Lam, A. Signori, *SIAM J. Control Optim.* 59 (2021), 1555–1580
-(arXiv:2010.03767v1), (A1)–(A8) of Section 2, (2.2) and (5.1). -/
+Source: H. Garcke, K. F. Lam, A. Signori, "Sparse optimal control of a phase field tumour model with
+mechanical effects", *SIAM J. Control Optim.* 59 (2021), 1555–1580 (arXiv:2010.03767v1), (A1)–(A8)
+of Section 2, (2.2) and (5.1). -/
 def Assumptions : Prop :=
   P.DomainHypotheses ∧
   -- (A1)
@@ -697,8 +846,9 @@ Theorem 7, from (4.2) with the sets (5.1)). Let `γ₂ > 0`, `γ₄ ≥ 0` and `
 `w ∈ [0, wbar]`, and let `λ ∈ [-1, 1]` with `λ = 1` if `w > 0`. If
 `0 ≤ (γ₂ w + γ₄ λ - s)(y - w)` for every `y ∈ [0, wbar]`, then `w = 0` exactly when `s ≤ γ₄`.
 
-Source: H. Garcke, K. F. Lam, A. Signori, *SIAM J. Control Optim.* 59 (2021), Theorem 7 and its
-proof (arXiv:2010.03767v1, Section 5). -/
+Source: H. Garcke, K. F. Lam, A. Signori, "Sparse optimal control of a phase field tumour model with
+mechanical effects", *SIAM J. Control Optim.* 59 (2021), 1555–1580 (arXiv:2010.03767v1), Theorem 7
+and its proof, Section 5. -/
 theorem eq_zero_iff_of_vi {γ₂ γ₄ wbar w s lam : ℝ} (hγ₂ : 0 < γ₂) (hγ₄ : 0 ≤ γ₄)
     (hwbar : 0 < wbar) (hw : w ∈ Icc 0 wbar) (hlam : lam ∈ Icc (-1) 1)
     (hpos : 0 < w → lam = 1)
@@ -724,8 +874,9 @@ Signori, Theorem 7, second item). Let `γ₃ > 0`, `γ₅ ≥ 0` and `wbar > 0`,
 let `λ ∈ [-1, 1]` with `λ = 1` if `w > 0`. If `0 ≤ (γ₃ w + γ₅ λ + s)(y - w)` for every
 `y ∈ [0, wbar]`, then `w = 0` exactly when `s ≥ -γ₅`.
 
-Source: H. Garcke, K. F. Lam, A. Signori, *SIAM J. Control Optim.* 59 (2021), Theorem 7
-(arXiv:2010.03767v1, Section 5). -/
+Source: H. Garcke, K. F. Lam, A. Signori, "Sparse optimal control of a phase field tumour model with
+mechanical effects", *SIAM J. Control Optim.* 59 (2021), 1555–1580 (arXiv:2010.03767v1), Theorem 7
+and its proof, Section 5. -/
 theorem eq_zero_iff_of_vi' {γ₃ γ₅ wbar w s lam : ℝ} (hγ₃ : 0 < γ₃) (hγ₅ : 0 ≤ γ₅)
     (hwbar : 0 < wbar) (hw : w ∈ Icc 0 wbar) (hlam : lam ∈ Icc (-1) 1)
     (hpos : 0 < w → lam = 1)

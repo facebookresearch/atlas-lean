@@ -152,7 +152,7 @@ theorem partialDeriv_zero (i : Fin d) : partialDeriv i (0 : E d → ℝ) = 0 := 
   simp [partialDeriv]
 
 theorem isTrace_zero (Ω : Set (E d)) : IsTrace Ω 0 0 0 :=
-  ⟨fun _ => 0, fun _ => ⟨contDiff_const, HasCompactSupport.zero⟩, by simp,
+  ⟨MemLp.zero, fun _ => 0, fun _ => ⟨contDiff_const, HasCompactSupport.zero⟩, by simp,
     fun i => by simp [partialDeriv_zero], by simp⟩
 
 theorem isL2H1_zero (T : ℝ) (Ω : Set (E d)) : IsL2H1 T Ω 0 0 :=
