@@ -19,9 +19,9 @@ transport at each module value.
 
 public noncomputable section
 
-namespace WantedExt.AlgebraicGeometry.DGInductionDiagramFoundationsWanted
+namespace MathlibExt.CategoryTheory.DGRestrictionIdentity
 
-open CategoryTheory MonoidalCategory Opposite
+open _root_.CategoryTheory _root_.CategoryTheory.MonoidalCategory _root_.Opposite
 open MathlibExt.DGSource
 open MathlibExt.CategoryTheory.DGModelContracts
 open MathlibExt.CategoryTheory.DGQuasiFunctorModels
@@ -80,4 +80,4 @@ def dg_restriction_identity (k : Type u) [Field k] (A : DGCat k)
     unfold restrictionValueIso
     exact moduleComponent_transport e z
 
-end WantedExt.AlgebraicGeometry.DGInductionDiagramFoundationsWanted
+end MathlibExt.CategoryTheory.DGRestrictionIdentity
