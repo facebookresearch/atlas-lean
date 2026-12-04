@@ -46,7 +46,7 @@ example (W : ℝ) : vaccProb 0 W = 1 / 2 := vaccProb_zero W
 /-- At payoff difference `0`, the smoothed best response is `1/2` for every rationality. -/
 example (k : ℝ) : vaccProb k 0 = 1 / 2 := by simp [vaccProb]
 
-/-- For a positive payoff difference the smoothed best response tends to `1` as `k → ∞`. -/
+/-- At payoff difference `1`, the smoothed best response tends to `1` as `k → ∞`. -/
 example : Tendsto (fun k => vaccProb k 1) atTop (𝓝 1) := tendsto_vaccProb_of_pos one_pos
 
 /-- `R₀ = 2/5` for `lowParams`. -/
@@ -57,7 +57,7 @@ example : R0 lowParams = 2 / 5 := by
 example : R0 highParams = 2 := by
   norm_num [R0, highParams]
 
-/-- `R₀ > 1` for `rationalParams`: `R₀ = 10 / (5 - tanh (1/2))`. -/
+/-- `R₀ > 1` for `rationalParams`. -/
 example : 1 < R0 rationalParams := by
   have h1 := tanh_lt_one (1 / 2 : ℝ)
   have h2 := neg_one_lt_tanh (1 / 2 : ℝ)
@@ -74,7 +74,7 @@ example : dfe lowParams = ![4 / 5, 0, 0, 1 / 5] := by
   ext i
   fin_cases i <;> norm_num [dfe, lowParams, vaccProb_zero]
 
-/-- The constant path at the disease-free equilibrium is a forward solution. -/
+/-- The constant path at the disease-free equilibrium of `lowParams` is a forward solution. -/
 example : IsSolution lowParams (fun _ => dfe lowParams) := fun t _ => by
   rw [field_dfe (by norm_num [lowParams]) (by norm_num [lowParams])]
   exact hasDerivAt_const t _
@@ -121,8 +121,8 @@ example : (∃ E ∈ region highParams, 0 < E 1 ∧ field highParams E = 0 ∧ E
         vaccProb_zero]
   exact ⟨E, hΓ, hE1, hfE, (huniq highEndemic hmem (by norm_num [highEndemic]) hfield).symm⟩
 
-/-- Theorem 2 for `rationalParams` (`k = 1`): the endemic equilibrium has `S₁* = 2/5` and
-`1/5 < I₁* < 3/10`. -/
+/-- Theorem 2 for `rationalParams` (`k = 1`): there is an equilibrium in `Γ` with `S = 2/5` and
+`1/5 < I < 3/10`. -/
 example : ∃ E ∈ region rationalParams, field rationalParams E = 0 ∧ E 0 = 2 / 5 ∧
     1 / 5 < E 1 ∧ E 1 < 3 / 10 := by
   have hR : 1 < R0 rationalParams := by

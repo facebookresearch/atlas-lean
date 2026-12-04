@@ -64,19 +64,20 @@ Auxiliary notation: `total` (`N`), `payoffAt` (`W`), `incidenceAt` (`β S I / N^
   origin has `N = 0`, and there both terms that divide by `N ^ q` vanish, since `S = I = 0`.
 * The hypotheses `β ≥ 0` and `r ≥ 0` are used: for `r < 0` the recovered number leaves `ℝ⁴₊`
   from `R = 0` whenever `I > 0` (so `Γ` is not positively invariant), and an equilibrium with
-  `I > 0` has `R = r I / d < 0` (so it is not in `Γ`); for `β < 0`, `F` is negative and
-  `ρ(F V⁻¹) = |R₀|`.
+  `I > 0` has `R = r I / d < 0` (so it is not in `Γ`); for `β < 0` (with `A, d > 0` and
+  `ϕ, r ≥ 0`), `F < 0` and `ρ(F V⁻¹) = |R₀| ≠ R₀`.
 * Positive invariance uses barrier arguments (`ComparisonBounds.le_of_lt_on_eq`); near a solution
   that starts at the origin it uses `S'(0) = A = N'(0)` to bound `β S / N^q`.
 * Local stability is Lyapunov's indirect method
   (`LinearizedStability.globalSolution_decay_of_hasFDerivAt`), with forward solutions near the
   equilibrium obtained from a Lipschitz extension of the field off a ball
   (`LipschitzOnWith.extend_pi`, `MaximalSolutionWanted.ode_global_exists_of_global_lipschitz`).
-  The Jacobian is Hurwitz because its rows add up to `-d` in every column, so an eigenvector with
-  eigenvalue `μ ≠ -d` has coordinates adding up to `0`, which reduces the eigenvalue problem to
-  the `(S, I)` block with `N` frozen; that block has negative trace and positive determinant
-  (`Polynomial.isHurwitz_monicQuadratic_iff`). For `E₀` the sign of `F - V` comes from `R₀ < 1`
-  by the threshold theorem `NextGenerationMatrix.isHurwitz_sub_iff_R0_lt_one`.
+  Every column of the Jacobian adds up to `-d`, so an eigenvector with eigenvalue `μ ≠ -d` has
+  coordinates adding up to `0`, which reduces the eigenvalue problem to the `(S, I)` block with
+  `N` frozen; at `E₀` when `R₀ < 1`, and at the endemic equilibrium, that block has negative trace
+  and positive determinant (`Polynomial.isHurwitz_monicQuadratic_iff`). For `E₀` the sign of
+  `F - V` comes from `R₀ < 1` by the threshold theorem
+  `NextGenerationMatrix.isHurwitz_sub_iff_R0_lt_one`.
 * Instability of `E₀` for `R₀ > 1` is an escape argument: near `E₀` on the invariant face
   `N = A / d` of `Γ`, `I' ≥ κ I` with `κ = (F - V) / 2 > 0`, so `I` grows exponentially. Forward
   solutions on that face exist by `MaximalSolutionWanted.ode_maximal_solution_exit_compact`.
@@ -132,7 +133,7 @@ degree of rationality `k` and the payoff difference `W`,
 
 Source: F. Xu and R. Cressman, "Disease control through voluntary vaccination decisions based on the
 smoothed best response", Computational and Mathematical Methods in Medicine 2014 (2014) 825734,
-Eqs. (4)–(5), which write it as `e^{k W_p} / (e^{k W_p} + e^{k W_n})` with `W = W_p - W_n`. -/
+Eqs. (4)–(5) (the smoothed best response `s`). -/
 noncomputable def vaccProb (k W : ℝ) : ℝ := sigmoid (k * W)
 
 -- The total population `N = S + I + R + V` of a state `(S, I, R, V) = (x 0, x 1, x 2, x 3)`.
@@ -168,7 +169,7 @@ noncomputable def field (p : Params) (x : Fin 4 → ℝ) : Fin 4 → ℝ := fiel
 -- The region `Γ = {x ∈ ℝ⁴₊ : N ≤ A / d}`.
 def region (p : Params) : Set (Fin 4 → ℝ) := {x | (∀ i, 0 ≤ x i) ∧ total x ≤ p.A / p.d}
 
-/-- **Solutions of the SIRV model with logit vaccination decisions on `[0, T]`.** The path
+/-- **Solutions of the SIRV model with logit vaccination decisions up to a time `T`.** The path
 `x : ℝ → (Fin 4 → ℝ)` has, at every `t ∈ [0, T]`, a two-sided derivative equal to
 `field p (x t)`.
 
@@ -189,8 +190,7 @@ def IsSolution (p : Params) (x : ℝ → Fin 4 → ℝ) : Prop :=
 
 Source: F. Xu and R. Cressman, "Disease control through voluntary vaccination decisions based on the
 smoothed best response", Computational and Mathematical Methods in Medicine 2014 (2014) 825734,
-Eq. (7), which gives `S₀* = A / (d + ϕ s)` with `s` taken at `W_p = 0`, and writes `V₀*` as
-`ϕ A (1 - tanh (k α / 2)) / (d (2 d + ϕ (1 - tanh (k α / 2))))`. -/
+Eq. (7). -/
 noncomputable def dfe (p : Params) : Fin 4 → ℝ :=
   ![p.A / (p.d + p.ϕ * vaccProb p.k (-p.α)), 0, 0,
     p.ϕ * vaccProb p.k (-p.α) * (p.A / (p.d + p.ϕ * vaccProb p.k (-p.α))) / p.d]
@@ -258,7 +258,8 @@ theorem hasDerivAt_vaccProb (k W : ℝ) :
   change HasDerivAt (fun x => sigmoid (k * x)) _ W
   simpa [Function.comp_def, mul_comm] using h
 
--- At `I = 0` the payoff difference is `-α`, and `s(-α) = (1 - tanh (k α / 2)) / 2`.
+-- `s(-α) = (1 - tanh (k α / 2)) / 2`: the smoothed best response at the payoff difference `-α`
+-- of a state with `I = 0`.
 theorem vaccProb_neg_eq (k α : ℝ) : vaccProb k (-α) = (1 - tanh (k * α / 2)) / 2 := by
   rw [vaccProb_eq_tanh, mul_neg, neg_div, tanh_neg, sub_eq_add_neg]
 
@@ -295,7 +296,7 @@ theorem field_zero_of_eq_zero (p : Params) {x : Fin 4 → ℝ} (h : x 0 = 0) : f
 
 /-! ### The disease-free equilibrium and `R₀` -/
 
--- `d + ϕ s(-α) > 0`.
+-- `d + ϕ s(-α) > 0` for `d > 0` and `ϕ ≥ 0`.
 theorem dfe_denom_pos (hd : 0 < p.d) (hϕ : 0 ≤ p.ϕ) : 0 < p.d + p.ϕ * vaccProb p.k (-p.α) := by
   have := vaccProb_pos p.k (-p.α)
   positivity
@@ -362,7 +363,7 @@ theorem R0_eq_div (p : Params) : R0 p = p.β * dfe p 0 / ((p.A / p.d) ^ p.q * (p
   rw [hS, R0, mul_div_assoc', div_div, mul_comm (2 * p.d + _)]
   ring
 
--- The next-generation method gives `R₀`: `ρ(F V⁻¹) = R₀`.
+-- For `A, d > 0` and `ϕ, β, r ≥ 0`, the next-generation method gives `R₀`: `ρ(F V⁻¹) = R₀`.
 theorem ngm_R0_eq (hA : 0 < p.A) (hd : 0 < p.d) (hϕ : 0 ≤ p.ϕ) (hβ : 0 ≤ p.β) (hr : 0 ≤ p.r) :
     MathlibExt.Biology.Epidemiology.NextGenerationMatrix.R0 (ngmF p) (ngmV p) = R0 p := by
   have hS := dfe_zero_pos hA hd hϕ
@@ -370,7 +371,7 @@ theorem ngm_R0_eq (hA : 0 < p.A) (hd : 0 < p.d) (hϕ : 0 ≤ p.ϕ) (hβ : 0 ≤ 
   rw [ngmF, ngmV, MathlibExt.Biology.Epidemiology.NextGenerationMatrix.R0_smul_one_of_nonneg
     (by positivity) (by linarith), R0_eq_div, div_div]
 
--- `F` is the derivative of the incidence `β S I / N^q` in `I` at `E₀`.
+-- For `A, d > 0` and `ϕ ≥ 0`, `F` is the derivative of the incidence `β S I / N^q` in `I` at `E₀`.
 theorem hasDerivAt_incidence_dfe (hd : 0 < p.d) (hϕ : 0 ≤ p.ϕ) (hA : 0 < p.A) :
     HasDerivAt (fun i => incidenceAt p (total (dfe p + Pi.single 1 i)) (dfe p + Pi.single 1 i))
       (ngmF p 0 0) 0 := by
@@ -406,7 +407,7 @@ private theorem IsSolutionOn.hasDerivAt_coord (hx : IsSolutionOn p T x) {t : ℝ
     (ht : t ∈ Icc 0 T) (i : Fin 4) : HasDerivAt (fun s => x s i) (field p (x t) i) t :=
   hasDerivAt_pi.1 (hx t ht) i
 
--- `N' = A - d N` along a solution.
+-- `N' = A - d N` along a solution on `[0, T]`.
 theorem IsSolutionOn.hasDerivAt_total (hx : IsSolutionOn p T x) {t : ℝ} (ht : t ∈ Icc 0 T) :
     HasDerivAt (fun s => total (x s)) (p.A - p.d * total (x t)) t := by
   have h := (((hx.hasDerivAt_coord ht 0).add (hx.hasDerivAt_coord ht 1)).add
@@ -415,7 +416,7 @@ theorem IsSolutionOn.hasDerivAt_total (hx : IsSolutionOn p T x) {t : ℝ} (ht : 
     p.A - p.d * total (x t) from sum_fieldAt p _ _] at h
   exact h
 
--- `N(t) = A / d + e^{-d t} (N(0) - A / d)` along a solution.
+-- For `d ≠ 0`, `N(t) = A / d + e^{-d t} (N(0) - A / d)` along a solution on `[0, T]`.
 theorem IsSolutionOn.total_eq (hd : p.d ≠ 0) (hx : IsSolutionOn p T x) {t : ℝ}
     (ht : t ∈ Icc 0 T) :
     total (x t) = p.A / p.d + exp (-(p.d * t)) * (total (x 0) - p.A / p.d) := by
@@ -456,7 +457,8 @@ private theorem IsSolutionOn.total_mem (hd : 0 < p.d) (hx : IsSolutionOn p T x) 
   rw [hx.total_eq hd.ne' ht]
   exact total_formula_mem ht.1 hd
 
--- A barrier: if `-y' < K (-y)` wherever `y < 0`, then `y ≥ 0` is kept on `[0, T]`.
+-- A barrier on `[0, T]`: if `y` has derivative `y'` on `[0, T]`, `y 0 ≥ 0`, and `-y' t < K (-y t)`
+-- whenever `t ∈ [0, T)` and `y t < 0`, then `y ≥ 0` on `[0, T]`.
 private theorem nonneg_of_barrier {y y' : ℝ → ℝ} {K : ℝ}
     (hy : ∀ t ∈ Icc 0 T, HasDerivAt y (y' t) t) (h0 : 0 ≤ y 0)
     (hK : ∀ t ∈ Ico 0 T, y t < 0 → -y' t < K * -y t) : ∀ t ∈ Icc 0 T, 0 ≤ y t := by
@@ -496,8 +498,8 @@ private theorem IsSolutionOn.S_nonneg (hA : 0 < p.A) (hx : IsSolutionOn p T x) (
       linarith) t ht
   linarith
 
--- Along a solution starting in `ℝ⁴₊`, `S ≤ C N` on `[0, T]` for some `C ≥ 0`. Near a start at
--- the origin this uses `S'(0) = A = N'(0)`.
+-- For `A, d > 0`, along a solution on `[0, T]` starting in `ℝ⁴₊`, `S ≤ C N` on `[0, T]` for some
+-- `C ≥ 0`. Near a start at the origin this uses `S'(0) = A = N'(0)`.
 private theorem IsSolutionOn.exists_S_le (hA : 0 < p.A) (hd : 0 < p.d) (hx : IsSolutionOn p T x)
     (h0 : ∀ i, 0 ≤ x 0 i) : ∃ C, 0 ≤ C ∧ ∀ t ∈ Icc 0 T, x t 0 ≤ C * total (x t) := by
   obtain ⟨M, hM⟩ := isCompact_Icc.exists_bound_of_continuousOn
@@ -635,7 +637,8 @@ private theorem IsSolutionOn.V_nonneg (hd : 0 < p.d) (hϕ : 0 ≤ p.ϕ) (hx : Is
     have h2 := mul_neg_of_pos_of_neg hd hneg
     linarith
 
--- Solutions starting in `ℝ⁴₊` stay in `ℝ⁴₊`.
+-- For `A, d > 0`, `q ∈ [0, 1]` and `r, ϕ ≥ 0`, solutions on `[0, T]` starting in `ℝ⁴₊` stay in
+-- `ℝ⁴₊`.
 theorem IsSolutionOn.nonneg (hA : 0 < p.A) (hd : 0 < p.d) (hq0 : 0 ≤ p.q) (hq1 : p.q ≤ 1)
     (hr : 0 ≤ p.r) (hϕ : 0 ≤ p.ϕ) (hx : IsSolutionOn p T x) (h0 : ∀ i, 0 ≤ x 0 i) :
     ∀ t ∈ Icc 0 T, ∀ i, 0 ≤ x t i := by
@@ -647,7 +650,7 @@ theorem IsSolutionOn.nonneg (hA : 0 < p.A) (hd : 0 < p.d) (hq0 : 0 ≤ p.q) (hq1
   fin_cases i
   exacts [hS t ht, hI t ht, hR t ht, hV t ht]
 
--- `Γ` is positively invariant.
+-- For `A, d > 0`, `q ∈ [0, 1]` and `r, ϕ ≥ 0`, solutions on `[0, T]` starting in `Γ` stay in `Γ`.
 theorem IsSolutionOn.mem_region (hA : 0 < p.A) (hd : 0 < p.d) (hq0 : 0 ≤ p.q) (hq1 : p.q ≤ 1)
     (hr : 0 ≤ p.r) (hϕ : 0 ≤ p.ϕ) (hx : IsSolutionOn p T x) (h0 : x 0 ∈ region p) :
     ∀ t ∈ Icc 0 T, x t ∈ region p := by
@@ -689,7 +692,8 @@ private theorem infDist_region_le (hA : 0 < p.A) (hd : 0 < p.d) {y : Fin 4 → �
       _ = N - p.A / p.d := by rw [hc]; field_simp
       _ ≤ max 0 (N - p.A / p.d) := le_max_right _ _
 
--- `Γ` attracts every forward solution starting in `ℝ⁴₊`.
+-- For `A, d > 0`, `q ∈ [0, 1]` and `r, ϕ ≥ 0`, the distance to `Γ` of every forward solution
+-- starting in `ℝ⁴₊` tends to `0`.
 theorem IsSolution.tendsto_infDist_region (hA : 0 < p.A) (hd : 0 < p.d) (hq0 : 0 ≤ p.q)
     (hq1 : p.q ≤ 1) (hr : 0 ≤ p.r) (hϕ : 0 ≤ p.ϕ) (hx : IsSolution p x) (h0 : ∀ i, 0 ≤ x 0 i) :
     Tendsto (fun t => Metric.infDist (x t) (region p)) atTop (𝓝 0) := by
@@ -868,8 +872,8 @@ private theorem isHurwitz_patMat {a b c e r d f g n₀ n₁ n₃ : ℝ} (hd : 0 
   fin_cases i
   exacts [hu0, hu1, hu2, hu3]
 
--- The Jacobian is Hurwitz when its `(S, I)` block with `N` frozen has negative trace and positive
--- determinant (the rows of `R` and `V` and the direction of `N` contribute `-d` twice).
+-- For `d > 0`, the Jacobian is Hurwitz when its `(S, I)` block with `N` frozen has negative trace
+-- and positive determinant (the row of `R` and the direction of `N` contribute `-d` twice).
 private theorem jac_isHurwitz (p : Params) (y : Fin 4 → ℝ) (hd : 0 < p.d)
     (htr : (-(infl p y * y 1) - p.d - p.ϕ * sig p y) + (infl p y * y 0 - (p.r + p.d)) < 0)
     (hdet : 0 < (-(infl p y * y 1) - p.d - p.ϕ * sig p y) * (infl p y * y 0 - (p.r + p.d)) -
@@ -879,9 +883,10 @@ private theorem jac_isHurwitz (p : Params) (y : Fin 4 → ℝ) (hd : 0 < p.d)
 
 /-! ### Local stability with existence of solutions -/
 
--- Lyapunov's indirect method with existence: at a zero `E` of a `C¹` field with Hurwitz Jacobian,
--- initial states near `E` have forward solutions, and all forward solutions from them decay to
--- `E` exponentially. A Lipschitz extension of the field off a ball gives the solutions.
+-- Lyapunov's indirect method with existence: at a zero `E` of a field that is `C¹` near `E`, with
+-- Hurwitz Jacobian `J` at `E`, initial states near `E` have forward solutions, and all forward
+-- solutions from them decay to `E` exponentially. A Lipschitz extension of the field off a ball
+-- gives the solutions.
 private theorem exists_solution_decay {ι : Type*} [Fintype ι] [DecidableEq ι]
     {f : (ι → ℝ) → ι → ℝ} {E : ι → ℝ} {J : Matrix ι ι ℝ} (hfE : f E = 0)
     (hfJ : HasFDerivAt f (LinearMap.toContinuousLinearMap (Matrix.toLin' J)) E)
@@ -933,7 +938,7 @@ private theorem exists_solution_decay {ι : Type*} [Fintype ι] [DecidableEq ι]
       exact hx₀.trans_le ((min_le_left _ _).trans (min_le_right _ _))
     simpa [h0] using hdec₂ x hx hlt2 t ht
 
--- The same for the SIRV field at an equilibrium with Hurwitz Jacobian.
+-- The same for the SIRV field at an equilibrium `E` with `N > 0` and Hurwitz Jacobian.
 private theorem locallyStable_of_isHurwitz {E : Fin 4 → ℝ} (hE : 0 < total E)
     (hfE : field p E = 0) (hJ : (jac p E).IsHurwitz) :
     ∃ δ C μ : ℝ, 0 < δ ∧ 0 < C ∧ 0 < μ ∧ ∀ x₀ : Fin 4 → ℝ, ‖x₀ - E‖ < δ →
@@ -961,8 +966,8 @@ private theorem isCompact_region_inter :
   refine ⟨hy i, ?_⟩
   fin_cases i <;> simp <;> linarith [hy 0, hy 1, hy 2, hy 3]
 
--- Every state of `Γ` with `N = A / d` has a forward solution, which keeps `N = A / d` and stays
--- in `Γ`.
+-- For `A, d > 0`, `q ∈ [0, 1]` and `r, ϕ ≥ 0`, every state of `Γ` with `N = A / d` is the initial
+-- state of a forward solution, which keeps `N = A / d` and stays in `Γ`.
 private theorem exists_solution_of_total_eq (hA : 0 < p.A) (hd : 0 < p.d) (hq0 : 0 ≤ p.q)
     (hq1 : p.q ≤ 1) (hr : 0 ≤ p.r) (hϕ : 0 ≤ p.ϕ) {x₀ : Fin 4 → ℝ} (hx₀ : x₀ ∈ region p)
     (hN : total x₀ = p.A / p.d) :
@@ -1023,7 +1028,7 @@ private theorem exists_solution_of_total_eq (hA : 0 < p.A) (hd : 0 < p.d) (hq0 :
 
 /-! ### Theorem 1: the disease-free equilibrium -/
 
--- At an equilibrium, `N = A / d`.
+-- For `d > 0`, every equilibrium has `N = A / d`.
 theorem total_eq_of_field_eq_zero (hd : 0 < p.d) {y : Fin 4 → ℝ} (hy : field p y = 0) :
     total y = p.A / p.d := by
   have h := sum_fieldAt p (total y) y
@@ -1035,7 +1040,7 @@ theorem total_eq_of_field_eq_zero (hd : 0 < p.d) {y : Fin 4 → ℝ} (hy : field
   field_simp
   linarith
 
--- If `R₀ ≤ 1`, the only equilibrium in `Γ` is `E₀`.
+-- For `A, d > 0` and `k, ϕ, β, r ≥ 0`, if `R₀ ≤ 1`, the only equilibrium in `Γ` is `E₀`.
 private theorem eq_dfe_of_field_eq_zero (hA : 0 < p.A) (hd : 0 < p.d) (hk : 0 ≤ p.k)
     (hϕ : 0 ≤ p.ϕ) (hβ : 0 ≤ p.β) (hr : 0 ≤ p.r) (hR : R0 p ≤ 1) {y : Fin 4 → ℝ}
     (hyΓ : y ∈ region p) (hy : field p y = 0) : y = dfe p := by
@@ -1110,7 +1115,8 @@ private theorem eq_dfe_of_field_eq_zero (hA : 0 < p.A) (hd : 0 < p.d) (hk : 0 �
         _ < p.β * dfe p 0 := mul_lt_mul_of_pos_left hy0lt hβpos
     linarith
 
--- `F - V < 0` when `R₀ < 1`, by the threshold theorem of the next-generation method.
+-- For `A, d > 0` and `ϕ, β, r ≥ 0`, `F - V < 0` when `R₀ < 1`, by the threshold theorem of the
+-- next-generation method.
 private theorem ngm_sub_neg (hA : 0 < p.A) (hd : 0 < p.d) (hϕ : 0 ≤ p.ϕ) (hβ : 0 ≤ p.β)
     (hr : 0 ≤ p.r) (hR : R0 p < 1) :
     p.β * dfe p 0 / (p.A / p.d) ^ p.q - (p.r + p.d) < 0 := by
@@ -1130,7 +1136,7 @@ private theorem ngm_sub_neg (hA : 0 < p.A) (hd : 0 < p.d) (hϕ : 0 ≤ p.ϕ) (h�
     rfl
   simpa using hH _ hmem
 
--- `E₀` is locally exponentially stable when `R₀ < 1`.
+-- For `A, d > 0` and `ϕ, β, r ≥ 0`, `E₀` is locally exponentially stable when `R₀ < 1`.
 private theorem dfe_locallyStable (hA : 0 < p.A) (hd : 0 < p.d) (hϕ : 0 ≤ p.ϕ) (hβ : 0 ≤ p.β)
     (hr : 0 ≤ p.r) (hR : R0 p < 1) :
     ∃ δ C μ : ℝ, 0 < δ ∧ 0 < C ∧ 0 < μ ∧ ∀ x₀ : Fin 4 → ℝ, ‖x₀ - dfe p‖ < δ →
@@ -1152,8 +1158,8 @@ private theorem dfe_locallyStable (hA : 0 < p.A) (hd : 0 < p.d) (hϕ : 0 ≤ p.�
   · simp only [mul_zero, neg_zero, zero_sub, sub_zero]
     nlinarith
 
--- `E₀` is unstable when `R₀ > 1`: solutions starting in `Γ` arbitrarily close to `E₀` leave a
--- fixed neighbourhood of it.
+-- For `A, d > 0`, `q ∈ [0, 1]` and `ϕ, r ≥ 0`, `E₀` is unstable when `R₀ > 1`: forward solutions
+-- starting in `Γ` arbitrarily close to `E₀` leave a fixed neighbourhood of it.
 private theorem dfe_unstable (hA : 0 < p.A) (hd : 0 < p.d) (hq0 : 0 ≤ p.q) (hq1 : p.q ≤ 1)
     (hϕ : 0 ≤ p.ϕ) (hr : 0 ≤ p.r) (hR : 1 < R0 p) :
     ∃ ε > 0, ∀ δ > 0, ∃ x, IsSolution p x ∧ x 0 ∈ region p ∧ ‖x 0 - dfe p‖ < δ ∧
@@ -1252,8 +1258,7 @@ private theorem dfe_unstable (hA : 0 < p.A) (hd : 0 < p.d) (hq0 : 0 ≤ p.q) (hq
 -- The infection coefficient `c = β / (A / d)^q` on the face `N = A / d`.
 private noncomputable def coef (p : Params) : ℝ := p.β / (p.A / p.d) ^ p.q
 
--- `h(I) = A - (r + d) I - (r + d) (d + ϕ s(c I - α)) / c`: at an equilibrium with `I > 0`,
--- `S = (r + d) / c` and `h(I) = 0`.
+-- The function `h(I) = A - (r + d) I - (r + d) (d + ϕ s(c I - α)) / c` of the infected number.
 private noncomputable def endemicFun (p : Params) (I : ℝ) : ℝ :=
   p.A - (p.r + p.d) * I - (p.r + p.d) * (p.d + p.ϕ * vaccProb p.k (coef p * I - p.α)) / coef p
 
@@ -1290,7 +1295,7 @@ private theorem strictAnti_endemicFun (hd : 0 < p.d) (hk : 0 ≤ p.k) (hϕ : 0 �
   simp only [endemicFun]
   nlinarith
 
--- When `R₀ > 1`, `h` has a zero in `(0, A / (r + d))`.
+-- For `A, d > 0` and `ϕ, r ≥ 0`, if `R₀ > 1` then `h` has a zero in `(0, A / (r + d))`.
 private theorem exists_endemicFun_eq_zero (hA : 0 < p.A) (hd : 0 < p.d) (hϕ : 0 ≤ p.ϕ)
     (hr : 0 ≤ p.r) (hR : 1 < R0 p) :
     ∃ I, 0 < I ∧ I < p.A / (p.r + p.d) ∧ endemicFun p I = 0 := by
@@ -1377,8 +1382,8 @@ private theorem field_endemicEq (hd : 0 < p.d) (hc : 0 < coef p) {I : ℝ}
   fin_cases i
   exacts [h0, h1, h2, h3]
 
--- If `R₀ > 1`, there is a unique endemic equilibrium in `Γ`, and it is locally exponentially
--- stable.
+-- For `A, d > 0` and `k, ϕ, r ≥ 0`, if `R₀ > 1` there is a unique equilibrium in `Γ` with `I > 0`,
+-- and it is locally exponentially stable.
 private theorem endemic_main (hA : 0 < p.A) (hd : 0 < p.d) (hk : 0 ≤ p.k) (hϕ : 0 ≤ p.ϕ)
     (hr : 0 ≤ p.r) (hR : 1 < R0 p) :
     ∃ E, E ∈ region p ∧ 0 < E 1 ∧ field p E = 0 ∧
@@ -1528,13 +1533,13 @@ Item 1 is Eqs. (4)–(6) and the remarks after them (`s ∈ (0, 1)`, the cases `
 `k → ∞`, and `s(0) = 1 / 2`). Item 2 is the remark after Eq. (2) (`N' = A - d N`, the formula
 for `N(t)`, and `Γ` positively invariant and globally attracting). Item 3 is Eq. (7) with the
 value of `s` at `W_p = 0`. Item 4 is Eq. (8) and the next-generation computation (A.1)–(A.3) of
-the Appendix, where `𝔽 = β S₀* / (A / d)^q` and `𝕍 = r + d`. Items 5 and 6 are its Theorems 1
-and 2; the source determines `E₁` by Eqs. (11)–(14), through the intersection of a decreasing and
-an increasing function. Standard; not stated in the cited source: the invariance of `ℝ⁴₊` (the
-source assumes the variables nonnegative), the conventions for `N ^ q` and for division by zero,
-`S₀* + V₀* = A / d`, the description of `F` and `V` as derivatives, and the precise meanings
-given here to global attraction, to local (exponential) stability with existence of solutions,
-and to instability. -/
+the Appendix, with `ℱ = β S I / N^q`, `𝒱 = r I + d I`,
+`𝔽 = 2 β A / ((A / d)^q (2 d + ϕ (1 - tanh (k α / 2))))` and `𝕍 = r + d`. Items 5 and 6 are its
+Theorems 1 and 2; the source determines `E₁` by Eqs. (11)–(14), through the intersection of a
+decreasing and an increasing function. Standard; not stated in the cited source: the invariance
+of `ℝ⁴₊` (the source assumes the variables nonnegative), the conventions for `N ^ q` and for
+division by zero, `S₀* + V₀* = A / d`, and the precise meanings given here to global attraction,
+to local (exponential) stability with existence of solutions, and to instability. -/
 theorem sirv_logit_threshold_dynamics (p : Params) (hA : 0 < p.A) (hd : 0 < p.d)
     (hq₀ : 0 ≤ p.q) (hq₁ : p.q ≤ 1) (hk : 0 ≤ p.k) (hϕ : 0 ≤ p.ϕ) (hβ : 0 ≤ p.β)
     (hr : 0 ≤ p.r) :
