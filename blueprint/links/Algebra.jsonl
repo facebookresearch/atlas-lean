@@ -4239,3 +4239,6 @@
 {"id": "af_2db3394e79958b1b9059db60", "subject": [{"type": "generic", "uri": "../roadmap/Algebra/associative-algebras/hopf-and-monoid-algebras/monoid-algebra.md"}], "object": [{"type": "lean", "uri": "https://github.com/leanprover-community/mathlib4", "location": {"declaration": "MonoidAlgebra", "module": "Mathlib.Algebra.MonoidAlgebra.Defs"}}], "extensions": {"org.autoform": {"mathlib": true}}}
 {"id": "af_ef6977109b1385f19eb1993d", "subject": [{"type": "generic", "uri": "../roadmap/Algebra/modules/graded-modules/README.md"}]}
 {"id": "af_0d48350ecfd14b82bc63d01f", "subject": [{"type": "generic", "uri": "../roadmap/Algebra/modules/graded-modules/graded-module.md"}], "extensions": {"org.atlas-wiki": {"kind": "def"}}}
+{"id": "af_97f1c486b3e20cb9148c830e", "subject": [{"type": "generic", "uri": "../roadmap/Algebra/modules/tensor-products/README.md"}]}
+{"id": "af_f50d5634fdd485794bc07c22", "extensions": {"org.atlas-wiki": {"kind": "theorem"}}, "subject": [{"type": "generic", "uri": "../roadmap/Algebra/modules/tensor-products/tensor-product-universal-property.md"}]}
+{"id": "af_32e53b5477b64d40a9ac4ac5", "extensions": {"org.atlas-wiki": {"kind": "def"}}, "subject": [{"type": "generic", "uri": "../roadmap/Algebra/modules/tensor-products/tensor-product.md"}]}

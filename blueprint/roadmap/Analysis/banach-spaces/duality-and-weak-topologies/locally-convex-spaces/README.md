@@ -23,3 +23,7 @@
 - [Eval Left Completion coe](eval-left-completion-coe.md)
 - [Eval Left Completion tmul](eval-left-completion-tmul.md)
 - [Eval Left Completion one tmul](eval-left-completion-one-tmul.md)
+
+## Further constructions and comparisons
+
+- [Structure and duality of locally convex spaces](theory/README.md)
