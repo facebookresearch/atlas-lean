@@ -29,6 +29,14 @@ to `1` as `ε → 0`, a Nash equilibrium (`IsNash`) when no strategy of any comp
 against it than it does against itself in the limit of rare errors, and a partner (`IsPartner`)
 when it is both.
 
+As cooperation rates are at most `1`, self-cooperation says that the lower and upper limits, over
+the rounds, of the average cooperation rate of a strategy against itself in every game tend to `1`
+as `ε → 0`. The Nash condition says that, for small `ε`, the upper limit of the average payoff of a
+deviating strategy is at most the lower limit of the average payoff of the strategy against itself
+plus an `η` that can be taken arbitrarily small. Only player II deviates in `IsNash`: player I's
+cooperation rates against a strategy are player II's with the roles exchanged (`coopOne_swap`), so
+a deviating player I meets the payoffs of a deviating player II.
+
 ## Main results
 
 * `linked_multichannel_partners`: a self-cooperative linked reactive strategy `p` is a partner if
@@ -74,8 +82,8 @@ def channelDist (σ τ : Strategy m) (t : ℕ) (k : Fin m) (o : Fin 4) : ℝ :=
 `T = b k`, `P = 0`. When player I uses `σ` and player II uses `τ`, `payoffTwo b c σ τ t` is player
 II's expected payoff in round `t`, summed over the games: `∑ k, v_k · (R, T, S, P)`, where
 `v_k` is the distribution of the outcome of game `k` in round `t` (`CC, CD, DC, DD`, seen from
-player I), a marginal of the probability distribution `outcomeDist σ τ t`, and `(R, T, S, P)` is
-player II's payoff vector `payoffY`.
+player I), the marginal of `outcomeDist σ τ t`, and `(R, T, S, P)` is player II's payoff vector
+`payoffY`.
 
 Source: K. Donahue, O. P. Hauser, M. A. Nowak and C. Hilbe, Nature Communications 11 (2020), 3885,
 Methods, "Multichannel games", and Supplementary Note 2, Eqs. (12)–(13). -/
@@ -93,35 +101,32 @@ noncomputable def avgCoopOne (σ τ : Strategy m) (k : Fin m) (n : ℕ) : ℝ :=
 
 /-- **Self-cooperative strategy in a multichannel game.** A strategy `σ` is self-cooperative in
 every game when, for every game `k` and every `η > 0`, there is `ε₀ > 0` such that for every error
-rate `0 < ε < ε₀` the average cooperation rate in game `k` of a player using `σ` against a player
+rate `0 < ε < ε₀` the average cooperation rate in game `k` of player I using `σ` against player II
 using `σ`, both with implementation errors at rate `ε` (`withErrors`), over the first `n` rounds is
-at least `1 - η` for all large `n`. As these rates are at most `1`, this says that the lower and
-upper limits, over the rounds, of the average cooperation rate of `σ` against itself in every game
-tend to `1` as `ε → 0`: the cooperation rate against itself, a limit of averages, approaches `1`
-in the limit of no errors. Lower limits make the condition meaningful for every strategy.
+at least `1 - η` for all large `n`.
 
 Source: K. Donahue, O. P. Hauser, M. A. Nowak and C. Hilbe, Nature Communications 11 (2020), 3885,
-Methods, "Analytical results for reactive strategies", and Supplementary Note 3. -/
+Methods, "Analytical results for reactive strategies", and Supplementary Note 3, which ask that the
+cooperation rate of the strategy against itself in game `k` tend to `1` as `ε → 0`. Bounding the
+averages over the rounds from below, rather than taking their limit, is the form chosen here. -/
 def IsSelfCooperative (σ : Strategy m) : Prop :=
   ∀ (k : Fin m) (η : ℝ), 0 < η → ∃ ε₀ > 0, ∀ ε : Set.Icc (0 : ℝ) 1, 0 < (ε : ℝ) → (ε : ℝ) < ε₀ →
     ∃ N, ∀ n ≥ N, 1 - η ≤ avgCoopOne (withErrors ε σ) (withErrors ε σ) k n
 
 /-- **Nash equilibrium of multichannel donation games under rare errors.** A strategy `σ` is a Nash
-equilibrium of the multichannel donation game with benefits `b` and costs `c` when no strategy
-`τ`, of any complexity, does better against `σ` than `σ` itself in the limit of rare errors: for
-every `τ` and every `η > 0` there is `ε₀ > 0` such that for every error rate `0 < ε < ε₀`, with
+equilibrium of the multichannel donation game with benefits `b` and costs `c` when for every
+strategy `τ` and every `η > 0` there is `ε₀ > 0` such that for every error rate `0 < ε < ε₀`, with
 both players subject to implementation errors at rate `ε` (`withErrors`), there is a round `N`
-after which every average payoff of player II using `τ` against player I using `σ`, over the first
-`n ≥ N` rounds, is at most every average payoff of player II using `σ` against `σ`, over the
-first `n' ≥ N` rounds, plus `η`. So the upper limit of the payoff of `τ` is at most the lower limit
-of the payoff of `σ` against itself, up to an `η` that vanishes as `ε → 0`; payoffs are sums over
-the games of the per-round payoffs `payoffTwo`, averaged over the rounds. Only player II deviates
-here: exchanging the players exchanges their cooperation rates (`coopOne_swap`), so a deviating
-player I meets the same payoffs.
+such that for all `n ≥ N` and `n' ≥ N` the average payoff of player II using `τ` against player I
+using `σ` over the first `n` rounds is at most the average payoff of player II using `σ` against
+`σ` over the first `n'` rounds plus `η`. Payoffs are the sums over the games of the per-round
+payoffs `payoffTwo`, averaged over the rounds.
 
 Source: K. Donahue, O. P. Hauser, M. A. Nowak and C. Hilbe, Nature Communications 11 (2020), 3885,
 Methods, "Multichannel games" and "Analytical results for reactive strategies", and
-Supplementary Note 3. -/
+Supplementary Note 3, which ask that no strategy, of any complexity, earn more against `σ` than `σ`
+earns against itself. Taking this in the limit of rare errors, with averages over the rounds
+compared from some round on, is the form chosen here. -/
 def IsNash (b c : Fin m → ℝ) (σ : Strategy m) : Prop :=
   ∀ (τ : Strategy m) (η : ℝ), 0 < η → ∃ ε₀ > 0, ∀ ε : Set.Icc (0 : ℝ) 1, 0 < (ε : ℝ) →
     (ε : ℝ) < ε₀ → ∃ N, ∀ n ≥ N, ∀ n' ≥ N,
@@ -313,25 +318,27 @@ theorem perturb_one (ε : ℝ) : perturb ε 1 = 1 - ε := by
   unfold perturb
   ring
 
-/- Bernoulli's inequality for `(1 - ε) ^ n` and `ε ≤ 1`. -/
-theorem one_sub_mul_le_pow {ε : ℝ} (hε : ε ≤ 1) (n : ℕ) : 1 - n * ε ≤ (1 - ε) ^ n := by
+/- Bernoulli's inequality for `(1 - ε) ^ n` and `ε ≤ 1` (Mathlib's `one_add_mul_le_pow` with
+`a = -ε`). -/
+private theorem one_sub_mul_le_pow {ε : ℝ} (hε : ε ≤ 1) (n : ℕ) : 1 - n * ε ≤ (1 - ε) ^ n := by
   have := one_add_mul_le_pow (a := -ε) (by linarith) n
   simpa [sub_eq_add_neg] using this
 
 /-! ### Necessity: the constant deviations -/
 
-theorem indicator_mem (x : Bool) : (if x then (1 : ℝ) else 0) ∈ Set.Icc (0 : ℝ) 1 := by
+/- The indicator of an action lies in `[0, 1]`. -/
+private theorem indicator_mem (x : Bool) : (if x then (1 : ℝ) else 0) ∈ Set.Icc (0 : ℝ) 1 := by
   cases x <;> simp
 
 /- The strategy that plays the profile `a` in every round. -/
-def constProfile (a : Fin m → Bool) : Strategy m :=
+private def constProfile (a : Fin m → Bool) : Strategy m :=
   reactive (fun k _ => if a k then 1 else 0) (fun k => if a k then 1 else 0)
     (fun k _ => indicator_mem (a k)) (fun k => indicator_mem (a k))
 
 /- For `b k ≥ 0` and `c k ≥ 0`, against the profile `a` played with errors at rate `ε`, a reactive
 strategy with errors at rate `ε` gives the co-player at least
 `∑ k, (b k p k a - c k e_k a) - ε ∑ k, (b k (m + 1) + c k)` in every round after the first. -/
-theorem payoffTwo_constProfile_succ_ge {b c : Fin m → ℝ} (hb : ∀ k, 0 ≤ b k)
+private theorem payoffTwo_constProfile_succ_ge {b c : Fin m → ℝ} (hb : ∀ k, 0 ≤ b k)
     (hc : ∀ k, 0 ≤ c k) (a : Fin m → Bool) (ε : Set.Icc (0 : ℝ) 1) (t : ℕ) :
     ∑ k, (b k * p k a - c k * (if a k then 1 else 0)) - ε * ∑ k, (b k * (m + 1) + c k) ≤
       payoffTwo b c (withErrors ε (reactive p p₀ hp hp₀)) (withErrors ε (constProfile a))
@@ -459,6 +466,8 @@ theorem condition_of_isNash {b c : Fin m → ℝ} (hc : ∀ k, 0 < c k) (hcb : �
 
 /-! ### Sufficiency -/
 
+/- Finitely many positive reals `f i` (`hf : ∀ i, 0 < f i`) have a common positive lower
+bound. -/
 private theorem exists_pos_le_all (f : Fin m → ℝ) (hf : ∀ i, 0 < f i) :
     ∃ δ > 0, ∀ i, δ ≤ f i := by
   rcases isEmpty_or_nonempty (Fin m) with hι | hι
@@ -555,7 +564,9 @@ theorem isNash_of_condition {b c : Fin m → ℝ} (hc : ∀ k, 0 < c k) (hcb : �
 
 /- A self-cooperative reactive strategy cooperates in every game after full cooperation: otherwise
 it defects with probability bounded away from `0` whenever the co-player cooperated in every
-game, which in self-play happens in most rounds once the cooperation rates are close to `1`. -/
+game, which in self-play happens in most rounds once the cooperation rates are close to `1`. The
+source states this without proof (Supplementary Note 3, after Eq. (28), and Supplementary Note 5,
+proof of Proposition 4); the proof here is derived. -/
 theorem coop_allC_of_isSelfCooperative (hsc : IsSelfCooperative (reactive p p₀ hp hp₀))
     (j : Fin m) : p j (fun _ => true) = 1 := by
   by_contra hne
@@ -807,8 +818,21 @@ end Partner
 
 /-! ### Linked and unlinked strategies -/
 
-/- For `m ≥ 2` channels the unlinked reactive strategies form a proper subset of the linked ones,
-and for `m ≤ 1` the two sets coincide. -/
+/- With at most one channel (`m ≤ 1`), every linked reactive strategy is unlinked. -/
+theorem image_unlinked_eq_linked (hm : m ≤ 1) :
+    (fun (q : Fin m → Bool → ℝ) (k : Fin m) (a : Fin m → Bool) => q k (a k)) ''
+        {q | ∀ k x, q k x ∈ Set.Icc (0 : ℝ) 1} = {p | ∀ k a, p k a ∈ Set.Icc (0 : ℝ) 1} := by
+  refine Set.Subset.antisymm ?_ fun p hp => ⟨fun k x => p k fun _ => x, fun k x => hp k _, ?_⟩
+  · rintro _ ⟨q, hq, rfl⟩ k a
+    exact hq k (a k)
+  · funext k a
+    change p k (fun _ => a k) = p k a
+    congr 1
+    funext j
+    exact congrArg a (Fin.ext (by omega))
+
+/- The unlinked reactive strategies form a proper subset of the linked ones exactly when there
+are at least two channels. -/
 theorem image_unlinked_ssubset_linked_iff :
     (fun (q : Fin m → Bool → ℝ) (k : Fin m) (a : Fin m → Bool) => q k (a k)) ''
         {q | ∀ k x, q k x ∈ Set.Icc (0 : ℝ) 1} ⊂ {p | ∀ k a, p k a ∈ Set.Icc (0 : ℝ) 1} ↔
@@ -1104,7 +1128,7 @@ otherwise.
    `(b 0 * p 0 CD + b 1 * p 1 CD) / (b 0 + b 1) ≤ 1 - c 1 / (b 0 + b 1)` and
    `(b 0 * p 0 DD + b 1 * p 1 DD) / (b 0 + b 1) ≤ 1 - (c 0 + c 1) / (b 0 + b 1)`.
 4. Through `q ↦ fun k a => q k (a k)`, `𝓡_U` is a proper subset of `𝓡_L` if and only if
-   `m ≥ 2`; for `m ≤ 1` the two sets coincide.
+   `m ≥ 2`, and for `m ≤ 1` the two sets coincide.
 5. For `m ≥ 2`, the linked partners strictly include the unlinked ones: the image of the
    unlinked strategies that are partners for every first move is a proper subset of the linked
    strategies that are partners for every first move. Moreover some such linked partner
@@ -1121,9 +1145,9 @@ strategies", the characterizations of partners in `𝓡_L` and in `𝓡_U` (item
 "Characterization of partners, semi-partners, and defectors", Eqs. (4)–(5) and the discussion
 after them, and Supplementary Note 3, Propositions 1 and 4, Eq. (28) and the remarks after
 Proposition 4 (items 1–3, 5–6); Methods, Eqs. (6)–(7), and Supplementary Note 2, Eqs. (4)–(9)
-(item 4). The proofs follow Supplementary Note 5, which proves Propositions 1 and 4 with Akin's
-lemma. The handling of errors and averages in the limit, items 4–6 in this form and the explicit
-forgiving partner of item 5 are derived here. -/
+and the first example after Eq. (6) (item 4). The proofs follow Supplementary Note 5, which
+proves Propositions 1 and 4 with Akin's lemma. The handling of errors and averages in the limit,
+items 4–6 in this form and the explicit forgiving partner of item 5 are derived here. -/
 theorem linked_multichannel_partners :
     (∀ (m : ℕ) (b c : Fin m → ℝ), (∀ k, 0 < c k ∧ c k < b k) →
       ∀ (p : Fin m → (Fin m → Bool) → ℝ) (p₀ : Fin m → ℝ)
@@ -1149,9 +1173,10 @@ theorem linked_multichannel_partners :
               1 - c 1 / (b 0 + b 1) ∧
             (b 0 * p 0 ![false, false] + b 1 * p 1 ![false, false]) / (b 0 + b 1) ≤
               1 - (c 0 + c 1) / (b 0 + b 1))) ∧
-    (∀ m : ℕ, (fun (q : Fin m → Bool → ℝ) (k : Fin m) (a : Fin m → Bool) => q k (a k)) ''
+    (∀ m : ℕ, ((fun (q : Fin m → Bool → ℝ) (k : Fin m) (a : Fin m → Bool) => q k (a k)) ''
         {q | ∀ k x, q k x ∈ Set.Icc (0 : ℝ) 1} ⊂ {p | ∀ k a, p k a ∈ Set.Icc (0 : ℝ) 1} ↔
-      2 ≤ m) ∧
+      2 ≤ m) ∧ (m ≤ 1 → (fun (q : Fin m → Bool → ℝ) (k : Fin m) (a : Fin m → Bool) => q k (a k)) ''
+        {q | ∀ k x, q k x ∈ Set.Icc (0 : ℝ) 1} = {p | ∀ k a, p k a ∈ Set.Icc (0 : ℝ) 1})) ∧
     (∀ (m : ℕ) (hm : 2 ≤ m) (b c : Fin m → ℝ), (∀ k, 0 < c k ∧ c k < b k) →
       (fun (q : Fin m → Bool → ℝ) (k : Fin m) (a : Fin m → Bool) => q k (a k)) ''
           {q | ∃ hq : ∀ k x, q k x ∈ Set.Icc (0 : ℝ) 1, ∀ (p₀ : Fin m → ℝ)
@@ -1175,7 +1200,8 @@ theorem linked_multichannel_partners :
     fun _ _ _ hbc _ _ _ _ hsc =>
       isPartner_unlinked_iff (fun k => (hbc k).1) (fun k => (hbc k).2) hsc,
     fun _ _ hbc _ _ _ _ hsc => isPartner_two_iff (fun k => (hbc k).1) (fun k => (hbc k).2) hsc,
-    fun _ => image_unlinked_ssubset_linked_iff, fun m hm b c hbc => ?_,
+    fun _ => ⟨image_unlinked_ssubset_linked_iff, image_unlinked_eq_linked⟩,
+    fun m hm b c hbc => ?_,
     fun m b c hbc p p₀ hp hp₀ hP a k hak hk => exists_lt_one_of_forgiving (hp := hp)
       (fun k => (hbc k).2) (fun k => (hbc k).1)
       (condition_of_isNash (fun k => (hbc k).1) (fun k => (hbc k).2) hP.1) hak hk⟩
