@@ -48,6 +48,11 @@ example : joint.transitionProb true () false = 1 / 2 ∧ joint.transitionProb tr
 example : ({ reward := fun _ _ ↦ 0, prob := joint.transitionProb } : MDP Bool Unit ℝ).Stochastic :=
   joint.transitionProb_stochastic _
 
+-- With the discrete σ-algebras on `Bool` and `Unit`, the kernel is a Markov kernel of Mathlib.
+example : IsMarkovKernel joint.toKernel := inferInstance
+
+example : joint.toKernel (true, ()) = joint.law true () := joint.toKernel_apply _
+
 -- The reward measure at a next state is the slice `p(B × {x'} | x, a)`.
 example (B : Set ℝ) (hB : MeasurableSet B) :
     joint.rewardMeasure false () true B = joint.law false () (B ×ˢ {true}) :=
@@ -131,6 +136,16 @@ private theorem toTrue_transitionProb_false : toTrue.transitionProb true () fals
 -- The unreachable next state `false` has the zero measure as conditional reward law.
 example : toTrue.condRewardLaw true () false = 0 :=
   toTrue.condRewardLaw_eq_zero toTrue_transitionProb_false
+
+-- A constant reward `5` has every moment `M_q = 5`, `q > 0`.
+example {q : ℝ} (hq : 0 < q) : toTrue.rewardMoment q = 5 := by
+  have h (x : Bool) (a : Unit) :
+      eLpNorm' (fun z : ℝ × Bool ↦ z.1) q (toTrue.law x a) = 5 := by
+    change eLpNorm' (fun z : ℝ × Bool ↦ z.1) q (Measure.dirac ((5 : ℝ), true)) = 5
+    rw [eLpNorm', lintegral_dirac, ← ENNReal.rpow_mul, mul_one_div_cancel hq.ne', ENNReal.rpow_one,
+      Real.eNorm_eq_ofReal (by norm_num : (0 : ℝ) ≤ 5)]
+    exact ENNReal.ofReal_ofNat 5
+  simp only [RewardTransitionKernel.rewardMoment, h, iSup_const]
 
 /-! ### Product kernels -/
 
