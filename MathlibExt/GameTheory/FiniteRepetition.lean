@@ -38,9 +38,10 @@ there never enters any payoff, so subgame perfection ignores it.
 * `FiniteRepetition.isSubgamePerfect_iff_oneShot`: the one-shot deviation principle for finite
   repetitions; a profile is subgame perfect exactly when, at every nonterminal history, no player
   gains by changing the current action alone and following the profile afterwards.
-* `FiniteRepetition.subgame_isNash_iff_of_length_succ`: in the last round, at any history, the
-  subgame is the stage game shifted by the realized past payoff, so the profile is a Nash
-  equilibrium there exactly when its current stage profile is a Nash equilibrium of the stage game.
+* `FiniteRepetition.subgame_isNash_iff_of_length_succ`: with one round left at `h`, each player's
+  payoff is their past payoff plus their stage payoff at `play σ h`. Strategies are still full
+  contingent plans. Thus `σ` is Nash in the subgame exactly when `play σ h` is Nash in the stage
+  game.
 * `FiniteRepetition.isSubgamePerfect_iff_play_eq_of_unique`: if the stage game has a unique pure
   Nash equilibrium `a`, then for every horizon `N` a profile is subgame perfect exactly when it
   plays `a` after every nonterminal history (proved by induction on the number of rounds left).
@@ -258,7 +259,8 @@ theorem isSubgamePerfect_iff_oneShot [DecidableEq ι] (N : ℕ) (σ : Profile A)
     intro i τ
     exact claim (N - h.length) h (by omega) i τ
 
-/-- **Playing a stage Nash equilibrium after every nonterminal history is subgame perfect.** -/
+/-- Fix a pure stage Nash equilibrium `a`. Any profile that plays this same `a` after every
+nonterminal history of the `N`-round game is subgame perfect. -/
 theorem isSubgamePerfect_of_play_eq [DecidableEq ι] {a : ∀ j, A j} (ha : G.IsNash a) (N : ℕ)
     {σ : Profile A} (hσ : ∀ h : History A, h.length < N → play σ h = a) :
     IsSubgamePerfect G N σ := by
