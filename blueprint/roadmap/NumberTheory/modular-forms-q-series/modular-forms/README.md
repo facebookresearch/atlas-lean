@@ -3,7 +3,9 @@
 Modular and cusp forms, congruence subgroups, cusps, Eisenstein series congruences, Ramanujan–Petersson conjecture, spectral gaps.
 
 - [Congruences between Eisenstein series and cusp forms](congruences-between-eisenstein-series-and-cusp-f/README.md)
+- [Cusps and cusp forms](cusps-and-cusp-forms/README.md)
 - [Eichler integrals](eichler-integrals/README.md)
+- [Eisenstein series](eisenstein-series/README.md)
 - [Epstein zeta function of a binary form](epstein-zeta-function-of-a-binary-form/README.md)
 - [Fourier expansions of modular forms](fourier-expansions-of-modular-forms/README.md)
 - [Fundamental domains for subgroups of the modular group](fundamental-domains-for-subgroups-of-the-modular/README.md)
