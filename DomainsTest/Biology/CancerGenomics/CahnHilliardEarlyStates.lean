@@ -189,7 +189,7 @@ theorem tikhonovCost_witness :
   simp [witness]
   ring
 
-/-- **The integral identity alone does not make a weak derivative.** On `ℝ¹`, the constant `1`
+/-- **Integral identity for the constant `1` on `ℝ¹`.** On `ℝ¹`, the constant `1`
 and the function `0` satisfy `∫ 1 · ∂₀ψ = -∫ 0 · ψ` for every test function `ψ`. -/
 theorem identity_one_univ (ψ : E 1 → ℝ) (hψ : IsTestFunctionOn univ ψ) :
     ∫ x in univ, (1 : ℝ) * mixedDeriv (Pi.single 0 1) ψ x =
@@ -197,8 +197,9 @@ theorem identity_one_univ (ψ : E 1 → ℝ) (hψ : IsTestFunctionOn univ ψ) :
   have := setIntegral_partialDeriv_eq_zero 0 hψ
   simpa [mixedDeriv_single] using this
 
-/-- **Non-`L²` functions are rejected.** The constant `1` on `ℝ¹` is not in `L²`, so it has no
-weak derivative in the sense of `IsWeakDerivOn`, although `identity_one_univ` holds. -/
+/-- **`IsWeakDerivOn` rejects a non-`L²` constant function.** The constant `1` on `ℝ¹` is not in
+`L²`, so it has no weak derivative in the sense of `IsWeakDerivOn`, although
+`identity_one_univ` holds. -/
 theorem not_isWeakDerivOn_one_univ :
     ¬ IsWeakDerivOn (univ : Set (E 1)) (Pi.single 0 1) (fun _ => (1 : ℝ)) (fun _ => 0) := by
   rintro ⟨h, -, -⟩

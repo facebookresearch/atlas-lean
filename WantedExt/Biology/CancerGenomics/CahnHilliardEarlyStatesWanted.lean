@@ -65,7 +65,7 @@ public theorem_wanted backward_uniqueness {n : ℕ} (d : Data n) (hA : StandingA
       φ₀₁ =ᵐ[volume.restrict d.Ω] φ₀₂ ∧ σ₀₁ =ᵐ[volume.restrict d.Ω] σ₀₂
 
 /-- **Existence of a Tikhonov reconstruction of early tumour states.** Assume the standing
-hypotheses A1–A6 (`StandingAssumptions d`), weights `l₁, l₂, a₁, a₂ ≥ 0` not all zero, and
+hypotheses A1–A6 (`StandingAssumptions d`), weights `l₁, l₂, a₂ ≥ 0` and `a₁ > 0`, and
 measurements `φm, σm ∈ L²(Ω)`. Then there are admissible initial data `(φ₀, σ₀)` (with gradient
 `Dφ₀`) and a weak solution `(φ, μ, σ)` with these data whose Tikhonov functional
 `tikhonovCost … φ₀ Dφ₀ σ₀ (φ T) (σ T)` is at most that of every admissible `(ψ₀, ς₀)` (with
@@ -73,8 +73,8 @@ gradient `Dψ₀`) and every weak solution `(ψ, ν, ς)` with data `(ψ₀, ς�
 
 Source: Agosti, Beretta, Cavaterra, Fornoni and Rocca, arXiv:2409.15925, Theorem 5.2. -/
 public theorem_wanted exists_tikhonov_minimizer {n : ℕ} (d : Data n)
-    (hA : StandingAssumptions d) {l₁ l₂ a₁ a₂ : ℝ} (hl₁ : 0 ≤ l₁) (hl₂ : 0 ≤ l₂) (ha₁ : 0 ≤ a₁)
-    (ha₂ : 0 ≤ a₂) (hne : l₁ ≠ 0 ∨ l₂ ≠ 0 ∨ a₁ ≠ 0 ∨ a₂ ≠ 0) {φm σm : E n → ℝ}
+    (hA : StandingAssumptions d) {l₁ l₂ a₁ a₂ : ℝ} (hl₁ : 0 ≤ l₁) (hl₂ : 0 ≤ l₂) (ha₁ : 0 < a₁)
+    (ha₂ : 0 ≤ a₂) {φm σm : E n → ℝ}
     (hφm : MemLp φm 2 (volume.restrict d.Ω)) (hσm : MemLp σm 2 (volume.restrict d.Ω)) :
     ∃ (φ₀ : E n → ℝ) (Dφ₀ : Fin n → E n → ℝ) (σ₀ : E n → ℝ) (φ μ σ : ℝ → E n → ℝ),
       IsAdmissible d.Ω φ₀ Dφ₀ σ₀ ∧ IsWeakSolution d φ₀ σ₀ φ μ σ ∧
