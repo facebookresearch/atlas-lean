@@ -963,28 +963,6 @@ Source: Benjamin Brindle, *A Unified Approach to qMZVs*, INTEGERS 24 (2024), Art
 Theorem 7 (BZ duality). -/
 public theorem bzDualIndex_three : bzDualIndex [3] = [2, 1] := by decide
 
-
-
-
-
-/-- **OOZ-qMZVs of admissible indices via BZ-qMZVs.** Write $\zeta_q^{\mathrm{OOZ}}$ and
-$\zeta_q^{\mathrm{BZ}}$ for the Ohno–Okuda–Zudilin and Bradley–Zhao qMZVs. Let
-$k = (k_1, \dots, k_r)$ be an index of natural numbers with all $k_i \ge 1$ and, when $r \ge 1$,
-$k_1 \ge 2$ (the empty index is allowed). Write the image of $k$ under the map $U$ from OOZ to BZ
-indices as a $\mathbb{Q}$-linear combination $U(k) = \sum_w c_w \, w$ of indices. Then
-$\zeta_q^{\mathrm{OOZ}}(k) = \sum_w c_w \, \zeta_q^{\mathrm{BZ}}(w)$.
-
-On admissible indices $\zeta_q^{\mathrm{OOZ}}$ is the restricted OOZ-qMZV
-$\zeta_q^{\mathrm{OBZ}}$ of the source.
-
-Source: Benjamin Brindle, *A Unified Approach to qMZVs*, INTEGERS 24 (2024), Article A6,
-Proposition 12 (i) (`integers-2024-A6-prop-12`). -/
-public theorem_wanted oozQMZV_eq_sum_bzQMZV_oozToBZ (k : List ℕ) (hk : ∀ a ∈ k, 1 ≤ a)
-    (hk₁ : ∀ a ∈ k.head?, 2 ≤ a) :
-    oozQMZV k = (oozToBZ k).sum fun w c => c • bzQMZV w
-
-
-
 /-- **Duality for restricted OOZ-qMZVs.** Call an index $(k_1, \dots, k_r)$ of natural numbers
 admissible if $k_j \ge 1$ for all $j$ and, when $r \ge 1$, $k_1 \ge 2$. Extend
 $\zeta_q^{\mathrm{OOZ}}$ and the map $U$ linearly to formal $\mathbb{Q}$-linear combinations of

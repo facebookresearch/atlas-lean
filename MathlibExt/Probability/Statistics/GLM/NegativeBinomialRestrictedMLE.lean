@@ -685,10 +685,8 @@ theorem tendstoInDistribution_nbCompositeScoreStatistic [Nonempty κ] (x : ℕ �
         ⟪Ring.inverse (Ahat n ω) ((√(n : ℝ))⁻¹ • nbCoefScoreSum x o y β₀ n ω (θtil n ω)),
           (√(n : ℝ))⁻¹ • nbCoefScoreSum x o y β₀ n ω (θtil n ω)⟫)
       atTop Q (fun _ => P) P'' := by
-  have hd : 0 < Module.finrank ℝ (EuclideanSpace ℝ κ) := by
-    rw [finrank_euclideanSpace]; exact Fintype.card_pos
   rw [← finrank_euclideanSpace (𝕜 := ℝ) (ι := κ)] at hQ
-  exact tendstoInDistribution_quadForm_of_sub hA_symm hA_pos hd hV_meas hV hT
+  exact tendstoInDistribution_quadForm_of_sub hA_symm hA_pos Module.finrank_pos hV_meas hV hT
     (tendstoInMeasure_nbCoefScore_restricted_sub x o y β₀ hδ hδθ hcons htight hcross)
     hTtil_meas hAhat_meas hAhat hQ
 
@@ -754,11 +752,9 @@ theorem tendstoInDistribution_nbCompositeLRStat [DecidableEq κ] [Nonempty κ]
     have hu' : (WithLp.ofLp u : κ → ℝ) ≠ 0 := by rwa [Ne, WithLp.ofLp_eq_zero]
     have := hA.dotProduct_mulVec_pos hu'
     simpa using this
-  have hd : 0 < Module.finrank ℝ (EuclideanSpace ℝ κ) := by
-    rw [finrank_euclideanSpace]; exact Fintype.card_pos
   rw [← finrank_euclideanSpace (𝕜 := ℝ) (ι := κ)] at hQ
   -- the quadratic form in the coefficient score is asymptotically chi-square
-  have hchi := hasLaw_inner_inverse_chiSquare hS_symm hS_pos hd hV_meas hV
+  have hchi := hasLaw_inner_inverse_chiSquare hS_symm hS_pos Module.finrank_pos hV_meas hV
   have hQn := (hT.continuous_comp (g := fun v => ⟪Ring.inverse S v, v⟫)
     (by fun_prop)).of_map_eq hQ.aemeasurable (by rw [hQ.map_eq, ← hchi.map_eq]; rfl)
   -- the composite statistic differs from it by `o_P(1)`
