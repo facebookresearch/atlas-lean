@@ -133,7 +133,8 @@ theorem expectedLoss_diracPlay :
   simp [diracPlay, inducedLoss]
 
 omit [∀ i, Fintype (S i)] [∀ i, DecidableEq (S i)] in
-/-- The comparator `a`'s cumulative counterfactual loss is the cost of always deviating to `a`. -/
+/-- The comparator `a`'s cumulative counterfactual loss is the cost of always deviating to `a`:
+the quantity `CumulativeBestResponse.counterfactualCost cost play i a`. -/
 theorem cumulativeLoss_inducedLoss (a : S i) :
     cumulativeLoss (inducedLoss cost play i) a = ∑ t, cost i (Function.update (play t) i a) :=
   rfl
@@ -237,7 +238,8 @@ variable [Fintype ι] [∀ i, Fintype (S i)]
 variable {cost : ι → (∀ i, S i) → ℝ} {T : ℕ} [NeZero T]
 
 /-- **Signed identity.** A fixed-deviation regret is `T` times the difference of the empirical
-expectations of the cost and of the cost after deviating to `a`. -/
+expectations of the cost and of the cost after deviating to `a`. The identity for the second term
+alone is `CumulativeBestResponse.counterfactualCost_eq_mul_empirical`. -/
 theorem regret_eq_mul_sub (play : Fin T → ∀ i, S i) (i : ι) (a : S i) :
     regret cost play i a = T * (∑ s, empirical play s * cost i s -
       ∑ s, empirical play s * cost i (Function.update s i a)) := by
