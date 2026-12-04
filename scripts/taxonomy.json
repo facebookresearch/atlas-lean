@@ -2236,6 +2236,7 @@
   "WantedExt/TheoryOfComputation/SetCoverSmallPartitionGadgetWanted": {"to": "TheoryOfComputation/pcp-and-inapproximability", "title": "Approximation hardness of classical problems"},
   "WantedExt/TheoryOfComputation/SimpleSetExistence": {"to": "TheoryOfComputation/computability", "title": "Halting problem and Rice's theorem"},
   "WantedExt/TheoryOfComputation/TruffetEliminationWanted": {"to": "TheoryOfComputation/polynomial-time-problems", "title": "Linear programming feasibility"},
+  "WantedExt/Physics/MajoranaStellarWanted": {"to": "Physics/relativity-and-mathematical-physics", "title": "Lorentz spinors and the celestial sphere"},
   "WantedExt/Physics/PlanarAndersonOperatorWanted": {"to": "Physics/quantum-mechanics", "title": "Planar Anderson operator"},
   "WantedExt/Physics/ReynoldsLubricationWanted": {"to": "Physics/fluid-mechanics", "title": "Thin-film lubrication"},
   "WantedExt/Physics/SpinExchangeIdentityWanted": {"to": "Physics/quantum-theory-and-statistics", "title": "Uncertainty and exchange"},
