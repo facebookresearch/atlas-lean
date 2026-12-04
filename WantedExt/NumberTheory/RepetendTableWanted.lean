@@ -63,6 +63,9 @@ INTEGERS 25 (2025), Article A26. The `j`-th base-`B` digit of `m/n` is written
 `MetaMathlibExt.repetend_last_digit_ne_zero` is proved in
 `MathlibExt.NumberTheory.RepetendTable.LastDigit`.
 
+`MetaMathlibExt.card_coprime_not_sq_modEq_one` is proved in
+`MathlibExt.NumberTheory.RepetendTable.UnitSquares`.
+
 `MetaMathlibExt.totient_dvd_card_orderOf_eq` is proved in
 `MathlibExt.NumberTheory.RepetendTable.OrderCount`.
 
