@@ -176,7 +176,7 @@ example : IsPowerLawPoissonPoints (fun _ => (2 : ℝ)) (1 / 2)
      Measure.infinitePi fun _ : ℕ => expMeasure 1) :=
   lepage_isPowerLawPoissonPoints
 
-/-- For index `1/2` the sum of the points has mean twice the largest point. -/
+/-- For index `1/2` the ratio of the sum of the points to the largest point has mean 2. -/
 example : (haveI := isProbabilityMeasure_expMeasure (one_pos : (0 : ℝ) < 1)
     ∫ x, (∑' i, lepagePoints 2 (1 / 2) (fun j (x : ℕ → ℝ) => x j) i x) /
       lepagePoints 2 (1 / 2) (fun j (x : ℕ → ℝ) => x j) 0 x ∂Measure.infinitePi
