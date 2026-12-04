@@ -202,7 +202,7 @@ The entry game: an entrant chooses Out, which ends the game with payoffs (1, 3) 
 
 **E8.1 (guided).** The prisoner's dilemma is played three times, with all past profiles observed and payoffs summed.
 
-1. After any history of two rounds, show that the remaining game is the stage game plus a constant.
+1. After any history of two rounds, express each player's last-round payoff as the past payoff plus the stage payoff of the prescribed actions. Why is Nash equilibrium at this history equivalent to Nash equilibrium of those actions in the stage game, even though the subgame strategies are full contingent plans?
 2. Prove by induction on the number of rounds remaining that every subgame perfect equilibrium has both players defect after every nonterminal history.
 3. Show that "always defect" is subgame perfect, so the statement is not vacuous.
 4. Show that "cooperate in round 1, then always defect" is not subgame perfect.
@@ -238,7 +238,7 @@ The entry game: an entrant chooses Out, which ends the game with payoffs (1, 3) 
 
 **E9.2 (transfer).** Player 1 alternates C, D, C, D, … whatever happens. Player 2 plays tit-for-tat: C first, then player 1's previous action. Derive the realized play by recursion for five periods, and compute both players' values. Evaluate them at $\delta=1/2$.
 
-*Check.* Lean-checked: `MathlibExtTest.GameTheory.DiscountedStreamTitForTat.realized_five`, `MathlibExtTest.GameTheory.DiscountedStreamTitForTat.value_false`, `MathlibExtTest.GameTheory.DiscountedStreamTitForTat.value_true`, `MathlibExtTest.GameTheory.DiscountedStreamTitForTat.values_at_half`; there player 1 is player `false`.
+*Check.* Lean-checked: `MathlibExtTest.GameTheory.DiscountedStreamTitForTat.realized_five`, `MathlibExtTest.GameTheory.DiscountedStreamTitForTat.value_zero`, `MathlibExtTest.GameTheory.DiscountedStreamTitForTat.value_one`, `MathlibExtTest.GameTheory.DiscountedStreamTitForTat.values_at_half`; there the alternating player is indexed by `0` and the tit-for-tat player by `1`.
 
 **E9.3 (boundary).** (a) What is the value of a stream at $\delta=0$? (b) Why is $\delta=1$ excluded? Use the constant stream 3, 3, 3, ….
 
@@ -371,9 +371,9 @@ The entry game: an entrant chooses Out, which ends the game with payoffs (1, 3) 
 
 **E14.5 (monitoring).** Signals here are deterministic public signals of the joint action, seen by both players after each period. Each player also knows her own past actions privately; the question concerns strategies that depend only on the public signal history.
 
-1. The signal reports player 1's action only. Construct two histories with the same signal history but different grim-trigger states, and conclude that no strategy that depends only on public signals prescribes grim trigger's actions.
+1. The signal reports only the first player's action (player `0` in Lean). Construct two histories with the same signal history but different grim-trigger states, and conclude that no strategy that depends only on public signals prescribes grim trigger's actions.
 2. The signal reports only whether both players cooperated. Show that a strategy depending only on the signals prescribes grim trigger's actions after every history.
 3. The signal reports whether the two actions were equal. Show that it separates (C, C) from each unilateral defection, and yet no strategy depending only on the signals prescribes grim trigger's actions.
 4. State the exact condition on a signal under which such a strategy exists, and prove it. Does this say anything about equilibrium?
 
-*Check.* Lean-checked: part 1 by `MathlibExt.GameTheory.GrimTriggerMonitoring.not_implements`, `MathlibExtTest.GameTheory.GrimTriggerMonitoring.observeTrue_not_implements`; part 2 by `MathlibExt.GameTheory.GrimTriggerMonitoring.implements_bothCooperated`; part 3 by `MathlibExtTest.GameTheory.GrimTriggerMonitoring.parity_allCoop_ne`, `MathlibExtTest.GameTheory.GrimTriggerMonitoring.parity_not_implements`; part 4 by `MathlibExt.GameTheory.GrimTriggerMonitoring.exists_implements_iff`.
+*Check.* Lean-checked: part 1 by `MathlibExt.GameTheory.GrimTriggerMonitoring.not_implements`, `MathlibExtTest.GameTheory.GrimTriggerMonitoring.observeZero_not_implements`; part 2 by `MathlibExt.GameTheory.GrimTriggerMonitoring.implements_bothCooperated`; part 3 by `MathlibExtTest.GameTheory.GrimTriggerMonitoring.parity_allCoop_ne`, `MathlibExtTest.GameTheory.GrimTriggerMonitoring.parity_not_implements`; part 4 by `MathlibExt.GameTheory.GrimTriggerMonitoring.exists_implements_iff`.
