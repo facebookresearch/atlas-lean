@@ -19,11 +19,12 @@ import MathlibExt.InformationTheory.MeasurePinsker
 For probability mass functions `p` and `q` on a measurable space in which singletons are
 measurable, Mathlib's total variation distance `tvDist p.toMeasure q.toMeasure`, the total
 variation norm `‖p - q‖` with values in `[0, 2]`, is the `ℓ¹` distance
-`∑' x, |p(x) - q(x)|` of the masses.
+`∑' x, |p(x) - q(x)|` of the masses, a sum of a summable family.
 
 ## Main results
 
-* `tvDist_toMeasure_eq_tsum_abs_sub`: `tvDist p.toMeasure q.toMeasure = ∑' x, |p(x) - q(x)|`.
+* `tvDist_toMeasure_eq_tsum_abs_sub`: the family `fun x => |p(x) - q(x)|` is summable and
+  `tvDist p.toMeasure q.toMeasure = ∑' x, |p(x) - q(x)|`.
 
 The proof reuses two identities: `tvDist μ ν = 2 * totalVariationDist μ ν` for probability
 measures (`MeasurePinsker.tvDist_eq_two_mul_totalVariationDist`), where
@@ -32,6 +33,11 @@ measures (`MeasurePinsker.tvDist_eq_two_mul_totalVariationDist`), where
 (`HockeyStickDivergence.hockeyStick_one` and `HockeyStickDivergence.hockeyStick_eq_tsum`).
 As both families of masses sum to `1`, the sum of the positive parts is half the sum of the
 absolute values.
+
+## References
+
+D. A. Levin and Y. Peres, *Markov Chains and Mixing Times*, 2nd ed., American Mathematical
+Society, 2017, Proposition 4.2, for probability distributions on a finite set.
 -/
 
 @[expose] public section
@@ -44,20 +50,21 @@ variable {X : Type*} [MeasurableSpace X] [MeasurableSingletonClass X]
 
 /-- **Total variation norm of discrete laws is the l1 distance of their masses.** Let $X$ be a
 measurable space in which singletons are measurable, and let $p$ and $q$ be probability mass
-functions on $X$, with induced probability measures $\mu_p$ and $\mu_q$. Then the total variation
-norm $\lVert \mu_p - \mu_q \rVert_{TV}$ (Mathlib's `tvDist`, the total variation of the signed
-measure $\mu_p - \mu_q$, which takes values in $[0, 2]$) is the absolutely convergent sum
+functions on $X$, with induced probability measures $\mu_p$ and $\mu_q$. Then the family
+$(\lvert p(x) - q(x) \rvert)_{x \in X}$ is summable, and the total variation norm
+$\lVert \mu_p - \mu_q \rVert_{TV}$ (Mathlib's `tvDist`, the total variation of the signed measure
+$\mu_p - \mu_q$, which takes values in $[0, 2]$) is its sum:
 
 $$
 \lVert \mu_p - \mu_q \rVert_{TV} = \sum_{x \in X} \lvert p(x) - q(x) \rvert .
 $$
 
-Source: A. Modi, N. Jiang, A. Tewari and S. Singh, *Sample Complexity of Reinforcement Learning
-using Linearly Combined Model Ensembles*, AISTATS 2020, PMLR 108:2010–2020; arXiv:1910.10597v1,
-Eq. (1), writes this norm as $\lVert \cdot \rVert_1$ of a difference of laws and does not state
-the identity. -/
+Source: D. A. Levin and Y. Peres, *Markov Chains and Mixing Times*, 2nd ed., American Mathematical
+Society, 2017, Proposition 4.2, for probability distributions on a finite set, with the total
+variation distance $\max_A \lvert \mu(A) - \nu(A) \rvert$, half the norm here. -/
 theorem tvDist_toMeasure_eq_tsum_abs_sub (p q : PMF X) :
-    tvDist p.toMeasure q.toMeasure = ∑' x, |(p x).toReal - (q x).toReal| := by
+    Summable (fun x => |(p x).toReal - (q x).toReal|) ∧
+      tvDist p.toMeasure q.toMeasure = ∑' x, |(p x).toReal - (q x).toReal| := by
   have hp : Summable fun x => (p x).toReal :=
     ENNReal.summable_toReal (by rw [p.tsum_coe]; exact ENNReal.one_ne_top)
   have hq : Summable fun x => (q x).toReal :=
@@ -77,6 +84,7 @@ theorem tvDist_toMeasure_eq_tsum_abs_sub (p q : PMF X) :
       ring
     · rw [abs_of_nonpos h, max_eq_right h]
       ring
+  refine ⟨(funext habs ▸ (hmax.mul_left 2).sub (hp.sub hq) :), ?_⟩
   rw [InformationTheory.MeasurePinsker.tvDist_eq_two_mul_totalVariationDist,
     ← InformationTheory.HockeyStickDivergence.hockeyStick_one,
     InformationTheory.HockeyStickDivergence.hockeyStick_eq_tsum, tsum_congr habs,

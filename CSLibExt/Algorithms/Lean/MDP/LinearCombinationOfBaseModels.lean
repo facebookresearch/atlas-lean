@@ -33,9 +33,9 @@ a feature map `φ : S × A → Δ_{d-1}` into the probability simplex of `ℝ^d`
 (`Convexity.StdSimplex ℝ (Fin d)`) and a parameter `W` in `combinationParams K d`, the set `𝒲₀` of
 real `K × d` matrices with entries in `[0, 1]` whose columns sum to `1`, the linearly combined model
 `M(W)` mixes the base laws with the weights `Wφ(s, a)`:
-`combinedLaw ν φ W (s, a) = ∑ k, [Wφ(s, a)]_k • ν^k(· | s, a)`, for the transition laws (`ν = P`)
-and for the reward laws (`ν = R`). The approximation error of the class for a true model
-`M* = (P*, R*)` is `combinationError`, the infimum over `W ∈ 𝒲₀` of
+`combinedLaw ν φ W (s, a) = ∑ k, max ([Wφ(s, a)]_k) 0 • ν^k(· | s, a)`, a measure for every real
+`W`, for the transition laws (`ν = P`) and for the reward laws (`ν = R`). The approximation error
+of the class for a true model `M* = (P*, R*)` is `combinationError`, the infimum over `W ∈ 𝒲₀` of
 `sup_{(s, a)} (‖P*(· | s, a) - P^W(· | s, a)‖ + ‖R*(· | s, a) - R^W(· | s, a)‖)` for the total
 variation norm `‖·‖`, Mathlib's `tvDist`.
 
@@ -82,8 +82,9 @@ for discrete laws it is the `ℓ¹` distance of the masses,
 * A policy is a sequence `π : ℕ → S → A` of maps, stage `h ∈ {1, …, H}` taking the action
   `π h s_h`, as the source's `π : S × [H] → A`. The bound on the total reward is read stage by stage
   (`totalRewardMemIcc`), an iterated almost-everywhere statement that needs no measurability of the
-  laws or the policy; for measurable ones it says that the total reward lies in `[0, 1]` almost
-  surely under the law of the trajectory.
+  laws or the policy. For measurable laws and policies, iterating `Measure.ae_compProd_iff` turns it
+  into the statement that the total reward lies in `[0, 1]` almost surely under the law of the
+  trajectory; that identification is not used here.
 * The repository's `CountableEpisodicMDP` has stage-dependent probability mass functions on
   countably many states and deterministic rewards; the source's models have stationary laws on
   arbitrary state spaces and random rewards, so their laws are measures here.
@@ -93,7 +94,7 @@ for discrete laws it is the `ℓ¹` distance of the masses,
 A. Modi, N. Jiang, A. Tewari and S. Singh, *Sample Complexity of Reinforcement Learning using
 Linearly Combined Model Ensembles*, International Conference on Artificial Intelligence and
 Statistics (AISTATS 2020), PMLR 108:2010–2020; arXiv:1910.10597v1, Section 2 (setting and
-notation), Definition 2.1, Examples 2.2 and 2.3, and Eq. (1).
+notation), Definition 2.1, Examples 2.2 and 2.3, and Eqs. (1)–(2).
 -/
 
 @[expose] public section
@@ -171,25 +172,28 @@ Definition 2.1. -/
 def combinationParams (K d : ℕ) : Set (Matrix (Fin K) (Fin d) ℝ) :=
   {W | (∀ i j, W i j ∈ Set.Icc (0 : ℝ) 1) ∧ ∀ j, ∑ i, W i j = 1}
 
-/-- **Transition and reward laws of a linear combination of base models.** Let $\mathcal{S}$ and
+/-- **Linear combination of base models with feature-dependent weights.** Let $\mathcal{S}$ and
 $\mathcal{A}$ be sets, $\Omega$ a measurable space and $K, d \in \mathbb{N}$. Let
-$\nu^1, \dots, \nu^K$ assign to each pair $(s, a) \in \mathcal{S} \times \mathcal{A}$ measures
+$\nu^1, \dots, \nu^K$ assign to each pair $(s, a) \in \mathcal{S} \times \mathcal{A}$ a measure
 $\nu^k(\cdot \mid s, a)$ on $\Omega$, let $\phi : \mathcal{S} \times \mathcal{A} \to \Delta_{d-1}$
-be a feature map into the probability simplex of $\mathbb{R}^d$ and $W$ a real $K \times d$
-matrix. The linear combination of the $\nu^k$ with parameter $W$ is
+be a feature map into the probability simplex of $\mathbb{R}^d$ and let $W$ be a real
+$K \times d$ matrix. The linear combination of the $\nu^k$ with parameter $W$ is, for each pair
+$(s, a)$, the measure
 
 $$
-\nu^W(\cdot \mid s, a) = \sum_{k=1}^{K} [W\phi(s, a)]_k \, \nu^k(\cdot \mid s, a),
+\nu^W(\cdot \mid s, a) = \sum_{k=1}^{K} \max\big([W\phi(s, a)]_k, 0\big) \,
+\nu^k(\cdot \mid s, a)
 $$
 
-where $W\phi(s, a) \in \mathbb{R}^K$ is the product of $W$ and the vector $\phi(s, a)$. For base
-models $M_1, \dots, M_K$ with transition laws $P^k$ on $\mathcal{S}$ and reward laws $R^k$ on
-$[0, 1]$, the model $M(W)$ has the transition law $P^W$ and the reward law $R^W$. A negative weight
-$[W\phi(s, a)]_k$ counts as $0$.
+on $\Omega$, where $W\phi(s, a) \in \mathbb{R}^K$ is the product of $W$ and the vector
+$\phi(s, a)$: a negative weight counts as $0$. Applied to the transition laws $P^k$ on
+$\mathcal{S}$ and the reward laws $R^k$ on $[0, 1]$ of base models $M_1, \dots, M_K$, it gives,
+for $W$ in the set $\mathcal{W}_0$ of real $K \times d$ matrices with entries in $[0, 1]$ whose
+columns sum to $1$, the measures $P^W$ and $R^W$ that define the model $M(W)$.
 
 Source: A. Modi, N. Jiang, A. Tewari and S. Singh, *Sample Complexity of Reinforcement Learning
 using Linearly Combined Model Ensembles*, AISTATS 2020, PMLR 108:2010–2020; arXiv:1910.10597v1,
-Definition 2.1, for $W \in \mathcal{W}_0$. -/
+Definition 2.1, which takes $W \in \mathcal{W}_0$. -/
 noncomputable def combinedLaw (ν : Fin K → S × A → Measure Ω) (φ : S × A → StdSimplex ℝ (Fin d))
     (W : Matrix (Fin K) (Fin d) ℝ) (x : S × A) : Measure Ω :=
   ∑ k, ENNReal.ofReal ((W *ᵥ ⇑(φ x).weights) k) • ν k x
@@ -419,7 +423,7 @@ infimum is $0$ when $\mathcal{W}_0$ is empty.
 
 Source: A. Modi, N. Jiang, A. Tewari and S. Singh, *Sample Complexity of Reinforcement Learning
 using Linearly Combined Model Ensembles*, AISTATS 2020, PMLR 108:2010–2020; arXiv:1910.10597v1,
-Eq. (1), which writes the norms as $\lVert \cdot \rVert_1$ and the infimum as a minimum over the
+Eqs. (1)–(2), which write the norms as $\lVert \cdot \rVert_1$ and the infimum as a minimum over the
 parameter set $\mathcal{W}$. -/
 noncomputable def combinationError (Pstar : S × A → Measure S)
     (Rstar : S × A → Measure unitInterval) (P : Fin K → S × A → Measure S)
@@ -590,8 +594,8 @@ minimizes the objective over $\mathcal{W}_0$, and its value there is $\theta$.
 
 Source: A. Modi, N. Jiang, A. Tewari and S. Singh, *Sample Complexity of Reinforcement Learning
 using Linearly Combined Model Ensembles*, AISTATS 2020, PMLR 108:2010–2020; arXiv:1910.10597v1,
-Eq. (1) and the sentence after it, which define $\theta$ as a minimum and $W^\ast$ as a parameter
-attaining it, without a proof that the minimum exists. -/
+Eqs. (1)–(2) and the sentence after them, which define $\theta$ as a minimum and $W^\ast$ as a
+parameter attaining it, without a proof that the minimum exists. -/
 theorem exists_isMinOn_combinationObjective [NeZero K]
     (hPstar : ∀ x, IsProbabilityMeasure (Pstar x)) (hRstar : ∀ x, IsProbabilityMeasure (Rstar x))
     (hP : ∀ k x, IsProbabilityMeasure (P k x)) (hR : ∀ k x, IsProbabilityMeasure (R k x)) :
@@ -644,7 +648,7 @@ $M^\ast = M(W^\ast)$.
 
 Source: A. Modi, N. Jiang, A. Tewari and S. Singh, *Sample Complexity of Reinforcement Learning
 using Linearly Combined Model Ensembles*, AISTATS 2020, PMLR 108:2010–2020; arXiv:1910.10597v1,
-the sentences after Eq. (1): the case $\theta = 0$ is the realizable setting
+the sentences after Eqs. (1)–(2): the case $\theta = 0$ is the realizable setting
 $M^\ast = M(W^\ast)$ for some $W^\ast$. -/
 theorem combinationError_eq_zero_iff [NeZero K]
     (hPstar : ∀ x, IsProbabilityMeasure (Pstar x)) (hRstar : ∀ x, IsProbabilityMeasure (Rstar x))
