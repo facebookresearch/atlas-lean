@@ -24,3 +24,5 @@
 - [Integral of a shifted path functional](integral-shift-path-traj-eq-markov-expec.md)
 
 - [A Markov kernel run on a Poisson clock is a pure-jump Markov process](uniformized-pure-jump-markov-process-on-a-polish.md)
+- [The coordinate process of the canonical Markov chain is a Markov chain](is-markov-chain-markov-chain-measure.md)
+- [The canonical Markov chain started at a point is there at time zero](ae-eval-zero-markov-chain-measure-dirac.md)
