@@ -28,6 +28,8 @@ payoffs, followed by the state reached; a policy of either player
 (`FixedSumStochasticGame.Policy`) maps histories to probability distributions over that player's
 actions. Horizons `T` are positive integers (`ℕ+`).
 
+## Main definitions
+
 With finitely many states, agent actions and adversary actions, for a start state `s`, an agent
 policy `π` and an adversary policy `ρ`:
 
@@ -53,9 +55,9 @@ policy `π` and an adversary policy `ρ`:
   is a minimum. The proof is backward induction on the adversary's actions over the remaining
   steps.
 * `exists_mem_mixingPolicies`: with finitely many states and actions, for every `ε > 0`, every
-  agent policy lies in some `Π(ε, T)`, so its adversarial `ε`-return mixing time exists: each
-  `U(s, π, T)` exceeds `U(π) - ε` for all large `T`, as its lower limit is at least `U(π)`, and
-  `U(s, π, ρ, t) ≥ U(s, π, t)`.
+  agent policy lies in some `Π(ε, T)`, so its adversarial `ε`-return mixing time exists: for each
+  state `s`, `U(s, π, T)` exceeds `U(π) - ε` for all large `T`, as its lower limit `U(s, π)` is at
+  least `U(π)`, and `U(s, π, ρ, t) ≥ U(s, π, t)`.
 * `guaranteedValue_eq_agentMDP`: with finitely many states and agent actions and exactly one
   adversary action, every adversary policy gives an agent policy `π` its guaranteed value
   `U(s, π, T)`, which is the average, over the first `T` steps, of the expected payoffs of the
@@ -69,10 +71,11 @@ policy `π` and an adversary policy `ρ`:
 ## Other results
 
 `averageValue_eq_sum_expectedReward` writes `U(s, π, ρ, T)` as the average of the expected
-payoffs of the steps (`HistoryPolicy.expectedReward`). The values lie in `[0, rmax]`
-(`averageValue_nonneg`, `averageValue_le_rmax`, and, when the adversary has an action,
-`guaranteedValue_le_rmax`, `longRunValue_nonneg`, `longRunValue_le_rmax`, `value_nonneg` and
-`value_le_rmax` for a nonempty set of states); `U(s, π, T) ≤ U(s, π, ρ, T)`
+payoffs of the steps (`HistoryPolicy.expectedReward`). The values are nonnegative and at most
+`rmax`: `U(s, π, ρ, T)` always (`averageValue_nonneg`, `averageValue_le_rmax`) and, when the
+adversary has an action, `U(s, π, T)`, `U(s, π)` and `U(π)` (`guaranteedValue_nonneg`,
+`guaranteedValue_le_rmax`, `longRunValue_nonneg`, `longRunValue_le_rmax`, `value_nonneg`, and
+`value_le_rmax` when there is a state); `U(s, π, T) ≤ U(s, π, ρ, T)`
 (`guaranteedValue_le_averageValue`) and `U(π) ≤ U(s, π)` (`value_le_longRunValue`), with equality
 at some state when there is one (`exists_longRunValue_eq_value`); the sets `Π(ε, T)` grow with `T`
 (`mixingPolicies_mono`); and, when both players have an action, `stageGame G s` is the stage game
@@ -84,7 +87,10 @@ payoffs have a constant sum (`stageGame_fixedSum`).
 The source gives both players the action set `{a₁, …, a_k}`. Here the agent's actions `A` and the
 adversary's actions `B` may differ, `B = A` being the source's case: an MDP is a game whose
 adversary has a single action, while its agent may have several. Infima and suprema are `⨅` and
-`⨆` in `ℝ`, which are `0` for an empty family, and the lower limit is `Filter.liminf`.
+`⨆` in `ℝ`, which are `0` for an empty family, and the lower limit is `Filter.liminf`. States
+and actions lie in `Type`, as histories record real payoffs and `MarkovDecision.History` takes
+its two types in one universe; the law of the play is that of the sequences of states and joint
+actions, the payoffs being functions of them.
 
 ## References
 
@@ -257,8 +263,8 @@ noncomputable def averageValue (s : S) (π : Policy S A B A) (ρ : Policy S A B 
 stochastic game with finitely many states, agent actions and adversary actions. For a start state
 $s$, an agent policy $\pi$ and a horizon $T \ge 1$, the value that $\pi$ guarantees in $T$ steps
 from $s$ is $U(s, \pi, T) = \inf_\rho U(s, \pi, \rho, T)$, the infimum of the $T$-step values
-`averageValue` over all adversary policies $\rho$ (`⨅` in `ℝ`, which is $0$ when the adversary has
-no action and so no policy).
+`averageValue` over all adversary policies $\rho$ (`⨅` in `ℝ`, which is $0$ for an empty
+family).
 
 Source: Brafman and Tennenholtz (2002), p. 217, which writes this infimum as a minimum. -/
 noncomputable def guaranteedValue (s : S) (π : Policy S A B A) (T : ℕ+) : ℝ :=
@@ -277,7 +283,7 @@ noncomputable def longRunValue (s : S) (π : Policy S A B A) : ℝ :=
 /-- **Value of an agent policy in a fixed-sum stochastic game.** Let $G$ be a fixed-sum
 stochastic game with finitely many states, agent actions and adversary actions. The value of an
 agent policy $\pi$ is $U(\pi) = \inf_s U(s, \pi)$, the infimum of the long-run values
-`longRunValue` over the states $s$ (`⨅` in `ℝ`, which is $0$ when there is no state).
+`longRunValue` over the states $s$ (`⨅` in `ℝ`, which is $0$ for an empty family).
 
 Source: Brafman and Tennenholtz (2002), p. 217, which writes this infimum over the finitely many
 states as a minimum. -/
