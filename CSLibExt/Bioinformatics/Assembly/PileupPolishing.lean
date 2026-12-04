@@ -337,8 +337,8 @@ end Rule
 
 /-! ### Repeats -/
 
-/-- **Read aligned once to each copy.** The read `r` has one alignment for each position of `S`,
-and each position of `S` gets an entry, after trimming, from exactly one of its alignments.
+/-- **Read aligned once to each copy.** The read `r` has exactly `|S|` alignments, and each position
+of `S` gets an entry, after trimming, from exactly one of them.
 
 Source: Wick and Holt (2022), doi:10.1371/journal.pcbi.1009802, Results, "Implementation" and
 Supplementary Figure S3 (a read aligned to several locations). -/
