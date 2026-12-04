@@ -16,7 +16,10 @@ public import Domains.Biology.CancerGenomics.ClonalSubclonalPassengers
   the mass `(7/8)^2 - (3/4)^2 = 13/64`, and `(1/2, 1)` the mass `(3/4)^2 - (1/2)^2 = 5/16`.
 * Non-vacuity of `IsFirstStepSolution`: with no deaths (`δ = 0`) and `0 < α < 1`,
   `m k = u (1 - α)^k / α` solves the first-step equations for the subclonal passengers above `α`,
-  and the main theorem, with `b = 1` and `d = 0`, gives `m 1 = u (1 - α) / α`.
+  and the main theorem, with `b = 1` and `d = 0`, gives every solution `m 1 = u (1 - α) / α`;
+  with deaths, `0 ≤ δ < 1`, `m k = u (k δ^k + δ^(k+1) / (1 - δ))` solves the equations for the
+  clonal passengers, and the main theorem, with `b = 1` and `d = δ`, gives its value
+  `δ u / (1 - δ)` at one cell.
 * The main theorem with `b = 2`, `d = 1` (`δ = 1/2`), `u = 3/200` and `α = 1/2`: some solution of
   the equations for the subclonal passengers above one half has the value `3/100`, and some solution
   of those for the clonal passengers has the value `3/200`.
@@ -59,11 +62,41 @@ private lemma isFirstStepSolution_pureBirth (u : ℝ) {α : ℝ} (hα : α ∈ I
       (by linarith [hα.1])).const_mul u).div_const α
     simpa using h
 
+-- With no deaths, the main theorem (`b = 1`, `d = 0`) gives every solution the value
+-- `u (1 - α) / α` at one cell.
 example (u : ℝ) {α : ℝ} (hα : α ∈ Ioo (0 : ℝ) 1) :
-    (fun k : ℕ ↦ u * (1 - α) ^ k / α) 1 = u * (1 - α) / α := by
+    ∀ m, IsFirstStepSolution u 0 (Ioo α 1) m → m 1 = u * (1 - α) / α := by
   have h := (expected_clonal_subclonal_passengers (b := 1) (d := 0) le_rfl one_pos u).2.1 α hα
   simp only [zero_div, sub_zero, one_mul] at h
-  exact (h.2.2 _ (isFirstStepSolution_pureBirth u hα)).2
+  exact fun m hm ↦ (h.2.2 m hm).2
+
+-- With deaths, `0 ≤ δ < 1`, `m k = u (k δ^k + δ^(k+1) / (1 - δ))` solves the first-step equations
+-- for the clonal passengers, `S = {1}`, which use both `p` and `1 - p`.
+private lemma isFirstStepSolution_clonal (u : ℝ) {δ : ℝ} (hδ : δ ∈ Ico (0 : ℝ) 1) :
+    IsFirstStepSolution u δ {1} (fun k ↦ u * (k * δ ^ k + δ ^ (k + 1) / (1 - δ))) := by
+  have h1 : 1 - δ ≠ 0 := (sub_pos.mpr hδ.2).ne'
+  have h2 : 1 + δ ≠ 0 := by linarith [hδ.1]
+  have hS (k : ℕ) : (fractionLaw k δ).real {1} = δ ^ k := fractionLaw_atom k hδ.1
+  refine ⟨?_, fun k hk ↦ ?_, ?_⟩
+  · rw [hS]
+    push_cast
+    field_simp
+    ring
+  · obtain ⟨j, rfl⟩ := Nat.exists_eq_add_of_le' hk
+    rw [hS, show j + 2 - 1 = j + 1 by omega]
+    push_cast
+    field_simp
+    ring
+  · have ha := tendsto_self_mul_const_pow_of_lt_one hδ.1 hδ.2
+    have hb := (tendsto_pow_atTop_nhds_zero_of_lt_one hδ.1 hδ.2).comp (tendsto_add_atTop_nat 1)
+    simpa using (ha.add (hb.div_const (1 - δ))).const_mul u
+
+-- The main theorem (`b = 1`, `d = δ`) gives this solution the clonal count `δ u / (1 - δ)`.
+example (u : ℝ) {δ : ℝ} (hδ : δ ∈ Ico (0 : ℝ) 1) :
+    ∃ m, IsFirstStepSolution u δ {1} m ∧ m 1 = δ * u / (1 - δ) := by
+  have h := (expected_clonal_subclonal_passengers (b := 1) (d := δ) hδ.1 hδ.2 u).2.2.1
+  simp only [div_one] at h
+  exact ⟨_, isFirstStepSolution_clonal u hδ, (h.2.2 _ (isFirstStepSolution_clonal u hδ)).2⟩
 
 -- `δ = 1/2`, `u = 3/200`, `α = 1/2`: the expected numbers `3/100` (subclonal above one half)
 -- and `3/200` (clonal).
