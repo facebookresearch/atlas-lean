@@ -1,0 +1,21 @@
+{
+  "production_paths": [
+    "MathlibExt/AlgebraicTopology/TopologicalSpace/SimplicialRealization/FiniteCompact.lean",
+    "MathlibExt/AlgebraicTopology/TopologicalSpace/SimplicialRealization/PointSet/SSetRealizationCellInterior.lean",
+    "MathlibExt/AlgebraicTopology/TopologicalSpace/SimplicialRealization/PointSet/SSetRealizationOpenCellCover.lean",
+    "MathlibExt/AlgebraicTopology/TopologicalSpace/SimplicialRealization/PointSet/SSetRealizationOpenCellInjective.lean",
+    "MathlibExt/AlgebraicTopology/TopologicalSpace/SimplicialRealization/PointSet/SSetRealizationSubcomplexCarrier.lean",
+    "MathlibExt/AlgebraicTopology/TopologicalSpace/SimplicialRealization/PointSet/Subcomplex.lean"
+  ],
+  "test_paths": [
+    "MathlibExtTest/Topology/OpenCellRealizations.lean"
+  ],
+  "public_parent": "https://github.com/facebookresearch/atlas-lean/pull/18737",
+  "public_sources": [
+    "M. Hovey, Model Categories, Section 2.4.",
+    "J. P. May, A Concise Course in Algebraic Topology."
+  ],
+  "source_credit": "Original simplicial-realization formalization contributors; source bodies, existing licenses and author credits retained.",
+  "proof_scope": "Compact Hausdorff realizations of finite simplicial sets, original open-cell complements and interior presentations, uniqueness of nondegenerate interior carriers, and full subcomplex/monomorphism realization maps.",
+  "validation": "Six production modules and one importing client pass focused Lean 4.36 kernel checks under one thread, 8GiB and 200k heartbeats. All 15 exact full public type/axiom readbacks, including both finite-realization instances, use standard axioms only. No whole local build or independent local review."
+}
