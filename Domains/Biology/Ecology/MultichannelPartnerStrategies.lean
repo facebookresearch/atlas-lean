@@ -767,4 +767,391 @@ theorem exists_lt_one_of_forgiving {b c : Fin m → ℝ} (hcb : ∀ k, c k < b k
 
 end Partner
 
+/-! ### Linked and unlinked strategies -/
+
+/- For `m ≥ 2` channels the unlinked reactive strategies form a proper subset of the linked ones,
+and for `m ≤ 1` the two sets coincide. -/
+theorem image_unlinked_ssubset_linked_iff :
+    (fun (q : Fin m → Bool → ℝ) (k : Fin m) (a : Fin m → Bool) => q k (a k)) ''
+        {q | ∀ k x, q k x ∈ Set.Icc (0 : ℝ) 1} ⊂ {p | ∀ k a, p k a ∈ Set.Icc (0 : ℝ) 1} ↔
+      2 ≤ m := by
+  have hsub : (fun (q : Fin m → Bool → ℝ) (k : Fin m) (a : Fin m → Bool) => q k (a k)) ''
+      {q | ∀ k x, q k x ∈ Set.Icc (0 : ℝ) 1} ⊆ {p | ∀ k a, p k a ∈ Set.Icc (0 : ℝ) 1} := by
+    rintro _ ⟨q, hq, rfl⟩ k a
+    exact hq k (a k)
+  rw [Set.ssubset_iff_of_subset hsub]
+  constructor
+  · rintro ⟨p, hp, hnot⟩
+    by_contra hm
+    refine hnot ⟨fun k x => p k fun _ => x, fun k x => hp k _, ?_⟩
+    funext k a
+    change p k (fun _ => a k) = p k a
+    congr 1
+    funext j
+    exact congrArg a (Fin.ext (by omega))
+  · intro hm
+    set k0 : Fin m := ⟨0, by omega⟩
+    set k1 : Fin m := ⟨1, by omega⟩
+    refine ⟨fun _ a => if a = fun _ => true then 1 else 0,
+      fun k a => by dsimp only; split_ifs <;> simp, ?_⟩
+    rintro ⟨q, -, hq⟩
+    have h1 := congrFun (congrFun hq k0) fun _ => true
+    have h2 := congrFun (congrFun hq k0) fun k => decide (k ≠ k1)
+    have hne : (fun k => decide (k ≠ k1)) ≠ fun _ => true := by
+      intro h
+      simpa using congrFun h k1
+    have hk : decide (k0 ≠ k1) = true := by
+      simp [k0, k1, Fin.ext_iff]
+    simp only [hk, hne, ite_false] at h2
+    simp only [ite_true] at h1
+    linarith
+
+section Witness
+
+/- For `m ≥ 2`, a linked partner more forgiving in game `0` after a defection in game `0` alone
+than any unlinked partner can be, punishing in game `1` instead. -/
+theorem exists_forgiving_partner (hm : 2 ≤ m) {b c : Fin m → ℝ} (hc : ∀ k, 0 < c k)
+    (hcb : ∀ k, c k < b k) :
+    ∃ (p : Fin m → (Fin m → Bool) → ℝ) (hp : ∀ k a, p k a ∈ Set.Icc (0 : ℝ) 1),
+      (∀ (p₀ : Fin m → ℝ) (hp₀ : ∀ k, p₀ k ∈ Set.Icc (0 : ℝ) 1),
+        IsPartner b c (reactive p p₀ hp hp₀)) ∧
+      1 - c ⟨0, by omega⟩ / b ⟨0, by omega⟩ <
+        p ⟨0, by omega⟩ (fun k => decide (k ≠ ⟨0, by omega⟩)) ∧
+      p ⟨1, by omega⟩ (fun k => decide (k ≠ ⟨0, by omega⟩)) < 1 ∧
+      p ⟨0, by omega⟩ (fun _ => true) ≠ p ⟨0, by omega⟩ (fun k => decide (k ≠ ⟨1, by omega⟩)) := by
+  set k0 : Fin m := ⟨0, by omega⟩ with hk0
+  set k1 : Fin m := ⟨1, by omega⟩ with hk1
+  have hk01 : k0 ≠ k1 := by simp [k0, k1, Fin.ext_iff]
+  set allC : Fin m → Bool := fun _ => true with hallC
+  set a₀ : Fin m → Bool := fun k => decide (k ≠ k0) with ha₀
+  set a₁ : Fin m → Bool := fun k => decide (k ≠ k1) with ha₁
+  have hb : ∀ k, 0 < b k := fun k => (hc k).trans (hcb k)
+  set sB := ∑ k, b k with hsB
+  set sC := ∑ k, c k with hsC
+  have hsC0 : 0 < sC := Finset.sum_pos (fun k _ => hc k) ⟨k0, Finset.mem_univ _⟩
+  have hsCB : sC < sB := Finset.sum_lt_sum_of_nonempty ⟨k0, Finset.mem_univ _⟩ fun k _ => hcb k
+  set x := (1 - sC / sB) / 2 with hx
+  have hsB0 : 0 < sB := hsC0.trans hsCB
+  have hx0 : 0 < x := by
+    have : sC / sB < 1 := (div_lt_one hsB0).2 hsCB
+    linarith
+  have hx1 : x ≤ 1 / 2 := by
+    have : 0 ≤ sC / sB := div_nonneg hsC0.le hsB0.le
+    linarith
+  have hxs : sC ≤ (1 - x) * sB := by
+    have e : (1 - x) * sB = (sB + sC) / 2 := by
+      rw [hx]
+      field_simp
+      ring
+    rw [e]
+    linarith
+  set θ := min (c k0) (b k1) / 2 with hθ
+  have hθ0 : 0 < θ := by have := lt_min (hc k0) (hb k1); positivity
+  have hθc : θ ≤ c k0 / 2 := by have := min_le_left (c k0) (b k1); linarith
+  have hθb : θ ≤ b k1 / 2 := by have := min_le_right (c k0) (b k1); linarith
+  set y := 1 - (c k0 - θ) / b k0 with hy
+  have hyc : b k0 * (1 - y) = c k0 - θ := by
+    rw [hy]
+    field_simp [(hb k0).ne']
+    ring
+  have hy1 : y < 1 := by
+    have : 0 < (c k0 - θ) / b k0 := div_pos (by linarith) (hb k0)
+    linarith
+  have hy0 : 0 < y := by
+    have : (c k0 - θ) / b k0 < 1 := (div_lt_one (hb k0)).2 (by linarith [hcb k0])
+    linarith
+  have hyf : 1 - c k0 / b k0 < y := by
+    have : (c k0 - θ) / b k0 < c k0 / b k0 := div_lt_div_of_pos_right (by linarith) (hb k0)
+    linarith
+  set p : Fin m → (Fin m → Bool) → ℝ := fun k a =>
+    if a = allC then 1 else if k = k0 ∧ a = a₀ then y else x with hpdef
+  have hp : ∀ k a, p k a ∈ Set.Icc (0 : ℝ) 1 := by
+    intro k a
+    simp only [hpdef]
+    split_ifs
+    · simp
+    · exact ⟨hy0.le, hy1.le⟩
+    · exact ⟨hx0.le, by linarith⟩
+  have ha₀C : a₀ ≠ allC := by
+    intro h
+    simpa [a₀, allC] using congrFun h k0
+  have ha₁C : a₁ ≠ allC := by
+    intro h
+    simpa [a₁, allC] using congrFun h k1
+  have ha₁₀ : a₁ ≠ a₀ := by
+    intro h
+    have := congrFun h k0
+    simp [a₀, a₁, hk01] at this
+  have hpC : ∀ k, p k allC = 1 := fun k => by simp [hpdef]
+  have hp00 : p k0 a₀ = y := by simp [hpdef, ha₀C]
+  have hp10 : p k1 a₀ = x := by simp [hpdef, ha₀C, hk01.symm]
+  have hp01 : p k0 a₁ = x := by simp [hpdef, ha₁C, ha₁₀]
+  have hcond : ∀ a : Fin m → Bool, ∑ k, c k * (1 - (if a k then 1 else 0)) ≤
+      ∑ k, b k * (1 - p k a) := by
+    intro a
+    by_cases haC : a = allC
+    · subst haC
+      simp [hpC, allC]
+    by_cases ha0 : a = a₀
+    · subst ha0
+      have hl : ∑ k, c k * (1 - (if a₀ k then 1 else 0)) = c k0 := by
+        rw [Finset.sum_eq_single k0]
+        · simp [a₀]
+        · intro k _ hk
+          simp [a₀, hk]
+        · simp
+      have hr : b k0 * (1 - p k0 a₀) + b k1 * (1 - p k1 a₀) ≤ ∑ k, b k * (1 - p k a₀) := by
+        rw [← Finset.sum_pair (f := fun k => b k * (1 - p k a₀)) hk01]
+        refine Finset.sum_le_sum_of_subset_of_nonneg (Finset.subset_univ _) fun k _ _ => ?_
+        exact mul_nonneg (hb k).le (by linarith [(hp k a₀).2])
+      rw [hl]
+      rw [hp00, hp10] at hr
+      nlinarith [hb k1]
+    · have hpx : ∀ k, p k a = x := fun k => by
+        simp only [hpdef, haC, ite_false, ha0, and_false]
+      have hl : ∑ k, c k * (1 - (if a k then 1 else 0)) ≤ sC :=
+        Finset.sum_le_sum fun k _ => by
+          have := hc k
+          split_ifs <;> nlinarith
+      have hr : ∑ k, b k * (1 - p k a) = (1 - x) * sB := by
+        simp only [hpx, hsB, Finset.mul_sum]
+        refine Finset.sum_congr rfl fun k _ => ?_
+        ring
+      linarith
+  have hgen : ∀ k a, min x y ≤ p k a := by
+    intro k a
+    simp only [hpdef]
+    split_ifs
+    · linarith [min_le_left x y]
+    · exact min_le_right _ _
+    · exact min_le_left _ _
+  refine ⟨p, hp, fun p₀ hp₀ => ?_, ?_, ?_, ?_⟩
+  · have hsc := isSelfCooperative_of_generous (p₀ := p₀) (hp := hp) (hp₀ := hp₀) hpC
+      (lt_min hx0 hy0) hgen
+    exact ⟨isNash_of_condition hc hcb hsc hcond, hsc⟩
+  · rw [hp00]
+    exact hyf
+  · rw [hp10]
+    linarith
+  · rw [hpC, hp01]
+    linarith
+
+end Witness
+
+/-! ### The page's statement -/
+
+section Characterizations
+
+variable {p : Fin m → (Fin m → Bool) → ℝ} {p₀ : Fin m → ℝ}
+  {hp : ∀ k a, p k a ∈ Set.Icc (0 : ℝ) 1} {hp₀ : ∀ k, p₀ k ∈ Set.Icc (0 : ℝ) 1}
+
+/- A self-cooperative linked reactive strategy is a partner exactly when
+`∑ k, c k (1 - e_k a) ≤ ∑ k, b k (1 - p k a)` for every profile `a`. -/
+theorem isPartner_reactive_iff {b c : Fin m → ℝ} (hc : ∀ k, 0 < c k) (hcb : ∀ k, c k < b k)
+    (hsc : IsSelfCooperative (reactive p p₀ hp hp₀)) :
+    IsPartner b c (reactive p p₀ hp hp₀) ↔ ∀ a : Fin m → Bool,
+      ∑ k, c k * (1 - (if a k then 1 else 0)) ≤ ∑ k, b k * (1 - p k a) :=
+  ⟨fun h => condition_of_isNash hc hcb h.1, fun h => ⟨isNash_of_condition hc hcb hsc h, hsc⟩⟩
+
+end Characterizations
+
+/- A self-cooperative unlinked reactive strategy is a partner exactly when
+`q k D ≤ 1 - c k / b k` in every game `k`. -/
+theorem isPartner_unlinked_iff {b c : Fin m → ℝ} (hc : ∀ k, 0 < c k) (hcb : ∀ k, c k < b k)
+    {q : Fin m → Bool → ℝ} {p₀ : Fin m → ℝ} {hq : ∀ k x, q k x ∈ Set.Icc (0 : ℝ) 1}
+    {hp₀ : ∀ k, p₀ k ∈ Set.Icc (0 : ℝ) 1}
+    (hsc : IsSelfCooperative (reactive (fun k a => q k (a k)) p₀ (fun k a => hq k (a k)) hp₀)) :
+    IsPartner b c (reactive (fun k a => q k (a k)) p₀ (fun k a => hq k (a k)) hp₀) ↔
+      ∀ k, q k false ≤ 1 - c k / b k := by
+  rw [isPartner_reactive_iff hc hcb hsc]
+  have hb : ∀ k, 0 < b k := fun k => (hc k).trans (hcb k)
+  have hC : ∀ k, q k true = 1 := fun k => coop_allC_of_isSelfCooperative hsc k
+  constructor
+  · intro h k
+    have hk := h fun j => decide (j ≠ k)
+    have hl : ∑ j, c j * (1 - (if decide (j ≠ k) then 1 else 0)) = c k := by
+      rw [Finset.sum_eq_single k]
+      · simp
+      · intro j _ hj
+        simp [hj]
+      · simp
+    have hr : ∑ j, b j * (1 - q j (decide (j ≠ k))) = b k * (1 - q k false) := by
+      rw [Finset.sum_eq_single k]
+      · simp
+      · intro j _ hj
+        simp [hj, hC]
+      · simp
+    rw [hl, hr] at hk
+    have : c k / b k ≤ 1 - q k false := by
+      rw [div_le_iff₀ (hb k)]
+      linarith
+    linarith
+  · intro h a
+    refine Finset.sum_le_sum fun j _ => ?_
+    rcases ha : a j with _ | _
+    · have h1 : c j / b j ≤ 1 - q j false := by linarith [h j]
+      rw [div_le_iff₀ (hb j)] at h1
+      simp only [Bool.false_eq_true, ite_false, sub_zero, mul_one]
+      linarith
+    · simp [hC]
+
+/- For two games, the linked condition in the form of benefit-weighted averages. -/
+theorem isPartner_two_iff {b c : Fin 2 → ℝ} (hc : ∀ k, 0 < c k) (hcb : ∀ k, c k < b k)
+    {p : Fin 2 → (Fin 2 → Bool) → ℝ} {p₀ : Fin 2 → ℝ} {hp : ∀ k a, p k a ∈ Set.Icc (0 : ℝ) 1}
+    {hp₀ : ∀ k, p₀ k ∈ Set.Icc (0 : ℝ) 1} (hsc : IsSelfCooperative (reactive p p₀ hp hp₀)) :
+    IsPartner b c (reactive p p₀ hp hp₀) ↔
+      p 0 ![true, true] = 1 ∧ p 1 ![true, true] = 1 ∧
+      (b 0 * p 0 ![false, true] + b 1 * p 1 ![false, true]) / (b 0 + b 1) ≤
+        1 - c 0 / (b 0 + b 1) ∧
+      (b 0 * p 0 ![true, false] + b 1 * p 1 ![true, false]) / (b 0 + b 1) ≤
+        1 - c 1 / (b 0 + b 1) ∧
+      (b 0 * p 0 ![false, false] + b 1 * p 1 ![false, false]) / (b 0 + b 1) ≤
+        1 - (c 0 + c 1) / (b 0 + b 1) := by
+  rw [isPartner_reactive_iff hc hcb hsc]
+  have hC : ∀ k, p k ![true, true] = 1 := by
+    intro k
+    have := coop_allC_of_isSelfCooperative hsc k
+    have e : (fun _ => true : Fin 2 → Bool) = ![true, true] := by
+      funext i
+      fin_cases i <;> rfl
+    rwa [e] at this
+  have hB : 0 < b 0 + b 1 := by linarith [hc 0, hc 1, hcb 0, hcb 1]
+  have key : ∀ x y z : ℝ, (b 0 * x + b 1 * y) / (b 0 + b 1) ≤ 1 - z / (b 0 + b 1) ↔
+      z ≤ b 0 * (1 - x) + b 1 * (1 - y) := by
+    intro x y z
+    rw [div_le_iff₀ hB, sub_mul, div_mul_cancel₀ _ hB.ne']
+    constructor <;> intro h <;> linarith
+  rw [key, key, key]
+  constructor
+  · intro h
+    refine ⟨hC 0, hC 1, ?_, ?_, ?_⟩
+    · have := h ![false, true]
+      simp only [Fin.sum_univ_two] at this
+      simpa using this
+    · have := h ![true, false]
+      simp only [Fin.sum_univ_two] at this
+      simpa using this
+    · have := h ![false, false]
+      simp only [Fin.sum_univ_two] at this
+      simpa using this
+  · rintro ⟨-, -, h1, h2, h3⟩ a
+    obtain ⟨x, y, rfl⟩ : ∃ x y, a = ![x, y] := ⟨a 0, a 1, by funext i; fin_cases i <;> rfl⟩
+    cases x <;> cases y <;> simp [Fin.sum_univ_two, hC] <;> linarith
+
+/-- **Linked and unlinked partners in multichannel donation games.** Two players play `m`
+donation games in parallel; in game `k` cooperation costs `c k > 0` and gives the co-player
+`b k > c k`. Strategies of any complexity are behaviour strategies (`Strategy m`), errors flip
+each intended action with probability `ε` (`withErrors`), payoffs are sums over the games of the
+payoffs averaged over the rounds, and a partner (`IsPartner`) is a Nash equilibrium against every
+strategy in the limit of rare errors (`IsNash`) that is self-cooperative in every game
+(`IsSelfCooperative`). A linked reactive strategy `p ∈ 𝓡_L` is `reactive p p₀`, where `p k a ∈
+[0, 1]` is the cooperation probability in game `k` after the co-player's action profile `a`
+(`a k = true` is `C`) and `p₀` is any first move; an unlinked one `q ∈ 𝓡_U`, with `q k x` the
+cooperation probability in game `k` after the co-player's action `x` in game `k`, is
+`reactive (fun k a => q k (a k)) p₀`. Write `e_k a = 1` if `a k = true` and `e_k a = 0`
+otherwise.
+
+1. A self-cooperative `p ∈ 𝓡_L` is a partner if and only if
+   `∑ k, c k (1 - e_k a) ≤ ∑ k, b k (1 - p k a)` for every profile `a`.
+2. A self-cooperative `q ∈ 𝓡_U` is a partner if and only if `q k D ≤ 1 - c k / b k` in every
+   game `k`.
+3. For `m = 2`, with the games numbered `0` and `1` and `XY` the profile with the co-player's
+   action `X` in game `0` and `Y` in game `1`, a self-cooperative `p ∈ 𝓡_L` is a partner if and
+   only if `p 0 CC = p 1 CC = 1`,
+   `(b 0 * p 0 DC + b 1 * p 1 DC) / (b 0 + b 1) ≤ 1 - c 0 / (b 0 + b 1)`,
+   `(b 0 * p 0 CD + b 1 * p 1 CD) / (b 0 + b 1) ≤ 1 - c 1 / (b 0 + b 1)` and
+   `(b 0 * p 0 DD + b 1 * p 1 DD) / (b 0 + b 1) ≤ 1 - (c 0 + c 1) / (b 0 + b 1)`.
+4. Through `q ↦ fun k a => q k (a k)`, `𝓡_U` is a proper subset of `𝓡_L` if and only if
+   `m ≥ 2`; for `m ≤ 1` the two sets coincide.
+5. For `m ≥ 2`, the linked partners strictly include the unlinked ones: the image of the
+   unlinked strategies that are partners for every first move is a proper subset of the linked
+   strategies that are partners for every first move. Moreover some such linked partner
+   cooperates in game `0`, after the profile in which the co-player defected in game `0` only,
+   with probability above `1 - c 0 / b 0`, the bound of item 2 for unlinked partners, while it
+   cooperates in game `1` after that profile with probability less than `1`.
+6. If a linked partner cooperates in game `k`, after a profile `a` with `a k = D`, with
+   probability above `1 - c k / b k`, then it cooperates with probability less than `1` in some
+   other game after `a`.
+
+Source: K. Donahue, O. P. Hauser, M. A. Nowak and C. Hilbe, "Evolving cooperation in multichannel
+games", Nature Communications 11 (2020), 3885: Methods, "Analytical results for reactive
+strategies", the characterizations of partners in `𝓡_L` and in `𝓡_U` (items 1–2); Results,
+"Characterization of partners, semi-partners, and defectors", Eqs. (4)–(5) and the discussion
+after them, and Supplementary Note 3, Propositions 1 and 4, Eq. (28) and the remarks after
+Proposition 4 (items 1–3, 5–6); Methods, Eqs. (6)–(7), and Supplementary Note 2, Eqs. (4)–(9)
+(item 4). The proofs follow Supplementary Note 5, which proves Propositions 1 and 4 with Akin's
+lemma. The handling of errors and averages in the limit, items 4–6 in this form and the explicit
+forgiving partner of item 5 are derived here. -/
+theorem linked_multichannel_partners :
+    (∀ (m : ℕ) (b c : Fin m → ℝ), (∀ k, 0 < c k ∧ c k < b k) →
+      ∀ (p : Fin m → (Fin m → Bool) → ℝ) (p₀ : Fin m → ℝ)
+        (hp : ∀ k a, p k a ∈ Set.Icc (0 : ℝ) 1) (hp₀ : ∀ k, p₀ k ∈ Set.Icc (0 : ℝ) 1),
+        IsSelfCooperative (reactive p p₀ hp hp₀) →
+          (IsPartner b c (reactive p p₀ hp hp₀) ↔ ∀ a : Fin m → Bool,
+            ∑ k, c k * (1 - (if a k then 1 else 0)) ≤ ∑ k, b k * (1 - p k a))) ∧
+    (∀ (m : ℕ) (b c : Fin m → ℝ), (∀ k, 0 < c k ∧ c k < b k) →
+      ∀ (q : Fin m → Bool → ℝ) (p₀ : Fin m → ℝ)
+        (hq : ∀ k x, q k x ∈ Set.Icc (0 : ℝ) 1) (hp₀ : ∀ k, p₀ k ∈ Set.Icc (0 : ℝ) 1),
+        IsSelfCooperative (reactive (fun k a => q k (a k)) p₀ (fun k a => hq k (a k)) hp₀) →
+          (IsPartner b c (reactive (fun k a => q k (a k)) p₀ (fun k a => hq k (a k)) hp₀) ↔
+            ∀ k, q k false ≤ 1 - c k / b k)) ∧
+    (∀ (b c : Fin 2 → ℝ), (∀ k, 0 < c k ∧ c k < b k) →
+      ∀ (p : Fin 2 → (Fin 2 → Bool) → ℝ) (p₀ : Fin 2 → ℝ)
+        (hp : ∀ k a, p k a ∈ Set.Icc (0 : ℝ) 1) (hp₀ : ∀ k, p₀ k ∈ Set.Icc (0 : ℝ) 1),
+        IsSelfCooperative (reactive p p₀ hp hp₀) →
+          (IsPartner b c (reactive p p₀ hp hp₀) ↔
+            p 0 ![true, true] = 1 ∧ p 1 ![true, true] = 1 ∧
+            (b 0 * p 0 ![false, true] + b 1 * p 1 ![false, true]) / (b 0 + b 1) ≤
+              1 - c 0 / (b 0 + b 1) ∧
+            (b 0 * p 0 ![true, false] + b 1 * p 1 ![true, false]) / (b 0 + b 1) ≤
+              1 - c 1 / (b 0 + b 1) ∧
+            (b 0 * p 0 ![false, false] + b 1 * p 1 ![false, false]) / (b 0 + b 1) ≤
+              1 - (c 0 + c 1) / (b 0 + b 1))) ∧
+    (∀ m : ℕ, (fun (q : Fin m → Bool → ℝ) (k : Fin m) (a : Fin m → Bool) => q k (a k)) ''
+        {q | ∀ k x, q k x ∈ Set.Icc (0 : ℝ) 1} ⊂ {p | ∀ k a, p k a ∈ Set.Icc (0 : ℝ) 1} ↔
+      2 ≤ m) ∧
+    (∀ (m : ℕ) (hm : 2 ≤ m) (b c : Fin m → ℝ), (∀ k, 0 < c k ∧ c k < b k) →
+      (fun (q : Fin m → Bool → ℝ) (k : Fin m) (a : Fin m → Bool) => q k (a k)) ''
+          {q | ∃ hq : ∀ k x, q k x ∈ Set.Icc (0 : ℝ) 1, ∀ (p₀ : Fin m → ℝ)
+            (hp₀ : ∀ k, p₀ k ∈ Set.Icc (0 : ℝ) 1),
+            IsPartner b c (reactive (fun k a => q k (a k)) p₀ (fun k a => hq k (a k)) hp₀)} ⊂
+        {p | ∃ hp : ∀ k a, p k a ∈ Set.Icc (0 : ℝ) 1, ∀ (p₀ : Fin m → ℝ)
+          (hp₀ : ∀ k, p₀ k ∈ Set.Icc (0 : ℝ) 1), IsPartner b c (reactive p p₀ hp hp₀)} ∧
+      ∃ (p : Fin m → (Fin m → Bool) → ℝ) (hp : ∀ k a, p k a ∈ Set.Icc (0 : ℝ) 1),
+        (∀ (p₀ : Fin m → ℝ) (hp₀ : ∀ k, p₀ k ∈ Set.Icc (0 : ℝ) 1),
+          IsPartner b c (reactive p p₀ hp hp₀)) ∧
+        1 - c ⟨0, by omega⟩ / b ⟨0, by omega⟩ <
+          p ⟨0, by omega⟩ (fun k => decide (k ≠ ⟨0, by omega⟩)) ∧
+        p ⟨1, by omega⟩ (fun k => decide (k ≠ ⟨0, by omega⟩)) < 1) ∧
+    (∀ (m : ℕ) (b c : Fin m → ℝ), (∀ k, 0 < c k ∧ c k < b k) →
+      ∀ (p : Fin m → (Fin m → Bool) → ℝ) (p₀ : Fin m → ℝ)
+        (hp : ∀ k a, p k a ∈ Set.Icc (0 : ℝ) 1) (hp₀ : ∀ k, p₀ k ∈ Set.Icc (0 : ℝ) 1),
+        IsPartner b c (reactive p p₀ hp hp₀) → ∀ (a : Fin m → Bool) (k : Fin m), a k = false →
+          1 - c k / b k < p k a → ∃ l, l ≠ k ∧ p l a < 1) := by
+  refine ⟨fun _ _ _ hbc _ _ _ _ hsc =>
+      isPartner_reactive_iff (fun k => (hbc k).1) (fun k => (hbc k).2) hsc,
+    fun _ _ _ hbc _ _ _ _ hsc =>
+      isPartner_unlinked_iff (fun k => (hbc k).1) (fun k => (hbc k).2) hsc,
+    fun _ _ hbc _ _ _ _ hsc => isPartner_two_iff (fun k => (hbc k).1) (fun k => (hbc k).2) hsc,
+    fun _ => image_unlinked_ssubset_linked_iff, fun m hm b c hbc => ?_,
+    fun m b c hbc p p₀ hp hp₀ hP a k hak hk => exists_lt_one_of_forgiving (hp := hp)
+      (fun k => (hbc k).2) (fun k => (hbc k).1)
+      (condition_of_isNash (fun k => (hbc k).1) (fun k => (hbc k).2) hP.1) hak hk⟩
+  obtain ⟨p, hp, hpart, hfor, hless, hne⟩ :=
+    exists_forgiving_partner hm (fun k => (hbc k).1) (fun k => (hbc k).2)
+  refine ⟨?_, p, hp, hpart, hfor, hless⟩
+  have hsub : (fun (q : Fin m → Bool → ℝ) (k : Fin m) (a : Fin m → Bool) => q k (a k)) ''
+      {q | ∃ hq : ∀ k x, q k x ∈ Set.Icc (0 : ℝ) 1, ∀ (p₀ : Fin m → ℝ)
+        (hp₀ : ∀ k, p₀ k ∈ Set.Icc (0 : ℝ) 1),
+        IsPartner b c (reactive (fun k a => q k (a k)) p₀ (fun k a => hq k (a k)) hp₀)} ⊆
+      {p | ∃ hp : ∀ k a, p k a ∈ Set.Icc (0 : ℝ) 1, ∀ (p₀ : Fin m → ℝ)
+        (hp₀ : ∀ k, p₀ k ∈ Set.Icc (0 : ℝ) 1), IsPartner b c (reactive p p₀ hp hp₀)} := by
+    rintro _ ⟨q, ⟨hq, hpq⟩, rfl⟩
+    exact ⟨fun k a => hq k (a k), hpq⟩
+  refine (Set.ssubset_iff_of_subset hsub).2 ⟨p, ⟨hp, hpart⟩, ?_⟩
+  rintro ⟨q, -, hq⟩
+  apply hne
+  rw [← hq]
+  simp [Fin.ext_iff]
+
 end Domains.Biology.Ecology.MultichannelPartnerStrategies
