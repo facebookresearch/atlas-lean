@@ -13,8 +13,8 @@ public import MathlibExt.Probability.Distributions.AgreementCoupledCategorical
 /-!
 # Tests for agreement-coupled categorical distributions
 
-Concrete checks of `agreementFactor`, `agreementWeight`, `agreementNormalizer`, `agreementProb`,
-`categoricalMeasure` and `agreementLaw`, computed by unfolding the definitions:
+Concrete checks of `agreementFactor`, `agreementWeight`, `agreementNormalizer`, `agreementProb`
+and `agreementLaw`, computed by unfolding the definitions:
 
 * three coordinates with couplings `φ k l` that differ for `k < l`, `k = l` and `k > l`, so
   that only the entries with `k < l` may enter, and weight vectors that differ between
@@ -22,8 +22,7 @@ Concrete checks of `agreementFactor`, `agreementWeight`, `agreementNormalizer`, 
 * two coordinates with weight vectors `π 0 = (1/4, 3/4)`, `π 1 = (1/3, 2/3)` and coupling
   `φ 0 1 = 2` (with `φ 1 0 = 100` and diagonal `7`), where the normalizer is `13/6`, the
   agreeing labelling `(1, 1)` has probability `9/13`, the disagreeing labelling `(0, 1)` has
-  probability `1/13` and the event `c 0 = c 1` has probability `21/26`;
-* categorical measures of a probability vector and of a vector with a negative entry.
+  probability `1/13` and the event `c 0 = c 1` has probability `21/26`.
 -/
 
 @[expose] public section
@@ -199,7 +198,7 @@ Eq. (3). -/
 theorem agreementLaw_π2_φ2_11 :
     agreementLaw π2 φ2 {![1, 1]} = ENNReal.ofReal (9 / 13) := by
   rw [← agreementProb_π2_φ2_11]
-  simp [agreementLaw, Set.indicator_apply]
+  simp [agreementLaw, MathlibExt.Probability.weightLaw, Set.indicator_apply]
 
 /-- **Test: probability of agreement for two coordinates.** For the two-coordinate test data the
 event $c_0 = c_1$ has probability $\frac3{26} + \frac9{13} = \frac{21}{26}$, computed from the
@@ -217,8 +216,8 @@ theorem agreementLaw_π2_φ2_agree :
   have hsum : agreementLaw π2 φ2 {c | c 0 = c 1} =
       ENNReal.ofReal (agreementProb π2 φ2 ![0, 0]) +
         ENNReal.ofReal (agreementProb π2 φ2 ![1, 1]) := by
-    simp only [agreementLaw, FunLike.coe_sum, Finset.sum_apply, FunLike.coe_smul, Pi.smul_apply,
-      smul_eq_mul]
+    simp only [agreementLaw, MathlibExt.Probability.weightLaw, FunLike.coe_sum, Finset.sum_apply,
+      FunLike.coe_smul, Pi.smul_apply, smul_eq_mul]
     rw [sum_fin_two_fun]
     simp [Measure.dirac_apply, Set.indicator_apply, Fin.sum_univ_two]
   rw [hsum, h00, agreementProb_π2_φ2_11, ← ENNReal.ofReal_add (by norm_num) (by norm_num)]
@@ -237,38 +236,5 @@ theorem agreementLaw_agree_fin_two_π2_φ2 :
   congr 1
   simp [Fin.sum_univ_two, π2, φ2]
   norm_num
-
-/-- **Test: a categorical measure at a label.** The categorical measure of $(1/4, 3/4)$ gives
-$\{1\}$ mass $3/4$.
-
-Source: P. Kirk, J. E. Griffin, R. S. Savage, Z. Ghahramani and D. L. Wild, Bayesian correlated
-clustering to integrate multiple datasets, Bioinformatics 28 (2012) 3290–3297, Section 2.1,
-Eq. (2). -/
-theorem categoricalMeasure_test_one :
-    categoricalMeasure ![(1 : ℝ) / 4, 3 / 4] {1} = ENNReal.ofReal (3 / 4) := by
-  simp [categoricalMeasure]
-
-/-- **Test: a categorical measure has total mass one.** The categorical measure of
-$(1/4, 3/4)$ has total mass $1$.
-
-Source: P. Kirk, J. E. Griffin, R. S. Savage, Z. Ghahramani and D. L. Wild, Bayesian correlated
-clustering to integrate multiple datasets, Bioinformatics 28 (2012) 3290–3297, Section 2.1,
-Eq. (2). -/
-theorem categoricalMeasure_test_univ :
-    categoricalMeasure ![(1 : ℝ) / 4, 3 / 4] Set.univ = 1 := by
-  simp only [categoricalMeasure, Fin.sum_univ_two, add_apply, smul_apply, measure_univ,
-    smul_eq_mul, mul_one, Matrix.cons_val_zero, Matrix.cons_val_one]
-  rw [← ENNReal.ofReal_add (by norm_num) (by norm_num)]
-  norm_num
-
-/-- **Test: negative weights are read as zero.** The categorical measure of $(-1, 2)$ gives
-$\{0\}$ mass $0$.
-
-Source: P. Kirk, J. E. Griffin, R. S. Savage, Z. Ghahramani and D. L. Wild, Bayesian correlated
-clustering to integrate multiple datasets, Bioinformatics 28 (2012) 3290–3297, Section 2.1,
-Eq. (2). -/
-theorem categoricalMeasure_test_neg :
-    categoricalMeasure ![(-1 : ℝ), 2] {0} = 0 := by
-  simp [categoricalMeasure]
 
 end MathlibExtTest.Probability.Distributions.AgreementCoupledCategorical
