@@ -70,24 +70,19 @@ belief. -/
 theorem pureExpectedPayoff_eq_beliefPayoff (G : StrategicGame ι S)
     (σ : ∀ j, StdSimplex ℝ (S j)) (i : ι) (b : S i) :
     pureExpectedPayoff G.payoff σ i b = G.beliefPayoff i (productBelief σ i) b := by
-  have hsym : ∀ (x : S i) (τ : OpponentProfile S i),
-      (Equiv.piSplitAt i S).symm (x, τ) = withAction τ x := by
-    intro x τ
-    rw [Equiv.symm_apply_eq]
-    refine Prod.ext (by simp) (funext fun j ↦ ?_)
-    simp [withAction_of_ne τ x j.2]
   have hprod : ∀ (x : S i) (τ : OpponentProfile S i),
-      ∏ j, (Function.update σ i (StdSimplex.single b) j).weights (withAction τ x j) =
+      ∏ j, (Function.update σ i (StdSimplex.single b) j).weights
+        ((Equiv.piSplitAt i S).symm (x, τ) j) =
         (StdSimplex.single (R := ℝ) b).weights x * ∏ j, (σ j.1).weights (τ j) := by
     intro x τ
     rw [Fintype.prod_eq_mul_prod_subtype_ne _ i]
-    simp only [Function.update_self, withAction_self]
+    rw [Function.update_self]
+    simp only [Equiv.piSplitAt_symm_apply]
     congr 1
-    exact Finset.prod_congr rfl fun j _ ↦ by
-      rw [Function.update_of_ne j.2, withAction_of_ne τ x j.2]
+    exact Finset.prod_congr rfl fun j _ ↦ by rw [Function.update_of_ne j.2, dite_eq_right j.2]
   unfold pureExpectedPayoff expectedPayoff
   rw [← (Equiv.piSplitAt i S).symm.sum_comp, Fintype.sum_prod_type]
-  simp only [hsym, hprod]
+  simp only [hprod]
   rw [Finset.sum_eq_single b]
   · unfold beliefPayoff
     refine Finset.sum_congr rfl fun τ _ ↦ ?_
@@ -111,10 +106,10 @@ theorem isBeliefWithin_productBelief (σ : ∀ j, StdSimplex ℝ (S j)) (i : ι)
 
 /-- Every action in the support of a mixed Nash equilibrium is a best reply, among all of the
 player's actions, to the joint belief induced by the opponents' equilibrium strategies. -/
-theorem isBestReplyToBelief_productBelief_of_isMixedNash (G : StrategicGame ι S)
+theorem isBestResponseToBelief_productBelief_of_isMixedNash (G : StrategicGame ι S)
     {σ : ∀ j, StdSimplex ℝ (S j)} (h : IsMixedNash G.payoff σ) {i : ι} {a : S i}
     (ha : (σ i).weights a ≠ 0) :
-    G.IsBestReplyToBelief i (productBelief σ i) Set.univ a := by
+    G.IsBestResponseToBelief i (productBelief σ i) Set.univ a := by
   intro b _
   rw [← pureExpectedPayoff_eq_beliefPayoff, ← pureExpectedPayoff_eq_beliefPayoff]
   exact (isMixedNash_iff_support G.payoff σ).mp h i a ha b
@@ -124,7 +119,7 @@ theorem isSelfJustifying_mixedSupport_of_isMixedNash (G : StrategicGame ι S)
     {σ : ∀ j, StdSimplex ℝ (S j)} (h : IsMixedNash G.payoff σ) :
     G.IsSelfJustifying (mixedSupport σ) :=
   fun i _ ha ↦ ⟨productBelief σ i, isBeliefWithin_productBelief σ i,
-    G.isBestReplyToBelief_productBelief_of_isMixedNash h ha⟩
+    G.isBestResponseToBelief_productBelief_of_isMixedNash h ha⟩
 
 /-- **Every action played in a mixed Nash equilibrium is rationalizable.** -/
 theorem isRationalizable_of_isMixedNash (G : StrategicGame ι S) {σ : ∀ j, StdSimplex ℝ (S j)}

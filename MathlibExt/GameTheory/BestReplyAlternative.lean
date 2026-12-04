@@ -8,44 +8,58 @@ LICENSE file in the root directory of this source tree.
 
 module
 
+public import Mathlib.Logic.Equiv.Prod
+public import MathlibExt.GameTheory.LemkeHowson
 public import MathlibExt.GameTheory.MixedStrategyDominance
-public import MathlibExt.GameTheory.ZeroSumMinimax
-import Mathlib.Tactic
+import Mathlib.Tactic.ByContra
+import Mathlib.Tactic.Linarith
+import Mathlib.Tactic.Ring
+import MathlibExt.GameTheory.ZeroSumMinimax
 
 /-!
-# Never a best reply iff strictly dominated by a mixture
+# Never a best response iff strictly dominated by a mixture
 
 A finite decision problem is a real payoff table `A : X → Y → ℝ`: the decision maker picks a row
 `x : X`, an unknown state `y : Y` occurs, and the payoff is `A x y`. A belief is a probability
 vector `μ : StdSimplex ℝ Y`, and a mixed action is a probability vector `q : StdSimplex ℝ X`.
 The theorem of the alternative
-`BestReplyAlternative.exists_isBestReply_iff_not_exists_isStrictlyDominated` says that a row `a`
-maximizes expected payoff against some belief exactly when no mixed action
-earns strictly more than `a` in every state.
+`BestReplyAlternative.exists_isBestResponse_iff_not_exists_isStrictlyDominated` says that a row
+`a` maximizes expected payoff against some belief exactly when no mixed action earns strictly
+more than `a` in every state. The table notion of best response agrees with the pure best
+responses `LemkeHowsonWanted.bestResponses₁` of a bimatrix game
+(`BestReplyAlternative.mem_bestResponses₁_iff_isBestResponse`).
 
-The game-independent core is `BestReplyAlternative.strictlyDominatingMix_or_nonpositiveBelief`:
+The game-independent core is `BestReplyAlternative.exists_forall_pos_or_exists_forall_nonpos`:
 for any finite real matrix, some row mixture makes every column total positive or some column
 mixture makes every row total nonpositive. It follows from von Neumann's minimax theorem
 (`matrixGame_exists_isSaddlePointOn`), reindexed along `Fintype.equivFin`, and is applied to the
 difference table `A x y - A a y`. If the value of that game is nonpositive, the column player's
-saddle strategy is a belief against which `a` is a best reply; if the value is positive, the row
-player's saddle strategy strictly dominates `a` in every state. The two alternatives exclude each
-other by averaging. With no states there is no belief, and every mixture dominates vacuously.
+saddle strategy is a belief against which `a` is a best response; if the value is positive, the
+row player's saddle strategy strictly dominates `a` in every state. The two alternatives exclude
+each other by averaging. With no states there is no belief, and every mixture dominates
+vacuously.
 
 For a finite strategic game,
-`StrategicGame.exists_isBestReplyToBelief_iff_not_exists_isStrictlyDominatedByMixed`
+`StrategicGame.exists_isBestResponseToBelief_iff_not_exists_isStrictlyDominatedByMixed`
 specializes the table to player `i`: rows are the surviving own actions `T`, and states are the
-opponent profiles (functions on the other players) lying in the restriction `R`. Beliefs are joint
-probability vectors over these opponent profiles, not products of independent mixtures. The
-dominating mixture must be supported on `T`, the action compared must lie in `T`, and domination
-is `StrategicGame.IsStrictlyDominatedByMixed` with restriction `R`. Taking `T` and every `R j` to
-be everything gives the unrestricted statement
-`StrategicGame.exists_isBestReplyToBelief_iff_not_isStrictlyDominatedByMixed`.
+opponent profiles `OpponentProfile S i` (functions on the other players) lying in the
+restriction `R`. A full profile is reassembled from an own action and an opponent profile by
+`Equiv.piSplitAt` (`StrategicGame.update_eq_piSplitAt_symm`). Beliefs are joint probability
+vectors over opponent profiles, not products of independent mixtures. The dominating mixture
+must be supported on `T`, the action compared must lie in `T`, and domination is
+`StrategicGame.IsStrictlyDominatedByMixed` with restriction `R`. Taking `T` and every `R j` to be
+everything gives
+`StrategicGame.exists_isBestResponseToBelief_univ_iff_not_exists_isStrictlyDominatedByMixed`.
+Against a point-mass belief, a best response is a pure best response
+(`StrategicGame.isBestResponseToBelief_single_iff`).
 
 ## References
 
 * M. J. Osborne and A. Rubinstein, *A Course in Game Theory*, MIT Press, 1994, Section 4.2,
-  Lemma 60.1.
+  Lemma 60.1 (the statement used here); the notes to Chapter 4 attribute the result to
+  Pearce (1984).
+* D. G. Pearce, "Rationalizable strategic behavior and the problem of perfection",
+  Econometrica 52 (1984), 1029--1050.
 * J. von Neumann, "Zur Theorie der Gesellschaftsspiele", Math. Annalen 100 (1928), 295--320.
 -/
 
@@ -84,8 +98,8 @@ theorem mixedPayoff_single (A : X → Y → ℝ) (x : X) (y : Y) :
   classical
   simp [mixedPayoff, StdSimplex.weights_single, Finsupp.single_apply]
 
-/-- The row `a` is a best reply to the belief `μ`: no row has a larger expected payoff. -/
-def IsBestReply (A : X → Y → ℝ) (μ : StdSimplex ℝ Y) (a : X) : Prop :=
+/-- The row `a` is a best response to the belief `μ`: no row has a larger expected payoff. -/
+def IsBestResponse (A : X → Y → ℝ) (μ : StdSimplex ℝ Y) (a : X) : Prop :=
   ∀ x, expectedPayoff A μ x ≤ expectedPayoff A μ a
 
 /-- The row `a` is strictly dominated by the mixed action `q`: in every state, `q` earns
@@ -101,9 +115,9 @@ theorem sum_mul_mixedPayoff (A : X → Y → ℝ) (μ : StdSimplex ℝ Y) (q : S
   rw [Finset.sum_comm]
   exact Finset.sum_congr rfl fun _ _ => Finset.sum_congr rfl fun _ _ => by ring
 
-/-- A best reply to some belief is not strictly dominated by any mixed action. -/
-theorem IsBestReply.not_isStrictlyDominated {A : X → Y → ℝ} {μ : StdSimplex ℝ Y} {a : X}
-    (h : IsBestReply A μ a) (q : StdSimplex ℝ X) : ¬ IsStrictlyDominated A a q := by
+/-- A best response to some belief is not strictly dominated by any mixed action. -/
+theorem IsBestResponse.not_isStrictlyDominated {A : X → Y → ℝ} {μ : StdSimplex ℝ Y} {a : X}
+    (h : IsBestResponse A μ a) (q : StdSimplex ℝ X) : ¬ IsStrictlyDominated A a q := by
   intro hq
   obtain ⟨y₀, hy₀⟩ : ∃ y, μ.weights y ≠ 0 := by
     by_contra! hzero
@@ -135,7 +149,7 @@ rows makes every column total `∑ x, q.weights x * M x y` strictly positive, or
 the columns makes every row total `∑ y, p.weights y * M x y` nonpositive. The proof reindexes
 along `Fintype.equivFin` and takes the row (respectively column) strategy of a saddle point when
 the value is positive (respectively nonpositive). -/
-theorem strictlyDominatingMix_or_nonpositiveBelief {m n : Type*} [Fintype m] [Fintype n]
+theorem exists_forall_pos_or_exists_forall_nonpos {m n : Type*} [Fintype m] [Fintype n]
     [Nonempty m] [Nonempty n] (M : m → n → ℝ) :
     (∃ q : Convexity.StdSimplex ℝ m, ∀ y, 0 < ∑ x, q.weights x * M x y) ∨
       (∃ p : Convexity.StdSimplex ℝ n, ∀ x, ∑ y, p.weights y * M x y ≤ 0) := by
@@ -166,15 +180,15 @@ theorem strictlyDominatingMix_or_nonpositiveBelief {m n : Type*} [Fintype m] [Fi
     rw [sum_map_weights_mul eX.symm.injective]
     simpa [N] using hy
 
-/-- **Dichotomy.** For a finite table and any row `a`, some belief makes `a` a best reply or some
+/-- **Dichotomy.** For a finite table and any row `a`, some belief makes `a` a best response or some
 mixed action strictly dominates `a`. With no states, the second alternative holds vacuously. -/
-theorem exists_isBestReply_or_exists_isStrictlyDominated (A : X → Y → ℝ) (a : X) :
-    (∃ μ, IsBestReply A μ a) ∨ ∃ q, IsStrictlyDominated A a q := by
+theorem exists_isBestResponse_or_exists_isStrictlyDominated (A : X → Y → ℝ) (a : X) :
+    (∃ μ, IsBestResponse A μ a) ∨ ∃ q, IsStrictlyDominated A a q := by
   cases isEmpty_or_nonempty Y with
   | inl hY => exact Or.inr ⟨StdSimplex.single a, fun y => isEmptyElim y⟩
   | inr hY =>
     have : Nonempty X := ⟨a⟩
-    rcases strictlyDominatingMix_or_nonpositiveBelief (fun x y => A x y - A a y) with
+    rcases exists_forall_pos_or_exists_forall_nonpos (fun x y => A x y - A a y) with
       ⟨q, hq⟩ | ⟨μ, hμ⟩
     · refine Or.inr ⟨q, fun y => ?_⟩
       have h := hq y
@@ -189,16 +203,34 @@ theorem exists_isBestReply_or_exists_isStrictlyDominated (A : X → Y → ℝ) (
       rw [expectedPayoff, expectedPayoff]
       linarith
 
-/-- **Theorem of the alternative for a finite decision table** (Osborne–Rubinstein, Lemma 60.1).
-A row `a` is a best reply to some belief over the finitely many states exactly when no mixed
+/-- **Theorem of the alternative for a finite decision table** (Osborne–Rubinstein, Lemma 60.1;
+Pearce, 1984).
+A row `a` is a best response to some belief over the finitely many states exactly when no mixed
 action over the finitely many rows earns strictly more than `a` in every state. -/
-theorem exists_isBestReply_iff_not_exists_isStrictlyDominated (A : X → Y → ℝ) (a : X) :
-    (∃ μ, IsBestReply A μ a) ↔ ¬ ∃ q, IsStrictlyDominated A a q := by
+theorem exists_isBestResponse_iff_not_exists_isStrictlyDominated (A : X → Y → ℝ) (a : X) :
+    (∃ μ, IsBestResponse A μ a) ↔ ¬ ∃ q, IsStrictlyDominated A a q := by
   constructor
   · rintro ⟨μ, hμ⟩ ⟨q, hq⟩
     exact hμ.not_isStrictlyDominated q hq
   · intro h
-    exact (exists_isBestReply_or_exists_isStrictlyDominated A a).resolve_right h
+    exact (exists_isBestResponse_or_exists_isStrictlyDominated A a).resolve_right h
+
+/-- The pure best responses `LemkeHowsonWanted.bestResponses₁ A μ` of the row player against
+the column mixture `μ` are exactly the rows that are best responses to the belief `μ`. -/
+theorem mem_bestResponses₁_iff_isBestResponse (A : X → Y → ℝ) (μ : StdSimplex ℝ Y) (a : X) :
+    a ∈ LemkeHowsonWanted.bestResponses₁ A μ ↔ IsBestResponse A μ a := by
+  classical
+  simp only [LemkeHowsonWanted.bestResponses₁, Finset.mem_filter, Finset.mem_univ, true_and,
+    IsBestResponse, expectedPayoff]
+  refine forall_congr' fun x => ?_
+  simp only [mul_comm]
+
+/-- A row is never a best response, against any belief, exactly when some mixed action strictly
+dominates it; in `LemkeHowsonWanted` terms, it lies in no `bestResponses₁ A μ`. -/
+theorem forall_not_mem_bestResponses₁_iff (A : X → Y → ℝ) (a : X) :
+    (∀ μ, a ∉ LemkeHowsonWanted.bestResponses₁ A μ) ↔ ∃ q, IsStrictlyDominated A a q := by
+  simp only [mem_bestResponses₁_iff_isBestResponse, ← not_exists,
+    exists_isBestResponse_iff_not_exists_isStrictlyDominated, not_not]
 
 end BestReplyAlternative
 
@@ -209,37 +241,15 @@ variable {ι : Type*} {S : ι → Type*} [DecidableEq ι]
 /-- A profile of the players other than `i`: a joint pure choice of every opponent. -/
 abbrev OpponentProfile (S : ι → Type*) (i : ι) : Type _ := ∀ j : {j // j ≠ i}, S j
 
-/-- The full profile in which `i` plays `b` and every opponent plays as in `τ`. -/
-def withAction {i : ι} (τ : OpponentProfile S i) (b : S i) : ∀ j, S j :=
-  fun j => if h : j = i then cast (congrArg S h.symm) b else τ ⟨j, h⟩
-
-@[simp]
-theorem withAction_self {i : ι} (τ : OpponentProfile S i) (b : S i) : withAction τ b i = b := by
-  simp [withAction]
-
-@[simp]
-theorem withAction_of_ne {i : ι} (τ : OpponentProfile S i) (b : S i) {j : ι} (h : j ≠ i) :
-    withAction τ b j = τ ⟨j, h⟩ := by
-  simp [withAction, h]
-
-/-- The opponents' part of a full profile. -/
-def opponents (σ : ∀ j, S j) (i : ι) : OpponentProfile S i := fun j => σ j.1
-
-/-- A unilateral change of player `i` is determined by the opponents' part of the profile. -/
-theorem update_eq_withAction (σ : ∀ j, S j) (i : ι) (b : S i) :
-    Function.update σ i b = withAction (opponents σ i) b := by
+/-- A unilateral change of player `i` to `b` reassembles `b` with the opponents' part of `σ`,
+split off by `Equiv.piSplitAt`. -/
+theorem update_eq_piSplitAt_symm (σ : ∀ j, S j) (i : ι) (b : S i) :
+    Function.update σ i b = (Equiv.piSplitAt i S).symm (b, (Equiv.piSplitAt i S σ).2) := by
   funext j
   by_cases h : j = i
-  · subst h; simp
-  · simp [h, opponents]
-
-/-- Changing player `i`'s action in `withAction τ c` replaces `c`. -/
-theorem update_withAction {i : ι} (τ : OpponentProfile S i) (c b : S i) :
-    Function.update (withAction τ c) i b = withAction τ b := by
-  rw [update_eq_withAction]
-  congr 1
-  funext j
-  simp [opponents, withAction_of_ne τ c j.2]
+  · subst h
+    simp
+  · simp [h]
 
 variable [Fintype ι] [∀ j, Fintype (S j)]
 
@@ -247,7 +257,7 @@ variable [Fintype ι] [∀ j, Fintype (S j)]
 profiles. -/
 noncomputable def beliefPayoff (G : StrategicGame ι S) (i : ι)
     (μ : StdSimplex ℝ (OpponentProfile S i)) (b : S i) : ℝ :=
-  ∑ τ, μ.weights τ * G.payoff i (withAction τ b)
+  ∑ τ, μ.weights τ * G.payoff i ((Equiv.piSplitAt i S).symm (b, τ))
 
 /-- The joint belief `μ` puts weight only on opponent profiles in the restriction `R`: every
 opponent `j` plays in `R j`. The set `R i` is not used. -/
@@ -257,55 +267,71 @@ def IsBeliefWithin {i : ι} (μ : StdSimplex ℝ (OpponentProfile S i)) (R : ∀
 /-- Against a point-mass belief, the expected payoff is the payoff at that opponent profile. -/
 @[simp]
 theorem beliefPayoff_single (G : StrategicGame ι S) (i : ι) (τ : OpponentProfile S i) (b : S i) :
-    G.beliefPayoff i (StdSimplex.single τ) b = G.payoff i (withAction τ b) := by
+    G.beliefPayoff i (StdSimplex.single τ) b = G.payoff i ((Equiv.piSplitAt i S).symm (b, τ)) := by
   classical
   simp [beliefPayoff, StdSimplex.weights_single, Finsupp.single_apply]
 
-/-- `a` is a best reply of player `i` to the joint belief `μ` among the actions in `T`: no action
-of `T` has a larger expected payoff against `μ`. -/
-def IsBestReplyToBelief (G : StrategicGame ι S) (i : ι) (μ : StdSimplex ℝ (OpponentProfile S i))
-    (T : Set (S i)) (a : S i) : Prop :=
+/-- `a` is a best response of player `i` to the joint belief `μ` among the actions in `T`: no
+action of `T` has a larger expected payoff against `μ`. -/
+def IsBestResponseToBelief (G : StrategicGame ι S) (i : ι)
+    (μ : StdSimplex ℝ (OpponentProfile S i)) (T : Set (S i)) (a : S i) : Prop :=
   ∀ b ∈ T, G.beliefPayoff i μ b ≤ G.beliefPayoff i μ a
 
-/-- **Never a best reply iff strictly dominated, within surviving actions** (Osborne–Rubinstein,
-Lemma 60.1). In a finite strategic game, let `T` be a set of player `i`'s actions containing `a`,
-and let `R` restrict the opponents. Then `a` is a best reply among `T` to some joint belief over
-opponent profiles in `R` exactly when no mixed action supported on `T` strictly dominates `a`
-against every opponent profile in `R`. -/
-theorem exists_isBestReplyToBelief_iff_not_exists_isStrictlyDominatedByMixed
+/-- **Point-mass beliefs give pure best responses.** Against the point mass at the opponents'
+part of `σ`, the action `a` is a best response among all actions exactly when it is a best
+response to `σ` in the sense of `StrategicGame.IsBestResponse`. -/
+theorem isBestResponseToBelief_single_iff (G : StrategicGame ι S) (i : ι) (σ : ∀ j, S j)
+    (a : S i) :
+    G.IsBestResponseToBelief i (StdSimplex.single (Equiv.piSplitAt i S σ).2) Set.univ a ↔
+      G.IsBestResponse i σ a := by
+  simp only [IsBestResponseToBelief, beliefPayoff_single, Set.mem_univ, forall_const,
+    IsBestResponse, update_eq_piSplitAt_symm]
+
+/-- **Never a best response iff strictly dominated, within surviving actions**
+(Osborne–Rubinstein, Lemma 60.1; Pearce, 1984). In a finite strategic game, let `T` be a set of
+player `i`'s actions containing `a`, and let `R` restrict the opponents. Then `a` is a best
+response among `T` to some joint belief over opponent profiles in `R` exactly when no mixed
+action supported on `T` strictly dominates `a` against every opponent profile in `R`. -/
+theorem exists_isBestResponseToBelief_iff_not_exists_isStrictlyDominatedByMixed
     (G : StrategicGame ι S) (i : ι) (T : Set (S i)) (R : ∀ j, Set (S j)) {a : S i} (ha : a ∈ T) :
     (∃ μ : StdSimplex ℝ (OpponentProfile S i),
-        IsBeliefWithin μ R ∧ G.IsBestReplyToBelief i μ T a) ↔
+        IsBeliefWithin μ R ∧ G.IsBestResponseToBelief i μ T a) ↔
       ¬ ∃ q : StdSimplex ℝ (S i), (∀ b, q.weights b ≠ 0 → b ∈ T) ∧
         G.IsStrictlyDominatedByMixed i a q R := by
   classical
   let Y := {τ : OpponentProfile S i // ∀ j, τ j ∈ R j.1}
-  let A : T → Y → ℝ := fun x y => G.payoff i (withAction y.1 x.1)
+  let A : T → Y → ℝ := fun x y => G.payoff i ((Equiv.piSplitAt i S).symm (x.1, y.1))
   have hvalY : Function.Injective (Subtype.val : Y → OpponentProfile S i) :=
     Subtype.val_injective
   have hvalT : Function.Injective (Subtype.val : T → S i) := Subtype.val_injective
+  have hupd (τ : OpponentProfile S i) (c b : S i) :
+      Function.update ((Equiv.piSplitAt i S).symm (c, τ)) i b =
+        (Equiv.piSplitAt i S).symm (b, τ) := by
+    rw [update_eq_piSplitAt_symm, Equiv.apply_symm_apply]
   -- domination in the game, on full profiles, versus domination in the table
   have hdom_game (q : StdSimplex ℝ T) :
       BestReplyAlternative.IsStrictlyDominated A ⟨a, ha⟩ q ↔
         G.IsStrictlyDominatedByMixed i a (q.map Subtype.val) R := by
     have hsum (τ : OpponentProfile S i) :
-        (∑ b, (q.map Subtype.val).weights b * (-G.payoff i (withAction τ b))) =
-          -∑ x : T, q.weights x * G.payoff i (withAction τ x.1) := by
+        (∑ b, (q.map Subtype.val).weights b * (-G.payoff i ((Equiv.piSplitAt i S).symm (b, τ)))) =
+          -∑ x : T, q.weights x * G.payoff i ((Equiv.piSplitAt i S).symm (x.1, τ)) := by
       rw [BestReplyAlternative.sum_map_weights_mul hvalT, ← Finset.sum_neg_distrib]
       exact Finset.sum_congr rfl fun _ _ => by ring
     constructor
     · intro h σ hσ
-      simp only [update_eq_withAction σ i, hsum, neg_lt_neg_iff]
-      exact h ⟨opponents σ i, fun j => hσ j.1 (Finset.mem_erase.2 ⟨j.2, Finset.mem_univ _⟩)⟩
+      simp only [update_eq_piSplitAt_symm σ i, hsum, neg_lt_neg_iff]
+      exact h ⟨(Equiv.piSplitAt i S σ).2,
+        fun j => hσ j.1 (Finset.mem_erase.2 ⟨j.2, Finset.mem_univ _⟩)⟩
     · intro h y
       obtain ⟨τ, hτ⟩ := y
-      have := h (withAction τ a) fun j hj => by
-        rw [withAction_of_ne τ a (Finset.ne_of_mem_erase hj)]
-        exact hτ ⟨j, _⟩
-      simp only [update_withAction, hsum, neg_lt_neg_iff] at this
+      have := h ((Equiv.piSplitAt i S).symm (a, τ)) fun j hj => by
+        have hji : j ≠ i := Finset.ne_of_mem_erase hj
+        simpa [hji] using hτ ⟨j, hji⟩
+      simp only [hupd, hsum, neg_lt_neg_iff] at this
       exact this
   have hpay (ν : StdSimplex ℝ Y) (b : S i) (hb : b ∈ T) :
-      G.beliefPayoff i (ν.map Subtype.val) b = BestReplyAlternative.expectedPayoff A ν ⟨b, hb⟩ := by
+      G.beliefPayoff i (ν.map Subtype.val) b =
+        BestReplyAlternative.expectedPayoff A ν ⟨b, hb⟩ := by
     rw [beliefPayoff, BestReplyAlternative.sum_map_weights_mul hvalY]
     rfl
   constructor
@@ -316,7 +342,7 @@ theorem exists_isBestReplyToBelief_iff_not_exists_isStrictlyDominatedByMixed
     obtain ⟨q', hqq⟩ := (StdSimplex.mem_range_map_iff Subtype.val q).2 fun b hb => by
       by_contra hne
       exact hb ⟨⟨b, hqT b hne⟩, rfl⟩
-    have hbest : BestReplyAlternative.IsBestReply A ν ⟨a, ha⟩ := by
+    have hbest : BestReplyAlternative.IsBestResponse A ν ⟨a, ha⟩ := by
       intro x
       rw [← hpay ν x.1 x.2, ← hpay ν a ha, hνμ]
       exact hμ x.1 x.2
@@ -330,22 +356,23 @@ theorem exists_isBestReplyToBelief_iff_not_exists_isStrictlyDominatedByMixed
           exact hb ((StdSimplex.mem_range_map_iff _ _).1 ⟨q, rfl⟩ b fun ⟨x, hx⟩ => hbT (hx ▸ x.2)),
         (hdom_game q).1 hq⟩
     obtain ⟨ν, hν⟩ :=
-      (BestReplyAlternative.exists_isBestReply_iff_not_exists_isStrictlyDominated A ⟨a, ha⟩).2 hnot
+      (BestReplyAlternative.exists_isBestResponse_iff_not_exists_isStrictlyDominated A
+        ⟨a, ha⟩).2 hnot
     refine ⟨ν.map Subtype.val, fun τ hτ => ?_, fun b hb => ?_⟩
     · by_contra hτR
       exact hτ ((StdSimplex.mem_range_map_iff _ _).1 ⟨ν, rfl⟩ τ fun ⟨y, hy⟩ => hτR (hy ▸ y.2))
     · rw [hpay ν b hb, hpay ν a ha]
       exact hν ⟨b, hb⟩
 
-/-- **Never a best reply iff strictly dominated by a mixture** (Osborne–Rubinstein, Lemma 60.1),
-unrestricted form. In a finite strategic game, the action `a` of player `i` is a best reply to
-some joint belief over opponent profiles exactly when no mixed action of `i` strictly dominates
-it. -/
-theorem exists_isBestReplyToBelief_iff_not_isStrictlyDominatedByMixed
+/-- **Never a best response iff strictly dominated by a mixture** (Osborne–Rubinstein,
+Lemma 60.1; Pearce, 1984), unrestricted form. In a finite strategic game, the action `a` of
+player `i` is a best response to some joint belief over opponent profiles exactly when no mixed
+action of `i` strictly dominates it. -/
+theorem exists_isBestResponseToBelief_univ_iff_not_exists_isStrictlyDominatedByMixed
     (G : StrategicGame ι S) (i : ι) (a : S i) :
-    (∃ μ : StdSimplex ℝ (OpponentProfile S i), G.IsBestReplyToBelief i μ Set.univ a) ↔
+    (∃ μ : StdSimplex ℝ (OpponentProfile S i), G.IsBestResponseToBelief i μ Set.univ a) ↔
       ¬ ∃ q : StdSimplex ℝ (S i), G.IsStrictlyDominatedByMixed i a q := by
-  have h := G.exists_isBestReplyToBelief_iff_not_exists_isStrictlyDominatedByMixed i Set.univ
+  have h := G.exists_isBestResponseToBelief_iff_not_exists_isStrictlyDominatedByMixed i Set.univ
     (fun _ => Set.univ) (Set.mem_univ a)
   simp only [IsBeliefWithin, Set.mem_univ, implies_true, true_and] at h
   exact h
