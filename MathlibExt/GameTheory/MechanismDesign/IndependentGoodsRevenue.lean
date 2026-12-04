@@ -22,11 +22,13 @@ Revenue Maximization with Multiple Items*, [arXiv:1204.1846v2](https://arxiv.org
 Theorem 1 (p. 5), with the direct proof of §4.1 (p. 17) (Theorem A and §3 in later arXiv
 versions).
 
-The proof follows §4.1: fix the second value, charge the first good alone, and bound the
-regions `x ≥ y` and `y ≥ x` separately, counting the diagonal in both. Writing it as a bound on
-a sum of two nonnegative integrals, without subtracting possibly infinite revenues, and the
-statement for actual separate posted-price mechanisms are this file's own. Neither marginal
-needs a finite mean.
+The proof follows §4.1: fix the second value `y`, subtract the expected value `y · q₂(x, y)`
+of the second good from the payment to obtain a one-good mechanism, and bound the regions
+`x ≥ y` and `y ≥ x` separately, counting the diagonal in both. That separate selling attains
+the sum of the two one-good revenues is also from the source (§2.2, p. 10). This file's own
+contributions are the Lean formulation of separate revenue as a supremum over explicit
+posted-price mechanisms, and the treatment of possibly infinite revenues as a bound on a sum of
+two nonnegative integrals, without subtraction. Neither marginal needs a finite mean.
 -/
 
 @[expose] public section
@@ -52,8 +54,9 @@ theorem twoGood_marginals_realizable (a : AllocationProbability × AllocationPro
     mul_nonneg (sub_nonneg.mpr a.1.2.2) a.2.2.1, mul_nonneg a.1.2.1 a.2.2.1, ?_, ?_, ?_⟩ <;>
     ring
 
-/-- The one-item mechanism at a fixed second report. Its adjusted payment subtracts the
-reported value of the second good, so a deviation holding that report fixed preserves utility. -/
+/-- The one-item mechanism at a fixed second report `y`. Its payment subtracts the expected
+value `y · q₂` of the second good's allocation, so a deviation holding that report fixed
+preserves utility. -/
 def firstGoodSlice (M : MeasurableSellingMechanism twoGoodValue) (y : ℝ≥0) :
     MeasurableSellingMechanism scalarValue where
   alloc x := (M.alloc (x, y)).1
