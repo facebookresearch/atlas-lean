@@ -22,7 +22,7 @@ It suffices to act by the near-identity part of the first jet groupoid.
 ## Depends on
 
 - [Actions of groupoids on bundles](action-of-a-groupoid.md)
-- The jet bundle J^k E — prerequisite `af_67f201829cfdcb48fc5c6381`
+- [The jet bundle J^k E](../../jets-and-differential-operators/jets-and-jet-bundles/jet-bundle-of-a-bundle.md)
 - [Vector field](../../microlinearity-and-tangent-bundles/vector-fields-and-infinitesimal-transformations/vector-field.md)
 - [Kock–Lawvere vector spaces and the KL axioms for D_k(V) and D̃(m, n)](../../kock-lawvere-axiom/neighbours-and-infinitesimal-spaces/kl-axiom-scheme.md)
 

@@ -30,7 +30,7 @@ the original action laws.
 ## Depends on
 
 - [Groupoids over a manifold](groupoid.md)
-- The jet bundle J^k E — prerequisite `af_67f201829cfdcb48fc5c6381`
+- [The jet bundle J^k E](../../jets-and-differential-operators/jets-and-jet-bundles/jet-bundle-of-a-bundle.md)
 
 ## Proof depends on
 

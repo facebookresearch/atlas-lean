@@ -23,7 +23,7 @@ $\Pi^{(1)}(M)\cong GL(TM\to M)$ via the tangent linear part.
 
 - [Internal groupoids](../../../../CategoryTheory/regular-and-extensive-categories/internal-groupoids.md)
 - [Manifolds and their neighbour relations](../../synthetic-differential-topology/formally-etale-maps-and-formal-manifolds/manifold-in-kocks-sense.md)
-- k-jets — prerequisite `af_c75646a4ca8eaed072006da6`
+- [k-jets](../../jets-and-differential-operators/jets-and-jet-bundles/k-jet.md)
 
 ## Proof depends on
 

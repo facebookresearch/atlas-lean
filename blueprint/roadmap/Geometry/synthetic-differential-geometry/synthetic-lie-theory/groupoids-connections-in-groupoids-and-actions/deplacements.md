@@ -37,7 +37,7 @@ elements without neighbourhood data.
 - [An object perceiving a cocone as a colimit](../../microlinearity-and-tangent-bundles/infinitesimally-linear-and-microlinear-objects/perceived-colimits.md)
 - [The objects D_k, D(n) and D_k(n)](../../kock-lawvere-axiom/higher-order-infinitesimals-and-taylor-formulae/higher-order-infinitesimals.md)
 - [Tangent spaces of an infinitesimally linear object are modules](../../microlinearity-and-tangent-bundles/tangent-bundles/tangent-spaces-are-modules.md)
-- The jet bundle J^k E — prerequisite `af_67f201829cfdcb48fc5c6381`
+- [The jet bundle J^k E](../../jets-and-differential-operators/jets-and-jet-bundles/jet-bundle-of-a-bundle.md)
 
 ## Proof depends on
 
