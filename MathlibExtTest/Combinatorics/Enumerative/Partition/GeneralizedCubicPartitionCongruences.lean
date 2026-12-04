@@ -11,7 +11,6 @@ module
 import Mathlib.Algebra.BigOperators.NatAntidiagonal
 import Mathlib.Data.Nat.Prime.Defs
 import Mathlib.RingTheory.PowerSeries.Expand
-import Mathlib.Tactic.NormNum
 import MathlibExt.Combinatorics.Enumerative.Partition.GeneralizedCubicPartitionCongruences
 
 /-! # Tests for `GeneralizedCubicPartitionCongruences` -/
@@ -39,17 +38,17 @@ private lemma generalizedCubicPartitionCount_one (c : ℕ) :
   have h01 : PowerSeries.coeff 0 (qEulerProduct 1 * qEulerProduct 2 ^ (c - 1)) = 1 := by
     simp only [PowerSeries.coeff_zero_eq_constantCoeff, map_mul, map_pow,
       constantCoeff_qEulerProduct (le_refl 1),
-      constantCoeff_qEulerProduct (by norm_num : 1 ≤ 2), one_pow, one_mul]
+      constantCoeff_qEulerProduct (by decide : 1 ≤ 2), one_pow, one_mul]
   have h11 : PowerSeries.coeff 1 (qEulerProduct 1 * qEulerProduct 2 ^ (c - 1)) = -1 := by
     rw [PowerSeries.coeff_mul, Finset.Nat.sum_antidiagonal_succ]
     simp only [Finset.Nat.antidiagonal_zero, Finset.sum_singleton, zero_add,
       PowerSeries.coeff_zero_eq_constantCoeff, map_pow,
       constantCoeff_qEulerProduct (le_refl 1),
-      constantCoeff_qEulerProduct (by norm_num : 1 ≤ 2),
+      constantCoeff_qEulerProduct (by decide : 1 ≤ 2),
       one_pow, mul_one, qEulerProduct_one, coeff_pentagonalSeries_one,
       coeff_one_qEulerProduct_two_pow, mul_zero, zero_add]
   simp only [Finset.Nat.antidiagonal_zero, Finset.sum_singleton, zero_add,
-    PowerSeries.coeff_mk, PowerSeries.coeff_one, one_ne_zero, ↓reduceIte,
+    PowerSeries.coeff_mk, PowerSeries.coeff_one, if_neg one_ne_zero,
     generalizedCubicPartitionCount_zero, h01, h11, one_mul] at h
   omega
 
@@ -78,23 +77,23 @@ example : (19 : ℤ) ∣ generalizedCubicPartitionCount 13 214 :=
 -- Negative tests: omitting the arithmetic-progression shifts breaks divisibility.
 example : ¬ ((7 : ℤ) ∣ generalizedCubicPartitionCount 3 0) := by
   rw [generalizedCubicPartitionCount_zero]
-  norm_num
+  decide
 
 example : ¬ ((11 : ℤ) ∣ generalizedCubicPartitionCount 5 0) := by
   rw [generalizedCubicPartitionCount_zero]
-  norm_num
+  decide
 
 example : ¬ ((7 : ℤ) ∣ generalizedCubicPartitionCount 3 1) := by
   rw [generalizedCubicPartitionCount_one]
-  norm_num
+  decide
 
 example : ¬ ((11 : ℤ) ∣ generalizedCubicPartitionCount 5 1) := by
   rw [generalizedCubicPartitionCount_one]
-  norm_num
+  decide
 
 -- Edge-case test: below the lower bound p ≥ 7 (p = 3), the formula fails without shift.
 example : ¬ ((3 : ℤ) ∣ generalizedCubicPartitionCount (3 - 6) 0) := by
   rw [generalizedCubicPartitionCount_zero]
-  norm_num
+  decide
 
 end MathlibExtTest.Combinatorics.Enumerative.Partition.GeneralizedCubicPartitionCongruences

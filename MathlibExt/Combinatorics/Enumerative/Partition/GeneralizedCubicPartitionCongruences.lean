@@ -88,22 +88,27 @@ private lemma theta_one_two_formula {x : ℂ} (hx : ‖x‖ < 1) :
   have hdiag : ramanujanThetaRaw (-x ^ 3) (-x ^ 3) =
       qPochhammerInfRaw (x ^ 6) (x ^ 6) * qPochhammerInfRaw (x ^ 3) (x ^ 6) ^ 2 := by
     have he : (-x ^ 3) * (-x ^ 3) = x ^ 6 := by ring
-    rw [ramanujanThetaRaw_eq_qPochhammerInfRaw (he ▸ h₆), he, neg_neg, sq]
+    rw [ramanujanThetaRaw_eq_qPochhammerInfRaw (he ▸ h₆), he, neg_neg, mul_assoc, ← sq]
   have hsplit₃ : qPochhammerInfRaw (x ^ 3) (x ^ 3) =
       qPochhammerInfRaw (x ^ 3) (x ^ 6) * qPochhammerInfRaw (x ^ 6) (x ^ 6) := by
     have h := qPochhammerInfRaw_split (x ^ 3) (x ^ 3) h₃ 2
-    simp only [Fin.prod_univ_two, Fin.val_zero, Fin.val_one, pow_zero, pow_one, mul_one,
-      ← sq, ← pow_mul] at h
-    norm_num at h
+    rw [Fin.prod_univ_two] at h
+    change _ = qPochhammerInfRaw (x ^ 3 * (x ^ 3) ^ 0) ((x ^ 3) ^ 2) *
+      qPochhammerInfRaw (x ^ 3 * (x ^ 3) ^ 1) ((x ^ 3) ^ 2) at h
+    rw [pow_zero, mul_one, pow_one, ← sq, ← pow_mul, show 3 * 2 = 6 by decide] at h
     exact h
   have hχ := (ramanujan_psi_f_chi_eq_qPochhammer x hx).2.2.2
   have n₁ := diag_ne_zero hx
   have n₂ := diag_ne_zero h₂
   have n₆ := diag_ne_zero h₆
   rw [hdiag, hχ] at h₁
-  rw [hsplit₃]
-  field_simp at h₁ ⊢
-  linear_combination qPochhammerInfRaw (x ^ 6) (x ^ 6) * h₁
+  have h₁' : ramanujanThetaRaw x (x ^ 2) * qPochhammerInfRaw x x =
+      qPochhammerInfRaw (x ^ 2) (x ^ 2) * qPochhammerInfRaw (x ^ 6) (x ^ 6) *
+        qPochhammerInfRaw (x ^ 3) (x ^ 6) ^ 2 := by
+    rw [← mul_div_assoc, eq_div_iff n₂] at h₁
+    linear_combination h₁
+  rw [eq_div_iff (mul_ne_zero n₁ n₆), hsplit₃]
+  linear_combination qPochhammerInfRaw (x ^ 6) (x ^ 6) * h₁'
 
 private lemma theta_neg_one_two {x : ℂ} (hx : ‖x‖ < 1) :
     ramanujanThetaRaw (-x) (-x ^ 2) = qPochhammerInfRaw x x := by
@@ -129,7 +134,6 @@ private lemma theta_diag_pos {y : ℂ} (hy : ‖y‖ < 1) :
   have n₁ := diag_ne_zero hy
   have n₄ := diag_ne_zero hy₄
   field_simp
-  ring
 
 private lemma two_mul_euler_identity {x : ℂ} (hx : ‖x‖ < 1) :
     qPochhammerInfRaw (x ^ 2) (x ^ 2) ^ 3 * qPochhammerInfRaw (x ^ 3) (x ^ 3) ^ 6 *
@@ -172,12 +176,12 @@ private lemma six_cube_nine_six_cleared {q : ℂ} (hq : ‖q‖ < 1) :
         qPochhammerInfRaw (q ^ 18) (q ^ 18) = 0 := by
   have h := eulerFunction_six_cube_nine_six_div_eq q hq
   dsimp only at h
-  simp only [qPochhammerInf] at h
+  simp [qPochhammerInf] at h
   have n₃ := diag_ne_zero (norm_pow_lt hq (by decide : (3 : ℕ) ≠ 0))
   have n₉ := diag_ne_zero (norm_pow_lt hq (by decide : (9 : ℕ) ≠ 0))
   have n₁₈ := diag_ne_zero (norm_pow_lt hq (by decide : (18 : ℕ) ≠ 0))
   field_simp at h
-  linear_combination -h
+  linear_combination h
 
 private lemma psi_neg_sq_identity {q : ℂ} (hq : ‖q‖ < 1) :
     2 * q ^ 3 * qPochhammerInfRaw (q ^ 3) (q ^ 3) * qPochhammerInfRaw (q ^ 6) (q ^ 6) ^ 3 *
@@ -203,10 +207,15 @@ private lemma psi_neg_sq_identity {q : ℂ} (hq : ‖q‖ < 1) :
   let D₂ := f 36 ^ 2 / f 18
   have hψn : f 1 * f 4 / f 2 = X - q * Y := by
     have h := ramanujanPsi_neg_dissection q hq
-    simpa only [f, X, Y, pow_one, mul_div_assoc] using h
+    dsimp only [X, Y]
+    rw [show q * (f 9 * f 36 / f 18) = q * f 9 * f 36 / f 18 by ring]
+    simpa only [f, pow_one] using h
   have hφ : f 1 ^ 2 / f 2 = A₁ - 2 * q * B₁ := by
     have h := ramanujanPhi_neg_dissection q hq
-    simpa only [f, A₁, B₁, pow_one, mul_div_assoc] using h
+    dsimp only [A₁, B₁]
+    rw [show 2 * q * (f 3 * f 18 ^ 2 / (f 6 * f 9)) =
+      2 * q * f 3 * f 18 ^ 2 / (f 6 * f 9) by ring]
+    simpa only [f, pow_one] using h
   have hψ₂ : f 4 ^ 2 / f 2 = C₂ + q ^ 2 * D₂ := by
     have h := ramanujanPsi_three_dissection (q ^ 2) h₂
     simp only [← pow_mul] at h
@@ -215,24 +224,20 @@ private lemma psi_neg_sq_identity {q : ℂ} (hq : ‖q‖ < 1) :
   have hsq : (X - q * Y) ^ 2 = (A₁ - 2 * q * B₁) * (C₂ + q ^ 2 * D₂) := by
     rw [← hψn, ← hφ, ← hψ₂]
     field_simp
-    ring
   have hXY : X * Y = B₁ * C₂ := by
     dsimp only [X, Y, B₁, C₂]
     field_simp
-    ring
   have hYY : Y ^ 2 = A₁ * D₂ := by
     dsimp only [Y, A₁, D₂]
     field_simp
-    ring
   have hmain : X ^ 2 - (A₁ * C₂ - 2 * q ^ 3 * B₁ * D₂) = 0 := by
     linear_combination hsq + 2 * q * hXY - q ^ 2 * hYY
-  have hmul : (f 6 ^ 4 * f 9 ^ 4 * f 18 * f 36 ^ 4) *
+  have hmul : (f 6 ^ 4 * f 9 ^ 4 * f 36 ^ 4) *
       (X ^ 2 - (A₁ * C₂ - 2 * q ^ 3 * B₁ * D₂)) =
       f 18 * (2 * q ^ 3 * f 3 * f 6 ^ 3 * f 9 ^ 3 * f 36 ^ 6 +
         f 3 ^ 2 * f 12 ^ 2 * f 18 ^ 9 - f 6 ^ 3 * f 9 ^ 6 * f 12 * f 36 ^ 3) := by
     dsimp only [X, A₁, B₁, C₂, D₂]
     field_simp
-    ring
   rw [hmain, mul_zero] at hmul
   exact (mul_eq_zero.mp hmul.symm).resolve_left n₁₈
 
@@ -254,14 +259,18 @@ private lemma euler_three_six_twelve_identity (q : ℂ) (hq : ‖q‖ < 1) :
   have h₂ := hnorm 2 (by decide)
   have h₃ := hnorm 3 (by decide)
   have hφ : f 1 ^ 2 / f 2 = f 9 ^ 2 / f 18 - 2 * q * (f 3 * f 18 ^ 2 / (f 6 * f 9)) := by
-    simpa only [f, pow_one, mul_div_assoc] using ramanujanPhi_neg_dissection q hq
+    rw [show 2 * q * (f 3 * f 18 ^ 2 / (f 6 * f 9)) =
+      2 * q * f 3 * f 18 ^ 2 / (f 6 * f 9) by ring]
+    simpa only [f, pow_one] using ramanujanPhi_neg_dissection q hq
   have hψ : f 2 ^ 2 / f 1 = f 6 * f 9 ^ 2 / (f 3 * f 18) + q * (f 18 ^ 2 / f 9) := by
     simpa only [f, pow_one, mul_div_assoc] using ramanujanPsi_three_dissection q hq
   have hφ₂ : f 2 ^ 2 / f 4 = f 18 ^ 2 / f 36 - 2 * q ^ 2 * (f 6 * f 36 ^ 2 / (f 12 * f 18)) := by
     have h := ramanujanPhi_neg_dissection (q ^ 2) h₂
     simp only [← pow_mul] at h
     norm_num at h
-    simpa only [f, pow_one, mul_div_assoc] using h
+    rw [show 2 * q ^ 2 * (f 6 * f 36 ^ 2 / (f 12 * f 18)) =
+      2 * q ^ 2 * f 6 * f 36 ^ 2 / (f 12 * f 18) by ring]
+    simpa only [f, pow_one] using h
   have hψ₂ : f 4 ^ 2 / f 2 = f 12 * f 18 ^ 2 / (f 6 * f 36) + q ^ 2 * (f 36 ^ 2 / f 18) := by
     have h := ramanujanPsi_three_dissection (q ^ 2) h₂
     simp only [← pow_mul] at h
@@ -269,13 +278,13 @@ private lemma euler_three_six_twelve_identity (q : ℂ) (hq : ‖q‖ < 1) :
     simpa only [f, pow_one, mul_div_assoc] using h
   have h13 : f 1 ^ 3 = (f 6 * f 9 ^ 6 / (f 3 * f 18 ^ 3) +
       4 * q ^ 3 * (f 3 ^ 2 * f 18 ^ 6 / (f 6 ^ 2 * f 9 ^ 3))) - 3 * q * f 9 ^ 3 := by
-    have hpow : f 1 ^ 3 = (f 1 ^ 2 / f 2) ^ 2 * (f 2 ^ 2 / f 1) := by field_simp; ring
+    have hpow : f 1 ^ 3 = (f 1 ^ 2 / f 2) ^ 2 * (f 2 ^ 2 / f 1) := by field_simp
     rw [hpow, hφ, hψ]
     field_simp
     ring
   have h43 : f 4 ^ 3 = (f 12 ^ 2 * f 18 ^ 6 / (f 6 ^ 2 * f 36 ^ 3) -
       2 * q ^ 6 * (f 6 * f 36 ^ 6 / (f 12 * f 18 ^ 3))) - 3 * q ^ 4 * f 36 ^ 3 := by
-    have hpow : f 4 ^ 3 = (f 4 ^ 2 / f 2) ^ 2 * (f 2 ^ 2 / f 4) := by field_simp; ring
+    have hpow : f 4 ^ 3 = (f 4 ^ 2 / f 2) ^ 2 * (f 2 ^ 2 / f 4) := by field_simp
     rw [hpow, hψ₂, hφ₂]
     field_simp
     ring
@@ -312,9 +321,11 @@ private lemma euler_three_six_twelve_identity (q : ℂ) (hq : ‖q‖ < 1) :
     11 * a ^ 2 * b ^ 2 * c ^ 7 * d ^ 2 * e ^ 9 - 3 * a ^ 4 * b ^ 3 * c ^ 9 * d * e ^ 2 * g ^ 3 +
     a ^ 6 * c ^ 3 * d ^ 2 * e ^ 11
   have hT4 : T4 = 0 := by
-    have heq45 : 16 * a ^ 2 * c ^ 2 * heq4 -
+    have heq45 : 16 * a ^ 2 * c ^ 2 *
+        (x ^ 2 * b ^ 4 * g ^ 9 + b * d ^ 3 * e ^ 9 - d ^ 8 * e ^ 4 * g) -
         (4 * x * a * b ^ 2 * c * g ^ 3 - (a ^ 4 * d * e ^ 2 - b ^ 2 * c ^ 4 * d)) *
-          g ^ 3 * heq5_new = 0 := by
+          g ^ 3 * (4 * x * a * b ^ 2 * c * g ^ 3 + a ^ 4 * d * e ^ 2 - b ^ 2 * c ^ 4 * d) =
+        0 := by
       rw [heq4, heq5_new]
       ring
     have hmul : 2 * d * T4 = 0 := by
@@ -430,14 +441,17 @@ private lemma Represents.neg_arg {F : ℤ⟦X⟧} {f : ℂ → ℂ} (hf : Repres
     Represents (rescale (-1 : ℤ) F) (fun q ↦ f (-q)) := by
   intro τ
   let τ' : ℍ := ⟨(τ : ℂ) + 1 / 2, by simp [τ.im_pos]⟩
+  have hcoe : (τ' : ℂ) = (τ : ℂ) + 1 / 2 := rfl
   have hq : 𝕢 τ' = -𝕢 τ := by
-    dsimp only [Periodic.qParam, τ']
-    rw [Complex.ofReal_one, div_one,
+    rw [Periodic.qParam, Periodic.qParam, hcoe, Complex.ofReal_one, div_one, div_one,
       show 2 * (Real.pi : ℂ) * Complex.I * ((τ : ℂ) + 1 / 2) =
         2 * (Real.pi : ℂ) * Complex.I * (τ : ℂ) + (Real.pi : ℂ) * Complex.I by ring,
       Complex.exp_add, Complex.exp_pi_mul_I, mul_neg_one]
-  simpa only [coeff_rescale, Int.cast_mul, Int.cast_pow, Int.cast_neg, Int.cast_one,
-    mul_assoc, ← mul_pow, neg_one_mul, ← hq] using hf τ'
+  have h' := hf τ'
+  rw [hq] at h'
+  refine h'.congr_fun fun n ↦ ?_
+  rw [coeff_rescale, Int.cast_mul, Int.cast_pow, Int.cast_neg, Int.cast_one,
+    mul_assoc, mul_left_comm ((-1 : ℂ) ^ n), ← mul_pow, neg_one_mul]
 
 private lemma Represents.eq_of_eval {F G : ℤ⟦X⟧} {f g : ℂ → ℂ}
     (hf : Represents F f) (hg : Represents G g)
@@ -510,7 +524,7 @@ private noncomputable def numSeries : ℤ⟦X⟧ :=
 private lemma euler_one_mul_numSeries : 𝔣 1 * numSeries = 𝔣 2 ^ 7 := by
   have hc : constantCoeff (𝔣 1) = ((1 : ℤˣ) : ℤ) := by
     simpa using constantCoeff_qEulerProduct (k := 1) le_rfl
-  rw [numSeries, ← mul_assoc, mul_invOfUnit _ _ hc, one_mul]
+  rw [numSeries, mul_left_comm, mul_invOfUnit _ _ hc, mul_one]
 
 private lemma expand_three_numSeries :
     expand 3 (by decide) numSeries =
@@ -518,21 +532,22 @@ private lemma expand_three_numSeries :
         X ^ 3 * (rescale (-1 : ℤ) (𝔣 1 ^ 3) * 𝔣 36 ^ 3) := by
   have hexp : 𝔣 3 * expand 3 (by decide) numSeries = 𝔣 6 ^ 7 := by
     have h := congrArg (expand 3 (by decide)) euler_one_mul_numSeries
-    simp only [map_mul, map_pow, expand_qEulerProduct, show 3 * 1 = 3 by decide,
-      show 3 * 2 = 6 by decide] at h
+    rw [map_mul, map_pow, expand_qEulerProduct 3 1 (by decide) one_ne_zero,
+      expand_qEulerProduct 3 2 (by decide) two_ne_zero,
+      show 3 * 1 = 3 by decide, show 3 * 2 = 6 by decide] at h
     exact h
   have hf3 : 𝔣 3 ≠ 0 := by
     intro h0
     have hc := constantCoeff_qEulerProduct (k := 3) (by decide)
     rw [h0, map_zero] at hc
     exact one_ne_zero hc.symm
-  have hid := hexp.symm.trans euler_six_pow_seven_series
+  have hid := hexp.trans euler_six_pow_seven_series
   have hcancel := mul_left_cancel₀ hf3 hid
   simpa only [map_pow, mul_assoc] using hcancel
 
 private lemma euler_cube_eq_expand (k : ℕ) (hk : k ≠ 0) :
     𝔣 k ^ 3 = expand k hk jacobiCubeSeries := by
-  rw [← expand_qEulerProduct k 1 hk one_ne_zero, mul_one, ← map_pow,
+  rw [← Nat.mul_one k, ← expand_qEulerProduct k 1 hk one_ne_zero, ← map_pow,
     qEulerProduct_one, pentagonalSeries_pow_three]
 
 private lemma right_eq_zero_of_sq_add_sq {p : ℕ} [Fact p.Prime]
@@ -542,11 +557,11 @@ private lemma right_eq_zero_of_sq_add_sq {p : ℕ} [Fact p.Prime]
     by_contra ha0
     exact ZMod.mod_four_ne_three_of_sq_eq_neg_sq ha0 (eq_neg_of_add_eq_zero_left h) hp4
   rw [ha, zero_pow two_ne_zero, zero_add] at h
-  exact pow_eq_zero h
+  exact eq_zero_of_pow_eq_zero h
 
 private lemma left_eq_zero_of_sq_add_sq {p : ℕ} [Fact p.Prime]
     (hp8 : p % 8 = 3 ∨ p % 8 = 7) {a b : ZMod p} (h : a ^ 2 + b ^ 2 = 0) : a = 0 :=
-  right_eq_zero_of_sq_add_sq hp8 (by linear_combination h)
+  right_eq_zero_of_sq_add_sq hp8 (by rw [add_comm]; exact h)
 
 private lemma coeff_numSeries_cast_eq_zero {p : ℕ} [Fact p.Prime]
     (hp8 : p % 8 = 3 ∨ p % 8 = 7) {m : ℕ} (hm : p ∣ 24 * m + 13) :
@@ -581,8 +596,10 @@ private lemma coeff_numSeries_cast_eq_zero {p : ℕ} [Fact p.Prime]
             have h3d : p ∣ 3 := (ZMod.natCast_eq_zero_iff 3 p).mp (by simpa using h3)
             have hle : p ≤ 3 := Nat.le_of_dvd (by decide) h3d
             have h2 : 2 ≤ p := (Fact.out : p.Prime).two_le
-            rw [Nat.dvd_iff_mod_eq_zero] at h3d hm
-            omega
+            rcases (by omega : p = 2 ∨ p = 3) with rfl | rfl
+            · exact absurd h3d (by decide)
+            · rw [Nat.dvd_iff_mod_eq_zero] at hm
+              omega
           have hv₀' : 2 * (v : ZMod p) + 1 = 0 := by
             have hmul : (3 : ZMod p) * (2 * (v : ZMod p) + 1) = 0 := by linear_combination hv₀
             exact (mul_eq_zero.mp hmul).resolve_left hp3
@@ -611,9 +628,10 @@ private lemma coeff_numSeries_cast_eq_zero {p : ℕ} [Fact p.Prime]
           · obtain ⟨v, hv⟩ := hv
             have hb' : b = 36 * (v + 1).choose 2 := by rw [hv, Nat.mul_div_cancel' hb]
             have hsq : 24 * m + 13 = (2 * u + 1) ^ 2 + (12 * v + 6) ^ 2 := by
+              have hab' : a + b + 3 = 3 * m := by omega
               have h2u := two_mul_choose_two_succ u
               have h2v := two_mul_choose_two_succ v
-              nlinarith only [hab, hm3, hu, hb', h2u, h2v]
+              nlinarith only [hab', hu, hb', h2u, h2v]
             have hz := (ZMod.natCast_eq_zero_iff _ p).mpr hm
             rw [hsq] at hz
             push_cast at hz
@@ -709,7 +727,7 @@ public theorem generalizedCubicPartitionCount_seven_eleven (n : ℕ) :
   refine ⟨?_, ?_⟩
   · exact generalizedCubicPartitionCount_prime_five_seven_mod_eight
       Nat.prime_seven (Or.inr rfl) (by decide : 7 ∣ 8 * 4 + 3) n
-  · have h11 : Nat.Prime 11 := by norm_num
+  · have h11 : Nat.Prime 11 := by decide
     have hdvd : 11 ∣ 24 * (11 * n + 10) + 13 := ⟨24 * n + 23, by ring⟩
     exact congruence_of_dvd h11 (by decide) (Or.inl rfl) hdvd
 
@@ -742,7 +760,7 @@ public theorem generalizedCubicPartitionCount_prime_three_seven_mod_eight {p : �
     have h3 : 3 ∣ (p - 1) * (p + 1) := by
       have hp3 : p % 3 ≠ 0 := by
         intro h0
-        have hle : p ≤ 3 := Nat.le_of_dvd (by decide) (Nat.dvd_of_mod_eq_zero h0)
+        have hle : p ≤ 3 := Nat.le_of_dvd (by decide) (Nat.dvd_iff_mod_eq_zero.mpr h0)
         omega
       rcases (by omega : p % 3 = 1 ∨ p % 3 = 2) with h | h
       · exact dvd_mul_of_dvd_left (Nat.dvd_iff_mod_eq_zero.mpr (by omega)) (p + 1)
