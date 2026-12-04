@@ -32,12 +32,13 @@ The unilateral effort `e*(μ)` solves `μ b'(e*; h) + (1 - μ) b'(e*; l) = c` an
 (`Model.IsUnilateralEffort`).
 
 The equilibria are those of `MathlibExt.GameTheory.NetworkPublicGoods` for the unilateral effort
-`e*(μ)` (`Model.IsUnilateralEffort.isNash_iff`), so every equilibrium objective is a graph constant
-times `𝔼[e*]`, or `𝔼[b(e*_{ι_S}; ι)]` (`equilibrium_objectives`), and the government's problem is
-Bayesian persuasion with the objective `e*(μ)` or `b̄_μ(e*(μ))`. Their curvature is decided by the
-risk indices `𝓡(b; μ) = 𝒜(Δb) - 𝒫(b̄_μ)/2` and `𝓡̃(b; μ) = 𝒜(Δb) - (𝒫(b̄_μ) + 𝒜(b̄_μ))/2`
-(`Model.riskIndex`, `Model.safetyRiskIndex`): `e*''(μ) = -2 𝓡 ((Δb)'/b̄_μ'')²` and
-`(b̄_μ(e*(μ)))'' = -2 c 𝓡̃ ((Δb)'/b̄_μ'')²` at `e*(μ)` (`Model.IsUnilateralEffort.deriv2_eq`,
+`e*(μ)` (`Model.IsUnilateralEffort.isNash_iff`), so the largest and the smallest expected aggregate
+efforts are graph constants times `𝔼[e*]` and the smallest expected safety is `𝔼[b(e*_{ι_S}; ι)]`
+(`equilibrium_objectives`): the government's problem is Bayesian persuasion with the objective
+`e*(μ)` or `b̄_μ(e*(μ))`. Their curvature is decided by the risk indices
+`𝓡(b; μ) = 𝒜(Δb) - 𝒫(b̄_μ)/2` and `𝓡̃(b; μ) = 𝒜(Δb) - (𝒫(b̄_μ) + 𝒜(b̄_μ))/2`
+(`Model.riskIndex`, `Model.safetyRiskIndex`): for `μ ∈ (0, 1)`, `e*''(μ) = -2 𝓡 ((Δb)'/b̄_μ'')²`
+and `(b̄_μ(e*(μ)))'' = -2 c 𝓡̃ ((Δb)'/b̄_μ'')²` at `e*(μ)` (`Model.IsUnilateralEffort.deriv2_eq`,
 `Model.IsUnilateralEffort.deriv2_safety_eq`).
 
 The pessimistic safety objective equals `𝔼[b(e*_{ι_S}; ι)]` when some profile has every
@@ -46,11 +47,12 @@ the statements about it assume such a profile (`MathlibExt.GameTheory.NetworkPub
 
 ## Main results
 
-* `equilibrium_objectives`: Theorem 1 (largest aggregate effort `α(G) 𝔼[e*]`, smallest `m(G) 𝔼[e*]`,
-  worst safety `𝔼[b(e*_{ι_S}; ι)]`).
-* `optimal_disclosure`: Theorem 2 (no disclosure when the risk index is positive, full disclosure
-  when it is negative).
-* `optimal_exaggeration_downplay`: Theorem 3 (exaggeration or downplay after a single sign change).
+* `equilibrium_objectives`: Theorem 1, parts 1–3 (largest aggregate effort `α(G) 𝔼[e*]`, smallest
+  `m(G) 𝔼[e*]`, worst safety `𝔼[b(e*_{ι_S}; ι)]`).
+* `optimal_disclosure`: Theorem 2, parts 1–3 (no disclosure when the risk index is positive, full
+  disclosure when it is negative).
+* `optimal_exaggeration_downplay`: Theorem 3, parts 1–3 (exaggeration or downplay after a single
+  sign change).
 
 ## References
 
@@ -116,7 +118,7 @@ def benefit : Bool → ℝ → ℝ
 /-- **Expected benefit at a belief.** At the belief `μ` that the infection level is high, the
 expected probability of being safe with effort `x` is `μ bh x + (1 - μ) bl x`.
 
-Source: S. Pathak and A. A. Kulkarni, arXiv:2207.11578 (2022), Section 3.2, Eq. (epidemic game)
+Source: S. Pathak and A. A. Kulkarni, arXiv:2207.11578 (2022), Section 3.2, Eq. (6)
 (the benefit `b̃(𝓔_k(x); μ_π, ι_S)` of the public-goods game played after a signal). -/
 def expectedBenefit (μ x : ℝ) : ℝ :=
   μ * M.bh x + (1 - μ) * M.bl x
@@ -128,7 +130,7 @@ Assumption 1). The source also assumes `c < bl'(0)` (its Assumption 2: positive 
 even when the level is known to be low); here the unilateral effort is part of the data, and no
 result of this module uses that assumption.
 
-Source: S. Pathak and A. A. Kulkarni, arXiv:2207.11578 (2022), Section 6.3, Eq. (b') (the
+Source: S. Pathak and A. A. Kulkarni, arXiv:2207.11578 (2022), Appendix A.3, Eq. (19) (the
 best-response condition `μ b'(e*; h) + (1 - μ) b'(e*; l) = c`) and Section 4, Assumptions
 1 and 2. -/
 structure IsUnilateralEffort (e : ℝ → ℝ) : Prop where
@@ -152,7 +154,7 @@ def IsEquilibriumSelection {V : Type*} [Fintype V] [DecidableEq V] (G : SimpleGr
 /-- **Expected aggregate effort.** `𝔼_{ι, ι_S}[∑_k x_k(ι_S)]`: the infection level `ι` follows the
 prior `p`, the signal `ι_S` follows `π(· | ι)`, and the effort profile after `ι_S` is `σ ι_S`.
 
-Source: S. Pathak and A. A. Kulkarni, arXiv:2207.11578 (2022), Section 3.2, Eq. (obj1). -/
+Source: S. Pathak and A. A. Kulkarni, arXiv:2207.11578 (2022), Section 3.2, Eq. (8). -/
 def expectedAggregateEffort {V : Type*} [Fintype V] (p : ℝ) (π : Policy)
     (σ : Bool → V → ℝ≥0) : ℝ :=
   ∑ ω, stateProb p ω * ∑ s, π.prob s ω * aggregateEffort (σ s)
@@ -160,7 +162,7 @@ def expectedAggregateEffort {V : Type*} [Fintype V] (p : ℝ) (π : Policy)
 /-- **Expected probability that a random individual is safe.**
 `(1/n) 𝔼_{ι, ι_S}[∑_k b(𝓔_k(x(ι_S)); ι)]` for the selection `σ`.
 
-Source: S. Pathak and A. A. Kulkarni, arXiv:2207.11578 (2022), Section 3.2, Eq. (obj2). -/
+Source: S. Pathak and A. A. Kulkarni, arXiv:2207.11578 (2022), Section 3.2, Eq. (9). -/
 noncomputable def expectedSafety {V : Type*} [Fintype V] (G : SimpleGraph V) [DecidableRel G.Adj]
     (M : Model)
     (p : ℝ) (π : Policy) (σ : Bool → V → ℝ≥0) : ℝ :=
@@ -273,7 +275,7 @@ private lemma monotoneOn_expectedBenefit {μ : ℝ} (hμ : μ ∈ Icc (0 : ℝ) 
 `e μ` maximizes `b̄_μ(t) - c t` over `t ≥ 0`, where `b̄_μ = M.expectedBenefit μ`: a concave
 function lies below its tangent line at `e μ`, whose slope is `c` by the first-order condition.
 
-Source: S. Pathak and A. A. Kulkarni, arXiv:2207.11578 (2022), Section 2.1, Eq. (net_eff) (the
+Source: S. Pathak and A. A. Kulkarni, arXiv:2207.11578 (2022), Section 2.1, Eq. (2) (the
 unilateral effort, where marginal benefit equals marginal cost). -/
 theorem IsUnilateralEffort.isMax {e : ℝ → ℝ} (he : M.IsUnilateralEffort e) {μ : ℝ}
     (hμ : μ ∈ Icc (0 : ℝ) 1) (t : ℝ) (ht : 0 ≤ t) :
@@ -297,8 +299,8 @@ of the public-goods game with benefit `M.expectedBenefit μ` exactly when it sol
 conditions for the unilateral effort `e μ`.
 
 Source: S. Pathak and A. A. Kulkarni, arXiv:2207.11578 (2022), Section 3.2 (for every belief and
-every signal a public-goods game with benefit `b̃(·; μ_π, ι_S)` is played) and Section 6.1,
-Eq. (LCP). -/
+every signal a public-goods game with benefit `b̃(·; μ_π, ι_S)` is played) and Appendix A.1,
+Eq. (12). -/
 theorem IsUnilateralEffort.isNash_iff {V : Type*} [Fintype V] [DecidableEq V]
     {G : SimpleGraph V} [DecidableRel G.Adj] {e : ℝ → ℝ} (he : M.IsUnilateralEffort e) {μ : ℝ}
     (hμ : μ ∈ Icc (0 : ℝ) 1) (x : V → ℝ≥0) :
@@ -363,7 +365,7 @@ selections `σ` (a Nash equilibrium of the public-goods game after each signal).
 
 Source: S. Pathak and A. A. Kulkarni, arXiv:2207.11578 (2022), Theorem 1, parts 1–3 (part 3 with
 the value attained by distributed equilibria), Lemma 1 and Lemma 2, and the proof of Theorem 1 in
-Section 6.2. -/
+Appendix A.2. -/
 theorem equilibrium_objectives {e : ℝ → ℝ} (he : M.IsUnilateralEffort e) {p : ℝ}
     (hp : p ∈ Icc (0 : ℝ) 1) (π : Policy) :
     IsGreatest {r | ∃ σ, IsEquilibriumSelection G M p π σ ∧ expectedAggregateEffort p π σ = r}
@@ -604,7 +606,7 @@ private lemma image_eq (he : M.IsUnilateralEffort e) : e '' Icc 0 1 = Icc (e 0) 
 increasing and maps `[0, 1]` onto `[e 0, e 1]`, because every effort between `e 0` and `e 1`
 solves the first-order condition at some belief.
 
-Source: S. Pathak and A. A. Kulkarni, arXiv:2207.11578 (2022), Section 6.3, Eq. (b') (the
+Source: S. Pathak and A. A. Kulkarni, arXiv:2207.11578 (2022), Appendix A.3, Eq. (19) (the
 first-order condition defining `e*(μ)`) and Assumption 1. -/
 theorem IsUnilateralEffort.continuousOn (he : M.IsUnilateralEffort e) :
     ContinuousOn e (Icc 0 1) := by
@@ -637,7 +639,7 @@ theorem IsUnilateralEffort.continuousOn (he : M.IsUnilateralEffort e) :
 with `e'(μ) = -(bh'(e μ) - bl'(e μ)) / b̄_μ''(e μ)`, by differentiating the first-order condition
 `μ bh'(e μ) + (1 - μ) bl'(e μ) = c`.
 
-Source: S. Pathak and A. A. Kulkarni, arXiv:2207.11578 (2022), Section 6.3, Eq. (x')
+Source: S. Pathak and A. A. Kulkarni, arXiv:2207.11578 (2022), Appendix A.3, Eq. (20)
 (`e*'(μ) = (b'(e*; l) - b'(e*; h)) / b''(e*)`). -/
 theorem IsUnilateralEffort.hasDerivAt (he : M.IsUnilateralEffort e) {μ : ℝ}
     (hμ : μ ∈ Ioo (0 : ℝ) 1) :
@@ -731,9 +733,9 @@ private lemma hasDerivAt_slopeOf (he : M.IsUnilateralEffort e) {μ : ℝ}
 `e''(μ) = -2 𝓡(b; μ) ((bh' - bl')(e μ) / b̄_μ''(e μ))²`; since `bh' - bl' > 0` at the unilateral
 effort and `b̄_μ'' < 0`, the sign of `e''(μ)` is the opposite of the sign of `𝓡(b; μ)`.
 
-Source: S. Pathak and A. A. Kulkarni, arXiv:2207.11578 (2022), Section 6.3, Eq. (x'') (the second
+Source: S. Pathak and A. A. Kulkarni, arXiv:2207.11578 (2022), Appendix A.3, Eq. (21) (the second
 derivative `e*''(μ)`, proportional to `b'''(e*) e*' + 2 (b''(e*; h) - b''(e*; l))`) and
-Eq. (x*). -/
+Eq. (22). -/
 theorem IsUnilateralEffort.deriv2_eq (he : M.IsUnilateralEffort e) {μ : ℝ}
     (hμ : μ ∈ Ioo (0 : ℝ) 1) :
     deriv^[2] e μ = -2 * M.riskIndex e μ *
@@ -775,7 +777,7 @@ of being safe at the unilateral effort, `V(μ) = b̄_μ(e μ)`, has
 `V''(μ) = -2 c 𝓡̃(b; μ) ((bh' - bl')(e μ) / b̄_μ''(e μ))²`, so its sign is the opposite of the
 sign of `𝓡̃(b; μ)`.
 
-Source: S. Pathak and A. A. Kulkarni, arXiv:2207.11578 (2022), Section 6.3, Eq. (b(x*)) (the
+Source: S. Pathak and A. A. Kulkarni, arXiv:2207.11578 (2022), Appendix A.3, Eq. (23) (the
 curvature of `b(e*(μ)) = μ b(e*; h) + (1 - μ) b(e*; l)` in terms of the sign of `𝓡̃(b; μ)`). -/
 theorem IsUnilateralEffort.deriv2_safety_eq (he : M.IsUnilateralEffort e) {μ : ℝ}
     (hμ : μ ∈ Ioo (0 : ℝ) 1) :
@@ -822,7 +824,7 @@ theorem IsUnilateralEffort.deriv2_safety_eq (he : M.IsUnilateralEffort e) {μ : 
 
 /-- **Continuity of the safety objective.** `μ ↦ b̄_μ(e μ)` is continuous on `[0, 1]`.
 
-Source: S. Pathak and A. A. Kulkarni, arXiv:2207.11578 (2022), Section 6.3 (the reduced objective
+Source: S. Pathak and A. A. Kulkarni, arXiv:2207.11578 (2022), Appendix A.3 (the reduced objective
 `b(e*(μ))`). -/
 theorem IsUnilateralEffort.continuousOn_safety (he : M.IsUnilateralEffort e) :
     ContinuousOn (fun y => M.expectedBenefit y (e y)) (Icc 0 1) := by
@@ -845,7 +847,7 @@ private lemma sq_ratio_pos (he : M.IsUnilateralEffort e) {μ : ℝ} (hμ : μ �
 `[a, b] ⊆ [0, 1]`, if `𝓡(b; μ) > 0` for every `μ ∈ (a, b)`, the unilateral effort is strictly
 concave on `[a, b]`; if `𝓡(b; μ) < 0` for every `μ ∈ (a, b)`, it is strictly convex there.
 
-Source: S. Pathak and A. A. Kulkarni, arXiv:2207.11578 (2022), Section 6.3, Eq. (x*) (`e*(μ)` is
+Source: S. Pathak and A. A. Kulkarni, arXiv:2207.11578 (2022), Appendix A.3, Eq. (22) (`e*(μ)` is
 strictly convex where `𝓡(b; μ) < 0` and strictly concave where `𝓡(b; μ) > 0`). -/
 theorem IsUnilateralEffort.strictConcaveOn_strictConvexOn (he : M.IsUnilateralEffort e)
     {a b : ℝ} (hab : Icc a b ⊆ Icc 0 1) :
@@ -869,7 +871,7 @@ theorem IsUnilateralEffort.strictConcaveOn_strictConvexOn (he : M.IsUnilateralEf
 interval `[a, b] ⊆ [0, 1]`, if `𝓡̃(b; μ) > 0` for every `μ ∈ (a, b)`, `μ ↦ b̄_μ(e μ)` is strictly
 concave on `[a, b]`; if `𝓡̃(b; μ) < 0` for every `μ ∈ (a, b)`, it is strictly convex there.
 
-Source: S. Pathak and A. A. Kulkarni, arXiv:2207.11578 (2022), Section 6.3, Eq. (b(x*)). -/
+Source: S. Pathak and A. A. Kulkarni, arXiv:2207.11578 (2022), Appendix A.3, Eq. (23). -/
 theorem IsUnilateralEffort.strictConcaveOn_strictConvexOn_safety (he : M.IsUnilateralEffort e)
     {a b : ℝ} (hab : Icc a b ⊆ Icc 0 1) :
     ((∀ μ ∈ Ioo a b, 0 < M.safetyRiskIndex e μ) →
@@ -906,7 +908,7 @@ variable {V : Type*} [Fintype V] [DecidableEq V] (G : SimpleGraph V) [DecidableR
 expected aggregate effort over equilibrium selections under the policy `π`.
 
 Source: S. Pathak and A. A. Kulkarni, arXiv:2207.11578 (2022), Section 3.2, Definition 2 (the
-optimistic Stackelberg equilibrium, `max_{x* ∈ NE} 𝒪(x*; π)`) with the objective (obj1). -/
+optimistic Stackelberg equilibrium, `max_{x* ∈ NE} 𝒪(x*; π)`) with the objective (8). -/
 noncomputable def optimisticEffortValue (p : ℝ) (π : Policy) : ℝ :=
   sSup {r | ∃ σ, IsEquilibriumSelection G M p π σ ∧ expectedAggregateEffort p π σ = r}
 
@@ -914,7 +916,7 @@ noncomputable def optimisticEffortValue (p : ℝ) (π : Policy) : ℝ :=
 expected aggregate effort over equilibrium selections under the policy `π`.
 
 Source: S. Pathak and A. A. Kulkarni, arXiv:2207.11578 (2022), Section 3.2, Definition 3 (the
-pessimistic Stackelberg equilibrium, `min_{x* ∈ NE} 𝒪(x*; π)`) with the objective (obj1). -/
+pessimistic Stackelberg equilibrium, `min_{x* ∈ NE} 𝒪(x*; π)`) with the objective (8). -/
 noncomputable def pessimisticEffortValue (p : ℝ) (π : Policy) : ℝ :=
   sInf {r | ∃ σ, IsEquilibriumSelection G M p π σ ∧ expectedAggregateEffort p π σ = r}
 
@@ -922,7 +924,7 @@ noncomputable def pessimisticEffortValue (p : ℝ) (π : Policy) : ℝ :=
 probability that a random individual is safe over equilibrium selections under the policy `π`.
 
 Source: S. Pathak and A. A. Kulkarni, arXiv:2207.11578 (2022), Section 3.2, Definition 3 with the
-objective (obj2). -/
+objective (9). -/
 noncomputable def pessimisticSafetyValue (p : ℝ) (π : Policy) : ℝ :=
   sInf {r | ∃ σ, IsEquilibriumSelection G M p π σ ∧ expectedSafety G M p π σ = r}
 
@@ -933,7 +935,7 @@ and pessimistic aggregate-effort values of a policy are `α(G)` and `m(G)` times
 `value p π e = 𝔼_{ι, ι_S}[e*]`, and, if `G` has a vertex and a profile tight at `1`, the pessimistic
 safety value is `value p π (μ ↦ b̄_μ(e μ)) = 𝔼_{ι, ι_S}[b(e*_{ι_S}; ι)]`.
 
-Source: S. Pathak and A. A. Kulkarni, arXiv:2207.11578 (2022), Theorem 1 and Section 6.3 (the
+Source: S. Pathak and A. A. Kulkarni, arXiv:2207.11578 (2022), Theorem 1 and Appendix A.3 (the
 government objectives reduce to `e*(μ)` and `b(e*(μ))`). -/
 theorem government_values {e : ℝ → ℝ} (he : M.IsUnilateralEffort e) {p : ℝ}
     (hp : p ∈ Icc (0 : ℝ) 1) (π : Policy) :
@@ -958,7 +960,7 @@ and `p ∈ [0, 1]`.
    of `𝓡(b; μ)`.
 
 Source: S. Pathak and A. A. Kulkarni, arXiv:2207.11578 (2022), Theorem 2, parts 1–3, and its proof
-in Section 6.3 (with the concavification argument of Kamenica and Gentzkow). -/
+in Appendix A.3 (with the concavification argument of Kamenica and Gentzkow). -/
 theorem optimal_disclosure {e : ℝ → ℝ} (he : M.IsUnilateralEffort e) {p : ℝ}
     (hp : p ∈ Icc (0 : ℝ) 1) :
     ((∀ μ ∈ Ioo (0 : ℝ) 1, 0 < M.riskIndex e μ) → ∀ π π₀ : Policy, π₀.IsUninformative →
@@ -1025,7 +1027,7 @@ private lemma exists_optimal_of_curvature {O : ℝ → ℝ} (hO : ContinuousOn O
    pessimistic safety value with `𝓡̃(b; μ)` in place of `𝓡(b; μ)`.
 
 Source: S. Pathak and A. A. Kulkarni, arXiv:2207.11578 (2022), Theorem 3, parts 1–3, and its proof
-in Section 6.4 (exaggeration and downplay in the source's sense, the low (high) level announced as
+in Appendix A.4 (exaggeration and downplay in the source's sense, the low (high) level announced as
 high (low) "with some non-negative probability"). -/
 theorem optimal_exaggeration_downplay {e : ℝ → ℝ} (he : M.IsUnilateralEffort e) {p : ℝ}
     (hp : p ∈ Icc (0 : ℝ) 1) {μₑ : ℝ} (hμₑ : μₑ ∈ Icc (0 : ℝ) 1) :

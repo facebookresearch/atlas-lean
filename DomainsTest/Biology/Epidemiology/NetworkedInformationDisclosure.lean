@@ -31,7 +31,9 @@ is `61/48`; on the complete graph on two vertices, the selection with closed-nei
 `log 2` and `log 4` has expected safety `89/192`; `𝔼[e*]` for `e = μ²` is `29/455`; and
 `𝔼[b(e_{ι_S}; ι)]` for `e = log (2 (1 + 2 μ))` is `555/952`. On the path `0 - 1 - 2`, the optimistic
 and pessimistic aggregate-effort values are `2 𝔼[e₁]` and `𝔼[e₁]`, and the pessimistic safety
-value is `1/2`. -/
+value is `1/2`. No model has equal benefits at the two levels or the marginal cost `0`. `M5`
+(`bh = -e^{-x}`, `bl = 1 - e^{-x}`, `c = 1/2`) has the constant first-order root `log 2`, which is
+not a unilateral effort. At belief `1/4` and effort `0`, `𝓡 = -51/22` and `𝓡̃ = -188/55`. -/
 
 @[expose] public section
 
@@ -376,6 +378,60 @@ example : pessimisticSafetyValue P3 M1 (1 / 4) π₁ = 1 / 2 := by
     posterior_π₁.2, Model.benefit, M1, e₁]
   simp only [g_log _ _ _ (by norm_num : (0 : ℝ) < 2 * (1 + 8 / 35)),
     g_log _ _ _ (by norm_num : (0 : ℝ) < 2 * (1 + 4 / 13)), π₁]
+  norm_num
+
+/-- The high level is strictly less safe: no model has equal benefits at the two levels. -/
+example : ¬ ∃ M : Model, M.bh = g (-1) 0 1 ∧ M.bl = g (-1) 0 1 := by
+  rintro ⟨M, hh, hl⟩
+  have h := M.bh_lt_bl 0 le_rfl
+  rw [hh, hl] at h
+  exact lt_irrefl _ h
+
+/-- Effort is costly: no model has the marginal cost `0`. -/
+example : ¬ ∃ M : Model, M.c = 0 := fun ⟨M, hc⟩ => M.c_pos.ne' hc
+
+/-- `bh = -e^{-x}`, `bl = 1 - e^{-x}`, `c = 1/2`: the two marginal benefits are equal. -/
+noncomputable def M5 : Model where
+  bh := g (-1) 0 0
+  bl := g (-1) 0 1
+  c := 1 / 2
+  c_pos := by norm_num
+  contDiff_bh := contDiff_g _ _ _
+  contDiff_bl := contDiff_g _ _ _
+  strictMonoOn_bh := strictMonoOn_g (by norm_num) le_rfl (by norm_num)
+  strictMonoOn_bl := strictMonoOn_g (by norm_num) le_rfl (by norm_num)
+  deriv2_bh_neg x _ := deriv2_g_neg (by norm_num) le_rfl (by norm_num) x
+  deriv2_bl_neg x _ := deriv2_g_neg (by norm_num) le_rfl (by norm_num) x
+  bh_lt_bl x _ := by
+    simp only [g]
+    linarith
+
+/-- The constant effort `log 2` solves the first-order condition of `M5` at every belief. -/
+example (μ : ℝ) : μ * deriv M5.bh (Real.log 2) + (1 - μ) * deriv M5.bl (Real.log 2) = M5.c := by
+  simp only [M5, deriv_g]
+  rw [show (-(3 * (0 : ℝ))) = 0 by norm_num, g_log _ _ _ (by norm_num : (0 : ℝ) < 2)]
+  ring
+
+/-- The constant first-order root `log 2` of `M5` is not strictly increasing. -/
+example : ¬ M5.IsUnilateralEffort (fun _ => Real.log 2) := by
+  intro h
+  have := h.strictMonoOn ⟨le_rfl, zero_le_one⟩ ⟨zero_le_one, le_rfl⟩ zero_lt_one
+  exact lt_irrefl _ this
+
+/-- At belief `1/4` and effort `0` (the effort `μ - 1/4` at `μ = 1/4`), `𝒫(b̄) = 29/11` and
+`𝒜(b̄) = 11/5`, so `𝓡 = -51/22` and `𝓡̃ = -188/55`. -/
+example : M2.riskIndex (fun μ => μ - 1 / 4) (1 / 4) = -51 / 22 ∧
+    M2.safetyRiskIndex (fun μ => μ - 1 / 4) (1 / 4) = -188 / 55 := by
+  have hd : (fun x => M2.bh x - M2.bl x) = g (-2) (1 / 3) 0 := by
+    funext x
+    simp only [M2, g]
+    ring
+  have hb : M2.expectedBenefit (1 / 4) = g (-1 / 2) (-1 / 4) 1 := by
+    funext x
+    simp only [Model.expectedBenefit, M2, g]
+    ring
+  simp only [Model.riskIndex, Model.safetyRiskIndex, absolutePrudence,
+    MathlibExt.Economics.Risk.absoluteRiskAversion, hd, hb, deriv_g, sub_self, g_zero]
   norm_num
 
 end DomainsTest.Biology.Epidemiology.NetworkedInformationDisclosure
