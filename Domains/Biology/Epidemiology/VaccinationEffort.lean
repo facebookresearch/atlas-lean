@@ -11,6 +11,7 @@ module
 public import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
 public import Mathlib.Analysis.Calculus.Deriv.Basic
 public import Mathlib.Analysis.SpecialFunctions.ExpDeriv
+public import Domains.Biology.Epidemiology.VaccinationPriority
 import Mathlib.MeasureTheory.Integral.DominatedConvergence
 import Mathlib.Analysis.Calculus.Deriv.Slope
 import Mathlib.Tactic.Linarith
@@ -25,6 +26,9 @@ The control is the rate of first vaccinations in each group. Groups, initial con
 vaccine benefits are fixed when comparing policies. The endpoint counts removals according
 to vaccination status **when infected**, not status at removal. The six balance laws below
 are in integral form, so changing a rate at a null set does not alter the trajectory.
+Cumulative doses are `VaccinationPriority.doses`, and the capacity, supply and group-size
+constraints of problem (6) are `VaccinationPriority.Feasible`, both from the companion module
+`Domains.Biology.Epidemiology.VaccinationPriority`.
 -/
 
 @[expose] public section
@@ -32,6 +36,7 @@ are in integral form, so changing a rate at a null set does not alter the trajec
 namespace Domains.Biology.Epidemiology.VaccinationEffort
 
 open Filter MeasureTheory Set
+open VaccinationPriority (doses)
 open scoped Topology
 
 /-- A finite-group model has group sizes `N`, initial masses `S₀, I₀`, four contact coefficients
@@ -73,11 +78,6 @@ structure Model.Valid (m : Model ι) : Prop where
     m.betaVV g j ≤ m.betaVU g j ∧ m.betaUV g j ≤ m.betaUU g j ∧ m.betaVU g j ≤ m.betaUU g j
   removal : ∀ g, 0 < m.muU g ∧ m.muU g ≤ m.muV g
 
-/-- For a dose rate `u` and time `t ≥ 0`, `cumulative u t = ∫₀ᵗ u(s) ds` is the
-number of first vaccinations given by time `t`. The definition uses the oriented interval
-integral for real `t`; the policy constraints concern only nonnegative times. -/
-noncomputable def cumulative (u : ℝ → ℝ) (t : ℝ) : ℝ := ∫ s in (0 : ℝ)..t, u s
-
 /-- Random assignment of first doses within a group gives the susceptible flow
 `rate · susceptible / remaining`, where `remaining = N − W(t)` is the unvaccinated mass.
 At exhaustion (`remaining = 0`) the value is zero, as stipulated in §2.1. -/
@@ -103,7 +103,7 @@ theorem hasDerivAt_standardDoses (size : ℝ) {w : ℝ → ℝ} {u t : ℝ} (hw 
 and `x(t) = a + ∫₀ᵗ f(s) ds`. Thus `a` is the initial mass and the balance is unaffected by
 changes to the flow on a null set. -/
 def Balance (x f : ℝ → ℝ) (initial : ℝ) : Prop :=
-  ∀ t ≥ 0, IntervalIntegrable f volume 0 t ∧ x t = initial + cumulative f t
+  ∀ t ≥ 0, IntervalIntegrable f volume 0 t ∧ x t = initial + ∫ s in (0 : ℝ)..t, f s
 
 /-- A state is physical if each of `S, I, R, Sᵛ, Iᵛ, Rᵛ` is at least zero. -/
 def Mass.Nonnegative (x : Mass) : Prop :=
@@ -123,7 +123,7 @@ def Model.Solves (m : Model ι) (u : ι → ℝ → ℝ) (x : ℝ → ι → Mas
   ∀ g,
     let a := fun t => (∑ j, (m.betaUU g j * (x t j).i + m.betaUV g j * (x t j).iv)) * (x t g).s
     let b := fun t => (∑ j, (m.betaVU g j * (x t j).i + m.betaVV g j * (x t j).iv)) * (x t g).sv
-    let v := fun t => susceptibleDoses (u g t) (x t g).s (m.size g - cumulative (u g) t)
+    let v := fun t => susceptibleDoses (u g t) (x t g).s (m.size g - doses (u g) t)
     let r := fun t => m.muU g * (x t g).i
     let z := fun t => m.muV g * (x t g).iv
     (∀ t ≥ 0, (x t g).Nonnegative) ∧
@@ -146,29 +146,31 @@ structure Program (ι : Type*) where
 
 /-- Class `C` (§3.1). Each group rate `u` is Lebesgue integrable on `ℝ` and satisfies
 `|u(t)| ≤ K` for some group-specific bound `K` and every real `t`. For every `t ≥ 0`,
-`u(t) ≥ 0` and `W(t) = ∫₀ᵗ u ≤ size`. The recorded path solves the six physical balance laws;
-every other solution for those rates agrees with it on `[0,∞)`. In each group, `R(t)`, `Rᵛ(t)`
-and `W(t)` tend to `removed`, `removedV` and `finalDoses`, respectively, as `t → ∞`.
-Class `C` does not impose the aggregate resource bounds of problem (6). -/
+`u(t) ≥ 0` and `W(t) = VaccinationPriority.doses u t = ∫₀ᵗ u ≤ size`. The recorded path solves
+the six physical balance laws; every other solution for those rates agrees with it on `[0,∞)`.
+In each group, `R(t)`, `Rᵛ(t)` and `W(t)` tend to `removed`, `removedV` and `finalDoses`,
+respectively, as `t → ∞`. Class `C` does not impose the aggregate resource bounds of
+problem (6). -/
 structure Admissible (m : Model ι) (P : Program ι) : Prop where
   integrable : ∀ g, Integrable (P.rate g)
   bounded : ∀ g, ∃ K : ℝ, ∀ t, |P.rate g t| ≤ K
   nonneg : ∀ g t, 0 ≤ t → 0 ≤ P.rate g t
-  groupCap : ∀ g t, 0 ≤ t → cumulative (P.rate g) t ≤ m.size g
+  groupCap : ∀ g t, 0 ≤ t → doses (P.rate g) t ≤ m.size g
   solves : m.Solves P.rate P.path
   unique : ∀ x, m.Solves P.rate x → EqOn x P.path (Ici 0)
   limitU : ∀ g, Tendsto (fun t => (P.path t g).r) atTop (𝓝 (P.removed g))
   limitV : ∀ g, Tendsto (fun t => (P.path t g).rv) atTop (𝓝 (P.removedV g))
-  limitDoses : ∀ g, Tendsto (cumulative (P.rate g)) atTop (𝓝 (P.finalDoses g))
+  limitDoses : ∀ g, Tendsto (doses (P.rate g)) atTop (𝓝 (P.finalDoses g))
 
-/-- A program `P` is feasible for problem (6) if it is `Admissible` and for every
-`t ≥ 0` satisfies both `∑ g, P.rate g t ≤ A(t)` (delivery capacity) and
-`∑ g, cumulative (P.rate g) t ≤ B(t)` (available supply). The bounds `P.rate g t ≥ 0` and
-`cumulative (P.rate g) t ≤ size g` hold separately in each group by admissibility. -/
+/-- A program `P` is feasible for problem (6) if it is `Admissible` and its rates satisfy
+the resource constraints `VaccinationPriority.Feasible m.size A B P.rate`: for every `t ≥ 0`,
+`∑ g, P.rate g t ≤ A(t)` (delivery capacity) and `∑ g, ∫₀ᵗ P.rate g ≤ B(t)` (available
+supply). That structure also asks, in each group and for every `t ≥ 0`, for integrability on
+`[0,t]`, `P.rate g t ≥ 0` and `∫₀ᵗ P.rate g ≤ size g`; `Admissible` already imposes the last
+two, and integrability on all of `ℝ`. -/
 structure Feasible (m : Model ι) (A B : ℝ → ℝ) (P : Program ι) : Prop
     extends Admissible m P where
-  capacity : ∀ t ≥ 0, ∑ g, P.rate g t ≤ A t
-  supply : ∀ t ≥ 0, ∑ g, cumulative (P.rate g) t ≤ B t
+  resources : VaccinationPriority.Feasible m.size A B P.rate
 
 /-- Group weights `p_g = weight g ≥ 0` and severity multipliers `κ_g = severity g ∈ [0,1]`.
 A terminal removal contributes `p_g` if infection preceded vaccination and `p_g · κ_g` otherwise. -/
@@ -181,7 +183,7 @@ structure Weights (ι : Type*) where
 /-- Equation (6): `burden w P = ∑ g, w.weight g · (P.removed g + w.severity g · P.removedV g)`.
 For an admissible program the two counts are the limits of removals after infection before and
 after vaccination, respectively. With all weights and multipliers one, the sum counts all
-infections. It does not measure finite-time prevalence or deaths. -/
+infections. It does not measure finite-time prevalence or finite-time deaths. -/
 noncomputable def burden (w : Weights ι) (P : Program ι) : ℝ :=
   ∑ g, w.weight g * (P.removed g + w.severity g * P.removedV g)
 
@@ -205,7 +207,7 @@ theorem burden_le_of_terminal_comparison (w : Weights ι) {P Q : Program ι}
 `t ≥ 0`, `∫₀ᵗ P.rate g ≤ ∫₀ᵗ Q.rate g`. This compares cumulative first doses, not instantaneous
 rates; an inequality between aggregate totals alone is insufficient. -/
 def Dominates (Q P : Program ι) : Prop :=
-  ∀ g t, 0 ≤ t → cumulative (P.rate g) t ≤ cumulative (Q.rate g) t
+  ∀ g t, 0 ≤ t → doses (P.rate g) t ≤ doses (Q.rate g) t
 
 /-- Theorem 2's implicit maximal-effort rule. On `[0,∞)`, delivery capacity `A` and
 supply `B` are nonnegative, and `B` is nondecreasing and differentiable within that half-line.
@@ -220,7 +222,7 @@ structure Effort (A B χ : ℝ → ℝ) : Prop where
   supply_diff : DifferentiableOn ℝ B (Ici 0)
   localIntegral : ∀ t ≥ 0, IntervalIntegrable χ volume 0 t
   bounded : ∃ K : ℝ, ∀ t ≥ 0, |χ t| ≤ K
-  rule : ∀ t ≥ 0, χ t = if cumulative χ t < B t then A t
+  rule : ∀ t ≥ 0, χ t = if doses χ t < B t then A t
     else min (A t) (derivWithin B (Ici 0) t)
 
 /-- If `Effort A B χ` holds and `t ≥ 0`, then `χ(t) ≤ A(t)`: below available
@@ -238,10 +240,10 @@ satisfies `∑ g, ∫₀ᵗ P.rate g ≤ min(∫₀ᵗ χ, 1)` (Appendix A.5). T
 at the last contact with supply; the rate bound controls the subsequent increment. -/
 theorem Feasible.total_le_fullEffort {m : Model ι} (hm : m.Valid) {P : Program ι}
     {A B χ : ℝ → ℝ} (hP : Feasible m A B P) (h : Effort A B χ) {t : ℝ} (ht : 0 ≤ t) :
-    ∑ g, cumulative (P.rate g) t ≤ min (cumulative χ t) 1 := by
+    ∑ g, doses (P.rate g) t ≤ min (doses χ t) 1 := by
   apply le_min _ ((Finset.sum_le_sum fun g _ => hP.groupCap g t ht).trans hm.normalized.le)
-  let D := {s ∈ Icc 0 t | B s ≤ cumulative χ s}
-  have hX : ContinuousOn (cumulative χ) (Icc 0 t) := by
+  let D := {s ∈ Icc 0 t | B s ≤ doses χ s}
+  have hX : ContinuousOn (doses χ) (Icc 0 t) := by
     change ContinuousOn (fun b => ∫ x in (0 : ℝ)..b, χ x) (Icc 0 t)
     simpa only [uIcc_of_le ht] using
       intervalIntegral.continuousOn_primitive_interval' (h.localIntegral t ht) left_mem_uIcc
@@ -253,10 +255,10 @@ theorem Feasible.total_le_fullEffort {m : Model ι} (hm : m.Valid) {P : Program 
     rcases hs with e | hmem
     · simpa only [e] using (show (0 : ℝ) ∈ Icc 0 t from ⟨le_rfl, ht⟩)
     · exact hmem.1
-  have hstart : ∑ g, cumulative (P.rate g) s ≤ cumulative χ s := by
+  have hstart : ∑ g, doses (P.rate g) s ≤ doses χ s := by
     rcases hs with e | hmem
-    · simp [e, cumulative]
-    · exact (hP.supply s hsI.1).trans hmem.2
+    · simp [e, doses]
+    · exact (hP.resources.supply s hsI.1).trans hmem.2
   have hχ : IntervalIntegrable χ volume s t := (h.localIntegral t ht).mono_set (by
     rw [uIcc_of_le ht, uIcc_of_le hsI.2]; exact Icc_subset_Icc hsI.1 le_rfl)
   have hrate : Integrable (fun r => ∑ g, P.rate g r) :=
@@ -264,14 +266,14 @@ theorem Feasible.total_le_fullEffort {m : Model ι} (hm : m.Valid) {P : Program 
   have hinc := intervalIntegral.integral_mono_on_of_le_Ioo hsI.2
     hrate.intervalIntegrable hχ (fun r hr => show (∑ g, P.rate g r) ≤ χ r from by
       have hr₀ := hsI.1.trans hr.1.le
-      have hrB : cumulative χ r < B r := lt_of_not_ge fun hBr =>
+      have hrB : doses χ r < B r := lt_of_not_ge fun hBr =>
         hr.1.not_ge (hmax (mem_insert_of_mem _ (show r ∈ D from ⟨⟨hr₀, hr.2.le⟩, hBr⟩)))
       rw [h.rule r hr₀, ite_eq_left hrB]
-      exact hP.capacity r hr₀)
-  have bridge (r : ℝ) : cumulative (fun z => ∑ g, P.rate g z) r = ∑ g, cumulative (P.rate g) r :=
+      exact hP.resources.rate r hr₀)
+  have bridge (r : ℝ) : doses (fun z => ∑ g, P.rate g z) r = ∑ g, doses (P.rate g) r :=
     intervalIntegral.integral_finsetSum fun g _ => (hP.integrable g).intervalIntegrable
   rw [← bridge] at hstart ⊢
-  unfold cumulative at hstart ⊢
+  unfold doses at hstart ⊢
   rw [← intervalIntegral.integral_add_adjacent_intervals (b := s) hrate.intervalIntegrable
     hrate.intervalIntegrable, ← intervalIntegral.integral_add_adjacent_intervals
       (h.localIntegral s hsI.1) hχ]
@@ -281,8 +283,8 @@ theorem Feasible.total_le_fullEffort {m : Model ι} (hm : m.Valid) {P : Program 
 `min(∫₀ᵗ χ, target) = target`. The capped curve stays at its target after a hit; the result
 does not assume that a target approached only asymptotically is reached in finite time. -/
 theorem Effort.capped_eq_after {A B χ : ℝ → ℝ} (h : Effort A B χ) {target τ t : ℝ}
-    (hτ : 0 ≤ τ) (ht : τ ≤ t) (hit : target ≤ cumulative χ τ) :
-    min (cumulative χ t) target = target := by
+    (hτ : 0 ≤ τ) (ht : τ ≤ t) (hit : target ≤ doses χ τ) :
+    min (doses χ t) target = target := by
   apply min_eq_right
   apply hit.trans
   have hi : IntervalIntegrable χ volume τ t := (h.localIntegral t (hτ.trans ht)).mono_set (by
@@ -292,7 +294,7 @@ theorem Effort.capped_eq_after {A B χ : ℝ → ℝ} (h : Effort A B χ) {targe
     split
     · exact h.capacity_nonneg s (hτ.trans hs.1)
     · exact le_min (h.capacity_nonneg s (hτ.trans hs.1)) h.supply_mono.derivWithin_nonneg
-  unfold cumulative
+  unfold doses
   rw [← intervalIntegral.integral_add_adjacent_intervals (h.localIntegral τ hτ) hi]
   exact le_add_of_nonneg_right hnon
 
