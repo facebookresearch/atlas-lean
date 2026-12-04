@@ -11,13 +11,13 @@ public import MathlibExt.Combinatorics.Digraph.SourceSinkPathCover
 public import Mathlib.Tactic.FinCases
 
 /-!
-# Tests for source-to-sink path covers, transitive reductions and split graphs
+# Tests for source-to-sink path covers, transitive reductions and double covers
 
-Concrete checks of `Digraph.transReduction`, `Digraph.IsSTPathCover`,
-`Digraph.minSTPathCoverSize` and `Digraph.splitGraph`, each unfolded directly, with positive
-and negative examples. The digraphs are the strict order `fwd3` on `Fin 3` (arcs `0 → 1`,
-`0 → 2`, `1 → 2`) and the diamond `diamond` on `Fin 4` (arcs `0 → 1`, `0 → 2`, `1 → 3`,
-`2 → 3`).
+Concrete checks of `Digraph.transReduction`, `Digraph.IsSTPathCover`, `Digraph.minSTPathCoverSize`
+and the base bipartite double cover `doubleCover` used by the matching formulas, each unfolded
+directly, with positive and negative examples. The digraphs are the strict order `fwd3` on `Fin 3`
+(arcs `0 → 1`, `0 → 2`, `1 → 2`) and the diamond `diamond` on `Fin 4` (arcs `0 → 1`, `0 → 2`,
+`1 → 3`, `2 → 3`).
 -/
 
 @[expose] public section
@@ -25,6 +25,7 @@ and negative examples. The digraphs are the strict order `fwd3` on `Fin 3` (arcs
 namespace SourceSinkPathCoverTest
 
 open Digraph
+open MathlibExt.Combinatorics.SimpleGraph.PathCoverGeneralWanted (doubleCover)
 
 /-- The strict order on `Fin 3` as a digraph: arcs `0 → 1`, `0 → 2` and `1 → 2`. -/
 def fwd3 : Digraph (Fin 3) := ⟨fun a b => a < b⟩
@@ -187,33 +188,28 @@ example : diamond.minSTPathCoverSize 0 3 = 2 := by
     · rcases diamond_reach_one 2 h with h' | h' <;> exact absurd h' (by decide)
     · rcases diamond_reach_two 1 h with h' | h' <;> exact absurd h' (by decide)
 
-/-! ### `splitGraph` -/
+/-! ### `doubleCover` -/
 
 /-- The arc `0 → 1` joins the left copy of `0` to the right copy of `1`. -/
-example : fwd3.splitGraph.Adj (Sum.inl 0) (Sum.inr 1) := Or.inl ⟨0, 1, rfl, rfl, by decide⟩
+example : (doubleCover fwd3).Adj (Sum.inl 0) (Sum.inr 1) := by
+  change fwd3.Adj 0 1
+  decide
 
 /-- The same edge read from the right copy. -/
-example : fwd3.splitGraph.Adj (Sum.inr 1) (Sum.inl 0) := Or.inr ⟨0, 1, rfl, rfl, by decide⟩
+example : (doubleCover fwd3).Adj (Sum.inr 1) (Sum.inl 0) := by
+  change fwd3.Adj 0 1
+  decide
 
 /-- No arc `1 → 0`, so the left copy of `1` and the right copy of `0` are not adjacent. -/
-example : ¬ fwd3.splitGraph.Adj (Sum.inl 1) (Sum.inr 0) := by
-  rintro (⟨a, b, ha, hb, h⟩ | ⟨a, b, ha, -, -⟩)
-  · cases ha
-    cases hb
-    exact absurd h (by decide)
-  · cases ha
+example : ¬ (doubleCover fwd3).Adj (Sum.inl 1) (Sum.inr 0) := by
+  change ¬ fwd3.Adj 1 0
+  decide
 
 /-- Two left copies are never adjacent, even for an arc `0 → 1`. -/
-example : ¬ fwd3.splitGraph.Adj (Sum.inl 0) (Sum.inl 1) := by
-  rintro (⟨a, b, -, hb, -⟩ | ⟨a, b, ha, -, -⟩)
-  · cases hb
-  · cases ha
+example : ¬ (doubleCover fwd3).Adj (Sum.inl 0) (Sum.inl 1) := fun h => h
 
 /-- Two right copies are never adjacent. -/
-example : ¬ fwd3.splitGraph.Adj (Sum.inr 0) (Sum.inr 1) := by
-  rintro (⟨a, b, ha, -, -⟩ | ⟨a, b, -, hb, -⟩)
-  · cases ha
-  · cases hb
+example : ¬ (doubleCover fwd3).Adj (Sum.inr 0) (Sum.inr 1) := fun h => h
 
 /-! ### Further checks -/
 

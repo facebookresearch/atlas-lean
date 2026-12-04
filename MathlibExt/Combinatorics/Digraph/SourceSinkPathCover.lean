@@ -10,6 +10,7 @@ module
 public import MathlibExt.Combinatorics.Digraph.PathCover
 public import MathlibExt.Combinatorics.Digraph.WalkCoverSafeSequences
 public import MathlibExt.Combinatorics.Matching.EndpointDeletion
+public import MathlibExt.Combinatorics.SimpleGraph.PathCoverGeneral
 
 /-!
 # Source-to-sink path covers of finite DAGs, transitive reductions and matchings
@@ -17,7 +18,8 @@ public import MathlibExt.Combinatorics.Matching.EndpointDeletion
 Let `G` be a digraph on a finite vertex type with no directed cycle (`Digraph.IsAcyclic`),
 and let `s`, `t` be two vertices. This file studies the covers of all vertices by paths of `G`
 from `s` to `t`, the transitive reduction of `G`, and the matching formula for the minimum
-number of vertex-disjoint paths covering a transitive DAG.
+number of vertex-disjoint paths covering a transitive DAG, stated for the bipartite double cover
+`doubleCover` of `MathlibExt.Combinatorics.SimpleGraph.PathCoverGeneral`.
 
 ## Main definitions
 
@@ -26,8 +28,6 @@ number of vertex-disjoint paths covering a transitive DAG.
 * `Digraph.IsSTPathCover`: a finite set of paths from `s` to `t` whose entries include every
   vertex.
 * `Digraph.minSTPathCoverSize`: the least number of paths in such a cover (`0` if none).
-* `Digraph.splitGraph`: the bipartite simple graph on `V ⊕ V` joining `Sum.inl a` to
-  `Sum.inr b` exactly for the arcs `a → b`.
 
 ## Main results
 
@@ -45,10 +45,10 @@ number of vertex-disjoint paths covering a transitive DAG.
   which are joined by a walk (Dilworth's theorem for the reachability order).
 * `Digraph.minPathCoverSize_add_matchingNum`: for a transitive DAG `T` on a finite vertex type,
   the least number of vertex-disjoint paths covering all vertices plus the matching number of
-  `T.splitGraph` equals the number of vertices.
+  the bipartite double cover `doubleCover T` equals the number of vertices.
 * `Digraph.maxAntichainSize_transClosure_add_matchingNum`: for a finite DAG, the largest
   number of vertices no two of which are joined by a walk plus the matching number of the
-  split graph of the transitive closure equals the number of vertices.
+  double cover of the transitive closure equals the number of vertices.
 
 ## Conventions
 
@@ -56,7 +56,11 @@ Paths and walks are vertex lists (`Digraph.IsPathBetween`, `Digraph.IsWalkBetwee
 one-entry list `[v]` is the path from `v` to `v`. Reachability is
 `Relation.ReflTransGen G.Adj`, so every vertex reaches itself. The reachability order is the
 base order `toPartialOrder (transClosure G)` of `MathlibExt.Combinatorics.Digraph.PathCover`,
-in which `x ≤ y` means `x = y` or a walk of positive length from `x` to `y`.
+in which `x ≤ y` means `x = y` or a walk of positive length from `x` to `y`. The two matching
+formulas are the base results `minPathCover_eq_card_sub_ncard_maximum` and
+`width_eq_card_sub_ncard_maximum_transClosure` of
+`MathlibExt.Combinatorics.SimpleGraph.PathCoverGeneral`, written as sums with the matching number
+`matchingNum` through `IsMaximumMatching.ncard_eq_matchingNum`.
 
 ## References
 
@@ -68,6 +72,10 @@ in which `x ≤ y` means `x = y` or a walk of positive length from `x` to `y`.
   (the associated bipartite graph and its matchings).
 * R. P. Dilworth, "A decomposition theorem for partially ordered sets", Annals of Mathematics
   51 (1950), 161-166.
+* D. R. Fulkerson, "Note on Dilworth's decomposition theorem for partially ordered sets",
+  Proceedings of the American Mathematical Society 7 (1956), 701-702.
+* A. V. Aho, M. R. Garey and J. D. Ullman, "The transitive reduction of a directed graph",
+  SIAM Journal on Computing 1(2) (1972), 131-137.
 -/
 
 @[expose] public section
@@ -117,24 +125,6 @@ Computational Biology 4(5) (2008) e1000074, Results, section "Haplotype reconstr
 noncomputable def minSTPathCoverSize (G : Digraph V) (s t : V) : ℕ :=
   sInf {k | ∃ P : Finset (List V), G.IsSTPathCover s t P ∧ P.card = k}
 
-/-- **Split bipartite graph of a digraph.** For a digraph `G` on `V`, `G.splitGraph` is the
-simple graph on `V ⊕ V` whose edges join `Sum.inl a` and `Sum.inr b` for the arcs `a → b` of
-`G`, and which has no other edges.
-
-Source: N. Eriksson, L. Pachter, Y. Mitsuya, S.-Y. Rhee, C. Wang, B. Gharizadeh, M. Ronaghi,
-R. W. Shafer and N. Beerenwinkel, "Viral population estimation using pyrosequencing", PLoS
-Computational Biology 4(5) (2008) e1000074, Methods, section "Proof of Dilworth's Theorem"
-(the associated bipartite graph). -/
-def splitGraph (G : Digraph V) : SimpleGraph (V ⊕ V) where
-  Adj x y := (∃ a b, x = Sum.inl a ∧ y = Sum.inr b ∧ G.Adj a b) ∨
-    (∃ a b, x = Sum.inr b ∧ y = Sum.inl a ∧ G.Adj a b)
-  symm := ⟨fun x y h => by
-    rcases h with ⟨a, b, rfl, rfl, h⟩ | ⟨a, b, rfl, rfl, h⟩
-    · exact Or.inr ⟨a, b, rfl, rfl, h⟩
-    · exact Or.inl ⟨a, b, rfl, rfl, h⟩⟩
-  loopless := ⟨fun x h => by
-    rcases h with ⟨a, b, rfl, h, -⟩ | ⟨a, b, rfl, h, -⟩ <;> cases h⟩
-
 /-! ### Basic facts -/
 
 /-- **Arcs of the transitive reduction.** For a digraph `G` and vertices `a`, `b`,
@@ -150,36 +140,6 @@ theorem transReduction_adj (G : Digraph V) (a b : V) :
     G.transReduction.Adj a b ↔
       G.Adj a b ∧ ¬ ∃ c, Relation.TransGen G.Adj a c ∧ Relation.TransGen G.Adj c b :=
   Iff.rfl
-
-/-- **Cross edges of the split graph.** For a digraph `G` and vertices `a`, `b`, the vertices
-`Sum.inl a` and `Sum.inr b` of `G.splitGraph` are adjacent exactly when `G` has the arc
-`a → b`.
-
-Source: N. Eriksson, L. Pachter, Y. Mitsuya, S.-Y. Rhee, C. Wang, B. Gharizadeh, M. Ronaghi,
-R. W. Shafer and N. Beerenwinkel, "Viral population estimation using pyrosequencing", PLoS
-Computational Biology 4(5) (2008) e1000074, Methods, section "Proof of Dilworth's Theorem". -/
-@[simp]
-theorem splitGraph_adj_inl_inr (G : Digraph V) (a b : V) :
-    G.splitGraph.Adj (Sum.inl a) (Sum.inr b) ↔ G.Adj a b := by
-  constructor
-  · rintro (⟨a', b', ha, hb, h⟩ | ⟨a', b', ha, -, -⟩)
-    · cases ha; cases hb; exact h
-    · cases ha
-  · exact fun h => Or.inl ⟨a, b, rfl, rfl, h⟩
-
-/-- **Same-side vertices of the split graph.** For a digraph `G` and vertices `a`, `b`, no two
-vertices `Sum.inl a`, `Sum.inl b` and no two vertices `Sum.inr a`, `Sum.inr b` of
-`G.splitGraph` are adjacent.
-
-Source: N. Eriksson, L. Pachter, Y. Mitsuya, S.-Y. Rhee, C. Wang, B. Gharizadeh, M. Ronaghi,
-R. W. Shafer and N. Beerenwinkel, "Viral population estimation using pyrosequencing", PLoS
-Computational Biology 4(5) (2008) e1000074, Methods, section "Proof of Dilworth's Theorem"
-(the vertex set is the union of two copies of the irredundant reads). -/
-theorem splitGraph_not_adj_same_side (G : Digraph V) (a b : V) :
-    ¬ G.splitGraph.Adj (Sum.inl a) (Sum.inl b) ∧ ¬ G.splitGraph.Adj (Sum.inr a) (Sum.inr b) := by
-  constructor
-  · rintro (⟨a', b', -, hb, -⟩ | ⟨a', b', ha, -, -⟩) <;> first | cases hb | cases ha
-  · rintro (⟨a', b', ha, -, -⟩ | ⟨a', b', -, hb, -⟩) <;> first | cases hb | cases ha
 
 /-! ### Walks along lists -/
 
@@ -287,7 +247,9 @@ from `a` to `b` in `G.transReduction` if and only if there is one in `G`.
 Source: N. Eriksson, L. Pachter, Y. Mitsuya, S.-Y. Rhee, C. Wang, B. Gharizadeh, M. Ronaghi,
 R. W. Shafer and N. Beerenwinkel, "Viral population estimation using pyrosequencing", PLoS
 Computational Biology 4(5) (2008) e1000074, Results, section "Haplotype reconstruction",
-Definition (Read graph) (an edge is omitted only when another path joins its endpoints). -/
+Definition (Read graph) (an edge is omitted only when another path joins its endpoints);
+A. V. Aho, M. R. Garey and J. D. Ullman, "The transitive reduction of a directed graph", SIAM
+Journal on Computing 1(2) (1972), 131-137. -/
 theorem transGen_transReduction_iff [Finite V] {G : Digraph V} (hG : G.IsAcyclic) {a b : V} :
     Relation.TransGen G.transReduction.Adj a b ↔ Relation.TransGen G.Adj a b := by
   classical
@@ -569,317 +531,84 @@ theorem minSTPathCoverSize_eq_maxAntichainSize [Fintype V] {G : Digraph V} (hG :
     · exact hA ha hb hne' ((hle_iff a b).mpr h')
     · exact hA hb ha (Ne.symm hne') ((hle_iff b a).mpr h')
 
-/-! ### Matchings of the split graph and vertex-disjoint path covers -/
+/-! ### Matchings of the double cover and vertex-disjoint path covers -/
 
 section Matching
 
-variable [Fintype V] {T : Digraph V}
+open MathlibExt.Combinatorics.SimpleGraph.PathCoverGeneralWanted (doubleCover
+  doubleCover_not_adj_inl_inl doubleCover_not_adj_inr_inr minPathCover_eq_card_sub_ncard_maximum
+  width_eq_card_sub_ncard_maximum_transClosure)
+
+variable [Fintype V]
 
 open Classical in
-/-- The edges of a matching of the split graph are counted by the left vertices they cover. -/
-private theorem ncard_edgeSet_eq_card_filter (M : T.splitGraph.Subgraph) (hM : M.IsMatching) :
-    M.edgeSet.ncard = (Finset.univ.filter fun a => ∃ b, M.Adj (Sum.inl a) (Sum.inr b)).card := by
-  let Pairs : Finset (V × V) := Finset.univ.filter fun ab => M.Adj (Sum.inl ab.1) (Sum.inr ab.2)
-  have hset : M.edgeSet =
-      ((Pairs.image fun ab => s(Sum.inl ab.1, Sum.inr ab.2)) : Set (Sym2 (V ⊕ V))) := by
-    ext e
+/-- A matching of the double cover has at most as many edges as there are vertices: each edge
+is the one at its left endpoint. -/
+private theorem ncard_edgeSet_le_card_of_isMatching (G : Digraph V)
+    {M : (doubleCover G).Subgraph} (hM : M.IsMatching) : M.edgeSet.ncard ≤ Fintype.card V := by
+  let f : V → Sym2 (V ⊕ V) := fun a =>
+    if h : ∃ b, M.Adj (Sum.inl a) (Sum.inr b) then s(Sum.inl a, Sum.inr h.choose)
+    else s(Sum.inl a, Sum.inl a)
+  have hf : ∀ a b, M.Adj (Sum.inl a) (Sum.inr b) → f a = s(Sum.inl a, Sum.inr b) := by
+    intro a b hab
+    have h : ∃ b, M.Adj (Sum.inl a) (Sum.inr b) := ⟨b, hab⟩
+    change (if h : ∃ b, M.Adj (Sum.inl a) (Sum.inr b) then s(Sum.inl a, Sum.inr h.choose)
+      else s(Sum.inl a, Sum.inl a)) = _
+    rw [dite_eq_left h, hM.eq_of_adj_left h.choose_spec hab]
+  have hsub : M.edgeSet ⊆ f '' Set.univ := by
+    intro e he
     induction e using Sym2.ind with
     | _ x y =>
-      rw [SimpleGraph.Subgraph.mem_edgeSet, Finset.coe_image, Set.mem_image]
-      constructor
-      · intro hxy
-        rcases M.adj_sub hxy with ⟨a, b, rfl, rfl, -⟩ | ⟨a, b, rfl, rfl, -⟩
-        · exact ⟨(a, b), by simpa [Pairs] using hxy, rfl⟩
-        · refine ⟨(a, b), by simpa [Pairs] using M.adj_symm hxy, ?_⟩
-          exact Sym2.eq_swap
-      · rintro ⟨⟨a, b⟩, hab, he⟩
-        have hab' : M.Adj (Sum.inl a) (Sum.inr b) := by simpa [Pairs] using hab
-        rcases Sym2.eq_iff.mp he with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩
-        · exact hab'
-        · exact M.adj_symm hab'
-  rw [hset, Set.ncard_coe_finset, Finset.card_image_of_injective]
-  · apply Finset.card_bij (fun ab _ => ab.1)
-    · intro ab hab
-      exact Finset.mem_filter.mpr ⟨Finset.mem_univ _, ab.2, (Finset.mem_filter.mp hab).2⟩
-    · intro ab₁ h₁ ab₂ h₂ he
-      have h₁' := (Finset.mem_filter.mp h₁).2
-      have h₂' := (Finset.mem_filter.mp h₂).2
-      rw [← he] at h₂'
-      have := hM.eq_of_adj_left h₁' h₂'
-      exact Prod.ext he (Sum.inr_injective this)
-    · intro a ha
-      obtain ⟨b, hb⟩ := (Finset.mem_filter.mp ha).2
-      exact ⟨(a, b), Finset.mem_filter.mpr ⟨Finset.mem_univ _, hb⟩, rfl⟩
-  · intro ab₁ ab₂ he
-    rcases Sym2.eq_iff.mp he with ⟨h₁, h₂⟩ | ⟨h₁, -⟩
-    · exact Prod.ext (Sum.inl_injective h₁) (Sum.inr_injective h₂)
-    · cases h₁
-
-/-- The matching of the split graph given by a relation that is functional in both directions
-and contained in the arcs. -/
-private def subgraphOfRel (F : V → V → Prop) (hF : ∀ a b, F a b → T.Adj a b) :
-    T.splitGraph.Subgraph where
-  verts := {x | ∃ a b, F a b ∧ (x = Sum.inl a ∨ x = Sum.inr b)}
-  Adj x y := (∃ a b, x = Sum.inl a ∧ y = Sum.inr b ∧ F a b) ∨
-    (∃ a b, x = Sum.inr b ∧ y = Sum.inl a ∧ F a b)
-  adj_sub := by
-    rintro x y (⟨a, b, rfl, rfl, h⟩ | ⟨a, b, rfl, rfl, h⟩)
-    · exact Or.inl ⟨a, b, rfl, rfl, hF a b h⟩
-    · exact Or.inr ⟨a, b, rfl, rfl, hF a b h⟩
-  edge_vert := by
-    rintro x y (⟨a, b, rfl, rfl, h⟩ | ⟨a, b, rfl, rfl, h⟩)
-    · exact ⟨a, b, h, Or.inl rfl⟩
-    · exact ⟨a, b, h, Or.inr rfl⟩
-  symm := ⟨fun x y h => by
-    rcases h with ⟨a, b, rfl, rfl, h⟩ | ⟨a, b, rfl, rfl, h⟩
-    · exact Or.inr ⟨a, b, rfl, rfl, h⟩
-    · exact Or.inl ⟨a, b, rfl, rfl, h⟩⟩
-
-omit [Fintype V] in
-private theorem subgraphOfRel_adj_inl_inr (F : V → V → Prop) (hF : ∀ a b, F a b → T.Adj a b)
-    (a b : V) : (subgraphOfRel F hF).Adj (Sum.inl a) (Sum.inr b) ↔ F a b := by
-  constructor
-  · rintro (⟨a', b', ha, hb, h⟩ | ⟨a', b', ha, -, -⟩)
-    · cases ha; cases hb; exact h
-    · cases ha
-  · exact fun h => Or.inl ⟨a, b, rfl, rfl, h⟩
-
-omit [Fintype V] in
-private theorem subgraphOfRel_isMatching (F : V → V → Prop) (hF : ∀ a b, F a b → T.Adj a b)
-    (hr : ∀ a b b', F a b → F a b' → b = b') (hl : ∀ a a' b, F a b → F a' b → a = a') :
-    (subgraphOfRel F hF).IsMatching := by
-  rintro x ⟨a, b, hab, hx | hx⟩
-  · subst hx
-    refine ⟨Sum.inr b, Or.inl ⟨a, b, rfl, rfl, hab⟩, ?_⟩
-    rintro y (⟨a', b', ha, rfl, h⟩ | ⟨a', b', ha, -, -⟩)
-    · cases ha; rw [hr a b b' hab h]
-    · cases ha
-  · subst hx
-    refine ⟨Sum.inl a, Or.inr ⟨a, b, rfl, rfl, hab⟩, ?_⟩
-    rintro y (⟨a', b', ha, -, -⟩ | ⟨a', b', hb, rfl, h⟩)
-    · cases ha
-    · cases hb; rw [hl a a' b hab h]
-
-omit [Fintype V] in
-/-- Reachability inside a transitive DAG is equality or an arc. -/
-private theorem eq_or_adj_of_reflTransGen (hT : IsTransitiveDAG T) {x y : V}
-    (h : Relation.ReflTransGen T.Adj x y) : x = y ∨ T.Adj x y := by
-  have : IsTrans V T.Adj := ⟨hT.trans⟩
-  rcases Relation.reflTransGen_iff_eq_or_transGen.mp h with h | h
-  · exact Or.inl h.symm
-  · rw [Relation.transGen_eq_self] at h
-    exact Or.inr h
-
-open Classical in
-/-- From a matching of the split graph, a vertex-disjoint path cover with as many paths as
-vertices not matched on the left. -/
-private theorem minPathCoverSize_le_of_isMatching (hT : IsTransitiveDAG T)
-    (M : T.splitGraph.Subgraph) (hM : M.IsMatching) :
-    minPathCoverSize T + M.edgeSet.ncard ≤ Fintype.card V := by
-  let _ : PartialOrder V := toPartialOrder T hT
-  let F : V → V → Prop := fun a b => M.Adj (Sum.inl a) (Sum.inr b)
-  have hFadj : ∀ a b, F a b → T.Adj a b := fun a b h => by
-    have := M.adj_sub h
-    rwa [splitGraph_adj_inl_inr] at this
-  have hr : Relator.RightUnique F := fun a b b' h h' =>
-    Sum.inr_injective (hM.eq_of_adj_left h h')
-  have hl : Relator.LeftUnique F := fun a a' b h h' =>
-    Sum.inl_injective (hM.eq_of_adj_right h h')
-  have hl' : Relator.RightUnique (flip F) := fun b a a' h h' => hl h h'
-  -- reachability along `F` lies inside the order
-  have hFle : ∀ x y, Relation.ReflTransGen F x y → x ≤ y := fun x y h =>
-    eq_or_adj_of_reflTransGen hT (Relation.ReflTransGen.mono hFadj _ _ h)
-  let E : Finset V := Finset.univ.filter fun y => ∀ z, ¬ F y z
-  let D : Finset V := Finset.univ.filter fun y => ∃ z, F y z
-  have hED : E.card + D.card = Fintype.card V := by
-    have := Finset.card_filter_add_card_filter_not (s := (Finset.univ : Finset V))
-      (fun y => ∀ z, ¬ F y z)
-    simpa [E, D, not_forall, not_not] using this
-  have hD : M.edgeSet.ncard = D.card := ncard_edgeSet_eq_card_filter M hM
-  -- an end has no `F`-successor, so it reaches only itself
-  have hend : ∀ y ∈ E, ∀ z, Relation.ReflTransGen F y z → z = y := by
-    intro y hy z hyz
-    rcases Relation.ReflTransGen.cases_head hyz with h | ⟨w, hyw, -⟩
-    · exact h.symm
-    · exact absurd hyw ((Finset.mem_filter.mp hy).2 w)
-  -- every vertex reaches an end
-  have hreach : ∀ x, ∃ y ∈ E, Relation.ReflTransGen F x y := by
-    intro x
-    let S : Finset V := Finset.univ.filter fun z => Relation.ReflTransGen F x z
-    obtain ⟨y, hyS, hymax⟩ := Finset.exists_maximal (s := S)
-      ⟨x, Finset.mem_filter.mpr ⟨Finset.mem_univ _, Relation.ReflTransGen.refl⟩⟩
-    have hxy := (Finset.mem_filter.mp hyS).2
-    refine ⟨y, Finset.mem_filter.mpr ⟨Finset.mem_univ _, fun z hz => ?_⟩, hxy⟩
-    have hzS : z ∈ S := Finset.mem_filter.mpr ⟨Finset.mem_univ _, hxy.tail hz⟩
-    have hyz : y ≤ z := Or.inr (hFadj y z hz)
-    have hzy : z ≤ y := hymax hzS hyz
-    exact hT.irrefl y (hT.trans y z y (hFadj y z hz) (by
-      rcases hzy with h | h
-      · exact absurd (h ▸ hFadj y z hz) (hT.irrefl y)
-      · exact h))
-  let cls : V → Finset V := fun y => Finset.univ.filter fun x => Relation.ReflTransGen F x y
-  have hP : IsPathCover T (E.image cls) := by
-    refine ⟨fun p hp => ?_, fun p hp q hq hpq => ?_, fun a => ?_⟩
-    · obtain ⟨y, -, rfl⟩ := Finset.mem_image.mp hp
-      have hne : (cls y).Nonempty :=
-        ⟨y, Finset.mem_filter.mpr ⟨Finset.mem_univ _, Relation.ReflTransGen.refl⟩⟩
-      refine ⟨isPath_of_isChain T hT hne ?_, hne⟩
-      intro x hx x' hx' _
-      have hx1 := (Finset.mem_filter.mp hx).2
-      have hx2 := (Finset.mem_filter.mp hx').2
-      rcases Relation.ReflTransGen.total_of_right_unique hl' hx1.swap hx2.swap with h | h
-      · exact Or.inr (hFle x' x h.swap)
-      · exact Or.inl (hFle x x' h.swap)
-    · obtain ⟨y, hy, rfl⟩ := Finset.mem_image.mp hp
-      obtain ⟨y', hy', rfl⟩ := Finset.mem_image.mp hq
-      rw [Finset.disjoint_left]
-      intro x hx hx'
-      have hx1 := (Finset.mem_filter.mp hx).2
-      have hx2 := (Finset.mem_filter.mp hx').2
-      apply hpq
-      rcases Relation.ReflTransGen.total_of_right_unique hr hx1 hx2 with h | h
-      · rw [hend y hy y' h]
-      · rw [hend y' hy' y h]
-    · obtain ⟨y, hy, hay⟩ := hreach a
-      exact ⟨cls y, Finset.mem_image_of_mem _ hy,
-        Finset.mem_filter.mpr ⟨Finset.mem_univ _, hay⟩⟩
-  have h1 := minPathCoverSize_le_card T hP
-  have h2 : (E.image cls).card ≤ E.card := Finset.card_image_le
-  omega
-
-open Classical in
-/-- From a vertex-disjoint path cover, a matching of the split graph that covers on the left
-every vertex other than the last vertex of its path. -/
-private theorem card_le_add_matchingNum_of_isPathCover (hT : IsTransitiveDAG T)
-    {P : Finset (Finset V)} (hP : IsPathCover T P) :
-    Fintype.card V ≤ P.card + matchingNum T.splitGraph := by
-  let _ : PartialOrder V := toPartialOrder T hT
-  -- `F a b`: `b` is the next vertex after `a` on the path containing `a`
-  let F : V → V → Prop := fun a b =>
-    ∃ p ∈ P, a ∈ p ∧ b ∈ p ∧ T.Adj a b ∧ ∀ c ∈ p, T.Adj a c → c = b ∨ T.Adj b c
-  have hFadj : ∀ a b, F a b → T.Adj a b := fun a b ⟨_, _, _, _, h, _⟩ => h
-  have huniq : ∀ a, ∀ p ∈ P, ∀ q ∈ P, a ∈ p → a ∈ q → p = q := by
-    intro a p hp q hq hap haq
-    by_contra hpq
-    exact Finset.disjoint_left.mp (hP.2.1 p hp q hq hpq) hap haq
-  have hcmp : ∀ p ∈ P, ∀ x ∈ p, ∀ y ∈ p, x = y ∨ T.Adj x y ∨ T.Adj y x := by
-    intro p hp x hx y hy
-    by_cases hxy : x = y
-    · exact Or.inl hxy
-    · rcases isChain_of_isPath T hT (hP.1 p hp).1 hx hy hxy with h | h
-      · rcases h with h | h
-        · exact Or.inl h
-        · exact Or.inr (Or.inl h)
-      · rcases h with h | h
-        · exact Or.inl h.symm
-        · exact Or.inr (Or.inr h)
-  have hr : ∀ a b b', F a b → F a b' → b = b' := by
-    rintro a b b' ⟨p, hp, hap, hbp, hab, hmin⟩ ⟨q, hq, haq, hbq, hab', hmin'⟩
-    obtain rfl := huniq a p hp q hq hap haq
-    rcases hmin b' hbq hab' with h | h
-    · exact h.symm
-    rcases hmin' b hbp hab with h' | h'
-    · exact h'
-    · exact absurd (hT.trans _ _ _ h h') (hT.irrefl b)
-  have hl : ∀ a a' b, F a b → F a' b → a = a' := by
-    rintro a a' b ⟨p, hp, hap, hbp, hab, hmin⟩ ⟨q, hq, haq, hbq, hab', hmin'⟩
-    obtain rfl := huniq b p hp q hq hbp hbq
-    rcases hcmp p hp a hap a' haq with h | h | h
-    · exact h
-    · rcases hmin a' haq h with h' | h'
-      · exact absurd (h' ▸ hab') (hT.irrefl b)
-      · exact absurd (hT.trans _ _ _ h' hab') (hT.irrefl b)
-    · rcases hmin' a hap h with h' | h'
-      · exact absurd (h' ▸ hab) (hT.irrefl b)
-      · exact absurd (hT.trans _ _ _ h' hab) (hT.irrefl b)
-  let M := subgraphOfRel F hFadj
-  have hM : M.IsMatching := subgraphOfRel_isMatching F hFadj hr hl
-  have hcount := ncard_edgeSet_eq_card_filter M hM
-  have hle := ncard_le_matchingNum hM
-  -- the last vertices of the paths
-  let top : Finset V := Finset.univ.filter fun a => ∃ p ∈ P, a ∈ p ∧ ∀ c ∈ p, ¬ T.Adj a c
-  let D : Finset V := Finset.univ.filter fun a => ∃ b, M.Adj (Sum.inl a) (Sum.inr b)
-  have htop : top.card ≤ P.card := by
-    choose! g hgP hgmem _ using fun a (ha : a ∈ top) => (Finset.mem_filter.mp ha).2
-    refine Finset.card_le_card_of_injOn g (fun a ha => hgP a ha) ?_
-    intro a ha a' ha' hg
-    obtain ⟨p, hp, hap, htopa⟩ := (Finset.mem_filter.mp ha).2
-    obtain ⟨q, hq, haq, htopa'⟩ := (Finset.mem_filter.mp ha').2
-    have hpg : p = g a := huniq a p hp (g a) (hgP a ha) hap (hgmem a ha)
-    have hqg : q = g a' := huniq a' q hq (g a') (hgP a' ha') haq (hgmem a' ha')
-    have hpq : p = q := by rw [hpg, hqg, hg]
-    subst hpq
-    rcases hcmp p hp a hap a' haq with h | h | h
-    · exact h
-    · exact absurd h (htopa a' haq)
-    · exact absurd h (htopa' a hap)
-  have hcover : ∀ a, a ∉ top → a ∈ D := by
-    intro a ha
-    obtain ⟨p, hp, hap⟩ := hP.2.2 a
-    have hnt : ∃ c ∈ p, T.Adj a c := by
-      by_contra hnt
-      push Not at hnt
-      exact ha (Finset.mem_filter.mpr ⟨Finset.mem_univ _, p, hp, hap, hnt⟩)
-    let S : Finset V := p.filter fun c => T.Adj a c
-    obtain ⟨c₀, hc₀p, hac₀⟩ := hnt
-    obtain ⟨b, hbS, hbmin⟩ := Finset.exists_minimal (s := S)
-      ⟨c₀, Finset.mem_filter.mpr ⟨hc₀p, hac₀⟩⟩
-    obtain ⟨hbp, hab⟩ := Finset.mem_filter.mp hbS
-    refine Finset.mem_filter.mpr ⟨Finset.mem_univ _, b, ?_⟩
-    rw [subgraphOfRel_adj_inl_inr]
-    refine ⟨p, hp, hap, hbp, hab, fun c hcp hac => ?_⟩
-    rcases hcmp p hp b hbp c hcp with h | h | h
-    · exact Or.inl h.symm
-    · exact Or.inr h
-    · have hcS : c ∈ S := Finset.mem_filter.mpr ⟨hcp, hac⟩
-      have := hbmin hcS (Or.inr h)
-      rcases this with h' | h'
-      · exact Or.inl h'.symm
-      · exact absurd (hT.trans _ _ _ h h') (hT.irrefl c)
-  have hsplit : Fintype.card V ≤ top.card + D.card := by
-    calc Fintype.card V = (Finset.univ : Finset V).card := Finset.card_univ.symm
-      _ ≤ (top ∪ D).card := Finset.card_le_card (fun a _ => by
-          by_cases ha : a ∈ top
-          · exact Finset.mem_union_left _ ha
-          · exact Finset.mem_union_right _ (hcover a ha))
-      _ ≤ top.card + D.card := Finset.card_union_le _ _
-  have hD : D.card = M.edgeSet.ncard := hcount.symm
-  omega
+      rw [SimpleGraph.Subgraph.mem_edgeSet] at he
+      rcases x with a | b <;> rcases y with a' | b'
+      · exact absurd (M.adj_sub he) (doubleCover_not_adj_inl_inl G a a')
+      · exact ⟨a, Set.mem_univ _, hf a b' he⟩
+      · exact ⟨a', Set.mem_univ _, (hf a' b (M.adj_symm he)).trans Sym2.eq_swap⟩
+      · exact absurd (M.adj_sub he) (doubleCover_not_adj_inr_inr G b b')
+  calc M.edgeSet.ncard ≤ (f '' Set.univ).ncard := Set.ncard_le_ncard hsub
+    _ ≤ (Set.univ : Set V).ncard := Set.ncard_image_le
+    _ = Fintype.card V := by rw [Set.ncard_univ, Nat.card_eq_fintype_card]
 
 /-- **Matching formula for vertex-disjoint path covers.** Let `T` be a digraph on a finite
 vertex type whose arcs are irreflexive and transitive (`IsTransitiveDAG T`). Then the least
 number of vertex-disjoint paths covering all vertices (`minPathCoverSize T`) plus the matching
-number of the split graph `T.splitGraph` equals the number of vertices.
+number of the bipartite double cover `doubleCover T` (two copies of the vertices, the left copy
+of `a` joined to the right copy of `b` for each arc `a → b`) equals the number of vertices.
 
 Source: N. Eriksson, L. Pachter, Y. Mitsuya, S.-Y. Rhee, C. Wang, B. Gharizadeh, M. Ronaghi,
 R. W. Shafer and N. Beerenwinkel, "Viral population estimation using pyrosequencing", PLoS
 Computational Biology 4(5) (2008) e1000074, Methods, section "Proof of Dilworth's Theorem"
 (a maximal matching in the associated bipartite graph is equivalent to a minimal chain
-decomposition). -/
+decomposition); D. R. Fulkerson, "Note on Dilworth's decomposition theorem for partially ordered
+sets", Proceedings of the American Mathematical Society 7 (1956), 701-702. -/
 theorem minPathCoverSize_add_matchingNum (T : Digraph V) (hT : IsTransitiveDAG T) :
-    minPathCoverSize T + matchingNum T.splitGraph = Fintype.card V := by
-  obtain ⟨M, hM⟩ := exists_maximum_matching T.splitGraph
-  obtain ⟨P, hP, hPcard⟩ := exists_isPathCover_card_eq_minPathCoverSize T
-  have h1 := minPathCoverSize_le_of_isMatching hT M hM.isMatching
-  have h2 := card_le_add_matchingNum_of_isPathCover hT hP
-  rw [hM.ncard_eq_matchingNum] at h1
+    minPathCoverSize T + matchingNum (doubleCover T) = Fintype.card V := by
+  obtain ⟨M, hM⟩ := exists_maximum_matching (doubleCover T)
+  have h := minPathCover_eq_card_sub_ncard_maximum T (isAcyclic_of_isTransitiveDAG T hT) hM
+  have hle := ncard_edgeSet_le_card_of_isMatching T hM.isMatching
+  rw [hM.ncard_eq_matchingNum] at h hle
   omega
 
 /-- **Width of a finite DAG by matching.** Let `G` be a digraph on a finite vertex type with no
 directed cycle. Then the largest number of vertices no two of which are joined by a walk (the
-maximum antichain size of the reachability order) plus the matching number of the split graph
-of the transitive closure `transClosure G` equals the number of vertices.
+maximum antichain size of the reachability order) plus the matching number of the bipartite
+double cover `doubleCover (transClosure G)` of the transitive closure equals the number of
+vertices.
 
 Source: N. Eriksson, L. Pachter, Y. Mitsuya, S.-Y. Rhee, C. Wang, B. Gharizadeh, M. Ronaghi,
 R. W. Shafer and N. Beerenwinkel, "Viral population estimation using pyrosequencing", PLoS
 Computational Biology 4(5) (2008) e1000074, Methods, section "Proof of Dilworth's Theorem"
 (edges of the associated bipartite graph join `r` to `s` when there is a path from `r` to
-`s`). -/
+`s`); D. R. Fulkerson, "Note on Dilworth's decomposition theorem for partially ordered sets",
+Proceedings of the American Mathematical Society 7 (1956), 701-702. -/
 theorem maxAntichainSize_transClosure_add_matchingNum (G : Digraph V) (hG : G.IsAcyclic) :
     maxAntichainSize (transClosure G) (isTransitiveDAG_transClosure G hG) +
-      matchingNum (transClosure G).splitGraph = Fintype.card V := by
-  rw [← minPathCover_eq_maxAntichain]
-  exact minPathCoverSize_add_matchingNum _ (isTransitiveDAG_transClosure G hG)
+      matchingNum (doubleCover (transClosure G)) = Fintype.card V := by
+  obtain ⟨M, hM⟩ := exists_maximum_matching (doubleCover (transClosure G))
+  have h := width_eq_card_sub_ncard_maximum_transClosure G hG hM
+  have hle := ncard_edgeSet_le_card_of_isMatching (transClosure G) hM.isMatching
+  rw [hM.ncard_eq_matchingNum] at h hle
+  omega
 
 end Matching
 
