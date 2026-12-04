@@ -42,21 +42,22 @@ variable {J : Type uJ} [Category.{vJ} J]
 model. -/
 @[instance_reducible]
 def generatedModelCategory : ModelCategory (J ⥤ C) :=
-  modelCategory r d.cofibrantFactorizationData d.fibrantFactorizationData
+  let _ := d
+  modelCategory (C := C) r
 
 /-- The full generated Reedy cofibration factor retains the original
 selected coefficient factory. -/
 def generatedCofibrantFactorizationData :
     letI := generatedModelCategory r d
     FunctorialFactorizationData (cofibrations (J ⥤ C)) (trivialFibrations (J ⥤ C)) :=
-  cofibrantFactorizationData r d.cofibrantFactorizationData d.fibrantFactorizationData
+  cofibrantFactorizationData r d.cofibrantFactorizationData
 
 /-- The full generated Reedy fibration factor retains the original
 selected coefficient factory. -/
 def generatedFibrantFactorizationData :
     letI := generatedModelCategory r d
     FunctorialFactorizationData (trivialCofibrations (J ⥤ C)) (fibrations (J ⥤ C)) :=
-  fibrantFactorizationData r d.cofibrantFactorizationData d.fibrantFactorizationData
+  fibrantFactorizationData r d.fibrantFactorizationData
 
 /-- Original source generation data constructs the same five classes
 and both complete functorial factor records. -/
