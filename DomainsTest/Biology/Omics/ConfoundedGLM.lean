@@ -22,9 +22,10 @@ that the projection loses is `P_Γ B = (1/2, 1/2)ᵀ ≠ 0`, so at fixed `p` the
 identified; it meets the entry bound `(M / τ) ‖B_ℓ‖₁` behind Proposition 1 with equality
 (`τ = 2`, `M = 1`).
 
-The second-moment matrix `E[u vᵀ]` of constant vectors is `u vᵀ`; for a two-point variable `x = 2`
-or `0` it is the uncentred moment `E[x²] = 2`, not the variance `1`; and an entry whose integrand
-is not integrable is `0` (Bochner convention), as for the constant `1` under Lebesgue measure.
+Under a probability measure, the second-moment matrix `E[u vᵀ]` of constant vectors is `u vᵀ`; for a
+fair two-point variable `x = 2` or `0` it is the uncentred moment `E[x²] = 2`, not the variance `1`;
+and an entry whose integrand is not integrable is `0` (Bochner convention), as for the constant `1`
+under Lebesgue measure.
 -/
 
 @[expose] public section
