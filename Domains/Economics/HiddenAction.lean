@@ -31,8 +31,9 @@ namespace Domains.Economics.HiddenAction
 
 open Convexity MathlibExt.Economics.ExpectedUtility
 
-/-- A finite-outcome hidden-action technology, with nonnegative action costs. Finiteness and
-nonemptiness of the action space are imposed only where existence of a best response needs them. -/
+/-- A hidden-action technology with nonnegative costs, an outcome reward, and a finitely supported
+outcome law for each action. The structure does not require either type to be finite. The expected
+payment API below assumes a finite outcome type. -/
 structure Model (A O : Type*) where
   /-- Conditional law of the observable outcome for each hidden action. -/
   law : A → StdSimplex ℝ O
@@ -59,10 +60,10 @@ noncomputable def profit (w : O → ℝ) (a : A) : ℝ := M.payment M.reward a -
 /-- Limited liability means that no realized wage is negative, including off-path outcomes. -/
 def LimitedLiability (w : O → ℝ) : Prop := ∀ o, 0 ≤ w o
 
-/-- Weak participation relative to the specified outside utility. -/
+/-- The agent participates when expected wages minus effort cost reach its outside utility. -/
 def Participates (outside : ℝ) (w : O → ℝ) (a : A) : Prop := outside ≤ M.agentUtility w a
 
-/-- Weak incentive compatibility, before selection among ties. -/
+/-- An action is a weak best response if no alternative gives the agent higher net utility. -/
 def BestResponse (w : O → ℝ) (a : A) : Prop := ∀ j, M.agentUtility w j ≤ M.agentUtility w a
 
 /-- A favorable selection maximizes principal profit on the agent's best-response set. -/
@@ -73,27 +74,28 @@ def Selected (w : O → ℝ) (a : A) : Prop :=
 def StrictlyImplements (w : O → ℝ) (a : A) : Prop :=
   ∀ j, j ≠ a → M.agentUtility w j < M.agentUtility w a
 
-/-- Wage transfers cancel in aggregate surplus. -/
+/-- Principal profit plus agent utility equals expected gross reward minus the action's cost. -/
 theorem profit_add_agentUtility (w : O → ℝ) (a : A) :
     M.profit w a + M.agentUtility w a = M.payment M.reward a - M.cost a := by
   unfold profit agentUtility
   linarith
 
-/-- The participation constraint implies the observable-effort profit bound. -/
+/-- If the agent participates, principal profit is at most the expected gross reward minus the
+action's cost and the agent's outside utility. -/
 theorem profit_le_observable {outside : ℝ} {w : O → ℝ} {a : A}
     (h : M.Participates outside w a) :
     M.profit w a ≤ M.payment M.reward a - M.cost a - outside := by
   unfold Participates at h
   linarith [M.profit_add_agentUtility w a]
 
-/-- A certain wage has the same expected value under every action law. -/
+/-- A constant wage of `k` has expected payment `k` under every action law. -/
 theorem payment_const (k : ℝ) (a : A) : M.payment (fun _ => k) a = k := by
   unfold payment expectedUtility
   rw [← Finset.sum_mul, (M.law a).total_of_fintype, one_mul]
 
-/-- Under verifiable effort the principal can *require* `a` and pay a fixed wage for it.
-With nonnegative reservation utility this meets limited liability and participation at equality.
-It makes no hidden-action incentive claim. -/
+/-- For a verifiable action `a` and nonnegative outside utility, some limited-liability wage gives
+the agent exactly that outside utility and the principal the expected gross reward minus action
+cost and outside utility. The action need not be a best response to that wage. -/
 theorem observable_attains (a : A) {outside : ℝ} (ho : 0 ≤ outside) :
     ∃ w : O → ℝ, LimitedLiability w ∧ M.agentUtility w a = outside ∧
       M.profit w a = M.payment M.reward a - M.cost a - outside := by
@@ -107,20 +109,21 @@ theorem observable_attains (a : A) {outside : ℝ} (ho : 0 ≤ outside) :
 theorem payment_nonneg {w : O → ℝ} (hw : LimitedLiability w) (a : A) : 0 ≤ M.payment w a :=
   Finset.sum_nonneg fun o _ => mul_nonneg ((M.law a).nonneg o) (hw o)
 
-/-- A zero-cost alternative makes participation at reservation utility zero automatic. -/
+/-- Under limited liability, if a zero-cost action exists, every best response participates at
+reservation utility zero. -/
 theorem participates_of_zero_cost {w : O → ℝ} {a z : A} (hw : LimitedLiability w)
     (hz : M.cost z = 0) (ha : M.BestResponse w a) : M.Participates 0 w a := by
   have hz' : 0 ≤ M.agentUtility w z := by simpa [agentUtility, hz] using M.payment_nonneg hw z
   exact hz'.trans (ha z)
 
-/-- Weak IC compares every conditional wage difference to its incremental effort cost. -/
+/-- Action `a` is a best response if and only if, for every alternative `j`, the expected wage
+at `a` minus that at `j` is at least the cost of `a` minus the cost of `j`. -/
 theorem bestResponse_iff (w : O → ℝ) (a : A) : M.BestResponse w a ↔
     ∀ j, M.cost a - M.cost j ≤ M.payment w a - M.payment w j := by
   constructor <;> intro h j <;> have hj := h j <;> unfold agentUtility at * <;> linarith
 
-/-- Revealed preference under outcome-only feedback: when the two posted schedules elicit
-best responses `a` and `b`, their expected wage gains are ordered. No effort observations,
-uniqueness, or favorable tie rule are assumed. Source: the two best-response inequalities. -/
+/-- If `a` is a best response to `w` and `b` to `v`, the change in expected wage from `v` to `w`
+is at least as large at `a` as at `b`. Either change may be negative; no tie rule is required. -/
 theorem revealed_payment_difference {w v : O → ℝ} {a b : A}
     (ha : M.BestResponse w a) (hb : M.BestResponse v b) :
     M.payment w b - M.payment v b ≤ M.payment w a - M.payment v a := by
