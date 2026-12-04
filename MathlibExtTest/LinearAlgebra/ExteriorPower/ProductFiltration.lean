@@ -185,14 +185,8 @@ private def mixedRead : (⋀[ℤ]^1 U) ⊗[ℤ] (⋀[ℤ]^1 ℤ) →ₗ[ℤ] ℤ
         (exteriorPower.oneEquiv ℤ U).toLinearMap)
       (exteriorPower.oneEquiv ℤ ℤ).toLinearMap)
 
-private lemma transportedClass_value : transportedReader transportedClass = rawTensor := by
-  rw [transportedMixedClass, transportedAssociatedGradedEquiv_mk]
-  change gradeProjection ℤ U ℤ 2 1 (by decide)
-    ((transportedStageEquiv ℤ U ℤ decomposition 2 1)
-      ((transportedStageEquiv ℤ U ℤ decomposition 2 1).symm
-        (gradeSection ℤ U ℤ 2 1 (by decide) rawTensor))) = rawTensor
-  rw [LinearEquiv.apply_symm_apply]
-  exact gradeProjection_section ℤ U ℤ 2 1 (by decide) rawTensor
+private lemma transportedClass_value : transportedReader transportedClass = rawTensor :=
+  transportedMixedClass_equiv ℤ U ℤ decomposition 2 1 (by decide) rawTensor
 
 private lemma mixedRead_raw : mixedRead rawTensor = (1 : ℤ) := by
   change (TensorProduct.lid ℤ ℤ)
