@@ -271,8 +271,12 @@ theorem quasiIso_colimMap
         complexDiagramMap, G, ψ, complexDiagram, HomologicalComplex.ofFunctor,
         Cocone.extend, CategoryTheory.Functor.mapHomologicalComplex,
         Iso.refl, Functor.const]
-      simpa only [NatTrans.comp_app, HomologicalComplex.comp_f,
-        Category.comp_id, Category.id_comp] using (colimit.ι_map αn j)
+      dsimp only [NatTrans.comp_app, HomologicalComplex.comp_f]
+      have hι := colimit.ι_map αn j
+      change colimit.ι (A ⋙ HomologicalComplex.eval C (ComplexShape.up ℤ) n) j ≫
+        (colim.map αn) = (α.app j).f n ≫
+          colimit.ι (B ⋙ HomologicalComplex.eval C (ComplexShape.up ℤ) n) j at hι
+      simpa only [colim_obj, αn, Category.comp_id, Category.id_comp] using hι
     calc
       (complexDiagramCocone C A).ι.app j ≫ eA.hom ≫ colim.map α =
           colimit.ι A j ≫ colim.map α := by
@@ -946,7 +950,8 @@ lemma killMapsObjectInclusion_kills_map (I : Type w)
   have hfactor : cell i ≫ l ≫ e.inv.right =
       f ≫ (killMapsObjectInclusion C I K).app X := by
     have hid := congrArg Arrow.Hom.right e.hom_inv_id
-    change e.hom.right ≫ e.inv.right = 𝟙 _ at hid
+    change e.hom.right ≫ e.inv.right =
+      𝟙 ((killMapsObjectFunctor C I K).obj X) at hid
     calc
       cell i ≫ l ≫ e.inv.right = (cell i ≫ l) ≫ e.inv.right :=
         (Category.assoc _ _ _).symm
@@ -956,7 +961,13 @@ lemma killMapsObjectInclusion_kills_map (I : Type w)
           e.inv.right :=
         congrArg (fun q => (f ≫ q) ≫ e.inv.right) hunit.symm
       _ = f ≫ (killMapsObjectInclusion C I K).app X := by
-        simp only [Category.assoc, hid, Category.comp_id]
+        calc
+          _ = (f ≫ (killMapsObjectInclusion C I K).app X) ≫
+              (e.hom.right ≫ e.inv.right) := by simp only [Category.assoc]
+          _ = (f ≫ (killMapsObjectInclusion C I K).app X) ≫
+              𝟙 ((killMapsObjectFunctor C I K).obj X) :=
+            congrArg (fun q => (f ≫ (killMapsObjectInclusion C I K).app X) ≫ q) hid
+          _ = _ := Category.comp_id _
   exact ⟨(Homotopy.ofEq hfactor.symm).trans (by simpa using hpost)⟩
 
 /-- When all the `K i` are acyclic, the inclusion into the cell attachment is a
