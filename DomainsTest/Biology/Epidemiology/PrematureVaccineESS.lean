@@ -24,8 +24,9 @@ Witnesses for `essas_classification` and `isESSAS_of_one_lt`, with the follow-th
 * with `c_{I_1} = 1` instead, `h_m = 6/5 > 0`, and the non-vaccinating policy is an ESS-AS;
 * the rates `λ = r = b = ν = 1`, `d = d_e = 0` give `ρ = 1/2 < 1`, and the non-vaccinating policy
   is an ESS-AS;
-* the rates `λ = 3`, `r = b = ν = 1`, `d = d_e = 0` give `μ ρ = 3/2 < μ + 1`, and the policy
-  `β = 3` has an attractor at which the disease is eradicated;
+* the rates `λ = 3`, `r = b = ν = 1`, `d = d_e = 0` give `μ ρ = 3/2 < μ + 1`: the policy `β = 3`
+  has an attractor at which the disease is eradicated, and with the costs above (`h_m = -1 < 0`)
+  no policy is an ESS-AS;
 * with `d_e = 1`, the zero of the `θ`-equation at `θ = 1/2` is `φ = 5/12`, not `1 / ρ = 1/2`.
 -/
 
@@ -44,8 +45,10 @@ noncomputable def C₂ : Costs := ⟨1, 1, 1, 6, 0⟩
 -- The follow-the-crowd shape `s = ψ`.
 def fc : ℝ → ℝ → ℝ := fun _ ψ => ψ
 
+-- The follow-the-crowd shape is continuous.
 theorem fc_continuous : Continuous (Function.uncurry fc) := continuous_snd
 
+-- The follow-the-crowd shape vanishes at `ψ = 0`.
 theorem fc_zero (θ : ℝ) : fc θ 0 = 0 := rfl
 
 /-- `ρ = 6 / (1 + 1) = 3`. -/
@@ -54,12 +57,16 @@ example : rho P₂ = 3 := by norm_num [rho, P₂]
 /-- `μ = 1 / 1 = 1`. -/
 example : mu P₂ = 1 := by norm_num [mu, P₂]
 
+-- `ρ = 3` for the rates of `P₂`.
 theorem rho_P₂ : rho P₂ = 3 := by norm_num [rho, P₂]
 
+-- `μ = 1` for the rates of `P₂`.
 theorem mu_P₂ : mu P₂ = 1 := by norm_num [mu, P₂]
 
+-- `θ_E = 1/3` for the rates of `P₂`.
 theorem thetaE_P₂ : thetaE P₂ = 1 / 3 := by norm_num [thetaE, rho_P₂, mu_P₂]
 
+-- `ψ_E = 1/3` for the rates of `P₂`.
 theorem psiE_P₂ : psiE P₂ = 1 / 3 := by norm_num [psiE, rho_P₂, mu_P₂]
 
 /-- `p_I(1/3) = 2 / 3`. -/
@@ -72,9 +79,11 @@ example : sideEffectCost C₂ 0 = 1 ∧ sideEffectCost C₂ (1 / 3) = 1 := by
 /-- The perceived infection cost at `θ = 1/3` is `(2/3) · 6 = 4`. -/
 example : infectionCost P₂ C₂ (1 / 3) = 4 := by norm_num [infectionCost, infectionRisk, P₂, C₂]
 
+-- `h(1/3, 1/3) = 1 + 1 - (2/3) · 6 = -2`.
 theorem incentive_E : incentive P₂ C₂ (1 / 3) (1 / 3) = -2 := by
   norm_num [incentive, sideEffectCost, infectionCost, infectionRisk, P₂, C₂]
 
+-- `h_m = 1 + 1 - p_I(2/3) · 6 = -14/5`.
 theorem hm_P₂ : hm P₂ C₂ = -14 / 5 := by
   rw [hm, rho_P₂]
   norm_num [incentive, sideEffectCost, infectionCost, infectionRisk, P₂, C₂]
@@ -113,6 +122,7 @@ example : field P₂ (fun _ _ => 0) ![1 / 2, 0, 1] 0 = 1 / 7 := by norm_num [fie
 -- The state `(θ_E, ψ_E, η) = (1/3, 1/3, 3/7)`.
 noncomputable def xE : Fin 3 → ℝ := ![1 / 3, 1 / 3, 3 / 7]
 
+-- `(1/3, 1/3, 3/7)` is an equilibrium of the full-vaccination response.
 theorem field_xE : field P₂ (fun _ _ => 1) xE = 0 := by
   funext i
   fin_cases i <;> norm_num [field, rate, xE, P₂]
@@ -126,6 +136,7 @@ example : IsSolution P₂ (fun _ _ => 1) (fun _ => xE) := fun t _ => by
   rw [field_xE]
   exact hasDerivAt_const t xE
 
+-- `π(6)` is an ESS-AS at a state with fractions `(θ_E, ψ_E)` (`isESSAS_of_one_lt`).
 theorem essas_P₂ : ∃ x, IsESSAS P₂ C₂ (response fc 6) x ∧ x 0 = thetaE P₂ ∧ x 1 = psiE P₂ :=
   isESSAS_of_one_lt P₂ C₂ (by norm_num [P₂]) (by norm_num [P₂]) (by norm_num [P₂])
     (by norm_num [P₂]) (by norm_num [P₂]) rfl (by norm_num [C₂]) (by norm_num [C₂])
@@ -193,6 +204,26 @@ example : ∃ x, IsAttractor P₄ (response fc 3) x ∧ x 0 = 0 :=
     (by norm_num [P₄]) (by norm_num [P₄]) (by norm_num [C₂]) (by norm_num [C₂])
     (by norm_num [C₂]) fc fc_continuous fc_zero).1 rfl |>.2.2.2
     (by norm_num [mu, rho, P₄]) 3 (by norm_num [mu, P₄, fc])
+
+-- `ρ = 3/2` for the rates of `P₄`.
+theorem rho_P₄ : rho P₄ = 3 / 2 := by norm_num [rho, P₄]
+
+/-- With the rates of `P₄` and the costs of `C₂`, `ρ = 3/2 > 1` and
+`h_m = 1 + 1 - p_I(1/3) · 6 = -1 < 0`, but `θ_E = -1/3 < 0` (`μ ρ < μ + 1`): no policy is an
+ESS-AS. -/
+example : ¬ ∃ β, 0 ≤ β ∧ ∃ x, IsESSAS P₄ C₂ (response fc β) x := by
+  rintro ⟨β, hβ, x, hx⟩
+  have hC := essas_classification P₄ C₂ (by norm_num [P₄]) (by norm_num [P₄]) (by norm_num [P₄])
+    (by norm_num [P₄]) (by norm_num [P₄]) (by norm_num [C₂]) (by norm_num [C₂])
+    (by norm_num [C₂]) fc fc_continuous fc_zero
+  have hm4 : hm P₄ C₂ < 0 := by
+    rw [hm, rho_P₄]
+    norm_num [incentive, sideEffectCost, infectionCost, infectionRisk, P₄, C₂]
+  have h := ((hC.1 rfl).2.2.1 (by rw [rho_P₄]; norm_num) hm4).2 β hβ x hx
+  have hθ : thetaE P₄ = -1 / 3 := by
+    rw [thetaE, rho_P₄]
+    norm_num [mu, P₄]
+  linarith [h.2.2.2]
 
 -- The rates `λ = 6`, `r = b = ν = 1`, `d = 0`, `d_e = 1`.
 noncomputable def P₅ : Params := ⟨6, 1, 1, 0, 1, 1⟩
