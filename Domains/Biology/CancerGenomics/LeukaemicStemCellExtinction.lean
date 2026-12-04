@@ -37,8 +37,8 @@ reproduction integral `ℛ(A) = (1/ρd) ∫₀¹ α(x, A) exp ((1/ρd) ∫₀ˣ 
 ## Conventions
 
 * `Model` records the standing assumptions on the biological domain `x ∈ [0, 1]`, `A, y ≥ 0`:
-  `α` and `ω` are continuous, positive, strictly decreasing (`α` in `A`) and tend to zero;
-  boundedness follows. Values outside this domain play no role.
+  `α` and `ω` are continuous, positive, strictly decreasing (`α` in `A`) and tend to zero.
+  Values outside this domain play no role.
 * Steady states and solutions are nonnegative (`Model.IsSteadyState`, `Model.IsSolution`).
   A steady state is continuous on `[0, 1]` and solves `ρd Ω' = (b - α(x, A)) Ω` on `(0, 1)`; the
   steady states are exactly the time-independent solutions (`Model.isSolution_const_iff`). In a
@@ -315,11 +315,10 @@ private theorem exists_conjugate {ρ b : ℝ} (hρ : 0 < ρ) (hb : 0 < b) (hne :
     · exfalso; rw [← h, h0] at hzF; exact hFb.ne' hzF.symm
     · exact h
 
-/-- The conjugate rate `b*` of a division rate `b` for maturation speed `ρd`: the root `z ≠ b`,
-`z > 0`, of `z * exp (-z / ρd) = b * exp (-b / ρd)`, and `b` itself when there is none. For
-`ρd > 0` and `b > 0` this is the second root of the equation when `b ≠ ρd`
-(`conjugateRate_spec`, `conjugateRate_unique`) and `ρd` when `b = ρd` (`conjugateRate_self`):
-`z ↦ z * exp (-z / ρd)` increases on `[0, ρd]`, decreases on `[ρd, ∞)` and tends to `0`. -/
+/-- The conjugate rate `b*` of a division rate `b` for maturation speed `ρd`: a chosen root `z` of
+`z * exp (-z / ρd) = b * exp (-b / ρd)` with `z > 0` and `z ≠ b` if one exists, and `b` otherwise.
+For `ρd > 0` and `b > 0`, `conjugateRate_spec` and `conjugateRate_unique` show that it is the
+unique such root when `b ≠ ρd`, and `conjugateRate_self` that it is `ρd` when `b = ρd`. -/
 noncomputable def conjugateRate (ρd b : ℝ) : ℝ :=
   open Classical in
   if h : ∃ z, 0 < z ∧ z ≠ b ∧ z * Real.exp (-z / ρd) = b * Real.exp (-b / ρd) then h.choose
@@ -441,8 +440,7 @@ theorem conjugateRate_unique {ρd b z : ℝ} (hρ : 0 < ρd) (hb : 0 < b) (hz : 
 
 /-- The characteristic function of the eigenvalue problem linearized at a state where the return
 rate is the function `α` of maturity and the activation rate is the constant `ω`:
-`f(λ) = ρd (λ / ω + 1) - ∫₀¹ α(x) exp ((1/ρd) ∫₀ˣ (b - α(s) - λ) ds) dx`. The real eigenvalues
-are its roots (`exists_eigenSolution_iff`). -/
+`f(λ) = ρd (λ / ω + 1) - ∫₀¹ α(x) exp ((1/ρd) ∫₀ˣ (b - α(s) - λ) ds) dx`. -/
 noncomputable def charFun (ρd b ω : ℝ) (α : ℝ → ℝ) (lam : ℝ) : ℝ :=
   ρd * (lam / ω + 1) -
     ∫ x in (0 : ℝ)..1, α x * Real.exp ((1 / ρd) * ∫ s in (0 : ℝ)..x, (b - α s - lam))
@@ -523,7 +521,7 @@ private theorem continuous_lInt (hαc : ContinuousOn α (Icc 0 1)) :
   simp only [Function.comp_apply, clamp01_of_mem hx]
   rw [inner_eq hαc lam hx]
 
-/-- The characteristic function is continuous. -/
+/-- For `α` continuous on `[0, 1]`, the characteristic function is continuous. -/
 theorem continuous_charFun (hαc : ContinuousOn α (Icc 0 1)) : Continuous (charFun ρd b ω α) := by
   have := continuous_lInt (ρd := ρd) (b := b) hαc
   exact (continuous_const.mul ((continuous_id.div_const ω).add continuous_const)).sub this
@@ -564,7 +562,8 @@ theorem existsUnique_charFun_eq_zero (hρ : 0 < ρd) (hω : 0 < ω) (hαc : Cont
     (continuous_charFun hαc).continuousOn ⟨hneg.le, hpos.le⟩
   exact ⟨lam, hlam⟩
 
-/-- At a root `λ` of the characteristic function, `λ > 0` exactly when
+/-- For `ρd > 0`, `ω > 0` and `α` continuous and positive on `[0, 1]`, at a root `λ` of the
+characteristic function, `λ > 0` exactly when
 `∫₀¹ α(x) exp ((1/ρd) ∫₀ˣ (b - α(s)) ds) dx > ρd` (the source's condition (5.12)). -/
 theorem charFun_root_pos_iff (hρ : 0 < ρd) (hω : 0 < ω) (hαc : ContinuousOn α (Icc 0 1))
     (hαp : ∀ x ∈ Icc (0 : ℝ) 1, 0 < α x) {lam : ℝ} (hlam : charFun ρd b ω α lam = 0) :
@@ -574,7 +573,8 @@ theorem charFun_root_pos_iff (hρ : 0 < ρd) (hω : 0 < ω) (hαc : ContinuousOn
   rw [← hmono.lt_iff_lt, hlam, charFun]
   simp only [zero_div, zero_add, mul_one, sub_zero, sub_neg]
 
-/-- At a root `λ` of the characteristic function, `λ < 0` exactly when
+/-- For `ρd > 0`, `ω > 0` and `α` continuous and positive on `[0, 1]`, at a root `λ` of the
+characteristic function, `λ < 0` exactly when
 `∫₀¹ α(x) exp ((1/ρd) ∫₀ˣ (b - α(s)) ds) dx < ρd` (the source's condition (5.13)). -/
 theorem charFun_root_neg_iff (hρ : 0 < ρd) (hω : 0 < ω) (hαc : ContinuousOn α (Icc 0 1))
     (hαp : ∀ x ∈ Icc (0 : ℝ) 1, 0 < α x) {lam : ℝ} (hlam : charFun ρd b ω α lam = 0) :
@@ -584,8 +584,8 @@ theorem charFun_root_neg_iff (hρ : 0 < ρd) (hω : 0 < ω) (hαc : ContinuousOn
   rw [← hmono.lt_iff_lt, hlam, charFun]
   simp only [zero_div, zero_add, mul_one, sub_zero, sub_pos]
 
-/-- Every solution of the eigenvalue problem is the explicit eigenvector
-`Ω(x) = (ω / ρd) A exp ((1/ρd) ∫₀ˣ (b - α(s) - λ) ds)` on `[0, 1]`. -/
+/-- For `ρd > 0` and `α` continuous on `[0, 1]`, every solution of the eigenvalue problem is the
+explicit eigenvector `Ω(x) = (ω / ρd) A exp ((1/ρd) ∫₀ˣ (b - α(s) - λ) ds)` on `[0, 1]`. -/
 theorem IsEigenSolution.eq_eigenvector (hρ : 0 < ρd) (hαc : ContinuousOn α (Icc 0 1)) {lam A : ℝ}
     {Ω : ℝ → ℝ} (h : IsEigenSolution ρd b ω α lam Ω A) :
     ∀ x ∈ Icc (0 : ℝ) 1,
@@ -634,8 +634,9 @@ theorem exists_eigenSolution_iff (hρ : 0 < ρd) (hω : 0 < ω) (hαc : Continuo
       field_simp
     · exact (div_pos hρ hω).ne' h.1
 
-/-- At a root `λ` of the characteristic function there is a normalized solution of the eigenvalue
-problem with `∫₀¹ Ω = 1`, `Ω > 0` on `[0, 1]` and `A > 0`. -/
+/-- For `ρd > 0`, `ω > 0` and `α` continuous on `[0, 1]`, at a root `λ` of the characteristic
+function there is a normalized solution of the eigenvalue problem with `∫₀¹ Ω = 1`, `Ω > 0` on
+`[0, 1]` and `A > 0`. -/
 theorem exists_pos_eigenSolution (hρ : 0 < ρd) (hω : 0 < ω) (hαc : ContinuousOn α (Icc 0 1))
     {lam : ℝ} (hroot : charFun ρd b ω α lam = 0) :
     ∃ Ω A, IsEigenSolution ρd b ω α lam Ω A ∧ (∫ x in (0 : ℝ)..1, Ω x) = 1 ∧
@@ -663,8 +664,9 @@ theorem exists_pos_eigenSolution (hρ : 0 < ρd) (hω : 0 < ω) (hαc : Continuo
     field_simp
   · rw [intervalIntegral.integral_div, div_self hN.ne']
 
-/-- Normalized solutions of the eigenvalue problem are unique: two solutions with `∫₀¹ Ω = 1` have
-the same eigenvalue, the same `A`, and agree on `[0, 1]`. -/
+/-- For `ρd > 0`, `ω > 0` and `α` continuous and positive on `[0, 1]`, normalized solutions of the
+eigenvalue problem are unique: two solutions with `∫₀¹ Ω = 1` have the same eigenvalue, the same
+`A`, and agree on `[0, 1]`. -/
 theorem eigenSolution_unique (hρ : 0 < ρd) (hω : 0 < ω) (hαc : ContinuousOn α (Icc 0 1))
     (hαp : ∀ x ∈ Icc (0 : ℝ) 1, 0 < α x) {l₁ l₂ A₁ A₂ : ℝ} {Ω₁ Ω₂ : ℝ → ℝ}
     (h₁ : IsEigenSolution ρd b ω α l₁ Ω₁ A₁) (hn₁ : (∫ x in (0 : ℝ)..1, Ω₁ x) = 1)
@@ -735,8 +737,7 @@ parameters and feedback functions: maturation speed `ρd > 0`, net division rate
 `A ≥ 0` quiescent cells, and the activation rate `ω y` of quiescent cells when there are `y ≥ 0`
 proliferating cells in total. The feedback functions are continuous, positive, strictly
 decreasing (in `A` for `α`) and tend to zero, on the biological domain `x ∈ [0, 1]`, `A, y ≥ 0`;
-their values elsewhere play no role. Boundedness follows: `α x A ≤ α x 0`, which is bounded on
-`[0, 1]`, and `ω y ≤ ω 0`. -/
+their values elsewhere play no role. -/
 structure Model where
   /-- The maturation speed `ρd`. -/
   ρd : ℝ
@@ -762,9 +763,7 @@ namespace Model
 variable (M : Model)
 
 /-- The reproduction integral with `A` quiescent cells,
-`ℛ(A) = (1/ρd) ∫₀¹ α(x, A) exp ((1/ρd) ∫₀ˣ (b - α(s, A)) ds) dx`: the expected number of returns
-to quiescence of the descendants of one activated cell when the return rate is frozen at
-`α(·, A)`. -/
+`ℛ(A) = (1/ρd) ∫₀¹ α(x, A) exp ((1/ρd) ∫₀ˣ (b - α(s, A)) ds) dx`. -/
 noncomputable def reproductionIntegral (A : ℝ) : ℝ :=
   (1 / M.ρd) * ∫ x in (0 : ℝ)..1,
     M.α x A * Real.exp ((1 / M.ρd) * ∫ s in (0 : ℝ)..x, (M.b - M.α s A))
