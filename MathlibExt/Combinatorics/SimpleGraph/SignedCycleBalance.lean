@@ -38,8 +38,8 @@ Main results:
   `SimpleGraph.TopEdgeLabeling.isTriangleBalanced_iff_exists_isInducedBy`.
 * `SimpleGraph.eq_or_eq_not_of_forall_adj`: on a connected graph, two assignments inducing the
   same signing are equal or complementary.
-* `SimpleGraph.isBipartite_iff_forall_isCycle_even`: a graph is bipartite exactly when every
-  cycle has even length (every edge negative).
+* `SimpleGraph.isBipartite_iff_forall_isCycle_even`: König's theorem. A graph is bipartite exactly
+  when every cycle has even length (Harary's balance theorem with every edge negative).
 
 F. Harary, *On the notion of balance of a signed graph*, Michigan Math. J. 2 (1953), 143–146,
 <https://doi.org/10.1307/mmj/1028989917>.
@@ -272,7 +272,8 @@ theorem eq_or_eq_not_of_forall_adj (hG : G.Connected) {σ : Sym2 V → Bool}
     cases side₁ a <;> cases side₂ a <;> cases side₁ v <;> cases side₂ v <;> simp
 
 /-- **Bipartite graphs are the graphs without odd cycles.** A simple graph `G` is bipartite if and
-only if every cycle of `G` has even length.
+only if every cycle of `G` has even length. This is König's theorem, the classical criterion for
+bipartite graphs; it is the case of Harary's balance theorem in which every edge is negative.
 
 Source: F. Harary, On the notion of balance of a signed graph, Michigan Math. J. 2 (1953),
 143–146, <https://doi.org/10.1307/mmj/1028989917>. -/

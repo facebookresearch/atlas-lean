@@ -35,9 +35,9 @@ An SNP–fragment matrix with fragments `F` and SNPs `S` is a function `M : F �
   the walk `c`.
 * `isConflicting_iff`: a cycle is conflicting if and only if it has an edge of weight `0` or an
   odd number of edges of negative weight.
-* `forall_not_isConflicting_iff_exists_phasing` and `existsUnique_phasing_of_isTree`: if every
-  edge of a graph `H` on the SNPs has nonzero weight, then no cycle of `H` is conflicting exactly
-  when one phasing agrees with every edge of `H`; for a tree that phasing is unique up to
+* `forall_not_isConflicting_iff_exists_phasing` and `exists_phasing_and_eq_or_eq_not_of_isTree`: if
+  every edge of a graph `H` on the SNPs has nonzero weight, then no cycle of `H` is conflicting
+  exactly when one phasing agrees with every edge of `H`; for a tree that phasing is unique up to
   complementation.
 * `conflictGraph_conflictMatrix` (Lemma 1), `compassGraph_conflictMatrix` and
   `weight_conflictMatrix` (Lemma 4), `forall_not_isConflicting_conflictMatrix_iff`
@@ -218,13 +218,13 @@ theorem forall_not_isConflicting_iff_exists_phasing {H : SimpleGraph S}
   rw [isConflicting_iff M hc, not_or, Nat.not_odd_iff_even]
   exact ⟨fun h => h.2, fun h => ⟨hz, h⟩⟩
 
-/-- **A spanning tree determines a unique phasing.** Let `T` be a tree on the SNPs every edge of
-which has nonzero weight. Some phasing `h` satisfies `majorityPhase M k l = some (h k == h l)` for
-every edge `kl` of `T`, and every phasing with this property is `h` or its complement.
-
+/-- **A spanning tree determines a phasing, unique up to complementation.** Let `T` be a tree on the
+SNPs every edge of which has nonzero weight. Some phasing `h` satisfies
+`majorityPhase M k l = some (h k == h l)` for every edge `kl` of `T`, and every phasing with this
+property is `h` or its complement.
 Source: D. Aguiar and S. Istrail, Haplotype assembly in polyploid genomes and identical by descent
 shared tracts, Bioinformatics 29 (2013), i352–i360, Section 2.1. -/
-theorem existsUnique_phasing_of_isTree {T : SimpleGraph S} (hT : T.IsTree)
+theorem exists_phasing_and_eq_or_eq_not_of_isTree {T : SimpleGraph S} (hT : T.IsTree)
     (hTM : ∀ ⦃k l : S⦄, T.Adj k l → weight M k l ≠ 0) :
     ∃ h : S → Bool, (∀ ⦃k l : S⦄, T.Adj k l → majorityPhase M k l = some (h k == h l)) ∧
       ∀ h' : S → Bool, (∀ ⦃k l : S⦄, T.Adj k l → majorityPhase M k l = some (h' k == h' l)) →
