@@ -30,8 +30,8 @@ type plays an action that minimizes its cost over `[u_m, u_M]` (`Model.IsNashEqu
   plays `u_M` and the rest `u_m` (`Model.twoPoint`), the profile is a Nash equilibrium iff for
   each `j`, `Δ j = 0` when `0 < ũ j < 1`, `Δ j ≥ 0` when `ũ j = 0` and `Δ j ≤ 0` when `ũ j = 1`,
   where `Δ j = Model.costDiff M ũ j`.
-* `eq_twoPoint_of_isNashEquilibrium`: if `T > 0` and `u_m < u_M`, every Nash equilibrium is such a
-  two-point profile.
+* `eq_twoPoint_of_isNashEquilibrium`: if `T > 0`, every action distribution that is a Nash
+  equilibrium is such a two-point profile.
 * `twoPoint_forms`: Corollary 1 of the source: under equal valuation (and `T > 0`, `u_m < u_M`),
   the equilibrium fractions are `(0, 0)`, `(ũ 0, 0)`, `(1, 0)`, `(1, ũ 1)` or `(1, 1)`.
 * `isNashEquilibrium_twoPoint_zero`: Corollary 2 of the source: if `u_m = 0`, everyone playing
@@ -519,17 +519,31 @@ private theorem eq_twoPoint_of_ae (hlt : M.um < M.uM) (hμ : M.IsActionDistribut
   choose ũ hũ hμeq using key
   exact ⟨ũ, hũ, funext hμeq⟩
 
-/-- **Nash equilibria are two-point profiles in the two-type distancing game.** If `T > 0` and
-`u_m < u_M`, every Nash equilibrium `μ` is a profile `twoPoint M ũ` with `ũ ∈ [0, 1]²`: almost
-every agent plays `u_m` or `u_M`.
+/-- **Nash equilibria are two-point profiles in the two-type distancing game.** If `T > 0`, every
+action distribution `μ` that is a Nash equilibrium is a profile `twoPoint M ũ` with `ũ ∈ [0, 1]²`:
+almost every agent plays `u_m` or `u_M`.
 
 Source: I. Kordonis, A.-R. Lagos, G. P. Papavassilopoulos, arXiv:2009.00146, Section 2 (from the
-concavity of the cost, best responses are `u_m` or `u_M`, so equilibria are sought among
-distributions carried by `{u_m, u_M}`). -/
-theorem eq_twoPoint_of_isNashEquilibrium (hT : 0 < M.T) (hlt : M.um < M.uM)
-    (hμ : M.IsActionDistribution μ) (hne : M.IsNashEquilibrium μ) :
-    ∃ ũ : Fin 2 → ℝ, (∀ j, ũ j ∈ Icc (0 : ℝ) 1) ∧ μ = M.twoPoint ũ :=
-  M.eq_twoPoint_of_ae hlt hμ (M.ae_endpoint_of_isNashEquilibrium hT hμ hne)
+concavity of the cost, the possible minimizers are `u_m` and `u_M`, so equilibria are sought among
+distributions carried by `{u_m, u_M}`). Not stated in the cited source: the hypothesis `T > 0`,
+without which the statement fails (if `T = 0`, every cost is constant in `u` when there are no
+interaction benefits, and every action distribution is a Nash equilibrium). -/
+theorem eq_twoPoint_of_isNashEquilibrium (hT : 0 < M.T) (hμ : M.IsActionDistribution μ)
+    (hne : M.IsNashEquilibrium μ) :
+    ∃ ũ : Fin 2 → ℝ, (∀ j, ũ j ∈ Icc (0 : ℝ) 1) ∧ μ = M.twoPoint ũ := by
+  rcases M.um_le_uM.lt_or_eq with hlt | heq
+  · exact M.eq_twoPoint_of_ae hlt hμ (M.ae_endpoint_of_isNashEquilibrium hT hμ hne)
+  · -- if `u_m = u_M`, every action distribution is the point mass of mass `n j` at `u_m`
+    refine ⟨0, fun j => by simp, funext fun j => ?_⟩
+    have := hμ.isFiniteMeasure j
+    have hc : μ j {M.um}ᶜ = 0 := by
+      have h := (hμ j).2
+      rwa [← heq, Icc_self] at h
+    have hae : ∀ᵐ u ∂μ j, u ∈ ({M.um} : Set ℝ) := mem_ae_iff.2 hc
+    have hmass : μ j {M.um} = ENNReal.ofReal (M.n j) := by
+      rw [← (hμ j).1, ← measure_add_measure_compl (measurableSet_singleton M.um), hc, add_zero]
+    rw [← Measure.restrict_eq_self_of_ae_mem hae, Measure.restrict_singleton, hmass, twoPoint]
+    simp
 
 end General
 

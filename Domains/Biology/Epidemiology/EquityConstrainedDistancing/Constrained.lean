@@ -26,13 +26,19 @@ and no cost-reducing deviation, or `V = C` and only variance-increasing cost-red
 
 ## Main results
 
-* `tendsto_deviation_cost`: the cost change is the limit of the deviators' change of mean cost.
-* `exists_hasDerivWithinAt_costVariance`: the variance change exists and is
-  `∫ f d(ν - μ j / n j)` for one continuous `f`.
-* `isNashEquilibrium_iff_costChange_nonneg`: no cost-reducing deviation iff Nash equilibrium.
-* `isGNE_iff_of_not_isVarianceStationary`: Lemma 2 of the source.
-* `isGNE_iff_twoPoint`: Corollary 4 of the source: on the constraint boundary, deviations to
-  mixtures of two actions suffice.
+* `tendsto_deviation_cost`: for action distributions, the cost change is the limit of the
+  deviators' change of mean cost.
+* `exists_hasDerivWithinAt_costVariance`: for action distributions, the variance change exists and
+  is `∫ f d(ν - μ j / n j)` for one continuous `f`.
+* `isNashEquilibrium_iff_costChange_nonneg`: action distributions form a Nash equilibrium iff no
+  deviation lowers a cost.
+* `isGNE_iff_of_not_isVarianceStationary`: Lemma 2 of the source, for action distributions that
+  are not variance stationary.
+* `isGNE_iff_twoPoint`: Corollary 4 of the source: for action distributions that are not variance
+  stationary and lie on the constraint boundary `V = C`, deviations to mixtures of two actions
+  suffice.
+* `nashEquilibria_costVarianceConstraint`: the well-posedness, unconstrained and equity-constrained
+  results of the source in one statement.
 
 ## References
 
@@ -749,21 +755,23 @@ theorem isGNE_iff_twoPoint (hμ : M.IsActionDistribution μ) {C : ℝ}
 /-- **Nash equilibria of two-type social distancing games with a cost-variance constraint.** In the
 two-type distancing model `M` (`r > 0`, `0 < I₀ < 1`, `0 ≤ u_m ≤ u_M`, `T ≥ 0`, masses `n j > 0`,
 `0 < G 0 < G 1`, `s j l ≥ 0`):
-1. for action distributions `μ`, the system has a solution, unique on `[u_m, u_M] × [0, T]` and
-   jointly continuous in `(u, t)` there;
+1. for action distributions `μ`, the system has a solution, any two solutions agree on
+   `[u_m, u_M] × [0, T]`, and every solution is jointly continuous in `(u, t)` there;
 2. for any pair of measures `μ`, each cost `J j = cost M μ j` is concave in `u`, and the smaller of
    `J j(u_m)` and `J j(u_M)` is its minimum over `[u_m, u_M]`; if `F(μ) > 0`, every `u` strictly
    between `u_m` and `u_M` costs more;
 3. a two-point profile `ũ ∈ [0, 1]²` (a fraction `ũ j` of type `j` at `u_M`, the rest at `u_m`) is
    a Nash equilibrium iff for each `j`, `Δ_j = 0` if `0 < ũ j < 1`, `Δ_j ≥ 0` if `ũ j = 0` and
    `Δ_j ≤ 0` if `ũ j = 1`, where `Δ_j = costDiff M ũ j`;
-4. if `T > 0` and `u_m < u_M`, every Nash equilibrium is a two-point profile, and under equal
-   valuation (`s 0 0 = s 1 0`, `s 0 1 = s 1 1`) it has one of the forms `(0, 0)`, `(ũ 0, 0)`,
-   `(1, 0)`, `(1, ũ 1)`, `(1, 1)`;
+4. if `T > 0`, every action distribution that is a Nash equilibrium is a two-point profile; if
+   moreover `u_m < u_M` and both types value interaction equally (`s 0 0 = s 1 0`,
+   `s 0 1 = s 1 1`), every two-point profile `ũ ∈ [0, 1]²` that is a Nash equilibrium has one of
+   the forms `(0, 0)`, `(ũ 0, 0)`, `(1, 0)`, `(1, ũ 1)`, `(1, 1)`;
 5. if `u_m = 0`, the profile `(0, 0)` is a Nash equilibrium;
-6. for a mixed strategy `ν` of type `j`, the deviators' change of mean cost tends to the cost
-   change `𝒦ʲ δμ j` as `ε → 0⁺`, and the variance change `ℒʲ δμ j` exists and equals
-   `∫ f d(ν - μ j / n j)` for one continuous `f`;
+6. for action distributions `μ` and a type `j`: for every mixed strategy `ν`, the deviators'
+   change of mean cost tends to the cost change `𝒦ʲ δμ j` as `ε → 0⁺`; and for one continuous `f`
+   and every mixed strategy `ν`, the cost variance along the deviation has right derivative
+   `∫ f d(ν - μ j / n j)` at `ε = 0`;
 7. action distributions that are not variance stationary form a generalized Nash equilibrium iff
    either they form a Nash equilibrium with `V < C`, or `V = C` and every deviation with
    `𝒦ʲ δμ j < 0` has `ℒʲ δμ j ≥ 0`;
@@ -773,10 +781,11 @@ two-type distancing model `M` (`r > 0`, `0 < I₀ < 1`, `0 ≤ u_m ≤ u_M`, `T 
    point mass at `u`.
 
 Source: I. Kordonis, A.-R. Lagos, G. P. Papavassilopoulos, arXiv:2009.00146: Proposition 1
-(clause 1), Section 3 (clause 2, from the concavity of the cost), Proposition 2 (clause 3),
-Corollary 1 (clause 4), Corollary 2 (clause 5), Lemma 1 (clause 6), Lemma 2 (clause 7) and
-Corollary 4 (clause 8). Not stated in the cited source: the hypotheses `F(μ) > 0` in clause 2 and
-`T > 0`, `u_m < u_M` in clause 4, uniqueness only on `[u_m, u_M]` in clause 1, and right
+(clause 1), Section 2 (clause 2, from the concavity of the cost), Proposition 2 (clause 3),
+Section 2 and Corollary 1 (clause 4: equilibria are sought among distributions carried by
+`{u_m, u_M}`, and their forms), Corollary 2 (clause 5), Lemma 1 (clause 6), Lemma 2 (clause 7) and
+Corollary 4 with Proposition 3 (clause 8). Not stated in the cited source: the hypotheses
+`F(μ) > 0` in clause 2 and `T > 0`, `u_m < u_M` in clause 4, and the one-sided limit and right
 derivatives (deviations of nonnegative mass) in clauses 6–8. -/
 theorem nashEquilibria_costVarianceConstraint (M : Model) :
     (∀ μ, M.IsActionDistribution μ →
@@ -794,13 +803,14 @@ theorem nashEquilibria_costVarianceConstraint (M : Model) :
       (M.IsNashEquilibrium (M.twoPoint ũ) ↔ ∀ j,
         (0 < ũ j ∧ ũ j < 1 → M.costDiff ũ j = 0) ∧ (ũ j = 0 → 0 ≤ M.costDiff ũ j) ∧
           (ũ j = 1 → M.costDiff ũ j ≤ 0))) ∧
-    (0 < M.T → M.um < M.uM →
+    (0 < M.T →
       (∀ μ, M.IsActionDistribution μ → M.IsNashEquilibrium μ →
         ∃ ũ : Fin 2 → ℝ, (∀ j, ũ j ∈ Icc (0 : ℝ) 1) ∧ μ = M.twoPoint ũ) ∧
-      (M.s 0 0 = M.s 1 0 ∧ M.s 0 1 = M.s 1 1 → ∀ ũ : Fin 2 → ℝ, (∀ j, ũ j ∈ Icc (0 : ℝ) 1) →
-        M.IsNashEquilibrium (M.twoPoint ũ) →
-        (ũ 0 = 0 ∧ ũ 1 = 0) ∨ (0 < ũ 0 ∧ ũ 0 < 1 ∧ ũ 1 = 0) ∨ (ũ 0 = 1 ∧ ũ 1 = 0) ∨
-          (ũ 0 = 1 ∧ 0 < ũ 1 ∧ ũ 1 < 1) ∨ (ũ 0 = 1 ∧ ũ 1 = 1))) ∧
+      (M.um < M.uM → M.s 0 0 = M.s 1 0 ∧ M.s 0 1 = M.s 1 1 →
+        ∀ ũ : Fin 2 → ℝ, (∀ j, ũ j ∈ Icc (0 : ℝ) 1) →
+          M.IsNashEquilibrium (M.twoPoint ũ) →
+          (ũ 0 = 0 ∧ ũ 1 = 0) ∨ (0 < ũ 0 ∧ ũ 0 < 1 ∧ ũ 1 = 0) ∨ (ũ 0 = 1 ∧ ũ 1 = 0) ∨
+            (ũ 0 = 1 ∧ 0 < ũ 1 ∧ ũ 1 < 1) ∨ (ũ 0 = 1 ∧ ũ 1 = 1))) ∧
     (M.um = 0 → M.IsNashEquilibrium (M.twoPoint 0)) ∧
     (∀ μ, M.IsActionDistribution μ → ∀ j,
       (∀ ν, M.IsMixedStrategy ν →
@@ -821,9 +831,9 @@ theorem nashEquilibria_costVarianceConstraint (M : Model) :
             (1 - ρ) * M.varianceChange μ j (Measure.dirac u''))) := by
   refine ⟨fun μ hμ => M.existsUnique_solution hμ, fun μ j =>
     ⟨M.concaveOn_cost μ j, M.bestResponse_endpoints μ j⟩,
-    fun ũ hũ => isNashEquilibrium_twoPoint_iff hũ, fun hT hlt =>
-    ⟨fun μ hμ hne => M.eq_twoPoint_of_isNashEquilibrium hT hlt hμ hne,
-      fun hs ũ hũ hne => twoPoint_forms hT hlt hs hũ hne⟩,
+    fun ũ hũ => isNashEquilibrium_twoPoint_iff hũ, fun hT =>
+    ⟨fun μ hμ hne => M.eq_twoPoint_of_isNashEquilibrium hT hμ hne,
+      fun hlt hs ũ hũ hne => twoPoint_forms hT hlt hs hũ hne⟩,
     fun hum => isNashEquilibrium_twoPoint_zero hum, fun μ hμ j =>
     ⟨fun ν hν => tendsto_deviation_cost hμ j hν, exists_hasDerivWithinAt_costVariance hμ j⟩,
     fun μ hμ C hns => ?_, fun μ hμ C hns hV => isGNE_iff_twoPoint hμ hns hV⟩

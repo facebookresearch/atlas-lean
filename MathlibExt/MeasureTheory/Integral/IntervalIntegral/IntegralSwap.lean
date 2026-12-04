@@ -68,7 +68,8 @@ finite measure on `ℝ` with `ρ Kᶜ = 0` for a compact set `K`, and let `g : �
 continuous. Then for all `s t : ℝ`,
 `∫ (∫ τ in s..t, g u τ) dρ(u) = ∫ τ in s..t, (∫ g u τ dρ(u))`.
 
-Source: standard (Fubini's theorem for a bounded continuous integrand). -/
+Source: standard (Fubini's theorem for a bounded continuous integrand; W. Rudin, Real and
+Complex Analysis, 3rd ed., Theorem 8.8). -/
 theorem integral_intervalIntegral_swap_of_continuous {ρ : Measure ℝ} [IsFiniteMeasure ρ]
     {K : Set ℝ} (hK : IsCompact K) (hρ : ρ Kᶜ = 0) {g : ℝ → ℝ → ℝ}
     (hg : Continuous (Function.uncurry g)) (s t : ℝ) :
