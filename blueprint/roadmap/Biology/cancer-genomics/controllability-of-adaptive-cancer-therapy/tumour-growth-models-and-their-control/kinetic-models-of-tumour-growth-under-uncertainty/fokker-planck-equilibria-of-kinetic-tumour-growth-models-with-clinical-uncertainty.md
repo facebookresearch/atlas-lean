@@ -14,13 +14,11 @@ with no-flux boundary condition at $x = 0$.
 
 For each $\mathbf{z}$ it has a unique equilibrium, $f^\infty(\mathbf{z},x) \propto x^{-2}\exp\big(\int^x \frac{2\Phi_\delta(s/x_L)}{\sigma^2 s}\,ds\big)$. With $\gamma = \sigma^2/\mu(\mathbf{z})$:
 
-1. (Gompertz, $\delta \to 0$.) $f^\infty$ is lognormal,
+**Gompertz ($\delta \to 0$).** $f^\infty$ is lognormal,
 
 $$f^\infty(\mathbf{z},x) = \frac{1}{\sqrt{2\pi\gamma}\,x}\exp\Big(-\frac{(\log x - k)^2}{2\gamma}\Big), \qquad k = \log x_L - \gamma.$$
 
-The source prints this density as $\frac{1}{\sqrt{2\gamma\pi}\,x}\exp\big(-\frac{(\log x - k)}{2\gamma}\big)$, without the square; the square is restored here, since that is the lognormal law with mean $k$ and variance $\gamma$ of $\log x$ that the $\delta \to 0$ limit of the equilibrium gives.
-
-2. (von Bertalanffy, $-1 \le \delta < 0$.) $f^\infty$ is an Amoroso (generalised inverse gamma) distribution,
+**von Bertalanffy ($-1 \le \delta < 0$).** $f^\infty$ is an Amoroso (generalised inverse gamma) distribution,
 
 $$f^\infty(\mathbf{z},x) = \frac{|\delta|}{\Gamma(k/|\delta|)}\frac{\theta^k}{x^{k+1}}\exp\Big(-\Big(\frac{\theta}{x}\Big)^{|\delta|}\Big), \qquad k = \frac{1}{\gamma|\delta|} + 1, \quad \theta = x_L\Big(\frac{1}{\gamma\delta^2}\Big)^{1/|\delta|},$$
 
@@ -30,7 +28,7 @@ with fat, polynomially decaying tails, i.e. a higher probability of very large t
 
 $$\partial_\tau \hat f_k = \partial_x\Big[\sum_{h=0}^M \mathbf{A}_{kh}\hat f_h + D(x)\,\partial_x \hat f_k\Big], \qquad k = 0,\dots,M,$$
 
-where $\mathbf{A}_{kh}(x) = \mathcal{A}_{kh}(x) + \sigma^2 x\,\delta_{kh}$ with $\mathcal{A}_{kh}(x) = -\int x\,\Phi_\delta(x/x_L,\mathbf{z})\,\Psi_k(\mathbf{z})\Psi_h(\mathbf{z})\rho(\mathbf{z})\,d\mathbf{z}$, so that $\mathbf{A}_{kh} = \mathbf{A}_{hk}$, and $D(x) = \sigma^2x^2/2 > 0$ for $x > 0$. Its solutions are taken regular enough that the integrals $\int_0^\infty \hat f_k^2\,dx$ and those of the energy computation exist, and such that $\hat f_k\big(\sum_h \mathbf{A}_{kh}\hat f_h + D\,\partial_x \hat f_k\big)$ and $\mathbf{A}_{kh}\hat f_k\hat f_h$ vanish as $x \to 0^+$ and as $x \to \infty$.
+where $\mathbf{A}_{kh}(x) = \mathcal{A}_{kh}(x) + \sigma^2 x\,\delta_{kh}$ with $\mathcal{A}_{kh}(x) = -\int x\,\Phi_\delta(x/x_L,\mathbf{z})\,\Psi_k(\mathbf{z})\Psi_h(\mathbf{z})\rho(\mathbf{z})\,d\mathbf{z}$, so that $\mathbf{A}_{kh} = \mathbf{A}_{hk}$, and $D(x) = \sigma^2x^2/2 > 0$ for $x > 0$. Its solutions are taken regular enough that the integrals $\int_0^\infty \hat f_k^2\,dx$ exist, and such that $\hat f_k\big(\sum_h \mathbf{A}_{kh}\hat f_h + D\,\partial_x \hat f_k\big)$ and $\mathbf{A}_{kh}\hat f_k\hat f_h$ vanish as $x \to 0^+$ and as $x \to \infty$.
 
 ## Remarks
 
@@ -38,9 +36,11 @@ The source requires that $\Phi^\epsilon_\delta$ "is of order $\epsilon$" (Sectio
 
 The source says that the lognormal equilibrium "is characterised by slim tails with exponential decay" (Section 2.2, after equation (13)). Its tail does not decay exponentially: for $X$ with this law, $\mathbb P(X > x) = \mathbb P(\log X > \log x)$ decays like $e^{-(\log x - k)^2/(2\gamma)}$ up to a factor of order $1/\log x$, more slowly than $e^{-cx}$ for every $c > 0$ (derived).
 
+The source prints the Gompertz equilibrium with the exponent $-(\log x - k)/(2\gamma)$, without the square (Section 2.2, after equation (13)), and calls it the lognormal distribution; the lognormal density, stated above, has the exponent $-(\log x - k)^2/(2\gamma)$.
+
 The stochastic Galerkin system is the source's equation (29), written as (30), with $\mathbf{A} = \{\mathcal{A}_{kh} + \sigma^2 x\,\mathbb{I}\}$ and $D(x) = x^2\sigma^2/2$ (Section 5.1); the source's proof of Theorem 5.1 uses "the symmetry of $\mathbf{A}$" and integrates by parts on $(0,\infty)$, and the source assumes the solution "sufficiently regular" (Section 5.1); the vanishing boundary terms and the existence of the integrals are left implicit there.
 
-For this system the source's Theorem 5.1 states: if $\|\partial_x \mathbf{A}_{kh}\|_{L^\infty} \le C_A$ (the source writes $\mathcal{A}_{kh}$) for every $k, h = 0,\dots,M$ and $D(x) > 0$ for every $x > 0$, then $\|\hat{\mathbf{f}}\|_{L^2}^2 \le e^{C_A t}\|\hat{\mathbf{f}}(0)\|_{L^2}^2$ (Section 5.1). This bound does not hold in general (derived): take $M = 1$, $z$ uniform on $[-1, 1]$, $\Psi_0 = 1$, $\Psi_1 = \sqrt3\,z$, $\delta \equiv -1$, $\mu(z) = 1/2 + 0.4z \in [0.1, 0.9]$, any constant $x_L$ and $\sigma^2 = 0.1$, so that $D = \sigma^2x^2/2 > 0$. Then $-x\Phi_{-1} = (\mu/2)(x - x_L)$, so $\partial_x\mathcal{A} = \mathbb E[(\mu/2)\Psi\Psi^\top]$ has diagonal entries $0.25$ and off-diagonal entries $0.2/\sqrt3 \approx 0.1155$, and $C_A$ is $0.25$ with the hypothesis on $\mathcal{A}$, or $0.35$ with it on $\mathbf{A}$. For $\hat{\mathbf{f}}(0) = (g, g)$ with $g(x) = \exp\big(-(\log x)^2/4\big)$, for which $\int_0^\infty x^2 g'^2\,dx = \frac12\int_0^\infty g^2\,dx$, the energy identity $\frac{d}{d\tau}\|\hat{\mathbf{f}}\|_{L^2}^2 = \int_0^\infty \hat{\mathbf{f}}\cdot(\partial_x\mathcal{A} + \sigma^2\mathbb{I})\hat{\mathbf{f}}\,dx - \sigma^2\int_0^\infty x^2|\partial_x\hat{\mathbf{f}}|^2\,dx$ gives, at $\tau = 0$, $\frac{d}{d\tau}\|\hat{\mathbf{f}}\|_{L^2}^2 = 0.4155\,\|\hat{\mathbf{f}}\|_{L^2}^2$, which exceeds $0.35\,\|\hat{\mathbf{f}}\|_{L^2}^2$, so the bound fails for small $\tau > 0$.
+For this system the source's Theorem 5.1 states: if $\|\partial_x \mathcal{A}_{kh}\|_{L^\infty} \le C_A$ for every $k, h = 0,\dots,M$ and $D(x) > 0$ for every $x > 0$, then $\|\hat{\mathbf{f}}\|_{L^2}^2 \le e^{C_A t}\|\hat{\mathbf{f}}(0)\|_{L^2}^2$ (Section 5.1). This bound does not hold in general (derived): take $M = 1$, $z$ uniform on $[-1, 1]$, $\Psi_0 = 1$, $\Psi_1 = \sqrt3\,z$, $\delta \equiv -1$, $\mu(z) = 1/2 + 0.4z \in [0.1, 0.9]$, any constant $x_L$ and $\sigma^2 = 0.1$, so that $D = \sigma^2x^2/2 > 0$. Then $-x\Phi_{-1} = (\mu/2)(x - x_L)$, so $\partial_x\mathcal{A} = \mathbb E[(\mu/2)\Psi\Psi^\top]$ has diagonal entries $0.25$ and off-diagonal entries $0.2/\sqrt3 \approx 0.1155$, and $C_A$ is $0.25$ with the hypothesis on $\mathcal{A}$, or $0.35$ with it on $\mathbf{A}$. For $\hat{\mathbf{f}}(0) = (g, g)$ with $g(x) = \exp\big(-(\log x)^2/4\big)$, for which $\int_0^\infty x^2 g'^2\,dx = \frac12\int_0^\infty g^2\,dx$, the energy identity $\frac{d}{d\tau}\|\hat{\mathbf{f}}\|_{L^2}^2 = \int_0^\infty \hat{\mathbf{f}}\cdot(\partial_x\mathcal{A} + \sigma^2\mathbb{I})\hat{\mathbf{f}}\,dx - \sigma^2\int_0^\infty x^2|\partial_x\hat{\mathbf{f}}|^2\,dx$ gives, at $\tau = 0$, $\frac{d}{d\tau}\|\hat{\mathbf{f}}\|_{L^2}^2 = 0.4155\,\|\hat{\mathbf{f}}\|_{L^2}^2$, which exceeds $0.35\,\|\hat{\mathbf{f}}\|_{L^2}^2$, so the bound fails for small $\tau > 0$.
 
 ## Expansion
 
