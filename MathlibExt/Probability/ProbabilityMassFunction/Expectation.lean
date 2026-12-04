@@ -226,6 +226,20 @@ theorem expect_map [Fintype α] [MeasurableSpace β]
     (fun a ha => Finset.mem_image_of_mem g ha)]
   exact Finset.sum_congr rfl fun a _ => rfl
 
+-- Expectation under a bind, on finite types: the expectation of `g` under `p.bind f` is the
+-- expectation under `p` of `a ↦ (f a).expect g`, as `(p.bind f) b = ∑ a, p a * f a b`.
+theorem expect_bind [Finite α] [Finite β] [MeasurableSpace β] [MeasurableSingletonClass β]
+    (p : PMF α) (f : α → PMF β) (g : β → ℝ) :
+    (p.bind f).expect g = p.expect fun a => (f a).expect g := by
+  have := Fintype.ofFinite α
+  have := Fintype.ofFinite β
+  simp_rw [expect_eq_sum, bind_apply, tsum_fintype, Finset.mul_sum]
+  rw [Finset.sum_comm]
+  refine Finset.sum_congr rfl fun b _ => ?_
+  rw [ENNReal.toReal_sum fun a _ => ENNReal.mul_ne_top (apply_ne_top _ _) (apply_ne_top _ _),
+    Finset.sum_mul]
+  exact Finset.sum_congr rfl fun a _ => by rw [ENNReal.toReal_mul, mul_assoc]
+
 /-- **Expectation of an indicator.** Let $p$ be a probability mass function on a finite measurable
 space $\alpha$ in which singletons are measurable, and let $q$ be a property of elements of
 $\alpha$. The expectation under $p$ of the function equal to $1$ where $q$ holds and $0$ elsewhere
