@@ -6,7 +6,7 @@ For a spectral prestack X and a connective commutative algebra A in D_qc(X), Spe
 
 - [Spectral prestack on connective commutative ring spectra](spectral-prestack.md)
 - [Full affine diagram of spectral module categories](spectral-affine-module-diagram.md)
-- [Commutative algebras in a symmetric monoidal infinity-category](../../../../CategoryTheory/monoidal-categories/infinity-operads/commutative-algebras/commutative-algebra-infinity-category.md)
+- [Commutative algebras in a symmetric monoidal infinity-category](../../../../CategoryTheory/monoidal-categories/higher-algebra/infinity-operads/commutative-algebras/commutative-algebra-infinity-category.md)
 
 ## Sources
 

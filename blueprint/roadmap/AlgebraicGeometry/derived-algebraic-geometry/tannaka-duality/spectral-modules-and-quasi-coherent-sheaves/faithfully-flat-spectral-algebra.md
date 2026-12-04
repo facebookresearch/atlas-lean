@@ -4,7 +4,7 @@ A map A→B of connective commutative ring spectra is faithfully flat if π0(A)�
 
 ## Depends on
 
-- [Commutative algebras in a symmetric monoidal infinity-category](../../../../CategoryTheory/monoidal-categories/infinity-operads/commutative-algebras/commutative-algebra-infinity-category.md)
+- [Commutative algebras in a symmetric monoidal infinity-category](../../../../CategoryTheory/monoidal-categories/higher-algebra/infinity-operads/commutative-algebras/commutative-algebra-infinity-category.md)
 
 ## Sources
 

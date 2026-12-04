@@ -9,10 +9,10 @@ comparison.
 
 ## Depends on
 
-- [Categorical Eilenberg–Watts for stable E-linear categories](../../monoidal-categories/derived-morita-theory/module-categories-and-linear-functors/higher-eilenberg-watts.md)
+- [Categorical Eilenberg–Watts for stable E-linear categories](../../monoidal-categories/higher-algebra/derived-morita-theory/module-categories-and-linear-functors/higher-eilenberg-watts.md)
 - [Stable Ind-completion recovers compact objects](../../accessible-and-presentable-categories/infinity-categories/accessibility-and-ind-categories/stable-ind-compact-reconstruction.md)
 - [Symmetric monoidal infinity-n-category](../cobordism-hypothesis/symmetric-monoidal-infinity-n-category.md)
-- [Presentable stable E-linear category](../../monoidal-categories/derived-morita-theory/stable-linear-categories/presentable-e-linear-category.md)
+- [Presentable stable E-linear category](../../monoidal-categories/higher-algebra/derived-morita-theory/stable-linear-categories/presentable-e-linear-category.md)
 
 ## Sources
 

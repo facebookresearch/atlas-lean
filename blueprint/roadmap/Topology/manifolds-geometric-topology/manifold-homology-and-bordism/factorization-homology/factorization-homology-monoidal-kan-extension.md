@@ -9,7 +9,7 @@ The disk-over-(M disjoint-union N) category is the product of the two disk-over-
 ## Depends on
 
 - [Factorization homology](factorization-homology.md)
-- [Presentably symmetric monoidal infinity-category](../../../../CategoryTheory/monoidal-categories/derived-morita-theory/monoidal-categories-and-algebras/presentably-symmetric-monoidal-infinity-category.md)
+- [Presentably symmetric monoidal infinity-category](../../../../CategoryTheory/monoidal-categories/higher-algebra/derived-morita-theory/monoidal-categories-and-algebras/presentably-symmetric-monoidal-infinity-category.md)
 
 ## Proof depends on
 
