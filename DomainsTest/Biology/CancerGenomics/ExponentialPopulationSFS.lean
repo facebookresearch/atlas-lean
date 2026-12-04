@@ -51,6 +51,27 @@ example : individualLaw (PMF.pure 0) (univ ×ˢ ({2} ×ˢ univ)) = 0 := by
 
 example (u : PMF ℕ) : noiseLaw u univ = 1 := measure_univ
 
+theorem noiseLaw_offspring_root (u : PMF ℕ) (n : ℕ) :
+    noiseLaw u {ω | offspring ω [] = n} = u n := by
+  have hset : {ω : Noise | offspring ω [] = n} =
+      (↑({[]} : Finset Individual) : Set Individual).pi fun _ ↦ univ ×ˢ ({n} ×ˢ univ) := by
+    ext ω
+    simp [offspring]
+  rw [hset, noiseLaw, Measure.infinitePi_pi _ fun _ _ ↦
+      MeasurableSet.univ.prod ((measurableSet_singleton n).prod MeasurableSet.univ),
+    Finset.prod_singleton, individualLaw, Measure.prod_prod, Measure.prod_prod,
+    PMF.toMeasure_apply_singleton _ _ (measurableSet_singleton n)]
+  simp
+
+-- The ancestor has two offspring with probability `u 2`.
+example (u : PMF ℕ) : noiseLaw u {ω | offspring ω [] = 2} = u 2 :=
+  noiseLaw_offspring_root u 2
+
+-- Under the point mass at `0` offspring, the ancestor has two offspring with probability `0`.
+example : noiseLaw (PMF.pure 0) {ω | offspring ω [] = 2} = 0 := by
+  rw [noiseLaw_offspring_root]
+  simp [PMF.pure_apply]
+
 /-! ### Deterministic noises -/
 
 /-- The clock coordinate `e⁻¹`, a lifetime of one time unit at rate `1`. -/

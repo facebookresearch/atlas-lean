@@ -690,7 +690,10 @@ private lemma singletonFraction_pos {p : ℝ} (hp0 : 0 < p) (hp1 : p < 1) :
   exact div_pos_of_neg_of_neg (by linarith) (mul_neg_of_pos_of_neg hp0 hL)
 
 /-- **The singleton proportion function at `p = 1`.** `φ₁(1) = 0`, from Lean's `ln 0 = 0` and
-`x / 0 = 0`. -/
+`x / 0 = 0`.
+
+Source: E. B. Gunnarsson, K. Leder and X. Zhang, Stoch. Process. Appl. 182 (2025) 104565,
+arXiv:2307.03346, Section 5, the paragraph after Eq. (37) (the extension `φ₁⁻¹(0) := 1`). -/
 theorem singletonFraction_one : singletonFraction 1 = 0 := by
   simp [singletonFraction]
 
