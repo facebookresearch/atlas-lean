@@ -9,3 +9,4 @@ Lineages that randomize offspring phenotypes across environments that fluctuate 
 - [Competitive bet-hedging game between two lineages](competitive-game.md)
 - [Kelly bet-hedging as the unique competitive equilibrium](kelly-bet-hedging-as-the-unique-competitive-equilibrium.md)
 - [Growth-rate variance of a phenotype-switching population in a Markov environment](growth-rate-variance-of-a-phenotype-switching-population-in-a-markov-environment.md)
+- [Cohen Bet Hedging](cohen-bet-hedging/README.md)
