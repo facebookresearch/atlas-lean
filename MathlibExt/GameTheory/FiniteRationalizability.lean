@@ -636,6 +636,32 @@ theorem eq_rationalizableSet_of_reflTransGen (G : StrategicGame ι S) {X : ∀ j
   obtain ⟨μ, hμ, hmax⟩ := hbr i a ha
   exact ⟨μ, hμ, G.isBestReplyToBelief_of_reflTransGen h hμ hmax⟩
 
+/-- **Survivor-supported dominators suffice on reached states** (exercise on restricted games).
+Let `X` be reached from the whole game by a legal schedule and `a ∈ X i`. If some mixture of
+player `i`, with any support, strictly dominates `a` against the opponents' profiles in `X`, then
+some mixture supported on the surviving own actions `X i` does as well. -/
+theorem isStrictlyDominatedIn_of_isStrictlyDominatedByMixed_of_reflTransGen
+    (G : StrategicGame ι S) {X : ∀ j, Set (S j)}
+    (h : Relation.ReflTransGen G.IsStrictDeletionStep ⊤ X) {i : ι} {a : S i} (ha : a ∈ X i)
+    {q : StdSimplex ℝ (S i)} (hq : G.IsStrictlyDominatedByMixed i a q X) :
+    G.IsStrictlyDominatedIn X i a := by
+  by_contra hnd
+  obtain ⟨μ, hμ, hbest⟩ :=
+    (G.exists_isBestReplyToBelief_iff_not_exists_isStrictlyDominatedByMixed i (X i) X ha).2 hnd
+  exact G.not_isBestReplyToBelief_of_isStrictlyDominatedByMixed hq hμ
+    (G.isBestReplyToBelief_of_reflTransGen h hμ hbest)
+
+/-- On a state reached by a legal schedule, strict dominance of a survivor by a mixture with
+unrestricted own support is equivalent to strict dominance by a mixture supported on the surviving
+own actions, against the same opponent profiles. -/
+theorem isStrictlyDominatedIn_iff_exists_isStrictlyDominatedByMixed_of_reflTransGen
+    (G : StrategicGame ι S) {X : ∀ j, Set (S j)}
+    (h : Relation.ReflTransGen G.IsStrictDeletionStep ⊤ X) {i : ι} {a : S i} (ha : a ∈ X i) :
+    G.IsStrictlyDominatedIn X i a ↔
+      ∃ q : StdSimplex ℝ (S i), G.IsStrictlyDominatedByMixed i a q X :=
+  ⟨fun ⟨q, _, hq⟩ ↦ ⟨q, hq⟩,
+    fun ⟨_, hq⟩ ↦ G.isStrictlyDominatedIn_of_isStrictlyDominatedByMixed_of_reflTransGen h ha hq⟩
+
 /-! ### Terminal schedules and rationalizability -/
 
 /-- In a terminal state every survivor is a best reply among the surviving own actions to a joint

@@ -217,7 +217,8 @@ theorem step23 : G.IsStrictDeletionStep X2 X3 := by
     | 0 =>
       intro a ha ha'
       have haT : a = T := by
-        rcases A0_cases a with rfl | rfl | rfl <;> simp [X2, X3, fam, T_ne_B.symm, M_ne_B.symm] at ha ha' ⊢
+        rcases A0_cases a with rfl | rfl | rfl <;>
+          simp [X2, X3, fam, T_ne_B.symm, M_ne_B.symm] at ha ha' ⊢
       subst haT
       refine ⟨StdSimplex.single M, fun b hb ↦ ?_, fun σ hσ ↦ ?_⟩
       · have : b = M := by
@@ -232,6 +233,33 @@ theorem step23 : G.IsStrictDeletionStep X2 X3 := by
     | 1 =>
       intro a ha ha'
       exact absurd ha ha'
+
+/-! ### Survivor-supported dominators suffice on reached states -/
+
+theorem reach2 : Relation.ReflTransGen G.IsStrictDeletionStep ⊤ X2 :=
+  (Relation.ReflTransGen.single step01).tail step12
+
+/-- In `X2 = {T, M} × {R}` the deleted row `B` strictly beats `T` against `R`. -/
+theorem single_B_dominates_T_on_X2 :
+    G.IsStrictlyDominatedByMixed 0 T (StdSimplex.single B) X2 := by
+  intro σ hσ
+  have h1 : σ 1 ∈ ({R} : Set (A 1)) := hσ 1 (by decide)
+  rw [Set.mem_singleton_iff] at h1
+  rw [sum_single_mul]
+  simp only [payoff_row_update, neg_lt_neg_iff, h1]
+  norm_num
+
+/-- The corollary turns the dominator `B`, which is no longer available, into one supported on the
+surviving rows `{T, M}`. -/
+example : G.IsStrictlyDominatedIn X2 0 T :=
+  G.isStrictlyDominatedIn_of_isStrictlyDominatedByMixed_of_reflTransGen reach2
+    (show T ∈ ({T, M} : Set (A 0)) from Or.inl rfl) single_B_dominates_T_on_X2
+
+/-- The equivalence form of the corollary. -/
+example : G.IsStrictlyDominatedIn X2 0 T ↔
+    ∃ q : StdSimplex ℝ (A 0), G.IsStrictlyDominatedByMixed 0 T q X2 :=
+  G.isStrictlyDominatedIn_iff_exists_isStrictlyDominatedByMixed_of_reflTransGen reach2
+    (show T ∈ ({T, M} : Set (A 0)) from Or.inl rfl)
 
 theorem X3_nonempty : ∀ j, (X3 j).Nonempty
   | 0 => ⟨M, rfl⟩
