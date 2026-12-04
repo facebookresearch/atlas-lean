@@ -50,22 +50,33 @@ vanishes.
 * the equilibria with zero prevalence are exactly `(0, z^DFE)` (`Params.isEquilibrium_zero_iff`);
 * `R₀ = ρ(F)` (`Params.R0_eq_spectralRadius`); with fully homogeneous parameters,
   `R₀ = n (β / δ) ξ f^cr(0) / (ζ f^br(0) + ξ f^cr(0))` (`Params.R0_homogeneous`);
-* if `f^br_ij(0) = 0` for all `i, j`, then every `z^DFE_ij = 1`, `F = (β_ij / δ_i)` and `R₀` is
-  the persistence number `ρ(β V⁻¹)` of the static network (`Params.zDFE_eq_one_of_fbr_zero`,
-  `Params.nextGenMatrix_of_fbr_zero`, `Params.R0_eq_persistenceNumber_of_fbr_zero`); with every
-  link density `1` the prevalence equations are the static NIMFA (Lajmanovich–Yorke) system
-  `LevinsNetwork.field β δ` (`Params.prevalenceRate_one`);
+* if `f^br_ij(0) = 0` for all `i, j`, then every `z^DFE_ij = 1` and `R₀ = ρ((β_ij / δ_i))`, the
+  reproduction number of NIMFA on the static network (`Params.zDFE_eq_one_of_fbr_zero`,
+  `Params.nextGenMatrix_of_fbr_zero`; it is also the persistence number `ρ(β V⁻¹)`,
+  `Params.R0_eq_persistenceNumber_of_fbr_zero`);
 * if every `f^br_ij` is non-decreasing and every `f^cr_ij` non-increasing on `[0, 1]³`, both
   continuous at `0` within `[0, 1]³`, and `R₀ < 1`, the disease-free equilibrium is Lyapunov
   stable and attracts every solution (`Params.isStableDFE_and_isGloballyAttractingDFE`);
-* if `R₀ > 1`, there is `ε > 0` such that every solution with every initial prevalence positive
-  leaves the `ε`-neighbourhood of the disease-free equilibrium (`Params.exists_escape`), so the
-  disease-free equilibrium is not Lyapunov stable when every feasible state starts a solution
-  (`Params.not_isStableDFE`);
-* if the awareness functions are continuous on `[0, 1]³`, every `f^cr_ij` is positive there, and
-  the minimum row sum or the minimum column sum of `F` exceeds `1`, then `R₀ > 1`
-  (`Params.one_lt_R0_of_sum`) and there is an equilibrium with every prevalence positive
-  (`Params.exists_endemic_of_one_lt_R0`, with `R₀ > 1` in place of the sum condition).
+* if `R₀ > 1`, the disease-free equilibrium is not Lyapunov stable when every feasible state
+  starts a solution (`Params.not_isStableDFE`).
+
+Not part of that statement, each a declaration of its own:
+
+* `Params.nextGenMatrix_of_fbr_zero` (stated in the source's Section 3.3): if `f^br_ij(0) = 0` for
+  all `i, j`, then `F = (β_ij / δ_i)`;
+* `Params.prevalenceRate_one` (derived here): with every link density `1` the prevalence equations
+  are the static NIMFA (Lajmanovich–Yorke) system `LevinsNetwork.field β δ`;
+* `Params.exists_escape` (derived here): if `R₀ > 1`, there is `ε > 0` such that every solution
+  with every initial prevalence positive leaves the `ε`-neighbourhood of the disease-free
+  equilibrium;
+* `Params.exists_endemic_of_sum` (derived here): if the awareness functions are continuous on
+  `[0, 1]³`, every `f^cr_ij` is positive there, and the minimum row sum or the minimum column sum
+  of `F` exceeds `1`, then there is an equilibrium with every prevalence positive. The source's
+  Theorem 5 states this without continuity and positive link creation, which is false (see the
+  test file);
+* `Params.exists_endemic_of_one_lt_R0` (derived here): the same conclusion with `R₀ > 1` in place
+  of the sum condition, the source's Conjecture 6 under continuity and positive link creation; as
+  stated, the conjecture fails (see the test file).
 
 ## Implementation
 
@@ -321,7 +332,14 @@ theorem zDFE_eq_one_of_fbr_zero (h0 : ∀ i j, p.fbr i j 0 = 0) (i j : ι) : p.z
   rw [zDFE, h0, mul_zero, zero_add, div_self hpos.ne']
 
 omit [Fintype ι] [DecidableEq ι] in
--- No link breaking at zero prevalence: `F = (β_ij / δ_i)_{i,j}`.
+/-- **Without link breaking at zero prevalence, the next-generation matrix of the multigroup
+adaptive NIMFA model is `(β_ij / δ_i)`.** Let `p` be parameters of the model (`Params`). If
+`f^br_ij(0) = 0` for all `i, j`, then the next-generation matrix
+`F = (β_ij z^DFE_ij / δ_i)_{i,j}` (`Params.nextGenMatrix`) equals `(β_ij / δ_i)_{i,j}`, since every
+`z^DFE_ij = 1`.
+
+Source: M. A. Achterberg, M. Sensi and S. Sottile, "A minimal model for multigroup adaptive SIS
+epidemics", Chaos 35 (2025) 033127, Section 3.3 (numbering of arXiv:2407.17639v3). -/
 theorem nextGenMatrix_of_fbr_zero (h0 : ∀ i j, p.fbr i j 0 = 0) :
     p.nextGenMatrix = of fun i j => p.β i j / p.δ i := by
   ext i j
@@ -336,8 +354,15 @@ theorem R0_eq_persistenceNumber_of_fbr_zero (h0 : ∀ i j, p.fbr i j 0 = 0) :
   rfl
 
 omit [DecidableEq ι] in
--- With every link density equal to `1`, the prevalence equations are the static NIMFA
--- (Lajmanovich–Yorke) system `LevinsNetwork.field β δ`.
+/-- **With every link density `1`, the multigroup adaptive NIMFA prevalence equations are the
+static NIMFA system.** Let `p` be parameters of the model (`Params`). For all prevalences `y` and
+every community `i`, the prevalence right-hand side at link densities `z_ij = 1`,
+`-δ_i y_i + (1 - y_i) ∑_j β_ij y_j`, is the right-hand side `LevinsNetwork.field β δ y i` of the
+static NIMFA (Lajmanovich–Yorke) system.
+
+This is our derivation, not a statement of the source. M. A. Achterberg, M. Sensi and S. Sottile,
+Chaos 35 (2025) 033127 (numbering of arXiv:2407.17639v3), remark that the standard NIMFA model
+with link weights `z_ij(0)` is recovered when every `ζ_ij = ξ_ij = 0` (Section 2). -/
 theorem prevalenceRate_one (y : ι → ℝ) (i : ι) :
     p.prevalenceRate y (fun _ _ => 1) i = LevinsNetwork.field p.β p.δ y i := by
   simp only [prevalenceRate, LevinsNetwork.field, mulVec, dotProduct, mul_one]
@@ -985,9 +1010,16 @@ private theorem exists_left_superEigenvector (hR : 1 < p.R0) :
     rw [h2, le_div_iff₀ (p.δ_pos k)] at h1
     linarith
 
--- Repulsion above the threshold: if `R₀ > 1`, there is `ε > 0` such that every solution
--- with every initial prevalence positive leaves the `ε`-neighbourhood of the disease-free
--- equilibrium.
+/-- **Solutions of the multigroup adaptive NIMFA model escape the disease-free equilibrium when
+`R₀ > 1`.** Let `p` be parameters of the model (`Params`) with at least one community, and let
+`R₀ = ρ(M V⁻¹)` with `M_ij = β_ij z^DFE_ij` and `V = diag(δ_i)` (`Params.R0`) exceed `1`. Then
+there is `ε > 0` such that every solution `(y, z)` (`Params.IsSolution`) with `y_i(0) > 0` for
+every community `i` has `‖y(t)‖ ≥ ε` or `‖z(t) - z^DFE‖ ≥ ε` (sup norms) at some time `t ≥ 0`.
+No regularity of the awareness functions is assumed.
+
+Derived here, not stated in the source: Corollary 4 of M. A. Achterberg, M. Sensi and S.
+Sottile, Chaos 35 (2025) 033127 (numbering of arXiv:2407.17639v3), states only that the
+disease-free equilibrium is locally unstable when `R₀ > 1`. -/
 theorem exists_escape [Nonempty ι] (hR : 1 < p.R0) :
     ∃ ε > 0, ∀ (y : ℝ → ι → ℝ) (z : ℝ → ι → ι → ℝ), p.IsSolution y z → (∀ i, 0 < y 0 i) →
       ∃ t, 0 ≤ t ∧ (ε ≤ ‖y t‖ ∨ ε ≤ ‖z t - p.zDFE‖) := by
@@ -1247,8 +1279,20 @@ private theorem isIrreducible_of_pos_iff {A B : Matrix ι ι ℝ} (hA : A.IsIrre
     simp only [toQuiver, h]
   exact ⟨hB, hq ▸ hA.connected⟩
 
--- Existence of an endemic equilibrium above the threshold, for continuous awareness
--- functions and link-creation functions positive on `[0, 1]³`.
+/-- **Endemic equilibrium of the multigroup adaptive NIMFA model when `R₀ > 1`, for continuous
+awareness and positive link creation.** Let `p` be parameters of the model (`Params`) with at
+least one community. If every `f^br_ij` and every `f^cr_ij` is continuous on `[0, 1]³`, every
+`f^cr_ij` is positive on `[0, 1]³`, and `R₀ = ρ(M V⁻¹)` (`Params.R0`) exceeds `1`, then there is
+an equilibrium `(y, z)` (`Params.IsEquilibrium`) with every prevalence `y_i > 0`.
+
+This is our derivation, not a statement of the source. M. A. Achterberg, M. Sensi and S.
+Sottile, Chaos 35 (2025) 033127 (numbering of arXiv:2407.17639v3), state as their Conjecture 6
+that the model admits an equilibrium with every prevalence positive whenever `R₀ > 1`; this
+theorem proves it under continuity and positive link creation. As stated, the conjecture fails:
+the parameters `paramsC` of the test file meet the source's standing assumptions (nonnegative
+rates and awareness functions, an irreducible infection matrix, non-decreasing `f^br_ij` and
+non-increasing `f^cr_ij`, here also continuous) and have `R₀ > 1`, but no equilibrium with every
+prevalence positive. -/
 theorem exists_endemic_of_one_lt_R0 [Nonempty ι]
     (hcont : ∀ i j, ContinuousOn (p.fbr i j) (Icc 0 1) ∧ ContinuousOn (p.fcr i j) (Icc 0 1))
     (hpos : ∀ i j, ∀ x ∈ Icc (0 : ℝ × ℝ × ℝ) 1, 0 < p.fcr i j x) (hR : 1 < p.R0) :
@@ -1580,9 +1624,30 @@ theorem one_lt_R0_of_sum [Nonempty ι]
     _ = (ENNReal.ofReal r).toReal := (ENNReal.toReal_ofReal (zero_lt_one.trans hr).le).symm
     _ ≤ _ := ENNReal.toReal_mono hne hle
 
+omit [DecidableEq ι] in
+/-- **Endemic equilibrium of the multigroup adaptive NIMFA model when the row or column sums of
+`F` exceed `1`, for continuous awareness and positive link creation.** Let `p` be parameters of
+the model (`Params`) with at least one community, and let `F = (β_ij z^DFE_ij / δ_i)_{i,j}`
+(`Params.nextGenMatrix`). If every `f^br_ij` and every `f^cr_ij` is continuous on `[0, 1]³`, every
+`f^cr_ij` is positive on `[0, 1]³`, and every row sum of `F` exceeds `1` or every column sum of
+`F` exceeds `1`, then there is an equilibrium `(y, z)` (`Params.IsEquilibrium`) with every
+prevalence `y_i > 0`.
+
+Derived here, not stated in the source: Theorem 5 of M. A. Achterberg, M. Sensi and S. Sottile,
+Chaos 35 (2025) 033127 (numbering of arXiv:2407.17639v3), states the existence of such an
+equilibrium under the sum condition alone, which is false for continuous monotone awareness
+functions whose link creation vanishes somewhere (see the test file). -/
+theorem exists_endemic_of_sum [Nonempty ι]
+    (hcont : ∀ i j, ContinuousOn (p.fbr i j) (Icc 0 1) ∧ ContinuousOn (p.fcr i j) (Icc 0 1))
+    (hpos : ∀ i j, ∀ x ∈ Icc (0 : ℝ × ℝ × ℝ) 1, 0 < p.fcr i j x)
+    (hsum : (∀ i, 1 < ∑ j, p.nextGenMatrix i j) ∨ (∀ j, 1 < ∑ i, p.nextGenMatrix i j)) :
+    ∃ (y : ι → ℝ) (z : ι → ι → ℝ), p.IsEquilibrium y z ∧ ∀ i, 0 < y i := by
+  classical
+  exact p.exists_endemic_of_one_lt_R0 hcont hpos (p.one_lt_R0_of_sum hsum)
+
 end Params
 
-/-- **Threshold dynamics and endemic equilibria of the multigroup adaptive NIMFA model**
+/-- **Reproduction number and threshold dynamics of the multigroup adaptive NIMFA model**
 (Achterberg, Sensi and Sottile 2025, Section 3). Let `ι` be a finite nonempty set of `n`
 communities and `p` parameters of the model (`Params`: curing rates `δ_i > 0`; infection rates
 `β_ij` forming an irreducible nonnegative matrix; link-breaking and link-creation rates
@@ -1596,28 +1661,37 @@ communities and `p` parameters of the model (`Params`: curing rates `δ_i > 0`; 
 2. `R₀ = ρ(F)`, the largest modulus of a complex eigenvalue of `F`;
 3. if `δ_i = δ`, `β_ij = β`, `ζ_ij = ζ`, `ξ_ij = ξ`, `f^br_ij = f^br` and `f^cr_ij = f^cr` for all
    `i, j`, then `R₀ = n (β / δ) ξ f^cr(0) / (ζ f^br(0) + ξ f^cr(0))`;
-4. if `f^br_ij(0) = 0` for all `i, j`, then every `z^DFE_ij = 1`, `F = (β_ij / δ_i)_{i,j}`, and
-   `R₀ = ρ(β V⁻¹)`, the persistence number `LevinsNetwork.persistenceNumber β δ` of the static
-   network;
-5. with every link density equal to `1`, the prevalence right-hand sides are those of the static
-   NIMFA system `LevinsNetwork.field β δ`, namely `(1 - y_i) ∑_j β_ij y_j - δ_i y_i`;
-6. (after their Theorem 2) if every `f^br_ij` is non-decreasing and every `f^cr_ij`
+4. if `f^br_ij(0) = 0` for all `i, j`, then every `z^DFE_ij = 1` and `R₀ = ρ((β_ij / δ_i)_{i,j})`,
+   the reproduction number of NIMFA on the static network (also its persistence number
+   `LevinsNetwork.persistenceNumber β δ`, by `Params.R0_eq_persistenceNumber_of_fbr_zero`);
+5. (after their Theorem 2) if every `f^br_ij` is non-decreasing and every `f^cr_ij`
    non-increasing on `[0, 1]³` for the componentwise order, every `f^br_ij` and every `f^cr_ij` is
    continuous at `0` within `[0, 1]³`, and `R₀ < 1`, then the disease-free equilibrium
    `(0, z^DFE)` is Lyapunov stable (`Params.IsStableDFE`) and every solution tends to it
    (`Params.IsGloballyAttractingDFE`);
-7. (after their Corollary 4) if `R₀ > 1`, there is `ε > 0` such that every solution with
-   `y_i(0) > 0` for every `i` has `‖y(t)‖ ≥ ε` or `‖z(t) - z^DFE‖ ≥ ε` (sup norms) at some time
-   `t ≥ 0`; and if moreover every feasible state is the initial state of some solution, the
-   disease-free equilibrium is not Lyapunov stable;
-8. (after their Theorem 5) if every `f^br_ij` and every `f^cr_ij` is continuous on `[0, 1]³`, every
-   `f^cr_ij` is positive on `[0, 1]³`, and every row sum of `F` exceeds `1` or every column sum
-   of `F` exceeds `1`, then there is an equilibrium `(y, z)` with every `y_i > 0`.
+6. (their Corollary 4) if `R₀ > 1` and every feasible state is the initial state of some
+   solution, the disease-free equilibrium is not Lyapunov stable. Twice continuously
+   differentiable awareness functions, under which the source's proof works, give such solutions:
+   they are Lipschitz on `[0, 1]³`, so the right-hand side is Lipschitz on the feasible box and
+   points into it on its faces (the awareness functions being nonnegative there), and
+   `MathlibExt.Analysis.ODE.exists_forward_solution_in_Icc` starts a solution at every feasible
+   state.
 
 Solutions (`Params.IsSolution`) are trajectories in the feasible region `[0, 1]^{n + n²}`,
 differentiable at every `t > 0` and right-differentiable at `0`, with derivative given by the
 model; equilibria (`Params.IsEquilibrium`) are feasible states at which every right-hand side
-vanishes. -/
+vanishes.
+
+Source: M. A. Achterberg, M. Sensi and S. Sottile, "A minimal model for multigroup adaptive SIS
+epidemics", Chaos 35 (2025) 033127 (numbering of arXiv:2407.17639v3): Section 2 (the model),
+Sections 3.2–3.3 (`z^DFE`, `F`, `R₀ = ρ(F)` in Eqs. (3)–(4), and the two special cases),
+Theorem 2 (item 5, which the source states without continuity at `0`) and Corollary 4 (item 6,
+whose proof the source defers to van den Driessche and Watmough, who assume twice continuously
+differentiable functions). The source's Theorem 5, an
+endemic equilibrium when the minimum row or column sum of `F` exceeds `1`, is false as stated (see
+the test file); `Params.exists_endemic_of_sum` proves it for continuous awareness functions and
+positive link creation, and `Params.exists_escape` gives a uniform escape from the disease-free
+equilibrium when `R₀ > 1`; both are derived here, not stated in the source. -/
 theorem reproductionNumber_and_equilibria [Nonempty ι] [DecidableEq ι] (p : Params ι) :
     (∀ z : ι → ι → ℝ, p.IsEquilibrium 0 z ↔ z = p.zDFE) ∧
     p.R0 = (spectralRadius ℂ (p.nextGenMatrix.map (algebraMap ℝ ℂ))).toReal ∧
@@ -1626,31 +1700,21 @@ theorem reproductionNumber_and_equilibria [Nonempty ι] [DecidableEq ι] (p : Pa
       (∀ i j, p.fcr i j = g) →
         p.R0 = Fintype.card ι * (β₀ / δ₀) * (ξ₀ * g 0 / (ζ₀ * f 0 + ξ₀ * g 0))) ∧
     ((∀ i j, p.fbr i j 0 = 0) →
-      (∀ i j, p.zDFE i j = 1) ∧ p.nextGenMatrix = of (fun i j => p.β i j / p.δ i) ∧
-        p.R0 = LevinsNetwork.persistenceNumber p.β p.δ) ∧
-    (∀ (y : ι → ℝ) (i : ι),
-      p.prevalenceRate y (fun _ _ => 1) i = LevinsNetwork.field p.β p.δ y i) ∧
+      (∀ i j, p.zDFE i j = 1) ∧
+        p.R0 = (spectralRadius ℂ ((of fun i j => p.β i j / p.δ i).map (algebraMap ℝ ℂ))).toReal) ∧
     ((∀ i j, MonotoneOn (p.fbr i j) (Icc 0 1) ∧ AntitoneOn (p.fcr i j) (Icc 0 1)) →
       (∀ i j, ContinuousWithinAt (p.fbr i j) (Icc 0 1) 0 ∧
         ContinuousWithinAt (p.fcr i j) (Icc 0 1) 0) →
       p.R0 < 1 → p.IsStableDFE ∧ p.IsGloballyAttractingDFE) ∧
     (1 < p.R0 →
-      (∃ ε > 0, ∀ (y : ℝ → ι → ℝ) (z : ℝ → ι → ι → ℝ), p.IsSolution y z →
-        (∀ i, 0 < y 0 i) → ∃ t, 0 ≤ t ∧ (ε ≤ ‖y t‖ ∨ ε ≤ ‖z t - p.zDFE‖)) ∧
-      ((∀ (y₀ : ι → ℝ) (z₀ : ι → ι → ℝ), IsFeasible y₀ z₀ →
+      (∀ (y₀ : ι → ℝ) (z₀ : ι → ι → ℝ), IsFeasible y₀ z₀ →
         ∃ (y : ℝ → ι → ℝ) (z : ℝ → ι → ι → ℝ), p.IsSolution y z ∧ y 0 = y₀ ∧ z 0 = z₀) →
-        ¬ p.IsStableDFE)) ∧
-    ((∀ i j, ContinuousOn (p.fbr i j) (Icc 0 1) ∧ ContinuousOn (p.fcr i j) (Icc 0 1)) →
-      (∀ i j, ∀ x ∈ Icc (0 : ℝ × ℝ × ℝ) 1, 0 < p.fcr i j x) →
-      ((∀ i, 1 < ∑ j, p.nextGenMatrix i j) ∨ (∀ j, 1 < ∑ i, p.nextGenMatrix i j)) →
-      ∃ (y : ι → ℝ) (z : ι → ι → ℝ), p.IsEquilibrium y z ∧ ∀ i, 0 < y i) :=
+        ¬ p.IsStableDFE) :=
   ⟨p.isEquilibrium_zero_iff, p.R0_eq_spectralRadius,
     fun _ _ _ _ _ _ hδ hβ hζ hξ hf hg => p.R0_homogeneous hδ hβ hζ hξ hf hg,
-    fun h0 => ⟨p.zDFE_eq_one_of_fbr_zero h0, p.nextGenMatrix_of_fbr_zero h0,
-      p.R0_eq_persistenceNumber_of_fbr_zero h0⟩,
-    p.prevalenceRate_one,
+    fun h0 => ⟨p.zDFE_eq_one_of_fbr_zero h0, by
+      rw [p.R0_eq_spectralRadius, p.nextGenMatrix_of_fbr_zero h0]⟩,
     fun hmono hcont hR => p.isStableDFE_and_isGloballyAttractingDFE hmono hcont hR,
-    fun hR => ⟨p.exists_escape hR, p.not_isStableDFE hR⟩,
-    fun hcont hpos hsum => p.exists_endemic_of_one_lt_R0 hcont hpos (p.one_lt_R0_of_sum hsum)⟩
+    fun hR => p.not_isStableDFE hR⟩
 
 end Domains.Biology.Epidemiology.MultigroupAdaptiveSIS
