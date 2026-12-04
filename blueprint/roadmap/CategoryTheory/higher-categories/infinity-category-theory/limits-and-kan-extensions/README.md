@@ -17,3 +17,4 @@ The statements below develop limits and kan extensions.
 ## Chapters and statements
 
 - [Relative colimit for an inner fibration](relative-infinity-colimit.md)
+- [Lax equalizers](lax-equalizers/README.md)

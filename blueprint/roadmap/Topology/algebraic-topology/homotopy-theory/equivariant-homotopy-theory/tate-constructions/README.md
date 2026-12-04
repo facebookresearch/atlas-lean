@@ -20,3 +20,7 @@ The articles below develop tate constructions.
 - [The Tate diagonal on free Cp-indexed variables](tate-diagonal-free-cp-variables.md)
 - [The mod-p base case of the Tate orbit lemma](tate-orbit-mod-p-base-case.md)
 - [p-completeness of bounded-below cyclic Tate spectra](bounded-below-cyclic-tate-p-completeness.md)
+- [Relative homotopy orbits of a normal finite subgroup](relative-normal-subgroup-homotopy-orbits.md)
+- [Relative homotopy fixed points of a normal finite subgroup](relative-normal-subgroup-homotopy-fixed-points.md)
+- [The relative norm of a normal finite subgroup](relative-normal-subgroup-norm.md)
+- [The relative Tate spectrum of a normal finite subgroup](relative-normal-subgroup-tate-spectrum.md)
