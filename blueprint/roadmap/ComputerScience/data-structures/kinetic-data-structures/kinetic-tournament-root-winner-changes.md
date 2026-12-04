@@ -17,3 +17,5 @@ For equality, let $s_i=t_0+2^i$ for $1\leq i\leq n$, and use the tangent line $y
 ## Sources
 
 - L. J. Guibas, "Kinetic data structures: a state of the art report", §5, on the worst-case number of external events. <https://doi.org/10.1201/9781439863886-22>
+- [*Computational Geometry*, ETH Zürich, autumn 2013, Chapter 12](https://ti.inf.ethz.ch/ew/courses/CG13/lecture/Chapter%2012.pdf): Observation 12.3 and Lemma 12.5 bound the number of envelope pieces by $\lambda_1(n)=n$ for the negatives of the affine trajectories.
+- [G. D. da Fonseca and C. M. H. de Figueiredo, "Kinetic heap-ordered trees: tight analysis and improved algorithms", *Information Processing Letters* 85(3):165–169, 2003](https://doi.org/10.1016/S0020-0190%2802%2900366-6), Lemma 1: each tangent to $y=t^2$ attains the maximum at some time. Here the tangent abscissae are chosen so that the tournament's crossing times are distinct.

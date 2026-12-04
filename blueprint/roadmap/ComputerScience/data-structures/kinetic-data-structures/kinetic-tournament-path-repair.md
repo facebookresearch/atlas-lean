@@ -16,3 +16,4 @@ Until $t$, the previous state remains correct because no current comparison chan
 ## Sources
 
 - L. J. Guibas, "Kinetic data structures: a state of the art report", §5, "An example KDS". <https://doi.org/10.1201/9781439863886-22>
+- [J. Basch, L. J. Guibas and J. Hershberger, "Data Structures for Mobile Data", *Journal of Algorithms* 31(1):1–28, 1999](https://doi.org/10.1006/jagm.1998.0988), §1.1: winner changes propagate along a path, with a constant number of deschedulings and reschedulings per level.
