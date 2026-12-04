@@ -29,7 +29,7 @@ private lemma coeff_one_qEulerProduct_two_pow (k : ℕ) :
   | zero => simp
   | succ k ih =>
       rw [pow_succ, PowerSeries.coeff_mul, Finset.Nat.sum_antidiagonal_succ]
-      simp [Finset.Nat.antidiagonal_zero, ih, coeff_one_qEulerProduct_two]
+      simp [ih, coeff_one_qEulerProduct_two]
 
 private lemma generalizedCubicPartitionCount_one (c : ℕ) :
     generalizedCubicPartitionCount c 1 = 1 := by
@@ -43,7 +43,6 @@ private lemma generalizedCubicPartitionCount_one (c : ℕ) :
     rw [PowerSeries.coeff_mul, Finset.Nat.sum_antidiagonal_succ]
     simp only [Finset.Nat.antidiagonal_zero, Finset.sum_singleton, zero_add,
       PowerSeries.coeff_zero_eq_constantCoeff, map_pow,
-      constantCoeff_qEulerProduct (le_refl 1),
       constantCoeff_qEulerProduct (by decide : 1 ≤ 2),
       one_pow, mul_one, qEulerProduct_one, coeff_pentagonalSeries_one,
       coeff_one_qEulerProduct_two_pow, mul_zero, zero_add]
