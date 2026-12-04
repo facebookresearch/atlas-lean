@@ -22,11 +22,11 @@ import Mathlib.Tactic.Linarith
 Direct evaluations of the definitions of
 `Domains.Biology.Epidemiology.IncidenceDrivenVaccinationGame` at parameter sets with distinct,
 non-unit values: `PB = (μ, β, ν, k, δ, θ, γ) = (2, 4, 1/2, 3, 1/8, 1/4, 1/16)` (so `𝓡₀ = 8/5`,
-`p_c = 3/8`, `γ_c = 3/32`, `p* = 1/3`, `I* = 1/30`), `PC` with `δ = 1/4`, `γ = 3/64` (so
-`p⁰ = 3/8`), `PA` with `θ = 3/4`, `δ = 1/4`, `γ = 0` (so `W = 12129/5000`), `PG` with
-`ν = 1/3`, `γ = 1/18` (so `q₃ = 1/2 ≠ p* = 1/3` and `W = 1991/441`), and three parameter sets
-around the push threshold `γ̄ = 7/8` for the linear stability of `E^P`, checked from the roots of
-the characteristic polynomial.
+`p_c = 3/8`, `γ_c = 3/32`, `p* = 1/3`, `I* = 1/30`), `PC` with `β = 6`, `δ = 1/4`, `θ = 3/4`,
+`γ = 3/64` (so `p⁰ = 3/8`), `PA` with `θ = 3/4`, `δ = 1/4`, `γ = 0` (so `W = 12129/5000`), `PG` with
+`ν = 1/3`, `γ = 1/18` (so `q₃ = 1/2 ≠ p* = 1/3` and `W = 1991/441`), and three parameter sets around
+the push threshold `γ̄ = 7/8` for the linear stability of `E^P`, checked from the roots of the
+characteristic polynomial.
 -/
 
 @[expose] public noncomputable section
@@ -77,7 +77,7 @@ theorem linCharpoly_eq_charpoly (P : Params) (x : Fin 3 → ℝ) :
   rw [linCharpoly, hd.fderiv, LinearMap.coe_toContinuousLinearMap, LinearMap.toMatrix'_toLin']
 
 private def PB : Params := ⟨2, 4, 1 / 2, 3, 1 / 8, 1 / 4, 1 / 16⟩
-private def PC : Params := ⟨2, 6, 1 / 2, 3, 1 / 4, 1 / 4, 3 / 64⟩
+private def PC : Params := ⟨2, 6, 1 / 2, 3, 1 / 4, 3 / 4, 3 / 64⟩
 private def PA : Params := ⟨2, 4, 1 / 2, 3, 1 / 4, 3 / 4, 0⟩
 private def PG : Params := ⟨2, 4, 1 / 3, 3, 1 / 8, 1 / 4, 1 / 18⟩
 private def xs : Fin 3 → ℝ := ![1 / 2, 1 / 5, 1 / 4]
@@ -267,9 +267,9 @@ private lemma isRoot_vaccinated (γ : ℝ) (z : ℂ) :
   rw [linCharpoly_eq_charpoly, IsRoot.def, e]
   simp [sub_eq_zero, add_eq_zero_iff_eq_neg, or_assoc]
 
-example : IsLinearlyStable { PB with γ := 1 } vaccinatedEquilibrium := by
+example : IsLinearlyStable { PB with γ := 9 / 8 } vaccinatedEquilibrium := by
   intro z hz
-  rcases (isRoot_vaccinated 1 z).1 hz with rfl | rfl | rfl <;> norm_num
+  rcases (isRoot_vaccinated (9 / 8) z).1 hz with rfl | rfl | rfl <;> norm_num
 
 example : IsLinearlyUnstable PB vaccinatedEquilibrium :=
   ⟨((3 * (7 / 8 - 1 / 16) : ℝ) : ℂ), (isRoot_vaccinated (1 / 16) _).2 (Or.inr (Or.inr rfl)),
