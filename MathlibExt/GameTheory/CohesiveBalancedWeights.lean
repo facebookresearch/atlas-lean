@@ -17,8 +17,9 @@ public import MathlibExt.GameTheory.ShapleyValueAxioms
 A game is cohesive when no partition of the players earns more than the grand coalition. Integral
 balanced weights are exactly the indicators of the partitions of the players
 (`ApproximateCore.isIntegralBalancedWeights_iff_exists_finpartition`), and the weighted worth of
-such an indicator is the total worth of the partition's parts. So a game is cohesive exactly when
-the balancedness inequality `∑_S λ_S v(S) ≤ v(N)` holds for every integral balanced family. In
+such an indicator is the total worth of the partition's parts. Combining these facts gives the
+equivalence derived here: a game is cohesive exactly when the balancedness inequality
+`∑_S λ_S v(S) ≤ v(N)` holds for every integral balanced family. In
 particular every balanced game is cohesive, since balancedness asks for the inequality over all
 balanced families.
 
@@ -51,11 +52,8 @@ private theorem sum_indicator_mul_charFun (v : CoopGame Player)
   simp only [ite_mul, one_mul, zero_mul]
   rw [Finset.sum_ite_mem, Finset.univ_inter]
 
-/-- **Cohesion is balancedness for integral weights.** A game on a finite player type is cohesive
-(Osborne and Rubinstein 1994, Definition 258.1) exactly when `∑_S λ_S v(S) ≤ v(N)` for every
-collection of integral balanced weights `λ` (weights `0` or `1` on nonempty coalitions covering
-every player once). The integral balanced weights are the indicators of the partitions of the
-players, and the weighted worth of an indicator is the total worth of the partition's parts. -/
+/-- A finite-player game is cohesive exactly when `∑_S λ_S v(S) ≤ v(N)` for every integral
+balanced family of weights `λ`. -/
 theorem isCohesive_iff_forall_isIntegralBalancedWeights (v : CoopGame Player) :
     IsCohesive v ↔ ∀ w : Finset Player → ℝ, IsIntegralBalancedWeights w →
       ∑ S : Finset Player, w S * v.charFun (S : Set Player) ≤ v.charFun Set.univ := by
