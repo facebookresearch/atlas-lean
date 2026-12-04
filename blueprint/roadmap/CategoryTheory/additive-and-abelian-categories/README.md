@@ -9,3 +9,5 @@ Categories enriched in abelian groups and modules: preadditive, additive and lin
 - [Semisimple objects and categories](semisimple-objects-and-categories/README.md)
 
 - [Additive and abelian categories: a curriculum guide](curriculum/README.md)
+
+- [Additive yoneda embedding](additive-yoneda-embedding/README.md)

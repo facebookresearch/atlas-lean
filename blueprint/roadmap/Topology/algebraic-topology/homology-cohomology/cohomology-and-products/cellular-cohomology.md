@@ -14,7 +14,7 @@ Universal coefficients makes the relative cellular cohomology vanish outside its
 ## Proof depends on
 
 - [Universal coefficients for singular cohomology](universal-coefficient-theorem-cohomology.md)
-- [The cohomology long exact sequence of a pair](../cohomology-long-exact-sequence-pair.md)
+- [The cohomology long exact sequence of a pair](../singular-cohomology/relative-cochain-sequence/full-native-cohomology-sequence-comparison.md)
 
 ## Sources
 

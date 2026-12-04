@@ -1,6 +1,7 @@
 # Hom Cochain Short Complex
 
-Reversed Hom cochain short complex of a chain sequence.
+Let $C$ be preadditive, with object universe $u$ and morphism universe $v$, and let $G\in C$. For a short complex $S$ of nonnegative chain complexes, its existing reversed Hom cochain short complex has object order $\operatorname{Hom}(S_3,G)$, $\operatorname{Hom}(S_2,G)$, $\operatorname{Hom}(S_1,G)$. Its arrows are the contravariant Hom maps of the two chain arrows.
 
-For a short complex `S` of chain complexes and coefficient `G`, apply the contravariant Hom
-cochain functor to `S.op`. The object order is `Hom(S.X₃,G)`, `Hom(S.X₂,G)`, `Hom(S.X₁,G)`.
+## Sources
+
+- [Checked native definition and complete guards](https://github.com/facebookresearch/atlas-lean/blob/fa05a3312853bb4da271e6710e5ed66a2e498928/MathlibExt/Algebra/Homology/HomCochainComplexShortExact.lean#L49), `HomologicalComplex.homCochainShortComplex`.

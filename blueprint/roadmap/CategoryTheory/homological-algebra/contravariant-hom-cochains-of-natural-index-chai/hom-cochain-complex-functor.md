@@ -1,6 +1,7 @@
 # Hom Cochain Complex Functor
 
-Contravariant Hom cochain functor with a fixed coefficient.
+Let $C$ be preadditive, with object universe $u$ and morphism universe $v$, and let $G\in C$. The existing native contravariant functor on nonnegative chain complexes has degree-$n$ group $\operatorname{Hom}_C(K_n,G)$ in $\mathrm{Ab}_v$. Its coboundary sends $\varphi$ to $\varphi\circ d_{n+1}$, and a chain map $f:K\to L$ induces the cochain map from $\operatorname{Hom}(L,G)$ to $\operatorname{Hom}(K,G)$ by precomposition with $f_n$. This is the positive opposite-complex/additive-Yoneda model.
 
-For `G : C`, take a natural-index chain complex `K` to the cochain complex with degree-`n`
-additive group `K.X n ⟶ G`. A chain map acts by precomposition, reversing its direction.
+## Sources
+
+- [Checked native definition and complete guards](https://github.com/facebookresearch/atlas-lean/blob/fa05a3312853bb4da271e6710e5ed66a2e498928/MathlibExt/Algebra/Homology/HomCochainComplex.lean#L48), `HomologicalComplex.homCochainComplexFunctor`.

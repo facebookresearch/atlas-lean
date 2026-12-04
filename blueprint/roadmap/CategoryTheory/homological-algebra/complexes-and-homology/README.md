@@ -97,3 +97,9 @@ Chain and cochain complexes indexed by complex shapes, short complexes, homology
 - [Limits and colimits of complexes](limits-and-colimits-of-complexes/README.md)
 
 - [Homology sequences of short exact complexes](homology-sequences-of-short-exact-complexes/README.md)
+
+- [Opposite complexes and duality](opposite-complexes-and-duality/README.md)
+
+- [Additivity and linearity of homology](additivity-and-linearity-of-homology/README.md)
+
+- [Category of short complexes](category-of-short-complexes/README.md)
