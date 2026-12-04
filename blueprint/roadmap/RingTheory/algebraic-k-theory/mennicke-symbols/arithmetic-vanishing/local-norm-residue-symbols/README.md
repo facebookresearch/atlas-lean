@@ -12,3 +12,7 @@ The arithmetic Artin convention fixes the BMS pairing and its tame and product f
 - [Tame evaluation with a unit first argument](tame-unit-first-local-symbol-formula.md)
 - [Archimedean norm-residue symbols](archimedean-norm-residue-symbol.md)
 - [The product of the local norm-residue symbols is one](global-product-of-local-norm-residue-symbols.md)
+
+- [A principal unit admits a primitive local-symbol value on units](principal-unit-primitive-local-symbol-value.md)
+
+- [Norm cosets preserve local-symbol values](norm-cosets-preserve-local-symbol-values.md)
