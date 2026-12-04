@@ -36,8 +36,8 @@ For finitely many bidders and items with arbitrary real bundle valuations `v`:
 ## References
 
 * Liad Blumrosen and Noam Nisan, "Combinatorial Auctions", Chapter 11 of *Algorithmic Game
-  Theory*, Cambridge University Press, 2007: §11.3.2, Proposition 11.13 and Theorems 11.15
-  and 11.16.
+  Theory*, Cambridge University Press, 2007: §11.3.2, Theorem 11.13 (both forms of the first
+  welfare theorem), Theorem 11.15 (second welfare theorem) and Corollary 11.16 (existence).
 -/
 
 @[expose] public section
@@ -75,7 +75,7 @@ end Prices
 /-- **First welfare theorem, integral form.** For arbitrary real valuations, a Walrasian
 allocation `A` has at least the welfare of every feasible allocation `B`, that is, every
 family of pairwise disjoint bundles, which need not cover all items. See Blumrosen and Nisan
-(2007), Proposition 11.13. -/
+(2007), §11.3.2, Theorem 11.13. -/
 theorem IsWalrasian.welfare_le {v : ι → Finset M → ℝ} {A : ι → Finset M} {p : M → ℝ}
     (h : IsWalrasian v A p) {B : ι → Finset M} (hB : Set.univ.PairwiseDisjoint B) :
     ∑ i, v i (B i) ≤ ∑ i, v i (A i) := by
@@ -111,7 +111,7 @@ theorem IsWalrasian.dualObjective_eq_welfare (h : IsWalrasian v A p) :
 
 /-- **First welfare theorem, fractional form.** If every empty-bundle value is nonnegative, a
 Walrasian allocation has at least the objective of every feasible fractional solution of the
-configuration LP. See Blumrosen and Nisan (2007), Theorem 11.15. -/
+configuration LP. See Blumrosen and Nisan (2007), §11.3.2, Theorem 11.13. -/
 theorem IsWalrasian.primalObjective_le (h : IsWalrasian v A p) (h0 : ∀ i, 0 ≤ v i ∅)
     {x : ι → Finset M → ℝ} (hx : x ∈ (configurationLP v).primalFeasible) :
     (configurationLP v).primalObjective x ≤ ∑ i, v i (A i) :=
@@ -203,7 +203,7 @@ theorem IsDualOptimal.isWalrasian (hopt : IsPrimalOptimal v (allocationIndicator
 /-- **Second welfare theorem.** For arbitrary real valuations, if the indicator of an allocation
 `A` is an optimal solution of the full configuration LP, then `A` is feasible and some
 nonnegative prices support it as a Walrasian equilibrium. The prices are obtained from strong
-duality, not assumed. See Blumrosen and Nisan (2007), Theorem 11.16. -/
+duality, not assumed. See Blumrosen and Nisan (2007), §11.3.2, Theorem 11.15. -/
 theorem exists_isWalrasian_of_isPrimalOptimal_allocationIndicator
     (hopt : IsPrimalOptimal v (allocationIndicator A)) : ∃ p, IsWalrasian v A p := by
   obtain ⟨-, ⟨u, p⟩, -, hup, -⟩ := exists_isPrimalOptimal_isDualOptimal v
@@ -368,8 +368,7 @@ end Integral
 /-- **Walrasian equilibria exist exactly when the LP has an integral optimum.** If every
 empty-bundle value is nonnegative, some allocation and nonnegative prices form a Walrasian
 equilibrium if and only if the configuration LP has an optimal solution with all weights in
-`{0, 1}`. In that case the allocation `allocationOf x` of any such optimum is Walrasian. See
-Blumrosen and Nisan (2007), Theorems 11.15 and 11.16. -/
+`{0, 1}`. See Blumrosen and Nisan (2007), §11.3.2, Corollary 11.16. -/
 theorem exists_isWalrasian_iff_exists_isIntegral_isPrimalOptimal {v : ι → Finset M → ℝ}
     (h0 : ∀ i, 0 ≤ v i ∅) :
     (∃ A p, IsWalrasian v A p) ↔ ∃ x, IsPrimalOptimal v x ∧ IsIntegral x := by
