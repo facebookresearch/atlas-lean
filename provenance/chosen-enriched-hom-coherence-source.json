@@ -4,8 +4,8 @@
     {
       "module": "MathlibExt.AlgebraicTopology.ModelCategory.BifibrantEnrichedHomComparison",
       "path": "MathlibExt/AlgebraicTopology/ModelCategory/BifibrantEnrichedHomComparison.lean",
-      "sha256": "198bae70194462eee1f820c73484e918d455f56d995cb92b75aa13a125b695b7",
-      "lines": 163
+      "sha256": "dbd1dbddf9e4648ce00fad08dd4a8a225e5e3f815cd80fcffb6ed733a12d5807",
+      "lines": 166
     },
     {
       "module": "MathlibExt.AlgebraicTopology.ModelCategory.BrownSourceFunctor",
@@ -22,8 +22,8 @@
     {
       "module": "MathlibExt.AlgebraicTopology.ModelCategory.ChosenEnrichedHomLocalization",
       "path": "MathlibExt/AlgebraicTopology/ModelCategory/ChosenEnrichedHomLocalization.lean",
-      "sha256": "e1c8067855d50235eea3ce66bd43893f45dd034176a3727743bd7be8bd7ff74b",
-      "lines": 244
+      "sha256": "41499241a11fbc28448d8bcbf49ac408927bdd280f48d4174fc8f4bb901bf829",
+      "lines": 255
     },
     {
       "module": "MathlibExt.AlgebraicTopology.ModelCategory.EnrichedHomClassesFromAdjunctions",
@@ -34,8 +34,8 @@
     {
       "module": "MathlibExt.AlgebraicTopology.ModelCategory.EnrichedReplacementChoiceIso",
       "path": "MathlibExt/AlgebraicTopology/ModelCategory/EnrichedReplacementChoiceIso.lean",
-      "sha256": "be04e3ae7f924142b696e7f5b5b66953b48743188fc14de60e4f2606446cc024",
-      "lines": 148
+      "sha256": "fd02f1a42123f9e10fc875322f88c859c3a3cd6896858d1897f186e8dce5e376",
+      "lines": 155
     },
     {
       "module": "MathlibExt.AlgebraicTopology.ModelCategory.EnrichedReplacementChoiceNaturality",
@@ -46,8 +46,8 @@
     {
       "module": "MathlibExt.AlgebraicTopology.ModelCategory.ProjectedEnrichedHomChange",
       "path": "MathlibExt/AlgebraicTopology/ModelCategory/ProjectedEnrichedHomChange.lean",
-      "sha256": "a02034bcd786d4bea8ba07d5e7625008edf80756efa517b5d5776bc238b69202",
-      "lines": 80
+      "sha256": "09edeb5a0d9c057e5aec4a9c024b9026dd04fad75873b091aa0ef9d7ab8d0b45",
+      "lines": 83
     },
     {
       "module": "MathlibExt.AlgebraicTopology.ModelCategory.QuillenAdjunction",
