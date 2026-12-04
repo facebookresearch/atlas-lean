@@ -25,8 +25,13 @@ from unittest import mock
 
 SCRIPT = Path(__file__).resolve().parent / "check_copyright.py"
 GIT_BIN = shutil.which("git")
-GIT = ["git", "--no-lazy-fetch", "--no-replace-objects", "-c", "protocol.allow=never", "-c", "core.hooksPath=/dev/null",
+# The fixtures' own Git calls only make and inspect tiny local repositories, so they work on a Git
+# without --no-lazy-fetch: no transport is allowed (protocol.allow=never and, in the environment, an
+# empty GIT_ALLOW_PROTOCOL) and GIT_NO_LAZY_FETCH=1 is set. Reading a blob the test checks keeps
+# --no-lazy-fetch (STRICT_GIT).
+GIT = ["git", "--no-replace-objects", "-c", "protocol.allow=never", "-c", "core.hooksPath=/dev/null",
        "-c", "core.fsmonitor=false", "-c", "commit.gpgsign=false"]
+STRICT_GIT = GIT[:1] + ["--no-lazy-fetch"] + GIT[1:]
 BODY = "import Mathlib\n\ndef x : Nat := 1\n"
 APACHE = "/-\nCopyright 2026 The Formal Conjectures Authors.\n\nLicensed under the Apache License, Version 2.0.\n-/\n"
 NETWORK = ("curl", "wget", "ssh", "scp", "nc")
@@ -68,6 +73,8 @@ class SparseCopyrightTest(unittest.TestCase):
             "GIT_CONFIG_GLOBAL": str(self.tmp / "gitconfig"),
             "GIT_CEILING_DIRECTORIES": str(self.tmp),
             "GIT_TERMINAL_PROMPT": "0",
+            "GIT_ALLOW_PROTOCOL": "",
+            "GIT_NO_LAZY_FETCH": "1",
             "GIT_AUTHOR_NAME": "t", "GIT_AUTHOR_EMAIL": "t@example.invalid",
             "GIT_COMMITTER_NAME": "t", "GIT_COMMITTER_EMAIL": "t@example.invalid",
         }
@@ -318,7 +325,7 @@ class SparseCopyrightTest(unittest.TestCase):
         self.assertEqual(done.stdout,
                          "ok [copyright]: 2 file(s) checked (1 skip-worktree file(s) read from the index).\n")
         self.assertEqual((self.repo / "A" / "v.lean").read_bytes(), crlf.encode())
-        blob = subprocess.run(GIT + ["cat-file", "blob", ":B/h.lean"], cwd=self.repo, env=self.env,
+        blob = subprocess.run(STRICT_GIT + ["cat-file", "blob", ":B/h.lean"], cwd=self.repo, env=self.env,
                               capture_output=True, timeout=60).stdout
         self.assertEqual(blob, crlf.encode())
 
@@ -475,6 +482,22 @@ class SparseCopyrightTest(unittest.TestCase):
         self.assertIn("protocol.allow=never", listing[0])
         self.assertIn("--no-replace-objects", listing[0])
         self.assertNotIn("cat-file", log.read_text())
+
+    def test_git_without_no_lazy_fetch_builds_fixtures_and_checks(self) -> None:
+        """The fixtures themselves, not only the check, run on a Git without the option."""
+        log = self.use_git_without_no_lazy_fetch()
+        self.commit({"A/a.lean": META, "B/b.lean": APACHE + "\n" + BODY})
+        self.git("update-index", "--skip-worktree", "--", "B/b.lean")
+        self.git("update-index", "--no-skip-worktree", "--", "B/b.lean")
+        done = self.check("--all")
+        self.assertEqual(done.returncode, 0, done.stderr)
+        self.assertEqual(done.stdout, "ok [copyright]: 2 file(s) checked.\n")
+        calls = log.read_text().splitlines()
+        fixture = [line for line in calls if line.split(" ")[0] != "--no-lazy-fetch"]
+        self.assertTrue(any(" commit " in f" {line} " for line in fixture))
+        for line in fixture:
+            self.assertIn("protocol.allow=never", line)
+            self.assertIn("--no-replace-objects", line)
 
     def test_git_without_no_lazy_fetch_fails_left_out_files(self) -> None:
         self.commit({"A/a.lean": META, "B/b.lean": META})
