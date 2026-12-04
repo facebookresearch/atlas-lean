@@ -31,6 +31,24 @@ example : reserveReceipt 2 (![5, 4] : Fin 2 → ℝ) = 4 ∧
   rw [reserveReceipt_finTwo]
   norm_num
 
+/-- The joint reserve and top-bid tie goes to the least index; the other buyer is not charged. -/
+example : (anonymousReserve 2 1).alloc ![1, 1] = ![1, 0] ∧
+    (anonymousReserve 2 1).pay ![1, 1] = ![1, 0] := by
+  rw [anonymousReserve_alloc_eq_reserveAllocation (by norm_num),
+    anonymousReserve_pay_eq_reservePayment (by norm_num)]
+  have hw : vickreyWinner (![1, 1] : Fin 2 → ℝ) = 0 := by rw [vickreyWinner_finTwo]; norm_num
+  have hp : vickreyPrice (![1, 1] : Fin 2 → ℝ) = 1 := by rw [vickreyPrice_finTwo]; norm_num
+  constructor <;> ext i <;> fin_cases i <;> norm_num [reserveAllocation, reservePayment, hw, hp]
+
+/-- A lone qualifying bid equal to the reserve wins even when it is not the least index. -/
+example : (anonymousReserve 2 2).alloc ![0, 2] = ![0, 1] ∧
+    (anonymousReserve 2 2).pay ![0, 2] = ![0, 2] := by
+  rw [anonymousReserve_alloc_eq_reserveAllocation (by norm_num),
+    anonymousReserve_pay_eq_reservePayment (by norm_num)]
+  have hw : vickreyWinner (![0, 2] : Fin 2 → ℝ) = 1 := by rw [vickreyWinner_finTwo]; norm_num
+  have hp : vickreyPrice (![0, 2] : Fin 2 → ℝ) = 0 := by rw [vickreyPrice_finTwo]; norm_num
+  constructor <;> ext i <;> fin_cases i <;> norm_num [reserveAllocation, reservePayment, hw, hp]
+
 private noncomputable abbrev μU : Measure (Fin 2 → ℝ) :=
   Measure.pi fun _ : Fin 2 => volume.restrict (Icc (0 : ℝ) 1)
 

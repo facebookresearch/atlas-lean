@@ -17,16 +17,16 @@ import Mathlib.Tactic.Linarith
 
 /-! # Reserve benchmarks and their comparisons
 
-For a law `μ` of value profiles (any measure, not necessarily a product), the expected revenue
-of the eager personalized-reserve auction `eagerReserve n r` is `eagerReserveRevenue μ r`. Two
-benchmarks are the suprema of these actual revenues:
+For a measure `μ` on bid profiles, `eagerReserveRevenue μ r` integrates the sum of payments
+of `eagerReserve n r`. When `μ` is a probability law and those payments are integrable, this
+integral is the expected revenue. The two benchmarks are suprema of these integrals:
 
 * `anonymousReserveBenchmark μ` (AR): over common reserves `ρ ≥ 0`;
 * `personalizedReserveBenchmark μ`: over reserve vectors `r ≥ 0`.
 
 Both are `iSup`s in `ℝ`, which are junk (`0`) on unbounded families. When values are almost
 surely nonnegative and each coordinate is integrable, every revenue is between `0` and
-`∑ i, E[vᵢ]`, so the families are bounded and the benchmarks are their least upper bounds
+the sum of the coordinate integrals, so the families are bounded and the benchmarks are their least upper bounds
 (`isLUB_anonymousReserveBenchmark`, `isLUB_personalizedReserveBenchmark`). No density,
 regularity, independence or bounded support is assumed for these statements.
 
@@ -46,7 +46,7 @@ regularity, independence or bounded support is assumed for these statements.
   allocation, payments and receipt of `SingleItemPricing.reserveAllocation`,
   `reservePayment`, `reserveReceipt`, at every bid profile.
 * `anonymousReceipt_eq_ite`: `SingleItemPricing.anonymousReceipt` as an explicit `if`.
-* `anonymousReserveBenchmark_eq_iSup_reserveReceipt`: AR is the supremum of the expected
+* `anonymousReserveBenchmark_eq_iSup_reserveReceipt`: AR is the supremum of the integrated
   `reserveReceipt` over *all* real reserves (a nonpositive reserve is no reserve for nonnegative
   values).
 
@@ -103,9 +103,10 @@ theorem anonymousReceipt_le_reserveReceipt {p : ℝ} (hp : 0 ≤ p) (b : Fin n �
   rw [← sum_anonymousReserve_pay_eq_reserveReceipt hp]
   exact anonymousReceipt_le_sum_anonymousReserve_pay b
 
-/-! ### Expected revenue -/
+/-! ### Integrated revenue -/
 
-/-- **Expected revenue of the eager personalized-reserve auction** under the profile law `μ`. -/
+/-- Integral of the aggregate eager-auction payment. It is an expected revenue for a probability
+law with integrable receipts. A nonintegrable receipt has Bochner integral zero by convention. -/
 noncomputable def eagerReserveRevenue (μ : Measure (Fin n → ℝ)) (r : Fin n → ℝ) : ℝ :=
   ∫ t, ∑ i, (eagerReserve n r).pay t i ∂μ
 
@@ -130,7 +131,7 @@ theorem integrable_sum_eagerReserve_pay {r : Fin n → ℝ} (hr : 0 ≤ r)
   exact sum_eagerReserve_pay_le_sum hr ht
 
 /-- **Revenue bound.** With nonnegative integrable values, every eager auction earns at most the
-expected sum of the values. -/
+integral of the sum of the values. -/
 theorem eagerReserveRevenue_le {r : Fin n → ℝ} (hr : 0 ≤ r) (hnn : ∀ᵐ t ∂μ, ∀ i, 0 ≤ t i)
     (hint : ∀ i, Integrable (fun t : Fin n → ℝ => t i) μ) :
     eagerReserveRevenue μ r ≤ ∑ i, ∫ t, t i ∂μ := by
@@ -140,7 +141,7 @@ theorem eagerReserveRevenue_le {r : Fin n → ℝ} (hr : 0 ≤ r) (hnn : ∀ᵐ 
   filter_upwards [hnn] with t ht
   exact sum_eagerReserve_pay_le_sum hr ht
 
-/-- Expected `reserveReceipt` at a nonpositive reserve is the revenue with reserve `0`. -/
+/-- The integral of `reserveReceipt` at a nonpositive reserve is its integral at reserve `0`. -/
 theorem integral_reserveReceipt_of_nonpos (hnn : ∀ᵐ t ∂μ, ∀ i, 0 ≤ t i) {r : ℝ} (hr : r ≤ 0) :
     ∫ t, reserveReceipt r t ∂μ = eagerReserveRevenue μ (fun _ => 0) := by
   unfold eagerReserveRevenue
@@ -159,14 +160,14 @@ theorem integral_reserveReceipt_eq {r : ℝ} (hr : 0 ≤ r) :
 /-! ### Benchmarks -/
 
 /-- **Anonymous-reserve benchmark (AR).** The supremum over common reserves `ρ ≥ 0` of the
-expected revenue of the second-price auction with anonymous reserve `ρ`. A genuine supremum
-under `isLUB_anonymousReserveBenchmark`'s hypotheses. -/
+integrated revenue of the second-price auction with anonymous reserve `ρ`. Under a probability
+law with nonnegative, integrable coordinates this is the least upper bound of expected revenues. -/
 noncomputable def anonymousReserveBenchmark (μ : Measure (Fin n → ℝ)) : ℝ :=
   ⨆ ρ : {ρ : ℝ // 0 ≤ ρ}, eagerReserveRevenue μ (fun _ => (ρ : ℝ))
 
-/-- **Personalized-reserve benchmark.** The supremum over reserve vectors `r ≥ 0` of the expected
-revenue of the eager second-price auction with reserves `r`. A genuine supremum under
-`isLUB_personalizedReserveBenchmark`'s hypotheses. -/
+/-- **Personalized-reserve benchmark.** The supremum over reserve vectors `r ≥ 0` of the integrated
+revenue of the eager auction. Under a probability law with nonnegative, integrable coordinates
+this is the least upper bound of expected revenues. -/
 noncomputable def personalizedReserveBenchmark (μ : Measure (Fin n → ℝ)) : ℝ :=
   ⨆ r : {r : Fin n → ℝ // 0 ≤ r}, eagerReserveRevenue μ r
 
@@ -248,7 +249,7 @@ theorem iSup_anonymousReceipt_le :
     (⨆ p : ℝ, ∫ v, anonymousReceipt p v ∂μ) ≤ anonymousReserveBenchmark μ :=
   ciSup_le fun p => integral_anonymousReceipt_le_anonymousReserveBenchmark hnn hint p
 
-/-- **AR over all real reserves.** AR equals the supremum of the expected `reserveReceipt` over
+/-- **AR over all real reserves.** AR equals the supremum of the integral of `reserveReceipt` over
 every real reserve: nonpositive reserves only repeat the revenue of reserve `0`. -/
 theorem anonymousReserveBenchmark_eq_iSup_reserveReceipt :
     anonymousReserveBenchmark μ = ⨆ r : ℝ, ∫ t, reserveReceipt r t ∂μ := by
