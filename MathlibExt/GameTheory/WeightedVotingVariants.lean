@@ -104,11 +104,10 @@ whichever of `A` and `B` arrives second: `A` in three orders, `B` in the other t
 none. -/
 theorem shapleyFormula_smallVoterGame : shapleyFormula smallVoterGame = ![1 / 2, 1 / 2, 0] := by
   have hcount : ∀ i : Fin 3,
-      ((univ : Finset Order3).filter fun e =>
+      ((univ : Finset (Fin (Fintype.card (Fin 3)) ≃ Fin 3)).filter fun e =>
           ∑ j ∈ predecessors e i, (![2, 2, 1] : Fin 3 → ℕ) j < 4 ∧
             4 ≤ ∑ j ∈ predecessors e i, (![2, 2, 1] : Fin 3 → ℕ) j +
               (![2, 2, 1] : Fin 3 → ℕ) i).card = ![3, 3, 0] i := by
-    rw [univ_order3]
     decide
   funext i
   rw [smallVoterGame, shapleyFormula_weightedGame, hcount, Fintype.card_fin]
@@ -157,11 +156,10 @@ theorem isNullPlayer_dictatorGame {i : Fin 3} (hi : i ≠ 0) : IsNullPlayer dict
 /-- **Shapley–Shubik power in `[3; 3, 1, 1]` is `(1, 0, 0)`**: `A` is pivotal in all six orders. -/
 theorem shapleyFormula_dictatorGame : shapleyFormula dictatorGame = ![1, 0, 0] := by
   have hcount : ∀ i : Fin 3,
-      ((univ : Finset Order3).filter fun e =>
+      ((univ : Finset (Fin (Fintype.card (Fin 3)) ≃ Fin 3)).filter fun e =>
           ∑ j ∈ predecessors e i, (![3, 1, 1] : Fin 3 → ℕ) j < 3 ∧
             3 ≤ ∑ j ∈ predecessors e i, (![3, 1, 1] : Fin 3 → ℕ) j +
               (![3, 1, 1] : Fin 3 → ℕ) i).card = ![6, 0, 0] i := by
-    rw [univ_order3]
     decide
   funext i
   rw [dictatorGame, shapleyFormula_weightedGame, hcount, Fintype.card_fin]
