@@ -38,7 +38,7 @@ namespace MathlibExt.GameTheory.MechanismDesign.FiniteBundleRevenue
 
 open Finset Convexity FiniteMonopolyRevenue
 
-/-- The payment attached to a bundle by an item-price vector. -/
+/-- The sum of the item prices in a bundle. -/
 def itemPrice {G : Type*} (p : G → ℝ) (S : Finset G) : ℝ := ∑ g ∈ S, p g
 
 /-- A bundle realized with certainty for the sole buyer. -/
@@ -81,9 +81,9 @@ theorem itemChoice_payment {G : Type*} [Fintype G]
     (fun j ↦ v.value (e.symm j) - itemPrice p (e.symm j)) (fun j ↦ itemPrice p (e.symm j))
     (e := e S) (mem_univ _) (by simpa [itemChoice, e] using h)
 
-/-- For an additive buyer, separate acceptance at inclusive thresholds gives the same payment
-as seller-favored subset choice. The bundles themselves may disagree on zero-price items
-with zero value. -/
+/-- For nonnegative item values and prices, the selected bundle's payment equals the sum of
+prices of the goods whose value is at least their price. This does not assert equality of bundles:
+including or omitting a free, zero-valued good leaves both utility and payment unchanged. -/
 theorem itemPrice_itemChoice_ofAdditive {G : Type*} [Fintype G]
     (p w : G → ℝ) (hp : ∀ g, 0 ≤ p g)
     (hw : ∀ g, 0 ≤ w g) :
@@ -151,8 +151,9 @@ theorem itemMechanism_feasible {G T : Type*} [Fintype G] [DecidableEq G]
     simpa [FiniteRevenueProgram.utility, Taxation.quasilinearUtility, itemMechanism,
       programValue_eq, itemPrice, (v (b ())).value_empty] using itemChoice_utility p (v (b ())) ∅
 
-/-- A grand-bundle price trades at equality, with the empty bundle and zero payment otherwise.
-When the price is zero, giving the grand bundle at equality implements a fixed residual tie rule. -/
+/-- If the reported grand-bundle value is at least the posted price, allocate the grand bundle
+and charge that price. Otherwise allocate nothing and charge zero. At price and value zero,
+allocating the grand bundle implements a fixed residual tie rule. -/
 def bundleMechanism {G T : Type*} [Fintype G] [DecidableEq G]
     (v : T → BundleValuation G) (p : ℝ) :
     FiniteRevenueProgram.Mechanism (fun _ : Unit ↦ T) (G → Option Unit) :=
@@ -218,8 +219,7 @@ lotteries, represented by their equivalent finite revenue program. -/
 def opt {G T : Type*} [Fintype G] [DecidableEq G] [Fintype T]
     (v : T → BundleValuation G) (μ : StdSimplex ℝ T) : ℝ := sSup (feasibleRevenues v μ)
 
-private def typeEquiv {T : Type*}
-    : (Unit → T) ≃ T where
+private def typeEquiv {T : Type*} : (Unit → T) ≃ T where
   toFun b := b ()
   invFun t := fun _ ↦ t
   left_inv b := show (fun _ : Unit ↦ b ()) = b from funext fun ⟨⟩ ↦ rfl
@@ -283,7 +283,7 @@ theorem opt_le_expectedGrandValue {G T : Type*} [Fintype G] [DecidableEq G] [Fin
     opt v μ ≤ expectedPayment μ.weights (fun t ↦ (v t).value univ) :=
   csSup_le ⟨_, bundleRevenue_mem v μ 0⟩ (fun _ h ↦ le_expectedGrandValue_of_mem v μ h)
 
-/-- Separate sale is a feasible subfamily of OPT. -/
+/-- The supremal revenue from separate sales is at most the unrestricted optimum. -/
 theorem srev_le_opt {G T : Type*} [Fintype G] [DecidableEq G] [Fintype T]
     (v : T → BundleValuation G) (μ : StdSimplex ℝ T) : srev v μ ≤ opt v μ := by
   unfold srev
@@ -292,7 +292,7 @@ theorem srev_le_opt {G T : Type*} [Fintype G] [DecidableEq G] [Fintype T]
   rintro _ ⟨p, _, rfl⟩
   exact le_csSup (feasibleRevenues_bddAbove v μ) (itemRevenue_mem v μ p)
 
-/-- Pure bundle sale is a feasible subfamily of OPT. -/
+/-- The supremal revenue from grand-bundle sales is at most the unrestricted optimum. -/
 theorem brev_le_opt {G T : Type*} [Fintype G] [DecidableEq G] [Fintype T]
     (v : T → BundleValuation G) (μ : StdSimplex ℝ T) : brev v μ ≤ opt v μ := by
   unfold brev
