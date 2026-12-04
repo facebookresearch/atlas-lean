@@ -512,4 +512,187 @@ theorem db_cut_card (hsymm : W.IsSymm) {α : ℝ} (hrow : ∀ i, ∑ j, W i j = 
 
 end Db
 
+/-! ### Fixation probabilities from the cancellation along the cut -/
+
+section Formula
+
+variable {p : Finset V → V → V → ℝ}
+
+-- For a replacement process whose weights are nonnegative, sum to `1` over the pairs and give
+-- every state other than `∅` and `univ` a pair of positive weight that adds a mutant: if the moves
+-- across each pair `(u, v)` with `u ∈ S`, `v ∉ S` cancel in expectation for `S ↦ c ^ |S|`, and
+-- `c ^ N ≠ 1`, then the fixation probability from `S` is `(1 - c ^ |S|) / (1 - c ^ N)`.
+theorem fixationProbFrom_eq_of_cut_pow (hp : ∀ S u v, 0 ≤ p S u v)
+    (hsum : ∀ S, ∑ u, ∑ v, p S u v = 1)
+    (hstep : ∀ S : Finset V, S ≠ ∅ → S ≠ univ → ∃ u ∈ S, ∃ v ∉ S, 0 < p S u v) {c : ℝ}
+    (hc : c ^ Fintype.card V ≠ 1)
+    (hcut : ∀ S : Finset V, ∀ u ∈ S, ∀ v ∉ S,
+      p S u v * (c ^ #(insert v S) - c ^ #S) + p S v u * (c ^ #(S.erase u) - c ^ #S) = 0)
+    (S : Finset V) :
+    fixationProbFrom (replacementMatrix p) S = (1 - c ^ #S) / (1 - c ^ Fintype.card V) := by
+  have hd : 1 - c ^ Fintype.card V ≠ 0 := sub_ne_zero.mpr (Ne.symm hc)
+  refine fixationProbFrom_replacementMatrix_eq hp hsum hstep
+    (φ := fun T => (1 - c ^ #T) / (1 - c ^ Fintype.card V)) (by simp)
+    (by rw [card_univ, div_self hd]) (fun T _ _ => ?_) S
+  have hg := sum_replacementMatrix_mul_eq_of_cut hsum T (g := fun T' => c ^ #T') (hcut T)
+  have hsplit : ∑ T', replacementMatrix p T T' * ((1 - c ^ #T') / (1 - c ^ Fintype.card V)) =
+      (∑ T', replacementMatrix p T T' * 1 - ∑ T', replacementMatrix p T T' * c ^ #T') /
+        (1 - c ^ Fintype.card V) := by
+    rw [sub_div, sum_div, sum_div, ← sum_sub_distrib]
+    exact sum_congr rfl fun T' _ => by ring
+  rw [hsplit, sum_replacementMatrix_mul_const hsum T 1, hg]
+
+-- Under the same hypotheses on the weights, on a nonempty vertex set: if the moves across each
+-- pair `(u, v)` with `u ∈ S`, `v ∉ S` cancel in expectation for `S ↦ |S|`, then the fixation
+-- probability from `S` is `|S| / N`.
+theorem fixationProbFrom_eq_of_cut_card [Nonempty V] (hp : ∀ S u v, 0 ≤ p S u v)
+    (hsum : ∀ S, ∑ u, ∑ v, p S u v = 1)
+    (hstep : ∀ S : Finset V, S ≠ ∅ → S ≠ univ → ∃ u ∈ S, ∃ v ∉ S, 0 < p S u v)
+    (hcut : ∀ S : Finset V, ∀ u ∈ S, ∀ v ∉ S,
+      p S u v * ((#(insert v S) : ℝ) - #S) + p S v u * ((#(S.erase u) : ℝ) - #S) = 0)
+    (S : Finset V) :
+    fixationProbFrom (replacementMatrix p) S = #S / Fintype.card V := by
+  have hN : (Fintype.card V : ℝ) ≠ 0 := Nat.cast_ne_zero.mpr Fintype.card_ne_zero
+  refine fixationProbFrom_replacementMatrix_eq hp hsum hstep
+    (φ := fun T => (#T : ℝ) / Fintype.card V) (by simp) (by rw [card_univ, div_self hN])
+    (fun T _ _ => ?_) S
+  have hg := sum_replacementMatrix_mul_eq_of_cut hsum T (g := fun T' => (#T' : ℝ)) (hcut T)
+  have hsplit : ∑ T', replacementMatrix p T T' * ((#T' : ℝ) / Fintype.card V) =
+      (∑ T', replacementMatrix p T T' * (#T' : ℝ)) / Fintype.card V := by
+    rw [sum_div]
+    exact sum_congr rfl fun T' _ => by ring
+  rw [hsplit, hg]
+
+end Formula
+
+/-! ### Two disjoint edges -/
+
+-- Under the weights `twoEdges`, an edge of nonzero weight joins two vertices on the same side of
+-- `{0, 1}`.
+theorem mem_pair_iff_of_twoEdges_ne_zero {u v : Fin 4} (h : twoEdges u v ≠ 0) :
+    u ∈ ({0, 1} : Finset (Fin 4)) ↔ v ∈ ({0, 1} : Finset (Fin 4)) := by
+  fin_cases u <;> fin_cases v <;> simp_all [twoEdges]
+
+-- For a replacement process on `Fin 4` whose pairs of nonzero weight join two vertices on the same
+-- side of `{0, 1}`, the mutants started from `{0, 1}` never fix.
+theorem fixationProbFrom_pair_eq_zero {p : Finset (Fin 4) → Fin 4 → Fin 4 → ℝ}
+    (hp : ∀ T u v, p T u v ≠ 0 →
+      (u ∈ ({0, 1} : Finset (Fin 4)) ↔ v ∈ ({0, 1} : Finset (Fin 4)))) :
+    fixationProbFrom (replacementMatrix p) {0, 1} = 0 := by
+  refine fixationProbFrom_eq_zero_of_closed (C := {T | T ⊆ {0, 1}}) (fun T hT u v huv => ?_)
+    (fun h => ?_) (by simp)
+  · have hb := hp T u v huv
+    simp only [Set.mem_ofPred_eq] at hT ⊢
+    unfold replace
+    split_ifs with hu
+    · exact insert_subset (hb.mp (hT hu)) hT
+    · exact (erase_subset v T).trans hT
+  · have h2 := (Set.mem_ofPred_eq ▸ h) (mem_univ 2)
+    simp at h2
+
+/-! ### Fixation on undirected regular graphs -/
+
+/-- **Fixation under Bd and Db updating on an undirected regular weighted graph** (Yagoobi, Sharma
+and Traulsen 2023, Appendix A.2). Let `W` be a real matrix indexed by the finite vertex set `V` of
+size `N`, with nonnegative symmetric weights `w_ij = W i j = w_ji ≥ 0`, a common positive row sum
+`∑_l w_il = α > 0` for every `i` (the graph is regular), and a connected support: the simple graph
+on `V` with an edge `{i, j}` whenever `i ≠ j` and `w_ij > 0` is connected. Let `r > 0` and
+`t > 0`, and let `S` be a mutant set with `n = |S|` mutants. Write `ρ_Bd(S)` and `ρ_Db(S)` for
+`fixationProbFrom (bdMatrix W r) S` and `fixationProbFrom (dbMatrix W t) S`. Then:
+
+1. the matrices `bdMatrix W r` and `dbMatrix W t` are stochastic and the all-mutant state `V` is
+   absorbing for both, so `ρ_Bd(S)` and `ρ_Db(S)` are the probabilities that the mutants started
+   from `S` fix under Bd and under Db updating;
+2. if `r ≠ 1`, then `ρ_Bd(S) = (1 - r⁻¹ ^ n) / (1 - r⁻¹ ^ N)`;
+3. if `t ≠ 1`, then `ρ_Db(S) = (1 - t ^ n) / (1 - t ^ N)`;
+4. Db updating with death parameter `1 / r` has the same fixation probability from `S` as Bd
+   updating with birth parameter `r`, and it equals `moranFixation r N n`, the fixation
+   probability of the well-mixed Moran process started from `n` mutants (for every `r > 0`; it is
+   `n / N` when `r = 1`);
+5. connectedness cannot be dropped: the weights `twoEdges` of the graph on `{0, 1, 2, 3}` with the
+   two disjoint unit-weight edges `{0, 1}` and `{2, 3}` are nonnegative and symmetric with every
+   row sum `1`, their support is not connected, and for every real `r'` and `t'` the limits
+   `fixationProbFrom (bdMatrix twoEdges r') {0, 1}` and `fixationProbFrom (dbMatrix twoEdges t')
+   {0, 1}` vanish, so for positive parameters the mutants on the edge `{0, 1}` fix with
+   probability `0`, while the formula of item 2 with `N = 4`, `n = 2` and `r = 2` gives
+   `(1 - 2⁻¹ ^ 2) / (1 - 2⁻¹ ^ 4) = 4 / 5`.
+
+Source: S. Yagoobi, N. Sharma and A. Traulsen, "Categorizing update mechanisms for
+graph-structured metapopulations", J. R. Soc. Interface 20 (2023) 20220769, Appendix A.2 (items 2,
+3 and 4 for `r ≠ 1`); items 1 and 5, and item 4 for `r = 1`, are derived here. -/
+theorem fixationProbFrom_bd_db_of_isSymm_of_regular {W : Matrix V V ℝ} (hW : ∀ i j, 0 ≤ W i j)
+    (hsymm : W.IsSymm) {α : ℝ} (hα : 0 < α) (hrow : ∀ i, ∑ j, W i j = α)
+    (hconn : (SimpleGraph.fromRel fun i j => 0 < W i j).Connected) {r t : ℝ} (hr : 0 < r)
+    (ht : 0 < t) (S : Finset V) :
+    (bdMatrix W r ∈ Matrix.rowStochastic ℝ (Finset V) ∧ bdMatrix W r univ univ = 1 ∧
+      dbMatrix W t ∈ Matrix.rowStochastic ℝ (Finset V) ∧ dbMatrix W t univ univ = 1) ∧
+    (r ≠ 1 → fixationProbFrom (bdMatrix W r) S =
+      (1 - r⁻¹ ^ #S) / (1 - r⁻¹ ^ Fintype.card V)) ∧
+    (t ≠ 1 → fixationProbFrom (dbMatrix W t) S = (1 - t ^ #S) / (1 - t ^ Fintype.card V)) ∧
+    (fixationProbFrom (dbMatrix W r⁻¹) S = fixationProbFrom (bdMatrix W r) S ∧
+      fixationProbFrom (bdMatrix W r) S = moranFixation r (Fintype.card V) #S) ∧
+    ((∀ i j, 0 ≤ twoEdges i j) ∧ twoEdges.IsSymm ∧ (∀ i, ∑ j, twoEdges i j = 1) ∧
+      ¬(SimpleGraph.fromRel fun i j => 0 < twoEdges i j).Connected ∧
+      (∀ r' : ℝ, fixationProbFrom (bdMatrix twoEdges r') {0, 1} = 0) ∧
+      (∀ t' : ℝ, fixationProbFrom (dbMatrix twoEdges t') {0, 1} = 0) ∧
+      (1 - (2 : ℝ)⁻¹ ^ #({0, 1} : Finset (Fin 4))) / (1 - (2 : ℝ)⁻¹ ^ Fintype.card (Fin 4)) =
+        4 / 5) := by
+  have : Nonempty V := hconn.nonempty
+  have hpos (i : V) : 0 < ∑ l, W i l := by rw [hrow i]; exact hα
+  have hN : Fintype.card V ≠ 0 := Fintype.card_ne_zero
+  have hbd_step {r : ℝ} (hr : 0 < r) (S : Finset V) (h0 : S ≠ ∅) (hU : S ≠ univ) :
+      ∃ u ∈ S, ∃ v ∉ S, 0 < bdWeight W r S u v := by
+    obtain ⟨u, hu, v, hv, huv⟩ := exists_pos_of_connected hsymm hconn h0 hU
+    exact ⟨u, hu, v, hv, bdWeight_pos hW hr S huv⟩
+  have hdb_step {t : ℝ} (ht : 0 < t) (S : Finset V) (h0 : S ≠ ∅) (hU : S ≠ univ) :
+      ∃ u ∈ S, ∃ v ∉ S, 0 < dbWeight W t S u v := by
+    obtain ⟨u, hu, v, hv, huv⟩ := exists_pos_of_connected hsymm hconn h0 hU
+    exact ⟨u, hu, v, hv, dbWeight_pos hW ht S (by rw [hsymm.apply u v]; exact huv)⟩
+  have hpow {c : ℝ} (hc0 : 0 ≤ c) (hc1 : c ≠ 1) : c ^ Fintype.card V ≠ 1 := fun h =>
+    hc1 ((pow_eq_one_iff_of_nonneg hc0 hN).mp h)
+  have hbd {r : ℝ} (hr : 0 < r) (hr1 : r ≠ 1) (S : Finset V) :
+      fixationProbFrom (bdMatrix W r) S = (1 - r⁻¹ ^ #S) / (1 - r⁻¹ ^ Fintype.card V) :=
+    fixationProbFrom_eq_of_cut_pow (bdWeight_nonneg hW hr) (sum_bdWeight hr hpos) (hbd_step hr)
+      (hpow (inv_nonneg.mpr hr.le) (fun h => hr1 (inv_eq_one.mp h)))
+      (fun _ _ hu _ hv => bd_cut hsymm hrow hr hu hv) S
+  have hdb {t : ℝ} (ht : 0 < t) (ht1 : t ≠ 1) (S : Finset V) :
+      fixationProbFrom (dbMatrix W t) S = (1 - t ^ #S) / (1 - t ^ Fintype.card V) :=
+    fixationProbFrom_eq_of_cut_pow (dbWeight_nonneg hW ht) (sum_dbWeight ht hpos) (hdb_step ht)
+      (hpow ht.le ht1) (fun _ _ hu _ hv => db_cut hsymm hrow hu hv) S
+  refine ⟨⟨bdMatrix_mem_rowStochastic hW hr hpos,
+    replacementMatrix_univ_univ (sum_bdWeight hr hpos), dbMatrix_mem_rowStochastic hW ht hpos,
+    replacementMatrix_univ_univ (sum_dbWeight ht hpos)⟩, fun hr1 => hbd hr hr1 S,
+    fun ht1 => hdb ht ht1 S, ?_, ?_⟩
+  · by_cases hr1 : r = 1
+    · subst hr1
+      have hbd1 : fixationProbFrom (bdMatrix W 1) S = #S / Fintype.card V :=
+        fixationProbFrom_eq_of_cut_card (bdWeight_nonneg hW one_pos) (sum_bdWeight one_pos hpos)
+          (hbd_step one_pos) (fun _ _ hu _ hv => bd_cut_card hsymm hrow hu hv) S
+      have hdb1 : fixationProbFrom (dbMatrix W 1) S = #S / Fintype.card V :=
+        fixationProbFrom_eq_of_cut_card (dbWeight_nonneg hW one_pos) (sum_dbWeight one_pos hpos)
+          (hdb_step one_pos) (fun _ _ hu _ hv => db_cut_card hsymm hrow hu hv) S
+      rw [inv_one, hbd1, hdb1]
+      simp [moranFixation]
+    · have hr1' : r⁻¹ ≠ 1 := fun h => hr1 (inv_eq_one.mp h)
+      rw [hdb (inv_pos.mpr hr) hr1' S, hbd hr hr1 S]
+      simp [moranFixation, hr1]
+  · refine ⟨fun i j => ?_, Matrix.IsSymm.ext fun i j => ?_, fun i => ?_, fun hconn' => ?_,
+      fun r' => ?_, fun t' => ?_, ?_⟩
+    · fin_cases i <;> fin_cases j <;> simp [twoEdges]
+    · fin_cases i <;> fin_cases j <;> simp [twoEdges]
+    · fin_cases i <;> simp [twoEdges, Fin.sum_univ_four]
+    · obtain ⟨x, hx, y, hy, hxy⟩ := hconn'.preconnected.exists_adj_of_mem_of_notMem
+        (s := ({0, 1} : Set (Fin 4))) (u := 0) (v := 2) (by simp) (by simp)
+      rw [SimpleGraph.fromRel_adj] at hxy
+      fin_cases x <;> fin_cases y <;> simp_all [twoEdges]
+    · refine fixationProbFrom_pair_eq_zero fun T u v h => mem_pair_iff_of_twoEdges_ne_zero ?_
+      intro hW0
+      exact h (by simp [bdWeight, hW0])
+    · refine fixationProbFrom_pair_eq_zero fun T u v h =>
+        (mem_pair_iff_of_twoEdges_ne_zero (u := v) (v := u) ?_).symm
+      intro hW0
+      exact h (by simp [dbWeight, hW0])
+    · rw [show #({0, 1} : Finset (Fin 4)) = 2 by decide, Fintype.card_fin]
+      norm_num
+
 end Domains.Biology.Ecology.BdDbMoran
