@@ -396,9 +396,9 @@ private theorem add_one_rpow_lt_card_pow [Fintype α] (hσ : 2 ≤ Fintype.card 
   exact h1
 
 /-- **Repeated `k`-mers in a random context are rare.** For an alphabet of size `σ ≥ 2`,
-`ε` and `k > (3 + ε) log_σ (w + 1)`, the probability that a uniformly random context of
-`w + k` characters has a repeated `k`-mer is at most `(w + 1) ^ (-(1 + ε))`, which is
-`o(1 / w)` for `ε > 0`.
+a real number `ε` and `k > (3 + ε) log_σ (w + 1)`, the probability that a uniformly random
+context of `w + k` characters has a repeated `k`-mer is at most
+`(w + 1) ^ (-(1 + ε))`.
 
 Source: H. Zheng, C. Kingsford, G. Marçais, "Improved design and analysis of practical minimizers",
 *Bioinformatics* 36 (Supplement 1) (2020) i119–i127, Section 2.3.1, Lemma 9 and proof of Theorem 3.
