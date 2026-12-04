@@ -89,3 +89,58 @@ example : myersonPayment (allocation (Ici 3)) 3 = 3 ∧
   norm_num [payment, cutoff, csInf_Ici]
 
 end CriticalBidProfileTests
+
+namespace CriticalBidBoundaryTests
+
+/-- `cutoff_nonneg` needs every winning report to be nonnegative, not just one: in `Ici (-1)`
+the nonnegative report `0` wins, yet the critical bid is `-1`. -/
+example : (0 : ℝ) ∈ Ici (-1) ∧ cutoff (Ici (-1 : ℝ)) = -1 :=
+  ⟨by norm_num, csInf_Ici⟩
+
+/-- `individuallyRational_normalized` needs nonnegative winning reports: with `W = Ici (-1)`
+a zero bid pays `-1`. -/
+example : payment (Ici (-1 : ℝ)) 0 = -1 := by
+  norm_num [payment, cutoff, csInf_Ici]
+
+/-- Without the upper-set hypothesis a losing report can exceed the critical bid, and
+misreporting pays: in `Icc 1 2` the value `3` loses, while the report `1` wins at price `1`. -/
+example : (3 : ℝ) ∉ Icc 1 2 ∧ cutoff (Icc (1 : ℝ) 2) < 3 := by
+  refine ⟨by norm_num, ?_⟩
+  rw [cutoff, csInf_Icc (by norm_num)]
+  norm_num
+
+example : 3 * allocation (Icc (1 : ℝ) 2) 3 - payment (Icc 1 2) 3 <
+    3 * allocation (Icc (1 : ℝ) 2) 1 - payment (Icc 1 2) 1 := by
+  norm_num [allocation, payment, cutoff, csInf_Icc]
+
+/-- One bidder served exactly on `[1, 2]`: the own-bid slice is not monotone. -/
+private noncomputable def bump (r : Fin 1 → ℝ) (_ : Fin 1) : Bool := by
+  classical exact decide (r 0 ∈ Icc (1 : ℝ) 2)
+
+private theorem bump_slice : (fun z ↦ if bump (Function.update (fun _ ↦ 3) 0 z) 0 then 1 else 0)
+    = allocation (Icc (1 : ℝ) 2) := by
+  funext z
+  simp [bump, allocation]
+
+/-- `profile_myersonPayment_eq` needs the monotone slice: at bid `3` the critical payment is
+`0`, but Myerson's payment for the slice is `-1`. The slice is `allocation (Icc 1 2)`, so this
+also shows that `myersonPayment_eq` needs the upper-set hypothesis. -/
+example : payment (winningReports bump 0 (fun _ ↦ 3)) 3 = 0 ∧
+    myersonPayment (fun z ↦ if bump (Function.update (fun _ ↦ 3) 0 z) 0 then 1 else 0) 3 = -1 := by
+  constructor
+  · have : (3 : ℝ) ∉ winningReports bump 0 (fun _ ↦ 3) := by
+      norm_num [winningReports, bump]
+    simp [payment, this]
+  · rw [bump_slice, myersonPayment]
+    have hind : allocation (Icc (1 : ℝ) 2) = (Icc (1 : ℝ) 2).indicator fun _ ↦ 1 := by
+      funext t
+      simp [allocation, Set.indicator]
+    rw [hind, intervalIntegral.integral_of_le (by norm_num),
+      MeasureTheory.setIntegral_indicator measurableSet_Icc,
+      show Ioc (0 : ℝ) 3 ∩ Icc 1 2 = Icc 1 2 by
+        ext t; simp only [mem_inter_iff, mem_Ioc, mem_Icc]; constructor <;> intro h <;>
+          refine ⟨?_, ?_⟩ <;> (try constructor) <;> linarith [h.1, h.2],
+      MeasureTheory.setIntegral_const, Real.volume_real_Icc]
+    norm_num [Set.indicator]
+
+end CriticalBidBoundaryTests
