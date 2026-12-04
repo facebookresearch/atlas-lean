@@ -1,0 +1,532 @@
+/-
+Copyright (c) Meta Platforms, Inc. and affiliates.
+All rights reserved.
+
+This source code is licensed under the license found in the
+LICENSE file in the root directory of this source tree.
+-/
+
+module
+
+public import Domains.Biology.Ecology.IsothermalTheorem
+public import MathlibExt.Probability.MarkovChain.BirthDeathAbsorption
+public import Mathlib.Basic.Real.Basic
+import MathlibExt.Order.SequenceChord
+public import MathlibExt.Probability.MarkovChain.AbsorptionProbability
+import Mathlib.Algebra.Field.GeomSum
+import Mathlib.Tactic.FieldSimp
+import Mathlib.Tactic.Linarith
+import Mathlib.Tactic.Positivity
+import Mathlib.Tactic.Ring
+
+/-!
+# Graph shapes of the fixation probability in the two-strategy Moran game
+
+A population of `N` individuals plays a game with positive pay-off matrix `!![a, b; c, d]`: an
+individual of type `A` scores `a` against `A` and `b` against `B`, one of type `B` scores `c`
+against `A` and `d` against `B`. With `i` individuals of type `A` and intensity of selection
+`w ∈ [0, 1]`, the fitnesses are `f i = 1 - w + w (a (i-1) + b (N-i)) / (N-1)` (`fitA`) and
+`g i = 1 - w + w (c i + d (N-i-1)) / (N-1)` (`fitB`). In the Moran process one individual
+reproduces with probability proportional to its fitness and one dies uniformly at random, so the
+number of `A` individuals moves up with probability `α i` (`up`) and down with probability `β i`
+(`down`), and `gameMatrix` is the transition matrix of this birth–death chain on `{0, …, N}`.
+Writing `r i = f i / g i` (`ratio`), the probability that `A` fixes from `i` individuals is
+`π i = S i / S N` (`fixation`), where `S` is the scale function
+`MathlibExt.Probability.BirthDeathChain.scale` of the chain, whose increments are
+`∏_{k ≤ j} r k⁻¹`.
+
+`ratio` is a ratio of two affine functions of `i`, so `r i - 1` changes sign at most once as `i`
+runs over `1, …, N - 1`; the increments `d i = π i - π (i-1)` satisfy `d (i+1) = r i⁻¹ d i`, so
+they are monotone or unimodal, and the shape of the graph of `π` follows from the comparison of a
+sequence with the chord through its endpoints (`MathlibExt.Order.SequenceChord`).
+
+## Main results
+
+* `moranGame_fixation_graph_shapes`: the fixation probability of the two-strategy Moran game, the
+  eight evolutionary scenarios of Taylor, Fudenberg, Sasaki and Nowak, and the shape of the graph
+  of `i ↦ π i` in each of them.
+
+## References
+
+* E. P. Souza, E. M. Ferreira and A. G. M. Neves, *Fixation probabilities for the Moran process
+  in evolutionary games with two strategies: graph shapes and large population asymptotics*,
+  arXiv:1805.00117 (2018), Sections 2 and 3 and Appendix A; published as J. Math. Biol. 78
+  (2019), 1033–1065.
+* C. Taylor, D. Fudenberg, A. Sasaki and M. A. Nowak, *Evolutionary game dynamics in finite
+  populations*, Bull. Math. Biol. 66 (2004), 1621–1644.
+-/
+
+@[expose] public section
+
+open Filter Finset
+open scoped Topology
+
+namespace Domains.Biology.Ecology.MoranGameGraphShapes
+
+open MathlibExt.Probability.BirthDeathChain
+
+/-- **Fitness of an `A` individual in the two-strategy Moran game.** In a population of `N`
+individuals with pay-off matrix `!![a, b; c, d]`, intensity of selection `w` and `i` individuals
+of type `A`, an `A` individual meets the `N - 1` others, so it scores
+`a (i-1) / (N-1) + b (N-i) / (N-1)`, and its fitness is
+`f i = 1 - w + w (a (i-1) / (N-1) + b (N-i) / (N-1))`. The definition accepts any real
+parameters, with Lean's convention `x / 0 = 0` at `N = 1`.
+
+Source: E. P. Souza, E. M. Ferreira and A. G. M. Neves, "Fixation probabilities for the Moran
+process in evolutionary games with two strategies: graph shapes and large population
+asymptotics", arXiv:1805.00117 (2018), Section 2, Eq. (2). -/
+noncomputable def fitA (N : ℕ) (a b w : ℝ) (i : ℕ) : ℝ :=
+  1 - w + w * (a * ((i : ℝ) - 1) / ((N : ℝ) - 1) + b * ((N : ℝ) - i) / ((N : ℝ) - 1))
+
+/-- **Fitness of a `B` individual in the two-strategy Moran game.** In a population of `N`
+individuals with pay-off matrix `!![a, b; c, d]`, intensity of selection `w` and `i` individuals
+of type `A`, a `B` individual meets the `N - 1` others, so it scores
+`c i / (N-1) + d (N-i-1) / (N-1)`, and its fitness is
+`g i = 1 - w + w (c i / (N-1) + d (N-i-1) / (N-1))`. The definition accepts any real parameters,
+with Lean's convention `x / 0 = 0` at `N = 1`.
+
+Source: E. P. Souza, E. M. Ferreira and A. G. M. Neves, "Fixation probabilities for the Moran
+process in evolutionary games with two strategies: graph shapes and large population
+asymptotics", arXiv:1805.00117 (2018), Section 2, Eq. (3). -/
+noncomputable def fitB (N : ℕ) (c d w : ℝ) (i : ℕ) : ℝ :=
+  1 - w + w * (c * (i : ℝ) / ((N : ℝ) - 1) + d * ((N : ℝ) - i - 1) / ((N : ℝ) - 1))
+
+/-- **Relative fitness of `A` in the two-strategy Moran game.** With `i` individuals of type `A`,
+`r i = f i / g i`, the fitness of an `A` individual divided by that of a `B` individual. The
+definition accepts any real parameters, with Lean's convention `x / 0 = 0`.
+
+Source: E. P. Souza, E. M. Ferreira and A. G. M. Neves, "Fixation probabilities for the Moran
+process in evolutionary games with two strategies: graph shapes and large population
+asymptotics", arXiv:1805.00117 (2018), Section 2, Eq. (9). -/
+noncomputable def ratio (N : ℕ) (a b c d w : ℝ) (i : ℕ) : ℝ := fitA N a b w i / fitB N c d w i
+
+/-- **Up-step probability of the two-strategy Moran game.** From `i` individuals of type `A`, one
+individual reproduces with probability proportional to its fitness and one dies uniformly at
+random, so the number of `A` individuals increases by one with probability
+`α i = i f i / (i f i + (N - i) g i) · (N - i) / N`. The definition accepts any real parameters,
+with Lean's convention `x / 0 = 0`.
+
+Source: E. P. Souza, E. M. Ferreira and A. G. M. Neves, "Fixation probabilities for the Moran
+process in evolutionary games with two strategies: graph shapes and large population
+asymptotics", arXiv:1805.00117 (2018), Section 2, Eq. (5). -/
+noncomputable def up (N : ℕ) (a b c d w : ℝ) (i : ℕ) : ℝ :=
+  (i : ℝ) * fitA N a b w i / ((i : ℝ) * fitA N a b w i + ((N : ℝ) - i) * fitB N c d w i) *
+    (((N : ℝ) - i) / N)
+
+/-- **Down-step probability of the two-strategy Moran game.** From `i` individuals of type `A`,
+one individual reproduces with probability proportional to its fitness and one dies uniformly at
+random, so the number of `A` individuals decreases by one with probability
+`β i = (N - i) g i / (i f i + (N - i) g i) · i / N`. The definition accepts any real parameters,
+with Lean's convention `x / 0 = 0`.
+
+Source: E. P. Souza, E. M. Ferreira and A. G. M. Neves, "Fixation probabilities for the Moran
+process in evolutionary games with two strategies: graph shapes and large population
+asymptotics", arXiv:1805.00117 (2018), Section 2, Eq. (6). -/
+noncomputable def down (N : ℕ) (a b c d w : ℝ) (i : ℕ) : ℝ :=
+  ((N : ℝ) - i) * fitB N c d w i / ((i : ℝ) * fitA N a b w i + ((N : ℝ) - i) * fitB N c d w i) *
+    ((i : ℝ) / N)
+
+/-- **Transition matrix of the two-strategy Moran game.** On the states `{0, 1, …, N}`, the
+number of individuals of type `A` moves from `i` to `i + 1` with probability `α i` (`up`), to
+`i - 1` with probability `β i` (`down`), stays at `i` with probability `1 - α i - β i`, and moves
+nowhere else; the endpoints `0` and `N` absorb. The definition accepts any real parameters; for
+positive pay-offs `a`, `b`, `c`, `d`, an intensity of selection `w ∈ [0, 1]` and `N ≥ 2` it is a
+stochastic matrix.
+
+Source: E. P. Souza, E. M. Ferreira and A. G. M. Neves, "Fixation probabilities for the Moran
+process in evolutionary games with two strategies: graph shapes and large population
+asymptotics", arXiv:1805.00117 (2018), Section 2, Eqs. (5)–(7). -/
+noncomputable def gameMatrix (N : ℕ) (a b c d w : ℝ) : Matrix (Fin (N + 1)) (Fin (N + 1)) ℝ :=
+  Matrix.of (prob (up N a b c d w) (down N a b c d w) N)
+
+/-- **Fixation probability of `A` in the two-strategy Moran game.** From `i` individuals of type
+`A`, `π i = S i / S N`, where `S` is the scale function
+`MathlibExt.Probability.BirthDeathChain.scale` of the chain, `S i = ∑_{k < i} ∏_{m ≤ k} β m / α m`
+with `β m / α m = r m⁻¹`; so `π 0 = 0`, `π N = 1` and
+`π 1 = (1 + ∑_{j=1}^{N-1} ∏_{k=1}^{j} r k⁻¹)⁻¹`. The definition accepts any real parameters, with
+Lean's convention `x / 0 = 0`; for positive pay-offs, `w ∈ [0, 1]` and `N ≥ 2` it is the
+probability that the type `A` fixes, that is, the limit of the probability that the chain
+`gameMatrix N a b c d w` started at `i` is at `N` after `n` steps
+(`moranGame_fixation_graph_shapes`).
+
+Source: E. P. Souza, E. M. Ferreira and A. G. M. Neves, "Fixation probabilities for the Moran
+process in evolutionary games with two strategies: graph shapes and large population
+asymptotics", arXiv:1805.00117 (2018), Section 2, Eqs. (11) and (12). -/
+noncomputable def fixation (N : ℕ) (a b c d w : ℝ) (i : ℕ) : ℝ :=
+  scale (up N a b c d w) (down N a b c d w) i / scale (up N a b c d w) (down N a b c d w) N
+
+/-- **Increments of the fixation probability of the two-strategy Moran game.** The discrete
+derivative `d i = π i - π (i-1)` of the fixation probability `π` (`fixation`) of the type `A`.
+
+Source: E. P. Souza, E. M. Ferreira and A. G. M. Neves, "Fixation probabilities for the Moran
+process in evolutionary games with two strategies: graph shapes and large population
+asymptotics", arXiv:1805.00117 (2018), Section 2, Eq. (8). -/
+noncomputable def increment (N : ℕ) (a b c d w : ℝ) (i : ℕ) : ℝ :=
+  fixation N a b c d w i - fixation N a b c d w (i - 1)
+
+variable {N : ℕ} {a b c d w : ℝ}
+
+/-! ### The model is a birth–death chain with absorbing endpoints -/
+
+-- The fitness of an `A` individual is positive at the states `1 ≤ i ≤ N`.
+theorem fitA_pos (hN : 2 ≤ N) (ha : 0 < a) (hb : 0 < b) (hw0 : 0 ≤ w) (hw1 : w ≤ 1) {i : ℕ}
+    (hi0 : 1 ≤ i) (hiN : i ≤ N) : 0 < fitA N a b w i := by
+  have hN1 : (1 : ℝ) < N := by exact_mod_cast hN.trans_eq' (by norm_num)
+  have hden : (0 : ℝ) < (N : ℝ) - 1 := by linarith
+  have hi1 : (1 : ℝ) ≤ i := by exact_mod_cast hi0
+  have hiN' : (i : ℝ) ≤ N := by exact_mod_cast hiN
+  have h1 : 0 ≤ a * ((i : ℝ) - 1) / ((N : ℝ) - 1) := by
+    apply div_nonneg _ hden.le
+    nlinarith
+  have h2 : 0 ≤ b * ((N : ℝ) - i) / ((N : ℝ) - 1) := by
+    apply div_nonneg _ hden.le
+    nlinarith
+  rcases lt_or_eq_of_le hw1 with hw | rfl
+  · unfold fitA
+    nlinarith
+  · -- with `w = 1` the fitness is the pay-off, and one of its two terms is positive
+    rcases eq_or_lt_of_le hi1 with hi | hi
+    · have hNi : (0 : ℝ) < (N : ℝ) - i := by rw [← hi]; linarith
+      have : 0 < b * ((N : ℝ) - i) / ((N : ℝ) - 1) := by positivity
+      unfold fitA
+      linarith
+    · have : 0 < a * ((i : ℝ) - 1) / ((N : ℝ) - 1) := by
+        apply div_pos _ hden
+        nlinarith
+      unfold fitA
+      linarith
+
+-- The fitness of a `B` individual is positive at the states `0 ≤ i ≤ N - 1`.
+theorem fitB_pos (hN : 2 ≤ N) (hc : 0 < c) (hd : 0 < d) (hw0 : 0 ≤ w) (hw1 : w ≤ 1) {i : ℕ}
+    (hiN : i < N) : 0 < fitB N c d w i := by
+  have hN1 : (1 : ℝ) < N := by exact_mod_cast hN.trans_eq' (by norm_num)
+  have hden : (0 : ℝ) < (N : ℝ) - 1 := by linarith
+  have hi0 : (0 : ℝ) ≤ i := Nat.cast_nonneg i
+  have hiN' : (i : ℝ) + 1 ≤ N := by exact_mod_cast hiN
+  have h1 : 0 ≤ c * (i : ℝ) / ((N : ℝ) - 1) := by positivity
+  have h2 : 0 ≤ d * ((N : ℝ) - i - 1) / ((N : ℝ) - 1) := by
+    apply div_nonneg _ hden.le
+    nlinarith
+  rcases lt_or_eq_of_le hw1 with hw | rfl
+  · unfold fitB
+    nlinarith
+  · rcases eq_or_lt_of_le hi0 with hi | hi
+    · have : 0 < d * ((N : ℝ) - i - 1) / ((N : ℝ) - 1) := by
+        apply div_pos _ hden
+        nlinarith
+      unfold fitB
+      linarith
+    · have : 0 < c * (i : ℝ) / ((N : ℝ) - 1) := by positivity
+      unfold fitB
+      linarith
+
+-- The total weight `i f i + (N - i) g i` of the reproduction step is positive at every state.
+theorem denom_pos (hN : 2 ≤ N) (ha : 0 < a) (hb : 0 < b) (hc : 0 < c) (hd : 0 < d) (hw0 : 0 ≤ w)
+    (hw1 : w ≤ 1) {i : ℕ} (hiN : i ≤ N) :
+    0 < (i : ℝ) * fitA N a b w i + ((N : ℝ) - i) * fitB N c d w i := by
+  have hi0 : (0 : ℝ) ≤ i := Nat.cast_nonneg i
+  have hiN' : (i : ℝ) ≤ N := by exact_mod_cast hiN
+  rcases Nat.eq_zero_or_pos i with rfl | hipos
+  · have hg := fitB_pos (c := c) (d := d) (w := w) hN hc hd hw0 hw1 (i := 0) (by omega)
+    have hNpos : (0 : ℝ) < N := by
+      have : (2 : ℝ) ≤ N := by exact_mod_cast hN
+      linarith
+    simpa using by nlinarith
+  · have hf := fitA_pos (a := a) (b := b) (w := w) hN ha hb hw0 hw1 hipos hiN
+    rcases eq_or_lt_of_le hiN with rfl | hlt
+    · have : (i : ℝ) - i = 0 := by ring
+      have hipos' : (0 : ℝ) < i := by exact_mod_cast hipos
+      nlinarith
+    · have hg := fitB_pos (c := c) (d := d) (w := w) hN hc hd hw0 hw1 hlt
+      have hipos' : (0 : ℝ) < i := by exact_mod_cast hipos
+      have hlt' : (i : ℝ) < N := by exact_mod_cast hlt
+      nlinarith
+
+-- The up-step probability vanishes at the two absorbing states.
+@[simp] theorem up_zero : up N a b c d w 0 = 0 := by simp [up]
+
+@[simp] theorem up_last : up N a b c d w N = 0 := by simp [up]
+
+-- The down-step probability vanishes at the two absorbing states.
+@[simp] theorem down_zero : down N a b c d w 0 = 0 := by simp [down]
+
+@[simp] theorem down_last : down N a b c d w N = 0 := by simp [down]
+
+-- The up- and down-step probabilities are positive at the interior states.
+theorem up_pos (hN : 2 ≤ N) (ha : 0 < a) (hb : 0 < b) (hc : 0 < c) (hd : 0 < d) (hw0 : 0 ≤ w)
+    (hw1 : w ≤ 1) {i : ℕ} (hi0 : 0 < i) (hiN : i < N) : 0 < up N a b c d w i := by
+  have hf := fitA_pos (a := a) (b := b) (w := w) hN ha hb hw0 hw1 hi0 hiN.le
+  have hD := denom_pos hN ha hb hc hd hw0 hw1 hiN.le
+  have hi0' : (0 : ℝ) < i := by exact_mod_cast hi0
+  have hiN' : (i : ℝ) < N := by exact_mod_cast hiN
+  have hNi : (0 : ℝ) < (N : ℝ) - i := by linarith
+  have hNpos : (0 : ℝ) < N := by linarith
+  unfold up
+  positivity
+
+theorem down_pos (hN : 2 ≤ N) (ha : 0 < a) (hb : 0 < b) (hc : 0 < c) (hd : 0 < d) (hw0 : 0 ≤ w)
+    (hw1 : w ≤ 1) {i : ℕ} (hi0 : 0 < i) (hiN : i < N) : 0 < down N a b c d w i := by
+  have hg := fitB_pos (c := c) (d := d) (w := w) hN hc hd hw0 hw1 hiN
+  have hD := denom_pos hN ha hb hc hd hw0 hw1 hiN.le
+  have hi0' : (0 : ℝ) < i := by exact_mod_cast hi0
+  have hiN' : (i : ℝ) < N := by exact_mod_cast hiN
+  have hNi : (0 : ℝ) < (N : ℝ) - i := by linarith
+  have hNpos : (0 : ℝ) < N := by linarith
+  unfold down
+  positivity
+
+-- The up- and down-step probabilities are nonnegative at every state.
+theorem up_nonneg (hN : 2 ≤ N) (ha : 0 < a) (hb : 0 < b) (hc : 0 < c) (hd : 0 < d) (hw0 : 0 ≤ w)
+    (hw1 : w ≤ 1) {i : ℕ} (hiN : i ≤ N) : 0 ≤ up N a b c d w i := by
+  rcases Nat.eq_zero_or_pos i with rfl | hi0
+  · simp
+  rcases eq_or_lt_of_le hiN with rfl | hlt
+  · simp
+  · exact (up_pos hN ha hb hc hd hw0 hw1 hi0 hlt).le
+
+theorem down_nonneg (hN : 2 ≤ N) (ha : 0 < a) (hb : 0 < b) (hc : 0 < c) (hd : 0 < d)
+    (hw0 : 0 ≤ w) (hw1 : w ≤ 1) {i : ℕ} (hiN : i ≤ N) : 0 ≤ down N a b c d w i := by
+  rcases Nat.eq_zero_or_pos i with rfl | hi0
+  · simp
+  rcases eq_or_lt_of_le hiN with rfl | hlt
+  · simp
+  · exact (down_pos hN ha hb hc hd hw0 hw1 hi0 hlt).le
+
+-- The chain stays put with a nonnegative probability: `α i + β i ≤ 1` at every state.
+theorem up_add_down_le_one (hN : 2 ≤ N) (ha : 0 < a) (hb : 0 < b) (hc : 0 < c) (hd : 0 < d)
+    (hw0 : 0 ≤ w) (hw1 : w ≤ 1) {i : ℕ} (hiN : i ≤ N) :
+    up N a b c d w i + down N a b c d w i ≤ 1 := by
+  rcases Nat.eq_zero_or_pos i with rfl | hi0
+  · simp
+  rcases eq_or_lt_of_le hiN with rfl | hlt
+  · simp
+  have hf := fitA_pos (a := a) (b := b) (w := w) hN ha hb hw0 hw1 hi0 hiN
+  have hg := fitB_pos (c := c) (d := d) (w := w) hN hc hd hw0 hw1 hlt
+  have hD := denom_pos hN ha hb hc hd hw0 hw1 hiN
+  have hi0' : (0 : ℝ) < i := by exact_mod_cast hi0
+  have hlt' : (i : ℝ) < N := by exact_mod_cast hlt
+  have hNpos : (0 : ℝ) < N := by linarith
+  unfold up down
+  rw [div_mul_div_comm, div_mul_div_comm, ← add_div, div_le_one (by positivity)]
+  nlinarith [sq_nonneg ((i : ℝ)), sq_nonneg ((N : ℝ) - i), mul_pos hi0' hf,
+    mul_pos (sub_pos.2 hlt') hg]
+
+-- The relative fitness turns the down-step probability into the up-step probability:
+-- `r i β i = α i` at the interior states.
+theorem ratio_mul_down (hN : 2 ≤ N) (hc : 0 < c) (hd : 0 < d)
+    (hw0 : 0 ≤ w) (hw1 : w ≤ 1) {i : ℕ} (hiN : i < N) :
+    ratio N a b c d w i * down N a b c d w i = up N a b c d w i := by
+  have hg := fitB_pos (c := c) (d := d) (w := w) hN hc hd hw0 hw1 hiN
+  unfold ratio up down
+  field_simp
+
+-- The ratio of the down- and up-step probabilities is `r i⁻¹` at the interior states.
+theorem down_div_up (hN : 2 ≤ N) (ha : 0 < a) (hb : 0 < b) (hc : 0 < c) (hd : 0 < d)
+    (hw0 : 0 ≤ w) (hw1 : w ≤ 1) {i : ℕ} (hi0 : 0 < i) (hiN : i < N) :
+    down N a b c d w i / up N a b c d w i = (ratio N a b c d w i)⁻¹ := by
+  have hup := up_pos hN ha hb hc hd hw0 hw1 hi0 hiN
+  have hdown := down_pos hN ha hb hc hd hw0 hw1 hi0 hiN
+  have hr := ratio_mul_down (a := a) (b := b) hN hc hd hw0 hw1 hiN
+  rw [← hr, mul_comm, ← div_div, div_self hdown.ne', one_div]
+
+/-! ### The chain, its absorbing endpoints and its fixation probability -/
+
+-- The state `0`, where the type `A` is absent, absorbs.
+theorem gameMatrix_zero_zero : gameMatrix N a b c d w 0 0 = 1 := by
+  change prob (up N a b c d w) (down N a b c d w) N 0 0 = 1
+  rw [prob_zero up_zero down_zero]
+  simp
+
+-- The state `N`, where the type `A` is fixed, absorbs.
+theorem gameMatrix_last_last : gameMatrix N a b c d w (Fin.last N) (Fin.last N) = 1 := by
+  change prob (up N a b c d w) (down N a b c d w) N (Fin.last N) (Fin.last N) = 1
+  rw [prob_last up_last down_last]
+  simp
+
+-- The fixation probability vanishes when the type `A` is absent.
+theorem fixation_zero : fixation N a b c d w 0 = 0 := by simp [fixation, scale_zero]
+
+-- One increment of the fixation probability: `π (i+1) - π i = ρ i / S N`.
+theorem fixation_succ_sub (i : ℕ) :
+    fixation N a b c d w (i + 1) - fixation N a b c d w i =
+      rho (up N a b c d w) (down N a b c d w) i /
+        scale (up N a b c d w) (down N a b c d w) N := by
+  unfold fixation
+  rw [div_sub_div_same, scale_succ]
+  ring_nf
+
+section Chain
+
+variable (hN : 2 ≤ N) (ha : 0 < a) (hb : 0 < b) (hc : 0 < c) (hd : 0 < d) (hw0 : 0 ≤ w)
+  (hw1 : w ≤ 1)
+
+include hN ha hb hc hd hw0 hw1
+
+-- The up- and down-step probabilities are positive at the interior states.
+theorem up_down_pos : ∀ m, 0 < m → m < N → 0 < up N a b c d w m ∧ 0 < down N a b c d w m :=
+  fun _ hm0 hmN => ⟨up_pos hN ha hb hc hd hw0 hw1 hm0 hmN, down_pos hN ha hb hc hd hw0 hw1 hm0 hmN⟩
+
+-- The transition matrix of the game is stochastic.
+theorem gameMatrix_mem_rowStochastic :
+    gameMatrix N a b c d w ∈ Matrix.rowStochastic ℝ (Fin (N + 1)) := by
+  rw [Matrix.mem_rowStochastic_iff_sum]
+  constructor
+  · intro i j
+    have hiN : (i : ℕ) ≤ N := Nat.lt_succ_iff.1 i.2
+    change 0 ≤ prob (up N a b c d w) (down N a b c d w) N i j
+    unfold prob
+    split_ifs
+    · exact up_nonneg hN ha hb hc hd hw0 hw1 hiN
+    · exact down_nonneg hN ha hb hc hd hw0 hw1 hiN
+    · linarith [up_add_down_le_one hN ha hb hc hd hw0 hw1 hiN]
+    · exact le_rfl
+  · intro i
+    have hiN : (i : ℕ) ≤ N := Nat.lt_succ_iff.1 i.2
+    change ∑ j, prob (up N a b c d w) (down N a b c d w) N i j = 1
+    rcases Nat.eq_zero_or_pos (i : ℕ) with hi0 | hi0
+    · have hi : i = 0 := Fin.ext hi0
+      subst hi
+      rw [Finset.sum_congr rfl fun j _ => prob_zero up_zero down_zero j]
+      simp
+    rcases eq_or_lt_of_le hiN with hiN' | hlt
+    · have hi : i = Fin.last N := Fin.ext (by simpa using hiN')
+      subst hi
+      rw [Finset.sum_congr rfl fun j _ => prob_last up_last down_last j]
+      simp
+    · have := sum_prob_mul (a := up N a b c d w) (b := down N a b c d w) i hi0 hlt (fun _ => 1)
+      simpa using this
+
+-- From every state with at least one `A` individual, the chain reaches the state `N` with
+-- positive probability.
+theorem exists_pow_pos_last (i : Fin (N + 1)) (hi : 0 < (i : ℕ)) :
+    ∃ n, 0 < (gameMatrix N a b c d w ^ n) i (Fin.last N) := by
+  have hP := gameMatrix_mem_rowStochastic hN ha hb hc hd hw0 hw1
+  suffices key : ∀ k, ∀ i : Fin (N + 1), (i : ℕ) + k = N → 0 < (i : ℕ) →
+      0 < (gameMatrix N a b c d w ^ k) i (Fin.last N) from
+    ⟨N - (i : ℕ), key _ i (by omega) hi⟩
+  intro k
+  induction k with
+  | zero =>
+    intro i hik _
+    have : i = Fin.last N := Fin.ext (by simpa using hik)
+    subst this
+    simp
+  | succ k ih =>
+    intro i hik hi0
+    have hiN : (i : ℕ) < N := by omega
+    set j : Fin (N + 1) := ⟨(i : ℕ) + 1, by omega⟩ with hj
+    have hjk : (j : ℕ) + k = N := by simp [hj]; omega
+    have hstep : 0 < gameMatrix N a b c d w i j := by
+      have hval : prob (up N a b c d w) (down N a b c d w) N i j = up N a b c d w i := by
+        unfold prob
+        simp [hj]
+      change 0 < prob (up N a b c d w) (down N a b c d w) N i j
+      rw [hval]
+      exact up_pos hN ha hb hc hd hw0 hw1 hi0 hiN
+    have hrest := ih j hjk (by simp [hj])
+    rw [pow_succ', Matrix.mul_apply]
+    calc (0 : ℝ) < gameMatrix N a b c d w i j * (gameMatrix N a b c d w ^ k) j (Fin.last N) :=
+          mul_pos hstep hrest
+      _ ≤ ∑ l, gameMatrix N a b c d w i l * (gameMatrix N a b c d w ^ k) l (Fin.last N) :=
+          Finset.single_le_sum
+            (f := fun l => gameMatrix N a b c d w i l * (gameMatrix N a b c d w ^ k) l (Fin.last N))
+            (fun l _ => mul_nonneg (Matrix.nonneg_of_mem_rowStochastic hP)
+              (Matrix.nonneg_of_mem_rowStochastic (pow_mem hP k))) (Finset.mem_univ j)
+
+-- The scale function of the chain is positive at the states `1 ≤ i ≤ N`.
+theorem scale_pos_of_le {i : ℕ} (hi0 : 0 < i) (hiN : i ≤ N) :
+    0 < scale (up N a b c d w) (down N a b c d w) i :=
+  scale_pos (up_down_pos hN ha hb hc hd hw0 hw1) hi0 hiN
+
+-- The fixation probability is one when the type `A` is already fixed.
+theorem fixation_last : fixation N a b c d w N = 1 := by
+  have := scale_pos_of_le hN ha hb hc hd hw0 hw1 (i := N) (by omega) le_rfl
+  simp [fixation, div_self this.ne']
+
+-- The increments of the fixation probability are positive at the states `0 ≤ i < N`.
+theorem fixation_lt_succ {i : ℕ} (hi : i < N) :
+    fixation N a b c d w i < fixation N a b c d w (i + 1) := by
+  have hrho := rho_pos (up_down_pos hN ha hb hc hd hw0 hw1) hi
+  have hS := scale_pos_of_le hN ha hb hc hd hw0 hw1 (i := N) (by omega) le_rfl
+  have := fixation_succ_sub (N := N) (a := a) (b := b) (c := c) (d := d) (w := w) i
+  have : 0 < fixation N a b c d w (i + 1) - fixation N a b c d w i := by
+    rw [this]; positivity
+  linarith
+
+-- The fixation probability solves the first-step equations at the interior states.
+theorem fixation_harmonic (i : Fin (N + 1)) (hi0 : i ≠ 0) (hiN : i ≠ Fin.last N) :
+    fixation N a b c d w i =
+      ∑ j, gameMatrix N a b c d w i j * fixation N a b c d w j := by
+  have hi0' : 0 < (i : ℕ) := Nat.pos_of_ne_zero fun h => hi0 (Fin.ext h)
+  have hiN' : (i : ℕ) < N := lt_of_le_of_ne (Nat.lt_succ_iff.1 i.2) fun h => hiN (Fin.ext h)
+  have hsum := sum_prob_mul (a := up N a b c d w) (b := down N a b c d w) i hi0' hiN'
+    (fun n => fixation N a b c d w n)
+  have hup := up_pos hN ha hb hc hd hw0 hw1 hi0' hiN'
+  obtain ⟨p, hp⟩ : ∃ p, (i : ℕ) = p + 1 := ⟨(i : ℕ) - 1, by omega⟩
+  -- the balance `α i (π (i+1) - π i) = β i (π i - π (i-1))`
+  have hbal : up N a b c d w i * (fixation N a b c d w ((i : ℕ) + 1) - fixation N a b c d w i) =
+      down N a b c d w i * (fixation N a b c d w i - fixation N a b c d w ((i : ℕ) - 1)) := by
+    have h1 := fixation_succ_sub (N := N) (a := a) (b := b) (c := c) (d := d) (w := w) (i : ℕ)
+    have h2 := fixation_succ_sub (N := N) (a := a) (b := b) (c := c) (d := d) (w := w) p
+    rw [hp] at h1 ⊢
+    rw [Nat.add_sub_cancel, h1, h2]
+    have hrho : rho (up N a b c d w) (down N a b c d w) (p + 1) =
+        rho (up N a b c d w) (down N a b c d w) p *
+          (down N a b c d w (p + 1) / up N a b c d w (p + 1)) := rho_succ _ _ p
+    rw [hrho, ← hp]
+    field_simp
+  change fixation N a b c d w (i : ℕ) = ∑ j, prob (up N a b c d w) (down N a b c d w) N i j *
+    fixation N a b c d w (j : ℕ)
+  rw [hsum]
+  linarith [hbal]
+
+/-- **The fixation probability of the two-strategy Moran game.** For `N ≥ 2` individuals, positive
+pay-offs and an intensity of selection `w ∈ [0, 1]`, the probability that the chain
+`gameMatrix N a b c d w` started at `i` individuals of type `A` is at the state `N` after `n`
+steps converges, as `n → ∞`, to `fixation N a b c d w i`. Since the state `N` absorbs, that
+`n`-step probability is the probability that `A` has fixed by time `n`, so its limit is the
+probability that `A` fixes.
+
+Source: E. P. Souza, E. M. Ferreira and A. G. M. Neves, "Fixation probabilities for the Moran
+process in evolutionary games with two strategies: graph shapes and large population
+asymptotics", arXiv:1805.00117 (2018), Section 2, Eqs. (10)–(12), where `π i` is defined as the
+probability of fixation of `A` from `i` and the closed form is derived from the first-step
+equations. -/
+theorem tendsto_pow_gameMatrix_last (i : Fin (N + 1)) :
+    Tendsto (fun n => (gameMatrix N a b c d w ^ n) i (Fin.last N)) atTop
+      (𝓝 (fixation N a b c d w i)) := by
+  have hP := gameMatrix_mem_rowStochastic hN ha hb hc hd hw0 hw1
+  have hzz := gameMatrix_last_last (N := N) (a := a) (b := b) (c := c) (d := d) (w := w)
+  have hne : (0 : Fin (N + 1)) ≠ Fin.last N := by
+    intro h
+    have := congrArg Fin.val h
+    simp at this
+    omega
+  have hlim := Matrix.limUnder_pow_apply_eq_of_harmonic hP (B := {0, Fin.last N})
+    (by
+      rintro x (rfl | rfl)
+      · exact gameMatrix_zero_zero
+      · exact hzz)
+    (by
+      intro x hx
+      simp only [Set.mem_insert_iff, Set.mem_singleton_iff, not_or] at hx
+      obtain ⟨n, hn⟩ := exists_pow_pos_last hN ha hb hc hd hw0 hw1 x
+        (Nat.pos_of_ne_zero fun h => hx.1 (Fin.ext h))
+      exact ⟨n, Fin.last N, by simp, hn⟩)
+    (z := Fin.last N) (by simp)
+    (φ := fun j => fixation N a b c d w (j : ℕ))
+    (by
+      intro x hx
+      simp only [Set.mem_insert_iff, Set.mem_singleton_iff, not_or] at hx
+      exact fixation_harmonic hN ha hb hc hd hw0 hw1 x hx.1 hx.2)
+    (by simpa using fixation_last hN ha hb hc hd hw0 hw1)
+    (by
+      rintro x (rfl | rfl) hx
+      · simpa using fixation_zero (N := N) (a := a) (b := b) (c := c) (d := d) (w := w)
+      · exact absurd rfl hx) i
+  have htend := Matrix.tendsto_pow_apply_of_absorbing hP hzz i
+  rwa [hlim] at htend
+
+end Chain
+
+end Domains.Biology.Ecology.MoranGameGraphShapes
