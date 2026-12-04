@@ -29,6 +29,23 @@ namespace Cslib.Algorithms.Lean.CoalitionalGames.SwingCertificateTests
 #check @exists_sublist_otherWeights_iff
 #check @otherWeights_eq_eraseIdx
 
+/-! ### The other weights delete a position, not a value -/
+
+/-- Dropping index `2` of `[2, 5, 2]` deletes that position: the result is `[2, 5]`. -/
+example : otherWeights [2, 5, 2] ⟨2, by decide⟩ = [2, 5] := by decide
+
+/-- Deleting the first entry equal to `2` would give `[5, 2]` instead; `otherWeights` does not. -/
+example : otherWeights [2, 5, 2] ⟨2, by decide⟩ ≠ [5, 2] := by decide
+
+/-- Dropping index `0` of `[2, 5, 2]` gives `[5, 2]`. -/
+example : otherWeights [2, 5, 2] ⟨0, by decide⟩ = [5, 2] := by decide
+
+/-- The sublist sums of `otherWeights [2, 5, 2] 2 = [2, 5]` are coalition weights without player
+`2`: `7` comes from players `{0, 1}`. -/
+example : ∃ S : Finset (Fin 3), (⟨2, by decide⟩ : Fin 3) ∉ S ∧
+    ∑ j ∈ S, ([2, 5, 2] : List ℕ).get j = 7 :=
+  (exists_sublist_otherWeights_iff [2, 5, 2] ⟨2, by decide⟩ 7).1 ⟨[2, 5], by decide, rfl⟩
+
 /-! ### `[2^60 + 1; 2^60, 2^60, 1]` -/
 
 /-- The weights `2^60, 2^60, 1`. -/
