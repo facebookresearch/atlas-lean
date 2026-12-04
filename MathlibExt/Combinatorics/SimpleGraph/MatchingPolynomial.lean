@@ -50,6 +50,8 @@ neighbor in `M`. Such a subgraph is determined by its edge set
   is `(-1) ^ i * m i`.
 * `SimpleGraph.matchingPolynomial_monic`, `SimpleGraph.natDegree_matchingPolynomial`: `μ_G` is
   monic of degree `N`.
+* `SimpleGraph.matchingPolynomial_eq_sum_isMatching`: the same polynomial as a sum over individual
+  matching subgraphs.
 * `SimpleGraph.IsAcyclic.matchingPolynomial_eq_charpoly`: for a forest, `μ_G` is the
   characteristic polynomial of the adjacency matrix.
 
@@ -385,7 +387,7 @@ private theorem term_eq {σ : Equiv.Perm V} (hσ : ∀ v, σ v ≠ v → G.Adj v
 open Classical in
 /-- The matching polynomial is the sum of `(-1) ^ i * X ^ (N - 2 * i)` over the matchings,
 where `i` is the number of edges of the matching. -/
-private theorem matchingPolynomial_eq_sum_isMatching :
+theorem matchingPolynomial_eq_sum_isMatching :
     G.matchingPolynomial = ∑ M ∈ univ.filter (fun M : G.Subgraph => M.IsMatching),
       (-1) ^ M.edgeSet.ncard * X ^ (Fintype.card V - 2 * M.edgeSet.ncard) := by
   have hmaps : ∀ M ∈ univ.filter (fun M : G.Subgraph => M.IsMatching),
