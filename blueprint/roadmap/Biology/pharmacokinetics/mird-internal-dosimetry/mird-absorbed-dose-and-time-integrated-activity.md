@@ -22,7 +22,7 @@ None.
 
 The dose to $r_T$ from decays in $r_S$ is the number of decays times the energy each deposits in $r_T$, divided by the mass of $r_T$. That is $\tilde A\,\Delta\,\phi/M$, and contributions from different sources add. The integral of $f_SA_0e^{-\lambda_et}$ over $[0,\infty)$ is $f_SA_0/\lambda_e$; since $\lambda = \log 2/T$ for each process, $\lambda_e = \lambda_B + \lambda_P$ gives the harmonic relation for $T_e$. The factorization separates patient pharmacokinetics, measured by serial quantitative imaging to fit time–activity curves, from radionuclide physics and anatomy, which are tabulated for reference phantoms. For therapy, where tumour doses and patient-specific anatomy matter, voxel-level dosimetry replaces region-level S values with Monte Carlo or point-kernel calculations on PET/CT or SPECT/CT activity maps. Dose rate matters as well as total dose: the same $30$ Gy delivered over weeks at an exponentially decreasing rate has a very different effect from the same dose given in daily $2$-Gy radiotherapy fractions.
 
-The following is derived here, not stated in the source. Under mono-exponential clearance,
+The following is derived here, not stated in the source. Under mono-exponential clearance with rates $\lambda_B > 0$ and $\lambda_P > 0$,
 
 $$\tilde A(r_S) = \frac{f_S A_0}{\lambda_e} = \frac{f_S A_0\, T_e}{\log 2}, \qquad \frac{1}{T_e} = \frac{1}{T_B} + \frac{1}{T_P},$$
 
