@@ -77,9 +77,8 @@ example {I : Type t} (X : I → C) (Y : I → C) (f : ∀ i, Y i ⟶ X i) (i : I
 example {X Y : C} (f : Y ⟶ X) :
     (((hF.compUliftYonedaRestrictionIso.{w}).hom.app X).app (op Y))
         (ULift.up (F.map f)) = ULift.up f := by
-  have h := congrArg (fun a ↦ (a.app (op Y)) (ULift.up f))
-    ((hF.compUliftYonedaRestrictionIso.{w}).inv_hom_id_app X)
-  exact h
+  rw [hF.compUliftYonedaRestrictionIso_hom_app_app.{w} X (op Y) (F.map f)]
+  simp
 
 example {X : C} {Y : Cᵒᵖ}
     (f : (CategoryTheory.uliftYoneda.{max v₁ w}.obj (F.obj X)).obj (F.op.obj Y)) :
@@ -92,11 +91,13 @@ example {X : C} {Y : Cᵒᵖ}
 -- The inverse agrees with the prescribed fully faithful preimage on every target arrow.
 example {X Y : C} (g : F.obj Y ⟶ F.obj X) :
     (((hF.compUliftYonedaRestrictionIso.{w}).hom.app X).app (op Y))
-        (ULift.up g) = ULift.up (hF.preimage g) := by
-  have h := congrArg (fun a ↦ (a.app (op Y)) (ULift.up (hF.preimage g)))
-    ((hF.compUliftYonedaRestrictionIso.{w}).inv_hom_id_app X)
-  change (((hF.compUliftYonedaRestrictionIso.{w}).hom.app X).app (op Y))
-      (ULift.up (F.map (hF.preimage g))) = ULift.up (hF.preimage g) at h
-  simpa only [hF.map_preimage] using h
+        (ULift.up g) = ULift.up (hF.preimage g) :=
+  hF.compUliftYonedaRestrictionIso_hom_app_app.{w} X (op Y) g
+
+-- The formula also computes throughout an independently universe-polymorphic family.
+example {I : Type t} (X Y : I → C) (g : ∀ i, F.obj (Y i) ⟶ F.obj (X i)) (i : I) :
+    (((hF.compUliftYonedaRestrictionIso.{w}).hom.app (X i)).app (op (Y i)))
+        (ULift.up (g i)) = ULift.up (hF.preimage (g i)) := by
+  simp only [hF.compUliftYonedaRestrictionIso_hom_app_app.{w} (X i) (op (Y i)) (g i)]
 
 end UliftRestrictionTests

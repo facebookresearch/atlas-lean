@@ -5,14 +5,6 @@ All rights reserved.
 This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
-/-
-Portions of this file are adapted from:
-
-`Mathlib/CategoryTheory/Sites/CoverLifting.lean` (Mathlib):
-Copyright (c) 2021 Andrew Yang. All rights reserved.
-Licensed under the Apache License, Version 2.0 (https://www.apache.org/licenses/LICENSE-2.0).
-Authors: Andrew Yang, Joël Riou
--/
 module
 
 import MathlibExt.CategoryTheory.Sites.SheafifiedRestriction
@@ -42,11 +34,11 @@ variable (J : GrothendieckTopology C) (K : GrothendieckTopology D)
 -- No continuity, cocontinuity, or preservation of finite limits is assumed.
 example [HasWeakSheafify J A] (P : Sheaf K A) :
     (F.sheafifiedRestriction A J K).obj P =
-      (presheafToSheaf J A).obj (F.op ⋙ P.obj) := rfl
+      (presheafToSheaf J A).obj (F.op ⋙ P.obj) := by simp
 
 example [HasWeakSheafify J A] {P Q : Sheaf K A} (η : P ⟶ Q) :
     (F.sheafifiedRestriction A J K).map η =
-      (presheafToSheaf J A).map (Functor.whiskerLeft F.op η.hom) := rfl
+      (presheafToSheaf J A).map (Functor.whiskerLeft F.op η.hom) := by simp
 
 -- Identity restriction is exactly Mathlib's native symmetric sheafification isomorphism.
 example [HasWeakSheafify J A] :
@@ -76,19 +68,13 @@ example [HasWeakSheafify J A] (P : Sheaf J A) :
 example [HasWeakSheafify J A] [F.IsContinuous J K] (P : Sheaf K A) :
     ((F.sheafifiedRestrictionIsoOfContinuous A J K).inv.app P).hom =
       toSheafify J (F.op ⋙ P.obj) := by
-  change toSheafify J (F.op ⋙ P.obj) ≫
-      ((presheafToSheaf J A).map (𝟙 (F.op ⋙ P.obj))).hom = _
-  rw [(presheafToSheaf J A).map_id]
-  exact Category.comp_id _
+  rw [F.sheafifiedRestrictionIsoOfContinuous_inv_app_hom A J K P]
 
 example [HasWeakSheafify J A] [F.IsContinuous J K] (P : Sheaf K A) :
     ((F.sheafifiedRestrictionIsoOfContinuous A J K).hom.app P).hom =
       sheafifyLift J (𝟙 (F.op ⋙ P.obj))
         ((F.sheafPushforwardContinuous A J K).obj P).property := by
-  change ((presheafToSheaf J A).map (𝟙 (F.op ⋙ P.obj))).hom ≫
-      (isoSheafify J ((F.sheafPushforwardContinuous A J K).obj P).property).inv = _
-  rw [(presheafToSheaf J A).map_id, isoSheafify_inv]
-  exact Category.id_comp _
+  rw [F.sheafifiedRestrictionIsoOfContinuous_hom_app_hom A J K P]
 
 example [HasWeakSheafify J A] [F.IsContinuous J K] {P Q : Sheaf K A} (η : P ⟶ Q) :
     (F.sheafPushforwardContinuous A J K).map η ≫
@@ -129,55 +115,18 @@ example (Q : Sheaf J A) :
         ((F.sheafifiedRestrictionAdjunction A J K).counit.app Q) = 𝟙 _ :=
   (F.sheafifiedRestrictionAdjunction A J K).right_triangle_components Q
 
--- The unit is the right-Kan unit followed by the right-Kan image of source reflection.
--- The proof follows Mathlib's `Functor.sheafAdjunctionCocontinuous_unit_app_hom`.
-private theorem unit_hom_formula (P : Sheaf K A) :
+-- The public unit formula computes the right-Kan unit followed by source reflection.
+example (P : Sheaf K A) :
     ((F.sheafifiedRestrictionAdjunction A J K).unit.app P).hom =
       (F.op.ranAdjunction A).unit.app P.obj ≫
         F.op.ran.map (toSheafify J (F.op ⋙ P.obj)) := by
-  rw [← ObjectProperty.ι_map _
-    (f := (F.sheafifiedRestrictionAdjunction A J K).unit.app P)]
-  let adj := (F.op.ranAdjunction A).comp (sheafificationAdjunction J A)
-  refine (adj.map_restrictFullyFaithful_unit_app
-      (L := F.sheafifiedRestriction A J K)
-      (R := F.sheafPushforwardCocontinuous A J K)
-      (fullyFaithfulSheafToPresheaf K A) (Functor.FullyFaithful.id _)
-      (Iso.refl _)
-      (F.sheafPushforwardCocontinuousCompSheafToPresheafIso A J K).symm P).trans ?_
-  dsimp only [adj]
-  simp [Adjunction.comp_unit_app,
-    Functor.sheafPushforwardCocontinuousCompSheafToPresheafIso]
-  change (F.op.ranAdjunction A).unit.app P.obj ≫
-      F.op.ran.map (toSheafify J (F.op ⋙ P.obj)) ≫
-        F.op.ran.map (𝟙 (sheafify J (F.op ⋙ P.obj))) ≫ 𝟙 _ = _
-  rw [F.op.ran.map_id]
-  simp only [Category.comp_id]
+  rw [F.sheafifiedRestrictionAdjunction_unit_app_hom A J K P]
 
 -- The counit is the source-reflector lift of the right-Kan counit.
 example (Q : Sheaf J A) :
     ((F.sheafifiedRestrictionAdjunction A J K).counit.app Q).hom =
       sheafifyLift J ((F.op.ranAdjunction A).counit.app Q.obj) Q.property := by
-  let composed := (F.op.ranAdjunction A).comp (sheafificationAdjunction J A)
-  have h := congrArg (fun η ↦ η.hom)
-    (composed.map_restrictFullyFaithful_counit_app
-      (L := F.sheafifiedRestriction A J K) (R := F.sheafPushforwardCocontinuous A J K)
-      (fullyFaithfulSheafToPresheaf K A) (Functor.FullyFaithful.id _) (Iso.refl _)
-      (F.sheafPushforwardCocontinuousCompSheafToPresheafIso A J K).symm Q)
-  refine h.trans ?_
-  rw [Adjunction.comp_counit_app]
-  change (𝟙 _ ≫
-      (presheafToSheaf J A).map (𝟙 (F.op ⋙ F.op.ran.obj Q.obj)) ≫
-      (presheafToSheaf J A).map ((F.op.ranAdjunction A).counit.app Q.obj) ≫
-      (sheafificationAdjunction J A).counit.app Q).hom = _
-  rw [(presheafToSheaf J A).map_id]
-  simp only [Category.id_comp]
-  change sheafifyMap J ((F.op.ranAdjunction A).counit.app Q.obj) ≫
-      ((sheafificationAdjunction J A).counit.app Q).hom = _
-  rw [sheafificationAdjunction_counit_app_val]
-  refine (sheafifyMap_sheafifyLift J
-    ((F.op.ranAdjunction A).counit.app Q.obj) (𝟙 Q.obj) Q.property).trans ?_
-  congr 1
-  exact Category.comp_id _
+  rw [F.sheafifiedRestrictionAdjunction_counit_app_hom A J K Q]
 
 end Adjunction
 
@@ -206,14 +155,7 @@ example [J.Subcanonical] [K.Subcanonical]
     ((F.compUliftYonedaSheafifiedRestrictionIso J K hF).inv.app X).hom =
       (F.uliftYonedaComparison.{w}).app X ≫
         toSheafify J (F.op ⋙ CategoryTheory.uliftYoneda.{max v₁ w}.obj (F.obj X)) := by
-  let Q := CategoryTheory.uliftYoneda.{max v₂ w}.obj X
-  let P := F.op ⋙ CategoryTheory.uliftYoneda.{max v₁ w}.obj (F.obj X)
-  change toSheafify J Q ≫ ((presheafToSheaf J _).map (𝟙 Q)).hom ≫
-      ((presheafToSheaf J _).map ((hF.compUliftYonedaRestrictionIso.{w}).inv.app X)).hom ≫
-      ((presheafToSheaf J _).map (𝟙 P)).hom = _
-  simp only [CategoryTheory.Functor.map_id]
-  change toSheafify J Q ≫ sheafifyMap J ((F.uliftYonedaComparison.{w}).app X) = _
-  exact (toSheafify_naturality J ((F.uliftYonedaComparison.{w}).app X)).symm
+  exact F.compUliftYonedaSheafifiedRestrictionIso_inv_app_hom J K hF X
 
 -- The forward map is the source-reflector lift of the fully faithful preimage map.
 example [J.Subcanonical] [K.Subcanonical]
@@ -221,18 +163,7 @@ example [J.Subcanonical] [K.Subcanonical]
     ((F.compUliftYonedaSheafifiedRestrictionIso J K hF).hom.app X).hom =
       sheafifyLift J ((hF.compUliftYonedaRestrictionIso.{w}).hom.app X)
         ((GrothendieckTopology.uliftYoneda.{max v₂ w} J).obj X).property := by
-  let Q := CategoryTheory.uliftYoneda.{max v₂ w}.obj X
-  let P := F.op ⋙ CategoryTheory.uliftYoneda.{max v₁ w}.obj (F.obj X)
-  let hQ := ((GrothendieckTopology.uliftYoneda.{max v₂ w} J).obj X).property
-  change ((presheafToSheaf J _).map (𝟙 P)).hom ≫
-      ((presheafToSheaf J _).map ((hF.compUliftYonedaRestrictionIso.{w}).hom.app X)).hom ≫
-      ((presheafToSheaf J _).map (𝟙 Q)).hom ≫ (isoSheafify J hQ).inv = _
-  simp only [CategoryTheory.Functor.map_id, isoSheafify_inv]
-  change sheafifyMap J ((hF.compUliftYonedaRestrictionIso.{w}).hom.app X) ≫
-      sheafifyLift J (𝟙 Q) hQ = _
-  refine (sheafifyMap_sheafifyLift J
-    ((hF.compUliftYonedaRestrictionIso.{w}).hom.app X) (𝟙 Q) hQ).trans ?_
-  congr 1
+  exact F.compUliftYonedaSheafifiedRestrictionIso_hom_app_hom J K hF X
 
 example [J.Subcanonical] [K.Subcanonical]
     [HasWeakSheafify J (Type max v₁ v₂ w)] (hF : F.FullyFaithful) (X : C) :
@@ -371,7 +302,8 @@ private theorem transpose_hom :
       (restriction.op.ranAdjunction (Type 0)).homEquiv input.obj output.obj collapse := by
   rw [Adjunction.homEquiv_unit]
   change (adj.unit.app input).hom ≫ restriction.op.ran.map coordinate.hom = _
-  rw [unit_hom_formula restriction (Type 0) sourceTopology targetTopology input]
+  rw [restriction.sheafifiedRestrictionAdjunction_unit_app_hom
+    (Type 0) sourceTopology targetTopology input]
   change ((restriction.op.ranAdjunction (Type 0)).unit.app input.obj ≫
       restriction.op.ran.map (toSheafify sourceTopology input.obj)) ≫
       restriction.op.ran.map (sheafifyLift sourceTopology collapse output.property) =
