@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/Analysis/Ramanujan/Part1Ch7Entry17Bernoullipolysymmetry.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "2866e1b9f8bf91234616de649fcbc2c654bdc8caca218be0f7f5ec0571ce69ea", "rationale": "Restate docstrings to match the Lean statements (Atlas wiki audit, #969). Also: make `sinZeta_quarter_eq_beta` public with a docstring stating what it proves, so the Dirichlet beta module reuses it instead of a second proof. Also: proves a repeated argument once (quality pass); no statement or docstring changes.", "upstream_sha256": "5c8d4024c40f6fbde2e5b149da289761850f321ce83b52a19f11bb47ba695c58"}
+  ]
+}
