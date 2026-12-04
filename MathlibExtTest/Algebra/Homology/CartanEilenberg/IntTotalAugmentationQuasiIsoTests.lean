@@ -138,7 +138,9 @@ private theorem homologyAugmentation_component_isIso (b p : ℤ) (n : ℕ) :
 
 private def boundaryResolution (b p : ℤ) : ProjectiveResolution ((original b).boundaries p) where
   complex := hBoundaries (bicomplex b) p
-  projective _ := inferInstance
+  projective n := by
+    letI : Module.Projective ℚ ((hBoundaries (bicomplex b) p).X n) := Module.Projective.of_free
+    exact ModuleCat.projective_of_categoryTheory_projective _
   π := boundaryAugmentation b p
   quasiIso := by
     let _ : ∀ n : ℕ, IsIso ((boundaryAugmentation b p).f n) :=
@@ -148,7 +150,9 @@ private def boundaryResolution (b p : ℤ) : ProjectiveResolution ((original b).
 
 private def homologyResolution (b p : ℤ) : ProjectiveResolution ((original b).homology p) where
   complex := hHomologyCx (bicomplex b) p
-  projective _ := inferInstance
+  projective n := by
+    letI : Module.Projective ℚ ((hHomologyCx (bicomplex b) p).X n) := Module.Projective.of_free
+    exact ModuleCat.projective_of_categoryTheory_projective _
   π := homologyAugmentation b p
   quasiIso := by
     let _ : ∀ n : ℕ, IsIso ((homologyAugmentation b p).f n) :=
@@ -167,7 +171,9 @@ private def model (b : ℤ) : CartanEilenbergResolutionInt (original b) where
       rw [Category.id_comp, zero_comp]
       exact hp.eq_of_tgt _ _
     · exact cell_isZero b p q hq
-  projective _ _ := inferInstance
+  projective p q := by
+    letI : Module.Projective ℚ (((bicomplex b).X p).X q) := Module.Projective.of_free
+    exact ModuleCat.projective_of_categoryTheory_projective _
   aug := augmentation b
   aug_vertical_zero p := by
     change ((bicomplex b).flip.d 1 0).f p ≫ (augmentation b).f p = 0
