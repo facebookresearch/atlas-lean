@@ -8,9 +8,13 @@ LICENSE file in the root directory of this source tree.
 
 module
 
+public import MathlibExt.Probability.Distributions.BinomialTail
 public import MathlibExt.Probability.Distributions.Multinomial
 public import Mathlib.Probability.Kernel.IonescuTulcea.Traj
+public import Mathlib.Probability.Process.HittingTime
 public import Mathlib.Data.ENat.Lattice
+
+import MathlibExt.Probability.Statistics.ExactTests.BinomialTest
 
 /-!
 # Driver-accumulation Wright–Fisher model
@@ -29,7 +33,7 @@ least `k`. A generation is the vector of class counts `(N_0(t), …, N_k(t))`, w
 * A child of a class-`i` parent lands in class `j < k` with probability
   `C(d - i, j - i) u^(j - i) (1 - u)^(d - j)` if `i ≤ j` and `0` if `i > j` (no back
   mutation), and in class `k` with probability `Pr[Bin(d - i, u) ≥ k - i]` (`childClassProb`,
-  `reachTopProb`).
+  `reachTopProb`, the binomial upper tail `binomTail` of `MathlibExt`).
 * A cell of generation `t + 1` lies in class `j` with probability
   `θ_j = ∑_i w_i x_i(t) · childClassProb i j` (`classProb`).
 * Given generation `t`, generation `t + 1` is `Multinomial(N(t + 1); θ_0, …, θ_k)`
@@ -37,16 +41,13 @@ least `k`. A generation is the vector of class counts `(N_0(t), …, N_k(t))`, w
   of the whole sequence of generations started from a given generation `0`, built from these
   transition kernels (`driverKernel`) by Mathlib's Ionescu-Tulcea trajectory measure.
 * The waiting time to cancer `t_k` is the first generation with `N_k(t) > 0` (`waitingTime`,
-  `⊤` if there is none).
+  Mathlib's hitting time `hittingAfter`, `⊤` if there is none).
 
 ## Main results
 
 * `childClassProb_eq_binomial`: `childClassProb i j` is the mass that `Bin(d - i, u)` puts on the
   numbers `r` of new mutations with `min (i + r) k = j`.
 * `sum_childClassProb`: for every parent class `i`, `∑_j childClassProb i j = 1`.
-* `reachTopProb_eq_sum`: `Pr[Bin(d - i, u) ≥ k - i]` is the finite sum of the binomial masses
-  `C(d - i, r) u^r (1 - u)^(d - i - r)` over `k - i ≤ r ≤ d - i`; `reachTopProb_last`: it is
-  `1` for `i = k`.
 * `classProb_of_lt`: for `j < k`,
   `θ_j = ∑_{i ≤ j} C(d - i, j - i) u^(j - i) (1 - u)^(d - j) w_i x_i`; `classProb_last`:
   `θ_k = ∑_i w_i x_i Pr[Bin(d - i, u) ≥ k - i]`.
@@ -138,9 +139,10 @@ def relFitness (x : Fin (P.k + 1) → ℝ) (j : Fin (P.k + 1)) : ℝ :=
   (1 + P.s) ^ (j : ℕ) / meanAbsoluteFitness P x
 
 /-- **Probability that a child reaches the top class.** For a parent with `i` mutated drivers,
-`Pr[Bin(d - i, u) ≥ k - i]`: the mass that Mathlib's binomial law `Bin(d - i, u)` of the number
-of new mutations among the `d - i` unmutated drivers puts on `{r | k - i ≤ r}` (natural
-subtraction).
+`Pr[Bin(d - i, u) ≥ k - i]` for the binomial number of new mutations among its `d - i` unmutated
+drivers, as the binomial upper tail
+`binomTail (d - i) (k - i) u = ∑_{r = k - i}^{d - i} C(d - i, r) u^r (1 - u)^(d - i - r)`
+(natural subtraction).
 
 Source: N. Beerenwinkel, T. Antal, D. Dingli, A. Traulsen, K. W. Kinzler, V. E. Velculescu,
 B. Vogelstein and M. A. Nowak, *Genetic progression and the waiting time to cancer*, PLoS Comput.
@@ -148,7 +150,7 @@ Biol. 3(11) (2007), e225, Results, p. 2240 (cancer once any `k` of the `d` genes
 and Methods, “Wright-Fisher process”, p. 2244 (per-gene mutation probability `u`, no back
 mutation). -/
 def reachTopProb (i : Fin (P.k + 1)) : ℝ :=
-  (binomial (P.d - i) ⟨P.u, P.u_pos.le, P.u_lt_one.le⟩).real {r | P.k - (i : ℕ) ≤ r}
+  binomTail (P.d - i) (P.k - (i : ℕ)) P.u
 
 /-- **Class of a child of a class-`i` parent.** The probability that a child of a parent in
 class `i` lies in class `j`: for `j < k` it is `C(d - i, j - i) u^(j - i) (1 - u)^(d - j)` if
@@ -219,36 +221,6 @@ theorem relFitness_nonneg {x : Fin (P.k + 1) → ℝ} (hx : ∀ j, 0 ≤ x j) (i
     unfold meanAbsoluteFitness
     exact Finset.sum_nonneg fun l _ => mul_nonneg (pow_nonneg (by linarith [P.s_nonneg]) _) (hx l))
 
-/-- **Top-class probability as a finite binomial sum.** For every class `i`,
-`Pr[Bin(d - i, u) ≥ k - i] = ∑_{r = k - i}^{d - i} C(d - i, r) u^r (1 - u)^(d - i - r)`.
-
-Source: W. Feller, *An Introduction to Probability Theory and Its Applications*, Vol. I, 3rd ed.,
-Wiley (1968), §VI.2; N. Beerenwinkel, T. Antal, D. Dingli, A. Traulsen, K. W. Kinzler,
-V. E. Velculescu, B. Vogelstein and M. A. Nowak, *Genetic progression and the waiting time to
-cancer*, PLoS Comput. Biol. 3(11) (2007), e225, Methods, “Wright-Fisher process”, p. 2244. -/
-theorem reachTopProb_eq_sum (i : Fin (P.k + 1)) :
-    reachTopProb P i = ∑ r ∈ Finset.Icc (P.k - (i : ℕ)) (P.d - i),
-      ((P.d - i).choose r : ℝ) * P.u ^ r * (1 - P.u) ^ (P.d - i - r) := by
-  have hle : ∀ᵐ r ∂binomial (P.d - i) ⟨P.u, P.u_pos.le, P.u_lt_one.le⟩, r ≤ P.d - i :=
-    ae_le_of_hasLaw_binomial (X := id) ⟨aemeasurable_id, Measure.map_id⟩
-  have hset : {r : ℕ | P.k - (i : ℕ) ≤ r}
-      =ᵐ[binomial (P.d - i) ⟨P.u, P.u_pos.le, P.u_lt_one.le⟩]
-      ((Finset.Icc (P.k - (i : ℕ)) (P.d - i) : Finset ℕ) : Set ℕ) := by
-    filter_upwards [hle] with r hr
-    simp [hr]
-  rw [reachTopProb, measureReal_congr hset, ← sum_measureReal_singleton]
-  refine Finset.sum_congr rfl fun r _ => ?_
-  rw [binomial_real_singleton]
-
-/-- **A top-class parent has only top-class children.** `Pr[Bin(d - k, u) ≥ 0] = 1`.
-
-Source: N. Beerenwinkel, T. Antal, D. Dingli, A. Traulsen, K. W. Kinzler, V. E. Velculescu,
-B. Vogelstein and M. A. Nowak, *Genetic progression and the waiting time to cancer*, PLoS Comput.
-Biol. 3(11) (2007), e225, Methods, “Wright-Fisher process”, p. 2244 (no back mutation). -/
-theorem reachTopProb_last : reachTopProb P (Fin.last P.k) = 1 := by
-  rw [reachTopProb, Fin.val_last, Nat.sub_self]
-  simp
-
 /-- **Child classes from the binomial number of new mutations.** For classes `i` and `j`,
 `childClassProb i j` is the mass that the binomial law `Bin(d - i, u)` of the number `r` of new
 mutations puts on `{r | min (i + r) k = j}`.
@@ -279,7 +251,11 @@ theorem childClassProb_eq_binomial (i j : Fin (P.k + 1)) :
       simp only [Set.mem_ofPred_eq, Set.mem_empty_iff_false, iff_false]
       omega
     rw [hset, measureReal_empty]
-  · unfold reachTopProb
+  · have h := MathlibExt.Probability.Statistics.ExactTests.upperTail_binomial (P.d - i)
+      (P.k - (i : ℕ)) ⟨P.u, P.u_pos.le, P.u_lt_one.le⟩
+    rw [reachTopProb]
+    refine h.symm.trans ?_
+    rw [MathlibExt.Probability.Statistics.ExactTests.upperTail]
     congr 1
     ext r
     simp only [Set.mem_ofPred_eq]
@@ -465,7 +441,8 @@ instance isMarkovKernel_driverKernel (N : ℕ → ℕ) (n : ℕ) :
 /-- **Law of the sequence of generations.** For population sizes `N : ℕ → ℕ` and a
 generation-`0` state `m₀`, the measure on sequences `ω : ℕ → Fin (k + 1) → ℕ` of generations
 given by Mathlib's Ionescu-Tulcea trajectory measure `Kernel.traj` of the kernels
-`driverKernel N`, started at time `0` from `m₀`.
+`driverKernel N`, started at time `0` from `m₀`. The size `N 0` is not used, since generation `0`
+is the given state `m₀`.
 
 Source: N. Beerenwinkel, T. Antal, D. Dingli, A. Traulsen, K. W. Kinzler, V. E. Velculescu,
 B. Vogelstein and M. A. Nowak, *Genetic progression and the waiting time to cancer*, PLoS Comput.
@@ -483,15 +460,16 @@ instance isProbabilityMeasure_pathLaw (N : ℕ → ℕ) (m₀ : Fin (P.k + 1) �
   unfold pathLaw
   infer_instance
 
-/-- **The waiting time to cancer.** For a sequence `ω` of generations,
-`t_k = inf {t | N_k(t) > 0}` in `ℕ∞`, the first generation with a cell in the top class; it is
-`⊤` when no generation has one.
+/-- **The waiting time to cancer.** For a sequence `ω` of generations, the first generation `t`
+with a cell in the top class (`N_k(t) > 0`): Mathlib's hitting time `hittingAfter` of the set
+`{m | 0 < m}` by the top-class counts `t ↦ N_k(t)` from time `0`, in `ℕ∞ = WithTop ℕ`; it is `⊤`
+when no generation has one.
 
 Source: N. Beerenwinkel, T. Antal, D. Dingli, A. Traulsen, K. W. Kinzler, V. E. Velculescu,
 B. Vogelstein and M. A. Nowak, *Genetic progression and the waiting time to cancer*, PLoS Comput.
 Biol. 3(11) (2007), e225, Results, p. 2240 (first appearance of any `k`-fold mutant). -/
 def waitingTime (ω : ℕ → Fin (P.k + 1) → ℕ) : ℕ∞ :=
-  ⨅ (t : ℕ) (_ : 0 < ω t (Fin.last P.k)), (t : ℕ∞)
+  hittingAfter (fun t (η : ℕ → Fin (P.k + 1) → ℕ) => η t (Fin.last P.k)) {m | 0 < m} 0 ω
 
 /-- **The generation-`0` state.** Under `pathLaw N m₀`, generation `0` is `m₀` almost surely.
 
@@ -549,34 +527,41 @@ B. Vogelstein and M. A. Nowak, *Genetic progression and the waiting time to canc
 Biol. 3(11) (2007), e225, Results, p. 2240. -/
 theorem waitingTime_eq_coe_iff (ω : ℕ → Fin (P.k + 1) → ℕ) (t : ℕ) :
     waitingTime P ω = t ↔ 0 < ω t (Fin.last P.k) ∧ ∀ t' < t, ω t' (Fin.last P.k) = 0 := by
-  have hle : ∀ s, 0 < ω s (Fin.last P.k) → waitingTime P ω ≤ s := fun s hs =>
-    iInf₂_le (f := fun (s : ℕ) (_ : 0 < ω s (Fin.last P.k)) => (s : ℕ∞)) s hs
-  have hge : ∀ t : ℕ, (∀ s, 0 < ω s (Fin.last P.k) → t ≤ s) → (t : ℕ∞) ≤ waitingTime P ω :=
-    fun t h => le_iInf₂ fun s hs => by exact_mod_cast h s hs
+  change hittingAfter (fun t (η : ℕ → Fin (P.k + 1) → ℕ) => η t (Fin.last P.k)) {m | 0 < m} 0 ω =
+      ((t : ℕ) : WithTop ℕ) ↔ _
   constructor
-  · intro h
-    refine ⟨?_, fun s hs => ?_⟩
-    · by_contra h0
-      have h1 : ((t + 1 : ℕ) : ℕ∞) ≤ waitingTime P ω := by
-        refine hge (t + 1) fun s hs => ?_
-        have hts : (t : ℕ∞) ≤ s := by rw [← h]; exact hle s hs
-        have hts' : t ≤ s := by exact_mod_cast hts
-        rcases hts'.lt_or_eq with hlt | heq
-        · omega
-        · subst heq
-          exact absurd hs h0
-      rw [h] at h1
-      norm_cast at h1
-      omega
-    · by_contra h0
-      have h1 := hle s (Nat.pos_of_ne_zero h0)
-      rw [h] at h1
-      norm_cast at h1
-      omega
+  · intro hT
+    have hex : ∃ j, 0 ≤ j ∧ (fun t (η : ℕ → Fin (P.k + 1) → ℕ) => η t (Fin.last P.k)) j ω ∈
+        {m : ℕ | 0 < m} := by
+      by_contra hno
+      have htop : hittingAfter (fun t (η : ℕ → Fin (P.k + 1) → ℕ) => η t (Fin.last P.k))
+          {m | 0 < m} 0 ω = ⊤ := hittingAfter_eq_top_iff.2 fun j hj hm => hno ⟨j, hj, hm⟩
+      rw [hT] at htop
+      exact WithTop.coe_ne_top htop
+    have hm := hittingAfter_mem_set (u := fun t (η : ℕ → Fin (P.k + 1) → ℕ) =>
+      η t (Fin.last P.k)) (s := {m | 0 < m}) (n := 0) (ω := ω) hex
+    rw [hT] at hm
+    refine ⟨hm, fun t' ht' => ?_⟩
+    have hlt : ((t' : ℕ) : WithTop ℕ) < hittingAfter (fun t (η : ℕ → Fin (P.k + 1) → ℕ) =>
+        η t (Fin.last P.k)) {m | 0 < m} 0 ω := by
+      rw [hT]
+      exact WithTop.coe_lt_coe.2 ht'
+    have hn := notMem_of_lt_hittingAfter hlt (Nat.zero_le t')
+    simp only [Set.mem_ofPred_eq, not_lt, nonpos_iff_eq_zero] at hn
+    exact hn
   · rintro ⟨h1, h2⟩
-    refine le_antisymm (hle t h1) (hge t fun s hs => ?_)
-    by_contra hst
-    exact (Nat.pos_iff_ne_zero.1 hs) (h2 s (by omega))
+    have hle : hittingAfter (fun t (η : ℕ → Fin (P.k + 1) → ℕ) => η t (Fin.last P.k))
+        {m | 0 < m} 0 ω ≤ ((t : ℕ) : WithTop ℕ) := hittingAfter_le_of_mem (Nat.zero_le t) h1
+    refine le_antisymm hle (not_lt.1 fun hlt => ?_)
+    obtain ⟨j, hj⟩ := WithTop.ne_top_iff_exists.1 (ne_top_of_lt hlt)
+    have hm := hittingAfter_mem_set (u := fun t (η : ℕ → Fin (P.k + 1) → ℕ) =>
+      η t (Fin.last P.k)) (s := {m | 0 < m}) (n := 0) (ω := ω) ⟨t, Nat.zero_le t, h1⟩
+    rw [← hj] at hm
+    have hpos : 0 < ω j (Fin.last P.k) := hm
+    have hjt : j < t := by
+      rw [← hj] at hlt
+      exact WithTop.coe_lt_coe.1 hlt
+    exact (Nat.pos_iff_ne_zero.1 hpos) (h2 j hjt)
 
 /-- **No cancer ever.** For a sequence `ω` of generations, `t_k = ⊤` if and only if
 `N_k(t) = 0` for every generation `t`.
@@ -586,7 +571,10 @@ B. Vogelstein and M. A. Nowak, *Genetic progression and the waiting time to canc
 Biol. 3(11) (2007), e225, Results, p. 2240. -/
 theorem waitingTime_eq_top_iff (ω : ℕ → Fin (P.k + 1) → ℕ) :
     waitingTime P ω = ⊤ ↔ ∀ t, ω t (Fin.last P.k) = 0 := by
-  simp [waitingTime, iInf_eq_top]
+  change hittingAfter (fun t (η : ℕ → Fin (P.k + 1) → ℕ) => η t (Fin.last P.k)) {m | 0 < m} 0 ω =
+      (⊤ : WithTop ℕ) ↔ _
+  rw [hittingAfter_eq_top_iff]
+  simp
 
 -- The multinomial mass of the count vectors with no ball in the last cell.
 private lemma sum_multinomialReal_last_eq_zero {n M : ℕ} {θ : Fin (n + 1) → ℝ}
