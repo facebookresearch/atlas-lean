@@ -15,8 +15,9 @@ public import Domains.Biology.CancerGenomics.GlandFissionAutomaton
 Every definition of `Domains.Biology.CancerGenomics.GlandFissionAutomaton` is unfolded on small
 instances: the side-`2` lattice (centre `(1, 1, 1)`, eight sites, three of the centre's six
 neighbours inside), the side-`1` lattice (no neighbour inside), parameters with `α = 1 / 5`,
-`μ = 1 / 2` and `σ = 1`, and draws whose death coin is `1 / 10` (below `α / F = 1 / 5`) or `1 / 2`
-(above it), with selector `4` (index `4 mod 3 = 1` among three empty neighbours).
+`μ = 1 / 2` and `σ = 1`, or `μ = 4 / 5` and `σ = 2` (where `μ ≠ 1 - μ` and `σ ≠ σ ^ 2`), and
+draws whose death coin is `1 / 10` (below `α / F = 1 / 5`) or `1 / 2` (above it), with selector `4`
+(index `4 mod 3 = 1` among three empty neighbours).
 -/
 
 @[expose] public section
@@ -89,6 +90,9 @@ def C2 : Config := fun x => if x = ![0, 1, 1] then some ⟨1, {3}⟩ else initia
 
 example : emptyNeighbours 2 C2 (centre 2) = [![1, 0, 1], ![1, 1, 0]] := by decide
 example : emptyNeighbours 1 (initial 1) (centre 1) = [] := by decide
+example : emptyNeighbours 3 (initial 3) (centre 3) =
+    [![2, 1, 1], ![0, 1, 1], ![1, 2, 1], ![1, 0, 1], ![1, 1, 2], ![1, 1, 0]] := by
+  decide
 
 example : chosenNeighbour 2 (initial 2) (centre 2) 4 = ![1, 0, 1] := by decide
 example : chosenNeighbour 2 (initial 2) (centre 2) 5 = ![1, 1, 0] := by decide
@@ -121,6 +125,27 @@ example : (daughter P2 3 ⟨2, {0}⟩ 0 wq zq).alterations = {0} := by
   simp only [daughter, not_wq_zero_lt, ↓reduceIte]
 example : (daughter P2 3 ⟨2, {0}⟩ 0 wq zq).fitness = 2 := by
   simp only [daughter, not_wq_zero_lt, ↓reduceIte]
+
+/-- Test parameters as `P2` but with `μ = 4 / 5` and `σ = 2`, where `μ ≠ 1 - μ` and
+`σ ≠ σ ^ 2`. -/
+noncomputable def P3 : Params := ⟨2, 2, 1 / 5, 4 / 5, 2, 1⟩
+
+private theorem wq_zero_lt_P3 : ((wq 0 : I) : ℝ) < P3.alterationProb := by norm_num [wq, P3]
+
+private theorem wq_one_lt_P3 : ((wq 1 : I) : ℝ) < P3.alterationProb := by norm_num [wq, P3]
+
+example : (daughter P3 3 ⟨2, {0}⟩ 0 wq zq).alterations = {0, 6} := by
+  simp only [daughter, wq_zero_lt_P3, ↓reduceIte]
+  decide
+example : (daughter P3 3 ⟨2, {0}⟩ 0 wq zq).fitness = 2 := by
+  simp only [daughter, wq_zero_lt_P3, ↓reduceIte]
+  norm_num [zq, P3, clampFitness]
+example : (daughter P3 3 ⟨2, {0}⟩ 1 wq zq).alterations = {0, 7} := by
+  simp only [daughter, wq_one_lt_P3, ↓reduceIte]
+  decide
+example : (daughter P3 3 ⟨2, {0}⟩ 1 wq zq).fitness = 3 := by
+  simp only [daughter, wq_one_lt_P3, ↓reduceIte]
+  norm_num [zq, P3, clampFitness]
 
 /-- A draw at the centre with selector `4` and death coin `u`. -/
 noncomputable def drawAt (u : I) : Draw := (centre 2, 4, u, wq, zq)
@@ -191,6 +216,22 @@ example : step P1 0 (initial 1) (centre 1, 4, ⟨0, by norm_num, by norm_num⟩,
 
 example (ω : ℕ → Draw) : config P2 ω 0 = initial 2 := rfl
 example (ω : ℕ → Draw) : config P2 ω 1 = step P2 0 (initial 2) (ω 0) := rfl
+example (ω : ℕ → Draw) : config P2 ω 2 = step P2 1 (config P2 ω 1) (ω 1) := rfl
+
+example : (step P3 0 (initial 2) (drawAt ⟨1 / 2, by norm_num, by norm_num⟩) (centre 2)).map
+    Gland.alterations = some {0} := by
+  have hx : (drawAt ⟨1 / 2, by norm_num, by norm_num⟩).1 = centre 2 := rfl
+  have hk : (drawAt ⟨1 / 2, by norm_num, by norm_num⟩).2.1 = 4 := rfl
+  have hw : (drawAt ⟨1 / 2, by norm_num, by norm_num⟩).2.2.2.1 = wq := rfl
+  have hz : (drawAt ⟨1 / 2, by norm_num, by norm_num⟩).2.2.2.2 = zq := rfl
+  have hu : ¬ ((drawAt ⟨1 / 2, by norm_num, by norm_num⟩).2.2.1 : ℝ) < deathProb P3 ⟨1, ∅⟩ := by
+    norm_num [drawAt, deathProb, P3]
+  have hn : chosenNeighbour 2 (initial 2) (centre 2) 4 = ![1, 0, 1] := by decide
+  have hne : centre 2 ≠ ![1, 0, 1] := by decide
+  simp only [step, hx, hk, hw, hz, show P3.side = 2 from rfl, initial_centre, neighbours_ne, hu,
+    ↓reduceIte, hn, Function.update_of_ne hne, Function.update_self, Option.map_some, daughter,
+    wq_zero_lt_P3]
+  decide
 
 /-! ### Gland counts and the final tumour -/
 
@@ -306,6 +347,43 @@ example : drawLaw 2 {d | d.1 = ![1, 0, 1]} = 1 / 8 := by
 
 example : (drawLaw 2).real {d | d.2.1.val % 3 = 1} = 1 / 3 := by
   rw [drawLaw_real_slot_mod 2 (by norm_num) (by norm_num) (by norm_num)]
+  norm_num
+
+example : drawLaw 2 {d | (d.2.2.2.1 1 : ℝ) < 1 / 2} = ENNReal.ofReal (1 / 2) := by
+  have hset : {d : Draw | (d.2.2.2.1 1 : ℝ) < 1 / 2} =
+      univ ×ˢ (univ ×ˢ (univ ×ˢ
+        ((Function.eval 1 ⁻¹' Iio (⟨1 / 2, by norm_num, by norm_num⟩ : I)) ×ˢ univ))) := by
+    ext d
+    simp only [mem_prod, mem_univ, true_and, and_true, mem_preimage, Function.eval, mem_Iio]
+    exact Iff.rfl
+  rw [hset, drawLaw, Measure.prod_prod, Measure.prod_prod, Measure.prod_prod, Measure.prod_prod,
+    (measurePreserving_eval (fun _ : Fin 2 => (volume : Measure I)) 1).measure_preimage
+      measurableSet_Iio.nullMeasurableSet, unitInterval.volume_Iio]
+  simp
+
+example : drawLaw 2 {d | d.2.1 = 4} = 1 / 60 := by
+  have hset : {d : Draw | d.2.1 = 4} =
+      univ ×ˢ ((({4} : Finset (Fin 60)) : Set (Fin 60)) ×ˢ univ) := by
+    ext d
+    simp
+  rw [hset, drawLaw, Measure.prod_prod, Measure.prod_prod, measure_univ, measure_univ, one_mul,
+    mul_one, ← Finset.coe_univ, uniformOn_apply_finset, Finset.univ_inter, Finset.card_singleton,
+    Finset.card_univ, Fintype.card_fin]
+  norm_num
+
+example : drawLaw 2 {d | d.1 = ![1, 0, 1]} = 1 / 8 := by
+  have hset : {d : Draw | d.1 = ![1, 0, 1]} =
+      (({![1, 0, 1]} : Finset (Site 3)) : Set (Site 3)) ×ˢ univ := by
+    ext d
+    simp
+  have hins : insert (centre 2) (lattice 2) = lattice 2 := by
+    simp only [lattice]
+    decide
+  have h1 : (lattice 2 ∩ {![1, 0, 1]}).card = 1 := by
+    simp only [lattice]
+    decide
+  rw [hset, drawLaw, Measure.prod_prod, measure_univ, mul_one, siteLaw, hins,
+    uniformOn_apply_finset, h1, card_lattice]
   norm_num
 
 example : (drawLaw 2).map (fun d => d.2.2.2.2 0) = gaussianReal 0 1 := by
