@@ -13,9 +13,12 @@ public import MathlibExt.GameTheory.MechanismDesign.IndependentGoodsRevenue
 /-!
 # Finite-support specialization of the Hart–Nisan inequality
 
-A DSIC/IR rule defined only on the two finite supports extends to a measurable rule on the
-full domain. Offer its finite menu and opt-out, choose a maximizing outcome off support, and
-preserve the original choices on support (including utility ties).
+The bound of Hart and Nisan, [arXiv:1204.1846v2](https://arxiv.org/abs/1204.1846v2),
+Theorem 1, for mechanisms whose IC and IR constraints hold only on the product of two finite
+sets of values. The reduction to `IndependentGoodsRevenue` is this file's own: such a rule
+extends to a measurable rule on all values by offering its finite menu and opting out,
+choosing a best menu item off the finite product and keeping the original choices on it
+(ties included).
 -/
 
 @[expose] public section
@@ -65,9 +68,9 @@ private theorem exists_measurable_maximizer {V A : Type*} [MeasurableSpace V] [M
 
 private theorem exists_extension {V A ι : Type*} [MeasurableSpace V] [MeasurableSpace A]
     [MeasurableSingletonClass V] [MeasurableSpace ι] [Finite ι] {v : V → A → ℝ}
-    (e : ι ↪ V) (M : RegularSellingMechanism (fun i => v (e i)))
+    (e : ι ↪ V) (M : MeasurableSellingMechanism (fun i => v (e i)))
     (hv : Measurable (Function.uncurry v)) (a₀ : A) (h₀ : ∀ x, v x a₀ = 0) :
-    ∃ N : RegularSellingMechanism v, ∀ i, N.payment (e i) = M.payment i := by
+    ∃ N : MeasurableSellingMechanism v, ∀ i, N.payment (e i) = M.payment i := by
   classical
   have := Fintype.ofFinite ι
   let outcome (i : ι) : A × ℝ := (M.alloc i, M.payment i)
@@ -103,17 +106,18 @@ private theorem exists_extension {V A ι : Type*} [MeasurableSpace V] [Measurabl
       · obtain ⟨j, _, rfl⟩ := Finset.mem_image.mp ho
         exact M.dsic i j
     · simpa only [F, dite_eq_right hx] using hfu x o ho
-  let N : RegularSellingMechanism v :=
+  let N : MeasurableSellingMechanism v :=
     ⟨fun x => (F x).1, fun x => (F x).2, hF.fst, hF.snd,
       fun x r => hFu x (F r) (hFm r), fun x => by
         simpa only [u, d, h₀, sub_zero] using hFu x d (Finset.mem_insert_self d s)⟩
   exact ⟨N, fun i => congrArg Prod.snd (hFe i)⟩
 
-/-- Finite-support Hart–Nisan bound, even for mechanisms whose admissible reports are only
-points of the two finite supports. The pushforwards are the two laws of item values. -/
+/-- For mechanisms on the product of two finite sets of values, with independent probability
+laws on them, the optimal revenue is at most twice the separate revenue of the two laws pushed
+forward to `ℝ≥0`. -/
 theorem finite_optimalRevenue_prod_le_two_separateRevenue (s t : Finset ℝ≥0)
     (μ : Measure ↥s) (ν : Measure ↥t) [IsProbabilityMeasure μ] [IsProbabilityMeasure ν] :
-    RegularSellingMechanism.optimalRevenue
+    MeasurableSellingMechanism.optimalRevenue
         (fun (z : ↥s × ↥t) => twoGoodValue (z.1, z.2)) (μ.prod ν) ≤
       2 * separateRevenue (μ.map Subtype.val) (ν.map Subtype.val) := by
   let e : (↥s × ↥t) ↪ (ℝ≥0 × ℝ≥0) :=
@@ -134,23 +138,23 @@ theorem finite_optimalRevenue_prod_le_two_separateRevenue (s t : Finset ℝ≥0)
     Measure.map_prod_map _ _ measurable_subtype_coe measurable_subtype_coe
   have hrev : M.positiveRevenue (μ.prod ν) =
       N.positiveRevenue ((μ.map Subtype.val).prod (ν.map Subtype.val)) := by
-    rw [RegularSellingMechanism.positiveRevenue, RegularSellingMechanism.positiveRevenue, hmap,
-      lintegral_map N.measurable_payment.ennreal_ofReal he]
+    rw [MeasurableSellingMechanism.positiveRevenue, MeasurableSellingMechanism.positiveRevenue,
+      hmap, lintegral_map N.measurable_payment.ennreal_ofReal he]
     simp only [hN]
   rw [hrev]
-  exact (le_iSup (fun M : RegularSellingMechanism twoGoodValue =>
+  exact (le_iSup (fun M : MeasurableSellingMechanism twoGoodValue =>
     M.positiveRevenue ((μ.map Subtype.val).prod (ν.map Subtype.val))) N).trans
       (optimalRevenue_prod_le_two_separateRevenue _ _)
 
-/-- Finite-support bound for the supremum of signed expected transfers, including subsidies. -/
+/-- The finite-support bound for the supremum of signed expected payments. -/
 theorem finite_iSup_expectedRevenue_prod_le_two_separateRevenue (s t : Finset ℝ≥0)
     (μ : Measure ↥s) (ν : Measure ↥t) [IsProbabilityMeasure μ] [IsProbabilityMeasure ν] :
-    (⨆ M : RegularSellingMechanism (fun (z : ↥s × ↥t) => twoGoodValue (z.1, z.2)),
+    (⨆ M : MeasurableSellingMechanism (fun (z : ↥s × ↥t) => twoGoodValue (z.1, z.2)),
       M.expectedRevenue (μ.prod ν)) ≤
       ((2 * separateRevenue (μ.map Subtype.val) (ν.map Subtype.val) : ℝ≥0∞) : EReal) := by
   refine iSup_le fun M => (M.expectedRevenue_le_positiveRevenue _).trans ?_
   rw [EReal.coe_ennreal_le_coe_ennreal_iff]
-  have h := le_iSup (fun N : RegularSellingMechanism
+  have h := le_iSup (fun N : MeasurableSellingMechanism
     (fun (z : ↥s × ↥t) => twoGoodValue (z.1, z.2)) => N.positiveRevenue (μ.prod ν)) M
   exact h.trans (finite_optimalRevenue_prod_le_two_separateRevenue s t μ ν)
 

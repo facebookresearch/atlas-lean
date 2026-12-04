@@ -21,7 +21,7 @@ open MathlibExtTest.GameTheory.MechanismDesign.ScalarSellingRevenue
 
 /-- Theorem 1 in terms of the one-good optima: for these nonidentical independent priors the
 full-domain optimum is at most `2 · (1 + 3/2) = 5`. -/
-example : RegularSellingMechanism.optimalRevenue twoGoodValue (lawX.prod lawY) ≤ 5 := by
+example : MeasurableSellingMechanism.optimalRevenue twoGoodValue (lawX.prod lawY) ≤ 5 := by
   have h := optimalRevenue_prod_le_two_mul_add_optimalRevenue lawX lawY
   rw [scalar_optimalRevenue_eq_monopolyRevenue, scalar_optimalRevenue_eq_monopolyRevenue,
     lawX_monopoly, lawY_monopoly] at h
@@ -30,7 +30,7 @@ example : RegularSellingMechanism.optimalRevenue twoGoodValue (lawX.prod lawY) �
   norm_num
 
 /-- Nonidentical independent priors: the checked full-domain optimum is at most 5. -/
-example : RegularSellingMechanism.optimalRevenue twoGoodValue (lawX.prod lawY) ≤ 5 := by
+example : MeasurableSellingMechanism.optimalRevenue twoGoodValue (lawX.prod lawY) ≤ 5 := by
   have h := optimalRevenue_prod_le lawX lawY
   rw [lawX_monopoly, lawY_monopoly] at h
   convert h using 1
@@ -46,7 +46,7 @@ example : lawX.prod lawY ({2} ×ˢ {2}) = ((3 / 8 : ℝ≥0) : ℝ≥0∞) := by
   simp only [mem_singleton_iff, h12, ite_false, ite_true, zero_add]
   exact_mod_cast (show (1 / 2 : ℝ≥0) * (3 / 4) = 3 / 8 by norm_num)
 
-private noncomputable def bundlePrice (t : ℝ≥0) : RegularSellingMechanism twoGoodValue where
+private noncomputable def bundlePrice (t : ℝ≥0) : MeasurableSellingMechanism twoGoodValue where
   alloc z := ((postedPrice t).alloc (z.1 + z.2), (postedPrice t).alloc (z.1 + z.2))
   payment z := (postedPrice t).payment (z.1 + z.2)
   measurable_alloc :=
@@ -77,14 +77,14 @@ private lemma bundlePrice_revenue :
 
 /-- Counterexample to equality: a bundle at 3 beats the optimal separate prices. -/
 example : separateRevenue lawX lawY <
-    RegularSellingMechanism.optimalRevenue twoGoodValue (lawX.prod lawY) := by
+    MeasurableSellingMechanism.optimalRevenue twoGoodValue (lawX.prod lawY) := by
   rw [separateRevenue_eq_add, lawX_monopoly, lawY_monopoly]
   have h : (1 : ℝ) + 3 / 2 < 21 / 8 := by norm_num
   have h' : (1 : ℝ≥0) + 3 / 2 < 21 / 8 := by exact_mod_cast h
   refine lt_of_lt_of_le (show 1 + ((3 / 2 : ℝ≥0) : ℝ≥0∞) < ((21 / 8 : ℝ≥0) : ℝ≥0∞) by
     exact_mod_cast h') ?_
   rw [← bundlePrice_revenue]
-  exact le_iSup (fun M : RegularSellingMechanism twoGoodValue =>
+  exact le_iSup (fun M : MeasurableSellingMechanism twoGoodValue =>
     M.positiveRevenue (lawX.prod lawY)) (bundlePrice 3)
 
 /-- A correlated diagonal law with the same fair marginal for each coordinate. -/
@@ -142,7 +142,7 @@ private lemma finite_laws :
 
 /-- The same mechanism bound with only the four supported reports admissible. -/
 example :
-    (⨆ M : RegularSellingMechanism (fun z : ↥support × ↥support => twoGoodValue (z.1, z.2)),
+    (⨆ M : MeasurableSellingMechanism (fun z : ↥support × ↥support => twoGoodValue (z.1, z.2)),
       M.expectedRevenue (finiteX.prod finiteY)) ≤ 5 := by
   have h := finite_iSup_expectedRevenue_prod_le_two_separateRevenue support support finiteX finiteY
   rw [finite_laws.1, finite_laws.2, separateRevenue_eq_add, lawX_monopoly, lawY_monopoly] at h
