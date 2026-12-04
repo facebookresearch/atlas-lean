@@ -1,0 +1,186 @@
+/-
+Copyright (c) Meta Platforms, Inc. and affiliates.
+All rights reserved.
+
+This source code is licensed under the license found in the
+LICENSE file in the root directory of this source tree.
+-/
+
+-- Author: @toskua
+module
+public import Mathlib.Algebra.DirectSum.Module
+public import Mathlib.LinearAlgebra.TensorProduct.Associator
+public import Mathlib.Algebra.Algebra.Bilinear
+
+/-!
+# Nonempty alternating tensor words
+
+The carrier is the direct sum over Bool × Nat of right-nested alternating
+A/B tensor words. Index zero means one factor. The first factor is A on the
+false side and B on the true side. There is no scalar or empty-word summand.
+Prepending a factor multiplies only a matching first-factor boundary, in the
+original left-to-right order. All algebraic module actions are the supplied
+ones; no topology, norm or projective-completion structure is required.
+-/
+@[expose] public section
+
+set_option autoImplicit false
+set_option relaxedAutoImplicit false
+noncomputable section
+open scoped TensorProduct DirectSum
+namespace Algebra.NonUnitalFreeProduct
+universe uR uA uB
+variable (R : Type uR) [CommRing R]
+variable (A : Type uA) [NonUnitalRing A] [Module R A]
+  [IsScalarTower R A A] [SMulCommClass R A A]
+variable (B : Type uB) [NonUnitalRing B] [Module R B]
+  [IsScalarTower R B B] [SMulCommClass R B B]
+
+/-- False selects A and true selects B; the coefficient parameter is retained for word indexing. -/
+def Factor (_R : Type uR) (A : Type uA) (B : Type uB) (s : Bool) :
+    Type (max uA uB) := if s then B else A
+
+/-- The given selected factor ring dictionary, available to downstream word constructors. -/
+@[instance_reducible] def factorNonUnitalRing (s : Bool) :
+    NonUnitalRing (Factor R A B s) := by
+  cases s <;> dsimp [Factor] <;> infer_instance
+instance factorRingInst (s : Bool) : NonUnitalRing (Factor R A B s) :=
+  factorNonUnitalRing R A B s
+
+/-- The given selected coefficient module dictionary, with no new scalar action. -/
+@[instance_reducible] def factorModule (s : Bool) :
+    Module R (Factor R A B s) := by
+  cases s <;> dsimp [Factor] <;> infer_instance
+instance factorModuleInst (s : Bool) : Module R (Factor R A B s) :=
+  factorModule R A B s
+
+/-- Original factor multiplication respects the existing coefficient scalar tower. -/
+@[instance_reducible] def factorScalarTower (s : Bool) :
+    IsScalarTower R (Factor R A B s) (Factor R A B s) := by
+  cases s <;> dsimp [Factor] <;> infer_instance
+instance factorScalarTowerInst (s : Bool) : IsScalarTower R (Factor R A B s)
+    (Factor R A B s) := factorScalarTower R A B s
+
+/-- The factor scalar action commutes with multiplication. -/
+@[instance_reducible] def factorSMulComm (s : Bool) :
+    SMulCommClass R (Factor R A B s) (Factor R A B s) := by
+  cases s <;> dsimp [Factor] <;> infer_instance
+instance factorSMulCommInst (s : Bool) : SMulCommClass R (Factor R A B s)
+    (Factor R A B s) := factorSMulComm R A B s
+
+/-- Actual right-nested alternating tensors of length n+1, starting in side s. -/
+def Word : Bool → ℕ → Type (max uA uB)
+  | s, 0 => Factor R A B s
+  | s, n+1 => Factor R A B s ⊗[R] Word (!s) n
+
+/-- The algebraic additive-group dictionary of each right-nested alternating tensor word. -/
+@[instance_reducible] def wordAddCommGroup (s : Bool) (n : ℕ) :
+    AddCommGroup (Word R A B s n) := by
+  induction n generalizing s with
+  | zero => dsimp [Word]; infer_instance
+  | succ n ih =>
+      letI := ih (!s)
+      dsimp [Word]
+      infer_instance
+instance wordAddCommGroupInst (s : Bool) (n : ℕ) : AddCommGroup (Word R A B s n) :=
+  wordAddCommGroup R A B s n
+
+/-- The algebraic coefficient-module dictionary of each alternating tensor word. -/
+@[instance_reducible] def wordModule (s : Bool) (n : ℕ) :
+    Module R (Word R A B s n) := by
+  induction n generalizing s with
+  | zero => dsimp [Word]; infer_instance
+  | succ n ih =>
+      letI := ih (!s)
+      dsimp [Word]
+      infer_instance
+instance wordModuleInst (s : Bool) (n : ℕ) : Module R (Word R A B s n) :=
+  wordModule R A B s n
+
+/-- Exactly the nonempty direct sum: one nonempty word for each side and positive length. -/
+abbrev Carrier :=
+  ⨁ w : Bool × ℕ, Word R A B w.1 w.2
+
+/-- Include a nonempty alternating tensor summand. -/
+def wordInclusion (s : Bool) (n : ℕ) :
+    Word R A B s n →ₗ[R] Carrier R A B :=
+  DirectSum.lof R (Bool × ℕ) (fun w => Word R A B w.1 w.2) (s,n)
+
+/-- The first source factor A is the length-one false-side summand. -/
+def leftLinear :
+    A →ₗ[R] Carrier R A B :=
+  wordInclusion R A B false 0
+/-- The second source factor B is the length-one true-side summand. -/
+def rightLinear :
+    B →ₗ[R] Carrier R A B :=
+  wordInclusion R A B true 0
+
+/-- The algebraic same-factor multiplication, with the order preserved. -/
+def factorProduct (s : Bool) :
+    Factor R A B s ⊗[R] Factor R A B s →ₗ[R]
+      Factor R A B s :=
+  TensorProduct.lift (LinearMap.mul R (Factor R A B s))
+
+theorem factorProduct_tmul (s : Bool)
+    (x y : Factor R A B s) :
+    factorProduct R A B s (x ⊗ₜ[R] y) = x*y := rfl
+
+/-- Prepending a same-side factor contracts ONLY the first same-factor boundary. -/
+def prependSame (s : Bool) : (n : ℕ) →
+    Factor R A B s ⊗[R] Word R A B s n →ₗ[R]
+      Word R A B s n
+  | 0 => factorProduct R A B s
+  | n+1 =>
+      (TensorProduct.map (factorProduct R A B s)
+        (LinearMap.id : Word R A B (!s) n →ₗ[R]
+          Word R A B (!s) n)).comp
+        (TensorProduct.assoc R (Factor R A B s)
+          (Factor R A B s) (Word R A B (!s) n)).symm.toLinearMap
+
+theorem prependSame_single (s : Bool)
+    (x y : Factor R A B s) :
+    prependSame R A B s 0 (x ⊗ₜ[R] y) = x*y := rfl
+
+/-- The factor order x*y is kept when contracting a nontrivial word. -/
+theorem prependSame_tmul (s : Bool) (n : ℕ)
+    (x y : Factor R A B s) (z : Word R A B (!s) n) :
+    prependSame R A B s (n+1) (x ⊗ₜ[R] (y ⊗ₜ[R] z)) =
+      (x*y) ⊗ₜ[R] z := by
+  rw [prependSame,LinearMap.comp_apply,TensorProduct.assoc_symm_tmul,
+    TensorProduct.map_tmul,factorProduct_tmul,LinearMap.id_apply]
+
+/-- Different-side concatenation adds the given new factor without reduction. -/
+def prependOther (s : Bool) (n : ℕ) :
+    Factor R A B s ⊗[R] Word R A B (!s) n →ₗ[R]
+      Word R A B s (n+1) := LinearMap.id
+
+theorem prependOther_tmul (s : Bool) (n : ℕ)
+    (x : Factor R A B s) (y : Word R A B (!s) n) :
+    prependOther R A B s n (x ⊗ₜ[R] y) = x ⊗ₜ[R] y := rfl
+
+/-- The normalization of a factor followed by an alternating word, in the algebraic direct sum. -/
+def prepend (s t : Bool) (n : ℕ) :
+    Factor R A B s ⊗[R] Word R A B t n →ₗ[R]
+      Carrier R A B := by
+  by_cases h : t=s
+  · subst t
+    exact (wordInclusion R A B s n).comp (prependSame R A B s n)
+  · have ht : t=(!s) := by cases s <;> cases t <;> simp_all
+    subst t
+    exact (wordInclusion R A B s (n+1)).comp (prependOther R A B s n)
+
+/-- Equal-side normalization is algebraic multiplication in that factor. -/
+theorem prepend_same (s : Bool) (n : ℕ)
+    (x : Factor R A B s) (y : Word R A B s n) :
+    prepend R A B s s n (x ⊗ₜ[R] y) =
+      wordInclusion R A B s n (prependSame R A B s n (x ⊗ₜ[R] y)) := by
+  simp only [prepend,dif_pos rfl,LinearMap.comp_apply]
+
+/-- Opposite-side normalization keeps the exact new tensor and length. -/
+theorem prepend_other (s : Bool) (n : ℕ)
+    (x : Factor R A B s) (y : Word R A B (!s) n) :
+    prepend R A B s (!s) n (x ⊗ₜ[R] y) =
+      wordInclusion R A B s (n+1) (x ⊗ₜ[R] y) := by
+  cases s <;> simp [prepend,prependOther]
+
+end Algebra.NonUnitalFreeProduct
