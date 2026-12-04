@@ -42,12 +42,11 @@ by the strategies that no strategy beats.
 
 ## Main definitions
 
-* `ability M j`: the competitive ability `x_j = j / M`.
-* `abundance B` and `mca B`: the abundance `|B|` and the mean competitive ability `MCA(B)`.
-* `IsStrategy B`: `B` is a strategy (Definition 1); `strategies M` is the set of strategies.
-* `payoff A k`: the payoff Eq (3) of species `k` at the profile `A`.
-* `game M n`: the game of `n` species as a `StrategicGame`, so that `StrategicGame.IsNash` is the
-  source's equilibrium point (Definition 3).
+* `IsStrategy B`: `B` is a strategy (Definition 1), stated through the abundance `abundance B`
+  and the mean competitive ability `mca B` of the abilities `ability M j = j / M`;
+  `strategies M` is the set of strategies.
+* `game M n`: the game of `n` species as a `StrategicGame`, with the payoff `payoff` of Eq (3),
+  so that `StrategicGame.IsNash` is the source's equilibrium point (Definition 3).
 * `IsEquilibriumStrategy M n B`: `B` is the strategy of some species in some equilibrium point
   of `game M n` (Definition 3).
 
@@ -77,12 +76,8 @@ noncomputable def ability (M : ℕ) (j : Fin (M + 1)) : ℝ := (j : ℝ) / M
 -- The abundance `|B| = ∑ j, B j` of a map `B` giving the weight `B j` of each ability `x_j`.
 def abundance (B : Fin (M + 1) → ℝ) : ℝ := ∑ j, B j
 
-/-- **Mean competitive ability in the discrete competitive-ability game.** The mean competitive
-ability `MCA(B) = (∑ j, x_j B j) / ∑ j, B j` of a map `B` giving the weight `B j` of each
-ability `x_j = j / M`, `j = 0, …, M` (with `x / 0 = 0`, so `x_0 = 0` when `M = 0`).
-
-Source: Menden-Deuer, Rowlett, Nursultanov, Collins and Rynearson, PLoS ONE 16(8) (2021)
-e0254799, Definition 1, Eq (1). -/
+-- The mean competitive ability `MCA(B) = (∑ j, x_j B j) / ∑ j, B j` of a map `B` giving the
+-- weight `B j` of each ability `x_j` (with `x / 0 = 0`).
 noncomputable def mca (B : Fin (M + 1) → ℝ) : ℝ := (∑ j, ability M j * B j) / abundance B
 
 /-- **Strategy of the discrete competitive-ability game.** A map `B` giving the weight `B j` of each
@@ -98,15 +93,9 @@ def IsStrategy (B : Fin (M + 1) → ℝ) : Prop :=
 -- The set of strategies.
 def strategies (M : ℕ) : Set (Fin (M + 1) → ℝ) := {B | IsStrategy B}
 
-/-- **Payoff in the discrete competitive-ability game.** The payoff of species `k` at the profile
-`A`, where `A ℓ j` is the weight of ability `x_j` in species `ℓ`:
-`(∑ ℓ, |A ℓ|)⁻¹ * ∑ j, A k j * (∑ i < j, ∑ ℓ, A ℓ i - ∑ i > j, ∑ ℓ, A ℓ i)`, with
-`|A ℓ| = ∑ j, A ℓ j` and `x⁻¹ = 0` for `x = 0`. For nonnegative weights it counts the encounters
-that species `k` wins minus those it loses, against all individuals including its own, divided
-by the total abundance.
-
-Source: Menden-Deuer, Rowlett, Nursultanov, Collins and Rynearson, PLoS ONE 16(8) (2021)
-e0254799, Eq (3). -/
+-- The payoff Eq (3) of species `k` at the profile `A`, where `A ℓ j` is the weight of ability
+-- `x_j` in species `ℓ`: `(∑ ℓ, |A ℓ|)⁻¹ * ∑ j, A k j * (∑ i < j, ∑ ℓ, A ℓ i - ∑ i > j, ∑ ℓ, A ℓ i)`
+-- (with `x⁻¹ = 0` for `x = 0`).
 noncomputable def payoff {n : ℕ} (A : Fin n → Fin (M + 1) → ℝ) (k : Fin n) : ℝ :=
   (∑ ℓ, abundance (A ℓ))⁻¹ *
     ∑ j, A k j * (∑ i ∈ Iio j, ∑ ℓ, A ℓ i - ∑ i ∈ Ioi j, ∑ ℓ, A ℓ i)
@@ -163,15 +152,15 @@ lemma adv_self (B : Fin (M + 1) → ℝ) : adv B B = 0 := by
   · intro j i
     simp
 
-lemma advₗ_self (B : Fin (M + 1) → ℝ) : advₗ M B B = 0 := adv_self B
+lemma advₗ_isAlt : (advₗ M).IsAlt := adv_self
 
 -- The advantage is antisymmetric.
 lemma adv_swap (B O : Fin (M + 1) → ℝ) : adv B O = -adv O B :=
-  PopulationContest.adv_swap (adv := advₗ M) advₗ_self B O
+  (advₗ_isAlt.neg O B).symm
 
 /-! ### Constant maps -/
 
-lemma sum_two_mul_sub (M : ℕ) : ∑ j : Fin (M + 1), (2 * (j : ℝ) - M) = 0 := by
+private lemma sum_two_mul_sub (M : ℕ) : ∑ j : Fin (M + 1), (2 * (j : ℝ) - M) = 0 := by
   rw [Fin.sum_univ_eq_sum_range (fun j ↦ 2 * (j : ℝ) - M) (M + 1), sum_sub_distrib, ← mul_sum,
     sum_const, card_range]
   have h := sum_range_id_mul_two (M + 1)
@@ -208,7 +197,8 @@ lemma tilt_eq (hM : M ≠ 0) (B : Fin (M + 1) → ℝ) :
   refine sum_congr rfl fun j _ ↦ ?_
   field_simp
 
--- The mean competitive ability is at most `1 / 2` exactly when the tilt is nonpositive.
+-- A map of positive abundance has mean competitive ability at most `1 / 2` exactly when its tilt
+-- is nonpositive.
 lemma mca_le_half_iff {B : Fin (M + 1) → ℝ} (hB : 0 < abundance B) :
     mca B ≤ 1 / 2 ↔ tilt B ≤ 0 := by
   rcases Nat.eq_zero_or_pos M with rfl | hM
@@ -222,7 +212,8 @@ lemma mca_le_half_iff {B : Fin (M + 1) → ℝ} (hB : 0 < abundance B) :
     · intro h; nlinarith
     · intro h; nlinarith
 
--- The mean competitive ability is `1 / 2` exactly when the tilt vanishes, for `M ≠ 0`.
+-- For `M ≠ 0`, a map of positive abundance has mean competitive ability `1 / 2` exactly when its
+-- tilt vanishes.
 lemma mca_eq_half_iff (hM : M ≠ 0) {B : Fin (M + 1) → ℝ} (hB : 0 < abundance B) :
     mca B = 1 / 2 ↔ tilt B = 0 := by
   have hM' : (0 : ℝ) < M := by exact_mod_cast Nat.pos_of_ne_zero hM
@@ -262,9 +253,13 @@ lemma isStrategy_add {B C : Fin (M + 1) → ℝ} (hB : IsStrategy B) (hC : IsStr
 
 /-! ### The game -/
 
-/-- **Discrete competitive-ability game.** The game of `n` species whose strategies are the
-strategies of the discrete model with abilities `x_j = j / M`, and whose payoffs are `payoff`
-(Eq (3)), as a `StrategicGame`; `StrategicGame.IsNash` is then the source's equilibrium point.
+/-- **Discrete competitive-ability game.** The game of `n` species as a `StrategicGame`, so that
+`StrategicGame.IsNash` is the source's equilibrium point. Every species chooses a strategy `B` of
+the discrete model (`IsStrategy`), the weight `B j ≥ 0` of each ability `x_j = j / M`; at the
+profile `A`, species `k` gets the payoff
+`(∑ ℓ, |A ℓ|)⁻¹ * ∑ j, A k j * (∑ i < j, ∑ ℓ, A ℓ i - ∑ i > j, ∑ ℓ, A ℓ i)`, with
+`|A ℓ| = ∑ j, A ℓ j`: the encounters species `k` wins minus those it loses, against all
+individuals including its own, divided by the total abundance.
 
 Source: Menden-Deuer, Rowlett, Nursultanov, Collins and Rynearson, PLoS ONE 16(8) (2021)
 e0254799, Definitions 1 and 3 and Eq (3). -/
@@ -338,7 +333,7 @@ lemma sum_range_ext (O : Fin (M + 1) → ℝ) : ∑ i ∈ range (M + 1), ext O i
   rw [abundance, ← Fin.sum_univ_eq_sum_range (ext O) (M + 1)]
   exact sum_congr rfl fun j _ ↦ ext_coe O j
 
--- Moving up one index adds the weights at both indices.
+-- For `j + 1 ≤ M`, moving from index `j` to `j + 1` adds the weights at both indices.
 lemma gap_succ (O : Fin (M + 1) → ℝ) {j : ℕ} (hj : j + 1 ≤ M) :
     gap O (j + 1) = gap O j + ext O j + ext O (j + 1) := by
   have hI : Ioo j (M + 1) = insert (j + 1) (Ioo (j + 1) (M + 1)) := by
@@ -367,12 +362,12 @@ lemma sum_gap (O : Fin (M + 1) → ℝ) : ∑ j : Fin (M + 1), gap O j = -tilt O
   rw [adv_const, adv_eq_sum_gap] at h
   simpa using h
 
-/-! ### Alternating maps -/
+/-! ### Two-periodic maps -/
 
 -- Two-periodicity: the value at `j + 2` equals the value at `j`.
-def IsAlternating (O : Fin (M + 1) → ℝ) : Prop := ∀ j, j + 2 ≤ M → ext O (j + 2) = ext O j
+def IsTwoPeriodic (O : Fin (M + 1) → ℝ) : Prop := ∀ j, j + 2 ≤ M → ext O (j + 2) = ext O j
 
-lemma IsAlternating.add_succ {O : Fin (M + 1) → ℝ} (hO : IsAlternating O) :
+lemma IsTwoPeriodic.add_succ {O : Fin (M + 1) → ℝ} (hO : IsTwoPeriodic O) :
     ∀ j, j + 1 ≤ M → ext O j + ext O (j + 1) = ext O 0 + ext O 1 := by
   intro j hj
   induction j with
@@ -381,7 +376,7 @@ lemma IsAlternating.add_succ {O : Fin (M + 1) → ℝ} (hO : IsAlternating O) :
     rw [show j + 1 + 1 = j + 2 by ring, hO j hj, ← ih (by omega)]
     ring
 
-lemma IsAlternating.gap_eq {O : Fin (M + 1) → ℝ} (hO : IsAlternating O) :
+lemma IsTwoPeriodic.gap_eq {O : Fin (M + 1) → ℝ} (hO : IsTwoPeriodic O) :
     ∀ j, j ≤ M → gap O j = gap O 0 + j * (ext O 0 + ext O 1) := by
   intro j hj
   induction j with
@@ -391,7 +386,7 @@ lemma IsAlternating.gap_eq {O : Fin (M + 1) → ℝ} (hO : IsAlternating O) :
     push_cast
     ring
 
-lemma IsAlternating.even_odd {O : Fin (M + 1) → ℝ} (hO : IsAlternating O) (j : ℕ) :
+lemma IsTwoPeriodic.even_odd {O : Fin (M + 1) → ℝ} (hO : IsTwoPeriodic O) (j : ℕ) :
     (2 * j ≤ M → ext O (2 * j) = ext O 0) ∧ (2 * j + 1 ≤ M → ext O (2 * j + 1) = ext O 1) := by
   induction j with
   | zero => simp
@@ -402,17 +397,17 @@ lemma IsAlternating.even_odd {O : Fin (M + 1) → ℝ} (hO : IsAlternating O) (j
     · rw [show 2 * (j + 1) + 1 = 2 * j + 1 + 2 by ring, hO _ (by omega)]
       exact ih.2 (by omega)
 
-lemma isAlternating_of_even_odd {O : Fin (M + 1) → ℝ}
+lemma isTwoPeriodic_of_even_odd {O : Fin (M + 1) → ℝ}
     (h0 : ∀ j, 2 * j ≤ M → ext O (2 * j) = ext O 0)
-    (h1 : ∀ j, 2 * j + 1 ≤ M → ext O (2 * j + 1) = ext O 1) : IsAlternating O := by
+    (h1 : ∀ j, 2 * j + 1 ≤ M → ext O (2 * j + 1) = ext O 1) : IsTwoPeriodic O := by
   intro j hj
   rcases Nat.even_or_odd' j with ⟨t, rfl | rfl⟩
   · rw [show 2 * t + 2 = 2 * (t + 1) by ring, h0 _ (by omega), h0 _ (by omega)]
   · rw [show 2 * t + 1 + 2 = 2 * (t + 1) + 1 by ring, h1 _ (by omega), h1 _ (by omega)]
 
--- The alternating maps with zero tilt.
+-- The 2-periodic maps with zero tilt.
 def balanced (M : ℕ) : Submodule ℝ (Fin (M + 1) → ℝ) where
-  carrier := {O | IsAlternating O ∧ tilt O = 0}
+  carrier := {O | IsTwoPeriodic O ∧ tilt O = 0}
   add_mem' {O P} hO hP := by
     refine ⟨fun j hj ↦ ?_, ?_⟩
     · rw [ext_add, ext_add, hO.1 j hj, hP.1 j hj]
@@ -423,10 +418,10 @@ def balanced (M : ℕ) : Submodule ℝ (Fin (M + 1) → ℝ) where
     · rw [ext_smul, ext_smul, hO.1 j hj]
     · rw [← tiltₗ_apply, map_smul, tiltₗ_apply, hO.2, smul_zero]
 
-lemma mem_balanced {O : Fin (M + 1) → ℝ} : O ∈ balanced M ↔ IsAlternating O ∧ tilt O = 0 :=
+lemma mem_balanced {O : Fin (M + 1) → ℝ} : O ∈ balanced M ↔ IsTwoPeriodic O ∧ tilt O = 0 :=
   Iff.rfl
 
--- For a balanced map `O`, the weight below index `j` minus the weight above it is
+-- For a balanced map `O` and `j ≤ M`, the weight below index `j` minus the weight above it is
 -- `(O 0 + O 1) (2 j - M) / 2`.
 lemma gap_eq_of_mem_balanced {O : Fin (M + 1) → ℝ} (hO : O ∈ balanced M) (j : ℕ)
     (hj : j ≤ M) : gap O j = (ext O 0 + ext O 1) * (2 * j - M) / 2 := by
@@ -460,7 +455,8 @@ lemma ext_zero_eq_ext_top_of_mem_balanced {O : Fin (M + 1) → ℝ} (hO : O ∈ 
 
 /-! ### Unbeatable strategies -/
 
--- A strategy of the form `1 + t • e` with `e` of zero abundance and zero tilt.
+-- If `e` has zero abundance and zero tilt and `1 + t * e j ≥ 0` for every `j`, then `1 + t • e`
+-- is a strategy.
 lemma isStrategy_one_add {e : Fin (M + 1) → ℝ} (he0 : abundance e = 0) (he1 : tilt e = 0)
     {t : ℝ} (ht : ∀ j, 0 ≤ 1 + t * e j) : IsStrategy (1 + t • e) := by
   refine isStrategy_iff.mpr ⟨fun j ↦ by simpa using ht j, ?_, ?_⟩
@@ -567,14 +563,14 @@ lemma isEquilibriumStrategy_iff_balanced {n : ℕ} (hn : 2 ≤ n)
     (B : Fin (M + 1) → ℝ) : IsEquilibriumStrategy M n B ↔ IsStrategy B ∧ B ∈ balanced M := by
   rw [isEquilibriumStrategy_iff_contest]
   exact PopulationContest.isEquilibriumStrategy_iff strategies_add_mem abundanceₗ_pos
-    advₗ_self (balanced M) isUnbeatable_iff hn B
+    advₗ_isAlt (balanced M) isUnbeatable_iff hn B
 
 -- For `n ≥ 2` species, a profile is an equilibrium point exactly when all its strategies are
 -- balanced.
 lemma isNash_iff_balanced {n : ℕ} (hn : 2 ≤ n) (σ : Fin n → strategies M) :
     (game M n).IsNash σ ↔ ∀ k, (σ k : Fin (M + 1) → ℝ) ∈ balanced M := by
   rw [game_eq]
-  exact PopulationContest.isNash_iff_forall_mem strategies_add_mem abundanceₗ_pos advₗ_self
+  exact PopulationContest.isNash_iff_forall_mem strategies_add_mem abundanceₗ_pos advₗ_isAlt
     (balanced M) isUnbeatable_iff hn σ
 
 -- With `M = 0` (a single ability `x_0 = 0 / 0 = 0`), every strategy is an equilibrium strategy
@@ -628,7 +624,7 @@ lemma isStrategy_and_mem_balanced_iff_even_odd (hM0 : M ≠ 0) (B : Fin (M + 1) 
     · rw [hB0, ← (hW.1.even_odd j).1 (by omega), ← ext_coe B ⟨2 * j, h⟩]
     · rw [hB1, ← (hW.1.even_odd j).2 (by omega), ← ext_coe B ⟨2 * j + 1, h⟩]
   · rintro ⟨hB, hmca, h0, h1'⟩
-    refine ⟨hB, isAlternating_of_even_odd (fun j hj ↦ ?_) (fun j hj ↦ ?_),
+    refine ⟨hB, isTwoPeriodic_of_even_odd (fun j hj ↦ ?_) (fun j hj ↦ ?_),
       (mca_eq_half_iff hM0 hB.2.1).mp hmca⟩
     · have := h0 j (by omega)
       rw [← hB0, ← this, ← ext_coe B ⟨2 * j, by omega⟩]

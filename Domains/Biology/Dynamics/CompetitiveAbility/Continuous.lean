@@ -37,12 +37,11 @@ no strategy beats, which are the positive constants.
 
 ## Main definitions
 
-* `extend f`: the extension of a continuous map on `[0, 1]` to `ℝ`, constant outside `[0, 1]`.
-* `abundance f` and `mca f`: the abundance `F(1)` and the mean competitive ability `MCA(f)`.
-* `IsStrategy f`: `f` is a strategy (Definition 2); `strategies` is the set of strategies.
-* `payoff f k`: the payoff Eq (4) of species `k` at the profile `f`.
-* `game n`: the game of `n` species as a `StrategicGame`, so that `StrategicGame.IsNash` is the
-  source's equilibrium point (Definition 3).
+* `IsStrategy f`: `f` is a strategy (Definition 2), stated through the abundance `abundance f`
+  and the mean competitive ability `mca f`, integrals of the extension `extend f` of `f` to `ℝ`
+  that is constant outside `[0, 1]`; `strategies` is the set of strategies.
+* `game n`: the game of `n` species as a `StrategicGame`, with the payoff `payoff` of Eq (4),
+  so that `StrategicGame.IsNash` is the source's equilibrium point (Definition 3).
 * `IsEquilibriumStrategy n f`: `f` is the strategy of some species in some equilibrium point of
   `game n` (Definition 3).
 
@@ -87,13 +86,9 @@ def IsStrategy (f : C(unitInterval, ℝ)) : Prop :=
 -- The set of strategies.
 def strategies : Set C(unitInterval, ℝ) := {f | IsStrategy f}
 
-/-- **Payoff in the continuous competitive-ability game.** The payoff of species `k` at the profile
-`f` of continuous maps on `[0, 1]`:
-`(∑ ℓ, F_ℓ(1))⁻¹ * ∫₀¹ f_k(x) (∫₀ˣ ∑ ℓ, f_ℓ(t) dt - ∫ₓ¹ ∑ ℓ, f_ℓ(t) dt) dx`, with
-`F_ℓ(1) = ∫₀¹ f_ℓ` and `x⁻¹ = 0` for `x = 0`.
-
-Source: Menden-Deuer, Rowlett, Nursultanov, Collins and Rynearson, PLoS ONE 16(8) (2021)
-e0254799, Eq (4). -/
+-- The payoff Eq (4) of species `k` at the profile `f` of continuous maps on `[0, 1]`:
+-- `(∑ ℓ, F_ℓ(1))⁻¹ * ∫₀¹ f_k(x) (∫₀ˣ ∑ ℓ, f_ℓ(t) dt - ∫ₓ¹ ∑ ℓ, f_ℓ(t) dt) dx`, with
+-- `F_ℓ(1) = ∫₀¹ f_ℓ` and `x⁻¹ = 0` for `x = 0`.
 noncomputable def payoff {n : ℕ} (f : Fin n → C(unitInterval, ℝ)) (k : Fin n) : ℝ :=
   (∑ ℓ, abundance (f ℓ))⁻¹ *
     ∫ x in (0 : ℝ)..1, extend (f k) x *
@@ -238,17 +233,17 @@ lemma adv_self (f : C(unitInterval, ℝ)) : adv f f = 0 := by
   simp only [prim, integral_same]
   ring
 
-lemma advₗ_self (f : C(unitInterval, ℝ)) : advₗ f f = 0 := adv_self f
+lemma advₗ_isAlt : advₗ.IsAlt := adv_self
 
 lemma adv_swap (f g : C(unitInterval, ℝ)) : adv f g = -adv g f :=
-  PopulationContest.adv_swap (adv := advₗ) advₗ_self f g
+  (advₗ_isAlt.neg g f).symm
 
 /-! ### Constant maps -/
 
 lemma prim_const (c x : ℝ) : prim (ContinuousMap.const unitInterval c) x = x * c := by
   simp [prim, extend_const]
 
-lemma integral_two_mul_sub_one : ∫ x in (0 : ℝ)..1, (2 * x - 1) = 0 := by
+private lemma integral_two_mul_sub_one : ∫ x in (0 : ℝ)..1, (2 * x - 1) = 0 := by
   rw [intervalIntegral.integral_sub, intervalIntegral.integral_const_mul, integral_id]
   · simp
   · exact (continuous_const.mul continuous_id).intervalIntegrable 0 1
@@ -278,7 +273,8 @@ lemma tilt_eq (f : C(unitInterval, ℝ)) :
   · exact (continuous_const.mul (continuous_id.mul (continuous_extend f))).intervalIntegrable 0 1
   · exact intervalIntegrable_extend f 0 1
 
--- The mean competitive ability is at most `1 / 2` exactly when the tilt is nonpositive.
+-- A map of positive abundance has mean competitive ability at most `1 / 2` exactly when its tilt
+-- is nonpositive.
 lemma mca_le_half_iff {f : C(unitInterval, ℝ)} (hf : 0 < abundance f) :
     mca f ≤ 1 / 2 ↔ tilt f ≤ 0 := by
   rw [mca, div_le_iff₀ hf, tilt_eq]
@@ -315,9 +311,12 @@ lemma abundance_pos_of_pos {f : C(unitInterval, ℝ)} (hf : ∀ x, 0 < f x) : 0 
 
 /-! ### The game -/
 
-/-- **Continuous competitive-ability game.** The game of `n` species whose strategies are the
-strategies of the continuous model and whose payoffs are `payoff` (Eq (4)), as a
-`StrategicGame`; `StrategicGame.IsNash` is then the source's equilibrium point.
+/-- **Continuous competitive-ability game.** The game of `n` species as a `StrategicGame`, so that
+`StrategicGame.IsNash` is the source's equilibrium point. Every species chooses a strategy of the
+continuous model (`IsStrategy`), a continuous map `f ≥ 0` on `[0, 1]`; at the profile `f`,
+species `k` gets the payoff
+`(∑ ℓ, F_ℓ(1))⁻¹ * ∫₀¹ f_k(x) (∫₀ˣ ∑ ℓ, f_ℓ(t) dt - ∫ₓ¹ ∑ ℓ, f_ℓ(t) dt) dx`, with
+`F_ℓ(1) = ∫₀¹ f_ℓ`.
 
 Source: Menden-Deuer, Rowlett, Nursultanov, Collins and Rynearson, PLoS ONE 16(8) (2021)
 e0254799, Definitions 2 and 3 and Eq (4). -/
@@ -368,10 +367,11 @@ lemma eq_const_of_mem_constants {f : C(unitInterval, ℝ)} (hf : f ∈ constants
   ext x; exact hf x 0
 
 -- The restriction to `[0, 1]` of a continuous function on `ℝ`.
-def restrict01 (φ : ℝ → ℝ) (hφ : Continuous φ) : C(unitInterval, ℝ) :=
+private def restrict01 (φ : ℝ → ℝ) (hφ : Continuous φ) : C(unitInterval, ℝ) :=
   ContinuousMap.restrict unitInterval ⟨φ, hφ⟩
 
-lemma extend_restrict01 {φ : ℝ → ℝ} (hφ : Continuous φ) {x : ℝ} (hx : x ∈ uIcc (0 : ℝ) 1) :
+private lemma extend_restrict01 {φ : ℝ → ℝ} (hφ : Continuous φ) {x : ℝ}
+    (hx : x ∈ uIcc (0 : ℝ) 1) :
     extend (restrict01 φ hφ) x = φ x := by
   rw [uIcc_of_le zero_le_one] at hx
   rw [extend_of_mem _ hx]
@@ -503,14 +503,14 @@ lemma isEquilibriumStrategy_iff_constants {n : ℕ} (hn : 2 ≤ n) (f : C(unitIn
     IsEquilibriumStrategy n f ↔ IsStrategy f ∧ f ∈ constants := by
   rw [isEquilibriumStrategy_iff_contest]
   exact PopulationContest.isEquilibriumStrategy_iff strategies_add_mem abundanceₗ_pos
-    advₗ_self constants isUnbeatable_iff hn f
+    advₗ_isAlt constants isUnbeatable_iff hn f
 
 -- For `n ≥ 2` species, a profile is an equilibrium point exactly when all its strategies are
 -- constant.
 lemma isNash_iff_constants {n : ℕ} (hn : 2 ≤ n) (σ : Fin n → strategies) :
     (game n).IsNash σ ↔ ∀ k, (σ k : C(unitInterval, ℝ)) ∈ constants := by
   rw [game_eq]
-  exact PopulationContest.isNash_iff_forall_mem strategies_add_mem abundanceₗ_pos advₗ_self
+  exact PopulationContest.isNash_iff_forall_mem strategies_add_mem abundanceₗ_pos advₗ_isAlt
     constants isUnbeatable_iff hn σ
 
 -- The constant strategies are the positive constants.

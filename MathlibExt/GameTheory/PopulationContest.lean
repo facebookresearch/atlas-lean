@@ -15,6 +15,7 @@ public import Mathlib.Algebra.Module.Submodule.Basic
 public import Mathlib.Algebra.Order.BigOperators.Group.Finset
 public import Mathlib.Algebra.Order.Field.Basic
 public import Mathlib.LinearAlgebra.BilinearMap
+public import Mathlib.LinearAlgebra.SesquilinearForm.Basic
 public import Mathlib.Tactic.Abel
 public import Mathlib.Tactic.Linarith
 
@@ -23,16 +24,18 @@ public import Mathlib.Tactic.Linarith
 
 Each of `n` players chooses a population `x` from a set `S` of admissible populations in a
 real vector space `V`. A linear map `mass` gives each population its size, and an alternating
-bilinear form `adv` (so `adv x x = 0`) gives the net advantage of one population over another
-in pairwise encounters. Player `k`'s payoff at the profile `σ` is the advantage of its own
-population over the pooled population of all players, normalized by the pooled mass:
+bilinear form `adv` (`LinearMap.IsAlt`: `adv x x = 0`) gives the net advantage of one
+population over another in pairwise encounters. Player `k`'s payoff at the profile `σ` is the
+advantage of its own population over the pooled population of all players, normalized by the
+pooled mass:
 
 `payoff σ k = adv (σ k) (∑ ℓ, σ ℓ) / mass (∑ ℓ, σ ℓ)`.
 
-Since `adv` is alternating, competition within a population cancels, so the payoff only
-depends on how `σ k` fares against the pooled population `others σ k` of the other players.
-This is the payoff of the competition games of Menden-Deuer, Rowlett, Nursultanov, Collins and
-Rynearson between species with distributions of competitive abilities.
+Since `adv` is alternating, competition within a population cancels: the numerator of the
+payoff is the advantage `adv (σ k) (others σ k)` of `σ k` over the pooled population
+`others σ k` of the other players; the denominator is the pooled mass of all players, `σ k`
+included. This is the payoff of the competition games of Menden-Deuer, Rowlett, Nursultanov,
+Collins and Rynearson between species with distributions of competitive abilities.
 
 ## Main definitions
 
@@ -133,12 +136,6 @@ section Basic
 
 variable {adv : V →ₗ[ℝ] V →ₗ[ℝ] ℝ}
 
--- An alternating bilinear form is antisymmetric.
-lemma adv_swap (hadv : ∀ x, adv x x = 0) (x y : V) : adv x y = -adv y x := by
-  have h := hadv (x + y)
-  simp only [map_add, LinearMap.add_apply, hadv x, hadv y, zero_add, add_zero] at h
-  linarith
-
 omit [Module ℝ V] in
 -- The pooled population of all players is player `k`'s plus that of the others.
 lemma sum_eq_add_others {n : ℕ} (σ : Fin n → V) (k : Fin n) :
@@ -152,17 +149,18 @@ lemma others_update {n : ℕ} (σ : Fin n → V) (k : Fin n) (x : V) :
   sum_congr rfl fun _ hℓ ↦ Function.update_of_ne (ne_of_mem_erase hℓ) _ _
 
 -- For an alternating `adv`, competition within a population cancels from the payoff.
-lemma payoff_eq (mass : V →ₗ[ℝ] ℝ) (hadv : ∀ x, adv x x = 0) {n : ℕ} (σ : Fin n → V)
+lemma payoff_eq (mass : V →ₗ[ℝ] ℝ) (hadv : adv.IsAlt) {n : ℕ} (σ : Fin n → V)
     (k : Fin n) : payoff mass adv σ k = adv (σ k) (others σ k) / mass (∑ ℓ, σ ℓ) := by
-  rw [payoff, sum_eq_add_others σ k, map_add, hadv, zero_add]
+  rw [payoff, sum_eq_add_others σ k, map_add, hadv.self_eq_zero, zero_add]
 
 -- For an alternating `adv`, the payoffs of all players sum to zero.
-lemma sum_payoff (mass : V →ₗ[ℝ] ℝ) (hadv : ∀ x, adv x x = 0) {n : ℕ} (σ : Fin n → V) :
+lemma sum_payoff (mass : V →ₗ[ℝ] ℝ) (hadv : adv.IsAlt) {n : ℕ} (σ : Fin n → V) :
     ∑ k, payoff mass adv σ k = 0 := by
-  simp only [payoff, ← sum_div, ← LinearMap.sum_apply, ← map_sum, hadv, zero_div]
+  simp only [payoff, ← sum_div, ← LinearMap.sum_apply, ← map_sum, hadv.self_eq_zero, zero_div]
 
 omit [Module ℝ V] in
--- With at least two players, the others' pooled population is admissible.
+-- If `S` is closed under addition and every `σ ℓ` lies in `S`, then with at least two players
+-- the others' pooled population lies in `S`.
 lemma others_mem {S : Set V} (hS : ∀ x ∈ S, ∀ y ∈ S, x + y ∈ S) {n : ℕ} (hn : 2 ≤ n)
     (σ : Fin n → V) (hσ : ∀ ℓ, σ ℓ ∈ S) (k : Fin n) : others σ k ∈ S := by
   refine sum_induction_nonempty _ (· ∈ S) (fun x y hx hy ↦ hS x hx y hy) ?_
@@ -187,7 +185,7 @@ Source: Menden-Deuer, Rowlett, Nursultanov, Collins and Rynearson, PLoS ONE 16(8
 e0254799, S1 and S2 Appendices, proofs of Theorem 1 (for their two models); stated and
 derived here for any such `S`, `mass` and `adv`. -/
 theorem isNash_iff (hS : ∀ x ∈ S, ∀ y ∈ S, x + y ∈ S) (hmass : ∀ x ∈ S, 0 < mass x)
-    (hadv : ∀ x, adv x x = 0) {n : ℕ} (hn : 2 ≤ n) (σ : Fin n → S) :
+    (hadv : adv.IsAlt) {n : ℕ} (hn : 2 ≤ n) (σ : Fin n → S) :
     (game S mass adv n).IsNash σ ↔
       ∀ k, adv (σ k) (others (fun ℓ ↦ (σ ℓ : V)) k) = 0 ∧
         IsUnbeatable S adv (others (fun ℓ ↦ (σ ℓ : V)) k) := by
@@ -220,7 +218,7 @@ theorem isNash_iff (hS : ∀ x ∈ S, ∀ y ∈ S, x + y ∈ S) (hmass : ∀ x �
     have hnn : ∀ k, 0 ≤ (game S mass adv n).payoff k σ := by
       intro k
       have := h k ⟨others τ k, hOS k⟩
-      rwa [hdev, hadv, zero_div] at this
+      rwa [hdev, hadv.self_eq_zero, zero_div] at this
     -- and the payoffs sum to zero
     have hsum : ∑ k, (game S mass adv n).payoff k σ = 0 := sum_payoff mass hadv τ
     have hzero : ∀ k, (game S mass adv n).payoff k σ = 0 := fun k ↦
@@ -248,7 +246,7 @@ Source: Menden-Deuer, Rowlett, Nursultanov, Collins and Rynearson, PLoS ONE 16(8
 e0254799, S1 and S2 Appendices, proofs of Theorem 1 (for their two models); stated and
 derived here for any such `S`, `mass`, `adv` and `W`. -/
 theorem isNash_iff_forall_mem (hS : ∀ x ∈ S, ∀ y ∈ S, x + y ∈ S)
-    (hmass : ∀ x ∈ S, 0 < mass x) (hadv : ∀ x, adv x x = 0) (W : Submodule ℝ V)
+    (hmass : ∀ x ∈ S, 0 < mass x) (hadv : adv.IsAlt) (W : Submodule ℝ V)
     (hW : ∀ O ∈ S, IsUnbeatable S adv O ↔ O ∈ W) {n : ℕ} (hn : 2 ≤ n) (σ : Fin n → S) :
     (game S mass adv n).IsNash σ ↔ ∀ k, (σ k : V) ∈ W := by
   set τ : Fin n → V := fun ℓ ↦ (σ ℓ : V) with hτ
@@ -279,7 +277,7 @@ theorem isNash_iff_forall_mem (hS : ∀ x ∈ S, ∀ y ∈ S, x + y ∈ S)
     have hunb : IsUnbeatable S adv (others τ k) := (hW _ (hOS k)).mpr hOW
     refine ⟨le_antisymm (hunb _ (σ k).2) ?_, hunb⟩
     have := (hW _ (σ k).2).mpr (h k) _ (hOS k)
-    rw [adv_swap hadv]
+    rw [← hadv.neg]
     linarith
 
 /-- **Equilibrium strategies of a population contest.** Let `S` be closed under addition,
@@ -292,7 +290,7 @@ Source: Menden-Deuer, Rowlett, Nursultanov, Collins and Rynearson, PLoS ONE 16(8
 e0254799, S1 and S2 Appendices, proofs of Theorem 1 (for their two models); stated and
 derived here for any such `S`, `mass`, `adv` and `W`. -/
 theorem isEquilibriumStrategy_iff (hS : ∀ x ∈ S, ∀ y ∈ S, x + y ∈ S)
-    (hmass : ∀ x ∈ S, 0 < mass x) (hadv : ∀ x, adv x x = 0) (W : Submodule ℝ V)
+    (hmass : ∀ x ∈ S, 0 < mass x) (hadv : adv.IsAlt) (W : Submodule ℝ V)
     (hW : ∀ O ∈ S, IsUnbeatable S adv O ↔ O ∈ W) {n : ℕ} (hn : 2 ≤ n) (x : V) :
     IsEquilibriumStrategy S mass adv n x ↔ x ∈ S ∧ x ∈ W := by
   constructor
@@ -311,7 +309,7 @@ e0254799, Theorem 1 ("the sum of two or more equilibrium strategies is an equili
 strategy", for their two models); stated and derived here for any such `S`, `mass`, `adv`
 and `W`. -/
 theorem IsEquilibriumStrategy.sum (hS : ∀ x ∈ S, ∀ y ∈ S, x + y ∈ S)
-    (hmass : ∀ x ∈ S, 0 < mass x) (hadv : ∀ x, adv x x = 0) (W : Submodule ℝ V)
+    (hmass : ∀ x ∈ S, 0 < mass x) (hadv : adv.IsAlt) (W : Submodule ℝ V)
     (hW : ∀ O ∈ S, IsUnbeatable S adv O ↔ O ∈ W) {n : ℕ} (hn : 2 ≤ n) {ι : Type*}
     {s : Finset ι} (hs : s.Nonempty) {x : ι → V}
     (hx : ∀ i ∈ s, IsEquilibriumStrategy S mass adv n (x i)) :

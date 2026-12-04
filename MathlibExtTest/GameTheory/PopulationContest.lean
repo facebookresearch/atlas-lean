@@ -17,7 +17,12 @@ import Mathlib.Tactic
   Nash equilibrium and every positive real is an equilibrium strategy, so the hypotheses of the
   characterization are satisfiable with `W = ⊤`;
 * **sums**: the sum of the equilibrium strategies `1` and `2` of that contest is one;
-* **the pooled population** of the other players and its invariance under a deviation. -/
+* **the pooled population** of the other players and its invariance under a deviation;
+* **a contest with a nonzero advantage**: on pairs `x = (x.1, x.2)` with `0 ≤ x.2 ≤ x.1` and
+  `0 < x.1`, with mass `x.1 + x.2` and the alternating advantage `x.2 * y.1 - x.1 * y.2` (the
+  discrete competitive-ability game with two abilities), the unbeatable populations are those
+  with `x.1 = x.2`: `(2, 2)` is an equilibrium strategy, `(2, 1)` is not, and `((1, 1), (3, 3))`
+  is a Nash equilibrium. -/
 
 namespace MathlibExtTest.GameTheory.PopulationContest
 
@@ -31,7 +36,7 @@ private lemma ioi_add : ∀ x ∈ Set.Ioi (0 : ℝ), ∀ y ∈ Set.Ioi (0 : ℝ)
 private lemma ioi_mass : ∀ x ∈ Set.Ioi (0 : ℝ), 0 < (LinearMap.id : ℝ →ₗ[ℝ] ℝ) x :=
   fun _ hx ↦ hx
 
-private lemma zero_adv : ∀ x : ℝ, (0 : ℝ →ₗ[ℝ] ℝ →ₗ[ℝ] ℝ) x x = 0 := fun _ ↦ rfl
+private lemma zero_adv : (0 : ℝ →ₗ[ℝ] ℝ →ₗ[ℝ] ℝ).IsAlt := fun _ ↦ rfl
 
 private lemma zero_unbeatable : ∀ O ∈ Set.Ioi (0 : ℝ),
     IsUnbeatable (Set.Ioi 0) (0 : ℝ →ₗ[ℝ] ℝ →ₗ[ℝ] ℝ) O ↔ O ∈ (⊤ : Submodule ℝ ℝ) :=
@@ -71,5 +76,74 @@ example : others (![1, 2, 4] : Fin 3 → ℝ) 0 = 6 := by
 /-- A player's deviation does not change the pooled population of the others. -/
 example (σ : Fin 3 → ℝ) (x : ℝ) : others (Function.update σ 1 x) 1 = others σ 1 :=
   others_update σ 1 x
+
+/-! ### A contest with a nonzero alternating advantage -/
+
+private def pairs : Set (ℝ × ℝ) := {x | 0 ≤ x.2 ∧ x.2 ≤ x.1 ∧ 0 < x.1}
+
+private instance : Nonempty pairs := ⟨⟨(1, 1), by simp [pairs]⟩⟩
+
+private def pairMass : ℝ × ℝ →ₗ[ℝ] ℝ := LinearMap.fst ℝ ℝ ℝ + LinearMap.snd ℝ ℝ ℝ
+
+private def pairAdv : ℝ × ℝ →ₗ[ℝ] ℝ × ℝ →ₗ[ℝ] ℝ :=
+  LinearMap.mk₂ ℝ (fun x y ↦ x.2 * y.1 - x.1 * y.2)
+    (fun _ _ _ ↦ by simp only [Prod.fst_add, Prod.snd_add]; ring)
+    (fun _ _ _ ↦ by simp only [Prod.smul_fst, Prod.smul_snd, smul_eq_mul]; ring)
+    (fun _ _ _ ↦ by simp only [Prod.fst_add, Prod.snd_add]; ring)
+    (fun _ _ _ ↦ by simp only [Prod.smul_fst, Prod.smul_snd, smul_eq_mul]; ring)
+
+private def diagonal : Submodule ℝ (ℝ × ℝ) :=
+  LinearMap.ker (LinearMap.fst ℝ ℝ ℝ - LinearMap.snd ℝ ℝ ℝ)
+
+private lemma pairAdv_apply (x y : ℝ × ℝ) : pairAdv x y = x.2 * y.1 - x.1 * y.2 := rfl
+
+private lemma mem_diagonal {x : ℝ × ℝ} : x ∈ diagonal ↔ x.1 = x.2 := by
+  simp [diagonal, sub_eq_zero]
+
+private lemma pairs_add : ∀ x ∈ pairs, ∀ y ∈ pairs, x + y ∈ pairs := by
+  rintro x ⟨hx0, hx1, hx2⟩ y ⟨hy0, hy1, hy2⟩
+  exact ⟨by simp only [Prod.snd_add]; linarith, by simp only [Prod.fst_add, Prod.snd_add]; linarith,
+    by simp only [Prod.fst_add]; linarith⟩
+
+private lemma pairs_mass : ∀ x ∈ pairs, 0 < pairMass x := by
+  rintro x ⟨hx0, -, hx2⟩
+  simp only [pairMass, LinearMap.add_apply, LinearMap.fst_apply, LinearMap.snd_apply]
+  linarith
+
+private lemma pairAdv_isAlt : pairAdv.IsAlt := fun x ↦ by rw [pairAdv_apply]; ring
+
+private lemma pairs_unbeatable :
+    ∀ O ∈ pairs, IsUnbeatable pairs pairAdv O ↔ O ∈ diagonal := by
+  rintro O ⟨hO0, hO1, -⟩
+  rw [mem_diagonal]
+  constructor
+  · intro h
+    have := h (1, 1) ⟨zero_le_one, le_rfl, one_pos⟩
+    rw [pairAdv_apply] at this
+    simp only [one_mul] at this
+    linarith
+  · intro h x ⟨_, hx1, _⟩
+    rw [pairAdv_apply, h]
+    nlinarith
+
+/-- With the nonzero advantage, `(2, 2)` is an equilibrium strategy of the two-player game. -/
+example : IsEquilibriumStrategy pairs pairMass pairAdv 2 (2, 2) :=
+  (isEquilibriumStrategy_iff pairs_add pairs_mass pairAdv_isAlt diagonal pairs_unbeatable le_rfl
+    _).mpr ⟨by norm_num [pairs], mem_diagonal.mpr rfl⟩
+
+/-- With the nonzero advantage, `(2, 1)` is admissible but no equilibrium strategy: `(1, 1)` beats
+it. -/
+example : (2, 1) ∈ pairs ∧ ¬ IsEquilibriumStrategy pairs pairMass pairAdv 2 (2, 1) := by
+  refine ⟨by norm_num [pairs], fun h ↦ ?_⟩
+  have := mem_diagonal.mp ((isEquilibriumStrategy_iff pairs_add pairs_mass pairAdv_isAlt diagonal
+    pairs_unbeatable le_rfl _).mp h).2
+  norm_num at this
+
+/-- With the nonzero advantage, the profile `((1, 1), (3, 3))` is a Nash equilibrium. -/
+example : (game pairs pairMass pairAdv 2).IsNash
+    ![⟨(1, 1), by norm_num [pairs]⟩, ⟨(3, 3), by norm_num [pairs]⟩] := by
+  refine (isNash_iff_forall_mem pairs_add pairs_mass pairAdv_isAlt diagonal pairs_unbeatable
+    le_rfl _).mpr fun k ↦ ?_
+  fin_cases k <;> exact mem_diagonal.mpr rfl
 
 end MathlibExtTest.GameTheory.PopulationContest
