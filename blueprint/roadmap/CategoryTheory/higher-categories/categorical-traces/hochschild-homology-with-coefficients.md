@@ -9,7 +9,7 @@ HH_E(A).
 ## Depends on
 
 - [Rigid-linear Morita infinity-two-category](rigid-linear-morita-infinity-two-category.md)
-- [Categorical E-linear bimodule](../../monoidal-categories/derived-morita-theory/tensor-products-and-bimodules/categorical-e-linear-bimodule.md)
+- [Categorical E-linear bimodule](../../monoidal-categories/higher-algebra/derived-morita-theory/tensor-products-and-bimodules/categorical-e-linear-bimodule.md)
 - [Geometric realization of a simplicial object](../infinity-category-theory/functors-and-equivalences/functors-and-adjunctions/simplicial-geometric-realization.md)
 
 ## Sources
