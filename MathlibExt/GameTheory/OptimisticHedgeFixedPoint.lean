@@ -32,7 +32,9 @@ every step size, so its duality gap is `0` at every time; conversely an interior
 step from `(w, w)` (current and previous profile both `w`) with `η ≠ 0` returns unchanged is
 equalizing. Matching pennies at the uniform profile is the instance. Some non-uniform starts in
 the same game move at the first step, and the start `(uniform, (2/3, 1/3))` has gap `1 / 3`
-(pure starts, by contrast, stay put: multiplicative updates preserve supports).
+(pure starts, by contrast, stay put, since multiplicative updates preserve supports; this is not
+proved here. A pure start can be a fixed point with positive gap: `(e₀, e₀)` in matching pennies
+has gap `2`, which is why the converse assumes an interior profile).
 
 ## Main results
 
@@ -42,7 +44,8 @@ the same game move at the first step, and the start `(uniform, (2/3, 1/3))` has 
 * `dualityGap_nonneg`: the duality gap of mixed strategies is nonnegative.
 * `Equalizing.deviation_eq`: equalizing profiles are Nash equilibria.
 * `equalizing_of_omwuStep_eq`, `dualityGap_eq_zero_of_omwuStep_eq`: an interior profile fixed by
-  one step from `(w, w)` is equalizing, with duality gap `0`.
+  one step with `η ≠ 0` from `(w, w)` (current and previous profile both `w`) is equalizing, with
+  duality gap `0`. At `η = 0` every profile is fixed.
 * `Examples.pennies_uniform`: matching pennies from the uniform profile, all times, all step
   sizes.
 * `Examples.pennies_moves_row`, `Examples.pennies_moves_col`,
@@ -160,9 +163,10 @@ theorem omwu_of_equalizing {A : Fin m → Fin n → ℝ} {w : (Fin m → ℝ) ×
     | succ t ih => simp only [omwuPairs, ih, omwuStep_of_equalizing hw η]
   simp [omwu, this]
 
-/-- **Equalizing profiles are Nash equilibria**: against an equalizing `(p, q)`, every mixed
-deviation `p'` of the row player and every mixed deviation `q'` of the column player gives the
-same expected payoff `pᵀ A q`. -/
+/-- **Equalizing profiles are Nash equilibria**: against an equalizing `(p, q)`, every unilateral
+mixed deviation leaves the value `pᵀ A q` (the row player's loss, the column player's payoff)
+unchanged: `p'ᵀ A q = pᵀ A q` for every mixed `p'`, and `pᵀ A q' = pᵀ A q` for every mixed
+`q'`. -/
 theorem Equalizing.deviation_eq {A : Fin m → Fin n → ℝ} {w : (Fin m → ℝ) × (Fin n → ℝ)}
     (hw : Equalizing A w) {p' : Fin m → ℝ} {q' : Fin n → ℝ} (hp' : ∑ i, p' i = 1)
     (hq' : ∑ j, q' j = 1) :
@@ -228,7 +232,8 @@ theorem equalizing_of_omwuStep_eq {A : Fin m → Fin n → ℝ} {η : ℝ} (hη 
     simp only [e] at this
     exact mul_left_cancel₀ hη this
 
-/-- **Interior one-step fixed points have duality gap `0`.** -/
+/-- **Interior one-step fixed points have duality gap `0`**: an interior profile that one step with
+`η ≠ 0` from `(w, w)` returns unchanged has duality gap `0`. -/
 theorem dualityGap_eq_zero_of_omwuStep_eq [NeZero m] [NeZero n] {A : Fin m → Fin n → ℝ} {η : ℝ}
     (hη : η ≠ 0) {w : (Fin m → ℝ) × (Fin n → ℝ)} (hp0 : ∀ i, 0 < w.1 i)
     (hq0 : ∀ j, 0 < w.2 j) (hp : ∑ i, w.1 i = 1) (hq : ∑ j, w.2 j = 1)
