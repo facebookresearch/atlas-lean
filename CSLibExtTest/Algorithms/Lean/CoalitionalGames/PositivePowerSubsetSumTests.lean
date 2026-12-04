@@ -84,6 +84,10 @@ example : (removeAt [7] 1).ret = (0, [7]) ∧ (removeAt [7] 1).time = 1 := by de
 
 example : (removeAt [7] 1).ret = (0, [7]) := (removeAt_of_length_le [7] 1 (by decide)).1
 
+/-- On the empty list every position is out of range: `removeAt [] 3` is `(0, [])`, with no
+counted step. -/
+example : (removeAt [] 3).ret = (0, []) ∧ (removeAt [] 3).time = 0 := by decide
+
 /-- A valid position is removed: `removeAt [7, 8] 1 = (8, [7])` after two counted steps. -/
 example : (removeAt [7, 8] 1).ret = (8, [7]) ∧ (removeAt [7, 8] 1).time = 2 := by decide
 

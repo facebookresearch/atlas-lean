@@ -48,11 +48,11 @@ this file.
 The counted events are those of CSLib's `exactSubsetSum` (initial and phase assignments,
 shifted additions, merge comparisons, adjacent-equality decisions, target decisions, final
 maximum decisions), plus one countdown step per position visited while removing `i` (`i + 1`
-steps), and the final addition `r + wᵢ` and comparison with `q`. All are unit-cost operations
-on natural numbers. This is an event count, not a bit complexity or Turing-machine running
-time; operand sizes are neither bounded nor charged here (`PositivePowerBitCost` caps the
-weights, bounds every subset-sum operand below `2 q`, charges the countdown counters separately
-and composes a bit charge).
+steps), and the final addition `r + wᵢ` and comparison with `q`. Each counted event has unit
+cost. They are not all operations on natural numbers: the list assignments are counted too. This
+is an event count, not a bit complexity or Turing-machine running time; operand sizes are neither
+bounded nor charged here (`PositivePowerBitCost` caps the weights, bounds every subset-sum
+operand below `2 q`, charges the countdown counters separately and composes a bit charge).
 -/
 
 namespace Cslib.Algorithms.Lean.CoalitionalGames
