@@ -10,6 +10,7 @@ module
 
 import Domains.Biology.Ecology.IndirectReciprocityPublicPrivate
 import Mathlib.Tactic.NormNum
+import Mathlib.Tactic.Ring
 
 /-! Tests for `Domains.Biology.Ecology.IndirectReciprocityPublicPrivate`:
 
@@ -27,7 +28,12 @@ import Mathlib.Tactic.NormNum
   honest rule is stable under Stern Judging and not under Scoring, and the hypocritical rule is
   stable under some norm (`q̄/p = 3/2`);
 * **only `DDDD`**: for `b/c = 3/2` and `p = q = 1/4`, so that `q̄/q = q̄/p = 7/4`, only `DDDD` is
-  stable, as in the region the source finds for `1 < b/c < 2`. -/
+  stable, as in the region the source finds for `1 < b/c < 2`;
+* **no errors**: with both error rates `0`, under Stern Judging, honest residents are all good,
+  and `CDCC`, which differs from `CDCD` only against bad recipients, earns as much as `CDCD`
+  both among `CDCD` residents and among `CDCC` residents, so `CDCD` is not evolutionarily stable
+  there for `b = 5`, `c = 1` and `p = q = 1/2`; under Shunning, every fraction of good players
+  is a rest point of the honest residents' reputation dynamics. -/
 
 namespace DomainsTest.Biology.Ecology.IndirectReciprocityPublicPrivate
 
@@ -93,5 +99,36 @@ example (n : SocialNorm) (a : ActionRule)
     (p := 1 / 4) (q := 1 / 4) (by norm_num) (by norm_num) (by norm_num) (by norm_num)
     (by norm_num) (by norm_num)
   exact h (by norm_num [meanObs]) (by norm_num [meanObs]) n a ha
+
+example :
+    goodFraction (1 / 2) (1 / 2) (fun _ => 0) (fun _ => sternJudging) (rule .C .D .C .D) = 1 := by
+  norm_num [goodFraction, goodInflow, recordedGood, meanObs, sternJudging]
+
+example :
+    ¬ MathlibExt.GameTheory.EvolutionaryGame.IsEvolutionarilyStable
+      (mutantPayoff 5 1 (1 / 2) (1 / 2) (fun _ => 0) (fun _ => sternJudging))
+      (rule .C .D .C .D) := by
+  intro h
+  have h₁ : mutantPayoff 5 1 (1 / 2) (1 / 2) (fun _ => 0) (fun _ => sternJudging)
+      (rule .C .D .C .C) (rule .C .D .C .D) =
+        mutantPayoff 5 1 (1 / 2) (1 / 2) (fun _ => 0) (fun _ => sternJudging)
+          (rule .C .D .C .D) (rule .C .D .C .D) := by
+    norm_num [mutantPayoff, coopWeight, goodFraction, goodInflow, recordedGood, meanObs,
+      sternJudging]
+  have h₂ : mutantPayoff 5 1 (1 / 2) (1 / 2) (fun _ => 0) (fun _ => sternJudging)
+      (rule .C .D .C .C) (rule .C .D .C .C) =
+        mutantPayoff 5 1 (1 / 2) (1 / 2) (fun _ => 0) (fun _ => sternJudging)
+          (rule .C .D .C .D) (rule .C .D .C .C) := by
+    norm_num [mutantPayoff, coopWeight, goodFraction, goodInflow, recordedGood, meanObs,
+      sternJudging]
+  rcases h (rule .C .D .C .C) (by decide) with h' | ⟨-, h'⟩
+  · exact h'.ne h₁
+  · exact h'.ne h₂
+
+example (g : ℝ) :
+    reputationDrift (1 / 2) (1 / 2) (fun _ => 0) (fun _ => shunning) (rule .C .D .C .D) g g =
+      0 := by
+  simp [reputationDrift, goodInflow, recordedGood, meanObs, shunning]
+  ring
 
 end DomainsTest.Biology.Ecology.IndirectReciprocityPublicPrivate
