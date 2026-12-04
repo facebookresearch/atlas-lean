@@ -89,8 +89,8 @@ theorem unif_reg {n : ℕ} {h : Fin n → ℝ} (hh : ∀ i, 0 < h i)
 
 theorem isProb_valueLaw {n : ℕ} {h : Fin n → ℝ} (hh : ∀ i, 0 < h i) (i : Fin n) :
     IsProbabilityMeasure (valueLaw (unif h) (fun _ => 0) h i) :=
-  isProbabilityMeasure_valueLaw_zero (unif h) h hh (unif_cont h) (unif_pos hh) (unif_integral hh)
-    i
+  SingleParameter.isProbabilityMeasure_valueLaw (hh i) (unif_cont h i) (unif_pos hh i)
+    (unif_integral hh i)
 
 theorem isProbabilityMeasure_lawU {n : ℕ} {h : Fin n → ℝ} (hh : ∀ i, 0 < h i) :
     IsProbabilityMeasure (lawU h) := by
@@ -1103,5 +1103,222 @@ theorem offers_vs_optimum :
     (1 / 2 : ℝ) * (143 / 192) ≤ 441245793215 / 695784701952 ∧
     (441245793215 : ℝ) / 695784701952 < 143 / 192 := by
   norm_num
+
+
+/-! ## Exact threshold endpoints (9.2, 13.1(c)) and the optimal auction at 15.3(c)'s profile
+
+Who wins on each own-report slice through the exercise profiles, including the report equal
+to the critical value, and the optimal two-bidder auction's realized receipt at the profile of
+15.3(c). -/
+
+/-- **9.2(a), bidder `0`'s slice at `(·, 6/5)`.** Bidder `1`'s virtual value is `2/5`; bidder `0`
+wins exactly when its report is at least `7/10`. At `7/10` the virtual values tie at `2/5` and the
+smaller index wins. -/
+theorem threshold_high (z : ℝ) (hz : z ∈ Icc (0 : ℝ) 1) :
+    optimalAlloc (unif h2) h2 hf2 ![z, 6 / 5] 0 = if 7 / 10 ≤ z then 1 else 0 := by
+  rw [optimalAlloc_h2 (by simpa using hz) (by norm_num)]
+  split_ifs with h
+  · exact win0_two (by simp; linarith) (by simp; norm_num; linarith)
+  · exact lose0_two (by simp; norm_num; linarith)
+
+/-- At the endpoint `(7/10, 6/5)` bidder `0` wins and bidder `1` does not. -/
+theorem endpoint_high :
+    optimalAlloc (unif h2) h2 hf2 ![7 / 10, 6 / 5] 0 = 1 ∧
+    optimalAlloc (unif h2) h2 hf2 ![7 / 10, 6 / 5] 1 = 0 := by
+  constructor
+  · rw [threshold_high _ ⟨by norm_num, by norm_num⟩]; norm_num
+  · rw [optimalAlloc_h2 (by norm_num) (by norm_num)]
+    exact lose1_two (by norm_num)
+
+/-- The payment `7/10` of `profile_high` is the least report with which bidder `0` wins. -/
+theorem isLeast_threshold_high :
+    IsLeast {z ∈ Icc (0 : ℝ) 1 | optimalAlloc (unif h2) h2 hf2 ![z, 6 / 5] 0 = 1} (7 / 10) ∧
+    optimalPay (unif h2) h2 hf2 ![4 / 5, 6 / 5] 0 = 7 / 10 := by
+  refine ⟨⟨⟨⟨by norm_num, by norm_num⟩, endpoint_high.1⟩, fun z hz => ?_⟩, profile_high.2.2.1⟩
+  have hw := hz.2
+  rw [threshold_high z hz.1] at hw
+  by_contra hlt
+  rw [ite_eq_right hlt] at hw
+  norm_num at hw
+
+/-- **9.2(a), bidder `1`'s slice at `(3/10, ·)`.** Bidder `0`'s virtual value is `-2/5`; bidder
+`1` wins exactly when its virtual value `2 z - 2` is positive, that is `1 < z`. -/
+theorem threshold_low (z : ℝ) (hz : z ∈ Icc (0 : ℝ) 2) :
+    optimalAlloc (unif h2) h2 hf2 ![3 / 10, z] 1 = if 1 < z then 1 else 0 := by
+  rw [optimalAlloc_h2 (by norm_num) (by simpa using hz)]
+  split_ifs with h
+  · exact win1_two (by simp; linarith) (by simp; norm_num; linarith)
+  · exact lose1_two (by simp; norm_num; linarith)
+
+/-- At the endpoint `(3/10, 1)` nobody wins: both virtual values are nonpositive. -/
+theorem endpoint_low :
+    optimalAlloc (unif h2) h2 hf2 ![3 / 10, 1] 0 = 0 ∧
+    optimalAlloc (unif h2) h2 hf2 ![3 / 10, 1] 1 = 0 := by
+  constructor
+  · rw [optimalAlloc_h2 (by norm_num) (by norm_num)]
+    exact lose0_two' (by norm_num)
+  · rw [threshold_low _ ⟨by norm_num, by norm_num⟩]; norm_num
+
+/-- The payment `1` of `profile_low` is the infimum of bidder `1`'s winning reports, and it is
+not itself a winning report. -/
+theorem isGLB_threshold_low :
+    IsGLB {z ∈ Icc (0 : ℝ) 2 | optimalAlloc (unif h2) h2 hf2 ![3 / 10, z] 1 = 1} 1 ∧
+    (1 : ℝ) ∉ {z ∈ Icc (0 : ℝ) 2 | optimalAlloc (unif h2) h2 hf2 ![3 / 10, z] 1 = 1} ∧
+    optimalPay (unif h2) h2 hf2 ![3 / 10, 6 / 5] 1 = 1 := by
+  refine ⟨⟨fun z hz => ?_, fun b hb => ?_⟩, fun h1 => ?_, profile_low.2.2.2.1⟩
+  · have hw := hz.2
+    rw [threshold_low z hz.1] at hw
+    by_contra hlt
+    rw [ite_eq_right fun h => hlt h.le] at hw
+    norm_num at hw
+  · by_contra hlt
+    have hb1 : 1 < b := not_le.1 hlt
+    have hm : min b 2 ≤ 2 := min_le_right b 2
+    have hm' : min b 2 ≤ b := min_le_left b 2
+    have hm1 : 1 < min b 2 := lt_min hb1 (by norm_num)
+    have hmem : (1 + min b 2) / 2 ∈
+        {z ∈ Icc (0 : ℝ) 2 | optimalAlloc (unif h2) h2 hf2 ![3 / 10, z] 1 = 1} := by
+      refine ⟨⟨by linarith, by linarith⟩, ?_⟩
+      rw [threshold_low _ ⟨by linarith, by linarith⟩, ite_eq_left (by linarith)]
+    have := hb hmem
+    linarith
+  · have hw := h1.2
+    rw [threshold_low 1 h1.1, ite_eq_right (lt_irrefl 1)] at hw
+    norm_num at hw
+
+/-- The allocation on bidder `2`'s own-report slice through the profile of 13.1. -/
+theorem alloc_h3_slice (z : ℝ) (hz : z ∈ Icc (0 : ℝ) 1) (i : Fin 3) :
+    optimalAlloc (unif h3) h3 hf3 ![3 / 5, 13 / 10, z] i =
+      scoreWinAlloc ![1 / 5, 3 / 5, 2 * z - 1] i := by
+  have hs : (fun j => score (unif h3) h3 hf3 j ((![3 / 5, 13 / 10, z] : Fin 3 → ℝ) j)) =
+      ![1 / 5, 3 / 5, 2 * z - 1] := by
+    funext j
+    fin_cases j
+    · change score (unif h3) h3 hf3 0 (3 / 5) = 1 / 5
+      rw [score_unif h3_pos hf3 0 (by rw [h3_0]; norm_num), h3_0]
+      norm_num
+    · change score (unif h3) h3 hf3 1 (13 / 10) = 3 / 5
+      rw [score_unif h3_pos hf3 1 (by rw [h3_1]; norm_num), h3_1]
+      norm_num
+    · change score (unif h3) h3 hf3 2 z = 2 * z - 1
+      rw [score_unif h3_pos hf3 2 (by rw [h3_2]; exact hz), h3_2]
+  change scoreWinAlloc (fun j => score (unif h3) h3 hf3 j ((![3 / 5, 13 / 10, z] : Fin 3 → ℝ) j))
+    i = _
+  rw [hs]
+
+/-- **13.1(c), bidder `2`'s slice.** Bidder `2` wins exactly when `4/5 < z`. At `4/5` its virtual
+value `3/5` ties bidder `1`'s, and the smaller index wins. -/
+theorem threshold_h3 (z : ℝ) (hz : z ∈ Icc (0 : ℝ) 1) :
+    optimalAlloc (unif h3) h3 hf3 ![3 / 5, 13 / 10, z] 2 = if 4 / 5 < z then 1 else 0 := by
+  rw [alloc_h3_slice z hz]
+  split_ifs with h
+  · exact scoreWinAlloc_of_isScoreWinner ⟨by simp; linarith,
+      fun j => by fin_cases j <;> simp <;> linarith,
+      fun j hj => by
+        fin_cases j
+        · simp; linarith
+        · simp; linarith
+        · exact absurd hj (by decide)⟩
+  · exact scoreWinAlloc_of_not_isScoreWinner fun hw => by
+      have := hw.2.2 1 (by decide)
+      simp at this
+      linarith
+
+/-- At the endpoint `(3/5, 13/10, 4/5)` bidder `1` wins the tie; bidders `0` and `2` do not. -/
+theorem endpoint_h3 :
+    optimalAlloc (unif h3) h3 hf3 ![3 / 5, 13 / 10, 4 / 5] 1 = 1 ∧
+    optimalAlloc (unif h3) h3 hf3 ![3 / 5, 13 / 10, 4 / 5] 0 = 0 ∧
+    optimalAlloc (unif h3) h3 hf3 ![3 / 5, 13 / 10, 4 / 5] 2 = 0 := by
+  have hw : IsScoreWinner (![1 / 5, 3 / 5, 2 * (4 / 5) - 1] : Fin 3 → ℝ) 1 :=
+    ⟨by norm_num, fun j => by fin_cases j <;> norm_num, fun j hj => by
+      fin_cases j
+      · norm_num
+      · exact absurd hj (by decide)
+      · exact absurd hj (by decide)⟩
+  have hz : (4 / 5 : ℝ) ∈ Icc (0 : ℝ) 1 := ⟨by norm_num, by norm_num⟩
+  refine ⟨?_, ?_, ?_⟩
+  · rw [alloc_h3_slice _ hz]
+    exact scoreWinAlloc_of_isScoreWinner hw
+  · rw [alloc_h3_slice _ hz]
+    exact scoreWinAlloc_of_not_isScoreWinner fun h0 => absurd (h0.unique hw) (by decide)
+  · rw [alloc_h3_slice _ hz]
+    exact scoreWinAlloc_of_not_isScoreWinner fun h2' => absurd (h2'.unique hw) (by decide)
+
+/-- The payment `4/5` of `optimal_at_trace` is the infimum of bidder `2`'s winning reports, and it
+is not itself a winning report. -/
+theorem isGLB_threshold_h3 :
+    IsGLB {z ∈ Icc (0 : ℝ) 1 | optimalAlloc (unif h3) h3 hf3 ![3 / 5, 13 / 10, z] 2 = 1}
+      (4 / 5) ∧
+    (4 / 5 : ℝ) ∉
+      {z ∈ Icc (0 : ℝ) 1 | optimalAlloc (unif h3) h3 hf3 ![3 / 5, 13 / 10, z] 2 = 1} ∧
+    optimalPay (unif h3) h3 hf3 ![3 / 5, 13 / 10, 9 / 10] 2 = 4 / 5 := by
+  refine ⟨⟨fun z hz => ?_, fun b hb => ?_⟩, fun h1 => ?_, optimal_at_trace.2.2.2.1⟩
+  · have hw := hz.2
+    rw [threshold_h3 z hz.1] at hw
+    by_contra hlt
+    rw [ite_eq_right fun h => hlt h.le] at hw
+    norm_num at hw
+  · by_contra hlt
+    have hb1 : 4 / 5 < b := not_le.1 hlt
+    have hm : min b 1 ≤ 1 := min_le_right b 1
+    have hm' : min b 1 ≤ b := min_le_left b 1
+    have hm1 : 4 / 5 < min b 1 := lt_min hb1 (by norm_num)
+    have hmem : (4 / 5 + min b 1) / 2 ∈
+        {z ∈ Icc (0 : ℝ) 1 | optimalAlloc (unif h3) h3 hf3 ![3 / 5, 13 / 10, z] 2 = 1} := by
+      refine ⟨⟨by linarith, by linarith⟩, ?_⟩
+      rw [threshold_h3 _ ⟨by linarith, by linarith⟩, ite_eq_left (by linarith)]
+    have := hb hmem
+    linarith
+  · have hw := h1.2
+    rw [threshold_h3 _ h1.1, ite_eq_right (lt_irrefl _)] at hw
+    norm_num at hw
+
+/-- Two bidders uniform on `[0, 1]`. -/
+def h11 : Fin 2 → ℝ := fun _ => 1
+
+theorem h11_pos (i : Fin 2) : 0 < h11 i := one_pos
+
+theorem hf11 (i : Fin 2) : ∫ t in (0 : ℝ)..h11 i, unif h11 i t = 1 := unif_integral h11_pos i
+
+/-- **15.3(c) at Exercise 15.2's profile, with the optimal two-bidder auction.** For two bidders
+uniform on `[0, 1]`, at `(4/5, 1/10)` the virtual-score auction gives the item to bidder `0`, its
+payments equal the reserve auction's at the common reserve `1/2` bidder by bidder, and they sum
+to `1/2`. The three-bidder Vickrey auction at `(4/5, 1/10, 1/5)` collects `1/5`, which is less. -/
+theorem optimal_vs_vickrey_profile :
+    optimalAlloc (unif h11) h11 hf11 ![4 / 5, 1 / 10] 0 = 1 ∧
+    (∀ i, optimalPay (unif h11) h11 hf11 ![4 / 5, 1 / 10] i =
+      reservePay (1 / 2) ![4 / 5, 1 / 10] i) ∧
+    ∑ i, optimalPay (unif h11) h11 hf11 ![4 / 5, 1 / 10] i = 1 / 2 ∧
+    vickreyPrice (![4 / 5, 1 / 10, 1 / 5] : Fin 3 → ℝ) = 1 / 5 ∧
+    vickreyPrice (![4 / 5, 1 / 10, 1 / 5] : Fin 3 → ℝ) <
+      ∑ i, optimalPay (unif h11) h11 hf11 ![4 / 5, 1 / 10] i := by
+  have hstrict : StrictMonoOn (virtualValue (unif h11 0) 0 (h11 0) (hf11 0)) (Icc 0 (h11 0)) :=
+    fun s _ t _ hst => by
+      rw [virtualValue_unif h11_pos hf11, virtualValue_unif h11_pos hf11]; linarith
+  have hr : (1 / 2 : ℝ) ∈ Icc 0 (h11 0) := ⟨by norm_num, by norm_num [h11]⟩
+  have hφr : virtualValue (unif h11 0) 0 (h11 0) (hf11 0) (1 / 2) = 0 := by
+    rw [virtualValue_unif h11_pos hf11]; norm_num [h11]
+  have ht : ∀ j, (![4 / 5, 1 / 10] : Fin 2 → ℝ) j ∈ Icc 0 (h11 0) := fun j => by
+    fin_cases j <;> norm_num [h11]
+  have hlink : ∀ i, optimalPay (unif h11) h11 hf11 ![4 / 5, 1 / 10] i =
+      reservePay (1 / 2) ![4 / 5, 1 / 10] i := fun i =>
+    optimalPay_eq_reservePay (g := unif h11 0) (H := h11 0) (hg1 := hf11 0) hstrict hr hφr ht i
+  have hs : (fun j => score (unif h11) h11 hf11 j ((![4 / 5, 1 / 10] : Fin 2 → ℝ) j)) =
+      ![3 / 5, -4 / 5] := by
+    funext j
+    fin_cases j
+    · change score (unif h11) h11 hf11 0 (4 / 5) = 3 / 5
+      rw [score_unif h11_pos hf11 0 (by norm_num [h11])]; norm_num [h11]
+    · change score (unif h11) h11 hf11 1 (1 / 10) = -4 / 5
+      rw [score_unif h11_pos hf11 1 (by norm_num [h11])]; norm_num [h11]
+  have hsum : ∑ i, optimalPay (unif h11) h11 hf11 ![4 / 5, 1 / 10] i = 1 / 2 := by
+    rw [Finset.sum_congr rfl fun i _ => hlink i, sum_reservePay_h2 (by norm_num) (by norm_num)]
+    norm_num
+  have hv := profile_reserve_vs_vickrey.2
+  refine ⟨?_, hlink, hsum, hv, by rw [hv, hsum]; norm_num⟩
+  change scoreWinAlloc (fun j => score (unif h11) h11 hf11 j ((![4 / 5, 1 / 10] : Fin 2 → ℝ) j))
+    0 = 1
+  rw [hs]
+  exact win0_two (by norm_num) (by norm_num)
 
 end AtlasTeaching.Auctions.Heterogeneous

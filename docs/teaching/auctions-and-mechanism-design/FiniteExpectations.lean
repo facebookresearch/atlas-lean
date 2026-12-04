@@ -56,3 +56,37 @@ example : walkGain gross ![(0 : Fin 3),0,1,0] = 1/2 ∧
   norm_num [walkGain, Fin.sum_univ_three, Fin.sum_univ_four, gain, gross_eq, prob]
 
 end AtlasTeaching.Auctions.FiniteExpectations
+
+namespace AtlasTeaching.Auctions.FixedOpponents
+
+open MathlibExt.GameTheory.MechanismDesign
+open MathlibExt.GameTheory.MechanismDesign.RochetLottery
+
+variable {ι A : Type*} [DecidableEq ι] [Fintype A] {V : ι → Set (A → ℝ)}
+
+/-- Regard the outcome selected after agent `i` reports `w` as a lottery concentrated on
+that outcome. All the other agents keep their reports in `v`. -/
+noncomputable def sliceLottery (f : (∀ j, V j) → A) (i : ι) (v : ∀ j, V j) (w : V i) :
+    Convexity.StdSimplex ℝ A := Convexity.StdSimplex.single (f (Function.update v i w))
+
+/-- The expected value of this lottery to a true type `x` equals its valuation of the
+deterministic outcome, even when its report `w` differs from `x`. -/
+theorem sliceUtility_eq (f : (∀ j, V j) → A) (i : ι) (v : ∀ j, V j) (x w : V i) :
+    lotteryUtility (sliceLottery f i v) x w = x.val (f (Function.update v i w)) := by
+  classical
+  simp [lotteryUtility, expectedValue, sliceLottery, Convexity.StdSimplex.single,
+    Finsupp.single_apply, mul_ite]
+
+/-- Applying the one-agent price theorem to *every* fixed-opponents slice is equivalent
+to the existence of one payment rule that implements the deterministic social choice rule
+in dominant strategies. No finiteness of the agents' valuation domains is assumed. -/
+theorem slicePrices_iff_dominantPayments (f : (∀ j, V j) → A) :
+    (∀ i (v : ∀ j, V j), ∃ p : V i → ℝ,
+      IsImplementedBy (lotteryUtility (sliceLottery f i v)) p) ↔
+    ∃ P : (∀ j, V j) → ι → ℝ, IsDominantStrategyIncentiveCompatible
+      (Taxation.quasilinearUtility (fun _ r ↦ r.val)) (fun v ↦ (f v, P v)) := by
+  rw [← SocialChoiceMonotonicity.isCyclicallyMonotone_iff_exists_dsic]
+  simp only [exists_price_iff_isCyclicallyMonotone, IsCyclicallyMonotone, walkGain, gain,
+    sliceUtility_eq, SocialChoiceMonotonicity.IsCyclicallyMonotone]
+
+end AtlasTeaching.Auctions.FixedOpponents
