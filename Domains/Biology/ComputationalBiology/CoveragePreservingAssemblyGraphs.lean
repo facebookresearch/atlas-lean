@@ -323,7 +323,7 @@ theorem isCircularSubwalk_iff_exists_occursAt (x z : List α) :
 base `Omnitig.IsCircularCovering` is a closed walk that contains every arc.
 
 Source: C. Jain, "Coverage-preserving sparsification of overlap graphs for long-read assembly",
-Bioinformatics 39(3) (2023), btad124, Section 2.2. -/
+Bioinformatics 39(3) (2023), btad124, Section 2.2 (closed walks). -/
 theorem isCircularCovering_iff (G : AssemblyGraph α V E) (w : List E) :
     Omnitig.IsCircularCovering G.toMultigraph w ↔ IsClosedWalk G w ∧ ∀ e, e ∈ w := by
   simp only [Omnitig.IsCircularCovering, IsClosedWalk, and_assoc]

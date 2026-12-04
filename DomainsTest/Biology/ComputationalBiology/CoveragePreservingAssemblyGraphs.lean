@@ -19,17 +19,23 @@ Concrete positive and negative examples over the alphabet `Fin 4`, with `A, C, G
 
 * Three hand-built assembly graphs: `G₃`, a cycle of three arcs `0 → 1 → 2 → 0` with labels of
   lengths `3, 4, 5` and weights `2, 3, 4`; `G₂`, one arc `0 → 1` of weight `2` and no closed walk;
-  and `G₁`, one loop of weight `3` at a vertex labelled `ACGT`.
+  and `G₁`, one loop of weight `3` at a vertex labelled `ACGT`. With its weight raised to `5`, the
+  arc of `G₂` spells the whole label `CAG` of its source.
 * The circular string `z₁ = ACGTAGCT` of length `8` with the coverage parameters `l₁ = 7`, `l₂ = 3`:
   the reads `R₁ = (ACGTAGC, AGCTACGTA)` of lengths `7` and `9`, which start at the positions `0`
   and `4` of `z₁`, cover it; the read families `Rb`, `Rc`, `Rd` and `Re`, whose reads start at the
-  positions their docstrings give, do not. The candidates are tested with `φ = 6, 8, 9`, and the
-  vertices of `B_4(R₁)` are the eight `4`-mers of `z₁`, which start at the positions `0, …, 7`.
+  positions their docstrings give, do not (the second read of `Re` has length `6 = l₁ - 1`). The
+  strings that do not occur include two that differ from `z₁` only in their first letter or only in
+  a letter past `|z₁|`. The candidates are tested with `φ = 6, 7, 8, 9`, and the vertices of
+  `B_4(R₁)` are the eight `4`-mers of `z₁`, which start at the positions `0, …, 7`.
 * The circular string `z₂ = ACGAGTC` of length `7` with the reads `R₂ = (ACGAG, AGTCAC)` of lengths
   `5` and `6`, which start at the positions `0` and `3` of `z₂` and have the suffix–prefix matches
   `AG` from `ACGAG` to `AGTCAC` and `AC` back, both of length `2`, and none of length at least `3`;
   they are tested in `O_2(R₂)` and `O_3(R₂)`. The reads `R₄ = (ACGT, GTA)` have a suffix–prefix
   match of length `2` from `ACGT` to `GTA` and none of length at least `2` from `GTA` to `ACGT`.
+* `O_3(R₁)` spells `z₁` along the overlap `AGC`, of length `l₂ = 3`, from `ACGTAGC` to `AGCTACGTA`
+  and the overlap `ACGTA` back, and `O_1` of the one-read family `(ACA)` spells the circular string
+  `AC` along the loop of the suffix–prefix match `A` of `ACA` with itself.
 -/
 
 @[expose] public section
@@ -95,6 +101,7 @@ def G₁ : AssemblyGraph (Fin 4) (Fin 2) (Fin 1) where
 
 example : spelling G₃ [0, 1, 2] = [A, G, G, T, A, T, A, A, G] := by decide
 example : spelling G₃ [2, 0] = [T, A, A, G, A, G] := by decide
+example : spelling { G₂ with weight := fun _ => 5 } [0] = [C, A, G] := by decide
 example : IsClosedWalk G₃ [0, 1, 2] := by decide
 example : IsClosedWalk G₃ [1, 2, 0] := by decide
 example : ¬ IsClosedWalk G₃ [] := by decide
@@ -158,8 +165,8 @@ abbrev Rc : Fin 2 → List (Fin 4) := ![[A, C, G, T, A, G, C], [T, A, G, C, T, A
 /-- The reads `TAGCTAC` and `CTACGTAGC`, starting at the positions `3` and `6` of `z₁`. -/
 abbrev Rd : Fin 2 → List (Fin 4) := ![[T, A, G, C, T, A, C], [C, T, A, C, G, T, A, G, C]]
 
-/-- The reads `ACGTAGC` and `AGCTA`, starting at the positions `0` and `4` of `z₁`. -/
-abbrev Re : Fin 2 → List (Fin 4) := ![[A, C, G, T, A, G, C], [A, G, C, T, A]]
+/-- The reads `ACGTAGC` and `AGCTAC`, starting at the positions `0` and `4` of `z₁`. -/
+abbrev Re : Fin 2 → List (Fin 4) := ![[A, C, G, T, A, G, C], [A, G, C, T, A, C]]
 
 example : OccursAt z₁ (R₁ 0) 0 ∧ OccursAt z₁ (R₁ 1) 4 ∧ OccursAt z₁ (Rb 0) 0 ∧
     OccursAt z₁ (Rb 1) 5 ∧ OccursAt z₁ (Rc 0) 0 ∧ OccursAt z₁ (Rc 1) 3 ∧ OccursAt z₁ (Rd 0) 3 ∧
@@ -168,6 +175,8 @@ example : OccursAt z₁ (R₁ 1) 4 := by decide
 example : OccursAt z₁ (R₁ 1) 12 := by decide
 example : ¬ OccursAt z₁ (R₁ 1) 3 := by decide
 example : ¬ OccursAt z₁ [A, C, G, A] 0 := by decide
+example : ¬ OccursAt z₁ [C, C, G, T] 0 := by decide
+example : ¬ OccursAt z₁ [A, C, G, T, A, G, C, T, C] 0 := by decide
 
 example : SufficientlyCovered R₁ 7 3 z₁ := by decide
 example : ¬ SufficientlyCovered Rb 7 3 z₁ := by decide
@@ -177,6 +186,7 @@ example : ¬ SufficientlyCovered Re 7 3 z₁ := by decide
 
 example : z₁ ∈ candidates R₁ 7 3 8 := by decide
 example : z₁ ∉ candidates R₁ 7 3 6 := by decide
+example : z₁ ∉ candidates R₁ 7 3 7 := by decide
 example : [] ∉ candidates R₁ 7 3 9 := by decide
 example : z₁ ∉ candidates Re 7 3 9 := by decide
 
@@ -291,5 +301,20 @@ example : ¬ ∃ e, (overlapGraph R₄ 2).src e = 1 ∧ (overlapGraph R₄ 2).tg
   interval_cases ℓ
   revert heq
   decide
+
+/-- The closed walk of `O_3(R₁)` along the overlap `AGC` from `ACGTAGC` to `AGCTACGTA` and the
+overlap `ACGTA` back. -/
+def walk₃ : List (ArcType (overlapGraph R₁ 3)) :=
+  [⟨(0, 1, 3), by decide, ⟨_, rfl⟩, ⟨_, rfl⟩, by decide, by decide, by decide⟩,
+    ⟨(1, 0, 5), by decide, ⟨_, rfl⟩, ⟨_, rfl⟩, by decide, by decide, by decide⟩]
+
+example : IsClosedWalk (overlapGraph R₁ 3) walk₃ := by decide
+example : spelling (overlapGraph R₁ 3) walk₃ = z₁ := by decide
+
+/-- The read `ACA` has the suffix–prefix match `A` with itself, so `O_1` of the one-read family
+`(ACA)` spells the circular string `AC` along a loop. -/
+example : Spells (overlapGraph ![[A, C, A]] 1) [A, C] :=
+  ⟨[⟨(0, 0, 1), by decide, ⟨_, rfl⟩, ⟨_, rfl⟩, by decide, by decide, by decide⟩], by decide,
+    by decide⟩
 
 end DomainsTest.Biology.ComputationalBiology.CoveragePreservingAssemblyGraphs
