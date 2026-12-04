@@ -35,10 +35,12 @@ These assumptions hold throughout unless a lesson varies one explicitly.
 6. **Ties.** Where virtual scores are equal, the tie is broken by a rule that does not depend on the raw own report. No sale is always allowed, and zero scores are handled explicitly. Equal virtual scores are not the same thing as equal raw bids.
 7. **Revenue questions** assume truthful implementation (or the stated Bayes–Nash equilibrium), a risk-neutral seller, and the participation constraint the lesson names.
 8. **Different numbers of bidders** live on different probability spaces: the expectation for $n$ bidders and the expectation for $n+1$ bidders are integrals against different product measures.
+9. **Optimal revenue.** For one item and a given product law of values, *optimal revenue* is the supremum of expected revenue over the **benchmark class**: mechanisms whose allocation and payment rules are measurable, that are single-item feasible (convention 3), Bayesian incentive compatible over legal reports (convention 4) and interim individually rational, with payments integrable jointly and on every legal own-report slice (convention 5), all under that same law. Capacity alone does not bound payments; participation and integrability do. Unless a lesson says otherwise, *optimal* and *every mechanism* refer to this class.
+10. **Numbering.** Agents are numbered from $1$ in the text, except in Exercises 2.2 and 4.3(c), which follow the Lean files and number them from $0$; the Lean files always number agents from $0$.
 
 ## Reading the formal anchors
 
-Every lesson ends with **Formal anchors**: the Atlas statement pages it relies on and any Lean declarations not already linked in its text, from of the repository at revision [`c0bc7ba`](https://github.com/facebookresearch/atlas-lean/tree/c0bc7bac03a9c919dfb96f0fa473ed872171b95e) (December 4, 2026). Declaration names are relative to the namespace `MathlibExt.GameTheory.MechanismDesign` unless they begin with `ProbabilityTheory` or are global (`vickreyPrice`, `vickreyWinner`, `vickreyUtility`, `myersonPayment`, `myerson_payment_dsic`, `myerson_payment_zero`).
+Every lesson ends with **Formal anchors**: the Atlas statement pages it relies on and any Lean declarations not already linked in its text, from the repository at revision [`c0bc7ba`](https://github.com/facebookresearch/atlas-lean/tree/c0bc7bac03a9c919dfb96f0fa473ed872171b95e) (December 4, 2026). Declaration names are relative to the namespace `MathlibExt.GameTheory.MechanismDesign` unless they begin with `ProbabilityTheory` or are global (`vickreyPrice`, `vickreyWinner`, `vickreyUtility`, `myersonPayment`, `myerson_payment_dsic`, `myerson_payment_zero`).
 
 - A declaration name links to its roadmap page when one is linked to it, and otherwise to its line in the Lean source.
 - A **statement page** is a roadmap page that states a result; the site shows whether a Lean declaration is linked to it. A statement page is not a proof.
@@ -48,14 +50,36 @@ Read each declaration's hypotheses before using it. Several differ from the text
 
 ## Checking the Lean exercises
 
-Several worked solutions end with a link to a Lean file in this directory that checks the exercise against the library's actual mechanisms. These files are not modules of the library, and the repository's continuous integration does not build them. To check them, run from the repository root, after the usual setup that makes `lake build` work:
+Each worked solution ends with **Checked in Lean**, which links the exact checks of that exercise: a line of a Lean file in this directory, a library test, or a file in a pending pull request (marked as such, pinned to a commit, and not part of the library at the revision these pages pin). These files are not modules of the library, and the repository's continuous integration does not build them.
+
+**Status.** Several of the files import library modules that are not in `main` at revision [`6f0b82b`](https://github.com/facebookresearch/atlas-lean/tree/6f0b82b3c2de2822f29aa2343786e5ae1a3f0201) (December 4, 2026), so on that `main` those files do not compile yet; they compile on a checkout that also contains the pull requests adding those modules:
+
+| Lean file | Library modules it needs that are not in `main` at `6f0b82b` |
+| --- | --- |
+| [Capstone.lean](Capstone.lean) | `MathlibExt.GameTheory.MechanismDesign.AuctionFormats`, `MathlibExt.GameTheory.MechanismDesign.UniformTwoOptimalAuction` |
+| [CapstoneDerivations.lean](CapstoneDerivations.lean) | `MathlibExt.GameTheory.MechanismDesign.AuctionFormats`, `MathlibExt.GameTheory.MechanismDesign.UniformTwoReserve` |
+| [CommonReserve.lean](CommonReserve.lean) | `MathlibExt.GameTheory.MechanismDesign.PersonalizedReserve`, `MathlibExt.GameTheory.MechanismDesign.UniformTwoReserve`, `MathlibExt.GameTheory.MechanismDesign.VickreyWinner` |
+| [ContinuousRochetExercise.lean](ContinuousRochetExercise.lean) | `MathlibExt.GameTheory.MechanismDesign.RochetLottery` |
+| [FiniteExpectations.lean](FiniteExpectations.lean) | `MathlibExt.GameTheory.MechanismDesign.RochetLottery` |
+| [FormatExercises.lean](FormatExercises.lean) | `MathlibExt.GameTheory.MechanismDesign.AuctionFormats` |
+| [Foundations.lean](Foundations.lean) | `MathlibExt.GameTheory.MechanismDesign.UniformTwoReserve` |
+| [Heterogeneous.lean](Heterogeneous.lean) | `MathlibExt.GameTheory.MechanismDesign.SingleItemOptimalAuction`, `MathlibExt.GameTheory.MechanismDesign.SingleItemReserveAuction`, `MathlibExt.GameTheory.MechanismDesign.UniformTwoReserve`, `MathlibExt.GameTheory.MechanismDesign.SequentialPostedPriceRevenue` |
+| [Participation.lean](Participation.lean) | `MathlibExt.GameTheory.MechanismDesign.InformationTiming` |
+| [PublicDecision.lean](PublicDecision.lean) | `MathlibExt.GameTheory.MechanismDesign.GrovesParticipation` |
+| [ReserveVirtual.lean](ReserveVirtual.lean) | `MathlibExt.GameTheory.MechanismDesign.AuctionFormats`, `MathlibExt.GameTheory.MechanismDesign.UniformTwoOptimalAuction` |
+| [ThirdBidderVirtual.lean](ThirdBidderVirtual.lean) | `MathlibExt.GameTheory.MechanismDesign.AuctionFormats`, `MathlibExt.GameTheory.MechanismDesign.BulowKlemperer` |
+| [Thresholds.lean](Thresholds.lean) | `MathlibExt.GameTheory.MechanismDesign.CriticalBid` |
+| [WelfareAndRevenue.lean](WelfareAndRevenue.lean) | `MathlibExt.GameTheory.MechanismDesign.SequentialPostedPrice` |
+| [WorkedDetails.lean](WorkedDetails.lean) | `MathlibExt.GameTheory.MechanismDesign.UniformTwoOptimalAuction`, `MathlibExt.GameTheory.MechanismDesign.SingleItemOptimalAuction` |
+
+To check the files, run from the repository root of such a checkout, after the usual setup that makes `lake build` work:
 
 ```sh
-lake build $(grep -h '^import MathlibExt' docs/teaching/auctions-and-mechanism-design/*.lean | cut -d' ' -f2 | sort -u)
-for f in docs/teaching/auctions-and-mechanism-design/*.lean; do lake env lean -DwarningAsError=true "$f" || exit 1; done
+lake build $(grep -hoE '^(public )?import MathlibExt[.A-Za-z0-9_]*' docs/teaching/auctions-and-mechanism-design/*.lean | awk '{print $NF}' | sort -u)
+for f in docs/teaching/auctions-and-mechanism-design/*.lean; do lake env lean -DautoImplicit=false -DrelaxedAutoImplicit=false -DwarningAsError=true "$f" || exit 1; done
 ```
 
-The first line builds exactly the library modules the files import; the second checks each file with warnings treated as errors.
+The first line builds exactly the library modules the files import (both `import` and `public import` lines); the second checks each file with the repository's implicit-argument settings and warnings treated as errors.
 
 ## Schedule
 
@@ -85,7 +109,7 @@ Weekly problem sets (40%): each has a basic computation, a synthesis proof and a
 
 - N. Nisan, T. Roughgarden, É. Tardos and V. V. Vazirani (eds.), *Algorithmic Game Theory*, Cambridge University Press, 2007: Chapter 9 (N. Nisan, "Introduction to mechanism design (for computer scientists)").
 - R. B. Myerson, "Incentive compatibility and the bargaining problem", *Econometrica* 47(1) (1979); "Optimal auction design", *Mathematics of Operations Research* 6(1) (1981), 58–73, first circulated as Discussion Paper 362, Center for Mathematical Studies in Economics and Management Science, Northwestern University (1978).
-- T. Roughgarden, *CS364A: Algorithmic Game Theory*, Stanford University, Fall 2013, [Lecture 2](http://theory.stanford.edu/~tim/f13/l/l2.pdf), [Lecture 3](http://theory.stanford.edu/~tim/f13/l/l3.pdf), [Lecture 5](http://theory.stanford.edu/~tim/f13/l/l5.pdf), [Lecture 6](http://theory.stanford.edu/~tim/f13/l/l6.pdf).
+- T. Roughgarden, *CS364A: Algorithmic Game Theory*, Stanford University, Fall 2013, [Lecture 2](https://theory.stanford.edu/~tim/f13/l/l2.pdf), [Lecture 3](https://theory.stanford.edu/~tim/f13/l/l3.pdf), [Lecture 5](https://theory.stanford.edu/~tim/f13/l/l5.pdf), [Lecture 6](https://theory.stanford.edu/~tim/f13/l/l6.pdf).
 - V. Krishna, *Auction Theory*, 2nd ed., Academic Press, 2010, Chapter 2; V. Krishna and J. Morgan, "An analysis of the war of attrition and the all-pay auction", *Journal of Economic Theory* 72(2) (1997), 343–362.
 - J. Bulow and P. Klemperer, "Auctions versus negotiations", *American Economic Review* (1996).
 - J. D. Hartline, *Mechanism Design and Approximation*, book manuscript, Chapter 3.

@@ -9,10 +9,20 @@ LICENSE file in the root directory of this source tree.
 import MathlibExt.GameTheory.MechanismDesign.AuctionFormats
 import Mathlib.Tactic.NormNum
 
-/-! Exercises 8.1 and 8.3, computed exactly with the actual first-price and all-pay mechanisms,
-their utilities and their equilibrium theorems, on the product of three uniform laws on `[0, 1]`.
-Bidder `0` has value `3 / 5`; bidders `1` and `2` bid `β(t) = 2 t / 3` (the first-price
-equilibrium bid for three bidders) or, in the all-pay auction, `β_AP(t) = 2 t ^ 3 / 3`. -/
+/-! Exercises 7.2, 8.1, 8.2 and 8.3, computed exactly with the actual second-price, first-price
+and all-pay mechanisms, their allocations, payments and utilities, and their equilibrium
+theorems, on products of uniform laws on `[0, 1]`.
+
+* Exercises 8.1 and 8.3: three bidders. Bidder `0` has value `3 / 5`; bidders `1` and `2` bid
+  `β(t) = 2 t / 3` (the first-price equilibrium bid for three bidders) or, in the all-pay
+  auction, `β_AP(t) = 2 t ^ 3 / 3`.
+* Exercise 7.2: two bidders. For every value `t ∈ [0, 1]`, including `t = 0`, and either bidder,
+  the interim allocation is `t` and the interim payment is `t ^ 2 / 2` in the truthful
+  second-price auction and in the first-price and all-pay equilibria. Bidder `0` wins exactly
+  when the other value is at most `t` and bidder `1` exactly when it is below `t` (least-index
+  tie-break); the two events differ by a tie, which has probability zero.
+* Exercise 8.2: two bidders at the values `(1 / 4, 1)`, the second bidding its equilibrium bid
+  `1 / 2` in both formats. -/
 
 open MeasureTheory ProbabilityTheory
 open MathlibExt.GameTheory.MechanismDesign
@@ -223,5 +233,315 @@ theorem negativeBid_not_legal (b : Fin 3 → ℝ) :
   have hP : 0 ≤ draws.real {b | vickreyWinner
       (Function.update (fun j => allPayUniformBid 3 (b j)) 0 (-1)) = 0} := measureReal_nonneg
   nlinarith
+
+/-! ## Exercise 7.2: interim allocations and payments for two uniform bidders -/
+
+/-- Two independent values uniform on `[0, 1]`. -/
+noncomputable def draws₂ : Measure (Fin 2 → ℝ) :=
+  Measure.pi fun _ : Fin 2 => volume.restrict (Set.Icc (0 : ℝ) 1)
+
+private theorem coord₂_measurable (j : Fin 2) : Measurable fun b : Fin 2 → ℝ => b j :=
+  measurable_pi_apply j
+
+private theorem coord₂_indep : iIndepFun (fun (j : Fin 2) (b : Fin 2 → ℝ) => b j) draws₂ := by
+  have := unit_isProbabilityMeasure
+  exact iIndepFun_pi (X := fun _ => id) fun _ => aemeasurable_id
+
+private theorem coord₂_law (j : Fin 2) :
+    draws₂.map (fun b => b j) = volume.restrict (Set.Icc 0 1) := by
+  have := unit_isProbabilityMeasure
+  exact (measurePreserving_eval (fun _ : Fin 2 => volume.restrict (Set.Icc (0 : ℝ) 1)) j).map_eq
+
+private theorem draws₂_isProbabilityMeasure : IsProbabilityMeasure draws₂ :=
+  coord₂_indep.isProbabilityMeasure
+
+/-- The expected allocation `Pi.single (winner) 1` of bidder `i` is its win probability. -/
+private theorem integral_single_one {β : ℝ → ℝ} (hβ : Measurable β) (i : Fin 2) (z : ℝ) :
+    ∫ b, (Pi.single (vickreyWinner (Function.update (fun j => β (b j)) i z)) (1 : ℝ) :
+      Fin 2 → ℝ) i ∂draws₂ =
+        draws₂.real {b | vickreyWinner (Function.update (fun j => β (b j)) i z) = i} := by
+  have hW := measurableSet_vickreyWinner_update_eq hβ coord₂_measurable i z
+  rw [← mul_one (draws₂.real _), ← smul_eq_mul, ← integral_indicator_const _ hW]
+  congr 1
+  funext b
+  by_cases h : vickreyWinner (Function.update (fun j => β (b j)) i z) = i
+  · rw [Set.indicator_of_mem (show b ∈ _ from h), h, Pi.single_eq_same]
+  · rw [Set.indicator_of_notMem (show b ∉ _ from h), Pi.single_eq_of_ne (Ne.symm h)]
+
+/-- **Interim allocations.** For a value `t ∈ [0, 1]`, bidder `i` of two wins with probability
+`t` in the truthful second-price auction and in the first-price and all-pay equilibria. -/
+theorem interimAlloc_two {t : ℝ} (ht : t ∈ Set.Icc (0 : ℝ) 1) (i : Fin 2) :
+    ∫ b, (vickrey 2).alloc (Function.update b i t) i ∂draws₂ = t ∧
+    ∫ b, (firstPrice 2).alloc
+      (Function.update (fun j => firstPriceUniformBid 2 (b j)) i (firstPriceUniformBid 2 t)) i
+        ∂draws₂ = t ∧
+    ∫ b, (allPay 2).alloc
+      (Function.update (fun j => allPayUniformBid 2 (b j)) i (allPayUniformBid 2 t)) i
+        ∂draws₂ = t := by
+  have hp : ∀ {β : ℝ → ℝ}, Measurable β → StrictMonoOn β (Set.Icc 0 1) →
+      ∫ b, (Pi.single (vickreyWinner (Function.update (fun j => β (b j)) i (β t))) (1 : ℝ) :
+        Fin 2 → ℝ) i ∂draws₂ = t := by
+    intro β hβm hβ
+    rw [integral_single_one hβm, measureReal_vickreyWinner_update_eq_pow coord₂_measurable
+      coord₂_indep coord₂_law hβ i ht]
+    simp
+  refine ⟨?_, hp (continuous_firstPriceUniformBid 2).measurable
+      ((strictMono_firstPriceUniformBid le_rfl).strictMonoOn _),
+    hp (continuous_allPayUniformBid 2).measurable (strictMonoOn_allPayUniformBid le_rfl)⟩
+  exact hp (β := id) measurable_id strictMonoOn_id
+
+/-- The two-bidder second-price payment of bidder `0`: the other bid, when it is at most bidder
+`0`'s bid `t` (bidder `0` wins ties), and `0` otherwise. -/
+private theorem vickrey_pay_zero (b : Fin 2 → ℝ) (t : ℝ) :
+    (vickrey 2).pay (Function.update b 0 t) 0 = {b : Fin 2 → ℝ | b 1 ≤ t}.indicator (· 1) b := by
+  change (Pi.single (vickreyWinner (Function.update b 0 t))
+    (vickreyPrice (Function.update b 0 t)) : Fin 2 → ℝ) 0 = _
+  have hw : vickreyWinner (Function.update b 0 t) = 0 ↔ b 1 ≤ t := by
+    rw [vickreyWinner_eq_iff]
+    constructor
+    · rintro ⟨h, -⟩
+      simpa using h 1
+    · intro h
+      refine ⟨fun j => ?_, fun j hj => absurd hj (Fin.not_lt_zero j)⟩
+      fin_cases j
+      · simp
+      · simpa using h
+  by_cases h : b 1 ≤ t
+  · have hw' := hw.2 h
+    rw [hw', Pi.single_eq_same, Set.indicator_of_mem (show b ∈ {b : Fin 2 → ℝ | b 1 ≤ t} from h)]
+    apply le_antisymm
+    · rw [vickreyPrice_le_iff le_rfl, hw']
+      intro j hj
+      fin_cases j
+      · exact absurd rfl hj
+      · simp
+    · have := (vickreyPrice_le_iff le_rfl (Function.update b 0 t) _).1 le_rfl 1
+        (by rw [hw']; decide)
+      simpa using this
+  · rw [Pi.single_eq_of_ne (fun e => h (hw.1 e.symm)),
+      Set.indicator_of_notMem (show b ∉ {b : Fin 2 → ℝ | b 1 ≤ t} from h)]
+
+/-- The two-bidder second-price payment of bidder `1`: the other bid, when it is below bidder
+`1`'s bid `t` (bidder `1` loses ties), and `0` otherwise. -/
+private theorem vickrey_pay_one (b : Fin 2 → ℝ) (t : ℝ) :
+    (vickrey 2).pay (Function.update b 1 t) 1 = {b : Fin 2 → ℝ | b 0 < t}.indicator (· 0) b := by
+  change (Pi.single (vickreyWinner (Function.update b 1 t))
+    (vickreyPrice (Function.update b 1 t)) : Fin 2 → ℝ) 1 = _
+  have hw : vickreyWinner (Function.update b 1 t) = 1 ↔ b 0 < t := by
+    rw [vickreyWinner_eq_iff]
+    constructor
+    · rintro ⟨-, h⟩
+      simpa using h 0 (by decide)
+    · intro h
+      refine ⟨fun j => ?_, fun j hj => ?_⟩
+      · fin_cases j
+        · simpa using h.le
+        · simp
+      · fin_cases j
+        · simpa using h
+        · exact absurd hj (lt_irrefl _)
+  by_cases h : b 0 < t
+  · have hw' := hw.2 h
+    rw [hw', Pi.single_eq_same, Set.indicator_of_mem (show b ∈ {b : Fin 2 → ℝ | b 0 < t} from h)]
+    apply le_antisymm
+    · rw [vickreyPrice_le_iff le_rfl, hw']
+      intro j hj
+      fin_cases j
+      · simp
+      · exact absurd rfl hj
+    · have := (vickreyPrice_le_iff le_rfl (Function.update b 1 t) _).1 le_rfl 0
+        (by rw [hw']; decide)
+      simpa using this
+  · rw [Pi.single_eq_of_ne (fun e => h (hw.1 e.symm)),
+      Set.indicator_of_notMem (show b ∉ {b : Fin 2 → ℝ | b 0 < t} from h)]
+
+/-- `∫ x 1{x ∈ S}` over the uniform law, for `S ∩ [0, 1]` equal to `[0, t]` up to an endpoint. -/
+private theorem integral_coord_indicator {S : Set ℝ} (hS : MeasurableSet S) (j : Fin 2) {t : ℝ}
+    (ht : t ∈ Set.Icc (0 : ℝ) 1) (hSt : S ∩ Set.Icc 0 1 = Set.Icc 0 t ∨
+      S ∩ Set.Icc 0 1 = Set.Ico 0 t) :
+    ∫ b, S.indicator id (b j) ∂draws₂ = t ^ 2 / 2 := by
+  have h := integral_map (μ := draws₂) (coord₂_measurable j).aemeasurable (f := S.indicator id)
+    (measurable_id.indicator hS).aestronglyMeasurable
+  rw [coord₂_law j] at h
+  rw [← h, integral_indicator hS, Measure.restrict_restrict hS]
+  have hIcc : ∫ x in Set.Icc 0 t, id x = t ^ 2 / 2 := by
+    rw [integral_Icc_eq_integral_Ioc, ← intervalIntegral.integral_of_le ht.1]
+    simp
+  rcases hSt with e | e
+  · rw [e, hIcc]
+  · rw [e, ← integral_Icc_eq_integral_Ico, hIcc]
+
+private theorem interimPay_vickrey_zero {t : ℝ} (ht : t ∈ Set.Icc (0 : ℝ) 1) :
+    ∫ b, (vickrey 2).pay (Function.update b 0 t) 0 ∂draws₂ = t ^ 2 / 2 := by
+  simp_rw [vickrey_pay_zero]
+  have e : ∀ b : Fin 2 → ℝ, {b : Fin 2 → ℝ | b 1 ≤ t}.indicator (· 1) b =
+      (Set.Iic t).indicator id (b 1) := fun b => by
+    by_cases h : b 1 ≤ t
+    · rw [Set.indicator_of_mem (show b ∈ {b : Fin 2 → ℝ | b 1 ≤ t} from h),
+        Set.indicator_of_mem (show b 1 ∈ Set.Iic t from h)]
+      rfl
+    · rw [Set.indicator_of_notMem (show b ∉ {b : Fin 2 → ℝ | b 1 ≤ t} from h),
+        Set.indicator_of_notMem (show b 1 ∉ Set.Iic t from h)]
+  simp_rw [e]
+  refine integral_coord_indicator measurableSet_Iic 1 ht (Or.inl ?_)
+  ext x
+  simp only [Set.mem_inter_iff, Set.mem_Iic, Set.mem_Icc]
+  constructor
+  · rintro ⟨h1, h2, -⟩
+    exact ⟨h2, h1⟩
+  · rintro ⟨h1, h2⟩
+    exact ⟨h2, h1, h2.trans ht.2⟩
+
+private theorem interimPay_vickrey_one {t : ℝ} (ht : t ∈ Set.Icc (0 : ℝ) 1) :
+    ∫ b, (vickrey 2).pay (Function.update b 1 t) 1 ∂draws₂ = t ^ 2 / 2 := by
+  simp_rw [vickrey_pay_one]
+  have e : ∀ b : Fin 2 → ℝ, {b : Fin 2 → ℝ | b 0 < t}.indicator (· 0) b =
+      (Set.Iio t).indicator id (b 0) := fun b => by
+    by_cases h : b 0 < t
+    · rw [Set.indicator_of_mem (show b ∈ {b : Fin 2 → ℝ | b 0 < t} from h),
+        Set.indicator_of_mem (show b 0 ∈ Set.Iio t from h)]
+      rfl
+    · rw [Set.indicator_of_notMem (show b ∉ {b : Fin 2 → ℝ | b 0 < t} from h),
+        Set.indicator_of_notMem (show b 0 ∉ Set.Iio t from h)]
+  simp_rw [e]
+  refine integral_coord_indicator measurableSet_Iio 0 ht (Or.inr ?_)
+  ext x
+  simp only [Set.mem_inter_iff, Set.mem_Iio, Set.mem_Icc, Set.mem_Ico]
+  constructor
+  · rintro ⟨h1, h2, -⟩
+    exact ⟨h2, h1⟩
+  · rintro ⟨h1, h2⟩
+    exact ⟨h2, h1, h2.le.trans ht.2⟩
+
+/-- **Interim payments.** For a value `t ∈ [0, 1]`, bidder `i` of two pays `t ^ 2 / 2` in
+expectation in the truthful second-price auction and in the first-price and all-pay
+equilibria. -/
+theorem interimPay_two {t : ℝ} (ht : t ∈ Set.Icc (0 : ℝ) 1) (i : Fin 2) :
+    ∫ b, (vickrey 2).pay (Function.update b i t) i ∂draws₂ = t ^ 2 / 2 ∧
+    ∫ b, (firstPrice 2).pay
+      (Function.update (fun j => firstPriceUniformBid 2 (b j)) i (firstPriceUniformBid 2 t)) i
+        ∂draws₂ = t ^ 2 / 2 ∧
+    ∫ b, (allPay 2).pay
+      (Function.update (fun j => allPayUniformBid 2 (b j)) i (allPayUniformBid 2 t)) i
+        ∂draws₂ = t ^ 2 / 2 := by
+  have := draws₂_isProbabilityMeasure
+  refine ⟨?_, ?_, ?_⟩
+  · fin_cases i
+    · exact interimPay_vickrey_zero ht
+    · exact interimPay_vickrey_one ht
+  · have hW := measurableSet_vickreyWinner_update_eq
+      (continuous_firstPriceUniformBid 2).measurable coord₂_measurable i
+      (firstPriceUniformBid 2 t)
+    have hpt : ∀ b : Fin 2 → ℝ, (firstPrice 2).pay
+        (Function.update (fun j => firstPriceUniformBid 2 (b j)) i (firstPriceUniformBid 2 t)) i =
+        {b : Fin 2 → ℝ | vickreyWinner (Function.update (fun j => firstPriceUniformBid 2 (b j)) i
+          (firstPriceUniformBid 2 t)) = i}.indicator (fun _ => firstPriceUniformBid 2 t) b := by
+      intro b
+      change (Pi.single _ (Function.update (fun j => firstPriceUniformBid 2 (b j)) i
+        (firstPriceUniformBid 2 t) _) : Fin 2 → ℝ) i = _
+      by_cases h : vickreyWinner (Function.update (fun j => firstPriceUniformBid 2 (b j)) i
+          (firstPriceUniformBid 2 t)) = i
+      · rw [Set.indicator_of_mem (show b ∈ _ from h), h, Pi.single_eq_same,
+          Function.update_self]
+      · rw [Set.indicator_of_notMem (show b ∉ _ from h), Pi.single_eq_of_ne (Ne.symm h)]
+    simp_rw [hpt]
+    rw [integral_indicator_const _ hW, measureReal_vickreyWinner_update_eq_pow coord₂_measurable
+      coord₂_indep coord₂_law ((strictMono_firstPriceUniformBid le_rfl).strictMonoOn _) i ht]
+    norm_num [firstPriceUniformBid]
+    ring
+  · change ∫ b, Function.update (fun j => allPayUniformBid 2 (b j)) i (allPayUniformBid 2 t) i
+      ∂draws₂ = _
+    simp only [Function.update_self, integral_const, probReal_univ, one_smul]
+    norm_num [allPayUniformBid]
+    ring
+
+/-- Instances: at the value `1 / 2` either bidder wins with probability `1 / 2` and pays `1 / 8`
+in expectation in all three formats; at the value `1` it wins surely and pays `1 / 2`. -/
+theorem interim_half_and_one (i : Fin 2) :
+    ∫ b, (vickrey 2).alloc (Function.update b i (1 / 2)) i ∂draws₂ = 1 / 2 ∧
+    ∫ b, (vickrey 2).pay (Function.update b i (1 / 2)) i ∂draws₂ = 1 / 8 ∧
+    ∫ b, (firstPrice 2).pay (Function.update (fun j => firstPriceUniformBid 2 (b j)) i
+      (firstPriceUniformBid 2 (1 / 2))) i ∂draws₂ = 1 / 8 ∧
+    ∫ b, (allPay 2).pay (Function.update (fun j => allPayUniformBid 2 (b j)) i
+      (allPayUniformBid 2 (1 / 2))) i ∂draws₂ = 1 / 8 ∧
+    ∫ b, (allPay 2).alloc (Function.update (fun j => allPayUniformBid 2 (b j)) i
+      (allPayUniformBid 2 1)) i ∂draws₂ = 1 ∧
+    ∫ b, (vickrey 2).pay (Function.update b i 1) i ∂draws₂ = 1 / 2 := by
+  have hh : (1 / 2 : ℝ) ∈ Set.Icc (0 : ℝ) 1 := ⟨by norm_num, by norm_num⟩
+  have h1 : (1 : ℝ) ∈ Set.Icc (0 : ℝ) 1 := ⟨zero_le_one, le_rfl⟩
+  obtain ⟨pv, pf, pa⟩ := interimPay_two hh i
+  refine ⟨(interimAlloc_two hh i).1, by rw [pv]; norm_num, by rw [pf]; norm_num,
+    by rw [pa]; norm_num, (interimAlloc_two h1 i).2.2, by rw [(interimPay_two h1 i).1]; norm_num⟩
+
+/-- **A realized second-price tie.** When both bids are `1 / 2`, bidder `0` wins the tie and
+pays the other bid `1 / 2`, while bidder `1` loses the tie and pays `0`: the least-index rule
+decides realized ties, which have probability zero. -/
+theorem vickrey_realized_tie_two :
+    (vickrey 2).pay (Function.update ![0, 1 / 2] 0 (1 / 2)) 0 = 1 / 2 ∧
+    (vickrey 2).pay (Function.update ![1 / 2, 0] 1 (1 / 2)) 1 = 0 := by
+  rw [vickrey_pay_zero, vickrey_pay_one]
+  constructor
+  · rw [Set.indicator_of_mem (show (![0, 1 / 2] : Fin 2 → ℝ) ∈
+      {b : Fin 2 → ℝ | b 1 ≤ 1 / 2} by simp)]
+    simp
+  · rw [Set.indicator_of_notMem (show (![1 / 2, 0] : Fin 2 → ℝ) ∉
+      {b : Fin 2 → ℝ | b 0 < 1 / 2} by simp)]
+
+/-- **The value `t = 0` and ties.** A zero value is legal and gives interim allocation and
+payment `0` in all three formats. The other value ties a given bid with probability zero, so
+bidder `0`'s win event `{X₁ ≤ t}` and bidder `1`'s `{X₀ < t}` have the same probability `t`. -/
+theorem zeroValue_and_ties (i : Fin 2) (c : ℝ) :
+    ∫ b, (vickrey 2).alloc (Function.update b i 0) i ∂draws₂ = 0 ∧
+    ∫ b, (vickrey 2).pay (Function.update b i 0) i ∂draws₂ = 0 ∧
+    ∫ b, (firstPrice 2).pay
+      (Function.update (fun j => firstPriceUniformBid 2 (b j)) i (firstPriceUniformBid 2 0)) i
+        ∂draws₂ = 0 ∧
+    ∫ b, (allPay 2).pay
+      (Function.update (fun j => allPayUniformBid 2 (b j)) i (allPayUniformBid 2 0)) i
+        ∂draws₂ = 0 ∧
+    draws₂.real {b | b 1 = c} = 0 ∧ draws₂.real {b | b 0 = c} = 0 := by
+  have h0 : (0 : ℝ) ∈ Set.Icc (0 : ℝ) 1 := ⟨le_rfl, zero_le_one⟩
+  obtain ⟨hv, hf, ha⟩ := interimPay_two h0 i
+  refine ⟨(interimAlloc_two h0 i).1, by rw [hv]; norm_num, by rw [hf]; norm_num,
+    by rw [ha]; norm_num, ?_, ?_⟩
+  · exact measureReal_comp_eq_uniform (β := id) (coord₂_measurable 1) (coord₂_law 1)
+      (Set.injOn_id _) c
+  · exact measureReal_comp_eq_uniform (β := id) (coord₂_measurable 0) (coord₂_law 0)
+      (Set.injOn_id _) c
+
+/-! ## Exercise 8.2: a losing value bid -/
+
+/-- **A losing value bid.** At the values `(1 / 4, 1)` the second bidder bids its equilibrium
+bid `1 / 2` in both formats. If the first bidder bids its value `1 / 4`, it still loses: it pays
+`0` with utility `0` in the first-price auction, and pays `1 / 4` with utility `-1 / 4` in the
+all-pay auction. Its equilibrium bids `1 / 8` and `1 / 32` also lose, paying `0` and
+`1 / 32`. -/
+theorem losingValueBid :
+    firstPriceUniformBid 2 1 = 1 / 2 ∧ allPayUniformBid 2 1 = 1 / 2 ∧
+    vickreyWinner (![1 / 4, 1 / 2] : Fin 2 → ℝ) = 1 ∧
+    (firstPrice 2).pay ![1 / 4, 1 / 2] 0 = 0 ∧
+    (firstPrice 2).utility 0 (1 / 4) ![1 / 4, 1 / 2] = 0 ∧
+    (allPay 2).pay ![1 / 4, 1 / 2] 0 = 1 / 4 ∧
+    (allPay 2).utility 0 (1 / 4) ![1 / 4, 1 / 2] = -1 / 4 ∧
+    (firstPrice 2).pay ![firstPriceUniformBid 2 (1 / 4), firstPriceUniformBid 2 1] 0 = 0 ∧
+    (allPay 2).pay ![allPayUniformBid 2 (1 / 4), allPayUniformBid 2 1] 0 = 1 / 32 := by
+  have hwin : ∀ x y : ℝ, x < y → vickreyWinner (![x, y] : Fin 2 → ℝ) = 1 := fun x y hxy =>
+    vickreyWinner_eq_of_forall_lt fun j hj => by
+      fin_cases j
+      · simpa using hxy
+      · exact absurd rfl hj
+  have hfp : ∀ x y : ℝ, x < y → (firstPrice 2).pay ![x, y] 0 = 0 := fun x y hxy => by
+    change (Pi.single (vickreyWinner ![x, y]) _ : Fin 2 → ℝ) 0 = 0
+    rw [hwin x y hxy]
+    rfl
+  refine ⟨by norm_num [firstPriceUniformBid], by norm_num [allPayUniformBid],
+    hwin _ _ (by norm_num), hfp _ _ (by norm_num), ?_, rfl, ?_, hfp _ _ ?_, ?_⟩
+  · rw [firstPrice_utility_eq, hwin _ _ (by norm_num)]
+    rfl
+  · rw [allPay_utility_eq, hwin _ _ (by norm_num)]
+    norm_num
+  · norm_num [firstPriceUniformBid]
+  · change allPayUniformBid 2 (1 / 4) = 1 / 32
+    norm_num [allPayUniformBid]
 
 end AtlasTeaching.Auctions.FormatExercises
