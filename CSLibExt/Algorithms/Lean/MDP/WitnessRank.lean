@@ -49,23 +49,24 @@ policies are computed in `M` by backward induction. One model `M⋆` is the true
 
 ## Main results
 
-* `witnessedMisfit_eq_iSup_jointLaw`: for countably many contexts and actions and a class of
-  bounded measurable test functions, `𝒲` is the integral probability metric between the joint
-  laws of `((x_h, a_h), (r, x'))` under `M'` and under `M⋆`, which share the law of
-  `(x_h, a_h)`.
-* `witnessedMisfit_eq_integral_totalVariationDist`: for countably many contexts and actions and
-  the class of all measurable test functions bounded by `1`, `𝒲` equals the average over `x_h` of
-  the per-context suprema, and both equal the average of
+* `witnessedMisfit_eq_iSup_jointLaw`: for countably many contexts and actions, both with
+  measurable singletons, and a class of bounded measurable test functions, `𝒲` is the integral
+  probability metric between the joint laws of `((x_h, a_h), (r, x'))` under `M'` and under
+  `M⋆`, which share the law of `(x_h, a_h)`.
+* `witnessedMisfit_eq_integral_totalVariationDist`: for countably many contexts and actions, both
+  with measurable singletons, and the class of all measurable test functions bounded by `1`, `𝒲`
+  equals the average over `x_h` of the per-context suprema, and both equal the average of
   `‖R'∘P' - R⋆∘P⋆‖_TV = 2 sup_B |(R'∘P')(B) - (R⋆∘P⋆)(B)|`.
-* `witnessedMisfit_le_avgPerContextMisfit`: for countably many contexts and test functions
-  bounded by a common constant, `𝒲` is at most the average of the per-context suprema;
-  `exists_witnessedMisfit_lt_avgPerContextMisfit`: for a two-element symmetric class it can be
-  `0` while that average is `2`.
-* `avgBellmanError_le_witnessedMisfit`: for countably many contexts, finitely many actions, an
-  optimal policy `π'` of `M'` and a step `h < H`, `𝓔_B ≤ 𝒲` whenever `𝓕` contains a function
-  equal to `r + V_{M'}(x')` for rewards `r ∈ [0, 1]`; `isBellmanDominated_of_forall_mem`: so a
-  symmetric finite class of functions bounded by `2` that contains such a function for every
-  model of `𝓜`, each with an optimal policy, satisfies Bellman domination.
+* `witnessedMisfit_le_avgPerContextMisfit`: for countably many contexts with measurable
+  singletons and test functions bounded by a common constant, `𝒲` is at most the average of the
+  per-context suprema; `exists_witnessedMisfit_lt_avgPerContextMisfit`: for a two-element
+  symmetric class it can be `0` while that average is `2`.
+* `avgBellmanError_le_witnessedMisfit`: for countably many contexts with measurable singletons,
+  finitely many actions, an optimal policy `π'` of `M'` and a step `h < H`, `𝓔_B ≤ 𝒲` whenever
+  `𝓕` contains a function equal to `r + V_{M'}(x')` for rewards `r ∈ [0, 1]`;
+  `isBellmanDominated_of_forall_mem`: so a symmetric finite class of functions bounded by `2` that
+  contains such a function for every model of `𝓜`, each with an optimal policy, satisfies Bellman
+  domination.
 * `IsBellmanDominated.witnessedMisfit_mem_witnessMatrices`: under Bellman domination, for a step
   `h < H` and `κ ∈ [0, 1]`, every `𝒲(M, M', h)` is real, the real matrix of these misfits lies
   in `𝒩_{κ,h}`, and the minimum defining the witness rank is attained.
@@ -74,16 +75,22 @@ policies are computed in `M` by backward induction. One model `M⋆` is the true
 
 * Steps are numbered from `0`: step `h` of this file, at which the context `x_h` has been reached
   after `h` transitions, is step `h + 1` of the source's numbering `1, …, H`.
-* Contexts are discrete: initial and transition laws are probability mass functions. The results
-  that need it assume that `X` is countable with measurable singletons, so that every function
-  on contexts is measurable and a test function can be chosen separately at each context. Rewards
-  are real with arbitrary laws on `[0, 1]`.
+* Contexts are discrete: initial and transition laws are probability mass functions. The
+  definitions that take expectations over contexts (the values, the misfits, the Bellman error and
+  what is built on them) assume that the singletons of `X` are measurable: then every bounded
+  function of the context is integrable for a probability mass function, with the expected sum as
+  its integral, whatever else the σ-algebra holds. The results that need it assume moreover that
+  `X` is countable, so that every function of the context is measurable and a test function can
+  be chosen separately at each context, and those on the class bounded by `1` and on the joint
+  laws assume the same of `A`: countable, with measurable singletons. Rewards are real with
+  arbitrary laws on `[0, 1]`.
 * The optimal policies `π_M` enter the definitions as arguments: `pol M` is the policy used for
   the model `M`, and the results that need it assume `pol M` greedy for `Q_M`. The source's
   `π_M` is the greedy policy `argmax_a Q_M(x, a)` and leaves ties open.
-* Test functions are defined for every real reward, so the source's `r + V_M(x')`, unbounded in
-  `r`, is not bounded by `2` on its whole domain; the results on Bellman domination take any
-  function equal to it for rewards in `[0, 1]`, where every reward law is concentrated.
+* Test functions take every real reward, where the source's take rewards in `[0, 1]`, so
+  `r + V_M(x')`, unbounded in `r`, is not bounded by `2` on their whole domain; the results on
+  Bellman domination take any function equal to it for rewards in `[0, 1]`, where every reward
+  law is concentrated.
 * The source also assumes that the total reward is at most `1` almost surely; no definition or
   result here needs it.
 
@@ -163,9 +170,11 @@ instance (x : X) (a : A) : IsProbabilityMeasure (M.stepLaw x a) := by
 
 -- The optimal value with `k` steps to go: `0` for `k = 0`, and one Bellman optimality backup of
 -- the value with `k - 1` steps to go otherwise. The supremum over actions is `⨆` in `ℝ`.
-noncomputable def valueToGo : ℕ → X → ℝ
+noncomputable def valueToGo [MeasurableSingletonClass X] : ℕ → X → ℝ
   | 0 => fun _ => 0
   | k + 1 => fun x => ⨆ a, (M.meanReward x a + ∫ x', valueToGo k x' ∂(M.trans x a).toMeasure)
+
+variable [MeasurableSingletonClass X]
 
 -- The optimal action value with `k` steps to go.
 noncomputable def actionValueToGo : ℕ → X → A → ℝ
@@ -173,16 +182,18 @@ noncomputable def actionValueToGo : ℕ → X → A → ℝ
   | k + 1 => fun x a => M.meanReward x a + ∫ x', M.valueToGo k x' ∂(M.trans x a).toMeasure
 
 /-- **Optimal value of a model of a contextual decision process.** Let $M$ be a model of a
-contextual decision process with horizon $H$ on contexts $\mathcal{X}$ and actions
-$\mathcal{A}$. Its optimal value $V_M(x)$ at a context $x \in \mathcal{X}_{\ell + 1}$ is computed
-in $M$ by backward induction over the $H - \ell$ remaining steps: with $W_0 = 0$ and
+contextual decision process with horizon $H$ on contexts $\mathcal{X}$, whose singletons are
+measurable, and actions $\mathcal{A}$. Its optimal value $V_M(x)$ at a context
+$x \in \mathcal{X}_{\ell + 1}$ is computed in $M$ by backward induction over the $H - \ell$
+remaining steps: with $W_0 = 0$ and
 $$
 W_{k+1}(x) = \sup_{a \in \mathcal{A}} \Big( \mathbb{E}_{r \sim R(x, a)}[r] +
 \mathbb{E}_{x' \sim P_{x,a}}[W_k(x')] \Big),
 $$
 $V_M(x) = W_{H - \ell}(x)$; in particular $V_M = 0$ on $\mathcal{X}_{H+1}$. The supremum is
 Mathlib's `⨆` in $\mathbb{R}$, a maximum for finitely many actions and $0$ for none, and the
-expectations are Bochner integrals.
+expectations are Bochner integrals, which for the bounded $W_k$ and the probability mass function
+$P_{x,a}$ are the sums $\sum_{x'} P_{x,a}(x') W_k(x')$.
 
 Source: W. Sun, N. Jiang, A. Krishnamurthy, A. Agarwal and J. Langford, *Model-based RL in
 Contextual Decision Processes: PAC bounds and Exponential Improvements over Model-free
@@ -191,9 +202,10 @@ noncomputable def optValue (x : X) : ℝ :=
   M.valueToGo (H - level x) x
 
 /-- **Optimal action value of a model of a contextual decision process.** Let $M$ be a model of a
-contextual decision process with horizon $H$ on contexts $\mathcal{X}$ and actions
-$\mathcal{A}$, with value $W_k$ after $k$ remaining steps as in its optimal value. Its optimal
-action value at a context $x \in \mathcal{X}_{\ell + 1}$ and an action $a$ is
+contextual decision process with horizon $H$ on contexts $\mathcal{X}$, whose singletons are
+measurable, and actions $\mathcal{A}$, with value $W_k$ after $k$ remaining steps as in its
+optimal value. Its optimal action value at a context $x \in \mathcal{X}_{\ell + 1}$ and an action
+$a$ is
 $$
 Q_M(x, a) = \mathbb{E}_{r \sim R(x, a)}[r] + \mathbb{E}_{x' \sim P_{x,a}}[W_{H - \ell - 1}(x')]
 $$
@@ -212,7 +224,8 @@ noncomputable def initialValue : ℝ :=
   ∫ x, M.optValue x ∂M.init.toMeasure
 
 /-- **Optimal policy of a model of a contextual decision process.** Let $M$ be a model of a
-contextual decision process on contexts $\mathcal{X}$ and actions $\mathcal{A}$. A deterministic
+contextual decision process on contexts $\mathcal{X}$, whose singletons are measurable, and
+actions $\mathcal{A}$. A deterministic
 policy $\pi : \mathcal{X} \to \mathcal{A}$ is an optimal policy of $M$ if it is greedy for the
 optimal action value of $M$:
 $$
@@ -244,19 +257,18 @@ noncomputable def contextLaw (M : ContextualDecisionProcess X A level) (π : X �
 
 section Lemmas
 
-variable [MeasurableSpace X] (M : ContextualDecisionProcess X A level)
+variable [MeasurableSpace X] [MeasurableSingletonClass X]
+  (M : ContextualDecisionProcess X A level)
 
 -- A probability mass function gives probability `1` to its support.
-private theorem ae_mem_support [MeasurableSingletonClass X] (p : PMF X) :
+private theorem ae_mem_support (p : PMF X) :
     ∀ᵐ x ∂p.toMeasure, x ∈ p.support := by
-  rw [ae_iff]
-  refine (p.toMeasure_apply_eq_zero_iff ?_).mpr ?_
-  · exact p.support_countable.measurableSet.compl
-  · exact Set.disjoint_left.mpr fun x hx hx' => hx' hx
+  rw [← p.restrict_toMeasure_support]
+  exact ae_restrict_mem p.support_countable.measurableSet
 
 -- Every function on a countable space with measurable singletons that is bounded by `C` is
 -- integrable for every finite measure.
-private theorem integrable_of_abs_le [MeasurableSingletonClass X] [Countable X] {f : X → ℝ} {C : ℝ}
+private theorem integrable_of_abs_le [Countable X] {f : X → ℝ} {C : ℝ}
     (hf : ∀ x, |f x| ≤ C) (μ : Measure X) [IsFiniteMeasure μ] : Integrable f μ :=
   Integrable.of_bound Measurable.of_discrete.aestronglyMeasurable C
     (Filter.Eventually.of_forall fun x => by simpa [Real.norm_eq_abs] using hf x)
@@ -341,7 +353,7 @@ theorem optValue_eq_iSup (x : X) : M.optValue x = ⨆ a, M.optActionValue x a :=
 
 -- Bellman equation: `Q_M(x, a) = E_{r ∼ R(x, a)} r + E_{x' ∼ P_{x,a}} V_M(x')` below the last
 -- level.
-theorem optActionValue_eq [MeasurableSingletonClass X] {x : X} (hx : (level x : ℕ) < H)
+theorem optActionValue_eq {x : X} (hx : (level x : ℕ) < H)
     (a : A) : M.optActionValue x a =
       M.meanReward x a + ∫ x', M.optValue x' ∂(M.trans x a).toMeasure := by
   obtain ⟨k, hk⟩ : ∃ k, H - (level x : ℕ) = k + 1 := ⟨H - level x - 1, by omega⟩
@@ -385,7 +397,7 @@ theorem level_eq_of_mem_support_contextLaw (π : X → A) {h : ℕ} (hh : h ≤ 
     omega
 
 -- `E_{(r, x') ∼ M_{x,a}} (r + V(x')) = E_{r ∼ R(x, a)} r + E_{x' ∼ P_{x,a}} V(x')` for bounded `V`.
-theorem integral_stepLaw_add [MeasurableSingletonClass X] [Countable X] (x : X) (a : A)
+theorem integral_stepLaw_add [Countable X] (x : X) (a : A)
     {V : X → ℝ} {C : ℝ} (hV : ∀ x', |V x'| ≤ C) :
     ∫ z, (z.1 + V z.2) ∂M.stepLaw x a =
       M.meanReward x a + ∫ x', V x' ∂(M.trans x a).toMeasure := by
@@ -395,6 +407,7 @@ theorem integral_stepLaw_add [MeasurableSingletonClass X] [Countable X] (x : X) 
     integral_fun_fst (fun r : ℝ => r), integral_fun_snd V]
   simp [meanReward]
 
+omit [MeasurableSingletonClass X] in
 -- Under each step law the reward lies in `[0, 1]` almost surely.
 theorem ae_stepLaw_fst_mem_Icc (x : X) (a : A) :
     ∀ᵐ z ∂M.stepLaw x a, z.1 ∈ Set.Icc (0 : ℝ) 1 :=
@@ -412,14 +425,16 @@ open ContextualDecisionProcess
 
 -- `misfitAt M⋆ M' π' f x`: the difference
 -- `E_{(r, x') ∼ M'_{x,a}} f(x, a, r, x') - E_{(r, x') ∼ M⋆_{x,a}} f(x, a, r, x')` at the context
--- `x` under the action `a = π' x`, the expectations being Bochner integrals.
+-- `x` under the action `a = π' x`, the expectations being Bochner integrals, `0` for a function
+-- that is not integrable.
 noncomputable def misfitAt (Mstar M' : ContextualDecisionProcess X A level) (π' : X → A)
     (f : X × A × ℝ × X → ℝ) (x : X) : ℝ :=
   (∫ z, f (x, π' x, z.1, z.2) ∂M'.stepLaw x (π' x)) -
     ∫ z, f (x, π' x, z.1, z.2) ∂Mstar.stepLaw x (π' x)
 
 /-- **Witnessed model misfit in a contextual decision process.** Let $M^\star$ (the true model)
-and $M'$ be models of a contextual decision process on contexts $\mathcal{X}$ and actions
+and $M'$ be models of a contextual decision process on contexts $\mathcal{X}$, whose singletons
+are measurable, and actions
 $\mathcal{A}$, let $\pi, \pi' : \mathcal{X} \to \mathcal{A}$ be deterministic policies, $h \in
 \mathbb{N}$, and $\mathcal{F}$ a set of functions $\mathcal{X} \times \mathcal{A} \times
 \mathbb{R} \times \mathcal{X} \to \mathbb{R}$. The model misfit of $M'$ witnessed by $\pi$ at step
@@ -440,19 +455,25 @@ Source: W. Sun, N. Jiang, A. Krishnamurthy, A. Agarwal and J. Langford, *Model-b
 Contextual Decision Processes: PAC bounds and Exponential Improvements over Model-free
 Approaches*, COLT 2019, PMLR 99:2898–2933; arXiv:1811.08540v3, Definition 3, Eq. (2), where
 step $h$ is numbered $h + 1$. -/
-noncomputable def witnessedMisfit (Mstar : ContextualDecisionProcess X A level) (π π' : X → A)
+noncomputable def witnessedMisfit [MeasurableSingletonClass X]
+    (Mstar : ContextualDecisionProcess X A level) (π π' : X → A)
     (M' : ContextualDecisionProcess X A level) (h : ℕ) (𝓕 : Set (X × A × ℝ × X → ℝ)) : EReal :=
   ⨆ f ∈ 𝓕, ((∫ x, misfitAt Mstar M' π' f x ∂(Mstar.contextLaw π h).toMeasure : ℝ) : EReal)
 
 -- The average over `x_h ∼ π` of the per-context suprema `sup_{f ∈ 𝓕} misfitAt M⋆ M' π' f x_h`,
--- each taken in `ℝ` (Mathlib's `⨆`, which is `0` for empty `𝓕`).
-noncomputable def avgPerContextMisfit (Mstar : ContextualDecisionProcess X A level)
-    (π π' : X → A) (M' : ContextualDecisionProcess X A level) (h : ℕ)
+-- each taken in `ℝ` (Mathlib's `⨆`, which is `0` for an empty `𝓕` and for a family unbounded
+-- above).
+noncomputable def avgPerContextMisfit [MeasurableSingletonClass X]
+    (Mstar : ContextualDecisionProcess X A level) (π π' : X → A)
+    (M' : ContextualDecisionProcess X A level) (h : ℕ)
     (𝓕 : Set (X × A × ℝ × X → ℝ)) : ℝ :=
   ∫ x, (⨆ f : 𝓕, misfitAt Mstar M' π' f x) ∂(Mstar.contextLaw π h).toMeasure
 
+variable [MeasurableSingletonClass X]
+
 /-- **Average Bellman error in a contextual decision process.** Let $M^\star$ (the true model)
-and $M'$ be models of a contextual decision process on contexts $\mathcal{X}$ and actions
+and $M'$ be models of a contextual decision process on contexts $\mathcal{X}$, whose singletons
+are measurable, and actions
 $\mathcal{A}$, let $\pi, \pi' : \mathcal{X} \to \mathcal{A}$ be deterministic policies and $h \in
 \mathbb{N}$. The average Bellman error of the optimal action value $Q_{M'}$ of $M'$ is
 $$
@@ -477,8 +498,10 @@ noncomputable def avgBellmanError (Mstar : ContextualDecisionProcess X A level) 
 
 /-- **Bellman domination for a class of models of a contextual decision process.** Let $M^\star$
 (the true model) be a model of a contextual decision process with horizon $H$ on contexts
-$\mathcal{X}$ and actions $\mathcal{A}$, let $\mathcal{M}$ be a finite set of models, each model
-$M$ with a policy $\pi_M$, and let $\mathcal{F}$ be a set of functions
+$\mathcal{X}$, whose singletons are measurable, and actions $\mathcal{A}$, let $\mathcal{M}$ be a
+finite set of models, each model $M$ with a policy $\pi_M$, any deterministic policy given as an
+argument (the source takes $\pi_M$ to be an optimal policy of $M$), and let $\mathcal{F}$ be a set
+of functions
 $f : \mathcal{X} \times \mathcal{A} \times \mathbb{R} \times \mathcal{X} \to \mathbb{R}$. The
 class $\mathcal{F}$ satisfies Bellman domination for $\mathcal{M}$ if $\mathcal{F}$ is symmetric
 ($f \in \mathcal{F} \Rightarrow -f \in \mathcal{F}$), finite, with $|f| \le 2$ everywhere for
@@ -508,9 +531,10 @@ def witnessMatrices (Mstar : ContextualDecisionProcess X A level)
     (B M M' : EReal) ≤ witnessedMisfit Mstar (pol M) (pol M') M' h 𝓕}
 
 /-- **Witness rank of a class of models of a contextual decision process.** Let $M^\star$ (the
-true model) be a model of a contextual decision process on contexts $\mathcal{X}$ and actions
-$\mathcal{A}$, let $\mathcal{M}$ be a finite set of models, each model $M$ with a policy
-$\pi_M$, let $\mathcal{F}$ be a set of functions
+true model) be a model of a contextual decision process on contexts $\mathcal{X}$, whose
+singletons are measurable, and actions $\mathcal{A}$, let $\mathcal{M}$ be a finite set of
+models, each model $M$ with a policy $\pi_M$, any deterministic policy given as an argument (the
+source takes $\pi_M$ to be an optimal policy of $M$), let $\mathcal{F}$ be a set of functions
 $\mathcal{X} \times \mathcal{A} \times \mathbb{R} \times \mathcal{X} \to \mathbb{R}$, and
 $\kappa, \beta \in \mathbb{R}$, $h \in \mathbb{N}$. Let $\mathcal{N}_{\kappa,h}$ be the set of
 real matrices $B$ with rows and columns indexed by $\mathcal{M}$ such that
@@ -540,9 +564,11 @@ noncomputable def witnessRank (Mstar : ContextualDecisionProcess X A level)
   ⨅ B ∈ witnessMatrices Mstar pol 𝓜 𝓕 κ h, B.boundedFactorizationRank β
 
 /-- **Witness rank of a class of models of a contextual decision process over all steps.** Let
-$M^\star$ (the true model) be a model of a contextual decision process with horizon $H$, let
-$\mathcal{M}$ be a finite set of models, each model $M$ with a policy $\pi_M$, let $\mathcal{F}$
-be a set of test functions and $\kappa, \beta \in \mathbb{R}$. The witness rank over all steps is
+$M^\star$ (the true model) be a model of a contextual decision process with horizon $H$ on
+contexts whose singletons are measurable, let $\mathcal{M}$ be a finite set of models, each model
+$M$ with a policy $\pi_M$, any deterministic policy given as an argument (the source takes
+$\pi_M$ to be an optimal policy of $M$), let $\mathcal{F}$ be a set of test functions and
+$\kappa, \beta \in \mathbb{R}$. The witness rank over all steps is
 $$
 \mathrm{W}_\kappa = \max_{h \in [H]} \mathrm{W}(\kappa, \beta, \mathcal{M}, \mathcal{F}, h),
 $$
@@ -562,12 +588,14 @@ section WitnessLemmas
 
 variable (Mstar M' : ContextualDecisionProcess X A level) (π π' : X → A) (h : ℕ)
 
+omit [MeasurableSingletonClass X] in
 -- `misfitAt` is odd in the test function.
 theorem misfitAt_neg (f : X × A × ℝ × X → ℝ) (x : X) :
     misfitAt Mstar M' π' (-f) x = -misfitAt Mstar M' π' f x := by
   simp only [misfitAt, Pi.neg_apply, integral_neg]
   ring
 
+omit [MeasurableSingletonClass X] in
 -- A test function bounded by `C` has `|misfitAt f x| ≤ 2 C`.
 theorem abs_misfitAt_le {f : X × A × ℝ × X → ℝ} {C : ℝ} (hf : ∀ z, |f z| ≤ C) (x : X) :
     |misfitAt Mstar M' π' f x| ≤ 2 * C := by
@@ -583,6 +611,7 @@ theorem abs_misfitAt_le {f : X × A × ℝ × X → ℝ} {C : ℝ} (hf : ∀ z, 
     _ ≤ C + C := add_le_add (h1 _) (h1 _)
     _ = 2 * C := by ring
 
+omit [MeasurableSingletonClass X] in
 -- The value `E_{x_h ∼ π} misfitAt f x_h` of a test function bounded by `C` is at most `2 C` in
 -- absolute value.
 theorem abs_integral_misfitAt_le {f : X × A × ℝ × X → ℝ} {C : ℝ} (hf : ∀ z, |f z| ≤ C) :
@@ -635,9 +664,12 @@ separately at each pair $(x, a)$.
 
 Source: W. Sun, N. Jiang, A. Krishnamurthy, A. Agarwal and J. Langford, *Model-based RL in
 Contextual Decision Processes: PAC bounds and Exponential Improvements over Model-free
-Approaches*, COLT 2019, PMLR 99:2898–2933; arXiv:1811.08540v3, Eq. (3) and footnote 7. -/
-theorem witnessedMisfit_eq_integral_totalVariationDist [MeasurableSingletonClass X]
-    [Countable X] [MeasurableSpace A] [MeasurableSingletonClass A] [Countable A] :
+Approaches*, COLT 2019, PMLR 99:2898–2933; arXiv:1811.08540v3, Eq. (3), which states that
+$\mathcal{W}$ is the average total variation, and footnote 7, which writes the total variation of
+discrete laws as $\sum_x |P_1(x) - P_2(x)|$; the equality with the average of the per-context
+suprema and the form $2 \sup_B |P_1(B) - P_2(B)|$ are derived here. -/
+theorem witnessedMisfit_eq_integral_totalVariationDist [Countable X] [MeasurableSpace A]
+    [MeasurableSingletonClass A] [Countable A] :
     witnessedMisfit Mstar π π' M' h {f | Measurable f ∧ ∀ z, |f z| ≤ 1} =
         ((∫ x, 2 * MathlibExt.Probability.TotalVariationDistance.totalVariationDist
           (M'.stepLaw x (π' x)) (Mstar.stepLaw x (π' x)) ∂(Mstar.contextLaw π h).toMeasure :
@@ -690,29 +722,27 @@ theorem witnessedMisfit_eq_integral_totalVariationDist [MeasurableSingletonClass
     rintro _ ⟨f, rfl⟩
     exact hle f f.2 x
 
--- The kernel `(x, a) ↦ R(x, a) ∘ P_{x,a}` of a model with countably many contexts and actions.
-noncomputable def stepKernel [MeasurableSingletonClass X] [Countable X] [MeasurableSpace A]
-    [MeasurableSingletonClass A] [Countable A] (M : ContextualDecisionProcess X A level) :
-    ProbabilityTheory.Kernel (X × A) (ℝ × X) where
-  toFun p := M.stepLaw p.1 p.2
-  measurable' := Measurable.of_discrete
+-- The kernel `(x, a) ↦ R(x, a) ∘ P_{x,a}` of a model with countably many contexts and actions,
+-- whose singletons are measurable.
+noncomputable def stepKernel [Countable X] [MeasurableSpace A] [MeasurableSingletonClass A]
+    [Countable A] (M : ContextualDecisionProcess X A level) :
+    ProbabilityTheory.Kernel (X × A) (ℝ × X) :=
+  ProbabilityTheory.Kernel.ofFunOfCountable fun p => M.stepLaw p.1 p.2
 
-instance [MeasurableSingletonClass X] [Countable X] [MeasurableSpace A]
-    [MeasurableSingletonClass A] [Countable A] (M : ContextualDecisionProcess X A level) :
-    ProbabilityTheory.IsMarkovKernel (stepKernel M) :=
+instance [Countable X] [MeasurableSpace A] [MeasurableSingletonClass A] [Countable A]
+    (M : ContextualDecisionProcess X A level) : ProbabilityTheory.IsMarkovKernel (stepKernel M) :=
   ⟨fun p => (inferInstance : IsProbabilityMeasure (M.stepLaw p.1 p.2))⟩
 
 -- The joint law of `((x_h, a_h), (r, x'))` when `x_h ∼ π` in `M⋆`, `a_h = π' x_h` and
 -- `(r, x') ∼ M_{x_h, a_h}`: the law of `(x_h, a_h)` composed with the kernel of `M`.
-noncomputable def jointLaw [MeasurableSingletonClass X] [Countable X] [MeasurableSpace A]
-    [MeasurableSingletonClass A] [Countable A] (Mstar : ContextualDecisionProcess X A level)
+noncomputable def jointLaw [Countable X] [MeasurableSpace A] [MeasurableSingletonClass A]
+    [Countable A] (Mstar : ContextualDecisionProcess X A level)
     (π π' : X → A) (M : ContextualDecisionProcess X A level) (h : ℕ) :
     Measure ((X × A) × (ℝ × X)) :=
   ((Mstar.contextLaw π h).map fun x => (x, π' x)).toMeasure.compProd (stepKernel M)
 
-instance [MeasurableSingletonClass X] [Countable X] [MeasurableSpace A]
-    [MeasurableSingletonClass A] [Countable A] (M : ContextualDecisionProcess X A level) :
-    IsProbabilityMeasure (jointLaw Mstar π π' M h) := by
+instance [Countable X] [MeasurableSpace A] [MeasurableSingletonClass A] [Countable A]
+    (M : ContextualDecisionProcess X A level) : IsProbabilityMeasure (jointLaw Mstar π π' M h) := by
   unfold jointLaw
   infer_instance
 
@@ -738,8 +768,8 @@ Source: W. Sun, N. Jiang, A. Krishnamurthy, A. Agarwal and J. Langford, *Model-b
 Contextual Decision Processes: PAC bounds and Exponential Improvements over Model-free
 Approaches*, COLT 2019, PMLR 99:2898–2933; arXiv:1811.08540v3, Section 4, the paragraph after
 Definition 3. -/
-theorem witnessedMisfit_eq_iSup_jointLaw [MeasurableSingletonClass X] [Countable X]
-    [MeasurableSpace A] [MeasurableSingletonClass A] [Countable A]
+theorem witnessedMisfit_eq_iSup_jointLaw [Countable X] [MeasurableSpace A]
+    [MeasurableSingletonClass A] [Countable A]
     {𝓕 : Set (X × A × ℝ × X → ℝ)} (h𝓕 : ∀ f ∈ 𝓕, Measurable f ∧ ∃ C, ∀ z, |f z| ≤ C) :
     (jointLaw Mstar π π' M' h).fst =
         ((Mstar.contextLaw π h).map fun x => (x, π' x)).toMeasure ∧
@@ -791,11 +821,11 @@ $$
 where $\mathcal{W}$ is the witnessed model misfit, one test function for all contexts, and each
 supremum on the right is taken in $\mathbb{R}$, so it is $0$ for empty $\mathcal{F}$.
 
-Source: W. Sun, N. Jiang, A. Krishnamurthy, A. Agarwal and J. Langford, *Model-based RL in
-Contextual Decision Processes: PAC bounds and Exponential Improvements over Model-free
-Approaches*, COLT 2019, PMLR 99:2898–2933; arXiv:1811.08540v3, Definition 3 and the discussion of
-Eq. (2); derived here. -/
-theorem witnessedMisfit_le_avgPerContextMisfit [MeasurableSingletonClass X] [Countable X]
+Source: derived here, for the witnessed model misfit of W. Sun, N. Jiang, A. Krishnamurthy,
+A. Agarwal and J. Langford, *Model-based RL in Contextual Decision Processes: PAC bounds and
+Exponential Improvements over Model-free Approaches*, COLT 2019, PMLR 99:2898–2933;
+arXiv:1811.08540v3, Definition 3, which takes one test function for all contexts. -/
+theorem witnessedMisfit_le_avgPerContextMisfit [Countable X]
     {𝓕 : Set (X × A × ℝ × X → ℝ)} {C : ℝ} (hC : ∀ f ∈ 𝓕, ∀ z, |f z| ≤ C) :
     witnessedMisfit Mstar π π' M' h 𝓕 ≤ (avgPerContextMisfit Mstar π π' M' h 𝓕 : EReal) := by
   have hbd : ∀ f ∈ 𝓕, ∀ x, |misfitAt Mstar M' π' f x| ≤ 2 * |C| := fun f hf x =>
@@ -818,6 +848,7 @@ theorem witnessedMisfit_le_avgPerContextMisfit [MeasurableSingletonClass X] [Cou
   exact integral_mono (integrable_of_abs_le (hbd f hf) _) (integrable_of_abs_le hsupbd _)
     fun x => le_ciSup (hbdd x) (⟨f, hf⟩ : 𝓕)
 
+omit [MeasurableSingletonClass X] in
 -- The misfit of a model against itself vanishes.
 theorem misfitAt_self (M : ContextualDecisionProcess X A level) (f : X × A × ℝ × X → ℝ)
     (x : X) : misfitAt M M π' f x = 0 :=
@@ -835,7 +866,7 @@ theorem witnessedMisfit_self {𝓕 : Set (X × A × ℝ × X → ℝ)} (hne : �
 -- For a model `M'` with an optimal policy `π'`, the average Bellman error at a step `h < H` is
 -- the misfit witnessed by any test function `f` with `f(x, a, r, x') = r + V_{M'}(x')` for
 -- rewards `r ∈ [0, 1]`.
-theorem avgBellmanError_eq_integral_misfitAt [MeasurableSingletonClass X] [Countable X]
+theorem avgBellmanError_eq_integral_misfitAt [Countable X]
     [Finite A] (hπ' : M'.IsOptimalPolicy π') (hh : h < H) {f : X × A × ℝ × X → ℝ}
     (hf : ∀ x a r x', r ∈ Set.Icc (0 : ℝ) 1 → f (x, a, r, x') = r + M'.optValue x') :
     avgBellmanError Mstar π π' M' h =
@@ -855,7 +886,7 @@ theorem avgBellmanError_eq_integral_misfitAt [MeasurableSingletonClass X] [Count
 
 -- For an optimal policy `π'` of the true model, its average Bellman error at a step `h < H` is
 -- `0`.
-theorem avgBellmanError_self [MeasurableSingletonClass X] [Countable X] [Finite A]
+theorem avgBellmanError_self [Countable X] [Finite A]
     (hπ' : Mstar.IsOptimalPolicy π') (hh : h < H) : avgBellmanError Mstar π π' Mstar h = 0 := by
   rw [avgBellmanError_eq_integral_misfitAt Mstar Mstar π π' h hπ' hh
     (f := fun p => p.2.2.1 + Mstar.optValue p.2.2.2) fun _ _ _ _ _ => rfl]
@@ -879,7 +910,7 @@ Source: W. Sun, N. Jiang, A. Krishnamurthy, A. Agarwal and J. Langford, *Model-b
 Contextual Decision Processes: PAC bounds and Exponential Improvements over Model-free
 Approaches*, COLT 2019, PMLR 99:2898–2933; arXiv:1811.08540v3, Section 4, the paragraphs after
 Eq. (4) and after Assumption 2. -/
-theorem avgBellmanError_le_witnessedMisfit [MeasurableSingletonClass X] [Countable X] [Finite A]
+theorem avgBellmanError_le_witnessedMisfit [Countable X] [Finite A]
     (hπ' : M'.IsOptimalPolicy π') (hh : h < H) {𝓕 : Set (X × A × ℝ × X → ℝ)}
     {f : X × A × ℝ × X → ℝ} (hf𝓕 : f ∈ 𝓕)
     (hf : ∀ x a r x', r ∈ Set.Icc (0 : ℝ) 1 → f (x, a, r, x') = r + M'.optValue x') :
@@ -903,7 +934,7 @@ Source: W. Sun, N. Jiang, A. Krishnamurthy, A. Agarwal and J. Langford, *Model-b
 Contextual Decision Processes: PAC bounds and Exponential Improvements over Model-free
 Approaches*, COLT 2019, PMLR 99:2898–2933; arXiv:1811.08540v3, Section 4, the paragraph after
 Assumption 2 and footnote 9. -/
-theorem isBellmanDominated_of_forall_mem [MeasurableSingletonClass X] [Countable X] [Finite A]
+theorem isBellmanDominated_of_forall_mem [Countable X] [Finite A]
     {Mstar : ContextualDecisionProcess X A level}
     {pol : ContextualDecisionProcess X A level → X → A}
     {𝓜 : Finset (ContextualDecisionProcess X A level)} {𝓕 : Set (X × A × ℝ × X → ℝ)}
@@ -936,8 +967,9 @@ theorem exists_witnessRank_eq {Mstar : ContextualDecisionProcess X A level}
   exact ⟨B, hB, hBeq.trans (by rw [witnessRank, sInf_image])⟩
 
 /-- **Under Bellman domination the witness rank is a minimum over a nonempty set.** Let
-$M^\star$ (the true model) be a model of a contextual decision process with horizon $H$, let
-$\mathcal{M}$ be a finite set of models, each model $M$ with a policy $\pi_M$, and let the set
+$M^\star$ (the true model) be a model of a contextual decision process with horizon $H$ on
+contexts whose singletons are measurable, let $\mathcal{M}$ be a finite set of models, each model
+$M$ with a policy $\pi_M$, and let the set
 $\mathcal{F}$ of test functions satisfy Bellman domination for $\mathcal{M}$. Let $h < H$,
 $\kappa \in [0, 1]$ and $\beta \in \mathbb{R}$. Then every witnessed model misfit
 $\mathcal{W}(M, M', h; \mathcal{F})$, $M, M' \in \mathcal{M}$, is a real number, the real matrix
@@ -1101,10 +1133,10 @@ $1 \mapsto 2$, $M'$ moving $0 \mapsto 2$ and $1 \mapsto 3$, and $\mathcal{F} = \
 $f(x, a, r, x') = 1$ if $x' = 2$ and $-1$ otherwise: the difference for $f$ is $2$ at the context
 $0$ and $-2$ at the context $1$.
 
-Source: W. Sun, N. Jiang, A. Krishnamurthy, A. Agarwal and J. Langford, *Model-based RL in
-Contextual Decision Processes: PAC bounds and Exponential Improvements over Model-free
-Approaches*, COLT 2019, PMLR 99:2898–2933; arXiv:1811.08540v3, Definition 3 and the discussion of
-Eq. (2); derived here. -/
+Source: derived here, for the witnessed model misfit of W. Sun, N. Jiang, A. Krishnamurthy,
+A. Agarwal and J. Langford, *Model-based RL in Contextual Decision Processes: PAC bounds and
+Exponential Improvements over Model-free Approaches*, COLT 2019, PMLR 99:2898–2933;
+arXiv:1811.08540v3, Definition 3, which takes one test function for all contexts. -/
 theorem exists_witnessedMisfit_lt_avgPerContextMisfit :
     ∃ (level : Fin 4 → Fin (1 + 1)) (Mstar M' : ContextualDecisionProcess (Fin 4) Unit level)
       (𝓕 : Set (Fin 4 × Unit × ℝ × Fin 4 → ℝ)), 𝓕.Finite ∧ (∀ f ∈ 𝓕, -f ∈ 𝓕) ∧
