@@ -17,3 +17,19 @@ public import Mathlib.AlgebraicGeometry.Morphisms.Etale
 The identity étale object is terminal by the native
 `MorphismProperty.Over.mkIdTerminal` construction.
 -/
+
+@[expose] public section
+
+open CategoryTheory
+
+universe u
+
+namespace AlgebraicGeometry.Scheme
+
+/-- Étale identity morphisms provide the property witness required by the native terminal
+object construction in the small étale category. -/
+instance etaleContainsIdentities :
+    MorphismProperty.ContainsIdentities (@AlgebraicGeometry.Etale.{u}) where
+  id_mem Y := inferInstanceAs (AlgebraicGeometry.Etale (𝟙 Y))
+
+end AlgebraicGeometry.Scheme

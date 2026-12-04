@@ -56,8 +56,8 @@ abbrev Carrier (_K : Type u) (L : Type v) [Field L] :=
 /-- The discrete unit wrapper carries the additive unit-group structure transported through
 its native underlying-coordinate equivalence. -/
 instance carrierAddCommGroup :
-    AddCommGroup (WithDiscreteTopology (ULift.{max u w} (Additive Lˣ))) :=
-  (WithTopology.equiv (ULift.{max u w} (Additive Lˣ)) ⊥).addCommGroup
+    AddCommGroup (WithDiscreteTopology (ULift.{a} (Additive Lˣ))) :=
+  (WithTopology.equiv (ULift.{a} (Additive Lˣ)) ⊥).addCommGroup
 
 /-- Removing the discrete-topology wrapper gives the original lifted additive unit
 coordinates. This additive equivalence makes no continuity claim for the ordinary topology. -/

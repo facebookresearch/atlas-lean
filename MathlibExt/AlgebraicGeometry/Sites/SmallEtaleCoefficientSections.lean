@@ -15,6 +15,7 @@ public import Mathlib.CategoryTheory.Abelian.GrothendieckCategory.HasExt
 public import Mathlib.CategoryTheory.Sites.GlobalSections
 public import Mathlib.CategoryTheory.Sites.SheafCohomology.Basic
 public import MathlibExt.AlgebraicGeometry.Sites.SmallEtaleAbelianSheafInstances
+public import MathlibExt.AlgebraicGeometry.Sites.SmallEtaleTerminal
 
 /-!
 # Coefficients and global sections on a small étale site
