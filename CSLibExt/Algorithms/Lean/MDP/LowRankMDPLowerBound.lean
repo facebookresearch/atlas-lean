@@ -31,7 +31,8 @@ kernels of the process, as `IsLowRankMDP` takes them, are those of these laws
 * `twoStageHistoryLaw P₀ P₁ act k`, the law of the observations `(x₁, a₁, x₂)` of `k` episodes of
   an algorithm that draws the action `a₁` of episode `k + 1` from `act k hist x₁`, given the
   observations `hist` of the first `k` episodes and the current state `x₁`;
-* `twoStageValue P₀ P₁ R π`, the expected reward `R(x₂)` when the policy `π` is executed;
+* `twoStageValue P₀ P₁ R π`, the expected reward `R(x₂)` when the policy `π` is executed, an
+  integral that on a space with measurable singletons is the mean of an integrable `R`;
 * `LowRankLowerBound.State M` and `LowRankLowerBound.reward M`, the `M + 3` states and the reward of
   the construction.
 
@@ -92,9 +93,12 @@ noncomputable def twoStageHistoryLaw (P₀ : PMF S) (P₁ : S → A → PMF S)
         (P₁ x₁ a).map fun x₂ => Fin.snoc (α := fun _ => S × A × S) hist (x₁, a, x₂)
 
 -- The value of a policy `π`, which gives the law `π x` of the action in each state `x`, in a
--- two-stage episodic MDP with reward `R` on the final state: the expectation of `R(x₂)` when
--- `x₁ ∼ P₀`, `a₁ ∼ π x₁` and `x₂ ∼ P₁ x₁ a₁`.
-noncomputable def twoStageValue [MeasurableSpace S] (P₀ : PMF S) (P₁ : S → A → PMF S)
+-- two-stage episodic MDP with reward `R` on the final state: the expectation `PMF.expect` of
+-- `R(x₂)` when `x₁ ∼ P₀`, `a₁ ∼ π x₁` and `x₂ ∼ P₁ x₁ a₁`, the integral of `R` against the law `q`
+-- of `x₂`. Singletons being measurable, it is the mean `∑' x₂, q x₂ * R x₂` whenever `R` is
+-- integrable against `q` (`PMF.expect_eq_tsum`), and `0` otherwise.
+noncomputable def twoStageValue [MeasurableSpace S] [MeasurableSingletonClass S] (P₀ : PMF S)
+    (P₁ : S → A → PMF S)
     (R : S → ℝ) (π : S → PMF A) : ℝ :=
   (P₀.bind fun x₁ => (π x₁).bind fun a => P₁ x₁ a).expect R
 
@@ -390,8 +394,8 @@ open LowRankLowerBound LowRankLowerBound.State in
 /-- **Lower bound for learning low-rank MDPs without realizable embedding classes.** Let $M \ge 1$
 and $n$ be natural numbers with $2 n \le M$, and consider the two-stage episodic Markov decision
 processes on the $M + 3$ states of `LowRankLowerBound.State M` (a starting state `start`, $M$
-states `mid j` for stage $1$, and two states `good` and `bad` for stage $2$) with the two actions of
-`Bool`, given by probability mass functions $P_0(\cdot \mid x, a)$ and $P_1(\cdot \mid x, a)$ for
+states `mid j`, and two states `good` and `bad`) with the two actions of `Bool`, given by
+probability mass functions $P_0(\cdot \mid x, a)$ and $P_1(\cdot \mid x, a)$ for
 their two stages: the process starts in `start` with the single action `false` at time $0$, draws
 $x_1 \sim P_0(\cdot \mid \mathrm{start}, \mathrm{false})$ and, after the action $a_1$,
 $x_2 \sim P_1(\cdot \mid x_1, a_1)$. The reward is $R(x_2)$, $1$ at `good` and $0$ elsewhere
@@ -406,10 +410,13 @@ every algorithm whose output takes countably many values given its observations,
 every algorithm that outputs a deterministic policy. For every such algorithm there are $P_0$ and
 $P_1$ such that:
 
-1. the kernels $T_h(\cdot \mid x, a) = P_h(\cdot \mid x, a)$ form a low-rank MDP of dimension $2$
+1. the state of stage $1$ is one of the states `mid j` and that of stage $2$ is `good` or `bad`:
+   $P_0(\cdot \mid \mathrm{start}, \mathrm{false})$ is supported on the states `mid j`, and every
+   $P_1(\cdot \mid x, a)$ on $\{\mathrm{good}, \mathrm{bad}\}$;
+2. the kernels $T_h(\cdot \mid x, a) = P_h(\cdot \mid x, a)$ form a low-rank MDP of dimension $2$
    (`IsLowRankMDP`);
-2. every policy has value at most $1$, and some policy has value $1$;
-3. with probability at least $1/8$, over the observations and the output, the policy $\hat\pi$ is at
+3. every policy has value at most $1$, and some policy has value $1$;
+4. with probability at least $1/8$, over the observations and the output, the policy $\hat\pi$ is at
    least $1/8$-suboptimal: its value is at most $1 - 1/8$.
 
 Proof idea: stage $0$ moves to a state `mid j` uniformly at random, and for a vector $v$ of good
@@ -430,6 +437,7 @@ theorem exists_lowRankMDP_suboptimal (M n : ℕ) [NeZero M] (hn : 2 * n ≤ M)
     (out : (Fin n → LowRankLowerBound.State M × Bool × LowRankLowerBound.State M) →
       PMF (LowRankLowerBound.State M → PMF Bool)) :
     ∃ P : Fin 2 → LowRankLowerBound.State M × Bool → PMF (LowRankLowerBound.State M),
+      (P 0 (start, false)).support ⊆ Set.range mid ∧ (∀ xa, (P 1 xa).support ⊆ {good, bad}) ∧
       IsLowRankMDP (fun h => Kernel.ofFunOfCountable fun xa => (P h xa).toMeasure) 2 ∧
       (∀ π, twoStageValue (P 0 (start, false)) (fun x a => P 1 (x, a))
         (LowRankLowerBound.reward M) π ≤ 1) ∧
@@ -570,7 +578,15 @@ theorem exists_lowRankMDP_suboptimal (M n : ℕ) [NeZero M] (hn : 2 * n ≤ M)
       ENNReal.sum_lt_sum_of_nonempty Finset.univ_nonempty fun v _ =>
         (hEbad v).trans_lt (h8 ▸ ENNReal.add_lt_add_right (by simp) (hcon v))
     exact absurd hB (not_le.2 hlt)
-  refine ⟨law M v, isLowRankMDP_law M v, fun π => ?_, ?_, ?_⟩
+  refine ⟨law M v, fun x hx => ?_, fun xa x hx => ?_, isLowRankMDP_law M v, fun π => ?_, ?_, ?_⟩
+  · change x ∈ ((PMF.uniformFintype (Fin M)).map mid).support at hx
+    rw [PMF.support_map] at hx
+    obtain ⟨j, -, rfl⟩ := hx
+    exact ⟨j, rfl⟩
+  · change x ∈ (step v xa.1 xa.2).support at hx
+    simp only [step, PMF.support_pure, Set.mem_singleton_iff] at hx
+    subst hx
+    split_ifs <;> simp
   · change twoStageValue (init M) (step v) (reward M) π ≤ 1
     rw [twoStageValue_eq]
     have hG : (M : ℝ≥0∞)⁻¹ * ∑ j, π (mid j) (v j) ≤ 1 :=
