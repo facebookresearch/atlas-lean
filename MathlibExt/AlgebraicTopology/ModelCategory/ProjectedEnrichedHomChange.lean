@@ -14,10 +14,10 @@ public import MathlibExt.AlgebraicTopology.ModelCategory.ChosenEnrichedHomLocali
 /-!
 # Invertible full Hom changes from original weak maps
 
-At the actual cofibrant source and fibrant target endpoints, the original
-Brown proofs make both full Hom changes weak in V. The original localization
-then makes the entire bivariant transformation invertible. No Hom Iso is
-assumed.
+If both source functors take cofibrant values, both target functors take
+fibrant values, and the two natural transformations are componentwise weak
+equivalences, Brown’s lemma makes both full Hom changes weak in `V`. The weak
+localization then makes the entire bivariant transformation invertible.
 -/
 
 @[expose] public section
@@ -39,7 +39,9 @@ variable {V : Type uV} [Category.{vV} V] [MonoidalCategory V] [ModelCategory V]
   {C : Type uC} [Category.{vC} C] [ModelCategory C] [EnrichedOrdinaryCategory V C]
   {F F' G G' : C ⥤ C} (σ : F' ⟶ F) (τ : G ⟶ G')
 
-/-- The full bivariant change is invertible after the original weak localization. -/
+/-- If `F` and `F'` take cofibrant values, `G` and `G'` take fibrant values, and
+`σ` and `τ` are componentwise weak equivalences, the bivariant change becomes
+invertible in the weak localization of `V`. -/
 theorem change_isIso (h : HomClassCompatibility (V := V) (C := C))
     (hF : ∀ X, IsCofibrant (F.obj X)) (hF' : ∀ X, IsCofibrant (F'.obj X))
     (hG : ∀ Y, IsFibrant (G.obj Y)) (hG' : ∀ Y, IsFibrant (G'.obj Y))
@@ -62,7 +64,9 @@ theorem change_isIso (h : HomClassCompatibility (V := V) (C := C))
       (hom_source_weak h (σ.app X.unop) (G.obj Y))
       (hom_target_weak h (F'.obj X.unop) (τ.app Y)))
 
-/-- The necessary comparison Iso is constructed from the earned full-Hom weak inversion. -/
+/-- If `F` and `F'` take cofibrant values, `G` and `G'` take fibrant values, and
+`σ` and `τ` are componentwise weak equivalences, this is the induced bivariant
+Hom isomorphism in the weak localization of `V`. -/
 def iso (h : HomClassCompatibility (V := V) (C := C))
     (hF : ∀ X, IsCofibrant (F.obj X)) (hF' : ∀ X, IsCofibrant (F'.obj X))
     (hG : ∀ Y, IsFibrant (G.obj Y)) (hG' : ∀ Y, IsFibrant (G'.obj Y))
