@@ -40,4 +40,5 @@ into detail.
 - [provenance/](provenance/): where moved or reused code came from.
 - [teaching/](teaching/): teaching examples, and reading guides that map
   courses, books and papers to the graph.
+- [Mechanical engineering](teaching/mechanical-engineering-undergraduate.md): an eight-semester undergraduate route from load paths and energy balances to a worked cylindrical-insulation design.
 - [Automated reasoning](teaching/automated-reasoning.md): undergraduate and graduate courses on proof search, type checking, constraint solving and optimization, with certificate-based labs.
