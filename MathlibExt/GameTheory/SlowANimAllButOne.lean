@@ -140,12 +140,14 @@ public theorem slowANim_n_sub_one_one_le_of_eq_zero {n : ℕ} (hn : 2 ≤ n) {p 
 -- nonempty stacks, omitting the stack `j`, and let `s'` and `o'` be those of the reduction of
 -- the option played on `S`. Either that option is reduced and Lemma 5 gives `s'` and `o'`, or it
 -- is not, `p j` is the maximum of `p` (Lemma 4), and Lemma 6 gives the parity of `p j` and the
--- values of `s'` and `o'`, in terms of the number `a ≥ 1` of maximal stacks when `s ≡ 0 mod n - 1`.
+-- values of `s'` and `o'`, in terms of the number `a ≥ 1` of maximal stacks of `p` when
+-- `s ≡ 0 mod n - 1`.
 public theorem slowANim_n_sub_one_option_cases {n : ℕ} (hn : 2 ≤ n) {p : Fin n → ℕ}
     (hp : SlowANimReduced {n - 1} p) {S : Finset (Fin n)} (hS : S.card = n - 1)
-    (hSp : ∀ i ∈ S, 1 ≤ p i) {j : Fin n} (hj : j ∉ S) {s o s' o' : ℕ}
+    (hSp : ∀ i ∈ S, 1 ≤ p i) {j : Fin n} (hj : j ∉ S) {s o a s' o' : ℕ}
     (hs : (∑ i, p i) % (2 * (n - 1)) = s)
     (ho : (Finset.univ.filter fun i => Odd (p i)).card = o)
+    (ha : (Finset.univ.filter fun i => p i = Finset.univ.sup p).card = a)
     (hs' : (∑ i, slowANimReduction {n - 1} (slowANimAfter p S) i) % (2 * (n - 1)) = s')
     (ho' : (Finset.univ.filter fun i =>
       Odd (slowANimReduction {n - 1} (slowANimAfter p S) i)).card = o') :
@@ -156,7 +158,7 @@ public theorem slowANim_n_sub_one_option_cases {n : ℕ} (hn : 2 ≤ n) {p : Fin
         (s < n - 1 → p j % 2 = 0) ∧ (n - 1 ≤ s → p j % 2 = 1) ∧
         (s ≠ 0 → s ≠ n - 1 → o' = n - o ∧ (s < n - 1 → s' = s + (n - 1) - 1) ∧
           (n - 1 < s → s' = s - n)) ∧
-        ∃ a, 1 ≤ a ∧ (s = 0 → a ≤ n - o ∧ a ≤ n - 2 ∧ s' = n - 1 - 1 - a ∧ o' = n - o - a) ∧
+        1 ≤ a ∧ (s = 0 → a ≤ n - o ∧ a ≤ n - 2 ∧ s' = n - 1 - 1 - a ∧ o' = n - o - a) ∧
           (s = n - 1 → a ≤ o ∧ a ≤ n - 2 ∧ s' = 2 * (n - 1) - 1 - a ∧ o' = n - o + a)) := by
   have hslt : s < 2 * (n - 1) := hs ▸ residue_lt hn p
   have hall : insert j S = Finset.univ := by
@@ -189,12 +191,12 @@ public theorem slowANim_n_sub_one_option_cases {n : ℕ} (hn : 2 ≤ n) {p : Fin
         · exact absurd h hiS
     have h6 := slowANim_n_sub_one_option_of_not_reduced n hn p hp S hS hSp hred
     dsimp only at h6
-    rw [hs, ho, hs', ho'] at h6
+    rw [hs, ho, ha, hs', ho'] at h6
     obtain ⟨hE, hO, hne, hz⟩ := h6
-    have hα : 1 ≤ (Finset.univ.filter fun i => p i = Finset.univ.sup p).card :=
+    have hα : 1 ≤ a := ha ▸
       Finset.card_pos.mpr ⟨j, Finset.mem_filter.mpr ⟨Finset.mem_univ _, hjM⟩⟩
     refine ⟨hred, hjM, fun h => ?_, fun h => ?_, fun h0 hk => ?_,
-      _, hα, fun h0 => (hz (by rw [h0, Nat.zero_mod])).2.1 h0,
+      hα, fun h0 => (hz (by rw [h0, Nat.zero_mod])).2.1 h0,
       fun hk => (hz (by rw [hk, Nat.mod_self])).2.2 hk⟩
     · rw [hjM]
       exact Nat.even_iff.mp (hE h)
@@ -385,8 +387,8 @@ private theorem not_cond_of_move {n : ℕ} (hn : 2 ≤ n) {p q : Fin n → ℕ}
   have hole : o ≤ n := ho ▸ oddCount_le p
   have hon : o = n → p j % 2 = 1 := fun h =>
     Nat.odd_iff.mp (odd_of_oddCount_eq (ho.trans h) j)
-  rcases slowANim_n_sub_one_option_cases hn hp hScard hSp hj hs ho hs' ho' with
-    ⟨-, h1, h2, h3, h4⟩ | ⟨-, -, hE, -, hne, a, ha, h0, hk⟩
+  rcases slowANim_n_sub_one_option_cases hn hp hScard hSp hj hs ho rfl hs' ho' with
+    ⟨-, h1, h2, h3, h4⟩ | ⟨-, -, hE, -, hne, ha, h0, hk⟩
   · exact not_cond_of_reduced_option hn hslt hx h1 h2 h3 h4
   · exact not_cond_of_not_reduced_option hn hslt hole hx hE hon hne ha h0 hk
 
@@ -472,8 +474,8 @@ private theorem exists_move_cond {n : ℕ} (hn : 2 ≤ n) {p : Fin n → ℕ}
   have hon : o = n → p j % 2 = 1 := fun h =>
     Nat.odd_iff.mp (odd_of_oddCount_eq (ho.trans h) j)
   have hreg := region_of_not_cond hn hslt hpar hx
-  rcases slowANim_n_sub_one_option_cases hn hp hScard hSp hjS hs ho hs' ho' with
-    ⟨-, h1, h2, h3, h4⟩ | ⟨-, hjM, hE, hO, hne, a, ha, h0, hk⟩
+  rcases slowANim_n_sub_one_option_cases hn hp hScard hSp hjS hs ho rfl hs' ho' with
+    ⟨-, h1, h2, h3, h4⟩ | ⟨-, hjM, hE, hO, hne, ha, h0, hk⟩
   · refine cond_of_reduced_option hn hpar hpar' hreg ?_ h1 h2 h3 h4
     rcases hchoice with h | ⟨hC, hall⟩ | ⟨hC, -⟩
     · exact Or.inl h
