@@ -19,7 +19,7 @@ import Mathlib.Tactic.NormNum
 
 One agent has two equally likely types, low (`0`) and high (`1`); outcomes are `0 = A`,
 `1 = B`, `2 = C`. The low type values them `(3, 2, 0)` and the high type `(3, 1, 0)`. The designer
-scores `1` exactly at (low, `B`) and (high, `A`). Payments are zero and the course-added outside
+scores `1` exactly at (low, `B`) and (high, `A`). Payments are zero and the stipulated outside
 option is `0`.
 
 Both types rank the outcomes strictly and identically, so every dominant-strategy incentive
@@ -30,7 +30,7 @@ lottery over `A` and `C` to the high type is feasible with value `3/4` (`lottery
 (`strict_gap`). No claim is made that this lottery is optimal among all rules. The exact search
 reports the deterministic optimum (`optPaymentFree_table`).
 
-## Exercises
+## Prior sensitivity, duplicate entries and ties
 
 * `no_gap_at_point_prior`: with all prior mass on the low type, the same table has no gap.
 * `PostedPrice.prior_reverses_ranking`: a single buyer of value `1` or `3`; the price-`3` sale
@@ -184,7 +184,7 @@ def lowPrior : StdSimplex ℝ (Reports Types) :=
   lotteryOfRow (fun r ↦ if r () = 0 then 1 else 0) (fun r ↦ by split_ifs <;> norm_num)
     (by rw [sum_profile]; simp [prof])
 
-/-- **Exercise: prior sensitivity.** With all mass on the low type, the constant `B` has value `1`
+/-- **Prior sensitivity.** With all mass on the low type, the constant `B` has value `1`
 and no payment-free rule does better, so the gap depends on the explicit prior. -/
 theorem no_gap_at_point_prior (w : Reports Types → Unit → ℝ) :
     Feasible table.allowR table.valueR table.outsideR (diracRule (fun _ ↦ 1) 0) ∧
@@ -242,7 +242,7 @@ theorem price3_revenue (q : ℝ) (h0 h1) :
   simp [pricePrior, prof]
   ring
 
-/-- **Exercise: the prior reverses the ranking** of two fixed deterministic prices on one table:
+/-- **The prior reverses the ranking** of two fixed deterministic prices on one table:
 `3/2` against `1` at high-type mass `1/2`, and `3/4` against `1` at mass `1/4`. -/
 theorem prior_reverses_ranking :
     objective (pricePrior (1 / 2) (by norm_num) (by norm_num)) 0 (fun _ _ ↦ 1) price1 <
@@ -261,7 +261,7 @@ def saleContract (p : ℝ) : Contract Unit (Fin 2) := (.single 1, fun _ ↦ p)
 theorem toTable_price1 : toTable price1 = fun _ ↦ saleContract 1 := rfl
 
 open Classical in
-/-- **Exercise: duplicate rows.** Both types get the same contract at price `1`, so the menu has
+/-- **Duplicate rows.** Both types get the same contract at price `1`, so the menu has
 one entry, two with the outside option, below the bounds `2` and `3`. -/
 theorem card_menu_price1 :
     (menu (toTable price1)).card = 1 ∧ (menuWithOutside (toTable price1) outContract).card = 2 := by
@@ -275,7 +275,7 @@ theorem card_menu_price1 :
   rw [menuWithOutside, hm, card_insert_of_notMem (by simpa using hne), card_singleton]
 
 open Classical in
-/-- **Exercise: zero-utility ties.** On the price-`3` menu the high type is indifferent between
+/-- **Zero-utility ties.** On the price-`3` menu the high type is indifferent between
 buying and the outside option. Both selections are utility-maximizing choices, with revenues
 `3 q` and `0`. -/
 theorem tie_choices (q : ℝ) (h0 h1) :

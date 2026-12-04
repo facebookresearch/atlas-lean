@@ -27,7 +27,7 @@ example : table.searchPaymentFree (1 / 2 + 1 / 1000) = false := by decide +kerne
 /-- The search's optimum agrees with the proved one. -/
 example : table.optPaymentFree = ((1 / 2 : ℚ) : WithBot ℚ) := by decide +kernel
 
-/-- Without the course-added participation constraint the deterministic optimum is still `1/2`. -/
+/-- Without the participation constraint the deterministic optimum is still `1/2`. -/
 example : ({ table with outside := none } : RationalTable Types (Fin 3)).optPaymentFree =
     ((1 / 2 : ℚ) : WithBot ℚ) := by decide +kernel
 
