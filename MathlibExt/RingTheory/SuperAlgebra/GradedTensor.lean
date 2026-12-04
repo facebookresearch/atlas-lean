@@ -273,34 +273,63 @@ theorem parityComponent_central (S : SuperAlgebra R A) (U : SuperAlgebra R B)
   conv_rhs => rw [← parityComponent_sum S.parity U.parity y]
   simp only [mul_add, add_mul, h00, h11, h01, h10]
 
-/-- The native Koszul tensor of two superalgebras with supplied eigenspace
-gradings, equipped with factorwise parity and the primitive supercommutativity
-laws. The tensor carrier must admit cancellation of two; its grading is not
-silently assumed from the ordinary tensor multiplication. -/
+/-- The native Koszul tensor of two superalgebras over a commutative ring `R`,
+with caller-supplied factor parity eigenspace gradings, equipped with factorwise
+parity and the primitive supercommutativity laws. No cancellation or inverse of
+two, or grading of the tensor's own parity eigenspaces, is required. -/
 def superAlgebra (S : SuperAlgebra R A) (U : SuperAlgebra R B)
-    [GradedAlgebra S.parity.parityPiece] [GradedAlgebra U.parity.parityPiece]
-    (cancel_two : ∀ x : S.parity.parityPiece ᵍ⊗[R] U.parity.parityPiece,
-      (2 : R) • x = 0 → x = 0) :
-    SuperAlgebra R (S.parity.parityPiece ᵍ⊗[R] U.parity.parityPiece) where
-  parity := parity S.parity U.parity
-  involutive := parity_involutive S.parity U.parity S.involutive U.involutive
-  even_central x hx y := by
-    rw [eq_even_components S.parity U.parity cancel_two hx]
-    simp only [add_mul, mul_add]
-    rw [parityComponent_central S U 0 0 (by simp),
+    [GradedAlgebra S.parity.parityPiece] [GradedAlgebra U.parity.parityPiece] :
+    SuperAlgebra R (S.parity.parityPiece ᵍ⊗[R] U.parity.parityPiece) := by
+  let e := fun x : S.parity.parityPiece ᵍ⊗[R] U.parity.parityPiece ↦
+    parityComponent S.parity U.parity 0 0 x + parityComponent S.parity U.parity 1 1 x
+  let o := fun x : S.parity.parityPiece ᵍ⊗[R] U.parity.parityPiece ↦
+    parityComponent S.parity U.parity 0 1 x + parityComponent S.parity U.parity 1 0 x
+  have hd (x) : e x + o x = x := parityComponent_sum S.parity U.parity x
+  have hp (x) : parity S.parity U.parity x = e x - o x :=
+    parity_eq_components S.parity U.parity x
+  have he (x y) : e x * y = y * e x := by
+    change (parityComponent S.parity U.parity 0 0 x +
+      parityComponent S.parity U.parity 1 1 x) * y =
+        y * (parityComponent S.parity U.parity 0 0 x +
+          parityComponent S.parity U.parity 1 1 x)
+    rw [add_mul, mul_add, parityComponent_central S U 0 0 (by decide),
       parityComponent_central S U 1 1 (by decide)]
-  odd_anticomm x y hx hy := by
-    rw [eq_odd_components S.parity U.parity cancel_two hx,
-      eq_odd_components S.parity U.parity cancel_two hy]
-    simp only [add_mul, mul_add]
+  have ho (x y) : o x * o y = -(o y * o x) := by
+    change (parityComponent S.parity U.parity 0 1 x +
+      parityComponent S.parity U.parity 1 0 x) *
+        (parityComponent S.parity U.parity 0 1 y +
+          parityComponent S.parity U.parity 1 0 y) =
+      -((parityComponent S.parity U.parity 0 1 y +
+        parityComponent S.parity U.parity 1 0 y) *
+          (parityComponent S.parity U.parity 0 1 x +
+            parityComponent S.parity U.parity 1 0 x))
     have h01 := parityComponent_supercomm S U 0 1 0 1 x y
     have h10 := parityComponent_supercomm S U 0 1 1 0 x y
     have h11 := parityComponent_supercomm S U 1 0 0 1 x y
     have h00 := parityComponent_supercomm S U 1 0 1 0 x y
     simp only [zero_add, add_zero, one_mul, uzpow_one, Units.neg_smul,
       one_smul] at h01 h10 h11 h00
+    simp only [add_mul, mul_add]
     rw [h01, h10, h11, h00]
     abel
+  have ht (x y) : x * y = e y * x + o y * parity S.parity U.parity x := by
+    calc
+      x * y = (e x + o x) * (e y + o y) := congrArg₂ (· * ·) (hd x).symm (hd y).symm
+      _ = e y * (e x + o x) + o y * (e x - o x) := by
+        rw [add_mul, mul_add (e x) (e y) (o y), mul_add (o x) (e y) (o y),
+          he x (e y), he x (o y), ← he y (o x), ho x y]
+        simp only [mul_add, mul_sub]
+        abel
+      _ = e y * x + o y * parity S.parity U.parity x := by rw [hd, ← hp]
+  refine
+    { parity := parity S.parity U.parity
+      involutive := parity_involutive S.parity U.parity S.involutive U.involutive
+      even_central := ?_
+      odd_anticomm := ?_ }
+  · intro x hx y
+    rw [ht, hx, ← add_mul, hd]
+  · intro x y hx hy
+    rw [ht, hx, mul_neg, ← sub_eq_add_neg, ← sub_mul, ← hp, hy, neg_mul]
 
 section UniversalProperty
 
@@ -309,8 +338,9 @@ variable {C : Type z} [Ring C] [Algebra R C]
 variable [GradedAlgebra (parity p q).parityPiece]
 
 /-- The parity-preserving lift of two native graded maps into a supercommutative
-target with supplied eigenspace grading. Its underlying map is Mathlib's graded
-lift and sends `a ⊗ b` to `f a * g b`. -/
+`R`-algebra. The factor, tensor-parity and target eigenspace gradings are all
+caller-supplied. Its underlying map is Mathlib's graded lift, sending
+`a ⊗ b` to `f a * g b`. -/
 def parityLift (V : SuperAlgebra R C)
     [GradedAlgebra V.parity.parityPiece]
     (f : p.parityPiece →ₐᵍ[R] V.parity.parityPiece)
@@ -332,27 +362,32 @@ def parityLift (V : SuperAlgebra R C)
       rw [f.map_parity, g.map_parity, map_mul]
   | add x y hx hy => simp only [map_add, hx, hy]
 
-/-- On a pure tensor, the native parity-preserving lift multiplies the two images. -/
+/-- Over a commutative ring `R`, with caller-supplied factor, tensor-parity and
+target eigenspace gradings, the parity-preserving lift sends a pure tensor
+`a ⊗ b` to `f a * g b`. -/
 @[simp]
 theorem parityLift_tmul (V : SuperAlgebra R C) [GradedAlgebra V.parity.parityPiece]
     (f : p.parityPiece →ₐᵍ[R] V.parity.parityPiece)
     (g : q.parityPiece →ₐᵍ[R] V.parity.parityPiece) (a : A) (b : B) :
     parityLift p q V f g (a ᵍ⊗ₜ[R] b) = f a * g b := rfl
 
-/-- The left native algebra inclusion as a grading-preserving map for tensor parity. -/
+/-- The left native inclusion `a ↦ a ⊗ 1` as a graded algebra map over `R`,
+with caller-supplied factor and tensor-parity eigenspace gradings. -/
 def parityIncludeLeft : p.parityPiece →ₐᵍ[R] (parity p q).parityPiece :=
   AlgHom.toParityGradedHom p (parity p q) (includeLeft p.parityPiece q.parityPiece)
     (fun a ↦ by simp [includeLeft_apply])
 
-/-- The right native algebra inclusion as a grading-preserving map for tensor parity. -/
+/-- The right native inclusion `b ↦ 1 ⊗ b` as a graded algebra map over `R`,
+with caller-supplied factor and tensor-parity eigenspace gradings. -/
 def parityIncludeRight : q.parityPiece →ₐᵍ[R] (parity p q).parityPiece :=
   AlgHom.toParityGradedHom q (parity p q) (includeRight p.parityPiece q.parityPiece)
     (fun b ↦ by simp [includeRight_apply])
 
-/-- Maps from two parity-graded algebras into a supercommutative target correspond
-to grading-preserving maps from their native Koszul tensor. The forward map
-multiplies factor images; the inverse restricts along the native left and right
-inclusions. All three carrier universes are independent. -/
+/-- Maps from two parity-graded `R`-algebras into a supercommutative target
+correspond to graded maps from their native Koszul tensor. The factor,
+tensor-parity and target eigenspace gradings are all caller-supplied. The
+forward map multiplies factor images; the inverse restricts along the native
+left and right inclusions. All three carrier universes are independent. -/
 def parityHomEquiv (V : SuperAlgebra R C) [GradedAlgebra V.parity.parityPiece] :
     ((p.parityPiece →ₐᵍ[R] V.parity.parityPiece) ×
       (q.parityPiece →ₐᵍ[R] V.parity.parityPiece)) ≃
