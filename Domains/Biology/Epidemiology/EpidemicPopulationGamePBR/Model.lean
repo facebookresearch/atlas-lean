@@ -194,7 +194,8 @@ end Parameters
 
 variable {P : Parameters n}
 
--- The payoff `r - c(I)` is `q β⃗ + p₀` up to a common shift, so it has the same choice.
+-- The payoff `r - c(I)` is `q β⃗ + p₀` up to a common shift, so for an admissible perturbation it
+-- has the same choice.
 theorem choice_payoff [NeZero n] {Q : (Fin n → ℝ) → ℝ} (hQ : IsAdmissiblePerturbation Q)
     (I q : ℝ) : choice Q (P.reward I q - P.c I) = choice Q (q • P.β + P.payoffBase) := by
   have h : P.reward I q - P.c I = fun i => (q • P.β + P.payoffBase) i + -P.c I ⊤ := by
@@ -258,8 +259,8 @@ private theorem hasDerivWithinAt_dotProduct {x : ℝ → Fin n → ℝ} {x' : Fi
     simp [dotProduct_comm]
   · rw [dotProduct_comm]
 
--- The equilibrium planner state: if `β⃗ᵢ < β̄ < β⃗ⱼ` for some `i, j`, then
--- `q ↦ β⃗ ⬝ᵥ C(q β⃗ + p₀)` is strictly increasing and takes the value `β̄`.
+-- The equilibrium planner state: for an admissible perturbation, if `β⃗ᵢ < β̄ < β⃗ⱼ` for some
+-- `i, j`, then `q ↦ β⃗ ⬝ᵥ C(q β⃗ + p₀)` is strictly increasing and takes the value `β̄`.
 theorem exists_qbar_of [NeZero n] {Q : (Fin n → ℝ) → ℝ} (hQ : IsAdmissiblePerturbation Q)
     (hlo : ∃ i, P.β i < P.βbar) (hhi : ∃ j, P.βbar < P.β j) :
     StrictMono (fun q' : ℝ => P.β ⬝ᵥ choice Q (q' • P.β + P.payoffBase)) ∧
@@ -360,7 +361,7 @@ private theorem continuousOn_x : ContinuousOn x (Ici 0) :=
 private theorem continuousOn_B : ContinuousOn (fun t => P.β ⬝ᵥ x t) (Ici 0) :=
   fun _ ht => (hasDerivWithinAt_dotProduct P.β (h.x_deriv ht)).continuousWithinAt
 
--- Coordinates of `x` sum to one.
+-- Under the standing hypotheses, the coordinates of `x t` sum to one for `t ≥ 0`.
 private theorem sum_x {t : ℝ} (ht : 0 ≤ t) : ∑ i, x t i = 1 := by
   set f : ℝ → ℝ := fun τ => Real.exp τ * (∑ i, x τ i - 1) with hf
   have hderiv : ∀ τ ∈ Ico 0 t, HasDerivWithinAt f 0 (Ici τ) τ := by
@@ -387,7 +388,7 @@ private theorem sum_x {t : ℝ} (ht : 0 ≤ t) : ∑ i, x t i = 1 := by
     · exact h1
   linarith
 
--- Coordinates of `x` are positive at positive times.
+-- Under the standing hypotheses, the coordinates of `x t` are positive for `t > 0`.
 private theorem x_pos {t : ℝ} (ht : 0 < t) (i : Fin n) : 0 < x t i := by
   set f : ℝ → ℝ := fun τ => Real.exp τ * x τ i with hf
   have hderiv : ∀ τ ∈ interior (Icc 0 t), HasDerivWithinAt f
@@ -423,7 +424,7 @@ private theorem x_le_one {t : ℝ} (ht : 0 ≤ t) (i : Fin n) : x t i ≤ 1 := b
   rw [← h.sum_x ht]
   exact Finset.single_le_sum (fun j _ => h.x_nonneg ht j) (Finset.mem_univ i)
 
--- The mean transmission rate is positive and bounded.
+-- Under the standing hypotheses, `0 < 𝓑 ≤ ∑ β⃗ᵢ` and `σ < 𝓑` for `t ≥ 0`.
 private theorem B_pos {t : ℝ} (ht : 0 ≤ t) : 0 < P.β ⬝ᵥ x t := by
   obtain ⟨i, hi⟩ : ∃ i, 0 < x t i := by
     by_contra hcon
@@ -440,7 +441,7 @@ private theorem B_le {t : ℝ} (ht : 0 ≤ t) : P.β ⬝ᵥ x t ≤ ∑ i, P.β 
 
 private theorem B_gt {t : ℝ} (ht : 0 ≤ t) : P.σ < P.β ⬝ᵥ x t := h.hσB.trans_le (h.hB t ht)
 
--- The infectious fraction stays positive.
+-- Under the standing hypotheses, `I t > 0` for `t ≥ 0`.
 private theorem I_pos {t : ℝ} (ht : 0 ≤ t) : 0 < I t := by
   have hcB := h.continuousOn_B
   have hne : ∀ τ, 0 ≤ τ → I τ ≠ 0 := by
@@ -533,7 +534,7 @@ private theorem abs_log_sub_log_le {a b ℓ : ℝ} (hℓ : 0 < ℓ) (ha : ℓ �
   · have := key b a hb ha; rw [abs_sub_comm] at this; linarith
 
 omit h in
--- A function whose square tends to `0` tends to `0`.
+-- A function whose square tends to `0` at `∞` tends to `0` there.
 private theorem tendsto_zero_of_sq {f : ℝ → ℝ} (hf : Tendsto (fun t => f t ^ 2) atTop (𝓝 0)) :
     Tendsto f atTop (𝓝 0) := by
   have h1 : Tendsto (fun t => √(f t ^ 2)) atTop (𝓝 0) := by
@@ -1260,7 +1261,7 @@ private theorem tendsto_all :
 
 end Standing
 
--- The global convergence theorem (item 1 of `convergence_and_local_rate`).
+-- The global convergence theorem: item 1 of `convergence_and_local_rate`, under its hypotheses.
 theorem tendsto_of_isSolution {P : Parameters n} {Q : (Fin n → ℝ) → ℝ}
     (hQ : IsAdmissiblePerturbation Q) (hβ : ∀ i, 0 < P.β i) (hγ : 0 < P.γ) (hω : 0 < P.ω)
     (hκ : 0 < P.κ) (hυ : 0 < P.υ) (hlo : ∃ i, P.β i < P.βbar) (hhi : ∃ j, P.βbar < P.β j)

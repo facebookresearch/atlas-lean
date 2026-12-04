@@ -47,17 +47,24 @@ the values of `Q` on `int 𝕏`.
 
 * `choice_spec`, `eq_choice`: for an admissible perturbation the maximizer exists, lies in
   `int 𝕏`, and is unique.
+* `exists_forall_le_perturbation`: an admissible perturbation is bounded below on `int 𝕏`.
 * `exists_le_choice`: payoffs in a bounded set have choices in a compact subset of `int 𝕏`.
 * `continuous_choice`: the choice function is continuous.
 * `choice_add_const`: adding a constant to every payoff does not change the choice.
 * `fderiv_choice_apply`: the first-order condition `DQ(C(p)) v = v ⬝ᵥ p` for `∑ i, v i = 0`.
 * `strictMono_dotProduct_choice`: for a nonconstant vector `β`, `q ↦ β ⬝ᵥ C(q β + p₀)` is strictly
-  increasing.
-* `storage_nonneg`, `storage_eq_zero_iff`, `storage_le`, `hasDerivWithinAt_storage`: the
-  `δ`-storage function `S(x, p) = (C(p) ⬝ᵥ p - Q(C(p))) - (x ⬝ᵥ p - Q x)` of the perturbed best
-  response dynamics `ẋ = C(p) - x`.
+  increasing; `dotProduct_choice_bounds` bounds `β ⬝ᵥ C(q β + p₀)` against `β ⬝ᵥ z` for
+  `z ∈ int 𝕏`, up to `K / |q|`.
+* `storage_nonneg`, `storage_eq_zero_iff`, `storage_le`, `hasDerivWithinAt_storage`,
+  `exists_le_storage`: the `δ`-storage function `S(x, p) = (C(p) ⬝ᵥ p - Q(C(p))) - (x ⬝ᵥ p - Q x)`
+  of the perturbed best response dynamics `ẋ = C(p) - x`, which bounds the distance from `x` to
+  `C(p)` from below away from the boundary.
 * `isAdmissiblePerturbation_entropy`, `choice_entropy`: the logit rule, `Q z = μ ∑ zᵢ log zᵢ`,
-  whose choice is the softmax of `p / μ`.
+  whose choice is the softmax of `p / μ`; `hasDerivAt_dotProduct_softmax` and
+  `exists_lipschitz_softmax` give its derivative and local Lipschitz bound along a ramp
+  `q ↦ q β + p₀`.
+* `exists_mem_simplexInterior_lt_dotProduct`: `b < v ⬝ᵥ z` for some `z ∈ int 𝕏` when `b < v j`
+  for some `j`.
 
 ## References
 
@@ -169,7 +176,7 @@ theorem convex_simplexInterior : Convex ℝ (simplexInterior ι) := by
 /-- **A point of the open simplex with a large mean.** If `b < v j` for some vector `v : ι → ℝ`
 and some `j`, then `b < v ⬝ᵥ z` for some `z` in the relative interior of the simplex.
 
-Source: standard; not stated in the cited source. -/
+Source: derived here; not stated in the cited source. -/
 theorem exists_mem_simplexInterior_lt_dotProduct [Nonempty ι] (v : ι → ℝ)
     {b : ℝ} {j : ι} (hb : b < v j) : ∃ z ∈ simplexInterior ι, b < v ⬝ᵥ z := by
   classical
@@ -1172,7 +1179,7 @@ theorem hasDerivAt_dotProduct_softmax (β p₀ : ι → ℝ) {μ : ℝ} (hμ : �
 `μ, q₀`, there are `K ≥ 0` and `ρ > 0` such that the softmax choices
 `s(q) = softmax ((q β + p₀) / μ)` satisfy `‖s(q) - s(q₀)‖ ≤ K |q - q₀|` whenever `|q - q₀| < ρ`.
 
-Source: standard; not stated in the cited source. -/
+Source: derived here; not stated in the cited source. -/
 theorem exists_lipschitz_softmax (β p₀ : ι → ℝ) (μ q₀ : ℝ) :
     ∃ K ρ : ℝ, 0 ≤ K ∧ 0 < ρ ∧ ∀ q, |q - q₀| < ρ →
       ‖Real.softmax (fun i => (q * β i + p₀ i) / μ) -

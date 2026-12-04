@@ -45,7 +45,7 @@ namespace MathlibExt.Analysis.ODE.BarrierDissipation
 `c > 0`. If `f` has derivative `f' t` at every `t > t₀`, and `f' t ≤ -c` at every `t > t₀` with
 `L ≤ f t`, then `f t ≤ L` for all large `t`.
 
-Source: standard. -/
+Source: derived here. -/
 theorem eventually_le_of_deriv_le {f f' : ℝ → ℝ} {t₀ L c : ℝ} (hc : 0 < c)
     (hf : ∀ t, t₀ < t → HasDerivAt f (f' t) t)
     (hneg : ∀ t, t₀ < t → L ≤ f t → f' t ≤ -c) :
@@ -85,7 +85,7 @@ theorem eventually_le_of_deriv_le {f f' : ℝ → ℝ} {t₀ L c : ℝ} (hc : 0 
 `c > 0`. If `f` has derivative `f' t` at every `t > t₀`, and `c ≤ f' t` at every `t > t₀` with
 `f t ≤ L`, then `L ≤ f t` for all large `t`.
 
-Source: standard. -/
+Source: derived here. -/
 theorem eventually_ge_of_deriv_ge {f f' : ℝ → ℝ} {t₀ L c : ℝ} (hc : 0 < c)
     (hf : ∀ t, t₀ < t → HasDerivAt f (f' t) t)
     (hpos : ∀ t, t₀ < t → f t ≤ L → c ≤ f' t) :
@@ -101,7 +101,7 @@ theorem eventually_ge_of_deriv_ge {f f' : ℝ → ℝ} {t₀ L c : ℝ} (hc : 0 
 with `W t ≤ W s - δ (t - s)` whenever `t₀ ≤ s ≤ t` and `g ≥ ε` on `[s, t]`. Then `g t → 0` as
 `t → ∞`.
 
-Source: standard (an argument of Barbalat type). -/
+Source: derived here. -/
 theorem tendsto_zero_of_dissipation {W g : ℝ → ℝ} {t₀ M m : ℝ}
     (hW : AntitoneOn W (Ici t₀)) (hWm : ∀ t, t₀ ≤ t → m ≤ W t)
     (hg0 : ∀ t, t₀ ≤ t → 0 ≤ g t)
@@ -170,7 +170,7 @@ theorem tendsto_zero_of_dissipation {W g : ℝ → ℝ} {t₀ M m : ℝ}
 equal to `X s` for `s ≥ 0` and to `X 0 + s • F 0` for `s < 0` has the derivative `F t` at every
 `t ≥ 0`.
 
-Source: standard. -/
+Source: derived here. -/
 theorem hasDerivAt_extend {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] {X F : ℝ → E}
     (hX : ∀ t, 0 ≤ t → HasDerivWithinAt X (F t) (Ici 0) t) {t : ℝ} (ht : 0 ≤ t) :
     HasDerivAt (fun s => if 0 ≤ s then X s else X 0 + s • F 0) (F t) t := by
