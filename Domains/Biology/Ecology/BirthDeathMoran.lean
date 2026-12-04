@@ -119,9 +119,10 @@ noncomputable def transitionMatrix (a b : V → ℝ) : Matrix (Finset V) (Finset
   Matrix.of fun S T => ∑ u, ∑ v, fitness a b S u / (∑ w, fitness a b S w) * dispersal G u v *
     if replace S u v = T then 1 else 0
 
--- The fixation probability of the birth-death Moran process started from the mutant set `S`: the
--- limit of the entry `Pⁿ(S, univ)` of the `n`-th power of the transition matrix (see
--- `fixationProbFrom_spec`).
+-- The limit of the entry `Pⁿ(S, univ)` of the `n`-th power of the transition matrix (`limUnder`
+-- gives an unspecified value where it does not exist). On a nonempty vertex set, for positive
+-- fitness values, it is the fixation probability of the birth-death Moran process started from
+-- the mutant set `S` (`fixationProbFrom_spec`).
 noncomputable def fixationProbFrom (a b : V → ℝ) (S : Finset V) : ℝ :=
   limUnder atTop fun n => (transitionMatrix G a b ^ n) S univ
 
