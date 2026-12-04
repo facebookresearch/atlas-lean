@@ -57,3 +57,25 @@ example (ε : ℝ) : ¬ duplicateClause.EpsilonOptimal ε (fun _ => 0) := by
   intro h
   have hn := h.1 none
   simp at hn
+
+/-- Signed rank-one objective matches satisfied weight even with reference sign `−1`. -/
+example : duplicateClause.sdpObjective rankOne =
+    duplicateClause.satisfiedWeight (fun i => i == 1) := by
+  refine duplicateClause.sdpObjective_sign_eq_satisfiedWeight sign (fun i => i == 1) ?_ ?_
+  · intro o
+    unfold sign
+    split_ifs <;> simp
+  · intro i
+    fin_cases i
+    · simp [sign]; norm_num
+    · simp [sign]
+
+/-- The relaxation value of `duplicateClause` is attained and bounds the assignment weight `10`. -/
+example : IsGreatest duplicateClause.relaxationValues duplicateClause.relaxationValue ∧
+    10 ≤ duplicateClause.relaxationValue := by
+  obtain ⟨hgr, hub⟩ := duplicateClause.relaxationValue_isGreatest_and_upper_bound
+  refine ⟨hgr, ?_⟩
+  have hsat : duplicateClause.satisfiedWeight (fun i => i == 1) = 10 := by
+    classical
+    norm_num [Instance.satisfiedWeight, clauseSat, duplicateClause, Fin.sum_univ_two]
+  simpa [hsat] using hub (fun i => i == 1)
