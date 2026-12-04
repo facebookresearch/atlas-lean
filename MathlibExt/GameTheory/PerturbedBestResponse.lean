@@ -39,9 +39,11 @@ where `int 𝕏 = {z | ∀ i, 0 < z i, ∑ i, z i = 1}` is the relative interior
 near `int 𝕏`, strictly convex on `int 𝕏`, and steep, i.e. the gradient of `Q` along the simplex
 (`simplexGradient`) blows up at the boundary of the simplex. The choice is `choice Q p`.
 
-The steepness condition is stated for the gradient along the simplex, the projection of the
-vector of partial derivatives onto the tangent space `{v | ∑ i, v i = 0}`, so it depends only on
-the values of `Q` on `int 𝕏`.
+The steepness condition is stated for the gradient along the simplex: the vector of partial
+derivatives minus the mean of its entries, which is its orthogonal projection onto the tangent
+space `{v | ∑ i, v i = 0}`. It depends only on the values of `Q` on `int 𝕏`, as does the whole
+notion of admissibility, and since all norms on `ι → ℝ` are equivalent, the choice of the sup
+norm in the steepness condition does not matter.
 
 ## Main results
 
@@ -74,8 +76,8 @@ Moreover:
 
 * S. Park, J. Certório, N. C. Martins and R. J. La, *Epidemic population games and perturbed best
   response dynamics*, IEEE Transactions on Automatic Control 70 (2025), 6036–6049;
-  arXiv:2401.15475 (version 3), Section 1.2 (equations (3)–(7) and footnote 1), Section 3
-  (equations (8)–(10)) and Appendix B (Lemma 1 and equations (24)–(26)).
+  arXiv:2401.15475 (version 3), Section I-B (equations (4)–(7) and footnote 1), Section III
+  (equations (10)–(11)) and Appendix B (Lemma 2 and equations (24)–(26), (32), (33) and (35)).
 * J. Hofbauer and W. H. Sandholm, *On the global convergence of stochastic fictitious play*,
   Econometrica 70 (2002), 2265–2294 (cited by the first reference for the existence and
   uniqueness of the maximizer).
@@ -94,22 +96,20 @@ variable {ι : Type*} [Fintype ι]
 coordinate positive and coordinates summing to `1`.
 
 Source: S. Park, J. Certório, N. C. Martins and R. J. La, *Epidemic population games and perturbed
-best response dynamics*, IEEE Trans. Automat. Control 70 (2025); arXiv:2401.15475, Section 1.1
-(the simplex `𝕏`) and Section 1.2 (its interior `int(𝕏)`, the domain of the perturbation). -/
+best response dynamics*, IEEE Trans. Automat. Control 70 (2025); arXiv:2401.15475, Section I-A
+(the simplex `𝕏`) and Section I-B (its interior `int(𝕏)`, the domain of the perturbation). -/
 def simplexInterior (ι : Type*) [Fintype ι] : Set (ι → ℝ) :=
   {z | (∀ i, 0 < z i) ∧ ∑ i, z i = 1}
 
 /-- **Gradient of a payoff perturbation along the probability simplex.** For
 `Q : (ι → ℝ) → ℝ` and a point `z`, the vector of partial derivatives
-`∂Q/∂zᵢ (z) = fderiv ℝ Q z (Pi.single i 1)` minus the mean of its entries: its orthogonal
-projection onto the tangent space `{v | ∑ i, v i = 0}` of the simplex. Where `Q` is not
-differentiable, Lean's `fderiv` is `0`, and so is this vector.
+`∂Q/∂zᵢ (z) = fderiv ℝ Q z (Pi.single i 1)` minus the mean of its entries. Where `Q` is not
+differentiable, Lean's `fderiv` is `0`.
 
 Source: S. Park, J. Certório, N. C. Martins and R. J. La, *Epidemic population games and perturbed
-best response dynamics*, IEEE Trans. Automat. Control 70 (2025); arXiv:2401.15475, Section 1.2,
+best response dynamics*, IEEE Trans. Automat. Control 70 (2025); arXiv:2401.15475, Section I-B,
 condition (7b), which uses the gradient `∇Q` of the perturbation `Q : int(𝕏) → ℝ`; reading it
-as the gradient along the simplex (the projection onto the tangent space) is not stated in the
-cited source. -/
+as the gradient along the simplex is not stated in the cited source. -/
 noncomputable def simplexGradient [DecidableEq ι] (Q : (ι → ℝ) → ℝ) (z : ι → ℝ) : ι → ℝ :=
   fun i => fderiv ℝ Q z (Pi.single i 1) - (∑ j, fderiv ℝ Q z (Pi.single j 1)) / Fintype.card ι
 
@@ -118,11 +118,10 @@ neighbourhood of every point of the relative interior `int 𝕏` of the simplex
 (`simplexInterior`), strictly convex on `int 𝕏`, and steep: the gradient of `Q` along the simplex
 (`simplexGradient`) has norm tending to `∞` as the smallest coordinate of `z ∈ int 𝕏` tends to
 `0`, i.e. for every `M` there is `ε > 0` with `M ≤ ‖simplexGradient Q z‖` whenever some
-coordinate of `z ∈ int 𝕏` is below `ε`. Vectors carry the sup norm; any norm gives the same
-condition. Only the values of `Q` near `int 𝕏` matter.
+coordinate of `z ∈ int 𝕏` is below `ε`. Vectors carry the sup norm.
 
 Source: S. Park, J. Certório, N. C. Martins and R. J. La, *Epidemic population games and perturbed
-best response dynamics*, IEEE Trans. Automat. Control 70 (2025); arXiv:2401.15475, Section 1.2,
+best response dynamics*, IEEE Trans. Automat. Control 70 (2025); arXiv:2401.15475, Section I-B,
 the admissible payoff perturbation `Q : int(𝕏) → ℝ`, twice continuously differentiable, with
 conditions (7a) (a positive definite Hessian on the tangent space of `𝕏`) and (7b) (steepness).
 Asking for strict convexity on `int 𝕏` in place of (7a), and reading the gradient in (7b) along
@@ -143,8 +142,8 @@ perturbed payoff `z ↦ z ⬝ᵥ p - Q z` over `int 𝕏`, chosen with `Classica
 point exists, and `0` otherwise.
 
 Source: S. Park, J. Certório, N. C. Martins and R. J. La, *Epidemic population games and perturbed
-best response dynamics*, IEEE Trans. Automat. Control 70 (2025); arXiv:2401.15475, Section 1.2,
-equation (5). The value `0` when no maximizer exists is a convention not stated in the cited
+best response dynamics*, IEEE Trans. Automat. Control 70 (2025); arXiv:2401.15475, Section I-B,
+equation (6). The value `0` when no maximizer exists is a convention not stated in the cited
 source. -/
 noncomputable def choice (Q : (ι → ℝ) → ℝ) (p : ι → ℝ) : ι → ℝ :=
   if h : ∃ y ∈ simplexInterior ι, ∀ z ∈ simplexInterior ι, z ⬝ᵥ p - Q z ≤ y ⬝ᵥ p - Q y then
@@ -156,8 +155,8 @@ population state `x` and a payoff vector `p`,
 response choice function.
 
 Source: S. Park, J. Certório, N. C. Martins and R. J. La, *Epidemic population games and perturbed
-best response dynamics*, IEEE Trans. Automat. Control 70 (2025); arXiv:2401.15475, Section 3,
-equation (9), which writes the first term as `max_{z ∈ int(𝕏)} (z' p - Q(z))`. -/
+best response dynamics*, IEEE Trans. Automat. Control 70 (2025); arXiv:2401.15475, Section III,
+equation (10), which writes the first term as `max_{z ∈ int(𝕏)} (z' p - Q(z))`. -/
 noncomputable def storage (Q : (ι → ℝ) → ℝ) (x p : ι → ℝ) : ℝ :=
   (choice Q p ⬝ᵥ p - Q (choice Q p)) - (x ⬝ᵥ p - Q x)
 
@@ -287,14 +286,6 @@ private theorem bary_bounds [Nonempty ι] : (∀ i, 0 ≤ bary (ι := ι) i) ∧
     exact_mod_cast Fintype.card_pos)⟩
 
 -- A continuous linear functional on `ι → ℝ` in coordinates.
-private theorem clm_apply_eq_sum [DecidableEq ι] (L : (ι → ℝ) →L[ℝ] ℝ) (v : ι → ℝ) :
-    L v = ∑ i, v i * L (Pi.single i 1) := by
-  have hv : v = ∑ i, v i • (Pi.single i (1 : ℝ) : ι → ℝ) := by
-    ext j
-    simp [Finset.sum_apply, Pi.single_apply]
-  conv_lhs => rw [hv]
-  simp [map_sum, map_smul]
-
 /-! ### Existence and uniqueness of the maximizer -/
 
 section Admissible
@@ -346,8 +337,15 @@ private theorem exists_dir (L : (ι → ℝ) →L[ℝ] ℝ) :
     · subst hik; simp only [Pi.single_eq_same]; constructor <;> linarith
     · rw [Pi.single_eq_of_ne hik]; constructor <;> linarith
   · have hLb : L bary = (∑ j, L (Pi.single j 1)) / Fintype.card ι := by
-      rw [clm_apply_eq_sum L bary]
-      simp only [bary, ← Finset.mul_sum]
+      have h := LinearMap.pi_apply_eq_sum_univ (L : (ι → ℝ) →ₗ[ℝ] ℝ) bary
+      simp only [ContinuousLinearMap.coe_coe] at h
+      have e : ∀ i : ι, (fun j => if i = j then (1 : ℝ) else 0) = Pi.single i 1 := fun i => by
+        ext j
+        by_cases hij : i = j
+        · subst hij; simp
+        · simp [hij, Ne.symm hij]
+      rw [h]
+      simp only [e, bary, smul_eq_mul, ← Finset.mul_sum]
       field_simp
     have hval : L (s • (Pi.single k 1 - bary)) = |g k| := by
       rw [map_smul, map_sub, hLb, smul_eq_mul]
@@ -358,6 +356,28 @@ private theorem exists_dir (L : (ι → ℝ) →L[ℝ] ℝ) :
       · rw [abs_of_neg (not_le.mp h)]; ring
     rw [hval]
     exact hgk
+
+/-- **Admissible perturbations are bounded below on the simplex.** For an admissible
+perturbation `Q` there is `m` with `m ≤ Q z` for every `z` in the relative interior of the
+simplex.
+
+Source: not stated in the cited source (S. Park, J. Certório, N. C. Martins and R. J. La,
+*Epidemic population games and perturbed best response dynamics*, IEEE Trans. Automat. Control
+70 (2025); arXiv:2401.15475); derived here from the convexity of `Q`. -/
+theorem exists_forall_le_perturbation (hQ : IsAdmissiblePerturbation Q) :
+    ∃ m : ℝ, ∀ z ∈ simplexInterior ι, m ≤ Q z := by
+  have hn := card_pos' (ι := ι)
+  have hbary : bary (ι := ι) ∈ simplexInterior ι :=
+    core_subset (inv_pos.mpr hn) (bary_mem_core le_rfl)
+  refine ⟨Q bary - ‖fderiv ℝ Q bary‖, fun w hw => ?_⟩
+  have h1 := grad_ineq hQ hbary hw
+  have h3 : ‖w - bary‖ ≤ 1 := norm_sub_le_one (mem_bounds hw).1 (mem_bounds hw).2
+    bary_bounds.1 bary_bounds.2
+  have h2 := (fderiv ℝ Q bary).le_opNorm (w - bary)
+  have h4 : ‖fderiv ℝ Q bary‖ * ‖w - bary‖ ≤ ‖fderiv ℝ Q bary‖ :=
+    mul_le_of_le_one_right (norm_nonneg _) h3
+  rw [Real.norm_eq_abs] at h2
+  linarith [neg_abs_le (fderiv ℝ Q bary (w - bary))]
 
 -- The basic estimate: moving towards the barycentre decreases `Q` at a rate that grows with the
 -- gradient along the simplex.
@@ -374,22 +394,7 @@ private theorem exists_fderiv_bary_sub_le (hQ : IsAdmissiblePerturbation Q) :
   obtain ⟨w₀, -, hw₀⟩ := (isCompact_core hδ₀pos.le).exists_isMaxOn
     ⟨bary, bary_mem_core hδ₀le⟩ ((continuousOn_of hQ).mono hcore)
   -- a lower bound of `Q` on `int 𝕏`
-  have hbary : bary (ι := ι) ∈ simplexInterior ι :=
-    core_subset (inv_pos.mpr hn) (bary_mem_core le_rfl)
-  set m : ℝ := Q bary - ‖fderiv ℝ Q bary‖ with hm
-  have hlow : ∀ z ∈ simplexInterior ι, m ≤ Q z := by
-    intro z hz
-    have h1 := grad_ineq hQ hbary hz
-    have h2 : |fderiv ℝ Q bary (z - bary)| ≤ ‖fderiv ℝ Q bary‖ := by
-      have := (fderiv ℝ Q bary).le_opNorm (z - bary)
-      have h3 : ‖z - bary‖ ≤ 1 := norm_sub_le_one (mem_bounds hz).1 (mem_bounds hz).2
-        bary_bounds.1 bary_bounds.2
-      rw [← Real.norm_eq_abs]
-      calc _ ≤ _ := this
-        _ ≤ ‖fderiv ℝ Q bary‖ * 1 := by gcongr
-        _ = _ := mul_one _
-    rw [hm]
-    linarith [neg_abs_le (fderiv ℝ Q bary (z - bary))]
+  obtain ⟨m, hlow⟩ := exists_forall_le_perturbation hQ
   refine ⟨Q w₀ - m, fun z hz => ?_⟩
   obtain ⟨v, hv0, hv1, hvL⟩ := exists_dir (fderiv ℝ Q z)
   set w : ι → ℝ := bary + δ₀ • v with hw
@@ -529,36 +534,15 @@ private theorem eq_of_isMax (hQ : IsAdmissiblePerturbation Q) {p y y' : ι → �
   simp only [smul_eq_mul] at hs
   linarith
 
-/-- **Admissible perturbations are bounded below on the simplex.** For an admissible
-perturbation `Q` there is `m` with `m ≤ Q z` for every `z` in the relative interior of the
-simplex.
-
-Source: not stated in the cited source (S. Park, J. Certório, N. C. Martins and R. J. La,
-*Epidemic population games and perturbed best response dynamics*, IEEE Trans. Automat. Control
-70 (2025); arXiv:2401.15475); derived here from the convexity of `Q`. -/
-theorem exists_forall_le_perturbation (hQ : IsAdmissiblePerturbation Q) :
-    ∃ m : ℝ, ∀ z ∈ simplexInterior ι, m ≤ Q z := by
-  have hn := card_pos' (ι := ι)
-  have hbary : bary (ι := ι) ∈ simplexInterior ι :=
-    core_subset (inv_pos.mpr hn) (bary_mem_core le_rfl)
-  refine ⟨Q bary - ‖fderiv ℝ Q bary‖, fun w hw => ?_⟩
-  have h1 := grad_ineq hQ hbary hw
-  have h3 : ‖w - bary‖ ≤ 1 := norm_sub_le_one (mem_bounds hw).1 (mem_bounds hw).2
-    bary_bounds.1 bary_bounds.2
-  have h2 := (fderiv ℝ Q bary).le_opNorm (w - bary)
-  have h4 : ‖fderiv ℝ Q bary‖ * ‖w - bary‖ ≤ ‖fderiv ℝ Q bary‖ :=
-    mul_le_of_le_one_right (norm_nonneg _) h3
-  rw [Real.norm_eq_abs] at h2
-  linarith [neg_abs_le (fderiv ℝ Q bary (w - bary))]
-
 /-- **Perturbed best responses are well defined.** For an admissible perturbation `Q` and every
 payoff vector `p`, the choice `choice Q p` lies in the relative interior of the simplex and
 maximizes the perturbed payoff `z ↦ z ⬝ᵥ p - Q z` over it.
 
 Source: S. Park, J. Certório, N. C. Martins and R. J. La, *Epidemic population games and perturbed
-best response dynamics*, IEEE Trans. Automat. Control 70 (2025); arXiv:2401.15475, Section 1.2,
-footnote 1 (the maximization (5) admits a unique solution, citing Hofbauer and Sandholm (2002)),
-stated there for perturbations satisfying (7a) in place of strict convexity. -/
+best response dynamics*, IEEE Trans. Automat. Control 70 (2025); arXiv:2401.15475, Section I-B,
+footnote 1 (the maximization (6) admits a unique solution, citing Hofbauer and Sandholm (2002)),
+stated there for perturbations satisfying (7); assuming strict convexity on `int 𝕏` in place of
+(7a) is not stated in the cited source. -/
 theorem choice_spec (hQ : IsAdmissiblePerturbation Q) (p : ι → ℝ) :
     choice Q p ∈ simplexInterior ι ∧
       ∀ z ∈ simplexInterior ι, z ⬝ᵥ p - Q z ≤ choice Q p ⬝ᵥ p - Q (choice Q p) := by
@@ -573,9 +557,10 @@ theorem choice_spec (hQ : IsAdmissiblePerturbation Q) (p : ι → ℝ) :
 the relative interior of the simplex that maximizes `z ↦ z ⬝ᵥ p - Q z` over it is `choice Q p`.
 
 Source: S. Park, J. Certório, N. C. Martins and R. J. La, *Epidemic population games and perturbed
-best response dynamics*, IEEE Trans. Automat. Control 70 (2025); arXiv:2401.15475, Section 1.2,
-footnote 1 (the maximization (5) admits a unique solution, citing Hofbauer and Sandholm (2002)),
-stated there for perturbations satisfying (7a) in place of strict convexity. -/
+best response dynamics*, IEEE Trans. Automat. Control 70 (2025); arXiv:2401.15475, Section I-B,
+footnote 1 (the maximization (6) admits a unique solution, citing Hofbauer and Sandholm (2002)),
+stated there for perturbations satisfying (7); assuming strict convexity on `int 𝕏` in place of
+(7a) is not stated in the cited source. -/
 theorem eq_choice (hQ : IsAdmissiblePerturbation Q) {p y : ι → ℝ} (hy : y ∈ simplexInterior ι)
     (hmax : ∀ z ∈ simplexInterior ι, z ⬝ᵥ p - Q z ≤ y ⬝ᵥ p - Q y) : y = choice Q p :=
   eq_of_isMax hQ hy (choice_spec hQ p).1 hmax (choice_spec hQ p).2
@@ -660,7 +645,7 @@ a payoff vector `p` and a tangent vector `v` of the simplex (`∑ i, v i = 0`),
 
 Source: S. Park, J. Certório, N. C. Martins and R. J. La, *Epidemic population games and perturbed
 best response dynamics*, IEEE Trans. Automat. Control 70 (2025); arXiv:2401.15475, Appendix B,
-equation (23) (`z̃' ∇Q(y) = z̃' r` for the maximizer `y` and tangent `z̃`, citing Hofbauer and
+equation (32) (`z̃' ∇Q(y) = z̃' r` for the maximizer `y` and tangent `z̃`, citing Hofbauer and
 Sandholm (2002)). -/
 theorem fderiv_choice_apply (hQ : IsAdmissiblePerturbation Q) (p : ι → ℝ) {v : ι → ℝ}
     (hv : ∑ i, v i = 0) : fderiv ℝ Q (choice Q p) v = v ⬝ᵥ p := by
@@ -700,7 +685,7 @@ perturbation `Q`, a vector `β` with two different entries and any `p₀`, the m
 
 Source: S. Park, J. Certório, N. C. Martins and R. J. La, *Epidemic population games and perturbed
 best response dynamics*, IEEE Trans. Automat. Control 70 (2025); arXiv:2401.15475, Appendix B,
-Lemma 1, stated there for the strictly increasing transmission vector `β⃗` and for
+Lemma 2, stated there for the strictly increasing transmission vector `β⃗` and for
 `p₀ = r̄ - c̃(Ī)`. -/
 theorem strictMono_dotProduct_choice (hQ : IsAdmissiblePerturbation Q) {β : ι → ℝ}
     (hβ : ∃ i j, β i ≠ β j) (p₀ : ι → ℝ) :
@@ -750,27 +735,14 @@ there is `K` with `β ⬝ᵥ z - K / q ≤ β ⬝ᵥ choice Q (q • β + p₀)`
 
 Source: S. Park, J. Certório, N. C. Martins and R. J. La, *Epidemic population games and perturbed
 best response dynamics*, IEEE Trans. Automat. Control 70 (2025); arXiv:2401.15475, Appendix B,
-the limits (22a)–(22b) in the proof of Lemma 1 (`β⃗' C(q β⃗ + r̄ - c̃(Ī))` tends to `β⃗ₙ` and `β⃗₁`
+the limits (26a)–(26b) in the proof of Lemma 2 (`β⃗' C(q β⃗ + r̄ - c̃(Ī))` tends to `β⃗ₙ` and `β⃗₁`
 as `q → ±∞`); the explicit bounds are derived here. -/
 theorem dotProduct_choice_bounds (hQ : IsAdmissiblePerturbation Q) (β p₀ : ι → ℝ) {z : ι → ℝ}
     (hz : z ∈ simplexInterior ι) :
     ∃ K : ℝ, (∀ q : ℝ, 0 < q → β ⬝ᵥ z - K / q ≤ β ⬝ᵥ choice Q (q • β + p₀)) ∧
       ∀ q : ℝ, q < 0 → β ⬝ᵥ choice Q (q • β + p₀) ≤ β ⬝ᵥ z + K / |q| := by
-  have hn := card_pos' (ι := ι)
   -- a lower bound of `Q` on `int 𝕏`
-  have hbary : bary (ι := ι) ∈ simplexInterior ι :=
-    core_subset (inv_pos.mpr hn) (bary_mem_core le_rfl)
-  set m : ℝ := Q bary - ‖fderiv ℝ Q bary‖
-  have hlow : ∀ w ∈ simplexInterior ι, m ≤ Q w := by
-    intro w hw
-    have h1 := grad_ineq hQ hbary hw
-    have h3 : ‖w - bary‖ ≤ 1 := norm_sub_le_one (mem_bounds hw).1 (mem_bounds hw).2
-      bary_bounds.1 bary_bounds.2
-    have h2 := (fderiv ℝ Q bary).le_opNorm (w - bary)
-    have h4 : ‖fderiv ℝ Q bary‖ * ‖w - bary‖ ≤ ‖fderiv ℝ Q bary‖ :=
-      mul_le_of_le_one_right (norm_nonneg _) h3
-    rw [Real.norm_eq_abs] at h2
-    linarith [neg_abs_le (fderiv ℝ Q bary (w - bary))]
+  obtain ⟨m, hlow⟩ := exists_forall_le_perturbation hQ
   set K : ℝ := Fintype.card ι * 1 * ‖p₀‖ + Q z - m
   have key : ∀ q : ℝ, q * (β ⬝ᵥ z - β ⬝ᵥ choice Q (q • β + p₀)) ≤ K := by
     intro q
@@ -805,8 +777,8 @@ theorem dotProduct_choice_bounds (hQ : IsAdmissiblePerturbation Q) (β p₀ : ι
 state `x` in the relative interior of the simplex and any payoff vector `p`, `0 ≤ S(x, p)`.
 
 Source: S. Park, J. Certório, N. C. Martins and R. J. La, *Epidemic population games and perturbed
-best response dynamics*, IEEE Trans. Automat. Control 70 (2025); arXiv:2401.15475, Section 3,
-equation (9) (`𝒮 : 𝕏 × ℝⁿ → ℝ≥0`). -/
+best response dynamics*, IEEE Trans. Automat. Control 70 (2025); arXiv:2401.15475, Section III,
+equation (10) (`𝒮 : 𝕏 × ℝⁿ → ℝ≥0`). -/
 theorem storage_nonneg (hQ : IsAdmissiblePerturbation Q) {x : ι → ℝ}
     (hx : x ∈ simplexInterior ι) (p : ι → ℝ) : 0 ≤ storage Q x p := by
   have := (choice_spec hQ p).2 x hx
@@ -818,8 +790,8 @@ theorem storage_nonneg (hQ : IsAdmissiblePerturbation Q) {x : ι → ℝ}
 if `x = choice Q p`, i.e. if and only if `x` is a rest point of `ẋ = C(p) - x`.
 
 Source: S. Park, J. Certório, N. C. Martins and R. J. La, *Epidemic population games and perturbed
-best response dynamics*, IEEE Trans. Automat. Control 70 (2025); arXiv:2401.15475, Section 3
-(`𝒮(x, p) = 0` if and only if `𝒱(x, p) = 0`). -/
+best response dynamics*, IEEE Trans. Automat. Control 70 (2025); arXiv:2401.15475, Section III,
+after (11) (`𝒮(x, p) = 0` if and only if `𝒱(x, p) = 0`). -/
 theorem storage_eq_zero_iff (hQ : IsAdmissiblePerturbation Q) {x : ι → ℝ}
     (hx : x ∈ simplexInterior ι) (p : ι → ℝ) : storage Q x p = 0 ↔ x = choice Q p := by
   constructor
@@ -854,7 +826,7 @@ population state `x` in the relative interior of the simplex and a payoff vector
 
 Source: S. Park, J. Certório, N. C. Martins and R. J. La, *Epidemic population games and perturbed
 best response dynamics*, IEEE Trans. Automat. Control 70 (2025); arXiv:2401.15475, Appendix B,
-equation (26). -/
+equation (35). -/
 theorem storage_le (hQ : IsAdmissiblePerturbation Q) {x : ι → ℝ} (hx : x ∈ simplexInterior ι)
     (p : ι → ℝ) :
     storage Q x p ≤ (choice Q p - x) ⬝ᵥ p - fderiv ℝ Q x (choice Q p - x) := by
@@ -868,9 +840,10 @@ with `x t` in the relative interior of the simplex. Then `t ↦ S(x t, p t)` has
 `(C(p t) - x t) ⬝ᵥ p' + DQ(x t) x' - x' ⬝ᵥ p t` within `s` at `t`, where `C = choice Q`.
 
 Source: S. Park, J. Certório, N. C. Martins and R. J. La, *Epidemic population games and perturbed
-best response dynamics*, IEEE Trans. Automat. Control 70 (2025); arXiv:2401.15475, Section 3,
-which states that `𝒮` is continuously differentiable and uses its derivative in (10) and (19);
-the formula (`∇ₚ𝒮(x, p) = C(p) - x` and `∇ₓ𝒮(x, p) = ∇Q(x) - p`) is derived here. -/
+best response dynamics*, IEEE Trans. Automat. Control 70 (2025); arXiv:2401.15475, Section III,
+which states that `𝒮` is continuously differentiable and uses its derivative in (11) and (28),
+and Appendix B, equation (35), which uses `∇ₓ𝒮(x, p) = ∇Q(x) - p`; the formula
+`∇ₚ𝒮(x, p) = C(p) - x` is derived here. -/
 theorem hasDerivWithinAt_storage (hQ : IsAdmissiblePerturbation Q) {x p : ℝ → ι → ℝ}
     {x' p' : ι → ℝ} {s : Set ℝ} {t : ℝ} (hx : HasDerivWithinAt x x' s t)
     (hp : HasDerivWithinAt p p' s t) (hxt : x t ∈ simplexInterior ι) :
@@ -934,7 +907,7 @@ perturbation `Q`, `ε > 0`, a bound `P` and `η > 0`, there is `δ > 0` with `δ
 Source: not stated in the cited source (S. Park, J. Certório, N. C. Martins and R. J. La,
 *Epidemic population games and perturbed best response dynamics*, IEEE Trans. Automat. Control
 70 (2025); arXiv:2401.15475), whose Appendix B infers `ẋ → 0` from `𝒮 → 0` by the strict
-convexity of `Q` (equation (24)); derived here by compactness. -/
+convexity of `Q` (equation (33)); derived here by compactness. -/
 theorem exists_le_storage (hQ : IsAdmissiblePerturbation Q) {ε : ℝ} (hε : 0 < ε) (P : ℝ)
     {η : ℝ} (hη : 0 < η) :
     ∃ δ > 0, ∀ x ∈ simplexInterior ι, (∀ i, ε ≤ x i) → ∀ p : ι → ℝ, ‖p‖ ≤ P →
@@ -987,7 +960,7 @@ end Admissible
 `log 0 = 0` and `log x = log |x|`.
 
 Source: S. Park, J. Certório, N. C. Martins and R. J. La, *Epidemic population games and perturbed
-best response dynamics*, IEEE Trans. Automat. Control 70 (2025); arXiv:2401.15475, Section 1.2,
+best response dynamics*, IEEE Trans. Automat. Control 70 (2025); arXiv:2401.15475, Section I-B,
 after (7) (`Q(x) = μ ∑ᵢ xᵢ ln xᵢ`, `μ > 0`, gives the logit learning rule). -/
 noncomputable def entropyPerturbation (μ : ℝ) (z : ι → ℝ) : ℝ :=
   μ * ∑ i, z i * Real.log (z i)
@@ -1027,7 +1000,7 @@ private theorem fderiv_entropy_single {z : ι → ℝ} (hz : ∀ i, 0 < z i) (i 
 admissible perturbation.
 
 Source: S. Park, J. Certório, N. C. Martins and R. J. La, *Epidemic population games and perturbed
-best response dynamics*, IEEE Trans. Automat. Control 70 (2025); arXiv:2401.15475, Section 1.2,
+best response dynamics*, IEEE Trans. Automat. Control 70 (2025); arXiv:2401.15475, Section I-B,
 after (7) (the logit rule is obtained from this perturbation); that it satisfies the conditions
 of `IsAdmissiblePerturbation` is derived here. -/
 theorem isAdmissiblePerturbation_entropy (hμ : 0 < μ) :
@@ -1103,8 +1076,8 @@ the entropy perturbation `Q(z) = μ ∑ i, zᵢ log zᵢ` is the softmax of `p /
 `choice Q p i = exp (p i / μ) / ∑ j, exp (p j / μ)`.
 
 Source: S. Park, J. Certório, N. C. Martins and R. J. La, *Epidemic population games and perturbed
-best response dynamics*, IEEE Trans. Automat. Control 70 (2025); arXiv:2401.15475, Section 1.2,
-the logit learning rule (4) and the perturbation `Q(x) = μ ∑ᵢ xᵢ ln xᵢ` after (7). -/
+best response dynamics*, IEEE Trans. Automat. Control 70 (2025); arXiv:2401.15475, Section I-B,
+the logit learning rule (5) and the perturbation `Q(x) = μ ∑ᵢ xᵢ ln xᵢ` after (7). -/
 theorem choice_entropy (hμ : 0 < μ) (p : ι → ℝ) :
     choice (entropyPerturbation (ι := ι) μ) p = Real.softmax fun i => p i / μ := by
   classical

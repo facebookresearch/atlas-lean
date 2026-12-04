@@ -28,16 +28,17 @@ equilibrium is locally exponentially stable when the constant `υ` is small.
 ## Main results
 
 * `convergence_and_local_rate`: under the conditions above, the global convergence of every
-  solution with `I(0) > 0`, `x(0)` in the simplex and `𝓑 ≥ 𝓑_min > σ`, its consequence for a
-  feasible (in particular an optimal) design with costs continuous at its `I*`, and the local
-  exponential stability of the equilibrium for the logit rule, `σ < β̄` and small `υ`.
+  solution with `I(0) > 0`, `x(0)` in the simplex and `𝓑 ≥ 𝓑_min > σ`, its consequences for a
+  feasible (in particular an optimal) design with costs continuous at its `I*`, including the
+  limit of the long-run average reward, and the local exponential stability of the equilibrium
+  for the logit rule, `σ < β̄` and small `υ`.
 
 ## References
 
 * S. Park, J. Certório, N. C. Martins and R. J. La, *Epidemic population games and perturbed best
   response dynamics*, IEEE Transactions on Automatic Control 70 (2025), 6036–6049;
-  arXiv:2401.15475 (version 3), Definition 1, Theorem 1, Proposition 1, Corollary 1 and
-  Appendices B and C.
+  arXiv:2401.15475 (version 3), Definition 1, Theorem 1, Proposition 1, Corollary 1, Remark 3
+  and Appendices B and C.
 -/
 
 @[expose] public section
@@ -61,7 +62,7 @@ coordinatewise, `I ∈ [0, 1]`, `r ⬝ᵥ C(r - c̃(I)) ≤ c*`, `β = β⃗ ⬝
 
 Source: S. Park, J. Certório, N. C. Martins and R. J. La, *Epidemic population games and perturbed
 best response dynamics*, IEEE Trans. Automat. Control 70 (2025); arXiv:2401.15475, Definition 1
-(the constraints of its optimization problem). -/
+(the constraints of the optimization problem (9)). -/
 def IsFeasible (P : Parameters n) (Q : (Fin n → ℝ) → ℝ) (cstar β : ℝ) (r : Fin n → ℝ) (I : ℝ) :
     Prop :=
   P.σ < β ∧ β < P.β ⊤ ∧ (∀ i, 0 ≤ r i) ∧ 0 ≤ I ∧ I ≤ 1 ∧
@@ -79,6 +80,8 @@ private theorem tendsto_of_isFeasible {P : Parameters n} {Q : (Fin n → ℝ) �
     {Bmin : ℝ} (hσB : P.σ < Bmin) (hB : ∀ t, 0 ≤ t → Bmin ≤ P.β ⬝ᵥ x t) :
     Tendsto (fun t => P.β ⬝ᵥ x t) atTop (𝓝 βs) ∧ Tendsto I atTop (𝓝 Is) ∧
       Tendsto (fun t => P.reward (I t) (q t)) atTop (𝓝 rs) ∧
+      Tendsto (fun t => P.reward (I t) (q t) ⬝ᵥ x t) atTop
+        (𝓝 (rs ⬝ᵥ choice Q (rs - P.ctilde Is))) ∧
       rs ⬝ᵥ choice Q (rs - P.ctilde Is) ≤ cstar := by
   obtain ⟨hσβ, hβtop, -, -, -, hcost, hβeq, hIeq⟩ := hfeas
   have hIbar : P.Ibar = Is := by rw [Parameters.Ibar, hβbar, hIeq]
@@ -97,26 +100,32 @@ private theorem tendsto_of_isFeasible {P : Parameters n} {Q : (Fin n → ℝ) �
     have h2 : P.β ⬝ᵥ y = ∑ i, P.β i * y i := rfl
     rw [hβbar] at h1
     linarith
-  obtain ⟨qbar, huniq, hq, hB', hI, -, -⟩ :=
+  obtain ⟨qbar, huniq, hq, hB', hI, -, hx⟩ :=
     tendsto_of_isSolution hQ hβ hγ hω hκ hυ hlo hhi hsol hI0 hx0 hσB hB
   have hq0 : qbar = 0 := by
     refine ((huniq 0).1 ?_).symm
     rw [zero_smul, zero_add, hbase, hβbar, hβeq]
-  rw [hq0] at hq
+  rw [hq0] at hq hx
+  rw [zero_smul, zero_add, hbase] at hx
   have hIs : P.η * (1 - P.σ / P.βbar) = Is := by rw [hβbar, hIeq]
   rw [hIs] at hI
-  refine ⟨by rw [← hβbar]; exact hB', hI, ?_, hcost⟩
   -- `r = q β⃗ + r̄ + c̃(I) - c̃(Ī) → r̄ = r*`
-  have hct : ContinuousAt (fun J => P.ctilde J) Is := by
-    have h1 : ContinuousAt (fun J => P.c J ⊤) Is := (continuous_apply ⊤).continuousAt.comp hc
-    exact continuousAt_pi.2 fun i =>
-      ((continuous_apply i).continuousAt.comp hc).sub h1
-  have h1 : Tendsto (fun t => P.ctilde (I t)) atTop (𝓝 (P.ctilde Is)) := hct.tendsto.comp hI
-  have h2 : Tendsto (fun t => q t • P.β) atTop (𝓝 ((0 : ℝ) • P.β)) := hq.smul_const P.β
-  rw [zero_smul] at h2
-  have h3 := ((h2.add_const P.rbar).add h1).sub_const (P.ctilde P.Ibar)
-  rw [zero_add, hIbar, add_sub_cancel_right, hrbar] at h3
-  exact h3.congr fun t => by simp only [Parameters.reward, hrbar, hIbar]
+  have hr : Tendsto (fun t => P.reward (I t) (q t)) atTop (𝓝 rs) := by
+    have hct : ContinuousAt (fun J => P.ctilde J) Is := by
+      have h1 : ContinuousAt (fun J => P.c J ⊤) Is := (continuous_apply ⊤).continuousAt.comp hc
+      exact continuousAt_pi.2 fun i =>
+        ((continuous_apply i).continuousAt.comp hc).sub h1
+    have h1 : Tendsto (fun t => P.ctilde (I t)) atTop (𝓝 (P.ctilde Is)) := hct.tendsto.comp hI
+    have h2 : Tendsto (fun t => q t • P.β) atTop (𝓝 ((0 : ℝ) • P.β)) := hq.smul_const P.β
+    rw [zero_smul] at h2
+    have h3 := ((h2.add_const P.rbar).add h1).sub_const (P.ctilde P.Ibar)
+    rw [zero_add, hIbar, add_sub_cancel_right, hrbar] at h3
+    exact h3.congr fun t => by simp only [Parameters.reward, hrbar, hIbar]
+  -- the long-run average reward `r ⬝ᵥ x → r* ⬝ᵥ C(r* - c̃(I*))`
+  have hdot : Continuous fun w : (Fin n → ℝ) × (Fin n → ℝ) => w.1 ⬝ᵥ w.2 :=
+    continuous_fst.dotProduct continuous_snd
+  exact ⟨by rw [← hβbar]; exact hB', hI, hr,
+    (hdot.tendsto (rs, choice Q (rs - P.ctilde Is))).comp (hr.prodMk_nhds hx), hcost⟩
 
 /-- **SIRS epidemic population game with perturbed best responses: convergence and local rate.**
 Let `C = choice Q` be the choice function of an admissible perturbation `Q`
@@ -138,7 +147,8 @@ the closed loop `İ = (𝓑 (1 - I - R) - σ) I`, `Ṙ = γ I - ω R`,
    transmission rate problem with budget `c*` (`IsFeasible`; in particular if it attains the
    optimal rate), `r̄ = r*`, `β̄ = β*`, `υ > 0`, the costs `c` are continuous at `I*`, and a
    solution has `I(0) > 0`, `x(0) ∈ 𝕏` and `𝓑(t) ≥ 𝓑_min > σ` for all `t ≥ 0`, then
-   `𝓑(t) → β*`, `I(t) → I*`, the reward `r(t) → r*`, and `r* ⬝ᵥ C(r* - c̃(I*)) ≤ c*`.
+   `𝓑(t) → β*`, `I(t) → I*`, the reward `r(t) → r*`, the long-run average reward
+   `r(t) ⬝ᵥ x(t) → r* ⬝ᵥ C(r* - c̃(I*))`, and `r* ⬝ᵥ C(r* - c̃(I*)) ≤ c*`.
 3. **Local rate for the logit rule.** Let `Q z = μ ∑ zᵢ log zᵢ` with `μ > 0`, whose choice is the
    logit rule. If `σ < β̄` and `β⃗ᵢ < β̄ < β⃗ⱼ` for some `i` and `j`, there are `q̄` with
    `β̄ = β⃗ ⬝ᵥ C(q̄ β⃗ + r̄ - c̃(Ī))` and `υ₀ > 0` such that, for every `υ ∈ (0, υ₀)` (the other
@@ -150,15 +160,16 @@ the closed loop `İ = (𝓑 (1 - I - R) - σ) I`, `Ṙ = γ I - ω R`,
 
 Source: S. Park, J. Certório, N. C. Martins and R. J. La, *Epidemic population games and perturbed
 best response dynamics*, IEEE Trans. Automat. Control 70 (2025); arXiv:2401.15475, Theorem 1
-(item 1), Corollary 1 and the goal (P1) of the Main Problem in Section 1.3 (item 2), and
-Proposition 1 (item 3), with proofs in Appendices B and C. The source takes `β⃗₁ < ⋯ < β⃗ₙ` and
-`c₁ > ⋯ > cₙ` (Section 1.3), `σ < 𝓑_min < β̄ < β⃗ₙ` (Theorem 1), and initial states with
-`I(0) ∈ (0, 1]` and `R(0) ∈ [0, 1 - I(0)]` (Section 1.3). Not stated in the cited source: the
-condition `β⃗ᵢ < β̄` for some `i`, without which `q̄` need not exist; the explicit sign
+(item 1), Corollary 1 and Remark 3 (2) (item 2, whose limit of the long-run average reward is
+stated in Section III-A before Corollary 1), and Proposition 1 (item 3), with proofs in
+Appendices B and C. The source takes `β⃗₁ < ⋯ < β⃗ₙ` and `c₁ > ⋯ > cₙ` (Section I-C), `r̄ ≥ 0`
+(Section III), `c* > 0` (Definition 1), `σ < 𝓑_min < β̄ < β⃗ₙ` (Theorem 1), and initial states
+with `I(0) ∈ (0, 1]` and `R(0) ∈ [0, 1 - I(0)]` (Section I-C). Not stated in the cited source:
+the condition `β⃗ᵢ < β̄` for some `i`, without which `q̄` need not exist; the explicit sign
 conditions `γ > 0` and `ω > 0`; the reading of steepness with the gradient along the simplex;
-dropping the orderings, the continuity of `c` outside item 2, the bound `𝓑_min < β̄` and the
-conditions on `R(0)`; item 2 for every feasible triple; and the explicit form of local
-exponential stability in item 3. -/
+dropping the orderings, the continuity of `c` outside item 2, `r̄ ≥ 0`, `c* > 0`, the bound
+`𝓑_min < β̄`, `I(0) ≤ 1` and the conditions on `R(0)`; item 2 for every feasible triple; and the
+explicit form of local exponential stability in item 3. -/
 theorem convergence_and_local_rate :
     (∀ (P : Parameters n) (Q : (Fin n → ℝ) → ℝ), IsAdmissiblePerturbation Q →
       (∀ i, 0 < P.β i) → 0 < P.γ → 0 < P.ω → 0 < P.κ → 0 < P.υ →
@@ -180,6 +191,8 @@ theorem convergence_and_local_rate :
         (∀ t, 0 ≤ t → Bmin ≤ P.β ⬝ᵥ x t) →
         Tendsto (fun t => P.β ⬝ᵥ x t) atTop (𝓝 βs) ∧ Tendsto I atTop (𝓝 Is) ∧
           Tendsto (fun t => P.reward (I t) (q t)) atTop (𝓝 rs) ∧
+          Tendsto (fun t => P.reward (I t) (q t) ⬝ᵥ x t) atTop
+            (𝓝 (rs ⬝ᵥ choice Q (rs - P.ctilde Is))) ∧
           rs ⬝ᵥ choice Q (rs - P.ctilde Is) ≤ cstar) ∧
     (∀ (P : Parameters n) (μ : ℝ), 0 < μ → (∀ i, 0 < P.β i) → 0 < P.γ → 0 < P.ω → 0 < P.κ →
       P.σ < P.βbar → (∃ i, P.β i < P.βbar) → (∃ j, P.βbar < P.β j) →
