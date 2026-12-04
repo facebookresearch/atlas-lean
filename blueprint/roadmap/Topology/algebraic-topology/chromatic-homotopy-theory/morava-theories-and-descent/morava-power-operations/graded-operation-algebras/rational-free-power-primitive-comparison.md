@@ -1,7 +1,9 @@
 # Rational free powers are symmetric on additive operations
 
 The canonical primitive inclusion induces
+
 $$\operatorname{Sym}_{E_*}(\Gamma^q\otimes_{E_0}L_q)\otimes\mathbb Q\xrightarrow{\sim}T(L_q)\otimes\mathbb Q.$$
+
 Here Sym uses graded signs, and the base E0⊗Q need not be a field.
 
 ## Proof sketch
