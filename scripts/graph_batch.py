@@ -72,7 +72,7 @@ names its merge with a reason (see refresh_claim, merged_batch, resolved_merges,
 tool runs reads git's defaults for the settings that change a merge or a checkout (see pin_git), every command first
 refuses an active line in $GIT_DIR/info/attributes (see runner_preflight), and every merge takes
 attributes from the tree alone and refuses a configured merge driver it would reach (see merge_run), so a runner's
-configuration does not change its results.
+configuration does not change its results. It needs git 2.43 or later (see GIT_MINIMUM).
 
 base prints the last batch on REV (`HEAD` by default) and the commit the next batch starts from.
 
@@ -135,6 +135,10 @@ MERGE_SETTINGS = tuple(part for key, value in MERGE_CONFIG for part in ("-c", f"
 # none). With MERGE_CONFIG, every git command the tool and the sync it runs read them after the runner's own
 # (pin_git), so that verify's checkouts and scoped checks are every runner's.
 CHECKOUT_CONFIG = (("core.autocrlf", "false"), ("core.eol", "lf"), ("attr.tree", ""))
+# The oldest git the tool runs with (runner_preflight): every merge passes `git --attr-source` (merge_run), which is
+# new in git 2.41, and git 2.43 fixed merge-tree's crash with it. Merge-tree's --write-tree mode is new in 2.38, and
+# GIT_CONFIG_COUNT and `rev-parse --path-format` in 2.31.
+GIT_MINIMUM = (2, 43)
 # The merge drivers a merge reaches by name whatever the attributes say: merge.default's and git's own, which a
 # configured driver of the same name would replace (merge_outside).
 BUILTIN_DRIVERS = frozenset({"text", "binary", "union"})
@@ -394,7 +398,7 @@ def refresh_links(commit: str, head: str) -> tuple[str, str, str, list[tuple[str
 def refresh_problem(commit: str, through: str, chain: tuple[tuple[str, str], ...]) -> str | None:
     """Why check_refresh refuses the refreshes *chain* of the batch *commit*, made on *through*, or None when it takes
     them, without the advice check_refresh gives the pull request's author: checked once a process for each chain, as
-    each check merges whole trees."""
+    each check merges whole trees. A failure of git itself is the runner's, never the chain's: RunnerError."""
     try:
         check_refresh(commit, through, list(chain))
     except RunnerError:
@@ -402,7 +406,8 @@ def refresh_problem(commit: str, through: str, chain: tuple[tuple[str, str], ...
     except BatchError as error:
         return error.why
     except (sync.GitError, subprocess.CalledProcessError) as error:
-        return str(error)
+        raise RunnerError(f"git failed while the tool re-checked the refresh {chain[-1][0]}, which says nothing of it: "
+                          f"{error}") from None
     return None
 
 
@@ -424,12 +429,25 @@ def resolved_merges(head: str) -> dict[str, str]:
     data = blob(head, RESOLVED_PATH)
     if data is None:
         return {}
+    merges = set(merge_commits(head).values())
+    listed = resolved_lines(data, f"at {head}")
+    for merge, (number, _) in listed.items():
+        if merge not in merges:
+            raise BatchError(f"{RESOLVED_PATH}, line {number}, at {head}, lists {merge}, which is no merge of main's "
+                             "first-parent history: fix it in a reviewed pull request")
+    return {merge: reason for merge, (_, reason) in listed.items()}
+
+
+def resolved_lines(data: bytes, where: str) -> dict[str, tuple[int, str]]:
+    """The merges scripts/graph-batch-resolved.txt *data* lists, each with its line and reason, in their order: the
+    shape resolved_merges checks before main's history, which a test applies to the committed file. BatchError, naming
+    the line and *where* the file is, unless it is UTF-8 and each line is blank, a comment (`#`), or a merge's full
+    commit name, one space and a reason, no merge twice."""
     try:
         text = data.decode("utf-8")
     except UnicodeDecodeError:
-        raise BatchError(f"{RESOLVED_PATH} at {head} is not UTF-8: fix it in a reviewed pull request") from None
-    merges = set(merge_commits(head).values())
-    found: dict[str, str] = {}
+        raise BatchError(f"{RESOLVED_PATH} {where} is not UTF-8: fix it in a reviewed pull request") from None
+    found: dict[str, tuple[int, str]] = {}
     for number, line in enumerate(text.split("\n"), 1):
         if not line.strip() or line.startswith("#"):
             continue
@@ -437,12 +455,10 @@ def resolved_merges(head: str) -> dict[str, str]:
             problem = "is not a merge's full commit name, one space and a reason"
         elif match.group(1) in found:
             problem = f"lists {match.group(1)} again"
-        elif match.group(1) not in merges:
-            problem = f"lists {match.group(1)}, which is no merge of main's first-parent history"
         else:
-            found[match.group(1)] = match.group(2)
+            found[match.group(1)] = (number, match.group(2))
             continue
-        raise BatchError(f"{RESOLVED_PATH}, line {number}, at {head}, {problem}: fix it in a reviewed pull request")
+        raise BatchError(f"{RESOLVED_PATH}, line {number}, {where}, {problem}: fix it in a reviewed pull request")
     return found
 
 
@@ -1964,12 +1980,24 @@ def named_drivers(tree: str) -> frozenset[str]:
                      for token in data.decode("utf-8", "replace").split() if token.startswith("merge="))
 
 
+@functools.cache
+def git_version() -> str:
+    """What `git --version` prints."""
+    return subprocess.run(["git", "--version"], capture_output=True, text=True).stdout.strip()
+
+
 def runner_preflight() -> None:
-    """RunnerError, naming its first, when $GIT_DIR/info/attributes has an active line: one that, past a UTF-8 byte
-    order mark that starts the file and leading blanks, is neither blank nor a `#` comment. Git applies that file above
-    the tree's own attributes, whatever the command line says, to every merge, checkout and comparison, and no
-    narrower rule holds: even an attribute that changes no file can steer rename detection (`-diff`), or be a macro
-    some tree defines. main runs it before any command does anything, and merge_outside before each merge."""
+    """RunnerError when git is older than GIT_MINIMUM, naming the version found; and, naming its first, when
+    $GIT_DIR/info/attributes has an active line: one that, past a UTF-8 byte order mark that starts the file and
+    leading blanks, is neither blank nor a `#` comment. Git applies that file above the tree's own attributes, whatever
+    the command line says, to every merge, checkout and comparison, and no narrower rule holds: even an attribute that
+    changes no file can steer rename detection (`-diff`), or be a macro some tree defines. main runs it before any
+    command does anything, and merge_outside before each merge."""
+    minimum = ".".join(map(str, GIT_MINIMUM))
+    match = re.match(r"git version (\d+)\.(\d+)", git_version())
+    if not match or tuple(map(int, match.groups())) < GIT_MINIMUM:
+        raise RunnerError(f"the tool needs git {minimum} or later, for the --attr-source its merges pass: this runner "
+                          f"has {git_version() or 'no git that says its version'}. Run it with a newer git")
     path = Path(git("rev-parse", "--path-format=absolute", "--git-path", "info/attributes").decode().strip())
     if not path.is_file():
         return
@@ -2023,8 +2051,9 @@ def merge_tree(onto: str, commit: str) -> tuple[bool, str, list[str]]:
     merge (merge_run)."""
     result = merge_run(onto, commit, "--name-only", "-z")
     if result.returncode not in (0, 1):
-        raise BatchError(f"git merge-tree could not merge {commit} into {onto}: "
-                         + result.stderr.decode("utf-8", "replace").strip())
+        raise RunnerError(f"git merge-tree could not merge {commit} into {onto} (exit {result.returncode}: "
+                          f"{result.stderr.decode('utf-8', 'replace').strip()}): git itself failed, which says nothing "
+                          f"of the commits. Run the tool with a working git {'.'.join(map(str, GIT_MINIMUM))} or later")
     tree, *conflicted = [os.fsdecode(path) for path in result.stdout.split(b"\0") if path]
     return not result.returncode, tree, conflicted
 
@@ -2154,8 +2183,9 @@ def split_conflicts(head: str, commit: str, released: list[Released]) -> list[st
         if result.returncode == 1:
             found.append(item.article)
         elif result.returncode:
-            raise BatchError(f"git merge-tree could not try the split of {item.article}: "
-                             + result.stderr.decode("utf-8", "replace").strip())
+            raise RunnerError(f"git merge-tree could not try the split of {item.article} (exit {result.returncode}: "
+                              f"{result.stderr.decode('utf-8', 'replace').strip()}): git itself failed. Run the tool "
+                              f"with a working git {'.'.join(map(str, GIT_MINIMUM))} or later")
     return found
 
 

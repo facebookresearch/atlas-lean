@@ -1052,7 +1052,10 @@ refuses to merge with a configured merge driver that a merge would use, and to
 run at all when `$GIT_DIR/info/attributes` has a line that is neither blank
 nor a comment, as git applies that file above the tree's own attributes, so a
 runner's configuration does not change what it certifies. Verify from a clone
-whose `info/attributes` has none, or comment its lines out. **Publishing a
+whose `info/attributes` has none, or comment its lines out. The tool needs git
+2.43 or later, for the `--attr-source` its merges pass, and refuses an older
+git first; a failure of git itself stops it as the runner's, never as a merged
+claim's. **Publishing a
 refresh:** its first parent is the pull request's current head, so pushing it
 to the pull request's branch is a fast-forward that needs no force; its second
 parent is the commit of `main` it merges, so the pull request, whose changes
