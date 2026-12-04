@@ -10,14 +10,18 @@ module
 
 public import Domains.Biology.CancerGenomics.BirthDeathTumourTree
 public import Domains.Biology.CancerGenomics.PassengerMutationFraction
+public import Domains.Biology.PopulationGenetics.Coalescent.SFSGrowth
 public import MathlibExt.Probability.Distributions.BetaMoments
+public import MathlibExt.Probability.Distributions.Hypergeometric
 public import Mathlib.NumberTheory.Harmonic.Defs
+public import Mathlib.RingTheory.Polynomial.Bernstein
 
 import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
 import Mathlib.Analysis.SpecificLimits.Normed
 import Mathlib.MeasureTheory.Integral.ExpDecay
 import Mathlib.NumberTheory.Harmonic.EulerMascheroni
 import Mathlib.Probability.Independence.Integration
+import Mathlib.Topology.Algebra.Polynomial
 
 /-!
 # Site frequency spectrum of an exponentially growing population
@@ -49,23 +53,28 @@ These results are exact for it:
   of pairs `(k, i)` with `i < N k` and `R k i > x` is `ν / (γ x)`.
 * `integral_pow_mul_one_sub_pow` (Lemma 2.1): `∫_0^1 x^a (1 - x)^b dx = a! b! / (a + b + 1)!`
   for natural `a, b`.
-* `tsum_lintegral_sampleWeight`, `lintegral_levelSampleSpectrum` (Theorem 2): for natural
-  `2 ≤ m < n`, the binomial weights `sampleWeight n m r = C(n, m) r^m (1 - r)^(n - m)` integrate
-  against the level laws to a total of `n / (m (m - 1))`, so that for a level model
-  `∫⁻ ∑_k ∑_{i < N k} sampleWeight n m (R k i) dμ = n ν / (γ m (m - 1))`.
-* `lintegral_sampleWeight_one`, `lintegral_levelSingletons` (Theorem 3): for natural `n ≥ 1`
-  and `k`, the integral of `sampleWeight n 1` against `conditionalFractionLaw 1 (k + 1)` is
-  `n (k + 1) / ((n + k + 1)(n + k))`; for a level model, natural `n ≥ 2` and `M`, the levels
-  `k ≤ M` give
-  `∫⁻ ∑_{k ≤ M} ∑_{i < N k} sampleWeight n 1 (R k i) dμ = (ν / γ) singletonSum n M`, where
+* `tsum_lintegral_bernsteinPolynomial`, `lintegral_levelSampleSpectrum` (proof of Theorem 2): for
+  natural `2 ≤ m < n`, the Bernstein polynomial `bernsteinPolynomial ℝ n m`, whose value at `r` is
+  `C(n, m) r^m (1 - r)^(n - m)`, integrates against the level laws to a total of
+  `n / (m (m - 1))`, so that for a level model
+  `∫⁻ ∑_k ∑_{i < N k} C(n, m) R_{k,i}^m (1 - R_{k,i})^(n - m) dμ = n ν / (γ m (m - 1))`.
+* `lintegral_bernsteinPolynomial_one`, `lintegral_levelSingletons` (Theorem 3): for natural
+  `n ≥ 1` and `k`, the integral of `bernsteinPolynomial ℝ n 1` against
+  `conditionalFractionLaw 1 (k + 1)` is `n (k + 1) / ((n + k + 1)(n + k))`; for a level model,
+  natural `n ≥ 2` and `M`, the levels `k ≤ M` give
+  `∫⁻ ∑_{k ≤ M} ∑_{i < N k} n R_{k,i} (1 - R_{k,i})^(n - 1) dμ = (ν / γ) singletonSum n M`, where
   `singletonSum n M = ∑_{k=1}^{M} n k / ((n + k)(n + k - 1))`.
 * `singletonSum_eq`, `tendsto_singletonSum_div_log`: for natural `n ≥ 1` and `M`,
   `singletonSum n M = n (H_{n+M} - H_n) - (n - 1) + n (n - 1) / (n + M)` (`H` the harmonic
   numbers), and `singletonSum n M / (n log M) → 1` as `M → ∞`.
-* `integral_inv_expSize`, `le_integral_firstCoalescence` (Section 3): for `0 < γ` and `0 < N`,
-  `∫_0^t ds / (N e^{-γ s}) = (e^{γ t} - 1) / (N γ)` for every real `t`, which is
-  `(N - 1) / (N γ) < 1 / γ` at `t = γ⁻¹ log N`; and for natural `n ≥ 2` in addition,
-  `∫_0^∞ exp(-(n (n - 1) / (2 N γ)) (e^{γ t} - 1)) dt ≥ γ⁻¹ (log (2 N γ / (n (n - 1))) - 1)`.
+* `cumRate_expSize`, `le_firstCoalMean_expSize` (Section 3): for `0 < γ` and `0 < N`, the
+  population size `N(s) = N e^{-γ s}` (`N * expGrowthSize γ s`, from
+  `MathlibExt.Biology.PopulationGenetics.Coalescent.SFSGrowth`) has the cumulative coalescence
+  intensity `cumRate N(·) t = ∫_0^t N(s)⁻¹ ds = (e^{γ t} - 1) / (N γ)` for every real `t`
+  (by `SFSGrowth.cumRate_expGrowthSize`), which is `(N - 1) / (N γ) < 1 / γ` at
+  `t = γ⁻¹ log N`; and for natural `n ≥ 2` in addition, the mean first-coalescence time
+  `firstCoalMean N(·) n = ∫_0^∞ exp(-C(n, 2) cumRate N(·) s) ds` is at least
+  `γ⁻¹ (log (2 N γ / (n (n - 1))) - 1)`.
 
 **The process.** The cell tree is that of `BirthDeathTumourTree` (founders, lifetimes
 `-ln U / (b + d)`, divisions when `V < b / (b + d)`) under `noiseLaw 0`; every potential cell
@@ -73,17 +82,19 @@ These results are exact for it:
 mutation time is `birthTime c + ∑_{l ≤ j} (-ln U_{c,l}) / ν` (`mutationTime`), counted when it
 is at most the current time and before the end of the life of `c` (`MutatedBy`). The random
 counts `aboveCount` (mutations carried by more than a fraction `x` of the cells) and
-`sampleCount` (the sum over mutations of the hypergeometric weight `hypergeomWeight` of `m`
-carriers among `n` cells), the persistence event `Persists` and the number `immortalCount` of
-cells with an infinite line of descent state the source's limit theorems in
-`WantedExt.Biology.CancerGenomics.GrowingPopulationSFSWanted`.
+`sampleCount` (the sum over mutations of the hypergeometric probability
+`ProbabilityTheory.hypergeometricReal` of `m` carriers among `n` cells drawn without
+replacement), the persistence event `Persists` and the number `immortalCount` of cells with an
+infinite line of descent state Eq. (2), Theorem 1 and the sample spectrum of the proof of
+Theorem 2 for this process in `WantedExt.Biology.CancerGenomics.GrowingPopulationSFSWanted`,
+which states Theorem 2 itself for the coalescent of Section 3.
 
 ## Conventions
 
-The definitions are total. `sampleWeight` and `hypergeomWeight` use natural subtraction in their
-exponents and binomial coefficients, and `hypergeomWeight` is `0` when `C(Z, n) = 0`. In
-`mutationTime` a clock coordinate `U = 0` contributes `-ln 0 / ν = 0`, and for `ν = 0` every
-summand is `0`. Counts of infinitely many mutations are `⊤` in `aboveCount` and `sampleCount`.
+The definitions are total. In `sampleCount`, `hypergeometricReal Z f n m` uses natural
+subtraction, and it is `0` when `m > n` or `C(Z, n) = 0`. In `mutationTime` a clock coordinate
+`U = 0` contributes `-ln 0 / ν = 0`, and for `ν = 0` every summand is `0`. Counts of infinitely
+many mutations are `⊤` in `aboveCount` and `sampleCount`.
 
 ## References
 
@@ -92,8 +103,8 @@ summand is `0`. Counts of infinitely many mutations are `⊤` in `aboveCount` an
   arXiv:1302.2742, Section 1.1 (Theorems 1–3, Eqs. (1), (2), (5)), Section 2 (proofs of Theorems
   1–3, Eq. (24), Lemma 2.1 (Eq. (25)), evaluation of the constant), Section 3 (Theorem 8, the
   time change and Eq. (31)). Locators refer to the arXiv version.
-* N. O'Connell, *Yule process approximation for the skeleton of a branching process*, J. Appl.
-  Probab. 30 (1993), 725–729.
+* N. O'Connell, *Yule approximation for the skeleton of a branching process*, J. Appl. Probab.
+  30 (1993), 725–729.
 -/
 
 @[expose] public section
@@ -107,6 +118,10 @@ open Domains.Biology.CancerGenomics.BirthDeathTumourTree
 open Domains.Biology.CancerGenomics.PassengerMutationFraction (conditionalFractionLaw
   conditionalFractionLaw_eq_beta fractionLaw fractionLaw_tail fractionLaw_pure_birth_eq_beta
   isProbabilityMeasure_fractionLaw)
+open MathlibExt.Biology.PopulationGenetics.Coalescent.VariableSFS (cumRate firstCoalMean
+  firstCoalMean_eq_integral)
+open MathlibExt.Biology.PopulationGenetics.Coalescent.SFSGrowth (expGrowthSize
+  cumRate_expGrowthSize)
 
 /-! ### Lemma 2.1 -/
 
@@ -141,14 +156,13 @@ theorem integral_pow_mul_one_sub_pow (a b : ℕ) :
 
 /-! ### The level model -/
 
-/-- **Binomial sampling weight.** For natural `n, m` and real `r`,
-`sampleWeight n m r = C(n, m) r^m (1 - r)^(n - m)`, with natural subtraction in the exponent. -/
-noncomputable def sampleWeight (n m : ℕ) (r : ℝ) : ℝ :=
-  n.choose m * r ^ m * (1 - r) ^ (n - m)
+private lemma bernsteinPolynomial_eval (n m : ℕ) (r : ℝ) :
+    (bernsteinPolynomial ℝ n m).eval r = n.choose m * r ^ m * (1 - r) ^ (n - m) := by
+  simp [bernsteinPolynomial]
 
-private theorem continuous_sampleWeight (n m : ℕ) : Continuous (sampleWeight n m) := by
-  unfold sampleWeight
-  fun_prop
+private lemma measurable_ofReal_bernsteinPolynomial (n m : ℕ) :
+    Measurable fun r : ℝ ↦ ENNReal.ofReal ((bernsteinPolynomial ℝ n m).eval r) :=
+  ENNReal.measurable_ofReal.comp (bernsteinPolynomial ℝ n m).continuous.measurable
 
 private lemma lintegral_nat_eq_tsum {Ω : Type*} [MeasurableSpace Ω] {μ : Measure Ω}
     {N : Ω → ℕ} (hN : Measurable N) :
@@ -322,35 +336,37 @@ private lemma lintegral_conditionalFractionLaw_succ (k : ℕ) {f : ℝ → ℝ�
     lintegral_withDensity_eq_lintegral_mul _ (by fun_prop) hf]
   simp
 
-/-- **Sum of the level sampling probabilities (Theorem 2, `2 ≤ m < n`).** For natural `m, n`
-with `2 ≤ m < n`, the sum over `k ∈ ℕ` of
-`∫⁻ C(n, m) r^m (1 - r)^(n - m) d(conditionalFractionLaw 1 k)(r)` is `n / (m (m - 1))`.
+/-- **Sum of the level sampling probabilities (proof of Theorem 2, `2 ≤ m < n`).** For natural
+`m, n` with `2 ≤ m < n`, the sum over `k ∈ ℕ` of the integrals of the Bernstein polynomial
+`bernsteinPolynomial ℝ n m`, whose value at `r` is `C(n, m) r^m (1 - r)^(n - m)`, against
+`conditionalFractionLaw 1 k` is `n / (m (m - 1))`.
 
-Source: R. Durrett, Ann. Appl. Probab. 23(1) (2013), arXiv:1302.2742, Section 1.1, Theorem 2
-(Eq. (5), `2 ≤ m < n`), and its proof in Section 2 (sampling `n` individuals from the population
-spectrum of Theorem 1, with Lemma 2.1). -/
-theorem tsum_lintegral_sampleWeight {n m : ℕ} (hm : 2 ≤ m) (hmn : m < n) :
-    ∑' k, ∫⁻ r, ENNReal.ofReal (sampleWeight n m r) ∂conditionalFractionLaw 1 k =
+Source: R. Durrett, Ann. Appl. Probab. 23(1) (2013), arXiv:1302.2742, Section 2, proof of
+Theorem 2 (sampling `n` individuals from the population spectrum of Theorem 1, with
+Lemma 2.1). -/
+theorem tsum_lintegral_bernsteinPolynomial {n m : ℕ} (hm : 2 ≤ m) (hmn : m < n) :
+    ∑' k, ∫⁻ r, ENNReal.ofReal ((bernsteinPolynomial ℝ n m).eval r) ∂conditionalFractionLaw 1 k =
       ENNReal.ofReal (n / (m * (m - 1))) := by
   rw [tsum_eq_zero_add' CompleteLattice.summable]
-  have h0 : ∫⁻ r, ENNReal.ofReal (sampleWeight n m r) ∂conditionalFractionLaw 1 0 = 0 := by
-    simp only [conditionalFractionLaw, ↓reduceIte, lintegral_dirac, sampleWeight, sub_self]
+  have h0 : ∫⁻ r, ENNReal.ofReal ((bernsteinPolynomial ℝ n m).eval r)
+      ∂conditionalFractionLaw 1 0 = 0 := by
+    simp only [conditionalFractionLaw, ↓reduceIte, lintegral_dirac, bernsteinPolynomial_eval,
+      sub_self]
     rw [zero_pow (by omega)]
     simp
   rw [h0, zero_add]
   let w : ℝ → ℝ := fun x ↦ (n.choose m : ℝ) * (x ^ (m - 2) * (1 - x) ^ (n - m))
   have hwc : Continuous w := by fun_prop
-  have hsw : Measurable fun r ↦ ENNReal.ofReal (sampleWeight n m r) :=
-    ENNReal.measurable_ofReal.comp (continuous_sampleWeight n m).measurable
+  have hsw := measurable_ofReal_bernsteinPolynomial n m
   simp_rw [lintegral_conditionalFractionLaw_succ _ hsw]
   rw [← lintegral_tsum (μ := volume.restrict (Set.Ioc 0 1))
     (f := fun (k : ℕ) x ↦ ENNReal.ofReal (((k : ℝ) + 1) * (1 - x) ^ k) *
-      ENNReal.ofReal (sampleWeight n m x))
+      ENNReal.ofReal ((bernsteinPolynomial ℝ n m).eval x))
     fun k ↦ ((Measurable.ennreal_ofReal (by fun_prop)).mul hsw).aemeasurable]
   simp_rw [ENNReal.tsum_mul_right]
   have hpt : ∀ x ∈ Set.Ioc (0 : ℝ) 1,
       (∑' k : ℕ, ENNReal.ofReal (((k : ℝ) + 1) * (1 - x) ^ k)) *
-        ENNReal.ofReal (sampleWeight n m x) = ENNReal.ofReal (w x) := by
+        ENNReal.ofReal ((bernsteinPolynomial ℝ n m).eval x) = ENNReal.ofReal (w x) := by
     intro x hx
     have h0 : 0 ≤ 1 - x := by linarith [hx.2]
     have h1 : 1 - x < 1 := by linarith [hx.1]
@@ -359,7 +375,7 @@ theorem tsum_lintegral_sampleWeight {n m : ℕ} (hm : 2 ≤ m) (hmn : m < n) :
       ← ENNReal.ofReal_mul (by positivity)]
     congr 1
     obtain ⟨j, rfl⟩ : ∃ j, m = j + 2 := ⟨m - 2, by omega⟩
-    simp only [w, sampleWeight, sub_sub_cancel, show j + 2 - 2 = j by omega]
+    simp only [w, bernsteinPolynomial_eval, sub_sub_cancel, show j + 2 - 2 = j by omega]
     have : x ≠ 0 := hx.1.ne'
     field_simp
     ring
@@ -374,15 +390,15 @@ theorem tsum_lintegral_sampleWeight {n m : ℕ} (hm : 2 ≤ m) (hmn : m < n) :
   rw [intervalIntegral.integral_const_mul, integral_pow_mul_one_sub_pow,
     factorial_identity hm hmn]
 
-/-- **Expected sample spectrum of the level model, expectation form (Theorem 2, `2 ≤ m < n`).**
-Let `0 ≤ ν`, `0 < γ` and natural `m, n` with `2 ≤ m < n`. On a measurable space `Ω` with a
-measure `μ`, let `N k` be measurable `ℕ`-valued counts with `∫⁻ N k dμ = ν / γ`, and `R k i`
-measurable real variables with law `conditionalFractionLaw 1 k`, with `N k` and `R k i`
-independent for all `k, i`. Then
+/-- **Expected sample spectrum of the level model, expectation form (proof of Theorem 2,
+`2 ≤ m < n`).** Let `0 ≤ ν`, `0 < γ` and natural `m, n` with `2 ≤ m < n`. On a measurable space
+`Ω` with a measure `μ`, let `N k` be measurable `ℕ`-valued counts with `∫⁻ N k dμ = ν / γ`, and
+`R k i` measurable real variables with law `conditionalFractionLaw 1 k`, with `N k` and `R k i`
+independent for all `k, i`. Then, with `bernsteinPolynomial ℝ n m` evaluated at `R k i`,
 `∫⁻ ∑_k ∑_{i < N k} C(n, m) R_{k,i}^m (1 - R_{k,i})^(n - m) dμ = n ν / (γ m (m - 1))`.
 
-Source: R. Durrett, Ann. Appl. Probab. 23(1) (2013), arXiv:1302.2742, Section 1.1, Theorem 2
-(Eq. (5), `2 ≤ m < n`), and its proof in Section 2. -/
+Source: R. Durrett, Ann. Appl. Probab. 23(1) (2013), arXiv:1302.2742, Section 2, proof of
+Theorem 2 (the value `n ν / (γ m (m - 1))` of Eq. (5), `2 ≤ m < n`). -/
 theorem lintegral_levelSampleSpectrum {Ω : Type*} [MeasurableSpace Ω] {μ : Measure Ω}
     {N : ℕ → Ω → ℕ} {R : ℕ → ℕ → Ω → ℝ} {ν γ : ℝ} {n m : ℕ} (hν : 0 ≤ ν) (hγ : 0 < γ)
     (hm : 2 ≤ m) (hmn : m < n) (hN : ∀ k, Measurable (N k)) (hR : ∀ k i, Measurable (R k i))
@@ -390,15 +406,17 @@ theorem lintegral_levelSampleSpectrum {Ω : Type*} [MeasurableSpace Ω] {μ : Me
     (hlaw : ∀ k i, HasLaw (R k i) (conditionalFractionLaw 1 k) μ)
     (hind : ∀ k i, IndepFun (N k) (R k i) μ) :
     ∫⁻ ω, ∑' k, ∑' i,
-        (if i < N k ω then ENNReal.ofReal (sampleWeight n m (R k i ω)) else 0) ∂μ =
+        (if i < N k ω then ENNReal.ofReal ((bernsteinPolynomial ℝ n m).eval (R k i ω)) else 0)
+        ∂μ =
       ENNReal.ofReal (n * ν / (γ * (m * (m - 1)))) := by
-  have hg (k : ℕ) : Measurable fun r ↦ ENNReal.ofReal (sampleWeight n m r) :=
-    ENNReal.measurable_ofReal.comp (continuous_sampleWeight n m).measurable
-  rw [lintegral_tsum_levels (g := fun _ r ↦ ENNReal.ofReal (sampleWeight n m r))
-    (c := fun k ↦ ∫⁻ r, ENNReal.ofReal (sampleWeight n m r) ∂conditionalFractionLaw 1 k)
+  have hg (k : ℕ) : Measurable fun r ↦ ENNReal.ofReal ((bernsteinPolynomial ℝ n m).eval r) :=
+    measurable_ofReal_bernsteinPolynomial n m
+  rw [lintegral_tsum_levels (g := fun _ r ↦ ENNReal.ofReal ((bernsteinPolynomial ℝ n m).eval r))
+    (c := fun k ↦ ∫⁻ r, ENNReal.ofReal ((bernsteinPolynomial ℝ n m).eval r)
+      ∂conditionalFractionLaw 1 k)
     hN hR hg hind fun k i ↦ (hlaw k i).lintegral_comp (hg k).aemeasurable]
   simp_rw [hmean]
-  rw [ENNReal.tsum_mul_left, tsum_lintegral_sampleWeight hm hmn,
+  rw [ENNReal.tsum_mul_left, tsum_lintegral_bernsteinPolynomial hm hmn,
     ← ENNReal.ofReal_mul (div_nonneg hν hγ.le)]
   congr 1
   have : (m : ℝ) * (m - 1) ≠ 0 := by
@@ -409,27 +427,30 @@ theorem lintegral_levelSampleSpectrum {Ω : Type*} [MeasurableSpace Ω] {μ : Me
 
 /-! ### Theorem 3: singletons -/
 
-/-- **Singleton probability at one level (Theorem 3).** For natural `n ≥ 1` and `k`,
-`∫⁻ n r (1 - r)^(n - 1) d(conditionalFractionLaw 1 (k + 1))(r) = n (k + 1) / ((n + k + 1)(n + k))`.
+/-- **Singleton probability at one level (Theorem 3).** For natural `n ≥ 1` and `k`, the integral
+of the Bernstein polynomial `bernsteinPolynomial ℝ n 1`, whose value at `r` is
+`n r (1 - r)^(n - 1)`, against `conditionalFractionLaw 1 (k + 1)` is
+`n (k + 1) / ((n + k + 1)(n + k))`.
 
 Source: R. Durrett, Ann. Appl. Probab. 23(1) (2013), arXiv:1302.2742, Section 2, proof of
 Theorem 3 (a mutation of a level with `k + 1` break points is carried by exactly one of `n`
 sample points with probability `n / (n + k + 1) · (k + 1) / (n + k)`). -/
-theorem lintegral_sampleWeight_one {n : ℕ} (hn : 1 ≤ n) (k : ℕ) :
-    ∫⁻ r, ENNReal.ofReal (sampleWeight n 1 r) ∂conditionalFractionLaw 1 (k + 1) =
+theorem lintegral_bernsteinPolynomial_one {n : ℕ} (hn : 1 ≤ n) (k : ℕ) :
+    ∫⁻ r, ENNReal.ofReal ((bernsteinPolynomial ℝ n 1).eval r) ∂conditionalFractionLaw 1 (k + 1) =
       ENNReal.ofReal (n * (k + 1) / ((n + k + 1) * (n + k))) := by
-  rw [lintegral_conditionalFractionLaw_succ k (f := fun r ↦ ENNReal.ofReal (sampleWeight n 1 r))
-    (continuous_sampleWeight n 1).measurable.ennreal_ofReal]
+  rw [lintegral_conditionalFractionLaw_succ k
+    (f := fun r ↦ ENNReal.ofReal ((bernsteinPolynomial ℝ n 1).eval r))
+    (measurable_ofReal_bernsteinPolynomial n 1)]
   obtain ⟨p, rfl⟩ : ∃ p, n = p + 1 := ⟨n - 1, by omega⟩
   let w : ℝ → ℝ := fun x ↦ ((p + 1 : ℕ) : ℝ) * ((k : ℝ) + 1) * (x ^ 1 * (1 - x) ^ (p + k))
   have hwc : Continuous w := by fun_prop
   have hpt : ∀ x ∈ Set.Ioc (0 : ℝ) 1, ENNReal.ofReal (((k : ℝ) + 1) * (1 - x) ^ k) *
-      ENNReal.ofReal (sampleWeight (p + 1) 1 x) = ENNReal.ofReal (w x) := by
+      ENNReal.ofReal ((bernsteinPolynomial ℝ (p + 1) 1).eval x) = ENNReal.ofReal (w x) := by
     intro x hx
     have h0 : 0 ≤ 1 - x := by linarith [hx.2]
     rw [← ENNReal.ofReal_mul (mul_nonneg (by positivity) (pow_nonneg h0 _))]
     congr 1
-    simp only [w, sampleWeight, Nat.choose_one_right, pow_one, Nat.add_sub_cancel]
+    simp only [w, bernsteinPolynomial_eval, Nat.choose_one_right, pow_one, Nat.add_sub_cancel]
     ring
   rw [setLIntegral_congr_fun measurableSet_Ioc hpt,
     ← ofReal_integral_eq_lintegral_ofReal (hwc.integrableOn_Icc.mono_set Set.Ioc_subset_Icc_self)
@@ -458,7 +479,8 @@ noncomputable def singletonSum (n M : ℕ) : ℝ :=
 and natural `n ≥ 2` and `M`. On a measurable space `Ω` with a measure `μ`, let `N k` be measurable
 `ℕ`-valued counts with `∫⁻ N k dμ = ν / γ`, and `R k i` measurable real variables with law
 `conditionalFractionLaw 1 k`, with `N k` and `R k i` independent for all `k, i`. Then the expected
-number of mutations of the levels `k ≤ M` carried by exactly one of `n` sample points,
+number of mutations of the levels `k ≤ M` carried by exactly one of `n` sample points, with
+`bernsteinPolynomial ℝ n 1` evaluated at `R k i`,
 `∫⁻ ∑_{k ≤ M} ∑_{i < N k} n R_{k,i} (1 - R_{k,i})^(n - 1) dμ`, is `(ν / γ) singletonSum n M`.
 
 Source: R. Durrett, Ann. Appl. Probab. 23(1) (2013), arXiv:1302.2742, Section 1.1, Theorem 3
@@ -470,38 +492,39 @@ theorem lintegral_levelSingletons {Ω : Type*} [MeasurableSpace Ω] {μ : Measur
     (hlaw : ∀ k i, HasLaw (R k i) (conditionalFractionLaw 1 k) μ)
     (hind : ∀ k i, IndepFun (N k) (R k i) μ) :
     ∫⁻ ω, ∑' k, ∑' i, (if i < N k ω then
-        (if k ≤ M then ENNReal.ofReal (sampleWeight n 1 (R k i ω)) else 0) else 0) ∂μ =
+        (if k ≤ M then ENNReal.ofReal ((bernsteinPolynomial ℝ n 1).eval (R k i ω)) else 0)
+        else 0) ∂μ =
       ENNReal.ofReal (ν / γ * singletonSum n M) := by
-  have hsw : Measurable fun r ↦ ENNReal.ofReal (sampleWeight n 1 r) :=
-    ENNReal.measurable_ofReal.comp (continuous_sampleWeight n 1).measurable
+  have hsw := measurable_ofReal_bernsteinPolynomial n 1
   have hg (k : ℕ) : Measurable fun r ↦
-      if k ≤ M then ENNReal.ofReal (sampleWeight n 1 r) else 0 := by
+      if k ≤ M then ENNReal.ofReal ((bernsteinPolynomial ℝ n 1).eval r) else 0 := by
     split_ifs
     · exact hsw
     · exact measurable_const
   let c : ℕ → ℝ≥0∞ := fun k ↦ if k ∈ Finset.Icc 1 M then
     ENNReal.ofReal ((n * k : ℝ) / ((n + k) * (n + k - 1))) else 0
-  have hc (k i : ℕ) :
-      ∫⁻ ω, (if k ≤ M then ENNReal.ofReal (sampleWeight n 1 (R k i ω)) else 0) ∂μ = c k := by
+  have hc (k i : ℕ) : ∫⁻ ω, (if k ≤ M then
+      ENNReal.ofReal ((bernsteinPolynomial ℝ n 1).eval (R k i ω)) else 0) ∂μ = c k := by
     rw [(hlaw k i).lintegral_comp (f := fun r ↦
-      if k ≤ M then ENNReal.ofReal (sampleWeight n 1 r) else 0) (hg k).aemeasurable]
+      if k ≤ M then ENNReal.ofReal ((bernsteinPolynomial ℝ n 1).eval r) else 0)
+      (hg k).aemeasurable]
     by_cases hkM : k ≤ M
     · rcases k with _ | k
       · have h0 : (0 : ℕ) ∉ Finset.Icc 1 M := by simp
-        simp only [hkM, c, h0, ↓reduceIte, conditionalFractionLaw, lintegral_dirac, sampleWeight,
-          sub_self]
+        simp only [hkM, c, h0, ↓reduceIte, conditionalFractionLaw, lintegral_dirac,
+          bernsteinPolynomial_eval, sub_self]
         rw [zero_pow (by omega)]
         simp
       · have h1 : k + 1 ∈ Finset.Icc 1 M := Finset.mem_Icc.mpr ⟨by omega, hkM⟩
         simp only [hkM, c, h1, ↓reduceIte]
-        rw [lintegral_sampleWeight_one (by omega) k]
+        rw [lintegral_bernsteinPolynomial_one (by omega) k]
         congr 1
         push_cast
         ring_nf
     · have h1 : k ∉ Finset.Icc 1 M := fun h ↦ hkM (Finset.mem_Icc.mp h).2
       simp only [hkM, c, h1, ↓reduceIte, lintegral_zero]
   rw [lintegral_tsum_levels (g := fun k r ↦
-      if k ≤ M then ENNReal.ofReal (sampleWeight n 1 r) else 0) hN hR hg hind hc]
+      if k ≤ M then ENNReal.ofReal ((bernsteinPolynomial ℝ n 1).eval r) else 0) hN hR hg hind hc]
   simp_rw [hmean]
   have hnn : ∀ k ∈ Finset.Icc 1 M, (0 : ℝ) ≤ (n * k : ℝ) / ((n + k) * (n + k - 1)) := by
     intro k hk
@@ -583,30 +606,25 @@ theorem tendsto_singletonSum_div_log {n : ℕ} (hn : 1 ≤ n) :
 /-! ### Section 3: the time change for an exponentially declining size -/
 
 /-- **Time change for an exponentially declining population size (Section 3).** For `0 < γ` and
-`0 < N`, with `N(s) = N e^{-γ s}`: `∫_0^t N(s)⁻¹ ds = (e^{γ t} - 1) / (N γ)` for every real `t`;
-at `t = γ⁻¹ log N` this is `(N - 1) / (N γ)`, and `(N - 1) / (N γ) < 1 / γ`.
+`0 < N`, the population size `N(s) = N e^{-γ s}` (`N * expGrowthSize γ s`) has the cumulative
+coalescence intensity `cumRate N(·) t = ∫_0^t N(s)⁻¹ ds = (e^{γ t} - 1) / (N γ)` for every real
+`t`; at `t = γ⁻¹ log N` this is `(N - 1) / (N γ)`, and `(N - 1) / (N γ) < 1 / γ`.
 
 Source: R. Durrett, Ann. Appl. Probab. 23(1) (2013), arXiv:1302.2742, Section 3, after
 Theorem 8 (the interval `[0, γ⁻¹ log N)` is mapped to an interval of length
 `(N - 1) / (N γ) < 1 / γ`). -/
-theorem integral_inv_expSize {γ N : ℝ} (hγ : 0 < γ) (hN : 0 < N) :
-    (∀ t, ∫ s in (0 : ℝ)..t, (N * Real.exp (-(γ * s)))⁻¹ =
-        (Real.exp (γ * t) - 1) / (N * γ)) ∧
-      ∫ s in (0 : ℝ)..(Real.log N / γ), (N * Real.exp (-(γ * s)))⁻¹ = (N - 1) / (N * γ) ∧
+theorem cumRate_expSize {γ N : ℝ} (hγ : 0 < γ) (hN : 0 < N) :
+    (∀ t, cumRate (fun s ↦ N * expGrowthSize γ s) t = (Real.exp (γ * t) - 1) / (N * γ)) ∧
+      cumRate (fun s ↦ N * expGrowthSize γ s) (Real.log N / γ) = (N - 1) / (N * γ) ∧
       (N - 1) / (N * γ) < 1 / γ := by
-  have hd (s : ℝ) : HasDerivAt (fun s ↦ Real.exp (γ * s) / (N * γ))
-      ((N * Real.exp (-(γ * s)))⁻¹) s := by
-    have h := (((hasDerivAt_id' s).const_mul γ).exp).div_const (N * γ)
-    convert h using 1
-    rw [Real.exp_neg]
-    field_simp
-  have hint (t : ℝ) : ∫ s in (0 : ℝ)..t, (N * Real.exp (-(γ * s)))⁻¹ =
+  have hint (t : ℝ) : cumRate (fun s ↦ N * expGrowthSize γ s) t =
       (Real.exp (γ * t) - 1) / (N * γ) := by
-    rw [intervalIntegral.integral_eq_sub_of_hasDerivAt (fun s _ ↦ hd s)
-      (((by fun_prop : Continuous fun s : ℝ ↦ N * Real.exp (-(γ * s))).inv₀ fun s ↦
-        (mul_pos hN (Real.exp_pos _)).ne').intervalIntegrable ..)]
-    simp only [mul_zero, Real.exp_zero]
-    ring
+    have h : cumRate (fun s ↦ N * expGrowthSize γ s) t =
+        N⁻¹ * cumRate (expGrowthSize γ) t := by
+      simp only [cumRate, mul_inv]
+      exact intervalIntegral.integral_const_mul _ _
+    rw [h, cumRate_expGrowthSize hγ.ne' t]
+    field_simp
   refine ⟨hint, ?_, ?_⟩
   · rw [hint, mul_div_cancel₀ _ hγ.ne', Real.exp_log hN]
   · rw [div_lt_div_iff₀ (by positivity) hγ]
@@ -668,22 +686,27 @@ private lemma le_integral_exp_neg_mul {γ c : ℝ} (hγ : 0 < γ) (hc : 0 < c) :
         setIntegral_mono_set hint (ae_restrict_of_forall_mem measurableSet_Ioi fun t _ ↦ hf0 t)
           (ae_of_all _ fun t ht ↦ Set.Ioc_subset_Ioi_self ht)
 
-/-- **Lower bound on the first coalescence time (Eq. (31)).** For `0 < γ`, `0 < N` and natural
-`n ≥ 2`,
-`γ⁻¹ (log (2 N γ / (n (n - 1))) - 1) ≤ ∫_0^∞ exp(-(n (n - 1) / (2 N γ)) (e^{γ t} - 1)) dt`.
+/-- **Lower bound on the mean first coalescence time (Eq. (31)).** For `0 < γ`, `0 < N` and
+natural `n ≥ 2`, the mean first-coalescence time of `n` lineages under the population size
+`N(s) = N e^{-γ s}`, `firstCoalMean N(·) n = ∫_0^∞ exp(-C(n, 2) cumRate N(·) s) ds`, satisfies
+`γ⁻¹ (log (2 N γ / (n (n - 1))) - 1) ≤ firstCoalMean N(·) n`.
 
 Source: R. Durrett, Ann. Appl. Probab. 23(1) (2013), arXiv:1302.2742, Section 3, Eq. (31) (the
-integrand is the tail `P(T_n > t)` of the first coalescence time under `N(t) = N e^{-γ t}`, read
-from Eq. (29)). -/
-theorem le_integral_firstCoalescence {γ N : ℝ} {n : ℕ} (hγ : 0 < γ) (hN : 0 < N) (hn : 2 ≤ n) :
+integrand is the tail `P(T_n > t) = exp(-(n (n - 1) / (2 N γ)) (e^{γ t} - 1))` of the first
+coalescence time, read from Eq. (29)). -/
+theorem le_firstCoalMean_expSize {γ N : ℝ} {n : ℕ} (hγ : 0 < γ) (hN : 0 < N) (hn : 2 ≤ n) :
     (Real.log (2 * N * γ / (n * (n - 1))) - 1) / γ ≤
-      ∫ t in Set.Ioi (0 : ℝ),
-        Real.exp (-(n * (n - 1) / (2 * N * γ) * (Real.exp (γ * t) - 1))) := by
+      firstCoalMean (fun s ↦ N * expGrowthSize γ s) n := by
   have hn2 : (2 : ℝ) ≤ n := by exact_mod_cast hn
   have hc : 0 < (n : ℝ) * (n - 1) / (2 * N * γ) := by
     apply div_pos (by nlinarith) (by positivity)
   have h := le_integral_exp_neg_mul hγ hc
-  rwa [inv_div] at h
+  rw [inv_div] at h
+  rw [firstCoalMean_eq_integral]
+  refine h.trans_eq (setIntegral_congr_fun measurableSet_Ioi fun s _ ↦ ?_)
+  rw [(cumRate_expSize hγ hN).1 s, Nat.cast_choose_two]
+  congr 1
+  field_simp
 
 /-! ### The birth–death process with neutral mutations at a constant rate -/
 
@@ -737,19 +760,15 @@ noncomputable def immortalCount (N₀ : ℕ) (b d t : ℝ) (ω : Noise) : ℕ :=
   {c | IsAlive N₀ b d ω t c ∧
     ∀ s, t ≤ s → ∃ c', IsDescendant c c' ∧ IsAlive N₀ b d ω s c'}.ncard
 
-/-- **Hypergeometric weight.** For natural `Z, f, n, m`,
-`hypergeomWeight Z f n m = C(f, m) C(Z - f, n - m) / C(Z, n)`, with natural subtraction and
-real division (`0` when `C(Z, n) = 0`). -/
-noncomputable def hypergeomWeight (Z f n m : ℕ) : ℝ :=
-  (f.choose m * (Z - f).choose (n - m) : ℝ) / Z.choose n
-
 /-- **Sample spectrum given the cell tree.** `sampleCount N₀ b d ν t n m ω ∈ ℝ≥0∞` is the sum,
 over the pairs `(c, j)` with `MutatedBy N₀ b d ν t ω (c, j)`, of
-`ENNReal.ofReal (hypergeomWeight (Z(t)) (familySize c) n m)`, with `Z(t) = popSize N₀ b d t` and
-`familySize c` evaluated at time `t`. -/
+`ENNReal.ofReal (hypergeometricReal Z(t) (familySize c) n m)`, the hypergeometric probability
+`C(familySize c, m) C(Z(t) - familySize c, n - m) / C(Z(t), n)` (`0` for `m > n`) that exactly
+`m` of `n` cells drawn without replacement from the `Z(t) = popSize N₀ b d t` cells alive at time
+`t` descend from `c`, with `familySize c` evaluated at time `t`. -/
 noncomputable def sampleCount (N₀ : ℕ) (b d ν t : ℝ) (n m : ℕ) (ω : MutationNoise) : ℝ≥0∞ :=
   ∑' cj : Cell × ℕ, {cj : Cell × ℕ | MutatedBy N₀ b d ν t ω cj}.indicator
-    (fun cj ↦ ENNReal.ofReal
-      (hypergeomWeight (popSize N₀ b d t ω.1) (familySize N₀ b d t ω.1 cj.1) n m)) cj
+    (fun cj ↦ ENNReal.ofReal (hypergeometricReal (popSize N₀ b d t ω.1)
+      (familySize N₀ b d t ω.1 cj.1) n m)) cj
 
 end Domains.Biology.CancerGenomics.GrowingPopulationSFS

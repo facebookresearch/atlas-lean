@@ -12,8 +12,8 @@ public import Domains.Biology.CancerGenomics.GrowingPopulationSFS
 
 /-! Tests for the site frequency spectrum of an exponentially growing population.
 
-Level model: values of `sampleWeight`, `singletonSum` (including the closed form at `n = 2`,
-`M = 1`) and Lemma 2.1 at `a = b = 1`.
+Level model: values of `singletonSum` (including the closed form at `n = 2`, `M = 1`) and
+Lemma 2.1 at `a = b = 1`.
 
 Noise law: under `mutationNoiseLaw` a mutation clock coordinate is at most `1/2` with
 probability `1/2` (not `1`), and a founder receives `1` mutation at birth with probability `0`.
@@ -21,8 +21,12 @@ probability `1/2` (not `1`), and a founder receives `1` mutation at birth with p
 Process: on the noise `ω₀` with rates `b = 1`, `d = 0` and mutation rate `ν = 2`, every cell
 lives `log 2`, divides, and its mutation clocks tick every `log 2 / 2`; on `[0, log 2)` the
 founder is the only cell alive, and at time `log 2 / 2` its first mutation is the only one that
-has arisen, carried by the whole population. On `ω₁` no cell divides, so the founder dies at
-`log 2` and the tree does not persist. -/
+has arisen, carried by the whole population. On `[log 2, 2 log 2)` its two children are alive,
+and at time `3 log 2 / 2` three mutations have arisen: the founder's, carried by both children,
+and one of each child, carried by that child alone; one cell drawn from the two then carries
+`2` of them in expectation (`5` if the population and family sizes were swapped in
+`hypergeometricReal`). On `ω₁` no cell divides, so the founder dies at `log 2` and the tree does
+not persist. -/
 
 @[expose] public section
 
@@ -35,14 +39,6 @@ open Domains.Biology.CancerGenomics.GrowingPopulationSFS
 namespace DomainsTest.Biology.CancerGenomics.GrowingPopulationSFS
 
 /-! ### The level model -/
-
-example : sampleWeight 2 1 (1 / 2) = 1 / 2 := by norm_num [sampleWeight]
-
-example : sampleWeight 3 3 1 = 1 := by norm_num [sampleWeight]
-
-example : sampleWeight 3 2 1 = 0 := by norm_num [sampleWeight]
-
-example : sampleWeight 2 3 (1 / 2) = 0 := by norm_num [sampleWeight]
 
 example : singletonSum 2 0 = 0 := by simp [singletonSum]
 
@@ -254,16 +250,9 @@ example : aboveCount 1 1 0 2 (Real.log 2 / 2) 1 ω₀ = 0 := by
   rw [aboveCount, h]
   simp
 
-example : hypergeomWeight 2 2 2 2 = 1 := by norm_num [hypergeomWeight]
-
-example : hypergeomWeight 4 2 2 1 = 2 / 3 := by
-  rw [hypergeomWeight, show Nat.choose 4 2 = 6 by decide]
-  norm_num
-
-example : hypergeomWeight 2 2 2 1 = 0 := by norm_num [hypergeomWeight]
-
 theorem sampleCount_ω₀ (m : ℕ) :
-    sampleCount 1 1 0 2 (Real.log 2 / 2) 1 m ω₀ = ENNReal.ofReal (hypergeomWeight 1 1 1 m) := by
+    sampleCount 1 1 0 2 (Real.log 2 / 2) 1 m ω₀ =
+      ENNReal.ofReal (hypergeometricReal 1 1 1 m) := by
   have hL := log_two_pos'
   have h₀ : (0 : ℝ) ≤ Real.log 2 / 2 := by positivity
   have h₁ : Real.log 2 / 2 < Real.log 2 := by linarith
@@ -278,11 +267,138 @@ theorem sampleCount_ω₀ (m : ℕ) :
 -- once, never zero times.
 example : sampleCount 1 1 0 2 (Real.log 2 / 2) 1 1 ω₀ = 1 := by
   rw [sampleCount_ω₀]
-  norm_num [hypergeomWeight]
+  norm_num [hypergeometricReal]
 
 example : sampleCount 1 1 0 2 (Real.log 2 / 2) 1 0 ω₀ = 0 := by
   rw [sampleCount_ω₀]
-  norm_num [hypergeomWeight]
+  norm_num [hypergeometricReal]
+
+/-- On `[k log 2, (k + 1) log 2)` the cells of `ω₀` alive are those of generation `k`. -/
+theorem isAlive_ω₀_iff {k : ℕ} {t : ℝ} (h₁ : k * Real.log 2 ≤ t)
+    (h₂ : t < (k + 1) * Real.log 2) (i : ℕ) (p : List Bool) :
+    IsAlive 1 1 0 ω₀.1 t (i, p) ↔ i = 0 ∧ p.length = k := by
+  have hL := log_two_pos'
+  simp only [IsAlive, BornBy, isBorn_ω₀, birthTime_ω₀, lifetime_ω₀]
+  constructor
+  · rintro ⟨⟨hi, hle⟩, hlt⟩
+    have a : (p.length : ℝ) < k + 1 := by
+      by_contra h
+      push Not at h
+      nlinarith
+    have b : (k : ℝ) < p.length + 1 := by
+      by_contra h
+      push Not at h
+      nlinarith
+    have a' : p.length < k + 1 := by exact_mod_cast a
+    have b' : k < p.length + 1 := by exact_mod_cast b
+    exact ⟨by omega, by omega⟩
+  · rintro ⟨rfl, hk⟩
+    rw [hk]
+    exact ⟨⟨zero_lt_one, h₁⟩, by linarith⟩
+
+theorem popSize_ω₀_two {t : ℝ} (h₁ : Real.log 2 ≤ t) (h₂ : t < 2 * Real.log 2) :
+    popSize 1 1 0 t ω₀.1 = 2 := by
+  have h : {c | IsAlive 1 1 0 ω₀.1 t c} = {((0, [false]) : Cell), (0, [true])} := by
+    ext ⟨i, p⟩
+    rw [Set.mem_ofPred_eq, isAlive_ω₀_iff (k := 1) (by simpa using h₁) (by norm_num; linarith)]
+    simp only [Set.mem_insert_iff, Set.mem_singleton_iff, Prod.mk.injEq]
+    constructor
+    · rintro ⟨rfl, hp⟩
+      obtain ⟨b, rfl⟩ := List.length_eq_one_iff.mp hp
+      cases b <;> simp
+    · rintro (⟨rfl, rfl⟩ | ⟨rfl, rfl⟩) <;> simp
+  rw [popSize, h, Set.ncard_pair (by simp)]
+
+theorem familySize_ω₀_founder {t : ℝ} (h₁ : Real.log 2 ≤ t) (h₂ : t < 2 * Real.log 2) :
+    familySize 1 1 0 t ω₀.1 (0, []) = 2 := by
+  have h : {c' | IsAlive 1 1 0 ω₀.1 t c' ∧ IsDescendant (0, []) c'} =
+      {((0, [false]) : Cell), (0, [true])} := by
+    ext ⟨i, p⟩
+    rw [Set.mem_ofPred_eq, isAlive_ω₀_iff (k := 1) (by simpa using h₁) (by norm_num; linarith)]
+    simp only [IsDescendant, List.nil_suffix, and_true, Set.mem_insert_iff,
+      Set.mem_singleton_iff, Prod.mk.injEq]
+    constructor
+    · rintro ⟨⟨rfl, hp⟩, -⟩
+      obtain ⟨b, rfl⟩ := List.length_eq_one_iff.mp hp
+      cases b <;> simp
+    · rintro (⟨rfl, rfl⟩ | ⟨rfl, rfl⟩) <;> simp
+  rw [familySize, h, Set.ncard_pair (by simp)]
+
+theorem familySize_ω₀_child {t : ℝ} (h₁ : Real.log 2 ≤ t) (h₂ : t < 2 * Real.log 2) (b : Bool) :
+    familySize 1 1 0 t ω₀.1 (0, [b]) = 1 := by
+  have h : {c' | IsAlive 1 1 0 ω₀.1 t c' ∧ IsDescendant (0, [b]) c'} = {((0, [b]) : Cell)} := by
+    ext ⟨i, p⟩
+    rw [Set.mem_ofPred_eq, isAlive_ω₀_iff (k := 1) (by simpa using h₁) (by norm_num; linarith)]
+    simp only [IsDescendant, Set.mem_singleton_iff, Prod.mk.injEq]
+    constructor
+    · rintro ⟨⟨rfl, hp⟩, -, hs⟩
+      exact ⟨rfl, (hs.eq_of_length (by simpa using hp.symm)).symm⟩
+    · rintro ⟨rfl, rfl⟩
+      exact ⟨⟨rfl, rfl⟩, rfl, List.suffix_refl _⟩
+  rw [familySize, h, Set.ncard_singleton]
+
+/-- At time `3 log 2 / 2` three mutations have arisen: the founder's first one and the first one
+of each child. -/
+theorem mutatedBy_ω₀_three (cj : Cell × ℕ) :
+    MutatedBy 1 1 0 2 (3 / 2 * Real.log 2) ω₀ cj ↔
+      cj = ((0, []), 0) ∨ cj = ((0, [false]), 0) ∨ cj = ((0, [true]), 0) := by
+  obtain ⟨⟨i, p⟩, j⟩ := cj
+  have hL := log_two_pos'
+  simp only [MutatedBy, isBorn_ω₀, mutationTime_ω₀, birthTime_ω₀, lifetime_ω₀, Prod.mk.injEq]
+  constructor
+  · rintro ⟨hi, hle, hlt⟩
+    have hj : (j : ℝ) < 1 := by nlinarith
+    obtain rfl : j = 0 := Nat.lt_one_iff.mp (by exact_mod_cast hj)
+    push_cast at hle
+    have hp : (p.length : ℝ) < 2 := by
+      by_contra h
+      push Not at h
+      nlinarith
+    have hp' : p.length < 2 := by exact_mod_cast hp
+    obtain rfl : i = 0 := by omega
+    rcases p with _ | ⟨b, _ | ⟨b', p⟩⟩
+    · simp
+    · cases b <;> simp
+    · simp at hp'
+  · rintro (⟨⟨rfl, rfl⟩, rfl⟩ | ⟨⟨rfl, rfl⟩, rfl⟩ | ⟨⟨rfl, rfl⟩, rfl⟩) <;>
+      exact ⟨zero_lt_one, (by norm_num; linarith), (by norm_num; linarith)⟩
+
+theorem sampleCount_ω₀_three (m : ℕ) :
+    sampleCount 1 1 0 2 (3 / 2 * Real.log 2) 1 m ω₀ =
+      ENNReal.ofReal (hypergeometricReal 2 2 1 m) +
+        (ENNReal.ofReal (hypergeometricReal 2 1 1 m) +
+          ENNReal.ofReal (hypergeometricReal 2 1 1 m)) := by
+  have hL := log_two_pos'
+  have h₁ : Real.log 2 ≤ 3 / 2 * Real.log 2 := by linarith
+  have h₂ : 3 / 2 * Real.log 2 < 2 * Real.log 2 := by linarith
+  rw [sampleCount, tsum_eq_sum (s := {((0, []), 0), ((0, [false]), 0), ((0, [true]), 0)})
+    fun cj hcj ↦ by
+      simp only [Finset.mem_insert, Finset.mem_singleton] at hcj
+      exact Set.indicator_of_notMem (fun h ↦ hcj ((mutatedBy_ω₀_three cj).1 h)) _]
+  rw [Finset.sum_insert (by simp), Finset.sum_insert (by simp), Finset.sum_singleton,
+    Set.indicator_of_mem ((mutatedBy_ω₀_three _).2 (Or.inl rfl)),
+    Set.indicator_of_mem ((mutatedBy_ω₀_three _).2 (Or.inr (Or.inl rfl))),
+    Set.indicator_of_mem ((mutatedBy_ω₀_three _).2 (Or.inr (Or.inr rfl)))]
+  simp only [popSize_ω₀_two h₁ h₂, familySize_ω₀_founder h₁ h₂, familySize_ω₀_child h₁ h₂]
+
+-- One cell drawn from the two alive at time `3 log 2 / 2` carries the founder's mutation for
+-- sure and each child's mutation with probability `1/2`: `2` mutations in expectation (with the
+-- population and family sizes swapped, `hypergeometricReal 1 2 1 1 = 2` would give `5`).
+example : sampleCount 1 1 0 2 (3 / 2 * Real.log 2) 1 1 ω₀ = 2 := by
+  rw [sampleCount_ω₀_three, ← ENNReal.ofReal_add (hypergeometricReal_nonneg _ _ _ _)
+      (hypergeometricReal_nonneg _ _ _ _),
+    ← ENNReal.ofReal_add (hypergeometricReal_nonneg _ _ _ _)
+      (add_nonneg (hypergeometricReal_nonneg _ _ _ _) (hypergeometricReal_nonneg _ _ _ _))]
+  norm_num [hypergeometricReal]
+
+-- It carries none of the three exactly when it misses the other child's mutation: `1` in
+-- expectation, not `0`.
+example : sampleCount 1 1 0 2 (3 / 2 * Real.log 2) 1 0 ω₀ = 1 := by
+  rw [sampleCount_ω₀_three, ← ENNReal.ofReal_add (hypergeometricReal_nonneg _ _ _ _)
+      (hypergeometricReal_nonneg _ _ _ _),
+    ← ENNReal.ofReal_add (hypergeometricReal_nonneg _ _ _ _)
+      (add_nonneg (hypergeometricReal_nonneg _ _ _ _) (hypergeometricReal_nonneg _ _ _ _))]
+  norm_num [hypergeometricReal]
 
 /-- On `ω₀` the cell `(0, false, …, false)` of generation `⌊t / log 2⌋` is alive at time `t`. -/
 theorem isAlive_replicate_ω₀ {t : ℝ} (ht : 0 ≤ t) :
