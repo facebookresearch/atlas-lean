@@ -76,6 +76,11 @@ density nullcline `ñ` of Eq. (8) (`Model.nullcline`): a solution with `n(0) > 0
 * The source obtains Eq. (1) by letting the events of each type occur as independent Poisson
   processes and adding up their mean outcomes. The model here is the resulting system of
   differential equations, Eq. (3); nothing is proved about the event processes themselves.
+* Background events of several types `k` enter the growth equations only through their total
+  rate `τ_B = ∑_k τ_B^k` and the rate-weighted means `W_B = ∑_k τ_B^k W_B^k / τ_B` and
+  `d_B = ∑_k τ_B^k d_B^k / τ_B`, since `∑_k τ_B^k (W_B^k J - d_B^k) = τ_B (W_B J - d_B)` for every
+  `J` when `τ_B ≠ 0`; the model takes `τ_B`, `W_B` and `d_B` as its background parameters, as the
+  source does from its Eq. (2) on.
 * The rates, payoffs and carrying capacity are arbitrary real numbers, `s` an arbitrary function
   of the frequencies and `W` an arbitrary matrix; each result states the conditions it needs.
 
