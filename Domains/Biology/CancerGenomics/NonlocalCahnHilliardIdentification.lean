@@ -47,9 +47,10 @@ nonlocal term, together with the trivial solutions of the linearized and adjoint
 * Functions on `Q` are curried, `u t x`, with time first; `cyl Ω T = Ioo 0 T ×ˢ Ω`. Integrals over
   `Q` and `Ω` are Lebesgue (Bochner) integrals, taken to be `0` when the integrand is not
   integrable. `IsWeakSpacePartial` requires local integrability on `Q` of the function and its
-  witness; `HasL2Gradient`, `IsNeumannLaplacian`, the primitives and `HasDualTimeDeriv` require
-  `L²(Q)` (and, for initial or terminal values, `L²(Ω)`) membership of what they integrate;
-  `MemH2On` and `MemW21On` require `L²` and `L¹` membership of the function and its witnesses.
+  witness; `HasL2Gradient` and `IsNeumannLaplacian` add `L²(Q)` membership of the gradient (and of
+  the Laplacian); the primitives require `L²(Q)` membership of the time derivative and `L²(Ω)`
+  membership of the initial or terminal value; `HasDualTimeDeriv` requires `u ∈ L²(Q)`; `MemH2On`
+  and `MemW21On` require `L²` and `L¹` membership of the function and its witnesses.
 * Time derivatives are encoded by primitives: `u t x = u₀ x + ∫₀ᵗ ut s x ds` for a.e.
   `(t, x) ∈ Q`, with `ut ∈ L²(Q)` and `u₀ ∈ L²(Ω)`; backward primitives
   `u t x = uT x - ∫ₜᵀ ut s x ds` carry terminal values.
