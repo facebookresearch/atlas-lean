@@ -63,6 +63,26 @@ public def c4SqD (a : Fin 4 × Fin 4 → ℤ) : Fin 8 → ℤ :=
   ![a (0, 0) - a (0, 2), a (1, 0) - a (1, 2), a (2, 0) - a (2, 2), a (3, 0) - a (3, 2),
     a (0, 1) - a (0, 3), a (1, 1) - a (1, 3), a (2, 1) - a (2, 3), a (3, 1) - a (3, 3)]
 
+/- The sum in row `i` is the sum of the four entries in that row. -/
+public theorem c4SqB_apply (a : Fin 4 × Fin 4 → ℤ) (i : Fin 4) :
+    c4SqB a i = a (i, 0) + a (i, 1) + a (i, 2) + a (i, 3) := by
+  unfold c4SqB
+  ring
+
+/- The alternating row sum subtracts the odd-column entries from the even ones. -/
+public theorem c4SqC_apply (a : Fin 4 × Fin 4 → ℤ) (i : Fin 4) :
+    c4SqC a i = a (i, 0) - a (i, 1) + a (i, 2) - a (i, 3) := by
+  unfold c4SqC
+  ring
+
+/- The difference vector, indexed by the column pair and then the row, records the
+   differences of columns 0 and 2 and of columns 1 and 3. -/
+public theorem c4SqD_eq (a : Fin 4 × Fin 4 → ℤ) :
+    c4SqD a =
+      ![a (0, 0) - a (0, 2), a (1, 0) - a (1, 2), a (2, 0) - a (2, 2), a (3, 0) - a (3, 2),
+        a (0, 1) - a (0, 3), a (1, 1) - a (1, 3), a (2, 1) - a (2, 3), a (3, 1) - a (3, 3)] :=
+  rfl
+
 /-- **Difference of the squared sums of squares of the $d_i$.** Let
 $a \colon \mathbb{Z}/4 \times \mathbb{Z}/4 \to \mathbb{Z}$, and let $d_i = a(i, 0) - a(i, 2)$ and
 $d_{i+4} = a(i, 1) - a(i, 3)$ for $0 \le i \le 3$. Then

@@ -21,6 +21,7 @@ Rounding real numbers to floating-point values and the error it introduces, toge
 - [Bounds on the scaled significand](scaled-bounds.md)
 - [The rounding error at the scale of the last place](fl-sub-eq.md)
 - [The relative error bound](abs-fl-sub-le.md)
+- [The standard model for rounding](exists-fl-eq-mul-one-add.md)
 - [Round to nearest for floating-point numbers](abs-fl-sub-le-of-is-float.md)
 - [Floating-point numbers round to themselves](fl-eq-self.md)
 - [Ties to even for floating-point rounding](even-of-abs-fl-sub-eq.md)
@@ -31,6 +32,7 @@ Rounding real numbers to floating-point values and the error it introduces, toge
 
 - [In the normal range, rounding stays in the format](is-float-in-fl.md)
 - [Round to nearest in a bounded format](abs-fl-sub-le-of-is-float-in.md)
+- [The standard model in the normal range](exists-fl-eq-mul-one-add-of-normal.md)
 
 ## Sterbenz's lemma
 
@@ -60,6 +62,14 @@ Rounding real numbers to floating-point values and the error it introduces, toge
 
 - [Veltkamp splitting algorithm](veltkamp-split.md)
 - [Nonoverlapping](nonoverlapping.md)
+
+## FastTwoSum error-free transformation
+
+- [Fast Two Sum](fast-two-sum.md)
+- [Fast Two Sum fst](fast-two-sum-fst.md)
+- [Is Float fast Two Sum fst](is-float-fast-two-sum-fst.md)
+- [Is Float fast Two Sum snd](is-float-fast-two-sum-snd.md)
+- [Fast Two Sum add](fast-two-sum-add.md)
 
 ## Related topics
 
