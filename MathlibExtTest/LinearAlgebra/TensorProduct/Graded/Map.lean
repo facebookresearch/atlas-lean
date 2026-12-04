@@ -14,8 +14,9 @@ import Mathlib.LinearAlgebra.StdBasis
 import Mathlib.Tactic.NormNum
 
 /-! The graded tensor product of graded algebra maps: its pure-tensor formula, identity and
-composition laws for arbitrary gradings, and, over `ℚ`, the tensor of the grade involutions of two
-exterior algebras, which is their factorwise tensor parity and squares to the identity. -/
+composition laws for arbitrary gradings; for arbitrary `ZMod 2` gradings, tensor parity as the
+tensor of the grade involutions; and, over `ℚ`, the tensor of the parity maps of two exterior
+algebras with their eigenspace gradings, which squares to the identity. -/
 
 noncomputable section
 
@@ -49,6 +50,28 @@ example (f' : 𝒜' →ₐᵍ[R] 𝒜'') (f : 𝒜 →ₐᵍ[R] 𝒜') (g' : ℬ
 
 end Generic
 
+section Parity
+
+variable {R A B : Type*} [CommRing R] [Ring A] [Ring B] [Algebra R A] [Algebra R B]
+variable (𝒜 : ZMod 2 → Submodule R A) (ℬ : ZMod 2 → Submodule R B)
+variable [GradedAlgebra 𝒜] [GradedAlgebra ℬ]
+
+-- For arbitrary native `ZMod 2` gradings, in every characteristic, tensor parity is the graded
+-- tensor product of the two grade involutions.
+example : GradedTensorProduct.map (GradedAlgebra.gradeInvolutionHom 𝒜)
+    (GradedAlgebra.gradeInvolutionHom ℬ) = GradedTensorProduct.parity 𝒜 ℬ := by
+  apply GradedTensorProduct.algHom_ext
+  · refine AlgHom.ext fun a ↦ ?_
+    change GradedTensorProduct.map _ _ (a ᵍ⊗ₜ[R] 1) = GradedTensorProduct.parity 𝒜 ℬ (a ᵍ⊗ₜ[R] 1)
+    rw [GradedTensorProduct.map_tmul, GradedTensorProduct.parity_tmul]
+    rfl
+  · refine AlgHom.ext fun b ↦ ?_
+    change GradedTensorProduct.map _ _ (1 ᵍ⊗ₜ[R] b) = GradedTensorProduct.parity 𝒜 ℬ (1 ᵍ⊗ₜ[R] b)
+    rw [GradedTensorProduct.map_tmul, GradedTensorProduct.parity_tmul]
+    rfl
+
+end Parity
+
 section Exterior
 
 local instance : Invertible (2 : ℚ) := invertibleOfNonzero (by norm_num)
@@ -62,17 +85,18 @@ abbrev Pg (n : ℕ) : (P n).parityPiece →ₐᵍ[ℚ] (P n).parityPiece :=
   AlgHom.toParityGradedHom _ _ (P n) fun _ ↦ rfl
 
 -- The tensor of the two grade involutions is the factorwise tensor parity.
-example : GradedTensorProduct.map (Pg 1) (Pg 2) = GradedTensorProduct.parity (P 1) (P 2) := by
+example : GradedTensorProduct.map (Pg 1) (Pg 2) =
+    GradedTensorProduct.parity (P 1).parityPiece (P 2).parityPiece := by
   apply GradedTensorProduct.algHom_ext
   · refine AlgHom.ext fun a ↦ ?_
     change GradedTensorProduct.map (Pg 1) (Pg 2) (a ᵍ⊗ₜ[ℚ] 1) =
-      GradedTensorProduct.parity (P 1) (P 2) (a ᵍ⊗ₜ[ℚ] 1)
-    rw [GradedTensorProduct.map_tmul, GradedTensorProduct.parity_tmul]
+      GradedTensorProduct.parity (P 1).parityPiece (P 2).parityPiece (a ᵍ⊗ₜ[ℚ] 1)
+    rw [GradedTensorProduct.map_tmul, GradedTensorProduct.parity_tmul_of_eigenspace]
     rfl
   · refine AlgHom.ext fun b ↦ ?_
     change GradedTensorProduct.map (Pg 1) (Pg 2) (1 ᵍ⊗ₜ[ℚ] b) =
-      GradedTensorProduct.parity (P 1) (P 2) (1 ᵍ⊗ₜ[ℚ] b)
-    rw [GradedTensorProduct.map_tmul, GradedTensorProduct.parity_tmul]
+      GradedTensorProduct.parity (P 1).parityPiece (P 2).parityPiece (1 ᵍ⊗ₜ[ℚ] b)
+    rw [GradedTensorProduct.map_tmul, GradedTensorProduct.parity_tmul_of_eigenspace]
     rfl
 
 lemma Pg_comp_Pg (n : ℕ) : (Pg n).comp (Pg n) = GradedAlgHom.id ℚ (P n).parityPiece :=

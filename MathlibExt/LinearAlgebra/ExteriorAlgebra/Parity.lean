@@ -10,6 +10,7 @@ module
 public import MathlibExt.RingTheory.SuperAlgebra.Grading
 public import Mathlib.LinearAlgebra.ExteriorAlgebra.Basis
 public import Mathlib.LinearAlgebra.CliffordAlgebra.Prod
+public import MathlibExt.LinearAlgebra.ExteriorPower.Projection
 
 /-!
 # Exterior parity and its eigenspaces
@@ -77,30 +78,51 @@ theorem evenOdd_eq_parityPiece
     rw [hxo]
     exact (DirectSum.decompose (evenOdd Q) x 1).property
 
+/-- For any quadratic form over a commutative ring, the grade involution of
+Mathlib's native `evenOdd` grading is exactly `CliffordAlgebra.involute`.
+No cancellation of two, inverse of two or eigenspace identification is used. -/
+theorem gradeInvolution_evenOdd :
+    GradedAlgebra.gradeInvolution (evenOdd Q) =
+      (involute : CliffordAlgebra Q →ₐ[R] CliffordAlgebra Q) := by
+  apply AlgHom.ext
+  intro x
+  induction x using DirectSum.Decomposition.inductionOn (evenOdd Q) with
+  | zero => simp
+  | homogeneous a =>
+      rename_i i
+      rw [GradedAlgebra.gradeInvolution_of_mem (evenOdd Q) a.property]
+      rcases ZMod.eq_zero_or_one i with rfl | rfl
+      · simpa only [uzpow_zero, one_smul] using (involute_eq_of_mem_even a.property).symm
+      · simpa only [uzpow_one, Units.neg_smul, one_smul] using
+          (involute_eq_of_mem_odd a.property).symm
+  | add x y hx hy => simp only [map_add, hx, hy]
+
 end CliffordAlgebra
 
 namespace ExteriorAlgebra
 
 variable {R : Type u} [CommRing R] {M : Type v} [AddCommGroup M] [Module R M]
 
-/-- The grade involution on any exterior algebra acts on an `n`-fold exterior
-product by the sign `(-1)^n`. The scalar ring is any commutative ring. -/
-theorem involute_ιMulti (n : ℕ) (x : Fin n → M) :
-    CliffordAlgebra.involute (ιMulti R n x) = (-1 : ℤˣ) ^ n • ιMulti R n x := by
-  induction n with
-  | zero => simp
-  | succ n ih =>
-      rw [ιMulti_succ_apply, map_mul, CliffordAlgebra.involute_ι, ih (Matrix.vecTail x)]
-      simp [pow_succ, neg_mul, mul_smul_comm]
+/-- The genuine native `evenOdd` grading of an exterior algebra satisfies the
+Koszul sign law over every commutative ring, including characteristic two.
+The grade family is not replaced by parity eigenspaces. -/
+theorem evenOdd_isSupercommutative :
+    GradedAlgebra.IsSupercommutative (CliffordAlgebra.evenOdd (0 : QuadraticForm R M)) := by
+  intro i j x y hx hy
+  simpa [mul_comm i j] using CliffordAlgebra.map_mul_map_of_isOrtho_of_mem_evenOdd
+    (QuadraticMap.Isometry.id (0 : QuadraticForm R M))
+    (QuadraticMap.Isometry.id (0 : QuadraticForm R M))
+    (fun _ _ ↦ QuadraticMap.IsOrtho.all _ _) x y hx hy
 
-/-- For any linearly indexed `R`-basis `b`, the native finite-subset exterior
-basis diagonalizes grade involution with entry `(-1)^s.card`. -/
+/-- For any linearly indexed `R`-basis `b` over a commutative scalar ring,
+the native finite-subset exterior basis diagonalizes grade involution with
+entry `(-1 : R)^s.card`. -/
 theorem involute_basis {I : Type w} [LinearOrder I] (b : Module.Basis I R M)
     (s : Finset I) :
     CliffordAlgebra.involute (b.ExteriorAlgebra s) =
-      (-1 : ℤˣ) ^ s.card • b.ExteriorAlgebra s := by
+      (-1 : R) ^ s.card • b.ExteriorAlgebra s := by
   rw [basis_apply]
-  exact involute_ιMulti s.card _
+  exact exteriorPower.involute_ιMulti R M s.card _
 
 /-- The native grade involution eigenspaces form a direct-sum grading of the
 exterior algebra when two is invertible in the commutative scalar ring. -/
@@ -150,11 +172,11 @@ private theorem involute_eq_evenOdd_proj_sub (y : ExteriorAlgebra R M) :
     CliffordAlgebra.involute_eq_of_mem_odd (DirectSum.decompose G y 1).property]
   simp only [sub_eq_add_neg]
 
-/-- Superalgebra data on the native exterior algebra of any module over a
+/-- Supercommutative algebra data on the native exterior algebra of any module over a
 commutative ring `R`, using the native grade involution. Its fixed elements are
 central and its negated elements anticommute; no cancellation of two, inverse
 of two, field or basis is required, including in characteristic two. -/
-def paritySuperAlgebra : SuperAlgebra R (ExteriorAlgebra R M) where
+def paritySuperCommAlgebra : SuperCommAlgebra R (ExteriorAlgebra R M) where
   parity := CliffordAlgebra.involute
   involutive := CliffordAlgebra.involute_involutive
   even_central x hx y := by

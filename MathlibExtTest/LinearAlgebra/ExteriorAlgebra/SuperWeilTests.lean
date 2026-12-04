@@ -13,10 +13,10 @@ import Mathlib.LinearAlgebra.StdBasis
 import Mathlib.Algebra.Field.ZMod
 import Mathlib.Tactic.NormNum
 
-/-! Exterior algebras as super-Weil algebras. The augmentation bound holds over `ℤ` for the
-non-free module `ZMod 3`, spanned by one element. Over `ℚ`, the exterior algebra on two odd
-generators has order two, attained by the nonzero product of the generators; over `ZMod 2` the
-realization needs no grading of parity eigenspaces. -/
+/-! Exterior algebras as super-Weil algebras. The augmentation kills the native odd piece. The
+augmentation bound holds over `ℤ` for the non-free module `ZMod 3`, spanned by one element. Over
+`ℚ`, the exterior algebra on two odd generators has order two, attained by the nonzero product of
+the generators; over `ZMod 2` the realization needs no grading of parity eigenspaces. -/
 
 noncomputable section
 
@@ -30,6 +30,16 @@ example (r : R) (m : M) :
       (algebraMap R (ExteriorAlgebra R M) r + ExteriorAlgebra.ι R m)) = r := by
   rw [ExteriorAlgebra.algebraMapInv_involute, map_add, ExteriorAlgebra.algebraMapInv_ι, add_zero,
     AlgHom.commutes, Algebra.algebraMap_self_apply]
+
+-- The augmentation kills the native odd piece; the even element `1` shows the restriction.
+example {x : ExteriorAlgebra R M} (hx : x ∈ CliffordAlgebra.evenOdd (0 : QuadraticForm R M) 1) :
+    ExteriorAlgebra.algebraMapInv x = 0 :=
+  ExteriorAlgebra.algebraMapInv_eq_zero_of_mem_evenOdd_one hx
+
+example [Nontrivial R] :
+    (1 : ExteriorAlgebra R M) ∈ CliffordAlgebra.evenOdd (0 : QuadraticForm R M) 0 ∧
+      ExteriorAlgebra.algebraMapInv (1 : ExteriorAlgebra R M) ≠ 0 :=
+  ⟨SetLike.one_mem_graded _, by simp⟩
 
 -- The module `ZMod 3` over `ℤ` is spanned by one element but is not free.
 example : RingHom.ker (ExteriorAlgebra.algebraMapInv :
@@ -48,7 +58,7 @@ def theta (i : Fin 2) : E := (Pi.basisFun ℚ (Fin 2)).ExteriorAlgebra {i}
 lemma theta_odd (i : Fin 2) : CliffordAlgebra.involute (theta i) = -theta i := by
   change CliffordAlgebra.involute ((Pi.basisFun ℚ (Fin 2)).ExteriorAlgebra {i}) =
     -((Pi.basisFun ℚ (Fin 2)).ExteriorAlgebra {i})
-  simpa only [Finset.card_singleton, pow_one, Units.neg_smul, one_smul] using
+  simpa only [Finset.card_singleton, pow_one, neg_smul, one_smul] using
     ExteriorAlgebra.involute_basis (Pi.basisFun ℚ (Fin 2)) {i}
 
 lemma theta_mul_ne_zero : theta 0 * theta 1 ≠ 0 := by
