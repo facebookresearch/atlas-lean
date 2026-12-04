@@ -355,3 +355,5 @@ Topics added since this subject's fields were last revised.
 - [Affine support and mesh after subdivision](geometry/README.md)
 
 - [A geometric diameter bound for an open cover](compact-cover/README.md)
+
+- [Relative homology](relative-homology/README.md)
