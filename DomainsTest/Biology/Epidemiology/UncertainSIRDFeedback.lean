@@ -20,7 +20,8 @@ with asymmetric values: the bounds `δ_max = 1/10`, `v_min = 1/2`, `v_max = 4/5`
 trajectory with rates that change between days; the daily multiplier; the reproduction ratio;
 and the random rates, with a constant instance under a point mass and negative instances that
 break the ranges, the identical laws, the independence over days and the independence within a
-day. The last section applies the theorems to the concrete trajectory.
+day. The penultimate section applies the theorems to the concrete trajectory; the last adds further
+checks of the random model.
 -/
 
 @[expose] public section
