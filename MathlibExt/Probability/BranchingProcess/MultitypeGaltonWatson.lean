@@ -61,26 +61,28 @@ namespace MathlibExt.Probability.MultitypeGaltonWatson
 
 variable {ι : Type*} [Fintype ι]
 
-/-- The law of the total offspring of a generation with `z j` individuals of type `j`: the sum of
-independent offspring vectors, one for each individual `p = ⟨j, l⟩` (`l < z j`), the one of an
-individual of type `j` with law `ν j`. -/
+/-- **Offspring of a multitype generation.** The law of the total offspring of a generation with
+`z j` individuals of type `j`: the sum of independent offspring vectors, one for each individual
+`p = ⟨j, l⟩` (`l < z j`), the one of an individual of type `j` with law `ν j`. -/
 noncomputable def offspringSum (ν : ι → Measure (ι → ℕ)) (z : ι → ℕ) : Measure (ι → ℕ) :=
   (Measure.pi fun p : (Σ j, Fin (z j)) => ν p.1).map fun ω => ∑ p, ω p
 
-/-- The law of the generation vector `Z_k` of the multitype Galton–Watson process with offspring
-laws `ν`, started from one individual of type `i`: `Z_0 = e_i` and, given `Z_k = z`, `Z_{k+1}`
-has law `offspringSum ν z`. -/
+/-- **Generation laws of a multitype Galton–Watson process.** The law of the generation vector
+`Z_k` of the multitype Galton–Watson process with offspring laws `ν`, started from one individual
+of type `i`: `Z_0 = e_i` and, given `Z_k = z`, `Z_{k+1}` has law `offspringSum ν z`. -/
 noncomputable def law [DecidableEq ι] (ν : ι → Measure (ι → ℕ)) (i : ι) : ℕ → Measure (ι → ℕ)
   | 0 => Measure.dirac (Pi.single i 1)
   | k + 1 => (law ν i k).bind (offspringSum ν)
 
-/-- The offspring generating function `f s j = ∫ ∏ₗ s ₗ ^ x ₗ ∂(ν j)`. -/
+/-- **Multitype offspring generating function.** The offspring generating function
+`f s j = ∫ ∏ₗ s ₗ ^ x ₗ ∂(ν j)` of a multitype Galton–Watson process. -/
 noncomputable def genFun (ν : ι → Measure (ι → ℕ)) (s : ι → ℝ) (j : ι) : ℝ :=
   ∫ x, ∏ l, s l ^ x l ∂(ν j)
 
-/-- The extinction probability `q i = sup_k P(Z_k = 0)` of the process started from one
-individual of type `i`: the limit of the probabilities `P(Z_k = 0)` that the process has died out
-by generation `k`, which increase with `k` (`tendsto_law_real_zero`). -/
+/-- **Extinction probabilities of a multitype Galton–Watson process.** The extinction probability
+`q i = sup_k P(Z_k = 0)` of the process started from one individual of type `i`: the limit of the
+probabilities `P(Z_k = 0)` that the process has died out by generation `k`, which increase with
+`k` (`tendsto_law_real_zero`, `law_real_zero`, `monotone_iterate_genFun_zero`). -/
 noncomputable def extinctionProb [DecidableEq ι] (ν : ι → Measure (ι → ℕ)) (i : ι) : ℝ :=
   ⨆ k, (law ν i k).real {0}
 
@@ -112,15 +114,15 @@ private lemma integral_mem_Icc [Finite ι] (μ : Measure (ι → ℕ)) [IsProbab
         integral_mono (integrable_of_mem_Icc μ hg) (integrable_const 1) fun x => (hg x).2
     _ = 1 := by simp
 
-/-- For offspring laws `ν j` that are probability measures, the offspring generating function
-maps `[0, 1]^ι` to `[0, 1]^ι`. -/
+-- For offspring laws `ν j` that are probability measures, the offspring generating function
+-- maps `[0, 1]^ι` to `[0, 1]^ι`.
 theorem genFun_mem_Icc [∀ j, IsProbabilityMeasure (ν j)] {s : ι → ℝ}
     (hs : s ∈ Icc (0 : ι → ℝ) 1) : genFun ν s ∈ Icc (0 : ι → ℝ) 1 :=
   ⟨fun j => (integral_mem_Icc (ν j) (prod_pow_mem_Icc hs)).1,
     fun j => (integral_mem_Icc (ν j) (prod_pow_mem_Icc hs)).2⟩
 
-/-- For offspring laws `ν j` that are probability measures, the offspring generating function is
-monotone on `[0, 1]^ι`. -/
+-- For offspring laws `ν j` that are probability measures, the offspring generating function is
+-- monotone on `[0, 1]^ι`.
 theorem genFun_mono [∀ j, IsProbabilityMeasure (ν j)] :
     MonotoneOn (genFun ν) (Icc (0 : ι → ℝ) 1) := by
   intro s hs t ht hst j
@@ -129,8 +131,8 @@ theorem genFun_mono [∀ j, IsProbabilityMeasure (ν j)] :
     fun x => Finset.prod_le_prod₀ (fun l _ => pow_nonneg (hs.1 l) _)
       fun l _ => pow_le_pow_left₀ (hs.1 l) (hst l) _
 
-/-- For offspring laws `ν j` that are probability measures, the iterates `f^[k] s` of the
-offspring generating function stay in `[0, 1]^ι` for `s ∈ [0, 1]^ι`. -/
+-- For offspring laws `ν j` that are probability measures, the iterates `f^[k] s` of the
+-- offspring generating function stay in `[0, 1]^ι` for `s ∈ [0, 1]^ι`.
 theorem iterate_genFun_mem_Icc [∀ j, IsProbabilityMeasure (ν j)] (k : ℕ) {s : ι → ℝ}
     (hs : s ∈ Icc (0 : ι → ℝ) 1) : (genFun ν)^[k] s ∈ Icc (0 : ι → ℝ) 1 := by
   induction k generalizing s with
@@ -152,9 +154,9 @@ instance isProbabilityMeasure_law [DecidableEq ι] [∀ j, IsProbabilityMeasure 
     exact isProbabilityMeasure_bind (measurable_of_pi _).aemeasurable
       (ae_of_all _ fun z => isProbabilityMeasure_offspringSum ν z)
 
-/-- For offspring laws `ν j` that are probability measures, the generating function of the total
-offspring of a generation `z` is `∏ⱼ (f s j) ^ z j`, as the offspring vectors of its individuals
-are independent (`offspringSum`). -/
+-- For offspring laws `ν j` that are probability measures, the generating function of the total
+-- offspring of a generation `z` is `∏ⱼ (f s j) ^ z j`, as the offspring vectors of its individuals
+-- are independent (`offspringSum`).
 theorem integral_prod_pow_offspringSum [∀ j, IsProbabilityMeasure (ν j)] (z : ι → ℕ)
     (s : ι → ℝ) :
     ∫ x, ∏ l, s l ^ x l ∂(offspringSum ν z) = ∏ j, genFun ν s j ^ z j := by
@@ -191,9 +193,10 @@ private lemma integral_bind_of_mem_Icc [Finite ι] (m : Measure (ι → ℕ)) [I
         lintegral_mono fun x => ENNReal.ofReal_le_one.2 (hg x).2
     _ = κ a univ := lintegral_one
 
-/-- For offspring laws `ν j` that are probability measures, the generating function of the
-generation vector `Z_k` of the process started from one individual of type `i` is `(f^[k] s) i`
-for `s ∈ [0, 1]^ι` (Harris 1963, ch. II). -/
+/-- **Generating function of a multitype generation.** For offspring laws `ν j` that are
+probability measures, the generating function of the generation vector `Z_k` of the process
+started from one individual of type `i` is `(f^[k] s) i` for `s ∈ [0, 1]^ι` (Harris 1963,
+ch. II). -/
 theorem integral_prod_pow_law [DecidableEq ι] [∀ j, IsProbabilityMeasure (ν j)] (i : ι) (k : ℕ)
     {s : ι → ℝ} (hs : s ∈ Icc (0 : ι → ℝ) 1) :
     ∫ x, ∏ l, s l ^ x l ∂(law ν i k) = (genFun ν)^[k] s i := by
@@ -208,9 +211,9 @@ theorem integral_prod_pow_law [DecidableEq ι] [∀ j, IsProbabilityMeasure (ν 
       ← ih (genFun_mem_Icc ν hs)]
     simp_rw [integral_prod_pow_offspringSum]
 
-/-- For offspring laws `ν j` that are probability measures, the probability that the process
-started from one individual of type `i` has died out by generation `k` is
-`P(Z_k = 0) = (f^[k] 0) i`. -/
+/-- **Multitype extinction by a given generation.** For offspring laws `ν j` that are probability
+measures, the probability that the process started from one individual of type `i` has died out
+by generation `k` is `P(Z_k = 0) = (f^[k] 0) i`. -/
 theorem law_real_zero [DecidableEq ι] [∀ j, IsProbabilityMeasure (ν j)] (i : ι) (k : ℕ) :
     (law ν i k).real {0} = (genFun ν)^[k] 0 i := by
   rw [← integral_prod_pow_law ν i k ⟨le_rfl, zero_le_one⟩]
@@ -226,8 +229,9 @@ theorem law_real_zero [DecidableEq ι] [∀ j, IsProbabilityMeasure (ν j)] (i :
 
 /-! ### Extinction -/
 
-/-- For offspring laws `ν j` that are probability measures, the iterates `f^[k] 0` are
-non-decreasing in `k`. -/
+/-- **Monotone multitype extinction iterates.** For offspring laws `ν j` that are probability
+measures, the iterates `f^[k] 0` of the offspring generating function are non-decreasing in
+`k`. -/
 theorem monotone_iterate_genFun_zero [∀ j, IsProbabilityMeasure (ν j)] :
     Monotone fun k => (genFun ν)^[k] 0 := by
   apply monotone_nat_of_le_succ
@@ -247,16 +251,17 @@ private lemma bddAbove_iterate [∀ j, IsProbabilityMeasure (ν j)] (i : ι) :
     BddAbove (range fun k => (genFun ν)^[k] 0 i) :=
   ⟨1, by rintro _ ⟨k, rfl⟩; exact (iterate_genFun_mem_Icc ν k ⟨le_rfl, zero_le_one⟩).2 i⟩
 
-/-- For offspring laws `ν j` that are probability measures, `P(Z_k = 0)` increases to the
-extinction probability. -/
+/-- **Multitype extinction as a limit.** For offspring laws `ν j` that are probability measures,
+`P(Z_k = 0)` tends to the extinction probability as `k → ∞`; it is non-decreasing in `k`
+(`law_real_zero`, `monotone_iterate_genFun_zero`). -/
 theorem tendsto_law_real_zero [DecidableEq ι] [∀ j, IsProbabilityMeasure (ν j)] (i : ι) :
     Tendsto (fun k => (law ν i k).real {0}) atTop (𝓝 (extinctionProb ν i)) := by
   simp_rw [law_real_zero ν i, extinctionProb_eq_iSup ν i]
   exact tendsto_atTop_ciSup (fun a b hab => monotone_iterate_genFun_zero ν hab i)
     (bddAbove_iterate ν i)
 
-/-- For offspring laws `ν j` that are probability measures, the extinction probabilities lie in
-`[0, 1]^ι`. -/
+-- For offspring laws `ν j` that are probability measures, the extinction probabilities lie in
+-- `[0, 1]^ι`.
 theorem extinctionProb_mem_Icc [DecidableEq ι] [∀ j, IsProbabilityMeasure (ν j)] :
     extinctionProb ν ∈ Icc (0 : ι → ℝ) 1 := by
   refine ⟨fun i => ?_, fun i => ?_⟩
@@ -265,8 +270,9 @@ theorem extinctionProb_mem_Icc [DecidableEq ι] [∀ j, IsProbabilityMeasure (ν
   · rw [extinctionProb_eq_iSup]
     exact ciSup_le fun k => (iterate_genFun_mem_Icc ν k ⟨le_rfl, zero_le_one⟩).2 i
 
-/-- **Comparison.** For offspring laws `ν j` that are probability measures, if `s ∈ [0, 1]^ι` and
-`f s ≤ s`, then the extinction probabilities satisfy `q ≤ s`. -/
+/-- **Comparison for multitype extinction probabilities.** For offspring laws `ν j` that are
+probability measures, if `s ∈ [0, 1]^ι` and `f s ≤ s`, then the extinction probabilities satisfy
+`q ≤ s`. -/
 theorem extinctionProb_le_of_genFun_le [DecidableEq ι] [∀ j, IsProbabilityMeasure (ν j)] {s : ι → ℝ}
     (hs : s ∈ Icc (0 : ι → ℝ) 1) (hfs : genFun ν s ≤ s) : extinctionProb ν ≤ s := by
   have key : ∀ k, (genFun ν)^[k] 0 ≤ s := by
@@ -303,8 +309,9 @@ private lemma tendsto_genFun [∀ j, IsProbabilityMeasure (ν j)] {a : ℕ → �
   · refine ae_of_all _ fun x => ?_
     exact tendsto_finsetProd _ fun l _ => ((continuous_apply l).tendsto s |>.comp h).pow _
 
-/-- For offspring laws `ν j` that are probability measures, the extinction probabilities form a
-fixed point of the offspring generating function. -/
+/-- **Multitype extinction probabilities are a fixed point.** For offspring laws `ν j` that are
+probability measures, the extinction probabilities form a fixed point of the offspring generating
+function. -/
 theorem genFun_extinctionProb [DecidableEq ι] [∀ j, IsProbabilityMeasure (ν j)] :
     genFun ν (extinctionProb ν) = extinctionProb ν := by
   have h1 := tendsto_genFun ν (fun k => iterate_genFun_mem_Icc ν k ⟨le_rfl, zero_le_one⟩)
@@ -314,8 +321,9 @@ theorem genFun_extinctionProb [DecidableEq ι] [∀ j, IsProbabilityMeasure (ν 
     exact (tendsto_iterate ν).comp (tendsto_add_atTop_nat 1)
   exact tendsto_nhds_unique h1 h2
 
-/-- For offspring laws `ν j` that are probability measures, the extinction probabilities form the
-least fixed point of the offspring generating function in `[0, 1]^ι` (Harris 1963, ch. II). -/
+/-- **Multitype extinction probabilities are the least fixed point.** For offspring laws `ν j` that
+are probability measures, the extinction probabilities form the least fixed point of the offspring
+generating function in `[0, 1]^ι` (Harris 1963, ch. II). -/
 theorem isLeast_extinctionProb [DecidableEq ι] [∀ j, IsProbabilityMeasure (ν j)] :
     IsLeast {s | s ∈ Icc (0 : ι → ℝ) 1 ∧ genFun ν s = s} (extinctionProb ν) :=
   ⟨⟨extinctionProb_mem_Icc ν, genFun_extinctionProb ν⟩,
@@ -323,13 +331,13 @@ theorem isLeast_extinctionProb [DecidableEq ι] [∀ j, IsProbabilityMeasure (ν
 
 /-! ### Mean generation sizes -/
 
-/-- The mean offspring matrix `M i j = E[x j]`, the mean number of type-`j` children of a type-`i`
-individual, in `[0, ∞]`. -/
+/-- **Mean matrix of a multitype Galton–Watson process.** The mean offspring matrix
+`M i j = E[x j]`, the mean number of type-`j` children of a type-`i` individual, in `[0, ∞]`. -/
 noncomputable def meanMatrix (ν : ι → Measure (ι → ℕ)) : Matrix ι ι ℝ≥0∞ :=
   fun i j => ∫⁻ x, (x j : ℝ≥0∞) ∂(ν i)
 
-/-- For offspring laws `ν j` that are probability measures, the mean number of type-`j`
-individuals in the total offspring of a generation `z` is `∑ₗ z l M l j`. -/
+-- For offspring laws `ν j` that are probability measures, the mean number of type-`j`
+-- individuals in the total offspring of a generation `z` is `∑ₗ z l M l j`.
 theorem lintegral_offspringSum [∀ j, IsProbabilityMeasure (ν j)] (z : ι → ℕ) (j : ι) :
     ∫⁻ x, (x j : ℝ≥0∞) ∂(offspringSum ν z) = ∑ l, (z l : ℝ≥0∞) * meanMatrix ν l j := by
   rw [offspringSum, lintegral_map (measurable_of_pi _) (measurable_of_countable _)]
@@ -342,9 +350,9 @@ theorem lintegral_offspringSum [∀ j, IsProbabilityMeasure (ν j)] (z : ι → 
   simp_rw [h, Fintype.sum_sigma, Finset.sum_const, Finset.card_univ, Fintype.card_fin,
     nsmul_eq_mul]
 
-/-- **Mean generation sizes.** For offspring laws `ν j` that are probability measures, the mean
-number of type-`j` individuals in generation `k` of the process started from one individual of
-type `i` is `(M ^ k) i j`. -/
+/-- **Mean generation sizes of a multitype Galton–Watson process.** For offspring laws `ν j` that
+are probability measures, the mean number of type-`j` individuals in generation `k` of the process
+started from one individual of type `i` is `(M ^ k) i j`. -/
 theorem lintegral_law [DecidableEq ι] [∀ j, IsProbabilityMeasure (ν j)] (i : ι) (k : ℕ)
     (j : ι) : ∫⁻ x, (x j : ℝ≥0∞) ∂(law ν i k) = (meanMatrix ν ^ k) i j := by
   induction k generalizing j with

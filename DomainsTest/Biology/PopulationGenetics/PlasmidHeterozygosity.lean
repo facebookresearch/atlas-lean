@@ -16,10 +16,11 @@ import Mathlib.Tactic
 
 Values of the model's definitions for small copy numbers, checked against Dewan and Uecker
 (2025): the division probability, the hypergeometric segregation of regular replication
-(`P(1 → {1, 1}) = 4/6` for `n = 2`, as in their Theorem 1's example), the Pólya urn of random
-replication, the replication law of a new mutant against the closed form of their Eq. (5), the
-thresholds, the segregation eigenvalues, and the main theorem at concrete parameters on both sides
-of the threshold. The model's parameters are satisfiable (`isBinarySplitting` at `n = 2`).
+(`P(1 → (1, 1)) = 4/6` for `n = 2`: two thirds of the daughters of heterozygotes are
+heterozygous, as their Discussion says), the Pólya urn of random replication, the replication
+law of a new mutant against the closed form of their Eq. (5), the thresholds, the segregation
+eigenvalues, and the main theorem at concrete parameters on both sides of the threshold. The
+model's parameters are satisfiable (`isBinarySplitting` at `n = 2`).
 -/
 
 open MeasureTheory Filter Topology Finset ProbabilityTheory
@@ -123,18 +124,18 @@ example : segregationEigenvalue 2 .random = 5 / 9 := by norm_num [segregationEig
 /-! ### The main theorem at concrete parameters -/
 
 /-- Regular replication with `n = 3` copies and `s_max = 1 > 2/3`: establishment is possible. -/
-example : 0 < establishmentProb 3 (-1 / 10) 1 .regular :=
+example : 0 < establishmentProb 3 .regular (-1 / 10) 1 :=
   ((copyNumberThreshold_rescue (by norm_num) (by norm_num) (by norm_num) (by norm_num)
     .regular).2.1).2 ⟨by norm_num, by norm_num [threshold]⟩
 
 /-- Regular replication with `n = 2` copies and `s_max = 1 < 2`: establishment is impossible. -/
-example : establishmentProb 2 (-1 / 10) 1 .regular = 0 := by
+example : establishmentProb 2 .regular (-1 / 10) 1 = 0 := by
   have h := (copyNumberThreshold_rescue (n := 2) (by norm_num) (smin := -1 / 10) (smax := 1)
     (by norm_num) (by norm_num) (by norm_num) .regular).2.1
-  have hnot : ¬ 0 < establishmentProb 2 (-1 / 10) 1 .regular := fun hpos => by
+  have hnot : ¬ 0 < establishmentProb 2 .regular (-1 / 10) 1 := fun hpos => by
     have := (h.1 hpos).2
     norm_num [threshold] at this
-  have hle : establishmentProb 2 (-1 / 10) 1 .regular ≤ 0 := not_lt.1 hnot
+  have hle : establishmentProb 2 .regular (-1 / 10) 1 ≤ 0 := not_lt.1 hnot
   have hQ : extinctionProbability 2 .regular (-1 / 10) 1 1 ≤ 1 := by
     have : ∀ j, IsProbabilityMeasure (offspring 2 .regular (-1 / 10) 1 j) :=
       (isBinarySplitting (by norm_num) (by norm_num) (by norm_num) .regular).isProbabilityMeasure
@@ -144,7 +145,7 @@ example : establishmentProb 2 (-1 / 10) 1 .regular = 0 := by
 
 /-- Random replication with `n = 3` copies and `s_max = 2 > 3/2`: establishment is possible,
 and so is rescue. -/
-example : 0 < rescueProb (1 / 100) 3 1000 (-1 / 10) (establishmentProb 3 (-1 / 10) 2 .random) :=
+example : 0 < rescueProb (1 / 100) 3 1000 (-1 / 10) (establishmentProb 3 .random (-1 / 10) 2) :=
   (((copyNumberThreshold_rescue (by norm_num) (by norm_num) (by norm_num) (by norm_num)
     .random).2.2.1 (by norm_num) (by norm_num)).2).2 ⟨by norm_num, by norm_num [threshold]⟩
 

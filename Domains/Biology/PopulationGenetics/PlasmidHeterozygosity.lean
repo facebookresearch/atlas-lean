@@ -15,6 +15,7 @@ public import MathlibExt.Probability.Distributions.Hypergeometric
 public import MathlibExt.Probability.Distributions.PolyaUrn
 
 import Mathlib.Analysis.SpecialFunctions.ImproperIntegrals
+import MathlibExt.Data.Nat.Choose.HockeyStickConvolution
 import Mathlib.Analysis.SpecificLimits.Basic
 
 /-!
@@ -50,7 +51,8 @@ Galton–Watson process with binary splitting (`offspring`), with extinction pro
 
 ## Main result
 
-* `copyNumberThreshold_rescue`: Dewan and Uecker (2025), Theorems 1 and 2 and Eq. (6).
+* `copyNumberThreshold_rescue`: Dewan and Uecker (2025), Theorems 1 and 2 and Eq. (6), with the
+  long-run composition of the heterozygotes (Theorem 2) stated for mean numbers of cells.
 
 ## References
 
@@ -144,9 +146,9 @@ cell: `1 - Q_1` under regular replication (Dewan and Uecker 2025, Eq. (4)), and 
 replication `1 - ∑_{j,k} P(j, k) Q_j Q_k` (their Eq. (5)), where `P(j, k)` is the probability
 that the daughters receive `j` and `k` mutant copies when the mutant copy arises during
 replication (`mutantReplication`) and is replicated and segregated in the same generation. -/
-noncomputable def establishmentProb (n : ℕ) (smin smax : ℝ) : Replication → ℝ
-  | .regular => 1 - extinctionProbability n .regular smin smax 1
-  | .random => 1 - ∑ j, ∑ k, segregationPair n (mutantReplication n) j k *
+noncomputable def establishmentProb (n : ℕ) : Replication → ℝ → ℝ → ℝ
+  | .regular, smin, smax => 1 - extinctionProbability n .regular smin smax 1
+  | .random, smin, smax => 1 - ∑ j, ∑ k, segregationPair n (mutantReplication n) j k *
       (extinctionProbability n .random smin smax j * extinctionProbability n .random smin smax k)
 
 /-- The thresholds on `s_max`: `2 / (2n - 3)` for regular and `4n / (2n² - 3n - 1)` for random
@@ -678,7 +680,7 @@ private lemma val_one {n : ℕ} (hn : 1 ≤ n) : ((1 : Fin (n + 1)) : ℕ) = 1 :
 -- Establishment is possible iff `n ≥ 2` and `2 ρ_het χ > 1`.
 theorem establishmentProb_pos_iff {n : ℕ} (hn : 1 ≤ n) {smin smax : ℝ} (hmin : -1 ≤ smin)
     (hmin0 : smin < 0) (hmax : -1 < smax) (r : Replication) :
-    0 < establishmentProb n smin smax r ↔
+    0 < establishmentProb n r smin smax ↔
       2 ≤ n ∧ 1 < 2 * divisionProb smax * segregationEigenvalue n r := by
   have h1 := val_one hn
   constructor
@@ -758,11 +760,11 @@ theorem rescueProb_eq {u : ℝ} {n : ℕ} {N0 smin Pest : ℝ} (hmin0 : smin < 0
 /-! ### The replication law of a new mutant -/
 
 private lemma sum_range_choose' (n k : ℕ) : ∑ a ∈ range n, (a.choose k : ℝ) = n.choose (k + 1) := by
-  induction n with
-  | zero => simp
-  | succ n ih =>
-    rw [Finset.sum_range_succ, ih, Nat.choose_succ_succ (n) (k)]
-    push_cast; ring
+  rcases n with _ | n
+  · simp
+  · have h := Nat.sum_range_choose_mul_choose_sub n k 0
+    simp only [Nat.choose_zero_right, mul_one, add_zero] at h
+    exact_mod_cast h
 
 private lemma sum_range_mul_choose (n k : ℕ) :
     ∑ a ∈ range n, (a : ℝ) * a.choose k = (k + 1) * n.choose (k + 2) + k * n.choose (k + 1) := by
@@ -1235,11 +1237,11 @@ theorem copyNumberThreshold_rescue {n : ℕ} (hn : 1 ≤ n) {smin smax : ℝ} (h
     (hmin0 : smin < 0) (hmax : 0 < smax) (r : Replication) :
     (∀ i : Fin (n + 1), 0 < (i : ℕ) → (i : ℕ) < n →
       (0 < 1 - extinctionProbability n r smin smax i ↔ threshold n r < smax)) ∧
-    (0 < establishmentProb n smin smax r ↔ 2 ≤ n ∧ threshold n r < smax) ∧
+    (0 < establishmentProb n r smin smax ↔ 2 ≤ n ∧ threshold n r < smax) ∧
     (∀ {u N0 : ℝ}, 0 < u → 0 < N0 →
-      rescueProb u n N0 smin (establishmentProb n smin smax r) =
-          1 - Real.exp (-(u * n * N0 * ((1 + smin) / |smin|) * establishmentProb n smin smax r)) ∧
-        (0 < rescueProb u n N0 smin (establishmentProb n smin smax r) ↔
+      rescueProb u n N0 smin (establishmentProb n r smin smax) =
+          1 - Real.exp (-(u * n * N0 * ((1 + smin) / |smin|) * establishmentProb n r smin smax)) ∧
+        (0 < rescueProb u n N0 smin (establishmentProb n r smin smax) ↔
           2 ≤ n ∧ threshold n r < smax)) ∧
     threshold 2 .regular = 2 ∧ threshold 2 .random = 8 ∧
     (∀ m, 2 ≤ m → threshold (m + 1) r < threshold m r) ∧
@@ -1250,7 +1252,7 @@ theorem copyNumberThreshold_rescue {n : ℕ} (hn : 1 ≤ n) {smin smax : ℝ} (h
         atTop (𝓝 (1 / ((n : ℝ) - 1)))) := by
   have hmax' : -1 < smax := by linarith
   have hest := establishmentProb_pos_iff hn hmin.le hmin0 hmax' r
-  have hest' : 0 < establishmentProb n smin smax r ↔ 2 ≤ n ∧ threshold n r < smax := by
+  have hest' : 0 < establishmentProb n r smin smax ↔ 2 ≤ n ∧ threshold n r < smax := by
     rw [hest]
     exact ⟨fun ⟨h2, h⟩ => ⟨h2, (one_lt_iff_threshold_lt h2 r hmax').1 h⟩,
       fun ⟨h2, h⟩ => ⟨h2, (one_lt_iff_threshold_lt h2 r hmax').2 h⟩⟩

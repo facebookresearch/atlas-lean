@@ -11,6 +11,7 @@ module
 public import Mathlib.Algebra.BigOperators.Group.Finset.Basic
 public import Mathlib.Basic.Real.Basic
 public import Mathlib.Order.Interval.Finset.Nat
+public import MathlibExt.Probability.Distributions.NegativeBinomialSplitting
 
 import Mathlib.Algebra.BigOperators.Intervals
 import Mathlib.Algebra.BigOperators.Ring.Finset
@@ -18,6 +19,7 @@ import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Positivity
 import Mathlib.Tactic.Ring
+import MathlibExt.Probability.Distributions.BetaBinomial
 
 /-!
 # The Pólya urn
@@ -31,12 +33,10 @@ probability `k / T`, so the law satisfies
 
 ## Main results
 
-For `b + w > 0`:
-
-* `sum_polyaUrnReal`: the probabilities sum to one.
-* `sum_mul_polyaUrnReal`: the mean number of blue balls is `b (b + w + t) / (b + w)`.
-* `sum_mul_sub_mul_polyaUrnReal`: the mean product of the numbers of blue and white balls,
-  `E[B (T - B)]`, is `b w (b + w + t) (b + w + t + 1) / ((b + w) (b + w + 1))`.
+* `polyaUrnReal_eq_betaBinomialPMF`: for `b + w > 0`, the number of blue balls after `t` steps is
+  `b` plus a beta-binomial variable with `t` trials and shape parameters `b` and `w`
+  (`ProbabilityTheory.betaBinomialPMF`), so the urn law inherits the beta-binomial normalization
+  and moments.
 * `polyaUrnReal_pos`: with balls of both colours, every count `b ≤ k ≤ b + t` has positive
   probability.
 * `polyaUrnReal_zero_left`, `polyaUrnReal_zero_right`: an urn with balls of one colour only keeps
@@ -51,11 +51,13 @@ For `b + w > 0`:
 * F. Eggenberger, G. Pólya, *Über die Statistik verketteter Vorgänge*, Z. Angew. Math. Mech. 3
   (1923), 279–289.
 * N. L. Johnson, S. Kotz, *Urn Models and Their Application*, Wiley (1977), ch. 4.
+* I. Dewan, H. Uecker, *Evolutionary rescue of bacterial populations by heterozygosity on
+  multicopy plasmids*, J. Math. Biol. 90 (2025), article 26, Proposition 1.
 -/
 
 @[expose] public section
 
-open Finset
+open Finset Polynomial
 
 namespace ProbabilityTheory
 
@@ -76,8 +78,8 @@ theorem polyaUrnReal_succ (b w t k : ℕ) :
         if k = 0 then 0 else polyaUrnReal b w t (k - 1) * (((k : ℝ) - 1) / (b + w + t : ℕ)) :=
   rfl
 
-/-- The Pólya urn law is nonnegative, and it gives positive probability only to counts
-`b ≤ k ≤ b + t`. -/
+-- The Pólya urn law is nonnegative, and it gives positive probability only to counts
+-- `b ≤ k ≤ b + t`.
 theorem polyaUrnReal_nonneg_and_support (b w t : ℕ) :
     ∀ k, 0 ≤ polyaUrnReal b w t k ∧ (polyaUrnReal b w t k ≠ 0 → b ≤ k ∧ k ≤ b + t) := by
   induction t with
@@ -123,115 +125,6 @@ theorem polyaUrnReal_eq_zero_of_lt {b w t k : ℕ} (h : b + t < k) : polyaUrnRea
   by_contra hne
   have := (polyaUrnReal_nonneg_and_support b w t k).2 hne
   omega
-
-/-- **One step of the urn.** With `T = b + w + t > 0` balls, the expectation of `g` after one
-more step is the expectation of `((T - k) g k + k g (k + 1)) / T` now. -/
-theorem sum_polyaUrnReal_succ_mul {b w t : ℕ} (hT : 0 < b + w + t) (g : ℕ → ℝ) :
-    ∑ k ∈ range (b + (t + 1) + 1), polyaUrnReal b w (t + 1) k * g k =
-      ∑ k ∈ range (b + t + 1), polyaUrnReal b w t k *
-        ((((b + w + t : ℕ) - k : ℝ) * g k + k * g (k + 1)) / (b + w + t : ℕ)) := by
-  have hT' : ((b + w + t : ℕ) : ℝ) ≠ 0 := by exact_mod_cast hT.ne'
-  simp_rw [polyaUrnReal_succ, add_mul, sum_add_distrib]
-  rw [show b + (t + 1) + 1 = (b + t + 1) + 1 by ring, sum_range_succ _ (b + t + 1),
-    polyaUrnReal_eq_zero_of_lt (by omega : b + t < b + t + 1), zero_mul, zero_mul, add_zero,
-    sum_range_succ' (fun k => (if k = 0 then (0 : ℝ) else
-      polyaUrnReal b w t (k - 1) * (((k : ℝ) - 1) / (b + w + t : ℕ))) * g k)]
-  simp only [↓reduceIte, zero_mul, add_zero, Nat.add_one_ne_zero, Nat.add_sub_cancel,
-    Nat.cast_add, Nat.cast_one, add_sub_cancel_right]
-  rw [← sum_add_distrib]
-  refine sum_congr rfl fun k _ => ?_
-  field_simp
-
-/-- **Normalization.** For `b + w > 0` the Pólya urn probabilities after `t` steps sum to one. -/
-theorem sum_polyaUrnReal {b w : ℕ} (h : 0 < b + w) (t : ℕ) :
-    ∑ k ∈ range (b + t + 1), polyaUrnReal b w t k = 1 := by
-  induction t with
-  | zero =>
-    rw [add_zero, sum_range_succ, sum_eq_zero fun k hk => ?_]
-    · simp [polyaUrnReal_zero]
-    · rw [polyaUrnReal_zero, ite_eq_right (by simp at hk; omega)]
-  | succ t ih =>
-    have hT : 0 < b + w + t := by omega
-    have e := sum_polyaUrnReal_succ_mul hT (fun _ => 1)
-    simp only [mul_one] at e
-    rw [e, ← ih]
-    refine sum_congr rfl fun k _ => ?_
-    have hT' : ((b + w + t : ℕ) : ℝ) ≠ 0 := by exact_mod_cast hT.ne'
-    field_simp
-    ring
-
-/-- **Mean.** For `b + w > 0` the mean number of blue balls after `t` steps is
-`b (b + w + t) / (b + w)`. -/
-theorem sum_mul_polyaUrnReal {b w : ℕ} (h : 0 < b + w) (t : ℕ) :
-    ∑ k ∈ range (b + t + 1), (k : ℝ) * polyaUrnReal b w t k =
-      b * (b + w + t : ℕ) / (b + w : ℕ) := by
-  have hbw : ((b + w : ℕ) : ℝ) ≠ 0 := by exact_mod_cast h.ne'
-  induction t with
-  | zero =>
-    rw [add_zero, sum_range_succ, sum_eq_zero fun k hk => ?_]
-    · simp only [polyaUrnReal_zero, ↓reduceIte, mul_one, zero_add, add_zero]
-      field_simp
-    · rw [polyaUrnReal_zero, ite_eq_right (by simp at hk; omega), mul_zero]
-  | succ t ih =>
-    have hT : 0 < b + w + t := by omega
-    have hT' : ((b + w + t : ℕ) : ℝ) ≠ 0 := by exact_mod_cast hT.ne'
-    have e := sum_polyaUrnReal_succ_mul hT (fun k => (k : ℝ))
-    have hc : ∀ k : ℕ, (k : ℝ) * polyaUrnReal b w (t + 1) k =
-        polyaUrnReal b w (t + 1) k * (k : ℝ) := fun k => mul_comm _ _
-    simp_rw [hc]
-    rw [e]
-    have step : ∀ k ∈ range (b + t + 1), polyaUrnReal b w t k *
-        ((((b + w + t : ℕ) - k : ℝ) * (k : ℝ) + (k : ℝ) * ((k + 1 : ℕ) : ℝ)) / (b + w + t : ℕ)) =
-        ((b + w + t + 1 : ℕ) / (b + w + t : ℕ) : ℝ) * ((k : ℝ) * polyaUrnReal b w t k) := by
-      intro k _
-      field_simp
-      push_cast
-      ring
-    rw [sum_congr rfl step, ← Finset.mul_sum, ih]
-    field_simp
-    push_cast
-    ring
-
-/-- **Mixed second moment.** For `b + w > 0`, after `t` steps the mean product of the numbers of
-blue and white balls, `E[B (T - B)]` with `T = b + w + t`, is
-`b w (b + w + t) (b + w + t + 1) / ((b + w) (b + w + 1))`. -/
-theorem sum_mul_sub_mul_polyaUrnReal {b w : ℕ} (h : 0 < b + w) (t : ℕ) :
-    ∑ k ∈ range (b + t + 1), (k : ℝ) * ((b + w + t : ℕ) - k) * polyaUrnReal b w t k =
-      b * w * (b + w + t : ℕ) * (b + w + t + 1 : ℕ) / ((b + w : ℕ) * (b + w + 1 : ℕ)) := by
-  have hbw : ((b + w : ℕ) : ℝ) ≠ 0 := by exact_mod_cast h.ne'
-  have hbw1 : ((b + w + 1 : ℕ) : ℝ) ≠ 0 := by positivity
-  induction t with
-  | zero =>
-    rw [add_zero, sum_range_succ, sum_eq_zero fun k hk => ?_]
-    · simp only [polyaUrnReal_zero, ↓reduceIte, mul_one, zero_add, add_zero]
-      field_simp
-      push_cast
-      ring
-    · rw [polyaUrnReal_zero, ite_eq_right (by simp at hk; omega), mul_zero]
-  | succ t ih =>
-    have hT : 0 < b + w + t := by omega
-    have hT' : ((b + w + t : ℕ) : ℝ) ≠ 0 := by exact_mod_cast hT.ne'
-    have e := sum_polyaUrnReal_succ_mul hT
-      (fun k : ℕ => (k : ℝ) * (((b + w + (t + 1) : ℕ) : ℝ) - (k : ℝ)))
-    have hc : ∀ k : ℕ, (k : ℝ) * (((b + w + (t + 1) : ℕ) : ℝ) - k) * polyaUrnReal b w (t + 1) k =
-        polyaUrnReal b w (t + 1) k * ((k : ℝ) * (((b + w + (t + 1) : ℕ) : ℝ) - k)) :=
-      fun k => by ring
-    simp_rw [hc]
-    rw [e]
-    have step : ∀ k ∈ range (b + t + 1), polyaUrnReal b w t k *
-        (((((b + w + t : ℕ) : ℝ) - (k : ℝ)) * ((k : ℝ) * (((b + w + (t + 1) : ℕ) : ℝ) - k)) +
-          (k : ℝ) * (((k + 1 : ℕ) : ℝ) * (((b + w + (t + 1) : ℕ) : ℝ) - ((k + 1 : ℕ) : ℝ)))) /
-            (b + w + t : ℕ)) =
-        ((b + w + t + 2 : ℕ) / (b + w + t : ℕ) : ℝ) *
-          ((k : ℝ) * ((b + w + t : ℕ) - k) * polyaUrnReal b w t k) := by
-      intro k _
-      field_simp
-      push_cast
-      ring
-    rw [sum_congr rfl step, ← Finset.mul_sum, ih]
-    field_simp
-    push_cast
-    ring
 
 /-- **Positivity.** For an urn with balls of both colours (`b ≥ 1`, `w ≥ 1`), every count
 `b ≤ k ≤ b + t` of blue balls after `t` steps has positive probability. -/
@@ -321,6 +214,172 @@ theorem polyaUrnReal_zero_right {b : ℕ} (hb : 1 ≤ b) (t k : ℕ) :
         · rfl
         · omega
         · exact zero_mul _
+
+-- The beta-binomial masses satisfy the urn recursion.
+private lemma betaBinomialPMF_succ {α β : ℝ} (h : 0 < α + β) (t x : ℕ) :
+    betaBinomialPMF (t + 1) α β x =
+      betaBinomialPMF t α β x * ((β + t - x) / (α + β + t)) +
+        if x = 0 then 0 else betaBinomialPMF t α β (x - 1) * ((α + x - 1) / (α + β + t)) := by
+  have hD : (ascPochhammer ℝ t).eval (α + β) ≠ 0 := (ascPochhammer_pos t _ h).ne'
+  have hT : α + β + t ≠ 0 := by positivity
+  have hD' : (ascPochhammer ℝ (t + 1)).eval (α + β) =
+      (ascPochhammer ℝ t).eval (α + β) * (α + β + t) := ascPochhammer_succ_eval _ _
+  unfold betaBinomialPMF
+  rw [hD']
+  rcases Nat.lt_or_ge (t + 1) x with hx | hx
+  · -- `x > t + 1`: every term vanishes
+    rw [Nat.choose_eq_zero_of_lt hx, Nat.choose_eq_zero_of_lt (by omega),
+      ite_eq_right (by omega), Nat.choose_eq_zero_of_lt (by omega)]
+    simp
+  rcases Nat.eq_zero_or_pos x with hx0 | hx0
+  · subst hx0
+    simp only [Nat.choose_zero_right, Nat.cast_one, one_mul, ascPochhammer_zero, eval_one,
+      Nat.sub_zero, ↓reduceIte, add_zero, Nat.cast_zero, sub_zero]
+    rw [show t + 1 = t + 1 from rfl, ascPochhammer_succ_eval]
+    field_simp
+  · rw [ite_eq_right (by omega)]
+    have hc : ((t + 1).choose x : ℝ) = (t.choose x : ℝ) + (t.choose (x - 1) : ℝ) := by
+      have := Nat.choose_succ_succ' t (x - 1)
+      rw [show x - 1 + 1 = x by omega] at this
+      rw [this]; push_cast; ring
+    have hαx : (ascPochhammer ℝ x).eval α = (ascPochhammer ℝ (x - 1)).eval α * (α + x - 1) := by
+      have := ascPochhammer_succ_eval (S := ℝ) (x - 1) α
+      rw [show x - 1 + 1 = x by omega] at this
+      rw [this]; push_cast [Nat.cast_sub (by omega : 1 ≤ x)]; ring
+    have hβx : (ascPochhammer ℝ (t + 1 - x)).eval β =
+        (ascPochhammer ℝ (t - (x - 1))).eval β := by
+      rw [show t + 1 - x = t - (x - 1) by omega]
+    rcases Nat.lt_or_ge t x with htx | htx
+    · -- `x = t + 1`
+      have hxt : x = t + 1 := by omega
+      subst hxt
+      rw [Nat.choose_eq_zero_of_lt (by omega : t < t + 1)]
+      simp only [Nat.cast_zero, zero_mul, zero_div, zero_add, Nat.add_sub_cancel, Nat.choose_self,
+        Nat.cast_one, one_mul, Nat.sub_self, ascPochhammer_zero, eval_one, mul_one]
+      rw [ascPochhammer_succ_eval]
+      field_simp
+      push_cast
+      ring
+    · have hβt : (ascPochhammer ℝ (t + 1 - x)).eval β =
+          (ascPochhammer ℝ (t - x)).eval β * (β + t - x) := by
+        have := ascPochhammer_succ_eval (S := ℝ) (t - x) β
+        rw [show t - x + 1 = t + 1 - x by omega] at this
+        rw [this]; push_cast [Nat.cast_sub htx]; ring
+      rw [hc, hαx, ← hβx, hβt]
+      field_simp
+
+/-- **The Pólya urn law is beta-binomial** (Dewan and Uecker 2025, Proposition 1). For `b + w > 0`,
+the number of blue balls after `t` steps is `b` plus a beta-binomial variable with `t` trials and
+shape parameters `b` and `w`: `polyaUrnReal b w t k = betaBinomialPMF t b w (k - b)` for `k ≥ b`,
+and `0` for `k < b`. -/
+theorem polyaUrnReal_eq_betaBinomialPMF {b w : ℕ} (h : 0 < b + w) (t k : ℕ) :
+    polyaUrnReal b w t k = if b ≤ k then betaBinomialPMF t b w (k - b) else 0 := by
+  have hαβ : (0 : ℝ) < b + w := by exact_mod_cast h
+  induction t generalizing k with
+  | zero =>
+    rw [polyaUrnReal_zero]
+    by_cases hk : k = b
+    · subst hk; simp [betaBinomialPMF]
+    · rw [ite_eq_right hk]
+      split_ifs with hbk
+      · rw [betaBinomialPMF, Nat.choose_eq_zero_of_lt (by omega)]; simp
+      · rfl
+  | succ t ih =>
+    rw [polyaUrnReal_succ, ih k]
+    have hT : ((b + w + t : ℕ) : ℝ) = (b : ℝ) + w + t := by push_cast; ring
+    by_cases hbk : b ≤ k
+    · rw [ite_eq_left hbk, ite_eq_left hbk, betaBinomialPMF_succ hαβ, hT]
+      rcases Nat.eq_zero_or_pos k with hk0 | hk0
+      · subst hk0
+        obtain rfl : b = 0 := by omega
+        simp
+      · rw [ite_eq_right (by omega : k ≠ 0), ih (k - 1)]
+        by_cases hbk1 : b ≤ k - 1
+        · rw [ite_eq_left hbk1, ite_eq_right (by omega : k - b ≠ 0),
+            show k - 1 - b = k - b - 1 by omega]
+          have : ((k - b : ℕ) : ℝ) = (k : ℝ) - b := Nat.cast_sub hbk
+          rw [this]
+          ring_nf
+        · have hkb : k = b := by omega
+          subst hkb
+          rw [ite_eq_right hbk1, Nat.sub_self, ite_eq_left rfl]
+          simp only [Nat.cast_zero, sub_zero, add_zero]
+          ring
+    · rw [ite_eq_right hbk, ite_eq_right hbk, zero_mul, zero_add]
+      split_ifs with hk0
+      · rfl
+      · rw [ih (k - 1), ite_eq_right (by omega), zero_mul]
+
+-- Sums against the urn law are sums against the beta-binomial law, shifted by `b`.
+private lemma sum_mul_polyaUrnReal_eq {b w : ℕ} (h : 0 < b + w) (t : ℕ) (g : ℕ → ℝ) :
+    ∑ k ∈ range (b + t + 1), g k * polyaUrnReal b w t k =
+      ∑ x ∈ range (t + 1), g (b + x) * betaBinomialPMF t b w x := by
+  rw [show b + t + 1 = b + (t + 1) by ring, Finset.sum_range_add,
+    Finset.sum_eq_zero fun k hk => by
+      rw [polyaUrnReal_eq_betaBinomialPMF h, ite_eq_right (by simp at hk; omega), mul_zero],
+    zero_add]
+  refine Finset.sum_congr rfl fun x _ => ?_
+  rw [polyaUrnReal_eq_betaBinomialPMF h, ite_eq_left (by omega), Nat.add_sub_cancel_left]
+
+-- Normalization, from `sum_betaBinomialPMF`.
+theorem sum_polyaUrnReal {b w : ℕ} (h : 0 < b + w) (t : ℕ) :
+    ∑ k ∈ range (b + t + 1), polyaUrnReal b w t k = 1 := by
+  rcases Nat.eq_zero_or_pos b with rfl | hb
+  · simp [polyaUrnReal_zero_left (by omega : 1 ≤ w)]
+  rcases Nat.eq_zero_or_pos w with rfl | hw
+  · simp [polyaUrnReal_zero_right hb]
+  have e := sum_mul_polyaUrnReal_eq h t fun _ => 1
+  simp only [one_mul] at e
+  rw [e, sum_betaBinomialPMF t (by exact_mod_cast hb) (by exact_mod_cast hw)]
+
+-- Mean `b (b + w + t) / (b + w)`, from `sum_betaBinomialPMF` and `sum_mul_betaBinomialPMF`.
+theorem sum_mul_polyaUrnReal {b w : ℕ} (h : 0 < b + w) (t : ℕ) :
+    ∑ k ∈ range (b + t + 1), (k : ℝ) * polyaUrnReal b w t k =
+      b * (b + w + t : ℕ) / (b + w : ℕ) := by
+  rcases Nat.eq_zero_or_pos b with rfl | hb
+  · simp [polyaUrnReal_zero_left (by omega : 1 ≤ w)]
+  rcases Nat.eq_zero_or_pos w with rfl | hw
+  · have hb' : (b : ℝ) ≠ 0 := by exact_mod_cast hb.ne'
+    simp [polyaUrnReal_zero_right hb]
+    field_simp
+  have hb' : (0 : ℝ) < b := by exact_mod_cast hb
+  have hw' : (0 : ℝ) < w := by exact_mod_cast hw
+  rw [sum_mul_polyaUrnReal_eq h t fun k => (k : ℝ)]
+  have e : ∀ x ∈ range (t + 1), ((b + x : ℕ) : ℝ) * betaBinomialPMF t b w x =
+      (b : ℝ) * betaBinomialPMF t b w x + (x : ℝ) * betaBinomialPMF t b w x := fun x _ => by
+    push_cast; ring
+  rw [Finset.sum_congr rfl e, Finset.sum_add_distrib, ← Finset.mul_sum,
+    sum_betaBinomialPMF t hb' hw', sum_mul_betaBinomialPMF hb' hw']
+  have : (b : ℝ) + w ≠ 0 := by positivity
+  push_cast
+  field_simp
+
+-- Mixed second moment `E[B (T - B)] = b w T (T + 1) / ((b + w) (b + w + 1))`, `T = b + w + t`,
+-- from the beta-binomial moments.
+theorem sum_mul_sub_mul_polyaUrnReal {b w : ℕ} (h : 0 < b + w) (t : ℕ) :
+    ∑ k ∈ range (b + t + 1), (k : ℝ) * ((b + w + t : ℕ) - k) * polyaUrnReal b w t k =
+      b * w * (b + w + t : ℕ) * (b + w + t + 1 : ℕ) / ((b + w : ℕ) * (b + w + 1 : ℕ)) := by
+  rcases Nat.eq_zero_or_pos b with rfl | hb
+  · simp [polyaUrnReal_zero_left (by omega : 1 ≤ w)]
+  rcases Nat.eq_zero_or_pos w with rfl | hw
+  · simp [polyaUrnReal_zero_right hb]
+  have hb' : (0 : ℝ) < b := by exact_mod_cast hb
+  have hw' : (0 : ℝ) < w := by exact_mod_cast hw
+  rw [sum_mul_polyaUrnReal_eq h t fun k => (k : ℝ) * (((b + w + t : ℕ) : ℝ) - k)]
+  have e : ∀ x ∈ range (t + 1),
+      ((b + x : ℕ) : ℝ) * (((b + w + t : ℕ) : ℝ) - ((b + x : ℕ) : ℝ)) * betaBinomialPMF t b w x =
+        ((b : ℝ) * (w + t)) * betaBinomialPMF t b w x +
+          ((w : ℝ) + t - b - 1) * ((x : ℝ) * betaBinomialPMF t b w x) -
+            (x : ℝ) * ((x : ℝ) - 1) * betaBinomialPMF t b w x := fun x _ => by
+    push_cast; ring
+  rw [Finset.sum_congr rfl e, Finset.sum_sub_distrib, Finset.sum_add_distrib, ← Finset.mul_sum,
+    ← Finset.mul_sum, sum_betaBinomialPMF t hb' hw', sum_mul_betaBinomialPMF hb' hw',
+    sum_mul_sub_one_betaBinomialPMF hb' hw']
+  have h1 : (b : ℝ) + w ≠ 0 := by positivity
+  have h2 : (b : ℝ) + w + 1 ≠ 0 := by positivity
+  push_cast
+  field_simp
+  ring
 
 /-- **Averaging over the mixed initial compositions.** For an urn of `T₀ ≥ 1` balls, the Pólya urn
 laws after `t` steps, summed over the initial numbers `0 < b < T₀` of blue balls, give the same
