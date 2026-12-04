@@ -23,37 +23,47 @@ Each vertex of a finite simple graph `G` holds one individual, a mutant or a res
 individual's fitness depends on its type and on its vertex: `a u` for a mutant at `u` and `b u`
 for a resident at `u`. In one step of the birth-death Moran process an individual is chosen to
 reproduce with probability proportional to its fitness, and its offspring replaces the individual
-at a uniformly random neighbour. The process is the Markov chain on mutant sets `S ⊆ V` whose
-transition matrix is `transitionMatrix G a b`, and `fixationProb G a b` is the fixation probability
-of a single mutant placed at a uniformly random vertex.
+at a uniformly random neighbour. With positive fitness values the process is the Markov chain on
+mutant sets `S ⊆ V` whose transition matrix is `transitionMatrix G a b`, and `fixationProb G a b`
+is the fixation probability of a single mutant placed at a uniformly random vertex.
 
 ## Main definitions
 
 * `transitionMatrix G a b`: the transition matrix of the process on mutant sets.
-* `fixationProb G a b`: the fixation probability of a uniformly placed single mutant.
+* `fixationProb G a b`: the average over the vertices `v` of `fixationProbFrom G a b {v}`, the
+  limit of the `n`-step transition weight from `{v}` to the all-mutant state.
 
 ## Main results
 
-* `fixationProbFrom_spec`: for positive fitness values the transition matrix is stochastic, the
-  states `∅` and `V` are absorbing, the probability `Pⁿ(S, V)` of fixation within `n` steps
-  increases to `fixationProbFrom G a b S`, and these fixation probabilities solve the first-step
-  equations with the values `0` at `∅` and `1` at `V`.
-* `fixationProbFrom_eq_of_harmonic`: on a connected graph they are the only solution of these
-  equations, so any function that solves the first-step equations at the states other than `∅`
-  and `V`, with the values `0` and `1` there, is the fixation probability.
+* `fixationProbFrom_spec`: for a nonempty vertex set and positive fitness values, the transition
+  matrix is stochastic, the states `∅` and `V` are absorbing, the probability `Pⁿ(S, V)` of
+  fixation within `n` steps increases to `fixationProbFrom G a b S`, and these fixation
+  probabilities solve the first-step equations, with the values `0` at `∅` and `1` at `V`.
+* `fixationProbFrom_eq_of_harmonic`: for a connected graph and positive fitness values, every
+  function that solves the first-step equations at the states other than `∅` and `V`, with the
+  values `0` at `∅` and `1` at `V`, is the fixation probability.
 
 ## Implementation notes
 
 The state after the individual at `u` places its offspring on `v` is
-`DeathBirthMoran.replace S u v`, the set operation of the death-Birth process. `fitness`,
-`dispersal` and `fixationProbFrom` are undocumented parts of the model. Supporting public lemmas:
-`sum_transitionMatrix_mul` (the one-step expectation), `transitionMatrix_mem_rowStochastic`,
-`tendsto_fixationProbFrom`, `fixationProbFrom_eq_sum`, `fixationProbFrom_univ`,
-`fixationProbFrom_empty`, `fixationProbFrom_nonneg`, `fixationProbFrom_le_one`,
-`sum_mul_sub_eq_sum_cut`, which splits the expected one-step change of a function of the state into
-contributions of the edges that leave `S`, and `sum_transitionMatrix_mul_eq_of_sum_cut`, which
-turns that split into the first-step equation: this is the form in which the martingale identities
-of the source's Appendix are checked edge by edge.
+`DeathBirthMoran.replace S u v`, the set operation of the death-Birth process. A vertex with no
+neighbour places its offspring on itself, which leaves the state unchanged; on a connected graph
+this happens only on the graph with one vertex. The absorption lemmas follow those of
+`DeathBirthMoran`, for this transition matrix, and the maximum principle behind
+`fixationProbFrom_eq_of_harmonic` follows the one in `IsothermalTheorem`, where it is private and
+written for constant fitness.
+
+`fitness`, `dispersal` and `fixationProbFrom` are undocumented parts of the model. Supporting
+public lemmas: `fitness_pos`, `sum_fitness_pos`, `dispersal_nonneg`, `sum_dispersal`,
+`dispersal_of_adj`, `dispersal_pos_of_adj`, `dispersal_eq_zero`, `sum_transitionMatrix_mul` (the
+one-step expectation), `sum_selection_mul_dispersal`, `sum_transitionMatrix_mul_of_forall`,
+`transitionMatrix_mem_rowStochastic`, `monotone_pow_apply_univ`, `tendsto_fixationProbFrom`,
+`fixationProbFrom_eq_sum`, `fixationProbFrom_univ`, `fixationProbFrom_empty`,
+`fixationProbFrom_nonneg`, `fixationProbFrom_le_one`, `sum_mul_sub_eq_sum_cut`, which splits the
+expected one-step change of a function of the state into contributions of the edges that leave
+`S`, and `sum_transitionMatrix_mul_eq_of_sum_cut`, which turns that split into the first-step
+equation: the form in which the martingale identities of the source's Appendix are checked edge
+by edge.
 
 ## References
 
@@ -97,8 +107,8 @@ neighbour has `q(u, u) = 1`. The offspring of `u` replaces the individual at `v`
 is `S ∪ {v}` if `u ∈ S` and `S \ {v}` otherwise. The entry at `(S, T)` is the sum of
 `f_S(u) / ∑_w f_S(w) * q(u, v)` over the pairs `(u, v)` whose next state is `T`, with Lean's
 convention `x / 0 = 0`. For positive fitness values, `f_S(u) / ∑_w f_S(w)` is the probability that
-the individual at `u` is chosen to reproduce, with probability proportional to fitness, and
-`q(u, ·)` places its offspring on a uniformly random neighbour.
+the individual at `u` is chosen to reproduce, with probability proportional to fitness, and for a
+vertex `u` with a neighbour `q(u, ·)` places its offspring on a uniformly random neighbour.
 
 Source: K. Kaveh, A. McAvoy, K. Chatterjee and M. A. Nowak, "The Moran process on 2-chromatic
 graphs", PLoS Comput. Biol. 16 (2020) e1008402, Results section and Appendix, Eq. (22); the
@@ -119,7 +129,9 @@ noncomputable def fixationProbFrom (a b : V → ℝ) (S : Finset V) : ℝ :=
 vertices of `G`, `ρ(S)` is the limit as `n → ∞` of the entry `Pⁿ(S, V)` of the `n`-th power of
 `P = transitionMatrix G a b` at the all-mutant state `V`, and `a u` and `b u` are the fitness
 values of a mutant and of a resident at `u`. `limUnder` gives an unspecified value where the limit
-does not exist, and Lean's convention `x / 0 = 0` gives `0` for an empty vertex set.
+does not exist, and Lean's convention `x / 0 = 0` gives `0` for an empty vertex set. The name
+refers to positive fitness values on a nonempty vertex set, where `ρ(S)` is the probability that
+the mutants started from `S` fix (`fixationProbFrom_spec`).
 
 Source: K. Kaveh, A. McAvoy, K. Chatterjee and M. A. Nowak, "The Moran process on 2-chromatic
 graphs", PLoS Comput. Biol. 16 (2020) e1008402, Results section (the fixation probability `ρ_A` of
@@ -133,6 +145,7 @@ section Basic
 
 variable {G} {a b : V → ℝ}
 
+-- Positive fitness values give positive fitness in every state.
 omit [Fintype V] in
 theorem fitness_pos (ha : ∀ v, 0 < a v) (hb : ∀ v, 0 < b v) (S : Finset V) (u : V) :
     0 < fitness a b S u := by
@@ -141,10 +154,12 @@ theorem fitness_pos (ha : ∀ v, 0 < a v) (hb : ∀ v, 0 < b v) (S : Finset V) (
   · exact ha u
   · exact hb u
 
+-- On a nonempty vertex set positive fitness values give a positive total fitness.
 theorem sum_fitness_pos [Nonempty V] (ha : ∀ v, 0 < a v) (hb : ∀ v, 0 < b v) (S : Finset V) :
     0 < ∑ w, fitness a b S w :=
   sum_pos (fun w _ => fitness_pos ha hb S w) univ_nonempty
 
+-- The dispersal weights are nonnegative and those from every vertex sum to `1`.
 theorem dispersal_nonneg (u v : V) : 0 ≤ dispersal G u v := by
   unfold dispersal
   split_ifs <;> positivity
@@ -157,6 +172,8 @@ theorem sum_dispersal (u : V) : ∑ v, dispersal G u v = 1 := by
       ← SimpleGraph.neighborFinset_eq_filter, SimpleGraph.card_neighborFinset_eq_degree]
     exact mul_inv_cancel₀ (Nat.cast_ne_zero.mpr h)
 
+-- The dispersal weight of an edge from `u` is `1 / deg u`; it vanishes between distinct
+-- vertices that are not adjacent.
 theorem dispersal_of_adj {u v : V} (h : G.Adj u v) :
     dispersal G u v = ((G.degree u : ℕ) : ℝ)⁻¹ := by
   have hd : G.degree u ≠ 0 := (G.degree_pos_iff_exists_adj u).mpr ⟨v, h⟩ |>.ne'
@@ -323,6 +340,7 @@ theorem tendsto_fixationProbFrom (ha : ∀ v, 0 < a v) (hb : ∀ v, 0 < b v) (S 
     ⟨1, by rintro _ ⟨n, rfl⟩; exact Matrix.le_one_of_mem_rowStochastic (pow_mem hP n)⟩
   rwa [fixationProbFrom, h.limUnder_eq]
 
+-- For positive fitness values the fixation probabilities lie in `[0, 1]`.
 theorem fixationProbFrom_nonneg (ha : ∀ v, 0 < a v) (hb : ∀ v, 0 < b v) (S : Finset V) :
     0 ≤ fixationProbFrom G a b S :=
   ge_of_tendsto' (tendsto_fixationProbFrom ha hb S) fun n =>
@@ -343,6 +361,7 @@ theorem fixationProbFrom_eq_sum (ha : ∀ v, 0 < a v) (hb : ∀ v, 0 < b v) (S :
     exact tendsto_finsetSum _ fun T _ => (tendsto_fixationProbFrom ha hb T).const_mul _
   exact tendsto_nhds_unique h1 h2
 
+-- For positive fitness values the fixation probability is `1` from `univ` and `0` from `∅`.
 theorem fixationProbFrom_univ (ha : ∀ v, 0 < a v) (hb : ∀ v, 0 < b v) :
     fixationProbFrom G a b univ = 1 := by
   have h (n : ℕ) : (transitionMatrix G a b ^ n) univ univ = 1 := by
@@ -371,18 +390,18 @@ theorem fixationProbFrom_empty (ha : ∀ v, 0 < a v) (hb : ∀ v, 0 < b v) :
   simp_rw [h]
   exact tendsto_const_nhds
 
-/-- **Fixation probabilities of the birth-death Moran process with node-dependent fitness.** Let
-`G` be a finite simple graph on a nonempty vertex set `V`, and let the fitness values `a u` of a
-mutant and `b u` of a resident at every vertex `u` be positive. Then `P = transitionMatrix G a b`
-is a stochastic matrix, the states `∅` and `V` are absorbing (`P(∅, ∅) = P(V, V) = 1`), and for
-every mutant set `S` the probability `Pⁿ(S, V)` of fixation within `n` steps increases with `n` to
-`ρ(S) = fixationProbFrom G a b S`, the probability that the mutants started from `S` reach
-fixation. These fixation probabilities solve the first-step equations
-`ρ(S) = ∑_T P(S, T) ρ(T)` for every `S`, with `ρ(∅) = 0` and `ρ(V) = 1`.
+/-- **Absorption in the birth-death Moran process with node-dependent fitness.** Let `G` be a
+finite simple graph on a nonempty vertex set `V`, and let the fitness values `a u` of a mutant and
+`b u` of a resident be positive at every vertex `u`. Then `P = transitionMatrix G a b` is a
+stochastic matrix, the states `∅` and `V` are absorbing (`P(∅, ∅) = P(V, V) = 1`), and for every
+mutant set `S` the entry `Pⁿ(S, V)` increases with `n` to `ρ(S) = fixationProbFrom G a b S`. As
+`V` is absorbing, `Pⁿ(S, V)` is the probability that the process started from `S` has fixed by
+step `n`, and `ρ(S)` is the probability that it fixes. These fixation probabilities solve the
+first-step equations `ρ(S) = ∑_T P(S, T) ρ(T)` for every `S`, with `ρ(∅) = 0` and `ρ(V) = 1`.
 
 Source: K. Kaveh, A. McAvoy, K. Chatterjee and M. A. Nowak, "The Moran process on 2-chromatic
-graphs", PLoS Comput. Biol. 16 (2020) e1008402, Appendix (the fixation probability `ρ_A(x)` from a
-configuration `x`); the statement is derived here. -/
+graphs", PLoS Comput. Biol. 16 (2020) e1008402, Appendix, Eqs. (15)–(16) (the fixation
+probability `ρ_A(x)` from a configuration `x`); the statement is derived here. -/
 theorem fixationProbFrom_spec (ha : ∀ v, 0 < a v) (hb : ∀ v, 0 < b v) :
     transitionMatrix G a b ∈ Matrix.rowStochastic ℝ (Finset V) ∧
       transitionMatrix G a b ∅ ∅ = 1 ∧ transitionMatrix G a b univ univ = 1 ∧
@@ -471,9 +490,9 @@ private theorem le_zero_of_harmonic (hG : G.Connected) (ha : ∀ v, 0 < a v) (hb
   rw [card_insert_of_notMem hv] at hc
   omega
 
-/-- **Fixation probabilities of the birth-death Moran process solve a unique boundary problem.**
-Let `G` be a connected finite simple graph, and let the fitness values `a u` of a mutant and `b u`
-of a resident at every vertex `u` be positive. If a function `φ` of the mutant sets satisfies
+/-- **Uniqueness of the birth-death Moran fixation probabilities on a connected graph.** Let `G`
+be a connected finite simple graph, and let the fitness values `a u` of a mutant and `b u` of a
+resident be positive at every vertex `u`. If a function `φ` of the mutant sets satisfies
 `φ(∅) = 0`, `φ(V) = 1` and the first-step equations `φ(S) = ∑_T P(S, T) φ(T)` of
 `P = transitionMatrix G a b` at every state `S` other than `∅` and `V`, then `φ(S)` is the fixation
 probability `fixationProbFrom G a b S` for every mutant set `S`.

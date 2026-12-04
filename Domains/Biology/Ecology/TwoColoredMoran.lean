@@ -23,18 +23,19 @@ import Mathlib.Tactic.Ring
 A connected finite simple graph carries a proper two-coloring, with every green node of degree
 `k_G` and every red node of degree `k_R`. Two types `A` and `B` occupy the nodes, and the fitness
 of a type depends on the color of its node: `a_G` and `a_R` for `A`, `b_G` and `b_R` for `B`, on
-green and red nodes. Under the birth-death Moran process
+green and red nodes, all positive. Under the birth-death Moran process
 (`BirthDeathMoran.transitionMatrix`), a single `A` placed at a uniformly random node fixes with
 probability `(1 - (N_G ζ_G + N_R ζ_R) / N) / (1 - ζ_G ^ N_G * ζ_R ^ N_R)` when
-`a_G a_R ≠ b_G b_R`, and with probability `1 / N` when `a_G a_R = b_G b_R`, where the constants
-`ζ_G` and `ζ_R` are those of Kaveh, McAvoy, Chatterjee and Nowak (2020).
+`a_G a_R ≠ b_G b_R`, and with probability `1 / N` when `a_G a_R = b_G b_R`, where `N_G` and `N_R`
+count the green and red nodes, `N = N_G + N_R`, and `ζ_G` and `ζ_R` are the constants of Kaveh,
+McAvoy, Chatterjee and Nowak (2020).
 
 ## Main results
 
 * `fixationProb_twoColored_biregular`: **Theorem 1 of Kaveh, McAvoy, Chatterjee and Nowak**, with
   the edge count `N_G k_G = N_R k_R`, the case `a_G a_R = b_G b_R`, the exchange of the two types,
   the dependence on the graph only through `(N_G, N_R, k_G, k_R)`, and the comparison of a regular
-  graph with the complete bipartite graph `K_{N/2,N/2}`.
+  graph on at least two nodes with the complete bipartite graph `K_{N/2,N/2}`.
 
 ## Implementation notes
 
@@ -43,15 +44,19 @@ the product `ζ^S = ∏_{x ∈ S} ζ_x` over the mutant set `S` solves the first
 process: by `BirthDeathMoran.sum_transitionMatrix_mul_eq_of_sum_cut` it is enough that every edge
 leaving `S` contributes zero, which is the source's Eq. (17) for the random walk of a biregular
 graph. By `BirthDeathMoran.fixationProbFrom_eq_of_harmonic` the fixation probability from `S` is
-then `(1 - ζ^S) / (1 - ζ^V)` (`fixationProbFrom_eq_prod`, the source's Eq. (16)), and averaging
-over the singletons gives the formula. When `a_G a_R = b_G b_R`, `ζ_G = ζ_R = 1` and the formula
-reads `0 / 0`; then the sum `∑_{x ∈ S} m_x`, with `m_x = a_G k_R` on green and `m_x = b_R k_G` on
-red nodes, solves the first-step equations instead, and the fixation probability is `1 / N`.
+then `(1 - ζ^S) / (1 - ζ^V)` whenever `ζ^V ≠ 1` (`fixationProbFrom_eq_prod`, the source's
+Eq. (16)), and averaging over the singletons gives the formula; `ζ^V = ζ_G ^ N_G * ζ_R ^ N_R ≠ 1`
+when `a_G a_R ≠ b_G b_R`. When `a_G a_R = b_G b_R` and `k_G` and `k_R` are positive,
+`ζ_G = ζ_R = 1` and the formula reads `0 / 0`; then the sum `∑_{x ∈ S} m_x`, with `m_x = a_G k_R`
+on green and `m_x = b_R k_G` on red nodes, solves the first-step equations instead, and the
+fixation probability is `1 / N`. The graph with one node, whose single node has no neighbour, has
+fixation probability `1`.
 
 Undocumented parts of the statement: `NodeColor`, `colorFitness`, `zetaGreen`, `zetaRed`,
-`fixationFormula` and `bipartiteColoring`. Supporting public results: `card_green_add_card_red`,
-`sum_colorFitness`, `prod_colorFitness`, `fixationProbFrom_eq_prod`,
-`fixationProb_eq_fixationFormula` and `fixationProb_eq_inv_card`.
+`fixationFormula`, `bipartiteColoring`, and a `DecidableRel` instance for the adjacency of
+`completeBipartiteGraph`, which Mathlib does not provide, scoped to this namespace. Supporting
+public results: `card_green_add_card_red`, `sum_colorFitness`, `prod_colorFitness`,
+`fixationProbFrom_eq_prod`, `fixationProb_eq_fixationFormula` and `fixationProb_eq_inv_card`.
 
 ## References
 
@@ -111,6 +116,7 @@ def bipartiteColoring (m n : ℕ) :
   SimpleGraph.Coloring.mk (fun v => if v.isLeft then .green else .red) (by
     rintro (i | i) (j | j) h <;> simp_all)
 
+-- The left part of `K_{m,n}` is green and the right part red.
 private theorem bipartiteColoring_inl {m n : ℕ} (i : Fin m) :
     bipartiteColoring m n (Sum.inl i) = .green := rfl
 
@@ -123,6 +129,8 @@ section Counting
 
 variable [Fintype V] [DecidableEq V]
 
+-- The green and the red nodes partition the vertices; the sum and the product over the vertices
+-- of a value that depends only on the color.
 omit [DecidableEq V] in
 theorem card_green_add_card_red (c : V → NodeColor) :
     #{v | c v = .green} + #{v | c v = .red} = Fintype.card V := by
@@ -156,6 +164,7 @@ section Zeta
 
 variable {aG aR bG bR : ℝ} {kG kR : ℕ}
 
+-- `ζ_G` and `ζ_R` are positive when the fitness values are and `k_G` or `k_R` is.
 private theorem zetaGreen_pos (haG : 0 < aG) (haR : 0 < aR) (hbG : 0 < bG) (hbR : 0 < bR)
     (hk : 0 < kG ∨ 0 < kR) : 0 < zetaGreen aG aR bG bR kG kR := by
   unfold zetaGreen
@@ -234,6 +243,7 @@ section Fixation
 variable [Fintype V] [DecidableEq V] {G : SimpleGraph V} [DecidableRel G.Adj]
   {c : G.Coloring NodeColor} {kG kR : ℕ} {aG aR bG bR : ℝ}
 
+-- Under a proper coloring, the neighbours of a green node are red and those of a red node green.
 omit [Fintype V] [DecidableEq V] [DecidableRel G.Adj] in
 private theorem red_of_adj_of_green {u v : V} (h : G.Adj u v) (hu : c u = .green) :
     c v = .red := by
@@ -331,7 +341,7 @@ private theorem sum_transitionMatrix_mul_sum (hG : G.Connected)
   · rw [dispersal_eq_zero huv hadj, dispersal_eq_zero huv.symm fun h => hadj h.symm]
     ring
 
--- The weights of the transition matrix from a state sum to `1`.
+-- For positive fitness values the weights of the transition matrix from a state sum to `1`.
 private theorem sum_transitionMatrix_row (hG : G.Connected)
     (haG : 0 < aG) (haR : 0 < aR) (hbG : 0 < bG) (hbR : 0 < bR) (S : Finset V) :
     ∑ T, transitionMatrix G (colorFitness c aG aR) (colorFitness c bG bR) S T = 1 := by
@@ -545,6 +555,8 @@ section CompleteBipartite
 
 variable (n : ℕ)
 
+-- `K_{n,n}` is regular of degree `n`, connected for `n > 0`, and its coloring has `n` nodes of
+-- each color.
 private theorem degree_inl (i : Fin n) :
     (completeBipartiteGraph (Fin n) (Fin n)).degree (Sum.inl i) = n := by
   rw [← SimpleGraph.card_neighborFinset_eq_degree]
@@ -604,14 +616,14 @@ section Main
 
 variable [Fintype V] [DecidableEq V] {G : SimpleGraph V} [DecidableRel G.Adj]
 
-/-- **Fixation on properly two-colored biregular graphs** (Kaveh, McAvoy, Chatterjee and Nowak
-2020, Theorem 1). Let `G` be a connected finite simple graph on `N` nodes with a proper coloring
-`c` by green and red (adjacent nodes have different colors), `N_G` green and `N_R` red nodes,
-every green node of degree `k_G` and every red node of degree `k_R`. A type of fitness `a_G` on
-green and `a_R` on red nodes (`A`) and one of fitness `b_G` and `b_R` (`B`), all positive, evolve
-by the birth-death Moran process (`BirthDeathMoran.transitionMatrix`: an individual is chosen to
-reproduce with probability proportional to its fitness, and its offspring replaces a uniformly
-random neighbour). Let
+/-- **Birth-death fixation formula on properly two-colored biregular graphs** (Kaveh, McAvoy,
+Chatterjee and Nowak 2020, Theorem 1). Let `G` be a connected finite simple graph on `N` nodes with
+a proper coloring `c` by green and red (adjacent nodes have different colors), `N_G` green and
+`N_R` red nodes, every green node of degree `k_G` and every red node of degree `k_R`. A type `A` of
+fitness `a_G` on green and `a_R` on red nodes and a type `B` of fitness `b_G` and `b_R`, all
+positive, evolve by the birth-death Moran process (`BirthDeathMoran.transitionMatrix`: an
+individual is chosen to reproduce with probability proportional to its fitness, and its offspring
+replaces a uniformly random neighbour). Let
 `ζ_G = b_R (a_R k_G + b_G k_R) / (a_R (a_G k_R + b_R k_G))` and
 `ζ_R = b_G (a_G k_R + b_R k_G) / (a_G (a_R k_G + b_G k_R))`, and let `ρ_A` and `ρ_B` be the
 fixation probabilities (`BirthDeathMoran.fixationProb`) of a single `A` placed at a uniformly
@@ -620,21 +632,22 @@ random node among `B` and of a single `B` placed at a uniformly random node amon
 1. counting edges, `N_G k_G = N_R k_R`;
 2. if `a_G a_R ≠ b_G b_R`, then
    `ρ_A = (1 - (N_G ζ_G + N_R ζ_R) / N) / (1 - ζ_G ^ N_G * ζ_R ^ N_R)`;
-3. if `a_G a_R = b_G b_R` (then `ζ_G = ζ_R = 1` whenever `k_G` and `k_R` are positive, and the
-   formula of item 2 reads `0 / 0`), then `ρ_A = 1 / N`;
+3. if `a_G a_R = b_G b_R`, then `ρ_A = 1 / N`;
 4. `ρ_B` is given by items 2 and 3 with the roles of `(a_G, a_R)` and `(b_G, b_R)` exchanged;
 5. `ρ_A` and `ρ_B` depend on the graph only through `(N_G, N_R, k_G, k_R)`: every connected
    finite simple graph with a proper green and red coloring with the same `N_G`, `N_R`, `k_G` and
    `k_R`, on a vertex type in the same universe as that of `G`, has the same `ρ_A` and `ρ_B`;
-6. if `G` is regular, `k_G = k_R`, and has at least two nodes, then `N_G = N_R` and `G` has the
-   same `ρ_A` and `ρ_B` as the complete bipartite graph `K_{N/2,N/2}` with one part green and the
-   other red, whatever the degree.
+6. if `k_G = k_R` (`G` is regular) and `G` has at least two nodes, then `N_G = N_R`, and `G` has
+   the same `ρ_A` and `ρ_B` as the complete bipartite graph `K_{N/2,N/2}` with its first part
+   green and its second part red, whatever the degree.
 
 Source: K. Kaveh, A. McAvoy, K. Chatterjee and M. A. Nowak, "The Moran process on 2-chromatic
-graphs", PLoS Comput. Biol. 16 (2020) e1008402, Eqs. (1)–(2) and Theorem 1 (items 2 and 4),
-Remark 1 (item 1 and the regular case), and Appendix, Eqs. (11)–(24) (the proof) and the sentence
-after Eq. (24) (items 5 and 6). Item 3, and the restriction of item 6 to graphs with at least two
-nodes, are derived here: the one-node graph is regular with `N_G ≠ N_R`. -/
+graphs", PLoS Comput. Biol. 16 (2020) e1008402: Eq. (1) (the color-to-fitness matrix), Theorem 1
+and Eq. (2) (item 2), Remark 1 (item 1), and the Appendix, Eqs. (11)–(24) (the proof) and the two
+sentences after Eq. (24) (item 4, by swapping the roles of `A` and `B`, and item 6). The source's
+Eq. (3) for `ρ_B` prints `a_R k_G + a_G k_R` where the exchange gives `b_R k_G + a_G k_R`. Items 3
+and 5, and the restriction of item 6 to graphs with at least two nodes, are derived here: the
+graph with one node is regular, with `N_G ≠ N_R`. -/
 theorem fixationProb_twoColored_biregular (hG : G.Connected) (c : G.Coloring NodeColor)
     {kG kR : ℕ} (hkG : ∀ v, c v = .green → G.degree v = kG)
     (hkR : ∀ v, c v = .red → G.degree v = kR) {aG aR bG bR : ℝ} (haG : 0 < aG) (haR : 0 < aR)
