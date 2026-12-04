@@ -55,7 +55,8 @@
 
 - [Dynkin martingale of a finite continuous-time Markov chain](dynkin-martingale-for-finite-ctmcs.md)
 
-- [Convergence to equilibrium for irreducible non-explosive countable chains with an invariant law](convergence-to-equilibrium-for-irreducible-nonex.md)
+- [Invariant laws and positive recurrence for countable continuous-time chains](positive-recurrence-and-invariance-for-countable-ctmcs.md)
+- [Total-variation convergence to equilibrium for countable continuous-time chains](total-variation-convergence-for-countable-ctmcs.md)
 - [Finite interacting particle systems: existence, graphical construction and voter duality](finite-interacting-particle-systems-graphical-co.md)
 - [Minimal continuous-time Markov chain on a countable state space](minimal-ctmc-on-a-countable-state-space.md)
 - [Non-explosion criteria and Kolmogorov equations on a countable state space](non-explosion-criteria-and-kolmogorov-equations.md)
