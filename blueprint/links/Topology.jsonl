@@ -3854,6 +3854,7 @@
 {"subject": [{"type": "generic", "uri": "../roadmap/Topology/topological-spaces/README.md"}], "id": "af_67712698bcf99babbd3bacf5"}
 {"subject": [{"type": "generic", "uri": "../roadmap/Topology/topological-spaces/tendsto-subseq.md"}], "id": "af_e0374edfb2a2eb4c13baf648", "object": [{"type": "lean", "uri": "https://github.com/leanprover-community/mathlib4", "location": {"declaration": "IsCompact.tendsto_subseq", "module": "Mathlib.Topology.Sequences"}}], "extensions": {"org.autoform": {"mathlib": true}}}
 {"subject": [{"type": "generic", "uri": "../roadmap/Topology/compactness/README.md"}], "id": "af_88fcb7cc2708c714fef6b43b"}
+{"subject": [{"type": "generic", "uri": "../roadmap/Topology/compactness/ends-of-locally-compact-spaces.md"}], "id": "af_c2b6f9be93343fa064cc3ad9", "extensions": {"org.autoform": {"not_ready": true}, "org.atlas-wiki": {"kind": "theorem"}}}
 {"subject": [{"type": "generic", "uri": "../roadmap/Topology/simplicial-homotopy-theory/README.md"}], "id": "af_c785b5ed52e910c0ae40718e"}
 {"subject": [{"type": "generic", "uri": "../roadmap/Topology/simplicial-homotopy-theory/augmented-data-reversal/README.md"}], "id": "af_62ad051bce86ca1a722ddbac", "extensions": {"org.autoform": {"navigation": "module"}}}
 {"subject": [{"type": "generic", "uri": "../roadmap/Topology/simplicial-homotopy-theory/augmented-data-reversal/rev-comp-rev-iso.md"}], "id": "af_8c8d3c96eeb6210c5b0eec1b", "object": [{"location": {"declaration": "CategoryTheory.SimplicialObject.Data.Augmented.revCompRevIso"}}], "extensions": {"org.atlas-wiki": {"from": "docstring"}}}

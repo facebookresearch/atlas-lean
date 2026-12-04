@@ -14,6 +14,9 @@ import Mathlib.Analysis.Complex.Polynomial.Basic
 import Mathlib.LinearAlgebra.Complex.FiniteDimensional
 import Mathlib.FieldTheory.Galois.Basic
 import Mathlib.RingTheory.FinitePresentation
+import Mathlib.RingTheory.Spectrum.Prime.Topology
+import Mathlib.Algebra.Algebra.Prod
+import Mathlib.Algebra.Ring.Fin
 meta import Mathlib.Tactic.NormNum
 
 /-!
@@ -94,5 +97,174 @@ example : identityPoint ≠ conjugatePoint := by
   have hi := congrArg (fun f : ℂ →ₐ[ℝ] ℂ => f Complex.I) hm
   have him := congrArg Complex.im hi
   norm_num at him
+
+
+/- The spectrum arrow is specified before reading its algebra coordinate. -/
+private abbrev directIdentityPoint :
+    (AlgebraicGeometry.Scheme.pointSmallEtale
+      (AlgebraicGeometry.Spec.algebraMap ℝ ℂ)).fiber.obj
+        ((AlgebraicGeometry.Scheme.DerivedSections.fieldFiniteEtaleToEtale ℝ).obj
+          (op finiteComplex)) :=
+  Over.homMk (𝟙 (AlgebraicGeometry.Spec (CommRingCat.of ℂ))) (Category.id_comp _)
+
+private abbrev conjugationArrow : op finiteComplex ⟶ op finiteComplex :=
+  (ObjectProperty.homMk (CommAlgCat.ofHom Complex.conjAe.toAlgHom)).op
+
+private theorem directIdentityCoordinate :
+    fiberComparison directIdentityPoint = AlgHom.id ℝ ℂ := by
+  apply AlgHom.ext
+  intro z
+  change (AlgebraicGeometry.Spec.preimage (𝟙 (AlgebraicGeometry.Spec (CommRingCat.of ℂ)))).hom z = z
+  rw [AlgebraicGeometry.Spec.preimage_id]
+  rfl
+
+example : fiberComparison directIdentityPoint Complex.I = Complex.I := by
+  exact congrArg (fun h : ℂ →ₐ[ℝ] ℂ => h Complex.I) directIdentityCoordinate
+
+private abbrev transportedDirectPoint :=
+  (AlgebraicGeometry.Scheme.pointSmallEtale (AlgebraicGeometry.Spec.algebraMap ℝ ℂ)).fiber.map
+    ((AlgebraicGeometry.Scheme.DerivedSections.fieldFiniteEtaleToEtale ℝ).map
+      conjugationArrow) directIdentityPoint
+
+example : fiberComparison transportedDirectPoint Complex.I = -Complex.I := by
+  have h := AlgebraicGeometry.Scheme.DerivedSections.fieldFiniteEtaleFiberEquiv_naturality
+    ℝ ℂ conjugationArrow directIdentityPoint
+  rw [directIdentityCoordinate] at h
+  exact (congrArg (fun f : ℂ →ₐ[ℝ] ℂ => f Complex.I) h).trans
+    (show ((AlgHom.id ℝ ℂ).comp Complex.conjAe.toAlgHom) Complex.I = -Complex.I
+      from Complex.conj_I)
+
+/- This is coefficient transport along an actual field map, separately from the Galois action. -/
+private def conjugationFieldMap : GaloisUnits.FieldMap ℝ ℂ ℝ ℂ where
+  base := RingHom.id ℝ
+  extension := Complex.conjAe.toRingEquiv.toRingHom
+  comm := by
+    ext r
+    exact Complex.conjAe.commutes r
+
+private abbrev bundledConjugation :=
+  GaloisUnits.FieldMap.coefficientMap.{0, 0, 1, 0, 0} conjugationFieldMap
+
+private lemma bundledConjugation_value :
+    (GaloisUnits.down ℝ ℂ (DiscreteAbelianAction.homToAdd bundledConjugation x)).val =
+      -Complex.I := by
+  have h := GaloisUnits.FieldMap.coefficientMap_up.{0, 0, 1, 0, 0}
+    conjugationFieldMap unitI
+  have hv := congrArg (fun y : GaloisUnits.Carrier.{0, 0, 1} ℝ ℂ =>
+    (GaloisUnits.down ℝ ℂ y).val) h
+  exact hv.trans Complex.conj_I
+
+example : (GaloisUnits.down ℝ ℂ
+    (DiscreteAbelianAction.homToAdd bundledConjugation x)).val = -Complex.I :=
+  bundledConjugation_value
+
+example : DiscreteAbelianAction.homToAdd bundledConjugation ((2 : ℤ) • x) =
+    (2 : ℤ) • DiscreteAbelianAction.homToAdd bundledConjugation x :=
+  GaloisUnits.FieldMap.coefficientMap_int conjugationFieldMap 2 x
+
+example : (GaloisUnits.down ℝ ℂ
+    (DiscreteAbelianAction.homToAdd
+      ((GaloisUnits.FieldMap.coefficientCompositionSourceIso.{0, 0, 1, 0, 0, 0, 0}
+          conjugationFieldMap conjugationFieldMap).hom ≫
+        (DiscreteAbelianAction.res (GaloisUnits.FieldMap.restrictContinuous conjugationFieldMap)).map
+          bundledConjugation ≫ bundledConjugation) x)).val = Complex.I := by
+  have h := GaloisUnits.FieldMap.coefficientMap_comp.{0, 0, 1, 0, 0, 0, 0}
+    conjugationFieldMap conjugationFieldMap
+  have hx := congrArg (fun f => DiscreteAbelianAction.homToAdd f x) h
+  have hunit := GaloisUnits.FieldMap.coefficientMap_up.{0, 0, 1, 0, 0}
+    (GaloisUnits.FieldMap.comp conjugationFieldMap conjugationFieldMap) unitI
+  have hv := congrArg (fun y : GaloisUnits.Carrier.{0, 0, 1} ℝ ℂ =>
+    (GaloisUnits.down ℝ ℂ y).val) (hx.trans hunit)
+  exact hv.trans (show Complex.conjAe (Complex.conjAe Complex.I) = Complex.I
+    from Complex.conj_conj Complex.I)
+
+
+/- Two algebra projections cover the product spectrum jointly, but neither covers alone. -/
+private abbrev finiteReal := CommAlgCat.FiniteEtale.of ℝ ℝ
+private def realProductCoordinates : (Fin 2 → ℝ) ≃ₐ[ℝ] ℝ × ℝ :=
+  { __ := RingEquiv.piFinTwo (fun _ : Fin 2 => ℝ)
+    commutes' := fun _ => rfl }
+private instance : Algebra.IsFiniteSplit ℝ (ℝ × ℝ) :=
+  Algebra.IsFiniteSplit.of_algEquiv realProductCoordinates
+private abbrev finiteRealProduct := CommAlgCat.FiniteEtale.of ℝ (ℝ × ℝ)
+private abbrev firstProjection : op finiteReal ⟶ op finiteRealProduct :=
+  (ObjectProperty.homMk (CommAlgCat.ofHom (AlgHom.fst ℝ ℝ ℝ))).op
+private abbrev secondProjection : op finiteReal ⟶ op finiteRealProduct :=
+  (ObjectProperty.homMk (CommAlgCat.ofHom (AlgHom.snd ℝ ℝ ℝ))).op
+private def projectionFamily : ∀ _i : Bool, op finiteReal ⟶ op finiteRealProduct
+  | false => firstProjection
+  | true => secondProjection
+
+private lemma firstProjection_points (y : PrimeSpectrum ℝ) :
+    ((AlgebraicGeometry.Scheme.DerivedSections.fieldFiniteEtaleToEtale ℝ).map
+      firstProjection).left y = PrimeSpectrum.comap (RingHom.fst ℝ ℝ) y := rfl
+private lemma secondProjection_points (y : PrimeSpectrum ℝ) :
+    ((AlgebraicGeometry.Scheme.DerivedSections.fieldFiniteEtaleToEtale ℝ).map
+      secondProjection).left y = PrimeSpectrum.comap (RingHom.snd ℝ ℝ) y := rfl
+
+example : CategoryTheory.Sieve.ofArrows (fun _ : Bool => op finiteReal) projectionFamily ∈
+    AlgebraicGeometry.Scheme.DerivedSections.fieldFiniteEtaleTopology ℝ (op finiteRealProduct) := by
+  rw [AlgebraicGeometry.Scheme.DerivedSections.fieldFiniteEtaleCover_iff]
+  ext z
+  simp only [Set.mem_univ, iff_true, Set.mem_iUnion, Set.mem_range]
+  cases h : (PrimeSpectrum.primeSpectrumProd ℝ ℝ) z with
+  | inl y =>
+      refine ⟨false, y, ?_⟩
+      have hz : (PrimeSpectrum.primeSpectrumProd ℝ ℝ).symm (Sum.inl y) = z :=
+        (congrArg (PrimeSpectrum.primeSpectrumProd ℝ ℝ).symm h).symm.trans
+          ((PrimeSpectrum.primeSpectrumProd ℝ ℝ).symm_apply_apply z)
+      exact (firstProjection_points y).trans
+        ((PrimeSpectrum.primeSpectrumProd_symm_inl y).symm.trans hz)
+  | inr y =>
+      refine ⟨true, y, ?_⟩
+      have hz : (PrimeSpectrum.primeSpectrumProd ℝ ℝ).symm (Sum.inr y) = z :=
+        (congrArg (PrimeSpectrum.primeSpectrumProd ℝ ℝ).symm h).symm.trans
+          ((PrimeSpectrum.primeSpectrumProd ℝ ℝ).symm_apply_apply z)
+      exact (secondProjection_points y).trans
+        ((PrimeSpectrum.primeSpectrumProd_symm_inr y).symm.trans hz)
+
+private abbrev realPrime : PrimeSpectrum ℝ := ⟨⊥, inferInstance⟩
+
+example : CategoryTheory.Sieve.ofArrows (fun _ : Unit => op finiteReal)
+    (fun _ => firstProjection) ∉
+      AlgebraicGeometry.Scheme.DerivedSections.fieldFiniteEtaleTopology ℝ (op finiteRealProduct) := by
+  intro h
+  have hr := (AlgebraicGeometry.Scheme.DerivedSections.fieldFiniteEtaleCover_iff ℝ
+    (fun _ : Unit => firstProjection)).mp h
+  have hz : (PrimeSpectrum.primeSpectrumProd ℝ ℝ).symm (Sum.inr realPrime) ∈
+      ⋃ _i : Unit, Set.range
+        ((AlgebraicGeometry.Scheme.DerivedSections.fieldFiniteEtaleToEtale ℝ).map
+          firstProjection).left := by rw [hr]; trivial
+  obtain ⟨_, hz⟩ := Set.mem_iUnion.mp hz
+  obtain ⟨y, hy⟩ := hz
+  have he : (PrimeSpectrum.primeSpectrumProd ℝ ℝ).symm (Sum.inl y) =
+      (PrimeSpectrum.primeSpectrumProd ℝ ℝ).symm (Sum.inr realPrime) :=
+    (PrimeSpectrum.primeSpectrumProd_symm_inl y).trans ((firstProjection_points y).symm.trans hy)
+  have hsum := (PrimeSpectrum.primeSpectrumProd ℝ ℝ).symm.injective he
+  cases hsum
+
+example : CategoryTheory.Sieve.ofArrows (fun _ : Unit => op finiteReal)
+    (fun _ => secondProjection) ∉
+      AlgebraicGeometry.Scheme.DerivedSections.fieldFiniteEtaleTopology ℝ (op finiteRealProduct) := by
+  intro h
+  have hr := (AlgebraicGeometry.Scheme.DerivedSections.fieldFiniteEtaleCover_iff ℝ
+    (fun _ : Unit => secondProjection)).mp h
+  have hz : (PrimeSpectrum.primeSpectrumProd ℝ ℝ).symm (Sum.inl realPrime) ∈
+      ⋃ _i : Unit, Set.range
+        ((AlgebraicGeometry.Scheme.DerivedSections.fieldFiniteEtaleToEtale ℝ).map
+          secondProjection).left := by rw [hr]; trivial
+  obtain ⟨_, hz⟩ := Set.mem_iUnion.mp hz
+  obtain ⟨y, hy⟩ := hz
+  have he : (PrimeSpectrum.primeSpectrumProd ℝ ℝ).symm (Sum.inr y) =
+      (PrimeSpectrum.primeSpectrumProd ℝ ℝ).symm (Sum.inl realPrime) :=
+    (PrimeSpectrum.primeSpectrumProd_symm_inr y).trans ((secondProjection_points y).symm.trans hy)
+  have hsum := (PrimeSpectrum.primeSpectrumProd ℝ ℝ).symm.injective he
+  cases hsum
+
+example : CategoryTheory.Sieve.ofArrows (fun i : Fin 0 => Fin.elim0 i)
+    (fun i : Fin 0 => Fin.elim0 i) ∈
+      AlgebraicGeometry.Scheme.DerivedSections.fieldFiniteEtaleTopology ℝ
+        (AlgebraicGeometry.Scheme.DerivedSections.fieldFiniteEtaleEmptyObject ℝ) :=
+  AlgebraicGeometry.Scheme.DerivedSections.fieldFiniteEtale_empty_cover ℝ
 
 end UnitsFiniteEtaleConjugationTests

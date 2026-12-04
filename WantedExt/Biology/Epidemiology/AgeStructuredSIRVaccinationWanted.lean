@@ -23,41 +23,48 @@ Lipschitz continuously on the initial datum in `L¹` and on the vaccination cont
 The source states its Theorems 2.1 and 2.2 under its hypotheses (λ), (dr) and (IB) alone. Its
 proofs apply its Theorem 3.1 (local existence and stability) and its Corollary 3.3 (nonnegativity
 and existence on the whole interval `[0, T]`), whose hypotheses (POS), (NEG) and (EQ) it checks
-for the model. Here:
-
-* the balance terms add up to `-d_S S - d_I I - d_R R`, so (NEG), nonpositivity of their sum on
-  nonnegative densities, holds when `d_S, d_I, d_R ≥ 0`, and fails otherwise;
-* nonnegativity, which the proof of Corollary 3.3 reads off the characteristic formula, needs
-  `λ ≥ 0` and `r_I ≥ 0`: with `λ = -1`, all rates `0`, `S₀ = 𝟙_{[0, 1]}`, `I₀ = 𝟙_{[2, 3]}`,
-  `R₀ = 0` and zero inflows, `I < 0` near ages in `(0, 1)` for small `t > 0`;
-* existence on the whole interval `[0, T]` comes from the bound on `Σ_i ‖u_i(t)‖_{L¹}` that
-  (NEG) and nonnegativity give.
-
-So the statement below assumes `λ ≥ 0`, `d_S, d_I, d_R, r_I ≥ 0` for all of its clauses.
+for the model. The proof of Corollary 3.3 reads nonnegativity off the characteristic formula, and
+obtains existence on the whole interval `[0, T]` from uniform bounds on the `L¹` and `L^∞` norms
+and on the total variation of `Σ_i u_i(t)`, which it derives from (NEG) and (EQ) through its
+Lemma 4.5 (SP.2)–(SP.3). For this model the balance terms add up to `-d_S S - d_I I - d_R R`
+(`sourceS_add_sourceI_add_sourceR`). The statement below assumes `λ ≥ 0` and
+`d_S, d_I, d_R, r_I ≥ 0` for all of its clauses.
 
 ## The time-targeted policy
 
 Theorem 2.2 of the source asserts a solution in `C^{0,1}([0, T]; L¹)` for the time-targeted policy
-as well. At a campaign time `t̄_k` the profile of the susceptibles jumps by `ν_k S(t̄_k-, ·)` in
-`L¹`, so no solution of the jump conditions is continuous in time unless the campaign vaccinates
-nobody; its proof applies Theorem 3.1 on each interval `[t̄_k, t̄_{k+1}]`, which gives a solution
-that is Lipschitz continuous in time on each of them. The statement below says so. The source
+as well; its proof applies Theorem 3.1 on each interval `[t̄_k, t̄_{k+1}]`. The statement below
+asserts Lipschitz continuity in time on each slab between consecutive campaign times. The source
 also writes the time-targeted control as `ν ∈ BV(𝕀; [0, 1]^N)`, but each `ν_k` is a function of
 age, of bounded variation in age here.
 
 ## Lipschitz dependence
 
 The constant of the stability estimate of Theorem 3.1 depends on the `L¹` norms and the total
-variations of the data and on the parameters, among them a bound on the total variation of the
-boundary maps, which involves that of the control. So the statement gives, for each bound `K` on
-the `L¹` norms and the total variations of the initial profiles and on the total variations of
-the controls, one Lipschitz constant for all data and controls within that bound.
+variations of the data and on the parameters, among them the bound (3.12) on the total variation
+of the boundary maps. The statement gives, for each bound `K` on the `L¹` norms and the total
+variations of the initial profiles and on the total variations of the controls, one Lipschitz
+constant for all data and controls within that bound.
 
 Sources: R. M. Colombo and M. Garavello, *Well posedness and control in a nonlocal SIR model*,
 Appl. Math. Optim. 84 (2021), 737–771, doi:10.1007/s00245-020-09660-9; preprint
 arXiv:1910.07389, Theorems 2.1, 2.2 and 3.1, Corollary 3.3 and §4.4 (numbers refer to the
 preprint).
 -/
+
+-- Why the statement assumes `λ ≥ 0` and `d_S, d_I, d_R, r_I ≥ 0`. By
+-- `sourceS_add_sourceI_add_sourceR`, (NEG), the nonpositivity of the sum of the balance terms on
+-- nonnegative densities, holds when `d_S, d_I, d_R ≥ 0`, and fails otherwise. Nonnegativity needs
+-- `λ ≥ 0` and `r_I ≥ 0`: with `λ = -1`, all rates `0`, `S₀ = 𝟙_{[0, 1]}`, `I₀ = 𝟙_{[2, 3]}`,
+-- `R₀ = 0` and zero inflows, `I < 0` near ages in `(0, 1)` for small `t > 0`.
+--
+-- Why the time-targeted policy gets Lipschitz continuity only on each slab. At a campaign time
+-- `t̄_k` the profile of the susceptibles jumps by `ν_k S(t̄_k-, ·)` in `L¹`, so no solution of the
+-- jump conditions is continuous in time unless the campaign vaccinates nobody.
+--
+-- Why the Lipschitz constant depends on the total variation of the controls. The boundary maps
+-- of the age-targeted policy contain the control, so the bound (3.12) on their total variation
+-- involves that of the control; the restarted profiles of the time-targeted policy contain it too.
 
 @[expose] public section
 
