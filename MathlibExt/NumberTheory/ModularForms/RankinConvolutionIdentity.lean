@@ -54,9 +54,14 @@ lemma integrableOn_rankinPetersson [NeZero N] (f g : CuspForm (CongruenceSubgrou
   simp only [UpperHalfPlane.petersson]
   ring
 
--- The restrictions to `Γ₁(N)` of cusp forms on `Γ₀(N)` satisfy `RankinInvariant`.
+-- The restrictions to `Γ₁(N)` of cusp forms on `Γ₀(N)` satisfy `RankinInvariant`: the invariance
+-- of `petersson k g f` under `Γ₀(N)` (`SlashInvariantFormClass.petersson_smul`).
 lemma rankinInvariant_restrict (f g : CuspForm (CongruenceSubgroup.Gamma0 N) k) :
-    RankinGamma1.RankinInvariant N k f g := fun _ hγ z => rankinProduct_smul f g hγ z
+    RankinGamma1.RankinInvariant N k f g := fun γ hγ z => by
+  have h : UpperHalfPlane.petersson k g f (γ • z) = UpperHalfPlane.petersson k g f z :=
+    SlashInvariantFormClass.petersson_smul (Subgroup.mem_map_of_mem _ hγ)
+  simp only [UpperHalfPlane.petersson] at h
+  linear_combination h
 
 -- The image of `Γ₁(N)` in `GL₂(ℝ)` lies in that of `Γ₀(N)`.
 lemma mapGL_Gamma1_le_mapGL_Gamma0 (N : ℕ) :

@@ -16,7 +16,7 @@ public import Mathlib.Analysis.MellinTransform
 
 For `w` in the upper half-plane, the entire part `Λ₀` of the completed Epstein zeta function of
 `Q_w(m, n) = |m + nw|²/Im w` (the `Λ₀` of `binaryThetaFEPair w`, equal to
-`Λ_w(s) + 1/s + 1/(1 - s)`) satisfies `|Λ₀(s)| ≤ C (Im w)^A` for `Im w ≥ y₀` and
+`Λ_w(s) + 1/s + 1/(1 - s)`) satisfies `|Λ₀(s)| ≤ C (Im w)^A` for `Im w ≥ y₀ > 0` and
 `σ₀ ≤ Re s ≤ σ₁`, with `C` and `A` depending only on `y₀`, `σ₀` and `σ₁`: the bound is uniform
 in `Re w` and in `Im s`.
 
@@ -25,8 +25,9 @@ in `Re w` and in `Im s`.
 `Λ₀(s) = ∫_0^∞ t^{s-1} f(t) dt`, where `f(t) = Θ_w(t) - 1` for `t > 1` and
 `f(t) = Θ_w(t) - t^{-1} = t^{-1} (Θ_w(1/t) - 1)` for `t < 1` (`binaryTheta_one_div`). So
 `|Λ₀(s)| ≤ ∫_1^∞ t^{σ-1} |Θ_w(t) - 1| dt + ∫_1^∞ t^{-σ} |Θ_w(t) - 1| dt`, by the substitution
-`t ↦ 1/t` (Mathlib's `integral_comp_rpow_Ioi`), and both integrals are bounded by
-`exists_integral_rpow_mul_norm_binaryTheta_sub_one_le` once `|Re w| ≤ 1/2`; `Θ_{w + k} = Θ_w`
+`t ↦ 1/t` (Mathlib's `integral_comp_rpow_Ioi`), and both integrals are bounded once
+`|Re w| ≤ 1/2` by `BinaryThetaCompleted.exists_integral_le`, which majorises each exponent by
+`max q 1` and applies `exists_integral_rpow_mul_norm_binaryTheta_sub_one_le`; `Θ_{w + k} = Θ_w`
 for integers `k` reduces to that case.
 
 ## Main results
@@ -67,7 +68,7 @@ lemma Λ₀_add_intCast (z : ℂ) (k : ℤ) (hz : 0 < z.im) (hz' : 0 < (z + k).i
   simp only [binaryThetaFEPair, hf]
 
 -- For any `q`, `t^{q-1} |Θ_z(t) - 1|` is integrable on `t > 1`, with integral at most
--- `C y^{max q 1 + 2}`, uniformly for `|x| ≤ 1/2` and `y ≥ y₀`.
+-- `C y^{max q 1 + 2}`, uniformly for `|x| ≤ 1/2` and `y ≥ y₀ > 0`.
 lemma exists_integral_le (y₀ : ℝ) (hy₀ : 0 < y₀) (q : ℝ) :
     ∃ C : ℝ, 0 ≤ C ∧ ∀ z : ℂ, 0 < z.im → y₀ ≤ z.im → |z.re| ≤ 1 / 2 →
       IntegrableOn (fun t : ℝ => t ^ (q - 1) * ‖binaryTheta z t - 1‖) (Ioi 1) ∧

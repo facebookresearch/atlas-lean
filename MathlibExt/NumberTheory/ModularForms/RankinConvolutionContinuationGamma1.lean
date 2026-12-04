@@ -28,10 +28,6 @@ namespace MetaMathlibExt
 
 variable {N : ℕ} {k : ℤ}
 
-lemma differentiable_natCast_cpow_neg (d : ℕ) (hd : 0 < d) :
-    Differentiable ℂ fun s : ℂ => (d : ℂ) ^ (-s) := fun s =>
-  (differentiableAt_id.neg).const_cpow (Or.inl (by exact_mod_cast hd.ne'))
-
 -- The factor `(4π)^{k-1}/2 · (2π/√N)^{2s} / Γ(s + k - 1)`.
 lemma differentiable_rankin_factor (hN : 0 < N) :
     Differentiable ℂ fun s : ℂ => (4 * (π : ℂ)) ^ (k - 1) / 2 *
@@ -83,6 +79,8 @@ lemma analyticAt_rankinConvolutionCont (hN : 0 < N)
     (f g : CuspForm (CongruenceSubgroup.Gamma1 N) k)
     (hinv : RankinInvariant N k f g) {s : ℂ} (hs : s ≠ 1) :
     AnalyticAt ℂ (rankinConvolutionCont N k f g) s := by
+  have hcpow : ∀ d : ℕ, 0 < d → Differentiable ℂ fun s : ℂ => (d : ℂ) ^ (-s) := fun d hd =>
+    differentiable_id.neg.const_cpow (Or.inl (by exact_mod_cast hd.ne'))
   refine DifferentiableOn.analyticAt (s := {1}ᶜ) (fun w hw => ?_)
     (isOpen_compl_singleton.mem_nhds hs)
   have hw1 : w - 1 ≠ 0 := sub_ne_zero.2 hw
@@ -91,7 +89,7 @@ lemma analyticAt_rankinConvolutionCont (hN : 0 < N)
   refine (differentiable_rankin_factor hN w).mul (DifferentiableAt.sub ?_ ?_)
   · refine (Complex.differentiable_one_div_Gamma w).mul (DifferentiableAt.fun_sum fun d hd => ?_)
     have hd0 := Nat.pos_of_mem_divisors hd
-    refine (((differentiable_const _).mul (differentiable_natCast_cpow_neg d hd0)) w).mul ?_
+    refine (((differentiable_const _).mul (hcpow d hd0)) w).mul ?_
     have hP : DifferentiableAt ℂ (fun s : ℂ => rankinPetersson N k f g / (s - 1)) w :=
       (differentiableAt_const (rankinPetersson N k f g)).div
         (differentiableAt_id.sub_const (1 : ℂ) : DifferentiableAt ℂ (fun s : ℂ => s - 1) w) hw1
@@ -99,7 +97,7 @@ lemma analyticAt_rankinConvolutionCont (hN : 0 < N)
   · refine ((differentiableAt_const _).mul ((Complex.differentiable_one_div_Gamma.comp
       (differentiable_id.add_const 1)) w)).mul (DifferentiableAt.fun_sum fun d hd => ?_)
     exact ((differentiable_const _).mul
-      (differentiable_natCast_cpow_neg d (Nat.pos_of_mem_divisors hd))) w
+      (hcpow d (Nat.pos_of_mem_divisors hd))) w
 
 -- The residue of the continuation at `s = 1`.
 lemma tendsto_sub_one_mul_rankinConvolutionCont (hN : 0 < N) (hk : 1 ≤ k)
@@ -109,6 +107,8 @@ lemma tendsto_sub_one_mul_rankinConvolutionCont (hN : 0 < N) (hk : 1 ≤ k)
       (𝓝 (((2 * π ^ 2 * (4 * π) ^ (k - 1) * N.totient / (N ^ 2 * ((k - 1).toNat).factorial) :
         ℝ) : ℂ) * rankinPetersson N k f g)) := by
   set P := rankinPetersson N k f g
+  have hcpow : ∀ d : ℕ, 0 < d → Differentiable ℂ fun s : ℂ => (d : ℂ) ^ (-s) := fun d hd =>
+    differentiable_id.neg.const_cpow (Or.inl (by exact_mod_cast hd.ne'))
   set c : ℂ → ℂ := fun s => (4 * (π : ℂ)) ^ (k - 1) / 2 *
     ((2 * π / Real.sqrt N : ℝ) : ℂ) ^ (2 * s) * (Complex.Gamma (s + k - 1))⁻¹ with hc
   set E : ℂ → ℂ := fun s => c s * ((Complex.Gamma s)⁻¹ * ∑ d ∈ N.divisors,
@@ -121,13 +121,13 @@ lemma tendsto_sub_one_mul_rankinConvolutionCont (hN : 0 < N) (hk : 1 ≤ k)
     · refine Complex.differentiable_one_div_Gamma.continuous.mul
         (continuous_finsetSum _ fun d hd => ?_)
       have hd0 := Nat.pos_of_mem_divisors hd
-      exact (continuous_const.mul (differentiable_natCast_cpow_neg d hd0).continuous).mul
+      exact (continuous_const.mul (hcpow d hd0).continuous).mul
         (((continuous_id.sub continuous_const).mul (differentiable_rankinEpsteinIntegral hN f g hinv
           (Nat.dvd_of_mem_divisors hd)).continuous).add continuous_const)
     · exact (((continuous_id.sub continuous_const).mul continuous_const).mul
         (Complex.differentiable_one_div_Gamma.continuous.comp
           (continuous_id.add continuous_const))).mul (continuous_finsetSum _ fun d hd =>
-          continuous_const.mul (differentiable_natCast_cpow_neg d
+          continuous_const.mul (hcpow d
             (Nat.pos_of_mem_divisors hd)).continuous)
   have heq : ∀ s, s ≠ 1 → (s - 1) * rankinConvolutionCont N k f g s = E s := by
     intro s hs
@@ -200,6 +200,8 @@ lemma rankinConvolutionCont_entire_iff (hN : 0 < N) (hk : 1 ≤ k)
       exact_mod_cast this.ne'
     exact (mul_eq_zero.1 h).resolve_left hc
   · intro hP
+    have hcpow : ∀ d : ℕ, 0 < d → Differentiable ℂ fun s : ℂ => (d : ℂ) ^ (-s) := fun d hd =>
+      differentiable_id.neg.const_cpow (Or.inl (by exact_mod_cast hd.ne'))
     refine ⟨rankinConvolutionCont N k f g, ?_, fun _ _ => rfl⟩
     have hfun : rankinConvolutionCont N k f g = fun s => (4 * (π : ℂ)) ^ (k - 1) / 2 *
         ((2 * π / Real.sqrt N : ℝ) : ℂ) ^ (2 * s) * (Complex.Gamma (s + k - 1))⁻¹ *
@@ -210,7 +212,7 @@ lemma rankinConvolutionCont_entire_iff (hN : 0 < N) (hk : 1 ≤ k)
     rw [hfun]
     refine (differentiable_rankin_factor hN).mul (Complex.differentiable_one_div_Gamma.mul ?_)
     refine Differentiable.fun_sum fun d hd => ?_
-    exact ((differentiable_const _).mul (differentiable_natCast_cpow_neg d
+    exact ((differentiable_const _).mul (hcpow d
       (Nat.pos_of_mem_divisors hd))).mul
       (differentiable_rankinEpsteinIntegral hN f g hinv (Nat.dvd_of_mem_divisors hd))
 
