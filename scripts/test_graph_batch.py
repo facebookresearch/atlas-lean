@@ -161,7 +161,7 @@ class EarlierLeft(unittest.TestCase):
                 raise batch.BatchError("its taxonomy is not readable")
             return batch.LinkPlan(left=[(a, p, w, list(n)) for a, p, w, n in self.plans[base]])
 
-        stubs = {"merged_batches": lambda head: self.BATCHES, "is_ancestor": lambda older, newer: True,
+        stubs = {"merged_batches": lambda head, after=None: self.BATCHES, "is_ancestor": lambda older, newer: True,
                  "merged_pull_requests": lambda base, head: [(number, "m" * 40) for number in self.ranges[base]],
                  "graph_claims": lambda base, head, bodies: (self.claims[base], []),
                  "blob": lambda commit, path: b"{}", "lean_index": lambda commit: None,
@@ -876,6 +876,12 @@ class DigestMerges(unittest.TestCase):
                          (b'{"docstrings": {"A.a": "1"', "cannot be read")):
             with self.subTest(bad=bad), self.assertRaisesRegex(batch.BatchError, re.escape(why)):
                 batch.merge_digests(good, good, bad)
+
+    def test_a_baseline_missing_on_a_side_is_refused(self) -> None:
+        with patch.object(batch, "blobs", return_value={"a": b"{}", "b": None, "c": b"{}"}), \
+                self.assertRaisesRegex(batch.BatchError, "scripts/wiki-sync.json is missing where the batch was made, on "
+                                                         "it or on main: make a new batch"):
+            batch.digest_merge("a" * 40, "b" * 40, "c" * 40)
 
     def test_the_bytes_are_the_syncs(self) -> None:
         # The baseline main has, which the sync wrote, non-ASCII names and all, merged with itself, comes back as it is.
@@ -3075,9 +3081,10 @@ class Batches(unittest.TestCase):
         # verify certifies the batch from that main, merging the file key by key.
         result = self.tool("verify", commit)
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
-        self.assertIn(f"It does not merge cleanly into {main}, but merged as refresh merges it, with "
-                      "scripts/wiki-sync.json merged key by key, it takes 1 docstring digests from main, and the scoped "
-                      "check finds nothing the merge breaks", result.stdout)
+        self.assertIn(f"It does not merge cleanly into {main}; merged as refresh would merge it, with "
+                      "scripts/wiki-sync.json merged key by key, it takes 1 docstring digests from main: its pull request "
+                      f"merges once refreshed (`python3 scripts/graph_batch.py refresh {commit}`). The scoped check from "
+                      f"{main} finds nothing that the merge of {commit} into {main} breaks.", result.stdout)
         # refresh commits the merge: the batch its first parent, so that the push fast-forwards the branch, and main its
         # second, by whoever runs it.
         body = self.root.parent / f"{self.root.name}-refresh.md"
@@ -3101,7 +3108,8 @@ class Batches(unittest.TestCase):
         result = self.tool("verify", refreshed)
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
         self.assertIn(f"{commit} is the batch from {self.base} up to {through}", result.stdout)
-        self.assertIn(f"{refreshed} refreshes it with main at {main}, exactly as refresh writes each", result.stdout)
+        self.assertIn(f"{refreshed} refreshes it with main at {main}, exactly as refresh writes each. The scoped check "
+                      f"from {main} finds nothing that the refresh {refreshed} breaks.", result.stdout)
         self.assertIn(f"Ext.cosets: added {cosets}", result.stdout)
         # The digests are those the sync writes: a batch made again on this main writes the same file, byte for byte.
         self.assertEqual(self.tool("make", "--base", self.base).returncode, 0)
@@ -3209,8 +3217,8 @@ class Batches(unittest.TestCase):
             self.assertEqual(result.returncode, 1, result.stdout)
             self.assertIn(f"{head} is not the refresh of the batch {commit} with main at {main} that refresh writes: "
                           f"{path}", result.stderr)
-            # Nor does it count as the batch once merged.
-            self.assertIsNone(self.merged_batch(head))
+            # Nor does it count as the batch once merged: it stops whoever reads main's batches.
+            self.assertEqual(self.merged_batch(head), "refused")
         self.assertEqual(self.merged_batch(refreshed), commit)
         # The batch under a refresh is checked as any batch: one edited by hand is refused, refreshed or not.
         self.git("switch", "-q", "--detach", commit)
@@ -3477,27 +3485,124 @@ class Batches(unittest.TestCase):
         self.git("merge", "-q", "--no-ff", "-m", "Merge pull request #11 from someone/batch-1", again)
         self.assertIn(f"Last batch: {commit}, ", self.tool("base").stdout)
 
+    def test_a_merged_refresh_its_recheck_refuses_stops_make_and_verify(self) -> None:
+        # A refresh with one digest flipped, merged into main as a pull request's head: whoever reads main's batches
+        # cannot tell where the last one ended, so base, make and verify all stop, naming the merge, rather than take
+        # the batch before it for the last one.
+        commit, through = self.batch_on_main()
+        main = self.graph_pr(9, self.cosets)
+        refreshed, _ = self.refresh(commit)
+        state = json.loads(self.git("show", f"{refreshed}:scripts/wiki-sync.json"))["docstrings"]
+        self.git("switch", "-q", "--detach", refreshed)
+        target = self.root / "scripts/wiki-sync.json"
+        target.write_text(target.read_text().replace(state["Ext.cosets"], "f" * 16))
+        self.git("add", "-A")
+        tree = self.git("write-tree")
+        self.git("switch", "-q", "--discard-changes", "main")
+        tampered = self.git("commit-tree", tree, "-p", commit, "-p", main, "-m",
+                            self.git("log", "-1", "--format=%B", refreshed))
+        self.git("merge", "-q", "--no-ff", "-m", "Merge pull request #10 from someone/batch-1", tampered)
+        merge = self.git("rev-parse", "HEAD")
+        self.bodies["10"] = "Graph: batch\n"
+        self.merge(11, lambda: self.add("MathlibExt/Algebra/Groups.lean", "cosets_card"))
+        refusal = (f"{merge} merged {tampered}, whose message is a refresh's, but its re-check fails: {tampered} is not "
+                   f"the refresh of the batch {commit} with main at {main} that refresh writes: scripts/wiki-sync.json "
+                   "differs")
+        for args in (("base",), ("make",)):
+            result = self.tool(*args)
+            self.assertEqual(result.returncode, 1, result.stdout)
+            self.assertIn(refusal, result.stderr)
+            self.assertIn("Until a maintainer resolves that merge, no batch can tell where the last one ended",
+                          result.stderr)
+        # A batch made on that main, as make made it before it fails closed, is refused by verify the same way.
+        self.assertEqual(self.tool("make", "--base", through, setup="batch.refresh_problem = lambda *args: None")
+                         .returncode, 0)
+        result = self.tool("verify")
+        self.assertEqual(result.returncode, 1, result.stdout)
+        self.assertIn(refusal, result.stderr)
+        # So is a merged head whose message is a refresh's but which is no refresh at all.
+        self.git("reset", "-q", "--hard", "HEAD^")
+        self.git("reset", "-q", "--hard", through)
+        fake = self.git("commit-tree", self.git("rev-parse", f"{commit}^{{tree}}"), "-p", commit, "-m",
+                        batch.refresh_subject(commit, through))
+        self.git("merge", "-q", "--no-ff", "-m", "Merge pull request #12 from someone/batch-1", fake)
+        result = self.tool("base")
+        self.assertEqual(result.returncode, 1, result.stdout)
+        self.assertIn(f"merged {fake}, whose message is a refresh's, but its re-check fails: it is no refresh of a batch "
+                      "of main", result.stderr)
+
+    def test_a_merged_refresh_is_rechecked_once_and_older_ones_not_at_all(self) -> None:
+        # The re-check merges whole trees, so make runs it once a refresh, and not for a batch whose range ends before
+        # the new one's base.
+        commit, through = self.batch_on_main()
+        self.graph_pr(9, self.cosets)
+        refreshed, _ = self.refresh(commit)
+        self.git("merge", "-q", "--no-ff", "-m", "Merge pull request #10 from someone/batch-1", refreshed)
+        self.bodies["10"] = "Graph: batch\n"
+        self.merge(11, lambda: self.add("MathlibExt/Algebra/Groups.lean", "cosets_card"))
+        count = ("import atexit; calls = []; check = batch.check_refresh; "
+                 "batch.check_refresh = lambda *args: calls.append(args) or check(*args); "
+                 "atexit.register(lambda: print(f'rechecks: {len(calls)}', file=sys.stderr))")
+        result = self.tool("make", setup=count)
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.assertIn(f"Batch from {through} up to ", result.stdout)
+        self.assertIn("rechecks: 1\n", result.stderr)
+        # Past the next batch, the refreshed one is older than the base: verify of the new batch re-checks it once, for
+        # its base, and the description's count of earlier batches does not re-check it.
+        result = self.tool("verify", setup=count + "; batch.BODY_LIMIT = 10")
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.assertIn("rechecks: 1\n", result.stderr)
+
+    def test_a_head_with_a_refresh_subject_that_is_no_refresh_is_refused(self) -> None:
+        # Its subject names another batch, or a main commit no later than the batch's own: no refresh, for refresh and
+        # verify alike. And refresh refuses a head that is no batch at all.
+        commit, through = self.batch_on_main()
+        main = self.graph_pr(9, self.cosets)
+        tree = self.git("rev-parse", f"{commit}^{{tree}}")
+        heads = [self.git("commit-tree", tree, "-p", commit, "-p", second, "-m", subject)
+                 for subject, second in ((batch.refresh_subject("c" * 40, main), main),
+                                         (batch.refresh_subject(commit, through), through))]
+        other = self.git("commit-tree", self.git("rev-parse", f"{through}^{{tree}}"), "-p", through, "-m", "Other")
+        self.merge(10, lambda: self.add("MathlibExt/Algebra/Groups.lean", "cosets_card"))
+        for head in heads:
+            with self.subTest(head=head):
+                result = self.tool("verify", head)
+                self.assertEqual(result.returncode, 1, result.stdout)
+                self.assertIn(f"{head} is not a batch of this checkout's main", result.stderr)
+                self.assertIn("nor a refresh of one", result.stderr)
+                result = self.tool("refresh", head)
+                self.assertEqual(result.returncode, 1, result.stdout)
+                self.assertIn(f"{head} is neither a batch of this checkout's main nor a refresh of one", result.stderr)
+        result = self.tool("refresh", other)
+        self.assertEqual(result.returncode, 1, result.stdout)
+        self.assertIn(f"{other} is neither a batch of this checkout's main nor a refresh of one", result.stderr)
+
     def test_a_clean_merge_is_no_refresh(self) -> None:
         commit, _ = self.batch_on_main()
         main = self.merge(9, lambda: self.write("README.md", "Docs.\n"))
         self.assertEqual(self.conflicted(main, commit), [])
         # A merge of main into the batch, made by hand with refresh's message and tree git's own merge, which refresh
-        # would never write: verify refuses it, and merged, it is no batch.
+        # would never write: verify refuses it, and merged, it stops whoever reads main's batches.
         tree = self.git("merge-tree", "--write-tree", main, commit)
         head = self.git("commit-tree", tree, "-p", commit, "-p", main, "-m",
                         f"Refresh the graph-sync batch {commit[:12]} with main at {main[:12]}")
         result = self.tool("verify", head)
         self.assertEqual(result.returncode, 1, result.stdout)
         self.assertIn(f"{commit} merges cleanly into {main}: it needs no refresh", result.stderr)
-        self.assertIsNone(self.merged_batch(head))
+        self.assertEqual(self.merged_batch(head), "refused")
         self.git("merge", "-q", "--no-ff", "-m", "Merge pull request #10 from someone/batch-1", head)
-        self.assertEqual(self.tool("base").returncode, 1)
+        result = self.tool("base")
+        self.assertEqual(result.returncode, 1)
+        self.assertIn(f"merged {head}, whose message is a refresh's, but its re-check fails: {commit} merges cleanly",
+                      result.stderr)
 
     def merged_batch(self, head: str) -> str | None:
-        """The batch that graph_batch.merged_batch finds *head* merges, run on main."""
+        """The batch that graph_batch.merged_batch finds *head* merges, run on main: None for no batch, and "refused"
+        when it refuses a head whose message is a refresh's."""
         result = subprocess.run([sys.executable, "-c", "import sys; sys.path.insert(0, 'scripts'); import graph_batch "
-                                 f"as batch; found = batch.merged_batch('{head}', batch.commit_of('HEAD')); "
-                                 "print(found[0] if found else None)"], cwd=self.root, capture_output=True, text=True)
+                                 "as batch\ntry:\n found = batch.merged_batch(sys.argv[1], batch.commit_of('HEAD'))\n"
+                                 "except batch.BatchError:\n found = ['refused']\nprint(found[0] if found else None)",
+                                 head], cwd=self.root, capture_output=True, text=True)
         self.assertEqual(result.returncode, 0, result.stderr)
         return None if result.stdout.strip() == "None" else result.stdout.strip()
 

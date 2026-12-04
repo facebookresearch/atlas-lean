@@ -65,7 +65,8 @@ that merges cleanly already, any other conflict, of REV's or of the batch's, and
 the batch and main had changed alike by REV's own merge that main changes after it, or a tree other than REV's own
 merge into main gives. verify takes such a head too: it checks the batch as above, that each refresh is exactly what
 refresh writes, with the one function refresh uses (see check_refresh), and the merge as the scoped check reads it; and
-a batch merged through such a refresh counts as merged (see merged_batch).
+a batch merged through such a refresh counts as merged, while make and verify stop on a merged refresh that fails that
+check (see merged_batch).
 
 base prints the last batch on REV (`HEAD` by default) and the commit the next batch starts from.
 
@@ -330,20 +331,52 @@ def refresh_links(commit: str, head: str) -> tuple[str, str, str, list[tuple[str
     return at, *found, [(link, onto) for link, onto, _ in reversed(chain)]
 
 
+@functools.cache
+def refresh_problem(commit: str, through: str, chain: tuple[tuple[str, str], ...]) -> str | None:
+    """Why check_refresh refuses the refreshes *chain* of the batch *commit*, made on *through*, or None when it takes
+    them: checked once a process for each chain, as each check merges whole trees."""
+    try:
+        check_refresh(commit, through, list(chain))
+    except (BatchError, sync.GitError, subprocess.CalledProcessError) as error:
+        return str(error)
+    return None
+
+
+@functools.cache
+def merge_commits(head: str) -> dict[str, str]:
+    """The merge of *head*'s first-parent history that merged each pull request's head (merged_heads), by head."""
+    lines = git("rev-list", "--first-parent", "--merges", "--parents", head).decode().splitlines()
+    return {parts[2]: parts[0] for parts in (line.split() for line in lines) if len(parts) > 2}
+
+
+def batch_range(commit: str, head: str) -> tuple[str, str] | None:
+    """(base, through) of the batch *commit* is (batch_of), or of the batch it refreshes (refresh_links), as their
+    commits say, with no re-check of a refresh's trees; None for any other commit."""
+    if found := batch_of(commit, head):
+        return found
+    return (refreshed[1], refreshed[2]) if (refreshed := refresh_links(commit, head)) else None
+
+
 def merged_batch(commit: str, head: str) -> tuple[str, str, str] | None:
     """(the batch, its base, the commit it brought the graph up to) when *commit*, the head of a merged pull request, is
     a batch (batch_of), or a refresh of one whose trees are exactly what refresh writes (refresh_links, check_refresh),
-    which merges the batch as it is; None otherwise."""
+    which merges the batch as it is; None when it is neither and its message is no refresh's. BatchError, naming the
+    merge, for a merged head whose message is a refresh's but which is no refresh of a batch of main, or whose re-check
+    fails: no batch can then tell where the last one ended, so make and verify stop (they fail closed)."""
     if found := batch_of(commit, head):
         return commit, *found
+    if not git("log", "-1", "--format=%s", commit).decode("utf-8", "replace").startswith(REFRESH_SUBJECT):
+        return None
     if (refreshed := refresh_links(commit, head)) is None:
-        return None
-    batch, base, through, chain = refreshed
-    try:
-        check_refresh(batch, through, chain)
-    except (BatchError, sync.GitError, subprocess.CalledProcessError):
-        return None
-    return batch, base, through
+        problem = ("it is no refresh of a batch of main: a merge whose first parent is the batch or a refresh of it, "
+                   "whose second is a later commit of main's first-parent history, with the subject that names both")
+    else:
+        batch, base, through, chain = refreshed
+        if (problem := refresh_problem(batch, through, tuple(chain))) is None:
+            return batch, base, through
+    merge = merge_commits(head).get(commit, "a merge of main")
+    raise BatchError(f"{merge} merged {commit}, whose message is a refresh's, but its re-check fails: {problem}. Until a "
+                     "maintainer resolves that merge, no batch can tell where the last one ended")
 
 
 @functools.cache
@@ -356,9 +389,9 @@ def merged_heads(head: str) -> frozenset[str]:
 
 def last_batch(head: str) -> tuple[str, str, str] | None:
     """The newest batch merged into *head*, as (its commit, its base, the commit it brought the graph up to): the head
-    of a merged pull request (merged_heads) that is a batch, or a refresh of one (merged_batch). Each batch is made on a
-    main that holds the one before, and a refresh is a child of its batch, so the first in topological order is the
-    newest."""
+    of a merged pull request (merged_heads) that is a batch, or a refresh of one (merged_batch, which fails closed on a
+    merged refresh that its re-check refuses). Each batch is made on a main that holds the one before, and a refresh is
+    a child of its batch, so the first in topological order is the newest."""
     listing = git("log", "--topo-order", "--format=%H", "--fixed-strings", f"--grep={THROUGH_TRAILER}: ",
                   f"--grep={REFRESH_SUBJECT}", head)
     for commit in listing.decode().split():
@@ -386,10 +419,12 @@ def merged_numbers(head: str) -> frozenset[int]:
 
 
 @functools.cache
-def merged_batches(head: str) -> tuple[tuple[int, str, str, str], ...]:
+def merged_batches(head: str, after: str | None = None) -> tuple[tuple[int, str, str, str], ...]:
     """The batches merged into *head*'s first-parent history, oldest first, each as the number of the pull request that
     merged it, its commit, its base and the commit it brought the graph up to: the heads of merged pull requests that
-    are batches, or refreshes of one (merged_batch), as last_batch finds the newest."""
+    are batches, or refreshes of one (merged_batch), as last_batch finds the newest. With *after*, only those whose
+    range reaches past it, as its commits say (batch_range): no older refresh is re-checked, so the cost does not grow
+    with every batch ever refreshed."""
     merges = {}
     lines = git("log", "--first-parent", "--merges", "--format=%P%x09%s", head).decode("utf-8", "replace").splitlines()
     for line in lines:
@@ -400,7 +435,12 @@ def merged_batches(head: str) -> tuple[tuple[int, str, str, str], ...]:
     listing = git("log", "--topo-order", "--format=%H", "--fixed-strings", f"--grep={THROUGH_TRAILER}: ",
                   f"--grep={REFRESH_SUBJECT}", head)
     for commit in listing.decode().split():
-        if commit in merges and (trail := merged_batch(commit, head)):
+        if commit not in merges:
+            continue
+        if after is not None and (span := batch_range(commit, head)) and (span[1] == after
+                                                                         or not is_ancestor(after, span[1])):
+            continue
+        if trail := merged_batch(commit, head):
             found.append((merges[commit], *trail))
     return tuple(reversed(found))
 
@@ -1934,7 +1974,7 @@ def earlier_gaps(base: str, head: str, bodies: dict[int, str]) -> list[tuple[int
     *bodies* has no description for, by the number of the pull request that merged that batch: what earlier_left would
     need from a `--bodies` file, to warn before the sync."""
     gaps = []
-    for number, _, earlier_base, through in merged_batches(head):
+    for number, _, earlier_base, through in merged_batches(head, base):
         if through != base and is_ancestor(base, through):
             if missing := [pull for pull, _ in merged_pull_requests(earlier_base, through) if pull not in bodies]:
                 gaps.append((number, missing))
@@ -1966,7 +2006,7 @@ def earlier_left(base: str, head: str, links: LinkPlan, bodies: dict[int, str],
     claims, _ = graph_claims(base, head, bodies)
     found: dict[str, tuple[int, str]] = {}
     notes: list[str] = []
-    for number, commit, earlier_base, through in merged_batches(head):
+    for number, commit, earlier_base, through in merged_batches(head, base):
         # A batch that ended at or before *base* covered none of the pull requests from it.
         if not pending or through == base or not is_ancestor(base, through):
             continue
@@ -2502,15 +2542,18 @@ def verify_commit(commit: str, bodies: dict[int, str], plan: PlacementPlan | Non
           + (f", withholding {len(links.withheld)} declarations" if links.withheld else "")
           + (f" and releasing {released_count(links)} for {len(links.released)} planned "
              f"pages an editor splits, as its {RELEASE_TRAILER} trailers say" if links.released else "") + "."
-          + (f" {chain[-1][0]} refreshes it with main at {chain[-1][1]}"
+          + (f" {tip} refreshes it with main at {chain[-1][1]}"
              + (f", after {len(chain) - 1} earlier refreshes" if len(chain) > 1 else "")
-             + ", exactly as refresh writes each, and the scoped check finds nothing the refresh breaks." if chain else "")
-          + (f" It merges cleanly into {onto}, and the scoped check finds nothing the merge breaks."
+             + ", exactly as refresh writes each." if chain else "")
+          + (f" {'The refresh' if chain else 'It'} merges cleanly into {onto}."
              if onto and onto == since and digests is None else "")
-          + (f" It does not merge cleanly into {onto}, but merged as refresh merges it, with {DIGESTS_PATH} merged "
-             f"key by key, it takes {len(digests.main)} docstring digests from main, and the scoped check finds "
-             f"nothing the merge breaks: its pull request merges once refreshed (`python3 scripts/graph_batch.py "
-             f"refresh {tip}`)." if digests is not None else ""))
+          + (f" {'The refresh' if chain else 'It'} does not merge cleanly into {onto}; merged as refresh would merge "
+             f"it, with {DIGESTS_PATH} merged key by key, it takes {len(digests.main)} docstring digests from main: its "
+             f"pull request merges once refreshed (`python3 scripts/graph_batch.py refresh {tip}`)."
+             if digests is not None else "")
+          + (f" The scoped check from {since} finds nothing that "
+             + (f"the refresh {tip}" if merged == tip else f"the merge of {tip} into {onto}") + " breaks."
+             if merged is not None else ""))
     return Verdict(base, through, plan, made, links, digests)
 
 
