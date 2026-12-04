@@ -58,8 +58,7 @@ lemma fst (X Y : C) : IsLinear (CartesianMonoidalCategory.fst X Y) :=
 lemma snd (X Y : C) : IsLinear (CartesianMonoidalCategory.snd X Y) :=
   differential_snd X Y
 
-/-- A linear morphism preserves all parameterized sums and zero maps, so is additive.
-No cancellation or additive inverses are required. -/
+/-- A linear morphism preserves all parameterized sums and zero maps, so is additive. -/
 lemma isAdditive (hf : IsLinear f) : IsAdditive f := by
   have hf' : differential f = CartesianMonoidalCategory.fst X X ≫ f := hf
   constructor

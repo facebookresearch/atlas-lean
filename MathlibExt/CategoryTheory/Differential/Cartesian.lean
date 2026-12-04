@@ -95,7 +95,7 @@ def differentialHom (X Y : C) : (X ⟶ Y) →+ (X ⊗ X ⟶ Y) where
   map_zero' := differential_zero X Y
   map_add' := differential_add
 
-/-- Differentiation commutes with natural-number multiples without requiring negatives. -/
+/-- Differentiation commutes with natural-number multiples. -/
 lemma differential_nsmul {X Y : C} (f : X ⟶ Y) (n : ℕ) :
     differential (n • f) = n • differential f :=
   (differentialHom X Y).map_nsmul n f
@@ -138,7 +138,7 @@ lemma second_differential_split {T X Y : C} (f : X ⟶ Y) (a b c x : T ⟶ X) :
 
 variable (C) in
 /-- The tangent endofunctor in direction-first coordinates has `T X = X ⊗ X` and
-`T f = ⟨Df, snd ≫ f⟩`, with `T(1_X) = 1_{X ⊗ X}` and `T(f ≫ g) = T f ≫ T g`. -/
+`T f = ⟨Df, snd ≫ f⟩`. -/
 @[implicit_reducible]
 def tangentFunctor : C ⥤ C where
   obj X := X ⊗ X
@@ -166,8 +166,7 @@ def tangentProjection : tangentFunctor C ⟶ 𝟭 C where
   naturality _ _ f := tangentFunctor_map_snd f
 
 variable (C) in
-/-- The natural zero section `1 ⟶ T` sends `x` to `(0,x)`, and satisfies
-`f ≫ z_Y = z_X ≫ T f` for every morphism `f : X ⟶ Y`. -/
+/-- The natural zero section `1 ⟶ T` has component `z_X = ⟨0, 𝟙 X⟩ : X ⟶ X ⊗ X`. -/
 def tangentZero : 𝟭 C ⟶ tangentFunctor C where
   app X := lift (0 : X ⟶ X) (𝟙 X)
   naturality _ _ f := by
@@ -181,8 +180,8 @@ lemma tangentZero_projection : tangentZero C ≫ tangentProjection C = 𝟙 (�
   exact lift_snd _ _
 
 omit [CartesianDifferentialCategory C] in
-/-- If every morphism is additive, `Df = fst ≫ f` satisfies CD1–CD7 and makes every map
-linear for this differential structure. -/
+/-- The cartesian differential structure `Df = fst X X ≫ f` on a cartesian left-additive
+category in which every morphism is additive. -/
 @[instance_reducible]
 def ofAllAdditive (h : ∀ {X Y : C} (f : X ⟶ Y), IsAdditive f) :
     CartesianDifferentialCategory C where

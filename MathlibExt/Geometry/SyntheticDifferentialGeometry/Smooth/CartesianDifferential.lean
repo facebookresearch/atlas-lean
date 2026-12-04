@@ -8,7 +8,10 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-public import MathlibExt.Analysis.Calculus.DirectionalDifferential
+public import Mathlib.Analysis.Calculus.ContDiff.Comp
+public import Mathlib.Analysis.Calculus.FDeriv.Add
+public import Mathlib.Analysis.Calculus.FDeriv.CompCLM
+public import Mathlib.Analysis.Calculus.FDeriv.Symmetric
 public import MathlibExt.CategoryTheory.Differential.Linear
 public import MathlibExt.Geometry.SyntheticDifferentialGeometry.Smooth.CartesianSpace
 public import Mathlib.Geometry.Manifold.Algebra.SmoothFunctions
@@ -42,6 +45,38 @@ open CategoryTheory CategoryTheory.Limits MonoidalCategory CartesianMonoidalCate
 open CategoryTheory.CartesianDifferentialCategory
 open scoped BigOperators ContDiff Manifold
 
+section AnalyticHelpers
+
+variable {𝕜 E F G : Type*} [NontriviallyNormedField 𝕜]
+  [NormedAddCommGroup E] [NormedSpace 𝕜 E]
+  [NormedAddCommGroup F] [NormedSpace 𝕜 F]
+  [NormedAddCommGroup G] [NormedSpace 𝕜 G]
+
+private lemma fderiv_precomp_apply (f : F → G) (L : E →L[𝕜] F) (v x : E)
+    (hf : DifferentiableAt 𝕜 f (L x)) :
+    fderiv 𝕜 (f ∘ L) x v = fderiv 𝕜 f (L x) (L v) := by
+  rw [fderiv_comp x hf L.differentiableAt, ContinuousLinearMap.fderiv]
+  rfl
+
+private lemma fderiv_postcomp_apply (f : E → F) (L : F →L[𝕜] G) (v x : E)
+    (hf : DifferentiableAt 𝕜 f x) :
+    fderiv 𝕜 (L ∘ f) x v = L (fderiv 𝕜 f x v) := by
+  rw [fderiv_comp x L.differentiableAt hf, ContinuousLinearMap.fderiv]
+  rfl
+
+private lemma fderiv_directionFirst (f : E → F) (x : E)
+    (hdf : DifferentiableAt 𝕜 (fderiv 𝕜 f) x) (a b v : E) :
+    fderiv 𝕜 (fun p : E × E ↦ fderiv 𝕜 f p.2 p.1) (v, x) (a, b) =
+      fderiv 𝕜 f x a + fderiv 𝕜 (fderiv 𝕜 f) x b v := by
+  have h : HasFDerivAt (fun p : E × E ↦ fderiv 𝕜 f p.2 p.1)
+      ((fderiv 𝕜 f x).comp (ContinuousLinearMap.fst 𝕜 E E) +
+        ((fderiv 𝕜 (fderiv 𝕜 f) x).comp (ContinuousLinearMap.snd 𝕜 E E)).flip v) (v, x) :=
+    (hdf.hasFDerivAt.comp (v, x) hasFDerivAt_snd).clm_apply hasFDerivAt_fst
+  rw [h.fderiv]
+  rfl
+
+end AnalyticHelpers
+
 namespace SyntheticDifferentialGeometry.Smooth.CartesianSpace
 
 /-- The cartesian monoidal structure has sum-dimensional products with the two coordinate
@@ -53,8 +88,8 @@ instance : CartesianMonoidalCategory CartesianSpace :=
       { cone := { pt := ⟨X.dimension + Y.dimension⟩, π := (productFan X Y).π }
         isLimit := productIsLimit X Y })
 
-/-- Hom addition is the existing pointwise addition of bundled smooth maps; precomposition
-preserves sums and zero. No additivity of a general smooth map is assumed. -/
+/-- Hom addition is pointwise addition of bundled smooth maps, with precomposition preserving
+sums and zero. -/
 instance : LeftAdditive CartesianSpace where
   homMonoid X Y := inferInstanceAs (AddCommMonoid
     (ContMDiffMap 𝓘(ℝ, X.Carrier) 𝓘(ℝ, Y.Carrier) X.Carrier Y.Carrier ∞))
@@ -113,9 +148,11 @@ instance : CartesianLeftAdditive CartesianSpace where
 /-- The differential of a smooth Euclidean map is a smooth arrow on the chosen product,
 given in direction-first coordinates by `D[f](v,x) = fderiv ℝ f x v`. -/
 def smoothDifferential {X Y : CartesianSpace} (f : X ⟶ Y) : X ⊗ X ⟶ Y :=
-  ⟨directionalDifferential ℝ f ∘ EuclideanSpace.finAddEquivProd,
-    ((DirectionalDifferential.contDiff (m := ∞) f.contMDiff.contDiff (by simp)).comp
-      EuclideanSpace.finAddEquivProd.contDiff).contMDiff⟩
+  ⟨fun q ↦ fderiv ℝ f (EuclideanSpace.finAddEquivProd q).2
+      (EuclideanSpace.finAddEquivProd q).1,
+    (((f.contMDiff.contDiff.fderiv_right (m := ∞) (by simp)).comp
+      (contDiff_snd.comp EuclideanSpace.finAddEquivProd.contDiff)).clm_apply
+        (contDiff_fst.comp EuclideanSpace.finAddEquivProd.contDiff)).contMDiff⟩
 
 /-- The value of the smooth differential reads direction and base point from the first and
 second coordinate blocks, respectively. -/
@@ -124,13 +161,9 @@ lemma smoothDifferential_apply {X Y : CartesianSpace} (f : X ⟶ Y) (q : (X ⊗ 
       (EuclideanSpace.finAddEquivProd q).1 := rfl
 
 /-- At the concatenation of a direction `v` and point `x`, the smooth differential is `df_x(v)`. -/
-@[simp]
 lemma smoothDifferential_pair {X Y : CartesianSpace} (f : X ⟶ Y) (v x : X.Carrier) :
     smoothDifferential f (EuclideanSpace.finAddEquivProd.symm (v, x)) = fderiv ℝ f x v := by
-  change directionalDifferential ℝ f
-    (EuclideanSpace.finAddEquivProd (EuclideanSpace.finAddEquivProd.symm (v, x))) = _
-  rw [ContinuousLinearEquiv.apply_symm_apply]
-  rfl
+  rw [smoothDifferential_apply, ContinuousLinearEquiv.apply_symm_apply]
 
 private lemma differentiableAt_fderiv {X Y : CartesianSpace} (f : X ⟶ Y) (x : X.Carrier) :
     DifferentiableAt ℝ (fderiv ℝ f) x :=
@@ -147,16 +180,16 @@ lemma secondDifferential_pair {X Y : CartesianSpace} (f : X ⟶ Y) (a b v x : X.
           EuclideanSpace.finAddEquivProd.symm (v, x))) =
       fderiv ℝ f x a + fderiv ℝ (fderiv ℝ f) x b v := by
   let e := EuclideanSpace.finAddEquivProd (𝕜 := ℝ) (n := X.dimension) (m := X.dimension)
-  have hD : DifferentiableAt ℝ (directionalDifferential ℝ f) (v, x) :=
-    ((DirectionalDifferential.contDiff (m := 1) f.contMDiff.contDiff (by simp)).differentiable
-      one_ne_zero).differentiableAt
+  let df : X.Carrier × X.Carrier → Y.Carrier := fun p ↦ fderiv ℝ f p.2 p.1
+  have hD : DifferentiableAt ℝ df (v, x) :=
+    (((f.contMDiff.contDiff.fderiv_right (m := 1) (by simp)).comp contDiff_snd).clm_apply
+      contDiff_fst).differentiable one_ne_zero |>.differentiableAt
   rw [smoothDifferential_pair]
-  change directionalDifferential ℝ (directionalDifferential ℝ f ∘ e.toContinuousLinearMap)
-    (e.symm (a, b), e.symm (v, x)) = _
-  rw [DirectionalDifferential.precompose e.toContinuousLinearMap _ _ (by
+  change fderiv ℝ (df ∘ e.toContinuousLinearMap) (e.symm (v, x)) (e.symm (a, b)) = _
+  rw [fderiv_precomp_apply df e.toContinuousLinearMap _ _ (by
     simpa only [ContinuousLinearEquiv.coe_coe, e.apply_symm_apply] using hD)]
   simp only [ContinuousLinearEquiv.coe_coe, e.apply_symm_apply]
-  exact DirectionalDifferential.second_apply (differentiableAt_fderiv f x) a b v
+  exact fderiv_directionFirst f x (differentiableAt_fderiv f x) a b v
 
 private lemma smoothDifferential_fst (X Y : CartesianSpace) :
     smoothDifferential (fst X Y) = fst (X ⊗ Y) (X ⊗ Y) ≫ fst X Y := by
@@ -193,9 +226,10 @@ private lemma smoothDifferential_lift {T X Y : CartesianSpace} (f : T ⟶ X) (g 
     (f.contMDiff.contDiff.differentiable (by simp)).differentiableAt
   have hg : DifferentiableAt ℝ g x :=
     (g.contMDiff.contDiff.differentiable (by simp)).differentiableAt
-  change directionalDifferential ℝ (e.symm.toContinuousLinearMap ∘ fun y ↦ (f y, g y))
-      (v, x) = e.symm (directionalDifferential ℝ f (v, x), directionalDifferential ℝ g (v, x))
-  rw [DirectionalDifferential.postcompose (hf.prodMk hg), DirectionalDifferential.prod hf hg]
+  change fderiv ℝ (e.symm.toContinuousLinearMap ∘ fun y ↦ (f y, g y)) x v =
+    e.symm (fderiv ℝ f x v, fderiv ℝ g x v)
+  rw [fderiv_postcomp_apply _ e.symm.toContinuousLinearMap v x (hf.prodMk hg),
+    hf.fderiv_prodMk hg]
   rfl
 
 /-- Smooth maps between finite real Euclidean spaces satisfy CD1–CD7 with the direction-first
@@ -206,13 +240,16 @@ instance : CartesianDifferentialCategory CartesianSpace where
   differential_add f g := by
     apply ContMDiffMap.ext
     intro q
-    exact DirectionalDifferential.add
+    exact DFunLike.congr_fun (fderiv_add
       (f.contMDiff.contDiff.differentiable (by simp)).differentiableAt
-      (g.contMDiff.contDiff.differentiable (by simp)).differentiableAt _
+      (g.contMDiff.contDiff.differentiable (by simp)).differentiableAt)
+        (EuclideanSpace.finAddEquivProd q).1
   differential_zero X Y := by
     apply ContMDiffMap.ext
     intro q
-    exact DirectionalDifferential.zero _
+    change fderiv ℝ (fun _ : X.Carrier ↦ (0 : Y.Carrier))
+      (EuclideanSpace.finAddEquivProd q).2 (EuclideanSpace.finAddEquivProd q).1 = 0
+    simp
   direction_add f a b x := by
     apply ContMDiffMap.ext
     intro q
@@ -229,7 +266,10 @@ instance : CartesianDifferentialCategory CartesianSpace where
   differential_id X := by
     apply ContMDiffMap.ext
     intro q
-    exact DirectionalDifferential.id _
+    change fderiv ℝ (id : X.Carrier → X.Carrier) (EuclideanSpace.finAddEquivProd q).2
+      (EuclideanSpace.finAddEquivProd q).1 = _
+    rw [fderiv_id]
+    rfl
   differential_fst X Y := by exact smoothDifferential_fst X Y
   differential_snd X Y := by exact smoothDifferential_snd X Y
   differential_lift f g := by exact smoothDifferential_lift f g
@@ -239,9 +279,10 @@ instance : CartesianDifferentialCategory CartesianSpace where
     change smoothDifferential (f ≫ g) q =
       smoothDifferential g (lift (smoothDifferential f) (snd _ _ ≫ f) q)
     rw [lift_apply, smoothDifferential_pair]
-    exact DirectionalDifferential.comp
-      (f.contMDiff.contDiff.differentiable (by simp)).differentiableAt
-      (g.contMDiff.contDiff.differentiable (by simp)).differentiableAt _
+    exact DFunLike.congr_fun (fderiv_comp (EuclideanSpace.finAddEquivProd q).2
+      (g.contMDiff.contDiff.differentiable (by simp)).differentiableAt
+      (f.contMDiff.contDiff.differentiable (by simp)).differentiableAt)
+        (EuclideanSpace.finAddEquivProd q).1
   direction_linear f a b x := by
     apply ContMDiffMap.ext
     intro q
@@ -286,7 +327,7 @@ lemma differential_coordinate {X Y : CartesianSpace} (f : X ⟶ Y) (v x : X.Carr
   have hc (i : Fin X.dimension) :
       fderiv ℝ (fun y ↦ f y j) x (EuclideanSpace.single i 1) =
         L (fderiv ℝ f x (EuclideanSpace.single i 1)) :=
-    DirectionalDifferential.postcompose hf L _
+    fderiv_postcomp_apply f L _ x hf
   rw [smoothDifferential_pair]
   change L (fderiv ℝ f x v) = _
   calc
@@ -301,8 +342,7 @@ lemma differential_coordinate {X Y : CartesianSpace} (f : X ⟶ Y) (v x : X.Carr
       intro i _
       rw [← hc i, smul_eq_mul, mul_comm]
 
-/-- The cartesian differential operator on smooth Cartesian spaces is the actual smooth
-Fréchet differential, not an independently selected operator. -/
+/-- The cartesian differential operator on smooth Cartesian spaces is `smoothDifferential`. -/
 lemma differential_eq {X Y : CartesianSpace} (f : X ⟶ Y) :
     differential f = smoothDifferential f := rfl
 

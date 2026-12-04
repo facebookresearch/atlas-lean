@@ -29,6 +29,25 @@ namespace SmoothDifferentialTest
 
 noncomputable section
 
+section AnalyticHelpers
+
+variable {E F G : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
+  [NormedAddCommGroup F] [NormedSpace ℝ F] [NormedAddCommGroup G] [NormedSpace ℝ G]
+
+private lemma fderiv_precomp_apply (f : F → G) (L : E →L[ℝ] F) (v x : E)
+    (hf : DifferentiableAt ℝ f (L x)) :
+    fderiv ℝ (f ∘ L) x v = fderiv ℝ f (L x) (L v) := by
+  rw [fderiv_comp x hf L.differentiableAt, ContinuousLinearMap.fderiv]
+  rfl
+
+private lemma fderiv_postcomp_apply (f : E → F) (L : F →L[ℝ] G) (v x : E)
+    (hf : DifferentiableAt ℝ f x) :
+    fderiv ℝ (L ∘ f) x v = L (fderiv ℝ f x v) := by
+  rw [fderiv_comp x L.differentiableAt hf, ContinuousLinearMap.fderiv]
+  rfl
+
+end AnalyticHelpers
+
 private abbrev line : CartesianSpace := 1
 
 private def scalarEquiv : line.Carrier ≃L[ℝ] ℝ :=
@@ -57,23 +76,23 @@ private def liftScalar (f : ℝ → ℝ) (hf : ContDiff ℝ ∞ f) : line ⟶ li
 
 private lemma liftScalar_differential (f : ℝ → ℝ) (hf : ContDiff ℝ ∞ f) (v x : ℝ) :
     scalarEquiv (CartesianSpace.smoothDifferential (liftScalar f hf) (encode v x)) =
-      directionalDifferential ℝ f (v, x) := by
+      fderiv ℝ f x v := by
   rw [encode, CartesianSpace.smoothDifferential_pair]
   have hcf : DifferentiableAt ℝ (f ∘ scalarEquiv.toContinuousLinearMap) (point x) :=
     ((hf.comp scalarEquiv.contDiff).differentiable (by simp)).differentiableAt
-  change scalarEquiv (directionalDifferential ℝ
+  change scalarEquiv (fderiv ℝ
     (scalarEquiv.symm.toContinuousLinearMap ∘ (f ∘ scalarEquiv.toContinuousLinearMap))
-    (point v, point x)) = _
-  rw [DirectionalDifferential.postcompose hcf]
-  change directionalDifferential ℝ (f ∘ scalarEquiv.toContinuousLinearMap) (point v, point x) = _
-  rw [DirectionalDifferential.precompose _ _ _ (by
+    (point x) (point v)) = _
+  rw [fderiv_postcomp_apply _ scalarEquiv.symm.toContinuousLinearMap _ _ hcf]
+  change fderiv ℝ (f ∘ scalarEquiv.toContinuousLinearMap) (point x) (point v) = _
+  rw [fderiv_precomp_apply f scalarEquiv.toContinuousLinearMap _ _ (by
     simpa only [ContinuousLinearEquiv.coe_coe, scalarEquiv_point] using
       (hf.differentiable (by simp)).differentiableAt)]
   simp only [ContinuousLinearEquiv.coe_coe, scalarEquiv_point]
 
 private lemma liftScalar_differential_value (f : ℝ → ℝ) (hf : ContDiff ℝ ∞ f) (v x : ℝ) :
     CartesianSpace.smoothDifferential (liftScalar f hf) (encode v x) =
-      point (directionalDifferential ℝ f (v, x)) := by
+      point (fderiv ℝ f x v) := by
   apply scalarEquiv.injective
   rw [liftScalar_differential, scalarEquiv_point]
 
@@ -84,15 +103,14 @@ private def translation : line ⟶ line :=
   liftScalar (fun x ↦ x + 1) (contDiff_id.add contDiff_const)
 
 private lemma real_square_differential (v x : ℝ) :
-    directionalDifferential ℝ (fun y : ℝ ↦ y * y) (v, x) = (2 * x) * v := by
-  change fderiv ℝ (fun y : ℝ ↦ y * y) x v = _
+    fderiv ℝ (fun y : ℝ ↦ y * y) x v = (2 * x) * v := by
   rw [fderiv_fun_mul differentiableAt_id differentiableAt_id, fderiv_fun_id]
   change x * v + x * v = (2 * x) * v
   ring
 
 private lemma real_translation_differential (v x : ℝ) :
-    directionalDifferential ℝ (fun y : ℝ ↦ y + 1) (v, x) = v := by
-  simp [directionalDifferential]
+    fderiv ℝ (fun y : ℝ ↦ y + 1) x v = v := by
+  simp
 
 example : CartesianMonoidalCategory CartesianSpace := inferInstance
 example : LeftAdditive CartesianSpace := inferInstance
@@ -135,7 +153,7 @@ example : ¬ IsAdditive square := by
 private lemma class_chain_rule (f g : ℝ → ℝ) (hf : ContDiff ℝ ∞ f)
     (hg : ContDiff ℝ ∞ g) (v x : ℝ) :
     scalarEquiv (differential (liftScalar f hf ≫ liftScalar g hg) (encode v x)) =
-      directionalDifferential ℝ g (directionalDifferential ℝ f (v, x), f x) := by
+      fderiv ℝ g (f x) (fderiv ℝ f x v) := by
   rw [differential_comp]
   change scalarEquiv (CartesianSpace.smoothDifferential (liftScalar g hg)
     (EuclideanSpace.finAddEquivProd.symm
@@ -221,15 +239,14 @@ private lemma multiply_differential (a b v x : ℝ) :
   have hcf : DifferentiableAt ℝ
       ((fun p : ℝ × ℝ ↦ p.1 * p.2) ∘ pairEquiv.toContinuousLinearMap) (encode v x) :=
     ((hprod.comp pairEquiv.contDiff).differentiable (by simp)).differentiableAt
-  change scalarEquiv (directionalDifferential ℝ
+  change scalarEquiv (fderiv ℝ
     (scalarEquiv.symm.toContinuousLinearMap ∘
       ((fun p : ℝ × ℝ ↦ p.1 * p.2) ∘ pairEquiv.toContinuousLinearMap))
-    (encode a b, encode v x)) = _
-  rw [DirectionalDifferential.postcompose hcf]
-  change directionalDifferential ℝ
-    ((fun p : ℝ × ℝ ↦ p.1 * p.2) ∘ pairEquiv.toContinuousLinearMap)
-    (encode a b, encode v x) = _
-  rw [DirectionalDifferential.precompose _ _ _
+    (encode v x) (encode a b)) = _
+  rw [fderiv_postcomp_apply _ scalarEquiv.symm.toContinuousLinearMap _ _ hcf]
+  change fderiv ℝ ((fun p : ℝ × ℝ ↦ p.1 * p.2) ∘ pairEquiv.toContinuousLinearMap)
+    (encode v x) (encode a b) = _
+  rw [fderiv_precomp_apply _ pairEquiv.toContinuousLinearMap _ _
     (hprod.differentiable (by simp)).differentiableAt]
   simp only [ContinuousLinearEquiv.coe_coe, pairEquiv_encode]
   change fderiv ℝ (fun p : ℝ × ℝ ↦ p.1 * p.2) (v, x) (a, b) = _

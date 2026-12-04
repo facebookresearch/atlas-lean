@@ -65,9 +65,8 @@ private lemma additive_of_addMonHom {X Y : C} (f : X ⟶ Y) [IsAddMonHom f] :
   · intro T
     exact (IsAddMonHom.addMonoidHom f T).map_zero
 
-/-- If the product projections preserve the chosen object zero and addition, the hom-set
-structure from these objects is cartesian left-additive. Compatibility is expressed with
-`IsAddMonHom` for the existing chosen projections, not with a second product structure. -/
+/-- The cartesian left-additive structure induced by chosen commutative additive monoid
+objects whose product projections are `IsAddMonHom`. -/
 lemma CartesianLeftAdditive.ofAddMonoidObjects
     (hfst : ∀ X Y : C, IsAddMonHom (fst X Y))
     (hsnd : ∀ X Y : C, IsAddMonHom (snd X Y)) :

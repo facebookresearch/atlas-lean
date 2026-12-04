@@ -113,7 +113,7 @@ lemma comp (hf : IsAdditive f) (hg : IsAdditive g) : IsAdditive (f ≫ g) := by
 lemma zero (X Y : C) : IsAdditive (0 : X ⟶ Y) := by
   constructor <;> intros <;> simp
 
-/-- Sums of additive morphisms are additive, without requiring cancellation in hom-sets. -/
+/-- Sums of additive morphisms are additive. -/
 lemma add {g : X ⟶ Y} (hf : IsAdditive f) (hg : IsAdditive g) :
     IsAdditive (f + g) := by
   constructor
