@@ -17,11 +17,15 @@ import Mathlib.Tactic.Ring
 /-! # Finite-parameter triangular value laws and their single-agent virtual-revenue bound
 
 Jin, Lu, Tang and Xiao ("Tight revenue gaps among simple mechanisms", *SIAM J. Comput.* 49(5)
-(2020), 927–958; arXiv:1804.00480v2, §2.1–2.2 and Appendix A) consider finite-parameter
-triangular laws `TRI(v, q)` with top value `v ≥ 0` and top-atom probability `q ∈ (0, 1]`,
-comprising both nondegenerate triangular laws `triLaw θ` (`0 < q < 1`, `v = θ.v > 0`,
-`q = θ.r / (θ.v + θ.r)`) and deterministic point masses `Measure.dirac v` (`q = 1`, `v ≥ 0`).
-Unbounded equal-revenue limits `TRI(∞)` are excluded from this class.
+(2020), 927–958; arXiv:1804.00480v2, §2.1 (triangular laws and `TRI(∞)`), §2.2 Lemma 1, proved
+in Appendix B) consider finite-parameter triangular laws `TRI(v, q)` with top value `v ≥ 0` and
+monopoly quantile `q ∈ [0, 1]`. Here `IsFiniteTriangularLawWith μ v q` parameterizes the
+positive-quantile family `q ∈ (0, 1]`: nondegenerate triangular laws `triLaw θ` (`0 < q < 1`,
+`v = θ.v > 0`, `q = θ.r / (θ.v + θ.r)`) and deterministic point masses `Measure.dirac v`
+(`q = 1`, `v ≥ 0`). The degenerate `q = 0` case in Jin et al. has CDF `1` on `[0, ∞)` (the
+zero point mass `Measure.dirac 0`), which is modeled separately as the `v = 0, q = 1` point
+mass rather than as a literal `(v, 0)` parameterization. Unbounded limiting laws `TRI(∞)` are
+excluded from this class.
 
 ## Main declarations
 
@@ -53,7 +57,9 @@ namespace MathlibExt.GameTheory.MechanismDesign.SingleItemPricing
 /-- A finite-parameter triangular law with top value `v ≥ 0` and top-atom probability
 `q ∈ (0, 1]`: either a nondegenerate triangular law `triLaw θ` (`0 < q < 1`, `v = θ.v > 0`,
 `q = θ.r / (θ.v + θ.r)`) or a deterministic point mass `Measure.dirac v` (`q = 1`, `v ≥ 0`).
-Unbounded equal-revenue limits `TRI(∞)` are excluded. -/
+A degenerate `q = 0` law from Jin et al. §2.1 has CDF `1` on `[0, ∞)` (i.e. `Measure.dirac 0`)
+and is represented via `dirac le_rfl` rather than a literal `q = 0` parameter. Unbounded
+limiting laws `TRI(∞)` are excluded. -/
 inductive IsFiniteTriangularLawWith : Measure ℝ → ℝ → ℝ → Prop
   | tri (θ : TriParam) : IsFiniteTriangularLawWith (triLaw θ) θ.v (θ.r / (θ.v + θ.r))
   | dirac {v : ℝ} (hv : 0 ≤ v) : IsFiniteTriangularLawWith (Measure.dirac v) v 1
