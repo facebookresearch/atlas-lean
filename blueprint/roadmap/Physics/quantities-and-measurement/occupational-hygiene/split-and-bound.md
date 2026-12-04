@@ -2,6 +2,14 @@
 
 Splitting a constant-concentration task does not change a shift mean. Losing a task result is different: its duration stays in the denominator, but its contribution to the numerator is unknown. A stated range for that contribution gives a range for the report.
 
+**Theorem (bounds from one missing interval).** Partition a shift of duration $T>0$ into finitely many consecutive intervals. Let $S$ be the sum of duration times mean concentration over the observed intervals. Let $0<M\le T$ be the duration of the one remaining interval and $0\le L\le U$ two finite concentrations. If that interval has time mean $x$ with $L\le x\le U$, then
+
+$$
+\frac{S+ML}{T}\ \le\ \bar c_T=\frac{S+Mx}{T}\ \le\ \frac{S+MU}{T}.
+$$
+
+Multiplication by $M$ and division by $T$ preserve order. A pointwise bound throughout the gap suffices for the same mean bound when the concentration is integrable; it is not necessary. The endpoints are sharp if both constant completions are allowed.
+
 ## Start with a complete log
 
 In this constructed exercise, one worker wears a personal sampler through an eight-hour shift. Treat the following interval means as exact inputs; measurement uncertainty is a separate question.
@@ -18,7 +26,7 @@ The total is 27 mg·h/m³ and the shift mean is $27/8=3.375$ mg/m³. Suppose con
 
 ## Now remove the dispatch result
 
-Keep the same timeline but mask the last value. The first seven hours contribute $S=24$ mg·h/m³. The covered-time mean is $24/7$ mg/m³, with coverage $7/8$. Suppose **independent information** bounds the missing hour's *time mean* between 1 and 5 mg/m³, inclusive. These bounds are stipulated for the exercise; they do not come from the earlier readings or a ventilation prediction. The full-shift range is
+Keep the same timeline but mask the last value. The first seven hours contribute $S=24$ mg·h/m³. The covered-time mean is $24/7$ mg/m³; the observed fraction of the shift is $7/8$. Suppose **independent information** bounds the missing hour's *time mean* between 1 and 5 mg/m³, inclusive. These bounds are stipulated for the exercise; they do not come from the earlier readings or a ventilation prediction. The full-shift range is
 
 $$
 \left[\frac{24+1\cdot1}{8},\frac{24+1\cdot5}{8}\right]
@@ -26,14 +34,6 @@ $$
 $$
 
 Both endpoints can occur: keep the observed log and complete the dispatch hour with constant 1 or constant 5. The masked value 3 would give the original 3.375, but the incomplete record cannot select it. Substituting zero gives 3.0 mg/m³, outside even the assumed range.
-
-**Theorem (bounds from one missing interval).** Partition a shift of duration $T>0$ into finitely many consecutive intervals. Let $S$ be the sum of duration times mean concentration over the observed intervals. Let $0<M\le T$ be the duration of the one remaining interval and $0\le L\le U$ two finite concentrations. If that interval has time mean $x$ with $L\le x\le U$, then
-
-$$
-\frac{S+ML}{T}\ \le\ \bar c_T=\frac{S+Mx}{T}\ \le\ \frac{S+MU}{T}.
-$$
-
-Multiplication by $M$ and division by $T$ preserve order. A pointwise bound throughout the gap suffices for the same mean bound when the concentration is integrable; it is not necessary. The endpoints are sharp if both constant completions are allowed.
 
 **Boundary cases.** If $M=0$, there is no missing-interval mean to define: the missing contribution is zero and both endpoint expressions equal $S/T$. If $M=T$, nothing was observed; $S=0$ and the assumed range is all that can be reported. With a positive gap and only nonnegativity, $S/T$ is a lower bound but there is no finite upper bound: the missing hour could have an arbitrarily large constant value.
 

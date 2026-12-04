@@ -4,7 +4,7 @@ Two different readings need not mean two different exposures. Ask what changed b
 
 Consider two filters run side by side for the same task and time. Their difference can help assess combined sampling and analytical precision under those conditions. Reweighing the *same* filter instead tests a narrower part of the method. Neither comparison measures how the worker's exposure varies across a shift. To investigate task differences, repeat each task on more than one occasion; to distinguish worker-to-worker from day-to-day variation, keep both worker and day labels and seek repeated days per worker. A comparison of one worker on Monday with another on Tuesday cannot separate the two effects.
 
-Use the [sampling coverage](sampling-coverage.md) to locate each interval and the [calibrated result](calibrated-interval-concentration.md) to interpret its qualifier. Read these three entries differently:
+Use the [sampling schedule](sampling-coverage.md) to locate each interval and the [calibrated result](calibrated-interval-concentration.md) to interpret its qualifier. Read these three entries differently:
 
 - **2.0 mg/m³, quantified:** an interval estimate with measurement uncertainty, not a statement that every instant had that value.
 - **Below a stated reporting limit, sample collected:** preserve the interval, unit and qualifier. For an exercise that explicitly treats the *reported quantity* as nonnegative and censored below $D>0$, the compatible values run from zero to, but not including, $D$. Neither zero nor $D/2$ is observed. An instrument's detection limit by itself is not a hard upper bound on true exposure.
