@@ -47,8 +47,9 @@ patient `j : Fin m` is the source's patient `j + 1` and its denominator `m - j +
   the max connected `k`-set problem is the max `k`-set problem, for `k ≥ 1`;
 * `maxKSetLogRankDec`, `maxConnectedKSetLogRankDec`: the threshold decision versions of the two
   problems over the canonical bitstring encoding;
-* `ConnectedKSetInstance.MaxDegreeLe`, `maxConnectedKSetLogRankMaxDegreeDec`: interaction graphs
-  of maximum degree at most `C n^{1/γ}`, and the max connected `k`-set problem restricted to them;
+* `ConnectedKSetInstance.HasVertexOfDegreeLe`, `maxConnectedKSetLogRankVertexDegreeDec`:
+  interaction graphs with at least one vertex of degree at most `C n^{1/γ}`, and the max connected
+  `k`-set problem restricted to them;
 * `maxConnectedKSetLogRankDec_completeEdges`: the complete-graph instance of a max `k`-set
   instance with `k ≥ 1` has the same answer.
 
@@ -109,11 +110,10 @@ survival time, the weight of patient $i$ is
 $$a_i(c) = c_i - \sum_{j=1}^{i} \frac{c_j}{m - j + 1},$$
 
 with patients numbered $1, \dots, m$ as in the source; for `i : Fin m` the sum runs over the
-patients `j ≤ i` with denominator $m - j$. It depends on the censoring vector only, and
-`logRank_eq_sum_mul_weight` writes the log-rank statistic as $\sum_i x_i a_i(c)$.
+patients `j ≤ i` with denominator $m - j$.
 
-Source: a rearrangement of Eq. (1) of Altieri, Hansen and Vandin, Frontiers in Genetics 10
-(2019) 265 (PMC6468148), Section 2.1. -/
+Source: built from the censoring indicators $c_j$ and the denominators $m - j + 1$ of Eq. (1)
+of Altieri, Hansen and Vandin, Frontiers in Genetics 10 (2019) 265 (PMC6468148), Section 2.1. -/
 noncomputable def logRankWeight (c : Fin m → Bool) (i : Fin m) : ℝ :=
   ((c i).toNat : ℝ) - ∑ j with j ≤ i, ((c j).toNat : ℝ) / ((m : ℝ) - (j : ℕ))
 
@@ -143,17 +143,14 @@ Section 2.1. -/
 noncomputable def nullStdFactor (c : Fin m → Bool) : ℝ := √(nullVarianceFactor c)
 
 /-- **Null standard deviation of the log-rank statistic.** For populations $x$ and censoring
-indicators $c$ of $m$ patients sorted by survival time, with $m_1 = \sum_j x_j$, the standard
-deviation of the log-rank statistic under the null hypothesis is
+indicators $c$ of $m$ patients sorted by survival time, with $m_1 = \sum_j x_j$,
 
 $$\sigma(x, c) = \sqrt{m_1 (m - m_1)} \, f(c),$$
 
-with $f(c)$ the censoring factor `nullStdFactor`. By `logRankStdDev_eq_sqrt` this is the
-source's $\sqrt{\frac{m_0 m_1}{m(m-1)} \left(\sum_j c_j - \sum_j \frac{c_j}{m-j+1}\right)}$
-with $m_0 = m - m_1$; it is $0$ when $m_1 = 0$, $m_1 = m$ or $m \le 1$.
+with $f(c)$ the censoring factor `nullStdFactor`, which is $0$ for $m \le 1$ by convention.
 
 Source: Altieri, Hansen and Vandin, Frontiers in Genetics 10 (2019) 265 (PMC6468148),
-Section 2.1. -/
+Section 2.1, the standard deviation $\sigma(x, c)$ in the form $\sigma(x^S) f(c)$. -/
 noncomputable def logRankStdDev (x c : Fin m → Bool) : ℝ :=
   √((mutatedCount x : ℝ) * ((m : ℝ) - mutatedCount x)) * nullStdFactor c
 
@@ -329,10 +326,8 @@ with coverage indicator $x^S$ and $m_1 = \sum_j x^S_j$, the score of $S$ is
 
 $$w(S) = \frac{V(x^S, c)}{\sqrt{m_1 (m - m_1)}}.$$
 
-It is the normalized log-rank statistic $V(x^S, c) / \sigma(x^S, c)$ times the censoring factor
-$f(c)$, which does not depend on $S$ (`logRank_div_logRankStdDev`). When $m_1 = 0$ or $m_1 = m$
-the denominator is $0$, and so is $V(x^S, c)$ (`score_eq_zero_of_mutatedCount_eq_zero`,
-`score_eq_zero_of_mutatedCount_eq`): the score is $0$ there.
+When $m_1 = 0$ or $m_1 = m$ the denominator is $0$ and the value is $0$ (division by zero is
+zero), a convention: the source's formula is undefined there.
 
 Source: Altieri, Hansen and Vandin, Frontiers in Genetics 10 (2019) 265 (PMC6468148),
 Section 2.1, the score $w(S) = V(x^S) / \sigma(x^S)$ with $\sigma(x^S) = \sqrt{m_1 (m - m_1)}$. -/
@@ -581,16 +576,15 @@ def Feasible (i : ConnectedKSetInstance) : Prop :=
   ConnectedKSetAtLeast i.graph i.2.mutation i.2.censoring i.2.size i.2.threshold
 
 open Classical in
-/-- **Interaction graphs of maximum degree at most $C n^{1/\gamma}$.** For reals $\gamma$ and
-$C$, every vertex of the interaction graph of an instance with $n$ genes has degree at most
-$C n^{1/\gamma}$ (real power). For $\gamma > 1$ and a constant $C$ these are the graphs of
-maximum degree $O(n^{1/\gamma})$: their vertices of largest degree, the hubs, have degree
-$O(n^{1/\gamma})$, and no vertex has more.
+/-- **Interaction graphs with a vertex of degree at most $C n^{1/\gamma}$.** For reals $\gamma$
+and $C$, at least one vertex of the interaction graph of an instance with $n$ genes has degree at
+most $C n^{1/\gamma}$ (real power). Here $\gamma$ stands for the source's constant $c > 1$,
+renamed to keep it apart from the censoring vector, and $C$ for the constant of $O(\cdot)$.
 
 Source: Altieri, Hansen and Vandin, Frontiers in Genetics 10 (2019) 265 (PMC6468148),
-Section 2.1, Theorem 2, on graphs with at least one node (a hub) of degree $O(n^{1/c})$. -/
-def MaxDegreeLe (γ C : ℝ) (i : ConnectedKSetInstance) : Prop :=
-  ∀ v : Fin i.2.numGenes, (i.graph.degree v : ℝ) ≤ C * (i.2.numGenes : ℝ) ^ (1 / γ)
+Section 2.1, Theorem 2: graphs with at least one node of degree $O(n^{1/c})$, $c > 1$. -/
+def HasVertexOfDegreeLe (γ C : ℝ) (i : ConnectedKSetInstance) : Prop :=
+  ∃ v : Fin i.2.numGenes, (i.graph.degree v : ℝ) ≤ C * (i.2.numGenes : ℝ) ^ (1 / γ)
 
 end ConnectedKSetInstance
 
@@ -622,22 +616,21 @@ noncomputable def maxConnectedKSetLogRankDec : ComplexityTheory.DecisionProblem 
   | none => false
 
 open Classical in
-/-- **The max connected $k$-set log-rank problem on graphs of maximum degree at most
+/-- **The max connected $k$-set log-rank problem on graphs with a vertex of degree at most
 $C n^{1/\gamma}$.** For reals $\gamma$ and $C$, this decision problem accepts a bitstring $x$
 exactly when $x$ decodes to a well-formed max connected $k$-set log-rank instance
-(`ConnectedKSetInstance`) whose interaction graph, on $n$ genes, has every vertex of degree at
-most $C n^{1/\gamma}$ (`ConnectedKSetInstance.MaxDegreeLe`), and which has a set $S$ of $k$ genes
-inducing a connected subgraph with score $w(S) \ge (-1)^s a / b$. It rejects every other
-bitstring, those that decode to no instance included.
+(`ConnectedKSetInstance`) whose interaction graph, on $n$ genes, has at least one vertex of degree
+at most $C n^{1/\gamma}$ (`ConnectedKSetInstance.HasVertexOfDegreeLe`), and which has a set $S$ of
+$k$ genes inducing a connected subgraph with score $w(S) \ge (-1)^s a / b$. It rejects every
+other bitstring, those that decode to no instance included.
 
 Source: Altieri, Hansen and Vandin, Frontiers in Genetics 10 (2019) 265 (PMC6468148),
-Section 2.1, Theorem 2, on graphs with at least one node (a hub) of degree $O(n^{1/c})$, read as
-graphs whose maximum degree, that of the hub, is $O(n^{1/c})$. -/
-noncomputable def maxConnectedKSetLogRankMaxDegreeDec (γ C : ℝ) :
+Section 2.1, Theorem 2, on graphs with at least one node of degree $O(n^{1/c})$. -/
+noncomputable def maxConnectedKSetLogRankVertexDegreeDec (γ C : ℝ) :
     ComplexityTheory.DecisionProblem :=
   fun x =>
     match BitstringEncoding.bitDecode (α := ConnectedKSetInstance) x with
-    | some i => decide (i.WellFormed ∧ i.MaxDegreeLe γ C ∧ i.Feasible)
+    | some i => decide (i.WellFormed ∧ i.HasVertexOfDegreeLe γ C ∧ i.Feasible)
     | none => false
 
 theorem maxKSetLogRankDec_bitEncode (i : KSetInstance) :
@@ -649,10 +642,10 @@ theorem maxConnectedKSetLogRankDec_bitEncode (i : ConnectedKSetInstance) :
       i.WellFormed ∧ i.Feasible := by
   simp [maxConnectedKSetLogRankDec]
 
-theorem maxConnectedKSetLogRankMaxDegreeDec_bitEncode (γ C : ℝ) (i : ConnectedKSetInstance) :
-    maxConnectedKSetLogRankMaxDegreeDec γ C (BitstringEncoding.bitEncode i) = true ↔
-      i.WellFormed ∧ i.MaxDegreeLe γ C ∧ i.Feasible := by
-  simp [maxConnectedKSetLogRankMaxDegreeDec]
+theorem maxConnectedKSetLogRankVertexDegreeDec_bitEncode (γ C : ℝ) (i : ConnectedKSetInstance) :
+    maxConnectedKSetLogRankVertexDegreeDec γ C (BitstringEncoding.bitEncode i) = true ↔
+      i.WellFormed ∧ i.HasVertexOfDegreeLe γ C ∧ i.Feasible := by
+  simp [maxConnectedKSetLogRankVertexDegreeDec]
 
 /-- **Edges of the complete graph.** The pairs $(u, v)$ with $u < v < n$, each unordered pair of
 distinct genes once. -/
