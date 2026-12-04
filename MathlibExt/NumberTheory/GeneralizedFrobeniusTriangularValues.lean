@@ -179,11 +179,10 @@ public theorem isGenFrobeniusNumber_triangularTriple (n s : ℕ)
     obtain ⟨g, hg, hform⟩ := restoreTriangularRow n s
       (triangularFrobeniusX n r0 i) (triangularFrobeniusY n r0 i) hn₀ hred
     refine ⟨g, hg, ?_⟩
-    dsimp only
     have hδz : (Nat.sqrt s : ℤ) * Nat.sqrt s + Nat.sqrt s ≤ s := by
       change (r0 : ℤ) * r0 + r0 ≤ s
       exact_mod_cast hδ
-    rw [if_pos hδz]
+    rw [ite_eq_left hδz]
     let B := r0 * r0 + r0
     have hsz : (s : ℤ) = (B : ℤ) + i := by
       dsimp [B]
@@ -195,11 +194,11 @@ public theorem isGenFrobeniusNumber_triangularTriple (n s : ℕ)
       ring
     by_cases he : Even n
     · have hx : triangularFrobeniusX n r0 i = i := by
-        simp only [triangularFrobeniusX, if_pos he, if_pos hik]
+        simp only [triangularFrobeniusX, ite_eq_left he, ite_eq_left hik]
       have hy : triangularFrobeniusY n r0 i = 2 * (r0 - i) := by
-        simp only [triangularFrobeniusY, if_pos he, if_pos hik]
-      rw [if_pos he, hx, hy] at hform
-      rw [if_pos he]
+        simp only [triangularFrobeniusY, ite_eq_left he, ite_eq_left hik]
+      rw [ite_eq_left he, hx, hy] at hform
+      rw [ite_eq_left he]
       have h1 : 2 * (i : ℤ) + ((2 * (r0 - i) : ℕ) : ℤ) + 3 =
           2 * (Nat.sqrt s : ℤ) + 2 + 1 := by
         change 2 * (i : ℤ) + ((2 * (r0 - i) : ℕ) : ℤ) + 3 = 2 * (r0 : ℤ) + 2 + 1
@@ -212,11 +211,11 @@ public theorem isGenFrobeniusNumber_triangularTriple (n s : ℕ)
       rw [hform, h1, h2]
       ring
     · have hx : triangularFrobeniusX n r0 i = 2 * i := by
-        simp only [triangularFrobeniusX, if_neg he, if_pos hik]
+        simp only [triangularFrobeniusX, ite_eq_right he, ite_eq_left hik]
       have hy : triangularFrobeniusY n r0 i = r0 - i := by
-        simp only [triangularFrobeniusY, if_neg he, if_pos hik]
-      rw [if_neg he, hx, hy] at hform
-      rw [if_neg he]
+        simp only [triangularFrobeniusY, ite_eq_right he, ite_eq_left hik]
+      rw [ite_eq_right he, hx, hy] at hform
+      rw [ite_eq_right he]
       have h1 : ((2 * i : ℕ) : ℤ) + 2 * ((r0 - i : ℕ) : ℤ) + 3 =
           2 * (Nat.sqrt s : ℤ) + 2 + 1 := by
         change ((2 * i : ℕ) : ℤ) + 2 * ((r0 - i : ℕ) : ℤ) + 3 = 2 * (r0 : ℤ) + 2 + 1
@@ -231,11 +230,12 @@ public theorem isGenFrobeniusNumber_triangularTriple (n s : ℕ)
       ring
   · have hr0_ne : r0 ≠ 0 := by intro h; rw [h] at hδ; omega
     obtain ⟨k, hk⟩ := Nat.exists_eq_succ_of_ne_zero hr0_ne
+    have hk' : r0 = k + 1 := hk
     let i := s - k * (k + 1)
-    have hr0sq : r0 * r0 = k * (k + 1) + (k + 1) := by rw [hk]; ring
+    have hr0sq : r0 * r0 = k * (k + 1) + (k + 1) := by rw [hk']; ring
     have hr_le' : k * (k + 1) + (k + 1) ≤ s := by rw [← hr0sq]; exact hr_le
     have h_lt' : s < k * (k + 1) + (k + 1) + (k + 1) := by
-      rw [← hr0sq, ← hk]
+      rw [← hr0sq, ← hk']
       omega
     have h_not_ik : ¬ i ≤ k := by omega
     have hi : i ≤ 2 * k + 1 := by omega
@@ -246,28 +246,27 @@ public theorem isGenFrobeniusNumber_triangularTriple (n s : ℕ)
     obtain ⟨g, hg, hform⟩ := restoreTriangularRow n s
       (triangularFrobeniusX n k i) (triangularFrobeniusY n k i) hn₀ hred
     refine ⟨g, hg, ?_⟩
-    dsimp only
     have hδz : ¬ ((Nat.sqrt s : ℤ) * Nat.sqrt s + Nat.sqrt s ≤ s) := by
       change ¬ ((r0 : ℤ) * r0 + r0 ≤ s)
       intro h
       apply hδ
       exact_mod_cast h
-    rw [if_neg hδz]
+    rw [ite_eq_right hδz]
     let B := k * (k + 1)
     have hsz : (s : ℤ) = (B : ℤ) + i := by dsimp [B]; exact_mod_cast hs
     have hBz : (Nat.sqrt s : ℤ) * Nat.sqrt s = (B : ℤ) + k + 1 := by
       change (r0 : ℤ) * r0 = (B : ℤ) + k + 1
       dsimp [B]
-      rw [hk]
+      rw [hk']
       push_cast
       ring
     by_cases he : Even n
     · have hx : triangularFrobeniusX n k i = i - k - 1 := by
-        simp only [triangularFrobeniusX, if_pos he, if_neg h_not_ik]
+        simp only [triangularFrobeniusX, ite_eq_left he, ite_eq_right h_not_ik]
       have hy : triangularFrobeniusY n k i = 4 * k + 3 - 2 * i := by
-        simp only [triangularFrobeniusY, if_pos he, if_neg h_not_ik]
-      rw [if_pos he, hx, hy] at hform
-      rw [if_pos he]
+        simp only [triangularFrobeniusY, ite_eq_left he, ite_eq_right h_not_ik]
+      rw [ite_eq_left he, hx, hy] at hform
+      rw [ite_eq_left he]
       have h1 : 2 * ((i - k - 1 : ℕ) : ℤ) + ((4 * k + 3 - 2 * i : ℕ) : ℤ) + 3 =
           2 * (Nat.sqrt s : ℤ) + 2 + 0 := by
         change 2 * ((i - k - 1 : ℕ) : ℤ) + ((4 * k + 3 - 2 * i : ℕ) : ℤ) + 3 =
@@ -282,11 +281,11 @@ public theorem isGenFrobeniusNumber_triangularTriple (n s : ℕ)
       rw [hform, h1, h2]
       ring
     · have hx : triangularFrobeniusX n k i = 2 * (i - k) - 1 := by
-        simp only [triangularFrobeniusX, if_neg he, if_neg h_not_ik]
+        simp only [triangularFrobeniusX, ite_eq_right he, ite_eq_right h_not_ik]
       have hy : triangularFrobeniusY n k i = 2 * k + 1 - i := by
-        simp only [triangularFrobeniusY, if_neg he, if_neg h_not_ik]
-      rw [if_neg he, hx, hy] at hform
-      rw [if_neg he]
+        simp only [triangularFrobeniusY, ite_eq_right he, ite_eq_right h_not_ik]
+      rw [ite_eq_right he, hx, hy] at hform
+      rw [ite_eq_right he]
       have h1 : ((2 * (i - k) - 1 : ℕ) : ℤ) + 2 * ((2 * k + 1 - i : ℕ) : ℤ) + 3 =
           2 * (Nat.sqrt s : ℤ) + 2 + 0 := by
         change ((2 * (i - k) - 1 : ℕ) : ℤ) + 2 * ((2 * k + 1 - i : ℕ) : ℤ) + 3 =
@@ -330,7 +329,7 @@ private theorem ne_sq_and_mul_succ_of_between_sq_and_mul_succ {m r : ℕ}
   · have hk1 : k * k ≤ r * r := Nat.mul_le_mul hlt.le hlt.le
     have hk2 : k * (k + 1) ≤ r * r := Nat.mul_le_mul hlt.le hlt
     omega
-  · have hk2 : r * (r + 1) = r * r + r := by ring
+  · have hk2 : k * (k + 1) = k * k + k := by ring
     omega
   · have hk1 : (r + 1) * (r + 1) ≤ k * k := Nat.mul_le_mul hgt hgt
     have hk2 : (r + 1) * (r + 1) ≤ k * (k + 1) := Nat.mul_le_mul hgt (by omega)
@@ -394,10 +393,10 @@ public theorem isGenFrobeniusNumber_triangularTriple_succ_sub (n s : ℕ)
   have hn0 : triangularFrobeniusBound n s < n := by
     refine lt_of_le_of_lt ?_ hn
     by_cases he : Even n
-    · simp only [triangularFrobeniusBound, if_pos he]
+    · simp only [triangularFrobeniusBound, ite_eq_left he]
       have hsq : Nat.sqrt (s + 1) ≤ Nat.sqrt (s + 1 + 1) := Nat.sqrt_le_sqrt (by omega)
       omega
-    · simp only [triangularFrobeniusBound, if_neg he]
+    · simp only [triangularFrobeniusBound, ite_eq_right he]
       have hsq : Nat.sqrt (4 * s + 5) ≤ Nat.sqrt (4 * (s + 1) + 5) :=
         Nat.sqrt_le_sqrt (by omega)
       have hdiv : (Nat.sqrt (4 * s + 5) - 1) / 2 ≤ (Nat.sqrt (4 * (s + 1) + 5) - 1) / 2 :=
@@ -407,7 +406,6 @@ public theorem isGenFrobeniusNumber_triangularTriple_succ_sub (n s : ℕ)
   obtain ⟨g1, hg1, hform1⟩ := isGenFrobeniusNumber_triangularTriple n (s + 1) hn
   rw [← hg.unique hg0] at hform0
   rw [← hg'.unique hg1] at hform1
-  dsimp only at hform0 hform1
   let r := Nat.sqrt s
   have hr_le : r * r ≤ s := Nat.sqrt_le s
   have hr_lt : s < (r + 1) * (r + 1) := Nat.lt_succ_sqrt s
@@ -425,8 +423,8 @@ public theorem isGenFrobeniusNumber_triangularTriple_succ_sub (n s : ℕ)
       intro h
       have : r * r + r ≤ s + 1 := by exact_mod_cast h
       omega
-    rw [if_neg hδ0] at hform0
-    rw [if_neg hδ1, hr1] at hform1
+    rw [ite_eq_right hδ0] at hform0
+    rw [ite_eq_right hδ1, hr1] at hform1
     have hdiff : 4 * (g' - g) = 6 * ((n + 1) * (n + 2)) := by
       simp only [mul_zero, ite_self] at hform0 hform1
       calc
@@ -460,15 +458,15 @@ public theorem isGenFrobeniusNumber_triangularTriple_succ_sub (n s : ℕ)
     have hsz : (s : ℤ) = (r : ℤ) * r + r - 1 := by
       have h' : (s : ℤ) + 1 = (r : ℤ) * r + r := by exact_mod_cast heq
       omega
-    rw [if_neg hδ0] at hform0
-    rw [if_pos hδ1, hr1] at hform1
+    rw [ite_eq_right hδ0] at hform0
+    rw [ite_eq_left hδ1, hr1] at hform1
     refine ⟨fun h => ?_, fun he k _ hk => ?_, fun he k _ => ⟨fun hk => ?_, fun hk => ?_⟩⟩
     · exfalso
       exact (h r hr_pos).2 (by rw [heq]; ring)
     · rcases hk with hk | hk
       · exact absurd (heq.trans hk) (mul_succ_ne_sq hr_pos)
       · have hk_eq : k = r := eq_of_mul_succ_eq_mul_succ (hk.symm.trans heq)
-        rw [if_pos he] at hform0 hform1
+        rw [ite_eq_left he] at hform0 hform1
         rw [hk_eq]
         calc
           4 * (g' - g) = 4 * (g' + 1) - 4 * (g + 1) := by ring
@@ -476,7 +474,7 @@ public theorem isGenFrobeniusNumber_triangularTriple_succ_sub (n s : ℕ)
             rw [hform1, hform0]; push_cast; rw [hsz]; dsimp only [r]; ring
     · exact absurd (heq.trans hk) (mul_succ_ne_sq hr_pos)
     · have hk_eq : k = r := eq_of_mul_succ_eq_mul_succ (hk.symm.trans heq)
-      rw [if_neg he] at hform0 hform1
+      rw [ite_eq_right he] at hform0 hform1
       rw [hk_eq]
       calc
         4 * (g' - g) = 4 * (g' + 1) - 4 * (g + 1) := by ring
@@ -490,8 +488,8 @@ public theorem isGenFrobeniusNumber_triangularTriple_succ_sub (n s : ℕ)
       have hδ1 : (Nat.sqrt (s + 1) : ℤ) * Nat.sqrt (s + 1) + Nat.sqrt (s + 1) ≤ (s + 1 : ℕ) := by
         rw [hr1]
         exact_mod_cast (by omega : r * r + r ≤ s + 1)
-      rw [if_pos hδ0] at hform0
-      rw [if_pos hδ1, hr1] at hform1
+      rw [ite_eq_left hδ0] at hform0
+      rw [ite_eq_left hδ1, hr1] at hform1
       have hdiff : 4 * (g' - g) = 6 * ((n + 1) * (n + 2)) := by
         calc
           4 * (g' - g) = 4 * (g' + 1) - 4 * (g + 1) := by ring
@@ -515,14 +513,14 @@ public theorem isGenFrobeniusNumber_triangularTriple_succ_sub (n s : ℕ)
         have h' : (s : ℤ) + 1 = ((r + 1) * (r + 1) : ℕ) := by exact_mod_cast heq'
         push_cast at h'
         linarith
-      rw [if_pos hδ0] at hform0
-      rw [if_neg hδ1, hr1] at hform1
+      rw [ite_eq_left hδ0] at hform0
+      rw [ite_eq_right hδ1, hr1] at hform1
       refine ⟨fun h => ?_, fun he k _ hk => ?_, fun he k _ => ⟨fun hk => ?_, fun hk => ?_⟩⟩
       · exfalso
         exact (h (r + 1) (by omega)).1 heq'
       · rcases hk with hk | hk
         · have hk_eq : k = r + 1 := eq_of_sq_eq_sq (hk.symm.trans heq')
-          rw [if_pos he] at hform0 hform1
+          rw [ite_eq_left he] at hform0 hform1
           rw [hk_eq]
           calc
             4 * (g' - g) = 4 * (g' + 1) - 4 * (g + 1) := by ring
@@ -530,7 +528,7 @@ public theorem isGenFrobeniusNumber_triangularTriple_succ_sub (n s : ℕ)
               rw [hform1, hform0]; push_cast; rw [hsz]; dsimp only [r]; ring
         · exact absurd (heq'.trans hk) sq_ne_mul_succ
       · have hk_eq : k = r + 1 := eq_of_sq_eq_sq (hk.symm.trans heq')
-        rw [if_neg he] at hform0 hform1
+        rw [ite_eq_right he] at hform0 hform1
         rw [hk_eq]
         calc
           4 * (g' - g) = 4 * (g' + 1) - 4 * (g + 1) := by ring
