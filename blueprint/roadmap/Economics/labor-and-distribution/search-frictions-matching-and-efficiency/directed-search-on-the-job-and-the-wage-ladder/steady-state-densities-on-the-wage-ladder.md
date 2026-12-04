@@ -1,7 +1,7 @@
 
 # Steady-state densities on the wage ladder
 
-With the [urn-ball probabilities](urn-ball-hiring-and-employment-probabilities.md) $h$ and $q$, let $M \ge 2$, $\sigma > 0$, $\lambda_0, \lambda_1 \in (0, 1)$ and $k > 0$, and let $a_1, \dots, a_M > 0$ be the queue lengths on the rungs of a wage ladder, with $h_i = h(a_i)$, $q_i = q(a_i)$ and $q_{M+1} = 0$. Let the unemployment rate $u > 0$ and the masses $n_1, \dots, n_M > 0$ of workers on the rungs satisfy the steady-state flow equations
+With the [urn-ball probabilities](urn-ball-hiring-and-employment-probabilities.md) $h$ and $q$, let $M \ge 2$, $\sigma, \lambda_1 > 0$ with $\sigma + \lambda_1 \le 1$, $\lambda_0 \in (0, 1)$ and $k > 0$, and let $a_1, \dots, a_M > 0$ be the queue lengths on the rungs of a wage ladder, with $h_i = h(a_i)$, $q_i = q(a_i)$ and $q_{M+1} = 0$. Let the unemployment rate $u > 0$ and the masses $n_1, \dots, n_M > 0$ of workers on the rungs satisfy the steady-state flow equations
 
 $$(\sigma + \lambda_1 q_{i+1})\, n_i = \lambda_1 n_{i-1} q_i \quad (2 \le i \le M), \qquad (\sigma + \lambda_1 q_2)\, n_1 = \lambda_0 u\, q_1,$$
 
