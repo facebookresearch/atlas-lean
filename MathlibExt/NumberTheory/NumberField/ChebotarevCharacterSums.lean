@@ -114,28 +114,6 @@ theorem exists_frobValue
   choose c hc using this
   exact ⟨c, hc⟩
 
--- The elements of a nontrivial finite subgroup of `ℂˣ` sum to zero.
-private theorem sum_range_eq_zero (hfin : (Set.range χ).Finite) (hχ : χ ≠ 1) :
-    ∑ u ∈ hfin.toFinset, (u : ℂ) = 0 := by
-  obtain ⟨g, hg⟩ : ∃ g, χ g ≠ 1 := by
-    by_contra h
-    push Not at h
-    exact hχ (MonoidHom.ext fun g => h g)
-  set v := χ g
-  have hmem : ∀ u, u ∈ hfin.toFinset ↔ u ∈ Set.range χ := fun u => Set.Finite.mem_toFinset hfin
-  have hsum : ∑ u ∈ hfin.toFinset, ((v * u : ℂˣ) : ℂ) = ∑ u ∈ hfin.toFinset, (u : ℂ) := by
-    refine Finset.sum_bij' (fun u _ => v * u) (fun u _ => v⁻¹ * u) (fun u hu => ?_)
-      (fun u hu => ?_) (fun u _ => by simp) (fun u _ => by simp) (fun u _ => rfl)
-    · obtain ⟨h, rfl⟩ := (hmem _).1 hu
-      exact (hmem _).2 ⟨g * h, by simp [v]⟩
-    · obtain ⟨h, rfl⟩ := (hmem _).1 hu
-      exact (hmem _).2 ⟨g⁻¹ * h, by simp [v]⟩
-  simp only [Units.val_mul, ← Finset.mul_sum] at hsum
-  have hv : (v : ℂ) - 1 ≠ 0 := fun h => hg (Units.ext (by simpa [sub_eq_zero] using h))
-  have : ((v : ℂ) - 1) * ∑ u ∈ hfin.toFinset, (u : ℂ) = 0 := by
-    rw [sub_mul, hsum, one_mul, sub_self]
-  exact (mul_eq_zero.1 this).resolve_left hv
-
 /-- **Prime sums of a Galois character, from the Chebotarev density theorem.** Let `N ≥ 1` and let
 `χ : Gal(ℚ̄/ℚ) → ℂˣ` be a nontrivial character with open kernel, with value `c(p)` at the arithmetic
 Frobenius elements at every prime `p ∤ N` (for `χ` unramified at `p`, see `exists_frobValue`).
@@ -146,11 +124,8 @@ for all real `x > 1` close enough to `1`.
 The bound is a consequence of Chebotarev density, not of a bound on Dirichlet `L`-functions: for
 each value `u` of `χ`, the primes `p ∤ N` with `c(p) = u` have Dirichlet density `1/n`, where `n` is
 the order of the image of `χ`, so `∑_{p ∤ N} c(p) p^{-x} / ∑_p p^{-x}` tends to
-`(1/n) ∑_u u = 0`. Deligne–Serre use it in this form in their proof of Lemme 8.3; it replaces the
-appeal to class field theory in their §8.7.
-
-Source: P. Deligne and J.-P. Serre, *Formes modulaires de poids 1*, Ann. Sci. École Norm. Sup. (4)
-7 (1974), 507–530, §8.3, p. 525, and §8.7, pp. 526–527. -/
+`(1/n) ∑_u u = 0`. The proof is worked out here. This little-o estimate replaces the corresponding
+input of Deligne–Serre's §8.7, where the twisted prime sums are bounded. -/
 theorem norm_tsum_le_of_chebotarev (hCheb : ChebotarevDensity) [NeZero N]
     (hopen : IsOpen (χ.ker : Set GQ)) (hχ : χ ≠ 1) (c : ℕ → ℂ)
     (hc : ∀ p : ℕ, p.Prime → ¬p ∣ N → ∀ 𝔭 : Ideal ℤ̄, 𝔭.IsMaximal →
@@ -224,11 +199,21 @@ theorem norm_tsum_le_of_chebotarev (hCheb : ChebotarevDensity) [NeZero N]
   -- the ratio
   set T : ℝ → ℝ := fun x => ∑' p : {p : ℕ // p.Prime}, ((p : ℕ) : ℝ) ^ (-x)
   set g : ℝ → ℂ := fun x => ∑ u ∈ F, (u : ℂ) * (primeRatio (X u) x : ℂ)
+  -- the values of `χ` sum to zero (`sum_hom_units_eq_zero` on the finite group `χ.range`)
+  have hsum0 : ∑ u ∈ F, (u : ℂ) = 0 := by
+    have : Finite χ.range := hfin.to_subtype
+    have : Fintype χ.range := Fintype.ofFinite _
+    have hne : (Units.coeHom ℂ).comp χ.range.subtype ≠ 1 := by
+      intro h
+      refine hχ (MonoidHom.ext fun x => Units.ext ?_)
+      simpa using DFunLike.congr_fun h ⟨χ x, x, rfl⟩
+    rw [← sum_hom_units_eq_zero _ hne]
+    exact Finset.sum_subtype F (fun u => (hmem u).trans MonoidHom.mem_range.symm) _
   have hg : Tendsto g (𝓝[>] 1) (𝓝 0) := by
     have : Tendsto g (𝓝[>] 1) (𝓝 (∑ u ∈ F, (u : ℂ) * ((1 / F.card : ℝ) : ℂ))) :=
       tendsto_finsetSum _ fun u hu =>
         tendsto_const_nhds.mul ((Complex.continuous_ofReal.tendsto _).comp (hdens u hu))
-    rwa [← Finset.sum_mul, hF, sum_range_eq_zero hfin hχ, zero_mul] at this
+    rwa [← Finset.sum_mul, hsum0, zero_mul] at this
   have heq : ∀ x : ℝ, 1 < x → ∑' p : {p : ℕ // p.Prime ∧ ¬p ∣ N},
       c p * ((((p : ℕ) : ℝ) ^ (-x) : ℝ) : ℂ) = (T x : ℂ) * g x := by
     intro x hx

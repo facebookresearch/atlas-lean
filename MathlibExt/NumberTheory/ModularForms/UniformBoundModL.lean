@@ -51,26 +51,29 @@ def frobPrimes {G : Type*} [Group G] (φ : GQ →* G) (C : Set G) (S : Finset �
   {p | p ∉ S ∧ ∃ 𝔭 : Ideal (integralClosure ℤ (AlgebraicClosure ℚ)), 𝔭.IsMaximal ∧
     𝔭.under ℤ = Ideal.span {(p : ℤ)} ∧ ∃ σ : GQ, IsArithFrobAt ℤ σ 𝔭 ∧ φ σ ∈ C}
 
--- The Chebotarev density theorem for `ℚ`, as an explicit hypothesis: for `φ : Gal(ℚ̄/ℚ) → G`
--- with open kernel (cutting out a finite Galois extension of `ℚ`), a conjugation-stable `C ⊆ G`
--- and a finite set `S` of primes, the primes `p ∉ S` with an arithmetic Frobenius element in
--- `φ⁻¹(C)` have Dirichlet density `|C ∩ φ(G)| / |φ(G)|` (Deligne–Serre use it in the proof of
--- Lemme 8.3, p. 525). It implies `FrobeniusFillsImage.ChebotarevFrob`
--- (`chebotarevFrob_of_chebotarevDensity`).
+/-- The Chebotarev density theorem for `ℚ`, as a proposition. For every group `G`, every
+homomorphism `φ : Gal(ℚ̄/ℚ) → G` with open kernel (so that `φ(Gal(ℚ̄/ℚ))` is finite: it is the
+Galois group of the finite Galois extension of `ℚ` cut out by the kernel), every subset `C ⊆ G`
+stable under conjugation and every finite set `S` of natural numbers, let `X` be the set of
+`p ∉ S` for which there are a maximal ideal `𝔭` of `ℤ̄` (the integral closure of `ℤ` in `ℚ̄`) with
+`𝔭 ∩ ℤ = pℤ` and an arithmetic Frobenius element `σ` at `𝔭` with `φ(σ) ∈ C` (`frobPrimes φ C S`).
+Then `X` has Dirichlet density `|C ∩ φ(Gal(ℚ̄/ℚ))| / |φ(Gal(ℚ̄/ℚ))|`:
+`(∑_{p ∈ X} p^{-s}) / (∑_p p^{-s})`, the sums running over the primes (`primeRatio`), tends to that
+ratio as `s → 1⁺`.
+
+It is not proved here. It implies `FrobeniusFillsImage.ChebotarevFrob`
+(`chebotarevFrob_of_chebotarevDensity`). Deligne–Serre use it in the proof of Lemme 8.3, p. 525. -/
 def ChebotarevDensity : Prop :=
   ∀ {G : Type} [Group G] (φ : GQ →* G), IsOpen (φ.ker : Set GQ) → ∀ C : Set G,
     (∀ c ∈ C, ∀ g : G, g * c * g⁻¹ ∈ C) → ∀ S : Finset ℕ,
       Tendsto (primeRatio (frobPrimes φ C S)) (𝓝[>] 1)
         (𝓝 ((Nat.card (C ∩ Set.range φ : Set G) : ℝ) / Nat.card φ.range))
 
--- `∑ n^{-s}` converges for `s > 1` (`Real.summable_nat_rpow_inv`).
-private theorem summable_rpow_neg {s : ℝ} (hs : 1 < s) : Summable fun n : ℕ ↦ (n : ℝ) ^ (-s) := by
-  simpa [Real.rpow_neg (Nat.cast_nonneg _)] using Real.summable_nat_rpow_inv.2 hs
-
 -- `primeRatio` is monotone in the set of primes.
 theorem primeRatio_mono {A B : Set ℕ} (hAB : ∀ p, p.Prime → p ∈ A → p ∈ B) {s : ℝ} (hs : 1 < s) :
     primeRatio A s ≤ primeRatio B s := by
   have hnn : ∀ n : ℕ, 0 ≤ (n : ℝ) ^ (-s) := fun n ↦ Real.rpow_nonneg (Nat.cast_nonneg n) _
+  have hsum : Summable fun n : ℕ ↦ (n : ℝ) ^ (-s) := Real.summable_nat_rpow.mpr (neg_lt_neg hs)
   refine div_le_div_of_nonneg_right ?_ (tsum_nonneg fun p ↦ hnn p)
   change (∑' p : ({p : ℕ | p.Prime ∧ p ∈ A} : Set ℕ), ((p : ℕ) : ℝ) ^ (-s)) ≤
     ∑' p : ({p : ℕ | p.Prime ∧ p ∈ B} : Set ℕ), ((p : ℕ) : ℝ) ^ (-s)
@@ -78,8 +81,7 @@ theorem primeRatio_mono {A B : Set ℕ} (hAB : ∀ p, p.Prime → p ∈ A → p 
     tsum_subtype {p : ℕ | p.Prime ∧ p ∈ B} (fun n : ℕ ↦ (n : ℝ) ^ (-s))]
   exact Summable.tsum_le_tsum (fun n ↦ Set.indicator_le_indicator_of_subset
     (show {p : ℕ | p.Prime ∧ p ∈ A} ⊆ {p | p.Prime ∧ p ∈ B} from fun p hp ↦ ⟨hp.1, hAB p hp.1 hp.2⟩)
-    hnn n) ((summable_rpow_neg hs).indicator _)
-    ((summable_rpow_neg hs).indicator _)
+    hnn n) (hsum.indicator _) (hsum.indicator _)
 
 -- Chebotarev's density theorem implies the form `ChebotarevFrob` used for Théorème 6.7.
 theorem chebotarevFrob_of_chebotarevDensity (h : ChebotarevDensity) :
@@ -282,17 +284,17 @@ theorem exists_card_range_le (hCheb : ChebotarevDensity) {N : ℕ} [NeZero N]
     (hX : ∀ η > 0, ∃ X : Set ℕ, UpperDensityLE X η ∧
       ∃ Y : Finset R, ∀ p : ℕ, p.Prime → ¬p ∣ N → p ∉ X → a p ∈ Y)
     (L : Set ℕ) (hL : ∀ ℓ ∈ L, ℓ.Prime) (ρ : ∀ ℓ : ℕ, GQ →* GL (Fin 2) (ZMod ℓ))
-    (r : ∀ ℓ : ℕ, R →+* ZMod ℓ)
+    (r : ∀ ℓ ∈ L, R →+* ZMod ℓ)
     (hss : ∀ ℓ ∈ L, IsSemisimpleModule (MonoidAlgebra (ZMod ℓ) GQ)
       (Representation.asModule ((Matrix.GeneralLinearGroup.stdRep (Fin 2) (ZMod ℓ)).comp (ρ ℓ))))
     (hopen : ∀ ℓ ∈ L, IsOpen ((ρ ℓ).ker : Set GQ))
-    (hfrob : ∀ ℓ ∈ L, ∀ p : ℕ, p.Prime → ¬p ∣ N * ℓ →
+    (hfrob : ∀ ℓ (hℓ : ℓ ∈ L), ∀ p : ℕ, p.Prime → ¬p ∣ N * ℓ →
       ∀ 𝔭 : Ideal (integralClosure ℤ (AlgebraicClosure ℚ)), 𝔭.IsMaximal →
         𝔭.under ℤ = Ideal.span {(p : ℤ)} → ∀ σ : GQ, IsArithFrobAt ℤ σ 𝔭 →
           (ρ ℓ σ : Matrix (Fin 2) (Fin 2) (ZMod ℓ)).charpolyRev =
-            (frobPoly (a p) (e p)).map (r ℓ)) :
+            (frobPoly (a p) (e p)).map (r ℓ hℓ)) :
     ∃ A : ℝ, ∀ ℓ ∈ L, (Nat.card (ρ ℓ).range : ℝ) ≤ A := by
   obtain ⟨A, hA⟩ := exists_card_range_le_uniform hCheb a e he hX
-  exact ⟨A, hA L hL ρ (fun ℓ _ ↦ r ℓ) hss hopen hfrob⟩
+  exact ⟨A, hA L hL ρ r hss hopen hfrob⟩
 
 end MetaMathlibExt.UniformBoundModL
