@@ -19,6 +19,12 @@ Two fourteen-week courses share a question: **what would convince someone who di
 
 **Assessment:** 35% executable models and independent witness checks; 25% derivations and proofs; 15% modeling errors exposed by counterexamples; 25% capstone. The capstone combines two formalisms on one scheduling problem. First compare their feasible schedules on a small enumerated instance. Then explain what the more expressive formulation adds and which evidence still checks without the solver.
 
+## Upper-division comparison: four decision procedures
+
+For students who know discrete math, graph search and elementary logic, use [Four decision procedures](../../blueprint/roadmap/TheoryOfComputation/decision-procedures/automated-reasoning-reading-path.md#four-decision-procedures) as a self-contained route through undergraduate weeks 1–4 and 8–9, followed by a DFA equivalence lab. Read the four-row reference table, work the equality example, then cover the answers in the three-case capstone. For each case hand in the precise question, a certificate a classmate can check, and a bound on the search. Finish by explaining why a time limit cannot turn a recognizer into a decider.
+
+**What carries proof credit?** [DPLL correctness](../../blueprint/roadmap/Logic/propositional-logic/dpll-algorithm/correctness-of-the-dpll-solver/dpll-eq-true-iff.md) and [DFA equivalence correctness](../../blueprint/roadmap/TheoryOfComputation/decision-procedures/decision-procedures-for-finite-automata/equiv-b-iff.md) link to Lean theorems. [Congruence-closure soundness](../../blueprint/roadmap/Logic/proof-theory/congruence-closure/cong-closure-sound.md) proves a narrower fact for constants and one binary application symbol, not the general decision algorithm. The general ground-equality criterion, the difference-constraint criterion and Cooper's elimination step are readings from planned articles. The worked instances are hand-checkable mathematics, not Lean proofs or measurements of solver performance.
+
 ## Graduate: decision procedures and metatheory
 
 **Entry:** the undergraduate outcomes (or equivalent), automata and computability, basic complexity, and facility with induction on a derivation. Students should be able to refute an unsatisfiable CNF, derive a simple type, and certify a small LP optimum before week 1. Knowledge of a specific SMT interface is not a prerequisite.
