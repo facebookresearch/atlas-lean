@@ -19,8 +19,9 @@ public import CSLibExt.Bioinformatics.RNA.SparseZuker
   `W^p`, the multiloop fragments `WM`, `WM^p` and `WM²`, and the sparsified `Ŵ^p` and `ŴM²`,
   whose rows agree with `W^p` and `WM²`.
 * The candidate sets: a W-candidate that is not a WM-candidate and WM-candidates that are not
-  W-candidates; on the third table, finite energies on one-base intervals are ignored by `W` and
-  `WM`, add no candidates and no terms.
+  W-candidates; on the third table, finite energies on one-base intervals are ignored by `W`,
+  `WM` and the candidate-restricted interior loops, and stay out of the candidate sets and the
+  term counts.
 * Term counts of the sparsified minimizations on a sequence of length `6`, below the bounds of
   `sum_sparseWpTerms_le` and `sum_sparseWM2Terms_le`, and the `35` terms of the unsparsified
   `W^p` from `sum_extWpTerms`.
@@ -587,6 +588,42 @@ example : (List.range 2).map (extWp V₄ 6) =
     [⊤, ⊤] := by
   decide +kernel
 
+-- Fourth fixture: `Ŵ^p`, the same rows as `W^p`.
+unseal extW fragWM in
+example : (List.range 8).map (sparseWp V₄ 0) =
+    [⊤, ⊤, 0, -4, -4, -4, -4, -8] := by
+  decide +kernel
+
+unseal extW fragWM in
+example : (List.range 7).map (sparseWp V₄ 1) =
+    [⊤, ⊤, 0, -4, -4, -4, -8] := by
+  decide +kernel
+
+unseal extW fragWM in
+example : (List.range 6).map (sparseWp V₄ 2) =
+    [⊤, ⊤, 0, 0, -1, -5] := by
+  decide +kernel
+
+unseal extW fragWM in
+example : (List.range 5).map (sparseWp V₄ 3) =
+    [⊤, ⊤, 0, 0, -4] := by
+  decide +kernel
+
+unseal extW fragWM in
+example : (List.range 4).map (sparseWp V₄ 4) =
+    [⊤, ⊤, 0, -4] := by
+  decide +kernel
+
+unseal extW fragWM in
+example : (List.range 3).map (sparseWp V₄ 5) =
+    [⊤, ⊤, 0] := by
+  decide +kernel
+
+unseal extW fragWM in
+example : (List.range 2).map (sparseWp V₄ 6) =
+    [⊤, ⊤] := by
+  decide +kernel
+
 -- Fourth fixture: `WM`.
 unseal extW fragWM in
 example : (List.range 8).map (fragWM V₄ 1 ((-1 : ℤ) : WithTop ℤ) 0) =
@@ -731,7 +768,18 @@ example : (List.range 2).map (candInterior V₄ 1 ((-1 : ℤ) : WithTop ℤ) I�
     [⊤, ⊤] := by
   decide +kernel
 
--- Third fixture: one-base intervals are never candidates and add no terms.
+-- Third fixture: interior loops over candidates skip one-base inner intervals.
+unseal extW fragWM in
+example : (List.range 5).map (candInterior V₃ 1 2 I₁ 0) =
+    [⊤, ⊤, ⊤, ⊤, -3] := by
+  decide +kernel
+
+unseal extW fragWM in
+example : (List.range 4).map (candInterior V₃ 1 2 I₁ 1) =
+    [⊤, ⊤, ⊤, ⊤] := by
+  decide +kernel
+
+-- Third fixture: the candidate sets and term counts skip one-base intervals.
 unseal extW fragWM in
 example : wCandidates V₃ 4 = {(0, 4), (1, 2)} := by
   decide +kernel
