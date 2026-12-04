@@ -30,16 +30,17 @@ and agent `2` the first chooser.
    the two left, and must take the trimmed piece if it trimmed and the trimmed piece is still
    there; the cutter gets the last piece.
 
-**Stage 2.** Of the trimmer and the chooser, the one holding the trimmed piece is the recipient
-(`recipient`) and the other is the scrap cutter (`scrapCutter`). The scrap cutter trisects the
-trimmings `(z, r]` with two cut queries (`scrapPieces`); the recipient takes a scrap piece it
-values most, the cutter takes one it values most of the two left, and the scrap cutter gets the
-last. On a tie the trimmings `(r, r]` are empty and stage 2 hands out three empty pieces.
+**Stage 2.** After a strict trim, the holder of the trimmed piece is the recipient (`recipient`).
+On a tie the chooser is the recipient if it took the named piece, and the trimmer otherwise;
+the scrap pieces are empty. The other of these two agents is the scrap cutter (`scrapCutter`),
+who trisects the trimmings `(z, r]` with two cut queries (`scrapPieces`). The recipient takes a
+scrap piece it values most, the cutter takes one it values most of the two left, and the scrap
+cutter gets the last.
 
-A run (`Run`) records the trimmer's named piece and the agents' picks in both stages. The cut
-points are not choices: they are the Robertson–Webb cut responses, at most five of them
-(`Run.cutPoints`, `Run.card_cutPoints_le`). `Run.IsLegal` states the selection rules, ties
-allowed everywhere: any largest piece may be named, and any piece of largest value may be picked.
+A run (`Run`) records the trimmer's named piece and the agents' picks in both stages. There
+are at most five distinct recorded cut coordinates (`Run.cutPoints`, `Run.card_cutPoints_le`).
+On a tie the recorded trim coordinate is the named piece's existing right endpoint, not a new
+cut query. `Run.IsLegal` states the selection rules, including the forced pick after a strict trim.
 
 ## Main results
 
@@ -53,11 +54,10 @@ allowed everywhere: any largest piece may be named, and any piece of largest val
   `0`, `1` or one of the run's cut points.
 
 The proof separates selection from payoffs: the selection rules give the hypotheses of the
-protocol-free `isEnvyFree_twoStage`. The cutter may envy the recipient's scrap piece alone; it
-does not envy the recipient's whole share, because the trimmed piece together with all of the
-trimmings is the cutter's untrimmed third (`Run.IsLegal.cutter_bound`). This is why the
-recipient, not the cutter, must hold the trimmed piece: the rule that the trimmer takes the
-trimmed piece when it is available is used exactly there.
+protocol-free `isEnvyFree_twoStage`. After a strict trim the recipient holds the trimmed piece.
+That piece and its scrap together fit inside one of the cutter's original thirds, even if the
+cutter envies the scrap alone. Without a trim all scraps are empty. These are the two cases of
+`Run.IsLegal.cutter_bound`.
 
 ## References
 
@@ -106,8 +106,8 @@ noncomputable def stagePiece (k : Fin 3) : Fin 3 → Set ℝ :=
 noncomputable def scraps (k : Fin 3) : Set ℝ :=
   trimmings (cutterPieces V) k (trimCut V k)
 
-/-- The recipient of the trimmed piece `k`, given the chooser's pick `c`: the chooser if it took
-piece `k`, and the trimmer otherwise. -/
+/-- The first scrap chooser, given the named piece `k` and the chooser's pick `c`: the chooser
+if it took `k`, and the trimmer otherwise. -/
 def recipient (k c : Fin 3) : Fin 3 :=
   if c = k then 2 else 1
 
@@ -139,7 +139,7 @@ variable (ρ : Run)
 noncomputable def firstPiece : Fin 3 → Set ℝ :=
   stagePiece V ρ.top
 
-/-- The recipient of the trimmed piece in the run. -/
+/-- The run's first scrap chooser: agent `2` if it picked the named piece, agent `1` otherwise. -/
 def recipient : Fin 3 :=
   SelfridgeConway.recipient ρ.top (ρ.pick 2)
 
