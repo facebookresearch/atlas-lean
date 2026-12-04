@@ -282,52 +282,6 @@ theorem fieldFiniteEtaleSheafEquivalence_inverse_restrict
     ((fieldFiniteEtaleSheafEquivalence.{u, w} k).inverse.obj Q).obj.map f =
       Q.obj.map ((fieldFiniteEtaleToEtale k).op.map f) := rfl
 
-/-- For a field k, let E be the basis-to-small-site sheaf equivalence at coefficient height
-max(u,w), η its unit, and τ : Q → Q′ a basis sheaf morphism. Then
-τ≫η_{Q′}=η_Q≫(E.functor⋙E.inverse)(τ). -/
-theorem fieldFiniteEtaleSheafEquivalence_unit_naturality
-    {Q Q' : Sheaf (fieldFiniteEtaleTopology k) AddCommGrpCat.{max u w}} (τ : Q ⟶ Q') :
-    τ ≫ (fieldFiniteEtaleSheafEquivalence.{u, w} k).unitIso.hom.app Q' =
-      (fieldFiniteEtaleSheafEquivalence.{u, w} k).unitIso.hom.app Q ≫
-        ((fieldFiniteEtaleSheafEquivalence.{u, w} k).functor ⋙
-          (fieldFiniteEtaleSheafEquivalence.{u, w} k).inverse).map τ :=
-  (fieldFiniteEtaleSheafEquivalence.{u, w} k).unitIso.hom.naturality τ
-
-/-- Let k be a field and E the finite-basis sheaf equivalence at coefficient height max(u,w). For
-a full small-étale sheaf map τ : Q → Q′, its counit ε satisfies
-(E.inverse⋙E.functor)(τ)≫ε_{Q′}=ε_Q≫τ. -/
-theorem fieldFiniteEtaleSheafEquivalence_counit_naturality
-    {Q Q' : Sheaf (Spec (.of k)).smallEtaleTopology AddCommGrpCat.{max u w}} (τ : Q ⟶ Q') :
-    ((fieldFiniteEtaleSheafEquivalence.{u, w} k).inverse ⋙
-        (fieldFiniteEtaleSheafEquivalence.{u, w} k).functor).map τ ≫
-      (fieldFiniteEtaleSheafEquivalence.{u, w} k).counitIso.hom.app Q' =
-        (fieldFiniteEtaleSheafEquivalence.{u, w} k).counitIso.hom.app Q ≫ τ :=
-  (fieldFiniteEtaleSheafEquivalence.{u, w} k).counitIso.hom.naturality τ
-
-/-- For a basis sheaf Q over a field k at coefficient height max(u,w), let E be extension with
-inverse restriction, unit η, and counit ε. The identity E(η_Q)≫ε_{E(Q)}=id_{E(Q)} holds for
-the specified sheaf-equivalence maps. -/
-theorem fieldFiniteEtaleSheafEquivalence_left_triangle
-    (Q : Sheaf (fieldFiniteEtaleTopology k) AddCommGrpCat.{max u w}) :
-    (fieldFiniteEtaleSheafEquivalence.{u, w} k).functor.map
-        ((fieldFiniteEtaleSheafEquivalence.{u, w} k).unitIso.hom.app Q) ≫
-      (fieldFiniteEtaleSheafEquivalence.{u, w} k).counitIso.hom.app
-        ((fieldFiniteEtaleSheafEquivalence.{u, w} k).functor.obj Q) =
-      𝟙 ((fieldFiniteEtaleSheafEquivalence.{u, w} k).functor.obj Q) :=
-  (fieldFiniteEtaleSheafEquivalence.{u, w} k).functor_unitIso_comp Q
-
-/-- Let Q be a small-étale sheaf on Spec(k) at coefficient height max(u,w), and E the basis
-extension/restriction equivalence. Its unit and counit satisfy
-η_{E.inverse(Q)}≫E.inverse(ε_Q)=id_{E.inverse(Q)}. -/
-theorem fieldFiniteEtaleSheafEquivalence_right_triangle
-    (Q : Sheaf (Spec (.of k)).smallEtaleTopology AddCommGrpCat.{max u w}) :
-    (fieldFiniteEtaleSheafEquivalence.{u, w} k).unitIso.hom.app
-        ((fieldFiniteEtaleSheafEquivalence.{u, w} k).inverse.obj Q) ≫
-      (fieldFiniteEtaleSheafEquivalence.{u, w} k).inverse.map
-        ((fieldFiniteEtaleSheafEquivalence.{u, w} k).counitIso.hom.app Q) =
-      𝟙 ((fieldFiniteEtaleSheafEquivalence.{u, w} k).inverse.obj Q) :=
-  (fieldFiniteEtaleSheafEquivalence.{u, w} k).toAdjunction.right_triangle_components Q
-
 /-- Let k,Ω be fields in universe u with Ω a separably closed k-algebra. For f : A → B in the
 opposite finite étale category and a geometric lift z to Spec(A), the fiber map to Spec(B) has
 algebra coordinate h_z∘f.unop : B → Ω. Thus composition of spectrum arrows corresponds to
@@ -452,19 +406,6 @@ theorem fieldFiniteEtaleSheafEquivalence_counit_app_isIso
       (op U)) := by
   infer_instance
 
-/-- Let Q be an additive-group sheaf on the small étale site of Spec(k), Ext and Res the
-finite-basis equivalence, and ε its counit. For f : U → V in the full étale category, ρ_f^{Ext
-Res Q}≫ε_{Q,U}=ε_{Q,V}≫ρ_f^Q. Both maps go from Ext Res Q(V) to Q(U). -/
-theorem fieldFiniteEtaleSheafEquivalence_counit_restrict
-    (Q : Sheaf (Spec (.of k)).smallEtaleTopology AddCommGrpCat.{max u w})
-    {U V : (Spec (.of k)).Etale} (f : U ⟶ V) :
-    ((fieldFiniteEtaleSheafEquivalence.{u, w} k).functor.obj
-        ((fieldFiniteEtaleSheafEquivalence.{u, w} k).inverse.obj Q)).obj.map f.op ≫
-      ((fieldFiniteEtaleSheafEquivalence.{u, w} k).counitIso.hom.app Q).hom.app (op U) =
-    ((fieldFiniteEtaleSheafEquivalence.{u, w} k).counitIso.hom.app Q).hom.app (op V) ≫
-      Q.obj.map f.op :=
-  ((fieldFiniteEtaleSheafEquivalence.{u, w} k).counitIso.hom.app Q).hom.naturality f.op
-
 /-- For a field k, a sheaf map τ : Q → Q′ on the small étale site, and U an étale object, (Ext Res
 τ)_U≫ε_{Q′,U}=ε_{Q,U}≫τ_U. This is the componentwise naturality of the counit of the
 finite-basis sheaf equivalence. -/
@@ -477,7 +418,7 @@ theorem fieldFiniteEtaleSheafEquivalence_counit_map_app
     ((fieldFiniteEtaleSheafEquivalence.{u, w} k).counitIso.hom.app Q).hom.app (op U) ≫
       τ.hom.app (op U) :=
   congrArg (fun f => f.hom.app (op U))
-    (fieldFiniteEtaleSheafEquivalence_counit_naturality.{u, w} k τ)
+    ((fieldFiniteEtaleSheafEquivalence.{u, w} k).counitIso.hom.naturality τ)
 
 /-- Let k have universe u, τ : F → F′ be a small-étale sheaf map with coefficient universe w, and
 A a finite étale k-algebra. After lifting coefficients by ULift^u and restricting to the
@@ -679,17 +620,17 @@ theorem original_field_finite_etale_basis :
     · intro Q A B f
       exact fieldFiniteEtaleSheafEquivalence_inverse_restrict k Q f
     · intro Q Q' τ
-      exact fieldFiniteEtaleSheafEquivalence_unit_naturality k τ
+      exact (fieldFiniteEtaleSheafEquivalence.{u, w} k).unitIso.hom.naturality τ
     · intro Q Q' τ
-      exact fieldFiniteEtaleSheafEquivalence_counit_naturality k τ
+      exact (fieldFiniteEtaleSheafEquivalence.{u, w} k).counitIso.hom.naturality τ
     · intro Q
-      exact fieldFiniteEtaleSheafEquivalence_left_triangle k Q
+      exact (fieldFiniteEtaleSheafEquivalence.{u, w} k).functor_unitIso_comp Q
     · intro Q
-      exact fieldFiniteEtaleSheafEquivalence_right_triangle k Q
+      exact (fieldFiniteEtaleSheafEquivalence.{u, w} k).toAdjunction.right_triangle_components Q
     · intro Q U
       exact fieldFiniteEtaleSheafEquivalence_counit_app_isIso k Q U
     · intro Q U V f
-      exact fieldFiniteEtaleSheafEquivalence_counit_restrict k Q f
+      exact ((fieldFiniteEtaleSheafEquivalence.{u, w} k).counitIso.hom.app Q).hom.naturality f.op
     · intro Q Q' τ U
       exact fieldFiniteEtaleSheafEquivalence_counit_map_app k τ U
     · intro F A
