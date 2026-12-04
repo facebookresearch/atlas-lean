@@ -814,6 +814,135 @@ class Describe(unittest.TestCase):
         self.assertIn("exactly what the sync writes.\n", self.describe())
 
 
+class DigestMerges(unittest.TestCase):
+    """scripts/wiki-sync.json merged key by key, from the file where the batch was made, the batch's and main's."""
+
+    @staticmethod
+    def text(digests: dict[str, str]) -> bytes:
+        """A scripts/wiki-sync.json holding *digests*, laid out as the sync writes it (test_the_bytes_are_the_syncs)."""
+        return (json.dumps({"docstrings": dict(sorted(digests.items()))}, indent=0, ensure_ascii=False)
+                + "\n").encode("utf-8")
+
+    def merged(self, base: dict, ours: dict, theirs: dict) -> batch.DigestMerge:
+        return batch.merge_digests(self.text(base), self.text(ours), self.text(theirs))
+
+    def digests(self, found: batch.DigestMerge) -> dict[str, str]:
+        return json.loads(found.data)["docstrings"]
+
+    def test_disjoint_additions(self) -> None:
+        found = self.merged({"A.a": "1"}, {"A.a": "1", "A.b": "2"}, {"A.a": "1", "A.c": "3"})
+        self.assertEqual(self.digests(found), {"A.a": "1", "A.b": "2", "A.c": "3"})
+        self.assertEqual((found.main, found.batch, found.both), ({"A.c": (None, "3")}, ["A.b"], []))
+
+    def test_a_change_on_one_side_only(self) -> None:
+        # Main alone changes A.a: its digest is main's.
+        found = self.merged({"A.a": "1", "A.b": "2"}, {"A.a": "1", "A.b": "2", "A.c": "3"}, {"A.a": "9", "A.b": "2"})
+        self.assertEqual(self.digests(found), {"A.a": "9", "A.b": "2", "A.c": "3"})
+        self.assertEqual((found.main, found.batch), ({"A.a": ("1", "9")}, ["A.c"]))
+        # The batch alone changes it: the batch's.
+        found = self.merged({"A.a": "1"}, {"A.a": "2"}, {"A.a": "1", "A.d": "4"})
+        self.assertEqual(self.digests(found), {"A.a": "2", "A.d": "4"})
+        self.assertEqual((found.main, found.batch), ({"A.d": (None, "4")}, ["A.a"]))
+
+    def test_both_set_alike(self) -> None:
+        found = self.merged({"A.a": "1"}, {"A.a": "2", "A.e": "5"}, {"A.a": "2", "A.e": "5"})
+        self.assertEqual(self.digests(found), {"A.a": "2", "A.e": "5"})
+        self.assertEqual((found.main, found.batch, found.both), ({}, [], ["A.a", "A.e"]))
+
+    def test_removals(self) -> None:
+        # The batch drops A.a, main drops A.b, and both drop A.c: none stays.
+        found = self.merged({"A.a": "1", "A.b": "2", "A.c": "3", "A.d": "4"}, {"A.b": "2", "A.d": "4"},
+                            {"A.a": "1", "A.d": "4"})
+        self.assertEqual(self.digests(found), {"A.d": "4"})
+        self.assertEqual((found.main, found.batch, found.both), ({"A.b": ("2", None)}, ["A.a"], ["A.c"]))
+
+    def test_changes_that_differ_are_refused(self) -> None:
+        for base, ours, theirs in (({"A.a": "1"}, {"A.a": "2"}, {"A.a": "3"}),  # both change it
+                                   ({}, {"A.a": "2"}, {"A.a": "3"}),  # both add it
+                                   ({"A.a": "1"}, {}, {"A.a": "3"}),  # the batch removes it, main changes it
+                                   ({"A.a": "1"}, {"A.a": "2"}, {})):  # the batch changes it, main removes it
+            with self.subTest(ours=ours, theirs=theirs), self.assertRaises(batch.BatchError) as raised:
+                self.merged({**base, "A.z": "0"}, {**ours, "A.z": "0"}, {**theirs, "A.z": "0"})
+            self.assertEqual(str(raised.exception), "the batch and main change the docstring digest of 1 declaration "
+                                                    "differently in scripts/wiki-sync.json: A.a; make a new batch from "
+                                                    "a fresh main")
+
+    def test_a_file_that_is_not_the_syncs_is_refused(self) -> None:
+        good = self.text({"A.a": "1"})
+        for bad, why in ((b'{"docstrings": {"A.a": "1", "A.a": "2"}}', "an object repeats A.a"),
+                         (b'{"docstrings": {"A.a": NaN}}', "NaN"),
+                         (b'{"docstrings": {"A.a": 1}}', "is not the sync's"),
+                         (b'{"docstrings": {}, "more": {}}', "is not the sync's"),
+                         (b'{"docstrings": {"A.a": "1"', "cannot be read")):
+            with self.subTest(bad=bad), self.assertRaisesRegex(batch.BatchError, re.escape(why)):
+                batch.merge_digests(good, good, bad)
+
+    def test_the_bytes_are_the_syncs(self) -> None:
+        # The baseline main has, which the sync wrote, non-ASCII names and all, merged with itself, comes back as it is.
+        written = (ROOT / "scripts/wiki-sync.json").read_bytes()
+        self.assertEqual(batch.merge_digests(written, written, written).data, written)
+        # Main adds a digest of a declaration with a non-ASCII name, and the batch drops the first: each is a line of
+        # the sync's file put in or taken out at its place, every other byte kept.
+        lines = written.decode("utf-8").split("\n")
+        keys = list(json.loads(written)["docstrings"])
+        name = keys[len(keys) // 2] + "ζ"
+        at = sorted([*keys, name]).index(name)
+        self.assertLess(at, len(keys))
+        added = lines[:2 + at] + [f'"{name}": "0123456789abcdef",'] + lines[2 + at:]
+        dropped = lines[:2] + lines[3:]
+        both = added[:2] + added[3:]
+        found = batch.merge_digests(written, "\n".join(dropped).encode(), "\n".join(added).encode())
+        self.assertEqual(found.data, "\n".join(both).encode("utf-8"))
+        self.assertEqual((found.main, found.batch), ({name: (None, "0123456789abcdef")}, [keys[0]]))
+
+
+class RefreshComments(unittest.TestCase):
+    """The comments that name the declarations whose digests a refresh takes from main, and the description that
+    points to them past its bound."""
+    COMMIT, REFRESHED, ONTO, THROUGH = "b" * 40, "r" * 40, "m" * 40, "t" * 40
+
+    def digests(self, count: int) -> batch.DigestMerge:
+        return batch.DigestMerge(b"", {f"Ext.taken_{at:04d}": (None if at % 3 else "1" * 16, "2" * 16)
+                                       for at in range(count)}, ["Ext.own"], [])
+
+    def test_every_name_in_comments_under_the_limit(self) -> None:
+        digests = self.digests(300)
+        with patch.object(batch, "COMMENT_LIMIT", 2000):
+            comments = batch.refresh_comments(self.COMMIT, self.REFRESHED, self.ONTO, digests)
+        self.assertGreater(len(comments), 2)
+        self.assertTrue(all(len(comment) < 2000 for comment in comments))
+        names = [line for comment in comments for line in comment.split("```")[1].strip("\n").split("\n")]
+        self.assertEqual(names, sorted(digests.main))
+        for at, comment in enumerate(comments, 1):
+            self.assertTrue(comment.startswith(f"Docstring digests taken from `main` at `{self.ONTO}` by the refresh "
+                                               f"`{self.REFRESHED}` of the graph-sync batch `{self.COMMIT}`: 300 "
+                                               f"declarations, part {at} of {len(comments)}.\n\n```\n"), comment)
+            # Names only: no digest, no mention.
+            self.assertNotIn("2" * 16, comment)
+            self.assertNotIn("@", comment)
+        # One comment when they fit, with no part named.
+        comment, = batch.refresh_comments(self.COMMIT, self.REFRESHED, self.ONTO, digests)
+        self.assertIn(": 300 declarations.\n\n```\nExt.taken_0000\n", comment)
+        with patch.object(batch, "COMMENT_LIMIT", 100), self.assertRaisesRegex(batch.BatchError, "too long"):
+            batch.refresh_comments(self.COMMIT, self.REFRESHED, self.ONTO, digests)
+
+    def test_the_description_lists_every_digest_or_points_to_the_comments(self) -> None:
+        digests = self.digests(30)
+        text = batch.refresh_description(self.COMMIT, self.THROUGH, self.REFRESHED, self.ONTO, digests, comments=1)
+        self.assertIn("- 30 digests taken from `main`: 20 added, 10 changed, 0 removed;", text)
+        self.assertIn(f"Ext.taken_0000: 1111111111111111 -> 2222222222222222\nExt.taken_0001: added {'2' * 16}", text)
+        with patch.object(batch, "BODY_LIMIT", 1500):
+            short = batch.refresh_description(self.COMMIT, self.THROUGH, self.REFRESHED, self.ONTO, digests,
+                                              comments=3)
+            whole = batch.refresh_description(self.COMMIT, self.THROUGH, self.REFRESHED, self.ONTO, digests,
+                                              full=True)
+        self.assertNotIn("Ext.taken_", short)
+        self.assertIn("30 digests, too many to list here: the 3 comments posted with this refresh name their "
+                      f"declarations, and `python3 scripts/graph_batch.py verify {self.REFRESHED}`", short)
+        self.assertLess(len(short.encode()), 1500)
+        self.assertEqual(whole, text)
+
+
 class MathFindings(unittest.TestCase):
     def test_the_sites_check_on_a_page_as_the_site_renders_it(self) -> None:
         # A closing `$` after a space closes nothing on the site, which shows both signs: the site's check refuses it
@@ -2887,6 +3016,339 @@ class Batches(unittest.TestCase):
         result = self.tool("verify")
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
         self.assertIn("releasing 1 for 2 planned pages an editor splits", result.stdout)
+
+    def graph_pr(self, number: int, change, body: str = "Graph: new\n") -> str:
+        """Merge a graph pull request whose branch makes *change* and runs the scoped sync for its own declarations,
+        which writes their pages, rows and docstring digests."""
+        def synced() -> None:
+            change()
+            result = subprocess.run([sys.executable, "scripts/sync_wiki.py", "declarations", "--base", "main"],
+                                    cwd=self.root, capture_output=True, text=True)
+            self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+
+        return self.merge(number, synced, body)
+
+    def conflicted(self, onto: str, commit: str) -> list[str]:
+        """The files `git merge-tree` cannot merge when *commit* is merged into *onto*."""
+        result = subprocess.run(["git", "-C", str(self.root), "merge-tree", "--write-tree", "--no-messages",
+                                 "--name-only", onto, commit], capture_output=True, text=True)
+        return result.stdout.split()[1:] if result.returncode == 1 else []
+
+    def refresh(self, commit: str, *args: str) -> tuple[str, str]:
+        """The refresh refresh commits for *commit*, which must succeed, and the description it prints."""
+        result = self.tool("refresh", commit, *args)
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        return re.search(r"Committed the refresh as ([0-9a-f]{40})", result.stdout).group(1), result.stdout
+
+    def batch_on_main(self) -> tuple[str, str]:
+        """A batch of lean_only_merges, made and left aside, main back where it was made: (the batch, that commit)."""
+        self.lean_only_merges()
+        through = self.git("rev-parse", "HEAD")
+        self.assertEqual(self.tool("make", "--base", self.base).returncode, 0)
+        commit = self.git("rev-parse", "HEAD")
+        self.git("reset", "-q", "--hard", through)
+        return commit, through
+
+    def test_a_refresh_merges_main_into_a_batch_whose_digests_conflict(self) -> None:
+        commit, through = self.batch_on_main()
+        # A graph pull request merged after the batch was made gives a new declaration its page: its digest line,
+        # Ext.cosets, goes where the batch's Ext.fields lines go, which git cannot merge, and nothing else conflicts.
+        main = self.graph_pr(9, self.cosets)
+        cosets = json.loads((self.root / "scripts/wiki-sync.json").read_text())["docstrings"]["Ext.cosets"]
+        self.assertEqual(self.conflicted(main, commit), ["scripts/wiki-sync.json"])
+        # verify certifies the batch from that main, merging the file key by key.
+        result = self.tool("verify", commit)
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.assertIn(f"It does not merge cleanly into {main}, but merged as refresh merges it, with "
+                      "scripts/wiki-sync.json merged key by key, it takes 1 docstring digests from main, and the scoped "
+                      "check finds nothing the merge breaks", result.stdout)
+        # refresh commits the merge: the batch its first parent, so that the push fast-forwards the branch, and main its
+        # second, by whoever runs it.
+        body = self.root.parent / f"{self.root.name}-refresh.md"
+        self.addCleanup(body.unlink, True)
+        refreshed, printed = self.refresh(commit, "--body", str(body))
+        self.assertEqual(self.git("rev-list", "--parents", "-n", "1", refreshed).split(), [refreshed, commit, main])
+        self.assertEqual(self.git("log", "-1", "--format=%an <%ae>, %cn <%ce>, %s", refreshed),
+                         "Batch maker <batch@example.invalid>, Batch maker <batch@example.invalid>, "
+                         f"Refresh the graph-sync batch {commit[:12]} with main at {main[:12]}")
+        self.assertEqual(self.git("rev-parse", "HEAD"), main)
+        text = body.read_text()
+        self.assertIn(text, printed)
+        self.assertIn(f"Refreshes the graph-sync batch `{commit}`, made on `{through}`, with `main` at `{main}`", text)
+        self.assertIn("- 1 digests taken from `main`: 1 added, 0 changed, 0 removed;", text)
+        self.assertIn(f"```text\nExt.cosets: added {cosets}\n```", text)
+        # Measured from its merge base with main, the pull request changes what the batch changes, and the digests.
+        self.assertEqual(self.git("merge-base", main, refreshed), main)
+        self.assertEqual(self.git("diff", "--name-only", main, refreshed), self.git("diff", "--name-only", through,
+                                                                                    commit))
+        # verify takes the refresh as the batch's head: the batch, and the refresh exactly as refresh writes it.
+        result = self.tool("verify", refreshed)
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.assertIn(f"{commit} is the batch from {self.base} up to {through}", result.stdout)
+        self.assertIn(f"{refreshed} refreshes it with main at {main}, exactly as refresh writes each", result.stdout)
+        self.assertIn(f"Ext.cosets: added {cosets}", result.stdout)
+        # The digests are those the sync writes: a batch made again on this main writes the same file, byte for byte.
+        self.assertEqual(self.tool("make", "--base", self.base).returncode, 0)
+        self.assertEqual(self.git("show", "HEAD:scripts/wiki-sync.json"),
+                         self.git("show", f"{refreshed}:scripts/wiki-sync.json"))
+        self.git("reset", "-q", "--hard", main)
+        # Merged through its refresh, the batch is the last one: the next starts where it ended.
+        self.git("merge", "-q", "--no-ff", "-m", "Merge pull request #10 from someone/batch-1", refreshed)
+        self.bodies["10"] = "Graph: batch\n"
+        result = self.tool("base")
+        self.assertIn(f"Last batch: {commit}, from {self.base} up to {through}.", result.stdout)
+        result = self.tool("make")
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.assertIn(f"Batch from {through} up to ", result.stdout)
+
+    def test_a_refreshed_batch_is_refreshed_again_on_its_head(self) -> None:
+        commit, _ = self.batch_on_main()
+        self.graph_pr(9, self.cosets)
+        refreshed, _ = self.refresh(commit)
+        # Main writes one more digest beside the batch's: the refresh no longer merges either, though verify finds it
+        # sound from that main.
+        second = self.graph_pr(11, lambda: self.add("MathlibExt/Algebra/Groups.lean", "cosets_card"))
+        self.assertEqual(self.conflicted(second, refreshed), ["scripts/wiki-sync.json"])
+        result = self.tool("verify", refreshed)
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.assertIn(f"its pull request merges once refreshed (`python3 scripts/graph_batch.py refresh {refreshed}`)",
+                      result.stdout)
+        # A refresh on that head fast-forwards it in turn, with the batch merged into the newer main.
+        again, text = self.refresh(refreshed)
+        self.assertEqual(self.git("rev-list", "--parents", "-n", "1", again).split(), [again, refreshed, second])
+        self.assertIn(f"with `main` at `{second}`", text)
+        self.assertIn("- 2 digests taken from `main`: 2 added", text)
+        result = self.tool("verify", again)
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.assertIn(f"{again} refreshes it with main at {second}, after 1 earlier refreshes", result.stdout)
+        # A head already merging needs no refresh, and refresh runs only from main.
+        result = self.tool("refresh", again)
+        self.assertEqual(result.returncode, 1)
+        self.assertIn(f"{again} has {second} already: it needs no refresh", result.stderr)
+        self.git("switch", "-q", "--detach", again)
+        result = self.tool("refresh", commit)
+        self.assertEqual(result.returncode, 1)
+        self.assertIn("run refresh from an up-to-date checkout of main", result.stderr)
+
+    def test_a_refresh_refuses_any_other_conflict(self) -> None:
+        commit, through = self.batch_on_main()
+
+        # A digest beside the batch's, and a folder page the batch extends: no refresh.
+        def digest_and_page() -> None:
+            self.cosets()
+            self.write("blueprint/roadmap/Algebra/README.md", PAGES["Algebra/README.md"] + "- [Fields](fields/README.md)\n")
+
+        self.graph_pr(9, digest_and_page)
+        self.assertEqual(self.conflicted("main", commit), ["blueprint/roadmap/Algebra/README.md",
+                                                           "scripts/wiki-sync.json"])
+        for command in ("verify", "refresh"):
+            result = self.tool(command, commit)
+            self.assertEqual(result.returncode, 1, result.stdout)
+            self.assertIn("no longer merges cleanly into", result.stderr)
+            self.assertIn("git cannot merge blueprint/roadmap/Algebra/README.md;", result.stderr)
+
+        # A digest that the batch writes too, otherwise: no refresh either.
+        def other_digest() -> None:
+            state = self.root / "scripts/wiki-sync.json"
+            digests = json.loads(state.read_text())["docstrings"]
+            state.write_text(json.dumps({"docstrings": dict(sorted({**digests, "Ext.fields": "0" * 16}.items()))},
+                                        indent=0, ensure_ascii=False) + "\n")
+
+        self.git("reset", "-q", "--hard", through)
+        self.merge(10, other_digest)
+        self.assertEqual(self.conflicted("main", commit), ["scripts/wiki-sync.json"])
+        for command in ("verify", "refresh"):
+            result = self.tool(command, commit)
+            self.assertEqual(result.returncode, 1, result.stdout)
+            self.assertIn("the batch and main change the docstring digest of 1 declaration differently in "
+                          "scripts/wiki-sync.json: Ext.fields; make a new batch from a fresh main", result.stderr)
+        # A batch that merges cleanly needs no refresh.
+        self.git("reset", "-q", "--hard", through)
+        self.merge(11, lambda: self.write("README.md", "Docs.\n"))
+        result = self.tool("refresh", commit)
+        self.assertEqual(result.returncode, 1)
+        self.assertIn(f"{commit} merges cleanly into", result.stderr)
+
+    def test_verify_refuses_a_refresh_that_is_not_exactly_the_tools(self) -> None:
+        commit, _ = self.batch_on_main()
+        main = self.graph_pr(9, self.cosets)
+        refreshed, _ = self.refresh(commit)
+        message = self.git("log", "-1", "--format=%B", refreshed)
+
+        def tampered(path: str, edit) -> str:
+            """The refresh with *path* edited by *edit*, its parents and message kept."""
+            self.git("switch", "-q", "--detach", refreshed)
+            target = self.root / path
+            target.write_text(edit(target.read_text() if target.is_file() else ""))
+            self.git("add", "-A")
+            tree = self.git("write-tree")
+            self.git("switch", "-q", "--discard-changes", "main")
+            return self.git("commit-tree", tree, "-p", commit, "-p", main, "-m", message)
+
+        state = json.loads(self.git("show", f"{refreshed}:scripts/wiki-sync.json"))["docstrings"]
+        flipped = tampered("scripts/wiki-sync.json", lambda text: text.replace(state["Ext.cosets"], "f" * 16))
+        other = tampered("README.md", lambda text: text + "More.\n")
+        for head, path in ((flipped, "scripts/wiki-sync.json differs"), (other, "README.md differs")):
+            result = self.tool("verify", head)
+            self.assertEqual(result.returncode, 1, result.stdout)
+            self.assertIn(f"{head} is not the refresh of the batch {commit} with main at {main} that refresh writes: "
+                          f"{path}", result.stderr)
+            # Nor does it count as the batch once merged.
+            self.assertIsNone(self.merged_batch(head))
+        self.assertEqual(self.merged_batch(refreshed), commit)
+        # The batch under a refresh is checked as any batch: one edited by hand is refused, refreshed or not.
+        self.git("switch", "-q", "--detach", commit)
+        page = self.root / "blueprint/roadmap/Algebra/not-yet-classified/fields/fields.md"
+        page.write_text(page.read_text() + "\nMore prose.\n")
+        self.git("commit", "-q", "-a", "--amend", "-m", self.git("log", "-1", "--format=%B", commit))
+        edited = self.git("rev-parse", "HEAD")
+        self.git("switch", "-q", "main")
+        result = self.tool("verify", self.refresh(edited)[0])
+        self.assertEqual(result.returncode, 1, result.stdout)
+        self.assertIn("does not find the batch's wiki exactly the sync's", result.stderr)
+
+
+    def digest_pr(self, number: int, digests: dict) -> str:
+        """Merge a pull request that sets the docstring digests *digests* in scripts/wiki-sync.json, None to remove one,
+        written as the sync writes the file."""
+        def edit() -> None:
+            state = self.root / "scripts/wiki-sync.json"
+            current = json.loads(state.read_text())["docstrings"]
+            current.update(digests)
+            state.write_text(json.dumps({"docstrings": dict(sorted((key, value) for key, value in current.items()
+                                                                   if value is not None))},
+                                        indent=0, ensure_ascii=False) + "\n")
+
+        return self.merge(number, edit)
+
+    def digests_at(self, commit: str) -> dict[str, str]:
+        return json.loads(self.git("show", f"{commit}:scripts/wiki-sync.json"))["docstrings"]
+
+    def test_a_second_refresh_is_the_batchs_own_merge_into_the_newer_main(self) -> None:
+        commit, _ = self.batch_on_main()
+        self.graph_pr(9, self.cosets)
+        refreshed, _ = self.refresh(commit)
+        made = self.digests_at(commit)
+        self.assertIn("Ext.cosets", self.digests_at(refreshed))
+        # Between the two refreshes main adds a digest beside the batch's, changes one the batch leaves as it is, and
+        # removes the one the first refresh took from it.
+        second = self.digest_pr(10, {"Ext.fields_a": "a" * 16, "Ext.lagrange": "c" * 16, "Ext.cosets": None})
+        self.assertEqual(self.conflicted(second, refreshed), ["scripts/wiki-sync.json"])
+        # verify of the head from that main merges it as refresh does, and says to refresh it.
+        result = self.tool("verify", refreshed)
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.assertIn(f"refresh {refreshed}`", result.stdout)
+        keys = self.root.parent / f"{self.root.name}-replies.md"
+        body = self.root.parent / f"{self.root.name}-refresh-body.md"
+        for path in (keys, keys.with_name(keys.stem + "-2.md"), body):
+            self.addCleanup(path.unlink, True)
+        result = self.tool("refresh", refreshed, "--keys-file", str(keys), "--body", str(body),
+                           setup="batch.BODY_LIMIT = 700; batch.COMMENT_LIMIT = 262")
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        again = re.search(r"Committed the refresh as ([0-9a-f]{40})", result.stdout).group(1)
+        self.assertEqual(self.git("rev-list", "--parents", "-n", "1", again).split(), [again, refreshed, second])
+        # The tree is the batch's own merge into the newer main, never the first refresh's: main's change, addition and
+        # removal are main's, and the batch's digests are the batch's.
+        digests = self.digests_at(again)
+        self.assertEqual((digests["Ext.fields_a"], digests["Ext.lagrange"]), ("a" * 16, "c" * 16))
+        self.assertNotIn("Ext.cosets", digests)
+        self.assertEqual({key: digests[key] for key in made if key not in ("Ext.lagrange",)},
+                         {key: value for key, value in made.items() if key != "Ext.lagrange"})
+        # The digests taken from main, too many for the description here, are in two comments, by name.
+        self.assertNotIn("Ext.fields_a", body.read_text())
+        self.assertIn("2 digests, too many to list here: the 2 comments posted with this refresh name their "
+                      "declarations", body.read_text())
+        parts = [keys.read_text(), keys.with_name(keys.stem + "-2.md").read_text()]
+        self.assertTrue(all(len(part) < 262 for part in parts), parts)
+        self.assertEqual([part.split("```")[1].strip() for part in parts], ["Ext.fields_a", "Ext.lagrange"])
+        self.assertIn(", part 2 of 2.", parts[1])
+        # refresh prints them all, with their digests.
+        self.assertIn(f"Ext.fields_a: added {'a' * 16}\nExt.lagrange: {made['Ext.lagrange']} -> {'c' * 16}\n",
+                      result.stdout)
+        result = self.tool("verify", again)
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.assertIn(f"{again} refreshes it with main at {second}, after 1 earlier refreshes", result.stdout)
+
+    def test_a_digest_both_set_alike_that_main_then_changes_stops_a_second_refresh(self) -> None:
+        # The review's fixture: main writes the batch's own digest of Ext.fields beside Ext.cosets, and the batch is
+        # refreshed; main then changes that digest, or removes it, beside Ext.cosets_card. Merged from the batch alone,
+        # the batch's digest would come back, so verify, which used to say to refresh, and refresh both refuse, alike.
+        commit, through = self.batch_on_main()
+        fields = self.digests_at(commit)["Ext.fields"]
+        self.assertNotIn("Ext.fields", self.digests_at(through))
+        first = self.digest_pr(9, {"Ext.fields": fields, "Ext.cosets": sync.digest("Cosets partition the group.")})
+        refreshed, _ = self.refresh(commit)
+        self.assertEqual(self.digests_at(refreshed)["Ext.fields"], fields)
+        for number, change in ((10, sync.digest("A new editor digest for fields.")), (11, None)):
+            with self.subTest(change=change):
+                self.git("reset", "-q", "--hard", first)
+                self.digest_pr(number, {"Ext.fields": change, "Ext.cosets_card": sync.digest("cosets_card holds.")})
+                self.assertEqual(self.conflicted("main", refreshed), ["scripts/wiki-sync.json"])
+                for command in ("verify", "refresh"):
+                    result = self.tool(command, refreshed)
+                    self.assertEqual(result.returncode, 1, result.stdout)
+                    self.assertNotIn(f"graph_batch.py refresh {refreshed}", result.stdout)
+                    self.assertIn(f"the batch and main had set the docstring digest of 1 declaration alike by {first}, "
+                                  "which main changes or removes after it: Ext.fields; make a new batch",
+                                  result.stderr)
+
+    def test_a_refresh_past_the_bound_lists_every_digest_in_its_comment(self) -> None:
+        # The review's fixture: 1,050 digests main adds, too many for the description, which names none of them.
+        commit, through = self.batch_on_main()
+        added = {f"Ext.cosets_for_documentation_{at:04d}": sync.digest(f"Digest {at}") for at in range(1050)}
+        self.digest_pr(9, added)
+        body = self.root.parent / f"{self.root.name}-refresh-body.md"
+        keys = self.root.parent / f"{self.root.name}-replies.md"
+        for path in (body, keys, keys.with_name(keys.stem + "-2.md")):
+            self.addCleanup(path.unlink, True)
+        result = self.tool("refresh", commit, "--body", str(body), "--keys-file", str(keys))
+        self.assertEqual(result.returncode, 0, result.stderr)
+        printed = result.stdout
+        refreshed = re.search(r"Committed the refresh as ([0-9a-f]{40})", printed).group(1)
+        text = body.read_text()
+        self.assertLess(len(text.encode()), batch.BODY_LIMIT)
+        self.assertEqual(sum(name in text for name in added), 0)
+        self.assertIn("- 1050 digests taken from `main`: 1050 added, 0 changed, 0 removed;", text)
+        self.assertIn("1050 digests, too many to list here: the comment posted with this refresh names their "
+                      "declarations", text)
+        # refresh prints every one, with its digest, and the comment names every one, under the comment's bound.
+        self.assertTrue(all(f"{name}: added {value}\n" in printed for name, value in added.items()))
+        comment = keys.read_text()
+        self.assertFalse(keys.with_name(keys.stem + "-2.md").exists())
+        self.assertLess(len(comment), batch.COMMENT_LIMIT)
+        self.assertTrue(comment.startswith(f"Docstring digests taken from `main` at `{self.git('rev-parse', 'main')}` "
+                                           f"by the refresh `{refreshed}` of the graph-sync batch `{commit}`: 1050 "
+                                           "declarations.\n\n```\n"))
+        self.assertEqual(comment.split("```")[1].split(), sorted(added))
+        self.assertIn("post the comment --keys-file writes with the push", printed)
+        # So does verify of the head.
+        result = self.tool("verify", refreshed)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertTrue(all(f"{name}: added {value}\n" in result.stdout for name, value in added.items()))
+
+    def test_a_clean_merge_is_no_refresh(self) -> None:
+        commit, _ = self.batch_on_main()
+        main = self.merge(9, lambda: self.write("README.md", "Docs.\n"))
+        self.assertEqual(self.conflicted(main, commit), [])
+        # A merge of main into the batch, made by hand with refresh's message and tree git's own merge, which refresh
+        # would never write: verify refuses it, and merged, it is no batch.
+        tree = self.git("merge-tree", "--write-tree", main, commit)
+        head = self.git("commit-tree", tree, "-p", commit, "-p", main, "-m",
+                        f"Refresh the graph-sync batch {commit[:12]} with main at {main[:12]}")
+        result = self.tool("verify", head)
+        self.assertEqual(result.returncode, 1, result.stdout)
+        self.assertIn(f"{commit} merges cleanly into {main}: it needs no refresh", result.stderr)
+        self.assertIsNone(self.merged_batch(head))
+        self.git("merge", "-q", "--no-ff", "-m", "Merge pull request #10 from someone/batch-1", head)
+        self.assertEqual(self.tool("base").returncode, 1)
+
+    def merged_batch(self, head: str) -> str | None:
+        """The batch that graph_batch.merged_batch finds *head* merges, run on main."""
+        result = subprocess.run([sys.executable, "-c", "import sys; sys.path.insert(0, 'scripts'); import graph_batch "
+                                 f"as batch; found = batch.merged_batch('{head}', batch.commit_of('HEAD')); "
+                                 "print(found[0] if found else None)"], cwd=self.root, capture_output=True, text=True)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        return None if result.stdout.strip() == "None" else result.stdout.strip()
 
 
 if __name__ == "__main__":
