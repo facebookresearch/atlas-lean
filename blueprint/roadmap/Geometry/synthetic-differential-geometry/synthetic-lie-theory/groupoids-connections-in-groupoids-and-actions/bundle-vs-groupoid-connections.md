@@ -1,34 +1,35 @@
 # Bundle connections are connections in the gauge groupoid
 
-Let $\mathcal E$ be a topos with a commutative $\mathbb Q$-algebra object $R$
-satisfying the KL axioms for $D_k(V)$ and $\tilde D(m,n)$. Fix an openness
-notion with formally étale open inclusions, as in Kock's definition of manifolds.
-All identities are uniform in generalized elements and parameters.
+Work in a topos $\mathcal E$ with a commutative $\mathbb Q$-algebra object $R$
+satisfying the KL axioms for $D_k(V)$ and $\tilde D(m,n)$, and the openness
+notion with formally étale open inclusions used for Kock manifolds. Identities
+are uniform in generalized elements and parameters.
 
 Let $M$ be a manifold and $E\to M$ a bundle. Bundle transports
 $P_{yx}:E_x\to E_y$ with $P_{xx}=\mathrm{id}$ and $P_{xy}=P_{yx}^{-1}$
 correspond bijectively to connections in $S(E\to M)$ by
-$\nabla(x,y)=P_{yx}$. The inverse evaluates each arrow on fibre elements.
-Flatness corresponds to $P_{zy}\circ P_{yx}=P_{zx}$ on infinitesimal
-triangles.
+$\nabla(x,y)=P_{yx}$. The inverse evaluates each fibre-isomorphism arrow.
+Flatness corresponds to $P_{zy}\circ P_{yx}=P_{zx}$ on infinitesimal triangles.
 
-For vector bundles, linear transports correspond to connections in
-$GL(E\to M)$. This fibre-isomorphism groupoid is distinct from its gauge
-group bundle, which contains only automorphisms within each fixed fibre.
-The title's gauge groupoid means this isomorphism groupoid. There is no
-such bijection for arbitrary identity-only transports lacking inverses.
+For KL vector bundles, linear transports correspond to connections in
+$GL(E\to M)$. This is the fibre-isomorphism groupoid, distinct from its gauge
+bundle of automorphisms within each fibre. The title's gauge groupoid means
+the isomorphism groupoid. Identity-only transports without inverses do not
+satisfy this correspondence.
 
 ## Depends on
 
 - [Bundle connections](../../connections-and-metric-geometry/bundle-connections-and-curvature/bundle-connection.md)
 - [Connections in a groupoid](connection-in-a-groupoid.md)
+- [The groupoid of fibre isomorphisms](../../../../CategoryTheory/regular-and-extensive-categories/groupoid-actions-and-bundles/fibre-isomorphism-groupoid.md)
+- [The groupoid of linear fibre isomorphisms](linear-fibre-groupoid.md)
+- [The gauge group bundle of an internal groupoid](../../../../CategoryTheory/regular-and-extensive-categories/groupoid-actions-and-bundles/gauge-group-bundle.md)
 
 ## Proof depends on
 
 
 ## Sources
 
-- A. Kock, *Synthetic Geometry of Manifolds*, Cambridge Tracts in Mathematics
-  180, Cambridge University Press, 2010, Proposition 5.2.10 and its proof; §5.1 for the fibre-isomorphism groupoid.
-  [Author's final beta](https://users-math.au.dk/kock/SGM-final.pdf).
-  Numbering checked in the August 2009 beta; printed numbering remains to verify.
+- A. Kock, *Synthetic Geometry of Manifolds*, Cambridge Tracts in Mathematics 180,
+  Cambridge University Press, 2010, Proposition 5.2.10; Example 5.1.2 for fibre-isomorphism and linear groupoids. [Author's copy](https://users-math.au.dk/kock/SGM-final.pdf).
+  These locators refer to the August 7, 2009 beta; print numbering remains to verify.
