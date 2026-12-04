@@ -184,7 +184,8 @@ noncomputable def gradientNumerator (R S T P : ℝ) (q : Fin 4 → ℝ) (k : Fin
   ((numeratorQ R S T P q *ᵥ q) k + numeratorC R S T P q k) * payoffDenominator q q -
     payoffNumerator R S T P q q * ((denominatorQ q *ᵥ q) k + denominatorC q k)
 
-/- The derivative of a quadratic form with symmetric matrix along a coordinate line. -/
+/- Hypotheses: `A` is symmetric. Along the coordinate line `y ↦ p[k ↦ y]`, the quadratic form
+`½ p A pᵀ + b · p + c` has derivative `(A p)_k + b_k` at `y = p_k`. -/
 private theorem hasDerivAt_quadraticForm_update {A : Matrix (Fin 4) (Fin 4) ℝ} (hA : A.IsSymm)
     (b : Fin 4 → ℝ) (c : ℝ) (p : Fin 4 → ℝ) (k : Fin 4) :
     HasDerivAt (fun y => quadraticForm A b c (Function.update p k y)) ((A *ᵥ p) k + b k)
@@ -398,7 +399,7 @@ theorem commonDenominator_pos {q : Fin 4 → ℝ} (hq : IsInterior q) : 0 < comm
   exact mul_pos (one_sub_add_pos hq) (by positivity)
 
 /- In the interior `Φ(p) = -p_DD (1 - p_DD + p_CC) (1 - p_CC) / ((1 - p_CD + p_DC) r(p)²) < 0`. -/
-theorem countingRate_neg {q : Fin 4 → ℝ} (hq : IsInterior q) :
+theorem neg_div_commonDenominator_neg {q : Fin 4 → ℝ} (hq : IsInterior q) :
     -(q 3 * (1 - q 3 + q 0) * (1 - q 0)) / commonDenominator q < 0 := by
   have h3 := (hq 3).1
   have h0 := (hq 0).2
@@ -531,7 +532,7 @@ theorem hasDerivAt_abs_sub_donation {b c : ℝ} (hcb : c < b) {I : Set ℝ} {p :
   refine ⟨_, habs, ?_⟩
   rw [adaptiveDynamics_one_sub_two_donation hint]
   set Φ := -(p t 3 * (1 - p t 3 + p t 0) * (1 - p t 0)) / commonDenominator (p t)
-  have hΦ : Φ < 0 := countingRate_neg hint
+  have hΦ : Φ < 0 := neg_div_commonDenominator_neg hint
   have hbc : 0 < b - c := sub_pos.mpr hcb
   have hl := one_sub_add_pos hint
   -- `sign(d) d = |d| > 0`
@@ -679,8 +680,8 @@ theorem isOpen_setOf_isInterior : IsOpen {p : Fin 4 → ℝ | IsInterior p} := b
   rw [this]
   exact isOpen_set_pi finite_univ fun _ _ => isOpen_Ioo
 
--- The points `(1/2 + s + (b - c) η, 1/2 + b η, 1/2 - c η, 1/2 - s)`, `s = c / (b + c)`: rest
--- points of the donation-game dynamics (equalizers), in `𝒞` exactly when `η = 0`.
+-- The points `(1/2 + s + (b - c) η, 1/2 + b η, 1/2 - c η, 1/2 - s)`, `s = c / (b + c)`, which
+-- satisfy the source's Eq. (27); in `𝒞` exactly when `η = 0`.
 private noncomputable def restPoint (b c η : ℝ) : Fin 4 → ℝ :=
   ![1 / 2 + c / (b + c) + (b - c) * η, 1 / 2 + b * η, 1 / 2 - c * η, 1 / 2 - c / (b + c)]
 
@@ -819,10 +820,10 @@ derivative `ṗ(t)` at every `t ∈ I`. Let `𝒞 = {p ∈ [0, 1]⁴ | p_CD = p_
 6. *Time reversal.* For all payoffs with `R + P = S + T` and every solution `p` on a set `I`,
    `t ↦ p̃(-t)` is a solution on `-I` (on `(-b', -a')` when `I = (a', b')`); and if
    `p ∈ (0, 1)⁴` is a critical point, `ṗ = 0`, then so is `p̃`.
-7. *The involution.* For all `p ∈ ℝ⁴`, `p̃̃ = p`; `p̃ ∈ [0, 1]⁴` if `p ∈ [0, 1]⁴`; `p̃ = p`
-   exactly when `p_CC + p_DD = 1` and `p_CD + p_DC = 1`; the midpoint `(p + p̃) / 2` lies on that
-   plane and `p - p̃` is orthogonal to every vector `v` with `v_CC + v_DD = 0` and
-   `v_CD + v_DC = 0`: `p ↦ p̃` is the reflection through the plane.
+7. *The involution.* For all `p ∈ ℝ⁴`, the dual of `p̃` is `p`; `p̃ ∈ [0, 1]⁴` if
+   `p ∈ [0, 1]⁴`; `p̃ = p` exactly when `p_CC + p_DD = 1` and `p_CD + p_DC = 1`; the midpoint
+   `(p + p̃) / 2` lies on that plane and `p - p̃` is orthogonal to every vector `v` with
+   `v_CC + v_DD = 0` and `v_CD + v_DC = 0`: `p ↦ p̃` is the reflection through the plane.
 8. *Limit sets.* For every curve `p : ℝ → ℝ⁴`, `p ↦ p̃` maps the forward limit set of `p`, its
    cluster points as `t → ∞`, onto the backward limit set of `t ↦ p̃(-t)`, its cluster points as
    `t → -∞`, and the backward limit set of `p` onto the forward limit set of `t ↦ p̃(-t)`.
@@ -895,7 +896,7 @@ theorem memoryOne_adaptiveDynamics_counting_timeReversal {b c : ℝ} (hc : 0 < c
       ⟨isStrategy_of_isInterior (hp t ht).1, eq_of_isSolution hI hp ht₀ h0.2 t ht⟩,
     fun I p hI hp t₀ ht₀ h0 => eq_of_isSolution_rescaled hI hp ht₀ h0,
     fun q hq => ⟨commonDenominator_pos hq, commonDenominator_mul_adaptiveDynamics hq,
-      countingRate_neg hq, adaptiveDynamics_one_sub_two_donation hq⟩,
+      neg_div_commonDenominator_neg hq, adaptiveDynamics_one_sub_two_donation hq⟩,
     fun I p hp t ht hd => hasDerivAt_abs_sub_donation hcb hp ht hd,
     fun U hU => exists_solution_infDist_pos hc hcb hU,
     fun n R S T P s I p hI hp t₀ ht₀ h0 => MemoryNAdaptiveDynamics.eq_of_isSolution s hI hp ht₀ h0,
