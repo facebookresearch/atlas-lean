@@ -25,3 +25,6 @@
 - [The lambda-bounded approximation property](lambda-bounded-approximation-property.md)
 - [The metric approximation property](metric-approximation-property.md)
 - [The separable BAP sequence criterion](separable-bap-sequence-criterion.md)
+
+- [Scalar restriction and approximation](scalar-restriction/README.md)
+- [Szankowski’s bounded Hilbert-operator counterexample](szankowski-counterexample/README.md)
