@@ -47,7 +47,8 @@ theorem Preference.Represents.strictPref_iff_lt {X : Type*} {P : Preference X} {
   change (P.R x y ∧ ¬ P.R y x) ↔ _
   rw [hu x y, hu y x, lt_iff_le_not_ge]
 
-/-- Indifference identifies equal utility values, not necessarily equal alternatives. -/
+/-- If `u` represents `P`, alternatives `x` and `y` are indifferent under `P` if and only if
+`u x = u y`. The alternatives need not be equal. -/
 theorem Preference.Represents.indiff_iff_eq {X : Type*} {P : Preference X} {u : X → ℝ}
     (hu : P.Represents u) (x y : X) : P.Indiff x y ↔ u x = u y := by
   change (P.R x y ∧ P.R y x) ↔ _
