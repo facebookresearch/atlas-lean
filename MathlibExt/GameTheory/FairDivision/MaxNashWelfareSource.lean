@@ -84,9 +84,9 @@ valuations. The positivity, rescaling and fairness guarantees below use nonnegat
 weights. These guarantees need not extend to signed weights: with two agents
 who value their own good at `1` and the other good at `-3`, the full set is the largest
 positive set, swapping the goods maximizes the product over it, and the swap has no
-positive agent and is not Pareto optimal (see the test module). Existence of a largest
-positive set and of a stage-2 maximizer for a nonempty choice of `S` holds for all real
-weights.
+positive agent and is not Pareto optimal (see the test module). For arbitrary real weights,
+a largest simultaneously positive set exists if there is at least one agent. For each such
+set `S`, stage 2 has a maximizer if `S` is nonempty or there are no goods.
 
 ## Entirely worthless goods
 
