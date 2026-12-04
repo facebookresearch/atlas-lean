@@ -190,17 +190,18 @@ noncomputable def pivotalOrders (v : CoopGame Player) (i : Player) :
 /-- **Shapley–Shubik index as a pivot count** (Shapley and Shubik 1954; Osborne and Rubinstein
 1994, Definition 291.2). In a monotone `0`/`1`-valued game on `n` players, the Shapley value of
 player `i` is the number of orders in which `i` is pivotal for its predecessors, divided by
-`n!`. This rests on the random-order formula `shapleyFormula_eq_average_marginalVector`. -/
+`n!`. This rests on the random-order formula `shapleyFormula_eq_average_marginal`. -/
 theorem shapleyFormula_eq_card_pivotalOrders_div {v : CoopGame Player} (hv : IsZeroOne v)
     (hm : Monotone v.charFun) (i : Player) :
     shapleyFormula v i =
       ((pivotalOrders v i).card : ℝ) / (Fintype.card Player).factorial := by
   classical
-  rw [shapleyFormula_eq_average_marginalVector]
+  rw [shapleyFormula_eq_average_marginal]
   congr 1
   rw [pivotalOrders, ← sum_boole]
   refine sum_congr rfl fun e _ => ?_
-  rw [marginalVector, coe_insert]
+  change v.charFun ↑(insert i (predecessors e i)) - v.charFun ↑(predecessors e i) = _
+  rw [coe_insert]
   convert marginal_eq_ite hv hm (↑(predecessors e i)) i
 
 /-- **Monotone zero-one games give nonnegative Shapley values.** -/
