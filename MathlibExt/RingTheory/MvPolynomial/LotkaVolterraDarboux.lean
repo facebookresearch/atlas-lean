@@ -30,7 +30,7 @@ polynomial with a homogeneous linear cofactor factors into a coordinate monomial
 first integral.
 
 Yiannis T. Christodoulides and Pantelis A. Damianou, *Darboux polynomials for Lotka-Volterra systems
-in three dimensions*, arXiv:0810.3103v1 (2008), Theorem 2. Copied from this repository's formalization
+in three dimensions*, arXiv:0810.3103v1 (2008), Theorem 2. Copied from the upstream formalization
 of Christodoulides and Damianou's paper in
 `FormalizedPapers.Dynamics.ChristodoulidesDamianou2008.LotkaVolterraDarboux.Main`.
 The producer of the legacy Lean proof is unknown.

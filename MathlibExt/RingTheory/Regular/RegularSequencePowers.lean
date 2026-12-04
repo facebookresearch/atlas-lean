@@ -17,7 +17,7 @@ Over a Noetherian local ring, taking a common positive power of the entries pres
 regularity. The weakly regular version uses a Noetherian module and entries in the
 maximal ideal.
 
-The proofs are adapted from this repository's formalization of Corso, Goto, Huneke,
+The proofs are adapted from the upstream formalization of Corso, Goto, Huneke,
 Polini, and Ulrich's paper *Iterated Socles and Integral Dependence in Regular Rings*
 (arXiv:1409.5481) in `FormalizedPapers/RingTheory/CorsoEtAl2014/IteratedSocles/Reduction.lean`.
 -/

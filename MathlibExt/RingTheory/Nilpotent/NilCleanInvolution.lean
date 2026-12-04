@@ -20,7 +20,7 @@ import Mathlib.Tactic.NoncommRing
 # Nil-clean involutions
 
 This result is Proposition 1 of Janez Šter's paper *Nil clean involutions*
-(arXiv:1512.02277v2). The proof adapts this repository's formalization of Šter's paper
+(arXiv:1512.02277v2). The proof adapts the upstream formalization of Šter's paper
 in `FormalizedPapers/Algebra/Ster2015/NilCleanInvolutions/Main.lean`.
 -/
 

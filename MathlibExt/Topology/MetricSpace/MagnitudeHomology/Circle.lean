@@ -19,7 +19,7 @@ import Mathlib.Algebra.Homology.ShortComplex.ModuleCat
 
 For `r > 0` and every length, the third magnitude homology of `ℝ / (2πr)ℤ` vanishes.
 
-The private tuple calculation is copied from this repository's formalization of K. Gomi's
+The private tuple calculation is copied from the upstream formalization of K. Gomi's
 paper *Smoothness filtration of the magnitude complex*, arXiv:1809.06593v4, Theorem 4.1,
 in `FormalizedPapers/Topology/Gomi2019/CircleMagnitudeHomology/Main.lean`.
 -/

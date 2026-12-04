@@ -23,7 +23,7 @@ This module uses the product of `Topology.lower ℝ ⊓ Topology.upperSet ℝ` t
 Theorem 2.4 from Mikhail Patrakeev's paper *Reverse induction proof of D property of
 the countable power of the Sorgenfrey line* (arXiv:2004.10775v1).
 
-The proof comes from this repository's formalization of Patrakeev's paper in
+The proof comes from the upstream formalization of Patrakeev's paper in
 `FormalizedPapers/Topology/Patrakeev2020/SorgenfreyPower` (`Foundations.lean` and
 `DProperty.lean`). The producer of the legacy proof is unverified.
 -/

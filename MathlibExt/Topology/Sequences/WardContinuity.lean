@@ -19,7 +19,7 @@ A real function is ward continuous on a set along a filter on ℕ if it preserve
 of forward differences of sequences in the set. For an ideal on ℕ, taking the filter of sets whose
 complements belong to the ideal recovers ideal ward continuity.
 
-The uniform-limit proof is adapted from this repository's formalization of Huseyin Cakalli and
+The uniform-limit proof is adapted from the upstream formalization of Huseyin Cakalli and
 Bipan Hazarika's paper *Ideal quasi-Cauchy sequences*, Journal of Inequalities and Applications
 2012:234 (doi:10.1186/1029-242X-2012-234), Theorem 12, in
 `FormalizedPapers/Analysis/CakalliHazarika2012/IdealWardContinuity/Main.lean`.

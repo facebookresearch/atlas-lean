@@ -22,7 +22,7 @@ import Mathlib.RingTheory.ZMod.UnitsCyclic
 This module gives the three Wedderburn decompositions for the rational group
 algebra of a split metacyclic group with the specified cyclic factors and generator action.
 
-The proof is adapted from this repository's formalization of R. K. Choudhary and
+The proof is adapted from the upstream formalization of R. K. Choudhary and
 S. K. Prajapati's paper *A combinatorial formula for the Wedderburn decomposition
 of rational group algebras of split metacyclic p-groups* (arXiv:2401.13994v1,
 Theorem 1), `FormalizedPapers/GroupTheory/ChoudharyPrajapati2024/SplitMetacyclicWedderburn/Main.lean`.
