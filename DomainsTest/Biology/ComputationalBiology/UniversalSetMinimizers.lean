@@ -17,12 +17,10 @@ import Mathlib.Tactic.NormNum
 /-!
 # Tests for universal sets and minimizers schemes
 
-Concrete checks of `minimizerScheme`, `IsCompatible` and `modSamplingSet` over the binary alphabet,
+Concrete checks of `IsCompatible` and `modSamplingSet` over the binary alphabet,
 proved from the definitions and the base characterization `minimizerPos_eq` of the leftmost
 smallest `t`-mer. The order `ord1` on `1`-mers ranks `false` before `true`.
 
-* `minimizerScheme` selects the smallest `k`-mer (`![true, false] ↦ 1`, not the largest) and breaks
-  ties to the left (`![false, false] ↦ 0`, not `1`).
 * `IsCompatible {![false]} ord1` holds, while `IsCompatible {![true]} ord1` and compatibility of
   `{![false]}` with a constant order fail.
 * `modSamplingSet 2 ord1` on words of length `3` contains `![true, true, false]` (smallest `1`-mer
@@ -48,39 +46,6 @@ theorem ord1_of_false {x : Fin 1 → Bool} (h : x 0 = false) : ord1 x = 0 := by
 
 theorem ord1_of_true {x : Fin 1 → Bool} (h : x 0 = true) : ord1 x = 1 := by
   simp [ord1, h]
-
-/-! ### `minimizerScheme` -/
-
-/-- In the window `10` the smallest `1`-mer `0` starts at `1`. -/
-theorem minimizerScheme_tf :
-    (minimizerScheme (w := 2) (k := 1) two_pos ord1 ![true, false] : ℕ) = 1 := by
-  change minimizerPos ord1 (![true, false] : Fin 2 → Bool) = 1
-  refine minimizerPos_eq ord1 _ 1 (by omega) (fun z hz => ?_) (fun z hz hzy => ?_)
-  · rw [ord1_of_false (x := tmer (![true, false] : Fin 2 → Bool) 1 1 (by omega)) rfl]
-    exact ord1_nonneg _
-  · have hz0 : z = 0 := by omega
-    subst hz0
-    rw [ord1_of_false (x := tmer (![true, false] : Fin 2 → Bool) 1 1 (by omega)) rfl,
-      ord1_of_true (x := tmer (![true, false] : Fin 2 → Bool) 1 0 hz) rfl]
-    norm_num
-
-/-- The scheme does not select the largest `1`-mer of `10`. -/
-example : (minimizerScheme (w := 2) (k := 1) two_pos ord1 ![true, false] : ℕ) ≠ 0 := by
-  rw [minimizerScheme_tf]
-  decide
-
-/-- In the window `00` both `1`-mers tie and the leftmost one, at `0`, is selected. -/
-theorem minimizerScheme_ff :
-    (minimizerScheme (w := 2) (k := 1) two_pos ord1 ![false, false] : ℕ) = 0 := by
-  change minimizerPos ord1 (![false, false] : Fin 2 → Bool) = 0
-  refine minimizerPos_eq ord1 _ 0 (by omega) (fun z hz => ?_) (fun z hz hzy => ?_)
-  · rw [ord1_of_false (x := tmer (![false, false] : Fin 2 → Bool) 1 0 (by omega)) rfl]
-    exact ord1_nonneg _
-  · omega
-
-example : (minimizerScheme (w := 2) (k := 1) two_pos ord1 ![false, false] : ℕ) ≠ 1 := by
-  rw [minimizerScheme_ff]
-  decide
 
 /-! ### `IsCompatible` -/
 

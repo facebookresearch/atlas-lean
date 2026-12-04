@@ -22,13 +22,17 @@ import Mathlib.Tactic.Positivity
 import Mathlib.Tactic.Ring
 
 /-!
-# Universal sets and asymptotically optimal minimizer density
+# Minimizers schemes compatible with universal sets
 
 Over a finite alphabet `α` of size `σ`, a window of `w + k - 1` characters holds `w` consecutive
 `k`-mers, and a local sampling scheme `f` picks the start `f W ∈ {0, …, w - 1}` of one of them.
 A minimizers scheme picks the leftmost smallest `k`-mer for an order `ord` on `k`-mers (a map
-`ord : (Fin k → α) → ℝ`; a total order is an injective `ord`). The density of a scheme is the
-limit of its expected particular density on a uniformly random string (`HasDensity`).
+`ord : (Fin k → α) → ℝ`; a total order is an injective `ord`). It is stated here as the base
+mod-minimizer `modMinimizer (t := k) hw ord`: for `t = k` the leftmost smallest `k`-mer of a window
+starts before `w`, so the value `minimizerPos ord W % w` is `minimizerPos ord W`. The base library
+proves that this scheme is forward (`isForward_modMinimizer`) and computes its density
+(`hasDensity_modMinimizer_of_mod`). The density of a scheme is the limit of its expected particular
+density on a uniformly random string (`HasDensity`).
 
 A universal set `U` (`IsUniversalSet w U`) meets every window, and `ord` is compatible with `U`
 when every `k`-mer of `U` comes before every `k`-mer outside `U`. A minimizers scheme compatible
@@ -46,15 +50,14 @@ hypercube; the proof here uses mod-sampling instead.
 
 ## Main definitions
 
-* `minimizerScheme hw ord`: the minimizers scheme of an order `ord` on `k`-mers.
 * `IsCompatible U ord`: every `k`-mer of `U` is smaller under `ord` than every `k`-mer outside `U`.
 * `modSamplingSet w ord`: the words of length `k` whose leftmost smallest `t`-mer under `ord`
   starts at a position divisible by `w`.
 
 ## Main results
 
-* `isForward_minimizerScheme`, `hasDensity_minimizerScheme`: minimizers schemes are forward and
-  have a density.
+* `modMinimizer_self_mem`: the `k`-mer that a minimizers scheme compatible with a universal set
+  selects in a window lies in the set.
 * `one_div_le_of_hasDensity`, `le_one_of_hasDensity`: the trivial bounds `1 / w ≤ d ≤ 1`.
 * `density_le_of_forall_mem`: a scheme that always selects a `k`-mer of `U` has density at most
   `|U| / σ ^ k`.
@@ -86,19 +89,6 @@ variable {α : Type*}
 
 @[expose] public section
 
-/-- **Minimizers scheme of an order.** For `w ≥ 1` and an order `ord : (Fin k → α) → ℝ` on
-`k`-mers, it maps a window `W` of `w + k - 1` characters to `minimizerPos ord W`, the start of the
-leftmost `k`-mer `x` of `W` with `ord x` least, as an element of `Fin w`.
-
-Source: G. Marçais, D. DeBlasio, C. Kingsford, "Asymptotically optimal minimizers schemes",
-*Bioinformatics* 34(13) (2018) i13–i22, Section 2.1.2 (a minimizers scheme returns the left-most
-position of the smallest `k`-mer in the window). https://doi.org/10.1093/bioinformatics/bty258 -/
-noncomputable def minimizerScheme {w k : ℕ} (hw : 0 < w) (ord : (Fin k → α) → ℝ) :
-    (Fin (w + k - 1) → α) → Fin w :=
-  fun W => ⟨minimizerPos ord W, by
-    obtain ⟨h, -⟩ := minimizerPos_spec ord W (by omega)
-    omega⟩
-
 /-- **Order compatible with a set of `k`-mers.** An order `ord : (Fin k → α) → ℝ` is compatible
 with a finite set `U` of `k`-mers when `ord x < ord y` for every `x ∈ U` and every `y ∉ U`.
 
@@ -124,61 +114,36 @@ noncomputable def modSamplingSet [Fintype α] (w : ℕ) {k t : ℕ} (ord : (Fin 
 
 end
 
-/-- **Minimizers schemes are mod-minimizers.** For `w ≥ 1` and an order `ord` on `k`-mers, the
-minimizers scheme equals the mod-minimizer with `t = k`.
-
-Source: R. Groot Koerkamp, D. Liu, G. E. Pibiri, "The open-closed mod-minimizer algorithm",
-*Algorithms for Molecular Biology* 20 (2025) 4, Section "The large-k case: the extended
-mod-minimizer" (mod-sampling, Algorithm 4). https://doi.org/10.1186/s13015-025-00270-0 -/
-public theorem minimizerScheme_eq_modMinimizer {w k : ℕ} (hw : 0 < w) (ord : (Fin k → α) → ℝ) :
-    minimizerScheme hw ord = modMinimizer (k := k) hw ord := by
-  funext W
-  apply Fin.ext
-  simp only [minimizerScheme, modMinimizer]
+private theorem modMinimizer_self_val {w k : ℕ} (hw : 0 < w) (ord : (Fin k → α) → ℝ)
+    (W : Fin (w + k - 1) → α) : (modMinimizer (k := k) hw ord W : ℕ) = minimizerPos ord W := by
   obtain ⟨h, -⟩ := minimizerPos_spec ord W (by omega)
-  exact (Nat.mod_eq_of_lt (by omega)).symm
+  exact Nat.mod_eq_of_lt (by omega)
 
-/-- **Minimizers schemes are forward.** For `w ≥ 1` and every order `ord` on `k`-mers, the
-minimizers scheme is a forward scheme.
-
-Source: G. Marçais, D. DeBlasio, C. Kingsford, "Asymptotically optimal minimizers schemes",
-*Bioinformatics* 34(13) (2018) i13–i22, Section 2.1.2 (all minimizers schemes are forward
-schemes). https://doi.org/10.1093/bioinformatics/bty258 -/
-public theorem isForward_minimizerScheme {w k : ℕ} (hw : 0 < w) (ord : (Fin k → α) → ℝ) :
-    IsForward (minimizerScheme hw ord) := by
-  rw [minimizerScheme_eq_modMinimizer]
-  exact isForward_modMinimizer hw le_rfl rfl ord
-
-/-- **Minimizers schemes have a density.** For a finite nonempty alphabet, `w ≥ 1` and every
-order `ord` on `k`-mers, the minimizers scheme has as density the probability that the two windows
-of a uniformly random context of `w + k` characters select different `k`-mers.
-
-Source: G. Marçais, D. DeBlasio, C. Kingsford, "Asymptotically optimal minimizers schemes",
-*Bioinformatics* 34(13) (2018) i13–i22, Sections 2.1.3 and 2.1.4 (density of a forward scheme).
-https://doi.org/10.1093/bioinformatics/bty258 -/
-public theorem hasDensity_minimizerScheme [Fintype α] [Nonempty α] {w k : ℕ} (hw : 0 < w)
-    (ord : (Fin k → α) → ℝ) :
-    HasDensity (minimizerScheme hw ord)
-      (uniformProb (w + k) (Charged (minimizerScheme hw ord))) :=
-  (isForward_minimizerScheme hw ord).hasDensity
+private theorem ord_tmer_congr {n k : ℕ} (ord : (Fin k → α) → ℝ) (W : Fin n → α) {a b : ℕ}
+    (hab : a = b) (ha : a + k ≤ n) (hb : b + k ≤ n) :
+    ord (tmer W k a ha) = ord (tmer W k b hb) := by
+  subst hab
+  rfl
 
 /-- **Selected `k`-mers lie in a compatible universal set.** For `w ≥ 1`, a universal set `U` of
-`k`-mers and an order `ord` compatible with `U`, the `k`-mer that the minimizers scheme selects in
-every window `W` belongs to `U`.
+`k`-mers and an order `ord` compatible with `U`, the `k`-mer that the minimizers scheme
+`modMinimizer (t := k) hw ord` selects in every window `W` belongs to `U`.
 
 Source: G. Marçais, D. DeBlasio, C. Kingsford, "Asymptotically optimal minimizers schemes",
 *Bioinformatics* 34(13) (2018) i13–i22, proof of Lemma 1 in Section 3.1 ("all the selected
 `k`-mers are from the set `U`"). https://doi.org/10.1093/bioinformatics/bty258 -/
-public theorem minimizerScheme_mem {w k : ℕ} (hw : 0 < w) {U : Finset (Fin k → α)}
+public theorem modMinimizer_self_mem {w k : ℕ} (hw : 0 < w) {U : Finset (Fin k → α)}
     {ord : (Fin k → α) → ℝ} (hU : IsUniversalSet w U) (hc : IsCompatible U ord)
     (W : Fin (w + k - 1) → α) :
-    tmer W k (minimizerScheme hw ord W) (by have := (minimizerScheme hw ord W).2; omega) ∈ U := by
+    tmer W k (modMinimizer (k := k) hw ord W)
+      (by have := (modMinimizer (k := k) hw ord W).2; omega) ∈ U := by
   obtain ⟨x, hx, hxU⟩ := hU W
   obtain ⟨h, hmin, -⟩ := minimizerPos_spec ord W (by omega : k ≤ w + k - 1)
   by_contra hnot
   have h1 := hc _ hxU _ hnot
   have h2 := hmin x hx
-  change ord (tmer W k x hx) < ord (tmer W k (minimizerPos ord W) _) at h1
+  rw [ord_tmer_congr ord W (modMinimizer_self_val hw ord W) _ h] at h1
+  change ord (tmer W k x hx) < ord (tmer W k (minimizerPos ord W) h) at h1
   linarith
 
 private theorem sum_card_filter_factor [Fintype α] [DecidableEq α] {n k : ℕ} (r : ℕ)
@@ -273,20 +238,22 @@ public theorem density_le_of_forall_mem [Fintype α] [Nonempty α] {w k : ℕ}
 
 /-- **Density of a minimizers scheme compatible with a universal set.** For a finite nonempty
 alphabet of size `σ`, `w ≥ 1`, a universal set `U` of `k`-mers and an order `ord` compatible with
-`U`, every density `d` of the minimizers scheme of `ord` satisfies `d ≤ |U| / σ ^ k`.
+`U`, every density `d` of the minimizers scheme `modMinimizer (t := k) hw ord` satisfies
+`d ≤ |U| / σ ^ k`.
 
 Source: G. Marçais, D. DeBlasio, C. Kingsford, "Asymptotically optimal minimizers schemes",
 *Bioinformatics* 34(13) (2018) i13–i22, Lemma 1 (Sections 2.2.1 and 3.1, Eq. (1)).
 https://doi.org/10.1093/bioinformatics/bty258 -/
 public theorem density_le_card_div_pow [Fintype α] [Nonempty α] {w k : ℕ}
     (hw : 0 < w) {U : Finset (Fin k → α)} {ord : (Fin k → α) → ℝ} (hU : IsUniversalSet w U)
-    (hc : IsCompatible U ord) {d : ℝ} (hd : HasDensity (minimizerScheme hw ord) d) :
+    (hc : IsCompatible U ord) {d : ℝ} (hd : HasDensity (modMinimizer (k := k) hw ord) d) :
     d ≤ U.card / (Fintype.card α : ℝ) ^ k :=
-  density_le_of_forall_mem _ U (minimizerScheme_mem hw hU hc) hd
+  density_le_of_forall_mem _ U (modMinimizer_self_mem hw hU hc) hd
 
 /-- **A compatible minimizers scheme has a density bounded by the universal set.** For a finite
 nonempty alphabet of size `σ`, `w ≥ 1`, a universal set `U` of `k`-mers and an order `ord`
-compatible with `U`, the minimizers scheme of `ord` has a density `d` with `d ≤ |U| / σ ^ k`.
+compatible with `U`, the minimizers scheme `modMinimizer (t := k) hw ord` has a density `d` with
+`d ≤ |U| / σ ^ k`.
 
 Source: G. Marçais, D. DeBlasio, C. Kingsford, "Asymptotically optimal minimizers schemes",
 *Bioinformatics* 34(13) (2018) i13–i22, Lemma 1 (Sections 2.2.1 and 3.1, Eq. (1)).
@@ -294,9 +261,9 @@ https://doi.org/10.1093/bioinformatics/bty258 -/
 public theorem exists_hasDensity_le [Fintype α] [Nonempty α] {w k : ℕ}
     (hw : 0 < w) {U : Finset (Fin k → α)} {ord : (Fin k → α) → ℝ} (hU : IsUniversalSet w U)
     (hc : IsCompatible U ord) :
-    ∃ d, HasDensity (minimizerScheme hw ord) d ∧ d ≤ U.card / (Fintype.card α : ℝ) ^ k :=
-  ⟨_, hasDensity_minimizerScheme hw ord,
-    density_le_card_div_pow hw hU hc (hasDensity_minimizerScheme hw ord)⟩
+    ∃ d, HasDensity (modMinimizer (k := k) hw ord) d ∧ d ≤ U.card / (Fintype.card α : ℝ) ^ k :=
+  ⟨_, hasDensity_modMinimizer_of_mod hw le_rfl rfl ord,
+    density_le_card_div_pow hw hU hc (hasDensity_modMinimizer_of_mod hw le_rfl rfl ord)⟩
 
 private theorem card_mul_le_card_image {w k : ℕ} (f : (Fin (w + k - 1) → α) → Fin w) {m : ℕ}
     (s : Fin (m + (w + k - 1)) → α) :
@@ -612,7 +579,7 @@ private theorem compatibleOrder_isCompatible [Fintype α] [DecidableEq α] {k : 
 /-- **Minimizers schemes of asymptotically optimal density.** For a finite nonempty alphabet of
 size `σ`, a window size `w ≥ 1` and universal sets `U_k` of words of length `k` with
 `|U_k| / σ ^ k → 1 / w`, there are injective orders `ord_k` on `k`-mers compatible with `U_k` whose
-minimizers schemes have densities `d_k` with `d_k → 1 / w`.
+minimizers schemes `modMinimizer (t := k) hw ord_k` have densities `d_k` with `d_k → 1 / w`.
 
 Source: G. Marçais, D. DeBlasio, C. Kingsford, "Asymptotically optimal minimizers schemes",
 *Bioinformatics* 34(13) (2018) i13–i22, Section 3.1 (the second consequence of Lemma 1, after
@@ -621,16 +588,17 @@ public theorem exists_minimizerScheme_tendsto [Fintype α] [Nonempty α] {w : �
     (hw : 0 < w) (U : ∀ k, Finset (Fin k → α)) (hU : ∀ k, IsUniversalSet w (U k))
     (hlim : Tendsto (fun k => ((U k).card : ℝ) / (Fintype.card α : ℝ) ^ k) atTop (𝓝 (1 / w))) :
     ∃ (ord : ∀ k, (Fin k → α) → ℝ) (d : ℕ → ℝ), (∀ k, Function.Injective (ord k)) ∧
-      (∀ k, IsCompatible (U k) (ord k)) ∧ (∀ k, HasDensity (minimizerScheme hw (ord k)) (d k)) ∧
+      (∀ k, IsCompatible (U k) (ord k)) ∧
+      (∀ k, HasDensity (modMinimizer (k := k) hw (ord k)) (d k)) ∧
       Tendsto d atTop (𝓝 (1 / w)) := by
   classical
   refine ⟨fun k => compatibleOrder (U k),
-    fun k => uniformProb (w + k) (Charged (minimizerScheme hw (compatibleOrder (U k)))),
+    fun k => uniformProb (w + k) fun c => minimizerPos (compatibleOrder (U k)) c % w = 0,
     fun k => compatibleOrder_injective (U k), fun k => compatibleOrder_isCompatible (U k),
-    fun k => hasDensity_minimizerScheme hw _, ?_⟩
+    fun k => hasDensity_modMinimizer_of_mod hw le_rfl rfl _, ?_⟩
   exact tendsto_of_tendsto_of_tendsto_of_le_of_le tendsto_const_nhds hlim
-    (fun k => one_div_le_of_hasDensity _ (hasDensity_minimizerScheme hw _))
+    (fun k => one_div_le_of_hasDensity _ (hasDensity_modMinimizer_of_mod hw le_rfl rfl _))
     (fun k => density_le_card_div_pow hw (hU k) (compatibleOrder_isCompatible (U k))
-      (hasDensity_minimizerScheme hw _))
+      (hasDensity_modMinimizer_of_mod hw le_rfl rfl _))
 
 end Domains.Biology.ComputationalBiology.UniversalSetMinimizers
