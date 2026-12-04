@@ -1,7 +1,9 @@
 # The exponential comparison for algebraic approximation
 
 There are natural isomorphisms
+
 $$\gamma_r:\mathbb T(N_1)\otimes_{E_*}\cdots\otimes_{E_*}\mathbb T(N_r)\xrightarrow{\sim}\mathbb T(N_1\oplus\cdots\oplus N_r),$$
+
 with γ0:E*≅T(0). These use the twisted parity tensor product and all r≥0.
 
 ## Proof sketch

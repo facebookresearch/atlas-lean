@@ -6,6 +6,7 @@ $$
 E^0BC_p\cong E_0[[x]]/([p]_F(x)).
 $$
 
+
 The quotient has basis $1,x,\ldots,x^{p^n-1}$ over $E_0$.
 
 ## Proof sketch
