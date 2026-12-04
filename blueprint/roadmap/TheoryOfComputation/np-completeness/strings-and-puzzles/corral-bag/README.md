@@ -11,4 +11,6 @@
 - [Well-formed CORRAL instances](well-formed.md)
 - [Feasible CORRAL instances](corral-feasible.md)
 - [CORRAL (BAG) as a decision problem](corral-dec.md)
+- [CORRAL (BAG) belongs to NP](corral-mem-np.md)
+- [SAT reduces to CORRAL (BAG)](sat-dec-poly-many-one-red-corral.md)
 - [CORRAL (BAG) is NP-complete](corral-np-complete.md)

@@ -13,17 +13,22 @@ public import Mathlib.Data.Nat.ModEq
 public import Mathlib.Data.Nat.Prime.Basic
 public import Mathlib.Data.Nat.Totient
 public import Mathlib.Topology.Algebra.InfiniteSum.Basic
+public import Mathlib.NumberTheory.DirichletCharacter.Basic
+public import Mathlib.Analysis.Asymptotics.Defs
 import Mathlib.Analysis.LocallyConvex.AbsConvexOpen
 import Mathlib.NumberTheory.LSeries.PrimesInAP
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Ring
+import Mathlib.NumberTheory.DirichletCharacter.Bounds
+import Mathlib.Analysis.PSeries
 
 @[expose] public section
 
 /-!
 # Dirichlet density of primes in an arithmetic progression
 
-Relative Dirichlet density of the primes in one reduced residue class.
+Relative Dirichlet density of the primes in one reduced residue class, and the prime sums of
+Dirichlet characters near `s = 1`.
 -/
 
 open Topology Filter
@@ -535,6 +540,95 @@ theorem dirichlet_density_primes_arithmetic_progression
     C₁ C₂ hC₁ hB
   rw [one_div]
   exact hlim
+
+/- A prime sum twisted by a Dirichlet character splits along the residue classes mod `M`. -/
+private lemma tsum_prime_char_eq_sum (M : ℕ) [NeZero M] (χ : DirichletCharacter ℂ M) {x : ℝ}
+    (hx : 1 < x) :
+    ∑' p : {p : ℕ // p.Prime}, χ p * (((p.val : ℝ) ^ (-x) : ℝ) : ℂ) =
+      ∑ z : ZMod M, χ z *
+        ((∑' p : {p : ℕ // p.Prime ∧ p ≡ z.val [MOD M]}, (p.val : ℝ) ^ (-x) : ℝ) : ℂ) := by
+  have hs : Summable (fun n : ℕ ↦ (((n : ℝ) ^ (-x) : ℝ) : ℂ)) :=
+    Complex.summable_ofReal.mpr (Real.summable_nat_rpow.mpr (by linarith))
+  have hsub : ∀ z : ZMod M,
+      ((∑' p : {p : ℕ // p.Prime ∧ p ≡ z.val [MOD M]}, (p.val : ℝ) ^ (-x) : ℝ) : ℂ) =
+        ∑' n : ℕ, {p : ℕ | p.Prime ∧ p ≡ z.val [MOD M]}.indicator
+          (fun n : ℕ ↦ (((n : ℝ) ^ (-x) : ℝ) : ℂ)) n := fun z ↦ by
+    rw [Complex.ofReal_tsum]
+    exact tsum_subtype {p : ℕ | p.Prime ∧ p ≡ z.val [MOD M]}
+      (fun n : ℕ ↦ (((n : ℝ) ^ (-x) : ℝ) : ℂ))
+  simp_rw [hsub, ← tsum_mul_left]
+  rw [← Summable.tsum_finsetSum fun z _ ↦ (hs.indicator _).mul_left (χ z)]
+  rw [show (∑' p : {p : ℕ // p.Prime}, χ p * (((p.val : ℝ) ^ (-x) : ℝ) : ℂ)) =
+      ∑' n : ℕ, {p : ℕ | p.Prime}.indicator
+        (fun n : ℕ ↦ χ n * (((n : ℝ) ^ (-x) : ℝ) : ℂ)) n from
+    tsum_subtype {p : ℕ | p.Prime} (fun n : ℕ ↦ χ n * (((n : ℝ) ^ (-x) : ℝ) : ℂ))]
+  refine tsum_congr fun n ↦ ?_
+  by_cases hn : n.Prime
+  · simp only [Set.indicator, Set.mem_ofPred_eq, hn, true_and, ite_true, mul_ite, mul_zero]
+    simp_rw [← ZMod.natCast_eq_natCast_iff, ZMod.natCast_zmod_val]
+    rw [Finset.sum_ite_eq]
+    simp
+  · simp [Set.indicator, hn]
+
+/-- **Prime sums of Dirichlet characters near `s = 1`.** As the real number $s$ tends to $1$ from
+above, with $p$ running over the primes,
+$$\sum_p p^{-s} = \log\frac{1}{s-1} + O(1),$$
+and for every Dirichlet character $\chi$ mod $M$, $M \ge 1$, other than the principal character
+(with $\chi(p) = 0$ for $p \mid M$),
+$$\sum_p \chi(p)\, p^{-s} = O(1).$$
+
+Source: P. Deligne and J.-P. Serre, *Formes modulaires de poids 1*, Ann. Sci. École Norm. Sup.
+(4) 7 (1974), 507–530, §8.7, p. 526; J. S. Milne, *Class Field Theory*, version 4.03 (2020),
+chap. V, §2, pp. 154–155. -/
+theorem prime_sums_near_one :
+    (fun s : ℝ ↦ (∑' p : {p : ℕ // p.Prime}, (p.val : ℝ) ^ (-s)) - Real.log (1 / (s - 1)))
+        =O[nhdsWithin 1 (Set.Ioi 1)] (fun _ ↦ (1 : ℝ)) ∧
+      ∀ {M : ℕ} [NeZero M] (χ : DirichletCharacter ℂ M), χ ≠ 1 →
+        (fun s : ℝ ↦ ∑' p : {p : ℕ // p.Prime}, χ p * (((p.val : ℝ) ^ (-s) : ℝ) : ℂ))
+          =O[nhdsWithin 1 (Set.Ioi 1)] (fun _ ↦ (1 : ℝ)) := by
+  refine ⟨?_, fun {M} _ χ hχ ↦ ?_⟩
+  · obtain ⟨C, hC⟩ := abs_primeAPRpowSum_add_log_le 1 1 Nat.zero_lt_one (Nat.coprime_one_right 1)
+    refine Asymptotics.IsBigO.of_bound C ?_
+    filter_upwards [Ioc_mem_nhdsGT one_lt_two] with x hx
+    have h := hC x hx
+    rw [Nat.totient_one, Nat.cast_one, inv_one, one_mul, primeAPRpowSum_one_one_eq] at h
+    rw [one_div, Real.log_inv, sub_neg_eq_add, Real.norm_eq_abs, norm_one, mul_one]
+    exact h
+  · have hM : 0 < M := Nat.pos_of_ne_zero (NeZero.ne M)
+    have hb : ∀ z : ZMod M, ∃ C : ℝ, IsUnit z → ∀ x ∈ Set.Ioc (1 : ℝ) 2,
+        |∑' p : {p : ℕ // p.Prime ∧ p ≡ z.val [MOD M]}, (p.val : ℝ) ^ (-x) +
+          ((Nat.totient M : ℝ))⁻¹ * Real.log (x - 1)| ≤ C := fun z ↦ by
+      by_cases hz : IsUnit z
+      · obtain ⟨C, hC⟩ := abs_primeAPRpowSum_add_log_le M z.val hM
+          ((ZMod.isUnit_iff_coprime _ _).mp (by rwa [ZMod.natCast_zmod_val]))
+        exact ⟨C, fun _ ↦ hC⟩
+      · exact ⟨0, fun h ↦ (hz h).elim⟩
+    choose C hC using hb
+    refine Asymptotics.IsBigO.of_bound (∑ z : ZMod M, |C z|) ?_
+    filter_upwards [Ioc_mem_nhdsGT one_lt_two] with x hx
+    rw [tsum_prime_char_eq_sum M χ hx.1, norm_one, mul_one]
+    set L : ℝ := ((Nat.totient M : ℝ))⁻¹ * Real.log (x - 1)
+    have h0 : ∑ z : ZMod M, χ z * ((L : ℝ) : ℂ) = 0 := by
+      rw [← Finset.sum_mul, MulChar.sum_eq_zero_of_ne_one hχ, zero_mul]
+    have hsplit : ∑ z : ZMod M, χ z *
+        ((∑' p : {p : ℕ // p.Prime ∧ p ≡ z.val [MOD M]}, (p.val : ℝ) ^ (-x) : ℝ) : ℂ) =
+        ∑ z : ZMod M, χ z *
+          (((∑' p : {p : ℕ // p.Prime ∧ p ≡ z.val [MOD M]}, (p.val : ℝ) ^ (-x)) + L : ℝ) : ℂ) := by
+      rw [← sub_zero (∑ z : ZMod M, χ z * (((∑' p : {p : ℕ // p.Prime ∧ p ≡ z.val [MOD M]},
+        (p.val : ℝ) ^ (-x)) + L : ℝ) : ℂ)), ← h0, ← Finset.sum_sub_distrib]
+      refine Finset.sum_congr rfl fun z _ ↦ ?_
+      push_cast
+      ring
+    rw [hsplit]
+    refine (norm_sum_le _ _).trans (Finset.sum_le_sum fun z _ ↦ ?_)
+    by_cases hz : IsUnit z
+    · rw [norm_mul, Complex.norm_real, Real.norm_eq_abs]
+      calc ‖χ z‖ * |_| ≤ 1 * |C z| :=
+            mul_le_mul (DirichletCharacter.norm_le_one χ z)
+              ((hC z hz x hx).trans (le_abs_self _)) (abs_nonneg _) zero_le_one
+        _ = |C z| := one_mul _
+    · rw [MulChar.map_nonunit χ hz, zero_mul, norm_zero]
+      exact abs_nonneg _
 
 end MetaMathlibExt.NumberTheory.PrimeCounting
 end
