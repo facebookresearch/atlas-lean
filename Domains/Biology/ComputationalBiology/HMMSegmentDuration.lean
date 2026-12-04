@@ -25,13 +25,14 @@ paths that start at `s`, lie in `A` at the positions `0, …, d - 1` and leave `
 and `entryDurationProb h A e d` weights these sums by the transition weights from a state `e`
 into `A`. Reynolds et al. (2008) compare the following constructions of `D`:
 
-* a single state `s` with self-transition weight `1 - p` gives the geometric law
-  `p (1 - p) ^ (d - 1)` (`sojournProb_singleton`), with mode `1`, mean `1 / p` and positive mass
-  at every `d ≥ 1` for `0 < p < 1` (`MathlibExt.Probability.Distributions.NegativeBinomialTrials`);
+* a single state `s` whose transition weights sum to `1`, with self-transition weight `1 - p`,
+  gives the geometric law `p (1 - p) ^ (d - 1)` (`sojournProb_singleton`), with mode `1`, mean
+  `1 / p` and positive mass at every `d ≥ 1` for `0 < p < 1`
+  (`MathlibExt.Probability.Distributions.NegativeBinomialTrials`);
 * a ladder of `D` non-self-looping states entered with skip weights `w` gives exactly the law
   `w` on `{1, …, D}` (`ladder`, `entryDurationProb_ladder`);
-* a chain of `r` self-looping states with common exit weight `p` gives the negative binomial law
-  `C(d - 1, r - 1) p ^ r (1 - p) ^ (d - r)` on `{r, r + 1, …}` (`selfLoopChain`,
+* a chain of `r ≥ 1` self-looping states with common exit weight `p` gives the negative binomial
+  law `C(d - 1, r - 1) p ^ r (1 - p) ^ (d - r)` on `{r, r + 1, …}` (`selfLoopChain`,
   `entryDurationProb_selfLoopChain`), which for `0 < p < 1` is no law with bounded support
   (`entryDurationProb_selfLoopChain_ne`);
 * an explicit duration counter, sampled on entry from a law `q` and decremented at each position,
