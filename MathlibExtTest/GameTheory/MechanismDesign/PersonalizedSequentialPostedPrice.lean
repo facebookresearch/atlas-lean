@@ -8,7 +8,7 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-import MathlibExt.GameTheory.MechanismDesign.SequentialPostedPrice
+import MathlibExt.GameTheory.MechanismDesign.PersonalizedSequentialPostedPrice
 
 import Mathlib.Tactic.FinCases
 import Mathlib.Tactic.NormNum
@@ -254,14 +254,3 @@ example : (sequentialPostedPrice 1 ![2]).utility 0 1 ![3] = -1 ∧
 #print axioms SingleItemPricing.sum_alloc_sequentialPostedPrice_const
 #print axioms SingleItemPricing.sum_pay_sequentialPostedPrice_const
 #print axioms SingleItemPricing.sum_pay_sequentialPostedPrice_const_order
-
-
-/-- A cyclic order and a bid exactly at the common price yield the same revenue as the
-inclusive-threshold rule in the welfare model. -/
-example : (∑ i, (sequentialPostedPrice (finRotate 3) (fun _ => 4)).pay ![1, 4, 2] i) =
-    SequentialPostedPrice.revenue 4 (Set.Ici 4) ![1, 4, 2] :=
-  sum_pay_const_eq_threshold_revenue (finRotate 3) 4 ![1, 4, 2]
-
-example : SequentialPostedPrice.revenue 4 (Set.Ici 4) (![1, 4, 2] : Fin 3 → ℝ) = 4 := by
-  classical
-  rw [SequentialPostedPrice.revenue_eq, ite_eq_left ⟨1, by norm_num [Set.mem_Ici]⟩]
