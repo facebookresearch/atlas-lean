@@ -280,4 +280,31 @@ example : ∃ e : endingAt cohort hap lens 1 (pos 1 0) ≃ endingAt cohort hap l
     ∀ x, recombinations cohort hap lens 1 (e x).1 = recombinations cohort hap lens 1 x.1 :=
   exists_recombinations_equiv cohort hap lens (a := 1) (by decide) (by decide)
 
+/-! ## Boundary cases and a weight with `1 - ρ ≠ ±1` -/
+
+/-- A backward match is no longer than the prefix: on the path `[0, 0]` both entries up to
+`(0, 1)` agree with `h 0`, but `h` has no node before `h 0`. -/
+example : ¬ MatchesBack (![[0, 0]] : Fin 1 → List (Fin 3)) hap 0 1 (0, ⟨1, by decide⟩) := by
+  decide
+
+/-- A backward match cannot start before the first position of a path, even when the
+haplotype repeats a node. -/
+example :
+    ¬ MatchesBack (![[0]] : Fin 1 → List (Fin 3)) (fun _ => 0) 1 1 (0, ⟨0, by decide⟩) := by
+  decide
+
+/-- There is no class `S^a_b` with `a > b`. -/
+example : classSet cohort hap 2 1 = ∅ := by decide
+
+/-- At the first position of a path the match starts at the current node, even when the
+haplotype repeats it. -/
+example : classOf (![[0]] : Fin 1 → List (Fin 3)) (fun _ => 0) 1 (0, ⟨0, by decide⟩) = 1 := by
+  decide
+
+/-- With `ρ = 3` the powers of `1 - ρ = -2` differ for all exponents: the weight on `(0, 1)` is
+`19`, equal to the mosaic sum. -/
+example : classWeight cohort hap lens (3 : ℤ) 1 0 = 19 := by decide
+
+example : prefixWeight cohort hap lens (3 : ℕ) 1 (pos 0 1) = 19 := by decide +kernel
+
 end DomainsTest.Biology.PopulationGenetics.VariationGraphLiStephens

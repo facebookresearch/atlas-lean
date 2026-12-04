@@ -230,8 +230,8 @@ $$c_n = \frac{(1 - \rho + w \rho)^n - (1 - \rho)^n}{w},$$
 where $c_n$ is `switchCoeff ρ w n`.
 
 Source: Y. Rosen, J. Eizenga and B. Paten, "Modelling haplotypes with respect to reference cohort
-variation graphs", Bioinformatics 33 (2017) i118–i123, Section 2.3, Eq. (6) (the term
-$(f_s(w, \ell) \pm f_t(\ell)) / w$). -/
+variation graphs", Bioinformatics 33 (2017) i118–i123, Section 2.3, Eq. (6) (the coefficient of
+$A$, written with the polynomials $f_s$ and $f_t$). -/
 theorem switchCoeff_eq_div {F : Type*} [Field F] (ρ : F) (w n : ℕ) (hw : (w : F) ≠ 0) :
     switchCoeff ρ w n = ((1 - ρ + w * ρ) ^ n - (1 - ρ) ^ n) / w := by
   rw [eq_div_iff hw, ← pow_add_mul_switchCoeff ρ w n]

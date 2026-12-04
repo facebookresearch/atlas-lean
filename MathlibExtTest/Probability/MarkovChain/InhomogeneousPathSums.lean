@@ -120,4 +120,7 @@ example : (1 - 2 : ℤ) ^ 3 + ((3 : ℕ) : ℤ) * switchCoeff (2 : ℤ) 3 3 =
 /-- Both sides are `125`. -/
 example : (1 - 2 : ℤ) ^ 3 + 3 * switchCoeff (2 : ℤ) 3 3 = 125 := by decide
 
+/-- With `ρ = 3` and `w = 2`: `1 - ρ = -2`, `1 - ρ + w ρ = 4`, `c₂ = 3 (4 - 2) = 6`. -/
+example : switchCoeff (3 : ℤ) 2 2 = 6 := by decide
+
 end MathlibExtTest.Probability.MarkovChain.InhomogeneousPathSums
