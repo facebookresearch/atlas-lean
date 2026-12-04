@@ -1,0 +1,21 @@
+{
+  "production_paths": [
+    "MathlibExt/AlgebraicTopology/ModelCategory/CofibrantCube.lean",
+    "MathlibExt/CategoryTheory/MorphismProperty/Limits.lean",
+    "MathlibExt/AlgebraicTopology/ModelCategory/Proper.lean",
+    "MathlibExt/AlgebraicTopology/ModelCategory/Under.lean",
+    "MathlibExt/AlgebraicTopology/ModelCategory/UnderOverProperQuillen.lean",
+    "MathlibExt/CategoryTheory/Monoidal/Pointed/Closed.lean"
+  ],
+  "test_paths": [
+    "MathlibExtTest/CategoryTheory/PointedClosedProper.lean"
+  ],
+  "public_parent": "https://github.com/facebookresearch/atlas-lean/pull/18599",
+  "public_sources": [
+    "M. Hovey, Model Categories (1999), Chapter 1.",
+    "S. Mac Lane, Categories for the Working Mathematician, Chapter VII."
+  ],
+  "source_credit": "Original model-category and pointed-smash formalization contributors; original maps and hypotheses retained.",
+  "proof_scope": "The original cartesian pointed smash factory has its based internal-Hom right adjoint; Under/Over model categories inherit properness and their actual free/forgetful and base-change pairs are Quillen.",
+  "validation": "Focused Lean4.36 kernel/client checks, one thread/8GiB/200k; all 61 full declaration types use standard axioms only. No whole local build or independent review."
+}
