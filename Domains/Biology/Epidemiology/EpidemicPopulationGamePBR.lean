@@ -43,22 +43,8 @@ def IsFeasible (P : Parameters n) (Q : (Fin n → ℝ) → ℝ) (cstar β : ℝ)
     r ⬝ᵥ choice Q (r - P.ctilde I) ≤ cstar ∧ β = P.β ⬝ᵥ choice Q (r - P.ctilde I) ∧
     I = P.η * (1 - P.σ / β)
 
--- The global convergence theorem, from the standing hypotheses.
-theorem tendsto_of_isSolution {P : Parameters n} {Q : (Fin n → ℝ) → ℝ}
-    (hQ : IsAdmissiblePerturbation Q) (hβ : ∀ i, 0 < P.β i) (hγ : 0 < P.γ) (hω : 0 < P.ω)
-    (hκ : 0 < P.κ) (hυ : 0 < P.υ) (hlo : ∃ i, P.β i < P.βbar) (hhi : ∃ j, P.βbar < P.β j)
-    {I R q : ℝ → ℝ} {x : ℝ → Fin n → ℝ} (hsol : IsSolution P Q I R q x) (hI0 : 0 < I 0)
-    (hx0 : ((∀ i, 0 ≤ x 0 i) ∧ ∑ i, x 0 i = 1)) {Bmin : ℝ} (hσB : P.σ < Bmin)
-    (hB : ∀ t, 0 ≤ t → Bmin ≤ P.β ⬝ᵥ x t) :
-    ∃ qbar : ℝ, (∀ q' : ℝ, P.β ⬝ᵥ choice Q (q' • P.β + P.payoffBase) = P.βbar ↔ q' = qbar) ∧
-      Tendsto q atTop (𝓝 qbar) ∧ Tendsto (fun t => P.β ⬝ᵥ x t) atTop (𝓝 P.βbar) ∧
-      Tendsto I atTop (𝓝 (P.η * (1 - P.σ / P.βbar))) ∧
-      Tendsto R atTop (𝓝 ((1 - P.η) * (1 - P.σ / P.βbar))) ∧
-      Tendsto x atTop (𝓝 (choice Q (qbar • P.β + P.payoffBase))) :=
-  Standing.tendsto_all ⟨hQ, hβ, hγ, hω, hκ, hυ, hlo, hhi, hσB, hsol, hI0, hx0, hB⟩
-
 -- The budget-optimal corollary, for any feasible triple.
-theorem tendsto_of_isFeasible {P : Parameters n} {Q : (Fin n → ℝ) → ℝ}
+private theorem tendsto_of_isFeasible {P : Parameters n} {Q : (Fin n → ℝ) → ℝ}
     (hQ : IsAdmissiblePerturbation Q) (hβ : ∀ i, 0 < P.β i) (hγ : 0 < P.γ) (hω : 0 < P.ω)
     (hκ : 0 < P.κ) (hυ : 0 < P.υ) {cstar βs Is : ℝ} {rs : Fin n → ℝ}
     (hfeas : IsFeasible P Q cstar βs rs Is) (hrbar : P.rbar = rs) (hβbar : P.βbar = βs)
@@ -105,52 +91,6 @@ theorem tendsto_of_isFeasible {P : Parameters n} {Q : (Fin n → ℝ) → ℝ}
   have h3 := ((h2.add_const P.rbar).add h1).sub_const (P.ctilde P.Ibar)
   rw [zero_add, hIbar, add_sub_cancel_right, hrbar] at h3
   exact h3.congr fun t => by simp only [Parameters.reward, hrbar, hIbar]
-
--- The logit local rate, in the form of the page: an equilibrium exists, and below a threshold
--- `υ₀` on the weight every solution near it converges to it exponentially.
-theorem locallyExpStable_logit {P : Parameters n} {μ : ℝ} (hμ : 0 < μ) (hβ : ∀ i, 0 < P.β i)
-    (hγ : 0 < P.γ) (hω : 0 < P.ω) (hκ : 0 < P.κ) (hσβ : P.σ < P.βbar)
-    (hlo : ∃ i, P.β i < P.βbar) (hhi : ∃ j, P.βbar < P.β j) :
-    ∃ qbar : ℝ, P.β ⬝ᵥ choice (entropyPerturbation μ) (qbar • P.β + P.payoffBase) = P.βbar ∧
-      ∃ υ₀ > 0, ∀ υ : ℝ, 0 < υ → υ < υ₀ → ∃ δ C α : ℝ, 0 < δ ∧ 0 < C ∧ 0 < α ∧
-        ∀ I R q : ℝ → ℝ, ∀ x : ℝ → Fin n → ℝ,
-          IsSolution { P with υ := υ } (entropyPerturbation μ) I R q x →
-          max (max |I 0 - P.Ibar| |R 0 - (1 - P.η) * (1 - P.σ / P.βbar)|)
-              (max |q 0 - qbar| ‖x 0 - choice (entropyPerturbation μ) (qbar • P.β + P.payoffBase)‖)
-            < δ →
-          ∀ t, 0 ≤ t →
-            max (max |I t - P.Ibar| |R t - (1 - P.η) * (1 - P.σ / P.βbar)|)
-                (max |q t - qbar| ‖x t - choice (entropyPerturbation μ) (qbar • P.β + P.payoffBase)‖)
-              ≤ C * Real.exp (-(α * t)) *
-                max (max |I 0 - P.Ibar| |R 0 - (1 - P.η) * (1 - P.σ / P.βbar)|)
-                  (max |q 0 - qbar|
-                    ‖x 0 - choice (entropyPerturbation μ) (qbar • P.β + P.payoffBase)‖) := by
-  obtain ⟨-, qbar, hqbar⟩ := exists_qbar_of (P := P) (isAdmissiblePerturbation_entropy hμ) hlo hhi
-  obtain ⟨i₀, hi₀⟩ := hlo
-  obtain ⟨j₀, hj₀⟩ := hhi
-  have hnc : ∃ i j, P.β i ≠ P.β j := ⟨i₀, j₀, by linarith⟩
-  have hβbar : 0 < P.βbar := lt_trans (hβ i₀) hi₀
-  have hchoice : choice (entropyPerturbation μ) (qbar • P.β + P.payoffBase) =
-      Real.softmax (fun i => (qbar * P.β i + P.payoffBase i) / μ) := by
-    rw [choice_entropy hμ]
-    simp
-  refine ⟨qbar, hqbar, √(weightThresholdSq P μ qbar), ?_, fun υ hυ hυ₀ => ?_⟩
-  · exact Real.sqrt_pos.2 (weightThresholdSq_pos hγ hω hκ hσβ hβbar (slope_pos hμ hnc))
-  set P' : Parameters n := { P with υ := υ } with hP'
-  have hthr : weightThresholdSq P' μ qbar = weightThresholdSq P μ qbar := rfl
-  have hυ₀' : P'.υ ^ 2 < weightThresholdSq P' μ qbar := by
-    rw [hthr]
-    have h1 : υ ^ 2 < √(weightThresholdSq P μ qbar) ^ 2 := by gcongr
-    rwa [Real.sq_sqrt (weightThresholdSq_pos hγ hω hκ hσβ hβbar (slope_pos hμ hnc)).le] at h1
-  have hqbar' : P'.β ⬝ᵥ Real.softmax (fun i => (qbar * P'.β i + P'.payoffBase i) / μ) =
-      P'.βbar := by
-    show P.β ⬝ᵥ Real.softmax (fun i => (qbar * P.β i + P.payoffBase i) / μ) = P.βbar
-    rw [← hchoice]; exact hqbar
-  obtain ⟨δ, C, α, hδ, hC, hα, hdec⟩ :=
-    locallyExpStable (P := P') hμ hβ hγ hω hκ hσβ hnc hqbar' hυ hυ₀'
-  refine ⟨δ, C, α, hδ, hC, hα, fun I R q x hsol hd0 t ht => ?_⟩
-  rw [hchoice] at hd0 ⊢
-  exact hdec I R q x hsol hd0 t ht
 
 /-- **SIRS epidemic population game with perturbed best responses: convergence and local rate.**
 Let `C = choice Q` be the perturbed best response choice function of an admissible perturbation

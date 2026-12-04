@@ -9,10 +9,12 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import Domains.Biology.Epidemiology.EpidemicPopulationGamePBR.Model
-public import MathlibExt.LinearAlgebra.Matrix.MMatrix
-public import Domains.Biology.Biophysics.HodgkinHuxleyCurrent
+import MathlibExt.LinearAlgebra.Matrix.MMatrix
+import Domains.Biology.Biophysics.HodgkinHuxleyCurrent
 import MathlibExt.Analysis.ODE.LinearizedStability
 import MathlibExt.Analysis.ODE.ComparisonBounds
+import MathlibExt.Analysis.ODE.BarrierDissipation
+import MathlibExt.Analysis.Calculus.DotProductGradient
 import Mathlib.Analysis.Calculus.FDeriv.Pi
 import Mathlib.Analysis.SpecialFunctions.ExpDeriv
 import Mathlib.LinearAlgebra.Matrix.Determinant.Basic
@@ -34,15 +36,16 @@ open scoped Topology
 namespace Domains.Biology.Epidemiology.EpidemicPopulationGamePBR
 
 open MathlibExt.GameTheory.PerturbedBestResponse
+open MathlibExt.Analysis.ODE.BarrierDissipation
 open MathlibExt.Biology.Biophysics.HodgkinHuxleyCurrent (quartic hurwitz3 re_neg_of_quartic_eq_zero)
 
 /-! ### A `4 × 4` matrix and its characteristic quartic -/
 
 -- The pattern of the Jacobian of the reduced closed loop in the coordinates `(I, R, q, 𝓑)`.
-def jacPattern (k m γ ω g₁ g₂ E f : ℝ) : Matrix (Fin 4) (Fin 4) ℝ :=
+private def jacPattern (k m γ ω g₁ g₂ E f : ℝ) : Matrix (Fin 4) (Fin 4) ℝ :=
   !![-k, -k, 0, m; γ, -ω, 0, 0; g₁, g₂, 0, -E; 0, 0, f, -1]
 
-theorem det_jacPattern (k m γ ω g₁ g₂ E f : ℝ) (μ : ℂ) :
+private theorem det_jacPattern (k m γ ω g₁ g₂ E f : ℝ) (μ : ℂ) :
     (algebraMap ℂ (Matrix (Fin 4) (Fin 4) ℂ) μ -
         (jacPattern k m γ ω g₁ g₂ E f).map (algebraMap ℝ ℂ)).det =
       quartic (1 + k + ω) (k * (ω + γ) + k + ω + f * E)
@@ -58,7 +61,7 @@ theorem det_jacPattern (k m γ ω g₁ g₂ E f : ℝ) (μ : ℂ) :
   ring
 
 -- Routh–Hurwitz for the pattern: positive coefficients `c₁, c₃, c₄` and `Δ₃ > 0`.
-theorem isHurwitz_jacPattern {k m γ ω g₁ g₂ E f : ℝ}
+private theorem isHurwitz_jacPattern {k m γ ω g₁ g₂ E f : ℝ}
     (h₁ : 0 < 1 + k + ω) (h₃ : 0 < k * (ω + γ) + f * E * (k + ω) - f * m * g₁)
     (h₄ : 0 < f * E * k * (ω + γ) - f * m * (g₁ * ω + γ * g₂))
     (hH : 0 < hurwitz3 (1 + k + ω) (k * (ω + γ) + k + ω + f * E)
@@ -70,52 +73,6 @@ theorem isHurwitz_jacPattern {k m γ ω g₁ g₂ E f : ℝ}
     det_jacPattern] at hμ
   exact re_neg_of_quartic_eq_zero h₁ h₃ h₄ hH hμ
 
-/-! ### The derivative of the mean transmission rate of the logit choice -/
-
--- `q ↦ β ⬝ᵥ softmax ((q β + p₀) / μ)` has derivative `(∑ βᵢ² sᵢ - (∑ βᵢ sᵢ)²) / μ`.
-theorem hasDerivAt_dotProduct_softmax {n : ℕ} [NeZero n] (β p₀ : Fin n → ℝ) {μ : ℝ} (hμ : μ ≠ 0)
-    (q : ℝ) :
-    HasDerivAt (fun q' : ℝ => β ⬝ᵥ Real.softmax (fun i => (q' * β i + p₀ i) / μ))
-      ((∑ i, β i ^ 2 * Real.softmax (fun i => (q * β i + p₀ i) / μ) i -
-        (∑ i, β i * Real.softmax (fun i => (q * β i + p₀ i) / μ) i) ^ 2) / μ) q := by
-  set e : ℝ → Fin n → ℝ := fun q' i => Real.exp ((q' * β i + p₀ i) / μ) with he
-  have hD : ∀ q', 0 < ∑ j, e q' j := fun q' =>
-    Finset.sum_pos (fun j _ => Real.exp_pos _) Finset.univ_nonempty
-  have hei : ∀ i, HasDerivAt (fun q' => e q' i) (β i / μ * e q i) q := by
-    intro i
-    have h1 : HasDerivAt (fun q' : ℝ => (q' * β i + p₀ i) / μ) (β i / μ) q := by
-      have := (((hasDerivAt_id q).mul_const (β i)).add_const (p₀ i)).div_const μ
-      simpa using this
-    have := h1.exp
-    convert this using 1
-    simp only [e]; ring
-  have hN : HasDerivAt (fun q' => ∑ i, β i * e q' i) (∑ i, β i * (β i / μ * e q i)) q :=
-    HasDerivAt.fun_sum fun i _ => (hei i).const_mul (β i)
-  have hDd : HasDerivAt (fun q' => ∑ j, e q' j) (∑ j, β j / μ * e q j) q :=
-    HasDerivAt.fun_sum fun j _ => hei j
-  have hquot := hN.div hDd (hD q).ne'
-  have hfun : (fun q' : ℝ => β ⬝ᵥ Real.softmax (fun i => (q' * β i + p₀ i) / μ)) =
-      fun q' => (∑ i, β i * e q' i) / ∑ j, e q' j := by
-    ext q'
-    simp only [dotProduct, Real.softmax, e, Finset.sum_div, mul_div_assoc]
-  rw [hfun]
-  convert hquot using 1
-  have hD0 := (hD q).ne'
-  simp only [Real.softmax]
-  set D := ∑ j, e q j with hDdef
-  have s1 : ∑ x, β x ^ 2 * (e q x / D) = (∑ x, β x ^ 2 * e q x) / D := by
-    rw [Finset.sum_div]; exact Finset.sum_congr rfl fun x _ => by ring
-  have s2 : ∑ x, β x * (e q x / D) = (∑ x, β x * e q x) / D := by
-    rw [Finset.sum_div]; exact Finset.sum_congr rfl fun x _ => by ring
-  have s3 : ∑ x, β x * (β x / μ * e q x) = (∑ x, β x ^ 2 * e q x) / μ := by
-    rw [Finset.sum_div]; exact Finset.sum_congr rfl fun x _ => by ring
-  have s4 : ∑ x, β x / μ * e q x = (∑ x, β x * e q x) / μ := by
-    rw [Finset.sum_div]; exact Finset.sum_congr rfl fun x _ => by ring
-  change (∑ x, β x ^ 2 * (e q x / D) - (∑ x, β x * (e q x / D)) ^ 2) / μ =
-    ((∑ x, β x * (β x / μ * e q x)) * D - (∑ x, β x * e q x) * ∑ x, β x / μ * e q x) / D ^ 2
-  rw [s1, s2, s3, s4]
-  field_simp
-
 /-! ### The reduced closed loop for the logit rule -/
 
 section Reduced
@@ -124,27 +81,27 @@ variable {n : ℕ} [NeZero n]
 
 -- The closed loop for the logit rule in the coordinates `(I, R, q, 𝓑)`: it is closed, as the
 -- population state enters the other equations only through `𝓑 = β⃗ ⬝ᵥ x`.
-noncomputable def reducedField (P : Parameters n) (μ : ℝ) (Z : Fin 4 → ℝ) : Fin 4 → ℝ :=
+private noncomputable def reducedField (P : Parameters n) (μ : ℝ) (Z : Fin 4 → ℝ) : Fin 4 → ℝ :=
   ![(Z 3 * (1 - Z 0 - Z 1) - P.σ) * Z 0, P.γ * Z 0 - P.ω * Z 1, P.plannerRate (Z 0) (Z 1) (Z 3),
     P.β ⬝ᵥ Real.softmax (fun i => (Z 2 * P.β i + P.payoffBase i) / μ) - Z 3]
 
 -- The equilibrium `(Ī, R̄, q̄, β̄)`.
-noncomputable def reducedEq (P : Parameters n) (qbar : ℝ) : Fin 4 → ℝ :=
+private noncomputable def reducedEq (P : Parameters n) (qbar : ℝ) : Fin 4 → ℝ :=
   ![P.Ibar, (1 - P.η) * (1 - P.σ / P.βbar), qbar, P.βbar]
 
 -- The slope `f = (∑ βᵢ² x̄ᵢ - β̄²) / μ` of `q ↦ β⃗ ⬝ᵥ C(q β⃗ + p₀)` at `q̄`.
-noncomputable def slope (P : Parameters n) (μ qbar : ℝ) : ℝ :=
+private noncomputable def slope (P : Parameters n) (μ qbar : ℝ) : ℝ :=
   (∑ i, P.β i ^ 2 * Real.softmax (fun i => (qbar * P.β i + P.payoffBase i) / μ) i -
     (∑ i, P.β i * Real.softmax (fun i => (qbar * P.β i + P.payoffBase i) / μ) i) ^ 2) / μ
 
 -- The Jacobian of `reducedField` at the equilibrium.
-noncomputable def reducedJac (P : Parameters n) (μ qbar : ℝ) : Matrix (Fin 4) (Fin 4) ℝ :=
+private noncomputable def reducedJac (P : Parameters n) (μ qbar : ℝ) : Matrix (Fin 4) (Fin 4) ℝ :=
   jacPattern (P.η * (P.βbar - P.σ)) (P.σ * P.η * (P.βbar - P.σ) / P.βbar ^ 2) P.γ P.ω
     (P.κ * P.σ / (P.βbar - P.σ)) (P.κ * P.σ * (1 - P.η) / P.γ)
     (P.κ * (P.σ ^ 2 / P.βbar ^ 2) * (P.η / (P.βbar - P.σ) + (1 - P.η) ^ 2 / P.γ) +
       P.κ * P.υ ^ 2) (slope P μ qbar)
 
-theorem hasFDerivAt_reducedField {P : Parameters n} {μ qbar : ℝ} (hμ : μ ≠ 0)
+private theorem hasFDerivAt_reducedField {P : Parameters n} {μ qbar : ℝ} (hμ : μ ≠ 0)
     (hγ : 0 < P.γ) (hω : 0 < P.ω) (hσβ : P.σ < P.βbar) (hβbar : 0 < P.βbar) :
     HasFDerivAt (reducedField P μ)
       (LinearMap.toContinuousLinearMap (Matrix.toLin' (reducedJac P μ qbar)))
@@ -171,7 +128,7 @@ theorem hasFDerivAt_reducedField {P : Parameters n} {μ qbar : ℝ} (hμ : μ �
       (hasFDerivAt_apply 0 Z₀)
     refine (h.congr_fderiv ?_)
     refine ContinuousLinearMap.ext fun v => ?_
-    simp [reducedJac, jacPattern, Matrix.toLin'_apply, Matrix.mulVec, dotProduct,
+    simp [reducedJac, jacPattern, Matrix.toLin'_apply, dotProduct,
       Fin.sum_univ_four, hZ0, hZ1, hZ3, Parameters.Ibar]
     simp only [Parameters.η]
     field_simp
@@ -181,7 +138,7 @@ theorem hasFDerivAt_reducedField {P : Parameters n} {μ qbar : ℝ} (hμ : μ �
       ((hasFDerivAt_apply 1 Z₀).const_mul P.ω)
     refine (h.congr_fderiv ?_)
     refine ContinuousLinearMap.ext fun v => ?_
-    simp [reducedJac, jacPattern, Matrix.toLin'_apply, Matrix.mulVec, dotProduct,
+    simp [reducedJac, jacPattern, Matrix.toLin'_apply, dotProduct,
       Fin.sum_univ_four]
     ring
   · -- `q`
@@ -202,7 +159,7 @@ theorem hasFDerivAt_reducedField {P : Parameters n} {μ qbar : ℝ} (hμ : μ �
         ((hasFDerivAt_const (1 - P.η) Z₀).sub (hasFDerivAt_apply 1 Z₀))))).const_mul P.κ
     refine (h.congr_fderiv ?_)
     refine ContinuousLinearMap.ext fun v => ?_
-    simp [reducedJac, jacPattern, Matrix.toLin'_apply, Matrix.mulVec, dotProduct,
+    simp [reducedJac, jacPattern, Matrix.toLin'_apply, dotProduct,
       Fin.sum_univ_four, hZ0, hZ1, hZ3, Parameters.Ibar]
     have hγ0 := hγ.ne'
     have hβ0 := hβbar.ne'
@@ -216,12 +173,12 @@ theorem hasFDerivAt_reducedField {P : Parameters n} {μ qbar : ℝ} (hμ : μ �
       (hasFDerivAt_apply 3 Z₀)
     refine (h.congr_fderiv ?_)
     refine ContinuousLinearMap.ext fun v => ?_
-    simp [reducedJac, jacPattern, Matrix.toLin'_apply, Matrix.mulVec, dotProduct,
-      Fin.sum_univ_four, slope, hZ2]
+    simp [reducedJac, jacPattern, Matrix.toLin'_apply, dotProduct,
+      Fin.sum_univ_four, slope]
     ring
 
 -- The threshold `υ₀²` on the weight `υ²` below which the Jacobian is Hurwitz.
-noncomputable def weightThresholdSq (P : Parameters n) (μ qbar : ℝ) : ℝ :=
+private noncomputable def weightThresholdSq (P : Parameters n) (μ qbar : ℝ) : ℝ :=
   let k := P.η * (P.βbar - P.σ)
   let m := P.σ * P.η * (P.βbar - P.σ) / P.βbar ^ 2
   let g₁ := P.κ * P.σ / (P.βbar - P.σ)
@@ -231,7 +188,7 @@ noncomputable def weightThresholdSq (P : Parameters n) (μ qbar : ℝ) : ℝ :=
       ((k + P.ω) * (k * (P.ω + P.γ) + k + P.ω) + (k + P.ω) + f * E₀ + f * m * g₁) /
     ((1 + k + P.ω) ^ 2 * f * P.κ * k * (P.ω + P.γ))
 
-theorem isHurwitz_reducedJac {P : Parameters n} {μ qbar : ℝ} (hγ : 0 < P.γ) (hω : 0 < P.ω)
+private theorem isHurwitz_reducedJac {P : Parameters n} {μ qbar : ℝ} (hγ : 0 < P.γ) (hω : 0 < P.ω)
     (hκ : 0 < P.κ) (hσβ : P.σ < P.βbar) (hβbar : 0 < P.βbar) (hf : 0 < slope P μ qbar)
     (hυ : 0 < P.υ) (hυ₀ : P.υ ^ 2 < weightThresholdSq P μ qbar) :
     (reducedJac P μ qbar).IsHurwitz := by
@@ -329,7 +286,7 @@ theorem isHurwitz_reducedJac {P : Parameters n} {μ qbar : ℝ} (hγ : 0 < P.γ)
     linarith
 
 -- The threshold is positive.
-theorem weightThresholdSq_pos {P : Parameters n} {μ qbar : ℝ} (hγ : 0 < P.γ) (hω : 0 < P.ω)
+private theorem weightThresholdSq_pos {P : Parameters n} {μ qbar : ℝ} (hγ : 0 < P.γ) (hω : 0 < P.ω)
     (hκ : 0 < P.κ) (hσβ : P.σ < P.βbar) (hβbar : 0 < P.βbar) (hf : 0 < slope P μ qbar) :
     0 < weightThresholdSq P μ qbar := by
   have hη0 : 0 < P.η := div_pos hω (by linarith)
@@ -377,7 +334,7 @@ theorem weightThresholdSq_pos {P : Parameters n} {μ qbar : ℝ} (hγ : 0 < P.γ
   exact div_pos (mul_pos hc₃₀ hD₀) hden
 
 -- The slope `f` is positive when `β⃗` is not constant: it is a variance over `μ`.
-theorem slope_pos {P : Parameters n} {μ qbar : ℝ} (hμ : 0 < μ) (hnc : ∃ i j, P.β i ≠ P.β j) :
+private theorem slope_pos {P : Parameters n} {μ qbar : ℝ} (hμ : 0 < μ) (hnc : ∃ i j, P.β i ≠ P.β j) :
     0 < slope P μ qbar := by
   set s := Real.softmax (fun i => (qbar * P.β i + P.payoffBase i) / μ) with hsdef
   have hs : ∀ i, 0 < s i := Real.softmax_pos _
@@ -409,63 +366,20 @@ end Reduced
 
 /-! ### Local exponential stability -/
 
--- A curve with right derivatives on `[0, ∞)` extended linearly to negative times has
--- two-sided derivatives on `[0, ∞)`.
-theorem hasDerivAt_extend {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] {X F : ℝ → E}
-    (hX : ∀ t, 0 ≤ t → HasDerivWithinAt X (F t) (Ici 0) t) {t : ℝ} (ht : 0 ≤ t) :
-    HasDerivAt (fun s => if 0 ≤ s then X s else X 0 + s • F 0) (F t) t := by
-  rcases ht.eq_or_lt with h0 | hpos
-  · subst h0
-    have h1 : HasDerivWithinAt (fun s => if 0 ≤ s then X s else X 0 + s • F 0) (F 0) (Ici 0) 0 :=
-      (hX 0 le_rfl).congr (fun s hs => if_pos hs) (if_pos le_rfl)
-    have hlin : HasDerivAt (fun s : ℝ => X 0 + s • F 0) (F 0) 0 := by
-      simpa using ((hasDerivAt_id (0 : ℝ)).smul_const (F 0)).const_add (X 0)
-    have h2 : HasDerivWithinAt (fun s => if 0 ≤ s then X s else X 0 + s • F 0) (F 0) (Iic 0) 0 := by
-      refine hlin.hasDerivWithinAt.congr (fun s hs => ?_) (by simp)
-      by_cases h : 0 ≤ s
-      · have : s = 0 := le_antisymm hs h
-        subst this; simp
-      · simp [h]
-    have := h2.union h1
-    rw [Set.Iic_union_Ici, hasDerivWithinAt_univ] at this
-    exact this
-  · refine ((hX t ht).hasDerivAt (Ici_mem_nhds hpos)).congr_of_eventuallyEq ?_
-    filter_upwards [lt_mem_nhds hpos] with s hs
-    simp [hs.le]
-
 section Local
 
 variable {n : ℕ} [NeZero n]
 
--- The logit choice along the ramp `q ↦ q β⃗ + p₀` is Lipschitz near every point.
-theorem exists_lipschitz_softmax (β p₀ : Fin n → ℝ) (μ q₀ : ℝ) :
-    ∃ K ρ : ℝ, 0 ≤ K ∧ 0 < ρ ∧ ∀ q, |q - q₀| < ρ →
-      ‖Real.softmax (fun i => (q * β i + p₀ i) / μ) -
-        Real.softmax (fun i => (q₀ * β i + p₀ i) / μ)‖ ≤ K * |q - q₀| := by
-  have hc : ContDiff ℝ 1 fun q : ℝ => Real.softmax (fun i => (q * β i + p₀ i) / μ) := by
-    refine contDiff_pi.2 fun i => ?_
-    simp only [Real.softmax]
-    refine (Real.contDiff_exp.comp (by fun_prop)).div
-      (ContDiff.sum fun j _ => Real.contDiff_exp.comp (by fun_prop)) fun q => ?_
-    exact (Finset.sum_pos (fun j _ => Real.exp_pos _) Finset.univ_nonempty).ne'
-  obtain ⟨K, U, hU, hK⟩ := hc.contDiffAt.exists_lipschitzOnWith (x := q₀)
-  obtain ⟨ρ, hρ, hball⟩ := Metric.mem_nhds_iff.1 hU
-  refine ⟨K, ρ, K.2, hρ, fun q hq => ?_⟩
-  have h1 : q ∈ U := hball (by rwa [Metric.mem_ball, Real.dist_eq])
-  have h2 : q₀ ∈ U := hball (Metric.mem_ball_self hρ)
-  have := hK.dist_le_mul q h1 q₀ h2
-  rwa [dist_eq_norm, Real.dist_eq] at this
-
 -- The distance of a state of the closed loop from the equilibrium `(Ī, R̄, q̄, x̄)`, with
 -- `x̄ = softmax ((q̄ β⃗ + p₀) / μ)` (sup norm on `x`).
-noncomputable def eqDist (P : Parameters n) (μ qbar : ℝ) (I R q : ℝ → ℝ) (x : ℝ → Fin n → ℝ)
+private noncomputable def eqDist (P : Parameters n) (μ qbar : ℝ) (I R q : ℝ → ℝ) (x : ℝ → Fin n → ℝ)
     (t : ℝ) : ℝ :=
   max (max |I t - P.Ibar| |R t - (1 - P.η) * (1 - P.σ / P.βbar)|)
     (max |q t - qbar| ‖x t - Real.softmax (fun i => (qbar * P.β i + P.payoffBase i) / μ)‖)
 
 -- Local exponential stability of the closed loop with the logit rule, for small `υ`.
 set_option maxHeartbeats 1000000 in
-theorem locallyExpStable {P : Parameters n} {μ qbar : ℝ} (hμ : 0 < μ) (hβ : ∀ i, 0 < P.β i)
+private theorem locallyExpStable {P : Parameters n} {μ qbar : ℝ} (hμ : 0 < μ) (hβ : ∀ i, 0 < P.β i)
     (hγ : 0 < P.γ) (hω : 0 < P.ω) (hκ : 0 < P.κ) (hσβ : P.σ < P.βbar)
     (hnc : ∃ i j, P.β i ≠ P.β j)
     (hqbar : P.β ⬝ᵥ Real.softmax (fun i => (qbar * P.β i + P.payoffBase i) / μ) = P.βbar)
@@ -541,7 +455,13 @@ theorem locallyExpStable {P : Parameters n} {μ qbar : ℝ} (hμ : 0 < μ) (hβ 
     · simpa [Z, reducedField] using hsol.infected s hs
     · simpa [Z, reducedField] using hsol.recovered s hs
     · simpa [Z, reducedField] using hsol.planner s hs
-    · have h1 := hasDerivWithinAt_dotProduct P.β (hxd s hs)
+    · have h1 : HasDerivWithinAt (fun τ => P.β ⬝ᵥ x τ) (P.β ⬝ᵥ (g (q s) - x s)) (Ici 0) s := by
+        have h2 := (Real.hasFDerivAt_dotProduct P.β (x s)).comp_hasDerivWithinAt s (hxd s hs)
+        rw [Real.dotL_apply] at h2
+        convert h2 using 1
+        · ext τ
+          simp [dotProduct_comm]
+        · rw [dotProduct_comm]
       have e : reducedField P μ (Z s) 3 = P.β ⬝ᵥ (g (q s) - x s) := by
         show P.β ⬝ᵥ Real.softmax (fun i => (q s * P.β i + P.payoffBase i) / μ) -
           P.β ⬝ᵥ x s = _
@@ -614,7 +534,7 @@ theorem locallyExpStable {P : Parameters n} {μ qbar : ℝ} (hμ : 0 < μ) (hβ 
     intro s hs
     have h1 := hcomp s hs 2
     simp only [Z, Zbar, reducedEq] at h1
-    simp only [Matrix.cons_val_two, Matrix.cons_val_succ, Matrix.cons_val_zero] at h1
+    simp only [Matrix.cons_val_two] at h1
     have h2 : Real.exp (-(α₀ * s)) ≤ 1 := Real.exp_le_one_iff.2 (by nlinarith)
     have h3 : d0 < ρ / c₀ := hd0.trans_le (min_le_right _ _)
     calc |q s - qbar| ≤ c₀ * Real.exp (-(α₀ * s)) * d0 := h1
@@ -648,7 +568,7 @@ theorem locallyExpStable {P : Parameters n} {μ qbar : ℝ} (hμ : 0 < μ) (hβ 
           _ ≤ K * |q s - qbar| := hKl (q s) (hqρ s hs)
       have h2 := hcomp s hs 2
       simp only [Z, Zbar, reducedEq] at h2
-      simp only [Matrix.cons_val_two, Matrix.cons_val_succ, Matrix.cons_val_zero] at h2
+      simp only [Matrix.cons_val_two] at h2
       rw [abs_mul, abs_of_pos (Real.exp_pos _)]
       calc Real.exp (α * s) * |g (q s) i - xbar i|
           ≤ Real.exp (α * s) * (K * (c₀ * Real.exp (-(α₀ * s)) * d0)) := by
@@ -663,7 +583,7 @@ theorem locallyExpStable {P : Parameters n} {μ qbar : ℝ} (hμ : 0 < μ) (hβ 
     have hdec := MathlibExt.Analysis.ODE.ComparisonBounds.abs_le_of_decay hlam hwd
       (fun s _ => by linarith) hgb ht
     have hw0 : |w 0| ≤ d0 := by
-      simp only [w, xt, le_refl, if_true, mul_zero, Real.exp_zero, one_mul]
+      simp only [w, xt, le_refl, ite_true, mul_zero, Real.exp_zero, one_mul]
       calc |x 0 i - xbar i| = ‖(x 0 - xbar) i‖ := by rw [Pi.sub_apply, Real.norm_eq_abs]
         _ ≤ ‖x 0 - xbar‖ := norm_le_pi_norm _ i
         _ ≤ d0 := (le_max_right _ _).trans (le_max_right _ _)
@@ -700,9 +620,56 @@ theorem locallyExpStable {P : Parameters n} {μ qbar : ℝ} (hμ : 0 < μ) (hβ 
   have hIfin := hfin 0 (by decide)
   have hRfin := hfin 1 (by decide)
   have hqfin := hfin 2 (by decide)
-  simp only [Z, Zbar, reducedEq, Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_two,
-    Matrix.cons_val_succ] at hIfin hRfin hqfin
+  simp only [Z, Zbar, reducedEq, Matrix.cons_val_zero, Matrix.cons_val_one,
+    Matrix.cons_val_two] at hIfin hRfin hqfin
   exact max_le (max_le hIfin hRfin) (max_le hqfin hxfin)
+
+
+-- The logit local rate (item 3 of `convergence_and_local_rate`): an equilibrium exists, and
+-- below a threshold `υ₀` on the weight every solution near it converges to it exponentially.
+theorem locallyExpStable_logit {P : Parameters n} {μ : ℝ} (hμ : 0 < μ) (hβ : ∀ i, 0 < P.β i)
+    (hγ : 0 < P.γ) (hω : 0 < P.ω) (hκ : 0 < P.κ) (hσβ : P.σ < P.βbar)
+    (hlo : ∃ i, P.β i < P.βbar) (hhi : ∃ j, P.βbar < P.β j) :
+    ∃ qbar : ℝ, P.β ⬝ᵥ choice (entropyPerturbation μ) (qbar • P.β + P.payoffBase) = P.βbar ∧
+      ∃ υ₀ > 0, ∀ υ : ℝ, 0 < υ → υ < υ₀ → ∃ δ C α : ℝ, 0 < δ ∧ 0 < C ∧ 0 < α ∧
+        ∀ I R q : ℝ → ℝ, ∀ x : ℝ → Fin n → ℝ,
+          IsSolution { P with υ := υ } (entropyPerturbation μ) I R q x →
+          max (max |I 0 - P.Ibar| |R 0 - (1 - P.η) * (1 - P.σ / P.βbar)|)
+              (max |q 0 - qbar| ‖x 0 - choice (entropyPerturbation μ) (qbar • P.β + P.payoffBase)‖)
+            < δ →
+          ∀ t, 0 ≤ t →
+            max (max |I t - P.Ibar| |R t - (1 - P.η) * (1 - P.σ / P.βbar)|)
+                (max |q t - qbar| ‖x t - choice (entropyPerturbation μ) (qbar • P.β + P.payoffBase)‖)
+              ≤ C * Real.exp (-(α * t)) *
+                max (max |I 0 - P.Ibar| |R 0 - (1 - P.η) * (1 - P.σ / P.βbar)|)
+                  (max |q 0 - qbar|
+                    ‖x 0 - choice (entropyPerturbation μ) (qbar • P.β + P.payoffBase)‖) := by
+  obtain ⟨-, qbar, hqbar⟩ := exists_qbar_of (P := P) (isAdmissiblePerturbation_entropy hμ) hlo hhi
+  obtain ⟨i₀, hi₀⟩ := hlo
+  obtain ⟨j₀, hj₀⟩ := hhi
+  have hnc : ∃ i j, P.β i ≠ P.β j := ⟨i₀, j₀, by linarith⟩
+  have hβbar : 0 < P.βbar := lt_trans (hβ i₀) hi₀
+  have hchoice : choice (entropyPerturbation μ) (qbar • P.β + P.payoffBase) =
+      Real.softmax (fun i => (qbar * P.β i + P.payoffBase i) / μ) := by
+    rw [choice_entropy hμ]
+    simp
+  refine ⟨qbar, hqbar, √(weightThresholdSq P μ qbar), ?_, fun υ hυ hυ₀ => ?_⟩
+  · exact Real.sqrt_pos.2 (weightThresholdSq_pos hγ hω hκ hσβ hβbar (slope_pos hμ hnc))
+  set P' : Parameters n := { P with υ := υ } with hP'
+  have hthr : weightThresholdSq P' μ qbar = weightThresholdSq P μ qbar := rfl
+  have hυ₀' : P'.υ ^ 2 < weightThresholdSq P' μ qbar := by
+    rw [hthr]
+    have h1 : υ ^ 2 < √(weightThresholdSq P μ qbar) ^ 2 := by gcongr
+    rwa [Real.sq_sqrt (weightThresholdSq_pos hγ hω hκ hσβ hβbar (slope_pos hμ hnc)).le] at h1
+  have hqbar' : P'.β ⬝ᵥ Real.softmax (fun i => (qbar * P'.β i + P'.payoffBase i) / μ) =
+      P'.βbar := by
+    show P.β ⬝ᵥ Real.softmax (fun i => (qbar * P.β i + P.payoffBase i) / μ) = P.βbar
+    rw [← hchoice]; exact hqbar
+  obtain ⟨δ, C, α, hδ, hC, hα, hdec⟩ :=
+    locallyExpStable (P := P') hμ hβ hγ hω hκ hσβ hnc hqbar' hυ hυ₀'
+  refine ⟨δ, C, α, hδ, hC, hα, fun I R q x hsol hd0 t ht => ?_⟩
+  rw [hchoice] at hd0 ⊢
+  exact hdec I R q x hsol hd0 t ht
 
 end Local
 
