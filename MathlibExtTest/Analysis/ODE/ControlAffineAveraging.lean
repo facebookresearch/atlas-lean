@@ -16,10 +16,12 @@ public import Mathlib.MeasureTheory.Function.Floor
 # Tests for `MathlibExt.Analysis.ODE.ControlAffineAveraging`
 
 Each definition is tested by unfolding it on concrete data: the control-affine field with two
-different modulations and two state-dependent input fields, `periodMean` with a non-unit period,
-admissibility with both bounds violated separately, solutions of a state-dependent and of a
-time-dependent system with near-miss non-solutions, and positive invariance of `[0, 1]` for the
-zero system but not for a constant drift. The main theorems are applied to concrete instances.
+different modulations and two state-dependent input fields, `periodMean` with a non-unit and a
+negative period, admissibility with both bounds violated separately and at a negative time,
+solutions of a state-dependent and of a time-dependent system with near-miss non-solutions, and
+positive invariance of `[0, 1]` for the zero system but not for a constant drift or a constant
+input field, and of `{0}` not for `x' = 2 √|x|`, one of whose solutions leaves it. The main
+theorems are applied to concrete instances.
 -/
 
 @[expose] public section
@@ -60,6 +62,10 @@ example : periodMean 3 (fun s => s ^ 2) = 3 := by
 example : periodMean 0 (fun s => s + 1) = 0 := by
   simp [periodMean]
 
+-- A negative period keeps the formula `T⁻¹ ∫₀ᵀ b`: `(-2)⁻¹ * ∫₀⁻² s ds = -1`.
+example : periodMean (-2) (fun s => s) = -1 := by
+  simp [periodMean, integral_id]; norm_num
+
 /-! ### `IsAdmissible` -/
 
 example : IsAdmissible (fun _ : Fin 1 => (0 : ℝ)) (fun _ => 2) (fun _ _ => 1) :=
@@ -76,6 +82,13 @@ example : ¬ IsAdmissible (fun _ : Fin 1 => (0 : ℝ)) (fun _ => 1) (fun _ _ => 
 example : ¬ IsAdmissible (fun _ : Fin 1 => (1 : ℝ)) (fun _ => 2) (fun _ _ => 0) := by
   intro h
   have := ((h 0).2 0).1
+  norm_num at this
+
+-- The bounds are checked at negative times too: the value `2` at `t = -1`.
+example : ¬ IsAdmissible (fun _ : Fin 1 => (0 : ℝ)) (fun _ => 1)
+    (fun _ t => if t < 0 then 2 else 0) := by
+  intro h
+  have := ((h 0).2 (-1)).2
   norm_num at this
 
 /-! ### `IsSolution` -/
@@ -136,6 +149,37 @@ example : ¬ IsPositivelyInvariant (fun _ : ℝ => 1) (fun (_ : Fin 1) (_ : ℝ)
       (fun t => t) := ⟨continuousOn_id, fun t _ => by simp [field]⟩
   have := h (fun _ _ => 0) (fun _ => ⟨measurable_const, fun _ => ⟨le_rfl, le_rfl⟩⟩) 0
     ⟨le_rfl, zero_le_one⟩ _ hsol 2 (by norm_num)
+  norm_num at this
+
+-- Every admissible modulation counts: the input field `1` with modulations in `[0, 1]` leaves
+-- `[0, 1]` under the modulation `1`, although it stays put under `0`.
+example : ¬ IsPositivelyInvariant (fun _ : ℝ => 0) (fun (_ : Fin 1) (_ : ℝ) => (1 : ℝ))
+    (fun _ => 0) (fun _ => 1) (Icc 0 1) := by
+  intro h
+  have hsol : IsSolution (fun _ : ℝ => 0) (fun (_ : Fin 1) (_ : ℝ) => (1 : ℝ)) (fun _ _ => 1) 0
+      (fun t => t) := ⟨continuousOn_id, fun t _ => by simp [field]⟩
+  have := h (fun _ _ => 1) (fun _ => ⟨measurable_const, fun _ => ⟨zero_le_one, le_rfl⟩⟩) 0
+    ⟨le_rfl, zero_le_one⟩ _ hsol 2 (by norm_num)
+  norm_num at this
+
+-- Every solution counts: `x' = 2 √|x|` from `0` is solved by `0`, which stays in `{0}`, and by
+-- `t ↦ t ^ 2`, which leaves it.
+example : ¬ IsPositivelyInvariant (fun x : ℝ => 2 * Real.sqrt |x|)
+    (fun (_ : Fin 1) (_ : ℝ) => (0 : ℝ)) (fun _ => 0) (fun _ => 0) {0} := by
+  intro h
+  have hsol : IsSolution (fun x : ℝ => 2 * Real.sqrt |x|) (fun (_ : Fin 1) (_ : ℝ) => (0 : ℝ))
+      (fun _ _ => 0) 0 (fun t => t ^ 2) := by
+    refine ⟨by fun_prop, fun t ht => ?_⟩
+    have hI : ∫ s in (0 : ℝ)..t, field (fun x : ℝ => 2 * Real.sqrt |x|)
+        (fun (_ : Fin 1) (_ : ℝ) => (0 : ℝ)) (fun _ _ => 0) s (s ^ 2) = t ^ 2 := by
+      rw [intervalIntegral.integral_congr (g := fun s => 2 * s) fun s hs => by
+        rw [uIcc_of_le ht] at hs
+        simp only [field, smul_zero, Finset.sum_const_zero, add_zero]
+        rw [abs_of_nonneg (sq_nonneg s), Real.sqrt_sq hs.1]]
+      rw [intervalIntegral.integral_const_mul, integral_id]; ring
+    rw [hI, zero_add]
+  have := h (fun _ _ => 0) (fun _ => ⟨measurable_const, fun _ => ⟨le_rfl, le_rfl⟩⟩) 0
+    (Set.mem_singleton _) _ hsol 1 zero_le_one
   norm_num at this
 
 /-! ### The theorems on concrete data -/
