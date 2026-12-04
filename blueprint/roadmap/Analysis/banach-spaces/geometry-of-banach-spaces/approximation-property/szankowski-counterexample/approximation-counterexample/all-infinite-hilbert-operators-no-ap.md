@@ -1,10 +1,10 @@
 # No AP for bounded operators on any infinite Hilbert space
 
-For \(\mathbb K=\mathbb R\) or \(\mathbb C\) and every infinite-dimensional \(\mathbb K\)-Hilbert space \(H\), the Banach space \(B_{\mathbb K}(H)\) fails the approximation property.
+For $\mathbb K=\mathbb R$ or $\mathbb C$ and every infinite-dimensional $\mathbb K$-Hilbert space $H$, the Banach space $B_{\mathbb K}(H)$ fails the approximation property.
 
 ## Proof sketch
 
-The complex separable case is the constructed theorem. Realify complex \(\ell^2\), using the real inner product \({\rm Re}\langle x,y\rangle\). Its full real operator space projects onto the underlying real complex operator space. Real AP there would give complex AP by the scalar comparison, a contradiction. The real Hilbert isometry transfers this to real \(\ell^2\). Finally apply the norm-one separable operator corner and AP permanence for complemented subspaces and linear isomorphisms.
+The complex separable case is the constructed theorem. Realify complex $\ell^2$, using the real inner product $\operatorname{Re}\langle x,y\rangle$. Its full real operator space projects onto the underlying real complex operator space. Real AP there would give complex AP by the scalar comparison, a contradiction. The real Hilbert isometry transfers this to real $\ell^2$. Finally apply the norm-one separable operator corner and AP permanence for complemented subspaces and linear isomorphisms.
 
 ## Depends on
 

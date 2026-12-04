@@ -1,10 +1,10 @@
 # The stage operator and functional pairs
 
-Under the normalized prefix decomposition, set \(x^s=U_{s,s}\otimes Y_{>s}\in B(H_0)\), \(\tau_s(T)=\langle1,T1\rangle\) on the tail, and \(\psi_s=|D_s|^{-1}\Lambda_{U_{s,s},\tau_s}\). Then \(\|x^s\|=\|\psi_s\|=1\) and \(\psi_s(x^s)=1\).
+Under the normalized prefix decomposition, set $x^s=U_{s,s}\otimes Y_{>s}\in B(H_0)$, $\tau_s(T)=\langle1,T1\rangle$ on the tail, and $\psi_s=|D_s|^{-1}\Lambda_{U_{s,s},\tau_s}$. Then $\|x^s\|=\|\psi_s\|=1$ and $\psi_s(x^s)=1$.
 
 ## Construction
 
-Both operator factors are unitary and the constant vector witnesses nontriviality. The column nuclear estimate gives \(\nu(U_{s,s})\le|D_s|\), while \(\|\tau_s\|=1\) by Cauchy–Schwarz and evaluation at the identity. Thus \(\|\psi_s\|\le1\). Evaluation gives \(|D_s|^{-1}\operatorname{Tr}(U_{s,s}^*U_{s,s})\tau_s(Y_{>s})=1\), proving equality.
+Both operator factors are unitary and the constant vector witnesses nontriviality. The column nuclear estimate gives $\nu(U_{s,s})\le|D_s|$, while $\|\tau_s\|=1$ by Cauchy–Schwarz and evaluation at the identity. Thus $\|\psi_s\|\le1$. Evaluation gives $|D_s|^{-1}\operatorname{Tr}(U_{s,s}^*U_{s,s})\tau_s(Y_{>s})=1$, proving equality.
 
 ## Depends on
 

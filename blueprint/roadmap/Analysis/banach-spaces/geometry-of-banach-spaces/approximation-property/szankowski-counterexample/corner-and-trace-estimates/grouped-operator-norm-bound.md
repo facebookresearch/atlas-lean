@@ -1,10 +1,10 @@
 # The grouped operator norm bound
 
-For every \(m\) and \(n\ge2\), each grouped stage operator and its diagonal lift have norm at most \(Q_n^{-1}q_n^{15/32}\).
+For every $m$ and $n\ge2$, each grouped stage operator and its diagonal lift have norm at most $Q_n^{-1}q_n^{15/32}$.
 
 ## Proof sketch
 
-For \(m>n\), use the common late-stage block form and the orthogonal-block norm identity; only \(h\ne g\) occurs, so each current block is a cross block. For \(m\le n\), the star label differs from \(g\), so the same cross estimate applies. The amplification identity handles the outer Hilbert tail and the diagonal norm identity handles all copies.
+For $m>n$, use the common late-stage block form and the orthogonal-block norm identity; only $h\ne g$ occurs, so each current block is a cross block. For $m\le n$, the star label differs from $g$, so the same cross estimate applies. The amplification identity handles the outer Hilbert tail and the diagonal norm identity handles all copies.
 
 ## Depends on
 

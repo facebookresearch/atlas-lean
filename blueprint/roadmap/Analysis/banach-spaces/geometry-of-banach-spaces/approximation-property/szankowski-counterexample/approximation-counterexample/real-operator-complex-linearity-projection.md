@@ -1,10 +1,10 @@
 # Projection onto complex-linear bounded operators
 
-For a complex normed space \(E\), let \(Jx=ix\) on its underlying real space. The real-linear map \(P(T)=(T-JTJ)/2\) on \(B_{\mathbb R}(E_{\mathbb R})\) is a contractive projection. Its range, with the operator norm, is the underlying real space of the complex-linear bounded endomorphisms of \(E\).
+For a complex normed space $E$, let $Jx=ix$ on its underlying real space. The real-linear map $P(T)=(T-JTJ)/2$ on $B_{\mathbb R}(E_{\mathbb R})$ is a contractive projection. Its range, with the operator norm, is the underlying real space of the complex-linear bounded endomorphisms of $E$.
 
 ## Proof sketch
 
-The map \(T\mapsto-JTJ\) is an isometric involution; averaging it with the identity gives the projection. Its fixed points commute with \(J\), which is equivalent to complex linearity by writing a scalar in real and imaginary parts. Real and complex operator norms test the same normed vectors. This proof needs no inner product or completeness.
+The map $T\mapsto-JTJ$ is an isometric involution; averaging it with the identity gives the projection. Its fixed points commute with $J$, which is equivalent to complex linearity by writing a scalar in real and imaginary parts. Real and complex operator norms test the same normed vectors. This proof needs no inner product or completeness.
 
 ## Depends on
 

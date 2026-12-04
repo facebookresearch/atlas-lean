@@ -1,10 +1,10 @@
 # Finite Hilbert projective matrix norm
 
-For a complex \(r\times c\) matrix \(A\), use the Euclidean operator norm \(\|A\|_{\rm op}\) from \(\mathbb C^c\) to \(\mathbb C^r\). Define its finite Hilbert projective matrix norm by \(\nu(A)=\inf\{\sum_j\|u_j\|_2\|v_j\|_2:A=\sum_j u_jv_j^*\}\), with finite presentations. Equivalently, the second tensor factor is the continuous dual of \(\mathbb C^c\). This formula gives a genuine norm, including zero-dimensional matrix spaces.
+For a complex $r\times c$ matrix $A$, use the Euclidean operator norm $\|A\|_{\mathrm{op}}$ from $\mathbb C^c$ to $\mathbb C^r$. Define its finite Hilbert projective matrix norm by $\nu(A)=\inf\{\sum_j\|u_j\|_2\|v_j\|_2:A=\sum_j u_jv_j^*\}$, with finite presentations. Equivalently, the second tensor factor is the continuous dual of $\mathbb C^c$. This formula gives a genuine norm, including zero-dimensional matrix spaces.
 
 ## Construction
 
-Columns give a finite presentation. Cauchy–Schwarz bounds the operator norm by every presentation cost, giving nondegeneracy. Concatenation gives the triangle inequality; scaling presentations in both directions gives absolute homogeneity. The empty presentation handles zero. The conjugation in \(v_j^*\) fixes the complex-dual convention.
+Columns give a finite presentation. Cauchy–Schwarz bounds the operator norm by every presentation cost, giving nondegeneracy. Concatenation gives the triangle inequality; scaling presentations in both directions gives absolute homogeneity. The empty presentation handles zero. The conjugation in $v_j^*$ fixes the complex-dual convention.
 
 ## Depends on
 

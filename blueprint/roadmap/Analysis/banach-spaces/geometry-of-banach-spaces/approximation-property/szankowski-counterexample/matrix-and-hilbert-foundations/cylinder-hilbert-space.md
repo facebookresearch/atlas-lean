@@ -1,6 +1,6 @@
 # The cylinder-function Hilbert space
 
-For \(n\ge0\), let \(\mathscr C_{>n}\) be the complex cylinder functions on \(\prod_{k>n}K_k\). For functions depending through \(t\), set \(\langle f,g\rangle=|D_{n,t}|^{-1}\sum_{a\in D_{n,t}}\overline{f(a)}g(a)\), where \(D_{n,t}=\prod_{k=n+1}^tK_k\). These compatible genuine inner products define the separable Hilbert completion \(H_{>n}\), with unit vector \(1\); write \(H_0=H_{>0}\).
+For $n\ge0$, let $\mathscr C_{>n}$ be the complex cylinder functions on $\prod_{k>n}K_k$. For functions depending through $t$, set $\langle f,g\rangle=|D_{n,t}|^{-1}\sum_{a\in D_{n,t}}\overline{f(a)}g(a)$, where $D_{n,t}=\prod_{k=n+1}^tK_k$. These compatible genuine inner products define the separable Hilbert completion $H_{>n}$, with unit vector $1$; write $H_0=H_{>0}$.
 
 ## Construction
 

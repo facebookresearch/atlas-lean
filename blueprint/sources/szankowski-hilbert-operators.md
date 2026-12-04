@@ -8,9 +8,9 @@ This bounded source slice develops the published complex B(H) counterexample, it
 
 ## Construction and normalization
 
-The matrix norms use Euclidean complex coordinate spaces and finite projective presentations. The prefix Hilbert basis is \(\sqrt{|D_n|}1_a\), and the finite trace functional has factor \(1/|D_m|\). The finite fields supply index sets; the operators have real sign matrices acting on complex Hilbert spaces.
+The matrix norms use Euclidean complex coordinate spaces and finite projective presentations. The prefix Hilbert basis is $\sqrt{|D_n|}1_a$, and the finite trace functional has factor $1/|D_m|$. The finite fields supply index sets; the operators have real sign matrices acting on complex Hilbert spaces.
 
-The next-coordinate labels lie in \(K_{n+1}\), and the full \(U_{s,t}\) matrix domain is \(D_t\). Raw Hadamard row and column sums are \(\sqrt q\), as in (2.3); the printed 1 in (5.6) is replaced by the direct base-matrix computation. The controlled factorization ends at \(\Gamma_{s-1}\), the last defined factor. Each correction is checked against the displayed construction and its explicit entry calculation.
+The next-coordinate labels lie in $K_{n+1}$, and the full $U_{s,t}$ matrix domain is $D_t$. Raw Hadamard row and column sums are $\sqrt q$, as in (2.3); the printed 1 in (5.6) is replaced by the direct base-matrix computation. The controlled factorization ends at $\Gamma_{s-1}$, the last defined factor. Each correction is checked against the displayed construction and its explicit entry calculation.
 
 The functionals lie in the full Banach dual and use one fixed cofinite ultrafilter. Finite trace/tail pairings are constructed explicitly. The block norm proof covers infinite Hilbert factors by finite-dimensional spans; only nonzero orthogonal blocks enter its maximum, with value0 for an empty active family.
 

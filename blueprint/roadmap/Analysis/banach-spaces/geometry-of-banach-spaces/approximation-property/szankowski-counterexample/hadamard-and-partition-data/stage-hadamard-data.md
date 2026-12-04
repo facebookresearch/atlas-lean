@@ -1,10 +1,10 @@
 # Hadamard data at every stage
 
-At each level \(n\), choose distinct graph-family labels for \(K_{n+1}\cup\{\star\}\), and denote the corresponding matrices and partitions by \(V_g^{(n)},\mathcal V_g^{(n)}\). This is possible because \(q_{n+1}^2+1\le q_n^4\). All selected data satisfy the matching and cross-block estimates with parameter \(q_n\).
+At each level $n$, choose distinct graph-family labels for $K_{n+1}\cup\{\star\}$, and denote the corresponding matrices and partitions by $V_g^{(n)},\mathcal V_g^{(n)}$. This is possible because $q_{n+1}^2+1\le q_n^4$. All selected data satisfy the matching and cross-block estimates with parameter $q_n$.
 
 ## Construction
 
-Inject the finite label set into the \(q_n^4\) graph matrices. The strict integer inequality \(q_{n+1}<q_n^2\) leaves room for the star label. The selected index set is \(K_{n+1}\), which is the domain needed in the next-coordinate kernel.
+Inject the finite label set into the $q_n^4$ graph matrices. The strict integer inequality $q_{n+1}<q_n^2$ leaves room for the star label. The selected index set is $K_{n+1}$, which is the domain needed in the next-coordinate kernel.
 
 ## Depends on
 

@@ -1,10 +1,10 @@
 # A contractive countable Hilbert corner
 
-Every infinite-dimensional Hilbert space \(H\) over \(\mathbb K=\mathbb R\) or \(\mathbb C\) has a closed subspace \(H_c\cong\ell^2(\mathbb N,\mathbb K)\). Zero extension embeds \(B_{\mathbb K}(H_c)\) isometrically into \(B_{\mathbb K}(H)\), as the range of a projection of norm exactly one.
+Every infinite-dimensional Hilbert space $H$ over $\mathbb K=\mathbb R$ or $\mathbb C$ has a closed subspace $H_c\cong\ell^2(\mathbb N,\mathbb K)$. Zero extension embeds $B_{\mathbb K}(H_c)$ isometrically into $B_{\mathbb K}(H)$, as the range of a projection of norm exactly one.
 
 ## Proof sketch
 
-Recursively choose a vector outside the finite span of the previous ones, subtract its finite-span orthogonal projection, and normalize. The resulting countable orthonormal family has a separable infinite-dimensional closed span. Apply the existing Hilbert isometry theorem. If \(i:H_c\to H\) and \(p:H\to H_c\) are inclusion and orthogonal projection, define \(E(S)=iSp\), \(R(T)=pTi\). Both are contractions and \(RE=I\), so \(E\) is isometric and \(ER\) is a contractive projection. It fixes the nonzero operator \(E(I)\), giving norm one.
+Recursively choose a vector outside the finite span of the previous ones, subtract its finite-span orthogonal projection, and normalize. The resulting countable orthonormal family has a separable infinite-dimensional closed span. Apply the existing Hilbert isometry theorem. If $i:H_c\to H$ and $p:H\to H_c$ are inclusion and orthogonal projection, define $E(S)=iSp$, $R(T)=pTi$. Both are contractions and $RE=I$, so $E$ is isometric and $ER$ is a contractive projection. It fixes the nonzero operator $E(I)$, giving norm one.
 
 ## Depends on
 

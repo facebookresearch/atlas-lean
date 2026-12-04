@@ -1,6 +1,6 @@
 # The infinite tail Hadamard unitary
 
-The compatible finite products \(Y_{s+1}\otimes\cdots\otimes Y_t\) on tail cylinder functions extend to a selfadjoint unitary \(Y_{>s}\) on \(H_{>s}\), fixing \(1\).
+The compatible finite products $Y_{s+1}\otimes\cdots\otimes Y_t$ on tail cylinder functions extend to a selfadjoint unitary $Y_{>s}$ on $H_{>s}$, fixing $1$.
 
 ## Construction
 

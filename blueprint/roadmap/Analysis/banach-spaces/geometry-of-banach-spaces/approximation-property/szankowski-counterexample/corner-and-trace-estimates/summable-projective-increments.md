@@ -1,10 +1,10 @@
 # Summable projective increments of the certificate
 
-For \(n\ge2\), \(\|\beta_n-\beta_{n+1}\|_\pi\le2q_n^{-1/32}\).
+For $n\ge2$, $\|\beta_n-\beta_{n+1}\|_\pi\le2q_n^{-1/32}$.
 
 ## Proof sketch
 
-Sign averaging and the grouped norm bounds give cost \(Q_n^{-4}q_{n+1}^{-2}q_n^{31/32}\) per group. Multiply by the exact group count and use \(Q_n=Q_{n-1}q_n\); each refinement costs at most \(q_n^{-1/32}\). Add the two refinements.
+Sign averaging and the grouped norm bounds give cost $Q_n^{-4}q_{n+1}^{-2}q_n^{31/32}$ per group. Multiply by the exact group count and use $Q_n=Q_{n-1}q_n$; each refinement costs at most $q_n^{-1/32}$. Add the two refinements.
 
 ## Depends on
 

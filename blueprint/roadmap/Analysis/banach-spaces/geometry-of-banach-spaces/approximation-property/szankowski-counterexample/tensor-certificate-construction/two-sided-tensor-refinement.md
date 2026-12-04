@@ -1,6 +1,6 @@
 # The two-sided telescoping refinement
 
-The refinements satisfy \(\beta_n-\gamma_n=\sum_{a,b\in D_n,g\in K_{n+1}}F_{a;b,g}\otimes Z_{a;b,g}\) and \(\gamma_n-\beta_{n+1}=\sum_{a\in D_n,b\in D_{n+1},g\in K_{n+1}}F_{a,g;b}\otimes Z_{a,g;b}\).
+The refinements satisfy $\beta_n-\gamma_n=\sum_{a,b\in D_n,g\in K_{n+1}}F_{a;b,g}\otimes Z_{a;b,g}$ and $\gamma_n-\beta_{n+1}=\sum_{a\in D_n,b\in D_{n+1},g\in K_{n+1}}F_{a,g;b}\otimes Z_{a,g;b}$.
 
 ## Proof sketch
 

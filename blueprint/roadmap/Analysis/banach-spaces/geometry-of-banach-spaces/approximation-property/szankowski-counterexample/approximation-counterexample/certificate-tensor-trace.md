@@ -1,10 +1,10 @@
 # The certificate tensors have trace one
 
-The projective-tensor trace satisfies \(\tau(\beta_n)=1\) for every \(n\ge1\).
+The projective-tensor trace satisfies $\tau(\beta_n)=1$ for every $n\ge1$.
 
 ## Proof sketch
 
-Different same-level corners annihilate under functional evaluation. Hence the sum of diagonal pairings equals the pairing of the two full corner sums, which is the ultralimit of \(\psi_m(x^m)=1\). Prefix projections sum to the identity, and finite sums commute with the one fixed ultralimit.
+Different same-level corners annihilate under functional evaluation. Hence the sum of diagonal pairings equals the pairing of the two full corner sums, which is the ultralimit of $\psi_m(x^m)=1$. Prefix projections sum to the identity, and finite sums commute with the one fixed ultralimit.
 
 ## Depends on
 

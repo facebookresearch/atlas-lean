@@ -1,10 +1,10 @@
 # Row-column sign averaging bounds a tensor block
 
-For a finite group sum \(\delta=\sum_{(a,b)\in H}f_{ab}\otimes z_{ab}\), suppose independent row and column sign changes leave both signed-sum norms equal to their unsigned-sum norms. Then \(\|\delta\|_\pi\le\|\sum_Hf_{ab}\|\,\|\sum_Hz_{ab}\|\).
+For a finite group sum $\delta=\sum_{(a,b)\in H}f_{ab}\otimes z_{ab}$, suppose independent row and column sign changes leave both signed-sum norms equal to their unsigned-sum norms. Then $\|\delta\|_\pi\le\|\sum_Hf_{ab}\| \|\sum_Hz_{ab}\|$.
 
 ## Proof sketch
 
-Average \((\sum_H\epsilon_a\eta_bf_{ab})\otimes(\sum_H\epsilon_a\eta_bz_{ab})\) over all row and column signs. Orthogonality of signs deletes every unequal label pair and leaves \(\delta\). The invariant two norms bound the cost of each averaged rank-one tensor.
+Average $(\sum_H\epsilon_a\eta_bf_{ab})\otimes(\sum_H\epsilon_a\eta_bz_{ab})$ over all row and column signs. Orthogonality of signs deletes every unequal label pair and leaves $\delta$. The invariant two norms bound the cost of each averaged rank-one tensor.
 
 ## Depends on
 

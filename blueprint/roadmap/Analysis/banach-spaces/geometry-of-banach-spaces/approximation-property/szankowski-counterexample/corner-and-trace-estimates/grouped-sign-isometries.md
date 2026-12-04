@@ -4,7 +4,7 @@ Each boundary group's functional sum and deleted-child vector sum retain their n
 
 ## Proof sketch
 
-Use diagonal cylinder sign unitaries on \(H_0\) and their copywise lifts. Left and right multiplication give an isometric involution on \(X\), and precomposition gives one on its full dual. On the coordinate with child fixed to \(g\), extend its sign from the coarse prefix; on the other coordinate use the full index. This changes every summand by exactly the required sign, including all deleted children. Apply the involution twice.
+Use diagonal cylinder sign unitaries on $H_0$ and their copywise lifts. Left and right multiplication give an isometric involution on $X$, and precomposition gives one on its full dual. On the coordinate with child fixed to $g$, extend its sign from the coarse prefix; on the other coordinate use the full index. This changes every summand by exactly the required sign, including all deleted children. Apply the involution twice.
 
 ## Depends on
 

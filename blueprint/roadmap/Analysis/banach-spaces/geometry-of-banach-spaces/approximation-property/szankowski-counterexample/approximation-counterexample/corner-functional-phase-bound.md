@@ -1,10 +1,10 @@
 # Arbitrary corner phases give a bounded functional sum
 
-For unit complex phases \(\sigma_{ab}\) at level \(n\), \(\|\sum_{a,b\in D_n}\sigma_{ab}F_{a;b}\|\le1\).
+For unit complex phases $\sigma_{ab}$ at level $n$, $\|\sum_{a,b\in D_n}\sigma_{ab}F_{a;b}\|\le1$.
 
 ## Proof sketch
 
-At every \(m\ge n\), the finite trace density changes the flat matrix entries only by conjugate unit phases. Every column still has norm one, so its projective matrix norm is at most \(|D_m|\). Divide by that dimension in the trace formula and use the unit tail state. The ultrafilter ignores the finitely many earlier stages.
+At every $m\ge n$, the finite trace density changes the flat matrix entries only by conjugate unit phases. Every column still has norm one, so its projective matrix norm is at most $|D_m|$. Divide by that dimension in the trace formula and use the unit tail state. The ultrafilter ignores the finitely many earlier stages.
 
 ## Depends on
 

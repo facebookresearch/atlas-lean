@@ -1,10 +1,10 @@
 # The exact number of boundary groups
 
-Each one-sided refinement has exactly \(q_{n+1}^2q_n^3Q_{n-1}^4\) boundary groups, and these groups partition its tensor summands.
+Each one-sided refinement has exactly $q_{n+1}^2q_n^3Q_{n-1}^4$ boundary groups, and these groups partition its tensor summands.
 
 ## Proof sketch
 
-Count the next-child label, two current scalar labels, two partition blocks of size-count \(\sqrt{q_n}\), and two prefixes of cardinal \(Q_{n-1}^2\). Each summand determines all choices uniquely.
+Count the next-child label, two current scalar labels, two partition blocks of size-count $\sqrt{q_n}$, and two prefixes of cardinal $Q_{n-1}^2$. Each summand determines all choices uniquely.
 
 ## Depends on
 

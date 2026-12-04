@@ -1,10 +1,10 @@
 # Every same-level corner has the required small norm
 
-For \(a,b\in D_n\), every stage corner \(Q_{a;b}x^m\) has norm \(Q_n^{-1}\), and therefore \(\|X_{a;b}\|=Q_n^{-1}\).
+For $a,b\in D_n$, every stage corner $Q_{a;b}x^m$ has norm $Q_n^{-1}$, and therefore $\|X_{a;b}\|=Q_n^{-1}$.
 
 ## Proof sketch
 
-If \(m\le n\), the corner is a flat scalar of modulus \(Q_n^{-1}\), a matrix unit and a unitary tail. If \(m>n\), extract the fixed prefix scalar \(Q_{n-1}^{-1}\); current row-column phases leave \(q_n^{-1}O_{n+1}^m\). Apply the amplification norm identity to the nonzero outer Hilbert tail, and then the diagonal norm identity.
+If $m\le n$, the corner is a flat scalar of modulus $Q_n^{-1}$, a matrix unit and a unitary tail. If $m>n$, extract the fixed prefix scalar $Q_{n-1}^{-1}$; current row-column phases leave $q_n^{-1}O_{n+1}^m$. Apply the amplification norm identity to the nonzero outer Hilbert tail, and then the diagonal norm identity.
 
 ## Depends on
 

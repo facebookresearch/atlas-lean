@@ -1,10 +1,10 @@
 # Rank-one blocks and orthogonal ranges of the base Hadamard
 
-For \(S_i=\{i\}\times[m]\) and \(J_j=\{j\}\times[m]\), the block \(P_{S_i}WP_{J_j}\) has rank one and both norms equal to \(m=\sqrt q\). For fixed \(i\), its ranges for distinct \(j\) are orthogonal.
+For $S_i=\{i\}\times[m]$ and $J_j=\{j\}\times[m]$, the block $P_{S_i}WP_{J_j}$ has rank one and both norms equal to $m=\sqrt q$. For fixed $i$, its ranges for distinct $j$ are orthogonal.
 
 ## Proof sketch
 
-The block is the outer product of column \(j\) of \(A\) and row \(i\) of \(A\), each of norm \(\sqrt m\). Its single presentation has cost \(m\). On the unit vector obtained by dividing the row vector by \(\sqrt m\), its image has norm \(m\); Cauchy–Schwarz bounds the operator norm above by \(m\), and bounds every nuclear presentation below by \(m\). Orthogonality of distinct columns gives the range assertion.
+The block is the outer product of column $j$ of $A$ and row $i$ of $A$, each of norm $\sqrt m$. Its single presentation has cost $m$. On the unit vector obtained by dividing the row vector by $\sqrt m$, its image has norm $m$; Cauchy–Schwarz bounds the operator norm above by $m$, and bounds every nuclear presentation below by $m$. Orthogonality of distinct columns gives the range assertion.
 
 ## Depends on
 

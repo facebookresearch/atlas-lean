@@ -1,10 +1,10 @@
 # The grouped functional norm bound
 
-For \(m>n\ge2\), each grouped stage functional has norm at most \(Q_n^{-3}q_{n+1}^{-2}\sqrt{q_n}\). Its full-dual ultralimit functional has the same bound.
+For $m>n\ge2$, each grouped stage functional has norm at most $Q_n^{-3}q_{n+1}^{-2}\sqrt{q_n}$. Its full-dual ultralimit functional has the same bound.
 
 ## Proof sketch
 
-The matching current block has projective matrix norm \(\sqrt{q_n}\). The tail partial isometry has at most \((Q_m/(Q_nq_{n+1}))^2\) nonzero unit columns, so the column bound gives that presentation cost. Tensor the finite presentations, whose Euclidean vector norms multiply, include the scalar \(Q_n^{-1}\), and divide by \(|D_m|=Q_m^2\) in the trace functional. The cofinite ultrafilter removes the earlier stages; all stage sums are uniformly bounded by the finite number of summands.
+The matching current block has projective matrix norm $\sqrt{q_n}$. The tail partial isometry has at most $(Q_m/(Q_nq_{n+1}))^2$ nonzero unit columns, so the column bound gives that presentation cost. Tensor the finite presentations, whose Euclidean vector norms multiply, include the scalar $Q_n^{-1}$, and divide by $|D_m|=Q_m^2$ in the trace functional. The cofinite ultrafilter removes the earlier stages; all stage sums are uniformly bounded by the finite number of summands.
 
 ## Depends on
 

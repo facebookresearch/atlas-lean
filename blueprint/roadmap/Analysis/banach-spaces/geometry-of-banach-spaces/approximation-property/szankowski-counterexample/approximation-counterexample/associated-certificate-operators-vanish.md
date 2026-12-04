@@ -1,10 +1,10 @@
 # The associated certificate operators vanish in norm
 
-For the inherited associated-operator map \(\Phi\), \(\|\Phi(\beta_n)\|\le Q_n^{-1}\), so these operators tend to zero in norm on \(X=B(\mathcal H)\).
+For the inherited associated-operator map $\Phi$, $\|\Phi(\beta_n)\|\le Q_n^{-1}$, so these operators tend to zero in norm on $X=B(\mathcal H)$.
 
 ## Proof sketch
 
-For \(x\in X\), choose phases making the finite sum of functional values equal to \(\sum_{a,b}|F_{a;b}(x)|\). The phase bound gives that sum at most \(\|x\|\). Multiply by the common vector norm \(Q_n^{-1}\). The products \(Q_n\) tend to infinity.
+For $x\in X$, choose phases making the finite sum of functional values equal to $\sum_{a,b}|F_{a;b}(x)|$. The phase bound gives that sum at most $\|x\|$. Multiply by the common vector norm $Q_n^{-1}$. The products $Q_n$ tend to infinity.
 
 ## Depends on
 

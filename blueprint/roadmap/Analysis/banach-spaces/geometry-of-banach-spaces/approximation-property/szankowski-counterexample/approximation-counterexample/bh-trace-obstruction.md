@@ -1,10 +1,10 @@
 # The projective trace obstruction in B(mathcalH)
 
-There is \(u\in X^*\widehat\otimes_\pi X\), for \(X=B(\mathcal H)\), with \(\tau(u)=1\) and \(\Phi(u)=0\).
+There is $u\in X^*\widehat\otimes_\pi X$, for $X=B(\mathcal H)$, with $\tau(u)=1$ and $\Phi(u)=0$.
 
 ## Proof sketch
 
-Start at \(\beta_2\). The projective increments are bounded by the summable series \(2q_n^{-1/32}\), so they define a limit in the completed tensor space. The bounded trace and associated-operator maps pass to the limit; their values are respectively one and zero.
+Start at $\beta_2$. The projective increments are bounded by the summable series $2q_n^{-1/32}$, so they define a limit in the completed tensor space. The bounded trace and associated-operator maps pass to the limit; their values are respectively one and zero.
 
 ## Depends on
 

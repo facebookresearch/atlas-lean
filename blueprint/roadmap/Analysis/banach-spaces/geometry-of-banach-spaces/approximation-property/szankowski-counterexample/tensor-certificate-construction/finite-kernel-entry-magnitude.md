@@ -1,10 +1,10 @@
 # Flat entry magnitudes of the finite kernels
 
-Every entry of \(U_{s,t}\) has modulus \(Q_t^{-1}\). Its dimension is \(Q_t^2\), so every Euclidean column has norm one.
+Every entry of $U_{s,t}$ has modulus $Q_t^{-1}$. Its dimension is $Q_t^2$, so every Euclidean column has norm one.
 
 ## Proof sketch
 
-Each raw Hadamard entry is a sign. Each factor \(W_k\) or \(Y_k\) contributes modulus \(q_k^{-1}\). Multiply these factors and count \(Q_t^2\) entries in a column.
+Each raw Hadamard entry is a sign. Each factor $W_k$ or $Y_k$ contributes modulus $q_k^{-1}$. Multiply these factors and count $Q_t^2$ entries in a column.
 
 ## Depends on
 
