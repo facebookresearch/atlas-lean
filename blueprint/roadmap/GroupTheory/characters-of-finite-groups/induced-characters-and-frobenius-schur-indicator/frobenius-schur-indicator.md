@@ -8,6 +8,10 @@ Let $G$ be a finite group and $V$ an irreducible finite-dimensional complex repr
 
 Each irreducible $V$ is of exactly one of these types. The *Frobenius–Schur indicator* $\mathrm{FS}(V)$ is $0$, $1$ or $-1$ according as $V$ is of complex, real or quaternionic type.
 
+## Remarks
+
+That $\mathrm{FS}(V)$ is $1$, $0$ or $-1$ exactly when $V$ is of real, complex or quaternionic type is stated in [the indicator of real type](frobenius-schur-indicator-eq-one-iff.md), [the indicator of complex type](frobenius-schur-indicator-eq-zero-iff.md) and [the indicator of quaternionic type](frobenius-schur-indicator-eq-neg-one-iff.md), and that it takes only these three values in [the values of the indicator](frobenius-schur-indicator-eq-zero-or-eq.md).
+
 ## Depends on
 
 - [Character of a representation](../../../RepresentationTheory/finite-group-representations/characters-of-representations/representation-character.md), for representations of $G$ (irreducibility and duals are used as in the cited source; no general definition page for them is linked)
