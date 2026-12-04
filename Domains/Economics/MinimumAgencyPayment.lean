@@ -10,10 +10,8 @@ module
 
 public import Domains.Economics.HiddenAction
 public import Mathlib.Data.Matrix.Mul
-import Mathlib.Data.Fintype.EquivFin
 import Mathlib.Tactic.Linarith
-import MathlibExt.Analysis.Convex.LinearProgrammingDuality
-import MathlibExt.Analysis.Convex.LinearProgrammingWeakDuality
+import MathlibExt.Analysis.Convex.LinearProgrammingFiniteIndices
 
 /-!
 # Minimum expected payments in finite hidden-action agency
@@ -109,60 +107,21 @@ theorem minPayIR_feasible_iff (outside : ℝ) (a : A) (w : O → ℝ) :
     have h := (M.minPay_feasible_iff a w).2 ⟨hw, hbr⟩
     exact ⟨hw, fun j => Option.rec (hir.2 hp) h.2 j⟩
 
--- The existing duality results use `Fin` on both axes. Reindex only at this boundary.
-private theorem exists_matrix_max [Finite A] (L : Matrix A O ℝ) (b : A → ℝ)
-    (c : O → ℝ) (hfeas : ∃ w : O → ℝ, (∀ o, 0 ≤ w o) ∧ ∀ j, (L.mulVec w) j ≤ b j)
-    (hbd : ∀ w : O → ℝ, (∀ o, 0 ≤ w o) → c ⬝ᵥ w ≤ 0) :
-    ∃ w : O → ℝ, (∀ o, 0 ≤ w o) ∧ (∀ j, (L.mulVec w) j ≤ b j) ∧
-      ∀ v : O → ℝ, (∀ o, 0 ≤ v o) → (∀ j, (L.mulVec v) j ≤ b j) → c ⬝ᵥ v ≤ c ⬝ᵥ w := by
-  let := Fintype.ofFinite A
-  let er := Fintype.equivFin A
-  let eo := Fintype.equivFin O
-  let L' := Matrix.reindex er eo L
-  let b' := b ∘ er.symm
-  let c' := c ∘ eo.symm
-  have hmul (x : Fin (Fintype.card O) → ℝ) (j : Fin (Fintype.card A)) :
-      (L'.mulVec x) j = (L.mulVec (x ∘ eo)) (er.symm j) := by
-    change (∑ i, L (er.symm j) (eo.symm i) * x i) = ∑ o, L (er.symm j) o * x (eo o)
-    simpa only [Equiv.apply_symm_apply] using
-      eo.symm.sum_comp (fun o => L (er.symm j) o * x (eo o))
-  have hobj (x : Fin (Fintype.card O) → ℝ) : c' ⬝ᵥ x = c ⬝ᵥ (x ∘ eo) := by
-    change (∑ i, c (eo.symm i) * x i) = ∑ o, c o * x (eo o)
-    simpa only [Equiv.apply_symm_apply] using eo.symm.sum_comp (fun o => c o * x (eo o))
-  have hrows (x : Fin (Fintype.card O) → ℝ) :
-      (∀ j, (L'.mulVec x) j ≤ b' j) ↔ ∀ j, (L.mulVec (x ∘ eo)) j ≤ b j := by
-    simp only [hmul, b', Function.comp_apply]
-    exact er.symm.forall_congr_right (q := fun j => (L.mulVec (x ∘ eo)) j ≤ b j)
-  have hnonneg (x : Fin (Fintype.card O) → ℝ) :
-      (∀ i, 0 ≤ x i) ↔ ∀ o, 0 ≤ (x ∘ eo) o := eo.forall_congr_right.symm
-  have hpack (w : O → ℝ) : (w ∘ eo.symm) ∘ eo = w :=
-    funext fun o => congrArg w (eo.symm_apply_apply o)
-  have hfeas' : ∃ x, (∀ i, 0 ≤ x i) ∧ ∀ j, (L'.mulVec x) j ≤ b' j := by
-    obtain ⟨w, hw, hLw⟩ := hfeas
-    refine ⟨w ∘ eo.symm, (hnonneg _).2 ?_, (hrows _).2 ?_⟩
-    · rw [hpack]
-      exact hw
-    · rw [hpack]
-      exact hLw
-  obtain ⟨x, y, hx, hLx, hy, hLy, hval⟩ :=
-    MathlibExt.Analysis.Convex.LPDuality.strong_linear_programming_duality L' b' c' hfeas'
-      ⟨0, fun v hv _ => (hobj v).trans_le (hbd _ ((hnonneg v).1 hv))⟩
-  refine ⟨x ∘ eo, (hnonneg x).1 hx, (hrows x).1 hLx, fun v hv hLv => ?_⟩
-  have hweak := MathlibExt.Analysis.Convex.LPWeakDuality.weak_linear_programming_duality L' b' c'
-    ((hnonneg (v ∘ eo.symm)).2 (by rwa [hpack])) ((hrows (v ∘ eo.symm)).2 (by rwa [hpack])) hy hLy
-  rwa [← hval, hobj, hobj, hpack] at hweak
-
+open MathlibExt.Analysis.Convex.LPDuality in
 private theorem exists_payment_min {R : Type*} [Finite R] (a : A) (L : Matrix R O ℝ)
     (b : R → ℝ) (hfeas : ∃ w : O → ℝ, (∀ o, 0 ≤ w o) ∧ ∀ j, (L.mulVec w) j ≤ b j) :
     ∃ w : O → ℝ, ((∀ o, 0 ≤ w o) ∧ ∀ j, (L.mulVec w) j ≤ b j) ∧
       ∀ v : O → ℝ, (∀ o, 0 ≤ v o) → (∀ j, (L.mulVec v) j ≤ b j) →
         M.payment w a ≤ M.payment v a := by
-  have hbd (v : O → ℝ) (hv : ∀ o, 0 ≤ v o) : M.minPayObjective a ⬝ᵥ v ≤ 0 := by
-    rw [minPayObjective_dotProduct]
-    exact neg_nonpos.mpr (M.payment_nonneg hv a)
-  obtain ⟨w, hw, hLw, hmax⟩ := exists_matrix_max L b (M.minPayObjective a) hfeas hbd
+  let := Fintype.ofFinite R
+  obtain ⟨w, y, hw, hLw, hy, hLy, hval⟩ :=
+    strong_linear_programming_duality_of_fintype L b (M.minPayObjective a) hfeas
+      ⟨0, fun v hv _ => by
+        rw [minPayObjective_dotProduct]
+        exact neg_nonpos.mpr (M.payment_nonneg hv a)⟩
   refine ⟨w, ⟨hw, hLw⟩, fun v hv hLv => ?_⟩
-  simpa only [minPayObjective_dotProduct, neg_le_neg_iff] using hmax v hv hLv
+  have h := weak_linear_programming_duality_of_fintype L b (M.minPayObjective a) hv hLv hy hLy
+  simpa only [← hval, minPayObjective_dotProduct, neg_le_neg_iff] using h
 
 /-- A min-pay wage meets limited liability, weak IC and weak participation, and minimizes
 conditional expected pay among all wages meeting those constraints for the same target. -/
@@ -171,8 +130,9 @@ def IsMinPay (outside : ℝ) (w : O → ℝ) (a : A) : Prop :=
   ∀ v : O → ℝ, LimitedLiability v → M.BestResponse v a → M.Participates outside v a →
     M.payment w a ≤ M.payment v a
 
-/-- Every feasible min-pay LP with a reservation row attains its minimum. The lower
-bound is zero by limited liability, even when the feasible wages themselves are unbounded. -/
+/-- With finite action and outcome sets, every feasible target at the given outside utility
+admits a wage attaining its minimum expected payment. Limited liability gives a lower bound of
+zero, not necessarily the minimum. -/
 theorem exists_minPay [Finite A] (outside : ℝ) (a : A)
     (hfeas : ∃ w : O → ℝ, LimitedLiability w ∧ M.BestResponse w a ∧ M.Participates outside w a) :
     ∃ w : O → ℝ, M.IsMinPay outside w a := by
@@ -182,8 +142,9 @@ theorem exists_minPay [Finite A] (outside : ℝ) (a : A)
   refine ⟨w, (hLP w).1 hw, fun v hv hbr hir => ?_⟩
   exact hmin v hv ((hLP v).2 ⟨hv, hbr, hir⟩).2
 
-/-- With outside utility zero and a zero-cost action, the IC-only LP attains the min-pay
-wage whenever it is feasible. No reservation row is needed in this case. -/
+/-- With finite action and outcome sets, outside utility zero, and a zero-cost action, a
+limited-liability wage making the target a weak best response suffices for existence of a wage
+attaining the minimum expected payment. No separate reservation row is needed. -/
 theorem exists_minPay_of_zero_cost [Finite A] {a z : A} (hz : M.cost z = 0)
     (hfeas : ∃ w : O → ℝ, LimitedLiability w ∧ M.BestResponse w a) :
     ∃ w : O → ℝ, M.IsMinPay 0 w a := by
@@ -225,13 +186,14 @@ private theorem exists_optimal_from_minPay [Finite A] {outside : ℝ}
   intro j hj
   exact hglobal j (wages a) (hmin a).1.1 hj (le_trans (hmin a).1.2.2 (hj a))
 
-/-- Solve the IC-only LP for each feasible target and maximize profit over the resulting
-wages. A zero-cost action and the zero wage make the comparison set nonempty. The chosen
-pair is compatible with favorable selection and dominates every limited-liability best reply. -/
+/-- With finite action and outcome sets, outside utility zero, and a zero-cost action, some wage
+minimizes expected payment for its target and selects it in the principal's favor. Its profit is
+at least that of every limited-liability wage paired with any weak best response. -/
 theorem exists_optimal_contract_of_zero_cost [Finite A] {z : A} (hz : M.cost z = 0) :
     ∃ (a : A) (w : O → ℝ), M.IsMinPay 0 w a ∧ M.Selected w a ∧
       ∀ (j : A) (v : O → ℝ), LimitedLiability v → M.BestResponse v j →
         M.profit v j ≤ M.profit w a := by
+  -- The zero wage and the zero-cost action supply a feasible pair, not necessarily an optimum.
   have hll : LimitedLiability (fun _ : O => 0) := fun _ => le_rfl
   have hbr : M.BestResponse (fun _ => 0) z := by
     intro j
@@ -244,9 +206,9 @@ theorem exists_optimal_contract_of_zero_cost [Finite A] {z : A} (hz : M.cost z =
   exact ⟨a, w, hmin, hsel, fun j v hv hb =>
     hmax j v hv hb (M.participates_of_zero_cost hv hz hb)⟩
 
-/-- With any real outside utility and a finite nonempty action set, solving the explicit-IR
-LPs and maximizing over feasible targets gives a jointly optimal wage and action. The chosen
-action maximizes principal profit among the agent's best replies at that wage. -/
+/-- For any real outside utility, with finite outcomes and a finite nonempty action set, there
+is a minimum-payment wage for a favorably selected target. Its profit is at least that of every
+limited-liability wage paired with a participating weak best response. -/
 theorem exists_optimal_contract [Finite A] [Nonempty A] (outside : ℝ) :
     ∃ (a : A) (w : O → ℝ), M.IsMinPay outside w a ∧ M.Selected w a ∧
       ∀ (j : A) (v : O → ℝ), LimitedLiability v → M.BestResponse v j →
