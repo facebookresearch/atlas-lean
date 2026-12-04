@@ -9,6 +9,8 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import CSLibExt.Computability.Complexity.Karp.ManipulationInstanceCheck
+import all CSLibExt.Computability.Complexity.Karp.ManipulationInstanceCheck
+import CSLibExt.Computability.Complexity.PolynomialEncoding.ListNat
 public import CSLibExt.Computability.Complexity.Karp.PartitionMembership
 import CSLibExt.Computability.Complexity.BoolClosure
 
@@ -35,13 +37,20 @@ manipulator weight payloads, so the output need not use canonical bytes. On ever
 outputs the canonical encoding of the no-instance with no items, no knapsacks and target `1`
 (`vetoMKMap_of_not_valid`).
 
-The map is assembled from finite-state passes and the base polynomial-time sum: the base
-PARTITION-to-SUBSET-SUM map computes the sum of a framed list of numbers, the ranking-and-weight
-router of this module copies the weights of the votes with a given last candidate, and
-`polyIte` selects between polynomial-time maps by a polynomial-time test.
+The public results quantify over all bit strings `x : List Bool`: `vetoMKMap` is total,
+`isPolyTime_vetoMKMap` says it is polynomial-time, and `vetoMKMap_of_valid` and
+`vetoMKMap_of_not_valid` give its output on the two kinds of input. Validity is the test
+`ManipulationInstance.instanceValid` on the decoded tuple, so noncanonical encodings of
+well-formed instances count as valid.
+
+The map is assembled, privately, from finite-state passes and the base polynomial-time sum: the
+base PARTITION-to-SUBSET-SUM map computes the sum of a framed list of numbers, a router copies
+the weights of the votes with a given last candidate, and a selector picks between
+polynomial-time maps by a polynomial-time test. These helpers, and those it takes from
+`ManipulationInstanceCheck` through `import all`, are not part of the interface.
 -/
 
-@[expose] public section
+public section
 
 namespace Cslib.Complexity.Karp.VetoManipulation
 
@@ -54,7 +63,7 @@ open MetaMathlibExt.Complexity.NPComplete.Partition
 
 /-- One step of the selector: the first bit chooses whether to copy the payload of the
 following frame or the raw rest after it. -/
-def selStep : Fin 7 → Bool → Fin 7 × List Bool
+private def selStep : Fin 7 → Bool → Fin 7 × List Bool
   | 0, b => (if b then 1 else 4, [])
   | 1, true => (2, [])
   | 1, false => (3, [])
@@ -66,7 +75,7 @@ def selStep : Fin 7 → Bool → Fin 7 × List Bool
   | 6, c => (6, [c])
 
 /-- The selector pass. -/
-def selectBranch : List Bool → List Bool := scan selStep (fun _ => []) 0
+private def selectBranch : List Bool → List Bool := scan selStep (fun _ => []) 0
 
 private theorem select_drop (v : List Bool) : scan selStep (fun _ => []) 3 v = [] := by
   induction v with
@@ -90,14 +99,14 @@ private theorem select_skip (u v : List Bool) :
   | nil => exact select_copy v
   | cons c u ih => simpa [scan, selStep, delimit] using ih
 
-theorem selectBranch_eq (b : Bool) (u v : List Bool) :
+private theorem selectBranch_eq (b : Bool) (u v : List Bool) :
     selectBranch (b :: (delimit u ++ v)) = if b then u else v := by
   cases b
   · exact select_skip u v
   · exact select_frame u v
 
 /-- **Polynomial-time maps are closed under a polynomial-time case split.** -/
-theorem polyIte {b : List Bool → Bool} {f g : List Bool → List Bool} (hb : IsPolyTime b)
+private theorem polyIte {b : List Bool → Bool} {f g : List Bool → List Bool} (hb : IsPolyTime b)
     (hf : IsPolyTime f) (hg : IsPolyTime g) : IsPolyTime fun x => if b x then f x else g x := by
   have h₁ : IsPolyTime fun x => [b x] ++ (delimit (f x) ++ g x) :=
     polyAppend (IsPolyTime.comp hb isPolyTime_singleton) (polyAppend (hf.comp polyDelimit) hg)
@@ -111,20 +120,20 @@ theorem polyIte {b : List Bool → Bool} {f g : List Bool → List Bool} (hb : I
 /-! ### Copying the weights of the votes with a given last candidate -/
 
 /-- The class of the last entry seen. -/
-def lastAgg : Fin 4 → ℕ → Fin 4 := fun _ k => Fin.ofNat 4 k
+private def lastAgg : Fin 4 → ℕ → Fin 4 := fun _ k => Fin.ofNat 4 k
 
 /-- Checker state for the last entry of a ranking. -/
-abbrev RankLQ := Option (Fin 5 × Bool) × Fin 4
+private abbrev RankLQ := Option (Fin 5 × Bool) × Fin 4
 
 /-- One step of the last-entry checker. -/
-def rankLStep : RankLQ → Bool → RankLQ := frameFoldStep leafStep 0 leafRes lastAgg
+private def rankLStep : RankLQ → Bool → RankLQ := frameFoldStep leafStep 0 leafRes lastAgg
 
 /-- Router state inside one vote: in the ranking frame, or copying the weight (`true`) or
 skipping it (`false`). -/
-abbrev RouteQ := (RankLQ × Bool) ⊕ Bool
+private abbrev RouteQ := (RankLQ × Bool) ⊕ Bool
 
 /-- One step of the router inside a vote, for the candidate `c`. -/
-def routeStep (c : Fin 4) : RouteQ → Bool → RouteQ × List Bool
+private def routeStep (c : Fin 4) : RouteQ → Bool → RouteQ × List Bool
   | .inl (q, true), b => (.inl (rankLStep q b, false), [])
   | .inl (q, false), true => (.inl (q, true), [])
   | .inl (q, false), false => (.inr (frameFoldFin q == some c), [])
@@ -132,7 +141,7 @@ def routeStep (c : Fin 4) : RouteQ → Bool → RouteQ × List Bool
   | .inr false, _ => (.inr false, [])
 
 /-- Frame-wise transducer: runs `G` from `q₀` on every frame and emits `close` at its end. -/
-def tliftStep {Q : Type} (G : Q → Bool → Q × List Bool) (q₀ : Q) (close : Q → List Bool) :
+private def tliftStep {Q : Type} (G : Q → Bool → Q × List Bool) (q₀ : Q) (close : Q → List Bool) :
     Option (Q × Bool) → Bool → Option (Q × Bool) × List Bool
   | none, true => (some (q₀, true), [])
   | none, false => (none, close q₀)
@@ -142,10 +151,10 @@ def tliftStep {Q : Type} (G : Q → Bool → Q × List Bool) (q₀ : Q) (close :
 
 /-- **The router for candidate `c`.** On a list of votes, emits one frame per vote: the vote's
 weight payload if its ranking's last entry has class `c`, and an empty frame otherwise. -/
-def router (c : Fin 4) : List Bool → List Bool :=
+private def router (c : Fin 4) : List Bool → List Bool :=
   scan (tliftStep (routeStep c) (.inl ((none, 3), false)) fun _ => [false]) (fun _ => []) none
 
-theorem isPolyTime_router (c : Fin 4) : IsPolyTime (router c) := polyScan _ _ _
+private theorem isPolyTime_router (c : Fin 4) : IsPolyTime (router c) := polyScan _ _ _
 
 private theorem tlift_mid {Q : Type} (G : Q → Bool → Q × List Bool) (q₀ : Q)
     (close : Q → List Bool) (p r : List Bool) (q : Q) :
@@ -217,7 +226,7 @@ private theorem foldl_lastAgg (es : List (List Bool)) (a : Fin 4) :
       simp [hz]
 
 /-- **What the router copies from one vote.** -/
-theorem router_vote (c : Fin 4) (rb wb : List Bool) :
+private theorem router_vote (c : Fin 4) (rb wb : List Bool) :
     scan (routeStep c) (fun _ => [false]) (.inl ((none, 3), false)) (delimit rb ++ wb) =
       delimit (if (undelimitBlocks rb).map (fun es =>
           ((es.getLast?).map fun e => Fin.ofNat 4 (min (decodeNat e) 3)).getD 3) = some c
@@ -228,29 +237,23 @@ theorem router_vote (c : Fin 4) (rb wb : List Bool) :
   simp only [foldl_lastAgg, beq_iff_eq]
 
 /-- **The router on one more vote.** -/
-theorem router_frame (c : Fin 4) (v r : List Bool) :
+private theorem router_frame (c : Fin 4) (v r : List Bool) :
     router c (delimit v ++ r) =
       scan (routeStep c) (fun _ => [false]) (.inl ((none, 3), false)) v ++ router c r :=
   tlift_frame _ _ _ v r
 
-/-- **The router on a list of votes.** -/
-theorem router_flatten (c : Fin 4) (vs : List (List Bool)) :
-    router c (vs.map delimit).flatten =
-      (vs.map (scan (routeStep c) (fun _ => [false]) (.inl ((none, 3), false)))).flatten :=
-  tlift_flatten _ _ _ vs
-
 /-! ### Sums of framed lists of numbers -/
 
 /-- **The sum of a framed list of numbers**, through the base PARTITION-to-SUBSET-SUM map. -/
-def sumBits (y : List Bool) : List Bool := field true false (reduceToSubsetSum y)
+private def sumBits (y : List Bool) : List Bool := field true false (reduceToSubsetSum y)
 
-theorem isPolyTime_sumBits : IsPolyTime sumBits :=
+private theorem isPolyTime_sumBits : IsPolyTime sumBits :=
   MembershipMachine.isPolyTime_reduceToSubsetSum.comp (polyField true false)
 
-theorem sumBits_flatten (ps : List (List Bool)) :
+private theorem sumBits_flatten (ps : List (List Bool)) :
     sumBits (ps.map delimit).flatten = encodeNat (ps.map decodeNat).sum := by
   have h : bitDecode (α := List ℕ) (ps.map delimit).flatten = some (ps.map decodeNat) := by
-    rw [bitDecode_listNat_eq, undelimitBlocks_flatten_delimit]
+    rw [decode_list_nat, undelimitBlocks_flatten_delimit]
     rfl
   rw [sumBits, reduceToSubsetSum, h]
   simp [Cslib.Complexity.Karp.encodeSS, field_delimit]
@@ -258,23 +261,23 @@ theorem sumBits_flatten (ps : List (List Bool)) :
 /-! ### Assembling the MULTIPLE KNAPSACK instance -/
 
 /-- The framed list holding the single number `1`. -/
-def oneBits : List Bool := delimit [true]
+private def oneBits : List Bool := delimit [true]
 
 /-- The votes field of an encoded instance. -/
-def votesBits (x : List Bool) : List Bool := field true false x
+private def votesBits (x : List Bool) : List Bool := field true false x
 
 /-- The manipulator-weights field of an encoded instance. -/
-def weightsBits (x : List Bool) : List Bool := field true false (field false true x)
+private def weightsBits (x : List Bool) : List Bool := field true false (field false true x)
 
 /-- Framed list whose sum is `M = W + e₁ + e₂ + 1`, for the two other candidates `lo`, `hi`. -/
-def bigBits (lo hi : Fin 4) (x : List Bool) : List Bool :=
+private def bigBits (lo hi : Fin 4) (x : List Bool) : List Bool :=
   weightsBits x ++ (router lo (votesBits x) ++ (router hi (votesBits x) ++ oneBits))
 
 /-- An item frame of weight given by the number bits `u` and value `1`. -/
-def itemBits (u : List Bool) : List Bool := delimit (delimit u ++ [true])
+private def itemBits (u : List Bool) : List Bool := delimit (delimit u ++ [true])
 
 /-- The item list: `(w, 1)` for every manipulator weight `w`, then the two fillers. -/
-def itemsBits (c lo hi : Fin 4) (x : List Bool) : List Bool :=
+private def itemsBits (c lo hi : Fin 4) (x : List Bool) : List Bool :=
   blocks [] (fun b => [true, true, true, b]) (fun _ => [true, false, true, true, false])
       (weightsBits x) ++
     (itemBits (sumBits (router c (votesBits x) ++ (oneBits ++ bigBits lo hi x))) ++
@@ -282,24 +285,27 @@ def itemsBits (c lo hi : Fin 4) (x : List Bool) : List Bool :=
         bigBits lo hi x)))))
 
 /-- The capacity list `[W + e₂ + M, W + e₁ + 2M]`. -/
-def capsBits (lo hi : Fin 4) (x : List Bool) : List Bool :=
+private def capsBits (lo hi : Fin 4) (x : List Bool) : List Bool :=
   delimit (sumBits (weightsBits x ++ (router hi (votesBits x) ++ bigBits lo hi x))) ++
     delimit (sumBits (weightsBits x ++ (router lo (votesBits x) ++
       (bigBits lo hi x ++ bigBits lo hi x))))
 
 /-- The target `n + 2`. -/
-def targetBits (x : List Bool) : List Bool :=
+private def targetBits (x : List Bool) : List Bool :=
   sumBits (marks oneBits (weightsBits x) ++ (oneBits ++ oneBits))
 
 /-- **The MULTIPLE KNAPSACK instance for preferred candidate `c`** and other candidates `lo`,
 `hi`. -/
-def mkBits (c lo hi : Fin 4) (x : List Bool) : List Bool :=
+private def mkBits (c lo hi : Fin 4) (x : List Bool) : List Bool :=
   delimit (itemsBits c lo hi x) ++ (delimit (capsBits lo hi x) ++ targetBits x)
 
 /-- The fixed no-instance: no items, no knapsacks, target `1`. -/
-def noMKBits : List Bool := bitEncode (([], [], 1) : List (ℕ × ℕ) × List ℕ × ℕ)
+private def noMKBits : List Bool := bitEncode (([], [], 1) : List (ℕ × ℕ) × List ℕ × ℕ)
 
-/-- **The veto-to-MULTIPLE-KNAPSACK map on bit strings.** -/
+/-- **The veto-to-MULTIPLE-KNAPSACK map on bit strings.** A total function on all bit strings.
+When `instanceValid x` holds it outputs an encoding of the MULTIPLE KNAPSACK instance built from
+the decoded tuple (`vetoMKMap_of_valid`); on every other `x` it outputs the canonical bytes
+`bitEncode ([], [], 1)` of a fixed no-instance (`vetoMKMap_of_not_valid`). -/
 def vetoMKMap (x : List Bool) : List Bool :=
   if instanceValid x then
     (if decide (pClass x = 0) then mkBits 0 1 2 x
@@ -356,7 +362,8 @@ private theorem poly_mk (c lo hi : Fin 4) : IsPolyTime (mkBits c lo hi) :=
   polyAppend ((poly_items c lo hi).comp polyDelimit)
     (polyAppend ((poly_caps lo hi).comp polyDelimit) poly_target)
 
-/-- **The veto-to-MULTIPLE-KNAPSACK map is polynomial-time.** -/
+/-- **The veto-to-MULTIPLE-KNAPSACK map is polynomial-time.** `vetoMKMap`, a function on all bit
+strings, valid or not, is polynomial-time (`IsPolyTime`). -/
 theorem isPolyTime_vetoMKMap : IsPolyTime vetoMKMap :=
   polyIte isPolyTime_instanceValid
     (polyIte (isPolyTime_pClass_eq 0) (poly_mk 0 1 2)
@@ -402,14 +409,14 @@ private theorem raw_of_bitDecode {x : List Bool} {S : List (List ℕ × ℕ)} {T
   obtain ⟨rfl, rfl⟩ := he
   rw [bitDecode_list_eq, Option.bind_eq_some_iff] at hS'
   obtain ⟨vs, hvs, hS'⟩ := hS'
-  rw [bitDecode_listNat_eq, Option.map_eq_some_iff] at hT
+  rw [decode_list_nat, Option.map_eq_some_iff] at hT
   obtain ⟨ts, hts, rfl⟩ := hT
   rw [bitDecode_nat_eq, Option.some.injEq] at hp
   refine ⟨vs, ts, pb, ?_, hS', rfl, hp.symm⟩
   dsimp only at hvs hts
   rw [(Cslib.CookLevin.undelimit_eq_some_iff _ _ _).mp hx,
-    (Cslib.CookLevin.undelimit_eq_some_iff _ _ _).mp hr, eq_flatten_of_undelimitBlocks hvs,
-    eq_flatten_of_undelimitBlocks hts]
+    (Cslib.CookLevin.undelimit_eq_some_iff _ _ _).mp hr, blocks_decode_sound hvs,
+    blocks_decode_sound hts]
 
 private theorem vote_raw {v : List Bool} {e : List ℕ × ℕ}
     (h : bitDecode (α := List ℕ × ℕ) v = some e) :
@@ -417,12 +424,12 @@ private theorem vote_raw {v : List Bool} {e : List ℕ × ℕ}
   rw [bitDecode_prod_eq] at h
   simp only [Option.bind_eq_some_iff, Option.map_eq_some_iff] at h
   obtain ⟨⟨rb, wb⟩, hv, l, hl, w, hw, rfl⟩ := h
-  rw [bitDecode_listNat_eq, Option.map_eq_some_iff] at hl
+  rw [decode_list_nat, Option.map_eq_some_iff] at hl
   obtain ⟨es, hes, rfl⟩ := hl
   rw [bitDecode_nat_eq, Option.some.injEq] at hw
   refine ⟨es, wb, ?_, by rw [hw]⟩
   dsimp only at hes
-  rw [(Cslib.CookLevin.undelimit_eq_some_iff _ _ _).mp hv, eq_flatten_of_undelimitBlocks hes]
+  rw [(Cslib.CookLevin.undelimit_eq_some_iff _ _ _).mp hv, blocks_decode_sound hes]
 
 private theorem lastClass_iff (es : List (List Bool)) {c : ℕ} (hc : c < 3) :
     (((es.getLast?).map fun e => Fin.ofNat 4 (min (decodeNat e) 3)).getD 3 = Fin.ofNat 4 c) ↔
@@ -497,7 +504,7 @@ private theorem items_decode (ts : List (List Bool)) (u₁ u₂ : List Bool) :
 private theorem caps_decode (u₁ u₂ : List Bool) :
     bitDecode (α := List ℕ) (delimit u₁ ++ delimit u₂) = some [decodeNat u₁, decodeNat u₂] := by
   have h : delimit u₁ ++ delimit u₂ = frameList [u₁, u₂] := by simp [frameList]
-  rw [h, decode_frameList, mapM_bitDecode_nat]
+  rw [h, decode_frameList, mapM_decode_nat]
   rfl
 
 /-- The vote weight of candidate `c`: the total weight of the votes ranking `c` last. -/
@@ -547,12 +554,15 @@ private theorem mkBits_decode {vs ts : List (List Bool)} {pb : List Bool}
     Function.comp_def, List.append_cancel_left_eq, smul_eq_mul, mul_one]
   omega
 
-/-- **The map on instanceValid instances.** If `x` decodes to `(S, ws, p)` with every vote of `S` a
-ranking of `0, 1, 2` and `p < 3`, then `vetoMKMap x` decodes to the MULTIPLE KNAPSACK instance
-with items `(w, 1)` for `w ∈ ws`, then `(v + 1 + M, 1)` and `(v + 1 + 2M, 1)`; capacities
+/-- **The map on well-formed instances, up to decoding.** For every bit string `x` and all
+`S`, `ws`, `p` with `bitDecode x = some (S, ws, p)`, every ranking of `S` a permutation of
+`[0, 1, 2]` and `p < 3`, the output `vetoMKMap x` decodes to the MULTIPLE KNAPSACK instance with
+items `(w, 1)` for `w ∈ ws` in order, then `(v + 1 + M, 1)` and `(v + 1 + 2M, 1)`; capacities
 `W + e₂ + M` and `W + e₁ + 2M`; and target `n + 2`. Here `W` and `n` are the sum and length of
-`ws`, `M = W + e₁ + e₂ + 1`, `v` is the weight of the votes ranking `p` last, and `e₁`, `e₂` are
-those of the lower and the higher other candidate. -/
+`ws`, `M = W + e₁ + e₂ + 1`, `V c` is the total weight of the votes of `S` whose ranking ends
+in `c`, `v = V p`, and `e₁`, `e₂` are `V` of the lower and of the higher of the two other
+candidates. The guarantee is about the decoded value: the output copies the manipulator weight
+payloads of `x` bit for bit, so it need not be the canonical bytes of that instance. -/
 theorem vetoMKMap_of_valid {x : List Bool} {S : List (List ℕ × ℕ)} {ws : List ℕ} {p : ℕ}
     (h : bitDecode (α := List (List ℕ × ℕ) × List ℕ × ℕ) x = some (S, ws, p))
     (hS : ∀ v ∈ S, v.1.Perm [0, 1, 2]) (hp : p < 3) :
@@ -575,8 +585,10 @@ theorem vetoMKMap_of_valid {x : List Bool} {S : List (List ℕ × ℕ)} {ws : Li
   · exact mkBits_decode (c := 1) (lo := 0) (hi := 2) hvs (by decide) (by decide) (by decide)
   · exact mkBits_decode (c := 2) (lo := 0) (hi := 1) hvs (by decide) (by decide) (by decide)
 
-/-- **The map on every other bit string**: the fixed no-instance with no items, no knapsacks and
-target `1`. -/
+/-- **The map on every other bit string, exactly.** For every bit string `x` that does not decode
+to a well-formed instance (it fails to decode, or decodes to a tuple with a vote whose ranking
+is not a permutation of `[0, 1, 2]`, or with `p ≥ 3`), `vetoMKMap x` is exactly the canonical
+bytes `bitEncode ([], [], 1)`: no items, no knapsacks and target `1`. -/
 theorem vetoMKMap_of_not_valid {x : List Bool}
     (h : ¬ ∃ S T p, bitDecode (α := List (List ℕ × ℕ) × List ℕ × ℕ) x = some (S, T, p) ∧
       (∀ v ∈ S, v.1.Perm [0, 1, 2]) ∧ p < 3) :
