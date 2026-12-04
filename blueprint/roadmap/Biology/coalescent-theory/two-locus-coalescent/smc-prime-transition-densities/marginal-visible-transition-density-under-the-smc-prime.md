@@ -13,7 +13,7 @@ In addition, the distance $S_i$ to the next breakpoint depends on the current ge
 ## Depends on
 
 - [Pairwise sequentially Markov coalescents SMC and SMC′](../sequentially-markov-coalescent-smc-smc-pairwise.md)
-- [The time-changed coalescent as the limit of a Wright–Fisher model of varying size](../../site-frequency-spectrum-under-variable-populatio/derivation-of-the-time-changed-coalescent-from-a.md)
+- [The time-changed coalescent as the limit of a Wright–Fisher model of varying size](../../site-frequency-spectrum/site-frequency-spectrum-under-variable-populatio/derivation-of-the-time-changed-coalescent-from-a.md)
 
 ## Expansion
 

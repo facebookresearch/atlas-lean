@@ -26,3 +26,8 @@ Schützenberger's theorem that star-free languages have aperiodic syntactic mono
 - [Semidirect and wreath products of transformation semigroups](wreath-products-of-transformation-semigroups.md)
 - [Krohn–Rhodes decomposition theorem](krohn-rhodes-decomposition-theorem.md)
 - [Eilenberg varieties, pseudovarieties, and Schützenberger's theorem](eilenberg-varieties-pseudovarieties-and-sch-tzen/README.md)
+- [Local testability](is-locally-testable.md)
+- [Membership in a contiguous-factor language](mem-infix-generator.md)
+- [The empty word is excluded](not-mem-nil.md)
+- [Positive local testability implies local testability](of-positive.md)
+- [Finite-window consequence of local testability](exists-window.md)

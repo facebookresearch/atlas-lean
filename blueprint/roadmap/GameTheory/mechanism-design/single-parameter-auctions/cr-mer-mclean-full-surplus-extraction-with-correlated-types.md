@@ -11,6 +11,7 @@ Linear independence of beliefs (full rank of the belief matrix) gives, for any d
 - [Bayesian incentive compatibility](../revelation-principle/is-bayes-incentive-compatible.md)
 - [Interim expected utility](../revelation-principle/interim-utility.md)
 - [Bayesian Nash equilibrium](../revelation-principle/is-bayes-nash.md)
+- [Dominant-strategy incentive compatibility](../revelation-principle/is-dominant-strategy-incentive-compatibl.md)
 
 ## Proof depends on
 
