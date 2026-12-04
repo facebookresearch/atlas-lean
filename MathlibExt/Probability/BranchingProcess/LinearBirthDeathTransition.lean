@@ -26,18 +26,22 @@ and mean `x e^{(b-d)t}`.
 ## Main definitions
 
 * `transitionProb b d t x y`: `p(x → y, t)`.
+* `conditionedSize b d t x`: `Ñ(t) = x e^{(b-d)t} / (1 - p(x → 0, t))`, the expected size at
+  time `t` given survival (Eq. (2)).
 
 ## Main results
 
 * `transitionProb_one_left`, `transitionProb_zero_right`: `p(1 → ·, t)` is Kendall's law and
   `p(x → 0, t) = α(t)^x`.
-* `transitionProb_one_succ_of_ne`, `transitionProb_one_succ_balanced`: the closed forms of
-  `p(1 → ·, t)` for `b ≠ d` and for `b = d`.
+* `transitionProb_one_zero_of_ne`, `transitionProb_one_succ_of_ne`,
+  `transitionProb_one_zero_balanced`, `transitionProb_one_succ_balanced`: the closed forms of
+  `p(1 → 0, t)` and `p(1 → n + 1, t)` for `b ≠ d` and for `b = d`.
 * `transitionProb_nonneg`, `hasSum_transitionProb`, `hasSum_mul_transitionProb`: for `0 ≤ b`,
   `0 ≤ d`, `0 ≤ t`, `p(x → ·, t)` is a probability law on `ℕ` with mean `x e^{(b-d)t}`.
+* `hasSum_mul_transitionProb_div`: `Ñ(t)` is the mean of `p(x → ·, t)` given a positive size.
 * `hasSum_transitionProb_succ`, `transitionProb_zero_right_lt_one`: `∑_{k ≥ 1} p(x → k, t)
   = 1 - p(x → 0, t)`, which is positive for `x ≥ 1`.
-* `extinctionProb_mem_Ico`: `0 ≤ α(t) < 1`, from `MathlibExt.Probability.LinearBirthDeath`'s
+* `extinctionProb_mem_Ico`: `α(t) ∈ [0, 1)`, from `MathlibExt.Probability.LinearBirthDeath`'s
   `extinctionProb_nonneg` and `one_sub_extinctionProb_pos`.
 
 ## Scope
@@ -115,18 +119,24 @@ theorem transitionProb_one_zero (b d t : ℝ) :
 
 variable {b d t : ℝ}
 
-/-- **Kendall's law from one cell, `b ≠ d`.** With `E = e^{(b-d)t}`,
-`p(1 → 0, t) = d (E - 1) / (b E - d)` and
+/-- **Extinction from one cell, `b ≠ d` (Eq. (1)).** With `E = e^{(b-d)t}`,
+`p(1 → 0, t) = α(t) = d (E - 1) / (b E - d)`.
+
+Source: D. G. Kendall (1948); A. Stein and B. Werner, Genetics 230 (2025) iyaf101, PMC12341898,
+Eq. (1). -/
+theorem transitionProb_one_zero_of_ne (h : b ≠ d) :
+    transitionProb b d t 1 0 = d * (exp ((b - d) * t) - 1) / (b * exp ((b - d) * t) - d) := by
+  simp [transitionProb_one_zero, extinctionProb, h]
+
+/-- **Kendall's law from one cell, `b ≠ d`.** With `E = e^{(b-d)t}`, for `0 ≤ b` and `0 ≤ t`,
 `p(1 → n + 1, t) = (b - d)² E (b (E - 1))^n / (b E - d)^{n+2}`.
 
 Source: D. G. Kendall (1948); N. T. J. Bailey (1964), ch. 8, the exact law from one cell used by
 A. Stein and B. Werner, Genetics 230 (2025) iyaf101, PMC12341898, Materials and methods. -/
 theorem transitionProb_one_succ_of_ne (hb : 0 ≤ b) (ht : 0 ≤ t) (h : b ≠ d) (n : ℕ) :
-    transitionProb b d t 1 0 = d * (exp ((b - d) * t) - 1) / (b * exp ((b - d) * t) - d) ∧
-      transitionProb b d t 1 (n + 1) = (b - d) ^ 2 * exp ((b - d) * t) *
-        (b * (exp ((b - d) * t) - 1)) ^ n / (b * exp ((b - d) * t) - d) ^ (n + 2) := by
-  have hD := denom_ne hb ht h
-  refine ⟨by simp [transitionProb_one_zero, extinctionProb, h], ?_⟩
+    transitionProb b d t 1 (n + 1) = (b - d) ^ 2 * exp ((b - d) * t) *
+      (b * (exp ((b - d) * t) - 1)) ^ n / (b * exp ((b - d) * t) - d) ^ (n + 2) := by
+  have hD := denom_ne_zero hb ht h
   rw [transitionProb_one_left]
   simp only [prob]
   rw [one_sub_extinctionProb_of_ne hb ht h, one_sub_geomRatio_of_ne hb ht h]
@@ -135,15 +145,24 @@ theorem transitionProb_one_succ_of_ne (hb : 0 ≤ b) (ht : 0 ≤ t) (h : b ≠ d
   field_simp
   ring
 
-/-- **Kendall's law from one cell, balanced rates `b = d`.** `p(1 → 0, t) = b t / (1 + b t)` and,
-when `1 + b t ≠ 0` (for instance `b, t ≥ 0`), `p(1 → n + 1, t) = (b t)^n / (1 + b t)^{n+2}`.
+/-- **Extinction from one cell, balanced rates `b = d` (Eq. (1)).** Kendall's extinction
+probability for `b = d` is `p(1 → 0, t) = α(t) = b t / (1 + b t)`. Stein and Werner's Eq. (1)
+prints the misprint `b t / (1 - b t)` for `b = d`; Kendall (1948) and their own Eqs. (13) and
+(21) use `b t / (1 + b t)`.
 
-Source: D. G. Kendall (1948); N. T. J. Bailey (1964), ch. 8; the extinction probability for
-`b = d` as in A. Stein and B. Werner, Genetics 230 (2025) iyaf101, PMC12341898, Eq. (1). -/
+Source: D. G. Kendall (1948); N. T. J. Bailey (1964), ch. 8; A. Stein and B. Werner, Genetics 230
+(2025) iyaf101, PMC12341898, Eqs. (1), (13) and (21). -/
+theorem transitionProb_one_zero_balanced (b t : ℝ) :
+    transitionProb b b t 1 0 = b * t / (1 + b * t) := by
+  simp [transitionProb_one_zero, extinctionProb]
+
+/-- **Kendall's law from one cell, balanced rates `b = d`.** When `1 + b t ≠ 0` (for instance
+`b, t ≥ 0`), `p(1 → n + 1, t) = (b t)^n / (1 + b t)^{n+2}`.
+
+Source: D. G. Kendall (1948); N. T. J. Bailey (1964), ch. 8, the exact law from one cell used by
+A. Stein and B. Werner, Genetics 230 (2025) iyaf101, PMC12341898, Materials and methods. -/
 theorem transitionProb_one_succ_balanced (b t : ℝ) (h : 1 + b * t ≠ 0) (n : ℕ) :
-    transitionProb b b t 1 0 = b * t / (1 + b * t) ∧
-      transitionProb b b t 1 (n + 1) = (b * t) ^ n / (1 + b * t) ^ (n + 2) := by
-  refine ⟨by simp [transitionProb_one_zero, extinctionProb], ?_⟩
+    transitionProb b b t 1 (n + 1) = (b * t) ^ n / (1 + b * t) ^ (n + 2) := by
   rw [transitionProb_one_left]
   simp only [prob, extinctionProb, geomRatio, ↓reduceIte]
   rw [div_pow]
@@ -153,7 +172,7 @@ theorem transitionProb_one_succ_balanced (b t : ℝ) (h : 1 + b * t ≠ 0) (n : 
 /-- **The extinction probability lies in `[0, 1)`.** Kendall's extinction probability satisfies
 `0 ≤ α(t) < 1` for `0 ≤ b`, `0 ≤ d` and `0 ≤ t`. -/
 theorem extinctionProb_mem_Ico (hb : 0 ≤ b) (hd : 0 ≤ d) (ht : 0 ≤ t) :
-    0 ≤ extinctionProb b d t ∧ extinctionProb b d t < 1 :=
+    extinctionProb b d t ∈ Set.Ico 0 1 :=
   ⟨extinctionProb_nonneg hb hd ht, sub_pos.1 (one_sub_extinctionProb_pos hb hd ht)⟩
 
 /-- **The transition probabilities are nonnegative:** `0 ≤ p(x → y, t)` for `0 ≤ b`, `0 ≤ d`
@@ -229,6 +248,26 @@ theorem hasSum_mul_transitionProb (hb : 0 ≤ b) (hd : 0 ≤ d) (ht : 0 ≤ t) (
       ring
     · push_cast
       ring
+
+/-- **The expected size given survival (Eq. (2)).** `Ñ(t) = x e^{(b-d)t} / (1 - p(x → 0, t))`,
+which for `0 ≤ b`, `0 ≤ d`, `0 ≤ t` is the expected size at time `t` of a linear birth–death
+population started from `x` individuals, conditioned on survival to time `t`
+(`hasSum_mul_transitionProb_div`). It is `0` for `x = 0`.
+
+Source: A. Stein and B. Werner, Genetics 230 (2025) iyaf101, PMC12341898, Eq. (2). -/
+noncomputable def conditionedSize (b d t : ℝ) (x : ℕ) : ℝ :=
+  x * exp ((b - d) * t) / (1 - transitionProb b d t x 0)
+
+/-- **The conditioned size is the mean size given survival:** for `0 ≤ b`, `0 ≤ d`, `0 ≤ t`,
+`∑_{y ≥ 1} y p(x → y, t) / (1 - p(x → 0, t)) = Ñ(t)`.
+
+Source: A. Stein and B. Werner, Genetics 230 (2025) iyaf101, PMC12341898, Eq. (2). -/
+theorem hasSum_mul_transitionProb_div (hb : 0 ≤ b) (hd : 0 ≤ d) (ht : 0 ≤ t) (x : ℕ) :
+    HasSum (fun y : ℕ ↦ ((y + 1 : ℕ) : ℝ) * transitionProb b d t x (y + 1) /
+      (1 - transitionProb b d t x 0)) (conditionedSize b d t x) := by
+  have h := (hasSum_nat_add_iff' 1).2 (hasSum_mul_transitionProb hb hd ht x)
+  simp only [Finset.sum_range_one, Nat.cast_zero, zero_mul, sub_zero] at h
+  exact h.div_const _
 
 /-- **Survival from `x` individuals.** `∑_{k ≥ 1} p(x → k, t) = 1 - p(x → 0, t)` for `0 ≤ b`,
 `0 ≤ d`, `0 ≤ t`.

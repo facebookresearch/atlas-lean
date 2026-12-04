@@ -30,7 +30,9 @@ cell population alone:
 * `p(x → y, t)`, the probability that the population has `y` cells at time `t` when it has `x`
   at time `0` (`MathlibExt.Probability.LinearBirthDeath.transitionProb`), with
   `p(x → 0, t) = α(t)^x`, `α(t) = d (e^{(b-d)t} - 1) / (b e^{(b-d)t} - d)` for `b ≠ d` and
-  `α(t) = b t / (1 + b t)` for `b = d` (Eq. (1));
+  `α(t) = b t / (1 + b t)` for `b = d` (Eq. (1); for `b = d`, Stein and Werner's Eq. (1) prints
+  the misprint `b t / (1 - b t)`, while Kendall (1948) and their own Eqs. (13) and (21) use
+  `b t / (1 + b t)`);
 * `N(t') = N₀ e^{(b-d)t'}`, the expected population size at time `t'` (`expectedSize`).
 
 Theorems 1 and 2 of the source read, conditioned on survival to time `t`,
@@ -49,16 +51,16 @@ with the facts about them that need no cell tree: Theorem 2 is Theorem 1 summed 
 and the burden integral has the closed forms of Eqs. (19) and (21). The random spectrum and
 burden of the cell tree are those of `Domains.Biology.CancerGenomics.BirthDeathTumourTree`.
 
+The expected size given survival, `Ñ(t) = N₀ e^{(b-d)t} / (1 - p(N₀ → 0, t))` (Eq. (2)), which
+enters Eqs. (19) and (21), is `MathlibExt.Probability.LinearBirthDeath.conditionedSize`.
+
 ## Main definitions
 
-* `expectedSize N₀ b d t`: `N(t) = N₀ e^{(b-d)t}`; `conditionedSize N₀ b d t`: the expected size
-  given survival, `N₀ e^{(b-d)t} / (1 - p(N₀ → 0, t))` (Eq. (2)).
+* `expectedSize N₀ b d t`: `N(t) = N₀ e^{(b-d)t}`.
 * `sfsNew`, `sfsPre`, `burdenNew`, `burdenPre`: the right-hand sides of Theorems 1 and 2.
 
 ## Main results
 
-* `hasSum_mul_transitionProb_expectedSize`, `hasSum_mul_transitionProb_div`: `N(t)` and `Ñ(t)`
-  are the means of `p(N₀ → ·, t)` and of `p(N₀ → ·, t)` given a positive size.
 * `hasSum_sfsNew`, `hasSum_sfsPre`: summing the spectrum of Theorem 1 over `k ≥ 1` gives the
   burden of Theorem 2, for new and for preexisting mutations.
 * `integral_burden_balanced`, `burdenNew_balanced`, `burdenNew_balanced_eq_conditionedSize`,
@@ -97,44 +99,16 @@ namespace Domains.Biology.CancerGenomics.BirthDeathTumourSFS
 
 variable {b d t : ℝ}
 
-/-! ### Expected sizes -/
+/-! ### The expected size -/
 
 /-- **The expected population size.** `N(t) = N₀ e^{(b-d)t}`, which for `0 ≤ b`, `0 ≤ d`, `0 ≤ t`
 is the expected size at time `t` of a linear birth–death population with per-capita birth rate
-`b`, death rate `d` and `N₀` individuals at time `0` (`hasSum_mul_transitionProb_expectedSize`).
+`b`, death rate `d` and `N₀` individuals at time `0`
+(`MathlibExt.Probability.LinearBirthDeath.hasSum_mul_transitionProb`).
 
 Source: A. Stein and B. Werner, Genetics 230 (2025) iyaf101, PMC12341898, after Eq. (2) and
 Theorem 1 (`N(t')`). -/
 noncomputable def expectedSize (N₀ : ℕ) (b d t : ℝ) : ℝ := N₀ * exp ((b - d) * t)
-
-/-- **The expected size is the mean of the transition law:**
-`∑_y y p(N₀ → y, t) = N(t) = N₀ e^{(b-d)t}` for `0 ≤ b`, `0 ≤ d`, `0 ≤ t`.
-
-Source: A. Stein and B. Werner, Genetics 230 (2025) iyaf101, PMC12341898, after Eq. (2)
-(`N(t) = a e^{(b-d)t}`); D. G. Kendall (1948). -/
-theorem hasSum_mul_transitionProb_expectedSize (hb : 0 ≤ b) (hd : 0 ≤ d) (ht : 0 ≤ t) (N₀ : ℕ) :
-    HasSum (fun y : ℕ ↦ (y : ℝ) * transitionProb b d t N₀ y) (expectedSize N₀ b d t) :=
-  hasSum_mul_transitionProb hb hd ht N₀
-
-/-- **The expected size given survival (Eq. (2)).** `Ñ(t) = N₀ e^{(b-d)t} / (1 - p(N₀ → 0, t))`,
-which for `0 ≤ b`, `0 ≤ d`, `0 ≤ t` is the expected size at time `t` of a linear birth–death
-population started from `N₀` individuals, conditioned on survival to time `t`
-(`hasSum_mul_transitionProb_div`). It is `0` for `N₀ = 0`.
-
-Source: A. Stein and B. Werner, Genetics 230 (2025) iyaf101, PMC12341898, Eq. (2). -/
-noncomputable def conditionedSize (N₀ : ℕ) (b d t : ℝ) : ℝ :=
-  expectedSize N₀ b d t / (1 - transitionProb b d t N₀ 0)
-
-/-- **The conditioned size is the mean size given survival:** for `0 ≤ b`, `0 ≤ d`, `0 ≤ t`,
-`∑_{y ≥ 1} y p(N₀ → y, t) / (1 - p(N₀ → 0, t)) = Ñ(t)`.
-
-Source: A. Stein and B. Werner, Genetics 230 (2025) iyaf101, PMC12341898, Eq. (2). -/
-theorem hasSum_mul_transitionProb_div (hb : 0 ≤ b) (hd : 0 ≤ d) (ht : 0 ≤ t) (N₀ : ℕ) :
-    HasSum (fun y : ℕ ↦ ((y + 1 : ℕ) : ℝ) * transitionProb b d t N₀ (y + 1) /
-      (1 - transitionProb b d t N₀ 0)) (conditionedSize N₀ b d t) := by
-  have h := (hasSum_nat_add_iff' 1).2 (hasSum_mul_transitionProb_expectedSize hb hd ht N₀)
-  simp only [Finset.sum_range_one, Nat.cast_zero, zero_mul, sub_zero] at h
-  exact h.div_const _
 
 /-! ### Theorems 1 and 2: the right-hand sides -/
 
@@ -306,10 +280,12 @@ theorem integral_burden_balanced (m : ℝ) (hb : 0 ≤ b) (ht : 0 ≤ t) (N₀ :
 /-- **The conditioned burden for balanced rates.** For `b = d ≥ 0` and `t ≥ 0`, the
 right-hand side of Theorem 2 for new mutations is
 `(1 - (b t / (1 + b t))^{N₀})⁻¹ · 2 m N₀ ln(1 + b t)`, the burden integral divided by the
-survival probability `1 - p(N₀ → 0, t)`.
+survival probability `1 - p(N₀ → 0, t)`. Here `p(1 → 0, t) = b t / (1 + b t)`: Stein and
+Werner's Eq. (1) prints the misprint `b t / (1 - b t)` for `b = d`, while Kendall (1948) and their
+own Eqs. (13) and (21) use `b t / (1 + b t)`.
 
-Source: A. Stein and B. Werner, Genetics 230 (2025) iyaf101, PMC12341898, Eqs. (1), (17) and
-(21). -/
+Source: A. Stein and B. Werner, Genetics 230 (2025) iyaf101, PMC12341898, Eqs. (1), (13), (17)
+and (21); D. G. Kendall (1948). -/
 theorem burdenNew_balanced (m : ℝ) (hb : 0 ≤ b) (ht : 0 ≤ t) (N₀ : ℕ) :
     burdenNew m b b N₀ t =
       1 / (1 - (b * t / (1 + b * t)) ^ N₀) * (2 * m * N₀ * log (1 + b * t)) := by
@@ -326,17 +302,16 @@ exactly.
 Source: A. Stein and B. Werner, Genetics 230 (2025) iyaf101, PMC12341898, Eqs. (17) and (21),
 with `N_f = Ñ(t_f)` as defined after Eq. (12). -/
 theorem burdenNew_balanced_eq_conditionedSize (m : ℝ) (hb : 0 ≤ b) (ht : 0 ≤ t) (N₀ : ℕ) :
-    burdenNew m b b N₀ t = 2 * m * conditionedSize N₀ b b t * log (1 + b * t) := by
-  rw [burdenNew_balanced m hb ht, conditionedSize, expectedSize, transitionProb_zero_right]
+    burdenNew m b b N₀ t = 2 * m * conditionedSize b b t N₀ * log (1 + b * t) := by
+  rw [burdenNew_balanced m hb ht, conditionedSize, transitionProb_zero_right]
   simp only [extinctionProb, ↓reduceIte, sub_self, zero_mul, exp_zero, mul_one]
   ring
 
 /-- **The large-population form of Eq. (21).** For `b = d ≥ 0` and `t ≥ 0`, the conditioned
 burden of new mutations per initial cell tends to `2 m ln(1 + b t)` as the initial (and
 unconditioned expected) population size `N₀` tends to infinity:
-`burdenNew m b b N₀ t / N₀ → 2 m ln(1 + b t)`. So for many cells conditioning on survival is
-negligible, and `N_f` in Eq. (21) may be read as the unconditioned size `N₀`, the reading for
-large `N_f` that the roadmap entry for this result gives; Eq. (21) itself holds exactly with
+`burdenNew m b b N₀ t / N₀ → 2 m ln(1 + b t)`. So for many initial cells conditioning on survival
+is negligible, and `N_f` in Eq. (21) may be replaced by `N₀`; Eq. (21) itself holds exactly with
 `N_f = Ñ(t_f)` (`burdenNew_balanced_eq_conditionedSize`).
 
 Source: A. Stein and B. Werner, Genetics 230 (2025) iyaf101, PMC12341898, Eq. (21). -/
@@ -380,7 +355,7 @@ theorem integral_burden_of_ne (m : ℝ) (hb : 0 ≤ b) (hd : 0 < d) (hbd : b ≠
       (fun s ↦ 2 * m * b * N₀ * (b - d) * exp ((b - d) * t) /
         (b * exp ((b - d) * (t - s)) - d)) (uIcc 0 t) := by
     intro s hs
-    have hD := denom_ne hb (hts s hs) hbd
+    have hD := denom_ne_zero hb (hts s hs) hbd
     simp only [expectedSize, transitionProb_one_zero]
     rw [one_sub_extinctionProb_of_ne hb (hts s hs) hbd,
       show (b - d) * t = (b - d) * s + (b - d) * (t - s) by ring, exp_add]
@@ -391,7 +366,7 @@ theorem integral_burden_of_ne (m : ℝ) (hb : 0 ≤ b) (hd : 0 < d) (hbd : b ≠
         (log (b * exp ((b - d) * (t - s)) - d) - (b - d) * (t - s)))
       (2 * m * b * N₀ * (b - d) * exp ((b - d) * t) / (b * exp ((b - d) * (t - s)) - d)) s := by
     intro s hs
-    have hD := denom_ne hb (hts s hs) hbd
+    have hD := denom_ne_zero hb (hts s hs) hbd
     have hlin : HasDerivAt (fun s ↦ (b - d) * (t - s)) ((b - d) * -1) s :=
       ((hasDerivAt_id s).const_sub t).const_mul (b - d)
     have hexp : HasDerivAt (fun s ↦ b * exp ((b - d) * (t - s)) - d)
@@ -404,10 +379,10 @@ theorem integral_burden_of_ne (m : ℝ) (hb : 0 ≤ b) (hd : 0 < d) (hbd : b ≠
   have hint : IntervalIntegrable (fun s ↦ 2 * m * b * N₀ * (b - d) * exp ((b - d) * t) /
       (b * exp ((b - d) * (t - s)) - d)) volume 0 t :=
     (continuousOn_const.div (by fun_prop) fun s hs ↦
-      denom_ne hb (hts s hs) hbd).intervalIntegrable
+      denom_ne_zero hb (hts s hs) hbd).intervalIntegrable
   rw [intervalIntegral.integral_eq_sub_of_hasDerivAt hderiv hint]
   have hE := exp_pos ((b - d) * t)
-  have hDt := denom_ne hb ht hbd
+  have hDt := denom_ne_zero hb ht hbd
   have hlog : log (b / (b - d) - exp (-((b - d) * t)) * (d / (b - d))) =
       log (b * exp ((b - d) * t) - d) - (b - d) * t - log (b - d) := by
     rw [show b / (b - d) - exp (-((b - d) * t)) * (d / (b - d)) =
@@ -429,14 +404,14 @@ cell (`N₀ = 1`), with `0 ≤ b`, `0 < d`, `b ≠ d` and `t ≥ 0`, let
 
 Source: A. Stein and B. Werner, Genetics 230 (2025) iyaf101, PMC12341898, Eq. (19). -/
 theorem burdenNew_one_of_ne (m : ℝ) (hb : 0 ≤ b) (hd : 0 < d) (hbd : b ≠ d) (ht : 0 ≤ t) :
-    burdenNew m b d 1 t = 2 * m * conditionedSize 1 b d t * (b / d) *
-      log (b / (b - d) - (conditionedSize 1 b d t)⁻¹ / (1 - extinctionProb b d t) *
+    burdenNew m b d 1 t = 2 * m * conditionedSize b d t 1 * (b / d) *
+      log (b / (b - d) - (conditionedSize b d t 1)⁻¹ / (1 - extinctionProb b d t) *
         (d / (b - d))) := by
   have hα := (extinctionProb_mem_Ico hb hd.le ht).2
   have hα' : 1 - extinctionProb b d t ≠ 0 := (sub_pos.2 hα).ne'
   have hE := exp_pos ((b - d) * t)
-  have hN : (conditionedSize 1 b d t)⁻¹ / (1 - extinctionProb b d t) = exp (-((b - d) * t)) := by
-    simp only [conditionedSize, expectedSize, transitionProb_zero_right, pow_one, Nat.cast_one,
+  have hN : (conditionedSize b d t 1)⁻¹ / (1 - extinctionProb b d t) = exp (-((b - d) * t)) := by
+    simp only [conditionedSize, transitionProb_zero_right, pow_one, Nat.cast_one,
       one_mul, exp_neg]
     field_simp
   rw [hN, burdenNew, integral_burden_of_ne m hb hd hbd ht]
@@ -450,7 +425,7 @@ conditioned expected size `N_d = Ñ(t)` tends to `2 m (b / d) ln(b / (b - d))` a
 
 Source: A. Stein and B. Werner, Genetics 230 (2025) iyaf101, PMC12341898, Eq. (19). -/
 theorem tendsto_burdenNew_one_div (m : ℝ) (hd : 0 < d) (hdb : d < b) :
-    Tendsto (fun t ↦ burdenNew m b d 1 t / conditionedSize 1 b d t) atTop
+    Tendsto (fun t ↦ burdenNew m b d 1 t / conditionedSize b d t 1) atTop
       (𝓝 (2 * m * (b / d) * log (b / (b - d)))) := by
   have hb : 0 ≤ b := hd.le.trans hdb.le
   have hr : 0 < b - d := sub_pos.2 hdb
@@ -467,12 +442,12 @@ theorem tendsto_burdenNew_one_div (m : ℝ) (hd : 0 < d) (hdb : d < b) :
   filter_upwards [eventually_ge_atTop 0] with t ht
   have hα := (extinctionProb_mem_Ico hb hd.le ht).2
   have hα' : 1 - extinctionProb b d t ≠ 0 := (sub_pos.2 hα).ne'
-  have hNd : conditionedSize 1 b d t ≠ 0 := by
-    simp only [conditionedSize, expectedSize, transitionProb_zero_right, pow_one, Nat.cast_one,
+  have hNd : conditionedSize b d t 1 ≠ 0 := by
+    simp only [conditionedSize, transitionProb_zero_right, pow_one, Nat.cast_one,
       one_mul]
     exact div_ne_zero (exp_pos _).ne' hα'
-  have hN : (conditionedSize 1 b d t)⁻¹ / (1 - extinctionProb b d t) = exp (-((b - d) * t)) := by
-    simp only [conditionedSize, expectedSize, transitionProb_zero_right, pow_one, Nat.cast_one,
+  have hN : (conditionedSize b d t 1)⁻¹ / (1 - extinctionProb b d t) = exp (-((b - d) * t)) := by
+    simp only [conditionedSize, transitionProb_zero_right, pow_one, Nat.cast_one,
       one_mul, exp_neg]
     field_simp
   rw [burdenNew_one_of_ne m hb hd hdb.ne' ht, hN]

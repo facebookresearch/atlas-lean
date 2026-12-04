@@ -35,7 +35,7 @@ receiving an independent `Poisson(m)` number of new mutations. At a fixed time `
   pure-birth process observed at size `N`, a Poisson burden of mean `2 m (N - 1)`
   (`burdenNewCount_pureBirth_hasLaw`).
 
-The transition probabilities are those of
+The transition probabilities and the expected size given survival are those of
 `MathlibExt.Probability.BranchingProcess.LinearBirthDeathTransition`, and the right-hand sides
 those of `Domains.Biology.CancerGenomics.BirthDeathTumourSFS`, where Theorem 2 is shown to be the
 sum of Theorem 1 over `k ≥ 1` and the integrals of Eqs. (19) and (21) are evaluated; the moments
@@ -186,8 +186,8 @@ Source: A. Stein and B. Werner, Genetics 230 (2025) iyaf101, PMC12341898, Eq. (1
 public theorem_wanted integral_burdenNewCount_one_of_ne (m : ℝ≥0) {b d t : ℝ} (hb : 0 ≤ b)
     (hd : 0 < d) (hbd : b ≠ d) (ht : 0 ≤ t) :
     ∫ ω, (burdenNewCount 1 b d t ω : ℝ) ∂(survivalLaw m 1 b d t) =
-      2 * m * conditionedSize 1 b d t * (b / d) *
-        Real.log (b / (b - d) - (conditionedSize 1 b d t)⁻¹ /
+      2 * m * conditionedSize b d t 1 * (b / d) *
+        Real.log (b / (b - d) - (conditionedSize b d t 1)⁻¹ /
           (1 - extinctionProb b d t) * (d / (b - d)))
 
 /-- **The burden of new mutations under balanced rates (Eq. (21)).** For a tumour with `N₀ ≥ 1`
@@ -195,16 +195,15 @@ cells at time `0` whose cells divide and die at the same rate `b = d > 0` (a tre
 constant unconditioned expected size `N₀`), `Poisson(m)` new mutations on each daughter cell, and
 `t ≥ 0`: conditioned on survival to time `t`, `E[B^{(new)}] = 2 m N_f ln(1 + b t)`, where
 `N_f = Ñ(t) = N₀ / (1 - (b t / (1 + b t))^{N₀})` is the expected size at time `t` given survival
-(`conditionedSize`), as the source defines `N_f`. The reading of `N_f` as the unconditioned size
-`N₀` for large `N_f`, given in the roadmap entry for this result, is the limit
-`tendsto_burdenNew_balanced_div`.
+(`conditionedSize`), as the source defines `N_f`. So for many initial cells conditioning on
+survival is negligible, and `N_f` may be replaced by `N₀` (`tendsto_burdenNew_balanced_div`).
 
 Source: A. Stein and B. Werner, Genetics 230 (2025) iyaf101, PMC12341898, Eq. (21), with
 `N_f = Ñ(t_f)` as defined after Eq. (12). -/
 public theorem_wanted integral_burdenNewCount_balanced (m : ℝ≥0) {b t : ℝ} {N₀ : ℕ} (hb : 0 < b)
     (ht : 0 ≤ t) (hN₀ : 1 ≤ N₀) :
     ∫ ω, (burdenNewCount N₀ b b t ω : ℝ) ∂(survivalLaw m N₀ b b t) =
-      2 * m * conditionedSize N₀ b b t * Real.log (1 + b * t)
+      2 * m * conditionedSize b b t N₀ * Real.log (1 + b * t)
 
 /-- **The burden of a pure-birth tumour observed at a fixed size.** For a tumour grown from one
 cell by divisions at rate `b > 0` without death (`d = 0`), with `Poisson(m)` new mutations on each
