@@ -159,8 +159,8 @@ theorem positiveRevenue_prod_le (M : RegularSellingMechanism twoGoodValue) (μ �
     _ = _ := by rw [two_mul, add_add_add_comm]
 
 /-- For independent nonnegative values and one additive buyer, optimal two-good revenue is at
-most twice the sum of the scalar monopoly revenues. Theorem 1 of the source, with each scalar
-optimum written as a monopoly revenue, is `optimalRevenue_prod_le_two_mul_add_optimalRevenue`. -/
+most twice the sum of the scalar monopoly revenues. This is the monopoly-price form of
+`optimalRevenue_prod_le_two_mul_add_optimalRevenue`. -/
 theorem optimalRevenue_prod_le (μ ν : Measure ℝ≥0) [IsProbabilityMeasure μ]
     [IsProbabilityMeasure ν] :
     RegularSellingMechanism.optimalRevenue twoGoodValue (μ.prod ν) ≤
@@ -168,7 +168,8 @@ theorem optimalRevenue_prod_le (μ ν : Measure ℝ≥0) [IsProbabilityMeasure �
   iSup_le fun M => positiveRevenue_prod_le M μ ν
 
 /-- **Hart–Nisan, Theorem 1.** For one additive buyer whose two item values are independent,
-the optimal two-good revenue is at most twice the sum of the optimal one-good revenues. -/
+the optimal two-good revenue is at most twice the sum of the optimal one-good revenues. Optima
+are over measurable direct mechanisms (`RegularSellingMechanism`). -/
 theorem optimalRevenue_prod_le_two_mul_add_optimalRevenue (μ ν : Measure ℝ≥0)
     [IsProbabilityMeasure μ] [IsProbabilityMeasure ν] :
     RegularSellingMechanism.optimalRevenue twoGoodValue (μ.prod ν) ≤
