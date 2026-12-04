@@ -310,7 +310,22 @@ theorem exists_qbar_of [NeZero n] {Q : (Fin n → ℝ) → ℝ} (hQ : IsAdmissib
   obtain ⟨qbar, -, hq⟩ := intermediate_value_Icc hle hφc.continuousOn ⟨hφm.le, hφp.le⟩
   exact ⟨qbar, hq⟩
 
-/-! ### Standing hypotheses and invariants -/
+end Domains.Biology.Epidemiology.EpidemicPopulationGamePBR
+
+end
+
+/-! ### The proof of the convergence theorem (module-private) -/
+
+open Set Filter Real
+open scoped Topology
+
+namespace Domains.Biology.Epidemiology.EpidemicPopulationGamePBR
+
+open MathlibExt.GameTheory.PerturbedBestResponse
+open MathlibExt.Biology.Epidemiology.SEIRVital
+open MathlibExt.Analysis.ODE.BarrierDissipation
+
+variable {n : ℕ} {P : Parameters n}
 
 section Convergence
 
@@ -1262,6 +1277,23 @@ private theorem tendsto_all :
 
 end Standing
 
+end Convergence
+
+end Domains.Biology.Epidemiology.EpidemicPopulationGamePBR
+
+@[expose] public section
+
+open Set Filter Real
+open scoped Topology
+
+namespace Domains.Biology.Epidemiology.EpidemicPopulationGamePBR
+
+open MathlibExt.GameTheory.PerturbedBestResponse
+open MathlibExt.Biology.Epidemiology.SEIRVital
+open MathlibExt.Analysis.ODE.BarrierDissipation
+
+variable {n : ℕ} [NeZero n]
+
 -- The global convergence theorem: item 1 of `convergence_and_local_rate`, under its hypotheses.
 theorem tendsto_of_isSolution {P : Parameters n} {Q : (Fin n → ℝ) → ℝ}
     (hQ : IsAdmissiblePerturbation Q) (hβ : ∀ i, 0 < P.β i) (hγ : 0 < P.γ) (hω : 0 < P.ω)
@@ -1275,7 +1307,5 @@ theorem tendsto_of_isSolution {P : Parameters n} {Q : (Fin n → ℝ) → ℝ}
       Tendsto R atTop (𝓝 ((1 - P.η) * (1 - P.σ / P.βbar))) ∧
       Tendsto x atTop (𝓝 (choice Q (qbar • P.β + P.payoffBase))) :=
   Standing.tendsto_all ⟨hQ, hβ, hγ, hω, hκ, hυ, hlo, hhi, hσB, hsol, hI0, hx0, hB⟩
-
-end Convergence
 
 end Domains.Biology.Epidemiology.EpidemicPopulationGamePBR
