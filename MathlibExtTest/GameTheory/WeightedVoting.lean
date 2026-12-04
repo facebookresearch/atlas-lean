@@ -98,7 +98,7 @@ example (i : Fin 2) : shapleyFormula (weightedGame ![1, 2] 4 (by norm_num)) i = 
       omega
     omega
   exact le_antisymm (not_lt.mp hnot)
-    (shapleyFormula_nonneg isZeroOne_weightedGame monotone_weightedGame i)
+    (shapleyFormula_nonneg_of_monotone monotone_weightedGame i)
 
 /-! ### Worth of a coalition from the weights -/
 
