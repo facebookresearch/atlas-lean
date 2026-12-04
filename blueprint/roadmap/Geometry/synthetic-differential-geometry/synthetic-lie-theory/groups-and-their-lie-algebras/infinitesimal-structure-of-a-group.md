@@ -1,0 +1,38 @@
+# The first neighbourhood of the unit of a group
+
+Let $\mathcal E$ be a topos with a commutative $\mathbb Q$-algebra object $R$
+satisfying the KL axioms for $D_k(V)$ and $\tilde D(m,n)$. Fix an openness
+notion with formally étale open inclusions, as in Kock's definition of manifolds.
+All identities are uniform in generalized elements and parameters.
+
+Let $G$ be an internal group whose underlying object is a manifold, with
+identity $e$. Use affine combinations of mutual first-order neighbours in $G$.
+
+1. If $x\sim e$, then $x^{-1}\sim e$ and $x^{-1}=2e-x$.
+2. If $x\sim e$, the map $t\mapsto(1-t)e+tx$ is a homomorphism $(R,+)\to G$;
+   its values are mutual neighbours.
+3. If $x\sim e$ and $y\sim e$, then $xy\sim e$ if and only if $x\sim y$.
+4. If $e,x,y$ are mutual neighbours, then, with $\{x,y\}=xyx^{-1}y^{-1}$,
+   $$
+   \{x,y\}=2xy-2x-2y+3e,\qquad xy=x+y+\tfrac12\{x,y\}-\tfrac32e.
+   $$
+   If $x$ and $y$ commute this reduces to $xy=x+y-e$.
+
+The first neighbourhood $M_1(e)$ is not in general a subgroup: in $(R,+)$ it
+is $D$, which is not closed under arbitrary addition.
+
+## Depends on
+
+- [Group objects in a cartesian monoidal category](../../../../CategoryTheory/monoidal-categories/group-objects/group-object.md)
+- [Manifolds and their neighbour relations](../../synthetic-differential-topology/formally-etale-maps-and-formal-manifolds/manifold-in-kocks-sense.md)
+- [Maps preserve affine combinations of mutual neighbours](../../kock-lawvere-axiom/neighbours-and-infinitesimal-spaces/affine-combinations-of-neighbours.md)
+
+## Proof depends on
+
+
+## Sources
+
+- A. Kock, *Synthetic Geometry of Manifolds*, Cambridge Tracts in Mathematics
+  180, Cambridge University Press, 2010, §6.8, Theorem 6.8.1 and the preceding remarks.
+  [Author's final beta](https://users-math.au.dk/kock/SGM-final.pdf).
+  Numbering checked in the August 2009 beta; printed numbering remains to verify.

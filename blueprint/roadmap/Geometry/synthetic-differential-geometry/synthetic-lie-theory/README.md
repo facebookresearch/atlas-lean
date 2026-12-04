@@ -6,3 +6,6 @@ manifolds with their connections, curvature and Bianchi identities, their action
 derivatives, and left-invariant distributions.
 
 ## Topics
+
+- [Groups and their Lie algebras](groups-and-their-lie-algebras/README.md)
+- [Group-valued forms](group-valued-forms/README.md)
