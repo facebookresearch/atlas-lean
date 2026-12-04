@@ -136,14 +136,12 @@ private theorem ordinaryMoment_recurrence (b d : ℕ) (hb : 1 < b) (hd : d < b) 
     have h0 := integral_irwinMeasure_zero b d hb hd (fun y => y ^ m) (hmeas m) (hbdd m)
     rw [hmul 0 m, zero_pow (by omega), zero_add, hsum_split 0 m] at h0
     have hmulb := congrArg (fun t : ℝ => (b : ℝ) * t) h0
-    dsimp only at hmulb
     rw [← mul_assoc, ← pow_succ', mul_one_div_cancel hbR, one_mul] at hmulb
     linarith only [hmulb]
   · intro j hj m
     have h0 := integral_irwinMeasure_succ b d hb hd (fun y => y ^ m) (hmeas m) (hbdd m) j hj
     rw [hmul j m, hsum_split j m, hadd_range (j - 1) m d] at h0
     have hmulb := congrArg (fun t : ℝ => (b : ℝ) * t) h0
-    dsimp only at hmulb
     rw [← mul_assoc, ← pow_succ', mul_add, ← mul_assoc, mul_one_div_cancel hbR, one_mul,
       ← mul_assoc, mul_one_div_cancel hbR, one_mul] at hmulb
     linarith only [hmulb]
@@ -306,7 +304,6 @@ private theorem complementaryMoment_recurrence (b d : ℕ) (hb : 1 < b) (hd : d 
       (hmeas m) (hbdd m)
     rw [hmul 0 m, sub_zero, hsum_split 0 m] at h0
     have hmulb := congrArg (fun t : ℝ => (b : ℝ) * t) h0
-    dsimp only at hmulb
     rw [← mul_assoc, ← pow_succ', mul_add, ← pow_succ', ← mul_assoc,
       mul_one_div_cancel hbR, one_mul] at hmulb
     linarith only [hmulb]
@@ -315,7 +312,6 @@ private theorem complementaryMoment_recurrence (b d : ℕ) (hb : 1 < b) (hd : d 
       (hmeas m) (hbdd m) j hj
     rw [hmul j m, hsum_split j m, hadd_range (j - 1) m d hd] at h0
     have hmulb := congrArg (fun t : ℝ => (b : ℝ) * t) h0
-    dsimp only at hmulb
     rw [← mul_assoc, ← pow_succ', mul_add, ← mul_assoc, mul_one_div_cancel hbR, one_mul,
       ← mul_assoc, mul_one_div_cancel hbR, one_mul] at hmulb
     simp only [Nat.cast_pow]
@@ -379,9 +375,16 @@ private theorem mem_Ico_iff_integerLength_lt {b l m : ℕ} (hb : 1 < b) (hm : 0 
   · rintro ⟨_, hlt⟩
     by_contra! hge
     cases l with
-    | zero => omega
+    | zero =>
+      rw [Nat.zero_sub, pow_zero] at hlt
+      omega
     | succ l' =>
-      have hle : b ^ ((l' + 1) - 1) ≤ m := (Nat.lt_digits_length_iff hb m).mp (by omega)
+      have hlt' : l' < (Nat.digits b m).length := by
+        change l' < integerLength b m
+        omega
+      have hle : b ^ (l' + 1 - 1) ≤ m := by
+        rw [Nat.add_sub_cancel]
+        exact (Nat.lt_digits_length_iff hb m).mp hlt'
       omega
   · intro hlt
     refine ⟨hm, ?_⟩
@@ -396,7 +399,9 @@ private theorem leadingDigits_mem_Ico {b l m : ℕ} (hb : 1 < b) (hl : 1 ≤ l)
   have hLgt : l - 1 < L := (Nat.lt_digits_length_iff hb m).mpr hm
   have hLge : l ≤ L := by omega
   have hm_lt : m < b ^ L := (Nat.digits_length_le_iff hb m).mp le_rfl
-  have hm_ge : b ^ (L - 1) ≤ m := (Nat.lt_digits_length_iff hb m).mp (by omega)
+  have hm_ge : b ^ (L - 1) ≤ m := (Nat.lt_digits_length_iff hb m).mp (by
+    change L - 1 < L
+    omega)
   have htpos : 0 < b ^ (L - l) := pow_pos (by omega) _
   have hpow1 : b ^ (L - 1) = b ^ (l - 1) * b ^ (L - l) := by
     rw [← pow_add]
@@ -468,8 +473,8 @@ private theorem irwinTerm_eq_prefix_sum (b d k l m : ℕ) (hb : 1 < b) (hl : 1 �
         rw [ite_eq_left]
         exact ⟨hmpos, hn₀len ▸ hmlen, by simp [n₀, hn₀len], hmk⟩
       have hne0 : leadingReciprocalTerm b d k n₀ m ≠ 0 := by
-        rw [hterm, one_div, inv_ne_zero]
-        exact_mod_cast hmpos.ne'
+        rw [hterm, one_div]
+        exact inv_ne_zero (by exact_mod_cast hmpos.ne')
       have hn₀k : digitCount b d n₀ ≤ k := by
         by_contra! hlt
         exact hne0 (leadingReciprocalTerm_eq_zero_of_lt_digitCount hb hn₀pos hlt)
@@ -495,7 +500,8 @@ private theorem irwinSum_hasSum_prefix (b d : ℕ) (hb : 1 < b) (hd : d < b)
         if digitCount b d n = k then (1 : ℝ) / n else 0) := by
     have hz : ∀ m ∉ Finset.Ico 1 (b ^ (l - 1)), f₁ m = 0 := by
       intro m hm
-      simp [f₁, hm]
+      dsimp only [f₁]
+      rw [if_neg (fun h => hm h.1)]
     have hs := hasSum_sum_of_ne_finset_zero hz
     have heq : (∑ m ∈ Finset.Ico 1 (b ^ (l - 1)), f₁ m) =
         ∑ n ∈ Finset.Ico 1 (b ^ (l - 1)),
@@ -517,7 +523,7 @@ private theorem irwinSum_hasSum_prefix (b d : ℕ) (hb : 1 < b) (hd : d < b)
       exact hasSum_zero
   have h2 := hasSum_sum h2_each
   refine (h1.add h2).congr_fun fun m => ?_
-  exact (irwinTerm_eq_prefix_sum b d k l m hb hl).symm
+  exact irwinTerm_eq_prefix_sum b d k l m hb hl
 
 private theorem orderedHasSum_sum {ι : Type*} (s : Finset ι) (f : ι → ℕ → ℝ) (a : ι → ℝ)
     (hf : ∀ i ∈ s, OrderedHasSum (f i) (a i)) :
@@ -615,7 +621,7 @@ public theorem irwinSum_orderedHasSum_alternating
       rwa [hcongr] at hOrd
     · simp only [g, hnk, ↓reduceIte]
       rw [orderedHasSum_iff]
-      simpa using tendsto_const_nhds
+      exact tendsto_const_nhds
   have hsum := orderedHasSum_drop_zero _ _
     (orderedHasSum_sum (Finset.Ico (b ^ (l - 1)) (b ^ l)) g _ heach)
   have hfun : (fun m : ℕ => if 1 ≤ m then ∑ n ∈ Finset.Ico (b ^ (l - 1)) (b ^ l), g n m else 0) =
@@ -641,7 +647,8 @@ public theorem irwinSum_orderedHasSum_alternating
     rw [Finset.mul_sum]
     refine Finset.sum_congr rfl fun n _ => ?_
     by_cases hnk : digitCount b d n ≤ k
-    · simp [g, hnk, hu0, mul_one_div]
+    · simp only [g, hnk, ↓reduceIte, pow_zero, one_mul, zero_add, pow_one, hu0]
+      ring
     · simp [g, hnk]
   have hval : (∑ n ∈ Finset.Ico (b ^ (l - 1)) (b ^ l),
         if digitCount b d n ≤ k then leadingIrwinSum b d k n else 0) -
@@ -739,7 +746,8 @@ public theorem irwinSum_hasSum_positive
     rw [Finset.mul_sum]
     refine Finset.sum_congr rfl fun n _ => ?_
     by_cases hnk : digitCount b d n ≤ k
-    · simp [g, hnk, hv0, mul_one_div]
+    · simp only [g, hnk, ↓reduceIte, zero_add, pow_one, hv0]
+      ring
     · simp [g, hnk]
   have hval : (∑ n ∈ Finset.Ico (b ^ (l - 1)) (b ^ l),
         if digitCount b d n ≤ k then leadingIrwinSum b d k n else 0) -
@@ -801,25 +809,27 @@ private theorem irwinSum_succ_lt (b d k : ℕ) (hb : 1 < b) (hd : d < b)
             else 0
         else 0) = f := by
       funext m
+      dsimp only [f]
       simp only [Nat.sub_self, pow_zero, pow_one]
       split_ifs with hm
-      · refine Finset.sum_congr rfl fun n hn => by simp [hk_le n hn]
+      · refine Finset.sum_congr rfl fun n hn => by rw [if_pos (hk_le n hn)]
       · rfl
-    have hC : (∑ n ∈ Finset.Ico 1 (b ^ (1 - 1)),
+    have hC : ((∑ n ∈ Finset.Ico 1 (b ^ (1 - 1)),
           if digitCount b d n = k then (1 : ℝ) / n else 0) +
         (b : ℝ) *
           ∑ n ∈ Finset.Ico (b ^ (1 - 1)) (b ^ 1),
-            if digitCount b d n ≤ k then (1 : ℝ) / ((n : ℝ) + 1) else 0 = C := by
+            if digitCount b d n ≤ k then (1 : ℝ) / ((n : ℝ) + 1) else 0) = C := by
+      dsimp only [C]
       simp only [Nat.sub_self, pow_zero, pow_one, Finset.Ico_self, Finset.sum_empty, zero_add]
       congr 1
-      refine Finset.sum_congr rfl fun n hn => by simp [hk_le n hn]
+      refine Finset.sum_congr rfl fun n hn => by rw [if_pos (hk_le n hn)]
     rw [hfun] at hf_raw
-    rwa [show irwinSum b d k -
+    rwa [show (irwinSum b d k -
         (∑ n ∈ Finset.Ico 1 (b ^ (1 - 1)),
           if digitCount b d n = k then (1 : ℝ) / n else 0) -
         (b : ℝ) *
           ∑ n ∈ Finset.Ico (b ^ (1 - 1)) (b ^ 1),
-            if digitCount b d n ≤ k then (1 : ℝ) / ((n : ℝ) + 1) else 0 =
+            if digitCount b d n ≤ k then (1 : ℝ) / ((n : ℝ) + 1) else 0) =
         irwinSum b d k - C by linarith [hC]] at hf_raw
   have hg : HasSum g (irwinSum b d (k + 1) - C) := by
     have hfun : (fun m : ℕ =>
@@ -830,25 +840,27 @@ private theorem irwinSum_succ_lt (b d k : ℕ) (hb : 1 < b) (hd : d < b)
             else 0
         else 0) = g := by
       funext m
+      dsimp only [g]
       simp only [Nat.sub_self, pow_zero, pow_one]
       split_ifs with hm
-      · refine Finset.sum_congr rfl fun n hn => by simp [hkp_le n hn]
+      · refine Finset.sum_congr rfl fun n hn => by rw [if_pos (hkp_le n hn)]
       · rfl
-    have hC : (∑ n ∈ Finset.Ico 1 (b ^ (1 - 1)),
+    have hC : ((∑ n ∈ Finset.Ico 1 (b ^ (1 - 1)),
           if digitCount b d n = k + 1 then (1 : ℝ) / n else 0) +
         (b : ℝ) *
           ∑ n ∈ Finset.Ico (b ^ (1 - 1)) (b ^ 1),
-            if digitCount b d n ≤ k + 1 then (1 : ℝ) / ((n : ℝ) + 1) else 0 = C := by
+            if digitCount b d n ≤ k + 1 then (1 : ℝ) / ((n : ℝ) + 1) else 0) = C := by
+      dsimp only [C]
       simp only [Nat.sub_self, pow_zero, pow_one, Finset.Ico_self, Finset.sum_empty, zero_add]
       congr 1
-      refine Finset.sum_congr rfl fun n hn => by simp [hkp_le n hn]
+      refine Finset.sum_congr rfl fun n hn => by rw [if_pos (hkp_le n hn)]
     rw [hfun] at hg_raw
-    rwa [show irwinSum b d (k + 1) -
+    rwa [show (irwinSum b d (k + 1) -
         (∑ n ∈ Finset.Ico 1 (b ^ (1 - 1)),
           if digitCount b d n = k + 1 then (1 : ℝ) / n else 0) -
         (b : ℝ) *
           ∑ n ∈ Finset.Ico (b ^ (1 - 1)) (b ^ 1),
-            if digitCount b d n ≤ k + 1 then (1 : ℝ) / ((n : ℝ) + 1) else 0 =
+            if digitCount b d n ≤ k + 1 then (1 : ℝ) / ((n : ℝ) + 1) else 0) =
         irwinSum b d (k + 1) - C by linarith [hC]] at hg_raw
   have hg_nonneg : ∀ m, 0 ≤ g m := by
     intro m
@@ -874,7 +886,7 @@ private theorem irwinSum_succ_lt (b d k : ℕ) (hb : 1 < b) (hd : d < b)
     · exact le_rfl
   have hlt1 : g 1 < f 1 := by
     dsimp [f, g]
-    simp only [le_rfl, ↓reduceIte]
+    rw [if_pos le_rfl, if_pos le_rfl]
     exact Finset.sum_lt_sum_of_nonempty ⟨1, Finset.mem_Ico.mpr ⟨le_rfl, hb⟩⟩ (hterm_lt 1 le_rfl)
   have htsum : (∑' m, g m) < ∑' m, f m :=
     Summable.tsum_lt_tsum_of_nonneg hg_nonneg hle hlt1 hf.summable
@@ -910,6 +922,7 @@ public theorem irwinSum_strictAnti_and_tendsto
       have h := (irwinSum_hasSum_prefix b d hb hd k 1 le_rfl).tsum_eq
       simp only [Nat.sub_self, pow_zero, pow_one, Finset.Ico_self, Finset.sum_empty,
         zero_add] at h
+      unfold irwinSum
       rw [h]
       refine Finset.sum_congr rfl fun n hn => ?_
       by_cases hnk : digitCount b d n ≤ k

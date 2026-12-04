@@ -65,7 +65,7 @@ private theorem irwinSum_two_one_zero_eq : irwinSum 2 1 0 = 0 := by
   simp only [Nat.sub_self, pow_zero, pow_one, Finset.Ico_self, Finset.sum_empty, sub_zero,
     hIco, Finset.sum_singleton, hcnt, ↓reduceIte, mul_zero, ite_self] at hord
   exact (tendsto_nhds_unique ((orderedHasSum_iff _ _).1 hord)
-    (by simpa using tendsto_const_nhds)).symm
+    (by simp only [Finset.sum_const_zero]; exact tendsto_const_nhds)).symm
 
 private theorem irwinSum_two_one_one_pos : 0 < irwinSum 2 1 1 := by
   have h := irwinSum_strictAnti_and_tendsto 2 1 (by decide) (by decide)
@@ -75,7 +75,7 @@ private theorem irwinSum_two_one_one_pos : 0 < irwinSum 2 1 1 := by
   have hpos : 0 < irwinSum 2 1 (N + 1) := hN (N + 1) (Nat.le_succ N)
   by_cases hN0 : N = 0
   · subst hN0
-    simpa using hpos
+    exact hpos
   · exact hpos.trans (h.1 (by decide) (le_rfl : (1 : ℕ) ∈ Set.Ici 1)
       (by omega : N + 1 ∈ Set.Ici 1) (by omega))
 
@@ -92,7 +92,7 @@ example (v : ℕ → ℕ → ℝ) (hv : ComplementaryMomentRecurrence 2 1 v) :
   have hIco : Finset.Ico 1 2 = ({1} : Finset ℕ) := by decide
   have hcnt : digitCount 2 1 1 = 1 := by decide
   simp only [Nat.sub_self, pow_zero, pow_one, Finset.Ico_self, Finset.sum_empty, sub_zero,
-    hIco, Finset.sum_singleton, hcnt, le_rfl, ↓reduceIte, Nat.sub_self, Nat.cast_one] at hpos
+    hIco, Finset.sum_singleton, hcnt, le_refl, ↓reduceIte, Nat.cast_one] at hpos
   have hcongr : (fun m : ℕ => if 1 ≤ m then v 0 m / ((1 : ℝ) + 1) ^ (m + 1) else 0) =
       fun m : ℕ => (1 / 2 : ℝ) ^ m - if m = 0 then 1 else 0 := by
     funext m
@@ -120,7 +120,7 @@ example :
   have h1 := irwinSum_strictAnti_and_tendsto 10 0 (by decide) (by decide)
   have h2 := irwinSum_strictAnti_and_tendsto 10 3 (by decide) (by decide)
   have h3 := irwinSum_strictAnti_and_tendsto 2 1 (by decide) (by decide)
-  refine ⟨h1.2.1 rfl (by decide : 0 < 2), ?_, by simpa using h3.2.2⟩
+  refine ⟨h1.2.1 rfl (by decide : 0 < 2), ?_, by simpa only [Nat.cast_ofNat] using h3.2.2⟩
   exact h2.1 (by decide) (le_rfl : (1 : ℕ) ∈ Set.Ici 1) (by decide : (2 : ℕ) ∈ Set.Ici 1)
     (by decide : 1 < 2)
 
@@ -167,7 +167,7 @@ example :
     simp only [Nat.zero_sub, pow_zero, Finset.Ico_self, Finset.sum_empty, mul_zero,
       ite_self, sub_zero] at hord
     have heq := tendsto_nhds_unique ((orderedHasSum_iff _ _).1 hord)
-      (by simpa using tendsto_const_nhds)
+      (by simp only [Finset.sum_const_zero]; exact tendsto_const_nhds)
     linarith [irwinSum_two_one_one_pos]
   · simp only [Nat.zero_sub, pow_zero, Finset.Ico_self, Finset.sum_empty, mul_zero,
       ite_self, sub_zero] at hv
