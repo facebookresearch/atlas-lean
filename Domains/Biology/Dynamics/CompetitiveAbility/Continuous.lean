@@ -63,33 +63,21 @@ namespace Domains.Biology.Dynamics.CompetitiveAbility.Continuous
 
 open Set MeasureTheory intervalIntegral MathlibExt.GameTheory
 
-/-- **Extension of a strategy of the continuous competition game.** The extension of a
-continuous map `f` on `[0, 1]` to `ℝ` that equals `f 0` below `0` and `f 1` above `1`.
-
-Source: Menden-Deuer, Rowlett, Nursultanov, Collins and Rynearson, PLoS ONE 16(8) (2021)
-e0254799, Definition 2 (integrals of a strategy over `[0, 1]`); the extension outside `[0, 1]`
-is a convention of this formalization. -/
+-- The extension of a continuous map `f` on `[0, 1]` to `ℝ` that equals `f 0` below `0` and
+-- `f 1` above `1`; integrals over subintervals of `[0, 1]` only see the values of `f`.
 noncomputable def extend (f : C(unitInterval, ℝ)) : ℝ → ℝ := IccExtend zero_le_one f
 
-/-- **Abundance in the continuous competition game.** The abundance `F(1) = ∫₀¹ f(x) dx` of a
-continuous map `f` on `[0, 1]`.
-
-Source: Menden-Deuer, Rowlett, Nursultanov, Collins and Rynearson, PLoS ONE 16(8) (2021)
-e0254799, Definition 2, Eq (2). -/
+-- The abundance `F(1) = ∫₀¹ f(x) dx` of a continuous map `f` on `[0, 1]`.
 noncomputable def abundance (f : C(unitInterval, ℝ)) : ℝ := ∫ x in (0 : ℝ)..1, extend f x
 
-/-- **Mean competitive ability in the continuous competition game.** The mean competitive
-ability `MCA(f) = (∫₀¹ x f(x) dx) / F(1)` of a continuous map `f` on `[0, 1]` (with
-`x / 0 = 0`).
-
-Source: Menden-Deuer, Rowlett, Nursultanov, Collins and Rynearson, PLoS ONE 16(8) (2021)
-e0254799, Definition 2, Eq (2). -/
+-- The mean competitive ability `MCA(f) = (∫₀¹ x f(x) dx) / F(1)` of a continuous map `f` on
+-- `[0, 1]` (with `x / 0 = 0`).
 noncomputable def mca (f : C(unitInterval, ℝ)) : ℝ :=
   (∫ x in (0 : ℝ)..1, x * extend f x) / abundance f
 
 /-- **Strategy in the continuous competition game.** A continuous map `f : [0, 1] → ℝ` is a
-strategy when `f x ≥ 0` for every `x`, its abundance `∫₀¹ f` is positive, and its mean
-competitive ability is at most `1 / 2`.
+strategy when `f x ≥ 0` for every `x`, its abundance `F(1) = ∫₀¹ f(x) dx` is positive, and its
+mean competitive ability `(∫₀¹ x f(x) dx) / F(1)` is at most `1 / 2`.
 
 Source: Menden-Deuer, Rowlett, Nursultanov, Collins and Rynearson, PLoS ONE 16(8) (2021)
 e0254799, Definition 2, Eq (2). -/
@@ -101,8 +89,8 @@ def strategies : Set C(unitInterval, ℝ) := {f | IsStrategy f}
 
 /-- **Payoff in the continuous competition game.** The payoff of species `k` at the profile
 `f` of continuous maps on `[0, 1]`:
-`(∑ ℓ, F_ℓ(1))⁻¹ * ∫₀¹ f_k(x) (∫₀ˣ ∑ ℓ, f_ℓ(t) dt - ∫ₓ¹ ∑ ℓ, f_ℓ(t) dt) dx` (with
-`x⁻¹ = 0` for `x = 0`).
+`(∑ ℓ, F_ℓ(1))⁻¹ * ∫₀¹ f_k(x) (∫₀ˣ ∑ ℓ, f_ℓ(t) dt - ∫ₓ¹ ∑ ℓ, f_ℓ(t) dt) dx`, with
+`F_ℓ(1) = ∫₀¹ f_ℓ` and `x⁻¹ = 0` for `x = 0`.
 
 Source: Menden-Deuer, Rowlett, Nursultanov, Collins and Rynearson, PLoS ONE 16(8) (2021)
 e0254799, Eq (4). -/

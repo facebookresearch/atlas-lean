@@ -55,8 +55,6 @@ namespace Domains.Biology.Dynamics.CompetitiveAbility
 
 open MathlibExt.GameTheory
 
-universe u
-
 /-- **Uniform distributions are the equilibria of the competitive-ability games.** In the
 games of `n ≥ 2` species:
 1. in the discrete model with abilities `x_j = j / M` and `M` odd, a map `B` on the abilities is
@@ -87,14 +85,14 @@ theorem equilibriumStrategies_characterization {n : ℕ} (hn : 2 ≤ n) :
     (∀ f : C(unitInterval, ℝ),
       Continuous.IsEquilibriumStrategy n f ↔ ∃ c, 0 < c ∧ ∀ x, f x = c) ∧
     (∀ M : ℕ,
-      (∀ {ι : Type u} (s : Finset ι), s.Nonempty → ∀ B : ι → Fin (M + 1) → ℝ,
+      (∀ {ι : Type} (s : Finset ι), s.Nonempty → ∀ B : ι → Fin (M + 1) → ℝ,
         (∀ i ∈ s, Discrete.IsEquilibriumStrategy M n (B i)) →
           Discrete.IsEquilibriumStrategy M n (∑ i ∈ s, B i)) ∧
       (∀ σ : Fin n → Discrete.strategies M,
         (∀ k, Discrete.IsEquilibriumStrategy M n (σ k)) → (Discrete.game M n).IsNash σ) ∧
       (∀ σ : Fin n → Discrete.strategies M,
         (Discrete.game M n).IsNash σ → ∀ k, Discrete.IsEquilibriumStrategy M n (σ k))) ∧
-    ((∀ {ι : Type u} (s : Finset ι), s.Nonempty → ∀ f : ι → C(unitInterval, ℝ),
+    ((∀ {ι : Type} (s : Finset ι), s.Nonempty → ∀ f : ι → C(unitInterval, ℝ),
         (∀ i ∈ s, Continuous.IsEquilibriumStrategy n (f i)) →
           Continuous.IsEquilibriumStrategy n (∑ i ∈ s, f i)) ∧
       (∀ σ : Fin n → Continuous.strategies,
