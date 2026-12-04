@@ -1051,26 +1051,34 @@ to the independently defined upper-stage lift. -/
 private lemma successor_splitting_section_coordinate :
     (extendedX 1 (by decide)).inv ≫
         (B.partialTotalSuccessorCochainSplitting 0 (-1)).s = upperLift := by
+  let a : (R 1).X 1 ≅ Q := rowX 1 (by decide)
+  let s : (R 1).X 1 ⟶ P₁.X 1 := B.partialTotalRowQuotientSectionF 1 1
+  let b : S₁.X₂.X (-1) ≅ P₁.X 1 :=
+    P₁.extendXIso e (i := 1) (i' := -1) (show e.f 1 = -1 from rfl)
+  let c : (ER 1).X (-1) ≅ (R 1).X 1 :=
+    (R 1).extendXIso e (i := 1) (i' := -1) (show e.f 1 = -1 from rfl)
+  have hsection : s = a.hom ≫ upperCell := by
+    have h := B.partialTotalRowQuotientSectionF_eq 1 0 1 rfl
+    simpa only [s, a, rowX_one, upperCell, HomologicalComplex₂.partialTotalComponent,
+      HomologicalComplex₂.partialTotalLastRowIso, eqToHom_refl,
+      Category.comp_id, Category.id_comp] using h
+  have hraw : a.inv ≫ s = upperCell := by
+    exact (congrArg (fun f : (R 1).X 1 ⟶ P₁.X 1 => a.inv ≫ f) hsection).trans
+      (a.inv_hom_id_assoc upperCell)
   have hs : (B.partialTotalSuccessorCochainSplitting 0 (-1)).s =
-      ((R 1).extendXIso e (i := 1) (i' := -1) rfl).hom ≫
-        B.partialTotalRowQuotientSectionF 1 1 ≫
-          (P₁.extendXIso e (i := 1) (i' := -1) rfl).inv :=
+      c.hom ≫ s ≫ b.inv :=
     eq_of_heq (B.partialTotalSuccessorCochainSplitting_s 0 1)
-  have hraw : (rowX 1 (by decide)).inv ≫
-      B.partialTotalRowQuotientSectionF 1 1 = upperCell := by
-    rw [B.partialTotalRowQuotientSectionF_eq 1 0 1 rfl, rowX_one]
-    rw [Iso.inv_hom_id_assoc]
-    dsimp only [upperCell, HomologicalComplex₂.partialTotalComponent,
-      HomologicalComplex₂.partialTotalLastRowIso]
-    simp only [eqToHom_refl, Category.comp_id, Category.id_comp]
-  rw [hs]
-  change (extendedX 1 (by decide)).inv ≫
-      (((R 1).extendXIso e (i := 1) (i' := -1) rfl).hom ≫
-        B.partialTotalRowQuotientSectionF 1 1 ≫
-          (P₁.extendXIso e (i := 1) (i' := -1) rfl).inv) = upperLift
-  dsimp only [extendedX]
-  simp only [Iso.trans_inv, Category.assoc, Iso.inv_hom_id_assoc]
-  rw [← Category.assoc, hraw]
+  have he : (extendedX 1 (by decide)).inv = a.inv ≫ c.inv := rfl
+  calc
+    (extendedX 1 (by decide)).inv ≫
+        (B.partialTotalSuccessorCochainSplitting 0 (-1)).s =
+      (a.inv ≫ c.inv) ≫ (c.hom ≫ s ≫ b.inv) :=
+        congrArg₂ (fun f g => f ≫ g) he hs
+    _ = (a.inv ≫ s) ≫ b.inv := by
+      simp only [Category.assoc, c.inv_hom_id_assoc]
+    _ = upperCell ≫ b.inv :=
+      congrArg (fun f : Q ⟶ P₁.X 1 => f ≫ b.inv) hraw
+    _ = upperLift := rfl
 
 /-- Evaluating the public splitting section on the preformed rational row unit gives
 the upper lift, in degree minus one. -/
