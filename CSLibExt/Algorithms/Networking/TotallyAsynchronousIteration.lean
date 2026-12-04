@@ -78,11 +78,16 @@ The run obeys these seven laws:
 
 * Every write interval has positive length.
 * Write intervals for the same buffer have disjoint interiors.
-* A node's computations and outgoing transmissions have disjoint interiors.
-* A computation applies `f` to its start vector in `X` and writes its owned block at the end (8).
+* A computation and an outgoing transmission at the same node may share endpoints, but their
+  interiors are disjoint.
+* A computation applies `f` to its start vector in `X` and writes the node's block of the result
+  at completion (8).
 * A transmission copies the sender's owned block from the start to the receiver at the end (7).
-* For `lo ≤ hi` and `s ≤ t`, clipped jumps completing in `(s, t]` sum absolutely to the change.
-* Assumption A: from any time, each node has a window with a whole compute and send to each peer.
+* For each node `j` and coordinate `i`, use only writes to `j`'s buffer for `i`, namely
+  `writes j (owner i)`. For all real bounds `lo ≤ hi` and times `s ≤ t`, the clipped jumps of
+  those writes completing in `(s, t]` sum absolutely to the clipped change of `i` at `j`.
+* Assumption A: for each node `m` and time `a`, one window `[a, b]` with `b > a` contains a
+  complete computation of `m` and a complete transmission from `m` to each other node.
 
 Each jump is the difference between values clipped to `[lo, hi]` at completion and input time,
 and the change is the difference of the clipped values at `t` and `s`. The clipped jump-sum
