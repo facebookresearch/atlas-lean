@@ -9,7 +9,6 @@ module
 
 public import MathlibExt.CategoryTheory.Monad.MixedDistributiveLawMonadicity
 public import MathlibExt.CategoryTheory.Monad.EilenbergMooreBaseChange
-public import MathlibExt.CategoryTheory.Monad.CoEilenbergMooreBaseChange
 
 /-!
 # Base change of mixed distributive laws

@@ -20,10 +20,11 @@ pairs are checked to be presented and copresented by the lifted monad and comona
 free and cofree objects, and to create the coequalizer and equalizer of Beck's canonical split
 pairs.
 
-The concrete tests use the writer monad `ℕ × -`, the environment comonad `Bool × -` and the law
-`(n, (e, x)) ↦ (e, (n, x))`, none of which is idempotent. The free compatible pair on the colored
-coalgebra and the cofree compatible pair on the colored algebra are evaluated, and so are the
-transports of compatible pairs along the non-invertible base change that doubles the writer
+The concrete tests use the non-idempotent writer monad `ℕ × -` and environment comonad `Bool × -`,
+with the coordinate-swap mixed law `(n, (e, x)) ↦ (e, (n, x))`; the writer multiplication is not
+injective and the environment comultiplication is not surjective. The free compatible pair on the
+colored coalgebra and the cofree compatible pair on the colored algebra are evaluated, and so are
+the transports of compatible pairs along the non-invertible base change that doubles the writer
 effect, along its composite with itself, and along the base change that flips the environment.
 -/
 
@@ -301,6 +302,22 @@ private def law : MixedDistributiveLaw writerMonad environmentComonad where
   app_μ X := by ext p; rfl
   app_ε X := by ext p; rfl
   app_δ X := by ext p; rfl
+
+-- The writer multiplication is not injective, so the writer monad is not idempotent.
+example : ¬ Function.Injective (writerMonad.μ.app PUnit) := by
+  intro h
+  have h' := h (a₁ := (1, 0, PUnit.unit)) (a₂ := (0, 1, PUnit.unit)) rfl
+  exact Nat.one_ne_zero (congrArg Prod.fst h')
+
+-- The environment comultiplication misses unequal successive environments, so the environment
+-- comonad is not idempotent.
+example : ¬ Function.Surjective (environmentComonad.δ.app PUnit) := by
+  intro h
+  obtain ⟨⟨e, x⟩, hx⟩ := h (true, false, PUnit.unit)
+  have he₁ : e = true := congrArg Prod.fst hx
+  have he₂ : e = false := congrArg (fun p => p.2.1) hx
+  have : true = false := he₁.symm.trans he₂
+  cases this
 
 -- The natural numbers colored by `Bool`, with the addition action and the color coaction.
 private def coloredAlgebra : writerMonad.Algebra where
