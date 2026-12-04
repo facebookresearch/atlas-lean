@@ -365,13 +365,6 @@ private lemma coordinatePlane_orthonormal {n : ℕ} (i j : Fin n) (hij : i ≠ j
   fin_cases a <;> fin_cases b <;>
     simp [coordinatePlane, Matrix.mul_apply, Matrix.transpose_apply, hij, hij.symm]
 
-private lemma complexMatrix_mul {m n k : ℕ} (A : Matrix (Fin m) (Fin n) ℝ)
-    (B : Matrix (Fin n) (Fin k) ℝ) : complexMatrix (A * B) = complexMatrix A * complexMatrix B := by
-  exact Matrix.map_mul (f := Complex.ofRealHom)
-
-private lemma complexMatrix_one (n : ℕ) : complexMatrix (1 : Matrix (Fin n) (Fin n) ℝ) = 1 := by
-  exact Complex.ofRealHom.mapMatrix.map_one
-
 private lemma complexMatrix_transpose {m n : ℕ} (A : Matrix (Fin m) (Fin n) ℝ) :
     complexMatrix Aᵀ = (complexMatrix A)ᵀ := rfl
 
@@ -685,8 +678,13 @@ private lemma bound_finite_union {G I : Type*} [MeasurableSpace G] [Fintype I]
 
 private lemma complexMatrix_orthogonal {n : ℕ} (U : Orth n) :
     (complexMatrix U.val)ᵀ * complexMatrix U.val = 1 := by
-  rw [← complexMatrix_transpose, ← complexMatrix_mul,
-    (Matrix.mem_orthogonalGroup_iff' (Fin n) ℝ).mp U.property, complexMatrix_one]
+  have hmul {m n k : ℕ} (A : Matrix (Fin m) (Fin n) ℝ) (B : Matrix (Fin n) (Fin k) ℝ) :
+      complexMatrix (A * B) = complexMatrix A * complexMatrix B :=
+    Matrix.map_mul (f := Complex.ofRealHom)
+  have hone {k : ℕ} : complexMatrix (1 : Matrix (Fin k) (Fin k) ℝ) = 1 :=
+    Complex.ofRealHom.mapMatrix.map_one
+  rw [← complexMatrix_transpose, ← hmul,
+    (Matrix.mem_orthogonalGroup_iff' (Fin n) ℝ).mp U.property, hone]
 
 private lemma circle_coefficient_probability {G : Type*} [Group G] [TopologicalSpace G]
     [IsTopologicalGroup G] [MeasurableSpace G] [BorelSpace G]
@@ -764,8 +762,13 @@ private lemma complexMatrix_planeLift {n : ℕ} (P : Matrix (Fin n) (Fin 2) ℝ)
   have hs {k : ℕ} (A B : Matrix (Fin k) (Fin k) ℝ) :
       complexMatrix (A - B) = complexMatrix A - complexMatrix B := by
     exact Matrix.map_sub Complex.ofReal Complex.ofReal_sub A B
-  rw [planeLift, ha, complexMatrix_one, complexMatrix_mul, complexMatrix_mul,
-    complexMatrix_transpose, hs, complexMatrix_one]
+  have hmul {m n k : ℕ} (A : Matrix (Fin m) (Fin n) ℝ) (B : Matrix (Fin n) (Fin k) ℝ) :
+      complexMatrix (A * B) = complexMatrix A * complexMatrix B :=
+    Matrix.map_mul (f := Complex.ofRealHom)
+  have hone {k : ℕ} : complexMatrix (1 : Matrix (Fin k) (Fin k) ℝ) = 1 :=
+    Complex.ofRealHom.mapMatrix.map_one
+  rw [planeLift, ha, hone, hmul, hmul,
+    complexMatrix_transpose, hs, hone]
 
 private lemma perturbationDet_rotation {n : ℕ} (D : Matrix (Fin n) (Fin n) ℂ)
     (P : Matrix (Fin n) (Fin 2) ℝ) (hP : Pᵀ * P = 1) (U : Orth n)
@@ -777,7 +780,10 @@ private lemma perturbationDet_rotation {n : ℕ} (D : Matrix (Fin n) (Fin n) ℂ
   let R := complexMatrix (circleMatrix z).val
   have he : D + complexMatrix (planeCircle P hP z * U).val =
       A + (Q * (R - 1)) * (Qᵀ * complexMatrix U.val) := by
-    simp only [Matrix.UnitaryGroup.mul_val, complexMatrix_mul, planeCircle,
+    have hmul : ∀ {m n k : ℕ} (A : Matrix (Fin m) (Fin n) ℝ) (B : Matrix (Fin n) (Fin k) ℝ),
+        complexMatrix (A * B) = complexMatrix A * complexMatrix B :=
+      fun A B => Matrix.map_mul (f := Complex.ofRealHom)
+    simp only [Matrix.UnitaryGroup.mul_val, hmul, planeCircle,
       MonoidHom.coe_mk, OneHom.coe_mk, planeGroup_val, complexMatrix_planeLift,
       Matrix.add_mul, Matrix.one_mul, Matrix.mul_assoc]
     dsimp [A, Q, R]
@@ -820,7 +826,12 @@ private lemma planeCompression_symmetricShift {n : ℕ} (P : Matrix (Fin n) (Fin
     (hP : Pᵀ * P = 1) (C : Matrix (Fin n) (Fin n) ℂ) :
     planeCompression P (symmetricShift C) = symmetricShift (planeCompression P C) := by
   have h : (complexMatrix P)ᵀ * complexMatrix P = 1 := by
-    rw [← complexMatrix_transpose, ← complexMatrix_mul, hP, complexMatrix_one]
+    have hmul {m n k : ℕ} (A : Matrix (Fin m) (Fin n) ℝ) (B : Matrix (Fin n) (Fin k) ℝ) :
+        complexMatrix (A * B) = complexMatrix A * complexMatrix B :=
+      Matrix.map_mul (f := Complex.ofRealHom)
+    have hone {k : ℕ} : complexMatrix (1 : Matrix (Fin k) (Fin k) ℝ) = 1 :=
+      Complex.ofRealHom.mapMatrix.map_one
+    rw [← complexMatrix_transpose, ← hmul, hP, hone]
   simp only [planeCompression, symmetricShift, Matrix.mul_smul, Matrix.smul_mul,
     Matrix.mul_sub, Matrix.mul_add, Matrix.sub_mul, Matrix.add_mul, Matrix.mul_one, h,
     Matrix.transpose_mul, Matrix.transpose_transpose, Matrix.mul_assoc]
