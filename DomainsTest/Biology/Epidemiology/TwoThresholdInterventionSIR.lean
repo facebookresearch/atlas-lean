@@ -29,6 +29,8 @@ equilibrium), `(3/16, 3/10)` (only `E_nat`), `(1/8, 1/4)` (only `E_int`) and `(1
 * `Policy`: each of its seven inequalities excludes its boundary value;
 * `IsIntervening`, `reproductionNumber`, `IsSwitchedSolution`, `IsSwitchedEquilibrium` and
   `endemicEquilibria` evaluated from their definitions;
+* `reproductionNumber` along two infected densities that cross a threshold and come back between
+  the thresholds: the relay keeps the state that the crossing gave it;
 * the four cases of the proposition, the focus criterion, the comparison of the two endemic
   equilibria and the stability statement applied to these parameters.
 -/
@@ -258,6 +260,33 @@ example : reproductionNumber P4 false (fun _ => 3 / 10) 0 = 2 ∧
     simp only [reproductionNumber, this, ↓reduceIte]
     norm_num [P4, pol]
 
+/-- An infected density that rises from `1/10` to `Iint = 3/10` at time `1/5` and then falls
+back to `1/5 ∈ (Inat, Iint)`: the intervention started at time `1/5` is still on at time `3/10`,
+so the reproduction number there is `R₀int = 2`. -/
+example : reproductionNumber P4 false (fun s => 3 / 10 - |s - 1 / 5|) (3 / 10) = 2 := by
+  have hon : IsIntervening P4 false (fun s => 3 / 10 - |s - 1 / 5|) (3 / 10) :=
+    Or.inl ⟨1 / 5, ⟨by norm_num, by norm_num⟩, by norm_num [P4, pol], fun τ hτ => by
+      simp only
+      rw [abs_of_pos (by linarith [hτ.1])]
+      norm_num [P4, pol]
+      linarith [hτ.2]⟩
+  simp only [reproductionNumber, hon, ↓reduceIte]
+  norm_num [P4, pol]
+
+/-- An infected density that starts at `1/5`, falls to `Inat = 1/8` at time `3/40` and rises
+back to `1/5` at time `3/20`: the initial intervention was revoked at time `3/40` and is still
+off at time `3/20`, so the reproduction number there is `R₀nat = 5`. -/
+example : reproductionNumber P4 true (fun s => 1 / 8 + |s - 3 / 40|) (3 / 20) = 5 := by
+  have hoff : ¬ IsIntervening P4 true (fun s => 1 / 8 + |s - 3 / 40|) (3 / 20) := by
+    rintro (⟨t₁, ht₁, hβ, -⟩ | ⟨-, hα⟩)
+    · have : |t₁ - 3 / 40| ≤ 3 / 40 := abs_le.2 ⟨by linarith [ht₁.1], by linarith [ht₁.2]⟩
+      norm_num [P4, pol] at hβ
+      linarith
+    · have := hα (3 / 40) ⟨by norm_num, by norm_num⟩
+      norm_num [P4, pol] at this
+  simp only [reproductionNumber, hoff, ↓reduceIte]
+  norm_num [P4, pol]
+
 private theorem not_isIntervening_nat {t : ℝ} (ht : 0 ≤ t) :
     ¬ IsIntervening P4 false (fun _ => 4 / 15) t := fun h => by
   rcases (isOn_const_iff ht).1 h with h | h
@@ -332,6 +361,18 @@ example : ¬ IsSwitchedEquilibrium P4 false (1 / 5) (1 / 5) := fun h => by
     (hasDerivWithinAt_const 0 (Ici 0) (1 / 5 : ℝ))
   simp only [reproductionNumber, hoff, ↓reduceIte] at this
   norm_num [susceptibleRate, P4, pol] at this
+
+/-- `E_int = (1/6, 1/2)` with the intervention off is not an equilibrium: the relay stays off at
+`1/6 < Iint`, and the flow with `R₀nat = 5` has infection rate `1/4` there. -/
+example : ¬ IsSwitchedEquilibrium P4 false (1 / 6) (1 / 2) := fun h => by
+  have hoff : ¬ IsIntervening P4 false (fun _ => 1 / 6) 0 := fun h' => by
+    rcases (isOn_const_iff le_rfl).1 h' with h' | h'
+    · norm_num [P4, pol] at h'
+    · exact Bool.false_ne_true h'.1
+  have := (uniqueDiffWithinAt_Ici 0).eq_deriv _ (h.1.hasDerivWithinAt_infected 0 le_rfl)
+    (hasDerivWithinAt_const 0 (Ici 0) (1 / 6 : ℝ))
+  simp only [reproductionNumber, hoff, ↓reduceIte] at this
+  norm_num [infectedRate, P4, pol] at this
 
 /-- The infection-free point `(0, 1)` is not an endemic equilibrium. -/
 example : ((0 : ℝ), (1 : ℝ)) ∉ endemicEquilibria P4 := fun h => lt_irrefl _ h.1
