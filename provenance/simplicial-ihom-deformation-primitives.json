@@ -1,0 +1,24 @@
+{
+  "production_paths": [
+    "MathlibExt/AlgebraicTopology/SimplicialSet/ModelCategory/SSetIhomZero.lean",
+    "MathlibExt/AlgebraicTopology/SimplicialSet/ModelCategory/SSetIhomPullback.lean",
+    "MathlibExt/AlgebraicTopology/SimplicialSet/ModelCategory/Fiber.lean",
+    "MathlibExt/AlgebraicTopology/SimplicialSet/ModelCategory/SSetIhomLift.lean",
+    "MathlibExt/AlgebraicTopology/SimplicialSet/ModelCategory/SSetFiberEdge.lean",
+    "MathlibExt/AlgebraicTopology/SimplicialSet/ModelCategory/SSetIhomFibration.lean",
+    "MathlibExt/AlgebraicTopology/SimplicialSet/ModelCategory/SSetIhomDeformation.lean",
+    "MathlibExt/AlgebraicTopology/SimplicialSet/ModelCategory/SSetDeformationRetract.lean",
+    "MathlibExt/AlgebraicTopology/SimplicialSet/ModelCategory/SphereFaceCorrection.lean"
+  ],
+  "test_paths": [
+    "MathlibExtTest/AlgebraicTopology/SimplicialIhomDeformations.lean"
+  ],
+  "public_parent": "https://github.com/facebookresearch/atlas-lean/pull/18780",
+  "public_sources": [
+    "P. G. Goerss and J. F. Jardine, Simplicial Homotopy Theory, Chapter I.",
+    "M. Hovey, Model Categories, Section 3.2."
+  ],
+  "source_credit": "Original simplicial-model and homotopy formalization contributors; source bodies, Meta licenses and author credits retained.",
+  "proof_scope": "Exact simplicial internal-Hom/pullback maps, zero-simplex lift criteria and fibration transport, relative stationary homotopies, mapping-path and cylinder maps, and correction of one simplex face while retaining every other face.",
+  "validation": "Nine production modules and one importing client pass focused Lean 4.36 kernel checks under one thread, 8GiB and 200k heartbeats. All 51 exact full public type/axiom readbacks use standard axioms only. No whole local build or independent local review."
+}
