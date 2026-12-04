@@ -94,8 +94,8 @@ example :
     ring
   rw [hlhsJ, hrhsJ] at hJ0_eq
   simp only [map_add, map_sub, map_neg, PowerSeries.coeff_ofNat_mul, PowerSeries.coeff_X_pow_mul',
-    PowerSeries.coeff_mk, PowerSeries.coeff_X_pow, PowerSeries.coeff_X, PowerSeries.coeff_one] at
-    hJ0_eq
+    PowerSeries.coeff_mk, PowerSeries.coeff_X_pow, PowerSeries.coeff_X,
+    PowerSeries.coeff_one] at hJ0_eq
   norm_num at hJ0_eq
   have hJ0 : J 0 = 2 := by omega
   let FM : PowerSeries ℤ := PowerSeries.mk fun k => (M k : ℤ)
@@ -109,8 +109,8 @@ example :
   have hrhsM : (6 * (1 + X) ^ 2 : PowerSeries ℤ) = 6 * 1 + 12 * X + 6 * X ^ 2 := by ring
   rw [hlhsM, hrhsM] at hM0_eq
   simp only [map_add, map_sub, PowerSeries.coeff_ofNat_mul, PowerSeries.coeff_X_pow_mul',
-    PowerSeries.coeff_mk, PowerSeries.coeff_X_pow, PowerSeries.coeff_X, PowerSeries.coeff_one] at
-    hM0_eq
+    PowerSeries.coeff_mk, PowerSeries.coeff_X_pow, PowerSeries.coeff_X,
+    PowerSeries.coeff_one] at hM0_eq
   norm_num at hM0_eq
   have hM0 : M 0 = 6 := by omega
   exact ⟨hJ0, hM0, hnu 0⟩
