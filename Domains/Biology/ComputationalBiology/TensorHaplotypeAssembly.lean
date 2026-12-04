@@ -54,11 +54,12 @@ product `U V̄ᵀ` do not depend on how the pairs are numbered.
   the least value of `f(U, V̄)` over the matrices `U` whose rows are standard basis vectors, and
   the least MEC score over all `V` is the least value of `f(U, V̄)` over all such `U` and all
   unfoldings `V̄` of haplotype tensors; `f` is convex in `U` for fixed `V̄` and in `V̄` for fixed
-  `U`; and for `U` whose rows are standard basis vectors, every real `V̄` and every
-  `C ∈ (0, 2)`, the projected gradient step
-  `V̄ ↦ Π_{[0,1]}(V̄ - α ∇f(V̄))` with `∇f(V̄) = -P_Ω(R̄ - U V̄ᵀ)ᵀ U` and
-  `α = C ‖∇f(V̄)‖_F² / ‖P_Ω(U ∇f(V̄)ᵀ)‖_F²`, read as `0` when the denominator is `0`, does not
-  increase `f`.
+  `U`; and one round of the alternation of Eqs. (9) and (10) does not increase `f`: for `U`
+  whose rows are standard basis vectors, every real `V̄`, every `U'` whose rows are standard
+  basis vectors and which minimizes `f(·, V̄)` over all such matrices (as the exhaustive row
+  update of Eq. (9) gives), and every `C ∈ (0, 2)`, the projected gradient step
+  `V̄' = Π_{[0,1]}(V̄ - α ∇f(V̄))` at `U'` (Eq. (10)), with `∇f(V̄) = -P_Ω(R̄ - U' V̄ᵀ)ᵀ U'` and
+  `α = C ‖∇f(V̄)‖_F² / ‖P_Ω(U' ∇f(V̄)ᵀ)‖_F²` (Eq. (11)), satisfies `f(U', V̄') ≤ f(U, V̄)`.
 
 ## References
 
@@ -263,6 +264,64 @@ private theorem objective_clamp_le (R : Fin n → Fin m → Option (Fin 4))
   · exact sq_sub_clamp_le (readMatrix_mem_Icc R i e).1 (readMatrix_mem_Icc R i e).2
   · simp
 
+/-- When the rows of `U` are standard basis vectors, the projected gradient step with the step
+size of Eq. (11) and `C ∈ (0, 2)` does not increase `f`. When the denominator of the step size is
+`0`, so is the gradient, and the step does not depend on the step size. -/
+private theorem objective_projectedGradientStep_le (R : Fin n → Fin m → Option (Fin 4))
+    {U : Matrix (Fin n) (Fin k) ℝ} (hU : ∀ i, ∃ p, U i = Pi.single p 1)
+    (W : Matrix (Fin m × Fin 4) (Fin k) ℝ) {C : ℝ} (hC : C ∈ Set.Ioo 0 2) :
+    let G := -((mask R (readMatrix R - U * Wᵀ))ᵀ * U)
+    let α := C * (∑ e, ∑ p, G e p ^ 2) / ∑ i, ∑ e, mask R (U * Gᵀ) i e ^ 2
+    objective R U (of fun e p => max 0 (min 1 ((W - α • G) e p))) ≤ objective R U W := by
+  intro G α
+  obtain ⟨σ, hσ⟩ := exists_assignment hU
+  refine (objective_clamp_le R σ hσ (W - α • G)).trans ?_
+  set s := ∑ e, ∑ p, G e p ^ 2 with hs
+  set q := ∑ i, ∑ e, mask R (U * Gᵀ) i e ^ 2 with hq
+  have hstep : ∀ a : ℝ, objective R U (W - a • G) = objective R U W - a * s + a ^ 2 / 2 * q := by
+    intro a
+    rw [sub_eq_add_neg, objective_add]
+    have hG : (mask R (readMatrix R - U * Wᵀ))ᵀ * U = -G := by simp [G]
+    have h1 : ∑ e, ∑ p, (-(a • G)) e p * (-G) e p = a * s := by
+      rw [hs, mul_sum]
+      refine sum_congr rfl fun e _ => ?_
+      rw [mul_sum]
+      refine sum_congr rfl fun p _ => ?_
+      simp only [Matrix.neg_apply, Matrix.smul_apply, smul_eq_mul]
+      ring
+    have h2 : ∑ i, ∑ e, mask R (U * (-(a • G))ᵀ) i e ^ 2 = a ^ 2 * q := by
+      rw [hq, mul_sum]
+      refine sum_congr rfl fun i _ => ?_
+      rw [mul_sum]
+      refine sum_congr rfl fun e _ => ?_
+      simp only [mask, of_apply, transpose_neg, transpose_smul, Matrix.mul_neg,
+        Matrix.mul_smul, Matrix.neg_apply, Matrix.smul_apply, smul_eq_mul]
+      split_ifs <;> ring
+    rw [hG, h1, h2]
+    ring
+  have hα : α = C * s / q := rfl
+  have hs0 : 0 ≤ s := by positivity
+  have hq0 : 0 ≤ q := by positivity
+  rcases hq0.eq_or_lt with hq0 | hq0
+  · -- `q = 0` forces `s = 0`, since `f` stays nonnegative along `-G`
+    have hs' : s = 0 := by
+      by_contra hne
+      have hpos : 0 < s := lt_of_le_of_ne hs0 (Ne.symm hne)
+      have hf : 0 ≤ objective R U (W - ((objective R U W + 1) / s) • G) := by
+        unfold objective
+        positivity
+      rw [hstep, ← hq0, div_mul_cancel₀ _ hpos.ne', mul_zero, add_zero] at hf
+      linarith
+    rw [hstep, hs', ← hq0]
+    simp
+  · rw [hstep, hα]
+    have ht : 0 ≤ C * s / q := div_nonneg (mul_nonneg hC.1.le hs0) hq0.le
+    have htq : C * s / q * q = C * s := div_mul_cancel₀ _ hq0.ne'
+    have hsq : (C * s / q) ^ 2 / 2 * q = C * s / q * (C * s) / 2 := by
+      rw [show (C * s / q) ^ 2 / 2 * q = C * s / q * (C * s / q * q) / 2 by ring, htq]
+    rw [hsq]
+    nlinarith [mul_nonneg (mul_nonneg ht hs0) (sub_nonneg.2 hC.2.le)]
+
 /-! ### Main result -/
 
 /-- **Minimum error correction as structured low-rank factorization** (Hashemi, Zhu and Vikalo,
@@ -279,12 +338,18 @@ basis vectors, each assigning a read to one haplotype.
 2. Hence the least MEC score over all haplotype tensors is the least value of $f(U, \bar V)$ over
 all such $U$ and all unfoldings $\bar V$ of haplotype tensors.
 3. $f$ is convex in $U$ for every fixed $\bar V$, and convex in $\bar V$ for every fixed $U$.
-4. Let the rows of $U$ be standard basis vectors, let $\bar V \in \mathbb R^{4m \times k}$ and
-$C \in (0, 2)$, and let $\nabla f(\bar V) = -P_\Omega(\bar R - U \bar V^\top)^\top U$ and
-$\alpha = C \|\nabla f(\bar V)\|_F^2 / \|P_\Omega(U \nabla f(\bar V)^\top)\|_F^2$, read as $0$
-when the denominator is $0$. Then the projected gradient step
-$\bar V' = \Pi_{[0,1]}(\bar V - \alpha \nabla f(\bar V))$, where $\Pi_{[0,1]}$ replaces each entry
-$x$ by $\max(0, \min(1, x))$, satisfies $f(U, \bar V') \le f(U, \bar V)$. -/
+4. One round of the alternation of Eqs. (9) and (10) does not increase $f$. Let the rows of $U$
+be standard basis vectors, let $\bar V \in \mathbb R^{4m \times k}$, and let $U'$ be a matrix
+whose rows are standard basis vectors and which minimizes $f(\cdot, \bar V)$ over all such
+matrices, as the exhaustive update of each row of $U$ over the standard basis vectors (Eq. (9))
+gives, since each row enters $f$ through terms of its own. Let $C \in (0, 2)$, and at the updated
+$U'$ let $\nabla f(\bar V) = -P_\Omega(\bar R - U' \bar V^\top)^\top U'$ and
+$\alpha = C \|\nabla f(\bar V)\|_F^2 / \|P_\Omega(U' \nabla f(\bar V)^\top)\|_F^2$ (Eq. (11)).
+Then the projected gradient step $\bar V' = \Pi_{[0,1]}(\bar V - \alpha \nabla f(\bar V))$
+(Eq. (10)), where $\Pi_{[0,1]}$ replaces each entry $x$ by $\max(0, \min(1, x))$, satisfies
+$f(U', \bar V') \le f(U, \bar V)$. The denominator of $\alpha$ is $0$ only when
+$\nabla f(\bar V) = 0$, and then $\bar V' = \Pi_{[0,1]}(\bar V)$ whatever $\alpha$ is, so
+Lean's convention $x / 0 = 0$ for the quotient there does not change the statement. -/
 theorem mecScore_lowRankFactorization [NeZero k] (R : Fin n → Fin m → Option (Fin 4)) :
     (∀ V : Fin m → Fin k → Fin 4, IsLeast {x | ∃ U : Matrix (Fin n) (Fin k) ℝ,
         (∀ i, ∃ p, U i = Pi.single p 1) ∧ objective R U (haplotypeMatrix V) = x}
@@ -295,10 +360,14 @@ theorem mecScore_lowRankFactorization [NeZero k] (R : Fin n → Fin m → Option
     (∀ W : Matrix (Fin m × Fin 4) (Fin k) ℝ, ConvexOn ℝ Set.univ fun U => objective R U W) ∧
     (∀ U : Matrix (Fin n) (Fin k) ℝ, ConvexOn ℝ Set.univ fun W => objective R U W) ∧
     ∀ U : Matrix (Fin n) (Fin k) ℝ, (∀ i, ∃ p, U i = Pi.single p 1) →
-      ∀ (W : Matrix (Fin m × Fin 4) (Fin k) ℝ) (C : ℝ), C ∈ Set.Ioo 0 2 →
-        let G := -((mask R (readMatrix R - U * Wᵀ))ᵀ * U)
-        let α := C * (∑ e, ∑ p, G e p ^ 2) / ∑ i, ∑ e, mask R (U * Gᵀ) i e ^ 2
-        objective R U (of fun e p => max 0 (min 1 ((W - α • G) e p))) ≤ objective R U W := by
+      ∀ (W : Matrix (Fin m × Fin 4) (Fin k) ℝ) (U' : Matrix (Fin n) (Fin k) ℝ),
+        (∀ i, ∃ p, U' i = Pi.single p 1) →
+        IsMinOn (fun X => objective R X W) {X | ∀ i, ∃ p, X i = Pi.single p 1} U' →
+        ∀ C : ℝ, C ∈ Set.Ioo 0 2 →
+          let G := -((mask R (readMatrix R - U' * Wᵀ))ᵀ * U')
+          let α := C * (∑ e, ∑ p, G e p ^ 2) / ∑ i, ∑ e, mask R (U' * Gᵀ) i e ^ 2
+          objective R U' (of fun e p => max 0 (min 1 ((W - α • G) e p))) ≤
+            objective R U W := by
   -- 1. the factorization identity for a fixed haplotype tensor
   have h1 : ∀ V : Fin m → Fin k → Fin 4, IsLeast {x | ∃ U : Matrix (Fin n) (Fin k) ℝ,
       (∀ i, ∃ p, U i = Pi.single p 1) ∧ objective R U (haplotypeMatrix V) = x}
@@ -349,44 +418,8 @@ theorem mecScore_lowRankFactorization [NeZero k] (R : Fin n → Fin m → Option
     split_ifs
     · linear_combination (readMatrix R i e) * hab.symm
     · simp
-  -- 4. the projected gradient step does not increase `f`
-  · intro U hU W C hC G α
-    obtain ⟨σ, hσ⟩ := exists_assignment hU
-    refine (objective_clamp_le R σ hσ (W - α • G)).trans ?_
-    set s := ∑ e, ∑ p, G e p ^ 2 with hs
-    set q := ∑ i, ∑ e, mask R (U * Gᵀ) i e ^ 2 with hq
-    have hstep : objective R U (W - α • G) = objective R U W - α * s + α ^ 2 / 2 * q := by
-      rw [sub_eq_add_neg, objective_add]
-      have hG : (mask R (readMatrix R - U * Wᵀ))ᵀ * U = -G := by simp [G]
-      have h1 : ∑ e, ∑ p, (-(α • G)) e p * (-G) e p = α * s := by
-        rw [hs, mul_sum]
-        refine sum_congr rfl fun e _ => ?_
-        rw [mul_sum]
-        refine sum_congr rfl fun p _ => ?_
-        simp only [Matrix.neg_apply, Matrix.smul_apply, smul_eq_mul]
-        ring
-      have h2 : ∑ i, ∑ e, mask R (U * (-(α • G))ᵀ) i e ^ 2 = α ^ 2 * q := by
-        rw [hq, mul_sum]
-        refine sum_congr rfl fun i _ => ?_
-        rw [mul_sum]
-        refine sum_congr rfl fun e _ => ?_
-        simp only [mask, of_apply, transpose_neg, transpose_smul, Matrix.mul_neg,
-          Matrix.mul_smul, Matrix.neg_apply, Matrix.smul_apply, smul_eq_mul]
-        split_ifs <;> ring
-      rw [hG, h1, h2]
-      ring
-    have hα : α = C * s / q := rfl
-    rw [hstep, hα]
-    have hs0 : 0 ≤ s := by positivity
-    have hq0 : 0 ≤ q := by positivity
-    rcases hq0.eq_or_lt with hq0 | hq0
-    · rw [← hq0]
-      simp
-    · have ht : 0 ≤ C * s / q := div_nonneg (mul_nonneg hC.1.le hs0) hq0.le
-      have htq : C * s / q * q = C * s := div_mul_cancel₀ _ hq0.ne'
-      have hsq : (C * s / q) ^ 2 / 2 * q = C * s / q * (C * s) / 2 := by
-        rw [show (C * s / q) ^ 2 / 2 * q = C * s / q * (C * s / q * q) / 2 by ring, htq]
-      rw [hsq]
-      nlinarith [mul_nonneg (mul_nonneg ht hs0) (sub_nonneg.2 hC.2.le)]
+  -- 4. one round: the step at `U'` does not increase `f(U', ·)`, and `U'` minimizes `f(·, W)`
+  · intro U hU W U' hU' hmin C hC
+    exact (objective_projectedGradientStep_le R hU' W hC).trans (isMinOn_iff.1 hmin U hU)
 
 end Domains.Biology.ComputationalBiology.TensorHaplotypeAssembly
