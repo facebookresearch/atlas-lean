@@ -15,6 +15,10 @@ with no Engel effects or differences in TFP growth, thus generate structural cha
 ## Statements
 
 - [Reallocation of capital across sectors](reallocation-of-capital-across-sectors.md)
+- [Factor prices and the capital share in the static equilibrium](factor-prices-and-the-capital-share-in-the-static-equilibrium.md)
+- [Asymptotic growth along a constant growth path](asymptotic-growth-along-a-constant-growth-path.md)
+- [Jacobian at the constant growth path](local-saddle-path-stability-of-the-constant-growth-path.md)
+- [Normalized dynamics of the two-sector economy](normalized-dynamics-of-the-two-sector-economy.md) — the dynamic system
 - [Two-sector economy with different capital intensities](two-sector-economy-with-different-capital-intensities.md) — the model
 
 ## Sources

@@ -19,10 +19,16 @@ $$g_{fb} = \Bigl(\frac{\beta\alpha}{\alpha - 1}\Bigr)^{1/(\gamma-1)},\qquad Q = 
 
 3. $g_{fb}$ exceeds the growth factor $g_{ce} = (\beta\alpha/(\alpha - 1))^{1/(\gamma-1+\alpha)}$ of the
    [balanced-growth competitive equilibrium](balanced-growth-with-pareto-productivity.md):
-   $g_{fb}/g_{ce} = (\beta\alpha/(\alpha - 1))^{\alpha/[(\gamma-1)(\gamma-1+\alpha)]} > 1$.
+
+    $$\frac{g_{fb}}{g_{ce}} = \Bigl(\frac{\beta\alpha}{\alpha - 1}\Bigr)^{\alpha/[(\gamma-1)(\gamma-1+\alpha)]} > 1 ,$$
+
+    since $\beta\alpha/(\alpha - 1) > 1$ and the exponent is positive.
 
 *Proof.* For the Pareto $F$, $F(z) - F(gm) = (m/gm)^\alpha - (m/z)^\alpha$ and $1 - F(gm) = g^{-\alpha}$, so $F'(z) = 1 - (gm/z)^\alpha$; and
-$\int_{gm}^\infty z\,\alpha m^\alpha z^{-\alpha-1}\,dz = [\alpha/(\alpha - 1)]\,m^\alpha(gm)^{1-\alpha}$. Write $e = (\alpha - 1)(\gamma - 1) > 0$. With
+
+$$\int_{gm}^\infty z\,\alpha m^\alpha z^{-\alpha-1}\,dz = [\alpha/(\alpha - 1)]\,m^\alpha(gm)^{1-\alpha}.$$
+
+Write $e = (\alpha - 1)(\gamma - 1) > 0$. With
 $U(m) = -Am^{1-\gamma}$ and after dividing by $m^{1-\gamma} > 0$, the Bellman equation says $-A = \max_{g\ge1}\Phi(g)$, where
 $\Phi(g) = Qg^e/(1 - \gamma) - \beta Ag^{1-\gamma}$. Since $e - 1 = \alpha(\gamma - 1) - \gamma$ and $\beta A(\gamma - 1) = (\alpha - 1)Qg_{fb}^{\alpha(\gamma-1)}$,
 
@@ -34,8 +40,16 @@ $\alpha(\gamma - 1) + 1 - \gamma = e$,
 
 $$\Phi(g_{fb}) = -\frac{Qg_{fb}^e}{\gamma - 1} - \frac{(\alpha - 1)Qg_{fb}^e}{\gamma - 1} = -\frac{\alpha Qg_{fb}^e}{\gamma - 1},$$
 
-and this equals $-A$ because $g_{fb}^{\alpha(\gamma-1)-e} = g_{fb}^{\gamma-1} = \beta\alpha/(\alpha - 1)$. This proves parts 1 and 2. Part 3: the base
-$\beta\alpha/(\alpha - 1)$ exceeds $1$ and $1/(\gamma - 1) - 1/(\gamma - 1 + \alpha) = \alpha/[(\gamma - 1)(\gamma - 1 + \alpha)] > 0$. $\square$
+and this equals $-A$ because
+
+$$g_{fb}^{\alpha(\gamma-1)-e} = g_{fb}^{\gamma-1} = \beta\alpha/(\alpha - 1) .$$
+
+This proves parts 1 and 2. Part 3: the base
+$\beta\alpha/(\alpha - 1)$ exceeds $1$ and
+
+$$1/(\gamma - 1) - 1/(\gamma - 1 + \alpha) = \alpha/[(\gamma - 1)(\gamma - 1 + \alpha)] > 0.$$
+
+$\square$
 
 ## Depends on
 

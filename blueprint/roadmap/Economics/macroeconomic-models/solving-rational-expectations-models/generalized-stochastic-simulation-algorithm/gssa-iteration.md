@@ -8,15 +8,24 @@ tolerance $\varpi > 0$. Starting from $b^{(1)}$, iteration $p$ of the *generaliz
 1. simulate $k_{t+1} = \Psi(k_t, a_t; b^{(p)})$ and $c_t = (1-\delta)k_t + a_tf(k_t) - k_{t+1}$ for $t = 0, \dots, T$;
 2. for each $t \le T - 1$ form the quadrature approximation of the conditional expectation in the
    [fixed-point form of the Euler equation](euler-equation-as-a-fixed-point-condition.md),
-   $y_t = \sum_{j=1}^J\omega_{t,j}\,\beta\frac{u'(c_{t+1,j})}{u'(c_t)}\bigl[1 - \delta + a_{t+1,j}f'(k_{t+1})\bigr]k_{t+1}$, where
+
+    $$y_t = \sum_{j=1}^J\omega_{t,j}\,\beta\frac{u'(c_{t+1,j})}{u'(c_t)}\bigl[1 - \delta + a_{t+1,j}f'(k_{t+1})\bigr]k_{t+1} ,$$
+
+    where
    $a_{t+1,j} = a_t^\rho e^{\epsilon_{t+1,j}}$, $k_{t+2,j} = \Psi(k_{t+1}, a_{t+1,j}; b^{(p)})$ and $c_{t+1,j} = (1-\delta)k_{t+1} + a_{t+1,j}f(k_{t+1}) - k_{t+2,j}$;
 
 3. let $\hat b$ minimize the chosen norm of the residuals $\varepsilon_t$ in $y_t = \Psi(k_t, a_t; b) + \varepsilon_t$;
-4. stop if $\frac1T\sum_{t=1}^T\bigl|(k^{(p)}_{t+1} - k^{(p-1)}_{t+1})/k^{(p)}_{t+1}\bigr| < \varpi$;
+4. stop if
+
+    $$\frac1T\sum_{t=1}^T\bigl|(k^{(p)}_{t+1} - k^{(p-1)}_{t+1})/k^{(p)}_{t+1}\bigr| < \varpi ;$$
+
 5. otherwise set $b^{(p+1)} = (1 - \xi)b^{(p)} + \xi\hat b$ and repeat.
 
 The candidate is then tested on a separate set of points $(k_\tau, a_\tau)$ by the unit-free Euler residuals
-$\mathcal E(k_\tau, a_\tau) = \mathbb{E}_\tau\bigl\{\beta\frac{u'(c_{\tau+1})}{u'(c_\tau)}[1 - \delta + a_{\tau+1}f'(k_{\tau+1})]\bigr\} - 1$, computed with
+
+$$\mathcal E(k_\tau, a_\tau) = \mathbb{E}_\tau\bigl\{\beta\frac{u'(c_{\tau+1})}{u'(c_\tau)}[1 - \delta + a_{\tau+1}f'(k_{\tau+1})]\bigr\} - 1 ,$$
+
+computed with
 an accurate integration rule.
 
 ## Depends on

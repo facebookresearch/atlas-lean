@@ -9,7 +9,8 @@ $$\mathbb{E}u = \mathbb{E}\,W(\kappa^*(\theta), 0, \theta) + \frac{W_{KK}}{2}\,\
 so $\kappa^*$ is the first-best allocation. Moreover:
 
 1. A strategy $k$ is efficient if and only if, for almost all $(x, y)$,
-   $k(x, y) = \mathbb{E}\bigl[(1 - \alpha^*)\kappa^*(\theta) + \alpha^* K(\theta, y) \,\big|\, x, y\bigr]$.
+
+    $$k(x, y) = \mathbb{E}\bigl[(1 - \alpha^*)\kappa^*(\theta) + \alpha^* K(\theta, y) \,\big|\, x, y\bigr] .$$
 
 2. The efficient allocation exists, is unique for almost all $(x, y)$, and is the linear strategy
 

@@ -19,14 +19,17 @@ Suppose the frontier grows at
 $$g = \tfrac12\bigl[(\lambda + \sigma + (1-\lambda)\sigma)\eta + (1 + \sigma + (1-\lambda)\sigma)\lambda\gamma\bigr] - 1 > 0$$
 
 (the second
-branch at $a = 1$) and $(1-\sigma)\eta/\sigma < \lambda\gamma$, and let $a_{\mathrm{trap}} = \dfrac{(1+\sigma)\eta}{2(1+g) - \lambda\gamma(1+\sigma)}$. Then, from an
-initial $a_0$:
+branch at $a = 1$) and $(1-\sigma)\eta/\sigma < \lambda\gamma$, and let
+
+$$a_{\mathrm{trap}} = \frac{(1+\sigma)\eta}{2(1+g) - \lambda\gamma(1+\sigma)} .$$
+
+Then, from an initial $a_0$:
 
 1. if $a_0 < a_r(\mu, \delta) \le a_{\mathrm{trap}}$, the economy starts with the investment-based strategy, switches at $a_r(\mu, \delta)$
    and converges to the frontier $a = 1$;
 
 2. if $a_0 < a_r(\mu, \delta)$ and $a_{\mathrm{trap}} < a_r(\mu, \delta)$, it converges to $a_{\mathrm{trap}} < 1$, where convergence stops;
-3. if $a_0 \ge a_r(\mu, \delta)$, it uses the innovation-based strategy and converges to the frontier.
+3. if $a_0 > a_r(\mu, \delta)$, it uses the innovation-based strategy and converges to the frontier.
 
 ## Depends on
 

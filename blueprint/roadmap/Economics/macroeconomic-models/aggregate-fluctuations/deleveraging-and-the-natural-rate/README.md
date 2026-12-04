@@ -14,6 +14,9 @@ the nominal rate and a fixed long-run price level, the price level must drop now
 ## Statements
 
 - [Natural rate after a deleveraging shock](natural-rate-after-a-deleveraging-shock.md)
+- [Aggregate demand and supply after a deleveraging shock](aggregate-demand-and-supply-after-a-deleveraging-shock.md)
+- [Fiscal multiplier with debt-constrained borrowers](fiscal-multiplier-with-debt-constrained-borrowers.md)
+- [Microfoundations of the deleveraging model with endogenous output](microfoundations-of-the-deleveraging-model-with-endogenous-output.md)
 - [Borrower–saver endowment economy with a debt limit](borrower-saver-endowment-economy-with-a-debt-limit.md) — the model
 
 ## Sources

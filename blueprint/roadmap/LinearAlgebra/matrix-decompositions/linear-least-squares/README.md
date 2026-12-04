@@ -11,6 +11,7 @@ The least-squares problem fits a linear model to more observations than unknowns
 - [Existence and uniqueness of the least-squares solution](exists-unique-rss-le.md)
 - [Least squares via QR factorization](rss-le-iff-of-qr.md): the minimizers characterized through a QR factorization
 - [Truncated-SVD regularized least squares](truncated-svd-regularized-least-squares.md): a regularized estimator that keeps only the well-conditioned singular directions
+- [Least absolute deviations as a linear program](least-absolute-deviations-as-a-linear-program.md): primal and dual linear programs for regularized L1 regression
 
 ## Background
 

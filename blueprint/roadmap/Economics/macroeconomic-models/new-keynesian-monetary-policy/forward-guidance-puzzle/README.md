@@ -16,6 +16,7 @@ not stated here.
 
 - [Response to an announced distant real-rate cut](response-to-a-distant-real-rate-cut.md)
 - [Three-equation New Keynesian model with a real-rate rule](three-equation-new-keynesian-model-with-a-real-rate-rule.md) — the model
+- [Incomplete-markets economy with nominal rigidities](incomplete-markets-economy-with-nominal-rigidities.md) — the model with borrowing constraints
 
 ## Sources
 

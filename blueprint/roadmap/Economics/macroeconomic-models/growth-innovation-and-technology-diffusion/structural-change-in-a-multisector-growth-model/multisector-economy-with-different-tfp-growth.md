@@ -8,8 +8,9 @@ the aggregate ratio, $\nu$ the labour-force growth rate and $\delta > 0$ depreci
 TFP, $F^i = A_iF(n_ik_i, n_i)$ with $\dot A_i/A_i = \gamma_i$, where $F$ has constant returns, positive and diminishing returns
 and satisfies the Inada conditions; and
 
-$$v = \frac{\phi^{1-\theta} - 1}{1 - \theta},\qquad \phi = \Bigl(\sum_{i=1}^m \omega_i c_i^{(\varepsilon-1)/\varepsilon}\Bigr)^{\varepsilon/(\varepsilon-1)},\qquad \theta, \varepsilon, \omega_i > 0,\ \sum_i\omega_i = 1 .$$
+$$v = \frac{\phi^{1-\theta} - 1}{1 - \theta},\qquad \phi = \Bigl(\sum_{i=1}^m \omega_i c_i^{(\varepsilon-1)/\varepsilon}\Bigr)^{\varepsilon/(\varepsilon-1)},\qquad \theta, \varepsilon, \omega_i > 0,\ \sum_i\omega_i = 1 ,$$
 
+with the limiting cases of the source: $v = \ln\phi$ if $\theta = 1$, and $\ln\phi = \sum_{i=1}^m \omega_i\ln c_i$ if $\varepsilon = 1$.
 In the decentralized economy $p_i$ is the price of good $i$. Static efficiency gives $k_i = k$ and $p_i/p_m = A_m/A_i$: writing $f(k) = F(k, 1)$,
 every sector with positive employment (all of them, since every $\omega_i > 0$ and the Inada conditions make each good used) equates the marginal
 rate of technical substitution $F_N/F_K = (f(k_i) - k_if'(k_i))/f'(k_i)$ across sectors, and this ratio is strictly increasing in $k_i$ (its

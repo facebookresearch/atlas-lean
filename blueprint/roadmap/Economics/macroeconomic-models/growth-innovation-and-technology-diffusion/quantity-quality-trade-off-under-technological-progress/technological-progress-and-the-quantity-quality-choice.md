@@ -1,7 +1,8 @@
 # Technological progress and the quantity–quality choice
 
 In the [household choice of child quantity and quality](household-choice-of-child-quantity-and-quality.md), assume (A1),
-$h_e(0, 0) > 1/\tau$, let $\underline\beta$ be the value with $G(0, 0; \underline\beta) = 0$, and let $\beta^i \in (0, 1)$. Then the optimal education of a child of a type-$\beta^i$ parent depends only on $(g_{t+1}, \beta^i)$,
+$h_e(0, 0) > 1/\tau$, let $\underline\beta$ be the value with $G(0, 0; \underline\beta) = 0$, and let $\beta^i \in (0, 1)$ (the source's range is $(0, 1]$; this page treats
+$\beta^i < 1$, which its proof uses). Then the optimal education of a child of a type-$\beta^i$ parent depends only on $(g_{t+1}, \beta^i)$,
 $e^i_{t+1} = \epsilon(g_{t+1}; \beta^i)$, where $\epsilon = 0$ if $g_{t+1} \le \underline g(\beta^i)$ and $\beta^i \le \underline\beta$, and otherwise $\epsilon > 0$ solves
 $G(\epsilon, g_{t+1}; \beta^i) = 0$, with $\epsilon_g > 0$ and $\epsilon_\beta > 0$ there; here $\underline g(\beta^i) \ge 0$ satisfies $G(0, \underline g(\beta^i); \beta^i) = 0$ for
 $\beta^i \le \underline\beta$. For potential income $z^i_t > \tilde c$ the number of children is
@@ -31,7 +32,11 @@ $g = g_{t+1}$. This gives the formula for $n^i_t = T/(\tau + \epsilon)$.
 
 *The thresholds.* $G(0, 0; \beta) = \beta h_e(0, 0) - 1/\tau$ is strictly increasing in $\beta$, negative at $\beta = 0$ and positive at $\beta = 1$ by (A1), so a unique
 $\underline\beta \in (0, 1)$ has $G(0, 0; \underline\beta) = 0$. For $\beta \le \underline\beta$, $G(0, 0; \beta) \le 0$; as $h_{eg} > 0$, the mean value theorem gives $h_e(0, g) \ge h_e(0, 0)$,
-so $G(0, g; \beta) \ge \beta h_e(0, 0) - h(0, g)/\tau \to \beta h_e(0, 0) > 0$ as $g \to \infty$. By the intermediate value theorem and $G_g > 0$ there is a unique
+so, as $g \to \infty$,
+
+$$G(0, g; \beta) \ge \beta h_e(0, 0) - h(0, g)/\tau \to \beta h_e(0, 0) > 0 .$$
+
+ By the intermediate value theorem and $G_g > 0$ there is a unique
 $\underline g(\beta) \ge 0$ with $G(0, \underline g(\beta); \beta) = 0$, and $G(0, g; \beta) > 0$ exactly when $g > \underline g(\beta)$. For $\beta > \underline\beta$, $G(0, g; \beta) > 0$ for all $g \ge 0$.
 
 *The choice of $e$.* $\phi'(e) = G(e, g; \beta^i)/h(e, g)$, which has the sign of $H(e) = (\tau + e)G(e, g; \beta^i)$, and $H$ is strictly decreasing because

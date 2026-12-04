@@ -16,8 +16,11 @@ carries the martingale.
 ## Statements
 
 - [Shadow value of revenue and the price level under optimal policy](shadow-value-of-revenue-and-the-price-level.md)
+- [Optimal target criteria for monetary and fiscal policy](optimal-target-criteria-for-monetary-and-fiscal-policy.md)
+- [Optimal policy with flexible prices](optimal-policy-with-flexible-prices.md)
+- [Optimal policy with indexed debt and flexible prices](optimal-policy-with-indexed-debt-and-flexible-prices.md)
 - [Linear-quadratic problem of jointly optimal policy](linear-quadratic-problem-of-jointly-optimal-policy.md) — the policy problem and its first-order conditions
 
 ## Sources
 
-- P. Benigno and M. Woodford, "Optimal monetary and fiscal policy: a linear-quadratic approach", *NBER Macroeconomics Annual* 18:271–333, published 2004 (volume dated 2003), <https://doi.org/10.1086/ma.18.3585260>, Sections 2–4.
+- P. Benigno and M. Woodford, "Optimal monetary and fiscal policy: a linear-quadratic approach", *NBER Macroeconomics Annual* 18:271–333, published 2004 (volume dated 2003), <https://doi.org/10.1086/ma.18.3585260>, Sections 2–5.

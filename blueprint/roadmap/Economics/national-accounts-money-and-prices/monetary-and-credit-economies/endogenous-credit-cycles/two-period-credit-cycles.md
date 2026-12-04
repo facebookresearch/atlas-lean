@@ -9,7 +9,7 @@ $\phi_{t-1} = f(\phi_t)$ for the debt limit:
 2. Suppose the positive steady state $\phi_s$ is unique and let $\tilde\phi$ maximize $f$ on $[0, \phi_s]$. From every initial
    $\phi_0 < \tilde\phi$ there is a nonstationary equilibrium, possibly more than one, with $\phi_t \to 0$.
 
-3. Suppose the positive steady state $\phi_s$ is unique. If $f'(\phi_s) < -1$, there is a two-period cycle, an equilibrium
+3. Suppose the positive steady state $\phi_s$ is unique and $f$ is differentiable at $\phi_s$. If $f'(\phi_s) < -1$, there is a two-period cycle, an equilibrium
    alternating between debt limits $\phi_1 < \phi_s < \phi_2$.
 
 4. In any $n$-period cycle, the repayment constraint binds at at least one periodic point: $\phi_t < y^*$ there.

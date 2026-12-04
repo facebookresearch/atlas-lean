@@ -5,7 +5,11 @@ welfare-relevant output gap, the tax rate and real public debt, in deviations fr
 
 $$\mathbb{E}_{t_0}\sum_{t\ge t_0}\beta^{t-t_0}\Bigl[\tfrac12 q_y y_t^2 + \tfrac12 q_\pi\pi_t^2\Bigr],\qquad q_y, q_\pi > 0,$$
 
-subject, for every $t \ge t_0$, to the aggregate-supply relation $\pi_t = \kappa[y_t + \psi(\hat\tau_t - \hat\tau^*_t)] + \beta\mathbb{E}_t\pi_{t+1}$ and the flow
+subject, for every $t \ge t_0$, to the aggregate-supply relation
+
+$$\pi_t = \kappa[y_t + \psi(\hat\tau_t - \hat\tau^*_t)] + \beta\mathbb{E}_t\pi_{t+1}$$
+
+and the flow
 solvency condition
 
 $$\hat b_{t-1} - \pi_t - \sigma^{-1}y_t + f_t = (1-\beta)\bigl[b_yy_t + b_\tau(\hat\tau_t - \hat\tau^*_t)\bigr] + \beta\,\mathbb{E}_t\bigl[\hat b_t - \pi_{t+1} - \sigma^{-1}y_{t+1} + f_{t+1}\bigr],$$
@@ -18,7 +22,11 @@ $$\begin{aligned}L = \mathbb{E}_{t_0}\sum_{t\ge t_0}\beta^{t-t_0}\Bigl\{&\tfrac1
 &+ \varphi_{2t}\bigl[\hat b_{t-1} - \pi_t - \sigma^{-1}y_t + f_t - (1-\beta)\bigl(b_yy_t + b_\tau(\hat\tau_t - \hat\tau^*_t)\bigr) - \beta\bigl(\hat b_t - \pi_{t+1} - \sigma^{-1}y_{t+1} + f_{t+1}\bigr)\bigr]\Bigr\}\\
 &+ \bigl(\kappa^{-1}\varphi_{1,t_0-1} + \varphi_{2,t_0-1}\bigr)\pi_{t_0} + \sigma^{-1}\varphi_{2,t_0-1}y_{t_0}.\end{aligned}$$
 
-Its *first-order conditions* are the stationarity conditions $\partial L/\partial\pi_t = \partial L/\partial y_t = \partial L/\partial\hat\tau_t = \partial L/\partial\hat b_t = 0$ for
+Its *first-order conditions* are the stationarity conditions
+
+$$\partial L/\partial\pi_t = \partial L/\partial y_t = \partial L/\partial\hat\tau_t = \partial L/\partial\hat b_t = 0$$
+
+for
 $t \ge t_0$, taken conditionally on date-$t$ information. Each of $\pi_t$, $y_t$ and $\hat b_t$ appears in the terms of dates $t$ and $t - 1$ (for $t = t_0$, in the
 initial-commitment terms), and collecting coefficients gives, for $t \ge t_0$,
 

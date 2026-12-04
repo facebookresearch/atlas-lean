@@ -8,7 +8,8 @@ $\sup_j \beta_j = 1$ is allowed.
 
 The proof applies [the fixed-point theorem for local contractions](fixed-point-theorem-for-local-contractions.md)
 to the $T$-invariant, $\sigma$-bounded, $\sigma$-closed set
-$F(f) = \{g \in F : d_j(g, f) \le d_j(Tf, f)/(1 - \beta_j) \text{ for all } j\}$.
+
+$$F(f) = \{g \in F : d_j(g, f) \le d_j(Tf, f)/(1 - \beta_j) \text{ for all } j\} .$$
 
 ## Depends on
 

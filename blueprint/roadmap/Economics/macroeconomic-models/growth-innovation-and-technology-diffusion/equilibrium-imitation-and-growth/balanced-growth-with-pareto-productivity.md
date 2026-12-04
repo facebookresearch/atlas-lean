@@ -1,13 +1,17 @@
 # Balanced growth with a Pareto productivity distribution
 
-In the [imitation economy](imitation-economy-with-heterogeneous-firms.md) with
-$u(Y) = Y^{1-\gamma}/(1 - \gamma)$, suppose $F_0(z) = 1 - (m_0/z)^\alpha$ on $[m_0, \infty)$ with $m_0 > 0$, $\alpha > 1$ and
+In the [imitation economy](imitation-economy-with-heterogeneous-firms.md) with the
+[CRRA utility](../../../choice-and-utility/arrow-pratt-measures-of-risk-aversion/crra-utility.md) $u(Y) = Y^{1-\gamma}/(1 - \gamma)$, $\gamma \ge 0$, $\gamma \ne 1$
+(on this range it is increasing and concave), suppose $F_0(z) = 1 - (m_0/z)^\alpha$ on $[m_0, \infty)$ with $m_0 > 0$, $\alpha > 1$ and
 
 $$\frac{\alpha - 1}{\alpha} < \beta < \min\Bigl\{\Bigl(\frac{\alpha}{\alpha - 1}\Bigr)^{(\gamma - 1)/\alpha},\ 1\Bigr\}.$$
 
 Then a balanced-growth competitive equilibrium exists in which:
 
-1. the growth factor is $g = \bigl(\beta\alpha/(\alpha - 1)\bigr)^{1/(\gamma - 1 + \alpha)} > 1$;
+1. the growth factor is
+
+    $$g = \bigl(\beta\alpha/(\alpha - 1)\bigr)^{1/(\gamma - 1 + \alpha)} > 1 ;$$
+
 2. the reservation productivity grows geometrically, $m_{t+1} = g m_t$;
 3. the interest rate is $r = g^\gamma/\beta - 1$;
 4. the mass of imitating firms is constant, $S_t = 1 - g^{-\alpha}$;
@@ -16,6 +20,7 @@ Then a balanced-growth competitive equilibrium exists in which:
 ## Depends on
 
 - [Imitation economy with heterogeneous firms](imitation-economy-with-heterogeneous-firms.md)
+- [CRRA (isoelastic) utility](../../../choice-and-utility/arrow-pratt-measures-of-risk-aversion/crra-utility.md)
 
 ## Proof depends on
 

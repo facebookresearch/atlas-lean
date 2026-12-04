@@ -16,14 +16,25 @@ the
 conditions $M_t/P_t \ge L(Y_t, i_t; \xi_t)$ and $i_t \ge 0$ with complementary slackness, a finiteness bound and a transversality condition on
 total government liabilities $D_t$. Goods $y_t(i) = A_tf(h_t(i))$ are produced by monopolistic competitors; a fraction $\alpha \in (0, 1)$ of industries
 keeps its price each period, revising industries choose $p^*_t$ by the Calvo first-order condition, and
-$P_t = [(1-\alpha)p_t^{*1-\theta} + \alpha P_{t-1}^{1-\theta}]^{1/(1-\theta)}$. Assets pay state-contingent money, goods and securities and are priced by
-$Q_{t,T} = \beta^{T-t}u_c(C_T, M_T/P_T; \xi_T)/u_c(C_t, M_t/P_t; \xi_t)$.
+
+$$P_t = [(1-\alpha)p_t^{*1-\theta} + \alpha P_{t-1}^{1-\theta}]^{1/(1-\theta)} .$$
+
+Assets pay state-contingent money, goods and securities and are priced by
+
+$$Q_{t,T} = \beta^{T-t}u_c(C_T, M_T/P_T; \xi_T)/u_c(C_t, M_t/P_t; \xi_t) .$$
 
 Policy is given by: an interest-rate rule $i_t = \phi(P_t/P_{t-1}, Y_t; \tilde\xi_t) \ge 0$; a base-supply rule
-$M_t = P_tL[Y_t, \phi(\cdot); \xi_t]\,\psi(P_t/P_{t-1}, Y_t; \tilde\xi_t)$ with $\psi = 1$ whenever $\phi > 0$ and $\psi \ge 1$ otherwise; a central-bank portfolio rule
+
+$$M_t = P_tL[Y_t, \phi(\cdot); \xi_t]\,\psi(P_t/P_{t-1}, Y_t; \tilde\xi_t)$$
+
+with $\psi = 1$ whenever $\phi > 0$ and $\psi \ge 1$ otherwise; a central-bank portfolio rule
 $\omega^m_t = \omega^m(P_t/P_{t-1}, Y_t; \tilde\xi_t)$; a liabilities rule $D_t/P_t = d(D_{t-1}/P_{t-1}, P_t/P_{t-1}, Y_t; \tilde\xi_t)$ with taxes implied by the flow
 government budget constraint; and a debt-composition rule $\omega^f_t = \omega^f(P_t/P_{t-1}, Y_t; \tilde\xi_t)$, the share vectors summing to one. A
-*rational-expectations equilibrium* is a collection of processes $\{p^*_t, P_t, Y_t, i_t, \mathbf q_t, M_t, \omega^m_t, D_t, \omega^f_t\}$, functions of the history of
+*rational-expectations equilibrium* is a collection of processes
+
+$$\{p^*_t, P_t, Y_t, i_t, \mathbf q_t, M_t, \omega^m_t, D_t, \omega^f_t\} ,$$
+
+functions of the history of
 disturbances, satisfying the demand conditions, the supply conditions, the no-arbitrage asset prices and these policy rules.
 
 ## Depends on

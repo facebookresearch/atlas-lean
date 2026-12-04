@@ -18,8 +18,9 @@ government debt comes to be issued.
 
 - [Equilibrium under Ricardian and non-Ricardian policy](equilibrium-under-ricardian-and-non-ricardian-policy.md)
 - [Equilibrium with issued nominal assets](equilibrium-with-issued-nominal-assets.md)
+- [Price level from nominal transfers](price-level-from-nominal-transfers.md)
 - [Cash-in-advance economy with an interest-rate peg](cash-in-advance-economy-with-an-interest-rate-peg.md) — the model and policy regimes
 
 ## Sources
 
-- D. Niepelt, "The fiscal myth of the price level", *Quarterly Journal of Economics* 119(1):277–300, 2004, <https://doi.org/10.1162/003355304772839597>, Section III.
+- D. Niepelt, "The fiscal myth of the price level", *Quarterly Journal of Economics* 119(1):277–300, 2004, <https://doi.org/10.1162/003355304772839597>, Sections III–IV.

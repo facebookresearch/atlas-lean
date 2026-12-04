@@ -11,6 +11,7 @@ Individual decision making: preference relations and choice, ordinal utility rep
 - [Ordinal utility representation](ordinal-utility-representation/README.md)
 - [Payoffs in the two-state offer game](payoffs-in-the-two-state-offer-game/README.md)
 - [Preference relations and choice](preference-relations-and-choice/README.md)
+- [Recursive utility for Thompson aggregators](recursive-utility-for-thompson-aggregators/README.md)
 - [Revealed preference and Afriat's theorem](revealed-preference-and-afriat-s-theorem/README.md)
 - [Von Neumann–Morgenstern expected utility theorem](von-neumann-morgenstern-expected-utility-theorem/README.md)
 - [Strict preference and reverse comparisons](strict-pref-iff-not-reverse.md)

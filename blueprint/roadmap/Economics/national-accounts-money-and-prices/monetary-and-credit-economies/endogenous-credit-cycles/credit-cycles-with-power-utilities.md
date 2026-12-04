@@ -38,8 +38,14 @@ positive steady state is $R^{1/(1-b)} < 1$, and if $R \ge 1$ it is $\phi_u \ge 1
 stated one, and $R^{-1}$ is the bracket in the display.
 
 Part 3: for $0 < \phi < 1$, $f'(\phi) = \kappa\bigl(\phi^{b-1}/(1 + \gamma) - 1\bigr) + \beta$, and $\phi_s^{b-1} = 1/R$, so
-$f'(\phi_s) = (1 - a)(\kappa + 1 - \beta)/(1 + \gamma) - \kappa + \beta$. Hence $f'(\phi_s) < -1$ if and only if
-$\kappa(a + \gamma) > (1 - a)(1 - \beta) + (1 + \gamma)(1 + \beta) = (2 + \gamma - a) + \beta(a + \gamma)$, which is the display.
+
+$$f'(\phi_s) = (1 - a)(\kappa + 1 - \beta)/(1 + \gamma) - \kappa + \beta .$$
+
+Hence $f'(\phi_s) < -1$ if and only if
+
+$$\kappa(a + \gamma) > (1 - a)(1 - \beta) + (1 + \gamma)(1 + \beta) = (2 + \gamma - a) + \beta(a + \gamma),$$
+
+which is the display.
 
 Part 4: let $g(\phi) = f(f(\phi)) - \phi$. As $b < 1$, there are $c, \phi_0 > 0$ with $f(\phi) \ge c\phi^b$ on $(0, \phi_0]$; by continuity and
 $f(0) = 0$, for small $\phi > 0$ also $f(\phi) \le \phi_0$, so $f(f(\phi)) \ge c^{1+b}\phi^{b^2} > \phi$ and $g(\phi) > 0$; and $f(\phi) > \phi$ on
@@ -50,8 +56,13 @@ there is $\phi_1 \in (0, \phi_s)$ with $g(\phi_1) = 0$. Put $\phi_2 = f(\phi_1)$
 then $\phi_2 = \phi_s$ would give $\phi_1 = \phi_s$, and $\phi_2 < \phi_s$ would give $\phi_1 = f(\phi_2) > \phi_2$; so $\phi_2 > \phi_s$. The
 alternating sequence is nonnegative, bounded and solves $\phi_{t-1} = f(\phi_t)$, so it is an equilibrium. The parameter conditions
 combine parts 2 and 3. For $a > 0$, multiplying both ends of the interval by $a\beta(a + \gamma) > 0$ shows that it is nonempty if
-and only if $a\beta(a + \gamma) + a(2 + \gamma - a) < (1 - a)(1 - \beta)(a + \gamma)$, that is,
-$\beta(a + \gamma) < (1 - a)(a + \gamma) - a(2 + \gamma - a) = \gamma(1 - a) - a(1 + \gamma)$. $\square$
+and only if
+
+$$a\beta(a + \gamma) + a(2 + \gamma - a) < (1 - a)(1 - \beta)(a + \gamma) ,$$
+
+that is,
+
+$$\beta(a + \gamma) < (1 - a)(a + \gamma) - a(2 + \gamma - a) = \gamma(1 - a) - a(1 + \gamma). \qquad\square$$
 
 ## Depends on
 

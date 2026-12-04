@@ -2,7 +2,7 @@
 
 In a competitive credit economy with limited commitment and endogenous debt limits, equilibria are the bounded
 nonnegative solutions of a forward difference equation $\phi_{t-1} = f(\phi_t)$ for the debt limit. If the positive steady
-state $\phi_s$ is unique and $f'(\phi_s) < -1$, there is a two-period cycle $\phi_1 < \phi_s < \phi_2$: credit conditions can
+state $\phi_s$ is unique, $f$ is differentiable there and $f'(\phi_s) < -1$, there is a two-period cycle $\phi_1 < \phi_s < \phi_2$: credit conditions can
 oscillate purely because of beliefs. With power utilities this happens on an explicit, nonempty set of parameters.
 
 ## Idea
@@ -18,6 +18,11 @@ monitoring-to-temptation ratio $\pi/\lambda$ is large.
 
 - [Two-period cycles of the debt limit](two-period-credit-cycles.md)
 - [Credit cycles with power utilities](credit-cycles-with-power-utilities.md)
+- [Cycles from an elasticity condition](cycles-from-an-elasticity-condition.md)
+- [Cycles from an elasticity of credit supply](cycles-from-an-elasticity-of-credit-supply.md)
+- [Borrower utility falls near the unconstrained debt limit](borrower-utility-near-the-unconstrained-debt-limit.md)
+- [Borrower utility near the debt limit under Nash bargaining](borrower-utility-near-the-debt-limit-under-nash-bargaining.md)
+- [Debt-limit dynamics in endowment and secured-lending variants](debt-limit-dynamics-in-endowment-and-secured-lending-variants.md)
 - [Sunspot cycles of the debt limit](sunspot-credit-cycles.md)
 - [Credit economy with limited commitment](credit-economy-with-limited-commitment.md) — the model and the debt-limit dynamics
 

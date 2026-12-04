@@ -3,7 +3,10 @@
 Let $T$ be a local contraction of a $\sigma$-Hausdorff set $F$ with respect to a family of semidistances
 $(d_j)_{j \in J}$ and a map $r : J \to J$, with coefficients $\beta_j \in [0, 1)$, and let $A \subseteq F$ be
 nonempty, $\sigma$-bounded, sequentially $\sigma$-complete and $T$-invariant. If
-$\beta_j\beta_{r(j)}\cdots\beta_{r^n(j)}\operatorname{diam}_{r^{n+1}(j)}(A) \to 0$ for every $j$, then $T$ has a fixed point in
+
+$$\beta_j\beta_{r(j)}\cdots\beta_{r^n(j)}\operatorname{diam}_{r^{n+1}(j)}(A) \to 0$$
+
+for every $j$, then $T$ has a fixed point in
 $A$, and iterates from any point $h$ with $\beta_j\cdots\beta_{r^n(j)} d_{r^{n+1}(j)}(h, A) \to 0$ converge to it. No
 uniform bound $\sup_j \beta_j < 1$ is needed.
 
@@ -19,6 +22,7 @@ local-contraction theorem whose original proof was faulty.
 ## Statements
 
 - [Fixed-point theorem for local contractions](fixed-point-theorem-for-local-contractions.md)
+- [Fixed point in the closure of an orbit](fixed-point-in-the-closure-of-an-orbit.md)
 - [Local contraction with respect to a family of semidistances](local-contraction-with-respect-to-a-family-of-semidistances.md) — the definition
 - [Unique fixed point of a 0-local contraction](unique-fixed-point-of-a-zero-local-contraction.md) — the corrected global form
 

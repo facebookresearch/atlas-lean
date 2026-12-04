@@ -12,7 +12,7 @@ In the [New Keynesian economy with a nonproduced input](new-keynesian-economy-wi
 
     $$[y_2 - y_1 + \delta] = \Theta\,[y_2 - y_1 + \delta]_{-1} + \Theta(1-\alpha)\bigl[\Delta m + (1+\varphi)^{-1}\Delta\xi\bigr],\qquad \Theta = \frac{\gamma\alpha}{\gamma\alpha + (1-\gamma)(1+\varphi)} \in [0, 1),$$
 
-    so for $\gamma\alpha > 0$ the gap $y_1 - y_2$ varies with the supply shock $m$ and the preference shock $\xi$, and $\Theta$ is increasing in $\gamma$.
+    so for $\gamma\alpha > 0$ the gap $y_1 - y_2$ varies with the supply shock $m$ and the preference shock $\xi$, and $\Theta$ is strictly increasing in $\gamma$ when $\alpha > 0$ ($\Theta \equiv 0$ when $\alpha = 0$).
 
 ## Depends on
 

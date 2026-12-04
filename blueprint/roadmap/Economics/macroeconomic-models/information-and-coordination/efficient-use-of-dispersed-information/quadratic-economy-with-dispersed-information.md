@@ -26,8 +26,14 @@ $(x, y)$, the version given by the explicit [normal posterior kernel](../../../.
 
 A *strategy* is a Borel function $k : \mathbb{R}^2 \to \mathbb{R}$ with $\mathbb{E}[k(x_i, y)^2] < \infty$, so that every integral below is finite. It induces
 $K(\theta, y) = \int k(x, y)\, dP(x \mid \theta, y)$ and
-$\sigma_k(\theta, y) = \bigl[\int (k(x, y) - K(\theta, y))^2\, dP(x\mid\theta,y)\bigr]^{1/2}$, where $P(x \mid \theta, y) = N(\theta, \sigma_x^2)$. An *equilibrium* is a
-strategy such that, for all $(x, y)$, $k(x, y)$ maximizes $\mathbb{E}[U(k', K(\theta, y), \sigma_k(\theta, y), \theta) \mid x, y]$
+
+$$\sigma_k(\theta, y) = \bigl[\int (k(x, y) - K(\theta, y))^2\, dP(x\mid\theta,y)\bigr]^{1/2} ,$$
+
+where $P(x \mid \theta, y) = N(\theta, \sigma_x^2)$. An *equilibrium* is a
+strategy such that, for all $(x, y)$, $k(x, y)$ maximizes
+
+$$\mathbb{E}[U(k', K(\theta, y), \sigma_k(\theta, y), \theta) \mid x, y]$$
+
 over $k'$. An *efficient allocation* is a strategy maximizing ex ante utility
 
 $$\mathbb{E}u = \int\int U(k(x,y), K(\theta,y), \sigma_k(\theta,y), \theta)\, dP(x\mid\theta,y)\, dP(\theta,y).$$
@@ -38,7 +44,11 @@ The derived quantities are as follows.
 - The complete-information equilibrium $\kappa(\theta)$ is the unique solution of $U_k(\kappa, \kappa, 0, \theta) = 0$: since $U$ is quadratic,
   $k \mapsto U_k(k, k, 0, \theta)$ is affine with slope $U_{kk} + U_{kK} = U_{kk}(1 - \alpha) < 0$.
 
-- Welfare is $W(K, \sigma_k, \theta) = U(K, K, \sigma_k, \theta) + \tfrac12 U_{kk}\sigma_k^2$. This is the cross-sectional mean of $U(k, K, \sigma_k, \theta)$ when
+- Welfare is
+
+    $$W(K, \sigma_k, \theta) = U(K, K, \sigma_k, \theta) + \tfrac12 U_{kk}\sigma_k^2 .$$
+
+    This is the cross-sectional mean of $U(k, K, \sigma_k, \theta)$ when
   actions have mean $K$ and standard deviation $\sigma_k$: $U$ is quadratic in $k$ with $U_{k\sigma} = 0$, so the exact expansion around $k = K$ has a
   first-order term with mean zero and the second-order term $\tfrac12 U_{kk}(k - K)^2$. Hence $W_{KK} = U_{kk} + 2U_{kK} + U_{KK} < 0$ and
   $W_{\sigma\sigma} = U_{kk} + U_{\sigma\sigma} < 0$.

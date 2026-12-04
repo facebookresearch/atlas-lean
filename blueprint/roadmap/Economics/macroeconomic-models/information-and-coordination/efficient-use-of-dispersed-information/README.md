@@ -1,6 +1,7 @@
 # Efficient use of dispersed information
 
-In a quadratic economy with Gaussian private and public signals (Angeletos–Pavan), the equilibrium is efficient
+In a quadratic economy with Gaussian private and public signals (Angeletos–Pavan), under the source's restrictions on payoffs
+($U_{kk} < 0$, $-U_{kK}/U_{kk} < 1$, $U_{kk} + 2U_{kK} + U_{KK} < 0$, $U_{kk} + U_{\sigma\sigma} < 0$, $U_{k\theta} \ne 0$), the equilibrium is efficient
 under incomplete information if and only if it is efficient under complete information, $\kappa = \kappa^*$, and
 the equilibrium degree of coordination equals the socially optimal one, $\alpha = \alpha^*$.
 
@@ -18,9 +19,17 @@ welfare.
 ## Statements
 
 - [Efficiency of equilibrium under dispersed information](efficiency-iff-efficient-target-and-coordination.md)
+- [Social value of information when the equilibrium is efficient on average](social-value-of-information-when-equilibrium-is-efficient-on-average.md)
+- [Social value of information when the complete-information equilibrium is inefficient](social-value-of-information-when-complete-information-equilibrium-is-inefficient.md)
+- [Welfare and information in competitive, investment and beauty-contest economies](welfare-and-information-in-competitive-investment-and-beauty-contest-economies.md)
+- [Information about efficient and inefficient sources of fluctuations](information-about-efficient-and-inefficient-sources-of-fluctuations.md)
+- [Information in Cournot and Bertrand competition](information-in-cournot-and-bertrand-competition.md)
 - [Quadratic economy with dispersed information](quadratic-economy-with-dispersed-information.md) — the model
 - [Equilibrium use of dispersed information](equilibrium-use-of-dispersed-information.md) — characterizes the equilibrium side
+- [Complementarity, dispersion and non-fundamental volatility](complementarity-dispersion-and-nonfundamental-volatility.md)
 - [Efficient allocation under dispersed information](efficient-use-of-dispersed-information.md) — characterizes the planner side
+- [Efficient allocation as the equilibrium of a modified economy](efficient-allocation-as-the-equilibrium-of-a-modified-economy.md)
+- [Optimal degree of coordination](optimal-degree-of-coordination.md)
 
 ## Sources
 
