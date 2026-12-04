@@ -16,25 +16,13 @@ import MathlibExt.Analysis.Fourier.FiniteField.SphereExtension
 open scoped BigOperators ENNReal
 open FiniteField
 
-local instance : Fact (Nat.Prime 3) := ⟨by decide⟩
-
 private theorem primitive_two : IsPrimitiveRoot (2 : ZMod 3) (Fintype.card (ZMod 3) - 1) := by
-  rw [ZMod.card, show 3 - 1 = 2 by decide]
-  constructor
-  · decide
-  · intro l hl
-    have heven : Even l := by
-      by_contra h
-      obtain ⟨n, rfl⟩ := Nat.not_even_iff_odd.mp h
-      have he : (2 : ZMod 3) ^ (2 * n + 1) = 2 := by
-        rw [pow_succ, pow_mul, show (2 : ZMod 3) ^ 2 = 1 by decide, one_pow, one_mul]
-      exact (by decide : (2 : ZMod 3) ≠ 1) (he.symm.trans hl)
-    exact even_iff_two_dvd.mp heven
+  rw [ZMod.card, show 3 - 1 = 2 by decide, show (2 : ZMod 3) = -1 by decide]
+  exact IsPrimitiveRoot.neg_one 3 (by decide)
 
 private theorem stdAddChar_three_ne_one : (ZMod.stdAddChar (N := 3)) ≠ 1 := by
   intro h
-  have he : ZMod.stdAddChar (1 : ZMod 3) = ZMod.stdAddChar (0 : ZMod 3) := by simp [h]
-  exact (by decide : (1 : ZMod 3) ≠ 0) (ZMod.injective_stdAddChar he)
+  exact ZMod.isPrimitive_stdAddChar 3 (a := 1) one_ne_zero (by rw [AddChar.mulShift_one, h])
 
 private def spherePoint : Fin 5 → ZMod 3 := ![1, 1, 0, 0, 0]
 
