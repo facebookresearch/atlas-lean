@@ -945,4 +945,127 @@ private theorem lyapDeriv_le {β γ μ δ p ξ c S₀ I₀ S I x r : ℝ} (hβ :
       γ * r * x ^ 2 = γ * r * (3 / I₀ + 1 / 2) * v ^ 2 + 3 / 2 * (γ * r) * x ^ 2 := by ring
   linarith
 
+-- Lower bound on `lyap` (any real `S, I, x`), for `β, I₀ > 0`, `γ ≥ 0`, with
+-- `c₀ = min (1 / 4) (γ / (2 β I₀) / 3)`.
+private theorem lyap_ge {β γ ξ S₀ I₀ S I x : ℝ} (hβ : 0 < β) (hγ : 0 ≤ γ) (hI₀ : 0 < I₀) :
+    min (1 / 4) (γ / (2 * β * I₀) / 3) * ((S - S₀) ^ 2 + (I - I₀) ^ 2) +
+        γ * S₀ / (ξ * β) * x ≤ lyap β γ ξ S₀ I₀ S I x := by
+  set a := γ / (2 * β * I₀)
+  set c₀ := min (1 / 4) (a / 3)
+  have ha : 0 ≤ a := by positivity
+  have hc₀ : 0 ≤ c₀ := le_min (by norm_num) (by positivity)
+  have hc₁ : c₀ ≤ 1 / 4 := min_le_left _ _
+  have hc₂ : c₀ ≤ a / 3 := min_le_right _ _
+  have hu : (S - S₀) ^ 2 ≤ 2 * (S + I - S₀ - I₀) ^ 2 + 2 * (I - I₀) ^ 2 := by
+    nlinarith [sq_nonneg (S + I - S₀ - I₀ + (I - I₀))]
+  have h1 := mul_le_mul_of_nonneg_left hu hc₀
+  have h2 : 2 * c₀ * (S + I - S₀ - I₀) ^ 2 ≤ 1 / 2 * (S + I - S₀ - I₀) ^ 2 :=
+    mul_le_mul_of_nonneg_right (by linarith) (sq_nonneg _)
+  have h3 : 3 * c₀ * (I - I₀) ^ 2 ≤ a * (I - I₀) ^ 2 :=
+    mul_le_mul_of_nonneg_right (by linarith) (sq_nonneg _)
+  simp only [lyap]
+  nlinarith
+
+-- On the side `x ≥ 0`, `lyap` is at least `min (c₀ ε²) (κ ε)` at sup distance `≥ ε` from
+-- `(S₀, I₀, 0)` (`β, I₀ > 0`, `γ ≥ 0`, `ε > 0`, `κ = γ S₀ / (ξ β) ≥ 0`).
+private theorem lyap_ge_of_le_dist {β γ ξ S₀ I₀ S I x ε : ℝ} (hβ : 0 < β) (hγ : 0 ≤ γ)
+    (hI₀ : 0 < I₀) (hκ : 0 ≤ γ * S₀ / (ξ * β)) (hε : 0 < ε) (hx : 0 ≤ x)
+    (hd : ε ≤ dist (S, I, x) (S₀, I₀, 0)) :
+    min (min (1 / 4) (γ / (2 * β * I₀) / 3) * ε ^ 2) (γ * S₀ / (ξ * β) * ε) ≤
+      lyap β γ ξ S₀ I₀ S I x := by
+  have hW := lyap_ge (ξ := ξ) (S₀ := S₀) (S := S) (I := I) (x := x) hβ hγ hI₀
+  set c₀ := min (1 / 4) (γ / (2 * β * I₀) / 3)
+  have hc₀ : 0 ≤ c₀ := le_min (by norm_num) (by positivity)
+  simp only [Prod.dist_eq, Real.dist_eq, sub_zero] at hd
+  rcases le_max_iff.1 hd with h | h
+  · have : ε ^ 2 ≤ (S - S₀) ^ 2 := by
+      rw [← sq_abs (S - S₀)]; exact pow_le_pow_left₀ hε.le h 2
+    have := mul_le_mul_of_nonneg_left this hc₀
+    have := mul_nonneg hκ hx
+    nlinarith [sq_nonneg (I - I₀), min_le_left (c₀ * ε ^ 2) (γ * S₀ / (ξ * β) * ε)]
+  · rcases le_max_iff.1 h with h | h
+    · have : ε ^ 2 ≤ (I - I₀) ^ 2 := by
+        rw [← sq_abs (I - I₀)]; exact pow_le_pow_left₀ hε.le h 2
+      have := mul_le_mul_of_nonneg_left this hc₀
+      have := mul_nonneg hκ hx
+      nlinarith [sq_nonneg (S - S₀), min_le_left (c₀ * ε ^ 2) (γ * S₀ / (ξ * β) * ε)]
+    · rw [abs_of_nonneg hx] at h
+      have := mul_le_mul_of_nonneg_left h hκ
+      have : 0 ≤ c₀ * ((S - S₀) ^ 2 + (I - I₀) ^ 2) := by positivity
+      linarith [min_le_right (c₀ * ε ^ 2) (γ * S₀ / (ξ * β) * ε)]
+
+-- On the side `x ≥ 0` and within sup distance `d ≤ 1` of `(S₀, I₀, 0)`, `lyap ≤ C d` with
+-- `C = 2 + γ / (2 β I₀) + γ S₀ / (ξ β)` (`β, I₀ > 0`, `γ ≥ 0`, `γ S₀ / (ξ β) ≥ 0`).
+private theorem lyap_le {β γ ξ S₀ I₀ S I x : ℝ} (hβ : 0 < β) (hγ : 0 ≤ γ) (hI₀ : 0 < I₀)
+    (hκ : 0 ≤ γ * S₀ / (ξ * β)) (hx : 0 ≤ x) (hd1 : dist (S, I, x) (S₀, I₀, 0) ≤ 1) :
+    lyap β γ ξ S₀ I₀ S I x ≤
+      (2 + γ / (2 * β * I₀) + γ * S₀ / (ξ * β)) * dist (S, I, x) (S₀, I₀, 0) := by
+  set d := dist (S, I, x) (S₀, I₀, 0)
+  obtain ⟨hu, hv, hxd⟩ := abs_sub_le_dist S I x S₀ I₀ 0
+  rw [sub_zero, abs_of_nonneg hx] at hxd
+  have ha : 0 ≤ γ / (2 * β * I₀) := by positivity
+  have hd0 : 0 ≤ d := dist_nonneg
+  have hn : (S + I - S₀ - I₀) ^ 2 ≤ (2 * d) ^ 2 := by
+    rw [← sq_abs]
+    apply pow_le_pow_left₀ (abs_nonneg _)
+    calc |S + I - S₀ - I₀| = |(S - S₀) + (I - I₀)| := by ring_nf
+      _ ≤ |S - S₀| + |I - I₀| := abs_add_le _ _
+      _ ≤ 2 * d := by linarith
+  have hv2 : (I - I₀) ^ 2 ≤ d ^ 2 := by
+    rw [← sq_abs]; exact pow_le_pow_left₀ (abs_nonneg _) hv 2
+  have hd2 : d ^ 2 ≤ d := by nlinarith
+  simp only [lyap]
+  have h1 := mul_le_mul_of_nonneg_left hv2 ha
+  have h2 := mul_le_mul_of_nonneg_left hxd hκ
+  have h3 := mul_le_mul_of_nonneg_left hd2 ha
+  nlinarith
+
+-- Proof-only: the hypotheses shared by the results on `(S₀, I₀, 0)` below: rates `β, γ > 0`,
+-- `μ + δ > 0`, `ξ > 0`, `0 ≤ p < 1`, an equilibrium `β S₀ = γ + μ`,
+-- `(μ + δ) (1 - S₀ - I₀) = γ I₀` with `0 < S₀ ≤ 1` and `I₀ > 0`, and a nonpositive payoff
+-- difference `(1 - p) ξ β I₀ - c ≤ 0` there.
+private structure NoAdherenceHyp (β γ μ δ p ξ c S₀ I₀ : ℝ) : Prop where
+  hβ : 0 < β
+  hγ : 0 < γ
+  hm : 0 < μ + δ
+  hξ : 0 < ξ
+  hp0 : 0 ≤ p
+  hp1 : p < 1
+  hS₀ : 0 < S₀
+  hS₁ : S₀ ≤ 1
+  hI₀ : 0 < I₀
+  hE : β * S₀ = γ + μ
+  hN₀ : (μ + δ) * (1 - S₀ - I₀) = γ * I₀
+  hD : (1 - p) * ξ * β * I₀ - c ≤ 0
+
+-- The radius of the neighbourhood of `(S₀, I₀, 0)` on which `lyapDeriv_le` applies.
+private noncomputable def trapRadius (p S₀ I₀ : ℝ) : ℝ :=
+  min (1 / 2) (min (I₀ / 2) (min (I₀ / (6 + I₀)) ((1 - p) ^ 2 * S₀ * I₀ / 12)))
+
+private theorem trapRadius_pos {p S₀ I₀ : ℝ} (hp : p < 1) (hS₀ : 0 < S₀) (hI₀ : 0 < I₀) :
+    0 < trapRadius p S₀ I₀ := by
+  have : 0 < 1 - p := by linarith
+  unfold trapRadius
+  refine lt_min (by norm_num) (lt_min (by linarith) (lt_min (by positivity) (by positivity)))
+
+-- Under `NoAdherenceHyp`, at a point within sup distance `< trapRadius` of `(S₀, I₀, 0)` with
+-- `x ≥ 0`, the derivative of `lyap` is at most `-((μ + δ) n² + γ v² / 2 + c₂ x²)`.
+private theorem lyapDeriv_le_of_dist {β γ μ δ p ξ c S₀ I₀ S I x : ℝ}
+    (H : NoAdherenceHyp β γ μ δ p ξ c S₀ I₀) (hx : 0 ≤ x)
+    (hd : dist (S, I, x) (S₀, I₀, 0) < trapRadius p S₀ I₀) :
+    lyapDeriv β γ μ δ p ξ c S₀ I₀ S I x ≤
+      -((μ + δ) * (S + I - S₀ - I₀) ^ 2 + γ / 2 * (I - I₀) ^ 2 +
+        γ * (1 - p) ^ 2 * S₀ * I₀ / 8 * x ^ 2) := by
+  obtain ⟨hu, hv, hxd⟩ := abs_sub_le_dist S I x S₀ I₀ 0
+  rw [sub_zero, abs_of_nonneg hx] at hxd
+  set r := trapRadius p S₀ I₀
+  have hr1 : r ≤ 1 / 2 := min_le_left _ _
+  have hr2 : r ≤ I₀ / 2 := (min_le_right _ _).trans (min_le_left _ _)
+  have hr3 : r ≤ I₀ / (6 + I₀) :=
+    (min_le_right _ _).trans ((min_le_right _ _).trans (min_le_left _ _))
+  have hr4 : r ≤ (1 - p) ^ 2 * S₀ * I₀ / 12 :=
+    (min_le_right _ _).trans ((min_le_right _ _).trans (min_le_right _ _))
+  exact lyapDeriv_le H.hβ H.hγ H.hξ H.hp0 H.hp1.le H.hS₀ H.hS₁ H.hI₀ H.hE H.hN₀ H.hD hr1 hr2 hr3
+    hr4 (hu.trans hd.le) (hv.trans hd.le) hx (hxd.trans hd.le)
+
 end Domains.Biology.Epidemiology.NPIAdherence
