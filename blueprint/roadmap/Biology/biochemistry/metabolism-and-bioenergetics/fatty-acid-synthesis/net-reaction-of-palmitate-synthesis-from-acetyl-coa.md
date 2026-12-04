@@ -18,14 +18,14 @@ $$
 8\,\text{acetyl-CoA}+7\,\mathrm{ATP}+14\,\mathrm{NADPH}+\mathrm{H_2O}\longrightarrow\text{palmitate}+8\,\mathrm{CoA}+7\,\mathrm{ADP}+7\,\mathrm P_{\mathrm i}+14\,\mathrm{NADP^+}.
 $$
 
-For an unbranched saturated fatty acid with $2n+2$ carbons, the same steps with $n$ in place of 7 give
+For $6\le n\le10$, the long-chain products of the synthase reaction (an unbranched saturated fatty acid with $2n+2$ carbons, from 14 to 22), the same steps with $n$ in place of 7 give
 
 $$
 (n+1)\,\text{acetyl-CoA}+n\,\mathrm{ATP}+2n\,\mathrm{NADPH}+\mathrm{H_2O}\longrightarrow\text{fatty acid}+(n+1)\,\mathrm{CoA}+n\,\mathrm{ADP}+n\,\mathrm P_{\mathrm i}+2n\,\mathrm{NADP^+}.
 $$
 
-1. The cost of palmitate is seven ATP equivalents, all at step 1, and fourteen NADPH, all at step 2. Each further two carbons cost one ATP equivalent and two NADPH.
-2. No net bicarbonate or carbon dioxide appears: each of the seven carbons added at step 1 leaves as carbon dioxide at step 2. The sixteen carbons of palmitate are the sixteen carbons of the eight acetyl groups.
+1. The cost of palmitate is seven ATP equivalents, all at step 1, and fourteen NADPH, all at step 2. Within $6\le n\le10$, each further two carbons cost one ATP equivalent and two NADPH.
+2. No net bicarbonate or carbon dioxide appears: the seven bicarbonate taken up at step 1 match the seven carbon dioxide released at step 2, which step 2′ rehydrates to bicarbonate.
 3. If all fourteen NADPH came from the [oxidative phase of the pentose phosphate pathway](../oxidative-phase-of-the-pentose-phosphate-pathway.md), at two NADPH per glucose 6-phosphate, the synthesis would use seven glucose 6-phosphate. Other NADPH sources would lower that number.
 
 ## Context
@@ -34,10 +34,9 @@ Undergraduate biochemistry. The page records the overall stoichiometry of de nov
 
 ## Depends on
 
+- [Apparent equilibrium constant and transformed reaction Gibbs energy](../../../../Chemistry/chemical-thermodynamics/biochemical-transformed-thermodynamics/apparent-equilibrium-constant.md)
 - [Balanced reaction for a composition matrix](../../../../Chemistry/amounts-and-stoichiometry/balanced-reactions-and-stoichiometric-conservati/is-balanced.md)
 - [ATP-equivalent bookkeeping](../atp-equivalent-count-of-a-reaction.md)
-- [Net reaction of glycolysis](../net-reaction-of-glycolysis.md)
-- [Net reaction of gluconeogenesis from pyruvate](../net-reaction-of-gluconeogenesis-from-pyruvate.md)
 - [Oxidative phase of the pentose phosphate pathway](../oxidative-phase-of-the-pentose-phosphate-pathway.md)
 
 ## Proof depends on
@@ -45,13 +44,11 @@ Undergraduate biochemistry. The page records the overall stoichiometry of de nov
 - [Apparent equilibrium constant and transformed reaction Gibbs energy](../../../../Chemistry/chemical-thermodynamics/biochemical-transformed-thermodynamics/apparent-equilibrium-constant.md)
 - [Balanced reaction for a composition matrix](../../../../Chemistry/amounts-and-stoichiometry/balanced-reactions-and-stoichiometric-conservati/is-balanced.md)
 - [ATP-equivalent bookkeeping](../atp-equivalent-count-of-a-reaction.md)
-- [Net reaction of glycolysis](../net-reaction-of-glycolysis.md)
-- [Net reaction of gluconeogenesis from pyruvate](../net-reaction-of-gluconeogenesis-from-pyruvate.md)
 - [Oxidative phase of the pentose phosphate pathway](../oxidative-phase-of-the-pentose-phosphate-pathway.md)
 
 ## Expansion
 
-*Source status.* The enzyme list prints step 1 and the synthase reaction for a chain of $2n+2$ carbons, acetyl-CoA $+\ n$ malonyl-CoA $+\ 2n$ NADPH $+\ 2n\,\mathrm H^+=$ a long-chain fatty acid $+\ (n+1)$ CoA $+\ n\,\mathrm{CO_2}+2n$ NADP⁺, and calls a long-chain fatty acid one with 13 to 22 carbons. It prints no water. With hydrogen ions left out, the water coefficient must be read off an atom balance, and the page does this rather than quoting it: the oxygen of the seven carboxylations and the sixteen-carbon product fix it at $n-1=6$ for palmitate. The list states only a long-chain fatty acid; the page takes $n=7$, palmitate, as the case studied, which is the product the textbook source describes.
+*Source status.* The enzyme list prints step 1 and the synthase reaction, acetyl-CoA $+\ n$ malonyl-CoA $+\ 2n$ NADPH $+\ 2n\,\mathrm H^+=$ a long-chain fatty acid $+\ (n+1)$ CoA $+\ n\,\mathrm{CO_2}+2n$ NADP⁺, and calls a long-chain fatty acid one with 13 to 22 carbons. It prints no water. With hydrogen ions left out, the water coefficient must be read off an atom balance, and the page does this rather than quoting it: the oxygen of the seven carboxylations and the sixteen-carbon product fix it at $n-1=6$ for palmitate. The list states only a long-chain fatty acid. A saturated unbranched acid made from one acetyl-CoA and $n$ malonyl-CoA has $2n+2$ carbons, so the even chain lengths 14 to 22 of the glossary entry correspond to $6\le n\le10$, and the page states the general formula only in that range. The page takes $n=7$, palmitate, as the case studied, which is the product the textbook source describes. As a sum of step vectors the formula also balances for smaller $n$ (see the consistency check), but the page does not claim that the synthase makes those products.
 
 *Vector sum.* Adding the step vectors over named reactants, seven times step 1, once step 2 and seven times step 2′: bicarbonate cancels between steps 1 and 2′, malonyl-CoA between steps 1 and 2, and carbon dioxide between steps 2 and 2′. Water is released six times at step 2 and taken up seven times at step 2′, a net uptake of one. Acetyl-CoA enters seven times at step 1 and once at step 2; coenzyme A leaves eight times at step 2; ATP, ADP and phosphate occur seven times each at step 1; NADPH and NADP⁺ occur fourteen times each at step 2. The sum fixes every coefficient. For consequence 1 the seven carboxylations convert ATP to ADP at one each and the synthase converts no ATP.
 

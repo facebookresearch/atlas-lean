@@ -10,7 +10,7 @@ the $(n-x)$ position of the double bond nearest the methyl end. Two acids of the
 
 ## Context
 
-Undergraduate biochemistry. The notation $m{:}d$ alone does not fix the acid: α-linolenic and γ-linolenic acids are both 18:3, so the locants are given in brackets. The nomenclature recommendations introduce the $(n-x)$ position for counting from the end remote from the carboxyl group, for example when discussing the biosynthesis of lipids. They define it for each double bond and advise writing 18-9 for oleic acid rather than ω9. The family names omega-3 and omega-6 are the textbook usage; the page takes the $(n-x)$ position of the double bond nearest the methyl end, which is how the textbook example $n=20-14=6$ for arachidonic acid reads. The definition is arithmetic on the locants; it says nothing about which acids are essential in the diet. Cis and trans geometry is not recorded.
+Undergraduate biochemistry. The notation $m{:}d$ alone does not fix the acid: α-linolenic and γ-linolenic acids are both 18:3, so the locants are given in brackets. The nomenclature recommendations introduce the $(n-x)$ position for counting from the end remote from the carboxyl group, for example when discussing the biosynthesis of lipids. They define it for each double bond and advise writing 18-9 for oleic acid rather than ω9. The family names omega-3 and omega-6 are the textbook usage; the page takes the $(n-x)$ position of the double bond nearest the methyl end, which gives $\omega=20-14=6$ for arachidonic acid. The definition is arithmetic on the locants; it says nothing about which acids are essential in the diet. Cis and trans geometry is not recorded.
 
 ## Depends on
 
