@@ -9,6 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import Mathlib.Probability.ProbabilityMassFunction.Constructions
+public import MathlibExt.Probability.FiniteDist
 public import MathlibExt.Probability.Statistics.Bayesian.FinitePosterior
 
 import Mathlib.Tactic.Linarith
@@ -28,29 +29,41 @@ sets); nothing assumes finitely many responses.
 The receiver's decision histories are the pairs `(t, m)`; the information set after `m`
 collects the histories `(t, m)` for all types `t`, which the receiver cannot tell
 apart. A belief at that information set is a probability vector over its histories, indexed by
-the type.
+the type: a `FiniteDist.IsDist` on `T`. Sender rows are `IsDist` on `M` too (`IsSenderStrategy`).
+
+`reach` and `cellReach` are real weights, `prior t * σ t m` and their sum over an information
+set, defined for every real `σ`. They are guaranteed to be probabilities when the sender rows are
+valid. For
+signed rows the weights can cancel: an information set can have total weight zero while one of
+its histories has nonzero weight, and then no assignment is Bayes consistent; and positive
+evidence can give a normalized update with a negative entry. The tests check both. Normalization
+of the update and existence of a consistent belief therefore assume valid rows, while the
+algebraic uniqueness of a consistent assignment at nonzero evidence holds for every real `σ`.
 
 Bayes consistency is stated as a division-free mass identity on the histories of the
-information set: each history's belief times the reach probability of the set equals the
-history's own reach probability. The reach probability of the set is
-`finiteEvidence prior (σ · m)` (`cellReach_eq_finiteEvidence`). When it is positive the normalized
-update `finitePosterior` is a belief, is consistent, and is the only consistent assignment
-(`isBayesConsistentAt_iff_eq_finitePosterior`). When it is zero the identity is silent: every
-assignment is consistent (`isBayesConsistentAt_of_cellReach_eq_zero`), so an off-path belief
+information set: each history's belief times the weight of the set equals the history's own
+weight. The weight of the set is `finiteEvidence prior (σ · m)` (`cellReach_eq_finiteEvidence`).
+When it is nonzero, the normalized update `finitePosterior` is consistent and is the only
+consistent assignment (`isBayesConsistentAt_iff_eq_finitePosterior`), for any real `σ`; with
+valid sender rows and positive weight it is moreover a belief (`isBelief_finitePosterior`). With
+valid sender rows and zero weight the identity is silent: every assignment is consistent
+(`isBayesConsistentAt_of_cellReach_eq_zero`), so an off-path belief
 may put full weight on any history (`exists_isBelief_isBayesConsistentAt_eq_one`), while the
 totalized quotient `finitePosterior` is the zero function and is not a belief
 (`not_isBelief_finitePosterior_of_cellReach_eq_zero`). No division is ever used to define a
-belief. The same update is the conditional law of the receiver's decision history:
-`historyLaw_filter_apply` identifies `PMF.filter` of the history law on a reached information
-set with `finitePosterior`, and `not_exists_mem_support_historyLaw` shows that `PMF.filter`
-cannot be applied to an information set of zero reach.
+belief. With valid sender rows the same update is the conditional law of the receiver's decision
+history: for a message of positive probability, `historyLaw_filter_apply` identifies
+`PMF.filter` of the history law on its information set with `finitePosterior`, and
+`not_exists_mem_support_historyLaw` shows that `PMF.filter` cannot be applied to an information
+set of zero probability.
 
-`IsWeakPBE` packages a behavior strategy of the sender, a pure strategy of the receiver and a
-belief system: every type's strategy is a best reply, every response is optimal for the belief
-at its information set, and beliefs are Bayes consistent where the information set is reached.
-The receiver's strategy is pure. This weak, on-path concept imposes no consistency requirement
-off path: at an information set of zero reach any belief is admitted, including full weight on a
-type of zero prior. As a condition it is in general weaker than consistency as a limit of
+`IsWeakPBE` packages valid sender rows, a pure strategy `ρ` of the receiver and a belief system
+`μ`: every type's strategy is a best reply; at every message `m`, reached or not, the prescribed
+action `ρ m` maximizes the receiver's expected payoff against `μ m`; and `μ m` satisfies Bayes'
+mass equation. At a message of zero reach the mass equation imposes no further restriction, so
+it admits any belief, including full weight on a type of zero prior; receiver optimality of
+`ρ m` can still restrict `μ m` there. In this sense the weak concept imposes no off-path
+consistency requirement. As a condition it is in general weaker than consistency as a limit of
 completely mixed assessments, the requirement of sequential equilibrium, which this file
 neither defines nor claims to exist in general. This is not a claim that the two always
 separate. In the worked one-step game with a full-support prior, the tests construct completely
@@ -72,7 +85,7 @@ on-path condition admits full weight on it.
 
 namespace MathlibExt.GameTheory
 
-open MathlibExt.Probability.Statistics.Bayesian
+open MathlibExt.Probability.Statistics.Bayesian MathlibExt.Probability.FiniteDist
 
 /-- A signaling game with finitely many sender types. Chance draws the sender's type `t : T`
 with probability `prior t`; the sender observes `t` and sends a message `m : M`; the receiver
@@ -93,13 +106,14 @@ namespace SignalingGame
 
 variable {T M R : Type*} [Fintype T] [Fintype M] [DecidableEq M] (G : SignalingGame T M R)
 
-/-- A behavior strategy of the sender: `σ t m` is the probability that type `t` sends `m`;
-each type's row is a probability vector. -/
+/-- Valid sender rows: `σ t m` is the probability that type `t` sends `m`, so each type's row is
+a probability vector. -/
 def IsSenderStrategy (σ : T → M → ℝ) : Prop :=
-  ∀ t, (∀ m, 0 ≤ σ t m) ∧ ∑ m, σ t m = 1
+  ∀ t, IsDist (σ t)
 
-/-- The probability of reaching the receiver's decision history `h = (t, m)`: chance draws `t`
-and type `t` then sends `m`. -/
+/-- The real weight `prior t * σ t m` of the receiver's decision history `h = (t, m)`. With valid
+sender rows it is the probability that chance draws `t` and type `t` then sends `m`; for other
+real `σ` it is a real weight that need not be a probability. -/
 def reach (σ : T → M → ℝ) (h : T × M) : ℝ :=
   G.prior h.1 * σ h.1 h.2
 
@@ -112,11 +126,13 @@ omit [Fintype T] in
 theorem mem_infoSet {m : M} {h : T × M} [Fintype T] : h ∈ infoSet m ↔ h.2 = m := by
   simp [infoSet]
 
-/-- The probability of reaching the information set after `m`. -/
+/-- The real weight of the information set after `m`, the sum of its histories' weights. With
+valid sender rows it is the probability of reaching the set; with signed rows the weights can
+cancel, so zero total weight need not mean that every history has zero weight. -/
 def cellReach (σ : T → M → ℝ) (m : M) : ℝ :=
   ∑ h ∈ infoSet m, G.reach σ h
 
-/-- The reach probability of an information set is the Bayes evidence of its message. -/
+/-- The weight of an information set is the Bayes evidence of its message. -/
 theorem cellReach_eq_finiteEvidence (σ : T → M → ℝ) (m : M) :
     G.cellReach σ m = finiteEvidence G.prior (fun t => σ t m) := by
   simp [cellReach, finiteEvidence, reach, infoSet, Finset.sum_filter, Fintype.sum_prod_type]
@@ -130,14 +146,10 @@ theorem cellReach_nonneg {σ : T → M → ℝ} (hσ : IsSenderStrategy σ) (m :
     0 ≤ G.cellReach σ m :=
   Finset.sum_nonneg fun h _ => G.reach_nonneg hσ h
 
-/-- A belief at an information set: a probability vector over its histories `(t, m)`, indexed
-by the type `t`. -/
-def IsBelief (μ : T → ℝ) : Prop :=
-  (∀ t, 0 ≤ μ t) ∧ ∑ t, μ t = 1
-
 /-- On-path Bayes consistency at the information set after `m`, as a division-free mass
-identity on its histories: belief times the reach probability of the set equals the history's
-reach probability. At an information set of zero reach it imposes nothing. -/
+identity on its histories: belief times the weight of the set equals the history's weight. With
+valid sender rows it imposes nothing at an information set of zero weight; with signed rows a
+zero total can hide a nonzero history weight, and then no assignment satisfies it. -/
 def IsBayesConsistentAt (σ : T → M → ℝ) (m : M) (μ : T → ℝ) : Prop :=
   ∀ h ∈ infoSet m, μ h.1 * G.cellReach σ m = G.reach σ h
 
@@ -153,14 +165,17 @@ theorem isBayesConsistentAt_iff (σ : T → M → ℝ) (m : M) (μ : T → ℝ) 
     subst hm
     exact H t
 
-/-- At an information set of positive reach the normalized Bayes update is a belief. -/
+/-- With valid sender rows, at an information set of positive weight the normalized Bayes update
+is a belief. Positive evidence alone does not suffice: with signed rows the update can have a
+negative entry. -/
 theorem isBelief_finitePosterior {σ : T → M → ℝ} (hσ : IsSenderStrategy σ) {m : M}
-    (hpos : 0 < G.cellReach σ m) : IsBelief (finitePosterior G.prior fun t => σ t m) := by
+    (hpos : 0 < G.cellReach σ m) : IsDist (finitePosterior G.prior fun t => σ t m) := by
   rw [cellReach_eq_finiteEvidence] at hpos
   exact ⟨finitePosterior_nonneg G.prior_nonneg (fun t => (hσ t).1 m),
     sum_finitePosterior hpos.ne'⟩
 
-/-- At an information set of nonzero reach the normalized Bayes update is consistent. -/
+/-- At an information set of nonzero weight the normalized Bayes update is consistent, for any
+real `σ`. -/
 theorem isBayesConsistentAt_finitePosterior (σ : T → M → ℝ) {m : M}
     (hne : G.cellReach σ m ≠ 0) :
     G.IsBayesConsistentAt σ m (finitePosterior G.prior fun t => σ t m) := by
@@ -170,8 +185,9 @@ theorem isBayesConsistentAt_finitePosterior (σ : T → M → ℝ) {m : M}
   unfold finitePosterior
   exact div_mul_cancel₀ _ hne
 
-/-- **Uniqueness**: at an information set of nonzero reach, a consistent assignment is the
-normalized Bayes update. No normalization of `μ` is assumed; consistency forces it. -/
+/-- **Uniqueness**: at an information set of nonzero weight, a consistent assignment is the
+normalized Bayes update. This is algebraic: it holds for any real `σ`, and no normalization of
+`μ` is assumed. -/
 theorem eq_finitePosterior_of_isBayesConsistentAt (σ : T → M → ℝ) {m : M} {μ : T → ℝ}
     (hne : G.cellReach σ m ≠ 0) (h : G.IsBayesConsistentAt σ m μ) :
     μ = finitePosterior G.prior fun t => σ t m := by
@@ -188,39 +204,41 @@ theorem isBayesConsistentAt_iff_eq_finitePosterior (σ : T → M → ℝ) {m : M
   ⟨G.eq_finitePosterior_of_isBayesConsistentAt σ hne,
     fun h => h ▸ G.isBayesConsistentAt_finitePosterior σ hne⟩
 
-/-- **Silence off path**: at an information set of zero reach every assignment is consistent. -/
+/-- **Silence off path**: with valid sender rows, at an information set of zero weight every
+assignment is consistent. The row hypothesis is needed: signed rows can cancel to zero weight
+while a history keeps nonzero weight. -/
 theorem isBayesConsistentAt_of_cellReach_eq_zero {σ : T → M → ℝ} (hσ : IsSenderStrategy σ)
     {m : M} (h0 : G.cellReach σ m = 0) (μ : T → ℝ) : G.IsBayesConsistentAt σ m μ := by
   intro h hh
   rw [h0, mul_zero]
   exact ((Finset.sum_eq_zero_iff_of_nonneg fun h _ => G.reach_nonneg hσ h).1 h0 h hh).symm
 
-/-- At an information set of zero reach the totalized quotient is the zero function, which is
+/-- At an information set of zero weight the totalized quotient is the zero function, which is
 not a belief: no Bayes posterior exists there. -/
 theorem not_isBelief_finitePosterior_of_cellReach_eq_zero (σ : T → M → ℝ) {m : M}
-    (h0 : G.cellReach σ m = 0) : ¬ IsBelief (finitePosterior G.prior fun t => σ t m) := by
+    (h0 : G.cellReach σ m = 0) : ¬ IsDist (finitePosterior G.prior fun t => σ t m) := by
   rintro ⟨-, hsum⟩
   rw [cellReach_eq_finiteEvidence] at h0
   simp [finitePosterior_eq_zero_of_finiteEvidence_eq_zero h0] at hsum
 
 omit [Fintype T] in
 theorem isBelief_indicator [Fintype T] [DecidableEq T] (t₀ : T) :
-    IsBelief fun t => if t = t₀ then (1 : ℝ) else 0 :=
+    IsDist fun t => if t = t₀ then (1 : ℝ) else 0 :=
   ⟨fun t => by dsimp only; split_ifs <;> norm_num, by simp⟩
 
-/-- Off path, Bayes consistency does not force any history to have zero belief: a belief
-putting full weight on any chosen history is consistent. The type `t₀` is arbitrary, including a
-type of zero prior. -/
+/-- With valid sender rows, at a message of zero reach Bayes consistency does not force any
+history to have zero belief: a belief putting full weight on any chosen history is consistent.
+The type `t₀` is arbitrary, including a type of zero prior. -/
 theorem exists_isBelief_isBayesConsistentAt_eq_one {σ : T → M → ℝ}
     (hσ : IsSenderStrategy σ) {m : M} (h0 : G.cellReach σ m = 0) (t₀ : T) :
-    ∃ μ, IsBelief μ ∧ G.IsBayesConsistentAt σ m μ ∧ μ t₀ = 1 := by
+    ∃ μ, IsDist μ ∧ G.IsBayesConsistentAt σ m μ ∧ μ t₀ = 1 := by
   classical
   exact ⟨_, isBelief_indicator t₀, G.isBayesConsistentAt_of_cellReach_eq_zero hσ h0 _, by simp⟩
 
-/-- Every information set carries a consistent belief: the Bayes update when it is reached,
-any belief otherwise. -/
+/-- With valid sender rows, every information set carries a consistent belief: the Bayes update
+when it is reached, any belief otherwise. -/
 theorem exists_isBelief_isBayesConsistentAt [Nonempty T] {σ : T → M → ℝ}
-    (hσ : IsSenderStrategy σ) (m : M) : ∃ μ, IsBelief μ ∧ G.IsBayesConsistentAt σ m μ := by
+    (hσ : IsSenderStrategy σ) (m : M) : ∃ μ, IsDist μ ∧ G.IsBayesConsistentAt σ m μ := by
   classical
   rcases (G.cellReach_nonneg hσ m).eq_or_lt with h0 | hpos
   · obtain ⟨μ, hμ, hc, -⟩ :=
@@ -230,7 +248,7 @@ theorem exists_isBelief_isBayesConsistentAt [Nonempty T] {σ : T → M → ℝ}
       G.isBayesConsistentAt_finitePosterior σ hpos.ne'⟩
 
 omit [DecidableEq M] in
-/-- The reach probabilities of the receiver's decision histories sum to one. -/
+/-- With valid sender rows the weights of the receiver's decision histories sum to one. -/
 theorem sum_reach {σ : T → M → ℝ} (hσ : IsSenderStrategy σ) : ∑ h, G.reach σ h = 1 := by
   have h1 : ∀ t, ∑ m, σ t m = 1 := fun t => (hσ t).2
   simp only [reach, Fintype.sum_prod_type, ← Finset.mul_sum, h1, mul_one, G.sum_prior]
@@ -248,7 +266,7 @@ theorem historyLaw_apply {σ : T → M → ℝ} (hσ : IsSenderStrategy σ) (h :
     G.historyLaw hσ h = ENNReal.ofReal (G.reach σ h) :=
   PMF.ofFintype_apply _ _
 
-/-- An information set of positive reach meets the support of the history law, so the law can be
+/-- An information set of positive weight meets the support of the history law, so the law can be
 conditioned on it with `PMF.filter`. -/
 theorem exists_mem_support_historyLaw {σ : T → M → ℝ} (hσ : IsSenderStrategy σ) {m : M}
     (hpos : 0 < G.cellReach σ m) :
@@ -259,7 +277,7 @@ theorem exists_mem_support_historyLaw {σ : T → M → ℝ} (hσ : IsSenderStra
   exact ⟨h, hh, (PMF.mem_support_iff _ _).2 (by
     rw [historyLaw_apply]; exact (ENNReal.ofReal_pos.2 hr).ne')⟩
 
-/-- At an information set of zero reach no history of the set has positive probability, so
+/-- At an information set of zero weight no history of the set has positive probability, so
 `PMF.filter` cannot condition on it. -/
 theorem not_exists_mem_support_historyLaw {σ : T → M → ℝ} (hσ : IsSenderStrategy σ) {m : M}
     (h0 : G.cellReach σ m = 0) :
@@ -269,8 +287,9 @@ theorem not_exists_mem_support_historyLaw {σ : T → M → ℝ} (hσ : IsSender
   have hz := (Finset.sum_eq_zero_iff_of_nonneg fun h _ => G.reach_nonneg hσ h).1 h0 h hh
   linarith
 
-/-- **Conditioning the history law on an information set** with `PMF.filter` gives the normalized
-Bayes update at each history `(t, m)` of the set. -/
+/-- **Conditioning the history law on an information set**: with valid sender rows and a message
+`m` of positive probability, `PMF.filter` of the history law on the information set of `m` gives
+the normalized Bayes update at each history `(t, m)` of the set. -/
 theorem historyLaw_filter_apply {σ : T → M → ℝ} (hσ : IsSenderStrategy σ) {m : M}
     (hpos : 0 < G.cellReach σ m)
     (hne : ∃ h ∈ (↑(infoSet (T := T) m) : Set (T × M)), h ∈ (G.historyLaw hσ).support) (t : T) :
@@ -320,16 +339,17 @@ theorem senderPayoff_eq_senderValue_of_pos {σ : T → M → ℝ} (hσ : IsSende
     _ = G.senderValue σ ρ t := by rw [← Finset.sum_mul, (hσ t).2, one_mul]
 
 /-- A weak perfect Bayesian equilibrium assessment of a signaling game with a pure receiver
-strategy: a behavior strategy `σ` of the sender, a pure strategy `ρ : M → R` of the receiver,
-and a belief `μ m` at each information set, such that no type gains by sending any message
-instead, each response is optimal for the belief at its information set, and beliefs are Bayes
-consistent where the information set is reached and unrestricted elsewhere: this weak concept
-imposes no off-path consistency. Messages are assumed finite. -/
+strategy: valid sender rows `σ`, a pure strategy `ρ : M → R` of the receiver, and a belief
+`μ m` at each information set, such that no type gains by sending any message instead; at every
+message `m` the prescribed action `ρ m` maximizes the receiver's expected payoff against `μ m`;
+and each `μ m` satisfies Bayes' mass equation. When `m` has zero reach the mass equation imposes
+no further restriction on `μ m`, but optimality of `ρ m` can still restrict it. Messages are
+assumed finite. -/
 structure IsWeakPBE (σ : T → M → ℝ) (ρ : M → R) (μ : M → T → ℝ) : Prop where
   senderStrategy : IsSenderStrategy σ
   sender_optimal : ∀ t m, G.senderPayoff t m (ρ m) ≤ G.senderValue σ ρ t
   receiver_optimal : ∀ m r, G.receiverValue (μ m) m r ≤ G.receiverValue (μ m) m (ρ m)
-  belief : ∀ m, IsBelief (μ m)
+  belief : ∀ m, IsDist (μ m)
   bayes : ∀ m, G.IsBayesConsistentAt σ m (μ m)
 
 namespace IsWeakPBE
