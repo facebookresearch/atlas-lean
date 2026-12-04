@@ -13,8 +13,9 @@ KL axioms for $D_k(V)$ and $\tilde D(m,n)$, with an openness notion as in the de
 ## Depends on
 
 - [The integral of a form along a singular cube](integral-of-a-form-over-a-singular-cube.md)
-- [Pullback of combinatorial forms commutes with the coboundary](../coboundary-and-wedge-products/pullback-of-forms.md)
+- [Pullbacks of combinatorial forms](../combinatorial-differential-forms/pullbacks-of-combinatorial-forms.md)
 - [The volume form on R^k](../combinatorial-differential-forms/volume-form.md)
+- [The product of a combinatorial form with a function](../combinatorial-differential-forms/product-of-a-form-with-a-function.md)
 - [Singular cubes and their boundary](../combinatorial-differential-forms/singular-cubes.md)
 - [Rules for scalar integrals of entire functions](../../synthetic-calculus-and-integration/the-integration-axiom/scalar-integrals.md)
 

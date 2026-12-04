@@ -8,6 +8,7 @@ $g\cdot\mathrm{Vol}$ for a unique function $g:N\to R$.
 ## Depends on
 
 - [The volume form on R^k](volume-form.md)
+- [The product of a combinatorial form with a function](product-of-a-form-with-a-function.md)
 - [Simplicial differential forms](simplicial-differential-form.md)
 - [Cubical differential forms](cubical-differential-form.md)
 
