@@ -189,14 +189,14 @@ theorem neutralCycle_ties (k : Fin 4) :
       neutralCycle.pathIntegral zeroGame = 0 :=
   ⟨by simp only [zeroGame_cost], by simp [UnilateralPath.pathIntegral, zeroGame]⟩
 
-/-- The cycle position after `n` steps of periodic play. -/
+/-- Lookup for the four positions of one period, indexed from `0` to `3`. -/
 def cycleAt : ℕ → ∀ _ : Fin 2, Fin 2
   | 0 => prof 0 0
   | 1 => prof 1 0
   | 2 => prof 1 1
   | _ => prof 0 1
 
-/-- Periodic play around the neutral cycle. -/
+/-- The profile after `n` steps of periodic play, obtained by reducing `n` modulo four. -/
 def neutralPlay (n : ℕ) : ∀ _ : Fin 2, Fin 2 := cycleAt (n % 4)
 
 /-- The mover at step `n`: the players alternate. -/
@@ -486,7 +486,7 @@ theorem coord_local_not_global :
 
 /-! ## Negative clients -/
 
-/-- The zero game has no non-constant exact potential. -/
+/-- An exact potential of the zero game cannot distinguish `(1,1)` from `(0,0)`. -/
 theorem zeroGame_no_nonconstant_potential :
     ¬ ∃ Φ, PotentialGame.IsExactPotential zeroGame.cost Φ ∧ Φ (prof 1 1) ≠ Φ (prof 0 0) :=
   fun ⟨_, hΦ, hne⟩ => hne (zeroGame_potential_eq hΦ _)
