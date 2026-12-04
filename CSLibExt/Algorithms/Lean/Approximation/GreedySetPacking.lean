@@ -30,9 +30,9 @@ to an accepted bid whose bundle meets its own and whose key is at least its own:
 or an accepted bid that comes before it in the scan (`exists_charge_greedyBy`).
 
 `greedyPacking S v` ranks the bids by `v i ^ 2 / |S i|` (`sqrtDensityKey`). For nonnegative
-values this is the order of `v i / √|S i|`, the ranking of Lehmann, O'Callaghan and Shoham, and
-it is computed exactly, without square roots. If every bundle is nonempty and every value is
-nonnegative, then every packing `T` satisfies
+real values and nonempty bundles, this gives the same comparisons as `v i / √|S i|`
+(`sqrtDensityKey_le_iff_div_sqrt`), the ranking of Lehmann, O'Callaghan and Shoham. If every
+bundle is nonempty and every value is nonnegative, then every packing `T` satisfies
 `(∑ j ∈ T, v j) ^ 2 ≤ (∑ j ∈ T, |S j|) * (∑ w ∈ greedyPacking S v, v w) ^ 2`
 (`sq_sum_le_sum_card_mul_sq_sum_greedyPacking`), so over a finite set of `m` goods
 `∑ j ∈ T, v j ≤ √m * ∑ w ∈ greedyPacking S v, v w` (`sum_le_sqrt_card_mul_sum_greedyPacking`;
@@ -71,10 +71,12 @@ of `T` are disjoint. -/
 def IsPacking (S : Fin n → Finset α) (T : Finset (Fin n)) : Prop :=
   (T : Set (Fin n)).PairwiseDisjoint S
 
+/-- A bid set is a packing if and only if every two distinct members request disjoint bundles. -/
 theorem isPacking_iff {S : Fin n → Finset α} {T : Finset (Fin n)} :
     IsPacking S T ↔ ∀ i ∈ T, ∀ j ∈ T, i ≠ j → Disjoint (S i) (S j) :=
   Iff.rfl
 
+/-- Decide packing by checking disjointness between distinct bids in the finite set. -/
 instance [DecidableEq α] (S : Fin n → Finset α) (T : Finset (Fin n)) :
     Decidable (IsPacking S T) :=
   decidable_of_iff _ isPacking_iff.symm
@@ -83,9 +85,7 @@ section Algorithm
 
 variable [DecidableEq α] [LinearOrder K]
 
-/-- The order in which the greedy algorithm scans the bids: `0, …, n - 1` sorted by insertion
-so that `key` is nonincreasing. Insertion puts a bid before every later-indexed bid with an equal
-key, so bids with equal keys stay in index order. -/
+/-- The list of bid indices `0, …, n - 1`, insertion-sorted by nonincreasing `key`. -/
 def greedyOrder (key : Fin n → K) : List (Fin n) :=
   (List.finRange n).insertionSort fun i j => key j ≤ key i
 
@@ -103,17 +103,20 @@ accept each bid whose bundle is disjoint from those already accepted. -/
 def greedyBy (S : Fin n → Finset α) (key : Fin n → K) : Finset (Fin n) :=
   (greedyByList S key).toFinset
 
+/-- Every bid index occurs in the scan order for any ranking key. -/
 theorem mem_greedyOrder (key : Fin n → K) (i : Fin n) : i ∈ greedyOrder key := by
   simp [greedyOrder]
 
+/-- In the scan order, each earlier bid has key at least that of each later bid. -/
 theorem pairwise_greedyOrder (key : Fin n → K) :
     (greedyOrder key).Pairwise fun i j => key j ≤ key i :=
   List.pairwise_insertionSort _ _
 
-/-- The invariant of the greedy scan. Scanning `L` after a prefix `P`, from accepted bids `acc`
-that all lie in `P` and have pairwise disjoint bundles, keeps the accepted bundles pairwise
-disjoint, keeps `acc`, and leaves every bid `j` of `L` accepted or rejected because of an
-accepted bid `w` that meets it, comes before it in `P ++ L`, and has a key at least its own. -/
+/-- Suppose the remaining list `L` is in nonincreasing key order, the accepted bids `acc` belong
+to the prefix `P` and have pairwise disjoint bundles, and every key in `acc` is at least every
+key in `L`. Scanning `L` preserves pairwise disjointness and retains every bid in `acc`. For each
+`j` in `L`, either `j` is retained or some final winner `w` intersects its bundle, has key at
+least that of `j`, and precedes `j` in `P ++ L`. -/
 theorem foldl_acceptStep (S : Fin n → Finset α) (key : Fin n → K) :
     ∀ (P L acc : List (Fin n)), L.Pairwise (fun a b => key b ≤ key a) →
       (∀ a ∈ acc, a ∈ P) → (∀ a ∈ acc, ∀ b ∈ L, key b ≤ key a) →
@@ -173,6 +176,7 @@ theorem foldl_acceptStep (S : Fin n → Finset α) (key : Fin n → K) :
           (List.cons_sublist_cons.2 (List.nil_sublist L))
     · exact h3 j hj
 
+/-- A bid belongs to the greedy allocation exactly when it occurs in the accepted list. -/
 theorem mem_greedyBy {S : Fin n → Finset α} {key : Fin n → K} {i : Fin n} :
     i ∈ greedyBy S key ↔ i ∈ greedyByList S key := List.mem_toFinset
 
@@ -194,9 +198,8 @@ theorem greedyBy_charge (S : Fin n → Finset α) (key : Fin n → K) (j : Fin n
     (by simp) (by simp) List.Pairwise.nil).2.2 j (mem_greedyOrder key j)
   simpa [mem_greedyBy, greedyByList] using h3
 
-/-- **Charging to an intersecting winner.** A bid `j` with a nonempty bundle is charged to an
-accepted bid `w` whose bundle meets `S j` and whose key is at least that of `j`: `w = j` if
-`j` is accepted, and otherwise `w` comes before `j` in the scan. -/
+/-- Every bid `j` with a nonempty bundle has an accepted bid `w` whose bundle intersects `S j`
+and whose key is at least that of `j`. Either `w = j` or `w` precedes `j` in the scan. -/
 theorem exists_charge_greedyBy (S : Fin n → Finset α) (key : Fin n → K) {j : Fin n}
     (hj : (S j).Nonempty) :
     ∃ w ∈ greedyBy S key, ¬Disjoint (S w) (S j) ∧ key j ≤ key w ∧
@@ -211,18 +214,17 @@ section SqrtDensity
 
 variable [Field K] [LinearOrder K]
 
-/-- The ranking key `v i ^ 2 / |S i|`: for nonnegative values and nonempty bundles, comparing
-these keys compares the densities `v i / √|S i|`. -/
+/-- The ranking key of bid `i`: its squared value divided by the size of its bundle. -/
 def sqrtDensityKey (S : Fin n → Finset α) (v : Fin n → K) (i : Fin n) : K :=
   v i ^ 2 / (S i).card
 
 variable [DecidableEq α]
 
-/-- The greedy allocation ranked by `v i ^ 2 / |S i|`. On nonnegative real values and nonempty
-bundles, this is the order by `v i / √|S i|`. -/
+/-- The bids accepted by the greedy scan with ranking key `sqrtDensityKey S v`. -/
 def greedyPacking (S : Fin n → Finset α) (v : Fin n → K) : Finset (Fin n) :=
   greedyBy S (sqrtDensityKey S v)
 
+/-- The bids accepted by `greedyPacking` have pairwise disjoint bundles. -/
 theorem isPacking_greedyPacking (S : Fin n → Finset α) (v : Fin n → K) :
     IsPacking S (greedyPacking S v) :=
   isPacking_greedyBy S _
@@ -230,6 +232,9 @@ theorem isPacking_greedyPacking (S : Fin n → Finset α) (v : Fin n → K) :
 variable [IsStrictOrderedRing K]
 
 omit [DecidableEq α] in
+/-- If both bundles are nonempty, the squared-density key of `j` is at most that of `i` exactly
+when the squared value of `j` times the size of `i`'s bundle is at most the squared value of `i`
+times the size of `j`'s bundle. -/
 theorem sqrtDensityKey_le_iff {S : Fin n → Finset α} {v : Fin n → K} {i j : Fin n}
     (hi : (S i).Nonempty) (hj : (S j).Nonempty) :
     sqrtDensityKey S v j ≤ sqrtDensityKey S v i ↔
@@ -364,8 +369,9 @@ theorem sum_le_sqrt_card_mul_sum_greedyPacking (S : Fin n → Finset α) (v : Fi
   le_sqrt_mul_of_sq_le (sum_nonneg fun j _ => hv j) (sum_nonneg fun j _ => hv j)
     (Nat.cast_nonneg _) (sq_sum_le_card_mul_sq_sum_greedyPacking S v hS hv hT)
 
-/-- The `√m` guarantee for rational values, the case in which `greedyPacking` can be run:
-every packing has value at most `√m` times the value of the greedy allocation, as reals. -/
+/-- If every bundle is nonempty and every rational value is nonnegative, then on a finite set of
+`m` goods every packing is worth at most `√m` times the greedy allocation's value, with both sums
+of values viewed in `ℝ`. -/
 theorem sum_le_sqrt_card_mul_sum_greedyPacking_rat (S : Fin n → Finset α) (v : Fin n → ℚ)
     (hS : ∀ i, (S i).Nonempty) (hv : ∀ i, 0 ≤ v i) {T : Finset (Fin n)}
     (hT : IsPacking S T) :
