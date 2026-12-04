@@ -29,10 +29,10 @@ row and of each column of `B` are distinct: a single allele then fixes at each l
 
 Source: R. Mehta, I. Panageas and G. Piliouras, *Natural selection as an inhibitor of genetic
 diversity: multiplicative weights updates algorithm and a conjecture of haploid genetics*,
-Proceedings of ITCS 2015, ACM (2015), 73, doi:10.1145/2688073.2688118; numbering of
-arXiv:1408.6270v3: Theorem 4 (from Theorem 2, due to V. Losert and E. Akin, *Dynamics of games and
-genes: discrete versus continuous time*, J. Math. Biol. 17 (1983), 241–251, through Lemma 3),
-Definitions 5 and 8, Theorem 12 (Appendix A) and Theorem 13.
+Proceedings of ITCS 2015, ACM (2015), 73 (one-page abstract), doi:10.1145/2688073.2688118; full
+version and numbering: arXiv:1408.6270v3, Theorem 4 (from Theorem 2, due to V. Losert and E. Akin,
+*Dynamics of games and genes: discrete versus continuous time*, J. Math. Biol. 17 (1983), 241–251,
+through Lemma 3), Definitions 5 and 8, Theorem 12 (Appendix A) and Theorem 13.
 -/
 
 @[expose] public section
@@ -45,7 +45,8 @@ namespace WantedExt.Biology.PopulationGenetics.HaploidTwoLocusSelectionWanted
 open MathlibExt.GameTheory.CoordinationReplicator
 open Domains.Biology.PopulationGenetics.HaploidTwoLocusSelection
 
--- Not deferred: smoothness of the update on an open set containing `Δ_M × Δ_N` is
+-- Not deferred: that the update maps `Δ_M × Δ_N` into itself is `replicatorMap_mem_range`;
+-- smoothness of the update on an open set containing `Δ_M × Δ_N` is
 -- `exists_isOpen_contDiffOn_replicatorMap`; that every linearly stable fixed point is a weakly
 -- stable Nash equilibrium is `isWeaklyStable_of_isLinearlyStable` (Lemmas 9 and 10 of the
 -- source); the inclusions behind parts 4 and 5, given parts 1 and 3, are
@@ -62,8 +63,8 @@ weight vectors `profileVec w`. Then:
 
 1. (convergence) the orbit `t ↦ (alleleUpdate B)^[t] (profileVec w)` of every `w` converges to
    `profileVec r` for some pair `r` of mixed strategies that is a fixed point of the update;
-2. (diffeomorphism) the update maps `Δ_M × Δ_N`, the range of `profileVec`, bijectively onto
-   itself, and its inverse there is the restriction of a map that is smooth on an open set
+2. (diffeomorphism) the update is injective on `Δ_M × Δ_N`, the range of `profileVec`, and maps
+   it onto itself, and its inverse there is the restriction of a map that is smooth on an open set
    containing `Δ_M × Δ_N`;
 3. (unstable fixed points are avoided) for every `i₀ ∈ M` and `j₀ ∈ N`, the set of `w` whose orbit
    converges to a fixed point that is not linearly stable (`IsLinearlyStable`: its Jacobian on
@@ -90,7 +91,8 @@ theorem_wanted haploidTwoLocus_convergence_and_loss_of_diversity {M N : Type*} [
       Function.IsFixedPt (alleleUpdate B) (profileVec r) ∧
         Tendsto (fun t : ℕ => (alleleUpdate B)^[t] (profileVec w)) atTop
           (𝓝 (profileVec r))) ∧
-    Set.BijOn (alleleUpdate B) (Set.range profileVec) (Set.range profileVec) ∧
+    Set.InjOn (alleleUpdate B) (Set.range profileVec) ∧
+    Set.SurjOn (alleleUpdate B) (Set.range profileVec) (Set.range profileVec) ∧
     (∃ G : (M → ℝ) × (N → ℝ) → (M → ℝ) × (N → ℝ), ∃ U : Set ((M → ℝ) × (N → ℝ)),
       IsOpen U ∧ Set.range profileVec ⊆ U ∧ ContDiffOn ℝ ∞ G U ∧
         Set.InvOn G (alleleUpdate B) (Set.range profileVec) (Set.range profileVec)) ∧
