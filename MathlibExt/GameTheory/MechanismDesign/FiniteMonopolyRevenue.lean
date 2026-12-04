@@ -34,9 +34,14 @@ weights given by the jumps in allocation probability. Their total is at most one
 remaining weight can be assigned to the zero price. This uses no interval envelope formula.
 The same scalar inequalities apply to a bidder's allocation and payment at fixed rival reports.
 
-See Hart and Nisan, *Approximate Revenue Maximization with Multiple Items*, §2, for the
-one-good revenue benchmark, and R. B. Myerson, *Optimal Auction Design*, Mathematics of
-Operations Research 6 (1981), 58–73, for the optimality of a posted price for one buyer.
+## References
+
+* S. Hart and N. Nisan, *Approximate Revenue Maximization with Multiple Items*,
+  arXiv:1204.1846v2 (2014), §2: the one-good revenue benchmark `sup_{p ≥ 0} p · P(X ≥ p)`.
+* R. B. Myerson, "Optimal auction design", *Math. Oper. Res.* 6(1) (1981), 58–73, §5: with one
+  bidder, the optimal auction posts a price. The finite-type theorems here are derived
+  from that result, with telescoped discrete incentive constraints in place of Myerson's
+  integral formulas.
 -/
 
 namespace MathlibExt.GameTheory.MechanismDesign.FiniteMonopolyRevenue
@@ -77,7 +82,8 @@ theorem postedUtility_eq_max (price value : ℝ) :
   · simp [postedAllocation, postedPayment, h]
   · simp [postedAllocation, postedPayment, h, max_eq_right (sub_nonpos.mpr (le_of_not_ge h))]
 
-/-- A posted price is incentive compatible: every report selects either trade or no trade. -/
+/-- A posted price is incentive compatible: an agent of value `value` gets at most its truthful
+utility by reporting `report`. -/
 theorem postedPrice_incentiveCompatible (price value report : ℝ) :
     value * postedAllocation price report - postedPayment price report ≤
       value * postedAllocation price value - postedPayment price value := by
@@ -132,8 +138,9 @@ private theorem exists_candidate_price {v mass : ι → ℝ} (hmass : ∀ i, 0 �
       simp [tailMass, show ∀ i, ¬ p ≤ v i from fun i hi => h ⟨i, hi⟩]
     exact ⟨0, le_rfl, Or.inl rfl, by simp [postedRevenue, htail]⟩
 
-/-- To bound all nonnegative posted prices, it suffices to bound zero and the nonnegative
-reported values. Zero-mass types do not need to be removed first. -/
+/-- For nonnegative masses and `0 ≤ R`, if `R` bounds the posted revenue at every nonnegative
+reported value, then `R` bounds the posted revenue at every nonnegative price. Types of mass zero
+are allowed. -/
 theorem postedRevenue_le_of_candidates {v mass : ι → ℝ} (hmass : ∀ i, 0 ≤ mass i)
     {R : ℝ} (hR : 0 ≤ R) (hval : ∀ i, 0 ≤ v i → postedRevenue v mass (v i) ≤ R)
     {p : ℝ} (hp : 0 ≤ p) : postedRevenue v mass p ≤ R := by
@@ -141,7 +148,8 @@ theorem postedRevenue_le_of_candidates {v mass : ι → ℝ} (hmass : ∀ i, 0 �
   · exact hpr.trans (by simpa using hR)
   · exact hpr.trans (hval i hr)
 
-/-- A maximum over all nonnegative posted prices is attained at zero or at a reported value. -/
+/-- For nonnegative masses, the posted revenue over all nonnegative prices attains its maximum
+at zero or at a reported value. -/
 theorem exists_optimal_postedPrice (v : ι → ℝ) {mass : ι → ℝ} (hmass : ∀ i, 0 ≤ mass i) :
     ∃ r, 0 ≤ r ∧ (r = 0 ∨ r ∈ Set.range v) ∧
       ∀ p, 0 ≤ p → postedRevenue v mass p ≤ postedRevenue v mass r := by
@@ -188,7 +196,8 @@ private theorem sum_jump (q : Fin (n + 1) → ℝ) (i : Fin (n + 1)) :
     rw [prefix_succ, sum_insert (notMem_prefix_prev j), hj]
     simp [jump]
 
-/-- Two opposite deviations imply monotone allocation on the ordered discrete type domain. -/
+/-- With strictly increasing values on `Fin (n + 1)`, an incentive-compatible allocation is
+monotone. -/
 theorem allocation_monotone {v q payment : Fin (n + 1) → ℝ} (hv : StrictMono v)
     (hIC : ∀ i j, v i * q j - payment j ≤ v i * q i - payment i) : Monotone q := by
   intro i j hij
@@ -234,9 +243,10 @@ private theorem sum_weighted_prefix (v q mass : Fin (n + 1) → ℝ) (hv : Stric
       simp only [hv.le_iff_le]
       split_ifs <;> simp [mul_left_comm, mul_comm]
 
-/-- Expected payment is bounded by a subconvex combination of the posted revenues at the
-reported values. The nonnegative weights are the successive allocation jumps. Only the lowest
-report's IR constraint is needed. -/
+/-- Let the values on `Fin (n + 1)` be strictly increasing, the masses nonnegative, and the
+allocation satisfy `0 ≤ q 0` and `q (Fin.last n) ≤ 1`. If the mechanism is incentive compatible
+and individually rational at the lowest type, then its expected payment is at most
+`∑ i, w i * postedRevenue v mass (v i)` for some nonnegative weights `w` with `∑ i, w i ≤ 1`. -/
 theorem exists_threshold_mixture_bound {v q payment mass : Fin (n + 1) → ℝ}
     (hv : StrictMono v) (hq0 : 0 ≤ q 0) (hq1 : q (Fin.last n) ≤ 1)
     (hIC : ∀ i j, v i * q j - payment j ≤ v i * q i - payment i)
@@ -259,8 +269,10 @@ theorem exists_threshold_mixture_bound {v q payment mass : Fin (n + 1) → ℝ}
   rw [← sum_weighted_prefix v q mass hv]
   exact sum_le_sum fun i _ => mul_le_mul_of_nonneg_left (payment_le_prefix hIC hIR i) (hmass i)
 
-/-- A bound for every nonnegative posted price also bounds every feasible, incentive-compatible,
-individually rational scalar mechanism. Values and transfers may be signed. -/
+/-- Let the values on `Fin (n + 1)` be strictly increasing and the masses nonnegative. If `R`
+bounds the posted revenue at every nonnegative price, then `R` bounds the expected payment of
+every incentive-compatible, individually rational mechanism with allocations in `[0, 1]`. Values
+and transfers may be signed. -/
 theorem expectedPayment_le_of_postedRevenue_le {v q payment mass : Fin (n + 1) → ℝ}
     (hv : StrictMono v) (hq : ∀ i, q i ∈ Set.Icc 0 1)
     (hIC : ∀ i j, v i * q j - payment j ≤ v i * q i - payment i)
@@ -281,10 +293,11 @@ theorem expectedPayment_le_of_postedRevenue_le {v q payment mass : Fin (n + 1) �
       rw [← sum_mul]
       simpa only [one_mul] using mul_le_mul_of_nonneg_right hsum hR0
 
-/-- There is a feasible, truthful, individually rational posted mechanism that maximizes expected
-payment over every such scalar mechanism on the discrete type domain. Its price is zero or one
-of the reported values. The same price also maximizes posted revenue over every nonnegative
-real price, not just prices in the type domain. -/
+/-- Let the values on `Fin (n + 1)` be strictly increasing and the masses nonnegative. Some
+price `p ≥ 0`, equal to zero or to a reported value, maximizes the posted revenue over all
+nonnegative prices; its posted mechanism has allocations in `[0, 1]`, is incentive compatible and
+individually rational, and earns at least the expected payment of every incentive-compatible,
+individually rational mechanism with allocations in `[0, 1]`. -/
 theorem exists_optimal_postedMechanism (v : Fin (n + 1) → ℝ) (hv : StrictMono v)
     {mass : Fin (n + 1) → ℝ} (hmass : ∀ i, 0 ≤ mass i) :
     ∃ p, 0 ≤ p ∧ (p = 0 ∨ p ∈ Set.range v) ∧
@@ -305,9 +318,9 @@ theorem exists_optimal_postedMechanism (v : Fin (n + 1) → ℝ) (hv : StrictMon
   rw [expectedPayment_postedPayment]
   exact expectedPayment_le_of_postedRevenue_le hv hq hIC hIR hmass hmax
 
-/-- For a deterministic allocation that trades from a reported cutoff onward, every truthful,
-IR payment is bounded pointwise by the canonical posted payment at that cutoff. Truthfulness
-forces the same payment on every winning report, and IR bounds it at the cutoff. -/
+/-- If the allocation is the posted allocation at the price `v k` of some type `k`, then every
+payment rule that makes the mechanism incentive compatible and individually rational charges
+each type at most the posted payment at that price. -/
 theorem payment_le_postedPayment_of_threshold {τ : Type*} {v q payment : τ → ℝ} (k : τ)
     (hq : ∀ i, q i = postedAllocation (v k) (v i))
     (hIC : ∀ i j, v i * q j - payment j ≤ v i * q i - payment i)
@@ -325,8 +338,9 @@ theorem payment_le_postedPayment_of_threshold {τ : Type*} {v q payment : τ →
   · have hir := hIR i
     simpa [hq i, postedAllocation, postedPayment, hi] using hir
 
-/-- A DSIC profile mechanism induces the scalar IC inequalities at any fixed rival reports.
-The outcome projections are the bidder's allocation probability and expected transfer. -/
+/-- If a profile mechanism is dominant-strategy incentive compatible for the quasilinear
+utilities `v j t * q j o - payment j o`, then at any fixed reports of the other agents, agent `i`
+of type `t` gets at most its truthful utility by reporting `r`. -/
 theorem fixedRivals_incentiveCompatible {κ : Type*} [DecidableEq κ] {Θ : κ → Type*}
     {O : Type*} {mechanism : (∀ j, Θ j) → O}
     {v : ∀ j, Θ j → ℝ} {q payment : κ → O → ℝ}
