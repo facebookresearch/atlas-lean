@@ -26,7 +26,8 @@ sparsity functional is `g_T(u) = ∫ ‖u(t, ·)‖_{L²(μ)} dν(t)`, the norm 
 For a box `C = {v : lo ≤ v ≤ hi}` with `lo < 0 < hi`, a datum `d ∈ L²`, a weight `b₀ > 0` and a
 sparsity parameter `κ ≥ 0`, a control `u ∈ C` that solves the variational inequality
 `∫ (d + κ λ + b₀ u)(v - u) ≥ 0` for all `v ∈ C` with some `λ ∈ ∂g_T(u)` (subdifferential in
-`L²(ν ⊗ μ)`) vanishes at exactly the times `t` where `‖d(t, ·)‖_{L²(μ)} ≤ κ`.
+`L²(ν ⊗ μ)`) vanishes at almost every time `t` where `‖d(t, ·)‖_{L²(μ)} ≤ κ` and at almost no
+other time.
 
 ## Main results
 
@@ -57,7 +58,10 @@ variable {β α : Type*} [MeasurableSpace β] [MeasurableSpace α] {ν : Measure
 
 /-- **Time-slice norm.** For `f : β × α → ℝ`, a measure `μ` on `α` and a time `t : β`,
 `sliceNorm μ f t = √(∫ f(t, x)² dμ(x))`, the norm of the time slice `f(t, ·)` in `L²(μ)`. When
-`x ↦ f(t, x)²` is not integrable the Bochner integral is `0`, so the value is `0`. -/
+`x ↦ f(t, x)²` is not integrable the Bochner integral is `0`, so the value is `0`.
+
+Source: P. Colli, A. Signori, J. Sprekels, arXiv:2104.09814 (2021), equation (6.1) (the slice norm
+`‖u(·, t)‖_{L²(Ω)}`). -/
 noncomputable def sliceNorm (μ : Measure α) (f : β × α → ℝ) (t : β) : ℝ :=
   √(∫ x, f (t, x) ^ 2 ∂μ)
 

@@ -147,9 +147,8 @@ the weak derivatives `∂ⱼ(Du i) = D2u i j` lie in `L²(Q)`, and
 `∬_Q (∑ᵢ D2u i i) ψ = -∬_Q ∑ᵢ Du i ∂ᵢψ` for every Neumann test function `ψ` (Green's formula
 with zero normal derivative).
 
-Source: P. Colli, A. Signori, J. Sprekels, arXiv:2104.09814 (2021), equations (2.1) and (2.3) (the
-space
-`L²(0, T; W₀)`). -/
+Source: P. Colli, A. Signori, J. Sprekels, arXiv:2104.09814 (2021), equations (2.1) and (2.3)
+(the space `L²(0, T; W₀)`). -/
 def IsNeumannH2 (T : ℝ) (Ω : Set Space) (u : ℝ × Space → ℝ) (Du : Fin 3 → ℝ × Space → ℝ)
     (D2u : Fin 3 → Fin 3 → ℝ × Space → ℝ) : Prop :=
   IsSpatialGradient T Ω u Du ∧ (∀ i j, IsWeakSpaceDeriv T Ω j (Du i) (D2u i j)) ∧
@@ -160,9 +159,8 @@ def IsNeumannH2 (T : ℝ) (Ω : Set Space) (u : ℝ × Space → ℝ) (Du : Fin 
 /-- **Continuous `L²(Ω)`-valued representative.** For every `t ∈ [0, T]` the slice
 `u(t, ·)` lies in `L²(Ω)` and `‖u(s, ·) - u(t, ·)‖_{L²(Ω)} → 0` as `s → t` within `[0, T]`.
 
-Source: P. Colli, A. Signori, J. Sprekels, arXiv:2104.09814 (2021), remark after Definition 2.1 (`φ
-∈ C⁰([0, T]; V)`,
-`μ, σ ∈ C⁰([0, T]; H)`). -/
+Source: P. Colli, A. Signori, J. Sprekels, arXiv:2104.09814 (2021), remark after Definition 2.1
+(`φ ∈ C⁰([0, T]; V)` and `μ, σ ∈ C⁰([0, T]; H)`). -/
 def IsL2ContinuousOn (T : ℝ) (Ω : Set Space) (u : ℝ × Space → ℝ) : Prop :=
   ∀ t ∈ Icc 0 T, MemLp (fun x => u (t, x)) 2 (volume.restrict Ω) ∧
     Tendsto (fun s => eLpNorm (fun x => u (s, x) - u (t, x)) 2 (volume.restrict Ω))
@@ -414,12 +412,11 @@ Source: P. Colli, A. Signori, J. Sprekels, arXiv:2104.09814 (2021), equation (5.
 def IsQTest (ψ : ℝ × Space → ℝ) : Prop :=
   ContDiff ℝ ∞ ψ ∧ HasCompactSupport ψ ∧ ∀ t ≤ 0, ∀ x, ψ (t, x) = 0
 
-/-- **Norm of `𝒬`.** `‖ψ‖_𝒬 = ‖ψ‖_{H¹(0,T;L²(Ω))} + ‖ψ‖_{L²(0,T;H¹(Ω))} =
-(∬_Q ψ² + (∂ₜψ)²)^{1/2} + (∬_Q ψ² + ∑ᵢ (∂ᵢψ)²)^{1/2}`.
+/-- **Norm of `𝒬`.** `‖ψ‖_𝒬 = ‖ψ‖_{H¹(0,T;L²(Ω))} + ‖ψ‖_{L²(0,T;H¹(Ω))}`, that is
+`‖ψ‖_𝒬 = (∬_Q ψ² + (∂ₜψ)²)^{1/2} + (∬_Q ψ² + ∑ᵢ (∂ᵢψ)²)^{1/2}`.
 
 Source: P. Colli, A. Signori, J. Sprekels, arXiv:2104.09814 (2021), equation (5.31) and Section 2
-(norms of
-intersections of spaces). -/
+(norms of intersections of spaces). -/
 noncomputable def qNorm (ψ : ℝ × Space → ℝ) : ℝ :=
   √(∫ z, (ψ z ^ 2 + timeDeriv ψ z ^ 2) ∂cylinder D.T D.Ω) +
     √(∫ z, (ψ z ^ 2 + ∑ i, spaceDeriv i ψ z ^ 2) ∂cylinder D.T D.Ω)
@@ -428,10 +425,10 @@ noncomputable def qNorm (ψ : ℝ × Space → ℝ) : ℝ :=
 satisfies, with witnesses `pt = ∂ₜp`, `rt = ∂ₜr`, gradients `Dp, Dq, Dr` and second derivatives
 `D2p, D2r`: `p, r ∈ X = H¹(0, T; L²(Ω)) ∩ L^∞(0, T; H¹(Ω)) ∩ L²(0, T; W₀) ∩ L^∞(Q)`, continuous
 into `L²(Ω)`; `q ∈ L^∞(0, T; L²(Ω)) ∩ L²(0, T; H¹(Ω))`; `|Λ ψ| ≤ C ‖ψ‖_𝒬` for some `C` and every
-`𝒬`-test function `ψ`; and
-`Λ ψ = -∬ (p + βq) ∂ₜψ + b₂ ∫_Ω (φ(T) - φ̂_Ω) ψ(T) - ∬ ∇q · ∇ψ + χ ∬ ∇r · ∇ψ
-- ∬ F₂''(φ) q ψ - ∬ h'(φ) u₁ p ψ + ∬ P'(φ)(σ + χ(1 - φ) - μ)(p - r) ψ - χ ∬ P(φ)(p - r) ψ
-+ b₁ ∬ (φ - φ̂_Q) ψ` for every `𝒬`-test function `ψ` (5.54);
+`𝒬`-test function `ψ`; for every `𝒬`-test function `ψ`, (5.54)
+`Λ ψ = -∬ (p + βq) ∂ₜψ + b₂ ∫_Ω (φ(T) - φ̂_Ω) ψ(T) - ∬ ∇q · ∇ψ + χ ∬ ∇r · ∇ψ -`
+`∬ F₂''(φ) q ψ - ∬ h'(φ) u₁ p ψ + ∬ P'(φ)(σ + χ(1 - φ) - μ)(p - r) ψ -`
+`χ ∬ P(φ)(p - r) ψ + b₁ ∬ (φ - φ̂_Q) ψ`;
 `∬ (-α ∂ₜp ψ + ∇p · ∇ψ - q ψ + P(φ)(p - r) ψ) = 0` (5.55) and
 `∬ (-∂ₜr ψ + ∇r · ∇ψ - χ q ψ - P(φ)(p - r) ψ) = 0` (5.56) for every Neumann test function `ψ`;
 and `α p(T) = 0`, `r(T) = 0` a.e. in `Ω` (5.57). Derivatives of `F₂, h, P` are `deriv`.
