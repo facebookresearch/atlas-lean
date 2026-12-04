@@ -1,7 +1,9 @@
 # The locally evaluated phase resolvent bracket
 
 For the even phase word classes above, with p+1=N or N+1, define initially in a right half-plane and on the controlled neighborhood of $z_n=-n/2$
+
 $$\mathscr B_t^z(X_0,\ldots,X_p)=\frac{(-1)^p\Gamma_E(z)}{2\pi i}\int_C\lambda^{-z}\operatorname{Tr}(\Gamma X_0R_t(\lambda)\cdots X_pR_t(\lambda))d\lambda.$$
+
 C is the downward vertical contour fixed left of all phase Laplacian spectra, and the power uses the principal logarithm off the nonpositive real axis. At z_n take the holomorphic continuation. This is a local trace bracket for these controlled words, with no assertion of global meromorphic continuation or a finite-dimensional residue datum at t=1.
 
 ## Construction
