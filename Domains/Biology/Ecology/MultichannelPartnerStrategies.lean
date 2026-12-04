@@ -514,6 +514,257 @@ theorem isNash_of_condition {b c : Fin m → ℝ} (hc : ∀ k, 0 < c k) (hcb : �
     linarith
   linarith
 
+/-! ### Self-cooperation -/
+
+/- A self-cooperative reactive strategy cooperates in every game after full cooperation: otherwise
+it defects with probability bounded away from `0` whenever the co-player cooperated in every
+game, which in self-play happens in most rounds once the cooperation rates are close to `1`. -/
+theorem coop_allC_of_isSelfCooperative (hsc : IsSelfCooperative (reactive p p₀ hp hp₀))
+    (j : Fin m) : p j (fun _ => true) = 1 := by
+  by_contra hne
+  have hlt : p j (fun _ => true) < 1 := lt_of_le_of_ne (hp j _).2 hne
+  set δ := 1 - p j (fun _ => true) with hδ
+  have hδ0 : 0 < δ := by linarith
+  have hδ1 : δ ≤ 1 := by linarith [(hp j (fun _ => true)).1]
+  set η := δ / (8 * (m + 1)) with hη
+  have hη0 : 0 < η := by positivity
+  have hηδ : η * (8 * (m + 1)) = δ := by
+    rw [hη]
+    field_simp
+  obtain ⟨ε₁, hε₁, hu⟩ := hsc.uniform hη0
+  set ε : ℝ := min (ε₁ / 2) (δ / 2) with hεdef
+  have hεpos : 0 < ε := lt_min (by linarith) (by linarith)
+  have hεlt : ε < ε₁ := lt_of_le_of_lt (min_le_left _ _) (by linarith)
+  have hεδ : ε ≤ δ / 2 := min_le_right _ _
+  have hε1 : ε ≤ 1 := by linarith
+  obtain ⟨N, hN⟩ := hu ⟨ε, hεpos.le, hε1⟩ hεpos hεlt
+  rw [withErrors_reactive] at hN
+  set σ' := reactive (fun k a => perturb ε (p k a)) (fun k => perturb ε (p₀ k))
+    (fun k a => perturb_mem ⟨hεpos.le, hε1⟩ (hp k a))
+    (fun k => perturb_mem ⟨hεpos.le, hε1⟩ (hp₀ k))
+  have hpoint : ∀ x : Fin m → Bool,
+      perturb ε (p j x) ≤ 1 - δ / 2 + δ / 2 * ∑ k, (1 - (if x k then (1 : ℝ) else 0)) := by
+    intro x
+    by_cases hx : x = fun _ => true
+    · subst hx
+      have := perturb_le_add hεpos.le (hp j (fun _ => true))
+      simp only [ite_true, sub_self, Finset.sum_const_zero, mul_zero, add_zero]
+      linarith
+    · obtain ⟨k₀, hk₀⟩ : ∃ k₀, x k₀ = false := by
+        by_contra hall
+        push Not at hall
+        exact hx (funext fun k => by simpa using hall k)
+      have hs : 1 ≤ ∑ k, (1 - (if x k then (1 : ℝ) else 0)) := by
+        have := Finset.single_le_sum (f := fun k => 1 - (if x k then (1 : ℝ) else 0))
+          (fun k _ => by split_ifs <;> norm_num) (Finset.mem_univ k₀)
+        simpa [hk₀] using this
+      have := (perturb_mem ⟨hεpos.le, hε1⟩ (hp j x)).2
+      nlinarith
+  have hround : ∀ t, coopOne σ' σ' (t + 1) j ≤
+      1 - δ / 2 + δ / 2 * ∑ k, (1 - coopOne σ' σ' t k) := by
+    intro t
+    rw [coopOne_reactive_succ]
+    calc ∑ ω, outcomeDist σ' σ' t ω * perturb ε (p j (other ω))
+        ≤ ∑ ω, outcomeDist σ' σ' t ω *
+            (1 - δ / 2 + δ / 2 * ∑ k, (1 - (if other ω k then (1 : ℝ) else 0))) :=
+          Finset.sum_le_sum fun ω _ =>
+            mul_le_mul_of_nonneg_left (hpoint _) (outcomeDist_nonneg σ' σ' t ω)
+      _ = 1 - δ / 2 + δ / 2 * ∑ k, (1 - coopTwo σ' σ' t k) := by
+          have h1 : ∀ k, 1 - coopTwo σ' σ' t k =
+              ∑ ω, outcomeDist σ' σ' t ω * (1 - (if other ω k then (1 : ℝ) else 0)) := by
+            intro k
+            simp only [coopTwo, mul_sub, mul_one, Finset.sum_sub_distrib, sum_outcomeDist]
+          simp only [h1, mul_add, Finset.sum_add_distrib, Finset.mul_sum]
+          rw [← Finset.sum_mul, sum_outcomeDist, one_mul, Finset.sum_comm]
+          congr 1
+          refine Finset.sum_congr rfl fun ω _ => Finset.sum_congr rfl fun k _ => ?_
+          ring
+      _ = 1 - δ / 2 + δ / 2 * ∑ k, (1 - coopOne σ' σ' t k) := by
+          simp only [coopTwo_self]
+  set n := max N 1 with hn
+  have hn1 : 1 ≤ n := le_max_right _ _
+  have hnpos : (0 : ℝ) < n := by exact_mod_cast hn1
+  have hsumk : ∀ k, (n : ℝ) * (1 - η) ≤ ∑ t ∈ range n, coopOne σ' σ' t k := by
+    intro k
+    have := hN n (le_max_left _ _) k
+    unfold avgCoopOne at this
+    rwa [le_inv_mul_iff₀ hnpos] at this
+  have hsumj : ((n + 1 : ℕ) : ℝ) * (1 - η) ≤ ∑ t ∈ range (n + 1), coopOne σ' σ' t j := by
+    have := hN (n + 1) (le_trans (le_max_left _ _) (Nat.le_succ n)) j
+    unfold avgCoopOne at this
+    rwa [le_inv_mul_iff₀ (by positivity)] at this
+  have hshift : ∑ t ∈ range (n + 1), coopOne σ' σ' t j =
+      ∑ t ∈ range n, coopOne σ' σ' (t + 1) j + coopOne σ' σ' 0 j :=
+    Finset.sum_range_succ' _ n
+  have hupper : ∑ t ∈ range n, coopOne σ' σ' (t + 1) j ≤
+      n * (1 - δ / 2) + δ / 2 * (m * (n * η)) := by
+    calc ∑ t ∈ range n, coopOne σ' σ' (t + 1) j
+        ≤ ∑ t ∈ range n, (1 - δ / 2 + δ / 2 * ∑ k, (1 - coopOne σ' σ' t k)) :=
+          Finset.sum_le_sum fun t _ => hround t
+      _ = n * (1 - δ / 2) + δ / 2 * ∑ k, (n - ∑ t ∈ range n, coopOne σ' σ' t k) := by
+          simp only [Finset.sum_add_distrib, Finset.sum_const, Finset.card_range, nsmul_eq_mul,
+            ← Finset.mul_sum]
+          rw [Finset.sum_comm]
+          simp [Finset.sum_sub_distrib]
+      _ ≤ n * (1 - δ / 2) + δ / 2 * (m * (n * η)) := by
+          have : ∑ k, ((n : ℝ) - ∑ t ∈ range n, coopOne σ' σ' t k) ≤ ∑ _k : Fin m, (n : ℝ) * η :=
+            Finset.sum_le_sum fun k _ => by linarith [hsumk k]
+          simp only [Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul] at this
+          nlinarith
+  have h0 := coopOne_le_one σ' σ' 0 j
+  push_cast at hsumj
+  have e8 : δ = 8 * ((m : ℝ) * η) + 8 * η := by
+    rw [← hηδ]
+    ring
+  have hmη0 : 0 ≤ (m : ℝ) * η := mul_nonneg (Nat.cast_nonneg m) hη0.le
+  have hmη : (m : ℝ) * η ≤ δ / 8 := by linarith
+  have hη8 : η ≤ δ / 8 := by linarith
+  have hA : ((n : ℝ) + 1) * (1 - η) ≤ n * (1 - δ / 2) + δ / 2 * (m * (n * η)) + 1 := by
+    linarith
+  have hB : δ / 2 * (m * (n * η)) ≤ n * δ / 16 := by
+    have e : δ / 2 * (m * (n * η)) = (δ / 2 * n) * (m * η) := by ring
+    rw [e]
+    calc (δ / 2 * n) * (m * η) ≤ (δ / 2 * n) * (δ / 8) :=
+          mul_le_mul_of_nonneg_left hmη (by positivity)
+      _ ≤ n * δ / 16 := by nlinarith [mul_le_mul_of_nonneg_left hδ1 (mul_nonneg hnpos.le hδ0.le)]
+  have hn1' : (1 : ℝ) ≤ n := by exact_mod_cast hn1
+  have hC : η ≤ n * η := by nlinarith [mul_le_mul_of_nonneg_right hn1' hη0.le]
+  have hD : (n : ℝ) * η ≤ n * (δ / 8) := mul_le_mul_of_nonneg_left hη8 hnpos.le
+  nlinarith
+
+/- A generous reactive strategy, one that cooperates in every game after full cooperation and
+whose cooperation probabilities are all at least some `x > 0`, is self-cooperative: in self-play
+under errors at rate `ε ≤ 1/2`, full mutual cooperation persists with probability at least
+`(1 - ε) ^ (2m)` and is restored with probability at least `min x (1/2) ^ (2m)`. -/
+theorem isSelfCooperative_of_generous (hall : ∀ k, p k (fun _ => true) = 1) {x : ℝ} (hx : 0 < x)
+    (hpx : ∀ k a, x ≤ p k a) : IsSelfCooperative (reactive p p₀ hp hp₀) := by
+  intro k η hη
+  set y₀ := min x (1 / 2) with hy₀
+  have hy₀pos : 0 < y₀ := lt_min hx (by norm_num)
+  have hy₀1 : y₀ ≤ 1 / 2 := min_le_right _ _
+  set y := y₀ ^ (2 * m) with hy
+  have hypos : 0 < y := pow_pos hy₀pos _
+  have hy1 : y ≤ 1 := pow_le_one₀ hy₀pos.le (by linarith)
+  refine ⟨min (1 / 2) (η * y / (4 * m + 4)), lt_min (by norm_num) (by positivity),
+    fun ε h0 h1 => ?_⟩
+  have hε2 : (ε : ℝ) ≤ 1 / 2 := (lt_of_lt_of_le h1 (min_le_left _ _)).le
+  have hεy : (ε : ℝ) * (4 * m + 4) ≤ η * y := by
+    have := (lt_of_lt_of_le h1 (min_le_right _ _)).le
+    rwa [le_div_iff₀ (by positivity)] at this
+  refine ⟨⌈4 / (η * y)⌉₊ + 1, fun n hn => ?_⟩
+  rw [withErrors_reactive]
+  set σ' := reactive (fun k a => perturb ε (p k a)) (fun k => perturb ε (p₀ k))
+    (fun k a => perturb_mem ε.2 (hp k a)) (fun k => perturb_mem ε.2 (hp₀ k))
+  set c₀ : Fin m → Fin 4 := fun _ => 0 with hc₀
+  set α : ℕ → ℝ := fun t => outcomeDist σ' σ' t c₀ with hα
+  set lam := (1 - (ε : ℝ)) ^ (2 * m) with hlam
+  have hlam1 : lam ≤ 1 := pow_le_one₀ (by linarith) (by linarith [ε.2.1])
+  have hlam0 : 1 - 2 * m * (ε : ℝ) ≤ lam := by
+    have := one_sub_mul_le_pow ε.2.2 (2 * m)
+    push_cast at this
+    linarith
+  have hge : ∀ (a : Fin m → Bool), y₀ ^ m ≤ ∏ i, perturb ε (p i a) := by
+    intro a
+    calc y₀ ^ m = ∏ _i : Fin m, y₀ := by simp
+      _ ≤ ∏ i, perturb ε (p i a) := Finset.prod_le_prod₀ (fun i _ => hy₀pos.le) fun i _ =>
+          le_perturb_of_le ε.2.1 hε2 ((min_le_left _ _).trans (hpx i a)) hy₀1
+  have hpoint : ∀ ω : Fin m → Fin 4, (if ω = c₀ then lam else y) ≤
+      (∏ i, perturb ε (p i (other ω))) * ∏ i, perturb ε (p i (own ω)) := by
+    intro ω
+    split_ifs with hω
+    · subst hω
+      have e1 : own c₀ = fun _ => true := rfl
+      have e2 : other c₀ = fun _ => true := rfl
+      simp only [e1, e2, hall, perturb_one, Finset.prod_const, Finset.card_univ, Fintype.card_fin,
+        hlam, ← pow_add, two_mul, le_refl]
+    · have := mul_le_mul (hge (other ω)) (hge (own ω)) (by positivity)
+        (Finset.prod_nonneg fun i _ => (perturb_mem ε.2 (hp i _)).1)
+      rwa [← pow_add, ← two_mul] at this
+  have hrec : ∀ t, y + (lam - y) * α t ≤ α (t + 1) := by
+    intro t
+    rw [hα]
+    dsimp only
+    rw [outcomeDist_reactive_allC_succ]
+    calc y + (lam - y) * outcomeDist σ' σ' t c₀
+        = ∑ ω, outcomeDist σ' σ' t ω * (if ω = c₀ then lam else y) := by
+          have e : ∀ ω, outcomeDist σ' σ' t ω * (if ω = c₀ then lam else y) =
+              outcomeDist σ' σ' t ω * y + (if ω = c₀ then outcomeDist σ' σ' t ω * (lam - y)
+                else 0) := by
+            intro ω
+            split_ifs <;> ring
+          simp only [e, Finset.sum_add_distrib, ← Finset.sum_mul, sum_outcomeDist,
+            Finset.sum_ite_eq', Finset.mem_univ, ite_true]
+          ring
+      _ ≤ _ := Finset.sum_le_sum fun ω _ =>
+          mul_le_mul_of_nonneg_left (hpoint ω) (outcomeDist_nonneg σ' σ' t ω)
+  have hcoop : ∀ t, α t ≤ coopOne σ' σ' t k := by
+    intro t
+    have := Finset.single_le_sum (f := fun ω => outcomeDist σ' σ' t ω *
+      (if own ω k then (1 : ℝ) else 0)) (fun ω _ => mul_nonneg (outcomeDist_nonneg σ' σ' t ω)
+        (by split_ifs <;> norm_num)) (Finset.mem_univ c₀)
+    have e : own c₀ k = true := rfl
+    simpa [coopOne, e] using this
+  have hα0 : ∀ t, 0 ≤ α t := fun t => outcomeDist_nonneg σ' σ' t c₀
+  have hα1 : ∀ t, α t ≤ 1 := fun t => (hcoop t).trans (coopOne_le_one σ' σ' t k)
+  set S := ∑ t ∈ range n, α t with hS
+  have hsum : (n : ℝ) * y - 1 ≤ S * (1 - lam + y) := by
+    have h1 : ∑ t ∈ range n, (y + (lam - y) * α t) ≤ ∑ t ∈ range n, α (t + 1) :=
+      Finset.sum_le_sum fun t _ => hrec t
+    have h2 := Finset.sum_range_succ' α n
+    have h3 := Finset.sum_range_succ α n
+    simp only [Finset.sum_add_distrib, Finset.sum_const, Finset.card_range, nsmul_eq_mul,
+      ← Finset.mul_sum] at h1
+    nlinarith [hα0 0, hα1 n]
+  have hS0 : 0 ≤ S := Finset.sum_nonneg fun t _ => hα0 t
+  have hScoop : S ≤ ∑ t ∈ range n, coopOne σ' σ' t k := Finset.sum_le_sum fun t _ => hcoop t
+  have hn1 : 1 ≤ n := le_trans (Nat.le_add_left 1 _) hn
+  have hnpos : (0 : ℝ) < n := by exact_mod_cast hn1
+  have hny : 4 < n * (η * y) := by
+    have h1 : 4 / (η * y) < n := by
+      refine lt_of_le_of_lt (Nat.le_ceil _) ?_
+      exact_mod_cast Nat.lt_of_lt_of_le (Nat.lt_succ_self _) hn
+    rwa [div_lt_iff₀ (by positivity)] at h1
+  have hl : 1 - lam ≤ η * y / 2 := by nlinarith [ε.2.1]
+  unfold avgCoopOne
+  rw [le_inv_mul_iff₀ hnpos]
+  refine le_trans ?_ hScoop
+  rcases le_or_gt 1 η with h | h
+  · nlinarith
+  · by_contra hlt
+    rw [not_le] at hlt
+    nlinarith [mul_pos (sub_pos.2 hlt) (by linarith : (0 : ℝ) < 1 - lam + y),
+      mul_nonneg (mul_nonneg hnpos.le (sub_pos.2 h).le)
+        (by linarith : (0 : ℝ) ≤ η * y / 2 - (1 - lam)),
+      mul_nonneg (mul_nonneg hnpos.le hypos.le) (sq_nonneg η)]
+
+include hp in
+/- If a partner is more forgiving in game `k` after the profile `a`, with `a k = D`, than
+`1 - c k / b k`, then it cooperates with probability less than `1` in some other game after
+`a`. -/
+theorem exists_lt_one_of_forgiving {b c : Fin m → ℝ} (hcb : ∀ k, c k < b k)
+    (hc : ∀ k, 0 < c k) (hcond : ∀ a : Fin m → Bool, ∑ k, c k * (1 - (if a k then 1 else 0)) ≤
+      ∑ k, b k * (1 - p k a)) {a : Fin m → Bool} {k : Fin m} (hak : a k = false)
+    (hk : 1 - c k / b k < p k a) : ∃ l, l ≠ k ∧ p l a < 1 := by
+  by_contra hall
+  push Not at hall
+  have hb : 0 < b k := (hc k).trans (hcb k)
+  have h := hcond a
+  have hl : ∀ l ∈ Finset.univ.erase k, b l * (1 - p l a) = 0 := fun l hl => by
+    have := le_antisymm (hp l a).2 (hall l (Finset.ne_of_mem_erase hl))
+    rw [this]
+    ring
+  have hbsum : ∑ l, b l * (1 - p l a) = b k * (1 - p k a) := by
+    rw [← Finset.add_sum_erase _ _ (Finset.mem_univ k), Finset.sum_eq_zero hl, add_zero]
+  rw [hbsum] at h
+  have hc' : c k ≤ ∑ l, c l * (1 - (if a l then 1 else 0)) := by
+    have := Finset.single_le_sum (f := fun l => c l * (1 - (if a l then (1 : ℝ) else 0)))
+      (fun l _ => mul_nonneg (hc l).le (by split_ifs <;> norm_num)) (Finset.mem_univ k)
+    simpa [hak] using this
+  have hk' : (1 - p k a) * b k < c k := by
+    have := sub_lt_comm.mp hk
+    rwa [lt_div_iff₀ hb] at this
+  nlinarith
+
 end Partner
 
 end Domains.Biology.Ecology.MultichannelPartnerStrategies
