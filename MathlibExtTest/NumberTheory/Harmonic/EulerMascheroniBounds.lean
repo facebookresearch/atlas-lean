@@ -49,7 +49,6 @@ example : Real.log 2 - Real.log (⌊(2 : ℝ)⌋₊ : ℝ) ≤ 1 / 2 := by
   rw [show (⌊(2 : ℝ)⌋₊ : ℝ) = 2 by norm_num] at h ⊢
   exact h
 
-
 /-- At `n = 1` the second-order bound is `|1 - γ - 1 / 2| ≤ 1`. -/
 example :
     |(harmonic 1 : ℝ) - Real.log 1 - Real.eulerMascheroniConstant - 1 / (2 * 1)| ≤ 1 := by
