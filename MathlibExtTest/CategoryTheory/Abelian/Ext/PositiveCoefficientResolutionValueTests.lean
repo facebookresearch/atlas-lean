@@ -559,8 +559,9 @@ example : ((biprod.inl : NatU ⟶ NatU ⊞ NatU).f 0 ≫ middleCoordinateIso.inv
     simpa only [Category.assoc, Iso.inv_hom_id_assoc, hb] using hr
   have hv := ConcreteCategory.congr_hom h (1 : ℤ)
   let idAtZero : NatU.X 0 ⟶ NatU.X 0 := 𝟙 (NatU.X 0)
-  have hid : (ConcreteCategory.hom idAtZero) (1 : ℤ) = (1 : ℤ) :=
-    ConcreteCategory.id_apply (1 : ℤ)
+  have hid : (ConcreteCategory.hom idAtZero) (1 : ℤ) = (1 : ℤ) := by
+    dsimp only [idAtZero]
+    exact ConcreteCategory.id_apply (C := C) (X := NatU.X 0) (1 : ℤ)
   change _ = (ConcreteCategory.hom idAtZero) (1 : ℤ) at hv
   exact hv.trans hid
 
@@ -578,8 +579,9 @@ example : (firstCoordinateIso.inv ≫ inImage.s ≫ middleCoordinateIso.hom ≫
     simpa only [Category.assoc, Iso.inv_hom_id_assoc, hb] using hs
   have hv := ConcreteCategory.congr_hom h (1 : ℤ)
   let idAtZero : NatU.X 0 ⟶ NatU.X 0 := 𝟙 (NatU.X 0)
-  have hid : (ConcreteCategory.hom idAtZero) (1 : ℤ) = (1 : ℤ) :=
-    ConcreteCategory.id_apply (1 : ℤ)
+  have hid : (ConcreteCategory.hom idAtZero) (1 : ℤ) = (1 : ℤ) := by
+    dsimp only [idAtZero]
+    exact ConcreteCategory.id_apply (C := C) (X := NatU.X 0) (1 : ℤ)
   change _ = (ConcreteCategory.hom idAtZero) (1 : ℤ) at hv
   exact hv.trans hid
 
