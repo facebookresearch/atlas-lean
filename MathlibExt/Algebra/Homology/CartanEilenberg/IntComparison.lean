@@ -161,8 +161,8 @@ theorem homologyResolutionMap_comp_π (P : CartanEilenbergResolutionInt A)
   rw [Q.homologyResolution_transport_π, P.homologyComplexMap_comp_aug Q f w hw q]
   rw [← Category.assoc, P.homologyResolution_from_aug]
 
-/-- The actual row map is a native projective-resolution morphism over
-the original homology map. -/
+/-- Under `colZeroMap w ≫ Q.aug = P.aug ≫ f`, the actual row map is a native
+projective-resolution morphism over the original homology map. -/
 def homologyResolutionHom (P : CartanEilenbergResolutionInt A)
     (Q : CartanEilenbergResolutionInt B) (f : A ⟶ B)
     (w : P.bicomplex ⟶ Q.bicomplex)

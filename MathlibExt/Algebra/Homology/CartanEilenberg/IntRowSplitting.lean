@@ -124,8 +124,8 @@ theorem CartanEilenbergResolutionInt.signedRowHomologyComplexIsoInt_naturality
   rw [← Category.assoc, hsign, Category.assoc, hmap]
   exact (Category.assoc _ _ _).symm
 
-/-- Nonnegative restriction of the actual signed row comparison has the
-original explicit horizontal-homology resolution complex as its target. -/
+/-- Nonnegative restriction of the signed row comparison targets the degreewise
+image under `F` of the supplied horizontal-homology resolution complex. -/
 def CartanEilenbergResolutionInt.signedRowHomologyComplexIso
     (Q : CartanEilenbergResolutionInt A) (F : C ⥤ D) [F.Additive] (q : ℤ) :
     (ComplexShape.embeddingDownNatToInt.restrictionFunctor D).obj
