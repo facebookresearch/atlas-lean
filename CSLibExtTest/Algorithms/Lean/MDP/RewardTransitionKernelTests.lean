@@ -185,14 +185,16 @@ private noncomputable def cauchyKernel : RewardTransitionKernel Bool Unit where
   law _ _ := (cauchyMeasure 0 1).prod (Measure.dirac true)
   isProbabilityMeasure_law _ _ := inferInstance
 
--- Cauchy rewards make the first moment infinite and the reward non-integrable.
+-- Cauchy rewards make the first moment infinite and the reward non-integrable, and the mean
+-- reward is the Bochner integral's default value `0`.
 example : cauchyKernel.rewardMoment 1 = ∞ ∧
-    ¬ Integrable (fun z : ℝ × Bool ↦ z.1) (cauchyKernel.law true ()) :=
+    ¬ Integrable (fun z : ℝ × Bool ↦ z.1) (cauchyKernel.law true ()) ∧
+      cauchyKernel.meanReward true () = 0 :=
   cauchyKernel.rewardMoment_one_eq_top_of_fst_eq_cauchyMeasure one_ne_zero Measure.fst_prod
 
--- With an infinite first moment, the mean reward is the Bochner integral's default value `0`.
-example : cauchyKernel.meanReward true () = 0 :=
-  integral_undef (cauchyKernel.rewardMoment_one_eq_top_of_fst_eq_cauchyMeasure (x := true)
-    (a := ()) one_ne_zero Measure.fst_prod).2
+-- The same holds for every location and positive scale.
+example (x₀ : ℝ) (s : ℝ≥0) (hs : s ≠ 0) (κ : RewardTransitionKernel Bool Unit)
+    (h : (κ.law false ()).fst = cauchyMeasure x₀ s) : κ.meanReward false () = 0 :=
+  (κ.rewardMoment_one_eq_top_of_fst_eq_cauchyMeasure hs h).2.2
 
 end CSLibExtTest.Algorithms.Lean.MDP.RewardTransitionKernel
