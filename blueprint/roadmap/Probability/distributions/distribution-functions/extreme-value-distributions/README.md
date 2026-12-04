@@ -6,9 +6,23 @@ A sample of ten readings and a sample of ten thousand can have the same parent d
 
 ## Three lessons
 
-1. [The exact law of a sample maximum](iid-maximum.md). Turn “the maximum is at most $t$” into an intersection. Find the step that fails if a second observation just copies the first. Then change the cutoff as the sample grows.
-2. [Three types of normalized maxima](gev-types.md). Use one shape convention to read the support of a limit. In the worked capstone, derive the entire finite-sample distribution for exponential observations before taking a limit. Repeat the centering experiment with uniform observations: what replaces $\log n$ when the parent has an upper endpoint at one?
-3. [Block maxima or threshold excesses?](threshold-excesses.md) Decide which observations to retain and what probability they estimate. Return to the exponential example: above a fixed threshold its excess law is exact, but its finite block maximum is not Gumbel. Interpret a return level in units of blocks, not observations.
+### 1. Count the ways to stay below a cutoff
+
+Turn “the maximum is at most $t$” into an intersection. Find the step that fails if a second observation just copies the first. Then change the cutoff as the sample grows.
+
+- [The exact law of a sample maximum](iid-maximum.md)
+
+### 2. Find the scale on which maxima vary
+
+Use one shape convention to read the support of a limit. In the worked capstone, derive the entire finite-sample distribution for exponential observations before taking a limit. Then try uniform observations: what replaces $\log n$ when the parent has an upper endpoint at one?
+
+- [Three types of normalized maxima](gev-types.md)
+
+### 3. Choose what to retain
+
+Return to the exponential example: above a fixed threshold its excess law is exact, but its finite block maximum is not Gumbel. Interpret a return level in units of blocks, not observations.
+
+- [Block maxima or threshold excesses?](threshold-excesses.md)
 
 ## Scope and further reading
 
