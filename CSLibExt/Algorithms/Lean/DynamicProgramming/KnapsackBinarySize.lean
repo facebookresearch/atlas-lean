@@ -42,7 +42,8 @@ theorem decode_encodeInstance (items : List Item) (capacity : ℕ) :
       some (capacity, items.map fun i => (i.weight, i.value)) :=
   bitDecode_bitEncode _
 
-/-- With a single unit item, doubling the capacity adds just two bits to the framed input. -/
+/-- For one item of weight and value one and any natural `k`, the framed input at capacity `2^k`
+has exactly `2*k + 12` bits. -/
 theorem length_encodeInstance_unit_pow (k : ℕ) :
     (encodeInstance [⟨1, 1⟩] (2 ^ k)).length = 2 * k + 12 := by
   change (delimit (Computability.encodeNat (2 ^ k)) ++ _).length = _
