@@ -50,25 +50,33 @@ private noncomputable def epgParams : Parameters 2 where
   rbar := 0
   c := fun _ => 0
 
+-- `σ = γ + θ = 1`.
 private theorem epgParams_σ : epgParams.σ = 1 := by norm_num [Parameters.σ, epgParams]
 
+-- `ω = ψ + θ = 1`.
 private theorem epgParams_ω : epgParams.ω = 1 := by norm_num [Parameters.ω, epgParams]
 
+-- `η = ω / (ω + γ) = 1/2`.
 private theorem epgParams_η : epgParams.η = 1 / 2 := by
   rw [Parameters.η, epgParams_ω]; norm_num [epgParams]
 
+-- `Ī = η (1 - σ / β̄) = 1/3`.
 private theorem epgParams_Ibar : epgParams.Ibar = 1 / 3 := by
   rw [Parameters.Ibar, epgParams_η, epgParams_σ]; norm_num [epgParams]
 
+-- `Î(3) = η (1 - σ / 3) = 1/3`.
 private theorem epgParams_Ihat : epgParams.Ihat 3 = 1 / 3 := by
   rw [Parameters.Ihat, epgParams_η, epgParams_σ]; norm_num
 
+-- `R̂(3) = (1 - η) (1 - σ / 3) = 1/3`.
 private theorem epgParams_Rhat : epgParams.Rhat 3 = 1 / 3 := by
   rw [Parameters.Rhat, epgParams_η, epgParams_σ]; norm_num
 
+-- Zero costs give `c̃ = 0`.
 private theorem epgParams_ctilde (I : ℝ) : epgParams.ctilde I = 0 := by
   funext i; simp [Parameters.ctilde, epgParams]
 
+-- `p₀ = r̄ - c̃(Ī) = 0`.
 private theorem epgParams_payoffBase : epgParams.payoffBase = 0 := by
   rw [Parameters.payoffBase, epgParams_ctilde]; simp [epgParams]
 
@@ -85,6 +93,7 @@ example (I q : ℝ) : epgParams.reward I q = q • ![2, 4] := by
   rw [Parameters.reward, epgParams_ctilde, epgParams_ctilde]
   simp [epgParams]
 
+-- The planner's rate vanishes at `(1/3, 1/3, 3)`.
 private theorem epgParams_plannerRate : epgParams.plannerRate (1 / 3) (1 / 3) 3 = 0 := by
   rw [Parameters.plannerRate, epgParams_Ihat, epgParams_Rhat]
   norm_num [epgParams]
