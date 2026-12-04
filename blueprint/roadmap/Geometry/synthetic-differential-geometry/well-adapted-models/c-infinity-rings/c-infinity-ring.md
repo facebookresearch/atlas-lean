@@ -30,7 +30,8 @@ For a smooth manifold M, the C∞-ring C∞(M) has operation
 ## Sources
 
 - A. Kock, *Synthetic Differential Geometry*, 2nd ed., LMS Lecture Note Series
-  333, Cambridge University Press, 2006, §III.5, the opening definition of T∞.
+  333, Cambridge University Press, 2006, §III.4, the algebraic theory T∞ introduced in the
+  proof of Theorem III.4.1, recalled at the opening of §III.5.
   [Author's second-edition text](https://users-math.au.dk/kock/sdg99.pdf).
 - I. Moerdijk and G. E. Reyes, *Models for Smooth Infinitesimal Analysis*,
   Springer, 1991, §I.1, the unnumbered definitions of C∞-ring and homomorphism
