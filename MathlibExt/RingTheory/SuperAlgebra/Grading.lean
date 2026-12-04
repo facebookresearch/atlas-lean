@@ -78,23 +78,19 @@ theorem oddAverage_mem (p : Module.End R M) (hp : Function.Involutive p) (x : M)
   module
 
 /-- Even averaging fixes an element fixed by the endomorphism. -/
-@[simp]
 theorem evenAverage_of_fixed (p : Module.End R M) {x : M} (hx : p x = x) :
     p.evenAverage x = x := by
   rw [evenAverage_apply, hx, ← two_smul R, smul_smul, invOf_mul_self, one_smul]
 
 /-- Odd averaging kills an element fixed by the endomorphism. -/
-@[simp]
 theorem oddAverage_of_fixed (p : Module.End R M) {x : M} (hx : p x = x) :
     p.oddAverage x = 0 := by simp [hx]
 
 /-- Even averaging kills an element negated by the endomorphism. -/
-@[simp]
 theorem evenAverage_of_negated (p : Module.End R M) {x : M} (hx : p x = -x) :
     p.evenAverage x = 0 := by simp [hx]
 
 /-- Odd averaging fixes an element negated by the endomorphism. -/
-@[simp]
 theorem oddAverage_of_negated (p : Module.End R M) {x : M} (hx : p x = -x) :
     p.oddAverage x = x := by
   rw [oddAverage_apply, hx, sub_neg_eq_add, ← two_smul R,
