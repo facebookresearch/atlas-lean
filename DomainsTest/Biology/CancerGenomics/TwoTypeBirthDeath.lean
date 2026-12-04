@@ -465,61 +465,63 @@ example : mutantLimit 1 1 0 0 0 4 testNoise ≠ 0 := by
 
 /-! ### The law of `W` -/
 
-example : bernoulliLaw (1 / 4) {1} = ENNReal.ofReal (1 / 4) := by
-  simp [bernoulliLaw]
-
-example : bernoulliLaw (1 / 4) {0} = ENNReal.ofReal (3 / 4) := by
-  simp [bernoulliLaw]
-  norm_num
-
-example : IsProbabilityMeasure (bernoulliLaw (1 / 4)) :=
-  isProbabilityMeasure_bernoulliLaw (by norm_num) (by norm_num)
-
-/-- Outside `[0, 1]` the weights are clipped and the total mass is not `1`. -/
-example : bernoulliLaw 2 univ = 2 := by
-  simp [bernoulliLaw]
-
 example : wildLimitFactorLaw 1 = expMeasure 1 := by
-  rw [wildLimitFactorLaw_eq one_pos]
+  rw [wildLimitFactorLaw_eq one_pos le_rfl]
   simp
 
 example : wildLimitFactorLaw (1 / 2) {0} = ENNReal.ofReal (1 / 2) := by
-  rw [wildLimitFactorLaw_singleton_zero (by norm_num)]
+  rw [wildLimitFactorLaw_singleton_zero (by norm_num) (by norm_num)]
   norm_num
 
 example : wildLimitFactorLaw (1 / 2) {0} ≠ 0 := by
-  rw [wildLimitFactorLaw_singleton_zero (by norm_num)]
+  rw [wildLimitFactorLaw_singleton_zero (by norm_num) (by norm_num)]
   norm_num
 
-example (p : ℝ) : wildLimitLaw p 0 = Measure.dirac 0 := rfl
+/-- For `p > 1` the Bernoulli weight is clipped to `1`, so the summand law is exponential. -/
+example : wildLimitFactorLaw 2 = expMeasure 2 := by
+  have := isProbabilityMeasure_expMeasure (by norm_num : (0 : ℝ) < 2)
+  have hm : Measurable fun x : ℝ × ℝ ↦ x.1 * x.2 := measurable_fst.mul measurable_snd
+  have h1 : ((fun x : ℝ × ℝ ↦ x.1 * x.2) ∘ Prod.mk (1 : ℝ)) = id := by
+    funext x
+    simp
+  have hq : Set.projIcc (0 : ℝ) 1 zero_le_one 2 = 1 := by
+    rw [Set.projIcc_of_right_le _ (by norm_num)]
+    rfl
+  rw [wildLimitFactorLaw, hq, bernoulliMeasure_one, Measure.dirac_prod,
+    Measure.map_map hm measurable_prodMk_left, h1, Measure.map_id]
+
+example (p : ℝ) : wildLimitLaw p 0 = Measure.dirac 0 :=
+  Measure.convPow_zero _
 
 example : IsProbabilityMeasure (wildLimitLaw (1 / 2) 3) :=
-  isProbabilityMeasure_wildLimitLaw (by norm_num) (by norm_num) 3
+  isProbabilityMeasure_wildLimitLaw (by norm_num) 3
 
 /-- For `p > 0`, the law of the wildtype limit from one founder is the law of one summand. -/
 theorem wildLimitLaw_one {p : ℝ} (hp : 0 < p) : wildLimitLaw p 1 = wildLimitFactorLaw p := by
   have := isProbabilityMeasure_expMeasure hp
   have : SFinite (wildLimitFactorLaw p) := by
-    rw [wildLimitFactorLaw_eq hp]
+    unfold wildLimitFactorLaw
     infer_instance
-  rw [wildLimitLaw, wildLimitLaw, Measure.dirac_zero_conv]
+  rw [wildLimitLaw, Measure.convPow_one]
 
 example : wildLimitLaw 1 1 = expMeasure 1 := by
-  rw [wildLimitLaw_one one_pos, wildLimitFactorLaw_eq one_pos]
+  rw [wildLimitLaw_one one_pos, wildLimitFactorLaw_eq one_pos le_rfl]
   simp
 
 example : wildLimitLaw (1 / 2) 1 {0} = ENNReal.ofReal (1 / 2) := by
-  rw [wildLimitLaw_one (by norm_num), wildLimitFactorLaw_singleton_zero (by norm_num)]
+  rw [wildLimitLaw_one (by norm_num),
+    wildLimitFactorLaw_singleton_zero (by norm_num) (by norm_num)]
   norm_num
 
 example : wildLimitLaw (1 / 2) 1 {0} ≠ 0 := by
-  rw [wildLimitLaw_one (by norm_num), wildLimitFactorLaw_singleton_zero (by norm_num)]
+  rw [wildLimitLaw_one (by norm_num),
+    wildLimitFactorLaw_singleton_zero (by norm_num) (by norm_num)]
   norm_num
 
 example : wildLimitLaw 1 1 ≠ Measure.dirac 0 := by
   intro h
   have h0 := congrArg (fun μ : Measure ℝ ↦ μ {0}) h
-  rw [wildLimitLaw_one one_pos, wildLimitFactorLaw_singleton_zero one_pos] at h0
+  rw [wildLimitLaw_one one_pos, wildLimitFactorLaw_singleton_zero one_pos le_rfl] at h0
   simp at h0
 
 end DomainsTest.Biology.CancerGenomics.TwoTypeBirthDeath
