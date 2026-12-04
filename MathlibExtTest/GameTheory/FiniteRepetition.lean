@@ -16,7 +16,8 @@ stage equilibria: matching on `true` pays `2` to each player, matching on `false
 mismatch pays `0`. Without a unique stage equilibrium, subgame-perfect play is not determined:
 both constant stage equilibria are subgame perfect, and a subgame-perfect equilibrium may choose
 its last-round equilibrium according to the first-round outcome. With horizon zero every profile
-is subgame perfect. -/
+is subgame perfect. Regressions check past and off-path subgame payoffs and that play after the
+horizon is ignored. -/
 
 @[expose] public section
 
@@ -103,5 +104,30 @@ theorem test_mismatch_not_spe : ¬ IsSubgamePerfect coord 1 (fun i _ => prof tru
 /-- Zero-horizon boundary: with no rounds, even the mismatch profile is subgame perfect. -/
 theorem test_mismatch_spe_zero : IsSubgamePerfect coord 0 (fun i _ => prof true false i) :=
   isSubgamePerfect_zero _
+
+/-- Regression for past payoffs: the past payoff of a two-round history adds both rounds. -/
+theorem test_pastPayoff_two_rounds :
+    pastPayoff coord false [prof true true, prof false false] = 3 := by
+  norm_num [pastPayoff, coord, prof]
+
+/-- Off-path subgame payoff: after the first-round history `(false, false)`, which `select` never
+reaches, in a three-round game `select` plays `(false, false)` twice more, so player `false` earns
+past payoff `1` plus continuation payoff `1 + 1`. -/
+theorem test_select_offPath_payoff :
+    (subgame coord 3 [prof false false]).payoff false select = 3 := by
+  norm_num [subgame, contPayoff_succ, pastPayoff, play, select, coord, prof]
+
+/-- Direct two-round payoff of `select` from the root: two rounds of matching on `true`. -/
+theorem test_select_root_payoff : (subgame coord 2 []).payoff false select = 4 := by
+  norm_num [subgame, contPayoff_succ, pastPayoff, play, select, coord]
+
+/-- After-horizon histories are ignored: a profile that matches on `true` before the horizon and
+plays a mismatch at every history of length at least `2` is subgame perfect in the two-round
+game. -/
+theorem test_afterHorizon_ignored :
+    IsSubgamePerfect coord 2 (fun i h => if h.length < 2 then true else prof true false i) :=
+  isSubgamePerfect_of_play_eq test_coord_nash_true 2 fun h hlen => by
+    funext i
+    simp [play, hlen]
 
 end MathlibExtTest.GameTheory.FiniteRepetition

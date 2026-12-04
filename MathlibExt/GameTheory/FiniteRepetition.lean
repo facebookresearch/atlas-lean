@@ -30,6 +30,8 @@ of `h` plus the continuation payoff of the remaining `N - h.length` rounds. A pr
 subgame-perfect equilibrium (`FiniteRepetition.IsSubgamePerfect`) when it is a Nash equilibrium
 of every such subgame. A deviation is an arbitrary full strategy that may change play at any
 number of later histories; the one-round tests below are theorems, not the definition.
+Histories of length `N` or more are terminal or lie beyond the horizon: what a strategy prescribes
+there never enters any payoff, so subgame perfection ignores it.
 
 ## Main results
 
@@ -51,11 +53,15 @@ number of later histories; the one-round tests below are theorems, not the defin
 ## References
 
 * M. J. Osborne and A. Rubinstein, *A Course in Game Theory*, MIT Press, 1994, Section 8.2
-  (repeated games), Section 8.10 (finitely repeated games), and Lemma 98.2 (the one-deviation
-  property in finite-horizon extensive games).
+  (repeated games), Section 8.10 (finitely repeated games), Lemma 98.2 (the one-deviation
+  property of finite-horizon extensive games with perfect information) and Exercise 103.3 (its
+  extension to extensive games with perfect information and simultaneous moves). The one-shot
+  deviation principle here is proved directly for the repeated game.
 * M. Yildiz, *14.12 Game Theory*, MIT, Fall 2012, Chapter 12, Section 12.1, Theorem 12.1 (a
   finitely repeated game whose stage game has a unique Nash equilibrium has a unique subgame-perfect
-  equilibrium).
+  equilibrium). `FiniteRepetition.isSubgamePerfect_iff_play_eq_of_unique` is its pure-strategy
+  analogue: uniqueness is assumed among pure stage equilibria, and only pure profiles of the
+  repeated game are considered.
 -/
 
 @[expose] public section
@@ -100,7 +106,8 @@ def subgame (N : ℕ) (h : History A) : StrategicGame ι (Strategy A) where
 
 /-- A (pure) subgame-perfect equilibrium of the `N`-round repetition: a Nash equilibrium of the
 subgame after every history of length at most `N`, reached or not. Deviations are arbitrary full
-strategies. -/
+strategies. The subgames after histories of length `N` are trivial, and histories longer than `N`
+are ignored. -/
 def IsSubgamePerfect [DecidableEq ι] (N : ℕ) (σ : Profile A) : Prop :=
   ∀ h : History A, h.length ≤ N → (subgame G N h).IsNash σ
 
@@ -141,8 +148,10 @@ theorem contPayoff_congr {σ σ' : Profile A} (i : ι) :
     simp only [List.length_cons] at hh'
     omega
 
-/-- If the profile plays the stage profile `a` at every history reached in the next `n` rounds
-from `h`, the continuation payoff is `n` times the stage payoff of `a`. -/
+/-- If the profile plays the stage profile `a` at every history whose length lies in the interval
+from `h.length` to `h.length + n` (excluded), whether or not that history extends `h` or is
+reached, then the continuation payoff of the next `n` rounds from `h` is `n` times the stage payoff
+of `a`. -/
 theorem contPayoff_eq_of_play_eq {σ : Profile A} {a : ∀ j, A j} (i : ι) :
     ∀ (n : ℕ) (h : History A),
       (∀ h' : History A, h.length ≤ h'.length → h'.length < h.length + n → play σ h' = a) →
@@ -274,8 +283,9 @@ theorem exists_isSubgamePerfect [DecidableEq ι] {a : ∀ j, A j} (ha : G.IsNash
   ⟨fun i _ => a i, isSubgamePerfect_of_play_eq ha N fun _ _ => rfl⟩
 
 /-- **Unique stage equilibrium.** If `a` is the unique pure Nash equilibrium of the stage game,
-then, for every horizon `N`, a profile is subgame perfect exactly when it plays `a` after every
-nonterminal history. The forward direction is backward induction on the number of rounds left. -/
+then, for every horizon `N`, a pure profile is subgame perfect exactly when it plays `a` after every
+nonterminal history. The forward direction is backward induction on the number of rounds left. This
+is a pure-strategy analogue of Theorem 12.1 of the MIT 14.12 notes. -/
 theorem isSubgamePerfect_iff_play_eq_of_unique [DecidableEq ι] {a : ∀ j, A j} (ha : G.IsNash a)
     (huniq : ∀ b : ∀ j, A j, G.IsNash b → b = a) (N : ℕ) (σ : Profile A) :
     IsSubgamePerfect G N σ ↔ ∀ h : History A, h.length < N → play σ h = a := by
