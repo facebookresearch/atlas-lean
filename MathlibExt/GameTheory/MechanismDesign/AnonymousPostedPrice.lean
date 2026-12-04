@@ -99,7 +99,7 @@ theorem expectedAnonymousRevenue_eq_cdf {ι : Type*} [Fintype ι] (μ : ι → M
 /-- **The receipt is monotone in the values at a nonnegative price.** If `0 ≤ p`, raising values
 coordinatewise (weakly, `v ≤ w`) cannot lower the seller's receipt:
 `anonymousReceipt p v ≤ anonymousReceipt p w`. This is a statement about value profiles; no
-probability law is involved. At a negative price it fails, since a sale then yields `p < 0`. -/
+probability law is involved. At a negative price it can fail, since a sale then yields `p < 0`. -/
 theorem anonymousReceipt_mono {ι : Type*} {p : ℝ} (hp : 0 ≤ p) :
     Monotone (anonymousReceipt (ι := ι) p) := by
   classical
@@ -116,8 +116,9 @@ common measure space `(Ω, μ)` with `X ω ≤ Y ω` coordinatewise for `μ`-alm
 `0 ≤ p` be a common price. If both receipts `ω ↦ anonymousReceipt p (X ω)` and
 `ω ↦ anonymousReceipt p (Y ω)` are integrable, the integral of the first is at most the
 integral of the second. Neither profile needs independent coordinates. The integrability
-hypotheses are stated because `μ` is an arbitrary measure; for a finite measure and measurable
-profiles they hold, since the receipt takes only the values `0` and `p`. -/
+hypotheses are stated because `μ` is an arbitrary measure; on a finite measure they hold if the
+two sale events are measurable (in particular, for finitely many bidders with measurable bids),
+since the receipts are bounded. -/
 theorem integral_anonymousReceipt_le_of_coupling {ι Ω : Type*} [MeasurableSpace Ω]
     {μ : Measure Ω} {X Y : Ω → ι → ℝ} {p : ℝ} (hp : 0 ≤ p)
     (hX : Integrable (fun ω => anonymousReceipt p (X ω)) μ)
