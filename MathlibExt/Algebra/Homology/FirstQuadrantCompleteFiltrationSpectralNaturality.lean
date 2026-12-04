@@ -193,12 +193,14 @@ noncomputable def horizontalCompleteFiltrationTriangulatedSpectralObjectMap
         exact h.symm
     have h := ((HomotopyCategory.quotient C
       (ComplexShape.up ℤ)).mapTriangle.map τ).comm₃
-    simpa [F, G, η, τ,
+    simpa [F, G, η, τ, Triangle.homMk,
       CategoryTheory.Triangulated.SpectralObject.δ,
       CategoryTheory.Triangulated.SpectralObject.precomp,
       horizontalCompleteFiltrationTriangulatedSpectralObject,
       HomotopyCategory.spectralObjectMappingCone,
-      horizontalCompleteFiltrationMappingConeNatTrans] using h
+      horizontalCompleteFiltrationMappingConeNatTrans,
+      CochainComplex.mappingCone.map_id, CategoryTheory.Functor.map_id,
+      Category.id_comp, Category.comp_id, Category.assoc] using h
 
 @[simp]
 theorem horizontalCompleteFiltrationTriangulatedSpectralObjectMap_hom_app
