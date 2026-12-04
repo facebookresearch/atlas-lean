@@ -10,6 +10,7 @@ module
 
 public import CSLibExt.Algorithms.Lean.Approximation.KnapsackDensity
 public import Mathlib.Basic.Real.Basic
+import all Mathlib.Data.List.Sort
 import Mathlib.Tactic.NormNum
 
 @[expose] public section
