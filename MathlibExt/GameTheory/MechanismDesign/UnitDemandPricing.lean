@@ -36,18 +36,19 @@ single virtual price `ν ≥ 0` posted by cutoffs `p` bounds that surplus by
 terms are at most `2 R_p` and `R_p` (Lemma 12); at `ν = 0` with `χ(p) ≥ 1/2` the bound is
 `2 R_p` (Lemma 13).
 
-Scope. Values are independent, each on a bounded support `[aᵢ, bᵢ]` (the paper's ranges
+Scope. For half-no-sale calibration the finite item set is nonempty. Values are independent,
+each on a bounded support `[aᵢ, bᵢ]` (the paper's ranges
 `[ℓᵢ, hᵢ]`; unbounded supports are not covered), with a density that is integrable on the
 support and positive on its interior, and a virtual valuation nondecreasing on the interior.
 The endpoints are null and unconstrained: the density may vanish there and the virtual
 valuation may tend to `-∞` at `aᵢ` (as for `F t = t²`). Regularity makes the density continuous
 off a countable set, which is all the single-bidder identity `∫_t^b φ f = t (1 - F t)` needs.
-Where a virtual valuation is flat, `ν ↦ χ(r(ν))` can jump over `1/2` and the paper's `ν₁/₂` does
-not exist, so Theorem 14 as stated is vacuous there; cutoffs inside the flat piece attain
-`χ = 1/2` (`exists_cutoff_noSaleProb_eq_half`) and give the 3-approximation
-(`expectedRevenue_le_three_mul_of_cutoff_half`). When the virtual valuations are strictly
-increasing on the interiors, `ν₁/₂` exists. Ties between items are broken for the seller and
-purchase happens at zero utility, as in the paper's footnote 2.
+In a nonempty market a flat virtual valuation can make `ν ↦ χ(r(ν))` jump over `1/2`. In that
+case the paper's `ν₁/₂` does not exist. Cutoffs chosen inside the flat piece attain `χ = 1/2`
+(`exists_cutoff_noSaleProb_eq_half`) and give the factor three. If the item set is nonempty and
+each virtual valuation is strictly increasing on its support interior, `ν₁/₂` exists for the
+ordinary inverse. The buyer purchases at zero utility and breaks ties in the seller's favor
+(paper, footnote 2).
 
 ## Main results
 
@@ -1500,10 +1501,10 @@ theorem exists_isVirtualCutoff_three_mul :
     simpa [h0] using h.expectedRevenue_le_three_mul_of_cutoff_half hc hχ q
 
 omit [LinearOrder ι] in
-/-- **Existence of `ν₁/₂` for strictly regular values.** If every virtual valuation is strictly
-increasing on its support, some virtual price `ν₁/₂` has `χ(r(ν₁/₂)) = 1/2`, so Theorem 14
-applies as stated. (For merely regular values `χ(r(ν))` can jump over `1/2` at a flat piece of
-some `φᵢ`; `exists_isVirtualCutoff_three_mul` covers that case.) -/
+/-- **Existence of `ν₁/₂` for strictly regular values.** In a nonempty finite market, if each
+virtual valuation is strictly increasing on its support interior, some virtual price `ν₁/₂`
+has `χ(r(ν₁/₂)) = 1/2`, so Theorem 14 applies as stated. For merely regular values `χ(r(ν))`
+can jump over `1/2` at a flat piece; `exists_isVirtualCutoff_three_mul` covers that case. -/
 theorem exists_noSaleProb_reservePrice_eq_half [Nonempty ι]
     (hstrict : ∀ i, StrictMonoOn (h.virtual i) (Ioo (a i) (b i))) :
     ∃ ν₁₂ : ℝ, noSaleProb f a b (fun i => h.reservePrice i ν₁₂) = 1 / 2 := by
