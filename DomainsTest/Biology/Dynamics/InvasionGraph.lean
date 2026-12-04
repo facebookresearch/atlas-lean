@@ -244,4 +244,317 @@ theorem lvFlow_isSolutionSemiflow : lv.IsSolutionSemiflow lvFlow := by
   rw [hcurve t ht]
   exact hF.hasDerivWithinAt.congr_of_mem hcurve ht
 
+/-! ### Equilibria and their Dirac masses -/
+
+/-- The equilibrium `(0, 0)`. -/
+def p00 : lv.K := pt 0 0 le_rfl le_rfl
+
+/-- The equilibrium `(1, 0)`. -/
+def p10 : lv.K := pt 1 0 zero_le_one le_rfl
+
+/-- The equilibrium `(0, 1)`. -/
+def p01 : lv.K := pt 0 1 le_rfl zero_le_one
+
+theorem lvFlow_p00 (t : ℝ≥0) : lvFlow t p00 = p00 :=
+  eq_pt _ _ (by simp [lvFlow_density0, p00, density_pt0, X0])
+    (by simp [lvFlow_density1, p00, density_pt0, density_pt1, X1])
+
+theorem lvFlow_p10 (t : ℝ≥0) : lvFlow t p10 = p10 := by
+  refine eq_pt _ _ ?_ (by simp [lvFlow_density1, p10, density_pt0, density_pt1, X1])
+  rw [lvFlow_density0]
+  simp only [p10, density_pt0, X0, D, one_mul]
+  field_simp
+  ring
+
+theorem lvFlow_p01 (t : ℝ≥0) : lvFlow t p01 = p01 := by
+  refine eq_pt _ _ (by simp [lvFlow_density0, p01, density_pt0, X0]) ?_
+  rw [lvFlow_density1]
+  simp only [p01, density_pt0, density_pt1, X1, D, zero_mul, add_zero, one_mul]
+  field_simp
+  ring
+
+theorem measurable_lvFlow (t : ℝ≥0) : Measurable (lvFlow t) :=
+  (lvFlow.continuous_toFun t).measurable
+
+theorem isExtremeInvariant_p00 : IsExtremeInvariant lvFlow (Measure.dirac p00) :=
+  isExtremeInvariant_dirac measurable_lvFlow lvFlow_p00
+
+theorem isExtremeInvariant_p10 : IsExtremeInvariant lvFlow (Measure.dirac p10) :=
+  isExtremeInvariant_dirac measurable_lvFlow lvFlow_p10
+
+theorem isExtremeInvariant_p01 : IsExtremeInvariant lvFlow (Measure.dirac p01) :=
+  isExtremeInvariant_dirac measurable_lvFlow lvFlow_p01
+
+/-- Growth rates at a Dirac mass are values of the per-capita growth rates. -/
+theorem growthRate_dirac (p : lv.K) (i : Fin 2) :
+    lv.growthRate (Measure.dirac p) i = lv.f i p := by
+  simp [EcologicalModel.growthRate]
+
+theorem growthRate_p00_0 : lv.growthRate (Measure.dirac p00) 0 = 1 := by
+  rw [growthRate_dirac, lv_f0]
+  simp [p00, pt]
+
+theorem growthRate_p00_1 : lv.growthRate (Measure.dirac p00) 1 = 1 := by
+  rw [growthRate_dirac, lv_f1]
+  simp [p00, pt]
+
+theorem growthRate_p10_0 : lv.growthRate (Measure.dirac p10) 0 = 0 := by
+  rw [growthRate_dirac, lv_f0]
+  simp [p10, pt]
+
+theorem growthRate_p10_1 : lv.growthRate (Measure.dirac p10) 1 = -1 := by
+  rw [growthRate_dirac, lv_f1]
+  norm_num [p10, pt]
+
+theorem growthRate_p01_0 : lv.growthRate (Measure.dirac p01) 0 = 1 := by
+  rw [growthRate_dirac, lv_f0]
+  simp [p01, pt]
+
+theorem growthRate_p01_1 : lv.growthRate (Measure.dirac p01) 1 = 0 := by
+  rw [growthRate_dirac, lv_f1]
+  simp [p01, pt]
+
+theorem speciesSupport_dirac {p : lv.K} {S : Finset (Fin 2)} (hp : p ∈ lv.face S) :
+    lv.speciesSupport (Measure.dirac p) = S :=
+  lv.speciesSupport_eq_of_measure_face_eq_one
+    (Measure.dirac_apply_of_mem hp)
+
+theorem speciesSupport_p00 : lv.speciesSupport (Measure.dirac p00) = ∅ :=
+  speciesSupport_dirac fun j => by fin_cases j <;> simp [p00, density_pt0, density_pt1]
+
+theorem speciesSupport_p10 : lv.speciesSupport (Measure.dirac p10) = {0} :=
+  speciesSupport_dirac fun j => by fin_cases j <;> simp [p10, density_pt0, density_pt1]
+
+theorem speciesSupport_p01 : lv.speciesSupport (Measure.dirac p01) = {1} :=
+  speciesSupport_dirac fun j => by fin_cases j <;> simp [p01, density_pt0, density_pt1]
+
+/-! ### The ergodic measures are the three Dirac masses -/
+
+/-- A bounded continuous function that does not increase along the time-one map of an invariant
+probability measure is almost surely unchanged by it. -/
+theorem ae_eq_of_ae_le {μ : Measure lv.K} [IsProbabilityMeasure μ] {T : lv.K → lv.K}
+    (hT : MeasurePreserving T μ μ) {W : lv.K → ℝ} (hW : Continuous W) (hWb : ∀ z, |W z| ≤ 1)
+    (hle : ∀ᵐ z ∂μ, W (T z) ≤ W z) : ∀ᵐ z ∂μ, W (T z) = W z := by
+  have hint : Integrable W μ := (integrable_const (1 : ℝ)).mono' hW.aestronglyMeasurable
+    (ae_of_all _ fun z => by rw [Real.norm_eq_abs]; exact hWb z)
+  have hint' : Integrable (fun z => W (T z)) μ :=
+    (hT.integrable_comp hW.aestronglyMeasurable).2 hint
+  have h0 : ∫ z, (W z - W (T z)) ∂μ = 0 := by
+    rw [integral_sub hint hint', sub_eq_zero]
+    have := integral_map (μ := μ) hT.measurable.aemeasurable hW.aestronglyMeasurable
+    rw [hT.map_eq] at this
+    exact this
+  have hae := (integral_eq_zero_iff_of_nonneg_ae (hle.mono fun z hz => sub_nonneg.2 hz)
+    (hint.sub hint')).1 h0
+  filter_upwards [hae] with z hz
+  have : W z - W (T z) = 0 := hz
+  linarith
+
+/-- A probability measure carried by one point is the Dirac mass there. -/
+theorem eq_dirac_of_ae_eq {μ : Measure lv.K} [IsProbabilityMeasure μ] {p : lv.K}
+    (h : ∀ᵐ z ∂μ, z = p) : μ = Measure.dirac p := by
+  have h0 : μ {p}ᶜ = 0 := ae_iff.1 (h.mono fun z hz => by simpa using hz)
+  ext s hs
+  rw [Measure.dirac_apply' p hs]
+  by_cases hps : p ∈ s
+  · rw [indicator_of_mem hps, Pi.one_apply]
+    refine le_antisymm prob_le_one ?_
+    calc (1 : ℝ≥0∞) = μ {p} :=
+          ((prob_compl_eq_zero_iff (measurableSet_singleton p)).1 h0).symm
+      _ ≤ μ s := measure_mono (singleton_subset_iff.2 hps)
+  · rw [indicator_of_notMem hps]
+    refine measure_mono_null (show s ⊆ {p}ᶜ from fun x hx hxp => hps ?_) h0
+    rw [mem_singleton_iff] at hxp
+    exact hxp ▸ hx
+
+/-- The increasing function `v ↦ v / (1 + v)` of `v ≥ 0`. -/
+noncomputable def sq (v : ℝ) : ℝ := v / (1 + v)
+
+theorem sq_le_sq {a b : ℝ} (ha : 0 ≤ a) (hab : a ≤ b) : sq a ≤ sq b := by
+  unfold sq
+  rw [div_le_div_iff₀ (by linarith) (by linarith)]
+  nlinarith
+
+theorem eq_of_sq_eq {a b : ℝ} (ha : 0 ≤ a) (hb : 0 ≤ b) (h : sq a = sq b) : a = b := by
+  unfold sq at h
+  rw [div_eq_div_iff (by linarith) (by linarith)] at h
+  linarith
+
+theorem abs_sq_le_one {a : ℝ} (ha : 0 ≤ a) : |sq a| ≤ 1 := by
+  unfold sq
+  rw [abs_of_nonneg (div_nonneg ha (by linarith)), div_le_one (by linarith)]
+  linarith
+
+theorem continuous_sq_comp {h : lv.K → ℝ} (hh : Continuous h) (h0 : ∀ z, 0 ≤ h z) :
+    Continuous fun z => sq (h z) :=
+  hh.div (continuous_const.add hh) fun z => by linarith [h0 z]
+
+theorem X0_one_sub_one (x₀ : ℝ) (hx : 0 ≤ x₀) : X0 x₀ 1 - 1 = (x₀ - 1) / D x₀ 1 := by
+  have hD : D x₀ 1 ≠ 0 := (lt_of_lt_of_le one_pos (one_le_D hx zero_le_one)).ne'
+  unfold X0
+  field_simp
+  unfold D
+  ring
+
+theorem one_lt_D_one {x₀ : ℝ} (hx : 0 < x₀) : 1 < D x₀ 1 := by
+  have : 1 < exp 1 := one_lt_exp_iff.2 one_pos
+  unfold D
+  nlinarith
+
+/-- Along the time-one map, `|x₀ - 1|` does not increase, and it decreases unless `x₀ ∈ {0, 1}`. -/
+theorem abs_X0_sub_one {x₀ : ℝ} (hx : 0 ≤ x₀) :
+    |X0 x₀ 1 - 1| = |x₀ - 1| / D x₀ 1 := by
+  rw [X0_one_sub_one x₀ hx, abs_div,
+    abs_of_pos (lt_of_lt_of_le one_pos (one_le_D hx zero_le_one))]
+
+theorem species0_eq_one {μ : Measure lv.K} [IsProbabilityMeasure μ]
+    (hμ : ∀ t, MeasurePreserving (lvFlow t) μ μ) (hpos : ∀ᵐ z ∂μ, 0 < lv.density 0 z) :
+    ∀ᵐ z ∂μ, lv.density 0 z = 1 := by
+  set W : lv.K → ℝ := fun z => sq |lv.density 0 z - 1|
+  have hW : Continuous W :=
+    continuous_sq_comp (((lv.continuous_density 0).sub continuous_const).abs) fun z => abs_nonneg _
+  have hle : ∀ z, W (lvFlow 1 z) ≤ W z := fun z => by
+    have hx := lv.density_nonneg 0 z
+    refine sq_le_sq (abs_nonneg _) ?_
+    rw [lvFlow_density0, NNReal.coe_one, abs_X0_sub_one hx]
+    exact div_le_self (abs_nonneg _) (one_le_D hx zero_le_one)
+  have heq := ae_eq_of_ae_le (hμ 1) hW (fun z => abs_sq_le_one (abs_nonneg _))
+    (ae_of_all _ hle)
+  filter_upwards [heq, hpos] with z hz hzpos
+  have hx := lv.density_nonneg 0 z
+  have h1 := eq_of_sq_eq (abs_nonneg _) (abs_nonneg _) hz
+  rw [lvFlow_density0, NNReal.coe_one, abs_X0_sub_one hx] at h1
+  have hD := one_lt_D_one hzpos
+  have habs : |lv.density 0 z - 1| = 0 := by
+    by_contra hne
+    have hpos' : 0 < |lv.density 0 z - 1| := lt_of_le_of_ne (abs_nonneg _) (Ne.symm hne)
+    rw [div_eq_iff (by linarith)] at h1
+    nlinarith
+  linarith [abs_eq_zero.1 habs]
+
+theorem species1_eq_one_of_species0_eq_zero {μ : Measure lv.K} [IsProbabilityMeasure μ]
+    (hμ : ∀ t, MeasurePreserving (lvFlow t) μ μ) (h0 : ∀ᵐ z ∂μ, lv.density 0 z = 0)
+    (hpos : ∀ᵐ z ∂μ, 0 < lv.density 1 z) : ∀ᵐ z ∂μ, lv.density 1 z = 1 := by
+  set W : lv.K → ℝ := fun z => sq |lv.density 1 z - 1|
+  have hW : Continuous W :=
+    continuous_sq_comp (((lv.continuous_density 1).sub continuous_const).abs) fun z => abs_nonneg _
+  -- on `x₀ = 0` species `1` is logistic
+  have hform : ∀ z, lv.density 0 z = 0 →
+      |lv.density 1 (lvFlow 1 z) - 1| = |lv.density 1 z - 1| / D (lv.density 1 z) 1 := by
+    intro z hz
+    have hy := lv.density_nonneg 1 z
+    have hD : D (lv.density 1 z) 1 ≠ 0 := (lt_of_lt_of_le one_pos (one_le_D hy zero_le_one)).ne'
+    rw [lvFlow_density1, NNReal.coe_one, hz, ← abs_of_pos (lt_of_lt_of_le one_pos
+      (one_le_D hy zero_le_one)), ← abs_div]
+    congr 1
+    unfold X1
+    simp only [D, zero_mul, add_zero, one_mul]
+    unfold D at hD
+    field_simp
+    ring
+  have hle : ∀ᵐ z ∂μ, W (lvFlow 1 z) ≤ W z := by
+    filter_upwards [h0] with z hz
+    refine sq_le_sq (abs_nonneg _) ?_
+    rw [hform z hz]
+    exact div_le_self (abs_nonneg _) (one_le_D (lv.density_nonneg 1 z) zero_le_one)
+  have heq := ae_eq_of_ae_le (hμ 1) hW (fun z => abs_sq_le_one (abs_nonneg _)) hle
+  filter_upwards [heq, hpos, h0] with z hz hzpos hz0
+  have h1 := eq_of_sq_eq (abs_nonneg _) (abs_nonneg _) hz
+  rw [hform z hz0] at h1
+  have hD := one_lt_D_one hzpos
+  have habs : |lv.density 1 z - 1| = 0 := by
+    by_contra hne
+    have hpos' : 0 < |lv.density 1 z - 1| := lt_of_le_of_ne (abs_nonneg _) (Ne.symm hne)
+    rw [div_eq_iff (by linarith)] at h1
+    nlinarith
+  linarith [abs_eq_zero.1 habs]
+
+theorem species1_eq_zero_of_species0_eq_one {μ : Measure lv.K} [IsProbabilityMeasure μ]
+    (hμ : ∀ t, MeasurePreserving (lvFlow t) μ μ) (h1 : ∀ᵐ z ∂μ, lv.density 0 z = 1) :
+    ∀ᵐ z ∂μ, lv.density 1 z = 0 := by
+  set W : lv.K → ℝ := fun z => sq (lv.density 1 z)
+  have hW : Continuous W := continuous_sq_comp (lv.continuous_density 1) (lv.density_nonneg 1)
+  have he : 1 < exp 1 := one_lt_exp_iff.2 one_pos
+  -- on `x₀ = 1`, species `1` decays: `x₁(1) = x₁ / (e + x₁ (e - 1))`
+  have hform : ∀ z, lv.density 0 z = 1 →
+      lv.density 1 (lvFlow 1 z) = lv.density 1 z / (exp 1 + lv.density 1 z * (exp 1 - 1)) := by
+    intro z hz
+    have hy := lv.density_nonneg 1 z
+    have hQ : exp 1 + lv.density 1 z * (exp 1 - 1) ≠ 0 := by nlinarith
+    rw [lvFlow_density1, NNReal.coe_one, hz]
+    unfold X1 D
+    field_simp
+    ring
+  have hle : ∀ᵐ z ∂μ, W (lvFlow 1 z) ≤ W z := by
+    filter_upwards [h1] with z hz
+    have hy := lv.density_nonneg 1 z
+    refine sq_le_sq (by rw [hform z hz]; positivity) ?_
+    rw [hform z hz]
+    exact div_le_self hy (by nlinarith)
+  have heq := ae_eq_of_ae_le (hμ 1) hW (fun z => abs_sq_le_one (lv.density_nonneg 1 z)) hle
+  filter_upwards [heq, h1] with z hz hz1
+  have hy := lv.density_nonneg 1 z
+  have h2 := eq_of_sq_eq (by rw [hform z hz1]; positivity) hy hz
+  rw [hform z hz1] at h2
+  have hQ : 0 < exp 1 + lv.density 1 z * (exp 1 - 1) := by nlinarith
+  rw [div_eq_iff hQ.ne'] at h2
+  have hprod : lv.density 1 z * (exp 1 + lv.density 1 z * (exp 1 - 1) - 1) = 0 := by linarith
+  rcases mul_eq_zero.1 hprod with h | h
+  · exact h
+  · nlinarith
+
+theorem continuous_lv_f (i : Fin 2) : Continuous fun z : lv.K => lv.f i z := by
+  have h0 : Continuous fun z : lv.K => (z : (Fin 2 → ℝ) × E0).1 0 :=
+    (continuous_apply 0).comp (continuous_fst.comp continuous_subtype_val)
+  have h1 : Continuous fun z : lv.K => (z : (Fin 2 → ℝ) × E0).1 1 :=
+    (continuous_apply 1).comp (continuous_fst.comp continuous_subtype_val)
+  fin_cases i
+  · exact continuous_const.sub h0
+  · exact (continuous_const.sub h1).sub (continuous_const.mul h0)
+
+/-- **The ergodic measures of the community** are the Dirac masses at `(0, 0)`, `(1, 0)` and
+`(0, 1)`. -/
+theorem isExtremeInvariant_iff {μ : Measure lv.K} :
+    IsExtremeInvariant lvFlow μ ↔
+      μ = Measure.dirac p00 ∨ μ = Measure.dirac p10 ∨ μ = Measure.dirac p01 := by
+  refine ⟨fun hμ => ?_, fun h => ?_⟩
+  · have := hμ.isProbabilityMeasure
+    have hinv := hμ.measurePreserving
+    have h01 : ∀ j, (∀ᵐ z ∂μ, lv.density j z = 0) ∨ (∀ᵐ z ∂μ, 0 < lv.density j z) := by
+      intro j
+      rcases hμ.measure_eq_zero_or_one (lv.measurableSet_setOf_density_pos j)
+        (lvFlow_isSolutionSemiflow.preimage_setOf_density_pos continuous_lv_f j) with h0 | h1
+      · left
+        filter_upwards [measure_eq_zero_iff_ae_notMem.1 h0] with z hz
+        exact le_antisymm (not_lt.1 hz) (lv.density_nonneg j z)
+      · right
+        have hc : μ {z | 0 < lv.density j z}ᶜ = 0 := by
+          rw [prob_compl_eq_zero_iff (lv.measurableSet_setOf_density_pos j)]
+          exact h1
+        filter_upwards [measure_eq_zero_iff_ae_notMem.1 hc] with z hz
+        simpa using hz
+    rcases h01 0 with h0 | h0 <;> rcases h01 1 with h1 | h1
+    · left
+      exact eq_dirac_of_ae_eq (by
+        filter_upwards [h0, h1] with z hz0 hz1 using eq_pt _ _ hz0 hz1)
+    · right; right
+      have h1' := species1_eq_one_of_species0_eq_zero hinv h0 h1
+      exact eq_dirac_of_ae_eq (by
+        filter_upwards [h0, h1'] with z hz0 hz1 using eq_pt _ _ hz0 hz1)
+    · right; left
+      have h0' := species0_eq_one hinv h0
+      exact eq_dirac_of_ae_eq (by
+        filter_upwards [h0', h1] with z hz0 hz1 using eq_pt _ _ hz0 hz1)
+    · exfalso
+      have h0' := species0_eq_one hinv h0
+      have h1' := species1_eq_zero_of_species0_eq_one hinv h0'
+      have : ∀ᵐ z ∂μ, False := by
+        filter_upwards [h1, h1'] with z hz hz' using by linarith
+      simp only [eventually_false_iff_eq_bot, ae_eq_bot] at this
+      exact IsProbabilityMeasure.ne_zero μ this
+  · rcases h with rfl | rfl | rfl
+    · exact isExtremeInvariant_p00
+    · exact isExtremeInvariant_p10
+    · exact isExtremeInvariant_p01
+
 end DomainsTest.Biology.Dynamics.InvasionGraph
