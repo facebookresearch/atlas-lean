@@ -10,10 +10,10 @@ module
 
 public import Domains.Biology.Ecology.BdDbMoran
 public import Domains.Biology.Ecology.BirthDeathMoran
+public import Domains.Biology.Ecology.TwoColoredMoran
 public import Domains.Biology.PopulationGenetics.Moran
 public import Mathlib.Combinatorics.SimpleGraph.AdjMatrix
 public import Mathlib.Combinatorics.SimpleGraph.Star
-import Domains.Biology.Ecology.TwoColoredMoran
 import Mathlib.Analysis.SpecificLimits.Basic
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.LinearCombination
@@ -56,31 +56,36 @@ undocumented parts of the statement.
 
 The star is properly two-colored, with its centre green, of degree `N - 1`, and its leaves red, of
 degree `1`. For mutant fitness `r` and resident fitness `1` on both colors, the constants `ζ_G`
-and `ζ_R` of `TwoColoredMoran` are `h_c` and `h_l`, so `TwoColoredMoran.fixationProbFrom_eq_prod`
-gives the fixation probability `(1 - ζ_x) / (1 - h_c h_l ^ (N - 1))` from a single mutant at `x`:
-the candidate `S ↦ (1 - ∏_{x ∈ S} ζ_x) / (1 - ∏_x ζ_x)`, a function of the type of the centre and
-the number of mutant leaves, solves the first-step equations of the process on the mutant sets,
-and `BirthDeathMoran.fixationProbFrom_eq_of_harmonic` identifies it with the fixation probability.
-Its denominator does not vanish for `r > 0` and `r ≠ 1`: `h_c h_l ^ (N - 1) - 1` factors as
-`(h_c - 1) (1 + (N - 1) / r · ∑_{k < N - 1} h_l ^ k)`, as `(h_c - 1) (N - 1) / r = h_c (h_l - 1)`.
-The same factorization writes the two quotients as `(N - 1) r h_l / D` and `1 / D`, with
-`D = 1 + (N - 1) / r · ∑_{k < N - 1} h_l ^ k`, which are continuous at `r = 1`, and so gives the
-limit of the star formula as `r → 1`. The neutral case is
-`TwoColoredMoran.fixationProb_eq_inv_card`.
+and `ζ_R` of `TwoColoredMoran` are `h_c` and `h_l` (`zetaGreen_eq_hCentre`, `zetaRed_eq_hLeaf`),
+so for `r > 0` and `r ≠ 1`, `TwoColoredMoran.fixationProbFrom_eq_prod` gives the fixation
+probability `(1 - ζ_x) / (1 - h_c h_l ^ (N - 1))` from a single mutant at `x`: the candidate
+`S ↦ (1 - ∏_{x ∈ S} ζ_x) / (1 - ∏_x ζ_x)`, a function of the type of the centre and the number of
+mutant leaves, solves the first-step equations of the process on the mutant sets, and
+`BirthDeathMoran.fixationProbFrom_eq_of_harmonic` identifies it with the fixation probability.
+`TwoColoredMoran.fixationProb_eq_fixationFormula` gives `ρ(r, S_N)`, as the star formula is
+`TwoColoredMoran.fixationFormula` for the star (`starFormula_eq_fixationFormula`), and
+`TwoColoredMoran.fixationProb_eq_inv_card` gives the neutral case. For `r > 0` and `N ≥ 1`,
+`(h_c - 1) (N - 1) / r = h_c (h_l - 1)`, so `h_c h_l ^ (N - 1) - 1 = (h_c - 1) D` with
+`D = 1 + (N - 1) / r · ∑_{k < N - 1} h_l ^ k > 0`. For `r ≠ 1` also `h_c ≠ 1`, so the denominator
+of the star formula does not vanish and its two quotients are `(N - 1) r h_l / D` and `1 / D`,
+which are continuous at `r = 1`; this gives the limit of the star formula as `r → 1`.
 
 On a graph without isolated vertices the birth-death process is Bd updating on the graph's unit
 weights (`transitionMatrix_eq_bdMatrix`); on a connected regular graph of positive degree,
 `BdDbMoran.fixationProbFrom_bd_db_of_isSymm_of_regular` then gives the fixation probability
 `moranFixation r N n` from every set of `n` mutants, for `r > 0`
-(`fixationProbFrom_eq_moranFixation`), and the clique is regular of degree `N - 1`.
+(`fixationProbFrom_eq_moranFixation`), and the clique on `N ≥ 2` vertices is regular of degree
+`N - 1`.
 
-For the limits as `N → ∞`, the star and the clique are taken on `Fin (N + 1)`. For `r > 1`,
-`h_l → r⁻²`, `h_c → 1` and `0 ≤ h_c h_l ^ N ≤ r⁻¹ ^ N` on the star with `N ≥ 1` leaves. For
-`0 < r < 1`, `1 < h_c`, `1 ≤ h_l ≤ r⁻²` and the ratio is at least
+For the limits as `N → ∞`, the star and the clique are taken on `Fin (N + 1)`; write `h_c` and
+`h_l` for the constants `hCentre r (N + 1)` and `hLeaf r (N + 1)` of the star with `N` leaves. For
+`r > 0`, `h_l → r⁻²` and `h_c → 1`; for `r > 1` and `N ≥ 1`, `0 ≤ h_c h_l ^ N ≤ r⁻¹ ^ N`. For
+`0 < r < 1` and `N ≥ 1`, `1 < h_c` and `1 ≤ h_l ≤ r⁻²`, and the ratio is at least
 `N / (N + 1) · (h_l - 1) / (r⁻² - 1) · (r⁻² - r ^ (2 N)) / h_c`, which tends to `r⁻² > 1`.
 
 Supporting public results: `transitionMatrix_eq_bdMatrix`, `fixationProbFrom_eq_moranFixation`,
-`fixationProb_top` (the clique), and `fixationProbFrom_starGraph` and
+`fixationProb_top` (the clique), `zetaGreen_eq_hCentre`, `zetaRed_eq_hLeaf`,
+`starFormula_eq_fixationFormula`, and `fixationProbFrom_starGraph` and
 `fixationProb_starGraph_eq_starFormula` (the star, for `r > 0` and `r ≠ 1`).
 
 ## References
@@ -151,7 +156,8 @@ private theorem hLeaf_one (hN : 1 ≤ N) : hLeaf 1 N = 1 := by
   rw [hLeaf, show (N : ℝ) - 1 + 1 = N by ring, show (1 : ℝ) ^ 2 * (N - 1) + 1 = N by ring,
     div_self this.ne']
 
--- `(h_c - 1) (N - 1) / r = h_c (h_l - 1)` and `h_l - 1 = (h_c - 1) (N - 1) r h_l`.
+-- For `r > 0` and `N ≥ 1`, `(h_c - 1) (N - 1) / r = h_c (h_l - 1)` and
+-- `h_l - 1 = (h_c - 1) (N - 1) r h_l`.
 private theorem hCentre_sub_one_mul (hr : 0 < r) (hN : 1 ≤ N) :
     (hCentre r N - 1) * ((N - 1) / r) = hCentre r N * (hLeaf r N - 1) := by
   have := sub_one_nonneg hN
@@ -170,14 +176,15 @@ private theorem hLeaf_sub_one (hr : 0 < r) (hN : 1 ≤ N) :
   field_simp
   ring
 
--- The factor `D = 1 + (N - 1) / r · ∑_{k < N - 1} h_l ^ k` of the denominator.
+-- The factor `D = 1 + (N - 1) / r · ∑_{k < N - 1} h_l ^ k` of the denominator is positive for
+-- `r > 0` and `N ≥ 1`.
 private theorem denomFactor_pos (hr : 0 < r) (hN : 1 ≤ N) :
     0 < 1 + (N - 1) / r * ∑ k ∈ range (N - 1), hLeaf r N ^ k := by
   have := sub_one_nonneg hN
   have := hLeaf_pos hr hN
   positivity
 
--- `h_c h_l ^ (N - 1) - 1 = (h_c - 1) D`.
+-- For `r > 0` and `N ≥ 1`, `h_c h_l ^ (N - 1) - 1 = (h_c - 1) D`.
 private theorem hCentre_mul_pow_sub_one (hr : 0 < r) (hN : 1 ≤ N) :
     hCentre r N * hLeaf r N ^ (N - 1) - 1 =
       (hCentre r N - 1) * (1 + (N - 1) / r * ∑ k ∈ range (N - 1), hLeaf r N ^ k) := by
@@ -200,7 +207,8 @@ private theorem hCentre_mul_pow_ne_one (hr : 0 < r) (hr1 : r ≠ 1) (hN : 1 ≤ 
   · exact hCentre_ne_one hr hr1 hN (sub_eq_zero.mp h0)
   · exact (denomFactor_pos hr hN).ne' h0
 
--- For `r > 0` and `r ≠ 1` the star formula is `(N - 1) / N · (N - 1) r h_l / D + 1 / N · 1 / D`.
+-- For `N ≥ 1`, `r > 0` and `r ≠ 1`, the star formula is
+-- `(N - 1) / N · (N - 1) r h_l / D + 1 / N · 1 / D`.
 private theorem starFormula_eq (hN : 1 ≤ N) (hr : 0 < r) (hr1 : r ≠ 1) :
     starFormula r N = (N - 1) / N * ((N - 1) * r * hLeaf r N /
         (1 + (N - 1) / r * ∑ k ∈ range (N - 1), hLeaf r N ^ k)) +
@@ -211,7 +219,7 @@ private theorem starFormula_eq (hN : 1 ≤ N) (hr : 0 < r) (hr1 : r ≠ 1) :
   · rw [mul_assoc, mul_assoc, mul_div_mul_left _ _ hc, mul_assoc]
   · rw [div_mul_cancel_left₀ hc, one_div]
 
--- The star formula tends to `1 / N` as `r → 1`.
+-- For `N ≥ 1`, the star formula tends to `1 / N` as `r → 1`.
 private theorem tendsto_starFormula (hN : 1 ≤ N) :
     Tendsto (fun r : ℝ => starFormula r N) (𝓝[≠] 1) (𝓝 (1 / N)) := by
   set G : ℝ → ℝ := fun r => (N - 1) / N * ((N - 1) * r * hLeaf r N /
@@ -249,7 +257,7 @@ private theorem tendsto_starFormula (hN : 1 ≤ N) :
   filter_upwards [self_mem_nhdsWithin, nhdsWithin_le_nhds (lt_mem_nhds one_pos)] with r hr1 hr
   exact (starFormula_eq hN hr hr1).symm
 
--- The clique formula tends to `1 / N` as `r → 1`.
+-- For `N ≥ 1`, the clique formula tends to `1 / N` as `r → 1`.
 private theorem tendsto_cliqueFormula (hN : N ≠ 0) :
     Tendsto (fun r : ℝ => (1 - r⁻¹) / (1 - r⁻¹ ^ N)) (𝓝[≠] 1) (𝓝 (1 / N)) := by
   have heq (r : ℝ) (hr : r ≠ 1) :
@@ -506,8 +514,8 @@ theorem fixationProbFrom_eq_moranFixation {G : SimpleGraph V} [DecidableRel G.Ad
   exact ((BdDbMoran.fixationProbFrom_bd_db_of_isSymm_of_regular hW G.isSymm_adjMatrix
     (by exact_mod_cast Nat.pos_of_ne_zero hk0) hrow (by rw [hrel]; exact hG) hr hr S).2.2.2.1).2
 
--- The clique: for `r > 0`, a single mutant placed at a uniformly random vertex fixes with the
--- probability `moranFixation r N 1` of the well-mixed Moran process.
+-- The clique on a nonempty vertex set: for `r > 0`, a single mutant placed at a uniformly random
+-- vertex fixes with the probability `moranFixation r N 1` of the well-mixed Moran process.
 theorem fixationProb_top [Nonempty V] {r : ℝ} (hr : 0 < r) :
     fixationProb (⊤ : SimpleGraph V) (fun _ => r) (fun _ => 1) =
       moranFixation r (Fintype.card V) 1 := by
@@ -580,17 +588,37 @@ private theorem colorFitness_const (c : V) (x : ℝ) :
   funext v
   simp [colorFitness]
 
-private theorem zetaGreen_eq {N : ℕ} (hN : 1 ≤ N) (r : ℝ) :
+-- For mutant fitness `r` and resident fitness `1` on both colors, the constants `ζ_G` and `ζ_R` of
+-- `TwoColoredMoran` for a centre of degree `N - 1` and leaves of degree `1` are `h_c` and `h_l`,
+-- for `N ≥ 1`.
+theorem zetaGreen_eq_hCentre {N : ℕ} (hN : 1 ≤ N) (r : ℝ) :
     zetaGreen r r 1 1 (N - 1) 1 = hCentre r N := by
   rw [zetaGreen, hCentre, Nat.cast_sub hN]
   push_cast
   ring
 
-private theorem zetaRed_eq {N : ℕ} (hN : 1 ≤ N) (r : ℝ) :
+theorem zetaRed_eq_hLeaf {N : ℕ} (hN : 1 ≤ N) (r : ℝ) :
     zetaRed r r 1 1 (N - 1) 1 = hLeaf r N := by
   rw [zetaRed, hLeaf, Nat.cast_sub hN]
   push_cast
   ring
+
+-- For `N ≥ 1`, the star formula is the right-hand side `TwoColoredMoran.fixationFormula` of the
+-- formula of Kaveh, McAvoy, Chatterjee and Nowak, for one green centre of degree `N - 1`, `N - 1`
+-- red leaves of degree `1`, and fitness `r` and `1` on both colors.
+theorem starFormula_eq_fixationFormula {N : ℕ} (hN : 1 ≤ N) (r : ℝ) :
+    starFormula r N = TwoColoredMoran.fixationFormula r r 1 1 1 (N - 1) (N - 1) 1 := by
+  have hNr : (N : ℝ) ≠ 0 := by
+    have : (1 : ℝ) ≤ N := by exact_mod_cast hN
+    positivity
+  rw [TwoColoredMoran.fixationFormula, zetaGreen_eq_hCentre hN, zetaRed_eq_hLeaf hN, starFormula,
+    pow_one, Nat.cast_sub hN, Nat.cast_one, show (1 : ℝ) + (N - 1) = N by ring]
+  by_cases hP : hCentre r N * hLeaf r N ^ (N - 1) = 1
+  · simp [hP]
+  · have h1 : hCentre r N * hLeaf r N ^ (N - 1) - 1 ≠ 0 := sub_ne_zero.mpr hP
+    have h2 : 1 - hCentre r N * hLeaf r N ^ (N - 1) ≠ 0 := sub_ne_zero.mpr (Ne.symm hP)
+    field_simp
+    ring
 
 -- On the star with centre `c`, for `r > 0` and `r ≠ 1`, a single mutant at the centre fixes with
 -- probability `(h_c - 1) / (h_c h_l ^ (N - 1) - 1)` and one on a leaf with probability
@@ -602,14 +630,14 @@ theorem fixationProbFrom_starGraph (c : V) {r : ℝ} (hr : 0 < r) (hr1 : r ≠ 1
   have hN : 1 ≤ Fintype.card V := Fintype.card_pos_iff.mpr ⟨c⟩
   have hZ : ∏ x, colorFitness (starColoring c) (zetaGreen r r 1 1 (Fintype.card V - 1) 1)
       (zetaRed r r 1 1 (Fintype.card V - 1) 1) x ≠ 1 := by
-    rw [TwoColoredMoran.prod_colorFitness, card_green, card_red, pow_one, zetaGreen_eq hN,
-      zetaRed_eq hN]
+    rw [TwoColoredMoran.prod_colorFitness, card_green, card_red, pow_one, zetaGreen_eq_hCentre hN,
+      zetaRed_eq_hLeaf hN]
     exact hCentre_mul_pow_ne_one hr hr1 hN
   have h := TwoColoredMoran.fixationProbFrom_eq_prod (SimpleGraph.connected_starGraph c)
     (degree_of_green c) (degree_of_red c) hr hr one_pos one_pos hZ {v}
   rw [colorFitness_const, colorFitness_const] at h
-  rw [h, TwoColoredMoran.prod_colorFitness, card_green, card_red, pow_one, zetaGreen_eq hN,
-    zetaRed_eq hN, prod_singleton, ← neg_div_neg_eq, neg_sub, neg_sub]
+  rw [h, TwoColoredMoran.prod_colorFitness, card_green, card_red, pow_one, zetaGreen_eq_hCentre hN,
+    zetaRed_eq_hLeaf hN, prod_singleton, ← neg_div_neg_eq, neg_sub, neg_sub]
   congr 2
   simp [colorFitness, starColoring_apply]
 
@@ -617,15 +645,13 @@ theorem fixationProbFrom_starGraph (c : V) {r : ℝ} (hr : 0 < r) (hr1 : r ≠ 1
 theorem fixationProb_starGraph_eq_starFormula (c : V) {r : ℝ} (hr : 0 < r) (hr1 : r ≠ 1) :
     fixationProb (starGraph c) (fun _ => r) (fun _ => 1) = starFormula r (Fintype.card V) := by
   have hN : 1 ≤ Fintype.card V := Fintype.card_pos_iff.mpr ⟨c⟩
-  have hNr : (Fintype.card V : ℝ) ≠ 0 := by positivity
-  rw [fixationProb, Fintype.sum_eq_add_sum_compl c, fixationProbFrom_starGraph c hr hr1,
-    sum_congr rfl fun v _ => fixationProbFrom_starGraph c hr hr1 v]
-  rw [sum_congr rfl fun v (hv : v ∈ ({c}ᶜ : Finset V)) => by
-    rw [ite_eq_right (by simpa using hv)]]
-  rw [sum_const, card_compl, card_singleton, ite_eq_left rfl, nsmul_eq_mul, Nat.cast_sub hN,
-    Nat.cast_one, starFormula]
-  field_simp
-  ring
+  have hD : r * r ≠ 1 * 1 := by
+    intro h
+    exact hr1 ((pow_eq_one_iff_of_nonneg hr.le two_ne_zero).mp (by nlinarith))
+  have h := TwoColoredMoran.fixationProb_eq_fixationFormula (SimpleGraph.connected_starGraph c)
+    (degree_of_green c) (degree_of_red c) hr hr one_pos one_pos hD
+  rw [colorFitness_const, colorFitness_const, card_green, card_red] at h
+  rw [h, starFormula_eq_fixationFormula hN]
 
 private theorem fixationProb_starGraph_one (c : V) :
     fixationProb (starGraph c) (fun _ => 1) (fun _ => 1) = 1 / Fintype.card V := by
@@ -661,13 +687,15 @@ mutant, of fitness `r`, or a resident, of fitness `1`; in each step of the birth
 (`BirthDeathMoran.transitionMatrix`) an individual is chosen to reproduce with probability
 proportional to its fitness, and its offspring replaces a uniformly random neighbour. Write
 `ρ_v(r, G) = BirthDeathMoran.fixationProbFrom G (fun _ => r) (fun _ => 1) {v}`, the limit as
-`n → ∞` of the probability that a single mutant placed at `v` has taken over `G` within `n` steps
-(by `BirthDeathMoran.fixationProbFrom_spec`, for `r > 0` it is the probability that this mutant
-takes over `G`), and `ρ(r, G) = BirthDeathMoran.fixationProb G (fun _ => r) (fun _ => 1)`, the
-average of `ρ_v(r, G)` over the vertices `v`: the probability that a single mutant placed at a
-uniformly random vertex takes over `G`. Let `h_c = (r (N - 1) + 1) / (r (N - 1) + r ^ 2)`
-(`hCentre r N`), `h_l = (N - 1 + r) / (r ^ 2 (N - 1) + r)` (`hLeaf r N`), and let `F(r, N)`
-(`starFormula r N`) be
+`n → ∞` of the entry `Pⁿ({v}, V)` of the powers of the transition matrix
+`P = BirthDeathMoran.transitionMatrix G (fun _ => r) (fun _ => 1)` on the mutant sets, and
+`ρ(r, G) = BirthDeathMoran.fixationProb G (fun _ => r) (fun _ => 1)`, the average of `ρ_v(r, G)`
+over the vertices `v`. For `r > 0`, `Pⁿ({v}, V)` is the probability that a single mutant placed at
+`v` has taken over `G` within `n` steps (`BirthDeathMoran.fixationProbFrom_spec`), so `ρ_v(r, G)`
+is the probability that it takes over `G`, and `ρ(r, G)` the probability that a single mutant
+placed at a uniformly random vertex takes over `G`. Let
+`h_c = (r (N - 1) + 1) / (r (N - 1) + r ^ 2)` (`hCentre r N`),
+`h_l = (N - 1 + r) / (r ^ 2 (N - 1) + r)` (`hLeaf r N`), and let `F(r, N)` (`starFormula r N`) be
 `(N - 1) / N · (h_l - 1) / (h_c h_l ^ (N - 1) - 1) + 1 / N · (h_c - 1) / (h_c h_l ^ (N - 1) - 1)`.
 For `r > 0`:
 
@@ -694,11 +722,12 @@ population structures: Comets beat stars", Sci. Rep. 7 (2017) 82: the section "T
 Moran Process" (the process and `ρ(r, G)`), the section "The Clique and Star graphs" (item 1 for
 `r ≠ 1`, and `ρ(r, S_N) = F(r, N)`, which the source quotes from T. Monk, P. Green and M. Paulin,
 Proc. R. Soc. A 470 (2014) 20130730), and the Introduction (the limits `1 - r⁻²` of `ρ(r, S_N)`
-and `1 - r⁻¹` of `ρ(r, K_N)`, and `ρ(r, S_N) ≃ (1 - r⁻²) / (1 - r^{-2N})` for large `N`). The
-formula of item 2 is also K. Kaveh, A. McAvoy, K. Chatterjee and M. A. Nowak, "The Moran process
-on 2-chromatic graphs", PLoS Comput. Biol. 16 (2020) e1008402, Example 1, Eq. (25), with the same
-fitness on both colors. Derived here: the leaf and centre terms of item 2, items 3 and 5, item 1
-for `r = 1`, the ratio limit of item 4 as stated, and its cases `r < 1` and `r = 1`. -/
+and `1 - r⁻¹` of `ρ(r, K_N)`, and `ρ(r, S_N) ≃ (1 - r⁻²) / (1 - r^{-2N})` for large `N`). With
+the same fitness on both colors, K. Kaveh, A. McAvoy, K. Chatterjee and M. A. Nowak, "The Moran
+process on 2-chromatic graphs", PLoS Comput. Biol. 16 (2020) e1008402, Eq. (16) gives the leaf and
+centre terms of item 2, and its Example 1, Eq. (25), gives `ρ(r, S_N) = F(r, N)`. Derived here:
+`h_c h_l ^ (N - 1) ≠ 1` in item 2, items 3 and 5, item 1 for `r = 1`, the ratio limit of item 4
+as stated, and its cases `r < 1` and `r = 1`. -/
 theorem fixationProb_starGraph (c : V) {r : ℝ} (hr : 0 < r) :
     -- 1. the clique
     (fixationProb (⊤ : SimpleGraph V) (fun _ => r) (fun _ => 1) =
