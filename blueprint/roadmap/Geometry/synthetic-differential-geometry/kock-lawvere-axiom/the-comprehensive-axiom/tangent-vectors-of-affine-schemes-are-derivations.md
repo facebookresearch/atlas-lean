@@ -18,11 +18,14 @@ $\delta(fg)=\delta(f)\,g(m)+f(m)\,\delta(g)$.
 
 ## Depends on
 
-- [Maps into an affine scheme are determined by their action on functions](affine-schemes-are-determined-by-functions.md)
+- [The comprehensive axiom](comprehensive-axiom.md)
+- [Finitely presented algebras and their spectra](spec-of-a-finitely-presented-algebra.md)
 - [The comprehensive axiom implies the general Kock–Lawvere axiom](comprehensive-axiom-implies-general-kock-lawvere.md)
 - [Under the axiom, R^D is the algebra of dual numbers](../the-kock-lawvere-axiom/dual-numbers-and-the-kock-lawvere-axiom.md)
 
 ## Proof depends on
+
+- [Maps into an affine scheme are determined by their action on functions](affine-schemes-are-determined-by-functions.md)
 
 ## Sources
 
