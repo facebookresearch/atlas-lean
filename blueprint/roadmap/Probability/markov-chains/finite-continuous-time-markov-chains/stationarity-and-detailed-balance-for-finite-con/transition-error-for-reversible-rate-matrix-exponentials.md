@@ -8,6 +8,7 @@ The norm on the right is bounded by the corresponding [residual and Gram-defect 
 
 ## Depends on
 
+- [Rate matrix](../rate-matrices-of-finite-continuous-time-markov-c/is-rate-matrix.md)
 - [Detailed balance](is-detailed-balance.md)
 - [Matrix exponential error from approximate eigenpairs](matrix-exponential-error-from-approximate-eigenpairs.md)
 - [Finite transition function](../the-transition-semigroup-of-a-finite-continuous/ctmc-transition.md)
@@ -37,7 +38,7 @@ Use $V=U\operatorname{diag}(21/20,1,1,19/20)$ and $\Lambda=\operatorname{diag}(0
 | $1/2$ | 0.006939 | 0.058172 | 0.102500 | 0.171461 |
 | $1$ | 0.001926 | 0.116343 | 0.102500 | 0.229633 |
 
-The table uses the exact diagonal expressions and rounds to six decimals. The second error does not disappear as the transient modes decay, because the nonorthogonal basis rescales the constant mode in $X_B$.
+The table uses the exact diagonal expressions and rounds to six decimals. The second error does not disappear as the transient modes decay, because the non-orthonormal basis rescales the constant mode in $X_B$.
 
 ## Sources
 
