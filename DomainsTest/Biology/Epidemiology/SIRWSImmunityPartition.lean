@@ -21,10 +21,14 @@ import Mathlib.Tactic.Linarith
 instead (`swappedParams`, `ω = 3`) the endemic equilibrium is `(1/4, 1/3, 1/3)`: the same `S*` and
 `I*`, another `R*`, and the same characteristic polynomial. `unstableParams` (`β = 150`, `γ = 12`,
 `μ = 1/80`, `κ = 1/10`, `ν = 3`, `α = 3`) has `y = -60746283/152529920 < 0`, so its endemic
-equilibrium is linearly unstable. `pertussisParams` takes the source's pertussis values (13), with
-`α = 2` and `ν = 1`, and `lowParams` has `R₀ = 2/3`. -/
+equilibrium is linearly unstable. `hopfParams` (`β = 200`, `γ = 133`, `μ = 1/4`, `κ = 1/2`,
+`ν = 8`, `α = 3`) has the endemic equilibrium `(533/800, 1/800, 133/600)` with `a₁ = 5`,
+`a₂ = 587/16`, `a₃ = 2935/16` and `y = 0`, so its eigenvalues are `-5` and `±i √(587/16)`.
+`pertussisParams` takes the source's pertussis values (13), with `α = 2` and `ν = 1`, and
+`lowParams` has `R₀ = 2/3`. -/
 
-open Polynomial
+open Filter Polynomial
+open scoped Topology
 
 namespace DomainsTest.Biology.Epidemiology.SIRWSImmunityPartition
 
@@ -240,6 +244,92 @@ example : IsLinearlyUnstable unstableParams (endemicEquilibrium unstableParams) 
   obtain ⟨-, -, -, -, -, -, hneg, -⟩ := h one_lt_R0_unstableParams
   exact hneg (by rw [stabilityFunction_unstableParams]; norm_num)
 
+/-! ### A zero of the Routh–Hurwitz function -/
+
+/-- Admissible parameters with `y = 0` at the endemic equilibrium (see the module docstring). -/
+noncomputable def hopfParams : Params where
+  β := 200
+  γ := 133
+  μ := 1 / 4
+  κ := 1 / 2
+  α := 3
+  ν := 8
+
+lemma hopfParams_admissible : hopfParams.Admissible := by
+  constructor <;> norm_num [hopfParams]
+
+lemma one_lt_R0_hopfParams : 1 < R0 hopfParams := by
+  norm_num [R0, hopfParams]
+
+lemma endemicInfected_hopfParams : endemicInfected hopfParams = 1 / 800 := by
+  have hD : (c₁ hopfParams * hopfParams.ν + c₂ hopfParams) ^ 2 +
+      c₃ hopfParams * hopfParams.ν = (2935 / 4) ^ 2 := by
+    norm_num [c₁, c₂, c₃, omega, hopfParams]
+  rw [endemicInfected, hD, Real.sqrt_sq (by norm_num)]
+  norm_num [c₁, c₂, omega, hopfParams]
+
+/-- The endemic equilibrium of `hopfParams` is `(533/800, 1/800, 133/600)`. -/
+lemma endemicEquilibrium_hopfParams :
+    endemicEquilibrium hopfParams = ![533 / 800, 1 / 800, 133 / 600] := by
+  funext i
+  fin_cases i <;> simp [endemicEquilibrium, endemicInfected_hopfParams] <;>
+    norm_num [omega, hopfParams]
+
+/-- It is an equilibrium, by direct computation. -/
+example : vectorField hopfParams ![533 / 800, 1 / 800, 133 / 600] = 0 := by
+  funext i
+  fin_cases i <;> norm_num [vectorField, omega, hopfParams]
+
+/-- The characteristic polynomial at the endemic equilibrium is `λ³ + 5 λ² + 587/16 λ + 2935/16`,
+and `5 · 587/16 = 2935/16`. -/
+lemma charpoly_hopfParams :
+    (linearization hopfParams (endemicEquilibrium hopfParams)).charpoly =
+      X ^ 3 + C 5 * X ^ 2 + C (587 / 16) * X + C (2935 / 16) := by
+  have hW : endemicWaning hopfParams = 133 / 1200 := by
+    rw [endemicWaning, endemicEquilibrium_hopfParams]
+    norm_num
+  have h1 : charCoeff₁ hopfParams = 5 := by
+    rw [charCoeff₁, endemicInfected_hopfParams]
+    norm_num [omega, hopfParams]
+  have h2 : charCoeff₂ hopfParams = 587 / 16 := by
+    rw [charCoeff₂, endemicInfected_hopfParams]
+    norm_num [omega, hopfParams]
+  have h3 : charCoeff₃ hopfParams = 2935 / 16 := by
+    rw [charCoeff₃, endemicInfected_hopfParams, hW]
+    norm_num [omega, hopfParams]
+  rw [charpoly_linearization_endemicEquilibrium hopfParams_admissible, h1, h2, h3]
+
+lemma coeff_charpoly_hopfParams :
+    (linearization hopfParams (endemicEquilibrium hopfParams)).charpoly.coeff 2 = 5 ∧
+      (linearization hopfParams (endemicEquilibrium hopfParams)).charpoly.coeff 1 = 587 / 16 ∧
+      (linearization hopfParams (endemicEquilibrium hopfParams)).charpoly.coeff 0 = 2935 / 16 := by
+  rw [charpoly_hopfParams]
+  refine ⟨?_, ?_, ?_⟩ <;> simp [coeff_X, coeff_C, coeff_X_pow]
+
+/-- `y = 5 · 587/16 - 2935/16 = 0`. -/
+lemma stabilityFunction_hopfParams : stabilityFunction hopfParams = 0 := by
+  obtain ⟨h2, h1, h0⟩ := coeff_charpoly_hopfParams
+  rw [stabilityFunction, h2, h1, h0]
+  norm_num
+
+/-- By the Routh–Hurwitz clause at `y = 0`, the eigenvalues at the endemic equilibrium are `-5`,
+`i √(587/16)` and `-i √(587/16)`, and `i √(587/16)` is a simple root of the characteristic
+polynomial. -/
+example : (∀ z : ℂ, z ∈ spectrum ℂ ((linearization hopfParams
+      (endemicEquilibrium hopfParams)).map (algebraMap ℝ ℂ)) ↔
+      z = -5 ∨ z = (√(587 / 16) : ℂ) * Complex.I ∨ z = -((√(587 / 16) : ℂ) * Complex.I)) ∧
+    ((linearization hopfParams (endemicEquilibrium hopfParams)).charpoly.map
+      (algebraMap ℝ ℂ)).rootMultiplicity ((√(587 / 16) : ℂ) * Complex.I) = 1 := by
+  obtain ⟨-, -, -, -, -, -, -, -, -, -, h, -⟩ :=
+    equilibria_and_routhHurwitz_stability hopfParams hopfParams_admissible
+  obtain ⟨-, -, -, -, -, -, -, h0⟩ := h one_lt_R0_hopfParams
+  obtain ⟨hroots, hmult⟩ := h0 stabilityFunction_hopfParams
+  obtain ⟨hc2, hc1, -⟩ := coeff_charpoly_hopfParams
+  simp only [hc2, hc1] at hroots hmult
+  refine ⟨fun z => ?_, hmult⟩
+  rw [hroots z]
+  norm_num
+
 /-! ### The source's pertussis parameters -/
 
 /-- The source's pertussis values (13), `γ = 17`, `κ = 1/10`, `μ = 1/80` and `β = 260`, with the
@@ -264,13 +354,20 @@ example : omega pertussisParams = 2 ∧
     pertussisParams.κ * (pertussisParams.α + omega pertussisParams) = 4 * pertussisParams.κ := by
   norm_num [omega, pertussisParams]
 
-/-- The endemic equilibrium is positive, and `α = 2` is a local extremum of `y`. -/
-example : 0 < endemicEquilibrium pertussisParams 1 ∧
-    IsLocalExtr (fun a => stabilityFunction { pertussisParams with α := a }) 2 := by
+/-- The endemic equilibrium is positive (`S*, I*, R* > 0` and `S* + I* + R* < 1`), and `α = 2` is
+a strict local extremum of `y`. -/
+example : 0 < endemicEquilibrium pertussisParams 0 ∧ 0 < endemicEquilibrium pertussisParams 1 ∧
+    0 < endemicEquilibrium pertussisParams 2 ∧
+    endemicEquilibrium pertussisParams 0 + endemicEquilibrium pertussisParams 1 +
+      endemicEquilibrium pertussisParams 2 < 1 ∧
+    IsLocalExtr (fun a => stabilityFunction { pertussisParams with α := a }) 2 ∧
+    ∀ᶠ a in 𝓝[≠] (2 : ℝ), stabilityFunction { pertussisParams with α := a } ≠
+      stabilityFunction { pertussisParams with α := 2 } := by
   obtain ⟨-, -, -, -, h5, -, -, -, -, -, -, -, -, -, -, -, -, h18⟩ :=
     equilibria_and_routhHurwitz_stability pertussisParams pertussisParams_admissible
   have hR0 : 1 < R0 pertussisParams := by rw [R0_pertussisParams]; norm_num
-  exact ⟨(h5 hR0).2.2.2.2.1, h18 hR0⟩
+  obtain ⟨-, -, -, h0, h1, h2, hs, -⟩ := h5 hR0
+  exact ⟨h0, h1, h2, hs, h18 hR0⟩
 
 /-! ### Below the threshold -/
 
