@@ -18,7 +18,8 @@ public import Mathlib.Topology.Semicontinuity.Basic
 
 /-! Tests for the lactate–damage tumour model.
 
-* `disk` is a bounded `C²` domain (the open unit disk of `ℝ²`), and `model₀` on it satisfies
+* `disk` is a bounded `C²` domain (the open unit disk of `ℝ²`) whose defining function is also `C³`
+  (`disk_contDiff_three`), and `model₀` on it satisfies
   every hypothesis (H1)–(H9) (`model₀_hypotheses`), with the source's logarithmic potential
   `β̂(r) = r log r + (1 - r) log (1 - r) + log 2` on `[0, 1]` (`+∞` elsewhere), whose derivative
   `β(r) = log r - log (1 - r)` tends to `∓∞` at the endpoints; `cost₀` satisfies (H10)–(H12) and
@@ -148,6 +149,8 @@ noncomputable def disk : C2Domain 2 where
     have h1 : x = 0 := by simpa using congrArg (fun L => L x) h0
     subst h1
     simp at hx
+
+theorem disk_contDiff_three : ContDiff ℝ 3 disk.ρ := (contDiff_norm_sq ℝ).sub contDiff_const
 
 /-! ### The symmetrized identity tensor -/
 

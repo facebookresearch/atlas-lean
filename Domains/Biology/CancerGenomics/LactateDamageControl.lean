@@ -32,11 +32,11 @@ under a cytotoxic drug `χ₁` and a lactate-targeting drug `χ₂`:
 with `∂_ν φ = ∂_ν z = 0`, `∂_ν σ = σ_Γ - σ` and `u = 0` on `∂Ω`, and initial data
 `φ₀, σ₀, u₀, z₀`. This module defines
 
-* `C2Domain`, its outward normal `C2Domain.normal`, its surface measure `C2Domain.surface` and the
+* `C2Domain`, its normal field `C2Domain.normal`, its surface measure `C2Domain.surface` and the
   cylinder `Q = (0, T) × Ω` (`C2Domain.cylinder`);
 * the function classes used by the solution notion: `MemH2`, `MemNeumannH2`,
   `C2Domain.IsSliceDeriv` (spatial weak derivatives on `Q`), `C2Domain.IsTimePrimitive`
-  (`H¹(0, T; L²(Ω))` paths through an initial datum) and the seminorms `C2Domain.l2Q` and
+  (time-integral representations from an initial datum) and the seminorms `C2Domain.l2Q` and
   `C2Domain.linftyL2`;
 * `Model`, the data of the problem, and `Model.Hypotheses`, the hypotheses (H1)–(H9) of the
   source;
@@ -131,7 +131,7 @@ def IsPosDefTensor (A : Fin d → Fin d → Fin d → Fin d → ℝ) : Prop :=
 
 /-! ### The domain, its boundary and the cylinder -/
 
-/-- **Bounded `C²` domain.** A bounded connected open set `Ω ⊆ ℝᵈ` given as the sublevel set
+/-- **Bounded `C²` domain.** A bounded connected set `Ω ⊆ ℝᵈ` given as the sublevel set
 `Ω = {x | ρ x < 0}` of a `C²` function `ρ : ℝᵈ → ℝ` whose derivative does not vanish at any point
 of the level set `{ρ = 0}`.
 
@@ -157,8 +157,9 @@ namespace C2Domain
 
 variable (D : C2Domain d)
 
-/-- **Outward unit normal.** `ν(x) = ∇ρ(x) / |∇ρ(x)|`, the gradient of the defining function
-divided by its Euclidean norm (with Lean's `0⁻¹ = 0`, the zero vector where `∇ρ(x) = 0`).
+/-- **Normalized gradient of the defining function.** `ν(x) = ∇ρ(x) / |∇ρ(x)|`, the gradient of
+the defining function divided by its Euclidean norm, used as the normal `ν` on `∂Ω` (with Lean's
+`0⁻¹ = 0`, the zero vector where `∇ρ(x) = 0`).
 
 Source: G. Cavalleri, A. Miranville, *DCDS-B* 32 (2026), arXiv:2503.17049v1, Section 1 ("`ν` its
 outward unit normal to `∂Ω`"). -/
@@ -206,7 +207,7 @@ def IsSliceDeriv (T : ℝ) (i : Fin d) (f g : ℝ → E d → ℝ) : Prop :=
     MemLp (Function.uncurry g) 2 (volume.restrict (D.cylinder T)) ∧
     ∀ᵐ t ∂(volume.restrict (Ioo 0 T)), IsWeakPartialDerivOn D.carrier i (f t) (g t)
 
-/-- **`H¹(0, T; L²(Ω))` path through an initial datum.** `g ∈ L²(Q)` and
+/-- **Time-integral representation from an initial datum.** `g ∈ L²(Q)` and
 `f(t, x) = f₀(x) + ∫₀ᵗ g(s, x) ds` for every `t ∈ [0, T]` and almost every `x ∈ Ω`: the
 time-integrated form of `∂ₜf = g` with `f(0) = f₀`.
 
