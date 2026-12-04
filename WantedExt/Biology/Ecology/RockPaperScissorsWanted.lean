@@ -19,9 +19,11 @@ orbit is a closed orbit around `z`; if `det A < 0`, every interior orbit other t
 ω-limit the heteroclinic cycle through the vertices `e₁, e₂, e₃`, which is the boundary of `S₃`.
 Here `det A = b₁ b₂ b₃ - a₁ a₂ a₃`.
 
-Recorded here: the four equivalences, the closed orbits for `det A = 0`, and convergence to the
-heteroclinic cycle for `det A < 0`, for solutions on `[0, ∞)` starting in the interior of `S₃`.
-Solutions are those of the library's replicator equation
+`Domains.Biology.Ecology.RockPaperScissors` defines the matrix (`rpsMatrix`) and the interior of
+`S₃` (`InInterior`), and proves that the interior rest point exists and is unique
+(`existsUnique_interiorRestPoint`). Recorded here: the four equivalences, the closed orbits for
+`det A = 0`, and convergence to the heteroclinic cycle for `det A < 0`, for solutions on `[0, ∞)`
+starting in the interior of `S₃`. Solutions are those of the library's replicator equation
 `MathlibExt.Biology.Dynamics.Replicator.IsSolution` (`Domains.Biology.Dynamics.Replicator`) with
 the linear fitness `y ↦ A y`, and a point of the simplex is the library's
 `MathlibExt.Biology.Dynamics.AsymmetricESS.IsMixed` (`Domains.Biology.Dynamics.AsymmetricESS`).
@@ -46,6 +48,7 @@ module
 public import Batteries.Util.ProofWanted
 public import Domains.Biology.Dynamics.AsymmetricESS
 public import Domains.Biology.Dynamics.Replicator
+public import Domains.Biology.Ecology.RockPaperScissors
 public import Mathlib.Analysis.Calculus.Deriv.Pi
 public import Mathlib.LinearAlgebra.Matrix.Determinant.Basic
 public import Mathlib.Data.Matrix.Mul
@@ -60,15 +63,7 @@ namespace WantedExt.Biology.Ecology.RockPaperScissorsWanted
 open Filter Topology Matrix
 open MathlibExt.Biology.Dynamics
 open MathlibExt.Biology.Dynamics.AsymmetricESS (IsMixed)
-
-/-- **Rock–paper–scissors matrix.** The payoff matrix `[[0, -a₂, b₃], [b₁, 0, -a₃], [-a₁, b₂, 0]]`
-with losses `aᵢ` and wins `bᵢ` (indices `0, 1, 2` for strategies `1, 2, 3`). -/
-def rpsMatrix (a b : Fin 3 → ℝ) : Matrix (Fin 3) (Fin 3) ℝ :=
-  !![0, -a 1, b 2; b 0, 0, -a 2; -a 0, b 1, 0]
-
-/-- **Interior of the simplex.** `z` is in the interior of the simplex `S₃`: every `zᵢ > 0` and
-`∑ zᵢ = 1`. -/
-def InInterior (z : Fin 3 → ℝ) : Prop := (∀ i, 0 < z i) ∧ ∑ i, z i = 1
+open Domains.Biology.Ecology.RockPaperScissors (rpsMatrix InInterior)
 
 /-- **Boundary of the simplex.** `z` is in the boundary of the simplex `S₃`: it is a point of the
 simplex (`IsMixed z`: every `zᵢ ≥ 0` and `∑ zᵢ = 1`) and some coordinate vanishes. For `S₃` this
@@ -86,15 +81,6 @@ def IsGloballyStable (A : Matrix (Fin 3) (Fin 3) ℝ) (z : Fin 3 → ℝ) : Prop
     EvolutionaryFolkTheoremWanted.IsLyapunovStable A z ∧
     ∀ x : ℝ → Fin 3 → ℝ, Replicator.IsSolution (fun y => A *ᵥ y) x → IsMixed (x 0) →
       (∀ i, 0 < z i → 0 < x 0 i) → Tendsto x atTop (𝓝 z)
-
-/-- **Unique interior rest point.** For losses `aᵢ > 0` and wins `bᵢ > 0`, the rock–paper–scissors
-replicator equation has exactly one rest point in the interior of `S₃` (Hofbauer and Sigmund
-2003, §2.4).
-
-Source: Hofbauer and Sigmund (2003), Theorem 2 and the text before it. -/
-public theorem_wanted existsUnique_interiorRestPoint (a b : Fin 3 → ℝ) (ha : ∀ i, 0 < a i)
-    (hb : ∀ i, 0 < b i) :
-    ∃! z, InInterior z ∧ Replicator.IsRestPoint (fun y => rpsMatrix a b *ᵥ y) z
 
 /-- **Zeeman's equivalences.** Let `aᵢ > 0`, `bᵢ > 0`, and let `z` be the interior rest point of
 the rock–paper–scissors replicator equation with matrix `A`. Then the following are equivalent:
