@@ -11,6 +11,7 @@ module
 public import Mathlib.Analysis.SpecialFunctions.Exp
 public import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
 public import MathlibExt.Probability.Process.ContinuousTimeMarkovChain.Semigroup
+import MathlibExt.Analysis.ODE.CaratheodoryLinearSystem
 import MathlibExt.Probability.Reliability.HazardRate
 import Mathlib.Analysis.SpecialFunctions.ExpDeriv
 import Mathlib.Analysis.SpecialFunctions.ImproperIntegrals
@@ -1540,35 +1541,47 @@ private theorem integral_form_mul {F' G' : ℝ → ℝ} {F0 G0 T : ℝ}
   change F T * G T = _
   linarith
 
+-- On `ℝ`, the exponential of `r` times multiplication by `-c` is multiplication by `exp (-c r)`.
+private theorem exp_smul_neg_smul_id_apply (c r v : ℝ) :
+    (NormedSpace.exp (r • ((-c) • ContinuousLinearMap.id ℝ ℝ))) v = Real.exp (-(c * r)) * v := by
+  have h : r • ((-c) • ContinuousLinearMap.id ℝ ℝ) = algebraMap ℝ (ℝ →L[ℝ] ℝ) (-(c * r)) := by
+    ext
+    simp [Algebra.algebraMap_eq_smul_one]
+    ring
+  rw [h, ← NormedSpace.algebraMap_exp_comm, ← Real.exp_eq_exp_ℝ]
+  simp [Algebra.algebraMap_eq_smul_one, mul_comm]
+
+open MathlibExt.Analysis.ODE.Caratheodory in
 -- Variation of constants, for `f` interval integrable on every `[0, t]` and `T ≥ 0`:
--- `y t = exp (-c t) (y₀ + ∫₀ᵗ exp (c r) f r)` satisfies `y T = y₀ + ∫₀ᵀ (f - c y)`.
+-- `y t = exp (-c t) (y₀ + ∫₀ᵗ exp (c r) f r)` satisfies `y T = y₀ + ∫₀ᵀ (f - c y)`; the scalar
+-- case of the Carathéodory solution of `x' = -c x + f`.
 private theorem voc_eq {c y0 : ℝ} {f : ℝ → ℝ} {T : ℝ} (hT : 0 ≤ T)
     (hf : ∀ t, 0 ≤ t → IntervalIntegrable f volume 0 t) :
     Real.exp (-(c * T)) * (y0 + ∫ r in (0 : ℝ)..T, Real.exp (c * r) * f r) =
       y0 + ∫ r in (0 : ℝ)..T, (f r - c * (Real.exp (-(c * r)) *
         (y0 + ∫ q in (0 : ℝ)..r, Real.exp (c * q) * f q))) := by
-  have hd : ∀ r, HasDerivAt (fun r => Real.exp (-(c * r))) (-c * Real.exp (-(c * r))) r := by
-    intro r
-    have := ((hasDerivAt_id r).const_mul c).neg.exp
-    exact (show HasDerivAt (fun r => Real.exp (-(c * r))) (Real.exp (-(c * r)) * -(c * 1)) r
-      from this).congr_deriv (by ring)
-  have hE : ∀ x, Real.exp (-(c * x)) = 1 + ∫ r in (0 : ℝ)..x, -c * Real.exp (-(c * r)) := by
-    intro x
-    rw [intervalIntegral.integral_eq_sub_of_hasDerivAt (fun r _ => hd r)
-      ((by fun_prop : Continuous fun r => -c * Real.exp (-(c * r))).intervalIntegrable 0 x)]
-    simp
-  have hfe : ∀ t, 0 ≤ t → IntervalIntegrable (fun r => Real.exp (c * r) * f r) volume 0 t :=
-    fun t ht => (hf t ht).continuousOn_mul
-      (by fun_prop : Continuous fun r => Real.exp (c * r)).continuousOn
-  rw [hE T, integral_form_mul ((by fun_prop : Continuous fun r =>
-    -c * Real.exp (-(c * r))).intervalIntegrable 0 T) (hfe T hT), one_mul]
+  have hu : IntegrableOn f (Icc 0 T) :=
+    (intervalIntegrable_iff_integrableOn_Icc_of_le hT).1 (hf T hT)
+  have hsol := (isSolution_iff_integral (A := (-c) • ContinuousLinearMap.id ℝ ℝ)
+    (B := ContinuousLinearMap.id ℝ ℝ) (x₀ := y0) hT hu).1 (isSolution_variationOfConstants hT hu)
+  have hx : ∀ t, variationOfConstants ((-c) • ContinuousLinearMap.id ℝ ℝ)
+      (ContinuousLinearMap.id ℝ ℝ) 0 f y0 t =
+      Real.exp (-(c * t)) * (y0 + ∫ r in (0 : ℝ)..t, Real.exp (c * r) * f r) := by
+    intro t
+    simp only [variationOfConstants, sub_zero, exp_smul_neg_smul_id_apply,
+      ContinuousLinearMap.id_apply]
+    rw [mul_add, ← intervalIntegral.integral_const_mul]
+    congr 1
+    refine intervalIntegral.integral_congr fun r _ => ?_
+    rw [← mul_assoc, ← Real.exp_add]
+    ring_nf
+  have hT' := hsol.2 T ⟨hT, le_rfl⟩
+  rw [hx T] at hT'
+  rw [hT']
   congr 1
-  refine intervalIntegral.integral_congr fun r hr => ?_
-  rw [uIcc_of_le hT] at hr
-  rw [← hE r]
-  have : Real.exp (-(c * r)) * Real.exp (c * r) = 1 := by
-    rw [← Real.exp_add]; simp
-  linear_combination f r * this
+  refine intervalIntegral.integral_congr fun r _ => ?_
+  simp only [smul_apply, ContinuousLinearMap.id_apply, smul_eq_mul, hx r]
+  ring
 
 -- Translation of an integral over a ray.
 private theorem integral_Ioi_comp_add (f : ℝ → ℝ) (t r : ℝ) :
