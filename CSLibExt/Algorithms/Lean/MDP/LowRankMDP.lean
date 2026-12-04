@@ -217,12 +217,6 @@ theorem IsLowRankRealizable.isLowRankMDP [MeasurableSpace A] {H d : ℕ}
   obtain ⟨φ, -, μ, -, hd⟩ := hT.2.2.2 h
   exact ⟨hT.1 h, φ, μ, hd⟩
 
-/-! ### Elementary facts -/
-
--- The inner product of `ℝ^ι` as a sum of coordinate products.
-private theorem inner_eq_sum_mul (x y : EuclideanSpace ℝ ι) : ⟪x, y⟫_ℝ = ∑ i, x i * y i := by
-  simp [PiLp.inner_apply, mul_comm]
-
 /-! ### The dimension -/
 
 namespace IsLowRankDecomposition
@@ -353,8 +347,8 @@ theorem rotate [DecidableEq ι] (hT : IsLowRankDecomposition T φ μ)
     rw [hT.transition_eq xa B hB]
     simp_rw [SignedMeasure.mapVector_apply]
     change _ = ∑ i, U (φ xa) i * U (WithLp.toLp 2 fun j => μ j B) i
-    rw [← inner_eq_sum_mul (U (φ xa)) (U (WithLp.toLp 2 fun j => μ j B)),
-      LinearIsometryEquiv.inner_map_map, inner_eq_sum_mul]
+    rw [← EuclideanSpace.real_inner_eq_sum_mul (U (φ xa)) (U (WithLp.toLp 2 fun j => μ j B)),
+      LinearIsometryEquiv.inner_map_map, EuclideanSpace.real_inner_eq_sum_mul]
   norm_le_one xa := by
     rw [LinearIsometryEquiv.norm_map]
     exact hT.norm_le_one xa
