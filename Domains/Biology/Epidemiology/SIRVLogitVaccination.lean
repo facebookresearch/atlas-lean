@@ -37,12 +37,15 @@ with total `N = S + I + R + V` and per-capita vaccination rate `φ = ϕ s(W)`. H
 (logit rule) of rationality `k` to the payoff difference `W = W_p - W_n` between the force of
 infection `W_p = β I / N^q` and a perceived vaccination cost `W_n = α`.
 
-With `A, d > 0`, `q ∈ [0, 1]` and `k, ϕ, β, r ≥ 0`, the stating theorem proves the logit identities
-and limits of `s`; `N' = A - d N`, the positive invariance of `ℝ⁴₊` and of
-`Γ = {x ∈ ℝ⁴₊ : N ≤ A / d}`, and the global attraction of `Γ`; the disease-free equilibrium `E₀`
-and `R₀ = ρ(F V⁻¹)`; Theorem 1 (if `R₀ < 1`, `E₀` is the only equilibrium in `Γ` and is locally
-exponentially stable; if `R₀ > 1`, it is unstable) and Theorem 2 (if `R₀ > 1`, there is a unique
-equilibrium in `Γ` with `I > 0`, and it is locally exponentially stable).
+With `A, d > 0`, `q ∈ [0, 1]` and `k, ϕ, β, r ≥ 0`, `sirv_logit_threshold_dynamics` proves the
+logit identities and limits of `s`; `N' = A - d N`, the positive invariance of `ℝ⁴₊` and of
+`Γ = {x ∈ ℝ⁴₊ : N ≤ A / d}`, and the global attraction of `Γ`; that the disease-free equilibrium
+`E₀` is the only equilibrium with `I = 0`, and `R₀ = ρ(F V⁻¹)`; Theorem 1 (if `R₀ < 1`, `E₀` is
+the only equilibrium in `Γ` and is locally exponentially stable; if `R₀ > 1`, it is unstable) and
+Theorem 2 (if `R₀ > 1`, there is a unique equilibrium in `Γ` with `I > 0`, and it is locally
+exponentially stable); and how `R₀` depends on `k` (monotone for `α ≥ 0`, strictly increasing for
+`α, ϕ, β > 0`, and tending to its value without vaccination as `k → ∞` for `α > 0`) and its value
+at `α = 0`.
 
 ## Main definitions
 
@@ -56,7 +59,9 @@ Auxiliary notation: `total` (`N`), `payoffAt` (`W`), `incidenceAt` (`β S I / N^
 
 ## Main results
 
-* `sirv_logit_threshold_dynamics`: the statement of the page.
+* `sirv_logit_threshold_dynamics`: the threshold theorems (Xu–Cressman 2014, Theorems 1 and 2)
+  together with the logit rule, the region `Γ`, the disease-free equilibrium `E₀`, `R₀` by the
+  next-generation method, and the dependence of `R₀` on `k` and `α`.
 
 ## Implementation notes
 
@@ -720,7 +725,7 @@ private noncomputable def sig (p : Params) (y : Fin 4 → ℝ) : ℝ :=
 -- The derivative `k s (1 - s)` of `W ↦ s(W)` at the state `y`.
 private noncomputable def sig' (p : Params) (y : Fin 4 → ℝ) : ℝ := p.k * (sig p y * (1 - sig p y))
 
--- The derivative of `β / N^q` in `N` at the state `y`.
+-- The derivative of `β / N^q` in `N` at the state `y`, when `N > 0`.
 private noncomputable def dinfl (p : Params) (y : Fin 4 → ℝ) : ℝ :=
   p.β * (-((total y ^ p.q) ^ 2)⁻¹ * (p.q * total y ^ (p.q - 1)))
 
@@ -729,7 +734,8 @@ private noncomputable def dinfl (p : Params) (y : Fin 4 → ℝ) : ℝ :=
 private def patMat (a b c e r d f g n₀ n₁ n₃ : ℝ) : Matrix (Fin 4) (Fin 4) ℝ :=
   !![a + n₀, b + n₀, n₀, n₀; c + n₁, e + n₁, n₁, n₁; 0, r, -d, 0; f + n₃, g + n₃, n₃, -d + n₃]
 
--- The Jacobian of the vector field at `y`.
+-- The Jacobian of the vector field at a state `y` with `N > 0` (`hasFDerivAt_field`); the formula
+-- is defined at every state.
 private noncomputable def jac (p : Params) (y : Fin 4 → ℝ) : Matrix (Fin 4) (Fin 4) ℝ :=
   patMat (-(infl p y * y 1) - p.d - p.ϕ * sig p y)
     (-(infl p y * y 0) - y 0 * (p.ϕ * (sig' p y * infl p y)))
@@ -806,6 +812,8 @@ private theorem contDiffAt_field (p : Params) {y : Fin 4 → ℝ} (hy : 0 < tota
 
 /-! ### A Hurwitz criterion for the Jacobian -/
 
+-- A matrix of the pattern `patMat` whose columns add up to `-d < 0` (`a + c + f = -d`,
+-- `b + e + r + g = -d` and `n₀ + n₁ + n₃ = 0`) is Hurwitz when `a + e < 0` and `a e - b c > 0`.
 private theorem isHurwitz_patMat {a b c e r d f g n₀ n₁ n₃ : ℝ} (hd : 0 < d)
     (hc0 : a + c + f = -d) (hc1 : b + e + r + g = -d) (hn : n₀ + n₁ + n₃ = 0)
     (htr : a + e < 0) (hdet : 0 < a * e - b * c) :
@@ -1035,47 +1043,54 @@ theorem total_eq_of_field_eq_zero (hd : 0 < p.d) {y : Fin 4 → ℝ} (hy : field
   field_simp
   linarith
 
+-- For `d > 0` and `ϕ ≥ 0`, every equilibrium with `I = 0` is `E₀`.
+private theorem eq_dfe_of_infected_eq_zero (hd : 0 < p.d) (hϕ : 0 ≤ p.ϕ) {y : Fin 4 → ℝ}
+    (hy : field p y = 0) (hI : y 1 = 0) : y = dfe p := by
+  have hN := total_eq_of_field_eq_zero hd hy
+  have hD := dfe_denom_pos (p := p) hd hϕ
+  have h0 : field p y 0 = 0 := by rw [hy]; rfl
+  have h2 : field p y 2 = 0 := by rw [hy]; rfl
+  have h3 : field p y 3 = 0 := by rw [hy]; rfl
+  rw [field_zero_eq, hN] at h0
+  rw [field_two_eq] at h2
+  rw [field_three_eq, hN] at h3
+  have hpay : payoffAt p (p.A / p.d) y = -p.α := by simp [payoffAt, hI]
+  have hinc : incidenceAt p (p.A / p.d) y = 0 := by simp [incidenceAt, hI]
+  rw [hpay, hinc] at h0
+  rw [hpay] at h3
+  have hy2 : y 2 = 0 := by
+    rw [hI] at h2
+    have : p.d * y 2 = 0 := by linarith
+    exact (mul_eq_zero.1 this).resolve_left hd.ne'
+  have hy0 : y 0 = p.A / (p.d + p.ϕ * vaccProb p.k (-p.α)) := by
+    field_simp
+    linarith
+  ext i
+  fin_cases i
+  · simpa [dfe] using hy0
+  · simpa [dfe] using hI
+  · simpa [dfe] using hy2
+  · simp only [dfe, Fin.reduceFinMk, Matrix.cons_val_three, Matrix.head_cons,
+      Matrix.tail_cons]
+    rw [← hy0]
+    field_simp
+    linarith
+
 -- For `A, d > 0` and `k, ϕ, β, r ≥ 0`, if `R₀ ≤ 1`, the only equilibrium in `Γ` is `E₀`.
 private theorem eq_dfe_of_field_eq_zero (hA : 0 < p.A) (hd : 0 < p.d) (hk : 0 ≤ p.k)
     (hϕ : 0 ≤ p.ϕ) (hβ : 0 ≤ p.β) (hr : 0 ≤ p.r) (hR : R0 p ≤ 1) {y : Fin 4 → ℝ}
     (hyΓ : y ∈ region p) (hy : field p y = 0) : y = dfe p := by
-  have hN := total_eq_of_field_eq_zero hd hy
-  have hAd : 0 < p.A / p.d := div_pos hA hd
-  have hQ : 0 < (p.A / p.d) ^ p.q := rpow_pos_of_pos hAd _
-  have hD := dfe_denom_pos (p := p) hd hϕ
-  have h0 : field p y 0 = 0 := by rw [hy]; rfl
-  have h1 : field p y 1 = 0 := by rw [hy]; rfl
-  have h2 : field p y 2 = 0 := by rw [hy]; rfl
-  have h3 : field p y 3 = 0 := by rw [hy]; rfl
-  rw [field_zero_eq, hN] at h0
-  rw [field_one_eq, hN] at h1
-  rw [field_two_eq] at h2
-  rw [field_three_eq, hN] at h3
   rcases (hyΓ.1 1).eq_or_lt with hI | hI
-  · -- no infection: `y = E₀`
-    have hI' : y 1 = 0 := hI.symm
-    have hpay : payoffAt p (p.A / p.d) y = -p.α := by simp [payoffAt, hI']
-    have hinc : incidenceAt p (p.A / p.d) y = 0 := by simp [incidenceAt, hI']
-    rw [hpay, hinc] at h0
-    rw [hpay] at h3
-    have hy2 : y 2 = 0 := by
-      rw [hI'] at h2
-      have : p.d * y 2 = 0 := by linarith
-      exact (mul_eq_zero.1 this).resolve_left hd.ne'
-    have hy0 : y 0 = p.A / (p.d + p.ϕ * vaccProb p.k (-p.α)) := by
-      field_simp
-      linarith
-    ext i
-    fin_cases i
-    · simpa [dfe] using hy0
-    · simpa [dfe] using hI'
-    · simpa [dfe] using hy2
-    · simp only [dfe, Fin.reduceFinMk, Matrix.cons_val_three, Matrix.head_cons,
-        Matrix.tail_cons]
-      rw [← hy0]
-      field_simp
-      linarith
+  · exact eq_dfe_of_infected_eq_zero hd hϕ hy hI.symm
   · -- an endemic equilibrium would force `R₀ > 1`
+    have hN := total_eq_of_field_eq_zero hd hy
+    have hAd : 0 < p.A / p.d := div_pos hA hd
+    have hQ : 0 < (p.A / p.d) ^ p.q := rpow_pos_of_pos hAd _
+    have hD := dfe_denom_pos (p := p) hd hϕ
+    have h0 : field p y 0 = 0 := by rw [hy]; rfl
+    have h1 : field p y 1 = 0 := by rw [hy]; rfl
+    rw [field_zero_eq, hN] at h0
+    rw [field_one_eq, hN] at h1
     exfalso
     have hc : p.β * y 0 / (p.A / p.d) ^ p.q = p.r + p.d := by
       have := (mul_eq_zero.1 h1).resolve_right hI.ne'
@@ -1257,7 +1272,8 @@ private noncomputable def coef (p : Params) : ℝ := p.β / (p.A / p.d) ^ p.q
 private noncomputable def endemicFun (p : Params) (I : ℝ) : ℝ :=
   p.A - (p.r + p.d) * I - (p.r + p.d) * (p.d + p.ϕ * vaccProb p.k (coef p * I - p.α)) / coef p
 
--- The endemic state with infected number `I`.
+-- The state `(S, I, r I / d, ϕ S s(c I - α) / d)` with `S = (r + d) / c`; for `d > 0` and `c > 0`
+-- it is an equilibrium when `h(I) = 0` (`field_endemicEq`).
 private noncomputable def endemicEq (p : Params) (I : ℝ) : Fin 4 → ℝ :=
   ![(p.r + p.d) / coef p, I, p.r * I / p.d,
     p.ϕ * ((p.r + p.d) / coef p) * vaccProb p.k (coef p * I - p.α) / p.d]
@@ -1481,7 +1497,100 @@ private theorem endemic_main (hA : 0 < p.A) (hd : 0 < p.d) (hk : 0 ≤ p.k) (hϕ
       simp only [sub_self, mul_zero, zero_sub]
       nlinarith [mul_pos hc hI0]
 
-/-! ### The page -/
+/-! ### The dependence of `R₀` on `k` and `α` -/
+
+-- `R₀ = β S₀* / ((A / d)^q (r + d))` with `S₀* = A / (d + ϕ s(-α))`.
+private theorem R0_eq_sir (p : Params) :
+    R0 p = p.β * (p.A / (p.d + p.ϕ * vaccProb p.k (-p.α))) / ((p.A / p.d) ^ p.q * (p.r + p.d)) :=
+  R0_eq_div p
+
+-- For `A, d > 0`, `ϕ, β, r ≥ 0` and `α ≥ 0`, `R₀` is a monotone function of the rationality `k`.
+theorem monotone_R0_k (hA : 0 < p.A) (hd : 0 < p.d) (hϕ : 0 ≤ p.ϕ) (hβ : 0 ≤ p.β)
+    (hr : 0 ≤ p.r) (hα : 0 ≤ p.α) : Monotone fun k' => R0 { p with k := k' } := by
+  intro k₁ k₂ hk
+  simp only [R0_eq_sir]
+  have hQ : 0 < (p.A / p.d) ^ p.q * (p.r + p.d) :=
+    mul_pos (rpow_pos_of_pos (div_pos hA hd) _) (by linarith)
+  have hσ : vaccProb k₂ (-p.α) ≤ vaccProb k₁ (-p.α) := by
+    unfold vaccProb
+    exact sigmoid_le (by nlinarith)
+  have hD₂ : 0 < p.d + p.ϕ * vaccProb k₂ (-p.α) := by
+    have := vaccProb_pos k₂ (-p.α)
+    positivity
+  have hle : p.d + p.ϕ * vaccProb k₂ (-p.α) ≤ p.d + p.ϕ * vaccProb k₁ (-p.α) := by
+    have := mul_le_mul_of_nonneg_left hσ hϕ
+    linarith
+  exact div_le_div_of_nonneg_right
+    (mul_le_mul_of_nonneg_left (div_le_div_of_nonneg_left hA.le hD₂ hle) hβ) hQ.le
+
+-- For `A, d > 0`, `r ≥ 0` and `α, ϕ, β > 0`, `R₀` is a strictly increasing function of the
+-- rationality `k`.
+theorem strictMono_R0_k (hA : 0 < p.A) (hd : 0 < p.d) (hr : 0 ≤ p.r) (hα : 0 < p.α)
+    (hϕ : 0 < p.ϕ) (hβ : 0 < p.β) : StrictMono fun k' => R0 { p with k := k' } := by
+  intro k₁ k₂ hk
+  simp only [R0_eq_sir]
+  have hQ : 0 < (p.A / p.d) ^ p.q * (p.r + p.d) :=
+    mul_pos (rpow_pos_of_pos (div_pos hA hd) _) (by linarith)
+  have hσ : vaccProb k₂ (-p.α) < vaccProb k₁ (-p.α) := by
+    unfold vaccProb
+    exact sigmoid_lt (by nlinarith)
+  have hD₂ : 0 < p.d + p.ϕ * vaccProb k₂ (-p.α) := by
+    have := vaccProb_pos k₂ (-p.α)
+    positivity
+  have hlt : p.d + p.ϕ * vaccProb k₂ (-p.α) < p.d + p.ϕ * vaccProb k₁ (-p.α) := by
+    have := mul_lt_mul_of_pos_left hσ hϕ
+    linarith
+  exact div_lt_div_of_pos_right
+    (mul_lt_mul_of_pos_left (div_lt_div_of_pos_left hA hD₂ hlt) hβ) hQ
+
+-- For `d ≠ 0` and `α > 0`, `R₀ → β A / ((A / d)^q (r + d) d)` as the rationality `k → ∞`.
+theorem tendsto_R0_k_atTop (hd : p.d ≠ 0) (hα : 0 < p.α) :
+    Tendsto (fun k' => R0 { p with k := k' }) atTop
+      (𝓝 (p.β * p.A / ((p.A / p.d) ^ p.q * (p.r + p.d) * p.d))) := by
+  have hσ : Tendsto (fun k' => vaccProb k' (-p.α)) atTop (𝓝 0) :=
+    tendsto_vaccProb_of_neg (by linarith)
+  have hc : ContinuousAt (fun x : ℝ => p.β * (p.A / (p.d + p.ϕ * x)) /
+      ((p.A / p.d) ^ p.q * (p.r + p.d))) 0 := by
+    refine ContinuousAt.div_const (continuousAt_const.mul
+      (continuousAt_const.div (by fun_prop) ?_)) _
+    simpa using hd
+  have h := hc.tendsto.comp hσ
+  have hval : p.β * (p.A / (p.d + p.ϕ * 0)) / ((p.A / p.d) ^ p.q * (p.r + p.d)) =
+      p.β * p.A / ((p.A / p.d) ^ p.q * (p.r + p.d) * p.d) := by
+    rw [mul_zero, add_zero, mul_div_assoc', div_div]
+    congr 1
+    ring
+  rw [hval] at h
+  refine h.congr fun k' => ?_
+  simp only [Function.comp_apply, R0_eq_sir]
+
+-- `R₀` without vaccination (`ϕ = 0`) is `β A / ((A / d)^q (r + d) d)`.
+theorem R0_phi_zero (p : Params) :
+    R0 { p with ϕ := 0 } = p.β * p.A / ((p.A / p.d) ^ p.q * (p.r + p.d) * p.d) := by
+  simp only [R0, zero_mul, add_zero]
+  rw [show (p.A / p.d) ^ p.q * (p.r + p.d) * (2 * p.d) =
+      2 * ((p.A / p.d) ^ p.q * (p.r + p.d) * p.d) by ring, mul_assoc 2 p.β p.A,
+    mul_div_mul_left _ _ two_ne_zero]
+
+-- `R₀` with a costless vaccine (`α = 0`) is `β A / ((A / d)^q (r + d) (d + ϕ / 2))`.
+theorem R0_alpha_zero (p : Params) :
+    R0 { p with α := 0 } = p.β * p.A / ((p.A / p.d) ^ p.q * (p.r + p.d) * (p.d + p.ϕ / 2)) := by
+  simp only [R0, mul_zero, zero_div, tanh_zero, sub_zero, mul_one]
+  rw [show (p.A / p.d) ^ p.q * (p.r + p.d) * (2 * p.d + p.ϕ) =
+      2 * ((p.A / p.d) ^ p.q * (p.r + p.d) * (p.d + p.ϕ / 2)) by ring, mul_assoc 2 p.β p.A,
+    mul_div_mul_left _ _ two_ne_zero]
+
+-- For `A, d > 0`, `r ≥ 0` and `ϕ, β > 0`, `R₀` with `α = 0` exceeds
+-- `β A / ((A / d)^q (r + d) (d + ϕ))`.
+theorem lt_R0_alpha_zero (hA : 0 < p.A) (hd : 0 < p.d) (hr : 0 ≤ p.r) (hϕ : 0 < p.ϕ)
+    (hβ : 0 < p.β) :
+    p.β * p.A / ((p.A / p.d) ^ p.q * (p.r + p.d) * (p.d + p.ϕ)) < R0 { p with α := 0 } := by
+  rw [R0_alpha_zero]
+  have hQ : 0 < (p.A / p.d) ^ p.q * (p.r + p.d) :=
+    mul_pos (rpow_pos_of_pos (div_pos hA hd) _) (by linarith)
+  exact div_lt_div_of_pos_left (mul_pos hβ hA) (by positivity) (by nlinarith [mul_pos hQ hϕ])
+
+/-! ### The threshold theorems -/
 
 /-- **Threshold theorems for the SIRV model with logit vaccination.** Let `p : Params` have
 recruitment `A > 0`, death rate `d > 0`, incidence exponent `q ∈ [0, 1]`, rationality `k ≥ 0`,
@@ -1505,7 +1614,7 @@ solution (`IsSolution`) at every `t ≥ 0`; norms on `ℝ⁴` are sup norms. The
 3. At every state with `I = 0`, `s(W) = (1 - tanh (k α / 2)) / 2`. The disease-free state
    `E₀ = (S₀*, 0, 0, V₀*)` (`dfe p`), with `S₀* = 2 A / (2 d + ϕ (1 - tanh (k α / 2)))` and
    `V₀* = ϕ A (1 - tanh (k α / 2)) / (d (2 d + ϕ (1 - tanh (k α / 2))))`, is an equilibrium in
-   `Γ`, and `S₀* + V₀* = A / d`.
+   `Γ`; it is the only equilibrium with `I = 0`, and `S₀* + V₀* = A / d`.
 4. The next-generation method: the `1 × 1` matrix `F = (β S₀* / (A / d)^q)` (`ngmF p`) is the
    derivative in `I` at `E₀` of the incidence `β S I / N^q`, the matrix `V = (r + d)` (`ngmV p`)
    is that of the transfer rate `(r + d) I`, and the spectral radius of `F V⁻¹`
@@ -1520,6 +1629,15 @@ solution (`IsSolution`) at every `t ≥ 0`; norms on `ℝ⁴` are sup norms. The
 6. Theorem 2. If `R₀ > 1`, there is an endemic equilibrium `E₁ ∈ Γ` (an equilibrium with
    `I > 0`); it is the only equilibrium in `Γ` with `I > 0`, and it is locally exponentially
    stable in the sense of item 5.
+7. The dependence of `R₀` on `k` and `α`. Write `R₀[k := k']` for `R0` of the parameters `p` with
+   `k` replaced by a real number `k'`, and `R₀[α := 0]` and `R₀[ϕ := 0]` likewise. Then
+   `R₀ = β S₀* / ((A / d)^q (r + d))` with `S₀* = A / (d + ϕ s(-α))`, the susceptible number of
+   the disease-free state, depleted by vaccination at the rate `ϕ s(-α)`. If `α ≥ 0`, the map
+   `k' ↦ R₀[k := k']` is monotone, and it is strictly increasing if moreover `α, ϕ, β > 0`. If
+   `α > 0`, `R₀[k := k'] → β A / ((A / d)^q (r + d) d)` as `k' → ∞`, and this limit is
+   `R₀[ϕ := 0]`, the value without vaccination. Finally,
+   `R₀[α := 0] = β A / ((A / d)^q (r + d) (d + ϕ / 2))`, which for `ϕ, β > 0` exceeds
+   `β A / ((A / d)^q (r + d) (d + ϕ))`.
 
 Source: F. Xu and R. Cressman, "Disease control through voluntary vaccination decisions based on
 the smoothed best response", Computational and Mathematical Methods in Medicine 2014 (2014)
@@ -1531,10 +1649,17 @@ value of `s` at `W_p = 0`. Item 4 is Eq. (8) and the next-generation computation
 the Appendix, with `ℱ = β S I / N^q`, `𝒱 = r I + d I`,
 `𝔽 = 2 β A / ((A / d)^q (2 d + ϕ (1 - tanh (k α / 2))))` and `𝕍 = r + d`. Items 5 and 6 are its
 Theorems 1 and 2; the source determines `E₁` by Eqs. (11)–(14), through the intersection of a
-decreasing and an increasing function. Standard; not stated in the cited source: the invariance
-of `ℝ⁴₊` (the source assumes the variables nonnegative), the conventions for `N ^ q` and for
-division by zero, `S₀* + V₀* = A / d`, and the precise meanings given here to global attraction,
-to local (exponential) stability with existence of solutions, and to instability. -/
+decreasing and an increasing function. In item 7, the formula `R₀ = β S₀* / ((A / d)^q (r + d))`
+combines Eq. (7) with (A.2)–(A.3); Section 4 states that `R₀` increases with `k` for fixed `ϕ`,
+`β` and `α`, Eq. (23) gives the limit as `k → ∞`, which the source identifies with the
+reproduction number of its system (19) without vaccination, and Eq. (24) gives `R₀` at `α = 0`.
+Standard; not stated in the cited source: the invariance of `ℝ⁴₊` (the source assumes the
+variables nonnegative), the conventions for `N ^ q` and for division by zero, that `E₀` is the
+only equilibrium with `I = 0`, `S₀* + V₀* = A / d`, the precise meanings given here to global
+attraction, to local (exponential) stability with existence of solutions, and to instability, the
+hypotheses under which `R₀` is monotone or strictly increasing in `k`, and the inequality of
+item 7 (after Eq. (24) the source remarks only that
+`Aβ / ((r + d) (d + ϕ) (A / d)^q) < 1` does not guarantee that `R₀[α := 0] < 1`). -/
 theorem sirv_logit_threshold_dynamics (p : Params) (hA : 0 < p.A) (hd : 0 < p.d)
     (hq₀ : 0 ≤ p.q) (hq₁ : p.q ≤ 1) (hk : 0 ≤ p.k) (hϕ : 0 ≤ p.ϕ) (hβ : 0 ≤ p.β)
     (hr : 0 ≤ p.r) :
@@ -1562,7 +1687,8 @@ theorem sirv_logit_threshold_dynamics (p : Params) (hA : 0 < p.A) (hd : 0 < p.d)
     dfe p = ![2 * p.A / (2 * p.d + p.ϕ * (1 - tanh (p.k * p.α / 2))), 0, 0,
       p.ϕ * p.A * (1 - tanh (p.k * p.α / 2)) /
         (p.d * (2 * p.d + p.ϕ * (1 - tanh (p.k * p.α / 2))))] ∧
-    field p (dfe p) = 0 ∧ dfe p ∈ region p ∧ dfe p 0 + dfe p 3 = p.A / p.d ∧
+    field p (dfe p) = 0 ∧ (∀ y : Fin 4 → ℝ, field p y = 0 → y 1 = 0 → y = dfe p) ∧
+    dfe p ∈ region p ∧ dfe p 0 + dfe p 3 = p.A / p.d ∧
     -- 4. the next-generation method
     HasDerivAt (fun i => incidenceAt p (total (dfe p + Pi.single 1 i)) (dfe p + Pi.single 1 i))
       (ngmF p 0 0) 0 ∧
@@ -1582,7 +1708,17 @@ theorem sirv_logit_threshold_dynamics (p : Params) (hA : 0 < p.A) (hd : 0 < p.d)
       ∃ δ C μ : ℝ, 0 < δ ∧ 0 < C ∧ 0 < μ ∧ ∀ x₀ : Fin 4 → ℝ, ‖x₀ - E‖ < δ →
         (∃ x, x 0 = x₀ ∧ IsSolution p x) ∧
         ∀ x, IsSolution p x → x 0 = x₀ → ∀ t, 0 ≤ t →
-          ‖x t - E‖ ≤ C * exp (-(μ * t)) * ‖x₀ - E‖) := by
+          ‖x t - E‖ ≤ C * exp (-(μ * t)) * ‖x₀ - E‖) ∧
+    -- 7. the dependence of `R₀` on `k` and `α`
+    R0 p = p.β * (p.A / (p.d + p.ϕ * vaccProb p.k (-p.α))) / ((p.A / p.d) ^ p.q * (p.r + p.d)) ∧
+    (0 ≤ p.α → Monotone fun k' => R0 { p with k := k' }) ∧
+    (0 < p.α → 0 < p.ϕ → 0 < p.β → StrictMono fun k' => R0 { p with k := k' }) ∧
+    (0 < p.α → Tendsto (fun k' => R0 { p with k := k' }) atTop
+      (𝓝 (p.β * p.A / ((p.A / p.d) ^ p.q * (p.r + p.d) * p.d)))) ∧
+    R0 { p with ϕ := 0 } = p.β * p.A / ((p.A / p.d) ^ p.q * (p.r + p.d) * p.d) ∧
+    R0 { p with α := 0 } = p.β * p.A / ((p.A / p.d) ^ p.q * (p.r + p.d) * (p.d + p.ϕ / 2)) ∧
+    (0 < p.ϕ → 0 < p.β →
+      p.β * p.A / ((p.A / p.d) ^ p.q * (p.r + p.d) * (p.d + p.ϕ)) < R0 { p with α := 0 }) := by
   refine ⟨vaccProb_sub p.k, fun W => ⟨vaccProb_eq_tanh p.k W, vaccProb_pos _ _,
     vaccProb_lt_one _ _⟩, fun W hW => tendsto_vaccProb_of_pos hW,
     fun W hW => tendsto_vaccProb_of_neg hW, fun k => by simp [vaccProb], vaccProb_zero,
@@ -1591,12 +1727,15 @@ theorem sirv_logit_threshold_dynamics (p : Params) (hA : 0 < p.A) (hd : 0 < p.d)
     fun T x hx h0 => hx.mem_region hA hd hq₀ hq₁ hr hϕ h0,
     fun x hx h0 => hx.tendsto_infDist_region hA hd hq₀ hq₁ hr hϕ h0,
     fun y hy => by rw [payoffAt, hy, mul_zero, zero_div, zero_sub, vaccProb_neg_eq],
-    dfe_eq hd hϕ, field_dfe hd hϕ, dfe_mem_region hA hd hϕ, ?_,
+    dfe_eq hd hϕ, field_dfe hd hϕ, fun y hy hI => eq_dfe_of_infected_eq_zero hd hϕ hy hI,
+    dfe_mem_region hA hd hϕ, ?_,
     hasDerivAt_incidence_dfe hd hϕ hA, ?_, ngm_R0_eq hA hd hϕ hβ hr,
     fun hR => ⟨fun y hy hfy => eq_dfe_of_field_eq_zero hA hd hk hϕ hβ hr hR.le hy hfy,
       dfe_locallyStable hA hd hϕ hβ hr hR⟩,
     fun hR => dfe_unstable hA hd hq₀ hq₁ hϕ hr hR,
-    fun hR => ?_⟩
+    fun hR => ?_, R0_eq_sir p, fun hα => monotone_R0_k hA hd hϕ hβ hr hα,
+    fun hα hϕ' hβ' => strictMono_R0_k hA hd hr hα hϕ' hβ', fun hα => tendsto_R0_k_atTop hd.ne' hα,
+    R0_phi_zero p, R0_alpha_zero p, fun hϕ' hβ' => lt_R0_alpha_zero hA hd hr hϕ' hβ'⟩
   · have h := total_dfe (p := p) hd hϕ
     simpa [total, dfe] using h
   · simpa [ngmV] using (hasDerivAt_id' (0 : ℝ)).const_mul (p.r + p.d)
