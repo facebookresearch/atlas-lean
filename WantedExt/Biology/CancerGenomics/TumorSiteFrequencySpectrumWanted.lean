@@ -16,10 +16,9 @@ public import Domains.Biology.CancerGenomics.TumorFixedSizeHarmonic
 # Exact expected site frequency spectra of birth–death tumours
 
 Gunnarsson, Leder and Foo's exact expected site frequency spectra for the birth–death tumour with
-neutral mutations of `Domains.Biology.CancerGenomics.TumorBirthDeathMutations`: division rate
-`r₀`, death rate `d₀` (`0 ≤ d₀ < r₀`), extinction probability `p₀ = d₀ / r₀`, survival probability
-`q₀ = 1 - p₀`, and a law `μ` on `ℕ` of mean `w / 2` for the number of new mutations of each
-daughter cell (`w` mutations on average per division). The three statements are:
+neutral mutations of `Domains.Biology.CancerGenomics.TumorBirthDeathMutations`: division rate `r₀`,
+death rate `d₀` (`0 ≤ d₀ < r₀`), `p₀ = d₀ / r₀`, `q₀ = 1 - p₀`, and a law `μ` on `ℕ` of mean `w / 2`
+for the number of new mutations of each daughter cell. The three statements are:
 
 * Proposition 1(1), eq. (12): the expected skeleton spectrum at the fixed time `t̃_N = log N / λ₀`,
   conditioned on non-extinction, is `(w / q₀) N ∫₀^{1-1/N} (1 - y) y^{j-1} dy`;
@@ -30,12 +29,14 @@ daughter cell (`w` mutations on average per division). The three statements are:
   cells, conditioned on `τ_N < ∞`, is `(w / q₀) ∑_{k=1}^{N-1} (1 - p₀^{N-k}) h^{(j,N-j)}_{(1,k)}`,
   where `h` solves the harmonic system (23) with the boundary conditions (52).
 
-The analytic consequences are proved in `Domains.Biology.CancerGenomics.TumorSiteFrequencySpectrum`
-and `Domains.Biology.CancerGenomics.TumorFixedSizeHarmonic`: the closed form of eq. (12), the
-large-`N` limit `w N ∑_{k ≥ 0} p₀^k / ((j+k) (j+k+1))` of eq. (21), the transition between the
-`1/j²` law (`j → ∞`, eq. (24)) and the `1/j` law (`p₀ → 1`, eq. (25)), the existence,
-uniqueness and range of the solution of the harmonic system, and, for `p₀ = 0`, the exact value
-`w N / (j (j+1))` of the fixed-size spectrum for `1 ≤ j ≤ N - 1` (`fixedSizeSpectrum_zero`).
+Analytic facts about the right sides are proved in
+`Domains.Biology.CancerGenomics.TumorSiteFrequencySpectrum` and
+`Domains.Biology.CancerGenomics.TumorFixedSizeHarmonic`: the closed form of the integral of
+eq. (12), the large-`N` asymptotics `w N ∑_{k ≥ 0} p₀^k / ((j+k) (j+k+1))` of the right side of
+eq. (20) (eq. (21)), the asymptotics of that series as `j → ∞` (`1/j²`, eq. (24)) and as `p₀ → 1`
+(`1/j`, eq. (25)), the existence, uniqueness and range of the solution of the harmonic system, and,
+for `p₀ = 0`, the value `w N / (j (j+1))` of the right side of eq. (22) for `1 ≤ j ≤ N - 1`
+(`fixedSizeSpectrum_zero`).
 
 Source: E. B. Gunnarsson, K. Leder and J. Foo, "Exact site frequency spectra of neutrally evolving
 tumors: a transition between power laws reveals a signature of cell viability", Theoretical
@@ -71,12 +72,12 @@ public theorem_wanted lintegral_skeletonSiteFrequencySpectrum_skeletonFixedTime
 
 /-- **The expected fixed-time spectrum of the whole tumour** (Gunnarsson–Leder–Foo,
 Proposition 2(1), eq. (20)). Let `P` be birth–death parameters (`0 ≤ d₀ < r₀`, `p₀ = d₀ / r₀`,
-`q₀ = 1 - p₀`), let `μ` be a probability law on `ℕ` for the number of new mutations of each
-daughter cell, with mean `∫ n dμ = w / 2`, and let `t_N = log (q₀ N + p₀) / λ₀`, the time at which
-a surviving tumour has expected size `N`. For all `N, j ≥ 1`, the expected number of mutations
-carried by exactly `j` cells at time `t_N`, conditioned on `Z₀(t_N) > 0`, is
-`E[S_j(t_N) | Z₀(t_N) > 0] = w N ∫₀^{1-1/N} (1 - y) y^{j-1} / (1 - p₀ y) dy`. As `N → ∞` this is
-asymptotic to `w N ∑_{k ≥ 0} p₀^k / ((j+k) (j+k+1))` (`isEquivalent_totalSpectrum`).
+`q₀ = 1 - p₀`), let `μ` be a probability law on `ℕ` for the number of new mutations of each daughter
+cell, with mean `∫ n dμ = w / 2`, and let `t_N = log (q₀ N + p₀) / λ₀`. For all `N, j ≥ 1`, the
+expected number of mutations carried by exactly `j` cells at time `t_N`, conditioned on
+`Z₀(t_N) > 0`, is `E[S_j(t_N) | Z₀(t_N) > 0] = w N ∫₀^{1-1/N} (1 - y) y^{j-1} / (1 - p₀ y) dy`. As
+`N → ∞` the right side is asymptotic to `w N ∑_{k ≥ 0} p₀^k / ((j+k) (j+k+1))`
+(`isEquivalent_totalSpectrum`).
 
 Source: E. B. Gunnarsson, K. Leder and J. Foo, arXiv:2102.11959v2, Proposition 2(1), eqs. (20)
 and (21), and Appendix B. -/

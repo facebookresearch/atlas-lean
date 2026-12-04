@@ -21,29 +21,28 @@ import Mathlib.MeasureTheory.Integral.DominatedConvergence
 /-!
 # Exact expected site frequency spectra of birth–death tumours: the analytic part
 
-A tumour starts from one cell; every cell divides at rate `r₀` and dies at rate `d₀`, with
-`0 ≤ d₀ < r₀`. Its net growth rate is `λ₀ = r₀ - d₀`, its extinction probability `p₀ = d₀ / r₀`
-and its survival probability `q₀ = 1 - p₀ = λ₀ / r₀`. A surviving tumour has expected size `N` at
-the time `t_N = log (q₀ N + p₀) / λ₀`, and the skeleton of cells with an infinite line of descent
-has expected size `N` at the time `t̃_N = log N / λ₀`.
+For a division rate `r₀` and a death rate `d₀` with `0 ≤ d₀ < r₀` (`BirthDeathParams`), this file
+uses `λ₀ = r₀ - d₀`, `p₀ = d₀ / r₀`, `q₀ = 1 - p₀ = λ₀ / r₀` (`survivalProb_eq`) and the times
+`t_N = log (q₀ N + p₀) / λ₀` and `t̃_N = log N / λ₀`, which satisfy `(e^{λ₀ t_N} - p₀) / q₀ = N` and
+`e^{λ₀ t̃_N} = N` for `N ≥ 1` (`fixedTime_spec`, `skeletonFixedTime_spec`).
 
-The expected site frequency spectra of Gunnarsson, Leder and Foo are, for `N, j ≥ 1`,
+Gunnarsson, Leder and Foo state the expected site frequency spectra, for `N, j ≥ 1`, as
 `(w / q₀) N ∫₀^{1-1/N} (1 - y) y^{j-1} dy` for the skeleton at `t̃_N` (eq. (12)) and
-`w N ∫₀^{1-1/N} (1 - y) y^{j-1} / (1 - p₀ y) dy` for the whole tumour at `t_N` (eq. (20)), where
-`w` is the mean number of new mutations per division. This file proves the analytic facts about
-these expressions:
+`w N ∫₀^{1-1/N} (1 - y) y^{j-1} / (1 - p₀ y) dy` for the whole tumour at `t_N` (eq. (20)), where `w`
+is the mean number of new mutations per division. This file proves analytic facts about these
+expressions:
 
-* `skeletonSpectrumIntegral_eq`: the closed form of eq. (12),
+* `skeletonSpectrumIntegral_eq`: the closed form of the integral of eq. (12),
   `∫₀^{1-1/N} (1 - y) y^{j-1} dy = (1 - 1/N)^j (1 / (j (j+1)) + (1/N) (1 / (j+1)))`;
 * `integral_eq_transitionSeries`, `tendsto_totalSpectrumIntegral`: as `N → ∞` the integral of
   eq. (20) tends to `∑_{k ≥ 0} p₀^k / ((j+k) (j+k+1))` (eq. (21));
-* `isEquivalent_transitionSeries_atTop`, `isEquivalent_transitionSeries_nhdsLT_one`: the
-  transition between power laws (eqs. (24), (25)): the series is asymptotic to
-  `(1 / q₀) / (j (j+1))` as `j → ∞`, and to `1 / j` as `p₀ → 1`;
-* the link with Kendall's law of the linear birth–death process
-  (`MathlibExt.Probability.LinearBirthDeath`): its extinction probability tends to `p₀`, its
-  survival probability is `q₀ e^{λ₀ t} / (e^{λ₀ t} - p₀)` (eq. (44)), and the conditional mean
-  size of a surviving tumour is `(e^{λ₀ t} - p₀) / q₀` (eq. (17)), equal to `N` at `t_N`.
+* `isEquivalent_transitionSeries_atTop`, `isEquivalent_transitionSeries_nhdsLT_one`: the power-law
+  limits of eqs. (24) and (25): the series is asymptotic to `(1 / q₀) / (j (j+1))` as `j → ∞`, and
+  to `1 / j` as `p₀ → 1`;
+* the link with Kendall's law of the linear birth–death process with rates `r₀` and `d₀`
+  (`MathlibExt.Probability.LinearBirthDeath`): its extinction probability `α(t)` tends to `p₀`,
+  `1 - α(t) = q₀ e^{λ₀ t} / (e^{λ₀ t} - p₀)` for `t ≥ 0` (eq. (44)), and its conditional mean given
+  a positive value is `(e^{λ₀ t} - p₀) / q₀` (eq. (17)), equal to `N` at `t_N`.
 
 The stochastic statements themselves are in
 `WantedExt.Biology.CancerGenomics.TumorSiteFrequencySpectrumWanted`.
@@ -112,17 +111,17 @@ theorem divisionRate_pos : 0 < P.divisionRate :=
 theorem netGrowthRate_pos : 0 < P.netGrowthRate :=
   sub_pos.2 P.deathRate_lt_divisionRate
 
-/-- The extinction probability lies in `[0, 1)`: `0 ≤ p₀ < 1`. -/
+/-- The ratio `p₀` lies in `[0, 1)`: `0 ≤ p₀ < 1`. -/
 theorem extinctionProb_mem_Ico : P.extinctionProb ∈ Ico 0 1 :=
   ⟨div_nonneg P.deathRate_nonneg P.divisionRate_pos.le,
     (div_lt_one P.divisionRate_pos).2 P.deathRate_lt_divisionRate⟩
 
-/-- The survival probability lies in `(0, 1]`: `0 < q₀ ≤ 1`. -/
+/-- The quantity `q₀` lies in `(0, 1]`: `0 < q₀ ≤ 1`. -/
 theorem survivalProb_mem_Ioc : P.survivalProb ∈ Ioc 0 1 := by
   have h := P.extinctionProb_mem_Ico
   exact ⟨by unfold survivalProb; linarith [h.2], by unfold survivalProb; linarith [h.1]⟩
 
-/-- The survival probability is `q₀ = λ₀ / r₀` (eq. (2)).
+/-- `q₀ = λ₀ / r₀` (eq. (2)).
 
 Source: E. B. Gunnarsson, K. Leder and J. Foo, arXiv:2102.11959v2, Section 2.1, eq. (2). -/
 theorem survivalProb_eq : P.survivalProb = P.netGrowthRate / P.divisionRate := by
@@ -130,7 +129,7 @@ theorem survivalProb_eq : P.survivalProb = P.netGrowthRate / P.divisionRate := b
   unfold survivalProb extinctionProb netGrowthRate
   field_simp
 
-/-- At `t̃_N = log N / λ₀`, the expected skeleton size `e^{λ₀ t}` is `N`, for every `N ≥ 1`.
+/-- For every `N ≥ 1`, `e^{λ₀ t̃_N} = N` at `t̃_N = log N / λ₀`.
 
 Source: E. B. Gunnarsson, K. Leder and J. Foo, arXiv:2102.11959v2, Section 3.2, eq. (10). -/
 theorem skeletonFixedTime_spec {N : ℕ} (hN : 1 ≤ N) :
@@ -139,8 +138,8 @@ theorem skeletonFixedTime_spec {N : ℕ} (hN : 1 ≤ N) :
   have hN' : (0 : ℝ) < N := by exact_mod_cast hN
   rw [skeletonFixedTime, mul_div_cancel₀ _ hl, exp_log hN']
 
-/-- At `t_N = log (q₀ N + p₀) / λ₀`, the expected size `(e^{λ₀ t} - p₀) / q₀` of a surviving
-tumour (eq. (17)) is `N`, for every `N ≥ 1`.
+/-- For every `N ≥ 1`, `(e^{λ₀ t_N} - p₀) / q₀ = N` at `t_N = log (q₀ N + p₀) / λ₀` (the right side
+of eq. (17) at the time of eq. (18)).
 
 Source: E. B. Gunnarsson, K. Leder and J. Foo, arXiv:2102.11959v2, Section 4.1, eqs. (17)–(18). -/
 theorem fixedTime_spec {N : ℕ} (hN : 1 ≤ N) :
@@ -155,8 +154,8 @@ theorem fixedTime_spec {N : ℕ} (hN : 1 ≤ N) :
   rw [fixedTime, mul_div_cancel₀ _ hl, exp_log hpos, add_sub_cancel_right,
     mul_div_cancel_left₀ _ hq.1.ne']
 
-/-- Kendall's extinction probability `P(Z₀(t) = 0)` of the linear birth–death process with
-division rate `r₀` and death rate `d₀` tends to `p₀ = d₀ / r₀` as `t → ∞`.
+/-- Kendall's extinction probability `α(t)` of the linear birth–death process with division rate
+`r₀` and death rate `d₀` tends to `p₀ = d₀ / r₀` as `t → ∞`.
 
 Source: E. B. Gunnarsson, K. Leder and J. Foo, arXiv:2102.11959v2, Section 2.1, eq. (1). -/
 theorem tendsto_kendall_extinctionProb :
@@ -165,8 +164,8 @@ theorem tendsto_kendall_extinctionProb :
   MathlibExt.Probability.LinearBirthDeath.tendsto_extinctionProb_of_lt P.deathRate_nonneg
     P.deathRate_lt_divisionRate
 
-/-- For `t ≥ 0`, Kendall's survival probability of a tumour started from one cell is
-`P(Z₀(t) > 0) = 1 - P(Z₀(t) = 0) = q₀ e^{λ₀ t} / (e^{λ₀ t} - p₀)` (eq. (44)).
+/-- For `t ≥ 0`, Kendall's extinction probability `α(t)` of the linear birth–death process with
+rates `r₀` and `d₀` satisfies `1 - α(t) = q₀ e^{λ₀ t} / (e^{λ₀ t} - p₀)` (eq. (44)).
 
 Source: E. B. Gunnarsson, K. Leder and J. Foo, arXiv:2102.11959v2, Appendix B, eq. (44). -/
 theorem kendall_survival {t : ℝ} (ht : 0 ≤ t) :
@@ -193,9 +192,8 @@ theorem kendall_survival {t : ℝ} (ht : 0 ≤ t) :
   field_simp
   ring
 
-/-- For `t ≥ 0`, the conditional mean size of a tumour that survives to time `t`, computed from
-Kendall's law `pₙ(t) = P(Z₀(t) = n)`, is `∑ₙ n pₙ(t) / (1 - p₀(t)) = (e^{λ₀ t} - p₀) / q₀`
-(eq. (17)).
+/-- For `t ≥ 0`, Kendall's law `pₙ(t)` of the linear birth–death process with rates `r₀` and `d₀`
+satisfies `∑ₙ n pₙ(t) / (1 - p₀(t)) = (e^{λ₀ t} - p₀) / q₀` (eq. (17)).
 
 Source: E. B. Gunnarsson, K. Leder and J. Foo, arXiv:2102.11959v2, Section 4.1, eq. (17). -/
 theorem hasSum_kendall_conditionalMean {t : ℝ} (ht : 0 ≤ t) :
@@ -218,9 +216,8 @@ theorem hasSum_kendall_conditionalMean {t : ℝ} (ht : 0 ≤ t) :
   unfold netGrowthRate at *
   field_simp
 
-/-- At `t = t_N` with `N ≥ 1`, the conditional mean size of a surviving tumour computed from
-Kendall's law is `∑ₙ n pₙ(t_N) / (1 - p₀(t_N)) = N`: `t_N` is the time at which a surviving tumour
-has expected size `N` (eqs. (17)–(18)).
+/-- At `t = t_N` with `N ≥ 1`, Kendall's law `pₙ(t)` of the linear birth–death process with rates
+`r₀` and `d₀` satisfies `∑ₙ n pₙ(t_N) / (1 - p₀(t_N)) = N` (eqs. (17)–(18)).
 
 Source: E. B. Gunnarsson, K. Leder and J. Foo, arXiv:2102.11959v2, Section 4.1, eqs. (17)–(18). -/
 theorem hasSum_kendall_conditionalMean_fixedTime {N : ℕ} (hN : 1 ≤ N) :
@@ -277,7 +274,7 @@ theorem integral_one_sub_mul_pow (a : ℝ) (n : ℕ) :
   push_cast
   ring
 
-/-- **The closed form of the expected skeleton spectrum** (eq. (12)). For every natural `N` and
+/-- **The closed form of the skeleton spectrum integral** (eq. (12)). For every natural `N` and
 every `j ≥ 1`,
 `∫₀^{1-1/N} (1 - y) y^{j-1} dy = (1 - 1/N)^j (1 / (j (j+1)) + (1/N) (1 / (j+1)))`.
 (The source takes `N ≥ 1`; at `N = 0`, Lean's `1/0 = 0` makes both sides `1 / (j (j+1))`.)
@@ -417,9 +414,10 @@ theorem tendsto_totalSpectrumIntegral {p : ℝ} (hp0 : 0 ≤ p) (hp1 : p < 1) {j
   rw [← integral_eq_transitionSeries hp0 hp1 hj]
   exact ((hprim 1 right_mem_uIcc).tendsto).comp hlim
 
-/-- **The asymptotic fixed-time spectrum** (eq. (21)). For `0 ≤ p < 1`, `j ≥ 1` and every real
-`w`, `w N ∫₀^{1-1/N} (1 - y) y^{j-1} / (1 - p y) dy ∼ w N ∑_{k ≥ 0} p^k / ((j+k) (j+k+1))` as
-`N → ∞` (asymptotic equivalence `~[atTop]`; for `w ≠ 0` the ratio tends to `1`).
+/-- **The large-`N` asymptotics of the fixed-time spectrum integral** (eq. (21)). For `0 ≤ p < 1`,
+`j ≥ 1` and every real `w`,
+`w N ∫₀^{1-1/N} (1 - y) y^{j-1} / (1 - p y) dy ∼ w N ∑_{k ≥ 0} p^k / ((j+k) (j+k+1))` as `N → ∞`
+(asymptotic equivalence `~[atTop]`).
 
 Source: E. B. Gunnarsson, K. Leder and J. Foo, arXiv:2102.11959v2, Proposition 2(1), eq. (21). -/
 theorem isEquivalent_totalSpectrum (w : ℝ) {p : ℝ} (hp0 : 0 ≤ p) (hp1 : p < 1) {j : ℕ}
@@ -489,9 +487,8 @@ theorem tendsto_mul_transitionSeries_atTop {p : ℝ} (hp0 : 0 ≤ p) (hp1 : p < 
     · exact (div_le_one h).2 hle
 
 /-- **The high-frequency power law** (eq. (24)). For `0 ≤ p < 1` and real `w, N`,
-`w N ∑_{k ≥ 0} p^k / ((j+k) (j+k+1)) ∼ (w / (1 - p)) N (1 / (j (j+1)))` as `j → ∞`: with
-`p = p₀`, the large-`N` fixed-time spectrum follows the skeleton's `1/j²` law with effective
-mutation rate `w / q₀`. (The source states it for `0 < p₀ < 1`.)
+`w N ∑_{k ≥ 0} p^k / ((j+k) (j+k+1)) ∼ (w / (1 - p)) N (1 / (j (j+1)))` as `j → ∞`; at `p = p₀` the
+factor `w / (1 - p)` is `w / q₀`. (The source states it for `0 < p₀ < 1`.)
 
 Source: E. B. Gunnarsson, K. Leder and J. Foo, arXiv:2102.11959v2, Section 4.2, eq. (24), and
 Appendix F. -/
@@ -531,10 +528,8 @@ theorem tendsto_transitionSeries_nhdsLT_one {j : ℕ} (hj : 1 ≤ j) :
     rw [Real.norm_of_nonneg (by have := hp.1.le; positivity)]
     exact div_le_div_of_nonneg_right (pow_le_one₀ hp.1.le hp.2.le) hd.le
 
-/-- **The low-frequency power law** (eq. (25)). For `j ≥ 1` and real `w, N`,
-`w N ∑_{k ≥ 0} p^k / ((j+k) (j+k+1)) ∼ w N / j` as `p → 1` from below: as the death-to-birth ratio
-`p₀` tends to `1`, the fixed-time spectrum approaches the `1/j` spectrum of a constant-size
-population.
+/-- **The `1/j` law as `p → 1`** (eq. (25)). For `j ≥ 1` and real `w, N`,
+`w N ∑_{k ≥ 0} p^k / ((j+k) (j+k+1)) ∼ w N / j` as `p → 1` from below.
 
 Source: E. B. Gunnarsson, K. Leder and J. Foo, arXiv:2102.11959v2, Section 4.2, eq. (25), and
 Appendix F. -/
@@ -548,10 +543,9 @@ theorem isEquivalent_transitionSeries_nhdsLT_one (w N : ℝ) {j : ℕ} (hj : 1 �
   simp only [Pi.mul_apply, Function.const_apply]
   field_simp
 
-/-- **The transition between power laws for a tumour** (eqs. (21), (24)). For the parameters `P`
+/-- **The high-frequency law at `p = p₀`** (eqs. (21), (24)). For the parameters `P`
 (`0 ≤ d₀ < r₀`), real `w` and natural `N`,
-`w N ∑_{k ≥ 0} p₀^k / ((j+k) (j+k+1)) ∼ (w / q₀) N (1 / (j (j+1)))` as `j → ∞`: the large-`N`
-fixed-time spectrum of the whole tumour follows the skeleton's `1/j²` law at high frequencies.
+`w N ∑_{k ≥ 0} p₀^k / ((j+k) (j+k+1)) ∼ (w / q₀) N (1 / (j (j+1)))` as `j → ∞`.
 
 Source: E. B. Gunnarsson, K. Leder and J. Foo, arXiv:2102.11959v2, Section 4.2, eq. (24). -/
 theorem BirthDeathParams.isEquivalent_spectrum_atTop (P : BirthDeathParams) (w : ℝ) (N : ℕ) :

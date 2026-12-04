@@ -20,26 +20,25 @@ public import Domains.Biology.CancerGenomics.TumorSiteFrequencySpectrum
 This file constructs the stochastic model of Gunnarsson, Leder and Foo from independent noise.
 Cells are the vertices of the infinite binary (Ulam–Harris) tree: the root `[]` is the
 tumour-initiating cell, and the two daughters of the cell `v` are `false :: v` and `true :: v`.
-Each cell `v` has three independent coordinates of the noise `ω : Noise`:
+Each cell `v` has three coordinates of the noise `ω : Noise`:
 
-* a uniform `ω.1 (v, 0)` giving its lifetime `-log (ω.1 (v, 0)) / (r₀ + d₀)`, exponential with rate
-  `r₀ + d₀`;
-* a uniform `ω.1 (v, 1)` deciding its fate at the end of its life: it divides into its two
+* `ω.1 (v, 0) ∈ [0, 1]`, which sets its lifetime `-log (ω.1 (v, 0)) / (r₀ + d₀)`;
+* `ω.1 (v, 1) ∈ [0, 1]`, which sets its fate at the end of its life: it divides into its two
   daughters if `ω.1 (v, 1) < r₀ / (r₀ + d₀)`, and dies otherwise;
-* a count `ω.2 v ∈ ℕ` of the new neutral mutations it acquires at its birth (the root acquires
-  none), with a law `μ` on `ℕ` of mean `w / 2`: each daughter strand acquires `w / 2` mutations on
-  average, so each division adds `w` on average (the infinite-sites model: every mutation is new).
+* `ω.2 v ∈ ℕ`, its number of new neutral mutations, acquired at its birth (`newMutations` makes it
+  `0` for the root; in the infinite-sites model every mutation is new).
 
-Under `noiseLaw μ` all coordinates are independent, the uniforms have Lebesgue law on `[0, 1]` and
-the counts have law `μ`. A cell is born when all its ancestors divided, is born at the end of its
-mother's life and lives on `[birth time, birth time + lifetime)`, so `population P ω t` is the size
-`Z₀(t)` of a binary birth–death process started from one cell, with division rate `r₀` and death
-rate `d₀`. A mutation acquired by the cell `v` is carried at time `t` by the living descendants of
-`v` (`v` included); `siteFrequencySpectrum P ω t j` is the number `S_j(t)` of mutations carried by
-exactly `j ≥ 1` cells, and `skeletonSiteFrequencySpectrum P ω t j` the number `S̃_j(t)` carried by
-exactly `j` skeleton cells (cells whose clone never dies out). Counts of cells are in `ℕ∞` and
-counts of mutations in `ℝ≥0∞`, so no value is truncated. The expectations of these spectra are
-stated in `WantedExt.Biology.CancerGenomics.TumorSiteFrequencySpectrumWanted`.
+The law `noiseLaw μ` is the product of the infinite product of Lebesgue measure on `[0, 1]` over the
+first two coordinates of all cells and the infinite product of a law `μ` on `ℕ` over the mutation
+counts; the wanted statements take `μ` of mean `w / 2`, the source's mean number of new mutations of
+a daughter cell. A cell is born when all its ancestors divided, is born at the end of its mother's
+life and lives on `[birth time, birth time + lifetime)`, and `population P ω t` is the number
+`Z₀(t)` of cells alive at time `t`. A mutation acquired by the cell `v` is carried at time `t` by
+the living descendants of `v` (`v` included); `siteFrequencySpectrum P ω t j` is the number `S_j(t)`
+of mutations carried by exactly `j ≥ 1` cells, and `skeletonSiteFrequencySpectrum P ω t j` the
+number `S̃_j(t)` carried by exactly `j` skeleton cells (cells whose clone never dies out). Counts of
+cells are in `ℕ∞` and counts of mutations in `ℝ≥0∞`, so no value is truncated. The expectations of
+these spectra are stated in `WantedExt.Biology.CancerGenomics.TumorSiteFrequencySpectrumWanted`.
 
 Source: E. B. Gunnarsson, K. Leder and J. Foo, "Exact site frequency spectra of neutrally evolving
 tumors: a transition between power laws reveals a signature of cell viability", Theoretical
