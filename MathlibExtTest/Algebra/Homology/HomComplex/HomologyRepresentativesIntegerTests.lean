@@ -12,6 +12,7 @@ import Mathlib.Algebra.Category.ModuleCat.Basic
 import Mathlib.Algebra.Category.ModuleCat.Limits
 import MathlibExt.Algebra.Homology.HomComplex.HomologyRepresentatives
 import MathlibExt.Algebra.Homology.HomologicalComplex.ConeBoundary
+import MathlibExt.Algebra.Homology.ShortComplex.CycleClassProjection
 import MathlibExt.Algebra.Homology.ZeroDifferentialHomology
 import Mathlib.Algebra.Homology.HomotopyCategory.DegreewiseSplit
 import Mathlib.Tactic.NormNum
@@ -607,11 +608,17 @@ private abbrev rawImageSection : Z ⟶ imageDiagram.X₃ := natUnit ≫ imageLef
 private lemma imageSplit_formula : imageSplit = (NatSplits 0).ofIso imageCompare.symm := by
   classical
   let h : ∃ n : ℕ, e.f n = e.f 0 := ⟨0, rfl⟩
-  have hn : Classical.choose h = 0 := e.injective_f (Classical.choose_spec h)
+  have hindex : ∀ (n : ℕ) (hn : e.f n = e.f 0),
+      (NatSplits n).ofIso (NatS.mapNatIso (e.extendFunctorCompEvalIso C hn)).symm =
+        (NatSplits 0).ofIso imageCompare.symm := by
+    intro n hn
+    have hn0 : n = 0 := e.injective_f hn
+    subst n
+    rfl
   dsimp only [imageSplit]
   unfold HomologicalComplex.extendDiagramSplitting
-  simp only [dif_pos h, hn]
-  rfl
+  simp only [dif_pos h]
+  exact hindex (Classical.choose h) (Classical.choose_spec h)
 
 private lemma image_r : imageSplit.r ≫ imageLeft.hom =
     imageMiddle.hom ≫ (biprod.fst : NatU ⊞ NatU ⟶ NatU).f 0 := by
@@ -676,10 +683,15 @@ private lemma rawImageSection_value :
       (biprod.snd : NatU ⊞ NatU ⟶ NatU).f 0 = 𝟙 (NatU.X 0) :=
     by simpa only [HomologicalComplex.comp_f, HomologicalComplex.id_f] using
       HomologicalComplex.congr_hom (biprod.inr_snd (X := NatU) (Y := NatU)) 0
+  have hleft : rawImageSection ≫ imageSplit.s ≫ imageMiddle.hom ≫
+      (biprod.snd : NatU ⊞ NatU ⟶ NatU).f 0 =
+        natUnit ≫ imageLeft.inv ≫ imageLeft.hom := by
+    simpa only [rawImageSection, Category.assoc, hb, Category.comp_id] using hs
+  have hcancel : natUnit ≫ imageLeft.inv ≫ imageLeft.hom = natUnit :=
+    (congrArg (fun m => natUnit ≫ m) imageLeft.inv_hom_id).trans
+      (Category.comp_id natUnit)
   have h : rawImageSection ≫ imageSplit.s ≫ imageMiddle.hom ≫
-      (biprod.snd : NatU ⊞ NatU ⟶ NatU).f 0 = natUnit := by
-    simpa only [rawImageSection, Category.assoc, Iso.inv_hom_id_assoc, hb,
-      Category.comp_id] using hs
+      (biprod.snd : NatU ⊞ NatU ⟶ NatU).f 0 = natUnit := hleft.trans hcancel
   have hunit : (rawImageSection ≫ imageSplit.s ≫ imageMiddle.hom ≫
       (biprod.snd : NatU ⊞ NatU ⟶ NatU).f 0) ≫ natCoordinate.hom = 𝟙 Z :=
     (congrArg (fun m => m ≫ natCoordinate.hom) h).trans natCoordinate.inv_hom_id
