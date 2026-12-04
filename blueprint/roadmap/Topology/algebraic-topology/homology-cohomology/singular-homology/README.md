@@ -13,3 +13,5 @@
 - [Homology exact sequences](homology-exact-sequences/README.md)
 - [Singular chains and homology](singular-chains-and-homology/README.md)
 - [The rational Hopf homology of a loop space](loop-homology-hopf-algebra.md)
+
+- [The integral absolute and relative induced-map dictionary](integral-native-model-comparisons/README.md)

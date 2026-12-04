@@ -84,3 +84,5 @@
 - [Subspace Chain Iso Subcomplex inv comp ambient naturality](subspace-chain-iso-subcomplex-inv-comp-a.md)
 - [Small Chain Homology Iso Subspace](small-chain-homology-iso-subspace.md)
 - [Small Chain Homology Iso Subspace naturality inclusion](small-chain-homology-iso-subspace-natura.md)
+
+- [Subspace chains as a one-member subordinate complex](singular-subspace-chain-comparisons/README.md)
