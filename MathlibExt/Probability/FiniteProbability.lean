@@ -79,6 +79,8 @@ its coverage under the posterior is definitional.
 - `covariance_prod_eq_zero`, `exists_covariance_eq_zero_prob_ne` : independence gives zero
   covariance, and the converse fails.
 - `expectation_sampleVarUnbiased` : Bessel's correction for i.i.d. finite samples.
+- `sampleMean_standardize`, `sampleVar_standardize` : standardized data have mean `0` and,
+  unless constant, variance `1`.
 - `normalEquations_iff`, `ols_unique_minimizer_iff`, `eq_olsEstimator_iff`,
   `olsEstimator_designMatrix` : least squares.
 - `measure_mem_pivotInterval`, `measure_mem_zInterval`,
@@ -521,6 +523,32 @@ lemma sum_sq_sub_sampleMean {ι : Type*} [Fintype ι] (x : ι → ℝ) :
   simp only [h, Finset.sum_add_distrib, Finset.sum_sub_distrib, ← Finset.mul_sum,
     Finset.sum_const, Finset.card_univ, nsmul_eq_mul, ← card_mul_sampleMean x]
   ring
+
+/-- The standardization `(x i - x̄) / s` of data `x : ι → ℝ`, with `x̄ = sampleMean x` and
+`s = √(sampleVar x)` the standard deviation with divisor `n = card ι`. Standardized data have mean
+`0` (`sampleMean_standardize`) and, unless `x` is constant, variance `1`
+(`sampleVar_standardize`); constant data standardize to `0`, by `x / 0 = 0`. -/
+noncomputable def standardize {ι : Type*} [Fintype ι] (x : ι → ℝ) (i : ι) : ℝ :=
+  (x i - sampleMean x) / Real.sqrt (sampleVar x)
+
+/-- Standardized data have mean `0`. -/
+lemma sampleMean_standardize {ι : Type*} [Fintype ι] (x : ι → ℝ) :
+    sampleMean (standardize x) = 0 := by
+  rw [sampleMean_eq_sum_div]
+  simp only [standardize, ← Finset.sum_div, sum_sub_sampleMean, zero_div]
+
+/-- Standardized data have variance `1` (with divisor `card ι`), unless the data are constant,
+that is, unless their variance is `0`. -/
+lemma sampleVar_standardize {ι : Type*} [Fintype ι] {x : ι → ℝ} (hx : sampleVar x ≠ 0) :
+    sampleVar (standardize x) = 1 := by
+  have hv : 0 ≤ sampleVar x := by
+    unfold sampleVar
+    positivity
+  have hs : Real.sqrt (sampleVar x) ^ 2 = sampleVar x := Real.sq_sqrt hv
+  unfold sampleVar
+  simp only [sampleMean_standardize, sub_zero, standardize, div_pow, hs, ← Finset.sum_div]
+  rw [div_right_comm]
+  exact div_self hx
 
 /-- The sample mean is the expectation under the empirical weight `(card ι)⁻¹`. -/
 lemma sampleMean_eq_expectation {ι : Type*} [Fintype ι] (x : ι → ℝ) :

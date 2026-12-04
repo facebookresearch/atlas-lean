@@ -15,6 +15,7 @@ public import Mathlib.Data.Set.Card
 public import Mathlib.NumberTheory.ArithmeticFunction.Misc
 public import Mathlib.RingTheory.PowerSeries.Expand
 public import MathlibExt.Combinatorics.Enumerative.Partition.Overpartition
+public import MathlibExt.NumberTheory.GlaisherOverpartitionDivisors
 public import MathlibExt.NumberTheory.GlaisherPartitionSigmaConvolutionModFive
 public import MathlibExt.RingTheory.PowerSeries.SeriesDivisorCalculus
 public import MathlibExt.RingTheory.PowerSeries.SeriesDivisorInverseConvolution
@@ -272,38 +273,6 @@ public theorem_wanted sigma_triangular_shift_sum_mod_five (n : ℕ) (hn : 0 < n)
     ∑ j ∈ Finset.range (n + 1), σ₁ (2 * n + 1 - j * (j + 1)) ≡
       (if ∃ k : ℕ, 5 * k * (k + 1) / 2 = n then 1 else 0) [ZMOD 5]
 
-/-- **Overpartition formulas for a divisor sum with odd cofactors.** Let $n$ be a natural number.
-Write $\sigma(m)$ for the sum of the positive divisors of $m$, $\sigma(m/2)$ for $\sigma$
-evaluated at $m/2$ when $m$ is even and for $0$ when $m$ is odd, and $d_D(m)$ for the sum of the
-divisors $d$ of $m$ with $m/d$ odd, with $\sigma(0) = d_D(0) = 0$; let $\bar p(m)$ be the number
-of overpartitions of $m$. Then $2 d_D(n) = 2(\sigma(n) - \sigma(n/2)) = n\,\bar p(n) +
-2\sum_{i \ge 1,\ i^2 \le n} (-1)^i (n - i^2)\,\bar p(n - i^2)$ and
-$2\sum_{i=1}^{n} d_D(n-i)\,d_D(i) =
-\sum_{i \ge 1,\ i^2 \le n} (-1)^{i+1} i^2 (n - i^2)\,\bar p(n - i^2)$.
-
-Source: Hartosh Singh Bal and Gaurav Bhatnagar, *Glaisher's Divisors and Infinite
-Products*, Journal of Integer Sequences 27 (2024), Article 24.1.6, Theorem 26
-(`jis-2024-24.1.6-thm-26`). -/
-public theorem_wanted overpartition_glaisher_dD_formulas (n : ℕ) :
-    (2 * (dD n) = 2 * ((σ₁ n) - σdiv 2 n) ∧
-      2 * ((σ₁ n) - σdiv 2 n) = (n : ℤ) * pbar n +
-        2 * ∑ i ∈ Finset.Icc 1 n with i ^ 2 ≤ n,
-          (-1) ^ i * ((n : ℤ) - (i : ℤ) ^ 2) * pbar (n - i ^ 2)) ∧
-    2 * ∑ i ∈ Finset.Icc 1 n, (dD (n - i)) * dD i =
-      ∑ i ∈ Finset.Icc 1 n with i ^ 2 ≤ n,
-        (-1) ^ (i + 1) * (i : ℤ) ^ 2 * ((n : ℤ) - (i : ℤ) ^ 2) * pbar (n - i ^ 2)
-
-/-- **Overpartitions modulo $8$ and a convolution of divisor sums.** Let $\bar p(k)$ be the
-number of overpartitions of $k$, and let $d_D(k)$ be the sum of the divisors $d$ of $k$ for which
-$k/d$ is odd. Then $\bar p(4m+3) \equiv 0 \pmod 8$ for every natural number $m$ if and only if
-$\sum_{i=1}^{4m-1} d_D(i)\,d_D(4m-i) \equiv 0 \pmod 4$ for every natural number $m$.
-
-Source: Hartosh Singh Bal and Gaurav Bhatnagar, *Glaisher's Divisors and Infinite
-Products*, Journal of Integer Sequences 27 (2024), Article 24.1.6, Theorem 30
-(`jis-2024-24.1.6-thm-30`). -/
-public theorem_wanted overpartition_mod_eight_iff_dD_convolution :
-    (∀ m : ℕ, Nat.card (Nat.Overpartition (4 * m + 3)) ≡ 0 [MOD 8]) ↔
-      ∀ m : ℕ, ∑ i ∈ Finset.Ioo 0 (4 * m), (dD i) * dD (4 * m - i) ≡ 0 [ZMOD 4]
 
 end
 

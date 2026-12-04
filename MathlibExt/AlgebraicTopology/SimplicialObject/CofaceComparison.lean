@@ -10,35 +10,30 @@ LICENSE file in the root directory of this source tree.
 -- Author: @toskua
 module
 
-public import MathlibExt.AlgebraicTopology.SimplicialObject.CosimplicialCupAssociativity
-public import MathlibExt.Algebra.Category.Grp.MonoidalPreadditive
-public import MathlibExt.Algebra.Homology.GradedPairingHomology
 public import Mathlib.AlgebraicTopology.AlternatingFaceMapComplex
-public import Mathlib.Algebra.Category.Grp.Abelian
-public import Mathlib.CategoryTheory.Monoidal.Limits.Colimits
+public import Mathlib.AlgebraicTopology.SimplexCategory.MorphismProperty
 
 /-!
-# Coface comparisons and alternating cochain pairings
+# Coface comparisons and alternating complex maps
 
 For cosimplicial objects A and B in a category C, a coface comparison consists of maps e_n : Aⁿ
 → Bⁿ satisfying δ_i^A ≫ e_{n+1} = e_n ≫ δ_i^B. It is natural for all injective simplex maps. In
 a preadditive category these components form a map of alternating coface complexes, with
 differential ∑_i (−1)^i δ_i; degreewise isomorphisms give an isomorphism of these complexes.
 
-Coface comparisons transport front/back Alexander–Whitney pairings when the degreewise tensor
-squares commute. For cosimplicial abelian groups, signed cochain pairings given by these
-formulas induce the corresponding natural cohomology pairings. The coefficient categories of the
-functor-transport construction may have independent universes.
+Degreewise coface isomorphisms induce isomorphisms of the alternating complexes. Natural
+isomorphisms of coefficient functors transport this data, with independent coefficient-category
+universes. Front/back pairings and their cohomology specializations use this generic interface
+in the corresponding cup and homology modules.
 -/
 
 @[expose] public section
 noncomputable section
 set_option autoImplicit false
-universe uC vC uD vD uE vE s
+universe uC vC uD vD uE vE
 open CategoryTheory CategoryTheory.Limits AlgebraicTopology
 
-open MonoidalCategory
-open scoped BigOperators TensorProduct
+open scoped BigOperators
 
 namespace AlgebraicTopology.CosimplicialCup
 
@@ -48,9 +43,8 @@ variable {C : Type uC} [Category.{vC} C]
 Aⁿ → Bⁿ for n ∈ ℕ such that δ_i^A ≫ e_{n+1} = e_n ≫ δ_i^B for every i ∈ Fin(n+2). Compatibility
 with codegeneracies is not part of this data. -/
 structure CofaceComparison (A B : CosimplicialObject C) where
-  /-- Let C be a category, A,B cosimplicial objects, and e a coface comparison. For n ∈ ℕ, e.app(n)
-  is
-its map A([n]) → B([n]) in cosimplicial degree n. -/
+  /-- Let C be a category, A,B cosimplicial objects, and e a coface comparison. The component
+  e.app(n) is its map A([n]) → B([n]) in cosimplicial degree n. -/
   app (n : ℕ) : A.obj (SimplexCategory.mk n) ⟶ B.obj (SimplexCategory.mk n)
   /-- Let C be a category and e : A → B a coface comparison between cosimplicial objects. For n ∈ ℕ
 and i ∈ Fin(n+2), its coface law is δ_i^A ≫ e_{n+1} = e_n ≫ δ_i^B as maps Aⁿ → B^{n+1}. -/
@@ -94,57 +88,12 @@ def CofaceComparison.alternatingMap [Preadditive C] {A B : CosimplicialObject C}
     intro i _
     rw [Preadditive.comp_zsmul, Preadditive.zsmul_comp, e.coface n i]
 
-private theorem frontMono (p q n : ℕ) (h : p + q = n) :
-    Mono (AlexanderWhitney.frontInclusion p q n h) := by
-  apply SimplexCategory.mono_iff_injective.mpr
-  intro i j hij
-  apply Fin.ext
-  have hv := congrArg Fin.val hij
-  simpa only [AlexanderWhitney.frontInclusion_toOrderHom] using hv
-
-private theorem backMono (p q n : ℕ) (h : p + q = n) :
-    Mono (AlexanderWhitney.backInclusion p q n h) := by
-  apply SimplexCategory.mono_iff_injective.mpr
-  intro i j hij
-  apply Fin.ext
-  have hv := congrArg Fin.val hij
-  simp only [AlexanderWhitney.backInclusion_toOrderHom] at hv
-  omega
-
-set_option backward.isDefEq.respectTransparency.types false in
-/-- Let C be monoidal, A,A′,B,B′,D,D′ cosimplicial objects, and a,b,c coface comparisons between the
-respective pairs. Let m_n : Aⁿ⊗Bⁿ → Dⁿ and m′_n : A′ⁿ⊗B′ⁿ → D′ⁿ satisfy (a_n⊗b_n) ≫ m′_n = m_n ≫
-c_n in every degree. For p,q,n ∈ ℕ with p+q=n, the front/back pairings satisfy (a_p⊗b_q) ≫
-AW(m′)_{p,q} = AW(m)_{p,q} ≫ c_n. No coface law on m or m′ is required for this comparison. -/
-theorem awPair_cofaceComparison [MonoidalCategory C]
-    {A A' B B' D D' : CosimplicialObject C}
-    (a : CofaceComparison A A') (b : CofaceComparison B B')
-    (c : CofaceComparison D D')
-    (m : ∀ n, A.obj (SimplexCategory.mk n) ⊗ B.obj (SimplexCategory.mk n) ⟶
-      D.obj (SimplexCategory.mk n))
-    (m' : ∀ n, A'.obj (SimplexCategory.mk n) ⊗ B'.obj (SimplexCategory.mk n) ⟶
-      D'.obj (SimplexCategory.mk n))
-    (hm : ∀ n, (a.app n ⊗ₘ b.app n) ≫ m' n = m n ≫ c.app n)
-    (p q n : ℕ) (h : p + q = n) :
-    (a.app p ⊗ₘ b.app q) ≫ awPair A' B' D' m' p q n h =
-      awPair A B D m p q n h ≫ c.app n := by
-  let f := AlexanderWhitney.frontInclusion p q n h
-  let g := AlexanderWhitney.backInclusion p q n h
-  let : Mono f := frontMono p q n h
-  let : Mono g := backMono p q n h
-  have ha := a.naturality_mono f
-  have hb := b.naturality_mono g
-  unfold awPair
-  rw [← Category.assoc, tensorHom_comp_tensorHom, ← ha, ← hb,
-    ← tensorHom_comp_tensorHom, Category.assoc, hm n, ← Category.assoc]
-
 /-- Let C be a category and A,B cosimplicial objects. A CofaceIso consists of isomorphisms e_n : Aⁿ
 ≅ Bⁿ for all n ∈ ℕ whose forward maps satisfy δ_i^A ≫ e_{n+1}.hom = e_n.hom ≫ δ_i^B for i ∈
 Fin(n+2). -/
 structure CofaceIso (A B : CosimplicialObject C) where
-  /-- Let C be a category, A,B cosimplicial objects and e a coface-compatible isomorphism. For n ∈
-  ℕ,
-e.app(n) is the isomorphism A([n]) ≅ B([n]) in degree n. -/
+  /-- Let C be a category, A,B cosimplicial objects and e a coface-compatible isomorphism.
+  The component e.app(n) is the isomorphism A([n]) ≅ B([n]) in degree n. -/
   app (n : ℕ) : A.obj (SimplexCategory.mk n) ≅ B.obj (SimplexCategory.mk n)
   /-- Let C be a category and e a coface-compatible degreewise isomorphism between cosimplicial
 objects A,B. For n ∈ ℕ and i ∈ Fin(n+2), δ_i^A ≫ e_{n+1}.hom = e_n.hom ≫ δ_i^B. -/
@@ -188,45 +137,6 @@ def CofaceIso.alternatingIso [Preadditive C] {A B : CosimplicialObject C}
     change (e.app n).inv ≫ (e.app n).hom = 𝟙 _
     exact (e.app n).inv_hom_id
 
-section Homology
-
-variable {A A' B B' D D' : CosimplicialObject AddCommGrpCat.{s}}
-
-set_option backward.isDefEq.respectTransparency.types false in
-/-- Let A,A′,B,B′,D,D′ be cosimplicial abelian groups with coface comparisons a,b,c. Let P and Q be
-signed cochain pairings of their alternating complexes, with components given by front/back
-formulas from degreewise maps m_n and m′_n. Assume (a_n⊗b_n) ≫ m′_n = m_n ≫ c_n for every n. For
-p,q ∈ ℕ, the induced cohomology pairings satisfy (H^p(Alt(a))⊗H^q(Alt(b))) ≫ Q_H = P_H ≫
-H^{p+q}(Alt(c)), as maps H^p(Alt(A))⊗_ℤH^q(Alt(B)) → H^{p+q}(Alt(D′)). -/
-theorem pairHomology_cofaceComparison
-    (a : CofaceComparison A A') (b : CofaceComparison B B')
-    (c : CofaceComparison D D')
-    (P : HomologicalComplex.CochainGradedPairing
-      (AlternatingCofaceMapComplex.obj A) (AlternatingCofaceMapComplex.obj B)
-      (AlternatingCofaceMapComplex.obj D))
-    (Q : HomologicalComplex.CochainGradedPairing
-      (AlternatingCofaceMapComplex.obj A') (AlternatingCofaceMapComplex.obj B')
-      (AlternatingCofaceMapComplex.obj D'))
-    (m : ∀ n, A.obj (SimplexCategory.mk n) ⊗ B.obj (SimplexCategory.mk n) ⟶
-      D.obj (SimplexCategory.mk n))
-    (m' : ∀ n, A'.obj (SimplexCategory.mk n) ⊗ B'.obj (SimplexCategory.mk n) ⟶
-      D'.obj (SimplexCategory.mk n))
-    (hP : ∀ p q, P.pair p q = awPair A B D m p q (p + q) rfl)
-    (hQ : ∀ p q, Q.pair p q = awPair A' B' D' m' p q (p + q) rfl)
-    (hm : ∀ n, (a.app n ⊗ₘ b.app n) ≫ m' n = m n ≫ c.app n)
-    (p q : ℕ) :
-    (HomologicalComplex.homologyMap a.alternatingMap p ⊗ₘ
-        HomologicalComplex.homologyMap b.alternatingMap q) ≫ Q.pairHomology p q =
-      P.pairHomology p q ≫
-        HomologicalComplex.homologyMap c.alternatingMap (p + q) := by
-  apply HomologicalComplex.CochainGradedPairing.pairHomology_naturality P Q
-    a.alternatingMap b.alternatingMap c.alternatingMap
-  intro i j
-  change P.pair i j ≫ c.app (i + j) = (a.app i ⊗ₘ b.app j) ≫ Q.pair i j
-  rw [hP i j, hQ i j]
-  exact (awPair_cofaceComparison a b c m m' hm i j (i + j) rfl).symm
-
-end Homology
 
 set_option backward.isDefEq.respectTransparency.types false in
 /-- Let C,D,E be categories, A a cosimplicial C-object, B a cosimplicial D-object, J : C → D, Γ : C
