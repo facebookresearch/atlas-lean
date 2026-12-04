@@ -142,12 +142,15 @@ example : loopGraph.IsPathBetween 0 3 [0, 1, 3] := ⟨⟨by decide, rfl, rfl⟩,
 /-- A walk that repeats `1` is no path (negative instance). -/
 example : ¬ loopGraph.IsPathBetween 0 3 [0, 1, 2, 1, 3] := fun h => absurd h.2 (by decide)
 
-/-- `0` reaches `2` (positive instance of `Reaches`). -/
-example : loopGraph.Reaches 0 2 := ⟨[0, 1, 2], by decide, rfl, rfl⟩
+/-- `0` reaches `2` through the walk `[0, 1, 2]` (positive instance of
+`reflTransGen_iff_exists_isWalkBetween`). -/
+example : Relation.ReflTransGen loopGraph.Adj 0 2 :=
+  reflTransGen_iff_exists_isWalkBetween.2 ⟨[0, 1, 2], by decide, rfl, rfl⟩
 
 /-- The sink `3` reaches only itself, so not `0` (negative instance). -/
-theorem not_reaches_three_zero : ¬ loopGraph.Reaches 3 0 := by
-  rintro ⟨w, hw⟩
+theorem not_reaches_three_zero : ¬ Relation.ReflTransGen loopGraph.Adj 3 0 := by
+  intro h
+  obtain ⟨w, hw⟩ := reflTransGen_iff_exists_isWalkBetween.1 h
   have := last_mem_of_closed (H := loopGraph) (S := {3})
     (fun x y hx hxy => by
       simp only [Set.mem_singleton_iff] at hx
@@ -165,12 +168,14 @@ theorem loopGraph_isSTGraph : loopGraph.IsSTGraph 0 3 where
   sink := by decide
   sink_unique := by decide
   reaches_from_source v := by
+    refine reflTransGen_iff_exists_isWalkBetween.2 ?_
     fin_cases v
     · exact ⟨[0], by decide, rfl, rfl⟩
     · exact ⟨[0, 1], by decide, rfl, rfl⟩
     · exact ⟨[0, 1, 2], by decide, rfl, rfl⟩
     · exact ⟨[0, 1, 3], by decide, rfl, rfl⟩
   reaches_to_sink v := by
+    refine reflTransGen_iff_exists_isWalkBetween.2 ?_
     fin_cases v
     · exact ⟨[0, 1, 3], by decide, rfl, rfl⟩
     · exact ⟨[1, 3], by decide, rfl, rfl⟩
@@ -178,8 +183,9 @@ theorem loopGraph_isSTGraph : loopGraph.IsSTGraph 0 3 where
     · exact ⟨[3], by decide, rfl, rfl⟩
 
 /-- In `strandGraph` the vertex `2` does not reach `1`. -/
-theorem strand_not_reaches : ¬ strandGraph.Reaches 2 1 := by
-  rintro ⟨w, hw⟩
+theorem strand_not_reaches : ¬ Relation.ReflTransGen strandGraph.Adj 2 1 := by
+  intro h
+  obtain ⟨w, hw⟩ := reflTransGen_iff_exists_isWalkBetween.1 h
   have := last_mem_of_closed (H := strandGraph) (S := {2, 3})
     (fun x y hx hxy => by
       simp only [Set.mem_insert_iff, Set.mem_singleton_iff] at hx ⊢
@@ -316,7 +322,7 @@ example : loopGraph.tDomTreePath 3 2 ≠ [2, 3] := by
   rw [tDomTreePath_two]
   decide
 
-/-- The extension of `2` is not the walk `[0, 1, 2, 3]` (negative instance). -/
+/-- The extension of `2` is not the list `[0, 1, 2, 3]` (negative instance). -/
 example : loopGraph.extension 0 3 2 ≠ [0, 1, 2, 3] := by
   rw [extension_two]
   decide
@@ -340,7 +346,7 @@ example : loopGraph.IsSequence [1, 1] :=
 /-- `[3, 0]` is no sequence: `3` does not reach `0` (negative instance). -/
 example : ¬ loopGraph.IsSequence [3, 0] := fun h => by
   obtain ⟨p, hp⟩ := List.isChain_pair.1 h
-  exact not_reaches_three_zero ⟨p, hp.1⟩
+  exact not_reaches_three_zero (reflTransGen_iff_exists_isWalkBetween.2 ⟨p, hp.1⟩)
 
 /-- One walk through every vertex is a walk cover of all vertices (positive instance). -/
 theorem cover_univ : loopGraph.IsWalkCover 0 3 Set.univ {[0, 1, 2, 1, 3]} := by
@@ -358,7 +364,7 @@ example : ¬ loopGraph.IsWalkCover 0 3 {2} {[0, 1, 3]} := fun h => by
 example (P : Set (List (Fin 4))) : ¬ strandGraph.IsWalkCover 0 1 {2} P := fun h => by
   obtain ⟨w, hw, h2⟩ := h.2 2 rfl
   obtain ⟨l, r, rfl⟩ := List.append_of_mem h2
-  exact strand_not_reaches ⟨_, walk_suffix (h.1 _ hw)⟩
+  exact strand_not_reaches (reflTransGen_iff_exists_isWalkBetween.2 ⟨_, walk_suffix (h.1 _ hw)⟩)
 
 /-- Every vertex set of an `s`-`t` graph has a walk cover. -/
 example : ∃ P, loopGraph.IsWalkCover 0 3 {1, 2} P :=
