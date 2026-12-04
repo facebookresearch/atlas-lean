@@ -25,7 +25,7 @@ sources
 `ν(φ) u = -∇P + μ ∇φ`, `div u = S`, `φₜ + div(φ u) = Δμ + S + R`, `μ = -Δφ + Ψ'(φ)`,
 with `u · n = ∂ₙ μ = ∂ₙ φ = 0` on `∂Ω` and `φ(0) = φ₀`. Here `S` is a given mass exchange of zero
 spatial mean and `R` is a distributed control (a drug or nutrient supply). The potential is the
-singular double well `Ψ(s) = F(s) - Θ₀ s² / 2` (`potential`) with `F` satisfying the source's
+singular potential `Ψ(s) = F(s) - Θ₀ s² / 2` (`potential`) with `F` satisfying the source's
 (A1) and (A1)′ (`IsSingularPotential`), the Flory–Huggins potential (`floryHuggins`) being the
 model case (`isSingularPotential_floryHuggins`), and the viscosity `ν` is unmatched
 (`IsViscosity`).
@@ -34,7 +34,8 @@ This file sets up the domain (`SmoothDomain`), the potential and viscosity hypot
 sources and initial data, the mean constraint, the strong solutions of the state system
 (`Model.IsStrongSolution`) and the weak solutions of the backward adjoint system of the control
 problem (`Model.IsAdjointState`). It proves that the Flory–Huggins potential satisfies (A1) and
-(A1)′ and is a symmetric double well, and that the source's literal reading of (A2) is
+(A1)′ and that the resulting `Ψ` is even with `Ψ''(0) < 0` and `Ψ''(s) → +∞` as `s → 1⁻`, and
+that the source's literal reading of (A2) is
 unsatisfiable (`not_literal_viscosity_bounds`). The control problem is in
 `Domains.Biology.CancerGenomics.CahnHilliardDarcyControl`; the well-posedness, existence and
 optimality theorems are in `WantedExt.Biology.CancerGenomics.CahnHilliardDarcyControlWanted`.
@@ -67,11 +68,10 @@ open MathlibExt.Analysis.PDE.CylinderSobolev
 
 /-! ### The domain -/
 
-/-- **Bounded planar domain with smooth boundary.** A domain `Ω = {x ∈ ℝ² | ρ(x) < 0}` given by a
-smooth defining function `ρ : ℝ² → ℝ` whose derivative does not vanish on `{ρ = 0}`, which is then
-the boundary `∂Ω`, a smooth curve; `Ω` is bounded and connected. Every bounded domain with `C^∞`
-boundary has such a defining function, and conversely. This is the setting "`Ω ⊂ ℝ²` a bounded
-domain with smooth boundary `∂Ω`" of Abatangelo, Cavaterra, Grasselli and Wu.
+/-- **Bounded planar domain with smooth boundary.** A set `Ω = {x ∈ ℝ² | ρ(x) < 0}` given by a
+`C^∞` function `ρ : ℝ² → ℝ` whose derivative does not vanish at any point of `{ρ = 0}`, with `Ω`
+bounded and connected. It models the domain "`Ω ⊂ ℝ²` a bounded domain with smooth boundary `∂Ω`"
+of the source.
 
 Source: M. Abatangelo, C. Cavaterra, M. Grasselli and H. Wu, "Optimal distributed control for a
 Cahn-Hilliard-Darcy system with mass sources, unmatched viscosities and singular potential",
@@ -86,7 +86,10 @@ structure SmoothDomain where
 
 namespace SmoothDomain
 
-/-- **The domain as a set.** `Ω = {x | ρ(x) < 0}`. -/
+/-- **The domain as a set.** `Ω = {x ∈ ℝ² | ρ(x) < 0}` for the defining function `ρ`.
+
+Source: M. Abatangelo, C. Cavaterra, M. Grasselli and H. Wu, arXiv:2308.01569v3 (2024), Theorem
+3.1 (the domain `Ω`). -/
 def carrier (D : SmoothDomain) : Set (E 2) :=
   {x | D.ρ x < 0}
 
@@ -106,8 +109,8 @@ end SmoothDomain
 
 /-! ### The potential and the viscosity -/
 
-/-- **Singular double-well potential.** `Ψ(s) = F(s) - Θ₀ s² / 2`, the free-energy density of the
-model, with `F` the convex singular part.
+/-- **Singular potential.** `Ψ(s) = F(s) - Θ₀ s² / 2`, the free-energy density of the
+model, with `F` its singular part.
 
 Source: M. Abatangelo, C. Cavaterra, M. Grasselli and H. Wu, arXiv:2308.01569v3 (2024), (3.1). -/
 noncomputable def potential (F : ℝ → ℝ) (Θ₀ s : ℝ) : ℝ :=
@@ -138,8 +141,8 @@ def IsSingularPotential (F : ℝ → ℝ) (Θ Θ₀ : ℝ) : Prop :=
         0 ≤ iteratedDeriv 3 F s * s ∧ 0 < iteratedDeriv 4 F s) ∧
     ∃ C : ℝ, 0 < C ∧ ∀ s ∈ Ioo (-1 : ℝ) 1, |iteratedDeriv 2 F s| ≤ C * Real.exp (C * |deriv F s|)
 
-/-- **Flory–Huggins mixing entropy.** `F(s) = Θ/2 [(1 + s) ln(1 + s) + (1 - s) ln(1 - s)]`; with
-`0 ln 0 = 0` its values at `s = ±1` are those of its continuous extension, `Θ ln 2`.
+/-- **Flory–Huggins mixing entropy.** `F(s) = Θ/2 [(1 + s) ln(1 + s) + (1 - s) ln(1 - s)]`, read
+at `s = ±1` with `0 · ln 0 = 0`.
 
 Source: M. Abatangelo, C. Cavaterra, M. Grasselli and H. Wu, arXiv:2308.01569v3 (2024), (3.2). -/
 noncomputable def floryHuggins (Θ s : ℝ) : ℝ :=
@@ -307,8 +310,8 @@ private theorem one_div_le_exp_abs {s : ℝ} (hs : s ∈ Ioo (-1 : ℝ) 1) :
 
 /-- **The Flory–Huggins potential satisfies (A1) and (A1)′.** For `0 < Θ < Θ₀`, the mixing entropy
 `F(s) = Θ/2 [(1 + s) ln(1 + s) + (1 - s) ln(1 - s)]` satisfies the assumptions (A1) and (A1)′ of
-Abatangelo, Cavaterra, Grasselli and Wu, with `κ = 1/2` and `C = Θ + 2/Θ`; it is the model case of
-the singular potential.
+Abatangelo, Cavaterra, Grasselli and Wu, with `κ = 1/2` and `C = Θ + 2/Θ`: the physically relevant
+case of the source's Remark 3.1.
 
 Source: M. Abatangelo, C. Cavaterra, M. Grasselli and H. Wu, arXiv:2308.01569v3 (2024), Remarks
 3.1 and 3.3. -/
@@ -399,15 +402,13 @@ theorem isSingularPotential_floryHuggins {Θ Θ₀ : ℝ} (hΘ : 0 < Θ) (hΘ₀
       _ ≤ Θ * Real.exp |L| := by gcongr
       _ ≤ (Θ + 2 / Θ) * Real.exp ((Θ + 2 / Θ) * |Θ / 2 * L|) := by gcongr
 
-/-- **The Flory–Huggins potential is a symmetric double well.** For
-`Ψ(s) = F(s) - Θ₀ s²/2` with `F = floryHuggins Θ`: `Ψ(-s) = Ψ(s)`, `Ψ'(0) = 0`, and
-`Ψ''(0) = Θ - Θ₀ < 0` when `Θ < Θ₀`, so `0` is a local maximum between two wells, while
-`Ψ''(s) = Θ/(1 - s²) - Θ₀ → +∞` as `s → 1⁻` (and, by symmetry, as `s → -1⁺`). For
-`0 < Θ < Θ₀` the source describes `Ψ` as a double well with two minima between the pure phases.
+/-- **Symmetry and curvature of the Flory–Huggins potential.** Let `F = floryHuggins Θ`,
+`Ψ(s) = F(s) - Θ₀ s²/2`, `Ψ' = F' - Θ₀ s` and `Ψ'' = F'' - Θ₀`. For `0 < Θ < Θ₀`:
+`Ψ(-s) = Ψ(s)` for every `s`, `Ψ'(0) = 0`, `Ψ''(0) = Θ - Θ₀ < 0`, and `Ψ''(s) → +∞` as `s → 1⁻`.
 
 Source: M. Abatangelo, C. Cavaterra, M. Grasselli and H. Wu, arXiv:2308.01569v3 (2024), (1.2)
-and the paragraph after it. -/
-theorem potential_floryHuggins_doubleWell {Θ Θ₀ : ℝ} (hΘ : 0 < Θ) (hΘ₀ : Θ < Θ₀) :
+and Remark 3.1. -/
+theorem potential_floryHuggins_symmetric_curvature {Θ Θ₀ : ℝ} (hΘ : 0 < Θ) (hΘ₀ : Θ < Θ₀) :
     (∀ s, potential (floryHuggins Θ) Θ₀ (-s) = potential (floryHuggins Θ) Θ₀ s) ∧
       deriv (floryHuggins Θ) 0 - Θ₀ * 0 = 0 ∧
       iteratedDeriv 2 (floryHuggins Θ) 0 - Θ₀ < 0 ∧
@@ -507,10 +508,11 @@ namespace Model
 
 variable (M : Model)
 
-/-- **Space-time cylinder.** `Q = Ω × (0, T)`, written time first as `(0, T) × Ω`.
+/-- **Space-time domain `Q` of the model.** `Q = Ω × (0, T)`, written time first as the
+cylinder `(0, T) × Ω` (`cylinder`).
 
 Source: M. Abatangelo, C. Cavaterra, M. Grasselli and H. Wu, arXiv:2308.01569v3 (2024), Section
-2. -/
+2 (`Q = Ω × (0, T)`). -/
 def Q : Set (ℝ × E 2) :=
   cylinder M.T M.Ω.carrier
 
@@ -534,7 +536,7 @@ noncomputable def sourceNorm (S : ℝ → E 2 → ℝ) : ℝ≥0∞ :=
     timeDerivNorm 0 M.T M.Ω.carrier S
 
 /-- **Admissible initial datum.** `φ₀ ∈ H²_N(Ω) = {v ∈ H²(Ω) | ∂ₙ v = 0 on ∂Ω}` with mean
-`φ̄₀ ∈ (-1, 1)`, `|φ₀| < 1` almost everywhere (so that `F'(φ₀)` is defined), and
+`φ̄₀ ∈ (-1, 1)`, `|φ₀| < 1` almost everywhere, and
 `μ̃₀ = -Δφ₀ + F'(φ₀) ∈ H¹(Ω)`.
 
 Source: M. Abatangelo, C. Cavaterra, M. Grasselli and H. Wu, arXiv:2308.01569v3 (2024), Theorem
@@ -555,8 +557,7 @@ def InitialBound (φ₀ : E 2 → ℝ) (K : ℝ) : Prop :=
       sobolevNorm 1 2 M.Ω.carrier (fun x => -L x + deriv M.F (φ₀ x)) ≤ ENNReal.ofReal K
 
 /-- **Mean constraint (3.3).** `|φ̄₀ + ∫₀ᵗ R̄(τ) dτ| ≤ 1 - δ` for every `t ∈ [0, T]`, where `v̄` is
-the spatial mean over `Ω` (`spatialMean`). Since `S` has zero mean, `d/dt φ̄ = R̄`, so this keeps
-the mean of `φ` away from the pure phases.
+the spatial mean over `Ω` (`spatialMean`).
 
 Source: M. Abatangelo, C. Cavaterra, M. Grasselli and H. Wu, arXiv:2308.01569v3 (2024), (3.3). -/
 def MeanConstraint (φ₀ : E 2 → ℝ) (R : ℝ → E 2 → ℝ) (δ : ℝ) : Prop :=
@@ -567,12 +568,15 @@ def MeanConstraint (φ₀ : E 2 → ℝ) (R : ℝ → E 2 → ℝ) (δ : ℝ) : 
 the Cahn–Hilliard–Darcy system with mass source `S`, control `R` and initial datum `φ₀`:
 * regularity: `u ∈ L^∞(0, T; H¹(Ω))`, `P ∈ L^∞(0, T; H²(Ω) ∩ L²₀(Ω))`,
   `φ ∈ C([0, T]; H³(Ω)) ∩ L²(0, T; H⁵(Ω)) ∩ H¹(0, T; H¹(Ω))`,
-  `μ ∈ C([0, T]; H¹(Ω)) ∩ L²(0, T; H³(Ω)) ∩ H¹(0, T; (H¹(Ω))')`, `Ψ''(φ) ∈ L^∞(0, T; L^p(Ω))`
-  for every `p ∈ [2, ∞)`, and `|φ| < 1` almost everywhere in `Q`;
-* almost everywhere in `Q`, with the weak derivatives `∇P`, `∇φ`, `∇μ`, `∇u`, `Δφ`, `Δμ` and
-  `∂ₜφ`: `ν(φ) u = -∇P + μ ∇φ`, `div u = S`, `∂ₜφ + div(φ u) = Δμ + S + R` and
-  `μ = -Δφ + Ψ'(φ)`, `Ψ'(s) = F'(s) - Θ₀ s`; here `div(φ u)` is written `u · ∇φ + φ div u`, the
-  product rule for `φ(t) ∈ H³(Ω) ⊆ W^{1,∞}(Ω)` and `u(t) ∈ H¹(Ω)`;
+  `μ ∈ C([0, T]; H¹(Ω)) ∩ L²(0, T; H³(Ω))` with `‖∂ₜμ‖_{L²(0,T;(H¹(Ω))')} < ∞` in the sense of
+  `dualTimeDerivNorm`, `Ψ''(φ) = F''(φ) - Θ₀ ∈ L^∞(0, T; L^p(Ω))` for every `p ∈ [2, ∞)`, and
+  `|φ| < 1` almost everywhere in `Q`;
+* there are `∇P`, `∇φ`, `∇μ`, `∇u`, `Δφ`, `Δμ` and `∂ₜφ` in `L²(Q)` such that, for almost every
+  `t`, `∇P(t)`, `∇φ(t)`, `∇μ(t)`, `∇u(t)` are weak partial derivatives and `Δφ(t)`, `Δμ(t)` weak
+  Laplacians on `Ω` of `P(t)`, `φ(t)`, `μ(t)`, `u(t)`, `∂ₜφ` is a weak time derivative of `φ` on
+  `Q`, and almost everywhere in `Q`:
+  `ν(φ) u = -∇P + μ ∇φ`, `div u = S`, `∂ₜφ + div(φ u) = Δμ + S + R` and `μ = -Δφ + Ψ'(φ)`, with
+  `Ψ'(s) = F'(s) - Θ₀ s`, `div u = ∂₀u₀ + ∂₁u₁` and `div(φ u)` expanded as `u · ∇φ + φ div u`;
 * `u · n = ∂ₙ μ = ∂ₙ φ = 0` on `∂Ω` for almost every `t` (`HasZeroNormalComponentOn`,
   `HasZeroNormalDerivOn`), and `φ(0) = φ₀` almost everywhere in `Ω`.
 
@@ -591,12 +595,13 @@ def IsStrongSolution (S R : ℝ → E 2 → ℝ) (φ₀ : E 2 → ℝ) (s : Stat
   (∀ᵐ q ∂volume.restrict M.Q, |s.φ q.1 q.2| < 1) ∧
   ∃ (dP dφ dμ : Fin 2 → ℝ → E 2 → ℝ) (du : Fin 2 → Fin 2 → ℝ → E 2 → ℝ)
     (Δφ Δμ φt : ℝ → E 2 → ℝ),
-    (∀ i, AEStronglyMeasurable (Function.uncurry (dP i)) (volume.restrict M.Q) ∧
-      AEStronglyMeasurable (Function.uncurry (dφ i)) (volume.restrict M.Q) ∧
-      ∀ j, AEStronglyMeasurable (Function.uncurry (du i j)) (volume.restrict M.Q)) ∧
-    AEStronglyMeasurable (Function.uncurry Δφ) (volume.restrict M.Q) ∧
-    AEStronglyMeasurable (Function.uncurry Δμ) (volume.restrict M.Q) ∧
-    AEStronglyMeasurable (Function.uncurry φt) (volume.restrict M.Q) ∧
+    (∀ i, MemLp (Function.uncurry (dP i)) 2 (volume.restrict M.Q) ∧
+      MemLp (Function.uncurry (dφ i)) 2 (volume.restrict M.Q) ∧
+      MemLp (Function.uncurry (dμ i)) 2 (volume.restrict M.Q) ∧
+      ∀ j, MemLp (Function.uncurry (du i j)) 2 (volume.restrict M.Q)) ∧
+    MemLp (Function.uncurry Δφ) 2 (volume.restrict M.Q) ∧
+    MemLp (Function.uncurry Δμ) 2 (volume.restrict M.Q) ∧
+    MemLp (Function.uncurry φt) 2 (volume.restrict M.Q) ∧
     (∀ᵐ t ∂volume.restrict (Ioo 0 M.T),
       (∀ i, IsWeakDerivOn M.Ω.carrier (Pi.single i 1) (s.P t) (dP i t) ∧
         IsWeakDerivOn M.Ω.carrier (Pi.single i 1) (s.φ t) (dφ i t) ∧
@@ -631,9 +636,12 @@ def StateEq (s s' : State) : Prop :=
 /-- **Weak solution of the backward adjoint system.** For weights `α₁, α₂`, targets `φ_Ω`, `φ_Q`
 and a state `s = (u*, P*, φ*, μ*)`, `a = (w, π, ρ, ζ)` is a weak solution of the adjoint system
 (5.27)–(5.34) with the regularity (5.35)–(5.36) of the source's Lemma 5.2:
-* `ρ ∈ C([0, T]; H¹(Ω)) ∩ L²(0, T; H³(Ω)) ∩ H¹(0, T; (H¹(Ω))')`, `ζ ∈ L²(0, T; H¹(Ω))`,
-  `w ∈ L²(0, T; H¹(Ω))`, `π ∈ L²(0, T; H²(Ω) ∩ L²₀(Ω))`;
-* almost everywhere in `Q`: `ν(φ*) w = ∇π - ρ ∇φ*`, `div w = 0`,
+* `ρ ∈ C([0, T]; H¹(Ω)) ∩ L²(0, T; H³(Ω))` with `‖∂ₜρ‖_{L²(0,T;(H¹(Ω))')} < ∞` in the sense of
+  `dualTimeDerivNorm`, `ζ ∈ L²(0, T; H¹(Ω))`, `w ∈ L²(0, T; H¹(Ω))`,
+  `π ∈ L²(0, T; H²(Ω) ∩ L²₀(Ω))`;
+* there are `∇π`, `∇ρ`, `∇ζ`, `∇φ*`, `∇μ*`, `∇w`, `Δρ`, `Δπ` and `Δφ*` in `L²(Q)` that are, for
+  almost every `t`, weak partial derivatives and weak Laplacians on `Ω` of the corresponding
+  functions at time `t`, such that almost everywhere in `Q`: `ν(φ*) w = ∇π - ρ ∇φ*`, `div w = 0`,
   `Δπ = div(ρ ∇φ*) + ν'(φ*) ∇φ* · w` with `div(ρ ∇φ*) = ∇ρ · ∇φ* + ρ Δφ*`, and
   `ζ = Δρ + w · ∇φ*`;
 * `∂ₙ ρ = w · n = ∂ₙ π = 0` on `∂Ω` for almost every `t`, and `ρ(T) = α₁ (φ*(T) - φ_Ω)` almost
@@ -657,15 +665,15 @@ def IsAdjointState (α₁ α₂ : ℝ) (φΩ : E 2 → ℝ) (φQ : ℝ → E 2 �
   (∀ᵐ t ∂volume.restrict (Ioo 0 M.T), ∫ x in M.Ω.carrier, a.π t x = 0) ∧
   ∃ (dπ dρ dζ dφ dμ : Fin 2 → ℝ → E 2 → ℝ) (dw : Fin 2 → Fin 2 → ℝ → E 2 → ℝ)
     (Δρ Δπ Δφ : ℝ → E 2 → ℝ),
-    (∀ i, AEStronglyMeasurable (Function.uncurry (dπ i)) (volume.restrict M.Q) ∧
-      AEStronglyMeasurable (Function.uncurry (dρ i)) (volume.restrict M.Q) ∧
-      AEStronglyMeasurable (Function.uncurry (dζ i)) (volume.restrict M.Q) ∧
-      AEStronglyMeasurable (Function.uncurry (dφ i)) (volume.restrict M.Q) ∧
-      AEStronglyMeasurable (Function.uncurry (dμ i)) (volume.restrict M.Q) ∧
-      ∀ j, AEStronglyMeasurable (Function.uncurry (dw i j)) (volume.restrict M.Q)) ∧
-    AEStronglyMeasurable (Function.uncurry Δρ) (volume.restrict M.Q) ∧
-    AEStronglyMeasurable (Function.uncurry Δπ) (volume.restrict M.Q) ∧
-    AEStronglyMeasurable (Function.uncurry Δφ) (volume.restrict M.Q) ∧
+    (∀ i, MemLp (Function.uncurry (dπ i)) 2 (volume.restrict M.Q) ∧
+      MemLp (Function.uncurry (dρ i)) 2 (volume.restrict M.Q) ∧
+      MemLp (Function.uncurry (dζ i)) 2 (volume.restrict M.Q) ∧
+      MemLp (Function.uncurry (dφ i)) 2 (volume.restrict M.Q) ∧
+      MemLp (Function.uncurry (dμ i)) 2 (volume.restrict M.Q) ∧
+      ∀ j, MemLp (Function.uncurry (dw i j)) 2 (volume.restrict M.Q)) ∧
+    MemLp (Function.uncurry Δρ) 2 (volume.restrict M.Q) ∧
+    MemLp (Function.uncurry Δπ) 2 (volume.restrict M.Q) ∧
+    MemLp (Function.uncurry Δφ) 2 (volume.restrict M.Q) ∧
     (∀ᵐ t ∂volume.restrict (Ioo 0 M.T),
       (∀ i, IsWeakDerivOn M.Ω.carrier (Pi.single i 1) (a.π t) (dπ i t) ∧
         IsWeakDerivOn M.Ω.carrier (Pi.single i 1) (a.ρ t) (dρ i t) ∧
@@ -699,8 +707,8 @@ def IsAdjointState (α₁ α₂ : ℝ) (φΩ : E 2 → ℝ) (φQ : ℝ → E 2 �
 
 /-- **Difference norm of two states on `(0, t)` (left side of (3.8)).**
 `‖φ₁ - φ₂‖_{H¹(0,t;L²(Ω)) ∩ C([0,t];H²(Ω)) ∩ L²(0,t;H⁴(Ω))} + ‖μ₁ - μ₂‖_{L²(0,t;H²(Ω))}
-  + ‖u₁ - u₂‖_{L²(0,t;L⁴(Ω))} + ‖P₁ - P₂‖_{L²(0,t;W^{2,4/3}(Ω))}`, each intersection norm being
-the sum of its parts and the `L⁴` norm of `u` the sum over its components (equivalent norms).
+  + ‖u₁ - u₂‖_{L²(0,t;L⁴(Ω))} + ‖P₁ - P₂‖_{L²(0,t;W^{2,4/3}(Ω))}`, where each intersection norm is
+the sum of its parts and the `L⁴` norm of `u` is the sum over its two components.
 
 Source: M. Abatangelo, C. Cavaterra, M. Grasselli and H. Wu, arXiv:2308.01569v3 (2024), (3.8). -/
 noncomputable def stateDiffNorm (t : ℝ) (s₁ s₂ : State) : ℝ≥0∞ :=

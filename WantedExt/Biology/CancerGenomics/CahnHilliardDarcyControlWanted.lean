@@ -53,7 +53,8 @@ and an initial datum `φ₀ ∈ H²_N(Ω)` with `φ̄₀ ∈ (-1, 1)`, `|φ₀| 
 `-Δφ₀ + F'(φ₀) ∈ H¹(Ω)` (`Model.IsInitialDatum`):
 
 1. **State system.** For every control `R ∈ 𝒰 = L²(0, T; H¹(Ω)) ∩ H¹(0, T; (H¹(Ω))')`
-   (`controlSpace`) satisfying the mean constraint
+   (`controlSpace`, with the time derivative measured by `dualTimeDerivNorm`) satisfying the mean
+   constraint
    `|φ̄₀ + ∫₀ᵗ R̄(τ) dτ| ≤ 1 - δ₀` on `[0, T]` for some `δ₀ ∈ (0, 1)` (`Model.MeanConstraint`), the
    system `ν(φ) u = -∇P + μ ∇φ`, `div u = S`, `φₜ + div(φ u) = Δμ + S + R`,
    `μ = -Δφ + Ψ'(φ)`, `u · n = ∂ₙ μ = ∂ₙ φ = 0` on `∂Ω`, `φ(0) = φ₀`, has a strong solution
@@ -72,10 +73,9 @@ and an initial datum `φ₀ ∈ H²_N(Ω)` with `φ̄₀ ∈ (-1, 1)`, `|φ₀| 
      ≤ C ‖R₁ - R₂‖_{L²(0,t;L²(Ω))}` (`Model.stateDiffNorm`).
    The constant depends only on `K`, `δ₀` and the structural data `Ω`, `T`, `F`, `Θ₀`, `ν`; the
    source lists the dependence on the norms bounded by `K`, `Ω` and `T`, and `δ₀` enters through
-   the separation property. By `meanConstraint_of_mem_enlarged`, every control of the
-   enlarged set `𝒰̃ ⊇ 𝒰_ad` satisfies the mean constraint, so the control-to-state map `R ↦ φ`
-   is defined on `𝒰̃` and locally Lipschitz from the `L²(Q)` topology into
-   `C([0, T]; H²(Ω)) ∩ L²(0, T; H⁴(Ω)) ∩ H¹(0, T; L²(Ω))`.
+   the separation property. By `meanConstraint_of_mem_enlarged`, every control of the enlarged
+   set `𝒰̃` (`enlargedControls`) satisfies the mean constraint with `δ₀`, so these statements
+   apply to every control of `𝒰̃`, as in the source's Proposition 3.3.
 
 For targets `φ_Ω ∈ H¹(Ω)` and `φ_Q ∈ L²(Q)`, weights `α₁, α₂, β ≥ 0` not all zero, a radius
 `r₁ > 0`, a margin `δ₀ ∈ (0, (1 - |φ̄₀|)/2)`, bounds `R_min ≤ R_max` almost everywhere in `L^∞(Q)`,
