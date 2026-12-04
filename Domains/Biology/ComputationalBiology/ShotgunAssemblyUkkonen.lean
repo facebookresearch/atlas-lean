@@ -328,17 +328,17 @@ theorem exists_confusable_of_tripleRepeat (hL : 2 ≤ L) (hA : L ≤ A.length + 
 /-! ### Likelihood of the observed reads -/
 
 /-- **Likelihood of an observed read data set.** Reads of length `L` are drawn independently,
-each from a starting position chosen uniformly among the `|s| + 1 - L` positions of the sequence
-`s`, so the likelihood of observing the reads listed in `R`, in order, is the product over
-`r ∈ R` of the number of positions of `s` carrying the read `r`, divided by `|s| + 1 - L`. The
-value is `0` when some read of `R` does not occur in `s`, and the empty product `1` when `R` is
-empty.
+each from a starting position chosen uniformly among the `|s| + 1 - L` positions at which a
+length-`L` read fits in the sequence `s`, so the likelihood of observing the reads listed in
+`R`, in order, is the product over `r ∈ R` of the number of positions of `s` carrying the read
+`r`, divided by `|s| + 1 - L`. The value is `0` when some read of `R` does not occur in `s`, and
+the empty product `1` when `R` is empty.
 
 Source: G. Bresler, M. Bresler and D. Tse, *Optimal assembly for high throughput shotgun
-sequencing*, BMC Bioinformatics 14 (Suppl 5) (2013), S18, Section "Lower bounds", subsections
-"Coverage bound", where the `N` reads start at positions drawn uniformly over the `G - L + 1`
-positions of the sequence, and "Ukkonen's condition", which compares the likelihood of observing
-the reads under two sequences. -/
+sequencing*, BMC Bioinformatics 14 (Suppl 5) (2013), S18, Section "Problem statement", where `N`
+noiseless reads of a fixed length `L` are drawn uniformly and independently from the sequence,
+and Section "Lower bounds", subsection "Ukkonen's condition", which compares the likelihood of
+observing the reads under two sequences. -/
 noncomputable def readLikelihood [DecidableEq α] (L : ℕ) (s : List α) (R : List (List α)) : ℝ :=
   (R.map fun r => ((windows L s).count r : ℝ) / ((s.length + 1 - L : ℕ) : ℝ)).prod
 

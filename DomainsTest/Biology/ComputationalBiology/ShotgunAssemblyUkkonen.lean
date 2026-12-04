@@ -16,11 +16,12 @@ import Mathlib.Tactic.Positivity
 # Tests for Ukkonen's condition in its bridging form
 
 Every definition is exercised directly on concrete sequences, with positive and negative
-instances: a read at a position, a bridged and an unbridged copy, an interleaved pair of maximal
-repeats and a sequence failing maximality, a triple repeat and sequences whose three outer
-letters agree, the likelihood of reads that do and do not occur, and the unbridged probability
-with and without a positive bridging window. The theorems are then applied to those sequences,
-which also shows that their hypotheses are satisfiable.
+instances: a read at a position, a bridged copy and three unbridged ones, an interleaved pair of
+maximal repeats together with sequences that fail maximality or whose copies overlap, a triple
+repeat together with sequences whose three outer letters agree or whose copies overlap, the
+likelihood of reads that do and do not occur, and the unbridged probability with and without a
+positive bridging window. The theorems are then applied to those sequences, which also shows
+that their hypotheses are satisfiable.
 -/
 
 @[expose] public section
@@ -64,6 +65,10 @@ example : ¬ IsBridged 5 [0] 4 2 := by decide
 
 example : ¬ IsBridged 5 [4] 4 2 := by decide
 
+-- A read of length three starting at position three covers the copy and the letter on its
+-- left, but ends at the copy's last letter, so it has no letter on the right.
+example : ¬ IsBridged 3 [3] 4 2 := by decide
+
 -- One bridging read among those listed is enough.
 example : IsBridged 5 [0, 4, 2] 4 2 := by decide
 
@@ -79,6 +84,18 @@ example : ¬ IsInterleavedRepeatPair [0, 1, 1, 3, 2, 2, 4, 1, 1, 3, 2, 2, 6] [1,
 -- second copy of `[1,1]` beyond position 10.
 example : ¬ IsInterleavedRepeatPair interleavedSeq [2, 2] [1, 1] 4 7 10 13 := by decide
 
+-- The four copies must be pairwise disjoint. Here the copy of `[1,2]` at position 1 and the
+-- copy of `[2,3]` at position 2 overlap.
+example : ¬ IsInterleavedRepeatPair [0, 1, 2, 3, 5, 4, 1, 2, 2, 3] [1, 2] [2, 3] 1 2 6 8 := by
+  decide
+
+-- Here the second copy of `[1,2]` and the first copy of `[1]` start at the same position.
+example : ¬ IsInterleavedRepeatPair [0, 1, 2, 3, 1, 2, 4, 1, 5] [1, 2] [1] 1 4 4 7 := by decide
+
+-- Here the second copy of `[1,2]` runs into the second copy of `[2,3]`.
+example : ¬ IsInterleavedRepeatPair [0, 1, 2, 4, 2, 3, 1, 2, 3] [1, 2] [2, 3] 1 4 6 7 := by
+  decide
+
 /-! ### `IsTripleRepeat` -/
 
 example : IsTripleRepeat tripleSeq [1, 1] 1 4 7 := by decide
@@ -88,6 +105,12 @@ example : ¬ IsTripleRepeat [0, 1, 1, 2, 1, 1, 2, 1, 1, 2] [1, 1] 1 4 7 := by de
 
 -- The same letter before all three copies makes it non-maximal on the left.
 example : ¬ IsTripleRepeat [9, 1, 1, 0, 9, 1, 1, 2, 9, 1, 1, 3] [1, 1] 1 5 9 := by decide
+
+-- The three copies must be pairwise disjoint: inside a run of five letters `1` the copies at
+-- positions 1 and 2, or at positions 3 and 4, overlap.
+example : ¬ IsTripleRepeat [0, 1, 1, 1, 1, 1, 2] [1, 1] 1 2 4 := by decide
+
+example : ¬ IsTripleRepeat [0, 1, 1, 1, 1, 1, 2] [1, 1] 1 3 4 := by decide
 
 /-! ### `kmers_eq_windows` -/
 
