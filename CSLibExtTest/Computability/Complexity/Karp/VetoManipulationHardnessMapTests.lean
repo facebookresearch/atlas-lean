@@ -21,9 +21,7 @@ open MetaMathlibExt.BitstringEncoding MetaMathlibExt.BinaryNatEncoding Computabi
 /-- The instance type of the three-candidate manipulation problems. -/
 abbrev Inst := List (List ℕ × ℕ) × List ℕ × ℕ
 
--- The map evaluates on concrete encodings, including zero weights and an odd sum. The base
--- streaming and SUBSET-SUM definitions are not exposed to the kernel here, so these run the
--- compiled code with `#guard`.
+-- These guards run the compiled map on concrete inputs, including zero weights and an odd sum.
 #guard vetoMap (bitEncode ([1, 2, 3] : List ℕ)) ==
     bitEncode (([([1, 2, 0], 6), ([0, 2, 1], 1), ([0, 1, 2], 1)], [2, 4, 6], 0) : Inst)
 
