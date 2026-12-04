@@ -130,6 +130,14 @@ private theorem dyckStepHeight_steps {m : ℕ} (p : Fin m → Bool) (j : ℕ) :
         Nat.zero_lt_succ, ite_true, Nat.succ_lt_succ_iff]
       cases p 0 <;> simp [dyckStepHeight, stepEquiv]
 
+/-- If the walk `p` with `2 * n` steps ends at height `0`, then its step word has height `0`
+after every `j ≥ 2 * n` steps. -/
+private theorem dyckStepHeight_steps_eq_zero_of_le {n : ℕ} {p : Fin (2 * n) → Bool}
+    (h0 : latticeHeight p (2 * n) = 0) {j : ℕ} (hj : 2 * n ≤ j) :
+    dyckStepHeight (steps p) j = 0 := by
+  rw [dyckStepHeight_eq, List.take_of_length_le (by rw [length_steps]; exact hj),
+    ← dyckStepHeight_full_eq, length_steps, dyckStepHeight_steps, h0]
+
 private theorem getLast?_steps {m : ℕ} (p : Fin m → Bool) (i : Fin m) (hi : i.val + 1 = m) :
     (steps p).getLast? = some (stepEquiv (p i)) := by
   rw [List.getLast?_eq_getElem?, length_steps, show m - 1 = i.val by omega]
@@ -157,9 +165,6 @@ private theorem dyckStepHeight_take_pad (k : ℕ) (l : List DyckStep) (j : ℕ) 
 
 private def toPaddedWord {n k : ℕ} {p : Fin (2 * n) → Bool} (hp : IsKDyckPath n k p) :
     {w : DyckWord // w.semilength = n + k} := by
-  have hbal : dyckStepHeight (steps p) (steps p).length = 0 := by
-    rw [length_steps, dyckStepHeight_steps]
-    exact hp.1
   have hprefix (j : ℕ) : 0 ≤ dyckStepHeight (pad k (steps p)) j := by
     rw [dyckStepHeight_take_pad, length_steps]
     by_cases hj : j ≤ k
@@ -168,12 +173,11 @@ private def toPaddedWord {n k : ℕ} {p : Fin (2 * n) → Bool} (hp : IsKDyckPat
     · rw [dyckStepHeight_steps]
       have := hp.2.1 (j - k) hj'
       omega
-    · have hh : dyckStepHeight (steps p) (j - k) = 0 := by
-        rw [dyckStepHeight_eq, List.take_of_length_le (by rw [length_steps]; omega),
-          ← dyckStepHeight_full_eq, hbal]
+    · have hh := dyckStepHeight_steps_eq_zero_of_le hp.1 (j := j - k) (by omega)
       omega
   let w : DyckWord := ⟨pad k (steps p), by
-    have h := (dyckStepHeight_pad k (steps p)).trans hbal
+    have h := (dyckStepHeight_pad k (steps p)).trans
+      (dyckStepHeight_steps_eq_zero_of_le hp.1 (by simp))
     rw [dyckStepHeight_full_eq] at h
     omega, fun j => by
     have h := hprefix j
@@ -286,11 +290,6 @@ private theorem pad_returns_iff {n k : ℕ} (hk : 1 ≤ k) {p : Fin (2 * n) → 
     (hp : IsKDyckPath n k p) :
     (∃ j ≤ 2 * n, latticeHeight p j = -(k : ℤ)) ↔
       ∃ j < 2 * (n + k), 0 < j ∧ dyckStepHeight (pad k (steps p)) j = 0 := by
-  have hbal : dyckStepHeight (steps p) (steps p).length = 0 := by
-    rw [← dyckStepHeight_pad k (steps p)]
-    let w := (toPaddedWord hp).1
-    change dyckStepHeight w.toList w.toList.length = 0
-    rw [dyckStepHeight_full_eq, w.count_U_eq_count_D, sub_self]
   constructor
   · rintro ⟨j, hj, hh⟩
     refine ⟨k + j, by omega, by omega, ?_⟩
@@ -304,9 +303,7 @@ private theorem pad_returns_iff {n k : ℕ} (hk : 1 ≤ k) {p : Fin (2 * n) → 
       omega
     have hend : j - k ≤ 2 * n := by
       by_contra! hlate
-      have hfull : dyckStepHeight (steps p) (j - k) = 0 := by
-        rw [dyckStepHeight_eq, List.take_of_length_le (by rw [length_steps]; omega),
-          ← dyckStepHeight_full_eq, hbal]
+      have hfull := dyckStepHeight_steps_eq_zero_of_le hp.1 (j := j - k) (by omega)
       omega
     refine ⟨j - k, hend, ?_⟩
     rw [← dyckStepHeight_steps]
