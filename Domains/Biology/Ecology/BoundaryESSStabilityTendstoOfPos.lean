@@ -20,8 +20,9 @@ import Mathlib.Geometry.Convex.ConvexSpace.CompactSpaceStdSimplex
 /-!
 # An interior ESS attracts every interior orbit
 
-This module defines the simplex, matrix replicator field, forward solutions and evolutionarily
-stable states, and proves global attraction of an interior evolutionarily stable state.
+This module defines the simplex, matrix replicator field, forward solutions, evolutionarily
+stable states and asymptotic stability, and proves global attraction of an interior evolutionarily
+stable state.
 
 ## References
 
@@ -59,6 +60,19 @@ every `q ∈ Δ` with `q ≠ p`, either `q · A p < p · A p`, or `q · A p = p 
 def IsESS (A : Matrix ι ι ℝ) (p : ι → ℝ) : Prop :=
   p ∈ simplex ι ∧ ∀ q ∈ simplex ι, q ≠ p →
     q ⬝ᵥ A *ᵥ p < p ⬝ᵥ A *ᵥ p ∨ (q ⬝ᵥ A *ᵥ p = p ⬝ᵥ A *ᵥ p ∧ q ⬝ᵥ A *ᵥ q < p ⬝ᵥ A *ᵥ q)
+
+/-- `p` is **asymptotically stable** for the replicator dynamics of `A` on `Δ`: `p ∈ Δ`; every
+state of `Δ` has a forward solution; `p` is Lyapunov stable (for every `ε > 0` there is `δ > 0` such
+that every solution starting in `Δ` within `δ` of `p` stays within `ε` of `p` for all `t ≥ 0`);
+and `p` is locally attracting (there is `δ > 0` such that every solution starting in `Δ` within
+`δ` of `p` converges to `p`). -/
+def IsAsymptoticallyStable (A : Matrix ι ι ℝ) (p : ι → ℝ) : Prop :=
+  p ∈ simplex ι ∧
+  (∀ x₀ ∈ simplex ι, ∃ x : ℝ → ι → ℝ, x 0 = x₀ ∧ IsReplicatorSolution A x) ∧
+  (∀ ε > 0, ∃ δ > 0, ∀ x : ℝ → ι → ℝ, IsReplicatorSolution A x → x 0 ∈ simplex ι →
+      ‖x 0 - p‖ < δ → ∀ t, 0 ≤ t → ‖x t - p‖ < ε) ∧
+  ∃ δ > 0, ∀ x : ℝ → ι → ℝ, IsReplicatorSolution A x → x 0 ∈ simplex ι →
+    ‖x 0 - p‖ < δ → Tendsto x atTop (𝓝 p)
 
 /-- **Segments in the strategy simplex.** If `p` and `q` are in the simplex and `0 ≤ t ≤ 1`,
 then the point `p + t • (q - p)` is also in the simplex. -/
