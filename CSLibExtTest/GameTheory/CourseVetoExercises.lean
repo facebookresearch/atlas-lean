@@ -17,10 +17,12 @@ Checked solutions for exercises 11.2, 12.1 and 12.2 of the social choice and ran
 course, run against `Cslib.GameTheory.VetoPartition`. Candidates are `A = 0`, `B = 1`, `C = 2`;
 a ballot is a list ranking them, most preferred first, with a natural weight. `vetoScore` is the
 veto score itself (the weight of the ballots that do not rank a candidate last), used to state
-the exercises' numbers; `vetoScore_add_vetoCount` relates it to the library's `vetoCount`, and
-the library's strict reading `UniqueVetoWinner` counts a tie for first as failure.
-`WeakVetoWinner` and `WeakVetoManipulable` are the co-winner reading, defined here only to show
-where the answers differ.
+the exercises' numbers; `vetoScore_add_vetoCount` relates it to the library's `vetoCount`. A
+manipulation succeeds when, after the coalition's linear ballots, strictly less weight vetoes
+the target than each other candidate (a tie for first is failure); the library decides this
+through the weight split of `exists_ballots_iff_sublist`. `WeakVetoWinner` and
+`WeakVetoManipulable` are the co-winner reading, defined here only to show where the answers
+differ.
 
 * Exercise 11.2. Sincere `ABC` and `BAC`, weight `1` each; target `C`. Coalition weights
   `[3, 3]`: yes, with `ACB` and `BCA`, scores `5, 5, 6` (`veto_33_yes`). Coalition weights
@@ -71,11 +73,12 @@ def WeakVetoManipulable (S : List (List ℕ × ℕ)) (ws : List ℕ) (p : ℕ) :
 
 /-- A concrete PARTITION-free decision of strict veto manipulation, through the finite list of
 sublists of the coalition weights. -/
-theorem vetoManipulable_iff_sublists (S : List (List ℕ × ℕ)) (ws : List ℕ) (p : ℕ) :
-    VetoManipulable S ws p ↔ p < 3 ∧ ∃ s ∈ ws.sublists,
-      vetoCount S p < vetoCount S ((p + 1) % 3) + s.sum ∧
-      vetoCount S p < vetoCount S ((p + 2) % 3) + (ws.sum - s.sum) := by
-  rw [vetoManipulable_iff_sublist]
+theorem exists_ballots_iff_sublists (S : List (List ℕ × ℕ)) (ws : List ℕ) {p : ℕ} (hp : p < 3) :
+    (∃ T : List (List ℕ), T.length = ws.length ∧ (∀ v ∈ T, v.Perm [0, 1, 2]) ∧
+        ∀ c < 3, c ≠ p → vetoCount (S ++ T.zip ws) p < vetoCount (S ++ T.zip ws) c) ↔
+      ∃ s ∈ ws.sublists, vetoCount S p < vetoCount S (lowOpponent p) + s.sum ∧
+        vetoCount S p < vetoCount S (highOpponent p) + (ws.sum - s.sum) := by
+  rw [exists_ballots_iff_sublist S ws hp]
   simp only [List.mem_sublists]
 
 /-! ## Exercise 11.2 -/
@@ -88,14 +91,18 @@ example : [0, 1, 2].map (vetoScore sincere) = [2, 2, 0] := by decide
 
 /-- **Weights `[3, 3]`: yes.** `ACB` and `BCA` give scores `5, 5, 6`, and `C` wins strictly. -/
 theorem veto_33_yes :
-    VetoManipulable sincere [3, 3] 2 ∧
+    (∀ v ∈ [[0, 2, 1], [1, 2, 0]], v.Perm [0, 1, 2]) ∧
       [0, 1, 2].map (vetoScore (sincere ++ [[0, 2, 1], [1, 2, 0]].zip [3, 3])) = [5, 5, 6] ∧
-      UniqueVetoWinner (sincere ++ [[0, 2, 1], [1, 2, 0]].zip [3, 3]) 2 :=
-  ⟨⟨[[0, 2, 1], [1, 2, 0]], rfl, by decide, by decide⟩, by decide, by decide⟩
+      ∀ c < 3, c ≠ 2 → vetoCount (sincere ++ [[0, 2, 1], [1, 2, 0]].zip [3, 3]) 2 <
+        vetoCount (sincere ++ [[0, 2, 1], [1, 2, 0]].zip [3, 3]) c := by
+  decide
 
 /-- **Weights `[2, 3]`: no.** No pair of linear ballots makes `C` the unique veto winner. -/
-theorem veto_23_no : ¬ VetoManipulable sincere [2, 3] 2 := by
-  rw [vetoManipulable_iff_sublists]
+theorem veto_23_no : ¬ ∃ T : List (List ℕ), T.length = [2, 3].length ∧
+    (∀ v ∈ T, v.Perm [0, 1, 2]) ∧
+    ∀ c < 3, c ≠ 2 →
+      vetoCount (sincere ++ T.zip [2, 3]) 2 < vetoCount (sincere ++ T.zip [2, 3]) c := by
+  rw [exists_ballots_iff_sublists _ _ (by decide)]
   decide
 
 /-- The best the coalition `[2, 3]` can do is a tie at `5`: `ACB` (weight `2`) and `BCA`
@@ -103,7 +110,8 @@ theorem veto_23_no : ¬ VetoManipulable sincere [2, 3] 2 := by
 theorem veto_23_tie :
     [0, 1, 2].map (vetoScore (sincere ++ [[0, 2, 1], [1, 2, 0]].zip [2, 3])) = [4, 5, 5] ∧
       WeakVetoWinner (sincere ++ [[0, 2, 1], [1, 2, 0]].zip [2, 3]) 2 ∧
-      ¬ UniqueVetoWinner (sincere ++ [[0, 2, 1], [1, 2, 0]].zip [2, 3]) 2 := by
+      ¬ ∀ c < 3, c ≠ 2 → vetoCount (sincere ++ [[0, 2, 1], [1, 2, 0]].zip [2, 3]) 2 <
+        vetoCount (sincere ++ [[0, 2, 1], [1, 2, 0]].zip [2, 3]) c := by
   decide
 
 /-- As a co-winner question, the answer for `[2, 3]` is yes. -/
@@ -124,31 +132,35 @@ theorem honest_same :
 `B`, giving scores `10, 9, 9`; this matches the partition `{2}, {1, 1}`. -/
 theorem reduction_112_yes :
     (partitionToVeto [1, 1, 2]).2.1 = [2, 2, 4] ∧
-      VetoManipulable (partitionToVeto [1, 1, 2]).1 (partitionToVeto [1, 1, 2]).2.1
-        (partitionToVeto [1, 1, 2]).2.2 ∧
+      (∀ c < 3, c ≠ 0 → vetoCount ((partitionToVeto [1, 1, 2]).1 ++
+          [vetoBallot 1, vetoBallot 1, vetoBallot 2].zip [2, 2, 4]) 0 <
+        vetoCount ((partitionToVeto [1, 1, 2]).1 ++
+          [vetoBallot 1, vetoBallot 1, vetoBallot 2].zip [2, 2, 4]) c) ∧
       [0, 1, 2].map (vetoScore ((partitionToVeto [1, 1, 2]).1 ++
         [vetoBallot 1, vetoBallot 1, vetoBallot 2].zip [2, 2, 4])) = [10, 9, 9] ∧
       PartitionFeasible [1, 1, 2] :=
-  ⟨rfl, ⟨[vetoBallot 1, vetoBallot 1, vetoBallot 2], rfl, by decide, by decide⟩, by decide,
-    (VetoPartitionTests.partitionFeasible_iff_sublists _).mpr (by decide)⟩
+  ⟨rfl, by decide, by decide, (VetoPartitionTests.partitionFeasible_iff_sublists _).mpr (by decide)⟩
 
 /-- **`[1, 3]`: no.** The coalition weights are `2, 6`; the weight vetoing `C` is one of
 `0, 2, 6, 8`, never `4`; the image instance is a no-instance, and `[1, 3]` has no partition. -/
 theorem reduction_13_no :
     (partitionToVeto [1, 3]).2.1 = [2, 6] ∧ [2, 6].sublists.map List.sum = [0, 2, 6, 8] ∧
-      ¬ VetoManipulable (partitionToVeto [1, 3]).1 (partitionToVeto [1, 3]).2.1
-        (partitionToVeto [1, 3]).2.2 ∧
+      (¬ ∃ T : List (List ℕ), T.length = [2, 6].length ∧ (∀ v ∈ T, v.Perm [0, 1, 2]) ∧
+        ∀ c < 3, c ≠ 0 → vetoCount ((partitionToVeto [1, 3]).1 ++ T.zip [2, 6]) 0 <
+          vetoCount ((partitionToVeto [1, 3]).1 ++ T.zip [2, 6]) c) ∧
       ¬ PartitionFeasible [1, 3] := by
   refine ⟨rfl, by decide, ?_, ?_⟩
-  · rw [vetoManipulable_iff_sublists]
+  · rw [exists_ballots_iff_sublists _ _ (by decide)]
     decide
   · rw [VetoPartitionTests.partitionFeasible_iff_sublists]
     decide
 
-/-- The direct decision agrees with the library reduction theorem on `[1, 3]`. -/
-example : ¬ VetoManipulable (partitionToVeto [1, 3]).1 (partitionToVeto [1, 3]).2.1
-    (partitionToVeto [1, 3]).2.2 :=
-  fun h => reduction_13_no.2.2.2 ((partitionToVeto_iff _).mp h)
+/-- The direct decision agrees with the library PARTITION gadget on `[1, 3]`. -/
+example : ¬ ∃ T : List (List ℕ), T.length = (partitionToVeto [1, 3]).2.1.length ∧
+    (∀ v ∈ T, v.Perm [0, 1, 2]) ∧ ∀ c < 3, c ≠ 0 →
+      vetoCount ((partitionToVeto [1, 3]).1 ++ T.zip (partitionToVeto [1, 3]).2.1) 0 <
+        vetoCount ((partitionToVeto [1, 3]).1 ++ T.zip (partitionToVeto [1, 3]).2.1) c :=
+  fun h => reduction_13_no.2.2.2 ((VetoPartitionTests.exists_ballots_partitionToVeto_iff _).mp h)
 
 /-! ## Exercise 12.2 -/
 
@@ -162,13 +174,15 @@ theorem reduction_weak_reading_wrong :
       WeakVetoManipulable (partitionToVeto [1]).1 (partitionToVeto [1]).2.1
         (partitionToVeto [1]).2.2 ∧
       ¬ PartitionFeasible [1] ∧
-      ¬ VetoManipulable (partitionToVeto [1]).1 (partitionToVeto [1]).2.1
-        (partitionToVeto [1]).2.2 := by
+      ¬ ∃ T : List (List ℕ), T.length = (partitionToVeto [1]).2.1.length ∧
+        (∀ v ∈ T, v.Perm [0, 1, 2]) ∧ ∀ c < 3, c ≠ 0 →
+          vetoCount ((partitionToVeto [1]).1 ++ T.zip (partitionToVeto [1]).2.1) 0 <
+            vetoCount ((partitionToVeto [1]).1 ++ T.zip (partitionToVeto [1]).2.1) c := by
   have hnp : ¬ PartitionFeasible [1] := by
     rw [VetoPartitionTests.partitionFeasible_iff_sublists]
     decide
   exact ⟨by decide, by decide, ⟨[vetoBallot 1], rfl, by decide, by decide⟩, hnp,
-    fun h => hnp ((partitionToVeto_iff _).mp h)⟩
+    fun h => hnp ((VetoPartitionTests.exists_ballots_partitionToVeto_iff _).mp h)⟩
 
 end
 
