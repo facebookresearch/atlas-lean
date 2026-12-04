@@ -31,7 +31,8 @@ One state, actions `Bool`, the fair-coin behavior policy and the target policy t
 
 A ratio with zero behavior probability is `0`. For the value: with `0` steps it is `0`, with one
 step it is the `μ`- and `π`-average of the mean reward, a constant mean reward `c` has value
-`c * ∑_{t < H} γ ^ t`, and trajectories whose rewards equal their means have it as expected
+`c * ∑_{t < H} γ ^ t`, for a deterministic policy it is given by the expected stage rewards of
+`HistoryPolicy.ofStationary`, and trajectories whose rewards equal their means have it as expected
 discounted return.
 -/
 
@@ -188,16 +189,14 @@ example {S A : Type} [Fintype S] [Fintype A] [DecidableEq S] (M : MDP S A ℝ) (
     (γ : ℝ) (μ : PMF S) (π : StochasticPolicy S A) : hStepValue M hM γ μ π 0 = 0 := by
   simp [hStepValue]
 
-private theorem sum_toReal_pmf {α : Type} [Fintype α] (p : PMF α) : ∑ a, (p a).toReal = 1 :=
-  (isRowStochastic_ofPMF fun _ : Unit => p).2 ()
-
 /-- A constant mean reward `c` has value `c * ∑_{t < H} γ ^ t`. -/
 private theorem hStepValue_const {S A : Type} [Fintype S] [Fintype A] [DecidableEq S]
     (M : MDP S A ℝ) (hM : M.Stochastic) (c : ℝ) (hc : ∀ s a, M.reward s a = c) (γ : ℝ)
     (μ : PMF S) (π : StochasticPolicy S A) (H : ℕ) :
     hStepValue M hM γ μ π H = c * ∑ t : Fin H, γ ^ (t : ℕ) := by
   simp only [hStepValue, hc]
-  rw [← Finset.sum_mul, sum_toReal_pmf, one_mul, Finset.mul_sum]
+  rw [← Finset.sum_mul, show ∑ p, (trajectoryLaw M hM μ π H p).toReal = 1 from
+    (isRowStochastic_ofPMF fun _ : Unit => trajectoryLaw M hM μ π H).2 (), one_mul, Finset.mul_sum]
   exact Finset.sum_congr rfl fun t _ => mul_comm _ _
 
 /-- With one step, the value is the `μ`- and `π`-average of the mean reward. -/
@@ -216,6 +215,14 @@ private theorem hStepValue_one {S A : Type} [Fintype S] [Fintype A] [DecidableEq
     Fin.castSucc_zero, Fin.succ_zero_eq_one, ha]
   rw [← Finset.sum_mul, ← Finset.mul_sum, ← Finset.mul_sum, hM.2 s a, mul_one]
   ring
+
+/-- For a deterministic policy `σ`, the value is the `μ`-average of the discounted expected stage
+rewards of the history-dependent policy `HistoryPolicy.ofStationary σ`. -/
+example {S A : Type} [Fintype S] [Fintype A] [DecidableEq S] (M : MDP S A ℝ) (hM : M.Stochastic)
+    (γ : ℝ) (μ : PMF S) (σ : S → A) (H : ℕ) :
+    hStepValue M hM γ μ (ofDet σ) H = ∑ s₀, (μ s₀).toReal * ∑ t ∈ Finset.range H,
+      γ ^ t * HistoryPolicy.expectedReward M hM (HistoryPolicy.ofStationary σ) s₀ t := by
+  rw [hStepValue_eq_sum_expectedReward, toHistoryPolicy_ofDet]
 
 /-- The value of trajectories drawn from `(μ, π)` with rewards equal to their means. -/
 example {S A : Type} [Fintype S] [Fintype A] [DecidableEq S] [MeasurableSpace S]
