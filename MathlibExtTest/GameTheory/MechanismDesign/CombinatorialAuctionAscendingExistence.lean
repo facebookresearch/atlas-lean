@@ -132,4 +132,7 @@ example : ∃ A : Bool → Finset Unit, ∀ T : Bool → Finset Unit, Set.univ.P
     twin_empty twin_monotone twin_isGrossSubstitutes (ε := 1 / 10) (by norm_num)
   exact ⟨A, fun T hT => by simpa using hw T hT⟩
 
+-- Only the standard axioms `propext`, `Classical.choice` and `Quot.sound`.
+#print axioms exists_isWalrasian_of_isGrossSubstitutes
+
 end MathlibExt.GameTheory.MechanismDesign.CombinatorialAuction
