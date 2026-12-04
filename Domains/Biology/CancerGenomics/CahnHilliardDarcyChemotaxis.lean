@@ -10,7 +10,7 @@ module
 
 public import Mathlib.Analysis.SpecialFunctions.Pow.Real
 public import Mathlib.MeasureTheory.Measure.Hausdorff
-public import MathlibExt.Analysis.PDE.PoissonDirichlet
+public import MathlibExt.Analysis.PDE.CylinderSobolev
 
 /-!
 # Weak solutions of the Cahn–Hilliard–Darcy tumour model with chemotaxis
@@ -35,17 +35,22 @@ Sobolev witness lies in the relevant `Lᵖ` space, and the time-derivative predi
 initial datum in `L²(Ω)`, so that no Lebesgue integral in a weak identity is the junk value `0`
 of a non-integrable integrand.
 
+Weak derivatives, multi-indices and test functions on the space-time cylinder are those of
+`MathlibExt.Analysis.PDE.CylinderSobolev`: `CylinderSobolev.IsWeakDerivOn`,
+`CylinderSobolev.multiIndices` and `CylinderSobolev.IsCylinderTestFunction`.
+
 ## Main definitions
 
 * `HasBoundaryOfClass`, `IsBoundedC3Domain`: domains with `Cᵏ` boundary.
 * `surfaceMeasure`: the normalized `(d - 1)`-dimensional Hausdorff measure on `∂Ω`.
-* `IsWeakDerivOn`, `IsSobolevWitness`, `IsBochnerSobolev`: weak derivatives, `W^{k,p}(Ω)` and
-  `L^s(0, T; W^{k,p}(Ω))`.
+* `IsSobolevWitness`, `witnessSobolevNorm`, `IsBochnerSobolev`: `W^{k,p}(Ω)` and
+  `L^s(0, T; W^{k,p}(Ω))` with derivative witnesses, and the norm of a witness family.
 * `IsTraceOn`: the boundary trace of a `W^{1,p}(Ω)` function.
 * `IsWeakTimeDerivDual`: a weak time derivative in `L^s(0, T; (W^{1,ℓ}(Ω))*)` with initial value.
 * `Model`, `CoefficientAssumptions`, `DataAssumptions`: the data and Assumption 2.1.
 * `WeakSolution`, `RegularWeakSolution`, `RegularWeakSolution.normSum`: Definition 2.1, the
   regularity (2.13) and the left-hand side of the estimate (2.14).
+* `TendstoAgainstTest`: convergence against test functions on `(0, T) × Ω`.
 
 ## References
 
@@ -65,9 +70,8 @@ namespace Domains.Biology.CancerGenomics.CahnHilliardDarcyChemotaxis
 
 open MeasureTheory Filter Topology Set
 open scoped ContDiff ENNReal RealInnerProductSpace
-open MathlibExt.Analysis.SobolevMorreyWanted.Analysis.SobolevMorreyProblem
-  (E partialDeriv mixedDeriv)
-open MathlibExt.Analysis.PDE.EllipticRegularityWanted (IsTestFunctionOn)
+open MathlibExt.Analysis.SobolevMorreyWanted.Analysis.SobolevMorreyProblem (E partialDeriv)
+open MathlibExt.Analysis.PDE
 
 variable {d : ℕ}
 
@@ -110,31 +114,11 @@ noncomputable def surfaceMeasure (Ω : Set (E d)) : Measure (E d) :=
   (volume (Metric.ball (0 : E (d - 1)) 1) / 2 ^ (d - 1)) •
     (Measure.hausdorffMeasure ((d - 1 : ℕ) : ℝ)).restrict (frontier Ω)
 
-/-! ### Weak derivatives and Sobolev classes -/
-
-/-- **Multi-indices of order at most `k`.** The finite set of `α : Fin d → ℕ` with
-`α 0 + ⋯ + α (d - 1) ≤ k`.
-
-Source: L. C. Evans, *Partial Differential Equations*, 2nd ed. (2010), Appendix A.3
-(multi-index notation). -/
-def multiIndices (d k : ℕ) : Finset (Fin d → ℕ) :=
-  (Fintype.piFinset fun _ : Fin d => Finset.range (k + 1)).filter fun α => ∑ i, α i ≤ k
-
-/-- **Weak multi-index derivative on an open set.** For a multi-index `α`, `g` is the weak
-derivative `D^α u` of `u` on `Ω` when `u` and `g` are locally integrable on `Ω` and
-`∫_Ω u D^α ψ = (-1)^{|α|} ∫_Ω g ψ` for every test function `ψ ∈ C_c^∞(Ω)`, where `D^α ψ` is the
-classical mixed partial derivative `mixedDeriv α ψ` and `|α| = α 0 + ⋯ + α (d - 1)`.
-
-Source: L. C. Evans, *Partial Differential Equations*, 2nd ed. (2010), §5.2.1, Definition
-(weak derivative of `u, v ∈ L¹_loc(U)`). -/
-def IsWeakDerivOn (Ω : Set (E d)) (α : Fin d → ℕ) (u g : E d → ℝ) : Prop :=
-  LocallyIntegrableOn u Ω ∧ LocallyIntegrableOn g Ω ∧
-    ∀ ψ : E d → ℝ, IsTestFunctionOn Ω ψ →
-      ∫ x in Ω, u x * mixedDeriv α ψ x = (-1) ^ (∑ i, α i) * ∫ x in Ω, g x * ψ x
+/-! ### Sobolev classes with derivative witnesses -/
 
 /-- **`W^{k,p}(Ω)` with derivative witnesses.** `u ∈ Lᵖ(Ω)` and, for every multi-index `α` of
-order at most `k`, `D α ∈ Lᵖ(Ω)` is the weak derivative `D^α u` on `Ω` (`IsWeakDerivOn`).
-`H^k(Ω)` is the case `p = 2`.
+order at most `k`, `D α ∈ Lᵖ(Ω)` is the weak derivative `D^α u` on `Ω`
+(`CylinderSobolev.IsWeakDerivOn`). `H^k(Ω)` is the case `p = 2`.
 
 Source: L. C. Evans, *Partial Differential Equations*, 2nd ed. (2010), §5.2.2, Definition
 (the Sobolev space `W^{k,p}(U)`). -/
@@ -142,22 +126,24 @@ def IsSobolevWitness (k : ℕ) (p : ℝ≥0∞) (Ω : Set (E d)) (u : E d → �
     (D : (Fin d → ℕ) → E d → ℝ) : Prop :=
   MemLp u p (volume.restrict Ω) ∧
     ∀ α : Fin d → ℕ, ∑ i, α i ≤ k →
-      MemLp (D α) p (volume.restrict Ω) ∧ IsWeakDerivOn Ω α u (D α)
+      MemLp (D α) p (volume.restrict Ω) ∧ CylinderSobolev.IsWeakDerivOn Ω α u (D α)
 
 /-- **`W^{k,p}(Ω)` norm of a witness family.** The sum `∑_{|α| ≤ k} ‖D α‖_{Lᵖ(Ω)}` over the
-multi-indices of order at most `k`, with values in `ℝ≥0∞`.
+multi-indices of order at most `k` (`CylinderSobolev.multiIndices`), with values in `ℝ≥0∞`.
+It measures the given witnesses `D`, where `CylinderSobolev.sobolevNorm` takes an infimum over
+weak derivatives.
 
 Source: L. C. Evans, *Partial Differential Equations*, 2nd ed. (2010), §5.2.2, Definition
 (Evans uses the norm `(∑_{|α| ≤ k} ‖D^α u‖_{Lᵖ}^p)^{1/p}` for `1 ≤ p < ∞`). -/
-noncomputable def sobolevNorm (k : ℕ) (p : ℝ≥0∞) (Ω : Set (E d))
+noncomputable def witnessSobolevNorm (k : ℕ) (p : ℝ≥0∞) (Ω : Set (E d))
     (D : (Fin d → ℕ) → E d → ℝ) : ℝ≥0∞ :=
-  ∑ α ∈ multiIndices d k, eLpNorm (D α) p (volume.restrict Ω)
+  ∑ α ∈ CylinderSobolev.multiIndices d k, eLpNorm (D α) p (volume.restrict Ω)
 
 /-- **`L^s(0, T; W^{k,p}(Ω))` with derivative witnesses.** On `Q = (0, T) × Ω`, the function
 `u(t, x)` and each witness `D α (t, x)` with `|α| ≤ k` are almost everywhere strongly measurable
 for the product Lebesgue measure; for almost every `t ∈ (0, T)` the slice witnesses
 `α ↦ D α t` are a `W^{k,p}(Ω)` witness family of `u t` (`IsSobolevWitness`); and
-`t ↦ sobolevNorm k p Ω (D · t)` lies in `L^s(0, T)`. The case `k = 0` is
+`t ↦ witnessSobolevNorm k p Ω (D · t)` lies in `L^s(0, T)`. The case `k = 0` is
 `L^s(0, T; Lᵖ(Ω))`, and `s = ⊤` gives an essential supremum in time.
 
 Source: L. C. Evans, *Partial Differential Equations*, 2nd ed. (2010), §5.9.2 (the spaces
@@ -168,16 +154,16 @@ def IsBochnerSobolev (k : ℕ) (p s : ℝ≥0∞) (Ω : Set (E d)) (T : ℝ) (u 
     (∀ α : Fin d → ℕ, ∑ i, α i ≤ k →
       AEStronglyMeasurable (Function.uncurry (D α)) (volume.restrict (Ioo 0 T ×ˢ Ω))) ∧
     (∀ᵐ t ∂(volume.restrict (Ioo 0 T)), IsSobolevWitness k p Ω (u t) fun α => D α t) ∧
-    eLpNorm (fun t => sobolevNorm k p Ω fun α => D α t) s (volume.restrict (Ioo 0 T)) < ⊤
+    eLpNorm (fun t => witnessSobolevNorm k p Ω fun α => D α t) s (volume.restrict (Ioo 0 T)) < ⊤
 
 /-- **`L^s(0, T; W^{k,p}(Ω))` norm of a witness family.** The `L^s(0, T)` norm of
-`t ↦ sobolevNorm k p Ω (D · t)`, with values in `ℝ≥0∞`.
+`t ↦ witnessSobolevNorm k p Ω (D · t)`, with values in `ℝ≥0∞`.
 
 Source: L. C. Evans, *Partial Differential Equations*, 2nd ed. (2010), §5.9.2 (the norm of
 `L^p(0, T; X)`). -/
 noncomputable def bochnerSobolevNorm (k : ℕ) (p s : ℝ≥0∞) (Ω : Set (E d)) (T : ℝ)
     (D : (Fin d → ℕ) → ℝ → E d → ℝ) : ℝ≥0∞ :=
-  eLpNorm (fun t => sobolevNorm k p Ω fun α => D α t) s (volume.restrict (Ioo 0 T))
+  eLpNorm (fun t => witnessSobolevNorm k p Ω fun α => D α t) s (volume.restrict (Ioo 0 T))
 
 /-- **Boundary trace of a `W^{1,p}(Ω)` function.** For `u ∈ W^{1,p}(Ω)` with first weak
 derivatives `D (Pi.single i 1)`, the function `g` on `∂Ω` is its trace when `g ∈ Lᵖ(∂Ω)` for
@@ -200,14 +186,14 @@ def IsTraceOn (p : ℝ≥0∞) (Ω : Set (E d)) (u : E d → ℝ) (D : (Fin d �
 
 /-- **Norm in the dual of `W^{1,ℓ}(Ω)`.** For a functional `L ζ D` of a test function `ζ` and its
 derivative witnesses `D`, the supremum of `‖L ζ D‖ₑ` over the `W^{1,ℓ}(Ω)` witness families
-`(ζ, D)` (`IsSobolevWitness 1 ℓ`) with `sobolevNorm 1 ℓ Ω D ≤ 1`, with values in `ℝ≥0∞`.
+`(ζ, D)` (`IsSobolevWitness 1 ℓ`) with `witnessSobolevNorm 1 ℓ Ω D ≤ 1`, with values in `ℝ≥0∞`.
 
 Source: H. Garcke and K. F. Lam, arXiv:1608.08758v2, §1, Notation (the dual space `X*` of a
 Banach space `X` and its pairing). -/
 noncomputable def dualNorm (ℓ : ℝ≥0∞) (Ω : Set (E d))
     (L : (E d → ℝ) → ((Fin d → ℕ) → E d → ℝ) → ℝ) : ℝ≥0∞ :=
   ⨆ (ζ : E d → ℝ) (D : (Fin d → ℕ) → E d → ℝ) (_ : IsSobolevWitness 1 ℓ Ω ζ D)
-    (_ : sobolevNorm 1 ℓ Ω D ≤ 1), ‖L ζ D‖ₑ
+    (_ : witnessSobolevNorm 1 ℓ Ω D ≤ 1), ‖L ζ D‖ₑ
 
 /-- **Weak time derivative in `L^s(0, T; (W^{1,ℓ}(Ω))*)` with initial value.** For
 `u : (0, T) × Ω → ℝ`, an initial datum `u₀` and a pairing `ut t ζ` (the value of `∂ₜu(t)` on
@@ -493,38 +479,22 @@ noncomputable def RegularWeakSolution.normSum {M : Model d} {K χ b : ℝ} {Ω :
           -∫ x in Ω, σ t x * ∑ i, v i t x * Dζ (Pi.single i 1) x) sσ
             (volume.restrict (Ioo 0 T)))
 
-/-! ### Test functions on the space-time cylinder -/
-
-/-- **Test function on `(0, T) × Ω`.** A function `ψ(t, x)` that is `C^∞` on `ℝ × ℝᵈ` with
-compact support contained in `(0, T) × Ω`. Smoothness is `ContDiff ℝ ∞`, not the analytic
-`ContDiff ℝ ⊤`.
-
-Source: L. C. Evans, *Partial Differential Equations*, 2nd ed. (2010), Appendix A.3 (the space
-`C_c^∞(U)` for the open set `U = (0, T) × Ω`). -/
-def IsSpaceTimeTestFunction (Ω : Set (E d)) (T : ℝ) (ψ : ℝ → E d → ℝ) : Prop :=
-  ContDiff ℝ ∞ (Function.uncurry ψ) ∧ HasCompactSupport (Function.uncurry ψ) ∧
-    tsupport (Function.uncurry ψ) ⊆ Ioo 0 T ×ˢ Ω
+/-! ### Convergence against test functions on the space-time cylinder -/
 
 /-- **Convergence against test functions on `(0, T) × Ω`.** A sequence `uⱼ(t, x)` converges to
 `w(t, x)` when `∫_Q uⱼ ψ → ∫_Q w ψ` for every test function `ψ` on `Q = (0, T) × Ω`
-(`IsSpaceTimeTestFunction`), the integrals taken for the product Lebesgue measure.
+(`CylinderSobolev.IsCylinderTestFunction T Ω`), the integrals taken for the product Lebesgue
+measure.
 
 Source: H. Garcke and K. F. Lam, arXiv:1608.08758v2, Section 6 (the weak formulation is tested
 against `δ ∈ C_c^∞(0, T)` to pass to the limits of Theorems 2.3 and 2.4). -/
 def TendstoAgainstTest (Ω : Set (E d)) (T : ℝ) (u : ℕ → ℝ → E d → ℝ) (w : ℝ → E d → ℝ) :
     Prop :=
-  ∀ ψ : ℝ → E d → ℝ, IsSpaceTimeTestFunction Ω T ψ →
+  ∀ ψ : ℝ → E d → ℝ, CylinderSobolev.IsCylinderTestFunction T Ω ψ →
     Tendsto (fun j => ∫ z in Ioo 0 T ×ˢ Ω, u j z.1 z.2 * ψ z.1 z.2) atTop
       (𝓝 (∫ z in Ioo 0 T ×ˢ Ω, w z.1 z.2 * ψ z.1 z.2))
 
 /-! ### Elementary properties -/
-
-private theorem mem_multiIndices {k : ℕ} {α : Fin d → ℕ} : α ∈ multiIndices d k ↔ ∑ i, α i ≤ k := by
-  simp only [multiIndices, Finset.mem_filter, Fintype.mem_piFinset, Finset.mem_range,
-    and_iff_right_iff_imp]
-  intro h i
-  have := Finset.single_le_sum (fun j _ => Nat.zero_le (α j)) (Finset.mem_univ i)
-  omega
 
 /-- **The coefficient assumptions are monotone in the chemotaxis coefficient.** If the
 coefficients `M` satisfy Assumption 2.1 (A1), (A2), (A3), (A5) for a chemotaxis coefficient `χ₁`
@@ -543,13 +513,5 @@ theorem CoefficientAssumptions.mono {M : Model d} {χ₁ χ : ℝ}
   have hDR : 0 < M.D * R₁ := mul_pos hD hR₁
   have hsq : χ ^ 2 ≤ χ₁ ^ 2 := pow_le_pow_left₀ hχ.le hχχ₁ 2
   gcongr
-
-/-- **Weak derivatives are locally integrable.** If `g` is the weak derivative `D^α u` of `u` on
-`Ω` (`IsWeakDerivOn Ω α u g`), then `u` and `g` are locally integrable on `Ω`.
-
-Source: L. C. Evans, *Partial Differential Equations*, 2nd ed. (2010), §5.2.1, Definition. -/
-theorem IsWeakDerivOn.locallyIntegrableOn {Ω : Set (E d)} {α : Fin d → ℕ} {u g : E d → ℝ}
-    (h : IsWeakDerivOn Ω α u g) : LocallyIntegrableOn u Ω ∧ LocallyIntegrableOn g Ω :=
-  ⟨h.1, h.2.1⟩
 
 end Domains.Biology.CancerGenomics.CahnHilliardDarcyChemotaxis

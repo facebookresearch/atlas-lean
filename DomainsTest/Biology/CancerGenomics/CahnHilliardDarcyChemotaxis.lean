@@ -31,11 +31,14 @@ public import Mathlib.MeasureTheory.Integral.Prod
   exponents, with estimate quantity `0`. This joint witness of all the equations is the trivial
   solution; it shows that the hypotheses of the existence and limit theorems can hold together,
   not that a nonzero solution exists.
-* `IsWeakDerivOn`: the coordinate `x ↦ x₀` has weak derivative `∂₀ x₀ = 1`, and constants have
-  weak first derivatives `0`, so the constant `1` lies in `H¹` of the unit ball.
+* `CylinderSobolev.IsWeakDerivOn`: the coordinate `x ↦ x₀` has weak derivative `∂₀ x₀ = 1`, and
+  constants have weak first derivatives `0`, so the constant `1` lies in `H¹` of the unit ball.
+* `witnessSobolevNorm`: at order `0` it is the `Lᵖ` norm of `D 0`
+  (`CylinderSobolev.multiIndices_zero`).
+* `IsTraceOn`: for `p = ⊤` the constant `1` on the unit ball has trace `1`.
 * `IsWeakTimeDerivDual`: `u ≡ c` with `∂ₜu = 0` has initial value `c`, and not `c' ≠ c`.
-* `IsSpaceTimeTestFunction`: a product bump `θ(t) ζ(x)` on `(0, 1) × B(0, 1)` is a test function
-  with positive integral, and the constant `1` is not a test function.
+* `CylinderSobolev.IsCylinderTestFunction`: a product bump `θ(t) ζ(x)` on `(0, 1) × B(0, 1)` is a
+  test function with positive integral, and the constant `1` is not a test function.
 * `TendstoAgainstTest`: `(1 + 1/(j+1)) w` converges to `w`, while the constants `uⱼ = j` do not
   converge to `0`.
 -/
@@ -49,6 +52,7 @@ open scoped ContDiff ENNReal RealInnerProductSpace
 open MathlibExt.Analysis.SobolevMorreyWanted.Analysis.SobolevMorreyProblem
   (E partialDeriv mixedDeriv)
 open MathlibExt.Analysis.PDE.EllipticRegularityWanted (IsTestFunctionOn)
+open MathlibExt.Analysis.PDE
 open Domains.Biology.CancerGenomics.CahnHilliardDarcyChemotaxis
 
 /-! ### The unit ball has `C³` boundary -/
@@ -205,31 +209,26 @@ theorem dataAssumptions_exampleModel {d : ℕ} (Ω : Set (E d)) (T : ℝ) :
     DataAssumptions (exampleModel d) Ω T := by
   refine ⟨aestronglyMeasurable_const,
     Eventually.of_forall fun t => ⟨MemLp.zero, by simp [exampleModel]⟩,
-    ?_, measurable_const, ?_, MemLp.zero, fun _ _ => 0, MemLp.zero, fun α _ => ⟨MemLp.zero, ?_⟩⟩
+    ?_, measurable_const, ?_, MemLp.zero, fun _ _ => 0, MemLp.zero,
+    fun α _ => ⟨MemLp.zero, CylinderSobolev.isWeakDerivOn_zero Ω α⟩⟩
   · simp [exampleModel]
   · simp [exampleModel]
-  · refine ⟨locallyIntegrableOn_zero, locallyIntegrableOn_zero, fun ψ _ => ?_⟩
-    simp [exampleModel]
 
 /-! ### The zero solution -/
 
-theorem sobolevNorm_zero {d k : ℕ} {p : ℝ≥0∞} {Ω : Set (E d)} :
-    (sobolevNorm k p Ω fun _ => (fun _ => 0 : E d → ℝ)) = 0 := by
-  simp [sobolevNorm]
-
-theorem isWeakDerivOn_zero {d : ℕ} {Ω : Set (E d)} {α : Fin d → ℕ} :
-    IsWeakDerivOn Ω α (fun _ => 0) (fun _ => 0) :=
-  ⟨locallyIntegrableOn_zero, locallyIntegrableOn_zero, fun ψ _ => by simp⟩
+theorem witnessSobolevNorm_zero {d k : ℕ} {p : ℝ≥0∞} {Ω : Set (E d)} :
+    (witnessSobolevNorm k p Ω fun _ => (fun _ => 0 : E d → ℝ)) = 0 := by
+  simp [witnessSobolevNorm]
 
 theorem isSobolevWitness_zero {d k : ℕ} {p : ℝ≥0∞} {Ω : Set (E d)} :
     IsSobolevWitness k p Ω (fun _ => 0) fun _ _ => 0 :=
-  ⟨MemLp.zero, fun _ _ => ⟨MemLp.zero, isWeakDerivOn_zero⟩⟩
+  ⟨MemLp.zero, fun α _ => ⟨MemLp.zero, CylinderSobolev.isWeakDerivOn_zero Ω α⟩⟩
 
 theorem isBochnerSobolev_zero {d k : ℕ} {p s : ℝ≥0∞} {Ω : Set (E d)} {T : ℝ} :
     IsBochnerSobolev k p s Ω T (fun _ _ => 0) fun _ _ _ => 0 := by
   refine ⟨aestronglyMeasurable_const, fun _ _ => aestronglyMeasurable_const,
     Eventually.of_forall fun _ => isSobolevWitness_zero, ?_⟩
-  simp [sobolevNorm_zero]
+  simp [witnessSobolevNorm_zero]
 
 theorem dualNorm_zero {d : ℕ} {ℓ : ℝ≥0∞} {Ω : Set (E d)} :
     dualNorm ℓ Ω (fun _ _ => 0) = 0 := by
@@ -292,7 +291,7 @@ noncomputable def zeroSolution {d : ℕ} (K χ b : ℝ) (Ω : Set (E d)) (T : �
 /-- The estimate quantity (2.14) of the zero solution is `0`. -/
 theorem normSum_zeroSolution {d : ℕ} (K χ b : ℝ) (Ω : Set (E d)) (T : ℝ)
     (sφ ℓ sσ kp q : ℝ≥0∞) : (zeroSolution K χ b Ω T sφ ℓ sσ kp q).normSum = 0 := by
-  simp [RegularWeakSolution.normSum, zeroSolution, bochnerSobolevNorm, sobolevNorm_zero,
+  simp [RegularWeakSolution.normSum, zeroSolution, bochnerSobolevNorm, witnessSobolevNorm_zero,
     dualNorm_zero]
 
 /-- The hypotheses of the three-dimensional existence theorem hold together: the unit ball, the
@@ -309,12 +308,6 @@ theorem threeDimensional_hypotheses_nonvacuous :
     normSum_zeroSolution _ _ _ _ _ _ _ _ _ _⟩
 
 /-! ### Weak derivatives: a nonzero witness -/
-
-theorem mixedDeriv_zero_apply {d : ℕ} (ψ : E d → ℝ) : mixedDeriv (0 : Fin d → ℕ) ψ = ψ := by
-  rw [mixedDeriv]
-  induction (List.finRange d) with
-  | nil => simp
-  | cons j l ih => simp
 
 theorem foldr_single_apply {d : ℕ} (i : Fin d) (ψ : E d → ℝ) (l : List (Fin d)) (hl : l.Nodup) :
     l.foldr (fun j φ => (partialDeriv j)^[(Pi.single i 1 : Fin d → ℕ) j] φ) ψ =
@@ -372,8 +365,8 @@ theorem setIntegral_mul_partialDeriv {d : ℕ} {Ω : Set (E d)} {f : E d → ℝ
 
 /-- The first coordinate `x ↦ x₀` has weak derivative `∂₀ x₀ = 1` on every set. -/
 theorem isWeakDerivOn_coord (Ω : Set (E 3)) :
-    IsWeakDerivOn Ω (Pi.single 0 1) (EuclideanSpace.proj (0 : Fin 3) : E 3 →L[ℝ] ℝ)
-      fun _ => 1 := by
+    CylinderSobolev.IsWeakDerivOn Ω (Pi.single 0 1)
+      (EuclideanSpace.proj (0 : Fin 3) : E 3 →L[ℝ] ℝ) fun _ => 1 := by
   set p : E 3 →L[ℝ] ℝ := EuclideanSpace.proj (0 : Fin 3) with hp
   have hd : partialDeriv 0 (p : E 3 → ℝ) = fun _ => 1 := by
     funext x
@@ -388,7 +381,7 @@ theorem isWeakDerivOn_coord (Ω : Set (E 3)) :
 
 /-- A nonzero constant has weak first derivatives `0` on every set. -/
 theorem isWeakDerivOn_const_single {d : ℕ} (Ω : Set (E d)) (c : ℝ) (i : Fin d) :
-    IsWeakDerivOn Ω (Pi.single i 1) (fun _ => c) fun _ => 0 := by
+    CylinderSobolev.IsWeakDerivOn Ω (Pi.single i 1) (fun _ => c) fun _ => 0 := by
   refine ⟨continuous_const.locallyIntegrable.locallyIntegrableOn Ω,
     continuous_const.locallyIntegrable.locallyIntegrableOn Ω, fun ψ hψ => ?_⟩
   have hd : partialDeriv i (fun _ : E d => c) = fun _ => 0 := by
@@ -427,15 +420,78 @@ theorem isSobolevWitness_one {d : ℕ} (Ω : Set (E d)) [IsFiniteMeasure (volume
   rcases eq_zero_or_single_of_sum_le_one hα with rfl | ⟨i, rfl⟩
   · refine ⟨by simpa using memLp_const (1 : ℝ), ?_⟩
     simp only [↓reduceIte]
-    refine ⟨continuous_const.locallyIntegrable.locallyIntegrableOn Ω,
-      continuous_const.locallyIntegrable.locallyIntegrableOn Ω, fun ψ _ => ?_⟩
-    simp [mixedDeriv_zero_apply]
+    exact CylinderSobolev.isWeakDerivOn_zero_self
+      (continuous_const.locallyIntegrable.locallyIntegrableOn Ω)
   · have hne : (Pi.single i 1 : Fin d → ℕ) ≠ 0 := by
       intro h
       have := congrFun h i
       simp at this
     simp only [hne, ↓reduceIte]
     exact ⟨MemLp.zero, isWeakDerivOn_const_single Ω 1 i⟩
+
+/-- At order `0` the witness norm is the `Lᵖ` norm of `D 0`: the only multi-index of order `0`
+is `0` (`CylinderSobolev.multiIndices_zero`). -/
+theorem witnessSobolevNorm_zero_order {d : ℕ} {p : ℝ≥0∞} {Ω : Set (E d)}
+    (D : (Fin d → ℕ) → E d → ℝ) :
+    witnessSobolevNorm 0 p Ω D = eLpNorm (D 0) p (volume.restrict Ω) := by
+  rw [witnessSobolevNorm, CylinderSobolev.multiIndices_zero, Finset.sum_singleton]
+
+/-! ### Boundary traces: the constant `1` -/
+
+/-- A smooth bump on `ℝ³` equal to `1` on the closed ball of radius `2`. -/
+noncomputable def plateauBump : ContDiffBump (0 : E 3) := ⟨2, 3, by norm_num, by norm_num⟩
+
+theorem plateauBump_eq_one {x : E 3} (hx : ‖x‖ ≤ 2) : plateauBump x = 1 :=
+  plateauBump.one_of_mem_closedBall (by rw [mem_closedBall, dist_zero_right]; exact hx)
+
+/-- On the unit ball of `ℝ³`, the constant `1` with witnesses `D 0 = 1` and `D α = 0` otherwise
+has boundary trace `1` for `p = ⊤`: the constant sequence `plateauBump` approximates it with no
+error, since it equals `1` on a neighbourhood of the closed unit ball. -/
+theorem isTraceOn_one :
+    IsTraceOn ⊤ (ball (0 : E 3) 1) (fun _ => 1)
+      (fun α => if α = 0 then fun _ => 1 else fun _ => 0) fun _ => 1 := by
+  have hzero : ∀ μ : Measure (E 3), (∀ᵐ x ∂μ, x ∈ closedBall (0 : E 3) 1) →
+      eLpNorm ((plateauBump : E 3 → ℝ) - fun _ => 1) ⊤ μ = 0 := by
+    intro μ hμ
+    have hae : ((plateauBump : E 3 → ℝ) - fun _ => 1) =ᵐ[μ] 0 := by
+      filter_upwards [hμ] with x hx
+      rw [mem_closedBall, dist_zero_right] at hx
+      simp [plateauBump_eq_one (hx.trans (by norm_num))]
+    rw [eLpNorm_congr_ae hae, eLpNorm_zero]
+  have hball : ∀ᵐ x ∂(volume.restrict (ball (0 : E 3) 1)), x ∈ closedBall (0 : E 3) 1 :=
+    ae_restrict_of_forall_mem measurableSet_ball fun x hx => ball_subset_closedBall hx
+  have hsurf : ∀ᵐ x ∂(surfaceMeasure (ball (0 : E 3) 1)), x ∈ closedBall (0 : E 3) 1 := by
+    rw [surfaceMeasure]
+    exact Measure.ae_smul_measure (ae_restrict_of_forall_mem isClosed_frontier.measurableSet
+      fun x hx => closure_ball_subset_closedBall (frontier_subset_closure hx)) _
+  have hderiv : ∀ i : Fin 3, eLpNorm (partialDeriv i (plateauBump : E 3 → ℝ) - fun _ => 0) ⊤
+      (volume.restrict (ball (0 : E 3) 1)) = 0 := by
+    intro i
+    have hae : (partialDeriv i (plateauBump : E 3 → ℝ) - fun _ => 0)
+        =ᵐ[volume.restrict (ball (0 : E 3) 1)] 0 := by
+      refine ae_restrict_of_forall_mem measurableSet_ball fun x hx => ?_
+      rw [mem_ball, dist_zero_right] at hx
+      have hev : (plateauBump : E 3 → ℝ) =ᶠ[𝓝 x] fun _ => 1 :=
+        Filter.eventually_of_mem (isOpen_ball.mem_nhds (by
+          rw [mem_ball, dist_zero_right]; linarith : x ∈ ball (0 : E 3) 2)) fun y hy => by
+            rw [mem_ball, dist_zero_right] at hy
+            exact plateauBump_eq_one hy.le
+      have h0 : fderiv ℝ (plateauBump : E 3 → ℝ) x = 0 := by
+        rw [hev.fderiv_eq, fderiv_const_apply]
+      simp [partialDeriv, h0]
+    rw [eLpNorm_congr_ae hae, eLpNorm_zero]
+  refine ⟨memLp_top_const 1, fun _ => plateauBump,
+    fun _ => ⟨plateauBump.contDiff, plateauBump.hasCompactSupport⟩, ?_, fun i => ?_, ?_⟩
+  · simp only [hzero _ hball]
+    exact tendsto_const_nhds
+  · have hne : (Pi.single i 1 : Fin 3 → ℕ) ≠ 0 := by
+      intro h
+      have := congrFun h i
+      simp at this
+    simp only [hne, ↓reduceIte, hderiv]
+    exact tendsto_const_nhds
+  · simp only [hzero _ hsurf]
+    exact tendsto_const_nhds
 
 /-! ### Weak time derivatives: the initial datum matters -/
 
@@ -511,8 +567,8 @@ theorem productBump_support_subset {z : ℝ × E 3} (hz : productBump z.1 z.2 �
   rw [ζ.support_eq] at m2
   exact ⟨ball_subset_closedBall m1, ball_subset_closedBall m2⟩
 
-theorem isSpaceTimeTestFunction_productBump :
-    IsSpaceTimeTestFunction (ball (0 : E 3) 1) 1 productBump := by
+theorem isCylinderTestFunction_productBump :
+    CylinderSobolev.IsCylinderTestFunction 1 (ball (0 : E 3) 1) productBump := by
   set θ : ContDiffBump (1 / 2 : ℝ) := ⟨1 / 8, 1 / 4, by norm_num, by norm_num⟩
   set ζ : ContDiffBump (0 : E 3) := ⟨1 / 8, 1 / 4, by norm_num, by norm_num⟩
   have hK : IsClosed (closedBall (1 / 2 : ℝ) (1 / 4) ×ˢ closedBall (0 : E 3) (1 / 4)) :=
@@ -538,23 +594,23 @@ theorem integral_productBump_pos :
   have hzero : ∀ z ∉ Ioo 0 1 ×ˢ ball (0 : E 3) 1, productBump z.1 z.2 = 0 := by
     intro z hz
     by_contra hne
-    exact hz (isSpaceTimeTestFunction_productBump.2.2 (subset_tsupport _ hne))
+    exact hz (isCylinderTestFunction_productBump.2.2 (subset_tsupport _ hne))
   rw [setIntegral_eq_integral_of_forall_compl_eq_zero hzero, Measure.volume_eq_prod]
   have : (fun z : ℝ × E 3 => productBump z.1 z.2) = fun z => θ z.1 * ζ z.2 := rfl
   rw [this, integral_prod_mul (fun t => θ t) (fun x => ζ x)]
   exact mul_pos θ.integral_pos ζ.integral_pos
 
 /-- The zero function is a test function on every cylinder. -/
-theorem isSpaceTimeTestFunction_zero {d : ℕ} (Ω : Set (E d)) (T : ℝ) :
-    IsSpaceTimeTestFunction Ω T fun _ _ => 0 := by
+theorem isCylinderTestFunction_zero {d : ℕ} (Ω : Set (E d)) (T : ℝ) :
+    CylinderSobolev.IsCylinderTestFunction T Ω fun _ _ => 0 := by
   refine ⟨contDiff_const, HasCompactSupport.zero, ?_⟩
   have : Function.uncurry (fun (_ : ℝ) (_ : E d) => (0 : ℝ)) = 0 := rfl
   rw [this, tsupport_zero]
   exact empty_subset _
 
 /-- The constant `1` is not a test function on `(0, T) × Ω`: its support is everything. -/
-theorem not_isSpaceTimeTestFunction_one {d : ℕ} (Ω : Set (E d)) (T : ℝ) :
-    ¬ IsSpaceTimeTestFunction Ω T fun _ _ => (1 : ℝ) := by
+theorem not_isCylinderTestFunction_one {d : ℕ} (Ω : Set (E d)) (T : ℝ) :
+    ¬ CylinderSobolev.IsCylinderTestFunction T Ω fun _ _ => (1 : ℝ) := by
   rintro ⟨-, -, hs⟩
   have hmem : ((T + 1, 0) : ℝ × E d) ∈
       tsupport (Function.uncurry fun (_ : ℝ) (_ : E d) => (1 : ℝ)) :=
@@ -584,7 +640,7 @@ bump the integrals are `j` times a positive number. -/
 theorem not_tendstoAgainstTest_natCast :
     ¬ TendstoAgainstTest (ball (0 : E 3) 1) 1 (fun j _ _ => (j : ℝ)) fun _ _ => 0 := by
   intro h
-  have hlim := h productBump isSpaceTimeTestFunction_productBump
+  have hlim := h productBump isCylinderTestFunction_productBump
   simp only [zero_mul, MeasureTheory.integral_zero] at hlim
   have hrw : ∀ j : ℕ, (∫ z in Ioo 0 1 ×ˢ ball (0 : E 3) 1, (j : ℝ) * productBump z.1 z.2) =
       (j : ℝ) * ∫ z in Ioo 0 1 ×ˢ ball (0 : E 3) 1, productBump z.1 z.2 :=
