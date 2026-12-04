@@ -157,3 +157,79 @@ open Classical in
 example : ¬ IsZeroOne
     (⟨fun S => if S = Set.univ then 2 else 0, by simp [Set.empty_ne_univ]⟩ : CoopGame (Fin 2)) :=
   fun h => by rcases h Set.univ with h | h <;> norm_num at h
+
+-- Monotonicity alone suffices for nonnegative Shapley values, without `IsZeroOne`.
+example (i : Fin 2) : 0 ≤ shapleyFormula ((2 : ℝ) • dictator) i := by
+  refine shapleyFormula_nonneg_of_monotone ?_ i
+  intro S T hST
+  change 2 * dictator.charFun S ≤ 2 * dictator.charFun T
+  linarith [monotone_dictator hST]
+
+-- Named-argument regression test for `shapleyFormula_nonneg`.
+example (i : Fin 2) : 0 ≤ shapleyFormula dictator i :=
+  shapleyFormula_nonneg (hv := isSimple_dictator.zeroOne) (hm := monotone_dictator) i
+
+/-! ### Concrete pivot counts and a no-veto simple game with an empty core -/
+
+-- In the two-player dictator game, player `0` is pivotal in both orders (`2 / 2! = 1`) and
+-- player `1` in none (`0 / 2! = 0`).
+example : (pivotalOrders dictator 0).card = 2 ∧ shapleyFormula dictator 0 = 1 := by
+  classical
+  have hall : pivotalOrders dictator 0 = univ := by
+    ext e
+    rw [pivotalOrders, mem_filter]
+    have hnot : (0 : Fin 2) ∉ predecessors e 0 := notMem_predecessors_self e 0
+    simp [IsPivotal, dictator, hnot]
+  have hcard : (pivotalOrders dictator 0).card = 2 := by
+    rw [hall, card_univ, Fintype.card_equiv (finCongr (Fintype.card_fin 2))]
+    decide
+  refine ⟨hcard, ?_⟩
+  rw [shapleyFormula_eq_card_pivotalOrders_div isSimple_dictator.zeroOne monotone_dictator,
+    hcard, Fintype.card_fin]
+  norm_num [Nat.factorial]
+
+example : (pivotalOrders dictator 1).card = 0 := by
+  classical
+  rw [card_eq_zero, eq_empty_iff_forall_notMem]
+  intro e he
+  rw [pivotalOrders, mem_filter] at he
+  rcases he.2 with ⟨h0, h1⟩
+  simp only [dictator] at h0 h1
+  split_ifs at h0 h1 <;> simp_all
+
+-- Three-player majority: a coalition wins iff it has at least two members.
+open Classical in
+private noncomputable def majority3 : CoopGame (Fin 3) where
+  charFun S := if 2 ≤ (univ.filter (· ∈ S)).card then 1 else 0
+  empty := by simp
+
+private theorem majority3_coe (T : Finset (Fin 3)) :
+    majority3.charFun ↑T = if 2 ≤ T.card then 1 else 0 := by
+  classical
+  have h : univ.filter (· ∈ (T : Set (Fin 3))) = T := by
+    ext i
+    simp
+  simp only [majority3]
+  congr 2
+  convert congrArg card h
+
+private theorem isSimple_majority3 : IsSimple majority3 := by
+  refine ⟨fun S => ?_, ?_⟩
+  · simp only [majority3]
+    split_ifs <;> simp
+  · rw [← coe_univ, majority3_coe]
+    simp
+
+-- Nobody has a veto in three-player majority, so its core is empty.
+private theorem not_isVeto_majority3 (i : Fin 3) : ¬ IsVeto majority3 i := by
+  intro h
+  have hw : IsWinning majority3 ↑(univ.erase i) := by
+    rw [IsWinning, majority3_coe, card_erase_of_mem (mem_univ i), card_univ, Fintype.card_fin]
+    norm_num
+  have hi := h _ hw
+  simp at hi
+
+example : ¬ ∃ x, IsCoreAllocation majority3 x := by
+  rw [exists_isCoreAllocation_iff isSimple_majority3]
+  rintro ⟨i, hi⟩
+  exact not_isVeto_majority3 i hi
