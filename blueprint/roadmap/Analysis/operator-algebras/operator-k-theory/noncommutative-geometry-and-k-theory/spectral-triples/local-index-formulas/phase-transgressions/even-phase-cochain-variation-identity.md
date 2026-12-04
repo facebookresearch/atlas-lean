@@ -1,7 +1,9 @@
 # The even phase cochain variation identity
 
 For the evaluated phase cochains, set $W_{n-1}^t=\frac12 B\Phi_n^t$. It is a cyclic (n−1)-cochain and
+
 $$bW_{n-1}^t=\partial_t C_n^t.$$
+
 The identity holds pointwise for every coefficient tuple, with the normalized b,B convention and one-sided parameter derivatives at the endpoints.
 
 ## Proof sketch

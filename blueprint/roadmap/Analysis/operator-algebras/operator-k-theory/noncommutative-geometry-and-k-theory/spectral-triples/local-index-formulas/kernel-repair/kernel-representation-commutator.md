@@ -1,7 +1,9 @@
 # The bounded commutator of the repaired representation
 
 For $a\in A$ and every scalar $\lambda$, the commutator with $D_K$ extends from the common smooth domain and acts by
+
 $$[D_K,\rho^+(\lambda,a)](\xi,\eta)=([D,a]\xi-aK\eta,Ka\xi).$$
+
 The off-diagonal coefficients $aK$ and $Ka$ belong to $\mathcal F_\infty(H)$; in particular the displayed commutator is bounded. The representation preserves the original Dirac domain.
 
 ## Proof sketch

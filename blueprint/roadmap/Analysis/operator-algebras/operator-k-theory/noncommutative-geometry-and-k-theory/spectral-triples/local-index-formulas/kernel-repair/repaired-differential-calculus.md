@@ -1,7 +1,9 @@
 # The matrix calculus with smooth finite-rank coefficients
 
 For a noninvertible residue datum, put $L=D^2+K$ and identify the two-copy smooth domain with $H_\infty\oplus H_\infty$. Define
+
 $$\mathcal E_q=M_2(\mathcal D_q)+\mathcal F_\infty(H\oplus H), q\in\mathbb N.$$
+
 The distinguished positive order-two operator is $\Delta_K=D_K^2=\operatorname{diag}(L,L)$. Operators act initially on the smooth domain, and the involution is the formal adjoint. In even data use the reversed second grading.
 
 ## Construction

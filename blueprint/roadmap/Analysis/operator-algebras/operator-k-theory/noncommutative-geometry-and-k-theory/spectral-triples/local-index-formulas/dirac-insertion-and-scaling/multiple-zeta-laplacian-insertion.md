@@ -1,8 +1,10 @@
 # Summing Laplacian insertions in a zeta bracket
 
 For either chosen parity of the residue datum, let $p\in\mathbb N$ and let $X_0,\ldots,X_p$ be an allowed tuple for its multiple zeta bracket. Then
+
 $$\sum_{j=0}^{p}\langle X_0,\ldots,X_j,\Delta,X_{j+1},\ldots,X_p\rangle_z
 =(z+p)\langle X_0,\ldots,X_p\rangle_z$$
+
 as meromorphic functions. The trace uses the grading in even data and the ordinary identity weight in odd data.
 
 ## Proof sketch

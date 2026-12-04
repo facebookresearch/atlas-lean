@@ -1,7 +1,9 @@
 # Composition of full-scale analytic orders
 
 If $T$ and $S$ have full-scale orders at most $m$ and $n$, then $TS$ has full-scale order at most $m+n$, with
+
 $$\|TS\|_{H^{s+m+n}\to H^s}\le\|T\|_{H^{s+m}\to H^s}\|S\|_{H^{s+m+n}\to H^{s+m}}.$$
+
 All real intermediate levels are the completed or domain levels already specified.
 
 ## Proof sketch

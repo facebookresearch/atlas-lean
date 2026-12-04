@@ -1,9 +1,11 @@
 # Collapsing the graded Dirac-commutator sum
 
 Under the even double-bracket hypotheses and the same replaced-slot degree convention,
+
 $$\sum_{j=0}^{p}(-1)^{d_0+\cdots+d_{j-1}}
 \langle\langle X_0,\ldots,\delta_DX_j,\ldots,X_p\rangle\rangle_z
 =2(z+p)\langle X_0,\ldots,X_p\rangle_z,$$
+
 where $\delta_DX_j=DX_j-(-1)^{d_j}X_jD$ and an empty prefix has sign $1$.
 
 ## Proof sketch

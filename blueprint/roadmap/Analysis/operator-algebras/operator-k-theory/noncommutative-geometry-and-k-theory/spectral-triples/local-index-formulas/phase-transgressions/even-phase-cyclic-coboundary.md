@@ -1,7 +1,9 @@
 # The even phase endpoints are cyclically cohomologous
 
 The phase transgression satisfies
+
 $$bQ_{n-1}^{\mathrm{phase}}=C_n^1-C_n^0, BQ_{n-1}^{\mathrm{phase}}=0.$$
+
 Thus, inserted as a finite periodic tuple, it cobounds the difference of the endpoint even cyclic cocycles.
 
 ## Proof sketch
