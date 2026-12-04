@@ -13,6 +13,8 @@ import MathlibExt.CategoryTheory.Monoidal.Bimod.Opposite
 import MathlibExt.CategoryTheory.Monoidal.Bimod.TensorFunctor
 import MathlibExt.CategoryTheory.Monoidal.Mod.RightLeftTensor
 import MathlibExt.CategoryTheory.Monad.AdjunctionLeftModule
+import MathlibExt.CategoryTheory.Monoidal.Mod
+import MathlibExt.AlgebraicTopology.SpectraSource.CategoryTheory.Monoidal.Mod.Comap
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false
@@ -72,3 +74,19 @@ example :
       (Bimod.leftModuleFunctor A B).map
         ((Bimod.rightFreeForgetAdjunction A B).counit.app P) :=
   Monad.adjLeftModule_action_app (Bimod.rightFreeForgetAdjunction A B) P
+
+section CanonicalComap
+
+universe uAct vAct
+
+variable {D : Type uAct} [Category.{vAct} D] [MonoidalLeftAction C D]
+  (f : A.X ⟶ B.X) (g : B.X ⟶ A.X) [IsMonHom f] [IsMonHom g]
+  (h : g ≫ f = 𝟙 B.X) (X : Mod D B.X)
+
+example : (Mod.comapCompIso f g h X).hom.hom = 𝟙 X.X :=
+  Mod.comapCompIso_hom_hom f g h X
+
+example : (Mod.comapCompIso f g h X).inv.hom = 𝟙 X.X :=
+  Mod.comapCompIso_inv_hom f g h X
+
+end CanonicalComap

@@ -9,9 +9,9 @@
     "lean": "4.36.0",
     "production_modules": 10,
     "public_clients": 1,
-    "new_source_compilation": "Exact public postimages checked through the shared bounded SDK36 compiler; one thread, 8192 MiB, kernel checking, hasSorry rejected, warnings treated as errors.",
+    "new_source_compilation": "Three affected production owners and the extended public client requalified on SDK36; seven source-identical unaffected producer receipts retained in their authentic import contexts.",
     "dependency_baseline": "Existing Main dependency source bytes matched a trusted stock SDK36 cache and its healthy native parts.",
-    "declaration_readbacks": 17,
+    "declaration_readbacks": 22,
     "allowed_axioms": [
       "propext",
       "Classical.choice",
@@ -49,13 +49,13 @@
       "provenance_kind": "original-body-adaptation",
       "original_source_sha256": "7d40a32d458a72d112ae8bfd45e88dacc6855fb43da2147e7e7075de4dc262dc",
       "original_module_body_sha256": "baf7f392ff72befa12669a4303252e3a2e6fd17435b378096353411c9a9b3e9f",
-      "atlas_source_sha256": "3e42bc91c71d59a67993aee5722ce25917ebd8496d059a07e853d77e8ff76571",
-      "atlas_module_body_sha256": "baf7f392ff72befa12669a4303252e3a2e6fd17435b378096353411c9a9b3e9f",
-      "lean_lines": 157,
+      "atlas_source_sha256": "ef7c9bc3f23849edd70be56ed3eb206cebad9d7daa6b3de720dbcfb148bb3de5",
+      "atlas_module_body_sha256": "53e228c4b3ce59cbb5e1c5ff16acfed0f46dfc2f77b9861cc500c4953d36217b",
+      "lean_lines": 97,
       "authors": [
         "Author: @toskua, Avocado"
       ],
-      "adaptation": "Original generic internal-module API, with required Meta header."
+      "adaptation": "Original general acted-category extensionality and comap identity coherence retained. The unused duplicate composition NatIso and its wrappers are removed; canonical Main Comap is publicly imported with its existing inverse-pair object Iso and original identity maps."
     },
     {
       "path": "MathlibExt/CategoryTheory/Monoidal/Mod/AmbientTensor.lean",
@@ -152,9 +152,9 @@
     {
       "path": "MathlibExtTest/CategoryTheory/Monoidal/Bimod/RightFreeBarPrerequisites.lean",
       "provenance_kind": "new-public-client",
-      "atlas_source_sha256": "9e7a2c280aded3064db0f385f99ad31c60dc106c535731272925f631d8605ace",
-      "lean_lines": 74,
-      "purpose": "Import-only original carrier, action, extension/restriction, tensor-map, opposite and monadic-action contracts."
+      "atlas_source_sha256": "566c1398ca43f1ff56a8da3da22c3fd953701aa523f798f95d7ddb4df63bf913",
+      "lean_lines": 92,
+      "purpose": "Original free/bimodule, tensor, opposite and monadic-action contracts, plus canonical Comap inverse-pair identity-map ownership checks."
     }
   ]
 }
