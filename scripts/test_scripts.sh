@@ -810,13 +810,13 @@ grep -q 'check_copyright.py --all' "$REPO_ROOT/scripts/check.sh" ||
 # and their list in CONTRIBUTING.md, the build's cache inputs, the task list's graph data, and the
 # queue preflight, which follows this repository's own files), or have not been shown to read only
 # those.
+python3 -m unittest discover -s "$REPO_ROOT/scripts" -p test_check_diagnostics_scan.py -v
 python3 -m unittest discover -s "$REPO_ROOT/scripts" -p test_codex_workflow.py -v
 python3 -m unittest discover -s "$REPO_ROOT/scripts" -p test_merge_queue_checks.py -v
 python3 -m unittest discover -s "$REPO_ROOT/scripts" -p test_ci_scope.py -v
 python3 -m unittest discover -s "$REPO_ROOT/scripts" -p test_ci_build_trims.py -v
 python3 -m unittest discover -s "$REPO_ROOT/scripts" -p test_next_task.py -v
 python3 -m unittest discover -s "$REPO_ROOT/scripts/queue" -p 'test_*.py' -v
-python3 -m unittest discover -s "$REPO_ROOT/scripts" -p test_check_diagnostics_scan.py -v
 
 # The tool tests read only scripts, workflows and the pins (scripts/ci_scope.py): a suite that reads
 # anything else belongs above.
