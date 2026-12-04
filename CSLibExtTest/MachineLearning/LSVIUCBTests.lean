@@ -84,7 +84,7 @@ noncomputable def φ₁ : Unit × Bool → EuclideanSpace ℝ (Fin 1) :=
 -- Rewards `1` for `true` and `0` for `false`, at both stages.
 noncomputable def r₁ : Fin 2 → Unit × Bool → ℝ := fun _ z => if z.2 then 1 else 0
 
--- The first episode took `true` at every stage.
+-- Every episode takes `true` at every stage.
 def ω₁ : ℕ → ℕ → Unit × Bool := fun _ _ => ((), true)
 
 theorem gram₁_zero (h : ℕ) : gramMatrix φ₁ 1 ω₁ 0 h = 1 := by
