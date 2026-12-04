@@ -17,20 +17,21 @@ that opens or closes on a space, which the site shows as typed. It exits 1 when 
 
 A docstring counts as the scoped sync counts it (sync_wiki.scoped_plan): the docstring of a declaration that gets a page
 from it (public, documented, in the Lean index, see generate_wiki.load_library), which --head does not deprecate, and
-which the base did not have, deprecated, or documented otherwise (sync_wiki.docstring_digest: its statement and its
-sources). A declaration that has a page already counts too: the batch leaves that page as it is and lists it for an
-editor to compare with the new docstring. Each is checked as if its module were placed, since a docstring that breaks
-the site's math check is worth fixing even if its page comes later: the taxonomy is --head's with the batch's placement
-plan applied (graph_batch.placement_plan, for no pull request description), and each module of --head the check reads
-that it leaves with neither a placement nor a subject, which a `Place:` line, as CONTRIBUTING.md asks, or a later
-placement would give pages, is placed in a field for the check, as a `Place:` line with no topic places it. Its page's
-text does not depend on where it is placed, and the output says that the module may get no page until placed; its
-findings count all the same. The base is read with the placement plan's taxonomy alone, as the batch reads it, so a
-declaration that had no page there, as one in a module with no place, counts as new wherever it goes, and so do all the
-docstrings of a module placed for the check, to which a placement would give their first pages. Both sides are read from
-Git with this checkout's tools, as the sync reads them, each with the Lean index of its whole tree, so that a name two
-modules declare counts as the index counts it; docstrings are read only from the Lean files that differ, and from those
-that declare a name the index of --head has and the base's has not.
+which the base did not have, deprecated, declared in another module, or documented otherwise
+(sync_wiki.docstring_digest: its statement and its sources). A declaration that has a page already counts too: the batch
+leaves that page as it is and lists it for an editor to compare with the new docstring. Each is checked as if its module
+were placed, since a docstring that breaks the site's math check is worth fixing even if its page comes later: the
+taxonomy is --head's with the batch's placement plan applied (graph_batch.placement_plan, for no pull request
+description), and each module of --head the check reads that it leaves with neither a placement nor a subject, which a
+`Place:` line, as CONTRIBUTING.md asks, or a later placement would give pages, is placed in a field for the check, as a
+`Place:` line with no topic places it. Its page's text does not depend on where it is placed, and the output says that
+the module may get no page until placed; its findings count all the same. The base is read with the placement plan's
+taxonomy alone, as the batch reads it, so a declaration that had no page there, as one in a module with no place, counts
+as new wherever it goes, as does any declaration that moved to another module, whose old page the check cannot settle,
+and so do all the docstrings of a module placed for the check, to which a placement would give their first pages. Both
+sides are read from Git with this checkout's tools, as the sync reads them, each with the Lean index of its whole tree,
+so that a name two modules declare counts as the index counts it; docstrings are read only from the Lean files that
+differ, and from those that declare a name the index of --head has and the base's has not.
 
 It checks declaration pages only. A module docstring, the first `/-!` block, reaches a page only as its `# ` heading,
 and only when that heading holds no math (generate_wiki.page_title). Folder pages are out of scope: the titles their
@@ -148,8 +149,10 @@ def changed_docstrings(base: str, head: str) -> Docstrings:
         # declaration with no page there gets its first one.
         moved = {old_index.declarations[key].path.as_posix() for key in new if key in old_index.declarations}
         old, old_deprecated = articles(old_tree, set(paths) | moved, old_index, planned)
+    # A declaration that moved to another module counts whatever its digest: whether its old module gave it a page
+    # depends on placements the check cannot settle from the branch alone.
     changed = [target for key, target in new.items() if key not in new_deprecated
-               and (key not in old or key in old_deprecated
+               and (key not in old or key in old_deprecated or old[key].module != target.module
                     or sync.docstring_digest(old[key]) != sync.docstring_digest(target))]
     changed.sort(key=lambda target: (sync.module_file(target), target.line))
     checked = {"/".join(target.module) for target in changed}

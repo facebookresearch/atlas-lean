@@ -318,7 +318,8 @@ class AgainstMake(unittest.TestCase):
         self.assertEqual(checked.stdout.count("Ext.new_rule: a math delimiter that does not pair"), 2, checked.stdout)
         self.assertNotIn("Ext.lagrange", checked.stdout)
         self.assertNotIn("may get no page", checked.stdout)
-        self.assertIn("1 docstring added or changed in 2 Lean files", checked.stdout)
+        # `Ext.lagrange` moved, so it is checked too, and passes.
+        self.assertIn("2 docstrings added or changed in 2 Lean files", checked.stdout)
 
     def check(self, base: str, head: str) -> subprocess.CompletedProcess:
         return subprocess.run([sys.executable, "scripts/check_docstring_math.py", "--base", base, "--head", head],
@@ -434,6 +435,41 @@ class AgainstMake(unittest.TestCase):
                 self.assertEqual(checked.returncode, 1, checked.stdout + checked.stderr)
                 self.assertEqual(checked.stdout.count("Ext.promoted: a math delimiter that does not pair"), 2,
                                  checked.stdout)
+
+    def test_a_declaration_moved_after_an_earlier_move_is_checked(self) -> None:
+        # #102 moves a helper from a module with no place into the placed Groups module; #103 moves it on into a new
+        # umbrella module and moves `Ext.promoted` byte for byte out of the umbrella's older child. Over the branch's
+        # own range the umbrella inherits Groups' place, which would make the child look placed on the base; make, from
+        # the last batch, places no umbrella, so the child gave `Ext.promoted` no page and its new module gives it one.
+        seed, groups = "MathlibExt/UnassignedArea/Seed.lean", "MathlibExt/Algebra/Groups.lean"
+        child, moved = f"{self.MODULE}/Old.lean", "MathlibExt/Algebra/NowVisible.lean"
+        source = f"namespace Ext\n\n/-- {BROKEN} -/\ntheorem promoted : True := trivial\n\nend Ext\n"
+        self.case.module(seed, ["guide"])
+        self.case.write(child, source)
+        self.case.base = self.case.commit("Modules with no place")
+        self.case.merge(100, self.case.cosets)
+        self.assertEqual(self.case.tool("make", "--base", self.case.base).returncode, 0)
+        self.case.land(101, "first-batch")
+
+        def first() -> None:
+            (self.case.root / seed).unlink()
+            self.case.add(groups, "guide")
+
+        def second() -> None:
+            self.case.remove(groups, "guide")
+            self.case.module(f"{self.MODULE}.lean", ["guide"])
+            (self.case.root / child).unlink()
+            self.case.write(moved, source)
+
+        main = self.case.merge(102, first)
+        self.case.merge(103, second)
+        topic = self.case.git("rev-parse", "topic-103")
+        self.assertEqual(self.case.git("rev-parse", f"{main}:{child}"), self.case.git("rev-parse", f"{topic}:{moved}"))
+        checked, made = self.check(main, topic), self.case.tool("make")
+        self.assertEqual(made.returncode, 1, made.stdout + made.stderr)
+        self.assertIn("the docstring of `Ext.promoted`", made.stderr)
+        self.assertEqual(checked.returncode, 1, checked.stdout + checked.stderr)
+        self.assertEqual(checked.stdout.count("Ext.promoted: a math delimiter that does not pair"), 2, checked.stdout)
 
     def test_a_declaration_a_removed_duplicate_leaves_alone_is_checked(self) -> None:
         # #42 gives the module a `Place:` line and a declaration that a test module declares too, which the index leaves
