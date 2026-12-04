@@ -31,9 +31,9 @@ species `k` against the profile `f` is Eq (4),
 A map on `[0, 1]` is integrated through `extend`, its extension to `ℝ` that is constant
 outside `[0, 1]`; the integrals over subintervals of `[0, 1]` only see its values on `[0, 1]`.
 
-The game is a `MathlibExt.GameTheory.PopulationContest`, so its Nash equilibria and its
-equilibrium strategies (Definition 3) are described by the unbeatable strategies, which are
-the positive constants.
+The game is a `MathlibExt.GameTheory.PopulationContest`, so that, for `n ≥ 2` species, its Nash
+equilibria and its equilibrium strategies (Definition 3) are described by the strategies that
+no strategy beats, which are the positive constants.
 
 ## Main definitions
 
@@ -75,7 +75,7 @@ noncomputable def abundance (f : C(unitInterval, ℝ)) : ℝ := ∫ x in (0 : �
 noncomputable def mca (f : C(unitInterval, ℝ)) : ℝ :=
   (∫ x in (0 : ℝ)..1, x * extend f x) / abundance f
 
-/-- **Strategy in the continuous competition game.** A continuous map `f : [0, 1] → ℝ` is a
+/-- **Strategy of the continuous competitive-ability game.** A continuous map `f : [0, 1] → ℝ` is a
 strategy when `f x ≥ 0` for every `x`, its abundance `F(1) = ∫₀¹ f(x) dx` is positive, and its
 mean competitive ability `(∫₀¹ x f(x) dx) / F(1)` is at most `1 / 2`.
 
@@ -87,7 +87,7 @@ def IsStrategy (f : C(unitInterval, ℝ)) : Prop :=
 -- The set of strategies.
 def strategies : Set C(unitInterval, ℝ) := {f | IsStrategy f}
 
-/-- **Payoff in the continuous competition game.** The payoff of species `k` at the profile
+/-- **Payoff in the continuous competitive-ability game.** The payoff of species `k` at the profile
 `f` of continuous maps on `[0, 1]`:
 `(∑ ℓ, F_ℓ(1))⁻¹ * ∫₀¹ f_k(x) (∫₀ˣ ∑ ℓ, f_ℓ(t) dt - ∫ₓ¹ ∑ ℓ, f_ℓ(t) dt) dx`, with
 `F_ℓ(1) = ∫₀¹ f_ℓ` and `x⁻¹ = 0` for `x = 0`.
@@ -131,7 +131,8 @@ lemma extend_one : extend (1 : C(unitInterval, ℝ)) = fun _ ↦ 1 := rfl
 -- The primitive `x ↦ ∫₀ˣ g`.
 noncomputable def prim (g : C(unitInterval, ℝ)) (x : ℝ) : ℝ := ∫ t in (0 : ℝ)..x, extend g t
 
--- The net number of encounters that `f` wins against `g`.
+-- The advantage of `f` over `g`: for nonnegative maps, the encounters that `f` wins against `g`
+-- minus those it loses.
 noncomputable def adv (f g : C(unitInterval, ℝ)) : ℝ :=
   ∫ x in (0 : ℝ)..1, extend f x * ((∫ t in (0 : ℝ)..x, extend g t) - ∫ t in x..1, extend g t)
 
@@ -314,7 +315,7 @@ lemma abundance_pos_of_pos {f : C(unitInterval, ℝ)} (hf : ∀ x, 0 < f x) : 0 
 
 /-! ### The game -/
 
-/-- **Continuous competition game.** The game of `n` species whose strategies are the
+/-- **Continuous competitive-ability game.** The game of `n` species whose strategies are the
 strategies of the continuous model and whose payoffs are `payoff` (Eq (4)), as a
 `StrategicGame`; `StrategicGame.IsNash` is then the source's equilibrium point.
 
@@ -324,7 +325,7 @@ noncomputable def game (n : ℕ) : StrategicGame (Fin n) fun _ ↦ strategies wh
   payoff k σ := payoff (fun ℓ ↦ (σ ℓ : C(unitInterval, ℝ))) k
   strategy_nonempty _ := inferInstance
 
-/-- **Equilibrium strategy of the continuous competition game.** A continuous map `f` on
+/-- **Equilibrium strategy of the continuous competitive-ability game.** A continuous map `f` on
 `[0, 1]` is an equilibrium strategy of the game of `n` species when it is the strategy of some
 species in some equilibrium point (Nash equilibrium) of `game n`.
 
@@ -376,7 +377,7 @@ lemma extend_restrict01 {φ : ℝ → ℝ} (hφ : Continuous φ) {x : ℝ} (hx :
   rw [extend_of_mem _ hx]
   rfl
 
--- Against an unbeatable strategy, every map of zero tilt has zero advantage.
+-- Against an unbeatable map `O` with `adv 1 O = 0`, every map of zero tilt has zero advantage.
 lemma adv_eq_zero_of_isUnbeatable {O : C(unitInterval, ℝ)}
     (hU : PopulationContest.IsUnbeatable strategies advₗ O) (h1 : adv 1 O = 0)
     {h : C(unitInterval, ℝ)} (hh : tilt h = 0) : adv h O = 0 := by
@@ -497,14 +498,15 @@ lemma isUnbeatable_iff :
     ∀ O ∈ strategies, PopulationContest.IsUnbeatable strategies advₗ O ↔ O ∈ constants :=
   fun _ hO ↦ ⟨mem_constants_of_isUnbeatable hO, isUnbeatable_of_mem_constants hO⟩
 
--- The equilibrium strategies are exactly the constant strategies.
+-- For `n ≥ 2` species, the equilibrium strategies are exactly the constant strategies.
 lemma isEquilibriumStrategy_iff_constants {n : ℕ} (hn : 2 ≤ n) (f : C(unitInterval, ℝ)) :
     IsEquilibriumStrategy n f ↔ IsStrategy f ∧ f ∈ constants := by
   rw [isEquilibriumStrategy_iff_contest]
   exact PopulationContest.isEquilibriumStrategy_iff strategies_add_mem abundanceₗ_pos
     advₗ_self constants isUnbeatable_iff hn f
 
--- A profile is an equilibrium point exactly when all its strategies are constant.
+-- For `n ≥ 2` species, a profile is an equilibrium point exactly when all its strategies are
+-- constant.
 lemma isNash_iff_constants {n : ℕ} (hn : 2 ≤ n) (σ : Fin n → strategies) :
     (game n).IsNash σ ↔ ∀ k, (σ k : C(unitInterval, ℝ)) ∈ constants := by
   rw [game_eq]

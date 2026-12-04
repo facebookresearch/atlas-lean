@@ -21,21 +21,23 @@ strategies are distributions of competitive abilities with mean at most `1 / 2`
 `Domains.Biology.Dynamics.CompetitiveAbility.Continuous`). An equilibrium strategy is the
 strategy of some species in some equilibrium point, a Nash equilibrium (Definition 3).
 
-In the discrete model with abilities `x_j = j / M`, for `M` odd the equilibrium strategies are
-the maps with the same positive value at every ability, and for even `M ≠ 0` they are the
-strategies with mean competitive ability `1 / 2` that are constant on the even indices and on
-the odd indices. In the continuous model they are the positive constant functions. In both
-models, finite sums of equilibrium strategies are equilibrium strategies, and the equilibrium
-points are exactly the profiles of equilibrium strategies.
+For `n ≥ 2` species: in the discrete model with abilities `x_j = j / M`, for `M` odd the
+equilibrium strategies are the maps with the same positive value at every ability, and for even
+`M ≠ 0` they are the strategies with mean competitive ability `1 / 2` that are constant on the
+even indices and on the odd indices. In the continuous model they are the positive constant
+functions. In both models (in the discrete one for every `M`), the sum of a nonempty finite
+family of equilibrium strategies is an equilibrium strategy, and the equilibrium points are
+exactly the profiles of equilibrium strategies.
 
 The abilities `j / M` need `M ≠ 0`. With Lean's `x / 0 = 0`, the case `M = 0` has the single
 ability `x_0 = 0`, and every strategy is then an equilibrium strategy
 (`Discrete.isEquilibriumStrategy_of_eq_zero`), so the even case assumes `M ≠ 0`.
 
-The proofs go through `MathlibExt.GameTheory.PopulationContest`: a profile is an equilibrium
-point exactly when, for every species, the pooled strategy of the other species cannot be beaten
-by a strategy, and the unbeatable strategies are the alternating maps of mean ability `1 / 2`
-(discrete model) and the constants (continuous model).
+The proofs go through `MathlibExt.GameTheory.PopulationContest`: for `n ≥ 2` species, a profile
+is an equilibrium point exactly when, for every species, no strategy beats the pooled strategy of
+the other species and the species' own strategy breaks even against it; and the strategies that
+no strategy beats are, in the discrete model, those of mean ability `1 / 2` with
+`B(x_{j+2}) = B(x_j)` for every `j + 2 ≤ M`, and, in the continuous model, the constants.
 
 ## Main results
 

@@ -53,10 +53,11 @@ All results assume that `S` is closed under addition, that `mass` is positive on
 * `PopulationContest.isNash_iff_forall_mem`: if the unbeatable admissible populations are
   exactly the admissible populations in a submodule `W`, then, with at least two players, a
   profile is a Nash equilibrium if and only if every player's population lies in `W`.
-* `PopulationContest.isEquilibriumStrategy_iff`: under the same assumption, the equilibrium
-  strategies are exactly the admissible populations in `W`.
-* `PopulationContest.IsEquilibriumStrategy.sum`: under the same assumption, a sum of finitely
-  many (at least one) equilibrium strategies is an equilibrium strategy.
+* `PopulationContest.isEquilibriumStrategy_iff`: under the same assumption, with at least two
+  players, the equilibrium strategies are exactly the admissible populations in `W`.
+* `PopulationContest.IsEquilibriumStrategy.sum`: under the same assumption, with at least two
+  players, a sum of finitely many (at least one) equilibrium strategies is an equilibrium
+  strategy.
 
 ## References
 
@@ -76,7 +77,12 @@ open Finset
 
 variable {V : Type*} [AddCommGroup V] [Module ℝ V]
 
-/-- The pooled population `∑ ℓ ≠ k, σ ℓ` of the players other than `k`. -/
+/-- **Pooled population of the other players of a population contest.** The pooled population
+`∑ ℓ ≠ k, σ ℓ` of the players other than `k` at the profile `σ`.
+
+Source: Menden-Deuer, Rowlett, Nursultanov, Collins and Rynearson, PLoS ONE 16(8) (2021)
+e0254799, S1 and S2 Appendices, proofs of Theorem 1 (the pooled strategies
+`B_k = ∑ ℓ ≠ k, A_ℓ` and `g_k = ∑ ℓ ≠ k, f_ℓ`). -/
 def others {n : ℕ} (σ : Fin n → V) (k : Fin n) : V :=
   ∑ ℓ ∈ univ.erase k, σ ℓ
 
@@ -145,12 +151,12 @@ lemma others_update {n : ℕ} (σ : Fin n → V) (k : Fin n) (x : V) :
     others (Function.update σ k x) k = others σ k :=
   sum_congr rfl fun _ hℓ ↦ Function.update_of_ne (ne_of_mem_erase hℓ) _ _
 
--- Competition within a population cancels from the payoff.
+-- For an alternating `adv`, competition within a population cancels from the payoff.
 lemma payoff_eq (mass : V →ₗ[ℝ] ℝ) (hadv : ∀ x, adv x x = 0) {n : ℕ} (σ : Fin n → V)
     (k : Fin n) : payoff mass adv σ k = adv (σ k) (others σ k) / mass (∑ ℓ, σ ℓ) := by
   rw [payoff, sum_eq_add_others σ k, map_add, hadv, zero_add]
 
--- The payoffs of all players sum to zero.
+-- For an alternating `adv`, the payoffs of all players sum to zero.
 lemma sum_payoff (mass : V →ₗ[ℝ] ℝ) (hadv : ∀ x, adv x x = 0) {n : ℕ} (σ : Fin n → V) :
     ∑ k, payoff mass adv σ k = 0 := by
   simp only [payoff, ← sum_div, ← LinearMap.sum_apply, ← map_sum, hadv, zero_div]
