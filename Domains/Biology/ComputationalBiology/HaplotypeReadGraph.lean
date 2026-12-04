@@ -40,7 +40,8 @@ formalizes the read graph of Eriksson et al. and proves its main properties.
   the largest number of irredundant reads no two of which are joined by a path, and the least
   number of chains covering the irredundant reads.
 * `minExplainingSetSize_add_matchingNum`: that number plus the matching number of the
-  associated bipartite graph equals the number of irredundant reads.
+  associated bipartite graph (the bipartite double cover `doubleCover` of `readReachability`)
+  equals the number of irredundant reads.
 
 ## Conventions
 
@@ -67,6 +68,7 @@ sink. A read set is valid for `n` when every read is nonempty and ends at most a
 namespace Domains.Biology.ComputationalBiology.HaplotypeReadGraph
 
 open Digraph MathlibExt.Combinatorics.Digraph.PathCoverWanted MathlibExt.Combinatorics.Matching
+open MathlibExt.Combinatorics.SimpleGraph.PathCoverGeneralWanted (doubleCover)
 
 variable {α : Type*}
 
@@ -1321,9 +1323,10 @@ theorem isGreatest_card_readAntichain (hR : IsValidReadSet n R)
 /-- **Minimal covers by maximum matching.** Let `R` be a finite set of aligned reads that is valid
 for the haplotype length `n`, and suppose that every vertex of `readGraph R n` lies on a path from
 `source` to `sink`. Then the size of a smallest explaining set of completely consistent
-haplotypes plus the matching number of the bipartite graph `(readReachability R n).splitGraph`
-(two copies of the irredundant reads, `r` in the first joined to `s` in the second when the read
-graph has a path from `r` to `s`) equals the number of irredundant reads.
+haplotypes plus the matching number of the bipartite double cover
+`doubleCover (readReachability R n)` (two copies of the irredundant reads, `r` in the first joined
+to `s` in the second when the read graph has a path from `r` to `s`) equals the number of
+irredundant reads.
 
 Source: N. Eriksson, L. Pachter, Y. Mitsuya, S.-Y. Rhee, C. Wang, B. Gharizadeh, M. Ronaghi,
 R. W. Shafer and N. Beerenwinkel, "Viral population estimation using pyrosequencing", PLoS
@@ -1332,7 +1335,7 @@ minimal cover can be computed by solving a maximum matching problem), and Method
 "Proof of Dilworth's Theorem". -/
 theorem minExplainingSetSize_add_matchingNum (hR : IsValidReadSet n R)
     (hall : ∀ v, ∃ p, (readGraph R n).IsPathBetween .source .sink p ∧ v ∈ p) :
-    minExplainingSetSize R n + matchingNum (readReachability R n).splitGraph =
+    minExplainingSetSize R n + matchingNum (doubleCover (readReachability R n)) =
       (irredundantReads R).card := by
   have hT := readReachability_isTransitiveDAG (R := R) (n := n)
   have h := minPathCoverSize_add_matchingNum (readReachability R n) hT
