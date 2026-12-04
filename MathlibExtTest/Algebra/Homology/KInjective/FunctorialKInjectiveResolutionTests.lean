@@ -164,6 +164,8 @@ example : QuasiIso diskCellInclusion :=
   CochainComplex.killMapsObjectInclusion_quasiIso (ModuleCat.{0} ℤ) Unit
     (fun _ => cellDisk) (fun _ => cellDisk_acyclic) cellDisk
 
+-- The contractible disk gives a smoke test of the map-killing API.
+-- The nonsplit acyclic client below checks a map whose homotopy class was nonzero.
 example : homotopic (ModuleCat.{0} ℤ) (ComplexShape.up ℤ)
     (diskDouble ≫ diskCellInclusion) 0 :=
   CochainComplex.killMapsObjectInclusion_kills_map (ModuleCat.{0} ℤ) Unit
