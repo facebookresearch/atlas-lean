@@ -29,7 +29,7 @@ For $[n]=\{0<1<\cdots<n\}$, the interval category $\operatorname{Ar}[n]$ has obj
 
 ## Additivity and delooping frontier
 
-Space-level additivity and the positive Omega-spectrum delooping theorem require their own construction and proof inputs beyond the stage structures and realization comparisons here.
+Space-level additivity and the positive Omega-spectrum delooping theorem require their own construction and proof inputs beyond the stage structures and realization comparisons here. Spectrum structure maps also require a chosen zero-degree reduction: the zero-object diagonal convention permits several degree-zero stage objects. The comparisons above preserve the chosen-zero basepoint of their realizations.
 
 ## Sources
 

@@ -4,7 +4,7 @@ Let $f:X\to Y$ be a map of bisimplicial sets, that is, functors $(\Delta\times\D
 
 ## Proof sketch
 
-Realize first in the row direction. The horizontal degeneracy maps identify their images with simplicial subsets, and the union of these degenerate images is a simplicial subset as well. Its realization is a CW subcomplex, so the latching inclusion is a cofibration. The skeletal realization argument therefore preserves rowwise homotopy equivalences: at each finite stage glue along these cofibrations, and use the CW weak topology to pass through the skeletal union. This is the bisimplicial realization theorem of Weibel IV.3.6.1(i). The diagonal comparison follows by triangulating each $\Delta^p\times\Delta^q$ with the compatible shuffle triangulation used in IV.3.6. A simplicial row homotopy realizes to an ordinary homotopy, giving the last assertion.
+Realize first in the row direction. The horizontal degeneracy maps identify their images with simplicial subsets, and the union of these degenerate images is a simplicial subset as well. Its realization is a CW subcomplex, so the latching inclusion is a cofibration. The skeletal realization argument therefore preserves rowwise homotopy equivalences: at each finite stage glue along these cofibrations, and use the CW weak topology to pass through the skeletal union. This is the bisimplicial realization theorem of Weibel IV.3.6.1(i). The canonical diagonal/double-realization homeomorphism recorded in IV.3.6 gives the diagonal comparison. A simplicial row homotopy realizes to an ordinary homotopy, giving the last assertion.
 
 ## Depends on
 

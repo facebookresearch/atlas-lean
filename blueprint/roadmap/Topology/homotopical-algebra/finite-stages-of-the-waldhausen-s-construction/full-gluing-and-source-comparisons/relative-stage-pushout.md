@@ -6,7 +6,9 @@ and its cobase-change map $D\to P$ is a relative cofibration. Choose the zero ob
 
 ## Proof sketch
 
-Subquotient transfer makes each $A_{ij}\to B_{ij}$ a cofibration, so the pointwise pushouts exist. In the zero row the filtered-object cobase-change calculation shows $P_i\to P_j$ and the relative maps for $D\to P$ are cofibrations: each is a cobase change or composite of the old stage arrows and the relative maps for $f$. Choose all quotients $P_j/P_i$. Quotient/pushout interchange identifies these with the pointwise interval pushouts; the identifications commute with all interval maps. The resulting diagram has every prescribed cofiber square. Choosing zero for each diagonal keeps it strict. Pointwise universal properties give the pushout universal property in the full stage subcategory, and the zero-row relative criterion proves the cobase-change assertion.
+Subquotient transfer makes each $A_{ij}\to B_{ij}$ a cofibration, so the pointwise pushouts exist. In the zero row, factor the stage arrow as
+$$P_i\longrightarrow Q_{ij}:=B_{0i}\amalg_{A_{0i}}D_{0j}\longrightarrow P_j.$$
+The first map is a cobase change of the stage cofibration $D_{0i}\to D_{0j}$. The second is the cobase change of $B_{0i}\amalg_{A_{0i}}A_{0j}\to B_{0j}$ along its induced map to $Q_{ij}$. It is also the relative map for $D\to P$, after identifying $Q_{ij}\cong P_i\amalg_{D_{0i}}D_{0j}$. Hence the new filtration arrows and cobase-change relative maps are cofibrations. Choose all quotients $P_j/P_i$. Quotient/pushout interchange identifies these with the pointwise interval pushouts; the identifications commute with all interval maps. The resulting diagram has every prescribed cofiber square. Choosing zero for each diagonal keeps it strict. Pointwise universal properties give the pushout universal property in the full stage subcategory, and the zero-row relative criterion proves the cobase-change assertion.
 
 ## Depends on
 
