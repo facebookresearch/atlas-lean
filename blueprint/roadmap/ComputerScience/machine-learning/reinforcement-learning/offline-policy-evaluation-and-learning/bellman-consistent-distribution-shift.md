@@ -2,13 +2,13 @@
 
 The Bellman-consistent distribution-shift coefficient $\mathscr C(\nu;\mu,\mathcal F,\pi)$ measures how much the squared Bellman error of a policy $\pi$ can grow, over a value-function class $\mathcal F$, when the state-action distribution changes from the data distribution $\mu$ to $\nu$.
 
-**Setting.** An MDP $(S,A,P,R,\gamma,s_0)$ has finite state and action sets $S$ and $A$, transitions $P:S\times A\to\Delta(S)$, reward function $R:S\times A\to[0,R_{\max}]$, discount $\gamma\in[0,1)$ and a deterministic initial state $s_0$; $V_{\max}=R_{\max}/(1-\gamma)$. For a stochastic policy $\pi:S\to\Delta(A)$ and $f:S\times A\to\mathbb R$ write $f(s',\pi)=\mathbb E_{a'\sim\pi(\cdot\mid s')}[f(s',a')]$, and let the [policy Bellman operator](../temporal-difference-learning/return-based-off-policy-learning/q-function-bellman-operator.md) be
+**Setting.** A decision process has finite state and action sets $S$ and $A$, real rewards $R(s,a)$, real transition values $P(s'\mid s,a)$ for $s,s'\in S$ and $a\in A$, and a real discount $\gamma$. For a stochastic policy $\pi:S\to\Delta(A)$ and $f:S\times A\to\mathbb R$ write $f(s',\pi)=\mathbb E_{a'\sim\pi(\cdot\mid s')}[f(s',a')]$, and let the [policy Bellman operator](../temporal-difference-learning/return-based-off-policy-learning/q-function-bellman-operator.md) be
 
 $$
-(\mathcal T^\pi f)(s,a)=R(s,a)+\gamma\,\mathbb E_{s'\sim P(\cdot\mid s,a)}\big[f(s',\pi)\big].
+(\mathcal T^\pi f)(s,a)=R(s,a)+\gamma\sum_{s'\in S}P(s'\mid s,a)\,f(s',\pi).
 $$
 
-For a distribution $\nu$ on $S\times A$, $\|f\|_{2,\nu}^2=\mathbb E_{(s,a)\sim\nu}[f(s,a)^2]$. A nonempty value-function class $\mathcal F\subseteq(S\times A\to[0,V_{\max}])$ is given, and $\mu$ is the data distribution on $S\times A$.
+For a distribution $\nu$ on $S\times A$, $\|f\|_{2,\nu}^2=\mathbb E_{(s,a)\sim\nu}[f(s,a)^2]=\sum_{(s,a)}\nu(s,a)\,f(s,a)^2$. A class $\mathcal F$ of functions $S\times A\to\mathbb R$ is given, and $\mu$ is a distribution on $S\times A$.
 
 **Definition (Xie, Cheng, Jiang, Mineiro and Agarwal, Definition 1).** For a distribution $\nu$ on $S\times A$, the class $\mathcal F$ and a policy $\pi$,
 
@@ -16,9 +16,11 @@ $$
 \mathscr C(\nu;\mu,\mathcal F,\pi)=\sup_{f\in\mathcal F}\frac{\|f-\mathcal T^\pi f\|_{2,\nu}^2}{\|f-\mathcal T^\pi f\|_{2,\mu}^2}\in[0,\infty],
 $$
 
-where a ratio $u/0$ is $0$ when $u=0$ and $+\infty$ when $u>0$.
+where a ratio $u/0$ is $0$ when $u=0$ and $+\infty$ when $u>0$, and the supremum over the empty class is $0$.
 
 ## Remarks
+
+Xie et al.'s setting (Section 2) is an MDP $(S,A,P,R,\gamma,s_0)$ with transitions $P:S\times A\to\Delta(S)$, a reward function $R:S\times A\to[0,R_{\max}]$, a discount $\gamma\in[0,1)$ and a deterministic initial state $s_0$, with $V_{\max}=R_{\max}/(1-\gamma)$, a value-function class $\mathcal F$ of functions into $[0,V_{\max}]$ and the data distribution $\mu$ on $S\times A$; the definition above contains it as a special case.
 
 Xie et al. (Section 2, Definition 1) write a maximum over $\mathcal F$, which they take finite in their general results, and give no convention for a vanishing denominator. They leave $\mathcal F$ nonempty implicit: their maximum needs it, and their realizability assumption (Assumption 1, Section 2) gives, for every policy of their policy class, a function in $\mathcal F$ that approximates its action value. In their setting (Section 2) the action value $Q^\pi$ is the unique fixed point of $\mathcal T^\pi$; see [the action value as the fixed point of the Q-function Bellman operator](../temporal-difference-learning/return-based-off-policy-learning/q-function-bellman-operator-fixed-point.md).
 
@@ -28,17 +30,9 @@ They introduce the coefficient as generalizing "prior definitions specific to li
 - $\mathscr C(\nu;\mu,\mathcal F,\pi)\le\|\nu/\mu\|_\infty=\sup_{s,a}\nu(s,a)/\mu(s,a)$ for every $\pi$ and $\mathcal F$, and the coefficient can be tighter: "two distributions $\nu$ and $\mu$ that are sufficiently disparate might admit a reasonable transfer, so long as this difference is not detected by $\pi$ and $\mathcal F$".
 - In linear MDPs, boundedness of $\mathscr C$ for all admissible $\nu$ "can be implied from the standard coverage assumption for linear MDPs that considers the spectrum of the feature covariance matrix under $\mu$; see Section 3.1". Section 3.1 of arXiv v6 (Definition 2) takes the class linear in the features, $\mathcal F_\Phi=\{\phi(\cdot,\cdot)^{\mathsf T}\theta:\theta\in\mathbb R^d,\ \|\theta\|_2\le L_1,\ \phi(\cdot,\cdot)^{\mathsf T}\theta\in[0,V_{\max}]\}$ for a feature map $\phi$ with $\|\phi(s,a)\|_2\le1$, where the conference version's Definition 2 has no bound on $\|\theta\|_2$; the remark in Section 2 leaves this class implicit. For a general class it fails, see the Expansion.
 
-## Depends on
-
-- [Q-function Bellman operator of a stochastic policy](../temporal-difference-learning/return-based-off-policy-learning/q-function-bellman-operator.md)
-
-## Proof depends on
-
-None. This page is a definition.
-
 ## Expansion
 
-The following is derived here, not stated in the source. The supremum and the reading of $u/0$ are not the source's: they make the coefficient well defined for an infinite class and for a vanishing denominator, and for a finite class the supremum is the source's maximum.
+The following is derived here, not stated in the source. The supremum and the reading of $u/0$ are not the source's: they make the coefficient well defined for an infinite class, for the empty class and for a vanishing denominator, and for a finite nonempty class the supremum is the source's maximum.
 
 The bound by $\|\nu/\mu\|_\infty$ is termwise: $\|g\|_{2,\nu}^2=\sum_{(s,a)}g(s,a)^2\nu(s,a)\le\|\nu/\mu\|_\infty\sum_{(s,a)}g(s,a)^2\mu(s,a)$ for $g=f-\mathcal T^\pi f$, and the supremum over $f$ keeps the bound.
 
