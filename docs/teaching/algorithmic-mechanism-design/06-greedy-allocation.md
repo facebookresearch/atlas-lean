@@ -10,7 +10,7 @@
 
 ## Lesson
 
-Bidders are the entries of a list `order`; position is the tie priority. For nonempty requests the key `b·|b|/|S|` orders bidders exactly as `b/√|S|`, and comparing two keys is the integer comparison `bᵢ|bᵢ|·|Sⱼ| ≤ bⱼ|bⱼ|·|Sᵢ|` for encoded rational bids. The scan order is a stable insertion sort; the decision on a bidder depends only on the bidders scanned before it. A rejected bidder is blocked by an earlier winner that shares a good and ranks at least as high; that winner need not be the highest-scoring one. An empty request makes the score undefined, and Lean's `x/0 = 0` does not repair the model, so the theorems assume nonempty requests.
+Bidders are the entries of a list `order`; position is the tie priority. For nonempty requests the key `b·|b|/|S|` orders bidders exactly as `b/√|S|`, and comparing two keys is the integer comparison `bᵢ|bᵢ|·|Sⱼ| ≤ bⱼ|bⱼ|·|Sᵢ|` for encoded rational bids. The scan order is a stable insertion sort. The auction starts with no goods allocated: a bidder wins if its request avoids the goods taken by earlier winners. The more general `scanFrom req used` also excludes goods in its initial set `used`, so even its first bidder can be rejected. In the auction, a rejected bidder is blocked by an earlier winner that shares a good and ranks at least as high; that winner need not be the highest-scoring one. An empty request makes the score undefined, and Lean's `x/0 = 0` does not repair the model, so the theorems assume nonempty requests.
 
 **Library results** (namespace `Cslib.GameTheory.SingleMinded`).
 
