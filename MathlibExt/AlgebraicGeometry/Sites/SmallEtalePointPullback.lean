@@ -122,7 +122,20 @@ theorem smallEtaleSkyscraperDirectImageIso_hom_app_π.{w}
     simpa only [ConcreteCategory.comp_apply, ConcreteCategory.id_apply] using
       ConcreteCategory.congr_hom
         ((smallEtaleCoefficientFiberIso.{u, w} f s).hom_inv_id_app V) x
-  rw [hV, Pi.map'_comp_π, Category.comp_id, he]
+  have hπ := Pi.map'_comp_π
+    (f := fun (_ : (coefficientPointSmallEtale.{u, w} s).fiber.obj
+      ((smallEtaleBaseChange f).obj V)) ↦ M)
+    (g := fun (_ : (coefficientPointSmallEtale.{u, w} (s ≫ f)).fiber.obj V) ↦ M)
+    ((smallEtaleCoefficientFiberIso.{u, w} f s).inv.app V) (fun _ ↦ 𝟙 M)
+    ((smallEtaleCoefficientFiberIso.{u, w} f s).hom.app V x)
+  have hmap := congrArg
+    (fun k ↦ k ≫ Pi.π
+      (fun (_ : (coefficientPointSmallEtale.{u, w} (s ≫ f)).fiber.obj V) ↦ M)
+      ((smallEtaleCoefficientFiberIso.{u, w} f s).hom.app V x)) hV
+  have hindex := congrArg
+    (fun z ↦ Pi.π (fun (_ : (coefficientPointSmallEtale.{u, w} s).fiber.obj
+      ((smallEtaleBaseChange f).obj V)) ↦ M) z ≫ 𝟙 M) he
+  exact hmap.trans (hπ.trans (hindex.trans (Category.comp_id _)))
 
 /-- The inverse skyscraper comparison reads the corresponding coordinate
 over the image geometric point. -/
