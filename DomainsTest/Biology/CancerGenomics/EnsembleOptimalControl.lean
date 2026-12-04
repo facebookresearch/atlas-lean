@@ -14,6 +14,9 @@ public import Mathlib.MeasureTheory.Integral.Bochner.Set
 public import Mathlib.MeasureTheory.Measure.Dirac.Basic
 public import Mathlib.Topology.Order.IntermediateValue
 import Mathlib.Analysis.Calculus.Deriv.Basic
+import Mathlib.Analysis.Calculus.FDeriv.Linear
+import Mathlib.LinearAlgebra.Matrix.ToLin
+import Mathlib.Topology.Algebra.Module.FiniteDimension
 import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
 import Mathlib.Tactic.NormNum
 import Mathlib.Tactic.Linarith
@@ -288,6 +291,28 @@ example : adjointRHS 1 p1 id ![2, 2] 1 0 ≠ 0 := by
   intro h
   have := congrFun h 0
   simp [adjointRHS] at this
+
+/-- At the full dose, the field of `p2` is the linear map `y ↦ Aᴵ y`. -/
+private theorem field_p2_one :
+    (fun y => field 1 p2 y 1) = ⇑(LinearMap.toContinuousLinearMap (Matrix.toLin' p2.AI)) := by
+  funext y
+  ext i
+  fin_cases i <;>
+    simp [field, drift, controlField, p2, Matrix.mulVec, dotProduct, Fin.sum_univ_two]
+
+/-- The Jacobian term is `g ∂ₓF`, that is `(gᵀ Aᴵ)ⱼ = ∑ᵢ gᵢ Aᴵᵢⱼ` for `p2`. -/
+example : adjointRHS 1 p2 (fun _ => 0) ![1, 1] 1 ![1, 0] = ![-1, 0] := by
+  ext j
+  simp only [adjointRHS, field_p2_one, ContinuousLinearMap.fderiv, deriv_const']
+  fin_cases j <;>
+    simp [p2, Matrix.mulVec, dotProduct, Fin.sum_univ_two, Pi.single_apply]
+
+/-- The transposed Jacobian `∂ₓF g`, here `Aᴵ g = (-1, 1)`, is not the adjoint right-hand side. -/
+example : adjointRHS 1 p2 (fun _ => 0) ![1, 1] 1 ![1, 0] ≠ ![-1, 1] := by
+  intro h
+  have := congrFun h 1
+  simp only [adjointRHS, field_p2_one, ContinuousLinearMap.fderiv, deriv_const'] at this
+  simp [p2, Matrix.mulVec, dotProduct, Fin.sum_univ_two, Pi.single_apply] at this
 
 example : IsAdjoint 1 p1 1 (fun _ => 5) (fun _ => 1) (fun _ => ![2, 2]) (fun _ => 0) := by
   intro j
