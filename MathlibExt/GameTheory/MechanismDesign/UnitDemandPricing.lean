@@ -31,14 +31,23 @@ The proof bounds every pricing directly rather than through Myerson's optimal au
 conditioning on the other values, the revenue of any real prices `q` is at most the expected
 virtual surplus of the copies auction of `q` (the threshold-payment argument of Lemma 5); a
 single virtual price `ν ≥ 0` posted by cutoffs `p` bounds that surplus by
-`∑ᵢ pᵢ P(vᵢ ≥ pᵢ) + ν χ(p)` (Corollary 6 and Lemma 9); and Lemmas 7 and 8 bound both terms by
-`R_p` when `χ(p) = 1/2`, or by `2 R_p` at `ν = 0` (Lemmas 12 and 13).
+`∑ᵢ pᵢ P(vᵢ ≥ pᵢ) + ν χ(p)` (Corollary 6 and Lemma 9). Lemma 8 gives
+`χ(p) ∑ᵢ pᵢ P(vᵢ ≥ pᵢ) ≤ R_p` and Lemma 7 gives `ν (1 - χ(p)) ≤ R_p`, so at `χ(p) = 1/2` the two
+terms are at most `2 R_p` and `R_p` (Lemma 12); at `ν = 0` with `χ(p) ≥ 1/2` the bound is
+`2 R_p` (Lemma 13).
 
-Densities need only be integrable and positive on the support; regularity makes them
-continuous off a countable set, which is all the single-bidder identity
-`∫_t^b φ f = t (1 - F t)` needs. Where a virtual valuation is flat, `ν ↦ χ(r(ν))` can jump over
-`1/2` and the paper's `ν₁/₂` does not exist; cutoffs inside the flat piece then attain
-`χ = 1/2` (`exists_cutoff_noSaleProb_eq_half`).
+Scope. Values are independent, each on a bounded support `[aᵢ, bᵢ]` (the paper's ranges
+`[ℓᵢ, hᵢ]`; unbounded supports are not covered), with a density that is integrable on the
+support and positive on its interior, and a virtual valuation nondecreasing on the interior.
+The endpoints are null and unconstrained: the density may vanish there and the virtual
+valuation may tend to `-∞` at `aᵢ` (as for `F t = t²`). Regularity makes the density continuous
+off a countable set, which is all the single-bidder identity `∫_t^b φ f = t (1 - F t)` needs.
+Where a virtual valuation is flat, `ν ↦ χ(r(ν))` can jump over `1/2` and the paper's `ν₁/₂` does
+not exist, so Theorem 14 as stated is vacuous there; cutoffs inside the flat piece attain
+`χ = 1/2` (`exists_cutoff_noSaleProb_eq_half`) and give the 3-approximation
+(`expectedRevenue_le_three_mul_of_cutoff_half`). When the virtual valuations are strictly
+increasing on the interiors, `ν₁/₂` exists. Ties between items are broken for the seller and
+purchase happens at zero utility, as in the paper's footnote 2.
 
 ## Main results
 
@@ -238,18 +247,21 @@ section Values
 variable {ι : Type*} {f : ι → ℝ → ℝ} {a b : ι → ℝ}
 
 /-- **Independent regular values** (CHK 2008, §2). Item `i`'s value is absolutely continuous
-with a density `f i` that is integrable and positive on the support `[a i, b i]`, `a i < b i`,
-with `∫ f i = 1` there, and its virtual valuation `t - (1 - F t) / f t` is nondecreasing on
-the support (Definition 4). The density need not be continuous: a regular law may have a
-density with jumps, where the virtual valuation jumps. The joint law is the product
-`Measure.pi (valueLaw f a b)`. The paper's values are nonnegative (`0 ≤ a i`); no result below
-needs that, so it is a hypothesis only of `chk_theorem14`. -/
+on a bounded support `[a i, b i]`, `a i < b i`, with a density `f i` that is integrable on the
+support, positive on its interior `(a i, b i)`, with `∫ f i = 1`, and whose virtual valuation
+`t - (1 - F t) / f t` is nondecreasing on the interior (Definition 4). Nothing is assumed at the
+two endpoints, which are null: the density may vanish or jump there, and the virtual valuation
+may tend to `-∞` at `a i` (as for `F t = t²` on `[0, 1]`). The density need not be continuous:
+regularity forces continuity only off a countable set. Unbounded supports are not covered (the
+paper's ranges `[ℓᵢ, hᵢ]` are bounded). The joint law is the product `Measure.pi (valueLaw f a b)`.
+The paper's values are nonnegative (`0 ≤ a i`); no result needs that, so it is a hypothesis
+only of `chk_theorem14`. -/
 structure RegularValues (f : ι → ℝ → ℝ) (a b : ι → ℝ) : Prop where
   lt : ∀ i, a i < b i
   integrableOn : ∀ i, IntegrableOn (f i) (Icc (a i) (b i))
-  pos : ∀ i, ∀ t ∈ Icc (a i) (b i), 0 < f i t
+  pos : ∀ i, ∀ t ∈ Ioo (a i) (b i), 0 < f i t
   one : ∀ i, ∫ t in a i..b i, f i t = 1
-  regular : ∀ i, MonotoneOn (virtualValue (f i) (a i) (b i) (one i)) (Icc (a i) (b i))
+  regular : ∀ i, MonotoneOn (virtualValue (f i) (a i) (b i) (one i)) (Ioo (a i) (b i))
 
 namespace RegularValues
 
@@ -273,12 +285,22 @@ theorem continuousOn_cdf (i : ι) :
     (a := a i) (b := b i) hInt
   rwa [uIcc_of_le (h.lt i).le] at h'
 
+omit h in
+/-- Almost every point of the support is interior. -/
+theorem ae_restrict_mem_Ioo (i : ι) :
+    ∀ᵐ s ∂(volume.restrict (Icc (a i) (b i))), s ∈ Ioo (a i) (b i) := by
+  have hne : ∀ᵐ s ∂(volume : Measure ℝ), s ∉ ({a i, b i} : Set ℝ) :=
+    measure_eq_zero_iff_ae_notMem.mp ((Set.toFinite _).measure_zero _)
+  filter_upwards [ae_restrict_mem measurableSet_Icc, ae_restrict_of_ae hne] with s hs hs'
+  simp only [mem_insert_iff, mem_singleton_iff, not_or] at hs'
+  exact ⟨lt_of_le_of_ne hs.1 (Ne.symm hs'.1), lt_of_le_of_ne hs.2 hs'.2⟩
+
 theorem isProbabilityMeasure (i : ι) : IsProbabilityMeasure (valueLaw f a b i) := by
   refine ⟨?_⟩
   unfold valueLaw
   rw [withDensity_apply _ MeasurableSet.univ, Measure.restrict_univ]
-  have hnn : 0 ≤ᵐ[volume.restrict (Icc (a i) (b i))] (f i) :=
-    ae_restrict_of_forall_mem measurableSet_Icc (fun t ht => (h.pos i t ht).le)
+  have hnn : 0 ≤ᵐ[volume.restrict (Icc (a i) (b i))] (f i) := by
+    filter_upwards [ae_restrict_mem_Ioo i] with t ht using (h.pos i t ht).le
   rw [← ofReal_integral_eq_lintegral_ofReal (h.integrableOn i) hnn]
   have hIcc : (∫ t in Icc (a i) (b i), f i t ∂volume) = ∫ t in a i..b i, f i t := by
     rw [integral_Icc_eq_integral_Ioc, ← intervalIntegral.integral_of_le (h.lt i).le]
@@ -296,7 +318,7 @@ theorem integral_valueLaw (i : ι) (g : ℝ → ℝ) :
   rw [integral_withDensity_eq_integral_toReal_smul₀ hAE htop]
   have hae : ∀ᵐ s ∂(volume.restrict (Icc (a i) (b i))),
       (ENNReal.ofReal (f i s)).toReal • g s = g s * f i s := by
-    filter_upwards [ae_restrict_mem measurableSet_Icc] with s hs
+    filter_upwards [ae_restrict_mem_Ioo i] with s hs
     rw [ENNReal.toReal_ofReal (h.pos i s hs).le, smul_eq_mul, mul_comm]
   have hIcc : (∫ s in Icc (a i) (b i), g s * f i s ∂volume) =
       ∫ s in a i..b i, g s * f i s := by
@@ -344,6 +366,18 @@ theorem valueLaw_Ici_eq_Ioi (i : ι) (t : ℝ) :
     _ ≤ valueLaw f a b i {t} + valueLaw f a b i (Ioi t) := measure_union_le _ _
     _ = valueLaw f a b i (Ioi t) := by rw [valueLaw_singleton, zero_add]
 
+omit h in
+/-- Values lie in the interior of the support almost surely. -/
+theorem ae_valueLaw_mem_Ioo (i : ι) : ∀ᵐ s ∂(valueLaw f a b i), s ∈ Ioo (a i) (b i) := by
+  have h1 : ∀ᵐ s ∂(valueLaw f a b i), s ∈ Icc (a i) (b i) := by
+    rw [ae_iff]; exact valueLaw_compl_Icc i
+  have h2 : ∀ᵐ s ∂(valueLaw f a b i), s ≠ a i := by
+    rw [ae_iff]; simpa using valueLaw_singleton i (a i)
+  have h3 : ∀ᵐ s ∂(valueLaw f a b i), s ≠ b i := by
+    rw [ae_iff]; simpa using valueLaw_singleton i (b i)
+  filter_upwards [h1, h2, h3] with s hs1 hs2 hs3
+  exact ⟨lt_of_le_of_ne hs1.1 (Ne.symm hs2), lt_of_le_of_ne hs1.2 hs3⟩
+
 /-- `1 - Fᵢ(t) = ∫_t^{bᵢ} fᵢ` on the support. -/
 theorem one_sub_cdf (i : ι) {t : ℝ} (ht : t ∈ Icc (a i) (b i)) :
     1 - ∫ s in a i..t, f i s = ∫ s in t..b i, f i s := by
@@ -371,47 +405,68 @@ theorem valueLaw_Ioi_of_le (i : ι) {t : ℝ} (ht : b i ≤ t) : valueLaw f a b 
   measure_mono_null (show Ioi t ⊆ (Icc (a i) (b i))ᶜ from fun _ hs hs' =>
     absurd (lt_of_le_of_lt ht hs) (not_lt.mpr hs'.2)) (valueLaw_compl_Icc i)
 
-/-- The extension `φᵢ ∘ projIcc` of the virtual valuation is monotone on the whole line. -/
-theorem monotone_virtual_projIcc (i : ι) :
-    Monotone fun x => h.virtual i (projIcc (a i) (b i) (h.lt i).le x) := fun x y hxy =>
-  h.regular i (projIcc (a i) (b i) (h.lt i).le x).2 (projIcc (a i) (b i) (h.lt i).le y).2
-    (monotone_projIcc (h.lt i).le hxy)
+/-- On each closed subinterval `[c, d]` of the interior, `φᵢ ∘ projIcc c d` is monotone on the
+whole line. -/
+theorem monotone_virtual_projIcc (i : ι) {c d : ℝ} (hcd : c ≤ d) (hc : a i < c) (hd : d < b i) :
+    Monotone fun x => h.virtual i (projIcc c d hcd x) := fun x y hxy =>
+  h.regular i ⟨hc.trans_le (projIcc c d hcd x).2.1, ((projIcc c d hcd x).2.2).trans_lt hd⟩
+    ⟨hc.trans_le (projIcc c d hcd y).2.1, ((projIcc c d hcd y).2.2).trans_lt hd⟩
+    (monotone_projIcc hcd hxy)
 
 /-- Under regularity the density is continuous wherever the virtual valuation is, inside the
-support: there `fᵢ = (1 - Fᵢ) / (t - φᵢ)`, with `1 - Fᵢ > 0` below `bᵢ`. Hence the density has
-only countably many discontinuities in the support. -/
+support: there `fᵢ = (1 - Fᵢ) / (t - φᵢ)`, with `1 - Fᵢ > 0` below `bᵢ`. The virtual valuation
+is monotone on the interior, so the density has only countably many discontinuities there. -/
 theorem countable_not_continuousAt_density (i : ι) :
     ({x | ¬ ContinuousAt (f i) x} ∩ Ioo (a i) (b i)).Countable := by
-  set ψ := fun x => h.virtual i (projIcc (a i) (b i) (h.lt i).le x)
-  refine (h.monotone_virtual_projIcc i).countable_not_continuousAt.mono ?_
+  have hab := h.lt i
+  set δ : ℕ → ℝ := fun n => (b i - a i) / (n + 3) with hδ
+  have hδpos : ∀ n : ℕ, 0 < δ n := fun n => div_pos (by linarith) (by positivity)
+  have hδlt : ∀ n : ℕ, δ n < (b i - a i) / 2 := fun n => by
+    simp only [hδ]
+    exact div_lt_div_of_pos_left (by linarith) two_pos (by linarith [(n.cast_nonneg : (0 : ℝ) ≤ n)])
+  have hcd : ∀ n : ℕ, a i + δ n ≤ b i - δ n := fun n => by linarith [hδlt n]
+  set ψ : ℕ → ℝ → ℝ := fun n x => h.virtual i (projIcc (a i + δ n) (b i - δ n) (hcd n) x)
+  refine (Set.countable_iUnion fun n =>
+    (h.monotone_virtual_projIcc i (hcd n) (by linarith [hδpos n]) (by linarith [hδpos n])
+      ).countable_not_continuousAt).mono ?_
   rintro x ⟨hfx, hx⟩
-  intro hψ
-  apply hfx
-  have hxI : x ∈ Icc (a i) (b i) := Ioo_subset_Icc_self hx
+  -- an index whose subinterval contains `x` in its interior
+  obtain ⟨n, hn⟩ := exists_nat_gt ((b i - a i) / min (x - a i) (b i - x))
+  have hmin : 0 < min (x - a i) (b i - x) := lt_min (by linarith [hx.1]) (by linarith [hx.2])
+  have hδn : δ n < min (x - a i) (b i - x) := by
+    simp only [hδ]
+    rw [div_lt_iff₀ (by positivity)]
+    rw [div_lt_iff₀ hmin] at hn
+    nlinarith
+  have hxn : x ∈ Ioo (a i + δ n) (b i - δ n) :=
+    ⟨by linarith [min_le_left (x - a i) (b i - x)], by linarith [min_le_right (x - a i) (b i - x)]⟩
+  simp only [mem_iUnion, mem_ofPred_eq]
+  refine ⟨n, fun hψ => hfx ?_⟩
+  have hφ : ContinuousAt (h.virtual i) x := by
+    refine hψ.congr ?_
+    filter_upwards [Ioo_mem_nhds hxn.1 hxn.2] with y hy
+    simp only [projIcc_of_mem _ (Ioo_subset_Icc_self hy)]
   have hpos : ∀ y ∈ Ioo (a i) (b i), 0 < 1 - ∫ s in a i..y, f i s := by
     intro y hy
     rw [h.one_sub_cdf i (Ioo_subset_Icc_self hy)]
     exact intervalIntegral.intervalIntegral_pos_of_pos_on
       (h.intervalIntegrable i hy.1.le hy.2.le le_rfl)
-      (fun u hu => h.pos i u ⟨hy.1.le.trans hu.1.le, hu.2.le⟩) hy.2
-  have heq : (fun y => (1 - ∫ s in a i..y, f i s) / (y - ψ y)) =ᶠ[nhds x] f i := by
+      (fun u hu => h.pos i u ⟨hy.1.trans hu.1, hu.2⟩) hy.2
+  have hform : ∀ y ∈ Ioo (a i) (b i),
+      h.virtual i y = y - (1 - ∫ s in a i..y, f i s) / f i y := fun y _ => rfl
+  have heq : (fun y => (1 - ∫ s in a i..y, f i s) / (y - h.virtual i y)) =ᶠ[nhds x] f i := by
     filter_upwards [Ioo_mem_nhds hx.1 hx.2] with y hy
-    have hyI : y ∈ Icc (a i) (b i) := Ioo_subset_Icc_self hy
-    have hfy := h.pos i y hyI
-    have hψy : ψ y = y - (1 - ∫ s in a i..y, f i s) / f i y := by
-      simp only [ψ, projIcc_of_mem _ hyI]; rfl
+    have hfy := h.pos i y hy
     have hne := (hpos y hy).ne'
-    rw [hψy, sub_sub_cancel]
+    rw [hform y hy, sub_sub_cancel]
     field_simp
   refine ContinuousAt.congr ?_ heq
   have hF : ContinuousAt (fun y => ∫ s in a i..y, f i s) x :=
     (h.continuousOn_cdf i).continuousAt (Icc_mem_nhds hx.1 hx.2)
-  have hden : x - ψ x ≠ 0 := by
-    have hψx : ψ x = x - (1 - ∫ s in a i..x, f i s) / f i x := by
-      simp only [ψ, projIcc_of_mem _ hxI]; rfl
-    rw [hψx, sub_sub_cancel]
-    exact (div_pos (hpos x hx) (h.pos i x hxI)).ne'
-  exact (continuousAt_const.sub hF).div (continuousAt_id.sub hψ) hden
+  have hden : x - h.virtual i x ≠ 0 := by
+    rw [hform x hx, sub_sub_cancel]
+    exact (div_pos (hpos x hx) (h.pos i x hx)).ne'
+  exact (continuousAt_const.sub hF).div (continuousAt_id.sub hφ) hden
 
 /-- **Virtual surplus above a price.** `∫_t^{bᵢ} φᵢ fᵢ = t (1 - Fᵢ(t))` for `t` in the support:
 the posted price `t` earns its expected virtual surplus. Proved by the fundamental theorem of
@@ -419,15 +474,17 @@ calculus for `s (Fᵢ(s) - 1)` off the countable set where the density is discon
 theorem integral_virtual_mul_density (i : ι) {t : ℝ} (ht : t ∈ Icc (a i) (b i)) :
     ∫ s in t..b i, h.virtual i s * f i s = t * (1 - ∫ s in a i..t, f i s) := by
   set F : ℝ → ℝ := fun x => ∫ s in a i..x, f i s with hF
-  have hcongr : EqOn (fun s => h.virtual i s * f i s) (fun s => (F s - 1) + s * f i s)
-      (uIcc t (b i)) := by
-    intro s hs
-    rw [uIcc_of_le ht.2] at hs
-    have hsI : s ∈ Icc (a i) (b i) := ⟨ht.1.trans hs.1, hs.2⟩
+  have hcongr : ∀ᵐ s ∂(volume : Measure ℝ), s ∈ uIoc t (b i) →
+      h.virtual i s * f i s = (F s - 1) + s * f i s := by
+    have hne : ∀ᵐ s ∂(volume : Measure ℝ), s ≠ b i := by
+      rw [ae_iff]; simp
+    filter_upwards [hne] with s hsb hs
+    rw [uIoc_of_le ht.2] at hs
+    have hsI : s ∈ Ioo (a i) (b i) := ⟨ht.1.trans_lt hs.1, lt_of_le_of_ne hs.2 hsb⟩
     simp only [virtual]
     rw [virtualValue_mul_density (h.one i) (h.pos i s hsI).ne']
     simp only [hF]; ring
-  rw [intervalIntegral.integral_congr hcongr]
+  rw [intervalIntegral.integral_congr_ae hcongr]
   have hFc : ContinuousOn F (Icc t (b i)) :=
     (h.continuousOn_cdf i).mono (Icc_subset_Icc ht.1 le_rfl)
   have hderiv : ∀ x ∈ Ioo t (b i) \ ({x | ¬ ContinuousAt (f i) x} ∩ Ioo (a i) (b i)),
@@ -550,51 +607,6 @@ noncomputable def copiesVirtualSurplus (h : RegularValues f a b)
 
 variable [DecidableEq ι]
 
-/- Overwriting coordinate `i` of an independent profile with an independent draw from the
-`i`-th law preserves a finite product of probability measures on `ℝ` (as in the private lemma
-of `VirtualWelfare`). -/
-private theorem measurePreserving_update_pi (ν : ι → Measure ℝ)
-    [∀ j, IsProbabilityMeasure (ν j)] (i : ι) :
-    MeasurePreserving (fun p : (ι → ℝ) × ℝ => Function.update p.1 i p.2)
-      ((Measure.pi ν).prod (ν i)) (Measure.pi ν) := by
-  have hMeas : Measurable (fun p : (ι → ℝ) × ℝ => Function.update p.1 i p.2) :=
-    measurable_update'
-  refine ⟨hMeas, ?_⟩
-  symm
-  apply Measure.pi_eq
-  intro s hs
-  rw [Measure.map_apply hMeas (MeasurableSet.univ_pi hs)]
-  have hpre : (fun p : (ι → ℝ) × ℝ => Function.update p.1 i p.2) ⁻¹' (pi univ s)
-      = pi univ (Function.update s i univ) ×ˢ s i := by
-    ext p
-    simp only [mem_preimage, mem_prod, mem_pi, mem_univ]
-    constructor
-    · intro h
-      refine ⟨fun j _ => ?_, by simpa [Function.update] using h i trivial⟩
-      by_cases hj : j = i
-      · simp [Function.update, hj]
-      · have hj' := h j trivial
-        simpa [Function.update, hj] using hj'
-    · rintro ⟨h1, h2⟩ j _
-      by_cases hj : j = i
-      · rw [hj]
-        simpa [Function.update] using h2
-      · have hj' := h1 j trivial
-        simpa [Function.update, hj] using hj'
-  rw [hpre, Measure.prod_prod, Measure.pi_pi]
-  have hprod : (∏ j, ν j (Function.update s i univ j)) =
-      ∏ j ∈ Finset.univ.erase i, ν j (s j) := by
-    rw [← Finset.prod_erase_mul _ _ (a := i) (Finset.mem_univ i)]
-    have h1 : Function.update s i univ i = univ := by simp [Function.update]
-    rw [h1, measure_univ, mul_one]
-    apply Finset.prod_congr rfl
-    intro j hj
-    have hji : j ≠ i := Finset.ne_of_mem_erase hj
-    have h2 : Function.update s i univ j = s j := by simp [Function.update, hji]
-    rw [h2]
-  rw [hprod]
-  exact Finset.prod_erase_mul _ _ (Finset.mem_univ i)
-
 /-- **Conditioning on the other coordinates.** Under a finite product of probability laws,
 `E[g] = E_w[E_s[g(w with coordinate i set to s)]]`. -/
 theorem integral_eq_integral_update (ν : ι → Measure ℝ) [∀ j, IsProbabilityMeasure (ν j)]
@@ -622,26 +634,23 @@ variable (h : RegularValues f a b)
 include h
 
 omit [Fintype ι] [DecidableEq ι] in
+/-- The virtual valuation is integrable against the value law, although it may be unbounded
+near the bottom of the support: `φᵢ fᵢ = t fᵢ - (1 - Fᵢ)` there. -/
 theorem integrable_virtual (i : ι) : Integrable (h.virtual i) (valueLaw f a b i) := by
-  have := h.isProbabilityMeasure i
-  have hsupp : ∀ᵐ s ∂(valueLaw f a b i), s ∈ Icc (a i) (b i) := by
-    rw [ae_iff]; exact valueLaw_compl_Icc i
-  have heq : (fun x => h.virtual i (projIcc (a i) (b i) (h.lt i).le x)) =ᵐ[valueLaw f a b i]
-      h.virtual i := by
-    filter_upwards [hsupp] with s hs
-    rw [projIcc_of_mem _ hs]
-  have hae : AEStronglyMeasurable (h.virtual i) (valueLaw f a b i) :=
-    (h.monotone_virtual_projIcc i).measurable.aestronglyMeasurable.congr heq
-  refine Integrable.of_bound hae (max |h.virtual i (a i)| |h.virtual i (b i)|) ?_
-  filter_upwards [hsupp] with s hs
-  have h1 := h.regular i ⟨le_rfl, (h.lt i).le⟩ hs hs.1
-  have h2 := h.regular i hs ⟨(h.lt i).le, le_rfl⟩ hs.2
-  have h3 := neg_abs_le (h.virtual i (a i))
-  have h4 := le_abs_self (h.virtual i (b i))
-  have h5 := le_max_left |h.virtual i (a i)| |h.virtual i (b i)|
-  have h6 := le_max_right |h.virtual i (a i)| |h.virtual i (b i)|
-  rw [Real.norm_eq_abs, abs_le]
-  exact ⟨by linarith, by linarith⟩
+  have hAE : AEMeasurable (fun t => (f i t).toNNReal) (volume.restrict (Icc (a i) (b i))) :=
+    (h.integrableOn i).aemeasurable.real_toNNReal
+  have hlaw : valueLaw f a b i = (volume.restrict (Icc (a i) (b i))).withDensity
+      (fun t => (((f i t).toNNReal : NNReal) : ENNReal)) := rfl
+  rw [hlaw, integrable_withDensity_iff_integrable_smul₀ hAE]
+  have hint : IntegrableOn (fun t => t * f i t - (1 - ∫ s in a i..t, f i s))
+      (Icc (a i) (b i)) :=
+    (IntegrableOn.continuousOn_mul continuousOn_id (h.integrableOn i) isCompact_Icc).sub
+      ((continuousOn_const.sub (h.continuousOn_cdf i)).integrableOn_Icc)
+  refine Integrable.congr hint ?_
+  filter_upwards [ae_restrict_mem_Ioo i] with t ht
+  rw [NNReal.smul_def, Real.coe_toNNReal _ (h.pos i t ht).le, smul_eq_mul,
+    show f i t * h.virtual i t = h.virtual i t * f i t from mul_comm _ _]
+  exact (virtualValue_mul_density (h.one i) (h.pos i t ht).ne').symm
 
 omit [DecidableEq ι] in
 theorem integrable_virtual_eval (i : ι) :
@@ -743,16 +752,17 @@ section Cutoff
 
 variable {ι : Type*} [Fintype ι] {f : ι → ℝ → ℝ} {a b : ι → ℝ}
 
-/-- **Virtual cutoff prices.** The price vector `p` posts the single virtual price `ν`: on its
-support, item `i`'s virtual valuation is at most `ν` below `pᵢ` and at least `ν` above `pᵢ`
-(CHK 2008, §2: `pᵢ = rᵢ(ν) = φᵢ⁻¹(ν)`; the point `pᵢ` itself is a null event). Moreover
+/-- **Virtual cutoff prices.** The price vector `p` posts the single virtual price `ν`: on the
+interior of its support, item `i`'s virtual valuation is at most `ν` below `pᵢ` and at least `ν`
+above `pᵢ` (CHK 2008, §2: `pᵢ = rᵢ(ν) = φᵢ⁻¹(ν)`; the point `pᵢ` and the endpoints are null).
+Moreover
 `pᵢ ≥ aᵢ` and `pᵢ ≥ ν` (Fact 4 for the inverse; prices below the support are not virtual
 thresholds). -/
 structure IsVirtualCutoff (h : RegularValues f a b) (ν : ℝ) (p : ι → ℝ) : Prop where
   support_le : ∀ i, a i ≤ p i
   nu_le : ∀ i, ν ≤ p i
-  below : ∀ i, ∀ t ∈ Icc (a i) (b i), t < p i → h.virtual i t ≤ ν
-  above : ∀ i, ∀ t ∈ Icc (a i) (b i), p i < t → ν ≤ h.virtual i t
+  below : ∀ i, ∀ t ∈ Ioo (a i) (b i), t < p i → h.virtual i t ≤ ν
+  above : ∀ i, ∀ t ∈ Ioo (a i) (b i), p i < t → ν ≤ h.virtual i t
 
 omit [Fintype ι] in
 theorem measurableSet_noSale [Countable ι] (p : ι → ℝ) :
@@ -769,7 +779,7 @@ either one of the nonnegative accepted terms or at most `ν` (CHK 2008, Corollar
 the virtual-surplus form of Lemma 9). -/
 theorem copiesVirtualSurplus_le_of_cutoff (h : RegularValues f a b) {ν : ℝ} (hν : 0 ≤ ν)
     {p : ι → ℝ} (hc : IsVirtualCutoff h ν p) (q v : ι → ℝ)
-    (hv : ∀ i, v i ∈ Icc (a i) (b i)) (hvp : ∀ i, v i ≠ p i) :
+    (hv : ∀ i, v i ∈ Ioo (a i) (b i)) (hvp : ∀ i, v i ≠ p i) :
     copiesVirtualSurplus h q v ≤
       ∑ i, {w | p i ≤ w i}.indicator (fun w => h.virtual i (w i)) v +
         {w | ∀ i, w i < p i}.indicator (fun _ => ν) v := by
@@ -843,18 +853,18 @@ theorem integral_copies_le_of_cutoff {ν : ℝ} (hν : 0 ≤ ν) {p : ι → ℝ
   have hR : Integrable (fun v => ∑ i, {w | p i ≤ w i}.indicator (fun w => h.virtual i (w i)) v +
       {w | ∀ i, w i < p i}.indicator (fun _ => ν) v) π :=
     (integrable_finsetSum _ fun i _ => hAi i).add hN
-  have hae : ∀ᵐ v ∂π, ∀ i, v i ∈ Icc (a i) (b i) ∧ v i ≠ p i := by
+  have hae : ∀ᵐ v ∂π, ∀ i, v i ∈ Ioo (a i) (b i) ∧ v i ≠ p i := by
     rw [ae_all_iff]
     intro i
     have hmp := measurePreserving_eval (valueLaw f a b) i
     rw [ae_iff]
-    have hset : {v : ι → ℝ | ¬(v i ∈ Icc (a i) (b i) ∧ v i ≠ p i)} =
-        (fun v : ι → ℝ => v i) ⁻¹' ((Icc (a i) (b i))ᶜ ∪ {p i}) := by
+    have hset : {v : ι → ℝ | ¬(v i ∈ Ioo (a i) (b i) ∧ v i ≠ p i)} =
+        (fun v : ι → ℝ => v i) ⁻¹' ((Ioo (a i) (b i))ᶜ ∪ {p i}) := by
       ext v; simp only [mem_ofPred_eq, mem_preimage, mem_union, mem_compl_iff,
         mem_singleton_iff, ne_eq, not_and, not_not]; tauto
-    rw [hset, hmp.measure_preimage (measurableSet_Icc.compl.union
+    rw [hset, hmp.measure_preimage (measurableSet_Ioo.compl.union
       (measurableSet_singleton _)).nullMeasurableSet]
-    exact measure_union_null (valueLaw_compl_Icc i) (valueLaw_singleton i _)
+    exact measure_union_null (ae_iff.mp (ae_valueLaw_mem_Ioo i)) (valueLaw_singleton i _)
   refine (integral_mono_ae hL hR ?_).trans_eq ?_
   · filter_upwards [hae] with v hv
     exact copiesVirtualSurplus_le_of_cutoff h hν hc q v (fun i => (hv i).1) (fun i => (hv i).2)
@@ -1030,23 +1040,28 @@ variable {ι : Type*} [Fintype ι] {f : ι → ℝ → ℝ} {a b : ι → ℝ}
 
 namespace RegularValues
 
+open Classical in
 /-- **Reserve price** `rᵢ(ν) = φᵢ⁻¹(ν)` (CHK 2008, §2), with explicit inverse conventions: the
-least value of the support whose virtual valuation is at least `ν` (so `rᵢ(ν) = aᵢ` when
-`ν ≤ φᵢ(aᵢ)`, and the left end of a flat piece of `φᵢ` at level `ν`), and the price `ν` itself,
-which no value reaches, when `ν > bᵢ = φᵢ(bᵢ)`. -/
+infimum of the interior points of the support whose virtual valuation is at least `ν` (at a jump
+of `φᵢ` the infimum itself need not qualify; it is `aᵢ` when every interior point qualifies and
+the left end of a flat piece of `φᵢ` at level `ν`), and `max ν bᵢ`, at which sale has probability zero,
+when no interior point qualifies. -/
 noncomputable def reservePrice (h : RegularValues f a b) (i : ι) (ν : ℝ) : ℝ :=
-  if b i < ν then ν else sInf {t | t ∈ Icc (a i) (b i) ∧ ν ≤ h.virtual i t}
+  if ∃ t ∈ Ioo (a i) (b i), ν ≤ h.virtual i t then
+    sInf {t | t ∈ Ioo (a i) (b i) ∧ ν ≤ h.virtual i t}
+  else max ν (b i)
 
 variable (h : RegularValues f a b)
 include h
 
 omit [Fintype ι] in
-/-- **Fact 4 of CHK 2008.** `φᵢ(t) ≤ t` on the support. -/
-theorem virtual_le_self (i : ι) {t : ℝ} (ht : t ∈ Icc (a i) (b i)) : h.virtual i t ≤ t := by
+/-- **Fact 4 of CHK 2008.** `φᵢ(t) ≤ t` on the interior of the support. -/
+theorem virtual_le_self (i : ι) {t : ℝ} (ht : t ∈ Ioo (a i) (b i)) : h.virtual i t ≤ t := by
   have hsplit := intervalIntegral.integral_add_adjacent_intervals
-    (h.intervalIntegrable i le_rfl ht.1 ht.2) (h.intervalIntegrable i ht.1 ht.2 le_rfl)
+    (h.intervalIntegrable i le_rfl ht.1.le ht.2.le) (h.intervalIntegrable i ht.1.le ht.2.le le_rfl)
   have hnn : 0 ≤ ∫ s in t..b i, f i s :=
-    intervalIntegral.integral_nonneg ht.2 fun u hu => (h.pos i u ⟨ht.1.trans hu.1, hu.2⟩).le
+    (intervalIntegral.intervalIntegral_pos_of_pos_on (h.intervalIntegrable i ht.1.le ht.2.le le_rfl)
+      (fun u hu => h.pos i u ⟨ht.1.trans hu.1, hu.2⟩) ht.2).le
   rw [h.one i] at hsplit
   have hq : 0 ≤ (1 - ∫ s in a i..t, f i s) / f i t :=
     div_nonneg (by linarith) (h.pos i t ht).le
@@ -1054,85 +1069,110 @@ theorem virtual_le_self (i : ι) {t : ℝ} (ht : t ∈ Icc (a i) (b i)) : h.virt
   linarith
 
 omit [Fintype ι] in
-/-- At the top of the support the virtual valuation is the value: `φᵢ(bᵢ) = bᵢ`. -/
-theorem virtual_right (i : ι) : h.virtual i (b i) = b i := by
-  change b i - (1 - ∫ s in a i..b i, f i s) / f i (b i) = b i
-  rw [h.one i, sub_self, zero_div, sub_zero]
+theorem reservePrice_of_exists (i : ι) {ν : ℝ}
+    (hS : ∃ t ∈ Ioo (a i) (b i), ν ≤ h.virtual i t) :
+    h.reservePrice i ν = sInf {t | t ∈ Ioo (a i) (b i) ∧ ν ≤ h.virtual i t} := by
+  simp only [reservePrice, hS, ↓reduceIte]
 
 omit [Fintype ι] in
-theorem reservePrice_set_nonempty (i : ι) {ν : ℝ} (hν : ν ≤ b i) :
-    {t | t ∈ Icc (a i) (b i) ∧ ν ≤ h.virtual i t}.Nonempty :=
-  ⟨b i, ⟨(h.lt i).le, le_rfl⟩, by rw [h.virtual_right i]; exact hν⟩
+theorem reservePrice_of_not_exists (i : ι) {ν : ℝ}
+    (hS : ¬ ∃ t ∈ Ioo (a i) (b i), ν ≤ h.virtual i t) : h.reservePrice i ν = max ν (b i) := by
+  simp only [reservePrice, hS, ↓reduceIte]
 
 omit [Fintype ι] in
-/-- A lower bound for every support point of virtual value at least `ν` bounds `rᵢ(ν)`. -/
-theorem le_reservePrice_of_forall (i : ι) {ν c : ℝ} (hν : ν ≤ b i)
-    (hc : ∀ t ∈ Icc (a i) (b i), ν ≤ h.virtual i t → c ≤ t) : c ≤ h.reservePrice i ν := by
-  simp only [reservePrice, not_lt.mpr hν, ↓reduceIte]
-  exact le_csInf (h.reservePrice_set_nonempty i hν) fun t ht => hc t ht.1 ht.2
+theorem reservePrice_le_of_mem (i : ι) {ν t : ℝ} (ht : t ∈ Ioo (a i) (b i))
+    (hφ : ν ≤ h.virtual i t) : h.reservePrice i ν ≤ t := by
+  rw [h.reservePrice_of_exists i ⟨t, ht, hφ⟩]
+  exact csInf_le ⟨a i, fun s hs => hs.1.1.le⟩ ⟨ht, hφ⟩
 
 omit [Fintype ι] in
-theorem reservePrice_mem_Icc (i : ι) {ν : ℝ} (hν : ν ≤ b i) :
-    h.reservePrice i ν ∈ Icc (a i) (b i) := by
-  refine ⟨h.le_reservePrice_of_forall i hν fun t ht _ => ht.1, ?_⟩
-  simp only [reservePrice, not_lt.mpr hν, ↓reduceIte]
-  exact csInf_le ⟨a i, fun s hs => hs.1.1⟩
-    ⟨⟨(h.lt i).le, le_rfl⟩, by rw [h.virtual_right i]; exact hν⟩
+/-- A lower bound (at most `bᵢ`) for every interior point of virtual value at least `ν` bounds
+`rᵢ(ν)`. -/
+theorem le_reservePrice_of_forall (i : ι) {ν c : ℝ}
+    (hc : ∀ t ∈ Ioo (a i) (b i), ν ≤ h.virtual i t → c ≤ t) (hcb : c ≤ b i) :
+    c ≤ h.reservePrice i ν := by
+  by_cases hS : ∃ t ∈ Ioo (a i) (b i), ν ≤ h.virtual i t
+  · rw [h.reservePrice_of_exists i hS]
+    obtain ⟨t, ht, hφ⟩ := hS
+    exact le_csInf ⟨t, ht, hφ⟩ fun s hs => hc s hs.1 hs.2
+  · rw [h.reservePrice_of_not_exists i hS]
+    exact hcb.trans (le_max_right _ _)
 
 omit [Fintype ι] in
-/-- Above `rᵢ(ν)` on the support the virtual valuation is at least `ν` (also at a jump of
+theorem left_le_reservePrice (i : ι) (ν : ℝ) : a i ≤ h.reservePrice i ν :=
+  h.le_reservePrice_of_forall i (fun _ ht _ => ht.1.le) (h.lt i).le
+
+omit [Fintype ι] in
+theorem nu_le_reservePrice (i : ι) (ν : ℝ) : ν ≤ h.reservePrice i ν := by
+  by_cases hS : ∃ t ∈ Ioo (a i) (b i), ν ≤ h.virtual i t
+  · rw [h.reservePrice_of_exists i hS]
+    obtain ⟨t, ht, hφ⟩ := hS
+    exact le_csInf ⟨t, ht, hφ⟩ fun s hs => hs.2.trans (h.virtual_le_self i hs.1)
+  · rw [h.reservePrice_of_not_exists i hS]
+    exact le_max_left _ _
+
+omit [Fintype ι] in
+/-- Above `rᵢ(ν)` on the interior the virtual valuation is at least `ν` (also at a jump of
 `φᵢ`, where `rᵢ(ν)` itself may have virtual value below `ν`). -/
-theorem le_virtual_of_reservePrice_lt (i : ι) {ν : ℝ} (hν : ν ≤ b i) {t : ℝ}
-    (ht : t ∈ Icc (a i) (b i)) (hrt : h.reservePrice i ν < t) : ν ≤ h.virtual i t := by
-  simp only [reservePrice, not_lt.mpr hν, ↓reduceIte] at hrt
-  obtain ⟨s, hs, hst⟩ := exists_lt_of_csInf_lt (h.reservePrice_set_nonempty i hν) hrt
-  exact hs.2.trans (h.regular i hs.1 ht hst.le)
+theorem le_virtual_of_reservePrice_lt (i : ι) {ν t : ℝ} (ht : t ∈ Ioo (a i) (b i))
+    (hrt : h.reservePrice i ν < t) : ν ≤ h.virtual i t := by
+  by_cases hS : ∃ t ∈ Ioo (a i) (b i), ν ≤ h.virtual i t
+  · rw [h.reservePrice_of_exists i hS] at hrt
+    obtain ⟨u, hu, hφu⟩ := hS
+    have hne : ({t | t ∈ Ioo (a i) (b i) ∧ ν ≤ h.virtual i t}).Nonempty := ⟨u, hu, hφu⟩
+    obtain ⟨s, hs, hst⟩ := exists_lt_of_csInf_lt hne hrt
+    exact hs.2.trans (h.regular i hs.1 ht hst.le)
+  · rw [h.reservePrice_of_not_exists i hS] at hrt
+    exact absurd (ht.2.trans_le (le_max_right _ _)) (not_lt.mpr hrt.le)
 
 omit [Fintype ι] in
-theorem reservePrice_le_of_mem (i : ι) {ν : ℝ} (hν : ν ≤ b i) {t : ℝ}
-    (ht : t ∈ Icc (a i) (b i)) (hφ : ν ≤ h.virtual i t) : h.reservePrice i ν ≤ t := by
-  simp only [reservePrice, not_lt.mpr hν, ↓reduceIte]
-  exact csInf_le ⟨a i, fun s hs => hs.1.1⟩ ⟨ht, hφ⟩
+theorem virtual_le_of_lt_reservePrice (i : ι) {ν t : ℝ} (ht : t ∈ Ioo (a i) (b i))
+    (htr : t < h.reservePrice i ν) : h.virtual i t ≤ ν := by
+  by_contra hlt
+  exact absurd (h.reservePrice_le_of_mem i ht (not_le.mp hlt).le) (not_le.mpr htr)
+
+omit [Fintype ι] in
+/-- If every interior point has virtual value at least `ν`, then `rᵢ(ν) = aᵢ`. -/
+theorem reservePrice_eq_left (i : ι) {ν : ℝ} (hall : ∀ t ∈ Ioo (a i) (b i), ν ≤ h.virtual i t) :
+    h.reservePrice i ν = a i := by
+  have hm : (a i + b i) / 2 ∈ Ioo (a i) (b i) := ⟨by linarith [h.lt i], by linarith [h.lt i]⟩
+  rw [h.reservePrice_of_exists i ⟨_, hm, hall _ hm⟩]
+  have hset : {t | t ∈ Ioo (a i) (b i) ∧ ν ≤ h.virtual i t} = Ioo (a i) (b i) := by
+    ext t; exact ⟨fun ht => ht.1, fun ht => ⟨ht, hall t ht⟩⟩
+  rw [hset, csInf_Ioo (h.lt i)]
+
+omit [Fintype ι] in
+/-- If no interior point reaches virtual value `ν`, then `rᵢ(ν) = max ν bᵢ` (no sale). -/
+theorem reservePrice_eq_max (i : ι) {ν : ℝ} (hnone : ∀ t ∈ Ioo (a i) (b i), h.virtual i t < ν) :
+    h.reservePrice i ν = max ν (b i) :=
+  h.reservePrice_of_not_exists i fun ⟨t, ht, hφ⟩ => absurd hφ (not_le.mpr (hnone t ht))
+
+omit [Fintype ι] in
+theorem reservePrice_le_max (i : ι) (ν : ℝ) : h.reservePrice i ν ≤ max ν (b i) := by
+  by_cases hS : ∃ t ∈ Ioo (a i) (b i), ν ≤ h.virtual i t
+  · obtain ⟨t, ht, hφ⟩ := hS
+    exact (h.reservePrice_le_of_mem i ht hφ).trans (ht.2.le.trans (le_max_right _ _))
+  · rw [h.reservePrice_of_not_exists i hS]
 
 omit [Fintype ι] in
 /-- The reserve prices `r(ν)` post the virtual price `ν`. -/
 theorem isVirtualCutoff_reservePrice (ν : ℝ) :
-    IsVirtualCutoff h ν (fun i => h.reservePrice i ν) := by
-  have key : ∀ i, a i ≤ h.reservePrice i ν ∧ ν ≤ h.reservePrice i ν ∧
-      (∀ t ∈ Icc (a i) (b i), t < h.reservePrice i ν → h.virtual i t ≤ ν) ∧
-      (∀ t ∈ Icc (a i) (b i), h.reservePrice i ν < t → ν ≤ h.virtual i t) := by
-    intro i
-    by_cases hb : b i < ν
-    · have hr : h.reservePrice i ν = ν := by simp [reservePrice, hb]
-      rw [hr]
-      refine ⟨by linarith [h.lt i], le_rfl, fun t ht _ => ?_,
-        fun t ht htr => absurd (ht.2.trans_lt hb) (not_lt.mpr htr.le)⟩
-      calc h.virtual i t ≤ h.virtual i (b i) := h.regular i ht ⟨(h.lt i).le, le_rfl⟩ ht.2
-        _ = b i := h.virtual_right i
-        _ ≤ ν := hb.le
-    · have hν : ν ≤ b i := not_lt.mp hb
-      refine ⟨(h.reservePrice_mem_Icc i hν).1,
-        h.le_reservePrice_of_forall i hν fun t ht hφ => hφ.trans (h.virtual_le_self i ht),
-        fun t ht htr => ?_, fun t ht htr => h.le_virtual_of_reservePrice_lt i hν ht htr⟩
-      by_contra hlt
-      exact absurd (h.reservePrice_le_of_mem i hν ht (not_le.mp hlt).le) (not_le.mpr htr)
-  exact ⟨fun i => (key i).1, fun i => (key i).2.1, fun i => (key i).2.2.1,
-    fun i => (key i).2.2.2⟩
+    IsVirtualCutoff h ν (fun i => h.reservePrice i ν) :=
+  ⟨fun i => h.left_le_reservePrice i ν, fun i => h.nu_le_reservePrice i ν,
+    fun i _ ht htr => h.virtual_le_of_lt_reservePrice i ht htr,
+    fun i _ ht htr => h.le_virtual_of_reservePrice_lt i ht htr⟩
 
 omit [Fintype ι] in
 /-- Reserve prices increase with the virtual price. -/
 theorem reservePrice_mono (i : ι) : Monotone (h.reservePrice i) := by
   intro ν ν' hνν'
-  by_cases hb : b i < ν
-  · have hb' : b i < ν' := hb.trans_le hνν'
-    simp [reservePrice, hb, hb', hνν']
-  · have hν : ν ≤ b i := not_lt.mp hb
-    by_cases hb' : b i < ν'
-    · have hr' : h.reservePrice i ν' = ν' := by simp [reservePrice, hb']
-      rw [hr']
-      exact (h.reservePrice_mem_Icc i hν).2.trans hb'.le
-    · exact h.le_reservePrice_of_forall i (not_lt.mp hb') fun t ht hφ =>
-        h.reservePrice_le_of_mem i hν ht (hνν'.trans hφ)
+  by_cases hS' : ∃ t ∈ Ioo (a i) (b i), ν' ≤ h.virtual i t
+  · obtain ⟨t₀, ht₀, hφ₀⟩ := hS'
+    refine h.le_reservePrice_of_forall i
+      (fun t ht hφ => h.reservePrice_le_of_mem i ht (hνν'.trans hφ)) ?_
+    exact (h.reservePrice_le_of_mem i ht₀ (hνν'.trans hφ₀)).trans ht₀.2.le
+  · rw [h.reservePrice_of_not_exists i hS']
+    exact (h.reservePrice_le_max i ν).trans (max_le_max hνν' le_rfl)
 
 /-- The no-sale probability increases with the prices. -/
 theorem noSaleProb_mono {p p' : ι → ℝ} (hpp' : ∀ i, p i ≤ p' i) :
@@ -1149,8 +1189,9 @@ theorem expectedRevenue_nonneg [LinearOrder ι] {p : ι → ℝ} (hp : ∀ i, 0 
 variable [LinearOrder ι]
 
 /-- **Theorem 14 of CHK 2008** (arXiv:0808.1671v1, §3.1). Let the unit-demand buyer's item
-values be independent with regular distributions, and let `ν₁/₂` be a virtual price whose
-reserve prices leave the item unsold with probability one half, `χ(r(ν₁/₂)) = 1/2`. With
+values be independent and regular in the sense of `RegularValues`, and let `ν₁/₂` be a virtual
+price whose reserve prices leave every item unsold with probability one half,
+`χ(r(ν₁/₂)) = 1/2` (such `ν₁/₂` need not exist; see `exists_cutoff_noSaleProb_eq_half`). With
 `ν = max(0, ν₁/₂)`, the pricing `p = r(ν)` earns at least a third of the expected revenue of every
 real item-price vector `q`, the buyer choosing as in `Chooses` under both. -/
 theorem expectedRevenue_le_three_mul_reservePrice (ν₁₂ : ℝ)
@@ -1250,26 +1291,39 @@ theorem exists_critical [Nonempty ι] :
   have hmono : Monotone χr := fun ν ν' hνν' =>
     h.noSaleProb_mono fun i => h.reservePrice_mono i hνν'
   set A := {ν : ℝ | χr ν ≤ 1 / 2}
-  -- a virtual price low enough that every reserve price is the bottom of the support
-  set ν₁ := -∑ i, |h.virtual i (a i)|
-  have hν₁ : ∀ i, ν₁ ≤ h.virtual i (a i) := fun i =>
-    (neg_le_neg (Finset.single_le_sum (fun j _ => abs_nonneg (h.virtual j (a j)))
-      (Finset.mem_univ i))).trans (neg_abs_le _)
-  have haI : ∀ i, a i ∈ Icc (a i) (b i) := fun i => ⟨le_rfl, (h.lt i).le⟩
-  have hbI : ∀ i, b i ∈ Icc (a i) (b i) := fun i => ⟨(h.lt i).le, le_rfl⟩
-  have hν₁b : ∀ i, ν₁ ≤ b i := fun i => (hν₁ i).trans
-    ((h.regular i (haI i) (hbI i) (h.lt i).le).trans_eq (h.virtual_right i))
+  -- a virtual price whose reserve price for one item leaves it unsold w.p. below 1/2
+  obtain ⟨i₀⟩ := ‹Nonempty ι›
+  have hG0 : (valueLaw f a b i₀ (Iio (a i₀))).toReal = 0 := by
+    rw [h.valueLaw_Iio_toReal i₀, projIcc_left, intervalIntegral.integral_same]
+  have hev : ∀ᶠ t in nhdsWithin (a i₀) (Ioi (a i₀)),
+      (valueLaw f a b i₀ (Iio t)).toReal < 1 / 2 ∧ t ∈ Ioo (a i₀) (b i₀) := by
+    refine Filter.Eventually.and ?_ (Ioo_mem_nhdsGT (h.lt i₀))
+    refine eventually_nhdsWithin_of_eventually_nhds ?_
+    exact ((h.continuous_valueLaw_Iio i₀).continuousAt (x := a i₀)).eventually
+      (gt_mem_nhds (by simp only [hG0]; norm_num))
+  obtain ⟨t₀, ht₀, ht₀I⟩ := hev.exists
+  set ν₁ := h.virtual i₀ t₀
   have hA : ν₁ ∈ A := by
-    obtain ⟨i₀⟩ := ‹Nonempty ι›
-    have hr : h.reservePrice i₀ ν₁ = a i₀ :=
-      le_antisymm (h.reservePrice_le_of_mem i₀ (hν₁b i₀) (haI i₀) (hν₁ i₀))
-        (h.reservePrice_mem_Icc i₀ (hν₁b i₀)).1
     change χr ν₁ ≤ 1 / 2
     rw [hχr]
     simp only
-    rw [h.noSaleProb_eq_prod, Finset.prod_eq_zero (Finset.mem_univ i₀)]
-    · norm_num
-    · rw [hr, h.valueLaw_Iio_toReal i₀, projIcc_left, intervalIntegral.integral_same]
+    rw [h.noSaleProb_eq_prod, ← Finset.mul_prod_erase _ _ (Finset.mem_univ i₀)]
+    have hle1 : ∏ j ∈ Finset.univ.erase i₀,
+        (valueLaw f a b j (Iio (h.reservePrice j ν₁))).toReal ≤ 1 :=
+      Finset.prod_le_one₀ (fun j _ => ENNReal.toReal_nonneg) (fun j _ => by
+        have := h.isProbabilityMeasure j
+        exact ENNReal.toReal_le_of_le_ofReal zero_le_one (by simpa using prob_le_one))
+    have hP0 : 0 ≤ ∏ j ∈ Finset.univ.erase i₀,
+        (valueLaw f a b j (Iio (h.reservePrice j ν₁))).toReal :=
+      Finset.prod_nonneg fun j _ => ENNReal.toReal_nonneg
+    have hr : (valueLaw f a b i₀ (Iio (h.reservePrice i₀ ν₁))).toReal ≤
+        (valueLaw f a b i₀ (Iio t₀)).toReal := by
+      have := h.isProbabilityMeasure i₀
+      exact ENNReal.toReal_mono (measure_ne_top _ _)
+        (measure_mono (Iio_subset_Iio (h.reservePrice_le_of_mem i₀ ht₀I le_rfl)))
+    have h0 : 0 ≤ (valueLaw f a b i₀ (Iio (h.reservePrice i₀ ν₁))).toReal :=
+      ENNReal.toReal_nonneg
+    nlinarith
   -- above every top of support nothing sells
   set M := ∑ i, |b i|
   have hM : ∀ i, b i ≤ M := fun i => (le_abs_self _).trans
@@ -1283,9 +1337,9 @@ theorem exists_critical [Nonempty ι] :
       simp only
       rw [h.noSaleProb_eq_prod]
       refine Finset.prod_eq_one fun i _ => ?_
-      have hb : b i < ν := (hM i).trans_lt hlt
-      have hr : h.reservePrice i ν = ν := by simp [reservePrice, hb]
-      rw [hr, h.valueLaw_Iio_toReal i, projIcc_of_right_le _ hb.le, h.one i]
+      have hr : h.reservePrice i ν = max ν (b i) := h.reservePrice_eq_max i fun t ht =>
+        lt_of_le_of_lt (h.virtual_le_self i ht) (ht.2.trans ((hM i).trans_lt hlt))
+      rw [hr, h.valueLaw_Iio_toReal i, projIcc_of_right_le _ (le_max_right _ _), h.one i]
     have : χr ν ≤ 1 / 2 := hν
     linarith
   set ν₀ := sSup A
@@ -1367,7 +1421,7 @@ theorem valueLaw_Iio_le_of_cutoff {ν ν' : ℝ} {p p' : ι → ℝ} (hc : IsVir
       set m := min (p i) (b i)
       have hm : p' i < m := lt_min hlt hb
       have ha := hc'.support_le i
-      have htI : (p' i + m) / 2 ∈ Icc (a i) (b i) :=
+      have htI : (p' i + m) / 2 ∈ Ioo (a i) (b i) :=
         ⟨by linarith, by linarith [min_le_right (p i) (b i)]⟩
       have h₁ := hc'.above i _ htI (by linarith)
       have h₂ := hc.below i _ htI (by linarith [min_le_left (p i) (b i)])
@@ -1451,7 +1505,7 @@ increasing on its support, some virtual price `ν₁/₂` has `χ(r(ν₁/₂)) 
 applies as stated. (For merely regular values `χ(r(ν))` can jump over `1/2` at a flat piece of
 some `φᵢ`; `exists_isVirtualCutoff_three_mul` covers that case.) -/
 theorem exists_noSaleProb_reservePrice_eq_half [Nonempty ι]
-    (hstrict : ∀ i, StrictMonoOn (h.virtual i) (Icc (a i) (b i))) :
+    (hstrict : ∀ i, StrictMonoOn (h.virtual i) (Ioo (a i) (b i))) :
     ∃ ν₁₂ : ℝ, noSaleProb f a b (fun i => h.reservePrice i ν₁₂) = 1 / 2 := by
   obtain ⟨ν₀, pl, pr, hcl, hcr, hplr, hrpr, hl, hr, -⟩ := h.exists_critical
   -- under strict regularity the left and right cutoffs have the same distribution values
@@ -1466,9 +1520,9 @@ theorem exists_noSaleProb_reservePrice_eq_half [Nonempty ι]
         set m := min (pr i) (b i)
         have hm : pl i < m := lt_min hlt hb
         have ha := hcl.support_le i
-        have ht₁ : (2 * pl i + m) / 3 ∈ Icc (a i) (b i) :=
+        have ht₁ : (2 * pl i + m) / 3 ∈ Ioo (a i) (b i) :=
           ⟨by linarith, by linarith [min_le_right (pr i) (b i)]⟩
-        have ht₂ : (pl i + 2 * m) / 3 ∈ Icc (a i) (b i) :=
+        have ht₂ : (pl i + 2 * m) / 3 ∈ Ioo (a i) (b i) :=
           ⟨by linarith, by linarith [min_le_right (pr i) (b i)]⟩
         have h₁ := hcl.above i _ ht₁ (by linarith)
         have h₂ := hcr.below i _ ht₂ (by linarith [min_le_left (pr i) (b i)])
@@ -1522,10 +1576,10 @@ theorem expectedRevenue_const (c : ℝ) :
     probReal_compl_eq_one_sub (measurableSet_noSale _), measureReal_def, mul_comm]
 
 /-- **Theorem 14 of CHK 2008 for strictly regular values, unconditionally.** For a nonempty
-set of items whose virtual valuations are strictly increasing on their supports, `ν₁/₂` exists
+set of items whose virtual valuations are strictly increasing on their support interiors, `ν₁/₂` exists
 and the pricing `r(max(0, ν₁/₂))` is a 3-approximation to every real item-price vector. -/
 theorem exists_half_and_three_mul_of_strictMono [Nonempty ι]
-    (hstrict : ∀ i, StrictMonoOn (h.virtual i) (Icc (a i) (b i))) :
+    (hstrict : ∀ i, StrictMonoOn (h.virtual i) (Ioo (a i) (b i))) :
     ∃ ν₁₂ : ℝ, noSaleProb f a b (fun i => h.reservePrice i ν₁₂) = 1 / 2 ∧
       ∀ q, expectedRevenue f a b q ≤
         3 * expectedRevenue f a b (fun i => h.reservePrice i (max 0 ν₁₂)) := by

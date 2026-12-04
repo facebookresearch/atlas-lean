@@ -25,6 +25,7 @@ import Mathlib.Analysis.Calculus.FDeriv.Mul
 * density `(2/3)(2 - t)`: `ν₁/₂ < 0`, so Theorem 14 prices at `r(0)`;
 * a discontinuous density (`1/4` then `3/4`): regular, `ν₁/₂ = 2/3`, `r = 4/3`;
 * a flat virtual valuation: no `ν₁/₂` exists, the generalized inverse gives price `2`;
+* `F t = t²`: density vanishing at `0`, virtual valuation unbounded below, Theorem 14;
 * perfectly correlated values break the product formula for `χ`.
 -/
 
@@ -96,22 +97,23 @@ theorem virtual_uniform {ι : Type*} (i : ι) (t : ℝ) :
     (uniformValues ι).virtual i t = 2 * t - 1 :=
   virtualValue_uniform _ t
 
-theorem reservePrice_uniform {ι : Type*} (i : ι) {ν : ℝ} (hν : ν ∈ Icc (-1 : ℝ) 1) :
+theorem reservePrice_uniform {ι : Type*} (i : ι) {ν : ℝ} (hν : ν ∈ Ioo (-1 : ℝ) 1) :
     (uniformValues ι).reservePrice i ν = (1 + ν) / 2 := by
-  refine le_antisymm ((uniformValues ι).reservePrice_le_of_mem i hν.2
+  refine le_antisymm ((uniformValues ι).reservePrice_le_of_mem i
     ⟨by linarith [hν.1], by linarith [hν.2]⟩ (by rw [virtual_uniform]; linarith)) ?_
-  exact (uniformValues ι).le_reservePrice_of_forall i (b := fun _ => (1 : ℝ)) hν.2
-    fun t _ ht => by rw [virtual_uniform] at ht; linarith
+  exact (uniformValues ι).le_reservePrice_of_forall i (b := fun _ => (1 : ℝ))
+    (fun t _ ht => by rw [virtual_uniform] at ht; linarith) (by linarith [hν.2])
 
-/-- Above the support the reserve price is the virtual price itself. -/
+/-- Above every interior virtual value the reserve price is `max ν b`, here the virtual price. -/
 example : (uniformValues Unit).reservePrice () 2 = 2 := by
-  simp [RegularValues.reservePrice]
+  rw [(uniformValues Unit).reservePrice_eq_max () fun t ht => by
+    rw [virtual_uniform]; linarith [ht.2]]
+  norm_num
 
 /-- At or below `φ(0) = -1` the reserve price is the bottom of the support. -/
 example : (uniformValues Unit).reservePrice () (-3) = 0 := by
-  have hm := (uniformValues Unit).reservePrice_mem_Icc () (ν := -3) (by norm_num)
-  exact le_antisymm ((uniformValues Unit).reservePrice_le_of_mem () (ν := -3) (t := 0)
-    (by norm_num) ⟨le_rfl, zero_le_one⟩ (by rw [virtual_uniform]; norm_num)) hm.1
+  exact (uniformValues Unit).reservePrice_eq_left () fun t ht => by
+    rw [virtual_uniform]; linarith [ht.1]
 
 theorem cdf_uniform {ι : Type*} (i : ι) {c : ℝ} (hc : c ∈ Icc (0 : ℝ) 1) :
     (valueLaw (fun (_ : ι) (_ : ℝ) => (1 : ℝ)) (fun _ => 0) (fun _ => 1) i (Iio c)).toReal =
@@ -159,10 +161,10 @@ theorem expectedRevenue_one_item_le (q : Fin 1 → ℝ) :
 
 /-! ### Two uniform items -/
 
-theorem half_mem : Real.sqrt 2 - 1 ∈ Icc (-1 : ℝ) 1 := by
-  have h0 := Real.sqrt_nonneg 2
-  have h2 : Real.sqrt 2 ≤ 2 := by
-    rw [Real.sqrt_le_left (by norm_num)]; norm_num
+theorem half_mem : Real.sqrt 2 - 1 ∈ Ioo (-1 : ℝ) 1 := by
+  have h0 : 0 < Real.sqrt 2 := by positivity
+  have h2 : Real.sqrt 2 < 2 := by
+    rw [Real.sqrt_lt' (by norm_num)]; norm_num
   exact ⟨by linarith, by linarith⟩
 
 theorem reservePrice_two_items (i : Fin 2) :
@@ -227,13 +229,13 @@ theorem uniformOn {ι : Type*} (B : ι → ℝ) (hB : ∀ i, 0 < B i) :
     linarith
 
 theorem reservePrice_uniformOn {ι : Type*} {B : ι → ℝ} (hB : ∀ i, 0 < B i) (i : ι) {ν : ℝ}
-    (hν : ν ∈ Icc (-B i) (B i)) : (uniformOn B hB).reservePrice i ν = (ν + B i) / 2 := by
+    (hν : ν ∈ Ioo (-B i) (B i)) : (uniformOn B hB).reservePrice i ν = (ν + B i) / 2 := by
   have hv : ∀ t, (uniformOn B hB).virtual i t = 2 * t - B i := fun t =>
     virtualValue_uniformOn (hB i) _ t
-  refine le_antisymm ((uniformOn B hB).reservePrice_le_of_mem i hν.2
+  refine le_antisymm ((uniformOn B hB).reservePrice_le_of_mem i
     ⟨by linarith [hν.1], by linarith [hν.2]⟩ (by rw [hv]; linarith)) ?_
-  exact (uniformOn B hB).le_reservePrice_of_forall i hν.2 fun t _ ht => by
-    rw [hv] at ht; linarith
+  exact (uniformOn B hB).le_reservePrice_of_forall i (fun t _ ht => by rw [hv] at ht; linarith)
+    (by linarith [hν.2])
 
 theorem cdf_uniformOn {ι : Type*} {B : ι → ℝ} (hB : ∀ i, 0 < B i) (i : ι) {c : ℝ}
     (hc : c ∈ Icc 0 (B i)) :
@@ -258,9 +260,9 @@ theorem noSaleProb_het :
   obtain ⟨h4, h5⟩ := sqrt17_bounds
   have hs := Real.sq_sqrt (show (0 : ℝ) ≤ 17 by norm_num)
   rw [(uniformOn _ hetB_pos).noSaleProb_eq_prod, Fin.prod_univ_two]
-  have hν0 : (Real.sqrt 17 - 3) / 2 ∈ Icc (-(![1, 2] : Fin 2 → ℝ) 0) ((![1, 2] : Fin 2 → ℝ) 0) :=
+  have hν0 : (Real.sqrt 17 - 3) / 2 ∈ Ioo (-(![1, 2] : Fin 2 → ℝ) 0) ((![1, 2] : Fin 2 → ℝ) 0) :=
     ⟨by simp; linarith, by simp; linarith⟩
-  have hν1 : (Real.sqrt 17 - 3) / 2 ∈ Icc (-(![1, 2] : Fin 2 → ℝ) 1) ((![1, 2] : Fin 2 → ℝ) 1) :=
+  have hν1 : (Real.sqrt 17 - 3) / 2 ∈ Ioo (-(![1, 2] : Fin 2 → ℝ) 1) ((![1, 2] : Fin 2 → ℝ) 1) :=
     ⟨by simp; linarith, by simp; linarith⟩
   rw [reservePrice_uniformOn hetB_pos 0 hν0, reservePrice_uniformOn hetB_pos 1 hν1,
     cdf_uniformOn hetB_pos 0 ⟨by simp; linarith, by simp; linarith⟩,
@@ -312,18 +314,18 @@ theorem decValues :
   pos _ t ht := by have := ht.2; nlinarith
   one _ := one_dec
   regular _ := fun x hx y hy hxy => by
-    rw [virtualValue_dec hx, virtualValue_dec hy]
+    rw [virtualValue_dec (Ioo_subset_Icc_self hx), virtualValue_dec (Ioo_subset_Icc_self hy)]
     have hx2 : 0 < 2 * (2 - x) := by linarith [hx.2]
     have hy2 : 0 < 2 * (2 - y) := by linarith [hy.2]
     have : 1 / (2 * (2 - x)) ≤ 1 / (2 * (2 - y)) :=
       one_div_le_one_div_of_le hy2 (by linarith)
     linarith
 
-theorem dec_strict : ∀ i, StrictMonoOn (decValues.virtual i) (Icc (0 : ℝ) 1) := by
+theorem dec_strict : ∀ i, StrictMonoOn (decValues.virtual i) (Ioo (0 : ℝ) 1) := by
   intro i x hx y hy hxy
   change virtualValue (fun s => 2 / 3 * (2 - s)) 0 1 one_dec x <
     virtualValue (fun s => 2 / 3 * (2 - s)) 0 1 one_dec y
-  rw [virtualValue_dec hx, virtualValue_dec hy]
+  rw [virtualValue_dec (Ioo_subset_Icc_self hx), virtualValue_dec (Ioo_subset_Icc_self hy)]
   have hy2 : 0 < 2 * (2 - y) := by linarith [hy.2]
   have : 1 / (2 * (2 - x)) ≤ 1 / (2 * (2 - y)) :=
     one_div_le_one_div_of_le hy2 (by linarith)
@@ -334,14 +336,14 @@ theorem dec_strict : ∀ i, StrictMonoOn (decValues.virtual i) (Icc (0 : ℝ) 1)
 theorem dec_noSale_zero : 1 / 2 < noSaleProb (fun (_ : Fin 1) (s : ℝ) => 2 / 3 * (2 - s))
     (fun _ => 0) (fun _ => 1) (fun i => decValues.reservePrice i 0) := by
   have hr : (11 / 25 : ℝ) ≤ decValues.reservePrice 0 0 := by
-    refine decValues.le_reservePrice_of_forall 0 (b := fun _ => (1 : ℝ)) (by norm_num)
-      fun t ht h0 => ?_
+    refine decValues.le_reservePrice_of_forall 0 (b := fun _ => (1 : ℝ))
+      (fun t ht h0 => ?_) (by norm_num)
     change 0 ≤ virtualValue (fun s => 2 / 3 * (2 - s)) 0 1 one_dec t at h0
-    rw [virtualValue_dec ht] at h0
+    rw [virtualValue_dec (Ioo_subset_Icc_self ht)] at h0
     by_contra hlt
     push Not at hlt
     have h2 : 0 < 2 * (2 - t) := by linarith [ht.2]
-    have hprod : 1 < 2 * (2 - t) * (1 - 3 * t / 2) := by nlinarith [ht.1]
+    have hprod : 1 < 2 * (2 - t) * (1 - 3 * t / 2) := by nlinarith [ht.1.le]
     have : 1 / (2 * (2 - t)) < 1 - 3 * t / 2 := by
       rw [div_lt_iff₀ h2]; linarith
     linarith
@@ -429,7 +431,7 @@ theorem jumpValues :
   pos _ t _ := by unfold jumpDensity; split_ifs <;> norm_num
   one _ := one_jump
   regular _ := fun x hx y hy hxy => by
-    rw [virtualValue_jump hx, virtualValue_jump hy]
+    rw [virtualValue_jump (Ioo_subset_Icc_self hx), virtualValue_jump (Ioo_subset_Icc_self hy)]
     split_ifs <;> linarith
 
 /-- The jump case of Theorem 14: `ν₁/₂ = 2/3`, `r(2/3) = 4/3`, `χ = F(4/3) = 1/2`. -/
@@ -440,10 +442,10 @@ theorem jump_half :
       if t ≤ 1 then 2 * t - 4 else 2 * t - 2 := fun t ht => virtualValue_jump ht
   have hr : jumpValues.reservePrice 0 (2 / 3) = 4 / 3 := by
     refine le_antisymm (jumpValues.reservePrice_le_of_mem 0 (b := fun _ => (2 : ℝ))
-      (by norm_num) ⟨by norm_num, by norm_num⟩ (by rw [hv _ ⟨by norm_num, by norm_num⟩]; norm_num))
-      (jumpValues.le_reservePrice_of_forall 0 (b := fun _ => (2 : ℝ)) (by norm_num)
-        fun t ht h => ?_)
-    rw [hv t ht] at h
+      ⟨by norm_num, by norm_num⟩ (by rw [hv _ ⟨by norm_num, by norm_num⟩]; norm_num))
+      (jumpValues.le_reservePrice_of_forall 0 (b := fun _ => (2 : ℝ))
+        (fun t ht h => ?_) (by norm_num))
+    rw [hv t (Ioo_subset_Icc_self ht)] at h
     split_ifs at h with h1 <;> linarith
   rw [jumpValues.noSaleProb_eq_prod, Fin.prod_univ_one, hr,
     jumpValues.valueLaw_Iio_toReal 0, projIcc_of_mem _ ⟨by norm_num, by norm_num⟩]
@@ -538,11 +540,11 @@ theorem flatValues :
   integrableOn _ := (flatDensity_antitoneOn.mono
     (show Icc (1 : ℝ) 8 ⊆ Ici 1 from fun x hx => hx.1)).integrableOn_isCompact isCompact_Icc
   pos _ t ht := by
-    have : (1 : ℝ) ≤ t := ht.1
+    have : (1 : ℝ) ≤ t := ht.1.le
     unfold flatDensity; split_ifs <;> positivity
   one _ := one_flat
   regular _ := fun x hx y hy hxy => by
-    rw [virtualValue_flat hx, virtualValue_flat hy]
+    rw [virtualValue_flat (Ioo_subset_Icc_self hx), virtualValue_flat (Ioo_subset_Icc_self hy)]
     split_ifs <;> linarith
 
 theorem virtual_flat {t : ℝ} (ht : t ∈ Icc (1 : ℝ) 8) :
@@ -565,16 +567,16 @@ theorem flat_no_half (ν : ℝ) :
   rw [flatValues.noSaleProb_eq_prod, Fin.prod_univ_one]
   by_cases h0 : ν ≤ 0
   · have hr : flatValues.reservePrice 0 ν = 1 :=
-      le_antisymm (flatValues.reservePrice_le_of_mem 0 (b := fun _ => (8 : ℝ)) (by linarith)
-        ⟨le_rfl, by norm_num⟩ (by rw [virtual_flat ⟨le_rfl, by norm_num⟩]; simpa using h0))
-        (flatValues.reservePrice_mem_Icc 0 (b := fun _ => (8 : ℝ)) (by linarith)).1
+      flatValues.reservePrice_eq_left 0 fun t ht => by
+        rw [virtual_flat (Ioo_subset_Icc_self ht)]
+        split_ifs <;> linarith [ht.1]
     rw [hr, cdfLaw_flat ⟨le_rfl, by norm_num⟩]; norm_num
   push Not at h0
   by_cases h8 : ν ≤ 8
   · have hr : (4 : ℝ) ≤ flatValues.reservePrice 0 ν :=
-      flatValues.le_reservePrice_of_forall 0 (b := fun _ => (8 : ℝ)) h8 fun t ht hφ => by
-        rw [virtual_flat ht] at hφ
-        split_ifs at hφ with h4 <;> linarith
+      flatValues.le_reservePrice_of_forall 0 (b := fun _ => (8 : ℝ)) (fun t ht hφ => by
+        rw [virtual_flat (Ioo_subset_Icc_self ht)] at hφ
+        split_ifs at hφ with h4 <;> linarith) (by norm_num)
     have hmono : (valueLaw (fun (_ : Fin 1) => flatDensity) (fun _ => 1) (fun _ => 8) 0
         (Iio 4)).toReal ≤ (valueLaw (fun (_ : Fin 1) => flatDensity) (fun _ => 1) (fun _ => 8)
         0 (Iio (flatValues.reservePrice 0 ν))).toReal :=
@@ -583,7 +585,11 @@ theorem flat_no_half (ν : ℝ) :
     norm_num at hmono
     intro heq; linarith
   · push Not at h8
-    have hr : flatValues.reservePrice 0 ν = ν := by simp [RegularValues.reservePrice, h8]
+    have hr : flatValues.reservePrice 0 ν = ν := by
+      rw [flatValues.reservePrice_eq_max 0 fun t ht => by
+        rw [virtual_flat (Ioo_subset_Icc_self ht)]
+        split_ifs <;> linarith [ht.2]]
+      exact max_eq_left h8.le
     rw [hr, flatValues.valueLaw_Iio_toReal 0, projIcc_of_right_le _ h8.le, one_flat]
     norm_num
 
@@ -600,10 +606,10 @@ theorem flat_generalized (q : Fin 1 → ℝ) :
     refine ⟨fun _ => by norm_num, fun _ => by norm_num, fun i t ht htp => ?_,
       fun i t ht htp => ?_⟩
     · fin_cases i
-      rw [virtual_flat ht]
+      rw [virtual_flat (Ioo_subset_Icc_self ht)]
       simp only [show t ≤ 4 by linarith, ↓reduceIte, le_refl]
     · fin_cases i
-      rw [virtual_flat ht]
+      rw [virtual_flat (Ioo_subset_Icc_self ht)]
       split_ifs <;> linarith
   have hχ : noSaleProb (fun (_ : Fin 1) => flatDensity) (fun _ => 1) (fun _ => 8)
       (fun _ => 2) = 1 / 2 := by
@@ -617,6 +623,52 @@ theorem flat_generalized (q : Fin 1 → ℝ) :
   have := flatValues.expectedRevenue_le_three_mul_of_cutoff_half hc hχ q
   simp only [le_refl, ↓reduceIte] at this
   linarith
+
+/-! ### A density vanishing at the bottom of the support: `F t = t²` on `[0, 1]` -/
+
+theorem cdf_sq (t : ℝ) : ∫ s in (0 : ℝ)..t, 2 * s = t ^ 2 := by
+  rw [intervalIntegral.integral_const_mul, integral_x]; ring
+
+theorem one_sq : ∫ s in (0 : ℝ)..1, 2 * s = 1 := by rw [cdf_sq]; norm_num
+
+/-- On the interior, `φ t = t - (1 - t²)/(2t) = 3t/2 - 1/(2t)`, which tends to `-∞` at `0`. -/
+theorem virtualValue_sq {t : ℝ} (ht : 0 < t) :
+    virtualValue (fun s => 2 * s) 0 1 one_sq t = 3 * t / 2 - 1 / (2 * t) := by
+  simp only [virtualValue, cdf_sq]
+  field_simp
+  ring
+
+theorem sq_virtual_lt {x y : ℝ} (hx : 0 < x) (hxy : x < y) :
+    3 * x / 2 - 1 / (2 * x) < 3 * y / 2 - 1 / (2 * y) := by
+  have : 1 / (2 * y) < 1 / (2 * x) := one_div_lt_one_div_of_lt (by positivity) (by linarith)
+  linarith
+
+/-- The density `2t` vanishes at `0`, where the virtual valuation is unbounded below; the law is
+regular (monotone hazard rate) and satisfies `RegularValues`, which constrains only the
+interior. -/
+theorem sqValues : RegularValues (fun (_ : Fin 1) (s : ℝ) => 2 * s) (fun _ => 0) (fun _ => 1) where
+  lt _ := zero_lt_one
+  integrableOn _ := (continuousOn_const.mul continuousOn_id).integrableOn_Icc
+  pos _ t ht := by have := ht.1; linarith
+  one _ := one_sq
+  regular _ := fun x hx y hy hxy => by
+    rw [virtualValue_sq hx.1, virtualValue_sq hy.1]
+    rcases hxy.eq_or_lt with rfl | hlt
+    · exact le_rfl
+    · exact (sq_virtual_lt hx.1 hlt).le
+
+/-- Theorem 14 applies to `F t = t²`: `ν₁/₂` exists (the virtual valuation is strictly
+increasing on `(0, 1)`) and `r(max 0 ν₁/₂)` is a 3-approximation. -/
+theorem sq_three_mul : ∃ ν₁₂ : ℝ,
+    noSaleProb (fun (_ : Fin 1) (s : ℝ) => 2 * s) (fun _ => 0) (fun _ => 1)
+      (fun i => sqValues.reservePrice i ν₁₂) = 1 / 2 ∧
+    ∀ q, expectedRevenue (fun (_ : Fin 1) (s : ℝ) => 2 * s) (fun _ => 0) (fun _ => 1) q ≤
+      3 * expectedRevenue (fun (_ : Fin 1) (s : ℝ) => 2 * s) (fun _ => 0) (fun _ => 1)
+        (fun i => sqValues.reservePrice i (max 0 ν₁₂)) :=
+  sqValues.exists_half_and_three_mul_of_strictMono fun _ x hx y hy hxy => by
+    change virtualValue (fun s => 2 * s) 0 1 one_sq x < virtualValue (fun s => 2 * s) 0 1 one_sq y
+    rw [virtualValue_sq hx.1, virtualValue_sq hy.1]
+    exact sq_virtual_lt hx.1 hxy
 
 /-! ### Correlation breaks the product step -/
 
