@@ -34,36 +34,43 @@ It is defined through `Cslib.MachineLearning.Hedge.update` and `Cslib.MachineLea
 
 ## Main results
 
-* `expStep_mem_simplex`, `expStep_eq_zero_iff`, `expStep_pos_iff`: the step maps the standard
-  simplex (`∀ i, 0 ≤ p i` and `∑ i, p i = 1`, as in `IsSolution.mem_simplex`) to itself and
-  preserves the support exactly, so every face and its relative interior are invariant.
-* `hasDerivAt_expStep`: at `η = 0` the step has derivative `p_i (g_i - ∑ j, p_j g_j)`, the
-  coordinate `field f p i` of the replicator field of `IsSolution`; `hasDerivAt_expStep_mul`: with
-  scaling `η = c h` the derivative in `h` is multiplied by `c`.
-* `IsSolution.hasDerivAt_expStep`: along any solution of the replicator equation in the simplex,
-  the step's derivative at `0` equals the solution's velocity.
-* `expStep_add_of_const`, `isSolution_expStep_of_const`: for state-independent fitness the steps
-  form a semigroup and `t ↦ expStep f t p` solves the replicator equation.
-* `norm_expStep_sub_sub_smul_field_le`: for fitness bounded by `G` and `0 ≤ h` with `h G ≤ 1`, the
-  step is within `18 G² h²` of the Euler step `p + h • field f p`.
-* `expStep_finiteHorizon_error_le`, `expStep_finiteHorizon_error_le_of_bounded`, from the
-  abstract `MathlibExt.Analysis.ODE.OneStepMethod.norm_iterate_sub_le_of_defect`: over a
-  finite physical horizon `H`, from a Lipschitz field on the invariant simplex and uniform
-  `O(h²)` local defects of the step and of the solution, the mesh error of `k` steps is at most
-  `exp (K H) (initial error + C H h)` for `k h ≤ H`, uniformly in `k`;
-  `expStep_finiteHorizon_tendsto_of_bounded`: it tends to zero when the step and the initial
-  error do. Nothing is claimed for infinite time.
-* `ExpStepCounterexample.expStep_expStep_ne`,
-  `ExpStepCounterexample.not_exists_solution_eq_expStep`: for the state-dependent fitness of the
-  payoff matrix `!![2, 0; 0, 0]`, two steps of size `log 2` from the uniform state differ from one
-  step of size `2 log 2`, so no family of replicator solutions agrees with the exponential step
-  at every positive time; `ExpStepCounterexample.two_thirds_lt_of_isSolution`: every replicator
-  solution from the uniform state has first coordinate above the `2/3` of one exponential step
-  at time `log 2`; `ExpStepCounterexample.exists_isSolution_ne_expStep`: such a solution exists,
-  so it differs from the step there.
+Throughout, the simplex is the set of `p : Fin n → ℝ` with `0 ≤ p i` for all `i` and
+`∑ i, p i = 1`, and `field` is `Domains.Biology.Dynamics.ReplicatorField.field`.
 
-The replicator field, the local defect of a solution and uniqueness are in
-`Domains.Biology.Dynamics.ReplicatorField`.
+* `expStep_mem_simplex`, `expStep_eq_zero_iff`, `expStep_pos_iff`: for `p` in the simplex and
+  every real `η`, `expStep f η p` lies in the simplex, and `expStep f η p i = 0` iff `p i = 0`,
+  so every face and its relative interior are invariant.
+* `hasDerivAt_expStep`: for `p` in the simplex, `η ↦ expStep f η p i` has derivative
+  `field f p i = p_i (f_i(p) - ∑ j, p_j f_j(p))` at `η = 0`; `hasDerivAt_expStep_mul`: with
+  `η = c h`, the derivative in `h` at `h = 0` is `c * field f p i`.
+* `hasDerivAt_expStep_of_isSolution`: if `x` solves the replicator equation and `x t` lies in the
+  simplex for some `t ≥ 0`, the step from `x t` has derivative `deriv (fun s => x s i) t` at
+  `η = 0`.
+* `expStep_add_of_const`, `isSolution_expStep_of_const`: if `f q = g` for every state `q`, then for
+  `p` in the simplex the steps compose additively in `η` and `t ↦ expStep f t p` solves the
+  replicator equation.
+* `norm_expStep_sub_sub_smul_field_le`: for `p` in the simplex with `|f p i| ≤ G` for all `i`, and
+  `0 ≤ h` with `h G ≤ 1`, `‖expStep f h p - p - h • field f p‖ ≤ 18 G² h²`.
+* `expStep_finiteHorizon_error_le_of_bounded`: let `f` be continuous and `x` solve the replicator
+  equation from `x 0` in the simplex; let `0 ≤ K`, `0 < h`, `h G ≤ 1`, and on the simplex let
+  `|f p i| ≤ G`, `‖field f p‖ ≤ M` and `field f` be `K`-Lipschitz. Then for `y₀` in the simplex
+  and `k h ≤ H`, `‖(expStep f h)^[k] y₀ - x (k h)‖ ≤ exp (K H) (‖y₀ - x 0‖ + (18 G² + K M) H h)`.
+  `expStep_finiteHorizon_error_le` instead assumes `0 ≤ Cs` and the step defect
+  `‖expStep f h p - p - h • field f p‖ ≤ Cs h²` on the simplex, with bound
+  `exp (K H) (‖y₀ - x 0‖ + (Cs + K M) H h)`.
+* `expStep_finiteHorizon_tendsto`: with `f`, `x`, `K`, `M` as above, `0 ≤ Cs`, and the step
+  defect `Cs h²` for every `h ∈ (0, h₀]`, let steps `h m ∈ (0, h₀]` tend to `0` and starts
+  `y₀ m` in the simplex satisfy `‖y₀ m - x 0‖ → 0`. Then for every `ε > 0`, for all large `m`,
+  every `k` with `k h m ≤ H` has `‖(expStep f (h m))^[k] (y₀ m) - x (k h m)‖ ≤ ε`.
+  `expStep_finiteHorizon_tendsto_of_bounded` concludes the same from `0 ≤ G`, `h₀ G ≤ 1` and
+  `|f p i| ≤ G` on the simplex instead of an assumed defect. Nothing is claimed for infinite time.
+* `ExpStepCounterexample`: for the fitness `(2 p₀, 0)` of the payoff matrix `!![2, 0; 0, 0]`,
+  `expStep_expStep_ne`: two steps of size `log 2` from `(1/2, 1/2)` differ from one step of size
+  `2 log 2`; `not_exists_solution_eq_expStep`: no family of replicator solutions `sol q` with
+  `sol q 0 = q` matches the step at every positive time from every `q` in the simplex;
+  `two_thirds_lt_of_isSolution`: every solution from `(1/2, 1/2)` has first coordinate above
+  `2/3` at time `log 2`, where one step gives exactly `2/3`; `exists_isSolution_ne_expStep`: such
+  a solution exists.
 
 ## References
 
@@ -76,22 +83,30 @@ The replicator field, the local defect of a solution and uniqueness are in
 
 open Set Finset Real Filter Topology NNReal
 
-namespace MathlibExt.Biology.Dynamics.Replicator
+namespace Domains.Biology.Dynamics.ReplicatorExpStep
+
+open MathlibExt.Biology.Dynamics.Replicator Domains.Biology.Dynamics.ReplicatorField
 
 variable {n : ℕ}
 
-/-- **Exponential fitness step.** Freeze the fitness `f p`, apply the Hedge update with step `η`
-and losses `-f p`, and renormalize by the total weight. -/
+/-- **Exponential fitness step.** For a fitness function `f`, a step `η` and a state `p`, freeze
+the fitness `f p`, apply the Hedge update `Cslib.MachineLearning.Hedge.update` with rate `η` and
+losses `-f p`, and divide by the total weight. For every `p` this is
+`p_i exp (η f_i(p)) / ∑ j, p_j exp (η f_j(p))`, with Lean's division by `0` giving `0`
+(`expStep_apply`); for `p` in the simplex the denominator is positive (`sum_mul_exp_pos`). -/
 noncomputable def expStep (f : (Fin n → ℝ) → Fin n → ℝ) (η : ℝ) (p : Fin n → ℝ) :
     Fin n → ℝ :=
   fun i => Cslib.MachineLearning.Hedge.update η p (fun j => -f p j) i /
     Cslib.MachineLearning.Hedge.total (Cslib.MachineLearning.Hedge.update η p fun j => -f p j)
 
+/-- **Closed form.** For every fitness function `f`, step `η`, state `p` and strategy `i`,
+`expStep f η p i = p i * exp (η * f p i) / ∑ j, p j * exp (η * f p j)`. -/
 theorem expStep_apply (f : (Fin n → ℝ) → Fin n → ℝ) (η : ℝ) (p : Fin n → ℝ) (i : Fin n) :
     expStep f η p i = p i * exp (η * f p i) / ∑ j, p j * exp (η * f p j) := by
   simp [expStep, Cslib.MachineLearning.Hedge.update, Cslib.MachineLearning.Hedge.total]
 
-/-- The normalizing constant of a state in the simplex is positive. -/
+/-- **Positive normalizer.** For `p` in the simplex and every `g : Fin n → ℝ`,
+`0 < ∑ j, p j * exp (g j)`. -/
 theorem sum_mul_exp_pos {p : Fin n → ℝ} (hp : ((∀ i, 0 ≤ p i) ∧ ∑ i, p i = 1)) (g : Fin n → ℝ) :
     0 < ∑ j, p j * exp (g j) := by
   obtain ⟨j, hj⟩ : ∃ j, 0 < p j := by
@@ -105,8 +120,8 @@ theorem sum_mul_exp_pos {p : Fin n → ℝ} (hp : ((∀ i, 0 ≤ p i) ∧ ∑ i,
       Finset.single_le_sum (f := fun j => p j * exp (g j))
         (fun k _ => mul_nonneg (hp.1 k) (exp_pos _).le) (Finset.mem_univ j)
 
-/-- **Simplex invariance.** The exponential step maps the standard simplex to itself, for every
-step `η` of either sign. -/
+/-- **Simplex invariance.** For every fitness function `f`, every real step `η` (of either sign)
+and every `p` in the simplex, `expStep f η p` lies in the simplex. -/
 theorem expStep_mem_simplex (f : (Fin n → ℝ) → Fin n → ℝ) (η : ℝ) {p : Fin n → ℝ}
     (hp : (∀ i, 0 ≤ p i) ∧ ∑ i, p i = 1) :
     (∀ i, 0 ≤ expStep f η p i) ∧ ∑ i, expStep f η p i = 1 := by
@@ -117,35 +132,38 @@ theorem expStep_mem_simplex (f : (Fin n → ℝ) → Fin n → ℝ) (η : ℝ) {
   · simp only [expStep_apply]
     rw [← Finset.sum_div, div_self hZ.ne']
 
-/-- **Support invariance.** A strategy is absent after the step iff it was absent before. -/
+/-- **Support invariance.** For every `f`, every real `η`, every `p` in the simplex and every
+strategy `i`, `expStep f η p i = 0` iff `p i = 0`. -/
 theorem expStep_eq_zero_iff (f : (Fin n → ℝ) → Fin n → ℝ) (η : ℝ) {p : Fin n → ℝ}
     (hp : ((∀ i, 0 ≤ p i) ∧ ∑ i, p i = 1)) (i : Fin n) : expStep f η p i = 0 ↔ p i = 0 := by
   have hZ := sum_mul_exp_pos hp fun j => η * f p j
   rw [expStep_apply, div_eq_zero_iff, mul_eq_zero]
   simp [hZ.ne', (exp_pos _).ne']
 
-/-- **Relative interior invariance.** A strategy is present after the step iff it was present
-before. -/
+/-- **Relative interior invariance.** For every `f`, every real `η`, every `p` in the simplex
+and every strategy `i`, `0 < expStep f η p i` iff `0 < p i`. -/
 theorem expStep_pos_iff (f : (Fin n → ℝ) → Fin n → ℝ) (η : ℝ) {p : Fin n → ℝ}
     (hp : ((∀ i, 0 ≤ p i) ∧ ∑ i, p i = 1)) (i : Fin n) : 0 < expStep f η p i ↔ 0 < p i := by
   rw [(expStep_mem_simplex f η hp).1 i |>.lt_iff_ne', (hp.1 i).lt_iff_ne', ne_eq, ne_eq,
     expStep_eq_zero_iff f η hp i]
 
-/-- The step with `η = 0` is the identity on the simplex. -/
+/-- **Zero step.** For every `f` and every `p` in the simplex, `expStep f 0 p = p`. -/
 theorem expStep_zero (f : (Fin n → ℝ) → Fin n → ℝ) {p : Fin n → ℝ}
     (hp : ((∀ i, 0 ≤ p i) ∧ ∑ i, p i = 1)) : expStep f 0 p = p := by
   funext i
   simp [expStep_apply, hp.2]
 
-/-- If all strategies have equal fitness at `p`, the step leaves `p` unchanged. -/
+/-- **Equal fitness.** For `p` in the simplex, if `f p i = c` for every strategy `i`, then
+`expStep f η p = p` for every real `η`. -/
 theorem expStep_of_fitness_eq (f : (Fin n → ℝ) → Fin n → ℝ) (η : ℝ) {p : Fin n → ℝ}
     (hp : ((∀ i, 0 ≤ p i) ∧ ∑ i, p i = 1)) {c : ℝ} (hc : ∀ i, f p i = c) : expStep f η p = p := by
   funext i
   simp only [expStep_apply, hc, ← Finset.sum_mul, hp.2, one_mul]
   exact mul_div_cancel_right₀ _ (exp_pos _).ne'
 
-/-- **Derivative at zero.** For `p` in the simplex, the exponential step has derivative
-`p_i (f_i(p) - f̄(p))` at `η = 0`, the replicator field. -/
+/-- **Derivative at zero.** For `p` in the simplex and every strategy `i`, the map
+`η ↦ expStep f η p i` has derivative `field f p i = p_i (f_i(p) - ∑ j, p_j f_j(p))` at
+`η = 0`. -/
 theorem hasDerivAt_expStep (f : (Fin n → ℝ) → Fin n → ℝ) {p : Fin n → ℝ}
     (hp : ((∀ i, 0 ≤ p i) ∧ ∑ i, p i = 1)) (i : Fin n) :
     HasDerivAt (fun η => expStep f η p i) (field f p i) 0 := by
@@ -164,7 +182,8 @@ theorem hasDerivAt_expStep (f : (Fin n → ℝ) → Fin n → ℝ) {p : Fin n �
   simp [field, meanFitness]
   ring
 
-/-- **Derivative under scaling `η = c h`.** The derivative in `h` is `c` times the field. -/
+/-- **Derivative under the scaling `η = c h`.** For `p` in the simplex, every strategy `i` and
+every `c : ℝ`, the map `h ↦ expStep f (c h) p i` has derivative `c * field f p i` at `h = 0`. -/
 theorem hasDerivAt_expStep_mul (f : (Fin n → ℝ) → Fin n → ℝ) {p : Fin n → ℝ}
     (hp : ((∀ i, 0 ≤ p i) ∧ ∑ i, p i = 1)) (i : Fin n) (c : ℝ) :
     HasDerivAt (fun h => expStep f (c * h) p i) (c * field f p i) 0 := by
@@ -175,32 +194,37 @@ theorem hasDerivAt_expStep_mul (f : (Fin n → ℝ) → Fin n → ℝ) {p : Fin 
     exact hasDerivAt_expStep f hp i
   exact (h2.comp 0 hc).congr_deriv (mul_comm _ _)
 
-/-- The vector form of `hasDerivAt_expStep`. -/
+/-- **Derivative at zero, vector form.** For `p` in the simplex, the map
+`η ↦ expStep f η p` into `Fin n → ℝ` has derivative `field f p` at `η = 0`. -/
 theorem hasDerivAt_expStep_pi (f : (Fin n → ℝ) → Fin n → ℝ) {p : Fin n → ℝ}
     (hp : ((∀ i, 0 ≤ p i) ∧ ∑ i, p i = 1)) : HasDerivAt (fun η => expStep f η p) (field f p) 0 :=
   hasDerivAt_pi.2 fun i => hasDerivAt_expStep f hp i
 
-/-- **Bridge to the replicator equation.** Along a solution of the replicator equation, at a time
-`t ≥ 0` where the state lies in the simplex, the exponential step started at `x t` has, at
-`η = 0`, the same velocity as the solution. -/
-theorem IsSolution.hasDerivAt_expStep {f : (Fin n → ℝ) → Fin n → ℝ} {x : ℝ → Fin n → ℝ}
+/-- **Bridge to the replicator equation.** Let `x` solve the replicator equation for `f`, and let
+`t ≥ 0` with `x t` in the simplex. Then for every strategy `i`, the map
+`η ↦ expStep f η (x t) i` has derivative `deriv (fun s => x s i) t` at `η = 0`: the step from
+`x t` starts with the solution's velocity at time `t`. -/
+theorem hasDerivAt_expStep_of_isSolution {f : (Fin n → ℝ) → Fin n → ℝ} {x : ℝ → Fin n → ℝ}
     (hx : IsSolution f x) {t : ℝ} (ht : 0 ≤ t) (hxt : (∀ i, 0 ≤ x t i) ∧ ∑ i, x t i = 1)
     (i : Fin n) :
     HasDerivAt (fun η => expStep f η (x t) i) (deriv (fun s => x s i) t) 0 := by
   rw [(hx.hasDerivAt i t ht).deriv]
-  exact MathlibExt.Biology.Dynamics.Replicator.hasDerivAt_expStep f hxt i
+  exact hasDerivAt_expStep f hxt i
 
-/-- The bridge for continuous fitness and an initial state in the simplex: by the simplex
-invariance of `IsSolution.mem_simplex`, it holds at every `t ≥ 0`. -/
-theorem IsSolution.hasDerivAt_expStep_of_continuous {f : (Fin n → ℝ) → Fin n → ℝ}
+/-- **Bridge to the replicator equation at every time.** Let `f` be continuous and let `x` solve
+the replicator equation for `f` with `x 0` in the simplex. Then for every `t ≥ 0` and every
+strategy `i`, the map `η ↦ expStep f η (x t) i` has derivative `deriv (fun s => x s i) t` at
+`η = 0`. -/
+theorem hasDerivAt_expStep_of_isSolution_of_continuous {f : (Fin n → ℝ) → Fin n → ℝ}
     {x : ℝ → Fin n → ℝ} (hx : IsSolution f x) (hf : Continuous f)
     (h0 : ((∀ i, 0 ≤ x 0 i) ∧ ∑ i, x 0 i = 1)) {t : ℝ} (ht : 0 ≤ t) (i : Fin n) :
     HasDerivAt (fun η => expStep f η (x t) i) (deriv (fun s => x s i) t) 0 :=
-  hx.hasDerivAt_expStep ht (hx.mem_simplex hf h0.1 h0.2 ht) i
+  hasDerivAt_expStep_of_isSolution hx ht (hx.mem_simplex hf h0.1 h0.2 ht) i
 
 /-! ### State-independent fitness: the steps are the exact flow -/
 
-/-- For state-independent fitness, consecutive steps compose: `Φ_s ∘ Φ_t = Φ_(s + t)`. -/
+/-- **Semigroup for constant fitness.** If `f q = g` for every state `q`, then for all real `s`,
+`t` and every `p` in the simplex, `expStep f s (expStep f t p) = expStep f (s + t) p`. -/
 theorem expStep_add_of_const {f : (Fin n → ℝ) → Fin n → ℝ} {g : Fin n → ℝ}
     (hf : ∀ q, f q = g) (s t : ℝ) {p : Fin n → ℝ} (hp : ((∀ i, 0 ≤ p i) ∧ ∑ i, p i = 1)) :
     expStep f s (expStep f t p) = expStep f (s + t) p := by
@@ -211,14 +235,15 @@ theorem expStep_add_of_const {f : (Fin n → ℝ) → Fin n → ℝ} {g : Fin n 
     ← Finset.sum_div, div_div_div_cancel_right₀ hZ.ne']
   simp only [mul_assoc, ← exp_add, add_mul, add_comm (s * _)]
 
-/-- **For state-independent fitness the step is the exact flow.** If `f q = g` for every `q`,
-then `t ↦ expStep f t p` solves the replicator equation from any `p` in the simplex. -/
+/-- **Constant fitness: the steps are the exact flow.** If `f q = g` for every state `q`, then for
+every `p` in the simplex, `t ↦ expStep f t p` solves the replicator equation for `f` (and starts
+at `p` by `expStep_zero`). -/
 theorem isSolution_expStep_of_const {f : (Fin n → ℝ) → Fin n → ℝ} {g : Fin n → ℝ}
     (hf : ∀ q, f q = g) {p : Fin n → ℝ} (hp : ((∀ i, 0 ≤ p i) ∧ ∑ i, p i = 1)) :
     IsSolution f fun t => expStep f t p := by
   refine ⟨fun i t _ => ?_⟩
   have hq := expStep_mem_simplex f t hp
-  have hd := MathlibExt.Biology.Dynamics.Replicator.hasDerivAt_expStep f hq i
+  have hd := hasDerivAt_expStep f hq i
   have hd' : HasDerivAt (fun η => expStep f η (expStep f t p) i) (field f (expStep f t p) i)
       (t - t) := by
     rw [sub_self]
@@ -230,9 +255,9 @@ theorem isSolution_expStep_of_const {f : (Fin n → ℝ) → Fin n → ℝ} {g :
 
 /-! ### Local defect of the exponential step -/
 
-/-- **Local defect of the exponential step, one coordinate.** If every fitness at `p` is bounded
-by `G` in absolute value and `0 ≤ h` with `h G ≤ 1`, then the exponential step differs from the
-Euler step `p + h • field f p` by at most `18 G² h²` in each coordinate. -/
+/-- **Local defect of the exponential step, one coordinate.** Let `p` lie in the simplex, let
+`|f p i| ≤ G` for every strategy `i`, and let `0 ≤ h` with `h G ≤ 1`. Then for every strategy
+`i`, `|expStep f h p i - p i - h * field f p i| ≤ 18 G² h²`. -/
 theorem abs_expStep_sub_sub_field_le (f : (Fin n → ℝ) → Fin n → ℝ) {p : Fin n → ℝ}
     (hp : (∀ i, 0 ≤ p i) ∧ ∑ i, p i = 1) {G h : ℝ} (hG : ∀ i, |f p i| ≤ G) (hh : 0 ≤ h)
     (hhG : h * G ≤ 1) (i : Fin n) :
@@ -308,8 +333,9 @@ theorem abs_expStep_sub_sub_field_le (f : (Fin n → ℝ) → Fin n → ℝ) {p 
   rw [hval, abs_div, abs_mul, abs_of_nonneg (hp.1 i), abs_of_pos hZpos, div_le_iff₀ hZpos]
   nlinarith [abs_nonneg N, mul_le_mul_of_nonneg_right hp1 (abs_nonneg N)]
 
-/-- **Local defect of the exponential step.** The vector form of
-`abs_expStep_sub_sub_field_le`, in the sup norm. -/
+/-- **Local defect of the exponential step.** Let `p` lie in the simplex, let `|f p i| ≤ G` for
+every strategy `i`, and let `0 ≤ h` with `h G ≤ 1`. Then, in the sup norm,
+`‖expStep f h p - p - h • field f p‖ ≤ 18 G² h²`. -/
 theorem norm_expStep_sub_sub_smul_field_le (f : (Fin n → ℝ) → Fin n → ℝ) {p : Fin n → ℝ}
     (hp : (∀ i, 0 ≤ p i) ∧ ∑ i, p i = 1) {G h : ℝ} (hG : ∀ i, |f p i| ≤ G) (hh : 0 ≤ h)
     (hhG : h * G ≤ 1) : ‖expStep f h p - p - h • field f p‖ ≤ 18 * G ^ 2 * h ^ 2 :=
@@ -320,11 +346,11 @@ theorem norm_expStep_sub_sub_smul_field_le (f : (Fin n → ℝ) → Fin n → �
 
 /-! ### Finite-horizon consistency -/
 
-/-- **Uniform finite-horizon consistency of the exponential step.** Let the replicator field be
-bounded by `M` and `K`-Lipschitz on the simplex, let the exponential step have local defect
-`‖expStep f h p - p - h • field f p‖ ≤ Cs h²` on the simplex, and let `x` solve the replicator
-equation from a state in the simplex, with continuous fitness. Then the `k`-step iterate from any
-`y₀` in the simplex satisfies, for `k h ≤ H`,
+/-- **Finite-horizon error of the exponential step.** Let `f` be continuous and let `x` solve the
+replicator equation for `f` with `x 0` in the simplex. Let `0 ≤ K`, `0 ≤ Cs` and `0 < h`, and
+suppose that for all `p, q` in the simplex (sup norm) `‖field f p‖ ≤ M`,
+`‖field f p - field f q‖ ≤ K ‖p - q‖` and `‖expStep f h p - p - h • field f p‖ ≤ Cs h²`. Then
+for every `y₀` in the simplex and every `k : ℕ` with `k h ≤ H`,
 `‖(expStep f h)^[k] y₀ - x (k h)‖ ≤ exp (K H) (‖y₀ - x 0‖ + (Cs + K M) H h)`. -/
 theorem expStep_finiteHorizon_error_le {f : (Fin n → ℝ) → Fin n → ℝ} (hf : Continuous f)
     {x : ℝ → Fin n → ℝ} (hx : IsSolution f x) (hx0 : ((∀ i, 0 ≤ x 0 i) ∧ ∑ i, x 0 i = 1))
@@ -345,13 +371,15 @@ theorem expStep_finiteHorizon_error_le {f : (Fin n → ℝ) → Fin n → ℝ} (
     (S := {p | (∀ i, 0 ≤ p i) ∧ ∑ i, p i = 1}) (F := field f) hK hCs
     (mul_nonneg hK hM0) hh
     (fun p hp => expStep_mem_simplex f h hp) hL hΦ (fun t ht => hxS t ht.1)
-    (fun t ht _ => hx.norm_sub_sub_smul_field_le hK hM hL ht hh.le fun s hs =>
+    (fun t ht _ => norm_sub_sub_smul_field_le_of_isSolution hx hK hM hL ht hh.le fun s hs =>
       hxS s (ht.trans hs.1)) hy₀ hk
 
-/-- **Convergence on a finite horizon.** Under the hypotheses of
-`expStep_finiteHorizon_error_le` for step sizes `h ∈ (0, h₀]` with a common defect constant `Cs`,
-if the steps `h m → 0` and the initial errors `‖y₀ m - x 0‖ → 0`, then the mesh error tends to
-zero uniformly over all `k` with `k h m ≤ H`. -/
+/-- **Convergence on a finite horizon.** Let `f` be continuous and let `x` solve the replicator
+equation for `f` with `x 0` in the simplex. Let `0 ≤ K` and `0 ≤ Cs`, and suppose that for all
+`p, q` in the simplex `‖field f p‖ ≤ M`, `‖field f p - field f q‖ ≤ K ‖p - q‖`, and for every
+`h ∈ (0, h₀]`, `‖expStep f h p - p - h • field f p‖ ≤ Cs h²`. Let steps `h m ∈ (0, h₀]` tend to
+`0` and starts `y₀ m` in the simplex satisfy `‖y₀ m - x 0‖ → 0`. Then for every `ε > 0`, for all
+large `m`, every `k : ℕ` with `k h m ≤ H` has `‖(expStep f (h m))^[k] (y₀ m) - x (k h m)‖ ≤ ε`. -/
 theorem expStep_finiteHorizon_tendsto {f : (Fin n → ℝ) → Fin n → ℝ} (hf : Continuous f)
     {x : ℝ → Fin n → ℝ} (hx : IsSolution f x) (hx0 : ((∀ i, 0 ≤ x 0 i) ∧ ∑ i, x 0 i = 1))
     {K M Cs H h₀ : ℝ} (hK : 0 ≤ K) (hCs : 0 ≤ Cs)
@@ -375,11 +403,12 @@ theorem expStep_finiteHorizon_tendsto {f : (Fin n → ℝ) → Fin n → ℝ} (h
   exact (expStep_finiteHorizon_error_le hf hx hx0 hK hCs (hh m).1 hM hL (hΦ _ (hh m)) (hy₀ m)
     hk).trans hm
 
-/-- **Finite-horizon consistency from bounded fitness.** If the fitness is bounded by `G` on the
-simplex and the replicator field is bounded by `M` and `K`-Lipschitz there, then for `h > 0` with
-`h G ≤ 1` and every `k` with `k h ≤ H`,
-`‖(expStep f h)^[k] y₀ - x (k h)‖ ≤ exp (K H) (‖y₀ - x 0‖ + (18 G² + K M) H h)`. The step
-defect is proved (`norm_expStep_sub_sub_smul_field_le`), not assumed. -/
+/-- **Finite-horizon error from bounded fitness.** Let `f` be continuous and let `x` solve the
+replicator equation for `f` with `x 0` in the simplex. Let `0 ≤ K`, `0 < h` and `h G ≤ 1`, and
+suppose that for all `p, q` in the simplex `|f p i| ≤ G` for every strategy `i`,
+`‖field f p‖ ≤ M` and `‖field f p - field f q‖ ≤ K ‖p - q‖` (sup norm). Then for every `y₀` in
+the simplex and every `k : ℕ` with `k h ≤ H`,
+`‖(expStep f h)^[k] y₀ - x (k h)‖ ≤ exp (K H) (‖y₀ - x 0‖ + (18 G² + K M) H h)`. -/
 theorem expStep_finiteHorizon_error_le_of_bounded {f : (Fin n → ℝ) → Fin n → ℝ}
     (hf : Continuous f) {x : ℝ → Fin n → ℝ} (hx : IsSolution f x)
     (hx0 : (∀ i, 0 ≤ x 0 i) ∧ ∑ i, x 0 i = 1) {K M G H h : ℝ} (hK : 0 ≤ K) (hh : 0 < h)
@@ -395,9 +424,12 @@ theorem expStep_finiteHorizon_error_le_of_bounded {f : (Fin n → ℝ) → Fin n
   expStep_finiteHorizon_error_le hf hx hx0 hK (by positivity) hh hM hL
     (fun p hp => norm_expStep_sub_sub_smul_field_le f hp (hG p hp) hh.le hhG) hy₀ hk
 
-/-- **Convergence on a finite horizon from bounded fitness.** With the hypotheses of
-`expStep_finiteHorizon_error_le_of_bounded` for steps `h m ∈ (0, h₀]` with `h₀ G ≤ 1`, if
-`h m → 0` and `‖y₀ m - x 0‖ → 0`, the mesh error tends to zero uniformly over `k h m ≤ H`. -/
+/-- **Convergence on a finite horizon from bounded fitness.** Let `f` be continuous and let `x`
+solve the replicator equation for `f` with `x 0` in the simplex. Let `0 ≤ K`, `0 ≤ G` and
+`h₀ G ≤ 1`, and suppose that for all `p, q` in the simplex `|f p i| ≤ G` for every `i`,
+`‖field f p‖ ≤ M` and `‖field f p - field f q‖ ≤ K ‖p - q‖`. Let steps `h m ∈ (0, h₀]` tend to
+`0` and starts `y₀ m` in the simplex satisfy `‖y₀ m - x 0‖ → 0`. Then for every `ε > 0`, for all
+large `m`, every `k : ℕ` with `k h m ≤ H` has `‖(expStep f (h m))^[k] (y₀ m) - x (k h m)‖ ≤ ε`. -/
 theorem expStep_finiteHorizon_tendsto_of_bounded {f : (Fin n → ℝ) → Fin n → ℝ}
     (hf : Continuous f) {x : ℝ → Fin n → ℝ} (hx : IsSolution f x)
     (hx0 : (∀ i, 0 ≤ x 0 i) ∧ ∑ i, x 0 i = 1) {K M G H h₀ : ℝ} (hK : 0 ≤ K) (hG0 : 0 ≤ G)
@@ -420,16 +452,18 @@ theorem expStep_finiteHorizon_tendsto_of_bounded {f : (Fin n → ℝ) → Fin n 
 
 namespace ExpStepCounterexample
 
-/-- Fitness of the two-strategy game with payoff matrix `!![2, 0; 0, 0]`: strategy `0` earns
-`2 p₀` and strategy `1` earns `0`. -/
+/-- **Fitness of the counterexample game.** For the two-strategy game with payoff matrix
+`!![2, 0; 0, 0]`, strategy `0` earns `2 p₀` and strategy `1` earns `0` at the state `p`. -/
 def fitness (p : Fin 2 → ℝ) : Fin 2 → ℝ := fun i => if i = 0 then 2 * p 0 else 0
 
-/-- The uniform initial state. -/
+/-- **The uniform state** `(1/2, 1/2)`. -/
 noncomputable def half : Fin 2 → ℝ := ![1 / 2, 1 / 2]
 
+/-- **The uniform state lies in the simplex.** -/
 theorem half_mem : (∀ i, 0 ≤ half i) ∧ ∑ i, half i = 1 := by
   refine ⟨Fin.forall_fin_two.2 ⟨?_, ?_⟩, ?_⟩ <;> norm_num [half, Fin.sum_univ_two]
 
+/-- **The fitness of this game is continuous.** -/
 theorem continuous_fitness : Continuous fitness :=
   continuous_pi fun i => by
     by_cases hi : i = 0
@@ -438,15 +472,20 @@ theorem continuous_fitness : Continuous fitness :=
     · simp only [fitness, hi, ↓reduceIte]
       exact continuous_const
 
+/-- **Field, first coordinate.** For every `p : Fin 2 → ℝ`,
+`field fitness p 0 = 2 p₀² (1 - p₀)`. -/
 theorem field_zero (p : Fin 2 → ℝ) : field fitness p 0 = 2 * p 0 ^ 2 * (1 - p 0) := by
   simp [field, meanFitness, fitness]
   ring
 
+/-- **Field, second coordinate.** For every `p : Fin 2 → ℝ`,
+`field fitness p 1 = -(2 p₁ p₀²)`. -/
 theorem field_one (p : Fin 2 → ℝ) : field fitness p 1 = -(2 * p 1 * p 0 ^ 2) := by
   simp [field, meanFitness, fitness]
   ring
 
-/-- The replicator field of this game is `10`-Lipschitz on the simplex. -/
+/-- **Lipschitz field.** The replicator field of this game is `10`-Lipschitz on the simplex, in
+the sup norm. -/
 theorem lipschitzOnWith_field :
     LipschitzOnWith 10 (field fitness) {p | (∀ i, 0 ≤ p i) ∧ ∑ i, p i = 1} := by
   refine LipschitzOnWith.of_dist_le_mul fun p hp q hq => ?_
@@ -482,11 +521,13 @@ theorem lipschitzOnWith_field :
         mul_nonneg (sub_nonneg.2 (hq1 1)) (add_nonneg (hp0 0) (hq0 0))]
     nlinarith [mul_le_mul hb c1 (abs_nonneg _) hd, mul_le_mul ha c2 (abs_nonneg _) hd]
 
+/-- **First coordinate of a step.** For every real `η` and every `p : Fin 2 → ℝ`,
+`expStep fitness η p 0 = p₀ exp (2 η p₀) / (p₀ exp (2 η p₀) + p₁)`. -/
 theorem expStep_apply_zero (η : ℝ) (p : Fin 2 → ℝ) :
     expStep fitness η p 0 = p 0 * exp (η * (2 * p 0)) / (p 0 * exp (η * (2 * p 0)) + p 1) := by
   simp [expStep_apply, fitness, Fin.sum_univ_two]
 
-/-- One step of size `log 2` from the uniform state reaches `(2/3, 1/3)`. -/
+/-- **One step from the uniform state.** `expStep fitness (log 2) (1/2, 1/2) = (2/3, 1/3)`. -/
 theorem expStep_half : expStep fitness (log 2) half = ![2 / 3, 1 / 3] := by
   have hq := expStep_mem_simplex fitness (log 2) half_mem
   have h0 : expStep fitness (log 2) half 0 = 2 / 3 := by
@@ -503,9 +544,10 @@ theorem expStep_half : expStep fitness (log 2) half = ![2 / 3, 1 / 3] := by
   · simpa using h0
   · simpa using h1
 
-/-- **Semigroup violation.** Two steps of size `log 2` from the uniform state differ from one
-step of size `2 log 2`: the first coordinate is `4/5` after the double step but not after the
-two single steps. So the step maps are not the maps of any flow. -/
+/-- **Semigroup violation.** Two steps of size `log 2` from `(1/2, 1/2)` differ from one step of
+size `2 log 2`: `expStep fitness (log 2) (expStep fitness (log 2) half) ≠
+expStep fitness (log 2 + log 2) half`. (The double step has first coordinate `4/5`.) So the step
+maps are not the maps of any flow. -/
 theorem expStep_expStep_ne :
     expStep fitness (log 2) (expStep fitness (log 2) half) ≠
       expStep fitness (log 2 + log 2) half := by
@@ -526,11 +568,9 @@ theorem expStep_expStep_ne :
   rw [div_eq_div_iff hpos.ne' (by norm_num)] at h0
   nlinarith
 
-/-- **The step maps are not the flow maps.** For this game there is no choice of
-replicator solutions `sol q` from the states `q` of the simplex whose value at every positive time
-`τ` is the exponential step of size `τ` from `q`. Restarting the solution from the uniform state at
-time `log 2` gives, by uniqueness, the solution from `expStep fitness (log 2) half`, which would
-force the semigroup law refuted by `expStep_expStep_ne`. -/
+/-- **The step maps are not the flow maps.** There is no family `sol q` of curves, one for each
+`q` in the simplex, such that each `sol q` solves the replicator equation for `fitness`,
+`sol q 0 = q`, and `sol q τ = expStep fitness τ q` for every `τ > 0`. -/
 theorem not_exists_solution_eq_expStep :
     ¬ ∃ sol : (Fin 2 → ℝ) → ℝ → Fin 2 → ℝ, ∀ q : Fin 2 → ℝ, ((∀ i, 0 ≤ q i) ∧ ∑ i, q i = 1) →
       IsSolution fitness (sol q) ∧ sol q 0 = q ∧ ∀ τ, 0 < τ → sol q τ = expStep fitness τ q := by
@@ -543,15 +583,15 @@ theorem not_exists_solution_eq_expStep :
   have hy0mem : (∀ i, 0 ≤ sol half (0 + log 2) i) ∧ ∑ i, sol half (0 + log 2) i = 1 :=
     hy0 ▸ hq
   have key : sol half (log 2 + log 2) = sol (expStep fitness (log 2) half) (log 2) :=
-    IsSolution.eq_of_lipschitzOnWith continuous_fitness lipschitzOnWith_field
-      (hp.comp_add_const hl.le) hqs hy0mem (show sol half (0 + log 2) = _ by rw [hy0, hq0]) hl.le
+    eq_of_isSolution_of_lipschitzOnWith continuous_fitness lipschitzOnWith_field
+      (isSolution_comp_add_const hp hl.le) hqs hy0mem
+      (show sol half (0 + log 2) = _ by rw [hy0, hq0]) hl.le
   rw [hpτ _ (by linarith), hqτ _ hl] at key
   exact expStep_expStep_ne key.symm
 
-/-- **One step is not the exact flow.** Every replicator solution of this game from the uniform
-state has, at time `log 2`, first coordinate above `2/3`: its log-odds `log (x₀ / x₁)` has
-derivative `2 x₀ > 1` for positive time, while one exponential step raises the log-odds by
-exactly `log 2`. -/
+/-- **One step is behind the exact solution.** If `x` solves the replicator equation for
+`fitness` with `x 0 = (1/2, 1/2)`, then `2/3 < x (log 2) 0`, while one exponential step of size
+`log 2` from `(1/2, 1/2)` has first coordinate exactly `2/3` (`expStep_half`). -/
 theorem two_thirds_lt_of_isSolution {x : ℝ → Fin 2 → ℝ} (hx : IsSolution fitness x)
     (h0 : x 0 = half) : 2 / 3 < x (log 2) 0 := by
   have hl : 0 < log 2 := log_pos (by norm_num)
@@ -608,9 +648,8 @@ theorem two_thirds_lt_of_isSolution {x : ℝ → Fin 2 → ℝ} (hx : IsSolution
   linarith
 
 open Matrix in
-/-- The exact replicator solution from the uniform state exists (`exists_isSolution_mulVec` for
-the payoff matrix `!![2, 0; 0, 0]`), and at time `log 2` it differs from one exponential step of
-size `log 2`. -/
+/-- **A solution that the step misses.** There is a curve `x` that solves the replicator equation
+for `fitness` with `x 0 = (1/2, 1/2)` and `x (log 2) ≠ expStep fitness (log 2) (1/2, 1/2)`. -/
 theorem exists_isSolution_ne_expStep :
     ∃ x : ℝ → Fin 2 → ℝ, IsSolution fitness x ∧ x 0 = half ∧
       x (log 2) ≠ expStep fitness (log 2) half := by
@@ -626,4 +665,4 @@ theorem exists_isSolution_ne_expStep :
 
 end ExpStepCounterexample
 
-end MathlibExt.Biology.Dynamics.Replicator
+end Domains.Biology.Dynamics.ReplicatorExpStep

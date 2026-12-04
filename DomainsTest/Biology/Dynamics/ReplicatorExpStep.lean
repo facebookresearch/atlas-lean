@@ -21,7 +21,8 @@ open Real
 namespace DomainsTest.Biology.Dynamics.ReplicatorExpStep
 
 open MathlibExt.Biology.Dynamics.Replicator
-open MathlibExt.Biology.Dynamics.Replicator.ExpStepCounterexample
+open Domains.Biology.Dynamics.ReplicatorField Domains.Biology.Dynamics.ReplicatorExpStep
+open Domains.Biology.Dynamics.ReplicatorExpStep.ExpStepCounterexample
 
 /-- Hand computation from the definition: with step `log 3`, the uniform state and the
 counterexample fitness (`2 p₀` versus `0`), strategy `0` gets weight `3/2` against `1/2`, so
@@ -160,5 +161,39 @@ example (p : Fin 2 → ℝ) (hp : (∀ i, 0 ≤ p i) ∧ ∑ i, p i = 1) :
     rw [abs_of_nonneg (by linarith [hp.1 0])]
     linarith
   · simp [fitness]
+
+/-! ### Boundary probes: the hypothesis `∑ i, p i = 1` cannot be dropped -/
+
+/-- **Equal fitness needs `∑ i, p i = 1`.** For `p = (2, 0)`, nonnegative with mass `2`, and
+constant fitness `1`, the step gives `(1, 0) ≠ p`. -/
+example : expStep (fun _ _ => (1 : ℝ)) 1 ![2, 0] ≠ ![2, 0] := by
+  intro h
+  have := congrFun h 0
+  simp [expStep_apply, Fin.sum_univ_two] at this
+
+/-- **The derivative at zero needs `∑ i, p i = 1`.** For one strategy at `p = (2)` and fitness
+`1`, the step is constantly `1`, so `η ↦ expStep f η p 0` does not have derivative
+`field f p 0 = 2 (1 - 2) = -2` at `η = 0`. -/
+example : ¬ HasDerivAt (fun η => expStep (fun _ _ => (1 : ℝ)) η ![2] 0)
+    (field (fun _ _ => (1 : ℝ)) ![2] 0) 0 := by
+  intro h
+  have hconst : (fun η => expStep (fun _ _ => (1 : ℝ)) η ![2] 0) = fun _ => 1 := by
+    funext η
+    rw [expStep_apply]
+    simp only [Fin.sum_univ_one, Fin.isValue, Matrix.cons_val_fin_one]
+    exact div_self (mul_pos (by norm_num) (exp_pos _)).ne'
+  rw [hconst] at h
+  have := h.unique (hasDerivAt_const (0 : ℝ) (1 : ℝ))
+  norm_num [field, meanFitness] at this
+
+/-- **The local defect bound needs `∑ i, p i = 1`.** For one strategy at `p = (2)` with fitness
+`0`, so `G = 0`, and `h = 1`, the left side `|1 - 2 - 0| = 1` exceeds `18 · 0² · 1² = 0`. -/
+example : ¬ (|expStep (fun _ _ => (0 : ℝ)) 1 ![2] 0 - ![2] 0 - 1 * field (fun _ _ => 0) ![2] 0| ≤
+    18 * 0 ^ 2 * 1 ^ 2) := by
+  have h1 : expStep (fun _ _ => (0 : ℝ)) 1 ![2] 0 = 1 := by
+    rw [expStep_apply]
+    simp
+  rw [h1]
+  norm_num [field, meanFitness]
 
 end DomainsTest.Biology.Dynamics.ReplicatorExpStep
