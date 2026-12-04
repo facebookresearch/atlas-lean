@@ -10,6 +10,8 @@ lengths of its rows.
 
 ## Equality when a row can vanish
 
+Equality holds exactly when some row is zero or the rows are pairwise orthogonal for the Hermitian inner product; a pairwise orthogonal family of nonzero rows is linearly independent.
+
 If a row is zero, both sides vanish. For example, the rows $(0,e_1,e_1)$ in dimension three attain equality without being pairwise orthogonal. If all rows are nonzero but dependent, the determinant vanishes and the product of row lengths is positive. For $n=0$ the determinant and the empty product are both $1$, and pairwise orthogonality is vacuous.
 
 Now suppose the rows $r_i$ are independent. Let $p_i$ be the Hermitian orthogonal projection of $r_i$ onto the span of the preceding rows, and let $u_i=r_i-p_i$. This Gram–Schmidt step subtracts a linear combination of preceding rows, so the matrix $U$ with rows $u_i$ has the same determinant as $A$. The $u_i$ are pairwise orthogonal, hence $UU^*$ is diagonal with entries $\|u_i\|^2$. Taking determinants and nonnegative square roots gives $|\det A|=\prod_i\|u_i\|$. By Pythagoras, $\|r_i\|^2=\|u_i\|^2+\|p_i\|^2$. Since all the lengths $\|u_i\|$ are positive, the two products of lengths agree if and only if every $p_i$ is zero, that is, if and only if the original rows are pairwise orthogonal.
