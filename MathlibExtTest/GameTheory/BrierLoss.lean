@@ -31,6 +31,19 @@ example : (∫ y, (y - 1 / 2) ^ 2 ∂(bernoulliMeasure (1 : ℝ) 0 belief)) -
 example : (∫ y, (y - 1) ^ 2 ∂(bernoulliMeasure (1 : ℝ) 0 0)) = 1 := by
   rw [integral_bernoulli_squared_error]; norm_num
 
+example : (∫ y, (y - 1 / 3) ^ 2 ∂(bernoulliMeasure (1 : ℝ) 0 1)) = 4 / 9 := by
+  rw [integral_bernoulli_squared_error]; norm_num
+
+example : brierLoss ![1 - (2 : ℝ) / 3, 2 / 3] 1 = 2 / 9 ∧
+    brierLoss ![1 - (2 : ℝ) / 3, 2 / 3] 0 = 8 / 9 := by
+  constructor <;> rw [brierLoss_binary] <;> norm_num
+
+example : IsStrictlyProper (Fin 2) (fun q i => 7 * (-brierLoss q i) + (i : ℝ)) :=
+  (isStrictlyProper_neg_brierLoss (Fin 2)).affine (by norm_num) _
+
+example : IsProper (Fin 2) (fun q i => 0 * (-brierLoss q i) + (i : ℝ)) :=
+  (isStrictlyProper_neg_brierLoss (Fin 2)).1.affine (by norm_num) _
+
 example : brierLoss ![(3 : ℝ) / 4, 1 / 4] 1 = 9 / 8 := by
   norm_num [brierLoss, Fin.sum_univ_two]
 
