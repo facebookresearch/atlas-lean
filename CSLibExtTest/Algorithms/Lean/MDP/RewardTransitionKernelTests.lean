@@ -1,0 +1,178 @@
+/-
+Copyright (c) Meta Platforms, Inc. and affiliates.
+All rights reserved.
+
+This source code is licensed under the license found in the
+LICENSE file in the root directory of this source tree.
+-/
+
+module
+
+import CSLibExt.Algorithms.Lean.MDP.RewardTransitionKernel
+import Mathlib.MeasureTheory.Integral.Bochner.Basic
+import Mathlib.Tactic.NormNum
+
+/-! # Tests for reward–transition kernels -/
+
+open Cslib.Algorithms.Lean.MarkovDecision MeasureTheory ProbabilityTheory Set
+open scoped ENNReal NNReal
+
+namespace CSLibExtTest.Algorithms.Lean.MDP.RewardTransitionKernel
+
+private theorem half_add_half_univ {Ω : Type*} [MeasurableSpace Ω] (ω₁ ω₂ : Ω) :
+    ((2 : ℝ≥0∞)⁻¹ • (Measure.dirac ω₁ + Measure.dirac ω₂)) univ = 1 := by
+  rw [smul_apply, smul_eq_mul, FunLike.coe_add, Pi.add_apply, measure_univ, measure_univ,
+    one_add_one_eq_two, ENNReal.inv_mul_cancel two_ne_zero ENNReal.ofNat_ne_top]
+
+/-! ### A joint kernel whose reward depends on the next state -/
+
+-- From either state, with probability one half each, the reward is `0` and the next state
+-- `false`, or the reward is `1` and the next state `true`.
+private noncomputable def joint : RewardTransitionKernel Bool Unit where
+  law _ _ := (2 : ℝ≥0∞)⁻¹ • (Measure.dirac ((0 : ℝ), false) + Measure.dirac ((1 : ℝ), true))
+  isProbabilityMeasure_law _ _ := ⟨half_add_half_univ _ _⟩
+
+private theorem joint_transitionProb (x : Bool) (x' : Bool) :
+    joint.transitionProb x () x' = 1 / 2 := by
+  rw [RewardTransitionKernel.transitionProb_eq, measureReal_def]
+  have hs : MeasurableSet (Prod.snd ⁻¹' ({x'} : Set Bool) : Set (ℝ × Bool)) :=
+    measurable_snd (measurableSet_singleton x')
+  cases x' <;>
+    simp [joint, Measure.dirac_apply' _ hs, ENNReal.toReal_inv]
+
+-- Both next states are reached, with probability one half.
+example : joint.transitionProb true () false = 1 / 2 ∧ joint.transitionProb true () true = 1 / 2 :=
+  ⟨joint_transitionProb _ _, joint_transitionProb _ _⟩
+
+-- The transition probabilities form a stochastic MDP, whatever the reward function.
+example : ({ reward := fun _ _ ↦ 0, prob := joint.transitionProb } : MDP Bool Unit ℝ).Stochastic :=
+  joint.transitionProb_stochastic _
+
+-- The reward measure at a next state is the slice `p(B × {x'} | x, a)`.
+example (B : Set ℝ) (hB : MeasurableSet B) :
+    joint.rewardMeasure false () true B = joint.law false () (B ×ˢ {true}) :=
+  joint.rewardMeasure_apply _ _ _ hB
+
+private theorem joint_rewardMeasure_real_zero (x' : Bool) :
+    (joint.rewardMeasure false () x').real {0} = if x' then 0 else 1 / 2 := by
+  rw [measureReal_def, RewardTransitionKernel.rewardMeasure_apply _ _ _ _
+    (measurableSet_singleton 0)]
+  cases x' <;> simp [joint, ENNReal.toReal_inv]
+
+-- The conditional reward law given `false` puts mass `1` on the reward `0`; given `true`, none.
+example : (joint.condRewardLaw false () false).real {0} = 1 ∧
+    (joint.condRewardLaw false () true).real {0} = 0 := by
+  simp only [RewardTransitionKernel.condRewardLaw_real_apply, joint_rewardMeasure_real_zero,
+    joint_transitionProb]
+  norm_num
+
+-- So the reward law depends on the next state, and the kernel is not a product kernel.
+example (ν : Measure ℝ) : joint.law false () ≠ ν.prod (joint.law false ()).snd := by
+  refine joint.law_ne_prod_of_condRewardLaw_ne (x₁ := false) (x₂ := true)
+    (by rw [joint_transitionProb]; norm_num) (by rw [joint_transitionProb]; norm_num) ?_ ν
+  intro h
+  have h0 := congrArg (fun μ : Measure ℝ ↦ μ.real {0}) h
+  simp only [RewardTransitionKernel.condRewardLaw_real_apply, joint_rewardMeasure_real_zero,
+    joint_transitionProb] at h0
+  norm_num at h0
+
+-- The conditional reward laws at reachable next states are probability measures.
+example : IsProbabilityMeasure (joint.condRewardLaw true () false) :=
+  joint.isProbabilityMeasure_condRewardLaw (by rw [joint_transitionProb]; norm_num)
+
+private theorem integrable_zero_false :
+    Integrable (fun z : ℝ × Bool ↦ z.1) (Measure.dirac ((0 : ℝ), false)) :=
+  integrable_dirac (by simp)
+
+private theorem integrable_one_true :
+    Integrable (fun z : ℝ × Bool ↦ z.1) (Measure.dirac ((1 : ℝ), true)) :=
+  integrable_dirac (by simp)
+
+-- The mean reward is the signed integral `½ · 0 + ½ · 1`.
+example : joint.meanReward false () = 1 / 2 := by
+  change ∫ z, z.1 ∂((2 : ℝ≥0∞)⁻¹ •
+    (Measure.dirac ((0 : ℝ), false) + Measure.dirac ((1 : ℝ), true))) = 1 / 2
+  rw [integral_smul_measure, integral_add_measure integrable_zero_false integrable_one_true,
+    integral_dirac, integral_dirac]
+  norm_num [ENNReal.toReal_inv]
+
+-- Bounded rewards have a finite first moment, so the mean reward is an integral of an
+-- integrable function.
+example : joint.rewardMoment 1 < ∞ :=
+  joint.rewardMoment_one_lt_top_iff.2 fun _ _ ↦
+    (integrable_zero_false.add_measure integrable_one_true).smul_measure (by simp)
+
+-- The moments increase with the order: `M_1 ≤ M_2`.
+example : joint.rewardMoment 1 ≤ joint.rewardMoment 2 :=
+  joint.rewardMoment_one_le (by norm_num)
+
+-- The supremum defining the moment is attained at some pair.
+example : ∃ x a, joint.rewardMoment 3 = eLpNorm' (fun z : ℝ × Bool ↦ z.1) 3 (joint.law x a) :=
+  joint.exists_rewardMoment_eq 3
+
+/-! ### A kernel with an unreachable next state -/
+
+-- The reward is `5` and the next state is `true`.
+private noncomputable def toTrue : RewardTransitionKernel Bool Unit where
+  law _ _ := Measure.dirac ((5 : ℝ), true)
+  isProbabilityMeasure_law _ _ := inferInstance
+
+private theorem toTrue_transitionProb_false : toTrue.transitionProb true () false = 0 := by
+  rw [RewardTransitionKernel.transitionProb_eq, measureReal_def]
+  change (Measure.dirac ((5 : ℝ), true) (Prod.snd ⁻¹' {false})).toReal = 0
+  rw [Measure.dirac_apply' _ (measurable_snd (measurableSet_singleton false))]
+  simp
+
+-- The unreachable next state `false` has the zero measure as conditional reward law.
+example : toTrue.condRewardLaw true () false = 0 :=
+  toTrue.condRewardLaw_eq_zero toTrue_transitionProb_false
+
+/-! ### Product kernels -/
+
+-- The reward has law `ν` whatever the next state, which is `false` or `true` with probability one
+-- half each.
+private noncomputable def prodKernel (ν : Measure ℝ) [IsProbabilityMeasure ν] :
+    RewardTransitionKernel Bool Unit where
+  law _ _ := ν.prod ((2 : ℝ≥0∞)⁻¹ • (Measure.dirac false + Measure.dirac true))
+  isProbabilityMeasure_law _ _ := by
+    have : IsProbabilityMeasure ((2 : ℝ≥0∞)⁻¹ • (Measure.dirac false + Measure.dirac true)) :=
+      ⟨half_add_half_univ _ _⟩
+    infer_instance
+
+-- A product kernel is the product of its reward law and its next-state law, so its conditional
+-- reward laws at reachable next states are the reward law.
+example (ν : Measure ℝ) [IsProbabilityMeasure ν] (x' : Bool)
+    (hx' : (prodKernel ν).transitionProb true () x' ≠ 0) :
+    (prodKernel ν).condRewardLaw true () x' = ν := by
+  have : IsProbabilityMeasure ((2 : ℝ≥0∞)⁻¹ • (Measure.dirac false + Measure.dirac true)) :=
+    ⟨half_add_half_univ _ _⟩
+  refine ((prodKernel ν).law_eq_prod_iff true () ν).1 ?_ x' hx'
+  simp only [prodKernel, Measure.snd_prod]
+
+-- In a product kernel the reward is independent of the next state.
+example (ν : Measure ℝ) [IsProbabilityMeasure ν] (x' : Bool)
+    (hx' : (prodKernel ν).transitionProb true () x' ≠ 0) :
+    (prodKernel ν).condRewardLaw true () x' = ((prodKernel ν).law true ()).fst := by
+  have : IsProbabilityMeasure ((2 : ℝ≥0∞)⁻¹ • (Measure.dirac false + Measure.dirac true)) :=
+    ⟨half_add_half_univ _ _⟩
+  refine ((prodKernel ν).indepFun_fst_snd_iff true ()).1 ?_ x' hx'
+  exact indepFun_prod (X := id) (Y := id) measurable_id measurable_id
+
+/-! ### Cauchy rewards -/
+
+-- The reward is standard Cauchy and the next state is `true`.
+private noncomputable def cauchyKernel : RewardTransitionKernel Bool Unit where
+  law _ _ := (cauchyMeasure 0 1).prod (Measure.dirac true)
+  isProbabilityMeasure_law _ _ := inferInstance
+
+-- Cauchy rewards make the first moment infinite and the reward non-integrable.
+example : cauchyKernel.rewardMoment 1 = ∞ ∧
+    ¬ Integrable (fun z : ℝ × Bool ↦ z.1) (cauchyKernel.law true ()) :=
+  cauchyKernel.rewardMoment_one_eq_top_of_fst_eq_cauchyMeasure one_ne_zero Measure.fst_prod
+
+-- With an infinite first moment, the mean reward is the Bochner integral's default value `0`.
+example : cauchyKernel.meanReward true () = 0 :=
+  integral_undef (cauchyKernel.rewardMoment_one_eq_top_of_fst_eq_cauchyMeasure (x := true)
+    (a := ()) one_ne_zero Measure.fst_prod).2
+
+end CSLibExtTest.Algorithms.Lean.MDP.RewardTransitionKernel
