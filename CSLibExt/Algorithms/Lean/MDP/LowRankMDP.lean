@@ -37,8 +37,8 @@ a low-rank MDP of dimension `d` if every `T h` admits one. Vectors of `ℝ^d` ar
 * `IsLowRankMDP T d`: every stage of the process admits a low-rank decomposition of dimension `d`.
 * `IsLowRankRealizable T Φ Υ`: finite classes `Φ` and `Υ` contain the two embeddings of a low-rank
   decomposition of every stage (Assumption 1 of the source).
-* `stateActionLaw T x₀ a₀ π h`: the state-action distribution `d^π_h` of a policy `π`, the law of
-  `(x_h, a_h)` when `π` is executed.
+* `stateActionLaw T x₀ a₀ π h`: the state-action distribution `d^π_h` of a policy `π`, which for
+  Markov kernels and `h ≤ H` is the law of `(x_h, a_h)` when `π` is executed.
 * `IsUniformlyAccurateModel T x₀ a₀ φ μ ε`: the model with embeddings `φ h` and `μ h` is uniformly
   `ε`-accurate, `E[‖⟪φ_h(x_h, a_h), μ_h(·)⟫ - T_h(· | x_h, a_h)‖_TV | π] ≤ ε` for every policy and
   stage (Eq. (1) of the source).
@@ -48,11 +48,13 @@ a low-rank MDP of dimension `d` if every `T h` admits one. Vectors of `ℝ^d` ar
 * `AdmitsLowRankDecomposition.finrank_span_le_and_mono`: the dimension need not be the rank. The
   transition laws of an operator with a decomposition of dimension `d` span a space of dimension at
   most `d`, and the operator has decompositions of every larger dimension.
-* `IsLowRankDecomposition.not_unique`: the factorization is not unique. Rotating both embeddings by
-  an orthogonal map gives another decomposition, and the rotation by `-1` changes both embeddings.
-* `IsUniformlyAccurateModel.exists_backup_error_le`: Lemma 1 of the source. An accurate model makes
-  the Bellman backup of every measurable `V : S → [0, 1]` approximately linear in the model's first
-  embedding, with one parameter for all policies.
+* `IsLowRankDecomposition.not_unique`: the factorization is not unique. Applying an orthogonal map
+  to both embeddings gives another decomposition, and when some `T(· | x, a)` is a probability
+  measure, the orthogonal map `-1` changes both embeddings.
+* `IsUniformlyAccurateModel.lintegral_backup_error_le`: Lemma 1 of the source. For Markov
+  transition kernels, an accurate model makes the Bellman backup of every measurable
+  `V : S → [0, 1]` approximately linear in the model's first embedding, with the parameter
+  `∫ V dμ_h` for all policies.
 * `IsLinearMDP.isLowRankMDP`: a linear MDP whose signed measures satisfy the integrated
   normalization is a low-rank MDP whose first embedding at every stage is its feature map.
 
@@ -372,7 +374,7 @@ theorem rotateMeasures_apply [DecidableEq ι] (U : EuclideanSpace ℝ ι ≃ₗ�
   rw [apply_eq_sum_single]
   simp [rotateMeasures]
 
--- Rotating by `-1` negates the signed measures.
+-- The orthogonal map `-1` negates the signed measures.
 theorem rotateMeasures_neg [DecidableEq ι] (μ : ι → SignedMeasure S) :
     rotateMeasures (LinearIsometryEquiv.neg ℝ) μ = -μ := by
   funext i
@@ -384,7 +386,7 @@ namespace IsLowRankDecomposition
 
 variable {T : S × A → Measure S} {φ : S × A → EuclideanSpace ℝ ι} {μ : ι → SignedMeasure S}
 
--- Rotating both embeddings by a linear isometry keeps a low-rank decomposition.
+-- Applying a linear isometry of `ℝ^ι` to both embeddings keeps a low-rank decomposition.
 theorem rotate [DecidableEq ι] (hT : IsLowRankDecomposition T φ μ)
     (U : EuclideanSpace ℝ ι ≃ₗᵢ[ℝ] EuclideanSpace ℝ ι) :
     IsLowRankDecomposition T (fun xa => U (φ xa)) (rotateMeasures U μ) where
@@ -448,8 +450,8 @@ $T(\cdot \mid x, a)$ on $S$ (`IsLowRankDecomposition`). Then:
    $(U \circ \phi, U\mu)$ is a low-rank decomposition of $T$, where $U\mu$ are the signed measures
    $(U\mu)^{(i)} = \sum_j (U e_j)_i \, \mu^{(j)}$, for the standard basis vectors $e_j$, so that
    $(U\mu)(B) = U(\mu(B))$ for every set $B$ (`rotateMeasures`, `rotateMeasures_apply`);
-2. in particular $(-\phi, -\mu)$, the rotation by $U = -1$ (`rotateMeasures_neg`), is a low-rank
-   decomposition of $T$;
+2. in particular $(-\phi, -\mu)$, given by the orthogonal map $U = -1$ (`rotateMeasures_neg`), is a
+   low-rank decomposition of $T$;
 3. if $T(\cdot \mid x, a)$ is a probability measure for some pair $(x, a)$, then $-\phi \ne \phi$
    and $-\mu \ne \mu$, so $T$ has a second low-rank decomposition of the same dimension, with both
    embeddings changed.
@@ -473,9 +475,9 @@ end IsLowRankDecomposition
 
 /-! ### Linear MDPs -/
 
--- A stage of a linear MDP, with features of norm at most one and signed measures with the
--- integrated normalization, is a low-rank decomposition together with a reward linear in the
--- features whose vector has norm at most `√d`, and conversely.
+-- For given signed measures `μ` and a vector `θ`, `IsLinearMDPStage P r φ μ θ` with features of
+-- norm at most one and the integrated normalization of `μ` holds exactly when `(φ, μ)` is a
+-- low-rank decomposition of `P`, `r = ⟪φ, θ⟫` and `‖θ‖ ≤ √|ι|`.
 theorem isLinearMDPStage_and_integratedNormalization_iff {P : S × A → Measure S}
     {r : S × A → ℝ} {φ : S × A → EuclideanSpace ℝ ι} {μ : ι → SignedMeasure S}
     {θ : EuclideanSpace ℝ ι} :
@@ -496,10 +498,7 @@ $\lVert \int_S g \, d\mu_h \rVert_2 \le \sqrt d$ for every measurable $g : S \to
 (`IntegratedNormalization`). Then the process is a low-rank MDP of dimension $d$
 (`IsLowRankMDP`), and at every stage $(\phi, \mu_h)$ is a low-rank decomposition of $P_h$
 (`IsLowRankDecomposition`): the feature map of the linear MDP is the first embedding of every stage.
-Conversely, a low-rank decomposition $(\phi, \mu)$ of a stage, with a reward
-$r(x, a) = \langle \phi(x, a), \theta \rangle$ for a vector $\theta$ with
-$\lVert \theta \rVert_2 \le \sqrt d$, is a stage of a linear MDP whose signed measures satisfy the
-integrated normalization (`isLinearMDPStage_and_integratedNormalization_iff`).
+`isLinearMDPStage_and_integratedNormalization_iff` relates the stages of the two notions.
 
 Source: A. Agarwal, S. Kakade, A. Krishnamurthy and W. Sun, *FLAMBE: Structural Complexity and
 Representation Learning of Low Rank MDPs*, arXiv:2006.10814v2, Definition 1 and Section 3, which
@@ -533,7 +532,9 @@ d^\pi_{h+1} = \Big( \int T_h(\cdot \mid x, a) \, d^\pi_h(x, a) \Big) \otimes \pi
 $$
 
 the composition-product with $\pi$ of the measure $\int T_h(\cdot \mid x, a) \, d^\pi_h(x, a)$ on
-$S$; it is $0$ for $h > H$. When the $T_h$ and $\pi$ are Markov kernels, executing $\pi$ generates
+$S$; it is $0$ for $h > H$. Mathlib's composition-product of a measure and a kernel is $0$ unless
+both are s-finite, so the definition is meant for Markov kernels. When the $T_h$ and $\pi$ are
+Markov kernels, $d^\pi_h$ is a probability measure for $h \le H$, executing $\pi$ generates
 $x_{h+1} \sim T_h(\cdot \mid x_h, a_h)$ and $a_{h+1} \sim \pi(\cdot \mid x_{h+1})$, and $d^\pi_h$ is
 the law of $(x_h, a_h)$; at $h = H$ it also draws an action in the last state $x_H$.
 
@@ -562,7 +563,8 @@ theorem stateActionLaw_eq_zero [MeasurableSpace A] {H : ℕ} (T : Fin H → Kern
   obtain ⟨k, rfl⟩ : ∃ k, h = k + 1 := ⟨h - 1, by omega⟩
   rw [stateActionLaw, dite_eq_right (by omega)]
 
--- The state-action distributions of a policy at the stages `0, …, H` are probability measures.
+-- For Markov kernels, the state-action distributions of a policy at the stages `0, …, H` are
+-- probability measures.
 theorem isProbabilityMeasure_stateActionLaw [MeasurableSpace A] {H : ℕ}
     (T : Fin H → Kernel (S × A) S) [∀ h, IsMarkovKernel (T h)] (x₀ : S) (a₀ : A)
     (π : Kernel S A) [IsMarkovKernel π] :
@@ -675,8 +677,8 @@ theorem iSup_eNorm_sum_sub_le_etvDist (P : Measure S) [IsFiniteMeasure P]
   rw [hsup, two_mul_iSup_eNorm_sub_eq_etvDist]
   simp [Measure.toSignedMeasure_apply_measurable MeasurableSet.univ, hc]
 
--- The condition of `IsUniformlyAccurateModel` with Mathlib's total variation distance `etvDist` in
--- place of `sup_B |σ(B) - P(B)|` implies it.
+-- For Markov transition kernels, the condition of `IsUniformlyAccurateModel` with Mathlib's total
+-- variation distance `etvDist` in place of `sup_B |σ(B) - P(B)|` implies it.
 theorem IsUniformlyAccurateModel.of_lintegral_etvDist_le [MeasurableSpace A] {H : ℕ}
     {T : Fin H → Kernel (S × A) S} [∀ h, IsMarkovKernel (T h)] {x₀ : S} {a₀ : A}
     {φ : Fin H → S × A → EuclideanSpace ℝ ι} {μ : Fin H → ι → SignedMeasure S} {ε : ℝ}
@@ -749,8 +751,9 @@ private theorem eNorm_integral_le_iSup (ν : SignedMeasure S) {g : S → ℝ} (h
     _ ≤ ⨆ (B : Set S) (_ : MeasurableSet B), ‖ν B‖ₑ :=
       max_le (le_iSup₂_of_le i hi₁ le_rfl) (le_iSup₂_of_le iᶜ hi₁.compl le_rfl)
 
--- With `θ = ∫ V dμ`, the backup `⟪θ, c⟫` of `V` under the transition `∑ i, c i μ^{(i)}` differs
--- from its backup `∫ V dP` under `P` by at most `sup_B |∑ i, c i μ^{(i)}(B) - P(B)|`.
+-- For a measurable `V` with values in `[0, 1]` and `θ = ∫ V dμ`, the backup `⟪θ, c⟫` of `V` under
+-- the transition `∑ i, c i μ^{(i)}` differs from its backup `∫ V dP` under a finite measure `P` by
+-- at most `sup_B |∑ i, c i μ^{(i)}(B) - P(B)|`.
 theorem eNorm_inner_sub_integral_le (P : Measure S) [IsFiniteMeasure P]
     (c : EuclideanSpace ℝ ι) (μ : ι → SignedMeasure S) {V : S → ℝ} (hV : Measurable V)
     (hV01 : ∀ x, V x ∈ Icc (0 : ℝ) 1) :
@@ -773,9 +776,10 @@ Markov decision process with a measurable state space $S$, a measurable action s
 transition kernels $T_h$ for the stages $h = 0, \dots, H - 1$, a fixed starting state $x_0$ and a
 single action $a_0$ at time $0$, and a uniformly $\varepsilon$-accurate model with embeddings
 $\hat\phi_h : S \times A \to \mathbb{R}^\iota$ and $\hat\mu_h$, vectors of signed measures on $S$
-(`IsUniformlyAccurateModel`). Then for every stage $h$ and every measurable $V : S \to [0, 1]$
-there is a vector $\theta_h \in \mathbb{R}^\iota$, namely $\theta_h = \int_S V \, d\hat\mu_h$, such
-that for every policy $\pi$, a Markov kernel from $S$ to $A$,
+(`IsUniformlyAccurateModel`). Then for every stage $h$ and every measurable $V : S \to [0, 1]$,
+the vector $\theta_h = \int_S V \, d\hat\mu_h \in \mathbb{R}^\iota$, whose coordinates are the
+integrals $\int_S V \, d\hat\mu^{(i)}_h$, satisfies, for every policy $\pi$, a Markov kernel from
+$S$ to $A$,
 
 $$
 \int \Big\lvert \langle \theta_h, \hat\phi_h(x, a) \rangle
@@ -787,7 +791,7 @@ $\int_S V(x') \, T_h(dx' \mid x, a)$ is the Bellman backup $\mathbb{E}[V(x_{h+1}
 a_h = a]$ of $V$, and the outer integral is the lower Lebesgue integral of a function with values in
 $[0, \infty]$, with $\varepsilon$ read as $\max(\varepsilon, 0)$, as in `IsUniformlyAccurateModel`.
 The vector $\theta_h$ does not depend on $\pi$, so the bound holds for the maximum over the
-policies.
+policies, which is Lemma 1 with this $\theta_h$.
 
 Proof idea: $\langle \theta_h, \hat\phi_h(x, a) \rangle$ is the integral of $V$ against the model's
 transition $\sum_i \hat\phi_h(x, a)_i \, \hat\mu^{(i)}_h$, and $\lvert \int V \, d\nu \rvert \le
@@ -798,17 +802,16 @@ whose integral is at most $\varepsilon$.
 
 Source: A. Agarwal, S. Kakade, A. Krishnamurthy and W. Sun, *FLAMBE: Structural Complexity and
 Representation Learning of Low Rank MDPs*, arXiv:2006.10814v2, Lemma 1 and its proof in
-Appendix A.1. -/
-theorem IsUniformlyAccurateModel.exists_backup_error_le [MeasurableSpace A] {H : ℕ}
+Appendix A.1, which takes this $\theta_h$. -/
+theorem IsUniformlyAccurateModel.lintegral_backup_error_le [MeasurableSpace A] {H : ℕ}
     {T : Fin H → Kernel (S × A) S} [∀ h, IsMarkovKernel (T h)] {x₀ : S} {a₀ : A}
     {φ : Fin H → S × A → EuclideanSpace ℝ ι} {μ : Fin H → ι → SignedMeasure S} {ε : ℝ}
     (hM : IsUniformlyAccurateModel T x₀ a₀ φ μ ε) (h : Fin H) {V : S → ℝ} (hV : Measurable V)
     (hV01 : ∀ x, V x ∈ Icc (0 : ℝ) 1) :
-    ∃ θ : EuclideanSpace ℝ ι, ∀ π : Kernel S A, IsMarkovKernel π →
-      ∫⁻ xa, ‖⟪θ, φ h xa⟫_ℝ - ∫ x, V x ∂(T h xa)‖ₑ ∂(stateActionLaw T x₀ a₀ π h) ≤
-        ENNReal.ofReal ε :=
-  ⟨WithLp.toLp 2 fun i => ∫ᵛ x, V x ∂<•μ h i, fun π hπ =>
-    (lintegral_mono fun xa => eNorm_inner_sub_integral_le (T h xa) (φ h xa) (μ h) hV hV01).trans
-      (hM π hπ h)⟩
+    ∀ π : Kernel S A, IsMarkovKernel π →
+      ∫⁻ xa, ‖⟪(WithLp.toLp 2 fun i => ∫ᵛ x, V x ∂<•μ h i : EuclideanSpace ℝ ι), φ h xa⟫_ℝ -
+        ∫ x, V x ∂(T h xa)‖ₑ ∂(stateActionLaw T x₀ a₀ π h) ≤ ENNReal.ofReal ε := fun π hπ =>
+  (lintegral_mono fun xa => eNorm_inner_sub_integral_le (T h xa) (φ h xa) (μ h) hV hV01).trans
+    (hM π hπ h)
 
 end Cslib.Algorithms.Lean.MarkovDecision

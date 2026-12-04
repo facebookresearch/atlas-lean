@@ -21,7 +21,7 @@ import Mathlib.MeasureTheory.VectorMeasure.SetIntegral
   `(3/5, 2/5)` and `(1/5, 4/5)` and the signed measures `δ_false` and `δ_true`, and the values of
   the factorization at `{false}` and `{true}`.
 * Rotations: the quarter turn `(a, b) ↦ (-b, a)` turns the feature `(3/5, 2/5)` into `(-2/5, 3/5)`
-  and the signed measures into `-δ_true` and `δ_false`; the rotation by `-1` gives a second
+  and the signed measures into `-δ_true` and `δ_false`; the orthogonal map `-1` gives a second
   decomposition, which differs in both embeddings.
 * The dimension: a decomposition of dimension `2` gives one of dimension `5`; padding appends a zero
   coordinate to the features; the uniform law from every pair has a decomposition of dimension `1`,
@@ -34,7 +34,7 @@ import Mathlib.MeasureTheory.VectorMeasure.SetIntegral
   `1/2`, while Mathlib's `etvDist` between them is `1`.
 * The state-action distributions of a deterministic process and policy; the exact model is
   uniformly `0`-accurate, and the model with its two signed measures swapped is not uniformly
-  `1/10`-accurate.
+  `1/10`-accurate; Lemma 1 for the exact model and the indicator of `{false}`, with `θ = (1, 0)`.
 * Realizability by singleton classes, and its failure with an empty class.
 * A tabular process on two states and two actions is a low-rank MDP of dimension `4`.
 * The two-stage protocol of the lower bound: an observation of probability `1/2`, and a policy of
@@ -126,8 +126,8 @@ example (B : Set Bool) (hB : MeasurableSet B) :
       rotateMeasures rot μ₀ 1 B = (Measure.dirac false).real B := by
   simp [rotateMeasures_apply, rot_apply, μ₀, Measure.toSignedMeasure_apply_measurable hB]
 
--- The pair `(-φ₀, -μ₀)`, the rotation by `-1`, is a second decomposition, and it differs from
--- `(φ₀, μ₀)` in both embeddings.
+-- The pair `(-φ₀, -μ₀)`, from the orthogonal map `-1`, is a second decomposition, and it differs
+-- from `(φ₀, μ₀)` in both embeddings.
 example : IsLowRankDecomposition T₀ (-φ₀) (-μ₀) ∧ -φ₀ ≠ φ₀ ∧ -μ₀ ≠ μ₀ :=
   ⟨isLowRankDecomposition₀.not_unique.2.1,
     isLowRankDecomposition₀.not_unique.2.2 (false, false) inferInstance⟩
@@ -335,7 +335,7 @@ example :
     Kernel.deterministic_apply, dirac_compProd_πtrue]
 
 -- The exact model `(φ₀, μ₀)` of `K₀` is uniformly `0`-accurate.
-example : IsUniformlyAccurateModel K₀ false false (fun _ => φ₀) (fun _ => μ₀) 0 := by
+theorem accurate₀ : IsUniformlyAccurateModel K₀ false false (fun _ => φ₀) (fun _ => μ₀) 0 := by
   intro π _ h
   have h0 : ∀ xa, (⨆ (B : Set Bool) (_ : MeasurableSet B),
       ‖∑ i, φ₀ xa i * μ₀ i B - (K₀ h xa).real B‖ₑ) = 0 := fun xa =>
@@ -369,6 +369,21 @@ example : ¬ IsUniformlyAccurateModel K₀ false false (fun _ => φ₀)
     {false} (measurableSet_singleton false) hval.symm.le).trans h
   rw [ENNReal.ofReal_le_ofReal_iff (by norm_num)] at this
   norm_num at this
+
+-- Lemma 1 for the exact model and the indicator `V` of `{false}`, with `θ = (1, 0)`: the backups
+-- under the model and under `K₀` agree, for every policy and stage, up to `0`.
+example (π : Kernel Bool Bool) [IsMarkovKernel π] (h : Fin 2) :
+    ∫⁻ xa, ‖⟪(WithLp.toLp 2 ![1, 0] : EuclideanSpace ℝ (Fin 2)), φ₀ xa⟫_ℝ -
+      ∫ x, ({false} : Set Bool).indicator (fun _ => (1 : ℝ)) x ∂(K₀ h xa)‖ₑ
+        ∂(stateActionLaw K₀ false false π h) ≤ ENNReal.ofReal 0 := by
+  have hθ : (WithLp.toLp 2 fun i => ∫ᵛ x, ({false} : Set Bool).indicator (fun _ => (1 : ℝ)) x
+      ∂<•μ₀ i : EuclideanSpace ℝ (Fin 2)) = WithLp.toLp 2 ![1, 0] := by
+    ext i
+    fin_cases i <;> simp [μ₀]
+  have := accurate₀.lintegral_backup_error_le h (V := ({false} : Set Bool).indicator fun _ => 1)
+    (measurable_const.indicator (measurableSet_singleton false)) (fun x => by
+      by_cases hx : x ∈ ({false} : Set Bool) <;> simp [hx]) π inferInstance
+  rwa [hθ] at this
 
 /-! ### Realizability -/
 
