@@ -65,7 +65,7 @@ With Nash's theorem, (ii) says the procedure always returns.
 - The number of support pairs is exponential in $m$ and $n$. A count of pairs is not a bound in the bit length of the input: the input size also counts the bits of the entries, and the oracle's work depends on them.
 - Some exact rational equilibrium has polynomial bit length. Given an exact linear-feasibility solver, enumeration finds one of the feasible support-system witnesses after finitely many queries; the count does not imply polynomial search time. The [frontier page](frontier-exact-equilibria-of-rational-bimatrix-games.md) states the open question.
 
-The rational-vertex and bit-length arguments above are proofs in the text. The Lean theorems below establish rational-to-real casting, witness soundness and search correctness under the oracle laws. They do not supply a vertex bit bound or an implementation with a verified bit complexity.
+Casting a rational witness to the reals preserves feasibility. The short-witness bound instead comes from the determinant estimate at a vertex; neither argument bounds the running time of a feasibility oracle.
 
 ## Worked example: matching pennies
 
@@ -113,7 +113,4 @@ $A = \begin{pmatrix} 1 & -1 \\ -1 & 1 \end{pmatrix}$, $B = -A$. With supports $I
 - [Correctness of support enumeration for bimatrix games](../bimatrix-games-and-the-lemke-howson-algorithm/correctness-of-support-enumeration-for-bimatrix-games.md) and [explicit bimatrix game size](../size-2.md).
 - Lean names: `MathlibExt.GameTheory.SupportEnumeration.SupportSystem`, `MathlibExt.GameTheory.SupportEnumeration.SupportSystem.ratCast` (a rational solution is a real solution of the cast system), `MathlibExt.GameTheory.SupportEnumeration.SupportSystem.exists_isBimatrixNash` (soundness), `MathlibExt.GameTheory.SupportEnumeration.isBimatrixNash_iff_exists_supportSystem`, `MathlibExt.GameTheory.SupportEnumeration.supportEnumeration_sound` and `MathlibExt.GameTheory.SupportEnumeration.isSome_supportEnumeration_iff` (both assume the oracle laws as a hypothesis), `MathlibExt.GameTheory.SupportEnumeration.length_supportPairs`, `MathlibExt.GameTheory.SupportEnumeration.supportEnumeration_matchingPennies`, `MathlibExt.GameTheory.ExplicitBimatrix.size`.
 
-### Read the Lean proofs
-
-- [Soundness of a rational certificate and the exact-oracle assumption](https://github.com/facebookresearch/atlas-lean/blob/39bc79506044a00eb2e6a91913b029a4ea64e956/MathlibExt/GameTheory/SupportEnumeration.lean#L90): `SupportSystem.ratCast`, `SupportSystem.exists_isBimatrixNash`, `isSome_supportEnumeration_iff`.
-- [Nine support pairs, unequal supports and a checked feasibility oracle](https://github.com/facebookresearch/atlas-lean/blob/defd2abcb8e16282c765b9e248ab28d2eb206a06/MathlibExtTest/GameTheory/MatrixCertificateExercises.lean#L499): `supportPairs_two_two`, `matchingPennies_feasible_iff`, `degenerate_system_top_univ`, `degenerateOracle_lawful`.
+- [`SupportSystem.ratCast`](https://github.com/facebookresearch/atlas-lean/blob/a27414b51430c88e326728ec5c8e036fcf04d7f8/MathlibExt/GameTheory/SupportEnumeration.lean#L90), [`SupportSystem.exists_isBimatrixNash`](https://github.com/facebookresearch/atlas-lean/blob/a27414b51430c88e326728ec5c8e036fcf04d7f8/MathlibExt/GameTheory/SupportEnumeration.lean#L119), [`isSome_supportEnumeration_iff`](https://github.com/facebookresearch/atlas-lean/blob/a27414b51430c88e326728ec5c8e036fcf04d7f8/MathlibExt/GameTheory/SupportEnumeration.lean#L507).

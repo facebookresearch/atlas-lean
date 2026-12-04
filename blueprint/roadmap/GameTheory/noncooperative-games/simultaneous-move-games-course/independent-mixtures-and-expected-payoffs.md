@@ -103,8 +103,3 @@ By linearity: $U(T, q) = 2q = \tfrac43$ and $U(B, q) = 1 - q = \tfrac13$, so $U 
 - [Expected payoff](../nash-s-theorem/expected-payoff.md), [expected payoff at a pure profile](../expected-payoff-single.md), [negating expected payoffs](../nash-s-theorem/expected-payoff-neg.md), and [expected payoff of a mixed deviation](../mixed-equilibrium-support-condition/expected-payoff-update-eq-sum.md).
 - [Product distribution of mixed strategies](../correlated-equilibria/product-dist.md) and [the product distribution is a distribution](../correlated-equilibria/is-distribution-product-dist.md).
 - Lean names: `MathlibExt.GameTheory.MixedNashExistence.expectedPayoff`, `MathlibExt.GameTheory.MixedNashExistence.expectedPayoff_single`, `MathlibExt.GameTheory.MixedNashExistence.expectedPayoff_update_eq_sum`, `MathlibExt.GameTheory.MixedNashExistence.expectedPayoff_neg`, `MathlibExt.GameTheory.CorrelatedEquilibrium.productDist`, `MathlibExt.GameTheory.CorrelatedEquilibrium.isDistribution_productDist`.
-
-### Read the Lean proofs
-
-- [Product probabilities and their payoff](https://github.com/facebookresearch/atlas-lean/blob/13b3fd8ad309916c89c2567415ce36b6df2f934b/MathlibExtTest/GameTheory/StrategicFormExercises/IndependentMixtures.lean#L69): `indep_mass_TL`, `pd_expectedPayoff_indep`, `corrBelief_diag_ne_fair_product`.
-- [From finite sums to the actual product probability measure](https://github.com/facebookresearch/atlas-lean/blob/6a67d500f9831e660c66523d78232c2e3d92c855/MathlibExt/GameTheory/MixedPayoffProductMeasure.lean#L136): `profileMeasure_real_singleton`, `profileMeasure_map_eval`, `expectedPayoff_eq_integral_pi`.

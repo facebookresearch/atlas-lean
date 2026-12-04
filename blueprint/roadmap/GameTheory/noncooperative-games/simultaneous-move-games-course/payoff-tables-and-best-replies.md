@@ -87,6 +87,4 @@ Row's best replies: against C, D gives 4 and C gives 3, so D; against D, D gives
 - [Matching pennies has no pure Nash equilibrium](../nash-s-theorem/matching-pennies-has-no-pure-nash-equilibrium.md).
 - Lean names: `MathlibExt.GameTheory.StrategicGame`, `MathlibExt.GameTheory.StrategicGame.IsBestResponse`, `MathlibExt.GameTheory.StrategicGame.IsNash`, `MathlibExt.GameTheory.StrategicGame.isNash_iff_update_le`, `MathlibExt.GameTheory.StrategicGame.cost`, `MathlibExt.GameTheory.StrategicGame.ofCost`, `MathlibExt.GameTheory.StrategicGame.isNash_iff_isPureNash_cost`.
 
-### Read the Lean proofs
-
-- [Prisoner’s dilemma and the one-column-player change](https://github.com/facebookresearch/atlas-lean/blob/a3dcc44cd36d7008d3947051cfc3c02534ecba34/MathlibExtTest/GameTheory/StrategicFormExercises/PayoffTables.lean#L67): `pd_isNash_iff`, `pdColumnChanged_isNash_DC`, `singleton_isNash`.
+- [`pd_isNash_iff`](https://github.com/facebookresearch/atlas-lean/blob/a27414b51430c88e326728ec5c8e036fcf04d7f8/MathlibExtTest/GameTheory/StrategicFormExercises/PayoffTables.lean#L67), [`pdColumnChanged_isNash_DC`](https://github.com/facebookresearch/atlas-lean/blob/a27414b51430c88e326728ec5c8e036fcf04d7f8/MathlibExtTest/GameTheory/StrategicFormExercises/PayoffTables.lean#L115), [`singleton_isNash`](https://github.com/facebookresearch/atlas-lean/blob/a27414b51430c88e326728ec5c8e036fcf04d7f8/MathlibExtTest/GameTheory/StrategicFormExercises/PayoffTables.lean#L130).

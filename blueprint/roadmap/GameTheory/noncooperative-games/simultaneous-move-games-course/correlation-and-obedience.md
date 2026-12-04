@@ -97,7 +97,3 @@ It is not a product: each player stays with probability $\tfrac13$, so a product
 - Chicken: [Aumann's correlated equilibrium of Chicken](../correlated-equilibria/chicken-ce-is-correlated-eq.md) and [it is not a product](../correlated-equilibria/chicken-ce-not-product.md).
 - Repeated play, used but not developed here: [no conditional regret characterises correlated equilibria](../correlated-equilibria/is-correlated-eq-empirical-iff.md); the dynamics are in [adaptive heuristics](../adaptive-heuristics/README.md) and [no-regret dynamics](../no-regret-dynamics/README.md).
 - Lean names: `MathlibExt.GameTheory.CorrelatedEquilibrium.IsCorrelatedEq` (stated in cost form), `MathlibExt.GameTheory.CorrelatedEquilibrium.sum_mul_switchGain`, `MathlibExt.GameTheory.NashCorrelatedBridge.isCorrelatedEq_productDist_of_isMixedNash`, `MathlibExt.GameTheory.CorrelatedEquilibrium.chickenCE_isCorrelatedEq`, `MathlibExt.GameTheory.CorrelatedEquilibrium.chickenCE_not_product`, `MathlibExt.GameTheory.CorrelatedEquilibrium.isCorrelatedEq_empirical_iff`.
-
-### Read the Lean proofs
-
-- [Obedience and the gain from ignoring a recommendation](https://github.com/facebookresearch/atlas-lean/blob/13b3fd8ad309916c89c2567415ce36b6df2f934b/MathlibExtTest/GameTheory/StrategicFormExercises/CorrelationObedience.lean#L55): `diag_isCorrelatedEq`, `antiDiag_not_isCorrelatedEq`, `fair_expected_payoff`, `diag_expected_payoff`.

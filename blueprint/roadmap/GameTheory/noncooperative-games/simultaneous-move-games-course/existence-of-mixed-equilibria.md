@@ -94,7 +94,3 @@ So matching pennies has exactly one equilibrium: both players mix half-half, wit
 - [Nash's theorem](../nash-s-theorem/README.md) and its statement page [every finite game with nonempty actions has a mixed Nash equilibrium](../nash-s-theorem/exists-is-mixed-nash.md); [mixed Nash equilibrium](../nash-s-theorem/is-mixed-nash.md).
 - [Matching pennies has no pure Nash equilibrium](../nash-s-theorem/matching-pennies-has-no-pure-nash-equilibrium.md) and [classification of Nash equilibria of 2 × 2 games](../bimatrix-games-and-the-lemke-howson-algorithm/equilibria-of-two-by-two-games.md).
 - Lean names: `MathlibExt.GameTheory.MixedNashExistence.exists_isMixedNash` (the unconditional theorem), `MathlibExt.GameTheory.MixedNashExistence.exists_isMixedNash_of_brouwer` (the same conclusion from a Brouwer hypothesis on the set of mixed profiles), `MathlibExt.Analysis.Convex.BrouwerFixedPoint.exists_fixedPoint` (Brouwer's theorem), `MathlibExt.GameTheory.matchingPennies_no_pure_nash_unique_mixed_nash` (no pure equilibrium; the half-half profile is the unique mixed one), and `MathlibExt.GameTheory.TwoByTwo.isBimatrixNash_const` (every pair is an equilibrium of a constant 2 × 2 game).
-
-### Read the Lean proofs
-
-- [Unique, nonunique and empty-action cases](https://github.com/facebookresearch/atlas-lean/blob/13b3fd8ad309916c89c2567415ce36b6df2f934b/MathlibExtTest/GameTheory/StrategicFormExercises/ExistenceNotUniqueness.lean#L69): `matchingPennies_unique_isMixedNash`, `const_not_unique_isMixedNash`, `stdSimplex_empty_isEmpty`.
