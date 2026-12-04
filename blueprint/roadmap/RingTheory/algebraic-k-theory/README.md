@@ -7,3 +7,10 @@ Exact sequences, projective modules and stable categories give complementary con
 - [Constructions](constructions/README.md)
 
 ## Further constructions and comparisons
+
+- [Finite coefficients](finite-coefficients/README.md)
+- [Trace methods](trace-methods/README.md)
+
+- [Computations](computations/README.md)
+
+- [Milnor symbols and quadratic forms](milnor-symbols/README.md)

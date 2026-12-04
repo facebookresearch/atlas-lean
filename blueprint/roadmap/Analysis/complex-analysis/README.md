@@ -10,3 +10,7 @@ Holomorphic and meromorphic functions of one and several complex variables: Cauc
 - [Spaces of analytic functions](analytic-function-spaces/README.md)
 - [Undecidable zero problems for exponential terms](undecidable-zero-problems-for-exponential-terms/README.md)
 - [Phragmen-Lindelof principle](phragmen-lindelof-principle/README.md)
+
+## Further constructions and comparisons
+
+- [Vector valued holomorphic functions](vector-valued-holomorphic-functions/README.md)
