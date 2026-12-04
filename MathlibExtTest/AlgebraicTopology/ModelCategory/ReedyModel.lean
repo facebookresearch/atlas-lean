@@ -119,4 +119,14 @@ example : (Δ₀).op = SimplicialObject.reedyStructure :=
 example : IsEmpty (SimplicialObject.reedyStructure.Matching (Opposite.op ⦋0⦌)) :=
   inferInstance
 
+-- The native lift exposes both equations directly on `CommSq.LiftStruct`.
+example {A B X Y : CosimplicialObject C} {t : A ⟶ X} {b : B ⟶ Y}
+    (i : A ⟶ B) (p : X ⟶ Y) (sq : CommSq t i p b)
+    (hi : ∀ j, cofibrations C ((Δ₀).latchingCorner i j))
+    (hp : ∀ j, trivialFibrations C ((Δ₀).matchingCorner p j)) :
+    let lift := ReedyLifting.liftStruct Δ₀ i p sq hi hp
+    i ≫ lift.l = t ∧ lift.l ≫ p = b := by
+  let lift := ReedyLifting.liftStruct Δ₀ i p sq hi hp
+  exact ⟨lift.fac_left, lift.fac_right⟩
+
 end ReedyModelTest

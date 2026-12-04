@@ -470,24 +470,6 @@ def fibrantFactorizationData :
   exact (CategoryTheory.ReedyStructure.FunctorialConstruction.classifiedData r Ff).ofLE
     (fun _ _ f h => (latchingCorner_trivialCofibrations_iff r f).mp h) le_rfl
 
-/-- The original source factories construct the full model, its five actual classes and both
-original functorial factors. -/
-theorem constructs :
-    letI := modelCategory (C := C) r
-    ∃ (c : FunctorialFactorizationData (cofibrations (J ⥤ C)) (trivialFibrations (J ⥤ C)))
-      (f : FunctorialFactorizationData (trivialCofibrations (J ⥤ C)) (fibrations (J ⥤ C))),
-      c = cofibrantFactorizationData r Fc ∧ f = fibrantFactorizationData r Ff ∧
-      weakEquivalences (J ⥤ C) = (weakEquivalences C).functorCategory J ∧
-      cofibrations (J ⥤ C) = CategoryTheory.ReedyStructure.latchingClass r (cofibrations C) ∧
-      fibrations (J ⥤ C) = CategoryTheory.ReedyStructure.matchingClass r (fibrations C) ∧
-      trivialCofibrations (J ⥤ C) = CategoryTheory.ReedyStructure.latchingClass r
-        (trivialCofibrations C) ∧
-      trivialFibrations (J ⥤ C) = CategoryTheory.ReedyStructure.matchingClass r
-        (trivialFibrations C) := by
-  exact ⟨cofibrantFactorizationData r Fc, fibrantFactorizationData r Ff, rfl, rfl,
-    weakEquivalences_eq r, cofibrations_eq r, fibrations_eq r,
-    trivialCofibrations_eq r, trivialFibrations_eq r⟩
-
 end HomotopicalAlgebra.ReedyModel
 
 end ReedyPart4
@@ -650,18 +632,6 @@ def liftStruct {t : A ⟶ X} {b : B ⟶ Y} (sq : CommSq t i p b)
       sq.LiftStruct :=
   CategoryTheory.ReedyStructure.Lifting.liftStruct r sq
     (fun j => hasLiftingProperty_of_wfs _ _ (hi j) (hp j))
-
-/-- The complete constructed natural lift retains the unchanged original left caller map. -/
-theorem liftStruct_left {t : A ⟶ X} {b : B ⟶ Y} (sq : CommSq t i p b)
-    (hi : ∀ j, cofibrations C (CategoryTheory.ReedyStructure.latchingCorner r i j))
-    (hp : ∀ j, trivialFibrations C (CategoryTheory.ReedyStructure.matchingCorner r p j)) :
-    i ≫ (liftStruct r i p sq hi hp).l = t := (liftStruct r i p sq hi hp).fac_left
-
-/-- The complete constructed natural lift retains the unchanged original right caller map. -/
-theorem liftStruct_right {t : A ⟶ X} {b : B ⟶ Y} (sq : CommSq t i p b)
-    (hi : ∀ j, cofibrations C (CategoryTheory.ReedyStructure.latchingCorner r i j))
-    (hp : ∀ j, trivialFibrations C (CategoryTheory.ReedyStructure.matchingCorner r p j)) :
-    (liftStruct r i p sq hi hp).l ≫ p = b := (liftStruct r i p sq hi hp).fac_right
 
 end HomotopicalAlgebra.ReedyLifting
 

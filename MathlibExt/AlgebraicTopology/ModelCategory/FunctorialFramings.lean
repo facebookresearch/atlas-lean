@@ -59,24 +59,6 @@ abbrev originalLeft : C ⥤ CosimplicialObject C := (QData Fc).Q ⋙
 abbrev originalRight : C ⥤ SimplicialObject C := (RData Ff).R ⋙
   cofree 0
 
-/-- Every original Q object is retained as the coefficient of the left endpoint diagram. -/
-theorem originalLeft_obj (X : C) : (originalLeft Fc).obj X = leftFree.obj
-  ((QData Fc).Q.obj X) := rfl
-
-/-- Every original Q map is retained as the whole left endpoint diagram map. -/
-theorem originalLeft_map {X Y : C} (f : X ⟶ Y) :
-    (originalLeft Fc).map f = leftFree.map ((QData Fc).Q.map f)
-      := rfl
-
-/-- Every original R object is retained as the coefficient of the right endpoint diagram. -/
-theorem originalRight_obj (X : C) : (originalRight Ff).obj X = (cofree 0).obj
-  ((RData Ff).R.obj X) := rfl
-
-/-- Every original R map is retained as the whole right endpoint diagram map. -/
-theorem originalRight_map {X Y : C} (f : X ⟶ Y) :
-    (originalRight Ff).map f = (cofree 0).map ((RData Ff).R.map f)
-      := rfl
-
 /-- The original whole fold is restricted along the same original chosen Q. -/
 def originalCosimplicialFold : originalLeft Fc ⟶ (QData Fc).Q ⋙
   CosimplicialObject.const C :=
@@ -160,25 +142,29 @@ def leftFrame : C ⥤ CosimplicialObject C := (leftFactor Fc).Z.flip
 Reedy fibrant, weakly constant resolution of `X`. -/
 def rightFrame : C ⥤ SimplicialObject C := (rightFactor Ff).Z.flip
 
-/-- The actual whole original I source factor into the cosimplicial middle diagram. -/
+/-- The first factor from the free cosimplicial object on `Q X` to `leftFrame`,
+a Reedy cofibration constructed using `Fc`. -/
 def fromLeftFree : FrameEndpoints.originalLeft Fc ⟶ leftFrame Fc :=
   (flipFunctor SimplexCategory C C).map (leftFactor Fc).i
 
-/-- The actual whole original I target factor to the same original chosen Q. -/
+/-- The second factor from `leftFrame` to the constant diagram on `Q X`,
+a trivial fibration in each degree. -/
 def leftResolution : leftFrame Fc ⟶ (QData Fc).Q ⋙
   CosimplicialObject.const C :=
   (flipFunctor SimplexCategory C C).map (leftFactor Fc).p
 
-/-- The actual whole original J source factor from the same original chosen R. -/
+/-- The first factor from the constant diagram on `R X` to `rightFrame`,
+a trivial cofibration in each degree. -/
 def rightResolution : (RData Ff).R ⋙ SimplicialObject.const C ⟶
   rightFrame Ff :=
   (flipFunctor SimplexCategoryᵒᵖ C C).map (rightFactor Ff).i
 
-/-- The actual whole original J target factor to the original finite-power endpoint. -/
+/-- The second factor from `rightFrame` to the cofree simplicial object on `R X`,
+a Reedy fibration constructed using `Ff`. -/
 def toRightFree : rightFrame Ff ⟶ FrameEndpoints.originalRight Ff :=
   (flipFunctor SimplexCategoryᵒᵖ C C).map (rightFactor Ff).p
 
-/-- Both actual I factors recover the unchanged original chosen-Q fold. -/
+/-- The two cosimplicial factors compose to the fold on `Q`. -/
 theorem left_fac : fromLeftFree Fc ≫ leftResolution Fc =
     FrameEndpoints.originalCosimplicialFold Fc := by
   change (flipFunctor SimplexCategory C C).map (leftFactor Fc).i ≫
@@ -214,14 +200,14 @@ instance rightEndpointArrow_zero_isIso :
   rw [h]
   infer_instance
 
-/-- The actual global I right factor keeps the original Q endpoint in degree zero. -/
+/-- The second factor of the chosen `Fc` factorization is an isomorphism in degree zero. -/
 instance leftFactor_zero_p_isIso : IsIso ((leftFactor Fc).p.app ⦋0⦌) :=
   ReedyStructure.DegreeFactorization.normalizedTarget_factor_p_isIso_at_bot
     SimplexCategory.reedy (leftEndpointArrow Fc)
     (fun {_ _} f ↦ (Fc.functorCategory C).factorizationData f)
     ⦋0⦌ rfl
 
-/-- The actual global J left factor keeps the original R endpoint in degree zero. -/
+/-- The first factor of the chosen `Ff` factorization is an isomorphism in degree zero. -/
 instance rightFactor_zero_i_isIso : IsIso ((rightFactor Ff).i.app (Opposite.op ⦋0⦌)) :=
   ReedyStructure.DegreeFactorization.normalizedSource_factor_i_isIso_at_bot
     SimplicialObject.reedyStructure (rightEndpointArrow Ff)
@@ -398,7 +384,7 @@ theorem rightFrame_matching_zero (X : C) :
   exact (fibration_iff _).mp
     ((isFibrant_iff_of_isTerminal _ hT).mp (rightFrame_zero_isFibrant Ff X))
 
-/-- Every actual positive-degree left latching map is a cofibration from the original I corner. -/
+/-- In positive degrees the cofibration is given by the latching corner of `fromLeftFree`. -/
 theorem leftFrame_latching_positive (X : C) (j : SimplexCategory) (hj : 0 < j.len) :
     cofibrations C (ReedyStructure.latchingMap SimplexCategory.reedy
       ((leftFrame Fc).obj X) j) := by
@@ -417,7 +403,7 @@ theorem leftFrame_latching_positive (X : C) (j : SimplexCategory) (hj : 0 < j.le
   rw [← ReedyStructure.latchingCorner_inr SimplexCategory.reedy f j]
   exact (cofibrations C).comp_mem _ _ ((cofibrations C).of_isIso i) hi
 
-/-- Every actual positive-degree right matching map is a fibration from the original J corner. -/
+/-- In positive degrees the fibration is given by the matching corner of `toRightFree`. -/
 theorem rightFrame_matching_positive (X : C) (j : SimplexCategoryᵒᵖ) (hj : 0 < j.unop.len) :
     fibrations C (ReedyStructure.matchingMap SimplicialObject.reedyStructure
       ((rightFrame Ff).obj X) j) := by
