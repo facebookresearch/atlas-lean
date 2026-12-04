@@ -13,6 +13,24 @@ Two-sided matching markets: stable matchings of marriage and college-admissions 
 - [Incomplete-to-complete marriage encoding](incomplete-to-complete-marriage-encoding.md)
 - [School choice: justified envy and DA](school-choice-justified-envy-and-da.md)
 
+- [Affirmative action in school choice](affirmative-action-in-school-choice/README.md)
+- [Probabilistic serial with quotas](probabilistic-serial-with-quotas/README.md)
+- [Slot-specific priorities](slot-specific-priorities/README.md)
+- [School-choice lotteries](school-choice-lotteries/README.md)
+- [Many-to-many stability](many-to-many-stability/README.md)
+- [Justified envy in priority-based matching](justified-envy-in-priority-based-matching/README.md)
+- [Top coalition sequence](top-coalition-sequence/README.md)
+- [Myopic-farsighted stable sets](myopic-farsighted-stable-sets/README.md)
+- [Demand types in many-to-one matching](demand-types-in-many-to-one-matching/README.md)
+- [Dynamic matching markets](dynamic-matching-markets/README.md)
+- [Allocation through exchange cycles](allocation-through-exchange-cycles/README.md)
+- [Constrained pseudo-market equilibrium](constrained-pseudo-market-equilibrium/README.md)
+- [Multidimensional affirmative action privileges](multidimensional-affirmative-action-privileges/README.md)
+- [Branching with price-responsive priorities](branching-with-price-responsive-priorities/README.md)
+- [Hedonic equilibria and optimal transport](hedonic-equilibria-and-optimal-transport/README.md)
+- [Assortative matching with costly signals](assortative-matching-with-costly-signals/README.md)
+- [Bibliography: matching and market design, 2001–2026](bibliography-2001-2026-matching.md)
+
 ## Related topics
 
 - [Stable marriage problem](../../GraphTheory/matchings-and-flows/stable-marriage-problem/README.md): the marriage model (strict preferences, perfect matchings, blocking pairs) and the Gale–Shapley existence theorem that every page here builds on.
