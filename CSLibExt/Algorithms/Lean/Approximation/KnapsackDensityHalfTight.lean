@@ -43,7 +43,7 @@ prefix still reaches the optimum, against `W = 5`.
 ## References
 
 * T. Roughgarden, *CS364A: Algorithmic Game Theory*, Lecture 4, Stanford University, Fall 2013,
-  Section 2, Theorem 2.1.
+  Section 2.2, Theorem 2.1.
 * D. P. Williamson and D. B. Shmoys, *The Design of Approximation Algorithms*, Cambridge
   University Press, 2011, Exercise 3.1.
 -/
@@ -90,7 +90,9 @@ theorem densityHalf_tightItems {n : Nat} (hn : 1 ≤ n) :
   have hord : densityOrder (tightItems n) (2 * n) =
       [⟨0, by simp [tightItems]⟩, ⟨1, by simp [tightItems]⟩, ⟨2, by simp [tightItems]⟩] := by
     rw [densityOrder, hfit]
-    simp [densitySort, densityInsert, DensityGE, tightItems, Nat.mul_comm]
+    simp only [List.insertionSort_cons, List.insertionSort_nil, List.orderedInsert_nil,
+      List.orderedInsert_cons]
+    simp [DensityGE, tightItems, Nat.mul_comm]
   have hpre : greedyPrefix (tightItems n) (2 * n) = {⟨0, by simp [tightItems]⟩} := by
     rw [greedyPrefix, hord]
     simp only [densityPrefix, tightItems, List.get_eq_getElem, List.getElem_cons_zero,

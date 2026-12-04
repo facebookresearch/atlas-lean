@@ -9,6 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import CSLibExt.Algorithms.Lean.Approximation.KnapsackDensityHalfTight
+import all Mathlib.Data.List.Sort
 import Mathlib.Tactic.NormNum
 
 @[expose] public section
