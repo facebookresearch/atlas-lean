@@ -124,3 +124,4 @@ Both contradict the hypothesis; the cases "row plays B" and "column plays a pure
 ### Read the Lean proofs
 
 - [The complete diagonal game, including boundary cases and independent LP certificates](https://github.com/facebookresearch/atlas-lean/blob/7dde2403537ce7787b2588ce684d15289f30e8c0/MathlibExt/GameTheory/DiagonalMatrixGame.lean#L82): `no_pure_saddle`, `indifference_iff`, `isBimatrixNash_iff`, `existsUnique_equilibrium`, `expected_payoff`, `optimal_certificates`.
+- [Exercise B1: certifying the shifted value and the unchanged equilibrium set](https://github.com/facebookresearch/atlas-lean/blob/defd2abcb8e16282c765b9e248ab28d2eb206a06/MathlibExtTest/GameTheory/MatrixCertificateExercises.lean#L777): `capstoneShifted_certificate`, `capstone_optimal_iff_shifted`, `capstone_shift_isMixedNash`.

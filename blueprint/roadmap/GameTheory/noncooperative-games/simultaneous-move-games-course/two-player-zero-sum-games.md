@@ -104,4 +104,5 @@ $A = (3 \ \ -1)$: row has one action, column chooses between two and minimizes. 
 ### Read the Lean proofs
 
 - [Attainment of the saddle and the minimax equality](https://github.com/facebookresearch/atlas-lean/blob/39bc79506044a00eb2e6a91913b029a4ea64e956/MathlibExt/GameTheory/ZeroSumMinimax.lean#L71): `matrixGame_exists_isSaddlePointOn`, `matrixGame_minimax`.
-- [Solving one row, first against a minimizer and then against a maximizer](https://github.com/facebookresearch/atlas-lean/blob/f8afb06aba00ca9c473b477f0b281694e0503212/MathlibExtTest/GameTheory/MatrixCertificateExercises.lean#L166): `matrixGameValue_oneRow`, `isMinimaxStrategy_oneRow_iff`, `oneRow_zeroSumPair_not_isBimatrixNash`.
+- [Solving one row, first against a minimizer and then against a maximizer](https://github.com/facebookresearch/atlas-lean/blob/defd2abcb8e16282c765b9e248ab28d2eb206a06/MathlibExtTest/GameTheory/MatrixCertificateExercises.lean#L341): `matrixGameValue_oneRow`, `isMinimaxStrategy_oneRow_iff`, `oneRow_zeroSumPair_not_isBimatrixNash`.
+- [How a uniform shift changes value but not optimal strategies](https://github.com/facebookresearch/atlas-lean/blob/defd2abcb8e16282c765b9e248ab28d2eb206a06/MathlibExtTest/GameTheory/MatrixCertificateExercises.lean#L254): `matrixGameValue_add_const`, `isMaximinStrategy_add_const_iff`, `isMinimaxStrategy_add_const_iff`.

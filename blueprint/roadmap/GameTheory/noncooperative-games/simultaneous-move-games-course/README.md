@@ -39,7 +39,7 @@ Each unit states its learning objectives and its prerequisites, teaches the mate
 | 1 | Payoff tables and best replies | — |
 | 2 | Strict and weak dominance | 1; the theorem on mixed equilibria and exercise B3 also use 5, 6 |
 | 3 | Iterated deletion | 2; one theorem is completed in week 9 |
-| 4 | Rationalizability | 3; its key lemma is proved in week 9; exercise B3 uses 6 |
+| 4 | Rationalizability | 3; its key lemma is proved in week 9; exercise B3 uses 5 and 6 |
 | 5 | Independent mixtures and expected payoffs | 1 |
 | 6 | Verifying mixed equilibria by supports | 5 |
 | 7 | Existence of mixed equilibria | 6 |
