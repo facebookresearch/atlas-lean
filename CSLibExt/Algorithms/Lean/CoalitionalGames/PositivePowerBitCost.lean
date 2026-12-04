@@ -32,8 +32,9 @@ comparison per weight, and then runs `positivePowerAt` on the list that the capp
   and comparison.
 * `capped_operands_lt`: for a quota `q > 0`, after capping every number the subset-sum phase
   forms is below `2 q`: every capped weight is at most `q`, every entry of every saved list of
-  sums is at most `q - 1`, every shifted entry `z + xₖ` and the final sum `r + wᵢ'` are below
-  `2 q`, and so is the target `q - 1`. For `q = 0` the saved sum `0` is not below `2 q`
+  sums and its shift `z + xₖ` are below `2 q`, every entry of the final list is below `q`, and
+  the final sum `r + wᵢ'` is below `2 q`. (That every saved sum is at most the target `q - 1` is
+  `exactSubsetSumSums_mem`.) For `q = 0` the saved sum `0` is not below `2 q`
   (`not_capped_operands_lt_of_quota_zero`).
 * `bitCharge_le`: for a quota `q > 0`, the bit-charge bound below.
 
@@ -137,7 +138,9 @@ private theorem swing_capped_iff (w : List ℕ) (q : ℕ) (i : Fin w.length)
     rw [hs]
     omega
 
-/-- **Capping does not change the answer.** -/
+/-- **Capping does not change the answer.** For a positive quota `q`, capping the weights at the
+quota does not change the answer: `positivePowerCapped w q i` returns what `positivePower w q i`
+returns. -/
 theorem positivePowerCapped_ret (w : List ℕ) (q : ℕ) (hq : 0 < q) (i : Fin w.length) :
     (positivePowerCapped w q i).ret = (positivePower w q i).ret := by
   have hg : ∀ j', (capWeights w q).get j' = min (w.get ((capEquiv w q).symm j')) q := fun j' => by
@@ -165,6 +168,9 @@ theorem positivePowerCapped_ret (w : List ℕ) (q : ℕ) (hq : 0 < q) (i : Fin w
   cases h1 : (positivePower (capWeights w q) q (capEquiv w q i)).ret <;>
     cases h2 : (positivePower w q i).ret <;> simp_all
 
+/-- **The capped procedure decides positive power.** For a positive quota `q`,
+`positivePowerCapped w q i` returns `true` exactly when player `i` has positive Shapley–Shubik
+power in the weighted voting game `[q; w]`. -/
 theorem positivePowerCapped_ret_iff (w : List ℕ) (q : ℕ) (hq : 0 < q) (i : Fin w.length) :
     (positivePowerCapped w q i).ret = true ↔ 0 < shapleyFormula (weightedGame w.get q hq) i := by
   rw [positivePowerCapped_ret w q hq, positivePower_ret_iff]
@@ -185,11 +191,12 @@ theorem le_of_mem_capWeights {w : List ℕ} {q x : ℕ} (hx : x ∈ capWeights w
   obtain ⟨y, -, rfl⟩ := List.mem_map.1 hx
   exact min_le_right _ _
 
-/-- **Every operand of the subset-sum phase is below `2 q`, for `q > 0`.** Write `xs` for the
-capped weights of the players other than `i` and `Lₖ` for the list of sums the phase saves after
-`k` of them. Then every capped weight is at most `q`; for every `k < |xs|`, every entry `z` of
-`Lₖ` and its shift `z + xs[k]` are below `2 q`; every entry of the final list is below `q`; and
-the final sum `r + wᵢ'` of the computed maximum and `i`'s capped weight is below `2 q`. -/
+/-- **Every operand of the subset-sum phase is below `2 q`, for `q > 0`.** For a positive quota
+`q`, write `xs` for the capped weights of the players other than `i` and `Lₖ` for the list of sums
+the phase saves after `k` of them. Then every capped weight is at most `q`; for every
+`k < |xs|`, every entry `z` of `Lₖ` and its shift `z + xs[k]` are below `2 q`; every entry of the
+final list is below `q`; and the final sum `r + wᵢ'` of the computed maximum and `i`'s capped
+weight is below `2 q`. -/
 theorem capped_operands_lt (w : List ℕ) (q : ℕ) (hq : 0 < q) (i : Fin w.length) :
     let xs := otherWeights (capWeights w q) (capEquiv w q i)
     (∀ x ∈ capWeights w q, x ≤ q) ∧
