@@ -7,3 +7,7 @@ Closed operator graph families, relative perturbations, sectorial form represent
 - [Form holomorphic families](form-holomorphic-families/README.md)
 - [Form perturbation applications](form-perturbation-applications/README.md)
 - [Sectorial form foundations](sectorial-form-foundations/README.md)
+
+## Further statements
+
+- [Riesz projections and eigenvalue variation](riesz-projections-and-eigenvalue-variation/README.md)
