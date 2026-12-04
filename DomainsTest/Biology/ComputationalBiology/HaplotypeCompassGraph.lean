@@ -225,4 +225,111 @@ example : ¬ IsMWVRFeasible M0 (fun _ => 1) 0 := by
   revert e1 e2 e3
   cases h 0 <;> cases h 1 <;> cases h 2 <;> decide
 
+/-! ### Weighted costs, non-complete compass graphs and zero-weight edges -/
+
+/-- `M0` with every fragment read twice: compass weights `2`, `2` and `-2`. -/
+def M0d : Fin 6 → Fin 3 → Option Bool :=
+  ![![some false, some false, none], ![none, some false, some false],
+    ![some false, none, some true], ![some false, some false, none],
+    ![none, some false, some false], ![some false, none, some true]]
+
+/-- Fragments `[0, 0, -]`, `[-, 0, 0]`, `[0, -, 0]`, `[0, -, 1]`: `w(0, 2) = 1 - 1 = 0`. -/
+def Mz : Fin 4 → Fin 3 → Option Bool :=
+  ![![some false, some false, none], ![none, some false, some false],
+    ![some false, none, some false], ![some false, none, some true]]
+
+theorem dadj01 : (compassGraph M0d).Adj 0 1 := ⟨by decide, 0, by decide, by decide⟩
+theorem dadj12 : (compassGraph M0d).Adj 1 2 := ⟨by decide, 1, by decide, by decide⟩
+theorem dadj20 : (compassGraph M0d).Adj 2 0 := ⟨by decide, 2, by decide, by decide⟩
+theorem zadj20 : (compassGraph Mz).Adj 2 0 := ⟨by decide, 2, by decide, by decide⟩
+
+/-- Removing the zero-weight edge `s(0, 2)` of `Mz` costs `0`. -/
+example : IsMWERFeasible Mz 0 := by
+  refine ⟨{s(0, 2)}, ?_, by rw [Finset.sum_singleton]; decide, fun u c _ hc => hc ?_⟩
+  · intro e he
+    rw [Finset.coe_singleton, Set.mem_singleton_iff] at he
+    subst he
+    exact zadj20.symm
+  · refine ⟨fun _ => false, fun d _ => ?_⟩
+    have hd := d.adj
+    rw [deleteEdges_adj] at hd
+    have key : ∀ k l : Fin 3, k ≠ l → s(k, l) ≠ s(0, 2) → majorityPhase Mz k l = some true := by
+      decide
+    exact key _ _ hd.1.1 fun h => hd.2 (by simp [h])
+
+/-- Every edge of `M0d` costs `2`, so a budget of `1` removes nothing. -/
+example : ¬ IsMWERFeasible M0d 1 := by
+  rintro ⟨R, hR, hcost, hcyc⟩
+  have htwo : ∀ e ∈ R, (2 : ℤ) ≤ |edgeWeight M0d e| := by
+    intro e he
+    have hadj := hR (Finset.mem_coe.2 he)
+    revert hadj
+    refine Sym2.ind (fun k l => ?_) e
+    intro hadj
+    have key : ∀ k l : Fin 3, k ≠ l → (2 : ℤ) ≤ |weight M0d k l| := by decide
+    exact key k l hadj.1
+  have hcard := Finset.card_nsmul_le_sum R (fun e => |edgeWeight M0d e|) 2 htwo
+  have hR0 : R = ∅ := by
+    rw [← Finset.card_eq_zero]
+    simp only [nsmul_eq_mul] at hcard
+    omega
+  subst hR0
+  have g01 : ((compassGraph M0d).deleteEdges ↑(∅ : Finset (Sym2 (Fin 3)))).Adj 0 1 :=
+    (deleteEdges_adj ..).2 ⟨dadj01, by simp⟩
+  have g12 : ((compassGraph M0d).deleteEdges ↑(∅ : Finset (Sym2 (Fin 3)))).Adj 1 2 :=
+    (deleteEdges_adj ..).2 ⟨dadj12, by simp⟩
+  have g20 : ((compassGraph M0d).deleteEdges ↑(∅ : Finset (Sym2 (Fin 3)))).Adj 2 0 :=
+    (deleteEdges_adj ..).2 ⟨dadj20, by simp⟩
+  refine hcyc 0 (triangle g01 g12 g20) (triangle_isCycle g01 g12 g20) ?_
+  rintro ⟨h, hh⟩
+  have e1 := hh ⟨(0, 1), g01⟩ (by simp [triangle])
+  have e2 := hh ⟨(1, 2), g12⟩ (by simp [triangle])
+  have e3 := hh ⟨(2, 0), g20⟩ (by simp [triangle])
+  dsimp only at e1 e2 e3
+  rw [show majorityPhase M0d 0 1 = some true by decide] at e1
+  rw [show majorityPhase M0d 1 2 = some true by decide] at e2
+  rw [show majorityPhase M0d 2 0 = some false by decide] at e3
+  revert e1 e2 e3
+  cases h 0 <;> cases h 1 <;> cases h 2 <;> decide
+
+/-- With SNP weights `2`, a budget of `1` removes no SNP. -/
+example : ¬ IsMWVRFeasible M0 (fun _ => 2) 1 := by
+  rintro ⟨L, hL, h, hh⟩
+  have hL0 : L = ∅ := by
+    rw [← Finset.card_eq_zero]
+    simp only [Finset.sum_const, smul_eq_mul] at hL
+    omega
+  subst hL0
+  have e1 := hh (by simp) (by simp) adj01
+  have e2 := hh (by simp) (by simp) adj12
+  have e3 := hh (by simp) (by simp) adj20
+  rw [show majorityPhase M0 0 1 = some true by decide] at e1
+  rw [show majorityPhase M0 1 2 = some true by decide] at e2
+  rw [show majorityPhase M0 2 0 = some false by decide] at e3
+  revert e1 e2 e3
+  cases h 0 <;> cases h 1 <;> cases h 2 <;> decide
+
+/-- With SNP weights `2, 2, 1`, removing SNP `2` fits a budget of `1`. -/
+example : IsMWVRFeasible M0 ![2, 2, 1] 1 := by
+  refine ⟨{2}, by decide, fun _ => false, fun k l hk hl hkl => ?_⟩
+  have key : ∀ k l : Fin 3, k ≠ 2 → l ≠ 2 → k ≠ l → majorityPhase M0 k l = some true := by
+    decide
+  exact key k l (by simpa using hk) (by simpa using hl) hkl.1
+
+/-- SNPs `0` and `2` of `M2` share no fragment, so only the edge `s(0, 1)` constrains `h`. -/
+example : IsMWVRFeasible M2 (fun _ => 1) 0 := by
+  refine ⟨∅, by simp, fun k => decide (k = 1), fun k l _ _ hkl => ?_⟩
+  have key : ∀ k l : Fin 3, (k ≠ l ∧ ∃ i, M2 i k ≠ none ∧ M2 i l ≠ none) →
+      majorityPhase M2 k l = some (decide (k = 1) == decide (l = 1)) := by decide
+  exact key k l hkl
+
+/-- The zero-weight compass edge of `M4` has no majority-rule phasing, so it must be removed. -/
+example : ¬ IsMWVRFeasible M4 (fun _ => 1) 0 := by
+  rintro ⟨L, hL, h, hh⟩
+  have hL0 : L = ∅ := by simpa using hL
+  subst hL0
+  have e := hh (k := 0) (l := 1) (by simp) (by simp) ⟨by decide, 0, by decide, by decide⟩
+  rw [show majorityPhase M4 0 1 = none by decide] at e
+  cases e
+
 end DomainsTest.HaplotypeCompassGraph
