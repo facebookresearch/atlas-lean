@@ -1,5 +1,3 @@
-{
-  "rows": [
-    {"path": "MathlibExt/Algebra/Homology/PartialTotalAdjacentCore.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "b2e9817802fcabb915e5111cb973ff5d1949f3035192d6f634e638050be8d66f", "rationale": "ATLAS adds its copyright notice and compares adjacent chain/cochain interval charts using native component-map laws, explicit finite-index reflexivity and full equality witnesses on both sides of the functorial endpoint transport, retaining the uniform-stage isomorphism.", "upstream_commit": "9a495da20622876d4a72852b4de7e0921e976bc0", "upstream_sha256": "4ea0564d8bf4654fcf0b320537159f18643bf834db50fe67885f24f4f90821e6"}
-  ]
-}
+{"rows": [
+  {"path": "MathlibExt/Algebra/Homology/PartialTotalAdjacentCore.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "ed66e18ce57334bdf925388269564e0e13cc45e06a5a65b6cb85500bda9857de", "rationale": "The partial-total adjacent-stage charts retain their original maps, statements, proof bodies, worlds and source credits. Mathematical docstrings now state the exact upper/lower chart, cochain-extension and interval-component equations, including common-endpoint transport before the successor lower chart.", "upstream_commit": "9a495da20622876d4a72852b4de7e0921e976bc0", "upstream_sha256": "4ea0564d8bf4654fcf0b320537159f18643bf834db50fe67885f24f4f90821e6"}
+]}

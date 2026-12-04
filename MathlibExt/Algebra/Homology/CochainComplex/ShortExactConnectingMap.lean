@@ -30,7 +30,7 @@ open CategoryTheory CategoryTheory.Limits
 
 universe v u
 
-namespace CochainComplex
+namespace CategoryTheory.ShortComplex.ShortExact
 
 variable {C : Type u} [Category.{v} C] [Abelian C]
 
@@ -38,7 +38,7 @@ set_option backward.defeqAttrib.useBackward true in
 set_option backward.isDefEq.respectTransparency false in
 /-- The connecting morphism of an actual degreewise split short exact sequence
 is the homology shift map of its native splitting cocycle. -/
-theorem shortExact_delta_eq_shiftMap_homOfDegreewiseSplit
+theorem δ_eq_shiftMap_homOfDegreewiseSplit
     {S : ShortComplex (CochainComplex C ℤ)}
     (hS : S.ShortExact)
     (σ : ∀ i, (S.map
@@ -176,12 +176,18 @@ theorem shortExact_delta_eq_shiftMap_homOfDegreewiseSplit
   rw [← cancel_epi (S.X₃.homologyπ n)]
   exact hδ.trans hshift.symm
 
+end CategoryTheory.ShortComplex.ShortExact
+
+namespace CochainComplex
+
+variable {C : Type u} [Category.{v} C] [Abelian C]
+
 set_option backward.isDefEq.respectTransparency false in
 set_option backward.isDefEq.respectTransparency.types false in
 /-- The native mapping-cone triangle connecting map induces the ordinary
 short-exact-sequence connecting map after the actual cone-to-quotient map. -/
 @[reassoc]
-theorem mappingCone.shiftMap_eq_shortExact_delta
+theorem mappingCone.shiftMap_eq_shortExact_δ
     (S : ShortComplex (CochainComplex C ℤ)) (hS : S.ShortExact)
     (n n' : ℤ) (hnn' : n + 1 = n') :
     (HomologicalComplex.homologyFunctor C (ComplexShape.up ℤ) 0).shiftMap
@@ -245,7 +251,9 @@ def mappingCone.middleIsoCone
     CochainComplex.mappingCone (a.inv ≫ S.f) ≅ CochainComplex.mappingCone S.f :=
   (HomotopyCategory.composableArrowsFunctor C).mapIso (mappingCone.middleIsoArrow S T a)
 
-/-- Compatibility of the cone connecting cochain with transport of its source. -/
+/-- The source-transport cone isomorphism followed by the original triangle boundary
+equals the transported triangle boundary followed by the shifted inverse
+source isomorphism `a.inv⟦1⟧'`. -/
 @[reassoc]
 theorem mappingCone.middleIsoCone_triangle
     (S T : ShortComplex (CochainComplex C ℤ)) (a : S.X₁ ≅ T.X₂) :
@@ -268,7 +276,7 @@ theorem mappingCone.middleIsoCone_compTriangle
       ((mappingCone.triangle (a.inv ≫ S.f)).mor₃ ≫
         (mappingCone.inr T.f)⟦(1 : ℤ)⟧') = _
   apply (cancel_epi (mappingCone.middleIsoCone S T a).hom).1
-  simp only [Category.assoc, Iso.hom_inv_id_assoc, Functor.map_comp]
+  simp only [Iso.hom_inv_id_assoc, Functor.map_comp]
   rw [mappingCone.middleIsoCone_triangle_assoc S T a]
   have ha := congrArg (CategoryTheory.shiftFunctor (CochainComplex C ℤ) (1 : ℤ)).map
     a.inv_hom_id
@@ -294,7 +302,7 @@ theorem mappingCone.middleIsoCone_compTriangle_homology
   change (H.shift n).map (mappingCone.middleIsoCone S T a).inv ≫ H.shiftMap _ n n'
       (by omega) = _
   rw [← CategoryTheory.Functor.shiftMap_comp', mappingCone.middleIsoCone_compTriangle,
-    CategoryTheory.Functor.shiftMap_comp, mappingCone.shiftMap_eq_shortExact_delta S hS n n' hnn']
+    CategoryTheory.Functor.shiftMap_comp, mappingCone.shiftMap_eq_shortExact_δ S hS n n' hnn']
   have hmap : (H.shift n').map (a.hom ≫ mappingCone.inr T.f) =
       HomologicalComplex.homologyMap (a.hom ≫ mappingCone.inr T.f) n' := rfl
   rw [hmap, HomologicalComplex.homologyMap_comp]

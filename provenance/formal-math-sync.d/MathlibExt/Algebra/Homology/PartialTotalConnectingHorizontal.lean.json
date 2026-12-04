@@ -1,5 +1,3 @@
-{
-  "rows": [
-    {"backport": "pending", "disposition": "diverged", "path": "MathlibExt/Algebra/Homology/PartialTotalConnectingHorizontal.lean", "published_sha256": "10e88d1ba11541554ee370029b3114f6424484ff922f6d196b8d5631194dae00", "rationale": "ATLAS factors the native split-sequence characteristic into a reusable module and derives the supported-degree comparison from the general signed-row equality.", "upstream_commit": "c61a9e819319f9ed30f2b8182c6af3c9f3db49ee", "upstream_sha256": "2955a1937a82a6de8cadbd4abdb46acabc94dde817d13783e269a5ed083e9845"}
-  ]
-}
+{"rows": [
+  {"backport": "pending", "disposition": "diverged", "path": "MathlibExt/Algebra/Homology/PartialTotalConnectingHorizontal.lean", "published_sha256": "3a3813cac2170ce3db55b7ee318e7c466d6111f8b02194188d64377cd719965a", "rationale": "The original general comparison between the successor connecting morphism followed by the preceding-row quotient and the horizontal row homology map is retained with its signed-row coordinates, proof, hypotheses and source credits. Remove the unused inlined specified-degree wrapper, migrate the proof to the canonical ShortExact δ theorem and generated horizontal-map equation, and correct the mathematical overview and comparison docstring to include the quotient.", "upstream_commit": "c61a9e819319f9ed30f2b8182c6af3c9f3db49ee", "upstream_sha256": "2955a1937a82a6de8cadbd4abdb46acabc94dde817d13783e269a5ed083e9845"}
+]}

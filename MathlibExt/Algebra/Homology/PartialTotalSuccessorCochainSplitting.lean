@@ -52,7 +52,10 @@ noncomputable def partialTotalSuccessorCochainSplitting
     (fun k => B.partialTotalSuccDegreeSplitting m k) i
 
 set_option backward.isDefEq.respectTransparency false in
-/-- Supported section component of the successor cochain splitting. -/
+/-- At supported cochain degree `−k`, the successor splitting section is
+heterogeneously equal to the raw new-row section
+`partialTotalRowQuotientSectionF (m + 1) k`, preceded by the row extension chart
+and followed by the inverse successor-stage extension chart. -/
 theorem partialTotalSuccessorCochainSplitting_s (m k : ℕ) :
     HEq
       (B.partialTotalSuccessorCochainSplitting m
@@ -120,7 +123,10 @@ theorem partialTotalSuccessorCochainSplitting_s (m k : ℕ) :
   exact hWrapper.trans hWhole'
 
 set_option backward.isDefEq.respectTransparency false in
-/-- Supported retraction component of the successor cochain splitting. -/
+/-- At `i = −k`, the successor splitting retraction is heterogeneously equal to
+the raw previous-stage retraction `partialTotalSuccRetractionF m k`, preceded by
+the successor-stage extension chart and followed by the inverse preceding-stage
+extension chart. -/
 theorem partialTotalSuccessorCochainSplitting_r
     (m k : ℕ) {i : ℤ}
     (h : ComplexShape.embeddingDownNat.f k = i) :

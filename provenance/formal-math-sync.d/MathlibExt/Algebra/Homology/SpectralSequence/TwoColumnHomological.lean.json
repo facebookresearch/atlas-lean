@@ -1,5 +1,3 @@
-{
-  "rows": [
-    {"backport": "pending", "disposition": "diverged", "path": "MathlibExt/Algebra/Homology/SpectralSequence/TwoColumnHomological.lean", "published_sha256": "242cee47c5156482607f48609db4815a0ba9dc669cd075fb6428005882d1b1e1", "rationale": "ATLAS adds its copyright notice, makes outgoing shape vanishing independent of the two-column hypothesis, and exposes the finite survivor recursion equations.", "upstream_commit": "9a495da20622876d4a72852b4de7e0921e976bc0", "upstream_sha256": "82fe9967132860b39b4673153e41c9952677c84095b9e5c3f97a5602941a2392"}
-  ]
-}
+{"rows": [
+  {"backport": "pending", "disposition": "diverged", "path": "MathlibExt/Algebra/Homology/SpectralSequence/TwoColumnHomological.lean", "published_sha256": "64828fa9596546bb51fa7a549ce428c1b3058e82042971b4e2640b79ee083fb6", "rationale": "The original two-column survivor condition, page propagation and finite-page isomorphisms retain their statements, hypotheses, worlds, proofs and source credits. Remove the unlanded forwarding alias and use the canonical hypothesis-free outgoing-differential theorem in the existing page-successor proof.", "upstream_commit": "9a495da20622876d4a72852b4de7e0921e976bc0", "upstream_sha256": "82fe9967132860b39b4673153e41c9952677c84095b9e5c3f97a5602941a2392"}
+]}

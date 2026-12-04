@@ -66,9 +66,6 @@ namespace IsTwoColumnAtTwo
 
 variable {E}
 
-/-- The hypothesis-free outgoing-zero theorem under its original namespace. -/
-alias page_d_from_survivor_eq_zero :=
-  CategoryTheory.SpectralSequence.IncreasingHomological.page_d_from_survivor_eq_zero
 
 /-- Let C be abelian and E an increasing homological spectral sequence indexed by (p,q)∈ℕ², starting
 at page one and with page-r differential of bidegree (-r,r−1). Assume E^2_{p,q}=0 whenever p≥2.
@@ -120,7 +117,8 @@ noncomputable def pageSuccIso (h : IsTwoColumnAtTwo E)
   let K := E.page r
   (K.iCyclesIso (p, q)
       ((ComplexShape.spectralSequenceNat ⟨-r, r - 1⟩).next (p, q)) rfl
-      (page_d_from_survivor_eq_zero E k p q hp _)).symm ≪≫
+      (CategoryTheory.SpectralSequence.IncreasingHomological.
+        page_d_from_survivor_eq_zero E k p q hp _)).symm ≪≫
     K.isoHomologyπ
       ((ComplexShape.spectralSequenceNat ⟨-r, r - 1⟩).prev (p, q))
       (p, q) rfl (h.page_d_to_survivor_eq_zero k p q hp _) ≪≫

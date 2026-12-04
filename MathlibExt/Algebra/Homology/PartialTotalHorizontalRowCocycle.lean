@@ -401,8 +401,6 @@ noncomputable def partialTotalHorizontalRowHomology (m q : ℕ) :
         ComplexShape.embeddingDownNat.f (m + q) =
           -((m + q : ℕ) : ℤ) by rfl)).hom
 
-/-- Compatibility name for the generated horizontal-row homology equation. -/
-alias partialTotalHorizontalRowHomology_eq := partialTotalHorizontalRowHomology.eq_def
 
 end Homology
 

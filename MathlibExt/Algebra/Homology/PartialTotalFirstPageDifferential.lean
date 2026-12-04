@@ -91,8 +91,9 @@ theorem partialTotalSpectralSequenceFirstPage_d_eq (m q : ℕ) :
     Iso.hom_inv_id_assoc, Iso.hom_inv_id, Category.comp_id]
 
 set_option backward.isDefEq.respectTransparency false in
-/-- The actual first-page row differential is the ordinary successor
-connecting map, in the original signed-row coordinates and all natural bidegrees. -/
+/-- The first-page row differential equals the successor connecting morphism
+followed by the preceding-row quotient, in signed-row homology coordinates,
+for every natural bidegree. -/
 theorem partialTotalE₁RowDifferential_eq_connectingDifferential (m q : ℕ) :
     B.partialTotalE₁RowDifferential m q = B.partialTotalE₁ConnectingDifferential m q := by
   let X := B.partialTotalSpectralObject
