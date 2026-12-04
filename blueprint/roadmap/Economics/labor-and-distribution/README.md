@@ -16,11 +16,12 @@ Labor supply and human capital, wage decompositions, flows between employment an
 - [On-the-job search and self-fulfilling unemployment cycles](on-the-job-search-and-self-fulfilling-unemployment-cycles/README.md)
 - [Persistent inequality with missing credit markets](persistent-inequality-with-missing-credit-markets/README.md)
 - [Pigou–Dalton principle of transfers](pigou-dalton-principle-of-transfers/README.md)
+- [Search frictions, matching and efficiency](search-frictions-matching-and-efficiency/README.md)
 - [Single-index representation of multidimensional types](single-index-representation-of-multidimensional-types/README.md)
-- [Sorting under directed search](sorting-under-directed-search/README.md)
 - [Steady-state unemployment](steady-state-unemployment/README.md)
 - [Strategic wage bargaining with on-the-job search](strategic-wage-bargaining-with-on-the-job-search/README.md)
 - [Wage posting with private productivity and firm dynamics](wage-posting-with-private-productivity-and-firm-dynamics/README.md)
+- [Wealth and income distribution](wealth-and-income-distribution/README.md)
 
 - [The dissimilarity index is a total-variation distance](dissimilarity-index-is-a-total-variation-distance.md)
 - [Mathematical labor economics, search and distribution, 2001–2026: a bibliography](bibliography-2001-2026-labor.md)

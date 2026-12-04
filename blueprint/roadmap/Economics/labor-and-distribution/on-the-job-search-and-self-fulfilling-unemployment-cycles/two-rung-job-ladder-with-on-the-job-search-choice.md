@@ -19,7 +19,11 @@ Wages are those of sequential auctions with offer matching, which the source's e
 
 $$\underline w_t = p\Bigl[b\,\frac{r + \lambda(\Omega_t)m(\theta_t) + \delta}{r + \delta} - \frac{\lambda(\Omega_t)m(\theta_t)}{r + \delta}\,\underline y + \Omega_t k\Bigr], \qquad \bar w_t = p\bar y,$$
 
-and the stocks evolve by $\dot\gamma_t = u_t m(\theta_t) - \gamma_t[\delta + \lambda(\Omega_t)m(\theta_t)]$ and $\dot\xi_t = \gamma_t\lambda(\Omega_t)m(\theta_t) - \delta\xi_t$.
+and the stocks evolve by
+
+$$\dot\gamma_t = u_t m(\theta_t) - \gamma_t[\delta + \lambda(\Omega_t)m(\theta_t)]$$
+
+and $\dot\xi_t = \gamma_t\lambda(\Omega_t)m(\theta_t) - \delta\xi_t$.
 
 ## Depends on
 
