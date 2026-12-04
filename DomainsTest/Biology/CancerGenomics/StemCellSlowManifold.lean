@@ -9,11 +9,13 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import Domains.Biology.CancerGenomics.StemCellSlowManifold
+import Mathlib.Analysis.Calculus.ContDiff.Basic
 import Mathlib.Tactic.NormNum
 
 /-! Tests for the cancer stem cell slow manifold with the linear volume limitation
 `F(n) = (1 - n)⁺`: exact values of `v*_α`, `v_α(u)`, `f(u)` and of the minimal speed `σ*(α)` in the
-regimes `α < 1`, `α = 1` and `α > 1`, and instances of the general theorems. -/
+regimes `α < 1`, `α = 1` and `α > 1`, instances of the general theorems, and concrete invasion data
+and solutions of the reduced equation (`IsInvasionData`, `IsReducedSolution`). -/
 
 @[expose] public section
 
@@ -188,5 +190,52 @@ example (φ : ℝ → ℝ) : ¬ IsTravellingFront VolumeLimitation.linear (1 / 4
   rw [(vStar_spec VolumeLimitation.linear (by norm_num : (0 : ℝ) < 1 / 4)).2.2,
     min_eq_left (by norm_num)]
   norm_num
+
+/-! The stem-cell density and the total density at the point `(3 / 8, 3 / 8)` of the slow manifold
+for `α = 1 / 2`. -/
+
+example : stemDensity VolumeLimitation.linear (1 / 2) (3 / 4) = 3 / 8 := by
+  change (3 / 4 : ℝ) - max (1 - 3 / 4) 0 * (3 / 4) / (1 / 2) = 3 / 8
+  norm_num
+
+example : totalDensity VolumeLimitation.linear (1 / 2) (3 / 8) = 3 / 4 := by
+  have h : slowManifoldGraph VolumeLimitation.linear (1 / 2) (3 / 8) = 3 / 8 := by
+    rw [((linear_slowManifold (by norm_num : (0 : ℝ) < 1 / 2)).2 (3 / 8)
+        ⟨by norm_num, by norm_num⟩).1,
+      show (1 - 1 / 2 : ℝ) ^ 2 + 4 * (1 / 2) * (3 / 8) = 1 ^ 2 by norm_num,
+      Real.sqrt_sq (by norm_num)]
+    norm_num
+  rw [slowManifoldGraph] at h
+  rw [eq_add_of_sub_eq h]
+  norm_num
+
+/-! Invasion initial data and solutions of the reduced equation (non-vacuity): the clamped ramp
+`u₀(x) = max(0, min(1, -x))` is invasion data, and the constant states `u = 0` and, for `α > 0`,
+`u = 1` are solutions. -/
+
+example : IsInvasionData (fun x ↦ max 0 (min 1 (-x))) := by
+  unfold IsInvasionData
+  refine ⟨continuous_const.max (continuous_const.min continuous_neg), fun a b hab ↦ ?_,
+    fun x ↦ ⟨le_max_left _ _, max_le zero_le_one (min_le_left _ _)⟩, ?_, 0, fun x hx ↦ ?_⟩
+  · exact max_le_max le_rfl (min_le_min le_rfl (neg_le_neg hab))
+  · refine tendsto_const_nhds.congr' ?_
+    filter_upwards [Filter.eventually_le_atBot (-1)] with x hx
+    rw [min_eq_left (le_neg.mpr hx), max_eq_right zero_le_one]
+  · change max 0 (min 1 (-x)) = 0
+    rw [min_eq_right ((neg_nonpos.mpr hx.le).trans zero_le_one), max_eq_left (neg_nonpos.mpr hx.le)]
+
+example (F : VolumeLimitation) (α d : ℝ) : IsReducedSolution F α d (fun _ ↦ 0) (fun _ _ ↦ 0) := by
+  unfold IsReducedSolution
+  refine ⟨continuousOn_const, fun _ ↦ rfl, fun _ _ _ ↦ ⟨le_rfl, zero_le_one⟩, fun τ _ ↦
+    ⟨contDiff_const, fun x ↦ ?_⟩⟩
+  simpa [reaction] using hasDerivAt_const τ (0 : ℝ)
+
+example (F : VolumeLimitation) {α : ℝ} (hα : 0 < α) (d : ℝ) :
+    IsReducedSolution F α d (fun _ ↦ 1) (fun _ _ ↦ 1) := by
+  unfold IsReducedSolution
+  refine ⟨continuousOn_const, fun _ ↦ rfl, fun _ _ _ ↦ ⟨zero_le_one, le_rfl⟩, fun τ _ ↦
+    ⟨contDiff_const, fun x ↦ ?_⟩⟩
+  have h1 : reaction F α 1 = 0 := (reaction_fisherKPP F hα).2.1
+  simpa [h1] using hasDerivAt_const τ (1 : ℝ)
 
 end DomainsTest.Biology.CancerGenomics.StemCellSlowManifold
