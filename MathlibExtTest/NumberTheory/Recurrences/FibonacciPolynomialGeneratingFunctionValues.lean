@@ -35,10 +35,18 @@ example :
   apply (fibonacciPolyGenFun_mem_intPoly_iff (a := 4) (b := 2)
     (by decide) (by decide) (by decide) (-2 * RatFunc.X)).2
   refine Or.inr ⟨1, by decide, ?_⟩
-  change -2 * RatFunc.X = -ι (𝔽[4, 2] (0 + 2)) / (((2 : ℕ) : RatFunc ℚ) * ι (𝔽[4, 2] 1))
-  simp [generalizedFibonacciPolynomial]
-  have h2 : (2 : RatFunc ℚ) ≠ 0 := two_ne_zero
-  field_simp [h2]
+  have hF2 : 𝔽[4, 2] 2 = C (4 : ℤ) * X := by
+    rw [show (2 : ℕ) = 0 + 2 by rfl, generalizedFibonacciPolynomial_add_two,
+      generalizedFibonacciPolynomial_zero, generalizedFibonacciPolynomial_one]
+    simp
+  have hF1 : 𝔽[4, 2] 1 = 1 := generalizedFibonacciPolynomial_one ..
+  have h1 : (ι (1 : ℤ[X]) : RatFunc ℚ) = 1 := by rw [Polynomial.map_one, map_one]
+  have h4 : (ι (C (4 : ℤ) * X) : RatFunc ℚ) = 4 * RatFunc.X := by
+    rw [Polynomial.map_mul, Polynomial.map_C, Polynomial.map_X, eq_intCast, Int.cast_ofNat,
+      map_mul, RatFunc.algebraMap_C, ← RatFunc.algebraMap_eq_C, map_ofNat, RatFunc.algebraMap_X]
+  have h2 : ((2 : ℕ) : RatFunc ℚ) ≠ 0 := Nat.cast_ne_zero.mpr (by decide)
+  change -2 * RatFunc.X = -ι (𝔽[4, 2] 2) / (((2 : ℕ) : RatFunc ℚ) * ι (𝔽[4, 2] 1))
+  rw [hF2, hF1, h1, mul_one, eq_div_iff h2, h4]
   ring
 
 example :
@@ -78,10 +86,8 @@ example :
     exact RatFunc.algebraMap_ne_zero hpoly
   have hq : algebraMap ℚ[X] (RatFunc ℚ) (-(C (4 : ℚ) * X + 1) * P.map (Int.castRingHom ℚ)) =
       algebraMap ℚ[X] (RatFunc ℚ) 1 := by
-    simp only [map_mul, map_neg, map_add, RatFunc.algebraMap_C, RatFunc.algebraMap_X, map_one,
-      map_ofNat]
-    rw [← hP]
-    field_simp [hne]
+    simp only [map_mul, map_neg, map_add, RatFunc.algebraMap_X, map_one, map_ofNat]
+    rw [← hP, mul_one_div, div_self hne]
   have hpoly := RatFunc.algebraMap_injective ℚ hq
   have hev := congrArg (·.eval (-1 / 4)) hpoly
   simp only [eval_mul, eval_neg, eval_add, eval_C, eval_X, eval_one] at hev
@@ -95,10 +101,15 @@ example :
   apply (lucasPolyGenFun_mem_intPoly_iff (a := 4) (b := 2)
     (by decide) (by decide) (by decide) (-RatFunc.X)).2
   refine Or.inl ⟨0, Or.inr (Or.inr ?_)⟩
+  have h4 : (ι (C (4 : ℤ) * X) : RatFunc ℚ) = 4 * RatFunc.X := by
+    rw [Polynomial.map_mul, Polynomial.map_C, Polynomial.map_X, eq_intCast, Int.cast_ofNat,
+      map_mul, RatFunc.algebraMap_C, ← RatFunc.algebraMap_eq_C, map_ofNat, RatFunc.algebraMap_X]
+  have h2_int : (ι (2 : ℤ[X]) : RatFunc ℚ) = 2 := by rw [Polynomial.map_ofNat, map_ofNat]
+  have hden2 : ((2 : ℕ) : RatFunc ℚ) * (2 : RatFunc ℚ) ≠ 0 :=
+    mul_ne_zero (Nat.cast_ne_zero.mpr (by decide)) two_ne_zero
   change -RatFunc.X = -ι (𝕃[4, 2] 1) / (((2 : ℕ) : RatFunc ℚ) * ι (𝕃[4, 2] 0))
-  simp [generalizedFibonacciPolynomial]
-  have h2 : (2 : RatFunc ℚ) ≠ 0 := two_ne_zero
-  field_simp [h2]
+  rw [generalizedFibonacciPolynomial_one, generalizedFibonacciPolynomial_zero, h2_int,
+    eq_div_iff hden2, h4]
   ring
 
 -- Negative test for `lucasPolyGenFun_mem_intPoly_iff`: `q = 1` does not yield an integer poly.
@@ -127,10 +138,8 @@ example :
     exact RatFunc.algebraMap_ne_zero hpoly
   have hq : algebraMap ℚ[X] (RatFunc ℚ) (-(C (4 : ℚ) * X + 1) * P.map (Int.castRingHom ℚ)) =
       algebraMap ℚ[X] (RatFunc ℚ) (2 - C (4 : ℚ) * X) := by
-    simp only [map_mul, map_neg, map_add, map_sub, RatFunc.algebraMap_C, RatFunc.algebraMap_X,
-      map_one, map_ofNat]
-    rw [← hP]
-    field_simp [hne]
+    simp only [map_mul, map_neg, map_add, map_sub, RatFunc.algebraMap_X, map_one, map_ofNat]
+    rw [← hP, mul_div_cancel₀ _ hne]
     ring
   have hpoly := RatFunc.algebraMap_injective ℚ hq
   have hev := congrArg (·.eval (-1 / 4)) hpoly
