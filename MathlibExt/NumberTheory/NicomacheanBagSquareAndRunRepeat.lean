@@ -128,7 +128,7 @@ private theorem sum_flatMap_range' (l : List ℕ) (m : ℕ) (g : ℝ → ℝ) (h
 private theorem bagList_sum (m : ℕ) :
     (bagList m).sum = ((m : ℝ) * ((m : ℝ) + 1) / 2) ^ 2 := by
   have h := sum_flatMap_range' (List.range' 1 m) m id (fun i : ℕ => (i : ℝ))
-    (fun i j => by push_cast; ring)
+    (fun i j => by push_cast; rfl)
   rw [List.map_id] at h
   dsimp [bagList]
   rw [h, range'_one_sum m, sq]
@@ -314,7 +314,7 @@ private theorem sqrt_factor_secondDifference_tendsto :
     change c * ((1 - (m : ℝ)⁻¹) / (S + (a + b * (m : ℝ)⁻¹))) = f m - L m
     rw [hf_eq]
     dsimp [L]
-    rw [← mul_sub, ← hdiff_eq, ← mul_assoc, div_eq_iff hden_pos.ne']
+    rw [← mul_sub, ← hdiff_eq, ← mul_assoc, ← mul_div_assoc, div_eq_iff hden_pos.ne']
     have hkey : ((m : ℝ) - 1) * (m : ℝ) * (S - (a + b * (m : ℝ)⁻¹)) * (S + (a + b * (m : ℝ)⁻¹)) =
         ((m : ℝ) - 1) * (m : ℝ) * (c * (m : ℝ)⁻¹ ^ 2) := by
       linear_combination ((m : ℝ) - 1) * (m : ℝ) * hdiff_sq
@@ -675,10 +675,7 @@ private theorem jSeq_surj {j : ℕ} (hj : 0 < j) (d : ℕ) (hd : 2 * j ^ 2 + 3 *
   have hu_pos : 0 < u := by dsimp [u]; omega
   have hpell : u ^ 2 - 2 * (V : ℤ) ^ 2 = -7 := by
     have hdZ : (d : ℤ) ^ 2 = 2 * (j : ℤ) ^ 2 + 3 * (j : ℤ) + 2 := by exact_mod_cast hd.symm
-    have hV_cast : (V : ℤ) = 2 * (d : ℤ) := by
-      dsimp [V]
-      rw [Nat.cast_mul]
-      norm_num
+    have hV_cast : (V : ℤ) = 2 * (d : ℤ) := by exact_mod_cast (rfl : V = 2 * d)
     dsimp [u]
     rw [hV_cast]
     linear_combination -8 * hdZ
@@ -728,7 +725,6 @@ private theorem generatingFunction_j_aux (f : ℕ → ℤ)
       coeff_mk, coeff_X_pow, coeff_X, coeff_one]
     norm_num
     rw [h0]
-    norm_num
   · simp only [F, map_add, map_sub, map_neg, coeff_ofNat_mul, coeff_X_pow_mul',
       coeff_mk, coeff_X_pow, coeff_X, coeff_one]
     norm_num
@@ -790,7 +786,6 @@ private theorem generatingFunction_m_aux (f : ℕ → ℤ)
       coeff_mk, coeff_X_pow, coeff_X, coeff_one]
     norm_num
     rw [h0]
-    norm_num
   · simp only [F, map_add, map_sub, coeff_ofNat_mul, coeff_X_pow_mul',
       coeff_mk, coeff_X_pow, coeff_X, coeff_one]
     norm_num
@@ -909,6 +904,7 @@ theorem nicomachean_bagSquare_root_secondDifference_tendsto :
     have h0 : ρ m = t m := bagRoot_sSup_eq hm
     have h1 : ρ (m + 1) = t (m + 1) := bagRoot_sSup_eq (by omega)
     have h2 : ρ (m + 2) = t (m + 2) := bagRoot_sSup_eq (by omega)
+    change t (m + 2) - 2 * t (m + 1) + t m = ρ (m + 2) - 2 * ρ (m + 1) + ρ m
     rw [h0, h1, h2]
   exact ⟨ht_lim, hs_lim, ht_lim.congr' hev⟩
 
