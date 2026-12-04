@@ -40,10 +40,11 @@ is won by `σ` or by `τ`.
 
 ## Proof
 
-Let `d` be the largest priority, `p` the player who wins the plays whose largest recurring
-priority is `d`, and `A` the attractor for `p` of the positions of priority `d`. The complement
-of `A` is a trap for `p`, so it carries a subgame with fewer positions, which by induction has
-one positional strategy for each player covering all of its positions.
+In a game with finitely many positions, at least one, let `d` be the largest priority, `p` the
+player who wins the plays whose largest recurring priority is `d`, and `A` the attractor for `p`
+of the positions of priority `d`. The complement of `A` is a trap for `p`, so it carries a subgame
+with fewer positions, which by induction has one positional strategy for each player covering all
+of its positions.
 
 * If the opponent's strategy wins from no position of that subgame, `p` wins everywhere: it
   follows the attractor strategy in `A` and its strategy of the subgame outside `A`. A play that
@@ -187,8 +188,9 @@ private theorem wonBy_favored {G : ParityGame Pos} {d : ℕ} (hd : ∀ v, G.prio
 
 /-! ## Zielonka's induction step -/
 
-/-- The step of Zielonka's induction: if every proper subgame is positionally determined with
-one strategy for each player, so is the game, for the player favored by its largest priority. -/
+/-- The step of Zielonka's induction, in a game with finitely many positions: if every proper
+subgame is positionally determined with one strategy for each player, so is the game, for the
+player favored by its largest priority. -/
 private theorem step [Finite Pos] (G : ParityGame Pos)
     (ih : ∀ (U : Set Pos) (hU : ∀ v ∈ U, ∃ w, G.Move v w ∧ w ∈ U), U ≠ Set.univ →
       ∀ p : Player, ∃ (σ : (G.subgame U hU).PositionalStrategy p)
@@ -367,9 +369,9 @@ private theorem aux (n : ℕ) : ∀ {Pos : Type u} [Finite Pos], Nat.card Pos = 
     · subst h
       exact swap key
 
--- One positional strategy for each player, together winning from every position: Zielonka's
--- recursion (`aux`). With `disjoint_winningRegion`, each wins from every position of its winning
--- region.
+-- In a parity game with finitely many positions, one positional strategy for each player,
+-- together winning from every position: Zielonka's recursion (`aux`). With
+-- `disjoint_winningRegion`, each wins from every position of its winning region.
 theorem exists_forall_winsFrom_or_winsFrom [Finite Pos] (G : ParityGame Pos) (p : Player) :
     ∃ (σ : G.PositionalStrategy p) (τ : G.PositionalStrategy p.opponent),
       ∀ v, WinsFrom σ v ∨ WinsFrom τ v :=

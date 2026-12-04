@@ -41,9 +41,11 @@ Main results:
   attractor strategy reaches `T` within `n` moves; on a finite arena it forces a visit to `T`
   from every position of the attractor.
 * `attractorStrategy_reaches_of_conformsOn` and
-  `attractorStrategy_reaches_of_mem_attractor_of_conformsOn`: the same holds for a play that
-  follows the attractor strategy only at the positions of `p` in the attractor outside `T`, as
-  one following a strategy glued from the attractor strategy and other strategies does.
+  `attractorStrategy_reaches_of_mem_attractor_of_conformsOn`: a play that follows the attractor
+  strategy only at the positions of `p` in the attractor outside `T`, as one following a strategy
+  glued from the attractor strategy and other strategies does, also visits `T`: from the `n`-th
+  stage at one of its first `n` positions, and, on a finite arena, from every position of the
+  attractor.
 * `isTrap_compl_attractor`: the complement of an attractor is a trap for the attracting player,
   and `IsTrap.trapStrategy_stays` keeps the opponent in a trap forever, so from outside the
   attractor no strategy of `p` forces a visit to `T` (`not_forcesReach_of_notMem_attractor`).
@@ -53,8 +55,8 @@ Main results:
   the complement of the attractor is the largest such trap; `isTrap_winningRegion`: a winning
   region of `p` is a trap for the opponent.
 
-These are the ingredients of Zielonka's proof of positional determinacy, in
-`CSLibExt.Computability.Games.ParityDeterminacy`.
+These are the ingredients of Zielonka's proof of positional determinacy for games with finitely
+many positions, in `CSLibExt.Computability.Games.ParityDeterminacy`.
 
 ## References
 
