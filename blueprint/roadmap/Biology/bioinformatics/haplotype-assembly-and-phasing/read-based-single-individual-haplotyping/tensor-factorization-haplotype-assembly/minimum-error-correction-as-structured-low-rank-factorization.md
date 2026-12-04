@@ -1,6 +1,6 @@
 # Minimum error correction as structured low-rank factorization
 
-Consider $m$ variant sites, $k \ge 1$ haplotypes and $n$ reads. Encode each allele as a standard basis vector in $\{0,1\}^4$ (so biallelic and polyallelic sites are handled uniformly). The reads form a binary tensor $\mathcal R \in \{0,1\}^{n \times m \times 4}$, whose fibre $\mathcal R_{ij:}$ is the allele of read $i$ at site $j$ (zero if uncovered), and the haplotypes a tensor $\mathcal V \in \{0,1\}^{m \times k \times 4}$, whose fibre $\mathcal V_{jp:}$ is the allele of haplotype $p$ at site $j$. Let $\Omega_i$ be the fibres $(i,j)$ at the sites $j$ covered by read $i$, $\Omega = \bigcup_i \Omega_i$, $P_\Omega$ the projection keeping the entries of the fibres in $\Omega$ and zeroing the others, $d(\cdot,\cdot) \in \{0,1\}$ the mismatch indicator on covered fibres, and $\bar R \in \{0,1\}^{n \times 4m}$, $\bar V \in \{0,1\}^{4m \times k}$ the mode-1 unfoldings.
+Consider $m$ variant sites, $k \ge 1$ haplotypes and $n$ reads. Encode each allele as a standard basis vector in $\{0,1\}^4$ (so biallelic and polyallelic sites are handled uniformly). The reads form a binary tensor $\mathcal R \in \{0,1\}^{n \times m \times 4}$, whose fibre $\mathcal R_{ij:}$ is the allele of read $i$ at site $j$ (zero if uncovered), and the haplotypes a tensor $\mathcal V \in \{0,1\}^{m \times k \times 4}$, whose fibre $\mathcal V_{jp:}$ is the allele of haplotype $p$ at site $j$. Let $\Omega_i$ be the fibres $(i,j)$ at the sites $j$ covered by read $i$, $\Omega = \bigcup_i \Omega_i$, and $P_\Omega$ the projection keeping the entries of the fibres in $\Omega$ and zeroing the others. For fibres $a_1, a_2$, each an encoded allele or $0$, let $d(a_1, a_2) = 1$ if $a_1, a_2 \neq 0$ and $a_1 \neq a_2$, and $d(a_1, a_2) = 0$ otherwise. Let $\bar R \in \{0,1\}^{n \times 4m}$ and $\bar V \in \{0,1\}^{4m \times k}$ be the mode-1 unfoldings, with the columns of $\bar R$ and the rows of $\bar V$ indexed by the same pairs $(j, l) \in [m] \times [4]$: $\bar R_{i,(j,l)} = \mathcal R_{ijl}$ and $\bar V_{(j,l),p} = \mathcal V_{jpl}$.
 
 **MEC.** The minimum error correction score of the haplotypes is
 
@@ -12,7 +12,7 @@ $$\mathrm{MEC} = \min_{U}\ \tfrac12 \big\|P_\Omega\big(\bar R - U\bar V^{\top}\b
 
 where each row of $U \in \{0,1\}^{n \times k}$ is a standard basis vector assigning the read to one haplotype. Minimizing over the haplotypes as well, the least MEC score over all haplotype tensors $\mathcal V$ is $\min_{U, \bar V} \tfrac12 \|P_\Omega(\bar R - U\bar V^{\top})\|_F^2$, with $\bar V$ ranging over their unfoldings.
 
-**Descent.** For real matrices $U \in \mathbb R^{n \times k}$ and $\bar V \in \mathbb R^{4m \times k}$ let $f(U, \bar V) = \tfrac12 \|P_\Omega(\bar R - U\bar V^{\top})\|_F^2$; it is convex in each factor when the other is fixed. Let the rows of $U$ be standard basis vectors, $\nabla f(\bar V) = -P_\Omega(\bar R - U\bar V^{\top})^{\top} U$ and $\alpha = C\|\nabla f(\bar V)\|_F^2 / \|P_\Omega(U\nabla f(\bar V)^\top)\|_F^2$ with $C \in (0, 2)$, read as $0$ when the denominator is $0$. Then the projected gradient step $\bar V' = \Pi_{[0,1]}(\bar V - \alpha\nabla f(\bar V))$, where $\Pi_{[0,1]}$ projects each entry onto $[0,1]$, does not increase the objective: $f(U, \bar V') \le f(U, \bar V)$.
+**Descent.** For real matrices $U \in \mathbb R^{n \times k}$ and $\bar V \in \mathbb R^{4m \times k}$ let $f(U, \bar V) = \tfrac12 \|P_\Omega(\bar R - U\bar V^{\top})\|_F^2$; it is convex in each factor when the other is fixed. With $\nabla f(\bar V) = -P_\Omega(\bar R - U\bar V^{\top})^{\top} U$ and the step size $\alpha = C\|\nabla f(\bar V)\|_F^2 / \|P_\Omega(U\nabla f(\bar V)^\top)\|_F^2$ of Eq. (11), $C \in (0, 2)$, the value of $f$ decreases as one alternates the exhaustive update of each row of $U$ over the standard basis vectors (Eq. (9)) with the projected gradient step $\bar V \leftarrow \Pi_{[0,1]}(\bar V - \alpha\nabla f(\bar V))$ at the updated $U$ (Eq. (10)), where $\Pi_{[0,1]}$ projects each entry onto $[0,1]$.
 
 ## Remarks
 
@@ -22,9 +22,9 @@ $$\mathrm{CPR} = 1 - \frac{1}{mk}\min_{\mathcal M}\sum_{i,j} d\big(\mathcal M(\m
 
 with $\mathcal M$ ranging over matchings of reconstructed to true haplotypes.
 
-Relaxing $\bar V_{ij} \in \{0,1\}$ to $[0,1]$, the problem is solved by alternating an exhaustive row-wise update of $U$ with the projected gradient steps above.
+Relaxing $\bar V_{ij} \in \{0,1\}$ to $[0,1]$ gives a relaxation of the joint minimum. AltHap searches for a solution of the relaxation by alternating the exhaustive row-wise update of $U$ with the projected gradient steps above.
 
-**Recovery guarantee.** Let $\bar M = U\bar V^\top$ be $\mu$-incoherent with condition number $\kappa$, fibres observed independently with probability $p$, $C_{\mathrm{snp}} = mp$, $C_{\mathrm{seq}} = np$ and read error rate $p_e$. There are constants $C_0, C_1$ such that if
+**Recovery guarantee.** Let $\bar M = U\bar V^\top$ be $\mu$-incoherent with condition number $\kappa$, let each fibre be observed uniformly with probability $p$, and let $C_{\mathrm{snp}} = mp$, $C_{\mathrm{seq}} = np$ and $p_e$ be the read error rate. There are numerical constants $C_0, C_1 > 0$ such that if $\Omega$ is uniformly generated at random and
 
 $$C_{\mathrm{snp}} > \max\Big\{C_0\,\big(\mu^4 k^{14}\kappa^{12} C_{\mathrm{seq}}\big)^{1/3},\ \frac{p_e k^2 \kappa^6}{2C_1}\Big\},$$
 
