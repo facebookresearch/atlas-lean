@@ -206,9 +206,10 @@ private theorem tsum_measure_singleton (μ : Measure S) : ∑' y, μ {y} = μ un
   simpa using μ.tsum_indicator_apply_singleton univ MeasurableSet.univ
 
 open Classical in
-/-- The **jump law** of the jump–hold chain with jump rates `κ`: from a state `x` whose total rate
-`κ x univ` is positive and finite, the next state is `y` with probability `κ x {y} / κ x univ`
-(`PMF.normalize`); any other state is kept. -/
+/-- The **jump law** of the jump–hold chain with jump rates `κ` on a countable space `S` with
+measurable singletons: from a state `x` whose total rate `κ x univ` is positive and finite, the
+next state is `y` with probability `κ x {y} / κ x univ` (`PMF.normalize`); any other state is
+kept. -/
 noncomputable def jumpPMF (κ : S → Measure S) (x : S) : PMF S :=
   if h : κ x univ = 0 ∨ κ x univ = ∞ then PMF.pure x
   else
@@ -223,8 +224,9 @@ theorem jumpPMF_apply {κ : S → Measure S} {x : S} (h0 : κ x univ ≠ 0) (h1 
   have h : ¬(κ x univ = 0 ∨ κ x univ = ∞) := by tauto
   simp only [jumpPMF, h, ↓reduceDIte, PMF.normalize_apply, tsum_measure_singleton, div_eq_mul_inv]
 
-/-- **The jump rates of the chain.** From a state whose total rate is positive and finite, the
-holding rate times the probability of jumping to `y` is the real number `κ x {y}`. -/
+/-- **The jump rates of the chain.** On a countable space with measurable singletons, from a state
+whose total rate is positive and finite, the holding rate times the probability of jumping to `y`
+is the real number `κ x {y}`. -/
 theorem holdRate_mul_jumpPMF {κ : S → Measure S} {x : S} (h0 : κ x univ ≠ 0) (h1 : κ x univ ≠ ∞)
     (y : S) : holdRate κ x * (jumpPMF κ x y).toReal = (κ x {y}).toReal := by
   have h : ¬(κ x univ = 0 ∨ κ x univ = ∞) := by tauto
@@ -237,10 +239,10 @@ theorem holdRate_mul_jumpPMF {κ : S → Measure S} {x : S} (h0 : κ x univ ≠ 
 abbrev Sample (S : Type*) : Type _ :=
   S × (ℕ → (S → S) × ℝ)
 
-/-- The **law of the jump–hold chain** with jump rates `κ` and initial law `ν`: the initial state
-has law `ν`, and the steps are independent of it and i.i.d., the `k`-th step being a random map
-that sends each state `x` to an independent draw from `jumpPMF κ x` and an independent
-exponential clock of rate `1` (`JumpHold.inputMeasure`). -/
+/-- The **law of the jump–hold chain** with jump rates `κ` and initial law `ν` on a countable
+space with measurable singletons: the initial state has law `ν`, and the steps are independent of
+it and i.i.d., the `k`-th step being a random map that sends each state `x` to an independent draw
+from `jumpPMF κ x` and an independent exponential clock of rate `1` (`JumpHold.inputMeasure`). -/
 noncomputable def law (κ : S → Measure S) (ν : Measure S) : Measure (Sample S) :=
   ν.prod (JumpHold.inputMeasure (jumpPMF κ))
 
