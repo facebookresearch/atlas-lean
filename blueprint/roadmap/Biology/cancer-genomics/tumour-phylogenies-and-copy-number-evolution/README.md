@@ -15,3 +15,4 @@ Reconstructing the evolutionary history of a tumour from its mutations and copy-
 - [Interval-adjacency graphs for cancer genome reconstruction](interval-adjacency-graphs-for-cancer-genome-reconstruction/README.md)
 - [Multi-sample allele-specific copy-number deconvolution](multi-sample-allele-specific-copy-number-deconvolution/README.md)
 - [Unit-level permutation tests for recurrent copy-number aberrations](unit-level-permutation-tests-for-recurrent-copy-number-aberrations/README.md)
+- [Multi-sample tumour phylogenies](multi-sample-tumour-phylogenies/README.md)
