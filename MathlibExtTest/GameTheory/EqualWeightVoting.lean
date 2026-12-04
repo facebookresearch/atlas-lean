@@ -29,3 +29,14 @@ example (i : Fin 4) : shapleyFormula (weightedGame (fun _ : Fin 4 => 3) 12 (by d
 -- No weight and a positive quota: equality of the shares still holds, but their sum is zero.
 example (i : Fin 2) : shapleyFormula (weightedGame (fun _ : Fin 2 => 0) 1 (by decide)) i = 0 := by
   simpa using shapleyFormula_constWeight 0 1 (by decide) i
+
+-- Independent enumeration of pivotal orders, using only the quota arithmetic.
+open Finset in
+private def countConstWeightPivots {n : ℕ} (w q : ℕ) (i : Fin n) : ℕ :=
+  ((univ : Finset (Fin (Fintype.card (Fin n)) ≃ Fin n)).filter fun e =>
+    w * (predecessors e i).card < q ∧ q ≤ w * (predecessors e i).card + w).card
+
+example : ∀ i : Fin 3, countConstWeightPivots 1 2 i = 2 := by decide +kernel
+example : ∀ i : Fin 3, countConstWeightPivots 1 5 i = 0 := by decide +kernel
+example : ∀ i : Fin 4, countConstWeightPivots 3 12 i = 6 := by decide +kernel
+example : ∀ i : Fin 2, countConstWeightPivots 0 1 i = 0 := by decide +kernel

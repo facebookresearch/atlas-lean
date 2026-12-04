@@ -10,8 +10,6 @@ module
 
 public import MathlibExt.GameTheory.WeightedVoting
 
-@[expose] public section
-
 /-!
 # Equal weights in quota voting
 
@@ -27,14 +25,16 @@ matters even with positive weights: three unit voters cannot reach a quota of fi
   the symmetry and efficiency properties in §14.4.2.
 -/
 
+@[expose] public section
+
 namespace MathlibExt.GameTheory.WeightedVoting
 
 open Finset MathlibExt.GameTheory.ShapleyValue
 
 variable {Player : Type*} [Fintype Player] [DecidableEq Player]
 
-/-- With equal weights, every voter receives the grand coalition's worth divided by the
-number of voters. A positive quota above the total weight gives zero rather than `1 / n`. -/
+/-- In the weighted voting game with `n` voters all of weight `w` and positive quota `q`, each
+voter's Shapley value is `1 / n` if `q ≤ n * w`, and `0` otherwise. -/
 theorem shapleyFormula_constWeight (w q : ℕ) (hq : 0 < q) (i : Player) :
     shapleyFormula (weightedGame (fun _ : Player => w) q hq) i =
       (if q ≤ Fintype.card Player * w then 1 else 0 : ℝ) / Fintype.card Player := by
