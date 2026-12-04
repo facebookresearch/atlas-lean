@@ -58,8 +58,7 @@ private theorem pow_mul_factorial_le_pow_mul_descFactorial {N n : ℕ} (h : n �
   nlinarith
 
 /-- **`C(N, n)` is at least `(N / n) ^ n`.** For natural numbers `n ≤ N`,
-`(N / n) ^ n ≤ C(N, n)` in the real numbers (for `n = 0` both sides are `1`). Each factor
-`(N - i) / (n - i)` of `C(N, n) = ∏_{i < n} (N - i) / (n - i)` is at least `N / n`. -/
+`(N / n) ^ n ≤ C(N, n)` in the real numbers (for `n = 0` both sides are `1`). -/
 theorem div_pow_le_choose {N n : ℕ} (h : n ≤ N) : ((N : ℝ) / n) ^ n ≤ N.choose n := by
   rcases Nat.eq_zero_or_pos n with rfl | hn
   · simp

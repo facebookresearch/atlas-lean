@@ -215,7 +215,7 @@ example : ¬IsLinear 2 ({[0, 0], [0, 1], [1, 0]} : Finset (List (Fin 2))) :=
 example : ¬IsLinear 3 ({[0, 0, 1], [1, 1, 0]} : Finset (List (Fin 2))) :=
   not_isLinear_of_forall (by decide +kernel)
 
-/-- A linear set of `3`-mers has at most `3` elements. -/
+/-- A binary linear set of `3`-mers has at most `3` elements. -/
 theorem card_le_of_isLinear_three {S : Finset (List (Fin 2))} (h : IsLinear 3 S) :
     S.card ≤ 3 := by
   obtain ⟨x, hnd, rfl⟩ := h
