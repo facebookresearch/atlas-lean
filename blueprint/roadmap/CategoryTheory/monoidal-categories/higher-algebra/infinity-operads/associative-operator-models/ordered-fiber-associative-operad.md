@@ -12,6 +12,7 @@ Lexicographic concatenation of ordered fibers is associative and gives singleton
 
 - [Category](../../../../categories-and-functors/category.md)
 - [Infinity-operad in the finite-pointed-set presentation](../infinity-operad.md)
+- [Nerve of a category](../../../../../Topology/simplicial-homotopy-theory/nerve-of-category.md)
 
 ## Sources
 
