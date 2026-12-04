@@ -142,7 +142,11 @@ def minContained (l₀ L : ℕ) : ℕ :=
   (L + 1 - l₀ / 2) / (l₀ / 2)
 
 /-- **Membership in the contained fragments.** For a fragment length `h > 0`, the `t`-th fragment
-lies inside the window of length `L` at `a` exactly when `a ≤ t h` and `t h + h ≤ a + L`. -/
+lies inside the window of length `L` at `a` exactly when `a ≤ t h` and `t h + h ≤ a + L`.
+
+Source: C. Jain, S. Koren, A. Dilthey, A. M. Phillippy and S. Aluru, "A fast adaptive algorithm
+for computing whole-genome homology maps", Bioinformatics 34(17) (2018), i748–i756,
+Section 2.1.1 and Fig. 1, <https://doi.org/10.1093/bioinformatics/bty597>. -/
 theorem mem_containedFragments {h a L t : ℕ} (hh : 0 < h) :
     t ∈ containedFragments h a L ↔ a ≤ t * h ∧ t * h + h ≤ a + L := by
   simp only [containedFragments, Finset.mem_filter, Finset.mem_range, and_iff_right_iff_imp]
@@ -152,7 +156,11 @@ theorem mem_containedFragments {h a L t : ℕ} (hh : 0 < h) :
 
 /-- **Contained fragments form an interval.** For a fragment length `h > 0`, the fragments inside
 the window of length `L` at `a` are the indices `t` with `⌈a / h⌉ ≤ t < ⌊(a + L) / h⌋`, where
-`⌈a / h⌉ = ⌊(a + h - 1) / h⌋`. -/
+`⌈a / h⌉ = ⌊(a + h - 1) / h⌋`.
+
+Source: C. Jain, S. Koren, A. Dilthey, A. M. Phillippy and S. Aluru, "A fast adaptive algorithm
+for computing whole-genome homology maps", Bioinformatics 34(17) (2018), i748–i756,
+Section 2.1.1 and Fig. 1, <https://doi.org/10.1093/bioinformatics/bty597>. -/
 theorem containedFragments_eq_Ico {h a L : ℕ} (hh : 0 < h) :
     containedFragments h a L = Finset.Ico ((a + h - 1) / h) ((a + L) / h) := by
   ext t
@@ -161,14 +169,22 @@ theorem containedFragments_eq_Ico {h a L : ℕ} (hh : 0 < h) :
   omega
 
 /-- **Number of contained fragments.** For a fragment length `h > 0`, the window of length `L` at
-`a` contains `⌊(a + L) / h⌋ - ⌈a / h⌉` fragments, where `⌈a / h⌉ = ⌊(a + h - 1) / h⌋`. -/
+`a` contains `⌊(a + L) / h⌋ - ⌈a / h⌉` fragments, where `⌈a / h⌉ = ⌊(a + h - 1) / h⌋`.
+
+Source: C. Jain, S. Koren, A. Dilthey, A. M. Phillippy and S. Aluru, "A fast adaptive algorithm
+for computing whole-genome homology maps", Bioinformatics 34(17) (2018), i748–i756,
+Section 2.1.1 and Fig. 1, <https://doi.org/10.1093/bioinformatics/bty597>. -/
 theorem card_containedFragments {h a L : ℕ} (hh : 0 < h) :
     (containedFragments h a L).card = (a + L) / h - (a + h - 1) / h := by
   rw [containedFragments_eq_Ico hh, Nat.card_Ico]
 
 /-- **Lower bound on the number of contained fragments.** For a fragment length `h > 0`, every
 window of length `L` contains at least `⌊(L + 1 - h) / h⌋` fragments (natural-number subtraction),
-whatever its start `a`. -/
+whatever its start `a`.
+
+Source: C. Jain, S. Koren, A. Dilthey, A. M. Phillippy and S. Aluru, "A fast adaptive algorithm
+for computing whole-genome homology maps", Bioinformatics 34(17) (2018), i748–i756,
+Section 2.1.1, first statement, and Fig. 1, <https://doi.org/10.1093/bioinformatics/bty597>. -/
 theorem div_le_card_containedFragments {h a L : ℕ} (hh : 0 < h) :
     (L + 1 - h) / h ≤ (containedFragments h a L).card := by
   rw [card_containedFragments hh]
@@ -187,7 +203,11 @@ theorem div_le_card_containedFragments {h a L : ℕ} (hh : 0 < h) :
     omega
 
 /-- **Upper bound on the number of contained fragments.** For a fragment length `h > 0`, a
-window of length `L` contains at most `⌊(L + 1 - h) / h⌋ + 1` fragments. -/
+window of length `L` contains at most `⌊(L + 1 - h) / h⌋ + 1` fragments.
+
+Source: C. Jain, S. Koren, A. Dilthey, A. M. Phillippy and S. Aluru, "A fast adaptive algorithm
+for computing whole-genome homology maps", Bioinformatics 34(17) (2018), i748–i756,
+Section 2.1.1 and Fig. 1, <https://doi.org/10.1093/bioinformatics/bty597>. -/
 theorem card_containedFragments_le {h a L : ℕ} (hh : 0 < h) :
     (containedFragments h a L).card ≤ (L + 1 - h) / h + 1 := by
   rw [card_containedFragments hh]
@@ -206,7 +226,11 @@ theorem card_containedFragments_le {h a L : ℕ} (hh : 0 < h) :
   omega
 
 /-- **Windows that start at a fragment boundary.** For a fragment length `h > 0` dividing the
-start `a`, the window of length `L` at `a` contains exactly `⌊L / h⌋` fragments. -/
+start `a`, the window of length `L` at `a` contains exactly `⌊L / h⌋` fragments.
+
+Source: C. Jain, S. Koren, A. Dilthey, A. M. Phillippy and S. Aluru, "A fast adaptive algorithm
+for computing whole-genome homology maps", Bioinformatics 34(17) (2018), i748–i756,
+Section 2.1.1 and Fig. 1, <https://doi.org/10.1093/bioinformatics/bty597>. -/
 theorem card_containedFragments_of_dvd {h a L : ℕ} (hh : 0 < h) (ha : h ∣ a) :
     (containedFragments h a L).card = L / h := by
   obtain ⟨c, rfl⟩ := ha
@@ -217,14 +241,22 @@ theorem card_containedFragments_of_dvd {h a L : ℕ} (hh : 0 < h) (ha : h ∣ a)
   omega
 
 /-- **The guaranteed number of fragments is positive.** For `2 ≤ l₀ ≤ L`,
-`⌊(L + 1 - l₀ / 2) / (l₀ / 2)⌋ ≥ 1`. -/
+`⌊(L + 1 - l₀ / 2) / (l₀ / 2)⌋ ≥ 1`.
+
+Source: C. Jain, S. Koren, A. Dilthey, A. M. Phillippy and S. Aluru, "A fast adaptive algorithm
+for computing whole-genome homology maps", Bioinformatics 34(17) (2018), i748–i756,
+Section 2.1.1, first statement, <https://doi.org/10.1093/bioinformatics/bty597>. -/
 theorem one_le_minContained {l₀ L : ℕ} (hl₀ : 2 ≤ l₀) (hL : l₀ ≤ L) : 1 ≤ minContained l₀ L := by
   rw [minContained, Nat.le_div_iff_mul_le (by omega)]
   omega
 
 /-- **Every window contains the guaranteed number of fragments.** For `2 ≤ l₀`, every window of
 length `L` contains at least `⌊(L + 1 - l₀ / 2) / (l₀ / 2)⌋` fragments of length `l₀ / 2`, whatever
-its start `a`. -/
+its start `a`.
+
+Source: C. Jain, S. Koren, A. Dilthey, A. M. Phillippy and S. Aluru, "A fast adaptive algorithm
+for computing whole-genome homology maps", Bioinformatics 34(17) (2018), i748–i756,
+Section 2.1.1, first statement, and Fig. 1, <https://doi.org/10.1093/bioinformatics/bty597>. -/
 theorem minContained_le_card_containedFragments {l₀ a L : ℕ} (hl₀ : 2 ≤ l₀) :
     minContained l₀ L ≤ (containedFragments (l₀ / 2) a L).card :=
   div_le_card_containedFragments (by omega)
@@ -232,7 +264,11 @@ theorem minContained_le_card_containedFragments {l₀ a L : ℕ} (hl₀ : 2 ≤ 
 /-- **The guaranteed bound can be strict.** For `l₀ = 4` the window `Q[0..3]` of length `4`
 contains the `2` fragments `Q[0..1]` and `Q[2..3]` while `⌊(4 + 1 - 2) / 2⌋ = 1`, and with
 `p = 1 / 2` the probability `1 - (1 - p) ^ 2 = 3 / 4` that one of two fragments is reported
-exceeds the bound `1 - (1 - p) ^ 1 = 1 / 2`. -/
+exceeds the bound `1 - (1 - p) ^ 1 = 1 / 2`.
+
+Source: C. Jain, S. Koren, A. Dilthey, A. M. Phillippy and S. Aluru, "A fast adaptive algorithm
+for computing whole-genome homology maps", Bioinformatics 34(17) (2018), i748–i756,
+Section 2.1.1, <https://doi.org/10.1093/bioinformatics/bty597>. -/
 theorem minContained_lt_card_containedFragments :
     minContained 4 4 = 1 ∧ (containedFragments (4 / 2) 0 4).card = 2 ∧
       1 - (1 - 1 / 2 : ℝ) ^ (containedFragments (4 / 2) 0 4).card = 3 / 4 ∧
@@ -245,7 +281,11 @@ theorem minContained_lt_card_containedFragments :
 /-! ### Fragments along an alignment -/
 
 /-- **Length of a fragment inside the query.** If the `t`-th fragment of length `h` ends inside
-`Q`, that is `t h + h ≤ |Q|`, then it has length `h`. -/
+`Q`, that is `t h + h ≤ |Q|`, then it has length `h`.
+
+Source: C. Jain, S. Koren, A. Dilthey, A. M. Phillippy and S. Aluru, "A fast adaptive algorithm
+for computing whole-genome homology maps", Bioinformatics 34(17) (2018), i748–i756,
+Section 2.1.1, <https://doi.org/10.1093/bioinformatics/bty597>. -/
 theorem length_fragment {Q : List α} {h t : ℕ} (ht : t * h + h ≤ Q.length) :
     (fragment Q h t).length = h := by
   rw [fragment, List.length_take, List.length_drop]
@@ -254,7 +294,11 @@ theorem length_fragment {Q : List α} {h t : ℕ} (ht : t * h + h ≤ Q.length) 
 /-- **A contained fragment is a block of the window.** If the `t`-th fragment of length `h` lies
 inside the window of length `L` at `a`, then the window `W = Q[a..a + L - 1]` is the
 concatenation of its first `t h - a` letters, the fragment and its letters from position
-`t h - a + h` on. -/
+`t h - a + h` on.
+
+Source: C. Jain, S. Koren, A. Dilthey, A. M. Phillippy and S. Aluru, "A fast adaptive algorithm
+for computing whole-genome homology maps", Bioinformatics 34(17) (2018), i748–i756,
+Section 2.1.1 and Fig. 1, <https://doi.org/10.1093/bioinformatics/bty597>. -/
 theorem take_drop_eq_append_fragment {Q : List α} {h a L t : ℕ}
     (ht : t ∈ containedFragments h a L) :
     (Q.drop a).take L = ((Q.drop a).take L).take (t * h - a) ++ fragment Q h t ++
@@ -411,7 +455,11 @@ noncomputable def segmentScore (ident : ℕ → ℝ) (h i j : ℕ) : ℝ :=
 
 /-- **The score of a merged segment is a sum.** The mean identity estimate of the fragments
 `i, …, j` times their total length `(j - i + 1) h` is `h` times the sum of their identity
-estimates (both are `0` when `j < i`). -/
+estimates (both are `0` when `j < i`).
+
+Source: C. Jain, S. Koren, A. Dilthey, A. M. Phillippy and S. Aluru, "A fast adaptive algorithm
+for computing whole-genome homology maps", Bioinformatics 34(17) (2018), i748–i756,
+Section 2.1.1, <https://doi.org/10.1093/bioinformatics/bty597>. -/
 theorem segmentScore_eq (ident : ℕ → ℝ) (h i j : ℕ) :
     segmentScore ident h i j = h * ∑ k ∈ Finset.Icc i j, ident k := by
   rw [segmentScore]
@@ -422,7 +470,11 @@ theorem segmentScore_eq (ident : ℕ → ℝ) (h i j : ℕ) :
     field_simp
 
 /-- **Mergeable runs split and join.** For `i ≤ j ≤ k`, the hits of the fragments `i, …, k` are
-merged exactly when those of `i, …, j` and those of `j, …, k` are. -/
+merged exactly when those of `i, …, j` and those of `j, …, k` are.
+
+Source: C. Jain, S. Koren, A. Dilthey, A. M. Phillippy and S. Aluru, "A fast adaptive algorithm
+for computing whole-genome homology maps", Bioinformatics 34(17) (2018), i748–i756,
+Section 2.1.1, <https://doi.org/10.1093/bioinformatics/bty597>. -/
 theorem isMergeableRun_iff {pos : ℕ → ℕ} {l₀ i j k : ℕ} (hij : i ≤ j) (hjk : j ≤ k) :
     IsMergeableRun pos l₀ i k ↔ IsMergeableRun pos l₀ i j ∧ IsMergeableRun pos l₀ j k := by
   simp only [IsMergeableRun, Finset.mem_Ico]
@@ -435,7 +487,11 @@ theorem isMergeableRun_iff {pos : ℕ → ℕ} {l₀ i j k : ℕ} (hij : i ≤ j
     · exact h2 n ⟨hn', hn.2⟩
 
 /-- **Span of a mergeable run.** If the hits of the fragments `i ≤ j` are merged, then
-`pos i ≤ pos j ≤ pos i + (j - i) l₀`. -/
+`pos i ≤ pos j ≤ pos i + (j - i) l₀`.
+
+Source: C. Jain, S. Koren, A. Dilthey, A. M. Phillippy and S. Aluru, "A fast adaptive algorithm
+for computing whole-genome homology maps", Bioinformatics 34(17) (2018), i748–i756,
+Section 2.1.1, <https://doi.org/10.1093/bioinformatics/bty597>. -/
 theorem IsMergeableRun.pos_le {pos : ℕ → ℕ} {l₀ i j : ℕ} (hr : IsMergeableRun pos l₀ i j)
     (hij : i ≤ j) : pos i ≤ pos j ∧ pos j ≤ pos i + (j - i) * l₀ := by
   induction j, hij using Nat.le_induction with

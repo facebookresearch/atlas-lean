@@ -18,10 +18,10 @@ The query `qNum` has the `11` letters `10, …, 20`, so that every fragment is t
 letters. Fragments have length `3` (`l₀ = 6`), except where a test needs length `1` or `2`. The
 windows start inside a fragment (`a = 1`, `a = 2`) and at a fragment boundary (`a = 3`), and
 some end exactly at a fragment end, so that strict and non-strict containment differ. The
-guaranteed count is checked where natural-number division rounds down (`L = 7`, `L = 10`) and
-where it is exact (`L = 8`). The hit positions `pos₁` repeat a position, meet the gap bound
-`l₀ = 5` exactly and then decrease, and the identity estimates `ident₁` differ from fragment to
-fragment.
+guaranteed count is checked where natural-number division rounds down (`L = 7`, `L = 10`),
+where it is exact (`L = 8`) and for an odd `l₀ = 5`, whose fragments have length `⌊5 / 2⌋ = 2`.
+The hit positions `pos₁` repeat a position, meet the gap bound `l₀ = 5` exactly and then
+decrease, and the identity estimates `ident₁` differ from fragment to fragment.
 -/
 
 @[expose] public section
@@ -86,6 +86,9 @@ example : minContained 4 4 = 1 := by decide
 
 /-- An empty window is guaranteed no fragment of length `1`. -/
 example : minContained 2 0 = 0 := by decide
+
+/-- For an odd `l₀ = 5` the fragments have length `⌊5 / 2⌋ = 2`, and `⌊(7 + 1 - 2) / 2⌋ = 3`. -/
+example : minContained 5 7 = 3 := by decide
 
 /-- The window of the positions `2..11` contains one fragment more than the guaranteed `2`. -/
 example : minContained 6 10 < (containedFragments (6 / 2) 2 10).card := by decide
