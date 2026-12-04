@@ -22,7 +22,7 @@ public import Batteries.Util.ProofWanted
 public import Mathlib.GroupTheory.Finiteness
 public import Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
 public import WantedExt.GroupTheory.FreeSolubleNormalClosureConjugacyKourovka1Problem89Wanted
-public import WantedExt.GroupTheory.GroupClassesShared
+public import MathlibExt.GroupTheory.GroupClassesShared
 public import WantedExt.GroupTheory.KourovkaNotebookShared
 
 @[expose] public section
@@ -39,9 +39,9 @@ normal of finite index, written as `g x g⁻¹ y⁻¹ ∈ N` for some `g`) are c
 is `IsPolycyclic` of `GroupClassesShared`: a finite subnormal series with cyclic factors. (b) is
 stated for free soluble groups `F_r / F_r^{(l)}` of finite rank `r` and every derived length `l`.
 (c) is `GLₙ(ℤ)` for every `n`; (d) finitely generated subgroups of `GLₙ(K)` over a field `K : Type`;
-(e) finitely generated groups with `derivedSeries G 2 = ⊥`. `IsConjugacySeparable` is the shared
-definition in `WantedExt/GroupTheory/KourovkaNotebookShared.lean`; `FreeSolubleGroup` is that of the
-Kourovka 1.89 entry, reused here.
+(e) finitely generated groups with `Subgroup.derivedSeries G 2 = ⊥`. `IsConjugacySeparable` is the
+shared definition in `WantedExt/GroupTheory/KourovkaNotebookShared.lean`; `FreeSolubleGroup` is that
+of the Kourovka 1.89 entry, reused here.
 -/
 
 open MathlibExt.GroupTheory.KourovkaNotebookShared
@@ -71,7 +71,7 @@ def finitelyGeneratedLinearConjugacySeparable : Prop :=
 /-- Kourovka 2.16(e) (M. I. Kargapolov): every finitely generated metabelian group is conjugacy
 separable. -/
 def finitelyGeneratedMetabelianConjugacySeparable : Prop :=
-  ∀ (G : Type) [Group G], Group.FG G → derivedSeries G 2 = ⊥ → IsConjugacySeparable G
+  ∀ (G : Type) [Group G], Group.FG G → Subgroup.derivedSeries G 2 = ⊥ → IsConjugacySeparable G
 
 /--
 Resolved true: the Kourovka Archive answers 2.16(a) "Yes" (Remeslennikov; Formanek): polycyclic

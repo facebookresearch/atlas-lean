@@ -1,0 +1,12 @@
+# Real differential forms up to a smooth boundary
+
+Let $M$ be a smooth real $n$-manifold with smooth boundary. A real $k$-form assigns at $p\in M$ an alternating $k$-linear functional on $T_pM$. At a boundary point this is the full $n$-dimensional tangent space, not just $T_p\partial M$. In a boundary parametrisation on a relatively open subset of a closed half-space, write the form as a sum of the increasing coordinate wedges with scalar coefficients. For a continuous form these coefficients must be continuous on the relative domain. For a form of class $C^1$ up to the boundary, each coefficient must locally be the restriction of a $C^1$ function on an open Euclidean neighbourhood. Interior charts have the usual definitions. The requirements are unchanged under changes of smooth boundary coordinates.
+
+For a $C^1$ form $\omega=\sum_I a_I\,du_I$, its exterior derivative in these coordinates is $\sum_{I,j}(\partial_j a_I)\,du_j\wedge du_I$. At the boundary one may differentiate any of the local extensions: two such extensions agree on the interior side, so their continuous first derivatives agree on its closure. The coordinate expressions agree on chart overlaps by the interior chain rule and alternation (the symmetric second derivatives of the transition map cancel); continuity gives agreement on the boundary. Thus $d\omega$ is a continuous form, uniquely determined by its values in the interior. No differentiable zero extension across the boundary is required.
+
+If $j:\partial M\hookrightarrow M$ is the inclusion, the trace $j^*\omega$ is the restriction of the alternating functional to the tangent subspace $T_p\partial M\subset T_pM$. In a last-coordinate boundary chart, insert $(v'_1,0),\ldots,(v'_k,0)$ for the $k$ boundary tangent vectors. A term containing $du_n$ therefore disappears. This trace is a form of the **same** degree; it is not contraction with a normal vector.
+
+## Sources
+
+- R. Sjamaar, [*Manifolds and Differential Forms*](https://pi.math.cornell.edu/~sjamaar/manifolds/manifold.pdf), revised 2017, §§7.1–7.2 and §9.1, for forms in parametrisations and the half-space convention at a boundary.
+- [Tau Ceti differential-geometry roadmap, §5.1](https://github.com/TauCetiProject/TauCetiRoadmap/blob/8cc2f79f60ebc394160c214a3d0abd16c3c0aff9/TauCetiRoadmap/DifferentialGeometry/README.md#L1648-L1652), for pullback along the boundary inclusion. The coefficient description here is for real scalar forms.

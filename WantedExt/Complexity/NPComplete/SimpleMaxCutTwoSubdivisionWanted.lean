@@ -23,10 +23,11 @@ reference [1648] (a note communicated by P. Irzhavski, section "Maximum cut").
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
-public import WantedExt.Complexity.NPComplete.MaxCutWanted
+public import CSLibExt.Complexity.NPComplete.MaxCutDefs
 public import WantedExt.Complexity.NPComplete.MinimumCutLinearArrangementTwoSubdivisionPlanarWanted
 
 @[expose] public section
@@ -48,7 +49,7 @@ QUESTION: is there a partition of `V` into two sets with at least `K` edges betw
 
 This is SIMPLE MAX CUT (MAX CUT with all edge weights one, [ND16]) restricted to 2-subdivision
 graphs. The instance, the simple-edge-list conditions and the question are those of MAXIMUM CUT
-(`MaxCutWanted`, whose question counts edges), reused as in `SimpleMaxCutCubicWanted`; the class
+(`MaxCutDefs`, whose question counts edges), reused as in `SimpleMaxCutCubicWanted`; the class
 is the predicate `IsTwoSubdivision` of `MinimumCutLinearArrangementTwoSubdivisionPlanarWanted`
 (the graph is isomorphic to the 2-subdivision of a simple graph given by a simple edge list),
 applied to `Cslib.Complexity.Karp.edgeGraph`, and `0 < K` ([ND16]'s positive integer `K`).
@@ -67,11 +68,9 @@ Encoding: the instance is decoded from a bitstring with the repository's
 canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
 bitstrings decoding to malformed instances, are no-instances.
 
-NP-completeness is stated in the same form as the proved results in
-`CSLibExt.Computability.Complexity.Karp`: membership in
-`MetaMathlibExt.ComplexityTheory.NP`, plus a polynomial-time many-one
-reduction from every language in `NP`
-(`Cslib.CookLevin.PolyManyOneRed`).
+The module states the two halves of NP-completeness described in `WantedExt/README.md`: membership
+in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed`
+from SAT (`Cslib.CookLevin.satDec`).
 -/
 
 /-- Well-formedness of an instance: a well-formed MAXIMUM CUT instance (a simple edge list on
@@ -88,12 +87,18 @@ noncomputable def simpleMaxCutTwoSubdivisionDec :
   | some i => decide (WellFormed i ∧ MaxCutFeasible i)
   | none => false
 
-/-- **SIMPLE MAX CUT on 2-subdivision graphs is NP-complete.** Source: ISGCI, class gc_472,
-reference [1648]; Garey, Johnson and Stockmeyer (1976); Garey and Johnson (1979), [ND16]. -/
-public theorem_wanted simpleMaxCutTwoSubdivision_npComplete :
-    simpleMaxCutTwoSubdivisionDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L simpleMaxCutTwoSubdivisionDec
+/-- **SIMPLE MAX CUT on 2-subdivision graphs belongs to NP.** A yes-instance has a polynomially
+bounded certificate checkable in polynomial time. -/
+public theorem_wanted simpleMaxCutTwoSubdivision_mem_NP :
+    simpleMaxCutTwoSubdivisionDec ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to SIMPLE MAX CUT on 2-subdivision graphs.** The reduction is polynomial-time
+and preserves the decision on every bit string.
+
+For the underlying NP-hardness result: ISGCI, class gc_472, reference [1648]; Garey, Johnson and
+Stockmeyer (1976); Garey and Johnson (1979), [ND16]. -/
+public theorem_wanted satDec_polyManyOneRed_simpleMaxCutTwoSubdivision :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec simpleMaxCutTwoSubdivisionDec
 
 end MetaMathlibExt.Complexity.NPComplete.SimpleMaxCutTwoSubdivision

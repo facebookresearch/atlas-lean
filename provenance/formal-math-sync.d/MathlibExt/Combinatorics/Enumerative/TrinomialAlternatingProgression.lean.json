@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/Combinatorics/Enumerative/TrinomialAlternatingProgression.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "42c9569af17c92fe6beae681a2acb648fdf551ff6414d2ac7c977fc6eaad6c10", "rationale": "Move the statement and docstring of Otmani’s alternating trinomial progression identity (Corollary 11) from the wanted shim and prove it by roots-of-unity filtering. Also: Reuse the coefficient module’s shared vanishing lemma."}
+  ]
+}

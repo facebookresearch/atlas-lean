@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/NumberTheory/ErdosStrausDivisorPatterns.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "261f8e98a432e9f0472bd0e874852cb8a2c8fb5e099cc1537a596070989c7f83", "rationale": "Move the type I sufficient divisor criterion from WantedExt/NumberTheory/ErdosStrausDivisorPatternsWanted.lean to MathlibExt with its full name and statement preserved, and prove it there. Also: Move the type I necessary divisor criterion here from the same wanted file when it was proved; same name and statement. Also: The moved docstring keeps ATLAS-side text from WantedExt/NumberTheory/ErdosStrausDivisorPatternsWanted.lean that Formal-Math does not have yet (its backport is still owed). Also: Move the type II necessary divisor criterion here from WantedExt/NumberTheory/ErdosStrausDivisorPatternsWanted.lean and prove it with its full name, statement, and docstring preserved."}
+  ]
+}
