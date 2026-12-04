@@ -1,13 +1,16 @@
 #!/usr/bin/env python3
 """Tests for scripts/check_docstring_math.py, on small repositories of Lean files whose commits add or change
-docstrings. Run with a Python that has Autoform installed and the site's Markdown, as scripts/test_graph_batch.py."""
+docstrings, and against `graph_batch.py make` on the repository scripts/test_graph_batch.py makes batches on. Run with a
+Python that has Autoform installed and the site's Markdown, as scripts/test_graph_batch.py."""
 
 from __future__ import annotations
 
 import contextlib
 import io
+import json
 import os
 import subprocess
+import sys
 import tempfile
 import unittest
 from pathlib import Path
@@ -16,15 +19,27 @@ from unittest.mock import patch
 if __package__:
     from . import check_docstring_math as check
     from . import generate_wiki as wiki
+    from . import test_graph_batch as batches
 else:
     import check_docstring_math as check
     import generate_wiki as wiki
+    import test_graph_batch as batches
 
-ROOT = Path(__file__).resolve().parent.parent
+SCRIPTS = Path(__file__).resolve().parent
+ROOT = SCRIPTS.parent
 # No global or system configuration (an excludes file, a signing key) reaches the fixtures.
 GIT_ENV = {"GIT_CONFIG_GLOBAL": os.devnull, "GIT_CONFIG_NOSYSTEM": "1", "GIT_AUTHOR_NAME": "t",
            "GIT_AUTHOR_EMAIL": "t@example.com", "GIT_COMMITTER_NAME": "t", "GIT_COMMITTER_EMAIL": "t@example.com"}
 MODULE = "MathlibExt/Algebra/DocstringMath.lean"
+# #18066's pattern: a list item's continuation line that starts with an operator splits the formula.
+BROKEN = "**First rule.** For all $a$:\n\n* $\\alpha = a\n  + \\beta$;\n* $y = 1$."
+
+
+def taxonomy() -> str:
+    """The repository's subjects with no placement, written as scripts/taxonomy.json is."""
+    subjects = json.loads((ROOT / "scripts/taxonomy.json").read_text(encoding="utf-8"))["subjects"]
+    head = json.dumps({"schema": wiki.TAXONOMY_SCHEMA, "subjects": subjects}, indent=1)[:-2]
+    return f'{head},\n "placements": {{\n }},\n "mathlib_exclusions": {{}}\n}}\n'
 
 
 def lean(*docstrings: str, module_doc: str = "") -> str:
@@ -50,7 +65,7 @@ class Repository(unittest.TestCase):
         environment.start()
         self.addCleanup(environment.stop)
         self.git("init", "-q", "-b", "main")
-        self.base = self.commit({"README.md": "x\n"})
+        self.base = self.commit({"README.md": "x\n", "scripts/taxonomy.json": taxonomy()})
 
     def git(self, *args: str) -> str:
         return subprocess.run(["git", "-C", str(self.root), *args], check=True, capture_output=True,
@@ -118,7 +133,7 @@ class Docstrings(Repository):
                 self.assertIn("1 docstring added or changed in 1 Lean file", output)
 
     def test_an_unchanged_docstring_is_ignored(self) -> None:
-        broken = "**First rule.** For all $a$:\n\n* $\\alpha = a\n  + \\beta$;\n* $y = 1$."
+        broken = BROKEN
         old = self.commit({MODULE: lean(broken)})
         # Its proof changes, a new declaration comes, and its docstring stays as it was.
         head = self.commit({MODULE: lean(broken, "**Second rule.** For all $a$, $a = a$.")
@@ -145,7 +160,7 @@ class Docstrings(Repository):
 
     def test_a_deprecated_declaration_counts_only_once_undeprecated(self) -> None:
         # The sync gives a deprecated declaration no page, and one the changes undeprecate a page.
-        broken = "**First rule.** For all $a$:\n\n* $\\alpha = a\n  + \\beta$;\n* $y = 1$."
+        broken = BROKEN
         deprecated = self.commit({MODULE: lean(broken).replace(
             "theorem rule_1", '@[deprecated (since := "2026-12-01")]\ntheorem rule_1')})
         status, output = self.check(self.base, deprecated)
@@ -240,6 +255,76 @@ class RealControls(Repository):
                 self.assertNotIn("IsSmoothSolution", output)
         # #18382's own change: the two docstrings, and a module docstring that no page shows.
         self.assertIn("2 docstrings added or changed in 2 Lean files", self.check(self.broken, self.fixed)[1])
+
+
+class AgainstMake(unittest.TestCase):
+    """The check against `graph_batch.py make` itself, on the repository scripts/test_graph_batch.py makes batches on,
+    for a module in a folder with no subject."""
+
+    MODULE = "MathlibExt/UnassignedArea/Fresh"
+
+    def setUp(self) -> None:
+        self.case = batches.Batches()
+        self.case.setUp()
+        self.addCleanup(self.case.doCleanups)
+        # make wants a clean checkout: the check is on main, beside the scripts it runs.
+        self.case.write("scripts/check_docstring_math.py", (SCRIPTS / "check_docstring_math.py").read_text())
+        self.case.base = self.case.commit("The check")
+
+    def run_both(self, head: str) -> tuple[subprocess.CompletedProcess, subprocess.CompletedProcess]:
+        checked = subprocess.run([sys.executable, "scripts/check_docstring_math.py", "--base", self.case.base,
+                                  "--head", head], cwd=self.case.root, capture_output=True, text=True)
+        return checked, self.case.tool("make", "--base", self.case.base)
+
+    def test_a_new_module_a_place_line_places_is_checked_as_placed(self) -> None:
+        source = f"namespace Ext\n\n/-- {BROKEN} -/\ntheorem new_rule : True := trivial\n\nend Ext\n"
+        head = self.case.merge(42, lambda: self.case.write(f"{self.MODULE}.lean", source),
+                               f"Graph: new\nPlace: {self.MODULE} -> Algebra/rings | A fresh topic\n")
+        checked, made = self.run_both(head)
+        self.assertEqual(made.returncode, 1, made.stdout + made.stderr)
+        self.assertIn("2 math delimiters on them do not pair", made.stderr)
+        self.assertIn("the docstring of `Ext.new_rule`", made.stderr)
+        self.assertEqual(checked.returncode, 1, checked.stdout + checked.stderr)
+        self.assertEqual(checked.stdout.count("Ext.new_rule: a math delimiter that does not pair"), 2, checked.stdout)
+        self.assertIn(f"note: {self.MODULE} has no place yet", checked.stdout)
+        # Without the line, the batch gives it no page; the check, which cannot read the description, still checks it,
+        # as CONTRIBUTING.md asks for the line.
+        self.case.git("reset", "-q", "--hard", self.case.base)
+        head = self.case.merge(43, lambda: self.case.write(f"{self.MODULE}.lean", source))
+        checked, made = self.run_both(head)
+        self.assertEqual(made.returncode, 0, made.stdout + made.stderr)
+        self.assertEqual(checked.returncode, 1, checked.stdout + checked.stderr)
+        self.assertIn(f"note: {self.MODULE} has no place yet", checked.stdout)
+
+    def test_a_new_module_placed_where_its_declarations_were_is_checked(self) -> None:
+        # No `Place:` line: the batch places the module where the declaration it takes was placed.
+        def move() -> None:
+            text = (self.case.root / "MathlibExt/Algebra/Groups.lean").read_text()
+            (self.case.root / "MathlibExt/Algebra/Groups.lean").unlink()
+            self.case.write(f"{self.MODULE}.lean", text.replace(
+                "end Ext", f"/-- {BROKEN} -/\ntheorem new_rule : True := trivial\n\nend Ext"))
+
+        checked, made = self.run_both(self.case.merge(42, move))
+        self.assertEqual(made.returncode, 1, made.stdout + made.stderr)
+        self.assertIn("`Algebra/groups/group-basics/new-rule.md`, the docstring of `Ext.new_rule`", made.stderr)
+        self.assertEqual(checked.returncode, 1, checked.stdout + checked.stderr)
+        self.assertEqual(checked.stdout.count("Ext.new_rule: a math delimiter that does not pair"), 2, checked.stdout)
+        self.assertNotIn("Ext.lagrange", checked.stdout)
+        self.assertNotIn("no place yet", checked.stdout)
+        self.assertIn("1 docstring added or changed in 2 Lean files", checked.stdout)
+
+    def test_an_older_module_in_a_folder_with_no_subject_gets_no_pages(self) -> None:
+        self.case.write(f"{self.MODULE}.lean",
+                        "namespace Ext\n\n/-- Old. -/\ntheorem old_rule : True := trivial\n\nend Ext\n")
+        self.case.base = self.case.commit("An older module with no subject")
+        head = self.case.merge(42, lambda: self.case.add_text(
+            f"{self.MODULE}.lean", f"/-- {BROKEN} -/\ntheorem new_rule : True := trivial"))
+        checked, made = self.run_both(head)
+        self.assertEqual(made.returncode, 0, made.stdout + made.stderr)
+        self.assertNotIn("new-rule.md", made.stdout)
+        self.assertEqual(checked.returncode, 0, checked.stdout + checked.stderr)
+        self.assertIn(f"note: {self.MODULE} gets no pages", checked.stdout)
+        self.assertIn("0 docstrings added or changed in 1 Lean file", checked.stdout)
 
 
 if __name__ == "__main__":
