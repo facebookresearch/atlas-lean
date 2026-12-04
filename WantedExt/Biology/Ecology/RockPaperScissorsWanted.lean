@@ -50,7 +50,7 @@ public import Mathlib.Analysis.Calculus.Deriv.Pi
 public import Mathlib.LinearAlgebra.Matrix.Determinant.Basic
 public import Mathlib.Data.Matrix.Mul
 public import Mathlib.Topology.Algebra.Module.FiniteDimension
-public import WantedExt.Biology.Ecology.BoundaryESSStabilityWanted
+public import Domains.Biology.Ecology.BoundaryESSStability
 public import WantedExt.Biology.Ecology.EvolutionaryFolkTheoremWanted
 
 @[expose] public section
@@ -105,7 +105,7 @@ Sources: Zeeman (1980); Hofbauer and Sigmund (2003), Theorem 2. -/
 public theorem_wanted zeeman_tfae (a b : Fin 3 → ℝ) (ha : ∀ i, 0 < a i) (hb : ∀ i, 0 < b i)
     (z : Fin 3 → ℝ) (hz : InInterior z)
     (hrest : Replicator.IsRestPoint (fun y => rpsMatrix a b *ᵥ y) z) :
-    (BoundaryESSStabilityWanted.IsAsymptoticallyStable (rpsMatrix a b) z ↔
+    (Domains.Biology.Ecology.BoundaryESSStability.IsAsymptoticallyStable (rpsMatrix a b) z ↔
         IsGloballyStable (rpsMatrix a b) z) ∧
       (IsGloballyStable (rpsMatrix a b) z ↔ 0 < (rpsMatrix a b).det) ∧
       (0 < (rpsMatrix a b).det ↔ 0 < z ⬝ᵥ (rpsMatrix a b *ᵥ z))
