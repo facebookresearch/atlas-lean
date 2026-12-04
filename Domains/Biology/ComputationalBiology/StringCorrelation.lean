@@ -36,6 +36,7 @@ L. J. Guibas and A. M. Odlyzko, "Periods in strings", Journal of Combinatorial T
 -/
 module
 
+public import CSLibExt.Algorithms.Lean.StringMatching.Basic
 public import Mathlib.Probability.ProductMeasure
 public import Mathlib.RingTheory.PowerSeries.Basic
 public import Mathlib.Data.ENat.Lattice
@@ -78,10 +79,11 @@ def corr (A B : List α) (z : ℚ) : ℚ :=
 variable [Fintype α]
 
 open Classical in
-/-- `f(n)`: the number of words `w` of length `n` over `α` in which `A` is not a contiguous factor
-(`A <:+: w`, `List.IsInfix`). -/
+/-- `f(n)`: the number of words `w : Fin n → α` such that there is no offset `k` with
+`MatchAt A (List.ofFn w) k`. -/
 noncomputable def avoidCount (A : List α) (n : ℕ) : ℕ :=
-  (Finset.univ.filter fun w : Fin n → α => ¬ A <:+: List.ofFn w).card
+  (Finset.univ.filter fun w : Fin n → α =>
+    ¬ ∃ k, Cslib.Algorithms.Lean.StringMatching.MatchAt A (List.ofFn w) k).card
 
 /-- The polynomial `c(x) = ∑_{r border of A} x^{|A| - r}` as a power series. -/
 noncomputable def corrSeries (A : List α) : PowerSeries ℤ :=
@@ -301,9 +303,13 @@ private noncomputable def firstSet (A : List α) (n : ℕ) : Finset (Fin n → �
 private noncomputable def firstCount (A : List α) (n : ℕ) : ℕ :=
   (firstSet A n).card
 
+omit [DecidableEq α] in
 private lemma avoidCount_eq_card_goodSet (A : List α) (n : ℕ) :
-    avoidCount A n = (goodSet A n).card := rfl
+    avoidCount A n = (goodSet A n).card := by
+  classical
+  simp only [avoidCount, goodSet, Cslib.Algorithms.Lean.StringMatching.exists_matchAt_iff_isInfix]
 
+omit [DecidableEq α] in
 private lemma avoidCount_zero (A : List α) (hA : A ≠ []) : avoidCount A 0 = 1 := by
   classical
   have hnot : ¬ A <:+: ([] : List α) := by
@@ -311,7 +317,8 @@ private lemma avoidCount_zero (A : List α) (hA : A ≠ []) : avoidCount A 0 = 1
     have := length_le_of_isInfix h
     simp only [List.length_nil, Nat.le_zero, List.length_eq_zero_iff] at this
     exact hA this
-  simp [avoidCount, hnot]
+  rw [avoidCount_eq_card_goodSet]
+  simp [goodSet, hnot]
 
 private lemma firstCount_eq_zero_of_lt (A : List α) {n : ℕ} (hn : n < A.length) :
     firstCount A n = 0 := by
@@ -751,7 +758,7 @@ private lemma set_lt_waitingTime_eq {α : Type*} [DecidableEq α] [Fintype α]
     rw [hfun]
     exact hw
 
-private lemma textLaw_lt_waitingTime {α : Type*} [DecidableEq α] [Fintype α]
+private lemma textLaw_lt_waitingTime {α : Type*} [Fintype α]
     [MeasurableSpace α] [DiscreteMeasurableSpace α] (ν : Measure α) [IsProbabilityMeasure ν]
     (hν : IsUniformLetterLaw ν) (A : List α) (n : ℕ) :
     textLaw ν {ω | (n : ℕ∞) < waitingTime A ω} =
@@ -800,7 +807,7 @@ private lemma waitingTime_eq_iff {α : Type*} (A : List α) (hA : A ≠ []) (ω 
       have hge : ((k + 1 : ℕ) : ℕ∞) ≤ waitingTime A ω := (natCast_lt_enat_iff k _).mp hlt
       exact le_antisymm hle hge
 
-private lemma avoidCount_block_bound {α : Type*} [DecidableEq α] [Fintype α]
+private lemma avoidCount_block_bound {α : Type*} [Fintype α]
     (A : List α) (hA : A ≠ []) (t : ℕ) :
     avoidCount A (t * A.length) ≤ (Fintype.card α ^ A.length - 1) ^ t := by
   classical

@@ -31,6 +31,8 @@ isometry-invariant valuations on convex bodies in $\mathbb{R}^n$ form a space of
 groups and the 230 space groups.
 
 For smooth manifolds of arbitrary finite dimension, start with [differential topology](differential-topology/README.md).
+[Synthetic differential geometry](synthetic-differential-geometry/README.md) instead studies
+infinitesimal geometry in categories and toposes, together with its well-adapted smooth models.
 [Riemannian and Finsler geometry](riemannian-geometry/README.md)
 has the [Hopf–Rinow theorem](riemannian-geometry/hopf-rinow-theorem/README.md), the
 [sphere theorem](riemannian-geometry/sphere-theorem/README.md) for compact simply connected strictly quarter-pinched
@@ -48,5 +50,6 @@ is unknotted.
 - [Differential geometry of curves and surfaces](curves-and-surfaces/README.md)
 - [Riemannian and Finsler geometry](riemannian-geometry/README.md)
 - [Differential topology](differential-topology/README.md)
+- [Synthetic differential geometry](synthetic-differential-geometry/README.md)
 - [Complex and symplectic geometry](complex-and-symplectic-geometry/README.md)
 - [Not yet classified](not-yet-classified/README.md)
