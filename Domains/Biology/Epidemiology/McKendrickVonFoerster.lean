@@ -7,7 +7,7 @@ LICENSE file in the root directory of this source tree.
 -/
 module
 
-public import Mathlib.MeasureTheory.Integral.DominatedConvergence
+import Mathlib.MeasureTheory.Integral.DominatedConvergence
 public import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
 
 /-!
@@ -67,7 +67,8 @@ is built from `u`, the identity is a fixed-point condition along each characteri
 * `McKendrickVonFoerster.isSolution_charSolution`: the explicit formula is a solution whenever
   `f` is interval integrable along the characteristic segments.
 * `McKendrickVonFoerster.IsSolution.tendsto_along_characteristic`: along a characteristic, a
-  solution tends to its value at `(t, a)` from below, `u(t - h, a - h) → u(t, a)` as `h → 0+`.
+  solution tends to its value at `(t, a)` from below, `u(t - h, a - h) → u(t, a)` as `h → 0+`,
+  for `0 < t ≤ T` and `0 < a`.
 
 ## References
 

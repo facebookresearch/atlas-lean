@@ -24,8 +24,9 @@ The source states its Theorems 2.1 and 2.2 under its hypotheses (λ), (dr) and (
 proofs apply its Theorem 3.1 (local existence and stability) and its Corollary 3.3 (nonnegativity
 and existence on the whole interval `[0, T]`), whose hypotheses (POS), (NEG) and (EQ) it checks
 for the model. The proof of Corollary 3.3 reads nonnegativity off the characteristic formula, and
-obtains existence on the whole interval `[0, T]` from the bound on `Σ_i ‖u_i(t)‖_{L¹}` that (NEG)
-and nonnegativity give. For this model the balance terms add up to `-d_S S - d_I I - d_R R`
+obtains existence on the whole interval `[0, T]` from uniform bounds on the `L¹` and `L^∞` norms
+and on the total variation of `Σ_i u_i(t)`, which it derives from (NEG) and (EQ) through its
+Lemma 4.5 (SP.2)–(SP.3). For this model the balance terms add up to `-d_S S - d_I I - d_R R`
 (`sourceS_add_sourceI_add_sourceR`). The statement below assumes `λ ≥ 0` and
 `d_S, d_I, d_R, r_I ≥ 0` for all of its clauses.
 
