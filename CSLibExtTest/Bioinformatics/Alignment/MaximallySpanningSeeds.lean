@@ -8,7 +8,7 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-public import Domains.Biology.ComputationalBiology.MaximallySpanningSeeds
+public import CSLibExt.Bioinformatics.Alignment.MaximallySpanningSeeds
 
 /-!
 # Tests for maximally spanning seeds and binary seeding
@@ -29,9 +29,9 @@ Every example is checked by `decide` or `decide +kernel`, except one that applie
 
 @[expose] public section
 
-namespace DomainsTest.Biology.ComputationalBiology.MaximallySpanningSeeds
+namespace CSLibExtTest.Bioinformatics.Alignment.MaximallySpanningSeeds
 
-open Domains.Biology.ComputationalBiology.MaximallySpanningSeeds
+open Cslib.Bioinformatics.Alignment.MaximallySpanningSeeds
 
 /-- The query `20, 21, …, 29`. -/
 def qB : List ℕ := [20, 21, 22, 23, 24, 25, 26, 27, 28, 29]
@@ -146,6 +146,9 @@ example : backwardForward qB rB 0 = (0, 1, []) ∧ forwardBackward qB rB 0 = (0,
 example : backwardForward qD rD 4 = (3, 5, [0]) ∧ forwardBackward qD rD 4 = (4, 6, [0]) := by
   decide
 
+/-- At the position `5` the forward phase reaches the last character `41` of `qD`. -/
+example : forwardBackward qD rD 5 = (5, 7, [3]) := by decide
+
 example : seedsOf 3 8 [6, 9] = {⟨3, 6, 5⟩, ⟨3, 9, 5⟩} := by decide
 
 /-! ### Maximally spanning seeds -/
@@ -173,6 +176,10 @@ example : ¬ IsMaximallySpanning qB rB 5 {⟨3, 6, 5⟩} := by decide +kernel
 
 /-- The seed `(6, 9, 2)` does not cover the position `5`. -/
 example : ¬ IsMaximallySpanning qB rB 5 {⟨2, 0, 4⟩, ⟨2, 12, 4⟩, ⟨3, 6, 5⟩, ⟨6, 9, 2⟩} := by
+  decide +kernel
+
+/-- The seed `(2, 0, 3)` starts before the position `5` and ends at `5`, so it does not cover it. -/
+example : ¬ IsMaximallySpanning qB rB 5 {⟨2, 0, 4⟩, ⟨2, 12, 4⟩, ⟨3, 6, 5⟩, ⟨2, 0, 3⟩} := by
   decide +kernel
 
 /-! ### Binary seeding -/
@@ -205,7 +212,11 @@ example : ¬ BinarySeedingCall qB rB (0, 3) (0, 10) ∧ ¬ BinarySeedingCall qB 
 example : BinarySeedingCall qD rD (5, 7) (0, 7) ∧ ¬ BinarySeedingCall qD rD (6, 7) (0, 7) := by
   decide
 
+/-- From `[4, 7)` binary seeding runs the procedure at `5`, whose span is `(4, 7)`, not at `6`. -/
+example : BinarySeedingCall qD rD (4, 4) (4, 7) ∧ ¬ BinarySeedingCall qD rD (4, 5) (4, 7) := by
+  decide
+
 /-- The interval `[5, 5)` is empty, so binary seeding calls nothing from it. -/
 example : ¬ BinarySeedingCall qB rB (5, 2) (5, 5) := by decide
 
-end DomainsTest.Biology.ComputationalBiology.MaximallySpanningSeeds
+end CSLibExtTest.Bioinformatics.Alignment.MaximallySpanningSeeds

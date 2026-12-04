@@ -85,7 +85,7 @@ sets are explicit lists of offsets, such as the occurrences `occurrences s R` of
   and Supplementary Notes 3 and 4. https://doi.org/10.1038/s41467-019-09977-2
 -/
 
-namespace Domains.Biology.ComputationalBiology.MaximallySpanningSeeds
+namespace Cslib.Bioinformatics.Alignment.MaximallySpanningSeeds
 
 open Cslib.Algorithms.Lean.StringMatching
 
@@ -1248,4 +1248,4 @@ end BinarySeedingResults
 
 end
 
-end Domains.Biology.ComputationalBiology.MaximallySpanningSeeds
+end Cslib.Bioinformatics.Alignment.MaximallySpanningSeeds
