@@ -27,9 +27,10 @@ sender's payoff is a function `O` of that posterior. The expected payoff of the 
 The posteriors average to the prior (`sum_signalProb_mul_posterior`), so the curvature of `O`
 decides the optimal policy: when `O` is concave, no disclosure is optimal
 (`value_le_of_concaveOn`); when `O` is convex, full disclosure is optimal
-(`value_le_of_convexOn`); when `O` is convex and then concave, an exaggerating policy (state
-`true` always announced) is optimal (`exists_isExaggeration_forall_value_le`); when `O` is concave
-and then convex, a downplaying policy (state `false` always announced) is optimal
+(`value_le_of_convexOn`); when `O` is continuous on `[0, 1]`, convex and then concave, an
+exaggerating policy (state `true` always announced) is optimal
+(`exists_isExaggeration_forall_value_le`); when `O` is continuous on `[0, 1]`, concave and then
+convex, a downplaying policy (state `false` always announced) is optimal
 (`exists_isDownplay_forall_value_le`).
 
 ## References
@@ -197,7 +198,7 @@ theorem mul_prob_le_signalProb (hp : p ∈ Icc (0 : ℝ) 1) (s : Bool) :
   simp only [signalProb, Fintype.sum_bool, stateProb]
   linarith
 
-/-- **Signal probabilities are nonnegative.**
+/-- **Signal probabilities are nonnegative.** `0 ≤ ℙ(s)` for a prior `p ∈ [0, 1]`.
 
 Source: S. Pathak and A. A. Kulkarni, arXiv:2207.11578 (2022), Section 3.2. -/
 theorem signalProb_nonneg (hp : p ∈ Icc (0 : ℝ) 1) (s : Bool) : 0 ≤ signalProb p π s :=
@@ -211,8 +212,8 @@ theorem posterior_mem_Icc (hp : p ∈ Icc (0 : ℝ) 1) (s : Bool) :
   ⟨div_nonneg (mul_nonneg hp.1 (π.prob_mem_Icc s true).1) (signalProb_nonneg hp s),
     div_le_one_of_le₀ (mul_prob_le_signalProb hp s) (signalProb_nonneg hp s)⟩
 
-/-- **Bayes' rule.** `ℙ(s) · posterior p π s = p π(s | true)`, also for a signal of probability
-`0`.
+/-- **Bayes' rule.** `ℙ(s) · posterior p π s = p π(s | true)` for a prior `p ∈ [0, 1]`, also for a
+signal of probability `0`.
 
 Source: S. Pathak and A. A. Kulkarni, arXiv:2207.11578 (2022), Section 3.2 (Bayes' rule). -/
 theorem signalProb_mul_posterior (hp : p ∈ Icc (0 : ℝ) 1) (s : Bool) :
@@ -224,7 +225,8 @@ theorem signalProb_mul_posterior (hp : p ∈ Icc (0 : ℝ) 1) (s : Bool) :
     linarith
   · exact mul_div_cancel₀ _ h0
 
-/-- **Bayes' rule for the state `false`.** `ℙ(s) (1 - posterior p π s) = (1 - p) π(s | false)`.
+/-- **Bayes' rule for the state `false`.** `ℙ(s) (1 - posterior p π s) = (1 - p) π(s | false)` for a
+prior `p ∈ [0, 1]`.
 
 Source: S. Pathak and A. A. Kulkarni, arXiv:2207.11578 (2022), Section 3.2 (Bayes' rule). -/
 theorem signalProb_mul_one_sub_posterior (hp : p ∈ Icc (0 : ℝ) 1) (s : Bool) :
@@ -234,7 +236,7 @@ theorem signalProb_mul_one_sub_posterior (hp : p ∈ Icc (0 : ℝ) 1) (s : Bool)
   ring
 
 /-- **Bayes plausibility.** The posteriors average to the prior:
-`∑ₛ ℙ(s) posterior p π s = p`.
+`∑ₛ ℙ(s) posterior p π s = p` for a prior `p ∈ [0, 1]`.
 
 Source: E. Kamenica and M. Gentzkow, "Bayesian persuasion", Amer. Econ. Rev. 101 (2011),
 2590–2615; S. Pathak and A. A. Kulkarni, arXiv:2207.11578 (2022), Section 2.2 (the
@@ -309,8 +311,8 @@ theorem value_fullDisclosure (p : ℝ) (O : ℝ → ℝ) :
   · rw [show p * 1 + (1 - p) * (1 - 1) = p by ring, show p * (1 - 1) + (1 - p) * 1 = 1 - p by ring,
       show p * 1 / p = 1 from by field_simp, show p * (1 - 1) / (1 - p) = 0 by simp]
 
-/-- **No disclosure is optimal for a concave objective.** If `O` is concave on `[0, 1]`, every
-policy has value at most `O(p)`, the value of disclosing nothing.
+/-- **No disclosure is optimal for a concave objective.** If `O` is concave on `[0, 1]`, then for a
+prior `p ∈ [0, 1]` every policy has value at most `O(p)`, the value of disclosing nothing.
 
 Source: E. Kamenica and M. Gentzkow, "Bayesian persuasion", Amer. Econ. Rev. 101 (2011),
 2590–2615; S. Pathak and A. A. Kulkarni, arXiv:2207.11578 (2022), Section 2.2 (when the sender's
@@ -323,8 +325,9 @@ theorem value_le_of_concaveOn {O : ℝ → ℝ} (hO : ConcaveOn ℝ (Icc 0 1) O)
     simpa only [smul_eq_mul, sum_signalProb_mul_posterior hp] using this
   exact h2
 
-/-- **Full disclosure is optimal for a convex objective.** If `O` is convex on `[0, 1]`, every
-policy has value at most `p O(1) + (1 - p) O(0)`, the value of full disclosure.
+/-- **Full disclosure is optimal for a convex objective.** If `O` is convex on `[0, 1]`, then for a
+prior `p ∈ [0, 1]` every policy has value at most `p O(1) + (1 - p) O(0)`, the value of full
+disclosure.
 
 Source: E. Kamenica and M. Gentzkow, "Bayesian persuasion", Amer. Econ. Rev. 101 (2011),
 2590–2615; S. Pathak and A. A. Kulkarni, arXiv:2207.11578 (2022), Section 2.2 (when the sender's
@@ -513,8 +516,8 @@ private lemma exists_value_exag (hp : p ∈ Icc (0 : ℝ) 1) (hp0 : 0 < p) {t : 
       rw [h2]
 
 /-- **Exaggeration is optimal for a convex–concave objective.** If `O` is continuous on `[0, 1]`,
-convex on `[0, m]` and concave on `[m, 1]`, some exaggerating policy (state `true` always
-announced) has the largest value among all policies.
+convex on `[0, m]` and concave on `[m, 1]`, then for a prior `p ∈ [0, 1]` some exaggerating policy
+(state `true` always announced) has the largest value among all policies.
 
 The proof shows that every policy is dominated by a split of the prior into the posteriors `0`
 and some `t ≥ p`, which an exaggerating policy realizes, and maximizes over these.
@@ -623,8 +626,8 @@ private lemma convexOn_reflect {O : ℝ → ℝ} {a b : ℝ} (h : ConcaveOn ℝ 
   linarith
 
 /-- **Downplaying is optimal for a concave–convex objective.** If `O` is continuous on `[0, 1]`,
-concave on `[0, m]` and convex on `[m, 1]`, some downplaying policy (state `false` always
-announced) has the largest value among all policies.
+concave on `[0, m]` and convex on `[m, 1]`, then for a prior `p ∈ [0, 1]` some downplaying policy
+(state `false` always announced) has the largest value among all policies.
 
 Source: E. Kamenica and M. Gentzkow, "Bayesian persuasion", Amer. Econ. Rev. 101 (2011),
 2590–2615 (concavification); S. Pathak and A. A. Kulkarni, arXiv:2207.11578 (2022), Theorem 3 and

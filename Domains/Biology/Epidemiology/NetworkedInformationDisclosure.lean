@@ -33,7 +33,8 @@ The unilateral effort `e*(μ)` solves `μ b'(e*; h) + (1 - μ) b'(e*; l) = c` an
 
 The equilibria are those of `MathlibExt.GameTheory.NetworkPublicGoods` for the unilateral effort
 `e*(μ)` (`Model.IsUnilateralEffort.isNash_iff`), so the largest and the smallest expected aggregate
-efforts are graph constants times `𝔼[e*]` and the smallest expected safety is `𝔼[b(e*_{ι_S}; ι)]`
+efforts are graph constants times `𝔼[e*]` and, when `G` has at least one vertex and some profile is
+tight at `1`, the smallest expected safety is `𝔼[b(e*_{ι_S}; ι)]`
 (`equilibrium_objectives`): the government's problem is Bayesian persuasion with the objective
 `e*(μ)` or `b̄_μ(e*(μ))`. Their curvature is decided by the risk indices
 `𝓡(b; μ) = 𝒜(Δb) - 𝒫(b̄_μ)/2` and `𝓡̃(b; μ) = 𝒜(Δb) - (𝒫(b̄_μ) + 𝒜(b̄_μ))/2`
