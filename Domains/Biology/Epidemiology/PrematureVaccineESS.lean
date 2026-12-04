@@ -37,8 +37,8 @@ For a family of policies `π(β)` with untruncated responses `q̃ = β s`, for a
 that vanishes at `ψ = 0` (the source's families have `s = ψ`, `ψ (1 - ψ)` and `θ ψ`), and
 without excess deaths, `essas_classification` proves that the non-vaccinating policy `π(0)` is an
 ESS-AS when `ρ < 1`, or when `ρ > 1` and `h_m > 0`; that when `ρ > 1` and `h_m < 0` an ESS-AS
-exists iff some `π(β*)` has the attractor `(θ_E, ψ_E)` with `q = 1`, `q̃ ≠ 1`, `μ ρ > μ + 1` and
-`h(θ_E, ψ_E) < 0`; and that every such ESS-AS has `q = 1` and the endemic level `θ_E > 0`.
+exists iff some `π(β*)` has an attractor at `(θ_E, ψ_E)` with `q = 1`, `q̃ ≠ 1`, `μ ρ > μ + 1`
+and `h(θ_E, ψ_E) < 0`; and that every such ESS-AS has `q = 1` and the endemic level `θ_E > 0`.
 `isESSAS_of_one_lt` gives the vaccinating ESS-AS for `β s(θ_E, ψ_E) > 1`.
 
 ## Main definitions
@@ -144,8 +144,9 @@ def rate (θ ψ : ℝ) : ℝ :=
   P.b + P.d + P.de * θ + P.lam * θ * (1 - θ - ψ) + P.ν * (1 - θ - ψ) + P.r * θ
 
 /-- **ODE of the vaccination game with a premature vaccine.** For a response
-`q : ℝ → ℝ → ℝ`, the vaccination probability at the infected and vaccinated fractions `θ` and `ψ`,
-and a state `x = (θ, ψ, η)` (`x 0, x 1, x 2`), where `η` is the size variable, `field P q x` is
+`q : ℝ → ℝ → ℝ` (in the model, the vaccination probability at the infected and vaccinated
+fractions `θ` and `ψ`; the definition takes any real function) and a state `x = (θ, ψ, η)`
+(`x 0, x 1, x 2`), where `η` is the size variable, `field P q x` is
 
   `(θ / (η ϱ) (φ λ - r - d_e - (b - d_e θ)), 1 / (η ϱ) (q(θ, ψ) φ ν - (b - d_e θ) ψ),`
   `(b - d - d_e θ) / ϱ - η)`,
@@ -249,9 +250,10 @@ fraction `ε` of mutants vaccinates with probability `p` and the others follow `
 
 Source: V. Singh, K. Agarwal, Shubham and V. Kavitha, "Evolutionary vaccination games with
 premature vaccines to combat ongoing deadly pandemic", arXiv:2109.06008v1 (2021), Definition 1
-(ESS-AS) with the mutant population `π_ε(β, q)` of Section 2 and ODE (11) under it, and
-Appendix C, Lemma 6 (the attractor of the mutated population as a continuous function of `ε`
-equal to the original attractor at `ε = 0`). -/
+(ESS-AS), with the mutant population `π_ε(β, q)` of Section 2, whose vaccination term
+`((1 - ε) q + ε p) φ ν` is that of Appendix C, Eq. (26), and whose attractor is the source's
+`Υ̂_ε` of Appendix C, Lemma 6. Standard; not stated in the cited source: the choice of that
+attractor as one of a family of attractors tending to `x`. -/
 def IsESSAS (q : ℝ → ℝ → ℝ) (x : Fin 3 → ℝ) : Prop :=
   IsAttractor P q x ∧ bestResponses P C (x 0) (x 1) = {q (x 0) (x 1)} ∧
     ∀ p ∈ Icc (0 : ℝ) 1, ∃ y : ℝ → Fin 3 → ℝ, Tendsto y (𝓝[>] 0) (𝓝 x) ∧
@@ -1272,11 +1274,11 @@ Eq. (12) (the formula for `h_m` in item 1), Lemma 1 (item 2), Theorem 5 (item 3)
 `μ ρ > μ + 1`), for the families `F_C`, `F_R` and `V_{FC}^1` of its Section 2 (`s = ψ`,
 `ψ (1 - ψ)` and `θ ψ`), with proofs that rest on the attractors of Section 4 (Theorems 2–4,
 Tables 1–3) and on Appendix C, Lemma 6; Section 4, Theorem 2 with Table 1 and Theorem 3 with
-Table 2 (item 5 for `s = ψ` and `s = ψ (1 - ψ)`: the attractor `(0, 1 / (μ + 1))` when
-`μ ρ < μ + 1`). The source assumes `λ > 0` and `b > d + d_e` (Section 2); the other sign
-conditions are implicit in its rates and costs. Standard; not stated in the cited source: item 5
-for other shapes, the formula for `ρ` in item 1, and the computation for `d_e > 0` (from
-ODE (11)). -/
+Table 2 (item 5 for `s = ψ` and `s = ψ (1 - ψ)` and `ρ > 1`: the attractor `(0, 1 / (μ + 1))`
+when `μ ρ < μ + 1`). The source assumes `λ > 0` and `b > d + d_e` (Section 2); the other sign
+conditions are implicit in its rates and costs. Standard; not stated in the cited source:
+items 2–5 for other shapes, item 5 for `ρ ≤ 1`, the formula for `ρ` in item 1, and the
+computation for `d_e > 0` (from ODE (11)). -/
 theorem essas_classification (P : Params) (C : Costs) (hlam : 0 < P.lam) (hr : 0 ≤ P.r)
     (hd : 0 ≤ P.d) (hbd : P.d < P.b) (hν : 0 < P.ν) (hcv1 : 0 ≤ C.cv1) (hcv2 : 0 < C.cv2)
     (hcvBar : 0 < C.cvBar) (s : ℝ → ℝ → ℝ) (hs : Continuous (Function.uncurry s))
