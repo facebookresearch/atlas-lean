@@ -84,6 +84,13 @@ theorem covariance_posSemidef [DecidableEq J] (hq : 0 < q) (e : J ↪ Fin q) (a 
   rw [← gram hq e]
   simpa [conjTranspose_eq_transpose_of_trivial] using posSemidef_self_mul_conjTranspose (rows e a)
 
+/-- For a finite index type `J` with decidable equality, if `a ≠ 0` and
+`(covBlock q a *ᵥ z) i = 0`, then `z i` is the sum of all coordinates of `z` divided by `q`. -/
+private theorem eq_of_covBlock_mulVec_eq_zero [Fintype J] [DecidableEq J] {a : ℝ} (ha : a ≠ 0)
+    {z : J → ℝ} {i : J} (h : (covBlock q a *ᵥ z) i = 0) : z i = (∑ j, z j) / q := by
+  simpa [covBlock, mulVec, dotProduct, mul_assoc, ← Finset.mul_sum, sub_mul,
+    Finset.sum_sub_distrib, ite_mul, ha, sub_eq_zero, div_eq_inv_mul] using h
+
 /-- Deleting at least one coordinate leaves a nonsingular covariance when `a ≠ 0`. -/
 theorem covariance_posDef [Fintype J] [DecidableEq J] (e : J ↪ Fin q)
     (hlt : Fintype.card J < q) {a : ℝ} (ha : a ≠ 0) : (covBlock q a : Matrix J J ℝ).PosDef := by
@@ -93,13 +100,7 @@ theorem covariance_posDef [Fintype J] [DecidableEq J] (e : J ↪ Fin q)
   apply (covBlock q a : Matrix J J ℝ).mulVecLin.ker_eq_bot.mp
   apply LinearMap.ker_eq_bot'.mpr
   intro z hz
-  have he (i : J) : z i = (∑ j, z j) / q := by
-    have h := congrFun hz i
-    change (∑ j, a ^ 2 * ((if i = j then 1 else 0) - 1 / (q : ℝ)) * z j) = 0 at h
-    simp only [mul_assoc, ← Finset.mul_sum, sub_mul, Finset.sum_sub_distrib, ite_mul,
-      one_mul, zero_mul, Finset.sum_ite_eq, Finset.mem_univ, ite_true] at h
-    have h' := sub_eq_zero.mp ((mul_eq_zero.mp h).resolve_left (pow_ne_zero _ ha))
-    rw [h']; ring
+  have he (i : J) : z i = (∑ j, z j) / q := eq_of_covBlock_mulVec_eq_zero ha (congrFun hz i)
   let t := (∑ j, z j) / q
   have ht : (q : ℝ) * t = ∑ j, z j := by dsimp [t]; field_simp
   have hs : (∑ j, z j) = (Fintype.card J : ℝ) * t := by
@@ -320,6 +321,20 @@ private theorem pair_center (i r : Fin q) (hir : i ≠ r) (m a : ℝ) (z : Fin q
   dsimp only [rest]
   linarith
 
+/-- Transport along `f`: for finite `ν`, `P` with `ν.map f = P`, measurable `f`, `X`, `Y` and `Y`
+valued in a nonempty standard Borel space, `condDistrib (Y ∘ f) (X ∘ f) ν =ᵐ[ν.map (X ∘ f)] κ`
+implies `condDistrib Y X P =ᵐ[P.map X] κ`. -/
+private theorem condDistrib_ae_eq_of_map {α β γ Ω : Type*} [MeasurableSpace α]
+    [MeasurableSpace β] [MeasurableSpace γ] [MeasurableSpace Ω] [StandardBorelSpace Ω]
+    [Nonempty Ω] {ν : Measure γ} [IsFiniteMeasure ν] {P : Measure α} [IsFiniteMeasure P]
+    {f : γ → α} {X : α → β} {Y : α → Ω} (hf : Measurable f) (hp : ν.map f = P)
+    (hX : Measurable X) (hY : Measurable Y) {κ : β → Measure Ω}
+    (h : condDistrib (Y ∘ f) (X ∘ f) ν =ᵐ[ν.map (X ∘ f)] κ) :
+    condDistrib Y X P =ᵐ[P.map X] κ := by
+  subst hp
+  rw [Measure.map_map hX hf]
+  exact (condDistrib_map hX.aemeasurable hY.aemeasurable hf.aemeasurable).trans h
+
 /-- Let the `q ≥ 2` log coordinates have the joint Gaussian law `N(m·1, a²(I − 11ᵀ/q))`,
 where `m, a : ℝ` and `1` is the all-ones vector. Omit two distinct indices `i` and `r`. For
 almost every retained log vector `y` under its marginal law, the conditional law of coordinate
@@ -331,7 +346,6 @@ theorem given_all_but_two (i r : Fin q) (hir : i ≠ r) (m a : ℝ) :
     let Y := fun x : EuclideanSpace ℝ (Fin q) => fun j : ↥((Finset.univ.erase r).erase i) => x j
     ∀ᵐ y ∂P.map Y, condDistrib (fun x => x i) Y P y =
       gaussianReal ((q * m - ∑ j, y j) / 2) (a ^ 2 / 2).toNNReal := by
-  let P := multivariateGaussian (toLp 2 fun _ : Fin q => m) (covBlock q a)
   let X := logVector (q := q) m a
   let Y := fun x : EuclideanSpace ℝ (Fin q) => fun j : ↥(rest i r) => x j
   let D := contrast i r a
@@ -362,15 +376,9 @@ theorem given_all_but_two (i r : Fin q) (hir : i ≠ r) (m a : ℝ) :
     funext z
     exact (pair_center i r hir m a z).symm
   rw [he] at hk
-  have hp : γ[q].map X = P := full_law hq m a
-  have hm := condDistrib_map (ν := γ[q]) (f := X) (X := Y)
-    (Y := fun x : EuclideanSpace ℝ (Fin q) => x i) hY.aemeasurable (by fun_prop) hX.aemeasurable
-  simp only [hp] at hm
-  have hmarg : P.map Y = γ[q].map (Y ∘ X) := by rw [← hp, Measure.map_map hY hX]
-  change ∀ᵐ y ∂P.map Y, _
-  rw [hmarg]
-  filter_upwards [hm, hk] with y hy hy'
-  rw [hy, hy', MetaMathlibExt.noiseKernel_apply, contrast_law i r hir,
+  refine condDistrib_ae_eq_of_map hX (full_law hq m a) hY (by fun_prop) ?_
+  filter_upwards [hk] with y hy
+  rw [hy, MetaMathlibExt.noiseKernel_apply, contrast_law i r hir,
     gaussianReal_map_const_add, zero_add]
 
 private theorem square_block_eq (q : ℕ) (a : ℝ) :
@@ -381,18 +389,15 @@ theorem covariance_kernel (hq : 0 < q) {a : ℝ} (ha : a ≠ 0) :
     LinearMap.ker (covBlock q a : Matrix (Fin q) (Fin q) ℝ).mulVecLin =
       Submodule.span ℝ {(fun _ : Fin q => (1 : ℝ))} := by
   ext z
-  rw [LinearMap.mem_ker, Submodule.mem_span_singleton, square_block_eq]
+  rw [LinearMap.mem_ker, Submodule.mem_span_singleton]
   have hn : (q : ℝ) ≠ 0 := by exact_mod_cast hq.ne'
   constructor
   · intro hz
     refine ⟨(∑ j, z j) / q, funext fun i => ?_⟩
-    have h := congrFun hz i
-    change (rows id (a ^ 2) *ᵥ z) i = 0 at h
-    rw [rows_apply_vec, mul_eq_zero] at h
-    simpa using (sub_eq_zero.mp (h.resolve_left (pow_ne_zero _ ha))).symm
+    simpa using (eq_of_covBlock_mulVec_eq_zero (z := z) (i := i) ha (congrFun hz i)).symm
   · rintro ⟨t, rfl⟩
     ext i
-    rw [Matrix.mulVecLin_apply, rows_apply_vec]
+    rw [Matrix.mulVecLin_apply, square_block_eq, rows_apply_vec]
     simp [hn, mul_comm (q : ℝ)]
 
 /-- A positive-variance prior in nonempty dimension has covariance rank exactly `q - 1`. -/
@@ -447,24 +452,17 @@ theorem given_log_normal_mean (hq : 0 < q) (a : ℝ) :
     let X := fun u : Fin q → ℝ => toLp 2 fun i => Real.log (u i)
     let Y := fun u : Fin q → ℝ => (∑ i, Real.log (u i)) / q
     condDistrib X Y P =ᵐ[P.map Y] priorKernel q a := by
-  let P := Measure.pi (fun _ : Fin q => logNormalMeasure 0 (NNReal.mk (a ^ 2) (sq_nonneg _)))
   let X := fun u : Fin q → ℝ => toLp 2 fun i => Real.log (u i)
   let Y := fun u : Fin q → ℝ => (∑ i, Real.log (u i)) / q
   let g := fun (z : Fin q → ℝ) i => Real.exp (a * z i)
   have hg : Measurable g := by dsimp [g]; fun_prop
   have hx : Measurable X := by dsimp [X]; fun_prop
   have hy : Measurable Y := by dsimp [Y]; fun_prop
-  have hp : γ[q].map g = P := unconstrained q a
-  have hm := condDistrib_map (ν := γ[q]) (f := g) (X := Y) (Y := X)
-    hy.aemeasurable hx.aemeasurable hg.aemeasurable
-  simp only [hp] at hm
   have h₁ : X ∘ g = fun z => toLp 2 fun i => a * z i := by ext; simp [X, g]
   have h₂ : Y ∘ g = fun z => (∑ i, a * z i) / q := by ext; simp [Y, g]
-  have hmarg : P.map Y = γ[q].map (Y ∘ g) := by rw [← hp, Measure.map_map hy hg]
-  rw [h₁, h₂] at hm
-  change condDistrib X Y P =ᵐ[P.map Y] priorKernel q a
-  rw [hmarg, h₂]
-  filter_upwards [hm, given_mean hq a] with m hm' h
-  rw [hm', h, priorKernel_apply]
+  refine condDistrib_ae_eq_of_map hg (unconstrained q a) hy hx ?_
+  rw [h₁, h₂]
+  filter_upwards [given_mean hq a] with m h
+  rw [h, priorKernel_apply]
 
 end ProbabilityTheory.FixedLogMean
