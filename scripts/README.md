@@ -54,6 +54,11 @@ and access to `gpt-6.2-sol`. It checks the source-only shell sandbox before judg
 Sol run separate from earlier Sonnet runs when comparing scores over time.
 Its tests run in preflight; repository CI never calls the judge.
 
+For deterministic source measures of the same libraries (proof length, inline claims, long
+`simp only` lists, technical-debt options, repeated code, docstrings), against the
+pinned Mathlib and per pull request, see [`QUALITY_METRICS.md`](QUALITY_METRICS.md) and
+`scripts/quality_metrics.py --help`. It runs no Lean and no model; its tests run in preflight.
+
 For the reproducible, opt-in Tau Ceti quality evaluation of maintained Atlas
 libraries, see [`QUALITY_EVAL.md`](QUALITY_EVAL.md). Its deterministic tests run
 in preflight; model inference is never launched by repository CI.
