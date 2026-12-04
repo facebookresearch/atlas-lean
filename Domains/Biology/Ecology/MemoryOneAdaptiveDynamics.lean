@@ -826,7 +826,10 @@ derivative `ṗ(t)` at every `t ∈ I`. Let `𝒞 = {p ∈ [0, 1]⁴ | p_CD = p_
    `v_CC + v_DD = 0` and `v_CD + v_DC = 0`: `p ↦ p̃` is the reflection through the plane.
 8. *Limit sets.* For every curve `p : ℝ → ℝ⁴`, `p ↦ p̃` maps the forward limit set of `p`, its
    cluster points as `t → ∞`, onto the backward limit set of `t ↦ p̃(-t)`, its cluster points as
-   `t → -∞`, and the backward limit set of `p` onto the forward limit set of `t ↦ p̃(-t)`.
+   `t → -∞`, and the backward limit set of `p` onto the forward limit set of `t ↦ p̃(-t)`. More
+   generally, for every filter `l` on `ℝ` (such as `t → b'` from below), `x` is a cluster point
+   of `p` along `l` exactly when `x̃` is a cluster point of `t ↦ p̃(-t)` along the image of `l`
+   under `t ↦ -t`.
 
 Source: P. LaPorte, C. Hilbe and M. A. Nowak, "Adaptive dynamics of memory-one strategies in the
 repeated donation game", PLoS Comput. Biol. 19 (2023), e1010987: Eqs. (4)–(6) with the paragraph
@@ -836,8 +839,8 @@ every game), Eqs. (15)–(18) (the system `F`, which the source writes for the d
 `D`, stated positive in the interior; the printed `g₄` should read `g₁(1 - w, 1 - z, 1 - y, 1 - x)`,
 the form used here), Proposition 7 (item 5), and Proposition 2, Eq. (22) and the paragraph after
 it (items 6–8). Derived here: the uniqueness argument behind items 1 and 5, the factorization of
-`ṗ_CD - ṗ_DC` in every game, and the rest points off `𝒞` near `𝒞` behind item 4, where the
-source notes the sign of `ḋ`. -/
+`ṗ_CD - ṗ_DC` in every game, the rest points off `𝒞` near `𝒞` behind item 4, where the source
+notes the sign of `ḋ`, and item 8 along any filter. -/
 theorem memoryOne_adaptiveDynamics_counting_timeReversal {b c : ℝ} (hc : 0 < c) (hcb : c < b) :
     (∀ (R S T P : ℝ) (p p' : Fin 4 → ℝ), IsInterior p → IsInterior p' →
       (markovMatrix p p').IsPrimitive ∧ (∃! v, IsStationary (markovMatrix p p') v) ∧
@@ -890,7 +893,9 @@ theorem memoryOne_adaptiveDynamics_counting_timeReversal {b c : ℝ} (hc : 0 < c
       dualStrategy '' {x | MapClusterPt x atTop p} =
           {y | MapClusterPt y atBot fun t => dualStrategy (p (-t))} ∧
         dualStrategy '' {x | MapClusterPt x atBot p} =
-          {y | MapClusterPt y atTop fun t => dualStrategy (p (-t))} := by
+          {y | MapClusterPt y atTop fun t => dualStrategy (p (-t))} ∧
+        ∀ (l : Filter ℝ) (x : Fin 4 → ℝ), MapClusterPt x l p ↔
+          MapClusterPt (dualStrategy x) (map Neg.neg l) fun t => dualStrategy (p (-t)) := by
   refine ⟨fun R S T P p p' hp hp' => stationary_of_isInterior R S T P hp hp',
     fun R S T P I p hI hp t₀ ht₀ h0 t ht =>
       ⟨isStrategy_of_isInterior (hp t ht).1, eq_of_isSolution hI hp ht₀ h0.2 t ht⟩,
@@ -904,6 +909,7 @@ theorem memoryOne_adaptiveDynamics_counting_timeReversal {b c : ℝ} (hc : 0 < c
       fun q hq h0 => adaptiveDynamics_dual_eq_zero h hq h0⟩,
     fun p => ⟨dualStrategy_dualStrategy p, isStrategy_dual, dualStrategy_eq_self_iff p,
       dualStrategy_reflection p⟩,
-    image_dual_forwardLimit⟩
+    fun p => ⟨(image_dual_forwardLimit p).1, (image_dual_forwardLimit p).2,
+      fun _ _ => mapClusterPt_dual_iff.symm⟩⟩
 
 end Domains.Biology.Ecology.MemoryOneAdaptiveDynamics
