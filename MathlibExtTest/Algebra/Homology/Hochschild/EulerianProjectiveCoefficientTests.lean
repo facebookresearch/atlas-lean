@@ -323,8 +323,11 @@ private lemma shuffle_word : shuffleProduct = w - v := by
         (PiTensorProduct.tprod ℚ (fun _ : Fin 1 => eL) ⊗ₜ[ℚ]
           PiTensorProduct.tprod ℚ (fun _ : Fin 1 => eR)) =
       PiTensorProduct.tprod ℚ (Fin.cons eL (fun _ : Fin 1 => eR)) := by
-    simpa only [happend] using TensorPower.tprod_mul_tprod ℚ
-      (fun _ : Fin 1 => eL) (fun _ : Fin 1 => eR)
+    have h := (TensorPower.gMul_def (R := ℚ) (M := A)
+      (PiTensorProduct.tprod ℚ (fun _ : Fin 1 => eL))
+      (PiTensorProduct.tprod ℚ (fun _ : Fin 1 => eR))).symm.trans
+        (TensorPower.tprod_mul_tprod ℚ (fun _ : Fin 1 => eL) (fun _ : Fin 1 => eR))
+    simpa only [happend] using h
   have hraw : shuffleProduct = (1 : ℚ) ⊗ₜ[ℚ]
       TensorPower.signedShuffleEnd (k := ℚ) (V := A) 1 1
         (PiTensorProduct.tprod ℚ (Fin.cons eL (fun _ : Fin 1 => eR))) := by
@@ -340,7 +343,7 @@ private lemma shuffle_word : shuffleProduct = w - v := by
       (1 : ℚ) ⊗ₜ[ℚ] TensorPower.signedShuffleEnd (k := ℚ) (V := A) 1 1
         (PiTensorProduct.tprod ℚ (Fin.cons eL (fun _ : Fin 1 => eR))) := by
     rw [TensorPower.coefficientRationalPermutationAction_eq_map,
-      TensorPower.rationalPermutationAction_signedShuffle]
+      TensorPower.rationalPermutationAction_signedShuffle (k := ℚ) (V := A) 1 1]
     simp only [w, word, TensorProduct.map_tmul, LinearMap.id_apply]
   calc
     shuffleProduct = TensorPower.coefficientRationalPermutationAction
@@ -364,7 +367,9 @@ private lemma degree_one_projector (T : Type) [AddCommGroup T] [Module ℚ T] [M
     [SMulCommClass ℚ A T] [IsScalarTower ℚ A T] :
     coefficientEulerianOperator ℚ A T 1 1 = LinearMap.id := by
   have h := (coefficientEulerian_projector_laws ℚ A T 1).1
-  simpa only [Fin.sum_univ_two, Fin.val_zero, Fin.val_one,
+  change (∑ i : Fin 2, coefficientEulerianOperator ℚ A T 1 i.val) = LinearMap.id at h
+  rw [Fin.sum_univ_two] at h
+  simpa only [Fin.val_zero, Fin.val_one,
     coefficientEulerian_zero_weight ℚ A T 1 (by decide), zero_add] using h
 
 private lemma shuffle_left_weight :
@@ -414,8 +419,10 @@ example :
     (evaluate 0 1 pairedConvolution, evaluate 1 0 pairedConvolution) = ((4 : ℚ), (-4 : ℚ)) ∧
       lambdaTwoOperator ℚ A ℚ 2 shuffleProduct = (4 : ℚ) • shuffleProduct := by
   refine ⟨?_, shuffle_eigenvalue⟩
-  have hleft := congrArg Prod.fst shuffle_coordinates
-  have hright := congrArg Prod.snd shuffle_coordinates
+  have hleft : evaluate 0 1 shuffleProduct = (1 : ℚ) :=
+    congrArg Prod.fst shuffle_coordinates
+  have hright : evaluate 1 0 shuffleProduct = (-1 : ℚ) :=
+    congrArg Prod.snd shuffle_coordinates
   simp only [← shuffle_convolution_square, shuffle_eigenvalue, map_smul,
     hleft, hright, smul_eq_mul]
   norm_num
