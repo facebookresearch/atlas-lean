@@ -33,7 +33,7 @@ process.
 
 ## Main definitions
 
-* `gram φ lam ω k h`: the Gram matrix `Λ^k_h = λ I + ∑_{τ<k} φ^τ_h (φ^τ_h)ᵀ`.
+* `gramMatrix φ lam ω k h`: the Gram matrix `Λ^k_h = λ I + ∑_{τ<k} φ^τ_h (φ^τ_h)ᵀ`.
 * `weight φ r lam β ω k h`: the weights `w^k_h`.
 * `qValue φ r lam β ω k h`: the optimistic action values `Q^k_h`.
 * `IsRun φ r lam β ω K`: `ω` is a run of LSVI-UCB for `K` episodes, its actions greedy for the
@@ -104,7 +104,7 @@ open Cslib.MachineLearning.LeastSquares Cslib.MachineLearning.RecursiveLeastSqua
 
 section Sweep
 
-variable {S A ι : Type*} [Fintype ι] [DecidableEq ι] {H : ℕ}
+variable {S : Type u} {A ι : Type*} [Fintype ι] [DecidableEq ι] {H : ℕ}
 variable (φ : S × A → EuclideanSpace ℝ ι) (r : Fin H → S × A → ℝ) (lam : ℝ) (β : ℕ → ℝ)
   (ω : ℕ → ℕ → S × A)
 
@@ -120,7 +120,7 @@ $$\Lambda^k_h = \lambda I + \sum_{\tau < k} \phi^\tau_h (\phi^\tau_h)^{\mathsf T
 
 Source: C. Jin, Z. Yang, Z. Wang and M. I. Jordan, *Provably Efficient Reinforcement Learning
 with Linear Function Approximation*, arXiv:1907.05388v2, Algorithm 1, line 4. -/
-noncomputable def gram (k h : ℕ) : Matrix ι ι ℝ :=
+noncomputable def gramMatrix (k h : ℕ) : Matrix ι ι ℝ :=
   lam • 1 + ∑ τ ∈ range k, vecMulVec (φ (ω τ h)).ofLp (φ (ω τ h)).ofLp
 
 /-- **Optimistic action values of LSVI-UCB.** Let $H$ be the horizon, $\phi : S \times A \to
@@ -147,10 +147,10 @@ Source: C. Jin, Z. Yang, Z. Wang and M. I. Jordan, *Provably Efficient Reinforce
 with Linear Function Approximation*, arXiv:1907.05388v2, Algorithm 1, lines 3–6. -/
 noncomputable def qValue (k h : ℕ) : S × A → ℝ :=
   if hh : h < H then fun xa =>
-    min (((gram φ lam ω k h)⁻¹ *ᵥ ∑ τ ∈ range k,
+    min (((gramMatrix φ lam ω k h)⁻¹ *ᵥ ∑ τ ∈ range k,
           (r ⟨h, hh⟩ (ω τ h) + ⨆ b, qValue k (h + 1) ((ω τ (h + 1)).1, b)) • (φ (ω τ h)).ofLp) ⬝ᵥ
           (φ xa).ofLp +
-        β k * √((φ xa).ofLp ⬝ᵥ ((gram φ lam ω k h)⁻¹ *ᵥ (φ xa).ofLp))) H
+        β k * √((φ xa).ofLp ⬝ᵥ ((gramMatrix φ lam ω k h)⁻¹ *ᵥ (φ xa).ofLp))) H
   else 0
 termination_by H - h
 
@@ -173,13 +173,18 @@ of a singular matrix is $0$.
 Source: C. Jin, Z. Yang, Z. Wang and M. I. Jordan, *Provably Efficient Reinforcement Learning
 with Linear Function Approximation*, arXiv:1907.05388v2, Algorithm 1, line 5. -/
 noncomputable def weight (k : ℕ) (h : Fin H) : ι → ℝ :=
-  (gram φ lam ω k h)⁻¹ *ᵥ ∑ τ ∈ range k, target φ r lam β ω k h τ • (φ (ω τ h)).ofLp
+  (gramMatrix φ lam ω k h)⁻¹ *ᵥ ∑ τ ∈ range k, target φ r lam β ω k h τ • (φ (ω τ h)).ofLp
 
 theorem qValue_eq (k : ℕ) (h : Fin H) (xa : S × A) :
     qValue φ r lam β ω k h xa = min (weight φ r lam β ω k h ⬝ᵥ (φ xa).ofLp +
-      β k * √((φ xa).ofLp ⬝ᵥ ((gram φ lam ω k h)⁻¹ *ᵥ (φ xa).ofLp))) H := by
+      β k * √((φ xa).ofLp ⬝ᵥ ((gramMatrix φ lam ω k h)⁻¹ *ᵥ (φ xa).ofLp))) H := by
   rw [qValue, dite_eq_left h.2]
   rfl
+
+theorem qValue_of_lt {k h : ℕ} (hh : h < H) (xa : S × A) :
+    qValue φ r lam β ω k h xa = min (weight φ r lam β ω k ⟨h, hh⟩ ⬝ᵥ (φ xa).ofLp +
+      β k * √((φ xa).ofLp ⬝ᵥ ((gramMatrix φ lam ω k h)⁻¹ *ᵥ (φ xa).ofLp))) H :=
+  qValue_eq φ r lam β ω k ⟨h, hh⟩ xa
 
 theorem qValue_of_le {k h : ℕ} (hh : H ≤ h) : qValue φ r lam β ω k h = 0 := by
   rw [qValue, dite_eq_right (not_lt.2 hh)]
@@ -204,20 +209,20 @@ def IsRun (K : ℕ) : Prop :=
     qValue φ r lam β ω k h ((ω k h).1, b) ≤ qValue φ r lam β ω k h (ω k h)
 
 omit [Fintype ι] in
-theorem gram_zero (h : ℕ) : gram φ lam ω 0 h = lam • 1 := by
-  simp [gram]
+theorem gramMatrix_zero (h : ℕ) : gramMatrix φ lam ω 0 h = lam • 1 := by
+  simp [gramMatrix]
 
 theorem weight_zero (h : Fin H) : weight φ r lam β ω 0 h = 0 := by
   simp [weight]
 
 omit [Fintype ι] in
-theorem gram_eq (k h : ℕ) :
-    gram φ lam ω k h = (designMatrix (fun τ => (φ (ω τ h)).ofLp) k)ᵀ *
+theorem gramMatrix_eq (k h : ℕ) :
+    gramMatrix φ lam ω k h = (designMatrix (fun τ => (φ (ω τ h)).ofLp) k)ᵀ *
       designMatrix (fun τ => (φ (ω τ h)).ofLp) k + lam • 1 := by
-  rw [designMatrix_transpose_mul, gram, add_comm]
+  rw [designMatrix_transpose_mul, gramMatrix, add_comm]
 
-theorem gram_posDef {lam : ℝ} (hlam : 0 < lam) (k h : ℕ) : (gram φ lam ω k h).PosDef := by
-  rw [gram_eq]
+theorem gramMatrix_posDef {lam : ℝ} (hlam : 0 < lam) (k h : ℕ) : (gramMatrix φ lam ω k h).PosDef := by
+  rw [gramMatrix_eq]
   exact posDef_ridge _ hlam
 
 theorem weight_eq_ridgeEstimate (k : ℕ) (h : Fin H) :
@@ -226,7 +231,7 @@ theorem weight_eq_ridgeEstimate (k : ℕ) (h : Fin H) :
   have hy := designMatrix_transpose_mulVec (fun τ => (φ (ω τ h)).ofLp)
     (fun j => target φ r lam β ω k h (j - 1)) k
   simp only [Nat.add_sub_cancel] at hy
-  rw [weight, ridgeEstimate, ← gram_eq, hy]
+  rw [weight, ridgeEstimate, ← gramMatrix_eq, hy]
 
 omit [DecidableEq ι] in
 theorem ridge_eq_sum (k h : ℕ) (y : ℕ → ℝ) (w : ι → ℝ) :
@@ -253,8 +258,8 @@ theorem qValue_congr_features {S' : Type*} {φ' : S' × A → EuclideanSpace ℝ
       calc φ' (ω' τ j) = φ' ((ω' τ j).1, (ω' τ j).2) := rfl
         _ = φ ((ω τ j).1, (ω' τ j).2) := hφ τ (mem_range.1 hτ) j hh _
         _ = φ (ω τ j) := by rw [ha τ (mem_range.1 hτ) j hh]
-    have hg : gram φ' lam ω' k j = gram φ lam ω k j := by
-      unfold gram
+    have hg : gramMatrix φ' lam ω' k j = gramMatrix φ lam ω k j := by
+      unfold gramMatrix
       exact congrArg _ (sum_congr rfl fun τ hτ => by rw [hfeat τ hτ])
     have ht : ∀ τ ∈ range k, target φ' r' lam β ω' k j τ = target φ r lam β ω k j τ :=
       fun τ hτ => by
@@ -295,7 +300,7 @@ theorem qValue_zero_not_linear {lam : ℝ} (hlam : 0 < lam) (hβ : 0 < β 0) (h 
   have hv : v ≠ 0 := fun h0 => h₁ (by simpa [v] using congrArg (WithLp.toLp 2) h0)
   have hq : ∀ xa, qValue φ r lam β ω 0 h xa =
       min (β 0 * √(lam⁻¹ * ((φ xa).ofLp ⬝ᵥ (φ xa).ofLp))) H := fun xa => by
-    rw [qValue_eq, weight_zero, gram_zero, inv_smul_one hlam.ne', zero_dotProduct, zero_add,
+    rw [qValue_eq, weight_zero, gramMatrix_zero, inv_smul_one hlam.ne', zero_dotProduct, zero_add,
       smul_mulVec, one_mulVec, dotProduct_smul, smul_eq_mul]
   have hpos : 0 < qValue φ r lam β ω 0 h xa₁ := by
     rw [hq]
@@ -346,11 +351,11 @@ Section 3 (for $k = 1$, $\Lambda_h \leftarrow \lambda I$ and $w_h \leftarrow 0$;
 $w_h$ solves the regularized least-squares problem), and the remark after Theorem 3.1 on the data
 the algorithm stores. -/
 theorem sweep_spec :
-    (∀ h : Fin H, gram φ lam ω 0 h = lam • 1 ∧ weight φ r lam β ω 0 h = 0) ∧
+    (∀ h : Fin H, gramMatrix φ lam ω 0 h = lam • 1 ∧ weight φ r lam β ω 0 h = 0) ∧
     (0 < lam → ∀ (k : ℕ) (h : Fin H),
       let X := designMatrix (fun τ => (φ (ω τ h)).ofLp) k
       let y := fun τ : Fin k => target φ r lam β ω k h τ
-      gram φ lam ω k h = Xᵀ * X + lam • 1 ∧ (gram φ lam ω k h).PosDef ∧
+      gramMatrix φ lam ω k h = Xᵀ * X + lam • 1 ∧ (gramMatrix φ lam ω k h).PosDef ∧
       weight φ r lam β ω k h = ridgeEstimate X y lam ∧
       (∀ w, ridge X y lam w =
         ∑ τ ∈ range k, (target φ r lam β ω k h τ - w ⬝ᵥ (φ (ω τ h)).ofLp) ^ 2 + lam * (w ⬝ᵥ w)) ∧
@@ -368,14 +373,14 @@ theorem sweep_spec :
       (∀ τ < k, ∀ h : Fin H, r' h (ω' τ h) = r h (ω τ h)) →
       ∀ (h : ℕ) (z : S × A) (z' : S' × A), φ' z' = φ z →
         qValue φ' r' lam β ω' k h z' = qValue φ r lam β ω k h z := by
-  refine ⟨fun h => ⟨gram_zero φ lam ω h, weight_zero φ r lam β ω h⟩, fun hlam k h => ?_,
+  refine ⟨fun h => ⟨gramMatrix_zero φ lam ω h, weight_zero φ r lam β ω h⟩, fun hlam k h => ?_,
     fun hlam hβ h z z' hz hz' => qValue_zero_not_linear φ r β ω hlam hβ h hz hz',
     fun k ω' hω => funext fun h => qValue_congr_past φ r lam β ω hω h,
     fun S' φ' r' ω' k hφ ha hr h z z' hzz' =>
       qValue_congr_features φ r lam β ω hφ ha hr h hzz'⟩
   intro X y
   have hw := weight_eq_ridgeEstimate φ r lam β ω k h
-  refine ⟨gram_eq φ lam ω k h, gram_posDef φ ω hlam k h, hw,
+  refine ⟨gramMatrix_eq φ lam ω k h, gramMatrix_posDef φ ω hlam k h, hw,
     fun w => ridge_eq_sum φ lam ω k h _ w, fun w => hw ▸ ridge_le_ridgeEstimate X y hlam w,
     fun w hle => hw ▸ eq_ridgeEstimate_of_ridge_le X y hlam (hw ▸ hle)⟩
 
@@ -700,7 +705,7 @@ theorem sweepT_ret (φ : S × A → EuclideanSpace ℝ ι) (r : Fin H → S × A
     (hfeat : ∀ τ < k, ∀ h < H, ∀ b, st.feat τ h b = (φ ((ω τ h).1, b)).ofLp)
     (hact : ∀ τ < k, ∀ h < H, st.act τ h = (ω τ h).2)
     (hrew : ∀ τ < k, ∀ h : Fin H, st.rew τ h = r h (ω τ h))
-    (hinv : ∀ h < H, st.inv h = (gram φ lam ω k h)⁻¹) (h j : ℕ) (hj : j < H) (hhj : h ≤ j) :
+    (hinv : ∀ h < H, st.inv h = (gramMatrix φ lam ω k h)⁻¹) (h j : ℕ) (hj : j < H) (hhj : h ≤ j) :
     (sweepT st (β k) H k h).ret j = weight φ r lam β ω k ⟨j, hj⟩ := by
   have hh : h < H := lt_of_le_of_lt hhj hj
   rw [sweepT, dite_eq_left hh]
@@ -730,12 +735,12 @@ termination_by H - h
 omit [Fintype A] [Nonempty A] in
 -- The inverse Gram matrices maintained by Sherman–Morrison updates are the iterates of recursive
 -- least squares, which are the inverses of the Gram matrices when `λ > 0`.
-theorem rls_snd_eq_gram_inv (φ : S × A → EuclideanSpace ℝ ι) {lam : ℝ} (hlam : 0 < lam)
+theorem rls_snd_eq_gramMatrix_inv (φ : S × A → EuclideanSpace ℝ ι) {lam : ℝ} (hlam : 0 < lam)
     (ω : ℕ → ℕ → S × A) (k h : ℕ) (y : ℕ → ℝ) :
     (rls (fun τ => (φ (ω τ h)).ofLp) y 0 (lam⁻¹ • (1 : Matrix ι ι ℝ)) k).2 =
-      (gram φ lam ω k h)⁻¹ := by
+      (gramMatrix φ lam ω k h)⁻¹ := by
   rw [rls_snd_eq_inv (PosDef.one.smul (inv_pos.mpr hlam)), rlsInformation,
-    inv_smul_one (inv_ne_zero hlam.ne'), inv_inv, gram]
+    inv_smul_one (inv_ne_zero hlam.ne'), inv_inv, gramMatrix]
 
 theorem runT_ret (φ : S × A → EuclideanSpace ℝ ι) (r : Fin H → S × A → ℝ) (lam : ℝ) (β : ℕ → ℝ)
     (ω : ℕ → ℕ → S × A) (K : ℕ) :
@@ -783,8 +788,8 @@ theorem runT_ret (φ : S × A → EuclideanSpace ℝ ι) (r : Fin H → S × A �
         congr 1
         funext b
         rw [evalT_ret, sweepT_ret φ r lam β ω p.1 k hfeat (fun τ hτ h _ => hact τ hτ h) hrew
-          (fun h hh => by rw [hinv h hh, rls_snd_eq_gram_inv φ hlam]) 0 h hh (Nat.zero_le _),
-          hinv h hh, rls_snd_eq_gram_inv φ hlam]
+          (fun h hh => by rw [hinv h hh, rls_snd_eq_gramMatrix_inv φ hlam]) 0 h hh (Nat.zero_le _),
+          hinv h hh, rls_snd_eq_gramMatrix_inv φ hlam]
         exact (qValue_eq φ r lam β ω k ⟨h, hh⟩ _).symm
 
 theorem stepCost_le {d n : ℕ} (hd : 1 ≤ d) (hn : 1 ≤ n) (H k h : ℕ) :
@@ -864,7 +869,7 @@ theorem runT_spec [Nonempty ι] (φ : S × A → EuclideanSpace ℝ ι) (r : Fin
     (0 < lam →
       (∀ h < H, (runT φ r lam β ω K).ret.1.inv h =
           (rls (fun τ => (φ (ω τ h)).ofLp) (fun _ => 0) 0 (lam⁻¹ • 1) K).2 ∧
-        (runT φ r lam β ω K).ret.1.inv h = (gram φ lam ω K h)⁻¹) ∧
+        (runT φ r lam β ω K).ret.1.inv h = (gramMatrix φ lam ω K h)⁻¹) ∧
       (∀ k < K, ∀ h < H, (runT φ r lam β ω K).ret.2 k h =
         greedy fun b => qValue φ r lam β ω k h ((ω k h).1, b)) ∧
       ((∀ k < K, ∀ h < H, (ω k h).2 = (runT φ r lam β ω K).ret.2 k h) →
@@ -886,7 +891,7 @@ theorem runT_spec [Nonempty ι] (φ : S × A → EuclideanSpace ℝ ι) (r : Fin
   have hgr : 0 < lam → ∀ k < K, ∀ h < H, (runT φ r lam β ω K).ret.2 k h =
       greedy fun b => qValue φ r lam β ω k h ((ω k h).1, b) := hgreedy
   refine ⟨runT_time φ r lam β ω K, fun k h => stepCost_le hd hn H k h, ?_,
-    fun hlam => ⟨fun h hh => ⟨hinv h hh, (hinv h hh).trans (rls_snd_eq_gram_inv φ hlam ω K h _)⟩,
+    fun hlam => ⟨fun h hh => ⟨hinv h hh, (hinv h hh).trans (rls_snd_eq_gramMatrix_inv φ hlam ω K h _)⟩,
       hgr hlam, fun hω k hk h hh b => ?_⟩, hfeat, hact, hrew, storage_le hd hn H K,
     fun init env => ⟨isRun_run φ r lam β init env K, run_init φ r lam β init env,
       run_succ φ r lam β init env, fun hlam k hk h hh => ?_⟩⟩
