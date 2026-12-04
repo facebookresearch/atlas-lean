@@ -16,7 +16,7 @@ higher differentials $d^kf(x;u_1,\dots,u_k)$. If $f:V\to W$ is linear then $df(x
 
 ## Depends on
 
-- [Kock–Lawvere vector spaces and the KL axiom scheme](../../kock-lawvere-axiom/neighbours-and-infinitesimal-spaces/kl-axiom-scheme.md)
+- [Kock–Lawvere vector spaces and the KL axioms for D_k(V) and D̃(m, n)](../../kock-lawvere-axiom/neighbours-and-infinitesimal-spaces/kl-axiom-scheme.md)
 - [Infinitesimal spaces of a finite-dimensional vector space](../../kock-lawvere-axiom/neighbours-and-infinitesimal-spaces/infinitesimal-spaces-of-a-vector-space.md)
 
 ## Proof depends on
