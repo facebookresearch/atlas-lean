@@ -23,9 +23,8 @@ Theorem 3 pays the agent `v (o θ)`. This file runs the construction on the supp
 * the outcome at `θ` is the least-indexed maximizer of the row `g θ ·` (`gChosen`);
 * the payment is recovered from the same row, `g θ (o θ) - u θ (o θ)` (`gMechanism`), which is
   `v (o θ)` for every decomposition `v` (`gMechanism_eq_mechanism`);
-* the decision checks the promise and compares the threshold with the weighted objective
-  `∑ θ, γ θ * g θ (o θ)`, `γ = J.prior` (`gDecide`), equal to `samdDecideG` on every input
-  (`gDecide_eq_samdDecideG`).
+* the existing canonical `samdDecideG` checks the promise and decides the recovered instance's
+  weighted threshold. This module adds no second decision API.
 
 Pointwise optimality, and weighted optimality for `γ ≥ 0`, need no promise (`g_le_gChosen`,
 `expectedValue_le_gChosen`; an expectation if `γ` sums to 1); `gMechanism_isNonmanipulable` does.
@@ -68,49 +67,33 @@ private theorem objective_toInstance_apply (J : GInstance α n m) (θ₀ : Fin n
   rw [GInstance.objective_toInstance J θ₀ h]
 
 omit [IsStrictOrderedRing α] in
+/-- Under the promise, recovering the silent table from any reference type gives exactly the
+same least-indexed row maximizers as the supplied objective table. -/
+theorem chosen_toInstance (J : GInstance α n m) (θ₀ : Fin n)
+    (h : IsGeneralizedWelfare J.u J.g) : chosen (J.toInstance θ₀) = gChosen J := by
+  funext θ
+  simp only [chosen, gChosen, objective_toInstance_apply J θ₀ h θ]
+
+omit [IsStrictOrderedRing α] in
 /-- Under the promise, the table-read mechanism is the mechanism of Theorem 3 for the
 recovered decomposition, from any reference type. -/
 theorem gMechanism_eq_mechanism (J : GInstance α n m) (θ₀ : Fin n)
     (h : IsGeneralizedWelfare J.u J.g) : gMechanism J = mechanism (J.toInstance θ₀) := by
-  have hc : chosen (J.toInstance θ₀) = gChosen J := by
-    funext θ
-    simp only [chosen, gChosen, objective_toInstance_apply J θ₀ h θ]
-  simp only [gMechanism, mechanism, hc, DetMech.mk.injEq, true_and]
+  simp only [gMechanism, mechanism, chosen_toInstance J θ₀ h, DetMech.mk.injEq, true_and]
   funext θ
   rw [eq_add_recoverV J.u J.g θ₀ h θ (gChosen J θ)]
   simp [GInstance.toInstance]
 
 /-- **Theorem 3 from the tables.** Under the promise, the table-read mechanism is
-nonmanipulable. -/
-theorem gMechanism_isNonmanipulable (J : GInstance α n m) (h : IsGeneralizedWelfare J.u J.g)
-    (θ₀ : Fin n) : IsNonmanipulable J.u (gMechanism J) := by
-  rw [gMechanism_eq_mechanism J θ₀ h]
-  exact mechanism_isNonmanipulable (J.toInstance θ₀)
-
-/-- Decision from the tables: check the promise against `θ₀`, then compare the threshold with
-the weighted objective of the row maximizers (an expectation for probability weights). -/
-def gDecide (J : GInstance α n m) (θ₀ : Fin n) : Bool :=
-  checkGeneralizedWelfare J.u J.g θ₀ &&
-    decide (J.threshold ≤ expectedValue J.prior J.g (gChosen J))
-
-omit [IsStrictOrderedRing α] in
-/-- The table-read decision agrees with `samdDecideG` on every input. -/
-theorem gDecide_eq_samdDecideG (J : GInstance α n m) (θ₀ : Fin n) :
-    gDecide J θ₀ = samdDecideG J θ₀ := by
-  unfold gDecide samdDecideG
-  cases hc : checkGeneralizedWelfare J.u J.g θ₀
-  · rfl
-  · have h := (checkGeneralizedWelfare_iff _ _ _).mp hc
-    have hc' : chosen (J.toInstance θ₀) = gChosen J := by
-      funext θ
-      simp only [chosen, gChosen, objective_toInstance_apply J θ₀ h θ]
-    simp only [Bool.true_and, samdDecide, hc', GInstance.objective_toInstance J θ₀ h]
-    rfl
-
-/-- For nonnegative weights: `true` iff `g` decomposes and the weighted threshold is reached. -/
-theorem gDecide_eq_true_iff (J : GInstance α n m) (θ₀ : Fin n) (hp : ∀ θ, 0 ≤ J.prior θ) :
-    gDecide J θ₀ = true ↔ IsGeneralizedWelfare J.u J.g ∧ J.SAMDYes := by
-  rw [gDecide_eq_samdDecideG]
-  exact samdDecideG_eq_true_iff J θ₀ hp
+nonmanipulable. No reference type or nonempty type-set assumption is required. -/
+theorem gMechanism_isNonmanipulable (J : GInstance α n m) (h : IsGeneralizedWelfare J.u J.g) :
+    IsNonmanipulable J.u (gMechanism J) := by
+  obtain ⟨v, hv⟩ := h
+  have hm := isNonmanipulable_of_maximizes J.u v (gChosen J) 0 (fun θ o => by
+    simpa only [← hv] using g_le_gChosen J θ o)
+  have heq : gMechanism J = ⟨gChosen J, fun θ => v (gChosen J θ) + 0⟩ := by
+    simp [gMechanism, hv]
+  rw [heq]
+  exact hm
 
 end CSLibExt.Algorithms.Lean.MechanismDesign.GeneralizedWelfare
