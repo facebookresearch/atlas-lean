@@ -56,7 +56,8 @@ a cocone as a colimit if $M^{(-)}$ sends it to a limit cone. $M$ is *infinitesim
 perceives the square formed by $0:1\to D$ and $\langle1,0\rangle,\langle0,1\rangle:D\to D(2)$ as a
 pushout and each $D(n)$ as the corresponding pushout power, and *vertically linear* if it perceives
 $\langle0,1\rangle,\langle0,0\rangle:D\rightrightarrows D\times D$ followed by
-$(d_1,d_2)\mapsto(d_1d_2,d_2):D\times D\to D(2)$ as a coequalizer. If $R$ is infinitesimally
+$(d_1,d_2)\mapsto(d_1d_2,d_1):D\times D\to D(2)$ as a coequalizer; this is a fork, and the map is
+the one condition 5 gives. If $R$ is infinitesimally
 linear, the full subcategory of infinitesimally and vertically linear objects contains $R$, is a
 finitely complete cartesian closed subcategory, and carries a cartesian tangent structure with
 $T=(-)^D$ and $T_n=(-)^{D(n)}$, whose addition, zero, lift and flip are induced by the diagonal
@@ -77,7 +78,10 @@ $D\to D(2)$, by $D\to1$, by multiplication $D\times D\to D$ and by the twist of 
   Applied Categorical Structures 22 (2014), no. 2, 331–417, doi:10.1007/s10485-013-9312-0: §5.2,
   the definition of representable tangent structure, Definition 5.6 ([Infsml.1]–[Infsml.6]),
   Proposition 5.7, its synopsis of the correspondence, and Lemma 5.8; for the example, §5.1,
-  Definitions 5.1–5.3 and Proposition 5.4.
+  Definitions 5.1–5.3 and Proposition 5.4. Definition 5.2 there prints the fork with
+  $\langle\cdot,\pi_1\rangle$, that is $(d_1,d_2)\mapsto(d_1d_2,d_2)$, whose composites with
+  $\langle0,1\rangle$ and $\langle0,0\rangle$ differ; the page uses $(d_1,d_2)\mapsto(d_1d_2,d_1)$,
+  the map of condition 5, which coequalizes them, as the proof of Proposition 5.4 needs.
   [Authors' copy](https://www.reluctantm.com/gcruttw/publications/sman3.pdf).
 - R. Garner, *An embedding theorem for tangent categories*, Advances in Mathematics 323 (2018),
   668–687, doi:10.1016/j.aim.2017.10.039, Definition 3 and Example 4.
