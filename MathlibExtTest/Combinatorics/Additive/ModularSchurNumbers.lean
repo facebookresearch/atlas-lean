@@ -9,6 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 import Mathlib.Algebra.BigOperators.ModEq
+import Mathlib.Data.Fintype.Pi
 import MathlibExt.Combinatorics.Additive.ModularSchurNumbers
 
 /-! # Tests for modular Schur numbers -/
@@ -26,15 +27,28 @@ example : ¬ IsSumFreeMod 6 4 {4} := by
   have criterion := (not_isSumFreeMod_singleton_iff 4 4 6 (by decide) (by decide) (by decide)).2
   exact (criterion (by decide)).mpr (by decide)
 
--- The gcd lowers the required modulus to 2: the arity is 1 modulo 2 but not modulo 4.
+-- The unique one-color assignment works on {1}, but 2 + 2 + 2 ≡ 2 modulo 4.
+example : modularSchurNumber 4 1 3 = 1 := by
+  have hlo : 1 ≤ modularSchurNumber 4 1 3 := by
+    rw [le_modularSchurNumber_iff (by decide) (by decide),
+      hasSumFreePartitionMod_iff_exists_fin_coloring (by decide)]
+    decide
+  have hhi : ¬ 2 ≤ modularSchurNumber 4 1 3 := by
+    rw [le_modularSchurNumber_iff (by decide) (by decide),
+      hasSumFreePartitionMod_iff_exists_fin_coloring (by decide)]
+    decide
+  omega
+
+-- With one summand, 1 itself is already a forbidden sum modulo 2.
+example : modularSchurNumber 2 1 1 = 0 := by
+  apply Nat.lt_one_iff.mp (lt_of_not_ge ?_)
+  rw [le_modularSchurNumber_iff (by decide) (by decide),
+    hasSumFreePartitionMod_iff_exists_fin_coloring (by decide)]
+  decide
+
+-- Client of Corollary 3: the gcd lowers the required modulus from 4 to 2.
 example : modularSchurNumber 4 1 3 < 2 :=
   modularSchurNumber_lt_of_modEq 4 1 3 2 (by decide) (by decide) (by decide) (by decide) (by decide)
-
--- For a = 1, the strict bound forces the empty interval to be maximal.
-example : modularSchurNumber 2 1 1 = 0 :=
-  Nat.lt_one_iff.mp
-    (modularSchurNumber_lt_of_modEq 2 1 1 1
-      (by decide) (by decide) (by decide) (by decide) (by decide))
 
 -- At the arity threshold for 3², elements with distinct residues modulo 3 cannot form a class.
 example : ¬ IsSumFreeMod 9 8 {8, 4} := by
