@@ -21,7 +21,8 @@ import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.LinearCombination
 import Mathlib.Tactic.Positivity
 import Mathlib.Tactic.Ring
-import all MathlibExt.Combinatorics.VonSzilySuperCatalan
+import Mathlib.NumberTheory.Padics.PadicVal.Basic
+import MathlibExt.Combinatorics.VonSzilySuperCatalan
 import MathlibExt.NumberTheory.Recurrences.LucasAlternatingSquaredBinomialSum
 
 /-!
@@ -259,28 +260,77 @@ private theorem sum_choose_four_n_even_alternating (n : ℕ) :
               ((2 * n).choose ((n : ℤ) + j).toNat : ℤ) := by
     rw [hlo, hhi, hsix]
     exact sum_choose_four_n_eq_sum_six_n n
+  have hvs := MetaMathlibExt.von_szily_super_catalan_identity (3 * n) n
+  rw [← hvs] at hz
+  rw [show 3 * n + n = 4 * n by omega, show 2 * (3 * n) = 6 * n by omega] at hz
+  have hdvd : (3 * n).factorial * n.factorial * (4 * n).factorial ∣
+      (6 * n).factorial * (2 * n).factorial := by
+    have h1 : (3 * n).factorial * n.factorial * (4 * n).factorial ≠ 0 := by positivity
+    have h2 : (6 * n).factorial * (2 * n).factorial ≠ 0 := by positivity
+    rw [← Nat.factorization_le_iff_dvd h1 h2]
+    intro p
+    by_cases hp : p.Prime
+    · rw [Nat.factorization_mul (by positivity) (by positivity),
+        Nat.factorization_mul (by positivity) (by positivity),
+        Nat.factorization_mul (by positivity) (by positivity)]
+      simp only [Finsupp.add_apply, Nat.factorization_def _ hp]
+      have hlt : ∀ m, m ≤ 6 * n → Nat.log p m < 6 * n + 1 := fun m hm =>
+        lt_of_le_of_lt (Nat.log_le_self p m) (by omega)
+      have : Fact p.Prime := ⟨hp⟩
+      rw [multiplicity_factorial (hlt (3 * n) (by omega)),
+        multiplicity_factorial (hlt n (by omega)),
+        multiplicity_factorial (hlt (4 * n) (by omega)),
+        multiplicity_factorial (hlt (6 * n) (by omega)),
+        multiplicity_factorial (hlt (2 * n) (by omega))]
+      simp only [← Finset.sum_add_distrib]
+      refine Finset.sum_le_sum fun k _ => ?_
+      have hq_pos : 0 < p ^ k := pow_pos hp.pos k
+      have hstep : ∀ a b q : ℕ, 0 < q → a / q + b / q + (a + b) / q ≤ 2 * a / q + 2 * b / q := by
+        intro a b q hq
+        have ha := Nat.div_add_mod a q
+        have hb := Nat.div_add_mod b q
+        have hma : a % q < q := Nat.mod_lt a hq
+        have hmb : b % q < q := Nat.mod_lt b hq
+        have h1 : (a + b) / q = a / q + b / q + (a % q + b % q) / q := by
+          conv_lhs => rw [← ha, ← hb]
+          rw [show q * (a / q) + a % q + (q * (b / q) + b % q) =
+            (a % q + b % q) + q * (a / q + b / q) by ring, Nat.add_mul_div_left _ _ hq]
+          omega
+        have h2 : 2 * a / q = 2 * (a / q) + 2 * (a % q) / q := by
+          conv_lhs => rw [← ha]
+          rw [show 2 * (q * (a / q) + a % q) = 2 * (a % q) + q * (2 * (a / q)) by ring,
+            Nat.add_mul_div_left _ _ hq]
+          omega
+        have h3 : 2 * b / q = 2 * (b / q) + 2 * (b % q) / q := by
+          conv_lhs => rw [← hb]
+          rw [show 2 * (q * (b / q) + b % q) = 2 * (b % q) + q * (2 * (b / q)) by ring,
+            Nat.add_mul_div_left _ _ hq]
+          omega
+        have hrem : (a % q + b % q) / q ≤ 2 * (a % q) / q + 2 * (b % q) / q := by
+          by_cases hab : a % q + b % q < q
+          · rw [Nat.div_eq_of_lt hab]; exact Nat.zero_le _
+          · have hle : (a % q + b % q) / q ≤ 1 := by
+              rw [Nat.div_le_iff_le_mul_add_pred hq]; omega
+            have hge : 1 ≤ 2 * (a % q) / q + 2 * (b % q) / q := by
+              by_cases hca : q ≤ 2 * (a % q)
+              · exact le_add_of_le_left (Nat.div_pos hca hq)
+              · exact le_add_of_le_right (Nat.div_pos (by omega) hq)
+            exact hle.trans hge
+        omega
+      simpa only [show 3 * n + n = 4 * n by omega, show 2 * (3 * n) = 6 * n by omega] using
+        hstep (3 * n) n (p ^ k) hq_pos
+    · rw [Nat.factorization_eq_zero_of_not_prime _ hp, Nat.factorization_eq_zero_of_not_prime _ hp]
   have hq := congrArg (Int.castRingHom ℚ) hz
   simp only [Int.coe_castRingHom, Int.cast_sum, Int.cast_mul, Int.cast_pow, Int.cast_neg,
     Int.cast_one, Int.cast_natCast] at hq
-  have hbr := wz_bridge (3 * n) n
-  simp only [Int.cast_sum, Int.cast_mul, Int.cast_pow, Int.cast_neg, Int.cast_one,
-    Int.cast_natCast] at hbr
-  have hwz :
-      ∑ k ∈ range (2 * n + 1), ((2 * n).choose k * (4 * n).choose (2 * k) : ℚ) * (-1) ^ k =
-        (-1 : ℚ) ^ n * wzF (3 * n) n := by
-    rw [hq, hbr]
-  have hkey := wz_key (3 * n) n
-  rw [show 3 * n + n = 4 * n by omega, show 2 * (3 * n) = 6 * n by omega] at hkey
-  have hf1 : ((3 * n).factorial : ℚ) ≠ 0 := by positivity
-  have hf2 : (n.factorial : ℚ) ≠ 0 := by positivity
-  have hf3 : ((4 * n).factorial : ℚ) ≠ 0 := by positivity
   have hwz_val :
-      wzF (3 * n) n =
+      (((6 * n).factorial * (2 * n).factorial /
+          ((3 * n).factorial * n.factorial * (4 * n).factorial) : ℕ) : ℚ) =
         ((6 * n).factorial : ℚ) * (2 * n).factorial /
           ((3 * n).factorial * n.factorial * (4 * n).factorial) := by
-    rw [eq_div_iff (mul_ne_zero (mul_ne_zero hf1 hf2) hf3)]
-    exact hkey
-  rw [hwz, hwz_val, Nat.cast_choose ℚ (show 2 * n ≤ 6 * n by omega),
+    rw [eq_div_iff (by positivity)]
+    exact_mod_cast Nat.div_mul_cancel hdvd
+  rw [hq, hwz_val, Nat.cast_choose ℚ (show 2 * n ≤ 6 * n by omega),
     Nat.cast_choose ℚ (show n ≤ 2 * n by omega),
     Nat.cast_choose ℚ (show n ≤ 3 * n by omega),
     show 6 * n - 2 * n = 4 * n by omega, show 2 * n - n = n by omega,
