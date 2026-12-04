@@ -95,7 +95,8 @@ private theorem exists_slice_potential (h : IsCyclicallyMonotone f) (i : ι)
     intro n c hc
     simpa only [update_reportProfile] using h i (reportProfile others anchor) n c hc
 
-/-- A cyclically monotone allocation has real payments making truthful reporting dominant. -/
+/-- A cyclically monotone social choice rule has real payments making truthful reporting
+dominant. -/
 theorem IsCyclicallyMonotone.exists_dsic (h : IsCyclicallyMonotone f) :
     ∃ p : (∀ i, V i) → ι → ℝ,
       IsDominantStrategyIncentiveCompatible (quasilinearUtility (fun _ r ↦ r.val))
@@ -149,7 +150,7 @@ theorem isCyclicallyMonotone_iff_exists_dsic :
 /-- A social choice rule on arbitrary admissible valuation domains is cyclically monotone
 exactly when some payments give it taxation menus: at each fixed profile of the other agents'
 reports, the agent pays a price that depends only on the outcome, and each report's outcome
-maximizes value minus price among the outcomes the agent can reach. -/
+maximizes that report's value minus price among the outcomes the agent can reach. -/
 theorem isCyclicallyMonotone_iff_exists_taxationMenus :
     IsCyclicallyMonotone f ↔ ∃ p : (∀ i, V i) → ι → ℝ,
       HasTaxationMenus (fun _ r ↦ r.val) f p := by
@@ -229,7 +230,8 @@ private theorem nonneg_of_short_cycles {T : Type*} [Fintype T] (w : T → T → 
 
 /-- On finite report domains, a social choice rule is cyclically monotone exactly when, for
 each agent `i` and fixed reports of the others, every cycle of at most `Fintype.card (V i)`
-steps through `i`'s reports has nonnegative total cost. -/
+steps through `i`'s reports satisfies the cyclic monotonicity inequality: its gains sum to a
+nonnegative number. -/
 theorem isCyclicallyMonotone_iff_bounded_cycles [∀ i, Fintype (V i)] :
     IsCyclicallyMonotone f ↔
       ∀ i (v : ∀ j, V j) (n : ℕ), n ≤ Fintype.card (V i) →
