@@ -32,8 +32,8 @@ entry before it equal to it in an unbroken run, and one more entry (`trimEnd`,
 `ReadAlignment.pileupEntry`). The pileup at a position `x` (`pileupList`) holds the entries at `x`
 of all alignments of all reads, `count reads x ν` counts those equal to `ν`, and `pileup reads x`
 lists the distinct ones. A read with `a ≥ 1` alignments adds `1 / a` to the depth of `x` for each
-of its alignments that covers `x` (`readDepth`), and the fractional depth `depth reads x` is the sum
-over the reads.
+of its alignments that keeps an entry at `x` after trimming (`readDepth`), and the fractional depth
+`depth reads x` is the sum over the reads.
 
 With thresholds `φ_val`, `φ_inv` and `n_min` (`Params`, defaults `1 / 2`, `1 / 5` and `5`,
 `Params.default`), an entry `ν` is valid at `x` when `count reads x ν > max (φ_val d) n_min` and
@@ -48,11 +48,10 @@ every position of an assembly.
   has one entry per assembly letter, trimming keeps a prefix of the entries, and an alignment
   contributes to the pileup only at positions it covers.
 * `count_pos_iff`, `mem_pileup_of_isValid`, `sum_count_pileup`: the counts at `x` are positive
-  exactly on the pileup, a valid entry lies in the pileup, and the counts of the pileup add up to
-  its size.
-* `sum_count_le_depth`, `sum_count_eq_depth`: if every read with an alignment covering `x` has only
-  that alignment, the counts at `x` add up to at most the depth, and to the depth when no alignment
-  covering `x` is trimmed at `x`.
+  exactly on the pileup, a valid entry lies in the pileup, and the counts of the distinct entries
+  add up to the number of entries of the pileup.
+* `sum_count_eq_depth`: if every read with an alignment covering `x` has only that alignment, the
+  counts at `x` add up to the depth.
 * `eq_of_isValid_of_isValid`: under the same hypothesis and `φ_val ≥ 1 / 2`, at most one entry is
   valid at `x`.
 * `not_isValid_and_not_isInvalid_iff`, `not_isInvalid_of_isValid`: an entry is neither valid nor
@@ -79,9 +78,9 @@ every position of an assembly.
   entries are single bases, as in the source's Supplementary Figure S2, these are the terminal run
   of identical bases and one more base. Trimming applies at the end of each alignment, its last
   entries in assembly order, as that figure shows it.
-* Depth counts every position an alignment covers, trimmed or not; the pileup holds only the
-  entries kept by trimming. Hence the counts at `x` can fall short of the depth where an alignment
-  is trimmed at `x`.
+* Depth, like the pileup, counts only the entries kept by trimming, as the read depth of the
+  source's Supplementary Figure S1 (B) does: an alignment trimmed at `x` adds neither an entry nor
+  depth at `x`.
 * Alignments are given; how a read aligner finds them is not formalized, and the columns need not
   form a valid alignment of anything: only their shape is read.
 * The hypotheses `0 < φ_inv < φ_val` and `n_min ≥ 1` of the defaults are not assumed; each theorem
@@ -231,24 +230,25 @@ nucleotides in the pileup). -/
 def pileup (reads : List (List (ReadAlignment α))) (x : ℕ) : List (List α) :=
   (pileupList reads x).dedup
 
-end Pileup
-
 /-- **Fractional depth contributed by a read.** A read with `a` alignments `r` adds `1 / a` to the
-depth of assembly position `x` for each of its alignments that covers `x`.
+depth of assembly position `x` for each of its alignments that keeps an entry at `x` after
+trimming (`ReadAlignment.pileupEntry`).
 
 Source: Wick and Holt (2022), doi:10.1371/journal.pcbi.1009802, Results, "Implementation" and
-Supplementary Figure S3 (each alignment contributes `1 / n` depth, `n` the number of alignments of
-the read). -/
+Supplementary Figures S1 (B) (the read depth of the trimmed alignments) and S3 (each alignment
+contributes `1 / n` depth, `n` the number of alignments of the read). -/
 def readDepth (r : List (ReadAlignment α)) (x : ℕ) : ℚ :=
-  ((r.countP fun A => decide (A.Covers x) : ℕ) : ℚ) / r.length
+  ((r.countP fun A => (A.pileupEntry x).isSome : ℕ) : ℚ) / r.length
 
 /-- **Fractional depth.** The read depth `d_x` of assembly position `x`: the sum over the reads of
 the depth that each contributes.
 
 Source: Wick and Holt (2022), doi:10.1371/journal.pcbi.1009802, Results, "Implementation" and
-Supplementary Figure S3. -/
+Supplementary Figures S1 (B) and S3. -/
 def depth (reads : List (List (ReadAlignment α))) (x : ℕ) : ℚ :=
   (reads.map fun r => readDepth r x).sum
+
+end Pileup
 
 /-! ### The polishing rule -/
 
@@ -338,14 +338,15 @@ end Rule
 /-! ### Repeats -/
 
 /-- **Read aligned once to each copy.** The read `r` has one alignment for each position of `S`,
-and each position of `S` is covered by exactly one of its alignments.
+and each position of `S` gets an entry, after trimming, from exactly one of its alignments.
 
 Source: Wick and Holt (2022), doi:10.1371/journal.pcbi.1009802, Results, "Implementation" and
 Supplementary Figure S3 (a read aligned to several locations). -/
-def AlignsOnceToEach (r : List (ReadAlignment α)) (S : Finset ℕ) : Prop :=
-  r.length = S.card ∧ ∀ x ∈ S, (r.countP fun A => decide (A.Covers x)) = 1
+def AlignsOnceToEach [DecidableEq α] (r : List (ReadAlignment α)) (S : Finset ℕ) : Prop :=
+  r.length = S.card ∧ ∀ x ∈ S, (r.countP fun A => (A.pileupEntry x).isSome) = 1
 
-instance (r : List (ReadAlignment α)) (S : Finset ℕ) : Decidable (AlignsOnceToEach r S) := by
+instance [DecidableEq α] (r : List (ReadAlignment α)) (S : Finset ℕ) :
+    Decidable (AlignsOnceToEach r S) := by
   unfold AlignsOnceToEach; infer_instance
 
 
@@ -410,13 +411,15 @@ end Counts
 /-- **Nonnegative read depth.** A read contributes a nonnegative depth at every position.
 
 Source: Wick and Holt (2022), doi:10.1371/journal.pcbi.1009802, Supplementary Figure S3. -/
-theorem readDepth_nonneg (r : List (ReadAlignment α)) (x : ℕ) : 0 ≤ readDepth r x :=
+theorem readDepth_nonneg [DecidableEq α] (r : List (ReadAlignment α)) (x : ℕ) :
+    0 ≤ readDepth r x :=
   div_nonneg (Nat.cast_nonneg _) (Nat.cast_nonneg _)
 
 /-- **Nonnegative depth.** The fractional depth of every position is nonnegative.
 
 Source: Wick and Holt (2022), doi:10.1371/journal.pcbi.1009802, Supplementary Figure S3. -/
-theorem depth_nonneg (reads : List (List (ReadAlignment α))) (x : ℕ) : 0 ≤ depth reads x :=
+theorem depth_nonneg [DecidableEq α] (reads : List (List (ReadAlignment α))) (x : ℕ) :
+    0 ≤ depth reads x :=
   List.sum_nonneg (by simpa using fun r _ => readDepth_nonneg r x)
 
 /-! ### Counts against depth -/
@@ -425,92 +428,48 @@ section Bounds
 
 variable [DecidableEq α]
 
-private theorem countP_isSome_le_readDepth {r : List (ReadAlignment α)} {x : ℕ}
+private theorem countP_isSome_eq_readDepth {r : List (ReadAlignment α)} {x : ℕ}
     (h : (∃ A ∈ r, A.Covers x) → r.length = 1) :
-    ((r.countP fun A => (A.pileupEntry x).isSome : ℕ) : ℚ) ≤ readDepth r x := by
+    ((r.countP fun A => (A.pileupEntry x).isSome : ℕ) : ℚ) = readDepth r x := by
   by_cases hc : ∃ A ∈ r, A.Covers x
   · unfold readDepth
     rw [h hc, Nat.cast_one, div_one]
-    exact_mod_cast List.countP_mono_left fun A _ hA => by
-      obtain ⟨ν, hν⟩ := Option.isSome_iff_exists.mp hA
-      simpa using ReadAlignment.covers_of_pileupEntry_eq_some hν
   · simp only [not_exists, not_and] at hc
     have h0 : (r.countP fun A => (A.pileupEntry x).isSome) = 0 := by
       rw [List.countP_eq_zero]
       intro A hA hs
       obtain ⟨ν, hν⟩ := Option.isSome_iff_exists.mp hs
       exact hc A hA (ReadAlignment.covers_of_pileupEntry_eq_some hν)
-    rw [h0, Nat.cast_zero]
-    exact readDepth_nonneg r x
-
-private theorem countP_isSome_eq_readDepth {r : List (ReadAlignment α)} {x : ℕ}
-    (h : (∃ A ∈ r, A.Covers x) → r.length = 1)
-    (ht : ∀ A ∈ r, A.Covers x → (A.pileupEntry x).isSome) :
-    ((r.countP fun A => (A.pileupEntry x).isSome : ℕ) : ℚ) = readDepth r x := by
-  have hcount : (r.countP fun A => (A.pileupEntry x).isSome) =
-      r.countP fun A => decide (A.Covers x) := by
-    apply List.countP_congr
-    intro A hA
-    constructor
-    · intro hs
-      obtain ⟨ν, hν⟩ := Option.isSome_iff_exists.mp hs
-      simpa using ReadAlignment.covers_of_pileupEntry_eq_some hν
-    · intro hc
-      exact ht A hA (by simpa using hc)
-  by_cases hc : ∃ A ∈ r, A.Covers x
-  · unfold readDepth
-    rw [h hc, Nat.cast_one, div_one, hcount]
-  · simp only [not_exists, not_and] at hc
-    have h0 : (r.countP fun A => decide (A.Covers x)) = 0 :=
-      List.countP_eq_zero.mpr fun A hA => by simpa using hc A hA
     unfold readDepth
-    rw [hcount, h0]
-    simp
+    rw [h0, Nat.cast_zero, zero_div]
 
-/-- **Pileup size against depth.** If every read with an alignment covering `x` has only that
-alignment, the pileup at `x` holds at most `d_x` entries.
+/-- **Pileup size equals depth.** If every read with an alignment covering `x` has only that
+alignment, the pileup at `x` holds `d_x` entries.
 
 Source: Wick and Holt (2022), doi:10.1371/journal.pcbi.1009802, Results, "Implementation" (reads
 aligned to a single location contribute one unit of depth for each position they cover). -/
-theorem length_pileupList_le_depth {reads : List (List (ReadAlignment α))} {x : ℕ}
+theorem length_pileupList_eq_depth {reads : List (List (ReadAlignment α))} {x : ℕ}
     (hu : ∀ r ∈ reads, (∃ A ∈ r, A.Covers x) → r.length = 1) :
-    ((pileupList reads x).length : ℚ) ≤ depth reads x := by
+    ((pileupList reads x).length : ℚ) = depth reads x := by
   rw [length_pileupList, Nat.cast_list_sum, List.map_map, depth]
-  exact List.sum_le_sum fun r hr => countP_isSome_le_readDepth (hu r hr)
+  exact congrArg List.sum (List.map_congr_left fun r hr => countP_isSome_eq_readDepth (hu r hr))
 
-/-- **Counts against depth for uniquely aligned reads.** If every read with an alignment covering
-`x` has only that alignment, the counts of the entries of the pileup at `x` add up to at most the
-depth `d_x`.
+/-- **Counts equal depth for uniquely aligned reads.** If every read with an alignment covering
+`x` has only that alignment, the counts of the entries of the pileup at `x` add up to the depth
+`d_x`.
 
-Source: Wick and Holt (2022), doi:10.1371/journal.pcbi.1009802, Results, "Implementation". -/
-theorem sum_count_le_depth {reads : List (List (ReadAlignment α))} {x : ℕ}
-    (hu : ∀ r ∈ reads, (∃ A ∈ r, A.Covers x) → r.length = 1) :
-    ((pileup reads x).map fun ν => (count reads x ν : ℚ)).sum ≤ depth reads x := by
-  have h := sum_count_pileup reads x
-  have hc : ((pileup reads x).map fun ν => (count reads x ν : ℚ)).sum =
-      (((pileup reads x).map (count reads x)).sum : ℚ) := by
-    rw [Nat.cast_list_sum, List.map_map]
-    rfl
-  rw [hc, h]
-  exact length_pileupList_le_depth hu
-
-/-- **Counts equal depth for uniquely aligned untrimmed reads.** If every read with an alignment
-covering `x` has only that alignment, and every alignment covering `x` keeps its entry at `x` after
-trimming, the counts of the entries of the pileup at `x` add up to the depth `d_x`.
-
-Source: Wick and Holt (2022), doi:10.1371/journal.pcbi.1009802, Results, "Implementation". -/
+Source: Wick and Holt (2022), doi:10.1371/journal.pcbi.1009802, Results, "Implementation" and
+Supplementary Figure S1 (B). -/
 theorem sum_count_eq_depth {reads : List (List (ReadAlignment α))} {x : ℕ}
-    (hu : ∀ r ∈ reads, (∃ A ∈ r, A.Covers x) → r.length = 1)
-    (ht : ∀ r ∈ reads, ∀ A ∈ r, A.Covers x → (A.pileupEntry x).isSome) :
+    (hu : ∀ r ∈ reads, (∃ A ∈ r, A.Covers x) → r.length = 1) :
     ((pileup reads x).map fun ν => (count reads x ν : ℚ)).sum = depth reads x := by
   have h := sum_count_pileup reads x
   have hc : ((pileup reads x).map fun ν => (count reads x ν : ℚ)).sum =
       (((pileup reads x).map (count reads x)).sum : ℚ) := by
     rw [Nat.cast_list_sum, List.map_map]
     rfl
-  rw [hc, h, length_pileupList, Nat.cast_list_sum, List.map_map, depth]
-  exact congrArg List.sum (List.map_congr_left fun r hr =>
-    countP_isSome_eq_readDepth (hu r hr) (ht r hr))
+  rw [hc, h]
+  exact length_pileupList_eq_depth hu
 
 private theorem countP_add_countP_le {β : Type*} [DecidableEq β] {a b : β} (hab : a ≠ b)
     (l : List β) :
@@ -550,7 +509,7 @@ theorem eq_of_isValid_of_isValid (hu : ∀ r ∈ reads, (∃ A ∈ r, A.Covers x
   by_contra hne
   have hsum : count reads x ν + count reads x μ ≤ (pileupList reads x).length :=
     countP_add_countP_le hne (pileupList reads x)
-  have hd := length_pileupList_le_depth hu
+  have hd := (length_pileupList_eq_depth hu).le
   have h0 := depth_nonneg reads x
   unfold IsValid at hν hμ
   have h1 : (count reads x ν : ℚ) + count reads x μ ≤ (pileupList reads x).length := by
@@ -698,6 +657,8 @@ end Polish
 
 section Copies
 
+variable [DecidableEq α]
+
 /-- **Read depth at a copy.** A read aligned once to each position of `S` adds `1 / |S|` to the
 depth of each position of `S`.
 
@@ -715,7 +676,9 @@ Source: Wick and Holt (2022), doi:10.1371/journal.pcbi.1009802, Results, "Implem
 theorem readDepth_eq_zero {r : List (ReadAlignment α)} {x : ℕ} (h : ∀ A ∈ r, ¬A.Covers x) :
     readDepth r x = 0 := by
   unfold readDepth
-  rw [List.countP_eq_zero.mpr fun A hA => by simpa using h A hA]
+  rw [List.countP_eq_zero.mpr fun A hA hs => by
+    obtain ⟨ν, hν⟩ := Option.isSome_iff_exists.mp hs
+    exact h A hA (ReadAlignment.covers_of_pileupEntry_eq_some hν)]
   simp
 
 /-- **A read adds depth one over its copies.** A read aligned once to each position of a nonempty
@@ -769,8 +732,6 @@ theorem sum_depth_eq_of_copies {reads : List (List (ReadAlignment α))} {S : Fin
   rw [mul_comm]
   exact div_mul_cancel₀ _ this
 
-variable [DecidableEq α]
-
 private theorem countP_pileupEntry_of_copies {r : List (ReadAlignment α)} {S : Finset ℕ} {x : ℕ}
     {ν : List α} {o : Option (List α)}
     (hS : AlignsOnceToEach r S ∨ ∀ A ∈ r, ∀ y ∈ S, ¬A.Covers y)
@@ -785,8 +746,9 @@ private theorem countP_pileupEntry_of_copies {r : List (ReadAlignment α)} {S : 
       apply List.countP_congr
       intro A hA
       simp only [decide_eq_true_eq]
-      exact ⟨ReadAlignment.covers_of_pileupEntry_eq_some,
-        fun hc => (he hr A hA x hx hc).trans ho⟩
+      refine ⟨fun h => by simp [h], fun hs => ?_⟩
+      obtain ⟨μ, hμ⟩ := Option.isSome_iff_exists.mp hs
+      exact (he hr A hA x hx (ReadAlignment.covers_of_pileupEntry_eq_some hμ)).trans ho
     · simp only [hr, ho, and_false, ↓reduceIte]
       rw [List.countP_eq_zero]
       intro A hA h
