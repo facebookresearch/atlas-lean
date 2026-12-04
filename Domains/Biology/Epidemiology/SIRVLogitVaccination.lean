@@ -1362,4 +1362,74 @@ private theorem endemic_main (hA : 0 < p.A) (hd : 0 < p.d) (hk : 0 ≤ p.k) (hϕ
       simp only [sub_self, mul_zero, zero_sub]
       nlinarith [mul_pos hc hI0]
 
+/-! ### The page -/
+
+theorem sirv_logit_threshold_dynamics (p : Params) (hA : 0 < p.A) (hd : 0 < p.d)
+    (hq₀ : 0 ≤ p.q) (hq₁ : p.q ≤ 1) (hk : 0 ≤ p.k) (hϕ : 0 ≤ p.ϕ) (hβ : 0 ≤ p.β)
+    (hr : 0 ≤ p.r) :
+    -- 1. the smoothed best response
+    (∀ Wp Wn : ℝ,
+      vaccProb p.k (Wp - Wn) = exp (p.k * Wp) / (exp (p.k * Wp) + exp (p.k * Wn))) ∧
+    (∀ W : ℝ, vaccProb p.k W = (1 + tanh (p.k * W / 2)) / 2 ∧ vaccProb p.k W ∈ Ioo 0 1) ∧
+    (∀ W : ℝ, 0 < W → Tendsto (fun k => vaccProb k W) atTop (𝓝 1)) ∧
+    (∀ W : ℝ, W < 0 → Tendsto (fun k => vaccProb k W) atTop (𝓝 0)) ∧
+    (∀ k : ℝ, vaccProb k 0 = 1 / 2) ∧
+    (∀ W : ℝ, vaccProb 0 W = 1 / 2) ∧
+    -- 2. the total population and the region `Γ`
+    (∀ (T : ℝ) (x : ℝ → Fin 4 → ℝ), IsSolutionOn p T x → ∀ t ∈ Icc 0 T,
+      HasDerivAt (fun s => total (x s)) (p.A - p.d * total (x t)) t ∧
+      total (x t) = p.A / p.d + exp (-(p.d * t)) * (total (x 0) - p.A / p.d)) ∧
+    (∀ (T : ℝ) (x : ℝ → Fin 4 → ℝ), IsSolutionOn p T x → (∀ i, 0 ≤ x 0 i) →
+      ∀ t ∈ Icc 0 T, ∀ i, 0 ≤ x t i) ∧
+    (∀ (T : ℝ) (x : ℝ → Fin 4 → ℝ), IsSolutionOn p T x → x 0 ∈ region p →
+      ∀ t ∈ Icc 0 T, x t ∈ region p) ∧
+    (∀ x : ℝ → Fin 4 → ℝ, IsSolution p x → (∀ i, 0 ≤ x 0 i) →
+      Tendsto (fun t => Metric.infDist (x t) (region p)) atTop (𝓝 0)) ∧
+    -- 3. the disease-free equilibrium
+    (∀ y : Fin 4 → ℝ, y 1 = 0 →
+      vaccProb p.k (payoffAt p (total y) y) = (1 - tanh (p.k * p.α / 2)) / 2) ∧
+    dfe p = ![2 * p.A / (2 * p.d + p.ϕ * (1 - tanh (p.k * p.α / 2))), 0, 0,
+      p.ϕ * p.A * (1 - tanh (p.k * p.α / 2)) /
+        (p.d * (2 * p.d + p.ϕ * (1 - tanh (p.k * p.α / 2))))] ∧
+    field p (dfe p) = 0 ∧ dfe p ∈ region p ∧ dfe p 0 + dfe p 3 = p.A / p.d ∧
+    -- 4. the next-generation method
+    HasDerivAt (fun i => incidenceAt p (total (dfe p + Pi.single 1 i)) (dfe p + Pi.single 1 i))
+      (ngmF p 0 0) 0 ∧
+    HasDerivAt (fun i => (p.r + p.d) * i) (ngmV p 0 0) 0 ∧
+    MathlibExt.Biology.Epidemiology.NextGenerationMatrix.R0 (ngmF p) (ngmV p) = R0 p ∧
+    -- 5. Theorem 1
+    (R0 p < 1 → (∀ y ∈ region p, field p y = 0 → y = dfe p) ∧
+      ∃ δ C μ : ℝ, 0 < δ ∧ 0 < C ∧ 0 < μ ∧ ∀ x₀ : Fin 4 → ℝ, ‖x₀ - dfe p‖ < δ →
+        (∃ x, x 0 = x₀ ∧ IsSolution p x) ∧
+        ∀ x, IsSolution p x → x 0 = x₀ → ∀ t, 0 ≤ t →
+          ‖x t - dfe p‖ ≤ C * exp (-(μ * t)) * ‖x₀ - dfe p‖) ∧
+    (1 < R0 p → ∃ ε > 0, ∀ δ > 0, ∃ x, IsSolution p x ∧ x 0 ∈ region p ∧
+      ‖x 0 - dfe p‖ < δ ∧ ∃ t, 0 ≤ t ∧ ε ≤ ‖x t - dfe p‖) ∧
+    -- 6. Theorem 2
+    (1 < R0 p → ∃ E ∈ region p, 0 < E 1 ∧ field p E = 0 ∧
+      (∀ y ∈ region p, 0 < y 1 → field p y = 0 → y = E) ∧
+      ∃ δ C μ : ℝ, 0 < δ ∧ 0 < C ∧ 0 < μ ∧ ∀ x₀ : Fin 4 → ℝ, ‖x₀ - E‖ < δ →
+        (∃ x, x 0 = x₀ ∧ IsSolution p x) ∧
+        ∀ x, IsSolution p x → x 0 = x₀ → ∀ t, 0 ≤ t →
+          ‖x t - E‖ ≤ C * exp (-(μ * t)) * ‖x₀ - E‖) := by
+  refine ⟨vaccProb_sub p.k, fun W => ⟨vaccProb_eq_tanh p.k W, vaccProb_pos _ _,
+    vaccProb_lt_one _ _⟩, fun W hW => tendsto_vaccProb_of_pos hW,
+    fun W hW => tendsto_vaccProb_of_neg hW, fun k => by simp [vaccProb], vaccProb_zero,
+    fun T x hx t ht => ⟨hx.hasDerivAt_total ht, hx.total_eq hd.ne' ht⟩,
+    fun T x hx h0 => hx.nonneg hA hd hq₀ hq₁ hr hϕ h0,
+    fun T x hx h0 => hx.mem_region hA hd hq₀ hq₁ hr hϕ h0,
+    fun x hx h0 => hx.tendsto_infDist_region hA hd hq₀ hq₁ hr hϕ h0,
+    fun y hy => by rw [payoffAt, hy, mul_zero, zero_div, zero_sub, vaccProb_neg_eq],
+    dfe_eq hd hϕ, field_dfe hd hϕ, dfe_mem_region hA hd hϕ, ?_,
+    hasDerivAt_incidence_dfe hd hϕ hA, ?_, ngm_R0_eq hA hd hϕ hβ hr,
+    fun hR => ⟨fun y hy hfy => eq_dfe_of_field_eq_zero hA hd hk hϕ hβ hr hR.le hy hfy,
+      dfe_locallyStable hA hd hϕ hβ hr hR⟩,
+    fun hR => dfe_unstable hA hd hq₀ hq₁ hϕ hr hR,
+    fun hR => ?_⟩
+  · have h := total_dfe (p := p) hd hϕ
+    simpa [total, dfe] using h
+  · simpa [ngmV] using (hasDerivAt_id' (0 : ℝ)).const_mul (p.r + p.d)
+  · obtain ⟨E, hΓ, hE1, hfE, huniq, hstab⟩ := endemic_main hA hd hk hϕ hr hR
+    exact ⟨E, hΓ, hE1, hfE, huniq, hstab⟩
+
 end Domains.Biology.Epidemiology.SIRVLogitVaccination
