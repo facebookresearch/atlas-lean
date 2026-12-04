@@ -81,6 +81,12 @@ noncomputable def extendOff (F : Finset E) (ω : ConfigSpace E) (η : ConfigSpac
     ConfigSpace E := fun j => if h : j ∈ F then η ⟨j, h⟩ else ω j
 
 omit [Countable E] in
+/-- **Pointwise evaluation of `extendOff`.** At a coordinate `j` in the finite set `F`, the
+extended configuration takes the value of `η` at `j`; outside `F`, it takes `ω j`. -/
+theorem extendOff_apply (F : Finset E) (ω : ConfigSpace E) (η : ConfigSpace ↥F) (j : E) :
+    extendOff F ω η j = if h : j ∈ F then η ⟨j, h⟩ else ω j := rfl
+
+omit [Countable E] in
 @[simp] lemma restrict_extendOff (F : Finset E) (ω : ConfigSpace E) (η : ConfigSpace ↥F) :
     F.restrict (extendOff F ω η) = η := by
   funext j; simp [Finset.restrict, extendOff, j.2]

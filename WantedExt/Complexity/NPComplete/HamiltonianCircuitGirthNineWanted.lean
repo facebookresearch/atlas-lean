@@ -23,11 +23,12 @@ citing this answer.
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
 public import Mathlib.Combinatorics.SimpleGraph.Girth
-public import WantedExt.Complexity.NPComplete.HamiltonianCycleUndirectedWanted
+public import CSLibExt.Complexity.NPComplete.HamiltonianCycleUndirectedDefs
 
 @[expose] public section
 
@@ -44,7 +45,7 @@ QUESTION: does `G` contain a Hamiltonian circuit?
 
 De Biasi's theorem gives NP-completeness for graphs without cycles of length at most `k`, for every
 `k ≥ 3`; the case `k = 8` is this class. The instance, its well-formedness and the question are
-those of `WantedExt.Complexity.NPComplete.HamiltonianCycleUndirectedWanted` ([GT37]: a simple
+those of `CSLibExt.Complexity.NPComplete.HamiltonianCycleUndirectedDefs` ([GT37]: a simple
 graph on `Fin n`, `n > 0`, given by an edge list); the restriction adds `9 ≤ G.egirth`, Mathlib's
 extended girth (the least length of a cycle, `⊤` for an acyclic graph), so a graph without cycles
 belongs to the class. Membership in NP: the circuit is a certificate, and the girth of a graph is
@@ -54,11 +55,9 @@ Encoding: the instance is decoded from a bitstring with the repository's
 canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
 bitstrings decoding to malformed instances, are no-instances.
 
-NP-completeness is stated in the same form as the proved results in
-`CSLibExt.Computability.Complexity.Karp`: membership in
-`MetaMathlibExt.ComplexityTheory.NP`, plus a polynomial-time many-one
-reduction from every language in `NP`
-(`Cslib.CookLevin.PolyManyOneRed`).
+The module states the two halves of NP-completeness described in `WantedExt/README.md`: membership
+in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed`
+from SAT (`Cslib.CookLevin.satDec`).
 -/
 
 /-- Well-formedness of an instance: a well-formed HAMILTONIAN CIRCUIT instance whose graph has
@@ -75,12 +74,18 @@ noncomputable def hamiltonianCircuitGirthNineDec :
   | some i => decide (WellFormed i ∧ HamiltonianCycleUndirectedFeasible i)
   | none => false
 
-/-- **HAMILTONIAN CIRCUIT on graphs of girth at least 9 is NP-complete.** Source: Garey and
-Johnson (1979), [GT37]; De Biasi (2014), as recorded by ISGCI. -/
-public theorem_wanted hamiltonianCircuitGirthNine_npComplete :
-    hamiltonianCircuitGirthNineDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L hamiltonianCircuitGirthNineDec
+/-- **HAMILTONIAN CIRCUIT on graphs of girth at least 9 belongs to NP.** A yes-instance has a
+polynomially bounded certificate checkable in polynomial time. -/
+public theorem_wanted hamiltonianCircuitGirthNine_mem_NP :
+    hamiltonianCircuitGirthNineDec ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to HAMILTONIAN CIRCUIT on graphs of girth at least 9.** The reduction is
+polynomial-time and preserves the decision on every bit string.
+
+For the underlying NP-hardness result: Garey and Johnson (1979), [GT37]; De Biasi (2014), as
+recorded by ISGCI. -/
+public theorem_wanted satDec_polyManyOneRed_hamiltonianCircuitGirthNine :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec hamiltonianCircuitGirthNineDec
 
 end MetaMathlibExt.Complexity.NPComplete.HamiltonianCircuitGirthNine

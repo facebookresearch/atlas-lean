@@ -1,5 +1,7 @@
 # SAT solving
 
+Algorithms that decide propositional satisfiability and the proof systems behind them: DPLL search with learning and its correspondence with tree-like resolution, the termination of CDCL without restarts or clause deletion within fixed finite variable and clause sets, clause learning as a proof system and its p-simulation of general resolution, blocked clauses, RAT clauses, DRAT proofs and extended resolution; and the one-half and seven-eighths bounds for MAX-SAT.
+
 - [Failing DPLL search trees give tree-like resolution refutations](failing-dpll-search-trees-give-tree-like.md)
 - [DPLL search trees and tree-like resolution simulate each other](dpll-search-trees-and-tree-like-resolution.md)
 - [Abstract DPLL with learning](abstract-dpll-with-learning.md)
@@ -7,3 +9,20 @@
 - [DPLL with learning and restarts decides satisfiability](dpll-with-learning-and-restarts-decides-satisfiability.md)
 - [Final states of abstract DPLL with learning](final-states-of-abstract-dpll-with-learning.md)
 - [Termination of abstract DPLL with learning](termination-of-abstract-dpll-with-learning.md)
+- [Termination of CDCL without restarts or clause deletion](termination-of-cdcl-without-restarts-or-clause-d/README.md)
+- [Unit resolution and SAT-solver states](unit-resolution-and-sat-solver-states.md)
+- [Conflict clauses and asserting clauses](conflict-clauses-and-asserting-clauses.md)
+- [Clause learning as a proof system](clause-learning-as-a-proof-system.md)
+- [Empowering and 1-provable clauses](empowering-and-1-provable-clauses.md)
+- [Refutations contain an empowering 1-provable clause](refutations-contain-an-empowering-1-provable-clause.md)
+- [Clause learning absorbs empowering 1-provable clauses](clause-learning-absorbs-empowering-1-provable-clauses.md)
+- [Empowering conflict clauses have trivial resolution derivations](empowering-conflict-clauses-have-trivial-resolution-derivations.md)
+- [Clause learning p-simulates general resolution](clause-learning-p-simulates-general-resolution.md)
+- [Blocked clauses](blocked-clauses.md)
+- [Adding a RAT clause preserves satisfiability](adding-a-rat-clause-preserves-satisfiability.md)
+- [DRAT proofs](drat-proofs.md)
+- [Extended resolution](extended-resolution.md)
+- [RUP clauses have short resolution derivations](rup-clauses-have-short-resolution-derivations.md)
+- [Extended resolution polynomially simulates DRAT](extended-resolution-simulates-drat.md)
+- [Blocked clause elimination](blocked-clause-elimination.md)
+- [MAX-SAT: the one-half and seven-eighths bounds](max-sat-the-one-half-and-seven-eighths-bounds/README.md)

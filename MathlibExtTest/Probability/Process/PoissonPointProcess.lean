@@ -66,7 +66,7 @@ example : ∫⁻ η, η univ * η univ ∂(poissonPointProcess μ) = μ univ * (
   have hm := lintegral_lintegral_mecke μ hh
   have hmean : ∫⁻ η, η univ ∂(poissonPointProcess μ) = μ univ := by
     simpa using lintegral_lintegral μ (f := fun _ => 1) measurable_const
-  simp only [lintegral_const, Measure.add_apply, Measure.dirac_apply_of_mem (mem_univ _)] at hm
+  simp only [lintegral_const, add_apply, Measure.dirac_apply_of_mem (mem_univ _)] at hm
   rw [hm, lintegral_add_right _ measurable_const, hmean, lintegral_const,
     measure_univ (μ := poissonPointProcess μ), mul_one, mul_comm]
 
@@ -76,5 +76,19 @@ example : ∫⁻ η, η univ * η univ ∂(poissonPointProcess μ) = μ univ * (
 example : (poissonPointProcess μ).map (fun η => η.map (fun _ => ())) =
     poissonPointProcess (μ.map fun _ => ()) :=
   map_map μ measurable_const
+
+/-! ### Restriction -/
+
+/-- Restricting to the two singleton sets of `Bool` gives independent processes. -/
+example : (poissonPointProcess boolIntensity).map (fun η b => η.restrict {b}) =
+    Measure.pi fun b => poissonPointProcess (boolIntensity.restrict {b}) :=
+  map_restrict_pi boolIntensity (fun b => {b}) (fun _ => measurableSet_singleton _)
+    (fun _ _ h => Set.disjoint_singleton.2 h)
+
+/-- For two empty restrictions the joint law is concentrated at the zero configuration. -/
+example : (Measure.pi fun _ : Bool => poissonPointProcess (0 : Measure Bool)) =
+    Measure.dirac (fun _ : Bool => (0 : Measure Bool)) := by
+  simpa using (map_restrict_pi boolIntensity (fun _ : Bool => (∅ : Set Bool))
+    (fun _ => MeasurableSet.empty) (fun _ _ _ => by simp)).symm
 
 end MathlibExtTest.Probability.Process.PoissonPointProcess

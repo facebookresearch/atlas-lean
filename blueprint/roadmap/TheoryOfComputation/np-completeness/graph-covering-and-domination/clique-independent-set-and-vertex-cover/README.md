@@ -1,5 +1,11 @@
 # Clique, independent set and vertex cover
 
+- [CLIQUE of linear size belongs to NP for every fixed fraction `r = p / q`, `0 < r < 1`](clique-fixed-fraction-mem-np.md)
+- [SAT reduces to CLIQUE of linear size for every fixed fraction `r = p / q`, `0 < r < 1`](sat-dec-poly-many-one-red-clique-fixed-f.md)
+- [COVERING BY CLIQUES belongs to NP](covering-by-cliques-mem-np.md)
+- [SAT reduces to COVERING BY CLIQUES](sat-dec-poly-many-one-red-covering-by-cl.md)
+- [CLIQUE on Hamiltonian graphs belongs to NP to SAT reduces to CONNECTED VERTEX COVER on planar graphs of maximum degree 4](part-09/README.md)
+
 ## [Vertex pairs in encoding order to The vertex pairs are listed without repetition](part-01/README.md)
 
 - [Vertex pairs in encoding order](part-01/pairs.md)
@@ -138,7 +144,7 @@
 - [Test for the moved bit true](part-06/is-v.md)
 - [Pair-bit transform of each mode](part-06/fb.md)
 
-## [Label after the move phase of the CLIQUE/VERTEX-COVER reduction machine to SAT ≤ CLIQUE is polynomial-time](part-07/README.md)
+## [Label after the move phase of the CLIQUE/VERTEX-COVER reduction machine to Instances of planar max-degree-3 VERTEX COVER](part-07/README.md)
 
 - [Label after the move phase of the CLIQUE/VERTEX-COVER reduction machine](part-07/next.md)
 - [Counter of the first output number of the CLIQUE/VERTEX-COVER reduction machine](part-07/ctr.md)
@@ -160,6 +166,9 @@
 - [INDEPENDENT-SET ≤ VERTEX-COVER is polynomial-time](part-07/is-poly-time-is-to-vc.md)
 - [The CLIQUE emitter](part-07/emit-clique.md)
 - [SAT ≤ CLIQUE is polynomial-time](part-07/is-poly-time-reduce-clique.md)
+- [Feasible instances of CLIQUE on Hamiltonian graphs](part-07/clique-hamiltonian-feasible.md)
+- [Instances of CONNECTED VERTEX COVER on planar graphs of maximum degree 4](part-07/connected-vertex-cover-planar-max-degree-4.md)
+- [Instances of planar max-degree-3 VERTEX COVER](part-07/vertex-cover-planar-max-degree-three-ins.md)
 
 ## [CLIQUE is NP-hard to VERTEX-COVER (exact size $k$) is NP-complete](part-08/README.md)
 
@@ -184,6 +193,8 @@
 - [Well-formed instances of VERTEX COVER ON PLANAR GRAPHS OF MAXIMUM DEGREE 3](part-08/well-formed-3.md)
 - [Feasible instances of VERTEX COVER ON PLANAR GRAPHS OF MAXIMUM DEGREE 3](part-08/vertex-cover-planar-max-degree-three-fea.md)
 - [VERTEX COVER ON PLANAR GRAPHS OF MAXIMUM DEGREE 3 as a decision problem](part-08/vertex-cover-planar-max-degree-three-dec.md)
+- [VERTEX COVER on planar graphs of maximum degree 3 belongs to NP](part-08/vertex-cover-planar-max-degree-three-mem.md)
+- [VERTEX COVER reduces to VERTEX COVER on planar graphs of maximum degree 3](part-08/vertex-cover-dec-poly-many-one-red-verte.md)
 - [VERTEX COVER ON PLANAR GRAPHS OF MAXIMUM DEGREE 3 is NP-complete](part-08/vertex-cover-planar-max-degree-three-np.md)
 
 ## Related topics
@@ -191,3 +202,23 @@
 - [Kőnig's theorem](../../../../GraphTheory/matchings-and-flows/k-nig-s-theorem/README.md): in bipartite graphs a minimum vertex cover has the size of a maximum matching, so VERTEX-COVER restricted to bipartite graphs is solved by matching algorithms such as Hopcroft–Karp.
 - [Vertex cover 2-approximation](../../../../ComputerScience/approximation-algorithms/vertex-cover-2-approximation/README.md): the endpoints of a maximal matching form a vertex cover at most twice the minimum.
 - [Weighted vertex cover by the pricing method](../../../../ComputerScience/approximation-algorithms/weighted-vertex-cover-by-the-pricing-method/README.md): a primal-dual 2-approximation for the weighted version.
+- [Ray in CLIQUE in ray intersection graphs](ray.md)
+- [Instances of CLIQUE in ray intersection graphs](ray-intersection-clique-instance.md)
+- [Ray points in CLIQUE in ray intersection graphs](ray-points.md)
+- [Graph of an instance of CLIQUE in ray intersection graphs](graph-3.md)
+- [Well-formed instances of CLIQUE in ray intersection graphs](well-formed-3.md)
+- [Feasible instances of CLIQUE in ray intersection graphs](ray-intersection-clique-feasible.md)
+- [CLIQUE in ray intersection graphs as a decision problem](ray-intersection-clique-dec.md)
+- [CLIQUE in ray intersection graphs is NP-complete](ray-intersection-clique-np-complete.md)
+- [Instances of CLIQUE of linear size](clique-fixed-fraction-instance.md)
+- [Graph of a CLIQUE of linear size instance](graph.md)
+- [Well-formed CLIQUE of linear size instances](well-formed.md)
+- [Feasible CLIQUE of linear size instances](clique-fixed-fraction-feasible.md)
+- [CLIQUE of linear size as a decision problem](clique-fixed-fraction-dec.md)
+- [CLIQUE of linear size is NP-complete](clique-fixed-fraction-np-complete.md)
+- [Instances of COVERING BY CLIQUES](covering-by-cliques-instance.md)
+- [Graph of a COVERING BY CLIQUES instance](graph-2.md)
+- [Well-formed COVERING BY CLIQUES instances](well-formed-2.md)
+- [Feasible COVERING BY CLIQUES instances](covering-by-cliques-feasible.md)
+- [COVERING BY CLIQUES as a decision problem](covering-by-cliques-dec.md)
+- [COVERING BY CLIQUES is NP-complete](covering-by-cliques-np-complete.md)

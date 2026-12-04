@@ -9,10 +9,23 @@ The [revelation principle](revelation-principle/README.md) reduces the design pr
 - [Optimal auctions and virtual valuations](optimal-auctions-and-virtual-valuations/README.md)
 - [Vickrey–Clarke–Groves mechanisms](vickrey-clarke-groves-mechanisms/README.md)
 - [Myerson–Satterthwaite theorem](myerson-satterthwaite.md)
+- [Bilateral trade](bilateral-trade/README.md)
 - [Screening with two types](screening-with-two-types/README.md)
-- [Bilateral trade impossibility (dominant-strategy form)](bilateral-trade-impossibility.md)
 - [Characterization of proper scoring rules](characterization-of-proper-scoring-rules.md)
 - [Scoring rules and properness for finite outcomes](remaining-clauses-of-scoring-rules-and-properness.md)
+- [Combinatorial Agency and Rational Cryptography](contracts-and-rational-cryptography/README.md)
+- [Reputation Systems and Peer-to-Peer Incentives](reputation-and-peer-to-peer-incentives/README.md)
+- [Characterizations of Dominant-Strategy Incentive Compatibility](dsic-characterizations/README.md)
+- [Combinatorial Auctions](combinatorial-auctions/README.md)
+- [Divisible Resource Allocation Mechanisms](divisible-resource-allocation/README.md)
+- [Facility Location without Money](facility-location-without-money/README.md)
+- [Indirect Mechanisms and Ex-Post Implementation](indirect-mechanisms-and-ex-post-implementation/README.md)
+- [Ironing and Optimal Auctions for Irregular Distributions](ironing-and-irregular-distributions/README.md)
+- [Online Mechanism Design](online-mechanism-design/README.md)
+- [Prior-Free Digital Goods and Position Auctions](prior-free-and-position-auctions/README.md)
+- [Single-Parameter Auctions](single-parameter-auctions/README.md)
+- [Standard scoring rules](standard-scoring-rules/README.md)
+- [Truthful scheduling and budgets](truthful-scheduling-and-budgets/README.md)
 
 ## Related topics
 
@@ -26,3 +39,11 @@ The [revelation principle](revelation-principle/README.md) reduces the design pr
 
 - [Menu-size complexity of revenue approximation](menu-size-complexity-of-revenue-approximation.md)
 - [Optimal prophet-secretary ratio](optimal-prophet-secretary-ratio.md)
+
+- [Computing Clarke payments with two outcomes](computing-clarke-payments-with-two-outcomes/README.md)
+
+- [Proper scoring rules](proper-scoring-rules/README.md)
+
+- [Proper scoring rules: quadratic, logarithmic and linear rules](proper-scoring-rules-quadratic-logarithmic-and-l/README.md)
+
+- [The taxation principle](the-taxation-principle/README.md)

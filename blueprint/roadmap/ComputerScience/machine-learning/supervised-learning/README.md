@@ -13,6 +13,7 @@ Prediction from labelled data: least squares, ridge, lasso, logistic regression,
 - [Information gain in decision trees](information-gain-in-decision-trees/README.md)
 - [Least squares, ridge and lasso regression](least-squares-ridge-and-lasso-regression/README.md)
 - [Logistic regression and support vector machines](logistic-regression-and-support-vector-machines/README.md)
+- [Pairwise metric learning](pairwise-metric-learning/README.md)
 - [Kernel ridge regression and GBLUP](kernel-ridge-regression-and-gblup/README.md)
 - [Random Fourier features](random-fourier-features/README.md)
 - [Sufficient input subsets](sufficient-input-subsets/README.md)
@@ -26,3 +27,4 @@ Prediction from labelled data: least squares, ridge, lasso, logistic regression,
 - [VC dimension of sign-activation neural networks](vc-dimension-of-sign-activation-neural-networks.md)
 - [Message-passing GNNs and 1-WL color refinement](message-passing-gnns-and-1-wl-color-refinement.md)
 - [GD on overparameterized two-layer ReLU networks reaches zero training loss (Du et al.)](gd-on-overparameterized-two-layer-relu-networks-reaches-zero.md)
+- [Regularized Loss Minimization, Stability and SGD](regularized-loss-minimization-and-sgd/README.md)
