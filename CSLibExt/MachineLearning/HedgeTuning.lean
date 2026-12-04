@@ -21,8 +21,8 @@ and Games*, 2006, §2.2, Theorem 2.2). This file derives the consequences used i
 
 * `regret_le_hoeffding`: the regret form `L - L_i ≤ log n / η + η T / 8`.
 * `sqrt_le_hoeffdingBound`: `√(T log n / 2) ≤ log n / η + η T / 8` for every `η > 0`, and
-  `hoeffdingBound_tuned`: for `log n > 0` equality holds at `η = √(8 log n / T)`, so the tuned rate
-  is the best this bound can give.
+  `hoeffdingBound_tuned`: for `log n > 0` and `T > 0` equality holds at `η = √(8 log n / T)`, so the
+  tuned rate is the best this bound can give.
 * `regret_le_sqrt_half`: with `η = √(8 log n / T)`, `n ≥ 2` and `T ≥ 1`, the regret is at most
   `√(T log n / 2)`.
 * `normalizeLoss`, `algCost`, `costRegret_le`, `costRegret_le_sqrt_half`: costs in `[a, b]` with
@@ -305,9 +305,9 @@ theorem gainRegret_le_sqrt_half {a b : ℝ} (hab : a < b) (gs : List (Fin n → 
 adversary) and positive initial weights. A learner that follows one expert per round, drawn from
 Hedge's normalized weights, draws the experts `i₁, …, i_T` with probability
 `∏_t (w_t(i_t) / ∑_j w_t(j))`: with the losses fixed, the weights do not depend on the draws, so
-the draws are independent across rounds. Against an adaptive adversary, whose later losses may
-depend on earlier draws, this product is not the joint law. A list of draws of the wrong length
-gets `0`. -/
+the draws are independent across rounds. A single fixed loss list does not in general describe an
+adaptive adversary, whose later losses may depend on earlier draws. A list of draws of the wrong
+length gets `0`. -/
 noncomputable def drawProb (η : ℝ) : List (Fin n → ℝ) → (Fin n → ℝ) → List (Fin n) → ℝ
   | [], _, [] => 1
   | ℓ :: ls, w, i :: is => w i / total w * drawProb η ls (update η w ℓ) is
