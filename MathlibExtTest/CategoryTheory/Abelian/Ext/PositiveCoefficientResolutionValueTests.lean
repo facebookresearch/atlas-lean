@@ -189,9 +189,10 @@ private abbrev twoFifths : Z5 ⟶ QZ := fifth + fifth
 private theorem fifth_value : fifth.hom (1 : ZMod 5) = ((1 / 5 : ℚ) : AddCircle (1 : ℚ)) := by
   change fifthCharacter (1 : ZMod 5) = ((1 / 5 : ℚ) : AddCircle (1 : ℚ))
   have hlift : fifthCharacter (1 : ZMod 5) = CharacterModule.int.divByNat 5 (1 : ℤ) := by
-    simpa only [fifthCharacter, Int.cast_one] using
-      ZMod.lift_coe 5
-        ⟨CharacterModule.int.divByNat 5, CharacterModule.int.divByNat_self 5⟩ (1 : ℤ)
+    let p : {g : ℤ →+ AddCircle (1 : ℚ) // g (5 : ℤ) = 0} :=
+      ⟨CharacterModule.int.divByNat 5, CharacterModule.int.divByNat_self 5⟩
+    change (ZMod.lift 5 p) ((1 : ℤ) : ZMod 5) = p.val (1 : ℤ)
+    exact ZMod.lift_coe 5 p 1
   have hvalue : CharacterModule.int.divByNat 5 (1 : ℤ) =
       ((1 / 5 : ℚ) : AddCircle (1 : ℚ)) := by
     dsimp only [CharacterModule.int.divByNat]
@@ -492,20 +493,34 @@ private abbrev middleCoordinateIso :
       (NatU ⊞ NatU).X 0 :=
   (NatU ⊞ NatU).extendXIso embedding (rfl : embedding.f 0 = (0 : ℤ))
 
-private theorem inImage_retraction : inImage.r ≫ firstCoordinateIso.hom =
-    middleCoordinateIso.hom ≫ (biprod.fst : NatU ⊞ NatU ⟶ NatU).f 0 := by
+private theorem inImage_formula : inImage =
+    (NatSplits 0).ofIso
+      (NatS.mapNatIso
+        (embedding.extendFunctorCompEvalIso C (rfl : embedding.f 0 = (0 : ℤ)))).symm := by
   classical
   let h : ∃ n : ℕ, embedding.f n = (0 : ℤ) := ⟨0, rfl⟩
-  have hn : Classical.choose h = 0 :=
-    embedding.injective_f (Classical.choose_spec h)
+  have hindex : ∀ (n : ℕ) (hn : embedding.f n = (0 : ℤ)),
+      (NatSplits n).ofIso (NatS.mapNatIso (embedding.extendFunctorCompEvalIso C hn)).symm =
+      (NatSplits 0).ofIso
+        (NatS.mapNatIso
+          (embedding.extendFunctorCompEvalIso C (rfl : embedding.f 0 = (0 : ℤ)))).symm := by
+    intro n hn
+    have hn0 : n = 0 := embedding.injective_f hn
+    subst n
+    rfl
   dsimp only [inImage]
   unfold HomologicalComplex.extendDiagramSplitting
-  simp only [dif_pos h, hn]
+  simp only [dite_eq_left h]
+  exact hindex (Classical.choose h) (Classical.choose_spec h)
+
+private theorem inImage_retraction : inImage.r ≫ firstCoordinateIso.hom =
+    middleCoordinateIso.hom ≫ (biprod.fst : NatU ⊞ NatU ⟶ NatU).f 0 := by
+  rw [inImage_formula]
   dsimp only [ShortComplex.Splitting.ofIso, ShortComplex.Splitting.map,
     ShortComplex.mapNatIso, ShortComplex.mapNatTrans, NatSplits, NatSplit,
     ShortComplex.Splitting.ofHasBinaryBiproduct,
     ComplexShape.Embedding.extendFunctorCompEvalIso]
-  simp only [Iso.symm_hom, Iso.symm_inv, hn]
+  simp only [Iso.symm_hom, Iso.symm_inv]
   dsimp only [NatIso.ofComponents]
   change (middleCoordinateIso.hom ≫ (biprod.fst : NatU ⊞ NatU ⟶ NatU).f 0 ≫
     firstCoordinateIso.inv) ≫ firstCoordinateIso.hom = _
@@ -513,18 +528,12 @@ private theorem inImage_retraction : inImage.r ≫ firstCoordinateIso.hom =
 
 private theorem inImage_section : inImage.s ≫ middleCoordinateIso.hom =
     firstCoordinateIso.hom ≫ (biprod.inr : NatU ⟶ NatU ⊞ NatU).f 0 := by
-  classical
-  let h : ∃ n : ℕ, embedding.f n = (0 : ℤ) := ⟨0, rfl⟩
-  have hn : Classical.choose h = 0 :=
-    embedding.injective_f (Classical.choose_spec h)
-  dsimp only [inImage]
-  unfold HomologicalComplex.extendDiagramSplitting
-  simp only [dif_pos h, hn]
+  rw [inImage_formula]
   dsimp only [ShortComplex.Splitting.ofIso, ShortComplex.Splitting.map,
     ShortComplex.mapNatIso, ShortComplex.mapNatTrans, NatSplits, NatSplit,
     ShortComplex.Splitting.ofHasBinaryBiproduct,
     ComplexShape.Embedding.extendFunctorCompEvalIso]
-  simp only [Iso.symm_hom, Iso.symm_inv, hn]
+  simp only [Iso.symm_hom, Iso.symm_inv]
   dsimp only [NatIso.ofComponents]
   change (firstCoordinateIso.hom ≫ (biprod.inr : NatU ⟶ NatU ⊞ NatU).f 0 ≫
     middleCoordinateIso.inv) ≫ middleCoordinateIso.hom = _
@@ -549,8 +558,11 @@ example : ((biprod.inl : NatU ⟶ NatU ⊞ NatU).f 0 ≫ middleCoordinateIso.inv
         HomologicalComplex.congr_hom (biprod.inl_fst (X := NatU) (Y := NatU)) 0
     simpa only [Category.assoc, Iso.inv_hom_id_assoc, hb] using hr
   have hv := ConcreteCategory.congr_hom h (1 : ℤ)
-  change _ = (𝟙 (NatU.X 0)).hom (1 : ℤ) at hv
-  simpa only [ModuleCat.id_apply] using hv
+  let idAtZero : NatU.X 0 ⟶ NatU.X 0 := 𝟙 (NatU.X 0)
+  have hid : (ConcreteCategory.hom idAtZero) (1 : ℤ) = (1 : ℤ) :=
+    ConcreteCategory.id_apply (1 : ℤ)
+  change _ = (ConcreteCategory.hom idAtZero) (1 : ℤ) at hv
+  exact hv.trans hid
 
 example : (firstCoordinateIso.inv ≫ inImage.s ≫ middleCoordinateIso.hom ≫
     (biprod.snd : NatU ⊞ NatU ⟶ NatU).f 0).hom (1 : ℤ) = (1 : ℤ) := by
@@ -565,8 +577,11 @@ example : (firstCoordinateIso.inv ≫ inImage.s ≫ middleCoordinateIso.hom ≫
         HomologicalComplex.congr_hom (biprod.inr_snd (X := NatU) (Y := NatU)) 0
     simpa only [Category.assoc, Iso.inv_hom_id_assoc, hb] using hs
   have hv := ConcreteCategory.congr_hom h (1 : ℤ)
-  change _ = (𝟙 (NatU.X 0)).hom (1 : ℤ) at hv
-  simpa only [ModuleCat.id_apply] using hv
+  let idAtZero : NatU.X 0 ⟶ NatU.X 0 := 𝟙 (NatU.X 0)
+  have hid : (ConcreteCategory.hom idAtZero) (1 : ℤ) = (1 : ℤ) :=
+    ConcreteCategory.id_apply (1 : ℤ)
+  change _ = (ConcreteCategory.hom idAtZero) (1 : ℤ) at hv
+  exact hv.trans hid
 
 #print axioms fifthExt_ne_zero
 #print axioms comparison_derivedSeed
