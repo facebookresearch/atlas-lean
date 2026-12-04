@@ -519,8 +519,8 @@ everywhere on `Q`
 * `-rt - lr - χ q - P(φ) (p - r) = 0`,
 
 and, for every `C^∞` compactly supported `ψ : ℝ × ℝ³ → ℝ` with support in `(0, ∞) × ℝ³`,
-`∬_Q [(p + β q) ∂ₜψ + Dq · ∇ₓψ + (χ lr + F''(φ) q - P'(φ) G (p - r) + χ P(φ) (p - r)
-- b₁ (φ - φ̂_Q)) ψ] = ∫_Ω b₂ (φ(T) - φ̂_Ω) ψ(T, ·)`, where `G = σ + χ (1 - φ) - μ`,
+`∬_Q [(p + β q) ∂ₜψ + Dq · ∇ₓψ + (χ lr + F''(φ) q - P'(φ) G (p - r) + χ P(φ) (p - r) -`
+`b₁ (φ - φ̂_Q)) ψ] = ∫_Ω b₂ (φ(T) - φ̂_Ω) ψ(T, ·)`, where `G = σ + χ (1 - φ) - μ`,
 `P' = deriv P` and `F'' = deriv (deriv (F₁ + F₂))`. The test functions need not vanish on `∂Ω` or
 at `t = T`, and the right-hand side carries the source's terminal datum `b₂ (φ(T) - φ̂_Ω)`.
 
@@ -623,9 +623,9 @@ noncomputable def firstVariation (S : SystemData) (c : CostData) (u : Control)
 
 /-- **Second variation of the smooth cost.** For a state `(μ, φ, σ)`, adjoint components
 `p, q, r`, a direction `v` and a linearized solution `(η, ξ, θ)`, with `G = σ + χ (1 - φ) - μ`,
-`secondVariation = b₁ ∬_Q ξ² + b₂ ∫_Ω ξ(T)² + b₃ ∬_Q ∑ᵢ (v i)² + ∬_Q [2 P'(φ) ξ (θ - χ ξ - η)
-(p - r) + P''(φ) G (p - r) ξ² - F'''(φ) ξ² q]`, where `P' = deriv P`, `P'' = deriv (deriv P)`
-and `F''' = deriv (deriv (deriv (F₁ + F₂)))`.
+`secondVariation = b₁ ∬_Q ξ² + b₂ ∫_Ω ξ(T)² + b₃ ∬_Q ∑ᵢ (v i)² +`
+`∬_Q [2 P'(φ) ξ (θ - χ ξ - η) (p - r) + P''(φ) G (p - r) ξ² - F'''(φ) ξ² q]`, where
+`P' = deriv P`, `P'' = deriv (deriv P)` and `F''' = deriv (deriv (deriv (F₁ + F₂)))`.
 
 Source: J. Sprekels and F. Tröltzsch, ESAIM Control Optim. Calc. Var. 30 (2024) 13,
 arXiv:2306.06389v1, Section 3.3, (3.40) with `h = k = v`, and (3.50). -/
