@@ -24,7 +24,8 @@ One state, actions `Bool`, the fair-coin behavior policy and the target policy t
 * the trajectory with actions `true, false` has cumulative ratios `2, 0`, trajectory-wise estimate
   `0` and step-wise estimate `2`;
 * over the dataset of both, `w_1 = w_2 = 2`, the plain estimates average to `5` and the weighted
-  ones to `5/2`, the cumulative-ratio-weighted average of the returns;
+  ones to `5/2`; for the weighted trajectory-wise estimate this is the average of the returns
+  weighted by the cumulative ratios, `(4 * 5/2 + 0 * 5/2) / (4 + 0)`;
 * the recursion `V⁰ = 0`, `V¹ = 2 * 3 = 6`, `V² = 2 * (1 + 1/2 * 6) = 8` ends at the step-wise
   estimate.
 
