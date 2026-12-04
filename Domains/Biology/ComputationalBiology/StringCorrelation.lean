@@ -290,7 +290,7 @@ private lemma natCast_lt_enat_iff (n : ℕ) (x : ℕ∞) :
 
 section OneWord
 
-variable {α : Type*} [DecidableEq α] [Fintype α]
+variable {α : Type*} [Fintype α]
 
 open Classical in
 private noncomputable def goodSet (A : List α) (n : ℕ) : Finset (Fin n → α) :=
@@ -303,13 +303,11 @@ private noncomputable def firstSet (A : List α) (n : ℕ) : Finset (Fin n → �
 private noncomputable def firstCount (A : List α) (n : ℕ) : ℕ :=
   (firstSet A n).card
 
-omit [DecidableEq α] in
 private lemma avoidCount_eq_card_goodSet (A : List α) (n : ℕ) :
     avoidCount A n = (goodSet A n).card := by
   classical
   simp only [avoidCount, goodSet, Cslib.Algorithms.Lean.StringMatching.exists_matchAt_iff_isInfix]
 
-omit [DecidableEq α] in
 private lemma avoidCount_zero (A : List α) (hA : A ≠ []) : avoidCount A 0 = 1 := by
   classical
   have hnot : ¬ A <:+: ([] : List α) := by
@@ -374,6 +372,8 @@ private lemma card_mul_avoidCount (A : List α) (n : ℕ) :
     exact hg hf.1
   rw [← hcard_ext, hunion, Finset.card_union_of_disjoint hdisj, avoidCount_eq_card_goodSet,
     firstCount]
+
+variable [DecidableEq α]
 
 private lemma avoidCount_eq_sum_firstCount (A : List α) (hA : A ≠ []) (n : ℕ) :
     avoidCount A n = ∑ r ∈ corrSet A A, firstCount A (n + r) := by
@@ -743,7 +743,7 @@ private lemma lt_waitingTime_iff {α : Type*} (A : List α) (ω : ℕ → α) (n
     by_contra hlt
     exact h m (by omega) hAm hmap
 
-private lemma set_lt_waitingTime_eq {α : Type*} [DecidableEq α] [Fintype α]
+private lemma set_lt_waitingTime_eq {α : Type*} [Fintype α]
     (A : List α) (n : ℕ) :
     {ω : ℕ → α | (n : ℕ∞) < waitingTime A ω} = ⋃ w ∈ goodSet A n, prefixCyl w := by
   classical
@@ -763,6 +763,7 @@ private lemma textLaw_lt_waitingTime {α : Type*} [Fintype α]
     (hν : IsUniformLetterLaw ν) (A : List α) (n : ℕ) :
     textLaw ν {ω | (n : ℕ∞) < waitingTime A ω} =
       (avoidCount A n : ENNReal) / (Fintype.card α : ENNReal) ^ n := by
+  classical
   rw [set_lt_waitingTime_eq, textLaw_biUnion_prefixCyl ν hν, avoidCount_eq_card_goodSet]
 
 private lemma waitingTime_eq_iff {α : Type*} (A : List α) (hA : A ≠ []) (ω : ℕ → α) (n : ℕ) :
@@ -881,7 +882,7 @@ private lemma avoidCount_block_bound {α : Type*} [Fintype α]
       omega
     simpa [hidx] using hpoint
 
-private lemma tsum_firstCount_div_eq_one {α : Type*} [DecidableEq α] [Fintype α]
+private lemma tsum_firstCount_div_eq_one {α : Type*} [Fintype α]
     (A : List α) (hA : A ≠ []) (hq : 2 ≤ Fintype.card α) :
     (∑' m : ℕ, (firstCount A m : ENNReal) / (Fintype.card α : ENNReal) ^ m) = 1 := by
   set q : ℕ := Fintype.card α
