@@ -8,7 +8,7 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-public import MathlibExt.GameTheory.MechanismDesign.SequentialPostedPrice
+import MathlibExt.GameTheory.MechanismDesign.SequentialPostedPrice
 
 import Mathlib.Tactic.FinCases
 import Mathlib.Tactic.NormNum
@@ -24,6 +24,16 @@ example :
       (sequentialPostedPrice (finRotate 3) ![1, 0, 5]).IsNormalized :=
   ⟨sequentialPostedPrice_isDSIC _ _, sequentialPostedPrice_isIndividuallyRational _ _,
     sequentialPostedPrice_isNormalized _ _ fun i => by fin_cases i <;> simp⟩
+
+/-- Cycling the order `0,1,2` to `1,2,0` makes bidder `1` the first acceptor; using the
+inverse cycle instead would make bidder `2` pay its different price. -/
+example : (sequentialPostedPrice (finRotate 3) ![3, 4, 5]).pay ![9, 9, 9] 1 = 4 := by
+  have hfirst : (finRotate 3).symm 1 = 0 := by decide
+  have h : IsFirstAcceptor (finRotate 3) ![3, 4, 5] ![9, 9, 9] 1 := by
+    refine ⟨by norm_num, fun j hj => ?_⟩
+    rw [hfirst] at hj
+    exact (Fin.not_lt_zero _ hj).elim
+  simpa using sequentialPostedPrice_pay_of_isFirstAcceptor _ _ _ _ h
 
 /-- Every allocation is a fractional single-item allocation, even at a negative bid
 profile. -/

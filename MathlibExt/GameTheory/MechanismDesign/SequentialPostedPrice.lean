@@ -143,7 +143,7 @@ theorem sum_ite_isFirstAcceptor_of_forall_not {σ : Equiv.Perm (Fin n)} {p b : F
 /-- **Bidder `i`'s own bid in the first-acceptor test.** Bidder `i` is the first acceptor
 at `Function.update b i z` iff `z ≥ p i` and every bidder offered before `i` bids below its
 price at `b`; the earlier bidders' test does not involve the entry `b i`. -/
-theorem isFirstAcceptor_update_self_iff [DecidableEq (Fin n)] (σ : Equiv.Perm (Fin n))
+theorem isFirstAcceptor_update_self_iff (σ : Equiv.Perm (Fin n))
     (p b : Fin n → ℝ) (i : Fin n) (z : ℝ) :
     IsFirstAcceptor σ p (Function.update b i z) i ↔
       p i ≤ z ∧ ∀ j, σ.symm j < σ.symm i → b j < p j := by
