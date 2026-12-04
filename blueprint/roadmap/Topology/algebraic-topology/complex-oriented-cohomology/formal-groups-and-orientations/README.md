@@ -15,3 +15,4 @@ The statements below develop formal groups and orientations.
 - [The gcd of proper binomial coefficients](binomial-coefficient-gcd.md)
 - [The primitive modified binomial polynomial](primitive-binomial-polynomial.md)
 - [p-typical formal group constructions](p-typical-formal-groups/README.md)
+- [p-typical coordinates and cooperations](p-typical-cooperations/README.md)
