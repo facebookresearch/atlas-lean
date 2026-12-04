@@ -8,11 +8,15 @@ $$
 
 satisfies $dH+Hd=\mathrm{id}-i\pi$. It contracts $\ker\pi$, and $\pi$ and $i$ induce inverse isomorphisms on ordinary cohomology.
 
+The same contraction equation and cohomology conclusions hold for integer-graded commutative cochain algebras $A$. The sign is $(-1)^{|a|}$ for an integer degree; no lower degree bound enters the cancellation.
+
 ## Proof sketch
 
 Expand $dH$ and $Hd$ using the tensor differential. The two terms involving $da\otimes h(z)$ cancel; the remaining terms are $a\otimes(dh+hd)(z)$. The contraction preserves the augmentation kernel. For a cocycle $x$, the identity says $x-i\pi x=dHx$; for a cocycle in the kernel it says $x=dHx$. These two cycle computations prove the cohomology assertions.
 
 ## Depends on
+
+- [Integer-graded commutative cochain algebras](../algebra-and-generators/integer-graded-commutative-cochain-algebra.md)
 
 - [The tensor product of commutative cochain algebras](graded-tensor-cochain-algebra.md)
 - [An explicit contraction of a generator pair](contractible-pair-contraction.md)

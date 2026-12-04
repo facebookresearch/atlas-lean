@@ -13,3 +13,5 @@
 - [Cohomologically connected cochain algebras](cohomologically-connected-algebra.md)
 - [Free graded-commutative extensions over an algebra](free-graded-algebra-extension.md)
 - [Differentials on a free graded-commutative extension](differential-on-free-extension.md)
+- [Integer-graded commutative cochain algebras](integer-graded-commutative-cochain-algebra.md)
+- [The nonnegative part of an integer-graded cochain algebra](nonnegative-cochain-subalgebra.md)

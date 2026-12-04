@@ -9,11 +9,15 @@ $$
 
 The unit is $1\otimes1$. The two factor inclusions are cochain-algebra maps, and a pair of cochain-algebra maps $A\to E$, $B\to E$ gives the unique map $A\otimes B\to E$ sending $a\otimes b$ to the product of their images.
 
+The same total direct-sum construction, signed equations and mapping property apply to integer-graded commutative cochain algebras. Every total element still has finite support; nonnegative concentration is not needed for the tensor identities.
+
 ## Proof sketch
 
 The balanced tensor complex supplies the total differential and its square-zero equation. The signed product respects the balancing relations. Reordering the middle two factors checks associativity and graded commutativity; the same sign rule verifies the graded Leibniz equation. The factor images graded commute in $E$, so multiplication of their images respects the displayed product and differential. Pure tensors span the total complex, which proves uniqueness.
 
 ## Depends on
+
+- [Integer-graded commutative cochain algebras](../algebra-and-generators/integer-graded-commutative-cochain-algebra.md)
 
 - [Nonnegative commutative cochain algebras](../algebra-and-generators/nonnegative-commutative-cochain-algebra.md)
 - [The balanced tensor complex over an arbitrary ring](../../../../../../CategoryTheory/homological-algebra/complexes-and-homology/balanced-tensor-complex.md)

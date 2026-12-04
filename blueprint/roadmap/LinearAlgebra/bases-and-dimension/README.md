@@ -6,3 +6,4 @@ Linear independence, spanning families and bases of modules and vector spaces, r
 - [Free module](free-module.md)
 - [Filtered vector spaces](filtered-vector-spaces/README.md)
 - [Tower law for degrees of field extensions](tower-law.md)
+- [Every subspace over a division ring has a complement](subspace-complement.md)

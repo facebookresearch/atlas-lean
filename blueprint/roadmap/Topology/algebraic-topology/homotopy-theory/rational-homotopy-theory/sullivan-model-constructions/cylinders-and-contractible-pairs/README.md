@@ -15,3 +15,5 @@ Contractible generator pairs give an explicit algebraic cylinder for an ordered 
 - [The diagonal of a Sullivan cylinder](sullivan-cylinder-projection.md)
 - [Changing the choices in a Sullivan cylinder](sullivan-cylinder-choice-isomorphism.md)
 - [Interchanging cylinder endpoints](sullivan-cylinder-endpoint-interchange.md)
+- [Contracting an acyclic rational cochain complex](acyclic-rational-complex-contraction.md)
+- [Tensoring a contracted rational complex](tensor-acyclic-rational-complex.md)
