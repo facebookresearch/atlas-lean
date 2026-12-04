@@ -1,0 +1,247 @@
+/-
+Copyright (c) Meta Platforms, Inc. and affiliates.
+All rights reserved.
+
+This source code is licensed under the license found in the
+LICENSE file in the root directory of this source tree.
+-/
+
+module
+
+import Domains.Biology.Epidemiology.AdaptiveContactRateSIR
+import Domains.Biology.Dynamics.PlanarStability
+import Mathlib.Analysis.Calculus.Deriv.Inv
+import Mathlib.Analysis.Calculus.Deriv.Pow
+import Mathlib.Analysis.Calculus.Deriv.Slope
+import Mathlib.Analysis.Calculus.ContDiff.Operations
+
+/-!
+# Tests for the adaptive-contact-rate SIR model
+
+All examples use the Monod response `h(x) = 2 / (1 + x)` of the source's Section V (with
+`K = 2`), which is `C¹`, positive and strictly decreasing on `[0, ∞)` but not defined at `-1`, so
+only its restriction to `[0, ∞)` matters.
+
+* **Non-vacuity.** For `g(β) = β`, `cs = γ = α = u = 1`, every hypothesis of
+  `contactRate_regulation` holds, (A4) included; the endemic state is `(1, 1)`, with
+  `g'(1) = 1 > 0` and `h'(1) = -1/2 < 0`, the disease-free state is `(0, 2)` with
+  `cs βd - γ = 1`, and the constant endemic solution is a solution.
+* **Set point.** For the same model, `I* = 1/2` gives `u* = 2`, whose endemic level is `1/2`.
+* **The page's counterexample.** For `g(β) = (β - 1)³ + 1` (strictly increasing, with
+  `g'(1) = 0`), `h` as above and `γ / cs = 1`, (A1)–(A4) hold, the endemic state is `(1, 1)`,
+  and the Jacobian `[[0, 1], [-1/2, 0]]` there is not Hurwitz: its eigenvalues have real part `0`.
+  So the local exponential stability clause needs `g'(γ / cs) > 0`.
+* **The orthant is not invariant.** For `g(β) = β + 1`, `cs = α = u = 1` and `γ = 1/2`, (A4)
+  holds, `β' = -1/3` at `(2, 0)`, and the solution from `(2, 0)` has `β(t) < 0` at some `t > 0`,
+  while it still tends to the endemic state, as `g` is increasing on all of `ℝ`.
+-/
+
+namespace DomainsTest.Biology.Epidemiology.AdaptiveContactRateSIR
+
+open Domains.Biology.Epidemiology.AdaptiveContactRateSIR
+open Set Filter Real
+open scoped Topology
+
+/-! ### The Monod response `h(x) = 2 / (1 + x)` -/
+
+-- The Monod response with `K = 2`.
+noncomputable def monod (x : ℝ) : ℝ := 2 / (1 + x)
+
+-- `h` is strictly decreasing on `[0, ∞)`.
+theorem monod_strictAntiOn : StrictAntiOn monod (Ici 0) := by
+  intro a ha b hb hab
+  simp only [monod, mem_Ici] at *
+  exact div_lt_div_of_pos_left two_pos (by linarith) (by linarith)
+
+-- `h` is `C¹` on `[0, ∞)`.
+theorem monod_contDiffOn : ContDiffOn ℝ 1 monod (Ici 0) := by
+  refine contDiffOn_const.div (contDiffOn_const.add contDiffOn_id) fun x hx => ?_
+  simp only [mem_Ici] at hx
+  linarith
+
+-- The derivative of `h` at `x > -1` is `-2 / (1 + x)²`.
+theorem hasDerivAt_monod {x : ℝ} (hx : -1 < x) : HasDerivAt monod (-2 / (1 + x) ^ 2) x := by
+  have h1 : (1 + x) ≠ 0 := by linarith
+  have h2 : HasDerivAt (fun y : ℝ => 1 + y) 1 x := by
+    simpa using (hasDerivAt_id x).const_add 1
+  have h3 := HasDerivAt.div (hasDerivAt_const x (2 : ℝ)) h2 h1
+  show HasDerivAt (fun y : ℝ => 2 / (1 + y)) _ x
+  convert h3 using 1
+  ring
+
+-- `h(x) = y` for `y ∈ (0, 2)` at `x = 2 / y - 1 > 0`, so `(0, 2)` is open in the range.
+theorem mem_interior_monod_image {y : ℝ} (hy0 : 0 < y) (hy2 : y < 2) :
+    y ∈ interior (monod '' Ici 0) := by
+  refine mem_interior.2 ⟨Ioo 0 2, fun z hz => ?_, isOpen_Ioo, ⟨hy0, hy2⟩⟩
+  refine ⟨2 / z - 1, mem_Ici.2 ?_, ?_⟩
+  · have : 1 ≤ 2 / z := by rw [le_div_iff₀ hz.1]; linarith [hz.2]
+    linarith
+  · simp only [monod]
+    have : (1 : ℝ) + (2 / z - 1) = 2 / z := by ring
+    rw [this]
+    field_simp [hz.1.ne']
+
+-- `h⁻¹(y)` is the unique preimage in `[0, ∞)`.
+theorem invFunOn_monod {x y : ℝ} (hx : 0 ≤ x) (hxy : monod x = y) :
+    Function.invFunOn monod (Ici 0) y = x := by
+  have hex : ∃ a ∈ Ici (0 : ℝ), monod a = y := ⟨x, hx, hxy⟩
+  exact monod_strictAntiOn.injOn (Function.invFunOn_mem hex) hx
+    ((Function.invFunOn_eq hex).trans hxy.symm)
+
+theorem monod_one : monod 1 = 1 := by norm_num [monod]
+
+/-! ### Non-vacuity: `g(β) = β`, `cs = γ = α = u = 1` -/
+
+-- The hypotheses of `contactRate_regulation` and (A4) for the Monod model.
+theorem monod_hyps :
+    ContDiff ℝ 1 (fun β : ℝ => β) ∧ StrictMono (fun β : ℝ => β) ∧
+      (fun β : ℝ => β) (1 / 1) ∈ interior (monod '' Ici 0) :=
+  ⟨contDiff_id, strictMono_id, by norm_num; exact mem_interior_monod_image one_pos one_lt_two⟩
+
+/-- The endemic infective level is `h⁻¹(g(1)) / 1 = 1`. -/
+example : endemicInfected (fun β : ℝ => β) monod 1 1 1 = 1 := by
+  simp only [endemicInfected, div_one]
+  exact invFunOn_monod zero_le_one monod_one
+
+/-- `(1, 1)` is a steady state of the reduced field. -/
+example : vectorField (fun β : ℝ => β) monod 1 1 1 1 ![1, 1] = 0 := by
+  ext i; fin_cases i <;> simp [vectorField, monod_one]
+
+/-- The constant endemic state is a solution. -/
+example : IsSolution (fun β : ℝ => β) monod 1 1 1 1 (fun _ => 1) (fun _ => 1) :=
+  ⟨fun t _ => by simpa using hasDerivAt_const t (1 : ℝ),
+    fun t _ => by simpa [monod_one] using hasDerivAt_const t (1 : ℝ)⟩
+
+/-- The derivative conditions of local exponential stability hold at the endemic state:
+`g'(1) = 1 > 0` and `h'(1) = -1/2 < 0`. -/
+example : 0 < deriv (fun β : ℝ => β) (1 / 1) ∧ deriv monod (1 * 1) < 0 := by
+  refine ⟨by simp, ?_⟩
+  rw [(hasDerivAt_monod (by norm_num : (-1 : ℝ) < 1 * 1)).deriv]
+  norm_num
+
+/-- `(0, 2)` is the disease-free steady state, `g(2) = 2 = h(0)`, and `cs βd - γ = 1 > 0`. -/
+example : vectorField (fun β : ℝ => β) monod 1 1 1 1 ![0, 2] = 0 ∧ (0 : ℝ) < 1 * 2 - 1 := by
+  refine ⟨?_, by norm_num⟩
+  ext i; fin_cases i <;> norm_num [vectorField, monod]
+
+/-- The main theorem applies: the solution from `(1/2, 3)` exists and tends to `(1, 1)`, and the
+disease-free state `(0, 2)` has the eigenvalue `1`. -/
+example : ∃ I β : ℝ → ℝ, IsSolution (fun β : ℝ => β) monod 1 1 1 1 I β ∧ I 0 = 1 / 2 ∧
+    β 0 = 3 ∧ Tendsto (fun t => (I t, β t)) atTop (𝓝 (1, 1)) := by
+  obtain ⟨hg, hmono, hA4⟩ := monod_hyps
+  have key := (contactRate_regulation (cs := 1) (γ := 1) (α := 1) (u := 1) one_pos one_pos one_pos
+    one_pos hg monod_contDiffOn hmono monod_strictAntiOn).2 hA4
+  obtain ⟨I, β, hsol, hI0, hβ0⟩ := key.2.2.2.2.1 (1 / 2) 3 (by norm_num)
+  have hIe : endemicInfected (fun β : ℝ => β) monod 1 1 1 = 1 := by
+    simp only [endemicInfected, div_one]
+    exact invFunOn_monod zero_le_one monod_one
+  refine ⟨I, β, hsol, hI0, hβ0, ?_⟩
+  have := key.2.2.2.2.2.2.2.2.1 I β hsol (by rw [hI0]; norm_num)
+  simpa [hIe] using this
+
+/-! ### Set point -/
+
+/-- For `I* = 1/2` the parameter `u* = h⁻¹(g(1)) / I* = 2` puts the endemic level at `1/2`. -/
+example : Function.invFunOn monod (Ici 0) ((fun β : ℝ => β) (1 / 1)) / (1 / 2) = 2 ∧
+    endemicInfected (fun β : ℝ => β) monod 1 1 2 = 1 / 2 := by
+  have h1 : Function.invFunOn monod (Ici 0) ((fun β : ℝ => β) (1 / 1)) = 1 := by
+    norm_num; exact invFunOn_monod zero_le_one monod_one
+  refine ⟨by rw [h1]; norm_num, ?_⟩
+  simp only [endemicInfected]
+  norm_num at h1 ⊢
+  rw [h1]
+
+/-! ### The page's counterexample: `g(β) = (β - 1)³ + 1` -/
+
+-- The contact-rate response of the counterexample.
+noncomputable def cubic (β : ℝ) : ℝ := (β - 1) ^ 3 + 1
+
+theorem cubic_strictMono : StrictMono cubic := by
+  intro a b hab
+  simp only [cubic]
+  have := Odd.strictMono_pow (R := ℝ) (by decide : Odd 3) (show a - 1 < b - 1 by linarith)
+  linarith
+
+theorem cubic_contDiff : ContDiff ℝ 1 cubic := by
+  unfold cubic; fun_prop
+
+theorem deriv_cubic_one : deriv cubic 1 = 0 := by
+  have h1 : HasDerivAt (fun β : ℝ => β - 1) 1 1 := by
+    simpa using (hasDerivAt_id (1 : ℝ)).sub_const 1
+  have h2 := HasDerivAt.add_const 1 (HasDerivAt.pow h1 3)
+  have : HasDerivAt cubic (↑3 * (1 - 1) ^ (3 - 1) * 1) 1 := h2
+  rw [this.deriv]; norm_num
+
+/-- (A4) holds for the counterexample, `g(1) = 1 = h(1)`, and the endemic level is `1`. -/
+example : cubic (1 / 1) ∈ interior (monod '' Ici 0) ∧
+    endemicInfected cubic monod 1 1 1 = 1 := by
+  have hc : cubic 1 = 1 := by norm_num [cubic]
+  refine ⟨by rw [div_one, hc]; exact mem_interior_monod_image one_pos one_lt_two, ?_⟩
+  simp only [endemicInfected, div_one, hc]
+  exact invFunOn_monod zero_le_one monod_one
+
+/-- At the endemic state `(1, 1)` the Jacobian is `[[0, 1], [-1/2, 0]]`. -/
+theorem jacobian_cubic : jacobian cubic monod 1 1 1 1 1 1 = !![0, 1; -1 / 2, 0] := by
+  have hd : derivWithin monod (Ici 0) 1 = -1 / 2 := by
+    rw [derivWithin_of_mem_nhds (Ici_mem_nhds (by norm_num)),
+      (hasDerivAt_monod (by norm_num : (-1 : ℝ) < 1)).deriv]
+    norm_num
+  ext i j
+  fin_cases i <;> fin_cases j <;> simp [jacobian, hd, deriv_cubic_one]
+
+/-- The eigenvalues of that Jacobian have real part `0`, so it is not Hurwitz: (A1)–(A4) do not
+give local exponential stability. -/
+example : (∀ z ∈ spectrum ℂ ((jacobian cubic monod 1 1 1 1 1 1).map (algebraMap ℝ ℂ)),
+      z.re = 0) ∧ ¬ (jacobian cubic monod 1 1 1 1 1 1).IsHurwitz := by
+  have hre : ∀ z ∈ spectrum ℂ ((jacobian cubic monod 1 1 1 1 1 1).map (algebraMap ℝ ℂ)),
+      z.re = 0 := by
+    intro z hz
+    rw [MathlibExt.Biology.Dynamics.PlanarStability.mem_spectrum_iff_isCharRoot,
+      jacobian_cubic] at hz
+    refine hz.re_eq_zero ?_ ?_
+    · simp [Matrix.trace_fin_two]
+    · norm_num [Matrix.det_fin_two]
+  refine ⟨hre, fun hH => ?_⟩
+  rw [MathlibExt.Biology.Dynamics.PlanarStability.isHurwitz_iff_trace_neg_and_det_pos,
+    jacobian_cubic] at hH
+  simp [Matrix.trace_fin_two] at hH
+
+/-! ### The orthant is not forward invariant: `g(β) = β + 1`, `γ = 1/2` -/
+
+/-- (A4) holds: `g(1/2) = 3/2 ∈ (0, 2)`. -/
+example : (fun β : ℝ => β + 1) (1 / 2 / 1) ∈ interior (monod '' Ici 0) := by
+  norm_num
+  exact mem_interior_monod_image (by norm_num) (by norm_num)
+
+/-- At `(2, 0)` the contact rate decreases: `β' = -(g(0) - h(2)) = -1/3`. -/
+example : vectorField (fun β : ℝ => β + 1) monod 1 (1 / 2) 1 1 ![2, 0] 1 = -1 / 3 := by
+  norm_num [vectorField, monod]
+
+/-- The solution from `(2, 0)` has a negative contact rate at some time `t > 0`, and it tends to
+the endemic state `(h⁻¹(3/2), 1/2)`. -/
+example : ∃ I β : ℝ → ℝ, IsSolution (fun β : ℝ => β + 1) monod 1 (1 / 2) 1 1 I β ∧ I 0 = 2 ∧
+    β 0 = 0 ∧ (∃ t > 0, β t < 0) ∧
+    Tendsto (fun t => (I t, β t)) atTop
+      (𝓝 (endemicInfected (fun β : ℝ => β + 1) monod 1 (1 / 2) 1, 1 / 2 / 1)) := by
+  have hA4 : (fun β : ℝ => β + 1) (1 / 2 / 1) ∈ interior (monod '' Ici 0) := by
+    norm_num
+    exact mem_interior_monod_image (by norm_num) (by norm_num)
+  have key := (contactRate_regulation (cs := 1) (γ := 1 / 2) (α := 1) (u := 1) one_pos
+    (by norm_num) one_pos one_pos (contDiff_id.add contDiff_const) monod_contDiffOn
+    (strictMono_id.add_const 1) monod_strictAntiOn).2 hA4
+  obtain ⟨I, β, hsol, hI0, hβ0⟩ := key.2.2.2.2.1 2 0 two_pos
+  refine ⟨I, β, hsol, hI0, hβ0, ?_, key.2.2.2.2.2.2.2.2.1 I β hsol (by rw [hI0]; norm_num)⟩
+  have hd := hsol.hasDerivAt_contactRate 0 le_rfl
+  rw [hβ0, hI0] at hd
+  have hneg : -1 * ((0 : ℝ) + 1 - monod (1 * 2)) < 0 := by norm_num [monod]
+  have hslope := (hasDerivAt_iff_tendsto_slope.1 hd).eventually (gt_mem_nhds hneg)
+  have hpos : ∀ᶠ t in 𝓝[>] (0 : ℝ), slope β 0 t < 0 :=
+    hslope.filter_mono (nhdsWithin_mono _ fun t (ht : t ∈ Ioi (0 : ℝ)) => (ne_of_gt ht : t ≠ 0))
+  obtain ⟨t, ht, ht0⟩ := (hpos.and self_mem_nhdsWithin).exists
+  refine ⟨t, ht0, ?_⟩
+  rw [slope_def_field, hβ0, sub_zero, sub_zero] at ht
+  rcases div_neg_iff.1 ht with h | h
+  · exact absurd h.2 (not_lt.2 ht0.le)
+  · exact h.1
+
+end DomainsTest.Biology.Epidemiology.AdaptiveContactRateSIR
