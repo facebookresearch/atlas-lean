@@ -11,6 +11,7 @@ module
 public import CSLibExt.Algorithms.Lean.DynamicProgramming.Knapsack
 public import Mathlib.Algebra.BigOperators.Group.Finset.Basic
 public import Mathlib.Data.Fintype.Basic
+public import Mathlib.Data.Nat.Find
 
 import Mathlib.Algebra.BigOperators.Fin
 import Mathlib.Algebra.Order.BigOperators.Group.Finset
@@ -19,11 +20,13 @@ import Mathlib.Tactic.Ring
 /-!
 # Profit-indexed dynamic programming for zero-one knapsack
 
-This module verifies the profit-indexed dynamic program for zero-one knapsack that the knapsack
-FPTAS runs on rounded profits. The items are the `Item`s of the verified capacity-indexed program
-in `CSLibExt.Algorithms.Lean.DynamicProgramming.Knapsack`, with the same `Feasible`,
-`totalWeight` and `totalValue`. Item $k$ has a profit $p_k$, given as the $k$-th entry of an
-array (the values for exact knapsack, the rounded values for the FPTAS).
+This module verifies an exact profit-indexed dynamic program for zero-one knapsack. The items are
+the `Item`s of the verified capacity-indexed program in
+`CSLibExt.Algorithms.Lean.DynamicProgramming.Knapsack`, with the same `Feasible`, `totalWeight`
+and `totalValue`, and the prefix lemmas of that module. Item $k$ has a profit $p_k$, given as the
+$k$-th entry of an array: the values for exact knapsack, or any other profits. With rounded
+values as profits it is the exact step of the knapsack FPTAS of Williamson and Shmoys
+(Algorithm 3.2).
 
 ## The recurrence
 
@@ -35,16 +38,17 @@ $p_k \le p$ and $A(k, p - p_k)$ is reachable. Each new row reads only the previo
 item is used at most once, also with zero profit or zero weight. `walk` walks back from row $n$:
 when $A(k + 1, p) = A(k, p)$ it skips item $k$, otherwise it selects index $k$ and continues at
 $p - p_k$; `walk_correct` proves that it returns a set of original indices with exactly the
-requested profit and weight, together with its true value.
+requested profit and weight, together with its true value. The answer is the largest profit
+$p^\ast \le P$ whose minimum weight is at most $W$ (`optProfit`, a `Nat.findGreatest`).
 
 ## The word-RAM implementation
 
 `solveCore` runs on a unit-cost word RAM. Its instructions are written out in the code, one tick
 each:
-* `rd a i d` reads the word at address $i$ of an array;
+* `rd a i d` reads the word at index $i$ of an array;
 * `wr a x` writes the next word of an array being filled from left to right (table rows, the
   profit array and the witness vector are filled this way);
-* `st a i x` overwrites the word at address $i$;
+* `st a i x` overwrites the word at index $i$ of an array;
 * `op x` is one arithmetic or comparison instruction with result $x$: an addition, a truncated
   subtraction, a multiplication, a division, a comparison ($\le$ or $=$) together with the
   conditional jump on its outcome, a minimum, or a selection between two words;
@@ -55,6 +59,10 @@ each:
 Reading a field of the current input-list node in `loadItems` counts as a read. A `pure` only
 returns words already held in registers. A table cell is a word holding a weight or a sentinel for
 `none`; the sentinel is the largest word, so the minimum of two cells is one instruction.
+Memory is a fixed set of separately indexed arrays: the weight, profit and value arrays, the
+table (an array of $n + 1$ rows, each an array of $P + 1$ cells), the witness vector and the
+output list. An address is an array together with an index into it; no flat address space is
+assumed.
 
 `solve` first loads the item list into the weight and value arrays in one pass (`loadItems`), so
 every later access is an array access. `solveCore` computes $P = \sum_k p_k$, fills the
@@ -68,12 +76,15 @@ output is that list, whose denotation is the returned index set, together with t
 returned set, and its total profit maximal among all feasible sets; `solve_correct` specializes it
 to exact knapsack, and `solve_value_eq_knapsack_solve` checks it against the capacity-indexed
 `Knapsack.solve`. `solveCore_time_le` bounds the number of instructions by
-$14 (n + 1)(P + 1) + 23 n + 6$ and `solve_time_le` adds $5n$ for loading the list; the bounds do
-not depend on $W$. `solveCore_operands_le` bounds every number the algorithm reads, writes,
-compares or computes (row and profit indices, cell addresses, partial sums, table entries and the
-candidates formed before a minimum, the capacity and the partial sums of the reported value) by
-`wordBound` $= (n + 1)(P + 1) + \sum_i w_i + \sum_i v_i + W$, so words of
-$\lceil \log_2 (\mathrm{wordBound} + 1) \rceil$ bits suffice.
+$14 (n + 1)(P + 1) + 23 n + 6$ and `solve_time_le` adds $5n$ for loading the list; these bounds
+do not depend on $W$, although the actual counts can. `solveCore_run_bounds` proves that the run
+is `RunWithin` the bound `wordBound` $= (n + 1)(P + 1) + \sum_i w_i + \sum_i v_i + W$: every
+index into an array, the profit sums, the item data read, every cell of the computed table and
+every candidate formed from it, every intermediate result of the scan, the profit index and
+running value at every row of the reconstruction (`reconFrom`, `recon_split`), and the reported
+value are at most `wordBound`. So words of $\lceil \log_2 (\mathrm{wordBound} + 1) \rceil$ bits
+suffice for this memory model. Counting all words of all arrays together can exceed
+`wordBound`, so the bound does not cover a flat address space.
 
 ## References
 
@@ -108,29 +119,19 @@ def totalProfit (pr : Nat → Nat) (items : List Item) (chosen : Finset (Fin ite
 /-- **Profit sum.** $P = \sum_{k < n} p_k$. -/
 def profitTotal (pr : Nat → Nat) (n : Nat) : Nat := ∑ k ∈ Finset.range n, pr k
 
-/-- **Selection from a prefix.** A set $S$ of item indices uses only the first $k$ items when
-every index in $S$ is less than $k$. -/
-def UsesPrefix {items : List Item} (chosen : Finset (Fin items.length)) (k : Nat) : Prop :=
-  ∀ j ∈ chosen, j.val < k
-
-/-- **Minimum of two optional weights.** `none` stands for an unreachable profit, so it is the
-neutral element; two weights combine to their minimum. -/
-def minOpt : Option Nat → Option Nat → Option Nat
-  | none, b => b
-  | some a, none => some a
-  | some a, some b => some (min a b)
-
 /-- **Profit-indexed knapsack transition.** For an item with profit $p_k$ and weight $w_k$ and the
 previous row $A$, the new entry at profit $p$ is the minimum of $A(p)$ (skip the item) and, when
-$p_k \le p$, $A(p - p_k) + w_k$ (take it); `none` marks an unreachable profit. -/
+$p_k \le p$, $A(p - p_k) + w_k$ (take it). `none` marks an unreachable profit, so the minimum is
+`Option.merge min`, for which `none` is neutral. -/
 def relax (pk wk : Nat) (up : Nat → Option Nat) (p : Nat) : Option Nat :=
-  minOpt (up p) (if pk ≤ p then (up (p - pk)).map (· + wk) else none)
+  Option.merge min (up p) (if pk ≤ p then (up (p - pk)).map (· + wk) else none)
 
 /-- **Minimum weight for an exact profit.** `minWeight pr items k p` follows the recurrence
 $A(0, 0) = 0$, $A(0, p) = \bot$ for $p > 0$ and $A(k + 1, \cdot) =$ `relax` of item $k$
-applied to $A(k, \cdot)$. By `minWeight_sound` and `minWeight_complete` it is the least total
-weight of a set of indices below $k$ with total profit exactly $p$, or `none` when there is no
-such set. -/
+applied to $A(k, \cdot)$. For $k \le n$, by `minWeight_sound` and `minWeight_complete`, it is
+the least total weight of a set of indices below $k$ with total profit exactly $p$, or `none` when
+there is no such set. (For $k > n$ the recurrence reads past the end of the list, where the
+items have weight $0$.) -/
 def minWeight (pr : Nat → Nat) (items : List Item) : Nat → Nat → Option Nat
   | 0, p => if p = 0 then some 0 else none
   | k + 1, p => relax (pr k) (itemWeight items k) (minWeight pr items k) p
@@ -143,28 +144,25 @@ theorem itemValue_eq (items : List Item) {k : Nat} (hk : k < items.length) :
     itemValue items k = (items.get ⟨k, hk⟩).value := by
   simp [itemValue, List.getD_eq_getElem?_getD, hk]
 
-private theorem minOpt_eq_some {a b : Option Nat} {w : Nat} (h : minOpt a b = some w) :
-    a = some w ∨ b = some w := by
-  cases a <;> cases b <;> simp_all [minOpt]
-  omega
+private theorem merge_min_eq_some {a b : Option Nat} {w : Nat}
+    (h : Option.merge min a b = some w) : a = some w ∨ b = some w := by
+  rcases Option.merge_eq_or_eq (f := min) (fun x y => min_choice x y) a b with h' | h'
+  · exact Or.inl (h'.symm.trans h)
+  · exact Or.inr (h'.symm.trans h)
 
-private theorem minOpt_le_left {a b : Option Nat} {x : Nat} (h : a = some x) :
-    ∃ w, minOpt a b = some w ∧ w ≤ x := by
+private theorem merge_min_le_left {a b : Option Nat} {x : Nat} (h : a = some x) :
+    ∃ w, Option.merge min a b = some w ∧ w ≤ x := by
   subst h
-  cases b <;> simp [minOpt]
+  cases b <;> simp
 
-private theorem minOpt_le_right {a b : Option Nat} {y : Nat} (h : b = some y) :
-    ∃ w, minOpt a b = some w ∧ w ≤ y := by
+private theorem merge_min_le_right {a b : Option Nat} {y : Nat} (h : b = some y) :
+    ∃ w, Option.merge min a b = some w ∧ w ≤ y := by
   subst h
-  cases a <;> simp [minOpt]
+  cases a <;> simp
 
-private theorem minOpt_eq_right_of_ne {a b : Option Nat} (h : minOpt a b ≠ a) :
-    minOpt a b = b := by
-  cases a <;> cases b <;> simp_all [minOpt]
-  omega
-
-private theorem minOpt_none_right (a : Option Nat) : minOpt a none = a := by
-  cases a <;> rfl
+private theorem merge_min_eq_right_of_ne {a b : Option Nat} (h : Option.merge min a b ≠ a) :
+    Option.merge min a b = b :=
+  (Option.merge_eq_or_eq (f := min) (fun x y => min_choice x y) a b).resolve_left h
 
 private theorem totalProfit_insert (pr : Nat → Nat) (items : List Item)
     (chosen : Finset (Fin items.length)) (i : Fin items.length) (hi : i ∉ chosen) :
@@ -177,60 +175,11 @@ private theorem totalProfit_erase_add (pr : Nat → Nat) (items : List Item)
     totalProfit pr items (chosen.erase i) + pr i.val = totalProfit pr items chosen := by
   simpa only [totalProfit] using Finset.sum_erase_add chosen (fun j => pr j.val) hi
 
-private theorem totalWeight_insert' (items : List Item)
-    (chosen : Finset (Fin items.length)) (i : Fin items.length) (hi : i ∉ chosen) :
-    totalWeight items (insert i chosen) = (items.get i).weight + totalWeight items chosen := by
-  simpa only [totalWeight] using
-    Finset.sum_insert (s := chosen) (a := i) (f := fun j => (items.get j).weight) hi
-
-private theorem totalWeight_erase_add' (items : List Item)
-    (chosen : Finset (Fin items.length)) (i : Fin items.length) (hi : i ∈ chosen) :
-    totalWeight items (chosen.erase i) + (items.get i).weight = totalWeight items chosen := by
-  simpa only [totalWeight] using
-    Finset.sum_erase_add chosen (fun j => (items.get j).weight) hi
-
-private theorem totalValue_insert' (items : List Item)
-    (chosen : Finset (Fin items.length)) (i : Fin items.length) (hi : i ∉ chosen) :
-    totalValue items (insert i chosen) = (items.get i).value + totalValue items chosen := by
-  simpa only [totalValue] using
-    Finset.sum_insert (s := chosen) (a := i) (f := fun j => (items.get j).value) hi
-
-private theorem usesPrefix_zero {items : List Item} {chosen : Finset (Fin items.length)}
-    (h : UsesPrefix chosen 0) : chosen = ∅ := by
-  ext j
-  simp only [Finset.notMem_empty, iff_false]
-  intro hj
-  exact Nat.not_lt_zero _ (h j hj)
-
-private theorem usesPrefix_insert {items : List Item} {chosen : Finset (Fin items.length)}
-    {k : Nat} (h : UsesPrefix chosen k) (j : Fin items.length) (hj : j.val = k) :
-    UsesPrefix (insert j chosen) (k + 1) := by
-  intro i hi
-  rcases Finset.mem_insert.mp hi with rfl | hi
-  · omega
-  · exact (h i hi).trans (Nat.lt_succ_self k)
-
-private theorem usesPrefix_succ {items : List Item} {chosen : Finset (Fin items.length)}
-    {k : Nat} (h : UsesPrefix chosen k) : UsesPrefix chosen (k + 1) :=
-  fun j hj => (h j hj).trans (Nat.lt_succ_self k)
-
-private theorem not_mem_of_usesPrefix {items : List Item} {chosen : Finset (Fin items.length)}
-    {k : Nat} (h : UsesPrefix chosen k) (j : Fin items.length) (hj : j.val = k) :
-    j ∉ chosen := fun hm => by have := h j hm; omega
-
-private theorem usesPrefix_of_succ {items : List Item} {chosen : Finset (Fin items.length)}
-    {k : Nat} (h : UsesPrefix chosen (k + 1)) (j : Fin items.length) (hj : j.val = k)
-    (hnot : j ∉ chosen) : UsesPrefix chosen k := by
-  intro i hi
-  have hlt := h i hi
-  have hne : i.val ≠ k := fun he => hnot (Fin.ext (he.trans hj.symm) ▸ hi)
-  omega
-
 /-- **Soundness of the minimum weights.** For $k \le n$, if `minWeight pr items k p = some w`,
 then some set of indices below $k$ has total profit exactly $p$ and total weight exactly $w$. -/
 theorem minWeight_sound (pr : Nat → Nat) (items : List Item) :
     ∀ k, k ≤ items.length → ∀ p w, minWeight pr items k p = some w →
-      ∃ chosen : Finset (Fin items.length), UsesPrefix chosen k ∧
+      ∃ chosen : Finset (Fin items.length), Within chosen k ∧
         totalProfit pr items chosen = p ∧ totalWeight items chosen = w
   | 0, _, p, w, h => by
       simp only [minWeight] at h
@@ -238,26 +187,26 @@ theorem minWeight_sound (pr : Nat → Nat) (items : List Item) :
       · rename_i hp
         simp only [Option.some.injEq] at h
         subst hp h
-        exact ⟨∅, by simp [UsesPrefix], by simp [totalProfit], by simp [totalWeight]⟩
+        exact ⟨∅, by simp [Within], by simp [totalProfit], by simp [totalWeight]⟩
       · simp at h
   | k + 1, hk, p, w, h => by
       have ih := minWeight_sound pr items k (by omega)
       let idx : Fin items.length := ⟨k, by omega⟩
       have hitem : itemWeight items k = (items.get idx).weight := itemWeight_eq items _
       simp only [minWeight, relax, hitem] at h
-      rcases minOpt_eq_some h with h1 | h2
+      rcases merge_min_eq_some h with h1 | h2
       · obtain ⟨S, hS, hp, hw⟩ := ih p w h1
-        exact ⟨S, usesPrefix_succ hS, hp, hw⟩
+        exact ⟨S, within_mono hS (Nat.le_succ _), hp, hw⟩
       · split at h2
         · rename_i hle
           obtain ⟨w', hw', hww⟩ := Option.map_eq_some_iff.mp h2
           obtain ⟨S, hS, hp, hw⟩ := ih _ _ hw'
-          have hnot : idx ∉ S := not_mem_of_usesPrefix hS idx rfl
-          refine ⟨insert idx S, usesPrefix_insert hS idx rfl, ?_, ?_⟩
+          have hnot : idx ∉ S := not_mem_of_within hS idx le_rfl
+          refine ⟨insert idx S, within_insert hS idx rfl, ?_, ?_⟩
           · rw [totalProfit_insert _ _ _ _ hnot, hp]
             change pr k + (p - pr k) = p
             omega
-          · rw [totalWeight_insert' _ _ _ hnot, hw, ← hww]
+          · rw [totalWeight_insert _ _ _ hnot, hw, ← hww]
             omega
         · simp at h2
 
@@ -265,11 +214,11 @@ theorem minWeight_sound (pr : Nat → Nat) (items : List Item) :
 $k$, the entry of `minWeight pr items k` at the total profit of $S$ is a weight at most the total
 weight of $S$. -/
 theorem minWeight_complete (pr : Nat → Nat) (items : List Item) :
-    ∀ k, k ≤ items.length → ∀ chosen : Finset (Fin items.length), UsesPrefix chosen k →
+    ∀ k, k ≤ items.length → ∀ chosen : Finset (Fin items.length), Within chosen k →
       ∃ w, minWeight pr items k (totalProfit pr items chosen) = some w ∧
         w ≤ totalWeight items chosen
   | 0, _, S, hS => by
-      rw [usesPrefix_zero hS]
+      rw [within_zero_eq_empty hS]
       exact ⟨0, by simp [minWeight, totalProfit], Nat.zero_le _⟩
   | k + 1, hk, S, hS => by
       have ih := minWeight_complete pr items k (by omega)
@@ -277,15 +226,15 @@ theorem minWeight_complete (pr : Nat → Nat) (items : List Item) :
       have hitem : itemWeight items k = (items.get idx).weight := itemWeight_eq items _
       simp only [minWeight, relax, hitem]
       by_cases hm : idx ∈ S
-      · have hR : UsesPrefix (S.erase idx) k :=
-          usesPrefix_of_succ (fun j hj => hS j (Finset.mem_of_mem_erase hj)) idx rfl
+      · have hR : Within (S.erase idx) k :=
+          within_of_succ_of_not_mem idx rfl (fun j hj => hS j (Finset.mem_of_mem_erase hj))
             (Finset.notMem_erase idx S)
         obtain ⟨w', h1, h2⟩ := ih _ hR
         have hp : totalProfit pr items (S.erase idx) + pr k = totalProfit pr items S :=
           totalProfit_erase_add pr items S idx hm
-        have hw := totalWeight_erase_add' items S idx hm
+        have hw := totalWeight_erase_add items S idx hm
         rw [← hp]
-        obtain ⟨w, hw1, hw2⟩ := minOpt_le_right
+        obtain ⟨w, hw1, hw2⟩ := merge_min_le_right
           (a := minWeight pr items k (totalProfit pr items (S.erase idx) + pr k))
           (b := if pr k ≤ totalProfit pr items (S.erase idx) + pr k then
             (minWeight pr items k (totalProfit pr items (S.erase idx) + pr k - pr k)).map
@@ -294,16 +243,16 @@ theorem minWeight_complete (pr : Nat → Nat) (items : List Item) :
           (y := w' + (items.get idx).weight)
           (by simp [h1])
         exact ⟨w, hw1, by omega⟩
-      · obtain ⟨w', h1, h2⟩ := ih S (usesPrefix_of_succ hS idx rfl hm)
-        obtain ⟨w, hw1, hw2⟩ := minOpt_le_left (b := if pr k ≤ totalProfit pr items S then
+      · obtain ⟨w', h1, h2⟩ := ih S (within_of_succ_of_not_mem idx rfl hS hm)
+        obtain ⟨w, hw1, hw2⟩ := merge_min_le_left (b := if pr k ≤ totalProfit pr items S then
             (minWeight pr items k (totalProfit pr items S - pr k)).map
               (· + (items.get idx).weight)
           else none) h1
         exact ⟨w, hw1, by omega⟩
 
 /-- Every set of item indices uses only the first $n$ items. -/
-theorem usesPrefix_length {items : List Item} (chosen : Finset (Fin items.length)) :
-    UsesPrefix chosen items.length := fun j _ => j.isLt
+theorem within_length {items : List Item} (chosen : Finset (Fin items.length)) :
+    Within chosen items.length := fun j _ => j.isLt
 
 /-- **Profits are bounded by the profit sum.** The total profit of every selection is at most
 $P = \sum_{k < n} p_k$. -/
@@ -353,7 +302,7 @@ from row $k$ returns a set of indices below $k$ with total profit $p$ and total 
 together with its true total value. -/
 theorem walk_correct (pr : Nat → Nat) (items : List Item) :
     ∀ k, k ≤ items.length → ∀ p w, minWeight pr items k p = some w →
-      UsesPrefix (walk pr items k p).1 k ∧ totalProfit pr items (walk pr items k p).1 = p ∧
+      Within (walk pr items k p).1 k ∧ totalProfit pr items (walk pr items k p).1 = p ∧
         totalWeight items (walk pr items k p).1 = w ∧
         (walk pr items k p).2 = totalValue items (walk pr items k p).1
   | 0, _, p, w, h => by
@@ -362,7 +311,7 @@ theorem walk_correct (pr : Nat → Nat) (items : List Item) :
       · rename_i hp0
         simp only [Option.some.injEq] at h
         subst hp0 h
-        simp [walk, UsesPrefix, totalProfit, totalWeight, totalValue]
+        simp [walk, Within, totalProfit, totalWeight, totalValue]
       · simp at h
   | k + 1, hk, p, w, h => by
       have ih := walk_correct pr items k (by omega)
@@ -370,7 +319,7 @@ theorem walk_correct (pr : Nat → Nat) (items : List Item) :
       split
       · rename_i heq
         obtain ⟨h1, h2, h3, h4⟩ := ih p w (heq ▸ h)
-        exact ⟨usesPrefix_succ h1, h2, h3, h4⟩
+        exact ⟨within_mono h1 (Nat.le_succ _), h2, h3, h4⟩
       · rename_i hne
         simp only [show k < items.length from by omega, ↓reduceDIte]
         let idx : Fin items.length := ⟨k, by omega⟩
@@ -379,65 +328,43 @@ theorem walk_correct (pr : Nat → Nat) (items : List Item) :
           minWeight pr items k p at hne
         change relax (pr k) (itemWeight items k) (minWeight pr items k) p = some w at h
         rw [hitem] at hne h
-        have hright := minOpt_eq_right_of_ne hne
+        have hright := merge_min_eq_right_of_ne hne
         unfold relax at h
         rw [hright] at h
         split at h
         · rename_i hle
           obtain ⟨w', hw', hww⟩ := Option.map_eq_some_iff.mp h
           obtain ⟨h1, h2, h3, h4⟩ := ih (p - pr k) w' hw'
-          have hnot : idx ∉ (walk pr items k (p - pr k)).1 := not_mem_of_usesPrefix h1 idx rfl
-          refine ⟨usesPrefix_insert h1 idx rfl, ?_, ?_, ?_⟩
+          have hnot : idx ∉ (walk pr items k (p - pr k)).1 := not_mem_of_within h1 idx le_rfl
+          refine ⟨within_insert h1 idx rfl, ?_, ?_, ?_⟩
           · change totalProfit pr items (insert idx _) = p
             rw [totalProfit_insert _ _ _ _ hnot, h2]
             change pr k + (p - pr k) = p
             omega
           · change totalWeight items (insert idx _) = w
-            rw [totalWeight_insert' _ _ _ hnot, h3, ← hww]
+            rw [totalWeight_insert _ _ _ hnot, h3, ← hww]
             omega
           · change _ + (items.get idx).value = totalValue items (insert idx _)
-            rw [totalValue_insert' _ _ _ hnot, h4]
+            rw [totalValue_insert _ _ _ hnot, h4]
             omega
         · simp at h
 
-/-- **A cell that fits.** `fitsB cell W` holds when a cell stores a weight at most $W$. -/
-def fitsB (cell : Option Nat) (W : Nat) : Bool :=
-  match cell with
-  | some w => decide (w ≤ W)
-  | none => false
-
-theorem fitsB_iff (cell : Option Nat) (W : Nat) :
-    fitsB cell W = true ↔ ∃ w, cell = some w ∧ w ≤ W := by
-  cases cell <;> simp [fitsB]
-
-/-- **Largest marked index.** `best f p` is the largest $q \le p$ with `f q`, and $0$ if there
-is none. -/
-def best (f : Nat → Bool) : Nat → Nat
-  | 0 => 0
-  | p + 1 => if f (p + 1) then p + 1 else best f p
-
-theorem best_spec (f : Nat → Bool) :
-    ∀ p, best f p ≤ p ∧ (best f p = 0 ∨ f (best f p) = true) ∧
-      ∀ q ≤ p, f q = true → q ≤ best f p
-  | 0 => ⟨Nat.le_refl 0, Or.inl rfl, fun _ hq _ => hq⟩
-  | p + 1 => by
-      obtain ⟨h1, h2, h3⟩ := best_spec f p
-      simp only [best]
-      split
-      · rename_i hfit
-        exact ⟨le_rfl, Or.inr hfit, fun q hq _ => hq⟩
-      · rename_i hfit
-        refine ⟨by omega, h2, fun q hq hq' => ?_⟩
-        rcases Nat.lt_or_ge q (p + 1) with hlt | hge
-        · exact h3 q (by omega) hq'
-        · have : q = p + 1 := by omega
-          subst this
-          exact absurd hq' hfit
+private theorem findGreatest_congr_le {P Q : Nat → Prop} [DecidablePred P] [DecidablePred Q]
+    {p : Nat} (h : ∀ q ≤ p, P q ↔ Q q) : Nat.findGreatest P p = Nat.findGreatest Q p := by
+  induction p with
+  | zero => simp
+  | succ p ih =>
+      rw [Nat.findGreatest_succ, Nat.findGreatest_succ, ih fun q hq => h q (by omega)]
+      by_cases hp : Q (p + 1)
+      · simp [hp, (h (p + 1) le_rfl).mpr hp]
+      · simp [hp, mt (h (p + 1) le_rfl).mp hp]
 
 /-- **The optimal reachable profit.** The largest profit $p^\ast \le P$ whose minimum weight
-over all $n$ items is at most $W$. -/
+over all $n$ items is at most $W$ (`Nat.findGreatest`, which gives $0$ when no positive profit
+qualifies). -/
 def optProfit (pr : Nat → Nat) (items : List Item) (W : Nat) : Nat :=
-  best (fun q => fitsB (minWeight pr items items.length q) W) (profitTotal pr items.length)
+  Nat.findGreatest (fun q => (minWeight pr items items.length q).any (fun w => decide (w ≤ W)))
+    (profitTotal pr items.length)
 
 /-- **Correctness of the recurrence-level algorithm.** The walk from row $n$ at the optimal
 reachable profit returns a feasible set, its true value, and a set whose total profit is at least
@@ -448,29 +375,27 @@ theorem walk_optProfit_correct (pr : Nat → Nat) (items : List Item) (W : Nat) 
       ∀ chosen : Finset (Fin items.length), Feasible items W chosen →
         totalProfit pr items chosen ≤ totalProfit pr items r.1 := by
   intro r
-  obtain ⟨hb1, hb2, hb3⟩ := best_spec (fun q => fitsB (minWeight pr items items.length q) W)
-    (profitTotal pr items.length)
-  have hfit0 : fitsB (minWeight pr items items.length 0) W = true := by
+  have hfit0 : (minWeight pr items items.length 0).any (fun w => decide (w ≤ W)) = true := by
     obtain ⟨w, hw, hle⟩ := minWeight_complete pr items items.length le_rfl ∅
-      (by simp [UsesPrefix])
+      (by simp [Within])
     rw [show totalProfit pr items ∅ = 0 by simp [totalProfit]] at hw
-    rw [fitsB_iff]
-    exact ⟨w, hw, by simp [totalWeight] at hle; omega⟩
-  have hfit : fitsB (minWeight pr items items.length (optProfit pr items W)) W = true := by
-    rcases hb2 with h0 | h
-    · rw [optProfit, h0]; exact hfit0
-    · exact h
-  rw [fitsB_iff] at hfit
+    rw [Option.any_eq_true]
+    exact ⟨w, hw, by simp [totalWeight] at hle; simp; omega⟩
+  have hfit := Nat.findGreatest_spec (P := fun q =>
+    (minWeight pr items items.length q).any (fun w => decide (w ≤ W)) = true)
+    (Nat.zero_le (profitTotal pr items.length)) hfit0
+  rw [← optProfit, Option.any_eq_true] at hfit
   obtain ⟨w, hw, hwle⟩ := hfit
+  simp only [decide_eq_true_eq] at hwle
   obtain ⟨h1, h2, h3, h4⟩ :=
     walk_correct pr items items.length le_rfl (optProfit pr items W) w hw
   refine ⟨by rw [Feasible, h3]; exact hwle, h4, fun T hT => ?_⟩
   rw [h2]
   obtain ⟨w', hw', hw'le⟩ := minWeight_complete pr items items.length le_rfl T
-    (usesPrefix_length T)
-  apply hb3 _ (totalProfit_le_profitTotal pr items T)
-  simp only [fitsB_iff]
-  exact ⟨w', hw', le_trans hw'le hT⟩
+    (within_length T)
+  apply Nat.le_findGreatest (totalProfit_le_profitTotal pr items T)
+  rw [Option.any_eq_true]
+  exact ⟨w', hw', by simpa using le_trans hw'le hT⟩
 
 /-! ### Word-RAM primitives -/
 
@@ -488,7 +413,8 @@ def st {α : Type} (a : Array α) (i : Nat) (x : α) : TimeM Nat (Array α) :=
 /-- **One instruction.** One arithmetic or comparison instruction with result $x$. -/
 def op {α : Type} (x : α) : TimeM Nat α := ⟨x, 1⟩
 
-/-- **Two instructions.** A sentinel test followed by an arithmetic instruction. -/
+/-- **Two instructions.** A sentinel test followed by an addition, or a sentinel test followed by
+a comparison. -/
 def op2 {α : Type} (x : α) : TimeM Nat α := ⟨x, 2⟩
 
 @[simp] theorem rd_ret {α : Type} (a : Array α) (i : Nat) (d : α) :
@@ -554,7 +480,7 @@ def relaxCell (pk wk : Nat) (up : Row) (p : Nat) : TimeM Nat (Option Nat) := do
     let q ← op (p - pk)
     let prev ← rd up q none
     let take ← op2 (prev.map (· + wk))
-    op (minOpt skip take)
+    op (Option.merge min skip take)
   else
     pure skip
 
@@ -587,9 +513,10 @@ def buildTable (ws ps : Array Nat) (P : Nat) : Nat → TimeM Nat (Array Row)
       let row ← fillRow (relaxCell pk wk up) P
       wr table row
 
-/-- **Scanning the last row.** Inspects the profits $0, \dots, p$ in increasing order and keeps
-the largest one whose cell holds a weight at most $W$: a read, a sentinel test and a comparison,
-a selection and a loop-control instruction per profit. -/
+/-- **Scanning the last row.** Inspects the profits $1, \dots, p$ in increasing order and keeps
+the largest one whose cell holds a weight at most $W$, and $0$ if there is none: a read, a sentinel
+test and a comparison, a selection and a loop-control instruction per profit, and one
+loop-control instruction to start. -/
 def scan (row : Row) (W : Nat) : Nat → TimeM Nat Nat
   | 0 => do
       TimeM.tick 1
@@ -597,7 +524,7 @@ def scan (row : Row) (W : Nat) : Nat → TimeM Nat Nat
   | p + 1 => do
       let b ← scan row W p
       let x ← rd row (p + 1) none
-      let f ← op2 (fitsB x W)
+      let f ← op2 (x.any (fun w => decide (w ≤ W)))
       let b ← op (if f then p + 1 else b)
       TimeM.tick 1
       pure b
@@ -758,7 +685,7 @@ theorem relaxCell_ret (pk wk : Nat) (up : Row) (p : Nat) :
   unfold relaxCell relax cellOf
   by_cases h : pk ≤ p
   · simp [h]
-  · simp [h, minOpt_none_right]
+  · simp [h, Option.merge_none_right]
 
 theorem relaxCell_time_le (pk wk : Nat) (up : Row) (p : Nat) :
     (relaxCell pk wk up p).time ≤ 7 := by
@@ -857,12 +784,14 @@ theorem buildTable_time_le (ws ps : Array Nat) (P : Nat) :
       omega
 
 theorem scan_ret (row : Row) (W : Nat) :
-    ∀ p, (scan row W p).ret = best (fun q => fitsB (cellOf row q) W) p
-  | 0 => rfl
+    ∀ p, (scan row W p).ret =
+      Nat.findGreatest (fun q => (cellOf row q).any (fun w => decide (w ≤ W))) p
+  | 0 => by simp [scan]
   | p + 1 => by
+      rw [Nat.findGreatest_succ]
       simp only [scan, TimeM.ret_bind, rd_ret, op2_ret, op_ret, TimeM.ret_pure, scan_ret row W p,
-        best]
-      rfl
+        cellOf]
+      by_cases h : (row[p + 1]?.getD none).any (fun w => decide (w ≤ W)) = true <;> simp [h]
 
 theorem scan_time (row : Row) (W : Nat) : ∀ p, (scan row W p).time = 5 * p + 1
   | 0 => rfl
@@ -987,6 +916,89 @@ theorem recon_ret (items : List Item) (ps vs : Array Nat) (table : Array Row) (P
               fun h => hik (by rw [h])
             simp [hik, Finset.mem_insert, hne]
 
+/-- **State of the reconstruction.** Starting `recon` at row $k$ with profit $p$, witness vector
+`bits` and running value `acc`, the profit, witness vector and running value with which it reaches
+row $j \le k$. It takes the same decisions as `recon`. -/
+def reconFrom (ps vs : Array Nat) (table : Array Row) (j : Nat) :
+    Nat → Nat → Array Bool → Nat → Nat × Array Bool × Nat
+  | 0, p, bits, acc => (p, bits, acc)
+  | k + 1, p, bits, acc =>
+      if k + 1 ≤ j then (p, bits, acc)
+      else if (table[k + 1]?.getD #[])[p]?.getD none = (table[k]?.getD #[])[p]?.getD none then
+        reconFrom ps vs table j k p bits acc
+      else
+        reconFrom ps vs table j k (p - ps[k]?.getD 0) (bits.setIfInBounds k true)
+          (acc + vs[k]?.getD 0)
+
+/-- **The reconstruction passes through the states of `reconFrom`.** For $j \le k$, running
+`recon` from row $k$ gives the same result as running it from row $j$ in the state that
+`reconFrom` computes. -/
+theorem recon_split (ps vs : Array Nat) (table : Array Row) (j : Nat) :
+    ∀ k p bits acc, j ≤ k → (recon ps vs table k p bits acc).ret =
+      (recon ps vs table j (reconFrom ps vs table j k p bits acc).1
+        (reconFrom ps vs table j k p bits acc).2.1 (reconFrom ps vs table j k p bits acc).2.2).ret
+  | 0, p, bits, acc, h => by
+      have : j = 0 := by omega
+      subst this
+      rfl
+  | k + 1, p, bits, acc, h => by
+      by_cases hj : k + 1 ≤ j
+      · have : j = k + 1 := by omega
+        subst this
+        simp [reconFrom]
+      · simp only [reconFrom, hj, ↓reduceIte]
+        simp only [recon, TimeM.ret_bind, rd_ret, op_ret]
+        by_cases heq : (table[k + 1]?.getD #[])[p]?.getD none = (table[k]?.getD #[])[p]?.getD none
+        · simp only [heq, decide_true, ↓reduceIte]
+          exact recon_split ps vs table j k p bits acc (by omega)
+        · simp only [heq, decide_false, Bool.false_eq_true, ↓reduceIte, TimeM.ret_bind, rd_ret,
+            op_ret, st_ret]
+          exact recon_split ps vs table j k _ _ _ (by omega)
+
+/-- The running value of `recon` only grows. -/
+theorem le_recon_acc (ps vs : Array Nat) (table : Array Row) :
+    ∀ k p bits acc, acc ≤ (recon ps vs table k p bits acc).ret.2
+  | 0, _, _, _ => le_rfl
+  | k + 1, p, bits, acc => by
+      simp only [recon, TimeM.ret_bind, rd_ret, op_ret]
+      by_cases heq : (table[k + 1]?.getD #[])[p]?.getD none = (table[k]?.getD #[])[p]?.getD none
+      · simp only [heq, decide_true, ↓reduceIte]
+        exact le_recon_acc ps vs table k p bits acc
+      · simp only [heq, decide_false, Bool.false_eq_true, ↓reduceIte, TimeM.ret_bind, rd_ret,
+          op_ret, st_ret]
+        exact le_trans (Nat.le_add_right _ _) (le_recon_acc ps vs table k _ _ _)
+
+/-- The profit index of the reconstruction only decreases. -/
+theorem reconFrom_fst_le (ps vs : Array Nat) (table : Array Row) (j : Nat) :
+    ∀ k p bits acc, (reconFrom ps vs table j k p bits acc).1 ≤ p
+  | 0, _, _, _ => le_rfl
+  | k + 1, p, bits, acc => by
+      simp only [reconFrom]
+      split
+      · exact le_rfl
+      · split
+        · exact reconFrom_fst_le ps vs table j k p bits acc
+        · exact le_trans (reconFrom_fst_le ps vs table j k _ _ _) (Nat.sub_le _ _)
+
+/-- The reconstruction keeps the length of the witness vector. -/
+theorem reconFrom_bits_size (ps vs : Array Nat) (table : Array Row) (j : Nat) :
+    ∀ k p bits acc, (reconFrom ps vs table j k p bits acc).2.1.size = bits.size
+  | 0, _, _, _ => rfl
+  | k + 1, p, bits, acc => by
+      simp only [reconFrom]
+      split
+      · rfl
+      · split
+        · exact reconFrom_bits_size ps vs table j k p bits acc
+        · rw [reconFrom_bits_size ps vs table j k _ _ _, Array.size_setIfInBounds]
+
+/-- Every intermediate running value of the reconstruction is at most its final value. -/
+theorem reconFrom_acc_le (ps vs : Array Nat) (table : Array Row) {j k : Nat} (h : j ≤ k)
+    (p : Nat) (bits : Array Bool) (acc : Nat) :
+    (reconFrom ps vs table j k p bits acc).2.2 ≤ (recon ps vs table k p bits acc).ret.2 := by
+  rw [recon_split ps vs table j k p bits acc h]
+  exact le_recon_acc ps vs table j _ _ _
+
 /-- **Correctness of the profit-indexed knapsack algorithm on arrays.** Let the weight and value
 arrays store the item weights and values, and let $p_k$ be the $k$-th entry of the profit array.
 Then the set $S$ returned by `solveCore` is feasible for $W$, its reported value is its true total
@@ -1017,16 +1029,8 @@ theorem solveCore_correct (items : List Item) (ws ps vs : Array Nat) (W : Nat)
     rfl
   have hbest : (scan (rowAt table items.length) W P).ret = optProfit pr items W := by
     rw [scan_ret, optProfit, ← hP]
-    obtain ⟨hb1, -, -⟩ := best_spec (fun q => fitsB (minWeight pr items items.length q) W) P
-    have hcongr : ∀ p ≤ P, best (fun q => fitsB (cellOf (rowAt table items.length) q) W) p =
-        best (fun q => fitsB (minWeight pr items items.length q) W) p := by
-      intro p hp
-      induction p with
-      | zero => rfl
-      | succ p ih =>
-          simp only [best, htable _ _ le_rfl hp, ih (by omega)]
-    exact hcongr P le_rfl
-  obtain ⟨hb1, -, -⟩ := best_spec (fun q => fitsB (minWeight pr items items.length q) W) P
+    exact findGreatest_congr_le fun q hq => by rw [htable _ _ le_rfl hq]
+  have hb1 : optProfit pr items W ≤ P := Nat.findGreatest_le _
   have hzeros : (zeros items.length).ret.size = items.length := by
     rw [← Array.length_toList, zeros_ret]; simp
   obtain ⟨hr1, hr2⟩ := recon_ret items ps vs table P htable hvs items.length le_rfl
@@ -1096,15 +1100,13 @@ private theorem le_totalValue_univ (items : List Item) (S : Finset (Fin items.le
     totalValue items S ≤ totalValue items Finset.univ :=
   Finset.sum_le_sum_of_subset (Finset.subset_univ S)
 
-/-- **Operand widths of the profit-indexed algorithm.** Every number that `solveCore` reads,
-writes, compares or computes is at most `wordBound`: the number of items $n$ and every row index
-$k \le n$; every profit index $q \le P$, the scan counter $q + 1 \le P + 1$, every partial sum of
-the profits, and the number $(n + 1)(P + 1)$ of table cells, which bounds every cell address;
-every item weight, value and profit; every table entry and every candidate $A(k, q) + w_k$
-formed before a minimum; the capacity; and every partial sum of the reported value, which is at
-most $\sum_i v_i$. So a word RAM whose words hold `wordBound` runs `solveCore` without
-overflow. -/
-theorem solveCore_operands_le (pr : Nat → Nat) (items : List Item) (W : Nat) :
+/-- **Quantities of an instance below the word bound.** For items with profits $p_k$, the
+following are at most `wordBound`: $n + 1$, $P + 1$ and $(n + 1)(P + 1)$; the capacity; every
+weight $w_k$, value $v_k$ and profit $p_k$ of an item; for $k \le n$, every reachable entry
+$A(k, q)$ of the recurrence plus $w_k$ (for $k < n$); and the total value of every selection.
+This is a statement about the instance and the recurrence; `solveCore_run_bounds` states the
+bounds for the values of a run of `solveCore`. -/
+theorem le_wordBound (pr : Nat → Nat) (items : List Item) (W : Nat) :
     let B := wordBound pr items W
     items.length + 1 ≤ B ∧ profitTotal pr items.length + 1 ≤ B ∧
       (items.length + 1) * (profitTotal pr items.length + 1) ≤ B ∧ W ≤ B ∧
@@ -1140,9 +1142,9 @@ theorem solveCore_operands_le (pr : Nat → Nat) (items : List Item) (W : Nat) :
         totalWeight items Finset.univ := by
       split
       · rename_i hlt
-        have hnot : (⟨k, hlt⟩ : Fin items.length) ∉ S := not_mem_of_usesPrefix hS _ rfl
+        have hnot : (⟨k, hlt⟩ : Fin items.length) ∉ S := not_mem_of_within hS _ le_rfl
         have := le_totalWeight_univ items (insert ⟨k, hlt⟩ S)
-        rw [totalWeight_insert' _ _ _ hnot, hw, ← itemWeight_eq items hlt] at this
+        rw [totalWeight_insert _ _ _ hnot, hw, ← itemWeight_eq items hlt] at this
         omega
       · have := le_totalWeight_univ items S
         omega
@@ -1152,6 +1154,97 @@ theorem solveCore_operands_le (pr : Nat → Nat) (items : List Item) (W : Nat) :
     have := le_totalValue_univ items S
     simp only [B, wordBound]
     omega
+
+/-- **A run of `solveCore` within a bound.** Memory is a fixed set of separately indexed arrays:
+the weight, profit and value arrays, the table (an array of $n + 1$ rows, each an array of
+$P + 1$ cells), the witness vector and the output list. `RunWithin ws ps vs W B` says that every
+index into these arrays and every value that the run of `solveCore` on the arrays `ws`, `ps`,
+`vs` (with $n$ = `ws.size`) and capacity $W$ stores, reads, compares or computes is at most $B$:
+* $n + 1$, which bounds every item index and row index, and $(n + 1)(P + 1)$, which bounds every
+  column index and the number of cells, where $P$ is the profit sum the run computes; the
+  capacity;
+* every partial profit sum of `sumArr`, and every weight, profit and value read at an index
+  below $n$;
+* the table has $n + 1$ rows of $P + 1$ cells each, and every cell holding a weight $w$ at row
+  $j$ satisfies $w + w_j \le B$ for $j < n$ (the candidate that `relaxCell` forms from it) and
+  $w \le B$ for $j = n$;
+* every intermediate result of the scan of the last row is at most $P$;
+* at every row $j \le n$, the state of the reconstruction has profit index at most $P$, running
+  value at most $B$ and a witness vector of length $n$; and the final value is at most $B$.
+No flat address space is assumed: an address is an array together with an index into it. -/
+def RunWithin (ws ps vs : Array Nat) (W B : Nat) : Prop :=
+  let n := ws.size
+  let P := (sumArr ps n).ret
+  let table := (buildTable ws ps P n).ret
+  let b := (scan (table[n]?.getD #[]) W P).ret
+  let bits := (zeros n).ret
+  n + 1 ≤ B ∧ (n + 1) * (P + 1) ≤ B ∧ W ≤ B ∧
+    (∀ k ≤ n, (sumArr ps k).ret ≤ B) ∧
+    (∀ k < n, ws[k]?.getD 0 ≤ B ∧ ps[k]?.getD 0 ≤ B ∧ vs[k]?.getD 0 ≤ B) ∧
+    table.size = n + 1 ∧ (∀ j ≤ n, (table[j]?.getD #[]).size = P + 1) ∧
+    (∀ j ≤ n, ∀ q ≤ P, ∀ w, (table[j]?.getD #[])[q]?.getD none = some w →
+      w + (if j < n then ws[j]?.getD 0 else 0) ≤ B) ∧
+    (∀ p ≤ P, (scan (table[n]?.getD #[]) W p).ret ≤ P) ∧
+    (∀ j ≤ n, (reconFrom ps vs table j n b bits 0).1 ≤ P ∧
+      (reconFrom ps vs table j n b bits 0).2.2 ≤ B ∧
+      (reconFrom ps vs table j n b bits 0).2.1.size = n) ∧
+    (recon ps vs table n b bits 0).ret.2 ≤ B
+
+/-- A run within a bound is within every larger bound. -/
+theorem RunWithin.mono {ws ps vs : Array Nat} {W B B' : Nat} (h : RunWithin ws ps vs W B)
+    (hB : B ≤ B') : RunWithin ws ps vs W B' := by
+  obtain ⟨h1, h2, h3, h4, h5, h6, h7, h8, h9, h10, h11⟩ := h
+  refine ⟨by omega, by omega, by omega, fun k hk => (h4 k hk).trans hB,
+    fun k hk => ⟨(h5 k hk).1.trans hB, (h5 k hk).2.1.trans hB, (h5 k hk).2.2.trans hB⟩,
+    h6, h7, fun j hj q hq w hw => (h8 j hj q hq w hw).trans hB, h9,
+    fun j hj => ⟨(h10 j hj).1, (h10 j hj).2.1.trans hB, (h10 j hj).2.2⟩, h11.trans hB⟩
+
+/-- **Operand and index bounds of a run of `solveCore`.** When the weight and value arrays store
+the item weights and values, the run of `solveCore` on any profit array is within `wordBound`
+of the profits read from that array. So a word RAM with separately indexed arrays whose words
+hold `wordBound` runs `solveCore` without overflow. -/
+theorem solveCore_run_bounds (items : List Item) (ws ps vs : Array Nat) (W : Nat)
+    (hn : ws.size = items.length) (hws : ∀ k, ws[k]?.getD 0 = itemWeight items k)
+    (hvs : ∀ k, vs[k]?.getD 0 = itemValue items k) :
+    RunWithin ws ps vs W (wordBound (fun i => ps[i]?.getD 0) items W) := by
+  obtain ⟨b1, b2, b3, b4, b5, b6, b7⟩ := le_wordBound (fun i => ps[i]?.getD 0) items W
+  have hP : (sumArr ps items.length).ret = profitTotal (fun i => ps[i]?.getD 0) items.length := by
+    rw [sumArr_ret]
+  have htab := buildTable_ret items ws ps (profitTotal (fun i => ps[i]?.getD 0) items.length) hws
+    items.length
+  obtain ⟨-, -, hS2, -⟩ := solveCore_correct items ws ps vs W hn hws hvs
+  have hfinal : (recon ps vs (buildTable ws ps (profitTotal (fun i => ps[i]?.getD 0)
+      items.length) items.length).ret items.length (scan ((buildTable ws ps
+      (profitTotal (fun i => ps[i]?.getD 0) items.length) items.length).ret[items.length]?.getD
+      #[]) W (profitTotal (fun i => ps[i]?.getD 0) items.length)).ret
+      (zeros items.length).ret 0).ret.2 ≤ wordBound (fun i => ps[i]?.getD 0) items W := by
+    have hv : (solveCore items ws ps vs W hn).ret.value ≤
+        wordBound (fun i => ps[i]?.getD 0) items W := by
+      rw [hS2]; exact b7 _
+    simpa only [solveCore, TimeM.ret_bind, TimeM.ret_pure, rd_ret, hn, hP] using hv
+  have hb : (scan ((buildTable ws ps (profitTotal (fun i => ps[i]?.getD 0) items.length)
+      items.length).ret[items.length]?.getD #[]) W
+      (profitTotal (fun i => ps[i]?.getD 0) items.length)).ret ≤
+      profitTotal (fun i => ps[i]?.getD 0) items.length := by
+    rw [scan_ret]; exact Nat.findGreatest_le _
+  simp only [RunWithin, hn, hP]
+  refine ⟨b1, b3, b4, fun k hk => ?_, fun k hk => ?_, ?_, fun j hj => ?_,
+    fun j hj q hq w hw => ?_, fun p hp => ?_, fun j hj => ?_, hfinal⟩
+  · rw [sumArr_ret]
+    exact le_trans (Finset.sum_le_sum_of_subset (Finset.range_mono hk)) (Nat.le_of_succ_le b2)
+  · rw [hws, hvs]
+    exact ⟨(b5 k hk).1, (b5 k hk).2.2, (b5 k hk).2.1⟩
+  · rw [htab]; simp
+  · rw [htab]
+    simp [List.getElem?_range (show j < items.length + 1 by omega), specRow]
+  · have h := buildTable_cell items ws ps _ hws hj hq
+    simp only [cellOf, rowAt] at h
+    rw [h] at hw
+    simpa only [hws] using b6 j hj q w hw
+  · rw [scan_ret]; exact (Nat.findGreatest_le _).trans hp
+  · refine ⟨(reconFrom_fst_le ps vs _ j items.length _ _ 0).trans hb,
+      (reconFrom_acc_le ps vs _ hj _ _ 0).trans hfinal, ?_⟩
+    rw [reconFrom_bits_size, ← Array.length_toList, zeros_ret]; simp
 
 /-- **Exact profit-indexed knapsack.** Loads the item list into arrays and runs `solveCore` with
 the values as profits. -/
