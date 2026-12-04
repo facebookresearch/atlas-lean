@@ -10,6 +10,7 @@ module
 
 public import Mathlib.Data.Fintype.Prod
 public import Mathlib.Logic.Equiv.Defs
+public import MathlibExt.Combinatorics.Words.UniversalSet
 import Mathlib.Data.Fintype.Perm
 
 /-!
@@ -25,11 +26,11 @@ share a length-$L$ factor at the same start and differ both before and after it,
 tails gives a different collection with the same reads.
 
 Positions are 0-based: a read starts at `i : Fin (N + 1 - L)` and covers positions
-$i, \dots, i + L - 1$.
+$i, \dots, i + L - 1$. The read of a word `w` at `i` is the factor
+`MetaMathlibExt.Words.factorAt w L i _` of `MathlibExt/Combinatorics/Words/UniversalSet.lean`.
 
 ## Main definitions
 
-* `read w L i`: the length-$L$ factor of the word `w` that starts at position `i`.
 * `reads L X`: the multiset of all length-$L$ reads of the collection `X`.
 * `IsIdentifiable L X`: every collection with the same read multiset is `X ∘ σ` for a permutation
   `σ`.
@@ -51,30 +52,26 @@ $i, \dots, i + L - 1$.
 
 namespace MetaMathlibExt.ShotgunReads
 
+open MetaMathlibExt.Words (factorAt)
+
 variable {α : Type*} {M N : ℕ}
 
 @[expose] public section
 
-/-- **Read of a word at a start.** For a word `w : Fin N → α` of length $N$, a read length $L$
-and a start `i : Fin (N + 1 - L)`, the read is the length-$L$ factor
-$w_i w_{i+1} \cdots w_{i+L-1}$, the map `t ↦ w (i + t)` on `Fin L`. Positions are 0-based, and
-the starts are the $N + 1 - L$ positions $i$ with $i + L \le N$; when $L > N$ there is none.
+/-- **Read multiset of a collection of words.** For a collection `X : Fin M → Fin N → α` and a
+read length $L$, `reads L X` is the multiset of the reads of `X`, one element per pair
+`(m, i) : Fin M × Fin (N + 1 - L)`. The read of `(m, i)` is the length-$L$ factor
+`MetaMathlibExt.Words.factorAt (X m) L i _` of the word `X m` that starts at position `i`, the
+map `t ↦ X m (i + t)` on `Fin L`. Positions are 0-based, and the starts are the $N + 1 - L$
+positions $i$ with $i + L \le N$; when $L > N$ there is none. So
+$\mathcal R(X) = \{x^m_i \cdots x^m_{i+L-1}\}$ counted with multiplicity.
 
 Source: Marlee Herring, *A probabilistic analysis of shotgun sequencing for metagenomics*,
 arXiv:2201.05029 (2022), Section 2.1, equation (2.1) (the reads $x^m_n \cdots x^m_{n+L-1}$,
 $1 \le n \le N - L + 1$). -/
-def read (w : Fin N → α) (L : ℕ) (i : Fin (N + 1 - L)) : Fin L → α :=
-  fun t => w ⟨i.val + t.val, by have := i.isLt; have := t.isLt; omega⟩
-
-/-- **Read multiset of a collection of words.** For a collection `X : Fin M → Fin N → α` and a
-read length $L$, `reads L X` is the multiset of the reads `read (X m) L i` over all pairs
-`(m, i) : Fin M × Fin (N + 1 - L)`, one element per pair:
-$\mathcal R(X) = \{x^m_i \cdots x^m_{i+L-1}\}$ counted with multiplicity.
-
-Source: Marlee Herring, *A probabilistic analysis of shotgun sequencing for metagenomics*,
-arXiv:2201.05029 (2022), Section 2.1, equation (2.1). -/
 def reads (L : ℕ) (X : Fin M → Fin N → α) : Multiset (Fin L → α) :=
-  (Finset.univ : Finset (Fin M × Fin (N + 1 - L))).val.map fun p => read (X p.1) L p.2
+  (Finset.univ : Finset (Fin M × Fin (N + 1 - L))).val.map fun p =>
+    factorAt (X p.1) L p.2.val (by omega)
 
 /-- **Identifiable collection of words.** A collection `X : Fin M → Fin N → α` is identifiable
 from its length-$L$ reads if every collection `Y : Fin M → Fin N → α` with
@@ -88,15 +85,16 @@ def IsIdentifiable (L : ℕ) (X : Fin M → Fin N → α) : Prop :=
   ∀ Y : Fin M → Fin N → α, reads L Y = reads L X → ∃ σ : Equiv.Perm (Fin M), Y = X ∘ σ
 
 /-- **Distinct factors of a collection of words.** The length-$\ell$ factors of a collection
-`X : Fin M → Fin N → α` are distinct if the map `(m, i) ↦ read (X m) ℓ i` on
-`Fin M × Fin (N + 1 - ℓ)` is injective: two different occurrences, a word and a start, never carry
-the same factor, so `X` has no repeat of length $\ell$.
+`X : Fin M → Fin N → α` are distinct if the map sending `(m, i)` to the factor
+`MetaMathlibExt.Words.factorAt (X m) ℓ i _` on `Fin M × Fin (N + 1 - ℓ)` is injective: two
+different occurrences, a word and a start, never carry the same factor, so `X` has no repeat of
+length $\ell$.
 
 Source: Marlee Herring, *A probabilistic analysis of shotgun sequencing for metagenomics*,
 arXiv:2201.05029 (2022), Section 3 (repeats $(m, i), (m', i')$ of length $\ell$ and "all
 $\ell$-segments are distinct"). -/
 def HasDistinctFactors (ℓ : ℕ) (X : Fin M → Fin N → α) : Prop :=
-  Function.Injective fun p : Fin M × Fin (N + 1 - ℓ) => read (X p.1) ℓ p.2
+  Function.Injective fun p : Fin M × Fin (N + 1 - ℓ) => factorAt (X p.1) ℓ p.2.val (by omega)
 
 end
 
@@ -105,18 +103,19 @@ of `X`, when the length-`ℓ` factors of `X` are distinct. -/
 private lemma consecutive_source {ℓ : ℕ} {X Y : Fin M → Fin N → α}
     (hX : HasDistinctFactors ℓ X) {k m m' : Fin M} {i i' j j' : Fin (N + 1 - (ℓ + 1))}
     (hi : i'.val = i.val + 1)
-    (h : read (X m) (ℓ + 1) j = read (Y k) (ℓ + 1) i)
-    (h' : read (X m') (ℓ + 1) j' = read (Y k) (ℓ + 1) i') :
+    (h : factorAt (X m) (ℓ + 1) j.val (by omega) = factorAt (Y k) (ℓ + 1) i.val (by omega))
+    (h' : factorAt (X m') (ℓ + 1) j'.val (by omega) = factorAt (Y k) (ℓ + 1) i'.val (by omega)) :
     m' = m ∧ j'.val = j.val + 1 := by
   have hj := j.isLt
   have hj' := j'.isLt
-  have key : (fun p : Fin M × Fin (N + 1 - ℓ) => read (X p.1) ℓ p.2)
+  have key : (fun p : Fin M × Fin (N + 1 - ℓ) => factorAt (X p.1) ℓ p.2.val (by omega))
         (m', ⟨j'.val, by omega⟩) =
-      (fun p : Fin M × Fin (N + 1 - ℓ) => read (X p.1) ℓ p.2) (m, ⟨j.val + 1, by omega⟩) := by
+      (fun p : Fin M × Fin (N + 1 - ℓ) => factorAt (X p.1) ℓ p.2.val (by omega))
+        (m, ⟨j.val + 1, by omega⟩) := by
     funext t
     have e1 := congrFun h' (Fin.castSucc t)
     have e2 := congrFun h (Fin.succ t)
-    simp only [read, Fin.val_castSucc, Fin.val_succ] at e1 e2 ⊢
+    simp only [factorAt, Fin.val_castSucc, Fin.val_succ] at e1 e2 ⊢
     rw [e1]
     have e3 : (⟨i'.val + t.val, by have := i'.isLt; omega⟩ : Fin N) =
         ⟨i.val + (t.val + 1), by have := i.isLt; omega⟩ := Fin.ext (by simp only; omega)
@@ -132,16 +131,16 @@ private lemma exists_eq_word {ℓ : ℕ} {X Y : Fin M → Fin N → α} (hLN : �
     (hX : HasDistinctFactors ℓ X) (h : reads (ℓ + 1) Y = reads (ℓ + 1) X) (k : Fin M) :
     ∃ m, Y k = X m := by
   have hmem : ∀ i : Fin (N + 1 - (ℓ + 1)), ∃ q : Fin M × Fin (N + 1 - (ℓ + 1)),
-      read (X q.1) (ℓ + 1) q.2 = read (Y k) (ℓ + 1) i := by
+      factorAt (X q.1) (ℓ + 1) q.2.val (by omega) = factorAt (Y k) (ℓ + 1) i.val (by omega) := by
     intro i
-    have hi : read (Y k) (ℓ + 1) i ∈ reads (ℓ + 1) Y :=
+    have hi : factorAt (Y k) (ℓ + 1) i.val (by omega) ∈ reads (ℓ + 1) Y :=
       Multiset.mem_map.2 ⟨(k, i), Finset.mem_univ _, rfl⟩
     rw [h] at hi
     obtain ⟨q, -, hq⟩ := Multiset.mem_map.1 hi
     exact ⟨q, hq⟩
   obtain ⟨⟨m, j₀⟩, hq₀⟩ := hmem ⟨0, by omega⟩
   have chain : ∀ i : ℕ, ∀ hi : i < N + 1 - (ℓ + 1), ∃ hj : j₀.val + i < N + 1 - (ℓ + 1),
-      read (X m) (ℓ + 1) ⟨j₀.val + i, hj⟩ = read (Y k) (ℓ + 1) ⟨i, hi⟩ := by
+      factorAt (X m) (ℓ + 1) (j₀.val + i) (by omega) = factorAt (Y k) (ℓ + 1) i (by omega) := by
     intro i
     induction i with
     | zero => exact fun _ => ⟨by simpa using j₀.isLt, by simpa using hq₀⟩
@@ -149,13 +148,14 @@ private lemma exists_eq_word {ℓ : ℕ} {X Y : Fin M → Fin N → α} (hLN : �
       intro hi
       obtain ⟨hj, hij⟩ := ih (by omega)
       obtain ⟨⟨m', j'⟩, hq⟩ := hmem ⟨i + 1, hi⟩
-      obtain ⟨rfl, hj'⟩ := consecutive_source (i := ⟨i, by omega⟩) (i' := ⟨i + 1, hi⟩) hX rfl
-        hij hq
+      obtain ⟨rfl, hj'⟩ := consecutive_source (j := ⟨j₀.val + i, hj⟩) (i := ⟨i, by omega⟩)
+        (i' := ⟨i + 1, hi⟩) hX rfl hij hq
       have hlt := j'.isLt
       refine ⟨by simp only at hj'; omega, ?_⟩
       rw [← hq]
       congr 1
-      exact Fin.ext (by simp only at hj' ⊢; omega)
+      simp only at hj' ⊢
+      omega
   have hj₀ : j₀.val = 0 := by
     obtain ⟨hj, -⟩ := chain (N - (ℓ + 1)) (by omega)
     omega
@@ -163,7 +163,7 @@ private lemma exists_eq_word {ℓ : ℕ} {X Y : Fin M → Fin N → α} (hLN : �
   have hp := p.isLt
   obtain ⟨hj, he⟩ := chain (min p.val (N - (ℓ + 1))) (by omega)
   have e := congrFun he ⟨p.val - min p.val (N - (ℓ + 1)), by omega⟩
-  simp only [read] at e
+  simp only [factorAt] at e
   have e1 : (⟨min p.val (N - (ℓ + 1)) + (p.val - min p.val (N - (ℓ + 1))), by omega⟩ : Fin N) =
       p := Fin.ext (by simp only; omega)
   have e2 : (⟨j₀.val + min p.val (N - (ℓ + 1)) + (p.val - min p.val (N - (ℓ + 1))),
@@ -189,15 +189,17 @@ theorem isIdentifiable_of_hasDistinctFactors {L : ℕ} {X : Fin M → Fin N → 
   choose f hf using exists_eq_word hLN hX h
   -- the reads of `X` are pairwise distinct, hence so are the reads of `Y`
   have hinjX : Function.Injective fun p : Fin M × Fin (N + 1 - (ℓ + 1)) =>
-      read (X p.1) (ℓ + 1) p.2 := by
+      factorAt (X p.1) (ℓ + 1) p.2.val (by omega) := by
     rintro ⟨a, i⟩ ⟨b, i'⟩ hab
     have hi := i.isLt
     have hi' := i'.isLt
-    have key : (fun p : Fin M × Fin (N + 1 - ℓ) => read (X p.1) ℓ p.2) (a, ⟨i.val, by omega⟩) =
-        (fun p : Fin M × Fin (N + 1 - ℓ) => read (X p.1) ℓ p.2) (b, ⟨i'.val, by omega⟩) := by
+    have key : (fun p : Fin M × Fin (N + 1 - ℓ) => factorAt (X p.1) ℓ p.2.val (by omega))
+          (a, ⟨i.val, by omega⟩) =
+        (fun p : Fin M × Fin (N + 1 - ℓ) => factorAt (X p.1) ℓ p.2.val (by omega))
+          (b, ⟨i'.val, by omega⟩) := by
       funext t
       have e := congrFun hab (Fin.castSucc t)
-      simpa only [read, Fin.val_castSucc] using e
+      simpa only [factorAt, Fin.val_castSucc] using e
     have := hX key
     simp only [Prod.mk.injEq, Fin.mk.injEq] at this
     obtain ⟨rfl, hii⟩ := this
@@ -208,7 +210,7 @@ theorem isIdentifiable_of_hasDistinctFactors {L : ℕ} {X : Fin M → Fin N → 
   have hinjY := (Multiset.nodup_map_iff_inj_on Finset.univ.nodup).1 hnodup
   have hf_inj : Function.Injective f := by
     intro k₁ k₂ hk
-    have e : read (Y k₁) (ℓ + 1) ⟨0, by omega⟩ = read (Y k₂) (ℓ + 1) ⟨0, by omega⟩ := by
+    have e : factorAt (Y k₁) (ℓ + 1) 0 (by omega) = factorAt (Y k₂) (ℓ + 1) 0 (by omega) := by
       rw [hf k₁, hf k₂, hk]
     have := hinjY (k₁, ⟨0, by omega⟩) (Finset.mem_univ _) (k₂, ⟨0, by omega⟩)
       (Finset.mem_univ _) e
@@ -255,29 +257,28 @@ theorem not_isIdentifiable_of_swap {L : ℕ} {X : Fin M → Fin N → α} {m m' 
     by_cases hi : j < i.val
     · simp [φ, hi]
     · simp [φ, hi]
-  have hread : ∀ p, read (Y p.1) L p.2 = read (X (φ p).1) L (φ p).2 := by
+  have hread : ∀ p, factorAt (Y p.1) L p.2.val (by omega) =
+      factorAt (X (φ p).1) L (φ p).2.val (by omega) := by
     rintro ⟨k, i⟩
     have hi := i.isLt
     funext t
     have ht := t.isLt
     by_cases hji : j < i.val
     · have hφp : φ (k, i) = (Equiv.swap m m' k, i) := by simp [φ, hji]
-      rw [hφp]
-      simp only [read, hY]
+      simp only [hφp, factorAt, hY]
       split_ifs with h
       · rfl
       · exact (hwk k ⟨i.val + t.val, by omega⟩ (show j ≤ i.val + t.val by omega)
           (show i.val + t.val < j + L by omega)).symm
     · have hφp : φ (k, i) = (k, i) := by simp [φ, hji]
-      rw [hφp]
-      simp only [read, hY]
+      simp only [hφp, factorAt, hY]
       split_ifs with h
       · exfalso
         omega
       · rfl
   have hreads : reads L Y = reads L X := by
-    have e : (fun p : Fin M × Fin (N + 1 - L) => read (Y p.1) L p.2) =
-        (fun p => read (X p.1) L p.2) ∘ (Function.Involutive.toPerm φ hφ) := by
+    have e : (fun p : Fin M × Fin (N + 1 - L) => factorAt (Y p.1) L p.2.val (by omega)) =
+        (fun p => factorAt (X p.1) L p.2.val (by omega)) ∘ (Function.Involutive.toPerm φ hφ) := by
       funext p
       exact hread p
     simp only [reads]

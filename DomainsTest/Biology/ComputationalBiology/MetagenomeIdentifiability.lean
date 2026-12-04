@@ -29,7 +29,7 @@ are checked on the same laws.
 namespace DomainsTest.Biology.ComputationalBiology.MetagenomeIdentifiability
 
 open MeasureTheory Domains.Biology.ComputationalBiology.MetagenomeIdentifiability
-open MetaMathlibExt.ShotgunReads
+open MetaMathlibExt.ShotgunReads MetaMathlibExt.Words
 
 /-- **Binary test law with probabilities one quarter and three quarters.** The law on `Fin 2`
 with $p(0) = 1/4$ and $p(1) = 3/4$.
@@ -162,8 +162,9 @@ example : (sampleLaw 1 ![lawQuarter, lawThreeQuarters]).real
 /-- Two reads of length one in different genomes agree with probability
 $1/4 \cdot 3/4 + 3/4 \cdot 1/4 = 3/8$. -/
 example : (sampleLaw 1 ![lawQuarter, lawThreeQuarters]).real
-    {X | read (X 0) 1 ⟨0, by decide⟩ = read (X 1) 1 ⟨0, by decide⟩} = 3 / 8 := by
-  rw [measureReal_read_eq_read _ 0 1 _ _ (Or.inl (by decide)), Fin.sum_univ_two]
+    {X | factorAt (X 0) 1 0 (by decide) = factorAt (X 1) 1 0 (by decide)} = 3 / 8 := by
+  rw [measureReal_read_eq_read (N := 1) (ℓ := 1) _ 0 1 ⟨0, by decide⟩ ⟨0, by decide⟩
+    (Or.inl (by decide)), Fin.sum_univ_two]
   simp only [Matrix.cons_val_zero, Matrix.cons_val_one]
   rw [lawQuarter_toReal.1, lawQuarter_toReal.2, lawThreeQuarters_toReal.1,
     lawThreeQuarters_toReal.2]
