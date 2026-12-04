@@ -70,7 +70,7 @@ def mapModuleObj (F : C ⥤ D) [F.Monoidal] (R : RingObjCat C) :
     letI : ModuleObj (F.obj R.X) (F.obj M.X) := moduleObjObj F R M
     letI : ModuleObj (F.obj R.X) (F.obj N.X) := moduleObjObj F R N
     let hAdd : IsAddMonHom (F.map f.hom) := inferInstance
-    let hMod : IsModHom (F.obj R.X) (F.map f.hom) := mapModObj_hom F f.hom
+    let hMod : IsModHom (F.obj R.X) (F.map f.hom) := isModHom_map F f.hom
     let hModule : IsModuleObjHom (F.obj R.X) (F.map f.hom) :=
       { toIsAddMonHom := hAdd, toIsModHom := hMod }
     exact { hom := F.map f.hom, isModuleObjHom := hModule }

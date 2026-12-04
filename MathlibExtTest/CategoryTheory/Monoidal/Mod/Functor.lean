@@ -37,7 +37,7 @@ example (F : C ⥤ D) [F.LaxMonoidal] {R X Y : C} [MonObj R] [ModObj R X] [ModOb
       (F.obj R ◁ F.map f) ≫ (Functor.mapModObj F R Y).smul := by
   let := Functor.mapModObj F R X
   let := Functor.mapModObj F R Y
-  exact (Functor.mapModObj_hom F f).smul_hom
+  exact (Functor.isModHom_map F f).smul_hom
 
 /-- Pulling the image action back along a fully faithful monoidal functor recovers the original
 action, since `δ ≫ μ = 𝟙`. -/
