@@ -598,4 +598,307 @@ theorem IsSolution.tendsto_infDist_region (hA : 0 < p.A) (hd : 0 < p.d) (hq0 : 0
     (Eventually.of_forall fun t => Metric.infDist_nonneg) ?_
   filter_upwards [eventually_ge_atTop 0] with t ht using hbound t ht
 
+/-! ### The Jacobian -/
+
+-- The infection coefficient `β / N^q` at the state `y`.
+private noncomputable def infl (p : Params) (y : Fin 4 → ℝ) : ℝ := p.β * (total y ^ p.q)⁻¹
+
+-- The vaccination probability `s(W)` at the state `y`.
+private noncomputable def sig (p : Params) (y : Fin 4 → ℝ) : ℝ :=
+  vaccProb p.k (payoffAt p (total y) y)
+
+-- The derivative `k s (1 - s)` of `W ↦ s(W)` at the state `y`.
+private noncomputable def sig' (p : Params) (y : Fin 4 → ℝ) : ℝ := p.k * (sig p y * (1 - sig p y))
+
+-- The derivative of `β / N^q` in `N` at the state `y`.
+private noncomputable def dinfl (p : Params) (y : Fin 4 → ℝ) : ℝ :=
+  p.β * (-((total y ^ p.q) ^ 2)⁻¹ * (p.q * total y ^ (p.q - 1)))
+
+-- The `4 × 4` pattern of the Jacobian: rows `S, I, R, V`, with the derivative in the total `N`
+-- (`n₀, n₁, 0, n₃`) added to every entry of its row.
+private def patMat (a b c e r d f g n₀ n₁ n₃ : ℝ) : Matrix (Fin 4) (Fin 4) ℝ :=
+  !![a + n₀, b + n₀, n₀, n₀; c + n₁, e + n₁, n₁, n₁; 0, r, -d, 0; f + n₃, g + n₃, n₃, -d + n₃]
+
+-- The Jacobian of the vector field at `y`.
+private noncomputable def jac (p : Params) (y : Fin 4 → ℝ) : Matrix (Fin 4) (Fin 4) ℝ :=
+  patMat (-(infl p y * y 1) - p.d - p.ϕ * sig p y)
+    (-(infl p y * y 0) - y 0 * (p.ϕ * (sig' p y * infl p y)))
+    (infl p y * y 1) (infl p y * y 0 - (p.r + p.d)) p.r p.d (p.ϕ * sig p y)
+    (y 0 * (p.ϕ * (sig' p y * infl p y)))
+    (-(dinfl p y * y 0 * y 1) - y 0 * (p.ϕ * (sig' p y * (dinfl p y * y 1))))
+    (dinfl p y * y 0 * y 1) (y 0 * (p.ϕ * (sig' p y * (dinfl p y * y 1))))
+
+private theorem hasFDerivAt_field (p : Params) {y : Fin 4 → ℝ} (hy : 0 < total y) :
+    HasFDerivAt (field p) (LinearMap.toContinuousLinearMap (Matrix.toLin' (jac p y))) y := by
+  have hq0 : total y ^ p.q ≠ 0 := (rpow_pos_of_pos hy _).ne'
+  have hP : ∀ i : Fin 4, HasFDerivAt (fun z : Fin 4 → ℝ => z i)
+      (ContinuousLinearMap.proj (R := ℝ) (φ := fun _ : Fin 4 => ℝ) i) y :=
+    fun i => hasFDerivAt_apply i y
+  have hN : HasFDerivAt total _ y := (((hP 0).add (hP 1)).add (hP 2)).add (hP 3)
+  have hinv := (hasDerivAt_inv hq0).comp_hasFDerivAt y (hN.rpow_const (p := p.q) (Or.inl hy.ne'))
+  have hinc := (((hP 0).const_mul p.β).mul (hP 1)).mul hinv
+  have hpay := (((hP 1).const_mul p.β).mul hinv).sub_const p.α
+  have hvac := ((hasDerivAt_sigmoid (p.k * (p.β * y 1 * (total y ^ p.q)⁻¹ - p.α))).comp_hasFDerivAt
+    y (hpay.const_mul p.k)).const_mul p.ϕ
+  rw [hasFDerivAt_pi']
+  intro i
+  fin_cases i
+  · have h := (((hasFDerivAt_const p.A y).sub hinc).sub ((hP 0).const_mul p.d)).sub
+      ((hP 0).mul hvac)
+    refine (h.congr_fderiv ?_).congr_of_eventuallyEq (Eventually.of_forall fun z => ?_)
+    · ext v
+      simp [jac, patMat, infl, sig, sig', dinfl, payoffAt, vaccProb, Matrix.toLin'_apply,
+        dotProduct, Fin.sum_univ_four, div_eq_mul_inv]
+      ring
+    · simp [field, fieldAt, incidenceAt, payoffAt, vaccProb, div_eq_mul_inv]
+  · have h := hinc.sub ((hP 1).const_mul (p.r + p.d))
+    refine (h.congr_fderiv ?_).congr_of_eventuallyEq (Eventually.of_forall fun z => ?_)
+    · ext v
+      simp [jac, patMat, infl, sig, sig', dinfl, payoffAt, vaccProb, Matrix.toLin'_apply,
+        dotProduct, Fin.sum_univ_four, div_eq_mul_inv]
+      ring
+    · simp [field, fieldAt, incidenceAt, div_eq_mul_inv]
+  · have h := ((hP 1).const_mul p.r).sub ((hP 2).const_mul p.d)
+    refine (h.congr_fderiv ?_).congr_of_eventuallyEq (Eventually.of_forall fun z => ?_)
+    · ext v
+      simp [jac, patMat, Matrix.toLin'_apply, dotProduct, Fin.sum_univ_four]
+      ring
+    · simp [field, fieldAt]
+  · have h := ((hP 0).mul hvac).sub ((hP 3).const_mul p.d)
+    refine (h.congr_fderiv ?_).congr_of_eventuallyEq (Eventually.of_forall fun z => ?_)
+    · ext v
+      simp [jac, patMat, infl, sig, sig', dinfl, payoffAt, vaccProb, Matrix.toLin'_apply,
+        dotProduct, Fin.sum_univ_four, div_eq_mul_inv]
+      ring
+    · simp [field, fieldAt, payoffAt, vaccProb, div_eq_mul_inv]
+
+private theorem contDiffAt_field (p : Params) {y : Fin 4 → ℝ} (hy : 0 < total y) :
+    ContDiffAt ℝ 1 (field p) y := by
+  have hc : ∀ i : Fin 4, ContDiffAt ℝ 1 (fun z : Fin 4 → ℝ => z i) y :=
+    fun i => contDiffAt_apply ℝ (fun _ : Fin 4 => ℝ) i y
+  have hN : ContDiffAt ℝ 1 total y := (((hc 0).add (hc 1)).add (hc 2)).add (hc 3)
+  have hpow : ContDiffAt ℝ 1 (fun z => total z ^ p.q) y := hN.rpow_const_of_ne hy.ne'
+  have hpow0 : total y ^ p.q ≠ 0 := (rpow_pos_of_pos hy _).ne'
+  have hinc : ContDiffAt ℝ 1 (fun z => incidenceAt p (total z) z) y :=
+    ((contDiffAt_const.mul (hc 0)).mul (hc 1)).div hpow hpow0
+  have hpay : ContDiffAt ℝ 1 (fun z => payoffAt p (total z) z) y :=
+    ((contDiffAt_const.mul (hc 1)).div hpow hpow0).sub contDiffAt_const
+  have hvac : ContDiffAt ℝ 1 (fun z => vaccProb p.k (payoffAt p (total z) z)) y :=
+    (contDiff_sigmoid.of_le le_top).contDiffAt.comp y (contDiffAt_const.mul hpay)
+  rw [contDiffAt_pi]
+  intro i
+  fin_cases i
+  · exact ((contDiffAt_const.sub hinc).sub (contDiffAt_const.mul (hc 0))).sub
+      ((hc 0).mul (contDiffAt_const.mul hvac))
+  · exact hinc.sub (contDiffAt_const.mul (hc 1))
+  · exact (contDiffAt_const.mul (hc 1)).sub (contDiffAt_const.mul (hc 2))
+  · exact ((hc 0).mul (contDiffAt_const.mul hvac)).sub (contDiffAt_const.mul (hc 3))
+
+/-! ### A Hurwitz criterion for the Jacobian -/
+
+private theorem isHurwitz_patMat {a b c e r d f g n₀ n₁ n₃ : ℝ} (hd : 0 < d)
+    (hc0 : a + c + f = -d) (hc1 : b + e + r + g = -d) (hn : n₀ + n₁ + n₃ = 0)
+    (htr : a + e < 0) (hdet : 0 < a * e - b * c) :
+    (patMat a b c e r d f g n₀ n₁ n₃).IsHurwitz := by
+  intro μ hμ
+  by_contra hre
+  push Not at hre
+  apply spectrum.mem_iff.mp hμ
+  rw [← Matrix.mulVec_injective_iff_isUnit]
+  intro v w hvw
+  rw [← sub_eq_zero, ← Matrix.mulVec_sub] at hvw
+  set u := v - w with hu
+  rw [← sub_eq_zero]
+  have e0 := congrFun hvw 0
+  have e1 := congrFun hvw 1
+  have e2 := congrFun hvw 2
+  have e3 := congrFun hvw 3
+  simp [patMat, Matrix.mulVec, dotProduct, Fin.sum_univ_four, Matrix.algebraMap_matrix_apply]
+    at e0 e1 e2 e3
+  have hc0' : (a : ℂ) + c + f = -d := by exact_mod_cast hc0
+  have hc1' : (b : ℂ) + e + r + g = -d := by exact_mod_cast hc1
+  have hn' : (n₀ : ℂ) + n₁ + n₃ = 0 := by exact_mod_cast hn
+  have hμd : μ + d ≠ 0 := by
+    intro h
+    have := congrArg Complex.re h
+    simp at this
+    linarith
+  have hsum : (μ + d) * (u 0 + u 1 + u 2 + u 3) = 0 := by
+    linear_combination e0 + e1 + e2 + e3 + u 0 * hc0' + u 1 * hc1' +
+      (u 0 + u 1 + u 2 + u 3) * hn'
+  have hsum0 : u 0 + u 1 + u 2 + u 3 = 0 := (mul_eq_zero.1 hsum).resolve_left hμd
+  have e0' : (μ - a) * u 0 - b * u 1 = 0 := by linear_combination e0 + (n₀ : ℂ) * hsum0
+  have e1' : -(c * u 0) + (μ - e) * u 1 = 0 := by linear_combination e1 + (n₁ : ℂ) * hsum0
+  have hP0 : (μ ^ 2 - (a + e) * μ + (a * e - b * c)) * u 0 = 0 := by
+    linear_combination (μ - e) * e0' + (b : ℂ) * e1'
+  have hP1 : (μ ^ 2 - (a + e) * μ + (a * e - b * c)) * u 1 = 0 := by
+    linear_combination (c : ℂ) * e0' + (μ - a) * e1'
+  have hPne : μ ^ 2 - (a + e) * μ + (a * e - b * c) ≠ 0 := by
+    intro hP
+    have hq := (Polynomial.isHurwitz_monicQuadratic_iff (-(a + e)) (a * e - b * c)).2
+      ⟨by linarith, hdet⟩
+    have := hq μ (by simp; linear_combination hP)
+    linarith
+  have hu0 : u 0 = 0 := (mul_eq_zero.1 hP0).resolve_left hPne
+  have hu1 : u 1 = 0 := (mul_eq_zero.1 hP1).resolve_left hPne
+  have hu2 : u 2 = 0 := by
+    have : (μ + d) * u 2 = 0 := by linear_combination e2 + (r : ℂ) * hu1
+    exact (mul_eq_zero.1 this).resolve_left hμd
+  have hu3 : u 3 = 0 := by linear_combination hsum0 - hu0 - hu1 - hu2
+  funext i
+  fin_cases i
+  exacts [hu0, hu1, hu2, hu3]
+
+-- The Jacobian is Hurwitz when its `(S, I)` block with `N` frozen has negative trace and positive
+-- determinant (the rows of `R` and `V` and the direction of `N` contribute `-d` twice).
+private theorem jac_isHurwitz (p : Params) (y : Fin 4 → ℝ) (hd : 0 < p.d)
+    (htr : (-(infl p y * y 1) - p.d - p.ϕ * sig p y) + (infl p y * y 0 - (p.r + p.d)) < 0)
+    (hdet : 0 < (-(infl p y * y 1) - p.d - p.ϕ * sig p y) * (infl p y * y 0 - (p.r + p.d)) -
+      (-(infl p y * y 0) - y 0 * (p.ϕ * (sig' p y * infl p y))) * (infl p y * y 1)) :
+    (jac p y).IsHurwitz :=
+  isHurwitz_patMat hd (by ring) (by ring) (by ring) htr hdet
+
+/-! ### Local stability with existence of solutions -/
+
+-- Lyapunov's indirect method with existence: at a zero `E` of a `C¹` field with Hurwitz Jacobian,
+-- initial states near `E` have forward solutions, and all forward solutions from them decay to
+-- `E` exponentially. A Lipschitz extension of the field off a ball gives the solutions.
+private theorem exists_solution_decay {ι : Type*} [Fintype ι] [DecidableEq ι]
+    {f : (ι → ℝ) → ι → ℝ} {E : ι → ℝ} {J : Matrix ι ι ℝ} (hfE : f E = 0)
+    (hfJ : HasFDerivAt f (LinearMap.toContinuousLinearMap (Matrix.toLin' J)) E)
+    (hJ : J.IsHurwitz) (hC : ContDiffAt ℝ 1 f E) :
+    ∃ δ C μ : ℝ, 0 < δ ∧ 0 < C ∧ 0 < μ ∧ ∀ x₀ : ι → ℝ, ‖x₀ - E‖ < δ →
+      (∃ x : ℝ → ι → ℝ, x 0 = x₀ ∧ ∀ t, 0 ≤ t → HasDerivAt x (f (x t)) t) ∧
+      ∀ x : ℝ → ι → ℝ, (∀ t, 0 ≤ t → HasDerivAt x (f (x t)) t) → x 0 = x₀ →
+        ∀ t, 0 ≤ t → ‖x t - E‖ ≤ C * exp (-(μ * t)) * ‖x₀ - E‖ := by
+  obtain ⟨K, U, hU, hLip⟩ := hC.exists_lipschitzOnWith
+  obtain ⟨ρ, hρ, hball⟩ := Metric.mem_nhds_iff.1 hU
+  have hρ2 : 0 < ρ / 2 := by linarith
+  have hsub : Metric.closedBall E (ρ / 2) ⊆ U :=
+    (Metric.closedBall_subset_ball (by linarith)).trans hball
+  obtain ⟨g, hgLip, hgEq⟩ := (hLip.mono hsub).extend_pi
+  have hgE : g E = 0 := by rw [← hgEq (Metric.mem_closedBall_self hρ2.le), hfE]
+  have hfg : f =ᶠ[𝓝 E] g := by
+    filter_upwards [Metric.closedBall_mem_nhds E hρ2] with z hz using hgEq hz
+  have hgJ : HasFDerivAt g (LinearMap.toContinuousLinearMap (Matrix.toLin' J)) E :=
+    hfJ.congr_of_eventuallyEq hfg.symm
+  obtain ⟨δ₁, C₁, μ₁, hδ₁, hC₁, hμ₁, hdec₁⟩ :=
+    MathlibExt.Analysis.ODE.LinearizedStability.globalSolution_decay_of_hasFDerivAt hgE hgJ hJ
+  obtain ⟨δ₂, C₂, μ₂, hδ₂, hC₂, hμ₂, hdec₂⟩ :=
+    MathlibExt.Analysis.ODE.LinearizedStability.globalSolution_decay_of_hasFDerivAt hfE hfJ hJ
+  refine ⟨min (min δ₁ δ₂) (ρ / 2 / (C₁ + 1)), C₂, μ₂, by positivity, hC₂, hμ₂,
+    fun x₀ hx₀ => ⟨?_, ?_⟩⟩
+  · obtain ⟨x, hx, -⟩ :=
+      MathlibExt.Analysis.ODE.MaximalSolutionWanted.ode_global_exists_of_global_lipschitz
+        (fun _ => g) 0 x₀ K (hgLip.continuous.comp continuous_snd) (fun _ => hgLip)
+    refine ⟨x, hx.1, fun t ht => ?_⟩
+    have hlt1 : ‖x 0 - E‖ < δ₁ := by
+      rw [hx.1]
+      exact hx₀.trans_le ((min_le_left _ _).trans (min_le_left _ _))
+    have hdec := hdec₁ x (fun s _ => hx.2 s) hlt1 t ht
+    have h3 : ‖x₀ - E‖ < ρ / 2 / (C₁ + 1) := hx₀.trans_le (min_le_right _ _)
+    have hin : x t ∈ Metric.closedBall E (ρ / 2) := by
+      rw [Metric.mem_closedBall, dist_eq_norm]
+      have hexp : exp (-(μ₁ * t)) ≤ 1 := exp_le_one_iff.2 (by nlinarith)
+      have h4 : (C₁ + 1) * ‖x₀ - E‖ ≤ ρ / 2 := by
+        rw [lt_div_iff₀ (by linarith)] at h3
+        linarith
+      calc ‖x t - E‖ ≤ C₁ * exp (-(μ₁ * t)) * ‖x 0 - E‖ := hdec
+        _ ≤ C₁ * 1 * ‖x₀ - E‖ := by rw [hx.1]; gcongr
+        _ ≤ ρ / 2 := by nlinarith [norm_nonneg (x₀ - E)]
+    have := hx.2 t
+    rwa [← hgEq hin] at this
+  · intro x hx h0 t ht
+    have hlt2 : ‖x 0 - E‖ < δ₂ := by
+      rw [h0]
+      exact hx₀.trans_le ((min_le_left _ _).trans (min_le_right _ _))
+    simpa [h0] using hdec₂ x hx hlt2 t ht
+
+-- The same for the SIRV field at an equilibrium with Hurwitz Jacobian.
+private theorem locallyStable_of_isHurwitz {E : Fin 4 → ℝ} (hE : 0 < total E)
+    (hfE : field p E = 0) (hJ : (jac p E).IsHurwitz) :
+    ∃ δ C μ : ℝ, 0 < δ ∧ 0 < C ∧ 0 < μ ∧ ∀ x₀ : Fin 4 → ℝ, ‖x₀ - E‖ < δ →
+      (∃ x, x 0 = x₀ ∧ IsSolution p x) ∧
+      ∀ x, IsSolution p x → x 0 = x₀ → ∀ t, 0 ≤ t → ‖x t - E‖ ≤ C * exp (-(μ * t)) * ‖x₀ - E‖ :=
+  exists_solution_decay hfE (hasFDerivAt_field p hE) hJ (contDiffAt_field p hE)
+
+/-! ### Global solutions on the invariant face `N = A / d` -/
+
+private theorem continuous_total : Continuous total := by
+  unfold total
+  fun_prop
+
+private theorem isCompact_region_inter :
+    IsCompact (region p ∩ {y | total y = p.A / p.d}) := by
+  have hclosed : IsClosed (region p ∩ {y | total y = p.A / p.d}) := by
+    refine IsClosed.inter ?_ (isClosed_eq continuous_total continuous_const)
+    simp only [region, ofPred_and, ofPred_forall]
+    exact (isClosed_iInter fun i => isClosed_le continuous_const (continuous_apply i)).inter
+      (isClosed_le continuous_total continuous_const)
+  refine (isCompact_univ_pi fun _ => isCompact_Icc (a := (0 : ℝ)) (b := p.A / p.d)).of_isClosed_subset
+    hclosed ?_
+  rintro y ⟨⟨hy, -⟩, hN⟩ i -
+  have hN' : y 0 + y 1 + y 2 + y 3 = p.A / p.d := hN
+  refine ⟨hy i, ?_⟩
+  fin_cases i <;> simp <;> linarith [hy 0, hy 1, hy 2, hy 3]
+
+-- Every state of `Γ` with `N = A / d` has a forward solution, which keeps `N = A / d` and stays
+-- in `Γ`.
+private theorem exists_solution_of_total_eq (hA : 0 < p.A) (hd : 0 < p.d) (hq0 : 0 ≤ p.q)
+    (hq1 : p.q ≤ 1) (hr : 0 ≤ p.r) (hϕ : 0 ≤ p.ϕ) {x₀ : Fin 4 → ℝ} (hx₀ : x₀ ∈ region p)
+    (hN : total x₀ = p.A / p.d) :
+    ∃ x, x 0 = x₀ ∧ IsSolution p x ∧ ∀ t, 0 ≤ t → x t ∈ region p ∧ total (x t) = p.A / p.d := by
+  have hAd : 0 < p.A / p.d := div_pos hA hd
+  set U : Set (ℝ × (Fin 4 → ℝ)) := univ ×ˢ {y | p.A / p.d / 2 < total y} with hU
+  have hUo : IsOpen U := isOpen_univ.prod (isOpen_lt continuous_const continuous_total)
+  have hpos : ∀ q ∈ U, 0 < total q.2 := fun q hq => by
+    have : p.A / p.d / 2 < total q.2 := hq.2
+    linarith
+  have hmem : ((0 : ℝ), x₀) ∈ U := by
+    refine ⟨trivial, ?_⟩
+    show p.A / p.d / 2 < total x₀
+    rw [hN]
+    linarith
+  have hcont : ContinuousOn (fun q : ℝ × (Fin 4 → ℝ) => field p q.2) U := fun q hq =>
+    ((contDiffAt_field p (hpos q hq)).continuousAt.comp continuous_snd.continuousAt).continuousWithinAt
+  have hlip : ∀ q ∈ U, ∃ C : NNReal, ∃ s ∈ 𝓝 q, ∀ t : ℝ, ∀ y z : Fin 4 → ℝ,
+      (t, y) ∈ s ∩ U → (t, z) ∈ s ∩ U → dist (field p y) (field p z) ≤ C * dist y z := by
+    intro q hq
+    obtain ⟨K, V, hV, hKV⟩ := (contDiffAt_field p (hpos q hq)).exists_lipschitzOnWith
+    refine ⟨K, univ ×ˢ V, prod_mem_nhds univ_mem hV, fun t y z hy hz => ?_⟩
+    exact hKV.dist_le_mul y hy.1.2 z hz.1.2
+  obtain ⟨I, x, hx0, -, h0I, hIconn, hsol, hexit⟩ :=
+    MathlibExt.Analysis.ODE.MaximalSolutionWanted.ode_maximal_solution_exit_compact U
+      (fun q => field p q.2) 0 x₀ hUo hmem hcont hlip
+  have hon : ∀ T ∈ I, IsSolutionOn p T x := fun T hT t ht =>
+    (hsol t (hIconn 0 h0I T hT ht)).2
+  have hinv : ∀ T ∈ I, ∀ t ∈ Icc 0 T, x t ∈ region p ∧ total (x t) = p.A / p.d := by
+    intro T hT t ht
+    refine ⟨(hon T hT).mem_region hA hd hq0 hq1 hr hϕ (hx0 ▸ hx₀) t ht, ?_⟩
+    rw [(hon T hT).total_eq hd.ne' ht, hx0, hN]
+    ring
+  have hI : ∀ T, 0 ≤ T → T ∈ I := by
+    by_contra hcon
+    push Not at hcon
+    obtain ⟨T, hT0, hTI⟩ := hcon
+    have hlt : ∀ s ∈ I, s < T := by
+      intro s hs
+      by_contra hge
+      push Not at hge
+      exact hTI (hIconn 0 h0I s hs ⟨hT0, hge⟩)
+    obtain ⟨⟨c, hcI, hc⟩, -⟩ := hexit (Icc 0 T ×ˢ (region p ∩ {y | total y = p.A / p.d}))
+      (isCompact_Icc.prod isCompact_region_inter) (fun q hq => by
+        refine ⟨trivial, ?_⟩
+        show p.A / p.d / 2 < total q.2
+        rw [hq.2.2]
+        linarith)
+    have hsI : max c 0 ∈ I := by
+      rcases le_total c 0 with h | h
+      · rwa [max_eq_right h]
+      · rwa [max_eq_left h]
+    have hs0 : 0 ≤ max c 0 := le_max_right _ _
+    exact hc (max c 0) hsI (le_max_left _ _)
+      ⟨⟨hs0, (hlt _ hsI).le⟩, hinv _ hsI (max c 0) ⟨hs0, le_rfl⟩⟩
+  exact ⟨x, hx0, fun t ht => (hsol t (hI t ht)).2, fun t ht => hinv t (hI t ht) t ⟨ht, le_rfl⟩⟩
+
 end Domains.Biology.Epidemiology.SIRVLogitVaccination
