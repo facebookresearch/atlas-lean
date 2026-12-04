@@ -63,12 +63,14 @@ compared; every subset-sum event, assignment events included, and the two final 
 assigned the fixed width `size (2 q)`; for the events among them that compare or add,
 `capped_operands_lt` (for `q > 0`) shows that their operands are below `2 q`. The countdown is now
 assigned the fixed charge one per counted event: producing one bit of the counter from the index,
-one zero test, or one bit visited by a decrement. Only the number of events depends on the input
-in these fixed-width groups. Following list cells and the address arithmetic behind them are
-not charged. The bound is on charges in this stated model, composed from proved event counts, not
-a Turing-machine running time. It grows with the value `q`, not its bit length: on the
-powers-of-two family the underlying procedure makes at least `2 ^ k - 1` counted events
-(`positivePower_time_ge_powers_of_two`).
+one zero test, or one bit visited by a decrement. So, for a list of length `n` and a quota `q`,
+each countdown event costs one and each subset-sum or final event costs `size (2 q)`, whatever that
+event's operands are, while each capping comparison costs `size wⱼ + size q`, which depends on the
+weight `wⱼ` compared. Following list cells and the address arithmetic behind them are not charged.
+The bound is on charges in this stated model, composed from proved event counts, not a
+Turing-machine running time. It is linear in the value `q`, and `q < 2 ^ size q`, where the largest
+quota of bit width `b ≥ 1` is `2 ^ b - 1`; on the powers-of-two family the underlying procedure
+makes at least `2 ^ k - 1` counted events (`positivePower_time_ge_powers_of_two`).
 
 ## References
 
