@@ -22,7 +22,7 @@ sequence of the two small-chain summands.
 
 ## Proof depends on
 
-- [Small singular chains for a cover](small-singular-chains.md): replace the small-chain subcomplex by the singular complex of $X$ on homology.
+- [Small singular chains for a cover](singular-cohomology/subdivision-and-small-cochains/support-preserving-small-chain-retraction.md): replace the small-chain subcomplex by the singular complex of $X$ on homology.
 
 ## Proof sketch
 
