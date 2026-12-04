@@ -38,8 +38,12 @@ theorem skyscraperSheafAdjunction_homEquiv_app_π {F : Sheaf J A} {M : A}
     ((Φ.skyscraperSheafAdjunction.homEquiv F M) f).hom.app (op X) ≫
         Pi.π (fun (_ : Φ.fiber.obj X) ↦ M) x =
       Φ.toPresheafFiber X x F.obj ≫ f := by
-  rw [Φ.skyscraperSheafAdjunction_homEquiv_apply_hom f]
-  exact Φ.skyscraperPresheafHomEquiv_app_π f X x
+  have h : ((Φ.skyscraperSheafAdjunction.homEquiv F M) f).hom =
+      Φ.skyscraperPresheafHomEquiv f :=
+    Φ.skyscraperSheafAdjunction_homEquiv_apply_hom f
+  exact (congrArg (fun g : F.obj ⟶ Φ.skyscraperPresheaf M ↦
+      g.app (op X) ≫ Pi.π (fun (_ : Φ.fiber.obj X) ↦ M) x) h).trans
+    (Φ.skyscraperPresheafHomEquiv_app_π f X x)
 
 /-- The actual skyscraper/stalk counit reads the specified coordinate
 of a section representing a stalk element. -/
@@ -49,16 +53,19 @@ theorem toPresheafFiber_skyscraperSheafAdjunction_counit (M : A)
     Φ.toPresheafFiber X x (Φ.skyscraperSheaf M).obj ≫
         Φ.skyscraperSheafAdjunction.counit.app M =
       Pi.π (fun (_ : Φ.fiber.obj X) ↦ M) x := by
-  have h := Φ.skyscraperSheafAdjunction_homEquiv_symm_apply
-    (𝟙 (Φ.skyscraperSheaf M))
   have hc : (Φ.skyscraperSheafAdjunction.homEquiv (Φ.skyscraperSheaf M) M).symm
       (𝟙 (Φ.skyscraperSheaf M)) = Φ.skyscraperSheafAdjunction.counit.app M := by
     rw [Adjunction.homEquiv_symm_apply,
       Φ.sheafFiber.map_id (Φ.skyscraperSheaf M), Category.id_comp]
-  rw [hc] at h
-  rw [h]
-  simpa only [NatTrans.id_app, Category.id_comp] using
-    Φ.toPresheafFiber_skyscraperPresheafHomEquiv_symm
-      (𝟙 (Φ.skyscraperPresheaf M)) X x
+  have h : Φ.skyscraperPresheafHomEquiv.symm (𝟙 (Φ.skyscraperPresheaf M)) =
+      Φ.skyscraperSheafAdjunction.counit.app M :=
+    (Φ.skyscraperSheafAdjunction_homEquiv_symm_apply
+      (𝟙 (Φ.skyscraperSheaf M))).symm.trans hc
+  exact (congrArg
+      (fun g : Φ.presheafFiber.obj (Φ.skyscraperPresheaf M) ⟶ M ↦
+        Φ.toPresheafFiber X x (Φ.skyscraperPresheaf M) ≫ g) h).symm.trans
+    (by simpa only [NatTrans.id_app, Category.id_comp] using
+      Φ.toPresheafFiber_skyscraperPresheafHomEquiv_symm
+        (𝟙 (Φ.skyscraperPresheaf M)) X x)
 
 end CategoryTheory.GrothendieckTopology.Point

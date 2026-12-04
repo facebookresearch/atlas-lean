@@ -58,16 +58,16 @@ def coefficientPointSmallEtale.{w} {S : Scheme.{u}} {Ω : Type u}
     exact EssentiallySmall.mk'
       (e.trans (AsSmall.equiv : SmallModel.{u} S.AffineEtale ≌
         AsSmall.{w} (SmallModel.{u} S.AffineEtale)))
-  haveI : PreservesFiniteLimits (smallEtaleCoefficientFiber.{w} s) := by
+  haveI : PreservesFiniteLimits (smallEtaleCoefficientFiber.{u, w} s) := by
     dsimp only [smallEtaleCoefficientFiber]
     infer_instance
   exact
-    { fiber := smallEtaleCoefficientFiber.{w} s
+    { fiber := smallEtaleCoefficientFiber.{u, w} s
       isCofiltered := Functor.isCofiltered_elements _
       initiallySmall :=
         initiallySmall_of_essentiallySmall_weakly_initial_objectProperty
           (Functor.Elements.precomp (AffineEtale.Spec S)
-            (smallEtaleCoefficientFiber.{w} s)).essImage (fun x ↦ by
+            (smallEtaleCoefficientFiber.{u, w} s)).essImage (fun x ↦ by
           induction x with
           | @mk X x =>
             cases X with
@@ -98,7 +98,7 @@ def coefficientPointSmallEtale.{w} {S : Scheme.{u}} {Ω : Type u}
 /-- The underlying geometric fiber is unchanged by lowering the lift. -/
 theorem coefficientPointSmallEtale_fiber_obj.{w} {S : Scheme.{u}} {Ω : Type u}
     [Field Ω] [IsSepClosed Ω] (s : Spec (.of Ω) ⟶ S) (V : S.Etale) :
-    (coefficientPointSmallEtale.{w} s).fiber.obj V =
+    (coefficientPointSmallEtale.{u, w} s).fiber.obj V =
       ULift.{w} ((pointSmallEtale s).fiber.obj V) := rfl
 
 /-- The lifted geometric fiber still maps to the points above the chosen
@@ -106,7 +106,7 @@ geometric point, by lowering its type-level lift. -/
 def coefficientPointSmallEtaleFiberToPreimage.{w} {S : Scheme.{u}} {Ω : Type u}
     [Field Ω] [IsSepClosed Ω] (s : Spec (.of Ω) ⟶ S)
     {s₀ : S} (hs₀ : s default = s₀) {V : S.Etale}
-    (t : (coefficientPointSmallEtale.{w} s).fiber.obj V) :
+    (t : (coefficientPointSmallEtale.{u, w} s).fiber.obj V) :
     V.hom ⁻¹' {s₀} :=
   pointSmallEtaleFiberObjToPreimage s hs₀ t.down
 
@@ -115,7 +115,7 @@ def coefficientPointSmallEtaleFiberToPreimage.{w} {S : Scheme.{u}} {Ω : Type u}
 theorem coefficientPointSmallEtaleFiberToPreimage_surjective.{w}
     {S : Scheme.{u}} {Ω : Type u} [Field Ω] [IsSepClosed Ω]
     (s : Spec (.of Ω) ⟶ S) {s₀ : S} (hs₀ : s default = s₀) (V : S.Etale) :
-    Function.Surjective (coefficientPointSmallEtaleFiberToPreimage.{w} s hs₀ (V := V)) := by
+    Function.Surjective (coefficientPointSmallEtaleFiberToPreimage.{u, w} s hs₀ (V := V)) := by
   intro x
   obtain ⟨t, ht⟩ := pointSmallEtaleFiberObjToPreimage_surjective s hs₀ V x
   exact ⟨ULift.up t, ht⟩
@@ -142,8 +142,8 @@ theorem isConservative_coefficientPointSmallEtale.{w}
     {ι : Type*} {S : Scheme.{u}} {Ω : ι → Type u}
     [∀ i, Field (Ω i)] [∀ i, IsSepClosed (Ω i)]
     (s : ∀ i, Spec (.of (Ω i)) ⟶ S) (hs : ⋃ i, Set.range (s i) = .univ) :
-    (ObjectProperty.ofObj (fun i ↦ coefficientPointSmallEtale.{w} (s i))).
-      IsConservativeFamilyOfPoints := by
+    ObjectProperty.IsConservativeFamilyOfPoints
+      (ObjectProperty.ofObj (fun i ↦ coefficientPointSmallEtale.{u, w} (s i))) := by
   apply ObjectProperty.IsConservativeFamilyOfPoints.mk'
   intro X R hR
   obtain ⟨α, T, f, rfl⟩ := R.exists_eq_ofArrows
@@ -157,7 +157,7 @@ theorem isConservative_coefficientPointSmallEtale.{w}
     obtain rfl := Subsingleton.elim y default
     exact ⟨i, hy⟩
   obtain ⟨x', hx'⟩ :=
-    coefficientPointSmallEtaleFiberToPreimage_surjective.{w} (s i) hi X ⟨x, by simp⟩
+    coefficientPointSmallEtaleFiberToPreimage_surjective.{u, w} (s i) hi X ⟨x, by simp⟩
   rw [Subtype.ext_iff] at hx'
   dsimp only [coefficientPointSmallEtaleFiberToPreimage] at hx'
   simp only [Functor.id_obj, pointSmallEtaleFiberObjToPreimage_coe,
@@ -169,11 +169,11 @@ theorem isConservative_coefficientPointSmallEtale.{w}
 /-- The lifted geometric points indexed by the points of the scheme form
 a conservative family at the independent coefficient universe. -/
 theorem coefficientPointSmallEtale_family_conservative.{w} (S : Scheme.{u}) :
-    (ObjectProperty.ofObj (fun (x : S) ↦ coefficientPointSmallEtale.{w}
+    ObjectProperty.IsConservativeFamilyOfPoints
+      (ObjectProperty.ofObj (fun (x : S) ↦ coefficientPointSmallEtale.{u, w}
       ((SpecToEquivOfField (SeparableClosure (S.residueField x)) _).2
-        ⟨x, CommRingCat.ofHom (algebraMap (S.residueField x) _)⟩))).
-      IsConservativeFamilyOfPoints :=
-  isConservative_coefficientPointSmallEtale.{w} _ (by
+        ⟨x, CommRingCat.ofHom (algebraMap (S.residueField x) _)⟩))) :=
+  isConservative_coefficientPointSmallEtale.{u, w} _ (by
     ext x
     simp only [Equiv.invFun_as_coe, Set.mem_iUnion, Set.mem_range, Set.mem_univ, iff_true]
     exact ⟨x, default, by simp [SpecToEquivOfField]⟩)
@@ -188,6 +188,6 @@ def smallEtaleGeometricPointAt (S : Scheme.{u}) (x : S) :
 /-- The geometric point at `x`, with fiber in the coefficient universe. -/
 def smallEtaleCoefficientPointAt.{w} (S : Scheme.{u}) (x : S) :
     S.smallEtaleTopology.Point.{max u w} :=
-  coefficientPointSmallEtale.{w} (smallEtaleGeometricPointAt S x)
+  coefficientPointSmallEtale.{u, w} (smallEtaleGeometricPointAt S x)
 
 end AlgebraicGeometry.Scheme

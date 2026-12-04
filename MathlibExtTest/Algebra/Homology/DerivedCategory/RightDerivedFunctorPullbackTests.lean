@@ -169,8 +169,11 @@ private theorem through_value : outputChart.hom.hom throughClass = (3 : ℚ) := 
     dsimp only [outputChart]
     rw [Iso.trans_hom, Functor.mapIso_hom, Iso.symm_hom,
       Preadditive.zsmul_comp, ← Category.assoc, ← H₀.map_comp,
-      baselineIso.hom_inv_id, H₀.map_id inputObject,
-      Preadditive.zsmul_comp, Category.id_comp]
+      baselineIso.hom_inv_id, H₀.map_id inputObject]
+    change ((3 : ℤ) • 𝟙 (H₀.obj inputObject)) ≫ inputChart.hom =
+      (3 : ℤ) • inputChart.hom
+    simpa only [Category.id_comp] using
+      (Preadditive.zsmul_comp (f := 𝟙 (H₀.obj inputObject)) (g := inputChart.hom) (3 : ℤ))
   change (H₀.map (η.app Kh ≫ comparison.app (DerivedCategory.Qh.obj Kh)) ≫
     outputChart.hom).hom inputClass = (3 : ℚ)
   rw [h]

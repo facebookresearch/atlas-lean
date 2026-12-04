@@ -46,8 +46,8 @@ def smallEtaleDirectImageAbelian.{w} {X Y : Scheme.{u}} (f : X ⟶ Y) :
 /-- Direct image preserves limits because its underlying presheaf functor is
 precomposition and the sheaf-to-presheaf functor reflects limits. -/
 instance smallEtaleDirectImageAbelian_preservesLimits.{w} {X Y : Scheme.{u}} (f : X ⟶ Y) :
-    PreservesLimitsOfSize.{max u w, max u w} (smallEtaleDirectImageAbelian.{w} f) := by
-  let R := smallEtaleDirectImageAbelian.{w} f
+    PreservesLimitsOfSize.{max u w, max u w} (smallEtaleDirectImageAbelian.{u, w} f) := by
+  let R := smallEtaleDirectImageAbelian.{u, w} f
   let U := sheafToPresheaf Y.smallEtaleTopology AddCommGrpCat.{max u w}
   letI : PreservesLimitsOfSize.{max u w, max u w} (R ⋙ U) :=
     preservesLimits_of_natIso
@@ -58,7 +58,7 @@ instance smallEtaleDirectImageAbelian_preservesLimits.{w} {X Y : Scheme.{u}} (f 
 /-- Inverse image exists at the same coefficient universe, by the native
 special adjoint functor theorem applied to the Grothendieck sheaf category. -/
 instance smallEtaleDirectImageAbelian_isRightAdjoint.{w} {X Y : Scheme.{u}} (f : X ⟶ Y) :
-    (smallEtaleDirectImageAbelian.{w} f).IsRightAdjoint := by
+    (smallEtaleDirectImageAbelian.{u, w} f).IsRightAdjoint := by
   let C := Sheaf Y.smallEtaleTopology AddCommGrpCat.{max u w}
   let D := Sheaf X.smallEtaleTopology AddCommGrpCat.{max u w}
   letI : LocallySmall.{max u w} C := inferInstance
@@ -67,54 +67,54 @@ instance smallEtaleDirectImageAbelian_isRightAdjoint.{w} {X Y : Scheme.{u}} (f :
   letI : WellPowered.{max u w} D := inferInstance
   letI : HasCoseparator D := inferInstance
   exact isRightAdjoint_of_preservesLimits_of_isCoseparating
-    (isCoseparator_coseparator D) (smallEtaleDirectImageAbelian.{w} f)
+    (isCoseparator_coseparator D) (smallEtaleDirectImageAbelian.{u, w} f)
 
 /-- The chosen inverse image is the native left adjoint of the actual
 small-étale direct image. -/
 def smallEtaleInverseImageAbelian.{w} {X Y : Scheme.{u}} (f : X ⟶ Y) :
     Sheaf Y.smallEtaleTopology AddCommGrpCat.{max u w} ⥤
       Sheaf X.smallEtaleTopology AddCommGrpCat.{max u w} :=
-  (smallEtaleDirectImageAbelian.{w} f).leftAdjoint
+  (smallEtaleDirectImageAbelian.{u, w} f).leftAdjoint
 
 /-- The actual inverse-image/direct-image adjunction. -/
 def smallEtaleInverseImageAbelianAdj.{w} {X Y : Scheme.{u}} (f : X ⟶ Y) :
-    smallEtaleInverseImageAbelian.{w} f ⊣ smallEtaleDirectImageAbelian.{w} f :=
-  Adjunction.ofIsRightAdjoint (smallEtaleDirectImageAbelian.{w} f)
+    smallEtaleInverseImageAbelian.{u, w} f ⊣ smallEtaleDirectImageAbelian.{u, w} f :=
+  Adjunction.ofIsRightAdjoint (smallEtaleDirectImageAbelian.{u, w} f)
 
 instance smallEtaleInverseImageAbelian_isLeftAdjoint.{w} {X Y : Scheme.{u}} (f : X ⟶ Y) :
-    (smallEtaleInverseImageAbelian.{w} f).IsLeftAdjoint :=
-  (smallEtaleInverseImageAbelianAdj.{w} f).isLeftAdjoint
+    (smallEtaleInverseImageAbelian.{u, w} f).IsLeftAdjoint :=
+  (smallEtaleInverseImageAbelianAdj.{u, w} f).isLeftAdjoint
 
 instance smallEtaleInverseImageAbelian_preservesFiniteColimits.{w}
     {X Y : Scheme.{u}} (f : X ⟶ Y) :
-    PreservesFiniteColimits (smallEtaleInverseImageAbelian.{w} f) := inferInstance
+    PreservesFiniteColimits (smallEtaleInverseImageAbelian.{u, w} f) := inferInstance
 
 instance smallEtaleInverseImageAbelian_additive.{w} {X Y : Scheme.{u}} (f : X ⟶ Y) :
-    (smallEtaleInverseImageAbelian.{w} f).Additive := by
+    (smallEtaleInverseImageAbelian.{u, w} f).Additive := by
   apply preservesFiniteColimits_le_additiveFunctor
     (Sheaf Y.smallEtaleTopology AddCommGrpCat.{max u w})
     (Sheaf X.smallEtaleTopology AddCommGrpCat.{max u w})
-    (smallEtaleInverseImageAbelian.{w} f)
+    (smallEtaleInverseImageAbelian.{u, w} f)
   exact (ObjectProperty.preservesFiniteColimits_iff _).2 inferInstance
 
 /-- Inverse image carries constant sheaves to constant sheaves, using the
 actual identity étale terminal object and the native adjunction comparison. -/
 def smallEtaleInverseImageConstantIso.{w} {X Y : Scheme.{u}} (f : X ⟶ Y) :
     constantSheaf Y.smallEtaleTopology AddCommGrpCat.{max u w} ⋙
-        smallEtaleInverseImageAbelian.{w} f ≅
+        smallEtaleInverseImageAbelian.{u, w} f ≅
       constantSheaf X.smallEtaleTopology AddCommGrpCat.{max u w} :=
   Functor.sheafPullbackConstantIso (smallEtaleBaseChange f) AddCommGrpCat.{max u w}
-    Y.smallEtaleTopology X.smallEtaleTopology (smallEtaleInverseImageAbelian.{w} f)
-    (smallEtaleInverseImageAbelianAdj.{w} f) (identityEtaleIsTerminal Y)
+    Y.smallEtaleTopology X.smallEtaleTopology (smallEtaleInverseImageAbelian.{u, w} f)
+    (smallEtaleInverseImageAbelianAdj.{u, w} f) (identityEtaleIsTerminal Y)
 
 /-- The raw restriction map on global sections induced by the actual
 inverse-image adjunction and its constant-sheaf comparison. -/
 def smallEtaleGlobalSectionsPullback.{w} {X Y : Scheme.{u}} (f : X ⟶ Y) :
     Sheaf.Γ Y.smallEtaleTopology AddCommGrpCat.{max u w} ⟶
-      smallEtaleInverseImageAbelian.{w} f ⋙
+      smallEtaleInverseImageAbelian.{u, w} f ⋙
         Sheaf.Γ X.smallEtaleTopology AddCommGrpCat.{max u w} :=
   Functor.sheafPullbackGlobalSectionsMap (smallEtaleBaseChange f) AddCommGrpCat.{max u w}
-    Y.smallEtaleTopology X.smallEtaleTopology (smallEtaleInverseImageAbelian.{w} f)
-    (smallEtaleInverseImageAbelianAdj.{w} f) (identityEtaleIsTerminal Y)
+    Y.smallEtaleTopology X.smallEtaleTopology (smallEtaleInverseImageAbelian.{u, w} f)
+    (smallEtaleInverseImageAbelianAdj.{u, w} f) (identityEtaleIsTerminal Y)
 
 end AlgebraicGeometry.Scheme.DerivedSections

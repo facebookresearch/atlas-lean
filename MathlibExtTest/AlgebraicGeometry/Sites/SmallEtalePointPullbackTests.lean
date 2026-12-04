@@ -35,9 +35,9 @@ variable {X Y : Scheme.{u}} {Ω : Type u} [Field Ω] [IsSepClosed Ω]
   (f : X ⟶ Y) (s : Spec (.of Ω) ⟶ X)
 
 private abbrev M := AddCommGrpCat.of (ULift.{max u w} ℤ)
-private abbrev L := smallEtaleInverseImageAbelian.{w} f
-private abbrev Φ := coefficientPointSmallEtale.{w} s
-private abbrev Ψ := coefficientPointSmallEtale.{w} (s ≫ f)
+private abbrev L := smallEtaleInverseImageAbelian.{u, w} f
+private abbrev Φ := coefficientPointSmallEtale.{u, w} s
+private abbrev Ψ := coefficientPointSmallEtale.{u, w} (s ≫ f)
 private abbrev F := (Ψ f s).skyscraperSheaf M
 private def three : M ⟶ M := (3 : ℤ) • 𝟙 M
 private def two : M ⟶ M := (2 : ℤ) • 𝟙 M
@@ -52,19 +52,19 @@ private def sourceReader : (Ψ f s).sheafFiber.obj (F f s) ⟶ M :=
   (Ψ f s).skyscraperSheafAdjunction.counit.app M
 
 private def independentReader : (Φ s).sheafFiber.obj ((L f).obj (F f s)) ⟶ M :=
-  (Φ s).sheafFiber.map (smallEtaleSkyscraperInverseImageMap.{w} f s M) ≫
+  (Φ s).sheafFiber.map (smallEtaleSkyscraperInverseImageMap.{u, w} f s M) ≫
     (Φ s).skyscraperSheafAdjunction.counit.app M
 
 private def rawSourceClass (V : Y.Etale)
     (x : (Φ s).fiber.obj ((smallEtaleBaseChange f).obj V)) :
     M ⟶ (Ψ f s).sheafFiber.obj (F f s) :=
   rawThree f s V ≫ (Ψ f s).toPresheafFiber V
-    ((smallEtaleCoefficientFiberIso.{w} f s).hom.app V x) (F f s).obj
+    ((smallEtaleCoefficientFiberIso.{u, w} f s).hom.app V x) (F f s).obj
 
 private def rawUnitClass (V : Y.Etale)
     (x : (Φ s).fiber.obj ((smallEtaleBaseChange f).obj V)) :
     M ⟶ (Φ s).sheafFiber.obj ((L f).obj (F f s)) :=
-  rawThree f s V ≫ ((smallEtaleInverseImageAbelianAdj.{w} f).unit.app
+  rawThree f s V ≫ ((smallEtaleInverseImageAbelianAdj.{u, w} f).unit.app
     (F f s)).hom.app (op V) ≫ (Φ s).toPresheafFiber
       ((smallEtaleBaseChange f).obj V) x ((L f).obj (F f s)).obj
 
@@ -83,20 +83,20 @@ private theorem source_class_reader (V : Y.Etale)
 
 private theorem unit_cocone_reader (V : Y.Etale)
     (x : (Φ s).fiber.obj ((smallEtaleBaseChange f).obj V)) :
-    ((smallEtaleInverseImageAbelianAdj.{w} f).unit.app (F f s)).hom.app (op V) ≫
+    ((smallEtaleInverseImageAbelianAdj.{u, w} f).unit.app (F f s)).hom.app (op V) ≫
         (Φ s).toPresheafFiber ((smallEtaleBaseChange f).obj V) x
           ((L f).obj (F f s)).obj ≫ independentReader f s =
       Pi.π (fun (_ : (Ψ f s).fiber.obj V) ↦ M)
-        ((smallEtaleCoefficientFiberIso.{w} f s).hom.app V x) := by
-  let q := smallEtaleSkyscraperInverseImageMap.{w} f s M
-  have hu : ((smallEtaleInverseImageAbelianAdj.{w} f).unit.app
+        ((smallEtaleCoefficientFiberIso.{u, w} f s).hom.app V x) := by
+  let q := smallEtaleSkyscraperInverseImageMap.{u, w} f s M
+  have hu : ((smallEtaleInverseImageAbelianAdj.{u, w} f).unit.app
         (F f s)).hom.app (op V) ≫ q.hom.app (op ((smallEtaleBaseChange f).obj V)) =
-      ((smallEtaleSkyscraperDirectImageIso.{w} f s AddCommGrpCat.{max u w}).inv.app
+      ((smallEtaleSkyscraperDirectImageIso.{u, w} f s AddCommGrpCat.{max u w}).inv.app
         M).hom.app (op V) := by
     have h := congrArg
-      (fun a : F f s ⟶ (smallEtaleDirectImageAbelian.{w} f).obj
+      (fun a : F f s ⟶ (smallEtaleDirectImageAbelian.{u, w} f).obj
           ((Φ s).skyscraperSheaf M) ↦ a.hom.app (op V))
-      (smallEtaleSkyscraperInverseImageMap_unit_fac.{w} f s M)
+      (smallEtaleSkyscraperInverseImageMap_unit_fac.{u, w} f s M)
     exact h
   have hr : (Φ s).toPresheafFiber ((smallEtaleBaseChange f).obj V) x
       ((L f).obj (F f s)).obj ≫ independentReader f s =
@@ -121,7 +121,7 @@ private theorem unit_class_reader (V : Y.Etale)
 
 private theorem actual_stalk_unit (V : Y.Etale)
     (x : (Φ s).fiber.obj ((smallEtaleBaseChange f).obj V)) :
-    rawUnitClass f s V x ≫ (smallEtaleInverseImageStalkIso.{w} f s).hom.app
+    rawUnitClass f s V x ≫ (smallEtaleInverseImageStalkIso.{u, w} f s).hom.app
         (F f s) = rawSourceClass f s V x := by
   dsimp only [rawUnitClass, rawSourceClass]
   simp only [Category.assoc]
@@ -140,14 +140,14 @@ private theorem actual_naturality (V : Y.Etale)
     (x : (Φ s).fiber.obj ((smallEtaleBaseChange f).obj V)) :
     sourceTwoRoute f s V x = targetTwoRoute f s V x := by
   let σ : F f s ⟶ F f s := (2 : ℤ) • 𝟙 (F f s)
-  let a := ((smallEtaleInverseImageAbelianAdj.{w} f).unit.app (F f s)).hom.app (op V)
+  let a := ((smallEtaleInverseImageAbelianAdj.{u, w} f).unit.app (F f s)).hom.app (op V)
   let t := (Φ s).toPresheafFiber ((smallEtaleBaseChange f).obj V) x
     ((L f).obj (F f s)).obj
   have hu : a ≫ ((L f).map σ).hom.app (op ((smallEtaleBaseChange f).obj V)) =
       σ.hom.app (op V) ≫ a := by
     have h := congrArg (fun k : F f s ⟶
-        (smallEtaleDirectImageAbelian.{w} f).obj ((L f).obj (F f s)) ↦
-          k.hom.app (op V)) ((smallEtaleInverseImageAbelianAdj.{w} f).unit.naturality σ)
+        (smallEtaleDirectImageAbelian.{u, w} f).obj ((L f).obj (F f s)) ↦
+          k.hom.app (op V)) ((smallEtaleInverseImageAbelianAdj.{u, w} f).unit.naturality σ)
     exact h.symm
   have hraw : rawThree f s V ≫ σ.hom.app (op V) = two ≫ rawThree f s V := by
     change rawThree f s V ≫ ((2 : ℤ) • 𝟙 _) = ((2 : ℤ) • 𝟙 M) ≫ rawThree f s V
@@ -204,11 +204,11 @@ example (V : Y.Etale) (x : (Φ s).fiber.obj ((smallEtaleBaseChange f).obj V)) :
   exact three_value
 
 example (V : Y.Etale) (x : (Φ s).fiber.obj ((smallEtaleBaseChange f).obj V)) :
-    rawUnitClass f s V x ≫ (smallEtaleInverseImageStalkIso.{w} f s).hom.app
+    rawUnitClass f s V x ≫ (smallEtaleInverseImageStalkIso.{u, w} f s).hom.app
         (F f s) = rawSourceClass f s V x := actual_stalk_unit f s V x
 
 example (V : Y.Etale) (x : (Φ s).fiber.obj ((smallEtaleBaseChange f).obj V)) :
-    read (rawUnitClass f s V x ≫ (smallEtaleInverseImageStalkIso.{w} f s).hom.app
+    read (rawUnitClass f s V x ≫ (smallEtaleInverseImageStalkIso.{u, w} f s).hom.app
       (F f s) ≫ sourceReader f s) = 3 := by
   rw [← Category.assoc, actual_stalk_unit, source_class_reader]
   exact three_value
@@ -229,8 +229,8 @@ example (V : Y.Etale) (x : (Φ s).fiber.obj ((smallEtaleBaseChange f).obj V)) :
 example (V : Y.Etale) (x : (Φ s).fiber.obj ((smallEtaleBaseChange f).obj V)) :
     sourceTwoRoute f s V x = targetTwoRoute f s V x := actual_naturality f s V x
 
-example : PreservesFiniteLimits (smallEtaleInverseImageAbelian.{w} f) := inferInstance
+example : PreservesFiniteLimits (smallEtaleInverseImageAbelian.{u, w} f) := inferInstance
 
-example : PreservesFiniteColimits (smallEtaleInverseImageAbelian.{w} f) := inferInstance
+example : PreservesFiniteColimits (smallEtaleInverseImageAbelian.{u, w} f) := inferInstance
 
 end MathlibExtTest.SmallEtalePointPullback
