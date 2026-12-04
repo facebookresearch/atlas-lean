@@ -299,9 +299,10 @@ example : (seedRule false truth).2 0 = -3 ∧ (seedRule true truth).2 0 = 0 ∧
 
 /-! ### Hypothesis controls: own-report-independent pivot and MIDR maximality -/
 
--- A report-dependent pivot `h () r = r () true` on the singleton range `{PMF.pure true}` satisfies
--- MIDR, the marginal-law condition, support payments, and mean-payment = expectedGrovesPayment,
--- yet truthfulness in expectation fails: `highTrue` gets utility 0 truthfully and 1 by bidding 0.
+-- On the singleton range `{PMF.pure true}`, the constant law `constTrueLaw` is MIDR and
+-- `ownPivotMech` satisfies the marginal-law, support-charging, and mean-payment =
+-- `expectedGrovesPayment` premises for the report-dependent pivot `h () r = r () true`, yet
+-- truthfulness in expectation fails: `highTrue` gets utility 0 truthfully and 1 by bidding 0.
 private noncomputable def singletonRange : Set (PMF Bool) := {PMF.pure true}
 
 private noncomputable def constTrueLaw (_ : Unit → Bool → ℝ) : singletonRange :=
@@ -320,6 +321,11 @@ example : IsMaximalInDistributionalRange singletonRange constTrueLaw := by
 
 example (r : Unit → Bool → ℝ) : ownPivotMech.map (fun g ↦ (g r).1) = constTrueLaw r := by
   simp [ownPivotMech, constTrueLaw, PMF.map]
+
+example : ∀ g ∈ ownPivotMech.support, ∀ r i, (g r).2 i = (fun _ ↦ r () true) (g r).1 := by
+  intro g hg r i
+  rw [ownPivotMech, PMF.support_pure, Set.mem_singleton_iff] at hg
+  rw [hg]
 
 example (r : Unit → Bool → ℝ) :
     expectation (constTrueLaw r : PMF Bool) (fun _ ↦ r () true) =
@@ -351,8 +357,9 @@ private noncomputable def minPointRule (v : Unit → Bool → ℝ) : twoPointRan
 
 private def highFalse (_ : Unit) (a : Bool) : ℝ := if a then 0 else 1
 
-example : expectedWelfare MaximalInRange.highTrue (minPointRule MaximalInRange.highTrue : PMF Bool) <
-    expectedWelfare MaximalInRange.highTrue (minPointRule highFalse : PMF Bool) := by
+private theorem minPointRule_welfare_lt :
+    expectedWelfare MaximalInRange.highTrue (minPointRule MaximalInRange.highTrue : PMF Bool) <
+      expectedWelfare MaximalInRange.highTrue (minPointRule highFalse : PMF Bool) := by
   classical
   have h1 : (minPointRule MaximalInRange.highTrue : PMF Bool) = PMF.pure false := by
     have : MaximalInRange.highTrue () false ≤ MaximalInRange.highTrue () true := by
@@ -365,19 +372,12 @@ example : expectedWelfare MaximalInRange.highTrue (minPointRule MaximalInRange.h
   rw [h1, h2, expectedWelfare, expectedWelfare, expectation_pure, expectation_pure]
   norm_num [VCG.welfare, MaximalInRange.highTrue]
 
-example : ¬ IsMaximalInDistributionalRange twoPointRange minPointRule := by
-  classical
-  intro h
-  have hle := h.expectedWelfare_le MaximalInRange.highTrue highFalse
-  have h1 : (minPointRule MaximalInRange.highTrue : PMF Bool) = PMF.pure false := by
-    have : MaximalInRange.highTrue () false ≤ MaximalInRange.highTrue () true := by
-      norm_num [MaximalInRange.highTrue]
-    simp [minPointRule, this]
-  have h2 : (minPointRule highFalse : PMF Bool) = PMF.pure true := by
-    have : ¬ highFalse () false ≤ highFalse () true := by
-      norm_num [highFalse]
-    simp [minPointRule, this]
-  rw [h1, h2, expectedWelfare, expectedWelfare, expectation_pure, expectation_pure] at hle
-  norm_num [VCG.welfare, MaximalInRange.highTrue] at hle
+example : expectedWelfare MaximalInRange.highTrue (minPointRule MaximalInRange.highTrue : PMF Bool) <
+    expectedWelfare MaximalInRange.highTrue (minPointRule highFalse : PMF Bool) :=
+  minPointRule_welfare_lt
+
+example : ¬ IsMaximalInDistributionalRange twoPointRange minPointRule :=
+  fun h ↦ not_le_of_gt minPointRule_welfare_lt
+    (h.expectedWelfare_le MaximalInRange.highTrue highFalse)
 
 end MathlibExtTest.GameTheory.MechanismDesign.MaximalInDistributionalRange
