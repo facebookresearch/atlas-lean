@@ -38,7 +38,7 @@ and its degree-zero component carries the actual coefficient class `2` to `2`.
 @[expose] public section
 noncomputable section
 
-open CategoryTheory CategoryTheory.Limits
+open CategoryTheory CategoryTheory.Limits CategoryTheory.Functor
 
 namespace AugmentedRightDerivedTorsionTests
 
@@ -76,19 +76,20 @@ private instance : Mono triple := by
   have hh : (3 : ℤ) * x = 3 * y := by simpa [triple] using h
   exact mul_left_cancel₀ (by decide : (3 : ℤ) ≠ 0) hh
 
-private def reduction : Z ⟶ B := ModuleCat.ofHom
-  { toFun := fun z => (z : ZMod 3)
-    map_add' := by intro x y; exact Int.cast_add x y
-    map_smul' := by
-      intro r z
-      change ((r * z : ℤ) : ZMod 3) = (r : ZMod 3) * (z : ZMod 3)
-      exact Int.cast_mul r z }
+private def reduction : Z ⟶ B where
+  hom :=
+    { toFun := fun z => (z : ZMod 3)
+      map_add' := by intro x y; exact Int.cast_add x y
+      map_smul' := by
+        intro r z
+        change ((r * z : ℤ) : ZMod 3) = (r : ZMod 3) * (z : ZMod 3)
+        exact Int.cast_mul r z }
 
 private lemma reduction_one : reduction.hom (1 : ℤ) = (1 : ZMod 3) := rfl
 
 private lemma triple_kills (x : B) : (3 : ℤ) • x = 0 := by
-  change (3 : ZMod 3) * x = 0
-  rw [show (3 : ZMod 3) = 0 by decide, zero_mul]
+  change (3 : ℤ) • (x : ZMod 3) = 0
+  rw [zsmul_eq_mul, show ((3 : ℤ) : ZMod 3) = 0 by decide, zero_mul]
 
 private theorem target_not_injective : ¬ Injective B := by
   intro hI
@@ -105,7 +106,7 @@ private theorem target_not_injective : ¬ Injective B := by
       _ = reduction.hom (1 : ℤ) := hv
       _ = (1 : ZMod 3) := reduction_one
   have hz : b.hom ((3 : ℤ) • (1 : ℤ)) = 0 :=
-    (b.hom.map_smul (3 : ℤ) (1 : ℤ)).trans (triple_kills (b.hom 1))
+    (b.hom.map_zsmul (3 : ℤ) (1 : ℤ)).trans (triple_kills (b.hom 1))
   have hz' : b.hom (3 : ℤ) = 0 := by
     simpa only [smul_eq_mul, mul_one] using hz
   exact (by decide : (0 : ZMod 3) ≠ 1) (hz'.symm.trans hb)
@@ -119,7 +120,7 @@ example : ¬ U.PreservesInjectiveObjects := by
 
 example : (2 : ZMod 3) ≠ 0 := by decide
 
-example : (3 : ℤ) • (2 : B) = 0 := triple_kills _
+example : (3 : ℤ) • (2 : ZMod 3) = 0 := triple_kills _
 
 private def coaugmentation (X : C) : R.obj X ⟶ R.obj X := 𝟙 _
 
@@ -174,34 +175,38 @@ example : classTwo ≠ 0 := by
   intro h
   have hz : recovery.hom classTwo = 0 :=
     (congrArg recovery.hom h).trans recovery.hom.map_zero
-  exact (by decide : (2 : ZMod 3) ≠ 0) ((recovery_class (2 : B)).symm.trans hz)
+  exact (by decide : (2 : ZMod 3) ≠ 0) ((recovery_class (2 : ZMod 3)).symm.trans hz)
 
 example : derivedTwo ≠ 0 := by
   intro h
   have hz : (zeroIso.hom.app B).hom derivedTwo = 0 :=
     (congrArg (zeroIso.hom.app B).hom h).trans (zeroIso.hom.app B).hom.map_zero
-  exact (by decide : (2 : ZMod 3) ≠ 0) ((recovery_class (2 : B)).symm.trans hz)
+  exact (by decide : (2 : ZMod 3) ≠ 0) ((recovery_class (2 : ZMod 3)).symm.trans hz)
 
 example : (3 : ℤ) • classTwo = 0 := by
   calc
-    (3 : ℤ) • classTwo = classMap.hom ((3 : ℤ) • (2 : B)) :=
-      (classMap.hom.map_smul _ _).symm
+    (3 : ℤ) • classTwo = classMap.hom ((3 : ℤ) • (2 : ZMod 3)) :=
+      (classMap.hom.map_zsmul _ _).symm
     _ = classMap.hom 0 := congrArg classMap.hom (triple_kills _)
     _ = 0 := classMap.hom.map_zero
 
 example : (3 : ℤ) • derivedTwo = 0 := by
   calc
-    (3 : ℤ) • derivedTwo = (comparison.hom.comp classMap.hom) ((3 : ℤ) • (2 : B)) :=
-      ((comparison.hom.comp classMap.hom).map_smul _ _).symm
+    (3 : ℤ) • derivedTwo = (comparison.hom.comp classMap.hom) ((3 : ℤ) • (2 : ZMod 3)) :=
+      ((comparison.hom.comp classMap.hom).map_zsmul _ _).symm
     _ = (comparison.hom.comp classMap.hom) 0 :=
       congrArg (comparison.hom.comp classMap.hom) (triple_kills _)
     _ = 0 := (comparison.hom.comp classMap.hom).map_zero
 
-private def multiply (k : ℤ) : B ⟶ B := ModuleCat.ofHom (k • (LinearMap.id : B →ₗ[ℤ] B))
+private def multiply (k : ℤ) : B ⟶ B := k • 𝟙 B
 
-example : (multiply 2).hom (2 : ZMod 3) = (1 : ZMod 3) := by decide
+example : (multiply 2).hom (2 : ZMod 3) = (1 : ZMod 3) := by
+  change (2 : ℤ) • (2 : ZMod 3) = (1 : ZMod 3)
+  decide
 
-example : (multiply 3).hom (2 : ZMod 3) = (0 : ZMod 3) := by decide
+example : (multiply 3).hom (2 : ZMod 3) = (0 : ZMod 3) := by
+  change (3 : ℤ) • (2 : ZMod 3) = (0 : ZMod 3)
+  decide
 
 example : (familyComparison 0).app B = comparison := rfl
 
@@ -222,13 +227,17 @@ example (n : ℕ) :
 private def coefficient (k : ℤ) : F ⟶ F where
   app X := k • 𝟙 X
   naturality {X Y} f := by
-    change f ≫ k • 𝟙 Y = k • 𝟙 X ≫ f
+    change f ≫ (k • 𝟙 Y) = (k • 𝟙 X) ≫ f
     simp only [Preadditive.comp_zsmul, Preadditive.zsmul_comp,
       Category.comp_id, Category.id_comp]
 
-example : ((coefficient 2).app B).hom (2 : ZMod 3) = (1 : ZMod 3) := by decide
+example : ((coefficient 2).app B).hom (2 : ZMod 3) = (1 : ZMod 3) := by
+  change (2 : ℤ) • (2 : ZMod 3) = (1 : ZMod 3)
+  decide
 
-example : ((coefficient 3).app B).hom (2 : ZMod 3) = (0 : ZMod 3) := by decide
+example : ((coefficient 3).app B).hom (2 : ZMod 3) = (0 : ZMod 3) := by
+  change (3 : ℤ) • (2 : ZMod 3) = (0 : ZMod 3)
+  decide
 
 example (n : ℕ) :
     HomologicalComplex.homologyMap
@@ -261,8 +270,11 @@ example :
     (derivedRecovery_naturality 2)
   change derivedRecovery.hom (((F.rightDerived 0).map (multiply 2)).hom derivedTwo) =
     (multiply 2).hom (derivedRecovery.hom derivedTwo) at h
-  rw [show derivedRecovery.hom derivedTwo = (2 : B) from recovery_class _] at h
-  exact h.trans (by decide : (multiply 2).hom (2 : B) = (1 : ZMod 3))
+  rw [show derivedRecovery.hom derivedTwo = (2 : ZMod 3) from recovery_class _] at h
+  have hm : (multiply 2).hom (2 : ZMod 3) = (1 : ZMod 3) := by
+    change (2 : ℤ) • (2 : ZMod 3) = (1 : ZMod 3)
+    decide
+  exact h.trans hm
 
 example :
     derivedRecovery.hom (((F.rightDerived 0).map (multiply 3)).hom derivedTwo) =
@@ -271,8 +283,11 @@ example :
     (derivedRecovery_naturality 3)
   change derivedRecovery.hom (((F.rightDerived 0).map (multiply 3)).hom derivedTwo) =
     (multiply 3).hom (derivedRecovery.hom derivedTwo) at h
-  rw [show derivedRecovery.hom derivedTwo = (2 : B) from recovery_class _] at h
-  exact h.trans (by decide : (multiply 3).hom (2 : B) = (0 : ZMod 3))
+  rw [show derivedRecovery.hom derivedTwo = (2 : ZMod 3) from recovery_class _] at h
+  have hm : (multiply 3).hom (2 : ZMod 3) = (0 : ZMod 3) := by
+    change (3 : ℤ) • (2 : ZMod 3) = (0 : ZMod 3)
+    decide
+  exact h.trans hm
 
 private abbrev I₃ : InjectiveResolution S := InjectiveResolution.self S
 private def mappedCoaugmentation := Functor.mapCochainCoaugmentation U I₃.ι
@@ -317,8 +332,8 @@ example : directionalPoint ≠ 0 := by
 example : (3 : ℤ) • directionalPoint = 0 := by
   calc
     (3 : ℤ) • directionalPoint =
-        ((U ⋙ F).toRightDerivedZero.app S).hom ((3 : ℤ) • (2 : B)) :=
-      (((U ⋙ F).toRightDerivedZero.app S).hom.map_smul (3 : ℤ) (2 : B)).symm
+        ((U ⋙ F).toRightDerivedZero.app S).hom ((3 : ℤ) • (2 : ZMod 3)) :=
+      (((U ⋙ F).toRightDerivedZero.app S).hom.map_zsmul (3 : ℤ) (2 : ZMod 3)).symm
     _ = ((U ⋙ F).toRightDerivedZero.app S).hom 0 :=
       congrArg ((U ⋙ F).toRightDerivedZero.app S).hom (triple_kills _)
     _ = 0 := ((U ⋙ F).toRightDerivedZero.app S).hom.map_zero
@@ -338,14 +353,16 @@ private def splitData : splitSequence.Splitting where
   s := biprod.inr
   f_r := by simp [splitSequence]
   s_g := by simp [splitSequence]
-  id := by ext <;> simp [splitSequence]
+  id := by
+    change biprod.fst ≫ biprod.inl + biprod.snd ≫ biprod.inr = 𝟙 (S ⊞ S)
+    exact biprod.total
 
 private theorem splitSequence_exact : splitSequence.ShortExact := splitData.shortExact
 
 example : splitData.r.hom (splitSequence.f.hom (2 : ZMod 3)) = (2 : ZMod 3) := by
   have h := congrArg (fun f : S ⟶ S => f.hom (2 : ZMod 3)) splitData.f_r
-  simpa only [ModuleCat.hom_comp, ModuleCat.hom_id,
-    LinearMap.comp_apply, LinearMap.id_apply] using h
+  change splitData.r.hom (splitSequence.f.hom (2 : ZMod 3)) = (2 : ZMod 3) at h
+  exact h
 
 example : splitSequence.f.hom (2 : ZMod 3) ≠ 0 := by
   intro h
@@ -357,8 +374,8 @@ example : splitSequence.f.hom (2 : ZMod 3) ≠ 0 := by
 
 example : splitSequence.g.hom (splitSequence.f.hom (2 : ZMod 3)) = 0 := by
   have h := congrArg (fun f : S ⟶ S => f.hom (2 : ZMod 3)) splitSequence.zero
-  simpa only [ModuleCat.hom_comp, ModuleCat.hom_zero,
-    LinearMap.comp_apply, LinearMap.zero_apply] using h
+  change splitSequence.g.hom (splitSequence.f.hom (2 : ZMod 3)) = (0 : ZMod 3) at h
+  exact h
 
 example : (splitSequence.map U).ShortExact :=
   Functor.rightDerivedPrecompShortExact U splitSequence splitSequence_exact
