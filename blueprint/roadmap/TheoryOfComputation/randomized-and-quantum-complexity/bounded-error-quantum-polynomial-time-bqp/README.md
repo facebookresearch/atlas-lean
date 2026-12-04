@@ -102,6 +102,9 @@
 - [Exact action on clean ancillas:](apply-circuit-mcnot-gates.md)
 - [Basis states:](apply-circuit-mcnot-gates-single.md)
 - [Ancillas return to `0`:](apply-circuit-mcnot-gates-eq-zero-of-anc.md)
+- [List-recoverable code](is-list-recoverable.md)
+- [Natural agreement threshold](is-list-recoverable-iff-ceil.md)
+- [Zero-error list recovery](is-list-recoverable-zero-iff.md)
 
 ## Related topics
 

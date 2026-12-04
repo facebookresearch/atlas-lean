@@ -43,26 +43,50 @@ type `ι`, with degrees `deg : ι → ℕ` (distinct classes may have the same d
 
 ## Main results
 
-* `dbmf_threshold`: let `0 < δ ≤ 1`, `β > 0`, `0 < π_{d,S} ≤ 1` and `0 < π_{d,X} ≤ 1`, let every
-  `m_d > 0` with `∑_d m_d = 1`, every `deg d < n`, and `β n (d_avg + d_max) / (n - 1) ≤ 1`.
-  Then the box `[0, 1]^ι` is invariant. If `ρ(F) ≤ 1`, then `0` is the only equilibrium in the
-  box, it is Lyapunov stable relative to the box, and it attracts every orbit starting in the
-  box. If `ρ(F) > 1`, then the equilibria in the box are exactly `0` and one `x*` with
-  `0 < x*_d < 1` for every class, and if moreover `δ + β n (d_avg + d_max) / (n - 1) ≤ 1`, then
-  `x*` is Lyapunov stable and attracts every orbit starting in the box at a state other than `0`.
+* `dbmf_threshold`, the source's Proposition 4.4 with its stability read locally: let
+  `0 < δ ≤ 1`, `β > 0`, `0 < π_{d,S} ≤ 1` and `0 < π_{d,X} ≤ 1`, let every `m_d > 0` with
+  `∑_d m_d = 1`, and every `deg d < n`. If `ρ(F) ≤ 1`, then `0` is the only equilibrium in the box
+  `[0, 1]^ι`, and it is locally asymptotically stable relative to the box. If `ρ(F) > 1`, then the
+  equilibria in the box are exactly `0` and one `x*` with `x*_d > 0` for every class, and if
+  moreover `δ + β (d_avg + d_max) ≤ 1`, the source's condition, then `x*` is locally
+  asymptotically stable relative to the box.
+
+The source also states that the box is invariant, that every orbit from the box tends to `0`
+when `ρ(F) ≤ 1`, and that every orbit from the box other than `0` tends to `x*`, under its
+conditions `β (d_avg + d_max) ≤ 1` and `δ + β (d_avg + d_max) ≤ 1`, under which the box need not
+be invariant. These are derived here, not the source's, under the conditions with the factor
+`n / (n - 1)`:
+
+* `dbmf_mapsTo_box`: if `β n (d_avg + d_max) / (n - 1) ≤ 1`, the map sends the box into itself;
+* `dbmf_disease_free_attracts`: if moreover `ρ(F) ≤ 1`, every orbit starting in the box tends to
+  `0`;
+* `dbmf_endemic_attracts`: if `δ + β n (d_avg + d_max) / (n - 1) ≤ 1`, every orbit starting in
+  the box at a state other than `0` tends to `x*`.
+
+Also derived here, and stated in no form in the source:
+
+* `dbmf_endemic_stable`: if `δ + β (d_avg + d_max) ≤ 1`, the source's condition, `x*` is locally
+  asymptotically stable in `ℝ^ι`, for perturbations anywhere in `ℝ^ι`;
+* `dbmf_equilibrium_lt_one`: for `δ ≠ 0` every equilibrium in the box has `x_d < 1` for every
+  class, so `0 < x*_d < 1`.
 
 ## Proof
 
 Under the hypotheses of `dbmf_threshold`:
 
-* Each row sum of `B` is at most `β n (d_avg + d_max) / (n - 1) ≤ 1`, so `f` maps the box into
-  itself. If some class has positive degree, then `B_{dt} > 0` unless `deg d = deg t = 0`, so
-  `F` is irreducible and `Matrix.IsIrreducible.perron_frobenius` gives positive Perron vectors.
+* If some class has positive degree, then `B_{dt} > 0` unless `deg d = deg t = 0`, so `F` is
+  irreducible and `Matrix.IsIrreducible.perron_frobenius` gives positive Perron vectors.
 * Below the threshold, a positive left eigenvector `w` of `F` for an eigenvalue `r` with
   `r ≤ ρ(F) ≤ 1` (`Matrix.le_spectralRadius_of_smul_le_mulVec`) gives
-  `w ⬝ f(x) = r (w ⬝ x) - ∑_d w_d x_d (B x)_d`. So `V(x) = w ⬝ x` does not increase on the box
-  and decreases strictly in two steps away from `0`, and as the box is compact every orbit from
-  it tends to `0`. If every degree is `0`, then `f(x) = (1 - δ) x` and `w = 1` serves.
+  `w ⬝ f(x) = r (w ⬝ x) - ∑_d w_d x_d (B x)_d`. At an equilibrium `x ≥ 0` the sum is
+  `(r - 1) (w ⬝ x) ≤ 0`, so `x_d (B x)_d = 0` and `δ x_d² = (1 - x_d) x_d (B x)_d = 0` for every
+  class. As `f` maps the box into `x ≥ 0`, `V(x) = w ⬝ x` does not increase on the box and
+  decreases strictly in two steps away from `0`, and `{x ∈ [0, 1]^ι : V(x) < min_d w_d}` is
+  invariant, which gives Lyapunov stability relative to the box. For a positive right
+  eigenvector `v` of `F` for an eigenvalue at most `1`, `0 ≤ f(x) ≤ F x ≤ F (c v) ≤ c v` for
+  `0 ≤ x ≤ c v`, so the order interval `[0, c v]` is invariant, and it lies in the box for small
+  `c > 0`; as it is compact, every orbit from it tends to `0`. If every degree is `0`, then
+  `f(x) = (1 - δ) x` and `v = w = 1` serve.
 * Above the threshold some class has positive degree, as otherwise `F = (1 - δ) I`. A positive
   right eigenvector `v` of `F` for an eigenvalue `r`, which is `ρ(F) > 1`
   (`Matrix.spectralRadius_eq_of_perron`), makes `ε v`, for small `ε > 0`, a subsolution of
@@ -70,27 +94,50 @@ Under the hypotheses of `dbmf_threshold`:
   as `f` there; the increasing iterates of `g` from `ε v` converge to an equilibrium `x*` with
   `0 < x* < 1`. A nonzero equilibrium in the box is positive, and since
   `g(c x) > c g(x)` for `0 < c < 1` and `B x > 0`, two positive equilibria are equal.
-* The extra condition makes `f` monotone on the box. Since `f(c x*) ≥ c x*` for `0 ≤ c ≤ 1` and
-  `f((1 + s) x*) ≤ (1 + s) x*` for `s ≥ 0`, each order interval `[(1 - s) x*, (1 + s) x*]` with
-  `0 < s ≤ 1/2` and `(1 + s) x* ≤ 1` is invariant, which gives Lyapunov stability. Two steps
-  take a nonzero state of the box to a positive one, which lies between `c x*` (for some
-  `c > 0`) and `1`; the iterates of `c x*` and of `1` converge monotonically to equilibria other
-  than `0`, hence to `x*`.
+* Near `x*`, with `S = B x*` and `e = x - x*`,
+  `f(x) - x* = (1 - δ - S) ∘ e + (1 - x*) ∘ (B e) - e ∘ (B e)`. If `|e| ≤ s x*` coordinatewise,
+  then `|B e| ≤ s S`, and `(1 - x*_d) S_d = δ x*_d` gives
+  `|f(x)_d - x*_d| ≤ s x*_d (|1 - δ - S_d| + δ + s S_d)`. Under `δ + β (d_avg + d_max) ≤ 1`,
+  `S_d > 0` and `S_d` is less than the row sum of `B`, at most
+  `β n (d_avg + d_max) / (n - 1) ≤ 2 β (d_avg + d_max) ≤ 2 (1 - δ)` as `n ≥ 2`, so
+  `|1 - δ - S_d| + δ < 1`, and for small `s > 0` the map sends `{|x - x*| ≤ s x*}` into
+  `{|x - x*| ≤ q s x*}` for some `q < 1`.
+* At an equilibrium `δ x_d = (1 - x_d) (B x)_d`, so `x_d = 1` would make `δ = 0`.
+
+With `β n (d_avg + d_max) / (n - 1) ≤ 1` as well:
+
+* Each row sum of `B` is at most `β n (d_avg + d_max) / (n - 1) ≤ 1`, so `f` maps the box into
+  itself, and as the box is compact, every orbit from it tends to `0` below the threshold.
+* The condition `δ + β n (d_avg + d_max) / (n - 1) ≤ 1` makes `f` monotone on the box. Two steps
+  take a nonzero state of the box to a positive one, which lies between `c x*` (for some `c > 0`)
+  and `1`; the iterates of `c x*` and of `1` converge monotonically to equilibria other than `0`,
+  hence to `x*`.
 
 ## Differences from the source
 
 * The source's Proposition 4.4 assumes `β (d_avg + d_max) ≤ 1`, and `δ + β (d_avg + d_max) ≤ 1`
-  for the stability of `x*`; its proof bounds the row sums of `B` by `β (d + d_avg)`, replacing
-  `n / (n - 1)` by `1`. With that factor kept, as here, the bound holds without approximation.
-  The test file has an example where `β (d_avg + d_max) ≤ 1` and the box is not invariant.
+  for the stability of `x*`; its proof bounds the row sums of `B` by `β (d + d_avg)`, "where we
+  assume n ≃ n−1" (Appendix A.2.2), replacing `n / (n - 1)` by `1`, and applies a theorem whose
+  hypotheses make the box invariant. Under the source's conditions the box need not be invariant:
+  the test file has an example with `β (d_avg + d_max) = 1` that sends `9/10` to `1.00116`, and
+  one with `δ + β (d_avg + d_max) = 1` that sends `17/18` to `32079/32000`. So `dbmf_threshold`
+  states the source's clauses whose proofs need no invariant box: the equilibria, and their local
+  asymptotic stability, under the source's condition for `x*` and with none for `0`. The
+  invariance of the box and the domains of attraction the box and the box without `0` are
+  derived here, in separate declarations, under the conditions with the factor `n / (n - 1)`.
+* The source calls `0` and `x*` asymptotically stable without defining stability, in the box.
+  `dbmf_threshold` reads it as locally asymptotically stable relative to the box: in the test
+  file's example with `ρ(F) = 1`, orbits from negative states near `0` reach norm `1`. For `x*`,
+  stability in `ℝ^ι` (`dbmf_endemic_stable`) is derived here, not stated in the source.
 * The source's degrees are those of the nodes, in `{1, 2, …, d_max}` (its Section 2), so every
-  `m_d` is positive. Here every `m_d > 0` is assumed and degree `0` is allowed. Without
-  `m_d > 0` the endemic equilibrium need not attract every nonzero state of the box (test file:
-  a class with no nodes).
-* Equilibria are those in the box, and Lyapunov stability of `0` is relative to the box: in the
-  test file's example with `ρ(F) = 1`, orbits from negative states near `0` reach norm `1`, and
-  in its example with an equilibrium outside the box, the map also fixes `(-5, 5/2)`.
-  `β ≤ 1` is not assumed.
+  `m_d` is positive. Here every `m_d > 0` is assumed, and the classes generalise the source's:
+  degree `0` is allowed, two classes may have the same degree, and `β ≤ 1` is not assumed.
+  Without `m_d > 0` the endemic equilibrium need not attract every nonzero state of the box
+  (test file: a class with no nodes).
+* Equilibria are those in the box, as the source leaves its state space implicit: in the test
+  file's example with an equilibrium outside the box, the map also fixes `(-5, 5/2)`.
+* The source states `x*_d > 0`. `x*_d < 1`, for every equilibrium in the box when `δ ≠ 0`
+  (`dbmf_equilibrium_lt_one`), is derived here, not stated in the source.
 
 ## References
 
@@ -176,8 +223,9 @@ def maxDegree : ℕ := Finset.univ.sup P.deg
 /-! ### The standing hypotheses and the entries of `B` -/
 
 -- The standing hypotheses of `dbmf_threshold`: `0 < δ ≤ 1`, `β > 0`, `0 < π_{d,S} ≤ 1`,
--- `0 < π_{d,X} ≤ 1`, every `m_d > 0` with `∑_d m_d = 1`, every `deg d < n`, and
--- `β n (d_avg + d_max) / (n - 1) ≤ 1`.
+-- `0 < π_{d,X} ≤ 1`, every `m_d > 0` with `∑_d m_d = 1`, and every `deg d < n`. The condition
+-- `β n (d_avg + d_max) / (n - 1) ≤ 1` on the row sums is a separate hypothesis of the lemmas
+-- that use it.
 private structure Hyps : Prop where
   δ_pos : 0 < P.δ
   δ_le_one : P.δ ≤ 1
@@ -189,7 +237,6 @@ private structure Hyps : Prop where
   m_pos : ∀ d, 0 < P.m d
   sum_m : ∑ d, P.m d = 1
   deg_lt : ∀ d, P.deg d < P.n
-  row : P.β * P.n * (P.avgDegree + P.maxDegree) / (P.n - 1) ≤ 1
 
 variable {P}
 
@@ -274,7 +321,7 @@ private theorem infectionMatrix_eq_zero {d t : ι} (hd : P.deg d = 0) (ht : P.de
   simp [infectionMatrix, degFrac_eq_zero hd, degFrac_eq_zero ht]
 
 -- Under `Hyps`, each row sum of `B` is at most `β n (d_avg + d_max) / (n - 1)`, hence at
--- most `1`.
+-- most `1` when that is.
 private theorem Hyps.sum_infectionMatrix_le (h : Hyps P) (d : ι) :
     ∑ t, P.infectionMatrix d t ≤ P.β * P.n * (P.avgDegree + P.maxDegree) / (P.n - 1) := by
   calc ∑ t, P.infectionMatrix d t
@@ -295,9 +342,16 @@ private theorem Hyps.sum_infectionMatrix_le (h : Hyps P) (d : ι) :
         have : 0 ≤ P.β * P.n := mul_nonneg h.β_pos.le (by linarith [h.one_le_n d])
         nlinarith
 
-private theorem Hyps.sum_infectionMatrix_le_one (h : Hyps P) (d : ι) :
+private theorem Hyps.sum_infectionMatrix_le_one (h : Hyps P)
+    (hrow : P.β * P.n * (P.avgDegree + P.maxDegree) / (P.n - 1) ≤ 1) (d : ι) :
     ∑ t, P.infectionMatrix d t ≤ 1 :=
-  (h.sum_infectionMatrix_le d).trans h.row
+  (h.sum_infectionMatrix_le d).trans hrow
+
+-- Under `Hyps`, `δ + β n (d_avg + d_max) / (n - 1) ≤ 1` gives `β n (d_avg + d_max) / (n - 1) ≤ 1`.
+private theorem Hyps.row_of (h : Hyps P)
+    (hE : P.δ + P.β * P.n * (P.avgDegree + P.maxDegree) / (P.n - 1) ≤ 1) :
+    P.β * P.n * (P.avgDegree + P.maxDegree) / (P.n - 1) ≤ 1 := by
+  linarith [h.δ_pos]
 
 /-! ### Invariance of the box -/
 
@@ -318,13 +372,25 @@ private theorem Hyps.mulVec_le (h : Hyps P) {x : ι → ℝ} (hx : x ∈ Icc (0 
   exact Finset.sum_le_sum fun t _ =>
     mul_le_of_le_one_right (h.infectionMatrix_nonneg d t) (hx t).2
 
--- Under `Hyps`, `f` maps the box into itself.
-private theorem Hyps.mapsTo (h : Hyps P) :
+-- Under `Hyps`, `f` maps the box into `x ≥ 0` (with no condition on the row sums of `B`).
+private theorem Hyps.dbmfMap_nonneg (h : Hyps P) {x : ι → ℝ} (hx : x ∈ Icc (0 : ι → ℝ) 1) :
+    0 ≤ P.dbmfMap x := fun d => by
+  have hB := h.mulVec_nonneg hx.1 d
+  have h0 : 0 ≤ x d := hx.1 d
+  have h1 : x d ≤ 1 := hx.2 d
+  have := h.δ_le_one
+  have : 0 ≤ (1 - x d) * (P.infectionMatrix *ᵥ x) d := mul_nonneg (by linarith) hB
+  simp only [Pi.zero_apply, dbmfMap]
+  nlinarith
+
+-- Under `Hyps` and `β n (d_avg + d_max) / (n - 1) ≤ 1`, `f` maps the box into itself.
+private theorem Hyps.mapsTo (h : Hyps P)
+    (hrow : P.β * P.n * (P.avgDegree + P.maxDegree) / (P.n - 1) ≤ 1) :
     MapsTo P.dbmfMap (Icc (0 : ι → ℝ) 1) (Icc (0 : ι → ℝ) 1) := by
   intro x hx
   have hx0 : 0 ≤ x := hx.1
   have hB0 := h.mulVec_nonneg hx0
-  have hB1 := fun d => (h.mulVec_le hx d).trans (h.sum_infectionMatrix_le_one d)
+  have hB1 := fun d => (h.mulVec_le hx d).trans (h.sum_infectionMatrix_le_one hrow d)
   rw [mem_box_iff] at hx ⊢
   intro d
   have := h.δ_pos
@@ -473,8 +539,9 @@ private theorem dotProduct_pos_of_pos {w x : ι → ℝ} (hw : ∀ d, 0 < w d) (
   (mul_pos (hw t) ht).trans_le (Finset.single_le_sum (f := fun d => w d * x d)
     (fun d _ => mul_nonneg (hw d).le (hx d)) (Finset.mem_univ t))
 
--- Under `Hyps`, for nonempty `ι` and `ρ(F) ≤ 1`: some `w > 0` has `w ⬝ f(x) ≤ w ⬝ x` for `x` in the
--- box and `w ⬝ f(f(x)) < w ⬝ x` for `x ≠ 0` in the box.
+-- Under `Hyps`, for nonempty `ι` and `ρ(F) ≤ 1`: some `w > 0` has `w ⬝ f(x) ≤ w ⬝ x` for `x` in
+-- the box and `w ⬝ f(f(x)) < w ⬝ x` for `x ≠ 0` in the box (with no condition on the row sums of
+-- `B`, as `f` maps the box into `x ≥ 0`).
 private theorem Hyps.exists_weight (h : Hyps P) [Nonempty ι]
     (hρ : spectralRadius ℂ (P.thresholdMatrix.map (algebraMap ℝ ℂ)) ≤ 1) :
     ∃ w : ι → ℝ, (∀ d, 0 < w d) ∧
@@ -486,35 +553,35 @@ private theorem Hyps.exists_weight (h : Hyps P) [Nonempty ι]
     have key : ∀ x, w ⬝ᵥ P.dbmfMap x =
         r * (w ⬝ᵥ x) - ∑ d, w d * (x d * (P.infectionMatrix *ᵥ x) d) := fun x => by
       rw [dotProduct_dbmfMap, hFw, smul_dotProduct, smul_eq_mul]
-    have hφ : ∀ x ∈ Icc (0 : ι → ℝ) 1,
+    have hφ : ∀ x : ι → ℝ, 0 ≤ x →
         0 ≤ ∑ d, w d * (x d * (P.infectionMatrix *ᵥ x) d) := fun x hx =>
       Finset.sum_nonneg fun d _ =>
-        mul_nonneg (hw d).le (mul_nonneg (hx.1 d) (h.mulVec_nonneg hx.1 d))
-    have hdec : ∀ x ∈ Icc (0 : ι → ℝ) 1, w ⬝ᵥ P.dbmfMap x ≤ w ⬝ᵥ x := fun x hx => by
+        mul_nonneg (hw d).le (mul_nonneg (hx d) (h.mulVec_nonneg hx d))
+    have hdec : ∀ x : ι → ℝ, 0 ≤ x → w ⬝ᵥ P.dbmfMap x ≤ w ⬝ᵥ x := fun x hx => by
       rw [key]
-      nlinarith [hφ x hx, dotProduct_nonneg_of_nonneg (fun d => (hw d).le) hx.1]
-    have hstr : ∀ x ∈ Icc (0 : ι → ℝ) 1, ∀ q, 1 ≤ P.deg q → 0 < x q →
+      nlinarith [hφ x hx, dotProduct_nonneg_of_nonneg (fun d => (hw d).le) hx]
+    have hstr : ∀ x : ι → ℝ, 0 ≤ x → ∀ q, 1 ≤ P.deg q → 0 < x q →
         w ⬝ᵥ P.dbmfMap x < w ⬝ᵥ x := by
       intro x hx q hq hxq
       have hpos : 0 < ∑ d, w d * (x d * (P.infectionMatrix *ᵥ x) d) :=
-        (mul_pos (hw q) (mul_pos hxq (h.mulVec_pos hx.1 (Or.inl hq) hxq))).trans_le
+        (mul_pos (hw q) (mul_pos hxq (h.mulVec_pos hx (Or.inl hq) hxq))).trans_le
           (Finset.single_le_sum (f := fun d => w d * (x d * (P.infectionMatrix *ᵥ x) d))
-            (fun d _ => mul_nonneg (hw d).le (mul_nonneg (hx.1 d) (h.mulVec_nonneg hx.1 d)))
+            (fun d _ => mul_nonneg (hw d).le (mul_nonneg (hx d) (h.mulVec_nonneg hx d)))
             (Finset.mem_univ q))
       rw [key]
-      nlinarith [dotProduct_nonneg_of_nonneg (fun d => (hw d).le) hx.1]
-    refine ⟨w, hw, hdec, fun x hx hx0 => ?_⟩
-    have hfx := h.mapsTo hx
+      nlinarith [dotProduct_nonneg_of_nonneg (fun d => (hw d).le) hx]
+    refine ⟨w, hw, fun x hx => hdec x hx.1, fun x hx hx0 => ?_⟩
+    have hfx := h.dbmfMap_nonneg hx
     by_cases hq : ∃ q, 1 ≤ P.deg q ∧ 0 < x q
     · obtain ⟨q, hq, hxq⟩ := hq
-      exact (hdec _ hfx).trans_lt (hstr x hx q hq hxq)
+      exact (hdec _ hfx).trans_lt (hstr x hx.1 q hq hxq)
     · push Not at hq
       obtain ⟨-, t, ht⟩ := Pi.lt_def.1 (lt_of_le_of_ne hx.1 (Ne.symm hx0))
       have hxp : x p = 0 := le_antisymm (hq p hp) (hx.1 p)
       have hfp : 0 < P.dbmfMap x p := by
         simp only [dbmfMap, hxp, mul_zero, sub_zero, one_mul, zero_add]
         exact h.mulVec_pos hx.1 (Or.inl hp) ht
-      exact (hstr _ hfx p hp hfp).trans_le (hdec x hx)
+      exact (hstr _ hfx p hp hfp).trans_le (hdec x hx.1)
   · push Not at hp
     have h0 : ∀ d, P.deg d = 0 := fun d => by have := hp d; omega
     have hδ := h.δ_pos
@@ -558,9 +625,11 @@ private theorem tendsto_iterate_of_lyapunov {E : Type*} [TopologicalSpace E] [T2
       ((hy.continuousAt_comp (hV.comp (hg.comp hg)).continuousAt).clusterPt.mono hlim2)
   exact (hstrict y hyK hne).ne (e2.trans e1.symm)
 
--- Under `Hyps`, for nonempty `ι` and `ρ(F) ≤ 1`: `0` is the only equilibrium in the box, it is
--- Lyapunov stable relative to the box, and it attracts every orbit from the box.
-private theorem Hyps.below (h : Hyps P) [Nonempty ι]
+-- Under `Hyps`, `β n (d_avg + d_max) / (n - 1) ≤ 1`, for nonempty `ι` and `ρ(F) ≤ 1`: `0` is the
+-- only equilibrium in the box, it is Lyapunov stable relative to the box, and it attracts every
+-- orbit from the box.
+private theorem Hyps.below (h : Hyps P)
+    (hrow : P.β * P.n * (P.avgDegree + P.maxDegree) / (P.n - 1) ≤ 1) [Nonempty ι]
     (hρ : spectralRadius ℂ (P.thresholdMatrix.map (algebraMap ℝ ℂ)) ≤ 1) :
     (∀ x ∈ Icc (0 : ι → ℝ) 1, P.dbmfMap x = x ↔ x = 0) ∧
     (∀ ε > 0, ∃ η > 0, ∀ x ∈ Icc (0 : ι → ℝ) 1, ‖x‖ < η → ∀ k, ‖P.dbmfMap^[k] x‖ < ε) ∧
@@ -582,8 +651,8 @@ private theorem Hyps.below (h : Hyps P) [Nonempty ι]
       | zero => exact le_rfl
       | succ j ih =>
         rw [Function.iterate_succ_apply']
-        exact (hdec _ (h.mapsTo.iterate j hx)).trans ih
-    have hk : P.dbmfMap^[k] x ∈ Icc (0 : ι → ℝ) 1 := h.mapsTo.iterate k hx
+        exact (hdec _ ((h.mapsTo hrow).iterate j hx)).trans ih
+    have hk : P.dbmfMap^[k] x ∈ Icc (0 : ι → ℝ) 1 := (h.mapsTo hrow).iterate k hx
     have hnorm : ‖P.dbmfMap^[k] x‖ ≤ (w ⬝ᵥ P.dbmfMap^[k] x) / w d0 := by
       refine (pi_norm_le_iff_of_nonneg
         (div_nonneg (dotProduct_nonneg_of_nonneg (fun d => (hw d).le) hk.1) hc.le)).2 fun d => ?_
@@ -601,8 +670,177 @@ private theorem Hyps.below (h : Hyps P) [Nonempty ι]
       _ ≤ (∑ d, w d) * ‖x‖ / w d0 := by gcongr; exact (hVk k).trans hwx
       _ < (∑ d, w d) * (ε * w d0 / ∑ d, w d) / w d0 := by gcongr
       _ = ε := by field_simp
-  · exact tendsto_iterate_of_lyapunov isCompact_Icc continuous_dbmfMap h.mapsTo
+  · exact tendsto_iterate_of_lyapunov isCompact_Icc continuous_dbmfMap (h.mapsTo hrow)
       (continuous_const.dotProduct continuous_id) hdec hstrict hx
+
+/-! ### Below the threshold with no condition on the row sums -/
+
+-- Under `Hyps`, for nonempty `ι` and `ρ(F) ≤ 1`, the only fixed point `x ≥ 0` of `f` is `0`: for a
+-- positive left eigenvector `w` of `F` for an eigenvalue `r ≤ 1`, a fixed point has
+-- `∑_d w_d x_d (B x)_d = (r - 1) (w ⬝ x) ≤ 0`, so `x_d (B x)_d = 0` and `δ x_d² = 0`.
+private theorem Hyps.eq_zero_of_fixed (h : Hyps P) [Nonempty ι]
+    (hρ : spectralRadius ℂ (P.thresholdMatrix.map (algebraMap ℝ ℂ)) ≤ 1) {x : ι → ℝ}
+    (hx : 0 ≤ x) (hfx : P.dbmfMap x = x) : x = 0 := by
+  have hfe : ∀ d, P.δ * x d = (1 - x d) * (P.infectionMatrix *ᵥ x) d := fun d => by
+    have := congrFun hfx d
+    simp only [dbmfMap] at this
+    linarith
+  have hδ := h.δ_pos
+  by_cases hp : ∃ p, 1 ≤ P.deg p
+  · obtain ⟨p, hp⟩ := hp
+    obtain ⟨r, w, hr1, hw, hFw⟩ := h.exists_left_perron hp hρ
+    have key := dotProduct_dbmfMap (P := P) w x
+    rw [hfx, hFw, smul_dotProduct, smul_eq_mul] at key
+    have hterm : ∀ d, 0 ≤ w d * (x d * (P.infectionMatrix *ᵥ x) d) := fun d =>
+      mul_nonneg (hw d).le (mul_nonneg (hx d) (h.mulVec_nonneg hx d))
+    have hwx := dotProduct_nonneg_of_nonneg (fun d => (hw d).le) hx
+    have hsum : ∑ d, w d * (x d * (P.infectionMatrix *ᵥ x) d) = 0 :=
+      le_antisymm (by nlinarith) (Finset.sum_nonneg fun d _ => hterm d)
+    funext d
+    have h0 := (Finset.sum_eq_zero_iff_of_nonneg fun d _ => hterm d).1 hsum d (Finset.mem_univ d)
+    have hxB : x d * (P.infectionMatrix *ᵥ x) d = 0 := (mul_eq_zero.1 h0).resolve_left (hw d).ne'
+    have hsq : P.δ * x d * x d = 0 := by
+      rw [hfe d]
+      linear_combination (1 - x d) * hxB
+    rcases mul_eq_zero.1 hsq with h1 | h1
+    · exact (mul_eq_zero.1 h1).resolve_left hδ.ne'
+    · exact h1
+  · push Not at hp
+    have h0 : ∀ d, P.deg d = 0 := fun d => by have := hp d; omega
+    funext d
+    have h1 := congrFun ((dbmfMap_of_forall h0 x).symm.trans hfx) d
+    simp only [Pi.smul_apply, smul_eq_mul] at h1
+    have h2 : P.δ * x d = 0 := by linarith
+    exact (mul_eq_zero.1 h2).resolve_left hδ.ne'
+
+-- Under `Hyps`, for nonempty `ι` and `ρ(F) ≤ 1`, `0` is Lyapunov stable relative to the box: with
+-- `w` as in `exists_weight`, the states `x` of the box with `w ⬝ x < min_d w_d` stay there, as `f`
+-- maps the box into `x ≥ 0` and `w ⬝ f(x) ≤ w ⬝ x`.
+private theorem Hyps.stable_zero (h : Hyps P) [Nonempty ι]
+    (hρ : spectralRadius ℂ (P.thresholdMatrix.map (algebraMap ℝ ℂ)) ≤ 1) :
+    ∀ ε > 0, ∃ η > 0, ∀ x ∈ Icc (0 : ι → ℝ) 1, ‖x‖ < η → ∀ k, ‖P.dbmfMap^[k] x‖ < ε := by
+  obtain ⟨w, hw, hdec, -⟩ := h.exists_weight hρ
+  intro ε hε
+  obtain ⟨d0, hd0⟩ := Finite.exists_min w
+  have hc : 0 < w d0 := hw d0
+  have hS : 0 < ∑ d, w d := Finset.sum_pos (fun d _ => hw d) Finset.univ_nonempty
+  have hε' : 0 < min ε 1 := lt_min hε one_pos
+  have hnorm : ∀ y : ι → ℝ, 0 ≤ y → ‖y‖ ≤ (w ⬝ᵥ y) / w d0 := fun y hy => by
+    refine (pi_norm_le_iff_of_nonneg
+      (div_nonneg (dotProduct_nonneg_of_nonneg (fun d => (hw d).le) hy) hc.le)).2 fun d => ?_
+    rw [Real.norm_eq_abs, abs_of_nonneg (hy d), le_div_iff₀ hc]
+    calc y d * w d0 ≤ w d * y d := by
+          rw [mul_comm]; exact mul_le_mul_of_nonneg_right (hd0 d) (hy d)
+      _ ≤ w ⬝ᵥ y := Finset.single_le_sum (f := fun d => w d * y d)
+            (fun d _ => mul_nonneg (hw d).le (hy d)) (Finset.mem_univ d)
+  refine ⟨min ε 1 * w d0 / ∑ d, w d, by positivity, fun x hx hxη => ?_⟩
+  have hwx : w ⬝ᵥ x ≤ (∑ d, w d) * ‖x‖ := by
+    rw [Finset.sum_mul]
+    refine Finset.sum_le_sum fun d _ => mul_le_mul_of_nonneg_left ?_ (hw d).le
+    exact (le_abs_self _).trans ((Real.norm_eq_abs _).symm.le.trans (norm_le_pi_norm x d))
+  have hwx' : w ⬝ᵥ x / w d0 < min ε 1 := by
+    rw [div_lt_iff₀ hc]
+    calc w ⬝ᵥ x ≤ (∑ d, w d) * ‖x‖ := hwx
+      _ < (∑ d, w d) * (min ε 1 * w d0 / ∑ d, w d) := by gcongr
+      _ = min ε 1 * w d0 := by field_simp
+  -- the orbit stays in the box, with `w ⬝ f^[k] x ≤ w ⬝ x`
+  have key : ∀ k, P.dbmfMap^[k] x ∈ Icc (0 : ι → ℝ) 1 ∧ w ⬝ᵥ P.dbmfMap^[k] x ≤ w ⬝ᵥ x := by
+    intro k
+    induction k with
+    | zero => exact ⟨hx, le_rfl⟩
+    | succ k ih =>
+      rw [Function.iterate_succ_apply']
+      have hf0 := h.dbmfMap_nonneg ih.1
+      have hle : w ⬝ᵥ P.dbmfMap (P.dbmfMap^[k] x) ≤ w ⬝ᵥ x := (hdec _ ih.1).trans ih.2
+      refine ⟨⟨hf0, fun d => ?_⟩, hle⟩
+      have h1 : ‖P.dbmfMap (P.dbmfMap^[k] x)‖ < 1 :=
+        ((hnorm _ hf0).trans (div_le_div_of_nonneg_right hle hc.le)).trans_lt
+          (hwx'.trans_le (min_le_right _ _))
+      have h2 := (le_abs_self _).trans
+        ((Real.norm_eq_abs _).symm.le.trans (norm_le_pi_norm (P.dbmfMap (P.dbmfMap^[k] x)) d))
+      exact h2.trans h1.le
+  intro k
+  calc ‖P.dbmfMap^[k] x‖ ≤ (w ⬝ᵥ P.dbmfMap^[k] x) / w d0 := hnorm _ (key k).1.1
+    _ ≤ (w ⬝ᵥ x) / w d0 := div_le_div_of_nonneg_right (key k).2 hc.le
+    _ < min ε 1 := hwx'
+    _ ≤ ε := min_le_left _ _
+
+
+-- Under `Hyps`, with a class of positive degree and `ρ(F) ≤ 1`: a positive right eigenvector `v`
+-- of `F` for an eigenvalue `r ≤ 1`.
+private theorem Hyps.exists_right_perron_le (h : Hyps P) {p : ι} (hp : 1 ≤ P.deg p)
+    (hρ : spectralRadius ℂ (P.thresholdMatrix.map (algebraMap ℝ ℂ)) ≤ 1) :
+    ∃ r : ℝ, ∃ v : ι → ℝ, r ≤ 1 ∧ (∀ d, 0 < v d) ∧ P.thresholdMatrix *ᵥ v = r • v := by
+  have : Nonempty ι := ⟨p⟩
+  obtain ⟨r, v, hr, hv, hFv, -⟩ := (h.isIrreducible hp).perron_frobenius
+  refine ⟨r, v, ?_, hv, hFv⟩
+  have hle := le_spectralRadius_of_smul_le_mulVec (K := P.thresholdMatrix)
+    h.thresholdMatrix_nonneg (fun i => (hv i).le)
+    (fun h0 => (hv p).ne' (by simp [h0])) hr.le hFv.ge
+  exact ENNReal.ofReal_le_one.1 (hle.trans hρ)
+
+-- Under `Hyps`, for nonempty `ι` and `ρ(F) ≤ 1`, `0` attracts the orbits from the states of the box
+-- near it: for `v > 0` with `F v ≤ v` (a right Perron vector of `F`, or `1` if every degree is `0`)
+-- and `c = 1 / max_d v_d`, the order interval `[0, c v]` lies in the box, and `f` maps it into
+-- itself, as `0 ≤ f(x) ≤ F x ≤ F (c v) ≤ c v` there; on this compact set `V(x) = w ⬝ x`, with `w`
+-- as in `exists_weight`, does not increase and decreases strictly in two steps away from `0`.
+private theorem Hyps.attracts_zero (h : Hyps P) [Nonempty ι]
+    (hρ : spectralRadius ℂ (P.thresholdMatrix.map (algebraMap ℝ ℂ)) ≤ 1) :
+    ∃ η > 0, ∀ x ∈ Icc (0 : ι → ℝ) 1, ‖x‖ < η →
+      Tendsto (fun k => P.dbmfMap^[k] x) atTop (𝓝 0) := by
+  obtain ⟨w, hw, hdec, hstrict⟩ := h.exists_weight hρ
+  obtain ⟨v, hv, hFv⟩ : ∃ v : ι → ℝ, (∀ d, 0 < v d) ∧ P.thresholdMatrix *ᵥ v ≤ v := by
+    by_cases hp : ∃ p, 1 ≤ P.deg p
+    · obtain ⟨p, hp⟩ := hp
+      obtain ⟨r, v, hr1, hv, hFv⟩ := h.exists_right_perron_le hp hρ
+      refine ⟨v, hv, fun d => ?_⟩
+      rw [hFv, Pi.smul_apply, smul_eq_mul]
+      exact mul_le_of_le_one_left (hv d).le hr1
+    · push Not at hp
+      have h0 : ∀ d, P.deg d = 0 := fun d => by have := hp d; omega
+      refine ⟨fun _ => 1, fun _ => one_pos, fun d => ?_⟩
+      have := congrFun (thresholdMatrix_mulVec (P := P) fun _ => 1) d
+      rw [infectionMatrix_eq_zero_of_forall h0, Matrix.zero_mulVec] at this
+      simp only [Pi.add_apply, Pi.smul_apply, smul_eq_mul, Pi.zero_apply, mul_one,
+        add_zero] at this
+      rw [this]
+      linarith [h.δ_pos]
+  obtain ⟨dM, hdM⟩ := Finite.exists_max v
+  obtain ⟨dm, hdm⟩ := Finite.exists_min v
+  have hvM := hv dM
+  set c := 1 / v dM with hc_def
+  have hc : 0 < c := one_div_pos.2 hvM
+  have hcv : ∀ d, c * v d ≤ 1 := fun d => by
+    rw [hc_def, one_div, inv_mul_le_iff₀ hvM, mul_one]
+    exact hdM d
+  have hKbox : Icc (0 : ι → ℝ) (c • v) ⊆ Icc 0 1 := fun x hx =>
+    ⟨hx.1, fun d => (hx.2 d).trans
+      (by simpa only [Pi.smul_apply, smul_eq_mul, Pi.one_apply] using hcv d)⟩
+  have hK : MapsTo P.dbmfMap (Icc (0 : ι → ℝ) (c • v)) (Icc 0 (c • v)) := by
+    intro x hx
+    have hxbox := hKbox hx
+    refine ⟨h.dbmfMap_nonneg hxbox, fun d => ?_⟩
+    have h1 : P.dbmfMap x d ≤ (P.thresholdMatrix *ᵥ x) d := by
+      rw [dbmfMap_eq_sub, Pi.sub_apply]
+      linarith [mul_nonneg (hx.1 d) (h.mulVec_nonneg hx.1 d)]
+    have h2 : (P.thresholdMatrix *ᵥ x) d ≤ (P.thresholdMatrix *ᵥ (c • v)) d :=
+      Finset.sum_le_sum fun t _ =>
+        mul_le_mul_of_nonneg_left (hx.2 t) (h.thresholdMatrix_nonneg d t)
+    have h3 : (P.thresholdMatrix *ᵥ (c • v)) d ≤ (c • v) d := by
+      rw [mulVec_smul, Pi.smul_apply, Pi.smul_apply, smul_eq_mul, smul_eq_mul]
+      exact mul_le_mul_of_nonneg_left (hFv d) hc.le
+    exact h1.trans (h2.trans h3)
+  refine ⟨c * v dm, mul_pos hc (hv dm), fun x hx hxη => ?_⟩
+  have hxK : x ∈ Icc (0 : ι → ℝ) (c • v) := by
+    refine ⟨hx.1, fun d => ?_⟩
+    have h1 : x d ≤ ‖x‖ :=
+      (le_abs_self _).trans ((Real.norm_eq_abs _).symm.le.trans (norm_le_pi_norm x d))
+    have h2 : c * v dm ≤ c * v d := mul_le_mul_of_nonneg_left (hdm d) hc.le
+    simp only [Pi.smul_apply, smul_eq_mul]
+    linarith
+  exact tendsto_iterate_of_lyapunov isCompact_Icc continuous_dbmfMap hK
+    (continuous_const.dotProduct continuous_id) (fun y hy => hdec y (hKbox hy))
+    (fun y hy hy0 => hstrict y (hKbox hy) hy0) hxK
 
 /-! ### Above the threshold: the endemic equilibrium -/
 
@@ -831,6 +1069,230 @@ private theorem Hyps.above (h : Hyps P) {p : ι} (hp : 1 ≤ P.deg p)
     · exact dbmfMap_zero
     · exact hfxs
 
+-- Under `Hyps`, a fixed point `xs ≠ 0` of `f` gives a class of positive degree, as otherwise
+-- `f(x) = (1 - δ) x`.
+omit [DecidableEq ι] in
+private theorem Hyps.exists_deg_pos_of_fixed (h : Hyps P) {xs : ι → ℝ} (hxs0 : xs ≠ 0)
+    (hfxs : P.dbmfMap xs = xs) : ∃ p, 1 ≤ P.deg p := by
+  by_contra hc
+  push Not at hc
+  have h0 : ∀ d, P.deg d = 0 := fun d => by have := hc d; omega
+  refine hxs0 (funext fun d => ?_)
+  have h1 := congrFun ((dbmfMap_of_forall h0 xs).symm.trans hfxs) d
+  simp only [Pi.smul_apply, smul_eq_mul] at h1
+  have h2 : P.δ * xs d = 0 := by linarith
+  exact (mul_eq_zero.1 h2).resolve_left h.δ_pos.ne'
+
+-- Under `Hyps`, a fixed point `xs ≠ 0` of `f` in the box has `0 < xs < 1`, and the fixed points of
+-- `f` in the box are exactly `0` and `xs`.
+omit [DecidableEq ι] in
+private theorem Hyps.endemic_of_fixed (h : Hyps P) {xs : ι → ℝ}
+    (hxs : xs ∈ Icc (0 : ι → ℝ) 1) (hxs0 : xs ≠ 0) (hfxs : P.dbmfMap xs = xs) :
+    (∀ d, 0 < xs d ∧ xs d < 1) ∧ ∀ x ∈ Icc (0 : ι → ℝ) 1, P.dbmfMap x = x ↔ x = 0 ∨ x = xs := by
+  obtain ⟨p, hp⟩ := h.exists_deg_pos_of_fixed hxs0 hfxs
+  have : Nonempty ι := ⟨p⟩
+  obtain ⟨hpos, hBxs⟩ := h.pos_of_fixed hp hxs hfxs hxs0
+  have hgxs := (h.dbmfMap_eq_self_iff hxs.1).1 hfxs
+  refine ⟨fun d => ⟨hpos d, ?_⟩, fun x hx => ⟨fun hfx => ?_, ?_⟩⟩
+  · rw [← hgxs]
+    exact h.fixMap_lt_one hxs.1 d
+  · by_cases hx0 : x = 0
+    · exact Or.inl hx0
+    · right
+      obtain ⟨hxpos, hBx⟩ := h.pos_of_fixed hp hx hfx hx0
+      have hgx := (h.dbmfMap_eq_self_iff hx.1).1 hfx
+      exact le_antisymm (h.le_of_fixMap hpos hxpos hgxs hgx hBx)
+        (h.le_of_fixMap hxpos hpos hgx hgxs hBxs)
+  · rintro (rfl | rfl)
+    · exact dbmfMap_zero
+    · exact hfxs
+
+/-! ### Above the threshold: local stability of the endemic equilibrium -/
+
+-- Under `Hyps`, `δ + β (d_avg + d_max) ≤ 1`, a class `p` of positive degree and `xs` with
+-- `0 < xs < 1`: `0 < (B xs)_d < 2 (1 - δ)` for every class, as `(B xs)_d` is less than the row
+-- sum of `B`, at most `β n (d_avg + d_max) / (n - 1) ≤ 2 β (d_avg + d_max)`, since `n ≥ 2`.
+omit [DecidableEq ι] in
+private theorem Hyps.endemic_load_lt (h : Hyps P) {p : ι} (hp : 1 ≤ P.deg p)
+    (hH2 : P.δ + P.β * (P.avgDegree + P.maxDegree) ≤ 1) {xs : ι → ℝ}
+    (hxs : ∀ d, 0 < xs d ∧ xs d < 1) (d : ι) :
+    0 < (P.infectionMatrix *ᵥ xs) d ∧ (P.infectionMatrix *ᵥ xs) d < 2 * (1 - P.δ) := by
+  have hxs0 : 0 ≤ xs := fun t => (hxs t).1.le
+  refine ⟨h.mulVec_pos hxs0 (Or.inr hp) (hxs p).1, ?_⟩
+  have hlt : (P.infectionMatrix *ᵥ xs) d < ∑ t, P.infectionMatrix d t := by
+    rw [show (P.infectionMatrix *ᵥ xs) d = ∑ t, P.infectionMatrix d t * xs t from rfl]
+    refine Finset.sum_lt_sum (fun t _ =>
+      mul_le_of_le_one_right (h.infectionMatrix_nonneg d t) (hxs t).2.le) ⟨p, Finset.mem_univ p, ?_⟩
+    exact mul_lt_of_lt_one_right (h.infectionMatrix_pos (Or.inr hp)) (hxs p).2
+  have hn : (2 : ℝ) ≤ P.n := by
+    have h1 : (1 : ℝ) ≤ P.deg p := by exact_mod_cast hp
+    have h2 : (P.deg p : ℝ) + 1 ≤ P.n := by exact_mod_cast h.deg_lt p
+    linarith
+  have hY : 0 ≤ P.avgDegree + P.maxDegree :=
+    add_nonneg (Finset.sum_nonneg fun t _ => mul_nonneg (h.m_pos t).le (Nat.cast_nonneg _))
+      (Nat.cast_nonneg _)
+  have hβY : 0 ≤ P.β * (P.avgDegree + P.maxDegree) := mul_nonneg h.β_pos.le hY
+  have hrow : P.β * P.n * (P.avgDegree + P.maxDegree) / (P.n - 1) ≤
+      2 * (P.β * (P.avgDegree + P.maxDegree)) := by
+    rw [div_le_iff₀ (by linarith)]
+    nlinarith [mul_nonneg hβY (sub_nonneg.2 hn)]
+  linarith [h.sum_infectionMatrix_le d]
+
+-- Under `Hyps`, for `xs` with `0 < xs < 1` and `f xs = xs`, `S = B xs`, `s ≥ 0` and `x` with
+-- `|x_t - xs_t| ≤ s xs_t` for every class: `|f(x)_d - xs_d| ≤ s xs_d (|1 - δ - S_d| + δ + s S_d)`,
+-- as `f(x) - xs = (1 - δ - S) ∘ e + (1 - xs) ∘ (B e) - e ∘ (B e)` for `e = x - xs`,
+-- `|(B e)_d| ≤ s S_d`, and `(1 - xs_d) S_d = δ xs_d`.
+omit [DecidableEq ι] in
+private theorem Hyps.dbmfMap_sub_le (h : Hyps P) {xs : ι → ℝ} (hxs : ∀ d, 0 < xs d ∧ xs d < 1)
+    (hfxs : P.dbmfMap xs = xs) {s : ℝ} (hs : 0 ≤ s) {x : ι → ℝ}
+    (hx : ∀ t, |x t - xs t| ≤ s * xs t) (d : ι) :
+    |P.dbmfMap x d - xs d| ≤ s * xs d *
+      (|1 - P.δ - (P.infectionMatrix *ᵥ xs) d| + P.δ + s * (P.infectionMatrix *ᵥ xs) d) := by
+  set S := (P.infectionMatrix *ᵥ xs) d with hS
+  set E := (P.infectionMatrix *ᵥ (x - xs)) d with hE
+  have hfe : P.δ * xs d = (1 - xs d) * S := by
+    have := congrFun hfxs d
+    simp only [dbmfMap] at this
+    rw [hS]
+    linarith
+  have hBx : (P.infectionMatrix *ᵥ x) d = S + E := by
+    simp only [hS, hE, mulVec, dotProduct, Pi.sub_apply, ← Finset.sum_add_distrib]
+    exact Finset.sum_congr rfl fun t _ => by ring
+  have hEle : |E| ≤ s * S := by
+    calc |E| ≤ ∑ t, |P.infectionMatrix d t * (x - xs) t| := Finset.abs_sum_le_sum_abs _ _
+      _ ≤ ∑ t, P.infectionMatrix d t * (s * xs t) := Finset.sum_le_sum fun t _ => by
+          rw [abs_mul, abs_of_nonneg (h.infectionMatrix_nonneg d t), Pi.sub_apply]
+          exact mul_le_mul_of_nonneg_left (hx t) (h.infectionMatrix_nonneg d t)
+      _ = s * S := by
+          rw [hS, show (P.infectionMatrix *ᵥ xs) d = ∑ t, P.infectionMatrix d t * xs t from rfl,
+            Finset.mul_sum]
+          exact Finset.sum_congr rfl fun t _ => by ring
+  have hid : P.dbmfMap x d - xs d =
+      (1 - P.δ - S) * (x d - xs d) + (1 - xs d) * E - (x d - xs d) * E := by
+    simp only [dbmfMap]
+    rw [hBx]
+    linear_combination -hfe
+  have h1x : 0 ≤ 1 - xs d := by linarith [(hxs d).2]
+  have he := hx d
+  have b1 : |1 - P.δ - S| * |x d - xs d| ≤ |1 - P.δ - S| * (s * xs d) :=
+    mul_le_mul_of_nonneg_left he (abs_nonneg _)
+  have b2 : (1 - xs d) * |E| ≤ (1 - xs d) * (s * S) := mul_le_mul_of_nonneg_left hEle h1x
+  have b3 : |x d - xs d| * |E| ≤ (s * xs d) * (s * S) :=
+    mul_le_mul he hEle (abs_nonneg _) (mul_nonneg hs (hxs d).1.le)
+  have habs : |P.dbmfMap x d - xs d| ≤
+      |1 - P.δ - S| * |x d - xs d| + (1 - xs d) * |E| + |x d - xs d| * |E| := by
+    rw [hid]
+    have a1 := abs_mul (1 - P.δ - S) (x d - xs d)
+    have a2 : |(1 - xs d) * E| = (1 - xs d) * |E| := by rw [abs_mul, abs_of_nonneg h1x]
+    have a3 := abs_mul (x d - xs d) E
+    refine abs_le.2 ⟨?_, ?_⟩
+    · linarith [neg_abs_le ((1 - P.δ - S) * (x d - xs d)), neg_abs_le ((1 - xs d) * E),
+        le_abs_self ((x d - xs d) * E)]
+    · linarith [le_abs_self ((1 - P.δ - S) * (x d - xs d)), le_abs_self ((1 - xs d) * E),
+        neg_abs_le ((x d - xs d) * E)]
+  calc |P.dbmfMap x d - xs d|
+      ≤ |1 - P.δ - S| * (s * xs d) + (1 - xs d) * (s * S) + (s * xs d) * (s * S) := by
+        linarith
+    _ = s * xs d * (|1 - P.δ - S| + P.δ + s * S) := by linear_combination (-s) * hfe
+
+-- Under `Hyps`, `δ + β (d_avg + d_max) ≤ 1`, a class `p` of positive degree and a fixed point `xs`
+-- with `0 < xs < 1`: there are `r > 0` and `0 ≤ q < 1` such that `|x_t - xs_t| ≤ s xs_t` for every
+-- class, with `0 ≤ s ≤ r`, gives `|f^[k](x)_t - xs_t| ≤ q^k s xs_t` for every `k` and class. Here
+-- `q = κ + r max_d S_d` with `κ = max_d (|1 - δ - S_d| + δ) < 1`, as `0 < S_d < 2 (1 - δ)`.
+omit [DecidableEq ι] in
+private theorem Hyps.endemic_contraction (h : Hyps P) {p : ι} (hp : 1 ≤ P.deg p)
+    (hH2 : P.δ + P.β * (P.avgDegree + P.maxDegree) ≤ 1) {xs : ι → ℝ}
+    (hxs : ∀ d, 0 < xs d ∧ xs d < 1) (hfxs : P.dbmfMap xs = xs) :
+    ∃ r > 0, ∃ q : ℝ, 0 ≤ q ∧ q < 1 ∧ ∀ s, 0 ≤ s → s ≤ r → ∀ x : ι → ℝ,
+      (∀ t, |x t - xs t| ≤ s * xs t) → ∀ k t, |P.dbmfMap^[k] x t - xs t| ≤ q ^ k * s * xs t := by
+  have : Nonempty ι := ⟨p⟩
+  have hload := h.endemic_load_lt hp hH2 hxs
+  set S := P.infectionMatrix *ᵥ xs with hS
+  set κd : ι → ℝ := fun d => |1 - P.δ - S d| + P.δ with hκd
+  have hκd1 : ∀ d, κd d < 1 := fun d => by
+    obtain ⟨h0, h2⟩ := hload d
+    simp only [hκd]
+    rcases le_or_gt 0 (1 - P.δ - S d) with hc | hc
+    · rw [abs_of_nonneg hc]
+      linarith
+    · rw [abs_of_neg hc]
+      linarith
+  have hκd0 : ∀ d, 0 ≤ κd d := fun d => add_nonneg (abs_nonneg _) h.δ_pos.le
+  obtain ⟨dK, hdK⟩ := Finite.exists_max κd
+  obtain ⟨dS, hdS⟩ := Finite.exists_max S
+  have hκ1 := hκd1 dK
+  have hM0 : 0 ≤ S dS := (hload dS).1.le
+  set r := (1 - κd dK) / (2 * (1 + S dS)) with hr
+  have hr0 : 0 < r := div_pos (by linarith) (by positivity)
+  have hrM : r * S dS ≤ (1 - κd dK) / 2 := by
+    rw [hr, div_mul_eq_mul_div, div_le_div_iff₀ (by positivity) (by norm_num)]
+    nlinarith
+  have hq0 : 0 ≤ κd dK + r * S dS := add_nonneg (hκd0 dK) (mul_nonneg hr0.le hM0)
+  have hq1 : κd dK + r * S dS < 1 := by linarith
+  refine ⟨r, hr0, κd dK + r * S dS, hq0, hq1, fun s hs hsr x hx k => ?_⟩
+  induction k with
+  | zero => intro t; simpa using hx t
+  | succ k ih =>
+    intro t
+    have hsk0 : 0 ≤ (κd dK + r * S dS) ^ k * s := mul_nonneg (pow_nonneg hq0 k) hs
+    have hskr : (κd dK + r * S dS) ^ k * s ≤ r :=
+      (mul_le_of_le_one_left hs (pow_le_one₀ hq0 hq1.le)).trans hsr
+    have hstep := h.dbmfMap_sub_le hxs hfxs hsk0 ih t
+    rw [Function.iterate_succ_apply']
+    have hb : κd t + (κd dK + r * S dS) ^ k * s * S t ≤ κd dK + r * S dS :=
+      add_le_add (hdK t) (mul_le_mul hskr (hdS t) (hload t).1.le hr0.le)
+    calc |P.dbmfMap (P.dbmfMap^[k] x) t - xs t|
+        ≤ (κd dK + r * S dS) ^ k * s * xs t * (κd t + (κd dK + r * S dS) ^ k * s * S t) := hstep
+      _ ≤ (κd dK + r * S dS) ^ k * s * xs t * (κd dK + r * S dS) :=
+          mul_le_mul_of_nonneg_left hb (mul_nonneg hsk0 (hxs t).1.le)
+      _ = (κd dK + r * S dS) ^ (k + 1) * s * xs t := by ring
+
+-- Under `Hyps`, `δ + β (d_avg + d_max) ≤ 1`, a class `p` of positive degree and a fixed point `xs`
+-- with `0 < xs < 1`: `xs` is Lyapunov stable in `ℝ^ι` and attracts every orbit from a ball around
+-- it, by `endemic_contraction`, as `‖x - xs‖ < s min_t xs_t` gives `|x_t - xs_t| ≤ s xs_t`.
+omit [DecidableEq ι] in
+private theorem Hyps.endemic_locally_stable (h : Hyps P) {p : ι} (hp : 1 ≤ P.deg p)
+    (hH2 : P.δ + P.β * (P.avgDegree + P.maxDegree) ≤ 1) {xs : ι → ℝ}
+    (hxs : ∀ d, 0 < xs d ∧ xs d < 1) (hfxs : P.dbmfMap xs = xs) :
+    (∀ ε > 0, ∃ η > 0, ∀ x : ι → ℝ, ‖x - xs‖ < η → ∀ k, ‖P.dbmfMap^[k] x - xs‖ < ε) ∧
+    ∃ η > 0, ∀ x : ι → ℝ, ‖x - xs‖ < η → Tendsto (fun k => P.dbmfMap^[k] x) atTop (𝓝 xs) := by
+  have : Nonempty ι := ⟨p⟩
+  obtain ⟨r, hr0, q, hq0, hq1, hcon⟩ := h.endemic_contraction hp hH2 hxs hfxs
+  obtain ⟨dm, hdm⟩ := Finite.exists_min xs
+  obtain ⟨dM, hdM⟩ := Finite.exists_max xs
+  have hm := (hxs dm).1
+  have hxM := (hxs dM).1
+  have hball : ∀ s, 0 ≤ s → ∀ x : ι → ℝ, ‖x - xs‖ < s * xs dm →
+      ∀ t, |x t - xs t| ≤ s * xs t := fun s hs x hx t => by
+    have := (norm_le_pi_norm (x - xs) t).trans_lt hx
+    rw [Pi.sub_apply, Real.norm_eq_abs] at this
+    exact this.le.trans (mul_le_mul_of_nonneg_left (hdm t) hs)
+  refine ⟨fun ε hε => ?_, ⟨r * xs dm, mul_pos hr0 hm, fun x hx => ?_⟩⟩
+  · set s := min r (ε / (2 * xs dM)) with hs_def
+    have hs : 0 < s := lt_min hr0 (by positivity)
+    refine ⟨s * xs dm, mul_pos hs hm, fun x hx k => ?_⟩
+    have hb := hcon s hs.le (min_le_left _ _) x (hball s hs.le x hx) k
+    rw [pi_norm_lt_iff hε]
+    intro t
+    rw [Pi.sub_apply, Real.norm_eq_abs]
+    have hxMne := hxM.ne'
+    calc |P.dbmfMap^[k] x t - xs t| ≤ q ^ k * s * xs t := hb t
+      _ ≤ 1 * s * xs dM :=
+          mul_le_mul (mul_le_mul_of_nonneg_right (pow_le_one₀ hq0 hq1.le) hs.le) (hdM t)
+            (hxs t).1.le (by rw [one_mul]; exact hs.le)
+      _ = s * xs dM := by ring
+      _ ≤ ε / (2 * xs dM) * xs dM := mul_le_mul_of_nonneg_right (min_le_right _ _) hxM.le
+      _ = ε / 2 := by field_simp
+      _ < ε := half_lt_self hε
+  · have hb := hcon r hr0.le le_rfl x (hball r hr0.le x hx)
+    refine tendsto_pi_nhds.2 fun t => ?_
+    have hlim : Tendsto (fun k : ℕ => q ^ k * r * xs t) atTop (𝓝 0) := by
+      have := (tendsto_pow_atTop_nhds_zero_of_lt_one hq0 hq1).mul_const (r * xs t)
+      simpa [mul_assoc] using this
+    rw [tendsto_iff_norm_sub_tendsto_zero]
+    exact squeeze_zero (fun k => norm_nonneg _)
+      (fun k => by rw [Real.norm_eq_abs]; exact hb k t) hlim
+
 /-! ### Above the threshold: monotonicity and global attraction -/
 
 -- Under `Hyps` and `δ + β n (d_avg + d_max) / (n - 1) ≤ 1`, `f` is monotone on the box.
@@ -860,7 +1322,8 @@ private theorem Hyps.iterate_mono (h : Hyps P)
   | zero => exact hxy
   | succ k ih =>
     rw [Function.iterate_succ_apply', Function.iterate_succ_apply']
-    exact h.monotone_on_box hE (h.mapsTo.iterate k hx) (h.mapsTo.iterate k hy) ih
+    exact h.monotone_on_box hE ((h.mapsTo (h.row_of hE)).iterate k hx)
+      ((h.mapsTo (h.row_of hE)).iterate k hy) ih
 
 -- Under `Hyps`, `f(c x) ≥ c f(x)` for `0 ≤ c ≤ 1` and `x` in the box.
 omit [DecidableEq ι] in
@@ -869,19 +1332,6 @@ private theorem Hyps.smul_le_dbmfMap_smul (h : Hyps P) {x : ι → ℝ} (hx : x 
   intro d
   have hB := h.mulVec_nonneg hx.1 d
   have key := mul_nonneg (mul_nonneg (mul_nonneg hc0 hB) (hx.1 d)) (sub_nonneg.2 hc1)
-  simp only [dbmfMap, mulVec_smul, Pi.smul_apply, smul_eq_mul]
-  nlinarith
-
--- Under `Hyps`, `f((1 + s) xs) ≤ (1 + s) xs` for `s ≥ 0` and an equilibrium `xs ≥ 0`.
-omit [DecidableEq ι] in
-private theorem Hyps.dbmfMap_smul_le (h : Hyps P) {xs : ι → ℝ} (hxs : 0 ≤ xs)
-    (hfxs : P.dbmfMap xs = xs) {s : ℝ} (hs : 0 ≤ s) :
-    P.dbmfMap ((1 + s) • xs) ≤ (1 + s) • xs := by
-  intro d
-  have hfe := congrFun hfxs d
-  have hB := h.mulVec_nonneg hxs d
-  simp only [dbmfMap] at hfe
-  have key := mul_nonneg (mul_nonneg (mul_nonneg (by linarith : (0 : ℝ) ≤ 1 + s) hs) (hxs d)) hB
   simp only [dbmfMap, mulVec_smul, Pi.smul_apply, smul_eq_mul]
   nlinarith
 
@@ -911,7 +1361,7 @@ private theorem Hyps.pos_iterate_two (h : Hyps P)
     · nlinarith [mul_nonneg (sub_nonneg.2 hz1) hBz.le]
     · rw [← hzd]
       linarith
-  have hfy := h.mapsTo hy
+  have hfy := h.mapsTo (h.row_of hE) hy
   apply step _ hfy p hp
   by_cases hq : ∃ q, 1 ≤ P.deg q ∧ 0 < y q
   · obtain ⟨q, hq, hyq⟩ := hq
@@ -930,7 +1380,7 @@ private theorem Hyps.monotone_iterate (h : Hyps P)
     (hz : z ∈ Icc (0 : ι → ℝ) 1) (hzf : z ≤ P.dbmfMap z) : Monotone fun j => P.dbmfMap^[j] z :=
   monotone_nat_of_le_succ fun j => by
     simp only [Function.iterate_succ_apply]
-    exact h.iterate_mono hE hz (h.mapsTo hz) hzf j
+    exact h.iterate_mono hE hz (h.mapsTo (h.row_of hE) hz) hzf j
 
 omit [DecidableEq ι] in
 private theorem Hyps.antitone_iterate (h : Hyps P)
@@ -938,7 +1388,7 @@ private theorem Hyps.antitone_iterate (h : Hyps P)
     (hz : z ∈ Icc (0 : ι → ℝ) 1) (hfz : P.dbmfMap z ≤ z) : Antitone fun j => P.dbmfMap^[j] z :=
   antitone_nat_of_succ_le fun j => by
     simp only [Function.iterate_succ_apply]
-    exact h.iterate_mono hE (h.mapsTo hz) hz hfz j
+    exact h.iterate_mono hE (h.mapsTo (h.row_of hE) hz) hz hfz j
 
 -- Under `Hyps`, `δ + β n (d_avg + d_max) / (n - 1) ≤ 1`, with a class of positive degree and
 -- `xs` with `0 < xs < 1` whose equilibria in the box are exactly `0` and `xs`: every orbit from
@@ -954,7 +1404,8 @@ private theorem Hyps.tendsto_endemic (h : Hyps P)
   have : Nonempty ι := ⟨p⟩
   have hxs_box : xs ∈ Icc (0 : ι → ℝ) 1 := ⟨fun d => (hxs d).1.le, fun d => (hxs d).2.le⟩
   have hfxs : P.dbmfMap xs = xs := (hfix xs hxs_box).2 (Or.inr rfl)
-  have hy2 : P.dbmfMap (P.dbmfMap y) ∈ Icc (0 : ι → ℝ) 1 := h.mapsTo (h.mapsTo hy)
+  have hy2 : P.dbmfMap (P.dbmfMap y) ∈ Icc (0 : ι → ℝ) 1 :=
+    h.mapsTo (h.row_of hE) (h.mapsTo (h.row_of hE) hy)
   have hy2pos := h.pos_iterate_two hE hp hy hy0
   obtain ⟨d0, hd0⟩ := Finite.exists_min fun d => P.dbmfMap (P.dbmfMap y) d / xs d
   set c := min 1 (P.dbmfMap (P.dbmfMap y) d0 / xs d0) with hc_def
@@ -1024,131 +1475,196 @@ private theorem Hyps.tendsto_endemic (h : Hyps P)
   refine (tendsto_add_atTop_iff_nat 2).1 (hy2lim.congr fun k => ?_)
   simp only [Function.iterate_succ_apply]
 
--- Under `Hyps`, `δ + β n (d_avg + d_max) / (n - 1) ≤ 1`, for nonempty `ι` and an equilibrium
--- `xs` with `0 < xs < 1`: `xs` is Lyapunov stable, as the order interval
--- `[(1 - s) xs, (1 + s) xs]` is invariant and contains a ball around `xs`.
-omit [DecidableEq ι] in
-private theorem Hyps.stable_endemic (h : Hyps P)
-    (hE : P.δ + P.β * P.n * (P.avgDegree + P.maxDegree) / (P.n - 1) ≤ 1) [Nonempty ι]
-    {xs : ι → ℝ} (hxs : ∀ d, 0 < xs d ∧ xs d < 1) (hfxs : P.dbmfMap xs = xs) :
-    ∀ ε > 0, ∃ η > 0, ∀ x : ι → ℝ, ‖x - xs‖ < η → ∀ k, ‖P.dbmfMap^[k] x - xs‖ < ε := by
-  intro ε hε
-  have hxs_box : xs ∈ Icc (0 : ι → ℝ) 1 := ⟨fun d => (hxs d).1.le, fun d => (hxs d).2.le⟩
-  obtain ⟨d0, hd0⟩ := Finite.exists_min xs
-  obtain ⟨d1, hd1⟩ := Finite.exists_max xs
-  have hmn := (hxs d0).1
-  have hmx := (hxs d1).2
-  have hmx0 := (hxs d1).1
-  set s := min (ε / 2) (min (1 / 2) ((1 - xs d1) / xs d1)) with hs_def
-  have hs : 0 < s := lt_min (half_pos hε) (lt_min (by norm_num) (div_pos (by linarith) hmx0))
-  have hs1 : s ≤ 1 / 2 := (min_le_right _ _).trans (min_le_left _ _)
-  have hsε : s < ε := (min_le_left _ _).trans_lt (half_lt_self hε)
-  have hsup : s * xs d1 ≤ 1 - xs d1 := by
-    have : s ≤ (1 - xs d1) / xs d1 := (min_le_right _ _).trans (min_le_right _ _)
-    rwa [le_div_iff₀ hmx0] at this
-  refine ⟨s * xs d0, mul_pos hs hmn, fun x hx k => ?_⟩
-  have hxd : ∀ d, |x d - xs d| < s * xs d0 := fun d => by
-    have := (norm_le_pi_norm (x - xs) d).trans_lt hx
-    simpa [Real.norm_eq_abs] using this
-  have hlo : (1 - s) • xs ≤ x := fun d => by
-    have := abs_lt.1 (hxd d)
-    simp only [Pi.smul_apply, smul_eq_mul]
-    nlinarith [hd0 d]
-  have hhi : x ≤ (1 + s) • xs := fun d => by
-    have := abs_lt.1 (hxd d)
-    simp only [Pi.smul_apply, smul_eq_mul]
-    nlinarith [hd0 d]
-  have hlo_box : (1 - s) • xs ∈ Icc (0 : ι → ℝ) 1 :=
-    ⟨fun d => by
-      simp only [Pi.zero_apply, Pi.smul_apply, smul_eq_mul]
-      nlinarith [(hxs d).1],
-     fun d => by
-      simp only [Pi.one_apply, Pi.smul_apply, smul_eq_mul]
-      nlinarith [(hxs d).1, (hxs d).2]⟩
-  have hhi_box : (1 + s) • xs ∈ Icc (0 : ι → ℝ) 1 :=
-    ⟨fun d => by
-      simp only [Pi.zero_apply, Pi.smul_apply, smul_eq_mul]
-      nlinarith [(hxs d).1],
-     fun d => by
-      simp only [Pi.one_apply, Pi.smul_apply, smul_eq_mul]
-      nlinarith [hd1 d, (hxs d).1]⟩
-  have hx_box : x ∈ Icc (0 : ι → ℝ) 1 := ⟨hlo_box.1.trans hlo, hhi.trans hhi_box.2⟩
-  have hsub : (1 - s) • xs ≤ P.dbmfMap ((1 - s) • xs) := by
-    simpa [hfxs] using h.smul_le_dbmfMap_smul hxs_box (by linarith) (by linarith)
-  have hsuper := h.dbmfMap_smul_le hxs_box.1 hfxs hs.le
-  have a1 := (h.monotone_iterate hE hlo_box hsub (Nat.zero_le k)).trans
-    (h.iterate_mono hE hlo_box hx_box hlo k)
-  have a2 := (h.iterate_mono hE hx_box hhi_box hhi k).trans
-    (h.antitone_iterate hE hhi_box hsuper (Nat.zero_le k))
-  rw [pi_norm_lt_iff hε]
-  intro d
-  have b1 := a1 d
-  have b2 := a2 d
-  simp only [Function.iterate_zero, id, Pi.smul_apply, smul_eq_mul] at b1 b2
-  rw [Pi.sub_apply, Real.norm_eq_abs, abs_lt]
-  constructor <;> nlinarith [(hxs d).1, (hxs d).2]
-
 end Parameters
 
 open Parameters
 
 /-- **Spectral threshold for the activity-driven SIS DBMF map.** Let `P` be parameters of the
 activity-driven SIS epidemic on a finite type `ι` of degree classes, with `0 < δ ≤ 1`, `β > 0`,
-`0 < π_{d,S} ≤ 1` and `0 < π_{d,X} ≤ 1`, fractions `m_d > 0` with `∑_d m_d = 1`, degrees
-`deg d < n`, and `β n (d_avg + d_max) / (n - 1) ≤ 1`, where `d_avg = ∑_d m_d deg d`
-(`avgDegree`) and `d_max` is the largest degree (`maxDegree`); divisions use the convention
-`x / 0 = 0`, so for `n = 1`, where every degree is `0`, the two conditions read `0 ≤ 1` and
-`δ ≤ 1`. Let `f` be the DBMF map (`dbmfMap`), `F` the threshold matrix (`thresholdMatrix`), and
+`0 < π_{d,S} ≤ 1` and `0 < π_{d,X} ≤ 1`, fractions `m_d > 0` with `∑_d m_d = 1`, and degrees
+`deg d < n`. Let `f` be the DBMF map (`dbmfMap`), `F` the threshold matrix (`thresholdMatrix`),
 `ρ(F)` the largest modulus of a complex eigenvalue of `F`
-(`spectralRadius ℂ (F.map (algebraMap ℝ ℂ))`). Then `f` maps the box `[0, 1]^ι` into itself,
-and:
+(`spectralRadius ℂ (F.map (algebraMap ℝ ℂ))`), `d_avg = ∑_d m_d deg d` (`avgDegree`) and `d_max`
+the largest degree (`maxDegree`). Norms are sup norms. Then:
 
-1. if `ρ(F) ≤ 1`, then `0` is the only `x` in the box with `f x = x`; for every `ε > 0` there is
-   `η > 0` such that every orbit `k ↦ f^[k] x` with `x` in the box and `‖x‖ < η` (the sup norm)
-   has `‖f^[k] x‖ < ε` for all `k`; and every orbit starting in the box tends to `0`;
-2. if `ρ(F) > 1`, then there is `x*` with `0 < x*_d < 1` for every class `d` such that the `x`
-   in the box with `f x = x` are exactly `0` and `x*`; and if moreover
-   `δ + β n (d_avg + d_max) / (n - 1) ≤ 1`, then for every `ε > 0` there is `η > 0` such that
-   every `x : ι → ℝ` with `‖x - x*‖ < η` has `‖f^[k] x - x*‖ < ε` for all `k`, and every orbit
-   starting in the box at a state other than `0` tends to `x*`.
+1. if `ρ(F) ≤ 1`, then `0` is the only `x` in the box `[0, 1]^ι` with `f x = x`, and it is
+   locally asymptotically stable relative to the box: for every `ε > 0` there is `η > 0` such
+   that every orbit `k ↦ f^[k] x` with `x` in the box and `‖x‖ < η` has `‖f^[k] x‖ < ε` for all
+   `k`, and there is `η > 0` such that every orbit starting in the box at a state `x` with
+   `‖x‖ < η` tends to `0`;
+2. if `ρ(F) > 1`, then there is `x*` in the box with `x*_d > 0` for every class `d` such that the
+   `x` in the box with `f x = x` are exactly `0` and `x*`; and if moreover
+   `δ + β (d_avg + d_max) ≤ 1`, then `x*` is locally asymptotically stable relative to the box:
+   for every `ε > 0` there is `η > 0` such that every orbit starting in the box at a state `x`
+   with `‖x - x*‖ < η` has `‖f^[k] x - x*‖ < ε` for all `k`, and there is `η > 0` such that every
+   orbit starting in the box at a state `x` with `‖x - x*‖ < η` tends to `x*`.
 
 Source: A. R. Hota, T. Sneh and K. Gupta, arXiv:2011.00445v2, Proposition 4.4, for the DBMF
-approximation (4.3) of Definition 4.3 with the degrees and fractions of Section 2. The source
-states it under `β (d_avg + d_max) ≤ 1` and, for the stability of `x*`, under
-`δ + β (d_avg + d_max) ≤ 1`, for degrees in `{1, 2, …, d_max}`; its proof (Appendix A.2.2)
-reduces it to Theorem A.2 after bounding the row sums of `F - (1 - δ) I` with `n / (n - 1)`
-replaced by `1`. The factor `n / (n - 1)` in the two conditions and classes of degree `0` are not
-in the source, which does not define its stability notions. -/
+approximation (4.3) of Definition 4.3 with the degrees and fractions of Section 2, which calls
+`0` and `x*` asymptotically stable, in the box, without defining stability; they are read here
+as locally asymptotically stable relative to the box. The source states the proposition under
+`β (d_avg + d_max) ≤ 1`, and `δ + β (d_avg + d_max) ≤ 1` for the stability of `x*`; the first is
+not needed here, and the second is the condition of item 2. It also states that the box is
+invariant, that every orbit from the box tends to `0` when `ρ(F) ≤ 1`, and that every orbit
+from the box other than `0` tends to `x*`, from a theorem whose hypotheses make the box invariant,
+after bounding the row sums of `F - (1 - δ) I` "where we assume n ≃ n−1" (Appendix A.2.2). Under
+the source's conditions the box need not be invariant (see the test file), and these clauses are
+proved here only under `β n (d_avg + d_max) / (n - 1) ≤ 1` and
+`δ + β n (d_avg + d_max) / (n - 1) ≤ 1`, in `dbmf_mapsTo_box`, `dbmf_disease_free_attracts` and
+`dbmf_endemic_attracts`. Derived here, and not stated in the source, are `x*_d < 1`
+(`dbmf_equilibrium_lt_one`) and the stability of `x*` for perturbations anywhere in `ℝ^ι`
+(`dbmf_endemic_stable`). The source also assumes `β ≤ 1` and takes the classes to be the
+occurring degrees `D ⊂ {1, 2, …, d_max}`, which are distinct (its Section 2); the theorem holds
+without these: `β > 1` is allowed, and classes may have degree `0` or share a degree. -/
 theorem dbmf_threshold {ι : Type*} [Fintype ι] [DecidableEq ι] (P : Parameters ι)
     (hδ : 0 < P.δ) (hδ1 : P.δ ≤ 1) (hβ : 0 < P.β)
     (hπS : ∀ d, 0 < P.πS d ∧ P.πS d ≤ 1) (hπX : ∀ d, 0 < P.πX d ∧ P.πX d ≤ 1)
-    (hm : ∀ d, 0 < P.m d) (hm1 : ∑ d, P.m d = 1) (hdeg : ∀ d, P.deg d < P.n)
-    (hrow : P.β * P.n * (P.avgDegree + P.maxDegree) / (P.n - 1) ≤ 1) :
-    MapsTo P.dbmfMap (Icc 0 1) (Icc 0 1) ∧
+    (hm : ∀ d, 0 < P.m d) (hm1 : ∑ d, P.m d = 1) (hdeg : ∀ d, P.deg d < P.n) :
     (spectralRadius ℂ (P.thresholdMatrix.map (algebraMap ℝ ℂ)) ≤ 1 →
       (∀ x ∈ Icc (0 : ι → ℝ) 1, P.dbmfMap x = x ↔ x = 0) ∧
       (∀ ε > 0, ∃ η > 0, ∀ x ∈ Icc (0 : ι → ℝ) 1, ‖x‖ < η → ∀ k, ‖P.dbmfMap^[k] x‖ < ε) ∧
-      ∀ x ∈ Icc (0 : ι → ℝ) 1, Tendsto (fun k => P.dbmfMap^[k] x) atTop (𝓝 0)) ∧
+      ∃ η > 0, ∀ x ∈ Icc (0 : ι → ℝ) 1, ‖x‖ < η →
+        Tendsto (fun k => P.dbmfMap^[k] x) atTop (𝓝 0)) ∧
     (1 < spectralRadius ℂ (P.thresholdMatrix.map (algebraMap ℝ ℂ)) →
-      ∃ xs : ι → ℝ, (∀ d, 0 < xs d ∧ xs d < 1) ∧
+      ∃ xs ∈ Icc (0 : ι → ℝ) 1, (∀ d, 0 < xs d) ∧
         (∀ x ∈ Icc (0 : ι → ℝ) 1, P.dbmfMap x = x ↔ x = 0 ∨ x = xs) ∧
-        (P.δ + P.β * P.n * (P.avgDegree + P.maxDegree) / (P.n - 1) ≤ 1 →
-          (∀ ε > 0, ∃ η > 0, ∀ x : ι → ℝ, ‖x - xs‖ < η → ∀ k, ‖P.dbmfMap^[k] x - xs‖ < ε) ∧
-          ∀ x ∈ Icc (0 : ι → ℝ) 1, x ≠ 0 → Tendsto (fun k => P.dbmfMap^[k] x) atTop (𝓝 xs))) := by
+        (P.δ + P.β * (P.avgDegree + P.maxDegree) ≤ 1 →
+          (∀ ε > 0, ∃ η > 0, ∀ x ∈ Icc (0 : ι → ℝ) 1, ‖x - xs‖ < η →
+            ∀ k, ‖P.dbmfMap^[k] x - xs‖ < ε) ∧
+          ∃ η > 0, ∀ x ∈ Icc (0 : ι → ℝ) 1, ‖x - xs‖ < η →
+            Tendsto (fun k => P.dbmfMap^[k] x) atTop (𝓝 xs))) := by
   have h : Hyps P := ⟨hδ, hδ1, hβ, fun d => (hπS d).1, fun d => (hπS d).2, fun d => (hπX d).1,
-    fun d => (hπX d).2, hm, hm1, hdeg, hrow⟩
+    fun d => (hπX d).2, hm, hm1, hdeg⟩
   have : Nonempty ι := by
     by_contra hc
     rw [not_nonempty_iff] at hc
     simp at hm1
-  refine ⟨h.mapsTo, h.below, fun hρ => ?_⟩
+  refine ⟨fun hρ => ⟨fun x hx => ⟨h.eq_zero_of_fixed hρ hx.1, fun hx0 => hx0 ▸ dbmfMap_zero⟩,
+    h.stable_zero hρ, h.attracts_zero hρ⟩, fun hρ => ?_⟩
   obtain ⟨p, hp⟩ : ∃ p, 1 ≤ P.deg p := by
     by_contra hc
     push Not at hc
     exact (h.spectralRadius_le_one_of_forall fun d => by have := hc d; omega).not_gt hρ
   obtain ⟨xs, hxs, hfix⟩ := h.above hp hρ
-  have hxs_box : xs ∈ Icc (0 : ι → ℝ) 1 := ⟨fun d => (hxs d).1.le, fun d => (hxs d).2.le⟩
-  exact ⟨xs, hxs, hfix, fun hE => ⟨h.stable_endemic hE hxs ((hfix xs hxs_box).2 (Or.inr rfl)),
-    fun x hx hx0 => h.tendsto_endemic hE hp hxs hfix hx hx0⟩⟩
+  have hbox : xs ∈ Icc (0 : ι → ℝ) 1 := ⟨fun d => (hxs d).1.le, fun d => (hxs d).2.le⟩
+  have hfxs : P.dbmfMap xs = xs := (hfix xs hbox).2 (Or.inr rfl)
+  refine ⟨xs, hbox, fun d => (hxs d).1, hfix, fun hH2 => ?_⟩
+  obtain ⟨hst, η, hη, hat⟩ := h.endemic_locally_stable hp hH2 hxs hfxs
+  refine ⟨fun ε hε => ?_, η, hη, fun x _ hx => hat x hx⟩
+  obtain ⟨η', hη', hst'⟩ := hst ε hε
+  exact ⟨η', hη', fun x _ hx k => hst' x hx k⟩
+
+/-- **The box is invariant under the activity-driven SIS DBMF map.** Let `P` be parameters of the
+activity-driven SIS epidemic with the hypotheses of `dbmf_threshold` and
+`β n (d_avg + d_max) / (n - 1) ≤ 1`, where `d_avg = ∑_d m_d deg d` (`avgDegree`) and `d_max` is
+the largest degree (`maxDegree`); divisions use the convention `x / 0 = 0`, so for `n = 1`, where
+every degree is `0`, the condition reads `0 ≤ 1`. Then the DBMF map (`dbmfMap`) sends the box
+`[0, 1]^ι` into itself: each row sum of `B` is at most `β n (d_avg + d_max) / (n - 1)`.
+
+Derived here, not the source's: Proposition 4.4 of A. R. Hota, T. Sneh and K. Gupta,
+arXiv:2011.00445v2, states the invariance under `β (d_avg + d_max) ≤ 1`, under which it fails:
+in the test file, `n = 3`, one class of degree `1` and `π_{d,S} = π_{d,X} = 1`, with `β = 1/2` and
+`δ = 1/10000`, send `9/10` to `1.00116`. -/
+theorem dbmf_mapsTo_box {ι : Type*} [Fintype ι] (P : Parameters ι)
+    (hδ : 0 < P.δ) (hδ1 : P.δ ≤ 1) (hβ : 0 < P.β)
+    (hπS : ∀ d, 0 < P.πS d ∧ P.πS d ≤ 1) (hπX : ∀ d, 0 < P.πX d ∧ P.πX d ≤ 1)
+    (hm : ∀ d, 0 < P.m d) (hm1 : ∑ d, P.m d = 1) (hdeg : ∀ d, P.deg d < P.n)
+    (hrow : P.β * P.n * (P.avgDegree + P.maxDegree) / (P.n - 1) ≤ 1) :
+    MapsTo P.dbmfMap (Icc 0 1) (Icc 0 1) :=
+  Hyps.mapsTo ⟨hδ, hδ1, hβ, fun d => (hπS d).1, fun d => (hπS d).2, fun d => (hπX d).1,
+    fun d => (hπX d).2, hm, hm1, hdeg⟩ hrow
+
+/-- **Below the threshold every orbit from the box tends to `0`.** Let `P` be parameters of the
+activity-driven SIS epidemic with the hypotheses of `dbmf_mapsTo_box`, and let `ρ(F) ≤ 1`, with
+`F` and `ρ(F)` as in `dbmf_threshold`. Then every orbit `k ↦ f^[k] x` of the DBMF map `f`
+(`dbmfMap`) starting in the box `[0, 1]^ι` tends to `0`. With `dbmf_threshold`, `0` is then
+asymptotically stable relative to the box, with domain of attraction the box.
+
+Derived here, not the source's: Proposition 4.4 of A. R. Hota, T. Sneh and K. Gupta,
+arXiv:2011.00445v2, states it under `β (d_avg + d_max) ≤ 1`, under which the box need not be
+invariant; the proof here, by a Lyapunov function on the compact box, uses the invariance. -/
+theorem dbmf_disease_free_attracts {ι : Type*} [Fintype ι] [DecidableEq ι] (P : Parameters ι)
+    (hδ : 0 < P.δ) (hδ1 : P.δ ≤ 1) (hβ : 0 < P.β)
+    (hπS : ∀ d, 0 < P.πS d ∧ P.πS d ≤ 1) (hπX : ∀ d, 0 < P.πX d ∧ P.πX d ≤ 1)
+    (hm : ∀ d, 0 < P.m d) (hm1 : ∑ d, P.m d = 1) (hdeg : ∀ d, P.deg d < P.n)
+    (hrow : P.β * P.n * (P.avgDegree + P.maxDegree) / (P.n - 1) ≤ 1)
+    (hρ : spectralRadius ℂ (P.thresholdMatrix.map (algebraMap ℝ ℂ)) ≤ 1) :
+    ∀ x ∈ Icc (0 : ι → ℝ) 1, Tendsto (fun k => P.dbmfMap^[k] x) atTop (𝓝 0) := by
+  have h : Hyps P := ⟨hδ, hδ1, hβ, fun d => (hπS d).1, fun d => (hπS d).2, fun d => (hπX d).1,
+    fun d => (hπX d).2, hm, hm1, hdeg⟩
+  have : Nonempty ι := by
+    by_contra hc
+    rw [not_nonempty_iff] at hc
+    simp at hm1
+  exact (h.below hrow hρ).2.2
+
+/-- **Every orbit from the box other than `0` tends to the endemic equilibrium.** Let `P` be
+parameters of the activity-driven SIS epidemic with the hypotheses of `dbmf_threshold` and
+`δ + β n (d_avg + d_max) / (n - 1) ≤ 1`, with `d_avg` and `d_max` as in `dbmf_mapsTo_box`, and let
+`x* ≠ 0` be in the box `[0, 1]^ι` with `f x* = x*`, where `f` is the DBMF map (`dbmfMap`); by
+`dbmf_threshold` there is such an `x*` exactly when `ρ(F) > 1`, and it is the endemic
+equilibrium. Then every orbit starting in the box at a state other than `0` tends to `x*`. With
+`dbmf_threshold`, under whose condition `δ + β (d_avg + d_max) ≤ 1` this one falls, `x*` is then
+asymptotically stable relative to the box, with domain of attraction the box without `0`.
+
+Derived here, not the source's: Proposition 4.4 of A. R. Hota, T. Sneh and K. Gupta,
+arXiv:2011.00445v2, states it under `δ + β (d_avg + d_max) ≤ 1`, under which the box need not be
+invariant (test file); the proof here, which uses that `f` maps the box into itself monotonically,
+needs the factor `n / (n - 1)`. -/
+theorem dbmf_endemic_attracts {ι : Type*} [Fintype ι] (P : Parameters ι)
+    (hδ : 0 < P.δ) (hδ1 : P.δ ≤ 1) (hβ : 0 < P.β)
+    (hπS : ∀ d, 0 < P.πS d ∧ P.πS d ≤ 1) (hπX : ∀ d, 0 < P.πX d ∧ P.πX d ≤ 1)
+    (hm : ∀ d, 0 < P.m d) (hm1 : ∑ d, P.m d = 1) (hdeg : ∀ d, P.deg d < P.n)
+    (hE : P.δ + P.β * P.n * (P.avgDegree + P.maxDegree) / (P.n - 1) ≤ 1)
+    {xs : ι → ℝ} (hxs : xs ∈ Icc (0 : ι → ℝ) 1) (hxs0 : xs ≠ 0) (hfxs : P.dbmfMap xs = xs) :
+    ∀ x ∈ Icc (0 : ι → ℝ) 1, x ≠ 0 → Tendsto (fun k => P.dbmfMap^[k] x) atTop (𝓝 xs) := by
+  have h : Hyps P := ⟨hδ, hδ1, hβ, fun d => (hπS d).1, fun d => (hπS d).2, fun d => (hπX d).1,
+    fun d => (hπX d).2, hm, hm1, hdeg⟩
+  obtain ⟨p, hp⟩ := h.exists_deg_pos_of_fixed hxs0 hfxs
+  obtain ⟨hxs', hfix⟩ := h.endemic_of_fixed hxs hxs0 hfxs
+  exact fun x hx hx0 => h.tendsto_endemic hE hp hxs' hfix hx hx0
+
+/-- **The endemic equilibrium is locally asymptotically stable in `ℝ^ι`.** Let `P` be parameters of
+the activity-driven SIS epidemic with the hypotheses of `dbmf_threshold` and
+`δ + β (d_avg + d_max) ≤ 1`, with `d_avg` and `d_max` as in `dbmf_mapsTo_box`, and let `x* ≠ 0`
+be in the box `[0, 1]^ι` with `f x* = x*`, where `f` is the DBMF map (`dbmfMap`); by
+`dbmf_threshold` there is such an `x*` exactly when `ρ(F) > 1`, and it is the endemic
+equilibrium. Then `x*` is locally asymptotically stable for perturbations anywhere in `ℝ^ι`: for
+every `ε > 0` there is `η > 0` such that every `x : ι → ℝ` with `‖x - x*‖ < η` (the sup norm) has
+`‖f^[k] x - x*‖ < ε` for all `k`, and there is `η > 0` such that every orbit starting at a state
+`x : ι → ℝ` with `‖x - x*‖ < η` tends to `x*`. `dbmf_threshold` states this for orbits starting
+in the box.
+
+Derived here, not the source's: Proposition 4.4 of A. R. Hota, T. Sneh and K. Gupta,
+arXiv:2011.00445v2, calls `x*` asymptotically stable, with domain of attraction
+`[0, 1]^{|D|} \ {0}`, without defining stability. -/
+theorem dbmf_endemic_stable {ι : Type*} [Fintype ι] (P : Parameters ι)
+    (hδ : 0 < P.δ) (hδ1 : P.δ ≤ 1) (hβ : 0 < P.β)
+    (hπS : ∀ d, 0 < P.πS d ∧ P.πS d ≤ 1) (hπX : ∀ d, 0 < P.πX d ∧ P.πX d ≤ 1)
+    (hm : ∀ d, 0 < P.m d) (hm1 : ∑ d, P.m d = 1) (hdeg : ∀ d, P.deg d < P.n)
+    (hH2 : P.δ + P.β * (P.avgDegree + P.maxDegree) ≤ 1)
+    {xs : ι → ℝ} (hxs : xs ∈ Icc (0 : ι → ℝ) 1) (hxs0 : xs ≠ 0) (hfxs : P.dbmfMap xs = xs) :
+    (∀ ε > 0, ∃ η > 0, ∀ x : ι → ℝ, ‖x - xs‖ < η → ∀ k, ‖P.dbmfMap^[k] x - xs‖ < ε) ∧
+    ∃ η > 0, ∀ x : ι → ℝ, ‖x - xs‖ < η → Tendsto (fun k => P.dbmfMap^[k] x) atTop (𝓝 xs) := by
+  have h : Hyps P := ⟨hδ, hδ1, hβ, fun d => (hπS d).1, fun d => (hπS d).2, fun d => (hπX d).1,
+    fun d => (hπX d).2, hm, hm1, hdeg⟩
+  obtain ⟨p, hp⟩ := h.exists_deg_pos_of_fixed hxs0 hfxs
+  exact h.endemic_locally_stable hp hH2 (h.endemic_of_fixed hxs hxs0 hfxs).1 hfxs
+
+/-- **Equilibria of the activity-driven SIS DBMF map lie below `1`.** For parameters `P` with
+`δ ≠ 0`, every `x` in the box `[0, 1]^ι` with `f x = x`, where `f` is the DBMF map (`dbmfMap`),
+has `x_d < 1` for every class `d`: at a fixed point `δ x_d = (1 - x_d) (B x)_d`, so `x_d = 1`
+would make `δ = 0`. With `dbmf_threshold`, the endemic equilibrium `x*` has `0 < x*_d < 1`; this
+needs no other hypothesis.
+
+Derived here, not stated in the source: Proposition 4.4 of A. R. Hota, T. Sneh and K. Gupta,
+arXiv:2011.00445v2, states `x*_d > 0` only. -/
+theorem dbmf_equilibrium_lt_one {ι : Type*} [Fintype ι] (P : Parameters ι) (hδ : P.δ ≠ 0)
+    {x : ι → ℝ} (hx : x ∈ Icc (0 : ι → ℝ) 1) (hfx : P.dbmfMap x = x) (d : ι) : x d < 1 := by
+  refine lt_of_le_of_ne (hx.2 d) fun h1 => hδ ?_
+  have h1' : x d = 1 := h1
+  have h := congrFun hfx d
+  simp only [dbmfMap, h1'] at h
+  linarith
 
 end Domains.Biology.Epidemiology.ActivityDrivenSIS
