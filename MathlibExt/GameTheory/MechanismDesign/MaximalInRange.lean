@@ -24,10 +24,12 @@ and the rule takes values in the subtype `R`, so neither the range nor membershi
 depend on any report.
 
 Charging Groves payments with pivot terms that do not depend on an agent's own report makes
-an MIR rule dominant-strategy incentive compatible. The proof uses only that the alternative
-chosen after a deviation is in the same range `R`, so the truthful choice has at least its
-welfare under the true valuations. It does not need the deviation outcome to maximize
-anything under the true valuations.
+an MIR rule dominant-strategy incentive compatible. This is the affine-maximizer theorem
+(Nisan 2007, §9.5.3, Definition 9.30 and Proposition 9.31) at unit weights and zero offsets;
+the VCG theorem (Nisan 2007, Theorem 9.17) is the case where the range is every alternative.
+The proof uses only that the alternative chosen after a deviation is in the same range `R`,
+so the truthful choice has at least its welfare under the true valuations. It does not need
+the deviation outcome to maximize anything under the true valuations.
 
 The fixed range cannot be dropped. `IsMaximalInMenu` lets the set of alternatives (the
 *menu*) depend on the reports. With a single agent and a menu that is a singleton chosen from
@@ -44,9 +46,11 @@ false report gets an outcome it values at `1`, both at Groves price `0`.
   outcomes `A × (ι → ℝ)` and quasilinear utilities (`IsDominantStrategyIncentiveCompatible`).
 * `isMaximalInRange_iff_maximizesScore`, `IsMaximalInRange.isAffineMaximizer`: MIR is affine
   maximization at unit weights and zero offsets.
-* `rangeClarkePivot`, `IsMaximalInRange.rangeClarkePayment_nonneg`,
-  `IsMaximalInRange.rangeClarke_utility_nonneg`: Clarke pivot terms taken over a finite range
-  give nonnegative payments and, for nonnegative valuations, nonnegative truthful utilities.
+* `rangeClarkePivot`, `rangeClarkePayment_nonneg`,
+  `IsMaximalInRange.rangeClarke_utility_nonneg`: the Clarke pivot term over a finite range is
+  `VCG.clarkePivot` for the valuations restricted to the range, so `VCG.clarkePivot_independent`,
+  `VCG.clarkePayment_nonneg` and `VCG.clarke_utility_nonneg` give own-report independence,
+  nonnegative payments and, for nonnegative valuations, nonnegative truthful utilities.
 * `singletonMenuRule_isMaximalInMenu`, `singletonMenuRule_not_isIncentiveCompatible`,
   `singletonMenuRule_not_isMaximalInRange`: with report-dependent singleton menus, a rule
   can maximize welfare in every menu and still allow a profitable lie at Groves price `0`;
@@ -56,7 +60,9 @@ false report gets an outcome it values at `1`, both at Groves price `0`.
 
 * N. Nisan, "Introduction to mechanism design (for computer scientists)", Chapter 9 of
   N. Nisan, T. Roughgarden, É. Tardos and V. V. Vazirani (eds.), *Algorithmic Game Theory*,
-  Cambridge University Press, 2007, §9.3.3, Definition 9.16 and Theorem 9.17, and §9.5.3.
+  Cambridge University Press, 2007, §9.3.3, Definition 9.16 and Theorem 9.17 (the full range),
+  and §9.5.3, pp. 227–228, Definition 9.30 and Proposition 9.31 (affine maximizers over a
+  subrange).
 * R. Lavi, "Computationally efficient approximation mechanisms", Chapter 12 of
   *Algorithmic Game Theory*, 2007, §12.3.1 (maximal-in-range mechanisms).
 * S. Dughmi, "A truthful randomized mechanism for combinatorial public projects via convex
@@ -126,8 +132,8 @@ theorem IsMaximalInRange.grovesPayment_truthful {R : Set A} {f : (ι → A → �
   VCG.grovesPayment_truthful (f := fun u ↦ (f u : A)) hh i v w
     (hf.welfare_le v (Function.update v i w))
 
-/-- **MIR with Groves payments is incentive compatible** (Nisan 2007, Theorem 9.17, for the
-welfare maximum over a fixed range; Lavi 2007, §12.3.1). -/
+/-- **MIR with Groves payments is incentive compatible** (Nisan 2007, §9.5.3, Proposition 9.31,
+at unit weights and zero offsets; Lavi 2007, §12.3.1). -/
 theorem IsMaximalInRange.isIncentiveCompatible {R : Set A} {f : (ι → A → ℝ) → R}
     (hf : IsMaximalInRange R f) {h : ι → (ι → A → ℝ) → ℝ} (hh : VCG.IndependentOfOwn h) :
     VCG.IsIncentiveCompatible (fun u ↦ (f u : A)) (VCG.grovesPayment (fun u ↦ (f u : A)) h) :=
@@ -165,38 +171,49 @@ section RangeClarke
 
 variable (R : Set A) [Fintype R] [Nonempty R]
 
-/-- **Clarke pivot over the range.** `max_{b ∈ R} ∑_{j ≠ i} v j b`, the best welfare the other
-agents could get within the fixed range. -/
-noncomputable def rangeClarkePivot (i : ι) (v : ι → A → ℝ) : ℝ :=
-  (univ : Finset R).sup' univ_nonempty fun b ↦ VCG.othersWelfare v i (b : A)
+omit [Fintype ι] [DecidableEq ι] [Fintype R] [Nonempty R] in
+/-- **Valuations restricted to the range.** Each agent's valuation, as a function on `R`. -/
+def restrictProfile (v : ι → A → ℝ) : ι → R → ℝ := fun j b ↦ v j (b : A)
 
-/-- The range Clarke pivot ignores the own report. -/
+omit [Fintype ι] [Fintype R] [Nonempty R] in
+theorem restrictProfile_update (v : ι → A → ℝ) (i : ι) (w : A → ℝ) :
+    restrictProfile R (Function.update v i w) =
+      Function.update (restrictProfile R v) i fun b ↦ w (b : A) := by
+  funext j b
+  by_cases hj : j = i
+  · subst hj
+    simp [restrictProfile]
+  · simp [restrictProfile, Function.update_of_ne hj]
+
+/-- **Clarke pivot over the range.** `max_{b ∈ R} ∑_{j ≠ i} v j b`, the best welfare the other
+agents could get within the fixed range: `VCG.clarkePivot` on the alternatives `R`, for the
+restricted valuations. -/
+noncomputable def rangeClarkePivot (i : ι) (v : ι → A → ℝ) : ℝ :=
+  VCG.clarkePivot i (restrictProfile R v)
+
+/-- The range Clarke pivot ignores the own report (`VCG.clarkePivot_independent`). -/
 theorem rangeClarkePivot_independent : VCG.IndependentOfOwn (rangeClarkePivot (ι := ι) R) := by
   intro i v w
-  simp only [rangeClarkePivot, VCG.othersWelfare_update]
+  simp only [rangeClarkePivot, restrictProfile_update]
+  exact VCG.clarkePivot_independent i (restrictProfile R v) _
 
 variable {R}
 
 /-- **No positive transfers.** With range Clarke payments every agent pays a nonnegative
-amount. -/
+amount: `VCG.clarkePayment_nonneg` for the rule constantly equal to `f v`, at the restricted
+valuations. -/
 theorem rangeClarkePayment_nonneg (f : (ι → A → ℝ) → R) (v : ι → A → ℝ) (i : ι) :
-    0 ≤ VCG.grovesPayment (fun u ↦ (f u : A)) (rangeClarkePivot R) v i := by
-  unfold VCG.grovesPayment rangeClarkePivot
-  have := le_sup' (fun b : R ↦ VCG.othersWelfare v i (b : A)) (mem_univ (f v))
-  linarith
+    0 ≤ VCG.grovesPayment (fun u ↦ (f u : A)) (rangeClarkePivot R) v i :=
+  VCG.clarkePayment_nonneg (fun _ ↦ f v) (restrictProfile R v) i
 
 /-- **Individual rationality.** For an MIR rule with range Clarke payments and nonnegative
-valuations, every truthful agent gets a nonnegative utility. -/
+valuations, every truthful agent gets a nonnegative utility: `VCG.clarke_utility_nonneg` for the
+rule constantly equal to `f v`, at the restricted valuations. -/
 theorem IsMaximalInRange.rangeClarke_utility_nonneg {f : (ι → A → ℝ) → R}
     (hf : IsMaximalInRange R f) {v : ι → A → ℝ} (hv : ∀ i a, 0 ≤ v i a) (i : ι) :
-    0 ≤ v i (f v : A) - VCG.grovesPayment (fun u ↦ (f u : A)) (rangeClarkePivot R) v i := by
-  unfold VCG.grovesPayment rangeClarkePivot
-  obtain ⟨b, -, hb⟩ :=
-    exists_mem_eq_sup' (univ_nonempty (α := R)) fun b : R ↦ VCG.othersWelfare v i (b : A)
-  rw [hb]
-  have h1 := hf v b
-  rw [VCG.welfare_eq v i, VCG.welfare_eq v i] at h1
-  linarith [hv i b]
+    0 ≤ v i (f v : A) - VCG.grovesPayment (fun u ↦ (f u : A)) (rangeClarkePivot R) v i :=
+  VCG.clarke_utility_nonneg (f := fun _ ↦ f v) (v := restrictProfile R v) (hf v)
+    (fun j b ↦ hv j b) i
 
 end RangeClarke
 
