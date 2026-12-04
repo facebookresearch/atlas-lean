@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/NumberTheory/SmallSumsetBasis.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "2cb88469ae81a185fc54d9b7727d51e23da2ee017923c8814fc2f4c50dcb6af2", "rationale": "Prove the Erdős Problem 806 statement imported in Atlas pull request #1911. Move the unchanged proposition and its proof to MathlibExt, and retain the original WantedExt import as a public compatibility shim. Also: restore the statement's source notes and cite the stronger published quantitative bound separately from the uniform little-o theorem proved here."}
+  ]
+}
