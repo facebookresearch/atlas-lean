@@ -63,7 +63,7 @@ convergence of invasion data to the minimal front are
   `n ∈ [v*_α, 1]` with `n - F(n) n / α = u` (`stemDensity`). Outside `α > 0` and `u ∈ [0, 1]`,
   `totalDensity` is `0` by convention, and `vStar F α` is `0` for `α ≤ 0`.
 * `invasionSpeed d α = 2 √(d min(α, 1))` is the piecewise speed of Shyntar et al., Theorem 1; for
-  `α ≤ 0`, outside the model, it is `0`.
+  `α ≤ 0` and `d ≥ 0`, outside the model, it is `0`.
 * The singular-perturbation reduction `ε → 0` is not stated.
 
 ## Main definitions
@@ -199,7 +199,7 @@ theorem continuousOn_mapsTo_strictAntiOn :
 
 /-- **Linear volume limitation.** The volume-limitation function
 `F(n) = (1 - n)⁺ = max (1 - n) 0`, which Shyntar et al. use in their numerical simulations of the
-reduced equation; on `[0, 1]` its derivative is `-1`.
+reduced equation.
 
 Source: Shyntar, Patel, Rhodes, Enderling and Hillen, Bull. Math. Biol. 84 (2022) 139 (PMC9613767),
 section Numerical Simulations of the Continuum Model and the first function of equation (15). -/
@@ -315,8 +315,8 @@ theorem vStar_spec (F : VolumeLimitation) {α : ℝ} (h0 : 0 < α) :
   ⟨vStar_spec' F h0, vStar_of_one_le F, F_vStar F h0⟩
 
 /-- **Stem-cell density on the slow manifold.** The stem-cell density `u = n - F(n) n / α` of the
-point of the slow manifold `M` with total density `n`: a point `(u, v)` with `u + v = n` lies on
-`M` exactly when `α v = F(n) n`, that is `v = F(n) n / α`.
+point of the slow manifold `M` with total density `n`, for `α ≠ 0`: a point `(u, v)` with
+`u + v = n` lies on `M` exactly when `α v = F(n) n`, that is `v = F(n) n / α`.
 
 Source: Shyntar, Patel, Rhodes, Enderling and Hillen, Bull. Math. Biol. 84 (2022) 139 (PMC9613767),
 equations (6) and (10). -/
@@ -367,8 +367,7 @@ private theorem stemDensity_continuousOn (F : VolumeLimitation) {α : ℝ} (h0 :
 
 /-- **Existence and uniqueness of the total density on the slow manifold.** For `α > 0` and a
 stem-cell density `u ∈ [0, 1]`, exactly one total density `n ∈ [v*_α, 1]` satisfies
-`n - F(n) n / α = u`; equivalently, exactly one point `(u, n - u)` of the slow manifold `M` has
-total density `n ≥ v*_α`.
+`n - F(n) n / α = u`.
 
 Source: Shyntar, Patel, Rhodes, Enderling and Hillen, Bull. Math. Biol. 84 (2022) 139 (PMC9613767),
 Lemma 1, item 1, and equation (10). -/
@@ -830,8 +829,7 @@ theorem slowManifoldGraph_lt_of_lt (F : VolumeLimitation) {α₁ α₂ u : ℝ} 
     mul_le_mul_of_nonneg_right hle hpos.le]
 
 /-- **The total density increases along the slow manifold.** For `α > 0`, the total density
-`n(u) = u + v_α(u)` is strictly increasing on `[0, 1]`, from `n(0) = v*_α` to `n(1) = 1`; its
-derivative is positive (`hasDerivWithinAt_slowManifoldGraph`).
+`n(u) = u + v_α(u)` is strictly increasing on `[0, 1]`, from `n(0) = v*_α` to `n(1) = 1`.
 
 Source: Shyntar, Patel, Rhodes, Enderling and Hillen, Bull. Math. Biol. 84 (2022) 139 (PMC9613767),
 Lemma 3. -/
@@ -936,7 +934,7 @@ theorem reaction_le_mul (F : VolumeLimitation) {α u : ℝ} (hα : 0 < α) (hu :
 
 /-- **Piecewise minimal invasion speed.** The speed `σ*(α) = 2 √(d min(α, 1))` for stem-cell
 motility `d` and tumour-cell death rate `α`: `2 √(d α)` for `0 < α < 1` and `2 √d` for `α ≥ 1`;
-for `α ≤ 0`, outside the model, its value is `0`.
+for `α ≤ 0` and `d ≥ 0`, outside the model, its value is `0`.
 
 Source: Shyntar, Patel, Rhodes, Enderling and Hillen, Bull. Math. Biol. 84 (2022) 139 (PMC9613767),
 Theorem 1. -/
@@ -944,7 +942,8 @@ noncomputable def invasionSpeed (d α : ℝ) : ℝ := 2 * √(d * min α 1)
 
 /-- **Linear spreading speed.** For `d, r > 0`, the linearised equation `u_τ = d u_xx + r u` has an
 exponential front `u = e^{-μ (x - σ τ)}` with decay rate `μ > 0`, that is `d μ² - σ μ + r = 0`,
-exactly for `σ ≥ 2 √(d r)`: `2 √(d r)` is the least such speed.
+only for `σ ≥ 2 √(d r)`, and for `σ = 2 √(d r)` (with `μ = √(r / d)`): `2 √(d r)` is the least
+such speed.
 
 Source: Shyntar, Patel, Rhodes, Enderling and Hillen, Bull. Math. Biol. 84 (2022) 139 (PMC9613767),
 proof of Theorem 1 (the minimal speed `2 √(d f'(0))` of a linearly determined front). -/
@@ -1132,7 +1131,8 @@ theorem IsTravellingFront.isReducedSolution {F : VolumeLimitation} {α d σ : �
 `σ² < 4 d f'(0)`, the reduced equation `u_τ = d u_xx + f(u)` has no travelling front of speed `σ`.
 Consequently every front of nonnegative speed `σ` has `σ ≥ σ*(α) = invasionSpeed d α`. The proof
 writes the profile as `φ = e^{-σ z / (2d)} w`, where `d w'' + (F(n_α(φ)) - σ² / (4d)) w = 0`, and
-compares `w` with a sine near `+∞` (Sturm), which forces `φ` to change sign.
+compares `w` with a sine near `+∞` (Sturm), which forces `φ` to change sign. The Sturm
+comparison follows `MathlibExt.Biology.Dynamics.FisherKPP.not_eventually_pos_of_sq_lt`.
 
 Source: Shyntar, Patel, Rhodes, Enderling and Hillen, Bull. Math. Biol. 84 (2022) 139 (PMC9613767),
 Theorem 1 (the minimal speed `σ* = 2 √(d f'(0))` of the reduced fronts). -/
