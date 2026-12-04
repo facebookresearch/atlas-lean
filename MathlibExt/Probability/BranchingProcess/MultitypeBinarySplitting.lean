@@ -22,8 +22,9 @@ dies without offspring, with probability `1 - ρ i`, or splits into two individu
 probability `ρ i`, whose types form the ordered pair `(j, k)` with probability `K i j k`. Its
 offspring generating function is `f s i = 1 - ρ i + ρ i ∑ⱼ ∑ₖ K i j k s j s k`
 (`genFun_binaryOffspring`), and `binaryMean ρ K v i = ρ i ∑ⱼ ∑ₖ K i j k (v j + v k)` is the
-mean offspring matrix `M` applied to `v` (`binaryMean_eq_sum_mul`, with
-`M i l = ρ i ∑ⱼ ∑ₖ K i j k ([j = l] + [k = l])` the expected number of type-`l` children).
+mean offspring matrix `M` applied to `v` (`binaryMean_eq_sum_integral`), with
+`M i l = ρ i ∑ⱼ ∑ₖ K i j k ([j = l] + [k = l])` the expected number of type-`l` children
+(`meanMatrix_binaryOffspring`).
 
 ## Main results
 
@@ -55,26 +56,28 @@ namespace MathlibExt.Probability.MultitypeGaltonWatson
 
 variable {ι : Type*} [Fintype ι] [DecidableEq ι]
 
-/-- The offspring law of type `i` of a multitype Galton–Watson process with binary splitting: no
-offspring with probability `1 - ρ i`, and one child of type `j` and one of type `k`, the vector
-`e_j + e_k`, with probability `ρ i * K i j k`, where `K i j k` is the probability that the two
-children of a splitting individual of type `i` have types `j` and `k`, in this order. -/
+/-- **Binary splitting offspring law.** The offspring law of type `i` of a multitype Galton–Watson
+process with binary splitting: no offspring with probability `1 - ρ i`, and one child of type `j`
+and one of type `k`, the vector `e_j + e_k`, with probability `ρ i * K i j k`, where `K i j k` is
+the probability that the two children of a splitting individual of type `i` have types `j` and
+`k`, in this order. -/
 noncomputable def binaryOffspring (ρ : ι → ℝ) (K : ι → ι → ι → ℝ) (i : ι) :
     Measure (ι → ℕ) :=
   ENNReal.ofReal (1 - ρ i) • Measure.dirac 0 +
     Measure.sum fun p : ι × ι =>
       ENNReal.ofReal (ρ i * K i p.1 p.2) • Measure.dirac (Pi.single p.1 1 + Pi.single p.2 1)
 
-/-- The parameters of a binary splitting: splitting probabilities `ρ i ∈ [0, 1]` and, for each
-type `i`, a probability law `K i` on ordered pairs of types. -/
+/-- **Binary splitting parameters.** Splitting probabilities `ρ i ∈ [0, 1]` and, for each type `i`,
+a probability law `K i` on ordered pairs of types. -/
 structure IsBinarySplitting (ρ : ι → ℝ) (K : ι → ι → ι → ℝ) : Prop where
   rho_nonneg : ∀ i, 0 ≤ ρ i
   rho_le_one : ∀ i, ρ i ≤ 1
   pair_nonneg : ∀ i j k, 0 ≤ K i j k
   sum_pair : ∀ i, ∑ j, ∑ k, K i j k = 1
 
-/-- The mean offspring matrix of a binary splitting applied to `v`:
-`(M v) i = ρ i ∑ⱼ ∑ₖ K i j k (v j + v k)` (`binaryMean_eq_sum_integral`). -/
+/-- **Mean of a binary splitting applied to a vector.** The mean offspring matrix of a binary
+splitting applied to `v`: `(M v) i = ρ i ∑ⱼ ∑ₖ K i j k (v j + v k)`
+(`binaryMean_eq_sum_integral`). -/
 noncomputable def binaryMean (ρ : ι → ℝ) (K : ι → ι → ι → ℝ) (v : ι → ℝ) (i : ι) : ℝ :=
   ρ i * ∑ j, ∑ k, K i j k * (v j + v k)
 
@@ -125,8 +128,8 @@ private lemma prod_pow_pair (s : ι → ℝ) (j k : ι) :
   · rw [Finset.prod_eq_single j (fun l _ hl => by simp [hl]) (by simp)]; simp
   · rw [Finset.prod_eq_single k (fun l _ hl => by simp [hl]) (by simp)]; simp
 
-/-- For a binary splitting (`IsBinarySplitting ρ K`) and `g ≥ 0`, integrals against the offspring
-law are `∫ g ∂(ν i) = (1 - ρ i) g 0 + ∑ⱼ ∑ₖ ρ i K i j k g (e_j + e_k)`. -/
+-- For a binary splitting (`IsBinarySplitting ρ K`) and `g ≥ 0`, integrals against the offspring
+-- law are `∫ g ∂(ν i) = (1 - ρ i) g 0 + ∑ⱼ ∑ₖ ρ i K i j k g (e_j + e_k)`.
 theorem integral_binaryOffspring (h : IsBinarySplitting ρ K) {g : (ι → ℕ) → ℝ}
     (hg : ∀ x, 0 ≤ g x) (i : ι) :
     ∫ x, g x ∂(binaryOffspring ρ K i) =
@@ -142,8 +145,8 @@ theorem integral_binaryOffspring (h : IsBinarySplitting ρ K) {g : (ι → ℕ) 
       (Finset.sum_nonneg fun j _ => Finset.sum_nonneg fun k _ =>
         mul_nonneg (mul_nonneg (h.rho_nonneg i) (h.pair_nonneg i j k)) (hg _)))]
 
-/-- For a binary splitting (`IsBinarySplitting ρ K`) and `s ≥ 0`, the offspring generating
-function is `f s i = 1 - ρ i + ρ i ∑ⱼ ∑ₖ K i j k s j s k`. -/
+/-- **Generating function of a binary splitting.** For a binary splitting (`IsBinarySplitting ρ K`)
+and `s ≥ 0`, the offspring generating function is `f s i = 1 - ρ i + ρ i ∑ⱼ ∑ₖ K i j k s j s k`. -/
 theorem genFun_binaryOffspring (h : IsBinarySplitting ρ K) {s : ι → ℝ} (hs : 0 ≤ s) (i : ι) :
     genFun (binaryOffspring ρ K) s i = 1 - ρ i + ρ i * ∑ j, ∑ k, K i j k * (s j * s k) := by
   rw [genFun, integral_binaryOffspring h fun x => Finset.prod_nonneg fun l _ =>
@@ -151,9 +154,9 @@ theorem genFun_binaryOffspring (h : IsBinarySplitting ρ K) {s : ι → ℝ} (hs
   simp_rw [prod_pow_pair]
   simp [Finset.mul_sum, mul_assoc]
 
-/-- For a binary splitting (`IsBinarySplitting ρ K`), `binaryMean ρ K v` is the mean offspring
-matrix applied to `v`: `binaryMean ρ K v i = ∑ₗ M i l v l` with `M i l = ∫ x l ∂(ν i)` the expected
-number of type-`l` children of a type-`i` individual. -/
+/-- **The binary splitting mean is the mean matrix applied to a vector.** For a binary splitting
+(`IsBinarySplitting ρ K`), `binaryMean ρ K v i = ∑ₗ M i l v l` with `M i l = ∫ x l ∂(ν i)` the
+expected number of type-`l` children of a type-`i` individual. -/
 theorem binaryMean_eq_sum_integral (h : IsBinarySplitting ρ K) (v : ι → ℝ) (i : ι) :
     binaryMean ρ K v i = ∑ l, (∫ x, (x l : ℝ) ∂(binaryOffspring ρ K i)) * v l := by
   have e : ∀ l, ∫ x, (x l : ℝ) ∂(binaryOffspring ρ K i) =
@@ -178,8 +181,8 @@ theorem binaryMean_eq_sum_integral (h : IsBinarySplitting ρ K) (v : ι → ℝ)
     _ = ∑ l, (∫ x, (x l : ℝ) ∂(binaryOffspring ρ K i)) * v l := by
         simp_rw [e, Finset.sum_mul]
 
-/-- For a binary splitting (`IsBinarySplitting ρ K`), the mean offspring matrix is
-`M i l = ρ i ∑ⱼ ∑ₖ K i j k ([j = l] + [k = l])`. -/
+/-- **Mean matrix of a binary splitting.** For a binary splitting (`IsBinarySplitting ρ K`), the
+mean offspring matrix is `M i l = ρ i ∑ⱼ ∑ₖ K i j k ([j = l] + [k = l])`. -/
 theorem meanMatrix_binaryOffspring (h : IsBinarySplitting ρ K) (i l : ι) :
     meanMatrix (binaryOffspring ρ K) i l = ENNReal.ofReal (ρ i * ∑ j, ∑ k, K i j k *
       ((if j = l then 1 else 0) + (if k = l then 1 else 0))) := by

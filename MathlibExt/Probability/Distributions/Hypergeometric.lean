@@ -11,6 +11,7 @@ module
 public import Mathlib.Probability.ProbabilityMassFunction.Constructions
 
 import Mathlib.Data.Nat.Choose.Vandermonde
+import MathlibExt.Data.Nat.Choose.HockeyStickConvolution
 
 /-!
 # The hypergeometric distribution
@@ -36,8 +37,8 @@ number of marked items drawn has the hypergeometric law
 * `sum_mul_sub_mul_hypergeometricReal`: the mixed moment `E[X (n - X)]` is
   `n (n - 1) K (N - K) / (N (N - 1))` (for `N > 1`).
 * `sum_hypergeometricReal_marked`: summed over the number `K` of marked items, the probability
-  of drawing `k ≤ n` marked items is `(N + 1) / (n + 1)` (from `sum_choose_mul_choose_sub`,
-  Graham, Knuth and Patashnik's Eq. (5.26)).
+  of drawing `k ≤ n` marked items is `(N + 1) / (n + 1)` (from
+  `Nat.sum_range_choose_mul_choose_sub`, Graham, Knuth and Patashnik's Eq. (5.26)).
 
 ## References
 
@@ -258,36 +259,6 @@ theorem sum_mul_sub_mul_hypergeometricReal {N K n : ℕ} (hN : 1 < N) (hK : K �
   field_simp
   ring
 
-/-- Summation over the upper index (Graham, Knuth and Patashnik 1994, Eq. (5.26)):
-`∑_{m ≤ N} C(m, j) C(N - m, k) = C(N + 1, j + k + 1)`. -/
-theorem sum_choose_mul_choose_sub (N j k : ℕ) :
-    ∑ m ∈ range (N + 1), m.choose j * (N - m).choose k = (N + 1).choose (j + k + 1) := by
-  induction N generalizing k with
-  | zero =>
-    rw [Finset.sum_range_one, Nat.zero_sub, zero_add]
-    rcases j with _ | j
-    · rcases k with _ | k
-      · rfl
-      · rw [Nat.choose_zero_succ, mul_zero, Nat.choose_eq_zero_of_lt (by omega)]
-    · rw [Nat.choose_zero_succ, zero_mul, Nat.choose_eq_zero_of_lt (by omega)]
-  | succ N ih =>
-    rcases k with _ | k
-    · simp only [Nat.choose_zero_right, mul_one, add_zero]
-      rw [← Nat.sum_Icc_choose (N + 1) j, range_eq_Ico]
-      refine (Finset.sum_subset (fun m hm => by simp only [mem_Icc] at hm; simp; omega)
-        fun m hm hm' => ?_).symm
-      simp only [mem_Ico, mem_Icc, not_and_or, not_le] at hm hm'
-      rcases hm' with h | h
-      · exact Nat.choose_eq_zero_of_lt h
-      · omega
-    · rw [Finset.sum_range_succ, Nat.sub_self, Nat.choose_zero_succ, mul_zero, add_zero]
-      have hterm : ∀ m ∈ range (N + 1), m.choose j * (N + 1 - m).choose (k + 1) =
-          m.choose j * (N - m).choose k + m.choose j * (N - m).choose (k + 1) := by
-        intro m hm
-        rw [show N + 1 - m = (N - m) + 1 by simp at hm; omega, Nat.choose_succ_succ, mul_add]
-      rw [Finset.sum_congr rfl hterm, Finset.sum_add_distrib, ih k, ih (k + 1),
-        show j + (k + 1) + 1 = (j + k + 1) + 1 by ring, ← Nat.choose_succ_succ]
-
 /-- **Summing over the number of marked items.** For `k ≤ n ≤ N`, the probabilities of drawing
 `k` marked items in `n` draws from `N` items, summed over the number `K` of marked items, give
 `∑_{K ≤ N} C(K, k) C(N - K, n - k) / C(N, n) = (N + 1) / (n + 1)`. -/
@@ -295,7 +266,7 @@ theorem sum_hypergeometricReal_marked {N n k : ℕ} (hk : k ≤ n) (hn : n ≤ N
     ∑ K ∈ range (N + 1), hypergeometricReal N K n k = (N + 1) / (n + 1) := by
   have hpos : (0 : ℝ) < N.choose n := by exact_mod_cast Nat.choose_pos hn
   simp_rw [hypergeometricReal_of_le hk, ← Finset.sum_div]
-  have h := sum_choose_mul_choose_sub N k (n - k)
+  have h := Nat.sum_range_choose_mul_choose_sub N k (n - k)
   rw [show k + (n - k) + 1 = n + 1 by omega] at h
   have h' : (∑ K ∈ range (N + 1), ((K.choose k : ℕ) : ℝ) * ((N - K).choose (n - k) : ℕ)) =
       ((N + 1).choose (n + 1) : ℕ) := by exact_mod_cast h

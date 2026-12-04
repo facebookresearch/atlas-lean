@@ -70,4 +70,49 @@ example : meanMatrix (binaryOffspring (fun _ : Fin 1 => (1 / 2 : ℝ)) (fun _ _ 
   rw [meanMatrix_binaryOffspring (isBinarySplitting_one (by norm_num) (by norm_num))]
   norm_num
 
+/-! ### Two types: a type that dies out because the type it produces does -/
+
+/-- Type `0` splits with probability `1/2`, into a type-`0` and a type-`1` individual; type `1`
+never splits. -/
+noncomputable def ρ₂ : Fin 2 → ℝ := ![1 / 2, 0]
+
+/-- A splitting individual of type `i` has children of types `i` and `1`. -/
+def K₂ : Fin 2 → Fin 2 → Fin 2 → ℝ := fun i j k => if j = i ∧ k = 1 then 1 else 0
+
+/-- Non-vacuity witness with two types. -/
+theorem isBinarySplitting_two : IsBinarySplitting ρ₂ K₂ where
+  rho_nonneg i := by fin_cases i <;> norm_num [ρ₂]
+  rho_le_one i := by fin_cases i <;> norm_num [ρ₂]
+  pair_nonneg i j k := by unfold K₂; split_ifs <;> norm_num
+  sum_pair i := by fin_cases i <;> simp only [K₂, Fin.sum_univ_two] <;> norm_num
+
+/-- Type `1` is sterile, so it dies out. -/
+theorem extinctionProb_two_one : extinctionProb (binaryOffspring ρ₂ K₂) 1 = 1 := by
+  have := isBinarySplitting_two.isProbabilityMeasure
+  have hq := extinctionProb_mem_Icc (binaryOffspring ρ₂ K₂)
+  have hfix := congrFun (genFun_extinctionProb (binaryOffspring ρ₂ K₂)) 1
+  rw [genFun_binaryOffspring isBinarySplitting_two hq.1] at hfix
+  simp only [ρ₂, Matrix.cons_val_one, Matrix.cons_val_fin_one, sub_zero, zero_mul,
+    add_zero] at hfix
+  exact hfix.symm
+
+/-- Type `0` dies out: with `v = (1, 0)`, `(M v) 0 = 1/2 < v 0`, and the type `1` that it produces
+dies out (`extinctionProb_two_one`), so the last condition of the criterion is not vacuous. -/
+example : extinctionProb (binaryOffspring ρ₂ K₂) 0 = 1 := by
+  refine extinctionProb_eq_one_of_binaryMean_le isBinarySplitting_two (v := ![1, 0])
+    (fun j => by fin_cases j <;> norm_num) (fun i hi => ?_) (fun i hi => Or.inl ?_)
+    (fun i j k hi _ => ⟨fun hj => ?_, fun hk => ?_⟩) 0 (by norm_num)
+  · fin_cases i
+    · norm_num [binaryMean, ρ₂, K₂, Fin.sum_univ_two]
+    · norm_num at hi
+  · fin_cases i
+    · norm_num [binaryMean, ρ₂, K₂, Fin.sum_univ_two]
+    · norm_num at hi
+  · fin_cases j
+    · norm_num at hj
+    · exact extinctionProb_two_one
+  · fin_cases k
+    · norm_num at hk
+    · exact extinctionProb_two_one
+
 end MathlibExtTest.Probability.BranchingProcess.MultitypeBinarySplitting

@@ -71,4 +71,16 @@ example : polyaUrnReal 1 2 2 3 = 1 / 6 := by
 
 example : polyaUrnReal 1 2 2 3 = 1 / 6 := by norm_num [polyaUrnReal]
 
+/-- The urn law is beta-binomial (`polyaUrnReal_eq_betaBinomialPMF`): from one blue and two white
+balls, two blue balls after two steps are one blue draw in two trials, with probability
+`C(2, 1) · 1 · 2 / (3 · 4) = 1/3`. -/
+example : polyaUrnReal 1 2 2 2 = betaBinomialPMF 2 1 2 1 := by
+  rw [polyaUrnReal_eq_betaBinomialPMF (by norm_num)]
+  norm_num
+
+example : polyaUrnReal 1 2 2 2 = 1 / 3 := by norm_num [polyaUrnReal]
+
+example : betaBinomialPMF 2 1 2 1 = 1 / 3 := by
+  norm_num [betaBinomialPMF, ascPochhammer_succ_eval]
+
 end MathlibExtTest.Probability.Distributions.PolyaUrn

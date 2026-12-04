@@ -97,10 +97,6 @@ example : ∑ k ∈ range (2 + 1), (k : ℝ) * ((2 : ℕ) - k) * hypergeometricR
 example : ∑ k ∈ range (2 + 1), (k : ℝ) * ((2 : ℕ) - k) * hypergeometricReal 4 2 2 k = 2 / 3 := by
   norm_num [Finset.sum_range_succ, hypergeometricReal, Nat.choose]
 
-/-- Summation over the upper index: `∑_{m ≤ 4} C(m, 1) C(4 - m, 1) = C(5, 3) = 10`. -/
-example : ∑ m ∈ range (4 + 1), m.choose 1 * (4 - m).choose 1 = 10 := by
-  rw [sum_choose_mul_choose_sub]; rfl
-
 /-- Summed over the number of marked items, drawing `1` marked item in `2` draws from `4` items
 has total weight `5/3`. -/
 example : ∑ K ∈ range (4 + 1), hypergeometricReal 4 K 2 1 = 5 / 3 := by
