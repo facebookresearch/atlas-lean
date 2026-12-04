@@ -10,43 +10,42 @@ module
 
 public import Mathlib.Analysis.SpecialFunctions.Log.Deriv
 public import Mathlib.Analysis.SpecificLimits.Normed
-public import MathlibExt.NumberTheory.Harmonic.EulerMascheroniDecimal
+public import MathlibExt.NumberTheory.Harmonic.EulerMascheroniBounds
+import Mathlib.NumberTheory.Harmonic.Bounds
 public import Mathlib.Analysis.Asymptotics.Defs
 import Mathlib.Algebra.BigOperators.Field
 import Mathlib.Algebra.BigOperators.Intervals
 import Mathlib.Analysis.Asymptotics.Lemmas
-import Mathlib.NumberTheory.Harmonic.Bounds
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.GCongr
 import Mathlib.Tactic.Positivity
 
 /-!
-# Explicit estimates for harmonic numbers and geometrically weighted reciprocal sums
+# Explicit estimates for geometrically weighted reciprocal sums
 
-Explicit error bounds behind asymptotic expansions of sums built from terms `q ^ k / k` and
-`q ^ k / (M ± k)` with `0 ≤ q < 1`, as they arise in mean absorption times of birth–death chains:
+Error bounds behind asymptotic expansions of sums built from terms `q ^ k / k` and
+`q ^ k / (M ± k)` with `0 ≤ q < 1`, as they arise in mean absorption times of birth–death chains.
+For `M > 0` and `n ≤ M` respectively,
 
-* `Real.abs_harmonic_sub_log_sub_eulerMascheroniConstant_sub_le`: for `n ≥ 1`,
-  `|H_n - log n - γ - 1 / (2 n)| ≤ 1 / n²`;
-* `Real.abs_sum_Ico_pow_div_add_log_le`: for `n ≥ 1`,
-  `|∑_{k=1}^{n-1} q ^ k / k + log (1 - q)| ≤ q ^ n / (1 - q)`;
-* `Real.abs_sum_range_pow_div_add_sub_le`: for `M > 0`,
-  `|∑_{m<n} q ^ m / (M + m) - 1 / ((1 - q) M)| ≤ q ^ n / ((1 - q) M) + K_q / M²`;
-* `Real.abs_sum_range_pow_div_sub_sub_le`: for `n ≤ M`,
-  `|∑_{m<n} q ^ m / (M - m) - 1 / ((1 - q) M)| ≤ q ^ n / ((1 - q) M) + 2 K_q / M²`,
+* `|∑_{m<n} q ^ m / (M + m) - 1 / ((1 - q) M)| ≤ q ^ n / ((1 - q) M) + K_q / M²`
+  (`Real.abs_sum_range_pow_div_add_sub_le`);
+* `|∑_{m<n} q ^ m / (M - m) - 1 / ((1 - q) M)| ≤ q ^ n / ((1 - q) M) + 2 K_q / M²`
+  (`Real.abs_sum_range_pow_div_sub_sub_le`),
 
-where `K_q = ∑_{m ≥ 0} m² q ^ m` (`Real.sqGeomSum`). As `N → ∞`, these give
-`N (H_{N-1} - log N - γ + 1 / (2 N)) = O(1 / N)`, `N ∑_{j=1}^{N-1} q ^ j / (N - j) - q / (1 - q) =
-O(1 / N)` and `N (∑_{j=1}^{N-1} q ^ j / j + log (1 - q)) = O(1 / N)`
-(`Real.isBigO_harmonic_pred_sub_log`, `Real.isBigO_sum_Ico_pow_div_sub_sub`,
-`Real.isBigO_sum_Ico_pow_div_add_log`).
+where `K_q = ∑_{m ≥ 0} m² q ^ m` (`Real.sqGeomSum`). As `N → ∞`, the first gives
+`N ∑_{j=1}^{N-1} q ^ j / (N - j) - q / (1 - q) = O(1 / N)` (`Real.isBigO_sum_Ico_pow_div_sub_sub`),
+and Mathlib's bound for the partial sums of the logarithmic series
+(`Real.abs_log_sub_add_sum_range_le`) gives `N (∑_{j=1}^{N-1} q ^ j / j + log (1 - q)) = O(1 / N)`
+(`Real.isBigO_sum_Ico_pow_div_add_log`). With the second-order bound for harmonic numbers
+(`Real.abs_harmonic_sub_log_sub_eulerMascheroniConstant_sub_le`), the `--` lemma
+`Real.isBigO_harmonic_pred_sub_log` gives `N (H_{N-1} - log N - γ + 1 / (2 N)) = O(1 / N)`.
+The last section bounds the sums of the expansion for a fixed initial fraction.
 
 ## References
 
-* T. M. Apostol, *An elementary view of Euler's summation formula*, Amer. Math. Monthly 106
-  (1999), 409–418.
 * R. A. Pires and A. G. M. Neves, *Asymptotic behavior of mean fixation times in the Moran process
-  with frequency-independent fitnesses*, J. Math. Biol. 88 (2024), 12, Appendix A.
+  with frequency-independent fitnesses*, J. Math. Biol. 88 (2024), 12; Appendix A of the arXiv
+  version, arXiv:2212.14748v2.
 -/
 
 @[expose] public section
@@ -55,9 +54,9 @@ open Finset Filter Asymptotics
 
 namespace Real
 
-/-- **Second moment of the geometric weights.** For a real number `q`, the sum
-`K_q = ∑_{m ≥ 0} m² q ^ m` (Lean's `tsum`, `0` when the series does not converge; for
-`0 ≤ q < 1` it converges). -/
+-- **Second moment of the geometric weights.** For a real number `q`, the sum
+-- `K_q = ∑_{m ≥ 0} m² q ^ m` (Lean's `tsum`, `0` when the series does not converge; for
+-- `0 ≤ q < 1` it converges).
 noncomputable def sqGeomSum (q : ℝ) : ℝ :=
   ∑' m : ℕ, (m : ℝ) ^ 2 * q ^ m
 
@@ -72,57 +71,9 @@ theorem sum_range_sq_mul_pow_le_sqGeomSum {q : ℝ} (hq0 : 0 ≤ q) (hq1 : q < 1
 theorem sqGeomSum_nonneg {q : ℝ} (hq0 : 0 ≤ q) : 0 ≤ sqGeomSum q :=
   tsum_nonneg fun m => by positivity
 
-/-- **Harmonic numbers to second order.** For every natural number `n ≥ 1`, with
-`H_n = ∑_{k=1}^{n} 1 / k` and `γ` the Euler–Mascheroni constant,
-`|H_n - log n - γ - 1 / (2 n)| ≤ 1 / n²`. -/
-theorem abs_harmonic_sub_log_sub_eulerMascheroniConstant_sub_le {n : ℕ} (hn : 1 ≤ n) :
-    |(harmonic n : ℝ) - log n - eulerMascheroniConstant - 1 / (2 * n)| ≤ 1 / (n : ℝ) ^ 2 := by
-  have hn0 : (0 : ℝ) < n := by exact_mod_cast hn
-  have hn1 : (1 : ℝ) ≤ n := by exact_mod_cast hn
-  obtain ⟨h1, h2⟩ := harmonic_sub_log_add_half_sub_eulerMascheroniConstant_mem_Ioo hn
-  -- `log (n + 1/2) - log n = log (1 + y)` with `y = 1 / (2 n) ∈ (0, 1/2]`.
-  set y : ℝ := 1 / (2 * n) with hy
-  have hy0 : 0 < y := by positivity
-  have hy1 : y ≤ 1 / 2 := by
-    rw [hy, div_le_div_iff₀ (by positivity) (by norm_num)]
-    linarith
-  have hlog : log (n + 1 / 2) - log n = log (1 + y) := by
-    rw [← log_div (by positivity) hn0.ne']
-    congr 1
-    rw [hy]
-    field_simp
-  have hly : |log (1 + y) - y| ≤ 2 * y ^ 2 := by
-    have h := abs_log_sub_add_sum_range_le (x := -y) (by rw [abs_neg, abs_of_pos hy0]; linarith) 1
-    simp only [range_one, sum_singleton, zero_add, pow_one, Nat.cast_zero, div_one, sub_neg_eq_add,
-      abs_neg, abs_of_pos hy0] at h
-    have hden : y ^ 2 / (1 - y) ≤ 2 * y ^ 2 := by
-      rw [div_le_iff₀ (by linarith)]
-      nlinarith [sq_nonneg y]
-    calc |log (1 + y) - y| = |-y + log (1 + y)| := by ring_nf
-      _ ≤ y ^ (1 + 1) / (1 - y) := h
-      _ = y ^ 2 / (1 - y) := by norm_num
-      _ ≤ 2 * y ^ 2 := hden
-  have hy2 : 2 * y ^ 2 = 1 / (2 * (n : ℝ) ^ 2) := by
-    rw [hy]; field_simp
-  have h7 : 7 / (24 * (2 * (n : ℝ) + 1) * (2 * n + 3)) ≤ 1 / (2 * (n : ℝ) ^ 2) := by
-    rw [div_le_div_iff₀ (by positivity) (by positivity)]
-    nlinarith
-  have hsplit : (harmonic n : ℝ) - log n - eulerMascheroniConstant - 1 / (2 * n) =
-      ((harmonic n : ℝ) - log (n + 1 / 2) - eulerMascheroniConstant) + (log (1 + y) - y) := by
-    rw [← hlog, hy]; ring
-  rw [hsplit]
-  calc |((harmonic n : ℝ) - log (n + 1 / 2) - eulerMascheroniConstant) + (log (1 + y) - y)|
-      ≤ |(harmonic n : ℝ) - log (n + 1 / 2) - eulerMascheroniConstant| + |log (1 + y) - y| :=
-        abs_add_le _ _
-    _ ≤ 7 / (24 * (2 * (n : ℝ) + 1) * (2 * n + 3)) + 1 / (2 * (n : ℝ) ^ 2) := by
-        rw [abs_of_pos h1]
-        linarith
-    _ ≤ 1 / (2 * (n : ℝ) ^ 2) + 1 / (2 * (n : ℝ) ^ 2) := by linarith
-    _ = 1 / (n : ℝ) ^ 2 := by field_simp; ring
-
-/-- **Partial sums of the logarithmic series.** For `0 ≤ q < 1` and every natural number
-`n ≥ 1`, `|∑_{k=1}^{n-1} q ^ k / k + log (1 - q)| ≤ q ^ n / (1 - q)`. -/
-theorem abs_sum_Ico_pow_div_add_log_le {q : ℝ} (hq0 : 0 ≤ q) (hq1 : q < 1) {n : ℕ}
+-- Mathlib's `Real.abs_log_sub_add_sum_range_le`, reindexed: for `0 ≤ q < 1` and `n ≥ 1`,
+-- `|∑_{k=1}^{n-1} q ^ k / k + log (1 - q)| ≤ q ^ n / (1 - q)`.
+private theorem abs_sum_Ico_pow_div_add_log_le {q : ℝ} (hq0 : 0 ≤ q) (hq1 : q < 1) {n : ℕ}
     (hn : 1 ≤ n) : |∑ k ∈ Ico 1 n, q ^ k / k + log (1 - q)| ≤ q ^ n / (1 - q) := by
   obtain ⟨m, rfl⟩ : ∃ m, n = m + 1 := ⟨n - 1, by omega⟩
   have h := abs_log_sub_add_sum_range_le (x := q) (by rw [abs_of_nonneg hq0]; exact hq1) m
@@ -132,10 +83,10 @@ theorem abs_sum_Ico_pow_div_add_log_le {q : ℝ} (hq0 : 0 ≤ q) (hq1 : q < 1) {
   · simp only [Nat.add_sub_cancel]
   · push_cast; ring_nf
 
-/-- **Geometrically weighted reciprocals of `M + m`.** For `0 ≤ q < 1`, a real number `M > 0`
-and every natural number `n`,
-`|∑_{m<n} q ^ m / (M + m) - 1 / ((1 - q) M)| ≤ q ^ n / ((1 - q) M) + K_q / M²`, where
-`K_q = ∑_{m ≥ 0} m² q ^ m`. -/
+-- **Geometrically weighted reciprocals of `M + m`.** For `0 ≤ q < 1`, a real number `M > 0`
+-- and every natural number `n`,
+-- `|∑_{m<n} q ^ m / (M + m) - 1 / ((1 - q) M)| ≤ q ^ n / ((1 - q) M) + K_q / M²`, where
+-- `K_q = ∑_{m ≥ 0} m² q ^ m`.
 theorem abs_sum_range_pow_div_add_sub_le {q M : ℝ} (hq0 : 0 ≤ q) (hq1 : q < 1) (hM : 0 < M)
     (n : ℕ) :
     |∑ m ∈ range n, q ^ m / (M + m) - 1 / ((1 - q) * M)| ≤
@@ -183,9 +134,9 @@ theorem abs_sum_range_pow_div_add_sub_le {q M : ℝ} (hq0 : 0 ≤ q) (hq1 : q < 
   rw [hid, abs_le]
   constructor <;> linarith
 
-/-- **Geometrically weighted reciprocals of `M - m`.** For `0 ≤ q < 1`, a real number `M > 0` and
-a natural number `n ≤ M`, `|∑_{m<n} q ^ m / (M - m) - 1 / ((1 - q) M)| ≤
-q ^ n / ((1 - q) M) + 2 K_q / M²`, where `K_q = ∑_{m ≥ 0} m² q ^ m`. -/
+-- **Geometrically weighted reciprocals of `M - m`.** For `0 ≤ q < 1`, a real number `M > 0` and
+-- a natural number `n ≤ M`, `|∑_{m<n} q ^ m / (M - m) - 1 / ((1 - q) M)| ≤
+-- q ^ n / ((1 - q) M) + 2 K_q / M²`, where `K_q = ∑_{m ≥ 0} m² q ^ m`.
 theorem abs_sum_range_pow_div_sub_sub_le {q M : ℝ} (hq0 : 0 ≤ q) (hq1 : q < 1) (hM : 0 < M)
     {n : ℕ} (hn : (n : ℝ) ≤ M) :
     |∑ m ∈ range n, q ^ m / (M - m) - 1 / ((1 - q) * M)| ≤
@@ -264,9 +215,9 @@ theorem isBigO_inv_of_abs_le {q : ℝ} (hq0 : 0 ≤ q) (hq1 : q < 1) (k : ℕ) (
   rw [Real.norm_eq_abs, Real.norm_eq_abs, one_mul]
   exact hN.trans (le_abs_self _)
 
-/-- **Harmonic numbers to second order, as a big-O statement.** As `N → ∞`,
-`N (H_{N-1} - log N - γ + 1 / (2 N)) = O(1 / N)`, where `H_n = ∑_{k=1}^{n} 1 / k` and `γ` is the
-Euler–Mascheroni constant. -/
+-- **Harmonic numbers to second order, as a big-O statement.** As `N → ∞`,
+-- `N (H_{N-1} - log N - γ + 1 / (2 N)) = O(1 / N)`, where `H_n = ∑_{k=1}^{n} 1 / k` and `γ` is the
+-- Euler–Mascheroni constant.
 theorem isBigO_harmonic_pred_sub_log :
     (fun N : ℕ => (N : ℝ) * ((harmonic (N - 1) : ℝ) - log N - eulerMascheroniConstant +
       1 / (2 * N))) =O[atTop] (fun N : ℕ => (N : ℝ)⁻¹) := by
@@ -329,9 +280,6 @@ Reindexing identities and termwise bounds for the finite sums above, and explici
 `∑_{j=i+1}^{N-1} q ^ (j - i) / j`, `∑_{j=i+1}^{N-1} q ^ (N - j) / (N - j)`,
 `∑_{j=i+1}^{N-1} q ^ (N - j) / j`, `∑_{j=1}^{i} q ^ j / (N - j)` and `∑_{j=1}^{i} q ^ j / j`. -/
 
--- `q ^ N = q ^ j * q ^ (N - j)` for `j ≤ N`.
-theorem pow_eq_pow_mul_pow_sub (q : ℝ) {N j : ℕ} (hjN : j ≤ N) : q ^ N = q ^ j * q ^ (N - j) := by
-  rw [← pow_add, Nat.add_sub_cancel' hjN]
 
 -- Sums over `1 ≤ j < N` bounded termwise by `1` are at most `N`.
 theorem sum_Ico_le_of_le_one {N : ℕ} {f : ℕ → ℝ} (hf : ∀ j ∈ Ico 1 N, f j ≤ 1) :
@@ -378,7 +326,8 @@ theorem sum_Ico_pow_reflect_div (q : ℝ) (N : ℕ) :
   have : j ≤ N := by simp at hj; omega
   rw [Nat.cast_sub this, sub_sub_cancel]
 
--- `0 ≤ H_{N-1} ≤ N`, `0 ≤ B ≤ N` and `0 ≤ C ≤ N` for `0 ≤ q ≤ 1`.
+-- `0 ≤ H_{N-1} ≤ N`, `0 ≤ ∑_{j=1}^{N-1} q ^ j / (N - j) ≤ N` and `0 ≤ ∑_{j=1}^{N-1} q ^ j / j ≤ N`
+-- for `0 ≤ q ≤ 1`.
 theorem harmonic_pred_le (N : ℕ) : (harmonic (N - 1) : ℝ) ≤ N := by
   rw [← sum_Ico_one_div_eq_harmonic]
   refine sum_Ico_le_of_le_one fun j hj => ?_
@@ -499,14 +448,7 @@ theorem sum_le_of_subset_Ico {s : Finset ℕ} {N : ℕ} (hs : s ⊆ Ico 1 N) {f 
         gcongr
         exact_mod_cast Nat.sub_le N 1
 
--- `q ^ (m c) ≤ (q ^ c) ^ m`.
-theorem pow_mul_eq_pow_pow (q : ℝ) (m c : ℕ) : q ^ (m * c) = (q ^ c) ^ m := by
-  rw [← pow_mul, mul_comm]
 
--- `|x - y| ≤ e` for `x, y ∈ [0, e]`.
-theorem abs_sub_le_of_mem {x y e : ℝ} (hx0 : 0 ≤ x) (hxe : x ≤ e) (hy0 : 0 ≤ y) (hye : y ≤ e) :
-    |x - y| ≤ e := by
-  rw [abs_le]; constructor <;> linarith
 
 -- `|x y| ≤ c d` for `|x| ≤ c`, `|y| ≤ d`.
 theorem abs_mul_le_of_le {x y c d : ℝ} (hx : |x| ≤ c) (hy : |y| ≤ d) : |x * y| ≤ c * d := by

@@ -40,7 +40,7 @@ theorem sym_isAbsorbing_zero : sym.IsAbsorbing 0 := fun j => by
 theorem sym_isAbsorbing_two : sym.IsAbsorbing 2 := fun j => by
   fin_cases j <;> norm_num [sym, prob, half]
 
-/-- From the endpoints the chain stays put, and from `1` it is absorbed after one step. -/
+/-- From an endpoint the chain stays put. -/
 theorem sym_matPow_add (t : ℕ) (i : Fin 3) (hi : i = 0 ∨ i = 2) :
     sym.matPow t i 0 + sym.matPow t i 2 = 1 := by
   rcases hi with rfl | rfl
@@ -51,6 +51,7 @@ theorem sym_matPow_add (t : ℕ) (i : Fin 3) (hi : i = 0 ∨ i = 2) :
       sym.matPow_of_isAbsorbing sym_isAbsorbing_two]
     norm_num
 
+/-- From `1` the chain is absorbed after one step. -/
 theorem sym_matPow_succ_one (t : ℕ) : sym.matPow (t + 1) 1 0 + sym.matPow (t + 1) 1 2 = 1 := by
   simp only [StochasticMatrix.matPow, Fin.sum_univ_succ, Fin.sum_univ_zero, Fin.succ_zero_eq_one,
     Fin.succ_one_eq_two]
@@ -111,7 +112,8 @@ example : sym.condMeanAbsorptionTime 1 (Fin.last 2) = 1 := by
   norm_num [potential, scale, rho, half, Finset.sum_range_succ]
 
 /-- The symmetry `t^N_1 = t^0_{N-1}` of conditional absorption times. -/
-example : sym.condMeanAbsorptionTime 1 (Fin.last 2) = sym.condMeanAbsorptionTime ⟨2 - 1, by omega⟩ 0 :=
+example :
+    sym.condMeanAbsorptionTime 1 (Fin.last 2) = sym.condMeanAbsorptionTime ⟨2 - 1, by omega⟩ 0 :=
   condMeanAbsorptionTime_one_last_eq le_rfl sym_isAbsorbingBirthDeath
 
 end MathlibExtTest.Probability.MarkovChain.BirthDeathAbsorption
