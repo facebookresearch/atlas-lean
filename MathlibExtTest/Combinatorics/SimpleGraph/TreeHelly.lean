@@ -9,6 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 import MathlibExt.Combinatorics.SimpleGraph.TreeHelly
+import Mathlib.Combinatorics.SimpleGraph.Connectivity.Subgraph
 import Mathlib.Combinatorics.SimpleGraph.Star
 
 /-!
@@ -23,23 +24,6 @@ star show the need for pairwise intersection.
 -/
 
 open SimpleGraph
-
-private theorem connected_induce_pair {V : Type*} {G : SimpleGraph V} {a b : V}
-    (hab : G.Adj a b) : (G.induce ({a, b} : Set V)).Connected := by
-  let left : ({a, b} : Set V) := ⟨a, by simp⟩
-  let right : ({a, b} : Set V) := ⟨b, by simp⟩
-  have cases_pair (u : ({a, b} : Set V)) : u = left ∨ u = right := by
-    have hu : u.val = a ∨ u.val = b := u.property
-    exact hu.imp Subtype.ext Subtype.ext
-  have hEdge : (G.induce ({a, b} : Set V)).Adj left right := hab
-  let : Nonempty ({a, b} : Set V) := ⟨left⟩
-  constructor
-  intro u v
-  rcases cases_pair u with rfl | rfl <;> rcases cases_pair v with rfl | rfl
-  · exact Reachable.rfl
-  · exact hEdge.reachable
-  · exact hEdge.symm.reachable
-  · exact Reachable.rfl
 
 private theorem star_subtrees :
     ∃ v : Fin 4, v = 0 ∧ v ∈ ({0, 1, 2} : Set (Fin 4)) ∧
@@ -98,8 +82,8 @@ private theorem nat_path_subtrees :
     intro S hS
     simp only [F, Finset.mem_insert, Finset.mem_singleton] at hS
     rcases hS with rfl | rfl
-    · exact connected_induce_pair (hEdge 0)
-    · exact connected_induce_pair (hEdge 1)
+    · exact SimpleGraph.induce_pair_connected_of_adj (hEdge 0)
+    · exact SimpleGraph.induce_pair_connected_of_adj (hEdge 1)
   have hOne : ∀ S ∈ F, (1 : ℕ) ∈ S := by
     intro S hS
     simp only [F, Finset.mem_insert, Finset.mem_singleton] at hS
@@ -160,9 +144,9 @@ private theorem three_pairs_counterexamples :
   · intro S hS
     simp only [F, Finset.mem_insert, Finset.mem_singleton] at hS
     rcases hS with rfl | rfl | rfl
-    · exact connected_induce_pair ((top_adj _ _).2 (by decide : (0 : Fin 3) ≠ 1))
-    · exact connected_induce_pair ((top_adj _ _).2 (by decide : (1 : Fin 3) ≠ 2))
-    · exact connected_induce_pair ((top_adj _ _).2 (by decide : (0 : Fin 3) ≠ 2))
+    · exact SimpleGraph.induce_pair_connected_of_adj ((top_adj _ _).2 (by decide : (0 : Fin 3) ≠ 1))
+    · exact SimpleGraph.induce_pair_connected_of_adj ((top_adj _ _).2 (by decide : (1 : Fin 3) ≠ 2))
+    · exact SimpleGraph.induce_pair_connected_of_adj ((top_adj _ _).2 (by decide : (0 : Fin 3) ≠ 2))
   · intro hConnected
     let a : C := ⟨0, by simp [C]⟩
     let b : C := ⟨2, by simp [C]⟩

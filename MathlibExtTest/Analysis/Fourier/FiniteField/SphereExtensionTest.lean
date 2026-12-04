@@ -53,7 +53,7 @@ private theorem estimate_zmod_three : ∃ C : ℝ, 0 < C ∧ ∀ f : (Fin 5 → 
   norm_num at he
   exact he
 
--- The zero-frequency value on constant data is one for a nonempty sphere.
+-- The zero-frequency value on the constant-one function is one for a nonempty sphere.
 private theorem extension_const_at_zero : sphereExtension 2 ZMod.stdAddChar (fun _ : Fin 5 → ZMod 3 => 1) 0 = 1 := by
   rw [sphereExtension_apply_zero]
   simp only [Finset.sum_const, nsmul_eq_mul, mul_one]

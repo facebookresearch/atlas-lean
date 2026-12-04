@@ -103,5 +103,12 @@ example :
 private theorem minorIdeal_eq_span_compound {R ι κ : Type*} [CommRing R]
     [LinearOrder ι] [LinearOrder κ] (k : ℕ) (A : Matrix ι κ R) :
     Matrix.minorIdeal k A = Ideal.span (Set.range fun st :
-      Set.powersetCard ι k × Set.powersetCard κ k ↦ Matrix.compound k A st.1 st.2) :=
-  rfl
+      Set.powersetCard ι k × Set.powersetCard κ k ↦ Matrix.compound k A st.1 st.2) := by
+  have h : (fun st : Set.powersetCard ι k × Set.powersetCard κ k ↦
+        Matrix.compound k A st.1 st.2)
+      = (fun st ↦ (A.submatrix (Set.powersetCard.ofFinEmbEquiv.symm st.1)
+          (Set.powersetCard.ofFinEmbEquiv.symm st.2)).det) := by
+    funext st
+    obtain ⟨s, t⟩ := st
+    exact Matrix.compound_apply A s t
+  rw [Matrix.minorIdeal_eq_span_ordered, h]

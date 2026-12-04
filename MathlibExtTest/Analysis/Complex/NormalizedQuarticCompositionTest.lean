@@ -77,7 +77,7 @@ private theorem deriv_neg_one (c : ℝ) : deriv (normalizedQuarticComposition c)
   rw [(hasDerivAt_normalizedQuarticComposition c (-1)).deriv]
   simp
 
--- At the source parameter, the real part of the derivative is negative inside the disc.
+-- At parameter one, the real part of the derivative is negative at `3i/4`, a point inside the disk.
 private theorem re_deriv_neg_at_three_quarters_I :
     (3 / 4 : ℂ) * I ∈ Metric.ball (0 : ℂ) 1 ∧
       (deriv (normalizedQuarticComposition 1) ((3 / 4 : ℂ) * I)).re < 0 := by

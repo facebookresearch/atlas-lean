@@ -14,7 +14,7 @@ import MathlibExt.Combinatorics.SimpleGraph.MajorityDynamics
 /-!
 # Client tests for asynchronous majority dynamics
 
-On the three-vertex star, a center holding opinion 1 wins over both leaves. With
+On the three-vertex star, a center holding opinion 1 can win over both leaves, with the two leaves updating first. With
 one leaf holding opinion 1, the center sees a tie and cannot switch. The edgeless
 graph gives a counterexample to the conclusion without the non-forbidden hypothesis.
 -/
