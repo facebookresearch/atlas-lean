@@ -37,9 +37,14 @@ open CongruentForms
 variable {O : Subring ℂ} [IsDiscreteValuationRing O] {N ℓ k : ℕ} [NeZero N]
   {ε : DirichletCharacter ℂ N}
 
--- Deligne–Serre §6.10 with 6.12's eigenvector of `T_ℓ`: a datum of Théorème 6.7 lifts to a form of
--- type `(k, ε)` over a discrete valuation ring `O' ⊆ ℂ`, not `≡ 0`, that is an eigenvector of every
--- `T_p`, `p ∤ N`, with eigenvalues `a' p ∈ O'` lifting the `a_p`, `p ∤ Nℓ`.
+/-- Deligne–Serre §6.10, with §6.12's eigenvector of `T_ℓ`, for an abstract Hecke family. Let
+`O ⊆ ℂ` be a discrete valuation ring, `N ≠ 0`, `T` a family satisfying `IsHeckeFamily ε T`, and
+`f` a datum `IsDatum O N ℓ k ε f a`. Then there are a discrete valuation ring `O' ⊆ ℂ` containing
+`O` whose maximal ideal meets `O` in the maximal ideal of `O`, whose residue field is finite when
+that of `O` is, and a form `f'` of nebentypus `ε` with every `q`-coefficient in `O'`, some
+`q`-coefficient not in the maximal ideal of `O'`, and `a' : ℕ → O'` such that
+`heckeCoeff N ε f' p n = a' p * qCoeff f' n` for every prime `p ∤ N` and every `n`, and `a' p`
+reduces to `a p` modulo the maximal ideal of `O'` for every prime `p ∤ Nℓ`. -/
 theorem exists_true_eigenform_of_isDatum
     (T : ℕ → ModularForm (Gamma1 N) (k : ℤ) →ₗ[ℂ] ModularForm (Gamma1 N) (k : ℤ))
     (hT : IsHeckeFamily ε T) {f : ModularForm (Gamma1 N) (k : ℤ)}
@@ -147,7 +152,7 @@ theorem exists_true_eigenform_of_isDatum
   · intro p hp hpN n
     rw [← (hT p hp hpN g htype).2 n, ha' p hp hpN, qCoeff_smul]
   · intro p hp hpNℓ
-    have hpN := not_dvd_left_of_not_dvd_mul hpNℓ
+    have hpN : ¬p ∣ N := mt (fun hd => dvd_mul_of_dvd_left hd ℓ) hpNℓ
     have hpℓ : ¬p ∣ ℓ := fun h => hpNℓ (dvd_mul_of_dvd_right h N)
     have hL : Lp p hp hpN ∈ 𝒯 := ⟨p, hp, hpN, rfl⟩
     obtain ⟨b, hb, hbc⟩ := heig _ hL
@@ -175,7 +180,7 @@ theorem exists_true_eigenform_of_isDatum
     rw [hab]
     exact h2
 
-/-- **Eigenvalues modulo `λ` are reductions of the eigenvalues of a true eigenform.** Let
+/-- **Lifting eigenvalues modulo `λ` to a true eigenform over a discrete valuation ring.** Let
 `O ⊆ ℂ` be a discrete valuation ring with maximal ideal `𝔪` and residue field `k_λ`, let `N ≥ 1`,
 `k ≥ 1`, `ε` a Dirichlet character mod `N` with values in `O`, and `f` a modular form of type
 `(k, ε)` on `Γ₀(N)` with coefficients in `O`, `f ≢ 0 (mod 𝔪)`, that is an eigenvector of `T_p`
@@ -188,6 +193,8 @@ finite when `k_λ` is) and a modular form `f'` of type `(k, ε)` on `Γ₀(N)` s
 * `f'` is an eigenvector of `T_p` for every prime `p ∤ N`, with an eigenvalue `a'_p ∈ O'`:
   `c_{pn}(f') + ε(p) p^{k-1} c_{n/p}(f') = a'_p c_n(f')` for all `n` (Deligne–Serre's (1.6.1));
 * `a'_p ≡ a_p (mod 𝔪')` for every prime `p ∤ Nℓ`.
+
+That the fraction field of `O'` is a finite extension of that of `O` is not stated here.
 
 The Hecke operators are `ModularForm.heckeTGamma1` (`heckeFamily`), and the proof is
 `exists_true_eigenform_of_isDatum`: Lemme 6.11 applied once to the `T_p`, `p ∤ Nℓ`, and to

@@ -16,3 +16,16 @@ open CongruenceSubgroup ModularFormClass MetaMathlibExt.DeligneSerre67
 example (f g : ModularForm (Gamma1 5) 2) (n : ℕ) :
     qCoeff ⇑(f - g) n = qCoeff f n - qCoeff g n :=
   qCoeff_sub f g n
+
+/-- `qCoeffLin` evaluates the `q`-coefficients. -/
+example (f : ModularForm (Gamma1 5) 2) (n : Fin 3) : qCoeffLin 5 2 3 f n = qCoeff f n := rfl
+
+open TensorProduct in
+/-- With `O' = O` and `φ` the inclusion, `tensorToForm` sends `1 ⊗ f` to `f` and `x ⊗ f` to
+`x • f`. -/
+example {O : Subring ℂ} {ε : DirichletCharacter ℂ 5} (x : O) (f : lambdaIntegral O 5 2 ε) :
+    tensorToForm O 5 2 ε O.subtype (fun _ => rfl) (1 ⊗ₜ f) = (f : ModularForm (Gamma1 5) 2) ∧
+      tensorToForm O 5 2 ε O.subtype (fun _ => rfl) (x ⊗ₜ f) =
+        (x : ℂ) • (f : ModularForm (Gamma1 5) 2) := by
+  refine ⟨(tensorToForm_tmul _ _ 1 f).trans ?_, tensorToForm_tmul _ _ x f⟩
+  rw [map_one, one_smul]
