@@ -56,8 +56,9 @@ stability bound and the existence of optimal therapies.
 * `ℝ⁴ = EuclideanSpace ℝ (Fin 4)` with coordinates `x 0 = T`, `x 1 = N`, `x 2 = L`, `x 3 = C`;
   doses are `v : Fin 2 → ℝ` with `v 0 = u₁` and `v 1 = u₂`, and a control is a map
   `U : ℝ → Fin 2 → ℝ`.
-* The constant `s` is the page's `s'`. `L / T = 0` when `T = 0` (Lean division), and `(L / T)^l`
-  is the real power `Real.rpow`.
+* The constant `s` is the normalized constant `4 s̄·10⁻³ (k₁/k₃)^l` of the source's `D̄`, written
+  `s'` on the roadmap page. `L / T = 0` when `T = 0` (Lean division), and `(L / T)^l` is the real
+  power `Real.rpow`.
 * A time-dependent density is a map `f : ℝ → ℝⁿ → ℝ`, `f t` being its profile at time `t`;
   space-time integrals are over `cylinder T_f Ω = (0, T_f) × Ω` (time first) with Lebesgue
   measure. Spatial test functions are those of `IsTestFunctionOn univ`, and weak derivatives are
