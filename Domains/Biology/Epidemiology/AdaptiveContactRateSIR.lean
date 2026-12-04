@@ -31,7 +31,79 @@ import Mathlib.Analysis.Calculus.Deriv.Prod
 /-!
 # Adaptive regulation of the contact rate in a prolonged SIR epidemic
 
-Draft.
+M. A. Al-Radhawi, M. Sadeghi and E. D. Sontag couple the SIR model to a contact rate `β` that
+relaxes towards a desired level falling with prevalence,
+
+  `S' = -c β S I`,   `I' = c β S I - γ I`,   `β' = -α (g(β) - h(u I))`,
+
+with adaptation speed `α > 0`, a perception parameter `u > 0`, an increasing response `g` and a
+decreasing response `h`. When the susceptibles far outnumber the infectives they are frozen on
+the fast time scale, `cs = c S`, and the infectives and the contact rate follow the reduced model
+
+  `I' = (cs β - γ) I`,   `β' = -α (g(β) - h(u I))`   (`IsSolution`).
+
+In the rescaled variables `S̃ = ε S`, `c̃ = c / ε` and the slow time `τ = ε t`, the full model is
+`S̃' = -c̃ β S̃ I`, `ε I' = (c̃ S̃ β - γ) I`, `ε β' = -α (g(β) - h(u I))` (`IsFullSolution`).
+
+## Hypotheses and conventions
+
+* `g : ℝ → ℝ` is `C¹` and strictly increasing on all of `ℝ`: the contact rate of a solution can
+  become negative, as `β' = α (h(u I) - g(0)) < 0` at `(I, 0)` whenever `h(u I) < g(0)`.
+* `h : ℝ → ℝ` is `C¹` and strictly decreasing on `[0, ∞)` (`ContDiffOn ℝ 1 h (Ici 0)`,
+  `StrictAntiOn h (Ici 0)`); its values on `(-∞, 0)` play no role. The nonnegativity of `g`
+  and the positivity of `h` assumed in the source are not used.
+* (A4) is `g(γ / cs) ∈ interior (h '' Ici 0)`, the interior of the range of `h` on `[0, ∞)`, and
+  `h⁻¹` is `Function.invFunOn h (Ici 0)`, the inverse of `h` on `[0, ∞)`.
+* Solutions of the reduced model have two-sided derivatives at every `t ≥ 0`, also at `t = 0`.
+  States `(I, β)` are compared with the maximum distance of `ℝ × ℝ`.
+* `vectorField` is the reduced field on `Fin 2 → ℝ` (`x 0 = I`, `x 1 = β`) and `jacobian` its
+  Jacobian matrix, in which the derivative of `h` is taken within `[0, ∞)`
+  (`derivWithin h (Ici 0)`), so that it is also defined at the disease-free states `I = 0`.
+  The maximum distance of `ℝ × ℝ` is the sup distance of `Fin 2 → ℝ`.
+
+## Main definitions
+
+* `IsSolution`: the reduced model on `[0, ∞)`.
+* `IsFullSolution`: the full model in slow time on a window `[0, T]`.
+* `endemicInfected`: the endemic infective level `I_e = h⁻¹(g(γ / cs)) / u`.
+
+## Main results
+
+* `contactRate_regulation`: for the reduced model, (1) when a steady state with `I > 0` exists,
+  every disease-free steady state `(0, βd)` has the eigenvalue `cs βd - γ > 0` and every solution
+  with `I(0) > 0` leaves a neighbourhood of it at an exponential rate; (2) under (A4),
+  `(I_e, γ / cs)` is the only steady state with `I > 0`, solutions with `I(0) > 0` exist, are
+  unique and keep `I > 0`, and `(I_e, γ / cs)` is Lyapunov stable, attracts every solution with
+  `I(0) > 0`, and is locally exponentially stable when `g'(γ / cs) > 0` and `h'(u I_e) < 0`;
+  (3) the contact rate tends to `γ / cs` for every `u > 0`, and the contact rate after a step of
+  `u` from a steady state depends only on the ratio of the new to the old value of `u`;
+  (4) `u = h⁻¹(g(γ / cs)) / I*` puts the endemic level at `I* > 0`.
+
+## Proofs
+
+In the coordinates `(p, β) = (log I, β)` the reduced field is `C¹` on `ℝ²`. With `J = u I_e` and
+`p_e = log I_e`, the function
+
+  `W(p, β) = ∫_{p_e}^p (h(J) - h(u e^q)) dq + cs / (2 α) (β - γ / cs)²`
+
+is nonnegative, vanishes only at `(p_e, γ / cs)`, grows at least linearly in `|p - p_e|`, and has
+orbital derivative `-cs (β - γ / cs) (g(β) - g(γ / cs)) ≤ 0`. Its compact sublevel sets give
+global solutions (`MathlibExt.Analysis.ODE.exists_forward_solution_of_compact_sublevel_nonpos`),
+LaSalle's principle (`MathlibExt.Analysis.ODE.tendsto_of_lasalle`) gives the attraction, and the
+minimum of `W` on small spheres gives Lyapunov stability. Local exponential stability is Lyapunov's
+indirect method (`MathlibExt.Analysis.ODE.LinearizedStability.globalSolution_decay_of_hasFDerivAt`)
+with the planar Routh–Hurwitz criterion
+(`MathlibExt.Biology.Dynamics.PlanarStability.isHurwitz_iff_trace_neg_and_det_pos`): the trace is
+`-α g'(γ / cs)` and the determinant `-cs I_e α u h'(u I_e)`. Near a disease-free state with
+`cs βd > γ`, `(log I)' = cs β - γ` stays above any `κ < cs βd - γ`. Fold-change detection follows
+from the invariance of the model under `(I, u) ↦ (λ I, u / λ)` and uniqueness of solutions.
+
+## References
+
+* M. A. Al-Radhawi, M. Sadeghi and E. D. Sontag, *Long-term regulation of prolonged epidemic
+  outbreaks in large populations via adaptive control: a singular perturbation approach*, IEEE
+  Control Systems Letters 6 (2022), 578–583, <https://doi.org/10.1109/lcsys.2021.3083983>;
+  arXiv:2103.08488v2, Sections II–IV.
 -/
 
 @[expose] public section
@@ -41,14 +113,46 @@ open scoped Topology
 
 namespace Domains.Biology.Epidemiology.AdaptiveContactRateSIR
 
-/-- **Solution of the reduced adaptive-contact-rate SIR model.** -/
+/-- **Solution of the reduced adaptive-contact-rate SIR model.** For a contact-rate response `g`,
+a perceived-severity response `h`, a frozen infection coefficient `cs` (the product `c S` of the
+full model), a removal rate `γ`, an adaptation speed `α` and a perception parameter `u`, the
+infectives and the contact rate `(I, β)` satisfy `I' = (cs β - γ) I` and
+`β' = -α (g(β) - h(u I))` at every time `t ≥ 0`, with two-sided derivatives (also at `t = 0`).
+
+Source: Al-Radhawi, Sadeghi and Sontag, arXiv:2103.08488v2, Section III.A, (6). -/
 structure IsSolution (g h : ℝ → ℝ) (cs γ α u : ℝ) (I β : ℝ → ℝ) : Prop where
   /-- Infectives grow at the per-capita rate `cs β - γ`. -/
   hasDerivAt_infected : ∀ t, 0 ≤ t → HasDerivAt I ((cs * β t - γ) * I t) t
   /-- The contact rate relaxes towards the level where `g(β) = h(u I)`. -/
   hasDerivAt_contactRate : ∀ t, 0 ≤ t → HasDerivAt β (-α * (g (β t) - h (u * I t))) t
 
-/-- **Endemic infective level of the reduced adaptive-contact-rate SIR model.** -/
+/-- **Solution of the full adaptive-contact-rate SIR model in slow time.** In the rescaled
+susceptibles `S̃ = ε S`, the rescaled infection coefficient `c̃ = c / ε` and the slow time
+`τ = ε t`, the model `S' = -c β S I`, `I' = c β S I - γ I`, `β' = -α (g(β) - h(u I))` reads
+`S̃' = -c̃ β S̃ I`, `ε I' = (c̃ S̃ β - γ) I`, `ε β' = -α (g(β) - h(u I))`. This predicate states
+these equations for `(S̃, I, β)`, with `c` standing for `c̃`, at every `τ ∈ [0, T]`, with
+derivatives within `[0, T]` (one-sided at the ends); the quotients by `ε` follow `x / 0 = 0`.
+
+Source: Al-Radhawi, Sadeghi and Sontag, arXiv:2103.08488v2, Section II.B, (1)–(5), and
+Section III.C, (8), whose first equation is printed without its minus sign. -/
+structure IsFullSolution (g h : ℝ → ℝ) (c γ α u ε T : ℝ) (S I β : ℝ → ℝ) : Prop where
+  /-- The rescaled susceptibles decrease at the rate `c β S I`. -/
+  hasDerivWithinAt_susceptible :
+    ∀ τ ∈ Icc 0 T, HasDerivWithinAt S (-(c * β τ * S τ * I τ)) (Icc 0 T) τ
+  /-- Infectives grow at the per-capita rate `(c S β - γ) / ε`. -/
+  hasDerivWithinAt_infected :
+    ∀ τ ∈ Icc 0 T, HasDerivWithinAt I ((c * S τ * β τ - γ) * I τ / ε) (Icc 0 T) τ
+  /-- The contact rate relaxes at the rate `α / ε` towards the level where `g(β) = h(u I)`. -/
+  hasDerivWithinAt_contactRate :
+    ∀ τ ∈ Icc 0 T, HasDerivWithinAt β (-α * (g (β τ) - h (u * I τ)) / ε) (Icc 0 T) τ
+
+/-- **Endemic infective level of the reduced adaptive-contact-rate SIR model.**
+`I_e = h⁻¹(g(γ / cs)) / u`, where `h⁻¹ = Function.invFunOn h (Ici 0)` is the inverse of `h` on
+`[0, ∞)`: at `y` it is some `x ≥ 0` with `h x = y` when one exists (the only one when `h` is
+injective on `[0, ∞)`), and an unspecified real number otherwise. Divisions follow
+`x / 0 = 0`.
+
+Source: Al-Radhawi, Sadeghi and Sontag, arXiv:2103.08488v2, Section III.B, Theorem 1. -/
 noncomputable def endemicInfected (g h : ℝ → ℝ) (cs γ u : ℝ) : ℝ :=
   Function.invFunOn h (Ici 0) (g (γ / cs)) / u
 
@@ -56,7 +160,8 @@ noncomputable def endemicInfected (g h : ℝ → ℝ) (cs γ u : ℝ) : ℝ :=
 noncomputable def vectorField (g h : ℝ → ℝ) (cs γ α u : ℝ) (x : Fin 2 → ℝ) : Fin 2 → ℝ :=
   ![(cs * x 1 - γ) * x 0, -α * (g (x 1) - h (u * x 0))]
 
--- The Jacobian matrix of `vectorField` at the state `(I, β)`.
+-- The Jacobian matrix of `vectorField` at the state `(I, β)`, with the derivative of `h` taken
+-- within `[0, ∞)`.
 noncomputable def jacobian (g h : ℝ → ℝ) (cs γ α u I β : ℝ) : Matrix (Fin 2) (Fin 2) ℝ :=
   !![cs * β - γ, cs * I; α * u * derivWithin h (Ici 0) (u * I), -(α * deriv g β)]
 
@@ -303,14 +408,16 @@ private lemma lyapDeriv_logField_eq_zero_iff (hmono : StrictMono g) (hcs : 0 < c
     rw [h0]
     ring
 
-private lemma lyap_nonneg (hh : ContDiffOn ℝ 1 h (Ici 0)) (hanti : StrictAntiOn h (Ici 0)) (hcs : 0 < cs)
+private lemma lyap_nonneg (hh : ContDiffOn ℝ 1 h (Ici 0)) (hanti : StrictAntiOn h (Ici 0))
+    (hcs : 0 < cs)
     (hα : 0 < α) (hu : 0 < u) {J : ℝ} (hJ : 0 < J) (x : ℝ × ℝ) :
     0 ≤ lyap h cs γ α u J x := by
   unfold lyap
   have := lyapPhi_nonneg hh hanti hu hJ x.1
   positivity
 
-private lemma lyap_pos (hh : ContDiffOn ℝ 1 h (Ici 0)) (hanti : StrictAntiOn h (Ici 0)) (hcs : 0 < cs)
+private lemma lyap_pos (hh : ContDiffOn ℝ 1 h (Ici 0)) (hanti : StrictAntiOn h (Ici 0))
+    (hcs : 0 < cs)
     (hα : 0 < α) (hu : 0 < u) {J : ℝ} (hJ : 0 < J) {x : ℝ × ℝ}
     (hx : x ≠ (log (J / u), γ / cs)) : 0 < lyap h cs γ α u J x := by
   unfold lyap
@@ -329,7 +436,8 @@ private lemma lyap_pos (hh : ContDiffOn ℝ 1 h (Ici 0)) (hanti : StrictAntiOn h
 private lemma lyap_eq (u J : ℝ) : lyap h cs γ α u J (log (J / u), γ / cs) = 0 := by
   simp [lyap, lyapPhi_log]
 
-private lemma isCompact_lyap_sublevel (hh : ContDiffOn ℝ 1 h (Ici 0)) (hanti : StrictAntiOn h (Ici 0))
+private lemma isCompact_lyap_sublevel (hh : ContDiffOn ℝ 1 h (Ici 0))
+    (hanti : StrictAntiOn h (Ici 0))
     (hcs : 0 < cs) (hα : 0 < α) (hu : 0 < u) {J : ℝ} (hJ : 0 < J) (c : ℝ) :
     IsCompact {x : ℝ × ℝ | lyap h cs γ α u J x ≤ c} := by
   obtain ⟨m, hm, hcoer⟩ := lyapPhi_coercive hh hanti hu hJ
@@ -368,7 +476,8 @@ private lemma isCompact_lyap_sublevel (hh : ContDiffOn ℝ 1 h (Ici 0)) (hanti :
 /-! ### Well-posedness -/
 
 /-- Global forward existence in the coordinates `(log I, β)`, inside a sublevel set of `W`. -/
-private lemma exists_logSolution (hg : ContDiff ℝ 1 g) (hh : ContDiffOn ℝ 1 h (Ici 0)) (hmono : StrictMono g)
+private lemma exists_logSolution (hg : ContDiff ℝ 1 g) (hh : ContDiffOn ℝ 1 h (Ici 0))
+    (hmono : StrictMono g)
     (hanti : StrictAntiOn h (Ici 0)) (hcs : 0 < cs) (hα : 0 < α) (hu : 0 < u) {J : ℝ}
     (hJ : 0 < J) (hJe : h J = g (γ / cs)) {c : ℝ} {y₀ : ℝ × ℝ}
     (hc : lyap h cs γ α u J y₀ ≤ c) :
@@ -521,7 +630,8 @@ private lemma logSolution_tendsto (hg : ContDiff ℝ 1 g) (hh : ContDiffOn ℝ 1
     exact ⟨φ, fun t ht => (hφd t ht).hasDerivWithinAt, hφ0, hφc⟩
   refine MathlibExt.Analysis.ODE.tendsto_of_lasalle hK hL hinv
     (fun t ht => (hxd t ht).hasDerivWithinAt) hxc (V' := lyapDeriv h cs γ α u J)
-    (fun y _ => hasFDerivAt_lyap hh hu.le y) (fun y _ => lyapDeriv_logField_nonpos hmono hcs hα hJe y)
+    (fun y _ => hasFDerivAt_lyap hh hu.le y)
+    (fun y _ => lyapDeriv_logField_nonpos hmono hcs hα hJe y)
     ?_
   intro y hy
   obtain ⟨A, ⟨hAZ, hAinv⟩, hyA⟩ := hy
@@ -708,7 +818,8 @@ private lemma hasDerivAt_vec_of_isSolution {I β : ℝ → ℝ} (hsol : IsSoluti
 
 /-- Local exponential stability of the endemic state `(J / u, γ / cs)` when `g'(γ / cs) > 0` and
 `h'(J) < 0`. -/
-private lemma exponentiallyStable_of_isSolution (hg : ContDiff ℝ 1 g) (hh : ContDiffOn ℝ 1 h (Ici 0))
+private lemma exponentiallyStable_of_isSolution (hg : ContDiff ℝ 1 g)
+    (hh : ContDiffOn ℝ 1 h (Ici 0))
     (hcs : 0 < cs) (hα : 0 < α) (hu : 0 < u) {J : ℝ} (hJe : h J = g (γ / cs))
     (hg' : 0 < deriv g (γ / cs)) (hh' : deriv h J < 0) (hJ : 0 < J) :
     ∃ δ C μ : ℝ, 0 < δ ∧ 0 < C ∧ 0 < μ ∧ ∀ I β : ℝ → ℝ, IsSolution g h cs γ α u I β →
@@ -780,7 +891,8 @@ private lemma infected_ge_exp {I β : ℝ → ℝ} (hsol : IsSolution g h cs γ 
   exact h2
 
 /-- Existence of a solution through every state with `I > 0`. -/
-private lemma exists_isSolution (hg : ContDiff ℝ 1 g) (hh : ContDiffOn ℝ 1 h (Ici 0)) (hmono : StrictMono g)
+private lemma exists_isSolution (hg : ContDiff ℝ 1 g) (hh : ContDiffOn ℝ 1 h (Ici 0))
+    (hmono : StrictMono g)
     (hanti : StrictAntiOn h (Ici 0)) (hcs : 0 < cs) (hα : 0 < α) (hu : 0 < u) {J : ℝ}
     (hJ : 0 < J) (hJe : h J = g (γ / cs)) {I₀ β₀ : ℝ} (hI₀ : 0 < I₀) :
     ∃ I β : ℝ → ℝ, IsSolution g h cs γ α u I β ∧ I 0 = I₀ ∧ β 0 = β₀ := by
@@ -868,7 +980,48 @@ private lemma contactRate_eq_of_foldChange (hg : ContDiff ℝ 1 g) (hh : ContDif
 
 /-! ### The page -/
 
-/-- **Stability, adaptation and set point of the reduced adaptive-contact-rate SIR model.** -/
+/-- **Stability, adaptation and set point of the reduced adaptive-contact-rate SIR model.**
+Let `cs, γ, α, u > 0`, let `g : ℝ → ℝ` be `C¹` and strictly increasing on `ℝ`, and let `h : ℝ → ℝ`
+be `C¹` and strictly decreasing on `[0, ∞)`. Consider the reduced model `I' = (cs β - γ) I`,
+`β' = -α (g(β) - h(u I))` (`IsSolution`), with field `F = vectorField` on `Fin 2 → ℝ`; distances
+between states `(I, β)` are maximum distances.
+
+1. (Disease-free states.) Suppose that `F` vanishes at some `(I, β)` with `I > 0`. Then at every
+   `(0, βd)` where `F` vanishes, `F` has, within the half-space `I ≥ 0`, the Jacobian matrix
+   `[[cs βd - γ, 0], [α u h'(0), -α g'(βd)]]` (`jacobian`, with `h'(0)` the derivative of `h`
+   within `[0, ∞)`), and `cs βd - γ` is positive and is an eigenvalue of that matrix (a point of
+   the spectrum of its complexification). For every `κ` with `0 < κ < cs βd - γ`, with
+   `r = (cs βd - γ - κ) / cs`: every solution with `I(0) > 0` has `I(0) e^{κ T} ≤ I(T)` whenever
+   it stays within `r` of `(0, βd)` on `[0, T]`, and is farther than `r` from `(0, βd)` at some
+   time `t ≥ 0`; and for every `δ > 0` some solution starts within `δ` of `(0, βd)`.
+2. (The endemic state.) Assume (A4): `g(γ / cs)` lies in the interior of `h '' [0, ∞)`. Let
+   `I_e = h⁻¹(g(γ / cs)) / u` (`endemicInfected`, with `h⁻¹ = Function.invFunOn h (Ici 0)`).
+   Then `I_e > 0`, `γ / cs > 0` and `h(u I_e) = g(γ / cs)`; a state `(I, β)` with `I > 0` is a
+   zero of `F` iff it is `(I_e, γ / cs)`; through every `(I₀, β₀)` with `I₀ > 0` there is a
+   solution; two solutions with the same initial state and `I(0) > 0` agree for `t ≥ 0`; a
+   solution with `I(0) > 0` has `I(t) > 0` for `t ≥ 0`; `(I_e, γ / cs)` is Lyapunov stable (for
+   every `ε > 0` there is `δ > 0` such that every solution starting within `δ` of it stays within
+   `ε` of it for `t ≥ 0`) and attracts every solution with `I(0) > 0`; and if moreover
+   `g'(γ / cs) > 0` and `h'(u I_e) < 0`, there are `δ, C, μ > 0` such that every solution starting
+   within `δ` of `(I_e, γ / cs)` is within `C e^{-μ t}` times its initial distance of it at every
+   `t ≥ 0`.
+3. (Adaptation and fold-change detection.) Under (A4), for every `u' > 0` the contact rate of
+   every solution with perception parameter `u'` and `I(0) > 0` tends to `γ / cs`. For
+   `u₁, u₂, q > 0`, a solution with perception parameter `q u₁` starting at
+   `(h⁻¹(g(γ / cs)) / u₁, γ / cs)`, the steady state for `u₁`, and a solution with perception
+   parameter `q u₂` starting at `(h⁻¹(g(γ / cs)) / u₂, γ / cs)` have the same contact rate at
+   every `t ≥ 0`.
+4. (Set point.) Under (A4), for every `I* > 0` the parameter `u* = h⁻¹(g(γ / cs)) / I*` is
+   positive and its endemic infective level `h⁻¹(g(γ / cs)) / u*` is `I*`.
+
+Source: Al-Radhawi, Sadeghi and Sontag, arXiv:2103.08488v2. The model is (6) of Section III.A.
+Item 1 is Proposition 1 (Section III.A), stated as exponential instability of the disease-free
+state, which its proof derives from the eigenvalue `cs βd - γ > 0` of the Jacobian. Item 2 is
+Theorem 1 (Section III.B), which states uniqueness, global asymptotic stability and local
+exponential stability under (A1)–(A4) alone. Item 3 is Sections IV.A.1 and IV.A.3 and
+Theorem 2 of Section IV.B, with its definition of fold-change detection. Item 4 is
+Proposition 3 (Section IV.C). The escape bounds of item 1 and the existence, uniqueness and
+positivity of solutions in item 2 are standard; not stated in the cited source. -/
 theorem contactRate_regulation (hcs : 0 < cs) (hγ : 0 < γ) (hα : 0 < α) (hu : 0 < u)
     (hg : ContDiff ℝ 1 g) (hh : ContDiffOn ℝ 1 h (Ici 0)) (hmono : StrictMono g)
     (hanti : StrictAntiOn h (Ici 0)) :
