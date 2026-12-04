@@ -88,8 +88,9 @@ For `v ≠ 0` this file shows that `weierstrassTorsion N v` is a modular form of
   `weierstrassTorsion N v ∣[2] γ = weierstrassTorsion N (v γ)` for `γ ∈ SL₂(ℤ)`.
 * `WLight.weierstrassTorsionMF`: `weierstrassTorsion N v` as an element of
   `ModularForm Γ(N) 2`.
-* `WLight.weierstrassTorsionCoeff`, `WLight.hasSum_weierstrassTorsion_qExpansion`: the expansion
-  `weierstrassTorsion N v τ = ∑_{r ≥ 0} c_r q_N ^ r`, with divisor sums as coefficients.
+* `WLight.weierstrassTorsionCoeff`, `WLight.hasSum_weierstrassTorsion_qExpansion`: the divisor
+  sums `c_r = weierstrassTorsionCoeff N v r` and, for `N ≥ 1` and a nonzero label `v`, the
+  expansion `weierstrassTorsion N v τ = ∑_{r ≥ 0} c_r q_N ^ r` with `q_N = exp (2πiτ / N)`.
 * `WLight.coeff_qExpansion_weierstrassTorsionMF`: the `c_r` are the coefficients of the
   `q`-expansion of width `N` of the modular form.
 
@@ -334,13 +335,13 @@ end Form
 
 section Coeff
 
-/-- The divisor-sum coefficients `c_r` of the Weierstrass function at an `N`-torsion point. For
-`N ≥ 1` and a nonzero label `v`, these are the coefficients of the expansion of
-`weierstrassTorsion N v` in powers of `q_N = exp (2πiτ / N)`
-(`hasSum_weierstrassTorsion_qExpansion`); the sequence itself is defined for every `N` and `v`.
+/-- The divisor sums `c_r` attached to a level `N` and a label `v : Fin 2 → ZMod N`, defined for
+every `N` and `v`.
 
 Write `ζ = exp (2πi / N)` and `a₂ = (v 1).val`. The constant term is
-`c_0 = 1 / 12 + ζ ^ a₂ / (1 - ζ ^ a₂) ^ 2` if `v 0 = 0` and `c_0 = 1 / 12` otherwise. For `r ≥ 1`,
+`c_0 = 1 / 12 + ζ ^ a₂ / (1 - ζ ^ a₂) ^ 2` if `v 0 = 0` and `c_0 = 1 / 12` otherwise, with the
+convention `x / 0 = 0` (the denominator vanishes when `v = 0`, and for every `v` when `N = 0`, as
+then `ζ = 1`). For `r ≥ 1`,
 `c_r = ∑_{d ∣ r} (r / d) (ε₊(d) ζ ^ (a₂ (r / d)) + ε₋(d) ζ ^ (-a₂ (r / d)) - 2 ε₀(d))`, where `d`
 runs over the positive divisors of `r`, and `ε₊(d)`, `ε₋(d)` and `ε₀(d)` are `1` when `d ≡ v 0`,
 `d ≡ -v 0` and `d ≡ 0` (mod `N`) respectively, and `0` otherwise. -/
