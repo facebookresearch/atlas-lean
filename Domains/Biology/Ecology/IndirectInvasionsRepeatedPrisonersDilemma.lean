@@ -1052,10 +1052,10 @@ theorem tit_for_tat_indirect_invasion (hSP : S < P) (hPR : P < R) (hRT : R < T) 
 /-! ### The results -/
 
 /-- **No ESS or RAII strategy, and many NSSs, in the repeated prisoner's dilemma.** Let the stage
-payoffs satisfy `S < P < R < T`, and let the pure strategies form the symmetric game with payoff
-`payoff R S T P δ`, to which `IsEvolutionarilyStable`, `IsRobustAgainstIndirectInvasions`,
-`IsNeutrallyStable`, `IsNeutralMutant`, `UnableToInvade`, `CanInvade` and the Nash equilibria of
-`symmetricGame (payoff R S T P δ)` refer.
+payoffs satisfy `S < P < R < T`, and let the pure strategies (`IsPure`) form the symmetric game
+with payoff `payoff R S T P δ`, to which `IsEvolutionarilyStable`,
+`IsRobustAgainstIndirectInvasions`, `IsNeutrallyStable`, `IsNeutralMutant`, `UnableToInvade`,
+`CanInvade` and the Nash equilibria of `symmetricGame (payoff R S T P δ)` refer.
 
 1. For every real `δ` and every pure strategy `s`: if `s` is evolutionarily stable, it is robust
    against indirect invasions; if it is robust against indirect invasions, it is neutrally
