@@ -134,6 +134,35 @@ theorem selfridgeConway_profileA :
   rw [hscrap, union_empty, htop, stagePiece_profileA, hpick]
   fin_cases i <;> rfl
 
+/-- On a tie the cutter may receive the named piece: the scrap recipient need not hold it. -/
+theorem exists_legal_cutter_gets_named_piece :
+    ∃ ρ : Run, ρ.IsLegal profileA ∧ ¬ Trims profileA ρ.top ∧
+      ρ.pick 0 = ρ.top ∧ ρ.pick ρ.recipient ≠ ρ.top := by
+  let ρ : Run := ⟨0, id, id⟩
+  have htop : IsLargest (trimmerValues profileA) 0 := by
+    rw [trimmerValues_profileA]
+    exact fun _ => le_rfl
+  have hbase (m : Fin 3) : unif.measure.real (stagePiece profileA 0 m) = 1 / 3 := by
+    rw [stagePiece_profileA]
+    exact congrFun pieceValues_unif_thirds m
+  have hempty (n : Fin 3) : ρ.scrapPiece profileA n = ∅ := by
+    have h := scrapPieces_subset_scraps htop (2 : Fin 3) n
+    rw [scraps_eq_empty (not_trims_profileA 0), subset_empty_iff] at h
+    exact h
+  refine ⟨ρ, ?_, not_trims_profileA _, rfl, by decide⟩
+  refine ⟨htop, injective_id, ?_, ?_, ?_, injective_id, ?_, ?_⟩
+  · intro m
+    change unif.measure.real (stagePiece profileA 0 m) ≤ unif.measure.real (stagePiece profileA 0 2)
+    rw [hbase, hbase]
+  · intro m _
+    change unif.measure.real (stagePiece profileA 0 m) ≤ unif.measure.real (stagePiece profileA 0 1)
+    rw [hbase, hbase]
+  · exact fun h _ => (not_trims_profileA 0 h).elim
+  · intro n
+    simp only [hempty, measureReal_empty, le_refl]
+  · intro n _
+    simp only [hempty, measureReal_empty, le_refl]
+
 /-! ### Profile B: a nonempty trim -/
 
 /-- A uniform cutter, a `rightHalf` trimmer and a uniform chooser. -/
