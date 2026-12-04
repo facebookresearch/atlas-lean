@@ -61,7 +61,8 @@ structure HomClassCompatibility where
       [Fibration p] [WeakEquivalence p] :
     trivialFibrations V (eHomWhiskerLeft V X p)
 
-/-- For fibrant `Y`, precomposition `eHomWhiskerRight V f Y` is a weak equivalence
+/-- Assume `HomClassCompatibility` (the fixed-object SM7 conditions).
+For fibrant `Y`, precomposition `eHomWhiskerRight V f Y` is a weak equivalence in `V`
 whenever `f` is a weak equivalence between cofibrant objects. -/
 theorem hom_source_weak (h : HomClassCompatibility (V := V) (C := C))
     {X X' : C} (f : X ⟶ X') [WeakEquivalence f]
@@ -75,7 +76,8 @@ theorem hom_source_weak (h : HomClassCompatibility (V := V) (C := C))
         exact (weakEquivalence_iff _).mpr (h.source Y i).2) f
   exact mem_weakEquivalences _
 
-/-- For cofibrant `X`, postcomposition `eHomWhiskerLeft V X g` is a weak equivalence
+/-- Assume `HomClassCompatibility` (the fixed-object SM7 conditions).
+For cofibrant `X`, postcomposition `eHomWhiskerLeft V X g` is a weak equivalence in `V`
 whenever `g` is a weak equivalence between fibrant objects. -/
 theorem hom_target_weak (h : HomClassCompatibility (V := V) (C := C))
     (X : C) [IsCofibrant X] {Y Y' : C} (g : Y ⟶ Y') [WeakEquivalence g]
@@ -114,7 +116,9 @@ theorem raw_target (X : C) {Y Y' : C} (g : Y ⟶ Y') :
       (weakEquivalences V).Q.map (eHomWhiskerLeft V (qc.Q.obj X) (rc.R.map g)) :=
   rfl
 
-/-- Full source weak inversion follows from the original q and fibrancy of the chosen R value. -/
+/-- Assume `HomClassCompatibility` (the fixed-object SM7 conditions).
+For a weak equivalence `f : X ⟶ X'` and any `Y`, the weak localization of `V`
+inverts `eHomWhiskerRight V (qc.Q.map f) (rc.R.obj Y)`. -/
 theorem source_inverts (h : HomClassCompatibility (V := V) (C := C))
     {X X' : C} (f : X ⟶ X') (hf : weakEquivalences C f) (Y : C) :
     IsIso ((weakEquivalences V).Q.map
@@ -127,7 +131,9 @@ theorem source_inverts (h : HomClassCompatibility (V := V) (C := C))
   exact Localization.inverts (weakEquivalences V).Q (weakEquivalences V) _
     (hom_source_weak h (qc.Q.map f) (rc.R.obj Y))
 
-/-- Full target weak inversion follows from the original r and cofibrancy of the chosen Q value. -/
+/-- Assume `HomClassCompatibility` (the fixed-object SM7 conditions).
+For a weak equivalence `g : Y ⟶ Y'` and any `X`, the weak localization of `V`
+inverts `eHomWhiskerLeft V (qc.Q.obj X) (rc.R.map g)`. -/
 theorem target_inverts (h : HomClassCompatibility (V := V) (C := C))
     (X : C) {Y Y' : C} (g : Y ⟶ Y') (hg : weakEquivalences C g) :
     IsIso ((weakEquivalences V).Q.map
@@ -140,7 +146,9 @@ theorem target_inverts (h : HomClassCompatibility (V := V) (C := C))
   exact Localization.inverts (weakEquivalences V).Q (weakEquivalences V) _
     (hom_target_weak h (qc.Q.obj X) (rc.R.map g))
 
-/-- Both variable weak classes are actually inverted by the same full Q/R Hom bifunctor. -/
+/-- Assume `HomClassCompatibility` (the fixed-object SM7 conditions).
+The full chosen `Q`/`R` Hom bifunctor `raw` inverts weak equivalences
+in both variables. -/
 theorem raw_inverts (h : HomClassCompatibility (V := V) (C := C)) :
     MorphismProperty.IsInvertedBy₂ (weakEquivalences C).op (weakEquivalences C)
       (raw (V := V) qc rc) := by
@@ -214,7 +222,9 @@ theorem valueIso_target (h : HomClassCompatibility (V := V) (C := C))
       (weakEquivalences V).Q.map (eHomWhiskerLeft V (qc.Q.obj X) (rc.R.map g)) at hn
   exact hn
 
-/-- The q/r full Hom map is weak at original cofibrant/fibrant endpoints, by both Brown proofs. -/
+/-- Assume `HomClassCompatibility` (the fixed-object SM7 conditions).
+For cofibrant `X` and fibrant `Y`, the original `q`/`r` map of full Hom objects
+is a weak equivalence in `V`. -/
 theorem replacementHomMap_weak (h : HomClassCompatibility (V := V) (C := C))
     (X Y : C) [IsCofibrant X] [IsFibrant Y] :
     weakEquivalences V (ReplacementEnrichedHomMap.homMap qc.q rc.r X Y) := by
@@ -228,8 +238,9 @@ theorem replacementHomMap_weak (h : HomClassCompatibility (V := V) (C := C))
     (hom_source_weak h (X := qc.Q.obj X) (X' := X) (qc.q.app X) Y)
     (hom_target_weak h (qc.Q.obj X) (Y := Y) (Y' := rc.R.obj Y) (rc.r.app Y))
 
-/-- For cofibrant `X` and fibrant `Y`, the original `q`/`r` map of full Hom objects
-becomes invertible in the weak localization of `V`. -/
+/-- Assume `HomClassCompatibility` (the fixed-object SM7 conditions).
+For cofibrant `X` and fibrant `Y`, the original `q`/`r` map of full Hom objects
+induces this isomorphism in the weak localization of `V`. -/
 def replacementHomMapIso (h : HomClassCompatibility (V := V) (C := C))
     (X Y : C) [IsCofibrant X] [IsFibrant Y] :
     (weakEquivalences V).Q.obj (X ⟶[V] Y) ≅

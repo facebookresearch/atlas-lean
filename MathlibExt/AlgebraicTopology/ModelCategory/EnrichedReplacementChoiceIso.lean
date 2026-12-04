@@ -16,8 +16,9 @@ public import MathlibExt.AlgebraicTopology.ModelCategory.ReplacementComparisons
 
 The original q maps compare Q₂Q₁ with Q₁ and Q₂; the original r maps compare
 R₁ and R₂ with R₂R₁. The comparison maps are proved weak from the actual
-replacement records. Brown's full Hom preservation makes the two paths
-through this common pair invertible, and the localization universal property
+replacement records. Under `HomClassCompatibility` (the fixed-object SM7
+conditions), Brown's lemma makes the two full Hom paths through the common pair
+invertible, and the localization universal property
 constructs the comparison on both homotopy-category variables. This is a natural
 isomorphism of mapping bifunctors; this construction alone does not assert compatibility
 with enriched composition for independently constructed choices.
@@ -67,7 +68,10 @@ def commonRC : FibrantReplacementData (C := C) where
 variable {V : Type uV} [Category.{vV} V] [MonoidalCategory V] [ModelCategory V]
   [EnrichedOrdinaryCategory V C]
 
-/-- The first full Hom path to the common Q/R pair is invertible by the original weak maps. -/
+/-- Assume `HomClassCompatibility` (the fixed-object SM7 conditions).
+The `Q₁`/`R₁` full Hom bifunctor is isomorphic to the full Hom bifunctor of
+the common pair, via the original left comparison maps in the weak
+localization of `V`. -/
 def firstPath (h : HomClassCompatibility (V := V) (C := C)) :
     raw (V := V) q₁ r₁ ≅ raw (commonQC q₁ q₂) (commonRC r₁ r₂) :=
   ProjectedEnrichedHomChange.iso (qComparisonLeft q₁ q₂) (rComparisonLeft r₁ r₂) h
@@ -75,7 +79,10 @@ def firstPath (h : HomClassCompatibility (V := V) (C := C)) :
     r₁.r_fibrant (commonRC r₁ r₂).r_fibrant
     (Q_comparison_left_weak q₁ q₂) (R_comparison_left_weak r₁ r₂)
 
-/-- The second full Hom path is invertible by actual Q₂/R₂ weak preservation. -/
+/-- Assume `HomClassCompatibility` (the fixed-object SM7 conditions).
+The `Q₂`/`R₂` full Hom bifunctor is isomorphic to the full Hom bifunctor of
+the common pair, via the original right comparison maps in the weak
+localization of `V`. -/
 def secondPath (h : HomClassCompatibility (V := V) (C := C)) :
     raw (V := V) q₂ r₂ ≅ raw (commonQC q₁ q₂) (commonRC r₁ r₂) :=
   ProjectedEnrichedHomChange.iso (qComparisonRight q₁ q₂) (rComparisonRight r₁ r₂) h
