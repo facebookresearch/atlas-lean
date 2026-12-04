@@ -4,6 +4,7 @@ Quantum foundations studies what quantum mechanics rules out and allows at the l
 
 - [Gleason's theorem](gleason-s-theorem/README.md)
 - [The CHSH game](the-chsh-game/README.md)
+- [The Einstein–Podolsky–Rosen argument](the-einstein-podolsky-rosen-argument/README.md)
 - [Kochen–Specker theorem in $\mathbb{R}^3$](kochen-specker-finite-real-three.md)
 - [Tsirelson's bound is attained](tsirelson-bound-tight.md)
 - [Bell basis and maximally entangled states](bell-basis-and-maximally-entangled-states.md)
