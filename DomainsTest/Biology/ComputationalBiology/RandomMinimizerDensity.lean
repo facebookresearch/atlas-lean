@@ -245,6 +245,27 @@ example : 𝔼 π : Equiv.Perm (Fin 2 → Fin 3),
   rw [expect_charged_of_not_hasRepeatedTmer _ cC not_hasRepeatedTmer_cC]
   norm_num
 
+/-- The context `0 0 1 1 2 2` of `4 + 2` characters has the five distinct `2`-mers
+`00, 01, 11, 12, 22`. -/
+theorem not_hasRepeatedTmer_cE :
+    ¬ HasRepeatedTmer (![0, 0, 1, 1, 2, 2] : Fin (4 + 2) → Fin 3) 2 := by
+  rintro ⟨x, y, hx, hy, hne, heq⟩
+  have h0 := congrFun heq 0
+  have h1 := congrFun heq 1
+  have hx' : x ≤ 4 := by omega
+  have hy' : y ≤ 4 := by omega
+  interval_cases x <;> interval_cases y <;> simp_all [tmer]
+
+open scoped Classical in
+/-- For `w = 4`, where `2 / (w + 1) = 2/5` differs from the probability `3/5` of not being
+charged, the context `0 0 1 1 2 2`, whose `2`-mers are distinct, is charged with probability
+`2/5`. -/
+example : 𝔼 π : Equiv.Perm (Fin 2 → Fin 3),
+    (if Charged (minimizerScheme (w := 4) (k := 2) (by norm_num) (randomOrder π))
+      (![0, 0, 1, 1, 2, 2] : Fin (4 + 2) → Fin 3) then (1 : ℝ) else 0) = 2 / 5 := by
+  rw [expect_charged_of_not_hasRepeatedTmer _ _ not_hasRepeatedTmer_cE]
+  norm_num
+
 /-! ### Density of the random minimizer -/
 
 /-- The random minimizer with `w = 3`, `k = 2` over `Fin 3` has as density the average
