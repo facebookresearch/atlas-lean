@@ -162,6 +162,21 @@ theorem law_mathlib_cylinder {p : ℝ} (hp0 : 0 ≤ p) (hp1 : p ≤ 1)
   rw [law_eq_infinitePi hp0 hp1]
   exact @Measure.infinitePi_cylinder (List Bool) (fun _ => Bool) _ (fun _ => bernoulliBool p hp0 hp1) hInst s S hS
 
+/-- the headline cylinder probability. -/
+theorem law_cylinder {p : ℝ} (hp0 : 0 ≤ p) (hp1 : p ≤ 1)
+    (s : Finset (List Bool)) (t : List Bool → Bool) :
+    law p hp0 hp1 (cylinder s t) = cylinder_mass p s t := by
+  have hcyl : cylinder s t = (s : Set (List Bool)).pi (fun a => ({t a} : Set Bool)) := by
+    ext ω
+    simp [cylinder, Set.pi, Set.mem_singleton_iff]
+  rw [hcyl, law_pi hp0 hp1 s _ (fun a _ => measurableSet_singleton _)]
+  unfold cylinder_mass
+  apply Finset.prod_congr rfl
+  intro a _
+  cases t a
+  · simp [bernoulliBool_apply_false]
+  · simp [bernoulliBool_apply_true]
+
 /-- `cylinder_mass` is the product of the coordinate singleton
 masses, the bridge between the two formulas above. -/
 theorem cylinder_mass_eq_prod {p : ℝ} (hp0 : 0 ≤ p) (hp1 : p ≤ 1) (s : Finset (List Bool)) (t : List Bool → Bool) :
@@ -172,16 +187,6 @@ theorem cylinder_mass_eq_prod {p : ℝ} (hp0 : 0 ≤ p) (hp1 : p ≤ 1) (s : Fin
   cases t a
   · simp [bernoulliBool_apply_false]
   · simp [bernoulliBool_apply_true]
-
-/-- the headline cylinder probability. -/
-theorem law_cylinder {p : ℝ} (hp0 : 0 ≤ p) (hp1 : p ≤ 1)
-    (s : Finset (List Bool)) (t : List Bool → Bool) :
-    law p hp0 hp1 (cylinder s t) = cylinder_mass p s t := by
-  have hcyl : cylinder s t = (s : Set (List Bool)).pi (fun a => ({t a} : Set Bool)) := by
-    ext ω
-    simp [cylinder, Set.pi, Set.mem_singleton_iff]
-  rw [hcyl, law_pi hp0 hp1 s _ (fun a _ => measurableSet_singleton _),
-    cylinder_mass_eq_prod hp0 hp1]
 
 theorem cylinder_empty (t : List Bool → Bool) :
     cylinder ∅ t = Set.univ := by
