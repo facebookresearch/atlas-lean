@@ -91,8 +91,10 @@ example :
     (reserve_isDominantStrategyIncentiveCompatible 3) _ _
 
 /-- The ordinary auction is literally the VCG mechanism with Clarke pivot payments. -/
-example : VCG.direct vcgWinner (VCG.grovesPayment vcgWinner VCG.clarkePivot) saleValue =
-    secondPrice := secondPrice_eq_vcg
+example :
+    VCG.direct (VCG.welfareChoice 0 1)
+        (VCG.grovesPayment (VCG.welfareChoice 0 1) VCG.clarkePivot) saleValue =
+      secondPrice := secondPrice_eq_vcg
 
 /-- Every report is a deviation: a high buyer `0` facing a low rival cannot gain by reporting
 low in the ordinary auction; its value stays the true value `3`. -/
@@ -112,10 +114,14 @@ example :
 
 /-! ### Derivation: revenue and welfare rank the two mechanisms differently -/
 
-/-- **A profile where revenue and welfare pull apart.** At two low types the reserve price `3`
-withholds the item, losing welfare `1` that the ordinary auction realizes. -/
-example : reserveWelfare 3 ![low, low] = 0 ∧ secondPriceWelfare ![low, low] = 1 := by
-  norm_num [reserveWelfare, reserveWinner, secondPriceWelfare, secondPriceWinner]
+/-- **At two low types the reserve loses on both measures.** The reserve price `3` withholds the
+item, so its welfare and its revenue are both `0`, while the ordinary auction sells at `1` with
+welfare `1` and revenue `1`. Its expected revenue gain comes from the mixed profiles below. -/
+example :
+    reserveWelfare 3 ![low, low] = 0 ∧ secondPriceWelfare ![low, low] = 1 ∧
+      reserveRevenue 3 ![low, low] = 0 ∧ secondPriceRevenue ![low, low] = 1 := by
+  norm_num [reserveWelfare, reserveWinner, secondPriceWelfare, secondPriceWinner,
+    reserveRevenue, reservePayment, secondPriceRevenue, secondPricePayment]
 
 /-- **A profile where the reserve gains revenue at no welfare cost.** -/
 example :
