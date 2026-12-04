@@ -34,9 +34,9 @@ table `V` of closed-structure energies:
 * `[k, j]` is a W-candidate (`IsWCandidate`) when `V(k, j) < W^p(k, j)`, and a WM-candidate
   (`IsWMCandidate`) when `V(k, j) + b < WM^p(k, j)`;
 * `sparseWp` and `sparseWM2` are the sparsified recursions
-  `Ŵ^p(i, j) = min (W(i, j - 1), min_{[k, j] W-candidate, i < k} W(i, k - 1) + V(k, j))` and
+  `Ŵ^p(i, j) = min (W(i, j - 1), min_{[k, j] W-candidate, i < k < j} W(i, k - 1) + V(k, j))` and
   `ŴM²(i, j) = min (WM²(i, j - 1) + c, min WM(i, k - 1) + V(k, j) + b)`, the inner minimum
-  over the WM-candidates `[k, j]` with `i < k`.
+  over the WM-candidates `[k, j]` with `i < k < j`.
 
 ## Main results
 
@@ -699,7 +699,7 @@ structure prediction", Algorithms Mol. Biol. 11 (2016), 7, "Avoiding trace arrow
 Lemma 4. -/
 def candInterior (I : ℕ → ℕ → ℕ → ℕ → α) (i len : ℕ) : α :=
   Finset.univ.inf fun a : Fin len => Finset.univ.inf fun d : Fin len =>
-    if 1 ≤ a.val ∧ a.val + d.val < len ∧ 1 ≤ d.val ∧
+    if 1 ≤ a.val ∧ a.val + d.val < len ∧ 2 ≤ d.val ∧
         (IsWCandidate V (i + a.val) d.val ∨ IsWMCandidate V b c (i + a.val) d.val) then
       I i (i + len - 1) (i + a.val) (i + a.val + d.val - 1) + V (i + a.val) d.val
     else ⊤
