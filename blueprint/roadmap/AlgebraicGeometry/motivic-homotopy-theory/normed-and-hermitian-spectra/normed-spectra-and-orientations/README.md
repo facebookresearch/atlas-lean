@@ -27,3 +27,9 @@ The statements below develop normed spectra and orientations.
 - [The normed KGL spectrum](normed-kgl-spectrum.md)
 - [The normed MGL spectrum](normed-mgl-spectrum.md)
 - [Witt spectrum periodicity](kw-periodicity.md)
+
+- [Stable noncommutative foundations](stable-noncommutative-foundations/README.md)
+
+- [Noncommutative norms and weighted bars](noncommutative-norm-construction/README.md)
+
+- [The noncommutative S construction and spectral unit](noncommutative-s-construction/README.md)

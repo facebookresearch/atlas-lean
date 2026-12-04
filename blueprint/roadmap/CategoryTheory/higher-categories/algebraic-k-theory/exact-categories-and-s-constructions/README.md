@@ -23,3 +23,5 @@ The statements below develop exact categories and s constructions.
 - [Raw split-exact sequences admit sufficiently large kappa approximation](raw-split-exact-kappa-approximation.md)
 - [Waldhausen additivity before Morita normalization](raw-waldhausen-additivity.md)
 - [Waldhausen fibration for a change of weak equivalences](waldhausen-fibration-theorem.md)
+
+- [Gap diagrams are equivalent to finite flags](stable-gap-flag-equivalence.md)

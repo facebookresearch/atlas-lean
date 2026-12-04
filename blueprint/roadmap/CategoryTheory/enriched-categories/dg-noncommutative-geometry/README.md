@@ -25,3 +25,5 @@ The statements below develop dg noncommutative geometry.
 - [The bimodule convolution formula](bimodule-hochschild-convolution.md)
 - [The categorical Euler character](categorical-euler-character.md)
 - [The proper DG Hochschild pairing](hochschild-mukai-pairing.md)
+
+- [Projective DG-module models](projective-dg-module-models/README.md)

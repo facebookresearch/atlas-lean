@@ -16,6 +16,13 @@ that H_nc itself is stable is explicitly corrected by the source.
 
 - [Noncommutative motivic spaces](noncommutative-motivic-space.md)
 
+
+## Proof depends on
+
+- [Excision and weak excision coincide for stable values](stable-noncommutative-foundations/stable-weak-excision-comparison.md)
+- [The suspended noncommutative projective-line sphere is the unit](stable-noncommutative-foundations/suspended-projective-line-unit.md)
+- [Spectrum objects of a presentable ∞-category](../../../../CategoryTheory/higher-categories/stable-infinity-categories/spectrum-objects.md)
+
 ## Sources
 
 - Bachmann–Hoyois, Norms in motivic homotopy theory, Astérisque 425 (2021) — [checked edition](https://doi.org/10.24033/ast.1147), Lemma 15.11(1)–(2) and its proof; Remark 15.12.
