@@ -13,7 +13,7 @@ trace-norm maximum, giving equation (1.182).
 ## Depends on
 
 - [Hilbert–Schmidt adjoints of matrix maps](hilbert-schmidt-adjoint.md)
-- [Trace-class operators on an arbitrary Hilbert space](../../../Analysis/operator-theory/spectral-theory/trace-class-operators.md)
+- [Trace-class operators on an arbitrary Hilbert space](../../../Analysis/operator-theory/spectral-theory/trace-class-and-positive-trace/trace-class-operators.md)
 
 ## Sources
 

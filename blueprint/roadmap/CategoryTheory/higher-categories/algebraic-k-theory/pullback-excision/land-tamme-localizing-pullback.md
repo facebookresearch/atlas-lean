@@ -14,7 +14,7 @@ Apply E to the exact sequence Perf(A)->perfect lax pullback->Q. The lax-pullback
 ## Proof depends on
 
 - [The pullback quotient has its specified single generator](pullback-excision-quotient-generator.md)
-- [A small stable category with one generator is a perfect-module category](../../../monoidal-categories/derived-morita-theory/small-stable-single-generator-morita.md)
+- [A small stable category with one generator is a perfect-module category](../../../monoidal-categories/higher-algebra/derived-morita-theory/small-stable-single-generator-morita.md)
 
 ## Sources
 
