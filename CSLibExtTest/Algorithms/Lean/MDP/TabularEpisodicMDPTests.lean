@@ -21,7 +21,8 @@ public import MathlibExt.Probability.ProbabilityMassFunction.Uniform
   uniformly drawn state; at stage `1` the state `true` earns `1`. The policy that always plays
   `false` has value `3 / 4` at stage `0`, the optimal value at stage `0` is `1`, the optimal
   action values at stage `0` are `1` for `true` and `3 / 4` for `false`, and every policy that
-  plays `true` at stage `0` is optimal at every stage. The process is not stationary.
+  plays `true` at stage `0` is optimal at every stage; `exists_value_eq_optimalValue` gives an
+  optimal policy too. The process is not stationary.
 * A process with the same reward and kernel at every stage is stationary, and its optimal values
   are the finite-horizon values of the Markov decision process of its stages.
 * With a state, a stage and no action there is no policy: the optimal value is `0`, and so is the
@@ -143,6 +144,10 @@ example (π : Fin 2 → Bool → Bool) (hπ : ∀ x, π 0 x = true) (h : Fin 3) 
     cases a <;> norm_num
   · rw [twoStage.optimalValue_bellman.2.1, twoStage.optimalValue_bellman.2.1]
     simp [twoStage_reward_one, twoStage_optimalValue_two]
+
+/-- Some policy is optimal at every stage and state. -/
+example : ∃ π : Fin 2 → Bool → Bool, ∀ h x, twoStage.value π h x = twoStage.optimalValue h x :=
+  twoStage.exists_value_eq_optimalValue
 
 /-- The two stages have different rewards, so the process is not stationary. -/
 example : ¬ twoStage.IsStationary := by
