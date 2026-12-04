@@ -45,6 +45,10 @@ There is no assumption that `F` is constant in age.
   *Developing and evaluating polygenic risk prediction models for stratified disease prevention*,
   Nature Reviews Genetics 17 (2016), 392–406, Box 1 (Incidence-based model for absolute risk of
   diseases). https://doi.org/10.1038/nrg.2016.27
+* M. H. Gail, L. A. Brinton, D. P. Byar, D. K. Corle, S. B. Green, C. Schairer, and J. J. Mulvihill,
+  *Projecting Individualized Probabilities of Developing Breast Cancer for White Females Who Are
+  Being Examined Annually*, Journal of the National Cancer Institute 81(24) (1989), 1879–1886.
+  https://doi.org/10.1093/jnci/81.24.1879. Box 1 cites this paper for the competing-risk formula.
 -/
 
 @[expose] public section
