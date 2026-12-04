@@ -19,7 +19,11 @@ $t'^M$; $R(t_1,\dots,t_k)$ as the pullback of $R^{(M)}$ along $\langle t_1^M,\do
 and $\bot$ as the top and bottom subobjects; $\wedge$, $\vee$, $\Rightarrow$ and $\neg$ by the Heyting
 algebra operations of $\mathrm{Sub}(\vec X^{(M)})$; and, for a variable $x$ of sort $X$ not in
 $\vec x$, $\forall x\in X\,\varphi$ and $\exists x\in X\,\varphi$ as $\forall_\pi$ and $\exists_\pi$ of
-$\{(\vec x,x)\mid\varphi\}^M$ along the projection $\pi:\vec X^{(M)}\times X^{(M)}\to\vec X^{(M)}$.
+$\{(\vec x,x)\mid\varphi\}^M$ along the projection $\pi:\vec X^{(M)}\times X^{(M)}\to\vec X^{(M)}$. If instead
+the bound variable $x$ is the variable $x_i$ of $\vec x$, then $x_i$ is not free in $\forall x\in X\,\varphi$ or
+$\exists x\in X\,\varphi$, and their interpretations in $\vec x$ are the pullbacks, along the projection
+$\vec X^{(M)}\to\prod_{j\neq i}X_j^{(M)}$ that omits the $i$th factor, of their interpretations in the
+context obtained from $\vec x$ by removing $x_i$, which the previous clause defines.
 
 **Validity.** A formula $\varphi$ is **valid** in $M$ if $\{\vec x\mid\varphi\}^M$ is the whole of
 $\vec X^{(M)}$ for every context $\vec x$ containing the free variables of $\varphi$. It is enough to test
@@ -42,4 +46,5 @@ initial object, every formula is interpreted as the whole context object, valid 
 - S. Mac Lane and I. Moerdijk, *Sheaves in Geometry and Logic: A First Introduction to Topos Theory*,
   Universitext, Springer, 1992, [doi:10.1007/978-1-4612-0927-0](https://doi.org/10.1007/978-1-4612-0927-0), §X.2, the definition of an interpretation in a topos, (1)–(6),
   and validity in an interpretation, with the remark that a minimal list of variables suffices;
-  §X.1, (3) and the remark after it on empty sorts, and (4) with the convention for closed formulas.
+  §X.1, (3), by which enlarging the list of variables pulls the interpretation back along the
+  projection, the remark after it on empty sorts, and (4) with the convention for closed formulas.
