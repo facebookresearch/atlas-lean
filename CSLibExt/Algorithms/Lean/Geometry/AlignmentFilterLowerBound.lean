@@ -50,9 +50,9 @@ it is recorded in `WantedExt`.
 
 @[expose] public section
 
-namespace Domains.Biology.ComputationalBiology.AlignmentFilterLowerBound
+namespace Cslib.Algorithms.Lean.Geometry.AlignmentFilterLowerBound
 
-open MathlibExt.Algorithms.DominatedIntervalFilter Cslib.Algorithms.Lean.Geometry
+open MathlibExt.Algorithms.DominatedIntervalFilter
 
 /-- **Real input vector of integer segments.** For integer starts `b`, stops `e` and scores `w`
 of `n` segments, the vector on `3 * n` real coordinates whose coordinate
@@ -207,7 +207,7 @@ theorem exists_decidesIntegerDistinctness_of_decidesAllGood {n d : ℕ} [NeZero 
   rw [hin, hT x x _ fun _ => le_rfl]
   exact allGood_iff_injective x
 
-/-- **Theorem 2: lower bounds transfer to alignment filtering.** Let `d ≥ 1`, `c` real and `N₀`
+/-- **The reduction in the proof of Theorem 2.** Let `d ≥ 1`, `c` real and `N₀`
 natural. Suppose that for every `n ≥ N₀` with `n ≥ 1`, every algebraic decision tree of order
 `d` on `n` real coordinates deciding integer element distinctness has height at least
 `c * n * Real.log n`. Then for every `n ≥ N₀` with `n ≥ 1`, every algebraic decision tree of
@@ -226,4 +226,4 @@ theorem le_height_of_decidesAllGood {d : ℕ} [NeZero d] {c : ℝ} {N₀ : ℕ}
   have := h n hn T' hT'
   rwa [hh] at this
 
-end Domains.Biology.ComputationalBiology.AlignmentFilterLowerBound
+end Cslib.Algorithms.Lean.Geometry.AlignmentFilterLowerBound

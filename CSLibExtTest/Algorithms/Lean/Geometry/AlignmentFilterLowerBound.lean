@@ -8,7 +8,7 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-public import Domains.Biology.ComputationalBiology.AlignmentFilterLowerBound
+public import CSLibExt.Algorithms.Lean.Geometry.AlignmentFilterLowerBound
 public import Mathlib.Algebra.MvPolynomial.CommRing
 import Mathlib.Tactic.FinCases
 
@@ -22,10 +22,10 @@ distinctness tree tests the sign of `x 0 - x 1`.
 
 @[expose] public section
 
-namespace DomainsTest.Biology.ComputationalBiology.AlignmentFilterLowerBound
+namespace CSLibExtTest.Algorithms.Lean.Geometry.AlignmentFilterLowerBound
 
 open MathlibExt.Algorithms.DominatedIntervalFilter Cslib.Algorithms.Lean.Geometry
-open Domains.Biology.ComputationalBiology.AlignmentFilterLowerBound
+open Cslib.Algorithms.Lean.Geometry.AlignmentFilterLowerBound
 
 def starts : Fin 2 → ℤ := ![1, 5]
 
@@ -130,4 +130,4 @@ example : DecidesIntegerDistinctness distinctTwo := by
 example : distinctTwo.height = 1 := by
   simp [distinctTwo, AlgebraicDecisionTree.height_branch]
 
-end DomainsTest.Biology.ComputationalBiology.AlignmentFilterLowerBound
+end CSLibExtTest.Algorithms.Lean.Geometry.AlignmentFilterLowerBound
