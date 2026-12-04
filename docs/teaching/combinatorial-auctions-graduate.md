@@ -171,7 +171,7 @@ A *Walrasian equilibrium* is a feasible allocation $A$ with nonnegative prices $
 
 **Learning objective.** Maintain a demanded extension during bidding, prove termination for all legal tie choices, and obtain exact prices by compactness.
 
-*Prerequisites:* weeks 3, 4 and 8, compactness. *Reading:* [G] §3; [A] §11.7.1, Definitions 11.28–11.29, Figure 11.3 and Claim 11.31.
+*Prerequisites:* weeks 3, 4 and 8, compactness. *Reading:* [G] §3; [A] §11.7.1, Definitions 11.28–11.29, Figure 11.3, Theorem 11.30 (approximate equilibrium) and Claim 11.31 (the demand invariant).
 
 **Theorem.** Every finite market of normalized, monotone GS valuations has a Walrasian equilibrium. The proof below does not assume that the LP optimum is integral; that would be assuming the conclusion.
 
@@ -181,7 +181,7 @@ A *Walrasian equilibrium* is a feasible allocation $A$ with nonnegative prices $
 
 *Termination.* A bidder takes good $j$ at ask $p_j+\varepsilon$ only if $j$'s marginal value in the chosen bundle covers it, so no price ever exceeds $V=\max_i(v_i(M)-v_i(\emptyset))$. Every change raises some price by $\varepsilon$, so there are at most $mV/\varepsilon$ changes.
 
-*ε-equilibrium and its welfare error.* At termination each held bundle $H_i$ is demanded at bidder $i$'s asks: $v_i(H_i)-p(H_i)\ge v_i(T)-p(T)-\varepsilon|T\setminus H_i|$ for every $T$. A good with positive price is held by someone. For a feasible comparator $B$, summing gives $W(B)\le W(H)+\varepsilon\sum_i|B_i\setminus H_i|\le W(H)+m\varepsilon$, because the comparator bundles are disjoint. Derive the constant yourself; it counts goods, not bidders.
+*ε-equilibrium and its welfare error.* At termination each held bundle $H_i$ is demanded at bidder $i$'s asks: $v_i(H_i)-p(H_i)\ge v_i(T)-p(T)-\varepsilon|T\setminus H_i|$ for every $T$. A good with positive price is held by someone. For a feasible comparator $B$, summing gives $W(B)\le W(H)+\varepsilon\sum_i|B_i\setminus H_i|\le W(H)+m\varepsilon$, because the comparator bundles are disjoint. The bound in [A], Theorem 11.30, is printed as $n\varepsilon$ for $n$ bidders. One bidder shows why that cannot hold: with three goods each worth $1$ additively and $\varepsilon=2$, every initial ask is $2$. The bidder demands the empty bundle, so the auction stops at welfare $0$. Giving the bidder all three goods yields $3>n\varepsilon=2$.
 
 *Exact equilibrium.* Run the auction with $\varepsilon_k=1/k$. Prices lie in the compact box $[0,V]^M$ and allocations in a finite set, so a subsequence has one fixed allocation $H$ and convergent prices $p^k\to p$. Pass to the limit in the ε-demand inequalities to get exact demand. Goods unallocated in $H$ have price $0$ along the subsequence, hence in the limit.
 
