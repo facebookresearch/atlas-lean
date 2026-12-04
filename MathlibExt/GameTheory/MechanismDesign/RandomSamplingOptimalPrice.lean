@@ -57,8 +57,8 @@ distinct bids.
 ## The open fourfold bound
 
 `FourfoldBound` states `F⁽²⁾ ≤ 4 E[RSOP]` for every finite nonnegative profile. It is a
-definition, never a hypothesis of any theorem in this file. As of the frozen course record dated
-2026-12-04 it was open for this mechanism. Alaei, Malekian and Srinivasan prove the factor `4`
+definition, never a hypothesis of any theorem in this file. Alaei, Malekian and Srinivasan
+leave the general fourfold conjecture open. They prove the factor `4`
 when at least six bidders win at the optimal price and the factor `4.68` in general; their tie
 and sampling conventions should be compared with the ones above before either bound is
 transferred to this exact mechanism.
@@ -70,7 +70,8 @@ transferred to this exact mechanism.
 * A. V. Goldberg, J. D. Hartline, A. R. Karlin, M. Saks and A. Wright, "Competitive auctions",
   *Games and Economic Behavior* 55 (2006), 242–269.
 * S. Alaei, A. Malekian and A. Srinivasan, "On random sampling auctions for digital goods",
-  arXiv:1303.4438; *Algorithmica*.
+  arXiv:1303.4438; *ACM Transactions on Economics and Computation* (2014),
+  doi:10.1145/2517148.
 -/
 
 @[expose] public section
