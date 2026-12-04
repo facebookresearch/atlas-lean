@@ -38,8 +38,8 @@ open CategoryTheory Limits MorphismProperty
 
 namespace HomotopicalAlgebra
 
-/-- There is a regular cardinal `κ` and a choice of bottom on `κ.ord.ToType`
-for which `Nonempty (CofibrantGenerationData M κ)` holds. -/
+/-- There exist `κ : Cardinal.{w}`, `Fact κ.IsRegular`, and `OrderBot κ.ord.ToType` with `Nonempty
+(CofibrantGenerationData M κ)`. -/
 @[pp_with_univ]
 class HasCompatibleCofibrantGeneration (M : Type u) [Category.{v} M] [ModelCategory M] : Prop where
   exists_data : ∃ (κ : Cardinal.{w}) (_ : Fact κ.IsRegular) (_ : OrderBot κ.ord.ToType),
@@ -48,12 +48,14 @@ class HasCompatibleCofibrantGeneration (M : Type u) [Category.{v} M] [ModelCateg
 namespace HasCompatibleCofibrantGeneration
 variable {M : Type u} [Category.{v} M] [ModelCategory M]
 
-/-- Any supplied complete fixed-cardinal datum gives compatible generation existence. -/
+/-- A datum `d : CofibrantGenerationData M κ` witnesses `HasCompatibleCofibrantGeneration M` at
+`κ` with the supplied regularity and bottom instances. -/
 theorem ofData {κ : Cardinal.{w}} [Fact κ.IsRegular] [OrderBot κ.ord.ToType]
     (d : CofibrantGenerationData M κ) : HasCompatibleCofibrantGeneration.{w} M :=
   ⟨κ, inferInstance, inferInstance, ⟨d⟩⟩
 
-/-- A combinatorial base supplies this weaker predicate by forgetting presentability. -/
+/-- Forget the `IsCardinalLocallyPresentable M κ` field of
+`IsCombinatorialModelCategory.exists_cardinal`. -/
 theorem ofCombinatorial [IsCombinatorialModelCategory.{w} M] :
     HasCompatibleCofibrantGeneration.{w} M := by
   obtain ⟨κ, hκ, hb, _, hd⟩ := IsCombinatorialModelCategory.exists_cardinal (C := M)
@@ -61,45 +63,47 @@ theorem ofCombinatorial [IsCombinatorialModelCategory.{w} M] :
 
 variable [h : HasCompatibleCofibrantGeneration.{w} M]
 
-/-- The selected cardinal belongs to the actual existing base-generation witness. -/
+/-- The cardinal `h.exists_data.choose` of the chosen generation witness. -/
 def cardinal : Cardinal.{w} := h.exists_data.choose
 
-/-- The selected cardinal retains its actual regularity witness. -/
+/-- The witness `Fact (cardinal (M := M)).IsRegular` from `h.exists_data`. -/
 theorem cardinal_regular : Fact (cardinal (M := M)).IsRegular :=
   h.exists_data.choose_spec.choose
 
-/-- The selected ordinal bottom belongs to that same existing base witness. -/
+/-- The instance `OrderBot (cardinal (M := M)).ord.ToType` from the chosen witness. -/
 @[instance_reducible]
 def orderBot : OrderBot (cardinal (M := M)).ord.ToType :=
   h.exists_data.choose_spec.choose_spec.choose
 
-/-- The same selected cardinal and bottom have actual nonempty base generation data. -/
+/-- `Nonempty (CofibrantGenerationData M cardinal)` with the instances `cardinal_regular` and
+`orderBot`. -/
 theorem data_nonempty :
     letI : Fact (cardinal (M := M)).IsRegular := cardinal_regular
     letI : OrderBot (cardinal (M := M)).ord.ToType := orderBot
     Nonempty (CofibrantGenerationData M (cardinal (M := M))) :=
   h.exists_data.choose_spec.choose_spec.choose_spec
 
-/-- Choose the actual base datum at that same cardinal and supplied ordinal bottom. -/
+/-- Choose `CofibrantGenerationData M cardinal` by `Classical.choice data_nonempty`. -/
 def data :
     letI : Fact (cardinal (M := M)).IsRegular := cardinal_regular
     letI : OrderBot (cardinal (M := M)).ord.ToType := orderBot
     CofibrantGenerationData M (cardinal (M := M)) :=
   Classical.choice data_nonempty
 
-/-- The selected I family is the actual stored base generating family. -/
+/-- The morphism property `(data (M := M)).I`. -/
 def generatingCofibrations : MorphismProperty M := by
   letI : Fact (cardinal (M := M)).IsRegular := cardinal_regular
   letI : OrderBot (cardinal (M := M)).ord.ToType := orderBot
   exact (data (M := M)).I
 
-/-- The selected J family is the actual stored base trivial-generating family. -/
+/-- The morphism property `(data (M := M)).J`. -/
 def generatingTrivialCofibrations : MorphismProperty M := by
   letI : Fact (cardinal (M := M)).IsRegular := cardinal_regular
   letI : OrderBot (cardinal (M := M)).ord.ToType := orderBot
   exact (data (M := M)).J
 
-/-- The complete selected I family is eligible at the original selected cardinal. -/
+/-- The selected family `generatingCofibrations` satisfies `IsCardinalForSmallObjectArgument
+cardinal` via `data.I_smallObject`. -/
 theorem generatingCofibrations_eligible :
     letI : Fact (cardinal (M := M)).IsRegular := cardinal_regular
     let _ : OrderBot (cardinal (M := M)).ord.ToType := orderBot
@@ -108,7 +112,8 @@ theorem generatingCofibrations_eligible :
   let _ : OrderBot (cardinal (M := M)).ord.ToType := orderBot
   exact (data (M := M)).I_smallObject
 
-/-- The complete selected J family is eligible at that same cardinal. -/
+/-- The selected family `generatingTrivialCofibrations` satisfies
+`IsCardinalForSmallObjectArgument cardinal` via `data.J_smallObject`. -/
 theorem generatingTrivialCofibrations_eligible :
     letI : Fact (cardinal (M := M)).IsRegular := cardinal_regular
     let _ : OrderBot (cardinal (M := M)).ord.ToType := orderBot
@@ -118,35 +123,38 @@ theorem generatingTrivialCofibrations_eligible :
   let _ : OrderBot (cardinal (M := M)).ord.ToType := orderBot
   exact (data (M := M)).J_smallObject
 
-/-- The selected I right class is the original base trivial-fibration class. -/
+/-- `generatingCofibrations.rlp = trivialFibrations M`. -/
 theorem generatingCofibrations_rlp :
     (generatingCofibrations (M := M)).rlp = trivialFibrations M := by
   let _ : Fact (cardinal (M := M)).IsRegular := cardinal_regular
   let _ : OrderBot (cardinal (M := M)).ord.ToType := orderBot
   exact (data (M := M)).I_rlp
 
-/-- The selected J right class is the original base fibration class. -/
+/-- `generatingTrivialCofibrations.rlp = fibrations M`. -/
 theorem generatingTrivialCofibrations_rlp :
     (generatingTrivialCofibrations (M := M)).rlp = fibrations M := by
   let _ : Fact (cardinal (M := M)).IsRegular := cardinal_regular
   let _ : OrderBot (cardinal (M := M)).ord.ToType := orderBot
   exact (data (M := M)).J_rlp
 
-/-- The selected I factor data is the already proved getter for the same selected datum. -/
+/-- The factorization `(data (M := M)).cofibrantFactorizationData` for `cofibrations M` and
+`trivialFibrations M`. -/
 def cofibrantFactorizationData :
     FunctorialFactorizationData (cofibrations M) (trivialFibrations M) := by
   letI : Fact (cardinal (M := M)).IsRegular := cardinal_regular
   letI : OrderBot (cardinal (M := M)).ord.ToType := orderBot
   exact (data (M := M)).cofibrantFactorizationData
 
-/-- The selected J factor data is the same-datum getter at the same cardinal. -/
+/-- The factorization `(data (M := M)).fibrantFactorizationData` for `trivialCofibrations M` and
+`fibrations M`. -/
 def fibrantFactorizationData :
     FunctorialFactorizationData (trivialCofibrations M) (fibrations M) := by
   letI : Fact (cardinal (M := M)).IsRegular := cardinal_regular
   letI : OrderBot (cardinal (M := M)).ord.ToType := orderBot
   exact (data (M := M)).fibrantFactorizationData
 
-/-- The whole selected cofibrant middle functor is the original selected-family SOA. -/
+/-- The middle functor is `(SmallObject.functorialFactorizationData generatingCofibrations
+cardinal).Z`. -/
 theorem cofibrantFactorizationData_Z :
     letI : Fact (cardinal (M := M)).IsRegular := cardinal_regular
     letI : OrderBot (cardinal (M := M)).ord.ToType := orderBot
@@ -156,7 +164,8 @@ theorem cofibrantFactorizationData_Z :
       (SmallObject.functorialFactorizationData (generatingCofibrations (M :=
       M)) (cardinal (M := M))).Z := rfl
 
-/-- The whole selected fibrant middle functor is the original selected-family SOA. -/
+/-- The middle functor is `(SmallObject.functorialFactorizationData generatingTrivialCofibrations
+cardinal).Z`. -/
 theorem fibrantFactorizationData_Z :
     letI : Fact (cardinal (M := M)).IsRegular := cardinal_regular
     letI : OrderBot (cardinal (M := M)).ord.ToType := orderBot

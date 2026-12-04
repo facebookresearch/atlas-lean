@@ -31,7 +31,7 @@ namespace CategoryTheory.MorphismProperty.FunctorialFactorizationData
 
 variable {C : Type u} [Category.{v} C] {W₁ W₂ : MorphismProperty C}
 
-/-- The first factor maps naturally to the original arrow, fixing its source. -/
+/-- The comparison from the left factor to `a` has components `𝟙 a.left` and `data.p.app a`. -/
 @[simps! app_left app_right]
 def originalLeftFactorProjection (data : FunctorialFactorizationData W₁ W₂) :
     data.originalLeftFactorFunctor ⟶ 𝟭 (Arrow C) where
@@ -44,7 +44,7 @@ def originalLeftFactorProjection (data : FunctorialFactorizationData W₁ W₂) 
       simp only [Category.comp_id, Category.id_comp]
     · exact data.p.naturality φ
 
-/-- The original arrow maps naturally to the second factor, fixing its target. -/
+/-- The comparison from `a` to the right factor has components `data.i.app a` and `𝟙 a.right`. -/
 @[simps! app_left app_right]
 def originalRightFactorInclusion (data : FunctorialFactorizationData W₁ W₂) :
     𝟭 (Arrow C) ⟶ data.originalRightFactorFunctor where
@@ -57,7 +57,8 @@ def originalRightFactorInclusion (data : FunctorialFactorizationData W₁ W₂) 
     · change φ.right ≫ 𝟙 b.right = 𝟙 a.right ≫ φ.right
       simp only [Category.comp_id, Category.id_comp]
 
-/-- The natural comparison from the first factor to the second uses the two supplied maps. -/
+/-- The comparison from the left factor to the right factor has components `data.i.app a` and
+`data.p.app a`. -/
 @[simps! app_left app_right]
 def originalFactorComparison (data : FunctorialFactorizationData W₁ W₂) :
     data.originalLeftFactorFunctor ⟶ data.originalRightFactorFunctor where
@@ -67,7 +68,8 @@ def originalFactorComparison (data : FunctorialFactorizationData W₁ W₂) :
     · exact data.i.naturality φ
     · exact data.p.naturality φ
 
-/-- The supplied comparison square factors naturally through the original arrow. -/
+/-- `data.originalLeftFactorProjection ≫ data.originalRightFactorInclusion =
+data.originalFactorComparison` as natural transformations of Arrow functors. -/
 @[simp]
 theorem originalLeftFactorProjection_comp_originalRightFactorInclusion
     (data : FunctorialFactorizationData W₁ W₂) :

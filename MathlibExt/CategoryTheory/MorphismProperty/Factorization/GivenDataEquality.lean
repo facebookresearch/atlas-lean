@@ -34,7 +34,8 @@ namespace CategoryTheory.MorphismProperty.FunctorialFactorizationData
 
 variable {C : Type u} [Category.{v} C] {W₁ W₂ : MorphismProperty C}
 
-/-- Equal given middle functors and both entire natural maps give equal full records. -/
+/-- If `first.Z = second.Z`, `HEq first.i second.i`, and `HEq first.p second.p`, then `first =
+second`; the class and factorization proofs are proof irrelevant. -/
 theorem eq_of_middle_and_heq_natural_maps
     (first second : FunctorialFactorizationData W₁ W₂)
     (middle : first.Z = second.Z) (inclusion : HEq first.i second.i)

@@ -37,7 +37,9 @@ namespace CategoryTheory.MorphismProperty.FunctorialFactorizationData
 variable {C : Type uC} [Category.{vC} C] {D : Type uD} [Category.{vD} D]
   {W₁ W₂ : MorphismProperty D} [W₁.RespectsIso] [W₂.RespectsIso]
 
-/-- Pull the complete original data back through the actual supplied inverse. -/
+/-- Use `Z := e.functor.mapArrow ⋙ data.Z ⋙ e.inverse`. At `f`, write `a := e.functor.mapArrow.obj
+f`; the maps are `e.unitIso.hom.app f.left ≫ e.inverse.map (data.i.app a)` and `e.inverse.map
+(data.p.app a) ≫ e.unitIso.inv.app f.right`. -/
 def ofEquivalence (data : FunctorialFactorizationData W₁ W₂) (e : C ≌ D) :
     FunctorialFactorizationData (W₁.inverseImage e.functor) (W₂.inverseImage e.functor) where
   Z := e.functor.mapArrow ⋙ data.Z ⋙ e.inverse
@@ -140,35 +142,33 @@ def ofEquivalence (data : FunctorialFactorizationData W₁ W₂) (e : C ≌ D) :
       (Iso.refl (e.functor.obj f.right)) h
     exact (W₂.arrow_mk_iso_iff q).2 (data.hp (e.functor.mapArrow.obj f))
 
-/-- The whole original intermediate functor is retained through the actual inverse. -/
+/-- `(data.ofEquivalence e).Z = e.functor.mapArrow ⋙ data.Z ⋙ e.inverse`. -/
 theorem ofEquivalence_Z (data : FunctorialFactorizationData W₁ W₂) (e : C ≌ D) :
     (data.ofEquivalence e).Z = e.functor.mapArrow ⋙ data.Z ⋙ e.inverse := rfl
 
-/-- Every intermediate object is the actual inverse of the original mapped-arrow object. -/
+/-- The middle object at `f` is `e.inverse.obj (data.Z.obj (e.functor.mapArrow.obj f))`. -/
 theorem ofEquivalence_Z_obj (data : FunctorialFactorizationData W₁ W₂) (e : C ≌ D) (f : Arrow C) :
     (data.ofEquivalence e).Z.obj f = e.inverse.obj (data.Z.obj (e.functor.mapArrow.obj f)) := rfl
 
-/-- Every complete Arrow map is the actual inverse of the original intermediate map. -/
+/-- The middle map on `φ` is `e.inverse.map (data.Z.map (e.functor.mapArrow.map φ))`. -/
 theorem ofEquivalence_Z_map (data : FunctorialFactorizationData W₁ W₂) (e : C ≌ D)
     {f g : Arrow C} (φ : f ⟶ g) :
     (data.ofEquivalence e).Z.map φ = e.inverse.map (data.Z.map (e.functor.mapArrow.map φ)) := rfl
 
-/-- The left natural arrow uses the original unit and original mapped left component. -/
+/-- The inclusion at `f` is `e.unitIso.hom.app f.left ≫ e.inverse.map (data.i.app
+(e.functor.mapArrow.obj f))`. -/
 theorem ofEquivalence_i_app (data : FunctorialFactorizationData W₁ W₂) (e : C ≌ D) (f : Arrow C) :
     (data.ofEquivalence e).i.app f = e.unitIso.hom.app f.left ≫
       e.inverse.map (data.i.app (e.functor.mapArrow.obj f)) := rfl
 
-/-- The right natural arrow uses the original mapped right component and inverse unit. -/
+/-- The projection at `f` is `e.inverse.map (data.p.app (e.functor.mapArrow.obj f)) ≫
+e.unitIso.inv.app f.right`. -/
 theorem ofEquivalence_p_app (data : FunctorialFactorizationData W₁ W₂) (e : C ≌ D) (f : Arrow C) :
     (data.ofEquivalence e).p.app f = e.inverse.map (data.p.app (e.functor.mapArrow.obj f)) ≫
       e.unitIso.inv.app f.right := rfl
 
-/-- The two transported original arrows factor exactly the source caller arrow. -/
-theorem ofEquivalence_fac_app (data : FunctorialFactorizationData W₁ W₂) (e : C ≌ D) (f : Arrow C) :
-    (data.ofEquivalence e).i.app f ≫ (data.ofEquivalence e).p.app f = f.hom :=
-  (data.ofEquivalence e).fac_app
-
-/-- The actual counit compares the whole transported middle functor to the original one. -/
+/-- The isomorphism `(data.ofEquivalence e).Z ⋙ e.functor ≅ e.functor.mapArrow ⋙ data.Z` has
+component `e.counitIso.app (data.Z.obj (e.functor.mapArrow.obj f))`. -/
 def ofEquivalenceZComparisonIso (data : FunctorialFactorizationData W₁ W₂) (e : C ≌ D) :
     (data.ofEquivalence e).Z ⋙ e.functor ≅ e.functor.mapArrow ⋙ data.Z :=
   NatIso.ofComponents (fun f => e.counitIso.app (data.Z.obj (e.functor.mapArrow.obj f)))
@@ -178,7 +178,8 @@ def ofEquivalenceZComparisonIso (data : FunctorialFactorizationData W₁ W₂) (
       simpa only [Functor.comp_map, Functor.id_map] using
         e.counitIso.hom.naturality (data.Z.map (e.functor.mapArrow.map φ)))
 
-/-- The full mapped left arrow recovers the original component through the actual counit. -/
+/-- For `z := (data.ofEquivalenceZComparisonIso e).hom.app f`, `e.functor.map ((data.ofEquivalence
+e).i.app f) ≫ z = data.i.app (e.functor.mapArrow.obj f)`. -/
 theorem ofEquivalence_mapped_i (data : FunctorialFactorizationData W₁ W₂)
     (e : C ≌ D) (f : Arrow C) :
     e.functor.map ((data.ofEquivalence e).i.app f) ≫
@@ -197,7 +198,8 @@ theorem ofEquivalence_mapped_i (data : FunctorialFactorizationData W₁ W₂)
   simpa only [Arrow.leftFunc_obj, Functor.mapArrow_obj, Arrow.mk_left] using
     Category.id_comp (data.i.app (e.functor.mapArrow.obj f))
 
-/-- The full mapped right arrow recovers the original component through the actual counit. -/
+/-- For `z := (data.ofEquivalenceZComparisonIso e).hom.app f`, `z ≫ data.p.app
+(e.functor.mapArrow.obj f) = e.functor.map ((data.ofEquivalence e).p.app f)`. -/
 theorem ofEquivalence_mapped_p (data : FunctorialFactorizationData W₁ W₂)
     (e : C ≌ D) (f : Arrow C) :
     (data.ofEquivalenceZComparisonIso e).hom.app f ≫ data.p.app (e.functor.mapArrow.obj f) =
@@ -218,8 +220,8 @@ namespace CategoryTheory.MorphismProperty
 variable {C : Type uC} [Category.{vC} C] {D : Type uD} [Category.{vD} D]
   {W₁ W₂ : MorphismProperty D} [W₁.RespectsIso] [W₂.RespectsIso]
 
-/-- An equivalence reflects and preserves functorial factorization for classes that respect
-isomorphisms. Reflection uses the supplied counit to recover both target leg properties. -/
+/-- Functorial factorization for `W₁.inverseImage e.functor` and `W₂.inverseImage e.functor` is
+equivalent to functorial factorization for `W₁` and `W₂`, assuming both respect isomorphisms. -/
 theorem hasFunctorialFactorization_inverseImage_iff (e : C ≌ D) :
     HasFunctorialFactorization (W₁.inverseImage e.functor) (W₂.inverseImage e.functor) ↔
       HasFunctorialFactorization W₁ W₂ := by
