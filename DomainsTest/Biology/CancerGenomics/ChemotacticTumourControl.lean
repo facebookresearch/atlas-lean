@@ -132,14 +132,16 @@ theorem witness_assumptions : witness.Assumptions where
   P_nonneg := fun _ => le_rfl
   P_contDiff := contDiff_const
   P_bounded := fun k _ => ⟨0, fun r => by simp [witness]⟩
+  P_lipschitz := ⟨0, LipschitzWith.const 0⟩
   h_nonneg := fun _ => zero_le_one
   h_contDiff := contDiff_const
   h_bounded := fun k _ => ⟨1, fun r => by
     simp only [witness, iteratedDeriv_const]; split_ifs <;> simp⟩
+  h_lipschitz := ⟨0, LipschitzWith.const 1⟩
   h_pos := fun _ _ => one_pos
-  μ₀_memH1 := ⟨0, hasWeakGradient_zero _⟩
+  μ₀_memH1 := ⟨MemLp.zero, fun _ => ⟨0, MemLp.zero, fun _ _ => by simp [witness]⟩⟩
   μ₀_bdd := MemLp.zero
-  σ₀_memH1 := ⟨0, hasWeakGradient_zero _⟩
+  σ₀_memH1 := ⟨MemLp.zero, fun _ => ⟨0, MemLp.zero, fun _ _ => by simp [witness]⟩⟩
   σ₀_bdd := MemLp.zero
   φ₀_memW0 := memNeumannH2_zero _
   φ₀_continuousOn := continuousOn_const
@@ -172,7 +174,7 @@ theorem witness_isAdjointSolution : witness.IsAdjointSolution witnessCost 0 0 0 
     hasWeakTimeDerivTerminal_zero _ _, hasNeumannLaplacian_zero _ _,
     hasNeumannLaplacian_zero _ _, (hasNeumannLaplacian_zero _ _).1, fun ψ _ => ?_,
     ae_of_all _ fun z => ?_⟩, MemLp.zero, MemLp.zero, 0, ae_of_all _ fun t => by simp⟩
-  · simp [witnessCost, Prod.mk_zero_zero]
+  · simp [witnessCost]
   · simp [witness]
 
 theorem witness_firstOrder : witness.SatisfiesFirstOrderCondition witnessCost witnessBox 0 0 0 0 :=

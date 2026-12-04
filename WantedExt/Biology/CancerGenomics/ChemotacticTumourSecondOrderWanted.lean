@@ -40,9 +40,9 @@ namespace WantedExt.Biology.CancerGenomics.ChemotacticTumourSecondOrderWanted
 open Domains.Biology.CancerGenomics.ChemotacticTumourControl
 
 /-- **Second-order sufficient optimality condition for chemotactic tumour control.** Assume
-`Model.Assumptions` ((W1), (S1)–(S4), (2.33)–(2.34) on a smooth bounded domain `Ω ⊂ ℝ³`),
-(C1)–(C3) and (C4) `b₂ = 0`. Let `ū ∈ U_ad` have strong solution `(μ̄, φ̄, σ̄)` and adjoint state
-`(p, q, r)`, satisfy the first-order condition
+`Model.Assumptions` ((W1)–(W4), (S1)–(S4), (2.33)–(2.34) on a smooth bounded domain
+`Ω ⊂ ℝ³`), (C1)–(C3) and (C4) `b₂ = 0`. Let `ū ∈ U_ad` have strong solution `(μ̄, φ̄, σ̄)` and
+adjoint state `(p, q, r)`, satisfy the first-order condition
 `∫_Q (d + b₀ ū) · (u - ū) ≥ 0` for all `u ∈ U_ad`, with `d = (-𝕙(φ̄) p, r)`,
 and satisfy the coercivity condition (6.10): for some `δ, τ > 0`,
 `D²J_red(ū)[k, k] ≥ δ ‖k‖²_{L²(Q)²}` for every `k` in the `τ`-critical cone `C_τ(ū)`
