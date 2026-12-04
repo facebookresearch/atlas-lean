@@ -109,7 +109,7 @@ private noncomputable def threeEquiv : Fin 3 ≃ threeReports () :=
 private noncomputable instance (i : Unit) : Fintype (threeReports i) :=
   Fintype.ofEquiv (Fin 3) threeEquiv
 
-example : Fintype.card (threeReports ()) = 3 :=
+private theorem card_threeReports : Fintype.card (threeReports ()) = 3 :=
   (Fintype.card_congr threeEquiv).symm.trans (Fintype.card_fin 3)
 
 -- The finite test really needs length three here: all cycles of length at most two pass.
@@ -134,6 +134,21 @@ private theorem select_short_cycles (v : ∀ i, threeReports i) {n : ℕ} (hn : 
     have hw := select_weak () (fun _ ↦ c 0) (c 1)
     rw [unit_update] at hw
     linarith only [hw]
+
+-- The bounded finite test locates the failure: some cycle of exactly three steps, the number
+-- of reports, has negative cost.
+example : ∃ (v : ∀ i, threeReports i) (c : Fin 4 → threeReports ()), c (Fin.last 3) = c 0 ∧
+    ∑ j : Fin 3, ((c j.succ).val (select (Function.update v () (c j.succ))) -
+      (c j.succ).val (select (Function.update v () (c j.castSucc)))) < 0 := by
+  have h := mt (isCyclicallyMonotone_iff_bounded_cycles (f := select)).mpr select_not_cyclic
+  push Not at h
+  obtain ⟨i, v, n, hn, c, hc, hneg⟩ := h
+  cases i
+  rw [card_threeReports] at hn
+  rcases Nat.lt_or_ge n 3 with hlt | hge
+  · exact absurd (select_short_cycles v (by omega) c hc) (not_le.mpr hneg)
+  · obtain rfl : n = 3 := by omega
+    exact ⟨v, c, hc, hneg⟩
 
 example : IsWeaklyMonotone select ∧ ¬ IsCyclicallyMonotone select :=
   ⟨select_weak, select_not_cyclic⟩
