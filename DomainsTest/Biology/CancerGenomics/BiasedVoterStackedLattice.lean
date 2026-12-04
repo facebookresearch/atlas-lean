@@ -25,8 +25,10 @@ public import Domains.Biology.CancerGenomics.BiasedVoterStackedLattice
 * speed formula: its value `√(π / e)` at `w = 1`, `β = e⁻¹`, its Lean value `0` at `β = 1`, the
   constants `a_1 = √π` and `a_3 = (2 / 3) √(3 π)`, `h(e⁻¹) = e` and the thickness factor
   `(2 / 3) √3` for `w = 3`;
-* shapes: the closed unit disc has the lattice symmetries and a point does not; four lattice
-  points are not convex and so are no asymptotic shape;
+* shapes: the closed unit disc has the lattice symmetries and a point does not; the path of
+  sites over `t • B`, `B = [-1, 1]²`, has the eventual sandwich around `B` with tolerance `1 / 2`,
+  while the path over `(2 t) • B` has none, its site `(⌊2 t⌋, 0, 0)` lying outside
+  `((3 / 2) t) • B`; four lattice points are not convex and so are no asymptotic shape;
 * processes: the constant paths `∅` and `univ` are biased voter processes started from `∅` and
   `univ` (non-vacuity of `IsBiasedVoterProcess`), while the constant path `{0}` is none, since the
   type at the origin would have the deterministic compensated value `1 + t`. -/
@@ -34,7 +36,7 @@ public import Domains.Biology.CancerGenomics.BiasedVoterStackedLattice
 @[expose] public section
 
 open MeasureTheory Filter Domains.Biology.CancerGenomics.BiasedVoterStackedLattice
-open scoped NNReal Real
+open scoped NNReal Real Pointwise
 
 namespace DomainsTest.Biology.CancerGenomics.BiasedVoterStackedLattice
 
@@ -202,6 +204,46 @@ example : ¬ IsLatticeSymmetric {((1 : ℝ), (0 : ℝ))} := by
   intro h
   have := (h 1 0 rfl).1
   norm_num at this
+
+/-- The closed square `[-1, 1]²`. -/
+def unitSquare : Set (ℝ × ℝ) := Set.Icc (-1) 1 ×ˢ Set.Icc (-1) 1
+
+theorem mem_smul_unitSquare {r : ℝ} (hr : 0 < r) (p : ℝ × ℝ) :
+    p ∈ r • unitSquare ↔ |p.1| ≤ r ∧ |p.2| ≤ r := by
+  rw [Set.mem_smul_set_iff_inv_smul_mem₀ hr.ne', unitSquare, Set.mem_prod, Set.mem_Icc,
+    Set.mem_Icc, Prod.smul_fst, Prod.smul_snd, smul_eq_mul, smul_eq_mul, abs_le, abs_le,
+    le_inv_mul_iff₀ hr, inv_mul_le_iff₀ hr, le_inv_mul_iff₀ hr, inv_mul_le_iff₀ hr, mul_neg,
+    mul_one]
+
+example : HasShapeSandwich (w := 3) (fun t ↦ {z | horizontalPart z ∈ (t : ℝ) • unitSquare})
+    unitSquare (1 / 2) := by
+  unfold HasShapeSandwich
+  filter_upwards [eventually_ge_atTop (1 : ℝ≥0)] with t ht
+  have ht' : (1 : ℝ) ≤ t := by exact_mod_cast ht
+  refine ⟨fun z hz ↦ ?_, fun z hz ↦ ?_⟩
+  · rw [mem_smul_unitSquare (by linarith)] at hz ⊢
+    exact ⟨by linarith [hz.1], by linarith [hz.2]⟩
+  · change horizontalPart z ∈ (t : ℝ) • unitSquare at hz
+    rw [mem_smul_unitSquare (by linarith)] at hz ⊢
+    exact ⟨by linarith [hz.1], by linarith [hz.2]⟩
+
+example : ¬ HasShapeSandwich (w := 3)
+    (fun t ↦ {z | horizontalPart z ∈ (2 * (t : ℝ)) • unitSquare}) unitSquare (1 / 2) := by
+  intro h
+  unfold HasShapeSandwich at h
+  obtain ⟨t, ⟨-, hout⟩, ht⟩ := (h.and (eventually_ge_atTop (2 : ℝ≥0))).exists
+  have ht' : (2 : ℝ) ≤ t := by exact_mod_cast ht
+  have hfl : 2 * (t : ℝ) - 1 < ⌊2 * (t : ℝ)⌋ := Int.sub_one_lt_floor _
+  have hle : (⌊2 * (t : ℝ)⌋ : ℝ) ≤ 2 * t := Int.floor_le _
+  have hz : ((⌊2 * (t : ℝ)⌋, 0, 0) : Site 3) ∈
+      {z : Site 3 | horizontalPart z ∈ (2 * (t : ℝ)) • unitSquare} := by
+    change horizontalPart _ ∈ (2 * (t : ℝ)) • unitSquare
+    rw [mem_smul_unitSquare (by linarith)]
+    simp only [horizontalPart, Int.cast_zero, abs_zero]
+    exact ⟨abs_le.2 ⟨by linarith, hle⟩, by linarith⟩
+  have := (mem_smul_unitSquare (by linarith) _).1 (hout _ hz)
+  simp only [horizontalPart] at this
+  linarith [le_abs_self (⌊2 * (t : ℝ)⌋ : ℝ), this.1]
 
 example (w : ℕ) (β : ℝ) :
     ¬ IsAsymptoticShape w β {((1 : ℝ), (0 : ℝ)), (-1, 0), (0, 1), (0, -1)} := by

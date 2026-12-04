@@ -63,7 +63,8 @@ This module sets up the model and proves its elementary properties.
   (`tendsto_speedAsymptote`).
 
 The process itself is specified through the martingale problem of its generator
-(`IsBiasedVoterProcess`), and the shape theorem through `IsAsymptoticShape`; the survival
+(`IsBiasedVoterProcess`), and the shape theorem through the eventual sandwich of a path between
+scaled copies of a set (`HasShapeSandwich`) and `IsAsymptoticShape`; the survival
 probability, the shape theorem and Theorem 1 are stated in
 `WantedExt.Biology.CancerGenomics.BiasedVoterStackedLatticeWanted`.
 
@@ -521,8 +522,8 @@ theorem dualityFn_birthSite {ξ : Set (Site w)} {ζ : Finset (Site w)} {x : Site
 
 /-- **Generator duality with branching coalescing random walks.** For every `β`, every
 configuration `ξ` and every finite set of sites `ζ`, the generator of the biased voter model
-applied to `H(·, ζ)` at `ξ` equals the generator of the dual branching coalescing random walks
-applied to `H(ξ, ·)` at `ζ`.
+taken over the finite set `ζ` and applied to `H(·, ζ)` at `ξ` equals the generator of the dual
+branching coalescing random walks applied to `H(ξ, ·)` at `ζ`.
 
 Source: Foo, Gunnarsson, Leder and Storey, arXiv:2007.03366v2, Section 3.1, Eq. (8) and the
 description of the dual process after it. -/
@@ -794,8 +795,8 @@ theorem speedAsymptote_div_speedAsymptote_one (w : ℕ) {β : ℝ} (hβ0 : 0 < �
 /-- **The speed formula vanishes in the weak-selection limit.** For every `w`,
 `p_w √(π w β) / √(log (1 / β)) → 0` as `β → 0⁺`.
 
-Source: Foo, Gunnarsson, Leder and Storey, arXiv:2007.03366v2, Section 2, the sentence before
-Theorem 1. -/
+Source: Foo, Gunnarsson, Leder and Storey, arXiv:2007.03366v2, Section 2, the second sentence
+before Theorem 1. -/
 theorem tendsto_speedAsymptote (w : ℕ) : Tendsto (speedAsymptote w) (𝓝[>] 0) (𝓝 0) := by
   have hlog : ∀ᶠ β in 𝓝[>] (0 : ℝ), 0 < β ∧ 1 ≤ Real.log (1 / β) := by
     have hlt : ∀ᶠ β in 𝓝[>] (0 : ℝ), β < Real.exp (-1) :=
@@ -854,14 +855,24 @@ structure IsBiasedVoterProcess (w : ℕ) (β : ℝ) {Ω : Type*} [m : Measurable
     Martingale (fun t ω ↦ f (ξ t ω) - ∫ s in (0 : ℝ)..t, generator w β F f (ξ s.toNNReal ω))
       ℱ P
 
+/-- **Eventual shape sandwich** of a path `S` of configurations around a set `X ⊆ ℝ²` with
+tolerance `ε`: there is a time `t₀` such that, for all `t ≥ t₀`,
+
+* every site whose horizontal part lies in `((1 - ε) t) • X` lies in `S t`, and
+* the horizontal part of every site of `S t` lies in `((1 + ε) t) • X`.
+
+Source: Foo, Gunnarsson, Leder and Storey, arXiv:2007.03366v2, Section 2, Eqs. (2) and (4). -/
+def HasShapeSandwich {w : ℕ} (S : ℝ≥0 → Set (Site w)) (X : Set (ℝ × ℝ)) (ε : ℝ) : Prop :=
+  ∀ᶠ t : ℝ≥0 in atTop,
+    (∀ z : Site w, horizontalPart z ∈ ((1 - ε) * (t : ℝ)) • X → z ∈ S t) ∧
+      ∀ z ∈ S t, horizontalPart z ∈ ((1 + ε) * (t : ℝ)) • X
+
 /-- **Asymptotic shape** of the biased voter model on `ℤ² × ℤ_w` with selective advantage `β`: a
 convex set `X ⊆ ℝ²` with the symmetries of `ℤ²` fixing the origin (`IsLatticeSymmetric`) such
 that, for every biased voter process `ξ` started from `{0}` on a probability space `Ω : Type`
 (`IsBiasedVoterProcess`) and every `ε ∈ (0, 1)`, for `P`-almost every `ω` with `ξ t ω ≠ ∅` for
-all `t`, there is a time `t₀` with, for all `t ≥ t₀`,
-
-* every site whose horizontal part lies in `((1 - ε) t) • X` lies in `ξ t ω`, and
-* the horizontal part of every site of `ξ t ω` lies in `((1 + ε) t) • X`.
+all `t`, the path `t ↦ ξ t ω` has the eventual shape sandwich around `X` with tolerance `ε`
+(`HasShapeSandwich`).
 
 Source: Foo, Gunnarsson, Leder and Storey, arXiv:2007.03366v2, Section 2, Eqs. (2) and (4), and
 Section 6.11. -/
@@ -869,8 +880,6 @@ def IsAsymptoticShape (w : ℕ) (β : ℝ) (X : Set (ℝ × ℝ)) : Prop :=
   Convex ℝ X ∧ IsLatticeSymmetric X ∧
     ∀ {Ω : Type} [MeasurableSpace Ω] (P : Measure Ω) (ℱ : Filtration ℝ≥0 ‹MeasurableSpace Ω›)
       (ξ : ℝ≥0 → Ω → Set (Site w)), IsBiasedVoterProcess w β P ℱ ξ {0} →
-      ∀ ε : ℝ, 0 < ε → ε < 1 → ∀ᵐ ω ∂P, (∀ t, ξ t ω ≠ ∅) → ∀ᶠ t : ℝ≥0 in atTop,
-        (∀ z : Site w, horizontalPart z ∈ ((1 - ε) * (t : ℝ)) • X → z ∈ ξ t ω) ∧
-          ∀ z ∈ ξ t ω, horizontalPart z ∈ ((1 + ε) * (t : ℝ)) • X
+      ∀ ε : ℝ, 0 < ε → ε < 1 → ∀ᵐ ω ∂P, (∀ t, ξ t ω ≠ ∅) → HasShapeSandwich (fun t ↦ ξ t ω) X ε
 
 end Domains.Biology.CancerGenomics.BiasedVoterStackedLattice
