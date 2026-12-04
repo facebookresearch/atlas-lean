@@ -105,7 +105,8 @@ def smallEtaleInverseImageConstantIso.{w} {X Y : Scheme.{u}} (f : X ⟶ Y) :
       constantSheaf X.smallEtaleTopology AddCommGrpCat.{max u w} :=
   Functor.sheafPullbackConstantIso (smallEtaleBaseChange f) AddCommGrpCat.{max u w}
     Y.smallEtaleTopology X.smallEtaleTopology (smallEtaleInverseImageAbelian.{u, w} f)
-    (smallEtaleInverseImageAbelianAdj.{u, w} f) (identityEtaleIsTerminal Y)
+    (smallEtaleInverseImageAbelianAdj.{u, w} f)
+    (MorphismProperty.Over.mkIdTerminal (@AlgebraicGeometry.Etale.{u}) Y)
 
 /-- The raw restriction map on global sections induced by the actual
 inverse-image adjunction and its constant-sheaf comparison. -/
@@ -115,6 +116,7 @@ def smallEtaleGlobalSectionsPullback.{w} {X Y : Scheme.{u}} (f : X ⟶ Y) :
         Sheaf.Γ X.smallEtaleTopology AddCommGrpCat.{max u w} :=
   Functor.sheafPullbackGlobalSectionsMap (smallEtaleBaseChange f) AddCommGrpCat.{max u w}
     Y.smallEtaleTopology X.smallEtaleTopology (smallEtaleInverseImageAbelian.{u, w} f)
-    (smallEtaleInverseImageAbelianAdj.{u, w} f) (identityEtaleIsTerminal Y)
+    (smallEtaleInverseImageAbelianAdj.{u, w} f)
+    (MorphismProperty.Over.mkIdTerminal (@AlgebraicGeometry.Etale.{u}) Y)
 
 end AlgebraicGeometry.Scheme.DerivedSections
