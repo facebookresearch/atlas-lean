@@ -59,8 +59,8 @@ Every algebraic identity holds for all real proximities; the probabilistic readi
 ## Main results
 
 * `ctmcTransition_mutationRate`: over a time `t` the mutation process moves from `b` to `a` with
-  probability `T_i(a | b; e^{-γ t})`; `isRateMatrix_mutationRate`: its generator is a rate
-  matrix; `sum_transition`, `transition_nonneg`: for a probability vector `w i` and
+  probability `T_i(a | b; e^{-γ t})`; `isRateMatrix_mutationRate`: for `γ ≥ 0` its generator is
+  a rate matrix; `sum_transition`, `transition_nonneg`: for a probability vector `w i` and
   `0 ≤ q ≤ 1`, `T_i(· | b; q)` is a probability vector.
 * `sum_transition_mul_transition`: **composition**,
   `∑ c, T_i(a | c; q₂) T_i(c | b; q₁) = T_i(a | b; q₁ q₂)`.
