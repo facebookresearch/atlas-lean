@@ -15,3 +15,7 @@ The statements below develop spectral triples.
 ## Further results
 
 - [Summability and index pairings](summability-and-index-pairings/README.md)
+
+## Further results
+
+- [Local index formulas](local-index-formulas/README.md)
