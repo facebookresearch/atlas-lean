@@ -71,7 +71,7 @@ example : logRate featsE coefA 1 2 (exp 1) = 48 := by
 
 /-! ### Distances and contact rates -/
 
-/-- Two beads at `(0, 0, 0)` and `(1, 2, 2)`. -/
+/-- Three beads at `(0, 0, 0)`, `(1, 2, 2)`, and `(0, 0, 0)`. -/
 noncomputable def beads₂ : Configuration 3 := ![!₂[0, 0, 0], !₂[1, 2, 2], !₂[0, 0, 0]]
 
 /-- The beads `(0, 0, 0)` and `(1, 2, 2)` are at distance `√(1 + 4 + 4) = 3`. -/
@@ -101,7 +101,7 @@ example : (coefA.rescale (exp 1)).β₁ = -2 ∧ (coefA.rescale (exp 1)).βenz =
     (coefA.rescale (exp 1)).βgcc = 5 ∧ (coefA.rescale (exp 1)).βmap = 7 := by
   simp [Coefficients.rescale, coefA]
 
-/-- With `β₁ ≠ 0` and `c ≠ 1`, `rescale` changes the coefficients. -/
+/-- With `β₁ ≠ 0`, `c > 0`, and `c ≠ 1`, `rescale` changes the coefficients. -/
 example : coefA.rescale (exp 1) ≠ coefA := by
   intro h
   have := congrArg Coefficients.β₀ h
@@ -235,7 +235,7 @@ theorem counts₃_q12 : counts₃ q12 = 2 := by decide
 
 /-- The rates of the three pairs are `6 / 1`, `6 / 3` and `6 / 2`, so the likelihood of the counts
 `0`, `1`, `2` is `e^{-6} · 2 e^{-2} · (9 / 2) e^{-3} = 9 e^{-11}`; a product over all ordered pairs
-or over the other orientation of a pair would give another value. -/
+would give another value. -/
 example : likelihood (unitFeats 3) coef6 line₃ counts₃ = 9 * exp (-11) := by
   rw [likelihood, univ_locusPair_three, Finset.prod_insert (by decide),
     Finset.prod_insert (by decide), Finset.prod_singleton, counts₃_q01, counts₃_q02, counts₃_q12]
