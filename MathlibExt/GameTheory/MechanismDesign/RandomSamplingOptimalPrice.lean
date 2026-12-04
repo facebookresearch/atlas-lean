@@ -295,8 +295,8 @@ theorem rsop_isUniversallyTruthful :
   exact (QuasilinearMechanism.isDSIC_iff_isDominantStrategyIncentiveCompatible _).mp
     (mechanism_isDSIC S)
 
-/-- **Revenue of one realization.** Sum the payments from every bidder in the split `S`, including
-zero from bidders who do not buy. -/
+/-- **Revenue of one realization.** Sum the payments from all bidders on both sides, `S` and
+its complement. Bidders who do not buy contribute zero. -/
 noncomputable def revenue (S : Finset ι) (b : ι → ℝ) : ℝ :=
   ∑ i, pay S b i
 
