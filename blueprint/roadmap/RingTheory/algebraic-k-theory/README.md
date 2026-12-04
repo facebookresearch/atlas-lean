@@ -14,3 +14,7 @@ Exact sequences, projective modules and stable categories give complementary con
 - [Computations](computations/README.md)
 
 - [Milnor symbols and quadratic forms](milnor-symbols/README.md)
+
+## Further results
+
+- [Excision and stable C-star comparison](excision-and-stable-cstar-comparison/README.md)
