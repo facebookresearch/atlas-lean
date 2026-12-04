@@ -15,9 +15,9 @@ import Mathlib.Tactic.FinCases
 # Kemeny agreement and reinforcement: computed examples
 
 Rankings of the three alternatives `0, 1, 2` (read `a, b, c`) are built with `rankOrder` from a
-rank key, so `ranked x y` means `x` has the smaller key. The counts below are computed directly
-from the defining filters (`kendallTau_rankOrder`, `pairAgreement_rankOrder`, then `decide`),
-independently of the general complement theorem, and then compared with it.
+rank key, so `ranked x y` means `x` has the smaller key. The adjacent-swap counts are computed
+from the defining filters (`kendallTau_rankOrder`, `pairAgreement_rankOrder`, then `decide`).
+The singleton bound and the constant score for opposite ballots use the general theorems.
 
 * One adjacent swap `abc` vs `bac`: one disagreement, two agreements, `1 + 2 = 3 = choose 3 2`.
 * Reversal `abc` vs `cba`: three disagreements, no agreement.
