@@ -77,7 +77,7 @@ variable {O : Subring ℂ} {N : ℕ} {k : ℤ} {ε : DirichletCharacter ℂ N}
 noncomputable def qCoeffLin (N : ℕ) (k : ℤ) (m : ℕ) :
     ModularForm (Gamma1 N) k →ₗ[ℂ] (Fin m → ℂ) where
   toFun f n := qCoeff f n
-  map_add' f g := funext fun n => qCoeff_add f g n
+  map_add' f g := funext fun n => DeligneSerre67.qCoeff_add f g n
   map_smul' c f := funext fun n => qCoeff_smul c f n
 
 /-- Let `O ⊆ ℂ` be a subring and `N ≠ 0`. For a basis `b`, indexed by a finite type, of the
@@ -179,7 +179,7 @@ theorem qCoeff_tensorToForm_mem (hφ : ∀ o : O, φ (algebraMap O O' o) = o)
     obtain ⟨o, ho⟩ : ∃ o : O, (o : ℂ) = qCoeff f n := ⟨⟨_, (mem_lambdaIntegral.mp f.2).2 n⟩, rfl⟩
     rw [← ho, ← hφ o, ← map_mul]
     exact ⟨_, rfl⟩
-  | add s t hs ht => rw [map_add, qCoeff_add]; exact Subring.add_mem _ hs ht
+  | add s t hs ht => rw [map_add, DeligneSerre67.qCoeff_add]; exact Subring.add_mem _ hs ht
 
 /-- For `N ≠ 0`, `O` a principal ideal domain and `φ` injective, `tensorToForm` is injective. -/
 theorem tensorToForm_injective [NeZero N] [IsDomain O] [IsPrincipalIdealRing O]
@@ -209,7 +209,7 @@ theorem tensorToForm_injective [NeZero N] [IsDomain O] [IsPrincipalIdealRing O]
 `q`-coefficients. -/
 theorem qCoeff_sub (f g : ModularForm (Gamma1 N) k) (n : ℕ) :
     qCoeff ⇑(f - g) n = qCoeff f n - qCoeff g n := by
-  rw [sub_eq_add_neg, ← neg_one_smul ℂ g, qCoeff_add, qCoeff_smul]
+  rw [sub_eq_add_neg, ← neg_one_smul ℂ g, DeligneSerre67.qCoeff_add, qCoeff_smul]
   ring
 
 /-- Let `R ⊆ ℂ` be a discrete valuation ring and `g ≠ 0` a modular form on `Γ₁(N)` of weight `k`
