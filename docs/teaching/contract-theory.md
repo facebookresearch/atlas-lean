@@ -289,7 +289,7 @@ No single rival has the target's law.
    *Solution.*
    - The fifty-fifty lottery over rivals 1 and 2 matches the target's law at cost ½.
    - On the rivals, cost equals success probability, so every matching lottery costs exactly ½.
-   - Directly, let d = w(success) − w(failure). The target beats rival 1 iff d/2 ≥ c, and beats rival 2 iff d/2 ≤ 1 − c.
+   - Write d = w(success) − w(failure). The target gives the agent at least the utility of rival 1 iff d/2 ≥ c, and at least the utility of rival 2 iff d/2 ≤ 1 − c. Weak implementation requires both inequalities and allows equality in either.
    - Both hold for some d iff c ≤ ½.
 
 2. *(Boundary: equal cost is no obstruction.)* Take c = ½.
@@ -702,9 +702,9 @@ Solutions: [`AdditiveContracts.lean`](../../DomainsTest/Economics/AdditiveContra
 - Repeated thresholds are kept rather than deduplicated.
 - The list has at most n + 1 entries.
 
-The best candidate beats every share in [0,1] together with every best response to it:
+The maximum candidate score is at least the principal’s profit at any share in [0,1] paired with any weak best response:
 - Between consecutive candidates the threshold bundle does not change.
-- So profit (1 − α)f(S_α) falls as α increases within such an interval.
+- On an interval with fixed bundle S, profit is (1 − α)f(S). It decreases as α increases if f(S) > 0 and stays zero if f(S) = 0.
 - Hence it is maximized at a candidate.
 
 The procedure:
@@ -712,7 +712,7 @@ The procedure:
 - scores each candidate with n item evaluations, at most n(n + 1) in total;
 - returns the first candidate with maximal score. This is a tie between commissions in a list, not a tie between the agent’s best responses.
 
-Its rational output weakly beats every real linear share in [0,1], including when such a share is posted as an outcome wage in the binary hidden-action model. The empty bundle costs zero.
+Its rational output earns at least as much as any real linear share in [0,1], including when that share is posted as a wage in the binary hidden-action model. The empty bundle costs zero.
 
 **Theorem 13.2 (`optimalShare_unrestricted`, in `Domains.Economics.OptimalAdditiveContract`).**
 - The computed share selects a principal-favorable bundle in the binary hidden-action model.
