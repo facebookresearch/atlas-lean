@@ -14,6 +14,7 @@ import Mathlib.Analysis.ODE.Gronwall
 import Mathlib.Analysis.Calculus.Deriv.Prod
 import Mathlib.Topology.Algebra.Polynomial
 import MathlibExt.Analysis.Control.Barbalat
+import MathlibExt.Analysis.ODE.ScalarDelayCharacteristic
 
 /-!
 # Threshold dynamics of an SVQI model with memory-driven isolation and vaccination
@@ -40,7 +41,8 @@ on `[-τ, ∞)` and has the right derivative given by the system at every `t ≥
 * `feasibleRegion`, `lyapunov`: the region `Γ` and the Lyapunov function of Theorem 4.
 * `uniformKernel`, `CharCoeffs`, `charFun`, `crossingFun`: the uniform kernel, the characteristic
   function of a linearization with that kernel and the function `K`.
-* `threeEquilibriaParams`: the parameters of Fig. 4.
+* `threeEquilibriaParams`, `twoEquilibriaParams`: the parameters of Fig. 4, and parameters with
+  two endemic equilibria, as in Fig. 3.
 
 ## Main results
 
@@ -53,6 +55,8 @@ For admissible parameters and a memory kernel `f` with window `τ`:
 * `exists_isEndemicEquilibrium_iff`: an endemic equilibrium exists iff `R₀ > 1`;
   `encard_setOf_isEndemicEquilibrium_le_three`: there are at most three;
   `existsUnique_isEndemicEquilibrium_of_σ_eq_zero`: exactly one when `σ = 0` and `R₀ > 1`;
+  `encard_setOf_isEndemicEquilibrium_twoEquilibriaParams`: exactly two for `twoEquilibriaParams`,
+  whose `A` has a double root;
   `encard_setOf_isEndemicEquilibrium_threeEquilibriaParams`: exactly three for the parameters of
   Fig. 4.
 * `IsSolution.nonneg`, `IsSolution.mapsTo_feasibleRegion`, `IsSolution.total_le_max`: a solution
@@ -68,7 +72,8 @@ For admissible parameters and a memory kernel `f` with window `τ`:
 * `integral_uniformKernel_mul_cexp`: the Laplace transform of the uniform kernel;
   `crossingFun_eq_zero_iff`: for `w, L > 0` with `P₂(i w) ≠ 0`, `K(w²) = 0` iff there is
   `T* > 0` such that, for `T > 0`, `i w` is a root exactly when `T = T* + 2 n π / w` with
-  `n ∈ ℕ`; `charFun_conj`: the characteristic function commutes with conjugation.
+  `n ∈ ℕ`; `charFun_conj`: the characteristic function commutes with conjugation;
+  `crossingFun_eq_zero_iff_pair`: the same for the pair `± i w`.
 
 ## Implementation notes
 
@@ -76,15 +81,16 @@ States are vectors `Fin 4 → ℝ` with indices `0, 1, 2, 3` for `S, V, Q, I`, c
 distance; the stability notions of `MathlibExt.Dynamics.DelayEquilibriumStability` compare a
 history with an equilibrium at every `s ≤ 0`. The memory integrates over `[0, τ]`, the source's
 kernel being supported there. The characteristic function is stated for arbitrary real
-coefficients: the coefficients of the linearization at an endemic equilibrium are not formalized.
-Existence and uniqueness of solutions (Theorem 1), the stability of the endemic equilibrium
-(Proposition 5 and Theorem 6) and the crossing direction (Proposition 8) are not proved here.
+coefficients. Existence and uniqueness of solutions (Theorem 1), the stability of the endemic
+equilibrium (Proposition 5 and Theorem 6), the form of the characteristic function of the
+linearization at an endemic equilibrium and the crossing direction (Proposition 8) are not proved
+here.
 
 ## References
 
 * M. Bouziane, S. Bercisse, A. Chekroun and S. Girel, *How delay, isolation and vaccination shape
   epidemic waves: a bifurcation approach in mathematical epidemiology*, arXiv:2603.24107v1 (2026),
-  Sections 2–4 and 6, Theorems 1–4, Proposition 7 and Fig. 4; published in J. Appl. Math.
+  Sections 2–4 and 6, Theorems 1–4, Proposition 7 and Figs. 3 and 4; published in J. Appl. Math.
   Comput. 72 (2026), no. 3, 112.
 -/
 
@@ -92,6 +98,8 @@ Existence and uniqueness of solutions (Theorem 1), the stability of the endemic 
 
 open Real Set Filter MeasureTheory Polynomial
 open scoped Topology
+open MathlibExt.Analysis.ODE.ScalarDelayCharacteristic
+  (le_of_hasDerivWithinAt_le eventually_le_of_hasDerivWithinAt_le)
 
 namespace Domains.Biology.Epidemiology.MemoryDrivenSVQI
 
@@ -749,6 +757,73 @@ theorem encard_setOf_isEndemicEquilibrium_threeEquilibriaParams :
   · exact hmem r₂ (by linarith [hr₂.1]) h₂
   · exact hmem r₃ (by linarith [hr₃.1]) h₃
 
+/-- **Parameters with two endemic equilibria.** `b = 27/25`, `β = 1/2`, `μ = 1/10`, `γ = 1/2`,
+`ρ = 1/10`, `λ = 1/10`, `σ = 1/2`, `q₁ = 50`, `q₂ = 27`, `δ = 5` and `α = 20`.
+
+Source: Bouziane et al., arXiv:2603.24107v1 (2026), Section 3, Fig. 3, where `A` has one double
+and one simple positive root; these parameters are not those of the figure. -/
+noncomputable def twoEquilibriaParams : Params where
+  b := 27 / 25
+  β := 1 / 2
+  μ := 1 / 10
+  γ := 1 / 2
+  ρ := 1 / 10
+  lam := 1 / 10
+  σ := 1 / 2
+  q₁ := 50
+  q₂ := 27
+  δ := 5
+  α := 20
+
+/-- **The two-equilibria parameters are admissible.** `twoEquilibriaParams` satisfies the standing
+assumptions.
+
+Source: Bouziane et al., arXiv:2603.24107v1 (2026), Section 3, Fig. 3. -/
+theorem twoEquilibriaParams_admissible : twoEquilibriaParams.Admissible := by
+  constructor <;> norm_num [twoEquilibriaParams]
+
+/-- **Reproduction number of the two-equilibria parameters.** For `twoEquilibriaParams`, `R₀ = 9`.
+
+Source: Bouziane et al., arXiv:2603.24107v1 (2026), Section 3, Fig. 3. -/
+theorem reproductionNumber_twoEquilibriaParams : reproductionNumber twoEquilibriaParams = 9 := by
+  norm_num [reproductionNumber, twoEquilibriaParams]
+
+/-- **The endemic cubic of the two-equilibria parameters.** For `twoEquilibriaParams`,
+`A(x) = -64 (x - 1/5)² (x - 13/40)`: `1/5` is a double root and `13/40` a simple one.
+
+Source: Bouziane et al., arXiv:2603.24107v1 (2026), Section 3, Fig. 3. -/
+theorem endemicCubic_twoEquilibriaParams_eval (x : ℝ) :
+    (endemicCubic twoEquilibriaParams).eval x = -64 * (x - 1 / 5) ^ 2 * (x - 13 / 40) := by
+  simp only [endemicCubic, eval_add, eval_mul, eval_C, eval_pow, eval_X,
+    reproductionNumber_twoEquilibriaParams]
+  norm_num [twoEquilibriaParams]
+  ring
+
+/-- **Two endemic equilibria.** For `twoEquilibriaParams` the set of endemic equilibria has
+exactly two elements, the endemic states at `1/5` and at `13/40`.
+
+Source: Bouziane et al., arXiv:2603.24107v1 (2026), Section 3, Fig. 3. -/
+theorem encard_setOf_isEndemicEquilibrium_twoEquilibriaParams :
+    {x | IsEndemicEquilibrium twoEquilibriaParams x}.encard = 2 := by
+  have hP := twoEquilibriaParams_admissible
+  have hroots : {I : ℝ | 0 < I ∧ (endemicCubic twoEquilibriaParams).eval I = 0} =
+      {1 / 5, 13 / 40} := by
+    ext I
+    simp only [Set.mem_ofPred_eq, Set.mem_insert_iff, Set.mem_singleton_iff,
+      endemicCubic_twoEquilibriaParams_eval]
+    constructor
+    · rintro ⟨-, h⟩
+      rcases mul_eq_zero.1 h with h | h
+      · rcases mul_eq_zero.1 h with h | h
+        · norm_num at h
+        · exact Or.inl (by linarith [pow_eq_zero_iff (n := 2) (two_ne_zero) |>.1 h])
+      · exact Or.inr (by linarith)
+    · rintro (rfl | rfl) <;> norm_num
+  rw [setOf_isEndemicEquilibrium hP, hroots, Set.image_pair]
+  refine Set.encard_pair fun e => ?_
+  have := congrFun e 3
+  norm_num [endemicState] at this
+
 end Equilibria
 
 section Kernel
@@ -840,63 +915,15 @@ private theorem pos_of_deriv_ge {y y' : ℝ → ℝ} {c a b : ℝ} (hab : a ≤ 
   have : 0 < y a * Real.exp (-c * (b - a)) := by positivity
   linarith
 
-private theorem le_max_of_deriv_le {y y' : ℝ → ℝ} {C k a : ℝ} (hk : 0 < k)
-    (hy : ContinuousOn y (Ici a)) (hd : ∀ x, a ≤ x → HasDerivWithinAt y (y' x) (Ici x) x)
-    (hle : ∀ x, a ≤ x → y' x ≤ C - k * y x) : ∀ x, a ≤ x → y x ≤ max (y a) (C / k) := by
-  intro x hx
-  have h := le_gronwallBound_of_hasDerivWithinAt (g := y) (g' := y') (δ := y a) (K := -k)
-    (ε := C) (hy.mono Icc_subset_Ici_self) (fun z hz => hd z hz.1) le_rfl
-    (fun z hz => by linarith [hle z hz.1]) x ⟨hx, le_rfl⟩
-  rw [gronwallBound_of_K_ne_0 (by linarith)] at h
-  dsimp only at h
-  set e := Real.exp (-k * (x - a))
-  have he0 : 0 < e := Real.exp_pos _
-  have he1 : e ≤ 1 := Real.exp_le_one_iff.2 (by nlinarith)
-  have : y a * e + C / -k * (e - 1) = y a * e + C / k * (1 - e) := by
-    field_simp; ring
-  rw [this] at h
-  have h1 : y a * e ≤ max (y a) (C / k) * e := mul_le_mul_of_nonneg_right (le_max_left _ _) he0.le
-  have h2 : C / k * (1 - e) ≤ max (y a) (C / k) * (1 - e) :=
-    mul_le_mul_of_nonneg_right (le_max_right _ _) (by linarith)
-  nlinarith
-
-private theorem eventually_le_of_deriv_le {y y' g : ℝ → ℝ} {k a : ℝ} (hk : 0 < k)
-    (hy : ContinuousOn y (Ici a)) (hd : ∀ x, a ≤ x → HasDerivWithinAt y (y' x) (Ici x) x)
-    (hle : ∀ x, a ≤ x → y' x ≤ g x - k * y x) (hg : ∀ ε > 0, ∀ᶠ x in atTop, g x ≤ ε) :
-    ∀ ε > 0, ∀ᶠ x in atTop, y x ≤ ε := by
-  intro ε hε
-  obtain ⟨T₁, hT₁⟩ := eventually_atTop.1 (hg (k * ε / 2) (by positivity))
-  set T := max T₁ a
-  have hmax := le_max_of_deriv_le (y := fun x => y x - ε / 2) (y' := y') (C := 0) (a := T) hk
-    ((hy.mono (Ici_subset_Ici.2 (le_max_right _ _))).sub continuousOn_const)
-    (fun x hx => (hd x ((le_max_right _ _).trans hx)).sub_const _)
-    (fun x hx => by
-      have h1 := hle x ((le_max_right _ _).trans hx)
-      have h2 := hT₁ x ((le_max_left _ _).trans hx)
-      linarith)
-  -- the excess over `ε / 2` decays: compare with the Gronwall bound directly
-  have hdecay : ∀ x, T ≤ x → y x - ε / 2 ≤ |y T - ε / 2| * Real.exp (-k * (x - T)) := by
-    intro x hx
-    have h := le_gronwallBound_of_hasDerivWithinAt (g := fun z => y z - ε / 2) (g' := y')
-      (δ := |y T - ε / 2|) (K := -k) (ε := 0)
-      (((hy.mono (Ici_subset_Ici.2 (le_max_right _ _))).sub continuousOn_const).mono
-        Icc_subset_Ici_self)
-      (fun z hz => (hd z ((le_max_right _ _).trans hz.1)).sub_const _) (le_abs_self _)
-      (fun z hz => by
-        have h1 := hle z ((le_max_right _ _).trans hz.1)
-        have h2 := hT₁ z ((le_max_left _ _).trans hz.1)
-        linarith) x ⟨hx, le_rfl⟩
-    rwa [gronwallBound_ε0] at h
-  have htend : Tendsto (fun x => |y T - ε / 2| * Real.exp (-k * (x - T))) atTop (𝓝 0) := by
-    have h1 : Tendsto (fun x : ℝ => x - T) atTop atTop := by
-      simpa [sub_eq_add_neg] using tendsto_atTop_add_const_right atTop (-T) tendsto_id
-    have : Tendsto (fun x => -k * (x - T)) atTop atBot :=
-      h1.const_mul_atTop_of_neg (by linarith)
-    simpa using (Real.tendsto_exp_atBot.comp this).const_mul |y T - ε / 2|
-  filter_upwards [eventually_ge_atTop T, (htend.eventually (gt_mem_nhds (half_pos hε)))]
-    with x hx hx'
-  have := hdecay x hx
-  linarith [hmax x hx]
+private theorem add_max_sub_mul_exp_le (a c x : ℝ) (hx : 0 ≤ x) :
+    c + max (a - c) 0 * Real.exp (-x) ≤ max a c := by
+  have he : Real.exp (-x) ≤ 1 := Real.exp_le_one_iff.2 (by linarith)
+  rcases le_total a c with h | h
+  · rw [max_eq_right (by linarith : a - c ≤ 0), zero_mul, add_zero]
+    exact le_max_right _ _
+  · rw [max_eq_left (by linarith : 0 ≤ a - c)]
+    have := mul_le_mul_of_nonneg_left he (by linarith : 0 ≤ a - c)
+    linarith [le_max_left a c]
 
 section Solutions
 
@@ -1564,66 +1591,84 @@ theorem IsSolution.tendsto_dfe (hP : P.Admissible) (hf : IsMemoryKernel f τ)
       · exact (hbd v h.le 3).1
   -- the total population tends to `b / μ`
   have hNup : ∀ ε > 0, ∀ᶠ t in atTop, u t 0 + u t 1 + u t 2 + u t 3 - P.b / P.μ ≤ ε :=
-    eventually_le_of_deriv_le (y := fun t => u t 0 + u t 1 + u t 2 + u t 3 - P.b / P.μ)
-      (g := fun t => -(P.γ * u t 3)) (k := P.μ) (a := 0) hμ
-      ((hu.continuousOn_total hf).sub continuousOn_const)
-      (fun t ht => (hu.hasDerivWithinAt_total ht).sub_const _)
-      (fun t ht => by field_simp; ring_nf; rfl)
-      (fun ε hε => hIge.mono fun t ht => by nlinarith)
+    fun ε hε => by
+      have hg' : ∀ ε > 0, ∀ᶠ t in atTop, -(P.γ * u t 3) ≤ ε :=
+        (fun ε hε => hIge.mono fun t ht => by nlinarith)
+      simpa using eventually_le_of_hasDerivWithinAt_le
+        (f := fun t => u t 0 + u t 1 + u t 2 + u t 3 - P.b / P.μ)
+        (g := fun t => -(P.γ * u t 3)) (G := 0) (k := P.μ) (t₀ := 0) hμ
+        ((hu.continuousOn_total hf).sub continuousOn_const)
+        (fun t ht => (hu.hasDerivWithinAt_total ht).sub_const _)
+        (hle := fun t ht => by field_simp; ring_nf; rfl)
+        (hg := fun e he => by simpa using hg' e he) (hε := hε)
   have hNlo : ∀ ε > 0, ∀ᶠ t in atTop, P.b / P.μ - (u t 0 + u t 1 + u t 2 + u t 3) ≤ ε :=
-    eventually_le_of_deriv_le (y := fun t => P.b / P.μ - (u t 0 + u t 1 + u t 2 + u t 3))
-      (g := fun t => P.γ * u t 3) (k := P.μ) (a := 0) hμ
-      (continuousOn_const.sub (hu.continuousOn_total hf))
-      (fun t ht => (hu.hasDerivWithinAt_total ht).const_sub _)
-      (fun t ht => by field_simp; ring_nf; rfl)
-      (fun ε hε => by
-        filter_upwards [hIev (ε / P.γ) (by positivity)] with t ht
-        rwa [le_div_iff₀ hγ, mul_comm] at ht)
+    fun ε hε => by
+      have hg' : ∀ ε > 0, ∀ᶠ t in atTop, P.γ * u t 3 ≤ ε :=
+        (fun ε hε => by
+          filter_upwards [hIev (ε / P.γ) (by positivity)] with t ht
+          rwa [le_div_iff₀ hγ, mul_comm] at ht)
+      simpa using eventually_le_of_hasDerivWithinAt_le
+        (f := fun t => P.b / P.μ - (u t 0 + u t 1 + u t 2 + u t 3))
+        (g := fun t => P.γ * u t 3) (G := 0) (k := P.μ) (t₀ := 0) hμ
+        (continuousOn_const.sub (hu.continuousOn_total hf))
+        (fun t ht => (hu.hasDerivWithinAt_total ht).const_sub _)
+        (hle := fun t ht => by field_simp; ring_nf; rfl)
+        (hg := fun e he => by simpa using hg' e he) (hε := hε)
   -- the isolated class tends to `0`
   have hQ : ∀ ε > 0, ∀ᶠ t in atTop, u t 2 ≤ ε :=
-    eventually_le_of_deriv_le (y := fun t => u t 2)
-      (g := fun t => P.q₁ * B * memory f τ (fun v => u v 3) t) (k := P.lam + P.μ) (a := 0)
-      (by linarith) (hu.continuousOn_apply_Ici_zero hf 2)
-      (fun t ht => hu.hasDerivWithinAt_apply 2 ht)
-      (fun t ht => by
-        obtain ⟨a0, b0⟩ := hbd t ht 0
-        obtain ⟨a2, _⟩ := hbd t ht 2
-        obtain ⟨a3, _⟩ := hbd t ht 3
-        have hm := hmnn t ht
-        simp only [field, Matrix.cons_val]
-        have h1 : 0 ≤ P.δ / (1 + P.α * memory f τ (fun v => u v 3) t) * u t 2 := by
-          positivity
-        have h2 : 0 ≤ P.σ * P.β * u t 2 * u t 3 := by positivity
-        have h3 := mul_le_mul_of_nonneg_left b0 (mul_nonneg hq₁.le hm)
-        nlinarith)
-      (fun ε hε => by
-        filter_upwards [hmem (ε / (P.q₁ * B + 1)) (by positivity)] with t ht
-        have hk : P.q₁ * B * (ε / (P.q₁ * B + 1)) ≤ ε := by
-          rw [mul_div_assoc', div_le_iff₀ (by positivity)]; nlinarith
-        have := mul_le_mul_of_nonneg_left ht (by positivity : 0 ≤ P.q₁ * B)
-        linarith)
+    fun ε hε => by
+      have hg' : ∀ ε > 0, ∀ᶠ t in atTop, P.q₁ * B * memory f τ (fun v => u v 3) t ≤ ε :=
+        (fun ε hε => by
+          filter_upwards [hmem (ε / (P.q₁ * B + 1)) (by positivity)] with t ht
+          have hk : P.q₁ * B * (ε / (P.q₁ * B + 1)) ≤ ε := by
+            rw [mul_div_assoc', div_le_iff₀ (by positivity)]; nlinarith
+          have := mul_le_mul_of_nonneg_left ht (by positivity : 0 ≤ P.q₁ * B)
+          linarith)
+      simpa using eventually_le_of_hasDerivWithinAt_le
+        (f := fun t => u t 2)
+        (g := fun t => P.q₁ * B * memory f τ (fun v => u v 3) t) (G := 0) (k := P.lam + P.μ)
+        (t₀ := 0) (by linarith)
+        (hu.continuousOn_apply_Ici_zero hf 2)
+        (fun t ht => hu.hasDerivWithinAt_apply 2 ht)
+        (hle := (fun t ht => by
+          obtain ⟨a0, b0⟩ := hbd t ht 0
+          obtain ⟨a2, _⟩ := hbd t ht 2
+          obtain ⟨a3, _⟩ := hbd t ht 3
+          have hm := hmnn t ht
+          simp only [field, Matrix.cons_val]
+          have h1 : 0 ≤ P.δ / (1 + P.α * memory f τ (fun v => u v 3) t) * u t 2 := by
+            positivity
+          have h2 : 0 ≤ P.σ * P.β * u t 2 * u t 3 := by positivity
+          have h3 := mul_le_mul_of_nonneg_left b0 (mul_nonneg hq₁.le hm)
+          nlinarith))
+        (hg := fun e he => by simpa using hg' e he) (hε := hε)
   -- the vaccinated class tends to `0`
   have hV : ∀ ε > 0, ∀ᶠ t in atTop, u t 1 ≤ ε :=
-    eventually_le_of_deriv_le (y := fun t => u t 1)
-      (g := fun t => P.q₂ * B * memory f τ (fun v => u v 3) t + P.lam * u t 2)
-      (k := P.ρ + P.μ) (a := 0)
-      (by linarith) (hu.continuousOn_apply_Ici_zero hf 1)
-      (fun t ht => hu.hasDerivWithinAt_apply 1 ht)
-      (fun t ht => by
-        obtain ⟨a0, b0⟩ := hbd t ht 0
-        have hm := hmnn t ht
-        simp only [field, Matrix.cons_val]
-        have h3 := mul_le_mul_of_nonneg_left b0 (mul_nonneg hq₂.le hm)
-        nlinarith)
-      (fun ε hε => by
-        filter_upwards [hmem (ε / 2 / (P.q₂ * B + 1)) (by positivity),
-          hQ (ε / 2 / P.lam) (by positivity)] with t ht ht'
-        have hk : P.q₂ * B * (ε / 2 / (P.q₂ * B + 1)) ≤ ε / 2 := by
-          rw [mul_div_assoc', div_le_iff₀ (by positivity)]; nlinarith
-        have := mul_le_mul_of_nonneg_left ht (by positivity : 0 ≤ P.q₂ * B)
-        have h2 : P.lam * u t 2 ≤ ε / 2 := by
-          rwa [le_div_iff₀ hlam, mul_comm] at ht'
-        linarith)
+    fun ε hε => by
+      have hg' : ∀ ε > 0, ∀ᶠ t in atTop,
+          P.q₂ * B * memory f τ (fun v => u v 3) t + P.lam * u t 2 ≤ ε :=
+        (fun ε hε => by
+          filter_upwards [hmem (ε / 2 / (P.q₂ * B + 1)) (by positivity),
+            hQ (ε / 2 / P.lam) (by positivity)] with t ht ht'
+          have hk : P.q₂ * B * (ε / 2 / (P.q₂ * B + 1)) ≤ ε / 2 := by
+            rw [mul_div_assoc', div_le_iff₀ (by positivity)]; nlinarith
+          have := mul_le_mul_of_nonneg_left ht (by positivity : 0 ≤ P.q₂ * B)
+          have h2 : P.lam * u t 2 ≤ ε / 2 := by
+            rwa [le_div_iff₀ hlam, mul_comm] at ht'
+          linarith)
+      simpa using eventually_le_of_hasDerivWithinAt_le
+        (f := fun t => u t 1)
+        (g := fun t => P.q₂ * B * memory f τ (fun v => u v 3) t + P.lam * u t 2) (G := 0)
+        (k := P.ρ + P.μ) (t₀ := 0) (by linarith)
+        (hu.continuousOn_apply_Ici_zero hf 1)
+        (fun t ht => hu.hasDerivWithinAt_apply 1 ht)
+        (hle := (fun t ht => by
+          obtain ⟨a0, b0⟩ := hbd t ht 0
+          have hm := hmnn t ht
+          simp only [field, Matrix.cons_val]
+          have h3 := mul_le_mul_of_nonneg_left b0 (mul_nonneg hq₂.le hm)
+          nlinarith))
+        (hg := fun e he => by simpa using hg' e he) (hε := hε)
   have hge : ∀ i, ∀ᶠ t in atTop, 0 ≤ u t i := fun i =>
     (eventually_ge_atTop 0).mono fun t ht => (hbd t ht i).1
   refine tendsto_pi_nhds.2 fun i => ?_
@@ -1724,16 +1769,17 @@ private theorem IsSolution.total_lower (hP : P.Admissible) (hf : IsMemoryKernel 
       max (P.b / P.μ - (u 0 0 + u 0 1 + u 0 2 + u 0 3)) (P.γ * M / P.μ) := by
   have hμ := hP.μ_pos
   have hγ := hP.γ_pos
-  exact le_max_of_deriv_le (y := fun v => P.b / P.μ - (u v 0 + u v 1 + u v 2 + u v 3))
-    (y' := fun v => -(P.b - P.μ * (u v 0 + u v 1 + u v 2 + u v 3) - P.γ * u v 3))
-    (C := P.γ * M) (k := P.μ) (a := 0) hμ
+  exact (le_of_hasDerivWithinAt_le (f := fun v => P.b / P.μ - (u v 0 + u v 1 + u v 2 + u v 3))
+    (f' := fun v => -(P.b - P.μ * (u v 0 + u v 1 + u v 2 + u v 3) - P.γ * u v 3))
+    (K := P.γ * M) (k := P.μ) (t₀ := 0) hμ
     (continuousOn_const.sub (hu.continuousOn_total hf))
     (fun v hv => (hu.hasDerivWithinAt_total hv).const_sub _)
     (fun v hv => by
       have h1 := mul_le_mul_of_nonneg_left (hM v hv) hγ.le
       have e : P.μ * (P.b / P.μ - (u v 0 + u v 1 + u v 2 + u v 3)) =
           P.b - P.μ * (u v 0 + u v 1 + u v 2 + u v 3) := by field_simp
-      linarith) s hs
+      linarith) hs).trans
+    (add_max_sub_mul_exp_le _ _ _ (mul_nonneg hμ.le (sub_nonneg.2 hs)))
 
 private theorem field_two_le (hP : P.Admissible) {m M B : ℝ} {x : Fin 4 → ℝ} (hm0 : 0 ≤ m)
     (hmM : m ≤ M) (hx0 : 0 ≤ x 0) (hxB : x 0 ≤ B) (hx2 : 0 ≤ x 2) (hx3 : 0 ≤ x 3)
@@ -1862,12 +1908,14 @@ theorem isLyapunovStable_dfe (hP : P.Admissible) (hf : IsMemoryKernel f τ)
   -- the isolated class
   have hQ : ∀ s, 0 ≤ s → u s 2 ≤ k3 * δ := by
     intro s hs
-    have h := le_max_of_deriv_le (y := fun v => u v 2)
-      (y' := fun v => field P (memory f τ (fun w => u w 3) v) (u v) 2)
-      (C := P.q₁ * ((1 + k1) * δ) * Bs) (k := P.lam + P.μ) (a := 0) (by linarith)
+    have h := (le_of_hasDerivWithinAt_le (f := fun v => u v 2)
+      (f' := fun v => field P (memory f τ (fun w => u w 3) v) (u v) 2)
+      (K := P.q₁ * ((1 + k1) * δ) * Bs) (k := P.lam + P.μ) (t₀ := 0) (by linarith)
       (hu.continuousOn_apply_Ici_zero hf 2) (fun v hv => hu.hasDerivWithinAt_apply 2 hv)
       (fun v hv => field_two_le hP (hmnn v hv) (hm v hv) (hnn v hv 0) (hS v hv) (hnn v hv 2)
-        (hnn v hv 3) (by positivity)) s hs
+        (hnn v hv 3) (by positivity)) hs).trans
+      (add_max_sub_mul_exp_le _ _ _
+        (mul_nonneg (by linarith : (0 : ℝ) ≤ P.lam + P.μ) (sub_nonneg.2 hs)))
     have hx : 0 ≤ (1 + k1) * (P.q₁ * Bs / (P.lam + P.μ)) * δ := by positivity
     have e : k3 * δ = (1 + k1) * (P.q₁ * Bs / (P.lam + P.μ)) * δ + (1 + k1) * δ := by
       rw [hk3d]; ring
@@ -1882,9 +1930,9 @@ theorem isLyapunovStable_dfe (hP : P.Admissible) (hf : IsMemoryKernel f τ)
   -- the vaccinated class
   have hV : ∀ s, 0 ≤ s → u s 1 ≤ k4 * δ := by
     intro s hs
-    have h := le_max_of_deriv_le (y := fun v => u v 1)
-      (y' := fun v => field P (memory f τ (fun w => u w 3) v) (u v) 1)
-      (C := (P.q₂ * (1 + k1) * Bs + P.lam * k3) * δ) (k := P.ρ + P.μ) (a := 0) (by linarith)
+    have h := (le_of_hasDerivWithinAt_le (f := fun v => u v 1)
+      (f' := fun v => field P (memory f τ (fun w => u w 3) v) (u v) 1)
+      (K := (P.q₂ * (1 + k1) * Bs + P.lam * k3) * δ) (k := P.ρ + P.μ) (t₀ := 0) (by linarith)
       (hu.continuousOn_apply_Ici_zero hf 1) (fun v hv => hu.hasDerivWithinAt_apply 1 hv)
       (fun v hv => by
         have h1 := field_one_le hP (hm v hv) (hnn v hv 0) (hS v hv)
@@ -1892,7 +1940,9 @@ theorem isLyapunovStable_dfe (hP : P.Admissible) (hf : IsMemoryKernel f τ)
         have h2 := mul_le_mul_of_nonneg_left (hQ v hv) hlam.le
         have e : P.q₂ * ((1 + k1) * δ) * Bs + P.lam * (k3 * δ) =
             (P.q₂ * (1 + k1) * Bs + P.lam * k3) * δ := by ring
-        linarith) s hs
+        linarith) hs).trans
+      (add_max_sub_mul_exp_le _ _ _
+        (mul_nonneg (by linarith : (0 : ℝ) ≤ P.ρ + P.μ) (sub_nonneg.2 hs)))
     have hx : 0 ≤ (P.q₂ * (1 + k1) * Bs + P.lam * k3) / (P.ρ + P.μ) * δ := by positivity
     have e : k4 * δ = δ + (P.q₂ * (1 + k1) * Bs + P.lam * k3) / (P.ρ + P.μ) * δ := by
       rw [hk4d]; ring
@@ -2323,6 +2373,28 @@ Source: Bouziane et al., arXiv:2603.24107v1 (2026), Section 6, Proposition 7 (th
 theorem charFun_conj (c : CharCoeffs) (L T : ℝ) (ζ : ℂ) :
     charFun c L T ((starRingEnd ℂ) ζ) = (starRingEnd ℂ) (charFun c L T ζ) := by
   simp [charFun, map_add, map_mul, map_div₀, map_sub, map_pow, ← Complex.exp_conj]
+
+/-- **Purely imaginary root pairs of the characteristic function.** For `w > 0`, `L > 0` and
+`(B₂ (i w)² + B₁ (i w) + B₀) (1 - e^(-i w L)) ≠ 0`, `K(w²) = 0` iff there is `T* > 0` such that,
+for every `T > 0`, `± i w` are both roots of `charFun c L T` iff `T = T* + 2 n π / w` for some
+`n ∈ ℕ`.
+
+Source: Bouziane et al., arXiv:2603.24107v1 (2026), Section 6, Proposition 7. -/
+theorem crossingFun_eq_zero_iff_pair {c : CharCoeffs} {w L : ℝ} (hw : 0 < w) (hL : 0 < L)
+    (hB : (c.B₂ * (w * Complex.I) ^ 2 + c.B₁ * (w * Complex.I) + c.B₀) *
+      (1 - Complex.exp (-(w * Complex.I) * L)) ≠ 0) :
+    crossingFun c L (w ^ 2) = 0 ↔
+      ∃ T₀ > 0, ∀ T > 0,
+        (charFun c L T (w * Complex.I) = 0 ∧ charFun c L T (-(w * Complex.I)) = 0 ↔
+          ∃ n : ℕ, T = T₀ + 2 * n * π / w) := by
+  have hconj : (starRingEnd ℂ) ((w : ℂ) * Complex.I) = -((w : ℂ) * Complex.I) := by
+    simp [Complex.conj_ofReal]
+  have key : ∀ T : ℝ, charFun c L T (-((w : ℂ) * Complex.I)) = 0 ↔
+      charFun c L T ((w : ℂ) * Complex.I) = 0 := by
+    intro T
+    rw [← hconj, charFun_conj, map_eq_zero]
+  rw [crossingFun_eq_zero_iff hw hL hB]
+  simp only [key, and_self]
 
 end Characteristic
 
