@@ -59,10 +59,10 @@ def vetoCount (ballots : List (List ℕ × ℕ)) (c : ℕ) : ℕ :=
 For `c < 3` it is linear (`vetoBallot_perm`). -/
 def vetoBallot (c : ℕ) : List ℕ := [0, 1, 2].erase c ++ [c]
 
-/-- The smaller of the two candidates other than `p`. -/
+/-- For `p < 3`, the smaller of the two remaining candidates in `0, 1, 2`; otherwise `0`. -/
 def lowOpponent (p : ℕ) : ℕ := if p = 0 then 1 else 0
 
-/-- The larger of the two candidates other than `p`. -/
+/-- For `p < 3`, the larger of the two remaining candidates in `0, 1, 2`; otherwise `2`. -/
 def highOpponent (p : ℕ) : ℕ := if p = 2 then 1 else 2
 
 @[simp] theorem lowOpponent_zero : lowOpponent 0 = 1 := rfl
@@ -275,10 +275,10 @@ theorem partitionToVeto_wellFormed (ks : List ℕ) :
     vetoCount (partitionToVeto ks).1 2 = 1 := by
   simp [partitionToVeto]
 
-/-- **The PARTITION gadget.** For manipulator weights `2 * k` and honest veto counts `ks.sum`
-against the target and `1` against each other candidate, the weight-split condition holds
-exactly when `ks` has a partition. Repeated and zero entries of `ks` are distinct
-manipulators. -/
+/-- **The PARTITION gadget.** Let `K = ks.sum`. Before manipulation, the target receives `K`
+vetoes and each opponent receives one. The list `ks` has a partition exactly when some sublist
+of the doubled weights has sum `x` satisfying both `K < 1 + x` and `K < 1 + (2 * K - x)`.
+Repeated and zero entries are distinct manipulators. -/
 theorem partitionToVeto_sublist_iff (ks : List ℕ) :
     (∃ s : List ℕ, s.Sublist (ks.map (2 * ·)) ∧ ks.sum < 1 + s.sum ∧
         ks.sum < 1 + ((ks.map (2 * ·)).sum - s.sum)) ↔ PartitionFeasible ks := by
