@@ -15,9 +15,9 @@ public import MathlibExt.GameTheory.SpragueGrundy
 
 For an impartial game `G`, the mex rule `spragueGrundyValue_eq_mex_options` says that if `G` is
 equivalent to the Nim heap `*n`, then no option of `G` is equivalent to `*n`, and for each `m < n`
-some option of `G` is equivalent to `*m`. This file derives from it the uniqueness of the Nim heap
-equivalent to a game, and a characterization of the positions of a given value by induction along
-moves.
+some option of `G` is equivalent to `*m`. From the Sprague–Grundy theorem `sprague_grundy` and the
+mex rule follow the uniqueness of the Nim heap equivalent to a game, and a characterization of the
+positions of a given value by induction along moves.
 
 ## Main results
 
@@ -44,11 +44,11 @@ the Nim heap $*m$. Then for every natural number $n$, $G$ is equivalent to the N
 only if $n = m$.
 
 Source: Zev Friedman, *Sprague-Grundy Values for 4-Pile Princess and the Roses*,
-INTEGERS 26 (2026), Article G4, Section 1.5, p. 4: two games are equivalent if and only if they
-have the same Sprague–Grundy value, which is the size of the Nim heap that Theorem 3 gives. The
-proof here derives it from the mex rule (Corollary 4). -/
+INTEGERS 26 (2026), Article G4, Section 1.5, p. 4, which notes that two games are equivalent if
+and only if they have the same Sprague–Grundy value, the size of the Nim heap of Theorem 3. -/
 public theorem equiv_nimHeap_iff_eq_of_equiv_nimHeap {G : ImpartialGame} {m : ℕ}
     (hG : Equiv G (nimHeap m)) (n : ℕ) : Equiv G (nimHeap n) ↔ n = m := by
+  -- Two different values would contradict the mex rule.
   refine ⟨fun hn => ?_, fun h => h ▸ hG⟩
   obtain ⟨hmAvoid, hmReach⟩ := spragueGrundyValue_eq_mex_options G m hG
   obtain ⟨hnAvoid, hnReach⟩ := spragueGrundyValue_eq_mex_options G n hn
@@ -84,9 +84,10 @@ $B$ if and only if $G$ started at $p$ is equivalent to no Nim heap $*m$ with $m 
 from $p$ leads to a position in $B$. Then for every $p \in S$, the game $G$ started at $p$ is
 equivalent to the Nim heap $*k$ if and only if $p \in B$.
 
-Source: derived here from the mex rule, Zev Friedman, *Sprague-Grundy Values for 4-Pile Princess
-and the Roses*, INTEGERS 26 (2026), Article G4, Corollary 4, which the paper notes determines
-Sprague–Grundy values recursively (p. 4); the induction runs along moves. -/
+Source: Zev Friedman, *Sprague-Grundy Values for 4-Pile Princess and the Roses*,
+INTEGERS 26 (2026), Article G4, Theorem 3 and Corollary 4 (p. 3), and the remark after
+Corollary 4 that it determines Sprague–Grundy values recursively (p. 4). This formulation is not
+stated in the cited source. -/
 public theorem equiv_nimHeap_iff_mem_of_forall_mem_iff (G : ImpartialGame) (k : ℕ)
     (S B : Set G.Pos) (hS : ∀ p ∈ S, ∀ q ∈ G.moves p, q ∈ S)
     (hB : ∀ p ∈ S, (p ∈ B ↔ (∀ m < k, ¬ Equiv { G with start := p } (nimHeap m)) ∧
