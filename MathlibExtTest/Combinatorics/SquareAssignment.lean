@@ -104,7 +104,7 @@ theorem isLeast_cost :
   refine ⟨⟨(Equiv.swap (0 : Fin 2) 1).permMatrix ℝ, permMatrix_mem_doublyStochastic, ?_⟩, ?_⟩
   · rw [assignmentValue_permMatrix, value_swap]
   · rintro _ ⟨Y, hY, rfl⟩
-    obtain ⟨σ, hσ⟩ := exists_perm_le_assignmentValue v hY
+    obtain ⟨σ, hσ⟩ := MetaMathlibExt.exists_perm_sum_le_of_mem_doublyStochastic hY v
     exact (three_le_permValue σ).trans hσ
 
 /-- The library's maximizing permutation matrix is feasible and has the optimal welfare `7`. -/
@@ -147,7 +147,7 @@ example : ∃ σ : Equiv.Perm (Fin 2), assignmentValue (-v) X ≤ permValue (-v)
 end MathlibExtTest.Combinatorics.SquareAssignment
 
 #print axioms MathlibExt.Combinatorics.SquareAssignment.exists_perm_assignmentValue_le
-#print axioms MathlibExt.Combinatorics.SquareAssignment.exists_perm_le_assignmentValue
+#print axioms MetaMathlibExt.exists_perm_sum_le_of_mem_doublyStochastic
 #print axioms MathlibExt.Combinatorics.SquareAssignment.exists_permMatrix_isMaxOn
 #print axioms MathlibExt.Combinatorics.SquareAssignment.exists_permMatrix_isMinOn
 #print axioms MathlibExt.Combinatorics.SquareAssignment.assignmentValue_le_of_forall_permValue_le
