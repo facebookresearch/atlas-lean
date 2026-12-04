@@ -64,9 +64,10 @@ past BODY_LIMIT, their count, and --keys-file writes the comments that name them
 that merges cleanly already, any other conflict, of REV's or of the batch's, and, for a refresh of a refresh, a digest
 the batch and main had changed alike by REV's own merge that main changes after it, or a tree other than REV's own
 merge into main gives. verify takes such a head too: it checks the batch as above, that each refresh is exactly what
-refresh writes, with the one function refresh uses (see check_refresh), and the merge as the scoped check reads it; and
-a batch merged through such a refresh counts as merged, while make and verify stop on a merged refresh that fails that
-check (see merged_batch).
+refresh writes, tree and message, with the one function refresh uses (see check_refresh), and the merge as the scoped
+check reads it; and a batch merged through such a refresh counts as merged, while base, make and verify stop on any
+merged head after the last batch's `Graph-sync-through:` commit whose message's first line is a refresh's subject but
+that fails that check (see refresh_claim, merged_batch, last_batch).
 
 base prints the last batch on REV (`HEAD` by default) and the commit the next batch starts from.
 
@@ -308,20 +309,36 @@ def refresh_subject(commit: str, onto: str) -> str:
     return f"{REFRESH_SUBJECT}{commit[:12]} with main at {onto[:12]}"
 
 
+def commit_message(commit: str) -> str:
+    """The message of *commit*, every byte of it as git stores it: what follows the blank line that ends its header."""
+    return git("cat-file", "commit", commit).partition(b"\n\n")[2].decode("utf-8", "replace")
+
+
+def refresh_claim(commit: str) -> str | None:
+    """The first line of *commit*'s message, as it is stored, up to its first line feed, when that line is a refresh's
+    whole subject (REFRESH_ENVELOPE), which makes *commit* a refresh's claim; None otherwise. The one test of a claim,
+    for refresh_links and merged_batch, so for base, make, verify and refresh alike. Not git's `%s`, which joins the
+    lines of a message's first paragraph: a subject split over two lines claims nothing, and a claim followed by
+    another line is still one."""
+    line = commit_message(commit).split("\n", 1)[0]
+    return line if REFRESH_ENVELOPE.fullmatch(line) else None
+
+
 def refresh_links(commit: str, head: str) -> tuple[str, str, str, list[tuple[str, str]]] | None:
     """(the batch, its base, the commit it was made on, and each refresh, the oldest first, with the commit of main it
-    merges) when *commit* is a refresh of a batch for the `main` whose tip is *head*: a merge commit with refresh's
-    message whose first parent is the batch (batch_of) or a refresh of it, and whose second is a commit of *head*'s
-    first-parent history (mainline) after the one the first parent stands on, the batch's `Graph-sync-through:` commit
-    or the commit of main the refresh before merges; None otherwise. The trees are check_refresh's to compare."""
+    merges) when *commit* is a refresh of a batch for the `main` whose tip is *head*: a merge commit whose first line is
+    a refresh's (refresh_claim), whose first parent is the batch (batch_of) or a refresh of it, and whose second is a
+    commit of *head*'s first-parent history (mainline) after the one the first parent stands on, the batch's
+    `Graph-sync-through:` commit or the commit of main the refresh before merges; None otherwise. The trees and the
+    messages are check_refresh's to compare."""
     chain: list[tuple[str, str, str]] = []
     at = commit
-    while True:
-        parents, _, message = git("log", "-1", "--format=%P%x00%B", at).decode("utf-8", "replace").partition("\0")
-        if len(parents.split()) != 2 or not message.startswith(REFRESH_SUBJECT):
+    while (subject := refresh_claim(at)) is not None:
+        parents = git("rev-list", "--parents", "-n", "1", at).decode().split()[1:]
+        if len(parents) != 2:
             break
-        chain.append((at, parents.split()[1], message.splitlines()[0]))
-        at = parents.split()[0]
+        chain.append((at, parents[1], subject))
+        at = parents[0]
     if not chain or (found := batch_of(at, head)) is None:
         return None
     start = found[1]
@@ -362,13 +379,13 @@ def batch_range(commit: str, head: str) -> tuple[str, str] | None:
 def merged_batch(commit: str, head: str) -> tuple[str, str, str] | None:
     """(the batch, its base, the commit it brought the graph up to) when *commit*, the head of a merged pull request, is
     a batch (batch_of), or a refresh of one whose trees are exactly what refresh writes (refresh_links, check_refresh),
-    which merges the batch as it is; None when it is neither and its first line is not a refresh's (REFRESH_ENVELOPE),
-    as for an ordinary pull request. BatchError, naming the merge, for a merged head whose first line is a refresh's but
-    which is no refresh of a batch of main, or whose re-check fails: no batch can then tell where the last one ended, so
-    make and verify stop (they fail closed)."""
+    which merges the batch as it is; None when it is neither and its first line is not a refresh's (refresh_claim), as
+    for an ordinary pull request. BatchError, naming the merge, for a merged head whose first line is a refresh's but
+    which is no refresh of a batch of main, or whose re-check fails, its message included: no batch can then tell where
+    the last one ended, so base, make and verify stop (they fail closed)."""
     if found := batch_of(commit, head):
         return commit, *found
-    if not REFRESH_ENVELOPE.fullmatch(git("log", "-1", "--format=%s", commit).decode("utf-8", "replace").strip()):
+    if refresh_claim(commit) is None:
         return None
     if (refreshed := refresh_links(commit, head)) is None:
         problem = ("it is no refresh of a batch of main: a merge whose first parent is the batch or a refresh of it, "
@@ -390,22 +407,43 @@ def merged_heads(head: str) -> frozenset[str]:
     return frozenset(parts[2] for parts in (line.split() for line in lines) if len(parts) > 2)
 
 
-def batch_heads(head: str, since: str | None = None) -> list[str]:
-    """The heads of the pull requests merged into *head*'s first-parent history (merged_heads), after *since* if given,
-    whose message carries a batch's trailer or a refresh's subject, in topological order, the newest first: those
-    last_batch reads, and those verify re-checks from a newer main (verify_commit)."""
+@functools.cache
+def batch_candidates(head: str) -> tuple[str, ...]:
+    """The commits of *head*'s history whose message holds a batch's trailer or a refresh's subject anywhere, in
+    topological order, the newest first: a superset of the batches and refresh claims, which merged_batch tells
+    apart."""
     listing = git("log", "--topo-order", "--format=%H", "--fixed-strings", f"--grep={THROUGH_TRAILER}: ",
-                  f"--grep={REFRESH_SUBJECT}", head, *([f"^{since}"] if since else []))
-    return [commit for commit in listing.decode().split() if commit in merged_heads(head)]
+                  f"--grep={REFRESH_SUBJECT}", head)
+    return tuple(listing.decode().split())
+
+
+@functools.cache
+def merged_after(head: str, since: str) -> frozenset[str]:
+    """The heads of the pull requests that the merges of *head*'s first-parent history after its commit *since*
+    merged."""
+    lines = git("rev-list", "--first-parent", "--merges", "--parents", head, f"^{since}").decode().splitlines()
+    return frozenset(parts[2] for parts in (line.split() for line in lines) if len(parts) > 2)
+
+
+def batch_heads(head: str, since: str | None = None) -> list[str]:
+    """The heads of the pull requests merged into *head*'s first-parent history (merged_heads), by a merge after its
+    commit *since* if given, that may be batches or refresh claims (batch_candidates), the newest first: those
+    last_batch reads, and those last_batch and verify re-check (merged_batch)."""
+    merged = merged_heads(head) if since is None else merged_after(head, since)
+    return [commit for commit in batch_candidates(head) if commit in merged]
 
 
 def last_batch(head: str) -> tuple[str, str, str] | None:
     """The newest batch merged into *head*, as (its commit, its base, the commit it brought the graph up to): the head
     of a merged pull request (batch_heads) that is a batch, or a refresh of one (merged_batch, which fails closed on a
     merged refresh that its re-check refuses). Each batch is made on a main that holds the one before, and a refresh is
-    a child of its batch, so the first in topological order is the newest."""
+    a child of its batch, so the first in topological order is the newest. Before it returns the batch, every head
+    merged after the batch's `Graph-sync-through:` commit is re-checked too, those merged before the batch itself
+    included, which the walk stops short of: one that fails closed stops base and make as it stops verify."""
     for commit in batch_heads(head):
         if found := merged_batch(commit, head):
+            for later in batch_heads(head, found[2]):
+                merged_batch(later, head)
             return found
     return None
 
@@ -1909,11 +1947,12 @@ def refreshed_tree(head: str, commit: str, through: str, onto: str, since: str) 
 
 def check_refresh(commit: str, through: str, chain: list[tuple[str, str]]) -> None:
     """Check that each refresh in *chain* (refresh_links) of the batch *commit*, made on *through*, is exactly what
-    refresh writes for its first parent and the commit of main it merges (refreshed_tree): BatchError otherwise,
-    naming the files that differ."""
+    refresh writes for its first parent and the commit of main it merges: its tree (refreshed_tree) and its whole
+    message (refresh_message), so that a refresh with a line added is refused everywhere, not counted in one place and
+    left out in another. BatchError otherwise, naming the files that differ or the message."""
     head, since = commit, through
     for link, onto in chain:
-        tree, _ = refreshed_tree(head, commit, through, onto, since)
+        tree, digests = refreshed_tree(head, commit, through, onto, since)
         have = git("rev-parse", f"{link}^{{tree}}").decode().strip()
         if have != tree:
             differ = sorted(os.fsdecode(path) for path in git("diff-tree", "-r", "-z", "--name-only", "--no-renames",
@@ -1921,6 +1960,10 @@ def check_refresh(commit: str, through: str, chain: list[tuple[str, str]]) -> No
             raise BatchError(f"{link} is not the refresh of the batch {commit} with main at {onto} that refresh "
                              f"writes: {', '.join(differ[:10])}{', …' if len(differ) > 10 else ''} "
                              f"differ{'s' * (len(differ) == 1)}; make a new batch from a fresh main")
+        if commit_message(link) != refresh_message(commit, through, onto, digests):
+            raise BatchError(f"{link} is not the refresh of the batch {commit} with main at {onto} that refresh "
+                             "writes: its message differs from the one refresh writes; make a new batch from a fresh "
+                             "main, or push the refresh as refresh wrote it")
         head, since = link, onto
 
 
