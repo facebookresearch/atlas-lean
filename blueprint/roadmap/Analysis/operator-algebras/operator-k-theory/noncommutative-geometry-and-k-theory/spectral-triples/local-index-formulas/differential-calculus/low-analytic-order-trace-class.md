@@ -10,12 +10,12 @@ Choose u with (d+q)/2<u<−m/2. The analytic-order definition and the positive s
 
 - [A finite analytic dimension bound](finite-analytic-dimension.md)
 - [Analytic order on the smooth Hilbert scale](analytic-operator-order.md)
-- [Trace-class operators on an arbitrary Hilbert space](../../../../../../operator-theory/spectral-theory/trace-class-operators.md)
+- [Trace-class operators on an arbitrary Hilbert space](../../../../../../operator-theory/spectral-theory/trace-class-and-positive-trace/trace-class-operators.md)
 
 ## Proof depends on
 
 - [Complex powers of an invertible spectral Laplacian](complex-powers-of-a-spectral-laplacian.md)
-- [The trace-class ideal and its basis-independent cyclic trace](../../../../../../operator-theory/spectral-theory/trace-class-ideal-and-cyclic-trace.md)
+- [The trace-class ideal and its basis-independent cyclic trace](../../../../../../operator-theory/spectral-theory/trace-class-and-positive-trace/trace-class-ideal-and-cyclic-trace.md)
 - [Hölder multiplication for Schatten operators](../../../../../../operator-theory/spectral-theory/schatten-holder-inequality.md)
 
 ## Sources

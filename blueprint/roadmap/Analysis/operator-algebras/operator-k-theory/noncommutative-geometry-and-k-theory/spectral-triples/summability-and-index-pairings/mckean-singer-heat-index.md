@@ -9,7 +9,7 @@ Nonzero eigenspaces of D_−D_+ and D_+D_− are paired by D_+ and have equal mu
 ## Depends on
 
 - [Even spectral triples](even-spectral-triple.md)
-- [The trace-class ideal and its basis-independent cyclic trace](../../../../../operator-theory/spectral-theory/trace-class-ideal-and-cyclic-trace.md)
+- [The trace-class ideal and its basis-independent cyclic trace](../../../../../operator-theory/spectral-theory/trace-class-and-positive-trace/trace-class-ideal-and-cyclic-trace.md)
 
 ## Proof depends on
 

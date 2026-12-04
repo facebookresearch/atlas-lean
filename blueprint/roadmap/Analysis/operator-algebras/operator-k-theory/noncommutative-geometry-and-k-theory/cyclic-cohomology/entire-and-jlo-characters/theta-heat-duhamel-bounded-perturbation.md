@@ -14,7 +14,7 @@ Differentiate the interaction picture for e^(itD_s) on the common domain; bounde
 
 - [Arbitrary-Hilbert self-adjoint spectral resolution](../../../../../operator-theory/spectral-theory/unbounded-spectral-theory/unbounded-self-adjoint-spectral-resolution.md)
 - [Hölder multiplication for Schatten operators](../../../../../operator-theory/spectral-theory/schatten-holder-inequality.md)
-- [The trace-class ideal and its basis-independent cyclic trace](../../../../../operator-theory/spectral-theory/trace-class-ideal-and-cyclic-trace.md)
+- [The trace-class ideal and its basis-independent cyclic trace](../../../../../operator-theory/spectral-theory/trace-class-and-positive-trace/trace-class-ideal-and-cyclic-trace.md)
 
 ## Sources
 

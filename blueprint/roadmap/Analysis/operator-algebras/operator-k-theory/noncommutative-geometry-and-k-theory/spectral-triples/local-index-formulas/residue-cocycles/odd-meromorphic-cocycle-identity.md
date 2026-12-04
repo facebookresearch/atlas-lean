@@ -16,7 +16,7 @@ The finite b/B expansion is the ordinary-trace expression in Higson(7.7). Substi
 - [Unit insertion in the multiple zeta bracket](../multiple-zeta-brackets/multiple-zeta-unit-insertion.md)
 - [Supercyclicity of the multiple zeta bracket](../multiple-zeta-brackets/multiple-zeta-supercyclicity.md)
 - [Contraction of a Laplacian commutator in the bracket](../multiple-zeta-brackets/multiple-zeta-commutator-contraction.md)
-- [The trace-class ideal and its basis-independent cyclic trace](../../../../../../operator-theory/spectral-theory/trace-class-ideal-and-cyclic-trace.md)
+- [The trace-class ideal and its basis-independent cyclic trace](../../../../../../operator-theory/spectral-theory/trace-class-and-positive-trace/trace-class-ideal-and-cyclic-trace.md)
 - [Holomorphy and continuation of multiple zeta brackets](../multiple-zeta-brackets/multiple-zeta-holomorphy-and-continuation.md)
 
 ## Expansion

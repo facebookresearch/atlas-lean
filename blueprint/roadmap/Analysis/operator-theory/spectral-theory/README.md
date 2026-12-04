@@ -26,9 +26,7 @@ Spectra and spectral theorems: self-adjoint, normal and compact self-adjoint spe
 - [Separable unbounded spectral multiplication](separable-unbounded-spectral-multiplication.md)
 - [Closed nonnegative form representation](closed-nonnegative-form-representation.md)
 - [Polar decomposition of closed operators](polar-decomposition-of-closed-operators.md)
-- [Trace-class operators](trace-class-operators.md)
-- [Trace-class ideal and cyclic trace](trace-class-ideal-and-cyclic-trace.md)
-- [Positive trace on real Hilbert spaces](positive-real-trace/README.md)
+- [Trace class and positive trace](trace-class-and-positive-trace/README.md)
 
 ## Scope and reading conventions
 
@@ -53,9 +51,11 @@ orthonormal bases, including the empty basis in the zero space.
 
 ## Sources
 
-- Michael Reed and Barry Simon, *Methods of Modern Mathematical Physics I: Functional Analysis*, revised and enlarged edition, Academic Press, 1980.
-- John B. Conway, *A Course in Functional Analysis*, second edition, Springer, 1990.
-- John B. Conway, *A Course in Operator Theory*, American Mathematical Society, 2000.
+Michael Reed and Barry Simon, *Methods of Modern Mathematical Physics I: Functional Analysis*, revised and enlarged edition, Academic Press, 1980.
+
+John B. Conway, *A Course in Functional Analysis*, second edition, Springer, 1990.
+
+John B. Conway, *A Course in Operator Theory*, American Mathematical Society, 2000.
 
 - [Hermitian matrices and singular values](hermitian-matrices-and-singular-values/README.md)
 
@@ -70,9 +70,9 @@ This node covers the remaining projection-valued spectral theorem, Borel calculu
 
 Let $A$ be a self-adjoint operator, possibly unbounded, with domain $D(A)$ on a Hilbert space $\mathcal H$. There is a unique projection-valued measure $P$ on $\mathbb R$ representing $A$ as $A=\int\lambda\,dP_\lambda$. Bounded Borel functions $g$ define bounded operators $g(A)$ through a $*$-homomorphism. The projection-valued measure form and functional calculus hold on an arbitrary Hilbert space, which is an orthogonal direct sum of separable reducing subspaces. Unbounded real Borel functions define self-adjoint operators $g(A)$; for $A\ge0$, this gives the positive self-adjoint square root $A^{1/2}$.
 
-- M. Reed and B. Simon, *Methods of Modern Mathematical Physics I: Functional Analysis*, revised and enlarged edition, Academic Press, 1980: §VIII.3, Theorem VIII.4 (separable multiplication form), Theorem VIII.5 (functional-calculus form) and Theorem VIII.6 (projection-valued-measure form). The arbitrary-Hilbert scope and the real-support and square-root deductions are recorded in the Conway source evidence below.
+M. Reed and B. Simon, *Methods of Modern Mathematical Physics I: Functional Analysis*, revised and enlarged edition, Academic Press, 1980: §VIII.3, Theorem VIII.4 (separable multiplication form), Theorem VIII.5 (functional-calculus form) and Theorem VIII.6 (projection-valued-measure form). The arbitrary-Hilbert scope and the real-support and square-root deductions are recorded in the Conway source evidence below.
 
-- John B. Conway, *A Course in Functional Analysis*, second edition; see the [arbitrary-Hilbert spectral evidence](../../../../sources/conway-arbitrary-hilbert-spectral-evidence.md).
+John B. Conway, *A Course in Functional Analysis*, second edition; see the [arbitrary-Hilbert spectral evidence](../../../../sources/conway-arbitrary-hilbert-spectral-evidence.md).
 
 - [Unbounded spectral theory](unbounded-spectral-theory/README.md)
 

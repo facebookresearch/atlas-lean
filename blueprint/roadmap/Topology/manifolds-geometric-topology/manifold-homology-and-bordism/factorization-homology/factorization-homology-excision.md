@@ -15,8 +15,8 @@ construction of the boundary algebra and its two module actions.
 
 - [Factorization homology](factorization-homology.md)
 - [Collar-gluing of framed manifolds](collar-gluing.md)
-- [Presentably symmetric monoidal infinity-category](../../../../CategoryTheory/monoidal-categories/derived-morita-theory/monoidal-categories-and-algebras/presentably-symmetric-monoidal-infinity-category.md)
-- [Derived relative tensor product](../../../../CategoryTheory/monoidal-categories/derived-morita-theory/tensor-products-and-bimodules/relative-tensor-product.md)
+- [Presentably symmetric monoidal infinity-category](../../../../CategoryTheory/monoidal-categories/higher-algebra/derived-morita-theory/monoidal-categories-and-algebras/presentably-symmetric-monoidal-infinity-category.md)
+- [Derived relative tensor product](../../../../CategoryTheory/monoidal-categories/higher-algebra/derived-morita-theory/tensor-products-and-bimodules/relative-tensor-product.md)
 
 ## Sources
 

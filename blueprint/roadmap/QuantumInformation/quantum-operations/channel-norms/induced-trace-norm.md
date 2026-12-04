@@ -13,7 +13,7 @@ Definition. Finite-dimensional compactness justifies the maximum.
 
 - [Real and complex Hilbert spaces](../../../Analysis/hilbert-spaces/hilbert-space.md)
 - [Bounded linear operators between normed spaces](../../../Analysis/operator-theory/bounded-operators/norms-and-operator-topologies/bounded-linear-operator.md)
-- [Trace-class operators on an arbitrary Hilbert space](../../../Analysis/operator-theory/spectral-theory/trace-class-operators.md)
+- [Trace-class operators on an arbitrary Hilbert space](../../../Analysis/operator-theory/spectral-theory/trace-class-and-positive-trace/trace-class-operators.md)
 
 ## Sources
 

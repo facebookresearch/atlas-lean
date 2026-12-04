@@ -14,7 +14,7 @@ For the bounded bracket use Schatten Hölder. For a D insertion, split an adjace
 
 - [Hölder multiplication for Schatten operators](../../../../../operator-theory/spectral-theory/schatten-holder-inequality.md)
 - [Self-adjointness of real measurable spectral integrals](../../../../../operator-theory/spectral-theory/unbounded-spectral-theory/unbounded-real-borel-calculus.md)
-- [The trace-class ideal and its basis-independent cyclic trace](../../../../../operator-theory/spectral-theory/trace-class-ideal-and-cyclic-trace.md)
+- [The trace-class ideal and its basis-independent cyclic trace](../../../../../operator-theory/spectral-theory/trace-class-and-positive-trace/trace-class-ideal-and-cyclic-trace.md)
 - [Theta summability under bounded self-adjoint perturbation](../../spectral-triples/summability-and-index-pairings/bounded-perturbation-theta-summability.md)
 
 ## Sources

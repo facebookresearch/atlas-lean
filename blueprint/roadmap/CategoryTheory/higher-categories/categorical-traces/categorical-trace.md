@@ -8,7 +8,7 @@ for this trace; higher full dualizability is a separate condition.
 ## Depends on
 
 - [Symmetric monoidal infinity-n-category](../cobordism-hypothesis/symmetric-monoidal-infinity-n-category.md)
-- [Dualizable object in a symmetric monoidal higher category](../../monoidal-categories/derived-morita-theory/stable-linear-categories/dualizable-object.md)
+- [Dualizable object in a symmetric monoidal higher category](../../monoidal-categories/higher-algebra/derived-morita-theory/stable-linear-categories/dualizable-object.md)
 
 ## Sources
 
