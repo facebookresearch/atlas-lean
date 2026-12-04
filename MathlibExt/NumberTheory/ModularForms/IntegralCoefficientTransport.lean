@@ -85,7 +85,7 @@ noncomputable def diamondGamma0Lin {γ : SL(2, ℤ)} (hγ : γ ∈ Gamma0 N) :
 -- `q`-expansion, linear by `qCoeff_add` and `qCoeff_smul`.
 noncomputable def qCoeffLin (n : ℕ) : ModularForm (Gamma1 N) k →ₗ[ℂ] ℂ where
   toFun f := qCoeff f n
-  map_add' f g := qCoeff_add f g n
+  map_add' f g := DeligneSerre67.qCoeff_add f g n
   map_smul' c f := qCoeff_smul c f n
 
 -- Mathlib's `CuspForm.toModularFormₗ` does not change the underlying function.
