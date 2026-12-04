@@ -224,7 +224,7 @@ private theorem tendsto_starFormula (hN : 1 ≤ N) :
     Tendsto (fun r : ℝ => starFormula r N) (𝓝[≠] 1) (𝓝 (1 / N)) := by
   set G : ℝ → ℝ := fun r => (N - 1) / N * ((N - 1) * r * hLeaf r N /
       (1 + (N - 1) / r * ∑ k ∈ range (N - 1), hLeaf r N ^ k)) +
-    1 / N * (1 / (1 + (N - 1) / r * ∑ k ∈ range (N - 1), hLeaf r N ^ k)) with hG
+    1 / N * (1 / (1 + (N - 1) / r * ∑ k ∈ range (N - 1), hLeaf r N ^ k))
   have hNr : (1 : ℝ) ≤ N := by exact_mod_cast hN
   have hlc : ContinuousAt (fun r : ℝ => hLeaf r N) 1 := by
     unfold hLeaf
@@ -331,7 +331,8 @@ private theorem tendsto_hCentre (hr : 0 < r) :
   rw [hCentre_succ]
   field_simp
 
--- For `r > 1`, `0 ≤ h_c h_l ^ N ≤ r⁻¹ ^ N` on the star with `N ≥ 1` leaves.
+-- For `r > 1`, `h_c h_l ^ N → 0` on the stars with `N` leaves, as `0 ≤ h_c h_l ^ N ≤ r⁻¹ ^ N` for
+-- `N ≥ 1`.
 private theorem tendsto_hCentre_mul_pow (hr : 1 < r) :
     Tendsto (fun N : ℕ => hCentre r (N + 1) * hLeaf r (N + 1) ^ N) atTop (𝓝 0) := by
   have hr0 : 0 < r := one_pos.trans hr
@@ -397,7 +398,7 @@ private theorem not_tendsto_starFormula_ratio (hr0 : 0 < r) (hr : r < 1) :
   have hqr : q * r ^ 2 = 1 := by rw [hq, inv_pow, inv_mul_cancel₀ (by positivity)]
   -- a lower bound for the ratio, which tends to `q = r⁻² > 1`
   set LB : ℕ → ℝ := fun N => N / (N + 1) * ((hLeaf r (N + 1) - 1) / (q - 1)) * (q - q⁻¹ ^ N) /
-    hCentre r (N + 1) with hLB
+    hCentre r (N + 1)
   have hLBlim : Tendsto LB atTop (𝓝 q) := by
     have h := (((tendsto_natCast_div_add_atTop (𝕜 := ℝ) 1).mul
       (((tendsto_hLeaf hr0).sub_const 1).div_const (q - 1))).mul
