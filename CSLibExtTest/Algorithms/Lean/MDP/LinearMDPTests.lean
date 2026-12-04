@@ -32,8 +32,11 @@ import Mathlib.MeasureTheory.VectorMeasure.SetIntegral
 * The signed measures `3 δ_false - 2 δ_true` and `3 δ_true - 2 δ_false` of
   `exists_isLinearMDP_not_integratedNormalization` have total masses `(1, 1)` and fail the
   integrated normalization at the indicator of `{false}`.
-* The optimal values on one state with a rewarding action and a null one, over two stages:
-  `V*_0 = 2`, `V*_1 = 1` and `V*_2 = 0`.
+* Kernels given by probability mass functions on two states, with the tabular features, are
+  linear in the sense of `CSLibExt.Algorithms.Lean.MDP.LinearBellmanClosure` too
+  (`exists_pmf_linear_of_transition_eq`).
+* The witness of `exists_optimal_qValue_linear_not_isLinearMDP` has linear optimal action values
+  and is not a linear MDP with three stages.
 -/
 
 @[expose] public section
@@ -122,8 +125,10 @@ example : IsLinearMDP (H := 2) (A := Unit)
 
 -- The signed measures of the counterexample.
 noncomputable def μbad : Fin 2 → SignedMeasure Bool :=
-  ![(3 : ℝ) • (Measure.dirac false).toSignedMeasure - (2 : ℝ) • (Measure.dirac true).toSignedMeasure,
-    (3 : ℝ) • (Measure.dirac true).toSignedMeasure - (2 : ℝ) • (Measure.dirac false).toSignedMeasure]
+  ![(3 : ℝ) • (Measure.dirac false).toSignedMeasure -
+      (2 : ℝ) • (Measure.dirac true).toSignedMeasure,
+    (3 : ℝ) • (Measure.dirac true).toSignedMeasure -
+      (2 : ℝ) • (Measure.dirac false).toSignedMeasure]
 
 theorem dirac_toSignedMeasure_univ (b : Bool) : (Measure.dirac b).toSignedMeasure univ = 1 := by
   rw [Measure.toSignedMeasure_apply_measurable MeasurableSet.univ, probReal_univ]
@@ -154,33 +159,29 @@ example : ¬ IntegratedNormalization μbad := by
   simp [μbad, sub_apply, smul_apply] at this
   norm_num at this
 
-/-! ### Optimal values -/
+/-! ### Linear realizability of the optimal action values -/
 
--- One state, a rewarding action `true` and a null action `false`, two stages.
-noncomputable def twoStageP : Fin 2 → Unit × Bool → Measure Unit := fun _ _ => Measure.dirac ()
+-- Kernels given by probability mass functions on two states, with the tabular features, are
+-- linear in the sense of `LinearBellmanClosure` too: the signed measures of `isLinearMDP_tabular`
+-- give the vectors.
+example (P : Bool → Bool → PMF Bool) :
+    ∃ ν : Bool → Bool × Bool → ℝ, ∀ x x' a, (P x a x').toReal =
+      (fun i => (EuclideanSpace.single (x, a) (1 : ℝ) : EuclideanSpace ℝ (Bool × Bool)) i) ⬝ᵥ
+        ν x' :=
+  exists_pmf_linear_of_transition_eq P
+    (fun x a i => (EuclideanSpace.single (x, a) (1 : ℝ) : EuclideanSpace ℝ (Bool × Bool)) i)
+    (fun xa => (P xa.1 xa.2).toMeasure.toSignedMeasure)
+    fun x a B hB => ((isLinearMDP_tabular (H := 1) (fun _ xa => (P xa.1 xa.2).toMeasure)
+      (fun _ _ => 0) fun _ _ => ⟨le_rfl, zero_le_one⟩).2.2 0).transition_eq (x, a) B hB
 
-def twoStageR : Fin 2 → Unit × Bool → ℝ := fun _ xa => if xa.2 then 1 else 0
-
-theorem sup'_bool (f : Bool → ℝ) :
-    Finset.univ.sup' Finset.univ_nonempty f = max (f false) (f true) := by
-  apply le_antisymm
-  · exact Finset.sup'_le _ _ fun b _ => by cases b <;> simp
-  · exact max_le (Finset.le_sup' f (Finset.mem_univ false))
-      (Finset.le_sup' f (Finset.mem_univ true))
-
-example : episodicOptValue twoStageP twoStageR (Fin.last 2) = 0 := episodicOptValue_last _ _
-
-theorem twoStage_optValue_one : episodicOptValue twoStageP twoStageR 1 = fun _ => 1 := by
-  funext x
-  rw [show (1 : Fin 3) = (1 : Fin 2).castSucc from rfl, episodicOptValue_castSucc, sup'_bool,
-    episodicOptQ, episodicOptQ, show (1 : Fin 2).succ = Fin.last 2 from rfl,
-    episodicOptValue_last]
-  simp [twoStageR]
-
-example : episodicOptValue twoStageP twoStageR 0 () = 2 := by
-  rw [show (0 : Fin 3) = (0 : Fin 2).castSucc from rfl, episodicOptValue_castSucc, sup'_bool,
-    episodicOptQ, episodicOptQ, show (0 : Fin 2).succ = 1 from rfl, twoStage_optValue_one]
-  simp [twoStageP, twoStageR]
-  norm_num
+-- The witness of `exists_optimal_qValue_linear_not_isLinearMDP` has linear optimal action values
+-- at every horizon and is not a linear MDP with three stages.
+example : ∃ (r : Unit → Bool → ℝ) (P : Unit → Bool → PMF Unit) (φ : Unit → Bool → Fin 1 → ℝ),
+    (∀ k : ℕ, (fun x a => qValue (MDP.ofPMF r P) 1
+        (FiniteHorizon.finiteHorizonValue (MDP.ofPMF r P) 1 k) x a) ∈ linearQClass φ) ∧
+      ¬ IsLinearMDP (H := 3) (fun _ xa => (P xa.1 xa.2).toMeasure) (fun _ xa => r xa.1 xa.2)
+        (fun xa => (WithLp.toLp 2 (φ xa.1 xa.2) : EuclideanSpace ℝ (Fin 1))) := by
+  obtain ⟨r, P, φ, -, hreal, -, hnot⟩ := exists_optimal_qValue_linear_not_isLinearMDP
+  exact ⟨r, P, φ, hreal, hnot 3 (by norm_num)⟩
 
 end Cslib.Algorithms.Lean.MarkovDecision.LinearMDPTests
