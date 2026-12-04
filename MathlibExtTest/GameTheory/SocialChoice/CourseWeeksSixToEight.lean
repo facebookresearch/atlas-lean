@@ -344,8 +344,8 @@ theorem majority_isNondecreasing {V : Type*} [Fintype V] :
     IsNondecreasing (May.majority (Voter := V)) := fun _ _ h =>
   sign_le_sign (Finset.sum_le_sum fun i _ => h i)
 
-/-- With three voters: the constant tie stays `0` when voter `1` is raised, and reversed majority
-goes from `0` to `-1`. -/
+/-- Raising the first of three voters (index `0`) leaves the constant tie at `0` and takes
+reversed majority from `0` to `-1`. -/
 example :
     let z : Fin 3 → Vote := fun _ => tieVote
     let r : Fin 3 → Vote := ![⟨1, by decide, by decide⟩, tieVote, tieVote]
