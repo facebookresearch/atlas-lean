@@ -19,14 +19,19 @@ orderings of the Poisson mutation model of
 `Domains.Biology.CancerGenomics.PoissonMutationTreeLikelihood`: for fixed rates `θ`, the
 optimal likelihood of a mutation tree splits over the subtrees of the root's children (Lemma 1,
 Eq. 6), and one ordering of the children of every node is optimal for every large enough sampling
-time `H` (Theorem 1), which the source uses to justify its dynamic program over subtrees
-(Algorithm 2).
+time `H` (Theorem 1). The source uses these to justify its dynamic program over subtrees
+(Algorithm 2), but the statement here does not imply that Algorithm 2 is exact: it gives the
+principle of optimality at the horizons that an optimal solution induces on the subtrees, not that
+the optimal ordering is assembled from orderings computed for each subtree independently (see
+`stable_optimal_orderings`).
 
 Optimal values are written multiplicatively and in the original time scale: for positive rates
 and `H > 0`, the source's `L_{T,θ}(H) = max_{σ,t} L(T | θ, t, H, σ)` (Eq. 5) is
-`log (optimalLikelihood T θ 0 H)`, and its Eq. 6 is the logarithm of the recurrence below after
-the substitution `t_k = H s_k`. At `H = 0` every feasible time is `0`, so the optimal value is `0`
-when the tree has an edge, and its logarithm is `Real.log 0 = 0` rather than `-∞`.
+`log (optimalLikelihood T θ 0 H)`. Eq. 6 is equivalent to the logarithm of the recurrence after
+the substitution `t_k = H s_k` and after expanding each subtree's optimal log-likelihood through
+the source's partial likelihood (Eqs. 7–9, with `n_k = |V(T_k)| - 1`). At `H = 0` every feasible
+time is `0`, so the optimal value is `0` when the tree has an edge, and its logarithm is
+`Real.log 0 = 0` rather than `-∞`.
 
 ## References
 
@@ -65,6 +70,17 @@ birth orderings `σ` of `T` and the birth times feasible for the subtree with `t
    for that subtree at its horizon `H - t*_k`, with the times `t*_i - t*_k`
    (`IsOptimalAt T θ k (H - t*_k) σ* (t* - t*_k)`); and (c) the root ordering `σ*_0 = σ* 0`
    maximizes the recurrence of item 1 over the orderings of the root's children.
+
+Item 2(b) is the principle of optimality at the horizon `H - t*_k` induced by the optimal times
+`t*`; for any optimal pair `(σ*, t*)` whose optimal value is positive (as for `H > 0`), 2(b) and
+2(c) follow from item 1. The stronger reading, that `σ*` is assembled from the large-horizon
+optimal ordering of each subtree `T_k`, computed independently (step 1 of Algorithm 2), is not
+asserted, because it fails in general. For the tree `0 → 1`, `1 → {2, 3}`, `3 → 4` with
+`θ_1 = 5`, `θ_2 = 0.2`, `θ_3 = 2`, `θ_4 = 1` (and any `θ_0 > 0`), the large-horizon optimal
+ordering of `T_1` orders the children of `1` as `(2, 3)`, while for every large `H` the optimal
+ordering of the whole tree orders them as `(3, 2)`: the root's factor `θ_0³ t_1 e^{-θ_0 H}` is
+linear in `t_1`, while the optimal likelihood of `T_1` decays exponentially in its horizon, so
+`H - t*_1` stays bounded, and at such horizons `(3, 2)` is better.
 
 Taking logarithms and rescaling times by `H` (`t_k = H s_k`) turns item 1 into
 `L_{T,θ}(H) = max_{σ₀} max_{s} (∑_k log (s_k - s_{k-1}) + ∑_k L_{T_k,θ^k}((1 - s_k) H)) + R`
