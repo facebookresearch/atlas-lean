@@ -56,7 +56,8 @@ private def φ : G →ₜ* G where
   toMonoidHom := invMonoidHom
   continuous_toFun := continuous_of_discreteTopology
 
-private def rawNeg : DiscreteAbelianAction.EquivariantAddHom X X :=
+private def rawNeg :
+    DiscreteAbelianAction.underlying X →+[G] DiscreteAbelianAction.underlying X :=
   { __ := -AddMonoidHom.id M
     map_smul' := by
       intro g f
