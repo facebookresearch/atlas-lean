@@ -50,10 +50,10 @@ occurrence at position `0` and after one that ends `S`.
   determined by its first `k`-mer and by its last one. `exists_isCompressedNode_getLast`,
   `exists_isCompressedNode_head`: a `k`-mer of `S` without a merged successor ends a node, and one
   without a merged predecessor starts a node.
-* `take_label`, `drop_label`: the label of a node starts with its first `k`-mer and, for `k ≥ 1`,
-  ends with its last one. When `S` ends with a unique sentinel and `k ≥ 1`, the label is a
-  substring of `S` (`label_isInfix`), so every node is a unique node or a repeat node and not both
-  (`isUniqueNode_or_isRepeatNode`).
+* `take_label`, `drop_label`: the label `spell P` of a node `P` starts with its first `k`-mer and,
+  for `k ≥ 1`, ends with its last one. When `S` ends with a unique sentinel and `k ≥ 1`, the label
+  is a substring of `S` (`label_isInfix`), so every node is a unique node or a repeat node and not
+  both (`isUniqueNode_or_isRepeatNode`).
 
 ## Notes
 
@@ -78,7 +78,7 @@ occurrence at position `0` and after one that ends `S`.
 
 @[expose] public section
 
-namespace Domains.Biology.ComputationalBiology.PanGenomeCompressedDeBruijn
+namespace Cslib.Bioinformatics.Assembly.CompressedDeBruijn
 
 open Cslib.Algorithms.Lean.StringMatching
 open Cslib.Bioinformatics.Assembly.DeBruijn
@@ -427,7 +427,8 @@ is not the first `k`-mer of `S`), the number of distinct predecessors of `v` in 
 of order `k` of `S` is the number of distinct characters left of the occurrences of `v`.
 
 Source: T. Beller and E. Ohlebusch, *A representation of a compressed de Bruijn graph for
-pan-genome analysis that enables search*, Algorithms Mol. Biol. 11 (2016), 20, Lemma 1. -/
+pan-genome analysis that enables search*, Algorithms Mol. Biol. 11 (2016), 20, the `k`-mer
+counting step behind Lemma 1. -/
 theorem card_preds_eq {k : ℕ} {S v : List α} (hk : 1 ≤ k) (hv : v.length = k)
     (hstart : ¬v <+: S) : (preds k S v).card = (leftChars S v).card := by
   have hne : v ≠ [] := by rintro rfl; simp at hv; omega
@@ -456,7 +457,8 @@ not the last `k`-mer of `S`), the number of distinct successors of `u` in the de
 order `k` of `S` is the number of distinct characters right of the occurrences of `u`.
 
 Source: T. Beller and E. Ohlebusch, *A representation of a compressed de Bruijn graph for
-pan-genome analysis that enables search*, Algorithms Mol. Biol. 11 (2016), 20, Lemma 1. -/
+pan-genome analysis that enables search*, Algorithms Mol. Biol. 11 (2016), 20, the `k`-mer
+counting step behind Lemma 1. -/
 theorem card_succs_eq {k : ℕ} {S u : List α} (hk : 1 ≤ k) (hu : u.length = k)
     (hstop : ¬u <:+ S) : (succs k S u).card = (rightChars S u).card := by
   have hne : u ≠ [] := by rintro rfl; simp at hu; omega
@@ -609,7 +611,8 @@ alphabet with decidable equality and a list `P` of words, `P` is a node of the c
 graph of order `k` of `S` when it is a maximal non-branching chain: a nonempty list of nodes of the
 de Bruijn graph of order `k` of `S` in which every step is merged (`Merges`), whose first node is
 not entered by a merged step and whose last node is not left by one. The node is labeled by the
-string `label P` that its chain spells.
+string `spell P` that its chain spells (`DeBruijn.spell`): its first `k`-mer followed by the last
+letter of each later one.
 
 Source: T. Beller and E. Ohlebusch, *A representation of a compressed de Bruijn graph for
 pan-genome analysis that enables search*, Algorithms Mol. Biol. 11 (2016), 20, section
@@ -628,15 +631,6 @@ instance (k : ℕ) (S : List α) (P : List (List α)) : Decidable (IsCompressedN
       exact h u (by rw [hu.1]; exact Finset.mem_singleton_self u) hu
     · refine forall₂_congr fun x _ => ⟨fun h w hw => ?_, fun h w _ => h w⟩
       exact h w (by rw [hw.2]; exact Finset.mem_singleton_self w) hw
-
-/-- **Label of a compressed node.** The string spelled by a chain `P` of `k`-mers: its first
-`k`-mer followed by the last letter of each later one (`DeBruijn.spell`).
-
-Source: T. Beller and E. Ohlebusch, *A representation of a compressed de Bruijn graph for
-pan-genome analysis that enables search*, Algorithms Mol. Biol. 11 (2016), 20, section
-"Compressed de Bruijn graph" (the string `ω` of a node). -/
-def label (P : List (List α)) : List α :=
-  spell P
 
 /-- **Edges of the compressed de Bruijn graph.** For an order `k`, a finite string `S` over an
 alphabet with decidable equality and compressed nodes `P` and `Q`, there is an edge from `P` to `Q`
@@ -762,32 +756,32 @@ private theorem spell_eq_append_getLast {k : ℕ} {S : List α} (hk : 1 ≤ k) :
 
 /-- **The label starts with the first `k`-mer.** For an order `k`, a finite string `S` over an
 alphabet with decidable equality and a compressed node `P` of the compressed de Bruijn graph of
-order `k` of `S`, the length-`k` prefix of the label of `P` is the first `k`-mer of `P`.
+order `k` of `S`, the length-`k` prefix of the label `spell P` of `P` is the first `k`-mer of `P`.
 
 Source: T. Beller and E. Ohlebusch, *A representation of a compressed de Bruijn graph for
 pan-genome analysis that enables search*, Algorithms Mol. Biol. 11 (2016), 20, section
 "Compressed de Bruijn graph". -/
 theorem take_label {k : ℕ} {S : List α} {P : List (List α)} (hP : IsCompressedNode k S P) :
-    (label P).take k = P.head hP.1 := by
+    (spell P).take k = P.head hP.1 := by
   obtain ⟨x, W, rfl⟩ := List.exists_cons_of_ne_nil hP.1
   have hx := (mem_nodes.mp (hP.2.1 x List.mem_cons_self)).1
-  simp only [label, spell, List.head_cons]
+  simp only [spell, List.head_cons]
   exact List.take_left' hx
 
 /-- **The label ends with the last `k`-mer.** For an order `k ≥ 1`, a finite string `S` over an
 alphabet with decidable equality and a compressed node `P` of the compressed de Bruijn graph of
-order `k` of `S`, the length-`k` suffix of the label of `P` is the last `k`-mer of `P`.
+order `k` of `S`, the length-`k` suffix of the label `spell P` of `P` is the last `k`-mer of `P`.
 
 Source: T. Beller and E. Ohlebusch, *A representation of a compressed de Bruijn graph for
 pan-genome analysis that enables search*, Algorithms Mol. Biol. 11 (2016), 20, section
 "Compressed de Bruijn graph". -/
 theorem drop_label {k : ℕ} {S : List α} (hk : 1 ≤ k) {P : List (List α)}
     (hP : IsCompressedNode k S P) :
-    (label P).drop ((label P).length - k) = P.getLast hP.1 := by
+    (spell P).drop ((spell P).length - k) = P.getLast hP.1 := by
   obtain ⟨x, W, rfl⟩ := List.exists_cons_of_ne_nil hP.1
   obtain ⟨pre, hpre⟩ := spell_eq_append_getLast hk x W hP.2.2.1
   have hl := (mem_nodes.mp (hP.2.1 _ (List.getLast_mem (List.cons_ne_nil x W)))).1
-  simp only [label, hpre, List.length_append, hl, Nat.add_sub_cancel]
+  simp only [hpre, List.length_append, hl, Nat.add_sub_cancel]
   exact List.drop_left' rfl
 
 /-! ### Lemma 1 for the compressed de Bruijn graph -/
@@ -795,8 +789,8 @@ theorem drop_label {k : ℕ} {S : List α} (hk : 1 ≤ k) {P : List (List α)}
 /-- **Lemma 1: two predecessors.** For an order `k ≥ 1`, a finite string `S` over an alphabet with
 decidable equality and a node `P` of the compressed de Bruijn graph of order `k` of `S` other than
 the start node (`P` does not contain the first `k` letters of `S`), `P` has at least two distinct
-predecessors in the compressed graph exactly when the length-`k` prefix of the label of `P` is a
-left-maximal repeat of `S`.
+predecessors in the compressed graph exactly when the length-`k` prefix of the label `spell P` of
+`P` is a left-maximal repeat of `S`.
 
 Source: T. Beller and E. Ohlebusch, *A representation of a compressed de Bruijn graph for
 pan-genome analysis that enables search*, Algorithms Mol. Biol. 11 (2016), 20, Lemma 1. -/
@@ -804,7 +798,7 @@ theorem exists_two_preds_iff {k : ℕ} {S : List α} (hk : 1 ≤ k) {P : List (L
     (hP : IsCompressedNode k S P) (hstart : S.take k ∉ P) :
     (∃ Q₁ Q₂, IsCompressedNode k S Q₁ ∧ IsCompressedNode k S Q₂ ∧ Q₁ ≠ Q₂ ∧
         CompressedAdj k S Q₁ P ∧ CompressedAdj k S Q₂ P) ↔
-      IsLeftMaximal S ((label P).take k) := by
+      IsLeftMaximal S ((spell P).take k) := by
   rw [take_label hP]
   set x := P.head hP.1 with hx_def
   have hxP : x ∈ P := List.head_mem hP.1
@@ -883,8 +877,8 @@ private theorem exists_two_succs_iff_aux {k : ℕ} {S : List α} (hk : 1 ≤ k) 
 /-- **Lemma 1: two successors.** For an order `k ≥ 1`, a finite string `S` over an alphabet with
 decidable equality and a node `P` of the compressed de Bruijn graph of order `k` of `S` other than
 the stop node (`P` does not contain the last `k` letters of `S`), `P` has at least two distinct
-successors in the compressed graph exactly when the length-`k` suffix of the label of `P` is a
-right-maximal repeat of `S`.
+successors in the compressed graph exactly when the length-`k` suffix of the label `spell P` of `P`
+is a right-maximal repeat of `S`.
 
 Source: T. Beller and E. Ohlebusch, *A representation of a compressed de Bruijn graph for
 pan-genome analysis that enables search*, Algorithms Mol. Biol. 11 (2016), 20, Lemma 1. -/
@@ -892,7 +886,7 @@ theorem exists_two_succs_iff {k : ℕ} {S : List α} (hk : 1 ≤ k) {P : List (L
     (hP : IsCompressedNode k S P) (hstop : S.drop (S.length - k) ∉ P) :
     (∃ Q₁ Q₂, IsCompressedNode k S Q₁ ∧ IsCompressedNode k S Q₂ ∧ Q₁ ≠ Q₂ ∧
         CompressedAdj k S P Q₁ ∧ CompressedAdj k S P Q₂) ↔
-      IsRightMaximal S ((label P).drop ((label P).length - k)) := by
+      IsRightMaximal S ((spell P).drop ((spell P).length - k)) := by
   rw [drop_label hk hP]
   refine exists_two_succs_iff_aux hk hP fun h => hstop ?_
   have hyP : P.getLast hP.1 ∈ P := List.getLast_mem hP.1
@@ -903,8 +897,8 @@ theorem exists_two_succs_iff {k : ℕ} {S : List α} (hk : 1 ≤ k) {P : List (L
 /-- **Lemma 1 with an end sentinel: two successors.** For an order `k ≥ 1`, a finite string `S`
 over an alphabet with decidable equality that ends with a unique sentinel, and a node `P` of the
 compressed de Bruijn graph of order `k` of `S`, `P` has at least two distinct successors in the
-compressed graph exactly when the length-`k` suffix of the label of `P` is a right-maximal repeat
-of `S`.
+compressed graph exactly when the length-`k` suffix of the label `spell P` of `P` is a
+right-maximal repeat of `S`.
 
 Source: T. Beller and E. Ohlebusch, *A representation of a compressed de Bruijn graph for
 pan-genome analysis that enables search*, Algorithms Mol. Biol. 11 (2016), 20, Lemma 1. -/
@@ -912,7 +906,7 @@ theorem exists_two_succs_iff_of_hasEndSentinel {k : ℕ} {S : List α} (hk : 1 �
     (hS : HasEndSentinel S) {P : List (List α)} (hP : IsCompressedNode k S P) :
     (∃ Q₁ Q₂, IsCompressedNode k S Q₁ ∧ IsCompressedNode k S Q₂ ∧ Q₁ ≠ Q₂ ∧
         CompressedAdj k S P Q₁ ∧ CompressedAdj k S P Q₂) ↔
-      IsRightMaximal S ((label P).drop ((label P).length - k)) := by
+      IsRightMaximal S ((spell P).drop ((spell P).length - k)) := by
   rw [drop_label hk hP]
   by_cases h : P.getLast hP.1 <:+ S
   · have hyP : P.getLast hP.1 ∈ P := List.getLast_mem hP.1
@@ -984,34 +978,35 @@ private theorem spell_isInfix {k : ℕ} {S : List α} (hk : 1 ≤ k) (hS : HasEn
 
 /-- **The label of a compressed node occurs in the string.** For an order `k ≥ 1`, a finite string
 `S` over an alphabet with decidable equality that ends with a unique sentinel, and a node `P` of
-the compressed de Bruijn graph of order `k` of `S`, the label of `P` is a substring of `S`.
+the compressed de Bruijn graph of order `k` of `S`, the label `spell P` of `P` is a substring of
+`S`.
 
 Source: T. Beller and E. Ohlebusch, *A representation of a compressed de Bruijn graph for
 pan-genome analysis that enables search*, Algorithms Mol. Biol. 11 (2016), 20, section
 "Compressed de Bruijn graph" (each node corresponds to a substring `ω` of `S`). -/
 theorem label_isInfix {k : ℕ} {S : List α} (hk : 1 ≤ k) (hS : HasEndSentinel S)
-    {P : List (List α)} (hP : IsCompressedNode k S P) : label P <:+: S :=
+    {P : List (List α)} (hP : IsCompressedNode k S P) : spell P <:+: S :=
   spell_isInfix hk hS P hP.1 hP.2.2.1 hP.2.1
 
 /-- **Unique node.** For a finite string `S` over an alphabet with decidable equality and a node
-`P` of the compressed de Bruijn graph of `S`, `P` is a unique node when its label occurs exactly
-once in `S`.
+`P` of the compressed de Bruijn graph of `S`, `P` is a unique node when its label `spell P` occurs
+exactly once in `S`.
 
 Source: T. Beller and E. Ohlebusch, *A representation of a compressed de Bruijn graph for
 pan-genome analysis that enables search*, Algorithms Mol. Biol. 11 (2016), 20, section
 "Compressed de Bruijn graph" (uniqueNode). -/
 def IsUniqueNode (S : List α) (P : List (List α)) : Prop :=
-  (occurrences (label P) S).length = 1
+  (occurrences (spell P) S).length = 1
 
 /-- **Repeat node.** For a finite string `S` over an alphabet with decidable equality and a node
-`P` of the compressed de Bruijn graph of `S`, `P` is a repeat node when its label occurs at least
-twice in `S`, as a repeat in one genome or as a segment shared by several genomes.
+`P` of the compressed de Bruijn graph of `S`, `P` is a repeat node when its label `spell P` occurs
+at least twice in `S`, as a repeat in one genome or as a segment shared by several genomes.
 
 Source: T. Beller and E. Ohlebusch, *A representation of a compressed de Bruijn graph for
 pan-genome analysis that enables search*, Algorithms Mol. Biol. 11 (2016), 20, section
 "Compressed de Bruijn graph" (repeatNode). -/
 def IsRepeatNode (S : List α) (P : List (List α)) : Prop :=
-  2 ≤ (occurrences (label P) S).length
+  2 ≤ (occurrences (spell P) S).length
 
 instance (S : List α) (P : List (List α)) : Decidable (IsUniqueNode S P) := by
   unfold IsUniqueNode
@@ -1033,11 +1028,11 @@ theorem isUniqueNode_or_isRepeatNode {k : ℕ} {S : List α} (hk : 1 ≤ k)
     (hS : HasEndSentinel S) {P : List (List α)} (hP : IsCompressedNode k S P) :
     (IsUniqueNode S P ∨ IsRepeatNode S P) ∧ ¬(IsUniqueNode S P ∧ IsRepeatNode S P) := by
   obtain ⟨p, hp⟩ := (exists_matchAt_iff_isInfix _ S).mpr (label_isInfix hk hS hP)
-  have hpos : 0 < (occurrences (label P) S).length :=
+  have hpos : 0 < (occurrences (spell P) S).length :=
     List.length_pos_of_mem ((mem_occurrences_iff _ S p).mpr hp)
   unfold IsUniqueNode IsRepeatNode
   omega
 
 end Compressed
 
-end Domains.Biology.ComputationalBiology.PanGenomeCompressedDeBruijn
+end Cslib.Bioinformatics.Assembly.CompressedDeBruijn

@@ -8,8 +8,8 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-public import Domains.Biology.ComputationalBiology.PanGenomeCompressedDeBruijn
-public meta import Domains.Biology.ComputationalBiology.PanGenomeCompressedDeBruijn
+public import CSLibExt.Bioinformatics.Assembly.CompressedDeBruijn
+public meta import CSLibExt.Bioinformatics.Assembly.CompressedDeBruijn
 public import Mathlib.Data.Char
 public meta import Mathlib.Data.Char
 
@@ -36,10 +36,10 @@ instantiated on its nodes. Each run throws on a disagreement.
 set_option linter.hashCommand false
 set_option linter.privateModule false
 
-namespace DomainsTest.Biology.ComputationalBiology.PanGenomeCompressedDeBruijn
+namespace Cslib.Bioinformatics.Assembly.CompressedDeBruijn
 
-open Domains.Biology.ComputationalBiology.PanGenomeCompressedDeBruijn
 open Cslib.Bioinformatics.Assembly.CompressedDeBruijnIndex
+open Cslib.Bioinformatics.Assembly.DeBruijn (spell)
 
 /-- A word over `Char`. -/
 def w (s : String) : List Char := s.toList
@@ -77,7 +77,7 @@ def N₄ : List (List Char) := [w "CG$"]
 -- The four nodes of the compressed graph (Fig. 1) and their labels.
 #guard IsCompressedNode 3 S₁ N₁ ∧ IsCompressedNode 3 S₁ N₂ ∧ IsCompressedNode 3 S₁ N₃ ∧
   IsCompressedNode 3 S₁ N₄
-#guard label N₁ = w "ACTA" ∧ label N₂ = w "TACG" ∧ label N₃ = w "CGTA" ∧ label N₄ = w "CG$"
+#guard spell N₁ = w "ACTA" ∧ spell N₂ = w "TACG" ∧ spell N₃ = w "CGTA" ∧ spell N₄ = w "CG$"
 -- Lists that are not nodes: an unmerged prefix or suffix of a chain, a list with an unmerged
 -- step, the empty list, and a word that does not occur.
 #guard ¬IsCompressedNode 3 S₁ [w "TAC"] ∧ ¬IsCompressedNode 3 S₁ [w "ACG"] ∧
@@ -143,6 +143,6 @@ example : ¬∃ Q₁ Q₂, IsCompressedNode 3 S₁ Q₁ ∧ IsCompressedNode 3 S
   decide
 
 -- The labels occur in `S₁`.
-example : label N₃ <:+: S₁ := label_isInfix (k := 3) (by decide) hasEndSentinel_S₁ (by decide)
+example : spell N₃ <:+: S₁ := label_isInfix (k := 3) (by decide) hasEndSentinel_S₁ (by decide)
 
-end DomainsTest.Biology.ComputationalBiology.PanGenomeCompressedDeBruijn
+end Cslib.Bioinformatics.Assembly.CompressedDeBruijn
