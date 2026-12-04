@@ -62,3 +62,43 @@ example : betaRatio (Real.pi / 3) = 4 / 5 := by
 example : Real.arccos (-(1 / 3 : ℝ)) ∉ betaDomain := by
   intro h
   exact (lt_irrefl _) h.2
+
+/-- Attainment and strict lower bound for `beta`. -/
+example : IsLeast (betaRatio '' betaDomain) beta ∧ (0.79607 : ℝ) < beta :=
+  isLeast_beta_and_lt
+
+/-- Per-arc bound on collinear unit vectors `(1, 1, -1)` (matching cut arc, `arcScore = 1`). -/
+example : beta * arcScore (inner ℝ (1 : ℝ) 1) (inner ℝ (1 : ℝ) (-1)) (inner ℝ (1 : ℝ) (-1)) ≤
+    1 - (Real.arccos (inner ℝ (1 : ℝ) 1) + Real.arccos (-(inner ℝ (1 : ℝ) (-1))) +
+      Real.arccos (-(inner ℝ (1 : ℝ) (-1)))) / (2 * Real.pi) :=
+  beta_mul_arcScore_le (1 : ℝ) 1 (-1) (by norm_num) (by norm_num) (by norm_num)
+
+/-- Per-arc bound when `arcScore = 0` (`r = u = v = 1`, non-crossing arc). -/
+example : beta * arcScore (inner ℝ (1 : ℝ) 1) (inner ℝ (1 : ℝ) 1) (inner ℝ (1 : ℝ) 1) ≤
+    1 - (Real.arccos (inner ℝ (1 : ℝ) 1) + Real.arccos (-(inner ℝ (1 : ℝ) 1)) +
+      Real.arccos (-(inner ℝ (1 : ℝ) 1))) / (2 * Real.pi) :=
+  beta_mul_arcScore_le (1 : ℝ) 1 1 (by norm_num) (by norm_num) (by norm_num)
+
+/-- Per-arc bound at an equilateral-triangle triple where `arcScore = 1/2` (angles `2π/3`). -/
+example : beta * arcScore (inner ℝ (EuclideanSpace.single (0 : Fin 2) (1 : ℝ))
+      (WithLp.toLp 2 ![-1 / 2, Real.sqrt 3 / 2]))
+    (inner ℝ (EuclideanSpace.single (0 : Fin 2) (1 : ℝ))
+      (WithLp.toLp 2 ![1 / 2, Real.sqrt 3 / 2]))
+    (inner ℝ (WithLp.toLp 2 ![-1 / 2, Real.sqrt 3 / 2] : EuclideanSpace ℝ (Fin 2))
+      (WithLp.toLp 2 ![1 / 2, Real.sqrt 3 / 2])) ≤
+    1 - (Real.arccos (inner ℝ (EuclideanSpace.single (0 : Fin 2) (1 : ℝ))
+        (WithLp.toLp 2 ![-1 / 2, Real.sqrt 3 / 2])) +
+      Real.arccos (-(inner ℝ (EuclideanSpace.single (0 : Fin 2) (1 : ℝ))
+        (WithLp.toLp 2 ![1 / 2, Real.sqrt 3 / 2]))) +
+      Real.arccos (-(inner ℝ (WithLp.toLp 2 ![-1 / 2, Real.sqrt 3 / 2] : EuclideanSpace ℝ (Fin 2))
+        (WithLp.toLp 2 ![1 / 2, Real.sqrt 3 / 2])))) / (2 * Real.pi) := by
+  refine beta_mul_arcScore_le _ _ _ ?_ ?_ ?_
+  · exact (EuclideanSpace.orthonormal_single (𝕜 := ℝ) (ι := Fin 2)).1 0
+  · rw [EuclideanSpace.norm_eq]
+    simp only [Fin.sum_univ_two, Matrix.cons_val_zero, Matrix.cons_val_one,
+      Real.norm_eq_abs, sq_abs, div_pow, Real.sq_sqrt (show (0 : ℝ) ≤ 3 by norm_num)]
+    norm_num
+  · rw [EuclideanSpace.norm_eq]
+    simp only [Fin.sum_univ_two, Matrix.cons_val_zero, Matrix.cons_val_one,
+      Real.norm_eq_abs, sq_abs, div_pow, Real.sq_sqrt (show (0 : ℝ) ≤ 3 by norm_num)]
+    norm_num
