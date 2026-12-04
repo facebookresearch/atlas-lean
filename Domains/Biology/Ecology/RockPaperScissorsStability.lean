@@ -10,6 +10,7 @@ module
 
 public import Domains.Biology.Dynamics.AsymmetricESS
 public import Domains.Biology.Dynamics.ReplicatorStability
+public import Domains.Biology.Ecology.BoundaryESSStability
 public import Domains.Biology.Ecology.BoundaryESSStabilityTendstoOfPos
 public import Domains.Biology.Ecology.EvolutionaryFolkTheoremLyapunovStable
 public import Domains.Biology.Ecology.RockPaperScissors
@@ -34,6 +35,18 @@ point of the replicator equation `xᵢ' = xᵢ ((A x)ᵢ - xᵀ A x)` on the sim
 (1980), Hofbauer and Sigmund (2003, Theorem 2) state that the following are equivalent: (a) `z` is
 asymptotically stable; (b) `z` is globally stable; (c) `det A > 0`; (d) `zᵀ A z > 0`. This module
 proves these equivalences for the solutions on `[0, ∞)` of the library's replicator equation.
+
+Stability is in the sense of Hofbauer and Sigmund (2003, §2.2, p. 482), relative to the simplex,
+with the library's predicates: Lyapunov stability is
+`WantedExt.Biology.Ecology.EvolutionaryFolkTheoremWanted.IsLyapunovStable` and asymptotic stability
+is `Domains.Biology.Ecology.BoundaryESSStability.IsAsymptoticallyStable`. They state the replicator
+equation as `IsReplicatorSolution A`, which asserts the same coordinate derivatives as
+`Replicator.IsSolution (fun y => A *ᵥ y)`
+(`BoundaryESSStabilityWanted.isReplicatorSolution_iff_isSolution_mulVec`), and the simplex as
+`simplex`, the same set as `IsMixed`. A rest point `z` is globally stable (`IsGloballyStable`) when
+it is stable and every solution starting in the simplex with `xᵢ(0) > 0` for every `i` with
+`zᵢ > 0` converges to `z`; for an interior `z` these are the solutions starting in the interior of
+`S₃`.
 
 ## Main definitions
 
@@ -96,9 +109,9 @@ def lyapunovWeight (a b : Fin 3 → ℝ) : Fin 3 → ℝ :=
 noncomputable def lyapunovPoint (a b x : Fin 3 → ℝ) : Fin 3 → ℝ :=
   fun i => x i / lyapunovWeight a b i / ∑ j, x j / lyapunovWeight a b j
 
-/-- **Lyapunov function of the rock–paper–scissors game.** For losses `a`, wins `b` and a state
-`x`, the value `V(x) = ∑ᵢ wᵢ (log wᵢ - log T(x)ᵢ)` (`Replicator.relEntropy w (T x)`), where
-`T(y)ᵢ = (yᵢ / uᵢ) / ∑ⱼ yⱼ / uⱼ` for the weights
+/-- **Reweighted relative entropy of the rock–paper–scissors game.** For losses `a`, wins `b` and
+a state `x`, the value `V(x) = ∑ᵢ wᵢ (log wᵢ - log T(x)ᵢ)` (`Replicator.relEntropy w (T x)`),
+where `T(y)ᵢ = (yᵢ / uᵢ) / ∑ⱼ yⱼ / uⱼ` for the weights
 `u = (b₂ b₃ + a₂ b₃ + a₂ a₃, b₃ b₁ + a₃ b₁ + a₃ a₁, b₁ b₂ + a₁ b₂ + a₁ a₂)`, and `w = T(n)` for
 `n = restWeight a b`, with Lean indices `0, 1, 2` for strategies `1, 2, 3`. Here `y / 0 = 0`,
 `log 0 = 0` and `log y = log |y|`.
@@ -305,8 +318,8 @@ private lemma rpsMatrix_mulVec_lyapunovWeight_mul (ha : ∀ i, 0 < a i) (hb : �
   rw [hfun, Matrix.mulVec_smul, Pi.smul_apply, rpsMatrix_mulVec_restWeight, smul_eq_mul,
     inv_mul_eq_div]
 
-/-- **Rate of change of the rock–paper–scissors Lyapunov function.** For losses `aᵢ > 0` and wins
-`bᵢ > 0`, let `x` solve the replicator equation of `A = rpsMatrix a b` for `t ≥ 0`, and let
+/-- **Rate of change of the rock–paper–scissors reweighted relative entropy.** For losses `aᵢ > 0`
+and wins `bᵢ > 0`, let `x` solve the replicator equation of `A = rpsMatrix a b` for `t ≥ 0`, and let
 `t ≥ 0` with every `xᵢ(t) > 0`. Then `s ↦ V(x(s))` (`lyapunovFunction a b`) has derivative
 `-(det A / 2) (∑ⱼ xⱼ(t) / uⱼ) ∑ᵢ (T(x(t))ᵢ - T(n)ᵢ)²` at `t`, for the weights `u`, the map `T` and
 the rest-point weights `n = restWeight a b` of `lyapunovFunction`.
@@ -368,7 +381,9 @@ theorem hasDerivAt_lyapunovFunction (ha : ∀ i, 0 < a i) (hb : ∀ i, 0 < b i)
   simp only [mul_neg, Finset.sum_neg_distrib, det_rpsMatrix, neg_inj]
   exact hr
 
--- For all real `a`, `b` and `x`, the rate `-V'` of `hasDerivAt_lyapunovFunction` at the state `x`.
+-- For all real `a`, `b` and `x`, the expression `-V'` of `hasDerivAt_lyapunovFunction` at the
+-- state `x`; for `aᵢ, bᵢ > 0` it is the rate of decrease of `V` along a solution in the positive
+-- orthant.
 private noncomputable def lyapunovRate (a b x : Fin 3 → ℝ) : ℝ :=
   (rpsMatrix a b).det / 2 * (∑ j, x j / lyapunovWeight a b j) *
     ∑ i, (lyapunovPoint a b x i - lyapunovPoint a b (restWeight a b) i) ^ 2
@@ -407,8 +422,8 @@ private lemma lyapunovRate_nonneg (ha : ∀ i, 0 < a i) (hb : ∀ i, 0 < b i)
   mul_nonneg (mul_nonneg (div_nonneg hdet zero_le_two)
     (sum_div_lyapunovWeight_pos_of_mem ha hb hx0 hx1).le) (Finset.sum_nonneg fun _ _ => sq_nonneg _)
 
--- Along a solution in the positive orthant on `[0, ∞)`, if the rate is at least `c` at all times
--- `s ≥ 0`, then `V(x(s)) + c s` is nonincreasing on `[0, ∞)`.
+-- For `aᵢ, bᵢ > 0`, along a solution in the positive orthant on `[0, ∞)`, if the rate is at least
+-- `c` at all times `s ≥ 0`, then `V(x(s)) + c s` is nonincreasing on `[0, ∞)`.
 private lemma antitoneOn_lyapunovFunction_add (ha : ∀ i, 0 < a i) (hb : ∀ i, 0 < b i)
     {x : ℝ → Fin 3 → ℝ} (hx : Replicator.IsSolution (fun y => rpsMatrix a b *ᵥ y) x)
     (hpos : ∀ s, 0 ≤ s → ∀ i, 0 < x s i) (c : ℝ)
@@ -427,8 +442,8 @@ private lemma antitoneOn_lyapunovFunction_add (ha : ∀ i, 0 < a i) (hb : ∀ i,
   have := hc s (interior_subset hs)
   linarith
 
--- Along a solution in the positive orthant on `[0, ∞)`, if `det A ≤ 0`, then `V(x(s))` is
--- nondecreasing on `[0, ∞)`.
+-- For `aᵢ, bᵢ > 0` and `det A ≤ 0`, along a solution in the positive orthant on `[0, ∞)`,
+-- `V(x(s))` is nondecreasing on `[0, ∞)`.
 private lemma monotoneOn_lyapunovFunction (ha : ∀ i, 0 < a i) (hb : ∀ i, 0 < b i)
     (hdet : (rpsMatrix a b).det ≤ 0) {x : ℝ → Fin 3 → ℝ}
     (hx : Replicator.IsSolution (fun y => rpsMatrix a b *ᵥ y) x)
@@ -569,7 +584,7 @@ theorem tendsto_of_det_pos (ha : ∀ i, 0 < a i) (hb : ∀ i, 0 < b i)
 point of the replicator equation of `A`. Then no solution `x` of that equation on `[0, ∞)` with
 `x(0)` in the interior of `S₃` and `x(0) ≠ z` converges to `z`.
 
-Source: derived here, by the Lyapunov function `lyapunovFunction a b`; it follows from Theorem 2
+Source: derived here, by the function `lyapunovFunction a b`; it follows from Theorem 2
 of Hofbauer and Sigmund (2003), after Zeeman (1980), by which for `det A = 0` the interior orbits
 are closed orbits around `z` and for `det A < 0` they converge to the boundary of `S₃`. -/
 theorem not_tendsto_of_det_nonpos (ha : ∀ i, 0 < a i) (hb : ∀ i, 0 < b i)
@@ -628,14 +643,7 @@ private lemma exists_near {z : Fin 3 → ℝ} (hz : InInterior z) {δ : ℝ} (h�
     calc s * ‖e - z‖ ≤ s * 1 := mul_le_mul_of_nonneg_left hez hs0.le
       _ < δ := by linarith
 
-end Domains.Biology.Ecology.RockPaperScissors
-
-namespace WantedExt.Biology.Ecology.RockPaperScissorsWanted
-
-open Matrix Filter Topology
-open MathlibExt.Biology.Dynamics
 open MathlibExt.Biology.Dynamics.AsymmetricESS (IsMixed)
-open Domains.Biology.Ecology.RockPaperScissors
 
 /-- **Global stability.** `z` is a globally stable rest point (Hofbauer and Sigmund 2003, §2.2,
 p. 482): `z` is a rest point of the replicator equation, it is Lyapunov stable on the simplex
@@ -645,28 +653,30 @@ every `i` with `zᵢ > 0` converges to `z`. For an interior `z` these are the so
 the interior of `S₃`. -/
 def IsGloballyStable (A : Matrix (Fin 3) (Fin 3) ℝ) (z : Fin 3 → ℝ) : Prop :=
   Replicator.IsRestPoint (fun y => A *ᵥ y) z ∧
-    EvolutionaryFolkTheoremWanted.IsLyapunovStable A z ∧
+    WantedExt.Biology.Ecology.EvolutionaryFolkTheoremWanted.IsLyapunovStable A z ∧
     ∀ x : ℝ → Fin 3 → ℝ, Replicator.IsSolution (fun y => A *ᵥ y) x → IsMixed (x 0) →
       (∀ i, 0 < z i → 0 < x 0 i) → Tendsto x atTop (𝓝 z)
 
 /-- **Zeeman's equivalences.** Let `aᵢ > 0`, `bᵢ > 0`, and let `z` be the interior rest point of
 the rock–paper–scissors replicator equation with matrix `A`. Then the following are equivalent:
-(a) `z` is asymptotically stable (`BoundaryESSStabilityWanted.IsAsymptoticallyStable`); (b) `z`
-is globally stable; (c) `det A > 0`; (d) `zᵀ A z > 0`.
+(a) `z` is asymptotically stable (`BoundaryESSStability.IsAsymptoticallyStable`); (b) `z` is
+globally stable; (c) `det A > 0`; (d) `zᵀ A z > 0`.
 
-Sources: Zeeman (1980); Hofbauer and Sigmund (2003), Theorem 2. -/
+Sources: Zeeman (1980); Hofbauer and Sigmund (2003), Theorem 2; the proof, by the function
+`lyapunovFunction a b`, is derived here. -/
 theorem zeeman_tfae (a b : Fin 3 → ℝ) (ha : ∀ i, 0 < a i) (hb : ∀ i, 0 < b i)
     (z : Fin 3 → ℝ) (hz : InInterior z)
     (hrest : Replicator.IsRestPoint (fun y => rpsMatrix a b *ᵥ y) z) :
-    (BoundaryESSStabilityWanted.IsAsymptoticallyStable (rpsMatrix a b) z ↔
+    (Domains.Biology.Ecology.BoundaryESSStability.IsAsymptoticallyStable (rpsMatrix a b) z ↔
         IsGloballyStable (rpsMatrix a b) z) ∧
       (IsGloballyStable (rpsMatrix a b) z ↔ 0 < (rpsMatrix a b).det) ∧
       (0 < (rpsMatrix a b).det ↔ 0 < z ⬝ᵥ (rpsMatrix a b *ᵥ z)) := by
-  have hzs : z ∈ BoundaryESSStabilityWanted.simplex (Fin 3) := ⟨fun i => (hz.1 i).le, hz.2⟩
+  have hzs : z ∈ WantedExt.Biology.Ecology.BoundaryESSStabilityWanted.simplex (Fin 3) :=
+    ⟨fun i => (hz.1 i).le, hz.2⟩
   have hsol : ∀ x : ℝ → Fin 3 → ℝ,
-      BoundaryESSStabilityWanted.IsReplicatorSolution (rpsMatrix a b) x ↔
+      WantedExt.Biology.Ecology.BoundaryESSStabilityWanted.IsReplicatorSolution (rpsMatrix a b) x ↔
         Replicator.IsSolution (fun y => rpsMatrix a b *ᵥ y) x := fun x =>
-    BoundaryESSStabilityWanted.isReplicatorSolution_iff_isSolution_mulVec
+    WantedExt.Biology.Ecology.BoundaryESSStabilityWanted.isReplicatorSolution_iff_isSolution_mulVec
   obtain ⟨r, hr, hrz⟩ := exists_ball_pos hz.1
   -- (c) ⇔ (d): `zᵀ A z = det A / ∑ⱼ nⱼ` with `∑ⱼ nⱼ > 0`.
   have hcd : 0 < (rpsMatrix a b).det ↔ 0 < z ⬝ᵥ (rpsMatrix a b *ᵥ z) := by
@@ -675,21 +685,22 @@ theorem zeeman_tfae (a b : Fin 3 → ℝ) (ha : ∀ i, 0 < a i) (hb : ∀ i, 0 <
       (Finset.sum_pos (fun j _ => restWeight_pos ha hb j) Finset.univ_nonempty)).symm
   -- For `det A > 0`: Lyapunov stability, global attraction and local attraction.
   have hlyap : 0 < (rpsMatrix a b).det →
-      EvolutionaryFolkTheoremWanted.IsLyapunovStable (rpsMatrix a b) z := fun hdet =>
-    ⟨hzs, fun ε hε => by
-      obtain ⟨δ, hδ, h⟩ := lyapunovStable_of_det_pos ha hb hdet hz hrest ε hε
-      exact ⟨δ, hδ, fun x hx hx0 hd t ht => h x ((hsol x).1 hx) hx0 hd t ht⟩⟩
+      WantedExt.Biology.Ecology.EvolutionaryFolkTheoremWanted.IsLyapunovStable
+        (rpsMatrix a b) z := by
+    intro hdet
+    refine ⟨hzs, fun ε hε => ?_⟩
+    obtain ⟨δ, hδ, h⟩ := lyapunovStable_of_det_pos ha hb hdet hz hrest ε hε
+    exact ⟨δ, hδ, fun x hx hx0 hd t ht => h x ((hsol x).1 hx) hx0 hd t ht⟩
   have hcb : 0 < (rpsMatrix a b).det → IsGloballyStable (rpsMatrix a b) z := fun hdet =>
     ⟨hrest, hlyap hdet, fun x hx hx0 hpos0 =>
       tendsto_of_det_pos ha hb hdet hz hrest hx ⟨fun i => hpos0 i (hz.1 i), hx0.2⟩⟩
   have hca : 0 < (rpsMatrix a b).det →
-      BoundaryESSStabilityWanted.IsAsymptoticallyStable (rpsMatrix a b) z := fun hdet =>
-    ⟨hzs, fun x₀ hx₀ => by
-        obtain ⟨x, hx0, hx⟩ := Replicator.exists_isSolution_mulVec (rpsMatrix a b) hx₀
-        exact ⟨x, hx0, (hsol x).2 hx⟩,
-      (hlyap hdet).2,
-      r, hr, fun x hx hx0 hd =>
-        tendsto_of_det_pos ha hb hdet hz hrest ((hsol x).1 hx) ⟨hrz _ hd, hx0.2⟩⟩
+      Domains.Biology.Ecology.BoundaryESSStability.IsAsymptoticallyStable (rpsMatrix a b) z := by
+    intro hdet
+    refine ⟨hzs, fun x₀ hx₀ => ?_, (hlyap hdet).2, r, hr, fun x hx hx0 hd =>
+      tendsto_of_det_pos ha hb hdet hz hrest ((hsol x).1 hx) ⟨hrz _ hd, hx0.2⟩⟩
+    obtain ⟨x, hx0, hx⟩ := Replicator.exists_isSolution_mulVec (rpsMatrix a b) hx₀
+    exact ⟨x, hx0, (hsol x).2 hx⟩
   -- For `det A ≤ 0`: arbitrarily close to `z` there are interior solutions not converging to `z`.
   have hbad : (rpsMatrix a b).det ≤ 0 → ∀ δ > 0, ∃ x : ℝ → Fin 3 → ℝ,
       Replicator.IsSolution (fun y => rpsMatrix a b *ᵥ y) x ∧ InInterior (x 0) ∧
@@ -706,7 +717,7 @@ theorem zeeman_tfae (a b : Fin 3 → ℝ) (ha : ∀ i, 0 < a i) (hb : ∀ i, 0 <
     push Not at hdet
     obtain ⟨x, hx, hx0, -, hno⟩ := hbad hdet 1 one_pos
     exact hno (h.2.2 x hx ⟨fun i => (hx0.1 i).le, hx0.2⟩ fun i _ => hx0.1 i)
-  have hac : BoundaryESSStabilityWanted.IsAsymptoticallyStable (rpsMatrix a b) z →
+  have hac : Domains.Biology.Ecology.BoundaryESSStability.IsAsymptoticallyStable (rpsMatrix a b) z →
       0 < (rpsMatrix a b).det := by
     intro h
     by_contra hdet
@@ -716,4 +727,4 @@ theorem zeeman_tfae (a b : Fin 3 → ℝ) (ha : ∀ i, 0 < a i) (hb : ∀ i, 0 <
     exact hno (hatt x ((hsol x).2 hx) ⟨fun i => (hx0.1 i).le, hx0.2⟩ hd)
   exact ⟨⟨fun h => hcb (hac h), fun h => hca (hbc h)⟩, ⟨hbc, hcb⟩, hcd⟩
 
-end WantedExt.Biology.Ecology.RockPaperScissorsWanted
+end Domains.Biology.Ecology.RockPaperScissors

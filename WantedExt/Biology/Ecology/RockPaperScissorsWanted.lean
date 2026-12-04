@@ -23,8 +23,8 @@ Here `det A = b₁ b₂ b₃ - a₁ a₂ a₃`.
 `S₃` (`InInterior`), and proves that for `aᵢ, bᵢ > 0` the interior rest point exists and is unique
 (`existsUnique_interiorRestPoint`). `Domains.Biology.Ecology.RockPaperScissorsStability` defines
 global stability (`IsGloballyStable`) and proves the four equivalences (`zeeman_tfae`) with the
-Lyapunov function `lyapunovFunction`, whose rate of change along solutions in the interior of
-`S₃` is `hasDerivAt_lyapunovFunction`. Recorded here: the closed orbits for `det A = 0`, and
+function `lyapunovFunction`, whose rate of change along solutions in the interior of `S₃` is
+`hasDerivAt_lyapunovFunction`. Recorded here: the closed orbits for `det A = 0`, and
 convergence to the heteroclinic cycle for `det A < 0`, for solutions on `[0, ∞)` starting in the
 interior of `S₃`. Solutions are those of the library's replicator equation
 `MathlibExt.Biology.Dynamics.Replicator.IsSolution` (`Domains.Biology.Dynamics.Replicator`) with
