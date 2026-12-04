@@ -29,7 +29,7 @@ open Finset Filter Topology
 
 namespace Domains.Biology.Ecology.ThreeStrategyMoran
 
-open MathlibExt.Probability
+open MathlibExt.Probability MathlibExt.Biology.PopulationGenetics
 
 /-- **States of the three-strategy Moran process.** For a population of `N` individuals of the
 types `0`, `1` and `2` (A, B and C), the count vectors `x : Fin 3 → ℕ` with
@@ -1153,6 +1153,329 @@ theorem comparison_bounds (hφ : PositiveFitness φ N) (hN : N ≠ 0) (k : Fin 3
       (fun y _ _ => ⟨lowUp_le k y, le_lowDown k y⟩) x,
     fixationProb_le_bdFixationProb hφ hN k hhigh
       (fun y _ _ => ⟨le_highUp k y, highDown_le k y⟩) x⟩
+
+
+/-! ### The edges of the triangle -/
+
+theorem totalFitness_edgeState {k l : Fin 3} (hkl : k ≠ l) {i : ℕ} (hi : i ≤ N) :
+    totalFitness φ (edgeState N k l i) =
+      i * φ k (edgeState N k l i) + ((N : ℝ) - i) * φ l (edgeState N k l i) := by
+  unfold totalFitness
+  rw [← sum_subset (subset_univ {k, l}) fun n _ hn => by
+    have hnk : n ≠ k := fun h => hn (by simp [h])
+    have hnl : n ≠ l := fun h => hn (by simp [h])
+    simp [edgeState_apply_of_ne hnk hnl], sum_pair hkl, edgeState_apply_left hkl hi,
+    edgeState_apply_right hkl hi, Nat.cast_sub hi]
+
+/-- **Up-step probability on an edge of the triangle.** On the edge where only the types `k ≠ l`
+are present, with `i ≤ N` individuals of type `k` and `N - i` of type `l`, the up-step probability
+of type `k` is the two-strategy Moran probability
+`i f / (i f + (N - i) g) · (N - i) / N`, with `f` and `g` the fitnesses of `k` and `l` there.
+
+Source: E. M. Ferreira and A. G. M. Neves, J. Math. Biol. 81 (2020), 277–314 (arXiv:1811.09552),
+(11), (18) and (19). -/
+theorem upProb_edgeState {k l : Fin 3} (hkl : k ≠ l) {i : ℕ} (hi : i ≤ N) :
+    upProb φ N k (edgeState N k l i) =
+      i * φ k (edgeState N k l i) / (i * φ k (edgeState N k l i) +
+        ((N : ℝ) - i) * φ l (edgeState N k l i)) * (((N : ℝ) - i) / N) := by
+  rw [upProb_eq_mul, totalFitness_edgeState hkl hi, edgeState_apply_left hkl hi]
+
+/-- **Down-step probability on an edge of the triangle.** On the edge where only the types
+`k ≠ l` are present, with `i ≤ N` individuals of type `k` and `N - i` of type `l`, if
+`PositiveFitness φ N` holds, the down-step probability of type `k` is the two-strategy Moran
+probability `(N - i) g / (i f + (N - i) g) · i / N`, with `f` and `g` the fitnesses of `k` and `l`
+there.
+
+Source: E. M. Ferreira and A. G. M. Neves, J. Math. Biol. 81 (2020), 277–314 (arXiv:1811.09552),
+(12), (18) and (19). -/
+theorem downProb_edgeState (hφ : PositiveFitness φ N) {k l : Fin 3} (hkl : k ≠ l) {i : ℕ}
+    (hi : i ≤ N) :
+    downProb φ N k (edgeState N k l i) =
+      ((N : ℝ) - i) * φ l (edgeState N k l i) / (i * φ k (edgeState N k l i) +
+        ((N : ℝ) - i) * φ l (edgeState N k l i)) * ((i : ℝ) / N) := by
+  have hek := edgeState_apply_left (N := N) hkl hi
+  have hel := edgeState_apply_right (N := N) hkl hi
+  rcases Nat.eq_zero_or_pos i with h0 | h0
+  · subst h0
+    rw [downProb_eq_zero_of_absent hek]
+    simp
+  rcases lt_or_ge i N with hlt | hge
+  · have hS := totalFitness_pos hφ (x := edgeState N k l i) hkl (by omega) (by omega)
+    rw [downProb_eq_mul _ _ hS.ne', hek]
+    rw [totalFitness_edgeState hkl hi] at hS ⊢
+    congr 1
+    field_simp
+    ring
+  · have hiN : i = N := le_antisymm hi hge
+    subst hiN
+    rw [eq_vertex_of_apply_eq hek, downProb_vertex]
+    simp
+
+/-- **The edges of the triangle are two-strategy Moran processes.** Let `PositiveFitness φ N`
+hold, `N ≠ 0`, and let `k`, `l`, `m` be the three types. On the edge where type `m` is absent, the
+fixation probability of type `k` is that of the birth–death chain with up-step probabilities
+`a i = upProb φ N k (edgeState N k l i)` and down-step probabilities
+`b i = downProb φ N k (edgeState N k l i)`, the two-strategy Moran process of the types `k` and
+`l` (`upProb_edgeState`, `downProb_edgeState`), started from the number of individuals of type
+`k`.
+
+Source: E. M. Ferreira and A. G. M. Neves, J. Math. Biol. 81 (2020), 277–314 (arXiv:1811.09552),
+(25) and (26); derived here from `BirthDeathChain.IsAbsorbingChain.eq_fixationProb_of_up_pos`. -/
+theorem fixationProb_eq_of_edge (hφ : PositiveFitness φ N) (hN : N ≠ 0) {k l m : Fin 3}
+    (hkl : k ≠ l) (hmk : m ≠ k) (hml : m ≠ l) {x : State N} (hx : x.1 m = 0) :
+    fixationProb φ N k x = BirthDeathChain.fixationProb
+      (fun i => upProb φ N k (edgeState N k l i)) (fun i => downProb φ N k (edgeState N k l i)) N
+      (x.1 k) := by
+  have hek : ∀ i, i ≤ N → (edgeState N k l i : Fin 3 → ℕ) k = i :=
+    fun i hi => edgeState_apply_left hkl hi
+  have hel : ∀ i, i ≤ N → (edgeState N k l i : Fin 3 → ℕ) l = N - i :=
+    fun i hi => edgeState_apply_right hkl hi
+  have hem : ∀ i, (edgeState N k l i : Fin 3 → ℕ) m = 0 := fun i => edgeState_apply_of_ne hmk hml i
+  have hvert : edgeState N k l N = vertex N k := eq_vertex_of_apply_eq (hek N le_rfl)
+  have hab : BirthDeathChain.IsAbsorbingChain (fun i => upProb φ N k (edgeState N k l i))
+      (fun i => downProb φ N k (edgeState N k l i)) N := by
+    refine ⟨fun i _ => upProb_nonneg hφ k _, fun i _ => downProb_nonneg hφ k _,
+      fun i _ => upProb_add_downProb_le_one hφ k _, ?_, ?_, ?_, ?_⟩
+    · exact upProb_eq_zero_of_absent (hek 0 (Nat.zero_le _))
+    · exact downProb_eq_zero_of_absent (hek 0 (Nat.zero_le _))
+    · simp only [hvert]
+      exact upProb_vertex k
+    · simp only [hvert]
+      exact downProb_vertex k
+  have hapos : ∀ i, 0 < i → i < N → 0 < upProb φ N k (edgeState N k l i) := fun i hi0 hiN =>
+    upProb_pos hφ (Ne.symm hkl) (by rw [hek i hiN.le]; exact hi0) (by rw [hel i hiN.le]; omega)
+  have hP := transition_mem_rowStochastic hφ
+  have hstep : ∀ i, 0 < i → i < N →
+      fixationProb φ N k (edgeState N k l i) =
+        upProb φ N k (edgeState N k l i) * fixationProb φ N k (edgeState N k l (i + 1)) +
+        downProb φ N k (edgeState N k l i) * fixationProb φ N k (edgeState N k l (i - 1)) +
+        (1 - upProb φ N k (edgeState N k l i) - downProb φ N k (edgeState N k l i)) *
+          fixationProb φ N k (edgeState N k l i) := by
+    intro i hi0 hiN
+    have h1 := fixationProb_eq_sum hφ k (edgeState N k l i)
+    have h2 : ∑ y, transition φ N (edgeState N k l i) y * fixationProb φ N k y =
+        ∑ y, transition φ N (edgeState N k l i) y *
+          fixationProb φ N k (edgeState N k l (y.1 k)) := by
+      refine sum_congr rfl fun y _ => ?_
+      by_cases hy : transition φ N (edgeState N k l i) y = 0
+      · simp [hy]
+      · rw [← eq_edgeState hkl hmk hml (transition_absent (hem i) hy)]
+    have h3 := Matrix.sum_mul_comp_eq_of_skipFree (x := edgeState N k l i)
+      (Matrix.sum_row_of_mem_rowStochastic hP _)
+      (κ := fun y : State N => y.1 k) (fun y hy => transition_skipFree k hy)
+      (fun j => fixationProb φ N k (edgeState N k l j))
+    rw [sum_filter_transition_up, sum_filter_transition_down, hek i hiN.le] at h3
+    rw [h2, h3] at h1
+    linear_combination h1
+  have hmain := hab.eq_fixationProb_of_up_pos hN hapos
+    (ψ := fun i => fixationProb φ N k (edgeState N k l i))
+    (fixationProb_of_absent hN (hek 0 (Nat.zero_le _)))
+    (by simp only [hvert]; exact fixationProb_vertex_self hφ k) hstep (apply_le x k)
+  rw [← hmain]
+  exact congrArg (fixationProb φ N k) (eq_edgeState hkl hmk hml hx)
+
+/-! ### Frequency-independent fitnesses -/
+
+/-- **Frequency-independent fitnesses.** The fitness functions that give each type `k` the
+constant fitness `c k`. -/
+def constFitness (c : Fin 3 → ℝ) : Fin 3 → (Fin 3 → ℕ) → ℝ := fun k _ => c k
+
+theorem positiveFitness_const {c : Fin 3 → ℝ} (hc : ∀ k, 0 < c k) :
+    PositiveFitness (constFitness c) N :=
+  fun _ k _ _ _ _ => hc k
+
+-- The two-strategy Moran chain of relative fitness `r > 0` is a birth–death chain with absorbing
+-- endpoints, whose fixation probability is `moranFixation r N`.
+theorem isAbsorbingChain_moran {r : ℝ} (hr : 0 < r) :
+    BirthDeathChain.IsAbsorbingChain (Moran.moranUp r N) (Moran.moranDown r N) N :=
+  ⟨fun _ hi => Moran.moranUp_nonneg hr hi, fun _ hi => Moran.moranDown_nonneg hr hi,
+    fun _ hi => Moran.moranUp_add_moranDown_le_one hr hi, by simp [Moran.moranUp],
+    Moran.moranDown_zero r N, Moran.moranUp_last r N, by simp [Moran.moranDown]⟩
+
+theorem bdFixationProb_moran {r : ℝ} (hr : 0 < r) (hN : N ≠ 0) {i : ℕ} (hi : i ≤ N) :
+    BirthDeathChain.fixationProb (Moran.moranUp r N) (Moran.moranDown r N) N i =
+      Moran.moranFixation r N i :=
+  Moran.eq_moranFixation hr hN ((isAbsorbingChain_moran hr).fixationProb_zero hN)
+    (isAbsorbingChain_moran hr).fixationProb_self
+    (fun _ hi0 hiN => (isAbsorbingChain_moran hr).fixationProb_eq_firstStep hi0 hiN) i hi
+
+-- The Moran up- and down-step probabilities for the relative fitness `c k / c l`, in terms of
+-- `D = i c k + (N - i) c l`.
+private theorem moran_fractions {ck cl : ℝ} (hk : 0 < ck) (hl : 0 < cl) {N i : ℕ} (hi0 : 0 < i)
+    (hiN : i < N) :
+    Moran.moranUp (ck / cl) N i = i * ck / (i * ck + (N - i) * cl) * ((N - i) / N) ∧
+      Moran.moranDown (ck / cl) N i = (1 - i * ck / (i * ck + (N - i) * cl)) * (i / N) := by
+  have hi' : (0 : ℝ) < i := by exact_mod_cast hi0
+  have hNi : (0 : ℝ) < (N : ℝ) - i := by
+    have : (i : ℝ) < N := by exact_mod_cast hiN
+    linarith
+  have hD : 0 < i * ck + (N - i) * cl := by positivity
+  have hD' : 0 < ck / cl * i + (N - i) := by positivity
+  constructor
+  · unfold Moran.moranUp
+    congr 1
+    field_simp
+  · unfold Moran.moranDown
+    congr 1
+    field_simp
+    ring
+
+/-- **Lower bound for frequency-independent fitnesses.** Let the types have constant fitnesses
+`c k > 0`, `N ≠ 0`, and let `l` be a type at least as fit as every type other than `k`:
+`c m ≤ c l` for every `m ≠ k`. Then
+`moranFixation (c k / c l) N (x k) ≤ fixationProb (constFitness c) N k x` at every state `x`:
+type `k` fixes at least as often as in a population of `x k` individuals of type `k` and
+`N - x k` of type `l`.
+
+Source: E. M. Ferreira and A. G. M. Neves, J. Math. Biol. 81 (2020), 277–314 (arXiv:1811.09552),
+Theorem 4, for `c 0 > c 1 > c 2`; derived here from `bdFixationProb_le_fixationProb` and
+`Moran.eq_moranFixation`. -/
+theorem moranFixation_le_fixationProb_const {c : Fin 3 → ℝ} (hc : ∀ k, 0 < c k) (hN : N ≠ 0)
+    {k l : Fin 3} (hl : ∀ m, m ≠ k → c m ≤ c l) (x : State N) :
+    Moran.moranFixation (c k / c l) N (x.1 k) ≤ fixationProb (constFitness c) N k x := by
+  have hr : 0 < c k / c l := div_pos (hc k) (hc l)
+  rw [← bdFixationProb_moran hr hN (apply_le x k)]
+  refine bdFixationProb_le_fixationProb (positiveFitness_const hc) hN k
+    (isAbsorbingChain_moran hr) (fun y hy0 hyN => ?_) x
+  obtain ⟨l', hl'k, hl'⟩ := exists_ne_pos hyN
+  have hS := totalFitness_pos (positiveFitness_const hc (N := N)) (Ne.symm hl'k) hy0 hl'
+  obtain ⟨hup, hdown⟩ := moran_fractions (hc k) (hc l) hy0 hyN
+  have hsum : ∑ n ∈ univ.erase k, (y.1 n : ℝ) = N - y.1 k := by
+    have : ((∑ n, y.1 n : ℕ) : ℝ) = N := by exact_mod_cast y.2
+    rw [Nat.cast_sum, ← add_sum_erase _ _ (mem_univ k)] at this
+    linarith
+  have hSle : totalFitness (constFitness c) y ≤ y.1 k * c k + ((N : ℝ) - y.1 k) * c l := by
+    unfold totalFitness constFitness
+    rw [← add_sum_erase _ _ (mem_univ k), ← hsum, sum_mul]
+    exact add_le_add le_rfl (sum_le_sum fun n hn =>
+      mul_le_mul_of_nonneg_left (hl n (ne_of_mem_erase hn)) (Nat.cast_nonneg _))
+  have hk' : (0 : ℝ) < y.1 k := by exact_mod_cast hy0
+  have hNk : (0 : ℝ) ≤ (N : ℝ) - y.1 k := by
+    have : (y.1 k : ℝ) < N := by exact_mod_cast hyN
+    linarith
+  have hNpos : (0 : ℝ) < N := by exact_mod_cast hy0.trans hyN
+  have hfrac : (y.1 k : ℝ) * c k / (y.1 k * c k + ((N : ℝ) - y.1 k) * c l) ≤
+      (y.1 k : ℝ) * c k / totalFitness (constFitness c) y :=
+    div_le_div_of_nonneg_left (by have := hc k; positivity) hS hSle
+  rw [upProb_eq_mul, downProb_eq_mul _ _ hS.ne', hup, hdown]
+  simp only [constFitness]
+  constructor
+  · exact mul_le_mul_of_nonneg_right hfrac (div_nonneg hNk hNpos.le)
+  · exact mul_le_mul_of_nonneg_right (by linarith) (div_nonneg hk'.le hNpos.le)
+
+/-- **Upper bound for frequency-independent fitnesses.** Let the types have constant fitnesses
+`c k > 0`, `N ≠ 0`, and let `l` be a type at most as fit as every type other than `k`:
+`c l ≤ c m` for every `m ≠ k`. Then
+`fixationProb (constFitness c) N k x ≤ moranFixation (c k / c l) N (x k)` at every state `x`:
+type `k` fixes at most as often as in a population of `x k` individuals of type `k` and
+`N - x k` of type `l`.
+
+Source: E. M. Ferreira and A. G. M. Neves, J. Math. Biol. 81 (2020), 277–314 (arXiv:1811.09552),
+Theorem 4, for `c 0 > c 1 > c 2`; derived here from `fixationProb_le_bdFixationProb` and
+`Moran.eq_moranFixation`. -/
+theorem fixationProb_le_moranFixation_const {c : Fin 3 → ℝ} (hc : ∀ k, 0 < c k) (hN : N ≠ 0)
+    {k l : Fin 3} (hl : ∀ m, m ≠ k → c l ≤ c m) (x : State N) :
+    fixationProb (constFitness c) N k x ≤ Moran.moranFixation (c k / c l) N (x.1 k) := by
+  have hr : 0 < c k / c l := div_pos (hc k) (hc l)
+  rw [← bdFixationProb_moran hr hN (apply_le x k)]
+  refine fixationProb_le_bdFixationProb (positiveFitness_const hc) hN k
+    (isAbsorbingChain_moran hr) (fun y hy0 hyN => ?_) x
+  obtain ⟨l', hl'k, hl'⟩ := exists_ne_pos hyN
+  have hS := totalFitness_pos (positiveFitness_const hc (N := N)) (Ne.symm hl'k) hy0 hl'
+  obtain ⟨hup, hdown⟩ := moran_fractions (hc k) (hc l) hy0 hyN
+  have hsum : ∑ n ∈ univ.erase k, (y.1 n : ℝ) = N - y.1 k := by
+    have : ((∑ n, y.1 n : ℕ) : ℝ) = N := by exact_mod_cast y.2
+    rw [Nat.cast_sum, ← add_sum_erase _ _ (mem_univ k)] at this
+    linarith
+  have hSge : y.1 k * c k + ((N : ℝ) - y.1 k) * c l ≤ totalFitness (constFitness c) y := by
+    unfold totalFitness constFitness
+    rw [← add_sum_erase _ _ (mem_univ k), ← hsum, sum_mul]
+    exact add_le_add le_rfl (sum_le_sum fun n hn =>
+      mul_le_mul_of_nonneg_left (hl n (ne_of_mem_erase hn)) (Nat.cast_nonneg _))
+  have hk' : (0 : ℝ) < y.1 k := by exact_mod_cast hy0
+  have hNk : (0 : ℝ) ≤ (N : ℝ) - y.1 k := by
+    have : (y.1 k : ℝ) < N := by exact_mod_cast hyN
+    linarith
+  have hNpos : (0 : ℝ) < N := by exact_mod_cast hy0.trans hyN
+  have hD : 0 < y.1 k * c k + ((N : ℝ) - y.1 k) * c l := by have := hc k; have := hc l; positivity
+  have hfrac : (y.1 k : ℝ) * c k / totalFitness (constFitness c) y ≤
+      (y.1 k : ℝ) * c k / (y.1 k * c k + ((N : ℝ) - y.1 k) * c l) :=
+    div_le_div_of_nonneg_left (by have := hc k; positivity) hD hSge
+  rw [upProb_eq_mul, downProb_eq_mul _ _ hS.ne', hup, hdown]
+  simp only [constFitness]
+  constructor
+  · exact mul_le_mul_of_nonneg_right hfrac (div_nonneg hNk hNpos.le)
+  · exact mul_le_mul_of_nonneg_right (by linarith) (div_nonneg hk'.le hNpos.le)
+
+-- `moranFixation` in the form `(1 - r ^ (-i)) / (1 - r ^ (-N))` for `r ≠ 1`.
+theorem moranFixation_eq_zpow {r : ℝ} (hr : r ≠ 1) (N i : ℕ) :
+    Moran.moranFixation r N i = (1 - r ^ (-(i : ℤ))) / (1 - r ^ (-(N : ℤ))) := by
+  simp [Moran.moranFixation, hr, zpow_neg, zpow_natCast, inv_pow]
+
+/-- **Bounds for frequency-independent fitnesses `f > g > h > 0`.** If the types A, B and C have
+the constant fitnesses `f > g > h > 0` and `N ≠ 0`, then at every state `x = (i, j, N - i - j)`
+
+* `(1 - (f/g)^{-i}) / (1 - (f/g)^{-N}) ≤ α ≤ (1 - (f/h)^{-i}) / (1 - (f/h)^{-N})`,
+* `(1 - (g/f)^{-j}) / (1 - (g/f)^{-N}) ≤ β ≤ (1 - (g/h)^{-j}) / (1 - (g/h)^{-N})`,
+* `(1 - (h/f)^{-k}) / (1 - (h/f)^{-N}) ≤ γ ≤ (1 - (h/g)^{-k}) / (1 - (h/g)^{-N})`, `k = N - i - j`,
+
+where `α`, `β`, `γ` are the fixation probabilities `fixationProb (constFitness ![f, g, h]) N t x`
+of the types `t = 0, 1, 2`.
+
+Source: E. M. Ferreira and A. G. M. Neves, J. Math. Biol. 81 (2020), 277–314 (arXiv:1811.09552),
+Theorem 4, (35)–(37). -/
+theorem fixationProb_bounds_const {f g h : ℝ} (hh : 0 < h) (hgh : h < g) (hfg : g < f)
+    (hN : N ≠ 0) (x : State N) :
+    ((1 - (f / g) ^ (-(x.1 0 : ℤ))) / (1 - (f / g) ^ (-(N : ℤ))) ≤
+        fixationProb (constFitness ![f, g, h]) N 0 x ∧
+      fixationProb (constFitness ![f, g, h]) N 0 x ≤
+        (1 - (f / h) ^ (-(x.1 0 : ℤ))) / (1 - (f / h) ^ (-(N : ℤ)))) ∧
+    ((1 - (g / f) ^ (-(x.1 1 : ℤ))) / (1 - (g / f) ^ (-(N : ℤ))) ≤
+        fixationProb (constFitness ![f, g, h]) N 1 x ∧
+      fixationProb (constFitness ![f, g, h]) N 1 x ≤
+        (1 - (g / h) ^ (-(x.1 1 : ℤ))) / (1 - (g / h) ^ (-(N : ℤ)))) ∧
+    ((1 - (h / f) ^ (-(x.1 2 : ℤ))) / (1 - (h / f) ^ (-(N : ℤ))) ≤
+        fixationProb (constFitness ![f, g, h]) N 2 x ∧
+      fixationProb (constFitness ![f, g, h]) N 2 x ≤
+        (1 - (h / g) ^ (-(x.1 2 : ℤ))) / (1 - (h / g) ^ (-(N : ℤ)))) := by
+  have hg : 0 < g := hh.trans hgh
+  have hf : 0 < f := hg.trans hfg
+  have hc : ∀ k, 0 < (![f, g, h] : Fin 3 → ℝ) k := by
+    intro k; fin_cases k <;> simp [hf, hg, hh]
+  have hne : ∀ {a b : ℝ}, 0 < b → a ≠ b → a / b ≠ 1 := fun hb hab h' =>
+    hab ((div_eq_one_iff_eq hb.ne').mp h')
+  have key := fun (k l : Fin 3) (hl : ∀ m, m ≠ k → (![f, g, h] : Fin 3 → ℝ) m ≤
+      (![f, g, h] : Fin 3 → ℝ) l) => moranFixation_le_fixationProb_const hc hN hl x
+  have key' := fun (k l : Fin 3) (hl : ∀ m, m ≠ k → (![f, g, h] : Fin 3 → ℝ) l ≤
+      (![f, g, h] : Fin 3 → ℝ) m) => fixationProb_le_moranFixation_const hc hN hl x
+  have e0 : (![f, g, h] : Fin 3 → ℝ) 0 = f := rfl
+  have e1 : (![f, g, h] : Fin 3 → ℝ) 1 = g := rfl
+  have e2 : (![f, g, h] : Fin 3 → ℝ) 2 = h := rfl
+  refine ⟨⟨?_, ?_⟩, ⟨?_, ?_⟩, ⟨?_, ?_⟩⟩
+  · have := key 0 1 (by
+      intro m hm; fin_cases m <;> simp [hgh.le] at hm ⊢)
+    rw [e0, e1] at this
+    rwa [moranFixation_eq_zpow (hne hg hfg.ne')] at this
+  · have := key' 0 2 (by
+      intro m hm; fin_cases m <;> simp [hgh.le] at hm ⊢)
+    rw [e0, e2] at this
+    rwa [moranFixation_eq_zpow (hne hh (hgh.trans hfg).ne')] at this
+  · have := key 1 0 (by
+      intro m hm; fin_cases m <;> simp [(hgh.trans hfg).le] at hm ⊢)
+    rw [e1, e0] at this
+    rwa [moranFixation_eq_zpow (hne hf hfg.ne)] at this
+  · have := key' 1 2 (by
+      intro m hm; fin_cases m <;> simp [(hgh.trans hfg).le] at hm ⊢)
+    rw [e1, e2] at this
+    rwa [moranFixation_eq_zpow (hne hh hgh.ne')] at this
+  · have := key 2 0 (by
+      intro m hm; fin_cases m <;> simp [hfg.le] at hm ⊢)
+    rw [e2, e0] at this
+    rwa [moranFixation_eq_zpow (hne hf (hgh.trans hfg).ne)] at this
+  · have := key' 2 1 (by
+      intro m hm; fin_cases m <;> simp [hfg.le] at hm ⊢)
+    rw [e2, e1] at this
+    rwa [moranFixation_eq_zpow (hne hg hgh.ne)] at this
 
 
 end Domains.Biology.Ecology.ThreeStrategyMoran
