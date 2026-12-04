@@ -1,3 +1,7 @@
+---
+declaration: class
+---
+
 # Two-truncated quasi-category
 
 A two-truncated quasi-category is a two-truncated simplicial set $V$ with

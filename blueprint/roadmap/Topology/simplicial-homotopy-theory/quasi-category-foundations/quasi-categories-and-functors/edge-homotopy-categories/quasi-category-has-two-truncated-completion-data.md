@@ -1,3 +1,7 @@
+---
+declaration: instance
+---
+
 # Two-truncated completion data of a quasi-category
 
 If $C$ is a quasi-category, its two-truncation $\operatorname{trunc}_2 C$

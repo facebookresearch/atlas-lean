@@ -1,3 +1,7 @@
+---
+declaration: lemma
+---
+
 # A triangle gives composition in the edge homotopy category
 
 In a two-truncated quasi-category $V$, a composition triangle for $(f,g,h)$

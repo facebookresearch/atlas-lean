@@ -1,3 +1,7 @@
+---
+declaration: def
+---
+
 # Morphisms in the edge homotopy category
 
 Let $V$ be a two-truncated quasi-category and $a,b\in O_2(V)$. The morphism

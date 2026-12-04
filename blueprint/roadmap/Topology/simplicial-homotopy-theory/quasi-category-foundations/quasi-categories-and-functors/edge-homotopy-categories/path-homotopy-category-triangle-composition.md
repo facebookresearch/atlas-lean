@@ -1,3 +1,7 @@
+---
+declaration: lemma
+---
+
 # A triangle gives composition in the path homotopy category
 
 For any two-truncated simplicial set $V$, a composition triangle for $(f,g,h)$

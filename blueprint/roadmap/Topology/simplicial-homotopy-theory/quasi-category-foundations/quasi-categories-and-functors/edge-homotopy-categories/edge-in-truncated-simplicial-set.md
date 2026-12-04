@@ -1,3 +1,7 @@
+---
+declaration: structure
+---
+
 # An edge with specified endpoints
 
 Let $V$ be a two-truncated simplicial set and $x,y\in V_0$. An edge from $x$ to

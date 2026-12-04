@@ -1,3 +1,7 @@
+---
+declaration: abbrev
+---
+
 # Truncated simplicial set
 
 Fix a universe $\mathcal U$ and $n\in\mathbb N$. An $n$-truncated simplicial set is a

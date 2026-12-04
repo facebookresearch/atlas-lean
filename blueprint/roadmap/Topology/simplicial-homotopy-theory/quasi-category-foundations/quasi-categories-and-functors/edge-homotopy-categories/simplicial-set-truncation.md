@@ -1,3 +1,7 @@
+---
+declaration: abbrev
+---
+
 # Truncation of a simplicial set
 
 For $n\in\mathbb N$, the truncation functor $\operatorname{trunc}_n$ sends a

@@ -1,3 +1,7 @@
+---
+declaration: lemma
+---
+
 # Functors from the native path homotopy category are determined on edges
 
 Let $V$ be any two-truncated simplicial set and $D$ an ordinary category.

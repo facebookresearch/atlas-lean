@@ -1,3 +1,7 @@
+---
+declaration: def
+---
+
 # Constructing a functor from the native path homotopy category
 
 Let $V$ be any two-truncated simplicial set and $D$ an ordinary category.
