@@ -4,3 +4,5 @@ Categories of topological spaces and their limits and colimits, compact Hausdorf
 
 - [Compact-open homotopy pullbacks](compact-open-homotopy-pullbacks/README.md)
 - [Filtered closed-embedding colimits](is-closed-embedding-of-filtered-of-is-cl.md)
+
+- [Category of topological pairs](category-of-topological-pairs/README.md)

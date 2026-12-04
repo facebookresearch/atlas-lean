@@ -75,3 +75,5 @@
 - [Free Mod Desc comp](free-mod-desc-comp.md)
 - [Free Mod map desc](free-mod-map-desc.md)
 - [Free Modι tensor](free-mod-tensor.md)
+
+- [Subspace chains as a one-member subordinate complex](singular-subspace-chain-comparisons/README.md)

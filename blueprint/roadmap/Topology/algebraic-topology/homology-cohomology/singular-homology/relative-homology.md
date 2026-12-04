@@ -6,8 +6,13 @@ Let $X$ be a topological space and $A \subseteq X$ a subspace. The chain map ind
 
 The singular simplices of A form a subbasis of those of X, and the alternating boundary preserves their span. The degreewise cokernel is the stated quotient group, and its induced differential is exactly the quotient boundary. Mapping cycles by a map of pairs descends to the homology quotient.
 
+The integral comparisons specialize the native singular chain construction to the category of abelian groups and a universe lift of the integer group. They identify its unnormalized simplex summands, alternating differential, and continuous-map action with the displayed classical complex. For a literal subspace, the native inclusion has exactly the simplex subbasis above; the categorical cokernel comparison identifies the relative chain object with this quotient.
+
+The homology comparison then identifies every induced map with the map on cycle classes, including degree zero. The native empty-pair natural isomorphism identifies the absolute singular homology functor with the relative construction for its empty source. This source is PEmpty; a literal empty subtype is canonically isomorphic to it as a pair, rather than definitionally equal.
+
 ## Depends on
 
+- [The integral absolute and relative induced-map dictionary](integral-native-model-comparisons/integral-relative-homology-map-dictionary.md)
 - [Singular chain complex functor](../singular-chain-complex-functor.md)
 - [Chain complexes of abelian groups](../../../../CategoryTheory/homological-algebra/complexes-and-homology/canonical-cycles-image-and-homology-sequences/chain-complex-methods/chain-complex.md)
 - [Homology of a chain complex](../../../../CategoryTheory/homological-algebra/complexes-and-homology/canonical-cycles-image-and-homology-sequences/chain-complex-methods/homology-group-chain-complex.md)
@@ -20,7 +25,3 @@ The singular simplices of A form a subbasis of those of X, and the alternating b
 ## Sources
 
 - Allen Hatcher, Algebraic Topology, Cambridge University Press, 2002 — [source edition](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf), §2.1, relative singular homology.
-
-## Expansion
-
-- Construct the inclusion-induced singular chain map, verify that its image is the stated singular subcomplex, and identify the induced maps on absolute homology and on the quotient homology groups with the singular homology functors. Preserve the stated integral coefficient convention.
