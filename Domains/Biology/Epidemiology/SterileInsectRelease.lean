@@ -15,6 +15,7 @@ import Mathlib.Analysis.Calculus.Deriv.Mul
 import Mathlib.Analysis.Calculus.Deriv.MeanValue
 import Mathlib.Analysis.SpecialFunctions.ExpDeriv
 import Mathlib.Analysis.Normed.Group.Bounded
+import Mathlib.Analysis.ODE.Gronwall
 import MathlibExt.Analysis.ODE.FeedbackRatioBound
 
 /-!
@@ -446,36 +447,14 @@ private theorem le_exp_mul_sub {V V' : ℝ → ℝ} {a T : ℝ} (hT : 0 ≤ T)
     (hV : ∀ t, 0 ≤ t → HasDerivWithinAt V (V' t) (Ici 0) t)
     (hb : ∀ t, T ≤ t → V' t ≤ -a * V t) {t : ℝ} (ht : T ≤ t) :
     V t ≤ exp (-a * (t - T)) * V T := by
-  have hanti : AntitoneOn (fun τ => exp (a * τ) * V τ) (Ici T) := by
-    refine antitoneOn_of_hasDerivWithinAt_nonpos (convex_Ici T)
-      (f' := fun τ => exp (a * τ) * (a * 1) * V τ + exp (a * τ) * V' τ) ?_ ?_ ?_
-    · intro x hx
-      have hx0 : 0 ≤ x := hT.trans hx
-      have he : HasDerivAt (fun τ => exp (a * τ)) (exp (a * x) * (a * 1)) x :=
-        ((hasDerivAt_id' x).const_mul a).exp
-      exact he.continuousAt.continuousWithinAt.mul
-        ((hV x hx0).continuousWithinAt.mono (Ici_subset_Ici.2 hT))
-    · intro x hx
-      rw [interior_Ici] at hx ⊢
-      have hx0 : 0 ≤ x := hT.trans hx.le
-      have he : HasDerivAt (fun τ => exp (a * τ)) (exp (a * x) * (a * 1)) x :=
-        ((hasDerivAt_id' x).const_mul a).exp
-      exact he.hasDerivWithinAt.mul
-        ((hV x hx0).mono (Ioi_subset_Ici_self.trans (Ici_subset_Ici.2 hT)))
-    · intro x hx
-      rw [interior_Ici] at hx
-      have h1 := hb x hx.le
-      have h2 := exp_pos (a * x)
-      have h3 := mul_le_mul_of_nonneg_left h1 h2.le
-      nlinarith
-  have h := hanti (Set.mem_Ici.2 le_rfl) ht ht
-  have hV : V t = exp (-(a * t)) * (exp (a * t) * V t) := by
-    rw [← mul_assoc, ← exp_add]; simp
-  calc V t = exp (-(a * t)) * (exp (a * t) * V t) := hV
-    _ ≤ exp (-(a * t)) * (exp (a * T) * V T) :=
-        mul_le_mul_of_nonneg_left h (exp_pos _).le
-    _ = exp (-a * (t - T)) * V T := by
-        rw [← mul_assoc, ← exp_add, show -(a * t) + a * T = -a * (t - T) by ring]
+  have h := le_gronwallBound_of_liminf_deriv_right_le (f := V) (f' := V') (δ := V T) (K := -a)
+    (ε := 0) (a := T) (b := t)
+    (fun x hx => (hV x (hT.trans hx.1)).continuousWithinAt.mono fun y hy => hT.trans hy.1)
+    (fun x hx _r hr =>
+      ((hV x (hT.trans hx.1)).mono (Ici_subset_Ici.2 (hT.trans hx.1))).liminf_right_slope_le hr)
+    le_rfl (fun x hx => by simpa using hb x hx.1) t ⟨ht, le_rfl⟩
+  rw [gronwallBound_ε0] at h
+  linarith [mul_comm (V T) (exp (-a * (t - T)))]
 
 private theorem aquaticField_le (p : Params) {E F : ℝ} (hE : 0 ≤ E) (hF : 0 ≤ F) :
     aquaticField p E F ≤ p.βE * F - (p.νE + p.δE) * E := by
