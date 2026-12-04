@@ -13,11 +13,10 @@ public import MathlibExt.CategoryTheory.Sites.RegularMapDescent
 /-!
 # Open-cover sites of regular polydisc bodies
 
-Local regularity is checked on centered polydisc inclusions, and those inclusions and their
-native inverses on their open images are regular. These geometric hypotheses realize the
-abstract regular-map descent interface. The resulting covers are actual jointly-surjective
-open embeddings with regular inverses. The objects are reduced bodies only; this is not a
-site of formal thickenings or of Taylor-generated holomorphic maps.
+For a chosen regularity theory, centered polydisc inclusions supply neighborhoods on which
+regularity can be checked. Inclusions and their inverses on their open images are regular.
+The resulting covers are jointly-surjective open embeddings with regular inverses. The objects
+are reduced bodies only, not formal thickenings or Taylor-generated holomorphic maps.
 -/
 
 @[expose] public section
@@ -30,16 +29,14 @@ namespace SyntheticDifferentialGeometry.Polydisc
 
 universe u w
 
-variable {𝕜 : Type u} [NontriviallyNormedField 𝕜] [MapClass 𝕜]
+variable {𝕜 : Type u} [NontriviallyNormedField 𝕜]
 
-/-- Locality and inverse regularity for a polydisc map class. `IsInverse hf` is a chosen
-predicate on the native inverse, on its open range, of an open embedding `f`. The laws are:
-a point map that is regular after a positive-radius centered inclusion around every point is
-regular; for `IsInverse hf`, composing that inverse with a regular map landing in the range of
-`f` is regular; centered inclusions are regular; and their native inverses satisfy
-`IsInverse`. -/
-class LocalMapClass (𝕜 : Type u) [NontriviallyNormedField 𝕜] [MapClass 𝕜] where
-  /-- Predicate selecting regular inverses on the native open range homeomorphism. -/
+/-- Locality and inverse regularity for a chosen polydisc map class `D`. `IsInverse hf` is a
+predicate on the inverse, on its open range, of an open embedding `f`. Regularity after centered
+inclusions around every point implies regularity; a selected inverse preserves regular maps
+landing in its range; and centered inclusions and their inverses have the stated regularity. -/
+class LocalMapClass (D : MapClass 𝕜) where
+  /-- Predicate selecting regular inverses on the open range homeomorphism. -/
   IsInverse : {P Q : Polydisc 𝕜} → {f : P.toOpen → Q.toOpen} →
     Topology.IsOpenEmbedding f → Prop
   /-- Regularity after local centered parametrizations implies global regularity. -/
@@ -47,40 +44,46 @@ class LocalMapClass (𝕜 : Type u) [NontriviallyNormedField 𝕜] [MapClass �
     (∀ x, ∃ (c : P.Ambient) (r : ℝ) (hr : 0 < r)
       (hsub : (centered c r hr).carrier ⊆ P.carrier),
       x ∈ Set.range (centeredInclusionFun P c r hr hsub) ∧
-        MapClass.IsMap (f ∘ centeredInclusionFun P c r hr hsub)) → MapClass.IsMap f
+        D.IsMap (f ∘ centeredInclusionFun P c r hr hsub)) → D.IsMap f
   /-- Inverses preserve regularity of maps landing in the embedding's image. -/
   inverse_comp_mem : ∀ {P Q R : Polydisc 𝕜} {f : P.toOpen → Q.toOpen}
     (hf : Topology.IsOpenEmbedding f) {g : R.toOpen → Q.toOpen},
-    IsInverse hf → MapClass.IsMap g → (hRange : ∀ x, g x ∈ Set.range f) →
-      MapClass.IsMap (fun x ↦ hf.toHomeomorph.symm ⟨g x, hRange x⟩)
+    IsInverse hf → D.IsMap g → (hRange : ∀ x, g x ∈ Set.range f) →
+      D.IsMap (fun x ↦ hf.toHomeomorph.symm ⟨g x, hRange x⟩)
   /-- Centered inclusions are regular whenever their positive-radius bodies are contained. -/
   inclusion_mem : ∀ (P : Polydisc 𝕜) (c : P.Ambient) (r : ℝ) (hr : 0 < r)
     (hsub : (centered c r hr).carrier ⊆ P.carrier),
-    MapClass.IsMap (centeredInclusionFun P c r hr hsub)
-  /-- The native inverse of each centered inclusion is regular on its open image. -/
+    D.IsMap (centeredInclusionFun P c r hr hsub)
+  /-- The inverse of each centered inclusion is regular on its open image. -/
   inclusion_inverse_mem : ∀ (P : Polydisc 𝕜) (c : P.Ambient) (r : ℝ) (hr : 0 < r)
     (hsub : (centered c r hr).carrier ⊆ P.carrier),
     IsInverse (centeredInclusionFun_isOpenEmbedding P c r hr hsub)
 
-variable [LocalMapClass 𝕜]
+section Inclusions
+
+variable {D : MapClass 𝕜} [LocalMapClass D]
 
 /-- The regular centered-polydisc inclusion, leaving coordinates unchanged, for `r > 0`
 and a specified containment in `P.carrier`. -/
-def centeredInclusion (P : Polydisc 𝕜) (c : P.Ambient) (r : ℝ) (hr : 0 < r)
-    (hsub : (centered c r hr).carrier ⊆ P.carrier) : centered c r hr ⟶ P :=
+def centeredInclusion (P : RegularPolydisc D) (c : P.Ambient) (r : ℝ) (hr : 0 < r)
+    (hsub : (centered c r hr).carrier ⊆ P.carrier) :
+    RegularPolydisc.ofPolydisc D (centered c r hr) ⟶ P :=
   homMk (centeredInclusionFun P c r hr hsub) (LocalMapClass.inclusion_mem P c r hr hsub)
 
-/-- Spatial regular-map presentation of the polydisc category. Regularity is `MapClass.IsMap`,
-realization keeps the exact point function, the distinguished open embeddings are the
-topological open embeddings whose native inverse satisfies `LocalMapClass.IsInverse`, and the
-basis is the native morphism property generated by the centered inclusions. -/
-def localMapStructure : LocalMapStructure (toTopCat (𝕜 := 𝕜)) where
-  IsRegular := MapClass.IsMap
+end Inclusions
+
+variable (D : MapClass 𝕜) [LocalMapClass D]
+
+/-- The spatial presentation of `RegularPolydisc D`: regularity is `D.IsMap`, realization
+retains the point function, distinguished embeddings have an inverse satisfying
+`LocalMapClass.IsInverse`, and centered inclusions generate the neighborhood basis. -/
+def localMapStructure : LocalMapStructure (toTopCat D) where
+  IsRegular := D.IsMap
   map_regular f := isMap_hom f
   ofRegular f hf := homMk f hf
   map_ofRegular _ _ _ := rfl
-  OpenEmbeddings := fun {P Q} f ↦ ∃ hf : Topology.IsOpenEmbedding f,
-    LocalMapClass.IsInverse (P := P) (Q := Q) hf
+  OpenEmbeddings := fun P Q f ↦ ∃ hf : Topology.IsOpenEmbedding f,
+    LocalMapClass.IsInverse (D := D) (P := P) (Q := Q) hf
   open_embedding f h := by
     obtain ⟨hf, hinv⟩ := h
     exact {
@@ -88,7 +91,7 @@ def localMapStructure : LocalMapStructure (toTopCat (𝕜 := 𝕜)) where
       inverse_comp_regular := fun g hRange ↦
         LocalMapClass.inverse_comp_mem hf hinv (isMap_hom g) hRange }
   Basis := MorphismProperty.ofHoms (fun d :
-    (Σ (P : Polydisc 𝕜) (c : P.Ambient) (r : ℝ),
+    (Σ (P : RegularPolydisc D) (c : P.Ambient) (r : ℝ),
       {hr : 0 < r // (centered c r hr).carrier ⊆ P.carrier}) ↦
     centeredInclusion d.1 d.2.1 d.2.2.1 d.2.2.2.1 d.2.2.2.2)
   basis_open f hf := by
@@ -97,9 +100,9 @@ def localMapStructure : LocalMapStructure (toTopCat (𝕜 := 𝕜)) where
       LocalMapClass.inclusion_inverse_mem P c r hr hsub⟩
   basis_neighborhood P s hs x hx := by
     obtain ⟨r, hr, hsub, hx', hs'⟩ := exists_centeredInclusion_of_isOpen P hs hx
-    exact ⟨centered x.1 r hr, centeredInclusion P x.1 r hr hsub,
+    exact ⟨RegularPolydisc.ofPolydisc D (centered x.1 r hr), centeredInclusion P x.1 r hr hsub,
       MorphismProperty.ofHoms.mk (⟨P, x.1, r, hr, hsub⟩ :
-        Σ (Q : Polydisc 𝕜) (c : Q.Ambient) (r : ℝ),
+        Σ (Q : RegularPolydisc D) (c : Q.Ambient) (r : ℝ),
           {hr : 0 < r // (centered c r hr).carrier ⊆ Q.carrier}), hx', hs'⟩
   local_regular f hlocal := by
     apply LocalMapClass.local_mem
@@ -107,17 +110,15 @@ def localMapStructure : LocalMapStructure (toTopCat (𝕜 := 𝕜)) where
     obtain ⟨U, k, ⟨⟨P, c, r, hr, hsub⟩⟩, hx, hreg⟩ := hlocal x
     exact ⟨c, r, hr, hsub, hx, hreg⟩
 
-/-- The topology on polydisc bodies generated by jointly surjective families of open embeddings
-whose native inverses satisfy `LocalMapClass.IsInverse`. The base change of such a family along
-`g` consists of the distinguished open embeddings `k` for which `k ≫ g` factors through a member
-of the family; no categorical pullbacks are assumed. -/
-def bodyTopology : GrothendieckTopology (Polydisc 𝕜) :=
-  (localMapStructure (𝕜 := 𝕜)).openTopology
+/-- The topology on `RegularPolydisc D` generated by jointly surjective families of open
+embeddings whose inverses satisfy `LocalMapClass.IsInverse`. Base-change refinements consist of
+regular open embeddings whose composites factor through a member; no pullbacks are assumed. -/
+def bodyTopology : GrothendieckTopology (RegularPolydisc D) := (localMapStructure D).openTopology
 
-instance : (bodyTopology (𝕜 := 𝕜)).Subcanonical :=
-  inferInstanceAs (localMapStructure (𝕜 := 𝕜)).openTopology.Subcanonical
+instance : (bodyTopology D).Subcanonical :=
+  inferInstanceAs (localMapStructure D).openTopology.Subcanonical
 
-/-- Sheaves of types in universe `w` on the polydisc body site `bodyTopology`. -/
-abbrev BodySheaf := Sheaf (bodyTopology (𝕜 := 𝕜)) (Type w)
+/-- Sheaves of types in universe `w` on the polydisc body site for the selected regularity `D`. -/
+abbrev BodySheaf := Sheaf (bodyTopology D) (Type w)
 
 end SyntheticDifferentialGeometry.Polydisc

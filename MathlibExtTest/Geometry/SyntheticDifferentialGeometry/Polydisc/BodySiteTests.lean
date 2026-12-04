@@ -45,39 +45,44 @@ example {n : ℕ} (i : Fin (n + 1)) (a : 𝕜) (x : Fin n → 𝕜) (j : Fin n) 
     Function.update (i.insertNth (α := fun _ ↦ 𝕜) a x) (i.succAbove j) y =
       i.insertNth (α := fun _ ↦ 𝕜) a (Function.update x j y) :=
   (Fin.insertNth_update (α := fun _ ↦ 𝕜) i a j y x).symm
-variable [MapClass 𝕜]
-example [ConstantMapClass 𝕜] : HasTerminal (Polydisc 𝕜) := inferInstance
-example [ProductMapClass 𝕜] : HasBinaryProducts (Polydisc 𝕜) := inferInstance
+variable (D : MapClass 𝕜)
+example [ConstantMapClass D] : HasTerminal (RegularPolydisc D) := inferInstance
+example [ProductMapClass D] : HasBinaryProducts (RegularPolydisc D) := inferInstance
 end WeakHypotheses
 
-private abbrev leftDisc : Polydisc ℂ := centered (fun _ : Fin 1 ↦ 2) 1 (by norm_num)
-private abbrev rightDisc : Polydisc ℂ := centered (Fin.cases 3 (fun _ : Fin 1 ↦ 5)) 1 (by norm_num)
+private abbrev complexZero : HolomorphicPolydisc := Polydisc.zero ℂ
+private abbrev complexProduct (P Q : HolomorphicPolydisc) : HolomorphicPolydisc :=
+  Polydisc.product P Q
 
-example : (product leftDisc rightDisc).dimension = 3 := rfl
+
+private abbrev leftDisc : HolomorphicPolydisc := centered (fun _ : Fin 1 ↦ 2) 1 (by norm_num)
+private abbrev rightDisc : HolomorphicPolydisc := centered (Fin.cases 3 (fun _ : Fin 1 ↦ 5)) 1 (by norm_num)
+
+example : (complexProduct leftDisc rightDisc).dimension = 3 := rfl
 example : productMerge leftDisc rightDisc (leftDisc.center, rightDisc.center) 0 = 2 := by
   exact productMerge_castAdd leftDisc rightDisc leftDisc.center rightDisc.center 0
 example : productMerge leftDisc rightDisc (leftDisc.center, rightDisc.center) 1 = 3 := by
   exact productMerge_natAdd leftDisc rightDisc leftDisc.center rightDisc.center 0
 example : productMerge leftDisc rightDisc (leftDisc.center, rightDisc.center) 2 = 5 := by
   exact productMerge_natAdd leftDisc rightDisc leftDisc.center rightDisc.center 1
-example : productRight (zero ℂ) rightDisc
-    (productMerge (zero ℂ) rightDisc ((zero ℂ).center, rightDisc.center)) 1 = 5 := by
-  exact productMerge_natAdd (zero ℂ) rightDisc (zero ℂ).center rightDisc.center 1
+example : productRight (complexZero) rightDisc
+    (productMerge (complexZero) rightDisc ((complexZero).center, rightDisc.center)) 1 = 5 := by
+  exact productMerge_natAdd (complexZero) rightDisc (complexZero).center rightDisc.center 1
 example : productLeft leftDisc rightDisc
     (productMerge leftDisc rightDisc (leftDisc.center, rightDisc.center)) 0 = 2 := by
   exact productMerge_castAdd leftDisc rightDisc leftDisc.center rightDisc.center 0
-example (z : (product leftDisc rightDisc).Ambient) :
+example (z : (complexProduct leftDisc rightDisc).Ambient) :
     productMerge leftDisc rightDisc (productLeft _ _ z, productRight _ _ z) = z :=
   productMerge_left_right _ _ z
 example : (unit ℂ 2).dimension = 2 := rfl
 example : (unit ℂ 2).radius 1 = 1 := rfl
-example : zero ℂ = unit ℂ 0 := rfl
+example : complexZero = unit ℂ 0 := rfl
 
-private def atCenter (P : Polydisc ℂ) : zero ℂ ⟶ P :=
-  homMk (fun _ ↦ P.centerPoint) (ConstantMapClass.const_mem (zero ℂ) P P.centerPoint)
+private def atCenter (P : HolomorphicPolydisc) : complexZero ⟶ P :=
+  homMk (fun _ ↦ P.centerPoint) (ConstantMapClass.const_mem (complexZero) P P.centerPoint)
 
 example : (productLift (atCenter leftDisc) (atCenter rightDisc)
-      ((zero ℂ).centerPoint)).1 2 = 5 := by
+      ((complexZero).centerPoint)).1 2 = 5 := by
   exact productMerge_natAdd leftDisc rightDisc leftDisc.center rightDisc.center 1
 example : productLift (atCenter leftDisc) (atCenter rightDisc) ≫ productFst _ _ =
     atCenter leftDisc := productLift_fst _ _
@@ -85,17 +90,17 @@ example : productLift (atCenter leftDisc) (atCenter rightDisc) ≫ productSnd _ 
     atCenter rightDisc := productLift_snd _ _
 example : IsLimit (BinaryFan.mk (productFst leftDisc rightDisc) (productSnd leftDisc rightDisc)) :=
   productIsBinaryProduct _ _
-example (f g : zero ℂ ⟶ product leftDisc rightDisc)
+example (f g : complexZero ⟶ complexProduct leftDisc rightDisc)
     (h₁ : f ≫ productFst _ _ = g ≫ productFst _ _)
     (h₂ : f ≫ productSnd _ _ = g ≫ productSnd _ _) : f = g :=
   product_hom_ext h₁ h₂
-example : toZero leftDisc leftDisc.centerPoint = (zero ℂ).centerPoint := rfl
-example : IsTerminal (zero ℂ) := zeroIsTerminal
-example : HasFiniteProducts (Polydisc ℂ) := inferInstance
-example : HasFiniteProducts (Polydisc ℝ) := inferInstance
+example : toZero leftDisc leftDisc.centerPoint = (complexZero).centerPoint := rfl
+example : IsTerminal (complexZero) := zeroIsTerminal
+example : HasFiniteProducts (HolomorphicPolydisc) := inferInstance
+example : HasFiniteProducts (SmoothPolydisc) := inferInstance
 
-private abbrev disc : Polydisc ℂ := centered (0 : Fin 1 → ℂ) 1 (by norm_num)
-private abbrev small : Polydisc ℂ := centered (0 : Fin 1 → ℂ) (1 / 2) (by norm_num)
+private abbrev disc : HolomorphicPolydisc := centered (0 : Fin 1 → ℂ) 1 (by norm_num)
+private abbrev small : HolomorphicPolydisc := centered (0 : Fin 1 → ℂ) (1 / 2) (by norm_num)
 private lemma small_subset : small.carrier ⊆ disc.carrier := by
   intro z hz
   have hz' := (mem_carrier small z).mp hz
@@ -104,12 +109,12 @@ private lemma small_subset : small.carrier ⊆ disc.carrier := by
   exact (hz' i).trans (by norm_num)
 private def inclusion : small ⟶ disc :=
   centeredInclusion disc 0 (1 / 2) (by norm_num) small_subset
-private lemma inclusion_open : (localMapStructure (𝕜 := ℂ)).OpenEmbeddings inclusion :=
+private lemma inclusion_open : (localMapStructure Holomorphic.complexMapClass).OpenEmbeddings inclusion :=
   ⟨centeredInclusionFun_isOpenEmbedding disc 0 (1 / 2) (by norm_num) small_subset,
     LocalMapClass.inclusion_inverse_mem disc 0 (1 / 2) (by norm_num) small_subset⟩
-private theorem inclusionData : RegularOpenEmbedding (toTopCat (𝕜 := ℂ))
-    (localMapStructure (𝕜 := ℂ)).IsRegular inclusion :=
-  (localMapStructure (𝕜 := ℂ)).open_embedding inclusion inclusion_open
+private theorem inclusionData : RegularOpenEmbedding (toTopCat Holomorphic.complexMapClass)
+    (localMapStructure Holomorphic.complexMapClass).IsRegular inclusion :=
+  (localMapStructure Holomorphic.complexMapClass).open_embedding inclusion inclusion_open
 
 example (x : small.toOpen) : inclusionData.isOpenEmbedding.toHomeomorph.symm
     ⟨inclusion x, ⟨x, rfl⟩⟩ = x :=
@@ -117,43 +122,43 @@ example (x : small.toOpen) : inclusionData.isOpenEmbedding.toHomeomorph.symm
 example (y : Set.range inclusion) : inclusion
     (inclusionData.isOpenEmbedding.toHomeomorph.symm y) = y.1 :=
   congrArg Subtype.val (inclusionData.isOpenEmbedding.toHomeomorph.apply_symm_apply y)
-example : LocalMapClass.IsInverse
+example : LocalMapClass.IsInverse (D := Holomorphic.complexMapClass)
     (centeredInclusionFun_isOpenEmbedding disc 0 (1 / 2) (by norm_num) small_subset) :=
   LocalMapClass.inclusion_inverse_mem disc 0 (1 / 2) (by norm_num) small_subset
-example : MapClass.IsMap (productFstFun leftDisc rightDisc) :=
+example : Holomorphic.complexMapClass.IsMap (productFstFun leftDisc rightDisc) :=
   ProductMapClass.fst_mem _ _
-example : MDifferentiable (modelWithCornersSelf ℂ (product leftDisc rightDisc).Ambient)
+example : MDifferentiable (modelWithCornersSelf ℂ (complexProduct leftDisc rightDisc).Ambient)
     (modelWithCornersSelf ℂ leftDisc.Ambient) (productFst leftDisc rightDisc) :=
   isMap_hom (productFst leftDisc rightDisc)
 
-private lemma basis_covering {𝕜 : Type*} [NontriviallyNormedField 𝕜] [MapClass 𝕜]
-    [LocalMapClass 𝕜] (P : Polydisc 𝕜) :
-    (localMapStructure (𝕜 := 𝕜)).IsOpenCovering
-      (fun U (f : U ⟶ P) ↦ (localMapStructure (𝕜 := 𝕜)).Basis f) := by
+private lemma basis_covering {𝕜 : Type*} [NontriviallyNormedField 𝕜]
+    (D : MapClass 𝕜) [LocalMapClass D] (P : RegularPolydisc D) :
+    (localMapStructure D).IsOpenCovering
+      (fun U (f : U ⟶ P) ↦ (localMapStructure D).Basis f) := by
   constructor
   · apply (Presieve.mem_comap_jointlySurjectivePrecoverage_iff
-      (toTopCat (𝕜 := 𝕜) ⋙ forget TopCat)).mpr
+      (toTopCat D ⋙ forget TopCat)).mpr
     intro x
-    obtain ⟨U, k, hk, hx, _⟩ := (localMapStructure (𝕜 := 𝕜)).basis_neighborhood P
+    obtain ⟨U, k, hk, hx, _⟩ := (localMapStructure D).basis_neighborhood P
       Set.univ isOpen_univ x (Set.mem_univ x)
     exact ⟨U, k, hk, hx⟩
   · intro U f hf
-    exact (localMapStructure (𝕜 := 𝕜)).basis_open f hf
+    exact (localMapStructure D).basis_open f hf
 
-private def cover : Presieve disc := fun _ f ↦ (localMapStructure (𝕜 := ℂ)).Basis f
-private lemma cover_mem : (localMapStructure (𝕜 := ℂ)).IsOpenCovering cover := basis_covering disc
+private def cover : Presieve disc := fun _ f ↦ (localMapStructure Holomorphic.complexMapClass).Basis f
+private lemma cover_mem : (localMapStructure Holomorphic.complexMapClass).IsOpenCovering cover := basis_covering Holomorphic.complexMapClass disc
 example : cover inclusion :=
   MorphismProperty.ofHoms.mk (⟨disc, 0, 1 / 2, by norm_num, small_subset⟩ :
-    Σ (Q : Polydisc ℂ) (c : Q.Ambient) (r : ℝ),
+    Σ (Q : HolomorphicPolydisc) (c : Q.Ambient) (r : ℝ),
       {hr : 0 < r // (centered c r hr).carrier ⊆ Q.carrier})
 
-example : Sieve.generate cover ∈ bodyTopology (𝕜 := ℂ) disc :=
-  (localMapStructure (𝕜 := ℂ)).generate_mem_openTopology cover cover_mem
-example : (bodyTopology (𝕜 := ℂ)).Subcanonical := inferInstance
-example : (bodyTopology (𝕜 := ℝ)).Subcanonical := inferInstance
-example : (bodyTopology (𝕜 := ℂ)).uliftYoneda.{1}.FullyFaithful :=
-  (bodyTopology (𝕜 := ℂ)).fullyFaithfulUliftYoneda.{1}
-example (S : BodySheaf.{0, 1} (𝕜 := ℂ)) : (Polydisc ℂ)ᵒᵖ ⥤ Type 1 := S.obj
+example : Sieve.generate cover ∈ bodyTopology Holomorphic.complexMapClass disc :=
+  (localMapStructure Holomorphic.complexMapClass).generate_mem_openTopology cover cover_mem
+example : (bodyTopology Holomorphic.complexMapClass).Subcanonical := inferInstance
+example : (bodyTopology Smooth.realMapClass).Subcanonical := inferInstance
+example : (bodyTopology Holomorphic.complexMapClass).uliftYoneda.{1}.FullyFaithful :=
+  (bodyTopology Holomorphic.complexMapClass).fullyFaithfulUliftYoneda.{1}
+example (S : BodySheaf.{0, 1} Holomorphic.complexMapClass) : (HolomorphicPolydisc)ᵒᵖ ⥤ Type 1 := S.obj
 
 private def quarter : disc.toOpen := ⟨fun _ ↦ ((1 / 4 : ℝ) : ℂ), by
   apply (mem_carrier disc _).mpr
@@ -217,16 +222,16 @@ example : Holomorphic.HolomorphicFunction.ambientExtension disc square quarter.1
 example : DifferentiableOn ℂ (Holomorphic.HolomorphicFunction.ambientExtension disc square)
     disc.carrier := Holomorphic.HolomorphicFunction.differentiableOn_ambientExtension _ _
 example : (Holomorphic.HolomorphicFunction.zeroAlgEquiv.symm (7 : ℂ) :
-    (zero ℂ).toOpen → ℂ) (zero ℂ).centerPoint = 7 :=
+    (complexZero).toOpen → ℂ) (complexZero).centerPoint = 7 :=
   Holomorphic.HolomorphicFunction.zeroAlgEquiv_symm_apply _ _
 example : Holomorphic.HolomorphicFunction.zeroAlgEquiv
     (Holomorphic.HolomorphicFunction.zeroAlgEquiv.symm (7 : ℂ)) = 7 := by simp
 example {A : Type*} [Semiring A] [Algebra ℂ A]
-    (f g : Holomorphic.HolomorphicFunction (zero ℂ) →ₐ[ℂ] A) : f = g :=
+    (f g : Holomorphic.HolomorphicFunction (complexZero) →ₐ[ℂ] A) : f = g :=
   Holomorphic.HolomorphicFunction.zero_algHom_ext f g
 
-private def pointMap : zero ℂ ⟶ disc :=
-  homMk (fun _ ↦ quarter) (ConstantMapClass.const_mem (zero ℂ) disc quarter)
+private def pointMap : complexZero ⟶ disc :=
+  homMk (fun _ ↦ quarter) (ConstantMapClass.const_mem (complexZero) disc quarter)
 example : toZero disc ≫ pointMap =
     homMk (fun _ ↦ quarter) (ConstantMapClass.const_mem disc disc quarter) :=
   hom_ext fun _ ↦ rfl
@@ -254,9 +259,9 @@ private def sections : cover.FamilyOfElements Holomorphic.HolomorphicFunction.pr
 private lemma sections_compatible : sections.Compatible :=
   Presieve.is_compatible_of_exists_amalgamation sections ⟨square, fun _ _ _ ↦ rfl⟩
 
-example : (localMapStructure (𝕜 := ℂ)).gluedFunction
+example : (localMapStructure Holomorphic.complexMapClass).gluedFunction
     Holomorphic.HolomorphicFunction.descentData cover_mem sections quarter = (1 / 16 : ℂ) := by
-  let c := (localMapStructure (𝕜 := ℂ)).chosenCoverPoint cover_mem quarter
+  let c := (localMapStructure Holomorphic.complexMapClass).chosenCoverPoint cover_mem quarter
   have hpoint : c.2.1 c.2.2.val = quarter := c.2.2.property.2
   calc
     _ = (square : disc.toOpen → ℂ) (c.2.1 c.2.2.val) := rfl
@@ -264,10 +269,10 @@ example : (localMapStructure (𝕜 := ℂ)).gluedFunction
     _ = _ := by change ((1 / 4 : ℝ) : ℂ) * ((1 / 4 : ℝ) : ℂ) = 1 / 16; push_cast; norm_num
 example : cover.IsSheafFor Holomorphic.HolomorphicFunction.presheaf :=
   Holomorphic.HolomorphicFunction.isSheafFor_of_isOpenCovering cover_mem
-example : Presieve.IsSheaf (bodyTopology (𝕜 := ℂ)) Holomorphic.HolomorphicFunction.presheaf :=
+example : Presieve.IsSheaf (bodyTopology Holomorphic.complexMapClass) Holomorphic.HolomorphicFunction.presheaf :=
   Holomorphic.HolomorphicFunction.isSheaf
 
-private abbrev realDisc : Polydisc ℝ := centered (0 : Fin 1 → ℝ) 1 (by norm_num)
+private abbrev realDisc : SmoothPolydisc := centered (0 : Fin 1 → ℝ) 1 (by norm_num)
 private def realQuarter : realDisc.toOpen := ⟨fun _ ↦ 1 / 4, by
   apply (mem_carrier realDisc _).mpr
   intro i
@@ -283,14 +288,14 @@ example : Smooth.SmoothFunction.eval realDisc realQuarter realPolynomial = (17 /
   norm_num
 example : ContMDiff (modelWithCornersSelf ℝ realDisc.Ambient) (modelWithCornersSelf ℝ ℝ) ∞
     realPolynomial := realPolynomial.contMDiff
-example : Presieve.IsSheaf (bodyTopology (𝕜 := ℝ)) Smooth.SmoothFunction.presheaf :=
+example : Presieve.IsSheaf (bodyTopology Smooth.realMapClass) Smooth.SmoothFunction.presheaf :=
   Smooth.SmoothFunction.isSheaf
 
 -- Two proper centered charts `(-1, 1/3)` and `(-1/3, 1)` cover `(-1, 1)` and overlap.
 private def chartCenter : Bool → realDisc.Ambient
   | true => fun _ ↦ 1 / 3
   | false => fun _ ↦ -1 / 3
-private abbrev chart (i : Bool) : Polydisc ℝ := centered (chartCenter i) (2 / 3) (by norm_num)
+private abbrev chart (i : Bool) : SmoothPolydisc := centered (chartCenter i) (2 / 3) (by norm_num)
 private lemma chart_subset (i : Bool) : (chart i).carrier ⊆ realDisc.carrier := by
   intro z hz
   apply (mem_carrier realDisc z).mpr
@@ -310,10 +315,10 @@ private def chartArrow (i : Bool) : chart i ⟶ realDisc :=
 private def twoChartCover : Presieve realDisc := Presieve.ofArrows chart chartArrow
 
 private lemma twoChartCover_mem :
-    (localMapStructure (𝕜 := ℝ)).IsOpenCovering twoChartCover := by
+    (localMapStructure Smooth.realMapClass).IsOpenCovering twoChartCover := by
   constructor
   · apply (Presieve.ofArrows_mem_comap_jointlySurjectivePrecoverage_iff
-      (toTopCat (𝕜 := ℝ) ⋙ forget TopCat)).mpr
+      (toTopCat Smooth.realMapClass ⋙ forget TopCat)).mpr
     intro (x : realDisc.toOpen)
     have hx := (mem_carrier realDisc x.1).mp x.2 0
     change dist (x.1 0) 0 < 1 at hx
@@ -554,13 +559,35 @@ example : Continuous conjugateBody := by
   apply Continuous.subtype_mk
   exact continuous_pi fun i ↦
     Complex.continuous_conj.comp ((continuous_apply i).comp continuous_subtype_val)
-example : ¬ MapClass.IsMap conjugateBody := by
+example : ¬ Holomorphic.complexMapClass.IsMap conjugateBody := by
   intro h
   exact conjugateCoordinate_not_regular (coordinate.2.comp h)
 example : ¬ ∃ f : disc ⟶ disc, ∀ x, f x = conjugateBody x := by
   rintro ⟨f, hf⟩
-  have hmap : MapClass.IsMap conjugateBody := funext hf ▸ isMap_hom f
+  have hmap : Holomorphic.complexMapClass.IsMap conjugateBody := funext hf ▸ isMap_hom f
   exact conjugateCoordinate_not_regular (coordinate.2.comp hmap)
+
+-- A second regularity on the same field coexists with holomorphic regularity. Conjugation
+-- becomes a morphism for real-smooth complex bodies while it remains excluded above.
+private def complexAsRealMapClass : MapClass ℂ where
+  IsMap := fun {P Q} f ↦ ContMDiff (modelWithCornersSelf ℝ P.Ambient)
+    (modelWithCornersSelf ℝ Q.Ambient) ∞ f
+  id_mem _ := contMDiff_id
+  comp_mem hf hg := hg.comp hf
+  continuous hf := hf.continuous
+private abbrev realSmoothComplexDisc : RegularPolydisc complexAsRealMapClass := Polydisc.unit ℂ 1
+private def realSmoothConjugation : realSmoothComplexDisc ⟶ realSmoothComplexDisc :=
+  homMk (D := complexAsRealMapClass) conjugateBody (by
+    apply (ContMDiff.subtypeVal_comp_iff realSmoothComplexDisc.toOpen _).mp
+    apply contMDiff_pi_module_iff.mpr
+    intro i
+    exact Complex.conjCLE.contDiff.contMDiff.comp
+      ((ContinuousLinearMap.proj i : realSmoothComplexDisc.Ambient →L[ℝ] ℂ).contDiff.contMDiff.comp
+        (contMDiff_subtype_val (I := modelWithCornersSelf ℝ realSmoothComplexDisc.Ambient))))
+example : Category (RegularPolydisc complexAsRealMapClass) := inferInstance
+example : Category HolomorphicPolydisc := inferInstance
+example (x : realSmoothComplexDisc.toOpen) : realSmoothConjugation x = conjugateBody x := rfl
+example : complexAsRealMapClass.IsMap conjugateBody := isMap_hom realSmoothConjugation
 
 #print axioms SyntheticDifferentialGeometry.Polydisc.productIsBinaryProduct
 #print axioms SyntheticDifferentialGeometry.Polydisc.zeroIsTerminal

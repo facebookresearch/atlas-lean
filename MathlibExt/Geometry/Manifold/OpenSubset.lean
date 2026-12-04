@@ -16,7 +16,7 @@ public import Mathlib.Topology.Homeomorph.Lemmas
 
 For charted spaces over a nontrivially normed field, manifold differentiability into an open
 subset is equivalent to differentiability after its inclusion. Restricting the source to an
-open subset preserves and reflects differentiability at its points. The native inverse of an
+open subset preserves and reflects differentiability at its points. The inverse of an
 inclusion between opens is `C^∞` on its open image. The chart models and all carrier universes
 are independent; neither finite dimensionality nor completeness is required.
 -/
@@ -55,7 +55,7 @@ lemma mdifferentiableAt_subtype_iff (U : Opens M) (f : M → M') (x : U) :
   unfold MDifferentiableAt
   exact (differentiableWithinAt_localInvariantProp.liftPropAt_iff_comp_subtype_val f x).symm
 
-/-- For opens `U ≤ V` of any charted space with model `I` over `𝕜`, the native inverse of
+/-- For opens `U ≤ V` of any charted space with model `I` over `𝕜`, the inverse of
 the inclusion `U → V` is `C^∞` as a map from its open range to `U`. -/
 lemma contMDiff_inclusion_inverse {U V : Opens M} (h : U ≤ V) :
     let e := Opens.isOpenEmbedding_of_le h

@@ -32,7 +32,7 @@ open Polydisc
 
 /-- The subalgebra of functions on `P` satisfying complex `MDifferentiable` regularity, with
 pointwise zero, one, addition, multiplication, and scalar constants. -/
-def functionSubalgebra (P : Polydisc ℂ) : Subalgebra ℂ (P.toOpen → ℂ) where
+def functionSubalgebra (P : HolomorphicPolydisc) : Subalgebra ℂ (P.toOpen → ℂ) where
   carrier := {f | MDifferentiable (modelWithCornersSelf ℂ P.Ambient)
     (modelWithCornersSelf ℂ ℂ) f}
   zero_mem' := mdifferentiable_const
@@ -42,40 +42,40 @@ def functionSubalgebra (P : Polydisc ℂ) : Subalgebra ℂ (P.toOpen → ℂ) wh
   algebraMap_mem' _ := mdifferentiable_const
 
 /-- The type of complex-valued holomorphic functions on the open body of `P`. -/
-abbrev HolomorphicFunction (P : Polydisc ℂ) := functionSubalgebra P
+abbrev HolomorphicFunction (P : HolomorphicPolydisc) := functionSubalgebra P
 
 namespace HolomorphicFunction
 
 /-- Holomorphic functions agree if their values agree at all points of the polydisc body. -/
 @[ext]
-lemma ext {P : Polydisc ℂ} {f g : HolomorphicFunction P}
+lemma ext {P : HolomorphicPolydisc} {f g : HolomorphicFunction P}
     (h : ∀ x, (f : P.toOpen → ℂ) x = (g : P.toOpen → ℂ) x) : f = g :=
   Subtype.ext (funext h)
 
-/-- Evaluation at `x : P.toOpen`, as the restriction of the native evaluation algebra map
+/-- Evaluation at `x : P.toOpen`, as the restriction of the evaluation algebra map
 on all point functions to the holomorphic subalgebra. -/
-def eval (P : Polydisc ℂ) (x : P.toOpen) : HolomorphicFunction P →ₐ[ℂ] ℂ :=
+def eval (P : HolomorphicPolydisc) (x : P.toOpen) : HolomorphicFunction P →ₐ[ℂ] ℂ :=
   (Pi.evalAlgHom ℂ (fun _ : P.toOpen ↦ ℂ) x).comp (functionSubalgebra P).val
 
 /-- Evaluation of a holomorphic function returns its value at the chosen body point. -/
 @[simp]
-lemma eval_apply (P : Polydisc ℂ) (x : P.toOpen) (f : HolomorphicFunction P) :
+lemma eval_apply (P : HolomorphicPolydisc) (x : P.toOpen) (f : HolomorphicFunction P) :
     eval P x f = (f : P.toOpen → ℂ) x := rfl
 
 /-- Extend `f` to the ambient coordinate space using `Function.extend`, with default value
 zero off the image of the body inclusion. -/
-def ambientExtension (P : Polydisc ℂ) (f : HolomorphicFunction P) : P.Ambient → ℂ :=
+def ambientExtension (P : HolomorphicPolydisc) (f : HolomorphicFunction P) : P.Ambient → ℂ :=
   Function.extend (Subtype.val : P.toOpen → P.Ambient) (f : P.toOpen → ℂ) 0
 
 /-- The extension by zero retains the prescribed value at every point of the body. -/
 @[simp]
-lemma ambientExtension_apply (P : Polydisc ℂ) (f : HolomorphicFunction P) (x : P.toOpen) :
+lemma ambientExtension_apply (P : HolomorphicPolydisc) (f : HolomorphicFunction P) (x : P.toOpen) :
     ambientExtension P f x.1 = (f : P.toOpen → ℂ) x :=
   Subtype.val_injective.extend_apply (f : P.toOpen → ℂ) 0 x
 
 /-- The ambient extension of an intrinsic holomorphic function is complex differentiable
 on `P.carrier`; no differentiability at its boundary or outside it is claimed. -/
-lemma differentiableOn_ambientExtension (P : Polydisc ℂ) (f : HolomorphicFunction P) :
+lemma differentiableOn_ambientExtension (P : HolomorphicPolydisc) (f : HolomorphicFunction P) :
     DifferentiableOn ℂ (ambientExtension P f) P.carrier := by
   intro z hz
   let x : P.toOpen := ⟨z, hz⟩
@@ -129,7 +129,7 @@ lemma zero_algHom_ext {A : Type*} [Semiring A] [Algebra ℂ A]
   rwa [hround] at hAt
 
 /-- Pullback along a holomorphic body map `g : P → Q` is the algebra map `f ↦ f ∘ g`. -/
-def pullback {P Q : Polydisc ℂ} (g : P ⟶ Q) :
+def pullback {P Q : HolomorphicPolydisc} (g : P ⟶ Q) :
     HolomorphicFunction Q →ₐ[ℂ] HolomorphicFunction P where
   toFun f := ⟨(f : Q.toOpen → ℂ) ∘ g, f.2.comp (isMap_hom g)⟩
   map_one' := Subtype.ext rfl
@@ -140,19 +140,20 @@ def pullback {P Q : Polydisc ℂ} (g : P ⟶ Q) :
 
 /-- Pullback evaluates a function at the image of the chosen source point. -/
 @[simp]
-lemma pullback_apply {P Q : Polydisc ℂ} (g : P ⟶ Q) (f : HolomorphicFunction Q)
+lemma pullback_apply {P Q : HolomorphicPolydisc} (g : P ⟶ Q) (f : HolomorphicFunction Q)
     (x : P.toOpen) : (pullback g f : P.toOpen → ℂ) x = (f : Q.toOpen → ℂ) (g x) := rfl
 
 /-- Pullback along the identity polydisc map is the identity algebra map. -/
 @[simp]
-lemma pullback_id (P : Polydisc ℂ) : pullback (𝟙 P) = AlgHom.id ℂ (HolomorphicFunction P) := by
+lemma pullback_id (P : HolomorphicPolydisc) :
+    pullback (𝟙 P) = AlgHom.id ℂ (HolomorphicFunction P) := by
   apply AlgHom.ext
   intro f
   exact ext fun _ ↦ rfl
 
 /-- Pullback reverses composition: `(f ≫ g)^* = f^* ∘ g^*` as algebra maps. -/
 @[simp]
-lemma pullback_comp {P Q R : Polydisc ℂ} (f : P ⟶ Q) (g : Q ⟶ R) :
+lemma pullback_comp {P Q R : HolomorphicPolydisc} (f : P ⟶ Q) (g : Q ⟶ R) :
     pullback (f ≫ g) = (pullback f).comp (pullback g) := by
   apply AlgHom.ext
   intro h
@@ -160,7 +161,7 @@ lemma pullback_comp {P Q R : Polydisc ℂ} (f : P ⟶ Q) (g : Q ⟶ R) :
 
 /-- The contravariant body coordinate-algebra functor sends `P` to its holomorphic function
 algebra and a reversed body arrow `g` to precomposition by `g.unop`. -/
-def functor : (Polydisc ℂ)ᵒᵖ ⥤ CommAlgCat ℂ where
+def functor : (HolomorphicPolydisc)ᵒᵖ ⥤ CommAlgCat ℂ where
   obj P := CommAlgCat.of ℂ (HolomorphicFunction P.unop)
   map f := CommAlgCat.ofHom (pullback f.unop)
   map_id P := by
@@ -171,12 +172,12 @@ def functor : (Polydisc ℂ)ᵒᵖ ⥤ CommAlgCat ℂ where
     exact pullback_comp g.unop f.unop
 
 /-- The type-valued presheaf obtained by forgetting the holomorphic coordinate algebra. -/
-def presheaf : (Polydisc ℂ)ᵒᵖ ⥤ Type := functor ⋙ forget (CommAlgCat ℂ)
+def presheaf : (HolomorphicPolydisc)ᵒᵖ ⥤ Type := functor ⋙ forget (CommAlgCat ℂ)
 
 /-- Holomorphic functions as function-valued presheaf data: evaluation is the underlying
 function, regularity is intrinsic complex `MDifferentiable`, realization forms the subalgebra
 element, and regularity is local along centered polydisc inclusions. -/
-def descentData : (localMapStructure (𝕜 := ℂ)).FunctionData presheaf ℂ where
+def descentData : (localMapStructure complexMapClass).FunctionData presheaf ℂ where
   eval P f x := ((show HolomorphicFunction P from f) : P.toOpen → ℂ) x
   eval_injective _ := fun f g h ↦ ext (congrFun h)
   eval_map _ _ _ := rfl
@@ -193,13 +194,13 @@ def descentData : (localMapStructure (𝕜 := ℂ)).FunctionData presheaf ℂ wh
 
 /-- Holomorphic scalar functions have unique amalgamations on every jointly-surjective
 regular open cover of a complex polydisc body. -/
-lemma isSheafFor_of_isOpenCovering {P : Polydisc ℂ} {R : Presieve P}
-    (hR : (localMapStructure (𝕜 := ℂ)).IsOpenCovering R) : R.IsSheafFor presheaf :=
-  (localMapStructure (𝕜 := ℂ)).isSheafFor descentData hR
+lemma isSheafFor_of_isOpenCovering {P : HolomorphicPolydisc} {R : Presieve P}
+    (hR : (localMapStructure complexMapClass).IsOpenCovering R) : R.IsSheafFor presheaf :=
+  (localMapStructure complexMapClass).isSheafFor descentData hR
 
 /-- The holomorphic scalar-function presheaf is a sheaf for the topology generated by
 jointly-surjective regular open embeddings with holomorphic inverses. -/
-lemma isSheaf : Presieve.IsSheaf (bodyTopology (𝕜 := ℂ)) presheaf := by
+lemma isSheaf : Presieve.IsSheaf (bodyTopology complexMapClass) presheaf := by
   rw [bodyTopology, LocalMapStructure.openTopology, Presieve.isSheaf_coverage]
   intro P R hR
   exact isSheafFor_of_isOpenCovering hR

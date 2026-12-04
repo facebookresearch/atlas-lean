@@ -83,7 +83,7 @@ abbrev unit (𝕜 : Type u) [NontriviallyNormedField 𝕜] (n : ℕ) : Polydisc 
   radius := 1
   radius_pos := by simp
 
-/-- The polydisc with no coordinates, whose point set has one element. -/
+/-- The unit polydisc of dimension zero. -/
 abbrev zero (𝕜 : Type u) [NontriviallyNormedField 𝕜] : Polydisc 𝕜 := unit 𝕜 0
 
 /-- The polydisc centered at `x` with the same positive radius `r` in every coordinate. -/

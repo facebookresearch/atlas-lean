@@ -34,17 +34,17 @@ open Polydisc
 
 /-- The regular real polydisc maps are precisely the intrinsic `C^∞` maps, with models the
 self models on the source and target real coordinate spaces. -/
-instance realMapClass : MapClass ℝ where
+def realMapClass : MapClass ℝ where
   IsMap := fun {P Q} f ↦ ContMDiff (modelWithCornersSelf ℝ P.Ambient)
     (modelWithCornersSelf ℝ Q.Ambient) ∞ f
   id_mem _ := contMDiff_id
   comp_mem hf hg := hg.comp hf
   continuous hf := hf.continuous
 
-instance : ConstantMapClass ℝ where
+instance : ConstantMapClass realMapClass where
   const_mem _ _ _ := contMDiff_const
 
-instance : ProductMapClass ℝ where
+instance : ProductMapClass realMapClass where
   fst_mem P Q := by
     apply (ContMDiff.subtypeVal_comp_iff P.toOpen (productFstFun P Q)).mp
     exact (productLeft P Q).contDiff.contMDiff.comp
@@ -85,9 +85,9 @@ lemma contMDiff_of_centered_local {E H M : Type*} [NormedAddCommGroup E] [Normed
   exact (contMDiffAt_subtype_iff (f := f) (x := y)).mp (hrestrict y)
 
 /-- The inverse predicate for real polydiscs is intrinsic `ContMDiff ∞` regularity of the
-native inverse on its open range. Centered inclusion inverses satisfy this predicate, and
+inverse on its open range. Centered inclusion inverses satisfy this predicate, and
 composing a regular map into such a range with a selected inverse preserves regularity. -/
-instance realLocalMapClass : LocalMapClass ℝ where
+instance realLocalMapClass : LocalMapClass realMapClass where
   IsInverse := fun {P Q} {f} hf ↦
     let W : TopologicalSpace.Opens Q.toOpen := ⟨Set.range f, hf.isOpen_range⟩
     ContMDiff (M := W) (M' := P.toOpen) (modelWithCornersSelf ℝ Q.Ambient)
@@ -107,3 +107,10 @@ instance realLocalMapClass : LocalMapClass ℝ where
       (U := (centered c r hr).toOpen) (V := P.toOpen) hsub
 
 end SyntheticDifferentialGeometry.Smooth
+
+namespace SyntheticDifferentialGeometry
+
+/-- Polydisc bodies with the chosen real smooth regularity theory. -/
+abbrev SmoothPolydisc := RegularPolydisc Smooth.realMapClass
+
+end SyntheticDifferentialGeometry

@@ -14,8 +14,8 @@ public import Mathlib.Geometry.Manifold.Algebra.SmoothFunctions
 /-!
 # Smooth function algebras on real polydisc bodies
 
-The function algebra uses Mathlib's bundled `C^∞` maps and pointwise algebra structure.
-Evaluation uses its native evaluation ring map, and pullback is precomposition by a smooth
+The function algebra uses bundled `C^∞` maps and pointwise algebra structure.
+Evaluation uses its evaluation ring map, and pullback is precomposition by a smooth
 polydisc map. The function presheaf satisfies descent for the reduced open-cover body site.
 -/
 
@@ -30,26 +30,26 @@ namespace SyntheticDifferentialGeometry.Smooth
 
 open Polydisc
 
-/-- Real-valued intrinsic `C^∞` functions on `P`, using the native bundled manifold maps. -/
-abbrev SmoothFunction (P : Polydisc ℝ) :=
+/-- Real-valued intrinsic `C^∞` functions on `P`, using the bundled manifold maps. -/
+abbrev SmoothFunction (P : SmoothPolydisc) :=
   ContMDiffMap (modelWithCornersSelf ℝ P.Ambient) (modelWithCornersSelf ℝ ℝ) P.toOpen ℝ ∞
 
 namespace SmoothFunction
 
-/-- Evaluation at `x : P.toOpen`, with native smooth-function ring evaluation and scalar
+/-- Evaluation at `x : P.toOpen`, with smooth-function ring evaluation and scalar
 constants sent to the same real scalars. -/
-def eval (P : Polydisc ℝ) (x : P.toOpen) : SmoothFunction P →ₐ[ℝ] ℝ where
+def eval (P : SmoothPolydisc) (x : P.toOpen) : SmoothFunction P →ₐ[ℝ] ℝ where
   toRingHom := ContMDiffMap.evalRingHom x
   commutes' _ := rfl
 
 /-- Smooth-function evaluation returns the value at the chosen body point. -/
 @[simp]
-lemma eval_apply (P : Polydisc ℝ) (x : P.toOpen) (f : SmoothFunction P) :
+lemma eval_apply (P : SmoothPolydisc) (x : P.toOpen) (f : SmoothFunction P) :
     eval P x f = f x := rfl
 
-/-- Pullback by a smooth polydisc map `g : P → Q` sends a native smooth function `f` to
+/-- Pullback by a smooth polydisc map `g : P → Q` sends a smooth function `f` to
 `f ∘ g`, as a real-algebra morphism. -/
-def pullback {P Q : Polydisc ℝ} (g : P ⟶ Q) : SmoothFunction Q →ₐ[ℝ] SmoothFunction P where
+def pullback {P Q : SmoothPolydisc} (g : P ⟶ Q) : SmoothFunction Q →ₐ[ℝ] SmoothFunction P where
   toFun f := ⟨fun x ↦ f (g x), f.contMDiff.comp (isMap_hom g)⟩
   map_one' := ContMDiffMap.ext fun _ ↦ rfl
   map_mul' _ _ := ContMDiffMap.ext fun _ ↦ rfl
@@ -59,27 +59,27 @@ def pullback {P Q : Polydisc ℝ} (g : P ⟶ Q) : SmoothFunction Q →ₐ[ℝ] S
 
 /-- Smooth pullback evaluates at the image of the chosen source point. -/
 @[simp]
-lemma pullback_apply {P Q : Polydisc ℝ} (g : P ⟶ Q) (f : SmoothFunction Q) (x : P.toOpen) :
+lemma pullback_apply {P Q : SmoothPolydisc} (g : P ⟶ Q) (f : SmoothFunction Q) (x : P.toOpen) :
     pullback g f x = f (g x) := rfl
 
 /-- Smooth pullback along the identity is the identity algebra map. -/
 @[simp]
-lemma pullback_id (P : Polydisc ℝ) : pullback (𝟙 P) = AlgHom.id ℝ (SmoothFunction P) := by
+lemma pullback_id (P : SmoothPolydisc) : pullback (𝟙 P) = AlgHom.id ℝ (SmoothFunction P) := by
   apply AlgHom.ext
   intro f
   exact ContMDiffMap.ext fun _ ↦ rfl
 
 /-- Smooth pullback reverses categorical composition: `(f ≫ g)^* = f^* ∘ g^*`. -/
 @[simp]
-lemma pullback_comp {P Q R : Polydisc ℝ} (f : P ⟶ Q) (g : Q ⟶ R) :
+lemma pullback_comp {P Q R : SmoothPolydisc} (f : P ⟶ Q) (g : Q ⟶ R) :
     pullback (f ≫ g) = (pullback f).comp (pullback g) := by
   apply AlgHom.ext
   intro h
   exact ContMDiffMap.ext fun _ ↦ rfl
 
-/-- The contravariant smooth coordinate-algebra functor sends `P` to its native smooth
+/-- The contravariant smooth coordinate-algebra functor sends `P` to its smooth
 function algebra and a reversed body arrow `g` to precomposition by `g.unop`. -/
-def functor : (Polydisc ℝ)ᵒᵖ ⥤ CommAlgCat ℝ where
+def functor : (SmoothPolydisc)ᵒᵖ ⥤ CommAlgCat ℝ where
   obj P := CommAlgCat.of ℝ (SmoothFunction P.unop)
   map f := CommAlgCat.ofHom (pullback f.unop)
   map_id P := by
@@ -90,12 +90,12 @@ def functor : (Polydisc ℝ)ᵒᵖ ⥤ CommAlgCat ℝ where
     exact pullback_comp g.unop f.unop
 
 /-- The type-valued presheaf underlying the smooth coordinate-algebra functor. -/
-def presheaf : (Polydisc ℝ)ᵒᵖ ⥤ Type := functor ⋙ forget (CommAlgCat ℝ)
+def presheaf : (SmoothPolydisc)ᵒᵖ ⥤ Type := functor ⋙ forget (CommAlgCat ℝ)
 
 /-- Smooth functions as function-valued presheaf data: evaluation is the point function,
 regularity is intrinsic `ContMDiff ∞`, realization is the `ContMDiffMap` constructor, and
 regularity is local along centered polydisc inclusions. -/
-def descentData : (localMapStructure (𝕜 := ℝ)).FunctionData presheaf ℝ where
+def descentData : (localMapStructure realMapClass).FunctionData presheaf ℝ where
   eval P f x := (show SmoothFunction P from f) x
   eval_injective _ := fun f g h ↦ ContMDiffMap.ext (congrFun h)
   eval_map _ _ _ := rfl
@@ -112,13 +112,13 @@ def descentData : (localMapStructure (𝕜 := ℝ)).FunctionData presheaf ℝ wh
 
 /-- Scalar smooth functions have unique amalgamations on every jointly-surjective regular
 open cover of a real polydisc body. -/
-lemma isSheafFor_of_isOpenCovering {P : Polydisc ℝ} {R : Presieve P}
-    (hR : (localMapStructure (𝕜 := ℝ)).IsOpenCovering R) : R.IsSheafFor presheaf :=
-  (localMapStructure (𝕜 := ℝ)).isSheafFor descentData hR
+lemma isSheafFor_of_isOpenCovering {P : SmoothPolydisc} {R : Presieve P}
+    (hR : (localMapStructure realMapClass).IsOpenCovering R) : R.IsSheafFor presheaf :=
+  (localMapStructure realMapClass).isSheafFor descentData hR
 
 /-- The scalar smooth-function presheaf is a sheaf for the topology generated by jointly
 surjective regular open embeddings with smooth inverses. -/
-lemma isSheaf : Presieve.IsSheaf (bodyTopology (𝕜 := ℝ)) presheaf := by
+lemma isSheaf : Presieve.IsSheaf (bodyTopology realMapClass) presheaf := by
   rw [bodyTopology, LocalMapStructure.openTopology, Presieve.isSheaf_coverage]
   intro P R hR
   exact isSheafFor_of_isOpenCovering hR

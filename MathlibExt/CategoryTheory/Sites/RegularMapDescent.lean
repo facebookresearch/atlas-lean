@@ -39,8 +39,8 @@ variable {C : Type u} [Category.{v} C] (F : C ⥤ TopCat.{t})
 
 /-- For `f : X ⟶ Y`, the point map `F.map f` is an open embedding, and for every morphism
 `g : Z ⟶ Y` whose point map lands in `range (F.map f)`, the composite of `F.map g` with the
-native inverse homeomorphism `range (F.map f) ≃ₜ F.obj X` satisfies `IsRegular`. The inverse
-and both inverse laws are those of Mathlib's homeomorphism onto the range. -/
+inverse homeomorphism `range (F.map f) ≃ₜ F.obj X` satisfies `IsRegular`. The inverse
+and both inverse laws are those of homeomorphism onto the range. -/
 structure RegularOpenEmbedding
     (IsRegular : {X Y : C} → (F.obj X → F.obj Y) → Prop)
     {X Y : C} (f : X ⟶ Y) where
@@ -53,7 +53,7 @@ structure RegularOpenEmbedding
 
 /-- A presentation of morphisms as regular point maps, together with a neighborhood basis.
 `ofRegular` realizes a selected function with exactly that point map. `OpenEmbeddings` is a
-chosen class of topological open embeddings whose native inverse preserves regular maps into
+chosen class of topological open embeddings whose inverse preserves regular maps into
 its range. `Basis` is contained in this class and its ranges refine every open neighborhood.
 A function is regular if around each point its composite with a basis arrow is regular. -/
 structure LocalMapStructure where
@@ -71,7 +71,7 @@ structure LocalMapStructure where
   /-- Distinguished embeddings have topological openness and regular inverse composition. -/
   open_embedding : ∀ {X Y : C} (f : X ⟶ Y),
     OpenEmbeddings f → RegularOpenEmbedding F IsRegular f
-  /-- The chosen local parametrizations, expressed as a native morphism property. -/
+  /-- The chosen local parametrizations, expressed as a morphism property. -/
   Basis : MorphismProperty C
   /-- Every basis arrow belongs to the distinguished open class. -/
   basis_open : ∀ {X Y : C} (f : X ⟶ Y), Basis f → OpenEmbeddings f
@@ -88,8 +88,8 @@ namespace LocalMapStructure
 
 variable {F} (D : LocalMapStructure F)
 
-/-- The intersection of the native jointly-surjective precoverage (via `F`) with the native
-precoverage of the distinguished regular open embeddings of `D`. -/
+/-- The intersection of the jointly-surjective precoverage (via `F`) with the precoverage of
+`D`'s distinguished regular open embeddings. -/
 def openPrecoverage : Precoverage C :=
   Types.jointlySurjectivePrecoverage.comap (F ⋙ forget TopCat) ⊓ D.OpenEmbeddings.precoverage
 
@@ -104,7 +104,7 @@ lemma cover_surjective {X : C} {R : Presieve X} (hR : D.IsOpenCovering R) (x : F
   (Presieve.mem_comap_jointlySurjectivePrecoverage_iff (F ⋙ forget TopCat)).mp hR.1 x
 
 /-- Factor `g : Z → Y` through a regular open embedding `f : X → Y` when its point map
-lands in the image of `f`, by applying the native inverse homeomorphism on that image. -/
+lands in the image of `f`, by applying the inverse homeomorphism on that image. -/
 def factor {X Y Z : C} (f : X ⟶ Y) (d : RegularOpenEmbedding F D.IsRegular f)
     (g : Z ⟶ Y) (hRange : ∀ x, F.map g x ∈ Set.range (F.map f)) : Z ⟶ X :=
   D.ofRegular (fun x ↦ d.isOpenEmbedding.toHomeomorph.symm ⟨F.map g x, hRange x⟩)
@@ -206,7 +206,7 @@ lemma compatible_value_eq {X : C} {R : Presieve X} (hR : D.IsOpenCovering R)
   simpa only [G.eval_map, hl₁, hl₂] using hAt
 
 omit [F.Faithful] in
-/-- A selected cover arrow and a point above `x`, represented by native dependent sums:
+/-- A selected cover arrow and a point above `x`, represented by dependent sums:
 `(U,f,u)` with `R f` and `F.map f u = x`. Joint surjectivity is the only hypothesis. -/
 def chosenCoverPoint {X : C} {R : Presieve X} (hR : D.IsOpenCovering R)
     (x : F.obj X) : Σ (U : C) (f : U ⟶ X), {u : F.obj U // R f ∧ F.map f u = x} :=

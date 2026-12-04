@@ -34,17 +34,17 @@ open Polydisc
 
 /-- The regular complex polydisc maps are the intrinsic `MDifferentiable` maps over `ℂ`,
 with self models on the source and target complex coordinate spaces. -/
-instance complexMapClass : MapClass ℂ where
+def complexMapClass : MapClass ℂ where
   IsMap := fun {P Q} f ↦ MDifferentiable (modelWithCornersSelf ℂ P.Ambient)
     (modelWithCornersSelf ℂ Q.Ambient) f
   id_mem _ := mdifferentiable_id
   comp_mem hf hg := hg.comp hf
   continuous hf := hf.continuous
 
-instance : ConstantMapClass ℂ where
+instance : ConstantMapClass complexMapClass where
   const_mem _ _ _ := mdifferentiable_const
 
-instance : ProductMapClass ℂ where
+instance : ProductMapClass complexMapClass where
   fst_mem P Q := by
     apply (MDifferentiable.subtypeVal_comp_iff P.toOpen (productFstFun P Q)).mp
     exact (productLeft P Q).mdifferentiable.comp
@@ -87,9 +87,9 @@ lemma mdifferentiable_of_centered_local {E H M : Type*} [NormedAddCommGroup E]
   exact (mdifferentiableAt_subtype_iff W f y).mp hAt
 
 /-- The inverse predicate for complex polydiscs is intrinsic complex `MDifferentiable`
-regularity of the native inverse on its open range. Centered inclusion inverses satisfy it,
+regularity of the inverse on its open range. Centered inclusion inverses satisfy it,
 and composition with a selected inverse preserves regularity for maps landing in its range. -/
-instance complexLocalMapClass : LocalMapClass ℂ where
+instance complexLocalMapClass : LocalMapClass complexMapClass where
   IsInverse := fun {P Q} {f} hf ↦
     let W : TopologicalSpace.Opens Q.toOpen := ⟨Set.range f, hf.isOpen_range⟩
     MDifferentiable (M := W) (M' := P.toOpen) (modelWithCornersSelf ℂ Q.Ambient)
@@ -109,3 +109,10 @@ instance complexLocalMapClass : LocalMapClass ℂ where
       (U := (centered c r hr).toOpen) (V := P.toOpen) hsub).mdifferentiable (by simp)
 
 end SyntheticDifferentialGeometry.Holomorphic
+
+namespace SyntheticDifferentialGeometry
+
+/-- Polydisc bodies with the chosen complex holomorphic regularity theory. -/
+abbrev HolomorphicPolydisc := RegularPolydisc Holomorphic.complexMapClass
+
+end SyntheticDifferentialGeometry
