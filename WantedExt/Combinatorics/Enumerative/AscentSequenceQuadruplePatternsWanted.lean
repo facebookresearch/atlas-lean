@@ -14,8 +14,10 @@ public import Mathlib.Data.Nat.Fib.Basic
 public import Mathlib.Data.Set.Card
 public import Mathlib.RingTheory.PowerSeries.Basic
 public import MathlibExt.Combinatorics.Enumerative.AscentSequenceBinomialFibonacci
+public import MathlibExt.Combinatorics.Enumerative.AscentSequenceQuadrupleCardFormulas
 public import MathlibExt.Combinatorics.Enumerative.AscentSequenceQuadruplePatterns
 public import MathlibExt.Combinatorics.Enumerative.MotzkinNumber
+public import MathlibExt.Combinatorics.Enumerative.WeakAscentClass86
 public import MathlibExt.Combinatorics.Enumerative.WeakAscentWilfClass162
 public import MathlibExt.Combinatorics.Enumerative.WeakAscentWilfClass205
 
@@ -206,23 +208,6 @@ public theorem_wanted reducible_pattern_sets :
       ∀ n : ℕ, ascentAvoiders CB.2 n = ascentAvoiders CB.1 n ∧
         weakAscentAvoiders CB.2 n = weakAscentAvoiders CB.1 n
 
-/-- **Motzkin counts for weak ascent sequences in Class 86.** Let $M_n$ denote the Motzkin
-numbers. For every natural number $n \ge 3$, the number of weak ascent sequences of length $n$
-avoiding every pattern in $\{000, 021, 101, 120\}$, the number avoiding every pattern in
-$\{000, 021, 101, 102\}$ and the number avoiding every pattern in $\{000, 021, 110, 120\}$ are
-each equal to $M_n + M_{n-2}$.
-
-Source: David Callan and Toufik Mansour, *Ascent Sequences and Weak Ascent Sequences
-Avoiding a Quadruple of Length-3 Patterns*, INTEGERS 25 (2025), Article A80,
-Theorem 4 (`integers-2025-A80-thm-4`). -/
-public theorem_wanted weakAscent_class86_card_eq_motzkin (n : ℕ) (hn : 3 ≤ n) :
-    (weakAscentAvoiders {[0, 0, 0], [0, 2, 1], [1, 0, 1], [1, 2, 0]} n).ncard =
-        motzkinNumber n + motzkinNumber (n - 2) ∧
-      (weakAscentAvoiders {[0, 0, 0], [0, 2, 1], [1, 0, 1], [1, 0, 2]} n).ncard =
-        motzkinNumber n + motzkinNumber (n - 2) ∧
-      (weakAscentAvoiders {[0, 0, 0], [0, 2, 1], [1, 1, 0], [1, 2, 0]} n).ncard =
-        motzkinNumber n + motzkinNumber (n - 2)
-
 /-- **Weak-ascent Wilf equivalence in Class 61.** For every natural number $n$, the number of
 weak ascent sequences of length $n$ avoiding every pattern in $\{010, 011, 102, 201\}$ equals the
 number avoiding every pattern in $\{010, 011, 120, 201\}$.
@@ -256,65 +241,6 @@ public theorem_wanted weakAscent_class211_generatingFunction (S : PowerSeries �
         ((weakAscentAvoiders {[1, 0, 1], [1, 0, 2], [1, 1, 0], [2, 0, 1]} n).ncard : ℚ)) *
         (2 * (1 - PowerSeries.X) * (1 - 4 * PowerSeries.X - PowerSeries.X ^ 2)) =
       (2 - 3 * PowerSeries.X - PowerSeries.X ^ 2) * S - PowerSeries.X - PowerSeries.X ^ 2
-
-/-- **Recurrence for $|U_{n,1}|$ and $|V_{n,1}|$ (Lemma 2).** Let $f$ be either of the
-sequences $u_n = |U_{n,1}|$ and $v_n = |V_{n,1}|$. Then $f_j = 0$ for every $j \le 5$,
-$f_6 = 1$, and $f_n = 5 f_{n-1} - 7 f_{n-2} + 2 f_{n-3}$ for every $n \ge 7$.
-
-Source: David Callan and Toufik Mansour, *Ascent Sequences and Weak Ascent Sequences
-Avoiding a Quadruple of Length-3 Patterns*, INTEGERS 25 (2025), Article A80,
-Lemma 2 (`integers-2025-A80-lem-2`). -/
-public theorem_wanted quadrupleUSet_quadrupleVSet_recurrence :
-    ∀ f ∈ [fun n => (quadrupleUSet n 1).ncard, fun n => (quadrupleVSet n 1).ncard],
-      (∀ j ≤ 5, f j = 0) ∧ f 6 = 1 ∧
-        ∀ n, 7 ≤ n → (f n : ℤ) = 5 * f (n - 1) - 7 * f (n - 2) + 2 * f (n - 3)
-
-/-- **Sum formulas for $|U_{n,1}|$ and $|V_{n,1}|$ (Proposition 2).** For every natural number
-$n$ let $f(n, a) = \min(n - 3 - a, \lfloor (a - 1)/2 \rfloor)$ and
-$$
-S(n) = \sum_{a=2}^{n-4} \sum_{k=1}^{f(n,a)} \left( \binom{a-2}{2k} 2^{a-2k-2} +
-\binom{a-2}{2k-1} 2^{a-2k-1} \right) (n - k - a - 2).
-$$
-Then for every $n \ge 1$
-$$
-|U_{n,1}| = \sum_{k=1}^{\lfloor n/3 \rfloor - 1} \left( \binom{n-k-4}{2k} 2^{n-3k-4} +
-\binom{n-k-4}{2k-1} 2^{n-3k-3} \right)
-$$
-and
-$$
-|V_{n,1}| = \sum_{a=2}^{n-4} 2^{a-2} (n - a - 3) + S(n),
-$$
-and for every $n \ge 4$
-$$
-|V_{n,1}| = 2^{n-4} - n + 3 + S(n).
-$$
-
-A sum whose upper limit is below its lower limit is empty, and an exponent such as
-$n - 3k - 4$ is negative only where the binomial coefficient multiplying it is $0$; such a
-term is $0$. The last formula is stated only for $n \ge 4$: at $n = 3$ the expression
-$2^{n-4} - n + 3$ equals $1/2$, while $\sum_{a=2}^{n-4} 2^{a-2} (n - a - 3)$ is $0$.
-
-Source: David Callan and Toufik Mansour, *Ascent Sequences and Weak Ascent Sequences
-Avoiding a Quadruple of Length-3 Patterns*, INTEGERS 25 (2025), Article A80,
-Proposition 2 (`integers-2025-A80-prop-2`). -/
-public theorem_wanted quadrupleUSet_quadrupleVSet_card_formulas :
-    (∀ n : ℕ, 1 ≤ n →
-      (quadrupleUSet n 1).ncard =
-        ∑ k ∈ Finset.Icc 1 (n / 3 - 1),
-          (Nat.choose (n - k - 4) (2 * k) * 2 ^ (n - 3 * k - 4) +
-            Nat.choose (n - k - 4) (2 * k - 1) * 2 ^ (n - 3 * k - 3))) ∧
-    (∀ n : ℕ, 1 ≤ n →
-      (quadrupleVSet n 1).ncard =
-        ∑ a ∈ Finset.Icc 2 (n - 4), 2 ^ (a - 2) * (n - a - 3) +
-          ∑ a ∈ Finset.Icc 2 (n - 4), ∑ k ∈ Finset.Icc 1 (min (n - 3 - a) ((a - 1) / 2)),
-            (Nat.choose (a - 2) (2 * k) * 2 ^ (a - 2 * k - 2) +
-              Nat.choose (a - 2) (2 * k - 1) * 2 ^ (a - 2 * k - 1)) * (n - k - a - 2)) ∧
-    ∀ n : ℕ, 4 ≤ n →
-      ((quadrupleVSet n 1).ncard : ℤ) =
-        2 ^ (n - 4) - n + 3 +
-          ∑ a ∈ Finset.Icc 2 (n - 4), ∑ k ∈ Finset.Icc 1 (min (n - 3 - a) ((a - 1) / 2)),
-            ((Nat.choose (a - 2) (2 * k) * 2 ^ (a - 2 * k - 2) +
-              Nat.choose (a - 2) (2 * k - 1) * 2 ^ (a - 2 * k - 1)) * (n - k - a - 2) : ℕ)
 
 end
 

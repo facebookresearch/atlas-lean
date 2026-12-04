@@ -9,7 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import Batteries.Util.ProofWanted
-public import MathlibExt.FieldTheory.EssentialDimensionSymmetricLowerBound
+public import MathlibExt.FieldTheory.EssentialDimensionSymmetricFour
 
 @[expose] public section
 
@@ -46,18 +46,6 @@ Source: Buhler--Reichstein (1997), the classical Tschirnhaus bound
 theorem_wanted buhlerReichstein1997UpperBound_wanted :
     ∀ n ≥ 5, edSn n ≤ n - 3
 
-/-- **Lower bound for the asymptotic essential-dimension ratio.** Write
-$\operatorname{ed}(S_n)$ for the essential dimension of the symmetric group $S_n$ over
-$\mathbb{C}$ in the general-polynomial sense: the least transcendence degree over $\mathbb{C}$
-of a subfield $F_0$ of the coefficient field $\mathbb{C}(a_1, \dots, a_n)$ of the general
-polynomial of degree $n$ over which that polynomial descends up to Tschirnhaus transformation.
-Then $\limsup_{n \to \infty} \operatorname{ed}(S_n)/n \ge 1/2$.
-
-Source: catalogue lower row for `C₇₉`, from the `⌊n/2⌋` lower
-bound: `1/2 ≤ C₇₉`. -/
-theorem_wanted essDimRatioLowerBound_wanted :
-    (1 / 2 : ℝ) ≤ essDimRatio
-
 /-- **Essential dimension of the symmetric group on five letters.** Write
 $\operatorname{ed}(S_n)$ for the essential dimension of the symmetric group $S_n$ over
 $\mathbb{C}$ in the general-polynomial sense: the least transcendence degree over $\mathbb{C}$
@@ -74,16 +62,6 @@ over an extension of the coefficient field, and normalizing further to
 witnesses a descent over the original field in the sense of this file
 (in particular nothing here implies `edSn 5 ≤ 1`). -/
 theorem_wanted edSn_five_wanted : edSn 5 = 2
-
-/-- **Essential dimension of the symmetric group on four letters.** Write
-$\operatorname{ed}(S_n)$ for the essential dimension of the symmetric group $S_n$ over
-$\mathbb{C}$ in the general-polynomial sense: the least transcendence degree over $\mathbb{C}$
-of a subfield $F_0$ of the coefficient field $\mathbb{C}(a_1, \dots, a_n)$ of the general
-polynomial of degree $n$ over which that polynomial descends up to Tschirnhaus transformation.
-Then $\operatorname{ed}(S_4) = 2$.
-
-Source: Buhler--Reichstein (1997), exact value `ed_ℂ(S₄) = 2`. -/
-theorem_wanted edSn_four_wanted : edSn 4 = 2
 
 /-- **Essential dimension of the symmetric group on six letters.** Write
 $\operatorname{ed}(S_n)$ for the essential dimension of the symmetric group $S_n$ over

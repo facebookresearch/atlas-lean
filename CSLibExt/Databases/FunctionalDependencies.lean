@@ -78,6 +78,19 @@ every attribute of $Y$. -/
 def HoldsIn {V : Type*} (f : FD A) (r : Set (A → V)) : Prop :=
   ∀ t ∈ r, ∀ u ∈ r, (∀ a ∈ f.lhs, t a = u a) → ∀ a ∈ f.rhs, t a = u a
 
+/-- **Functional dependencies hold exactly when there is no violating pair.** A dependency
+holds in a relation precisely when no two rows agree on every left-side attribute and disagree
+on some right-side attribute. In particular, an empty right side admits no violation. -/
+theorem holdsIn_iff_not_exists_violation {V : Type*} (f : FD A) (r : Set (A → V)) :
+    f.HoldsIn r ↔
+      ¬ ∃ t ∈ r, ∃ u ∈ r, ∃ a ∈ f.rhs, (∀ b ∈ f.lhs, t b = u b) ∧ t a ≠ u a := by
+  constructor
+  · rintro h ⟨t, ht, u, hu, a, ha, hagree, hne⟩
+    exact hne (h t ht u hu hagree a ha)
+  · intro h t ht u hu hagree a ha
+    by_contra hne
+    exact h ⟨t, ht, u, hu, a, ha, hagree, hne⟩
+
 end FD
 
 /-- **A relation satisfies a set of dependencies.** Let $F$ be a finite set of functional
