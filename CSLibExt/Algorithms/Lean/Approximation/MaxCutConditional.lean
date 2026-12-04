@@ -64,7 +64,10 @@ the weight-matrix cut weight of `MathlibExt.Combinatorics.Optimization.GoemansWi
 * `conditionalCut_trace_head?`, `conditionalCut_trace_isChain`, `conditionalCut_trace_getLast?`:
   the trace starts at `(∑ w) / 2`, never decreases, and ends at the weight of the assignment.
 * `maxCutWeight_le_two_mul_of_check`: any certificate that passes `CutCertificate.check` cuts at
-  least `OPT / 2`.
+  least `OPT / 2`. The check reads only the assignment, not the trace.
+* `cutScore_fix_true_sub_false`, `condStep_cutScore`, `condStep_cutScore_one`: each step is greedy,
+  putting the vertex on the side that cuts more weight (with unit weights, more edges) to the
+  fixed neighbors, and on `false` on a tie.
 
 ## References
 
@@ -193,6 +196,12 @@ def freeVertices (p : V → Option Bool) : Finset V :=
 theorem mem_completions {p : V → Option Bool} {x : V → Bool} :
     x ∈ completions p ↔ ∀ v d, p v = some d → x v = d := by
   simp only [completions, Fintype.mem_piFinset, mem_allowed]
+
+/-- The completions of `p` form the event that every bit fixed by `p` takes its value. -/
+theorem coe_completions (p : V → Option Bool) :
+    (completions p : Set (V → Bool)) = {x | ∀ v d, p v = some d → x v = d} := by
+  ext x
+  simp [mem_completions]
 
 theorem card_completions (p : V → Option Bool) :
     (completions p).card = 2 ^ (freeVertices p).card := by
@@ -595,6 +604,85 @@ theorem cutScore_of_isSome {p : V → Option Bool} (hp : ∀ v, (p v).isSome) :
 
 end Closed
 
+/-! ### The greedy reading of a step -/
+
+section Greedy
+
+variable [Field R] [DecidableEq V]
+
+/-- The sign that a fixed neighbor contributes to the gain of putting a vertex on `true`
+rather than `false`: `1` for a neighbor on `false`, `-1` for one on `true`, `0` if free. -/
+private def fixSignal (p : V → Option Bool) (u : V) : R :=
+  match p u with
+  | some false => 1
+  | some true => -1
+  | none => 0
+
+private lemma pairScore_fix_sub_of_ne (p : V → Option Bool) {v a b : V} (ha : a ≠ v)
+    (hb : b ≠ v) :
+    pairScore (R := R) (fix p v true) a b - pairScore (fix p v false) a b = 0 := by
+  unfold pairScore
+  rw [fix_apply_of_ne p ha true, fix_apply_of_ne p ha false, fix_apply_of_ne p hb true,
+    fix_apply_of_ne p hb false, sub_self]
+
+private lemma pairScore_fix_sub_self (p : V → Option Bool) {v u : V} (hu : u ≠ v) :
+    pairScore (R := R) (fix p v true) v u - pairScore (fix p v false) v u = fixSignal p u := by
+  unfold pairScore fixSignal
+  rw [fix_apply_self p v true, fix_apply_self p v false, fix_apply_of_ne p hu true,
+    fix_apply_of_ne p hu false]
+  cases p u with
+  | none => simp
+  | some d => cases d <;> simp
+
+variable [Fintype V] (G : SimpleGraph V) [DecidableRel G.Adj] (w : Sym2 V → R)
+
+/-- The weight of the edges from `v` to its neighbors that `p` fixes to `b`. Putting `v` on the
+side `!b` cuts exactly these edges among the edges from `v` to fixed neighbors. -/
+def fixedNeighborWeight (p : V → Option Bool) (v : V) (b : Bool) : R :=
+  ∑ u ∈ G.neighborFinset v with p u = some b, w s(v, u)
+
+/-- Fixing `v` to `true` rather than `false` changes the conditional expected cut weight by the
+weight to the neighbors fixed to `false` minus the weight to those fixed to `true`: edges to free
+neighbors count one half either way, and edges away from `v` do not change. -/
+theorem cutScore_fix_true_sub_false (p : V → Option Bool) (v : V) :
+    cutScore G w (fix p v true) - cutScore G w (fix p v false) =
+      fixedNeighborWeight G w p v false - fixedNeighborWeight G w p v true := by
+  have h1 : cutScore G w (fix p v true) - cutScore G w (fix p v false) =
+      ∑ e ∈ G.edgeFinset, w e * (edgeScore (fix p v true) e - edgeScore (fix p v false) e) := by
+    rw [cutScore, cutScore, ← sum_sub_distrib]
+    exact sum_congr rfl fun e _ => by ring
+  have himg : ((G.neighborFinset v).image fun u => s(v, u)) ⊆ G.edgeFinset := by
+    intro e he
+    obtain ⟨u, hu, rfl⟩ := mem_image.1 he
+    exact SimpleGraph.mem_edgeFinset.2 ((G.mem_neighborFinset v u).1 hu)
+  have hzero : ∀ e ∈ G.edgeFinset, e ∉ (G.neighborFinset v).image (fun u => s(v, u)) →
+      w e * (edgeScore (R := R) (fix p v true) e - edgeScore (fix p v false) e) = 0 := by
+    intro e he hnot
+    induction e using Sym2.ind with
+    | _ a b =>
+      have hab : G.Adj a b := SimpleGraph.mem_edgeFinset.1 he
+      by_cases ha : a = v
+      · subst ha
+        exact absurd (mem_image.2 ⟨b, (G.mem_neighborFinset _ _).2 hab, rfl⟩) hnot
+      · by_cases hb : b = v
+        · subst hb
+          exact absurd (mem_image.2 ⟨a, (G.mem_neighborFinset _ _).2 hab.symm, Sym2.eq_swap⟩)
+            hnot
+        · rw [edgeScore_mk, edgeScore_mk, pairScore_fix_sub_of_ne p ha hb, mul_zero]
+  have hinj : Set.InjOn (fun u => s(v, u)) (G.neighborFinset v : Set V) :=
+    fun _ _ _ _ h => Sym2.congr_right.1 h
+  rw [h1, ← sum_subset himg hzero, sum_image hinj, fixedNeighborWeight, fixedNeighborWeight,
+    sum_filter, sum_filter, ← sum_sub_distrib]
+  refine sum_congr rfl fun u hu => ?_
+  have hne : u ≠ v := (G.ne_of_adj ((G.mem_neighborFinset v u).1 hu)).symm
+  rw [edgeScore_mk, edgeScore_mk, pairScore_fix_sub_self p hne]
+  unfold fixSignal
+  cases p u with
+  | none => simp
+  | some d => cases d <;> simp
+
+end Greedy
+
 /-! ### The deterministic algorithm and its certificate -/
 
 section Algorithm
@@ -639,18 +727,47 @@ theorem refinable_cutScore : Refinable (cutScore G w) := by
   rw [h]
   exact refinable_condAvg _
 
+/-- **The step is greedy** (Williamson and Shmoys, Exercise 5.2). At a free vertex `v`, the step
+puts `v` on `true` exactly when that cuts strictly more weight to the fixed neighbors than
+`false` does, that is, when the neighbors fixed to `false` weigh strictly more than those fixed to
+`true`; otherwise, ties included, it puts `v` on `false`. -/
+theorem condStep_cutScore {p : V → Option Bool} {v : V} (hv : p v = none) :
+    condStep (cutScore G w) p v =
+      if fixedNeighborWeight G w p v true < fixedNeighborWeight G w p v false then fix p v true
+      else fix p v false := by
+  have h := cutScore_fix_true_sub_false G w p v
+  have hiff : cutScore G w (fix p v false) < cutScore G w (fix p v true) ↔
+      fixedNeighborWeight G w p v true < fixedNeighborWeight G w p v false := by
+    constructor <;> intro hlt <;> linarith
+  unfold condStep
+  rw [hv]
+  simp only [hiff]
+
+/-- With unit weights the step compares numbers of fixed neighbors: `v` goes to `true` exactly
+when strictly more of its fixed neighbors are on `false` than on `true`. -/
+theorem condStep_cutScore_one {p : V → Option Bool} {v : V} (hv : p v = none) :
+    condStep (cutScore G fun _ => (1 : R)) p v =
+      if ((G.neighborFinset v).filter fun u => p u = some true).card <
+          ((G.neighborFinset v).filter fun u => p u = some false).card then fix p v true
+      else fix p v false := by
+  rw [condStep_cutScore G _ hv]
+  simp only [fixedNeighborWeight, sum_const, nsmul_eq_mul, mul_one, Nat.cast_lt]
+
 /-- For nonnegative weights, the optimum is at most twice the average cut weight. -/
 theorem maxCutWeight_le_two_mul_avg (hw : ∀ e ∈ G.edgeFinset, 0 ≤ w e) :
     maxCutWeight G w ≤ 2 * ((∑ x, cutWeight G w x) / 2 ^ Fintype.card V) := by
   rw [avg_cutWeight]
   linarith [maxCutWeight_le_totalWeight hw]
 
-/-- The output of the derandomized algorithm: an assignment and the trace of conditional
-expected cut weights that justifies it. -/
+/-- The output of the derandomized algorithm: an assignment and a trace of scores. For the output
+of `conditionalCut`, the trace is the conditional expected cut weight before the first step and
+after each step (`conditionalCut_trace_head?`, `conditionalCut_trace_isChain`,
+`conditionalCut_trace_getLast?`). A certificate built by hand may carry any list. -/
 structure CutCertificate (V R : Type*) where
   /-- The side of each vertex. -/
   assignment : V → Bool
-  /-- The conditional expected cut weight before the first step and after each step. -/
+  /-- A list of scores; for the output of `conditionalCut`, its conditional expected cut weights.
+  `CutCertificate.check` does not read it. -/
   trace : List R
 
 /-- The method of conditional expectations for weighted MAX-CUT: fix the vertices of `order` in
@@ -660,7 +777,9 @@ def conditionalCut (order : List V) : CutCertificate V R where
   trace := condTrace (cutScore G w) order fun _ => none
 
 /-- Accept a certificate when its assignment cuts at least half the total weight. The check
-recomputes the cut weight and does not trust the trace. -/
+recomputes the cut weight of the assignment and ignores the trace, so it validates the assignment
+only: a certificate with a forged trace and a good assignment passes. The statements about the
+trace hold for the output of `conditionalCut`, not for every certificate. -/
 def CutCertificate.check (c : CutCertificate V R) : Bool :=
   decide (totalWeight G w ≤ 2 * cutWeight G w c.assignment)
 
