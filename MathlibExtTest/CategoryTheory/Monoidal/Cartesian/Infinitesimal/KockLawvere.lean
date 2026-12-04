@@ -28,7 +28,7 @@ zero divisors, such as a field or `ℤ`, whose only first-order infinitesimal is
 
 open CategoryTheory MonoidalCategory Limits MonoidalClosed
 open CartesianMonoidalCategory (fst snd toUnit lift lift_fst lift_snd)
-open scoped AddMonObj RingObj CommRingObj
+open scoped AddMonObj RingObj CommRingObj CategoryTheory.MonoidalClosed.Pointwise
 
 universe v u
 

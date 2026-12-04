@@ -23,6 +23,10 @@ hom `(ihom X).obj R`, the object of functions from `X` to `R`, carries the point
 `uncurry (f * g) = uncurry f * uncurry g`, `uncurry 1 = 1`, `uncurry (f + g) = uncurry f +
 uncurry g`, `uncurry 0 = 0` and `uncurry (-f) = -uncurry f`. In this way `(ihom X).obj R` is a
 monoid object, an additive group object, a ring object, or a commutative one, whenever `R` is.
+These structures are scoped instances of `CategoryTheory.MonoidalClosed.Pointwise`, as Mathlib
+scopes its transported structures on `F.obj X` in `CategoryTheory.Obj`; the pointwise monoid is
+Mathlib's transported monoid for the finite-product monoidal structure of `ihom X`
+(`monObjObj_eq_monObj`).
 
 For a ring object `R`, the constant functions `const X R : R ⟶ (ihom X).obj R`, precomposition
 `(pre h).app R` along `h : Y ⟶ X`, postcomposition `(ihom X).map φ` along a ring morphism `φ`,
@@ -52,17 +56,25 @@ variable (X : C) [Closed X] (R : C)
 
 /-- For an object `X` with a closed structure and a monoid object `R`, the pointwise monoid
 object structure on `(ihom X).obj R`: its unit is `curry 1` and its multiplication is
-`curry (uncurry (fst _ _) * uncurry (snd _ _))`. -/
-instance monObj [MonObj R] : MonObj ((ihom X).obj R) :=
+`curry (uncurry (fst _ _) * uncurry (snd _ _))`. It is a scoped instance of
+`CategoryTheory.MonoidalClosed.Pointwise`. -/
+@[instance_reducible]
+def monObj [MonObj R] : MonObj ((ihom X).obj R) :=
   MonObj.ofRepresentableBy _ ((tensorLeft X).op ⋙ yonedaMonObj R)
     ((ihom.adjunction X).representableBy R)
 
 /-- For an object `X` with a closed structure and an additive group object `R`, the pointwise
 additive group object structure on `(ihom X).obj R`: its zero is `curry 0`, its addition is
-`curry (uncurry (fst _ _) + uncurry (snd _ _))` and its negation is `curry (-uncurry (𝟙 _))`. -/
-instance addGrpObj [AddGrpObj R] : AddGrpObj ((ihom X).obj R) :=
+`curry (uncurry (fst _ _) + uncurry (snd _ _))` and its negation is `curry (-uncurry (𝟙 _))`. It
+is a scoped instance of `CategoryTheory.MonoidalClosed.Pointwise`. -/
+@[instance_reducible]
+def addGrpObj [AddGrpObj R] : AddGrpObj ((ihom X).obj R) :=
   AddGrpObj.ofRepresentableBy _ ((tensorLeft X).op ⋙ yonedaAddGrpObj R)
     ((ihom.adjunction X).representableBy R)
+
+scoped[CategoryTheory.MonoidalClosed.Pointwise] attribute [instance] monObj addGrpObj
+
+open scoped CategoryTheory.MonoidalClosed.Pointwise
 
 variable {X R}
 
@@ -109,13 +121,15 @@ theorem uncurry_sub [AddGrpObj R] {T : C} (f g : T ⟶ (ihom X).obj R) :
 
 end Structures
 
+open scoped CategoryTheory.MonoidalClosed.Pointwise
+
 section Commutative
 
 variable [BraidedCategory C] (X : C) [Closed X] (R : C)
 
 /-- For a commutative additive group object `R`, the pointwise addition on `(ihom X).obj R` is
 commutative. -/
-instance isCommAddMonObj [AddGrpObj R] [IsCommAddMonObj R] :
+theorem isCommAddMonObj [AddGrpObj R] [IsCommAddMonObj R] :
     IsCommAddMonObj ((ihom X).obj R) :=
   (isCommAddMonObj_iff_isAddCommutative _).2 fun _ ↦ ⟨⟨fun f g ↦ uncurry_injective (by
     rw [uncurry_add, uncurry_add]
@@ -123,24 +137,61 @@ instance isCommAddMonObj [AddGrpObj R] [IsCommAddMonObj R] :
 
 /-- For a commutative monoid object `R`, the pointwise multiplication on `(ihom X).obj R` is
 commutative. -/
-instance isCommMonObj [MonObj R] [IsCommMonObj R] : IsCommMonObj ((ihom X).obj R) :=
+theorem isCommMonObj [MonObj R] [IsCommMonObj R] : IsCommMonObj ((ihom X).obj R) :=
   (isCommMonObj_iff_isMulCommutative _).2 fun _ ↦ ⟨⟨fun f g ↦ uncurry_injective (by
     rw [uncurry_mul, uncurry_mul]
     exact ((isCommMonObj_iff_isMulCommutative R).1 inferInstance _).is_comm.comm _ _)⟩⟩
 
+scoped[CategoryTheory.MonoidalClosed.Pointwise] attribute [instance] isCommAddMonObj isCommMonObj
+
 /-- For a ring object `R`, the pointwise ring object structure on `(ihom X).obj R`, whose additive
-group is `addGrpObj X R` and whose monoid is `monObj X R`. -/
-instance ringObj [RingObj R] : RingObj ((ihom X).obj R) where
+group is `addGrpObj X R` and whose monoid is `monObj X R`. It is a scoped instance of
+`CategoryTheory.MonoidalClosed.Pointwise`. -/
+@[instance_reducible]
+def ringObj [RingObj R] : RingObj ((ihom X).obj R) where
   mul_add := (mul_add_iff _).2 fun _ a b c ↦ uncurry_injective (by
     simp only [uncurry_mul, uncurry_add, mul_add])
   add_mul := (add_mul_iff _).2 fun _ a b c ↦ uncurry_injective (by
     simp only [uncurry_mul, uncurry_add, add_mul])
 
+scoped[CategoryTheory.MonoidalClosed.Pointwise] attribute [instance] ringObj
+
 /-- For a commutative ring object `R`, the pointwise ring object `(ihom X).obj R` is
-commutative. -/
-instance commRingObj [CommRingObj R] : CommRingObj ((ihom X).obj R) where
+commutative. It is a scoped instance of `CategoryTheory.MonoidalClosed.Pointwise`. -/
+@[instance_reducible]
+def commRingObj [CommRingObj R] : CommRingObj ((ihom X).obj R) where
+
+scoped[CategoryTheory.MonoidalClosed.Pointwise] attribute [instance] commRingObj
 
 end Commutative
+
+section Transported
+
+variable (X : C) [Closed X] (R : C)
+
+/-- The pointwise monoid `monObj X R` on `(ihom X).obj R` is Mathlib's transported monoid
+`Functor.monObjObj` for the finite-product monoidal structure
+`Functor.Monoidal.ofChosenFiniteProducts (ihom X)` of the right adjoint `ihom X`. -/
+theorem monObjObj_eq_monObj [MonObj R] :
+    letI : (ihom X).Monoidal := Functor.Monoidal.ofChosenFiniteProducts (ihom X)
+    (Functor.monObjObj (F := ihom X) (X := R) : MonObj ((ihom X).obj R)) = monObj X R := by
+  let : (ihom X).Monoidal := Functor.Monoidal.ofChosenFiniteProducts (ihom X)
+  have hμ : uncurry (Functor.LaxMonoidal.μ (ihom X) R R) =
+      lift (uncurry (fst ((ihom X).obj R) ((ihom X).obj R)))
+        (uncurry (snd ((ihom X).obj R) ((ihom X).obj R))) := by
+    ext
+    · rw [lift_fst, ← uncurry_natural_right, Functor.Monoidal.μ_fst]
+    · rw [lift_snd, ← uncurry_natural_right, Functor.Monoidal.μ_snd]
+  have hmul : (MonObj.mul : (ihom X).obj R ⊗ (ihom X).obj R ⟶ (ihom X).obj R) =
+      fst ((ihom X).obj R) ((ihom X).obj R) * snd ((ihom X).obj R) ((ihom X).obj R) := by
+    rw [Hom.mul_def, lift_fst_snd, Category.id_comp]
+  ext
+  apply uncurry_injective
+  rw [hmul, uncurry_mul, Hom.mul_def]
+  change uncurry (Functor.LaxMonoidal.μ (ihom X) R R ≫ (ihom X).map MonObj.mul) = _
+  rw [uncurry_natural_right, hμ]
+
+end Transported
 
 /-- A morphism `f : M ⟶ N` of ring objects is a ring morphism as soon as composition with `f`
 preserves `1`, `0`, products and sums of generalized elements: `1 ≫ f = 1`, `0 ≫ f = 0`,
