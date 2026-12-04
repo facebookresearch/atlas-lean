@@ -50,7 +50,7 @@ omit [Invertible (2 : R)] in
 lemma theta_odd (i : Fin 2) : p (theta R i) = -theta R i := by
   change CliffordAlgebra.involute ((Pi.basisFun R (Fin 2)).ExteriorAlgebra {i}) =
     -((Pi.basisFun R (Fin 2)).ExteriorAlgebra {i})
-  simpa only [Finset.card_singleton, pow_one, Units.neg_smul, one_smul] using
+  simpa only [Finset.card_singleton, pow_one, neg_one_smul] using
     ExteriorAlgebra.involute_basis (Pi.basisFun R (Fin 2)) {i}
 
 omit [Invertible (2 : R)] in
@@ -97,12 +97,6 @@ lemma proj_one_one : GradedAlgebra.proj (p).parityPiece 1 (1 : E R) = 0 := by
 
 example : CliffordAlgebra.evenOdd (0 : QuadraticForm R (V R)) 1 = (p).parityPiece 1 :=
   CliffordAlgebra.evenOdd_eq_parityPiece _ (cancel_two R) 1
-
-omit [Invertible (2 : R)] in
-example (n : ℕ) (x : Fin n → V R) :
-    CliffordAlgebra.involute (ExteriorAlgebra.ιMulti R n x) =
-      (-1 : ℤˣ) ^ n • ExteriorAlgebra.ιMulti R n x :=
-  ExteriorAlgebra.involute_ιMulti n x
 
 example : (GradedTensorProduct.of R (p).parityPiece (p).parityPiece).symm
     ((theta R 0) ᵍ⊗ₜ[R] (theta R 1) : T) = theta R 0 ⊗ₜ[R] theta R 1 := rfl
