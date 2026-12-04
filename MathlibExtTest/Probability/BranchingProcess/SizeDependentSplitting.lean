@@ -21,8 +21,9 @@ Every definition is evaluated directly on concrete arrays.
   separate `≤` from `<`, the current row from row `0`, and `p (Z n)` from `p z₀`.
 * `IsUniformArray` holds for the coordinates of a product of uniform laws, fails for a constant
   array (wrong law) and fails for an array repeating one uniform coordinate (no independence).
-* `linearLimit` is `3` when all of three individuals split with `v = 1` or none splits with
-  `v = 0`, and `0`, not `3`, when none splits with `v = 1/3`.
+* `linearLimit` is `3` when all of three individuals split with `v = 1` (with every variable
+  `0`, and with every variable `1` on the boundary `1 ≤ 1`) or none splits with `v = 0`, and
+  `0`, not `3`, when none splits with `v = 1/3`.
 -/
 
 @[expose] public section
@@ -160,6 +161,15 @@ private lemma process_all_split (z₀ n : ℕ) :
     rw [Finset.filter_true_of_mem fun j _ => zero_le_one, Finset.card_range, ih]
     ring
 
+private lemma process_all_split_at_one (z₀ n : ℕ) :
+    process (fun _ => (1 : ℝ)) (fun _ _ (_ : Unit) => (1 : ℝ)) z₀ n () = 2 ^ n * z₀ := by
+  induction n with
+  | zero => simp [process]
+  | succ n ih =>
+    simp only [process, successes]
+    rw [Finset.filter_true_of_mem fun j _ => le_rfl, Finset.card_range, ih]
+    ring
+
 private lemma process_none_split {v : ℝ} (hv : v < 1) (z₀ n : ℕ) :
     process (fun _ => v) (fun _ _ (_ : Unit) => (1 : ℝ)) z₀ n () = z₀ := by
   induction n with
@@ -177,6 +187,21 @@ theorem linearLimit_all_split :
       (1 + 1) ^ n) = fun _ => (3 : ℝ) := by
     funext n
     rw [process_all_split]
+    push_cast
+    field_simp
+    ring
+  rw [this]
+  exact tendsto_const_nhds.limUnder_eq
+
+/-- With `v = 1` and every variable `1`, every individual splits (`1 ≤ 1`) and the normalized
+limit is `3`; the probability `v / 2` would let nobody split and give `0`. -/
+theorem linearLimit_all_split_at_one :
+    linearLimit 1 (fun _ _ (_ : Unit) => (1 : ℝ)) 3 () = 3 := by
+  unfold linearLimit
+  have : (fun n => (process (fun _ => (1 : ℝ)) (fun _ _ (_ : Unit) => (1 : ℝ)) 3 n () : ℝ) /
+      (1 + 1) ^ n) = fun _ => (3 : ℝ) := by
+    funext n
+    rw [process_all_split_at_one]
     push_cast
     field_simp
     ring

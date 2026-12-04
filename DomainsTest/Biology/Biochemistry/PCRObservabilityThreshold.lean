@@ -20,7 +20,7 @@ Every definition is evaluated directly with asymmetric parameters.
 * `moleculeCount` and `density` run on the deterministic array `U n j = (j + 1) / (n + 2)`:
   with `v = 1`, `K = 2` and one molecule the counts are `1, 2, 3` (reading the probability at
   the initial count would give `4`), the density after two cycles is `3/2`, and with
-  `v = 1/4` the molecule does not replicate in the first cycle.
+  `v = 1/4` the molecule does not replicate in the first cycle, so the density is `1/2`.
 * `limitFunction` is the identity for `v = 0`, vanishes at `0`, and for `v = 1/3` its value at
   `1` lies in `[1/4, 25/28]`, so it is not `1`.
 -/
@@ -85,6 +85,11 @@ theorem moleculeCount_low_efficiency : moleculeCount (1 / 4) 2 testArray 1 1 () 
       1 + successes (replicationProb (1 / 4) 2) testArray 0 1 () := rfl
   rw [h, successes_eq_sum]
   simp only [Finset.sum_range_succ, Finset.sum_range_zero, testArray, replicationProb]
+  norm_num
+
+/-- With `v = 1/4` and `K = 2` the single molecule stays alone, so the density is `1/2`. -/
+theorem density_low_efficiency : density (1 / 4) 2 testArray 1 1 () = 1 / 2 := by
+  rw [density, moleculeCount_low_efficiency]
   norm_num
 
 theorem density_two : density 1 2 testArray 1 2 () = 3 / 2 := by
