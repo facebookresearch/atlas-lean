@@ -32,6 +32,15 @@ example : T.extensionSequence.X₁ = M ∧
 /-- `M ⟶ E_P` is a monomorphism. -/
 example : Mono T.extensionι := inferInstance
 
+/-- The comparison of the sheafified presheaf sequence with the extension sequence is the counit
+on `M` and the identity on `E_P` and on `R`. -/
+example : T.extensionSequenceIso.hom.τ₁ =
+      (sheafificationAdjunction J (ModuleCat.{max u v} R)).counit.app M ∧
+    T.extensionSequenceIso.hom.τ₂ = 𝟙 _ ∧ T.extensionSequenceIso.hom.τ₃ = 𝟙 _ := by
+  refine ⟨((sheafificationIso M).hom_comp_eq_id.mp ?_).symm, rfl, rfl⟩
+  ext1
+  simp [isoSheafify_hom]
+
 /-- The extension sequence `0 → M → E_P → R → 0` is short exact. -/
 example [J.HasSheafCompose (forget (ModuleCat.{max u v} R))]
     [J.PreservesSheafification (forget (ModuleCat.{max u v} R))] :

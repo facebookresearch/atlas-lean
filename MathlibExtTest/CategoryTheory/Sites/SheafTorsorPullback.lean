@@ -72,6 +72,15 @@ example {T T' : SheafTorsor M} (e : T ≅ T') :
   rw [SheafTorsor.torsorClass_comap, SheafTorsor.torsorClass_comap,
     SheafTorsor.torsorClass_eq_of_hom e.hom]
 
+/-- Precomposed with the sheafification unit, the map `toPushforwardConstantSheaf` is the
+restriction along `F` of the sheafification unit of the constant presheaf `R` on `C`. -/
+example : toSheafify K ((Functor.const Dᵒᵖ).obj (ModuleCat.of R R)) ≫
+      (SheafTorsor.toPushforwardConstantSheaf (K := K) (J := J) (R := R) F).hom =
+    Functor.whiskerLeft F.op (toSheafify J ((Functor.const Cᵒᵖ).obj (ModuleCat.of R R))) :=
+  ((sheafificationAdjunction K (ModuleCat.{max u v} R)).homEquiv_unit _ _
+    (SheafTorsor.toPushforwardConstantSheaf (K := K) (J := J) (R := R) F)).symm.trans
+      (Equiv.apply_symm_apply _ _)
+
 end Class
 
 end MathlibExtTest.CategoryTheory.Sites.SheafTorsorPullback
