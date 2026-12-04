@@ -46,6 +46,15 @@ theorem noTrade_nonunique :
       noTrade.excessDemand (normalizedPrice 2) = 0 ∧ (1 : ℝ) ≠ 2 := by
   refine ⟨noTrade_wgs_not_gs.1, ?_, ?_, by norm_num⟩ <;> rw [noTrade_excessDemand]
 
+/-! ## Fixed expenditure shares need not be equal -/
+
+/-- At prices `(2, 1)` the endowment `(1, 2)` is worth `4`. With shares `(1/4, 3/4)`,
+quantities are `(1/2, 3)` and expenditures are `(1, 3)`. -/
+example : let p : Fin 2 → ℝ := ![2, 1]; let e : Fin 2 → ℝ := ![1, 2];
+    let x := shareDemand ![1 / 4, 3 / 4] e p;
+    x 0 = 1 / 2 ∧ x 1 = 3 ∧ p 0 * x 0 = 1 ∧ p 1 * x 1 = 3 := by
+  norm_num [shareDemand, dotProduct, Fin.sum_univ_two]
+
 /-! ## Equal-share demand: a nontrivial gross-substitutes example -/
 
 /-- Equal expenditure shares. -/
