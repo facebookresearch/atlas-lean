@@ -14,3 +14,5 @@ The statements below develop formal groups and orientations.
 - [The first difference of two formal buds is a symmetric cocycle](formal-bud-difference-cocycle.md)
 - [The gcd of proper binomial coefficients](binomial-coefficient-gcd.md)
 - [The primitive modified binomial polynomial](primitive-binomial-polynomial.md)
+
+- [p-typical formal group constructions](p-typical-formal-groups/README.md)

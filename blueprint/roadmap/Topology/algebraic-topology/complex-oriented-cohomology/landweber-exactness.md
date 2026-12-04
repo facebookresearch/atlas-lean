@@ -25,6 +25,8 @@ For the $p$-local proof, establish the Landweber filtration theorem for finitely
 
 - [Complex cobordism cooperations](mu-cooperations.md)
 - [Brown–Peterson cooperations](bp-cooperations.md)
+- [Cartier p-typification by a strict coordinate change](bordism-orientations-and-realization/formal-groups-and-orientations/p-typical-formal-groups/cartier-p-typification.md)
+- [The split p-typical Lazard coefficient map](bordism-orientations-and-realization/formal-groups-and-orientations/p-typical-formal-groups/p-typical-lazard-retract.md)
 
 ## Sources
 
