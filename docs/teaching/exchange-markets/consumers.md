@@ -33,7 +33,7 @@ Both allocations sum to (1,1); neither requires disposal. After the swap the fir
 **Learning objectives**
 
 1. Compute endowment income `p · eᵢ` and draw the budget set.
-2. State precisely when a maximizer exists: finitely many goods, **strictly positive** prices, **nonempty** budget, utility **continuous on the budget set**.
+2. Apply sufficient conditions for existence of a maximizer: finitely many goods, strictly positive prices, a nonempty budget, and utility continuous on the budget set. These are conditions for the compactness argument, not necessary conditions for a particular consumer to demand a bundle.
 3. Exhibit failures of attainment when a price is zero or wealth is negative.
 
 **Prerequisite declarations:** `Consumer.budgetSet`, `Consumer.isCompact_budgetSet_consumptionSet`. See [proofs and exercise modules](proofs.md).
