@@ -18,8 +18,11 @@ lockdown and its admissibility, the derivative of `Φ_R` at an explicit state (w
 it is `1/4`, and with `R = R₀ = 2`, where it vanishes), strict decrease of `Φ₂(·, 0)` on
 `(0, 1/2]` and its failure beyond `1/2`, the unique final value in `[0, 1/2]` for explicit data,
 an explicit solution under a complete lockdown (on which `ψ` vanishes for `α = 0` but not for
-`α = 1/2`), and non-vacuity witnesses for the final-value theorems built from a
-Kermack–McKendrick solution. -/
+`α = 1/2`), non-vacuity witnesses for the final-value theorems built from a Kermack–McKendrick
+solution, and the optimal value and optimal start: the optimal value is unique, `0` is not the
+optimal value for `α = 1`, a negative time is never an optimal start, an optimal start reaches
+the optimal value, and for `α = 1` the uncontrolled limit is the optimal value and every start
+`T ≥ 0` is optimal. -/
 
 @[expose] public section
 
@@ -259,5 +262,87 @@ example : ∃ S I : ℝ → ℝ, IsSolution 2 1 (lockdownControl 1 0 1) S I ∧
   rw [hR, hS0, hI0] at hend
   rw [hend]
   simp
+
+/-! ### The optimal value and the optimal start -/
+
+/-- The optimal value is unique: two values satisfying `IsOptimalFinalSusceptible` for the same
+data are each reached by an admissible control, so each bounds the other. -/
+theorem isOptimalFinalSusceptible_unique {β γ α D S₀ I₀ v w : ℝ}
+    (hv : IsOptimalFinalSusceptible β γ α D S₀ I₀ v)
+    (hw : IsOptimalFinalSusceptible β γ α D S₀ I₀ w) : v = w := by
+  obtain ⟨⟨T, u, hT, hu, hvu⟩, hvmax⟩ := hv
+  obtain ⟨⟨T', u', hT', hu', hwu⟩, hwmax⟩ := hw
+  exact le_antisymm (hwmax T u v hT hu hvu) (hvmax T' u' w hT' hu' hwu)
+
+/-- With `α = 1` the bang-bang lockdown `u_{0,D}` is admissible and equals `u ≡ 1`, so the
+positive limit `S_∞` of the uncontrolled epidemic from `(3/4, 1/4)` with `β = 2`, `γ = 1` bounds
+the optimal value from below: `0` is not the optimal value. -/
+example (D : ℝ) : ¬ IsOptimalFinalSusceptible 2 1 1 D (3 / 4) (1 / 4) 0 := by
+  rintro ⟨-, hmax⟩
+  obtain ⟨S, I, h, hS0, hI0⟩ := exists_uncontrolled
+  have hR : 1 < basicReproductionNumber 2 1 := by norm_num [basicReproductionNumber]
+  obtain ⟨s, hs, -, hs0, -⟩ := h.tendsto_finalSusceptible one_pos hR le_rfl (fun _ _ => rfl)
+    (by rw [hS0]; norm_num) (by rw [hI0]; norm_num)
+  rw [← lockdownControl_one 0 (0 + D)] at h
+  have := hmax 0 (lockdownControl 1 0 (0 + D)) s le_rfl (lockdownControl_mem_controlSet le_rfl)
+    ⟨S, I, h, hS0, hI0, hs⟩
+  linarith
+
+/-- A negative time is never an optimal start. -/
+example (β γ α D S₀ I₀ T : ℝ) (hT : T < 0) : ¬ IsOptimalLockdownStart β γ α D S₀ I₀ T := by
+  rintro ⟨hT0, -⟩
+  linarith
+
+/-- An optimal start `T*` reaches the optimal value: every `v` satisfying
+`IsOptimalFinalSusceptible` is a limit of the susceptible fraction under `u_{T*,T*+D}`. -/
+example {β γ α D S₀ I₀ Tstar v : ℝ} (h : IsOptimalLockdownStart β γ α D S₀ I₀ Tstar)
+    (hv : IsOptimalFinalSusceptible β γ α D S₀ I₀ v) :
+    IsFinalSusceptible β γ S₀ I₀ (lockdownControl α Tstar (Tstar + D)) v := by
+  obtain ⟨-, w, hw, hfin⟩ := h
+  rwa [isOptimalFinalSusceptible_unique hv hw]
+
+/-- With `α = 1` the only admissible control is `u ≡ 1`. -/
+theorem eq_one_of_mem_controlSet_one {T T' : ℝ} {u : ℝ → ℝ} (hu : u ∈ controlSet 1 T T') :
+    u = fun _ => 1 := by
+  obtain ⟨-, hin, hout⟩ := hu
+  funext t
+  by_cases ht : t ∈ Icc T T'
+  · exact le_antisymm (hin t ht).2 (hin t ht).1
+  · exact hout t ht
+
+/-- All limits of uncontrolled solutions from `(3/4, 1/4)` with `β = 2`, `γ = 1` are equal: each
+is the root in `[0, 1/2]` of `Φ₂(x, 0) = Φ₂(3/4, 1/4)`. -/
+theorem isFinalSusceptible_uncontrolled_unique {s s' : ℝ}
+    (hs : IsFinalSusceptible 2 1 (3 / 4) (1 / 4) (fun _ => 1) s)
+    (hs' : IsFinalSusceptible 2 1 (3 / 4) (1 / 4) (fun _ => 1) s') : s = s' := by
+  obtain ⟨S, I, h, hS0, hI0, hlim⟩ := hs
+  obtain ⟨S', I', h', hS0', hI0', hlim'⟩ := hs'
+  have hR : 1 < basicReproductionNumber 2 1 := by norm_num [basicReproductionNumber]
+  obtain ⟨x, hx, -, -, -, -, huniq⟩ := h.tendsto_finalSusceptible one_pos hR le_rfl
+    (fun _ _ => rfl) (by rw [hS0]; norm_num) (by rw [hI0]; norm_num)
+  obtain ⟨x', hx', -, hx0, hxlt, hΦ, -⟩ := h'.tendsto_finalSusceptible one_pos hR le_rfl
+    (fun _ _ => rfl) (by rw [hS0']; norm_num) (by rw [hI0']; norm_num)
+  rw [tendsto_nhds_unique hlim hx, tendsto_nhds_unique hlim' hx']
+  exact (huniq x' ⟨hx0.le, hxlt.le⟩ (by rw [hΦ, hS0, hI0, hS0', hI0'])).symm
+
+/-- With `α = 1` and `β = 2`, `γ = 1`, the positive limit of the uncontrolled epidemic from
+`(3/4, 1/4)` is the optimal value for every duration `D`, and every start `T ≥ 0` is an optimal
+start, so both definitions are satisfiable. -/
+example (D : ℝ) : ∃ v, 0 < v ∧ IsOptimalFinalSusceptible 2 1 1 D (3 / 4) (1 / 4) v ∧
+    ∀ T, 0 ≤ T → IsOptimalLockdownStart 2 1 1 D (3 / 4) (1 / 4) T := by
+  obtain ⟨S, I, h, hS0, hI0⟩ := exists_uncontrolled
+  have hR : 1 < basicReproductionNumber 2 1 := by norm_num [basicReproductionNumber]
+  obtain ⟨s, hs, -, hs0, -⟩ := h.tendsto_finalSusceptible one_pos hR le_rfl (fun _ _ => rfl)
+    (by rw [hS0]; norm_num) (by rw [hI0]; norm_num)
+  have hfin : IsFinalSusceptible 2 1 (3 / 4) (1 / 4) (fun _ => 1) s := ⟨S, I, h, hS0, hI0, hs⟩
+  have hopt : IsOptimalFinalSusceptible 2 1 1 D (3 / 4) (1 / 4) s := by
+    refine ⟨⟨0, fun _ => 1, le_rfl, ?_, hfin⟩, fun T u s' _ hu hs' => ?_⟩
+    · rw [← lockdownControl_one 0 (0 + D)]
+      exact lockdownControl_mem_controlSet le_rfl
+    · obtain rfl := eq_one_of_mem_controlSet_one (T := T) (T' := T + D) (u := u) hu
+      exact (isFinalSusceptible_uncontrolled_unique (s := s') hs' hfin).le
+  refine ⟨s, hs0, hopt, fun T hT => ⟨hT, s, hopt, ?_⟩⟩
+  rw [lockdownControl_one]
+  exact hfin
 
 end DomainsTest.Biology.Epidemiology.FixedDurationLockdownFinalSize
