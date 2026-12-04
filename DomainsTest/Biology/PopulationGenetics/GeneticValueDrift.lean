@@ -263,18 +263,35 @@ example : (Measure.pi fun ℓ : Fin 2 => multivariateGaussian
 example : (centeredDrift (diagonal ![2, 3] : Matrix (Fin 2) (Fin 2) ℝ)).PosDef :=
   posDef_centeredDrift hF
 
-/-- In that model, every Cholesky factor of the centered drift matrix standardizes the centered
-genetic values to `MVN(0, I)`. -/
-example : ∃ C : Matrix (Fin 1) (Fin 1) ℝ, C.IsLowerTriangular ∧
+/-- The centered drift matrix of `diag(2, 3)` is `5/4`, with the Cholesky factor `√5 / 2`. -/
+example : ∃ C : Matrix (Fin 1) (Fin 1) ℝ, C.IsLowerTriangular ∧ (∀ i, 0 < C i i) ∧
+    C * Cᵀ = centeredDrift (diagonal ![2, 3] : Matrix (Fin 2) (Fin 2) ℝ) ∧ C 0 0 = √5 / 2 := by
+  obtain ⟨C, hC, hpos, hCC⟩ := exists_cholesky_centeredDrift (n := 1) hF
+  refine ⟨C, hC, hpos, hCC, ?_⟩
+  have hT : centeredDrift (diagonal ![2, 3] : Matrix (Fin 2) (Fin 2) ℝ) = !![5 / 4] := by
+    ext i j
+    fin_cases i
+    fin_cases j
+    simp [centeredDrift, centering, Matrix.mul_apply, Fin.sum_univ_two]
+    norm_num
+  have hsq : C 0 0 ^ 2 = 5 / 4 := by
+    have h := congrFun (congrFun hCC 0) 0
+    rw [hT] at h
+    simpa [Matrix.mul_apply, sq] using h
+  rw [← Real.sqrt_sq (hpos 0).le, hsq, Real.sqrt_div (by norm_num : (0 : ℝ) ≤ 5),
+    show (4 : ℝ) = 2 ^ 2 by norm_num, Real.sqrt_sq (by norm_num : (0 : ℝ) ≤ 2)]
+
+/-- In that model, every matrix `C` with `C Cᵀ = T F Tᵀ`, such as the Cholesky factor of the
+centered drift matrix, standardizes the centered genetic values to `MVN(0, I)`. -/
+example (C : Matrix (Fin 1) (Fin 1) ℝ)
+    (hC : C * Cᵀ = centeredDrift (diagonal ![2, 3] : Matrix (Fin 2) (Fin 2) ℝ)) :
     (Measure.pi fun ℓ : Fin 2 => multivariateGaussian
       (toLp 2 fun _ => (![1 / 3, 2 / 5] : Fin 2 → ℝ) ℓ)
       (((![1 / 3, 2 / 5] : Fin 2 → ℝ) ℓ * (1 - (![1 / 3, 2 / 5] : Fin 2 → ℝ) ℓ)) •
         (diagonal ![2, 3] : Matrix (Fin 2) (Fin 2) ℝ))).map
       (fun ω => standardize C (additiveVariance ![3, 5] ![1 / 3, 2 / 5])
         (toEuclideanLin (centering 1) (geneticValue ![3, 5] fun ℓ => ω ℓ))) =
-      multivariateGaussian 0 1 := by
-  obtain ⟨C, hC, -, hCC⟩ := exists_cholesky_centeredDrift (n := 1) hF
-  refine ⟨C, hC, (isNeutralDrift_pi hF hε).map_standardize ?_ hCC⟩
-  norm_num [additiveVariance, Fin.sum_univ_two]
+      multivariateGaussian 0 1 :=
+  (isNeutralDrift_pi hF hε).map_standardize (by norm_num [additiveVariance, Fin.sum_univ_two]) hC
 
 end DomainsTest.Biology.PopulationGenetics.GeneticValueDrift

@@ -52,8 +52,9 @@ population frequencies of the trait-increasing allele.
   $2 V_A F_{mk}$.
 * `IsNeutralDrift.map_centering`: the centered vector $\mathbf Z'$ has law
   $\mathrm{MVN}(\mathbf 0, 2 V_A T \mathbf F T^\top)$.
-* `posDef_centeredDrift`, `exists_cholesky_centeredDrift`: the centered matrix is positive
-  definite and has a lower triangular Cholesky factor with positive diagonal.
+* `posDef_centeredDrift`, `exists_cholesky_centeredDrift`: for a positive definite drift
+  matrix, the centered matrix is positive definite and has a lower triangular Cholesky factor
+  with positive diagonal.
 * `IsNeutralDrift.map_standardize`: if $V_A > 0$ and $\mathbf C \mathbf C^\top$ is the
   centered matrix, then $\mathbf X \sim \mathrm{MVN}(\mathbf 0, \mathbf I_{M-1})$.
 
@@ -84,7 +85,10 @@ def geneticValue (α : κ → ℝ) (p : κ → EuclideanSpace ℝ ι) : Euclidea
 
 /-- **Ancestral mean genetic value.** For additive effects `α ℓ` and ancestral allele
 frequencies `ε ℓ` at finitely many loci, the ancestral mean genetic value is
-$\mu = 2 \sum_\ell \alpha_\ell \epsilon_\ell$.
+$\mu = 2 \sum_\ell \alpha_\ell \epsilon_\ell$. The source prints
+$\mu = \frac{2}{L} \sum_\ell \alpha_\ell \epsilon_\ell$ for $L$ loci; the factor $1/L$ is a
+misprint, since by Equations (1) and (2) every estimated genetic value has mean
+$2 \sum_\ell \alpha_\ell \epsilon_\ell$ (`IsNeutralDrift.integral_geneticValue`).
 
 Source: J. J. Berg and G. Coop, "A Population Genetic Signal of Polygenic Adaptation",
 *PLoS Genetics* 10 (2014), e1004412, Equations (1) and (2) and the paragraph containing
