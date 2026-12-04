@@ -35,26 +35,29 @@ family through its coercion `⇑κ`.
 
 ## Main statements
 
-* `populationAdvantage_eq_div_sqrt_integral`: for an a.e.-measurable reward, Mathlib's variance in
-  `populationAdvantage` is the Bochner integral `∫ (r x y' - μ)² ∂α x`, an identity of totalized
-  values: both are `0` when that integrand is not integrable. For a probability measure and a
-  square-integrable reward, both are the ordinary variance of the reward.
 * `groupAdvantage_eq_populationAdvantage_empirical`: for a measurable reward, the group estimate is
   the population advantage of the empirical distribution `(1 / G) ∑ j, δ_{y j}` of the responses,
   so `r̄` and `s²` are the plug-in counterparts of the population mean and variance.
-* `sum_groupAdvantage`: the estimates of a group sum to `0`.
-* `groupAdvantage_eq_zero_of_sampleVar_eq_zero`: in a group of empirical variance `0`, that is, of
-  equal rewards (`MathlibExt.Probability.FiniteProbability.sampleVar_eq_zero_iff`), every
-  estimate is `0`.
 * `groupAdvantage_zero_eq_standardize`: for `ε = 0` the estimate is the standardization
   `(r i - r̄) / s` of the rewards, with `x / 0 = 0` for a group of equal rewards.
 * `sub_div_sqrt_sampleVarUnbiased_add_eq_mul_groupAdvantage`: for `s² + ε > 0`, with the divisor
   `G - 1` in the empirical variance, the estimate is multiplied by
-  `√((s² + ε) / (G / (G - 1) * s² + ε))`, a factor that depends on `G`, `s` and `ε` only. For
-  `ε = 0` the estimate with the divisor `G - 1` is the sample z-score `sampleZScore r i`, and
-  `sampleZScore_eq_mul_groupAdvantage_zero` gives the factor `√((G - 1) / G)`, for `s > 0` and,
-  both sides being `0`, for `s = 0`; it rests on
+  `√((s² + ε) / (G / (G - 1) * s² + ε))`, a factor that depends on `G`, `s` and `ε` only.
+* `sampleZScore_eq_mul_groupAdvantage_zero`: for `ε = 0` the estimate with the divisor `G - 1` is
+  the sample z-score `sampleZScore r i`, and it is `√((G - 1) / G)` times the estimate, for `s > 0`
+  and, both sides being `0`, for `s = 0`; it rests on
   `MathlibExt.Probability.FiniteProbability.sampleZScore_eq_mul_standardize`.
+* `sum_groupAdvantage`: the estimates of a group sum to `0`.
+
+## Other statements
+
+* `populationAdvantage_eq_div_sqrt_integral`: for an a.e.-measurable reward, Mathlib's variance in
+  `populationAdvantage` is the Bochner integral `∫ (r x y' - μ)² ∂α x`, an identity of totalized
+  values: both are `0` when that integrand is not integrable. For a probability measure and a
+  square-integrable reward, both are the ordinary variance of the reward.
+* `groupAdvantage_eq_zero_of_sampleVar_eq_zero`: in a group of empirical variance `0`, that is, of
+  equal rewards (`MathlibExt.Probability.FiniteProbability.sampleVar_eq_zero_iff`), every
+  estimate is `0`.
 * `integral_populationAdvantage`, `integral_populationAdvantage_sq`: for an integrable reward under
   a probability measure the population advantage has mean `0`. For an a.e.-measurable reward and
   `ε ≥ 0`, the Bochner integral of its square is `σ² / (σ² + ε)`, an identity of totalized values:
@@ -184,9 +187,18 @@ private theorem integral_empirical {f : Y → ℝ} (hf : StronglyMeasurable f) (
     ENNReal.toReal_natCast, smul_eq_mul, inv_mul_eq_div,
     MathlibExt.Probability.FiniteProbability.sampleMean_eq_sum_div, Finset.sum_div]
 
--- The group estimate is the population advantage of the empirical distribution
--- `(1 / G) ∑ j, δ_{y j}` of the responses: the group mean and the empirical variance with
--- divisor `G` are the plug-in counterparts of the population mean and variance.
+/-- **Group estimate as the population advantage of the empirical distribution.** Let `r` be a
+reward `X → Y → ℝ` with `r x` measurable, `y : ι → Y` a finite group of `G = card ι` responses to
+the prompt `x`, and `ε : ℝ`. The group estimate `Â_i` of the rewards `r(x, y_j)` is the population
+advantage `A(x, y_i)` of the family that gives every prompt the empirical distribution
+`(1 / G) ∑_j δ_{y_j}` of the responses: the group mean and the empirical variance with divisor `G`
+are the integral and Mathlib's variance of the reward under that distribution.
+
+Source: Y. Mroueh, N. Dupuis, B. Belgodere, A. Nitsure, M. Rigotti, K. Greenewald, J. Navratil,
+J. Ross and J. Rios, *Revisiting Group Relative Policy Optimization: Insights into On-Policy and
+Off-Policy Training*, ICLR 2026, Section 2, which estimates the advantage from a group with the
+empirical mean and standard deviation of its rewards in place of the population ones; it fixes no
+divisor and does not state this identity. -/
 theorem groupAdvantage_eq_populationAdvantage_empirical (r : X → Y → ℝ) (ε : ℝ) (x : X)
     (hr : Measurable (r x)) (y : ι → Y) (i : ι) :
     groupAdvantage (fun j => r x (y j)) ε i =
@@ -197,7 +209,13 @@ theorem groupAdvantage_eq_populationAdvantage_empirical (r : X → Y → ℝ) (�
     integral_empirical ((hr.sub_const _).pow_const 2).stronglyMeasurable]
   rfl
 
--- The estimates of a group sum to `0`, as the centred rewards `r i - r̄` do.
+/-- **Group-relative advantage estimates sum to zero.** For the rewards `r : ι → ℝ` of a finite
+group and any `ε : ℝ`, the group estimates sum to zero, `∑_i Â_i = 0`, as the centred rewards
+`r_i - r̄` do.
+
+Source: A. Fontana, M. Simoni, G. Rossolini, P. Mori and A. Saracino, *On the Hidden Objective
+Biases of Group-based Reinforcement Learning*, ACL 2026 (Volume 2: Short Papers), Section 3, which
+states that the centred rewards `r_i - r̄` of its equation (2) sum to zero. -/
 theorem sum_groupAdvantage (r : ι → ℝ) (ε : ℝ) : ∑ i, groupAdvantage r ε i = 0 := by
   simp only [groupAdvantage, ← Finset.sum_div,
     MathlibExt.Probability.FiniteProbability.sum_sub_sampleMean, zero_div]
@@ -211,14 +229,32 @@ theorem groupAdvantage_eq_zero_of_sampleVar_eq_zero {r : ι → ℝ} (h : sample
     MathlibExt.Probability.FiniteProbability.sub_sampleMean_eq_zero_of_sampleVar_eq_zero h i,
     zero_div]
 
--- For `ε = 0` the estimate is the standardization `(r i - r̄) / s` of the rewards, `s` the
--- standard deviation with divisor `G`, as in the original GRPO.
+/-- **Unregularized group estimate as the standardized reward.** For the rewards `r : ι → ℝ` of a
+finite group, the group estimate for `ε = 0` is the standardization of the rewards,
+`Â_i = (r_i - r̄) / s` (`standardize r i`), where `s = √(s²)` is the standard deviation with divisor
+`G = card ι` and `t / 0 = 0` when `s = 0`.
+
+Source: Z. Shao, P. Wang, Q. Zhu, R. Xu, J. Song, X. Bi, H. Zhang, M. Zhang, Y. K. Li, Y. Wu and
+D. Guo, *DeepSeekMath: Pushing the Limits of Mathematical Reasoning in Open Language Models*,
+arXiv:2402.03300v3, Section 4.1.2, which normalizes the rewards of a group by subtracting the group
+average and dividing by the group standard deviation, without fixing its divisor. -/
 theorem groupAdvantage_zero_eq_standardize (r : ι → ℝ) : groupAdvantage r 0 = standardize r := by
   funext i
   simp [groupAdvantage, standardize]
 
--- With the divisor `G - 1` in the empirical variance, the estimate is multiplied by the factor
--- `√((s² + ε) / (G / (G - 1) * s² + ε))`, which depends on `G`, `s` and `ε` only.
+/-- **Group estimate with the divisor G - 1 as a rescaled estimate.** For the rewards `r : ι → ℝ`
+of a finite group of `G = card ι` responses and `ε : ℝ` with `s² + ε > 0`, where `s²` is the
+empirical variance with divisor `G`, using instead the empirical variance `s'²` with divisor
+`G - 1` (`sampleVarUnbiased r`) multiplies every estimate by the same factor, which depends on `G`,
+`s` and `ε` only: `(r_i - r̄) / √(s'² + ε) = √((s² + ε) / (G / (G - 1) * s² + ε)) * Â_i`, where
+`G / (G - 1)` is `0` for `G = 1` by `t / 0 = 0`.
+
+Source: Y. Mroueh, N. Dupuis, B. Belgodere, A. Nitsure, M. Rigotti, K. Greenewald, J. Navratil,
+J. Ross and J. Rios, *Revisiting Group Relative Policy Optimization: Insights into On-Policy and
+Off-Policy Training*, ICLR 2026, Section 2, and Z. Shao, P. Wang, Q. Zhu, R. Xu, J. Song, X. Bi,
+H. Zhang, M. Zhang, Y. K. Li, Y. Wu and D. Guo, *DeepSeekMath: Pushing the Limits of Mathematical
+Reasoning in Open Language Models*, arXiv:2402.03300v3, Section 4.1.2, form the estimate from the
+standard deviation of the group without fixing its divisor; neither states this factor. -/
 theorem sub_div_sqrt_sampleVarUnbiased_add_eq_mul_groupAdvantage (r : ι → ℝ) {ε : ℝ}
     (hε : 0 < sampleVar r + ε) (i : ι) :
     (r i - sampleMean r) / √(sampleVarUnbiased r + ε) =
@@ -230,9 +266,17 @@ theorem sub_div_sqrt_sampleVarUnbiased_add_eq_mul_groupAdvantage (r : ι → ℝ
   have hs : √(sampleVar r + ε) ≠ 0 := (Real.sqrt_pos.mpr hε).ne'
   field_simp
 
--- For `ε = 0` the estimate with the divisor `G - 1` is the sample z-score `sampleZScore r i`, and
--- it is `√((G - 1) / G)` times the estimate: exactly that factor for `s > 0`, as the page says,
--- and also for `s = 0`, where both are `0`.
+/-- **Sample z-score as a rescaled unregularized group estimate.** For the rewards `r : ι → ℝ` of a
+finite group of `G = card ι` responses, the estimate for `ε = 0` with the divisor `G - 1` is the
+sample z-score `sampleZScore r i = (r_i - r̄) / s'`, with `s'` the standard deviation with divisor
+`G - 1`, and it is `√((G - 1) / G)` times the estimate `Â_i` for `ε = 0`, with no hypothesis on the
+group: when its empirical variance is `0`, a single response included, both sides are `0` by
+`t / 0 = 0`.
+
+Source: Z. Shao, P. Wang, Q. Zhu, R. Xu, J. Song, X. Bi, H. Zhang, M. Zhang, Y. K. Li, Y. Wu and
+D. Guo, *DeepSeekMath: Pushing the Limits of Mathematical Reasoning in Open Language Models*,
+arXiv:2402.03300v3, Section 4.1.2, which divides by the group standard deviation without fixing its
+divisor; it does not state this factor. -/
 theorem sampleZScore_eq_mul_groupAdvantage_zero (r : ι → ℝ) (i : ι) :
     sampleZScore r i = √((Fintype.card ι - 1) / Fintype.card ι) * groupAdvantage r 0 i := by
   rw [groupAdvantage_zero_eq_standardize,
