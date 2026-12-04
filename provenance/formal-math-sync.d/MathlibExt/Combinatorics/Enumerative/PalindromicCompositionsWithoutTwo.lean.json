@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/Combinatorics/Enumerative/PalindromicCompositionsWithoutTwo.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "9481162947c2a6e2173f481b7e984eeb89c7025144dd51aaded6cd719feb32bb", "rationale": "Restate docstrings to match the Lean statements (Atlas wiki audit, #970). Also: proves a repeated argument once (quality pass); no statement or docstring changes.", "upstream_sha256": "eefdb3abde21bc96c68de9fa4a8de90a1a7cfdac1ac1590edbe57b1814ad4ad8"}
+  ]
+}

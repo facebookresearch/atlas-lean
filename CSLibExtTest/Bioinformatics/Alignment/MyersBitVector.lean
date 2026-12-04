@@ -31,6 +31,9 @@ Executed fixtures, each a `#guard` that fails the build on a disagreement:
   the positions where the least edit distance of the whole pattern to a substring ending there is
   at most `k`, for patterns of lengths `1` to `8` over `{A, C, G, T}` against a text of length
   `32` and all thresholds `0` to `8`.
+
+An `example` checks that `myersMatches_eq` states the agreement with `dpMatches` for every
+nonempty pattern.
 -/
 
 namespace Cslib.Bioinformatics.Alignment.MyersBitVectorTests
@@ -76,6 +79,9 @@ def dpMatches (P T : List Char) (k : ℤ) : List ℕ :=
 
 #guard (words 3).all fun P ↦ (words 5).all fun T ↦
   ((List.range 6).map fun k ↦ (k : ℤ) - 1).all fun k ↦ myersMatches P T k == dpMatches P T k
+
+example (P T : List Char) (hP : P ≠ []) (k : ℤ) : myersMatches P T k = dpMatches P T k :=
+  myersMatches_eq hP T k
 
 /-- The positions `1 ≤ j ≤ |T|` where the least edit distance between `P` and a substring of `T`
 ending at `j` is at most `k`. -/
