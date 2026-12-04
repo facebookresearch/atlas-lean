@@ -25,11 +25,11 @@ import MathlibExt.Combinatorics.BinomialPowerBounds
 Let `S` be a set of `n` distinct `k`-mers over an alphabet of size `σ`, a subset of the
 universe `Σ^k` (`kmerUniverse`) of size `σ^k`. A *membership data structure*
 (`IsMembershipStructure`) answers, for every `k`-mer `x`, whether `x ∈ S`; a *navigational data
-structure* (`IsNavigationalStructure`) answers, for `x ∈ S`, which of the `2σ` one-character
-extensions of `x` (`extensions`) lie in `S`, that is, for `k ≥ 1`, the neighbours of `x` in the
-node-centric de Bruijn graph of `S` (`mem_extensions_inter_iff`, with the base
-`CompactedDeBruijn.deBruijnAdj`). Both consist of a constructor mapping `S` to a bit string and
-a query that reads only that bit string.
+structure* (`IsNavigationalStructure`) answers, for `x ∈ S`, which of the one-character extensions
+of `x` (`extensions`: `σ` forward and `σ` backward, not necessarily distinct) lie in `S`, that is,
+for `k ≥ 1`, the neighbours of `x` in the node-centric de Bruijn graph of `S`
+(`mem_extensions_inter_iff`, with the base `CompactedDeBruijn.deBruijnAdj`). Both consist of a
+constructor mapping `S` to a bit string and a query that reads only that bit string.
 
 ## Main results
 
@@ -58,7 +58,7 @@ a query that reads only that bit string.
   `exists_le_length_of_isLinearNavigationalStructure`).
 
 All bounds are worst-case: the structure may use fewer bits on other sets. The navigational
-witnesses are the forest family of Chikhi et al. (2014): for `k = 2ℓ` and `m = 4^{ℓ - 1}`,
+witnesses are the forest family of Chikhi et al. (2015): for `k = 2ℓ` and `m = 4^{ℓ - 1}`,
 `m` roots `A^ℓ T β` and, at each level, `m` of the `4m` forward extensions of the previous
 level, `C(4m, m) ^ ℓ` sets of `m (ℓ + 1)` `k`-mers that one query on a common `k`-mer tells
 apart. The linear witnesses here have `k = n + 1`.
@@ -129,8 +129,9 @@ Section 2 (the `backward(x, a)` operation). -/
 def extBackward (x : List α) : Finset (List α) :=
   univ.image fun a => a :: x.dropLast
 
-/-- **The `2σ` one-character extensions of a word.** The union of the forward extensions
-`extForward x` and the backward extensions `extBackward x` (`ext(x)` in the source).
+/-- **The one-character extensions of a word (`σ` forward and `σ` backward, not necessarily
+distinct).** The union of the forward extensions `extForward x` and the backward extensions
+`extBackward x` (`ext(x)` in the source).
 
 Source: R. Chikhi, A. Limasset, S. Jackman, J. T. Simpson and P. Medvedev, *On the
 representation of de Bruijn graphs*, J. Comput. Biol. 22(5) (2015) 336–352
@@ -194,9 +195,9 @@ def IsMembershipStructure (k : ℕ) (const : Finset (List α) → List Bool)
 /-- **Navigational data structure for `k`-mer sets.** A constructor `const`, mapping a set of
 `k`-mers to a bit string, and a query `neighb`, mapping a bit string and a `k`-mer to a set of
 `k`-mers, such that for every set `S ⊆ Σ^k` and every `x ∈ S`, `neighb (const S) x` is the set
-of one-character extensions of `x` that lie in `S` (`extensions x ∩ S`, the neighbours of `x`
-in the node-centric de Bruijn graph of `S`, by `mem_extensions_inter_iff`). Nothing is required
-of `neighb (const S) x` for `x ∉ S`.
+of one-character extensions of `x` that lie in `S` (`extensions x ∩ S`, for `k ≥ 1` the neighbours
+of `x` in the node-centric de Bruijn graph of `S`, by `mem_extensions_inter_iff`). Nothing is
+required of `neighb (const S) x` for `x ∉ S`.
 
 Source: R. Chikhi, A. Limasset, S. Jackman, J. T. Simpson and P. Medvedev, *On the
 representation of de Bruijn graphs*, J. Comput. Biol. 22(5) (2015) 336–352
@@ -390,8 +391,7 @@ theorem logb_density_bounds {σ n k : ℕ} (hn1 : 1 ≤ n) (hn : n ≤ σ ^ k) :
 
 /-- **Exponentially sparse sets need `Θ(n k)` bits.** Let `σ ≥ 2` and `ε > 0`, and let `n k`
 be a number of `k`-mers for each `k`, with `n k ≥ 1` eventually and `n k = O(σ^{(1 - ε) k})`
-(the set is exponentially sparse). Then `L(n k, k) = Θ(n k · k)` as `k → ∞`: eventually
-`(ε log₂ σ / 2) n k · k ≤ L(n k, k) ≤ (log₂ σ + log₂ e) n k · k`.
+(the set is exponentially sparse). Then `L(n k, k) = Θ(n k · k)` as `k → ∞`.
 
 Source: R. Chikhi, J. Holub and P. Medvedev, *Data structures to represent a set of k-long DNA
 sequences*, ACM Comput. Surv. 54(1) (2022), doi:10.1145/3445967 (arXiv:1903.12312v4),
@@ -968,8 +968,7 @@ with `ε = c - 3.24 > 0`).
 
 Source: R. Chikhi, J. Holub and P. Medvedev, *Data structures to represent a set of k-long DNA
 sequences*, ACM Comput. Surv. 54(1) (2022), doi:10.1145/3445967 (arXiv:1903.12312v4),
-Section 6, after
-Chikhi et al. (2014). -/
+Section 6, after Chikhi et al. (2015). -/
 theorem exists_three_point_two_four_le_length (hα : Fintype.card α = 4) :
     ∃ k, ∀ (const : Finset (List α) → List Bool) (neighb : List Bool → List α → Finset (List α)),
       IsNavigationalStructure k const neighb →
@@ -1000,7 +999,7 @@ def IsLinear (k : ℕ) (S : Finset (List α)) : Prop :=
 /-- **A linear set is a single unitig.** Let `k ≥ 1` and let `S` be a nonempty linear set of
 `k`-mers (`IsLinear k S`). Then the node-centric de Bruijn graph of `S` (the base
 `CompactedDeBruijn.deBruijnAdj`) is a single unitig: some unitig `p` of the graph
-(`IsUnitig S p`), not circular, has exactly the elements of `S`, in the order of the string.
+(`IsUnitig S p`), not circular, has exactly the elements of `S`.
 
 Source: R. Chikhi, A. Limasset, S. Jackman, J. T. Simpson and P. Medvedev, *On the
 representation of de Bruijn graphs*, J. Comput. Biol. 22(5) (2015) 336–352
