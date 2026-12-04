@@ -19,14 +19,13 @@ import Mathlib.Tactic.Linarith
 
 Rochet's characterization, as stated in §2, Theorem 1 of I. Ashlagi, M. Braverman,
 A. Hassidim, and D. Monderer, *Monotonicity and implementability*, Econometrica 78(5)
-(2010), 1749–1772. The deviation from report `b` to report `a` puts an upper bound on
-`p b - p a`, with edge cost measured by the destination report `b`.
+(2010), 1749–1772. When an agent whose valuation is `b` considers reporting `a`, incentive
+compatibility gives `p b - p a ≤ b (f b) - b (f a)`: the edge from `a` to `b` is weighted by
+the valuation `b` at its end.
 
 Taking infima over finite paths works even on infinite report domains: the direct edge back
 to the anchor bounds all path costs from below. No minimizing path need be attained.
-On finite report domains, testing cycles up to the number of reports suffices. This bound
-is on reports, not on deterministic alternatives; finitely many alternatives can yield
-infinitely many lotteries and allow infinitely many valuations.
+On finite report domains, testing cycles of length at most the number of reports suffices.
 -/
 
 @[expose] public section
