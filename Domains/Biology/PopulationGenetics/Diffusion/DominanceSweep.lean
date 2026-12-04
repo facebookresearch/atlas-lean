@@ -11,9 +11,9 @@ module
 public import Domains.Biology.PopulationGenetics.Diffusion.GeneralDiffusion
 public import Domains.Biology.PopulationGenetics.Diffusion.KimuraFixationProcess
 public import Mathlib.Analysis.Asymptotics.AsymptoticEquivalent
+public import MathlibExt.Analysis.SpecialFunctions.CatalanConstant
 import Mathlib.Analysis.SpecialFunctions.Gaussian.GaussianIntegral
 import Mathlib.Analysis.SpecialFunctions.ImproperIntegrals
-import Mathlib.Analysis.PSeries
 import Mathlib.Analysis.SpecificLimits.Normed
 import Mathlib.MeasureTheory.Integral.DominatedConvergence
 import Mathlib.MeasureTheory.Integral.IntegralEqImproper
@@ -46,10 +46,16 @@ the model of Ewing, Hermisson, Pfaffelhuber and Rudolf (2011) and proves its ele
 * The objects of the proofs (Section 6): the Green function `sweepGreen` of `X*` (6.3), the
   integrals `sweepMeanTime` and `sweepTimeVariance` of (6.4), the scale function
   `explosionScale` and Green function `explosionGreen` of the diffusion `Y*` of Definition 6.1
-  (6.5), its martingale problem `IsExplodingSolution`, and Catalan's constant.
+  (6.5), its martingale problem `IsExplodingSolution`, and bounds on Catalan's constant
+  `Real.catalanConstant`.
 
-The deep diffusion and coalescent limits of the source (Theorems 1–4 and Lemma 6.3) are stated
-in `WantedExt.Biology.PopulationGenetics.Diffusion.DominanceSweepWanted`.
+Of the limit theorems of the source, the wanted module
+`WantedExt.Biology.PopulationGenetics.Diffusion.DominanceSweepWanted` states Theorem 1,
+Theorem 3, the single-lineage statements (3.6) of Theorem 2 and (4.5) of Theorem 4, and
+(6.8)–(6.10) of Lemma 6.3 (it also states (6.2) for every dominance and the moments (6.4)). It
+does not state (3.7) of Theorem 2 or (4.6) of Theorem 4, on several lineages, nor the process
+convergence (6.6) of Lemma 6.3 or its mean expansion (6.7), which Theorem 1 states with
+`E_0[T_Y*] = 4 c_cat / √π` substituted.
 
 ## Main results
 
@@ -68,7 +74,7 @@ in `WantedExt.Biology.PopulationGenetics.Diffusion.DominanceSweepWanted`.
   eventually fixed with probability `S(x) / S(1)`.
 * `hasDerivAt_lineageBeneficialProb`: for a continuous path, `lineageBeneficialProb` solves the
   forward equation of the two-state chain with the recombination rates of Definition 2.3.
-* `catalanConstant_mem_Icc`: `8 / 9 ≤ c_cat ≤ 1`.
+* `catalanConstant_mem_Icc`: `8 / 9 ≤ c_cat ≤ 1`, where `c_cat = Real.catalanConstant`.
 
 ## References
 
@@ -980,38 +986,12 @@ Definition 6.1. -/
 noncomputable def explosionTime (Y : ℝ≥0 → Ω → ℝ≥0∞) (ω : Ω) : ℝ≥0 :=
   sInf {t | Y t ω = ⊤}
 
-/-- **Catalan's constant.** `c_cat = ∑_{k ≥ 0} (-1)^k / (2k + 1)²` (`tsum`, `0` if the series
-were not summable).
-
-Source: G. Ewing, J. Hermisson, P. Pfaffelhuber and J. Rudolf, *Selective sweeps for recessive
-alleles and for other modes of dominance*, J. Math. Biol. 63 (2011) 399–431, arXiv:1005.5536,
-Theorem 1 and Lemma 6.3. -/
-noncomputable def catalanConstant : ℝ :=
-  ∑' k : ℕ, (-1 : ℝ) ^ k / (2 * k + 1) ^ 2
-
-/-- **The Catalan series converges absolutely.** The series
-`∑_{k ≥ 0} (-1)^k / (2k + 1)²` is summable.
-
-Source: G. Ewing, J. Hermisson, P. Pfaffelhuber and J. Rudolf, *Selective sweeps for recessive
-alleles and for other modes of dominance*, J. Math. Biol. 63 (2011) 399–431, arXiv:1005.5536,
-Theorem 1. -/
-theorem summable_catalan : Summable fun k : ℕ => (-1 : ℝ) ^ k / (2 * k + 1) ^ 2 := by
-  have hs : Summable fun k : ℕ => 1 / ((k : ℝ) + 1) ^ 2 := by
-    have := (summable_nat_add_iff 1).2 (Real.summable_one_div_nat_pow.2 (by norm_num : 1 < 2))
-    simpa [Nat.cast_add, Nat.cast_one] using this
-  refine Summable.of_norm_bounded hs fun k => ?_
-  rw [norm_div, norm_pow, norm_neg, norm_one, one_pow, norm_pow, Real.norm_eq_abs,
-    abs_of_pos (by positivity : (0 : ℝ) < 2 * k + 1)]
-  apply one_div_le_one_div_of_le (by positivity)
-  have : (0 : ℝ) ≤ k := Nat.cast_nonneg k
-  nlinarith
-
-/-- **Bounds on Catalan's constant.** `8 / 9 ≤ c_cat ≤ 1`.
+/-- **Bounds on Catalan's constant.** `8 / 9 ≤ c_cat ≤ 1`, where `c_cat = Real.catalanConstant`.
 
 Source: G. Ewing, J. Hermisson, P. Pfaffelhuber and J. Rudolf, *Selective sweeps for recessive
 alleles and for other modes of dominance*, J. Math. Biol. 63 (2011) 399–431, arXiv:1005.5536,
 Theorem 1 (`c_cat ≈ 0.916`). -/
-theorem catalanConstant_mem_Icc : catalanConstant ∈ Icc (8 / 9 : ℝ) 1 := by
+theorem catalanConstant_mem_Icc : Real.catalanConstant ∈ Icc (8 / 9 : ℝ) 1 := by
   set f : ℕ → ℝ := fun k => 1 / (2 * (k : ℝ) + 1) ^ 2 with hf
   have hfa : Antitone f := by
     intro a b hab
@@ -1021,8 +1001,9 @@ theorem catalanConstant_mem_Icc : catalanConstant ∈ Icc (8 / 9 : ℝ) 1 := by
     have : (0 : ℝ) ≤ a := Nat.cast_nonneg a
     nlinarith
   have hl : Tendsto (fun n => ∑ i ∈ Finset.range n, (-1) ^ i * f i) atTop
-      (𝓝 catalanConstant) := by
-    refine summable_catalan.hasSum.tendsto_sum_nat.congr fun n => Finset.sum_congr rfl fun i _ => ?_
+      (𝓝 Real.catalanConstant) := by
+    refine Real.hasSum_catalanConstant.tendsto_sum_nat.congr fun n =>
+      Finset.sum_congr rfl fun i _ => ?_
     simp only [hf]
     ring
   have h1 := hfa.alternating_series_le_tendsto hl 1
