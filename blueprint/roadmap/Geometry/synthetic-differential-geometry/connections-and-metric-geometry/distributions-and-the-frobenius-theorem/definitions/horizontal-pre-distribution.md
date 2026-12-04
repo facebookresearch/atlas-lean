@@ -6,8 +6,8 @@ Let $p:E\to M$ preserve the given neighbour relations. Assume a bundle
 connection has inverse reverse transports and that each $P_{yx}e$ is a
 neighbour of $e$. Its horizontal relation is
 $$e\approx e'\ \Longleftrightarrow\ p(e)\sim p(e')\text{ and }e'=P_{p(e'),p(e)}e.$$
-It is a pre-distribution transverse to fibres: its fibre at $e$ maps
-bijectively onto $M_1(p(e))$. Regularity and involutivity are not asserted.
+These assumptions make the horizontal relation a pre-distribution.
+Regularity and involutivity are not asserted by this construction.
 
 All laws and assertions are uniform in generalized elements and parameters.
 
