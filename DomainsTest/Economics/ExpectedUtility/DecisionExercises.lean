@@ -13,6 +13,7 @@ public import Domains.Economics.ExpectedUtility.AffineUniqueness
 public import Domains.Economics.ExpectedUtility.Allais
 public import Domains.Economics.Risk.CertaintyEquivalent
 public import Domains.Economics.Risk.FairInsurance
+public import Domains.Economics.Risk.FirstOrderDominance
 public import Mathlib.Analysis.Real.Sqrt
 import Mathlib.Analysis.Convex.SpecificFunctions.Pow
 import Mathlib.Tactic.FinCases
@@ -20,7 +21,7 @@ import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.NormNum
 
 /-!
-# Worked decision exercises, weeks 5–9
+# Worked decision exercises: lotteries, risk and stochastic dominance
 
 Supplemental worked exercises for the finite-prize decision weeks of the foundations course.
 Each block checks the hand calculation of one exercise against the library's actual
@@ -377,7 +378,7 @@ theorem negAffine_reverses_strict_keeps_ties {X : Type*} [Fintype X] (u : X → 
   · rw [add_lt_add_iff_right, mul_lt_mul_left_of_neg ha]
   · rw [add_left_inj, mul_right_inj' ha.ne]
 
-/-- Week 8, exercise 2: every negative affine change of `value` keeps the capstone tie
+/-- Week 8, exercise 3: every negative affine change of `value` keeps the capstone tie
 between `extremes` and `middle`, but strictly prefers the worst prize to the best, so it is not
 an expected-utility representation of the ranking induced by `value`. -/
 theorem negAffine_value (a b : ℝ) (ha : a < 0) :
@@ -484,5 +485,71 @@ theorem insurance_sqrt_of_concave :
     (fun x => by rw [insurance_sqrt.1 x]; fin_cases x <;> norm_num [wealth04])
 
 end Week9
+
+/-! ## Week 10: CDF tests on three ordered prizes -/
+
+/-- Make the three-prize lottery with the given normalized nonnegative weights. -/
+noncomputable def fromWeights (w : Fin 3 → ℝ) (hw : ∀ i, 0 ≤ w i) (ht : ∑ i, w i = 1) :
+    StdSimplex ℝ (Fin 3) where
+  weights := Finsupp.equivFunOnFinite.symm w
+  nonneg i := by simpa using hw i
+  total := by simpa [Finsupp.sum_fintype] using ht
+
+/-- The exercise lottery with weights 0.3, 0.4 and 0.3, in prize order. -/
+noncomputable def lowerLottery : StdSimplex ℝ (Fin 3) :=
+  fromWeights ![3 / 10, 4 / 10, 3 / 10] (by intro i; fin_cases i <;> norm_num)
+    (by norm_num [Fin.sum_univ_three])
+
+/-- The exercise lottery with weights 0.2, 0.3 and 0.5, in prize order. -/
+noncomputable def upperLottery : StdSimplex ℝ (Fin 3) :=
+  fromWeights ![2 / 10, 3 / 10, 5 / 10] (by intro i; fin_cases i <;> norm_num)
+    (by norm_num [Fin.sum_univ_three])
+
+/-- Total probability assigned to prizes at or below the indicated threshold. -/
+def cumulative (p : StdSimplex ℝ (Fin 3)) (t : Fin 3) : ℝ :=
+  ∑ x ∈ Finset.univ.filter (· ≤ t), p.weights x
+
+/-- The two CDFs at all three thresholds, including total mass one at the last prize. -/
+theorem workedCDFs (t : Fin 3) :
+    cumulative upperLottery t = (![1 / 5, 1 / 2, 1] : Fin 3 → ℝ) t ∧
+    cumulative lowerLottery t = (![3 / 10, 7 / 10, 1] : Fin 3 → ℝ) t := by
+  fin_cases t <;>
+    norm_num [cumulative, upperLottery, lowerLottery, fromWeights, Finset.sum_filter,
+      Fin.sum_univ_three, Finsupp.coe_equivFunOnFinite_symm]
+
+/-- The upper lottery first-order dominates the lower; their means are 1.3 and 1. -/
+theorem workedDominance : FirstOrderDominates upperLottery lowerLottery ∧
+    expectedUtility value upperLottery = 13 / 10 ∧ expectedUtility value lowerLottery = 1 := by
+  refine ⟨fun t => ?_, ?_, ?_⟩
+  · change cumulative upperLottery t ≤ cumulative lowerLottery t
+    rw [(workedCDFs t).1, (workedCDFs t).2]
+    fin_cases t <;> norm_num
+  · norm_num [expectedUtility, upperLottery, fromWeights, Fin.sum_univ_three, value,
+      Finsupp.coe_equivFunOnFinite_symm]
+  · norm_num [expectedUtility, lowerLottery, fromWeights, Fin.sum_univ_three, value,
+      Finsupp.coe_equivFunOnFinite_symm]
+
+/-- A lottery with mean 0.9 whose CDF crosses that of the fair endpoint lottery. -/
+noncomputable def lowerMean : StdSimplex ℝ (Fin 3) :=
+  fromWeights ![1 / 10, 9 / 10, 0] (by intro i; fin_cases i <;> norm_num)
+    (by norm_num [Fin.sum_univ_three])
+
+/-- The fair endpoint lottery has the higher mean but neither lottery dominates the other. -/
+theorem higherMean_incomparable :
+    expectedUtility value lowerMean = 9 / 10 ∧ expectedUtility value extremes = 1 ∧
+    ¬ FirstOrderDominates extremes lowerMean ∧ ¬ FirstOrderDominates lowerMean extremes := by
+  refine ⟨?_, original_tie.1, ?_, ?_⟩
+  · norm_num [expectedUtility, lowerMean, fromWeights, Fin.sum_univ_three, value,
+      Finsupp.coe_equivFunOnFinite_symm]
+  · intro h
+    have h0 := h 0
+    norm_num [Finset.sum_filter, Fin.sum_univ_three, lowerMean, fromWeights,
+      Finsupp.coe_equivFunOnFinite_symm, extremes, mix_weights, Finsupp.add_apply,
+      Finsupp.smul_apply, smul_eq_mul, StdSimplex.weights_single, Finsupp.single_apply] at h0
+  · intro h
+    have h1 := h 1
+    norm_num [Finset.sum_filter, Fin.sum_univ_three, lowerMean, fromWeights,
+      Finsupp.coe_equivFunOnFinite_symm, extremes, mix_weights, Finsupp.add_apply,
+      Finsupp.smul_apply, smul_eq_mul, StdSimplex.weights_single, Finsupp.single_apply] at h1
 
 end DomainsTest.Economics.ExpectedUtility.DecisionExercises
