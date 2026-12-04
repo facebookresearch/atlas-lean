@@ -51,7 +51,8 @@ example : ∃ S I x : ℝ → ℝ, S 0 = 1 / 2 ∧ I 0 = 1 / 4 ∧ x 0 = 1 / 2 �
 /-- The partial-adherence equilibrium `(3/7, 3/7, 5/6)` for `β = 8`, `γ = μ = 1`, `δ = 2`,
 `p = 1/2`, `ξ = c = 1` is a constant solution: there `b(x) = 7/12`, `b β S = γ + μ = 2` and the
 payoff difference `π_A - π_N` vanishes. -/
-example : IsSolution 8 1 1 2 (1 / 2) 1 1 0 0 (fun _ => 3 / 7) (fun _ => 3 / 7) (fun _ => 5 / 6) := by
+example :
+    IsSolution 8 1 1 2 (1 / 2) 1 1 0 0 (fun _ => 3 / 7) (fun _ => 3 / 7) (fun _ => 5 / 6) := by
   refine ⟨fun t _ => ?_, fun t _ => ?_, fun t _ => ?_⟩
   · convert hasDerivAt_const t (3 / 7 : ℝ) using 1
     norm_num [transmissionFactor]
@@ -245,7 +246,8 @@ example : MathlibExt.Biology.Dynamics.Replicator.IsSolution
 /-- The partial-adherence quantities depend on `c` and `ξ` only through `c / ξ`: they agree at
 `(c, ξ) = (1, 1)` and `(2, 2)`. -/
 example :
-    (1 - 1 / 2) * (1 + 1) * 1 / 1 * ((1 + 2) / ((1 - 1 / 2) * (1 + 1) * (1 + 2) * 1 / 1 + 1 + 1 + 2)) =
+    (1 - 1 / 2) * (1 + 1) * 1 / 1 *
+        ((1 + 2) / ((1 - 1 / 2) * (1 + 1) * (1 + 2) * 1 / 1 + 1 + 1 + 2)) =
       (1 - 1 / 2) * (1 + 1) * 2 / 2 *
         ((1 + 2) / ((1 - 1 / 2) * (1 + 1) * (1 + 2) * 2 / 2 + 1 + 1 + 2) : ℝ) := by
   have h := coupled_sirs_replicator_npi_adherence (β := 8) (γ := 1) (μ := 1) (δ := 2)
