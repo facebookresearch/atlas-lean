@@ -59,6 +59,13 @@ private def rightProjection : ImplicativeStructure Prop where
   imp_antitone _ _ _ _ := le_rfl
   imp_sInf _ s := by rw [show (fun c : Prop => c) = id from rfl, Set.image_id]
 
+-- Application in the two-element lattice of subsets of a singleton type.
+private theorem unit_sets_app_top : (sets Unit).app Set.univ Set.univ = Set.univ := by
+  simp [sets_app]
+
+private theorem unit_sets_app_bot : (sets Unit).app Set.univ ∅ = ∅ := by
+  simp [sets_app]
+
 private theorem rightProjection_app (a b : Prop) : rightProjection.app a b = a :=
   (rightProjection.gc_app_imp b).l_eq.mpr fun _ => Iff.rfl
 
