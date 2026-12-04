@@ -1,7 +1,9 @@
 # The finite-free Kan-extension coequalizer
 
 Let I be essentially small, U:I→C and F:I→D functors of ordinary categories, with D admitting the required coproducts and coequalizers. Put
+
 $$B_q(X)=\coprod_{I_0\to\cdots\to I_q,\ U I_q\to X}F(I_0).$$
+
 Then $\operatorname{Lan}_UF(X)$ is the coequalizer $B_1(X)\rightrightarrows B_0(X)$. The two maps respectively apply F to the first arrow and compose that arrow with the map to X. If U is fully faithful its Kan comparison $F\to(\operatorname{Lan}_UF)U$ is an isomorphism.
 
 ## Proof sketch
