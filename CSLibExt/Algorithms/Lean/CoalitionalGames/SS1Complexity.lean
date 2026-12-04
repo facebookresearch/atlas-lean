@@ -101,13 +101,11 @@ theorem isSS1Yes_ss1Weights_iff (b : List ℕ) (hs : b.Pairwise (· ≥ ·)) (hp
     exact ⟨hlen, ss1Weights_sorted b hs hp, by rwa [hidx]⟩
 
 private theorem sum_filter_ne_zero (l : List ℕ) : (l.filter (· ≠ 0)).sum = l.sum := by
-  induction l with
-  | nil => rfl
-  | cons x xs ih =>
-    rw [List.filter_cons]
-    by_cases hx : x = 0
-    · rw [ite_eq_right (by simp [hx]), ih, List.sum_cons, hx, Nat.zero_add]
-    · rw [ite_eq_left (by simpa using hx), List.sum_cons, List.sum_cons, ih]
+  have h : (fun x : ℕ => decide (x ≠ 0)) = (fun x => x != 0) := by
+    funext x
+    by_cases h : x = 0 <;> simp [h]
+  rw [h]
+  exact List.sum_filter_bne_zero l
 
 private theorem half_sublist_iff_sorted (a : List ℕ) :
     (∃ s : List ℕ, s.Sublist a ∧ s.sum * 2 = a.sum) ↔
