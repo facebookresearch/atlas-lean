@@ -1,14 +1,10 @@
 # Subgroup augmentation topologies agree
 
-For H closed in compact Lie G, the I_G-adic topology on R(H) induced by restriction
-agrees with its I_H-adic topology. Hence the induced adic topologies agree on finite
-R(H)-modules.
+For H closed in compact Lie G, the I_G-adic topology on R(H) induced by restriction agrees with its I_H-adic topology. Hence the induced adic topologies agree on finite R(H)-modules.
 
 ## Proof sketch
 
-The prime ideals containing the restricted I_G are exactly those containing I_H. In the
-Noetherian representation ring their ideals have the same radical, so their powers are
-cofinal.
+The prime ideals containing the restricted I_G are exactly those containing I_H. In the Noetherian representation ring their ideals have the same radical, so their powers are cofinal.
 
 ## Depends on
 
@@ -22,4 +18,4 @@ cofinal.
 
 ## Sources
 
-- Graeme Segal, The representation-ring of a compact Lie group, Publications mathématiques de l’IHÉS 34 (1968), 113–128 — [checked edition](https://www.numdam.org/item/PMIHES_1968__34__113_0.pdf), Proposition 3.8 and Corollary 3.9.
+- Graeme Segal, The representation-ring of a compact Lie group, Publications mathématiques de l’IHÉS 34 (1968), 113–128 — [source edition](https://www.numdam.org/item/PMIHES_1968__34__113_0.pdf), Proposition 3.8 and Corollary 3.9.

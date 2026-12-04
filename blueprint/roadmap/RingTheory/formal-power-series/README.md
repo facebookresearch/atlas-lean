@@ -26,3 +26,7 @@ Rings of formal power series in one or several variables and Hahn series, with f
 - [Marked deformation of a finite-height formal group](lubin-tate-deformation.md)
 
 - [Formal group cocycles](formal-group-cocycles/README.md)
+
+- [Exact finite-height formal groups become isomorphic over a strict henselian ring](strictly-henselian-finite-height-formal-group-isomorphism.md)
+- [Honda coefficient field extension is faithfully flat](honda-field-extension-coefficient-faithful-flatness.md)
+- [The category of height-n formal groups over perfect fields](perfect-field-height-n-formal-group-category.md)

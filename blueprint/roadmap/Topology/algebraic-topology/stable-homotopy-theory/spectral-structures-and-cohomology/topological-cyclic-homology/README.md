@@ -12,3 +12,8 @@ The statements below develop topological cyclic homology.
 - [Cyclic indexing and realization](cyclic-indexing-and-realization/README.md)
 - [Torsors and Tate functoriality](torsors-and-tate-functoriality/README.md)
 - [Cyclic bar and Frobenius](cyclic-bar-and-frobenius/README.md)
+
+## Further constructions and comparisons
+
+- [Cyclic assembly](cyclic-assembly/README.md)
+- [The circle copower mapping property of THH](circle-copower-thh-mapping-property.md)

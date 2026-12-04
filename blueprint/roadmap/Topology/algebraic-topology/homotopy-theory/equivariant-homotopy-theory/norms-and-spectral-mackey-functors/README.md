@@ -14,3 +14,18 @@ The statements below develop norms and spectral mackey functors.
 - [The spectral Burnside category of finite G-sets](finite-g-spectral-burnside-category.md)
 
 ## Further constructions and comparisons
+
+- [Admissibility for a linear-isometries operad](linear-isometries-operad-admissibility.md)
+- [Complete and trivial norm systems for C2](c2-complete-and-trivial-norm-systems.md)
+- [Finite equivariant diagrams of spectra](equivariant-indexed-spectrum-diagram.md)
+- [Homotopy invariance of cofibrant indexed smash products](indexed-smash-cofibrant-homotopy-invariance.md)
+- [Homotopy invariance of the norm on cofibrant spectra](norm-preserves-cofibrant-stable-equivalences.md)
+- [Multiplicative norms on RO-graded homotopy](ro-graded-multiplicative-norm-map.md)
+- [N-infinity operads for a finite group](n-infinity-operad.md)
+- [Norm maps supplied by an N-infinity algebra](admissible-norm-map.md)
+- [Norms of cofibrant commutative rings have the correct underlying homotopy type](commutative-norm-underlying-cofibrant-comparison.md)
+- [Norm–restriction adjunction for commutative spectra](norm-restriction-adjunction-for-commutative-spectra.md)
+- [The admissibility embedding for N-infinity operads](n-infinity-indexing-fully-faithful-classification.md)
+- [The finite-group multiplicative norm](hill-hopkins-ravenel-norm-functor.md)
+- [Transitivity of finite-group norms](norm-transitivity.md)
+- [Zeroth homotopy of an N-infinity algebra is an incomplete Tambara functor](zeroth-homotopy-incomplete-tambara-functor.md)
