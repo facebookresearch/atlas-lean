@@ -22,13 +22,11 @@ $\mathcal{G}$ is *almost surely terminating* if $\mathcal{P}(\mathcal{G}) = 1$.
 
 Order-1 schemes have essentially the expressive power of probabilistic pushdown systems and recursive Markov chains, whose termination probabilities are least solutions of polynomial fixpoint equations over the reals. At order $2$ and above non-terminals take functions as arguments, and almost-sure termination becomes undecidable.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Simple types](../../../type-systems-and-lambda-calculi/simply-typed-lambda-calculus/ty.md)
-
-## Proof depends on
-
-None.
 
 ## Sources
 
