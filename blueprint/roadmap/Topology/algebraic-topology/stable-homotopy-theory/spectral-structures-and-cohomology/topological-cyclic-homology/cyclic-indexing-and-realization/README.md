@@ -18,3 +18,6 @@ Cyclic and paracyclic indexing retain the ordered multiplication and translation
 - [Cyclic diagrams in an infinity-category](cyclic-object-in-infinity-category.md)
 - [Cyclic realization with its circle action](cyclic-realization-with-circle-action.md)
 - [Underlying cyclic realization is simplicial realization](cyclic-realization-underlying-simplicial.md)
+- [The periodic cyclic edgewise subdivision functor](periodic-cyclic-edgewise-subdivision.md)
+- [Subdivision lifts to free cyclic sets and associative operators](cyclic-subdivision-associative-lift.md)
+- [Subdivision preserves the normalized circle-action realization](subdivision-realization-circle-equivariance.md)

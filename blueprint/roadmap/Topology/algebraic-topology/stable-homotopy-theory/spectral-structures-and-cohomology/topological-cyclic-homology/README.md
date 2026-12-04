@@ -11,3 +11,4 @@ The statements below develop topological cyclic homology.
 - [Topological Hochschild homology by cyclic bar construction](topological-hochschild-homology.md)
 - [Cyclic indexing and realization](cyclic-indexing-and-realization/README.md)
 - [Torsors and Tate functoriality](torsors-and-tate-functoriality/README.md)
+- [Cyclic bar and Frobenius](cyclic-bar-and-frobenius/README.md)
