@@ -80,3 +80,33 @@ private theorem extension_empty :
 
 private theorem lp_norm_empty : sphereLpNorm 2 2 (fun _ : Fin 1 → ZMod 3 => 1) = 0 := by
   simp [sphereLpNorm, show spherePoints 1 (2 : ZMod 3) = ∅ by decide]
+
+-- In dimension one with radius one, the sphere has two points; at zero frequency the
+-- extension of the constant function is one, and its `Lᵖ` norm is one.
+private theorem spherePoints_one_card : (spherePoints 1 (1 : ZMod 3)).card = 2 := by decide
+
+private theorem sphereExtension_one_zero :
+    sphereExtension (1 : ZMod 3) ZMod.stdAddChar (fun _ => (1 : ℂ)) (0 : Fin 1 → ZMod 3) = 1 := by
+  rw [sphereExtension_apply_zero]
+  have hsum : ∑ x ∈ spherePoints 1 (1 : ZMod 3), (1 : ℂ) = 2 := by
+    rw [Finset.sum_const, spherePoints_one_card]
+    norm_num
+  rw [hsum, spherePoints_one_card]
+  norm_num
+
+private theorem sphereLpNorm_one_const (p : ℝ) :
+    sphereLpNorm (1 : ZMod 3) p (fun _ : Fin 1 → ZMod 3 => (1 : ℂ)) = 1 := by
+  unfold sphereLpNorm
+  rw [spherePoints_one_card]
+  have hsum : ∑ x ∈ spherePoints 1 (1 : ZMod 3), ‖(1 : ℂ)‖ ^ p = 2 := by
+    rw [Finset.sum_const, spherePoints_one_card]
+    norm_num
+  rw [hsum]
+  norm_num [Real.one_rpow]
+
+-- On an empty sphere the extension vanishes at every frequency.
+private theorem sphereExtension_empty (m : Fin 1 → ZMod 3) :
+    sphereExtension (2 : ZMod 3) ZMod.stdAddChar (fun _ => (1 : ℂ)) m = 0 := by
+  have hcard : (spherePoints 1 (2 : ZMod 3)).card = 0 := by decide
+  have hempty : spherePoints 1 (2 : ZMod 3) = ∅ := Finset.card_eq_zero.mp hcard
+  simp [sphereExtension, hempty]

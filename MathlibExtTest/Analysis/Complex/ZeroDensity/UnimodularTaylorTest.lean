@@ -134,3 +134,10 @@ private theorem zeroFunction_violates_zeroDensity_dichotomy :
     exact (not_le_of_gt (show (0 : EReal) < (χ : EReal) by exact_mod_cast hχ)) h
   · have hzero : Θ = 0 := by simpa using (heq 0).symm
     simp [hzero] at hΘ
+
+-- The boundary count at radius one is exactly two: zero inside a smaller disk, two with
+-- multiplicity on the closed boundary.
+private theorem shiftedSquare_zeroCount_at_one :
+    Complex.zeroCount (fun z : ℂ => (z - 1) ^ 2) 1 = 2 := by
+  rw [shiftedSquare_zeroCount]
+  norm_num [Metric.mem_closedBall]

@@ -332,4 +332,30 @@ example :
 
 end Erratum
 
+section Scalar
+
+-- With scalar coefficients `D = 3`, `K = 5`, `M = 2`, the companion operators act by
+-- `A (2, 1) = (-11, 2)`, `B (2, 1) = (4, 1)`, and `Q (2) 1 = 19`.
+private theorem scalar_companion_values :
+    quadraticCompanionA ((3 : ℂ) • ContinuousLinearMap.id ℂ (State 1))
+        ((5 : ℂ) • ContinuousLinearMap.id ℂ (State 1))
+        (WithLp.toLp 2 (EuclideanSpace.single 0 2, EuclideanSpace.single 0 1))
+      = WithLp.toLp 2 (EuclideanSpace.single 0 (-11), EuclideanSpace.single 0 2)
+    ∧ quadraticCompanionB ((2 : ℂ) • ContinuousLinearMap.id ℂ (State 1))
+        (WithLp.toLp 2 (EuclideanSpace.single 0 2, EuclideanSpace.single 0 1))
+      = WithLp.toLp 2 (EuclideanSpace.single 0 4, EuclideanSpace.single 0 1)
+    ∧ quadraticResidual ((2 : ℂ) • ContinuousLinearMap.id ℂ (State 1))
+        ((3 : ℂ) • ContinuousLinearMap.id ℂ (State 1))
+        ((5 : ℂ) • ContinuousLinearMap.id ℂ (State 1)) 2 (EuclideanSpace.single 0 1)
+      = EuclideanSpace.single 0 19 := by
+  refine ⟨?_, ?_, ?_⟩ <;>
+    simp [quadraticCompanionA_apply, quadraticCompanionB_apply, quadraticResidual_apply,
+      EuclideanSpace.single, Matrix.cons_val_zero, Matrix.cons_val_one] <;>
+    ext i <;>
+    fin_cases i <;>
+    simp <;>
+    norm_num
+
+end Scalar
+
 end RefinedRitzTest
