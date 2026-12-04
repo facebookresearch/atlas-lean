@@ -17,7 +17,7 @@ import MathlibExt.Algebra.MvPolynomial.PDerivAeval
 /-!
 # Algebraic independence from a nonvanishing Jacobian
 
-The proof comes from this repository's formalization of Yang, Yu and Zhu's paper *Nonrational
+The proof comes from the upstream formalization of Yang, Yu and Zhu's paper *Nonrational
 varieties with unirational parametrizations of coprime degrees* (arXiv:2508.03623v2),
 `FormalizedPapers/AlgebraicGeometry/YangYuZhu/CoprimeCubicFamily/Construction.lean`.
 -/

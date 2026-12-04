@@ -88,7 +88,7 @@ private lemma lift_product {G : Type*} [Group G]
   obtain ⟨x, hx, y, hy, hxy⟩ := Set.mem_mul.mp hz
   exact Set.mem_mul.mpr ⟨x, Set.mem_inv.mpr (hA x (Finset.mem_coe.mp hx)), y, hB hy, hxy⟩
 
-/-- Let `H` be a finite subgroup, `v ∉ H`, `S₁ ⊆ H` and `S₂ ⊆ H * {v}` with `#H < 2 * #S₁` and
+/-- Let `H` be a finite subgroup, `S₁ ⊆ H` and `S₂ ⊆ H * {v}` with `#H < 2 * #S₁` and
 `#H < 2 * #S₂`. Then `(S₁ ∪ S₂)⁻¹ * (S₁ ∪ S₂) = H ∪ H v ∪ v⁻¹ H ∪ v⁻¹ H v`. -/
 theorem Subgroup.inv_mul_union_eq_of_card_lt_two_mul {G : Type*} [Group G]
     (H : Subgroup G) [Fintype H] (v : G) (S₁ S₂ : Finset G)

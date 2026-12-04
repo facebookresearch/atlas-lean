@@ -22,7 +22,7 @@ where their values agree. On a metric space with discrete uniformity all three n
 are equivalent.
 
 The two sequential definitions and their equivalence in the discrete uniformity are adapted from
-this repository's formalization of Laurence Boxer's paper *Remarks on Fixed Point Assertions in
+the upstream formalization of Laurence Boxer's paper *Remarks on Fixed Point Assertions in
 Digital Topology, 6* (arXiv:2212.09960v3, Definitions 5.1 and 5.2 and Proposition 5.4),
 `FormalizedPapers/Topology/Boxer2022/DigitalCompatibleMaps/Main.lean`.
 The legacy Lean producer is unknown.

@@ -20,7 +20,7 @@ import Mathlib.Analysis.Complex.Polynomial.Basic
 Theorem 1 of Alex Eremenko and Andrei Gabrielov's *Elementary proof of the B. and M.
 Shapiro conjecture for rational functions* (arXiv:math/0512370v1) in polynomial coordinates.
 
-The proof is copied from this repository's formalization of Eremenko and Gabrielov's paper,
+The proof is copied from the upstream formalization of Eremenko and Gabrielov's paper,
 `FormalizedPapers/AlgebraicGeometry/EremenkoGabrielov2005/RealCriticalPoints/Reality.lean`.
 It uses finite-spin operators to obtain a polynomial differential equation with real
 coefficients, then uses Taylor translation and reflection to handle arbitrary degrees and

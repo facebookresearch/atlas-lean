@@ -27,7 +27,7 @@ refinement along which the `G`-coordinate `d.1` converges. This is the partial-a
 
 open Filter Set Topology
 
-/-- For a closed `D ⊆ G × X` and `φ d = (act d, d.2)` continuous, `φ` is proper if and only if every
+/-- For a closed `D ⊆ G × X` with `X` a T2 space and `φ d = (act d, d.2)` continuous, `φ` is proper if and only if every
 nontrivial filter along which `d.2` and `act d` converge has a nontrivial refinement along which the
 `G`-coordinate converges. -/
 theorem isProperMap_partialActionMap_iff

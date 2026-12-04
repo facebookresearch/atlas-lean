@@ -16,7 +16,7 @@ import Mathlib.Data.Set.Card.Arithmetic
 /-!
 # Reconstruction of projection distances
 
-This file copies this repository's formalization of Bestvina, Bromberg, Fujiwara and Sisto's paper
+This file copies the upstream formalization of Bestvina, Bromberg, Fujiwara and Sisto's paper
 *Acylindrical actions on projection complexes*, arXiv:1711.08722v1, Theorem 4.1 (p. 9) and the
 consequences of Theorems 3.5 and 3.9. The producer of the legacy Lean source is unverified.
 Source contribution at
