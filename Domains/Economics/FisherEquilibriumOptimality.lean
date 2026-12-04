@@ -15,14 +15,20 @@ public import Domains.Economics.LinearFisherMarketEisenbergGale
 /-! # Equilibria are Eisenberg–Gale optima (sufficiency)
 
 Let `(p, x)` be an equilibrium of a linear Fisher market. Every price is positive
-(`IsEquilibrium.price_pos`), every buyer receives positive utility, and the equilibrium prices
-bound the marginal rates of every buyer: `budget i * utility i j ≤ p j * (utility i ⬝ᵥ x i)` for
-every buyer `i` and good `j`, with equality whenever `0 < x i j`. These are the conditions
-(i)–(iv) of Vazirani's proof of Theorem 5.1 with `p` in the role of the dual variables of
-program (5.1).
+(`IsEquilibrium.price_pos`), every good is fully sold, every buyer receives positive utility,
+and the equilibrium prices bound the marginal rates of every buyer:
+`budget i * utility i j ≤ p j * (utility i ⬝ᵥ x i)` for every buyer `i` and good `j`, with
+equality whenever `0 < x i j`. In Vazirani's §5.2, with `p` in the role of the dual variables of
+program (5.1), condition (i) asks for nonnegative prices, condition (ii) for every positively
+priced good to be fully sold, and conditions (iii) and (iv) for the rate bound
+`utility i j / (utility i ⬝ᵥ x i) ≤ p j / budget i` and for its equality whenever `0 < x i j`;
+the positivity of the prices and the full sale of every good are derived in the proof of
+Theorem 5.1.
 
-Such a positive-price certificate makes `x` optimal. For a feasible allocation `y` giving every
-buyer positive utility, the tangent bound for the concave logarithm,
+The rate bound and a total price at most the total budget make a feasible `x` optimal. On a
+feasible allocation the rate bound forces positive utilities and positive prices: budgets are
+positive, every buyer values some good and every good is valued by some buyer. For a feasible `y`
+giving every buyer positive utility, the tangent bound for the concave logarithm,
 `log a ≤ log b + (a - b) / b`, together with the certificate gives
 `budget i * log (utility i ⬝ᵥ y i) ≤ budget i * log (utility i ⬝ᵥ x i) + p ⬝ᵥ y i - budget i`.
 Summing over buyers, the value `∑ j, p j * ∑ i, y i j` of what `y` hands out is at most the
@@ -37,9 +43,9 @@ program has an optimum, and uniqueness of utilities and prices, are not treated 
 
 ## Main results
 
-* `LinearFisherMarket.isEisenbergGaleOptimal_of_price_certificate`: a feasible allocation of
-  positive utilities with nonnegative prices bounding the marginal rates and of total at most
-  the total budget is optimal.
+* `LinearFisherMarket.isEisenbergGaleOptimal_of_price_certificate`: a feasible allocation with
+  prices bounding the marginal rates and of total at most the total budget is optimal; positive
+  utilities and prices follow from the rate bound.
 * `LinearFisherMarket.IsEquilibrium.utility_pos`: at an equilibrium every buyer has positive
   utility.
 * `LinearFisherMarket.IsEquilibrium.budget_mul_utility_le` and
@@ -97,17 +103,38 @@ private theorem sum_price_eq_of_clear {p : G → ℝ} {x : B → G → ℝ}
         exact Finset.sum_congr rfl (fun j _ => Finset.mul_sum _ _ _)
     _ = ∑ i, M.budget i := Finset.sum_congr rfl (fun i _ => hspend i)
 
-/-- **Price certificate for the Eisenberg–Gale program.** Let `x` be a feasible allocation
-giving every buyer positive utility, and let `p` be nonnegative prices whose total is at most
-the total budget and which bound every marginal rate:
+/-- **Price certificate for the Eisenberg–Gale program.** Let `x` be a feasible allocation and
+let `p` be prices whose total is at most the total budget and which bound every marginal rate:
 `budget i * utility i j ≤ p j * (utility i ⬝ᵥ x i)`. Then `x` is an optimal solution of the
-Eisenberg–Gale program. The proof compares `x` with every feasible allocation of positive
-utilities through the tangent bound for the logarithm. -/
+Eisenberg–Gale program. The rate bound forces every utility `utility i ⬝ᵥ x i` to be positive,
+buyer `i` valuing some good and having a positive budget, and then every price to be positive,
+every good being valued by some buyer. The proof compares `x` with every feasible allocation of
+positive utilities through the tangent bound for the logarithm. -/
 theorem isEisenbergGaleOptimal_of_price_certificate {p : G → ℝ} {x : B → G → ℝ}
-    (hx : IsFeasible x) (hu : ∀ i, 0 < M.utility i ⬝ᵥ x i) (hp : ∀ j, 0 ≤ p j)
-    (hsum : ∑ j, p j ≤ ∑ i, M.budget i)
+    (hx : IsFeasible x) (hsum : ∑ j, p j ≤ ∑ i, M.budget i)
     (hcert : ∀ i j, M.budget i * M.utility i j ≤ p j * (M.utility i ⬝ᵥ x i)) :
     M.IsEisenbergGaleOptimal x := by
+  have hu : ∀ i, 0 < M.utility i ⬝ᵥ x i := by
+    intro i
+    obtain ⟨k, hk⟩ := M.exists_valued_good i
+    have hpos : 0 < p k * (M.utility i ⬝ᵥ x i) :=
+      lt_of_lt_of_le (mul_pos (M.budget_pos i) hk) (hcert i k)
+    have hnn : 0 ≤ M.utility i ⬝ᵥ x i :=
+      Finset.sum_nonneg (fun j _ => mul_nonneg (M.utility_nonneg i j) (hx.1 i j))
+    rcases hnn.lt_or_eq with h | h
+    · exact h
+    · rw [← h, mul_zero] at hpos
+      exact absurd hpos (lt_irrefl 0)
+  have hp : ∀ j, 0 ≤ p j := by
+    intro j
+    obtain ⟨i, hi⟩ := M.exists_valuing_buyer j
+    have hpos : 0 < p j * (M.utility i ⬝ᵥ x i) :=
+      lt_of_lt_of_le (mul_pos (M.budget_pos i) hi) (hcert i j)
+    have hU := hu i
+    by_contra hneg
+    have hneg' : p j ≤ 0 := (not_le.mp hneg).le
+    have : p j * (M.utility i ⬝ᵥ x i) ≤ 0 := mul_nonpos_of_nonpos_of_nonneg hneg' hU.le
+    linarith
   refine ⟨hx, hu, ?_⟩
   intro y hy hyu
   obtain ⟨hynn, hysupply⟩ := hy
@@ -243,8 +270,7 @@ theorem IsEquilibrium.sum_price_eq {p : G → ℝ} {x : B → G → ℝ}
 market is an optimal solution of the Eisenberg–Gale program. -/
 theorem IsEquilibrium.isEisenbergGaleOptimal {p : G → ℝ} {x : B → G → ℝ}
     (h : M.IsEquilibrium p x) : M.IsEisenbergGaleOptimal x :=
-  isEisenbergGaleOptimal_of_price_certificate h.2.1 h.utility_pos (fun j => (h.price_pos j).le)
-    h.sum_price_eq.le h.budget_mul_utility_le
+  isEisenbergGaleOptimal_of_price_certificate h.2.1 h.sum_price_eq.le h.budget_mul_utility_le
 
 /-- **The Eisenberg–Gale theorem.** An allocation is an optimal solution of the Eisenberg–Gale
 program if and only if it is an equilibrium allocation for some prices. -/
@@ -255,7 +281,9 @@ theorem isEisenbergGaleOptimal_iff_exists_isEquilibrium {x : B → G → ℝ} :
 /-- **Optimality conditions of the Eisenberg–Gale program.** An allocation `x` is optimal if and
 only if it is feasible, gives every buyer positive utility, and has positive prices `p` with
 `budget i * utility i j / (utility i ⬝ᵥ x i) ≤ p j` for every buyer and good, equality whenever
-`0 < x i j`, and every good fully sold (conditions (i)–(iv) of Vazirani, §5.2). -/
+`0 < x i j`, and every good fully sold. These are conditions (iii) and (iv) of Vazirani, §5.2,
+with conditions (i) and (ii) in the stronger form, positive prices and every good fully sold,
+that the proof of Theorem 5.1 derives. -/
 theorem isEisenbergGaleOptimal_iff_exists_price_ratio_le {x : B → G → ℝ} :
     M.IsEisenbergGaleOptimal x ↔ IsFeasible x ∧ (∀ i, 0 < M.utility i ⬝ᵥ x i) ∧
       ∃ p : G → ℝ, (∀ j, 0 < p j) ∧
@@ -265,7 +293,7 @@ theorem isEisenbergGaleOptimal_iff_exists_price_ratio_le {x : B → G → ℝ} :
   constructor
   · intro hx
     exact ⟨hx.1, hx.2.1, hx.exists_price_ratio_le⟩
-  · rintro ⟨hfeas, hu, p, hp, hle, heq, hfull⟩
+  · rintro ⟨hfeas, hu, p, -, hle, heq, hfull⟩
     have hspend : ∀ i, ∑ j, p j * x i j = M.budget i := by
       intro i
       calc ∑ j, p j * x i j
@@ -280,7 +308,7 @@ theorem isEisenbergGaleOptimal_iff_exists_price_ratio_le {x : B → G → ℝ} :
         _ = M.budget i / (M.utility i ⬝ᵥ x i) * (M.utility i ⬝ᵥ x i) :=
             (Finset.mul_sum _ _ _).symm
         _ = M.budget i := div_mul_cancel₀ _ (hu i).ne'
-    exact isEisenbergGaleOptimal_of_price_certificate hfeas hu (fun j => (hp j).le)
+    exact isEisenbergGaleOptimal_of_price_certificate hfeas
       (sum_price_eq_of_clear hfull hspend).le (fun i j => (div_le_iff₀ (hu i)).mp (hle i j))
 
 end LinearFisherMarket
