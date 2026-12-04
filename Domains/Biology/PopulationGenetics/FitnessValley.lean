@@ -31,20 +31,22 @@ produces is successful with probability `p_{k+1}`, independently, so successful 
 arise at rate `μ_k p_{k+1}` per `k`-mutant, and a `k`-mutant is successful when its lineage
 produces one. Taking that birth as a killing, the `k`-mutant lineage is the linear birth–death
 process with killing of `MathlibExt.Probability.KilledLinearBirthDeath` with birth rate `1 - δ_k`,
-death rate `1` and killing rate `μ_k p_{k+1}`, and `p_k` is its killing probability
-(`successProb`). The main theorem `successProb_eq_and_bounds` gives the exact recursion for `p_k`
-(Eq. (12)), its first-step quadratic (Eq. (50)), and explicit two-sided bounds for the
-approximations of Eqs. (13)–(15) and for `p_K ≈ s`.
+death rate `1` and killing rate `μ_k p_{k+1}`. The *reduced success probability* `successProb` is
+defined by this reduction, as that killing probability; that it is the probability that a
+`k`-mutant of the multitype process is successful is the source's reduction, which the definition
+takes as given rather than derives. The main theorem `successProb_eq_and_bounds` gives the exact
+recursion for the reduced success probability (Eq. (12)), its first-step quadratic (Eq. (50)),
+and explicit two-sided bounds for the approximations of Eqs. (13)–(15) and for `p_K ≈ s`.
 
 ## Main definitions
 
 * `IsFitnessValley K δ μ pK`: the hypotheses of the model.
-* `successProb K δ μ pK k`: the success probability `p_k` of a `k`-mutant.
+* `successProb K δ μ pK k`: the reduced success probability `p_k` of a `k`-mutant.
 
 ## Main results
 
-* `successProb_eq_and_bounds`: Eqs. (12)–(15) and (50) of the source, with each approximation
-  given as an explicit two-sided bound.
+* `successProb_eq_and_bounds`: Eqs. (12)–(15) and (50) of the source for the reduced success
+  probability, with each approximation given as an explicit two-sided bound.
 
 ## Conventions
 
@@ -98,17 +100,19 @@ structure IsFitnessValley (K : ℕ) (δ μ : ℕ → ℝ) (pK : ℝ) : Prop wher
   /-- The success probability of a `K`-mutant is at most `1`. -/
   pK_le_one : pK ≤ 1
 
-/-- **The success probability** `p_k = successProb K δ μ pK k` of a `k`-mutant in the fitness-valley
-model (Weissman, Desai, Fisher and Feldman 2009, Section IV.A and Appendix C), defined downwards
-from `p_K = pK`. Following the source (Eq. (8)), each `(k + 1)`-mutant that a `k`-mutant lineage
-produces is successful with probability `p_{k+1}`, independently, so the lineage produces
-successful `(k + 1)`-mutants at rate `μ_k p_{k+1}` per `k`-mutant, and a `k`-mutant is successful
-when its lineage produces one. Taking that birth as a killing, the `k`-mutant lineage is the
-linear birth–death process with killing with birth rate `1 - δ_k`, death rate `1` and killing rate
-`μ_k p_{k+1}`, and for `k < K`, `p_k` is the probability
-`killingProb (1 - δ_k) 1 (μ_k p_{k+1}) 1` that this process, started from one `k`-mutant, is ever
-killed. The births of unsuccessful `(k + 1)`-mutants, at rate `μ_k (1 - p_{k+1})`, leave the
-`k`-mutants unchanged and do not enter. For `k ≥ K`, `successProb K δ μ pK k = pK`. -/
+/-- **The reduced success probability** `p_k = successProb K δ μ pK k` of a `k`-mutant in the
+fitness-valley model, defined downwards from `p_K = pK` by the reduction of Weissman, Desai, Fisher
+and Feldman (2009, Section IV.A, Eq. (8), and Appendix C): for `k < K`, `p_k` is the probability
+`killingProb (1 - δ_k) 1 (μ_k p_{k+1}) 1` that the linear birth–death process with killing with
+birth rate `1 - δ_k`, death rate `1` and killing rate `μ_k p_{k+1}`, started from one individual,
+is ever killed; for `k ≥ K`, `successProb K δ μ pK k = pK`. In the source's reduction, each
+`(k + 1)`-mutant that a `k`-mutant lineage produces is successful with probability `p_{k+1}`,
+independently, so the lineage produces successful `(k + 1)`-mutants at rate `μ_k p_{k+1}` per
+`k`-mutant, the births of unsuccessful ones leave the `k`-mutants unchanged, and a `k`-mutant is
+successful when its lineage produces a successful `(k + 1)`-mutant, the killing here. That `p_k` is
+then the probability that a `k`-mutant of the source's multitype branching process is successful
+(some descendant is a `K`-mutant whose lineage establishes) is the source's claim, which this
+definition takes as given rather than derives. -/
 noncomputable def successProb (K : ℕ) (δ μ : ℕ → ℝ) (pK : ℝ) (k : ℕ) : ℝ :=
   if _h : k < K then killingProb (1 - δ k) 1 (μ k * successProb K δ μ pK (k + 1)) 1 else pK
 termination_by K - k
@@ -506,11 +510,14 @@ private lemma deleterious_bounds (h : IsFitnessValley K δ μ pK) {η : ℝ} (h�
 
 /-! ### The main theorem -/
 
-/-- **Success probability of a mutant lineage in a fitness valley** (Weissman, Desai, Fisher and
-Feldman 2009, Eqs. (12)–(15) and (50)). Assume the fitness-valley model
-(`IsFitnessValley K δ μ pK`: `K ≥ 2`, `0 ≤ δ_k < 1` and `μ_k ≥ 0` for `1 ≤ k ≤ K - 1`, and
-`0 ≤ p_K ≤ 1`), let `p_k = successProb K δ μ pK k` be the success probability of a `k`-mutant, and
-write `y_k = μ_k p_{k+1}` and `g_k = (-δ_k + √(δ_k² + 4 y_k)) / 2`. Then:
+/-- **Recursion and explicit bounds for the reduced success probability in a fitness valley**
+(Weissman, Desai, Fisher and Feldman 2009, Eqs. (12)–(15) and (50)). Assume the hypotheses of the
+fitness-valley model (`IsFitnessValley K δ μ pK`: `K ≥ 2`, `0 ≤ δ_k < 1` and `μ_k ≥ 0` for
+`1 ≤ k ≤ K - 1`, and `0 ≤ p_K ≤ 1`), let `p_k = successProb K δ μ pK k` be the reduced success
+probability of a `k`-mutant, defined by the source's reduction (Eq. (8)) as a killing probability
+(`successProb`; by the source, it is the success probability of a `k`-mutant of its multitype
+branching process, which this theorem does not state), and write `y_k = μ_k p_{k+1}` and
+`g_k = (-δ_k + √(δ_k² + 4 y_k)) / 2`. Then:
 
 1. (Eqs. (12) and (50)) for `1 ≤ k ≤ K - 1`,
    `p_k = (-δ_k - y_k + √((δ_k - y_k)² + 4 y_k)) / (2 (1 - δ_k))`, `p_k ∈ [0, 1]`, and `p_k` is
