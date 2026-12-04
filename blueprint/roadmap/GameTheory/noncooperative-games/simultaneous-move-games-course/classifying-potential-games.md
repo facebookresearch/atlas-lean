@@ -35,8 +35,8 @@ Exact implies ordinal implies generalized ordinal. An ordinal potential preserve
 
 A **unilateral path** is a sequence of profiles in which consecutive profiles form unilateral pairs. Its **path integral** $I(\gamma)$ is the sum over steps of the mover's utility change. If $\Phi$ is an exact potential, $I(\gamma) = \Phi(\text{end}) - \Phi(\text{start})$ by telescoping, so $I(\gamma) = 0$ for every closed path.
 
-**Theorem (four-cycle criterion).** A game with finitely many players and arbitrary nonempty action sets has an exact potential iff for every two distinct players $i \ne j$, every profile and every $a, a' \in A_i$, $b, b' \in A_j$, the closed path
-$(a, b) \to (a', b) \to (a', b') \to (a, b') \to (a, b)$ (others fixed) has path integral 0. (Monderer and Shapley, Corollary 2.9.)
+**Theorem (four-cycle criterion).** A game with finitely many players and arbitrary nonempty action sets has an exact potential if and only if every two-player rectangle has zero four-corner sum. Fix distinct players $i,j$ and hold the others' actions fixed. For actions $a,a'\in A_i$ and $b,b'\in A_j$, follow the corners
+$(a,b)\to(a',b)\to(a',b')\to(a,b')\to(a,b)$, summing the utility changes of $i,j,i,j$, respectively. If $a\ne a'$ and $b\ne b'$, this is the integral of a genuine four-step unilateral path. If either action stays the same, some corners coincide and the sum is zero by cancellation. (Monderer and Shapley, Corollary 2.9.)
 
 *Proof for two players.* Necessity is telescoping. For sufficiency fix $(a_0, b_0)$ and define
 $$\Phi(a, b) = \big[u_1(a, b_0) - u_1(a_0, b_0)\big] + \big[u_2(a, b) - u_2(a, b_0)\big],$$
@@ -116,5 +116,5 @@ Matching pennies, cycle (H, H) → (T, H) → (T, T) → (H, T) → (H, H): row 
 
 ### Read the Lean proofs
 
-- [Constructing an exact potential from four-corner rectangles](https://github.com/facebookresearch/atlas-lean/blob/4e97d10193a296ff60b746dce35400f7e92dd73c/MathlibExt/GameTheory/ExactPotentialRectangle.lean#L230): `exists_isExactPotential_iff_rectangleCondition`, `rectangleCondition_iff_pathIntegral`.
+- [Constructing an exact potential from four-corner rectangles](https://github.com/facebookresearch/atlas-lean/blob/6c3742365e6aacb1ad21b94d0205dc23439401ab/MathlibExt/GameTheory/ExactPotentialRectangle.lean#L232): `exists_isExactPotential_iff_rectangleCondition`, `rectangleCondition_iff_pathIntegral`.
 - [Weak cycles with a strict step versus strictly improving cycles](https://github.com/facebookresearch/atlas-lean/blob/85b0e8b264b3ccae754b5a316b7124d32172c931/MathlibExt/GameTheory/OrdinalPotentialCycles.lean#L248): `exists_isOrdinalPotential_iff_hasNoWeakImprovementCycle`, `exists_isGeneralizedOrdinalPotential_iff_hasFIP`.
