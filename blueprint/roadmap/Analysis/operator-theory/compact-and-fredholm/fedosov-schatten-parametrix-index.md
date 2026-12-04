@@ -14,7 +14,7 @@ Replace S by the generalized inverse S_0 of T. Their difference is S_p because S
 ## Proof depends on
 
 - [Hölder multiplication for Schatten operators](../spectral-theory/schatten-holder-inequality.md)
-- [The trace-class ideal and its basis-independent cyclic trace](../spectral-theory/trace-class-ideal-and-cyclic-trace.md)
+- [The trace-class ideal and its basis-independent cyclic trace](../spectral-theory/trace-class-and-positive-trace/trace-class-ideal-and-cyclic-trace.md)
 
 ## Sources
 

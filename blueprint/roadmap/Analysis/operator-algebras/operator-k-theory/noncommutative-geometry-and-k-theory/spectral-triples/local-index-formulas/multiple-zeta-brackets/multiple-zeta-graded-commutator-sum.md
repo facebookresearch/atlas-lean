@@ -13,7 +13,7 @@ In a sufficiently far right half-plane both D times the integrated product and t
 ## Proof depends on
 
 - [Holomorphy and continuation of multiple zeta brackets](multiple-zeta-holomorphy-and-continuation.md)
-- [The trace-class ideal and its basis-independent cyclic trace](../../../../../../operator-theory/spectral-theory/trace-class-ideal-and-cyclic-trace.md)
+- [The trace-class ideal and its basis-independent cyclic trace](../../../../../../operator-theory/spectral-theory/trace-class-and-positive-trace/trace-class-ideal-and-cyclic-trace.md)
 
 ## Sources
 

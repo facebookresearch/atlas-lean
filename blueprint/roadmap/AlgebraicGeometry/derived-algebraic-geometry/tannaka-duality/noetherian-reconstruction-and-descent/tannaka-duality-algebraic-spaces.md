@@ -16,7 +16,7 @@ reconstructs the map S→X.
 
 - [Perfect complexes on an algebraic space](../connectivity-and-perfect-complexes/perfect-complex-infinity-category.md)
 - [Derived infinity-category of quasi-coherent complexes](../spectral-modules-and-quasi-coherent-sheaves/quasi-coherent-derived-infinity-category.md)
-- [Symmetric monoidal infinity-category](../../../../CategoryTheory/monoidal-categories/derived-morita-theory/monoidal-categories-and-algebras/symmetric-monoidal-infinity-category.md)
+- [Symmetric monoidal infinity-category](../../../../CategoryTheory/monoidal-categories/higher-algebra/derived-morita-theory/monoidal-categories-and-algebras/symmetric-monoidal-infinity-category.md)
 
 ## Proof depends on
 

@@ -8,7 +8,7 @@ Parseval applied to a positive square root shows equality of the basis sums. For
 
 ## Depends on
 
-- [Trace-class operators on an arbitrary Hilbert space](trace-class-operators.md)
+- [Trace-class operators on an arbitrary Hilbert space](trace-class-and-positive-trace/trace-class-operators.md)
 
 ## Proof depends on
 

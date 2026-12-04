@@ -13,7 +13,7 @@ In the trace half-plane cyclically move the last factor and its resolvent throug
 ## Proof depends on
 
 - [Unit insertion in the multiple zeta bracket](multiple-zeta-unit-insertion.md)
-- [The trace-class ideal and its basis-independent cyclic trace](../../../../../../operator-theory/spectral-theory/trace-class-ideal-and-cyclic-trace.md)
+- [The trace-class ideal and its basis-independent cyclic trace](../../../../../../operator-theory/spectral-theory/trace-class-and-positive-trace/trace-class-ideal-and-cyclic-trace.md)
 
 ## Sources
 

@@ -9,7 +9,7 @@ Use a faithful normal representation of M on a separable Hilbert space and the r
 ## Depends on
 
 - [Von Neumann crossed products](tomita-modular-operators/von-neumann-types-and-injectivity/factor-types-and-injectivity/von-neumann-crossed-product.md)
-- [Trace-class operators on an arbitrary Hilbert space](../../../../operator-theory/spectral-theory/trace-class-operators.md)
+- [Trace-class operators on an arbitrary Hilbert space](../../../../operator-theory/spectral-theory/trace-class-and-positive-trace/trace-class-operators.md)
 
 ## Sources
 
