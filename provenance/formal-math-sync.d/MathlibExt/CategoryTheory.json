@@ -154,6 +154,24 @@
       "upstream_sha256": "75b12b099bd2d8a9a6cb087edb1084eb6d69e93650da2f750b49c352aa2121c9"
     },
     {
+      "path": "MathlibExt/CategoryTheory/Abelian/Ext/CycleClassTransport.lean",
+      "backport": "pending",
+      "disposition": "diverged",
+      "published_sha256": "b336eeb552fd198bccd4f92850e224b8b8e55562632b3fbe90732ac341d32956",
+      "rationale": "Import the reusable general homological algebra API with Atlas copyright and mathematical documentation, preserving its public hypotheses and eliminating source-campaign commentary. Expand declaration and module docstrings into self-contained mathematical statements with their exact hypotheses, objects, maps, signs and conventions; move implementation prose to ordinary comments. All noncomment Lean tokens, declaration names/privacy and proofs are unchanged.",
+      "upstream_commit": "9a495da20622876d4a72852b4de7e0921e976bc0",
+      "upstream_sha256": "10f380592eb42a0eba5ad84cf75f8d1d39717a897c785c9d1fe5b2908b8f07aa"
+    },
+    {
+      "path": "MathlibExt/CategoryTheory/Abelian/Ext/DerivedCoyoneda.lean",
+      "backport": "pending",
+      "disposition": "diverged",
+      "published_sha256": "08ee4f76838ca77f996393866d717b0384a9d0f412fcea85787baffdd860cf4f",
+      "rationale": "Import the reusable general homological algebra API with Atlas copyright and mathematical documentation, preserving its public hypotheses and eliminating source-campaign commentary. Expand declaration and module docstrings into self-contained mathematical statements with their exact hypotheses, objects, maps, signs and conventions; move implementation prose to ordinary comments. All noncomment Lean tokens, declaration names/privacy and proofs are unchanged. Small source-cohort preparation: wrap overlong lines and add mathematical module documentation where absent. Every noncomment Lean token, declaration, proof, hypothesis and universe parameter is unchanged. Native compilation of this cohort is pending.",
+      "upstream_commit": "9a495da20622876d4a72852b4de7e0921e976bc0",
+      "upstream_sha256": "3ffcd0d40b820b0ea9ab1e420881c7f2e54716b4948de45bafdbcfbb1f3f8478"
+    },
+    {
       "path": "MathlibExt/CategoryTheory/Abelian/Ext/FullyFaithfulDegreeOne.lean",
       "backport": "not-needed",
       "disposition": "diverged",
@@ -262,6 +280,24 @@
       "upstream_sha256": "52dc68327e3729c8ef17852c61e2898822e1149766201951cc4e9ab940be6a2c"
     },
     {
+      "path": "MathlibExt/CategoryTheory/Abelian/Injective/Horseshoe.lean",
+      "backport": "pending",
+      "disposition": "diverged",
+      "published_sha256": "eaf775014c345f7979c6361507cba93fc8d07d3341beb52441ae9a2234abef1a",
+      "rationale": "Retain the complete general injective horseshoe and compatible right-derived resolution-data API, including the opposite projective construction, all original proof/definition tokens, short-exact input and endpoint resolutions, coaugmentations, degreewise splitting and independent category universes. Four overlong mathematical docstring lines in HorseshoeData are wrapped to100 columns; no code, map, hypothesis or result is changed. The new integer client uses actual chosen resolutions and constructed horseshoe data, without an assumed middle resolution or exactness outcome.",
+      "upstream_commit": "9a495da20622876d4a72852b4de7e0921e976bc0",
+      "upstream_sha256": "19301941e48bceba39d258e5b89bd18b3178730321cc88021c567e4fad219bc8"
+    },
+    {
+      "path": "MathlibExt/CategoryTheory/Abelian/Injective/HorseshoeComparison.lean",
+      "backport": "pending",
+      "disposition": "diverged",
+      "published_sha256": "482755e605aadf78c3af8db912f88f923617ac74e48dac49acdb8d534709f4e7",
+      "rationale": "Import the reusable general homological algebra API with Atlas copyright and mathematical documentation, preserving its public hypotheses and eliminating source-campaign commentary. Expand declaration and module docstrings into self-contained mathematical statements with their exact hypotheses, objects, maps, signs and conventions; move implementation prose to ordinary comments. All noncomment Lean tokens, declaration names/privacy and proofs are unchanged.",
+      "upstream_commit": "9a495da20622876d4a72852b4de7e0921e976bc0",
+      "upstream_sha256": "3c2975ce90ab86d4e82f96884095ae7ff71da56ee82503ac08b9b5a2899f6411"
+    },
+    {
       "path": "MathlibExt/CategoryTheory/Abelian/Injective/MapResolution.lean",
       "backport": "pending",
       "disposition": "diverged",
@@ -316,6 +352,33 @@
       "upstream_sha256": "6b7eb7a00e0fc5ce759525c1f0683d21b39abcaf2b97f9c02316b00e9e2e02b0"
     },
     {
+      "path": "MathlibExt/CategoryTheory/Abelian/LeftDerived/AugmentedExactComparison.lean",
+      "backport": "pending",
+      "disposition": "diverged",
+      "published_sha256": "01bfb94d5ce38571f7699214daadc3397e6f424d61fcfaf78a3beec12ea1104f",
+      "rationale": "Import the augmented exact comparison API with Atlas documentation; rely on the native homology-functor reducibility instead of a redundant local attribute. Expand declaration and module docstrings into self-contained mathematical statements with their exact hypotheses, objects, maps, signs and conventions; move implementation prose to ordinary comments. All noncomment Lean tokens, declaration names/privacy and proofs are unchanged. Wrap the mathematical documentation to 100 columns, preserving all noncomment tokens, resolution maps, proof bodies, hypotheses and independent universes.",
+      "upstream_commit": "9a495da20622876d4a72852b4de7e0921e976bc0",
+      "upstream_sha256": "5e742947a2725043b2624c12badc80791f1ba35dca52b768a60178a2cbb223a5"
+    },
+    {
+      "path": "MathlibExt/CategoryTheory/Abelian/LeftDerived/BifunctorAugmentation.lean",
+      "backport": "pending",
+      "disposition": "diverged",
+      "published_sha256": "39ee4896afd958d0c10fd4e76ce47354b4f9e355603106ee81d1a9566a3214c9",
+      "rationale": "Import the reusable general homological algebra API with Atlas copyright and mathematical documentation, preserving its public hypotheses and eliminating source-campaign commentary. Expand declaration and module docstrings into self-contained mathematical statements with their exact hypotheses, objects, maps, signs and conventions; move implementation prose to ordinary comments. All noncomment Lean tokens, declaration names/privacy and proofs are unchanged.",
+      "upstream_commit": "9a495da20622876d4a72852b4de7e0921e976bc0",
+      "upstream_sha256": "a37159f7e67f8acf966dde97c5e0fb92ccc3f38699424992b044509cd849b6b1"
+    },
+    {
+      "path": "MathlibExt/CategoryTheory/Abelian/LeftDerived/BifunctorBalance.lean",
+      "backport": "pending",
+      "disposition": "diverged",
+      "published_sha256": "da03234e3543461c9179e06d20cf2fafc32b497ce6a24b59d1de48cd4fedb3cb",
+      "rationale": "Import the reusable general homological algebra API with Atlas copyright and mathematical documentation, preserving its public hypotheses and eliminating source-campaign commentary. Expand declaration and module docstrings into self-contained mathematical statements with their exact hypotheses, objects, maps, signs and conventions; move implementation prose to ordinary comments. All noncomment Lean tokens, declaration names/privacy and proofs are unchanged. Wrap the mathematical documentation to 100 columns, preserving every noncomment source token, public declaration, proof, hypothesis, universe and native compiler default.",
+      "upstream_commit": "9a495da20622876d4a72852b4de7e0921e976bc0",
+      "upstream_sha256": "b8119502c10051400fc9ce10088939364992c930e6b15fd1c20f9ed082c3d919"
+    },
+    {
       "path": "MathlibExt/CategoryTheory/Abelian/LeftDerived/BifunctorColimits.lean",
       "backport": "pending",
       "disposition": "diverged",
@@ -323,6 +386,33 @@
       "rationale": "Use the Atlas header and standalone mathematical documentation for coefficient complexes, fixed-resolution comparisons and exact coefficient colimits. Derive HasExactColimitsOfShape through CategoryTheory.HasExactColimitsOfShape.of_colim_preservesHomology from the original colim.PreservesHomology premise. Broaden the canonical coefficient-colimit isomorphism and its five laws from preservation on every first object to preservation on projective first objects only, reusing the existing projective-resolution theorem; retain the all-object preservation theorem as a specialization. Comparison maps, degrees, arbitrary diagram shapes and independent category universes are unchanged. Remove redundant procedural comments and reflow the statements. Proof bodies are adapted and are not claimed token-identical.",
       "upstream_commit": "9a495da20622876d4a72852b4de7e0921e976bc0",
       "upstream_sha256": "9b9864f61d3b89ab4af4b365c7593eaa63cee127cc5f364767f5d88db2f9d119"
+    },
+    {
+      "path": "MathlibExt/CategoryTheory/Abelian/LeftDerived/CompositionNaturality.lean",
+      "backport": "pending",
+      "disposition": "diverged",
+      "published_sha256": "c06ac2ef00bb8c1cc07ebd731d2f0e25fa1fab7142182b6fe805960e47b0eb14",
+      "rationale": "Import the reusable general homological algebra API with Atlas copyright and mathematical documentation, preserving its public hypotheses and eliminating source-campaign commentary. Expand declaration and module docstrings into self-contained mathematical statements with their exact hypotheses, objects, maps, signs and conventions; move implementation prose to ordinary comments. All noncomment Lean tokens, declaration names/privacy and proofs are unchanged.",
+      "upstream_commit": "9a495da20622876d4a72852b4de7e0921e976bc0",
+      "upstream_sha256": "bc4fa6773b8ba6d9747bead1cc324f5ca072ccd28a7186cb69e18843a4afe4c4"
+    },
+    {
+      "path": "MathlibExt/CategoryTheory/Abelian/LeftDerived/Exactness.lean",
+      "backport": "pending",
+      "disposition": "diverged",
+      "published_sha256": "9667823dbb225ca2fd60ab93cf5af8b3e16458355665f6819c8eb785bc3e1e52",
+      "rationale": "Import the reusable general homological algebra API with Atlas copyright and mathematical documentation, preserving its public hypotheses and eliminating source-campaign commentary. Expand declaration and module docstrings into self-contained mathematical statements with their exact hypotheses, objects, maps, signs and conventions; move implementation prose to ordinary comments. All noncomment Lean tokens, declaration names/privacy and proofs are unchanged. Wrap mathematical documentation to 100 columns, retaining all public statements, connecting maps, exactness/projectivity hypotheses and independent category universes.",
+      "upstream_commit": "9a495da20622876d4a72852b4de7e0921e976bc0",
+      "upstream_sha256": "780c41c0b6511a5394c812c06fac139b1a2eb01b403dcfe9aff23099574daa86"
+    },
+    {
+      "path": "MathlibExt/CategoryTheory/Abelian/LeftDerived/HorseshoeBoundaryChoice.lean",
+      "backport": "pending",
+      "disposition": "diverged",
+      "published_sha256": "eda943624fcaf3c2ada3079bce53bc7b32410aab843600e3771b9b46160f9b7d",
+      "rationale": "Import the reusable general homological algebra API with Atlas copyright and mathematical documentation, preserving its public hypotheses and eliminating source-campaign commentary. Expand declaration and module docstrings into self-contained mathematical statements with their exact hypotheses, objects, maps, signs and conventions; move implementation prose to ordinary comments. All noncomment Lean tokens, declaration names/privacy and proofs are unchanged.",
+      "upstream_commit": "9a495da20622876d4a72852b4de7e0921e976bc0",
+      "upstream_sha256": "b5178f4b7d0182ebf0ed7cead2bdc8a359243ea1d19a789b380fe0d592741ac7"
     },
     {
       "path": "MathlibExt/CategoryTheory/Abelian/LeftDerived/Isomorphism.lean",
@@ -334,6 +424,24 @@
       "upstream_sha256": "ff42d1a75ebc51095ddaff970ce1818b90eb7f677732ffff86a79abe13023646"
     },
     {
+      "path": "MathlibExt/CategoryTheory/Abelian/LeftDerived/LongExact.lean",
+      "backport": "pending",
+      "disposition": "diverged",
+      "published_sha256": "a4d33c362cd63bf09c56a844149c795ac61e7ce919265f50f928f81353504ddd",
+      "rationale": "Import the reusable general homological algebra API with Atlas copyright and mathematical documentation, preserving its public hypotheses and eliminating source-campaign commentary. Expand declaration and module docstrings into self-contained mathematical statements with their exact hypotheses, objects, maps, signs and conventions; move implementation prose to ordinary comments. All noncomment Lean tokens, declaration names/privacy and proofs are unchanged. Wrap mathematical documentation to 100 columns, retaining all public statements, connecting maps, exactness/projectivity hypotheses and independent category universes. Replace the unavailable old general Iso utility import by the native CommSq provider; naturality composes the three original comparison squares via native horiz_comp. No obsolete HEq wrappers or new public helper are introduced. Original generic proof authorship and Apache notice are retained.",
+      "upstream_commit": "9a495da20622876d4a72852b4de7e0921e976bc0",
+      "upstream_sha256": "b4df714ecc28baa52a941d9242c7ee03058371ec06cf5eabfff0a9f0ca152869"
+    },
+    {
+      "path": "MathlibExt/CategoryTheory/Abelian/LeftDerived/ResolutionComparison.lean",
+      "backport": "pending",
+      "disposition": "diverged",
+      "published_sha256": "9f0efc7112ba5a61d9c16802d7cd00cdd389d7fce4aa078ee2456a070ad9a355",
+      "rationale": "Import the canonical left-derived resolution comparison API with mathematical Atlas documentation and a wrapped inverse-component docstring. Expand declaration and module docstrings into self-contained mathematical statements with their exact hypotheses, objects, maps, signs and conventions; move implementation prose to ordinary comments. All noncomment Lean tokens, declaration names/privacy and proofs are unchanged.",
+      "upstream_commit": "9a495da20622876d4a72852b4de7e0921e976bc0",
+      "upstream_sha256": "8f57cef340568cc4d16caba18ab7ada025edab4d9706b09998eaba8127369832"
+    },
+    {
       "path": "MathlibExt/CategoryTheory/Abelian/LeftDerived/ZeroClass.lean",
       "backport": "pending",
       "disposition": "diverged",
@@ -341,6 +449,15 @@
       "rationale": "Import degree-zero derived homology class laws with Atlas documentation; remove the redundant local homology-functor reducibility attribute already provided by Mathlib 4.36.",
       "upstream_commit": "9a495da20622876d4a72852b4de7e0921e976bc0",
       "upstream_sha256": "5bb7b81ae66c8124a8fdc7016d7fea3305282a231d277c546d7a858abd5342d5"
+    },
+    {
+      "path": "MathlibExt/CategoryTheory/Abelian/LeftDerived/ZeroNaturality.lean",
+      "backport": "pending",
+      "disposition": "diverged",
+      "published_sha256": "cbafaa8c73a96a61781269aa498279c11ce43cd7a167b9c401317ce0ae149538",
+      "rationale": "Import the reusable general homological algebra API with Atlas copyright and mathematical documentation, preserving its public hypotheses and eliminating source-campaign commentary. Expand declaration and module docstrings into self-contained mathematical statements with their exact hypotheses, objects, maps, signs and conventions; move implementation prose to ordinary comments. All noncomment Lean tokens, declaration names/privacy and proofs are unchanged.",
+      "upstream_commit": "9a495da20622876d4a72852b4de7e0921e976bc0",
+      "upstream_sha256": "44e9868d4a76d3a757ff1a265d7fe3f90c959dfab9fe7a8b03654ed7b2941e42"
     },
     {
       "path": "MathlibExt/CategoryTheory/Abelian/LeftDerivedBifunctor.lean",
@@ -352,6 +469,42 @@
       "upstream_sha256": "cef81115c9e17a1c35ec5a7fd0860e938355b65b9376f7d0196236f7a03345cb"
     },
     {
+      "path": "MathlibExt/CategoryTheory/Abelian/Projective/AugmentedExactComparison.lean",
+      "backport": "pending",
+      "disposition": "diverged",
+      "published_sha256": "1490517245302328582f8478f51131f7c600604c76cf79dbf71f9aa82674166a",
+      "rationale": "Import the reusable general homological algebra API with Atlas copyright and mathematical documentation, preserving its public hypotheses and eliminating source-campaign commentary. Expand declaration and module docstrings into self-contained mathematical statements with their exact hypotheses, objects, maps, signs and conventions; move implementation prose to ordinary comments. All noncomment Lean tokens, declaration names/privacy and proofs are unchanged.",
+      "upstream_commit": "9a495da20622876d4a72852b4de7e0921e976bc0",
+      "upstream_sha256": "c635e14a357dcd6630f6a940c67cbbae7400db8c5bec024fbd8f2b42172c933f"
+    },
+    {
+      "path": "MathlibExt/CategoryTheory/Abelian/Projective/ComplexLift.lean",
+      "backport": "pending",
+      "disposition": "diverged",
+      "published_sha256": "0e340b6b45cfeff95527a37fa44c2e33d67b910da6576b2adfb8219c7d11da96",
+      "rationale": "Import the reusable general homological algebra API with Atlas copyright and mathematical documentation, preserving its public hypotheses and eliminating source-campaign commentary. Expand declaration and module docstrings into self-contained mathematical statements with their exact hypotheses, objects, maps, signs and conventions; move implementation prose to ordinary comments. All noncomment Lean tokens, declaration names/privacy and proofs are unchanged.",
+      "upstream_commit": "9a495da20622876d4a72852b4de7e0921e976bc0",
+      "upstream_sha256": "ba840f30ad993b63ed9e6ccf723f1084549ce9f2d13f54508a3310d851763300"
+    },
+    {
+      "path": "MathlibExt/CategoryTheory/Abelian/Projective/Horseshoe.lean",
+      "backport": "pending",
+      "disposition": "diverged",
+      "published_sha256": "7e71365a20c49abc26b1e858da16e9c25967ea561d3e0e3d79fcba515d58b822",
+      "rationale": "Import the reusable general homological algebra API with Atlas copyright and mathematical documentation, preserving its public hypotheses and eliminating source-campaign commentary. Expand declaration and module docstrings into self-contained mathematical statements with their exact hypotheses, objects, maps, signs and conventions; move implementation prose to ordinary comments. All noncomment Lean tokens, declaration names/privacy and proofs are unchanged. Wrap the mathematical documentation to 100 columns, preserving every noncomment source token, public declaration, proof, hypothesis, universe and native compiler default.",
+      "upstream_commit": "9a495da20622876d4a72852b4de7e0921e976bc0",
+      "upstream_sha256": "538b1a38cd67c7fe8f2341a4db688be0aaf8d0448a6c50635cb94d674b499356"
+    },
+    {
+      "path": "MathlibExt/CategoryTheory/Abelian/Projective/HorseshoeComparison.lean",
+      "backport": "pending",
+      "disposition": "diverged",
+      "published_sha256": "a15ad9fc4923c34d574b77f3ed646063ab2349b412f76b0c9feb7f18c2c71d06",
+      "rationale": "Import the reusable general homological algebra API with Atlas copyright and mathematical documentation, preserving its public hypotheses and eliminating source-campaign commentary. Expand declaration and module docstrings into self-contained mathematical statements with their exact hypotheses, objects, maps, signs and conventions; move implementation prose to ordinary comments. All noncomment Lean tokens, declaration names/privacy and proofs are unchanged.",
+      "upstream_commit": "9a495da20622876d4a72852b4de7e0921e976bc0",
+      "upstream_sha256": "72c0de991bc8a6b674219dd0b746edd3107918fdceb781bb201336c01d3c9668"
+    },
+    {
       "path": "MathlibExt/CategoryTheory/Abelian/Projective/PresentationComplex.lean",
       "backport": "not-needed",
       "disposition": "diverged",
@@ -359,6 +512,15 @@
       "rationale": "Import the reusable MathlibExt API with Atlas copyright headers and mathematical module and declaration documentation, omitting source-campaign and textbook-consumer commentary.",
       "upstream_commit": "9a495da20622876d4a72852b4de7e0921e976bc0",
       "upstream_sha256": "b48c98ed3d305f975aa7dc1ea6c543b6eb37beb0b35b0fda3c253640c1371fc9"
+    },
+    {
+      "path": "MathlibExt/CategoryTheory/Abelian/Projective/ResolutionComparison.lean",
+      "backport": "pending",
+      "disposition": "diverged",
+      "published_sha256": "644d89785f8d2a8b0ac6ef32ae7df071d58b5dfd07603e3587acee444a980fa4",
+      "rationale": "Import the reusable general homological algebra API with Atlas copyright and mathematical documentation, preserving its public hypotheses and eliminating source-campaign commentary. Expand declaration and module docstrings into self-contained mathematical statements with their exact hypotheses, objects, maps, signs and conventions; move implementation prose to ordinary comments. All noncomment Lean tokens, declaration names/privacy and proofs are unchanged.",
+      "upstream_commit": "9a495da20622876d4a72852b4de7e0921e976bc0",
+      "upstream_sha256": "e7ae35c006743fc1df0a1f570acbf4eb4d206804a3d33d33988d43a47492a76b"
     },
     {
       "path": "MathlibExt/CategoryTheory/Abelian/PullbackEpiCover.lean",
@@ -379,6 +541,42 @@
       "upstream_sha256": "8bc9fd7e523cfc6c02ab9e8a82094506328f100cc07c0ab90856e63782414452"
     },
     {
+      "path": "MathlibExt/CategoryTheory/Abelian/RightDerived/CompositionNaturality.lean",
+      "backport": "pending",
+      "disposition": "diverged",
+      "published_sha256": "2d7666e3403fa0f96b9289a01250c92e3938dba17dfae7bec1d2a4ba2b20ed01",
+      "rationale": "Import the reusable general homological algebra API with Atlas copyright and mathematical documentation, preserving its public hypotheses and eliminating source-campaign commentary. Expand declaration and module docstrings into self-contained mathematical statements with their exact hypotheses, objects, maps, signs and conventions; move implementation prose to ordinary comments. All noncomment Lean tokens, declaration names/privacy and proofs are unchanged.",
+      "upstream_commit": "9a495da20622876d4a72852b4de7e0921e976bc0",
+      "upstream_sha256": "50cc98af223e4fd9f7fb1964a9cd28bb6d30cbbcb14f9c69685f08e69b163594"
+    },
+    {
+      "path": "MathlibExt/CategoryTheory/Abelian/RightDerived/CycleClassTransport.lean",
+      "backport": "pending",
+      "disposition": "diverged",
+      "published_sha256": "95400b46e2e99b22bf9bb58b24825831b34b31d6ba78f7fa0e854035841b4a41",
+      "rationale": "Import the reusable general homological algebra API with Atlas copyright and mathematical documentation, preserving its public hypotheses and eliminating source-campaign commentary. Expand declaration and module docstrings into self-contained mathematical statements with their exact hypotheses, objects, maps, signs and conventions; move implementation prose to ordinary comments. All noncomment Lean tokens, declaration names/privacy and proofs are unchanged.",
+      "upstream_commit": "9a495da20622876d4a72852b4de7e0921e976bc0",
+      "upstream_sha256": "2fe1de9a0750a690f1837d83cbfeb68610fe418ebebd99c06a6d0072113c6065"
+    },
+    {
+      "path": "MathlibExt/CategoryTheory/Abelian/RightDerived/DeltaFunctor.lean",
+      "backport": "pending",
+      "disposition": "diverged",
+      "published_sha256": "2ea43671ba33aed283ad196c7628aa832fa1a36411e3c5c4f23f5c08f08946fe",
+      "rationale": "Import the reusable general homological algebra API with Atlas copyright and mathematical documentation, preserving its public hypotheses and eliminating source-campaign commentary. Expand declaration and module docstrings into self-contained mathematical statements with their exact hypotheses, objects, maps, signs and conventions; move implementation prose to ordinary comments. All noncomment Lean tokens, declaration names/privacy and proofs are unchanged.",
+      "upstream_commit": "9a495da20622876d4a72852b4de7e0921e976bc0",
+      "upstream_sha256": "c178dfefee2ed47237fa5454ad24f3224bf7eb0e128bff36183b51916a5cca71"
+    },
+    {
+      "path": "MathlibExt/CategoryTheory/Abelian/RightDerived/HorseshoeData.lean",
+      "backport": "pending",
+      "disposition": "diverged",
+      "published_sha256": "2756638f4346556717f960966f262e4e6b035b2f1435e069d475debe14fe4534",
+      "rationale": "Retain the complete general injective horseshoe and compatible right-derived resolution-data API, including the opposite projective construction, all original proof/definition tokens, short-exact input and endpoint resolutions, coaugmentations, degreewise splitting and independent category universes. Four overlong mathematical docstring lines in HorseshoeData are wrapped to100 columns; no code, map, hypothesis or result is changed. The new integer client uses actual chosen resolutions and constructed horseshoe data, without an assumed middle resolution or exactness outcome.",
+      "upstream_commit": "9a495da20622876d4a72852b4de7e0921e976bc0",
+      "upstream_sha256": "a73531b6f3e94ef056cc9b9251f9e8d828ba83c7083a09560c189443f5081c97"
+    },
+    {
       "path": "MathlibExt/CategoryTheory/Abelian/RightDerived/Linear.lean",
       "backport": "not-needed",
       "disposition": "diverged",
@@ -386,6 +584,15 @@
       "rationale": "Import the reusable MathlibExt API with Atlas copyright headers and mathematical module and declaration documentation, omitting source-campaign and textbook-consumer commentary.",
       "upstream_commit": "9a495da20622876d4a72852b4de7e0921e976bc0",
       "upstream_sha256": "d9da7e7ca89c33c3ae919fbca0dc039d72fb19d9a8277778db2665876d3a2d1b"
+    },
+    {
+      "path": "MathlibExt/CategoryTheory/Abelian/RightDerived/LongExact.lean",
+      "backport": "pending",
+      "disposition": "diverged",
+      "published_sha256": "4735d9c4be0e0319ee4fe861c7b870954e0f06575cdd3439e3e5c6f4e14d9a2a",
+      "rationale": "Retain the complete general right-derived long-exact API, its actual compatible injective horseshoe construction and natural cohomology comparisons. Ten overlong mathematical docstring lines are wrapped to100 columns; all original declaration, proof, map, hypothesis and independent-universe tokens are preserved. No cohomology exactness or comparison is supplied as an added premise. Remove the single scoped respectTransparency compatibility option in conjugateHomology_naturality. Typed native homology objects, resolution comparison isomorphisms, derived coefficient maps and their existing naturality equations feed the canonical Iso.conjugate_naturality law. Every public signature, category assumption, universe, map and boundary direction is unchanged; no hypothesis, size condition or resource setting is added.",
+      "upstream_commit": "9a495da20622876d4a72852b4de7e0921e976bc0",
+      "upstream_sha256": "e06ea7d8d69a17a1ed4678872c267de0a6943b8977e6eb6a8b307e1576ca70ca"
     },
     {
       "path": "MathlibExt/CategoryTheory/Abelian/RightDerived/NatIso.lean",
@@ -406,6 +613,15 @@
       "upstream_sha256": "f9f8187a401688883bde4fad0b8dfaf83869d103a84c6e117f93ce7624dd3e2a"
     },
     {
+      "path": "MathlibExt/CategoryTheory/Abelian/RightDerived/ResolutionComparison.lean",
+      "backport": "pending",
+      "disposition": "diverged",
+      "published_sha256": "2bd5cfeaa9e445036afbd82784cf5051503979fe36822f0ad208f0b2505537aa",
+      "rationale": "Import the reusable general homological algebra API with Atlas copyright and mathematical documentation, preserving its public hypotheses and eliminating source-campaign commentary. Expand declaration and module docstrings into self-contained mathematical statements with their exact hypotheses, objects, maps, signs and conventions; move implementation prose to ordinary comments. All noncomment Lean tokens, declaration names/privacy and proofs are unchanged.",
+      "upstream_commit": "9a495da20622876d4a72852b4de7e0921e976bc0",
+      "upstream_sha256": "3551f7b006b54ccab28e6ce1f50ea06889becaa17aeeb50cda783eeab9bead41"
+    },
+    {
       "path": "MathlibExt/CategoryTheory/Action/CoefficientIndex.lean",
       "disposition": "identical",
       "published_sha256": "1a0706cdc58a5cba48aba2b9b6108caa24307ed6539b1d7b734b940015d5cfb0",
@@ -422,15 +638,6 @@
       "disposition": "identical",
       "published_sha256": "f7dd30f6a9af69ba4661514171fd7f34bcbbb71952ddc1a43da66aeddfbe065f",
       "upstream_sha256": "153cbddc97e60d0e5ab63a07bad5a779d4297a203cae19a62873d1c3b93f08c8"
-    },
-    {
-      "path": "MathlibExt/CategoryTheory/Adjunction/ComparisonMonadIso.lean",
-      "backport": "pending",
-      "disposition": "diverged",
-      "published_sha256": "fdf68ae06db13609c97f3f32da7e76bae8e10a75e209eb68701520b5d53d3e43",
-      "rationale": "Retain the earned monad isomorphisms from compatible adjunctions, right-adjoint uniqueness, and transport along an endofunctor isomorphism, with independent category worlds and ordered unit/multiplication formulas. Apply the unit compatibility directly and remove unused conclusion-assuming multiplication equations, misplaced tensor/comparison helpers, and a native monad-morphism restatement. Preserve the original author attribution. Also: use native NatIso.hcomp for the underlying endofunctor isomorphism and its naturality equation for the ordered components, while retaining the earned unit/multiplication and monad-transport compatibility proofs. Derive the horizontal-composition component equality locally inside the transparent monad-isomorphism unit proof, using native NatTrans.hcomp_app and naturality, so it does not reference the private helper from a public data term. All mathematical inputs, monad components and ordered unit/multiplication laws remain unchanged.",
-      "upstream_commit": "9a495da20622876d4a72852b4de7e0921e976bc0",
-      "upstream_sha256": "b2767ec4eebc2b40b2cffabe09716b02da06af8626a0b1889a2a9066d7458cc9"
     },
     {
       "path": "MathlibExt/CategoryTheory/Adjunction/FunctionUnit.lean",
@@ -754,6 +961,15 @@
       "upstream_sha256": "5c12437990d9e80631ec7bd25729c7bf4e7083078e8ad9e6ba84259f28071d81"
     },
     {
+      "path": "MathlibExt/CategoryTheory/CategoryCohomology/RoosCofreeContraction.lean",
+      "backport": "not-needed",
+      "disposition": "diverged",
+      "published_sha256": "0efe6d48e05bb326c5da4b6de80783da83a39037de25199c2093cb76694d33d0",
+      "rationale": "Imported general Roos cohomology, derived-limit and inverse-sequence APIs and genuine clients with ATLAS mathematical documentation; original authors, Lean code, assumptions, universes and assertions are preserved.",
+      "upstream_commit": "9a495da20622876d4a72852b4de7e0921e976bc0",
+      "upstream_sha256": "35cf33143134ec4d7da85b37e6a683de2e92b93611944d0acf2a0c81699f8a74"
+    },
+    {
       "path": "MathlibExt/CategoryTheory/CategoryCohomology/RoosComplex.lean",
       "backport": "not-needed",
       "disposition": "diverged",
@@ -772,6 +988,15 @@
       "upstream_sha256": "a55dca4a34906933bf3014acd87d0dd13d32bfc419f48a23968a77313e0f214a"
     },
     {
+      "path": "MathlibExt/CategoryTheory/CategoryCohomology/RoosDeltaFunctor.lean",
+      "backport": "not-needed",
+      "disposition": "diverged",
+      "published_sha256": "88f27b6ea43be2c21463fe8f06df94f385f16daad2dfbb4c8a6b0ef2b5a42daf",
+      "rationale": "Imported general Roos cohomology, derived-limit and inverse-sequence APIs and genuine clients with ATLAS mathematical documentation; original authors, Lean code, assumptions, universes and assertions are preserved.",
+      "upstream_commit": "9a495da20622876d4a72852b4de7e0921e976bc0",
+      "upstream_sha256": "0864a61b6c9c444c3235b75cb51b2e8efc4e3195eee408053b6503cf82a264ab"
+    },
+    {
       "path": "MathlibExt/CategoryTheory/CategoryCohomology/RoosExact.lean",
       "backport": "not-needed",
       "disposition": "diverged",
@@ -779,6 +1004,24 @@
       "rationale": "Retain the full Roos degreewise exactness API with its original sized-product AB4-star hypothesis, category and morphism universes, maps and proof tokens. Add the direct native functor-category limits-preservation import supplying the canonical whiskeringLeft finite-limit instance required by the recorded compiler failure. No exactness outcome, stronger hypothesis or product-size restriction is introduced.",
       "upstream_commit": "9a495da20622876d4a72852b4de7e0921e976bc0",
       "upstream_sha256": "032645310ae852dd86057dcf087a5b0b295141f658af760ccead97916ed9a9d6"
+    },
+    {
+      "path": "MathlibExt/CategoryTheory/CategoryCohomology/RoosLimitZero.lean",
+      "backport": "not-needed",
+      "disposition": "diverged",
+      "published_sha256": "a87ed324c67105b614f19f53d17936b48c6de37cf056014b175f5baf63b79366",
+      "rationale": "Imported general Roos cohomology, derived-limit and inverse-sequence APIs and genuine clients with ATLAS mathematical documentation; original authors, Lean code, assumptions, universes and assertions are preserved.",
+      "upstream_commit": "9a495da20622876d4a72852b4de7e0921e976bc0",
+      "upstream_sha256": "6883f9f2ce6c95111fc673aa2fa71b3ae36c213b696a25f069679789ae2db568"
+    },
+    {
+      "path": "MathlibExt/CategoryTheory/CategoryCohomology/RoosRightDerived.lean",
+      "backport": "not-needed",
+      "disposition": "diverged",
+      "published_sha256": "bf9a163df4173eb198919779dfe36b8ab104226cac7efeb602e18b1c971adb4a",
+      "rationale": "Imported general Roos cohomology, derived-limit and inverse-sequence APIs and genuine clients with ATLAS mathematical documentation; original authors, Lean code, assumptions, universes and assertions are preserved.",
+      "upstream_commit": "9a495da20622876d4a72852b4de7e0921e976bc0",
+      "upstream_sha256": "b94b771b63e3e80aa4043b30afcee34115de0cfe38808541d0a974ae46b301f7"
     },
     {
       "path": "MathlibExt/CategoryTheory/CategoryCohomology/RoosUniversal.lean",
@@ -895,15 +1138,6 @@
       "upstream_sha256": "4fa50919ec9f0c32daa439fe61cf59c08b2492512606fd4e09ae23e04ba29854"
     },
     {
-      "path": "MathlibExt/CategoryTheory/Comma/Over/Diagram.lean",
-      "backport": "pending",
-      "disposition": "diverged",
-      "published_sha256": "c48b4a84bb1b7c6fc8d2e1fd15c47b67743f0539caf2803d3e8dbf08262be12f",
-      "rationale": "The recorded 9a495da Over.liftDiagramMap/liftDiagramFunctor code is unchanged. Add the standard Atlas header and self-contained descriptions of augmented diagrams and their commuting triangles, correcting the component description to a slice morphism whose underlying arrow is theta_j. Backport only legal/documentation wording; this file does not construct polynomial,Hochschild,exterior or Koszul APIs.",
-      "upstream_commit": "9a495da20622876d4a72852b4de7e0921e976bc0",
-      "upstream_sha256": "aa1c85fd29085a95192fb8c6e6c9c957f7424c44c258ef3445774df61d9ea43a"
-    },
-    {
       "path": "MathlibExt/CategoryTheory/Comma/UnderConstantProjectionChains.lean",
       "backport": "pending",
       "disposition": "diverged",
@@ -920,24 +1154,6 @@
       "rationale": "Reflow only the lines rejected by the pinned Lean 4.36 strict style checks. Declaration and proof tokens, documentation wording and attribution are unchanged.",
       "upstream_commit": "efb0b86f464b1cd2243085ad50810fd0ac3c0d07",
       "upstream_sha256": "fcb0568560262c4f882ba075a432a461e9f4e8105c379b20dde04ed5bc36bd45"
-    },
-    {
-      "path": "MathlibExt/CategoryTheory/Comonad/Cobar.lean",
-      "backport": "pending",
-      "disposition": "diverged",
-      "published_sha256": "1b3dc5bde5a4e2b41fe060c92bda7a7abdefb433edadf1b12f00c55366bb9c61",
-      "rationale": "Atlas module and declaration documentation for the powers of a comonad and its two-sided cobar operators: the two endpoint coactions, reversed-position comultiplication insertion and counit insertion are specified explicitly. All noncomment Lean tokens, data, hypotheses and independent category universes are unchanged from the recorded upstream body. The original source origin and legal credits are retained.",
-      "upstream_commit": "9a495da20622876d4a72852b4de7e0921e976bc0",
-      "upstream_sha256": "5e00cee812960e6abd80fb5f5e0e7fc54d26f8af0ddd87f9e51f10ef2a17a358"
-    },
-    {
-      "path": "MathlibExt/CategoryTheory/Comonad/Comodule.lean",
-      "backport": "pending",
-      "disposition": "diverged",
-      "published_sha256": "da25ee8068aaaa6ae18993c67f721bb56d2c42eed1084bf90f599b3bdcb334aa",
-      "rationale": "Atlas mathematical documentation for the precomposition and postcomposition comonads, covariant transport of coalgebras along a comonad morphism, and right/left comodule functors with their counit and coassociativity laws. All noncomment Lean tokens, maps, hypotheses and category worlds are unchanged from the recorded upstream body; original source fields and legal credits are retained.",
-      "upstream_commit": "9a495da20622876d4a72852b4de7e0921e976bc0",
-      "upstream_sha256": "f9363d3dddcce1c4b20ea79b8d613991043001fa6e098189ff96426cb197385f"
     },
     {
       "path": "MathlibExt/CategoryTheory/ComposableArrows/Edge.lean",
@@ -1600,15 +1816,6 @@
       "upstream_sha256": "7c2dbed70625cd4814387e54cd82a960f507a2830ea4f38d5d0bb6d51cc7463e"
     },
     {
-      "path": "MathlibExt/CategoryTheory/ExactCategory/FiniteResolving.lean",
-      "backport": "pending",
-      "disposition": "diverged",
-      "published_sha256": "3b770e4464221545ed2eaccd98189df7f7c59d45556a33cd7ce52e98f4afd7b3",
-      "rationale": "Import the reusable general homological algebra API with Atlas copyright and mathematical documentation, preserving its public hypotheses and eliminating source-campaign commentary. Expand declaration and module docstrings into self-contained mathematical statements with their exact hypotheses, objects, maps, signs and conventions; move implementation prose to ordinary comments. All noncomment Lean tokens, declaration names/privacy and proofs are unchanged. Also: Describe the source morphism whose image is a kernel, without claiming source faithfulness or an inclusion.",
-      "upstream_commit": "9a495da20622876d4a72852b4de7e0921e976bc0",
-      "upstream_sha256": "dd4aa238221d2f6166a49dc776da9610fe1bcc9bad10875d580f89c4c87bc0f3"
-    },
-    {
       "path": "MathlibExt/CategoryTheory/ExactCategory/Functor.lean",
       "backport": "pending",
       "disposition": "diverged",
@@ -1616,15 +1823,6 @@
       "rationale": "Import the reusable general homological algebra API with Atlas copyright and mathematical documentation, preserving its public hypotheses and eliminating source-campaign commentary. Expand declaration and module docstrings into self-contained mathematical statements with their exact hypotheses, objects, maps, signs and conventions; move implementation prose to ordinary comments. All noncomment Lean tokens, declaration names/privacy and proofs are unchanged.",
       "upstream_commit": "9a495da20622876d4a72852b4de7e0921e976bc0",
       "upstream_sha256": "c695a8631747e194887df75d5c5854af68f3bd0fa5638a7e672e1dcdfb138aee"
-    },
-    {
-      "path": "MathlibExt/CategoryTheory/ExactCategory/KernelOfEpiLift.lean",
-      "backport": "pending",
-      "disposition": "diverged",
-      "published_sha256": "33902e682257bd63b0597cc439f6c868ef9e29c45f884dad5a505f5a03231813",
-      "rationale": "Rewrite module and declaration documentation into standalone mathematical statements with the Atlas header, retaining the chosen kernel-lift constructor and its K, inclusion and mapped-inclusion formulas. Remove four direct record-field forwarders in favor of KernelLift.zero, mappedIsLimit, mappedShortExact and isAdmissibleExact. Generalize the source kernel and cokernel universal properties to arbitrary KernelLift values with an epic mapped arrow, as KernelLift.isLimit and KernelLift.isColimit under the existing exact-category and reflection assumptions. Fullness, faithfulness and essential-image closure enter the chosen construction. Rename the Prop-valued theorem to kernelResolvingData_of_kernel_image_closure. Preserve independent object and morphism universes; the generalized declarations and native proof construction are recorded as changes.",
-      "upstream_commit": "9a495da20622876d4a72852b4de7e0921e976bc0",
-      "upstream_sha256": "44a5945bc4bfb696369028ac09fba7cfc56b24d0dc5a4f0499cd899ce7a7d422"
     },
     {
       "path": "MathlibExt/CategoryTheory/ExactCategory/MorphismProperty.lean",
@@ -1705,13 +1903,6 @@
       "upstream_sha256": "d9d6a5066aa04a4222ecbbca0bbc55fd35e4857dc765d8c08e3d82f1fb3e5ea6"
     },
     {
-      "path": "MathlibExt/CategoryTheory/Functor/BifunctorFold.lean",
-      "backport": "pending",
-      "disposition": "diverged",
-      "published_sha256": "632eca12b65aad0ef854efe0c2c150ffae81058a5842e961c4cab3b043a5b66b",
-      "rationale": "Retain the general ordered bifunctor fold and its independent category/object/morphism universes. Explicit eqToIso transports, zero/successor equations, list-equality naturality and eqToHom append transport remain. The two naturality branches now change the goal directly to the actual transported square and apply its typed proof, avoiding simplifier-generated comparison casts. No original generic hypothesis, computational map, resource option or result premise is changed."
-    },
-    {
       "path": "MathlibExt/CategoryTheory/Functor/CoaugmentationHomEquivalence.lean",
       "disposition": "identical",
       "published_sha256": "c3fdbb01e1690c8a63e29495df4c1984b285fa4e14e208a8e9d309de146d1bbb",
@@ -1746,15 +1937,6 @@
       "disposition": "identical",
       "published_sha256": "7d98fbc2fa7bcc1b30645f2e1ed8acbdaef181ebd56fcacb18243ebbbf49f8be",
       "upstream_sha256": "196030c16e4fa0d18f551cdcaeb2a13c5f428b3e6737f52f5e387d95f300bb1a"
-    },
-    {
-      "path": "MathlibExt/CategoryTheory/Functor/Derived/Opposite.lean",
-      "backport": "pending",
-      "disposition": "diverged",
-      "published_sha256": "937af8310950f09fdb6dac9954408fd3cdfbdd4eb3246cef6f6ef1c31c737362",
-      "rationale": "Replace the Formal-Math header with the Atlas header and state the Kan-extension base functors separately from the comparison transformations. Name the opposite universal extension isUniversalOpOfIsLeftKanExtension, following Mathlib data naming. Retain the opposite Kan/derived-functor duality and independent category universes.",
-      "upstream_commit": "9a495da20622876d4a72852b4de7e0921e976bc0",
-      "upstream_sha256": "08d4563420e744336e5def1cd459326c285fd27149a85d2de3ee61a685a560f7"
     },
     {
       "path": "MathlibExt/CategoryTheory/Functor/Effaceable.lean",
@@ -1887,13 +2069,6 @@
       "rationale": "Describe the proved heterogeneous equality of the transported corner morphism, not a separately constructed equality in the arrow category.",
       "upstream_commit": "efb0b86f464b1cd2243085ad50810fd0ac3c0d07",
       "upstream_sha256": "b2ebbba79c543e33e52a7edb20920cc94429270d8e5f6c4c884a7113f67bed66"
-    },
-    {
-      "path": "MathlibExt/CategoryTheory/Functor/RelativeProjectivityTransport.lean",
-      "backport": "pending",
-      "disposition": "diverged",
-      "published_sha256": "0273b02d2e4803ab755ff20d145699e7d45acedbe69a77319c386d1a27b00c7f",
-      "rationale": "Introduce the general relative-resolution and transport API prepared for MathlibExt, adapted to Atlas documentation; historical source snapshot does not yet contain this new module. Expand declaration and module docstrings into self-contained mathematical statements with their exact hypotheses, objects, maps, signs and conventions; move implementation prose to ordinary comments. Also: reuse native Functor.splitEpiEquiv and Functor.isSplitEpi_iff, removing their three duplicate reflection declarations while retaining relative transport laws. Also: Use the standard fully faithful wording without changing the transport predicates or their hypotheses."
     },
     {
       "path": "MathlibExt/CategoryTheory/Functor/SequenceMapProperty.lean",
@@ -2232,6 +2407,15 @@
       "upstream_sha256": "2c8b277ab881f69229d1ce4b1f26498a47363795f83add4206ccd6cad93960fa"
     },
     {
+      "path": "MathlibExt/CategoryTheory/Iso.lean",
+      "backport": "pending",
+      "disposition": "diverged",
+      "published_sha256": "95210681be8d6dc85787b2b897ff076b519ae911c465eed09c96c8b663cc053f",
+      "rationale": "Import the reusable general homological algebra API with Atlas copyright and mathematical documentation, preserving its public hypotheses and eliminating source-campaign commentary. Expand declaration and module docstrings into self-contained mathematical statements with their exact hypotheses, objects, maps, signs and conventions; move implementation prose to ordinary comments. All noncomment Lean tokens, declaration names/privacy and proofs are unchanged.",
+      "upstream_commit": "9a495da20622876d4a72852b4de7e0921e976bc0",
+      "upstream_sha256": "126ee4d9ff0470cc65f59b12d41529edc5352588ba777cfc0887de6dd43ae101"
+    },
+    {
       "path": "MathlibExt/CategoryTheory/LiftingProperties/CancelMonoRight.lean",
       "backport": "pending",
       "disposition": "diverged",
@@ -2349,15 +2533,6 @@
       "upstream_sha256": "cad5e13116d832075007ada7c0794b15d931fd54b7bcd307a45965f9fa22af80"
     },
     {
-      "path": "MathlibExt/CategoryTheory/Limits/Shapes/BiprodPushoutCorner.lean",
-      "backport": "pending",
-      "disposition": "diverged",
-      "published_sha256": "01c3e79beac5271ba4f1c1f8320d2fe5e0ce9231f12553fa85a606374a101f91",
-      "rationale": "Retain the original biproduct pushout square, corner isomorphism and retraction statements and proof maps, with independently sized category and morphism universes. Rewrite module and declaration documentation for Atlas. Rename the Prop-valued IsPushout.biprodInr theorem to the canonical snake-case IsPushout.biprod_inr and migrate its three same-file uses and committed client; no mathematical hypothesis or map changes.",
-      "upstream_commit": "9a495da20622876d4a72852b4de7e0921e976bc0",
-      "upstream_sha256": "6e25b0d06ec29bba5dd2a7c823434b16293d86884f13fcddb71ac1cbee1420e1"
-    },
-    {
       "path": "MathlibExt/CategoryTheory/Limits/Shapes/BiproductKernels.lean",
       "backport": "not-needed",
       "disposition": "diverged",
@@ -2425,15 +2600,6 @@
       "disposition": "identical",
       "published_sha256": "002e0d6c68141fc0e80341fa77578dc8ec05772b2c76a89824abba4a710eedd9",
       "upstream_sha256": "118b6d16663f4a2d747713b7b81f4e082717fded4ee2d4b8c10ca6b830a40e36"
-    },
-    {
-      "path": "MathlibExt/CategoryTheory/Limits/Shapes/IteratedProducts.lean",
-      "backport": "pending",
-      "disposition": "diverged",
-      "published_sha256": "7fa414efc55809e6a132001bd4cb6407bd52c2408a519ac0569dffac53163a02",
-      "rationale": "Use Mathlib piPiIso directly for the complete comparison maps and isomorphism. Retain existing compatibility names, signatures, product-existence hypotheses and attribution; expose canonical projection, associativity and arbitrary-reindexing naturality interfaces, with the compatibility lemmas forwarding to them. The shared source pin is unchanged.",
-      "upstream_commit": "ce8c29ddc196a723b04323e66d8ea039cd8a9bbf",
-      "upstream_sha256": "bd0523a25f07ec2c342a9f44675bd9f547c9a0020f4ddaf64a70ae8828496344"
     },
     {
       "path": "MathlibExt/CategoryTheory/Limits/Shapes/Pullback/BaseChangeSquareIso.lean",
@@ -2526,15 +2692,6 @@
       "upstream_sha256": "8800939f9505fcc4a36c80ff6cb5a2b1d313cd359b2b6828c8fce94c93c308a6"
     },
     {
-      "path": "MathlibExt/CategoryTheory/Limits/Shapes/SequentialEventuallySplitDifference.lean",
-      "backport": "not-needed",
-      "disposition": "diverged",
-      "published_sha256": "f075b52f8f31e57652817b35a2ddeef0eb7db885e11e7bbe94dfd8d70a90c834",
-      "rationale": "ATLAS documentation distinguishes the finite-prefix candidate map from a right inverse: the latter requires actual section laws on every transition in the tail. The recorded source retains all Lean definitions, section hypotheses, signed equations and independent universes.",
-      "upstream_commit": "9a495da20622876d4a72852b4de7e0921e976bc0",
-      "upstream_sha256": "5d30df5c7e1a636650861d16c6f9a50b38e0114bd6f91580290f30588e971a11"
-    },
-    {
       "path": "MathlibExt/CategoryTheory/Limits/Shapes/SequentialInjective.lean",
       "backport": "not-needed",
       "disposition": "diverged",
@@ -2542,60 +2699,6 @@
       "rationale": "Correct the successor-transition documentation. The module assumes Injective J in the inverse-sequence category, constructs a natural cofree-unit retraction, and uses it with the cofree successor sections to split each successor transition. Retain the original retraction and section morphisms, equations, coefficient-category hypotheses and universe parameters.",
       "upstream_commit": "9a495da20622876d4a72852b4de7e0921e976bc0",
       "upstream_sha256": "e6d8505f5f9cf49cc3dd424fab8d09bd082688a1f06158429c1d58b030591582"
-    },
-    {
-      "path": "MathlibExt/CategoryTheory/Limits/Shapes/SequentialLimOne.lean",
-      "backport": "pending",
-      "disposition": "diverged",
-      "published_sha256": "1225936a9f280b92fe0ea594fbd3d0a9a8b677d60f8b7cf422fdcb14e8fd56a6",
-      "rationale": "ATLAS mathematical documentation states the category-wide countable-product hypothesis. The inverse-limit inclusion assumes the individual tower limit; the difference kernel and cokernel do not. The recorded source retains its Lean constructions, exactness statements, subtraction signs and independent universes.",
-      "upstream_commit": "9a495da20622876d4a72852b4de7e0921e976bc0",
-      "upstream_sha256": "0862f6448639364b65f771f98e5a683b705842b51cdcd68c77ae359eacf938f7"
-    },
-    {
-      "path": "MathlibExt/CategoryTheory/Limits/Shapes/SequentialLimOneParity.lean",
-      "backport": "not-needed",
-      "disposition": "diverged",
-      "published_sha256": "8d8df335631792e9262f91f887b885e0194713310db0e4daa1aeed16da494bc2",
-      "rationale": "ATLAS retains the tower-specific even-odd product decomposition, signed comparison and matrix difference laws, and reuses Mathlib Equiv.natSumNatEquivNat instead of three duplicate public index declarations. All remaining mathematical contracts, proofs, categorical hypotheses and independent universes are preserved.",
-      "upstream_commit": "9a495da20622876d4a72852b4de7e0921e976bc0",
-      "upstream_sha256": "4e6fd40ec9255347faa431efcbcab5da0faf2ef40254f4ce2cd480eb4ed0496e"
-    },
-    {
-      "path": "MathlibExt/CategoryTheory/Limits/Shapes/SequentialLimOneParityNaturality.lean",
-      "backport": "not-needed",
-      "disposition": "diverged",
-      "published_sha256": "d4d96ebf51f59236b3d5d07794352ad96fee8694075c795593a1648aa447ae4a",
-      "rationale": "ATLAS mathematical documentation describes naturality of the even-odd product and signed difference comparisons under tower maps. The recorded source retains all Lean maps, equations, signs, categorical hypotheses and independent universes.",
-      "upstream_commit": "9a495da20622876d4a72852b4de7e0921e976bc0",
-      "upstream_sha256": "aecd6a26274f8ebf20e3c6952739bb8338be5e339fb66b9b8ff5796933a483a4"
-    },
-    {
-      "path": "MathlibExt/CategoryTheory/Limits/Shapes/SequentialMittagLeffler.lean",
-      "backport": "pending",
-      "disposition": "diverged",
-      "published_sha256": "e5739ddf8f7e019f58b33b6cfe3af783324c2d7767eef0365a75d83c1c9e6e5e",
-      "rationale": "ATLAS mathematical documentation describes stabilization of transition ranges and compatible sections of nonempty Mittag-Leffler towers. The recorded source retains its concrete-category hypotheses, stabilization quantifiers, proofs and independent carrier, object and morphism universes.",
-      "upstream_commit": "9a495da20622876d4a72852b4de7e0921e976bc0",
-      "upstream_sha256": "39402d96896a6ca44c7f4fcd5d040f3f71e88ca411c54c64532fa720401cce47"
-    },
-    {
-      "path": "MathlibExt/CategoryTheory/Limits/Shapes/SequentialSplitDifference.lean",
-      "backport": "pending",
-      "disposition": "diverged",
-      "published_sha256": "27db6f4e717cba201bbe6349d7b057d3873faacc688a5dcd9a51e14b991622f0",
-      "rationale": "ATLAS mathematical documentation describes the recursive right inverse from actual transition sections, its signed coordinate equation and naturality. The recorded source retains all Lean definitions, proofs, hypotheses and independent universes.",
-      "upstream_commit": "9a495da20622876d4a72852b4de7e0921e976bc0",
-      "upstream_sha256": "5601329813a0cea9c5b429ff7f35cb9dedb9a5b0bc0fb0c4f4eb5966baca0a41"
-    },
-    {
-      "path": "MathlibExt/CategoryTheory/Limits/Shapes/UnderCokernel.lean",
-      "backport": "pending",
-      "disposition": "diverged",
-      "published_sha256": "6c8466f25ae8b79f5c2c75a8740226254fbd9c110b55b68c48776f1b7ad0e68f",
-      "rationale": "Retain the original Lean declarations and proofs of UnderCokernel. Mathematical module and declaration documentation is rewritten for Atlas, with author attribution and license notices preserved. Native comparison references are included where relevant, and the hashes record the distinct upstream and published documentation. The fixed-source description names Under I. Subsequent canonical API reuse removes only the two reflexive adjunction projection rules, whose components and hypotheses exactly match the retained underCokernelUnit_app_right and underCokernelCounit_app formulas. The adjunction hom-equivalence proof now uses the existing unit component formula directly, while its inverse already uses the counit projection law. All distinct mathematical contracts and the original 31 client assertions and concrete models remain. The forward hom-equivalence proof subsequently binds the actual map with its native cokernel source type and applies the retained unit component equation by congruence, closing the reached representative equation without changing its statement.",
-      "upstream_commit": "9a495da20622876d4a72852b4de7e0921e976bc0",
-      "upstream_sha256": "d223594f11079cf910d88f9d4c91fe68a653453683fc1dfcccf2f28ddb307c65"
     },
     {
       "path": "MathlibExt/CategoryTheory/Limits/Shapes/ZeroObjectArrowFunctors.lean",
@@ -2656,24 +2759,6 @@
       "disposition": "identical",
       "published_sha256": "6992b00433b84c00fd1bfc763443897c9849ad2224fa11ccaad513def7d6ee92",
       "upstream_sha256": "c9ae0a789551540635c1975217c459269dfe03232f0018b79392eea2690b61bc"
-    },
-    {
-      "path": "MathlibExt/CategoryTheory/Linear/ScalarDetection.lean",
-      "backport": "pending",
-      "disposition": "diverged",
-      "published_sha256": "4669fe647c27ed86115ca17f2208d6052eaf28d2fb99078fd2afe39d45922dc8",
-      "rationale": "Replace the upstream commentary with the semiring-linear preadditive hypotheses for finite orthogonal split decompositions, monic scalar cancellation, the distinguished projector and its kernel isomorphism. Remove the unused AdditiveFunctor import; that import is the only noncomment-token difference from the recorded upstream body. All declarations, hypotheses and proof bodies are unchanged.",
-      "upstream_commit": "9a495da20622876d4a72852b4de7e0921e976bc0",
-      "upstream_sha256": "986010a4d312e2a748bab56fb924d7e61d6d30ac72885461c8c8794b014764b8"
-    },
-    {
-      "path": "MathlibExt/CategoryTheory/Linear/Yoneda/Limits.lean",
-      "backport": "pending",
-      "disposition": "diverged",
-      "published_sha256": "736b75792ea3c052a8c323f2593d58935be31f3bed837c1d0a72dbf83a28d97a",
-      "rationale": "Select the complete linear Yoneda and linear Coyoneda limit-preservation module with arbitrary diagram object and morphism universes. The current Lean file is unchanged by this review repair; its earlier source-documentation adaptation remains recorded by the diverged disposition. The matching client now exercises both variance-specific instances.",
-      "upstream_commit": "9a495da20622876d4a72852b4de7e0921e976bc0",
-      "upstream_sha256": "d4c4e3c173c5971af9f9caa48cad1620fefe3bdd000bf8333b1be841eab49d54"
     },
     {
       "path": "MathlibExt/CategoryTheory/Localization/OriginalBifibrantComparison.lean",
@@ -2754,20 +2839,6 @@
       "upstream_sha256": "5ab0812877f9f1a0494ff5d062e8c55855594ea38e80326b144e5004ede63c75"
     },
     {
-      "path": "MathlibExt/CategoryTheory/Monad/AdjunctionBarRelativeResolutionComparison.lean",
-      "backport": "pending",
-      "disposition": "diverged",
-      "published_sha256": "2b3a07415aa88009cd47587eb9420e26adc9ad4380ea17d9c115d3376a17587e",
-      "rationale": "Introduce the general relative-resolution and transport API prepared for MathlibExt, adapted to Atlas documentation; historical source snapshot does not yet contain this new module. Expand declaration and module docstrings into self-contained mathematical statements with their exact hypotheses, objects, maps, signs and conventions; move implementation prose to ordinary comments. Also: keep imports, universe lists, binders and inline code spans whole while reflowing mathematical prose and term applications. Also: attach adjacent punctuation and hyphens directly to inline code spans. Also: Reuse restrictedFreeBarSplitOperator, freeBar_isRelativeProjective and native right-adjoint limit preservation at their actual comparison calls; remove the three duplicate public bar wrappers. Also: state the source category without a zero-object premise in the docstring of freeBarResolutionComparison_augmentation. Also: document each definition with its actual category hypotheses and explicitly identify the endpoint map, target augmentation and whole bar counit augmentation in the displayed square."
-    },
-    {
-      "path": "MathlibExt/CategoryTheory/Monad/AdjunctionBarRelativeResolutionHomology.lean",
-      "backport": "pending",
-      "disposition": "diverged",
-      "published_sha256": "2256c980f758e8432ccc4df0f04cf66f3b6c02eb7ffeb75706bf5500d0357626",
-      "rationale": "Introduce the general relative-resolution and transport API prepared for MathlibExt, adapted to Atlas documentation; historical source snapshot does not yet contain this new module. Expand declaration and module docstrings into self-contained mathematical statements with their exact hypotheses, objects, maps, signs and conventions; move implementation prose to ordinary comments. Also: keep imports, universe lists, binders and inline code spans whole while reflowing mathematical prose and term applications. Also: attach adjacent punctuation and hyphens directly to inline code spans. Also: join the five degree-prefix hyphens directly to their inline degree symbols. Also: Reuse the canonical bar projectivity and right-adjoint limit instances, and state composition on degree-n homology after applying the additive target functor to every arrow. Also: state the source category without a zero-object premise in the five explicitly omitted contexts and keep the homology composition description a single grammatical conditional sentence. Also: document each definition with its actual category hypotheses and explicitly identify the endpoint map, target augmentation and whole bar counit augmentation in the displayed square."
-    },
-    {
       "path": "MathlibExt/CategoryTheory/Monad/AdjunctionBarResolution.lean",
       "backport": "not-needed",
       "disposition": "diverged",
@@ -2775,15 +2846,6 @@
       "rationale": "Import the reusable MathlibExt API with Atlas copyright headers and mathematical module and declaration documentation, omitting source-campaign and textbook-consumer commentary.",
       "upstream_commit": "9a495da20622876d4a72852b4de7e0921e976bc0",
       "upstream_sha256": "b3f5875fb2a826257e9c52a16604a0e632338af51d5c7b1c9a996ed06e0ac4f5"
-    },
-    {
-      "path": "MathlibExt/CategoryTheory/Monad/AdjunctionCoresolution.lean",
-      "backport": "pending",
-      "disposition": "diverged",
-      "published_sha256": "247ef14844025260e4995c40bc7ff2eee7d22fad2ed8f37e64afc4c71b496cc9",
-      "rationale": "General homological algebra API adapted to canonical Atlas owners and mathematical documentation; original maps, statements and independent universes are retained. The module and declaration documentation states all mathematical objects, hypotheses, conventions and coordinate laws in Atlas style, preserving noncomment Lean tokens and legal credits.",
-      "upstream_commit": "9a495da20622876d4a72852b4de7e0921e976bc0",
-      "upstream_sha256": "f49b963e05e517599a5d3e02899512249b24f128ba2a07563cf749a0268a40f5"
     },
     {
       "path": "MathlibExt/CategoryTheory/Monad/BalancedTensor.lean",
@@ -2822,15 +2884,6 @@
       "upstream_sha256": "96e56a7b9e18f92322e962fee7e2f7fcf36db27b0e6914fd1936a787d2eac26d"
     },
     {
-      "path": "MathlibExt/CategoryTheory/Monad/BarEilenbergMoore.lean",
-      "backport": "pending",
-      "disposition": "diverged",
-      "published_sha256": "7cc419a3a4341640c0fff6f024ca303c33cda7fae6e5822bb6716e862aff2769",
-      "rationale": "Compared with the recorded upstream body, Atlas omits the 30-declaration underlying-comparison layer, its five functor/natural-isomorphism packaging declarations and three underlying object/face/degeneracy wrappers. The underlying pairing, bar, augmentation and algebra maps are accessed directly through BarRegularContraction.regularBalancedPairing and the canonical resolution APIs. emLiteralBarIso targets resolutionBar, and emLiteralIso targets resolutionAugmented directly; the duplicate emLiteralResolutionIso is absent. emEvalAlgebra is an abbreviation of resolutionEvalPoint. The component laws are emLiteralIso_hom_right and emLiteralIso_hom_left_app, and the genuine algebra-morphism law emLiteralResolution_naturality is retained. Unlike upstream, emExtra, emSplitEpi and emHomotopy have the actual evaluated-and-forgotten emLiteralAugmented source, with the added computation emExtra_s' = the monad unit. The free-algebra bar, balanced action, independent category worlds and actual author attribution are preserved; documentation is normalized for Atlas.",
-      "upstream_commit": "9a495da20622876d4a72852b4de7e0921e976bc0",
-      "upstream_sha256": "80c464876f08c68422d9706ea442c8c406dd2e3168c99d1c6b212096646d5892"
-    },
-    {
       "path": "MathlibExt/CategoryTheory/Monad/BarFunctorial.lean",
       "backport": "not-needed",
       "disposition": "diverged",
@@ -2867,42 +2920,6 @@
       "upstream_sha256": "2c341745ae4f46b3c031487d8a58b55de55209e666a4d5dc5e8efa68fb1d5470"
     },
     {
-      "path": "MathlibExt/CategoryTheory/Monad/CartesianClassifyingBar.lean",
-      "backport": "pending",
-      "disposition": "diverged",
-      "published_sha256": "54fd14101698499fdc03d3a543b9944188cc584d93d75176bccec26daeab3112",
-      "rationale": "Export the cartesian terminal-point specialization of the generic tensor-monad bar data with public Atlas module layout and mathematical documentation. The left point module uses the canonical ModObj.trivialAction, while the right action and augmentation are terminal Cartesian projections. The point-indexed evaluation functor needs only a category. The original independent object/morphism universes and mathematical maps are retained. Credit May's classifying and universal bar constructions in the module documentation; every original definition, statement, action, coefficient, independent category universe and origin field is unchanged.",
-      "upstream_commit": "9a495da20622876d4a72852b4de7e0921e976bc0",
-      "upstream_sha256": "61ef75081b46d13ec08305e2a3225ac2b0b99d4363487a3d15906492c198dc42"
-    },
-    {
-      "path": "MathlibExt/CategoryTheory/Monad/CartesianClassifyingBarNaturality.lean",
-      "backport": "pending",
-      "disposition": "diverged",
-      "published_sha256": "31d48a19b10ff610b285ef4121b6f8c51af9c9e33313636364215bf4c4124868",
-      "rationale": "Expose and document the original scoped point modules, module morphisms and unevaluated classifying/universal/bundle bar maps as reusable public API. Retain the removal of the private-in-public compatibility option, warning suppression and two global backward transparency overrides. Preserve the public universal-bundle degree-n law: the terminal augmentation acts on the outer monoid coordinate and leaves the remaining tensor-monad coordinates unchanged. The point-module action proofs now type the actual whiskered identity and native module-action components directly; right compatibility uses the existing cartesian projection equation and left compatibility uses terminality. Actual bar component proofs apply functor identity laws before reducing identity prefixes, without simplifying module proof records. Universal-bar composition closes its explicitly typed native monad-naturality square. Bundle module squares use the actual tensor augmentation and identity carriers. Every public/private declaration header, mathematical map, hypothesis, independent object/morphism universe and legal credit is retained. No premise, tactic/compiler option or proof budget is changed. Normalize the final identity compositions through the actual tensor-functor source object and native category laws; monoid morphism components, statements and independent universes are unchanged. In the subsequent canonical-reuse review repair, use tensorMonadRegularRightModuleHom for the universal bar and define the evaluated bundle through universalBundle and point evaluation. Remove the five unused duplicate public regular/bundle map and equality names after verifying that no external source or test caller uses them. The actual bundle natural transformation now derives its square from whisker_exchange and terminal augmentation; public naturality invokes that transformation. Every retained public signature, degree-n component, noninjective-map behavior, augmentation, section, category universe, instance and option remains unchanged. Add the canonical May reference and fix sentence capitalization. The implementation and proof bodies change in this migration; the preceding header-retention statement describes the earlier repair. In the subsequent hosted proof check, pass the native regular right module and restricted module objects explicitly to bar transport, and normalize the actual bar functors and evaluated native bundle before component rewrites. Retained statements, category universes, coordinate maps, original test cases, instances, options and proof budgets remain unchanged. In the further hosted proof check, type the complete canonical regular-bar composite before adapting it to the universal-bar notation, and expand the unreduced native degree components before functor identity cancellation and tensor exchange. Retained statements, category universes, coordinate maps, original test cases, instances, options and proof budgets remain unchanged. In the further hosted proof check, type the complete canonical regular-bar composite before adapting it to the universal-bar notation, and expand the unreduced native degree components before functor identity cancellation and tensor exchange. Retained statements, category universes, coordinate maps, original test cases, instances, options and proof budgets remain unchanged. In the further hosted proof check, type the complete canonical regular-bar composite before adapting it to the universal-bar notation, and expand the unreduced native degree components before functor identity cancellation and tensor exchange. Retained statements, category universes, coordinate maps, original test cases, instances, options and proof budgets remain unchanged.",
-      "upstream_commit": "9a495da20622876d4a72852b4de7e0921e976bc0",
-      "upstream_sha256": "4d0baea02facf1fe991a53b1a3d1287c17965f331f9edf4b3ba8f9e4a1217847"
-    },
-    {
-      "path": "MathlibExt/CategoryTheory/Monad/ClassifyingBundle.lean",
-      "backport": "pending",
-      "disposition": "diverged",
-      "published_sha256": "d2b734a520e9188e93f89bc77b7b75815c5f3055f8501193b3bf5586b9f1cd2e",
-      "rationale": "Atlas documentation identifies the classifying and universal two-sided bars of an internal monoid and the simplicial map induced by a compatible right-module map aug: M → Pt. Its target is the classifying bar in each simplicial degree. All noncomment Lean tokens, right actions, structure laws and category universes are unchanged from the recorded upstream body; original source fields and legal credits are retained.",
-      "upstream_commit": "9a495da20622876d4a72852b4de7e0921e976bc0",
-      "upstream_sha256": "ac8ac48e684be006443f990b1744e8291a35ba89328726b24dddce6556020581"
-    },
-    {
-      "path": "MathlibExt/CategoryTheory/Monad/ClassifyingNerveData.lean",
-      "backport": "pending",
-      "disposition": "diverged",
-      "published_sha256": "5e08e84c1b3e9bca5c4d4ee09dce121422c83dedfe1f3576b5eff690613d5b6f",
-      "rationale": "The classifying-bar tuple, face, degeneracy and comparison API uses the canonical mapFunctor evaluation projections. The zeroth-face call now supplies its actual degree, point and zero index explicitly, resolving the unresolved finite-index metavariable without changing any mathematical statement, action, world, coordinate order or resource option. Original upstream source identity and legal credits remain unchanged. Reuse the canonical cartesian ClassifyingBar pointModObj, pointRightAction and its laws at MonTypeEquivalenceMon.inverse.obj (MonCat.of G), and the canonical pointRightModule/pointLeftModule in barEvalData. Every original named statement header, all tuple and nerve comparison APIs, arbitrary-monoid hypotheses and universe parameters, and all 41 existing client inputs and assertions remain unchanged.",
-      "upstream_commit": "9a495da20622876d4a72852b4de7e0921e976bc0",
-      "upstream_sha256": "b3627a78554bf7735366175c948fc8e5540e26e23341f1cb0affce639f20398e"
-    },
-    {
       "path": "MathlibExt/CategoryTheory/Monad/Module.lean",
       "backport": "not-needed",
       "disposition": "diverged",
@@ -2919,42 +2936,6 @@
       "rationale": "Import the reusable MathlibExt API with Atlas copyright headers and mathematical module and declaration documentation, omitting source-campaign and textbook-consumer commentary.",
       "upstream_commit": "9a495da20622876d4a72852b4de7e0921e976bc0",
       "upstream_sha256": "67e50044bebae9471478d32822c03ea21eb588946d2de4d5d54001e8cfe0c979"
-    },
-    {
-      "path": "MathlibExt/CategoryTheory/Monad/Opposite.lean",
-      "backport": "pending",
-      "disposition": "diverged",
-      "published_sha256": "c844f1e596f370925a5141164d0af61b4ac999cab740792407c0eb01ffe97115",
-      "rationale": "General homological algebra API adapted to canonical Atlas owners and mathematical documentation; original maps, statements and independent universes are retained. The module and declaration documentation states all mathematical objects, hypotheses, conventions and coordinate laws in Atlas style, preserving noncomment Lean tokens and legal credits.",
-      "upstream_commit": "9a495da20622876d4a72852b4de7e0921e976bc0",
-      "upstream_sha256": "fe487c235974306c74516c64cfdb671b80b08318fb06d6982f1dcaf3ba09e2c7"
-    },
-    {
-      "path": "MathlibExt/CategoryTheory/Monad/PowerOpposite.lean",
-      "backport": "pending",
-      "disposition": "diverged",
-      "published_sha256": "c991112c43994531502d67b3099500e64baa7691ebb3999814b778db6ed14471",
-      "rationale": "General homological algebra API adapted to canonical Atlas owners and mathematical documentation; original maps, statements and independent universes are retained. The module and declaration documentation states all mathematical objects, hypotheses, conventions and coordinate laws in Atlas style, preserving noncomment Lean tokens and legal credits.",
-      "upstream_commit": "9a495da20622876d4a72852b4de7e0921e976bc0",
-      "upstream_sha256": "fbf4786f7cf45647be2769a5790ac503bff268d39985d8a62e24afd58626f70c"
-    },
-    {
-      "path": "MathlibExt/CategoryTheory/Monad/TensorMonadNaturality.lean",
-      "backport": "pending",
-      "disposition": "diverged",
-      "published_sha256": "cc957ba02b07a2279d3d355afc3f19361c232b77415377b1e407c6e8b3e7b927",
-      "rationale": "Atlas mathematical documentation for the tensor-monad morphism induced by an internal monoid morphism f: M → N, with component f.hom ▷ X, identity/composition laws, and the induced restricted regular-right-module map. All noncomment Lean tokens, monoid hypotheses, maps and independent category worlds are unchanged from the recorded upstream body; original source fields and legal credits are retained.",
-      "upstream_commit": "9a495da20622876d4a72852b4de7e0921e976bc0",
-      "upstream_sha256": "a7518b5071becf2fa23dee99a0398591321f7c9c217f92e7229a1dc199520f13"
-    },
-    {
-      "path": "MathlibExt/CategoryTheory/Monad/TopologicalClassifyingBar.lean",
-      "backport": "pending",
-      "disposition": "diverged",
-      "published_sha256": "6f65b5d142af20311c4b1d2532cc63032a377081eb0252cb5a3c768e1777aae4",
-      "rationale": "General topological-monoid classifying and universal bar API: degree homeomorphisms, ordered face and degeneracy coordinates, continuous-homomorphism functoriality and regular-bar contraction. The module and declaration documentation and Atlas author/copyright notice are adapted. Two duplicate index/evaluation definitions are removed in favor of the canonical ClassifyingBar helpers, and three finite-tuple helpers become transparent abbreviations of native Fin operations. Multiplication order, given topology, continuity hypotheses, universes and the original mathematical equations are preserved; the new tests are Atlas-authored. Current-source review repair reuses the canonical cartesian point/module, augmented-bar and raw face/degeneracy APIs; 31 exact restatements retire after actual caller migration, while all degree homeomorphisms and ordered tuple formulas remain. The existing clients preserve every original statement and fixture and add four extra-degeneracy/augmented-map controls; source identity, mathematical hypotheses, worlds and legal notices remain unchanged.",
-      "upstream_commit": "9a495da20622876d4a72852b4de7e0921e976bc0",
-      "upstream_sha256": "0dea7c718014bdfab3a054a2b654733536deb8b0e1affc626d9449b3d710d5fe"
     },
     {
       "path": "MathlibExt/CategoryTheory/Monoidal/Closed/CoefficientShuffle.lean",
@@ -3002,6 +2983,15 @@
       "upstream_sha256": "52f11c42f23a582b4d6b5a71dd27488a6a4f468fd4a4e73fb096d432ecb64858"
     },
     {
+      "path": "MathlibExt/CategoryTheory/Monoidal/TensorPowers.lean",
+      "backport": "pending",
+      "disposition": "diverged",
+      "published_sha256": "a266b60ee937a3c165d069e4503235454d0ed542d413e427a5c15b3a80d473f0",
+      "rationale": "Finite left-associated tensor powers and their coherent block-splitting isomorphism in an arbitrary monoidal category, with ordered pairings under a lax monoidal functor in independently sized source and target categories. Rename lemma-style data tensorPowObj_add to tensorPowAddIso with statement-based hom-law names; remove the duplicate equality-whisker helper in favor of pinned MonoidalCategory.eqToHom_whiskerRight; state unit/associativity laws in native simp normal form (.inv, eqToHom and whiskering). Retain all power objects, component maps, addition transports, worlds and factor order. Use the narrower monoidal Functor import and add an ATLAS-authored concrete Cartesian client. Native compilation of the repair is pending.",
+      "upstream_commit": "9a495da20622876d4a72852b4de7e0921e976bc0",
+      "upstream_sha256": "1622aaf1eb314ece0e8f46e0d9ff2bbc6bbf0f842c98c08b68c05821bd60056e"
+    },
+    {
       "path": "MathlibExt/CategoryTheory/Monoidal/Tor/Additive.lean",
       "disposition": "identical",
       "published_sha256": "a6e7d7c0da4c19f0cf1f89e30aa442d758ad005c4a49f913066f14c8b884e0c9",
@@ -3039,15 +3029,6 @@
       "disposition": "identical",
       "published_sha256": "620c47ee881a568e67d5ec0c484d6b0ffdd66446eb5075152c638b6859b63efb",
       "upstream_sha256": "b8d45ce8e72b78373b28e2729ed26d08bc033b2ed530fa2ce81b20e3fd8f3825"
-    },
-    {
-      "path": "MathlibExt/CategoryTheory/NatIso/ComparisonCoherence.lean",
-      "backport": "pending",
-      "disposition": "diverged",
-      "published_sha256": "824d0593c7a28526db11752d7a596f0ef3eeee2405c8e98d6b31b5c37aaf6ec5",
-      "rationale": "Retain natural-isomorphism transport of whiskered identity and composition equations and compatible endpoint-normalization squares in arbitrary independent categories. Name the laws in their NatIso/Iso namespaces, replace inverse-coordinate cancellation by native Iso identities, and remove unused conclusion-substitution and native-restatement wrappers. Preserve the original author attribution and mathematical proofs of the retained transport laws.",
-      "upstream_commit": "9a495da20622876d4a72852b4de7e0921e976bc0",
-      "upstream_sha256": "b1a149092a53a6b2682fe96143c094f5e4fc9c14ae35855e820f5c77820369ad"
     },
     {
       "path": "MathlibExt/CategoryTheory/NatTrans/Cardinality.lean",
@@ -3137,24 +3118,6 @@
       "upstream_sha256": "eb4a63499b880eb1f189bcab87f13c64227e6551da107c253140cae6d72d04c7"
     },
     {
-      "path": "MathlibExt/CategoryTheory/Preadditive/FunctorEnd.lean",
-      "backport": "pending",
-      "disposition": "diverged",
-      "published_sha256": "f1b45e38a60b533f63009c258a80445cd431955bfc9decd8ce604d51a1912fdc",
-      "rationale": "Replace workflow-oriented commentary with mathematical documentation of the native functor-induced End map and its ring/algebra extensions for additive/linear functors. The implementation and original category/scalar worlds are retained.",
-      "upstream_commit": "9a495da20622876d4a72852b4de7e0921e976bc0",
-      "upstream_sha256": "5310691c6db765ed5268d35ecee10aae72da7753814efe70ecc5a8d64c28cfd9"
-    },
-    {
-      "path": "MathlibExt/CategoryTheory/Preadditive/FunctorKilledBy.lean",
-      "backport": "pending",
-      "disposition": "diverged",
-      "published_sha256": "00d6239cc0534358f72f2b5249ae49a9e8872d72ec7912c1f4264a9ad71436c5",
-      "rationale": "Apply the Meta header and mathematical docs for the objectwise integer-annihilator predicate in functor categories. All Lean code tokens are unchanged from the physically verified upstream body; the construction reuses the existing preadditive killed-by predicate with the original category/functor worlds.",
-      "upstream_commit": "9a495da20622876d4a72852b4de7e0921e976bc0",
-      "upstream_sha256": "92bdd75765b4b1208270378db9f637ba35444112d887394e427b1df9dee7512d"
-    },
-    {
       "path": "MathlibExt/CategoryTheory/Preadditive/KilledBy.lean",
       "backport": "not-needed",
       "disposition": "diverged",
@@ -3179,55 +3142,10 @@
       "upstream_sha256": "2fac2d9173f09dc4baf9554f0f06d914388b3f1d4c218506d4ab54b57e2f0734"
     },
     {
-      "path": "MathlibExt/CategoryTheory/Preadditive/SemisimpleExactFunctor.lean",
-      "backport": "pending",
-      "disposition": "diverged",
-      "published_sha256": "f7a2704a0a7e53048e6fdacb02e83ad1ab3808ab3f2153276c87c2f2b1ed1112",
-      "rationale": "Rewrite the module and declaration documentation for Atlas, explicitly stating both abelian categories, the all-projective source and additivity. Add additive_preservesFiniteLimits_and_finiteColimits_of_allProjective and additive_preservesFiniteColimits_of_allProjective; reprove the original additive_preservesFiniteLimits_of_allProjective as the finite-limit projection of the paired theorem. Preserve the original short-exact-sequence image result and its splitting argument. The module documentation now includes finite-colimit preservation.",
-      "upstream_commit": "9a495da20622876d4a72852b4de7e0921e976bc0",
-      "upstream_sha256": "1305f37f9c14d91c6bb44b38b46c9d46021dbafb916c03dfcafaf48d2539845f"
-    },
-    {
       "path": "MathlibExt/CategoryTheory/Preadditive/SignedDiagonal.lean",
       "disposition": "identical",
       "published_sha256": "c1e88e0d6a128fd5fca1b1ccfb2d49a2fce7a0ddde3de4b07bbaff7f28ea8094",
       "upstream_sha256": "2aa328ec1f7f0d3b2d4c56e4349aa96902f312cd27ee94a762328ab8a3904568"
-    },
-    {
-      "path": "MathlibExt/CategoryTheory/Preadditive/SplitCokernel.lean",
-      "backport": "pending",
-      "disposition": "diverged",
-      "published_sha256": "0c26443b9f2d0c365f557bab577abf955055c1292885f4726d683d0350bd6bd0",
-      "rationale": "Import the reusable general homological algebra API with Atlas copyright and mathematical documentation, preserving its public hypotheses and eliminating source-campaign commentary. Expand declaration and module docstrings into self-contained mathematical statements with their exact hypotheses, objects, maps, signs and conventions; move implementation prose to ordinary comments. All noncomment Lean tokens, declaration names/privacy and proofs are unchanged. Also: name the maps and canonical cokernel comparisons in inverse naturality, and write complementary endomorphisms with their typed identities and categorical composition order.",
-      "upstream_commit": "9a495da20622876d4a72852b4de7e0921e976bc0",
-      "upstream_sha256": "4fcbb3283c73b4a8a20e28089834c2c8a760863e407503f38ba60ef79cafe352"
-    },
-    {
-      "path": "MathlibExt/CategoryTheory/Preadditive/SplitFunctor.lean",
-      "backport": "pending",
-      "disposition": "diverged",
-      "published_sha256": "22e961b3676c509c33f609a9e4b8217c324e3a78091b2a5e00a2ff9fe20a9c71",
-      "rationale": "Import the reusable general homological algebra API with Atlas copyright and mathematical documentation, preserving its public hypotheses and eliminating source-campaign commentary. Expand declaration and module docstrings into self-contained mathematical statements with their exact hypotheses, objects, maps, signs and conventions; move implementation prose to ordinary comments. All noncomment Lean tokens, declaration names/privacy and proofs are unchanged.",
-      "upstream_commit": "9a495da20622876d4a72852b4de7e0921e976bc0",
-      "upstream_sha256": "609113d7bd10dbd576ff360b3352dfb2232488840e2e81b92b8730df1a89611f"
-    },
-    {
-      "path": "MathlibExt/CategoryTheory/Preadditive/SplitKernel.lean",
-      "backport": "pending",
-      "disposition": "diverged",
-      "published_sha256": "7cb1c535aabe3003e851817bdf4dbf3052dfc2fcf8065f09c4b8916242a943ec",
-      "rationale": "Import the reusable general homological algebra API with Atlas copyright and mathematical documentation, preserving its public hypotheses and eliminating source-campaign commentary. Expand declaration and module docstrings into self-contained mathematical statements with their exact hypotheses, objects, maps, signs and conventions; move implementation prose to ordinary comments. All noncomment Lean tokens, declaration names/privacy and proofs are unchanged.",
-      "upstream_commit": "9a495da20622876d4a72852b4de7e0921e976bc0",
-      "upstream_sha256": "8ce3a9fd7a9c63ef544215cb685b7dc2b59019bb16e7dca8d9238e53f43e40b0"
-    },
-    {
-      "path": "MathlibExt/CategoryTheory/Preadditive/SplitProjector.lean",
-      "backport": "pending",
-      "disposition": "diverged",
-      "published_sha256": "f8320b9e06e576d2979c1493367d04ee57d004296577a5401d49da0dc10a7480",
-      "rationale": "Import the reusable general homological algebra API with Atlas copyright and mathematical documentation, preserving its public hypotheses and eliminating source-campaign commentary. Expand declaration and module docstrings into self-contained mathematical statements with their exact hypotheses, objects, maps, signs and conventions; move implementation prose to ordinary comments. Also: define the mapped kernel restriction through the native target kernel lift, requiring only zero morphisms, zero-preserving functors and target kernel preservation; source preservation and idempotence are unnecessary. Also: Delegate the zero-preserving target-kernel lift and inclusion equation to native KernelFork.mapOfIsLimit and its projection law, retaining the intertwining square and target-only preservation hypotheses.",
-      "upstream_commit": "9a495da20622876d4a72852b4de7e0921e976bc0",
-      "upstream_sha256": "c6224f1aae58b23720c84a2c6ef054cc034dbebb91afc1faa0de1be5ebe2ba61"
     },
     {
       "path": "MathlibExt/CategoryTheory/Presentable/AccessibleAdjunction.lean",
@@ -3402,15 +3320,6 @@
       "disposition": "identical",
       "published_sha256": "a213a9e4868d3bae7c5713e18d1c77f2217bc7ee35007e835a9e496b143c459d",
       "upstream_sha256": "5882a80f2b88d836893f006cd800e26dec488fd8bf81278dad3bfe0b8c5ad38a"
-    },
-    {
-      "path": "MathlibExt/CategoryTheory/Sites/Point/SkyscraperGerms.lean",
-      "backport": "pending",
-      "disposition": "diverged",
-      "published_sha256": "c03fec9333ea30c4fdbcce4911a35eacb94f238caaa8bc328fb003a17344b629",
-      "rationale": "Retain the skyscraper-adjunction unit projection formula under the stated independent point-universe product and colimit hypotheses, with mathematical documentation and original author attribution. Remove the obsolete process note; the statement and proof are unchanged.",
-      "upstream_commit": "9a495da20622876d4a72852b4de7e0921e976bc0",
-      "upstream_sha256": "b51dbf61feed0edb8fc79b1b31032d84cbb1c13f862a3a52f9b3754c7434fc64"
     },
     {
       "path": "MathlibExt/CategoryTheory/SmallObject/AdjointFamilyCells.lean",
@@ -4410,15 +4319,6 @@
       "upstream_sha256": "bf96f7ba44ebee0b0b58a71c7ec7687ecac575aa8b4e1717bd6f8dc9dc0f517e"
     },
     {
-      "path": "MathlibExt/CategoryTheory/Subobject/FiniteFiltrationSingleGrade.lean",
-      "backport": "pending",
-      "disposition": "diverged",
-      "published_sha256": "b84b271ecf3863f801a557cedf63fe7e5df8d11f469dd44a20e2b9d994144acb",
-      "rationale": "Rewrite the module and declaration documentation for Atlas to state the finite decreasing filtration, endpoints and single surviving graded degree. Retain the original endpoint and graded-object comparisons with their exact maps and hypotheses; replace four proof-local letI declarations of proposition-valued typeclass data by let for the native style convention. No mathematical declaration or proof argument is added or weakened.",
-      "upstream_commit": "9a495da20622876d4a72852b4de7e0921e976bc0",
-      "upstream_sha256": "aa75f2593bec5109289fabe04898d49859727984b5e22704d89452d57fe83943"
-    },
-    {
       "path": "MathlibExt/CategoryTheory/TrivialBundleWithFiber.lean",
       "disposition": "identical",
       "published_sha256": "e4bc5176131077ffccd927cd8924cc68b9e57c3bb3bd0c9f120fdc23becfede7",
@@ -4533,274 +4433,374 @@
       "upstream_sha256": "87cd917182399ea72475970c5623643f5522b65be1c1ec6caa5caae989d288f6"
     },
     {
-      "path": "MathlibExt/CategoryTheory/Abelian/Ext/CycleClassTransport.lean",
+      "path": "MathlibExt/CategoryTheory/Adjunction/ComparisonMonadIso.lean",
       "backport": "pending",
       "disposition": "diverged",
-      "published_sha256": "b336eeb552fd198bccd4f92850e224b8b8e55562632b3fbe90732ac341d32956",
-      "rationale": "Import the reusable general homological algebra API with Atlas copyright and mathematical documentation, preserving its public hypotheses and eliminating source-campaign commentary. Expand declaration and module docstrings into self-contained mathematical statements with their exact hypotheses, objects, maps, signs and conventions; move implementation prose to ordinary comments. All noncomment Lean tokens, declaration names/privacy and proofs are unchanged.",
+      "published_sha256": "fdf68ae06db13609c97f3f32da7e76bae8e10a75e209eb68701520b5d53d3e43",
+      "rationale": "Retain the earned monad isomorphisms from compatible adjunctions, right-adjoint uniqueness, and transport along an endofunctor isomorphism, with independent category worlds and ordered unit/multiplication formulas. Apply the unit compatibility directly and remove unused conclusion-assuming multiplication equations, misplaced tensor/comparison helpers, and a native monad-morphism restatement. Preserve the original author attribution. Also: use native NatIso.hcomp for the underlying endofunctor isomorphism and its naturality equation for the ordered components, while retaining the earned unit/multiplication and monad-transport compatibility proofs. Derive the horizontal-composition component equality locally inside the transparent monad-isomorphism unit proof, using native NatTrans.hcomp_app and naturality, so it does not reference the private helper from a public data term. All mathematical inputs, monad components and ordered unit/multiplication laws remain unchanged.",
       "upstream_commit": "9a495da20622876d4a72852b4de7e0921e976bc0",
-      "upstream_sha256": "10f380592eb42a0eba5ad84cf75f8d1d39717a897c785c9d1fe5b2908b8f07aa"
+      "upstream_sha256": "b2767ec4eebc2b40b2cffabe09716b02da06af8626a0b1889a2a9066d7458cc9"
     },
     {
-      "path": "MathlibExt/CategoryTheory/Abelian/Ext/DerivedCoyoneda.lean",
+      "path": "MathlibExt/CategoryTheory/Comma/Over/Diagram.lean",
       "backport": "pending",
       "disposition": "diverged",
-      "published_sha256": "08ee4f76838ca77f996393866d717b0384a9d0f412fcea85787baffdd860cf4f",
-      "rationale": "Import the reusable general homological algebra API with Atlas copyright and mathematical documentation, preserving its public hypotheses and eliminating source-campaign commentary. Expand declaration and module docstrings into self-contained mathematical statements with their exact hypotheses, objects, maps, signs and conventions; move implementation prose to ordinary comments. All noncomment Lean tokens, declaration names/privacy and proofs are unchanged. Small source-cohort preparation: wrap overlong lines and add mathematical module documentation where absent. Every noncomment Lean token, declaration, proof, hypothesis and universe parameter is unchanged. Native compilation of this cohort is pending.",
+      "published_sha256": "c48b4a84bb1b7c6fc8d2e1fd15c47b67743f0539caf2803d3e8dbf08262be12f",
+      "rationale": "The recorded 9a495da Over.liftDiagramMap/liftDiagramFunctor code is unchanged. Add the standard Atlas header and self-contained descriptions of augmented diagrams and their commuting triangles, correcting the component description to a slice morphism whose underlying arrow is theta_j. Backport only legal/documentation wording; this file does not construct polynomial,Hochschild,exterior or Koszul APIs.",
       "upstream_commit": "9a495da20622876d4a72852b4de7e0921e976bc0",
-      "upstream_sha256": "3ffcd0d40b820b0ea9ab1e420881c7f2e54716b4948de45bafdbcfbb1f3f8478"
+      "upstream_sha256": "aa1c85fd29085a95192fb8c6e6c9c957f7424c44c258ef3445774df61d9ea43a"
     },
     {
-      "path": "MathlibExt/CategoryTheory/Abelian/Injective/Horseshoe.lean",
+      "path": "MathlibExt/CategoryTheory/Comonad/Cobar.lean",
       "backport": "pending",
       "disposition": "diverged",
-      "published_sha256": "eaf775014c345f7979c6361507cba93fc8d07d3341beb52441ae9a2234abef1a",
-      "rationale": "Retain the complete general injective horseshoe and compatible right-derived resolution-data API, including the opposite projective construction, all original proof/definition tokens, short-exact input and endpoint resolutions, coaugmentations, degreewise splitting and independent category universes. Four overlong mathematical docstring lines in HorseshoeData are wrapped to100 columns; no code, map, hypothesis or result is changed. The new integer client uses actual chosen resolutions and constructed horseshoe data, without an assumed middle resolution or exactness outcome.",
+      "published_sha256": "1b3dc5bde5a4e2b41fe060c92bda7a7abdefb433edadf1b12f00c55366bb9c61",
+      "rationale": "Atlas module and declaration documentation for the powers of a comonad and its two-sided cobar operators: the two endpoint coactions, reversed-position comultiplication insertion and counit insertion are specified explicitly. All noncomment Lean tokens, data, hypotheses and independent category universes are unchanged from the recorded upstream body. The original source origin and legal credits are retained.",
       "upstream_commit": "9a495da20622876d4a72852b4de7e0921e976bc0",
-      "upstream_sha256": "19301941e48bceba39d258e5b89bd18b3178730321cc88021c567e4fad219bc8"
+      "upstream_sha256": "5e00cee812960e6abd80fb5f5e0e7fc54d26f8af0ddd87f9e51f10ef2a17a358"
     },
     {
-      "path": "MathlibExt/CategoryTheory/Abelian/Injective/HorseshoeComparison.lean",
+      "path": "MathlibExt/CategoryTheory/Comonad/Comodule.lean",
       "backport": "pending",
       "disposition": "diverged",
-      "published_sha256": "482755e605aadf78c3af8db912f88f923617ac74e48dac49acdb8d534709f4e7",
-      "rationale": "Import the reusable general homological algebra API with Atlas copyright and mathematical documentation, preserving its public hypotheses and eliminating source-campaign commentary. Expand declaration and module docstrings into self-contained mathematical statements with their exact hypotheses, objects, maps, signs and conventions; move implementation prose to ordinary comments. All noncomment Lean tokens, declaration names/privacy and proofs are unchanged.",
+      "published_sha256": "da25ee8068aaaa6ae18993c67f721bb56d2c42eed1084bf90f599b3bdcb334aa",
+      "rationale": "Atlas mathematical documentation for the precomposition and postcomposition comonads, covariant transport of coalgebras along a comonad morphism, and right/left comodule functors with their counit and coassociativity laws. All noncomment Lean tokens, maps, hypotheses and category worlds are unchanged from the recorded upstream body; original source fields and legal credits are retained.",
       "upstream_commit": "9a495da20622876d4a72852b4de7e0921e976bc0",
-      "upstream_sha256": "3c2975ce90ab86d4e82f96884095ae7ff71da56ee82503ac08b9b5a2899f6411"
+      "upstream_sha256": "f9363d3dddcce1c4b20ea79b8d613991043001fa6e098189ff96426cb197385f"
     },
     {
-      "path": "MathlibExt/CategoryTheory/Abelian/LeftDerived/AugmentedExactComparison.lean",
+      "path": "MathlibExt/CategoryTheory/ExactCategory/FiniteResolving.lean",
       "backport": "pending",
       "disposition": "diverged",
-      "published_sha256": "01bfb94d5ce38571f7699214daadc3397e6f424d61fcfaf78a3beec12ea1104f",
-      "rationale": "Import the augmented exact comparison API with Atlas documentation; rely on the native homology-functor reducibility instead of a redundant local attribute. Expand declaration and module docstrings into self-contained mathematical statements with their exact hypotheses, objects, maps, signs and conventions; move implementation prose to ordinary comments. All noncomment Lean tokens, declaration names/privacy and proofs are unchanged. Wrap the mathematical documentation to 100 columns, preserving all noncomment tokens, resolution maps, proof bodies, hypotheses and independent universes.",
+      "published_sha256": "3b770e4464221545ed2eaccd98189df7f7c59d45556a33cd7ce52e98f4afd7b3",
+      "rationale": "Import the reusable general homological algebra API with Atlas copyright and mathematical documentation, preserving its public hypotheses and eliminating source-campaign commentary. Expand declaration and module docstrings into self-contained mathematical statements with their exact hypotheses, objects, maps, signs and conventions; move implementation prose to ordinary comments. All noncomment Lean tokens, declaration names/privacy and proofs are unchanged. Also: Describe the source morphism whose image is a kernel, without claiming source faithfulness or an inclusion.",
       "upstream_commit": "9a495da20622876d4a72852b4de7e0921e976bc0",
-      "upstream_sha256": "5e742947a2725043b2624c12badc80791f1ba35dca52b768a60178a2cbb223a5"
+      "upstream_sha256": "dd4aa238221d2f6166a49dc776da9610fe1bcc9bad10875d580f89c4c87bc0f3"
     },
     {
-      "path": "MathlibExt/CategoryTheory/Abelian/LeftDerived/BifunctorAugmentation.lean",
+      "path": "MathlibExt/CategoryTheory/ExactCategory/KernelOfEpiLift.lean",
       "backport": "pending",
       "disposition": "diverged",
-      "published_sha256": "39ee4896afd958d0c10fd4e76ce47354b4f9e355603106ee81d1a9566a3214c9",
-      "rationale": "Import the reusable general homological algebra API with Atlas copyright and mathematical documentation, preserving its public hypotheses and eliminating source-campaign commentary. Expand declaration and module docstrings into self-contained mathematical statements with their exact hypotheses, objects, maps, signs and conventions; move implementation prose to ordinary comments. All noncomment Lean tokens, declaration names/privacy and proofs are unchanged.",
+      "published_sha256": "33902e682257bd63b0597cc439f6c868ef9e29c45f884dad5a505f5a03231813",
+      "rationale": "Rewrite module and declaration documentation into standalone mathematical statements with the Atlas header, retaining the chosen kernel-lift constructor and its K, inclusion and mapped-inclusion formulas. Remove four direct record-field forwarders in favor of KernelLift.zero, mappedIsLimit, mappedShortExact and isAdmissibleExact. Generalize the source kernel and cokernel universal properties to arbitrary KernelLift values with an epic mapped arrow, as KernelLift.isLimit and KernelLift.isColimit under the existing exact-category and reflection assumptions. Fullness, faithfulness and essential-image closure enter the chosen construction. Rename the Prop-valued theorem to kernelResolvingData_of_kernel_image_closure. Preserve independent object and morphism universes; the generalized declarations and native proof construction are recorded as changes.",
       "upstream_commit": "9a495da20622876d4a72852b4de7e0921e976bc0",
-      "upstream_sha256": "a37159f7e67f8acf966dde97c5e0fb92ccc3f38699424992b044509cd849b6b1"
+      "upstream_sha256": "44a5945bc4bfb696369028ac09fba7cfc56b24d0dc5a4f0499cd899ce7a7d422"
     },
     {
-      "path": "MathlibExt/CategoryTheory/Abelian/LeftDerived/BifunctorBalance.lean",
+      "path": "MathlibExt/CategoryTheory/Functor/BifunctorFold.lean",
       "backport": "pending",
       "disposition": "diverged",
-      "published_sha256": "da03234e3543461c9179e06d20cf2fafc32b497ce6a24b59d1de48cd4fedb3cb",
-      "rationale": "Import the reusable general homological algebra API with Atlas copyright and mathematical documentation, preserving its public hypotheses and eliminating source-campaign commentary. Expand declaration and module docstrings into self-contained mathematical statements with their exact hypotheses, objects, maps, signs and conventions; move implementation prose to ordinary comments. All noncomment Lean tokens, declaration names/privacy and proofs are unchanged. Wrap the mathematical documentation to 100 columns, preserving every noncomment source token, public declaration, proof, hypothesis, universe and native compiler default.",
-      "upstream_commit": "9a495da20622876d4a72852b4de7e0921e976bc0",
-      "upstream_sha256": "b8119502c10051400fc9ce10088939364992c930e6b15fd1c20f9ed082c3d919"
+      "published_sha256": "632eca12b65aad0ef854efe0c2c150ffae81058a5842e961c4cab3b043a5b66b",
+      "rationale": "Retain the general ordered bifunctor fold and its independent category/object/morphism universes. Explicit eqToIso transports, zero/successor equations, list-equality naturality and eqToHom append transport remain. The two naturality branches now change the goal directly to the actual transported square and apply its typed proof, avoiding simplifier-generated comparison casts. No original generic hypothesis, computational map, resource option or result premise is changed."
     },
     {
-      "path": "MathlibExt/CategoryTheory/Abelian/LeftDerived/CompositionNaturality.lean",
+      "path": "MathlibExt/CategoryTheory/Functor/Derived/Opposite.lean",
       "backport": "pending",
       "disposition": "diverged",
-      "published_sha256": "c06ac2ef00bb8c1cc07ebd731d2f0e25fa1fab7142182b6fe805960e47b0eb14",
-      "rationale": "Import the reusable general homological algebra API with Atlas copyright and mathematical documentation, preserving its public hypotheses and eliminating source-campaign commentary. Expand declaration and module docstrings into self-contained mathematical statements with their exact hypotheses, objects, maps, signs and conventions; move implementation prose to ordinary comments. All noncomment Lean tokens, declaration names/privacy and proofs are unchanged.",
+      "published_sha256": "937af8310950f09fdb6dac9954408fd3cdfbdd4eb3246cef6f6ef1c31c737362",
+      "rationale": "Replace the Formal-Math header with the Atlas header and state the Kan-extension base functors separately from the comparison transformations. Name the opposite universal extension isUniversalOpOfIsLeftKanExtension, following Mathlib data naming. Retain the opposite Kan/derived-functor duality and independent category universes.",
       "upstream_commit": "9a495da20622876d4a72852b4de7e0921e976bc0",
-      "upstream_sha256": "bc4fa6773b8ba6d9747bead1cc324f5ca072ccd28a7186cb69e18843a4afe4c4"
+      "upstream_sha256": "08d4563420e744336e5def1cd459326c285fd27149a85d2de3ee61a685a560f7"
     },
     {
-      "path": "MathlibExt/CategoryTheory/Abelian/LeftDerived/Exactness.lean",
+      "path": "MathlibExt/CategoryTheory/Functor/RelativeProjectivityTransport.lean",
       "backport": "pending",
       "disposition": "diverged",
-      "published_sha256": "9667823dbb225ca2fd60ab93cf5af8b3e16458355665f6819c8eb785bc3e1e52",
-      "rationale": "Import the reusable general homological algebra API with Atlas copyright and mathematical documentation, preserving its public hypotheses and eliminating source-campaign commentary. Expand declaration and module docstrings into self-contained mathematical statements with their exact hypotheses, objects, maps, signs and conventions; move implementation prose to ordinary comments. All noncomment Lean tokens, declaration names/privacy and proofs are unchanged. Wrap mathematical documentation to 100 columns, retaining all public statements, connecting maps, exactness/projectivity hypotheses and independent category universes.",
-      "upstream_commit": "9a495da20622876d4a72852b4de7e0921e976bc0",
-      "upstream_sha256": "780c41c0b6511a5394c812c06fac139b1a2eb01b403dcfe9aff23099574daa86"
+      "published_sha256": "0273b02d2e4803ab755ff20d145699e7d45acedbe69a77319c386d1a27b00c7f",
+      "rationale": "Introduce the general relative-resolution and transport API prepared for MathlibExt, adapted to Atlas documentation; historical source snapshot does not yet contain this new module. Expand declaration and module docstrings into self-contained mathematical statements with their exact hypotheses, objects, maps, signs and conventions; move implementation prose to ordinary comments. Also: reuse native Functor.splitEpiEquiv and Functor.isSplitEpi_iff, removing their three duplicate reflection declarations while retaining relative transport laws. Also: Use the standard fully faithful wording without changing the transport predicates or their hypotheses."
     },
     {
-      "path": "MathlibExt/CategoryTheory/Abelian/LeftDerived/HorseshoeBoundaryChoice.lean",
+      "path": "MathlibExt/CategoryTheory/Limits/Shapes/BiprodPushoutCorner.lean",
       "backport": "pending",
       "disposition": "diverged",
-      "published_sha256": "eda943624fcaf3c2ada3079bce53bc7b32410aab843600e3771b9b46160f9b7d",
-      "rationale": "Import the reusable general homological algebra API with Atlas copyright and mathematical documentation, preserving its public hypotheses and eliminating source-campaign commentary. Expand declaration and module docstrings into self-contained mathematical statements with their exact hypotheses, objects, maps, signs and conventions; move implementation prose to ordinary comments. All noncomment Lean tokens, declaration names/privacy and proofs are unchanged.",
+      "published_sha256": "01c3e79beac5271ba4f1c1f8320d2fe5e0ce9231f12553fa85a606374a101f91",
+      "rationale": "Retain the original biproduct pushout square, corner isomorphism and retraction statements and proof maps, with independently sized category and morphism universes. Rewrite module and declaration documentation for Atlas. Rename the Prop-valued IsPushout.biprodInr theorem to the canonical snake-case IsPushout.biprod_inr and migrate its three same-file uses and committed client; no mathematical hypothesis or map changes.",
       "upstream_commit": "9a495da20622876d4a72852b4de7e0921e976bc0",
-      "upstream_sha256": "b5178f4b7d0182ebf0ed7cead2bdc8a359243ea1d19a789b380fe0d592741ac7"
+      "upstream_sha256": "6e25b0d06ec29bba5dd2a7c823434b16293d86884f13fcddb71ac1cbee1420e1"
     },
     {
-      "path": "MathlibExt/CategoryTheory/Abelian/LeftDerived/LongExact.lean",
+      "path": "MathlibExt/CategoryTheory/Limits/Shapes/IteratedProducts.lean",
       "backport": "pending",
       "disposition": "diverged",
-      "published_sha256": "a4d33c362cd63bf09c56a844149c795ac61e7ce919265f50f928f81353504ddd",
-      "rationale": "Import the reusable general homological algebra API with Atlas copyright and mathematical documentation, preserving its public hypotheses and eliminating source-campaign commentary. Expand declaration and module docstrings into self-contained mathematical statements with their exact hypotheses, objects, maps, signs and conventions; move implementation prose to ordinary comments. All noncomment Lean tokens, declaration names/privacy and proofs are unchanged. Wrap mathematical documentation to 100 columns, retaining all public statements, connecting maps, exactness/projectivity hypotheses and independent category universes. Replace the unavailable old general Iso utility import by the native CommSq provider; naturality composes the three original comparison squares via native horiz_comp. No obsolete HEq wrappers or new public helper are introduced. Original generic proof authorship and Apache notice are retained.",
-      "upstream_commit": "9a495da20622876d4a72852b4de7e0921e976bc0",
-      "upstream_sha256": "b4df714ecc28baa52a941d9242c7ee03058371ec06cf5eabfff0a9f0ca152869"
+      "published_sha256": "7fa414efc55809e6a132001bd4cb6407bd52c2408a519ac0569dffac53163a02",
+      "rationale": "Use Mathlib piPiIso directly for the complete comparison maps and isomorphism. Retain existing compatibility names, signatures, product-existence hypotheses and attribution; expose canonical projection, associativity and arbitrary-reindexing naturality interfaces, with the compatibility lemmas forwarding to them. The shared source pin is unchanged.",
+      "upstream_commit": "ce8c29ddc196a723b04323e66d8ea039cd8a9bbf",
+      "upstream_sha256": "bd0523a25f07ec2c342a9f44675bd9f547c9a0020f4ddaf64a70ae8828496344"
     },
     {
-      "path": "MathlibExt/CategoryTheory/Abelian/LeftDerived/ResolutionComparison.lean",
-      "backport": "pending",
-      "disposition": "diverged",
-      "published_sha256": "9f0efc7112ba5a61d9c16802d7cd00cdd389d7fce4aa078ee2456a070ad9a355",
-      "rationale": "Import the canonical left-derived resolution comparison API with mathematical Atlas documentation and a wrapped inverse-component docstring. Expand declaration and module docstrings into self-contained mathematical statements with their exact hypotheses, objects, maps, signs and conventions; move implementation prose to ordinary comments. All noncomment Lean tokens, declaration names/privacy and proofs are unchanged.",
-      "upstream_commit": "9a495da20622876d4a72852b4de7e0921e976bc0",
-      "upstream_sha256": "8f57cef340568cc4d16caba18ab7ada025edab4d9706b09998eaba8127369832"
-    },
-    {
-      "path": "MathlibExt/CategoryTheory/Abelian/LeftDerived/ZeroNaturality.lean",
-      "backport": "pending",
-      "disposition": "diverged",
-      "published_sha256": "cbafaa8c73a96a61781269aa498279c11ce43cd7a167b9c401317ce0ae149538",
-      "rationale": "Import the reusable general homological algebra API with Atlas copyright and mathematical documentation, preserving its public hypotheses and eliminating source-campaign commentary. Expand declaration and module docstrings into self-contained mathematical statements with their exact hypotheses, objects, maps, signs and conventions; move implementation prose to ordinary comments. All noncomment Lean tokens, declaration names/privacy and proofs are unchanged.",
-      "upstream_commit": "9a495da20622876d4a72852b4de7e0921e976bc0",
-      "upstream_sha256": "44e9868d4a76d3a757ff1a265d7fe3f90c959dfab9fe7a8b03654ed7b2941e42"
-    },
-    {
-      "path": "MathlibExt/CategoryTheory/Abelian/Projective/AugmentedExactComparison.lean",
-      "backport": "pending",
-      "disposition": "diverged",
-      "published_sha256": "1490517245302328582f8478f51131f7c600604c76cf79dbf71f9aa82674166a",
-      "rationale": "Import the reusable general homological algebra API with Atlas copyright and mathematical documentation, preserving its public hypotheses and eliminating source-campaign commentary. Expand declaration and module docstrings into self-contained mathematical statements with their exact hypotheses, objects, maps, signs and conventions; move implementation prose to ordinary comments. All noncomment Lean tokens, declaration names/privacy and proofs are unchanged.",
-      "upstream_commit": "9a495da20622876d4a72852b4de7e0921e976bc0",
-      "upstream_sha256": "c635e14a357dcd6630f6a940c67cbbae7400db8c5bec024fbd8f2b42172c933f"
-    },
-    {
-      "path": "MathlibExt/CategoryTheory/Abelian/Projective/ComplexLift.lean",
-      "backport": "pending",
-      "disposition": "diverged",
-      "published_sha256": "0e340b6b45cfeff95527a37fa44c2e33d67b910da6576b2adfb8219c7d11da96",
-      "rationale": "Import the reusable general homological algebra API with Atlas copyright and mathematical documentation, preserving its public hypotheses and eliminating source-campaign commentary. Expand declaration and module docstrings into self-contained mathematical statements with their exact hypotheses, objects, maps, signs and conventions; move implementation prose to ordinary comments. All noncomment Lean tokens, declaration names/privacy and proofs are unchanged.",
-      "upstream_commit": "9a495da20622876d4a72852b4de7e0921e976bc0",
-      "upstream_sha256": "ba840f30ad993b63ed9e6ccf723f1084549ce9f2d13f54508a3310d851763300"
-    },
-    {
-      "path": "MathlibExt/CategoryTheory/Abelian/Projective/Horseshoe.lean",
-      "backport": "pending",
-      "disposition": "diverged",
-      "published_sha256": "7e71365a20c49abc26b1e858da16e9c25967ea561d3e0e3d79fcba515d58b822",
-      "rationale": "Import the reusable general homological algebra API with Atlas copyright and mathematical documentation, preserving its public hypotheses and eliminating source-campaign commentary. Expand declaration and module docstrings into self-contained mathematical statements with their exact hypotheses, objects, maps, signs and conventions; move implementation prose to ordinary comments. All noncomment Lean tokens, declaration names/privacy and proofs are unchanged. Wrap the mathematical documentation to 100 columns, preserving every noncomment source token, public declaration, proof, hypothesis, universe and native compiler default.",
-      "upstream_commit": "9a495da20622876d4a72852b4de7e0921e976bc0",
-      "upstream_sha256": "538b1a38cd67c7fe8f2341a4db688be0aaf8d0448a6c50635cb94d674b499356"
-    },
-    {
-      "path": "MathlibExt/CategoryTheory/Abelian/Projective/HorseshoeComparison.lean",
-      "backport": "pending",
-      "disposition": "diverged",
-      "published_sha256": "a15ad9fc4923c34d574b77f3ed646063ab2349b412f76b0c9feb7f18c2c71d06",
-      "rationale": "Import the reusable general homological algebra API with Atlas copyright and mathematical documentation, preserving its public hypotheses and eliminating source-campaign commentary. Expand declaration and module docstrings into self-contained mathematical statements with their exact hypotheses, objects, maps, signs and conventions; move implementation prose to ordinary comments. All noncomment Lean tokens, declaration names/privacy and proofs are unchanged.",
-      "upstream_commit": "9a495da20622876d4a72852b4de7e0921e976bc0",
-      "upstream_sha256": "72c0de991bc8a6b674219dd0b746edd3107918fdceb781bb201336c01d3c9668"
-    },
-    {
-      "path": "MathlibExt/CategoryTheory/Abelian/Projective/ResolutionComparison.lean",
-      "backport": "pending",
-      "disposition": "diverged",
-      "published_sha256": "644d89785f8d2a8b0ac6ef32ae7df071d58b5dfd07603e3587acee444a980fa4",
-      "rationale": "Import the reusable general homological algebra API with Atlas copyright and mathematical documentation, preserving its public hypotheses and eliminating source-campaign commentary. Expand declaration and module docstrings into self-contained mathematical statements with their exact hypotheses, objects, maps, signs and conventions; move implementation prose to ordinary comments. All noncomment Lean tokens, declaration names/privacy and proofs are unchanged.",
-      "upstream_commit": "9a495da20622876d4a72852b4de7e0921e976bc0",
-      "upstream_sha256": "e7ae35c006743fc1df0a1f570acbf4eb4d206804a3d33d33988d43a47492a76b"
-    },
-    {
-      "path": "MathlibExt/CategoryTheory/Abelian/RightDerived/CompositionNaturality.lean",
-      "backport": "pending",
-      "disposition": "diverged",
-      "published_sha256": "2d7666e3403fa0f96b9289a01250c92e3938dba17dfae7bec1d2a4ba2b20ed01",
-      "rationale": "Import the reusable general homological algebra API with Atlas copyright and mathematical documentation, preserving its public hypotheses and eliminating source-campaign commentary. Expand declaration and module docstrings into self-contained mathematical statements with their exact hypotheses, objects, maps, signs and conventions; move implementation prose to ordinary comments. All noncomment Lean tokens, declaration names/privacy and proofs are unchanged.",
-      "upstream_commit": "9a495da20622876d4a72852b4de7e0921e976bc0",
-      "upstream_sha256": "50cc98af223e4fd9f7fb1964a9cd28bb6d30cbbcb14f9c69685f08e69b163594"
-    },
-    {
-      "path": "MathlibExt/CategoryTheory/Abelian/RightDerived/CycleClassTransport.lean",
-      "backport": "pending",
-      "disposition": "diverged",
-      "published_sha256": "95400b46e2e99b22bf9bb58b24825831b34b31d6ba78f7fa0e854035841b4a41",
-      "rationale": "Import the reusable general homological algebra API with Atlas copyright and mathematical documentation, preserving its public hypotheses and eliminating source-campaign commentary. Expand declaration and module docstrings into self-contained mathematical statements with their exact hypotheses, objects, maps, signs and conventions; move implementation prose to ordinary comments. All noncomment Lean tokens, declaration names/privacy and proofs are unchanged.",
-      "upstream_commit": "9a495da20622876d4a72852b4de7e0921e976bc0",
-      "upstream_sha256": "2fe1de9a0750a690f1837d83cbfeb68610fe418ebebd99c06a6d0072113c6065"
-    },
-    {
-      "path": "MathlibExt/CategoryTheory/Abelian/RightDerived/DeltaFunctor.lean",
-      "backport": "pending",
-      "disposition": "diverged",
-      "published_sha256": "2ea43671ba33aed283ad196c7628aa832fa1a36411e3c5c4f23f5c08f08946fe",
-      "rationale": "Import the reusable general homological algebra API with Atlas copyright and mathematical documentation, preserving its public hypotheses and eliminating source-campaign commentary. Expand declaration and module docstrings into self-contained mathematical statements with their exact hypotheses, objects, maps, signs and conventions; move implementation prose to ordinary comments. All noncomment Lean tokens, declaration names/privacy and proofs are unchanged.",
-      "upstream_commit": "9a495da20622876d4a72852b4de7e0921e976bc0",
-      "upstream_sha256": "c178dfefee2ed47237fa5454ad24f3224bf7eb0e128bff36183b51916a5cca71"
-    },
-    {
-      "path": "MathlibExt/CategoryTheory/Abelian/RightDerived/HorseshoeData.lean",
-      "backport": "pending",
-      "disposition": "diverged",
-      "published_sha256": "2756638f4346556717f960966f262e4e6b035b2f1435e069d475debe14fe4534",
-      "rationale": "Retain the complete general injective horseshoe and compatible right-derived resolution-data API, including the opposite projective construction, all original proof/definition tokens, short-exact input and endpoint resolutions, coaugmentations, degreewise splitting and independent category universes. Four overlong mathematical docstring lines in HorseshoeData are wrapped to100 columns; no code, map, hypothesis or result is changed. The new integer client uses actual chosen resolutions and constructed horseshoe data, without an assumed middle resolution or exactness outcome.",
-      "upstream_commit": "9a495da20622876d4a72852b4de7e0921e976bc0",
-      "upstream_sha256": "a73531b6f3e94ef056cc9b9251f9e8d828ba83c7083a09560c189443f5081c97"
-    },
-    {
-      "path": "MathlibExt/CategoryTheory/Abelian/RightDerived/LongExact.lean",
-      "backport": "pending",
-      "disposition": "diverged",
-      "published_sha256": "6792c0157b8f798bf7003c94473a51cd39ff36cc97f52cd4b3fdda4755763573",
-      "rationale": "Retain the complete general right-derived long-exact API, its actual compatible injective horseshoe construction and natural cohomology comparisons. Ten overlong mathematical docstring lines are wrapped to100 columns; all original declaration, proof, map, hypothesis and independent-universe tokens are preserved. No cohomology exactness or comparison is supplied as an added premise.",
-      "upstream_commit": "9a495da20622876d4a72852b4de7e0921e976bc0",
-      "upstream_sha256": "e06ea7d8d69a17a1ed4678872c267de0a6943b8977e6eb6a8b307e1576ca70ca"
-    },
-    {
-      "path": "MathlibExt/CategoryTheory/Abelian/RightDerived/ResolutionComparison.lean",
-      "backport": "pending",
-      "disposition": "diverged",
-      "published_sha256": "2bd5cfeaa9e445036afbd82784cf5051503979fe36822f0ad208f0b2505537aa",
-      "rationale": "Import the reusable general homological algebra API with Atlas copyright and mathematical documentation, preserving its public hypotheses and eliminating source-campaign commentary. Expand declaration and module docstrings into self-contained mathematical statements with their exact hypotheses, objects, maps, signs and conventions; move implementation prose to ordinary comments. All noncomment Lean tokens, declaration names/privacy and proofs are unchanged.",
-      "upstream_commit": "9a495da20622876d4a72852b4de7e0921e976bc0",
-      "upstream_sha256": "3551f7b006b54ccab28e6ce1f50ea06889becaa17aeeb50cda783eeab9bead41"
-    },
-    {
-      "path": "MathlibExt/CategoryTheory/CategoryCohomology/RoosCofreeContraction.lean",
+      "path": "MathlibExt/CategoryTheory/Limits/Shapes/SequentialEventuallySplitDifference.lean",
       "backport": "not-needed",
       "disposition": "diverged",
-      "published_sha256": "0efe6d48e05bb326c5da4b6de80783da83a39037de25199c2093cb76694d33d0",
-      "rationale": "Imported general Roos cohomology, derived-limit and inverse-sequence APIs and genuine clients with ATLAS mathematical documentation; original authors, Lean code, assumptions, universes and assertions are preserved.",
+      "published_sha256": "f075b52f8f31e57652817b35a2ddeef0eb7db885e11e7bbe94dfd8d70a90c834",
+      "rationale": "ATLAS documentation distinguishes the finite-prefix candidate map from a right inverse: the latter requires actual section laws on every transition in the tail. The recorded source retains all Lean definitions, section hypotheses, signed equations and independent universes.",
       "upstream_commit": "9a495da20622876d4a72852b4de7e0921e976bc0",
-      "upstream_sha256": "35cf33143134ec4d7da85b37e6a683de2e92b93611944d0acf2a0c81699f8a74"
+      "upstream_sha256": "5d30df5c7e1a636650861d16c6f9a50b38e0114bd6f91580290f30588e971a11"
     },
     {
-      "path": "MathlibExt/CategoryTheory/CategoryCohomology/RoosDeltaFunctor.lean",
-      "backport": "not-needed",
-      "disposition": "diverged",
-      "published_sha256": "88f27b6ea43be2c21463fe8f06df94f385f16daad2dfbb4c8a6b0ef2b5a42daf",
-      "rationale": "Imported general Roos cohomology, derived-limit and inverse-sequence APIs and genuine clients with ATLAS mathematical documentation; original authors, Lean code, assumptions, universes and assertions are preserved.",
-      "upstream_commit": "9a495da20622876d4a72852b4de7e0921e976bc0",
-      "upstream_sha256": "0864a61b6c9c444c3235b75cb51b2e8efc4e3195eee408053b6503cf82a264ab"
-    },
-    {
-      "path": "MathlibExt/CategoryTheory/CategoryCohomology/RoosLimitZero.lean",
-      "backport": "not-needed",
-      "disposition": "diverged",
-      "published_sha256": "a87ed324c67105b614f19f53d17936b48c6de37cf056014b175f5baf63b79366",
-      "rationale": "Imported general Roos cohomology, derived-limit and inverse-sequence APIs and genuine clients with ATLAS mathematical documentation; original authors, Lean code, assumptions, universes and assertions are preserved.",
-      "upstream_commit": "9a495da20622876d4a72852b4de7e0921e976bc0",
-      "upstream_sha256": "6883f9f2ce6c95111fc673aa2fa71b3ae36c213b696a25f069679789ae2db568"
-    },
-    {
-      "path": "MathlibExt/CategoryTheory/CategoryCohomology/RoosRightDerived.lean",
-      "backport": "not-needed",
-      "disposition": "diverged",
-      "published_sha256": "bf9a163df4173eb198919779dfe36b8ab104226cac7efeb602e18b1c971adb4a",
-      "rationale": "Imported general Roos cohomology, derived-limit and inverse-sequence APIs and genuine clients with ATLAS mathematical documentation; original authors, Lean code, assumptions, universes and assertions are preserved.",
-      "upstream_commit": "9a495da20622876d4a72852b4de7e0921e976bc0",
-      "upstream_sha256": "b94b771b63e3e80aa4043b30afcee34115de0cfe38808541d0a974ae46b301f7"
-    },
-    {
-      "path": "MathlibExt/CategoryTheory/Iso.lean",
+      "path": "MathlibExt/CategoryTheory/Limits/Shapes/SequentialLimOne.lean",
       "backport": "pending",
       "disposition": "diverged",
-      "published_sha256": "95210681be8d6dc85787b2b897ff076b519ae911c465eed09c96c8b663cc053f",
+      "published_sha256": "1225936a9f280b92fe0ea594fbd3d0a9a8b677d60f8b7cf422fdcb14e8fd56a6",
+      "rationale": "ATLAS mathematical documentation states the category-wide countable-product hypothesis. The inverse-limit inclusion assumes the individual tower limit; the difference kernel and cokernel do not. The recorded source retains its Lean constructions, exactness statements, subtraction signs and independent universes.",
+      "upstream_commit": "9a495da20622876d4a72852b4de7e0921e976bc0",
+      "upstream_sha256": "0862f6448639364b65f771f98e5a683b705842b51cdcd68c77ae359eacf938f7"
+    },
+    {
+      "path": "MathlibExt/CategoryTheory/Limits/Shapes/SequentialLimOneParity.lean",
+      "backport": "not-needed",
+      "disposition": "diverged",
+      "published_sha256": "8d8df335631792e9262f91f887b885e0194713310db0e4daa1aeed16da494bc2",
+      "rationale": "ATLAS retains the tower-specific even-odd product decomposition, signed comparison and matrix difference laws, and reuses Mathlib Equiv.natSumNatEquivNat instead of three duplicate public index declarations. All remaining mathematical contracts, proofs, categorical hypotheses and independent universes are preserved.",
+      "upstream_commit": "9a495da20622876d4a72852b4de7e0921e976bc0",
+      "upstream_sha256": "4e6fd40ec9255347faa431efcbcab5da0faf2ef40254f4ce2cd480eb4ed0496e"
+    },
+    {
+      "path": "MathlibExt/CategoryTheory/Limits/Shapes/SequentialLimOneParityNaturality.lean",
+      "backport": "not-needed",
+      "disposition": "diverged",
+      "published_sha256": "d4d96ebf51f59236b3d5d07794352ad96fee8694075c795593a1648aa447ae4a",
+      "rationale": "ATLAS mathematical documentation describes naturality of the even-odd product and signed difference comparisons under tower maps. The recorded source retains all Lean maps, equations, signs, categorical hypotheses and independent universes.",
+      "upstream_commit": "9a495da20622876d4a72852b4de7e0921e976bc0",
+      "upstream_sha256": "aecd6a26274f8ebf20e3c6952739bb8338be5e339fb66b9b8ff5796933a483a4"
+    },
+    {
+      "path": "MathlibExt/CategoryTheory/Limits/Shapes/SequentialMittagLeffler.lean",
+      "backport": "pending",
+      "disposition": "diverged",
+      "published_sha256": "e5739ddf8f7e019f58b33b6cfe3af783324c2d7767eef0365a75d83c1c9e6e5e",
+      "rationale": "ATLAS mathematical documentation describes stabilization of transition ranges and compatible sections of nonempty Mittag-Leffler towers. The recorded source retains its concrete-category hypotheses, stabilization quantifiers, proofs and independent carrier, object and morphism universes.",
+      "upstream_commit": "9a495da20622876d4a72852b4de7e0921e976bc0",
+      "upstream_sha256": "39402d96896a6ca44c7f4fcd5d040f3f71e88ca411c54c64532fa720401cce47"
+    },
+    {
+      "path": "MathlibExt/CategoryTheory/Limits/Shapes/SequentialSplitDifference.lean",
+      "backport": "pending",
+      "disposition": "diverged",
+      "published_sha256": "27db6f4e717cba201bbe6349d7b057d3873faacc688a5dcd9a51e14b991622f0",
+      "rationale": "ATLAS mathematical documentation describes the recursive right inverse from actual transition sections, its signed coordinate equation and naturality. The recorded source retains all Lean definitions, proofs, hypotheses and independent universes.",
+      "upstream_commit": "9a495da20622876d4a72852b4de7e0921e976bc0",
+      "upstream_sha256": "5601329813a0cea9c5b429ff7f35cb9dedb9a5b0bc0fb0c4f4eb5966baca0a41"
+    },
+    {
+      "path": "MathlibExt/CategoryTheory/Limits/Shapes/UnderCokernel.lean",
+      "backport": "pending",
+      "disposition": "diverged",
+      "published_sha256": "6c8466f25ae8b79f5c2c75a8740226254fbd9c110b55b68c48776f1b7ad0e68f",
+      "rationale": "Retain the original Lean declarations and proofs of UnderCokernel. Mathematical module and declaration documentation is rewritten for Atlas, with author attribution and license notices preserved. Native comparison references are included where relevant, and the hashes record the distinct upstream and published documentation. The fixed-source description names Under I. Subsequent canonical API reuse removes only the two reflexive adjunction projection rules, whose components and hypotheses exactly match the retained underCokernelUnit_app_right and underCokernelCounit_app formulas. The adjunction hom-equivalence proof now uses the existing unit component formula directly, while its inverse already uses the counit projection law. All distinct mathematical contracts and the original 31 client assertions and concrete models remain. The forward hom-equivalence proof subsequently binds the actual map with its native cokernel source type and applies the retained unit component equation by congruence, closing the reached representative equation without changing its statement.",
+      "upstream_commit": "9a495da20622876d4a72852b4de7e0921e976bc0",
+      "upstream_sha256": "d223594f11079cf910d88f9d4c91fe68a653453683fc1dfcccf2f28ddb307c65"
+    },
+    {
+      "path": "MathlibExt/CategoryTheory/Linear/ScalarDetection.lean",
+      "backport": "pending",
+      "disposition": "diverged",
+      "published_sha256": "4669fe647c27ed86115ca17f2208d6052eaf28d2fb99078fd2afe39d45922dc8",
+      "rationale": "Replace the upstream commentary with the semiring-linear preadditive hypotheses for finite orthogonal split decompositions, monic scalar cancellation, the distinguished projector and its kernel isomorphism. Remove the unused AdditiveFunctor import; that import is the only noncomment-token difference from the recorded upstream body. All declarations, hypotheses and proof bodies are unchanged.",
+      "upstream_commit": "9a495da20622876d4a72852b4de7e0921e976bc0",
+      "upstream_sha256": "986010a4d312e2a748bab56fb924d7e61d6d30ac72885461c8c8794b014764b8"
+    },
+    {
+      "path": "MathlibExt/CategoryTheory/Linear/Yoneda/Limits.lean",
+      "backport": "pending",
+      "disposition": "diverged",
+      "published_sha256": "736b75792ea3c052a8c323f2593d58935be31f3bed837c1d0a72dbf83a28d97a",
+      "rationale": "Select the complete linear Yoneda and linear Coyoneda limit-preservation module with arbitrary diagram object and morphism universes. The current Lean file is unchanged by this review repair; its earlier source-documentation adaptation remains recorded by the diverged disposition. The matching client now exercises both variance-specific instances.",
+      "upstream_commit": "9a495da20622876d4a72852b4de7e0921e976bc0",
+      "upstream_sha256": "d4c4e3c173c5971af9f9caa48cad1620fefe3bdd000bf8333b1be841eab49d54"
+    },
+    {
+      "path": "MathlibExt/CategoryTheory/Monad/AdjunctionBarRelativeResolutionComparison.lean",
+      "backport": "pending",
+      "disposition": "diverged",
+      "published_sha256": "2b3a07415aa88009cd47587eb9420e26adc9ad4380ea17d9c115d3376a17587e",
+      "rationale": "Introduce the general relative-resolution and transport API prepared for MathlibExt, adapted to Atlas documentation; historical source snapshot does not yet contain this new module. Expand declaration and module docstrings into self-contained mathematical statements with their exact hypotheses, objects, maps, signs and conventions; move implementation prose to ordinary comments. Also: keep imports, universe lists, binders and inline code spans whole while reflowing mathematical prose and term applications. Also: attach adjacent punctuation and hyphens directly to inline code spans. Also: Reuse restrictedFreeBarSplitOperator, freeBar_isRelativeProjective and native right-adjoint limit preservation at their actual comparison calls; remove the three duplicate public bar wrappers. Also: state the source category without a zero-object premise in the docstring of freeBarResolutionComparison_augmentation. Also: document each definition with its actual category hypotheses and explicitly identify the endpoint map, target augmentation and whole bar counit augmentation in the displayed square."
+    },
+    {
+      "path": "MathlibExt/CategoryTheory/Monad/AdjunctionBarRelativeResolutionHomology.lean",
+      "backport": "pending",
+      "disposition": "diverged",
+      "published_sha256": "2256c980f758e8432ccc4df0f04cf66f3b6c02eb7ffeb75706bf5500d0357626",
+      "rationale": "Introduce the general relative-resolution and transport API prepared for MathlibExt, adapted to Atlas documentation; historical source snapshot does not yet contain this new module. Expand declaration and module docstrings into self-contained mathematical statements with their exact hypotheses, objects, maps, signs and conventions; move implementation prose to ordinary comments. Also: keep imports, universe lists, binders and inline code spans whole while reflowing mathematical prose and term applications. Also: attach adjacent punctuation and hyphens directly to inline code spans. Also: join the five degree-prefix hyphens directly to their inline degree symbols. Also: Reuse the canonical bar projectivity and right-adjoint limit instances, and state composition on degree-n homology after applying the additive target functor to every arrow. Also: state the source category without a zero-object premise in the five explicitly omitted contexts and keep the homology composition description a single grammatical conditional sentence. Also: document each definition with its actual category hypotheses and explicitly identify the endpoint map, target augmentation and whole bar counit augmentation in the displayed square."
+    },
+    {
+      "path": "MathlibExt/CategoryTheory/Monad/AdjunctionCoresolution.lean",
+      "backport": "pending",
+      "disposition": "diverged",
+      "published_sha256": "247ef14844025260e4995c40bc7ff2eee7d22fad2ed8f37e64afc4c71b496cc9",
+      "rationale": "General homological algebra API adapted to canonical Atlas owners and mathematical documentation; original maps, statements and independent universes are retained. The module and declaration documentation states all mathematical objects, hypotheses, conventions and coordinate laws in Atlas style, preserving noncomment Lean tokens and legal credits.",
+      "upstream_commit": "9a495da20622876d4a72852b4de7e0921e976bc0",
+      "upstream_sha256": "f49b963e05e517599a5d3e02899512249b24f128ba2a07563cf749a0268a40f5"
+    },
+    {
+      "path": "MathlibExt/CategoryTheory/Monad/BarEilenbergMoore.lean",
+      "backport": "pending",
+      "disposition": "diverged",
+      "published_sha256": "7cc419a3a4341640c0fff6f024ca303c33cda7fae6e5822bb6716e862aff2769",
+      "rationale": "Compared with the recorded upstream body, Atlas omits the 30-declaration underlying-comparison layer, its five functor/natural-isomorphism packaging declarations and three underlying object/face/degeneracy wrappers. The underlying pairing, bar, augmentation and algebra maps are accessed directly through BarRegularContraction.regularBalancedPairing and the canonical resolution APIs. emLiteralBarIso targets resolutionBar, and emLiteralIso targets resolutionAugmented directly; the duplicate emLiteralResolutionIso is absent. emEvalAlgebra is an abbreviation of resolutionEvalPoint. The component laws are emLiteralIso_hom_right and emLiteralIso_hom_left_app, and the genuine algebra-morphism law emLiteralResolution_naturality is retained. Unlike upstream, emExtra, emSplitEpi and emHomotopy have the actual evaluated-and-forgotten emLiteralAugmented source, with the added computation emExtra_s' = the monad unit. The free-algebra bar, balanced action, independent category worlds and actual author attribution are preserved; documentation is normalized for Atlas.",
+      "upstream_commit": "9a495da20622876d4a72852b4de7e0921e976bc0",
+      "upstream_sha256": "80c464876f08c68422d9706ea442c8c406dd2e3168c99d1c6b212096646d5892"
+    },
+    {
+      "path": "MathlibExt/CategoryTheory/Monad/CartesianClassifyingBar.lean",
+      "backport": "pending",
+      "disposition": "diverged",
+      "published_sha256": "54fd14101698499fdc03d3a543b9944188cc584d93d75176bccec26daeab3112",
+      "rationale": "Export the cartesian terminal-point specialization of the generic tensor-monad bar data with public Atlas module layout and mathematical documentation. The left point module uses the canonical ModObj.trivialAction, while the right action and augmentation are terminal Cartesian projections. The point-indexed evaluation functor needs only a category. The original independent object/morphism universes and mathematical maps are retained. Credit May's classifying and universal bar constructions in the module documentation; every original definition, statement, action, coefficient, independent category universe and origin field is unchanged.",
+      "upstream_commit": "9a495da20622876d4a72852b4de7e0921e976bc0",
+      "upstream_sha256": "61ef75081b46d13ec08305e2a3225ac2b0b99d4363487a3d15906492c198dc42"
+    },
+    {
+      "path": "MathlibExt/CategoryTheory/Monad/CartesianClassifyingBarNaturality.lean",
+      "backport": "pending",
+      "disposition": "diverged",
+      "published_sha256": "31d48a19b10ff610b285ef4121b6f8c51af9c9e33313636364215bf4c4124868",
+      "rationale": "Expose and document the original scoped point modules, module morphisms and unevaluated classifying/universal/bundle bar maps as reusable public API. Retain the removal of the private-in-public compatibility option, warning suppression and two global backward transparency overrides. Preserve the public universal-bundle degree-n law: the terminal augmentation acts on the outer monoid coordinate and leaves the remaining tensor-monad coordinates unchanged. The point-module action proofs now type the actual whiskered identity and native module-action components directly; right compatibility uses the existing cartesian projection equation and left compatibility uses terminality. Actual bar component proofs apply functor identity laws before reducing identity prefixes, without simplifying module proof records. Universal-bar composition closes its explicitly typed native monad-naturality square. Bundle module squares use the actual tensor augmentation and identity carriers. Every public/private declaration header, mathematical map, hypothesis, independent object/morphism universe and legal credit is retained. No premise, tactic/compiler option or proof budget is changed. Normalize the final identity compositions through the actual tensor-functor source object and native category laws; monoid morphism components, statements and independent universes are unchanged. In the subsequent canonical-reuse review repair, use tensorMonadRegularRightModuleHom for the universal bar and define the evaluated bundle through universalBundle and point evaluation. Remove the five unused duplicate public regular/bundle map and equality names after verifying that no external source or test caller uses them. The actual bundle natural transformation now derives its square from whisker_exchange and terminal augmentation; public naturality invokes that transformation. Every retained public signature, degree-n component, noninjective-map behavior, augmentation, section, category universe, instance and option remains unchanged. Add the canonical May reference and fix sentence capitalization. The implementation and proof bodies change in this migration; the preceding header-retention statement describes the earlier repair. In the subsequent hosted proof check, pass the native regular right module and restricted module objects explicitly to bar transport, and normalize the actual bar functors and evaluated native bundle before component rewrites. Retained statements, category universes, coordinate maps, original test cases, instances, options and proof budgets remain unchanged. In the further hosted proof check, type the complete canonical regular-bar composite before adapting it to the universal-bar notation, and expand the unreduced native degree components before functor identity cancellation and tensor exchange. Retained statements, category universes, coordinate maps, original test cases, instances, options and proof budgets remain unchanged. In the further hosted proof check, type the complete canonical regular-bar composite before adapting it to the universal-bar notation, and expand the unreduced native degree components before functor identity cancellation and tensor exchange. Retained statements, category universes, coordinate maps, original test cases, instances, options and proof budgets remain unchanged. In the further hosted proof check, type the complete canonical regular-bar composite before adapting it to the universal-bar notation, and expand the unreduced native degree components before functor identity cancellation and tensor exchange. Retained statements, category universes, coordinate maps, original test cases, instances, options and proof budgets remain unchanged.",
+      "upstream_commit": "9a495da20622876d4a72852b4de7e0921e976bc0",
+      "upstream_sha256": "4d0baea02facf1fe991a53b1a3d1287c17965f331f9edf4b3ba8f9e4a1217847"
+    },
+    {
+      "path": "MathlibExt/CategoryTheory/Monad/ClassifyingBundle.lean",
+      "backport": "pending",
+      "disposition": "diverged",
+      "published_sha256": "d2b734a520e9188e93f89bc77b7b75815c5f3055f8501193b3bf5586b9f1cd2e",
+      "rationale": "Atlas documentation identifies the classifying and universal two-sided bars of an internal monoid and the simplicial map induced by a compatible right-module map aug: M → Pt. Its target is the classifying bar in each simplicial degree. All noncomment Lean tokens, right actions, structure laws and category universes are unchanged from the recorded upstream body; original source fields and legal credits are retained.",
+      "upstream_commit": "9a495da20622876d4a72852b4de7e0921e976bc0",
+      "upstream_sha256": "ac8ac48e684be006443f990b1744e8291a35ba89328726b24dddce6556020581"
+    },
+    {
+      "path": "MathlibExt/CategoryTheory/Monad/ClassifyingNerveData.lean",
+      "backport": "pending",
+      "disposition": "diverged",
+      "published_sha256": "5e08e84c1b3e9bca5c4d4ee09dce121422c83dedfe1f3576b5eff690613d5b6f",
+      "rationale": "The classifying-bar tuple, face, degeneracy and comparison API uses the canonical mapFunctor evaluation projections. The zeroth-face call now supplies its actual degree, point and zero index explicitly, resolving the unresolved finite-index metavariable without changing any mathematical statement, action, world, coordinate order or resource option. Original upstream source identity and legal credits remain unchanged. Reuse the canonical cartesian ClassifyingBar pointModObj, pointRightAction and its laws at MonTypeEquivalenceMon.inverse.obj (MonCat.of G), and the canonical pointRightModule/pointLeftModule in barEvalData. Every original named statement header, all tuple and nerve comparison APIs, arbitrary-monoid hypotheses and universe parameters, and all 41 existing client inputs and assertions remain unchanged.",
+      "upstream_commit": "9a495da20622876d4a72852b4de7e0921e976bc0",
+      "upstream_sha256": "b3627a78554bf7735366175c948fc8e5540e26e23341f1cb0affce639f20398e"
+    },
+    {
+      "path": "MathlibExt/CategoryTheory/Monad/Opposite.lean",
+      "backport": "pending",
+      "disposition": "diverged",
+      "published_sha256": "c844f1e596f370925a5141164d0af61b4ac999cab740792407c0eb01ffe97115",
+      "rationale": "General homological algebra API adapted to canonical Atlas owners and mathematical documentation; original maps, statements and independent universes are retained. The module and declaration documentation states all mathematical objects, hypotheses, conventions and coordinate laws in Atlas style, preserving noncomment Lean tokens and legal credits.",
+      "upstream_commit": "9a495da20622876d4a72852b4de7e0921e976bc0",
+      "upstream_sha256": "fe487c235974306c74516c64cfdb671b80b08318fb06d6982f1dcaf3ba09e2c7"
+    },
+    {
+      "path": "MathlibExt/CategoryTheory/Monad/PowerOpposite.lean",
+      "backport": "pending",
+      "disposition": "diverged",
+      "published_sha256": "c991112c43994531502d67b3099500e64baa7691ebb3999814b778db6ed14471",
+      "rationale": "General homological algebra API adapted to canonical Atlas owners and mathematical documentation; original maps, statements and independent universes are retained. The module and declaration documentation states all mathematical objects, hypotheses, conventions and coordinate laws in Atlas style, preserving noncomment Lean tokens and legal credits.",
+      "upstream_commit": "9a495da20622876d4a72852b4de7e0921e976bc0",
+      "upstream_sha256": "fbf4786f7cf45647be2769a5790ac503bff268d39985d8a62e24afd58626f70c"
+    },
+    {
+      "path": "MathlibExt/CategoryTheory/Monad/TensorMonadNaturality.lean",
+      "backport": "pending",
+      "disposition": "diverged",
+      "published_sha256": "cc957ba02b07a2279d3d355afc3f19361c232b77415377b1e407c6e8b3e7b927",
+      "rationale": "Atlas mathematical documentation for the tensor-monad morphism induced by an internal monoid morphism f: M → N, with component f.hom ▷ X, identity/composition laws, and the induced restricted regular-right-module map. All noncomment Lean tokens, monoid hypotheses, maps and independent category worlds are unchanged from the recorded upstream body; original source fields and legal credits are retained.",
+      "upstream_commit": "9a495da20622876d4a72852b4de7e0921e976bc0",
+      "upstream_sha256": "a7518b5071becf2fa23dee99a0398591321f7c9c217f92e7229a1dc199520f13"
+    },
+    {
+      "path": "MathlibExt/CategoryTheory/Monad/TopologicalClassifyingBar.lean",
+      "backport": "pending",
+      "disposition": "diverged",
+      "published_sha256": "6f65b5d142af20311c4b1d2532cc63032a377081eb0252cb5a3c768e1777aae4",
+      "rationale": "General topological-monoid classifying and universal bar API: degree homeomorphisms, ordered face and degeneracy coordinates, continuous-homomorphism functoriality and regular-bar contraction. The module and declaration documentation and Atlas author/copyright notice are adapted. Two duplicate index/evaluation definitions are removed in favor of the canonical ClassifyingBar helpers, and three finite-tuple helpers become transparent abbreviations of native Fin operations. Multiplication order, given topology, continuity hypotheses, universes and the original mathematical equations are preserved; the new tests are Atlas-authored. Current-source review repair reuses the canonical cartesian point/module, augmented-bar and raw face/degeneracy APIs; 31 exact restatements retire after actual caller migration, while all degree homeomorphisms and ordered tuple formulas remain. The existing clients preserve every original statement and fixture and add four extra-degeneracy/augmented-map controls; source identity, mathematical hypotheses, worlds and legal notices remain unchanged.",
+      "upstream_commit": "9a495da20622876d4a72852b4de7e0921e976bc0",
+      "upstream_sha256": "0dea7c718014bdfab3a054a2b654733536deb8b0e1affc626d9449b3d710d5fe"
+    },
+    {
+      "path": "MathlibExt/CategoryTheory/NatIso/ComparisonCoherence.lean",
+      "backport": "pending",
+      "disposition": "diverged",
+      "published_sha256": "824d0593c7a28526db11752d7a596f0ef3eeee2405c8e98d6b31b5c37aaf6ec5",
+      "rationale": "Retain natural-isomorphism transport of whiskered identity and composition equations and compatible endpoint-normalization squares in arbitrary independent categories. Name the laws in their NatIso/Iso namespaces, replace inverse-coordinate cancellation by native Iso identities, and remove unused conclusion-substitution and native-restatement wrappers. Preserve the original author attribution and mathematical proofs of the retained transport laws.",
+      "upstream_commit": "9a495da20622876d4a72852b4de7e0921e976bc0",
+      "upstream_sha256": "b1a149092a53a6b2682fe96143c094f5e4fc9c14ae35855e820f5c77820369ad"
+    },
+    {
+      "path": "MathlibExt/CategoryTheory/Preadditive/FunctorEnd.lean",
+      "backport": "pending",
+      "disposition": "diverged",
+      "published_sha256": "f1b45e38a60b533f63009c258a80445cd431955bfc9decd8ce604d51a1912fdc",
+      "rationale": "Replace workflow-oriented commentary with mathematical documentation of the native functor-induced End map and its ring/algebra extensions for additive/linear functors. The implementation and original category/scalar worlds are retained.",
+      "upstream_commit": "9a495da20622876d4a72852b4de7e0921e976bc0",
+      "upstream_sha256": "5310691c6db765ed5268d35ecee10aae72da7753814efe70ecc5a8d64c28cfd9"
+    },
+    {
+      "path": "MathlibExt/CategoryTheory/Preadditive/FunctorKilledBy.lean",
+      "backport": "pending",
+      "disposition": "diverged",
+      "published_sha256": "00d6239cc0534358f72f2b5249ae49a9e8872d72ec7912c1f4264a9ad71436c5",
+      "rationale": "Apply the Meta header and mathematical docs for the objectwise integer-annihilator predicate in functor categories. All Lean code tokens are unchanged from the physically verified upstream body; the construction reuses the existing preadditive killed-by predicate with the original category/functor worlds.",
+      "upstream_commit": "9a495da20622876d4a72852b4de7e0921e976bc0",
+      "upstream_sha256": "92bdd75765b4b1208270378db9f637ba35444112d887394e427b1df9dee7512d"
+    },
+    {
+      "path": "MathlibExt/CategoryTheory/Preadditive/SemisimpleExactFunctor.lean",
+      "backport": "pending",
+      "disposition": "diverged",
+      "published_sha256": "f7a2704a0a7e53048e6fdacb02e83ad1ab3808ab3f2153276c87c2f2b1ed1112",
+      "rationale": "Rewrite the module and declaration documentation for Atlas, explicitly stating both abelian categories, the all-projective source and additivity. Add additive_preservesFiniteLimits_and_finiteColimits_of_allProjective and additive_preservesFiniteColimits_of_allProjective; reprove the original additive_preservesFiniteLimits_of_allProjective as the finite-limit projection of the paired theorem. Preserve the original short-exact-sequence image result and its splitting argument. The module documentation now includes finite-colimit preservation.",
+      "upstream_commit": "9a495da20622876d4a72852b4de7e0921e976bc0",
+      "upstream_sha256": "1305f37f9c14d91c6bb44b38b46c9d46021dbafb916c03dfcafaf48d2539845f"
+    },
+    {
+      "path": "MathlibExt/CategoryTheory/Preadditive/SplitCokernel.lean",
+      "backport": "pending",
+      "disposition": "diverged",
+      "published_sha256": "0c26443b9f2d0c365f557bab577abf955055c1292885f4726d683d0350bd6bd0",
+      "rationale": "Import the reusable general homological algebra API with Atlas copyright and mathematical documentation, preserving its public hypotheses and eliminating source-campaign commentary. Expand declaration and module docstrings into self-contained mathematical statements with their exact hypotheses, objects, maps, signs and conventions; move implementation prose to ordinary comments. All noncomment Lean tokens, declaration names/privacy and proofs are unchanged. Also: name the maps and canonical cokernel comparisons in inverse naturality, and write complementary endomorphisms with their typed identities and categorical composition order.",
+      "upstream_commit": "9a495da20622876d4a72852b4de7e0921e976bc0",
+      "upstream_sha256": "4fcbb3283c73b4a8a20e28089834c2c8a760863e407503f38ba60ef79cafe352"
+    },
+    {
+      "path": "MathlibExt/CategoryTheory/Preadditive/SplitFunctor.lean",
+      "backport": "pending",
+      "disposition": "diverged",
+      "published_sha256": "22e961b3676c509c33f609a9e4b8217c324e3a78091b2a5e00a2ff9fe20a9c71",
       "rationale": "Import the reusable general homological algebra API with Atlas copyright and mathematical documentation, preserving its public hypotheses and eliminating source-campaign commentary. Expand declaration and module docstrings into self-contained mathematical statements with their exact hypotheses, objects, maps, signs and conventions; move implementation prose to ordinary comments. All noncomment Lean tokens, declaration names/privacy and proofs are unchanged.",
       "upstream_commit": "9a495da20622876d4a72852b4de7e0921e976bc0",
-      "upstream_sha256": "126ee4d9ff0470cc65f59b12d41529edc5352588ba777cfc0887de6dd43ae101"
+      "upstream_sha256": "609113d7bd10dbd576ff360b3352dfb2232488840e2e81b92b8730df1a89611f"
     },
     {
-      "path": "MathlibExt/CategoryTheory/Monoidal/TensorPowers.lean",
+      "path": "MathlibExt/CategoryTheory/Preadditive/SplitKernel.lean",
       "backport": "pending",
       "disposition": "diverged",
-      "published_sha256": "a266b60ee937a3c165d069e4503235454d0ed542d413e427a5c15b3a80d473f0",
-      "rationale": "Finite left-associated tensor powers and their coherent block-splitting isomorphism in an arbitrary monoidal category, with ordered pairings under a lax monoidal functor in independently sized source and target categories. Rename lemma-style data tensorPowObj_add to tensorPowAddIso with statement-based hom-law names; remove the duplicate equality-whisker helper in favor of pinned MonoidalCategory.eqToHom_whiskerRight; state unit/associativity laws in native simp normal form (.inv, eqToHom and whiskering). Retain all power objects, component maps, addition transports, worlds and factor order. Use the narrower monoidal Functor import and add an ATLAS-authored concrete Cartesian client. Native compilation of the repair is pending.",
+      "published_sha256": "7cb1c535aabe3003e851817bdf4dbf3052dfc2fcf8065f09c4b8916242a943ec",
+      "rationale": "Import the reusable general homological algebra API with Atlas copyright and mathematical documentation, preserving its public hypotheses and eliminating source-campaign commentary. Expand declaration and module docstrings into self-contained mathematical statements with their exact hypotheses, objects, maps, signs and conventions; move implementation prose to ordinary comments. All noncomment Lean tokens, declaration names/privacy and proofs are unchanged.",
       "upstream_commit": "9a495da20622876d4a72852b4de7e0921e976bc0",
-      "upstream_sha256": "1622aaf1eb314ece0e8f46e0d9ff2bbc6bbf0f842c98c08b68c05821bd60056e"
+      "upstream_sha256": "8ce3a9fd7a9c63ef544215cb685b7dc2b59019bb16e7dca8d9238e53f43e40b0"
+    },
+    {
+      "path": "MathlibExt/CategoryTheory/Preadditive/SplitProjector.lean",
+      "backport": "pending",
+      "disposition": "diverged",
+      "published_sha256": "f8320b9e06e576d2979c1493367d04ee57d004296577a5401d49da0dc10a7480",
+      "rationale": "Import the reusable general homological algebra API with Atlas copyright and mathematical documentation, preserving its public hypotheses and eliminating source-campaign commentary. Expand declaration and module docstrings into self-contained mathematical statements with their exact hypotheses, objects, maps, signs and conventions; move implementation prose to ordinary comments. Also: define the mapped kernel restriction through the native target kernel lift, requiring only zero morphisms, zero-preserving functors and target kernel preservation; source preservation and idempotence are unnecessary. Also: Delegate the zero-preserving target-kernel lift and inclusion equation to native KernelFork.mapOfIsLimit and its projection law, retaining the intertwining square and target-only preservation hypotheses.",
+      "upstream_commit": "9a495da20622876d4a72852b4de7e0921e976bc0",
+      "upstream_sha256": "c6224f1aae58b23720c84a2c6ef054cc034dbebb91afc1faa0de1be5ebe2ba61"
+    },
+    {
+      "path": "MathlibExt/CategoryTheory/Sites/Point/SkyscraperGerms.lean",
+      "backport": "pending",
+      "disposition": "diverged",
+      "published_sha256": "c03fec9333ea30c4fdbcce4911a35eacb94f238caaa8bc328fb003a17344b629",
+      "rationale": "Retain the skyscraper-adjunction unit projection formula under the stated independent point-universe product and colimit hypotheses, with mathematical documentation and original author attribution. Remove the obsolete process note; the statement and proof are unchanged.",
+      "upstream_commit": "9a495da20622876d4a72852b4de7e0921e976bc0",
+      "upstream_sha256": "b51dbf61feed0edb8fc79b1b31032d84cbb1c13f862a3a52f9b3754c7434fc64"
+    },
+    {
+      "path": "MathlibExt/CategoryTheory/Subobject/FiniteFiltrationSingleGrade.lean",
+      "backport": "pending",
+      "disposition": "diverged",
+      "published_sha256": "b84b271ecf3863f801a557cedf63fe7e5df8d11f469dd44a20e2b9d994144acb",
+      "rationale": "Rewrite the module and declaration documentation for Atlas to state the finite decreasing filtration, endpoints and single surviving graded degree. Retain the original endpoint and graded-object comparisons with their exact maps and hypotheses; replace four proof-local letI declarations of proposition-valued typeclass data by let for the native style convention. No mathematical declaration or proof argument is added or weakened.",
+      "upstream_commit": "9a495da20622876d4a72852b4de7e0921e976bc0",
+      "upstream_sha256": "aa75f2593bec5109289fabe04898d49859727984b5e22704d89452d57fe83943"
     }
   ]
 }
