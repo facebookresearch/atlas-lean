@@ -27,7 +27,6 @@ points with no obstacles, and instantiate the reachability equivalence
 with its count bound of 48.
 -/
 
-
 namespace Cslib.Planning.MotionPlanning.VerticalQueryReductionTests
 
 open Set Cslib.Planning.MotionPlanning
@@ -56,7 +55,6 @@ theorem hole2_region_eq : hole2Poly.region = hole2Region := by
 /-- The single shifted-hole obstacle is in general position: its
 vertex x-coordinates are pairwise distinct. -/
 theorem hole2_obstaclesGP : ObstaclesGP [hole2Poly] := by
-  unfold ObstaclesGP generalPositionOf
   show List.Pairwise (· ≠ ·) [h2A 0, h2B 0, h2C 0]
   rw [List.pairwise_cons, List.pairwise_cons]
   refine ⟨?_, ?_, List.pairwise_singleton _ _⟩
@@ -69,8 +67,8 @@ theorem hole2_obstaclesGP : ObstaclesGP [hole2Poly] := by
     norm_num [h2B, h2C]
 
 /-- A singleton obstacle list is disjoint. -/
-theorem hole2_obstaclesDisjoint : ObstaclesDisjoint [hole2Poly] := by
-  exact List.pairwise_singleton _ _
+theorem hole2_obstaclesDisjoint : ObstaclesDisjoint [hole2Poly] :=
+  List.pairwise_singleton _ _
 
 /-- The origin avoids the obstacle. -/
 theorem zero_mem_planeFree_hole2 : !₂[0, 0] ∈ planeFree [hole2Poly] := by
@@ -129,10 +127,8 @@ theorem exists_boundedWorkspace_hole2 :
     ∃ W : Workspace, W.holes = [hole2Poly] ∧ W.GeneralPosition ∧
       W.vertexCount = 6 ∧ !₂[0, 0] ∈ W.freeSpace ∧
       !₂[10, 10] ∈ W.freeSpace := by
-  obtain ⟨W, hWh, hGPW, hcount, hqI, hqG⟩ :=
-    exists_boundedWorkspace hole2_obstaclesDisjoint hole2_obstaclesGP
-      zero_mem_planeFree_hole2 far_mem_planeFree_hole2
-  exact ⟨W, hWh, hGPW, hcount, hqI, hqG⟩
+  exact exists_boundedWorkspace hole2_obstaclesDisjoint hole2_obstaclesGP
+    zero_mem_planeFree_hole2 far_mem_planeFree_hole2
 
 /-- The two queries are joined in the whole-plane free space by two
 axis-parallel segments through the detour point `!₂[0, 10]`. -/
@@ -145,13 +141,10 @@ theorem joinedIn_planeFree_hole2 :
     · simp
     · simp
     · show (!₂[(0 : ℝ), 10 * (t : ℝ)] : plane) ∈ planeFree [hole2Poly]
-      simp only [planeFree, Set.mem_compl_iff, mem_holeUnion_singleton,
-        hole2_region_eq]
+      simp only [planeFree, Set.mem_compl_iff, mem_holeUnion_singleton]
       intro h
       obtain ⟨h1, -, h3⟩ := h
       have hx : ((!₂[(0 : ℝ), 10 * (t : ℝ)] : plane)) 0 = 0 := by simp
-      have hy : ((!₂[(0 : ℝ), 10 * (t : ℝ)] : plane)) 1 = 10 * (t : ℝ) := by
-        simp
       linarith
   have hleg2 : JoinedIn (planeFree [hole2Poly]) !₂[0, 10] !₂[10, 10] := by
     refine ⟨Path.mk ⟨fun t : ↥unitInterval =>
@@ -160,12 +153,9 @@ theorem joinedIn_planeFree_hole2 :
     · simp
     · simp
     · show (!₂[10 * (t : ℝ), (10 : ℝ)] : plane) ∈ planeFree [hole2Poly]
-      simp only [planeFree, Set.mem_compl_iff, mem_holeUnion_singleton,
-        hole2_region_eq]
+      simp only [planeFree, Set.mem_compl_iff, mem_holeUnion_singleton]
       intro h
       obtain ⟨-, h2, h3⟩ := h
-      have hx : ((!₂[10 * (t : ℝ), (10 : ℝ)] : plane)) 0 = 10 * (t : ℝ) := by
-        simp
       have hy : ((!₂[10 * (t : ℝ), (10 : ℝ)] : plane)) 1 = 10 := by simp
       linarith
   exact hleg1.trans hleg2
@@ -211,10 +201,8 @@ theorem exists_reachable_hole2_shape :
         (JoinedIn (planeFree [hole2Poly]) !₂[0, 0] !₂[10, 10] ↔
           (VerticalDecomposition.verticalTrapDecomp
             W hGPW).incidenceGraph.Reachable cI cG) := by
-  obtain ⟨W, hGPW, hWh, hcard, hiff⟩ :=
-    exists_workspace_reachable_iff (qI := !₂[0, 0]) (qG := !₂[10, 10])
-      hole2_obstaclesDisjoint hole2_obstaclesGP
-  exact ⟨W, hGPW, hWh, hcard, hiff⟩
+  exact exists_workspace_reachable_iff (qI := !₂[0, 0]) (qG := !₂[10, 10])
+    hole2_obstaclesDisjoint hole2_obstaclesGP
 
 #print axioms mem_holeUnion_singleton
 #print axioms hole2_verts_eq
@@ -234,4 +222,3 @@ theorem exists_reachable_hole2_shape :
 #print axioms exists_reachable_hole2_shape
 
 end Cslib.Planning.MotionPlanning.VerticalQueryReductionTests
-
