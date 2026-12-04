@@ -22,7 +22,7 @@
     {
       "module": "MathlibExt.Algebra.Homology.DerivedCategory.RightDerivedFunctorPlusConvergence",
       "source_sha256": "02204829ce37ac31a6dcbc985190c5a3a69db415833ae5dc1555b79707e53db4",
-      "published_sha256": "bad7b8cb9179e9facd4248d690169a86f28bcf29366cd131a3fd227bad20f5b9",
+      "published_sha256": "5dba8c68a37867090144c3bddd498610a6e5e00092d8f09e47b9a0947fc8fe0f",
       "original_notice": "Original authorship notice retained",
       "source_commit": null
     },

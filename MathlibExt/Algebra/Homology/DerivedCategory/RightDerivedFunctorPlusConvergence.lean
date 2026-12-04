@@ -229,11 +229,18 @@ def rightDerivedFunctorPlusPageGradedIso
     (F.isZero_rightDerivedFunctorPlus_upperInterval K (p + q - 1) (q + r - 1) (by omega))
   have hcut : p + q - p + 1 = q + 1 := by omega
   have hcut' : p + q - (p + 1) + 1 = q := by omega
+  let indexIso {i₁ i₂ j₁ j₂ : EInt} (h : i₁ ≤ i₂) (h' : j₁ ≤ j₂)
+      (hi : i₁ = j₁) (hj : i₂ = j₂) :
+      Y.stableIntervalKernelGraded (p + q) h ≅
+        Y.stableIntervalKernelGraded (p + q) h' := by
+    subst j₁
+    subst j₂
+    exact Iso.refl _
   exact (F.rightDerivedFunctorPlusPageIntervalIso K r hr p q ≪≫ e) ≪≫
-    kernelGradedIsoOfIndicesEq Y (p + q)
+    indexIso
       (show (q : EInt) ≤ ((q + 1 : ℤ) : EInt) by simp)
       (show ((p + q - (p + 1) + 1 : ℤ) : EInt) ≤
-        ((p + q - p + 1 : ℤ) : EInt) by simp; omega)
+        ((p + q - p + 1 : ℤ) : EInt) by simp)
       (congrArg (fun i : ℤ => (i : EInt)) hcut'.symm)
       (congrArg (fun i : ℤ => (i : EInt)) hcut.symm)
 
@@ -474,7 +481,7 @@ theorem rightDerivedFunctorPlusPageGradedIso_naturality
   have hcut : p + q - p + 1 = q + 1 := by omega
   have hcut' : p + q - (p + 1) + 1 = q := by omega
   let hcutLE : ((p + q - (p + 1) + 1 : ℤ) : EInt) ≤
-      ((p + q - p + 1 : ℤ) : EInt) := by simp; omega
+      ((p + q - p + 1 : ℤ) : EInt) := by simp
   let tY := kernelGradedIsoOfIndicesEq Y (p + q) h₁₂ hcutLE
     (congrArg (fun i : ℤ => (i : EInt)) hcut'.symm)
     (congrArg (fun i : ℤ => (i : EInt)) hcut.symm)
@@ -484,7 +491,9 @@ theorem rightDerivedFunctorPlusPageGradedIso_naturality
   have htransport : φ.stableIntervalKernelGradedMap (p + q) h₁₂ ≫ tZ.hom =
       tY.hom ≫ F.rightDerivedFunctorPlusGradedMap f (p + q) p :=
     kernelGradedIsoOfIndicesEq_naturality φ (p + q) h₁₂ hcutLE _ _
-  exact isoTrans_naturality (eY ≪≫ gY) (eZ ≪≫ gZ) tY tZ hraw htransport
+  simpa only [rightDerivedFunctorPlusPageGradedIso, kernelGradedIsoOfIndicesEq,
+    Y, Z, eY, eZ, gY, gZ, tY, tZ, h₀₁, h₁₂, h₂₃, hcutLE] using
+    isoTrans_naturality (eY ≪≫ gY) (eZ ≪≫ gZ) tY tZ hraw htransport
 
 /-- The genuine infinity-to-graded comparison is natural on any common lower-bound domain. -/
 @[reassoc]
