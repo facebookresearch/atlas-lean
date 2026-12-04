@@ -26,32 +26,33 @@ Let `S` be a set of `n` distinct `k`-mers over an alphabet of size `σ`, a subse
 universe `Σ^k` (`kmerUniverse`) of size `σ^k`. A *membership data structure*
 (`IsMembershipStructure`) answers, for every `k`-mer `x`, whether `x ∈ S`; a *navigational data
 structure* (`IsNavigationalStructure`) answers, for `x ∈ S`, which of the `2σ` one-character
-extensions of `x` (`extensions`) lie in `S`, that is, the neighbours of `x` in the node-centric
-de Bruijn graph of `S` (`mem_extensions_inter_iff`, with the base
+extensions of `x` (`extensions`) lie in `S`, that is, for `k ≥ 1`, the neighbours of `x` in the
+node-centric de Bruijn graph of `S` (`mem_extensions_inter_iff`, with the base
 `CompactedDeBruijn.deBruijnAdj`). Both consist of a constructor mapping `S` to a bit string and
 a query that reads only that bit string.
 
 ## Main results
 
 * Membership: with `L(n, k) = log₂ C(σ^k, n)` (`membershipBound`), a structure that stores every
-  `n`-set in `b` bits has `C(σ^k, n) ≤ 2 ^ b` and `L(n, k) ≤ b`
+  `n`-set in exactly `b` bits has `C(σ^k, n) ≤ 2 ^ b` and `L(n, k) ≤ b`
   (`choose_le_two_pow_of_isMembershipStructure`, `membershipBound_le_of_isMembershipStructure`);
-  with variable-length bit strings, some `n`-set takes at least `⌊L(n, k)⌋` bits
+  with variable-length bit strings and `n ≤ σ^k`, some `n`-set takes at least `⌊L(n, k)⌋` bits
   (`exists_log_choose_le_length_of_isMembershipStructure`).
 * `n log₂ (σ^k / n) ≤ L(n, k) ≤ n log₂ (σ^k / n) + n log₂ e` for `n ≤ σ^k`
   (`membershipBound_bounds`), `0 ≤ log₂ (σ^k / n) ≤ k log₂ σ` for `1 ≤ n ≤ σ^k`
-  (`logb_density_bounds`), and `L(n, k) = Θ(n k)` for exponentially sparse sets,
-  `n = O(σ^{k (1 - ε)})` (`membershipBound_isTheta`).
+  (`logb_density_bounds`), and, for `σ ≥ 2`, `L(n, k) = Θ(n k)` for exponentially sparse sets,
+  `n = O(σ^{k (1 - ε)})` with `ε > 0` (`membershipBound_isTheta`).
 * Navigational, `σ = 4`: for every `ε > 0` there is a `k` such that every navigational structure
   stores some nonempty set `S` of `k`-mers in at least `(c - ε) |S|` bits, where
   `c = 8 - 3 log₂ 3 ≈ 3.245` (`navigationalConstant`,
   `exists_le_length_of_isNavigationalStructure`); hence `3.24 |S|` bits
   (`three_point_two_four_lt_navigationalConstant`, `exists_three_point_two_four_le_length`).
 * Linear sets (`IsLinear`: the `k`-mers of a string whose `(k - 1)`-mers are pairwise
-  distinct), whose de Bruijn graph is a single unitig (`IsLinear.exists_isUnitig`, with the base
-  `CompactedDeBruijn.IsUnitig`): a navigational structure for linear sets
-  (`IsLinearNavigationalStructure`) stores some linear set of `n` `(n + 1)`-mers in at least
-  `⌊log₂ σ^{n - 1}⌋` bits, `2n - 2` bits for `σ = 4`, so `2n (1 - ε)` bits for every `ε > 0`
+  distinct), whose de Bruijn graph, for `k ≥ 1` and a nonempty set, is a single unitig
+  (`IsLinear.exists_isUnitig`, with the base `CompactedDeBruijn.IsUnitig`): for `σ ≥ 2` and
+  `n ≥ 1`, a navigational structure for linear sets (`IsLinearNavigationalStructure`) stores some
+  linear set of `n` `(n + 1)`-mers in at least `⌊log₂ σ^{n - 1}⌋` bits, `2n - 2` bits for
+  `σ = 4`, so `2n (1 - ε)` bits once `n ε ≥ 1`, and for every `ε > 0` some `n` needs them
   (`exists_log_le_length_of_isLinearNavigationalStructure`,
   `exists_two_mul_sub_two_le_length_of_isLinearNavigationalStructure`,
   `exists_le_length_of_isLinearNavigationalStructure`).

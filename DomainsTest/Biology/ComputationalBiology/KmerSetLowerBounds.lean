@@ -100,6 +100,15 @@ example : ¬IsNavigationalStructure 2 (fun _ : Finset (List (Fin 2)) => [])
   revert this
   decide
 
+/-- Reporting every extension, in `S` or not, is not a navigational structure: `01` and `10`
+extend `00` but lie outside `{00}`. -/
+example : ¬IsNavigationalStructure 2 (fun _ : Finset (List (Fin 2)) => [])
+    (fun (_ : List Bool) (x : List (Fin 2)) => extensions x) := by
+  intro h
+  have := h {[0, 0]} (by decide) [0, 0] (mem_singleton_self _)
+  revert this
+  decide
+
 /-- Answering only the forward extensions is not a navigational structure. -/
 example : ¬IsNavigationalStructure 2 (subsetCode 2)
     (fun c x => if x ∈ decodeSet c then extForward x ∩ decodeSet c else ∅) := by
@@ -232,6 +241,15 @@ example : IsLinearNavigationalStructure 3 smallCode navNeighb := by
 set `{001, 011}` of `0011`, `011` extends `001`. -/
 example : ¬IsLinearNavigationalStructure 3 (fun _ : Finset (List (Fin 2)) => [])
     (fun (_ : List Bool) (_ : List (Fin 2)) => (∅ : Finset (List (Fin 2)))) := by
+  intro h
+  have := h {[0, 0, 1], [0, 1, 1]} ⟨[0, 0, 1, 1], by decide, by decide⟩ [0, 0, 1] (by decide)
+  revert this
+  decide
+
+/-- Reporting every extension is not a navigational structure for linear sets of `3`-mers: it
+reports the extension `010` of `001`, which is not in the linear set `{001, 011}`. -/
+example : ¬IsLinearNavigationalStructure 3 (fun _ : Finset (List (Fin 2)) => [])
+    (fun (_ : List Bool) (x : List (Fin 2)) => extensions x) := by
   intro h
   have := h {[0, 0, 1], [0, 1, 1]} ⟨[0, 0, 1, 1], by decide, by decide⟩ [0, 0, 1] (by decide)
   revert this
