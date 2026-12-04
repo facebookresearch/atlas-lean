@@ -1,7 +1,9 @@
 # The bounded transform gives a unitary graph realization of an odd self-adjoint operator
 
 Let D be densely defined self-adjoint on a complex Hilbert space H and let Γ be a bounded self-adjoint involution preserving Dom(D), with DΓ=−ΓD there. Write $H_\pm=\ker(\Gamma\mp I)$ and $D_+:\operatorname{Dom}(D)\cap H_+\to H_-$. Put $S=(1+D^2)^{-1/2}$ and $f(D)=D(1+D^2)^{-1/2}$. Then
+
 $$U_+:H_+\to G_{D_+}, U_+x=(Sx,f(D)x)$$
+
 is unitary and $(D_+)_gU_+=f(D)_+$. The graph-domain D_+ is Fredholm exactly when the bounded map f(D)_+ is Fredholm, and when these equivalent Fredholm conditions hold, their indices agree.
 
 ## Proof sketch

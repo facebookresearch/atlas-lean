@@ -1,7 +1,9 @@
 # Orthogonal block compression preserves the literal self-adjoint domain
 
 Let D be densely defined self-adjoint on a complex Hilbert space H and let P=P*=P² be bounded, with PDom(D)⊆Dom(D) and a bounded extension C of [D,P]. Set Q=I−P and
+
 $$V=(2P-I)C=PC-CP, D_b=D+V=PDP+QDQ$$
+
 on exactly Dom(D). Then V is bounded self-adjoint and D_b is self-adjoint on this domain. The restriction $D_P:PH\supset P\operatorname{Dom}(D)\to PH$, $D_Px=PDx$, is self-adjoint. If D has compact resolvent, so do D_b and D_P. If Γ is a bounded self-adjoint involution preserving Dom(D), DΓ=−ΓD there and PΓ=ΓP, both compressed blocks are odd for the induced grading.
 
 ## Proof sketch

@@ -1,8 +1,11 @@
 # An orthogonal phase compression has the unbounded graph-domain index
 
 Let D be invertible self-adjoint with compact resolvent on a complex Hilbert space. Let Γ be a bounded self-adjoint involution preserving Dom(D), with DΓ=−ΓD there, and put $H_\pm=\ker(\Gamma\mp I)$. Let P be an orthogonal projection commuting with Γ, preserving DomD and having bounded [D,P]. Set F=sign(D). The closed compression
+
 $$D_{P,+}:P\operatorname{Dom}(D)\cap H_+\to PH_-, x\mapsto PDx$$
+
 is Fredholm in the graph-domain convention, and
+
 $$\operatorname{ind}D_{P,+}=\operatorname{ind}\bigl(PF_+P:PH_+\to PH_-\bigr).$$
 
 ## Proof sketch

@@ -1,7 +1,9 @@
 # The even residue pairing computes the literal projection-domain index
 
 For even invertible residue data with separable H, choose even n≥2 with n>d+1 and a projection $e=e^*=e^2\in M_r(A)$, r≥1. Write D_r for the matrix amplification and H_±^r for its graded summands. Then
+
 $$P_\Phi(e)=\operatorname{ind}\bigl(D_{e,+}:e(\operatorname{Dom}(D_r)\cap H_+^r)\to eH_-^r, x\mapsto eD_rx\bigr).$$
+
 This is the graph-domain Fredholm index with kernel-minus-cokernel convention.
 
 ## Proof sketch

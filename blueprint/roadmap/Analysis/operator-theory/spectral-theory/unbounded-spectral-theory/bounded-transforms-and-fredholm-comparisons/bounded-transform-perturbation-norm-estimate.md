@@ -1,9 +1,13 @@
 # The bounded transform is Lipschitz under a bounded self-adjoint perturbation
 
 Let D be densely defined self-adjoint and let V be a bounded self-adjoint operator on the same complex Hilbert space. Put E=D+V on exactly Dom(D). For $f(x)=x/\sqrt{1+x^2}$,
+
 $$\|f(E)-f(D)\|\le\|V\|.$$
+
 For the preceding truncations,
+
 $$\|(f(E)-f(D))-(h_L(E)-h_L(D))\|\le\|V\|\bigl(1-\tfrac2\pi\arctan L\bigr).$$
+
 Thus a bounded self-adjoint perturbation family gives norm-continuous bounded transforms with this same Lipschitz estimate.
 
 ## Proof sketch

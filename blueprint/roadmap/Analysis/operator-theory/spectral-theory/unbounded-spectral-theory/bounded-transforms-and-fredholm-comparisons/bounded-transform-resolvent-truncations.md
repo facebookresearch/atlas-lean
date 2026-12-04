@@ -1,8 +1,11 @@
 # Resolvent truncations of the self-adjoint bounded transform
 
 Let D be densely defined self-adjoint on a complex Hilbert space, and set $f(x)=x/\sqrt{1+x^2}$. For L≥0 define
+
 $$h_L(x)=\frac2\pi\frac{x}{\sqrt{1+x^2}}\arctan\frac{L}{\sqrt{1+x^2}}.$$
+
 Then h_L is continuous and vanishes at infinity, $\|h_L(D)\|\le1$, and $h_L(D)\to f(D)$ strongly as L→∞. With $R_D(z)=(D-zI)^{-1}$ one has the norm-Riemann integral
+
 $$h_L(D)=\frac1\pi\int_0^L\bigl(R_D(i\sqrt{1+t^2})+R_D(-i\sqrt{1+t^2})\bigr)dt.$$
 
 ## Proof sketch

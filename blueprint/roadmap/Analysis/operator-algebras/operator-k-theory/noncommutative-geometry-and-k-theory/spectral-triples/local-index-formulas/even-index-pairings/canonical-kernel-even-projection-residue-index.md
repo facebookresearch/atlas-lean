@@ -1,7 +1,9 @@
 # The canonical repaired residue pairing has the original projection-domain index
 
 For canonical even noninvertible residue data with separable H, choose even n≥2 with n>d+1 and $e=e^*=e^2\in M_r(A)$, r≥1. Evaluate the repaired residue on the forced unitization U at $\iota(e)=(0,e)$. Then
+
 $$P_{\Phi^K}(\iota(e))=\operatorname{ind}\bigl(D_{e,+}:e(\operatorname{Dom}(D_r)\cap H_+^r)\to eH_-^r, x\mapsto eD_rx\bigr).$$
+
 The left side uses the actual unit of U; the right side uses the original operator D and its literal projection domain.
 
 ## Proof sketch
