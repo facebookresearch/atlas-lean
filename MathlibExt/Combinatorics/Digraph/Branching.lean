@@ -26,8 +26,8 @@ binary matrix.
 ## Main results
 
 * `Digraph.isBranching_bot`: the digraph with no arcs is a branching of every digraph.
-* `Digraph.IsBranching.reflTransGen_total`: two vertices reachable along `B` from a common
-  vertex are comparable for reachability along `B`.
+* `Digraph.IsBranching.rightUnique`: the arcs of a branching form a right-unique relation, so
+  Mathlib's `Relation.ReflTransGen.total_of_right_unique` applies to them.
 
 ## Reference
 
@@ -64,13 +64,6 @@ theorem le (hB : D.IsBranching B) : B ≤ D :=
 -- The adjacency relation of a branching is right-unique (at most one outgoing arc).
 theorem rightUnique (hB : D.IsBranching B) : Relator.RightUnique B.Adj :=
   hB.2
-
--- Two vertices reachable along a branching from a common vertex are comparable for
--- reachability along the branching (Mathlib's `Relation.ReflTransGen.total_of_right_unique`).
-theorem reflTransGen_total (hB : D.IsBranching B) {u v w : V}
-    (huv : Relation.ReflTransGen B.Adj u v) (huw : Relation.ReflTransGen B.Adj u w) :
-    Relation.ReflTransGen B.Adj v w ∨ Relation.ReflTransGen B.Adj w v :=
-  Relation.ReflTransGen.total_of_right_unique hB.rightUnique huv huw
 
 end IsBranching
 

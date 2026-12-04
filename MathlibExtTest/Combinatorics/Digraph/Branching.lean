@@ -13,10 +13,10 @@ public import MathlibExt.Combinatorics.Digraph.Branching
 /-!
 # Tests for branchings of a digraph
 
-The examples check the directed path `0 → 1 → 2` (a branching of the complete digraph, whose
-reachable vertices are totally ordered by reachability), the fork `0 → 1`, `0 → 2` (two arcs
-leaving `0`: no branching, and `1`, `2` are both reachable from `0` but not from each other),
-a digraph whose arcs are not arcs of `D`, and the empty branching.
+The examples check the directed path `0 → 1 → 2` (a branching of the complete digraph, in which
+`1` and `2`, both reachable from `0`, are comparable for reachability), the fork `0 → 1`, `0 → 2`
+(two arcs leaving `0`: no branching, and `1`, `2` are both reachable from `0` but not from each
+other), a digraph whose arcs are not arcs of `D`, and the empty branching.
 -/
 
 @[expose] public section
@@ -54,16 +54,18 @@ example : ¬ (⊥ : Digraph (Fin 3)).IsBranching path3 := by
 /-- The digraph with no arcs is a branching of the path. -/
 example : path3.IsBranching ⊥ := isBranching_bot path3
 
-/-- In the path, `1` and `2` are reachable from `0`, so they are comparable for reachability
-(`IsBranching.reflTransGen_total`). -/
+/-- In the path, `1` and `2` are reachable from `0`, so they are comparable for reachability:
+the arcs of a branching are right-unique (`IsBranching.rightUnique`), so Mathlib's
+`Relation.ReflTransGen.total_of_right_unique` applies. -/
 example : ReflTransGen path3.Adj 1 2 ∨ ReflTransGen path3.Adj 2 1 := by
   have h01 : path3.Adj 0 1 := rfl
   have h12 : path3.Adj 1 2 := rfl
-  exact path3_isBranching.reflTransGen_total (ReflTransGen.single h01)
-    ((ReflTransGen.single h01).tail h12)
+  exact ReflTransGen.total_of_right_unique path3_isBranching.rightUnique
+    (ReflTransGen.single h01) ((ReflTransGen.single h01).tail h12)
 
 /-- In the fork, `1` and `2` are both reachable from `0` but neither reaches the other: the
-conclusion of `IsBranching.reflTransGen_total` needs at most one arc leaving each vertex. -/
+comparability above needs at most one arc leaving each vertex, the right-uniqueness that
+`Relation.ReflTransGen.total_of_right_unique` assumes. -/
 example : ReflTransGen fork3.Adj 0 1 ∧ ReflTransGen fork3.Adj 0 2 ∧
     ¬ ReflTransGen fork3.Adj 1 2 ∧ ¬ ReflTransGen fork3.Adj 2 1 := by
   have hstuck : ∀ {a b : Fin 3}, a ≠ 0 → ReflTransGen fork3.Adj a b → b = a := by
