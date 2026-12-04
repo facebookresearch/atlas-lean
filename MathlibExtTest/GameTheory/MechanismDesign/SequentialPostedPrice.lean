@@ -13,6 +13,7 @@ import MathlibExt.GameTheory.MechanismDesign.SequentialPostedPrice
 import Mathlib.Tactic.FinCases
 import Mathlib.Tactic.NormNum
 open MathlibExt.GameTheory.MechanismDesign SingleItemPricing
+open MathlibExt.Analysis.ODE (solidSimplex zero_mem_solidSimplex)
 
 /-! ## Incentives and feasibility -/
 
@@ -33,29 +34,39 @@ example : (sequentialPostedPrice (finRotate 3) ![3, 4, 5]).pay ![9, 9, 9] 1 = 4 
     refine ⟨by norm_num, fun j hj => ?_⟩
     rw [hfirst] at hj
     exact (Fin.not_lt_zero _ hj).elim
-  simpa using sequentialPostedPrice_pay_of_isFirstAcceptor _ _ _ _ h
+  simpa using sequentialPostedPrice_pay_of_isFirstAcceptor h
 
-/-- Every allocation is a fractional single-item allocation, even at a negative bid
-profile. -/
+/-- Jin et al.'s order convention is the inverse one: their `SPM(finRotate 3, p)` is
+`sequentialPostedPrice (finRotate 3).symm p`, which offers bidder `2` first, so at the same bids
+bidder `2` buys at its own price `5`. -/
+example : (sequentialPostedPrice (finRotate 3).symm ![3, 4, 5]).pay ![9, 9, 9] 2 = 5 := by
+  have hfirst : (finRotate 3).symm.symm 2 = 0 := by decide
+  have h : IsFirstAcceptor (finRotate 3).symm ![3, 4, 5] ![9, 9, 9] 2 := by
+    refine ⟨by norm_num, fun j hj => ?_⟩
+    rw [hfirst] at hj
+    exact (Fin.not_lt_zero _ hj).elim
+  simpa using sequentialPostedPrice_pay_of_isFirstAcceptor h
+
+/-- Every allocation lies in the solid simplex, even at a negative bid profile. -/
 example (σ : Equiv.Perm (Fin 4)) (p : Fin 4 → ℝ) :
-    (sequentialPostedPrice σ p).alloc (fun _ => -1) ∈ fractionalSingleItem (Fin 4) :=
+    (sequentialPostedPrice σ p).alloc (fun _ => -1) ∈ solidSimplex (Fin 4) :=
   sequentialPostedPrice_alloc_mem _ _ _
 
-/-- Unit vectors are fractional allocations, and so is the zero vector, which is no unit
+/-- Unit vectors lie in the solid simplex, and so does the zero vector, which is no unit
 vector. -/
-example : unitVectors (Fin 2) ⊆ fractionalSingleItem (Fin 2) ∧
-    (0 : Fin 2 → ℝ) ∈ fractionalSingleItem (Fin 2) ∧ (0 : Fin 2 → ℝ) ∉ unitVectors (Fin 2) := by
-  refine ⟨unitVectors_subset_fractionalSingleItem _, zero_mem_fractionalSingleItem _, ?_⟩
+example : unitVectors (Fin 2) ⊆ solidSimplex (Fin 2) ∧
+    (0 : Fin 2 → ℝ) ∈ solidSimplex (Fin 2) ∧ (0 : Fin 2 → ℝ) ∉ unitVectors (Fin 2) := by
+  refine ⟨unitVectors_subset_solidSimplex _, zero_mem_solidSimplex _, ?_⟩
   rintro ⟨i, hi⟩
   have := congrFun hi i
   simp at this
 
-/-- A fractional allocation need not be deterministic: `(1/2, 1/2)` is feasible. -/
-example : (![1 / 2, 1 / 2] : Fin 2 → ℝ) ∈ fractionalSingleItem (Fin 2) := by
+/-- A feasible allocation need not be deterministic: `(1/2, 1/2)` lies in the solid simplex. -/
+example : (![1 / 2, 1 / 2] : Fin 2 → ℝ) ∈ solidSimplex (Fin 2) := by
   refine ⟨fun i => by fin_cases i <;> norm_num, by norm_num [Fin.sum_univ_two]⟩
 
 /-- Over-allocation is infeasible: `(1, 1/2)` has total `3/2 > 1`. -/
-example : (![1, 1 / 2] : Fin 2 → ℝ) ∉ fractionalSingleItem (Fin 2) := by
+example : (![1, 1 / 2] : Fin 2 → ℝ) ∉ solidSimplex (Fin 2) := by
   rintro ⟨-, h⟩
   norm_num [Fin.sum_univ_two] at h
 
@@ -70,12 +81,12 @@ example :
     rw [isFirstAcceptor_one_iff]
     exact ⟨by simp, fun j hj => absurd hj (Fin.not_lt_zero j)⟩
   have h1 : ¬ IsFirstAcceptor 1 (fun _ => (2 : ℝ)) ![2, 2] 1 :=
-    fun h => absurd (h0.eq h) (by decide)
+    fun h => absurd (h0.unique h) (by decide)
   refine ⟨funext fun i => ?_, funext fun i => ?_⟩ <;> fin_cases i
-  · simpa using sequentialPostedPrice_alloc_of_isFirstAcceptor _ _ _ _ h0
-  · simpa using sequentialPostedPrice_alloc_of_not _ _ _ _ h1
-  · simpa using sequentialPostedPrice_pay_of_isFirstAcceptor _ _ _ _ h0
-  · simpa using sequentialPostedPrice_pay_of_not _ _ _ _ h1
+  · simpa using sequentialPostedPrice_alloc_of_isFirstAcceptor h0
+  · simpa using sequentialPostedPrice_alloc_of_not_isFirstAcceptor h1
+  · simpa using sequentialPostedPrice_pay_of_isFirstAcceptor h0
+  · simpa using sequentialPostedPrice_pay_of_not_isFirstAcceptor h1
 
 /-- With the order reversed (`Equiv.swap 0 1`: bidder `1` is offered first) the same tie goes
 to bidder `1`. -/
@@ -85,11 +96,11 @@ example :
     refine ⟨by simp, fun j hj => ?_⟩
     fin_cases j <;> simp at hj ⊢
   have h0 : ¬ IsFirstAcceptor (Equiv.swap 0 1) (fun _ => (2 : ℝ)) ![2, 2] 0 :=
-    fun h => absurd (h.eq h1) (by decide)
+    fun h => absurd (h.unique h1) (by decide)
   funext i
   fin_cases i
-  · simpa using sequentialPostedPrice_alloc_of_not _ _ _ _ h0
-  · simpa using sequentialPostedPrice_alloc_of_isFirstAcceptor _ _ _ _ h1
+  · simpa using sequentialPostedPrice_alloc_of_not_isFirstAcceptor h0
+  · simpa using sequentialPostedPrice_alloc_of_isFirstAcceptor h1
 
 /-- Both orders collect the anonymous posted-price receipt `2` at the tie. -/
 example :
@@ -179,15 +190,15 @@ example :
 example : (sequentialPostedPrice 1 ![5]).alloc ![5] 0 = 1 ∧
     (sequentialPostedPrice 1 ![5]).pay ![5] 0 = 5 := by
   have h : IsFirstAcceptor 1 ![5] ![5] 0 := ⟨le_rfl, fun j hj => absurd hj (by simp)⟩
-  exact ⟨sequentialPostedPrice_alloc_of_isFirstAcceptor _ _ _ _ h,
-    by simpa using sequentialPostedPrice_pay_of_isFirstAcceptor _ _ _ _ h⟩
+  exact ⟨sequentialPostedPrice_alloc_of_isFirstAcceptor h,
+    by simpa using sequentialPostedPrice_pay_of_isFirstAcceptor h⟩
 
 /-- A bid of `0` against a price of `0` wins the item and pays `0`. -/
 example : (sequentialPostedPrice 1 ![0]).alloc ![0] 0 = 1 ∧
     (sequentialPostedPrice 1 ![0]).pay ![0] 0 = 0 := by
   have h : IsFirstAcceptor 1 ![0] ![0] 0 := ⟨le_rfl, fun j hj => absurd hj (by simp)⟩
-  exact ⟨sequentialPostedPrice_alloc_of_isFirstAcceptor _ _ _ _ h,
-    by simpa using sequentialPostedPrice_pay_of_isFirstAcceptor _ _ _ _ h⟩
+  exact ⟨sequentialPostedPrice_alloc_of_isFirstAcceptor h,
+    by simpa using sequentialPostedPrice_pay_of_isFirstAcceptor h⟩
 
 /-- With no bidders nothing is sold and nothing is paid. -/
 example (σ : Equiv.Perm (Fin 0)) (p b : Fin 0 → ℝ) :
@@ -204,7 +215,7 @@ example : ¬ (sequentialPostedPrice 1 ![-1]).IsNormalized ∧
   have h : IsFirstAcceptor 1 ![-1] ![0] 0 :=
     ⟨by norm_num, fun j hj => absurd hj (by simp)⟩
   have hpay : (sequentialPostedPrice 1 ![-1]).pay ![0] 0 = -1 := by
-    simpa using sequentialPostedPrice_pay_of_isFirstAcceptor _ _ _ _ h
+    simpa using sequentialPostedPrice_pay_of_isFirstAcceptor h
   refine ⟨fun hn => ?_, by rw [hpay]; norm_num, sequentialPostedPrice_isDSIC _ _,
     sequentialPostedPrice_isIndividuallyRational _ _⟩
   have h0 := hn 0 ![0] (fun j => by fin_cases j; simp)
@@ -226,7 +237,8 @@ example : (sequentialPostedPrice 1 ![2]).utility 0 1 ![3] = -1 ∧
   rw [sequentialPostedPrice_utility, sequentialPostedPrice_utility, ite_eq_left h3, ite_eq_right h1]
   norm_num
 
-#print axioms SingleItemPricing.unitVectors_subset_fractionalSingleItem
+#print axioms unitVectors_subset_solidSimplex
+#print axioms zero_mem_solidSimplex
 #print axioms SingleItemPricing.exists_isFirstAcceptor_iff
 #print axioms SingleItemPricing.isFirstAcceptor_iff_perm
 #print axioms SingleItemPricing.isFirstAcceptor_one_iff
