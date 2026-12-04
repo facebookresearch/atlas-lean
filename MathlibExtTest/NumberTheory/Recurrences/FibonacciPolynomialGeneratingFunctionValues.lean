@@ -182,7 +182,8 @@ example :
     (by decide) (by decide) (by decide) 1).2 h
   norm_num at hn
   have he : (-2 : ℤ) = n * (-5) := by
-    exact_mod_cast (div_eq_iff (by norm_num : (-5 : ℚ) ≠ 0)).mp hn
+    have hq := (div_eq_iff (by norm_num : (-5 : ℚ) ≠ 0)).mp hn
+    exact Int.cast_injective (α := ℚ) (by push_cast; exact hq)
   omega
 
 end MathlibExtTest.NumberTheory.Recurrences.FibonacciPolynomialGeneratingFunctionValues
