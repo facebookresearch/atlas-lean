@@ -501,8 +501,8 @@ theorem solve_correct (items : List Item) (capacity : Nat) :
 
 /-- **Later-index priority among optimal selections.** A selection `S` precedes `T` when every
 item that `S` selects and `T` does not is outranked by a later-indexed item that `T` selects and
-`S` does not. For distinct finite sets this says that the largest index on which `S` and `T`
-differ belongs to `T`: comparing from the last item down, `S` excludes first. -/
+`S` does not. For distinct finite sets of linearly ordered indices, such as the item positions in
+this solver, this is equivalent to the largest index where the sets differ belonging to `T`. -/
 def LaterExcludedFirst {ι : Type*} [LT ι] (S T : Finset ι) : Prop :=
   ∀ k ∈ S, k ∉ T → ∃ j ∈ T, j ∉ S ∧ k < j
 
@@ -609,9 +609,8 @@ theorem solve_laterExcludedFirst (items : List Item) (capacity : Nat)
   simp only [solve, TimeM.ret_bind, TimeM.ret_pure] at hvalue ⊢
   exact h hvalue
 
-/-- The later-index exclusion priority is antisymmetric: two selections that each precede the
-other are equal. Hence the returned selection is the unique optimal selection that precedes every
-optimal selection. -/
+/-- On linearly ordered indices, the later-index exclusion priority is antisymmetric: if each
+selection precedes the other, they are equal. -/
 theorem eq_of_laterExcludedFirst {ι : Type*} [LinearOrder ι] {S T : Finset ι}
     (hST : LaterExcludedFirst S T) (hTS : LaterExcludedFirst T S) : S = T := by
   by_contra hne

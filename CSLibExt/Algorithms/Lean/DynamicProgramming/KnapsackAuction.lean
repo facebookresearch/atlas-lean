@@ -165,8 +165,7 @@ theorem eq_winners_iff (w b : Fin n → ℕ) (W : ℕ) (S : Finset (Fin n)) :
 
 /-- **The dynamic program's decision, bidder by bidder from the last index down.** Bidder `k` wins
 exactly when every welfare-maximizing feasible set that agrees with the winners on all later
-bidders includes `k`: the program excludes `k` whenever an optimal choice of equal value excludes
-it. -/
+bidders includes `k`: the program excludes `k` whenever such an optimal set excludes it. -/
 theorem mem_winners_iff (w b : Fin n → ℕ) (W : ℕ) (k : Fin n) :
     k ∈ winners w b W ↔ ∀ T : Finset (Fin n), ∑ i ∈ T, w i ≤ W →
       ∑ i ∈ T, b i = ∑ i ∈ winners w b W, b i →
@@ -209,7 +208,8 @@ theorem mem_winners_mono {w b : Fin n → ℕ} {W : ℕ} {i : Fin n} {r r' : ℕ
   rw [sum_update_of_mem b i r _ hi] at h1
   omega
 
-/-- A bidder that fits wins once its bid exceeds the sum of all bids. -/
+/-- A fitting bidder wins by reporting one more than the sum of all bids in the original
+profile `b`, holding the other reports fixed. -/
 theorem mem_winners_of_large {w b : Fin n → ℕ} {W : ℕ} {i : Fin n} (hfit : w i ≤ W) :
     i ∈ winners w (Function.update b i (∑ j, b j + 1)) W := by
   by_contra hnot
@@ -228,9 +228,9 @@ theorem not_mem_winners_of_lt {w b : Fin n → ℕ} {W : ℕ} {i : Fin n} (hW : 
   have := Finset.single_le_sum (f := w) (fun _ _ => Nat.zero_le _) hi
   omega
 
-/-- **Critical bid.** For a bidder that fits, the smallest bid at which it wins against the other
-bids of `b`, computed by searching the actual solver; `0` for a bidder heavier than the capacity,
-which never wins. -/
+/-- **Critical bid.** For a fitting bidder, the least natural-number bid at which the solver
+selects it with the other bids of `b` fixed. A bidder heavier than the capacity never wins and
+has critical bid `0` by convention. -/
 def critical (w b : Fin n → ℕ) (W : ℕ) (i : Fin n) : ℕ :=
   if h : w i ≤ W then
     Nat.find (⟨_, mem_winners_of_large (b := b) h⟩ :
@@ -262,7 +262,8 @@ theorem mem_winners_update_iff {w b : Fin n → ℕ} {W : ℕ} {i : Fin n} (hfit
 def payment (w b : Fin n → ℕ) (W : ℕ) (i : Fin n) : ℕ :=
   if i ∈ winners w b W then critical w b W i else 0
 
-/-- Quasilinear utility of bidder `i` with true value `v` under the reports `b`. -/
+/-- Under the reports `b`, a winning bidder `i` with true value `v` receives `v` minus its
+critical payment, as an integer; a losing bidder receives zero utility. -/
 def utility (v : ℕ) (w b : Fin n → ℕ) (W : ℕ) (i : Fin n) : ℤ :=
   if i ∈ winners w b W then (v : ℤ) - payment w b W i else 0
 
