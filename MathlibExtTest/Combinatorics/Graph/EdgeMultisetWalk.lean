@@ -31,6 +31,7 @@ These are elaboration and non-vacuity checks, not new results.
 namespace MathlibExtTest.Combinatorics.Graph.EdgeMultisetWalk
 
 open MathlibExt.Combinatorics.Graph.EdgeMultisetWalk
+open MathlibExt.Combinatorics.Graph.ArcNetwork
 
 /-- The edge list of the trail `0 → 1 → 2 → 1 → 3`. -/
 def trailList : List (Fin 4 × Fin 4) := [(0, 1), (1, 2), (2, 1), (1, 3)]
@@ -62,12 +63,13 @@ theorem mem_of_reachableIn_of_closed {W : Multiset (Fin 4 × Fin 4)} {S : Finset
 
 /-! ## Walks, excess and balance -/
 
-theorem trailList_walk : IsEdgeWalk (0 : Fin 4) 3 trailList :=
-  .cons (.cons (.cons (.cons (.nil 3))))
+theorem trailList_walk : IsArcWalk Prod.fst Prod.snd (0 : Fin 4) 3 trailList :=
+  walk_cons_mk rfl (walk_cons_mk rfl (walk_cons_mk rfl (walk_singleton rfl rfl)))
 
-example : IsEdgeWalk (1 : Fin 4) 1 [(1, 2), (2, 1)] := .cons (.cons (.nil 1))
+example : IsArcWalk Prod.fst Prod.snd (1 : Fin 4) 1 [(1, 2), (2, 1)] :=
+  walk_cons_mk rfl (walk_singleton rfl rfl)
 
-example : IsEdgeWalk (2 : Fin 4) 2 [] := .nil 2
+example : IsArcWalk Prod.fst Prod.snd (2 : Fin 4) 2 [] := walk_nil
 
 example : excess Wtrail 0 = -1 := by decide
 example : excess Wtrail 1 = 0 := by decide
@@ -144,7 +146,8 @@ example : ¬ IsWalkRealizable (0 : Fin 4) 3 Wunbal := fun h => by
 example : IsWalkRealizable (0 : Fin 4) 3
     ((([(0, 1), (1, 2), (2, 1), (1, 2), (2, 1), (1, 3)] : List (Fin 4 × Fin 4))) :
       Multiset (Fin 4 × Fin 4)) :=
-  ⟨_, .cons (.cons (.cons (.cons (.cons (.cons (.nil 3)))))), by simp, rfl⟩
+  ⟨_, walk_cons_mk rfl (walk_cons_mk rfl (walk_cons_mk rfl (walk_cons_mk rfl
+    (walk_cons_mk rfl (walk_singleton rfl rfl))))), by simp, rfl⟩
 
 theorem Ftrail_realizable : IsTrailRealizable (0 : Fin 4) 3 Ftrail :=
   ⟨trailList, trailList_walk, by simp [trailList], by decide⟩
@@ -206,7 +209,8 @@ def N : FlowNetwork (Fin 4) where
   pos := by decide
   conservation := by decide
 
-example : N.IsWalk [(0, 1), (1, 2)] := ⟨by simp, ⟨0, 2, .cons (.cons (.nil 2))⟩, by decide⟩
+example : N.IsWalk [(0, 1), (1, 2)] :=
+  ⟨by simp, ⟨0, 2, walk_cons_mk rfl (walk_singleton rfl rfl)⟩, by decide⟩
 
 example : ¬ N.IsWalk [(0, 2)] := fun h => absurd (h.2.2 (0, 2) (by simp)) (by decide)
 
@@ -226,8 +230,8 @@ theorem D₂_decomposition : N.IsFlowDecomposition D₂ := by
   refine ⟨?_, by decide⟩
   simp only [D₂, List.mem_cons, List.not_mem_nil, or_false]
   rintro p (rfl | rfl)
-  · exact ⟨⟨by simp, ⟨0, 3, .cons (.cons (.nil 3))⟩, by decide⟩, by decide⟩
-  · exact ⟨⟨by simp, ⟨1, 1, .cons (.cons (.nil 1))⟩, by decide⟩, by decide⟩
+  · exact ⟨⟨by simp, ⟨0, 3, walk_cons_mk rfl (walk_singleton rfl rfl)⟩, by decide⟩, by decide⟩
+  · exact ⟨⟨by simp, ⟨1, 1, walk_cons_mk rfl (walk_singleton rfl rfl)⟩, by decide⟩, by decide⟩
 
 example : ¬ N.IsFlowDecomposition [([(0, 1), (1, 3)], 1)] := fun h =>
   absurd (h.2 (1, 2) (by decide)) (by decide)
@@ -249,10 +253,10 @@ example : ¬ ElementKind.trail.Admits N [(0, 1), (1, 2), (2, 1), (1, 2), (2, 1),
   fun h => absurd h.2.2 (by decide)
 
 example : ElementKind.pathOrCycle.Admits N [(0, 1), (1, 3)] :=
-  Or.inl ⟨.cons (.cons (.nil 3)), by simp, by decide⟩
+  Or.inl ⟨walk_cons_mk rfl (walk_singleton rfl rfl), by simp, by decide⟩
 
 example : ElementKind.pathOrCycle.Admits N [(1, 2), (2, 1)] :=
-  Or.inr ⟨1, .cons (.cons (.nil 1)), by simp, by decide⟩
+  Or.inr ⟨1, walk_cons_mk rfl (walk_singleton rfl rfl), by simp, by decide⟩
 
 example : ¬ ElementKind.pathOrCycle.Admits N trailList := by
   rintro (⟨-, -, h⟩ | ⟨u, -, -, h⟩) <;> exact absurd h (by decide)
@@ -273,8 +277,8 @@ example : N.HasDecomposition .pathOrCycle 2 :=
   ⟨D₂, D₂_decomposition, le_rfl, by
     simp only [D₂, List.mem_cons, List.not_mem_nil, or_false]
     rintro p (rfl | rfl)
-    · exact Or.inl ⟨.cons (.cons (.nil 3)), by simp, by decide⟩
-    · exact Or.inr ⟨1, .cons (.cons (.nil 1)), by simp, by decide⟩⟩
+    · exact Or.inl ⟨walk_cons_mk rfl (walk_singleton rfl rfl), by simp, by decide⟩
+    · exact Or.inr ⟨1, walk_cons_mk rfl (walk_singleton rfl rfl), by simp, by decide⟩⟩
 
 theorem no_empty_decomposition (D : List (List (Fin 4 × Fin 4) × ℕ))
     (hD : N.IsFlowDecomposition D) : 1 ≤ D.length := by
@@ -312,11 +316,11 @@ example : ¬ N₂.IsMinimumDecomposition .walk [([(0, 1)], 1), ([(0, 1)], 1)] :=
     ⟨by
       simp only [List.mem_singleton]
       rintro p rfl
-      exact ⟨⟨by simp, ⟨0, 1, .cons (.nil 1)⟩, by decide⟩, by decide⟩, by decide⟩
+      exact ⟨⟨by simp, ⟨0, 1, walk_singleton rfl rfl⟩, by decide⟩, by decide⟩, by decide⟩
     (by
       simp only [List.mem_singleton]
       rintro p rfl
-      exact ⟨.cons (.nil 1), by simp⟩)
+      exact ⟨walk_singleton rfl rfl, by simp⟩)
   simp at h
 
 /-! ## The decomposition program -/
