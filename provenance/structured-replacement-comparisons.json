@@ -2,7 +2,6 @@
   "production_paths": [
     "MathlibExt/AlgebraicTopology/ModelCategory/HomotopyCategory/Comparison.lean",
     "MathlibExt/AlgebraicTopology/ModelCategory/QuillenOrdinaryHoHom.lean",
-    "MathlibExt/AlgebraicTopology/ModelCategory/GeneratedRecognition.lean",
     "MathlibExt/AlgebraicTopology/ModelCategory/CofibrantlyGenerated/Existence.lean",
     "MathlibExt/AlgebraicTopology/ModelCategory/CofibrantlyGenerated/RelativeSmallness.lean",
     "MathlibExt/AlgebraicTopology/ModelCategory/ConventionalReplacementConstruction.lean",
@@ -24,5 +23,10 @@
     "D. Quillen, Homotopical Algebra (1967), Chapter I.",
     "S. Schwede and B. Shipley, Algebras and modules in monoidal model categories, Lemma A.3, https://arxiv.org/abs/math/9801082"
   ],
-  "validation": "Focused Lean4.36 source/client checks with one thread, 8 GiB and 200k heartbeats; all 189 checked full declaration types use only standard axioms."
+  "validation": "Focused Lean4.36 source/client checks with one thread, 8 GiB and 200k heartbeats; all 189 checked full declaration types use only standard axioms.",
+  "recognition_provider": {
+    "pull_request": "https://github.com/facebookresearch/atlas-lean/pull/19384",
+    "commit": "9efbfc372decb7f5e09a0cb69ce9eb1b430862bc",
+    "module": "MathlibExt.AlgebraicTopology.ModelCategory.GeneratedRecognition"
+  }
 }

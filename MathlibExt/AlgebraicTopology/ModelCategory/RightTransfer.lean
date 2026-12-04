@@ -180,12 +180,13 @@ def fullModelTransfer
     have hRight : (I.strictMap L).rlp = (J.strictMap L).rlp ⊓ weakClass R := by
       rw [hIRight, hJRight]
       rfl
-    let smith := SmithModelStructureData.ofGenerators (I.strictMap L) (J.strictMap L)
+    let recognition := GeneratedRecognition.ofGenerators (I.strictMap L) (J.strictMap L)
       (weakClass R) inferInstance hRight (hAcyclicity d.cardinal)
     letI : CategoryWithCofibrations D := ⟨cofibrationClass R⟩
     letI : CategoryWithFibrations D := ⟨fibrationClass R⟩
     letI : CategoryWithWeakEquivalences D := ⟨weakClass R⟩
-    exact smith.modelCategory inferInstance (congrArg MorphismProperty.llp hIRight).symm
+    exact GeneratedRecognition.modelCategoryOnClasses recognition
+      inferInstance (congrArg MorphismProperty.llp hIRight).symm
       hJRight.symm rfl
   letI : ModelCategory D := M
   have hTF : trivialFibrations D = trivialFibrationClass R := rfl
