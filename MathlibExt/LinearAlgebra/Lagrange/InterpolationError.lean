@@ -18,7 +18,7 @@ import MathlibExt.Analysis.Calculus.IteratedDeriv.Rolle
 /-!
 # The real Lagrange interpolation error bound
 
-Copied from this repository's
+Copied from an earlier formalization
 `FormalizedPapers/Analysis/DickeSeelmannVeselic2022/HermiteUncertainty/Main.lean`.
 See Dicke, Seelmann, and Veselić,
 *Uncertainty principle for Hermite functions and null-controllability with sensor sets of

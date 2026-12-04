@@ -23,7 +23,7 @@ The existence proof factors the matrix through a basis of its column space and u
 Gram matrices for the two full-rank factors.
 
 The four equations are from R. Penrose, *A generalized inverse for matrices* (1955).
-The construction is adapted from this repository's formalization of N. Krislock and
+The construction is adapted from an earlier formalization of N. Krislock and
 H. Wolkowicz's paper *Explicit Sensor Network Localization using Semidefinite Representations and
 Facial Reductions* (2010),
 `FormalizedPapers/LinearAlgebra/KrislockWolkowicz2010/SensorNetworkLocalization/TwoCliqueReduction.lean`.

@@ -14,7 +14,7 @@ public import Mathlib.RingTheory.MvPolynomial.Homogeneous
 /-!
 # Determinants of matrices with homogeneous rows
 
-Adapted from the repository's formalization of Amotz Oppenheim and Mark Shusterman,
+Adapted from an earlier formalization of Amotz Oppenheim and Mark Shusterman,
 *Squarefree polynomials with prescribed coefficients* (2017), arXiv:1707.06528v1.
 -/
 

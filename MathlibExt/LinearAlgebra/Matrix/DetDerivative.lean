@@ -15,7 +15,7 @@ public import Mathlib.LinearAlgebra.Matrix.Trace
 /-!
 # Jacobi's determinant formula for polynomial matrices
 
-These proofs are adapted from this repository's formalization of Gié, Pinczon and
+These proofs are adapted from an earlier formalization of Gié, Pinczon and
 Ushirobira's paper *Back to the Amitsur-Levitzki theorem: a super version for the
 orthosymplectic Lie superalgebra osp(1, 2n)* (arXiv:math/0309418),
 `FormalizedPapers/Algebra/GiePinczonUshirobira2003/OspAmitsurLevitzki/StandardIdentity.lean`.

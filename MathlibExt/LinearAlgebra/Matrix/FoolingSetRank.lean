@@ -26,7 +26,7 @@ open scoped Topology
 For every prime `p`, this file constructs an unbounded family of fooling-set matrices over
 `ZMod p` whose size divided by the square of the rank tends to one.
 
-The proofs are copied from this repository's formalization of Friesen and Theis's paper
+The proofs are copied from an earlier formalization of Friesen and Theis's paper
 *Fooling-Sets and Rank in Nonzero Characteristic* (arXiv:1305.2468v1, Theorem 3.1),
 `FormalizedPapers/LinearAlgebra/FriesenTheis2013/FoolingSetsAndRank.lean`.
 The original Lean producer is unverified.

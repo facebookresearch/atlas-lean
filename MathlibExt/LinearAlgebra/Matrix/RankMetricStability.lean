@@ -25,7 +25,7 @@ import Mathlib.RingTheory.Nullstellensatz
 Gábor Elek and Łukasz Grabowski, *Almost commuting matrices with respect to the rank metric*,
 arXiv:1708.05338v3, 1 April 2021, Theorem 1.
 
-The proof is copied from this repository's formalization of Elek and Grabowski's paper in
+The proof is copied from an earlier formalization of Elek and Grabowski's paper in
 `FormalizedPapers/LinearAlgebra/ElekGrabowski2021/RankMetric/Stability.lean`.
 The legacy producer is unverified. The proof uses algebraic ultraproducts, standard-monomial
 growth bounds, and orthogonal packing.
