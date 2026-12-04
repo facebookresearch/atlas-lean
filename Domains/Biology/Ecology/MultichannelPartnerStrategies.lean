@@ -17,9 +17,42 @@ import Mathlib.Tactic.LinearCombination
 import Mathlib.Tactic.Positivity
 
 /-!
-# Partner strategies in linked multichannel donation games
+# Partners in linked and unlinked multichannel donation games
 
-PLACEHOLDER
+Two players play `m` donation games in parallel, as in
+`Domains.Biology.Ecology.MultichannelGameDistribution`: in game `k` cooperation costs `c k > 0` and
+gives the co-player `b k > c k`. A player's payoff is the sum over the games of the per-round
+payoffs (`payoffTwo`, with player II's payoff vector `payoffY`), averaged over the rounds, and
+every intended action is flipped with probability `ε` (`withErrors`). A strategy is
+self-cooperative (`IsSelfCooperative`) when its cooperation rate against itself in every game tends
+to `1` as `ε → 0`, a Nash equilibrium (`IsNash`) when no strategy of any complexity does better
+against it than it does against itself in the limit of rare errors, and a partner (`IsPartner`)
+when it is both.
+
+## Main results
+
+* `linked_multichannel_partners`: a self-cooperative linked reactive strategy `p` is a partner if
+  and only if `∑ k, c k (1 - e_k a) ≤ ∑ k, b k (1 - p k a)` for every profile `a`, and a
+  self-cooperative unlinked one `q` if and only if `q k D ≤ 1 - c k / b k` in every game; the
+  benefit-weighted form of the linked condition for two games; the unlinked strategies form a
+  proper subset of the linked ones exactly when `m ≥ 2`, and then the linked partners strictly
+  include the unlinked ones, some of them more forgiving in one game than any unlinked partner
+  while punishing in another, which every such partner must do.
+
+The proof follows Akin's lemma: against a reactive strategy the co-player's total payoff over `n`
+rounds telescopes (`sum_payoffTwo_reactive_le`), and a co-player that always plays one profile
+shows that the condition is necessary (`condition_of_isNash`). Self-cooperation forces full
+cooperation after full cooperation (`coop_allC_of_isSelfCooperative`), and a strategy that does so
+and whose cooperation probabilities are bounded below is self-cooperative
+(`isSelfCooperative_of_generous`).
+
+## References
+
+* K. Donahue, O. P. Hauser, M. A. Nowak and C. Hilbe, "Evolving cooperation in multichannel
+  games", Nature Communications 11 (2020), 3885: Results, "Characterization of partners,
+  semi-partners, and defectors", Eqs. (4)–(5); Methods, "Analytical results for reactive
+  strategies"; Supplementary Note 3, Propositions 1 and 4, and Supplementary Note 5, Akin's lemma
+  and the proofs of Propositions 1 and 4. https://doi.org/10.1038/s41467-020-17730-3
 -/
 
 @[expose] public section
@@ -48,11 +81,12 @@ Methods, "Multichannel games", and Supplementary Note 2, Eqs. (12)–(13). -/
 def payoffTwo (b c : Fin m → ℝ) (σ τ : Strategy m) (t : ℕ) : ℝ :=
   ∑ k, channelDist σ τ t k ⬝ᵥ payoffY (b k - c k) (-c k) (b k) 0
 
-/- Player II's average payoff over the first `n` rounds. -/
+/- Player II's average payoff over the first `n` rounds (`0` for `n = 0`). -/
 noncomputable def avgPayoffTwo (b c : Fin m → ℝ) (σ τ : Strategy m) (n : ℕ) : ℝ :=
   (n : ℝ)⁻¹ * ∑ t ∈ range n, payoffTwo b c σ τ t
 
-/- Player I's average cooperation rate in game `k` over the first `n` rounds. -/
+/- Player I's average cooperation rate in game `k` over the first `n` rounds (`0` for
+`n = 0`). -/
 noncomputable def avgCoopOne (σ τ : Strategy m) (k : Fin m) (n : ℕ) : ℝ :=
   (n : ℝ)⁻¹ * ∑ t ∈ range n, coopOne σ τ t k
 
@@ -79,9 +113,9 @@ after which every average payoff of player II using `τ` against player I using 
 `n ≥ N` rounds, is at most every average payoff of player II using `σ` against `σ`, over the
 first `n' ≥ N` rounds, plus `η`. So the upper limit of the payoff of `τ` is at most the lower limit
 of the payoff of `σ` against itself, up to an `η` that vanishes as `ε → 0`; payoffs are sums over
-the games of the per-round payoffs `payoffTwo`, averaged over the rounds. As the game is symmetric
-and player II reads the history from its own side, deviations of player I need no separate
-condition.
+the games of the per-round payoffs `payoffTwo`, averaged over the rounds. Only player II deviates
+here: exchanging the players exchanges their cooperation rates (`coopOne_swap`), so a deviating
+player I meets the same payoffs.
 
 Source: K. Donahue, O. P. Hauser, M. A. Nowak and C. Hilbe, Nature Communications 11 (2020), 3885,
 Methods, "Multichannel games" and "Analytical results for reactive strategies", and
@@ -178,6 +212,7 @@ theorem avgPayoffTwo_self_le {b c : Fin m → ℝ} (hcb : ∀ k, c k ≤ b k) (n
   have := avgCoopOne_le_one σ σ k n
   nlinarith [hcb k]
 
+/- For `b k ≥ 0` and `c k ≥ 0`, a round payoff is at least `-∑ k, c k`. -/
 theorem neg_sum_le_payoffTwo {b c : Fin m → ℝ} (hb : ∀ k, 0 ≤ b k) (hc : ∀ k, 0 ≤ c k) (t : ℕ) :
     -∑ k, c k ≤ payoffTwo b c σ τ t := by
   rw [payoffTwo_eq, ← Finset.sum_neg_distrib]
@@ -193,9 +228,9 @@ section Reactive
 variable {p : Fin m → (Fin m → Bool) → ℝ} {p₀ : Fin m → ℝ}
   {hp : ∀ k a, p k a ∈ Set.Icc (0 : ℝ) 1} {hp₀ : ∀ k, p₀ k ∈ Set.Icc (0 : ℝ) 1}
 
-/- The total payoff of any co-player against a reactive strategy over the first `n` rounds is at
-most `n M + ∑ k, b k` when `∑ k, (b k p k a - c k e_k a) ≤ M` for every profile `a`: the
-telescoping behind Akin's lemma. -/
+/- For benefits `b k ≥ 0`, the total payoff of any co-player against a reactive strategy over the
+first `n` rounds is at most `n M + ∑ k, b k` when `∑ k, (b k p k a - c k e_k a) ≤ M` for every
+profile `a`: the telescoping behind Akin's lemma. -/
 theorem sum_payoffTwo_reactive_le {b c : Fin m → ℝ} (hb : ∀ k, 0 ≤ b k) (τ : Strategy m) {M : ℝ}
     (hM : ∀ a : Fin m → Bool, ∑ k, (b k * p k a - c k * (if a k then 1 else 0)) ≤ M) (n : ℕ) :
     ∑ t ∈ range n, payoffTwo b c (reactive p p₀ hp hp₀) τ t ≤ n * M + ∑ k, b k := by
@@ -276,7 +311,7 @@ theorem perturb_one (ε : ℝ) : perturb ε 1 = 1 - ε := by
   unfold perturb
   ring
 
-/- Bernoulli's inequality for `(1 - ε) ^ n`. -/
+/- Bernoulli's inequality for `(1 - ε) ^ n` and `ε ≤ 1`. -/
 theorem one_sub_mul_le_pow {ε : ℝ} (hε : ε ≤ 1) (n : ℕ) : 1 - n * ε ≤ (1 - ε) ^ n := by
   have := one_add_mul_le_pow (a := -ε) (by linarith) n
   simpa [sub_eq_add_neg] using this
@@ -291,9 +326,9 @@ def constProfile (a : Fin m → Bool) : Strategy m :=
   reactive (fun k _ => if a k then 1 else 0) (fun k => if a k then 1 else 0)
     (fun k _ => indicator_mem (a k)) (fun k => indicator_mem (a k))
 
-/- Against the profile `a` played with errors, a reactive strategy with errors gives the co-player
-at least `∑ k, (b k p k a - c k e_k a) - ε ∑ k, (b k (m + 1) + c k)` in every round after the
-first. -/
+/- For `b k ≥ 0` and `c k ≥ 0`, against the profile `a` played with errors at rate `ε`, a reactive
+strategy with errors at rate `ε` gives the co-player at least
+`∑ k, (b k p k a - c k e_k a) - ε ∑ k, (b k (m + 1) + c k)` in every round after the first. -/
 theorem payoffTwo_constProfile_succ_ge {b c : Fin m → ℝ} (hb : ∀ k, 0 ≤ b k)
     (hc : ∀ k, 0 ≤ c k) (a : Fin m → Bool) (ε : Set.Icc (0 : ℝ) 1) (t : ℕ) :
     ∑ k, (b k * p k a - c k * (if a k then 1 else 0)) - ε * ∑ k, (b k * (m + 1) + c k) ≤
@@ -347,7 +382,7 @@ theorem payoffTwo_constProfile_succ_ge {b c : Fin m → ℝ} (hb : ∀ k, 0 ≤ 
   nlinarith [mul_le_mul_of_nonneg_left (show p k a - (m + 1) * ε ≤ coopOne σ' τ' (t + 1) k by
     linarith) hbk, mul_le_mul_of_nonneg_left h6 hck]
 
-/- **Necessity.** If a reactive strategy is a Nash equilibrium, then
+/- **Necessity.** For `0 < c k < b k`, if a reactive strategy is a Nash equilibrium, then
 `∑ k, c k (1 - e_k a) ≤ ∑ k, b k (1 - p k a)` for every profile `a`: otherwise the co-player who
 always plays `a` earns more than the strategy against itself. -/
 theorem condition_of_isNash {b c : Fin m → ℝ} (hc : ∀ k, 0 < c k) (hcb : ∀ k, c k < b k)
@@ -440,7 +475,7 @@ theorem IsSelfCooperative.uniform {σ : Strategy m} (hσ : IsSelfCooperative σ)
   exact ⟨Finset.univ.sup Nf, fun n hn k =>
     hNf k n (le_trans (Finset.le_sup (f := Nf) (Finset.mem_univ k)) hn)⟩
 
-/- **Sufficiency.** A self-cooperative reactive strategy with
+/- **Sufficiency.** For `0 < c k < b k`, a self-cooperative reactive strategy with
 `∑ k, c k (1 - e_k a) ≤ ∑ k, b k (1 - p k a)` for every profile `a` is a Nash equilibrium. -/
 theorem isNash_of_condition {b c : Fin m → ℝ} (hc : ∀ k, 0 < c k) (hcb : ∀ k, c k < b k)
     (hsc : IsSelfCooperative (reactive p p₀ hp hp₀))
@@ -738,9 +773,10 @@ theorem isSelfCooperative_of_generous (hall : ∀ k, p k (fun _ => true) = 1) {x
       mul_nonneg (mul_nonneg hnpos.le hypos.le) (sq_nonneg η)]
 
 include hp in
-/- If a partner is more forgiving in game `k` after the profile `a`, with `a k = D`, than
-`1 - c k / b k`, then it cooperates with probability less than `1` in some other game after
-`a`. -/
+/- Let `0 < c k < b k`, let `p` have entries in `[0, 1]` and satisfy
+`∑ k, c k (1 - e_k a) ≤ ∑ k, b k (1 - p k a)` for every profile `a`. If `p` cooperates in game `k`
+after a profile `a` with `a k = D` with probability above `1 - c k / b k`, then it cooperates with
+probability less than `1` in some other game after `a`. -/
 theorem exists_lt_one_of_forgiving {b c : Fin m → ℝ} (hcb : ∀ k, c k < b k)
     (hc : ∀ k, 0 < c k) (hcond : ∀ a : Fin m → Bool, ∑ k, c k * (1 - (if a k then 1 else 0)) ≤
       ∑ k, b k * (1 - p k a)) {a : Fin m → Bool} {k : Fin m} (hak : a k = false)
@@ -808,8 +844,9 @@ theorem image_unlinked_ssubset_linked_iff :
 
 section Witness
 
-/- For `m ≥ 2`, a linked partner more forgiving in game `0` after a defection in game `0` alone
-than any unlinked partner can be, punishing in game `1` instead. -/
+/- For `m ≥ 2` and `0 < c k < b k`, a linked partner (for every first move) more forgiving in game
+`0` after a defection in game `0` alone than `1 - c 0 / b 0`, punishing in game `1` instead, and
+not unlinked: it reacts differently in game `0` to two profiles with `C` in game `0`. -/
 theorem exists_forgiving_partner (hm : 2 ≤ m) {b c : Fin m → ℝ} (hc : ∀ k, 0 < c k)
     (hcb : ∀ k, c k < b k) :
     ∃ (p : Fin m → (Fin m → Bool) → ℝ) (hp : ∀ k a, p k a ∈ Set.Icc (0 : ℝ) 1),
@@ -945,7 +982,7 @@ section Characterizations
 variable {p : Fin m → (Fin m → Bool) → ℝ} {p₀ : Fin m → ℝ}
   {hp : ∀ k a, p k a ∈ Set.Icc (0 : ℝ) 1} {hp₀ : ∀ k, p₀ k ∈ Set.Icc (0 : ℝ) 1}
 
-/- A self-cooperative linked reactive strategy is a partner exactly when
+/- For `0 < c k < b k`, a self-cooperative linked reactive strategy is a partner exactly when
 `∑ k, c k (1 - e_k a) ≤ ∑ k, b k (1 - p k a)` for every profile `a`. -/
 theorem isPartner_reactive_iff {b c : Fin m → ℝ} (hc : ∀ k, 0 < c k) (hcb : ∀ k, c k < b k)
     (hsc : IsSelfCooperative (reactive p p₀ hp hp₀)) :
@@ -955,7 +992,7 @@ theorem isPartner_reactive_iff {b c : Fin m → ℝ} (hc : ∀ k, 0 < c k) (hcb 
 
 end Characterizations
 
-/- A self-cooperative unlinked reactive strategy is a partner exactly when
+/- For `0 < c k < b k`, a self-cooperative unlinked reactive strategy is a partner exactly when
 `q k D ≤ 1 - c k / b k` in every game `k`. -/
 theorem isPartner_unlinked_iff {b c : Fin m → ℝ} (hc : ∀ k, 0 < c k) (hcb : ∀ k, c k < b k)
     {q : Fin m → Bool → ℝ} {p₀ : Fin m → ℝ} {hq : ∀ k x, q k x ∈ Set.Icc (0 : ℝ) 1}
@@ -995,7 +1032,10 @@ theorem isPartner_unlinked_iff {b c : Fin m → ℝ} (hc : ∀ k, 0 < c k) (hcb 
       linarith
     · simp [hC]
 
-/- For two games, the linked condition in the form of benefit-weighted averages. -/
+/- For two games and `0 < c k < b k`, a self-cooperative linked reactive strategy is a partner
+exactly when `p 0 CC = p 1 CC = 1` and the benefit-weighted averages of its cooperation
+probabilities after `DC`, `CD` and `DD` are at most `1 - c 0 / (b 0 + b 1)`,
+`1 - c 1 / (b 0 + b 1)` and `1 - (c 0 + c 1) / (b 0 + b 1)`. -/
 theorem isPartner_two_iff {b c : Fin 2 → ℝ} (hc : ∀ k, 0 < c k) (hcb : ∀ k, c k < b k)
     {p : Fin 2 → (Fin 2 → Bool) → ℝ} {p₀ : Fin 2 → ℝ} {hp : ∀ k a, p k a ∈ Set.Icc (0 : ℝ) 1}
     {hp₀ : ∀ k, p₀ k ∈ Set.Icc (0 : ℝ) 1} (hsc : IsSelfCooperative (reactive p p₀ hp hp₀)) :
