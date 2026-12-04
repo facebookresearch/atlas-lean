@@ -23,11 +23,12 @@ transitive (through `(r3, r4, 5)` and `(r3, r5, 5)`); the other 10, including th
 The expected sets below were computed independently by brute force from the definitions.
 
 Transitive arcs are tested on an arc whose left extension has a shorter extension as a prefix but
-not as a suffix, on two arcs between the same two reads (`{111, 115}`), on a read set that is not
-substring-free where two arcs have equal left extensions, and on a non-read; arc-sets on wrong
-extensions, overlaps, destinations, an extension that occurs but not as a suffix, and origins
-outside the read set; correctness on missing and vacuous destinations; potential overlaps on a
-suffix that occurs only as a suffix, a whole read, the empty string and an absent letter.
+not as a suffix, on two arcs between the same two reads (`{111, 115}`), on read sets that are not
+substring-free where two arcs have equal left extensions or equal overlap lengths
+(`{25, 125, 56}`), and on a non-read; arc-sets on wrong extensions, overlaps, destinations, an
+extension that occurs but not as a suffix, and origins outside the read set; correctness on
+missing and vacuous destinations; potential overlaps on a suffix that occurs only as a suffix, a
+whole read, the empty string and an absent letter.
 
 The FSG algorithm runs on string queries computed from the five reads: it outputs exactly the 10
 irreducible arcs, each once, and fewer with too little fuel or a letter missing from the alphabet.
@@ -39,7 +40,7 @@ of the reads, the rows of the Burrows–Wheeler matrix decode to the reads, and 
 rows of the two arcs of the string graph; the sorted rotations of their text (computed
 independently) are proved from `pairwise_sortedRotations`, so that these checks evaluate. The
 terminal test, the destination set and the extension of clusters are also checked on constant
-queries.
+queries, and the terminal test on queries with `substr = pref ≠ suff`.
 -/
 
 @[expose] public section
@@ -50,6 +51,7 @@ open Cslib.Bioinformatics.Assembly.FMIndexStringGraph
 open Cslib.Bioinformatics.Assembly.SuffixPrefixMatch
 open Cslib.Bioinformatics.Assembly.StringGraphConstruction
 open Cslib.Bioinformatics.Indexing.BWT
+open Cslib.Algorithms.Lean.StringMatching (occurrences)
 
 /-- **Read `ccgtaca`.** With `a = 0`, `c = 1`, `g = 2`, `t = 3`.
 
@@ -125,7 +127,7 @@ queries `suff`, `pref`, `substr` and `listpref`). -/
 def listQueries (rs : List (List ℕ)) : Queries ℕ (List ℕ) where
   suff ω := rs.countP fun r => decide (ω <:+ r)
   pref ω := rs.countP fun r => decide (ω <+: r)
-  substr ω := (rs.map (occurrences ω)).sum
+  substr ω := (rs.map fun r => (occurrences ω r).length).sum
   listpref ω := rs.filter fun r => decide (ω <+: r)
 
 /-- **The queries computed from the reads are faithful.**
@@ -205,6 +207,18 @@ def R11 : Finset (List ℕ) := {[1, 1, 1], [1, 1, 5]}
 
 example : IsTransitiveArc (R11 : Set (List ℕ)) [1, 1, 1] [1, 1, 5] 1 := by decide
 example : IsIrreducibleArc (R11 : Set (List ℕ)) [1, 1, 1] [1, 1, 5] 2 := by decide
+
+/-- **Two arcs with the same overlap length.** `{25, 125, 56}` is not substring-free; its arcs
+`(125, 56, 1)` and `(25, 56, 1)` have the same overlap `5`, and the left extension `2` of the
+second is a suffix of the left extension `12` of the first.
+
+Source: P. Bonizzoni, G. Della Vedova, Y. Pirola, M. Previtali and R. Rizzi, "FSG: Fast String
+Graph Construction for De Novo Assembly of Reads Data", arXiv:1604.03587v2 (2017), Section 2
+(transitive arcs: another arc whose extension is a suffix). -/
+def Rlen : Finset (List ℕ) := {[2, 5], [1, 2, 5], [5, 6]}
+
+example : IsTransitiveArc (Rlen : Set (List ℕ)) [1, 2, 5] [5, 6] 1 := by decide
+example : IsIrreducibleArc (Rlen : Set (List ℕ)) [2, 5] [5, 6] 1 := by decide
 
 /-- **Three overlapping reads.** The read set `{123, 234, 345}`.
 
@@ -304,8 +318,8 @@ example : IsPotentialOverlap (R5 : Set (List ℕ)) [0, 1, 0] :=
 /-! ### The FSG algorithm on queries computed from the reads -/
 
 /-- **Constant string queries.** Every count is `k` and every read list is `[0]`; they answer for
-no read set when `k > 0`, and pin down the terminal test and the extension of clusters on their
-own.
+no read set when `k > 0`, and check the positivity clause of the terminal test and the extension
+of clusters on their own.
 
 Source: P. Bonizzoni, G. Della Vedova, Y. Pirola, M. Previtali and R. Rizzi, "FSG: Fast String
 Graph Construction for De Novo Assembly of Reads Data", arXiv:1604.03587v2 (2017), Section 3,
@@ -322,15 +336,17 @@ example : isTerminal (listQueries L5) [1, 0] = false := by decide
 example : isTerminal (listQueries L5) [4] = false := by decide
 example : isTerminal (constQueries 1) [5] = true := by decide
 example : isTerminal (constQueries 0) [5] = false := by decide
+-- `substr(w) = pref(w) > 0` alone is not terminal: `pref(w) = suff(w)` is also needed.
+example : isTerminal { constQueries 2 with suff := fun _ => 1 } [5] = false := by decide
 -- A terminal arc-set never goes to an extended cluster, even when `suff(cαβ) > 0`.
 example : extendCluster (constQueries 1) [] [([5], [0])] 2 = [] := by decide
 example : extendCluster (constQueries 0) [] [([5], [0])] 2 = [] := by decide
 example : terminalDestinations (constQueries 1) [] [([5], [0]), ([6], [3])] = [0, 3] := by decide
 example : terminalArcs (constQueries 1) [7] [([5], [2])] = [(0, 2, 1)] := by decide
 
-example : occurrences [0] r3 = 2 := by decide
-example : occurrences [] r1 = 8 := by decide
-example : occurrences [3, 2] r4 = 1 := by decide
+example : (occurrences [0] r3).length = 2 := by decide
+example : (occurrences [] r1).length = 8 := by decide
+example : (occurrences [3, 2] r4).length = 1 := by decide
 
 example : (potentialOverlaps (listQueries L5) G4 7).length = 12 := by decide
 example : (potentialOverlaps (listQueries L5) G4 7).Perm
@@ -385,6 +401,8 @@ example : arcInCluster id r1 r3 4 ([1, 2], [([3, 0, 1, 0], [r4])]) = false := by
 example : arcInCluster id r1 r3 4 ([2, 2], [([3, 0, 1, 0], [r3])]) = false := by decide
 example : arcInCluster id r1 r3 4 ([1, 2], [([3, 0, 1], [r3])]) = false := by decide
 example : arcInCluster id r1 r3 4 ([1, 2], [([0, 1, 0], [r3])]) = false := by decide
+-- `taca` is no prefix of `r4`, although `r4` is in the destination set.
+example : arcInCluster id r1 r4 4 ([1, 2], [([3, 0, 1, 0], [r4])]) = false := by decide
 
 -- The correctness theorem applies to the five reads.
 example : ((fsg (listQueries L5) G4 7).map fun e => (id e.1, id e.2.1, e.2.2)).Nodup ∧
