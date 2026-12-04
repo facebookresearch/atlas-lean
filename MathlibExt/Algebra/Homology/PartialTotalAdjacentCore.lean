@@ -126,7 +126,9 @@ theorem partialTotalE₁MiddleIndex (m q : ℕ) :
   simp only [CategoryTheory.Abelian.SpectralObject.coreE₁IncreasingHomologicalNat,
     Nat.cast_add, Nat.cast_one, add_sub_cancel_right]
 
-/-- Compatibility of the upper interval coordinate with the uniform-step coordinate. -/
+/-- The upper component of `partialTotalE₁StepIso p q`, followed by the equality
+isomorphism from the step middle object to `partialTotal p`, equals
+`partialTotalE₁UpperIso p q`. -/
 theorem partialTotalE₁StepIso_upper_stage (p q : ℕ) :
     (B.partialTotalE₁StepIso p q).app 1 ≪≫
         eqToIso (B.partialTotalStepShortComplex_X₂ p) =
@@ -139,7 +141,9 @@ theorem partialTotalE₁StepIso_upper_stage (p q : ℕ) :
       change B.partialTotalE₁UpperIso (p + 1) q ≪≫ Iso.refl _ = _
       simp only [Iso.trans_refl]
 
-/-- Compatibility of the successor lower interval coordinate with the uniform-step coordinate. -/
+/-- The lower component of `partialTotalE₁StepIso (m + 1) q`, followed by the equality
+isomorphism from the successor step source to `partialTotal m`, equals
+`partialTotalE₁LowerSuccIso m q`. -/
 theorem partialTotalE₁StepIso_lower_stage (m q : ℕ) :
     (B.partialTotalE₁StepIso (m + 1) q).app 0 ≪≫
         eqToIso (B.partialTotalStepShortComplex_X₁_succ m) =
@@ -147,8 +151,8 @@ theorem partialTotalE₁StepIso_lower_stage (m q : ℕ) :
   change B.partialTotalE₁LowerSuccIso m q ≪≫ Iso.refl _ = _
   simp only [Iso.trans_refl]
 
-/-- The successor lower chart and preceding upper chart agree after
-transport of their common endpoint. -/
+/-- Equality transport of the common chain-filtration endpoint, followed by
+`partialTotalE₁LowerSuccIso m q`, equals `partialTotalE₁UpperIso m q` on homs. -/
 @[reassoc]
 theorem partialTotalE₁LowerSuccIso_index_upper (m q : ℕ) :
     (eqToIso (congrArg B.partialTotalEIntFiltration.obj
@@ -159,7 +163,9 @@ theorem partialTotalE₁LowerSuccIso_index_upper (m q : ℕ) :
   simp only [Iso.trans_hom, CategoryTheory.eqToIso.hom]
   rw [← Category.assoc, CategoryTheory.eqToHom_trans]
 
-/-- Compatibility of the chain interval charts with adjacent filtration stages. -/
+/-- Equality transport of the common chain-filtration endpoint, followed by the
+successor lower step chart and `partialTotalAdjacentStepChainIso m`, equals the
+preceding upper step chart on homs. -/
 @[reassoc]
 theorem partialTotalE₁ChainMiddleChart (m q : ℕ) :
     (eqToIso (congrArg B.partialTotalEIntFiltration.obj
@@ -176,7 +182,8 @@ theorem partialTotalE₁ChainMiddleChart (m q : ℕ) :
   rw [h₁, h₀]
   exact B.partialTotalE₁LowerSuccIso_index_upper m q
 
-/-- Each cochain interval coordinate is the extension of its chain interval coordinate. -/
+/-- Each component `i` of `partialTotalE₁CochainStepIso p q` is heterogeneously equal
+to the image of component `i` of `partialTotalE₁StepIso p q` under cochain extension. -/
 theorem partialTotalE₁CochainStepIso_app (p q : ℕ) (i : Fin 2) :
     HEq ((B.partialTotalE₁CochainStepIso p q).app i)
       ((ComplexShape.embeddingDownNat.extendFunctor C).mapIso
@@ -195,21 +202,24 @@ theorem partialTotalE₁CochainStepIso_app (p q : ℕ) (i : Fin 2) :
     simp only [Category.id_comp, Category.comp_id, Functor.mapIso_hom, Iso.app_hom]
     rfl
 
-/-- The lower cochain interval coordinate is the extension of the lower chain coordinate. -/
+/-- Component zero of `partialTotalE₁CochainStepIso p q` equals the extended image
+of component zero of `partialTotalE₁StepIso p q`. -/
 theorem partialTotalE₁CochainStepIso_app_zero (p q : ℕ) :
     (B.partialTotalE₁CochainStepIso p q).app 0 =
       (ComplexShape.embeddingDownNat.extendFunctor C).mapIso
         ((B.partialTotalE₁StepIso p q).app 0) :=
   eq_of_heq (B.partialTotalE₁CochainStepIso_app p q 0)
 
-/-- The upper cochain interval coordinate is the extension of the upper chain coordinate. -/
+/-- Component one of `partialTotalE₁CochainStepIso p q` equals the extended image
+of component one of `partialTotalE₁StepIso p q`. -/
 theorem partialTotalE₁CochainStepIso_app_one (p q : ℕ) :
     (B.partialTotalE₁CochainStepIso p q).app 1 =
       (ComplexShape.embeddingDownNat.extendFunctor C).mapIso
         ((B.partialTotalE₁StepIso p q).app 1) :=
   eq_of_heq (B.partialTotalE₁CochainStepIso_app p q 1)
 
-/-- The adjacent cochain-stage isomorphism is the extension of the chain-stage isomorphism. -/
+/-- `partialTotalAdjacentStepCochainIso m` equals the image of
+`partialTotalAdjacentStepChainIso m` under the cochain extension functor. -/
 theorem partialTotalAdjacentStepCochainIso_eq_mapChain (m : ℕ) :
     B.partialTotalAdjacentStepCochainIso m =
       (ComplexShape.embeddingDownNat.extendFunctor C).mapIso
@@ -221,7 +231,9 @@ theorem partialTotalAdjacentStepCochainIso_eq_mapChain (m : ℕ) :
     CategoryTheory.eqToIso.inv,
     CategoryTheory.eqToHom_trans]
 
-/-- Cochain extension preserves the common-endpoint coordinate equation. -/
+/-- Equality transport of the common cochain-filtration endpoint, followed by the
+successor lower cochain step chart and `partialTotalAdjacentStepCochainIso m`,
+equals the preceding upper cochain step chart on homs. -/
 @[reassoc]
 theorem partialTotalE₁CochainMiddleChart (m q : ℕ) :
     (eqToIso (congrArg B.partialTotalCochainFiltration.obj
@@ -265,7 +277,8 @@ def partialTotalSpectralObjectHNatIso (n : ℤ) :
   exact Functor.isoWhiskerLeft _
     (HomotopyCategory.homologyFunctorFactors C (ComplexShape.up ℤ) n)
 
-/-- The interval component of the interval-to-cone homology isomorphism. -/
+/-- At the interval arrow `i ≤ j`, the component of
+`partialTotalSpectralObjectHNatIso n` equals `partialTotalSpectralObjectHObjIso n h`. -/
 @[simp]
 theorem partialTotalSpectralObjectHNatIso_app (n : ℤ) {i j : EInt} (h : i ≤ j) :
     (B.partialTotalSpectralObjectHNatIso n).app (ComposableArrows.mk₁ (homOfLE h)) =

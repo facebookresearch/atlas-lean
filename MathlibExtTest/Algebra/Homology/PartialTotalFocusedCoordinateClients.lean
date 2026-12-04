@@ -19,6 +19,7 @@ import Mathlib.Tactic
 import MathlibExt.Algebra.Homology.PartialTotalAdjacentCore
 import MathlibExt.Algebra.Homology.PartialTotalFirstPageDifferential
 import MathlibExt.Algebra.Homology.PartialTotalHorizontalRowCocycle
+import MathlibExt.Algebra.Homology.PartialTotalSuccessorCochainSplitting
 import MathlibExt.Algebra.Homology.PartialTotalSignedRowHomology
 import MathlibExt.Algebra.Homology.PartialTotalStepVanishing
 import MathlibExt.Algebra.Homology.PartialTotalTailFunctoriality
@@ -1042,6 +1043,60 @@ example : ((rowH 0 (by decide)).hom).hom
     ((B.partialTotalE₁RowDifferential 0 0).hom
       ((rowClass 1 (by decide)).hom (1 : ℚ))) = 1 at h
   rw [B.partialTotalE₁RowDifferential_eq_connectingDifferential 0 0] at h
+  exact h
+
+
+/-- The actual successor splitting section carries the degree-minus-one raw row unit
+to the independently defined upper-stage lift. -/
+private lemma successor_splitting_section_coordinate :
+    (extendedX 1 (by decide)).inv ≫
+        (B.partialTotalSuccessorCochainSplitting 0 (-1)).s = upperLift := by
+  have hs : (B.partialTotalSuccessorCochainSplitting 0 (-1)).s =
+      ((R 1).extendXIso e (i := 1) (i' := -1) rfl).hom ≫
+        B.partialTotalRowQuotientSectionF 1 1 ≫
+          (P₁.extendXIso e (i := 1) (i' := -1) rfl).inv :=
+    eq_of_heq (B.partialTotalSuccessorCochainSplitting_s 0 1)
+  have hraw : (rowX 1 (by decide)).inv ≫
+      B.partialTotalRowQuotientSectionF 1 1 = upperCell := by
+    rw [B.partialTotalRowQuotientSectionF_eq 1 0 1 rfl, rowX_one]
+    rw [Iso.inv_hom_id_assoc]
+    dsimp only [upperCell, HomologicalComplex₂.partialTotalComponent,
+      HomologicalComplex₂.partialTotalLastRowIso]
+    simp only [eqToHom_refl, Category.comp_id, Category.id_comp]
+  rw [hs]
+  change (extendedX 1 (by decide)).inv ≫
+      (((R 1).extendXIso e (i := 1) (i' := -1) rfl).hom ≫
+        B.partialTotalRowQuotientSectionF 1 1 ≫
+          (P₁.extendXIso e (i := 1) (i' := -1) rfl).inv) = upperLift
+  dsimp only [extendedX]
+  simp only [Iso.trans_inv, Category.assoc, Iso.inv_hom_id_assoc]
+  rw [← Category.assoc, hraw]
+
+/-- Evaluating the public splitting section on the preformed rational row unit gives
+the upper lift, in degree minus one. -/
+example : ((B.partialTotalSuccessorCochainSplitting 0 (-1)).s).hom
+    (((extendedX 1 (by decide)).inv).hom (1 : ℚ)) = upperLift.hom (1 : ℚ) := by
+  have h := ConcreteCategory.congr_hom successor_splitting_section_coordinate (1 : ℚ)
+  change ((B.partialTotalSuccessorCochainSplitting 0 (-1)).s).hom
+      (((extendedX 1 (by decide)).inv).hom (1 : ℚ)) = upperLift.hom (1 : ℚ) at h
+  exact h
+
+private lemma successor_splitting_retraction_after_d_coordinate :
+    (upperLift ≫ S₁.X₂.d (-1) 0) ≫
+        (B.partialTotalSuccessorCochainSplitting 0 0).r = lowerLift := by
+  have hr : S₁.f.f 0 ≫ (B.partialTotalSuccessorCochainSplitting 0 0).r =
+      𝟙 (S₁.X₁.X 0) :=
+    (B.partialTotalSuccessorCochainSplitting 0 0).f_r
+  rw [← lifted_boundary, Category.assoc, hr, Category.comp_id]
+
+/-- After differentiating the raw upper lift from degree minus one to degree zero,
+the public splitting retraction gives the independently defined lower lift. -/
+example : ((B.partialTotalSuccessorCochainSplitting 0 0).r).hom
+    ((S₁.X₂.d (-1) 0).hom (upperLift.hom (1 : ℚ))) = lowerLift.hom (1 : ℚ) := by
+  have h := ConcreteCategory.congr_hom
+    successor_splitting_retraction_after_d_coordinate (1 : ℚ)
+  change ((B.partialTotalSuccessorCochainSplitting 0 0).r).hom
+      ((S₁.X₂.d (-1) 0).hom (upperLift.hom (1 : ℚ))) = lowerLift.hom (1 : ℚ) at h
   exact h
 
 end PartialTotalFocusedCoordinateClients.IncomingHorizontal

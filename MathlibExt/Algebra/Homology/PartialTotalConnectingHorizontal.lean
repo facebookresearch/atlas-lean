@@ -18,11 +18,11 @@ public import MathlibExt.Algebra.Homology.PartialTotalSuccessorCochainSplitting
 public import MathlibExt.Algebra.Homology.CochainComplex.ShortExactConnectingMap
 
 /-!
-# The partial-total connecting map is the horizontal row map
+# The projected partial-total connecting map in horizontal row coordinates
 
-The connecting morphism of the successor filtration step agrees with the
-homology map induced by the horizontal degree-one cocycle between adjacent
-signed rows.  This comparison is chain-level and makes no spectral-page,
+The successor-step connecting morphism followed by the preceding-row quotient
+agrees, in signed-row homology coordinates, with the map induced by the
+horizontal degree-one cocycle between adjacent rows.  This comparison is chain-level and makes no spectral-page,
 E₂, Tor, abutment, or convergence claim. The signed-row differential follows
 Weibel, *An Introduction to Homological Algebra*, §5.6.
 -/
@@ -210,9 +210,9 @@ private theorem partialTotalTransportedSplitShift_eq (m : ℕ) :
       dsimp only [K, L, P]
 
 set_option backward.isDefEq.respectTransparency false in
-/-- The connecting morphism of a successor partial-total step is the homology
-map induced by the horizontal degree-one cocycle between its adjacent signed
-rows. -/
+/-- The successor connecting morphism followed by the preceding-row quotient,
+in signed-row homology coordinates, equals the homology map induced by the
+horizontal degree-one cocycle. The quotient is not assumed to be an isomorphism. -/
 @[reassoc]
 theorem partialTotalE₁ConnectingDifferential_eq_horizontalRowHomology
     (m q : ℕ) :
@@ -244,7 +244,7 @@ theorem partialTotalE₁ConnectingDifferential_eq_horizontalRowHomology
     dsimp only [Q]
     simp only [HomologicalComplex.homologyMapIso_hom,
       HomologicalComplex.homologyMap_comp]
-  have hδ := CochainComplex.shortExact_delta_eq_shiftMap_homOfDegreewiseSplit hS
+  have hδ := hS.δ_eq_shiftMap_homOfDegreewiseSplit
     (B.partialTotalSuccessorCochainSplitting m) n n' hnn'
   let F := HomologicalComplex.homologyFunctor C (ComplexShape.up ℤ) 0
   let φ : S.X₃ ⟶ S.X₁⟦(1 : ℤ)⟧ :=
@@ -278,7 +278,7 @@ theorem partialTotalE₁ConnectingDifferential_eq_horizontalRowHomology
         B.partialTotalTransportedSplitShift m :=
     rfl
   rw [partialTotalE₁ConnectingDifferential,
-    B.partialTotalHorizontalRowHomology_eq]
+    HomologicalComplex₂.partialTotalHorizontalRowHomology.eq_def B m q]
   rw [hE₃]
   slice_lhs 4 6 => rw [← hQ]
   change
@@ -300,58 +300,6 @@ theorem partialTotalE₁ConnectingDifferential_eq_horizontalRowHomology
   slice_lhs 2 4 => rw [hShiftCompF]
   rw [hTransport]
   rw [B.partialTotalTransportedSplitShift_eq m]
-
-set_option backward.isDefEq.respectTransparency false in
-/-- The connecting morphism of a successor partial-total step agrees with
-the horizontal row map at arbitrary supported total degrees. -/
-theorem partialTotalE₁Connecting_eq_horizontalRowAt
-    (m q nPlus nZero : ℕ)
-    (hPlus : (m + 1) + q = nPlus)
-    (hZero : m + q = nZero) :
-    let eNat := ComplexShape.embeddingDownNat
-    let νPlus : ℤ := -((nPlus : ℕ) : ℤ)
-    let νZero : ℤ := -((nZero : ℕ) : ℤ)
-    let S := B.partialTotalStepCochainShortComplex (m + 1)
-    let T := B.partialTotalStepCochainShortComplex m
-    let hS : S.ShortExact :=
-      B.partialTotalStepCochainShortExact (m + 1)
-    let cAt :
-        (B.totalRow (m + 1)).homology nPlus ⟶
-          (B.totalRow m).homology nZero :=
-      ((B.totalRow (m + 1)).extendHomologyIso eNat rfl).inv ≫
-        (HomologicalComplex.homologyMapIso
-          (B.partialTotalStepCochainX₃Iso (m + 1)) νPlus).inv ≫
-        hS.δ νPlus νZero (by
-          have hPlusZ := congrArg (fun x : ℕ => (x : ℤ)) hPlus
-          have hZeroZ := congrArg (fun x : ℕ => (x : ℤ)) hZero
-          change -((nPlus : ℕ) : ℤ) + 1 = -((nZero : ℕ) : ℤ)
-          rw [← hPlusZ, ← hZeroZ]
-          omega) ≫
-        (HomologicalComplex.homologyMapIso
-          (B.partialTotalAdjacentStepCochainIso m) νZero).hom ≫
-        HomologicalComplex.homologyMap T.g νZero ≫
-        (HomologicalComplex.homologyMapIso
-          (B.partialTotalStepCochainX₃Iso m) νZero).hom ≫
-        ((B.totalRow m).extendHomologyIso eNat rfl).hom
-    let rAt :
-        (B.totalRow (m + 1)).homology nPlus ⟶
-          (B.totalRow m).homology nZero :=
-      ((B.totalRow (m + 1)).extendHomologyIso eNat rfl).inv ≫
-        (HomologicalComplex.homologyFunctor C
-          (ComplexShape.up ℤ) 0).shiftMap
-            (B.partialTotalHorizontalRowShift m)
-            νPlus νZero (by
-              have hPlusZ := congrArg (fun x : ℕ => (x : ℤ)) hPlus
-              have hZeroZ := congrArg (fun x : ℕ => (x : ℤ)) hZero
-              change 1 + -((nPlus : ℕ) : ℤ) = -((nZero : ℕ) : ℤ)
-              rw [← hPlusZ, ← hZeroZ]
-              omega) ≫
-        ((B.totalRow m).extendHomologyIso eNat rfl).hom
-    cAt = rAt := by
-  subst nPlus
-  subst nZero
-  change B.partialTotalE₁ConnectingDifferential m q = B.partialTotalHorizontalRowHomology m q
-  exact B.partialTotalE₁ConnectingDifferential_eq_horizontalRowHomology m q
 
 end HomologicalComplex₂
 

@@ -51,7 +51,8 @@ def firstPageMappedIndexArrowIso {D : Type*} [Category D] (F : ι ⥤ D)
     (F.mapComposableArrows 1).mapIso (firstPageIndexArrowIso data pq i j hi hj) ≪≫
       F.mapComposableArrowsObjMk₁Iso (homOfLE (data.le₁₂ pq))
 
-/-- The lower coordinate of the mapped interval isomorphism. -/
+/-- Component zero of the mapped interval isomorphism equals
+`eqToIso (congrArg F.obj hi)`, the equality isomorphism of the lower endpoints. -/
 @[simp]
 theorem firstPageMappedIndexArrowIso_app_zero {D : Type*} [Category D] (F : ι ⥤ D)
     (data : SpectralSequenceDataCore ι c r₀) (pq : κ)
@@ -63,10 +64,11 @@ theorem firstPageMappedIndexArrowIso_app_zero {D : Type*} [Category D] (F : ι �
   have h : firstPageMappedIndexArrowIso F data pq (data.i₁ pq) (data.i₂ pq)
       rfl rfl = Iso.refl _ := by
     simp only [firstPageMappedIndexArrowIso, firstPageIndexArrowIso_refl,
-      Functor.mapIso_refl, Iso.trans_refl, Iso.refl_trans, Iso.symm_self_id]
+      Functor.mapIso_refl, Iso.refl_trans, Iso.symm_self_id]
   exact congrArg (fun e => e.app 0) h
 
-/-- The upper coordinate of the mapped interval isomorphism. -/
+/-- Component one of the mapped interval isomorphism equals
+`eqToIso (congrArg F.obj hj)`, the equality isomorphism of the upper endpoints. -/
 @[simp]
 theorem firstPageMappedIndexArrowIso_app_one {D : Type*} [Category D] (F : ι ⥤ D)
     (data : SpectralSequenceDataCore ι c r₀) (pq : κ)
@@ -78,7 +80,7 @@ theorem firstPageMappedIndexArrowIso_app_one {D : Type*} [Category D] (F : ι �
   have h : firstPageMappedIndexArrowIso F data pq (data.i₁ pq) (data.i₂ pq)
       rfl rfl = Iso.refl _ := by
     simp only [firstPageMappedIndexArrowIso, firstPageIndexArrowIso_refl,
-      Functor.mapIso_refl, Iso.trans_refl, Iso.refl_trans, Iso.symm_self_id]
+      Functor.mapIso_refl, Iso.refl_trans, Iso.symm_self_id]
   exact congrArg (fun e => e.app 1) h
 
 /-- The first-page presentation is natural under endpoint equalities. -/
