@@ -29,8 +29,8 @@ open Matrix Polynomial
 
 namespace Matrix
 
-/-- For a nilpotent matrix `B` and a polynomial `p` whose coefficients vanish below degree `k` and
-with `p.coeff k ≠ 0`, `rank (p(B)) = rank (B ^ k)`. -/
+/-- Over a field `F`, for a nilpotent matrix `B` and a polynomial `p` whose coefficients vanish
+below degree `k` and with `p.coeff k ≠ 0`, `rank (p(B)) = rank (B ^ k)`. -/
 theorem rank_aeval_eq_rank_pow_of_isNilpotent {m : ℕ} [DecidableEq (Fin m)] {F : Type*} [Field F]
     (B : Matrix (Fin m) (Fin m) F) (hB : IsNilpotent B)
     (p : F[X]) (k : ℕ) (hk : p.coeff k ≠ 0)

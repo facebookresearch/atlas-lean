@@ -29,8 +29,8 @@ separates the pairs `(λ_H i, λ_S i)` (distinct pairs give distinct values), th
 
 namespace Matrix
 
-/-- If `V` commutes with `diag (μ_H λ_H + μ_S λ_S)` and the combination separates the pairs
-`(λ_H i, λ_S i)`, then `V` commutes with `diag λ_H` and with `diag λ_S`. -/
+/-- Over a field `F`, if `V` commutes with `diag (μ_H λ_H + μ_S λ_S)` and the combination separates
+the pairs `(λ_H i, λ_S i)`, then `V` commutes with `diag λ_H` and with `diag λ_S`. -/
 theorem commute_diagonal_of_commute_diagonal_add_smul {n : ℕ} {F : Type*} [Field F]
     [DecidableEq (Fin n)]
     (lambdaH lambdaS : Fin n → F) (muH muS : F)

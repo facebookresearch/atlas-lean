@@ -138,7 +138,9 @@ public theorem exists_uncountable_isDeltaSystem_of_card_le {X : Type*} {n : ℕ}
   rw [← Finset.coe_inter]
   exact congrArg (fun a : Finset X => (a : Set X)) (hr hs ht (fun hst => hne (by rw [hst])))
 
-/-- The uncountable Δ-system lemma for a family of finsets. -/
+/-- The uncountable Δ-system lemma: every uncountable family of finite sets contains an
+uncountable subfamily such that the intersection of any two distinct members is the same
+finite root. -/
 public theorem exists_uncountable_isDeltaSystem {X : Type*} {S : Set (Finset X)}
     (hS : ¬ S.Countable) :
     ∃ T ⊆ S, ¬ T.Countable ∧

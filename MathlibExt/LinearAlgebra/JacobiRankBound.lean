@@ -29,7 +29,8 @@ in PBW deformations of skew group algebras.)
 
 namespace LinearMap
 
-/-- If `κ x y • (z - g z) + κ y z • (x - g x) + κ z x • (y - g y) = 0` for all `x y z`, then `κ = 0` or
+/-- For a complex-linear endomorphism `g` and a complex-bilinear form `κ`, if
+`κ x y • (z - g z) + κ y z • (x - g x) + κ z x • (y - g y) = 0` for all `x y z`, then `κ = 0` or
 every `z - g z` lies in the span of `x - g x` and `y - g y` for some fixed `x`, `y`. -/
 theorem eq_zero_or_exists_range_one_sub_le_span_pair
     {V : Type*} [AddCommGroup V] [Module ℂ V]

@@ -23,7 +23,7 @@ non-minimal limit points form a club in well-orders of uncountable cofinality.
 The hypotheses below a cutoff restrict the quantifiers of
 `MetaMathlibExt.SingularCardinalsHypothesis` to cardinals below that cutoff.
 
-The proofs are promoted from this repository's FormalizedPapers module
+The proofs are promoted from the upstream FormalizedPapers module
 `FormalizedPapers.Logic.Viale2008.CoveringProperties.ProperForcingSCH`, which
 formalizes Corollary 13 of Matteo Viale's *A Family of Covering Properties*.
 -/

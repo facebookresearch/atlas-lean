@@ -27,7 +27,8 @@ is `1 - C B`, and `C (1 - B C)⁻¹ = (1 - C B)⁻¹ C`.
 
 namespace Matrix
 
-/-- If `det (1 - B C) ≠ 0` then `det (1 - C B) ≠ 0` and `C (1 - B C)⁻¹ = (1 - C B)⁻¹ C`. -/
+/-- Over a field `F`, if `det (1 - B C) ≠ 0` then `det (1 - C B) ≠ 0` and
+`C (1 - B C)⁻¹ = (1 - C B)⁻¹ C`. -/
 theorem det_one_sub_mul_comm_ne_zero_and_mul_inv_eq {m n : Type*} [Fintype m] [Fintype n]
     [DecidableEq m] [DecidableEq n]
     {F : Type*} [Field F]

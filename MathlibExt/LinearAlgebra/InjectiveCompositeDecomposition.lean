@@ -27,8 +27,8 @@ every `f : V` decomposes uniquely as `f = k + u w` with `k ∈ ker d`, i.e. `V =
 
 namespace LinearMap
 
-/-- If `d ∘ u` is injective and `W` is finite-dimensional, then every `f : V` is uniquely `k + u w`
-with `k ∈ ker d`. -/
+/-- For rational-linear maps, if `d ∘ u` is injective and `W` is finite-dimensional, then every
+`f : V` is uniquely `k + u w` with `k ∈ ker d`. -/
 theorem existsUnique_mem_ker_add_of_injective_comp
     (V W : Type*)
     [AddCommGroup V] [Module ℚ V]

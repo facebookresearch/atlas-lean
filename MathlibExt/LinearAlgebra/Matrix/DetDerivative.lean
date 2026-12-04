@@ -30,8 +30,8 @@ private theorem det_eq_sum_prod_row {R : Type*} [CommRing R] {I : Type*} [Fintyp
     A.det = ∑ σ : Equiv.Perm I, (σ.sign : R) * ∏ i, A i (σ i) := by
   simpa only [det_transpose, transpose_apply] using (det_apply' A.transpose)
 
-/-- The derivative of a determinant is the sum of determinants obtained by differentiating
-one row at a time. -/
+/-- The formal polynomial derivative of a determinant is the sum of determinants obtained by
+differentiating one row at a time. -/
 public theorem derivative_det_eq_sum_det_updateRow
     {R : Type*} [CommRing R] {I : Type*} [Fintype I] [DecidableEq I]
     (A : Matrix I I R[X]) :

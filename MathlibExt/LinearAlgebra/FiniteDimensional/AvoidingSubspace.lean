@@ -31,8 +31,8 @@ open Submodule Module
 
 namespace Submodule
 
-/-- If `dim (U ⊓ w) ≤ ℓ' ≤ dim U` for each subspace `w` in a finite family `W`, then some `U' ≤ U` of
-dimension `dim U - ℓ'` is disjoint from every `w ∈ W`. -/
+/-- In a finite-dimensional real space, if `dim (U ⊓ w) ≤ ℓ' ≤ dim U` for each subspace `w` in
+a finite family `W`, then some `U' ≤ U` of dimension `dim U - ℓ'` is disjoint from every `w ∈ W`. -/
 theorem exists_le_finrank_eq_disjoint_of_finrank_inf_le {V : Type*} [AddCommGroup V] [Module ℝ V]
     [FiniteDimensional ℝ V]
     (U : Submodule ℝ V) (W : Finset (Submodule ℝ V)) (ℓ' : ℕ)

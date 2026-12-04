@@ -16,7 +16,7 @@ public import Mathlib.LinearAlgebra.Matrix.NonsingularInverse
 
 Let `C` be an invertible real matrix whose inverse has nonnegative entries, let `u` solve
 `C u = 1` (the all-ones vector) and let `v ≠ 0` be an eigenvector, `C v = λ v` with `λ > 0`. Then
-`|v i| / ‖v‖ ≤ λ u i` for every `i` (with the sup norm): writing `v = λ C⁻¹ v` and bounding
+`|v i| / ‖v‖ ≤ λ u i` for every `i`, where `‖v‖` is the sup norm: writing `v = λ C⁻¹ v` and bounding
 `|v j| ≤ ‖v‖` entrywise against the nonnegative `C⁻¹` gives `|v i| ≤ λ ‖v‖ (C⁻¹ 1) i`.
 -/
 
@@ -26,8 +26,9 @@ open Matrix
 
 namespace Matrix
 
-/-- If `C⁻¹` has nonnegative entries, `C u = 1` and `C v = λ v` with `λ > 0` and `v ≠ 0`, then
-`|v i| / ‖v‖ ≤ λ u i` for every `i`. -/
+/-- If `C` is a real matrix with `C⁻¹ * C = 1`, so `C` is invertible with inverse `C⁻¹`,
+`C⁻¹` has nonnegative entries, `C u = 1` and `C v = λ v` with `λ > 0` and `v ≠ 0`, then
+`|v i| / ‖v‖ ≤ λ u i` for every `i`, where `‖v‖` is the sup norm. -/
 theorem abs_apply_div_norm_le_mul_of_inv_nonneg
     {N : ℕ}
     (C : Matrix (Fin N) (Fin N) ℝ)

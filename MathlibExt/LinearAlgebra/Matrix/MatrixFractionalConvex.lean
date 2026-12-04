@@ -71,7 +71,7 @@ private lemma convex_comb_posDef {n : ℕ}
 namespace Matrix
 
 /-- For positive definite `A₁`, `A₂` and `0 ≤ t ≤ 1`, the quadratic form of `(t A₁ + (1 - t) A₂)⁻¹`
-at `t x₁ + (1 - t) x₂` is at most `t * x₁ ⬝ᵥ A₁⁻¹ *ᵥ x₁ + (1 - t) * x₂ ⬝ᵥ A₂⁻¹ *ᵥ x₂`. -/
+at the real vector `t x₁ + (1 - t) x₂` is at most `t * x₁ ⬝ᵥ A₁⁻¹ *ᵥ x₁ + (1 - t) * x₂ ⬝ᵥ A₂⁻¹ *ᵥ x₂`. -/
 theorem dotProduct_inv_mulVec_convex_comb_le {n : ℕ}
     (A₁ A₂ : Matrix (Fin n) (Fin n) ℝ)
     (hA₁ : A₁.PosDef) (hA₂ : A₂.PosDef)

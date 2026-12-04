@@ -19,8 +19,8 @@ public import Mathlib.Tactic.FinCases
 # `2 × 2` matrices commuting with their commutator commute
 
 Over a field of characteristic zero, if `2 × 2` matrices `X`, `Y` both commute with `[X, Y] = XY - YX`,
-then `X` and `Y` commute. (The commutator is then nilpotent with trace zero; in dimension two this
-forces it to vanish.)
+then `X` and `Y` commute. (The commutator has trace zero, but that alone does not force it to vanish;
+the two commutation hypotheses force its remaining entries to vanish in dimension two.)
 
 ## Main declarations
 

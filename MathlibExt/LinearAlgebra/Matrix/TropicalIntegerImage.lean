@@ -22,7 +22,7 @@ For a real matrix with zero last row and noninteger entries in every other row, 
 of a real vector with integer max-plus image reduces to a system with the last row and one
 column deleted.
 
-The three-row case of this result is promoted from this repository's FormalizedPapers
+The three-row case of this result is promoted from the upstream FormalizedPapers
 formalization of Peter Butkovič's
 *On integer images of max-plus linear mappings* (2018), Section 3, Problem P6, system (10)
 and Remark 3.14. The source module is

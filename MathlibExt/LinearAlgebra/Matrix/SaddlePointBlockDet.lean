@@ -13,8 +13,9 @@ public import Mathlib.LinearAlgebra.Matrix.PosDef
 /-!
 # Nonsingularity of saddle-point block matrices
 
-The saddle-point (KKT) matrix `[[0, A], [Aᵀ, W]]` with `W` positive definite and `Aᵀ` injective is
-nonsingular.
+The saddle-point (KKT) matrix `[[0, A], [Aᵀ, W]]` over the reals, with `W` positive definite and
+the real transpose `Aᵀ` injective, is nonsingular. (A complex version would need the conjugate
+transpose.)
 
 ## Main declarations
 
@@ -27,7 +28,8 @@ open Matrix
 
 namespace Matrix
 
-/-- If `Aᵀ s = 0 → s = 0` and `W` is positive definite, then `det [[0, A], [Aᵀ, W]] ≠ 0`. -/
+/-- For real matrices, if the real transpose satisfies `Aᵀ s = 0 → s = 0` and `W` is positive
+definite, then `det [[0, A], [Aᵀ, W]] ≠ 0`. -/
 theorem det_fromBlocks_zero_transpose_ne_zero_of_posDef {n p : ℕ}
     (A : Matrix (Fin p) (Fin n) ℝ)
     (W : Matrix (Fin n) (Fin n) ℝ)

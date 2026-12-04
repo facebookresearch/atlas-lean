@@ -239,8 +239,8 @@ private lemma zero_coordinate_invariant {n : Type*} [Fintype n] [DecidableEq n]
         have hz := congrFun hxzero k
         simpa [Matrix.add_mulVec, hEk] using hz
 
-/-- Proof of **Theorem 3.2** (Hartman–Hladík): `r(A, Δ) = ∞` iff `A` is nonsingular and the
-elimination procedure reaches every row. -/
+/-- Proof of **Theorem 3.2** (Hartman–Hladík): for an entrywise nonnegative mask `Δ`,
+`r(A, Δ) = ∞` iff `A` is nonsingular and the elimination procedure reaches every row. -/
 private theorem unboundedRegularityRadius_iff {n : Type*} [Fintype n] [DecidableEq n]
     (A Δ : Matrix n n ℝ) (hΔ : ∀ i j, 0 ≤ Δ i j) :
     unboundedRegularityRadius A Δ ↔ IsUnit A.det ∧ regularityClosure A Δ = Finset.univ := by

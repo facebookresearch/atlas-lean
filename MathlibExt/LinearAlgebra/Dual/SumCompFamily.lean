@@ -29,8 +29,9 @@ namespace Module.Dual
 
 variable {K V ι : Type*} [Field K] [AddCommGroup V] [Module K V] [Fintype ι]
 
-/-- A functional vanishes on the common kernel of a finite family of endomorphisms `f i` if and only
-if it is a sum `∑ i, ψ i ∘ f i` of functionals composed with the `f i`. -/
+/-- Over a field `K`, a functional vanishes on the common kernel of a finite family of
+endomorphisms `f i` if and only if it is a sum `∑ i, ψ i ∘ f i` of functionals composed with
+the `f i`. -/
 theorem exists_eq_sum_comp_iff (f : ι → V →ₗ[K] V) (φ : V →ₗ[K] K) :
     (∀ v : V, (∀ i : ι, f i v = 0) → φ v = 0) ↔
       ∃ ψ : ι → V →ₗ[K] K, φ = ∑ i, (ψ i).comp (f i) := by
