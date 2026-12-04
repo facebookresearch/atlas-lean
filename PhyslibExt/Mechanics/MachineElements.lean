@@ -184,14 +184,6 @@ the upstream shaft speed. -/
 def IsNoSlip (m : Fin n → Mesh) (ω : Fin (n + 1) → ℝ) : Prop :=
   ∀ k : Fin n, ω k.succ = (m k).ratio * ω k.castSucc
 
-/-- A train with `n + 1` meshes is no-slip exactly when its first `n` meshes, restricted to
-shafts `0, …, n`, are no-slip and the last mesh relates the speeds of shafts `n` and `n + 1`. -/
-private lemma isNoSlip_succ_iff {m : Fin (n + 1) → Mesh} {ω : Fin (n + 2) → ℝ} :
-    IsNoSlip m ω ↔ IsNoSlip (fun k => m k.castSucc) (fun j => ω j.castSucc) ∧
-      ω (Fin.last (n + 1)) = (m (Fin.last n)).ratio * ω (Fin.last n).castSucc := by
-  unfold IsNoSlip
-  simp only [Fin.forall_fin_succ', Fin.succ_castSucc, Fin.succ_last]
-
 /-- Induction on the number of meshes for `IsNoSlip.last_eq`. -/
 private lemma last_eq_aux (n : ℕ) (m : Fin n → Mesh) (ω : Fin (n + 1) → ℝ)
     (h : IsNoSlip m ω) : ω (Fin.last n) = trainRatio m * ω 0 := by
@@ -206,7 +198,10 @@ private lemma last_eq_aux (n : ℕ) (m : Fin n → Mesh) (ω : Fin (n + 1) → �
     rw [hlast, hprod]
     simp
   | succ n ih =>
-    obtain ⟨h', hStep⟩ := isNoSlip_succ_iff.mp h
+    unfold IsNoSlip at h
+    obtain ⟨h', hStep⟩ := Fin.forall_fin_succ'.mp h
+    simp only [Fin.succ_castSucc] at h'
+    rw [Fin.succ_last] at hStep
     have ihH := ih (fun k => m k.castSucc) (fun j => ω j.castSucc) h'
     rw [Fin.castSucc_zero] at ihH
     rw [hStep, ihH]
@@ -227,9 +222,10 @@ private lemma exists_aux (n : ℕ) (m : Fin n → Mesh) (ω₀ : ℝ) :
     obtain ⟨ω', hω', h0'⟩ := ih (fun k => m k.castSucc)
     let ω : Fin (n + 2) → ℝ :=
       Fin.snoc (α := fun _ => ℝ) ω' ((m (Fin.last n)).ratio * ω' (Fin.last n))
-    refine ⟨ω, isNoSlip_succ_iff.mpr ⟨?_, ?_⟩, ?_⟩
-    · simpa only [ω, Fin.snoc_castSucc] using hω'
-    · simp only [ω, Fin.snoc_last, Fin.snoc_castSucc]
+    refine ⟨ω, Fin.forall_fin_succ'.mpr ⟨?_, ?_⟩, ?_⟩
+    · intro k
+      simpa only [ω, Fin.succ_castSucc, Fin.snoc_castSucc] using hω' k
+    · simp only [ω, Fin.succ_last, Fin.snoc_last, Fin.snoc_castSucc]
     · rw [← Fin.castSucc_zero, ← h0']
       simp only [ω, Fin.snoc_castSucc]
 
