@@ -71,6 +71,11 @@ example (s t : ℝ) (hs : 0 ≤ s) (ht : 0 ≤ t) (h₁ : s + t ≤ 4) (h₂ : 2
 example : ∃ p, symmetricEconomy.IsFreeDisposalEquilibrium p ∧ p = ![1 / 2, 1 / 2] :=
   symmetricEconomy_equilibrium_price
 
+example : symmetricEconomy.excessDemand ![1 / 2, 1 / 2] = 0 := by
+  funext l
+  rw [symmetricEconomy_excessDemand]
+  norm_num
+
 -- Free disposal is weaker than clearing: E2 has a unique equilibrium but no clearing price.
 example : (∃ p, E2.IsFreeDisposalEquilibrium p ∧ p = ![1, 0]) ∧
     ¬ ∃ p ∈ MathlibExt.Economics.ExchangeEquilibriumExistence.priceSimplex (Fin 2),
