@@ -1,7 +1,9 @@
 # The coefficientwise idempotent Chern-chain transgression
 
 Let $e_t\in M_r(A)$ be a C1 idempotent family on [0,1] whose entries and derivatives lie in a fixed finite-dimensional complex subspace of A. Put $a_t=\dot e_t(2e_t-I_r)$ and form the insertion in the matrix algebra before taking its chain trace:
+
 $$T(e_t,\dot e_t)=\operatorname{Tr}_{r,*}\bigl(I_{a_t}^{M_r(A)}\mathrm{Ch}^{M_r(A)}(e_t)\bigr).$$
+
 Then $\partial_t\mathrm{Ch}^{A}(e_t)=(b+B)T(e_t,\dot e_t)$ coefficientwise, where $\mathrm{Ch}^{A}(e_t)=\operatorname{Tr}_{r,*}\mathrm{Ch}^{M_r(A)}(e_t)$. Each component is an algebraic finite tensor expression; no topology on all of A is required.
 
 ## Proof sketch

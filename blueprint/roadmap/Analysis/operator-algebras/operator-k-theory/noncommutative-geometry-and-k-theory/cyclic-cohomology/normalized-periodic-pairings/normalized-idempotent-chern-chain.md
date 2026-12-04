@@ -1,7 +1,9 @@
 # The normalized idempotent Chern-chain coefficients
 
 Use the diagonal normalized chain model $C_n(A)=A\otimes(A/\mathbb C1)^{\otimes n}$. For a matrix idempotent e, write $p_n=\operatorname{Tr}_r(e,\ldots,e)_n$ and $q_n=\operatorname{Tr}_r(I_r,e,\ldots,e)_n$. Define the formal even coefficient family by $\mathrm{Ch}_0(e)=p_0$ and
+
 $$\mathrm{Ch}_{2m}(e)=(-1)^m\frac{(2m)!}{m!}(p_{2m}-\tfrac12q_{2m}), m\ge1.$$
+
 Every component is an algebraic tensor class; pairing this family with finite cochains is finite.
 
 ## Construction

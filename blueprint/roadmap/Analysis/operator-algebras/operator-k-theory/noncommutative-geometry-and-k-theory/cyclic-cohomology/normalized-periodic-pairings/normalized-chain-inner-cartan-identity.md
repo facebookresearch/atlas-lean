@@ -1,7 +1,9 @@
 # The inner Cartan identity in the adopted chain convention
 
 For a∈A define the chain insertion
+
 $$I_a(a_0,\ldots,a_n)=-\sum_{j=0}^n(-1)^j(a_0,\ldots,a_j,a,a_{j+1},\ldots,a_n),$$
+
 and $L_a$ by summing replacements of each slot with [a,a_j]. Then $bI_a+I_ab=L_a$ and $BI_a+I_aB=0$. The boundary is the standard one, with b(x,y)=xy−yx.
 
 ## Proof sketch

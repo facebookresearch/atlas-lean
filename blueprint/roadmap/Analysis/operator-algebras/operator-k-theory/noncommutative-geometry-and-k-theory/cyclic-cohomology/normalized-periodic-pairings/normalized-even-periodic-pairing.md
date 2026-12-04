@@ -1,7 +1,9 @@
 # The finite normalized even periodic pairing
 
 Let $\varphi=(\varphi_0,\varphi_2,\ldots)$ be a finite normalized even (b,B)-cocycle on a unital complex algebra A, and let $e\in M_r(A)$ be an idempotent. Define
+
 $$P_\varphi(e)=\varphi_{0,r}(e)+\sum_{m\ge1}(-1)^m\frac{(2m)!}{m!}\varphi_{2m,r}(e-\tfrac12I_r,e,\ldots,e).$$
+
 The sum is finite because phi has finite support. The degree-zero term uses e, and the positive terms retain e−I_r/2 in their initial slot.
 
 ## Construction
