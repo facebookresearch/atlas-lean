@@ -383,9 +383,8 @@ theorem IsSolution.hasDerivWithinAt_popD (h : IsSolution a b c d τC τD φx φp
   ring
 
 /-- **Frequency form of the population equations with strategy-dependent delays.** Let `τ_C ≥ 0`,
-let `p_C` and `p_D` be continuous on `[-τ_M, ∞)` with `p = p_C + p_D ≠ 0` there, and let them have,
-at every
-`t ≥ 0`, right derivatives `p_C'(t) = -p_C(t) + p_C(t - τ_C) U_C(x(t - τ_C))` and
+let `p_C` and `p_D` be continuous on `[-τ_M, ∞)` with `p = p_C + p_D ≠ 0` there, and let them
+have, at every `t ≥ 0`, right derivatives `p_C'(t) = -p_C(t) + p_C(t - τ_C) U_C(x(t - τ_C))` and
 `p_D'(t) = -p_D(t) + p_D(t - τ_D) U_D(x(t - τ_D))`, where `x = p_C / p`. Then the frequency
 `x = p_C / p` and the size `p` solve the system, with history `(x, p)` on `[-τ_M, 0]`.
 
@@ -537,7 +536,7 @@ private theorem delays_mem (hτC : 0 ≤ τC) (hτD : 0 ≤ τD) :
   · exact ⟨hτC, le_max_left _ _⟩
   · exact ⟨hτD, le_max_right _ _⟩
 
-/-- A solution with `0 ≤ x ≤ 1` and `p > 0` gives a solution `(x p, (1 - x) p)` of the population
+/- A solution with `0 ≤ x ≤ 1` and `p > 0` gives a solution `(x p, (1 - x) p)` of the population
 equation. -/
 private theorem IsSolution.isDelaySolution {x p : ℝ → ℝ}
     (h : IsSolution a b c d τC τD φx φp x p) (ha : 0 ≤ a) (hb : 0 ≤ b) (hc : 0 ≤ c)
@@ -756,8 +755,6 @@ history `(φ_x, φ_p)` be continuous on `[-τ_M, 0]`, with `0 ≤ φ_x ≤ 1` an
 `φ_p(0) > 0`. Then the system has a solution `(x, p)`, with `0 ≤ x(t) ≤ 1` and `p(t) > 0` for
 every `t ≥ 0`, and every solution with that history agrees with it on `[-τ_M, ∞)`.
 
-The condition `φ_p(0) > 0` cannot be dropped: the frequency equation divides by `p(0) = φ_p(0)`.
-
 Source: J. Miękisz and M. Bodnar, arXiv:2102.03823 (2021), Section II.A, Proposition 1, which
 assumes continuous nonnegative initial functions; the proof here is the step method of its
 proof. -/
@@ -781,9 +778,9 @@ end WellPosed
 /-- **Stationary-state function of the replicator dynamics with strategy-dependent delays.** For
 payoffs `a, b, c, d` and delays `τ_C, τ_D`, with `U_C = payoff a b` and `U_D = payoff c d`,
 `F(x) = (τ_C - τ_D)⁻¹ log (U_C(x) / U_D(x)) + 1 - U_D(x) ^ (τ_C / (τ_C - τ_D)) /`
-`U_C(x) ^ (τ_D / (τ_C - τ_D))`. It is written with Lean's `1 / 0 = 0`, `Real.log` and real powers
-`Real.rpow`; it is the formula of the source where `τ_C ≠ τ_D` and `U_C(x), U_D(x) > 0`, for
-instance for positive payoffs and `0 ≤ x ≤ 1`.
+`U_C(x) ^ (τ_D / (τ_C - τ_D))`, defined for all real arguments with Lean's `1 / 0 = 0`,
+`Real.log` and real powers `Real.rpow`; the formula of the source is the case `τ_C ≠ τ_D`,
+`U_C(x), U_D(x) > 0`.
 
 Source: J. Miękisz and M. Bodnar, arXiv:2102.03823 (2021), Section II.B, equation (13). -/
 noncomputable def stationaryFunction (a b c d τC τD x : ℝ) : ℝ :=
@@ -910,7 +907,7 @@ theorem IsSolution.balance {φx φp x p : ℝ → ℝ} (h : IsSolution a b c d �
   convert h3 using 1
   linear_combination (1 - xbar) * hbal
 
-/-- **Solutions at a stationary frequency solve `F = 0` and grow at the rate `λ`.** Let
+/-- **Stationary frequencies are zeros of `F`, and populations there grow at the rate `λ`.** Let
 `τ_C, τ_D ≥ 0` with `τ_C ≠ τ_D`, and let `xbar ∈ (0, 1)` have positive payoffs
 `U_C(xbar), U_D(xbar) > 0`. If a solution (for any history) has frequency `x(t) = xbar` for every
 `t ≥ 0`, then `F(xbar) = 0`, and with `λ = λ(xbar)` there are `m > 0` and `M` with
@@ -1266,8 +1263,9 @@ theorem stagHunt_stationaryFrequency (ha : 0 < a) (hβ : 0 < β) (hτC : 0 ≤ �
 
 /-- **A growing stag-hunt population at an interior stationary state needs `a > 1`.** In the stag
 hunt with payoffs `a, 0` to `C` and `β a, β a` to `D`, where `a > 0` and `0 < β ≤ 1`, and delays
-`τ_C, τ_D ≥ 0` with `τ_C ≠ τ_D`, let `x̄ > 0` be a zero of `F` (for `x̄ < 1` exactly an interior
-stationary frequency) with positive growth rate `λ(x̄) > 0`. Then `a β > 1`, and so `a > 1`.
+with `τ_D ≥ 0` and `τ_C ≠ τ_D`, let `x̄ > 0` be a zero of `F` (for `τ_C ≥ 0` and `x̄ < 1`, exactly
+an interior stationary frequency) with positive growth rate `λ(x̄) > 0`. Then `a β > 1`, and so
+`a > 1`.
 
 Source: J. Miękisz and M. Bodnar, arXiv:2102.03823 (2021), Section III.A, the inequality (16)
 and the case `τ_C < τ_D` after it. -/
