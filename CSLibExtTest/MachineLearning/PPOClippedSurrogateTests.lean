@@ -23,8 +23,8 @@ Closed checks of the clipped surrogate objective and its results. The four cases
 action `true` with advantage estimate `1`, then `false` with `-1`) has ratios `2θ` and `2(1 - θ)`;
 at `θ = 9/10` both terms are clipped, `L^CLIP = 1/5 < 4/5 = L^CPI`,
 `eventually_clipTerm_ratio_eq_and_hasFDerivAt` applies to both terms and
-`hasGradientAt_clipTerm_ratio` to the first, while the two surrogates agree at `θold` and have the
-same derivative there. The
+`hasGradientAt_clipTerm_ratio` to the first, while the two surrogates agree at `θold`, where, for
+every `D`, one has derivative `D` exactly when the other does. The
 almost-sure positivity of the old mass or density at sampled actions,
 `ae_forall_pos_of_map_eq_compProd`, is applied to a timestep sampled on the product space itself,
 where its hypotheses hold, with masses on `Bool` and the counting measure, with a probability mass
@@ -111,7 +111,7 @@ theorem continuous_ratio_bernoulli (t : Fin 2) :
   unfold ratio bernoulli
   fin_cases t <;> simp [acts] <;> fun_prop
 
--- So the surrogates have the same derivative at `θold = 1/2`.
+-- So, for every `D`, one surrogate has derivative `D` at `θold = 1/2` exactly when the other does.
 example (D : ℝ →L[ℝ] ℝ) :
     HasFDerivAt (clippedSurrogate bernoulli (1 / 2) (fun _ => ()) acts advs (1 / 5)) D (1 / 2) ↔
       HasFDerivAt (conservativeSurrogate bernoulli (1 / 2) (fun _ => ()) acts advs) D (1 / 2) :=
@@ -152,8 +152,8 @@ example :
 
 -- One timestep sampled on `Unit × A` itself, with the law `μ ⊗ₘ κ` for the constant kernel `κ`
 -- with density `f` with respect to `ν`, the state the first coordinate and the action the second:
--- the hypotheses of `ae_forall_pos_of_map_eq_compProd` hold, so almost surely `f > 0` at the
--- sampled action.
+-- the hypotheses of `ae_forall_pos_of_map_eq_compProd` hold, so `f > 0` at the sampled action for
+-- almost every sample.
 theorem ae_pos_sampled {A : Type*} [MeasurableSpace A] (ν : Measure A) {f : A → ℝ}
     (hf : Measurable f) (μ : Measure Unit) :
     ∀ᵐ ω ∂(μ ⊗ₘ Kernel.const Unit (ν.withDensity fun b => ENNReal.ofReal (f b))), 0 < f ω.2 := by
@@ -172,7 +172,7 @@ example (p : Bool → ℝ) (μ : Measure Unit) :
 
 -- A probability mass function `p` on `Bool` has as law the measure with density `p` with respect
 -- to the counting measure, so a policy given by mass functions meets the kernel hypothesis, and the
--- sampled action has positive mass almost surely.
+-- sampled action has positive mass for almost every sample.
 example (p : PMF Bool) (μ : Measure Unit) :
     ∀ᵐ ω ∂(μ ⊗ₘ Kernel.const Unit p.toMeasure), 0 < (p ω.2).toReal := by
   have hp : p.toMeasure = Measure.count.withDensity fun b => ENNReal.ofReal (p b).toReal := by
