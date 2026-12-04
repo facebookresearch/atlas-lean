@@ -1,7 +1,9 @@
 # The module-completion spectral sequence
 
 For any $E$-module spectrum $M$ there is a natural spectral sequence
+
 $$E_2^{s,t}=L_s(\pi_tM)\Longrightarrow\pi_{s+t}LM,$$
+
 with $E_2^{s,t}=0$ for $s>n$. It is conditionally and strongly convergent in the sense asserted by Rezk and the cited Hovey construction; no bounded-below hypothesis on $M$ is added.
 
 ## Proof sketch

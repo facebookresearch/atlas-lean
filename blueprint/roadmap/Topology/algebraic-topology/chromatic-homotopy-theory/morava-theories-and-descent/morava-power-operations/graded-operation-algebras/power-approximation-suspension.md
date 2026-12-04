@@ -1,7 +1,9 @@
 # Suspension maps for algebraic power approximation
 
 For q≥0 and m≥1, the diagonal sphere map gives a natural map $\Sigma^qLP_m(X)\to LP_m(\Sigma^qX)$ and hence
+
 $$E_q:\omega^{-q/2}\otimes T_m(N)\to T_m(\omega^{-q/2}\otimes N).$$
+
 The comparisons for successive suspensions, monad unit/substitution and mixed tensor products are coherent as in the cited diagrams.
 
 ## Proof sketch
