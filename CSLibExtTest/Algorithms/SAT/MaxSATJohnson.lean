@@ -15,14 +15,19 @@ import Mathlib.Tactic.NormNum
 
 namespace Cslib.Algorithms.SAT.MaxSAT.Johnson
 
-private def positive : Clause 1 := {(0, true)}
-private def negative : Clause 1 := {(0, false)}
-private def tautology : Clause 1 := {(0, false), (0, true)}
+private def positive : Finset (Lit 1) := {(0, true)}
+private def negative : Finset (Lit 1) := {(0, false)}
+private def tautology : Finset (Lit 1) := {(0, false), (0, true)}
 
 -- A one-variable tautology must not be scored as two independent literals.
 example : clausePotential tautology (fun _ => none) = 1 := by decide +kernel
 example : clausePotential positive (fun _ => none) = 1 / 2 := by decide +kernel
-example : clausePotential (∅ : Clause 0) (fun _ => none) = 0 := by decide +kernel
+example : clausePotential (∅ : Finset (Lit 0)) (fun _ => none) = 0 := by decide +kernel
+
+-- The factor counts misses rather than hits, at both fixed values and at the fair bit.
+example : factor positive (fun _ => some true) 0 = 0 ∧
+    factor positive (fun _ => some false) 0 = 1 ∧
+    factor positive (fun _ => none) 0 = 1 / 2 := by decide +kernel
 
 -- Decide both ways, and favor true on a tie. Multiplicity can break the tie.
 example : assign [positive] 0 = true := by decide +kernel
@@ -38,7 +43,7 @@ example : (step [positive] (fun _ => some false) 0).1 0 = some false ∧
 example : (sweep [positive] [0, 0] (fun _ => none)).2 = 2 := by decide +kernel
 example : (sweep ([] : Formula 0) (List.finRange 0) (fun _ => none)).2 = 0 := by decide +kernel
 
-private def both : Clause 2 := {(0, true), (1, true)}
+private def both : Finset (Lit 2) := {(0, true), (1, true)}
 
 example : clausePotential both (fun _ => none) = 3 / 4 := by decide +kernel
 example : clausePotential both (setBit (fun _ => none) 0 false) = 1 / 2 := by decide +kernel
@@ -46,7 +51,7 @@ example : clausePotential both (setBit (fun _ => none) 0 true) = 1 := by decide 
 
 -- Setting variable 0 to false satisfies the clause immediately. The resulting tie sets
 -- variable 1 to true. Reversing the order would instead give the bits true, false.
-private def twoNegative : Clause 2 := {(0, false), (1, false)}
+private def twoNegative : Finset (Lit 2) := {(0, false), (1, false)}
 
 example : assign [twoNegative] 0 = false ∧ assign [twoNegative] 1 = true := by decide +kernel
 
