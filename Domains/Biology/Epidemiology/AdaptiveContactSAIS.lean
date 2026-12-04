@@ -72,47 +72,46 @@ variable {ι : Type*} [Fintype ι]
 
 /-- **Mean-field AC-SAIS model: rate of change of the infection probabilities.** For contact
 matrices `wS`, `wA`, infection rate `β` and recovery rate `δ`, the right-hand side
-`-δ p i + β (1 - q i - p i) (wS p) i + β q i (wA p) i` of the equation for `ṗ i`, where `p` and
-`q` are the probabilities of being infected and alert. -/
+`-δ p i + β (1 - q i - p i) (wS p) i + β q i (wA p) i` of the equation for `ṗ i` (the source's
+Eq. (2)), where `p` and `q` are the probabilities of being infected and alert. -/
 def infectedRate (wS wA : Matrix ι ι ℝ) (β δ : ℝ) (p q : ι → ℝ) : ι → ℝ :=
   fun i => -δ * p i + β * (1 - q i - p i) * (wS *ᵥ p) i + β * q i * (wA *ᵥ p) i
 
 /-- **Mean-field AC-SAIS model: rate of change of the alert probabilities.** For contact
 matrices `wS`, `wA`, infection rate `β` and alerting rate `κ`, the right-hand side
-`κ (1 - q i - p i) (wS p) i - β q i (wA p) i` of the equation for `q̇ i`. -/
+`κ (1 - q i - p i) (wS p) i - β q i (wA p) i` of the equation for `q̇ i` (the source's
+Eq. (3)). -/
 def alertRate (wS wA : Matrix ι ι ℝ) (β κ : ℝ) (p q : ι → ℝ) : ι → ℝ :=
   fun i => κ * (1 - q i - p i) * (wS *ᵥ p) i - β * q i * (wA *ᵥ p) i
 
-/-- `p` and `q` are the probabilities of being infected and alert: `p i ≥ 0`, `q i ≥ 0` and
+/-- **States of the mean-field AC-SAIS model.** `p` and `q` are the probabilities of being
+infected and alert: `p i ≥ 0`, `q i ≥ 0` and
 `p i + q i ≤ 1` for every node `i`. -/
 def IsState (p q : ι → ℝ) : Prop :=
   ∀ i, 0 ≤ p i ∧ 0 ≤ q i ∧ p i + q i ≤ 1
 
-/-- `(p, q)` is an equilibrium of the mean-field AC-SAIS equations: both right-hand sides vanish
-at every node. -/
+/-- **Equilibria of the mean-field AC-SAIS model.** `(p, q)` is an equilibrium of the mean-field
+AC-SAIS equations: both right-hand sides vanish at every node. -/
 def IsEquilibrium (wS wA : Matrix ι ι ℝ) (β δ κ : ℝ) (p q : ι → ℝ) : Prop :=
   infectedRate wS wA β δ p q = 0 ∧ alertRate wS wA β κ p q = 0
 
 /-- **The threshold map of the AC-SAIS model.** For `κ̄ ≠ 0`,
-`F z i = (wA z) i (wS z) i / (κ̄ (wS z) i + (wA z) i)`, which is `0` when the denominator
-vanishes, and for `κ̄ = 0`, `F z = wS z`. -/
+`F z i = (wA z) i (wS z) i / (κ̄ (wS z) i + (wA z) i)` (the source's Eq. (9)), which is `0` when
+the denominator vanishes, and for `κ̄ = 0`, `F z = wS z`. -/
 noncomputable def thresholdMap (wS wA : Matrix ι ι ℝ) (κbar : ℝ) (z : ι → ℝ) : ι → ℝ :=
   if κbar = 0 then wS *ᵥ z
   else fun i => (wA *ᵥ z) i * (wS *ᵥ z) i / (κbar * (wS *ᵥ z) i + (wA *ᵥ z) i)
 
 -- Products with matrices with nonnegative entries.
-theorem mulVec_nonneg' {W : Matrix ι ι ℝ} (hW : ∀ i j, 0 ≤ W i j) {z : ι → ℝ} (hz : 0 ≤ z)
+private theorem mulVec_nonneg' {W : Matrix ι ι ℝ} (hW : ∀ i j, 0 ≤ W i j) {z : ι → ℝ} (hz : 0 ≤ z)
     (i : ι) : 0 ≤ (W *ᵥ z) i :=
   Finset.sum_nonneg fun j _ => mul_nonneg (hW i j) (hz j)
 
-theorem mulVec_pos_of {W : Matrix ι ι ℝ} (hW : ∀ i j, 0 ≤ W i j) {z : ι → ℝ} (hz : 0 ≤ z)
+private theorem mulVec_pos_of {W : Matrix ι ι ℝ} (hW : ∀ i j, 0 ≤ W i j) {z : ι → ℝ} (hz : 0 ≤ z)
     {i j : ι} (hij : 0 < W i j) (hj : 0 < z j) : 0 < (W *ᵥ z) i :=
   lt_of_lt_of_le (mul_pos hij hj)
     (Finset.single_le_sum (f := fun k => W i k * z k) (fun k _ => mul_nonneg (hW i k) (hz k))
       (Finset.mem_univ j))
-
-theorem mulVec_apply_eq (W : Matrix ι ι ℝ) (z : ι → ℝ) (i : ι) :
-    (W *ᵥ z) i = ∑ j, W i j * z j := rfl
 
 -- The map `F` is `wS z` at `κ̄ = 0` and the quotient formula wherever `(wA z) i > 0`.
 theorem thresholdMap_zero (wS wA : Matrix ι ι ℝ) : thresholdMap wS wA 0 = fun z => wS *ᵥ z := by
@@ -130,7 +129,7 @@ theorem thresholdMap_apply_of_pos (wS wA : Matrix ι ι ℝ) {κbar : ℝ} {z : 
 
 -- Scalar facts behind the concavity of `F`: with `D = κ s + a > 0`, `a s / D` is the minimum over
 -- `t` of `(t² a + (1 - t)² κ s) / κ`.
-theorem quot_le_quad {a s κ : ℝ} (ha : 0 ≤ a) (hs : 0 ≤ s) (hκ : 0 < κ) (t : ℝ) :
+private theorem quot_le_quad {a s κ : ℝ} (ha : 0 ≤ a) (hs : 0 ≤ s) (hκ : 0 < κ) (t : ℝ) :
     a * s / (κ * s + a) ≤ (t ^ 2 * a + (1 - t) ^ 2 * (κ * s)) / κ := by
   rcases (add_nonneg (mul_nonneg hκ.le hs) ha).lt_or_eq with hD | hD
   · rw [div_le_div_iff₀ hD hκ]
@@ -140,7 +139,7 @@ theorem quot_le_quad {a s κ : ℝ} (ha : 0 ≤ a) (hs : 0 ≤ s) (hκ : 0 < κ)
   · rw [← hD, div_zero]
     positivity
 
-theorem exists_quot_eq_quad {a s κ : ℝ} (ha : 0 ≤ a) (hs : 0 ≤ s) (hκ : 0 < κ) :
+private theorem exists_quot_eq_quad {a s κ : ℝ} (ha : 0 ≤ a) (hs : 0 ≤ s) (hκ : 0 < κ) :
     ∃ t : ℝ, a * s / (κ * s + a) = (t ^ 2 * a + (1 - t) ^ 2 * (κ * s)) / κ := by
   rcases (add_nonneg (mul_nonneg hκ.le hs) ha).lt_or_eq with hD | hD
   · refine ⟨κ * s / (κ * s + a), ?_⟩
@@ -208,7 +207,7 @@ theorem isConcaveHomogeneous_thresholdMap {wS wA : Matrix ι ι ℝ} (hS : ∀ i
     simp only [mulVec_add, mulVec_smul]
 
 -- Continuity of `z ↦ (W z) i`.
-theorem continuous_mulVec_apply (W : Matrix ι ι ℝ) (i : ι) :
+private theorem continuous_mulVec_apply (W : Matrix ι ι ℝ) (i : ι) :
     Continuous fun z : ι → ℝ => (W *ᵥ z) i :=
   continuous_finsetSum _ fun j _ => continuous_const.mul (continuous_apply j)
 
@@ -273,7 +272,7 @@ theorem satisfiesC2_thresholdMap [DecidableEq ι] {wS wA : Matrix ι ι ℝ}
 
 omit [Fintype ι] in
 -- Under M-connectivity, on at least two nodes, every node is acted on in both layers.
-theorem exists_pos_both [Nontrivial ι] {wS wA : Matrix ι ι ℝ} (hM : IsMConnected wS wA)
+private theorem exists_pos_both [Nontrivial ι] {wS wA : Matrix ι ι ℝ} (hM : IsMConnected wS wA)
     (i : ι) : ∃ j₁ j₂, 0 < wS i j₁ ∧ 0 < wA i j₂ := by
   obtain ⟨k, hk⟩ := exists_ne i
   have hJ : ({i}ᶜ : Set ι).Nonempty := ⟨k, hk⟩
@@ -285,7 +284,7 @@ theorem exists_pos_both [Nontrivial ι] {wS wA : Matrix ι ι ℝ} (hM : IsMConn
   subst hi'
   exact ⟨j₁, j₂, h₁, h₂⟩
 
-theorem mulVec_pos_both [Nontrivial ι] {wS wA : Matrix ι ι ℝ} (hS : ∀ i j, 0 ≤ wS i j)
+private theorem mulVec_pos_both [Nontrivial ι] {wS wA : Matrix ι ι ℝ} (hS : ∀ i j, 0 ≤ wS i j)
     (hA : ∀ i j, 0 ≤ wA i j) (hM : IsMConnected wS wA) {p : ι → ℝ} (hp : ∀ i, 0 < p i)
     (i : ι) : 0 < (wS *ᵥ p) i ∧ 0 < (wA *ᵥ p) i := by
   obtain ⟨j₁, j₂, h₁, h₂⟩ := exists_pos_both hM i
