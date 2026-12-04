@@ -42,7 +42,8 @@ example :
     Polynomial.map_zero, Polynomial.map_one, eq_intCast, Int.cast_natCast,
     map_add, map_mul, map_zero, map_one, RatFunc.algebraMap_C, RatFunc.algebraMap_X,
     map_natCast]
-  norm_num
+  have h2 : (2 : RatFunc ℚ) ≠ 0 := two_ne_zero
+  field_simp [h2]
   ring
 
 example :
@@ -104,7 +105,8 @@ example :
     Polynomial.map_mul, Polynomial.map_C, Polynomial.map_X, Polynomial.map_ofNat,
     eq_intCast, Int.cast_natCast, map_mul, map_ofNat, RatFunc.algebraMap_C,
     RatFunc.algebraMap_X, map_natCast]
-  norm_num
+  have h2 : (2 : RatFunc ℚ) ≠ 0 := two_ne_zero
+  field_simp [h2]
   ring
 
 -- Negative test for `lucasPolyGenFun_mem_intPoly_iff`: `q = 1` does not yield an integer poly.
