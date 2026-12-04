@@ -17,10 +17,11 @@ import Mathlib.Algebra.Order.BigOperators.Group.Finset
 /-!
 # Separate posted prices and a pure bundle for two goods
 
-Separate posted-price revenue depends only on the two marginal laws; the bundle tail uses
-the joint law. Neither calculation assumes independence. The weights represent a probability
-law when they are nonnegative and sum to one, and goods have nonnegative values. The finite-sum
-identity itself holds for real weights. A buyer whose value equals the posted price buys.
+Separate posted-price revenue depends only on the two marginal laws; bundle revenue depends on
+how often the sum of the two values reaches the bundle price. No independence is assumed. Both
+objectives are weighted payment totals for arbitrary real weights. They are expected revenues
+when the weights are nonnegative and sum to one. A buyer buys at equality. The attainment
+results below require nonnegative weights but do not require normalization or nonnegative values.
 
 Source: Hart and Nisan, *Approximate Revenue Maximization with Multiple Items*,
 arXiv:1204.1846v2, §§1–2 (separate and bundled auctions).
@@ -34,15 +35,18 @@ open FiniteMonopolyRevenue
 
 variable {X Y : Type*} [Fintype X] [Fintype Y]
 
-/-- Revenue of separate posted prices with joint weights `w`. -/
+/-- Sum, with weights `w x y`, of the two payments at separate prices `p` and `q`. A good is
+bought when its value reaches its price. For a probability law this is expected revenue. -/
 noncomputable def separate (w : X → Y → ℝ) (v : X → ℝ) (u : Y → ℝ) (p q : ℝ) : ℝ :=
   ∑ x, ∑ y, w x y * (postedPayment p (v x) + postedPayment q (u y))
 
-/-- Revenue of offering only the pair, at a single price. -/
+/-- Weighted payment total from selling both goods at `p`: a type pays `p` if its combined
+value is at least `p`, and zero otherwise. For a probability law this is expected revenue. -/
 noncomputable def bundled (w : X → Y → ℝ) (v : X → ℝ) (u : Y → ℝ) (p : ℝ) : ℝ :=
   ∑ x, ∑ y, w x y * postedPayment p (v x + u y)
 
-/-- Separate posted-price revenue is the sum of the marginal posted revenues. -/
+/-- At any separate prices, the joint weighted payment total equals the first good's payment
+weighted by the row sums plus the second good's payment weighted by the column sums. -/
 theorem separate_eq_marginal_sum (w : X → Y → ℝ) (v : X → ℝ) (u : Y → ℝ) (p q : ℝ) :
     separate w v u p q = (∑ x, (∑ y, w x y) * postedPayment p (v x)) +
       ∑ y, (∑ x, w x y) * postedPayment q (u y) := by
@@ -50,23 +54,26 @@ theorem separate_eq_marginal_sum (w : X → Y → ℝ) (v : X → ℝ) (u : Y �
   congr 1
   exact Finset.sum_comm
 
-/-- The attainable revenues from nonnegative separate prices. -/
+/-- Weighted totals attainable by posting two nonnegative prices, one for each good. -/
 def separateRevenues (w : X → Y → ℝ) (v : X → ℝ) (u : Y → ℝ) : Set ℝ :=
   {r | ∃ p q : ℝ, 0 ≤ p ∧ 0 ≤ q ∧ separate w v u p q = r}
 
-/-- The attainable revenues from one nonnegative price for the pair. -/
+/-- Weighted totals attainable by posting one nonnegative price for the pair. -/
 def bundleRevenues (w : X → Y → ℝ) (v : X → ℝ) (u : Y → ℝ) : Set ℝ :=
   {r | ∃ p : ℝ, 0 ≤ p ∧ bundled w v u p = r}
 
-/-- Best separate-pricing revenue for a finite joint law. -/
+/-- Supremum of the weighted totals over all nonnegative pairs of separate prices.
+For a joint probability law this is the separate posted-price revenue benchmark. -/
 noncomputable def srev (w : X → Y → ℝ) (v : X → ℝ) (u : Y → ℝ) : ℝ :=
   sSup (separateRevenues w v u)
 
-/-- Best pure-bundle revenue for a finite joint law. -/
+/-- Supremum of the weighted totals over all nonnegative prices for the pair.
+For a joint probability law this is the pure-bundling revenue benchmark. -/
 noncomputable def brev (w : X → Y → ℝ) (v : X → ℝ) (u : Y → ℝ) : ℝ :=
   sSup (bundleRevenues w v u)
 
-/-- Preserving both marginals preserves the entire separate-pricing revenue curve. -/
+/-- Two weight arrays with equal row sums and equal column sums give the same separate-sale
+payment total at every pair of prices. Neither array has to be a probability law. -/
 theorem separate_eq_of_marginals {w w' : X → Y → ℝ}
     (hx : ∀ x, ∑ y, w x y = ∑ y, w' x y) (hy : ∀ y, ∑ x, w x y = ∑ x, w' x y)
     (v : X → ℝ) (u : Y → ℝ) (p q : ℝ) : separate w v u p q = separate w' v u p q := by
@@ -83,8 +90,8 @@ private theorem scalar_bundle (w : X → Y → ℝ) (v : X → ℝ) (u : Y → �
   rw [← expectedPayment_postedPayment, expectedPayment, Fintype.sum_prod_type]
   rfl
 
-/-- For nonnegative weights the separate-price optimum is attained by a pair of marginal
-monopoly prices. No independence or positivity of all supported masses is required. -/
+/-- With nonnegative weights on finitely many type pairs, some nonnegative pair of separate
+prices attains the greatest weighted payment total. Independence is not required. -/
 theorem exists_greatest_separate (w : X → Y → ℝ) (hw : ∀ x y, 0 ≤ w x y) (v : X → ℝ)
     (u : Y → ℝ) : ∃ p q, 0 ≤ p ∧ 0 ≤ q ∧ IsGreatest (separateRevenues w v u)
       (separate w v u p q) := by
@@ -96,8 +103,8 @@ theorem exists_greatest_separate (w : X → Y → ℝ) (hw : ∀ x y, 0 ≤ w x 
   rintro _ ⟨p', q', hp', hq', rfl⟩
   simpa only [scalar_marginals] using add_le_add (hmax p' hp') (hmax' q' hq')
 
-/-- For nonnegative weights an optimal pure bundle price is attained, even with correlated
-coordinates. It sells also at equality. -/
+/-- With nonnegative weights on finitely many type pairs, some nonnegative bundle price attains
+the greatest weighted payment total over all nonnegative bundle prices. -/
 theorem exists_greatest_bundle (w : X → Y → ℝ) (hw : ∀ x y, 0 ≤ w x y) (v : X → ℝ)
     (u : Y → ℝ) : ∃ p, 0 ≤ p ∧ IsGreatest (bundleRevenues w v u) (bundled w v u p) := by
   obtain ⟨p, hp, _, hmax⟩ := exists_optimal_postedPrice (fun z : X × Y ↦ v z.1 + u z.2)
@@ -106,7 +113,8 @@ theorem exists_greatest_bundle (w : X → Y → ℝ) (hw : ∀ x y, 0 ≤ w x y)
   rintro _ ⟨p', hp', rfl⟩
   simpa only [scalar_bundle] using hmax p' hp'
 
-/-- The supremum over separate prices is itself an attainable revenue. -/
+/-- For finite type sets and nonnegative weights, some nonnegative pair of separate prices
+has weighted payment total exactly `srev w v u`. -/
 theorem srev_mem (w : X → Y → ℝ) (hw : ∀ x y, 0 ≤ w x y) (v : X → ℝ) (u : Y → ℝ) :
     srev w v u ∈ separateRevenues w v u := by
   obtain ⟨p, q, _, _, h⟩ := exists_greatest_separate w hw v u
@@ -114,7 +122,8 @@ theorem srev_mem (w : X → Y → ℝ) (hw : ∀ x y, 0 ≤ w x y) (v : X → �
   rw [h.isLUB.csSup_eq ⟨_, h.1⟩]
   exact h.1
 
-/-- The supremum over bundle prices is itself an attainable revenue. -/
+/-- For finite type sets and nonnegative weights, some nonnegative price for the pair
+has weighted payment total exactly `brev w v u`. -/
 theorem brev_mem (w : X → Y → ℝ) (hw : ∀ x y, 0 ≤ w x y) (v : X → ℝ) (u : Y → ℝ) :
     brev w v u ∈ bundleRevenues w v u := by
   obtain ⟨p, _, h⟩ := exists_greatest_bundle w hw v u

@@ -17,8 +17,9 @@ import Mathlib.Tactic.NormNum
 
 For each of the two i.i.d. laws, the examples compare against all nonnegative separate and
 bundle prices. Source: Hart and Nisan, *Approximate Revenue Maximization with Multiple Items*,
-arXiv:1204.1846v2, §1. A separate constructed example holds both marginals fixed and compares
-the bundle revenue at price two in a diagonal and an off-diagonal joint law.
+arXiv:1204.1846v2, §1. Signed weights of total one show why these totals need not be expected
+revenues. A final example fixes both marginals and compares the price-two bundle revenue in a
+diagonal and an off-diagonal joint law.
 -/
 
 namespace MathlibExtTest.GameTheory.MechanismDesign.TwoGoodPrices
@@ -75,6 +76,15 @@ example : IsGreatest (bundleRevenues fair low low) (3 / 4) := by
     norm_num [bundled, Fin.sum_univ_two, fair, low]
     unfold postedPayment
     split_ifs <;> linarith
+
+-- Total weight one is not enough for an expectation: a negative weight can make both
+-- weighted totals negative even though the prices and the receipts at each report are nonnegative.
+private def signedWeights (x y : Fin 2) : ℝ :=
+  if x = 0 ∧ y = 0 then 2 else if x = 1 ∧ y = 1 then -1 else 0
+
+example : (∑ x, ∑ y, signedWeights x y) = 1 ∧
+    separate signedWeights low low 1 1 = -2 ∧ bundled signedWeights low low 2 = -2 := by
+  norm_num [separate, bundled, Fin.sum_univ_two, signedWeights, low, postedPayment]
 
 private def diagonal (x y : Fin 2) : ℝ := if x = y then 1 / 2 else 0
 private def offDiagonal (x y : Fin 2) : ℝ := if x = y then 0 else 1 / 2
