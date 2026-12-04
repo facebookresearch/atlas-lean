@@ -47,7 +47,7 @@ open Finset
 
 variable {M : Type*}
 
-/-- **Fractionally subadditive (XOS) valuations.** Every bundle `S` has a supporting
+/-- **XOS valuations.** Every bundle `S` has a supporting
 nonnegative additive clause `w`: its sum on any bundle is at most the value of that bundle,
 and its sum on `S` is the value of `S`. Over a finite set of goods this is the same as being
 the maximum of a finite nonempty family of nonnegative additive clauses (`isXOS_iff_eq_sup'`).
@@ -71,10 +71,11 @@ theorem IsXOS.monotone {v : Finset M → ℝ} (h : IsXOS v) : Monotone v := by
 /-- **XOS valuations are maxima of finitely many nonnegative additive clauses.** Over a finite
 set of goods, `v` is XOS iff it is the pointwise maximum of a finite nonempty family `W` of
 nonnegative additive clauses. -/
-theorem isXOS_iff_eq_sup' [Fintype M] {v : Finset M → ℝ} :
+theorem isXOS_iff_eq_sup' [Finite M] {v : Finset M → ℝ} :
     IsXOS v ↔ ∃ (W : Finset (M → ℝ)) (hW : W.Nonempty), (∀ w ∈ W, ∀ j, 0 ≤ w j) ∧
       ∀ S : Finset M, v S = W.sup' hW fun w => ∑ j ∈ S, w j := by
   classical
+  let _ := Fintype.ofFinite M
   constructor
   · intro h
     choose w hw0 hwle hweq using h
