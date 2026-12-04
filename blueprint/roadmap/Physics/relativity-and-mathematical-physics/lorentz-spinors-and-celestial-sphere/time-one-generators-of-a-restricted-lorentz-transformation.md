@@ -1,0 +1,35 @@
+# Time-one generators of a restricted Lorentz transformation
+
+**Theorem.** Let $L$ be a proper, time-orientation-preserving Lorentz transformation of four-dimensional Minkowski space. Which infinitesimal motions give $L$ at time one? We seek all $Y\in\mathfrak{so}(1,3)$ with $\exp Y=L$, not just their conjugacy classes. Write $q:SL_2(\mathbb C)\to SO_0(1,3)$ for the spin cover. Its differential $dq$ identifies the complex traceless matrices, regarded as a **real** Lie algebra, with $\mathfrak{so}(1,3)$. The lift mentioned below starts at $I$ and covers the path $t\mapsto\exp(tY)$ for $0\le t\le1$.
+
+- **Two invariant future null rays.** Choose a lift $A$ of $L$ and order its two eigenlines. Write $\lambda,\lambda^{-1}$ for the corresponding eigenvalues, let $H$ act by $+1,-1$ on those lines, and choose $\ell\in\mathbb C$ with $e^\ell=\lambda$. The generators are exactly $dq((\ell+k\pi i)H)$, one for each $k\in\mathbb Z$, without repetition. The lifted path ends at $A$ for even $k$ and at $-A$ for odd $k$.
+- **One invariant future null ray.** Exactly one lift has eigenvalue $+1$. Write it as $A=I+N$, where $N\ne0$ and $N^2=0$. Then $dq(N)$ is the unique generator, and its lift ends at $A$. In particular, a nonidentity null rotation is precisely the case of uniqueness.
+- **More than two invariant future null rays.** Here $L$ is the identity. Its generators are zero and all the elements $dq(P\,\operatorname{diag}(m\pi i,-m\pi i)P^{-1})$ with $m$ a positive integer and $P\in GL_2(\mathbb C)$. Each $m$ labels one conjugacy class of spin logarithms; **every member** of that class gives a generator. The lifted path ends at $(-1)^m I$. The path is a loop downstairs for every $m$, but upstairs only for even $m$; zero gives the constant path.
+
+## Proof
+
+A future null ray is represented by $vv^*$, with $v\in\mathbb C^2\setminus\{0\}$. The spin action sends it to $(Av)(Av)^*$. Thus the ray is invariant exactly when $\mathbb Cv$ is an eigenline of $A$. The ray need not be fixed pointwise: $Av=\lambda v$ scales its representative by $|\lambda|^2$. A nonscalar lift has either two distinct eigenlines or one defective eigenline; more than two forces a scalar lift $\pm I$. On Hermitian matrices $dq(X)$ acts by $S\mapsto XS+SX^*$. Naturality of the exponential gives $q(\exp(tX))=\exp(t\,dq(X))$. It therefore suffices to take **all** the complex matrix logarithms of $A$ and of $-A$, then keep just those of trace zero.
+
+For completeness use Gantmacher's all-logarithms theorem, in the form stated by Yue, Thunberg and Gonçalves (Theorem 2). In a Jordan basis of an invertible complex matrix, choose a logarithm for each Jordan block, with an independent integer branch on each block. Conjugating those block-diagonal logarithms by **all invertible matrices commuting with the Jordan form** gives every logarithm. This is not a choice of principal branch. We apply the theorem to each of the two fixed endpoints separately.
+
+With two eigenlines the eigenvalues of $A$ are distinct, so commuting conjugations preserve both lines and do not alter a diagonal logarithm. Trace zero pairs an entry $z$ on the first line with $-z$ on the second. At $A$, $z=\ell+2n\pi i$; at $-A$, $z=\ell+(2n+1)\pi i$. Thus the increment for **one lift** is $2\pi i$; the step $\pi i$ comes from taking the union. Injectivity of $dq$ gives distinct generators. Changing $\ell$ by $2n\pi i$ only reindexes the list.
+
+With one eigenline the determinant-one condition forces the repeated eigenvalue to be $+1$ or $-1$. Each lift has just one Jordan block. For a block $\mu I+K$ with $K^2=0$, its branch logarithms are $(\log\mu+2n\pi i)I+K/\mu$, unchanged by the allowed conjugations. For $I+N$ these are $N+2n\pi i I$; for $-I-N$ they are $N+(2n+1)\pi i I$. Only $N$ has trace zero. Conversely, the finite exponential series for a nilpotent matrix gives $\exp N=I+N$.
+
+At $I$ and $-I$ there are two equal *scalar* blocks. Their branches are independent and the commuting conjugators form the whole of $GL_2(\mathbb C)$. Trace zero pairs opposite even multiples of $\pi i$ at $I$ and opposite odd multiples at $-I$. The all-logarithms theorem leaves no extra nondiagonalizable case. For $m>0$, different $m$ give disjoint classes by their spectra. For fixed $m$, two choices $P,P'$ give the same matrix exactly when $P^{-1}P'$ is invertible diagonal. Exchanging the ordered eigenvalues does not require a second index $-m$. Exponentiation respects the change of basis, so these logarithms have the asserted scalar endpoints.
+
+## Depends on
+
+- [Lorentz transformations act on the celestial sphere by Möbius maps](celestial-sphere-mobius.md), for the spin cover, its two lifts and the identification of future null rays with complex lines.
+- [Lie groups: the exponential map, closed subgroups and maximal compact subgroups](../../../RepresentationTheory/lie-and-topological-representations/lie-groups-exponential-map-and-maximal-compact-subgroups.md), for the one-parameter motion generated by a Lie algebra element and its time-one value.
+
+## Proof depends on
+
+- [Exponential of a nilpotent matrix](../../../LinearAlgebra/determinants-and-matrix-identities/matrix-exponential/matrix-exp-eq-sum-of-is-nilpotent.md), for $\exp N=I+N$ when $N^2=0$.
+- [Intertwining passes to the exponential](../../../LinearAlgebra/determinants-and-matrix-identities/matrix-exponential/exp-mul-eq-mul-exp-of-mul-eq.md), applied to $(PDP^{-1})P=PD$ to verify the exponentials of the conjugate representatives.
+
+## Sources
+
+- Z. Yue, J. Thunberg and J. Gonçalves, [“Inverse Problems for Matrix Exponential in System Identification: System Aliasing”](https://conservancy.umn.edu/server/api/core/bitstreams/ffbb97f1-8ee9-490a-8669-36d19426d182/content#page=603), *22nd International Symposium on Mathematical Theory of Networks and Systems* (2016), §II.A, Theorem 2 (Gantmacher), equations (1)–(3), pp. 207–208: all complex logarithms of an invertible matrix, including defective blocks and commuting conjugators. The lists above specialise this theorem to two spin lifts and impose trace zero.
+- F. Paulin, [*Introduction aux groupes de Lie pour la physique* (2023–2024), §3.5](https://www.imo.universite-paris-saclay.fr/~frederic.paulin/notescours/cours_centrale.pdf#page=89), Proposition 3.10(2)–(3), pp. 89–92 (cover and real differential); Corollary 3.12, Lemma 3.13 and the exponential diagram, pp. 93–95; Proposition 3.14 and Lemma 3.15, pp. 95–97 (invariant null lines and spin normal forms).
+- M. Casanellas, J. Fernández-Sánchez and J. Roca-Lacostena, [“The embedding problem for Markov matrices”](https://ddd.uab.cat/pub/pubmat/pubmat_a2023v67n1/pubmat_a2023v67n1p411.pdf#page=5), *Publicacions Matemàtiques* **67** (2023), 411–445, §2, Theorem 2.3 and Remarks 2.2 and 2.4(ii), p. 415: an equivalent description for diagonalizable endpoints, including the full commuting group at a scalar endpoint. The one-block defective case uses the preceding all-Jordan-forms theorem instead.
