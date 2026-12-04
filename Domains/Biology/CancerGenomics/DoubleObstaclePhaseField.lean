@@ -35,11 +35,11 @@ representative for the time traces, and space-time test functions that need not 
 
 ## Main results
 
-* `ae_sliceNorm_eq_zero_iff_of_variationalInequality`: if `u̲ᵢ < 0 < ûᵢ` for `i = 1, 2`, every
-  admissible control (an optimal one in particular), with a subgradient `l ∈ ∂g(u)` and adjoint
-  variables `p, r` (`h(φ) p, r ∈ L²(Q)`) satisfying the variational inequality, is directionally
-  sparse in time: `‖ū₁(t)‖ = 0 ↔ ‖h(φ̄(t)) p(t)‖ ≤ κ` and `‖ū₂(t)‖ = 0 ↔ ‖r(t)‖ ≤ κ` for almost
-  every `t`.
+* `ae_sliceNorm_eq_zero_iff_of_variationalInequality`: if `Ω` is bounded, `b₀ > 0`, `κ ≥ 0` and
+  `u̲ᵢ < 0 < ûᵢ` for `i = 1, 2`, then every admissible control `u` (an optimal one in particular)
+  with a subgradient `l ∈ ∂g(u)` and functions `φ, p, r` on `Q` with `h(φ) p, r ∈ L²(Q)` that
+  satisfy the variational inequality is directionally sparse in time:
+  `‖u₁(t)‖ = 0 ↔ ‖h(φ(t)) p(t)‖ ≤ κ` and `‖u₂(t)‖ = 0 ↔ ‖r(t)‖ ≤ κ` for almost every `t`.
 
 ## References
 
