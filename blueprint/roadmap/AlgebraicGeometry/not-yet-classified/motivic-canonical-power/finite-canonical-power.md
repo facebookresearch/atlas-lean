@@ -14,8 +14,8 @@ satisfies the finite power normalization on `U` and on every affine free quotien
 
 ## Construction
 
-Take the literal external n-fold cycle, descend uniquely through the free quotient, pull back by the repeated-X diagonal, and apply Construction5.1 using a complementary bundle. The source standard resolution makes the map a morphism of simplicial sheaves, and the Thom isomorphism produces its Tate target. Lemma5.2 proves independence of the complement.
+Take the literal external n-fold cycle, descend uniquely through the free quotient, pull back by the repeated-X diagonal, and apply Construction 5.1 using a complementary bundle. The source standard resolution makes the map a morphism of simplicial sheaves, and the Thom isomorphism produces its Tate target. Lemma 5.2 proves independence of the complement.
 
 ## Sources
 
-- Voevodsky, “Reduced power operations in motivic cohomology,” Publications Mathématiques de l’IHÉS 98 (2003), 1–57 — [source edition](https://www.numdam.org/item/PMIHES_2003__98__1_0.pdf), Constructions5.1,5.3, equation(5.2), Lemmas5.2,5.5–5.9.
+- Voevodsky, “Reduced power operations in motivic cohomology,” Publications Mathématiques de l’IHÉS 98 (2003), 1–57 — [source edition](https://www.numdam.org/item/PMIHES_2003__98__1_0.pdf), Constructions 5.1,5.3, equation(5.2), Lemmas 5.2,5.5–5.9.
