@@ -33,7 +33,9 @@ the epidemic runs with `σ = σ₀`.
 
 * `firstIntegral σ₀ x y = x e^{-σ₀ (x + y)}`: the first integral `μ` of the uncontrolled flow.
 * `finalSusceptibleOfFirstIntegral σ₀ m` and `finalSusceptible σ₀ x y`: the final susceptible
-  fraction `x∞ = -(1/σ₀) W₀(-σ₀ μ)`, the root in `(0, 1/σ₀]` of `x∞ e^{-σ₀ x∞} = μ`.
+  fraction `x∞ = -(1/σ₀) W₀(-σ₀ μ)`, set to `1/σ₀` when `σ₀ μ ≥ e^{-1}`; for `σ₀ > 0` and
+  `x, y > 0` it is the unique root in `(0, 1/σ₀)` of `x∞ e^{-σ₀ x∞} = μ(x, y)`
+  (`finalSusceptible_spec`, `eq_finalSusceptible`).
 * `IsAdmissibleControl σ₀ T σ`: `σ` is measurable with `σ(t) ∈ [0, σ₀]` for a.e. `t ∈ [0, T]`.
 * `IsControlledSolution γ T σ x y`: `(x, y)` solves the controlled system on `[0, T]` in integral
   (Carathéodory) form.
@@ -84,21 +86,19 @@ open MathlibExt.Biology.Epidemiology.SIR MetaMathlibExt
 /-! ### The first integral and the final susceptible fraction -/
 
 /-- **First integral of the SIR flow.** For a basic reproduction number `σ₀`, a susceptible
-fraction `x` and an infected fraction `y`, `μ(x, y) = x e^{-σ₀ (x + y)}`. It is constant along
-every solution of the uncontrolled SIR system `x' = -γ σ₀ x y`, `y' = γ σ₀ x y - γ y`.
+fraction `x` and an infected fraction `y`, `μ(x, y) = x e^{-σ₀ (x + y)}`.
 
 Source: Ketcheson, J. Math. Biol. 83 (2021) 7, Section 2.1 (the definition of `μ` before
 Eq. (5)). -/
 noncomputable def firstIntegral (σ₀ x y : ℝ) : ℝ :=
   x * exp (-(σ₀ * (x + y)))
 
-/-- **Final susceptible fraction as a function of the first integral.** For `σ₀ > 0` and a real
-`m` with `σ₀ m < e^{-1}`, this is `-(1/σ₀) W₀(-σ₀ m)`, where `W₀(u)` (for `u > -e^{-1}`) is the
-principal real branch of the Lambert W function: the unique preimage `w > -1` of `u` under the
-Lambert map `w ↦ w e^w` (`MetaMathlibExt.existsUnique_lambertMap_preimage`). If moreover
-`0 ≤ m`, it is the unique root in `[0, 1/σ₀]` of `z e^{-σ₀ z} = m`, and it is `< 1/σ₀`. For
-`σ₀ m ≥ e^{-1}` the value is `1/σ₀`: at the boundary `σ₀ m = e^{-1}` this is
-`-(1/σ₀) W₀(-e^{-1})`, the root `z = 1/σ₀`, and beyond it a convention.
+/-- **Final susceptible fraction as a function of the first integral.** For reals `σ₀` and `m`
+with `σ₀ m < e^{-1}`, the value is `-(1/σ₀) W₀(-σ₀ m)`, where `W₀(u)` (for `u > -e^{-1}`) is
+the principal real branch of the Lambert W function: the preimage `w > -1` of `u` under the
+Lambert map `w ↦ w e^w` chosen from `MetaMathlibExt.existsUnique_lambertMap_preimage`. For
+`σ₀ m ≥ e^{-1}` the value is set to `1/σ₀`. At `σ₀ = 0` the convention `x / 0 = 0` makes the
+value `0`.
 
 Source: Ketcheson, J. Math. Biol. 83 (2021) 7, Section 2.1, Eq. (5). -/
 noncomputable def finalSusceptibleOfFirstIntegral (σ₀ m : ℝ) : ℝ :=
@@ -106,13 +106,12 @@ noncomputable def finalSusceptibleOfFirstIntegral (σ₀ m : ℝ) : ℝ :=
     -(existsUnique_lambertMap_preimage _ h).exists.choose.1 / σ₀
   else 1 / σ₀
 
-/-- **Final susceptible fraction from a state.** For a basic reproduction number `σ₀ > 0`,
-`x∞(x, y) = -(1/σ₀) W₀(-σ₀ μ(x, y))` with `μ(x, y) = x e^{-σ₀ (x + y)}` (`firstIntegral`) and
-`W₀` the principal real branch of the Lambert W function. For `x > 0`, `y > 0` it is the unique
-root in `(0, 1/σ₀)` of `x∞ e^{-σ₀ x∞} = μ(x, y)` (`finalSusceptible_spec`,
-`eq_finalSusceptible`), and the uncontrolled SIR flow from `(x, y)` has `x(t) → x∞(x, y)`
-(`tendsto_finalSusceptible_of_isSolution`). The conventions of `finalSusceptibleOfFirstIntegral`
-apply outside this range.
+/-- **Final susceptible fraction from a state.** For a basic reproduction number `σ₀`, a
+susceptible fraction `x` and an infected fraction `y`,
+`x∞(x, y) = finalSusceptibleOfFirstIntegral σ₀ μ(x, y)` with `μ(x, y) = x e^{-σ₀ (x + y)}`
+(`firstIntegral`): `x∞(x, y) = -(1/σ₀) W₀(-σ₀ μ(x, y))` when `σ₀ μ(x, y) < e^{-1}`, with `W₀`
+the principal real branch of the Lambert W function, and the conventions of
+`finalSusceptibleOfFirstIntegral` otherwise.
 
 Source: Ketcheson, J. Math. Biol. 83 (2021) 7, Section 2.1, Eq. (5). -/
 noncomputable def finalSusceptible (σ₀ x y : ℝ) : ℝ :=
@@ -326,8 +325,8 @@ theorem eq_finalSusceptible {σ₀ x y z : ℝ} (hσ₀ : 0 < σ₀) (hz : z ∈
     (h : z * exp (-(σ₀ * z)) = firstIntegral σ₀ x y) : z = finalSusceptible σ₀ x y := by
   rw [finalSusceptible, ← h, finalSusceptibleOfFirstIntegral_mul_exp hσ₀ hz]
 
-/-- **Lambert W form of the final susceptible fraction of a state.** For `σ₀ > 0`, `x > 0` and
-`y > 0`, `w = -σ₀ x∞(x, y)` satisfies `w > -1` and `w e^w = -σ₀ μ(x, y)`; that is,
+/-- **Lambert W form of the final susceptible fraction of a state.** For `σ₀ > 0`, any real `x`
+and `y > 0`, `w = -σ₀ x∞(x, y)` satisfies `w > -1` and `w e^w = -σ₀ μ(x, y)`; that is,
 `x∞(x, y) = -(1/σ₀) W₀(-σ₀ μ(x, y))` with `W₀` the principal real branch of the Lambert W
 function (`MetaMathlibExt.existsUnique_lambertMap_preimage`).
 
@@ -417,9 +416,9 @@ theorem hasDerivWithinAt_firstIntegral {σ₀ γ s t : ℝ} {x y : ℝ → ℝ} 
   convert this using 1
   ring
 
-/-- **The first integral never decreases under an admissible control value.** Under the
-hypotheses of `hasDerivWithinAt_firstIntegral`, with `x(t) ≥ 0`, `y(t) ≥ 0` and `s ≤ σ₀`, the
-derivative `γ y(t) (σ₀ - s) μ(x(t), y(t))` of the first integral is nonnegative (for `γ ≥ 0`). -/
+/-- **The first integral never decreases under an admissible control value.** For `γ ≥ 0`,
+`x ≥ 0`, `y ≥ 0` and `s ≤ σ₀`, the rate `γ y (σ₀ - s) μ(x, y)` of
+`hasDerivWithinAt_firstIntegral` is nonnegative. -/
 theorem firstIntegral_deriv_nonneg {σ₀ γ s x y : ℝ} (hγ : 0 ≤ γ) (hx : 0 ≤ x) (hy : 0 ≤ y)
     (hs : s ≤ σ₀) : 0 ≤ γ * y * (σ₀ - s) * firstIntegral σ₀ x y :=
   mul_nonneg (mul_nonneg (mul_nonneg hγ hy) (sub_nonneg.2 hs))
@@ -429,7 +428,8 @@ theorem firstIntegral_deriv_nonneg {σ₀ γ s x y : ℝ} (hγ : 0 ≤ γ) (hx :
 `x, y` be differentiable at `t` (within a set `u`) with the controlled SIR derivatives for the
 control value `s = σ(t)`: `x'(t) = -γ s x(t) y(t)`, `y'(t) = γ s x(t) y(t) - γ y(t)`, where
 `x(t) > 0` and `y(t) > 0`. Then `τ ↦ x∞(x(τ), y(τ))` has derivative
-`γ y(t) x∞ (σ₀ - s) / (1 - σ₀ x∞)` at `t`, with `x∞ = x∞(x(t), y(t)) < 1/σ₀`.
+`γ y(t) x∞ (σ₀ - s) / (1 - σ₀ x∞)` at `t`, with `x∞ = x∞(x(t), y(t))`, which is `< 1/σ₀` by
+`finalSusceptible_spec`.
 
 Source: Ketcheson, J. Math. Biol. 83 (2021) 7, Section 2.1, Eq. (8). -/
 theorem hasDerivWithinAt_finalSusceptible {σ₀ γ s t : ℝ} {x y : ℝ → ℝ} {u : Set ℝ}
@@ -456,8 +456,9 @@ theorem hasDerivWithinAt_finalSusceptible {σ₀ γ s t : ℝ} {x y : ℝ → �
     _ = γ * y t * z / (1 - σ₀ * z) * (σ₀ - s) := by rw [he, one_mul]; ring
 
 /-- **The final susceptible fraction never decreases under an admissible control value.** For
-`σ₀ > 0`, `γ ≥ 0`, `y > 0`, `0 < x∞ < 1/σ₀` and `s ≤ σ₀`, the rate
-`γ y x∞ (σ₀ - s) / (1 - σ₀ x∞)` of `hasDerivWithinAt_finalSusceptible` is nonnegative. -/
+`σ₀ > 0`, `γ ≥ 0`, `y ≥ 0`, `0 ≤ z < 1/σ₀` and `s ≤ σ₀`, the rate
+`γ y z (σ₀ - s) / (1 - σ₀ z)` of `hasDerivWithinAt_finalSusceptible`, with `z` in place of
+`x∞`, is nonnegative. -/
 theorem finalSusceptible_deriv_nonneg {σ₀ γ s y z : ℝ} (hσ₀ : 0 < σ₀) (hγ : 0 ≤ γ)
     (hy : 0 ≤ y) (hz : 0 ≤ z) (hz1 : z < 1 / σ₀) (hs : s ≤ σ₀) :
     0 ≤ γ * y * z / (1 - σ₀ * z) * (σ₀ - s) := by
@@ -469,8 +470,8 @@ theorem finalSusceptible_deriv_nonneg {σ₀ γ s y z : ℝ} (hσ₀ : 0 < σ₀
 /-! ### Admissible controls and controlled trajectories -/
 
 /-- **Admissible control.** A control on the window `[0, T]` with basic reproduction number `σ₀`
-is a measurable function `σ : ℝ → ℝ` with `0 ≤ σ(t) ≤ σ₀` for almost every `t ∈ [0, T]`; its
-values outside `[0, T]` play no role.
+is a measurable function `σ : ℝ → ℝ` with `0 ≤ σ(t) ≤ σ₀` for almost every `t ∈ [0, T]`; no
+bound is imposed outside `[0, T]`.
 
 Source: Ketcheson, J. Math. Biol. 83 (2021) 7, Section 2.2 (definition of an admissible
 control). -/
@@ -483,9 +484,9 @@ structure IsAdmissibleControl (σ₀ T : ℝ) (σ : ℝ → ℝ) : Prop where
 /-- **Controlled SIR trajectory.** `(x, y)` solves the controlled SIR system
 `x' = -γ σ(t) x y`, `y' = γ σ(t) x y - γ y` on `[0, T]` in integral (Carathéodory) form: `x` and
 `y` are continuous on `[0, T]` and, for every `t ∈ [0, T]`,
-`x(t) = x(0) - ∫₀ᵗ γ σ x y` and `y(t) = y(0) + ∫₀ᵗ (γ σ x y - γ y)`; for an admissible control
-the integrands are integrable on `[0, T]` (`IsAdmissibleControl.intervalIntegrable`). Values
-outside `[0, T]` play no role.
+`x(t) = x(0) - ∫₀ᵗ γ σ x y` and `y(t) = y(0) + ∫₀ᵗ (γ σ x y - γ y)`. These are Lean interval
+integrals, which are `0` when the integrand is not integrable on `(0, t]`. No condition is
+imposed outside `[0, T]`.
 
 Source: Ketcheson, J. Math. Biol. 83 (2021) 7, Section 1, Eq. (2). -/
 structure IsControlledSolution (γ T : ℝ) (σ x y : ℝ → ℝ) : Prop where
@@ -493,9 +494,9 @@ structure IsControlledSolution (γ T : ℝ) (σ x y : ℝ → ℝ) : Prop where
   continuousOn_susceptible : ContinuousOn x (Icc 0 T)
   /-- The infected fraction is continuous on `[0, T]`. -/
   continuousOn_infected : ContinuousOn y (Icc 0 T)
-  /-- Susceptibles are infected at rate `γ σ x y`. -/
+  /-- `x(t) = x(0) - ∫₀ᵗ γ σ x y` for `t ∈ [0, T]`. -/
   susceptible_eq : ∀ t ∈ Icc 0 T, x t = x 0 - ∫ s in (0 : ℝ)..t, γ * σ s * x s * y s
-  /-- Infected individuals gain new infections and recover at rate `γ`. -/
+  /-- `y(t) = y(0) + ∫₀ᵗ (γ σ x y - γ y)` for `t ∈ [0, T]`. -/
   infected_eq : ∀ t ∈ Icc 0 T, y t = y 0 + ∫ s in (0 : ℝ)..t, (γ * σ s * x s * y s - γ * y s)
 
 /-- **Admissible controls are integrable.** For `T ≥ 0`, an admissible control on `[0, T]` is
@@ -723,21 +724,19 @@ end IsControlledSolution
 /-! ### The switching time -/
 
 /-- **Switching threshold.** For a basic reproduction number `σ₀`, a recovery rate `γ` and an
-intervention window `[0, T]`, the threshold at time `t < T` is
-`θ(t) = 1 / (σ₀ (1 - e^{-γ (T - t)}))`. For `σ₀ > 0` and `γ > 0` it is positive, strictly
-increasing in `t` and tends to `∞` as `t → T`. At `t = T` the convention `1 / 0 = 0` gives
-`θ(T) = 0`, which is not that limit.
+intervention window `[0, T]`, the threshold at a real time `t` is
+`θ(t) = 1 / (σ₀ (1 - e^{-γ (T - t)}))`. When the denominator is `0` (that is, `σ₀ = 0`,
+`γ = 0` or `t = T`), the convention `1 / 0 = 0` gives `θ(t) = 0`.
 
 Source: Ketcheson, J. Math. Biol. 83 (2021) 7, Section 3, Theorem 3, Eqs. (21)–(22). -/
 noncomputable def switchingThreshold (σ₀ γ T t : ℝ) : ℝ :=
   1 / (σ₀ * (1 - exp (-(γ * (T - t)))))
 
-/-- **Switching time of the single-switch control.** Given the uncontrolled susceptible
-trajectory `x(t) = x(t; σ₀, x₀, y₀)`, a time `t*` is the switching time when either
-`x(0) ≤ 1 / (σ₀ (1 - e^{-γ T}))` and `t* = 0`, or `x(0) > 1 / (σ₀ (1 - e^{-γ T}))`,
-`t* ∈ (0, T)` and `x(t*) = 1 / (σ₀ (1 - e^{-γ (T - t*)}))`
-(`switchingThreshold`). For the uncontrolled SIR flow it exists and is unique
-(`existsUnique_isSwitchingTime`).
+/-- **Switching time of the single-switch control.** For a function `x : ℝ → ℝ` (in the source,
+the uncontrolled susceptible trajectory `x(t; σ₀, x₀, y₀)`), a time `t*` is a switching time when
+either `x(0) ≤ 1 / (σ₀ (1 - e^{-γ T}))` and `t* = 0`, or `x(0) > 1 / (σ₀ (1 - e^{-γ T}))`,
+`t* ∈ (0, T)` and `x(t*) = 1 / (σ₀ (1 - e^{-γ (T - t*)}))`. The thresholds are
+`switchingThreshold`, with its convention `1 / 0 = 0`.
 
 Source: Ketcheson, J. Math. Biol. 83 (2021) 7, Section 3, Theorem 3, Eqs. (21)–(22). -/
 def IsSwitchingTime (σ₀ γ T : ℝ) (x : ℝ → ℝ) (t : ℝ) : Prop :=
@@ -837,8 +836,9 @@ theorem existsUnique_isSwitchingTime {γ σ₀ T : ℝ} {S I R : ℝ → ℝ}
     · have hg' : g t' = 0 := (eq_switchingThreshold_iff hσ₀ hγ ht'm.2).1 hS'
       exact hanti.injOn (Ioo_subset_Icc_self ht'm) (Ioo_subset_Icc_self ht) (hg'.trans hgt.symm)
 
-/-- **No interior crossing below the threshold.** Under the hypotheses of
-`existsUnique_isSwitchingTime`, if `S(0) ≤ 1 / (σ₀ (1 - e^{-γ T}))`, then
+/-- **No interior crossing below the threshold.** Let `(S, I, R)` solve the uncontrolled SIR
+system (`IsSolution (γ * σ₀) γ 1 S I R`) with `γ > 0`, `σ₀ > 0`, `S(0) > 0` and `I(0) > 0`, and
+let `T > 0`. If `S(0) ≤ 1 / (σ₀ (1 - e^{-γ T}))`, then
 `S(t) < 1 / (σ₀ (1 - e^{-γ (T - t)}))` for every `t ∈ (0, T)`, so the switching time is `0`.
 
 Source: Ketcheson, J. Math. Biol. 83 (2021) 7, Section 3, proof of Theorem 3. -/
@@ -875,9 +875,9 @@ theorem isAdmissibleControl_singleSwitchControl {σ₀ : ℝ} (hσ₀ : 0 ≤ σ
     · exact ⟨hσ₀, le_rfl⟩
     · exact ⟨le_rfl, hσ₀⟩
 
-/-- **Single-switch objective.** For the uncontrolled infected trajectory `y`, the value
-`I(τ) = (σ₀/γ) y(τ) (1 - e^{-γ (T - τ)})` of `∫₀ᵀ y (σ₀ - σ)` for the single-switch control with
-switch at `τ` (`IsControlledSolution.integral_singleSwitch`).
+/-- **Single-switch objective.** For a function `y : ℝ → ℝ` (in the source, the uncontrolled
+infected trajectory) and a switch time `τ`, `I(τ) = (σ₀/γ) y(τ) (1 - e^{-γ (T - τ)})`. At
+`γ = 0` the convention `x / 0 = 0` gives `I(τ) = 0`.
 
 Source: Ketcheson, J. Math. Biol. 83 (2021) 7, Section 3, proof of Theorem 3 (the formula
 for `I`). -/
@@ -951,8 +951,9 @@ theorem IsControlledSolution.integral_singleSwitch {σ₀ γ T τ : ℝ} {x y : 
   simp only [sub_self, mul_zero, neg_zero, exp_zero]
   ring
 
-/-- **Value of a single-switch control.** Under the hypotheses of
-`IsControlledSolution.integral_singleSwitch`, the first integral at the end of the window is
+/-- **Value of a single-switch control.** Let `(x, y)` be a controlled trajectory on `[0, T]`
+for the single-switch control with switch at `τ ∈ [0, T]`, with `σ₀ ≥ 0` and `γ > 0`. Then the
+first integral at the end of the window is
 `μ(x(T), y(T)) = μ(x(0), y(0)) e^{σ₀ y(τ) (1 - e^{-γ (T - τ)})}`.
 
 Source: Ketcheson, J. Math. Biol. 83 (2021) 7, Section 3, proof of Theorem 3. -/
@@ -986,7 +987,7 @@ theorem hasDerivAt_singleSwitchIntegral {γ σ₀ T τ : ℝ} {S I R : ℝ → �
 
 /-- **The derivative of the single-switch objective vanishes only at the switching time.** Let
 `(S, I, R)` solve the uncontrolled SIR system (`IsSolution (γ * σ₀) γ 1 S I R`) with `γ > 0`,
-`σ₀ > 0`, `S(0) > 0`, `I(0) > 0`, and let `T > 0`. For `τ ∈ (0, T)`, the derivative
+`σ₀ > 0`, `S(0) > 0` and `I(0) > 0`. For `τ ∈ (0, T)`, the derivative
 `σ₀ I(τ) [σ₀ S(τ) (1 - e^{-γ (T - τ)}) - 1]` of `hasDerivAt_singleSwitchIntegral`
 vanishes iff `τ` is the switching time (`IsSwitchingTime`).
 
@@ -1066,10 +1067,11 @@ theorem singleSwitchIntegral_lt_of_isSwitchingTime {γ σ₀ T tstar τ : ℝ}
     exact hanti' ⟨le_rfl, htT.le⟩ ⟨hgt'.le, hτ.2⟩ hgt'
 
 /-- **The single-switch trajectory.** Let `(S, I, R)` solve the uncontrolled SIR system
-(`IsSolution (γ * σ₀) γ 1 S I R`) and let `τ ∈ [0, T]`. Then the single-switch control with
-switch at `τ` has a controlled trajectory `(x, y)` on `[0, T]` that follows the uncontrolled flow
-until `τ` and then stays at `x = S(τ)` while `y` decays: `x(t) = S(t)`, `y(t) = I(t)` for
-`t ∈ [0, τ]`, and `x(t) = S(τ)`, `y(t) = I(τ) e^{-γ (t - τ)}` for `t ∈ [τ, T]`.
+(`IsSolution (γ * σ₀) γ 1 S I R`), let `σ₀ ≥ 0` and let `τ ∈ [0, T]`. Then the single-switch
+control with switch at `τ` has a controlled trajectory `(x, y)` on `[0, T]` that follows the
+uncontrolled flow until `τ` and then stays at `x = S(τ)` while `y` decays: `x(t) = S(t)`,
+`y(t) = I(t)` for `t ∈ [0, τ]`, and `x(t) = S(τ)`, `y(t) = I(τ) e^{-γ (t - τ)}` for
+`t ∈ [τ, T]`.
 
 Source: Ketcheson, J. Math. Biol. 83 (2021) 7, Section 3 (proof of Lemma 4: the `σ = 0`
 segments travel straight down). -/
