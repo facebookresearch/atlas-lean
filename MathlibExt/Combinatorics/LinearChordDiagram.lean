@@ -90,9 +90,7 @@ def chord (c : D.chords) : Chord ℕ :=
 of the adjacency matrix of the intersection graph $G$ of $D$ (the crossing graph of its chords,
 `crossingGraph D.chord`),
 $\gamma(D) = \tfrac12 \operatorname{rank}_{\mathbb{Z}/2} \operatorname{Adj}(G)$, where the
-division is that of `ℕ`. When $G$ is acyclic, the rank is $2\beta(G)$, twice the vertex cover
-number of $G$ (`SimpleGraph.IsAcyclic.rank_adjMatrix`), so the division is exact and
-$\gamma(D) = \beta(G)$ (`genus_eq_vertexCoverNum_of_isAcyclic`). -/
+division is that of `ℕ`. -/
 noncomputable def genus : ℕ :=
   ((crossingGraph D.chord).adjMatrix (ZMod 2)).rank / 2
 

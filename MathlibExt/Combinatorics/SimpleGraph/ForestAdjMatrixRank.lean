@@ -31,6 +31,12 @@ unit vector at `u`, the column of `u` has entry `1` at `v` and `0` at `u`, and e
 changes by a multiple of the column of `v`. Ibrahim and Moore (arXiv:2512.19939, Theorem 2.6)
 prove the case of intersection graphs of chord diagrams over `ℤ/2` by a similar induction on
 leaves.
+
+Background: over the real numbers, Cvetković and Gutman (*Mat. Vesnik* 9 (1972) 141–150) proved
+that a tree on `n` vertices whose maximum matchings have `ν` edges has nullity `n - 2ν`, that is,
+rank `2ν` (Gutman and Borovićanin, *Nullity of graphs: an updated survey*, in *Selected Topics on
+Applications of Graph Spectra*, Zb. Rad. (Beogr.) 14(22) (2011) 137–154, Theorem 1); in a
+bipartite graph `ν` is the vertex cover number, by Kőnig's theorem.
 -/
 
 @[expose] public section
@@ -231,14 +237,7 @@ private lemma rank_adjMatrix_eq_deleteIncidenceSet_add_two [DecidableRel G.Adj] 
 /-- **Rank of the adjacency matrix of a forest.** For every finite acyclic simple graph $G$ and
 every field $K$, the rank over $K$ of the adjacency matrix of $G$ is twice the vertex cover number
 $\beta(G)$, the least number of vertices meeting every edge:
-$\operatorname{rank}_K \operatorname{Adj}(G) = 2\beta(G)$.
-
-Background, not part of this statement and not proved here: over the real numbers, Cvetković
-and Gutman (*Mat. Vesnik* 9 (1972) 141–150) proved that a tree on $n$ vertices whose maximum
-matchings have $\nu$ edges has nullity $n - 2\nu$, that is, rank $2\nu$ (Gutman and Borovićanin,
-*Nullity of graphs: an updated survey*, in *Selected Topics on Applications of Graph Spectra*,
-Zb. Rad. (Beogr.) 14(22) (2011) 137–154, Theorem 1); in a bipartite graph $\nu = \beta(G)$ by
-Kőnig's theorem. -/
+$\operatorname{rank}_K \operatorname{Adj}(G) = 2\beta(G)$. -/
 theorem IsAcyclic.rank_adjMatrix [DecidableRel G.Adj] (hG : G.IsAcyclic) :
     ((G.adjMatrix K).rank : ℕ∞) = 2 * G.vertexCoverNum := by
   classical
