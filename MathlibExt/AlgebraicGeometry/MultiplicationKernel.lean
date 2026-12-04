@@ -22,17 +22,18 @@ Let `A` be an abelian scheme over a field `k`, `K/k` an extension, `A_K` the bas
 `n_{A_K}` multiplication by `n` on it.
 
 * `multiplicationKernel`: the kernel `A[n]` of `n_{A_K}`, as a scheme over `Spec K`;
-* `multiplicationKernelPointsEquiv`: its `K`-points are the `n`-torsion points `A_n(K)`
-  (`torsionPoints`);
+* `multiplicationKernelPointsEquiv`: the bijection between its `K`-points and the `n`-torsion
+  points `A_n(K)` (Mathlib's `AddSubgroup.torsionBy`, denoted `A_[n]` in this file),
+  `p ↦ p ≫ pullback.fst`, with inverse `a ↦ pullback.lift a (𝟙 _)`;
 * when `n_{A_K}` is finite (respectively étale), so is `A[n]` over `Spec K`, as a base change of
   `n_{A_K}` along the unit section.
 
-Main defines multiplication by `n` as the `n`-th power of the identity in the commutative group of
-endomorphisms; the instance that it is a homomorphism of group objects is proved here.
+Multiplication by `n` is the `n`-th power of the identity in the commutative group of
+endomorphisms (`AbelianScheme.multiplication`); the instance that it is a homomorphism of group
+objects is proved here.
 
-This is the first half of the reduction, in the proof of item 1 of the page "Multiplication by n as
-a Galois covering", of the Galois covering of multiplication by `n` to the isomorphism
-`A × A[n] ≅ A ×_A A` for the kernel of a homomorphism.
+The shear isomorphism of the kernel is used towards item 1 of the page "Multiplication by n as a
+Galois covering"; this file does not state that item.
 -/
 
 @[expose] public noncomputable section
@@ -101,6 +102,10 @@ attribute [local instance] Functor.monObjObj
 variable {k : Type} [Field k] (K : Type) [Field K] [Algebra k K]
   (A : AbelianScheme (Spec (.of k))) (n : ℤ)
 
+local notation "AK" => AbelianScheme.model (AbelianScheme.baseChange A (fieldMap k K))
+local notation "pt" => 𝟙_ (Over (Spec (CommRingCat.of K))) ⟶ AK
+local notation "A_[" n "]" => AddSubgroup.torsionBy (Additive (pt)) n
+
 -- Multiplication by `n`, the `n`-th power of the identity, is a homomorphism of group objects.
 instance isMonHom_multiplication :
     IsMonHom ((A.baseChange (fieldMap k K)).multiplication n) where
@@ -126,10 +131,11 @@ abbrev multiplicationKernel : Over (Spec (.of K)) :=
   pullback ((A.baseChange (fieldMap k K)).multiplication n)
     (MonObj.one : 𝟙_ (Over (Spec (.of K))) ⟶ (A.baseChange (fieldMap k K)).model)
 
-/-- **The `K`-points of `A[n]` are the `n`-torsion points** `A_n(K)`, through the inclusion
-`A[n] ⟶ A_K`. -/
+/-- **`K`-points of the kernel `A[n]` and `n`-torsion points.** The bijection between the
+`K`-points `p` of `A[n]` and the `n`-torsion points `A_n(K)` of `A_K`: `p ↦ p ≫ pullback.fst`, the
+image of `p` under the inclusion `A[n] ⟶ A_K`, with inverse `a ↦ pullback.lift a (𝟙 _)`. -/
 def multiplicationKernelPointsEquiv :
-    (𝟙_ (Over (Spec (.of K))) ⟶ multiplicationKernel K A n) ≃ torsionPoints K A n where
+    (𝟙_ (Over (Spec (.of K))) ⟶ multiplicationKernel K A n) ≃ A_[n] where
   toFun p := ⟨Additive.ofMul (p ≫ pullback.fst _ _),
     (mem_torsionPoints_iff K A n _).2 (GrpObj.kernel_fst_comp _ p)⟩
   invFun a := pullback.lift (Additive.toMul a.1) (𝟙 _) (by
@@ -147,6 +153,13 @@ lemma multiplicationKernelPointsEquiv_apply
     (p : 𝟙_ (Over (Spec (.of K))) ⟶ multiplicationKernel K A n) :
     (multiplicationKernelPointsEquiv K A n p).1 = Additive.ofMul (p ≫ pullback.fst _ _) := by
   rfl
+
+/-- The `K`-point of `A[n]` given by an `n`-torsion point `a`, followed by the inclusion
+`A[n] ⟶ A_K`, is `a`. -/
+@[simp]
+lemma multiplicationKernelPointsEquiv_symm_comp_fst (a : A_[n]) :
+    (multiplicationKernelPointsEquiv K A n).symm a ≫ pullback.fst _ _ = Additive.toMul a.1 :=
+  pullback.lift_fst _ _ _
 
 -- The structure morphism of `A[n]` is the base change of `n_{A_K}` along the unit section.
 private lemma multiplicationKernel_hom :
