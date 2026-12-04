@@ -53,8 +53,8 @@ the winners obtained by projecting them to their top alternatives.
 * `kendallTau_add_pairAgreement`, `kemenyScore_add_kemenyAgreement`: the complements.
 * `isKemenyRanking_iff_forall_kemenyAgreement_le`: minimizers of the Kemeny score are the
   maximizers of the agreement score.
-* `kendallTau_eq_zero_iff`, `pairAgreement_eq_choose_two_iff`: distance zero, or full
-  agreement, means equal rankings.
+* `pairAgreement_eq_choose_two_iff`: full agreement means equal rankings (from
+  `kendallTau_eq_zero_iff` in `VotingRules`).
 * `kendallTau_add_kendallTau_of_reverse`: a ranking and its reversal are at total distance
   `m.choose 2` from every ranking.
 * `kemenyRankings_sumElim`, `kemenyRankings_restrict_union`: reinforcement.
@@ -65,7 +65,9 @@ the winners obtained by projecting them to their top alternatives.
 
 * W. S. Zwicker, *Introduction to the theory of voting*, chapter 2 of F. Brandt, V. Conitzer,
   U. Endriss, J. Lang and A. D. Procaccia (eds.), *Handbook of Computational Social Choice*,
-  Cambridge University Press, 2016, §§2.6–2.7.
+  Cambridge University Press, 2016, §2.6 (Axioms II: Reinforcement and Monotonicity
+  Properties, pp. 39–44) and §2.7 (Voting Rules II: Kemeny and Dodgson, pp. 44–46). The 2014
+  draft of the chapter calls reinforcement *consistency*.
 -/
 
 @[expose] public section
@@ -175,37 +177,6 @@ theorem pairAgreement_le (r s : StrictTotalOrder Alt) :
   classical
   have h := kendallTau_add_pairAgreement r s
   omega
-
-/-- Kendall tau distance zero means equal rankings. -/
-theorem kendallTau_eq_zero_iff [DecidableEq Alt] {r s : StrictTotalOrder Alt} :
-    kendallTau r s = 0 ↔ r = s := by
-  constructor
-  · intro h
-    have hnot : ∀ x y, r.lt x y → s.lt y x → False := by
-      intro x y hr hs
-      classical
-      have hmem : (x, y) ∈ (Finset.univ ×ˢ Finset.univ).filter
-          fun p : Alt × Alt => r.lt p.1 p.2 ∧ s.lt p.2 p.1 := by
-        simp only [Finset.mem_filter, Finset.mem_product, Finset.mem_univ, true_and]
-        exact ⟨hr, hs⟩
-      have hpos : 0 < kendallTau r s := by
-        unfold kendallTau
-        convert Finset.card_pos.mpr ⟨_, hmem⟩
-      omega
-    ext x y
-    constructor
-    · intro hr
-      have hxy : x ≠ y := by
-        rintro rfl
-        exact r.irrefl x hr
-      exact (s.total hxy).resolve_right (hnot x y hr)
-    · intro hs
-      have hxy : x ≠ y := by
-        rintro rfl
-        exact s.irrefl x hs
-      exact (r.total hxy).resolve_right fun hr => hnot y x hr hs
-  · rintro rfl
-    exact kendallTau_self r
 
 /-- Full agreement, on all `m.choose 2` pairs, means equal rankings. -/
 theorem pairAgreement_eq_choose_two_iff {r s : StrictTotalOrder Alt} :
