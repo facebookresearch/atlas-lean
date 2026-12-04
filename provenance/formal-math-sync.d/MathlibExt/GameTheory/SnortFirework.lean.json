@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/GameTheory/SnortFirework.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "cd9aad15de1f6bdd2e04d5eebafcc16d8b83670805341b8ae4b2aeefb6cc86e5", "rationale": "Move IsSnortResponsePair unchanged from WantedExt/GraphTheory/SnortOppositionsWanted.lean and prove snortSecondPlayerWins_firework (Theorem 4 of On Graph Automorphisms Related to SNORT), with the response pair in both orders, as the source's response pairs are, and without the hypothesis that the second player wins Snort on the graph, which the proof does not use."}
+  ]
+}
