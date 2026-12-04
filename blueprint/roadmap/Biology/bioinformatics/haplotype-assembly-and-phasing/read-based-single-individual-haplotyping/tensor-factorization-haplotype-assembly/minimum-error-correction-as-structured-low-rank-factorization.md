@@ -12,7 +12,7 @@ $$\mathrm{MEC} = \min_{U}\ \tfrac12 \big\|P_\Omega\big(\bar R - U\bar V^{\top}\b
 
 where each row of $U \in \{0,1\}^{n \times k}$ is a standard basis vector assigning the read to one haplotype. Minimizing over the haplotypes as well, the least MEC score over all haplotype tensors $\mathcal V$ is $\min_{U, \bar V} \tfrac12 \|P_\Omega(\bar R - U\bar V^{\top})\|_F^2$, with $\bar V$ ranging over their unfoldings.
 
-**Descent.** For real matrices $U \in \mathbb R^{n \times k}$ and $\bar V \in \mathbb R^{4m \times k}$ let $f(U, \bar V) = \tfrac12 \|P_\Omega(\bar R - U\bar V^{\top})\|_F^2$; it is convex in each factor when the other is fixed. With $\nabla f(\bar V) = -P_\Omega(\bar R - U\bar V^{\top})^{\top} U$ and the step size $\alpha = C\|\nabla f(\bar V)\|_F^2 / \|P_\Omega(U\nabla f(\bar V)^\top)\|_F^2$ of Eq. (11), $C \in (0, 2)$, the value of $f$ decreases as one alternates the exhaustive update of each row of $U$ over the standard basis vectors (Eq. (9)) with the projected gradient step $\bar V \leftarrow \Pi_{[0,1]}(\bar V - \alpha\nabla f(\bar V))$ at the updated $U$ (Eq. (10)), where $\Pi_{[0,1]}$ projects each entry onto $[0,1]$.
+**Descent.** For real matrices $U \in \mathbb R^{n \times k}$ and $\bar V \in \mathbb R^{4m \times k}$ let $f(U, \bar V) = \tfrac12 \|P_\Omega(\bar R - U\bar V^{\top})\|_F^2$; it is convex in each factor when the other is fixed. Let $C \in (0, 2)$, and start from any $\bar V$ and any $U$ whose rows are standard basis vectors (the constraint on the rows of $U$ in Eq. (8)). Alternate the exhaustive update of each row of $U$ over the standard basis vectors (Eq. (9)) with the projected gradient step $\bar V \leftarrow \Pi_{[0,1]}(\bar V - \alpha\nabla f(\bar V))$ at the updated $U$ (Eq. (10)), where $\nabla f(\bar V) = -P_\Omega(\bar R - U\bar V^{\top})^{\top} U$, $\alpha = C\|\nabla f(\bar V)\|_F^2 / \|P_\Omega(U\nabla f(\bar V)^\top)\|_F^2$ is the step size of Eq. (11), and $\Pi_{[0,1]}$ projects each entry onto $[0,1]$. Then the value of $f$ does not increase: if a round takes $(U, \bar V)$ to $(U', \bar V')$, then $f(U', \bar V') \le f(U, \bar V)$.
 
 ## Remarks
 
@@ -22,7 +22,7 @@ $$\mathrm{CPR} = 1 - \frac{1}{mk}\min_{\mathcal M}\sum_{i,j} d\big(\mathcal M(\m
 
 with $\mathcal M$ ranging over matchings of reconstructed to true haplotypes.
 
-Relaxing $\bar V_{ij} \in \{0,1\}$ to $[0,1]$ gives a relaxation of the joint minimum. AltHap searches for a solution of the relaxation by alternating the exhaustive row-wise update of $U$ with the projected gradient steps above.
+Relaxing $\bar V_{ij} \in \{0,1\}$ to $[0,1]$ gives a relaxation of the joint minimum. AltHap searches for a solution of the relaxation by alternating the exhaustive row-wise update of $U$ with the projected gradient steps above. The source says that the objective decreases as one alternates; the inequality its Additional file 1 proves for the iterates, $f(U_{t+1}, \bar V_{t+1}) \le f(U_t, \bar V_t)$, is not strict.
 
 **Recovery guarantee.** Let $\bar M = U\bar V^\top$ be $\mu$-incoherent with condition number $\kappa$, let each fibre be observed uniformly with probability $p$, and let $C_{\mathrm{snp}} = mp$, $C_{\mathrm{seq}} = np$ and $p_e$ be the read error rate. There are numerical constants $C_0, C_1 > 0$ such that if $\Omega$ is uniformly generated at random and
 
@@ -36,4 +36,4 @@ Writing each read's best haplotype as the argmin of a squared Frobenius distance
 
 ## Sources
 
-- A. Hashemi, B. Zhu, H. Vikalo, "Sparse tensor decomposition for haplotype assembly of diploids and polyploids", BMC Genomics 19 (Suppl 4) (2018) 191, Methods, Eqs. 1–16, Definition 1 and Theorems 1–2, <https://doi.org/10.1186/s12864-018-4551-y>, PMCID PMC5872563.
+- A. Hashemi, B. Zhu, H. Vikalo, "Sparse tensor decomposition for haplotype assembly of diploids and polyploids", BMC Genomics 19 (Suppl 4) (2018) 191, Methods, Eqs. 1–16, Definition 1 and Theorems 1–2, and Additional file 1 ("Derivation of the proposed step size"), <https://doi.org/10.1186/s12864-018-4551-y>, PMCID PMC5872563.
