@@ -1,0 +1,576 @@
+/-
+Copyright (c) Meta Platforms, Inc. and affiliates.
+All rights reserved.
+
+This source code is licensed under the license found in the
+LICENSE file in the root directory of this source tree.
+-/
+
+module
+
+public import MathlibExt.Probability.MarkovChain.BirthDeathComparison
+public import Domains.Biology.PopulationGenetics.Moran
+public import Mathlib.Algebra.Order.Antidiag.Pi
+import Mathlib.Data.Fin.VecNotation
+import Mathlib.Tactic.FieldSimp
+import Mathlib.Tactic.FinCases
+import Mathlib.Tactic.Linarith
+import Mathlib.Tactic.Positivity
+
+/-!
+# Fixation probabilities of the Moran process with three strategies
+
+MODULE DOC PLACEHOLDER
+-/
+
+@[expose] public section
+
+open Finset Filter Topology
+
+namespace Domains.Biology.Ecology.ThreeStrategyMoran
+
+open MathlibExt.Probability
+
+/-- **States of the three-strategy Moran process.** For a population of `N` individuals of the
+types `0`, `1` and `2` (A, B and C), the count vectors `x : Fin 3 → ℕ` with
+`x 0 + x 1 + x 2 = N`: the state `(i, j)` of `Λ_N = {(i, j) : i + j ≤ N}`, with `i` individuals
+of type A, `j` of type B and `N - i - j` of type C, is `x = (i, j, N - i - j)`. -/
+abbrev State (N : ℕ) := {x : Fin 3 → ℕ // ∑ k, x k = N}
+
+instance (N : ℕ) : Fintype (State N) :=
+  Fintype.subtype (univ.piAntidiag N) fun x => by simp [mem_piAntidiag]
+
+variable (φ : Fin 3 → (Fin 3 → ℕ) → ℝ) (N : ℕ)
+
+-- The total fitness `S(x) = ∑ₖ xₖ φₖ(x)` of the population with count vector `x`.
+noncomputable def totalFitness (x : Fin 3 → ℕ) : ℝ := ∑ k, (x k : ℝ) * φ k x
+
+/-- **Replacement probabilities of the three-strategy Moran process.** For fitness functions `φ`
+(`φ k x` is the fitness of an individual of type `k` when the counts are `x`) and a population of
+size `N`, the weight `p^{kl}(x) = (xₖ φₖ(x) / S(x)) (x_l / N)`, with `S(x) = ∑ₘ xₘ φₘ(x)`, of
+choosing an individual of type `k` to reproduce (with probability proportional to its fitness)
+and, independently and uniformly, an individual of type `l` to die. Lean's division gives `0` when
+`S(x) = 0` or `N = 0`. -/
+noncomputable def replaceProb (x : Fin 3 → ℕ) (k l : Fin 3) : ℝ :=
+  (x k : ℝ) * φ k x / totalFitness φ x * ((x l : ℝ) / N)
+
+-- The counts after an offspring of type `k` replaces an individual of type `l`.
+def replace (x : Fin 3 → ℕ) (k l : Fin 3) : Fin 3 → ℕ :=
+  x + Pi.single k 1 - Pi.single l 1
+
+-- The state after an offspring of type `k` replaces an individual of type `l`, when that is a
+-- state (it is when `k = l` or `x l ≠ 0`), and the state `x` itself otherwise.
+def moveTo {N : ℕ} (x : State N) (k l : Fin 3) : State N :=
+  if h : ∑ m, replace x k l m = N then ⟨replace x k l, h⟩ else x
+
+-- The probability `∑_{k ≠ l} p^{kl}(x)` that one step changes the counts.
+noncomputable def moveProb (x : Fin 3 → ℕ) : ℝ :=
+  ∑ k, ∑ l ∈ univ.erase k, replaceProb φ N x k l
+
+/-- **Transition matrix of the three-strategy Moran process.** On the states `State N`, an
+offspring of type `k` replaces an individual of type `l ≠ k` with probability
+`replaceProb φ N x k l`, and the counts stay as they are with the remaining probability
+`1 - ∑_{k ≠ l} replaceProb φ N x k l`. -/
+noncomputable def transition : Matrix (State N) (State N) ℝ := fun x y =>
+  (if y = x then 1 - moveProb φ N x else 0) +
+    ∑ k, ∑ l ∈ univ.erase k, if (y : Fin 3 → ℕ) = replace x k l then replaceProb φ N x k l else 0
+
+/-- **Monomorphic states of the three-strategy Moran process.** The state `vertex N k` in which
+all `N` individuals have type `k`. -/
+def vertex (k : Fin 3) : State N := ⟨Pi.single k N, by simp⟩
+
+/-- **Fixation probabilities of the three-strategy Moran process.** The limit as `n → ∞` of the
+probability `Pⁿ(x, vertex N k)` that the chain `P = transition φ N` started at `x` is at the
+monomorphic state of type `k` after `n` steps, as a limit of Lean's `limUnder` (which takes a junk
+value when the limit does not exist). When `P` is a stochastic matrix, the state `vertex N k`
+absorbs and the limit exists (`fixationProb_tendsto`), so `fixationProb φ N k x` is the probability
+that type `k` fixes, starting from `x`: `α`, `β` and `γ` for `k = 0, 1, 2`. -/
+noncomputable def fixationProb (k : Fin 3) (x : State N) : ℝ :=
+  limUnder atTop fun n => (transition φ N ^ n) x (vertex N k)
+
+/-- **Up- and down-step probabilities of a type count.** `upProb φ N k x = ∑_{l ≠ k} p^{kl}(x)` is
+the probability that one step raises the number of individuals of type `k`, from counts `x`; for
+`k = 0` it is `Z⁺ = p^{AB} + p^{AC}`. -/
+noncomputable def upProb (k : Fin 3) (x : Fin 3 → ℕ) : ℝ :=
+  ∑ l ∈ univ.erase k, replaceProb φ N x k l
+
+/-- **Down-step probability of a type count.** `downProb φ N k x = ∑_{l ≠ k} p^{lk}(x)` is the
+probability that one step lowers the number of individuals of type `k`, from counts `x`; for
+`k = 0` it is `Z⁻ = p^{BA} + p^{CA}`. -/
+noncomputable def downProb (k : Fin 3) (x : Fin 3 → ℕ) : ℝ :=
+  ∑ l ∈ univ.erase k, replaceProb φ N x l k
+
+/-- **Positive fitnesses in mixed populations.** The fitness functions `φ` are positive for every
+type present in a state of `N` individuals in which at least two types are present. -/
+def PositiveFitness : Prop :=
+  ∀ x : State N, ∀ k l : Fin 3, k ≠ l → 0 < x.1 k → 0 < x.1 l → 0 < φ k x
+
+variable {φ N}
+
+/-! ### Moves -/
+
+theorem replace_apply (x : Fin 3 → ℕ) (k l m : Fin 3) :
+    replace x k l m = x m + (if m = k then 1 else 0) - (if m = l then 1 else 0) := by
+  simp [replace, Pi.single_apply]
+
+theorem replace_self (x : Fin 3 → ℕ) (k : Fin 3) : replace x k k = x := by
+  funext m
+  rw [replace_apply]
+  split_ifs <;> omega
+
+theorem replace_apply_left (x : Fin 3 → ℕ) {k l : Fin 3} (hkl : k ≠ l) :
+    replace x k l k = x k + 1 := by
+  rw [replace_apply]
+  simp [hkl]
+
+theorem replace_apply_right (x : Fin 3 → ℕ) {k l : Fin 3} (hkl : k ≠ l) :
+    replace x k l l = x l - 1 := by
+  rw [replace_apply]
+  simp [Ne.symm hkl]
+
+theorem replace_apply_of_ne (x : Fin 3 → ℕ) {k l m : Fin 3} (hmk : m ≠ k) (hml : m ≠ l) :
+    replace x k l m = x m := by
+  rw [replace_apply]
+  simp [hmk, hml]
+
+theorem sum_replace (x : Fin 3 → ℕ) {k l : Fin 3} (hl : 0 < x l) :
+    ∑ m, replace x k l m = ∑ m, x m := by
+  simp only [Fin.sum_univ_three, replace_apply]
+  fin_cases k <;> fin_cases l <;> simp at hl ⊢ <;> omega
+
+theorem replace_ne (x : Fin 3 → ℕ) {k l : Fin 3} (hkl : k ≠ l) : replace x k l ≠ x := by
+  intro h
+  have := congrFun h k
+  rw [replace_apply_left x hkl] at this
+  omega
+
+theorem moveTo_val (x : State N) {k l : Fin 3} (hl : 0 < x.1 l) :
+    (moveTo x k l : Fin 3 → ℕ) = replace x k l := by
+  have h : ∑ m, replace x k l m = N := (sum_replace x.1 hl).trans x.2
+  simp [moveTo, h]
+
+theorem replaceProb_eq_zero_of_right (x : Fin 3 → ℕ) (k : Fin 3) {l : Fin 3} (hl : x l = 0) :
+    replaceProb φ N x k l = 0 := by
+  simp [replaceProb, hl]
+
+theorem replaceProb_eq_zero_of_left (x : Fin 3 → ℕ) {k : Fin 3} (l : Fin 3) (hk : x k = 0) :
+    replaceProb φ N x k l = 0 := by
+  simp [replaceProb, hk]
+
+theorem apply_le (x : State N) (k : Fin 3) : x.1 k ≤ N :=
+  calc x.1 k ≤ ∑ m, x.1 m := single_le_sum (fun _ _ => Nat.zero_le _) (mem_univ k)
+    _ = N := x.2
+
+/-! ### Sums over states -/
+
+-- Summing a function of the states against the indicator of one count vector.
+theorem sum_ite_val_eq (r : Fin 3 → ℕ) (g : State N → ℝ) :
+    ∑ y : State N, (if (y : Fin 3 → ℕ) = r then g y else 0) =
+      if h : ∑ m, r m = N then g ⟨r, h⟩ else 0 := by
+  split_ifs with h
+  · rw [Finset.sum_eq_single ⟨r, h⟩ (fun y _ hy => by
+      have : (y : Fin 3 → ℕ) ≠ r := fun hyr => hy (Subtype.ext hyr)
+      simp [this]) (by simp)]
+    simp
+  · refine Finset.sum_eq_zero fun y _ => ?_
+    have : (y : Fin 3 → ℕ) ≠ r := fun hyr => h (hyr ▸ y.2)
+    simp [this]
+
+/-- **One step of the three-strategy Moran process.** For every function `u` of the states,
+`∑_y P(x, y) u(y) = u(x) + ∑_{k ≠ l} p^{kl}(x) (u(x_{k ← l}) - u(x))`, where `x_{k ← l}` is the
+state after an offspring of type `k` replaces an individual of type `l` and
+`P = transition φ N`.
+
+Source: derived here. -/
+theorem sum_transition_mul (x : State N) (u : State N → ℝ) :
+    ∑ y, transition φ N x y * u y =
+      u x + ∑ k, ∑ l ∈ univ.erase k, replaceProb φ N x k l * (u (moveTo x k l) - u x) := by
+  have hterm (k l : Fin 3) : ∑ y : State N, (if (y : Fin 3 → ℕ) = replace x k l then
+      replaceProb φ N x k l else 0) * u y = replaceProb φ N x k l * u (moveTo x k l) := by
+    simp_rw [ite_mul, zero_mul]
+    rw [sum_ite_val_eq]
+    by_cases hl : x.1 l = 0
+    · simp [replaceProb_eq_zero_of_right _ _ hl]
+    · have h : ∑ m, replace x k l m = N := (sum_replace x.1 (Nat.pos_of_ne_zero hl)).trans x.2
+      simp [h, moveTo]
+  have h2 : ∑ y : State N, (∑ k, ∑ l ∈ univ.erase k, if (y : Fin 3 → ℕ) = replace x k l then
+      replaceProb φ N x k l else 0) * u y = ∑ k, ∑ l ∈ univ.erase k, ∑ y : State N,
+      (if (y : Fin 3 → ℕ) = replace x k l then replaceProb φ N x k l else 0) * u y := by
+    simp_rw [sum_mul]
+    rw [sum_comm]
+    refine sum_congr rfl fun k _ => ?_
+    rw [sum_comm]
+  have h1 : ∑ y : State N, (if y = x then 1 - moveProb φ N x else 0) * u y =
+      (1 - moveProb φ N x) * u x := by
+    simp [ite_mul]
+  simp only [transition, add_mul, sum_add_distrib]
+  rw [h1, h2]
+  simp_rw [hterm]
+  simp only [mul_sub, sum_sub_distrib, moveProb, sub_mul, ← sum_mul, one_mul]
+  ring
+
+/-! ### The chain is stochastic -/
+
+-- A state is mixed when two types are present.
+theorem replaceProb_eq_zero_of_not_mixed {x : Fin 3 → ℕ}
+    (hx : ¬ ∃ k l : Fin 3, k ≠ l ∧ 0 < x k ∧ 0 < x l) {k l : Fin 3} (hkl : k ≠ l) :
+    replaceProb φ N x k l = 0 := by
+  simp only [not_exists, not_and, not_lt] at hx
+  rcases Nat.eq_zero_or_pos (x k) with hk | hk
+  · exact replaceProb_eq_zero_of_left _ _ hk
+  · exact replaceProb_eq_zero_of_right _ _ (Nat.le_zero.mp (hx k l hkl hk))
+
+theorem totalFitness_pos (hφ : PositiveFitness φ N) {x : State N} {k l : Fin 3} (hkl : k ≠ l)
+    (hk : 0 < x.1 k) (hl : 0 < x.1 l) : 0 < totalFitness φ x := by
+  unfold totalFitness
+  have hnn : ∀ m ∈ univ, 0 ≤ (x.1 m : ℝ) * φ m x := by
+    intro m _
+    rcases Nat.eq_zero_or_pos (x.1 m) with h0 | hm
+    · simp [h0]
+    · have : 0 < φ m x := by
+        by_cases hmk : m = k
+        · subst hmk; exact hφ x m l hkl hm hl
+        · exact hφ x m k hmk hm hk
+      positivity
+  have hk' : 0 < (x.1 k : ℝ) * φ k x := mul_pos (by exact_mod_cast hk) (hφ x k l hkl hk hl)
+  exact lt_of_lt_of_le hk' (single_le_sum hnn (mem_univ k))
+
+theorem replaceProb_pos (hφ : PositiveFitness φ N) {x : State N} {k l : Fin 3} (hkl : k ≠ l)
+    (hk : 0 < x.1 k) (hl : 0 < x.1 l) : 0 < replaceProb φ N x k l := by
+  have hS := totalFitness_pos hφ hkl hk hl
+  have hf := hφ x k l hkl hk hl
+  have hN : (0 : ℝ) < N := by
+    have : x.1 k ≤ N := apply_le x k
+    exact_mod_cast hk.trans_le this
+  have hk' : (0 : ℝ) < x.1 k := by exact_mod_cast hk
+  have hl' : (0 : ℝ) < x.1 l := by exact_mod_cast hl
+  unfold replaceProb
+  positivity
+
+theorem replaceProb_nonneg (hφ : PositiveFitness φ N) (x : State N) {k l : Fin 3} (hkl : k ≠ l) :
+    0 ≤ replaceProb φ N x k l := by
+  rcases Nat.eq_zero_or_pos (x.1 k) with hk | hk
+  · rw [replaceProb_eq_zero_of_left _ _ hk]
+  rcases Nat.eq_zero_or_pos (x.1 l) with hl | hl
+  · rw [replaceProb_eq_zero_of_right _ _ hl]
+  exact (replaceProb_pos hφ hkl hk hl).le
+
+-- In a mixed state, the replacement probabilities add up to `1`.
+theorem sum_sum_replaceProb (hφ : PositiveFitness φ N) {x : State N} {k l : Fin 3} (hkl : k ≠ l)
+    (hk : 0 < x.1 k) (hl : 0 < x.1 l) : ∑ m, ∑ n, replaceProb φ N x m n = 1 := by
+  have hS := (totalFitness_pos hφ hkl hk hl).ne'
+  have hN : (N : ℝ) ≠ 0 := by
+    have : x.1 k ≤ N := apply_le x k
+    exact_mod_cast (hk.trans_le this).ne'
+  have hsum : ∑ n, ((x.1 n : ℝ) / N) = 1 := by
+    rw [← sum_div, ← Nat.cast_sum, x.2, div_self hN]
+  simp only [replaceProb, ← mul_sum, hsum, mul_one, ← sum_div]
+  exact div_self hS
+
+theorem moveProb_le_one (hφ : PositiveFitness φ N) (x : State N) : moveProb φ N x ≤ 1 := by
+  by_cases hmix : ∃ k l : Fin 3, k ≠ l ∧ 0 < x.1 k ∧ 0 < x.1 l
+  · obtain ⟨k, l, hkl, hk, hl⟩ := hmix
+    rw [← sum_sum_replaceProb hφ hkl hk hl, moveProb]
+    refine sum_le_sum fun m _ => ?_
+    rw [← add_sum_erase _ _ (mem_univ m)]
+    have : 0 ≤ replaceProb φ N x m m := by
+      rcases Nat.eq_zero_or_pos (x.1 m) with h0 | hm
+      · rw [replaceProb_eq_zero_of_left _ _ h0]
+      · have hS := totalFitness_pos hφ hkl hk hl
+        have hfm : 0 < φ m x := by
+          by_cases hmk : m = k
+          · subst hmk; exact hφ x m l hkl hm hl
+          · exact hφ x m k hmk hm hk
+        unfold replaceProb
+        positivity
+    linarith
+  · have : moveProb φ N x = 0 := by
+      refine sum_eq_zero fun k _ => sum_eq_zero fun l hl => ?_
+      exact replaceProb_eq_zero_of_not_mixed hmix (Ne.symm (ne_of_mem_erase hl))
+    rw [this]
+    exact zero_le_one
+
+/-- **The three-strategy Moran process is a Markov chain.** If the fitness functions `φ` are
+positive for every type present in a mixed state of `N` individuals (`PositiveFitness φ N`), then
+`transition φ N` is a stochastic matrix.
+
+Source: derived here. -/
+theorem transition_mem_rowStochastic (hφ : PositiveFitness φ N) :
+    transition φ N ∈ Matrix.rowStochastic ℝ (State N) := by
+  rw [Matrix.mem_rowStochastic_iff_sum]
+  refine ⟨fun x y => ?_, fun x => ?_⟩
+  · unfold transition
+    refine add_nonneg ?_ (sum_nonneg fun k _ => sum_nonneg fun l hl => ?_)
+    · split_ifs
+      · linarith [moveProb_le_one hφ x]
+      · exact le_rfl
+    · split_ifs
+      · exact replaceProb_nonneg hφ x (Ne.symm (ne_of_mem_erase hl))
+      · exact le_rfl
+  · have := sum_transition_mul (φ := φ) x (fun _ => 1)
+    simpa using this
+
+theorem transition_apply_of_ne {x y : State N} (hyx : y ≠ x) :
+    transition φ N x y = ∑ k, ∑ l ∈ univ.erase k,
+      if (y : Fin 3 → ℕ) = replace x k l then replaceProb φ N x k l else 0 := by
+  simp [transition, hyx]
+
+-- A step of positive probability other than staying put is a replacement `k ← l` with `k ≠ l`,
+-- with both types present.
+theorem exists_of_transition_ne_zero {x y : State N} (h : transition φ N x y ≠ 0) (hyx : y ≠ x) :
+    ∃ k l : Fin 3, k ≠ l ∧ 0 < x.1 k ∧ 0 < x.1 l ∧ (y : Fin 3 → ℕ) = replace x k l := by
+  rw [transition_apply_of_ne hyx] at h
+  obtain ⟨k, -, hk⟩ := exists_ne_zero_of_sum_ne_zero h
+  obtain ⟨l, hl, hkl⟩ := exists_ne_zero_of_sum_ne_zero hk
+  split_ifs at hkl with hy
+  · refine ⟨k, l, Ne.symm (ne_of_mem_erase hl), ?_, ?_, hy⟩
+    · exact Nat.pos_of_ne_zero fun h0 => hkl (replaceProb_eq_zero_of_left _ _ h0)
+    · exact Nat.pos_of_ne_zero fun h0 => hkl (replaceProb_eq_zero_of_right _ _ h0)
+  · exact absurd rfl hkl
+
+-- One step changes each type count by at most one.
+theorem transition_skipFree (k : Fin 3) {x y : State N} (h : transition φ N x y ≠ 0) :
+    (y : Fin 3 → ℕ) k ≤ x.1 k + 1 ∧ x.1 k ≤ (y : Fin 3 → ℕ) k + 1 := by
+  by_cases hyx : y = x
+  · subst hyx; omega
+  obtain ⟨m, l, -, -, hl, hy⟩ := exists_of_transition_ne_zero h hyx
+  rw [hy, replace_apply]
+  split_ifs <;> omega
+
+-- A type that is absent stays absent.
+theorem transition_absent {k : Fin 3} {x y : State N} (hk : x.1 k = 0)
+    (h : transition φ N x y ≠ 0) : (y : Fin 3 → ℕ) k = 0 := by
+  by_cases hyx : y = x
+  · subst hyx; exact hk
+  obtain ⟨m, l, -, hm, -, hy⟩ := exists_of_transition_ne_zero h hyx
+  have hmk : k ≠ m := fun h' => by subst h'; omega
+  rw [hy, replace_apply]
+  split_ifs <;> omega
+
+theorem transition_moveTo_pos (hφ : PositiveFitness φ N) {x : State N} {k l : Fin 3}
+    (hkl : k ≠ l) (hk : 0 < x.1 k) (hl : 0 < x.1 l) : 0 < transition φ N x (moveTo x k l) := by
+  have hval := moveTo_val (k := k) x hl
+  have hne : moveTo x k l ≠ x := fun h' => replace_ne x.1 hkl (by rw [← hval, h'])
+  rw [transition_apply_of_ne hne]
+  have hnn : ∀ m ∈ univ, 0 ≤ ∑ n ∈ univ.erase m, (if ((moveTo x k l : State N) : Fin 3 → ℕ) =
+      replace x m n then replaceProb φ N x m n else 0) := fun m _ =>
+    sum_nonneg fun n hn => by
+      split_ifs
+      · exact replaceProb_nonneg hφ x (Ne.symm (ne_of_mem_erase hn))
+      · exact le_rfl
+  refine lt_of_lt_of_le ?_ (single_le_sum hnn (mem_univ k))
+  have hnn' : ∀ n ∈ univ.erase k, 0 ≤ (if ((moveTo x k l : State N) : Fin 3 → ℕ) =
+      replace x k n then replaceProb φ N x k n else 0) := fun n hn => by
+    split_ifs
+    · exact replaceProb_nonneg hφ x (Ne.symm (ne_of_mem_erase hn))
+    · exact le_rfl
+  refine lt_of_lt_of_le ?_ (single_le_sum hnn' (mem_erase.mpr ⟨Ne.symm hkl, mem_univ l⟩))
+  rw [ite_eq_left hval]
+  exact replaceProb_pos hφ hkl hk hl
+
+/-! ### Up- and down-steps of a type count -/
+
+/-- **Up- and down-step probabilities as transition probabilities.** The probability under
+`transition φ N` that one step from `x` raises the count of type `k` by one is
+`upProb φ N k x`.
+
+Source: derived here. -/
+theorem sum_filter_transition_up (x : State N) (k : Fin 3) :
+    ∑ y : State N with y.1 k = x.1 k + 1, transition φ N x y = upProb φ N k x := by
+  rw [sum_filter]
+  have := sum_transition_mul (φ := φ) x (fun y => if (y : Fin 3 → ℕ) k = x.1 k + 1 then 1 else 0)
+  simp only [mul_ite, mul_one, mul_zero] at this
+  rw [this]
+  have hx0 : ¬ (x.1 k = x.1 k + 1) := by omega
+  simp only [hx0, ite_false, zero_add, sub_zero]
+  rw [upProb, Fintype.sum_eq_single k]
+  · refine sum_congr rfl fun l hl => ?_
+    have hlk : l ≠ k := ne_of_mem_erase hl
+    by_cases hx : x.1 l = 0
+    · simp [replaceProb_eq_zero_of_right _ _ hx]
+    · rw [moveTo_val x (Nat.pos_of_ne_zero hx), replace_apply_left _ (Ne.symm hlk)]
+      simp
+  · intro m hm
+    refine sum_eq_zero fun l hl => ?_
+    by_cases hx : x.1 l = 0
+    · simp [replaceProb_eq_zero_of_right _ _ hx]
+    · rw [moveTo_val x (Nat.pos_of_ne_zero hx)]
+      have : replace x m l k ≠ x.1 k + 1 := by
+        rw [replace_apply]
+        split_ifs <;> omega
+      simp [this]
+
+/-- **Down-step probability as a transition probability.** The probability under
+`transition φ N` that one step from `x` lowers the count of type `k` by one is
+`downProb φ N k x`.
+
+Source: derived here. -/
+theorem sum_filter_transition_down (x : State N) (k : Fin 3) :
+    ∑ y : State N with y.1 k + 1 = x.1 k, transition φ N x y = downProb φ N k x := by
+  rw [sum_filter]
+  have := sum_transition_mul (φ := φ) x (fun y => if (y : Fin 3 → ℕ) k + 1 = x.1 k then 1 else 0)
+  simp only [mul_ite, mul_one, mul_zero] at this
+  rw [this]
+  have hx0 : ¬ (x.1 k + 1 = x.1 k) := by omega
+  simp only [hx0, ite_false, zero_add, sub_zero]
+  have hterm : ∀ m, ∀ l ∈ univ.erase m, (replaceProb φ N x m l *
+      (if (moveTo x m l : Fin 3 → ℕ) k + 1 = x.1 k then 1 else 0)) =
+      if l = k then replaceProb φ N x m l else 0 := by
+    intro m l hl
+    have hlm : l ≠ m := ne_of_mem_erase hl
+    by_cases hx : x.1 l = 0
+    · simp [replaceProb_eq_zero_of_right _ _ hx]
+    rw [moveTo_val x (Nat.pos_of_ne_zero hx)]
+    by_cases hlk : l = k
+    · subst hlk
+      rw [replace_apply_right _ (Ne.symm hlm)]
+      have : x.1 l - 1 + 1 = x.1 l := by omega
+      simp [this]
+    · have : replace x m l k + 1 ≠ x.1 k := by
+        rw [replace_apply]
+        split_ifs <;> omega
+      simp [this, hlk]
+  rw [sum_congr rfl fun m _ => sum_congr rfl (hterm m), downProb]
+  simp only [sum_ite_eq', mem_erase, ne_eq, mem_univ, and_true]
+  rw [← sum_filter]
+  congr 1
+  ext m
+  simp [eq_comm]
+
+/-! ### Fixation probabilities -/
+
+theorem vertex_val (k : Fin 3) : ((vertex N k : State N) : Fin 3 → ℕ) = Pi.single k N := rfl
+
+theorem vertex_apply_self (k : Fin 3) : (vertex N k : Fin 3 → ℕ) k = N := by
+  simp [vertex_val]
+
+theorem vertex_apply_of_ne {k l : Fin 3} (hlk : l ≠ k) : (vertex N k : Fin 3 → ℕ) l = 0 := by
+  simp [vertex_val, hlk]
+
+-- A state in which type `k` has all `N` individuals is the vertex of type `k`.
+theorem eq_vertex_of_apply_eq {x : State N} {k : Fin 3} (hx : x.1 k = N) : x = vertex N k := by
+  apply Subtype.ext
+  funext m
+  have hs := x.2
+  rw [vertex_val, Pi.single_apply]
+  split_ifs with hmk
+  · subst hmk; exact hx
+  · rw [← add_sum_erase _ _ (mem_univ k), hx] at hs
+    have h0 : ∑ m ∈ univ.erase k, x.1 m = 0 := by omega
+    exact (sum_eq_zero_iff.mp h0) m (mem_erase.mpr ⟨hmk, mem_univ m⟩)
+
+theorem exists_ne_pos {x : State N} {k : Fin 3} (hx : x.1 k < N) :
+    ∃ l, l ≠ k ∧ 0 < x.1 l := by
+  by_contra! h
+  have : ∑ m, x.1 m = x.1 k :=
+    Fintype.sum_eq_single k fun m hm => Nat.le_zero.mp (h m hm)
+  omega
+
+-- The mixed states that are not vertices
+theorem not_mixed_vertex (k : Fin 3) :
+    ¬ ∃ m l : Fin 3, m ≠ l ∧ 0 < (vertex N k : Fin 3 → ℕ) m ∧ 0 < (vertex N k : Fin 3 → ℕ) l := by
+  rintro ⟨m, l, hml, hm, hl⟩
+  by_cases hmk : m = k
+  · subst hmk; rw [vertex_apply_of_ne (Ne.symm hml)] at hl; omega
+  · rw [vertex_apply_of_ne hmk] at hm; omega
+
+/-- **Monomorphic states absorb.** For every type `k`, `transition φ N` stays at `vertex N k`
+with probability `1`.
+
+Source: derived here. -/
+theorem transition_vertex_vertex (k : Fin 3) :
+    transition φ N (vertex N k) (vertex N k) = 1 := by
+  have hW : moveProb φ N (vertex N k) = 0 :=
+    sum_eq_zero fun m _ => sum_eq_zero fun l hl =>
+      replaceProb_eq_zero_of_not_mixed (not_mixed_vertex k) (Ne.symm (ne_of_mem_erase hl))
+  simp only [transition, ite_true, hW, sub_zero]
+  rw [add_eq_left]
+  refine sum_eq_zero fun m _ => sum_eq_zero fun l hl => ?_
+  rw [ite_eq_right (fun h => replace_ne _ (Ne.symm (ne_of_mem_erase hl)) h.symm)]
+
+/-- **Every type present can fix.** If `PositiveFitness φ N` holds and `N ≠ 0`, then from every
+state `x` with `x k > 0` the chain `transition φ N` reaches `vertex N k` with positive
+probability: `Pⁿ(x, vertex N k) > 0` for some `n`.
+
+Source: derived here: offspring of type `k` replace the other individuals one at a time. -/
+theorem exists_pow_vertex_pos (hφ : PositiveFitness φ N) (k : Fin 3) :
+    ∀ x : State N, 0 < x.1 k → ∃ n, 0 < (transition φ N ^ n) x (vertex N k) := by
+  have key : ∀ d, ∀ x : State N, 0 < x.1 k → x.1 k + d = N →
+      ∃ n, 0 < (transition φ N ^ n) x (vertex N k) := by
+    intro d
+    induction d with
+    | zero =>
+      intro x _ hx
+      refine ⟨0, ?_⟩
+      rw [eq_vertex_of_apply_eq (x := x) (k := k) (by omega), pow_zero, Matrix.one_apply_eq]
+      exact one_pos
+    | succ d ih =>
+      intro x hk hx
+      obtain ⟨l, hlk, hl⟩ := exists_ne_pos (x := x) (k := k) (by omega)
+      have hy : ((moveTo x k l : State N) : Fin 3 → ℕ) k = x.1 k + 1 := by
+        rw [moveTo_val x hl, replace_apply_left _ (Ne.symm hlk)]
+      obtain ⟨n, hn⟩ := ih (moveTo x k l) (by omega) (by omega)
+      exact ⟨n + 1, Matrix.pow_succ_apply_pos (transition_mem_rowStochastic hφ)
+        (transition_moveTo_pos hφ (Ne.symm hlk) hk hl) hn⟩
+  intro x hx
+  have : x.1 k ≤ N := apply_le x k
+  exact key (N - x.1 k) x hx (by omega)
+
+/-- **Fixation probabilities are limits.** If `PositiveFitness φ N` holds, then for every type `k`
+and state `x`, `Pⁿ(x, vertex N k)` tends to `fixationProb φ N k x` as `n → ∞`, where
+`P = transition φ N`.
+
+Source: derived here, from `Matrix.tendsto_pow_apply_of_absorbing`. -/
+theorem fixationProb_tendsto (hφ : PositiveFitness φ N) (k : Fin 3) (x : State N) :
+    Tendsto (fun n => (transition φ N ^ n) x (vertex N k)) atTop (𝓝 (fixationProb φ N k x)) :=
+  Matrix.tendsto_pow_apply_of_absorbing (transition_mem_rowStochastic hφ)
+    (transition_vertex_vertex k) x
+
+-- The fixation probabilities solve the first-step equations at every state.
+theorem fixationProb_eq_sum (hφ : PositiveFitness φ N) (k : Fin 3) (x : State N) :
+    fixationProb φ N k x = ∑ y, transition φ N x y * fixationProb φ N k y :=
+  Matrix.limUnder_pow_apply_eq_sum_of_absorbing (transition_mem_rowStochastic hφ)
+    (transition_vertex_vertex k) x
+
+theorem fixationProb_vertex_self (hφ : PositiveFitness φ N) (k : Fin 3) :
+    fixationProb φ N k (vertex N k) = 1 :=
+  Matrix.limUnder_pow_apply_self_of_absorbing (transition_mem_rowStochastic hφ)
+    (transition_vertex_vertex k)
+
+theorem fixationProb_nonneg (hφ : PositiveFitness φ N) (k : Fin 3) (x : State N) :
+    0 ≤ fixationProb φ N k x :=
+  Matrix.limUnder_pow_apply_nonneg (transition_mem_rowStochastic hφ) (transition_vertex_vertex k) x
+
+theorem fixationProb_le_one (hφ : PositiveFitness φ N) (k : Fin 3) (x : State N) :
+    fixationProb φ N k x ≤ 1 :=
+  Matrix.limUnder_pow_apply_le_one (transition_mem_rowStochastic hφ) (transition_vertex_vertex k) x
+
+/-- **An absent type never fixes.** If `N ≠ 0` and type `k` is absent from `x`, then
+`fixationProb φ N k x = 0`.
+
+Source: derived here: the chain never creates an individual of an absent type. -/
+theorem fixationProb_of_absent (hN : N ≠ 0) {k : Fin 3} {x : State N} (hx : x.1 k = 0) :
+    fixationProb φ N k x = 0 := by
+  have hpow : ∀ n, ∀ y : State N, y.1 k = 0 → (transition φ N ^ n) y (vertex N k) = 0 := by
+    intro n
+    induction n with
+    | zero =>
+      intro y hy
+      rw [pow_zero, Matrix.one_apply_ne]
+      intro h
+      have := congrArg (fun z : State N => (z : Fin 3 → ℕ) k) h
+      simp only [vertex_apply_self] at this
+      omega
+    | succ n ih =>
+      intro y hy
+      rw [pow_succ', Matrix.mul_apply]
+      refine sum_eq_zero fun z _ => ?_
+      by_cases hz : transition φ N y z = 0
+      · rw [hz, zero_mul]
+      · rw [ih z (transition_absent hy hz), mul_zero]
+  have : (fun n => (transition φ N ^ n) x (vertex N k)) = fun _ => 0 := funext fun n => hpow n x hx
+  rw [fixationProb, this]
+  exact tendsto_const_nhds.limUnder_eq
+
+
+end Domains.Biology.Ecology.ThreeStrategyMoran
