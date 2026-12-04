@@ -81,7 +81,8 @@ Here `σ**` is the biunitary divisor sum.
   9, 11, 13 (p. 9) and 14. The proof of Lemma 6 uses Equation (2) and Lemma 4.
   https://cs.uwaterloo.ca/journals/JIS/VOL28/Yamada/yamada13.pdf
 * Charles R. Wall, *Bi-unitary perfect numbers*, Proceedings of the American Mathematical
-  Society 33 (1972), 39–42, for the prime-power formula recalled in Yamada’s Section 2.
+  Society 33 (1972), 39–42, for coprime multiplicativity and the prime-power formula recalled in
+  Yamada’s Section 2.
 * The exponent-three exclusion follows Yamada, Lemma 12 (pp. 8–9), Equations (10)–(12).
 * The two-prime result for powers of 13 follows Yamada, Lemma 8 (IV) (p. 6), and uses
   Equation (2) and the primitive plus divisors of Lemma 5.
@@ -430,7 +431,10 @@ private theorem mul_mem_biunitaryDivisors_mul {m n d1 d2 : ℕ} (hm : m ≠ 0) (
   rw [e1, e2, mul_one] at hsplit
   exact hsplit.symm
 
-private theorem sigmaBiunitary_mul_of_coprime {m n : ℕ} (hmn : m.Coprime n) :
+/-- **Coprime multiplicativity of the biunitary divisor sum.** For coprime natural numbers
+$m$ and $n$, the biunitary divisor sum satisfies $\sigma^{**}(mn) =
+\sigma^{**}(m)\sigma^{**}(n)$. -/
+public theorem sigmaBiunitary_mul_of_coprime {m n : ℕ} (hmn : m.Coprime n) :
     sigmaBiunitary (m * n) = sigmaBiunitary m * sigmaBiunitary n := by
   rcases eq_or_ne m 0 with rfl | hm
   · simp
