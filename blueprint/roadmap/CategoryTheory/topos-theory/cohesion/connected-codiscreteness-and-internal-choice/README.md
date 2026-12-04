@@ -1,0 +1,23 @@
+# Connected codiscreteness and internal choice
+
+Slicing of pre-cohesive geometric morphisms, the distinction between connected and explicit
+codiscreteness, and the stable condition that yields internal choice in the base.
+
+## Statements
+
+- [Stably pre-cohesive geometric morphisms](stably-pre-cohesive.md)
+- [Codiscrete fiberings](codiscrete-fibering.md)
+- [Stable pre-cohesion and pullbacks over discrete bases](stable-pre-cohesion-characterizations.md)
+- [Pre-cohesion over Set is stable](pre-cohesive-over-set-is-stable.md)
+- [Sufficient cohesion is stable under slicing](sufficient-cohesion-is-stable.md)
+- [Connected, explicit and stable codiscreteness](connected-codiscreteness.md)
+- [Criteria for connected and explicit codiscreteness](connected-codiscreteness-criteria.md)
+- [Connected envelopes from codiscreteness](connected-envelopes-from-codiscreteness.md)
+- [Connected envelopes characterize sufficient cohesion](connected-envelope-criterion.md)
+- [Sufficient cohesion over a De Morgan base](sufficient-cohesion-over-de-morgan-base.md)
+- [Connected codiscreteness implies sufficient cohesion](connected-codiscreteness-implies-sufficient-cohesion.md)
+- [Codiscrete fiberings realize epimorphisms](codiscrete-fiberings-realize-epis.md)
+- [Powered points-to-pieces maps and epi-continuity](powered-points-to-pieces.md)
+- [The codiscrete embedding over a Boolean base](codiscrete-embedding-over-boolean-base.md)
+- [Internal choice implies Boolean logic](internal-choice-implies-boolean.md)
+- [Internal choice holds in the discrete part](internal-choice-in-the-discrete-part.md)
