@@ -21,9 +21,10 @@ import MathlibExt.Analysis.ODE.ScalarAutonomous
 In the two-type haploid Moran model of size `N`, type-`0` (fit) individuals reproduce at rate
 `1 + s` and type-`1` (unfit) individuals at rate `1`, the offspring replacing an individual chosen
 uniformly; every individual mutates at rate `u > 0`, to type `i` with probability `ν_i`
-(`ν₀ + ν₁ = 1`). Without rescaling parameters or time, the type-`1` frequency converges as
-`N → ∞`, uniformly on compacts in probability, to the solution of the **mutation–selection
-equation** (Baake, Cordero and Hummel 2018, eq. (2.1); `tendsto_moran`)
+(`ν₀ + ν₁ = 1`). Without rescaling parameters or time, when the initial type-`1` frequencies
+converge in probability to `y(0)`, the type-`1` frequency converges as `N → ∞`, uniformly on
+compacts in probability, to the solution of the **mutation–selection equation** (Baake, Cordero
+and Hummel 2018, eq. (2.1); `tendsto_moran`)
 
   `y' = -s y (1 - y) - u ν₀ y + u ν₁ (1 - y)`,
 
@@ -527,7 +528,7 @@ laws `p t m = P(R_t = m | R_0 = n)` are the solutions of `IsLineCountLaw s u ν�
    (ii) if `ν₀ ∈ (0, 1)`, `P(R_r ∉ {0, Δ}) → 0`: `R` is absorbed in `{0, Δ}` almost surely;
    (iii) if `ν₀ = 0` and `u < s`, `ȳ = u / s < 1`, `P(R_r = 0) → (u / s)^n < 1`,
    `P(R_r = Δ) = 0` for every `r ≥ 0`, and `P(1 ≤ R_r ≤ K) → 0` for every `K`: `R` is absorbed in
-   `0` with probability `(u / s)^n < 1`, and otherwise escapes every finite set;
+   `0` with probability `(u / s)^n < 1`, and the rest of its mass leaves every finite set;
    (iv) if `ν₀ = 0` and `s ≤ u`, `ȳ = 1` and `P(R_r = 0) → 1`: `R` is absorbed in `0` almost
    surely.
 
