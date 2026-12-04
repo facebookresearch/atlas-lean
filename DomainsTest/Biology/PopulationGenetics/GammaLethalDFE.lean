@@ -15,13 +15,15 @@ public import Domains.Biology.PopulationGenetics.GammaLethalDFE
 
 Concrete checks that unfold each definition of
 `Domains.Biology.PopulationGenetics.GammaLethalDFE`, with pairwise distinct parameters: shape
-`3`, mean strength `5`, lethal fraction `1 / 4`, scaling factor `2` applied to the point mass at
-`7`, mutation rate `6` and selection coefficient `-1 / 2`.
+`3`, mean strength `5`, lethal fraction `1 / 4`, scaling factors `2` and `1 / 2` applied to the
+point mass at `7`, mutation rate `6` and selection coefficient `-1 / 2`.
 
 * `gammaDFEOfMean 3 5` has mean `-5` and variance `25 / 3`.
-* `gammaLethalDFE (1 / 4) 3 5` has mass `3 / 4` and mean `-15 / 4`; with lethal fraction `0`
-  it is `gammaDFE 3 (3 / 5)`, and with lethal fraction `2` it is the zero measure.
-* `scaledDFE 2` sends the point mass at `7` to the point mass at `14`.
+* `gammaLethalDFE (1 / 4) 3 5` is `(3 / 4) • gammaDFE 3 (3 / 5)`, with mass `3 / 4` and mean
+  `-15 / 4`; with lethal fraction `0` it is `gammaDFE 3 (3 / 5)`, and with lethal fraction `2`
+  it is the zero measure.
+* `scaledDFE 2` and `scaledDFE (1 / 2)` send the point mass at `7` to the point masses at `14`
+  and `7 / 2`.
 * `diversityRatio` is `1 / 4` for the measure `(1 / 4) • δ₀` at mutation rate `6`, `0` for `δ₀` at
   mutation rate `0` (division by zero), and `2 (2 - e) / (1 - e)` for the point mass at `-1 / 2`
   at mutation rate `6`, from the expected spectrum `E ξ₁ = 12 (2 - e) / (1 - e)` of a sample of
@@ -68,6 +70,13 @@ example : ∫ S, S ∂gammaLethalDFE (1 / 4) 3 5 = -15 / 4 := by
     smul_eq_mul, integral_id_gammaDFE (by norm_num) (by norm_num)]
   norm_num
 
+/-- With lethal fraction `1 / 4`, shape `3` and mean strength `5`, the gamma-plus-lethal DFE is
+`(3 / 4) • gammaDFE 3 (3 / 5)`. -/
+example : gammaLethalDFE (1 / 4) 3 5 = (3 / 4 : ℝ≥0) • gammaDFE 3 (3 / 5) := by
+  have h : (1 - 1 / 4 : ℝ).toNNReal = 3 / 4 := by
+    rw [show (1 - 1 / 4 : ℝ) = ((3 / 4 : ℝ≥0) : ℝ) by norm_num, Real.toNNReal_coe]
+  rw [gammaLethalDFE, gammaDFEOfMean, h]
+
 /-- With lethal fraction `0` the gamma-plus-lethal DFE is the gamma DFE of rate `3 / 5`. -/
 example : gammaLethalDFE 0 3 5 = gammaDFE 3 (3 / 5) := by
   norm_num [gammaLethalDFE, gammaDFEOfMean]
@@ -78,6 +87,11 @@ example : gammaLethalDFE 2 3 5 = 0 := by
 
 /-- Scaling by `2` sends the point mass at `7` to the point mass at `14`. -/
 example : scaledDFE 2 (Measure.dirac 7) = Measure.dirac 14 := by
+  rw [scaledDFE, Measure.map_dirac' (by fun_prop)]
+  norm_num
+
+/-- Scaling by `1 / 2` sends the point mass at `7` to the point mass at `7 / 2`. -/
+example : scaledDFE (1 / 2) (Measure.dirac 7) = Measure.dirac (7 / 2) := by
   rw [scaledDFE, Measure.map_dirac' (by fun_prop)]
   norm_num
 

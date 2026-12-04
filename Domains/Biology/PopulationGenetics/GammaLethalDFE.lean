@@ -97,7 +97,8 @@ theorem isProbabilityMeasure_gammaDFEOfMean {β Sbar : ℝ} (hβ : 0 < β) (hS :
 coefficient under `gammaDFEOfMean β S̄` is `-S̄`.
 
 Source: N. Galtier and M. Rousselle, *How Much Does Ne Vary Among Species?*, Genetics 216 (2020)
-559–572, doi:10.1534/genetics.120.303622, Introduction (`S̄` is the mean of `S`). -/
+559–572, doi:10.1534/genetics.120.303622, Introduction (`S̄ = 4Nₑ s̄`; here `S̄` is the mean
+strength, the mean of `-S`). -/
 theorem integral_id_gammaDFEOfMean {β Sbar : ℝ} (hβ : 0 < β) (hS : 0 < Sbar) :
     ∫ S, S ∂gammaDFEOfMean β Sbar = -Sbar := by
   rw [gammaDFEOfMean, integral_id_gammaDFE hβ (div_pos hβ hS)]
