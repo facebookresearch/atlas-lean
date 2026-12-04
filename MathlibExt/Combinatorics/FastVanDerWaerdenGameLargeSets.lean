@@ -20,10 +20,10 @@ starting with no number claimed, wins the $S$-game within $n$ moves, then $S$, v
 rationals, is symmetric (Lemma 1), of a type $(i, j)$ that is unique as $n \ge 4$ (Lemma 5). Call
 a rational $z \notin X$ a completion of a finite set $X$ of rationals if $X \cup \{z\}$ is a copy
 of $S$. As in the proof of Lemma 6, a set with two different completions is then a copy of
-$S \setminus \{s_j\}$, and no set has three different completions. As $S \setminus \{s_j\}$ has
-$n - 1 \ge 4$ elements, it has at most one symmetry type too, which gives: if $x_1 \ne x_2$ are
-not in $X$ and both $X \cup \{x_1\}$ and $X \cup \{x_2\}$ are copies of $S \setminus \{s_j\}$,
-then $X \cup \{x_1, x_2\}$ is a copy of $S$.
+$S \setminus \{s_j\}$; the same argument shows that no set has three different completions. As
+$S \setminus \{s_j\}$ has $n - 1 \ge 4$ elements, it has at most one symmetry type too, which
+gives: if $x_1 \ne x_2$ are not in $X$ and both $X \cup \{x_1\}$ and $X \cup \{x_2\}$ are copies
+of $S \setminus \{s_j\}$, then $X \cup \{x_1, x_2\}$ is a copy of $S$.
 
 Breaker uses this right after Maker's $(n - 2)$-th selection. If there is a free number $x$ such
 that two different numbers each complete a copy of $S$ together with $x$ and Maker's numbers,
@@ -47,8 +47,8 @@ reduces larger sets to it; the argument here covers every $n \ge 5$ at once.
 * `MathlibExt.Combinatorics.FastVanDerWaerdenGameIsSymmetricOfMakerWinsWithinCard` supplies
   Lemma 1 (`isSymmetric_of_makerWinsWithin_card`) and the helpers `affine_injective`,
   `affine_eq_of_image_eq`, `ratCopy_of_equal_images`, `containsCopy_card_le`,
-  `containsCopy_ratCopy` and `legal_response`; `MathlibExt.GameTheory.FastVanDerWaerdenGame`
-  supplies Lemma 5 (`isSymmetricOfType_unique`).
+  `containsCopy_ratCopy`, `legal_response` and `one_move_completion`;
+  `MathlibExt.GameTheory.FastVanDerWaerdenGame` supplies Lemma 5 (`isSymmetricOfType_unique`).
 -/
 
 set_option autoImplicit false
@@ -243,22 +243,9 @@ private theorem not_containsCopy_of_card_lt {S M : Finset ℕ} (h : M.card < S.c
     ¬ ContainsCopy S M :=
   fun hc => absurd (containsCopy_card_le S M hc) (by omega)
 
--- If `|R| < |S|`, Maker, holding `R`, wins within one move only by claiming a number outside `R`
--- and `B` that completes a copy of `S`.
-private theorem exists_completion_of_makerWinsWithin_one {S R B : Finset ℕ}
-    (hR : R.card < S.card) (h : MakerWinsWithin S 1 R B) :
-    ∃ z, z ∉ R ∧ z ∉ B ∧ ContainsCopy S (insert z R) := by
-  rcases h with h | ⟨z, hzR, hzB, h⟩
-  · exact absurd h (not_containsCopy_of_card_lt hR)
-  · obtain ⟨y, hyz, hyR, hyB⟩ := legal_response R B z
-    exact ⟨z, hzR, hzB, h y hyz hyR hyB⟩
-
 private theorem cast_notMem {M : Finset ℕ} {x : ℕ} (hx : x ∉ M) :
-    (x : ℚ) ∉ M.image fun m : ℕ => (m : ℚ) := by
-  intro h
-  obtain ⟨m, hm, hmx⟩ := mem_image.mp h
-  rw [← Nat.cast_injective hmx] at hx
-  exact hx hm
+    (x : ℚ) ∉ M.image fun m : ℕ => (m : ℚ) :=
+  fun h => hx (Nat.cast_injective.mem_finset_image.mp h)
 
 -- If `z ∉ R`, `|R| + 1 = |S|` and `insert z R` contains a copy of `S`, then, cast to the
 -- rationals, `insert z R` is a copy of `S`.
@@ -320,7 +307,7 @@ private theorem exists_block {S : Finset ℕ} (hS : 5 ≤ S.card) {w₁ w₂ p r
     have hz₀x : z₀ ≠ x := fun h => hz₀R (by rw [h]; exact mem_insert_self x M)
     have hz₀M : z₀ ∉ M := fun h => hz₀R (mem_insert_of_mem h)
     obtain ⟨z, hzR, hzB, hzc⟩ :=
-      exists_completion_of_makerWinsWithin_one (by omega) (hW z₀ hz₀x hz₀M hz₀B)
+      one_move_completion S (insert x M) _ hRcard (hW z₀ hz₀x hz₀M hz₀B)
     have hzz₀ : z ≠ z₀ := fun h => hzB (by rw [h]; exact mem_insert_self z₀ _)
     have hzy : z ≠ y := fun h => hzB (mem_insert_of_mem (by rw [h]; exact mem_insert_self y B))
     have hz₀y : z₀ ≠ y := fun h => hz₀B (by rw [h]; exact mem_insert_self y B)
@@ -346,7 +333,7 @@ private theorem exists_block {S : Finset ℕ} (hS : 5 ≤ S.card) {w₁ w₂ p r
       hzQ hz₀Q hyQ hcQ hc₀Q hK
   · obtain ⟨y', hy'x, hy'M, hy'B⟩ := legal_response M (insert y B) x
     obtain ⟨z, hzR, hzB, hzc⟩ :=
-      exists_completion_of_makerWinsWithin_one (by omega) (hW y' hy'x hy'M hy'B)
+      one_move_completion S (insert x M) _ hRcard (hW y' hy'x hy'M hy'B)
     exact hz ⟨z, hzR, fun h => hzB (mem_insert_of_mem h), hzc⟩
 
 -- Under the hypotheses of `exists_block`, if `k ≥ 3`, Maker holding `M` with `|M| + k = |S|`
