@@ -121,16 +121,14 @@ private noncomputable def glue {G : ParityGame Pos} {p : Player} (U : Set Pos)
 private theorem glue_next_of_mem {G : ParityGame Pos} {p : Player} {U : Set Pos}
     {hU : ∀ v ∈ U, ∃ w, G.Move v w ∧ w ∈ U} {σ₁ : (G.subgame U hU).PositionalStrategy p}
     {σ : G.PositionalStrategy p} {v : Pos} (h : v ∈ U) :
-    (glue U hU σ₁ σ).next v = σ₁.next ⟨v, h⟩ := by
-  classical
-  exact dite_eq_left h
+    (glue U hU σ₁ σ).next v = σ₁.next ⟨v, h⟩ :=
+  dite_eq_left h
 
 private theorem glue_next_of_notMem {G : ParityGame Pos} {p : Player} {U : Set Pos}
     {hU : ∀ v ∈ U, ∃ w, G.Move v w ∧ w ∈ U} {σ₁ : (G.subgame U hU).PositionalStrategy p}
     {σ : G.PositionalStrategy p} {v : Pos} (h : v ∉ U) :
-    (glue U hU σ₁ σ).next v = σ.next v := by
-  classical
-  exact dite_eq_right h
+    (glue U hU σ₁ σ).next v = σ.next v :=
+  dite_eq_right h
 
 open Classical in
 /-- The positional strategy of `p` that follows `σ` on `S` and `σ'` elsewhere. -/
@@ -146,20 +144,18 @@ private noncomputable def piecewise {G : ParityGame Pos} {p : Player} (S : Set P
 
 private theorem piecewise_next_of_mem {G : ParityGame Pos} {p : Player} {S : Set Pos}
     {σ σ' : G.PositionalStrategy p} {v : Pos} (h : v ∈ S) :
-    (piecewise S σ σ').next v = σ.next v := by
-  classical
-  exact ite_eq_left h
+    (piecewise S σ σ').next v = σ.next v :=
+  ite_eq_left h
 
 private theorem piecewise_next_of_notMem {G : ParityGame Pos} {p : Player} {S : Set Pos}
     {σ σ' : G.PositionalStrategy p} {v : Pos} (h : v ∉ S) :
-    (piecewise S σ σ').next v = σ'.next v := by
-  classical
-  exact ite_eq_right h
+    (piecewise S σ σ').next v = σ'.next v :=
+  ite_eq_right h
 
 /-! ## Reaching the target of an attractor -/
 
 /-- A play from the `n`-th attractor stage of `T` for `p` that follows the attractor strategy at
-the positions of `p` in the attractor outside `T` visits `T` within `n` moves. -/
+the positions of `p` in the attractor outside `T` is in `T` at some index `i < n`. -/
 private theorem reaches_of_conformsOn {G : ParityGame Pos} {p : Player} {T : Set Pos} (n : ℕ)
     {π : ωSequence Pos} (hπ : G.IsPlay π)
     (hconf : ∀ i, π i ∈ G.attractor p T → π i ∉ T → G.owner (π i) = p →
@@ -196,7 +192,7 @@ private theorem reaches_of_conformsOn_attractor [Finite Pos] {G : ParityGame Pos
 
 /-! ## The largest priority -/
 
-/-- The player favoured by a priority `d`: the even player if `d` is even, the odd player
+/-- The player favored by a priority `d`: the even player if `d` is even, the odd player
 otherwise. -/
 private def favored (d : ℕ) : Player := if Even d then .even else .odd
 
@@ -208,7 +204,7 @@ private theorem wins_favored {ps : ωSequence ℕ} {d : ℕ} (h : IsMaxInfOcc ps
   · exact ⟨d, Nat.not_even_iff_odd.mp hd, h⟩
 
 /-- If every priority is at most `d`, a sequence of positions in which priority `d` occurs
-infinitely often is won by the player favoured by `d`. -/
+infinitely often is won by the player favored by `d`. -/
 private theorem wonBy_favored {G : ParityGame Pos} {d : ℕ} (hd : ∀ v, G.priority v ≤ d)
     {π : ωSequence Pos} (hfreq : ∃ᶠ i in atTop, G.priority (π i) = d) :
     G.WonBy (favored d) π :=
@@ -224,7 +220,7 @@ private theorem card_lt [Finite Pos] {U : Set Pos} (hU : U ≠ Set.univ) :
   exact Set.ncard_lt_ncard (Set.ssubset_univ_iff.mpr hU)
 
 /-- The step of Zielonka's induction: if every proper subgame is positionally determined with
-one strategy for each player, so is the game, for the player favoured by its largest priority. -/
+one strategy for each player, so is the game, for the player favored by its largest priority. -/
 private theorem step [Finite Pos] (G : ParityGame Pos)
     (ih : ∀ (U : Set Pos) (hU : ∀ v ∈ U, ∃ w, G.Move v w ∧ w ∈ U), U ≠ Set.univ →
       ∀ p : Player, ∃ (σ : (G.subgame U hU).PositionalStrategy p)
@@ -340,7 +336,7 @@ private theorem step [Finite Pos] (G : ParityGame Pos)
     · rcases h₂ ⟨v, hvB⟩ with h | h
       · exact Or.inl (hσwin _ h)
       · exact Or.inr (hτwin _ h)
-  · -- The player favoured by `d` wins the whole subgame, hence the whole game.
+  · -- The player favored by `d` wins the whole subgame, hence the whole game.
     have hσ₁ : ∀ u, WinsFrom σ₁ u := fun u => (h₁ u).resolve_right fun h => hW ⟨u, h⟩
     obtain ⟨σ, hσA, hσ₁'⟩ : ∃ σ : G.PositionalStrategy (favored d),
         (∀ v, v ∈ G.attractor (favored d) N →
@@ -432,9 +428,9 @@ lies in the winning region of $p$ or in the winning region of the opponent of $p
 winning region of a player is the set of positions from which that player has a positional
 strategy that wins every play starting there and conforming to it.
 
-Every game with finitely many positions has such a bound $d$, its largest priority. The
-strategies are those of `exists_forall_winsFrom_or_winsFrom`, from Zielonka's recursion on the
-largest priority.
+Such a bound $d$ exists for every game with finitely many positions, which have finitely many
+priorities. The strategies are those of `exists_forall_winsFrom_or_winsFrom`, from Zielonka's
+recursion on the largest priority.
 
 Source: W. Zielonka, "Infinite games on finitely coloured graphs with applications to automata on
 infinite trees", *Theoretical Computer Science* 200 (1998), 135-183; M. Jurdziński, "Small progress
