@@ -20,6 +20,10 @@ The source does not discuss pairs with $\mu(s,a)=0$; read the ratio there as $0$
 
 When $C^\star=1$ the data distribution equals $d^{\pi^\star}$, the imitation-learning case of expert data. The uniform coefficient $C=\max_\pi C^\pi$, maximized over all policies, requires the data to cover the pairs visited by every policy; $C^\star$ requires coverage only of the pairs the optimal policy visits and is often much smaller. Compare the [concentrability coefficient over admissible distributions](concentrability-over-admissible-distributions.md), which also takes the worst case over time steps, and the [Bellman-consistent distribution-shift coefficient](bellman-consistent-distribution-shift.md), which replaces the density ratio by a ratio of Bellman errors over a function class and is at most $\|\nu/\mu\|_\infty$.
 
+## Remarks
+
+At the normalized discounted occupancy of a deterministic policy from a fixed initial state, the coefficient $C^\pi$ bounds the Bellman-consistent distribution-shift coefficient: [single-policy concentrability bounds the Bellman-consistent coefficient at the occupancy](bellman-consistent-distribution-shift-oc.md).
+
 ## Depends on
 
 - [Discounted state-action occupancy of a row-stochastic policy](../stochastic-policies-and-discounted-occupancy/occupancy.md)
