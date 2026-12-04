@@ -11,25 +11,25 @@ module
 public import Batteries.Util.ProofWanted
 public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
-public import MathlibExt.Combinatorics.SimpleGraph.EulerianTurningCostDecision
+public import CSLibExt.Complexity.NPComplete.EulerianTurningCostDecision
 
 /-!
 # Complexity of Eulerian circuits with turning costs
 
-The decision problems are those of
-`MathlibExt.Combinatorics.SimpleGraph.EulerianTurningCostDecision`, on bitstrings decoded with the
-canonical `MetaMathlibExt.BitstringEncoding`:
+The decision problems are those of `CSLibExt.Complexity.NPComplete.EulerianTurningCostDecision`,
+on bitstrings decoded with the canonical `MetaMathlibExt.BitstringEncoding`:
 
 * `eulerianTurningCostDec`: a loopless Eulerian multigraph with non-negative rational turning
   costs and a bound `c`; is there an Eulerian circuit of turning cost at most `c`?
-* `zeroOneEulerianTurningCostDec`: the same question when every turning cost is `0` or `1` and
-  `c = 0`, that is, whether a zero-cost Eulerian circuit exists;
+* `zeroOneEulerianTurningCostDec`: the same question when every listed turning cost is `0` or
+  `1` and `c = 0`, that is, whether a zero-cost Eulerian circuit exists; a well-formed instance
+  lists each pairing at most once, and an unlisted pairing costs `0`;
 * `zeroOneEulerianTurningCostMaxDegreeEightDec`: the zero-cost question restricted to
   multigraphs of maximum degree at most `8`;
-* `planeATrailTurningCostDec`: a four-regular multigraph with a rotation system satisfying
-  `n + F = m + 2` for `n` vertices, `m` edges and `F` faces, turning costs and a bound `c`; is
-  there an Eulerian circuit of turning cost at most `c` all of whose consecutive edges are
-  consecutive in the rotation at their common vertex?
+* `planeATrailTurningCostDec`: a connected four-regular multigraph with at least one edge and a
+  rotation system satisfying `n + F = m + 2` for `n` vertices, `m` edges and `F` faces, turning
+  costs and a bound `c`; is there an Eulerian circuit of turning cost at most `c` all of whose
+  consecutive edges occur, and are consecutive, in the rotation at their common vertex?
 
 Recorded statements: membership of `eulerianTurningCostDec` in NP; polynomial-time many-one
 reductions from SAT (`Cslib.CookLevin.satDec`) to the first three problems, which give their
@@ -45,8 +45,6 @@ Theorem 1 and Corollary 1 (Section 3), Theorems 3 and 4 (Section 5).
 @[expose] public section
 
 namespace MetaMathlibExt.Complexity.NPComplete.EulerianTurningCost
-
-open SimpleGraph.EdgeIndexedMultigraph
 
 /-- **EULERIAN CIRCUIT WITH TURNING COSTS belongs to NP.** The decision problem
 `eulerianTurningCostDec` belongs to NP: a yes-instance has a polynomially bounded certificate

@@ -20,7 +20,8 @@ languages of bitstrings, decoded with the canonical `MetaMathlibExt.BitstringEnc
 An instance `(n, E, C, a, b)` has vertices `0, ..., n - 1`, the list `E` of edges (the `k`-th
 entry `(u, v)` is edge `k`, with endpoints `u` and `v`), a list `C` of turning-cost entries
 `(v, i, j, p, q)` giving the pairing of edges `i` and `j` at vertex `v` the cost `p / q`
-(pairings without an entry cost `0`), and the cost bound `a / b`. A plane instance adds, for each
+(pairings without an entry cost `0`; a well-formed instance has at most one entry for each
+pairing), and the cost bound `a / b`. A plane instance adds, for each
 vertex, the list of its edges in cyclic order around it.
 
 * `eulerianTurningCostDec`: the graph is a loopless Eulerian multigraph and has an Eulerian
@@ -28,10 +29,10 @@ vertex, the list of its edges in cyclic order around it.
 * `zeroOneEulerianTurningCostDec`: moreover every listed cost is `0` or `1` and the bound is `0`,
   so the question is whether a zero-cost Eulerian circuit exists (Problem 3);
 * `zeroOneEulerianTurningCostMaxDegreeEightDec`: moreover every vertex has degree at most `8`;
-* `planeATrailTurningCostDec`: the cyclic orders form a rotation system with
-  `n + F = |E| + 2` faces `F`, every vertex has four incident edges, and there is an Eulerian
-  circuit of turning cost at most `a / b` all of whose consecutive edges are consecutive in the
-  cyclic order at their common vertex.
+* `planeATrailTurningCostDec`: the multigraph is connected and has an edge, the cyclic orders
+  form a rotation system with `n + F = |E| + 2` faces `F`, every vertex has four incident edges,
+  and there is an Eulerian circuit of turning cost at most `a / b` all of whose consecutive edges
+  occur, and are consecutive, in the cyclic order at their common vertex.
 
 Undecodable bitstrings, and bitstrings decoding to malformed instances, are rejected.
 
@@ -44,8 +45,9 @@ complexity of Eulerian circuits with turning costs*, arXiv:1309.4662 (2013), Pro
 
 open scoped NNRat
 
-namespace SimpleGraph
-namespace EdgeIndexedMultigraph
+namespace MetaMathlibExt.Complexity.NPComplete.EulerianTurningCost
+
+open SimpleGraph SimpleGraph.EdgeIndexedMultigraph
 
 /-- **Encoded turning-cost instance.** An encoded instance of EULERIAN CIRCUIT WITH TURNING COSTS is
 a tuple $(n, E, C, a, b)$ of natural numbers and lists: $n$ is the number of vertices
@@ -72,13 +74,16 @@ def EdgesValid : Prop :=
   ∀ p ∈ i.2.1, p.1 < i.1 ∧ p.2 < i.1 ∧ p.1 ≠ p.2
 
 /-- **Well-formed turning-cost instance.** An instance $(n, E, C, a, b)$ is well formed when its
-edges are valid, every entry $(v, i, j, p, q)$ of $C$ has $q > 0$, and $b > 0$.
+edges are valid, no two entries of $C$ have the same vertex and the same unordered pair of edges
+(the triples $(v, \min(i, j), \max(i, j))$ of the entries $(v, i, j, p, q)$ of $C$ are pairwise
+distinct), every entry $(v, i, j, p, q)$ of $C$ has $q > 0$, and $b > 0$.
 
 Source: J. A. Ellis-Monaghan, A. McDowell, I. Moffatt and G. Pangborn, *DNA origami and the
 complexity of Eulerian circuits with turning costs*, arXiv:1309.4662 (2013), Problem 2 (Section 2).
 -/
 def WellFormed : Prop :=
-  i.EdgesValid ∧ (∀ c ∈ i.2.2.1, 0 < c.2.2.2.2) ∧ 0 < i.2.2.2.2
+  i.EdgesValid ∧ (i.2.2.1.map fun c => (c.1, min c.2.1 c.2.2.1, max c.2.1 c.2.2.1)).Nodup ∧
+    (∀ c ∈ i.2.2.1, 0 < c.2.2.2.2) ∧ 0 < i.2.2.2.2
 
 /-- **Multigraph of an instance.** For an instance $(n, E, C, a, b)$ whose edges are valid, its
 multigraph is the edge-indexed multigraph with vertices $0, \dots, n - 1$ and edges
@@ -314,35 +319,40 @@ def numFaces : ℕ :=
   ((List.range (2 * i.1.2.1.length)).filter fun d =>
     (List.range (2 * i.1.2.1.length)).all fun n => d ≤ (i.faceStep)^[n] d).length
 
-/-- **Plane rotation system.** A plane instance with $n$ vertices and $m$ edges is plane when it has
-a rotation system and its number of faces $F$ satisfies $n + F = m + 2$.
+/-- **Connected plane rotation system.** A plane instance $(I, R)$ with $n$ vertices and $m$ edges
+is a connected plane rotation system when it has a rotation system, $m \ge 1$, the edges of $I$ are
+valid, the underlying simple graph of the multigraph of $I$ is connected, and the number of faces
+$F$ satisfies Euler's relation $n + F = m + 2$.
 
 Source: J. A. Ellis-Monaghan, A. McDowell, I. Moffatt and G. Pangborn, *DNA origami and the
 complexity of Eulerian circuits with turning costs*, arXiv:1309.4662 (2013), Section 2 and Theorem 3
 (Section 5). -/
-def IsPlane : Prop :=
-  i.IsRotationSystem ∧ i.1.1 + i.numFaces = i.1.2.1.length + 2
+def IsConnectedPlane : Prop :=
+  i.IsRotationSystem ∧ 0 < i.1.2.1.length ∧
+    (∃ h : i.1.EdgesValid, (i.1.multigraph h).underlying.Connected) ∧
+    i.1.1 + i.numFaces = i.1.2.1.length + 2
 
 /-- **Edges consecutive in the rotation at a vertex.** For a plane instance and a vertex $v$, edges
-$k$ and $k'$ are consecutive at $v$ when $k'$ is the successor of $k$ in the rotation at $v$, or $k$
-is the successor of $k'$.
+$k$ and $k'$ are consecutive at $v$ when both occur in the rotation at $v$, and $k'$ is the
+successor of $k$ in the rotation at $v$ or $k$ is the successor of $k'$.
 
 Source: J. A. Ellis-Monaghan, A. McDowell, I. Moffatt and G. Pangborn, *DNA origami and the
 complexity of Eulerian circuits with turning costs*, arXiv:1309.4662 (2013), Section 5. -/
 def AdjacentAt (v k k' : ℕ) : Prop :=
-  i.next v k = k' ∨ i.next v k' = k
+  k ∈ i.rotation v ∧ k' ∈ i.rotation v ∧ (i.next v k = k' ∨ i.next v k' = k)
 
 /-- **Yes-instance of the plane A-trail turning-cost problem.** A plane instance $(I, R)$ is a
-yes-instance when $I$ is well formed, the multigraph of $I$ is Eulerian, the plane instance is plane
-and four-regular, and the multigraph has a closed indexed walk that is Eulerian, whose every turn
-$(v, \{e, f\})$ has $e$ and $f$ consecutive at $v$, and whose turning cost for the turning costs of
-$I$ is at most the cost bound of $I$.
+yes-instance when $I$ is well formed, the multigraph of $I$ is Eulerian, the plane instance is a
+connected plane rotation system and four-regular, and the multigraph has a closed indexed walk that
+is Eulerian, whose every turn $(v, \{e, f\})$ has $e$ and $f$ consecutive at $v$, and whose turning
+cost for the turning costs of $I$ is at most the cost bound of $I$.
 
 Source: J. A. Ellis-Monaghan, A. McDowell, I. Moffatt and G. Pangborn, *DNA origami and the
 complexity of Eulerian circuits with turning costs*, arXiv:1309.4662 (2013), Theorem 3 (Section 5).
 -/
 def IsYes : Prop :=
-  ∃ h : i.1.WellFormed, (i.1.multigraph h.1).IsEulerianGraph ∧ i.IsPlane ∧ i.IsFourRegular ∧
+  ∃ h : i.1.WellFormed, (i.1.multigraph h.1).IsEulerianGraph ∧ i.IsConnectedPlane ∧
+    i.IsFourRegular ∧
     ∃ (u : Fin i.1.1) (p : (i.1.multigraph h.1).IndexedWalk u u), p.IsEulerian ∧
       (∀ t ∈ p.turns, ∃ a b : Fin i.1.2.1.length, t.2 = s(a, b) ∧ i.AdjacentAt t.1 a b) ∧
       p.turningCost i.1.costs ≤ i.1.bound
@@ -363,5 +373,4 @@ noncomputable def planeATrailTurningCostDec : MetaMathlibExt.ComplexityTheory.De
     | some i => decide i.IsYes
     | none => false
 
-end EdgeIndexedMultigraph
-end SimpleGraph
+end MetaMathlibExt.Complexity.NPComplete.EulerianTurningCost

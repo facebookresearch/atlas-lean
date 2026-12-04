@@ -9,6 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import MathlibExt.Combinatorics.SimpleGraph.EulerianTurningCost
+public import MathlibExtTest.Combinatorics.SimpleGraph.EdgeIndexedMultigraph
 
 import Mathlib.Tactic.FinCases
 import Mathlib.Tactic.NormNum
@@ -20,16 +21,10 @@ open scoped NNRat
 namespace MathlibExtTest.EulerianTurningCost
 
 open SimpleGraph SimpleGraph.EdgeIndexedMultigraph
+open MathlibExtTest.EdgeIndexedMultigraph (single)
 
 /-- Two vertices joined by four parallel edges. -/
 def quad : EdgeIndexedMultigraph (Fin 2) (Fin 4) where
-  ends _ := s(0, 1)
-  loopless := by
-    intro _ v
-    fin_cases v <;> decide
-
-/-- Two vertices joined by one edge. -/
-def single : EdgeIndexedMultigraph (Fin 2) Unit where
   ends _ := s(0, 1)
   loopless := by
     intro _ v
