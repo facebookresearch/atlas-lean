@@ -117,8 +117,8 @@ noncomputable def pageSuccIso (h : IsTwoColumnAtTwo E)
   let K := E.page r
   (K.iCyclesIso (p, q)
       ((ComplexShape.spectralSequenceNat ⟨-r, r - 1⟩).next (p, q)) rfl
-      (CategoryTheory.SpectralSequence.IncreasingHomological.
-        page_d_from_survivor_eq_zero E k p q hp _)).symm ≪≫
+      (CategoryTheory.SpectralSequence.IncreasingHomological.page_d_from_survivor_eq_zero
+        E k p q hp _)).symm ≪≫
     K.isoHomologyπ
       ((ComplexShape.spectralSequenceNat ⟨-r, r - 1⟩).prev (p, q))
       (p, q) rfl (h.page_d_to_survivor_eq_zero k p q hp _) ≪≫
