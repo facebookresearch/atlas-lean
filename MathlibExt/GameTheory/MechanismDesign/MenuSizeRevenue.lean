@@ -51,7 +51,7 @@ structure Offer (ι : Type*) where
 /-- Total value of the grand bundle. -/
 def bundleValue (v : Valuation ι) : ℝ≥0 := ∑ i, v i
 
-/-- The `none` alternative gives zero allocation and charges zero. -/
+/-- The price of an alternative: zero for opting out (`none`), and the offer's price otherwise. -/
 def price : Option (Offer ι) → ℝ≥0
   | none => 0
   | some e => e.price
@@ -80,7 +80,8 @@ structure Menu (ι : Type*) [Fintype ι] where
   isChoice : ∀ v, IsChoice offers v (select v)
   measurable_fiber : ∀ e, MeasurableSet {v | select v = some e}
 
-/-- The expected payment to the seller, as a nonnegative integral. -/
+/-- The integral of the selected price against `μ`; when `μ` is a probability measure, this is
+the expected payment to the seller. -/
 noncomputable def Menu.revenue (M : Menu ι) (μ : Measure (Valuation ι)) : ℝ≥0∞ :=
   ∫⁻ v, (price (M.select v) : ℝ≥0∞) ∂μ
 
@@ -156,8 +157,9 @@ theorem Menu.revenue_le (M : Menu ι) (μ : Measure (Valuation ι)) :
       Finset.sum_le_sum fun e _ => M.entryRevenue_le μ e
     _ = _ := by simp [nsmul_eq_mul]
 
-/-- Hart–Nisan, Proposition 3.1(iii), inequality (6), using the bundle benchmark.
-This also holds for `m = 0`, with the extended convention `0 * ∞ = 0`. -/
+/-- For every `m`, the supremal revenue of menus with at most `m` non-outside offers is at most
+`m` times the supremal posted grand-bundle revenue: Hart–Nisan, Proposition 3.1(iii),
+inequality (6), combined with (i). This also holds for `m = 0`, with `0 * ∞ = 0`. -/
 theorem menuRevenue_le (μ : Measure (Valuation ι)) (m : ℕ) :
     menuRevenue μ m ≤ (m : ℝ≥0∞) * bundleRevenue μ := by
   refine iSup_le fun M => iSup_le fun hM => (M.revenue_le μ).trans ?_
@@ -220,7 +222,9 @@ theorem menuRevenue_one (μ : Measure (Valuation ι)) : menuRevenue μ 1 = bundl
     rw [← postedBundle_revenue]
     exact le_iSup_of_le (postedBundle t) (le_iSup_of_le (by simp [postedBundle]) le_rfl)
 
-/-- Hart–Nisan, Proposition 3.1(iii), inequality (6), in its original benchmark form. -/
+/-- For every `m`, the supremal revenue of menus with at most `m` non-outside offers is at most
+`m` times the supremal revenue of menus with at most one offer: Hart–Nisan,
+Proposition 3.1(iii), inequality (6). -/
 theorem menuRevenue_le_mul_menuRevenue_one (μ : Measure (Valuation ι)) (m : ℕ) :
     menuRevenue μ m ≤ (m : ℝ≥0∞) * menuRevenue μ 1 := by
   rw [menuRevenue_one]
@@ -294,7 +298,8 @@ theorem Menu.compress_price (M : Menu ι) (v : Valuation ι) :
     simp [h, price, outsideOffer]
   · rfl
 
-/-- Dropping unchosen or opt-out-equivalent options preserves expected revenue. -/
+/-- Dropping unchosen or opt-out-equivalent options preserves revenue, the integral of the
+selected price. -/
 theorem Menu.compress_revenue (M : Menu ι) (μ : Measure (Valuation ι)) :
     M.compress.revenue μ = M.revenue μ := by
   exact lintegral_congr fun v => congrArg (fun p : ℝ≥0 => (p : ℝ≥0∞)) (M.compress_price v)
@@ -312,10 +317,11 @@ private theorem selected_price_le_of_allocation_eq (M : Menu ι) {v : Valuation 
   simp only [utility, h, sub_le_sub_iff_left] at hu
   exact_mod_cast hu
 
-/-- There is at most one selected price per nonempty deterministic bundle.
-After removing the outside-equivalent entry, the compressed menu has at most `2^k - 1` entries. -/
+/-- The compression of a deterministic menu has at most `2^k - 1` offers. -/
 theorem Menu.compress_card_le_of_isDeterministic (M : Menu ι) (hM : M.IsDeterministic) :
     M.compress.offers.card ≤ 2 ^ Fintype.card ι - 1 := by
+  -- Each retained offer is selected somewhere and allocates a nonempty bundle; two selected
+  -- offers with the same allocation have the same price, so offers inject into nonempty bundles.
   classical
   let bundle (e : Offer ι) : Finset ι := Finset.univ.filter fun i => e.allocation i = 1
   have hcard : ((Finset.univ : Finset ι).powerset.erase ∅).card = 2 ^ Fintype.card ι - 1 := by
@@ -366,7 +372,8 @@ theorem Menu.compress_card_le_of_isDeterministic (M : Menu ι) (hM : M.IsDetermi
 noncomputable def deterministicRevenue (μ : Measure (Valuation ι)) : ℝ≥0∞ :=
   ⨆ (M : Menu ι) (_ : M.IsDeterministic), M.revenue μ
 
-/-- Deterministic revenue satisfies the menu-size bound with `2^k - 1` nonempty bundles. -/
+/-- Supremal deterministic menu revenue is at most `2^k - 1` times the supremal posted
+grand-bundle revenue: Hart–Nisan, Proposition 3.1(iv). -/
 theorem deterministicRevenue_le (μ : Measure (Valuation ι)) :
     deterministicRevenue μ ≤ ((2 ^ Fintype.card ι - 1 : ℕ) : ℝ≥0∞) * bundleRevenue μ := by
   refine iSup_le fun M => iSup_le fun hM => ?_
@@ -572,7 +579,8 @@ private theorem bundleValue_axisValue (i : Fin 2) (x : ℝ≥0) :
   classical
   simp [bundleValue, axisValue]
 
-/-- The two correlated atoms `(1, 0)` and `(0, H)`, with masses `H/(H+1)` and `1/(H+1)`. -/
+/-- The mixture of the Dirac measures at `(1, 0)` and `(0, H)` with weights `H/(H+1)` and
+`1/(H+1)`; for `H > 0` these are two atoms with correlated coordinates. -/
 noncomputable def twoAxisLaw (H : ℝ≥0) : Measure (Valuation (Fin 2)) :=
   ((H / (H + 1) : ℝ≥0) : ℝ≥0∞) • Measure.dirac (axisValue 0 1) +
     ((1 / (H + 1) : ℝ≥0) : ℝ≥0∞) • Measure.dirac (axisValue 1 H)
@@ -663,10 +671,12 @@ private theorem price_le_value (M : Menu ι) (v : Valuation ι) :
     rw [hs] at h
     exact price_le_bundleValue_of_isChoice h
 
-/-- For `H ≥ 1`, the two singleton offers attain the full expected value of the two-axis law.
-Consequently `REV[2] = 2H/(H+1)` although `BREV = 1`. -/
+/-- For `H ≥ 1`, the supremal revenue of menus with at most two non-outside offers under the
+two-axis law is `2H/(H+1)`, while its bundle benchmark is `1` (`bundleRevenue_twoAxisLaw`). -/
 theorem menuRevenue_twoAxisLaw (H : ℝ≥0) (hH : 1 ≤ H) :
     menuRevenue (twoAxisLaw H) 2 = ↑(2 * H / (H + 1) : ℝ≥0) := by
+  -- No menu earns more than the expected bundle value, and the two singleton offers at prices
+  -- `1` and `H` earn exactly that.
   classical
   have ht : (0 : ℝ≥0) < 1 := zero_lt_one
   have hs : 0 < H := ht.trans_le hH
