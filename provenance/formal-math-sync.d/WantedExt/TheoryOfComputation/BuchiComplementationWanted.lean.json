@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "WantedExt/TheoryOfComputation/BuchiComplementationWanted.lean", "disposition": "retired", "line_fingerprint": ["076c9fce254e", "08b86ac149f8", "21f29224bb65", "28c51ad85ca2", "2cf7b9f64d8a", "38ef1f9abecf", "3dff840b8298", "4adf3c3b06d5", "5487076c5197", "5a1a80babee2", "6db1e68a575f", "72feb62f03b6", "761c9e1eefe1", "afa534f93d5e", "b332584d5da1", "b7424b9e123e", "d596ebceb79a", "da26d6f0732f", "db4b654f8e29", "de4a2cf2df9c", "e2366635bf0c", "ee4d2875ac22", "ef2d97bacbc0", "f28184b95557", "f70c679b1fc3", "fac5e91accb8", "fffb81d52439"], "published_sha256": "c2aa14fe8b005aacfbaee0181bdbf1ba4de46f798cc74ca6a4f4bbf83a9576ef", "upstream_sha256": "e690de09857a7c108ca7cdab6e90b74f3d38a535fe906978d9152225ec83acd9"}
+  ]
+}
