@@ -3951,19 +3951,39 @@ class Batches(unittest.TestCase):
         info = Path(self.git("rev-parse", "--path-format=absolute", "--git-path", "info/attributes"))
         info.parent.mkdir(parents=True, exist_ok=True)
         self.addCleanup(info.unlink, True)
-        for rules, names in (("*.md text eol=crlf\n", "eol, text"), ("*.json -text\n", "text"),
-                             ("*.md binary\n", "binary"), ("[attr]crlfy text eol=crlf\n*.md crlfy\n", "crlfy"),
-                             ("*.md !merge\n", "merge"), ("*.lean filter=lfs\n", "filter")):
+        for rules, what in (("*.md text eol=crlf\n", "sets eol, text"), ("*.json -text\n", "sets text"),
+                            ("*.md binary\n", "sets binary"), ("*.md !merge\n", "sets merge"),
+                            ("*.lean filter=lfs\n", "sets filter"),
+                            ("[attr]crlfy text eol=crlf\n*.md crlfy\n", "sets crlfy and defines the macro crlfy"),
+                            # A macro defined here reaches a tracked .gitattributes that uses it, so its definition
+                            # alone is refused; a quoted pattern is read as git reads it.
+                            ("[attr]docpage text eol=crlf\n", "defines the macro docpage"),
+                            ('"Notes for text editors.md" text\n', "sets text")):
             with self.subTest(rules=rules):
                 info.write_text(rules)
                 for args in (("base",), ("make", "--base", self.base), ("verify", commit), ("refresh", commit)):
                     result = self.tool(*args)
                     self.assertEqual(result.returncode, 1, result.stdout)
-                    self.assertIn(f"error: {info} sets {names}, which change", result.stderr)
+                    self.assertIn(f"error: {info} {what}, which change", result.stderr)
                     self.assertNotIn("scoped check", result.stderr)
-        # Attributes that change no merge, checkout or comparison pass, through a refresh and its verify.
+        # git agrees: the macro defined in info/attributes sets text and eol where a tracked .gitattributes uses it.
+        info.write_text("[attr]docpage text eol=crlf\n")
+        def stored(command: str, data: str) -> str:
+            return subprocess.run(["git", "-C", str(self.root), *command.split()], input=data, text=True,
+                                  capture_output=True, check=True).stdout.strip()
+
+        tracked = stored("mktree", f"100644 blob {stored('hash-object -w --stdin', '*.md docpage')}\t.gitattributes\n")
+        self.assertEqual(self.git("check-attr", f"--source={tracked}", "text", "eol", "--", "page.md").splitlines(),
+                         ["page.md: text: set", "page.md: eol: crlf"])
+        # Attributes that change no merge, checkout or comparison pass, through a refresh and its verify, quoted
+        # patterns with `text` in their name included, as git reads them.
         info.write_text("# Kept for exports.\n\nREADME.md export-ignore\n*.md linguist-documentation\n"
-                        "[attr]docs linguist-documentation\nblueprint/** docs\n")
+                        "[attr]docs linguist-documentation\nblueprint/** docs\n"
+                        '"Notes for text editors.md" export-ignore\n"a \\"text\\" file.md" export-ignore\n')
+        fields = self.git("check-attr", "-z", "-a", "--", "Notes for text editors.md", 'a "text" file.md').split("\0")
+        seen = {(path, name, value) for path, name, value in zip(fields[0::3], fields[1::3], fields[2::3])}
+        self.assertEqual({(path, name) for path, name, _ in seen if name not in ("linguist-documentation", "docs")},
+                         {("Notes for text editors.md", "export-ignore"), ('a "text" file.md', "export-ignore")})
         self.assertEqual(self.tool("verify", commit).returncode, 0)
         self.graph_pr(9, self.cosets)
         refreshed, _ = self.refresh(commit)

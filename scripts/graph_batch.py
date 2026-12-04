@@ -1970,19 +1970,35 @@ def named_drivers(tree: str) -> frozenset[str]:
 
 
 def attribute_lines(text: str) -> list[tuple[str, list[str]]]:
-    """Each line of a gitattributes file as (its pattern, or `[attr]<name>` for a macro, the names of the attributes it
-    sets, unsets or leaves unspecified), blank and comment lines left out."""
-    lines = [line.split() for line in text.splitlines()]
-    return [(tokens[0], [token.lstrip("-!").split("=", 1)[0] for token in tokens[1:]]) for tokens in lines
-            if tokens and not tokens[0].startswith("#")]
+    """Each line of a gitattributes file as git's attr.c reads it: (its pattern, `[attr]<name>` for a macro, and the
+    names of the attributes it sets, unsets or leaves unspecified), blank and comment lines left out. A pattern that
+    starts with a double quote is C-quoted and ends at the closing quote, so `"text notes.md" export-ignore` sets
+    export-ignore alone; any other pattern ends at the first blank."""
+    found = []
+    for line in text.split("\n"):
+        rest = line.lstrip(" \t\r")
+        if not rest or rest.startswith("#"):
+            continue
+        pattern, states = None, ""
+        if rest.startswith('"'):
+            at = 1
+            while at < len(rest) and rest[at] != '"':
+                at += 2 if rest[at] == "\\" else 1
+            if at < len(rest):
+                pattern, states = rest[1:at], rest[at + 1:]
+        if pattern is None:
+            pattern, states = re.match(r"([^ \t\r]*)(.*)", rest).groups()
+        found.append((pattern, [token.lstrip("-!").split("=", 1)[0] for token in states.split()]))
+    return found
 
 
 def runner_preflight() -> None:
-    """RunnerError when $GIT_DIR/info/attributes sets one of CHANGING_ATTRIBUTES, directly or through a macro it or the
-    checkout's root .gitattributes defines: git applies that file above the tree's own attributes, whatever the command
-    line says, to every merge, checkout and comparison, so it would change what the tool certifies. Other attributes
-    (export-ignore, linguist-*, …) change none of these and pass. main runs it before any command does anything, and
-    merge_outside before each merge."""
+    """RunnerError when $GIT_DIR/info/attributes could change what the tool certifies: when a rule there sets one of
+    CHANGING_ATTRIBUTES, directly or through a macro (git's `binary`, one the file defines, or one the checkout's root
+    .gitattributes defines), or when it defines a macro that sets one, whatever uses it, a tracked .gitattributes
+    included. Git applies that file above the tree's own attributes, whatever the command line says, to every merge,
+    checkout and comparison. Other attributes (export-ignore, linguist-*, …) change none of these and pass. main runs
+    it before any command does anything, and merge_outside before each merge."""
     path = Path(git("rev-parse", "--path-format=absolute", "--git-path", "info/attributes").decode().strip())
     if not path.is_file():
         return
@@ -1996,13 +2012,19 @@ def runner_preflight() -> None:
         return name in CHANGING_ATTRIBUTES or (name in macros and name not in seen
                                                and any(changing(other, seen | {name}) for other in macros[name]))
 
-    if found := sorted({name for pattern, names in lines if not pattern.startswith("[attr]") for name in names
-                        if changing(name)}):
-        raise RunnerError(f"{path} sets {', '.join(found)}, which change{'s' * (len(found) == 1)} how git merges, "
-                          "checks out or compares files, above the tree's own attributes whatever the command line "
-                          "says: run the tool from a clone whose info/attributes does not set "
-                          f"{'it' if len(found) == 1 else 'them'}, or remove {'it' if len(found) == 1 else 'them'} "
-                          "from that file")
+    rules = sorted({name for pattern, names in lines if not pattern.startswith("[attr]") for name in names
+                    if changing(name)})
+    defined = sorted({pattern[len("[attr]"):] for pattern, names in lines if pattern.startswith("[attr]")
+                      and any(changing(name) for name in names)})
+    if rules or defined:
+        what = " and ".join(part for part in (f"sets {', '.join(rules)}" if rules else "",
+                                              f"defines the macro{'s' * (len(defined) > 1)} {', '.join(defined)}"
+                                              if defined else "") if part)
+        one = len(rules) + len(defined) == 1
+        raise RunnerError(f"{path} {what}, which change{'s' * one} how git merges, checks out or compares files, "
+                          "above the tree's own attributes whatever the command line says: run the tool from a clone "
+                          f"whose info/attributes has no such line, or remove {'it' if one else 'them'} from that "
+                          "file")
 
 
 def merge_outside(ours: str) -> None:
