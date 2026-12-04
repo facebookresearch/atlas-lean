@@ -6,3 +6,7 @@ Source-grounded spectral-calculus definitions and operator-zeta results.
 
 - [Differential calculus and analytic order](differential-calculus/README.md)
 - [Multiple zeta brackets](multiple-zeta-brackets/README.md)
+
+## Further results
+
+- [Residue cocycles](residue-cocycles/README.md)
