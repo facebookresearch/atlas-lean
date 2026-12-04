@@ -24,8 +24,9 @@ on the input `0`. With `β = 15`, `γ = 1`, `μ = 3`, `vNat = 1/2`, `q = 2` (`qM
 `R₀ = 45/14`, and the state switching on exactly the relays with `α₂ ≤ 1/2` has rate `3/4` and
 gives the endemic equilibrium `(1/2, 4/15)`, a constant solution; `(1/3, ·)` and `(31/60, 0)`
 are not endemic equilibria; the constant `(1/2, 1/2)`, the infection-free constant, and the
-constant `(1/2, 4/15)` with an incompatible state are not solutions. With `R₀ = 1`
-(`β = 4`, `γ = μ = vNat = 1`), `(0, 0)` is not an endemic equilibrium. The Lyapunov function with
+constant `(1/2, 4/15)` with an incompatible state are not solutions, while that equilibrium set to
+`0` at negative times is one. With `R₀ = 1` (`β = 4`, `γ = μ = vNat = 1`), `(0, 0)` is not an
+endemic equilibrium; `vNat = 0` with `q = qMax = 2` is admissible. The Lyapunov function with
 `v = id`, `I* = 1/2`, `S* = 3`, `β = 4` takes the value `57/8 - (29/8) log 2` at `(1, 6)`. -/
 
 @[expose] public section
@@ -391,6 +392,71 @@ example : ¬ IsSolution P₁ (Function.update (upState (1 / 2)) ((1 : ℝ) / 10,
   have := (h.initialState.2 ((1 : ℝ) / 10, 1 / 5) ⟨by norm_num, by norm_num, by norm_num⟩).2.2
     (by norm_num)
   simp at this
+
+/-- Parameters on the boundary of the admissible set: no base vaccination (`vNat = 0`) and a
+density that attains its bound (`q = qMax = 2`). -/
+noncomputable def P₃ : Params where
+  β := 15
+  γ := 1
+  μ := 3
+  vNat := 0
+  q := fun _ => 2
+  qMax := 2
+  β_pos := by norm_num
+  γ_pos := by norm_num
+  μ_pos := by norm_num
+  vNat_nonneg := le_rfl
+  measurable_q := measurable_const
+  q_pos := fun _ _ => by norm_num
+  q_le := fun _ _ => le_rfl
+
+/-- With `vNat = 0` the infection-free equilibrium has `S = 1`, and `R₀ = 15/4`. -/
+example : P₃.μ / (P₃.μ + P₃.vNat) = 1 ∧ P₃.R0 = 15 / 4 := by
+  norm_num [Params.R0, Params.δ, P₃]
+
+/-- The relay reads its input at nonnegative times only. -/
+theorem relay_congr {I J : ℝ → ℝ} {α : ℝ × ℝ} {ν₀ t : ℝ} (h : ∀ s, 0 ≤ s → I s = J s) :
+    relay I α ν₀ t = relay J α ν₀ t := by
+  have h1 : (∃ s ∈ Icc 0 t, I s ≤ α.1 ∧ ∀ τ ∈ Ioc s t, I τ < α.2) ↔
+      ∃ s ∈ Icc 0 t, J s ≤ α.1 ∧ ∀ τ ∈ Ioc s t, J τ < α.2 := by
+    refine exists_congr fun s => and_congr_right fun hs => ?_
+    rw [h s hs.1]
+    exact and_congr_right fun _ => forall₂_congr fun τ hτ => by rw [h τ (hs.1.trans hτ.1.le)]
+  have h2 : (∃ s ∈ Icc 0 t, α.2 ≤ I s ∧ ∀ τ ∈ Ioc s t, α.1 < I τ) ↔
+      ∃ s ∈ Icc 0 t, α.2 ≤ J s ∧ ∀ τ ∈ Ioc s t, α.1 < J τ := by
+    refine exists_congr fun s => and_congr_right fun hs => ?_
+    rw [h s hs.1]
+    exact and_congr_right fun _ => forall₂_congr fun τ hτ => by rw [h τ (hs.1.trans hτ.1.le)]
+  classical
+  unfold relay
+  exact if_congr h1 rfl (if_congr h2 rfl rfl)
+
+/-- Solutions see `t ≥ 0` only: the endemic equilibrium `(1/2, 4/15)` of `P₁`, set to `0` at
+negative times, is still a solution, since its derivatives are taken within `[0, ∞)`. -/
+example : IsSolution P₁ (upState (1 / 2)) (fun t => if t < 0 then 0 else 1 / 2)
+    (fun t => if t < 0 then 0 else 4 / 15) := by
+  have hI : ∀ t : ℝ, 0 ≤ t → (if t < 0 then (0 : ℝ) else 1 / 2) = 1 / 2 :=
+    fun t ht => by simp only [not_lt.2 ht, ↓reduceIte]
+  have hS : ∀ t : ℝ, 0 ≤ t → (if t < 0 then (0 : ℝ) else 4 / 15) = 4 / 15 :=
+    fun t ht => by simp only [not_lt.2 ht, ↓reduceIte]
+  have hrate : ∀ t : ℝ, 0 ≤ t → preisach P₁.q P₁.vNat (upState (1 / 2))
+      (fun t => if t < 0 then 0 else 1 / 2) t = 3 / 4 := fun t ht => by
+    rw [← preisach_const_half ht, preisach, preisach]
+    congr 1
+    refine setIntegral_congr_fun measurableSet_plane fun α _ => ?_
+    rw [relay_congr hI]
+  refine ⟨?_, ?_, fun t ht => ?_, fun t ht => ?_⟩
+  · simpa only [lt_irrefl, ↓reduceIte] using isInitialState_upState (1 / 2)
+  · simp only [lt_irrefl, ↓reduceIte]
+    exact ⟨by norm_num, by norm_num, by norm_num⟩
+  · refine ((hasDerivWithinAt_const t (Ici 0) (1 / 2 : ℝ)).congr (fun x hx => hI x hx)
+      (hI t ht)).congr_deriv ?_
+    rw [hI t ht, hS t ht]
+    norm_num [P₁, Params.δ]
+  · refine ((hasDerivWithinAt_const t (Ici 0) (4 / 15 : ℝ)).congr (fun x hx => hS x hx)
+      (hS t ht)).congr_deriv ?_
+    rw [hI t ht, hS t ht, hrate t ht]
+    norm_num [P₁]
 
 /-- The Lyapunov function for `v = id`, `I* = 1/2`, `S* = 3`, `β = 4` at `(1, 6)`. -/
 example : lyapunov 4 (1 / 2) 3 id 1 6 = 57 / 8 - 29 / 8 * Real.log 2 := by
