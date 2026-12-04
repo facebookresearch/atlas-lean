@@ -18,18 +18,23 @@ import Mathlib.Algebra.BigOperators.Fin
 /-! Exercises for `Domains.Economics.Exchange.DemandSelection` and the foundational exchange
 lessons it builds on, each kernel checked.
 
-* Bundles and feasibility: no trade and a swap are feasible; the swap is unaffordable at positive
-  prices; a nonnegative allocation can be infeasible.
-* Budgets: the budget at prices `(2, 3)` and income `6`; at prices `(1, 0)` the budget is unbounded
-  and a utility increasing in good `1` has no maximizer.
-* Tied demand: at equal prices, linear utility has many maximizers; scaling prices and wealth
-  preserves demand, scaling prices alone does not.
+* Bundles and feasibility: no trade and a swap are feasible; at prices `(1, 2)` the swapped
+  bundle is unaffordable for consumer `0`, so the swap is not an equilibrium allocation at
+  `(1, 2)`, while at prices `(1, 1)` it is one; a nonnegative allocation can be infeasible.
+* Budgets: the budget at prices `(2, 3)` and income `6` is nonempty, and with utility `y₀ + y₁`
+  a demand exists there by compactness, `(3, 0)` being one; at prices `(1, 0)` the budget is
+  unbounded in good `1` for every income `w ≥ 0`, and the utility `y₁` has no maximizer there for
+  any income `w`.
+* Tied demand: with utility `y₀ + y₁`, prices `(1, 1)` and income `1`, every split `(a, 1 - a)`
+  with `0 ≤ a ≤ 1` is demanded. Scaling prices and income by `2` preserves demand; scaling
+  prices alone does not.
 * Walras' law without clearing, and slack expenditure under constant utility.
-* A zero-price good in excess supply at a Walrasian equilibrium, through the free-disposal bridge,
-  and invariance under price scaling.
-* Existence from a continuous Marshallian selection on the closed simplex (Leontief utilities),
-  Pareto efficiency of that equilibrium, and the failure of the selection hypothesis for a
-  utility increasing in a good that can be free.
+* A zero-price good in excess supply at a Walrasian equilibrium at prices `(1, 0)`, through the
+  free-disposal bridge applied to a constant demand schedule that is optimal at `(1, 0)` (only
+  that price is checked), and invariance under price scaling.
+* Existence from a continuous Marshallian selection on the closed simplex (Leontief utilities):
+  some normalized price gives a Walrasian equilibrium whose allocation is Pareto efficient; and
+  the failure of the selection hypothesis for utility `y₁`, which has no demand at `(1, 0)`.
 * First welfare theorem as a test: a feasible but inefficient allocation is not an equilibrium.
 * Balanced transfers, and a zero-wealth quasi-equilibrium with a nonzero supporting price that is
   not an equilibrium with transfers.
@@ -100,12 +105,29 @@ theorem swap_unaffordable :
   rw [dot_fin_two, dot_fin_two]
   norm_num [endow2, swapAlloc]
 
-/-- A feasible allocation need not be a Walrasian allocation: the swap is unaffordable. -/
+/-- A feasible allocation need not be a Walrasian allocation at a given price: at `(1, 2)` the
+swap is unaffordable for consumer `0`, so it is not an equilibrium allocation at `(1, 2)`. -/
 theorem swap_not_isWalrasian : ¬ swapEcon.IsWalrasianEquilibrium ![1, 2] swapAlloc := by
   intro h
   have hcost : (![1, 2] : Fin 2 → ℝ) ⬝ᵥ swapAlloc 0 ≤ ![1, 2] ⬝ᵥ endow2 0 :=
     (h.2.2.2.2 0).1.2
   exact absurd hcost (not_le.mpr swap_unaffordable)
+
+/-- At prices `(1, 1)` each swapped bundle costs `1`, the owner's endowment value, and maximizes
+`y₀ + y₁` on that budget: the swap is a Walrasian allocation at `(1, 1)`. -/
+theorem swap_isWalrasian_11 : swapEcon.IsWalrasianEquilibrium ![1, 1] swapAlloc := by
+  refine ⟨Pi.le_def.mpr fun l => ?_, fun h => ?_, swap_isFeasible, fun l _ => ?_,
+    fun i => ⟨⟨swap_isFeasible.1 i, ?_⟩, fun y hy => ?_⟩⟩
+  · fin_cases l <;> simp
+  · have h0 := congrFun h 0
+    simp at h0
+  · fin_cases l <;> simp [swapAlloc, swapEcon, endow2, Fin.sum_univ_two]
+  · rw [dot_fin_two, dot_fin_two]
+    fin_cases i <;> simp [swapAlloc, swapEcon, endow2]
+  · have hc : (![1, 1] : Fin 2 → ℝ) ⬝ᵥ y ≤ ![1, 1] ⬝ᵥ swapEcon.endowment i := hy.2
+    rw [dot_fin_two, dot_fin_two] at hc
+    show y 0 + y 1 ≤ swapAlloc i 0 + swapAlloc i 1
+    fin_cases i <;> simp [swapAlloc, swapEcon, endow2] at hc ⊢ <;> linarith
 
 /-- A nonnegative allocation is not enough: both consumers taking `(1, 1)` exceeds the
 endowment. -/
@@ -140,7 +162,8 @@ theorem budget_23_6_vertices :
   simp only [budget_23_6_iff]
   norm_num
 
-/-- With strictly positive prices and continuous utility, a demand exists. -/
+/-- At prices `(2, 3)` and income `6` the budget is nonempty (it contains `(3, 0)`), prices are
+strictly positive and `y₀ + y₁` is continuous, so a demand exists by compactness. -/
 theorem exists_demand_23_6 :
     ∃ x, Consumer.IsMarshallianDemand (fun y : Fin 2 → ℝ => y 0 + y 1)
       (consumptionSet (Fin 2)) ![2, 3] 6 x :=
@@ -148,7 +171,7 @@ theorem exists_demand_23_6 :
     ⟨![3, 0], budget_23_6_vertices.1⟩
     ((continuous_apply 0).add (continuous_apply 1)).continuousOn
 
-/-- The demand at `(2, 3)` and income `6` for utility `y₀ + y₁` is `(3, 0)`. -/
+/-- At prices `(2, 3)` and income `6`, `(3, 0)` is a demand for utility `y₀ + y₁`. -/
 theorem demand_23_6 :
     Consumer.IsMarshallianDemand (fun y : Fin 2 → ℝ => y 0 + y 1)
       (consumptionSet (Fin 2)) ![2, 3] 6 ![3, 0] := by
@@ -158,7 +181,8 @@ theorem demand_23_6 :
   simp only [Matrix.cons_val_zero, Matrix.cons_val_one]
   linarith
 
-/-- At prices `(1, 0)` good `1` is free: the budget is unbounded in good `1`. -/
+/-- At prices `(1, 0)` and any income `w ≥ 0`, good `1` is free: the budget is unbounded in
+good `1`. -/
 theorem budget_10_unbounded {w : ℝ} (hw : 0 ≤ w) (M : ℝ) :
     ∃ x ∈ Consumer.budgetSet (consumptionSet (Fin 2)) ![1, 0] w, M < x 1 := by
   refine ⟨![0, |M| + 1], ⟨Fin.forall_fin_two.mpr ⟨by simp, ?_⟩, ?_⟩, ?_⟩
@@ -169,7 +193,7 @@ theorem budget_10_unbounded {w : ℝ} (hw : 0 ≤ w) (M : ℝ) :
   · simp only [Matrix.cons_val_one, Matrix.cons_val_zero]
     linarith [le_abs_self M]
 
-/-- At prices `(1, 0)` and any wealth, a utility increasing in good `1` has no maximizer. -/
+/-- At prices `(1, 0)` and any income `w`, the utility `y₁` has no maximizer on the budget. -/
 theorem no_demand_10 (w : ℝ) :
     ¬ ∃ x, Consumer.IsMarshallianDemand (fun y : Fin 2 → ℝ => y 1)
       (consumptionSet (Fin 2)) ![1, 0] w x := by
@@ -190,7 +214,8 @@ theorem no_demand_10 (w : ℝ) :
 
 def linU (y : Fin 2 → ℝ) : ℝ := y 0 + y 1
 
-/-- At prices `(1, 1)` and wealth `1`, every split `(a, 1 - a)` with `0 ≤ a ≤ 1` is demanded. -/
+/-- With utility `y₀ + y₁`, prices `(1, 1)` and income `1`, every split `(a, 1 - a)` with
+`0 ≤ a ≤ 1` is demanded. -/
 theorem tied_isMarshallianDemand {a : ℝ} (ha0 : 0 ≤ a) (ha1 : a ≤ 1) :
     _root_.Economics.Consumer.IsMarshallianDemand linU {z | 0 ≤ z} ![1, 1] 1 ![a, 1 - a] := by
   refine ⟨⟨Pi.le_def.mpr fun l => ?_, ?_⟩, fun y hy => ?_⟩
@@ -213,14 +238,15 @@ theorem tied_two_demands :
   · have h0 := congrFun h 0
     simp at h0
 
-/-- Scaling prices and wealth by `2` preserves the tied demand. -/
+/-- Scaling prices and income by `2` preserves the tied demand. -/
 theorem tied_scaled :
     _root_.Economics.Consumer.IsMarshallianDemand linU {z | 0 ≤ z}
       ((2 : ℝ) • ![1, 1]) (2 * 1) ![1, 0] :=
   (_root_.Economics.Consumer.isMarshallianDemand_smul_iff linU {z | 0 ≤ z}
     (by norm_num : (0 : ℝ) < 2) ![1, 1] 1 ![1, 0]).mpr tied_two_demands.1
 
-/-- Negative control: scaling prices with wealth fixed makes the bundle unaffordable. -/
+/-- Negative control: scaling prices by `2` with income fixed at `1` makes `(1, 0)`
+unaffordable. -/
 theorem tied_fixedWealth_not_demand :
     ¬ _root_.Economics.Consumer.IsMarshallianDemand linU {z | 0 ≤ z}
       ((2 : ℝ) • ![1, 1]) 1 ![1, 0] := by
@@ -295,7 +321,8 @@ theorem zeroPrice_demand (i : Fin 1) :
     simp only [zeroPriceEcon, Matrix.cons_val_zero]
     simpa using hc
 
-/-- The demand form of the constant selection `(1, 0)` has a free-disposal equilibrium at
+/-- The demand form of the constant demand schedule `(1, 0)` (a Marshallian demand at prices
+`(1, 0)`, by `zeroPrice_demand`; other prices are not checked) has a free-disposal equilibrium at
 `(1, 0)` with good `1` in excess supply. -/
 theorem zeroPrice_isFreeDisposal :
     (zeroPriceEcon.toDemandForm fun _ _ => ![1, 0]).IsFreeDisposalEquilibrium ![1, 0] := by
@@ -312,7 +339,8 @@ theorem zeroPrice_isFreeDisposal :
     · simp at hl
     · simp
 
-/-- The bridge turns that free-disposal equilibrium into a Walrasian equilibrium. -/
+/-- The bridge, using optimality of the schedule at `(1, 0)` only, turns that free-disposal
+equilibrium into a Walrasian equilibrium at `(1, 0)`. -/
 theorem zeroPrice_isWalrasian :
     zeroPriceEcon.IsWalrasianEquilibrium ![1, 0] (fun _ => ![1, 0]) :=
   isWalrasianEquilibrium_of_isFreeDisposalEquilibrium zeroPriceEcon (fun _ _ => ![1, 0])
@@ -391,15 +419,16 @@ theorem leon_exists :
   exists_isWalrasianEquilibrium_of_isMarshallianSelection leonEcon leonSel leon_lns
     leonSel_isMarshallianDemand leonSel_continuousOn
 
-/-- The equilibrium from the bridge is Pareto efficient. -/
+/-- Some normalized price gives a Walrasian equilibrium of the Leontief economy whose allocation
+of selected demands is Pareto efficient. -/
 theorem leon_exists_isParetoEfficient :
     ∃ p ∈ priceSimplex (Fin 2), leonEcon.IsWalrasianEquilibrium p (fun i => leonSel i p) ∧
       leonEcon.IsParetoEfficient (fun i => leonSel i p) :=
   exists_isWalrasianEquilibrium_isParetoEfficient_of_isMarshallianSelection leonEcon leonSel
     leon_lns leonSel_isMarshallianDemand leonSel_continuousOn
 
-/-- The closed-simplex selection hypothesis fails when utility increases in a good that can be
-free: at the vertex `(1, 0)` there is no demand, whatever the endowment. -/
+/-- The closed-simplex selection hypothesis fails for the utility `y₁`: at the vertex `(1, 0)` it
+has no demand, whatever the endowment. -/
 theorem no_selection_at_vertex (e : Fin 2 → ℝ) :
     ¬ ∃ d : (Fin 2 → ℝ) → Fin 2 → ℝ, ∀ p ∈ priceSimplex (Fin 2),
       _root_.Economics.Consumer.IsMarshallianDemand (fun y : Fin 2 → ℝ => y 1) {z | 0 ≤ z} p

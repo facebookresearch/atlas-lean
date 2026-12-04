@@ -40,10 +40,11 @@ excess supply, so it clears.
 No sign condition on endowments is assumed. The selection hypothesis already forces each
 endowment value `p ⬝ᵥ endowment i` to be nonnegative on the simplex
 (`dotProduct_endowment_nonneg_of_isMarshallianDemand`), since a nonnegative bundle costing at
-most that value exists. The hypothesis is demanding at the simplex boundary: when a good has
-price zero and some consumer's utility strictly increases in it, that consumer has no demand
-there. The open-simplex boundary condition of Mas-Colell–Whinston–Green, Proposition 17.C.1,
-is not treated here.
+most that value exists. The hypothesis is demanding at the simplex boundary: if a good has
+price zero and adding any positive amount of it raises a consumer's utility at every bundle, that
+consumer has no demand at that price, so no such selection exists (the exercises check this for
+utility `y₁` at prices `(1, 0)`). The open-simplex boundary condition of
+Mas-Colell–Whinston–Green, Proposition 17.C.1, is not treated here.
 
 ## Main results
 
@@ -54,7 +55,8 @@ is not treated here.
 * `ExchangeEconomy.exists_pos_isWalrasianEquilibrium_of_isMarshallianSelection`: with strict
   excess demand for every free good, existence at strictly positive prices with exact clearing.
 * `ExchangeEconomy.exists_isWalrasianEquilibrium_isParetoEfficient_of_isMarshallianSelection`:
-  the equilibrium allocation is Pareto efficient (first welfare theorem).
+  under the same hypotheses, some normalized price gives a Walrasian equilibrium whose
+  selected-demand allocation is Pareto efficient (first welfare theorem).
 
 ## References
 
@@ -68,12 +70,6 @@ is not treated here.
 namespace MathlibExt.Economics.ExchangeEconomy
 
 open MathlibExt.Economics.ExchangeEquilibriumExistence (priceSimplex)
-
-/-- The nonnegative orthant written as `{z | 0 ≤ z}` (as in `IsWalrasianEquilibrium`) is the
-orthant written coordinatewise (as in `Consumer.dotProduct_eq_of_isMarshallianDemand`). -/
-theorem setOf_nonneg_eq_setOf_forall_nonneg (L : Type*) :
-    ({z | 0 ≤ z} : Set (L → ℝ)) = {z | ∀ l, 0 ≤ z l} :=
-  rfl
 
 /-- The demand predicate of `IsWalrasianEquilibrium` on the orthant `{z | 0 ≤ z}` agrees with the
 consumer-theory predicate `MathlibExt.Economics.Consumer.IsMarshallianDemand` on the coordinatewise
@@ -117,9 +113,12 @@ theorem excessDemand_toDemandForm {I L : Type*} [Fintype I] (E : ExchangeEconomy
   simp only [ExchangeEquilibriumExistence.ExchangeEconomy.excessDemand, toDemandForm,
     Finset.sum_sub_distrib]
 
-/-- **Bridge from free disposal to Walrasian equilibrium.** If `d i p` is a Marshallian demand of
-every consumer at `p`, a free-disposal equilibrium price `p` of the demand form of `d` is a
-Walrasian equilibrium price of `E`, with the selected demands as the allocation. -/
+/-- **Bridge from free disposal to Walrasian equilibrium.** Let `E` be an exchange economy with
+finitely many consumers and goods and `d` a demand schedule. If, at the price `p`, each `d i p`
+maximizes `utility i` over the nonnegative bundles costing at most `p ⬝ᵥ endowment i`, and `p` is
+a free-disposal equilibrium of the demand form `E.toDemandForm d` (normalized, no good in excess
+demand, every good in excess supply free), then `p` and the allocation `fun i => d i p` form a
+Walrasian equilibrium of `E`. No local nonsatiation or continuity is assumed. -/
 theorem isWalrasianEquilibrium_of_isFreeDisposalEquilibrium {I L : Type*} [Fintype I]
     [Fintype L] (E : ExchangeEconomy I L) (d : I → (L → ℝ) → L → ℝ) {p : L → ℝ}
     (hd : ∀ i, _root_.Economics.Consumer.IsMarshallianDemand (E.utility i) {z | 0 ≤ z} p
@@ -147,11 +146,14 @@ theorem isWalrasianEquilibrium_of_isFreeDisposalEquilibrium {I L : Type*} [Finty
     have h0 := hslack l hlt
     linarith
 
-/-- **Existence of competitive equilibrium from a Marshallian selection.** In an exchange economy
-with finitely many consumers and finitely many, at least one, goods, suppose every utility is
-locally nonsatiated on the nonnegative orthant, and `d i` selects, at every normalized price, a
-Marshallian demand of consumer `i` at endowment wealth, continuously on the closed price simplex.
-Then some normalized price `p` and the selected demands `d i p` form a Walrasian equilibrium. -/
+/-- **Existence of competitive equilibrium from a Marshallian selection.** Let `E` be an exchange
+economy with finitely many consumers and finitely many, at least one, goods. Assume:
+every utility is locally nonsatiated on the nonnegative orthant; for every consumer `i` and every
+`p` in the closed price simplex, `d i p` maximizes `utility i` over the nonnegative bundles
+costing at most `p ⬝ᵥ endowment i`; and each `d i` is continuous on the closed price simplex.
+Then there exists a price `p` in the price simplex such that `p` and the allocation
+`fun i => d i p` form a Walrasian equilibrium of `E`. No sign condition on endowments is
+assumed. -/
 theorem exists_isWalrasianEquilibrium_of_isMarshallianSelection {I L : Type*} [Fintype I]
     [Fintype L] [Nonempty L] (E : ExchangeEconomy I L) (d : I → (L → ℝ) → L → ℝ)
     (hLNS : ∀ i, MathlibExt.Economics.Consumer.LocallyNonsatiated (E.utility i) {z | 0 ≤ z})
@@ -169,10 +171,15 @@ theorem exists_isWalrasianEquilibrium_of_isMarshallianSelection {I L : Type*} [F
   exact ⟨p, hp.1,
     isWalrasianEquilibrium_of_isFreeDisposalEquilibrium E d (fun i => hd i p hp.1) hp⟩
 
-/-- **Existence at strictly positive prices with exact clearing.** Under the hypotheses of
-`exists_isWalrasianEquilibrium_of_isMarshallianSelection`, if moreover at every normalized price
-each free good is in strict aggregate excess demand, some strictly positive normalized price `p`
-and the selected demands form a Walrasian equilibrium in which every market clears exactly. -/
+/-- **Existence at strictly positive prices with exact clearing.** Let `E` be an exchange
+economy with finitely many consumers and finitely many, at least one, goods. Assume: every
+utility is locally nonsatiated on the nonnegative orthant; for every consumer `i` and every `p`
+in the closed price simplex, `d i p` maximizes `utility i` over the nonnegative bundles costing
+at most `p ⬝ᵥ endowment i`; each `d i` is continuous on the closed price simplex; and at every
+`p` in the simplex, each good with price zero is in strict aggregate excess demand. Then there
+exists a strictly positive price `p` in the simplex such that `p` and the allocation
+`fun i => d i p` form a Walrasian equilibrium of `E` and total selected demand equals total
+endowment. -/
 theorem exists_pos_isWalrasianEquilibrium_of_isMarshallianSelection {I L : Type*} [Fintype I]
     [Fintype L] [Nonempty L] (E : ExchangeEconomy I L) (d : I → (L → ℝ) → L → ℝ)
     (hLNS : ∀ i, MathlibExt.Economics.Consumer.LocallyNonsatiated (E.utility i) {z | 0 ≤ z})
@@ -204,8 +211,13 @@ theorem exists_pos_isWalrasianEquilibrium_of_isMarshallianSelection {I L : Type*
   rw [excessDemand_toDemandForm] at hz
   exact sub_eq_zero.mp hz
 
-/-- Under the hypotheses of `exists_isWalrasianEquilibrium_of_isMarshallianSelection`, the
-equilibrium allocation of selected demands is Pareto efficient (first welfare theorem). -/
+/-- **Existence of an efficient competitive equilibrium.** Let `E` be an exchange economy with
+finitely many consumers and finitely many, at least one, goods. Assume: every utility is locally
+nonsatiated on the nonnegative orthant; for every consumer `i` and every `p` in the closed price
+simplex, `d i p` maximizes `utility i` over the nonnegative bundles costing at most
+`p ⬝ᵥ endowment i`; and each `d i` is continuous on the closed price simplex. Then there exists a
+price `p` in the price simplex such that `p` and the allocation `fun i => d i p` form a Walrasian
+equilibrium of `E` and that allocation is Pareto efficient (first welfare theorem). -/
 theorem exists_isWalrasianEquilibrium_isParetoEfficient_of_isMarshallianSelection {I L : Type*}
     [Fintype I] [Fintype L] [Nonempty L] (E : ExchangeEconomy I L) (d : I → (L → ℝ) → L → ℝ)
     (hLNS : ∀ i, MathlibExt.Economics.Consumer.LocallyNonsatiated (E.utility i) {z | 0 ≤ z})
