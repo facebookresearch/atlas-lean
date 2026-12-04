@@ -45,8 +45,9 @@ Miranville, Theorem 2.6 (i)). Let the model `P` satisfy the hypotheses (H1)–(H
 (`Model.Hypotheses`), and let `χ = (χ₁, χ₂)` be a control in
 `U = [L²(0, T; H¹(Ω)) ∩ L^∞(Q)] × L^∞(Q)` (`Model.IsControl`) with `χ₂ ≥ 0` almost everywhere in
 `Q`. Then the state system has a weak solution `s` (`Model.IsWeakSolution`, the source's
-Definition 2.5), and any two weak solutions for `χ` have the same tumour density `φ`, lactate
-`σ`, displacement `u` and damage `z` almost everywhere in `Q`.
+Definition 2.5, which includes `0 ≤ σ ≤ M` for some constant `M` and `β(z) ∈ L²(Q)`), and any two
+weak solutions for `χ` have the same tumour density `φ`, lactate `σ`, displacement `u` and damage
+`z` almost everywhere in `Q`.
 
 Source: G. Cavalleri, A. Miranville, *DCDS-B* 32 (2026), 219–245, arXiv:2503.17049v1,
 Theorem 2.6 (i) and Definition 2.5. -/
@@ -61,7 +62,8 @@ public theorem_wanted existsUnique_weakSolution {d : ℕ} (P : Model d) (hP : P.
 
 /-- **Energy estimate and lactate bound for the lactate–damage system** (Cavalleri and
 Miranville, Theorem 2.6 (i)–(ii)). Let the model `P` satisfy the hypotheses (H1)–(H9)
-(`Model.Hypotheses`). For every `R` there is a constant `C` such that every weak solution `s`
+(`Model.Hypotheses`), with a `C³` defining function `ρ` of the domain `Ω`. For every `R` there is
+a constant `C` such that every weak solution `s`
 (`Model.IsWeakSolution`) for a control `χ` with `Model.ControlBound R χ` (a bounded set of `U`)
 and `χ₂ ≥ 0` almost everywhere in `Q` has the regularity
 `φ ∈ H¹(0, T; H¹) ∩ L^∞(0, T; H²) ∩ L²(0, T; H³)`, `u ∈ W^{1,∞}(0, T; H²)`,
@@ -70,7 +72,8 @@ and `χ₂ ≥ 0` almost everywhere in `Q` has the regularity
 
 Source: G. Cavalleri, A. Miranville, *DCDS-B* 32 (2026), 219–245, arXiv:2503.17049v1,
 Theorem 2.6 (i)–(ii), estimate (2.27), and Definition 2.5. -/
-public theorem_wanted weakSolution_energyBound {d : ℕ} (P : Model d) (hP : P.Hypotheses) :
+public theorem_wanted weakSolution_energyBound {d : ℕ} (P : Model d) (hP : P.Hypotheses)
+    (hρ3 : ContDiff ℝ 3 P.dom.ρ) :
     ∀ R : ℝ, ∃ C : ℝ, ∀ (χ : (ℝ → E d → ℝ) × (ℝ → E d → ℝ)) (s : State d),
       P.ControlBound R χ →
       (∀ᵐ y ∂(volume.restrict (P.dom.cylinder P.T)), 0 ≤ χ.2 y.1 y.2) →
