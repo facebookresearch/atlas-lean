@@ -43,10 +43,7 @@ The answer-preserving maps from simple paths behind Theorems 1 and 2 are proved 
 module (`hasCompatiblePath_iff_exists_nodup_of_length_one`, `hasCompatiblePath_binaryQuery_iff`),
 and so is the cost-preserving correspondence with Set Cover behind Theorems 4 and 5
 (`exists_isRestrictedApproxMatching_coverGraph_iff`, `exists_isApproxMatching_coverGraph_iff`).
-The W[2]-hardness and the logarithmic inapproximability of Theorems 4 and 5 are not stated. The
-W-hierarchy of `WantedExt.Complexity.KeyTheorems.ParameterizedWanted` imports the external Cslib
-Turing-machine modules, which this build cannot load, and no library states the logarithmic
-inapproximability of Set Cover.
+The W[2]-hardness and the logarithmic inapproximability of Theorems 4 and 5 are not stated here.
 
 ## References
 
@@ -103,13 +100,13 @@ Theorem 2 (by reduction from h-Path). -/
 public theorem_wanted polyManyOneRed_satDec_binaryCompatibilityDec :
     Cslib.Complexity.PolyManyOneRed Cslib.CookLevin.satDec (compatibilityDec Bool)
 
-/-- **Restricted matching is not approximable with labels of length one** (Theorem 3). Let `A`
-be a polynomial-time computable map (`IsPolyTime`) from encoded instances over `ℕ` to lists of
-numbers such that, on every compatible encoded instance `i` with labels of length one, `A i`
-lists the vertices of a restricted approximate matching of the query of `i`, requiring some
-number of edit operations. Then `Cslib.Complexity.NP ⊆ Cslib.Complexity.P`. An approximation
-algorithm for String to Graph Restricted Approximate Matching with any factor returns such a
-matching whenever one exists.
+/-- **Restricted matching is not approximable with labels of length one unless P = NP** (Theorem 3).
+Let `A` be a polynomial-time computable map (`IsPolyTime`) from encoded instances over `ℕ` to lists
+of numbers such that, on every compatible encoded instance `i` with labels of length one, `A i`
+lists the vertices of a restricted approximate matching of the query of `i`, requiring some number
+of edit operations. Then `Cslib.Complexity.NP ⊆ Cslib.Complexity.P`. An approximation algorithm for
+String to Graph Restricted Approximate Matching with any factor returns such a matching whenever one
+exists.
 
 Source: R. Dondi, G. Mauri and I. Zoppis, "Complexity issues of string to graph approximate
 matching", arXiv:2001.01961 (2020), Section 3.2, Theorem 3. -/
@@ -120,11 +117,11 @@ public theorem_wanted np_subset_p_of_unitRestrictedMatchingAlgorithm
         ∃ k, IsRestrictedApproxMatching (instanceGraph i) (instanceLabel i) i.2.2.2 p k) :
     Cslib.Complexity.NP ⊆ Cslib.Complexity.P
 
-/-- **Restricted matching is not approximable over a binary alphabet** (Theorem 3). Let `A` be a
-polynomial-time computable map (`IsPolyTime`) from encoded instances over `Bool` to lists of
-numbers such that, on every compatible encoded instance `i`, `A i` lists the vertices of a
-restricted approximate matching of the query of `i`, requiring some number of edit operations.
-Then `Cslib.Complexity.NP ⊆ Cslib.Complexity.P`.
+/-- **Restricted matching is not approximable over a binary alphabet unless P = NP** (Theorem 3).
+Let `A` be a polynomial-time computable map (`IsPolyTime`) from encoded instances over `Bool` to
+lists of numbers such that, on every compatible encoded instance `i`, `A i` lists the vertices of a
+restricted approximate matching of the query of `i`, requiring some number of edit operations. Then
+`Cslib.Complexity.NP ⊆ Cslib.Complexity.P`.
 
 Source: R. Dondi, G. Mauri and I. Zoppis, "Complexity issues of string to graph approximate
 matching", arXiv:2001.01961 (2020), Section 3.2, Theorem 3. -/
