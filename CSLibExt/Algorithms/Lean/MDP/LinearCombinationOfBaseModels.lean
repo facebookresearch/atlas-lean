@@ -177,8 +177,7 @@ $1$.
 Source: A. Modi, N. Jiang, A. Tewari and S. Singh, *Sample Complexity of Reinforcement Learning
 using Linearly Combined Model Ensembles*, AISTATS 2020, PMLR 108:2010–2020; arXiv:1910.10597v1,
 Definition 2.1, which writes the set as
-$\{W \in [0,1]^{K \times d} : \sum_{i=1}^{K} W_{ij} = 1 \text{ for all } j \in [d]\}$, the same
-set, as a nonnegative entry is at most the sum of its column. -/
+$\{W \in [0,1]^{K \times d} : \sum_{i=1}^{K} W_{ij} = 1 \text{ for all } j \in [d]\}$. -/
 def combinationParams (K d : ℕ) : Set (Matrix (Fin K) (Fin d) ℝ) :=
   {W | IsRowStochastic fun j i => W i j}
 
