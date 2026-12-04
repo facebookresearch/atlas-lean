@@ -23,15 +23,16 @@ a non-vacuity witness for the tree hypothesis.
 * `HasAlphaMajority` holds for `(a₁, a₁, a₂)` at `α = 2/3` and fails at `α = 3/4`.
 * `IsReduction` accepts ancestors and rejects descendants; `IsConsistent` rejects a tuple with a
   strict ancestor pair; `IsConsistentReduction` rejects a reduction whose result is not
-  consistent.
+  consistent, and a consistent tuple `(b, b, b)` that is not a reduction.
 * `entropy` is evaluated from its definition: `log 2` on `(a₁, a₂)` and `log 3 - (2/3) log 2`
   on `(a₁, a₁, a₂)`, which is not `log 2`, so it depends on the counts and not only on the
   number of taxa that occur.
 * `IsMinimalEntropyReduction` holds for a tuple that already has an `α`-majority, and fails for
   the collapse of `(a, a, b, b)` to the root at `α = 3/4`, beaten by the reduction
-  `(r, r, r, b)`.
+  `(r, r, r, b)`. It also fails for `(a₁, a₁, a₂)` itself at `α = 3/4`, which has no
+  `3/4`-majority, and for `(a₂, a₂, a₁)` at `α = 2/3`, which is not a reduction of `(a₁, a₁, a₂)`.
 * `deltaH` sums over the whole subtree: `δH(a; (a₁, a₁, a₂)) = -2 log 2`, while
-  `δH(b; (a₁, a₁, a₂)) = 0`.
+  `δH(b; (a₁, a₁, a₂)) = 0` and, on the leaf `a₁`, `δH(a₁; (a₁, a₁, a₂)) = -2 log 2`.
 * The main theorem applies to the consistent tuple `(a₁, a₂, b)` at `α = 2/3`.
 -/
 
@@ -156,6 +157,11 @@ example : IsConsistentReduction ![a, a, a] twoOne := by
 example : IsReduction ![a, a₁, a₂] twoOne ∧ ¬ IsConsistentReduction ![a, a₁, a₂] twoOne := by
   unfold IsConsistentReduction IsReduction IsConsistent; decide
 
+/-- `(b, b, b)` is consistent but not a reduction of `(a₁, a₁, a₂)`, so it is not a consistent
+reduction of it. -/
+example : ¬ IsConsistentReduction (![b, b, b] : Fin 3 → Node) twoOne := by
+  unfold IsConsistentReduction IsReduction IsConsistent; decide
+
 /-! ### Entropy -/
 
 /-- The entropy of `(a₁, a₂)` is `log 2`, computed from the definition. -/
@@ -203,6 +209,21 @@ example : IsMinimalEntropyReduction (2 / 3) twoOne twoOne := by
   have : count twoOne a₁ = 2 := by decide
   rw [this]
   norm_num
+
+/-- A tuple without a `3/4`-majority is not its own minimal-entropy reduction to a
+`3/4`-majority. -/
+example : ¬ IsMinimalEntropyReduction (3 / 4) twoOne twoOne := by
+  rintro ⟨-, ⟨z, hz⟩, -⟩
+  have hle : count twoOne z ≤ 2 := by cases z <;> decide
+  have : (count twoOne z : ℝ) ≤ 2 := by exact_mod_cast hle
+  norm_num at hz
+  linarith
+
+/-- `(a₂, a₂, a₁)` is not a reduction of `(a₁, a₁, a₂)`, so it is not a minimal-entropy reduction
+of it, although it has a `2/3`-majority and the same entropy. -/
+example : ¬ IsMinimalEntropyReduction (2 / 3) twoOne ![a₂, a₂, a₁] := by
+  rintro ⟨h, -, -⟩
+  exact absurd (h 0) (by decide)
 
 /-- The tuple `(a, a, b, b)`. -/
 def twoTwo : Fin 4 → Node := ![a, a, b, b]
@@ -276,6 +297,13 @@ example : deltaH b twoOne = 0 := by
   have hsub : univ.filter (fun z => b ≤ z) = {b} := by decide
   have hb : count twoOne b = 0 := by decide
   rw [deltaH, hsub, sum_singleton, hb]
+  simp
+
+/-- `δH(a₁; (a₁, a₁, a₂)) = -2 log 2`: the subtree of the leaf `a₁` is `{a₁}`. -/
+example : deltaH a₁ twoOne = -(2 * log 2) := by
+  have hsub : univ.filter (fun z => a₁ ≤ z) = {a₁} := by decide
+  have h1 : count twoOne a₁ = 2 := by decide
+  rw [deltaH, hsub, sum_singleton, h1]
   simp
 
 /-! ### The main theorem -/
