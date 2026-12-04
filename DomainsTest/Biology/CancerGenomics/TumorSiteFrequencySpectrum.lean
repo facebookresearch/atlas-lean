@@ -16,6 +16,7 @@ public import Domains.Biology.CancerGenomics.TumorSiteFrequencySpectrum
 
 open Real Filter Topology Asymptotics
 open Domains.Biology.CancerGenomics.TumorSiteFrequencySpectrum
+open Domains.Biology.CancerGenomics.ExponentialPopulationSFS (bdSfsConstant bdSfsConstant_zero)
 
 namespace DomainsTest.Biology.CancerGenomics.TumorSiteFrequencySpectrum
 
@@ -65,27 +66,25 @@ example : totalSpectrumIntegral 0 2 1 = 3 / 8 := by
   norm_num
 
 -- `p₀ = 0` reduces the series to its first term `1 / (j (j+1))`.
-example (j : ℕ) : transitionSeries 0 j = 1 / ((j : ℝ) * (j + 1)) := by
-  rw [transitionSeries, tsum_eq_single 0 fun k hk ↦ by simp [hk]]
-  simp
+example (j : ℕ) : bdSfsConstant 0 j = 1 / ((j : ℝ) * (j + 1)) := bdSfsConstant_zero j
 
 -- The large-`N` limit of eq. (20) and the high-frequency law at `p₀ = 1/2`.
 example : Tendsto (fun N : ℕ ↦ totalSpectrumIntegral (1 / 2) N 3) atTop
-    (𝓝 (transitionSeries (1 / 2) 3)) :=
+    (𝓝 (bdSfsConstant (1 / 2) 3)) :=
   tendsto_totalSpectrumIntegral (by norm_num) (by norm_num) (by norm_num)
 
-example : Tendsto (fun j : ℕ ↦ ((j : ℝ) * (j + 1)) * transitionSeries (1 / 2) j) atTop (𝓝 2) := by
-  convert tendsto_mul_transitionSeries_atTop (p := 1 / 2) (by norm_num) (by norm_num) using 2
+example : Tendsto (fun j : ℕ ↦ ((j : ℝ) * (j + 1)) * bdSfsConstant (1 / 2) j) atTop (𝓝 2) := by
+  convert tendsto_mul_bdSfsConstant_atTop (p := 1 / 2) (by norm_num) (by norm_num) using 2
   norm_num
 
 -- The low-frequency law: as `p → 1⁻` the `j = 2` series tends to `1/2`.
-example : Tendsto (fun p : ℝ ↦ transitionSeries p 2) (𝓝[<] 1) (𝓝 (1 / 2)) := by
-  simpa using tendsto_transitionSeries_nhdsLT_one (j := 2) (by norm_num)
+example : Tendsto (fun p : ℝ ↦ bdSfsConstant p 2) (𝓝[<] 1) (𝓝 (1 / 2)) := by
+  simpa using tendsto_bdSfsConstant_nhdsLT_one (j := 2) (by norm_num)
 
 -- The series is positive and, for `p₀ = 1/2`, the effective high-frequency rate is `w / q₀ = 2w`.
-example : 0 < transitionSeries (1 / 2) 1 := transitionSeries_pos (by norm_num) (by norm_num) le_rfl
+example : 0 < bdSfsConstant (1 / 2) 1 := bdSfsConstant_pos (by norm_num) (by norm_num) le_rfl
 
-example (w : ℝ) (N : ℕ) : (fun j : ℕ ↦ w * N * transitionSeries params21.extinctionProb j)
+example (w : ℝ) (N : ℕ) : (fun j : ℕ ↦ w * N * bdSfsConstant params21.extinctionProb j)
     ~[atTop] fun j : ℕ ↦ 2 * w * N * (1 / ((j : ℝ) * (j + 1))) := by
   have hq : params21.survivalProb = 1 / 2 := by
     norm_num [params21, BirthDeathParams.survivalProb, BirthDeathParams.extinctionProb]
