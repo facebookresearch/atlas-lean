@@ -21,8 +21,9 @@ import Mathlib.Tactic.NormNum
   homogeneous concave self-map of the cone that satisfies condition C2 and is continuous: a
   witness for the hypotheses of `nonlinear_perron_frobenius`, whose eigenvector is `(1, 1) / √2`
   with eigenvalue `1`.
-* The identity map fails condition C2, and has eigenvectors in the cone that are not
-  proportional: condition C2 cannot be dropped from uniqueness.
+* The identity map is a homogeneous concave self-map of the cone, continuous, that fails
+  condition C2 and has eigenvectors in the cone that are not proportional: condition C2 cannot be
+  dropped from uniqueness.
 * The two-layer network with both layers complete on two nodes is M-connected; on three nodes,
   the cycle `0 → 1 → 2 → 0` in one layer and the reverse cycle in the other give two strongly
   connected layers that are not M-connected.
@@ -82,6 +83,11 @@ example : ∃ z : Fin 2 → ℝ, ∃ μ : ℝ, (∀ i, 0 < z i) ∧ ∑ i, z i ^
 example : swap *ᵥ ![1 / √2, 1 / √2] = (1 : ℝ) • ![1 / √2, 1 / √2] := by
   rw [swap_mulVec, one_smul]; ext i; fin_cases i <;> rfl
 
+/-- The identity map is a homogeneous concave self-map of the cone, and continuous. -/
+example : IsConcaveHomogeneous (fun x : Fin 2 → ℝ => x) ∧
+    ContinuousOn (fun x : Fin 2 → ℝ => x) (Set.Ici 0) :=
+  ⟨⟨fun _ hx => hx, fun _ _ _ _ => rfl, concaveOn_id (convex_Ici 0)⟩, continuousOn_id⟩
+
 /-- The identity map fails condition C2. -/
 example : ¬ SatisfiesC2 (fun x : Fin 2 → ℝ => x) := by
   intro h
@@ -99,12 +105,15 @@ example : (fun x : Fin 2 → ℝ => x) ![1, 0] = (1 : ℝ) • ![1, 0] ∧
 /-! ### M-connectivity -/
 
 /-- Two nodes acting on each other in both layers: M-connected. -/
-example : IsMConnected swap swap := by
+theorem isMConnected_swap : IsMConnected swap swap := by
   refine isMConnected_of_intersection fun a b => ?_
   by_cases hab : a = b
   · subst hab; exact Relation.ReflTransGen.refl
   · refine Relation.ReflTransGen.single ⟨?_, ?_⟩ <;>
       fin_cases a <;> fin_cases b <;> simp_all [swap]
+
+/-- The swap matrix is irreducible. -/
+example : swap.IsIrreducible := isMConnected_swap.isIrreducible_left swap_nonneg
 
 /-- The cycle `0 → 1 → 2 → 0`: `j` acts on `j + 1`. -/
 def cycleUp : Matrix (Fin 3) (Fin 3) ℝ := fun i j => if i = j + 1 then 1 else 0
