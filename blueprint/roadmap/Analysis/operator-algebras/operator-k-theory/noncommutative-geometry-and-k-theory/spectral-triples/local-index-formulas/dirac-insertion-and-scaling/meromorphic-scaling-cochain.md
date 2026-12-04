@@ -1,8 +1,10 @@
 # The meromorphic scaling cochain
 
 Use the even represented-algebra and coefficient conventions of the meromorphic residue cochain $\Psi$. For every odd natural number $r\ge1$, define the algebraic normalized meromorphic cochain
+
 $$\Theta_r(a_0,\ldots,a_r;s)=
 \langle\langle a_0,[D,a_1],\ldots,[D,a_r]\rangle\rangle_{s-(r+1)/2}.$$
+
 Its coefficient space is the specified $V$ of meromorphic functions, realized through $N_V=\operatorname{Hom}_{\mathbb C}(A,V)$ with $(a\cdot f\cdot b)(x)=f(bxa)$. Normalization means vanishing whenever a noninitial input is the unit. No negative-degree cochain is required.
 
 ## Construction
