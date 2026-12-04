@@ -19,7 +19,7 @@ Fornoni's theorems on the non-local Cahn–Hilliard tumour model of
 with a blow-up alternative (Theorem 3.10), boundedness and Hölder continuity of weak solutions
 (Propositions 4.1, 4.4, 4.5), global maximal regularity (Theorem 4.7), strong well-posedness and
 Lipschitz dependence on the data (Theorems 4.8 and 4.11), existence of an optimal therapy
-(Theorem 5.2), Fréchet differentiability of the control-to-state map (Theorems 5.4 and 5.5),
+(Theorem 5.2), Fréchet differentiability of the control-to-state map (Theorems 5.3 and 5.5),
 well-posedness of the adjoint system (Theorem 5.7) and the first-order variational inequality
 (Theorem 5.9). Its explicit projection form is proved in the model's module
 (`ControlProblem.optimalityVI_iff_projection`).
@@ -34,7 +34,7 @@ data" is quantified before the solutions it bounds.
 
 * M. Fornoni, *Maximal regularity and optimal control for a non-local Cahn–Hilliard tumour
   growth model*, J. Differential Equations 410 (2024), 382–448, arXiv:2402.04204, Theorems
-  3.10, 4.7, 4.8, 4.11, 5.2, 5.4, 5.5, 5.7, 5.9 and Propositions 4.1, 4.4, 4.5.
+  3.10, 4.7, 4.8, 4.11, 5.2, 5.3, 5.5, 5.7, 5.9 and Propositions 4.1, 4.4, 4.5.
 -/
 
 open MeasureTheory Set Filter Topology Function
@@ -81,11 +81,13 @@ public theorem_wanted exists_unique_maximal_regular_solution (M : Model N) (ρΩ
 /-- **Boundedness and Hölder continuity of weak solutions** (Fornoni, Propositions 4.1, 4.4 and
 4.5). Assume `N ∈ {2, 3}`, `Ω = {ρΩ < 0}` is a bounded connected `C²` domain, `T > 0`,
 hypotheses A1–A7, B7 (`P` bounded), no chemotaxis (`χ = 0`), controls `u, v ∈ L^∞(Q_T)` and
-initial data `φ₀, σ₀ ∈ L^∞(Ω)` (so A8 and A9 hold). Then there are `C` and `β ∈ (0, 1)` such
-that every weak solution `(φ, μ, σ)` on `(0, T)` (`Model.IsWeakSolution`) satisfies
-`|φ| ≤ C` and `|σ| ≤ C` a.e. on `Q_T`, and agrees a.e. on `Q_T` with functions `φ', σ'` such that
+initial data `φ₀, σ₀ ∈ L^∞(Ω)` (so A8 and A9 hold). Then there is `C₀` with `|φ| ≤ C₀` and
+`|σ| ≤ C₀` a.e. on `Q_T` for every weak solution `(φ, μ, σ)` on `(0, T)`
+(`Model.IsWeakSolution`); and for every `δ ∈ (0, T)` there are `C` and `β ∈ (0, 1)` such that
+every weak solution agrees a.e. on `Q_T` with functions `φ', σ'` satisfying
 `|φ'(t, x) - φ'(s, y)| + |σ'(t, x) - σ'(s, y)| ≤ C (‖x - y‖^β + |t - s|^{β/2})` for all
-`t, s ∈ [0, T]` and `x, y ∈ Ω̄`.
+`t, s ∈ [δ, T]` and `x, y ∈ Ω̄`. The Hölder estimate is stated away from `t = 0`, since
+`L^∞` initial data need not be continuous.
 
 Source: M. Fornoni, *Maximal regularity and optimal control for a non-local Cahn–Hilliard
 tumour growth model*, J. Differential Equations 410 (2024), 382–448, arXiv:2402.04204,
@@ -96,12 +98,15 @@ public theorem_wanted weak_solution_bounded_holder (M : Model N) (ρΩ : (ℝ^N)
     (hu : MemLp (uncurry u) ⊤ (cylinder M.Ω M.T)) (hv : MemLp (uncurry v) ⊤ (cylinder M.Ω M.T))
     {φ₀ σ₀ : (ℝ^N) → ℝ} (hφ₀ : MemLp φ₀ ⊤ (volume.restrict M.Ω))
     (hσ₀ : MemLp σ₀ ⊤ (volume.restrict M.Ω)) :
-    ∃ C β : ℝ, 0 < β ∧ β < 1 ∧ ∀ (φ μ σ : ℝ → (ℝ^N) → ℝ) (Dφ Dμ Dσ : ℝ → (ℝ^N) → ℝ^N),
+    (∃ C₀ : ℝ, ∀ (φ μ σ : ℝ → (ℝ^N) → ℝ) (Dφ Dμ Dσ : ℝ → (ℝ^N) → ℝ^N),
       M.IsWeakSolution u v φ₀ σ₀ φ μ σ Dφ Dμ Dσ →
-      (∀ᵐ z ∂(cylinder M.Ω M.T), |φ z.1 z.2| ≤ C ∧ |σ z.1 z.2| ≤ C) ∧
+      ∀ᵐ z ∂(cylinder M.Ω M.T), |φ z.1 z.2| ≤ C₀ ∧ |σ z.1 z.2| ≤ C₀) ∧
+    ∀ δ : ℝ, 0 < δ → δ < M.T → ∃ C β : ℝ, 0 < β ∧ β < 1 ∧
+      ∀ (φ μ σ : ℝ → (ℝ^N) → ℝ) (Dφ Dμ Dσ : ℝ → (ℝ^N) → ℝ^N),
+      M.IsWeakSolution u v φ₀ σ₀ φ μ σ Dφ Dμ Dσ →
       ∃ φ' σ' : ℝ → (ℝ^N) → ℝ,
         (∀ᵐ z ∂(cylinder M.Ω M.T), φ' z.1 z.2 = φ z.1 z.2 ∧ σ' z.1 z.2 = σ z.1 z.2) ∧
-        ∀ t ∈ Icc 0 M.T, ∀ s ∈ Icc 0 M.T, ∀ x ∈ closure M.Ω, ∀ y ∈ closure M.Ω,
+        ∀ t ∈ Icc δ M.T, ∀ s ∈ Icc δ M.T, ∀ x ∈ closure M.Ω, ∀ y ∈ closure M.Ω,
           |φ' t x - φ' s y| + |σ' t x - σ' s y| ≤ C * (‖x - y‖ ^ β + |t - s| ^ (β / 2))
 
 /-- **Global maximal regularity** (Fornoni, Theorem 4.7). Assume `N ∈ {2, 3}`,
@@ -125,10 +130,12 @@ public theorem_wanted maximal_regular_solution_global (M : Model N) (ρΩ : (ℝ
 
 /-- **Strong well-posedness** (Fornoni, Theorem 4.8). Assume `N ∈ {2, 3}`, `Ω = {ρΩ < 0}` is a
 bounded connected `C²` domain, `T > 0`, hypotheses A1–A7, B1, B2, B3–B4, B7, no chemotaxis
-(`χ = 0`), and compatible initial data `φ₀, σ₀ ∈ H²(Ω)` (condition (4.6),
+(`χ = 0`), and compatible initial data `φ₀, σ₀ ∈ H²(Ω)` (condition (4.12),
 `Model.IsCompatibleH2`, with fields `Gφ₀, Hφ₀, Gσ₀, Hσ₀`). Then for all controls
 `u, v ∈ L^∞(Q_T)` (B5):
-1. a strong solution `(φ, μ, σ)` exists (`Model.IsStrongSolution`: the state system with
+1. if moreover `(φ₀, σ₀) ∈ M^{5/3,6}` with gradients `Gφ₀, Gσ₀` (`Model.IsCompatibleWsp` with
+   `s = 2 - 2/6`, the initial trace space of the strong class), a strong solution `(φ, μ, σ)`
+   exists (`Model.IsStrongSolution`: the state system with
    `φ, μ, σ ∈ W^{1,6}(0,T; L⁶) ∩ C⁰([0,T]; W^{1,6}) ∩ L⁶(0,T; W^{2,6}) ∩ C⁰(Q̄_T)`);
 2. any two strong solutions agree a.e. on `Q_T`;
 3. for every `R` there is `K` bounding the sum of the strong norms of `φ, μ, σ` by `K` for every
@@ -136,13 +143,14 @@ bounded connected `C²` domain, `T > 0`, hypotheses A1–A7, B1, B2, B3–B4, B7
 
 Source: M. Fornoni, *Maximal regularity and optimal control for a non-local Cahn–Hilliard
 tumour growth model*, J. Differential Equations 410 (2024), 382–448, arXiv:2402.04204,
-Theorem 4.8 and estimate (4.7). -/
+Theorem 4.8 and estimate (4.13). -/
 public theorem_wanted exists_unique_strong_solution (M : Model N) (ρΩ : (ℝ^N) → ℝ)
     (hN : N = 2 ∨ N = 3) (hΩ : IsC2Domain M.Ω ρΩ) (hT : 0 < M.T)
     (hM : M.StandingHypotheses) (hB1 : M.B1) (hB2 : M.B2) (hB34 : M.B34) (hB7 : M.B7)
     (hχ : M.χ = 0) {φ₀ σ₀ : (ℝ^N) → ℝ} {Gφ₀ Gσ₀ : (ℝ^N) → ℝ^N}
     {Hφ₀ Hσ₀ : (ℝ^N) → (ℝ^N) → ℝ^N} (h₀ : M.IsCompatibleH2 φ₀ σ₀ Gφ₀ Hφ₀ Gσ₀ Hσ₀) :
-    (∀ u v : ℝ → (ℝ^N) → ℝ, MemLp (uncurry u) ⊤ (cylinder M.Ω M.T) →
+    (M.IsCompatibleWsp ρΩ (5 / 3) 6 φ₀ σ₀ Gφ₀ Gσ₀ →
+      ∀ u v : ℝ → (ℝ^N) → ℝ, MemLp (uncurry u) ⊤ (cylinder M.Ω M.T) →
       MemLp (uncurry v) ⊤ (cylinder M.Ω M.T) →
       ∃ φ μ σ : SpaceTimeField N, M.IsStrongSolution u v φ₀ σ₀ φ μ σ) ∧
     (∀ (u v : ℝ → (ℝ^N) → ℝ) (φ μ σ φ' μ' σ' : SpaceTimeField N),
@@ -160,15 +168,16 @@ public theorem_wanted exists_unique_strong_solution (M : Model N) (ρΩ : (ℝ^N
 `N ∈ {2, 3}`, `Ω = {ρΩ < 0}` is a bounded connected `C²` domain, `T > 0`, hypotheses A1–A7, B1,
 B2, B3–B4, B7 and no chemotaxis (`χ = 0`). Then for every `R` there is `K` such that for any two
 data sets `(uₖ, vₖ, φ₀ₖ, σ₀ₖ)`, `k = 1, 2`, with `uₖ, vₖ ∈ L^∞(Q_T)` of `L^∞` norm at most `R`,
-compatible `H²` initial data (condition (4.6)) with fields `(Gφₖ, Hφₖ)`, `(Gσₖ, Hσₖ)` of `H²` norm
-(`h2Norm`) at most `R`, and any strong solutions `(φₖ, μₖ, σₖ)`:
+compatible `H²` initial data (condition (4.12)) with fields `(Gφₖ, Hφₖ)`, `(Gσₖ, Hσₖ)` of `H²`
+norm (`h2Norm`) at most `R` and of `W^{5/3,6}` norm (`wspNorm`, with the gradients `Gφₖ, Gσₖ`)
+at most `R`, and any strong solutions `(φₖ, μₖ, σₖ)`:
 `‖φ₁ - φ₂‖_𝒴 + ‖μ₁ - μ₂‖_𝒴 + ‖σ₁ - σ₂‖_𝒴 ≤ K (‖u₁ - u₂‖_{L²(Q_T)} + ‖v₁ - v₂‖_{L²(Q_T)} +
 ‖φ₀₁ - φ₀₂‖_{H¹(Ω)} + ‖σ₀₁ - σ₀₂‖_{H¹(Ω)})`, where `‖·‖_𝒴` is the norm of
 `H¹(0,T; L²) ∩ L^∞(0,T; H¹) ∩ L²(0,T; H²)` (`yNorm`) and `‖f‖_{H¹} = ‖f‖_{L²} + ‖∇f‖_{L²}`.
 
 Source: M. Fornoni, *Maximal regularity and optimal control for a non-local Cahn–Hilliard
 tumour growth model*, J. Differential Equations 410 (2024), 382–448, arXiv:2402.04204,
-Theorem 4.11. -/
+Theorem 4.11 and estimate (4.14). -/
 public theorem_wanted strong_solution_lipschitz (M : Model N) (ρΩ : (ℝ^N) → ℝ)
     (hN : N = 2 ∨ N = 3) (hΩ : IsC2Domain M.Ω ρΩ) (hT : 0 < M.T)
     (hM : M.StandingHypotheses) (hB1 : M.B1) (hB2 : M.B2) (hB34 : M.B34) (hB7 : M.B7)
@@ -185,6 +194,10 @@ public theorem_wanted strong_solution_lipschitz (M : Model N) (ρΩ : (ℝ^N) �
       M.IsCompatibleH2 φ₀₁ σ₀₁ Gφ₁ Hφ₁ Gσ₁ Hσ₁ → M.IsCompatibleH2 φ₀₂ σ₀₂ Gφ₂ Hφ₂ Gσ₂ Hσ₂ →
       h2Norm M.Ω φ₀₁ Gφ₁ Hφ₁ ≤ ENNReal.ofReal R → h2Norm M.Ω σ₀₁ Gσ₁ Hσ₁ ≤ ENNReal.ofReal R →
       h2Norm M.Ω φ₀₂ Gφ₂ Hφ₂ ≤ ENNReal.ofReal R → h2Norm M.Ω σ₀₂ Gσ₂ Hσ₂ ≤ ENNReal.ofReal R →
+      wspNorm (5 / 3) 6 M.Ω φ₀₁ Gφ₁ ≤ ENNReal.ofReal R →
+      wspNorm (5 / 3) 6 M.Ω σ₀₁ Gσ₁ ≤ ENNReal.ofReal R →
+      wspNorm (5 / 3) 6 M.Ω φ₀₂ Gφ₂ ≤ ENNReal.ofReal R →
+      wspNorm (5 / 3) 6 M.Ω σ₀₂ Gσ₂ ≤ ENNReal.ofReal R →
       M.IsStrongSolution u₁ v₁ φ₀₁ σ₀₁ φ₁ μ₁ σ₁ → M.IsStrongSolution u₂ v₂ φ₀₂ σ₀₂ φ₂ μ₂ σ₂ →
       yNorm M.Ω M.T (φ₁.sub φ₂) + yNorm M.Ω M.T (μ₁.sub μ₂) + yNorm M.Ω M.T (σ₁.sub σ₂) ≤
         ENNReal.ofReal K * (eLpNorm (uncurry (u₁ - u₂)) 2 (cylinder M.Ω M.T) +
@@ -198,7 +211,9 @@ public theorem_wanted strong_solution_lipschitz (M : Model N) (ρΩ : (ℝ^N) �
 `Ω = {ρΩ < 0}` is a bounded connected `C²` domain, `T > 0`, hypotheses A1–A7, B1, B2, no
 chemotaxis (`χ = 0`), C1 (nonnegative weights, not all zero), C2 (`L²` targets), C3 (`L^∞` box
 bounds with `u_min ≤ u_max`, `v_min ≤ v_max`), C4 (`P, h ∈ C² ∩ L^∞`) and C5 (compatible `H²`
-initial data `φ₀, σ₀` with fields `Gφ₀, Hφ₀, Gσ₀, Hσ₀`). Then problem (CP) has an optimal control:
+initial data `φ₀, σ₀` with fields `Gφ₀, Hφ₀, Gσ₀, Hσ₀`), and assume moreover
+`(φ₀, σ₀) ∈ M^{5/3,6}` with gradients `Gφ₀, Gσ₀` (`Model.IsCompatibleWsp` with `s = 2 - 2/6`, the
+initial trace space of the strong class). Then problem (CP) has an optimal control:
 `(ū, v̄) ∈ 𝒰_ad × 𝒱_ad` with a strong solution `(φ̄, μ̄, σ̄)` such that
 `𝒥(φ̄, σ̄, ū, v̄) ≤ 𝒥(φ, σ, u, v)` for every admissible `(u, v)` and strong solution `(φ, μ, σ)`
 for it (`ControlProblem.IsOptimalControl`).
@@ -211,11 +226,12 @@ public theorem_wanted exists_optimal_control (M : Model N) (ρΩ : (ℝ^N) → �
     (hM : M.StandingHypotheses) (hB1 : M.B1) (hB2 : M.B2) (hχ : M.χ = 0)
     (C : ControlProblem N) (hC1 : C.C1) (hC2 : C.C2 M) (hC3 : C.C3 M) (hC4 : M.C4)
     {φ₀ σ₀ : (ℝ^N) → ℝ} {Gφ₀ Gσ₀ : (ℝ^N) → ℝ^N} {Hφ₀ Hσ₀ : (ℝ^N) → (ℝ^N) → ℝ^N}
-    (hC5 : M.IsCompatibleH2 φ₀ σ₀ Gφ₀ Hφ₀ Gσ₀ Hσ₀) :
+    (hC5 : M.IsCompatibleH2 φ₀ σ₀ Gφ₀ Hφ₀ Gσ₀ Hσ₀)
+    (hW : M.IsCompatibleWsp ρΩ (5 / 3) 6 φ₀ σ₀ Gφ₀ Gσ₀) :
     ∃ (ub vb : ℝ → (ℝ^N) → ℝ) (φb μb σb : SpaceTimeField N),
       C.IsOptimalControl M φ₀ σ₀ ub vb φb μb σb
 
-/-- **Fréchet differentiability of the control-to-state map** (Fornoni, Theorems 5.4 and 5.5).
+/-- **Fréchet differentiability of the control-to-state map** (Fornoni, Theorems 5.3 and 5.5).
 Assume `N ∈ {2, 3}`, `Ω = {ρΩ < 0}` is a bounded connected `C²` domain, `T > 0`, hypotheses
 A1–A7, B1, B2, no chemotaxis (`χ = 0`), C4, C5 (compatible `H²` initial data `φ₀, σ₀` with
 fields), and let `(ū, v̄) ∈ L^∞(Q_T)²` with `‖ū‖_{L^∞}, ‖v̄‖_{L^∞} < R` and strong solution
@@ -234,7 +250,7 @@ fields), and let `(ū, v̄) ∈ L^∞(Q_T)²` with `‖ū‖_{L^∞}, ‖v̄‖_
 
 Source: M. Fornoni, *Maximal regularity and optimal control for a non-local Cahn–Hilliard
 tumour growth model*, J. Differential Equations 410 (2024), 382–448, arXiv:2402.04204,
-Theorems 5.4 and 5.5. -/
+Theorems 5.3 and 5.5. -/
 public theorem_wanted controlToState_frechet (M : Model N) (ρΩ : (ℝ^N) → ℝ)
     (hN : N = 2 ∨ N = 3) (hΩ : IsC2Domain M.Ω ρΩ) (hT : 0 < M.T)
     (hM : M.StandingHypotheses) (hB1 : M.B1) (hB2 : M.B2) (hχ : M.χ = 0) (hC4 : M.C4)
