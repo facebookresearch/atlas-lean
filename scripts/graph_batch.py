@@ -1805,9 +1805,9 @@ def refreshed_tree(head: str, commit: str, through: str, onto: str, since: str) 
     the batch's file and main's (merge_digests), with the merged digests. BatchError, saying why and to make a new
     batch, unless every rule holds:
 
-    - *head* does not merge cleanly into *onto*, or it would need no refresh, and git cannot merge scripts/wiki-sync.json
-      alone of its files, the pair the push and the merge queue merge;
-    - nor of the batch's, merged into *onto*;
+    - (*onto*, *head*), the pair the push and the merge queue merge, must conflict, or *head* would need no refresh,
+      and only in scripts/wiki-sync.json;
+    - (*onto*, the batch) may merge cleanly; otherwise its only conflicting path must be scripts/wiki-sync.json;
     - no digest two digests conflict over, and scripts/taxonomy.json readable once merged;
     - for a refresh of a refresh, no declaration whose digest the batch and main had both changed alike by *since*,
       both setting it or both removing it, that main changes, removes or restores after it: the batch's merge would

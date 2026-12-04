@@ -3449,6 +3449,34 @@ class Batches(unittest.TestCase):
             self.assertIn(f"merged into {main}, {refreshed} gives other files than the batch {commit} merged into it: "
                           f"{page}; make a new batch", result.stderr)
 
+    def test_a_second_refresh_where_the_batch_merges_cleanly_is_the_batchs_clean_merge(self) -> None:
+        # Main writes a digest beside the batch's, and a first refresh takes it and verifies; main then reverts that
+        # pull request. The head still conflicts with main, but only in the digests, while the batch merges cleanly:
+        # the second refresh is written, its tree git's clean merge of the batch, and verify of it passes.
+        commit, _ = self.batch_on_main()
+        first = self.graph_pr(9, self.cosets)
+        refreshed, _ = self.refresh(commit)
+        result = self.tool("verify", refreshed)
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.git("revert", "--no-edit", "-m", "1", first)
+        main = self.git("rev-parse", "HEAD")
+        self.assertEqual(self.conflicted(main, refreshed), ["scripts/wiki-sync.json"])
+        self.assertEqual(self.conflicted(main, commit), [])
+        # verify of the head from that main says to refresh it, and refresh writes the refresh it previews.
+        result = self.tool("verify", refreshed)
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.assertIn(f"refresh {refreshed}`", result.stdout)
+        again, _ = self.refresh(refreshed)
+        self.assertEqual(self.git("rev-list", "--parents", "-n", "1", again).split(), [again, refreshed, main])
+        self.assertEqual(self.git("rev-parse", f"{again}^{{tree}}"), self.git("merge-tree", "--write-tree", main, commit))
+        self.assertNotIn("Ext.cosets", self.digests_at(again))
+        result = self.tool("verify", again)
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.assertIn(f"{again} refreshes it with main at {main}, after 1 earlier refreshes", result.stdout)
+        # Merged, it counts as the batch.
+        self.git("merge", "-q", "--no-ff", "-m", "Merge pull request #11 from someone/batch-1", again)
+        self.assertIn(f"Last batch: {commit}, ", self.tool("base").stdout)
+
     def test_a_clean_merge_is_no_refresh(self) -> None:
         commit, _ = self.batch_on_main()
         main = self.merge(9, lambda: self.write("README.md", "Docs.\n"))
