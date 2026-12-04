@@ -25,9 +25,9 @@ Writing this assignment as `F`, the specified natural comparisons are
 maps, forward and inverse, are identities. The associativity and both unit equations include the
 ordinary functor associator and unitors and the equality transport of composable ring maps.
 
-Mathlib packages this ring-indexed family as a pseudofunctor from the locally discrete opposite
-ring category to `Cat`. Its fibers, functors and natural transformations are ordinary categorical
-data.
+This file packages the ring-indexed family as a pseudofunctor from the locally discrete opposite
+ring category to `Cat`, using Mathlib's `LocallyDiscrete.mkPseudofunctor`. Its fibers, functors and
+natural transformations are ordinary categorical data.
 -/
 
 @[expose] public section
@@ -56,16 +56,12 @@ lemma eqToHom_hom {R : C} [RingObj R] {M N : Cat.of (ModuleObjCat R)} (h : M = N
 -- semireducible wrappers locally when comparing their underlying module morphism types.
 set_option backward.isDefEq.respectTransparency false in
 set_option backward.isDefEq.respectTransparency.types false in
-/-- For a braided Cartesian category `C`, the pseudofunctor from the locally discrete category
-`I = (RingObjCat C)ᵒᵖ` to `Cat` sends `R` to `ModuleObjCat R.unop.X` and
-`f : R ⟶ S` to restriction along `f.unop.hom`. Its identity and composition isomorphisms
-`u_R : F(𝟙 R) ≅ 𝟭` and `c_f,g : F(f ≫ g) ≅ F(f) ⋙ F(g)` have identity carrier components
-in both directions. Equality 2-cells are sent to the induced equality transports. Writing
-whiskering with `◁,▷`, the coherence equations for composable `f,g,h` in `I` are
-`c_(f≫g),h.hom ≫ c_f,g.hom ▷ F(h) ≫ α.hom ≫ F(f) ◁ c_g,h.inv ≫ c_f,(g≫h).inv = eqToHom`,
-`c_(𝟙 R),f.hom ≫ u_R.hom ▷ F(f) ≫ λ.hom = eqToHom`, and
-`c_f,(𝟙 S).hom ≫ F(f) ◁ u_S.hom ≫ ρ.hom = eqToHom`, with the equality transports induced by
-associativity, left identity and right identity in `I`, respectively. -/
+/-- For a braided Cartesian category `C`, the pseudofunctor from
+`LocallyDiscrete (RingObjCat C)ᵒᵖ` to `Cat` with object assignment `R ↦ ModuleObjCat R.unop.X`
+and 1-cell assignment `f ↦ (restrictScalars f.unop.hom).toCatHom`. Its identity and composition
+comparisons use `restrictScalarsIdIso R.unop.X` and
+`restrictScalarsCompIso g.unop.hom f.unop.hom`, with identity carrier components in both directions.
+Its equality 2-cells are the induced equality transports. -/
 def restrictionDoctrine :
     Pseudofunctor (LocallyDiscrete (RingObjCat C)ᵒᵖ) Cat.{v, max u v} :=
   LocallyDiscrete.mkPseudofunctor
