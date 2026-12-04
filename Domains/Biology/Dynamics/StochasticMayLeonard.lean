@@ -8,6 +8,7 @@ LICENSE file in the root directory of this source tree.
 
 module
 
+public import Domains.Biology.Dynamics.StochasticCRNAbsorption
 public import Domains.Biology.Dynamics.StochasticCRNErgodicity
 public import Mathlib.Analysis.Convex.Extreme
 public import Mathlib.Probability.ConditionalProbability
@@ -29,6 +30,9 @@ namespace Domains.Biology.Dynamics.StochasticMayLeonard
 
 open MathlibExt.Biology.Dynamics.ComplexBalanced MathlibExt.Biology.Dynamics.SystemsBiology
   MathlibExt.Biology.Dynamics.StochasticCRNErgodicity
+  MathlibExt.Biology.Dynamics.StochasticCRNNonExplosion
+  MathlibExt.Biology.Dynamics.StochasticCRNRegeneration
+  Domains.Biology.Dynamics.StochasticCRNAbsorption
 
 -- The reactions of species `i`: birth, death, homocidal competition and the two heterocidal
 -- competitions.
@@ -1134,5 +1138,128 @@ theorem massActionField_eq_meanField (b d α β Ω : ℝ) (N : Fin 3 → ℝ) :
   fin_cases s <;>
     simp [network, rateConstants, meanField, Fin.sum_univ_three, Fin.prod_univ_three,
       Pi.single_apply] <;> ring
+
+/-! ### Almost sure extinction in the general variance model -/
+
+theorem rateConstants_nonneg {b d α β Ω : ℝ} (hb : 0 ≤ b) (hd : 0 ≤ d) (hα : 0 ≤ α)
+    (hβ : 0 ≤ β) (hΩ : 0 ≤ Ω) : ∀ r, 0 ≤ rateConstants b d α β Ω r
+  | .birth _ => hb
+  | .death _ => hd
+  | .homocidal _ => by simp only [rateConstants]; positivity
+  | .killedByNext _ => by simp only [rateConstants]; positivity
+  | .killedBySecond _ => by simp only [rateConstants]; positivity
+
+theorem total_fire {r : Reaction} {x : Fin 3 → ℕ} (h : network.src r ≤ x) :
+    ((∑ s, fire network r x s : ℕ) : ℝ) =
+      ∑ s, (x s : ℝ) - ∑ s, (network.src r s : ℝ) + ∑ s, (network.prod r s : ℝ) := by
+  simp only [fire, ReactionNetwork.fire]
+  push_cast [Nat.cast_sub (h _)]
+  rw [Finset.sum_add_distrib, Finset.sum_sub_distrib]
+
+theorem sum_single_cast (i : Fin 3) (k : ℕ) : ∑ s, ((Pi.single i k : Fin 3 → ℕ) s : ℝ) = k := by
+  rw [← Nat.cast_sum, Finset.sum_pi_single']
+  simp
+
+/-- The generator of the total population. -/
+theorem generator_total (b d α β Ω : ℝ) (hκ : ∀ r, 0 ≤ rateConstants b d α β Ω r)
+    (x : Fin 3 → ℕ) :
+    (massAction network (rateConstants b d α β Ω) hκ).generator
+        (fun y => ((∑ s, y s : ℕ) : ℝ)) x =
+      ∑ i, (b * x i - deathRate d α β Ω x i) := by
+  simp only [StochasticCRN.generator, jump_massAction]
+  have hterm : ∀ r, (massAction network (rateConstants b d α β Ω) hκ).propensity r x *
+      (((∑ s, fire network r x s : ℕ) : ℝ) - ((∑ s, x s : ℕ) : ℝ)) =
+      propensity network (rateConstants b d α β Ω) r x *
+        (∑ s, (network.prod r s : ℝ) - ∑ s, (network.src r s : ℝ)) := fun r => by
+    show propensity network (rateConstants b d α β Ω) r x * _ = _
+    by_cases hle : network.src r ≤ x
+    · rw [total_fire hle]; push_cast; ring
+    · rw [propensity_eq_zero_of_not_le network hle, zero_mul, zero_mul]
+  rw [Finset.sum_congr rfl fun r _ => hterm r, sum_reaction]
+  refine Finset.sum_congr rfl fun i _ => ?_
+  rw [propensity_birth, propensity_death, propensity_homocidal, propensity_killedByNext,
+    propensity_killedBySecond]
+  simp only [network, rateConstants, deathRate, Pi.add_apply, Nat.cast_add,
+    Finset.sum_add_distrib, sum_single_cast, Pi.zero_apply, Nat.cast_zero, Finset.sum_const_zero]
+  push_cast
+  ring
+
+theorem finite_total_le (n : ℕ) : {x : Fin 3 → ℕ | ∑ s, x s ≤ n}.Finite := by
+  refine (Fintype.piFinset fun _ : Fin 3 => Finset.range (n + 1)).finite_toSet.subset ?_
+  intro x hx
+  rw [Finset.mem_coe, Fintype.mem_piFinset]
+  intro s
+  rw [Finset.mem_range]
+  have := Finset.single_le_sum (f := x) (fun s _ => Nat.zero_le _) (Finset.mem_univ s)
+  have hx' : ∑ s, x s ≤ n := hx
+  omega
+
+/-- **Proposition 1, extinction.** -/
+theorem hitProb_gv_eq_one {b d α β Ω : ℝ} (hb : 0 ≤ b) (hd : 0 < d) (hα : 0 ≤ α) (hβ : 0 ≤ β)
+    (hΩ : 0 < Ω) (hκ : ∀ r, 0 ≤ rateConstants b d α β Ω r) (x₀ : Fin 3 → ℕ) :
+    hitProb (massAction network (rateConstants b d α β Ω) hκ).jumpPMF 0 x₀ = 1 := by
+  set M := massAction network (rateConstants b d α β Ω) hκ
+  obtain ⟨m, hm⟩ : ∃ m : ℕ, 3 * (b * Ω + 1) ≤ m := ⟨⌈3 * (b * Ω + 1)⌉₊, Nat.le_ceil _⟩
+  refine hitProb_eq_one_of_drift M (fun y => ∑ s, y s) finite_total_le (fun x hx => ?_)
+    (m := m) (fun x hmx => ?_) x₀
+  · obtain ⟨j, hj⟩ := exists_pos_of_ne_zero hx
+    refine ⟨.death j, ?_, ?_⟩
+    · show 0 < propensity network (rateConstants b d α β Ω) (.death j) x
+      rw [propensity_death]
+      have : (1 : ℝ) ≤ x j := by exact_mod_cast hj
+      simp only [rateConstants]
+      positivity
+    · show ∑ s, M.jump (.death j) x s < ∑ s, x s
+      rw [jump_massAction]
+      have hf : fire network (.death j) x = x - Pi.single j 1 := by
+        funext s; simp [fire, ReactionNetwork.fire, network]
+      rw [hf]
+      have := total_add_single (x - Pi.single j 1) j
+      rw [sub_single_add_single hj] at this
+      omega
+  · rw [generator_total]
+    set n : ℝ := ∑ s, (x s : ℝ) with hn
+    have hnm : (m : ℝ) ≤ n := by
+      rw [hn]; exact_mod_cast hmx
+    have hD : ∀ i, x i * ((x i : ℝ) - 1) / Ω ≤ deathRate d α β Ω x i := fun i => by
+      unfold deathRate
+      have h1 : (0 : ℝ) ≤ x i := Nat.cast_nonneg _
+      have h2 : 0 ≤ (α * x (i + 1) + β * x (i + 2)) / Ω := by positivity
+      have : x i * (d + ((x i : ℝ) - 1 + α * x (i + 1) + β * x (i + 2)) / Ω) =
+          d * x i + x i * ((x i : ℝ) - 1) / Ω + x i * ((α * x (i + 1) + β * x (i + 2)) / Ω) := by
+        ring
+      rw [this]
+      have : 0 ≤ d * x i := by positivity
+      have : 0 ≤ (x i : ℝ) * ((α * x (i + 1) + β * x (i + 2)) / Ω) := by positivity
+      linarith
+    have hsq : n ^ 2 / 3 - n ≤ ∑ i, (x i : ℝ) * ((x i : ℝ) - 1) := by
+      rw [hn]
+      simp only [Fin.sum_univ_three]
+      nlinarith [sq_nonneg ((x 0 : ℝ) - x 1), sq_nonneg ((x 1 : ℝ) - x 2),
+        sq_nonneg ((x 0 : ℝ) - x 2)]
+    have hsum : ∑ i, (b * x i - deathRate d α β Ω x i) ≤
+        b * n - (n ^ 2 / 3 - n) / Ω := by
+      rw [Finset.sum_sub_distrib, ← Finset.mul_sum, ← hn]
+      have : (n ^ 2 / 3 - n) / Ω ≤ ∑ i, deathRate d α β Ω x i := by
+        calc (n ^ 2 / 3 - n) / Ω ≤ (∑ i, (x i : ℝ) * ((x i : ℝ) - 1)) / Ω :=
+              div_le_div_of_nonneg_right hsq hΩ.le
+          _ = ∑ i, (x i : ℝ) * ((x i : ℝ) - 1) / Ω := by rw [Finset.sum_div]
+          _ ≤ ∑ i, deathRate d α β Ω x i := Finset.sum_le_sum fun i _ => hD i
+      linarith
+    have hn0 : 0 ≤ n := by rw [hn]; positivity
+    have : b * n ≤ (n ^ 2 / 3 - n) / Ω := by
+      rw [le_div_iff₀ hΩ]
+      nlinarith
+    linarith
+
+/-- The general variance chain goes extinct almost surely. -/
+theorem ae_path_gv_eq_zero {b d α β Ω : ℝ} (hb : 0 ≤ b) (hd : 0 < d) (hα : 0 ≤ α)
+    (hβ : 0 ≤ β) (hΩ : 0 < Ω) (hκ : ∀ r, 0 ≤ rateConstants b d α β Ω r) (x₀ : Fin 3 → ℕ) :
+    ∀ᵐ ω ∂(massAction network (rateConstants b d α β Ω) hκ).inputMeasure,
+      ∃ t₀, ∀ t, t₀ ≤ t → (massAction network (rateConstants b d α β Ω) hκ).path x₀ ω t = 0 := by
+  refine ae_exists_forall_path_eq _ ?_ (hitProb_gv_eq_one hb hd hα hβ hΩ hκ x₀)
+  show ∑ r, propensity network (rateConstants b d α β Ω) r 0 = 0
+  rw [sum_propensity]
+  simp [deathRate]
 
 end Domains.Biology.Dynamics.StochasticMayLeonard
