@@ -170,8 +170,9 @@ theorem convex_simplexInterior : Convex ℝ (simplexInterior ι) := by
 and some `j`, then `b < v ⬝ᵥ z` for some `z` in the relative interior of the simplex.
 
 Source: standard; not stated in the cited source. -/
-theorem exists_mem_simplexInterior_lt_dotProduct [DecidableEq ι] [Nonempty ι] (v : ι → ℝ)
+theorem exists_mem_simplexInterior_lt_dotProduct [Nonempty ι] (v : ι → ℝ)
     {b : ℝ} {j : ι} (hb : b < v j) : ∃ z ∈ simplexInterior ι, b < v ⬝ᵥ z := by
+  classical
   have hn : (0 : ℝ) < Fintype.card ι := by exact_mod_cast Fintype.card_pos
   set m : ℝ := (∑ i, v i) / Fintype.card ι
   set s : ℝ := min (1 / 2) ((v j - b) / (2 * (|v j| + |m| + 1))) with hs
@@ -705,7 +706,7 @@ theorem strictMono_dotProduct_choice (hQ : IsAdmissiblePerturbation Q) {β : ι 
     have : (q' - q) * (y ⬝ᵥ β - y' ⬝ᵥ β) ≤ 0 := by nlinarith
     rw [dotProduct_comm β y, dotProduct_comm β y']
     nlinarith
-  show β ⬝ᵥ y < β ⬝ᵥ y'
+  change β ⬝ᵥ y < β ⬝ᵥ y'
   refine lt_of_le_of_ne hle fun heq => ?_
   -- equality forces `y' = y`, and then the first-order conditions force `β` to be constant
   have hyy' : y' = y := by
@@ -1085,6 +1086,7 @@ theorem isAdmissiblePerturbation_entropy (hμ : 0 < μ) :
     have := le_abs_self M
     linarith
 
+omit [DecidableEq ι] in
 /-- **The logit rule.** For `μ > 0` and every payoff vector `p`, the perturbed best response of
 the entropy perturbation `Q(z) = μ ∑ i, zᵢ log zᵢ` is the softmax of `p / μ`:
 `choice Q p i = exp (p i / μ) / ∑ j, exp (p j / μ)`.
@@ -1094,6 +1096,7 @@ best response dynamics*, IEEE Trans. Automat. Control 70 (2025); arXiv:2401.1547
 the logit learning rule (4) and the perturbation `Q(x) = μ ∑ᵢ xᵢ ln xᵢ` after (7). -/
 theorem choice_entropy (hμ : 0 < μ) (p : ι → ℝ) :
     choice (entropyPerturbation (ι := ι) μ) p = Real.softmax fun i => p i / μ := by
+  classical
   have hsm : Real.softmax (fun i => p i / μ) = Real.softmax (fun i => -(-p i) / μ) := by
     simp
   symm
