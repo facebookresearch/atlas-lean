@@ -55,8 +55,7 @@ variable {Player : Type*} [Fintype Player] [DecidableEq Player]
 
 /-- **Marginal vector of a table.** For an arbitrary table `w` of coalition worths, with
 `w(∅)` possibly nonzero, and an order `e`, each player `i` receives `w(P ∪ {i}) - w(P)` on
-joining its predecessors `P`. For a game this is `marginalVector`
-(`marginalVector_eq_tableMarginalVector`). -/
+joining its predecessors `P`. -/
 @[expose] public noncomputable def tableMarginalVector (w : Set Player → ℝ)
     (e : Fin (Fintype.card Player) ≃ Player) (i : Player) : ℝ :=
   w ↑(insert i (predecessors e i)) - w ↑(predecessors e i)
