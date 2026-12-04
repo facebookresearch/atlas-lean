@@ -35,9 +35,10 @@ Theorem 3 (p. 309) maps a PARTITION instance `a₁, …, a_k` with even sum to t
 This file proves the instance map only. `SS1Complexity` states SS1 as a canonical decision
 problem and derives NP-hardness and "in P if and only if P = NP" from the repository's PARTITION
 NP-completeness, conditional on two pending obligations: a polynomial-time machine for the map
-and SS1's membership in NP. That SS1 is NP-complete is Matsui and Matsui's Theorem 3, cited as
-literature. Whether P = NP is open (Cook's problem statement; Clay Mathematics Institute,
-consulted 2026-12-04).
+and SS1's membership in NP, both about this repository's encoding. That SS1, as an abstract
+decision problem, is NP-complete is Matsui and Matsui's Theorem 3, cited as literature; it does
+not discharge those obligations. Whether P = NP is open (Cook's problem statement; Clay
+Mathematics Institute, consulted 2026-12-04).
 
 ## References
 

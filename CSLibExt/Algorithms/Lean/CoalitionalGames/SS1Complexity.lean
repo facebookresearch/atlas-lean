@@ -43,8 +43,10 @@ rejected.
 * `ss1Dec ∈ NP`: a canonical polynomial-time verifier. The swing checker `swingCheck` and its
   counted-event bound are the arithmetic content; the machine and encoding are not built.
 
-Both are part of Matsui and Matsui's Theorem 3 ("SS1 is NP-complete"), which remains a cited
-literature result. Whether P = NP is open.
+Matsui and Matsui's Theorem 3 ("SS1 is NP-complete") is a cited literature result about SS1 as an
+abstract decision problem. It does not discharge these two obligations, which concern this
+repository's encoding `ss1Dec`, map `ss1Reduce` and canonical classes: they remain open here.
+Whether P = NP is open.
 -/
 
 namespace Cslib.Algorithms.Lean.CoalitionalGames
