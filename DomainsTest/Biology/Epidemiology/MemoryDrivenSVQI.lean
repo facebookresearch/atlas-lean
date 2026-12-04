@@ -29,7 +29,7 @@ Concrete checks of `Domains.Biology.Epidemiology.MemoryDrivenSVQI`, unfolding th
   equilibrium of `P₂` and `(4, 3/2, 1/3, 1/2)` one of `P₄`; the field of `P₂` at `x₂` with
   memory `5/2` does not vanish; `E⁰` of `P₁` and `(5/2, 4/3, 3/5, 2)` for `P₂` are not endemic
   equilibria; the cubic of `P₁`, the root `3` of the cubic of `P₂`, `endemicState P₁ 2` and
-  `endemicState P₂ 3 = x₂`; the parameters of Fig. 4.
+  `endemicState P₂ 3 = x₂`; the parameters of Fig. 4 and `twoEquilibriaParams`.
 * `IsSolution`: the paths `u₁` (decaying susceptibles), `u₂` (a kink at `t = 0`), `u₃` (a jump at
   `t = -2`, before the history interval `[-1, 0]`) and the constant path at `x₂`, for `f₁` and for
   `g₂`, are solutions; `u₄` (a point defect at `t = -2`, for `g₂`), `u₅` (a jump at `t = 1`),
@@ -347,6 +347,10 @@ example : endemicState P₂ 3 = x₂ := by
 /-- The parameters of Fig. 4. -/
 example : threeEquilibriaParams =
     ⟨13 / 25, 1 / 25, 9 / 200, 1 / 10, 1 / 5, 1 / 500, 1 / 2, 510, 30, 140, 270⟩ := rfl
+
+/-- The parameters with two endemic equilibria. -/
+example : twoEquilibriaParams =
+    ⟨27 / 25, 1 / 2, 1 / 10, 1 / 2, 1 / 10, 1 / 10, 1 / 2, 50, 27, 5, 20⟩ := rfl
 
 /-! ### Solutions -/
 
