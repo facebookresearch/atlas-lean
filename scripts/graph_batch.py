@@ -639,13 +639,18 @@ def lean_index(commit: str):
         return index_project(root, exclude_roots=sync.EXCLUDED)
 
 
-def in_topic(page: str, to: str, title: str) -> bool:
+def in_topic(page: str, to: str, title: str, folder: str | None = None) -> bool:
     """Whether a page, by path from the roadmap, sits where the placement (*to*, *title*) lays out its module's pages
-    (generate_wiki.topic_node): in the topic's folder, or right in the field for a topic of one page, either of them
-    possibly within one of the field's parts."""
+    (generate_wiki.topic_node): in the topic's folder, the one a placement names (*folder*, generate_wiki.topic_folders)
+    or else the title's slug, or right in the field for a topic of one page, either of them possibly within one of the
+    field's parts."""
     if not page.startswith(f"{to}/"):
         return False
     rest = page[len(to) + 1:].split("/")
+    if folder is not None:
+        # A topic whose placements name a folder has every page in that one folder, right in the field
+        # (generate_wiki.missing_folders, topic_node), a topic of one page too.
+        return len(rest) > 1 and rest[0] == folder
     if len(rest) > 1 and re.fullmatch(r"part-\d+", rest[0]):
         rest = rest[1:]
     return len(rest) == 1 or rest[0] == wiki.slugify(title)
@@ -689,6 +694,9 @@ class Placement:
     title: str
     # Where it comes from: a pull request's `Place:` line ("#123") or the module whose declarations it took.
     source: str
+    # The folder its topic's placements name (generate_wiki.topic_folders), which it names too, so that it survives
+    # the placements it joins.
+    folder: str | None = None
 
 
 @dataclass
@@ -704,8 +712,18 @@ class PlacementPlan:
     # that disagree; modules that already have pages.
     notes: list[str] = field(default_factory=list)
 
+    # Placements that stay but take the folder their topic's placements name from a placement the batch drops, each by
+    # its module with its new entry (carried_folders).
+    carried: dict[str, dict[str, str]] = field(default_factory=dict)
+
     def entries(self) -> dict[str, dict[str, str]]:
-        return {item.module: {"to": item.to, "title": item.title} for item in self.added}
+        return {item.module: {"to": item.to, "title": item.title, **({"folder": item.folder} if item.folder else {})}
+                for item in self.added}
+
+    def edits(self) -> tuple[dict[str, dict[str, str]], list[str]]:
+        """The entries scripts/taxonomy.json gains and the modules whose entries it loses (edit_placements): a
+        carried placement loses its entry for the one naming the folder."""
+        return self.entries() | self.carried, sorted(self.dropped + list(self.carried))
 
 
 def placement_plan(base: str, head: str, bodies: dict[int, str], indexes=None) -> PlacementPlan:
@@ -835,8 +853,13 @@ def placement_plan(base: str, head: str, bodies: dict[int, str], indexes=None) -
             chosen[module] = Placement(module, to, title, sources)
         elif module not in asked and module in unsure:
             plan.notes.append(unsure[module])
+    named = wiki.topic_folders(placements, taxonomy.get("subjects"))
+    if missing := missing_folders(head, named):
+        raise SystemExit("; ".join(missing))
     for module, item in sorted(chosen.items()):
-        elsewhere = sorted(page for page in pages().get(module, ()) if not in_topic(page, item.to, item.title))
+        item.folder = named.get((item.to, item.title))
+        elsewhere = sorted(page for page in pages().get(module, ())
+                           if not in_topic(page, item.to, item.title, named.get((item.to, item.title))))
         if module in old_modules and subject_of(module, taxonomy) is None:
             plan.notes.append(f"`{module}` is left unplaced: it is older than the batch, in a folder with no subject, so "
                               "the batch would give pages only to its new declarations; placing it is a graph pull "
@@ -854,7 +877,69 @@ def placement_plan(base: str, head: str, bodies: dict[int, str], indexes=None) -
                               if placement_of(module, placements) is None and subject_of(module, taxonomy) is None)
     plan.dropped = sorted(key for key in placements if key.split("/", 1)[0] in wiki.LIBRARIES
                           and key not in modules and key not in folders)
+    for key, entry, note in carried_folders(placements, plan.dropped, plan.entries()):
+        plan.carried[key] = entry
+        plan.notes.append(note)
     return plan
+
+
+def missing_folders(commit: str, named: dict[tuple[str, str], str]) -> list[str]:
+    """generate_wiki.missing_folders at *commit*, read from Git: the folders the placements name (*named*) that are no
+    folder right in their field with its folder page; make stops on them before it writes anything, and verify too."""
+    if not named:
+        return []
+    pages = {f"blueprint/roadmap/{to}/{folder}/README.md" for (to, _), folder in named.items()}
+    found = set()
+    for entry in git("ls-tree", "-z", "--full-tree", commit, "--", *sorted(pages)).decode().split("\0"):
+        # A folder page is a regular file: not a folder, a link or a submodule of that name.
+        if entry and (meta := entry.split("\t", 1))[0].split()[:2] in (["100644", "blob"], ["100755", "blob"]):
+            found.add(meta[1].removeprefix("blueprint/roadmap/").removesuffix("/README.md"))
+    return wiki.missing_folders(named, found.__contains__, card_folders(commit).__contains__)
+
+
+def card_folders(commit: str) -> set[str]:
+    """The folders of *commit*'s roadmap that are cards, by path from the roadmap: those whose folder page's own row
+    says so (docs/cards.md), each row read as the sync reads it (sync.read_rows) and joined to its page by its
+    subject as Autoform finds it, over the links folder's defaults (sync.effective, sync.subject_of)."""
+    defaults = blob(commit, "blueprint/links/_defaults.json")
+    template = {} if defaults is None else sync.template_of(defaults)
+    roadmap = sync.LINKS.parent / "roadmap"
+    found = set()
+    for path in sorted(tree_files(commit, "blueprint/links")):
+        if not sync.LINKS_FILE.fullmatch(path):
+            continue
+        try:
+            rows = sync.read_rows(blob(commit, path).decode("utf-8"))
+        except ValueError:
+            continue  # The sync stops on such a file itself.
+        for row in rows:
+            # A card's own row says so, as the sync reads it; the defaults give only where the row's page is.
+            if not isinstance(row, dict) or "card" not in (row.get("extensions") or {}).get(sync.OWN, {}):
+                continue
+            page, _ = sync.subject_of(sync.merged(row, template))
+            if page is not None and page.name == "README.md" and page.parent.is_relative_to(roadmap):
+                found.add(page.parent.relative_to(roadmap).as_posix())
+    return found
+
+
+def carried_folders(placements: dict, dropped: list[str], added: dict) -> list[tuple[str, dict, str]]:
+    """The placements that take over the folder of their topic (generate_wiki.topic_folders) from the placements
+    *dropped*, of modules that no longer exist, when none of the topic's other placements, among *placements* without
+    *dropped* and with *added*, names it: the first of them by module, with its entry naming the folder and a note.
+    Without it the topic's pages would move to the folder of its title; a dropped placement never stays, as it would
+    go on placing what a later module of its name holds."""
+    survivors = {key: spot for key, spot in placements.items() if key not in set(dropped)} | added
+    carried = []
+    for topic, folder in sorted(wiki.topic_folders(placements).items()):
+        keys = sorted(key for key, spot in survivors.items() if (spot["to"], spot["title"]) == topic)
+        if keys and not any(survivors[key].get("folder") for key in keys):
+            gone = min(key for key in dropped if (placements[key]["to"], placements[key]["title"]) == topic
+                       and placements[key].get("folder"))
+            carried.append((keys[0], {**survivors[keys[0]], "folder": folder},
+                            f"The placement of `{keys[0]}` now names the folder `{folder}` of topic {topic[1]!r} in "
+                            f"{topic[0]}, which the dropped placement of `{gone}`, a module that no longer exists, "
+                            "named."))
+    return carried
 
 
 def placement_entries(lines: list[str]) -> list[tuple[str, list[str]]]:
@@ -890,7 +975,8 @@ def edit_placements(text: str, added: dict[str, dict[str, str]], dropped: list[s
     line, as the file writes it, right after the entry whose module comes last before its own in plain string order,
     or first if none does: its place depends on the entries, not on when it is added, as insert_rows places a links
     file's rows. A dropped entry loses all its lines, and every other line stays as it is, an entry over several lines
-    included. ValueError if the placements block cannot be read entry by entry (placement_entries)."""
+    included. ValueError if the placements block cannot be read entry by entry (placement_entries); SystemExit if the
+    folders the edited placements name are no folders their topics can take (generate_wiki.topic_folders)."""
     lines = text.split("\n")
     try:
         start = lines.index(' "placements": {')
@@ -899,7 +985,7 @@ def edit_placements(text: str, added: dict[str, dict[str, str]], dropped: list[s
         raise ValueError("scripts/taxonomy.json has no placements block") from None
     entries = placement_entries(lines[start + 1:end])
     keys = {key for key, _ in entries}
-    if overlap := sorted(keys & set(added)):
+    if overlap := sorted((keys - set(dropped)) & set(added)):
         raise ValueError(f"already placed: {', '.join(overlap)}")
     if missing := sorted(set(dropped) - keys):
         raise ValueError(f"no such placement: {', '.join(missing)}")
@@ -915,6 +1001,8 @@ def edit_placements(text: str, added: dict[str, dict[str, str]], dropped: list[s
     expected = {key: value for key, value in before["placements"].items() if key not in set(dropped)} | added
     if after["placements"] != expected or {**after, "placements": None} != {**before, "placements": None}:
         raise ValueError("editing the placements changed something else")
+    # The folders the placements name, as the wiki will read them, checked before anything is written.
+    wiki.topic_folders(after["placements"], after.get("subjects"))
     return edited
 
 
@@ -1242,13 +1330,16 @@ def recorded_kind(row: dict) -> str | None:
     return kind if isinstance(kind, str) and kind in sync.KINDS else None
 
 
-def in_topic_folder(page: str, to: str, title: str) -> bool:
+def in_topic_folder(page: str, to: str, title: str, folder: str | None = None) -> bool:
     """Whether a page, by path from the roadmap, sits in the folder of the topic (*to*, *title*), or in a part, a card
     or any folder within it, possibly within one of the field's parts: in_topic, but not right in the field, where any
     topic of the field could have put it."""
     if not page.startswith(f"{to}/"):
         return False
     rest = page[len(to) + 1:].split("/")
+    if folder is not None:
+        # A folder a placement names is one folder, right in the field (generate_wiki.missing_folders).
+        return len(rest) > 1 and rest[0] == folder
     if len(rest) > 1 and re.fullmatch(r"part-\d+", rest[0]):
         rest = rest[1:]
     return len(rest) > 1 and rest[0] == wiki.slugify(title)
@@ -1429,9 +1520,11 @@ def link_plan(base: str, head: str, bodies: dict[int, str], taxonomy: dict, inde
     pageless = {key for key in wanted if key in now and not now[key][1] and (key not in then or then[key][1])
                 and key not in taken}
 
+    named = wiki.topic_folders(taxonomy["placements"], taxonomy.get("subjects"))
+
     def in_its_topic(target, page: str) -> bool:
         spot = placement_of("/".join(target.module), taxonomy["placements"])
-        return spot is not None and in_topic_folder(page, spot["to"], spot["title"])
+        return spot is not None and in_topic_folder(page, spot["to"], spot["title"], named.get((spot["to"], spot["title"])))
 
     def topic_of(target) -> tuple[str, ...]:
         """The topic *taxonomy* places *target*'s module in, by its field and title; for an unplaced module, the
@@ -2280,7 +2373,11 @@ def make(options) -> int:
     indexes = (lean_index(base), lean_index(head))
     plan = placement_plan(base, head, bodies, indexes)
     taxonomy = wiki.ROOT / TAXONOMY_PATH
-    text = edit_placements(taxonomy.read_text(encoding="utf-8"), plan.entries(), plan.dropped)
+    text = edit_placements(taxonomy.read_text(encoding="utf-8"), *plan.edits())
+    # The folders the placements name, as the sync will read them in this checkout (one a sparse checkout leaves out is
+    # none), checked before anything is written.
+    if missing := sync.missing_named_folders(json.loads(text)):
+        raise BatchError("; ".join(missing))
     # The planned pages the merged pull requests' `Graph:` lines name, linked before the sync, which then gives their
     # declarations no second page; and the releases, checked before anything is written.
     links = release_plan(link_plan(base, head, bodies, json.loads(text), indexes), options.release, base, head)
@@ -2426,7 +2523,7 @@ def verify_commit(commit: str, bodies: dict[int, str], plan: PlacementPlan | Non
                          "the Lean merged in between")
     indexes = (lean_index(base), lean_index(through)) if plan is None or links is None else None
     plan = plan or placement_plan(base, through, bodies, indexes)
-    expected = edit_placements(blob(through, TAXONOMY_PATH).decode("utf-8"), plan.entries(), plan.dropped)
+    expected = edit_placements(blob(through, TAXONOMY_PATH).decode("utf-8"), *plan.edits())
     actual = (blob(commit, TAXONOMY_PATH) or b"").decode("utf-8")
     if expected != actual:
         try:

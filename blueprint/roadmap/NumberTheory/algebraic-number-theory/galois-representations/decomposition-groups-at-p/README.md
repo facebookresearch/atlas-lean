@@ -12,3 +12,7 @@
 
 - [Decomposition group at p and the local Galois group](decomposition-subgroup-padic-place-le-cl.md)
 - [Valuation map eq of mem decomposition Subgroup](valuation-map-eq-of-mem-decomposition-su.md)
+
+## Arithmetic Frobenius elements at the primes of `ℚ̄`
+
+- [Arithmetic Frobenius elements at the primes of `ℚ̄`](exists-is-arith-frob-at.md)
