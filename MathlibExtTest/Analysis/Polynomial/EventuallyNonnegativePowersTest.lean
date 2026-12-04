@@ -124,3 +124,49 @@ example : (0 : ℝ[X]).EventuallyPowCoeffNonneg ∧
     exact Complex.norm_of_nonneg (show (0 : ℝ) ≤ 1 by norm_num)
   rw [hr, hEval] at hStrict
   exact (not_lt_of_ge (norm_nonneg _)) hStrict
+
+-- `X` has no negative coefficients and no positive constant coefficient.
+example : (∀ n : ℕ, 0 ≤ (X : ℝ[X]).coeff n) ∧ ¬ (X : ℝ[X]).PositiveCoeffCover := by
+  constructor
+  · intro n
+    rw [Polynomial.coeff_X]
+    split_ifs <;> norm_num
+  · intro h
+    have h0 := h.1
+    rw [Polynomial.coeff_X] at h0
+    norm_num at h0
+
+-- `1 + X` has eventually nonnegative coefficients, by the binomial formula.
+example : ((1 + X : ℝ[X])).EventuallyPowCoeffNonneg := by
+  refine ⟨0, fun m _ n => ?_⟩
+  have hform : (1 + X : ℝ[X]) = X + C 1 := by rw [map_one, add_comm]
+  rw [hform, Polynomial.coeff_X_add_C_pow]
+  positivity
+
+-- `1 - X` does not: its first coefficient at a high power is the negative of the exponent.
+example : ¬ ((1 - X : ℝ[X])).EventuallyPowCoeffNonneg := by
+  intro ⟨M, hM⟩
+  have h := hM (M + 1) (by omega) 1
+  have hform : ((1 - X : ℝ[X]) ^ (M + 1)).coeff 1 = -((M + 1 : ℕ) : ℝ) := by
+    have hfactor : (1 - X : ℝ[X]) ^ (M + 1)
+        = (-1 : ℝ[X]) ^ (M + 1) * (X + C (-1 : ℝ)) ^ (M + 1) := by
+      rw [← mul_pow]
+      congr 1
+      simp
+      ring
+    have hneg1 : (-1 : ℝ[X]) = C (-1 : ℝ) := by simp
+    rw [hfactor, hneg1, ← Polynomial.C_pow, Polynomial.coeff_C_mul, Polynomial.coeff_X_add_C_pow]
+    rw [show (-1 : ℝ) ^ (M + 1) * ((-1 : ℝ) ^ (M + 1 - 1) * ((M + 1).choose 1 : ℝ))
+        = -((M + 1 : ℕ) : ℝ) from by
+      rw [Nat.choose_one_right, ← mul_assoc]
+      have hodd : Odd (2 * M + 1) := ⟨M, by ring⟩
+      have hpow : (-1 : ℝ) ^ (M + 1) * (-1 : ℝ) ^ (M + 1 - 1) = -1 := by
+        rw [← pow_add]
+        have : M + 1 + (M + 1 - 1) = 2 * M + 1 := by omega
+        rw [this, hodd.neg_one_pow]
+      rw [hpow]
+      norm_num]
+  rw [hform] at h
+  have : (0 : ℝ) ≤ -((M + 1 : ℕ) : ℝ) := h
+  have hpos : (0 : ℝ) < ((M + 1 : ℕ) : ℝ) := by exact_mod_cast Nat.succ_pos M
+  linarith

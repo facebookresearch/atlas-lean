@@ -80,3 +80,8 @@ private theorem zero_not_solution : ¬ DuffingPeriodicSolution 3 1 1 (fun _ ↦ 
   intro hzero
   have heq := hzero.eq_forcing 0
   norm_num [deriv_const] at heq
+
+-- For `a = 2`, `c = 3` and constant forcing `5`, the field sends `(2, 1)` to `(1, 6)`.
+private theorem duffingField_two_one :
+    duffingField 2 3 (fun _ ↦ 5) 0 (2, 1) = (1, 6) := by
+  norm_num [duffingField]

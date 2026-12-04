@@ -119,3 +119,12 @@ private theorem not_injOn_parameter_zero :
   intro hinj
   have heqIm := congrArg Complex.im (hinj hz hw heq)
   norm_num [z, w, Complex.div_im, Complex.normSq_apply] at heqIm
+
+-- At `z = 1` and `c = 1` the value is `3`; at `c = -2` the totalized division gives zero.
+private theorem normalizedQuartic_one_one : normalizedQuarticComposition 1 1 = 3 := by
+  norm_num [normalizedQuarticComposition]
+
+private theorem normalizedQuartic_neg_two (z : ℂ) : normalizedQuarticComposition (-2) z = 0 := by
+  have hden : (4 : ℂ) + 2 * ((-2 : ℝ) : ℂ) = 0 := by norm_num
+  simp only [normalizedQuarticComposition]
+  rw [hden, div_zero]
