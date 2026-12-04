@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/NumberTheory/ModularForms/JacobiTheta/JacobiCubeEulerProduct.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "51a060e4cae80a9db14b20d32f8a84eec8336e26b1601702da31bb9d19c95d2c", "rationale": "Restate docstrings to match the Lean statements (Atlas wiki audit, #972). Also: proves a repeated argument once (quality pass); no statement or docstring changes.", "upstream_sha256": "bb5f4da1de22bc06ad7ec0e9271ce8a16836806da693a5ef0b2c01af075e4dae"}
+  ]
+}
