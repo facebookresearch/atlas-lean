@@ -40,7 +40,7 @@ example : pat.InConflict 0 1 := ⟨0, 1, 2, rfl, rfl, rfl, rfl, rfl, rfl⟩
 
 example : ¬ pat.IsConflictFree := fun h => h 0 1 ⟨0, 1, 2, rfl, rfl, rfl, rfl, rfl, rfl⟩
 
-/-- A column is never in conflict with itself (negative instance). -/
+/-- No column of `pat` is in conflict with itself (negative instance). -/
 example (j : Fin 2) : ¬ pat.InConflict j j := by
   rintro ⟨r, r', r'', -, -, h₃, h₄, -, -⟩
   rw [h₃] at h₄
@@ -300,8 +300,9 @@ example : ex.minConflictFreeSplitRows ≤ 6 ∧ ex.minConflictFreeSplitDistinctR
 
 /-! ### Non-vacuity of the hypotheses of the main theorem -/
 
-/-- Every binary matrix has a branching (the empty one) and a conflict-free row split (its
-`⊥`-split), so neither hypothesis bundle of the main theorem is vacuous. -/
+/-- Every binary matrix with finitely many rows and columns has a branching (the empty one) and
+a conflict-free row split (its `⊥`-split), so neither hypothesis bundle of the main theorem is
+vacuous. -/
 example {ι κ : Type} [Fintype ι] [DecidableEq ι] [Fintype κ] (M : Matrix ι κ Bool) :
     M.containmentDigraph.IsBranching ⊥ ∧
       ∃ (m' : ℕ) (M' : Matrix (Fin m') κ Bool) (p : Fin m' → ι),

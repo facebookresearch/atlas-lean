@@ -54,7 +54,8 @@ example : ¬ (⊥ : Digraph (Fin 3)).IsBranching path3 := by
 /-- The digraph with no arcs is a branching of the path. -/
 example : path3.IsBranching ⊥ := isBranching_bot path3
 
-/-- In the path, `1` and `2` are reachable from `0`, and `1` reaches `2`. -/
+/-- In the path, `1` and `2` are reachable from `0`, so they are comparable for reachability
+(`IsBranching.reflTransGen_total`). -/
 example : ReflTransGen path3.Adj 1 2 ∨ ReflTransGen path3.Adj 2 1 := by
   have h01 : path3.Adj 0 1 := rfl
   have h12 : path3.Adj 1 2 := rfl
