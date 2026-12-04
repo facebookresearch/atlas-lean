@@ -19,7 +19,8 @@ import Mathlib.Tactic
 
 * The source's Hawk–Dove game (its Appendix 3): the frequency field, the size field and the
   density nullcline of the model reduce to the source's Eqs (12), (13) and (15); with the
-  parameters of the source's Fig. 6 the nullcline of an all-Hawk population is `-K/9 < 0`.
+  parameters of the source's Fig. 6 the nullcline of an all-Hawk population is `-K/9`, negative
+  for `K > 0`.
 * Exact values at one state: rates, rescaled rates, frequency field and size field of a
   Hawk–Dove population of `30` Hawks and `10` Doves.
 * A solution of the per-strategy equations written down explicitly: two strategies with equal
@@ -32,6 +33,7 @@ import Mathlib.Tactic
 open Real Filter Set Matrix
 open scoped Topology
 open MathlibExt.Dynamics.EquilibriumStability MathlibExt.Biology.Dynamics.Logistic
+open MathlibExt.Biology.Demography.LifeTable (populationShare)
 open Domains.Biology.Ecology.EventBasedReplicator
 
 namespace DomainsTest.Biology.Ecology.EventBasedReplicator
@@ -120,7 +122,8 @@ example (τB WB dB K : ℝ) (hK : K ≠ 0) :
   ring
 
 -- The parameters of the source's Fig. 6 (`W = 15`, `d = 0.85`, `Ψ = 0.4`, `Φ = 0`): the density
--- nullcline of an all-Hawk population is `K (1 - (0.85 + 0.4) / (7.5 · 0.15)) = -K/9 < 0`.
+-- nullcline of an all-Hawk population is `K (1 - (0.85 + 0.4) / (7.5 · 0.15)) = -K/9`, negative
+-- for `K > 0`.
 example (K : ℝ) : (hawkDove 15 (17 / 20) 1 1 0 (2 / 5) K).nullcline ![1, 1 - 1] = -K / 9 := by
   rw [hawkDove_nullcline]
   ring
@@ -134,11 +137,11 @@ section State
 -- `1 - n/K = 3/5`, `V(q) = (7/4, 1/2)`, `s(q) = (5/8, 1)`.
 local notation "M₀" => hawkDove 4 (1 / 2) 2 1 (1 / 2) (1 / 4) 100
 
-example : size ![(30 : ℝ), 10] = 40 := by norm_num [size, Fin.sum_univ_two]
+example : ∑ i, ![(30 : ℝ), 10] i = 40 := by norm_num [Fin.sum_univ_two]
 
-theorem freq_state : freq ![(30 : ℝ), 10] = ![3 / 4, 1 / 4] := by
+theorem populationShare_state : populationShare ![(30 : ℝ), 10] = ![3 / 4, 1 / 4] := by
   ext i
-  fin_cases i <;> norm_num [freq, size, Fin.sum_univ_two]
+  fin_cases i <;> norm_num [populationShare, Fin.sum_univ_two]
 
 example : (M₀).backgroundFertilityRate = 1 / 4 ∧ (M₀).backgroundMortalityRate = 1 / 8 := by
   norm_num [Model.backgroundFertilityRate, Model.backgroundMortalityRate, Model.rateRatio,
@@ -147,16 +150,16 @@ example : (M₀).backgroundFertilityRate = 1 / 4 ∧ (M₀).backgroundMortalityR
 -- The per-capita rates in the time of Eq. (3): `7/5` for Hawks and `13/20` for Doves, so the
 -- right-hand side of Eq. (3) is `(42, 13/2)`.
 example : (M₀).field ![30, 10] 0 = 42 ∧ (M₀).field ![30, 10] 1 = 13 / 2 := by
-  simp only [Model.field, Model.growthRate, freq_state, hawkDove_tradeOff_zero,
+  simp only [Model.field, Model.growthRate, populationShare_state, hawkDove_tradeOff_zero,
     hawkDove_tradeOff_one, hawkDove_survival_zero, hawkDove_survival_one]
-  norm_num [hawkDove, size, Fin.sum_univ_two]
+  norm_num [hawkDove, Fin.sum_univ_two]
 
 -- After rescaling time by `τ_F = 2`: `(21, 13/4)`, summing to `97/4`.
 example : (M₀).rescaledField ![30, 10] 0 = 21 ∧ (M₀).rescaledField ![30, 10] 1 = 13 / 4 := by
   simp only [Model.rescaledField, Model.backgroundFertilityRate, Model.backgroundMortalityRate,
-    Model.rateRatio, freq_state, hawkDove_tradeOff_zero, hawkDove_tradeOff_one,
+    Model.rateRatio, populationShare_state, hawkDove_tradeOff_zero, hawkDove_tradeOff_one,
     hawkDove_survival_zero, hawkDove_survival_one]
-  norm_num [hawkDove, size, Fin.sum_univ_two]
+  norm_num [hawkDove, Fin.sum_univ_two]
 
 -- The size field: `40 ((1/4 + 23/16) (3/5) + 23/32 - 1 - 1/8) = 97/4`.
 example : (M₀).sizeField ![3 / 4, 1 / 4] 40 = 97 / 4 := by
@@ -201,14 +204,15 @@ theorem logistic_pos (t : ℝ) : 0 < logistic 1 1 (1 / 2) t := by
 noncomputable def neutralSolution (t : ℝ) : Fin 2 → ℝ :=
   fun i => ![1 / 4, 3 / 4] i * logistic 1 1 (1 / 2) t
 
-theorem size_neutralSolution (t : ℝ) : size (neutralSolution t) = logistic 1 1 (1 / 2) t := by
-  simp only [size, neutralSolution, Fin.sum_univ_two]
+theorem sum_neutralSolution (t : ℝ) : ∑ i, neutralSolution t i = logistic 1 1 (1 / 2) t := by
+  simp only [neutralSolution, Fin.sum_univ_two]
   norm_num
   ring
 
-theorem freq_neutralSolution (t : ℝ) : freq (neutralSolution t) = ![1 / 4, 3 / 4] := by
+theorem populationShare_neutralSolution (t : ℝ) :
+    populationShare (neutralSolution t) = ![1 / 4, 3 / 4] := by
   ext i
-  simp only [freq, size_neutralSolution, neutralSolution]
+  simp only [populationShare, sum_neutralSolution]
   exact mul_div_cancel_right₀ _ (logistic_pos t).ne'
 
 -- `neutralSolution` solves the per-strategy equations on `[0, ∞)`.
@@ -218,19 +222,20 @@ theorem isSolution_neutralSolution : neutral.IsSolution neutralSolution := by
   have hd := hasDerivAt_logistic (r := 1) (K := 1) (x₀ := 1 / 2) (t := t) one_ne_zero
     (logistic_denom_pos one_pos (by norm_num) (Or.inr (by norm_num))).ne'
   refine ((hd.const_mul (![1 / 4, 3 / 4] i)).hasDerivWithinAt).congr_deriv ?_
-  simp only [Model.field, Model.growthRate, freq_neutralSolution, size_neutralSolution]
+  simp only [Model.field, Model.growthRate, populationShare_neutralSolution, sum_neutralSolution]
   simp only [neutralSolution, Model.tradeOffMatrix_mulVec_apply]
   fin_cases i <;> simp [neutral, Fin.sum_univ_two] <;> ring
 
 -- The frequencies of `neutralSolution` stay at `(1/4, 3/4)`, where the frequency field
 -- vanishes, in step with the frequency equation the model's theorem gives.
 example (t : ℝ) (ht : 0 ≤ t) (i : Fin 2) :
-    HasDerivWithinAt (fun u => freq (neutralSolution (u / neutral.focalRate)) i) 0 (Ici 0) t := by
+    HasDerivWithinAt (fun u => populationShare (neutralSolution (u / neutral.focalRate)) i) 0
+      (Ici 0) t := by
   have h := ((neutral.replicator_equations_and_size_attraction.1 (by norm_num [neutral])
     neutralSolution isSolution_neutralSolution).2 t ht (by
-      rw [size_neutralSolution]; exact (logistic_pos _).ne')).1 i
+      rw [sum_neutralSolution]; exact (logistic_pos _).ne')).1 i
   convert h using 1
-  rw [freq_neutralSolution, Model.frequencyField_apply]
+  rw [populationShare_neutralSolution, Model.frequencyField_apply]
   fin_cases i <;> simp [neutral, Fin.sum_univ_two, Model.tradeOffMatrix_mulVec_apply] <;> ring
 
 end Neutral

@@ -8,6 +8,7 @@ LICENSE file in the root directory of this source tree.
 
 module
 
+public import Domains.Biology.Demography.LifeTable
 public import Domains.Biology.Ecology.BoundaryESSStabilityTendstoOfPos
 public import Mathlib.Analysis.ODE.Basic
 public import MathlibExt.Dynamics.EquilibriumStability
@@ -71,9 +72,11 @@ density nullcline `ñ` of Eq. (8) (`Model.nullcline`): a solution with `n(0) > 0
 * A solution on `[0, ∞)` is an integral curve there (`IsIntegralCurveOn _ _ (Set.Ici 0)`): at
   every `t ≥ 0` it has the derivative given by the equation within `[0, ∞)`, one-sided at `0`,
   as in `MathlibExt.Analysis.ODE.ScalarAutonomous`.
-* The frequencies are `q_i = n_i / n`, with `x / 0 = 0`, so all of them vanish when `n = 0`; the
-  frequency and size equations are stated at the times with `n ≠ 0`. Likewise `θ = 0` when
-  `τ_F = 0`, and the juvenile survival `1 - n/K` is `1` when `K = 0`.
+* The population size is `n = ∑_i n_i`, and the frequencies are the population shares
+  `q_i = n_i / n` (`MathlibExt.Biology.Demography.LifeTable.populationShare`), with `x / 0 = 0`,
+  so all of them vanish when `n = 0`; the frequency and size equations are stated at the times
+  with `n ≠ 0`. Likewise `θ = 0` when `τ_F = 0`, and the juvenile survival `1 - n/K` is `1` when
+  `K = 0`.
 * The source obtains Eq. (1) by letting the events of each type occur as independent Poisson
   processes and adding up their mean outcomes. The model here is the resulting system of
   differential equations, Eq. (3); nothing is proved about the event processes themselves.
@@ -98,6 +101,7 @@ density nullcline `ñ` of Eq. (8) (`Model.nullcline`): a solution with `n(0) > 0
 open Set Filter Topology Matrix
 open MathlibExt.Dynamics.EquilibriumStability MathlibExt.Analysis.ODE
 open WantedExt.Biology.Ecology.BoundaryESSStabilityWanted (replicatorField replicatorField_apply)
+open MathlibExt.Biology.Demography.LifeTable (populationShare sum_populationShare)
 
 namespace Domains.Biology.Ecology.EventBasedReplicator
 
@@ -142,12 +146,6 @@ structure Model (ι : Type*) where
 
 variable {ι : Type*}
 
--- The population size `n = ∑ i, n i` of the strategy abundances `n`.
-def size [Fintype ι] (x : ι → ℝ) : ℝ := ∑ i, x i
-
--- The strategy frequencies `q i = n i / n`; all of them are `0` when `n = 0` (`x / 0 = 0`).
-noncomputable def freq [Fintype ι] (x : ι → ℝ) (i : ι) : ℝ := x i / size x
-
 namespace Model
 
 variable (M : Model ι)
@@ -171,9 +169,9 @@ variable [Fintype ι] [DecidableEq ι]
 -- focal-game rate `τ_F` times the fertility term `V_i(q) (1 - n/K)` minus the mortality term
 -- `1 - s_i(q)`, plus the background rate `τ_B` times `W_B (1 - n/K)` minus `d_B`.
 noncomputable def growthRate (x : ι → ℝ) (i : ι) : ℝ :=
-  M.focalRate * ((M.tradeOffMatrix *ᵥ freq x) i * (1 - size x / M.capacity) -
-      (1 - M.survival (freq x) i)) +
-    M.backgroundRate * (M.backgroundFertility * (1 - size x / M.capacity) - M.backgroundDeath)
+  M.focalRate * ((M.tradeOffMatrix *ᵥ populationShare x) i * (1 - (∑ j, x j) / M.capacity) -
+      (1 - M.survival (populationShare x) i)) +
+    M.backgroundRate * (M.backgroundFertility * (1 - (∑ j, x j) / M.capacity) - M.backgroundDeath)
 
 -- The right-hand side `x i * growthRate x i` of Eq. (3).
 noncomputable def field (x : ι → ℝ) : ι → ℝ := fun i => x i * M.growthRate x i
@@ -182,12 +180,12 @@ noncomputable def field (x : ι → ℝ) : ι → ℝ := fun i => x i * M.growth
 2018, Eq. (3)). `n : ℝ → ι → ℝ` gives the abundances `n_i(t)` of the strategies, and it solves
 `n_i' = n_i [τ_F (V_i(q) (1 - n/K) - (1 - s_i(q))) + τ_B (W_B (1 - n/K) - d_B)]` on `[0, ∞)`: at
 every `t ≥ 0` it has this derivative within `[0, ∞)` (one-sided at `t = 0`). Here
-`n = ∑_i n_i` is the population size, `q_i = n_i / n` are the frequencies and
-`V_i(q) = ∑_j q_j s_i(e_j) W_i(e_j)`; with `x / 0 = 0`, all frequencies are `0` when `n = 0`, and
-`1 - n/K = 1` when `K = 0`. The per-capita rate of strategy `i` is the focal-game rate `τ_F` times
-its fertility term `V_i(q) (1 - n/K)` minus its mortality term `1 - s_i(q)`, plus the background
-rate `τ_B` times the background fertility term `W_B (1 - n/K)` minus the background mortality
-term `d_B`.
+`n = ∑_i n_i` is the population size, `q_i = n_i / n` are the frequencies (the population shares
+`populationShare (n t)`) and `V_i(q) = ∑_j q_j s_i(e_j) W_i(e_j)`; with `x / 0 = 0`, all frequencies
+are `0` when `n = 0`, and `1 - n/K = 1` when `K = 0`. The per-capita rate of strategy `i` is the
+focal-game rate `τ_F` times its fertility term `V_i(q) (1 - n/K)` minus its mortality term
+`1 - s_i(q)`, plus the background rate `τ_B` times the background fertility term `W_B (1 - n/K)`
+minus the background mortality term `d_B`.
 
 Source: K. Argasinski and M. Broom, Theory Biosci. 137 (2018) 33–50, Eqs (1)–(3). -/
 def IsSolution (n : ℝ → ι → ℝ) : Prop := IsIntegralCurveOn n (fun _ => M.field) (Ici 0)
@@ -195,8 +193,9 @@ def IsSolution (n : ℝ → ι → ℝ) : Prop := IsIntegralCurveOn n (fun _ => 
 -- The right-hand side of the source's Eq. (4), in the time rescaled by `τ_F`:
 -- `x i ((V_i(q) + Φ) (1 - n/K) - (1 - s_i(q)) - Ψ)`.
 noncomputable def rescaledField (x : ι → ℝ) : ι → ℝ := fun i =>
-  x i * (((M.tradeOffMatrix *ᵥ freq x) i + M.backgroundFertilityRate) *
-      (1 - size x / M.capacity) - (1 - M.survival (freq x) i) - M.backgroundMortalityRate)
+  x i * (((M.tradeOffMatrix *ᵥ populationShare x) i + M.backgroundFertilityRate) *
+      (1 - (∑ j, x j) / M.capacity) - (1 - M.survival (populationShare x) i) -
+        M.backgroundMortalityRate)
 
 /-- **Frequency field of the event-based focal-game model** (Argasinski and Broom 2018,
 Eq. (6)). At the population size `N` and the frequencies `q` it is
@@ -276,61 +275,58 @@ theorem IsSolution.rescale (hτ : 0 < M.focalRate) {n : ℝ → ι → ℝ} (hn 
 
 /-! ### Frequencies and size -/
 
--- The frequencies sum to `1` when the size is nonzero.
+-- When `n = ∑_j n_j ≠ 0`, `n_i = n q_i` for the population shares `q = populationShare n`.
 omit [DecidableEq ι] in
-theorem sum_freq {x : ι → ℝ} (hx : size x ≠ 0) : ∑ i, freq x i = 1 := by
-  simp only [freq, ← Finset.sum_div]
-  exact div_self hx
-
--- When `size x ≠ 0`, `n_i = n q_i`.
-omit [DecidableEq ι] in
-theorem size_mul_freq {x : ι → ℝ} (hx : size x ≠ 0) (i : ι) : size x * freq x i = x i := by
-  simp only [freq]
+private theorem sum_mul_populationShare {x : ι → ℝ} (hx : ∑ j, x j ≠ 0) (i : ι) :
+    (∑ j, x j) * populationShare x i = x i := by
+  simp only [populationShare]
   field_simp
 
 -- The coordinate `i` of the rescaled field, unfolded.
 private theorem rescaledField_eq (x : ι → ℝ) (i : ι) :
-    M.rescaledField x i = x i * (((M.tradeOffMatrix *ᵥ freq x) i + M.backgroundFertilityRate) *
-      (1 - size x / M.capacity) - (1 - M.survival (freq x) i) - M.backgroundMortalityRate) :=
+    M.rescaledField x i = x i * (((M.tradeOffMatrix *ᵥ populationShare x) i +
+      M.backgroundFertilityRate) * (1 - (∑ j, x j) / M.capacity) -
+        (1 - M.survival (populationShare x) i) - M.backgroundMortalityRate) :=
   rfl
 
--- When `size x ≠ 0`, the rescaled field sums to the size field.
-theorem sum_rescaledField {x : ι → ℝ} (hx : size x ≠ 0) :
-    ∑ i, M.rescaledField x i = M.sizeField (freq x) (size x) := by
-  set q := freq x
-  set N := size x
+-- When `∑_j x_j ≠ 0`, the rescaled field sums to the size field.
+theorem sum_rescaledField {x : ι → ℝ} (hx : ∑ j, x j ≠ 0) :
+    ∑ i, M.rescaledField x i = M.sizeField (populationShare x) (∑ j, x j) := by
+  set q := populationShare x
+  set N := ∑ j, x j
   set J := 1 - N / M.capacity
   have hterm : ∀ i, M.rescaledField x i = N * (J * (q i * (M.tradeOffMatrix *ᵥ q) i) +
       (M.backgroundFertilityRate * J - 1 - M.backgroundMortalityRate) * q i +
         q i * M.survival q i) := by
     intro i
-    rw [rescaledField_eq, ← size_mul_freq hx i]
+    rw [rescaledField_eq, ← sum_mul_populationShare hx i]
     ring
   rw [Finset.sum_congr rfl fun i _ => hterm i, ← Finset.mul_sum, Finset.sum_add_distrib,
-    Finset.sum_add_distrib, ← Finset.mul_sum, ← Finset.mul_sum, sum_freq hx]
+    Finset.sum_add_distrib, ← Finset.mul_sum, ← Finset.mul_sum, sum_populationShare hx]
   simp only [sizeField]
   ring
 
--- When `size x ≠ 0`, the quotient rule for `q_i = n_i / n` gives the frequency field.
-theorem frequencyField_eq_div {x : ι → ℝ} (hx : size x ≠ 0) (i : ι) :
-    M.frequencyField (size x) (freq x) i =
-      (M.rescaledField x i * size x - x i * ∑ j, M.rescaledField x j) / size x ^ 2 := by
-  rw [sum_rescaledField M hx, frequencyField_apply, rescaledField_eq, ← size_mul_freq hx i,
-    eq_div_iff (pow_ne_zero 2 hx)]
+-- When `∑_j x_j ≠ 0`, the quotient rule for `q_i = x_i / ∑_j x_j` gives the frequency field.
+theorem frequencyField_eq_div {x : ι → ℝ} (hx : ∑ j, x j ≠ 0) (i : ι) :
+    M.frequencyField (∑ j, x j) (populationShare x) i =
+      (M.rescaledField x i * ∑ j, x j - x i * ∑ j, M.rescaledField x j) / (∑ j, x j) ^ 2 := by
+  rw [sum_rescaledField M hx, frequencyField_apply, rescaledField_eq,
+    ← sum_mul_populationShare hx i, eq_div_iff (pow_ne_zero 2 hx)]
   simp only [sizeField]
   ring
 
 -- At a time of nonzero size, the frequencies and the size of a solution of the rescaled
 -- equations have the derivatives that the frequency and size fields give.
-theorem hasDerivWithinAt_freq_size {m : ℝ → ι → ℝ}
+theorem hasDerivWithinAt_populationShare_sum {m : ℝ → ι → ℝ}
     (hm : IsIntegralCurveOn m (fun _ => M.rescaledField) (Ici 0)) {t : ℝ} (ht : 0 ≤ t)
-    (hN : size (m t) ≠ 0) :
-    (∀ i, HasDerivWithinAt (fun u => freq (m u) i)
-      (M.frequencyField (size (m t)) (freq (m t)) i) (Ici 0) t) ∧
-    HasDerivWithinAt (fun u => size (m u)) (M.sizeField (freq (m t)) (size (m t))) (Ici 0) t := by
+    (hN : ∑ j, m t j ≠ 0) :
+    (∀ i, HasDerivWithinAt (fun u => populationShare (m u) i)
+      (M.frequencyField (∑ j, m t j) (populationShare (m t)) i) (Ici 0) t) ∧
+    HasDerivWithinAt (fun u => ∑ j, m u j) (M.sizeField (populationShare (m t)) (∑ j, m t j))
+      (Ici 0) t := by
   have hi : ∀ i, HasDerivWithinAt (fun u => m u i) (M.rescaledField (m t) i) (Ici 0) t :=
     hasDerivWithinAt_pi.1 (hm t ht)
-  have hs : HasDerivWithinAt (fun u => size (m u)) (∑ i, M.rescaledField (m t) i) (Ici 0) t :=
+  have hs : HasDerivWithinAt (fun u => ∑ j, m u j) (∑ i, M.rescaledField (m t) i) (Ici 0) t :=
     HasDerivWithinAt.fun_sum (u := Finset.univ) fun i _ => hi i
   refine ⟨fun i => ?_, sum_rescaledField M hN ▸ hs⟩
   rw [frequencyField_eq_div M hN]
@@ -450,9 +446,9 @@ end Signs
 
 1. Let `τ_F > 0` and let `n` solve the per-strategy growth equations (`IsSolution`). In the time
    rescaled by `τ_F`, the abundances are `m_i(t) = n_i(t / τ_F)`, the population size is
-   `N(t) = ∑_i m_i(t)` and the frequencies are `q_i(t) = m_i(t) / N(t)` (all `0` when
-   `N(t) = 0`). Each strategy solves `m_i' = m_i [(V_i(q) + Φ) (1 - N/K) - (1 - s_i(q)) - Ψ]`
-   on `[0, ∞)`.
+   `N(t) = ∑_i m_i(t)` and the frequencies are the population shares `q_i(t) = m_i(t) / N(t)`
+   (`populationShare`; all `0` when `N(t) = 0`). Each strategy solves
+   `m_i' = m_i [(V_i(q) + Φ) (1 - N/K) - (1 - s_i(q)) - Ψ]` on `[0, ∞)`.
 2. In the setting of item 1, at every `t ≥ 0` with `N(t) ≠ 0`, the frequencies and the size
    have, within `[0, ∞)`, the derivatives `q_i' = (frequencyField N q)_i` and
    `N' = sizeField q N`:
@@ -482,12 +478,13 @@ stability and the existence and uniqueness of the solutions are derived here. -/
 theorem replicator_equations_and_size_attraction (M : Model ι) :
     (0 < M.focalRate → ∀ n : ℝ → ι → ℝ, M.IsSolution n →
       IsIntegralCurveOn (fun t => n (t / M.focalRate)) (fun _ => M.rescaledField) (Ici 0) ∧
-      ∀ t, 0 ≤ t → size (n (t / M.focalRate)) ≠ 0 →
-        (∀ i, HasDerivWithinAt (fun u => freq (n (u / M.focalRate)) i)
-          (M.frequencyField (size (n (t / M.focalRate))) (freq (n (t / M.focalRate))) i)
+      ∀ t, 0 ≤ t → ∑ j, n (t / M.focalRate) j ≠ 0 →
+        (∀ i, HasDerivWithinAt (fun u => populationShare (n (u / M.focalRate)) i)
+          (M.frequencyField (∑ j, n (t / M.focalRate) j) (populationShare (n (t / M.focalRate))) i)
             (Ici 0) t) ∧
-        HasDerivWithinAt (fun u => size (n (u / M.focalRate)))
-          (M.sizeField (freq (n (t / M.focalRate))) (size (n (t / M.focalRate)))) (Ici 0) t) ∧
+        HasDerivWithinAt (fun u => ∑ j, n (u / M.focalRate) j)
+          (M.sizeField (populationShare (n (t / M.focalRate))) (∑ j, n (t / M.focalRate) j))
+            (Ici 0) t) ∧
     (∀ (N : ℝ) (q : ι → ℝ) (i : ι), M.frequencyField N q i =
       q i * (((M.tradeOffMatrix *ᵥ q) i - ∑ j, q j * (M.tradeOffMatrix *ᵥ q) j) *
         (1 - N / M.capacity) + (M.survival q i - ∑ j, q j * M.survival q j))) ∧
@@ -512,7 +509,7 @@ theorem replicator_equations_and_size_attraction (M : Model ι) :
       fun _ hN₀ => exists_isIntegralCurveOn_sizeField hK hc hN₀,
       fun _ _ hN hN' h => eqOn_Ici_of_isIntegralCurveOn (locallyLipschitz_sizeField q) hN hN' h,
       isGloballyStable_nullcline hK hc, isGloballyStable_zero hK hc⟩⟩
-  exact M.hasDerivWithinAt_freq_size (hn.rescale M hτ) ht hN
+  exact M.hasDerivWithinAt_populationShare_sum (hn.rescale M hτ) ht hN
 
 end Model
 
