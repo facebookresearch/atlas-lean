@@ -616,8 +616,8 @@ def Admissible (w : Control d) : Prop :=
   (∀ᵐ t ∂volume.restrict (Ioo 0 P.T), 0 ≤ w.w₃ t ∧ w.w₃ t ≤ P.wbar)
 
 /-- **Cost functional** (1.4).
-`J = α_Ω/2 ∫_Ω (φ(T) - φ_Ω)² + α_Q/2 ∫_Q (φ - φ_Q)² + α_ℰ/2 ∫_Q n(x, φ) |𝒲|²
-  + γ₁/2 ∫_Σ w₁² + γ₂/2 ∫_0^T w₂² + γ₃/2 ∫_0^T w₃² + γ₄ ∫_0^T |w₂| + γ₅ ∫_0^T |w₃|`,
+`J = α_Ω/2 ∫_Ω (φ(T) - φ_Ω)² + α_Q/2 ∫_Q (φ - φ_Q)² + α_ℰ/2 ∫_Q n(x, φ) |𝒲|² +`
+`γ₁/2 ∫_Σ w₁² + γ₂/2 ∫_0^T w₂² + γ₃/2 ∫_0^T w₃² + γ₄ ∫_0^T |w₂| + γ₅ ∫_0^T |w₃|`,
 with `φ(T) = X.φ P.T` the value of the state's phase field at the horizon.
 
 Source: H. Garcke, K. F. Lam, A. Signori, "Sparse optimal control of a phase field tumour model with
@@ -652,9 +652,9 @@ noncomputable def adjF1 (x : E d) (φ φq : ℝ) (W : Tensor2 d) : ℝ :=
 
 /-- **Coupling term `𝒢` of the adjoint phase equation** for doses `w₂`, `w₃`, state values `φ`,
 `σ`, stress `𝒲`, adjoint values `p`, `q`, `r` and adjoint strain `ℰ(s)`:
-`𝒢 = Ψ''(φ) q + (λ_a + w₂) k'(φ) p + q 𝒞ℰ* : ℰ* - λ_p σ p (f'(φ) g(𝒲) + f(φ) g'(𝒲) : 𝒞ℰ*)
-  + h'(φ)(λ_c σ - w₃) r + 𝒞ℰ* : ℰ(s)`, with `Ψ'' = iteratedDeriv 2 Ψ` and `g'` the tensor
-derivative (`tensorDeriv`).
+`𝒢 = Ψ''(φ) q + (λ_a + w₂) k'(φ) p + q 𝒞ℰ* : ℰ* -`
+`λ_p σ p (f'(φ) g(𝒲) + f(φ) g'(𝒲) : 𝒞ℰ*) + h'(φ)(λ_c σ - w₃) r + 𝒞ℰ* : ℰ(s)`, with
+`Ψ'' = iteratedDeriv 2 Ψ` and `g'` the tensor derivative (`tensorDeriv`).
 
 Source: H. Garcke, K. F. Lam, A. Signori, "Sparse optimal control of a phase field tumour model with
 mechanical effects", *SIAM J. Control Optim.* 59 (2021), 1555–1580 (arXiv:2010.03767v1), (4.15). -/
@@ -734,8 +734,8 @@ def IsAdjoint (w : Control d) (X : State d) (Y : Adjoint d) : Prop :=
 /-- **First-order optimality system** ((4.1)–(4.2)) for the control `w` with state `X` and adjoint
 variables `Y`: there are sign subgradients `λ₂` of `w₂` and `λ₃` of `w₃`
 (`IsSignSubgradient`) such that for every admissible `y`,
-`0 ≤ ∫_Σ (κ rΓ + γ₁ w₁)(y₁ - w₁) + ∫_0^T (γ₂ w₂ + γ₄ λ₂ - ∫_Ω k(φ) p)(y₂ - w₂)
-  + ∫_0^T (γ₃ w₃ + γ₅ λ₃ + ∫_Ω h(φ) r)(y₃ - w₃)`.
+`0 ≤ ∫_Σ (κ rΓ + γ₁ w₁)(y₁ - w₁) + ∫_0^T (γ₂ w₂ + γ₄ λ₂ - ∫_Ω k(φ) p)(y₂ - w₂) +`
+`∫_0^T (γ₃ w₃ + γ₅ λ₃ + ∫_Ω h(φ) r)(y₃ - w₃)`.
 
 Source: H. Garcke, K. F. Lam, A. Signori, "Sparse optimal control of a phase field tumour model with
 mechanical effects", *SIAM J. Control Optim.* 59 (2021), 1555–1580 (arXiv:2010.03767v1), Theorem 3,
