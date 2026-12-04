@@ -112,6 +112,7 @@ noncomputable def horizontalCompleteFilteredTotalComplexMapOfBicomplexData
           erw [hmap, htop, Category.comp_id,
             CategoryTheory.Functor.nonnegativeIntToTopMap_of_nonneg _ _ _ a ha,
             K.partialTotalToTotal_app]
+          rfl
         have hiL : partialTotalEIntFiltrationι L (a : EInt) =
             eL.hom ≫ L.partialTotalι a.toNat := by
           have hmap : L.partialTotalEIntFiltration.map
@@ -127,6 +128,7 @@ noncomputable def horizontalCompleteFilteredTotalComplexMapOfBicomplexData
           erw [hmap, htop, Category.comp_id,
             CategoryTheory.Functor.nonnegativeIntToTopMap_of_nonneg _ _ _ a ha,
             L.partialTotalToTotal_app]
+          rfl
         rw [hiK, hiL]
         simp only [Category.assoc, Iso.inv_hom_id_assoc, K.partialTotalHom_ι_naturality]
       · refine ⟨0, ?_⟩
@@ -154,8 +156,7 @@ noncomputable def horizontalCompleteFilteredTotalComplexMapOfBicomplexData
             𝟙 (L.total (ComplexShape.down ℕ)) := rfl
         dsimp only [partialTotalEIntFiltrationι]
         erw [hid, CategoryTheory.Functor.map_id, htop, Category.id_comp]
-      rw [hiK, hiL]
-      simp only [Category.comp_id, Category.id_comp]
+      erw [hiK, hiL, Category.comp_id, Category.id_comp]
 
 /-- For a morphism f:K→L of bicomplexes of shape (down ℕ,down ℕ) in a preadditive category with a
 zero object and finite coproducts, and a cut i∈ℤ∪{⊥,⊤}, this is the induced chain map
