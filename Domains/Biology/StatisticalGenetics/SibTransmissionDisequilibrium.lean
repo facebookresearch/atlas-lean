@@ -32,7 +32,12 @@ open MathlibExt.Probability.Causality (randExp)
 def affectedAlleleCount {t : ℕ} (x : Fin t → ℝ) (S : Finset (Fin t)) : ℝ :=
   ∑ j ∈ S, x j
 
-open MathlibExt.Probability.Causality (ate diffInMeans popMean popVar sampleMean)
+end WantedExt.Biology.StatisticalGenetics.SibTransmissionDisequilibriumWanted
+
+namespace Domains.Biology.StatisticalGenetics.SibTransmissionDisequilibrium
+
+open MathlibExt.Probability.Causality (randExp diffInMeans sampleMean)
+open WantedExt.Biology.StatisticalGenetics.SibTransmissionDisequilibriumWanted (affectedAlleleCount)
 
 /-- When all `t` sibs are affected, the only `t`-element subset is the whole sibship, so
 `randExp t f = f univ`. -/
@@ -41,9 +46,10 @@ private lemma randExp_self {t : ℕ} (f : Finset (Fin t) → ℝ) : randExp t f 
   rw [Finset.card_univ, Fintype.card_fin] at h
   simp [randExp, h]
 
-/-- For `a ≠ 0`, on every `a`-element set `S` the count `affectedAlleleCount x S` equals the
-difference in means `diffInMeans (fun _ => 0) (fun j => a * x j) S`. Hence, for every
-`g : ℝ → ℝ`, `randExp a` takes the same value on `g` of either statistic. -/
+/-- For `a ≠ 0` and every `g : ℝ → ℝ`, `randExp a` takes the same value on `g` of the count
+`affectedAlleleCount x` and on `g` of the difference in means
+`diffInMeans (fun _ => 0) (fun j => a * x j)` (the two statistics agree on every `a`-element
+set, as the proof shows). -/
 private lemma randExp_comp_affectedAlleleCount {t a : ℕ} (ha : a ≠ 0) (x : Fin t → ℝ)
     (g : ℝ → ℝ) :
     randExp a (fun S => g (affectedAlleleCount x S)) =
@@ -55,6 +61,13 @@ private lemma randExp_comp_affectedAlleleCount {t a : ℕ} (ha : a ≠ 0) (x : F
   simp only [diffInMeans, sampleMean, Finset.sum_const_zero, zero_div, sub_zero,
     ← Finset.mul_sum, (Finset.mem_powersetCard.mp hS).2, affectedAlleleCount]
   rw [mul_div_cancel_left₀ _ ha0]
+
+end Domains.Biology.StatisticalGenetics.SibTransmissionDisequilibrium
+
+namespace WantedExt.Biology.StatisticalGenetics.SibTransmissionDisequilibriumWanted
+
+open MathlibExt.Probability.Causality (randExp ate diffInMeans popMean popVar sampleMean)
+open Domains.Biology.StatisticalGenetics.SibTransmissionDisequilibrium
 
 /-- **Null mean of the S-TDT count** (Spielman and Ewens 1998). Let a sibship have `t ≥ 1`
 sibs, `a ≤ t` of them affected, and let `x_j ∈ ℝ` be the number of tested alleles of sib `j`.

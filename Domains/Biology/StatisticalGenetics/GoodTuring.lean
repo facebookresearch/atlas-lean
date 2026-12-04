@@ -85,6 +85,12 @@ private noncomputable def countWeight {α : Type*} [Fintype α] [DecidableEq α]
     (N : ℕ) (p : α → ℝ) (a : α) (r : ℕ) : ℝ :=
   ∑ ω : Fin N → α, if count ω a = r then sampleProb p ω else 0
 
+end WantedExt.Biology.StatisticalGenetics.GoodTuringWanted
+
+namespace Domains.Biology.StatisticalGenetics.GoodTuring
+
+open Finset WantedExt.Biology.StatisticalGenetics.GoodTuringWanted
+
 /-- For a finite species type `α` with decidable equality, an arbitrary weight function
 `p : α → ℝ`, a species `a : α` and natural numbers `N` and `r`, splitting off the first draw
 of a sample of size `N + 1`: the weight of samples with exactly `r` occurrences of `a` is
@@ -106,6 +112,29 @@ private theorem countWeight_succ_split {α : Type*} [Fintype α] [DecidableEq α
   simp_rw [h, sum_add_distrib, ← mul_sum]
   rw [← sum_mul, ← sum_mul]
   simp [sum_filter]
+
+/-- For a finite species type `α` with decidable equality, an arbitrary weight function
+`p : α → ℝ`, an arbitrary function `g : α → ℝ` and natural numbers `N` and `r`, the
+expectation of `∑ₐ [count ω a = r] · g a` over samples `ω` of size `N`, with sample weights
+from `p`, is `∑ₐ g a * countWeight N p a r`. -/
+private theorem expect_sum_count_eq {α : Type*} [Fintype α] [DecidableEq α]
+    (N : ℕ) (p : α → ℝ) (g : α → ℝ) (r : ℕ) :
+    expect N p (fun ω => ∑ a, if count ω a = r then g a else 0) =
+      ∑ a, g a * countWeight N p a r := by
+  unfold expect countWeight
+  simp_rw [mul_sum]
+  rw [sum_comm]
+  apply sum_congr rfl
+  intro a _
+  apply sum_congr rfl
+  intro ω _
+  by_cases h : count ω a = r <;> simp [h, mul_comm]
+
+end Domains.Biology.StatisticalGenetics.GoodTuring
+
+namespace WantedExt.Biology.StatisticalGenetics.GoodTuringWanted
+
+open Finset Domains.Biology.StatisticalGenetics.GoodTuring
 
 private theorem countWeight_zero_succ {α : Type*} [Fintype α] [DecidableEq α]
     (N : ℕ) (p : α → ℝ) (a : α) :
@@ -137,23 +166,6 @@ private theorem countWeight_one {α : Type*} [Fintype α] [DecidableEq α]
     rw [countWeight_succ (N + 1) p a 0, countWeight_zero, ih]
     push_cast
     ring
-
-/-- For a finite species type `α` with decidable equality, an arbitrary weight function
-`p : α → ℝ`, an arbitrary function `g : α → ℝ` and natural numbers `N` and `r`, the
-expectation of `∑ₐ [count ω a = r] · g a` over samples `ω` of size `N`, with sample weights
-from `p`, is `∑ₐ g a * countWeight N p a r`. -/
-private theorem expect_sum_count_eq {α : Type*} [Fintype α] [DecidableEq α]
-    (N : ℕ) (p : α → ℝ) (g : α → ℝ) (r : ℕ) :
-    expect N p (fun ω => ∑ a, if count ω a = r then g a else 0) =
-      ∑ a, g a * countWeight N p a r := by
-  unfold expect countWeight
-  simp_rw [mul_sum]
-  rw [sum_comm]
-  apply sum_congr rfl
-  intro a _
-  apply sum_congr rfl
-  intro ω _
-  by_cases h : count ω a = r <;> simp [h, mul_comm]
 
 private theorem expect_massSeen_zero {α : Type*} [Fintype α] [DecidableEq α]
     (N : ℕ) (p : α → ℝ) :
