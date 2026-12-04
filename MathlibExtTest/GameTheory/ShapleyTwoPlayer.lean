@@ -20,20 +20,41 @@ open MathlibExt.GameTheory.ShapleyTwoPlayer
 
 /-! ### The value `(0, 0)` of `subadditivePair` -/
 
--- The computed value is efficient: it adds up to the grand worth `0`.
-example : ∑ i, shapleyFormula subadditivePair i = subadditivePair.charFun Set.univ := by
-  rw [shapleyFormula_subadditivePair, subadditivePair_charFun_univ]
+-- The payoffs `0` are efficient but both players get less than their standalone worth `1`.
+example : ∑ i, shapleyFormula subadditivePair i = subadditivePair.charFun Set.univ :=
+  shapleyFormula_isEfficient subadditivePair
+
+private theorem singleton_worth (i : Fin 2) : subadditivePair.charFun {i} = 1 := by
+  rcases (by decide : ∀ j : Fin 2, j = 0 ∨ j = 1) i with rfl | rfl <;> simp [subadditivePair]
+
+private theorem grand_worth : subadditivePair.charFun Set.univ = 0 := by
+  rw [← shapleyFormula_isEfficient subadditivePair, shapleyFormula_subadditivePair]
   simp
 
--- Mistake: efficiency is not individual rationality. The value is efficient and both players
--- receive less than they get alone.
-example : ¬ ∀ i, subadditivePair.charFun {i} ≤ shapleyFormula subadditivePair i :=
-  fun h => absurd (h 0) (not_le.mpr (shapleyFormula_subadditivePair_lt 0))
+example (i : Fin 2) : shapleyFormula subadditivePair i < subadditivePair.charFun {i} := by
+  rw [shapleyFormula_subadditivePair, singleton_worth]
+  norm_num
 
 -- The general two-player criterion gives the same verdict: `1 + 1 > 0`.
 example : ¬ ∀ i, subadditivePair.charFun {i} ≤ shapleyFormula subadditivePair i := by
-  rw [shapleyFormula_individuallyRational_fin_two_iff, subadditivePair_charFun_singleton,
-    subadditivePair_charFun_singleton, subadditivePair_charFun_univ]
+  rw [shapleyFormula_individuallyRational_fin_two_iff, singleton_worth,
+    singleton_worth, grand_worth]
+  norm_num
+
+-- The two singleton coalitions each have worth `1`, so their balanced weights give `2 > 0`.
+example : (∑ S : Finset (Fin 2),
+    (if S.card = 1 then (1 : ℝ) else 0) * subadditivePair.charFun ↑S) = 2 ∧
+    subadditivePair.charFun Set.univ = 0 := by
+  refine ⟨?_, grand_worth⟩
+  have ht (S : Finset (Fin 2)) :
+      (if S.card = 1 then (1 : ℝ) else 0) * subadditivePair.charFun ↑S =
+        if S.card = 1 then 1 else 0 := by
+    split_ifs with h
+    · obtain ⟨j, rfl⟩ := card_eq_one.mp h
+      rw [coe_singleton, singleton_worth, one_mul]
+    · rw [zero_mul]
+  have hc : (univ.filter fun S : Finset (Fin 2) => S.card = 1).card = 2 := by decide
+  rw [sum_congr rfl fun S _ => ht S, ← sum_filter, sum_const, hc]
   norm_num
 
 -- The empty core directly: `x₀ ≥ 1`, `x₁ ≥ 1` and `x₀ + x₁ = 0` are inconsistent.
@@ -41,8 +62,8 @@ example (x : Fin 2 → ℝ) : ¬ IsCoreAllocation subadditivePair x := by
   rintro ⟨hsum, hS⟩
   have h0 := hS {0}
   have h1 := hS {1}
-  rw [coe_singleton, subadditivePair_charFun_singleton] at h0 h1
-  rw [Fin.sum_univ_two, subadditivePair_charFun_univ] at hsum
+  rw [coe_singleton, singleton_worth] at h0 h1
+  rw [Fin.sum_univ_two, grand_worth] at hsum
   simp only [sum_singleton] at h0 h1
   linarith
 
