@@ -42,10 +42,11 @@ exactly when its request is disjoint from every request accepted before it.
 ## Main statements
 
 * `winners_pairwise_disjoint`, `isFeasible_winners`: the winners' requests are disjoint.
-* `scanFrom_append`, `mem_scanFrom_append_cons_iff`: the decision on a bidder depends only on
-  the bidders scanned before it.
-* `exists_blocker`, `firstBlocker_spec`: a rejected bidder is blocked by an earlier winner in
-  the executed scan, which therefore ranks at least as high (`blocker_outranks`).
+* `scanFrom_append`, `mem_scanFrom_append_cons_iff`: an acceptance decision depends on the
+  initial occupied set and the requests accepted before that position.
+* `exists_blocker`, `firstBlocker_spec`: when the scan starts empty, a rejected bidder is
+  blocked by an earlier winner in the executed scan, which ranks at least as high
+  (`blocker_outranks`).
 * `scanOrder_erase`: for distinct bidders, removing bidder `i` removes it from the scan order and
   leaves every other bidder in place, so the run without `i` agrees with the run with `i` before
   `i`'s position.
@@ -364,8 +365,8 @@ theorem scanFrom_cons_of_not_disjoint {used : Finset G} {i : ι} (is : List ι)
     scanFrom req used (i :: is) = scanFrom req used is := by
   simp [scanFrom, h]
 
-/-- The scan of a concatenation continues, after the first part, from the goods allocated to
-the first part's winners. -/
+/-- Scan `l₁` starting with `used`, then scan `l₂` with both `used` and the goods requested by
+`l₁`'s winners already occupied. Concatenating the winner lists gives the scan of `l₁ ++ l₂`. -/
 theorem scanFrom_append (used : Finset G) (l₁ l₂ : List ι) :
     scanFrom req used (l₁ ++ l₂) =
       scanFrom req used l₁ ++ scanFrom req (used ∪ goods req (scanFrom req used l₁)) l₂ := by
@@ -419,8 +420,9 @@ theorem scanFrom_pairwise_disjoint (used : Finset G) (l : List ι) :
     · rw [scanFrom_cons_of_not_disjoint req _ hi]
       exact ih _
 
-/-- **Prefix decisions.** A bidder occurring once in the scanned list is accepted exactly when
-its request is disjoint from the goods allocated to the winners scanned before it. -/
+/-- **Prefix decisions.** If `i` occurs just once in `l₁ ++ i :: l₂`, it is accepted exactly
+when its request is disjoint from both `used` and the goods of the winners of `l₁` scanned
+starting from `used`. -/
 theorem mem_scanFrom_append_cons_iff {used : Finset G} {l₁ l₂ : List ι} {i : ι}
     (h₁ : i ∉ l₁) (h₂ : i ∉ l₂) :
     i ∈ scanFrom req used (l₁ ++ i :: l₂) ↔
@@ -433,8 +435,8 @@ theorem mem_scanFrom_append_cons_iff {used : Finset G} {l₁ l₂ : List ι} {i 
     simp only [n₁, false_or, h, iff_false]
     exact fun hm => h₂ (mem_of_mem_scanFrom req hm)
 
-/-- **Blocking winner.** If a bidder at a position of the scanned list is not accepted, then
-some winner scanned before that position requests a good it requests. -/
+/-- **Blocking winner.** When the scan starts with no occupied goods, every rejected bidder
+shares a requested good with a winner scanned before its position. -/
 theorem exists_blocker {l₁ l₂ : List ι} {i : ι}
     (h : i ∉ scanFrom req ∅ (l₁ ++ i :: l₂)) :
     ∃ w ∈ scanFrom req ∅ l₁, ¬Disjoint (req i) (req w) := by
@@ -478,7 +480,7 @@ before the first occurrence of `i`, the first whose request meets the request of
 def firstBlocker (l : List ι) (i : ι) : Option ι :=
   (scanFrom req ∅ (before l i)).find? fun w => !decide (Disjoint (req i) (req w))
 
-/-- A bidder in the scanned list that is not accepted has a first blocking winner: a winner
+/-- In a scan starting from the empty set, a rejected bidder has a first blocking winner: a winner
 scanned before it whose request meets its own, such that every winner scanned before that
 blocker requests goods disjoint from its own. -/
 theorem firstBlocker_spec {l : List ι} {i : ι} (hi : i ∈ l) (hrej : i ∉ scanFrom req ∅ l) :
@@ -508,7 +510,8 @@ theorem firstBlocker_spec {l : List ι} {i : ι} (hi : i ∈ l) (hrej : i ∉ sc
 
 variable (bid : ι → K) (order : List ι)
 
-/-- **Greedy winners.** The bidders accepted by the scan of `scanOrder`, in scan order. -/
+/-- **Greedy winners.** The bidders accepted from `scanOrder` starting with no occupied goods,
+listed in scan order. -/
 def winners : List ι := scanFrom req ∅ (scanOrder req bid order)
 
 /-- The allocation of the greedy mechanism: each winner receives exactly its request, every
@@ -605,7 +608,8 @@ theorem blocker_outranks {i : ι} (hi : i ∈ order) (hrej : i ∉ winners req b
 /-! ### Dependence on reports -/
 
 omit [DecidableEq ι] in
-/-- The scan depends only on the requests of the bidders scanned. -/
+/-- For the same starting set `used` and the same list, the scan depends only on the requests
+of bidders in that list. -/
 theorem scanFrom_congr {req' : ι → Finset G} (used : Finset G) {l : List ι}
     (hreq : ∀ j ∈ l, req j = req' j) : scanFrom req used l = scanFrom req' used l := by
   induction l generalizing used with
