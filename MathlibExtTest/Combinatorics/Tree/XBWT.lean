@@ -165,4 +165,11 @@ example : ¬ P.IsXBWT [1, 0, 1] := by
   rw [hord] at hL
   simp [h0, h1, h2, h3] at hL
 
+-- A word that misses one of the edge labels is not an XBWT of the path.
+example : ¬ P.IsXBWT [1, 0] := by
+  intro h
+  have := h.coe_eq_sum_outLabels
+  revert this
+  decide
+
 end MathlibExtTest.Combinatorics.Tree.XBWT

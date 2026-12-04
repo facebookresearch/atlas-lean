@@ -15,7 +15,8 @@ import Mathlib.Tactic.NormNum
 # Tests for XBWT runs of reads grafted onto an assembled genome
 
 Fixtures over the alphabet `ℕ`: the genome `[0, 1]` with one exact read `[0]` at its start, the
-same genome with one read `[0, 0]` that differs from it at its second letter, and the genome
+same genome with one exact read `[1]` grafted after its first letter, the same genome with one
+read `[0, 0]` that differs from it at its second letter, and the genome
 `[1, 1, 0]` with no reads, where deleting the end-of-string symbol from the Burrows–Wheeler
 transform of the reverse merges two runs. The tests check the tree's parents, depths, upward and
 outgoing labels, explicit XBWTs, the matched prefix lengths and error tails, and both run
@@ -37,6 +38,12 @@ def exactReads : List (AlignedRead G₂.length ℕ) := [⟨0, [0]⟩]
 
 /-- One read `[0, 0]` aligned at the start of `G₂`; its second letter differs from `G₂`. -/
 def errorReads : List (AlignedRead G₂.length ℕ) := [⟨0, [0, 0]⟩]
+
+/-- One exact read `[1]` aligned after the first letter of `G₂`. -/
+def shiftedReads : List (AlignedRead G₂.length ℕ) := [⟨1, [1]⟩]
+
+/-- The vertex of the read grafted after the first letter of `G₂`. -/
+def y₀ : GraftVertex G₂ shiftedReads := .inr ⟨⟨0, by decide⟩, ⟨0, by decide⟩⟩
 
 /-- The vertex of the exact read. -/
 def x₀ : GraftVertex G₂ exactReads := .inr ⟨⟨0, by decide⟩, ⟨0, by decide⟩⟩
@@ -93,6 +100,13 @@ example : (graftedTree G₂ exactReads).outLabels (.inl 0) = {0, 0} := by decide
 example : (graftedTree G₂ exactReads).outLabels (.inl 0) ≠ {0} := by decide
 example : (graftedTree G₂ exactReads).outLabels (.inl 2) = 0 := by decide
 example : (graftedTree G₂ errorReads).outLabels e₀ = {0} := by decide
+
+-- A read grafted at the trunk vertex after the first letter, not at the root.
+example : (graftedTree G₂ shiftedReads).parent y₀ = some (.inl 1, 1) := by decide
+example : (graftedTree G₂ shiftedReads).parent y₀ ≠ some (.inl 0, 1) := by decide
+example : (graftedTree G₂ shiftedReads).depth y₀ = 2 := by decide
+example : (graftedTree G₂ shiftedReads).upLabel y₀ =
+    (graftedTree G₂ shiftedReads).upLabel (.inl 2) := by decide
 
 /-! ## Matched prefixes and error tails -/
 
