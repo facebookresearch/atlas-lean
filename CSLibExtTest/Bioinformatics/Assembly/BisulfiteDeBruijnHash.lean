@@ -90,11 +90,11 @@ example : withinMismatches (bsHash 3 wCATTAGG) (bsHash 3 wCATTCGG) 2 = true ∧
   decide +kernel
 
 -- Bitwise XOR.
-example : xorBits [true, true, false, false] [true, false, true, false] =
+example : List.zipWith xor [true, true, false, false] [true, false, true, false] =
     [false, true, true, false] := by
   decide +kernel
 -- Arguments of different lengths: the result is as long as the shorter one.
-example : xorBits [true, false, true] [true] = [false] := by decide +kernel
+example : List.zipWith xor [true, false, true] [true] = [false] := by decide +kernel
 
 -- The hash of `CATTAGGA` with `m = 3`, `w = 2`: fingerprints 11, 10, 01, 10, 00, 00.
 example : (kmers 3 tCATTAGGA).map (bsHash 2) =
@@ -172,7 +172,7 @@ private theorem oneBitSets_length (k : ℕ) : ∀ z ∈ oneBitSets k, z.length =
 
 private theorem oneBitSets_incl (k : ℕ) (P P' : List (Fin 4)) (hP : P.length = 1)
     (hk : withinMismatches P P' k = true) :
-    ∃ z ∈ oneBitSets k, bsEncode P' = xorBits (bsEncode P) z := by
+    ∃ z ∈ oneBitSets k, bsEncode P' = List.zipWith xor (bsEncode P) z := by
   match P, hP with
   | [a], _ =>
     have hl : P'.length = 1 := by
@@ -194,7 +194,7 @@ private theorem oneBitSets_incl (k : ℕ) (P P' : List (Fin 4)) (hP : P.length =
           cases bsCode a <;> cases bsCode a' <;> rfl
 
 /-- **The one-letter code is Hamming-aware** with `|Z(k)| ≤ 2^k`. -/
-theorem isHammingAware_oneLetter : IsHammingAware 1 1 bsEncode xorBits 1 2 := by
+theorem isHammingAware_oneLetter : IsHammingAware 1 1 bsEncode (List.zipWith xor) 1 2 := by
   refine ⟨oneBitSets, oneBitSets_length, fun k => ?_, oneBitSets_incl⟩
   rcases Nat.eq_zero_or_pos k with rfl | hk
   · decide
@@ -203,7 +203,7 @@ theorem isHammingAware_oneLetter : IsHammingAware 1 1 bsEncode xorBits 1 2 := by
     exact Nat.le_self_pow hk.ne' 2
 
 /-- **The one-letter code is Hamming-aware with leading constant two**, `|Z(k)| ≤ 2`. -/
-theorem isHammingAware_oneLetter_two : IsHammingAware 1 1 bsEncode xorBits 2 1 := by
+theorem isHammingAware_oneLetter_two : IsHammingAware 1 1 bsEncode (List.zipWith xor) 2 1 := by
   refine ⟨oneBitSets, oneBitSets_length, fun k => ?_, oneBitSets_incl⟩
   unfold oneBitSets
   split <;> simp only [one_pow, mul_one] <;> decide
@@ -223,7 +223,7 @@ private theorem twoBitSets_length (k : ℕ) : ∀ z ∈ twoBitSets k, z.length =
 
 private theorem twoBitSets_incl (k : ℕ) (P P' : List (Fin 4)) (hP : P.length = 2)
     (hk : withinMismatches P P' k = true) :
-    ∃ z ∈ twoBitSets k, bsEncode P' = xorBits (bsEncode P) z := by
+    ∃ z ∈ twoBitSets k, bsEncode P' = List.zipWith xor (bsEncode P) z := by
   match P, hP with
   | [a, b], _ =>
     have hl : P'.length = 2 := by
@@ -250,7 +250,7 @@ private theorem twoBitSets_incl (k : ℕ) (P P' : List (Fin 4)) (hP : P.length =
         cases bsCode a <;> cases bsCode a' <;> cases bsCode b <;> cases bsCode b' <;> rfl
 
 /-- **The two-letter code is Hamming-aware** with `|Z(k)| ≤ 2^k 2^k`. -/
-theorem isHammingAware_twoLetter : IsHammingAware 2 2 bsEncode xorBits 1 2 := by
+theorem isHammingAware_twoLetter : IsHammingAware 2 2 bsEncode (List.zipWith xor) 1 2 := by
   refine ⟨twoBitSets, twoBitSets_length, fun k => ?_, twoBitSets_incl⟩
   rcases k with _ | _ | k
   · decide
@@ -266,7 +266,7 @@ theorem isHammingAware_twoLetter : IsHammingAware 2 2 bsEncode xorBits 1 2 := by
 /-- **A bound too small for two-letter words.** The code of two-letter words is not
 Hamming-aware with `|Z(k)| ≤ 2^k`: the words within one mismatch of `CC` already have three
 fingerprints, `00`, `10` and `01`. -/
-theorem not_isHammingAware_twoLetter : ¬IsHammingAware 2 2 bsEncode xorBits 1 1 := by
+theorem not_isHammingAware_twoLetter : ¬IsHammingAware 2 2 bsEncode (List.zipWith xor) 1 1 := by
   rintro ⟨Z, hlen, hcard, hincl⟩
   have key : ∀ P' : List (Fin 4), withinMismatches [1, 1] P' 1 = true →
       bsEncode P' ∈ Z 1 := by
@@ -275,7 +275,7 @@ theorem not_isHammingAware_twoLetter : ¬IsHammingAware 2 2 bsEncode xorBits 1 1
     have hl := hlen 1 z hz
     match z, hl with
     | [a, b], _ =>
-      have : bsEncode P' = [a, b] := by rw [e]; simp [bsEncode, bsCode, xorBits]
+      have : bsEncode P' = [a, b] := by rw [e]; simp [bsEncode, bsCode]
       rwa [this]
   have hsub : ({[false, false], [true, false], [false, true]} : Finset (List Bool)) ⊆ Z 1 := by
     intro z hz
@@ -377,7 +377,8 @@ example : ∃ y : List Bool, y.length = 3 ∧
 
 example : (bsHash 3 wCATTAGG).length = 3 := length_bsHash (by decide)
 
-example : IsHammingAware 7 3 (bsHash 3) xorBits 1 3 := isHammingAware_bsHash (by decide) (by decide)
+example : IsHammingAware 7 3 (bsHash 3) (List.zipWith xor) 1 3 :=
+  isHammingAware_bsHash (by decide) (by decide)
 
 example : kmers 2 (textHash 3 (bsHash 2) tCATTAGGA) =
     (kmers 3 tCATTAGGA).map (bsHash 2) :=
