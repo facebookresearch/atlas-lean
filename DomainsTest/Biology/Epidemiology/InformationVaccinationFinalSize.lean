@@ -31,10 +31,11 @@ import Mathlib.Tactic.Linarith
 * The same functions with the information index `m(x) = x + 1` and the propensity
   `x ↦ P(x - 1)` also solve the model, so `m` and `P` enter only through `P(m(I))`.
 * Negative examples, each failing one clause: a doubled propensity (vaccination equation),
-  swapped kernels (recovery equation), and, for `β = 0`, constant `S` and `I` and
-  `ρ(t) = 1 - e^{-t}/2`, kernels of total mass `2` (cohort condition), a negative recovery kernel,
-  the kernel `s ↦ s⁻¹`, which is not integrable and whose cohort integrals are Lean's `0`, and a
-  vaccinated proportion that jumps at `0` (continuity from the right).
+  recovered individuals that follow the death curve (recovery equation), and, for `β = 0`,
+  constant `S` and `I` and `ρ(t) = 1 - e^{-t}/2`, kernels of total mass `2` (cohort condition), a
+  negative recovery kernel, the kernel `s ↦ s⁻¹`, which is not integrable and whose cohort
+  integrals are Lean's `0`, and a vaccinated proportion that jumps at `0` (continuity from the
+  right). Swapped kernels break both the recovery and the death equations.
 -/
 
 @[expose] public section
@@ -356,13 +357,25 @@ theorem not_isSolution_double_prop :
   simp only [id] at h1 hp
   nlinarith [mul_pos (by linarith : (0 : ℝ) < prop (infd 1)) hv]
 
-/-- Swapping the recovery and death kernels breaks the recovery equation. -/
+/-- Swapping the recovery and death kernels breaks the recovery (and the death) equation. -/
 theorem not_isSolution_swapped :
     ¬ IsSolution (1 / 3) dker rker prop id susc infd recd dead vacc := by
   intro h
   have h1 := (h.hasDerivAt_recovered 1 one_pos).unique (hasDerivAt_recd zero_le_one)
   simp only [rker, dker] at h1
   rw [conv_eq 6 (by norm_num) zero_le_one, conv_eq 3 (by norm_num) zero_le_one] at h1
+  have h0 := u_pos 1
+  have hlt : u 1 < 1 := exp_lt_one_iff.2 (by norm_num)
+  nlinarith [mul_pos h0 (sub_pos.2 hlt)]
+
+/-- Recovered individuals that follow the death curve `(1/3)(1 - u)²` break only the recovery
+equation. -/
+theorem not_isSolution_recovered_dead :
+    ¬ IsSolution (1 / 3) rker dker prop id susc infd dead dead vacc := by
+  intro h
+  have h1 := (h.hasDerivAt_recovered 1 one_pos).unique (hasDerivAt_dead zero_le_one)
+  simp only [rker, dker] at h1
+  rw [conv_eq 3 (by norm_num) zero_le_one, conv_eq 6 (by norm_num) zero_le_one] at h1
   have h0 := u_pos 1
   have hlt : u 1 < 1 := exp_lt_one_iff.2 (by norm_num)
   nlinarith [mul_pos h0 (sub_pos.2 hlt)]

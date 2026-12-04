@@ -19,8 +19,9 @@ import Mathlib.Tactic.NormNum
 
 The gap `Real.logAffineGap` is evaluated by unfolding at points where `Λ`, `c` and `x` play
 distinguishable roles. The root `Real.logAffineRoot` is computed by unfolding its infimum: at
-`Λ = 1` and `c = 1 + e⁻¹` it is `e⁻¹` (and not `1 / 2`), and at `Λ = -1`, `c = 2` the set is empty,
-so Lean's infimum gives `0`. The main results are then applied at those parameters.
+`Λ = 1` and `c = 1 + e⁻¹` it is `e⁻¹` (and not `1 / 2`), at `Λ = -1`, `c = 2` the set is empty,
+so Lean's infimum gives `0`, and at `Λ = 0`, `c = 2` the set is `{1}`, so the root is `1`. The main
+results are then applied at the first parameters.
 -/
 
 @[expose] public section
@@ -100,6 +101,23 @@ theorem logAffineRoot_neg_one_two : logAffineRoot (-1) 2 = 0 := by
     linarith
   unfold logAffineRoot
   rw [hempty, Real.sInf_empty]
+
+/-- At `Λ = 0` the gap is `-log x`, which is nonpositive on `(0, 1]` only at `x = 1`, so the
+root is `1`: the set contains its right end, and its points are those with a gap `≤ 0`, not only
+`< 0`. -/
+theorem logAffineRoot_zero_two : logAffineRoot 0 2 = 1 := by
+  have hset : {x ∈ Ioc (0 : ℝ) 1 | logAffineGap 0 2 x ≤ 0} = {1} := by
+    ext x
+    simp only [mem_ofPred_eq, mem_Ioc, mem_singleton_iff, logAffineGap, zero_mul, sub_zero,
+      neg_nonpos]
+    constructor
+    · rintro ⟨⟨hx0, hx1⟩, hg⟩
+      refine le_antisymm hx1 (not_lt.1 fun h => ?_)
+      exact absurd hg (not_le.2 (log_neg hx0 h))
+    · rintro rfl
+      norm_num
+  unfold logAffineRoot
+  rw [hset, csInf_singleton]
 
 /-- The unique zero in `(0, 1)` at `Λ = 1`, `c = 1 + e⁻¹` is `e⁻¹`, by the module's
 characterization of the root. -/
