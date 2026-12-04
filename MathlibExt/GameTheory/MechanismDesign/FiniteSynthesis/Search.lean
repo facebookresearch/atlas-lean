@@ -292,11 +292,12 @@ def scoreR : Reports T → O → ℝ := fun r o ↦ D.score r o
 /-- The normalized real prior with the table's weights. -/
 def priorR [Fintype (Reports T)] (h0 : ∀ r, 0 ≤ D.prior r) (h1 : ∑ r, D.prior r = 1) :
     StdSimplex ℝ (Reports T) :=
-  lotteryOfRow (fun r ↦ (D.prior r : ℝ)) (fun r ↦ by exact_mod_cast h0 r) (by exact_mod_cast h1)
+  StdSimplex.ofWeights (fun r ↦ (D.prior r : ℝ)) (fun r ↦ by exact_mod_cast h0 r)
+    (by exact_mod_cast h1)
 
 @[simp] theorem priorR_weights [Fintype (Reports T)] (h0 h1) (r : Reports T) :
     (D.priorR h0 h1).weights r = D.prior r :=
-  lotteryOfRow_apply _ _ _ r
+  StdSimplex.ofWeights_weights _ _ _ r
 
 variable [DecidableEq I]
 

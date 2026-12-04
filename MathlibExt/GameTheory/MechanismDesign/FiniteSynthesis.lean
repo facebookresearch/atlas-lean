@@ -8,7 +8,7 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-public import Mathlib.Geometry.Convex.ConvexSpace.Defs
+public import MathlibExt.Analysis.Convex.StdSimplexWeights
 public import MathlibExt.GameTheory.MechanismDesign.RevelationPrinciple
 
 /-!
@@ -49,28 +49,12 @@ abbrev Contract (I O : Type*) := StdSimplex ℝ O × (I → ℝ)
 /-- A direct rule offers one contract after each report profile. -/
 abbrev Rule (T : I → Type*) (O : Type*) := Reports T → Contract I O
 
-/-- Interpret exact row coordinates as a lottery when they are nonnegative and sum to one. -/
-noncomputable def lotteryOfRow [Fintype O] (q : O → ℝ) (hq : ∀ o, 0 ≤ q o)
-    (ht : ∑ o, q o = 1) : StdSimplex ℝ O where
-  weights := Finsupp.equivFunOnFinite.symm q
-  nonneg o := by simpa using hq o
-  total := by simpa [Finsupp.sum_fintype] using ht
-
-/-- Encoding the decoded lottery recovers every coordinate, including coordinates of weight zero. -/
-@[simp] theorem lotteryOfRow_apply [Fintype O] (q : O → ℝ) (hq ht) (o : O) :
-    (lotteryOfRow q hq ht).weights o = q o := by simp [lotteryOfRow]
-
-/-- All feasible probability tables round trip, not just rational lotteries or point masses. -/
-@[simp] theorem lotteryOfRow_weights [Fintype O] (q : StdSimplex ℝ O) :
-    lotteryOfRow q.weights q.weights_nonneg q.total_of_fintype = q := by
-  ext o
-  simp
-
 /-- Feasibility at every profile: an outcome forbidden at that profile has zero probability. -/
 def Respects (allow : Reports T → O → Prop) (f : Rule T O) : Prop :=
   ∀ r o, ¬ allow r o → (f r).1.weights o = 0
 
-/-- Expected utility at a contract: the valuation uses the true type, not the reported one. -/
+/-- Agent `i`'s utility is the lottery-weighted value of the outcomes at its true type `s`
+minus its signed expected charge `c.2 i`, regardless of which report selected the contract. -/
 noncomputable def payoff [Fintype O] (v : ∀ i, T i → O → ℝ) (i : I) (s : T i)
     (c : Contract I O) : ℝ := (∑ o, c.1.weights o * v i s o) - c.2 i
 
@@ -96,7 +80,8 @@ noncomputable def diracRule (a : Reports T → O) (t : Reports T → I → ℝ) 
 def Participates [Fintype O] (v : ∀ i, T i → O → ℝ) (f : Rule T O) : Prop :=
   ∀ i r, 0 ≤ payoff v i (r i) (f r)
 
-/-- Expected linear designer objective: it may weight transfers or ignore them entirely. -/
+/-- Average over the joint prior of the lottery-weighted outcome score plus the sum of the
+weighted signed charges. Setting the charge weights to zero removes the transfer term. -/
 noncomputable def objective [Fintype (Reports T)] [Fintype I] [Fintype O]
     (p : StdSimplex ℝ (Reports T)) (g : Reports T → O → ℝ)
     (w : Reports T → I → ℝ) (f : Rule T O) : ℝ :=
@@ -106,13 +91,13 @@ noncomputable def objective [Fintype (Reports T)] [Fintype I] [Fintype O]
 No condition on the prior is involved in this construction. -/
 noncomputable def ruleOfRows [Fintype O] (q : Reports T → O → ℝ) (t : Reports T → I → ℝ)
     (hn : ∀ r o, 0 ≤ q r o) (hs : ∀ r, ∑ o, q r o = 1) : Rule T O :=
-  fun r => (lotteryOfRow (q r) (hn r) (hs r), t r)
+  fun r => (StdSimplex.ofWeights (q r) (hn r) (hs r), t r)
 
 /-- Decoding preserves the announced probabilities and the signed expected charges. -/
 theorem coordinates_ruleOfRows [Fintype O] (q : Reports T → O → ℝ) (t : Reports T → I → ℝ)
     (hn hs) (r : Reports T) :
     (∀ o, (ruleOfRows q t hn hs r).1.weights o = q r o) ∧ (ruleOfRows q t hn hs r).2 = t r :=
-  ⟨fun o => lotteryOfRow_apply (q r) (hn r) (hs r) o, rfl⟩
+  ⟨fun o => StdSimplex.ofWeights_weights (q r) (hn r) (hs r) o, rfl⟩
 
 /-- Every semantic rule, including those with irrational probabilities, is recovered from its
 coordinate tables. The prior need not give every report positive probability. -/
@@ -120,45 +105,53 @@ theorem ruleOfRows_coordinates [Fintype O] (f : Rule T O) :
     ruleOfRows (fun r o => (f r).1.weights o) (fun r => (f r).2)
       (fun r => (f r).1.weights_nonneg) (fun r => (f r).1.total_of_fintype) = f := by
   funext r
-  exact Prod.ext (lotteryOfRow_weights _) rfl
+  refine Prod.ext ?_ rfl
+  ext o
+  simp only [ruleOfRows, StdSimplex.ofWeights_weights]
 
-/-- The Atlas dominant-strategy predicate is exactly the family of linear incentive inequalities
-on all true reports and all unilateral deviations, holding the true valuation fixed. -/
+/-- For nonnegative allocation rows summing to one, truth is a dominant strategy exactly when
+each unilateral deviation gives at most the truthful lottery-weighted value minus charge. Both
+utilities use the agent's true type, and each uses the charge at its own report profile. -/
 theorem dsic_ruleOfRows_iff [DecidableEq I] [Fintype O] (v : ∀ i, T i → O → ℝ)
     (q : Reports T → O → ℝ) (t : Reports T → I → ℝ) (hn hs) :
     IsDominantStrategyIncentiveCompatible (payoff v) (ruleOfRows q t hn hs) ↔
       ∀ i (r : Reports T) (a : T i),
         (∑ o, q (Function.update r i a) o * v i (r i) o) - t (Function.update r i a) i ≤
           (∑ o, q r o * v i (r i) o) - t r i := by
-  simp only [IsDominantStrategyIncentiveCompatible, payoff, ruleOfRows, lotteryOfRow_apply]
+  simp only [IsDominantStrategyIncentiveCompatible, payoff, ruleOfRows,
+    StdSimplex.ofWeights_weights]
 
-/-- Profile-by-profile participation is exactly the family of zero-outside-option rows. -/
+/-- For nonnegative allocation rows summing to one, participation with outside utility zero
+means each agent's truthful charge is at most its expected value at every profile. -/
 theorem participates_ruleOfRows_iff [Fintype O] (v : ∀ i, T i → O → ℝ)
     (q : Reports T → O → ℝ) (t : Reports T → I → ℝ) (hn hs) :
     Participates v (ruleOfRows q t hn hs) ↔
       ∀ i (r : Reports T), t r i ≤ ∑ o, q r o * v i (r i) o := by
-  simp only [Participates, payoff, ruleOfRows, lotteryOfRow_apply, sub_nonneg]
+  simp only [Participates, payoff, ruleOfRows, StdSimplex.ofWeights_weights, sub_nonneg]
 
-/-- Recover the mechanism's linear objective in the raw table coordinates. -/
+/-- With nonnegative allocation rows summing to one, the designer's value is the prior average
+of `∑ o, q r o * g r o + ∑ i, w r i * t r i`: the outcome score plus the weighted charges. -/
 theorem objective_ruleOfRows [Fintype (Reports T)] [Fintype I] [Fintype O]
     (p : StdSimplex ℝ (Reports T)) (g : Reports T → O → ℝ) (w : Reports T → I → ℝ)
     (q : Reports T → O → ℝ) (t : Reports T → I → ℝ) (hn hs) :
     objective p g w (ruleOfRows q t hn hs) =
       ∑ r, p.weights r * ((∑ o, q r o * g r o) + ∑ i, w r i * t r i) := by
-  simp only [objective, ruleOfRows, lotteryOfRow_apply]
+  simp only [objective, ruleOfRows, StdSimplex.ofWeights_weights]
 
 /-- An outcome support restriction is a linear zero constraint, including at null reports. -/
 theorem respects_ruleOfRows_iff [Fintype O] (allow : Reports T → O → Prop)
     (q : Reports T → O → ℝ) (t : Reports T → I → ℝ) (hn hs) :
     Respects allow (ruleOfRows q t hn hs) ↔ ∀ r o, ¬ allow r o → q r o = 0 := by
-  simp only [Respects, ruleOfRows, lotteryOfRow_apply]
+  simp only [Respects, ruleOfRows, StdSimplex.ofWeights_weights]
 
 section Interim
 
 variable [Fintype I] [DecidableEq I] [∀ i, Fintype (T i)] [∀ i, DecidableEq (T i)] [Fintype O]
 
-/-- The Atlas Bayesian predicate for a lottery table gives exactly the prior-weighted deviation
-rows on each own-type fiber; even a zero-prior type may be the *reported* type of a deviation. -/
+/-- For nonnegative allocation rows summing to one, Bayesian IC means that, for each agent and
+true type, the joint-prior-weighted sum of deviation payoffs on that type's fiber is at most the
+truthful sum. A payoff is expected value at the true type minus the charge at the chosen report.
+A zero-probability type remains available as a deviation. -/
 theorem bic_ruleOfRows_iff (p : StdSimplex ℝ (Reports T)) (v : ∀ i, T i → O → ℝ)
     (q : Reports T → O → ℝ) (t : Reports T → I → ℝ) (hn hs) :
     IsBayesIncentiveCompatible p.weights p.weights_nonneg p.total_of_fintype
@@ -168,9 +161,11 @@ theorem bic_ruleOfRows_iff (p : StdSimplex ℝ (Reports T)) (v : ∀ i, T i → 
           ((∑ o, q (Function.update r i a) o * v i (r i) o) - t (Function.update r i a) i)) ≤
         ∑ r ∈ univ.filter (fun r : Reports T => r i = s), p.weights r *
           ((∑ o, q r o * v i (r i) o) - t r i) := by
-  simp only [IsBayesIncentiveCompatible, interimUtility, payoff, ruleOfRows, lotteryOfRow_apply]
+  simp only [IsBayesIncentiveCompatible, interimUtility, payoff, ruleOfRows,
+    StdSimplex.ofWeights_weights]
 
-/-- Interim participation uses the same unnormalized joint-prior fiber as Bayesian IC. -/
+/-- An agent participates in the interim sense if, for every own type, its truthful payoff
+summed over that type's fiber with unnormalized joint-prior weights is nonnegative. -/
 def InterimParticipates (p : StdSimplex ℝ (Reports T)) (v : ∀ i, T i → O → ℝ)
     (f : Rule T O) : Prop :=
   ∀ i s, 0 ≤ interimUtility p.weights (fun j r => payoff v j (r j)) i s f
@@ -182,7 +177,7 @@ theorem interimParticipates_ruleOfRows_iff (p : StdSimplex ℝ (Reports T))
     InterimParticipates p v (ruleOfRows q t hn hs) ↔ ∀ i (s : T i),
       0 ≤ ∑ r ∈ univ.filter (fun r : Reports T => r i = s), p.weights r *
         ((∑ o, q r o * v i (r i) o) - t r i) := by
-  simp only [InterimParticipates, interimUtility, payoff, ruleOfRows, lotteryOfRow_apply]
+  simp only [InterimParticipates, interimUtility, payoff, ruleOfRows, StdSimplex.ofWeights_weights]
 
 /-- Participation at each profile implies interim participation under every joint prior. -/
 theorem Participates.interim {v : ∀ i, T i → O → ℝ} {f : Rule T O} (h : Participates v f)
@@ -190,8 +185,8 @@ theorem Participates.interim {v : ∀ i, T i → O → ℝ} {f : Rule T O} (h : 
   intro i s
   exact sum_nonneg fun r _ => mul_nonneg (p.weights_nonneg _) (h i r)
 
-/-- Zero-probability types impose no interim utility restriction. Reports of these types remain
-available to deviations by any positive-probability type. -/
+/-- If an own-type fiber has zero marginal probability, its unnormalized interim utility is
+zero for every utility and every outcome rule. Such a type is still an available report. -/
 theorem interimUtility_eq_zero_of_zero_mass (p : StdSimplex ℝ (Reports T)) (i : I) (s : T i)
     (h : ∑ r ∈ univ.filter (fun r : Reports T => r i = s), p.weights r = 0)
     {A : Type*} (u : I → Reports T → A → ℝ) (f : Reports T → A) :
