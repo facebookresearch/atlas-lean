@@ -30,8 +30,10 @@ The invariant `AscendingAuction.Valid` says that held bundles are disjoint, that
 positive price is held, and that each held bundle extends to a demanded bundle at the current
 ask prices. For gross substitutes valuations every bid preserves it, whichever tied demanded
 bundle the bidder chooses (`AscendingAuction.valid_of_step`). For normalized monotone
-valuations and `ε > 0` every price stays at most `∑ i, v i univ`, so the number of ticks is
-bounded and every run of the auction terminates (`AscendingAuction.wellFounded_step`).
+valuations and `ε > 0` every price in a valid state stays at most `∑ i, v i univ`, so the number
+of ticks is bounded and no run through valid states is infinite
+(`AscendingAuction.wellFounded_step`). For normalized monotone gross substitutes valuations every
+run from the initial state stays valid, so every such run terminates.
 A non-terminal valid state always admits a bid, so a terminal valid state is reachable from the
 initial state (`AscendingAuction.exists_reachable_terminal`). At such a state the allocation is
 an `ε`-equilibrium (`AscendingAuction.terminal_demand`), and its welfare is within
@@ -350,7 +352,7 @@ theorem terminal_demand {s : State ι M} (ht : IsTerminal v ε s) (i : ι) (T : 
 
 omit [DecidableEq ι] in
 /-- Over pairwise disjoint bundles, summing per-bundle sums is summing over their union. -/
-theorem sum_sum_of_pairwiseDisjoint [Fintype ι] {A : ι → Finset M}
+private theorem sum_sum_of_pairwiseDisjoint [Fintype ι] {A : ι → Finset M}
     (hA : Set.univ.PairwiseDisjoint A) (f : M → ℝ) :
     ∑ i, ∑ j ∈ A i, f j = ∑ j ∈ univ.biUnion A, f j := by
   rw [Finset.sum_biUnion]
