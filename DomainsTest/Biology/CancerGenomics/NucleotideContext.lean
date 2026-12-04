@@ -161,7 +161,7 @@ theorem more_extreme : ![3, 0] ∈ extremeSet (PMF.pure 2) twoSite ![1, 1] := by
   rw [nullLaw_pure_of_ne (by simp [Fin.sum_univ_two]), nullLaw_pure_one_one]
   exact ENNReal.ofReal_pos.2 (by norm_num)
 
-/-- Scenarios `(2, 0)`, `(1, 0)`, `(0, 2)`, then `(2, 0)` again. -/
+/-- Scenarios `(2, 0)`, `(1, 0)`, then `(0, 2)` from index 2 on. -/
 def sims : ℕ → Fin 2 → ℕ := fun j => if j = 0 then ![2, 0] else if j = 1 then ![1, 0] else ![0, 2]
 
 theorem fraction_three : scenarioFraction (PMF.pure 2) twoSite ![1, 1] sims 3 = 1 / 3 := by

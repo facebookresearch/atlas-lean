@@ -42,7 +42,8 @@ and proves its basic properties and the almost sure convergence of the simulated
 * `contextPValue_add_nullLaw_le_one`: the observed configuration itself never counts, so
   `p(v₀) + P(v₀) ≤ 1`.
 * `contextPValue_le_tail`, `contextPValue_le_lowerProb`: the `p`-value is at most the regional
-  tail `P(N ≥ n₀)` and at most the null probability of a strictly less probable configuration.
+  tail `P(N ≥ n₀)` and at most the null probability of the set of strictly less probable
+  configurations.
 * `contextPValue_le_contextPValue`: a configuration with at least as many mutations and at most
   the null probability of another is at least as significant.
 * `contextPValue_eq_tail_mul_cond`: the `p`-value is the regional tail `P(N ≥ n₀)` times the
@@ -278,9 +279,7 @@ probability than `v₀`:
 
 `p(v₀) = P(N ≥ n₀) · P(P(V) < P(v₀) ∣ N ≥ n₀)`,
 
-where `V` has the joint null law `nullLaw q m` and `N = ∑ᵢ Vᵢ`. The fraction of strictly less
-probable scenarios among scenarios simulated with at least `n₀` mutations estimates the second
-factor.
+where `V` has the joint null law `nullLaw q m` and `N = ∑ᵢ Vᵢ`.
 
 Source: F. Dietlein et al., Nat. Genet. 52 (2020), 208–218, Results, "A framework for
 identifying driver genes in cancer" (scenarios with `n_g` or more nonsynonymous mutations), and
