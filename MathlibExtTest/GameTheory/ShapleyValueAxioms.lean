@@ -11,6 +11,7 @@ module
 public import MathlibExt.GameTheory.ShapleyValueAxioms
 public import Mathlib.Data.Fin.VecNotation
 import Mathlib.Algebra.BigOperators.Fin
+import Mathlib.Algebra.Order.BigOperators.Group.Finset
 import Mathlib.Tactic.FinCases
 import Mathlib.Tactic.NormNum
 
@@ -125,7 +126,7 @@ example {β : Finset (Fin 3) → ℝ}
 
 /-- The Shapley value of the market game is `(2/3, 1/6, 1/6)` (Osborne and Rubinstein 1994,
 Example 294.3), read off its unanimity coefficients. -/
-example : shapleyFormula market = ![2 / 3, 1 / 6, 1 / 6] := by
+theorem shapleyFormula_market : shapleyFormula market = ![2 / 3, 1 / 6, 1 / 6] := by
   funext i
   rw [market, map_add, map_add, map_smul, Pi.add_apply, Pi.add_apply, Pi.smul_apply,
     shapleyFormula_unanimity (by decide), shapleyFormula_unanimity (by decide),
@@ -237,6 +238,62 @@ example {ψ : CoopGame (Fin 3) → Fin 3 → ℝ}
     ψ (unanimity {0, 1} + unanimity {0, 2}) =
       shapleyFormula (unanimity {0, 1} + unanimity {0, 2}) :=
   eq_shapleyFormula_of_additive_on_cohesive heff hsym hdum hadd cohesive_pair
+
+/-- The market game is cohesive although its dividend at the grand coalition is `−1`: only the
+part of a partition that contains the seller can be worth anything, and it is worth at most
+`1 = v(N)`. -/
+theorem market_isCohesive : IsCohesive market := by
+  intro P
+  have hval : ∀ S : Finset (Fin 3),
+      market.charFun ↑S ≤ if (0 : Fin 3) ∈ S then 1 else 0 := by
+    intro S
+    rw [market_charFun]
+    simp only [Finset.mem_coe]
+    by_cases h0 : (0 : Fin 3) ∈ S <;> by_cases h1 : (1 : Fin 3) ∈ S <;>
+      by_cases h2 : (2 : Fin 3) ∈ S <;> simp [h0, h1, h2]
+  have hN : market.charFun Set.univ = 1 := by norm_num [market_charFun]
+  have hle : #(P.parts.filter fun S => (0 : Fin 3) ∈ S) ≤ 1 :=
+    Finset.card_le_one.mpr fun a ha b hb =>
+      P.eq_of_mem_parts (Finset.mem_filter.mp ha).1 (Finset.mem_filter.mp hb).1
+        (Finset.mem_filter.mp ha).2 (Finset.mem_filter.mp hb).2
+  calc ∑ S ∈ P.parts, market.charFun ↑S
+      ≤ ∑ S ∈ P.parts, (if (0 : Fin 3) ∈ S then (1 : ℝ) else 0) :=
+        Finset.sum_le_sum fun S _ => hval S
+    _ = (#(P.parts.filter fun S => (0 : Fin 3) ∈ S) : ℝ) := by rw [Finset.sum_boole]
+    _ ≤ 1 := by exact_mod_cast hle
+    _ = market.charFun Set.univ := hN.symm
+
+/-- **The cohesive form of Proposition 293.1 on a game with a negative dividend.** A map that
+satisfies efficiency, SYM, DUM and additivity only on cohesive games, and is unconstrained on
+every other game, pays `(2/3, 1/6, 1/6)` in the market game of Example 294.3. That game is
+cohesive, but its unanimity expansion `u_{0,1} + u_{0,2} − u_N` has the non-cohesive term
+`−u_N`, so the proof cannot evaluate the map on that term. -/
+theorem cohesive_axioms_market_value {ψ : CoopGame (Fin 3) → Fin 3 → ℝ}
+    (heff : ∀ v, IsCohesive v → ∑ i, ψ v i = v.charFun Set.univ)
+    (hsym : ∀ v, IsCohesive v → ∀ i j, AreInterchangeable v i j → ψ v i = ψ v j)
+    (hdum : ∀ v, IsCohesive v → ∀ i, IsDummy v i → ψ v i = v.charFun {i})
+    (hadd : ∀ v w, IsCohesive v → IsCohesive w → ψ (v + w) = ψ v + ψ w) :
+    mobiusCoeff market univ = -1 ∧ ψ market = ![2 / 3, 1 / 6, 1 / 6] := by
+  refine ⟨?_, ?_⟩
+  · rw [market_mobiusCoeff]
+    simp (config := { decide := true })
+  · rw [eq_shapleyFormula_of_additive_on_cohesive heff hsym hdum hadd market_isCohesive,
+      shapleyFormula_market]
+
+/-- The negated grand-coalition unanimity game in the market expansion is not cohesive, so the
+cohesive axioms say nothing about it. -/
+theorem neg_unanimity_univ_not_isCohesive :
+    ¬ IsCohesive ((-1 : ℝ) • unanimity (univ : Finset (Fin 3))) := by
+  intro h
+  have hne : (univ : Finset (Fin 3)) ≠ ∅ := by decide
+  have := h.sum_charFun_singleton_le
+  have hsing : ∀ i : Fin 3, ¬ ∀ y : Fin 3, y = i := fun i h => by
+    fin_cases i
+    · exact absurd (h 1) (by decide)
+    · exact absurd (h 0) (by decide)
+    · exact absurd (h 0) (by decide)
+  simp only [charFun_smul, unanimity_charFun hne] at this
+  norm_num [Fin.sum_univ_three, hsing] at this
 
 /-- The unanimity games of the nonempty coalitions are linearly independent. -/
 example : LinearIndependent ℝ
