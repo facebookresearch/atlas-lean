@@ -3,19 +3,19 @@
   "files": [
     {
       "path": "MathlibExtTest/FieldTheory/Galois/UnitsFiniteEtaleConjugationTests.lean",
-      "published_sha256": "94b1e5659e81eedd0ee64d92dd75a5e63bf65fc2baaf3f9f0f1dbecdf2cfadf8",
+      "published_sha256": "aff045ceb735e93afc74f0e1d1c1a5cae6171d6d770fe6efac0092715582de0a",
       "classification": "Retained public Atlas eighteen-case fixture plus nine newly authored importing controls",
       "source_repository": "https://github.com/facebookresearch/atlas-lean",
       "source_commit": "7613469bb38ced1875d31f37b64e6835bdc1ae08",
       "source_path": "MathlibExtTest/FieldTheory/Galois/UnitsFiniteEtaleConjugationTests.lean",
       "source_sha256": "3d43728cfe0508de5cd303a3c68374de54a629ecbcdf2144405de4026faece72",
-      "adaptation": "All prior fixture definitions, eighteen complete assertions and their proof terms are retained. The carrier representation now uses the distinct native discrete wrapper with the documented additive coordinate equivalence. New controls use actual height-one/height-three coefficient maps, restricted conjugation, the public two-arrow finite covering presieve and the unmodified ordinary lifted-unit topology."
+      "adaptation": "All prior fixture definitions, eighteen complete assertions and their proof terms are retained. The carrier representation now uses the distinct native discrete wrapper with the documented additive coordinate equivalence. New controls use actual height-one/height-three coefficient maps, restricted conjugation, the public two-arrow finite covering presieve and the unmodified ordinary lifted-unit topology. The current importing-client proof repair uses explicit public canonical constructors at the original independent Scheme2/coefficient4 universes, literal scalar/evaluation identities and native starRingEnd conjugation. All prior assertion headers, raw fixtures, maps, readers and mathematical meanings are retained; no producer, Module structure, outcome hypothesis, world equality or compiler option changes."
     },
     {
       "path": "MathlibExtTest/AlgebraicGeometry/Sites/FiniteEtaleCoefficientSectionsTests.lean",
-      "published_sha256": "b7a5fae8317936937016fdaa52e08189d1ee07a27888b53223466e22339de749",
+      "published_sha256": "ee1fd8bed01ccbdf4fa3ed65324efaaa5d09300ff76c8bd2f5369bdcad17757c",
       "classification": "Newly authored Atlas importing client; no Formal-Math source row",
-      "adaptation": "Fifteen assertions construct independent scheme/coefficient worlds, the actual integral sheaf and canonical section before Hom-to-sections comparisons, scalar sheaf maps and the nonidentity finite étale spectrum Spec(ℂ) over Spec(ℝ). No desired comparison value, exactness, model or isomorphism is an input."
+      "adaptation": "Fifteen assertions construct independent scheme/coefficient worlds, the actual integral sheaf and canonical section before Hom-to-sections comparisons, scalar sheaf maps and the nonidentity finite étale spectrum Spec(ℂ) over Spec(ℝ). No desired comparison value, exactness, model or isomorphism is an input. The current importing-client proof repair uses explicit public canonical constructors at the original independent Scheme2/coefficient4 universes, literal scalar/evaluation identities and native starRingEnd conjugation. All prior assertion headers, raw fixtures, maps, readers and mathematical meanings are retained; no producer, Module structure, outcome hypothesis, world equality or compiler option changes."
     }
   ]
 }

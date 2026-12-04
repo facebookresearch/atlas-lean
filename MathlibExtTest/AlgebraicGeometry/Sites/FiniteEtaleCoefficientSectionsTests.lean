@@ -38,6 +38,7 @@ private theorem twiceSheaf_value {C : Type*} [Category* C]
     sheafToPresheaf J AddCommGrpCat.{3} ⋙ (evaluation Cᵒᵖ AddCommGrpCat.{3}).obj U
   have h : V.map ((2 : ℕ) • 𝟙 Q) = (2 : ℕ) • 𝟙 (Q.obj.obj U) := by
     rw [CategoryTheory.Functor.map_nsmul, CategoryTheory.Functor.map_id]
+    rfl
   have hv := congrArg (fun f : Q.obj.obj U ⟶ Q.obj.obj U => f.hom x) h
   change ((2 : ℕ) • 𝟙 Q).hom.app U x = (2 : ℕ) • x
   exact hv.trans (by simp only [AddCommGrpCat.hom_nsmul, AddMonoidHom.nsmul_apply,
@@ -45,6 +46,18 @@ private theorem twiceSheaf_value {C : Type*} [Category* C]
 
 namespace IndependentWorlds
 variable (X : Scheme.{2})
+
+/- Apply the public canonical constructions at the independent universes of this fixture. -/
+private instance clientSheafify : HasSheafify X.smallEtaleTopology AddCommGrpCat.{4} :=
+  Scheme.hasSheafify_smallEtaleTopology_addCommGrpCat.{2, 4} X
+
+private instance clientGrothendieck :
+    IsGrothendieckAbelian.{4} (Sheaf X.smallEtaleTopology AddCommGrpCat.{4}) :=
+  Scheme.isGrothendieckAbelian_sheaf_smallEtaleTopology_addCommGrpCat.{2, 4} X
+
+private instance clientAdditive :
+    (Sheaf.Γ X.smallEtaleTopology AddCommGrpCat.{4}).Additive :=
+  Scheme.additive_Γ_smallEtaleTopology_addCommGrpCat.{2, 4} X
 
 private abbrev Q : Sheaf X.smallEtaleTopology AddCommGrpCat.{4} :=
   integralSheaf.{2, 4} X
@@ -63,7 +76,7 @@ example : (Sheaf.Γ X.smallEtaleTopology AddCommGrpCat.{4}).Additive := inferIns
 example : PreservesFiniteLimits (Sheaf.Γ X.smallEtaleTopology AddCommGrpCat.{4}) := inferInstance
 
 example : integralHomTerminal.{2, 4} X (Q X) (𝟙 (Q X)) = oneSection X := by
-  change (𝟙 (Q X)).hom.app (op (T X)) (oneSection X) = oneSection X
+  change (𝟙 ((Q X).obj.obj (op (T X)))) (oneSection X) = oneSection X
   exact ConcreteCategory.id_apply _
 
 example :
@@ -73,7 +86,7 @@ example :
   change S.hom.app (Q X)
     (S.inv.app (Q X) (integralHomTerminal.{2, 4} X (Q X) (𝟙 (Q X)))) = oneSection X
   rw [← ConcreteCategory.comp_apply, S.inv_hom_id_app, ConcreteCategory.id_apply]
-  change (𝟙 (Q X)).hom.app (op (T X)) (oneSection X) = oneSection X
+  change (𝟙 ((Q X).obj.obj (op (T X)))) (oneSection X) = oneSection X
   exact ConcreteCategory.id_apply _
 
 private abbrev twice : Q X ⟶ Q X := (2 : ℕ) • 𝟙 (Q X)
