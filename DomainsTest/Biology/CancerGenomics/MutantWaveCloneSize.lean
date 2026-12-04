@@ -210,6 +210,35 @@ example : waveLaw (Measure.dirac (1 : ℝ)) {ω | ω.1 = 1} = 1 := by
 example : waveLaw (Measure.dirac (1 : ℝ)) {ω | ω.1 = 0} = 0 := by
   rw [waveLaw_fst]; simp
 
+/-- Under `waveLaw ν` the first interarrival time `e (1, 0)` of the type-1 clock is at most `1`
+with probability `1 - e^{-1}`, its value under the rate-one exponential law. -/
+theorem waveLaw_clock_le_one (ν : Measure ℝ) [IsProbabilityMeasure ν] :
+    waveLaw ν {ω | ω.2.1 (1, 0) ≤ 1} = ENNReal.ofReal (1 - Real.exp (-1)) := by
+  have : IsProbabilityMeasure (expMeasure 1) := isProbabilityMeasure_expMeasure one_pos
+  have hset : {ω : WaveSample | ω.2.1 (1, 0) ≤ 1} =
+      univ ×ˢ ({e : ℕ × ℕ → ℝ | e (1, 0) ≤ 1} ×ˢ univ) := by
+    ext ω
+    simp
+  have hA : (Measure.infinitePi fun _ : ℕ × ℕ => expMeasure 1) {e | e (1, 0) ≤ 1} =
+      expMeasure 1 (Iic 1) :=
+    (measurePreserving_eval_infinitePi (fun _ : ℕ × ℕ => expMeasure 1) (1, 0)).measure_preimage
+      measurableSet_Iic.nullMeasurableSet
+  rw [hset, waveLaw, Measure.prod_prod, Measure.prod_prod]
+  simp only [measure_univ, one_mul, mul_one]
+  rw [hA, ← ofReal_cdf, cdf_expMeasure_eq one_pos]
+  norm_num
+
+/-- The clock probability is not the value `1 - e^{-2}` of the rate-two exponential law. -/
+example (ν : Measure ℝ) [IsProbabilityMeasure ν] :
+    waveLaw ν {ω | ω.2.1 (1, 0) ≤ 1} ≠ ENNReal.ofReal (1 - Real.exp (-2)) := by
+  rw [waveLaw_clock_le_one]
+  intro h
+  have h1 := Real.exp_le_exp.2 (show (-1 : ℝ) ≤ 0 by norm_num)
+  have h2 := Real.exp_lt_exp.2 (show (-2 : ℝ) < -1 by norm_num)
+  rw [Real.exp_zero] at h1
+  rw [ENNReal.ofReal_eq_ofReal_iff (by linarith) (by linarith)] at h
+  linarith
+
 /-- Under the pressure `∫_{-∞}^t e^s ds = e^t` a positive clock value `γ` is reached at
 `log γ`. -/
 theorem mutationTime_exp {γ : ℝ} (hγ : 0 < γ) :
