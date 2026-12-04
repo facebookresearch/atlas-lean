@@ -16,7 +16,7 @@ public section
 
 open ProbabilityTheory
 
-namespace MathlibExtTest.Probability.Statistics
+namespace MathlibExtTest.Probability.Distributions.StudentCoefficient
 /-- A mixed-fit test need not round the denominator degrees of freedom to an integer. -/
 theorem zeroEstimate_fractionalDF :
     (studentTwoSidedPValue 0 3 (7/2) (by norm_num) (by norm_num) : ℝ) = 1 :=
@@ -35,4 +35,4 @@ example : (studentTwoSidedPValue 3 2 (4 : ℕ) (by norm_num) (by norm_num) : ℝ
     (studentTMeasure 4).real {t | |(3 : ℝ) / 2| ≤ |t|} :=
   studentTwoSidedPValue_nat 3 2 (by norm_num) (by decide)
 
-end MathlibExtTest.Probability.Statistics
+end MathlibExtTest.Probability.Distributions.StudentCoefficient

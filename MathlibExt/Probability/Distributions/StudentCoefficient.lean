@@ -17,11 +17,11 @@ public import MathlibExt.Probability.Distributions.StudentT
 namespace ProbabilityTheory
 open MeasureTheory
 
-/-- Two-sided nominal t-test of a zero slope from an estimable coefficient's fitted estimate,
-positive standard error and positive denominator degrees of freedom. The Student reference
-variable is `Z / sqrt(U / df)`, with independent standard normal `Z` and chi-square `U`
-(gamma shape `df / 2`, rate `1 / 2`). Allowing **real** degrees of freedom accommodates the
-mixed fit's approximate reference test; this does not assert an exact sampling law. -/
+/-- Two-sided Student reference p-value for the null value zero, from an `estimate` with
+positive standard error `se` and positive real degrees of freedom `df`. Its value is
+`P(|Z / √(U / df)| ≥ |estimate / se|)`, where `Z ~ N(0, 1)` is independent of `U ~ χ²(df)`, the
+gamma law with shape `df / 2` and rate `1 / 2`. The degrees of freedom need not be integers;
+this is a reference tail and asserts no exact sampling law for the estimate. -/
 noncomputable def studentTwoSidedPValue (estimate se df : ℝ) (_ : 0 < se) (hdf : 0 < df) :
     Set.Icc (0 : ℝ) 1 := by
   letI : IsProbabilityMeasure (gammaMeasure (df / 2) (1 / 2)) :=
