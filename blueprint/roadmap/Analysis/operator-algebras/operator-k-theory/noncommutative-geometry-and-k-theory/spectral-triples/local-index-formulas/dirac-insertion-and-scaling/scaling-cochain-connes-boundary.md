@@ -1,8 +1,10 @@
 # The Connes boundary of the scaling cochain
 
 For every even $p\ge0$ and every tuple $a_0,\ldots,a_p$ in the represented algebra,
+
 $$B\Theta_{p+1}(a_0,\ldots,a_p;s)
 =\langle\langle [D,a_0],\ldots,[D,a_p]\rangle\rangle_{s-p/2}$$
+
 as meromorphic coefficient functions, with the specified normalized Connes operator $B$.
 
 ## Proof sketch

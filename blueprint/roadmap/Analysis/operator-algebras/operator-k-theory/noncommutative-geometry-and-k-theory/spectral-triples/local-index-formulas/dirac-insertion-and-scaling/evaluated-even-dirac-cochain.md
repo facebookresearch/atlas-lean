@@ -1,8 +1,10 @@
 # The evaluated even Dirac cochain
 
 For even residue data and an even natural number $n\ge2$ with $n>d$, define the scalar multilinear functional
+
 $$C_n(a_0,\ldots,a_n)=\frac12
 \langle\langle [D,a_0],\ldots,[D,a_n]\rangle\rangle_{-n/2}.$$
+
 The value is that of the holomorphic continuation at $z=-n/2$, including cancellation of any separate Euler-gamma pole. Its algebraic scalar cochain interpretation uses $N_{\mathbb C}=\operatorname{Hom}_{\mathbb C}(A,\mathbb C)$ with the dual actions $(a\cdot f\cdot b)(x)=f(bxa)$.
 
 ## Construction

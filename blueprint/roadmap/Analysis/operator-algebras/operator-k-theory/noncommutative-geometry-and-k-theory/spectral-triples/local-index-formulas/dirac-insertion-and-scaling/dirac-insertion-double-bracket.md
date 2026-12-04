@@ -1,9 +1,11 @@
 # The graded Dirac-insertion double bracket
 
 Use even residue-admissible data, with $\Delta=D^2$ and grading $\Gamma$. Let $p\in\mathbb N$ and let $X_0,\ldots,X_p$ be homogeneous elements of the selected differential calculus. Write $d_j\in\{0,1\}$ for their degrees, so that $\Gamma X_j=(-1)^{d_j}X_j\Gamma$ on $H_\infty$. Define
+
 $$\langle\langle X_0,\ldots,X_p\rangle\rangle_z
 =\sum_{j=0}^{p}(-1)^{d_0+\cdots+d_j}
 \langle X_0,\ldots,X_j,D,X_{j+1},\ldots,X_p\rangle_z.$$
+
 The brackets on the right are the specified scalar meromorphic continuations. This definition uses the degree of every actual input tuple, including any replacement operator in a later identity. Identities of these meromorphic functions are understood away from their poles and at removable points by holomorphic continuation.
 
 ## Construction

@@ -1,9 +1,11 @@
 # The graded Dirac commutator of a double bracket
 
 In the even double-bracket setting, put $\delta_DX_j=DX_j-(-1)^{d_j}X_jD$. For $p\ge0$,
+
 $$\sum_{j=0}^{p}(-1)^{d_0+\cdots+d_{j-1}}
 \langle\langle X_0,\ldots,\delta_DX_j,\ldots,X_p\rangle\rangle_z
 =2\sum_{j=0}^{p}\langle X_0,\ldots,X_j,\Delta,X_{j+1},\ldots,X_p\rangle_z.$$
+
 The empty prefix at $j=0$ has sign $1$. The inner double bracket assigns degree $d_j+1$ modulo two to the replaced slot.
 
 ## Proof sketch

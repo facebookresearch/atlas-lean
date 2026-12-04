@@ -1,7 +1,9 @@
 # The domain and square of the kernel path
 
 For every real $t$, $\operatorname{Dom}(D_t^2)=\operatorname{Dom}(D^2)\oplus\operatorname{Dom}(D^2)$ and
+
 $$D_t^2=\operatorname{diag}(D^2+t^2K,D^2+t^2K).$$
+
 Here $D_0V_K=0$ on the whole two-copy space and $V_KD_0=0$ on the common domain, while $V_K^2=\operatorname{diag}(K,K)$.
 
 ## Proof sketch

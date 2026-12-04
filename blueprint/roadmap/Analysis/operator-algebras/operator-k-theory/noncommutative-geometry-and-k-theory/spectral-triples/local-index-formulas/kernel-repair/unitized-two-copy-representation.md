@@ -1,7 +1,9 @@
 # The forced unitized two-copy representation
 
 Let $A$ be the represented complex star algebra of the noninvertible datum. Use the native scalar-first forced unitization $U=\operatorname{Unitization}(\mathbb C,A)$, whose element is written $(\lambda,a)$. The nonunital representation $\rho(a)=\operatorname{diag}(a,0)$ extends by the star-lift to
+
 $$\rho^+(\lambda,a)=\operatorname{diag}(a+\lambda I,\lambda I).$$
+
 Its unit is $(1,0)$. When $A$ already has its original unit, its coefficient copy $(0,1_A)$ is distinct and acts as $\operatorname{diag}(I,0)$.
 
 ## Construction
