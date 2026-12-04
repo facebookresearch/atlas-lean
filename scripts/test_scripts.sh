@@ -813,6 +813,7 @@ grep -q 'check_copyright.py --all' "$REPO_ROOT/scripts/check.sh" ||
 python3 -m unittest discover -s "$REPO_ROOT/scripts" -p test_check_diagnostics_scan.py -v
 python3 -m unittest discover -s "$REPO_ROOT/scripts" -p test_codex_workflow.py -v
 python3 -m unittest discover -s "$REPO_ROOT/scripts" -p test_merge_queue_checks.py -v
+python3 -m unittest discover -s "$REPO_ROOT/scripts" -p test_check_health_enumeration.py -v
 python3 -m unittest discover -s "$REPO_ROOT/scripts" -p test_ci_scope.py -v
 python3 -m unittest discover -s "$REPO_ROOT/scripts" -p test_ci_build_trims.py -v
 python3 -m unittest discover -s "$REPO_ROOT/scripts" -p test_next_task.py -v
