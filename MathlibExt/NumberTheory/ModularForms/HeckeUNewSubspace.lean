@@ -213,9 +213,6 @@ theorem petersson_heckeULin [NeZero N] (hp : p.Prime) (hpN : p ∣ N)
     adjoinNegOne_Gamma_le_Gamma0 ((dvd_mul_left N p).trans (dvd_mul_left _ p))
   have hH1 : (-1 : SL(2, ℤ)) ∈ H := Subgroup.neg_one_mem_adjoinNegOne _
   have hG1 : (-1 : SL(2, ℤ)) ∈ Gamma0 N := Gamma0_mem.2 (by simp)
-  have hinv : ∀ (F : CuspForm (Gamma0 N) 2) {γ : SL(2, ℤ)}, γ ∈ Gamma0 N →
-      ⇑F ∣[(2 : ℤ)] SpecialLinearGroup.mapGL ℝ γ = ⇑F := fun F _ hγ =>
-    SlashInvariantFormClass.slash_action_eq F _ (Subgroup.mem_map_of_mem _ hγ)
   have hr : H.relIndex (Gamma0 N) ≠ 0 := by
     have h := Subgroup.relIndex_mul_index hle
     exact left_ne_zero_of_mul (h ▸ Subgroup.FiniteIndex.index_ne_zero)
@@ -224,18 +221,16 @@ theorem petersson_heckeULin [NeZero N] (hp : p.Prime) (hpN : p ∣ N)
         UpperHalfPlane.petersson 2 ⇑f (⇑g ∣[(2 : ℤ)] heckeDiagMatrix p) τ := by
     rw [petersson_eq_integral, ← setIntegral_gammaFundamentalSet_of_le hle hG1 hH1
       (fun γ hγ τ => by
-        rw [← UpperHalfPlane.petersson_slash_SL, ModularForm.SL_slash, ModularForm.SL_slash]
-        exact congrArg (fun φ => φ τ)
-          (congrArg₂ (UpperHalfPlane.petersson 2) (hinv _ hγ) (hinv g hγ)))
+        rw [GammaFundamentalSet.smul_eq_mapGL_smul]
+        exact SlashInvariantFormClass.petersson_smul (Subgroup.mem_map_of_mem _ hγ))
       (petersson_eq_integral_gammaFundamentalSet _ g).1, setIntegral_heckeULin hp hpN]
   have h2 : H.relIndex (Gamma0 N) • petersson f (fricke N 2 (heckeULin 2 hpN (fricke N 2 g))) =
       p • ∫ τ in gammaFundamentalSet H,
         UpperHalfPlane.petersson 2 ⇑f (⇑g ∣[(2 : ℤ)] heckeDiagMatrix p) τ := by
     rw [petersson_eq_integral, ← setIntegral_gammaFundamentalSet_of_le hle hG1 hH1
       (fun γ hγ τ => by
-        rw [← UpperHalfPlane.petersson_slash_SL, ModularForm.SL_slash, ModularForm.SL_slash]
-        exact congrArg (fun φ => φ τ)
-          (congrArg₂ (UpperHalfPlane.petersson 2) (hinv f hγ) (hinv _ hγ)))
+        rw [GammaFundamentalSet.smul_eq_mapGL_smul]
+        exact SlashInvariantFormClass.petersson_smul (Subgroup.mem_map_of_mem _ hγ))
       (petersson_eq_integral_gammaFundamentalSet f _).1, setIntegral_fricke_heckeULin_fricke hp hpN]
   rw [← h2, nsmul_eq_mul, nsmul_eq_mul] at h1
   exact mul_left_cancel₀ (Nat.cast_ne_zero.2 hr) h1
