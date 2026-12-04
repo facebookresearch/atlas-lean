@@ -21,8 +21,7 @@ cost model). Where `TimeM` is used, costs are declared annotations: a
 proved bound on declared time is not by itself a machine-runtime or
 complexity-class result, and uncosted modules have no declared-time bound
 at all. Complexity claims go
-through the canonical classes in `MathlibExt/Computability/Complexity`;
-see [Computability/README.md](../Computability/README.md). Topic-first
+through the canonical classes in `MathlibExt/Computability/Complexity`. Topic-first
 organization (dropping the `Lean/` level) is the long-term target; paths
 are unchanged for now.
 
@@ -79,24 +78,25 @@ are unchanged for now.
   with a leaf-evaluation cost model.
 - `SAT/`: decision procedures over the CNF representation in
   `Logics/Propositional/CNF/`, each proved sound and complete: DPLL
-  (`SAT/DPLL/`, see its README), Davis-Putnam variable elimination, Horn
+  (`SAT/DPLL/`), Davis-Putnam variable elimination, Horn
   satisfiability through the least model, and 2-SAT through the implication
   graph; plus the Tseitin transformation (equisatisfiable, linear size).
   Legacy module paths under `AutomatedReasoning/` remain as shims.
-- `Quantum/Grover/`: Grover search; see its own README for scope.
-  `Quantum/Shor/` holds only the classical post-processing step of Shor's
-  algorithm; the quantum order-finding subroutine is not formalized. There is
-  no quantum foundation layer.
+- `Quantum/Grover/`: Grover search.
+  `Quantum/Shor/` holds the classical post-processing step of Shor's algorithm
+  and the period-finding outcome bound (`OutcomeBound.lean`): the period-finding
+  state, the quantum Fourier transform applied to it, and the exact outcome
+  probabilities when the period divides `q`. It does not formalize an
+  end-to-end quantum circuit.
 - `Concurrency/`: Lamport's bakery algorithm (mutual exclusion and starvation
   freedom), the banker's algorithm, deadlock and its detection, and dining
-  philosophers; see its README. Banker safety is complete reducibility with
+  philosophers. Banker safety is complete reducibility with
   requests equal to remaining needs and a duplicate-free pending list.
   `Banker.lean`'s `System.toDetectionState` and `System.safeSeq_iff_reduces`
   bridge the safety and deadlock-detection models; the safety check also
   requires duplicate-freeness.
 - `CCS/`: the alternating-bit and go-back-n protocols in the recursive CCS of
-  `Languages/CCS/`, checked by finite-state weak-bisimulation certificates; see
-  its README.
+  `Languages/CCS/`, checked by finite-state weak-bisimulation certificates.
 
 Tests and executable examples live in `CSLibExtTest/Algorithms/`.
 

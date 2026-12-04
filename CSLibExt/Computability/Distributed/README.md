@@ -20,7 +20,7 @@ asynchronous consensus).
 - `Byzantine/Impossibility.lean`: the Byzantine generals problem with oral
   messages, for synchronous protocols given by per-general code over arbitrary
   state and message types. No protocol for three generals tolerates one
-  traitor, in any number of rounds, by a commander version of the hexagon
+  traitor (assuming at least two possible orders), in any number of rounds, by a commander version of the hexagon
   argument of Fischer, Lynch and Merritt (adapted from agreement with an input
   at every process); by simulation, no protocol for `n` generals tolerates `m`
   traitors when `3 ≤ n ≤ 3m`.
@@ -47,6 +47,6 @@ asynchronous consensus).
   characterize happened-before: one event happened before another exactly when
   its vector timestamp is smaller in the pointwise order.
 
-The directory indexes `CSLibExt/README.md` and `CSLibExt/Computability/README.md`
-are maintained in batches by the documentation cluster of the CSLib curriculum
+The directory index `CSLibExt/README.md`
+is maintained in batches by the documentation cluster of the CSLib curriculum
 plan.

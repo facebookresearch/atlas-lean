@@ -194,7 +194,7 @@ private theorem encodeAux_eq : ∀ (f f' n : Nat), n ≤ f → n ≤ f' → enco
       · rfl
       · rw [ih f' (n / 128) (by omega) (by omega)]
 
-/-- The defining equation of `encode`. -/
+/-- The defining equation of `encode`: below 128 it is the single byte; otherwise it is the low seven bits with the continuation bit, followed by the encoding of `n / 128`. -/
 theorem encode_eq (n : Nat) :
     encode n = if n < 128 then [UInt8.ofNat n]
       else UInt8.ofNat (n % 128 + 128) :: encode (n / 128) := by
@@ -229,7 +229,7 @@ theorem length_encode_le {n j : Nat} (hj : 0 < j) (h : n < 128 ^ j) :
       have := ih (n / 128) (by omega) hi hdiv
       omega
 
-/-- Reading the encoding of `n` returns `n` and the encoding's length, whatever follows. -/
+/-- Reading the encoding of `n` with a budget `k` satisfying `(encode n).length ≤ k` returns `n` and the encoding's length, whatever follows. -/
 theorem readUleb_encode (n : Nat) {k : Nat} (hk : (encode n).length ≤ k) (tail : List UInt8) :
     readUleb k (encode n ++ tail) = some (n, (encode n).length) := by
   induction n using Nat.strongRecOn generalizing k with
@@ -258,7 +258,7 @@ theorem two_pow_le_pow_maxBytesForWidth (w : Nat) : 2 ^ w ≤ 128 ^ maxBytesForW
   rw [this, ← Nat.pow_mul]
   exact Nat.pow_le_pow_right (by decide) (by unfold maxBytesForWidth; omega)
 
-/-- For a positive bit width, the width-based limit suffices to read an encoded value. -/
+/-- For a positive bit width `w` and `n < 2 ^ w`, the width-based limit suffices to read the encoding of `n`. -/
 theorem readUleb_encode_width {w n : Nat} (hw : 0 < w) (h : n < 2 ^ w) (tail : List UInt8) :
     readUleb (maxBytesForWidth w) (encode n ++ tail) = some (n, (encode n).length) :=
   readUleb_encode n (length_encode_le (by unfold maxBytesForWidth; omega)

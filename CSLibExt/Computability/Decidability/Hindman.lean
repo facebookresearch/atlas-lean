@@ -14,12 +14,12 @@ public import Mathlib.Data.Nat.Nth
 import all CSLibExt.Computability.Decidability.Hindman.Approximation
 
 /-!
-# A computable coloring without an arithmetical Hindman solution
+# A computable coloring with no infinite Π⁰₃ Hindman solution
 
 Yuke Liao, *A recursive coloring function without Π⁰₃ solution for Hindman's theorem*,
 arXiv:2206.06859v6, Theorem 4.3 (p. 15).
 
-The proof is promoted from this repository's FormalizedPapers formalization, module
+The proof is promoted from the upstream FormalizedPapers formalization, module
 `FormalizedPapers.Computability.Liao2023.Hindman.Unsolvability`. The statement uses
 Mathlib's `Hindman.FS` on the increasing enumeration of the set and the arithmetical
 hierarchy predicate `Cslib.Decidability.IsPi`.

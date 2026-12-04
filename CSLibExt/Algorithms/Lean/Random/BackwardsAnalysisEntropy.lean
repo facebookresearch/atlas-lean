@@ -19,7 +19,7 @@ A permutation law is backwards `α`-efficient when every normalized nonnegative 
 has expected total cost at most `α * n`. Such a law has entropy at least `⌊n / (48 * α)⌋` nats.
 The public theorem expresses this bound using Shannon entropy in bits and the factor `Real.log 2`.
 
-Promoted from this repository's FormalizedPapers formalization of Knudsen and Thorup,
+Promoted from the upstream FormalizedPapers formalization of Knudsen and Thorup,
 *The Entropy of Backwards Analysis* (arXiv:1704.04509v1, Definition 2 and Theorem 1).
 -/
 
@@ -67,7 +67,8 @@ the element inserted at that position. -/
     (∀ Y, ∑ x ∈ Y, c x Y ≤ (Y.card : ℝ)) →
     (∑ π, (p π).toReal * ∑ i : Fin n, c (π i) (prefixSet π (i.val + 1))) ≤ α * n
 
-/-- The finite cost-sum characterization of backwards efficiency for a permutation law. -/
+/-- Backwards efficiency is equivalent to the finite cost condition: every nonnegative cost
+with per-set sums at most the set size has expected accumulated cost at most `α * n`. -/
 public theorem backwardsEfficient_iff {n : ℕ} (p : PMF (Equiv.Perm (Fin n))) (α : ℝ) :
     BackwardsEfficient p α ↔
       ∀ c : Fin n → Finset (Fin n) → ℝ,
@@ -849,7 +850,7 @@ private lemma efficiency_collision {n : ℕ} {p : PMF (Equiv.Perm (Fin n))} {α 
 
 end ReverseLaw
 
-/-- On a nonempty ground set, the constant-one insertion cost forces `α ≥ 1`. -/
+/-- Under the backwards-efficiency hypothesis for `p`, the constant-one insertion cost forces `1 ≤ α` on a nonempty ground set. -/
 public theorem BackwardsEfficient.one_le {n : ℕ} {p : PMF (Equiv.Perm (Fin n))}
     {α : ℝ} (heff : BackwardsEfficient p α) (hn : 0 < n) : 1 ≤ α := by
   have hD := (pmf_isProb p).2
@@ -1000,8 +1001,8 @@ public theorem floor_div_le_shannonEntropy {n : ℕ} {α : ℝ} {p : PMF (Equiv.
   push_cast at h
   linarith
 
-/-- For nonnegative real weights of total mass one, the theorem on the induced `PMF`
-gives the original natural-log entropy sum. -/
+/-- For nonnegative real weights of total mass one, under the expected-cost bound for every
+normalised cost at level `α`, the natural-log entropy sum satisfies `⌊n / (48 * α)⌋ ≤ ∑ π, Real.negMulLog (D π)`. -/
 public theorem floor_div_le_entropy_of_weights {n : ℕ} {α : ℝ}
     (D : Equiv.Perm (Fin n) → ℝ) (hD_nonneg : ∀ π, 0 ≤ D π) (hD_sum : ∑ π, D π = 1)
     (heff : ∀ c : Fin n → Finset (Fin n) → ℝ,

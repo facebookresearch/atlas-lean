@@ -22,7 +22,7 @@ proves that it computes the polynomial-level CRC `Cslib.CodingTheory.CRC.encode`
 An `r`-bit register value `c` holds the polynomial `regPoly r c`, in which bit `i` of `c` is the
 coefficient of `X^(r - 1 - i)`, and a reflected generator `P < 2^r` stands for the generator
 `X^r + regPoly r P` of degree `r`. An octet string stands for `bytesPoly bytes`: the octets in
-order, each least significant bit first, so bit 0 of the first octet is the leading coefficient.
+order, each least significant bit first, so bit 0 of the first octet is the coefficient of the highest power in the fixed-width encoding.
 With `g = X^r + regPoly r P`:
 
 * `regPoly_crcBit`: one step multiplies the register by `X` modulo `g`.
@@ -45,19 +45,19 @@ namespace Cslib.CodingTheory.CRC
 open Polynomial
 
 /-- The polynomial over `F₂` held by an `r`-bit reflected register `c`: bit `i` of `c` is the
-coefficient of `X^(r - 1 - i)`. Bit 0 is the leading coefficient, and the other `r - 1` bits are
+coefficient of `X^(r - 1 - i)`. Bit 0 is the coefficient of `X^(r - 1)`, the highest fixed-width slot, and the other `r - 1` bits are
 the register `c / 2` of width `r - 1`. -/
 noncomputable def regPoly : ℕ → ℕ → (ZMod 2)[X]
   | 0, _ => 0
   | r + 1, c => (if c % 2 = 1 then X ^ r else 0) + regPoly r (c / 2)
 
 /-- The polynomial over `F₂` of an octet string: the octets in order, each least significant bit
-first, so bit 0 of the first octet is the leading coefficient. -/
+first, so bit 0 of the first octet is the coefficient of the highest power in the fixed-width encoding. -/
 noncomputable def bytesPoly : List UInt8 → (ZMod 2)[X]
   | [] => 0
   | b :: bs => X ^ (8 * bs.length) * regPoly 8 b.toNat + bytesPoly bs
 
-/-- Read the low bit as the leading coefficient and recurse on the remaining bits. -/
+/-- Read the low bit as the coefficient of the highest power and recurse on the remaining bits. -/
 theorem regPoly_succ (r c : ℕ) :
     regPoly (r + 1) c = (if c % 2 = 1 then X ^ r else 0) + regPoly r (c / 2) := rfl
 
@@ -67,7 +67,7 @@ theorem regPoly_succ (r c : ℕ) :
   | zero => rfl
   | succ r ih => simp [regPoly_succ, ih]
 
-/-- Bit `i` of the register is the coefficient of `X^(r - 1 - i)`. -/
+/-- Bit `i` of the register is the coefficient of `X^(r - 1 - i)` for `i < r`; coefficients at indices `≥ r` are zero. -/
 theorem coeff_regPoly (r c j : ℕ) :
     (regPoly r c).coeff j = if j < r ∧ c.testBit (r - 1 - j) then 1 else 0 := by
   induction r generalizing c with
@@ -163,7 +163,7 @@ private theorem dvd_mod_sub (a g : (ZMod 2)[X]) : g ∣ a % g - a :=
 
 /-! ## The register computes the remainder -/
 
-/-- **One step** multiplies the register by `X` modulo the generator. -/
+/-- **One step** multiplies the register polynomial by `X` modulo the generator, for a register value below `2^r`. -/
 theorem regPoly_crcBit {r P c : ℕ} (hc : c < 2 ^ r) :
     regPoly r (crcBit P c) = X * regPoly r c % (X ^ r + regPoly r P) := by
   rw [X_mul_regPoly hc, crcBit]
@@ -174,7 +174,7 @@ theorem regPoly_crcBit {r P c : ℕ} (hc : c < 2 ^ r) :
     exact ⟨-1, by rw [regPoly_xor]; linear_combination regPoly r P * h2⟩
   · rw [zero_add, regPoly_mod]
 
-/-- Iterating `n` bit steps multiplies the register polynomial by `X^n` modulo the generator. -/
+/-- Iterating `n` bit steps multiplies the register polynomial by `X^n` modulo the generator, when the generator and starting value are below `2^r`. -/
 theorem regPoly_crcBits {r P c : ℕ} (hP : P < 2 ^ r) (hc : c < 2 ^ r) (n : ℕ) :
     regPoly r (crcBits P n c) = X ^ n * regPoly r c % (X ^ r + regPoly r P) := by
   induction n generalizing c with
@@ -205,14 +205,14 @@ private theorem regPoly_crcBits_word {r P y n : ℕ} (hP : P < 2 ^ r) (hy : y < 
       linear_combination (regPoly r P * X ^ n) * h2
     · rw [ih hy2, zero_add]
 
-/-- `n` steps after XORing an `n`-bit word `y` into the register `c`: the word enters least
+/-- `n` steps after XORing an `n`-bit word `y` into the register `c` give `(X ^ n * regPoly r c + X ^ r * regPoly n y) % (X ^ r + regPoly r P)`, when the generator and starting value are below `2^r` and `y < 2 ^ n`: the word enters least
 significant bit first. -/
 theorem regPoly_crcBits_xor {r P c y n : ℕ} (hP : P < 2 ^ r) (hc : c < 2 ^ r) (hy : y < 2 ^ n) :
     regPoly r (crcBits P n (c ^^^ y)) =
       (X ^ n * regPoly r c + X ^ r * regPoly n y) % (X ^ r + regPoly r P) := by
   rw [crcBits_xor, regPoly_xor, regPoly_crcBits hP hc, regPoly_crcBits_word hP hy, ← add_mod]
 
-/-- A byte step shifts the register polynomial and adds the shifted octet modulo the generator. -/
+/-- A byte step shifts the register polynomial and adds the shifted octet modulo the generator, when the generator and starting value are below `2^r`. -/
 theorem regPoly_crcByte {r P c : ℕ} (hP : P < 2 ^ r) (hc : c < 2 ^ r) (b : UInt8) :
     regPoly r (crcByte P c b) =
       (X ^ 8 * regPoly r c + X ^ r * regPoly 8 b.toNat) % (X ^ r + regPoly r P) :=
@@ -234,7 +234,7 @@ theorem bytesPoly_append (bs₁ bs₂ : List UInt8) :
     rw [List.cons_append, bytesPoly_cons, bytesPoly_cons, ih, List.length_append]
     ring
 
-/-- **The register over an octet string**: from the register `c`, the `k` octets of `bytes` give
+/-- **The register over an octet string**: from the register `c` below `2^r`, with generator below `2^r`, the `k` octets of `bytes` give
 `(X^(8k) · c + X^r · bytesPoly bytes) mod g`. -/
 theorem regPoly_crcReg {r P c : ℕ} (hP : P < 2 ^ r) (hc : c < 2 ^ r) (bytes : List UInt8) :
     regPoly r (crcReg P c bytes) =
@@ -251,12 +251,12 @@ theorem regPoly_crcReg {r P c : ℕ} (hP : P < 2 ^ r) (hc : c < 2 ^ r) (bytes : 
     rw [bytesPoly_cons, List.length_cons]
     linear_combination X ^ (8 * bs.length) * hq
 
-/-- From the zero register, the register is the CRC remainder `m · X^r mod g` of the message. -/
+/-- From the zero register, with generator below `2^r`, the register is the CRC remainder `m · X^r mod g` of the message. -/
 theorem regPoly_crcReg_zero {r P : ℕ} (hP : P < 2 ^ r) (bytes : List UInt8) :
     regPoly r (crcReg P 0 bytes) = bytesPoly bytes * X ^ r % (X ^ r + regPoly r P) := by
   rw [regPoly_crcReg hP (Nat.two_pow_pos r), regPoly_zero, mul_zero, zero_add, mul_comm]
 
-/-- **The register computes the CRC encoder**: the codeword of `bytesPoly bytes` for the
+/-- **The register computes the CRC encoder**: with generator below `2^r`, the codeword of `bytesPoly bytes` for the
 generator `X^r + regPoly r P` is the message shifted up by `r` followed by the register run from
 zero over `bytes`. -/
 theorem encode_bytesPoly {r P : ℕ} (hP : P < 2 ^ r) (bytes : List UInt8) :
