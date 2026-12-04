@@ -64,36 +64,54 @@ variable {α : Type*}
 
 /-- **Reverse complement of a word.** Given a letter map `c : α → α` and a word
 `x = x₀ x₁ ⋯ x_{k-1}`, written as `x : Fin k → α`, its reverse complement is the word
-`c(x_{k-1}) ⋯ c(x₁) c(x₀)`, that is, `j ↦ c (x (k - 1 - j))`. -/
+`c(x_{k-1}) ⋯ c(x₁) c(x₀)`, that is, `j ↦ c (x (k - 1 - j))`.
+
+Source: Orenstein and Shamir (2013), doi:10.1093/bioinformatics/btt230, Section 2 (reverse
+complement, palindrome, RC complete sequence). -/
 def rc (c : α → α) {k : ℕ} (x : Fin k → α) : Fin k → α := fun j => c (x j.rev)
 
 /-- **Palindromes of a given length.** For a finite alphabet `α`, a letter map `c : α → α` and a
-natural number `k`, the finset of the words `x : Fin k → α` with `rc c x = x`. -/
+natural number `k`, the finset of the words `x : Fin k → α` with `rc c x = x`.
+
+Source: Orenstein and Shamir (2013), doi:10.1093/bioinformatics/btt230, Section 2 (reverse
+complement, palindrome, RC complete sequence). -/
 def palindromes [Fintype α] [DecidableEq α] (c : α → α) (k : ℕ) : Finset (Fin k → α) :=
   Finset.univ.filter fun x => rc c x = x
 
 /-- **Reverse complement of a sequence.** A sequence with `t` windows of length `k` consists of
 the letters `u 0, …, u (t + k - 2)` of `u : ℕ → α`. Its reverse complement is the sequence
-`n ↦ c (u (t - 1 + (k - 1) - n))`, read at the same positions. -/
+`n ↦ c (u (t - 1 + (k - 1) - n))`, read at the same positions.
+
+Source: Orenstein and Shamir (2013), doi:10.1093/bioinformatics/btt230, Section 2 and
+Section 3.2 (reverse complement path). -/
 def rcSeq (c : α → α) (k t : ℕ) (u : ℕ → α) : ℕ → α := fun n => c (u (t - 1 + (k - 1) - n))
 
 /-- **Windows of a sequence.** For `u : ℕ → α` and natural numbers `k` and `t`, the list
 `[factor u k 0, …, factor u k (t - 1)]` of the `t` length-`k` windows, in order of position.
 A window is read as the edge of the de Bruijn graph of order `k - 1` from its first `k - 1`
-letters to its last `k - 1` letters. -/
+letters to its last `k - 1` letters.
+
+Source: Orenstein and Shamir (2013), doi:10.1093/bioinformatics/btt230, Section 2 (de Bruijn
+graph; the length of a sequence is its number of k-mers). -/
 def windows (k t : ℕ) (u : ℕ → α) : List (Fin k → α) := (List.range t).map (factor u k)
 
 /-- **Reverse-complement-complete sequence.** For a letter map `c : α → α` and natural numbers
 `k` and `t`, the sequence with `t` windows of length `k` read off `u : ℕ → α` is
 reverse-complement complete of order `k` when for every word `x : Fin k → α` some window
-`factor u k i` with `i < t` equals `x` or `rc c x`. -/
+`factor u k i` with `i < t` equals `x` or `rc c x`.
+
+Source: Orenstein and Shamir (2013), doi:10.1093/bioinformatics/btt230, Section 2 (reverse
+complement, palindrome, RC complete sequence). -/
 def IsRCComplete (c : α → α) (k t : ℕ) (u : ℕ → α) : Prop :=
   ∀ x : Fin k → α, ∃ i < t, factor u k i = x ∨ factor u k i = rc c x
 
 /-- **Optimal length of reverse-complement-complete sequences.** For a letter map `c : α → α`
 and a natural number `k`, the infimum `sInf {t | ∃ u, IsRCComplete c k t u}` of the numbers of
 windows of the reverse-complement-complete sequences of order `k`; it is `0` when there is no
-such sequence. -/
+such sequence.
+
+Source: Orenstein and Shamir (2013), doi:10.1093/bioinformatics/btt230, Section 2 (optimal
+RC complete sequence) and Section 3.1 (Proposition 1). -/
 noncomputable def minLength (c : α → α) (k : ℕ) : ℕ :=
   sInf {t | ∃ u : ℕ → α, IsRCComplete c k t u}
 

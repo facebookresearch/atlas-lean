@@ -56,7 +56,10 @@ open ArrayDNASynthesis (Base)
 
 /-- **Optimal length of RC complete DNA sequences.** For a natural number `k`, the least number
 of windows of a reverse-complement-complete DNA sequence of order `k` under the base complement
-`A ↔ T`, `C ↔ G`: `minLength Base.complement k`. -/
+`A ↔ T`, `C ↔ G`: `minLength Base.complement k`.
+
+Source: Orenstein and Shamir (2013), doi:10.1093/bioinformatics/btt230, Section 2 (optimal
+RC complete sequence) and Section 3.1 (Proposition 1). -/
 noncomputable def optimalLength (k : ℕ) : ℕ := minLength Base.complement k
 
 private instance instFintypeBase : Fintype Base :=
