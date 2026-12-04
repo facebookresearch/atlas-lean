@@ -22,5 +22,5 @@ $f^*(\omega)[x_0,\dots,x_k]=\omega[f(x_0),\dots,f(x_k)]$, is a form of the same 
 ## Sources
 
 - A. Kock, *Synthetic Geometry of Manifolds*, Cambridge Tracts in Mathematics 180,
-  Cambridge University Press, 2010, §3.1, the contravariant functoriality of simplicial and whisker forms; §3.3, the pullback of
-  cubical forms in (3.3.12); §2.1, Theorem 2.1.4. [Author's copy](https://users-math.au.dk/kock/SGM-final.pdf).
+  Cambridge University Press, 2010, §3.1, the contravariant functoriality of simplicial and whisker forms and, after Definition
+  3.1.3, of cubical forms, using Theorem 2.1.4. [Author's copy](https://users-math.au.dk/kock/SGM-final.pdf).
