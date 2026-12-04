@@ -46,13 +46,12 @@ exactly when its request is disjoint from every request accepted before it.
   the bidders scanned before it.
 * `exists_blocker`, `firstBlocker_spec`: a rejected bidder is blocked by an earlier winner in
   the executed scan, which therefore ranks at least as high (`blocker_outranks`).
-* `scanOrder_erase`: removing bidder `i` removes it from the scan order and leaves every other
-  bidder in place, so the run without `i` agrees with the run with `i` before `i`'s position.
+* `scanOrder_erase`: for distinct bidders, removing bidder `i` removes it from the scan order and
+  leaves every other bidder in place, so the run without `i` agrees with the run with `i` before
+  `i`'s position.
 -/
 
 @[expose] public section
-
-set_option autoImplicit false
 
 namespace Cslib.GameTheory.SingleMinded
 
@@ -66,8 +65,7 @@ variable [Field K] [LinearOrder K]
 /-! ### Ranking -/
 
 /-- **Ranking key.** The key of bidder $i$ is $b_i |b_i| / |S_i|$, where $b_i$ is its bid and
-$S_i$ its request; for a nonempty request it is the sign-preserving square of the LOS score
-$b_i / \sqrt{|S_i|}$. -/
+$S_i$ its request. -/
 def rankKey (req : ι → Finset G) (bid : ι → K) (i : ι) : K :=
   bid i * |bid i| / (req i).card
 
@@ -130,7 +128,7 @@ theorem rankKey_le_rankKey_iff_score (req : ι → Finset G) (bid : ι → ℝ) 
   rw [rankKey_eq_score_mul_abs, rankKey_eq_score_mul_abs]
   exact mul_abs_strictMono.le_iff_le
 
-/-- For a nonnegative bid and a nonempty request the ranking key is $b_i^2 / |S_i|$. -/
+/-- For a nonnegative bid the ranking key is $b_i^2 / |S_i|$. -/
 theorem rankKey_of_nonneg [IsStrictOrderedRing K] {req : ι → Finset G} {bid : ι → K} {i : ι}
     (h : 0 ≤ bid i) :
     rankKey req bid i = bid i ^ 2 / (req i).card := by
@@ -139,16 +137,13 @@ theorem rankKey_of_nonneg [IsStrictOrderedRing K] {req : ι → Finset G} {bid :
 /-! ### The scan -/
 
 /-- **Ranked insertion.** Insert bidder `a` into a list just before the first entry that it
-outranks, that is, after every entry with a strictly larger key. -/
+outranks, or at the end if it outranks none. -/
 def rankInsert (req : ι → Finset G) (bid : ι → K) (a : ι) : List ι → List ι
   | [] => [a]
   | b :: l => if Outranks req bid a b then a :: b :: l else b :: rankInsert req bid a l
 
-/-- **Scan order.** The bidders of `order` sorted by decreasing ranking key, by insertion sort
-from the back of `order`. A bidder is inserted ahead of every later bidder with an equal key, so
-the sort is stable: bidders with equal keys keep their order in `order` (`scanOrder_stable`).
-It is Mathlib's `List.insertionSort` (`scanOrder_eq_insertionSort`), written out so that
-examples evaluate in the kernel. -/
+/-- **Scan order.** The empty list scans as itself, and `a :: l` scans as the scan order of `l`
+with bidder `a` inserted by `rankInsert`. -/
 def scanOrder (req : ι → Finset G) (bid : ι → K) : List ι → List ι
   | [] => []
   | a :: l => rankInsert req bid a (scanOrder req bid l)
@@ -266,7 +261,8 @@ theorem scanOrder_erase [DecidableEq ι] {order : List ι} (hl : order.Nodup) (i
   intro a b _ _ hab hba
   exact eq_of_pair_sublist_of_pair_sublist hl (hab.2 hba.1) (hba.2 hab.1)
 
-/-- The scan order with bidder `i` splits around `i` into the scan order without `i`. -/
+/-- For a list of distinct bidders containing `i`, the scan order splits around `i` into the
+scan order without `i`, and every bidder before `i` outranks it. -/
 theorem scanOrder_erase_split [DecidableEq ι] {order : List ι} (hl : order.Nodup) {i : ι}
     (hi : i ∈ order) :
     ∃ A B, scanOrder req bid order = A ++ i :: B ∧ scanOrder req bid (order.erase i) = A ++ B ∧
@@ -477,8 +473,8 @@ theorem before_spec {l : List ι} {i : ι} (h : i ∈ l) :
       · rw [hb, List.mem_cons, not_or]
         exact ⟨fun e => hc e.symm, hn⟩
 
-/-- **First blocking winner.** Among the winners scanned before bidder `i` in the list `l`,
-the first whose request meets the request of `i`, if any. -/
+/-- **First blocking winner.** Among the winners of the scan of `before l i`, the bidders of `l`
+before the first occurrence of `i`, the first whose request meets the request of `i`, if any. -/
 def firstBlocker (l : List ι) (i : ι) : Option ι :=
   (scanFrom req ∅ (before l i)).find? fun w => !decide (Disjoint (req i) (req w))
 
@@ -628,7 +624,8 @@ theorem winners_congr {req' : ι → Finset G} {bid' : ι → K}
   rw [scanOrder_congr req bid hreq hbid]
   exact scanFrom_congr req _ fun j hj => hreq j (mem_scanOrder.mp hj)
 
-/-- The run without bidder `i` does not depend on the report of `i`. -/
+/-- For a list of distinct bidders, the run without bidder `i` does not depend on the report of
+`i`. -/
 theorem winners_erase_update {order : List ι} (hl : order.Nodup) (i : ι) (S : Finset G) (b : K) :
     winners (Function.update req i S) (Function.update bid i b) (order.erase i) =
       winners req bid (order.erase i) := by
