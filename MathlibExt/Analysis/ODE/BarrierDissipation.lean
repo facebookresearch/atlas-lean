@@ -25,9 +25,9 @@ Three elementary tools for the long-time behaviour of solutions of differential 
 
 ## Main results
 
-* `eventually_le_of_deriv_le`, `eventually_ge_of_deriv_ge`: if `f' ≤ -c < 0` wherever `f ≥ L`
-  (resp. `f' ≥ c > 0` wherever `f ≤ L`) after some time, then eventually `f ≤ L`
-  (resp. `L ≤ f`).
+* `eventually_le_of_deriv_le`, `eventually_ge_of_deriv_ge`: if `f` is differentiable after a
+  time `t₀` and `f' ≤ -c < 0` wherever `f ≥ L` (resp. `f' ≥ c > 0` wherever `f ≤ L`) after `t₀`,
+  then eventually `f ≤ L` (resp. `L ≤ f`).
 * `tendsto_zero_of_dissipation`: if an antitone function bounded below drops at a uniform rate
   on every interval where `g ≥ ε`, and `g ≥ 0` grows at most linearly, then `g → 0`.
 * `hasDerivAt_extend`: a curve with derivatives within `[0, ∞)` on `[0, ∞)`, continued linearly

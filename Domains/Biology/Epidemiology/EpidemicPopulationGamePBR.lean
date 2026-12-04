@@ -14,9 +14,12 @@ public import Domains.Biology.Epidemiology.EpidemicPopulationGamePBR.LocalStabil
 # Convergence of the SIRS epidemic population game under perturbed best response dynamics
 
 The closed loop of a normalized SIRS epidemic model, a population following the perturbed best
-response dynamics and a planner's payoff mechanism
-(`Domains.Biology.Epidemiology.EpidemicPopulationGamePBR.Model`) converges to the planner's
-target, and with the logit rule it is locally exponentially stable for a small constant `υ`.
+response dynamics of an admissible perturbation and a planner's payoff mechanism
+(`Domains.Biology.Epidemiology.EpidemicPopulationGamePBR.Model`), with positive rates `β⃗ᵢ`, `γ`,
+`ω` and gains `κ`, `υ`, and a target `β̄` strictly between two strategy rates, converges to the
+planner's target from every initial state with `I(0) > 0` and `x(0)` in the simplex whose mean
+transmission rate stays above some `𝓑_min > σ`. With the logit rule and `σ < β̄`, its
+equilibrium is locally exponentially stable when the constant `υ` is small.
 
 ## Main definitions
 
@@ -24,9 +27,10 @@ target, and with the logit rule it is locally exponentially stable for a small c
 
 ## Main results
 
-* `convergence_and_local_rate`: global convergence of every solution with `𝓑 ≥ 𝓑_min > σ`, its
-  consequence for a feasible (in particular an optimal) design, and local exponential stability
-  for the logit rule and small `υ`.
+* `convergence_and_local_rate`: under the conditions above, the global convergence of every
+  solution with `I(0) > 0`, `x(0)` in the simplex and `𝓑 ≥ 𝓑_min > σ`, its consequence for a
+  feasible (in particular an optimal) design with costs continuous at its `I*`, and the local
+  exponential stability of the equilibrium for the logit rule, `σ < β̄` and small `υ`.
 
 ## References
 

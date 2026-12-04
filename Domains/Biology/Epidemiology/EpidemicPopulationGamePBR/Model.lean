@@ -51,10 +51,11 @@ planner sets the rewards `r = q β⃗ + r̄ + c̃(I) - c̃(Ī)` through the stat
 `tendsto_of_isSolution` is the convergence statement, item 1 of
 `Domains.Biology.Epidemiology.EpidemicPopulationGamePBR.convergence_and_local_rate`. Its proof
 follows the source's Lyapunov function, the δ-storage function of the population dynamics over
-`κ` plus the storage function of the epidemic part in the variables `𝓑 I`, `𝓑 R` and `𝓑`; it is
-nonincreasing along solutions. A dissipation argument (`tendsto_zero_of_dissipation`) then
-gives `I - Î → 0`, `R - R̂ → 0` and the convergence of the δ-storage to `0`, and barrier
-arguments (`eventually_le_of_deriv_le`) bound `q` and give `q → q̄`. LaSalle's invariance
+`κ` plus the storage function of the epidemic part in the variables `𝓑 I`, `𝓑 R` and `𝓑`; under
+the hypotheses of item 1 it is nonincreasing along solutions at positive times. A dissipation
+argument (`tendsto_zero_of_dissipation`) then gives `I - Î → 0`, `R - R̂ → 0` and the
+convergence of the δ-storage to `0`, and barrier arguments (`eventually_le_of_deriv_le`) bound
+`q` and give `q → q̄`. LaSalle's invariance
 principle is not used, and neither does the source's proof (Appendix B) use it.
 
 ## References

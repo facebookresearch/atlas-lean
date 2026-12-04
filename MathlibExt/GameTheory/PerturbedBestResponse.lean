@@ -45,9 +45,10 @@ the values of `Q` on `int 𝕏`.
 
 ## Main results
 
-* `choice_spec`, `eq_choice`: for an admissible perturbation the maximizer exists, lies in
-  `int 𝕏`, and is unique.
-* `exists_forall_le_perturbation`: an admissible perturbation is bounded below on `int 𝕏`.
+For an admissible perturbation `Q` with choice function `C = choice Q`:
+
+* `choice_spec`, `eq_choice`: the maximizer exists, lies in `int 𝕏`, and is unique.
+* `exists_forall_le_perturbation`: `Q` is bounded below on `int 𝕏`.
 * `exists_le_choice`: payoffs in a bounded set have choices in a compact subset of `int 𝕏`.
 * `continuous_choice`: the choice function is continuous.
 * `choice_add_const`: adding a constant to every payoff does not change the choice.
@@ -55,14 +56,17 @@ the values of `Q` on `int 𝕏`.
 * `strictMono_dotProduct_choice`: for a nonconstant vector `β`, `q ↦ β ⬝ᵥ C(q β + p₀)` is strictly
   increasing; `dotProduct_choice_bounds` bounds `β ⬝ᵥ C(q β + p₀)` against `β ⬝ᵥ z` for
   `z ∈ int 𝕏`, up to `K / |q|`.
-* `storage_nonneg`, `storage_eq_zero_iff`, `storage_le`, `hasDerivWithinAt_storage`,
-  `exists_le_storage`: the `δ`-storage function `S(x, p) = (C(p) ⬝ᵥ p - Q(C(p))) - (x ⬝ᵥ p - Q x)`
-  of the perturbed best response dynamics `ẋ = C(p) - x`, which bounds the distance from `x` to
-  `C(p)` from below away from the boundary.
-* `isAdmissiblePerturbation_entropy`, `choice_entropy`: the logit rule, `Q z = μ ∑ zᵢ log zᵢ`,
-  whose choice is the softmax of `p / μ`; `hasDerivAt_dotProduct_softmax` and
-  `exists_lipschitz_softmax` give its derivative and local Lipschitz bound along a ramp
-  `q ↦ q β + p₀`.
+* `storage_nonneg`, `storage_eq_zero_iff`, `storage_le`, `hasDerivWithinAt_storage`: the
+  `δ`-storage function `S(x, p) = (C(p) ⬝ᵥ p - Q(C(p))) - (x ⬝ᵥ p - Q x)` of the perturbed best
+  response dynamics `ẋ = C(p) - x`; `exists_le_storage`: for bounded payoffs, `S(x, p)` is
+  bounded below by a positive constant at states away from the boundary and from `C(p)`.
+
+Moreover:
+
+* `isAdmissiblePerturbation_entropy`, `choice_entropy`: for `μ > 0` the entropy perturbation
+  `Q z = μ ∑ zᵢ log zᵢ` is admissible, and its choice, the logit rule, is the softmax of `p / μ`;
+  `hasDerivAt_dotProduct_softmax` (for `μ ≠ 0`) and `exists_lipschitz_softmax` give the
+  derivative and a local Lipschitz bound of the softmax choice along a ramp `q ↦ q β + p₀`.
 * `exists_mem_simplexInterior_lt_dotProduct`: `b < v ⬝ᵥ z` for some `z ∈ int 𝕏` when `b < v j`
   for some `j`.
 

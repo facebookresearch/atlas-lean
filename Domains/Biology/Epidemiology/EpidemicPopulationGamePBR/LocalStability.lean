@@ -26,20 +26,22 @@ import Mathlib.Analysis.Calculus.Deriv.Prod
 # Local exponential stability of the SIRS epidemic population game under the logit rule
 
 For the logit rule, the choice function of the entropy perturbation `Q z = μ ∑ zᵢ log zᵢ`, the
-closed loop of `Domains.Biology.Epidemiology.EpidemicPopulationGamePBR.Model` is locally
-exponentially stable at its equilibrium `(Ī, R̄, q̄, x̄)` when the constant `υ` of the planner's
-dynamics is small (`locallyExpStable_logit`, item 3 of
+closed loop of `Domains.Biology.Epidemiology.EpidemicPopulationGamePBR.Model`, with `μ > 0`,
+positive rates `β⃗ᵢ`, `γ`, `ω` and gain `κ`, and a target `β̄ > σ` strictly between two strategy
+rates, is locally exponentially stable at its equilibrium `(Ī, R̄, q̄, x̄)` when the constant `υ`
+of the planner's dynamics is small (`locallyExpStable_logit`, item 3 of
 `Domains.Biology.Epidemiology.EpidemicPopulationGamePBR.convergence_and_local_rate`).
 
 ## Implementation notes
 
 The population state enters the other equations only through `𝓑 = β⃗ ⬝ᵥ x`, so `(I, R, q, 𝓑)`
 solves a closed system of four equations. Its Jacobian `A` at the equilibrium is the source's
-matrix; with `k = η (β̄ - σ)` and the slope `f = (∑ β⃗ᵢ² x̄ᵢ - β̄²) / μ > 0` of
-`q ↦ β⃗ ⬝ᵥ C(q β⃗ + p₀)` at `q̄`, its characteristic polynomial is
-`λ⁴ + c₁ λ³ + c₂ λ² + c₃ λ + c₄` with `c₄ = f κ υ² k (ω + γ)`. The Routh–Hurwitz criterion for
-quartics (`MathlibExt.Biology.Biophysics.HodgkinHuxleyCurrent.re_neg_of_quartic_eq_zero`) makes
-`A` Hurwitz for `0 < υ² < υ₀²`, with an explicit threshold `υ₀²` depending on `γ`, `ω`, `κ`, `σ`,
+matrix; with `k = η (β̄ - σ)` and the slope `f = (∑ β⃗ᵢ² x̄ᵢ - β̄²) / μ` of
+`q ↦ β⃗ ⬝ᵥ C(q β⃗ + p₀)` at `q̄`, which is positive as `β⃗` is not constant, its characteristic
+polynomial is `λ⁴ + c₁ λ³ + c₂ λ² + c₃ λ + c₄` with `c₄ = f κ υ² k (ω + γ)`. Under the conditions
+above, the Routh–Hurwitz criterion for quartics
+(`MathlibExt.Biology.Biophysics.HodgkinHuxleyCurrent.re_neg_of_quartic_eq_zero`) makes `A`
+Hurwitz for `0 < υ² < υ₀²`, with an explicit threshold `υ₀²` depending on `γ`, `ω`, `κ`, `σ`,
 `β̄` and `f`. Linearized stability
 (`MathlibExt.Analysis.ODE.LinearizedStability.globalSolution_decay_of_hasFDerivAt`) gives the
 exponential decay of `(I, R, q, 𝓑)`, and the decay of `x` follows from
