@@ -116,6 +116,30 @@ theorem coverageNumber_two_one :
     · simp only [Set.mem_ofPred_eq, p2] at hk; norm_num at hk
     · omega
 
+example : coverageNumber 3 2 (1 / 2) = 2 := by
+  have p0 : coverProb 3 2 0 = 0 := by
+    rw [coverProb, Cslib.Bioinformatics.Assembly.LanderWaterman.normalizedCount]
+    rw [show (Finset.univ.filter fun T : Fin 0 → Fin (3 - 2 + 1) =>
+      Covers (n := 3) 2 T).card = 0 by decide]
+    norm_num
+  have p1 : coverProb 3 2 1 = 0 := by
+    rw [coverProb, Cslib.Bioinformatics.Assembly.LanderWaterman.normalizedCount]
+    rw [show (Finset.univ.filter fun T : Fin 1 → Fin (3 - 2 + 1) =>
+      Covers (n := 3) 2 T).card = 0 by decide]
+    norm_num
+  have p2 : coverProb 3 2 2 = 1 / 2 := by
+    rw [coverProb, Cslib.Bioinformatics.Assembly.LanderWaterman.normalizedCount]
+    rw [show (Finset.univ.filter fun T : Fin 2 → Fin (3 - 2 + 1) =>
+      Covers (n := 3) 2 T).card = 2 by decide]
+    norm_num
+  unfold coverageNumber
+  refine le_antisymm (Nat.sInf_le (by simp only [Set.mem_ofPred_eq, p2]; norm_num))
+    (le_csInf ⟨2, by simp only [Set.mem_ofPred_eq, p2]; norm_num⟩ fun k hk => ?_)
+  rcases k with _ | _ | k
+  · simp only [Set.mem_ofPred_eq, p0] at hk; norm_num at hk
+  · simp only [Set.mem_ofPred_eq, p1] at hk; norm_num at hk
+  · omega
+
 /-! ### Uniform probabilities -/
 
 example : prob {ω : Outcome Bool 1 1 1 | ω.1 0 = true} = 1 / 2 := by
@@ -158,6 +182,16 @@ example : ¬ IsCorruption (2 / 5) ((![0, 1, 1], ![1]) : Outcome (Fin 2) 3 2 1) !
   have hr : read ((![0, 1, 1], ![1]) : Outcome (Fin 2) 3 2 1) 0 = [1, 1] := by decide
   simp only [Matrix.cons_val_fin_one, hr, editDist_one_one_one_zero] at h0
   norm_num at h0
+
+example :
+    ¬ IsCorruption 0 ((![0, 1, 1], ![0, 1]) : Outcome (Fin 2) 3 2 2) ![[0, 1], [0, 0]] := by
+  intro h
+  have h1 := h 1
+  have hr : read ((![0, 1, 1], ![0, 1]) : Outcome (Fin 2) 3 2 2) 1 = [1, 1] := by decide
+  have hne : editDist ([1, 1] : List (Fin 2)) [0, 0] ≠ 0 :=
+    fun h0 => absurd (editDist_eq_zero_iff.1 h0) (by decide)
+  simp only [hr, Matrix.cons_val_one, Matrix.cons_val_fin_one, zero_mul] at h1
+  exact hne (by exact_mod_cast le_antisymm h1 (Nat.cast_nonneg _))
 
 example : received (![[0], [1], [0]] : Fin 3 → List (Fin 2)) = {[0], [0], [1]} := by decide
 
@@ -279,6 +313,41 @@ example : IsApproxReconstruction Bool (fun _ => 1) (fun _ => 1) 1 (1 / 2) 1 fun 
     rw [sub_self, prob]
     positivity
 
+example : IsApproxReconstruction Bool (fun _ => 2) (fun _ => 3) (1 / 4) 4 0
+    fun n M => if M.card = 3 ∧ ∀ w ∈ M, w.length = 2 then []
+      else List.replicate (4 * n) true := by
+  refine (eventually_ge_atTop 2).mono fun n hn => ?_
+  have hS : {ω : Outcome Bool n 2 3 | Succeeds (1 / 4) 4 (fun M =>
+      if M.card = 3 ∧ ∀ w ∈ M, w.length = 2 then [] else List.replicate (4 * n) true) ω} =
+        Set.univ := by
+    refine Set.eq_univ_of_forall fun ω R hR => ?_
+    have hRi : ∀ i, R i = read ω i := fun i => by
+      have h := hR i
+      have hlt : (editDist (read ω i) (R i) : ℝ) < 1 := by push_cast at h; linarith
+      have h0 : editDist (read ω i) (R i) = 0 :=
+        Nat.lt_one_iff.1 (by exact_mod_cast hlt)
+      exact (editDist_eq_zero_iff.1 h0).symm
+    have hlen : ∀ i, (R i).length = 2 := fun i => by
+      rw [hRi, Domains.Biology.ComputationalBiology.CorruptedReadAssembly.read]
+      refine length_window ?_
+      rw [sequenceOf, List.length_ofFn]
+      have := (ω.2 i).isLt
+      omega
+    have hcard : (received R).card = 3 := by simp [received]
+    have hall : ∀ w ∈ received R, w.length = 2 := by
+      intro w hw
+      simp only [received, Multiset.mem_map, Finset.mem_val, Finset.mem_univ, true_and] at hw
+      obtain ⟨i, rfl⟩ := hw
+      exact hlen i
+    beta_reduce
+    split_ifs with hc
+    · rw [editDist_nil_right, sequenceOf, List.length_ofFn]
+      norm_num
+    · exact absurd ⟨hcard, hall⟩ hc
+  rw [hS, prob, Nat.card_univ, Nat.card_eq_fintype_card,
+    div_self (Nat.cast_ne_zero.2 Fintype.card_ne_zero)]
+  norm_num
+
 /-- **Only large sequence lengths count.** The algorithm that outputs `[true]` for sequences of
 length `0` and the empty word otherwise is an approximate reconstruction algorithm for error rate
 `1` with approximation factor `1` and failure probability `0`, although it fails for `n = 0`.
@@ -367,5 +436,8 @@ example : readLength 1 8 ≠ 3 := by
     pow_lt_pow_left₀ Real.exp_one_gt_d9 (by norm_num) (by norm_num)
   norm_num at h₂ hle
   linarith
+
+example : readLength 0 8 = 0 := by
+  simp [readLength]
 
 end DomainsTest.Biology.ComputationalBiology.CorruptedReadAssembly
