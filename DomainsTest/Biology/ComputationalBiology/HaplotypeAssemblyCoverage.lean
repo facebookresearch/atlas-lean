@@ -518,4 +518,25 @@ private theorem exp_neg_halfDivergence_quarter : Real.exp (-halfDivergence (1 / 
 example : parity ![true, false, true] = parity ![false, true, false] :=
   parity_eq_parity_iff.2 (Or.inr (by decide))
 
+/-- Coverage `1/2` is not the noiseless optimal coverage: coverage `3/4` does not suffice. -/
+example : ¬ IsOptimalCoverage 0 (1 / 2) := by
+  intro h
+  obtain ⟨-, h2⟩ := h (1 / 4) (by norm_num) (by norm_num)
+  have h1 := eventually_not_suffices (p := 0) (c := 1 / 2 + 1 / 4) (ε := 1 / 4) le_rfl zero_le_one
+    (by norm_num [theta]) (by norm_num)
+  obtain ⟨n, hn⟩ := (h1.and h2).exists
+  exact hn.1 hn.2
+
+/-- Under parity `false` the read type `(false, true)` disagrees and has rate `(3/16) log 3`. -/
+example : (blockRate (1 / 4) 1 3 false (false, true) : ℝ) = Real.log 3 * (3 / 16) := by
+  have h3 : (0 : ℝ) ≤ Real.log 3 := Real.log_nonneg (by norm_num)
+  rw [blockRate, perPairRate, NNReal.coe_mul, Real.coe_toNNReal _ (by positivity)]
+  norm_num [theta]
+
+/-- The calls `(true, true)` report parity `false`. -/
+example : parityCount (fun ab => if ab = (true, true) then 1 else 0) false = 1 := by decide
+
+/-- Parities `(true, true)` give the haplotype `(false, true, false)`. -/
+example : ofParities (n := 3) ![true, true] = ![false, true, false] := by decide
+
 end DomainsTest.Biology.ComputationalBiology.HaplotypeAssemblyCoverage
