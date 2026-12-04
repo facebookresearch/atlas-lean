@@ -37,6 +37,7 @@ into detail.
 
 ## Records and guides
 
+- [Natural language processing](teaching/natural-language-processing.md): an upper-division course on predicting words, decoding tags, parsing spans and scoring held-out text.
 - [Undergraduate biological engineering](teaching/biological-engineering-undergraduate.md): eight semesters from molecular balances to a bead-image measurement and a passive tracer design project.
 - [provenance/](provenance/): where moved or reused code came from.
 - [teaching/](teaching/): teaching examples, and reading guides that map
