@@ -1,0 +1,25 @@
+# Edge homotopy categories
+
+Two-truncated simplex data, parallel-edge homotopy, quotient category structures, and functors determined by vertices and edges.
+
+- [Truncated simplicial set](truncated-simplicial-set.md)
+- [Truncation of a simplicial set](simplicial-set-truncation.md)
+- [An edge with specified endpoints](edge-in-truncated-simplicial-set.md)
+- [A triangle with specified edges](composition-triangle.md)
+- [Two-truncated quasi-category](two-truncated-quasi-category.md)
+- [Homotopy of parallel edges with the target edge degenerate](parallel-edge-homotopy.md)
+- [The setoid of parallel edge homotopy](parallel-edge-homotopy-setoid.md)
+- [Composition triangles give a well-defined edge homotopy class](edge-class-composition-independence.md)
+- [The object type of the edge homotopy category](edge-homotopy-category-object-type.md)
+- [Morphisms in the edge homotopy category](edge-homotopy-category-morphism-type.md)
+- [The edge homotopy category](edge-homotopy-category.md)
+- [Two-truncated completion data of a quasi-category](quasi-category-has-two-truncated-completion-data.md)
+- [Constructing a functor from the edge homotopy category](edge-homotopy-category-functor-constructor.md)
+- [Functors from the edge homotopy category are determined on edges](edge-homotopy-category-functor-extensionality.md)
+- [Constructing a functor from the native path homotopy category](path-homotopy-category-functor-constructor.md)
+- [Functors from the native path homotopy category are determined on edges](path-homotopy-category-functor-extensionality.md)
+- [A triangle gives composition in the edge homotopy category](edge-homotopy-category-triangle-composition.md)
+- [A factorization of edge classes supplies a triangle](triangle-from-edge-class-factorization.md)
+- [A triangle gives composition in the path homotopy category](path-homotopy-category-triangle-composition.md)
+- [Every edge-category morphism is represented by an edge](edge-homotopy-category-edge-representatives.md)
+- [Equality of edge classes is parallel-edge homotopy](edge-class-equality-criterion.md)
