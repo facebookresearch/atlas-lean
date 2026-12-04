@@ -367,4 +367,11 @@ example : ¬ IsDSIC auction winQ firstPriceT := by unfold IsDSIC; decide +kernel
 example : (matrix dsicReq auction *ᵥ encode winQ secondPriceT)
     (.inr (.inr (.inr (.inl ⟨1, fun _ => 1, 0⟩)))) = 0 := by decide +kernel
 
+/-- Signed weights of zero total are not a null prior fiber: the weighted truthful utility can
+be negative even when the deviation utilities vanish identically. -/
+example : (∑ b : Bool, (if b then -1 else 1 : ℚ)) = 0 ∧
+    ¬ (∑ b : Bool, (if b then -1 else 1 : ℚ) * 0) ≤
+      ∑ b : Bool, (if b then -1 else 1 : ℚ) * (if b then 1 else 0) := by
+  norm_num [Fintype.sum_bool]
+
 end MathlibExtTest.FiniteSynthesisLP
