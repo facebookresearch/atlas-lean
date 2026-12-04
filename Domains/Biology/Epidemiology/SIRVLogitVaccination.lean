@@ -1128,4 +1128,238 @@ private theorem dfe_unstable (hA : 0 < p.A) (hd : 0 < p.d) (hq0 : 0 ≤ p.q) (hq
       linarith [h1.2]
     linarith [hgrow t₁ ht₁pos]
 
+/-! ### Theorem 2: the endemic equilibrium -/
+
+-- The infection coefficient `c = β / (A / d)^q` on the face `N = A / d`.
+private noncomputable def coef (p : Params) : ℝ := p.β / (p.A / p.d) ^ p.q
+
+-- `h(I) = A - (r + d) I - (r + d) (d + ϕ s(c I - α)) / c`: at an equilibrium with `I > 0`,
+-- `S = (r + d) / c` and `h(I) = 0`.
+private noncomputable def endemicFun (p : Params) (I : ℝ) : ℝ :=
+  p.A - (p.r + p.d) * I - (p.r + p.d) * (p.d + p.ϕ * vaccProb p.k (coef p * I - p.α)) / coef p
+
+-- The endemic state with infected number `I`.
+private noncomputable def endemicEq (p : Params) (I : ℝ) : Fin 4 → ℝ :=
+  ![(p.r + p.d) / coef p, I, p.r * I / p.d,
+    p.ϕ * ((p.r + p.d) / coef p) * vaccProb p.k (coef p * I - p.α) / p.d]
+
+private theorem coef_pos_of_one_lt_R0 (hA : 0 < p.A) (hd : 0 < p.d) (hϕ : 0 ≤ p.ϕ)
+    (hr : 0 ≤ p.r) (hR : 1 < R0 p) : 0 < coef p := by
+  have hQ : 0 < (p.A / p.d) ^ p.q := rpow_pos_of_pos (div_pos hA hd) _
+  have hS := dfe_zero_pos hA hd hϕ
+  have hrd : 0 < p.r + p.d := by linarith
+  rw [R0_eq_div, lt_div_iff₀ (by positivity), one_mul] at hR
+  have hβ : 0 < p.β := by
+    by_contra h
+    push Not at h
+    nlinarith [mul_nonpos_of_nonpos_of_nonneg h hS.le]
+  exact div_pos hβ hQ
+
+private theorem continuous_endemicFun (p : Params) : Continuous (endemicFun p) := by
+  unfold endemicFun vaccProb
+  fun_prop
+
+private theorem strictAnti_endemicFun (hd : 0 < p.d) (hk : 0 ≤ p.k) (hϕ : 0 ≤ p.ϕ)
+    (hr : 0 ≤ p.r) (hc : 0 < coef p) : StrictAnti (endemicFun p) := by
+  intro I I' h
+  have hrd : 0 < p.r + p.d := by linarith
+  have hσ : vaccProb p.k (coef p * I - p.α) ≤ vaccProb p.k (coef p * I' - p.α) :=
+    vaccProb_mono hk (by nlinarith)
+  have h1 : (p.r + p.d) * (p.d + p.ϕ * vaccProb p.k (coef p * I - p.α)) / coef p ≤
+      (p.r + p.d) * (p.d + p.ϕ * vaccProb p.k (coef p * I' - p.α)) / coef p := by
+    gcongr
+  simp only [endemicFun]
+  nlinarith
+
+-- When `R₀ > 1`, `h` has a zero in `(0, A / (r + d))`.
+private theorem exists_endemicFun_eq_zero (hA : 0 < p.A) (hd : 0 < p.d) (hϕ : 0 ≤ p.ϕ)
+    (hr : 0 ≤ p.r) (hR : 1 < R0 p) :
+    ∃ I, 0 < I ∧ I < p.A / (p.r + p.d) ∧ endemicFun p I = 0 := by
+  have hc := coef_pos_of_one_lt_R0 hA hd hϕ hr hR
+  have hrd : 0 < p.r + p.d := by linarith
+  have hD := dfe_denom_pos (p := p) hd hϕ
+  have hQ : 0 < (p.A / p.d) ^ p.q := rpow_pos_of_pos (div_pos hA hd) _
+  have h0 : 0 < endemicFun p 0 := by
+    rw [R0_eq_div, lt_div_iff₀ (by positivity), one_mul] at hR
+    simp only [endemicFun, mul_zero, zero_sub, sub_zero]
+    simp only [dfe, Matrix.cons_val_zero] at hR
+    have hR' : (p.r + p.d) * (p.d + p.ϕ * vaccProb p.k (-p.α)) < coef p * p.A := by
+      rw [coef]
+      rw [mul_div_assoc', lt_div_iff₀ hD] at hR
+      rw [div_mul_eq_mul_div, lt_div_iff₀ hQ]
+      nlinarith
+    rw [sub_pos, div_lt_iff₀ hc]
+    linarith
+  have hb : endemicFun p (p.A / (p.r + p.d)) < 0 := by
+    have hσ := vaccProb_pos p.k (coef p * (p.A / (p.r + p.d)) - p.α)
+    simp only [endemicFun]
+    rw [mul_div_cancel₀ _ hrd.ne']
+    have : 0 < (p.r + p.d) * (p.d + p.ϕ * vaccProb p.k (coef p * (p.A / (p.r + p.d)) - p.α)) /
+        coef p := by positivity
+    linarith
+  have hab : (0 : ℝ) ≤ p.A / (p.r + p.d) := by positivity
+  obtain ⟨I, hI, hIz⟩ := intermediate_value_Icc' hab (continuous_endemicFun p).continuousOn
+    ⟨hb.le, h0.le⟩
+  refine ⟨I, ?_, ?_, hIz⟩
+  · rcases hI.1.eq_or_lt with h | h
+    · rw [← h] at hIz; linarith
+    · exact h
+  · rcases hI.2.eq_or_lt with h | h
+    · rw [h] at hIz; linarith
+    · exact h
+
+private theorem endemicEq_zero (I : ℝ) : endemicEq p I 0 = (p.r + p.d) / coef p := rfl
+private theorem endemicEq_one (I : ℝ) : endemicEq p I 1 = I := rfl
+private theorem endemicEq_two (I : ℝ) : endemicEq p I 2 = p.r * I / p.d := rfl
+private theorem endemicEq_three (I : ℝ) :
+    endemicEq p I 3 = p.ϕ * ((p.r + p.d) / coef p) * vaccProb p.k (coef p * I - p.α) / p.d :=
+  rfl
+
+private theorem total_endemicEq (hd : 0 < p.d) (hc : 0 < coef p) {I : ℝ}
+    (hI : endemicFun p I = 0) : total (endemicEq p I) = p.A / p.d := by
+  simp only [endemicFun] at hI
+  rw [total, endemicEq_zero, endemicEq_one, endemicEq_two, endemicEq_three, eq_div_iff hd.ne']
+  field_simp at hI ⊢
+  linear_combination (-1 : ℝ) * hI
+
+private theorem field_endemicEq (hd : 0 < p.d) (hc : 0 < coef p) {I : ℝ}
+    (hI : endemicFun p I = 0) : field p (endemicEq p I) = 0 := by
+  have htot := total_endemicEq hd hc hI
+  have hβ : p.β ≠ 0 := by
+    intro h
+    simp [coef, h] at hc
+  have hQ : (p.A / p.d) ^ p.q ≠ 0 := by
+    intro h
+    simp [coef, h] at hc
+  have hinc : incidenceAt p (p.A / p.d) (endemicEq p I) = (p.r + p.d) * I := by
+    rw [incidenceAt, endemicEq_zero, endemicEq_one, coef]
+    field_simp
+  have hpay : payoffAt p (p.A / p.d) (endemicEq p I) = coef p * I - p.α := by
+    rw [payoffAt, endemicEq_one, coef]
+    ring
+  have h0 : field p (endemicEq p I) 0 = 0 := by
+    rw [field_zero_eq, htot, hinc, hpay, endemicEq_zero]
+    simp only [endemicFun] at hI
+    field_simp at hI ⊢
+    linear_combination hI
+  have h1 : field p (endemicEq p I) 1 = 0 := by
+    have : field p (endemicEq p I) 1 = incidenceAt p (p.A / p.d) (endemicEq p I) -
+        (p.r + p.d) * endemicEq p I 1 := by rw [← htot]; rfl
+    rw [this, hinc, endemicEq_one, sub_self]
+  have h2 : field p (endemicEq p I) 2 = 0 := by
+    rw [field_two_eq, endemicEq_one, endemicEq_two]
+    field_simp
+    ring
+  have h3 : field p (endemicEq p I) 3 = 0 := by
+    rw [field_three_eq, htot, hpay, endemicEq_zero, endemicEq_three]
+    field_simp
+    ring
+  ext i
+  fin_cases i
+  exacts [h0, h1, h2, h3]
+
+-- If `R₀ > 1`, there is a unique endemic equilibrium in `Γ`, and it is locally exponentially
+-- stable.
+private theorem endemic_main (hA : 0 < p.A) (hd : 0 < p.d) (hk : 0 ≤ p.k) (hϕ : 0 ≤ p.ϕ)
+    (hr : 0 ≤ p.r) (hR : 1 < R0 p) :
+    ∃ E, E ∈ region p ∧ 0 < E 1 ∧ field p E = 0 ∧
+      (∀ y ∈ region p, 0 < y 1 → field p y = 0 → y = E) ∧
+      ∃ δ C μ : ℝ, 0 < δ ∧ 0 < C ∧ 0 < μ ∧ ∀ x₀ : Fin 4 → ℝ, ‖x₀ - E‖ < δ →
+        (∃ x, x 0 = x₀ ∧ IsSolution p x) ∧
+        ∀ x, IsSolution p x → x 0 = x₀ → ∀ t, 0 ≤ t →
+          ‖x t - E‖ ≤ C * exp (-(μ * t)) * ‖x₀ - E‖ := by
+  have hc := coef_pos_of_one_lt_R0 hA hd hϕ hr hR
+  have hrd : 0 < p.r + p.d := by linarith
+  have hAd : 0 < p.A / p.d := div_pos hA hd
+  have hQ : 0 < (p.A / p.d) ^ p.q := rpow_pos_of_pos hAd _
+  obtain ⟨I, hI0, -, hIz⟩ := exists_endemicFun_eq_zero hA hd hϕ hr hR
+  set E := endemicEq p I with hE
+  have htot := total_endemicEq hd hc hIz
+  have hfield := field_endemicEq hd hc hIz
+  have hσ := vaccProb_pos p.k (coef p * I - p.α)
+  have hE0 : 0 < E 0 := by rw [hE, endemicEq_zero]; positivity
+  have hE1 : E 1 = I := rfl
+  have hΓ : E ∈ region p := by
+    refine ⟨fun i => ?_, htot.le⟩
+    fin_cases i
+    · exact hE0.le
+    · exact hI0.le
+    · show 0 ≤ p.r * I / p.d; positivity
+    · show 0 ≤ p.ϕ * ((p.r + p.d) / coef p) * vaccProb p.k (coef p * I - p.α) / p.d
+      positivity
+  refine ⟨E, hΓ, hI0, hfield, ?_, ?_⟩
+  · -- uniqueness
+    intro y hyΓ hy1 hy
+    have hNy := total_eq_of_field_eq_zero hd hy
+    have h0 : field p y 0 = 0 := by rw [hy]; rfl
+    have h1 : field p y 1 = 0 := by rw [hy]; rfl
+    have h2 : field p y 2 = 0 := by rw [hy]; rfl
+    have h3 : field p y 3 = 0 := by rw [hy]; rfl
+    rw [field_one_eq, hNy] at h1
+    have hc1 : coef p * y 0 = p.r + p.d := by
+      have := (mul_eq_zero.1 h1).resolve_right hy1.ne'
+      rw [coef]
+      linarith [show p.β / (p.A / p.d) ^ p.q * y 0 = p.β * y 0 / (p.A / p.d) ^ p.q by ring]
+    have hy0 : y 0 = (p.r + p.d) / coef p := by
+      field_simp
+      linarith
+    have hpay : payoffAt p (p.A / p.d) y = coef p * y 1 - p.α := by
+      simp only [payoffAt, coef]
+      ring
+    have hinc : incidenceAt p (p.A / p.d) y = (p.r + p.d) * y 1 := by
+      rw [incidenceAt, ← hc1, coef]
+      ring
+    rw [field_zero_eq, hNy, hinc, hpay] at h0
+    have hzero : endemicFun p (y 1) = 0 := by
+      simp only [endemicFun]
+      rw [hy0] at h0
+      field_simp at h0 ⊢
+      linear_combination h0
+    have hyI : y 1 = I :=
+      (strictAnti_endemicFun hd hk hϕ hr hc).injective (hzero.trans hIz.symm)
+    rw [field_two_eq] at h2
+    rw [field_three_eq, hNy, hpay, hyI] at h3
+    ext i
+    fin_cases i
+    · show y 0 = endemicEq p I 0
+      rw [endemicEq_zero]
+      exact hy0
+    · exact hyI
+    · show y 2 = endemicEq p I 2
+      rw [endemicEq_two, ← hyI]
+      field_simp
+      linarith
+    · show y 3 = endemicEq p I 3
+      rw [endemicEq_three, ← hy0]
+      field_simp
+      linarith
+  · -- local stability
+    refine locallyStable_of_isHurwitz (by rw [htot]; exact hAd) hfield
+      (jac_isHurwitz p _ hd ?_ ?_)
+    all_goals
+      have hinfl : infl p E = coef p := by
+        rw [infl, htot, coef]
+        ring
+      have hsig : sig p E = vaccProb p.k (coef p * I - p.α) := by
+        rw [sig, htot]
+        congr 1
+        rw [payoffAt, hE, endemicEq_one, coef]
+        ring
+      have hcE0 : coef p * E 0 = p.r + p.d := by
+        rw [hE, endemicEq_zero]
+        field_simp
+      rw [hinfl, hcE0, hE1]
+    · have : 0 ≤ p.ϕ * sig p E := by rw [hsig]; positivity
+      nlinarith [mul_pos hc hI0]
+    · have hs' : 0 ≤ sig' p E := by
+        rw [sig']
+        have := vaccProb_lt_one p.k (payoffAt p (total E) E)
+        have := vaccProb_pos p.k (payoffAt p (total E) E)
+        unfold sig
+        apply mul_nonneg hk
+        apply mul_nonneg <;> linarith
+      have : 0 ≤ E 0 * (p.ϕ * (sig' p E * coef p)) := by positivity
+      simp only [sub_self, mul_zero, zero_sub]
+      nlinarith [mul_pos hc hI0]
+
 end Domains.Biology.Epidemiology.SIRVLogitVaccination
