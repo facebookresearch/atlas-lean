@@ -49,23 +49,17 @@ private abbrev OpenUnitInterval := Set.Ioo (0 : ℝ) 1
 
 namespace IntervalAction
 
-private lemma orderIso_left (f : ClosedUnitInterval ≃o ClosedUnitInterval) :
-    f ⟨0, le_rfl, zero_le_one⟩ = ⟨0, le_rfl, zero_le_one⟩ :=
-  OrderIso.map_bot f
-
-private lemma orderIso_right (f : ClosedUnitInterval ≃o ClosedUnitInterval) :
-    f ⟨1, zero_le_one, le_rfl⟩ = ⟨1, zero_le_one, le_rfl⟩ :=
-  OrderIso.map_top f
-
 private lemma orderIso_interior (f : ClosedUnitInterval ≃o ClosedUnitInterval)
     (x : ClosedUnitInterval) (hx₀ : 0 < (x : ℝ)) (hx₁ : (x : ℝ) < 1) :
     0 < (f x : ℝ) ∧ (f x : ℝ) < 1 := by
+  have hbot : f ⟨0, le_rfl, zero_le_one⟩ = ⟨0, le_rfl, zero_le_one⟩ := OrderIso.map_bot f
+  have htop : f ⟨1, zero_le_one, le_rfl⟩ = ⟨1, zero_le_one, le_rfl⟩ := OrderIso.map_top f
   constructor
   · have h : f ⟨0, le_rfl, zero_le_one⟩ < f x := f.strictMono hx₀
-    rw [orderIso_left] at h
+    rw [hbot] at h
     exact h
   · have h : f x < f ⟨1, zero_le_one, le_rfl⟩ := f.strictMono hx₁
-    rw [orderIso_right] at h
+    rw [htop] at h
     exact h
 
 private def interiorOrderIso (f : ClosedUnitInterval ≃o ClosedUnitInterval) :
@@ -132,7 +126,8 @@ private lemma extend_right (f : ClosedUnitInterval ≃o ClosedUnitInterval) :
   have hp : Set.projIcc (0 : ℝ) 1 zero_le_one 1 = ⟨1, zero_le_one, le_rfl⟩ := by
     apply Subtype.ext
     simp
-  rw [hp, orderIso_right]
+  have htop : f ⟨1, zero_le_one, le_rfl⟩ = ⟨1, zero_le_one, le_rfl⟩ := OrderIso.map_top f
+  rw [hp, htop]
 
 private lemma positive_lower_length_bound {G : Type*} [Group G]
     (φ : G →* (ClosedUnitInterval ≃o ClosedUnitInterval))
@@ -3859,9 +3854,11 @@ private lemma c1_affine_injective {G : Type*} [Group G]
     exact (lt_of_le_of_lt (le_max_right _ _) hpH).not_ge ht
   have hpa : ∀ x : ClosedUnitInterval, p ≤ x → x ≤ φ a x := by
     intro x hpx
+    have htop : φ a ⟨1, zero_le_one, le_rfl⟩ = ⟨1, zero_le_one, le_rfl⟩ :=
+      OrderIso.map_top (φ a)
     rcases eq_or_lt_of_le x.property.2 with hx₁ | hx₁
     · have heq1 : x = ⟨1, zero_le_one, le_rfl⟩ := Subtype.ext hx₁
-      rw [heq1, orderIso_right]
+      rw [heq1, htop]
     · have hx₀ : 0 < (x : ℝ) := hp₀.trans_le hpx
       have hpos : 0 < h x :=
         (lt_of_le_of_lt (le_max_left _ _) hpH).trans_le (hm ⟨hp₀, hp₁⟩ ⟨hx₀, hx₁⟩ hpx)
@@ -3870,12 +3867,16 @@ private lemma c1_affine_injective {G : Type*} [Group G]
       nlinarith
   have hpb : ∀ x : ClosedUnitInterval, x ≤ φ b x := by
     intro x
+    have hbot : φ b ⟨0, le_rfl, zero_le_one⟩ = ⟨0, le_rfl, zero_le_one⟩ :=
+      OrderIso.map_bot (φ b)
+    have htop : φ b ⟨1, zero_le_one, le_rfl⟩ = ⟨1, zero_le_one, le_rfl⟩ :=
+      OrderIso.map_top (φ b)
     rcases eq_or_lt_of_le x.property.1 with hx₀ | hx₀
     · have heq0 : x = ⟨0, le_rfl, zero_le_one⟩ := Subtype.ext hx₀.symm
-      rw [heq0, orderIso_left]
+      rw [heq0, hbot]
     · rcases eq_or_lt_of_le x.property.2 with hx₁ | hx₁
       · have heq1 : x = ⟨1, zero_le_one, le_rfl⟩ := Subtype.ext hx₁
-        rw [heq1, orderIso_right]
+        rw [heq1, htop]
       · apply (semiconjugate_move_right φ ψ h hm heq b x hx₀ hx₁ ?_).le
         rw [hb]
         exact lt_add_of_pos_right _ hβ
