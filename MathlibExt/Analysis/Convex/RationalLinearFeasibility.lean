@@ -73,8 +73,8 @@ theorem exists_rat_nonneg_mulVec_eq (A : Matrix κ ι ℚ) (b : κ → ℚ) {x :
 
 variable [Finite κ]
 
-/-- Adding one slack variable per row gives the analogous rational witness for a finite
-inequality system with nonnegative decision variables. -/
+/-- A finite system `A *ᵥ x ≤ b` with rational matrix `A` and right-hand side `b` has a
+nonnegative rational solution whenever it has a nonnegative real solution. -/
 theorem exists_rat_nonneg_mulVec_le (A : Matrix κ ι ℚ) (b : κ → ℚ) {x : ι → ℝ}
     (hx : 0 ≤ x) (hAx : (A.map (↑) : Matrix κ ι ℝ) *ᵥ x ≤ fun i => (b i : ℝ)) :
     ∃ q : ι → ℚ, 0 ≤ q ∧ A *ᵥ q ≤ b := by
