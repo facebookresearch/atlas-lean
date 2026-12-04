@@ -1,10 +1,12 @@
 # Range criterion for a core of a semigroup generator
 
-Let $A$ be the generator of a [strongly continuous contraction semigroup](strongly-continuous-contraction-semigroups.md) on a real Banach space $L$, and let $D\subseteq\mathcal D(A)$ be a subspace. Then $D$ is a core for $A$ if and only if $D$ is dense in $L$ and the range $\{\lambda f-Af:f\in D\}$ is dense in $L$ for some $\lambda>0$.
+Let $A$ be the generator of a [strongly continuous contraction semigroup](strongly-continuous-semigroups/strongly-continuous-semigroup.md) on a real Banach space $L$, and let $D\subseteq\mathcal D(A)$ be a subspace. Then $D$ is a core for $A$ if and only if $D$ is dense in $L$ and the range $\{\lambda f-Af:f\in D\}$ is dense in $L$ for some $\lambda>0$.
 
 ## Depends on
 
-- [Strongly continuous contraction semigroups, generators and cores](strongly-continuous-contraction-semigroups.md)
+- [Strongly continuous contraction semigroups](strongly-continuous-semigroups/strongly-continuous-semigroup.md)
+- [The infinitesimal generator of a C0 semigroup](strongly-continuous-semigroups/semigroup-generator.md)
+- [Cores for closed Banach-space operators](strongly-continuous-semigroups/operator-core.md)
 
 ## Expansion
 

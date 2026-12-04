@@ -11462,3 +11462,6 @@
 {"id": "af_b56df17ad8851d760b778135", "subject": [{"type": "generic", "uri": "../roadmap/Analysis/operator-theory/spectral-theory/unbounded-spectral-theory/unbounded-real-borel-calculus.md"}], "extensions": {"org.atlas-wiki": {"kind": "theorem"}}}
 {"id": "af_5c6fef8fad6c6a1894717992", "subject": [{"type": "generic", "uri": "../roadmap/Analysis/operator-theory/spectral-theory/unbounded-spectral-theory/unbounded-self-adjoint-spectral-resolution.md"}], "extensions": {"org.atlas-wiki": {"kind": "theorem"}}}
 {"id": "af_e2412a4e4ae740d6cff20e97", "subject": [{"type": "generic", "uri": "../roadmap/Analysis/operator-theory/strongly-continuous-semigroups/README.md"}]}
+{"id": "af_31239b1b1f00fed56bb55d14", "subject": [{"type": "generic", "uri": "../roadmap/Analysis/operator-theory/strongly-continuous-semigroups/semigroup-generator.md"}], "extensions": {"org.atlas-wiki": {"kind": "def"}}}
+{"id": "af_54b471d3439baa08355043cc", "subject": [{"type": "generic", "uri": "../roadmap/Analysis/operator-theory/strongly-continuous-semigroups/operator-core.md"}], "extensions": {"org.atlas-wiki": {"kind": "def"}}}
+{"id": "af_6d5b925db110e2f0c2011ce7", "subject": [{"type": "generic", "uri": "../roadmap/Analysis/operator-theory/strongly-continuous-semigroups/strongly-continuous-semigroup.md"}], "extensions": {"org.atlas-wiki": {"kind": "def"}}}

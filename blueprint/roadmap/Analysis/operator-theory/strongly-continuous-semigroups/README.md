@@ -4,6 +4,9 @@ The statements below develop strongly continuous semigroups.
 
 ## Further constructions and comparisons
 
+- [Cores for closed Banach-space operators](operator-core.md)
+- [Strongly continuous operator semigroups](strongly-continuous-semigroup.md)
+- [The infinitesimal generator of a C0 semigroup](semigroup-generator.md)
 
 ### Strongly continuous contraction semigroups, generators and cores
 
