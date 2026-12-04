@@ -114,7 +114,7 @@ private lemma denom_neg {b d t : ℝ} (hb : 0 ≤ b) (ht : 0 ≤ t) (h : b < d) 
 /-- **The denominator of Kendall's formulas is nonzero.** For `0 ≤ b`, `0 ≤ t` and `b ≠ d`, with
 `E = exp ((b - d) t)`, the denominator `b E - d` of `α t` and `β t` is nonzero: it has the sign of
 `b - d`. -/
-lemma denom_ne {b d t : ℝ} (hb : 0 ≤ b) (ht : 0 ≤ t) (h : b ≠ d) :
+lemma denom_ne_zero {b d t : ℝ} (hb : 0 ≤ b) (ht : 0 ≤ t) (h : b ≠ d) :
     b * exp ((b - d) * t) - d ≠ 0 := by
   rcases lt_or_gt_of_ne h with h | h
   · exact (denom_neg hb ht h).ne
@@ -125,7 +125,7 @@ with `E = exp ((b - d) t)`, `1 - α t = (b - d) E / (b E - d)` (Kendall 1948). -
 lemma one_sub_extinctionProb_of_ne {b d t : ℝ} (hb : 0 ≤ b) (ht : 0 ≤ t)
     (h : b ≠ d) : 1 - extinctionProb b d t
       = (b - d) * exp ((b - d) * t) / (b * exp ((b - d) * t) - d) := by
-  have := denom_ne hb ht h
+  have := denom_ne_zero hb ht h
   simp only [extinctionProb, h, ↓reduceIte]
   field_simp
   ring
@@ -134,7 +134,7 @@ lemma one_sub_extinctionProb_of_ne {b d t : ℝ} (hb : 0 ≤ b) (ht : 0 ≤ t)
 `E = exp ((b - d) t)`, `1 - β t = (b - d) / (b E - d)` (Kendall 1948). -/
 lemma one_sub_geomRatio_of_ne {b d t : ℝ} (hb : 0 ≤ b) (ht : 0 ≤ t)
     (h : b ≠ d) : 1 - geomRatio b d t = (b - d) / (b * exp ((b - d) * t) - d) := by
-  have := denom_ne hb ht h
+  have := denom_ne_zero hb ht h
   simp only [geomRatio, h, ↓reduceIte]
   field_simp
   ring
@@ -209,7 +209,7 @@ private lemma one_sub_extinctionProb_div {b d t : ℝ} (hb : 0 ≤ b) (hd : 0 �
     simp only [extinctionProb, geomRatio, ↓reduceIte, sub_self, zero_mul, exp_zero]
     exact div_self this
   · rw [one_sub_extinctionProb_of_ne hb ht h, one_sub_geomRatio_of_ne hb ht h]
-    have := denom_ne hb ht h
+    have := denom_ne_zero hb ht h
     have : b - d ≠ 0 := sub_ne_zero.2 h
     field_simp
 
@@ -294,7 +294,7 @@ theorem hasSum_prob_mul_pow_of_ne {b d t z : ℝ} (hb : 0 ≤ b) (hd : 0 ≤ d) 
       (1 - (b - d) * exp ((b - d) * t) * (1 - z) /
         (b * (1 - z) * exp ((b - d) * t) + b * z - d)) := by
   convert hasSum_prob_mul_pow hb hd ht hz using 1
-  have hden := denom_ne hb ht hbd
+  have hden := denom_ne_zero hb ht hbd
   have hα :
       extinctionProb b d t = d * (exp ((b - d) * t) - 1) / (b * exp ((b - d) * t) - d) := by
     simp [extinctionProb, hbd]
@@ -357,7 +357,7 @@ private lemma hasDerivAt_extinctionProb' {b d t : ℝ} (hb : 0 ≤ b) (hd : 0 �
     · simp only [geomRatio, ↓reduceIte, id]
       field_simp
       ring
-  · have hD := denom_ne hb ht h
+  · have hD := denom_ne_zero hb ht h
     have hf : extinctionProb b d
         = fun s ↦ d * (exp ((b - d) * s) - 1) / (b * exp ((b - d) * s) - d) := by
       funext s
@@ -381,7 +381,7 @@ private lemma hasDerivAt_geomRatio {b d t : ℝ} (hb : 0 ≤ b) (hd : 0 ≤ d) (
       simp [geomRatio, extinctionProb]
     rw [hg]
     simpa [hg] using hasDerivAt_extinctionProb' hb hd ht
-  · have hD := denom_ne hb ht h
+  · have hD := denom_ne_zero hb ht h
     have hf : geomRatio b d
         = fun s ↦ b * (exp ((b - d) * s) - 1) / (b * exp ((b - d) * s) - d) := by
       funext s

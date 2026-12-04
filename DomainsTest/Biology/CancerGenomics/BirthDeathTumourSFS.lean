@@ -35,7 +35,7 @@ example : expectedSize 3 2 1 (log 2) = 6 ∧
   have h6 : expectedSize 3 2 1 (log 2) = 6 := by
     rw [expectedSize, growth_exp]
     norm_num
-  exact ⟨h6, h6 ▸ hasSum_mul_transitionProb_expectedSize (by norm_num) (by norm_num)
+  exact ⟨h6, h6 ▸ hasSum_mul_transitionProb (by norm_num) (by norm_num)
     (log_nonneg (by norm_num)) 3⟩
 
 /-! ### The burden of new mutations -/
@@ -57,7 +57,7 @@ theorem burdenNew_balanced_one (m : ℝ) : burdenNew m 1 1 1 1 = 4 * m * log 2 :
 -- Eq. (21) with `N_f = Ñ(t)`: here `Ñ(1) = 1 / (1 - 1/2) = 2`, so the burden is `2 m · 2 · ln 2`.
 example (m : ℝ) : conditionedSize 1 1 1 1 = 2 ∧ burdenNew m 1 1 1 1 = 2 * m * 2 * log 2 := by
   have hc : conditionedSize 1 1 1 1 = 2 := by
-    rw [conditionedSize, expectedSize, transitionProb_zero_right]
+    rw [conditionedSize, transitionProb_zero_right]
     norm_num [extinctionProb]
   refine ⟨hc, ?_⟩
   rw [burdenNew_balanced_eq_conditionedSize m (by norm_num) (by norm_num), hc]
@@ -80,7 +80,7 @@ example : HasSum (fun k : ℕ ↦ sfsPre 1 1 2 1 (fun k' ↦ if k' = 1 then 5 el
   have h := hasSum_sfsPre (b := 1) (d := 1) (t := 1) (by norm_num) (by norm_num) (by norm_num) 2
     (fun k' ↦ if k' = 1 then 5 else 0)
   have hα : transitionProb 1 1 1 1 0 = 1 / 2 :=
-    (transitionProb_one_succ_balanced 1 1 (by norm_num) 0).1.trans (by norm_num)
+    (transitionProb_one_zero_balanced 1 1).trans (by norm_num)
   have hv : burdenPre 1 1 2 1 (fun k' ↦ if k' = 1 then 5 else 0) = 10 / 3 := by
     rw [burdenPre, show Finset.Icc 1 2 = {1, 2} by rfl, Finset.sum_pair (by norm_num),
       transitionProb_zero_right, ← transitionProb_one_zero, hα]

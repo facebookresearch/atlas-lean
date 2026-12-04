@@ -26,17 +26,18 @@ namespace MathlibExtTest.Probability.BranchingProcess.LinearBirthDeathTransition
 /-! ### Balanced rates `b = d = 1` at `t = 1` -/
 
 -- Kendall's law from one individual: `p(1 → 0, 1) = 1/2` and `p(1 → n + 1, 1) = 1 / 2^{n+2}`.
-theorem balanced_one (n : ℕ) :
-    transitionProb 1 1 1 1 0 = 1 / 2 ∧ transitionProb 1 1 1 1 (n + 1) = 1 / 2 ^ (n + 2) := by
-  obtain ⟨h0, h1⟩ := transitionProb_one_succ_balanced 1 1 (by norm_num) n
-  refine ⟨h0.trans (by norm_num), h1.trans ?_⟩
+theorem balanced_one_zero : transitionProb 1 1 1 1 0 = 1 / 2 :=
+  (transitionProb_one_zero_balanced 1 1).trans (by norm_num)
+
+theorem balanced_one_succ (n : ℕ) : transitionProb 1 1 1 1 (n + 1) = 1 / 2 ^ (n + 2) := by
+  rw [transitionProb_one_succ_balanced 1 1 (by norm_num) n]
   norm_num
 
 -- Two founders: extinction `α² = 1/4`, and one survivor with probability
 -- `2 p(1 → 0) p(1 → 1) = 2 · 1/2 · 1/4 = 1/4`.
 theorem balanced_two : transitionProb 1 1 1 2 0 = 1 / 4 ∧ transitionProb 1 1 1 2 1 = 1 / 4 := by
-  have h0 : transitionProb 1 1 1 1 0 = 1 / 2 := (balanced_one 0).1
-  have h1 : transitionProb 1 1 1 1 1 = 1 / 4 := (balanced_one 0).2.trans (by norm_num)
+  have h0 : transitionProb 1 1 1 1 0 = 1 / 2 := balanced_one_zero
+  have h1 : transitionProb 1 1 1 1 1 = 1 / 4 := (balanced_one_succ 0).trans (by norm_num)
   refine ⟨?_, ?_⟩
   · rw [transitionProb_zero_right, ← transitionProb_one_zero, h0]
     norm_num
@@ -64,7 +65,8 @@ theorem growth_exp : exp ((2 - 1) * log 2) = 2 := by
 
 -- `e^{(b-d)t} = 2`: `p(1 → 0) = 1 · 1 / (4 - 1) = 1/3` and `p(1 → 1) = 1² · 2 / 3² = 2/9`.
 example : transitionProb 2 1 (log 2) 1 0 = 1 / 3 ∧ transitionProb 2 1 (log 2) 1 1 = 2 / 9 := by
-  obtain ⟨h0, h1⟩ := transitionProb_one_succ_of_ne (b := 2) (d := 1) (t := log 2) (by norm_num)
+  have h0 := transitionProb_one_zero_of_ne (b := 2) (d := 1) (t := log 2) (by norm_num)
+  have h1 := transitionProb_one_succ_of_ne (b := 2) (d := 1) (t := log 2) (by norm_num)
     (log_nonneg (by norm_num)) (by norm_num) 0
   rw [growth_exp] at h0 h1
   exact ⟨h0.trans (by norm_num), h1.trans (by norm_num)⟩
