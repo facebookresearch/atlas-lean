@@ -23,13 +23,6 @@ namespace MathlibExtTest.GameTheory.SocialChoice.ScoreExercises
 open MathlibExt.GameTheory.SocialChoice
 open ArrowWanted (Profile)
 
-/-- An integer score on a nonempty finite set of alternatives always has a winner. -/
-private theorem exists_score_winner {X : Type*} [Fintype X] [DecidableEq X] [Nonempty X]
-    (score : X → ℤ) : (winners score).Nonempty := by
-  classical
-  obtain ⟨x, _, hx⟩ := Finset.exists_max_image Finset.univ score Finset.univ_nonempty
-  exact ⟨x, Finset.mem_filter.mpr ⟨Finset.mem_univ x, fun y => hx y (Finset.mem_univ y)⟩⟩
-
 private def abc : {l : List (Fin 3) // IsRanking l} := ⟨[0, 1, 2], by unfold IsRanking; decide⟩
 private def bca : {l : List (Fin 3) // IsRanking l} := ⟨[1, 2, 0], by unfold IsRanking; decide⟩
 private def ballot : Fin 5 → {l : List (Fin 3) // IsRanking l} := ![abc, abc, abc, bca, bca]
