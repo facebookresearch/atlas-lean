@@ -14,6 +14,7 @@ Physical quantities and their dimensions in the International System of Quantiti
 - [Radiation counting and detector response](radiation-counting-and-detector-response/README.md)
 - [Spectral and diffraction observables](spectral-and-diffraction-observables/README.md)
 - [Colorimetry](colorimetry/README.md)
+- [Radiation metrology](radiation-metrology/README.md)
 
 ## Reading guide
 
