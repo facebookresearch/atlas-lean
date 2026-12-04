@@ -70,7 +70,11 @@ solution and every `T > 0`, the path on `[0, T]` of the fraction of type `-` at 
 `(m + vp w + vm (1 - w)) w (1 - w)`, as in Kern (2025, Eq. (7.7)) and in the proof of Dai Pra and
 Kern (2026, Theorem 2), whose statement prints a minus sign before `(vp - vm) w² (1 - w)`. Dai Pra
 and Kern state the convergence of `(n₊, n₋)(K t) / K` to `(1 - W, W)`, in `D([0, ∞), ℝ²)` (Kern
-2025, Theorem 7.2). -/
+2025, Theorem 7.2). They also assume that `μp K` and `μm K` converge in total variation to limit
+measures (Dai Pra and Kern 2026, Eq. (3); Kern 2025, (7.3)–(7.4)), which is not a hypothesis
+here: Dai Pra and Kern use that assumption only in the proof of their Theorem 1, and Kern (2025,
+Lemma 7.7) only to bound the total masses of `μp K` and `μm K`, which the hypotheses above bound,
+since `μ {0} ≤ ∑ᵢ (i - 1)² μ {i}` and `μ {i ≥ 1} ≤ ∑ᵢ i ^ (2 + η) μ {i}`. -/
 theorem_wanted tendstoInDistribution_frequencyPath
     (μp μm : ℕ → Measure ℕ) [∀ K, IsFiniteMeasure (μp K)] [∀ K, IsFiniteMeasure (μm K)]
     (m θp θm : ℝ≥0) (sp sm vp vm η : ℝ) (hm : 0 < m) (hvp : 0 < vp) (hvm : 0 < vm)

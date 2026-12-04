@@ -18,10 +18,12 @@ import Mathlib.Tactic.FieldSimp
 In the two-type logistic branching process with mutation of Dai Pra and Kern (2026)
 (`MathlibExt.Probability.LogisticBranching.rateMeasure`), the limit of the fraction of type `-` on
 the time scale `K` has the Gillespie–Wright–Fisher generator
-(`MathlibExt.Probability.LogisticBranching.gillespieWrightFisherGenerator`; Dai Pra and Kern 2026,
-Theorem 2). When both types have the same offspring variance `v`, this generator is `m + v` times
-the generator `selectionMutationGenerator α θ₁ θ₂` of the Wright–Fisher diffusion with genic
-selection and two-way mutation, for the frequency `x` of type `-`, with
+(`MathlibExt.Probability.LogisticBranching.gillespieWrightFisherGenerator`; Kern 2025,
+Theorem 7.2, and the proof of Dai Pra and Kern 2026, Theorem 2, whose statement prints a minus sign
+in the squared noise coefficient). When both types have the same offspring variance `v`, this
+generator is `m + v` times the generator `selectionMutationGenerator α θ₁ θ₂` of the
+Wright–Fisher diffusion with genic selection and two-way mutation, for the frequency `x` of type
+`-`, with
 
 * scaled selection coefficient `α = -(sp - sm) / (m + v)` of type `-`,
 * scaled mutation rates `θ₁ = 2 θp / (m + v)` towards type `-` (from `+` to `-`) and
@@ -38,6 +40,8 @@ parameters `sp - sm`, `θp` and `θm` of the branching process.
 * M. Dai Pra and J. Kern, *Multi-type logistic branching processes with selection: frequency
   process and genealogy for large carrying capacities*, Electron. J. Probab. 31 (2026),
   doi:10.1214/26-EJP1592; theorems numbered as in arXiv:2507.12601v1.
+* J. Kern, *Scaling limits in interacting particle systems*, PhD thesis, Technische Universität
+  Berlin (2025), doi:10.14279/depositonce-23341, Chapter 7.
 -/
 
 @[expose] public section

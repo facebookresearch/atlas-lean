@@ -66,14 +66,15 @@ Gillespie–Wright–Fisher generator applied to `φ`, with that coefficient
 
 ## Moment duality
 
-Without mutation from `-` to `+` (`θm = 0`), the generator maps `y ↦ y ^ n` to the generator
-`dualGenerator` of a branching–coalescing chain with killing, applied to `k ↦ w ^ k`, plus
-`(vm - vp) C(n, 2) (w ^ (n + 1) - w ^ n)` (`gillespieWrightFisherGenerator_pow`). With equal
-variances `vp = vm = v` the extra term vanishes
-(`gillespieWrightFisherGenerator_pow_eq_dualGenerator`), and the dual chain jumps from `n` to
-`n - 1` at rate `(m + v) C(n, 2) + θp n` and to `n + 1` at rate `(sp - sm) n`: the rates of the
-limit of the lineage-counting process of the ancestral selection graph in Dai Pra and Kern (2026,
-Theorem 3; Eq. (11)).
+Without mutation from `-` to `+` (`θm = 0`), the generator maps `y ↦ y ^ n` to
+`dualGenerator (m + vm) θp ((sp - vp) - (sm - vm))` applied to `k ↦ w ^ k`, plus
+`(vm - vp) C(n, 2) (w ^ (n + 1) - w ^ n)` (`gillespieWrightFisherGenerator_pow`); when
+`m + vm ≥ 0`, `θp ≥ 0` and `(sp - vp) - (sm - vm) ≥ 0`, `dualGenerator (m + vm) θp …` is the
+generator of a branching–coalescing chain with killing. With equal variances `vp = vm = v` the
+extra term vanishes (`gillespieWrightFisherGenerator_pow_eq_dualGenerator`), and when `m + v ≥ 0`,
+`θp ≥ 0` and `sp ≥ sm` the dual chain jumps from `n` to `n - 1` at rate `(m + v) C(n, 2) + θp n`
+and to `n + 1` at rate `(sp - sm) n`: the rates of the limit of the lineage-counting process of
+the ancestral selection graph in Dai Pra and Kern (2026, Theorem 3; Eq. (11)).
 
 ## Main definitions
 
@@ -85,7 +86,7 @@ Theorem 3; Eq. (11)).
 * `gillespieWrightFisherGenerator`, `IsGillespieWrightFisherSolution`: the limiting diffusion.
 * `slowGenerator`, `fastDrift`: the terms of order `1` and the drift of order `K` at carrying
   capacity.
-* `dualGenerator`: the generator of the dual chain.
+* `dualGenerator`: the generator of the dual chain (when its rates are nonnegative).
 
 ## Main results
 
@@ -579,9 +580,9 @@ theorem gillespieWrightFisherGenerator_pow (m sp sm vp vm θp : ℝ) (n : ℕ) (
 
 /-- **Moment duality at the level of generators with equal offspring variances.** With
 `vp = vm = v` and `θm = 0`, the Gillespie–Wright–Fisher generator maps `y ↦ y ^ n` to the generator
-`dualGenerator (m + v) θp (sp - sm)` applied to `k ↦ w ^ k` at `n`: the generator of the chain
-that jumps from `n` to `n - 1` at rate `(m + v) C(n, 2) + θp n` and to `n + 1` at rate
-`(sp - sm) n`. -/
+`dualGenerator (m + v) θp (sp - sm)` applied to `k ↦ w ^ k` at `n`; when `m + v ≥ 0`, `θp ≥ 0` and
+`sp ≥ sm`, it is the generator of the chain that jumps from `n` to `n - 1` at rate
+`(m + v) C(n, 2) + θp n` and to `n + 1` at rate `(sp - sm) n`. -/
 theorem gillespieWrightFisherGenerator_pow_eq_dualGenerator (m sp sm v θp : ℝ) (n : ℕ) (w : ℝ) :
     gillespieWrightFisherGenerator m sp sm v v θp 0 (fun y => y ^ n) w =
       dualGenerator (m + v) θp (sp - sm) (fun k => w ^ k) n := by
