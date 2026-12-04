@@ -15,8 +15,10 @@ import MathlibExt.GameTheory.EuclidGameContinuedFraction
 
 The prepending rule and the swap symmetry give the Smith remoteness of every position in row 3
 of the Calkin–Wilf tree, left to right $1, 2, 3, 3, 3, 3, 2, 1$, as in Figure 7 of Jones and
-Ohlinger. The continued fraction $[1, 1, 2] = 5/3$ lies in row $3$ and in no other row. Two
-instances of Proposition 6.6: $[1, 2, 2] = 7/5$ has remoteness $4$, the index of its row, and
+Ohlinger. The continued fraction $[1, 1, 2] = 5/3$ lies in row $3$ and in no other row, and
+$[0, 1, 2] = 2/3$, with a leading $0$, lies in row $2$. Instances of each clause of Proposition
+6.6: $[1, 1, 2] = 5/3$ has remoteness $3$, the index of its row; $[1, 1, 3] = 7/4$ lies in row
+$4$ with remoteness below $4$; $[1, 2, 2] = 7/5$ has remoteness $4$, the index of its row; and
 $[1, 2, 1, 2] = 11/8$ lies in row $5$ with remoteness below $5$.
 -/
 
@@ -83,6 +85,23 @@ example (k : ℕ)
     k = 3 :=
   eq_of_mem_calkinWilfRow hk
     (continued_fraction_mem_calkinWilfRow (by decide) (by decide))
+
+-- A leading partial quotient 0: [0, 1, 2] = 2/3 lies in row 0 + 1 + 2 - 1 = 2.
+example : ((List.foldr (fun a x => (a : ℚ) + x⁻¹) 0 ([0, 1, 2] : List ℕ)).num.toNat,
+    (List.foldr (fun a x => (a : ℚ) + x⁻¹) 0 ([0, 1, 2] : List ℕ)).den) ∈ calkinWilfRow 2 :=
+  continued_fraction_mem_calkinWilfRow (by decide) (by decide)
+
+-- Proposition 6.6, first clause, with n = 3: [1, 1, 2] = 5/3 lies in row 3 with remoteness 3.
+example : R (5, 3) = 3 := by
+  have h := (continued_fraction_max_remoteness 3 0 3 (by decide)).1 (by decide +kernel)
+  convert h using 2
+  decide +kernel
+
+-- Second clause with n = 3: [1, 1, 3] = 7/4 lies in row 4 with remoteness below 4.
+example : R (7, 4) < 4 := by
+  have h := (continued_fraction_max_remoteness 3 0 4 (by decide)).2.1 (by decide +kernel)
+  convert h using 2
+  decide +kernel
 
 -- Proposition 6.6 with n = 3 and i = 1: [1, 2, 2] = 7/5 lies in row 4 with remoteness 4.
 example : R (7, 5) = 4 := by

@@ -24,11 +24,13 @@ of $(a, b)$ when $c = 1$ or $r$ is even, and two more when $c \ge 2$ and $r$ is 
 (`euclidRemoteness_mul_add`).
 
 So for a nonempty list $[a_0, \dots, a_r]$ of positive partial quotients, reading the continued
-fraction from the right computes the remoteness of its position, and the position lies in row
-$a_0 + \dots + a_r - 1$. For $n \ge 1$ this gives remoteness $n$ to $[1^{n-1}, 2]$, which lies in
-row $n$, and to $[1^{n-1}, 3]$, which lies in row $n + 1$; for $1 \le i \le n - 2$ it gives
-$[1^i, 2, 1^{n-2-i}, 2]$, which lies in row $n + 1$, remoteness $n + 1$ when $i \equiv n \pmod 2$
-and $n$ otherwise (`continued_fraction_max_remoteness`).
+fraction from the right computes the remoteness of its position. The position of a continued
+fraction $[a_0, \dots, a_r]$ with $a_1, \dots, a_r$ positive and $a_0 + \dots + a_r \ge 1$ lies in
+row $a_0 + \dots + a_r - 1$ (`continued_fraction_mem_calkinWilfRow`). Hence, for $n \ge 1$, the
+remoteness of the position of $[1^{n-1}, 2]$ equals the index of its row, that of $[1^{n-1}, 3]$
+is less than the index of its row, and for $1 \le i \le n - 2$ that of $[1^i, 2, 1^{n-2-i}, 2]$
+equals the index of its row when $i \equiv n \pmod 2$ and is less than it otherwise
+(`continued_fraction_max_remoteness`).
 
 ## References
 
@@ -42,12 +44,18 @@ and $n$ otherwise (`continued_fraction_max_remoteness`).
   Section 6).
 * C. A. B. Smith, *Graphs and composite games*, Journal of Combinatorial Theory 1 (1)
   (1966), pp. 51–81 (remoteness).
+* The proofs of `swap_mem_calkinWilfRow_iff` and `euclidRemoteness_swap`, with their private
+  lemmas `swap_mem_calkinWilfRow` and `swap_mem_euclidMoves`, are adapted from #15363
+  (https://github.com/facebookresearch/atlas-lean/pull/15363), specifically
+  `calkinWilfRow_mem_swap`, `euclidGame_mem_moves_swap` and `euclid_smithRemoteness_swap` in its
+  module `MathlibExt.GameTheory.EuclidGameGoldenRemotenessSymm`.
 -/
 
 namespace MetaMathlibExt
 
 open SpragueGrundy
 
+-- Adapted from `calkinWilfRow_mem_swap` in #15363.
 private theorem swap_mem_calkinWilfRow {k : ℕ} {p : ℕ × ℕ} (hp : p ∈ calkinWilfRow k) :
     p.swap ∈ calkinWilfRow k := by
   induction k generalizing p with
@@ -69,7 +77,8 @@ does.
 
 Source: Michael A. Jones and Brittany C. Ohlinger, *Self-Similar Structure of P-Positions
 of the Game Euclid*, The Fibonacci Quarterly 62.1 (2024), Section 3, which relates $m/n$ and
-$n/m$ by the symmetry of the tree; the proof is derived here. -/
+$n/m$ by the symmetry of the tree; the proof is adapted from `calkinWilfRow_mem_swap` in #15363
+(https://github.com/facebookresearch/atlas-lean/pull/15363). -/
 public theorem swap_mem_calkinWilfRow_iff {a b k : ℕ} :
     (b, a) ∈ calkinWilfRow k ↔ (a, b) ∈ calkinWilfRow k :=
   ⟨fun h => swap_mem_calkinWilfRow h, fun h => swap_mem_calkinWilfRow h⟩
@@ -118,6 +127,7 @@ public theorem eq_of_mem_calkinWilfRow {k k' : ℕ} {p : ℕ × ℕ} (h : p ∈ 
       rw [ih hq hq']
 
 -- Exchanging the piles maps the moves from a pair onto the moves from the swapped pair.
+-- Adapted from `euclidGame_mem_moves_swap` in #15363.
 private theorem swap_mem_euclidMoves {p q : ℕ × ℕ} (hq : q ∈ euclidMoves p) :
     q.swap ∈ euclidMoves p.swap := by
   obtain ⟨a, b⟩ := p
@@ -128,9 +138,11 @@ private theorem swap_mem_euclidMoves {p q : ℕ × ℕ} (hq : q ∈ euclidMoves 
 /-- **Swapping the piles keeps the Euclid remoteness.** For natural numbers $a$ and $b$, the
 Smith remoteness of the position $(b, a)$ of Euclid equals that of the position $(a, b)$.
 
-Source: derived here, from the symmetry of Euclid under exchanging the piles that Michael A.
-Jones and Brittany C. Ohlinger, *Self-Similar Structure of P-Positions of the Game Euclid*,
-The Fibonacci Quarterly 62.1 (2024), use for Corollary 6.4. -/
+Source: the symmetry of Euclid under exchanging the piles that Michael A. Jones and Brittany C.
+Ohlinger, *Self-Similar Structure of P-Positions of the Game Euclid*, The Fibonacci Quarterly
+62.1 (2024), use for Corollary 6.4; the proof is adapted from `euclidGame_mem_moves_swap` and
+`euclid_smithRemoteness_swap` in #15363
+(https://github.com/facebookresearch/atlas-lean/pull/15363). -/
 public theorem euclidRemoteness_swap (a b : ℕ) :
     euclidRemoteness (b, a) = euclidRemoteness (a, b) := by
   suffices h : ∀ p : ℕ × ℕ, euclidRemoteness p.swap = euclidRemoteness p from h (a, b)
@@ -318,25 +330,26 @@ private theorem cfPair_cons_snd {a : ℕ} {l : List ℕ} (h : ∀ x ∈ a :: l, 
   simp only [cfPair_cons]
   omega
 
--- A continued fraction of positive partial quotients is the quotient of the entries of its pair.
-private theorem cf_eq_div : ∀ l : List ℕ, (∀ x ∈ l, 0 < x) →
+-- A continued fraction whose partial quotients after the first are positive is the quotient of
+-- the entries of its pair.
+private theorem cf_eq_div : ∀ l : List ℕ, (∀ x ∈ l.tail, 0 < x) →
     l.foldr (fun a x => (a : ℚ) + x⁻¹) 0 = ((cfPair l).1 : ℚ) / (cfPair l).2
   | [], _ => by simp [cfPair]
   | a :: l, h => by
-    have hp : ((cfPair l).1 : ℚ) ≠ 0 := by
-      exact_mod_cast (cfPair_fst_pos l fun x hx => h x (by simp [hx])).ne'
+    have hp : ((cfPair l).1 : ℚ) ≠ 0 := by exact_mod_cast (cfPair_fst_pos l h).ne'
     have hcons : (a :: l).foldr (fun a x => (a : ℚ) + x⁻¹) 0 =
         (a : ℚ) + (l.foldr (fun a x => (a : ℚ) + x⁻¹) 0)⁻¹ := rfl
-    rw [hcons, cf_eq_div l fun x hx => h x (by simp [hx]), inv_div]
+    rw [hcons, cf_eq_div l fun x hx => h x (List.mem_of_mem_tail hx), inv_div]
     simp only [cfPair_cons, Nat.cast_add, Nat.cast_mul]
     rw [add_div, mul_div_cancel_right₀ _ hp]
 
--- The position of a nonempty continued fraction of positive partial quotients is its pair.
-private theorem pos_cf {l : List ℕ} (hl : l ≠ []) (h : ∀ x ∈ l, 0 < x) :
+-- The position of a nonempty continued fraction whose partial quotients after the first are
+-- positive is its pair.
+private theorem pos_cf {l : List ℕ} (hl : l ≠ []) (h : ∀ x ∈ l.tail, 0 < x) :
     ((l.foldr (fun a x => (a : ℚ) + x⁻¹) 0).num.toNat,
       (l.foldr (fun a x => (a : ℚ) + x⁻¹) 0).den) = cfPair l := by
   obtain ⟨a, l', rfl⟩ := List.exists_cons_of_ne_nil hl
-  have hq : (0 : ℤ) < ((cfPair (a :: l')).2 : ℤ) := by exact_mod_cast (cfPair_cons_snd h).1
+  have hq : (0 : ℤ) < ((cfPair (a :: l')).2 : ℤ) := by exact_mod_cast cfPair_fst_pos l' h
   have hcop : Nat.Coprime ((cfPair (a :: l')).1 : ℤ).natAbs ((cfPair (a :: l')).2 : ℤ).natAbs := by
     simpa only [Int.natAbs_natCast] using cfPair_coprime (a :: l')
   have hdiv : (a :: l').foldr (fun a x => (a : ℚ) + x⁻¹) 0 =
@@ -387,8 +400,9 @@ private theorem cfPair_mem_calkinWilfRow : ∀ l : List ℕ, l ≠ [] → (∀ x
     rw [hsum, e]
     exact hrow
 
-/-- **Row of a continued fraction in the Calkin–Wilf tree.** Let $a_0, \dots, a_r$ be positive
-integers, with $r \ge 0$, and let $u/v$, in lowest terms, be the value of the continued fraction
+/-- **Row of a continued fraction in the Calkin–Wilf tree.** Let $a_0, \dots, a_r$ be natural
+numbers, with $r \ge 0$, such that $a_1, \dots, a_r$ are positive and $a_0 + \dots + a_r \ge 1$,
+and let $u/v$, in lowest terms, be the value of the continued fraction
 $a_0 + 1/(a_1 + 1/(\cdots + 1/a_r))$. Then the pair $(u, v)$ lies in row
 $a_0 + \dots + a_r - 1$ of the Calkin–Wilf tree.
 
@@ -397,12 +411,29 @@ of the Game Euclid*, The Fibonacci Quarterly 62.1 (2024), Section 6, p. 26, reca
 S. Hofmann, G. Schuster, and J. Steuding, *Euclid, Calkin & Wilf—playing with rationals*,
 Elem. Math. 63.3 (2008), 109–117, the path from $1/1$ to a reduced fraction with a given
 continued fraction expansion, whose length is $a_0 + \dots + a_r - 1$. -/
-public theorem continued_fraction_mem_calkinWilfRow {l : List ℕ} (hl : l ≠ [])
-    (h : ∀ x ∈ l, 0 < x) :
+public theorem continued_fraction_mem_calkinWilfRow {l : List ℕ} (h : ∀ x ∈ l.tail, 0 < x)
+    (hsum : 0 < l.sum) :
     ((l.foldr (fun a x => (a : ℚ) + x⁻¹) 0).num.toNat,
       (l.foldr (fun a x => (a : ℚ) + x⁻¹) 0).den) ∈ calkinWilfRow (l.sum - 1) := by
+  have hl : l ≠ [] := by
+    rintro rfl
+    simp at hsum
+  obtain ⟨a, t, rfl⟩ := List.exists_cons_of_ne_nil hl
   rw [pos_cf hl h]
-  exact cfPair_mem_calkinWilfRow l hl h
+  rcases Nat.eq_zero_or_pos a with rfl | ha
+  · -- A leading `0` swaps the pair of the rest, which keeps the row.
+    have ht : t ≠ [] := by
+      rintro rfl
+      simp at hsum
+    have e : cfPair (0 :: t) = (cfPair t).swap := by
+      rw [cfPair_cons, Nat.zero_mul, Nat.zero_add]
+      rfl
+    rw [e, List.sum_cons, Nat.zero_add]
+    exact swap_mem_calkinWilfRow (cfPair_mem_calkinWilfRow t ht h)
+  · refine cfPair_mem_calkinWilfRow (a :: t) (List.cons_ne_nil a t) fun x hx => ?_
+    rcases List.mem_cons.mp hx with rfl | hx
+    · exact ha
+    · exact h x hx
 
 private theorem remoteness_one_one : euclidRemoteness (1, 1) = 0 :=
   smithRemoteness_of_moves_eq_empty euclidGame (1, 1) (show euclidMoves (1, 1) = ∅ by
@@ -480,13 +511,19 @@ public theorem continued_fraction_max_remoteness (n i k : ℕ) (hn : 1 ≤ n) :
   -- For a nonempty list of positive partial quotients, the row is the sum of the partial
   -- quotients minus one, and the remoteness is read off from the right.
   have hrow {l : List ℕ} (hl : l ≠ []) (h : ∀ x ∈ l, 0 < x) {k : ℕ}
-      (hk : ((pos (cf l)).1, (pos (cf l)).2) ∈ calkinWilfRow k) : k = l.sum - 1 :=
-    eq_of_mem_calkinWilfRow hk (continued_fraction_mem_calkinWilfRow hl h)
+      (hk : ((pos (cf l)).1, (pos (cf l)).2) ∈ calkinWilfRow k) : k = l.sum - 1 := by
+    obtain ⟨a, t, rfl⟩ := List.exists_cons_of_ne_nil hl
+    have hsum : 0 < (a :: t).sum := by
+      have ha := h a (by simp)
+      rw [List.sum_cons]
+      omega
+    exact eq_of_mem_calkinWilfRow hk
+      (continued_fraction_mem_calkinWilfRow (fun x hx => h x (List.mem_of_mem_tail hx)) hsum)
   have hrem {l : List ℕ} (hl : l ≠ []) (h : ∀ x ∈ l, 0 < x) :
       rem (pos (cf l)) = euclidRemoteness (cfPair l) := by
     change euclidRemoteness ((l.foldr (fun a x => (a : ℚ) + x⁻¹) 0).num.toNat,
       (l.foldr (fun a x => (a : ℚ) + x⁻¹) 0).den) = _
-    rw [pos_cf hl h]
+    rw [pos_cf hl fun x hx => h x (List.mem_of_mem_tail hx)]
   have hA : ∀ x ∈ List.replicate (n - 1) 1 ++ [2], 0 < x := pos_of_mem_replicate_append (by simp)
   have hB : ∀ x ∈ List.replicate (n - 1) 1 ++ [3], 0 < x := pos_of_mem_replicate_append (by simp)
   refine ⟨fun hk => ?_, fun hk => ?_, fun hi₁ hi₂ hk => ?_⟩
