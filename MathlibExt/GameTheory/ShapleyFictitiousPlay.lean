@@ -59,8 +59,9 @@ cumulative score is the same as best responding to the empirical frequency since
 
 ## Proof
 
-Not Shapley's run-length estimate but a discrete Lyapunov argument. `step` shows by a finite case
-analysis that the counts stay in the region `CycleInvariant` describing the six phases
+Not Shapley's run-length estimate but a discrete Lyapunov argument. After the forced opening (from
+`t = 1` on; at `t = 0` all scores are zero), `step` shows by a finite case analysis that the counts
+stay in the region `CycleInvariant` describing the six phases
 `(0,0) → (0,2) → (2,2) → (2,1) → (1,1) → (1,0)` of Shapley's cycle, ties included, and that every
 round realizes outcome `A` or `B`, whose payoffs sum to `3`. Hence the sum of the two players'
 best cumulative scores grows by at least `3` per round (`invariant`), so the normalized best
@@ -337,12 +338,12 @@ noncomputable def empirical (a : ℕ → Fin 3) (t : ℕ) (i : Fin 3) : ℝ := (
 /-- The uniform mixed strategy. -/
 noncomputable def uniform : Fin 3 → ℝ := fun _ => 1 / 3
 
-theorem rowScore_le (Y : Fin 3 → ℕ) (m : ℕ) (h : ∀ j, 2 * Y j ≤ m) (i : Fin 3) :
+private theorem rowScore_le (Y : Fin 3 → ℕ) (m : ℕ) (h : ∀ j, 2 * Y j ≤ m) (i : Fin 3) :
     2 * rowScore Y i ≤ 3 * m := by
   have := h 0; have := h 1; have := h 2
   fin_cases i <;> simp <;> omega
 
-theorem colScore_le (X : Fin 3 → ℕ) (m : ℕ) (h : ∀ j, 2 * X j ≤ m) (i : Fin 3) :
+private theorem colScore_le (X : Fin 3 → ℕ) (m : ℕ) (h : ∀ j, 2 * X j ≤ m) (i : Fin 3) :
     2 * colScore X i ≤ 3 * m := by
   have := h 0; have := h 1; have := h 2
   fin_cases i <;> simp <;> omega
