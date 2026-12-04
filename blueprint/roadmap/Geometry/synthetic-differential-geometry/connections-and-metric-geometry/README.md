@@ -19,3 +19,9 @@ abstract tangent categories under
 - [Covariant derivatives](covariant-derivatives/README.md)
 
 - [Distributions and the Frobenius theorem](distributions-and-the-frobenius-theorem/README.md)
+
+- [Parallel transport and holonomy](parallel-transport-and-holonomy/README.md)
+
+- [Principal connections](principal-connections/README.md)
+
+- [Sprays and exponential maps](sprays-and-exponential-maps/README.md)
