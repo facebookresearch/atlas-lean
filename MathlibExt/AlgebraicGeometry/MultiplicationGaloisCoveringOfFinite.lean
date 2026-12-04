@@ -26,8 +26,8 @@ multiplication by `n` on `A_K`.
 The proof follows the proof of item 1 of the page "Multiplication by n as a Galois covering": the
 morphism is the isomorphism `A × A[n] ≅ A ×_A A` for the kernel of a homomorphism
 (`CategoryTheory.GrpObj.pullbackShearIso`), with the kernel `A[n]` (`multiplicationKernel`), finite
-étale over `Spec K`, the constant scheme on its `K`-points (main's
-`AlgebraicGeometry.Scheme.finiteEtaleIsoConstant`), which are the `n`-torsion points
+étale over `Spec K`, the constant scheme on its `K`-points
+(`AlgebraicGeometry.Scheme.finiteEtaleIsoConstant`), which are the `n`-torsion points
 (`multiplicationKernelPointsEquiv`). Finite coproducts of schemes are universal, so the fibres of
 the index map `A_K ×_{n, A_K, n} A_K ⟶ A[n]`, `(y, y') ↦ y' - y`, over the points of `A[n]` make up
 its source.
@@ -66,6 +66,10 @@ attribute [local instance] Functor.monObjObj
 variable {k : Type} [Field k] (K : Type) [Field K] [Algebra k K]
   (A : AbelianScheme (Spec (.of k))) (n : ℤ)
 
+local notation "AK" => AbelianScheme.model (AbelianScheme.baseChange A (fieldMap k K))
+local notation "pt" => 𝟙_ (Over (Spec (CommRingCat.of K))) ⟶ AK
+local notation "A_[" n "]" => AddSubgroup.torsionBy (Additive (pt)) n
+
 -- The shear isomorphism on underlying schemes.
 private def shearLeft :
     ((A.baseChange (fieldMap k K)).model ⊗ multiplicationKernel K A n).left ≅
@@ -90,17 +94,8 @@ private lemma shearLeft_hom_snd :
   exact congrArg (fun φ ↦ Over.Hom.left φ)
     (GrpObj.pullbackShearIso_hom_snd ((A.baseChange (fieldMap k K)).multiplication n))
 
--- The kernel point of an `n`-torsion point `a`, composed with the inclusion, is `a`.
-private lemma kernelPoint_comp_fst (a : torsionPoints K A n) :
-    (multiplicationKernelPointsEquiv K A n).symm a ≫ pullback.fst _ _ = Additive.toMul a.1 := by
-  have h := multiplicationKernelPointsEquiv_apply K A n
-    ((multiplicationKernelPointsEquiv K A n).symm a)
-  rw [Equiv.apply_symm_apply] at h
-  rw [h]
-  rfl
-
 -- On the copy of `a`, the shear is `y ↦ (y, y + a)`.
-private lemma lift_shearLeft (a : torsionPoints K A n) :
+private lemma lift_shearLeft (a : A_[n]) :
     (lift (𝟙 (A.baseChange (fieldMap k K)).model)
         (toUnit _ ≫ (multiplicationKernelPointsEquiv K A n).symm a)).left ≫ (shearLeft K A n).hom =
       pullback.lift (𝟙 _) (GrpObj.mulRight (Additive.toMul a.1)).hom.left
@@ -109,7 +104,8 @@ private lemma lift_shearLeft (a : torsionPoints K A n) :
   · rw [Category.assoc, shearLeft_hom_fst, ← Over.comp_left, lift_fst, pullback.lift_fst]
     rfl
   · rw [Category.assoc, shearLeft_hom_snd, ← Over.comp_left, comp_mul, lift_fst, lift_snd_assoc,
-      Category.assoc, kernelPoint_comp_fst, pullback.lift_snd, mulRight_hom_eq]
+      Category.assoc, multiplicationKernelPointsEquiv_symm_comp_fst, pullback.lift_snd,
+      GrpObj.mulRight_hom, ← Hom.mul_def]
 
 -- The index map `A_K ×_{n} A_K ⟶ A[n]`, `(y, y') ↦ y' - y`.
 private def kernelIndex :
@@ -120,7 +116,7 @@ private def kernelIndex :
     (snd (A.baseChange (fieldMap k K)).model (multiplicationKernel K A n)).left
 
 -- The copy of `a` lies over the kernel point of `a`.
-private lemma lift_kernelIndex (a : torsionPoints K A n) :
+private lemma lift_kernelIndex (a : A_[n]) :
     pullback.lift (𝟙 _) (GrpObj.mulRight (Additive.toMul a.1)).hom.left
         ((Category.id_comp _).trans (mulRight_left_comp_multiplication K A n a).symm) ≫
         kernelIndex K A n =
@@ -138,7 +134,7 @@ private lemma kernelIndex_hom :
 
 -- On the copy of `a`, the translation pairing is an isomorphism onto the fibre of the index map
 -- over the kernel point of `a`.
-private lemma isIso_lift_kernelIndex (a : torsionPoints K A n) :
+private lemma isIso_lift_kernelIndex (a : A_[n]) :
     IsIso (pullback.lift (pullback.lift (𝟙 _) (GrpObj.mulRight (Additive.toMul a.1)).hom.left
         ((Category.id_comp _).trans (mulRight_left_comp_multiplication K A n a).symm))
       (A.baseChange (fieldMap k K)).model.hom (lift_kernelIndex K A n a) :
@@ -183,29 +179,29 @@ variable [IsSepClosed K] [Etale ((A.baseChange (fieldMap k K)).multiplication n)
 
 -- The points of the constant scheme isomorphic to `A[n]`, as `n`-torsion points.
 private def kernelIndexEquiv :
-    Scheme.finiteEtalePoints (multiplicationKernel K A n) ≃ torsionPoints K A n :=
+    Scheme.finiteEtalePoints (multiplicationKernel K A n) ≃ A_[n] :=
   (Scheme.pointsEquivOfIsoConstant (Scheme.finiteEtaleIsoConstant _)).trans
     (multiplicationKernelPointsEquiv K A n)
 
 -- Over a separably closed field, `A_n(K)` is finite when `n_{A_K}` is finite étale.
-instance finite_torsionPoints : Finite (torsionPoints K A n) :=
+instance finite_torsionPoints : Finite (A_[n]) :=
   Finite.of_equiv _ (kernelIndexEquiv K A n)
 
 -- The kernel points of the `n`-torsion points make up `A[n]`.
 private lemma isIso_sigmaDesc_kernelPoint :
-    IsIso (Sigma.desc fun a : torsionPoints K A n ↦
+    IsIso (Sigma.desc fun a : A_[n] ↦
       ((multiplicationKernelPointsEquiv K A n).symm a).left) := by
   set E := Scheme.finiteEtaleIsoConstant (multiplicationKernel K A n)
-  have hp (a : torsionPoints K A n) : (multiplicationKernelPointsEquiv K A n).symm a =
+  have hp (a : A_[n]) : (multiplicationKernelPointsEquiv K A n).symm a =
       Scheme.constantPoint _ _ ((kernelIndexEquiv K A n).symm a) ≫ E.inv := by
     rw [Iso.eq_comp_inv, ← Scheme.pointsEquivOfIsoConstant_comp_hom]
     congr 1
     simp [kernelIndexEquiv, E]
-  have hI : IsIso (Sigma.desc fun a : torsionPoints K A n ↦
+  have hI : IsIso (Sigma.desc fun a : A_[n] ↦
       (Scheme.constantPoint (Spec (.of K)) _ ((kernelIndexEquiv K A n).symm a)).left) := by
     refine ⟨Sigma.desc (C := Scheme) (β := Scheme.finiteEtalePoints (multiplicationKernel K A n))
       (f := fun _ ↦ Spec (.of K))
-      (fun p ↦ Sigma.ι (fun _ : torsionPoints K A n ↦ (𝟙_ (Over (Spec (.of K)))).left)
+      (fun p ↦ Sigma.ι (fun _ : A_[n] ↦ (𝟙_ (Over (Spec (.of K)))).left)
         (kernelIndexEquiv K A n p)), ?_, ?_⟩
     · refine Sigma.hom_ext _ _ fun a ↦ ?_
       erw [Sigma.ι_comp_desc_assoc]
@@ -217,9 +213,9 @@ private lemma isIso_sigmaDesc_kernelPoint :
       erw [Sigma.ι_comp_desc_assoc, Sigma.ι_comp_desc]
       rw [Equiv.symm_apply_apply, Scheme.constantPoint_eq_homMk]
       exact (Category.comp_id _).symm
-  have h : (Sigma.desc fun a : torsionPoints K A n ↦
+  have h : (Sigma.desc fun a : A_[n] ↦
       ((multiplicationKernelPointsEquiv K A n).symm a).left) =
-      (Sigma.desc fun a : torsionPoints K A n ↦
+      (Sigma.desc fun a : A_[n] ↦
         (Scheme.constantPoint (Spec (.of K)) _ ((kernelIndexEquiv K A n).symm a)).left) ≫
         E.inv.left := by
     refine Sigma.hom_ext _ _ fun a ↦ ?_
@@ -244,11 +240,11 @@ theorem multiplicationGaloisCovering_of_finite [IsSepClosed K]
   surjective := hs
   isIso_translationPairing := by
     have hI := FinitaryPreExtensive.isIso_sigmaDesc_fst
-      (fun a : torsionPoints K A n ↦ ((multiplicationKernelPointsEquiv K A n).symm a).left)
+      (fun a : A_[n] ↦ ((multiplicationKernelPointsEquiv K A n).symm a).left)
       (kernelIndex K A n) (isIso_sigmaDesc_kernelPoint K A n)
-    have hc (a : torsionPoints K A n) := isIso_lift_kernelIndex K A n a
+    have hc (a : A_[n]) := isIso_lift_kernelIndex K A n a
     have h : translationPairing K A n =
-        (Sigma.mapIso fun a : torsionPoints K A n ↦ asIso (pullback.lift
+        (Sigma.mapIso fun a : A_[n] ↦ asIso (pullback.lift
           (pullback.lift (𝟙 _) (GrpObj.mulRight (Additive.toMul a.1)).hom.left
             ((Category.id_comp _).trans (mulRight_left_comp_multiplication K A n a).symm))
           (A.baseChange (fieldMap k K)).model.hom (lift_kernelIndex K A n a) :
