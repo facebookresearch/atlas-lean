@@ -36,8 +36,12 @@ The ironed virtual values are given, not constructed.
 
 ## References
 
-* R. B. Myerson, "Optimal auction design", *Math. Oper. Res.* 6(1) (1981), 58–73, §6,
-  (6.1)–(6.5), with zero revision effects and seller value `0`.
+* R. B. Myerson, "Optimal auction design", *Math. Oper. Res.* 6(1) (1981), 58–73, §6, with
+  zero revision effects and seller value `0`: (6.1)–(6.5) define the ironed value assumed here
+  (`IsIronedVirtualValue`), and `integral_sum_pay_le_ironedPay` is the Theorem of §6 (p. 69),
+  proved as there by the integration by parts (6.9), pointwise maximization (6.11), the ironing
+  inequality (6.12) and the pooling equality (6.13). Myerson splits ties uniformly; the score
+  auction here breaks them toward the lowest index.
 -/
 
 namespace MathlibExt.GameTheory.MechanismDesign.SingleItemOptimalAuction
@@ -164,7 +168,8 @@ theorem integral_mul_eq_interval (hh : ∀ i, 0 < h i)
     ∫ t, g (t i) * p t i ∂(Measure.pi (valueLaw f (fun _ => 0) h)) =
       ∫ s in (0 : ℝ)..h i, g s * interimAlloc (Measure.pi (valueLaw f (fun _ => 0) h)) p i s *
         f i s := by
-  have := isProbabilityMeasure_valueLaw_zero f h hh hfc hfpos hf1'
+  have : ∀ j, IsProbabilityMeasure (valueLaw f (fun _ => 0) h j) := fun j =>
+    isProbabilityMeasure_valueLaw (hh j) (hfc j) (hfpos j) (hf1' j)
   rw [integral_eq_integral_integral_update' (valueLaw f (fun _ => 0) h) i hg]
   have hinner : ∀ s : ℝ, (∫ t, g (update t i s i) * p (update t i s) i
       ∂(Measure.pi (valueLaw f (fun _ => 0) h))) =
@@ -184,7 +189,8 @@ theorem integrable_virtualValue_mul {p : (Fin n → ℝ) → Fin n → ℝ}
     (hpm : ∀ i, Measurable fun t => p t i) (hp : ∀ t i, p t i ∈ Icc (0 : ℝ) 1) (i : Fin n) :
     Integrable (fun t => virtualValue (f i) 0 (h i) (hf1 i) (t i) * p t i)
       (Measure.pi (valueLaw f (fun _ => 0) h)) := by
-  have := isProbabilityMeasure_valueLaw_zero f h hh hfc hfpos hf1
+  have : ∀ j, IsProbabilityMeasure (valueLaw f (fun _ => 0) h j) := fun j =>
+    isProbabilityMeasure_valueLaw (hh j) (hfc j) (hfpos j) (hf1 j)
   obtain ⟨C, hC⟩ := exists_abs_score_le (hf1 := hf1) hh hfc hfpos i
   have hint : Integrable (fun t => score f h hf1 i (t i) * p t i)
       (Measure.pi (valueLaw f (fun _ => 0) h)) := by
@@ -206,7 +212,8 @@ theorem integrable_ironed_mul (hbar : ∀ i, IsIronedVirtualValue (f i) (h i) (h
     {p : (Fin n → ℝ) → Fin n → ℝ} (hpm : ∀ i, Measurable fun t => p t i)
     (hp : ∀ t i, p t i ∈ Icc (0 : ℝ) 1) (i : Fin n) :
     Integrable (fun t => bar i (t i) * p t i) (Measure.pi (valueLaw f (fun _ => 0) h)) := by
-  have := isProbabilityMeasure_valueLaw_zero f h hh hfc hfpos hf1
+  have : ∀ j, IsProbabilityMeasure (valueLaw f (fun _ => 0) h j) := fun j =>
+    isProbabilityMeasure_valueLaw (hh j) (hfc j) (hfpos j) (hf1 j)
   have hint : Integrable (fun t => ironedScore h bar i (t i) * p t i)
       (Measure.pi (valueLaw f (fun _ => 0) h)) := by
     refine Integrable.of_bound (((measurable_ironedScore hbar i).comp
