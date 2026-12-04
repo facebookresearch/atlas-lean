@@ -573,4 +573,192 @@ theorem fixationProb_of_absent (hN : N ≠ 0) {k : Fin 3} {x : State N} (hx : x.
   exact tendsto_const_nhds.limUnder_eq
 
 
+/-! ### Well-posedness and the maximum principle -/
+
+/-- **Uniqueness of the fixation probabilities.** Let `PositiveFitness φ N` hold, `N ≠ 0`, and
+let `k` be a type. The linear system `u(x) = ∑_y P(x, y) u(y)` at every state `x` other than
+`vertex N k` in which type `k` is present, with `u(vertex N k) = 1` and `u(x) = 0` wherever type `k`
+is absent, has exactly one solution `u`, the fixation probability `fixationProb φ N k` of
+type `k`; here `P = transition φ N`.
+
+Source: E. M. Ferreira and A. G. M. Neves, J. Math. Biol. 81 (2020), 277–314 (arXiv:1811.09552),
+Theorem 1 (uniqueness of `α`, `β` and `γ`), for this system written on the whole of `Λ_N`; derived
+here from `Matrix.eq_of_harmonic`. -/
+theorem existsUnique_fixationProb (hφ : PositiveFitness φ N) (hN : N ≠ 0) (k : Fin 3) :
+    ∃! u : State N → ℝ, (∀ x, x ≠ vertex N k → 0 < x.1 k →
+        u x = ∑ y, transition φ N x y * u y) ∧ u (vertex N k) = 1 ∧
+      ∀ x : State N, x.1 k = 0 → u x = 0 := by
+  refine ⟨fixationProb φ N k, ⟨fun x _ _ => fixationProb_eq_sum hφ k x,
+    fixationProb_vertex_self hφ k, fun x hx => fixationProb_of_absent hN hx⟩, ?_⟩
+  rintro u ⟨hu, hv, h0⟩
+  funext x
+  set B : Set (State N) := {x | x = vertex N k ∨ x.1 k = 0}
+  refine Matrix.eq_of_harmonic (transition_mem_rowStochastic hφ) (B := B) ?_ ?_
+    (fun y _ => fixationProb_eq_sum hφ k y) ?_ x
+  · intro y hy
+    have hyk : 0 < y.1 k := Nat.pos_of_ne_zero fun h => hy (Or.inr h)
+    obtain ⟨n, hn⟩ := exists_pow_vertex_pos hφ k y hyk
+    exact ⟨n, vertex N k, Or.inl rfl, hn⟩
+  · intro y hy
+    exact hu y (fun h => hy (Or.inl h)) (Nat.pos_of_ne_zero fun h => hy (Or.inr h))
+  · rintro b (rfl | hb)
+    · rw [hv, fixationProb_vertex_self hφ k]
+    · rw [h0 b hb, fixationProb_of_absent hN hb]
+
+/-- **Uniqueness from the boundary values.** Let `PositiveFitness φ N` hold. If
+`u(x) = ∑_y P(x, y) u(y)` at every state `x` in which all three types are present, and `u` equals
+the fixation probability `fixationProb φ N k` of type `k` at every state in which some type is
+absent, then `u = fixationProb φ N k`; here `P = transition φ N`.
+
+Source: E. M. Ferreira and A. G. M. Neves, J. Math. Biol. 81 (2020), 277–314 (arXiv:1811.09552),
+Theorem 1, for the interior equations (23) with the boundary conditions (24)–(26); derived here
+from `Matrix.eq_of_harmonic`. -/
+theorem eq_fixationProb_of_boundary (hφ : PositiveFitness φ N) (k : Fin 3)
+    {u : State N → ℝ} (hu : ∀ x : State N, (∀ m, 0 < x.1 m) → u x = ∑ y, transition φ N x y * u y)
+    (hb : ∀ x : State N, (∃ m, x.1 m = 0) → u x = fixationProb φ N k x) :
+    u = fixationProb φ N k := by
+  funext x
+  refine Matrix.eq_of_harmonic (transition_mem_rowStochastic hφ) (B := {x | ∃ m, x.1 m = 0}) ?_
+    (fun y hy => hu y fun m => Nat.pos_of_ne_zero fun h => hy ⟨m, h⟩)
+    (fun y _ => fixationProb_eq_sum hφ k y) hb x
+  intro y hy
+  have hyk : 0 < y.1 k := Nat.pos_of_ne_zero fun h => hy ⟨k, h⟩
+  obtain ⟨n, hn⟩ := exists_pow_vertex_pos hφ k y hyk
+  refine ⟨n, vertex N k, ⟨k + 1, vertex_apply_of_ne ?_⟩, hn⟩
+  fin_cases k <;> decide
+
+/-- **Interior points of a region of the three-strategy mesh.** A state `x` is an interior point
+of a set `R` of states when all three types are present in `x` and each of its six neighbours on
+the mesh `Λ_N`, the states `x_{k ← l}` (`k ≠ l`) reached when an offspring of type `k` replaces an
+individual of type `l`, lies in `R`; the other states of `R` are its border points. -/
+def IsMeshInterior (R : Set (State N)) (x : State N) : Prop :=
+  (∀ m, 0 < x.1 m) ∧ ∀ k l : Fin 3, k ≠ l → moveTo x k l ∈ R
+
+-- From a point of `R`, the chain reaches a border point of `R` with positive probability.
+theorem exists_pow_border_pos (hφ : PositiveFitness φ N) (R : Set (State N)) :
+    ∀ x ∈ R, ∃ n, ∃ b ∈ R, ¬ IsMeshInterior R b ∧ 0 < (transition φ N ^ n) x b := by
+  have key : ∀ d, ∀ x ∈ R, x.1 0 + d = N →
+      ∃ n, ∃ b ∈ R, ¬ IsMeshInterior R b ∧ 0 < (transition φ N ^ n) x b := by
+    intro d
+    induction d with
+    | zero =>
+      intro x hx hd
+      refine ⟨0, x, hx, fun h => ?_, by simp⟩
+      have h1 := h.1 1
+      have : x.1 0 + x.1 1 + x.1 2 = N := by simpa [Fin.sum_univ_three] using x.2
+      omega
+    | succ d ih =>
+      intro x hx hd
+      by_cases hint : IsMeshInterior R x
+      · have hy : ((moveTo x 0 1 : State N) : Fin 3 → ℕ) 0 = x.1 0 + 1 := by
+          rw [moveTo_val x (hint.1 1), replace_apply_left _ (by decide)]
+        obtain ⟨n, b, hb, hbi, hn⟩ := ih (moveTo x 0 1) (hint.2 0 1 (by decide)) (by omega)
+        exact ⟨n + 1, b, hb, hbi, Matrix.pow_succ_apply_pos (transition_mem_rowStochastic hφ)
+          (transition_moveTo_pos hφ (by decide) (hint.1 0) (hint.1 1)) hn⟩
+      · exact ⟨0, x, hx, hint, by simp⟩
+  intro x hx
+  exact key (N - x.1 0) x hx (by have := apply_le x 0; omega)
+
+/-- **Maximum principle for the three-strategy Moran process.** Let `PositiveFitness φ N` hold and
+let `R` be a set of states. If `u(x) = ∑_y P(x, y) u(y)` at every interior point `x` of `R`
+(`IsMeshInterior`), where `P = transition φ N`, then for every `x ∈ R` some border point `b` of
+`R` has `u(x) ≤ u(b)`: the maximum of `u` on a nonempty `R` is attained at a border point.
+
+Source: E. M. Ferreira and A. G. M. Neves, J. Math. Biol. 81 (2020), 277–314 (arXiv:1811.09552),
+Proposition 1, for connected regions and the fixation probabilities; derived here, for any region,
+from `Matrix.nonpos_of_harmonic`. -/
+theorem exists_border_le (hφ : PositiveFitness φ N) (R : Set (State N)) {u : State N → ℝ}
+    (hu : ∀ x ∈ R, IsMeshInterior R x → u x = ∑ y, transition φ N x y * u y) {x : State N}
+    (hx : x ∈ R) : ∃ b ∈ R, ¬ IsMeshInterior R b ∧ u x ≤ u b := by
+  classical
+  set Bd : Finset (State N) := univ.filter fun b => b ∈ R ∧ ¬ IsMeshInterior R b
+  obtain ⟨n₀, b₀, hb₀, hb₀i, -⟩ := exists_pow_border_pos hφ R x hx
+  have hne : Bd.Nonempty := ⟨b₀, by simp [Bd, hb₀, hb₀i]⟩
+  obtain ⟨b, hbBd, hbmax⟩ := Bd.exists_mem_eq_sup' hne u
+  have hb : b ∈ R ∧ ¬ IsMeshInterior R b := by simpa [Bd] using hbBd
+  refine ⟨b, hb.1, hb.2, ?_⟩
+  set c := Bd.sup' hne u
+  have hP := transition_mem_rowStochastic hφ
+  have key := Matrix.nonpos_of_harmonic hP (B := {y | ¬ (y ∈ R ∧ IsMeshInterior R y)})
+    (d := fun y => if y ∈ R then u y - c else -1) ?_ ?_ ?_ x
+  · simp only [hx, ite_true] at key
+    linarith
+  · intro y hy
+    obtain ⟨n, b', hb', hb'i, hn⟩ := exists_pow_border_pos hφ R y (not_not.mp hy).1
+    exact ⟨n, b', fun h => hb'i h.2, hn⟩
+  · intro y hy
+    have hy' := not_not.mp hy
+    have hsupp : ∀ z, transition φ N y z ≠ 0 → z ∈ R := by
+      intro z hz
+      by_cases hzy : z = y
+      · rw [hzy]; exact hy'.1
+      obtain ⟨k, l, hkl, -, hl, hzr⟩ := exists_of_transition_ne_zero hz hzy
+      have : z = moveTo y k l := Subtype.ext (by rw [moveTo_val y hl]; exact hzr)
+      rw [this]
+      exact hy'.2.2 k l hkl
+    have hsum : ∑ z, transition φ N y z * (if z ∈ R then u z - c else -1) =
+        ∑ z, transition φ N y z * (u z - c) := by
+      refine sum_congr rfl fun z _ => ?_
+      by_cases hz : transition φ N y z = 0
+      · simp [hz]
+      · simp [hsupp z hz]
+    simp only [hy'.1, ite_true]
+    rw [hsum]
+    simp only [mul_sub, sum_sub_distrib, ← sum_mul, Matrix.sum_row_of_mem_rowStochastic hP y,
+      one_mul]
+    rw [← hu y hy'.1 hy'.2]
+  · intro y hy
+    by_cases hyR : y ∈ R
+    · have hyi : ¬ IsMeshInterior R y := fun h => hy ⟨hyR, h⟩
+      simp only [hyR, ite_true, sub_nonpos]
+      exact Bd.le_sup' u (by simp [Bd, hyR, hyi])
+    · simp [hyR]
+
+/-- **Minimum principle for the three-strategy Moran process.** Under the hypotheses of
+`exists_border_le`, for every `x ∈ R` some border point `b` of `R` has `u(b) ≤ u(x)`: the minimum of
+`u` on a nonempty `R` is attained at a border point.
+
+Source: E. M. Ferreira and A. G. M. Neves, J. Math. Biol. 81 (2020), 277–314 (arXiv:1811.09552),
+Proposition 1; derived here from `exists_border_le` applied to `-u`. -/
+theorem exists_border_ge (hφ : PositiveFitness φ N) (R : Set (State N)) {u : State N → ℝ}
+    (hu : ∀ x ∈ R, IsMeshInterior R x → u x = ∑ y, transition φ N x y * u y) {x : State N}
+    (hx : x ∈ R) : ∃ b ∈ R, ¬ IsMeshInterior R b ∧ u b ≤ u x := by
+  obtain ⟨b, hb, hbi, hle⟩ := exists_border_le hφ R (u := fun y => -u y) (fun y hy hyi => by
+    simp only [mul_neg, sum_neg_distrib, neg_inj]
+    exact hu y hy hyi) hx
+  exact ⟨b, hb, hbi, by linarith⟩
+
+/-- **The three fixation probabilities add up to one.** If `PositiveFitness φ N` holds and
+`N ≠ 0`, then `fixationProb φ N 0 x + fixationProb φ N 1 x + fixationProb φ N 2 x = 1` at every
+state `x`: one of the three types fixes with probability one.
+
+Source: E. M. Ferreira and A. G. M. Neves, J. Math. Biol. 81 (2020), 277–314 (arXiv:1811.09552),
+Section 2.3 and the proof of Corollary 1; derived here from `Matrix.eq_of_harmonic`. -/
+theorem sum_fixationProb (hφ : PositiveFitness φ N) (hN : N ≠ 0) (x : State N) :
+    fixationProb φ N 0 x + fixationProb φ N 1 x + fixationProb φ N 2 x = 1 := by
+  have hP := transition_mem_rowStochastic hφ
+  have hvert : ∀ m k : Fin 3, k ≠ m → fixationProb φ N k (vertex N m) = 0 := fun m k hkm =>
+    fixationProb_of_absent hN (vertex_apply_of_ne hkm)
+  refine Matrix.eq_of_harmonic hP (B := {y | ∃ m, y = vertex N m})
+    (f := fun y => fixationProb φ N 0 y + fixationProb φ N 1 y + fixationProb φ N 2 y)
+    (g := fun _ => 1) ?_ ?_ ?_ ?_ x
+  · intro y hy
+    have : ∃ m, 0 < y.1 m := by
+      by_contra! h
+      have : ∑ m, y.1 m = 0 := sum_eq_zero fun m _ => Nat.le_zero.mp (h m)
+      exact hN (y.2 ▸ this)
+    obtain ⟨m, hm⟩ := this
+    obtain ⟨n, hn⟩ := exists_pow_vertex_pos hφ m y hm
+    exact ⟨n, vertex N m, ⟨m, rfl⟩, hn⟩
+  · intro y _
+    simp only [mul_add, sum_add_distrib, ← fixationProb_eq_sum hφ]
+  · intro y _
+    simp [Matrix.sum_row_of_mem_rowStochastic hP y]
+  · rintro b ⟨m, rfl⟩
+    fin_cases m
+    · simp [fixationProb_vertex_self hφ, hvert 0 1 (by decide), hvert 0 2 (by decide)]
+    · simp [fixationProb_vertex_self hφ, hvert 1 0 (by decide), hvert 1 2 (by decide)]
+    · simp [fixationProb_vertex_self hφ, hvert 2 0 (by decide), hvert 2 1 (by decide)]
+
+
 end Domains.Biology.Ecology.ThreeStrategyMoran
