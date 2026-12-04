@@ -578,6 +578,11 @@ lemma isNash_iff_balanced {n : ℕ} (hn : 2 ≤ n) (σ : Fin n → strategies M)
   exact PopulationContest.isNash_iff_forall_mem strategies_add_mem abundanceₗ_pos advₗ_self
     (balanced M) isUnbeatable_iff hn σ
 
+-- With `M = 0` (a single ability `x_0 = 0 / 0 = 0`), every strategy is an equilibrium strategy.
+lemma isEquilibriumStrategy_of_eq_zero {n : ℕ} (hn : 2 ≤ n) {B : Fin (0 + 1) → ℝ}
+    (hB : IsStrategy B) : IsEquilibriumStrategy 0 n B :=
+  (isEquilibriumStrategy_iff_balanced hn B).mpr ⟨hB, fun _ hj ↦ by omega, by simp [tilt]⟩
+
 /-! ### Odd and even `M` -/
 
 -- For odd `M`, the balanced strategies are the positive constants.
@@ -605,9 +610,9 @@ lemma isStrategy_and_mem_balanced_iff_of_odd (hM : Odd M) (B : Fin (M + 1) → �
     refine ⟨isStrategy_const hc, fun j hj ↦ ?_, tilt_const c⟩
     simp [ext, show j + 2 < M + 1 by omega, show j < M + 1 by omega]
 
--- For even `M ≠ 0`, the balanced strategies are those of mean ability `1 / 2` that are constant
--- on the even indices and on the odd indices.
-lemma isStrategy_and_mem_balanced_iff_of_even (hM0 : M ≠ 0) (B : Fin (M + 1) → ℝ) :
+-- For `M ≠ 0`, the balanced strategies are those of mean ability `1 / 2` that are constant on
+-- the even indices and on the odd indices.
+lemma isStrategy_and_mem_balanced_iff_even_odd (hM0 : M ≠ 0) (B : Fin (M + 1) → ℝ) :
     IsStrategy B ∧ B ∈ balanced M ↔
       IsStrategy B ∧ mca B = 1 / 2 ∧
         (∀ (j : ℕ) (h : 2 * j < M + 1), B ⟨2 * j, h⟩ = B 0) ∧
