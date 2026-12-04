@@ -28,16 +28,17 @@ given by the position of its 5' end and its length `L`, and its 3' end is at the
 it is estimated for each read length in two steps.
 
 * **Flanking length.** For a flanking length `FL`, only the reads whose 5' end is at position `-FL`
-  or upstream and whose 3' end is at position `FL - 1` or downstream are kept for the occupancy
-  profiles (`Read.Retained`). The 5' and 3' profiles of length `L` count the kept reads of length
-  `L` by the position of their 5' or 3' end.
+  or upstream and whose 3' end is at position `FL - 1` or downstream are kept (`Read.Retained`); the
+  other reads take no part in the estimate. The 5' and 3' profiles of length `L` count the kept
+  reads of length `L` by the position of their 5' or 3' end.
 * **Step 1.** A temporary 5' offset `t` of length `L` puts at position `-t` a maximum of the 5'
   profile over the window `[-L + FL, -FL]`, and a temporary 3' offset puts at its own position a
   maximum of the 3' profile over `[FL - 1, L - FL - 1]` (`IsTemporaryOffset5`,
-  `IsTemporaryOffset3`). Assigning to each read the offsets of its length gives two multisets of
-  read-level offsets. The optimal extremity is the 5' end when the frequency of a mode of the 3'
-  read-level offsets is at most that of a mode of the 5' ones, and the 3' end otherwise; the optimal
-  offset is the mode at the optimal extremity (`optimalExtremity`, `optimalOffset`).
+  `IsTemporaryOffset3`). Assigning to each kept read the offsets of its length gives two multisets
+  of read-level offsets (`readOffsets`). The optimal extremity is the 5' end when the frequency of a
+  mode of the 3' read-level offsets is at most that of a mode of the 5' ones, and the 3' end
+  otherwise; the optimal offset is the mode at the optimal extremity (`optimalExtremity`,
+  `optimalOffset`).
 * **Step 2.** A length whose temporary offset at the optimal extremity equals the optimal offset
   keeps it. Any other length takes a strict local maximum of its profile at the optimal extremity,
   seen as a function of the distance from the start codon, that is closest to the optimal offset
@@ -64,9 +65,9 @@ outputs rather than a function.
 * `IsCorrectedOffset.eq_of_mem`: a length whose local maximum distances include the optimal offset
   gets the optimal offset; `IsCorrectedOffset.eq_or_add_eq`: two corrected offsets are equal or
   symmetric about the optimal offset.
-* `exists_isTwoStepEstimate`: a two-step estimate exists for a nonempty multiset of reads whose
-  lengths are all at least `2 * FL` and whose profiles, for each length present and at both
-  extremities, have a strict local maximum.
+* `exists_isTwoStepEstimate`: a two-step estimate exists for a multiset of reads that keeps some
+  read and whose profiles, for the length of each kept read and at both extremities, have a strict
+  local maximum.
 * `tisAccuracyScore_le_one`, `tisAccuracyScore_eq_one_iff`: for a profile that is nonnegative on
   `tisWindowFrame`, the score is at most `1`; for one that is nonnegative on `upstreamFrame` and has
   a positive sum over `downstreamFrame`, the score is `1` exactly when it vanishes on
@@ -117,9 +118,9 @@ P-site position. -/
 def threePrime (r : Read) : ℤ := r.fivePrime + r.length - 1
 
 /-- **Reads kept by the flanking length.** For a flanking length `FL`, a read is kept for the
-occupancy profiles when its 5' end is at position `-FL` or upstream and its 3' end is at position
-`FL - 1` or downstream; the other reads are discarded. A read of length `L` is kept exactly when its
-5' end lies in `window5 L FL` (`retained_iff_mem_window5`), or equivalently its 3' end in
+estimate when its 5' end is at position `-FL` or upstream and its 3' end is at position `FL - 1` or
+downstream; the other reads are discarded from it. A read of length `L` is kept exactly when its 5'
+end lies in `window5 L FL` (`retained_iff_mem_window5`), or equivalently its 3' end in
 `window3 L FL` (`retained_iff_mem_window3`).
 
 Source: F. Lauria, T. Tebaldi, P. Bernabò, E. J. N. Groen, T. H. Gillingwater and G. Viero,
@@ -203,16 +204,17 @@ instance (FL : ℕ) (reads : Multiset Read) (L : ℕ) (t : ℤ) :
     Decidable (IsTemporaryOffset3 FL reads L t) := by
   unfold IsTemporaryOffset3; infer_instance
 
-/-- **Read-level offsets.** For an offset `t L` of each length `L`, the multiset of the offsets that
-`t` assigns to the reads of `reads` by their lengths. With the temporary 5' or 3' offsets as `t`,
-these are the source's read-level sets `5'tPO_R` and `3'tPO_R`.
+/-- **Read-level offsets.** For a flanking length `FL` and an offset `t L` of each length `L`, the
+multiset of the offsets that `t` assigns to the reads of `reads` kept for `FL` (`Read.Retained`), by
+their lengths. With the temporary 5' or 3' offsets as `t`, these are the source's read-level sets
+`5'tPO_R` and `3'tPO_R`.
 
 Source: F. Lauria, T. Tebaldi, P. Bernabò, E. J. N. Groen, T. H. Gillingwater and G. Viero,
 *riboWaltz: Optimization of ribosome P-site positioning in ribosome profiling data*, PLoS
 Computational Biology 14(8) (2018), e1006169, Design and implementation, Identification of the
 P-site position. -/
-def readOffsets (reads : Multiset Read) (t : ℕ → ℤ) : Multiset ℤ :=
-  reads.map fun r => t r.length
+def readOffsets (FL : ℕ) (reads : Multiset Read) (t : ℕ → ℤ) : Multiset ℤ :=
+  (reads.filter (Read.Retained FL)).map fun r => t r.length
 
 /-- **Mode of a multiset.** `m` is a mode of `s` when it occurs in `s` and no value occurs in `s`
 more often than `m`.
@@ -319,11 +321,12 @@ P-site position. -/
 def IsCorrectedOffset (lmp : Set ℤ) (o t c : ℤ) : Prop :=
   (t = o → c = t) ∧ (t ≠ o → c ∈ lmp ∧ ∀ x ∈ lmp, |c - o| ≤ |x - o|)
 
-/-- **Two-step P-site offset estimate.** `t5` and `t3` give temporary 5' and 3' offsets of every
-length of a read of `reads`, `m5` and `m3` are modes of the read-level offsets
-`readOffsets reads t5` and `readOffsets reads t3`, and, for every such length `L`, `c L` is a
-corrected offset (`IsCorrectedOffset`) for the local maximum distances of the profile of length `L`
-at the optimal extremity, the optimal offset, and the temporary offset of length `L` at the optimal
+/-- **Two-step P-site offset estimate.** Only the reads kept for the flanking length `FL`
+(`Read.Retained`) enter it: `t5` and `t3` give temporary 5' and 3' offsets of the length of every
+kept read of `reads`, `m5` and `m3` are modes of the read-level offsets `readOffsets FL reads t5`
+and `readOffsets FL reads t3`, and, for the length `L` of every kept read, `c L` is a corrected
+offset (`IsCorrectedOffset`) for the local maximum distances of the profile of length `L` at the
+optimal extremity, the optimal offset, and the temporary offset of length `L` at the optimal
 extremity.
 
 Source: F. Lauria, T. Tebaldi, P. Bernabò, E. J. N. Groen, T. H. Gillingwater and G. Viero,
@@ -332,20 +335,21 @@ Computational Biology 14(8) (2018), e1006169, Design and implementation, Identif
 P-site position. -/
 structure IsTwoStepEstimate (FL : ℕ) (reads : Multiset Read) (t5 t3 : ℕ → ℤ) (m5 m3 : ℤ)
     (c : ℕ → ℤ) : Prop where
-  /-- `t5` gives a temporary 5' offset of the length of each read. -/
-  temporary5 : ∀ r ∈ reads, IsTemporaryOffset5 FL reads r.length (t5 r.length)
-  /-- `t3` gives a temporary 3' offset of the length of each read. -/
-  temporary3 : ∀ r ∈ reads, IsTemporaryOffset3 FL reads r.length (t3 r.length)
+  /-- `t5` gives a temporary 5' offset of the length of each kept read. -/
+  temporary5 : ∀ r ∈ reads, r.Retained FL → IsTemporaryOffset5 FL reads r.length (t5 r.length)
+  /-- `t3` gives a temporary 3' offset of the length of each kept read. -/
+  temporary3 : ∀ r ∈ reads, r.Retained FL → IsTemporaryOffset3 FL reads r.length (t3 r.length)
   /-- `m5` is a mode of the 5' read-level offsets. -/
-  mode5 : IsMode (readOffsets reads t5) m5
+  mode5 : IsMode (readOffsets FL reads t5) m5
   /-- `m3` is a mode of the 3' read-level offsets. -/
-  mode3 : IsMode (readOffsets reads t3) m3
-  /-- `c` gives a corrected offset of the length of each read at the optimal extremity. -/
-  corrected : ∀ r ∈ reads, IsCorrectedOffset
+  mode3 : IsMode (readOffsets FL reads t3) m3
+  /-- `c` gives a corrected offset of the length of each kept read at the optimal extremity. -/
+  corrected : ∀ r ∈ reads, r.Retained FL → IsCorrectedOffset
     (localMaxDistances FL reads r.length
-      (optimalExtremity (readOffsets reads t5) (readOffsets reads t3) m5 m3))
-    (optimalOffset (readOffsets reads t5) (readOffsets reads t3) m5 m3)
-    ((optimalExtremity (readOffsets reads t5) (readOffsets reads t3) m5 m3).pick t5 t3 r.length)
+      (optimalExtremity (readOffsets FL reads t5) (readOffsets FL reads t3) m5 m3))
+    (optimalOffset (readOffsets FL reads t5) (readOffsets FL reads t3) m5 m3)
+    ((optimalExtremity (readOffsets FL reads t5) (readOffsets FL reads t3) m5 m3).pick t5 t3
+      r.length)
     (c r.length)
 
 /-- **P-site of a read.** The position of the read's P-site for an offset `off L` of each length `L`
@@ -434,6 +438,18 @@ implementation, Identification of the P-site position. -/
 theorem retained_iff_mem_window3 (FL : ℕ) (r : Read) :
     r.Retained FL ↔ r.threePrime ∈ window3 r.length FL := by
   simp only [Read.Retained, Read.threePrime, window3, mem_Icc]
+  omega
+
+/-- **Kept reads are at least twice the flanking length.** A read kept for the flanking length `FL`
+has length at least `2 * FL`.
+
+Source: The flanking length and the windows of Step 1 of F. Lauria, T. Tebaldi, P. Bernabò, E. J. N.
+Groen, T. H. Gillingwater and G. Viero, *riboWaltz: Optimization of ribosome P-site positioning in
+ribosome profiling data*, PLoS Computational Biology 14(8) (2018), e1006169, Design and
+implementation, Identification of the P-site position. -/
+theorem Read.Retained.two_mul_le_length {FL : ℕ} {r : Read} (h : r.Retained FL) :
+    2 * FL ≤ r.length := by
+  simp only [Read.Retained, Read.threePrime] at h
   omega
 
 /-- **The 5' profile vanishes outside the 5' window.** The 5' profile of length `L` is `0` at every
@@ -739,43 +755,47 @@ theorem exists_isCorrectedOffset {lmp : Set ℤ} (hfin : lmp.Finite) (o t : ℤ)
     exact ⟨c, fun h => absurd h ht, fun _ =>
       ⟨hfin.mem_toFinset.1 hc, fun x hx => hmin x (hfin.mem_toFinset.2 hx)⟩⟩
 
-/-- **Two-step estimates exist.** For a nonempty multiset of reads whose lengths are all at least
-`2 * FL`, and whose profiles of each length of a read at both extremities have a strict local
-maximum, a two-step estimate exists.
+/-- **Two-step estimates exist.** For a multiset of reads that keeps some read for the flanking
+length `FL`, and whose profiles of the length of each kept read at both extremities have a strict
+local maximum, a two-step estimate exists.
 
 Source: F. Lauria, T. Tebaldi, P. Bernabò, E. J. N. Groen, T. H. Gillingwater and G. Viero,
 *riboWaltz: Optimization of ribosome P-site positioning in ribosome profiling data*, PLoS
 Computational Biology 14(8) (2018), e1006169, Design and implementation, Identification of the
 P-site position. -/
-theorem exists_isTwoStepEstimate (FL : ℕ) {reads : Multiset Read} (hne : reads ≠ 0)
-    (hFL : ∀ r ∈ reads, 2 * FL ≤ r.length)
-    (hlm : ∀ r ∈ reads, ∀ e, (localMaxDistances FL reads r.length e).Nonempty) :
+theorem exists_isTwoStepEstimate (FL : ℕ) {reads : Multiset Read}
+    (hne : ∃ r ∈ reads, r.Retained FL)
+    (hlm : ∀ r ∈ reads, r.Retained FL → ∀ e, (localMaxDistances FL reads r.length e).Nonempty) :
     ∃ t5 t3 m5 m3 c, IsTwoStepEstimate FL reads t5 t3 m5 m3 c := by
   classical
   let t5 : ℕ → ℤ := fun L => if h : ∃ t, IsTemporaryOffset5 FL reads L t then h.choose else 0
   let t3 : ℕ → ℤ := fun L => if h : ∃ t, IsTemporaryOffset3 FL reads L t then h.choose else 0
-  have ht5 : ∀ r ∈ reads, IsTemporaryOffset5 FL reads r.length (t5 r.length) := fun r hr => by
-    have h := exists_isTemporaryOffset5 FL reads (hFL r hr)
-    simp only [t5, h, ↓reduceDIte]
-    exact h.choose_spec
-  have ht3 : ∀ r ∈ reads, IsTemporaryOffset3 FL reads r.length (t3 r.length) := fun r hr => by
-    have h := exists_isTemporaryOffset3 FL reads (hFL r hr)
-    simp only [t3, h, ↓reduceDIte]
-    exact h.choose_spec
-  have hs : ∀ t : ℕ → ℤ, readOffsets reads t ≠ 0 := fun t => by
-    simpa [readOffsets] using hne
+  have ht5 : ∀ r ∈ reads, r.Retained FL → IsTemporaryOffset5 FL reads r.length (t5 r.length) :=
+    fun r _ hk => by
+      have h := exists_isTemporaryOffset5 FL reads hk.two_mul_le_length
+      simp only [t5, h, ↓reduceDIte]
+      exact h.choose_spec
+  have ht3 : ∀ r ∈ reads, r.Retained FL → IsTemporaryOffset3 FL reads r.length (t3 r.length) :=
+    fun r _ hk => by
+      have h := exists_isTemporaryOffset3 FL reads hk.two_mul_le_length
+      simp only [t3, h, ↓reduceDIte]
+      exact h.choose_spec
+  have hs : ∀ t : ℕ → ℤ, readOffsets FL reads t ≠ 0 := fun t => by
+    obtain ⟨r, hr, hk⟩ := hne
+    exact Multiset.card_pos.1 (Multiset.card_pos_iff_exists_mem.2
+      ⟨_, Multiset.mem_map_of_mem _ (Multiset.mem_filter.2 ⟨hr, hk⟩)⟩)
   obtain ⟨m5, hm5⟩ := exists_isMode (hs t5)
   obtain ⟨m3, hm3⟩ := exists_isMode (hs t3)
-  set e := optimalExtremity (readOffsets reads t5) (readOffsets reads t3) m5 m3
-  set o := optimalOffset (readOffsets reads t5) (readOffsets reads t3) m5 m3
+  set e := optimalExtremity (readOffsets FL reads t5) (readOffsets FL reads t3) m5 m3
+  set o := optimalOffset (readOffsets FL reads t5) (readOffsets FL reads t3) m5 m3
   let c : ℕ → ℤ := fun L =>
     if h : ∃ c, IsCorrectedOffset (localMaxDistances FL reads L e) o (e.pick t5 t3 L) c then
       h.choose else 0
-  refine ⟨t5, t3, m5, m3, c, ht5, ht3, hm5, hm3, fun r hr => ?_⟩
+  refine ⟨t5, t3, m5, m3, c, ht5, ht3, hm5, hm3, fun r hr hk => ?_⟩
   have h : ∃ c, IsCorrectedOffset (localMaxDistances FL reads r.length e) o
       (e.pick t5 t3 r.length) c :=
     exists_isCorrectedOffset (localMaxDistances_finite FL reads r.length e) o _
-      fun _ => hlm r hr e
+      fun _ => hlm r hr hk e
   simp only [c, h, ↓reduceDIte]
   exact h.choose_spec
 
