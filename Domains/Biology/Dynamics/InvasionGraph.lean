@@ -9,6 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import MathlibExt.Dynamics.Ergodic.SemiflowInvariantMeasures
+public import MathlibExt.Dynamics.LaSalle
 public import Mathlib.Analysis.Calculus.Deriv.Basic
 public import Mathlib.Combinatorics.Digraph.Basic
 public import Mathlib.Basic.Sign.Defs
@@ -70,6 +71,7 @@ All results assume a solution semiflow `Φ` with continuous per-capita growth ra
 * `EcologicalModel.growthRate_eq_zero_of_mem_speciesSupport`: under (A2), resident species have
   zero growth rate at every ergodic measure (Lemma 1 of the source).
 * `EcologicalModel.invasionSign_eq`: under (A3b), `r_i(S(μ)) = sgn r_i(μ)` for every ergodic `μ`.
+* `EcologicalModel.empty_mem_subcommunities`: under (A2), for `n ≥ 1` and nonempty `Y`, `∅ ∈ 𝒮`.
 * `EcologicalModel.invasionGraph_adj_of_trajectory`: under (A3a) for a compact `Γ` and (A3b), a
   complete trajectory in `Γ₀` whose `α`-limit set lies in `F(S)` and whose `ω`-limit set lies in
   `F(T)`, `T ≠ S`, gives an edge `S → T` between proper subcommunities (Remark 1 and Lemma 2 of
@@ -95,7 +97,7 @@ provides an ergodic measure in that face with the required sign of the growth ra
 @[expose] public section
 
 open MeasureTheory Set Filter Topology MathlibExt.Dynamics.Ergodic
-open scoped NNReal ENNReal BoundedContinuousFunction
+open scoped NNReal ENNReal BoundedContinuousFunction omegaLimit
 
 namespace Domains.Biology.Dynamics.InvasionGraph
 
@@ -539,6 +541,48 @@ theorem invasionSign_eq (hA3b : m.InvasionSignsAgree Φ) {μ : Measure m.K}
   have h : ∃ ν, IsExtremeInvariant Φ ν ∧ m.speciesSupport ν = m.speciesSupport μ := ⟨μ, hμ, rfl⟩
   rw [invasionSign, dite_eq_left_of_eq_true (eq_true h)]
   exact hA3b _ _ h.choose_spec.1 hμ h.choose_spec.2 i
+
+omit [MeasurableSpace E] [BorelSpace E] in
+theorem isClosed_face_empty : IsClosed (m.face ∅) := by
+  have : m.face ∅ = ⋂ j, {z | m.density j z ≤ 0} := by
+    ext z
+    simp [face]
+  rw [this]
+  exact isClosed_iInter fun j => isClosed_le (m.continuous_density j) continuous_const
+
+/-- **The empty community is a subcommunity of the ecological equations.** Let `n ≥ 1`, `Y` be
+nonempty, and `Φ` a solution semiflow with continuous per-capita growth rates and a compact
+attractor `Γ` (assumption (A2)). Then some ergodic measure of `Φ` has empty species support, so
+`∅ ∈ 𝒮`.
+
+Source: J. Hofbauer and S. J. Schreiber, J. Math. Biol. 85 (2022) 54, Section 2.2 ("`𝒮` isn't
+empty as it always contains the empty community `∅ ⊂ [n]`"). -/
+theorem empty_mem_subcommunities (hn : 0 < n) (hY : m.Y.Nonempty) (hΦ : m.IsSolutionSemiflow Φ)
+    (hf : ∀ i, Continuous fun z : m.K => m.f i z) {Γ : Set m.K}
+    (hΓ : m.HasCompactAttractor Φ Γ) : ∅ ∈ m.subcommunities Φ := by
+  obtain ⟨y₀, hy₀⟩ := hY
+  set z₀ : m.K := ⟨(0, y₀), fun i _ => (le_refl (0 : ℝ) : (0 : ℝ) ∈ Ici 0), hy₀⟩ with hz₀
+  have hz₀F : z₀ ∈ m.face ∅ := fun j => by simp [hz₀, density]
+  have horbit : ∀ t, Φ t z₀ ∈ m.face ∅ := fun t => by
+    rw [← hΦ.preimage_face hf ∅ t] at hz₀F
+    exact hz₀F
+  set A := ω⁺ Φ {z₀} with hA
+  have hAne : A.Nonempty := nonempty_omegaLimit_of_forall_eventually_mem Φ hΓ.1 (hΓ.2 z₀)
+  have hAΓ : A ⊆ Γ := omegaLimit_subset_of_forall_eventually_mem Φ hΓ.1.isClosed (hΓ.2 z₀)
+  have hAc : IsCompact A := hΓ.1.of_isClosed_subset (isClosed_omegaLimit _ _ _) hAΓ
+  have hAF : A ⊆ m.face ∅ :=
+    Flow.omegaLimit_singleton_subset_of_isClosed Φ m.isClosed_face_empty horbit
+  have hmaps : ∀ t, MapsTo (Φ t) A A :=
+    Flow.isInvariant_omegaLimit atTop Φ {z₀} fun t =>
+      tendsto_atTop_mono (fun a => le_add_self) tendsto_id
+  obtain ⟨μ, hμ, hμA⟩ := exists_mem_invariantProbabilityMeasures_of_mapsTo Φ hAc hAne hmaps
+  obtain ⟨ν, hν, hνA, -⟩ :=
+    exists_isExtremeInvariant_forall_integral_le (fun t => Φ.continuous_toFun t) hAc hμ hμA 0
+  have := hν.isProbabilityMeasure
+  have hνF : ν (m.face ∅) = 1 := le_antisymm prob_le_one (hνA ▸ measure_mono hAF)
+  have : Nonempty (Fin n) := ⟨⟨0, hn⟩⟩
+  exact ⟨(Finset.univ_nonempty (α := Fin n)).ne_empty.symm, ν, hν,
+    m.speciesSupport_eq_of_measure_face_eq_one hνF⟩
 
 omit [BorelSpace E] in
 theorem invasionGraph_adj_iff {S T : m.subcommunities Φ} :

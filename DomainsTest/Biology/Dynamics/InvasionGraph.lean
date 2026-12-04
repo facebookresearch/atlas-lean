@@ -797,6 +797,11 @@ theorem hasCompactAttractor_square : lv.HasCompactAttractor lvFlow square := by
   obtain ⟨q, hq, hlim⟩ := exists_tendsto_lvFlow z
   exact hlim (mem_nhdsSet_iff_forall.1 hU q hq)
 
+/-- The empty community is a subcommunity, as `empty_mem_subcommunities` says under (A2). -/
+example : (∅ : Finset (Fin 2)) ∈ lv.subcommunities lvFlow :=
+  lv.empty_mem_subcommunities (by norm_num) ⟨0, mem_univ _⟩ lvFlow_isSolutionSemiflow
+    continuous_lv_f hasCompactAttractor_square
+
 /-- **Lemma 1 on the community**: the resident species `0` of the ergodic measure at `(1, 0)`
 has growth rate zero. -/
 example : lv.growthRate (Measure.dirac p10) 0 = 0 :=
