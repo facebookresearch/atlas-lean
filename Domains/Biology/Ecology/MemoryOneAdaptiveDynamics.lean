@@ -63,7 +63,8 @@ solutions come in pairs related by time reversal and the reflection
   (5) for memory-n strategies in every game, along solutions with all coordinates in `(0, 1)` on an
   interval, the invariance of `p_(C s; D s) = p_(D s; C s)`;
   (6)–(8) in every game with `R + P = S + T`, the time-reversal duality, with critical points
-  mapped to critical points, the reflection `p ↦ p̃` and the exchange of limit sets.
+  mapped to critical points, also for the rescaled system of the donation game on all of `ℝ⁴`,
+  the reflection `p ↦ p̃` and the exchange of limit sets.
 
 ## Implementation notes
 
@@ -75,7 +76,8 @@ field as an explicit rational function (`adaptiveDynamics_eq_div`) with denomina
 `payoffDenominator_self`). Polynomial identities then give `ṗ_CD - ṗ_DC = K(p) d` in every game
 (`adaptiveDynamics_one_sub_two`), the source's Eq. (17) for the donation game
 (`commonDenominator_mul_adaptiveDynamics`) and the reversed vector field at `p̃`
-(`adaptiveDynamics_dual`). The invariance follows from the uniqueness of solutions of `d' = K d`
+(`adaptiveDynamics_dual`, and `rescaledField_dual` for the rescaled field on all of `ℝ⁴`). The
+invariance follows from the uniqueness of solutions of `d' = K d`
 (`MetaMathlibExt.eq_zero_of_hasDerivAt_eq_mul`). The equalizers
 `(1/2 + c/(b+c) + (b - c) η, 1/2 + b η, 1/2 - c η, 1/2 - c/(b+c))` are rest points, off `𝒞` for
 `η ≠ 0`, which shows that `𝒞` is not attracting (`exists_solution_infDist_pos`). The memory-n
@@ -88,7 +90,7 @@ adaptive dynamics agree (`longRunPayoff_comp_apply_zero`, `adaptiveDynamics_comp
 ## References
 
 * P. LaPorte, C. Hilbe and M. A. Nowak, "Adaptive dynamics of memory-one strategies in the
-  repeated donation game", PLoS Computational Biology 19 (2023), e1010987: Eqs. (4)–(6), and in
+  repeated donation game", PLoS Computational Biology 19 (2023), e1010987: Eqs. (4)–(8), and in
   Methods Eqs. (15)–(22) and Propositions 1, 2, 6 and 7.
   https://doi.org/10.1371/journal.pcbi.1010987
 * N. E. Glynatsi and V. A. Knight, "Using a theory of mind to find best responses to memory-one
@@ -525,6 +527,30 @@ theorem apply_one_eq_apply_two_of_rescaledField {b c : ℝ} {I : Set ℝ} (hIc :
   exact sub_eq_zero.mp
     (MetaMathlibExt.eq_zero_of_hasDerivAt_eq_mul hIc hg hd ht₀ (sub_eq_zero.mpr h0) t ht)
 
+/- For all real `b, c, p`, the rescaled field of the donation game at `p̃` is the rescaled field at
+`p` with its components reversed (the source's proof of Proposition 2). -/
+theorem rescaledField_dual (b c : ℝ) (p : Fin 4 → ℝ) (k : Fin 4) :
+    rescaledField b c (dualStrategy p 0) (dualStrategy p 1) (dualStrategy p 2) (dualStrategy p 3)
+        k = rescaledField b c (p 0) (p 1) (p 2) (p 3) (Fin.rev k) := by
+  fin_cases k <;> simp [rescaledField, dualStrategy]
+
+/- For all real `b, c`: if `p` solves the rescaled system `ṗ = F(p)` of the donation game at every
+time of `I`, in `ℝ⁴`, then `t ↦ p̃(-t)` solves it at every time of `-I`. -/
+theorem hasDerivAt_dualStrategy_neg_rescaled {b c : ℝ} {I : Set ℝ} {p : ℝ → Fin 4 → ℝ}
+    (hp : ∀ t ∈ I, HasDerivAt p (rescaledField b c (p t 0) (p t 1) (p t 2) (p t 3)) t) :
+    ∀ t ∈ -I, HasDerivAt (fun s => dualStrategy (p (-s)))
+      (rescaledField b c (dualStrategy (p (-t)) 0) (dualStrategy (p (-t)) 1)
+        (dualStrategy (p (-t)) 2) (dualStrategy (p (-t)) 3)) t := by
+  intro t ht
+  refine hasDerivAt_pi.2 fun j => ?_
+  have hcomp := ((hasDerivAt_pi.1 (hp (-t) (Set.mem_neg.mp ht)) (Fin.rev j)).comp t
+    (hasDerivAt_neg t)).const_sub 1
+  rw [rescaledField_dual]
+  convert hcomp using 1
+  · funext s
+    simp [dualStrategy_apply]
+  · ring
+
 /- Along a solution, off `𝒞`, `|d|` decreases exactly where `p_CC + p_DD > p_CD + p_DC`. -/
 theorem hasDerivAt_abs_sub_donation {b c : ℝ} (hcb : c < b) {I : Set ℝ} {p : ℝ → Fin 4 → ℝ}
     (hp : ∀ t ∈ I, IsInterior (p t) ∧ HasDerivAt p (adaptiveDynamics (b - c) (-c) b 0 (p t)) t)
@@ -897,7 +923,9 @@ derivative `ṗ(t)` at every `t ∈ I`. Let `𝒞 = {p ∈ [0, 1]⁴ | p_CD = p_
    time of `I`.
 6. *Time reversal.* For all payoffs with `R + P = S + T` and every solution `p` on a set `I`,
    `t ↦ p̃(-t)` is a solution on `-I` (on `(-b', -a')` when `I = (a', b')`); and if
-   `p ∈ (0, 1)⁴` is a critical point, `ṗ = 0`, then so is `p̃`.
+   `p ∈ (0, 1)⁴` is a critical point, `ṗ = 0`, then so is `p̃`. Likewise, on all of `ℝ⁴`, if `p`
+   solves the rescaled system `ṗ = F(p)` at every time of `I` then `t ↦ p̃(-t)` solves it at every
+   time of `-I`, and if `F(p) = 0` then `F(p̃) = 0`.
 7. *The involution.* For all `p ∈ ℝ⁴`, the dual of `p̃` is `p`; `p̃ ∈ [0, 1]⁴` if
    `p ∈ [0, 1]⁴`; `p̃ = p` exactly when `p_CC + p_DD = 1` and `p_CD + p_DC = 1`; the midpoint
    `(p + p̃) / 2` lies on that plane and `p - p̃` is orthogonal to every vector `v` with
@@ -916,9 +944,10 @@ the payoff); in Methods, Proposition 1 with Eqs. (19)–(21) and the paragraph a
 (items 1–4 in the donation game), Proposition 6 (item 1 in every game), Eqs. (15)–(18) (the system
 `F`, which the source writes for the dynamics multiplied by `D`, stated positive in the interior;
 the printed `g₄` should read `g₁(1 - w, 1 - z, 1 - y, 1 - x)`, the form used here),
-Proposition 7 (item 5), and Proposition 2 (items 6–8 in the donation game), with Eq. (22) and the
-paragraph after it (items 6–8); Results, "Structural properties of adaptive dynamics", Eqs. (7)
-and (8) (item 6 in every game with equal gains from switching). Derived here: the primitivity of
+Proposition 7 (item 5), and Proposition 2 with its proof (item 6 for the rescaled system of the
+donation game), with Eq. (22) and the paragraph after it (items 6–8); Results, "Structural
+properties of adaptive dynamics", Eqs. (7) and (8) (item 6 in every game with equal gains from
+switching). Derived here: the primitivity of
 the chain in item 0, from the positive entries of Eq. (4); the uniqueness argument behind items 1
 and 5; the factorization of `ṗ_CD - ṗ_DC` in every game; the rest points off `𝒞` near `𝒞` behind
 item 4, where the source notes the sign of `ḋ`; and item 8 along any filter. -/
@@ -964,6 +993,14 @@ theorem memoryOne_adaptiveDynamics_counting_timeReversal {b c : ℝ} (hc : 0 < c
               (adaptiveDynamics R S T P (dualStrategy (p (-t)))) t) ∧
       ∀ q : Fin 4 → ℝ, IsInterior q → adaptiveDynamics R S T P q = 0 →
         adaptiveDynamics R S T P (dualStrategy q) = 0) ∧
+    (∀ (I : Set ℝ) (p : ℝ → Fin 4 → ℝ),
+      (∀ t ∈ I, HasDerivAt p (rescaledField b c (p t 0) (p t 1) (p t 2) (p t 3)) t) →
+        ∀ t ∈ -I, HasDerivAt (fun s => dualStrategy (p (-s)))
+          (rescaledField b c (dualStrategy (p (-t)) 0) (dualStrategy (p (-t)) 1)
+            (dualStrategy (p (-t)) 2) (dualStrategy (p (-t)) 3)) t) ∧
+    (∀ q : Fin 4 → ℝ, (∀ k, rescaledField b c (q 0) (q 1) (q 2) (q 3) k = 0) →
+      ∀ k, rescaledField b c (dualStrategy q 0) (dualStrategy q 1) (dualStrategy q 2)
+        (dualStrategy q 3) k = 0) ∧
     (∀ p : Fin 4 → ℝ, dualStrategy (dualStrategy p) = p ∧
       (IsStrategy p → IsStrategy (dualStrategy p)) ∧
       (dualStrategy p = p ↔ p 0 + p 3 = 1 ∧ p 1 + p 2 = 1) ∧
@@ -989,6 +1026,8 @@ theorem memoryOne_adaptiveDynamics_counting_timeReversal {b c : ℝ} (hc : 0 < c
       MemoryNAdaptiveDynamics.apply_historyCD_eq_apply_historyDC s hI hp ht₀ h0,
     fun R S T P h => ⟨fun I p hp => hasDerivAt_dualStrategy_neg h hp,
       fun q hq h0 => adaptiveDynamics_dual_eq_zero h hq h0⟩,
+    fun I p hp => hasDerivAt_dualStrategy_neg_rescaled hp,
+    fun q h0 k => by rw [rescaledField_dual, h0],
     fun p => ⟨dualStrategy_dualStrategy p, isStrategy_dual, dualStrategy_eq_self_iff p,
       dualStrategy_reflection p⟩,
     fun p => ⟨(image_dual_forwardLimit p).1, (image_dual_forwardLimit p).2,
