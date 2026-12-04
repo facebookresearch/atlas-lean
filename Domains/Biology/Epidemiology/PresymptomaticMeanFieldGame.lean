@@ -39,8 +39,9 @@ weights `μ_t(x)` (in the source's notation, the marginal `ρ_t(x)` of the joint
 `(X_t, U_t)` and `μ_t(x) = ∫₀¹ u ρ_t(x, u) du`) satisfy the forward equations (2a)–(2b) of the
 source and `0 ≤ μ ≤ ρ` (`IsStateActivityLaw`), and the cost `J` is an integral of these weights
 (`cost`). A control enters the law and the cost only through `μ`, so the optimisation runs over
-all state–activity laws; the source's admissible controls (fully observed: adapted to
-`σ(X_t)`, that is feedback laws `U_t = u(t, X_t)`) give the laws with `μ_t(x) = u(t, x) ρ_t(x)`.
+all state–activity laws, Markov or not; the source's admissible controls (fully observed:
+adapted to `σ(X_t)`, that is feedback laws `U_t = u(t, X_t)`) give the laws with
+`μ_t(x) = u(t, x) ρ_t(x)`.
 A feedback law is optimal from an initial law, with a value (`IsOptimalFrom`), when its laws
 attain the least cost of all state–activity laws from that initial law. A mean-field equilibrium
 (`IsMeanFieldEquilibrium`) follows the source's Definition 1, restricted to feedback laws: each
@@ -73,9 +74,9 @@ infectious agents and of the population under the population flows of those laws
 The proofs use the discounted (Laplace) forms `γ L[ρ(x)] = ρ_0(x) + L[ρ'(x)]` of the forward
 equations, where `L[f] = ∫_{(0,∞)} e^{-γt} f(t) dt`, obtained by integrating by parts against
 `e^{-γt}` with Mathlib's integration by parts for absolutely continuous functions. They turn the
-cost into `(λ^{SA} φ̄(a) β - α) L[μ(s)] + (1 - α) L[μ(a) + μ(i)] + ∑_{x ≠ s} φ̄(x) ρ_0(x)` and
-bound `L[μ(s)] ≤ ρ_0(s) / (γ + λ^{SA} β)`. The laws of stationary feedback laws are
-`ρ_t = ρ_0 exp (t Q)` for the chain's generator `Q`
+cost into `(λ^{SA} φ̄(a) β - α) L[μ(s)] + (1 - α) L[μ(a) + μ(i)] + ∑_{x ≠ s} φ̄(x) ρ_0(x)`, with
+`φ̄(r) = φ(r)` and `φ̄(d) = φ(d)`, and bound `L[μ(s)] ≤ ρ_0(s) / (γ + λ^{SA} β)`. The laws of
+stationary feedback laws are `ρ_t = ρ_0 exp (t Q)` for the chain's generator `Q`
 (`ProbabilityTheory.ctmcTransition`).
 
 ## References
@@ -136,10 +137,15 @@ structure AgentParams where
   discount : ℝ
   /-- The terminal cost `φ`, used at `r` and `d`. -/
   terminalCost : AgentState → ℝ
+  /-- The infection rate is nonnegative. -/
   rateSA_nonneg : 0 ≤ rateSA
+  /-- The rate from presymptomatic to symptomatic is nonnegative. -/
   rateAI_nonneg : 0 ≤ rateAI
+  /-- The recovery rate is nonnegative. -/
   rateIR_nonneg : 0 ≤ rateIR
+  /-- The death rate is nonnegative. -/
   rateID_nonneg : 0 ≤ rateID
+  /-- The discount is positive. -/
   discount_pos : 0 < discount
 
 -- The health cost `c^h`: `1` in the symptomatic state and `0` elsewhere.
@@ -291,8 +297,8 @@ private theorem disc_eq_of_integral {γ C : ℝ} {g h : ℝ → ℝ}
     filter_upwards [eventually_ge_atTop 0] with T hT
     exact key T hT)) hlimR
 
--- A discounted integral of a function vanishing almost everywhere on `(0, ∞)` is `0`, and a
--- nonnegative integrable function with zero discounted integral vanishes almost everywhere.
+-- A function that is nonnegative on `[0, ∞)`, with integrable discounted function and zero
+-- discounted integral, vanishes almost everywhere on `(0, ∞)`.
 private theorem ae_eq_zero_of_disc_eq_zero {γ : ℝ} {f : ℝ → ℝ}
     (hf : ∀ t, 0 ≤ t → 0 ≤ f t)
     (hi : IntegrableOn (fun t => Real.exp (-(γ * t)) * f t) (Ioi 0)) (h0 : disc γ f = 0) :
