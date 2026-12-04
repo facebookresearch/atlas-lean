@@ -14,7 +14,6 @@ public import Mathlib.AlgebraicGeometry.Sites.AffineEtale
 public import Mathlib.CategoryTheory.Abelian.GrothendieckCategory.HasExt
 public import Mathlib.CategoryTheory.Sites.GlobalSections
 public import Mathlib.CategoryTheory.Sites.SheafCohomology.Basic
-public import MathlibExt.AlgebraicGeometry.Sites.SmallEtaleTerminal
 public import MathlibExt.AlgebraicGeometry.Sites.SmallEtaleAbelianSheafInstances
 
 /-!
@@ -68,7 +67,7 @@ Here 1 is the section induced by the constant-sheaf unit from ULift ℤ. -/
 def integralHomTerminal (Q : Sheaf X.smallEtaleTopology AddCommGrpCat.{max u w}) :
     (integralSheaf.{u, w} X ⟶ Q) ≃+ Q.obj.obj (op (Scheme.Etale.mk (𝟙 X))) :=
   ((constantSheafAdj X.smallEtaleTopology AddCommGrpCat.{max u w}
-    (identityEtaleIsTerminal X)).homAddEquiv (AddCommGrpCat.of (ULift.{max u w} ℤ)) Q).trans
+    (MorphismProperty.Over.mkIdTerminal (@AlgebraicGeometry.Etale.{u}) X)).homAddEquiv (AddCommGrpCat.of (ULift.{max u w} ℤ)) Q).trans
       (AddCommGrpCat.uliftZMultiplesAddEquiv _)
 
 /-- For a scheme X in universe u, c = max(u, w), and an abelian
@@ -81,7 +80,7 @@ def integralHomSections (Q : Sheaf X.smallEtaleTopology AddCommGrpCat.{max u w})
       (Sheaf.Γ X.smallEtaleTopology AddCommGrpCat.{max u w}).obj Q :=
   (integralHomTerminal.{u, w} X Q).trans
     ((Sheaf.ΓNatIsoSheafSections X.smallEtaleTopology AddCommGrpCat.{max u w}
-      (identityEtaleIsTerminal X)).app Q).addCommGroupIsoToAddEquiv.symm
+      (MorphismProperty.Over.mkIdTerminal (@AlgebraicGeometry.Etale.{u}) X)).app Q).addCommGroupIsoToAddEquiv.symm
 
 private theorem integralHomTerminal_naturality
     {Q Q' : Sheaf X.smallEtaleTopology AddCommGrpCat.{max u w}}
@@ -90,7 +89,7 @@ private theorem integralHomTerminal_naturality
       g.hom.app (op (Scheme.Etale.mk (𝟙 X))) (integralHomTerminal.{u, w} X Q f) := by
   dsimp only [integralHomTerminal, AddEquiv.trans_apply, Adjunction.homAddEquiv_apply]
   rw [(constantSheafAdj X.smallEtaleTopology AddCommGrpCat.{max u w}
-    (identityEtaleIsTerminal X)).homEquiv_naturality_right]
+    (MorphismProperty.Over.mkIdTerminal (@AlgebraicGeometry.Etale.{u}) X)).homEquiv_naturality_right]
   rfl
 
 /-- Let X be a scheme in universe u, c = max(u, w), Q, Q′ abelian
@@ -105,7 +104,7 @@ theorem integralHomSections_naturality
       (Sheaf.Γ X.smallEtaleTopology AddCommGrpCat.{max u w}).map g
         (integralHomSections.{u, w} X Q f) := by
   let S := Sheaf.ΓNatIsoSheafSections X.smallEtaleTopology AddCommGrpCat.{max u w}
-    (identityEtaleIsTerminal X)
+    (MorphismProperty.Over.mkIdTerminal (@AlgebraicGeometry.Etale.{u}) X)
   change S.inv.app Q' (integralHomTerminal.{u, w} X Q' (f ≫ g)) =
     (Sheaf.Γ X.smallEtaleTopology AddCommGrpCat.{max u w}).map g
       (S.inv.app Q (integralHomTerminal.{u, w} X Q f))
@@ -121,7 +120,7 @@ def originalSections (F : Sheaf X.smallEtaleTopology AddCommGrpCat.{w}) :
     (Sheaf.Γ X.smallEtaleTopology AddCommGrpCat.{max u w}).obj ((liftCoefficients X).obj F) ≅
       AddCommGrpCat.of (ULift.{u} (F.obj.obj (op (Scheme.Etale.mk (𝟙 X))))) :=
   (Sheaf.ΓNatIsoSheafSections X.smallEtaleTopology AddCommGrpCat.{max u w}
-    (identityEtaleIsTerminal X)).app ((liftCoefficients X).obj F)
+    (MorphismProperty.Over.mkIdTerminal (@AlgebraicGeometry.Etale.{u}) X)).app ((liftCoefficients X).obj F)
 
 /-- For a scheme X in universe u and c = max(u, w), there is a
 natural additive family α_Q : Hom(ℤ_X, Q) ≃ Γ_X(Q) for abelian sheaves
@@ -135,14 +134,14 @@ theorem original_site_coefficient_sections :
     let J := X.smallEtaleTopology
     let Γ := Sheaf.Γ J AddCommGrpCat.{max u w}
     let T := Scheme.Etale.mk (𝟙 X)
-    let S := Sheaf.ΓNatIsoSheafSections J AddCommGrpCat.{max u w} (identityEtaleIsTerminal X)
+    let S := Sheaf.ΓNatIsoSheafSections J AddCommGrpCat.{max u w} (MorphismProperty.Over.mkIdTerminal (@AlgebraicGeometry.Etale.{u}) X)
     let L := liftCoefficients.{u, w} X
     ∃ a : ∀ Q : Sheaf J AddCommGrpCat.{max u w}, (integralSheaf.{u, w} X ⟶ Q) ≃+ Γ.obj Q,
       (∀ (Q Q' : Sheaf J AddCommGrpCat.{max u w}) (f : integralSheaf.{u, w} X ⟶ Q) (g : Q ⟶ Q'),
         a Q' (f ≫ g) = Γ.map g (a Q f)) ∧
       (∀ (Q : Sheaf J AddCommGrpCat.{max u w}) (f : integralSheaf.{u, w} X ⟶ Q),
         S.hom.app Q (a Q f) = f.hom.app (op T)
-          ((constantSheafAdj J AddCommGrpCat.{max u w} (identityEtaleIsTerminal X)).unit.app
+          ((constantSheafAdj J AddCommGrpCat.{max u w} (MorphismProperty.Over.mkIdTerminal (@AlgebraicGeometry.Etale.{u}) X)).unit.app
             (AddCommGrpCat.of (ULift.{max u w} ℤ)) (ULift.up (1 : ℤ)))) ∧
       (∀ (F F' : Sheaf J AddCommGrpCat.{w}) (f : F ⟶ F'),
         Γ.map (L.map f) ≫ (originalSections.{u, w} X F').hom =
