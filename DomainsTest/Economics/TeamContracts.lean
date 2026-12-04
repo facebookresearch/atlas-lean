@@ -17,6 +17,11 @@ import Mathlib.Tactic.Linarith
 
 Each problem uses independent numerical data and the public team-contract model. The Boolean
 agent labels `false` and `true` are distinct from either agent's choice of effort.
+
+The deterministic AND technology permits zero marginal success, outside the strictly
+positive-marginal case. A positive-cost active agent cannot be induced at zero marginal
+success. At all-shirk, neither agent can improve success alone, so no wage can remove that
+pure equilibrium in this example.
 -/
 
 @[expose] public section
@@ -136,5 +141,54 @@ theorem and_free_singleton_solution :
   · apply Model.marginalBonus_isNash
     exact fun _ _ => Or.inr rfl
   · simp [Model.marginalBonus]
+
+private theorem and_lowBonus_nash_iff (a : Bool → Bool) :
+    (andTeam.game (successOnly fun _ => 1 / 8)).IsNash a ↔ a = (fun _ => false) := by
+  constructor
+  · intro h
+    funext i
+    cases hi : a i
+    · rfl
+    · have hh := (andTeam.isNash_successOnly_iff _ a).1 h i
+      have hcost : andTeam.cost i = (1 / 4 : ℝ) := rfl
+      have hc : (1 / 4 : ℝ) ≤ (1 / 8 : ℝ) * andTeam.marginal a i := by
+        simpa only [hi, ↓reduceIte, hcost] using hh
+      have hm : andTeam.marginal a i ≤ 1 :=
+        (sub_le_self _ (andTeam.success_nonneg (Function.update a i false))).trans
+          (andTeam.success_le_one (Function.update a i true))
+      exfalso
+      linarith
+  · rintro rfl
+    exact and_allShirk_nash_solution _
+
+/-- With only an eighth per success per worker, all-shirk is the unique pure Nash equilibrium,
+so it is principal-favored despite the higher payoff available at a non-equilibrium profile. -/
+theorem and_lowBonus_allShirk_favored_solution :
+    andTeam.PrincipalFavored 1 (successOnly fun _ => 1 / 8) (fun _ => false) := by
+  refine ⟨and_allShirk_nash_solution _, ?_⟩
+  intro a ha
+  rw [(and_lowBonus_nash_iff a).1 ha]
+
+/-- All-work maximizes the principal's payoff at this contract over unrestricted profiles,
+but is not principal-favored: the bonus does not cover the cost of effort. -/
+theorem and_lowBonus_allWork_not_favored_solution :
+    andTeam.profit 1 (successOnly fun _ => 1 / 8) (fun _ => true) = 3 / 4 ∧
+      (∀ a, andTeam.profit 1 (successOnly fun _ => 1 / 8) a ≤ 3 / 4) ∧
+      ¬ andTeam.PrincipalFavored 1 (successOnly fun _ => 1 / 8) (fun _ => true) := by
+  have hprofit (a : Bool → Bool) :
+      andTeam.profit 1 (successOnly fun _ => 1 / 8) a = andTeam.success a * (3 / 4) := by
+    rw [Model.profit_successOnly, Fintype.sum_bool]
+    norm_num
+  refine ⟨?_, ?_, ?_⟩
+  · rw [hprofit]
+    norm_num [andTeam]
+  · intro a
+    rw [hprofit]
+    calc
+      _ ≤ 1 * (3 / 4 : ℝ) := mul_le_mul_of_nonneg_right (andTeam.success_le_one a) (by norm_num)
+      _ = _ := one_mul _
+  · intro h
+    have hne := congrFun ((and_lowBonus_nash_iff _).1 h.1) false
+    cases hne
 
 end DomainsTest.Economics.TeamContracts
