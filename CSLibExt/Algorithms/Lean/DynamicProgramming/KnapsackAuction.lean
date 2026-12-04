@@ -37,15 +37,17 @@ indices as the set of winners (`winners`).
   exact welfare maximizer, whatever its tie rule.
 * `critical`: the smallest bid at which bidder `i` wins against the others' bids, found by
   `Nat.find` over the actual solver; it does not depend on `i`'s own bid (`critical_update`).
-  Bidder `i` wins exactly when its bid is at least `critical` (`mem_winners_update_iff`), and
-  never when `W < w i` (`not_mem_winners_of_lt`).
+  A bidder that fits wins exactly when its bid is at least `critical` (`mem_winners_update_iff`).
+  A bidder that does not fit never wins (`not_mem_winners_of_lt`); its unused cutoff is zero.
+  The least winning integer can differ from the infimum for a real-valued report: in the
+  three-item example the later bidder loses at eight and must bid nine, not eight, to win.
 * `truthful`: charging winners their critical bid and losers nothing makes truthful bidding a
   dominant strategy for natural-number values; truthful utility is nonnegative
-  (`utility_truthful_nonneg`). At a bid equal to `critical` the bidder wins, so its utility is zero
-  either way.
+  (`utility_truthful_nonneg`). If a fitting bidder's true value equals its critical bid, bidding
+  truthfully wins with zero utility.
 * `solve_time_not_polynomial`: the exact cost `n (W + 1) + n` of `solve` is not bounded by any
-  polynomial in the bit length `Nat.log2 W + 1` of the capacity. Doubling the capacity adds one
-  bit and adds `n W` cells.
+  polynomial in the bit length `Nat.log2 W + 1` of the capacity (already for a one-item list).
+  Doubling a positive capacity adds one bit and adds `n W` table cells.
 
 ## References
 
