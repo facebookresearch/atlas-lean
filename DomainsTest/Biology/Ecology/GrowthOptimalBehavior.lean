@@ -15,8 +15,9 @@ import Mathlib.Tactic.NormNum
 
 The lineage size over zero, one and two generations, the growth rate and the log-fitness integral
 under a point mass, and the three cases of `growthOptimalChoices`: offspring numbers that always
-favor action `a` give `{1}`, ones that always favor action `b` give `{0}`, and equal offspring
-numbers give every choice in `[0, 1]`.
+favor action `a` give `{1}`, ones that always favor action `b` give `{0}`, equal offspring
+numbers give every choice in `[0, 1]`, and a two-point law where each action is the better one at
+one point gives the single root `1 / 2`.
 
 Source: A. W. Lo and R. Zhang, "The evolutionary origin of Bayesian heuristics and finite memory",
 iScience 24(8) (2021), 102853, equations (1)–(3).
@@ -25,6 +26,7 @@ iScience 24(8) (2021), 102853, equations (1)–(3).
 namespace DomainsTest.Biology.Ecology.GrowthOptimalBehavior
 
 open Domains.Biology.Ecology.GrowthOptimalBehavior MeasureTheory Set
+open scoped ENNReal
 
 /-- With no generation, the lineage keeps its initial size. -/
 example (n₀ : ℝ) (c xa xb : ℕ → ℝ) : lineageSize n₀ c xa xb 0 = n₀ := by
@@ -93,5 +95,74 @@ example : growthOptimalChoices (Measure.dirac ((1 : ℝ), (1 : ℝ))) = Icc 0 1 
     simp
   · rw [integral_dirac]
     simp
+
+/-- The two-point law giving the offspring numbers `(2, 1)` and `(1, 2)` probability `1 / 2` each:
+each action is the better one at one of the two points. -/
+private noncomputable def twoPoint : Measure (ℝ × ℝ) :=
+  (1 / 2 : ℝ≥0∞) • Measure.dirac ((2 : ℝ), (1 : ℝ)) +
+    (1 / 2 : ℝ≥0∞) • Measure.dirac ((1 : ℝ), (2 : ℝ))
+
+private lemma lintegral_twoPoint (g : ℝ × ℝ → ℝ≥0∞) :
+    ∫⁻ y, g y ∂twoPoint = 1 / 2 * g (2, 1) + 1 / 2 * g (1, 2) := by
+  rw [twoPoint, lintegral_add_measure, lintegral_smul_measure, lintegral_smul_measure,
+    lintegral_dirac, lintegral_dirac, smul_eq_mul, smul_eq_mul]
+
+private lemma integrable_twoPoint (f : ℝ × ℝ → ℝ) : Integrable f twoPoint :=
+  ((integrable_dirac (by simp)).smul_measure (by simp)).add_measure
+    ((integrable_dirac (by simp)).smul_measure (by simp))
+
+private lemma integral_twoPoint (f : ℝ × ℝ → ℝ) :
+    ∫ y, f y ∂twoPoint = f (2, 1) / 2 + f (1, 2) / 2 := by
+  rw [twoPoint, integral_add_measure ((integrable_dirac (by simp)).smul_measure (by simp))
+    ((integrable_dirac (by simp)).smul_measure (by simp)), integral_smul_measure,
+    integral_smul_measure, integral_dirac, integral_dirac]
+  simp only [ENNReal.toReal_div, ENNReal.toReal_one, ENNReal.toReal_ofNat, smul_eq_mul]
+  ring
+
+private lemma one_le_twoPoint_sum (a : ℝ) :
+    (1 : ℝ≥0∞) ≤ 1 / 2 * ENNReal.ofReal a + 1 / 2 * ENNReal.ofReal 2 := by
+  have h2 : (1 / 2 : ℝ≥0∞) * ENNReal.ofReal 2 = 1 := by
+    rw [ENNReal.ofReal_ofNat, one_div, ENNReal.inv_mul_cancel two_ne_zero ENNReal.ofNat_ne_top]
+  rw [h2]
+  exact le_add_self
+
+/-- For the two-point law, neither action is better on average (`E[x_b / x_a] = E[x_a / x_b] =
+5 / 4`), so it falls in the case of the roots, and the only root in `[0, 1]` is `1 / 2`. -/
+example : growthOptimalChoices twoPoint = {1 / 2} := by
+  have h1 : ¬ ∫⁻ y, ENNReal.ofReal (y.2 / y.1) ∂twoPoint < 1 := by
+    rw [lintegral_twoPoint, not_lt]
+    norm_num only
+    exact one_le_twoPoint_sum _
+  have h2 : ¬ ∫⁻ y, ENNReal.ofReal (y.1 / y.2) ∂twoPoint < 1 := by
+    rw [lintegral_twoPoint, not_lt, add_comm]
+    norm_num only
+    exact one_le_twoPoint_sum _
+  have hval : ∀ c ∈ Icc (0 : ℝ) 1,
+      ∫ y, (y.1 - y.2) / (c * y.1 + (1 - c) * y.2) ∂twoPoint =
+        (1 - 2 * c) / (2 * (1 + c) * (2 - c)) := by
+    intro c hc
+    have hc1 : (1 + c) ≠ 0 := by linarith [hc.1]
+    have hc2 : (2 - c) ≠ 0 := by linarith [hc.2]
+    rw [integral_twoPoint]
+    show ((2 : ℝ) - 1) / (c * 2 + (1 - c) * 1) / 2 + ((1 : ℝ) - 2) / (c * 1 + (1 - c) * 2) / 2 = _
+    rw [show c * (2 : ℝ) + (1 - c) * 1 = 1 + c by ring,
+      show c * (1 : ℝ) + (1 - c) * 2 = 2 - c by ring]
+    field_simp
+    ring
+  rw [growthOptimalChoices, ite_eq_right h1, ite_eq_right h2]
+  ext c
+  simp only [mem_ofPred_eq, mem_singleton_iff]
+  constructor
+  · rintro ⟨hc, -, h0⟩
+    rw [hval c hc, div_eq_zero_iff] at h0
+    rcases h0 with h0 | h0
+    · linarith
+    · have : 0 < 2 * (1 + c) * (2 - c) :=
+        mul_pos (mul_pos two_pos (by linarith [hc.1])) (by linarith [hc.2])
+      linarith
+  · rintro rfl
+    refine ⟨⟨by norm_num, by norm_num⟩, integrable_twoPoint _, ?_⟩
+    rw [hval _ ⟨by norm_num, by norm_num⟩]
+    norm_num
 
 end DomainsTest.Biology.Ecology.GrowthOptimalBehavior

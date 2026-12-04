@@ -12,11 +12,9 @@ public import Mathlib.Probability.Independence.Basic
 public import Mathlib.Probability.Kernel.CondDistrib
 public import Mathlib.Probability.ProductMeasure
 import Mathlib.MeasureTheory.Integral.DominatedConvergence
-import Mathlib.Probability.Independence.InfinitePi
-import Mathlib.Probability.Independence.ZeroOne
-import MathlibExt.Dynamics.Ergodic.BernoulliShift
+import MathlibExt.Dynamics.Ergodic.BernoulliShiftProduct
 import MathlibExt.Dynamics.Ergodic.Birkhoff
-import MathlibExt.Probability.NonnegSLLN
+import MathlibExt.Probability.BoundedSecondMomentSLLN
 import Domains.Biology.Ecology.KellyBetHedging
 
 /-!
@@ -68,11 +66,10 @@ almost surely the ratio of the other lineage to its lineage tends to `0`.
 * The environment is a state process given by an ergodic map `T` of a probability space
   `(X, μX)`, with independent noise of law `ν` in each generation: generation `t` has the state
   `T^[t] x` and the offspring numbers `xa (T^[t] x, ω t)` and `xb (T^[t] x, ω t)`, for `(x, ω)`
-  drawn from `μX ⊗ ν^ℕ`. The map `Prod.map T shift` is ergodic for `μX ⊗ ν^ℕ`, by Kolmogorov's
-  zero-one law applied to the sections of an invariant set, and the growth rate follows from
-  Birkhoff's pointwise ergodic theorem,
-  `MathlibExt.Dynamics.Ergodic.BirkhoffWanted.birkhoff_pointwise_ergodic`, with the Bernoulli shift
-  of `MathlibExt.Dynamics.Ergodic.BernoulliShift`.
+  drawn from `μX ⊗ ν^ℕ`. The map `Prod.map T shift` is ergodic for `μX ⊗ ν^ℕ`
+  (`MathlibExt.Dynamics.Ergodic.BernoulliShift.ergodic_prodMap_shift`), and the growth rate follows
+  from Birkhoff's pointwise ergodic theorem,
+  `MathlibExt.Dynamics.Ergodic.BirkhoffWanted.birkhoff_pointwise_ergodic`.
 * Conditional expectations given the information are integrals against Mathlib's regular
   conditional distribution `ProbabilityTheory.condDistrib`.
 * The explicit choices come from the concavity of `c ↦ log (c x_a + (1 - c) x_b)`: tangent lines
@@ -83,9 +80,9 @@ almost surely the ratio of the other lineage to its lineage tends to `0`.
   fitness matrix `c • 1`, whose Kelly fraction is the probability of the first state
   (`Domains.Biology.Ecology.KellyBetHedging.growthRate_two_le_kellyFraction`).
 * For independent generations whose log offspring numbers have second moments bounded by one
-  constant, the log growth of a constant behavior comes from the strong law for nonnegative,
-  non-identically distributed variables, `ProbabilityTheory.ae_tendsto_sum_div_sum_integral`,
-  applied to the positive and negative parts of the log fitness.
+  constant, the log growth of a constant behavior comes from the strong law for pairwise
+  independent variables with bounded second moments,
+  `ProbabilityTheory.ae_tendsto_sum_div_sub_sum_integral_div`, applied to the log fitness.
 
 ## References
 
@@ -129,8 +126,9 @@ noncomputable def lineageSize (n₀ : ℝ) (c xa xb : ℕ → ℝ) (T : ℕ) : �
 `0`.
 
 When `μ` is a probability measure, `S` is the observed information, `xa` and `xb` are the offspring
-numbers of the actions `a` and `b`, and `f`, with values in `[0, 1]`, gives the probability of
-action `a` for each information, this is the expected log fitness
+numbers of the actions `a` and `b`, `f`, with values in `[0, 1]`, gives the probability of action
+`a` for each information, and the log fitness is integrable (for example, when the offspring
+numbers are positive with integrable logarithms), this is the expected log fitness
 `α(f) = E[log (f(S) x_a + (1 - f(S)) x_b)]`.
 
 Source: A. W. Lo and R. Zhang, "The evolutionary origin of Bayesian heuristics and finite memory",
@@ -144,8 +142,9 @@ number `c`, it is `∫ log (c * y.1 + (1 - c) * y.2) dκ(y)`. Mathlib's conventi
 `0`.
 
 When `κ` is a probability measure, the law of the offspring numbers `(x_a, x_b)` of the actions `a`
-and `b`, and `c ∈ [0, 1]` is the probability of action `a`, this is the expected log fitness
-`E[log (c x_a + (1 - c) x_b)]`.
+and `b`, `c ∈ [0, 1]` is the probability of action `a`, and the log fitness is integrable (for
+example, when the offspring numbers are positive with integrable logarithms), this is the expected
+log fitness `E[log (c x_a + (1 - c) x_b)]`.
 
 Source: A. W. Lo and R. Zhang, "The evolutionary origin of Bayesian heuristics and finite memory",
 iScience 24(8) (2021), 102853, STAR Methods, equations (14) and (18). -/
@@ -1121,75 +1120,6 @@ end Behavior
 
 section Growth
 
-open MathlibExt.Dynamics.Ergodic.BernoulliShift in
--- `Prod.map T shift` is ergodic for `μX ⊗ ν^ℕ` when `T` is ergodic for the probability measure
--- `μX` and `ν` is a probability measure: each section of an invariant set is a tail event of the
--- i.i.d. coordinates, of measure `0` or `1` by Kolmogorov's zero-one law.
-private lemma ergodic_prodMap_shift {X A : Type*} [MeasurableSpace X] [MeasurableSpace A]
-    {μX : Measure X} [IsProbabilityMeasure μX] {T : X → X} (hT : Ergodic T μX)
-    (ν : Measure A) [IsProbabilityMeasure ν] :
-    Ergodic (Prod.map T shift) (μX.prod (Measure.infinitePi fun _ : ℕ => ν)) := by
-  set P := Measure.infinitePi fun _ : ℕ => ν with hP
-  have hshift := measurePreserving_shift ν
-  have hmp : MeasurePreserving (Prod.map T shift) (μX.prod P) (μX.prod P) :=
-    hT.toMeasurePreserving.prod hshift
-  refine Ergodic.of_preimage_eq hmp fun E hE hinv => ?_
-  have hsec : ∀ x, Prod.mk x ⁻¹' E = shift ⁻¹' (Prod.mk (T x) ⁻¹' E) := by
-    intro x
-    ext ω
-    simp only [mem_preimage]
-    conv_lhs => rw [← hinv]
-    rfl
-  have hsec_iter : ∀ n x, Prod.mk x ⁻¹' E = shift^[n] ⁻¹' (Prod.mk (T^[n] x) ⁻¹' E) := by
-    intro n
-    induction n with
-    | zero => intro x; rfl
-    | succ n ih =>
-      intro x
-      rw [ih x, hsec (T^[n] x), ← preimage_comp, ← Function.iterate_succ',
-        ← Function.iterate_succ_apply' T n x]
-  have hindep : iIndep (fun i : ℕ => MeasurableSpace.comap (fun ω : ℕ → A => ω i)
-      ‹MeasurableSpace A›) P :=
-    (iIndepFun_infinitePi (P := fun _ : ℕ => ν) (X := fun _ a => a) fun _ => measurable_id).iIndep
-  have h01 : ∀ x, P (Prod.mk x ⁻¹' E) = 0 ∨ P (Prod.mk x ⁻¹' E) = 1 := by
-    intro x
-    refine measure_zero_or_one_of_measurableSet_limsup_atTop
-      (fun i => (measurable_pi_apply i).comap_le) hindep ?_
-    rw [limsup_eq_iInf_iSup_of_nat]
-    refine MeasurableSpace.measurableSet_iInf.2 fun n => ?_
-    rw [hsec_iter n x]
-    have hm : MeasurableSpace.comap (shift^[n]) MeasurableSpace.pi ≤
-        ⨆ i ≥ n, MeasurableSpace.comap (fun ω : ℕ → A => ω i) ‹MeasurableSpace A› := by
-      rw [MeasurableSpace.pi, MeasurableSpace.comap_iSup]
-      refine iSup_le fun k => ?_
-      rw [MeasurableSpace.comap_comp]
-      have hk : (fun b : ℕ → A => b k) ∘ shift^[n] = fun ω => ω (k + n) :=
-        funext fun ω => shift_iterate_apply n ω k
-      rw [hk]
-      exact le_iSup₂_of_le (k + n) (Nat.le_add_left n k) le_rfl
-    exact hm _ ⟨_, measurable_prodMk_left hE, rfl⟩
-  set F := {x | P (Prod.mk x ⁻¹' E) = 1} with hF
-  have hFm : MeasurableSet F := measurable_measure_prodMk_left hE (measurableSet_singleton 1)
-  have hFinv : T ⁻¹' F = F := by
-    ext x
-    simp only [hF, mem_preimage, mem_ofPred_eq]
-    rw [hsec x, hshift.measure_preimage (measurable_prodMk_left hE).nullMeasurableSet]
-  have hF01 : μX F = 0 ∨ μX F = 1 :=
-    hT.toPreErgodic.prob_eq_zero_or_one hFm.nullMeasurableSet (by rw [hFinv])
-  have hprod : (μX.prod P) E = μX F := by
-    rw [Measure.prod_apply hE, ← lintegral_indicator_one hFm]
-    refine lintegral_congr fun x => ?_
-    rcases h01 x with h | h
-    · have hx : x ∉ F := by simp [hF, h]
-      simp [h, hx]
-    · have hx : x ∈ F := h
-      simp [h, hx]
-  rw [eventuallyEmptyOrUniv_iff']
-  rcases hF01 with h | h
-  · exact Or.inl (ae_eq_empty.2 (hprod.trans h))
-  · refine Or.inr (ae_eq_univ.2 ?_)
-    rw [measure_compl hE (measure_ne_top _ _), hprod, h, measure_univ, tsub_self]
-
 -- Along an ergodic map `θ` of a probability space, for a fitness `F` positive almost everywhere
 -- with integrable logarithm and `n₀ > 0`: almost everywhere every factor `F (θ^[t] ω)` is
 -- positive and `log (n₀ * ∏_{t < N} F (θ^[t] ω)) / N` tends to `∫ log F`.
@@ -1283,145 +1213,6 @@ private lemma tendsto_share_of_log_growth {ι : Type*} [Fintype ι] {n : ι → 
   rw [← Finset.sum_div, inv_div]
 
 end Growth
-
-/-! ### Independent, not identically distributed generations -/
-
-section Nonstationary
-
-variable {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω} [IsProbabilityMeasure P]
-
--- For pairwise independent `Y t ∈ L²` with `∫ (Y t)² ≤ C` and a measurable `φ` with
--- `0 ≤ φ y ≤ |y|`, the centered averages of `φ (Y t)` tend to `0` almost surely: the strong law
--- `ProbabilityTheory.ae_tendsto_sum_div_sum_integral` applied to `φ (Y t) + 1`.
-private lemma ae_tendsto_avg_comp_sub {Y : ℕ → Ω → ℝ} (hL2 : ∀ t, MemLp (Y t) 2 P)
-    (hindep : Pairwise fun s t => IndepFun (Y s) (Y t) P) {C : ℝ}
-    (hC : ∀ t, ∫ ω, Y t ω ^ 2 ∂P ≤ C) {φ : ℝ → ℝ} (hφ : Measurable φ) (hφ0 : ∀ y, 0 ≤ φ y)
-    (hφle : ∀ y, φ y ≤ |y|) :
-    ∀ᵐ ω ∂P, Tendsto (fun N : ℕ => (∑ t ∈ Finset.range N, φ (Y t ω)) / N -
-      (∑ t ∈ Finset.range N, ∫ ω', φ (Y t ω') ∂P) / N) atTop (𝓝 0) := by
-  have hYm : ∀ t, AEStronglyMeasurable (Y t) P := fun t => (hL2 t).aestronglyMeasurable
-  have hφY : ∀ t, MemLp (fun ω => φ (Y t ω)) 2 P := fun t =>
-    (hL2 t).mono (hφ.comp_aemeasurable (hYm t).aemeasurable).aestronglyMeasurable
-      (Eventually.of_forall fun ω => by
-        rw [Real.norm_eq_abs, Real.norm_eq_abs, abs_of_nonneg (hφ0 _)]
-        exact hφle _)
-  set Z : ℕ → Ω → ℝ := fun t ω => φ (Y t ω) + 1 with hZ
-  have hZL2 : ∀ t, MemLp (Z t) 2 P := fun t => (hφY t).add (memLp_const 1)
-  have hZint : ∀ t, ∫ ω, Z t ω ∂P = ∫ ω, φ (Y t ω) ∂P + 1 := fun t => by
-    rw [integral_add ((hφY t).integrable one_le_two) (integrable_const 1)]
-    simp
-  have hφint_nn : ∀ t, 0 ≤ ∫ ω, φ (Y t ω) ∂P := fun t => integral_nonneg fun ω => hφ0 _
-  have hφint_le : ∀ t, ∫ ω, φ (Y t ω) ∂P ≤ C + 1 := by
-    intro t
-    have hle : ∫ ω, φ (Y t ω) ∂P ≤ ∫ ω, (Y t ω ^ 2 + 1) ∂P := by
-      refine integral_mono ((hφY t).integrable one_le_two)
-        ((hL2 t).integrable_sq.add (integrable_const 1)) fun ω => ?_
-      have h1 := hφle (Y t ω)
-      nlinarith [abs_nonneg (Y t ω), sq_abs (Y t ω)]
-    rw [integral_add (hL2 t).integrable_sq (integrable_const 1)] at hle
-    simp only [integral_const, probReal_univ, smul_eq_mul, one_mul] at hle
-    linarith [hC t]
-  have hC0 : 0 ≤ C := (integral_nonneg fun ω => sq_nonneg (Y 0 ω)).trans (hC 0)
-  have hvar : ∀ t, Var[Z t; P] ≤ C * ∫ ω, Z t ω ∂P := by
-    intro t
-    have h1 : Var[Z t; P] = Var[fun ω => φ (Y t ω); P] := variance_add_const
-      (hφY t).aestronglyMeasurable 1
-    have h2 : Var[fun ω => φ (Y t ω); P] ≤ ∫ ω, (fun ω => φ (Y t ω)) ω ^ 2 ∂P :=
-      variance_le_expectation_sq (hφY t).aestronglyMeasurable
-    have h3 : ∫ ω, φ (Y t ω) ^ 2 ∂P ≤ ∫ ω, Y t ω ^ 2 ∂P :=
-      integral_mono (hφY t).integrable_sq (hL2 t).integrable_sq fun ω => by
-        have h4 := hφle (Y t ω)
-        have h5 := hφ0 (Y t ω)
-        nlinarith [sq_abs (Y t ω), abs_nonneg (Y t ω)]
-    rw [h1, hZint t]
-    nlinarith [hC t, hφint_nn t]
-  have hZind : Pairwise fun s t => IndepFun (Z s) (Z t) P := fun s t hst =>
-    (hindep hst).comp (hφ.add_const 1) (hφ.add_const 1)
-  have hZnn : ∀ t, 0 ≤ᵐ[P] Z t := fun t =>
-    Eventually.of_forall fun ω => by simp only [hZ, Pi.zero_apply]; linarith [hφ0 (Y t ω)]
-  have hMle : ∀ N : ℕ, (N : ℝ) ≤ ∑ t ∈ Finset.range N, ∫ ω, Z t ω ∂P := fun N => by
-    calc (N : ℝ) = ∑ _t ∈ Finset.range N, (1 : ℝ) := by simp
-      _ ≤ ∑ t ∈ Finset.range N, ∫ ω, Z t ω ∂P :=
-        Finset.sum_le_sum fun t _ => by rw [hZint t]; linarith [hφint_nn t]
-  have hsum_top : Tendsto (fun N => ∑ t ∈ Finset.range N, ∫ ω, Z t ω ∂P) atTop atTop :=
-    tendsto_atTop_mono hMle tendsto_natCast_atTop_atTop
-  have hslln := ProbabilityTheory.ae_tendsto_sum_div_sum_integral hZL2 hZnn hZind (B := C + 2)
-    (fun t => by rw [hZint t]; linarith [hφint_le t]) hvar hsum_top
-  have hbound : ∀ N : ℕ, ‖(∑ t ∈ Finset.range N, ∫ ω, Z t ω ∂P) / N‖ ≤ C + 2 := by
-    intro N
-    rcases Nat.eq_zero_or_pos N with rfl | hN
-    · simp only [Finset.range_zero, Finset.sum_empty, zero_div, norm_zero]
-      linarith
-    have hN' : (0 : ℝ) < N := by exact_mod_cast hN
-    rw [Real.norm_eq_abs, abs_of_nonneg (div_nonneg ((Nat.cast_nonneg N).trans (hMle N))
-      hN'.le), div_le_iff₀ hN']
-    calc ∑ t ∈ Finset.range N, ∫ ω, Z t ω ∂P ≤ ∑ _t ∈ Finset.range N, (C + 2) :=
-          Finset.sum_le_sum fun t _ => by rw [hZint t]; linarith [hφint_le t]
-      _ = (C + 2) * N := by rw [Finset.sum_const, Finset.card_range, nsmul_eq_mul]; ring
-  filter_upwards [hslln] with ω hω
-  have h0 : Tendsto (fun N => (∑ t ∈ Finset.range N, Z t ω) /
-      (∑ t ∈ Finset.range N, ∫ ω, Z t ω ∂P) - 1) atTop (𝓝 0) := by
-    simpa using hω.sub_const 1
-  have hprod := h0.zero_mul_isBoundedUnder_le
-    (isBoundedUnder_of_eventually_le (a := C + 2) (Eventually.of_forall hbound))
-  refine hprod.congr' ?_
-  filter_upwards [eventually_ge_atTop 1] with N hN
-  have hN' : (0 : ℝ) < N := by exact_mod_cast hN
-  have hM : 0 < ∑ t ∈ Finset.range N, ∫ ω, Z t ω ∂P := hN'.trans_le (hMle N)
-  have hA : ∑ t ∈ Finset.range N, Z t ω = ∑ t ∈ Finset.range N, φ (Y t ω) + N := by
-    simp [hZ, Finset.sum_add_distrib]
-  have hMeq : ∑ t ∈ Finset.range N, ∫ ω, Z t ω ∂P =
-      ∑ t ∈ Finset.range N, ∫ ω, φ (Y t ω) ∂P + N := by
-    simp [hZint, Finset.sum_add_distrib]
-  rw [hA, hMeq]
-  rw [hMeq] at hM
-  field_simp
-  ring
-
--- Pairwise independent `Y t ∈ L²` with `∫ (Y t)² ≤ C` have centered averages tending to `0`
--- almost surely.
-private lemma ae_tendsto_avg_sub {Y : ℕ → Ω → ℝ} (hL2 : ∀ t, MemLp (Y t) 2 P)
-    (hindep : Pairwise fun s t => IndepFun (Y s) (Y t) P) {C : ℝ}
-    (hC : ∀ t, ∫ ω, Y t ω ^ 2 ∂P ≤ C) :
-    ∀ᵐ ω ∂P, Tendsto (fun N : ℕ => (∑ t ∈ Finset.range N, Y t ω) / N -
-      (∑ t ∈ Finset.range N, ∫ ω', Y t ω' ∂P) / N) atTop (𝓝 0) := by
-  have h1 := ae_tendsto_avg_comp_sub hL2 hindep hC (φ := fun y => max y 0) (by fun_prop)
-    (fun y => le_max_right _ _) (fun y => max_le (le_abs_self y) (abs_nonneg y))
-  have h2 := ae_tendsto_avg_comp_sub hL2 hindep hC (φ := fun y => max (-y) 0) (by fun_prop)
-    (fun y => le_max_right _ _) (fun y => max_le (neg_le_abs y) (abs_nonneg y))
-  have hint : ∀ (φ : ℝ → ℝ), Measurable φ → (∀ y, ‖φ y‖ ≤ ‖y‖) → ∀ t,
-      Integrable (fun ω => φ (Y t ω)) P := fun φ hφ hle t =>
-    ((hL2 t).integrable one_le_two).mono
-      (hφ.comp_aemeasurable (hL2 t).aestronglyMeasurable.aemeasurable).aestronglyMeasurable
-      (Eventually.of_forall fun ω => hle _)
-  have hp : ∀ t, Integrable (fun ω => max (Y t ω) 0) P := hint (fun y => max y 0) (by fun_prop)
-      fun y => by
-    rw [Real.norm_eq_abs, Real.norm_eq_abs, abs_of_nonneg (le_max_right _ _)]
-    exact max_le (le_abs_self y) (abs_nonneg y)
-  have hn : ∀ t, Integrable (fun ω => max (-Y t ω) 0) P := hint (fun y => max (-y) 0)
-      (by fun_prop) fun y => by
-    rw [Real.norm_eq_abs, Real.norm_eq_abs, abs_of_nonneg (le_max_right _ _)]
-    exact max_le (neg_le_abs y) (abs_nonneg y)
-  filter_upwards [h1, h2] with ω hω1 hω2
-  have h3 := hω1.sub hω2
-  rw [sub_zero] at h3
-  refine h3.congr fun N => ?_
-  have hsY : ∑ t ∈ Finset.range N, Y t ω =
-      ∑ t ∈ Finset.range N, max (Y t ω) 0 - ∑ t ∈ Finset.range N, max (-Y t ω) 0 := by
-    rw [← Finset.sum_sub_distrib]
-    exact Finset.sum_congr rfl fun t _ => (max_zero_sub_max_neg_zero_eq_self _).symm
-  have hsI : ∑ t ∈ Finset.range N, ∫ ω', Y t ω' ∂P =
-      ∑ t ∈ Finset.range N, ∫ ω', max (Y t ω') 0 ∂P -
-        ∑ t ∈ Finset.range N, ∫ ω', max (-Y t ω') 0 ∂P := by
-    rw [← Finset.sum_sub_distrib]
-    refine Finset.sum_congr rfl fun t _ => ?_
-    rw [← integral_sub (hp t) (hn t)]
-    exact integral_congr_ae
-      (Eventually.of_forall fun ω' => (max_zero_sub_max_neg_zero_eq_self _).symm)
-  rw [hsY, hsI]
-  ring
-
-end Nonstationary
 
 /-! ### The parts of the theorem -/
 
@@ -1648,7 +1439,8 @@ private lemma river_plateau (hT : Ergodic T μX) {E : Set X} (hE : MeasurableSet
 -- maximizers of the time-averaged expected log fitness over `N ≥ 1` generations are the explicit
 -- choices for the time-averaged law; if the generations are independent and the second moments
 -- are bounded by one constant, the log growth of a constant behavior follows its time-averaged
--- expected log fitness, and the constant behavior with the larger time average takes over.
+-- expected log fitness, and the constant behavior whose time-averaged expected log fitness is
+-- larger by at least `δ > 0` from some generation on takes over.
 private lemma nonstationary_parts {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω}
     [IsProbabilityMeasure P] {ya yb : ℕ → Ω → ℝ} (hya : ∀ t, Measurable (ya t))
     (hyb : ∀ t, Measurable (yb t)) (hpos : ∀ t, ∀ᵐ ω ∂P, 0 < ya t ω ∧ 0 < yb t ω)
@@ -1778,7 +1570,8 @@ private lemma nonstationary_parts {Ω : Type*} [MeasurableSpace Ω] {P : Measure
         rw [integral_add ((hLa t).integrable_sq.const_mul 2) ((hLb t).integrable_sq.const_mul 2),
           integral_const_mul, integral_const_mul] at hle
         linarith [(hC t).1, (hC t).2]
-      filter_upwards [ae_tendsto_avg_sub hL2 hindY hsq, hallpos] with ω hω hωpos
+      filter_upwards [ae_tendsto_sum_div_sub_sum_integral_div hL2 hindY hsq, hallpos]
+        with ω hω hωpos
       have hfac : ∀ t, 0 < c * ya t ω + (1 - c) * yb t ω := fun t =>
         mix_pos (hωpos t).1 (hωpos t).2 hc.1 hc.2
       have hlin : ∀ N, 0 < lineageSize n₀ (fun _ => c) (fun t => ya t ω) (fun t => yb t ω) N :=
