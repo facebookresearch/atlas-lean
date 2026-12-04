@@ -15,8 +15,8 @@ import Mathlib.Tactic.Linarith
 /-!
 # Team contract exercises
 
-Each problem uses independent numerical data and the public team-contract model. The Boolean
-agent labels `false` and `true` are distinct from either agent's choice of effort.
+The exercises use two worked examples: an additive two-agent team and a deterministic AND team.
+The Boolean agent labels `false` and `true` are distinct from either agent's choice of effort.
 
 The deterministic AND technology permits zero marginal success, outside the strictly
 positive-marginal case. A positive-cost active agent cannot be induced at zero marginal
