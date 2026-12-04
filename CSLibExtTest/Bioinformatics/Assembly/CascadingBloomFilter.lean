@@ -8,7 +8,7 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-public import Domains.Biology.ComputationalBiology.CascadingBloomFilter
+public import CSLibExt.Bioinformatics.Assembly.CascadingBloomFilter
 
 /-!
 # Tests for cascading Bloom filters for de Bruijn graph nodes
@@ -31,9 +31,9 @@ definitions with `norm_num` and rewriting, except the last, which applies
 
 @[expose] public section
 
-namespace DomainsTest.Biology.ComputationalBiology.CascadingBloomFilter
+namespace CSLibExtTest.Bioinformatics.Assembly.CascadingBloomFilter
 
-open Domains.Biology.ComputationalBiology.CascadingBloomFilter
+open Cslib.Bioinformatics.Assembly.CascadingBloomFilter
 open Cslib.Algorithms.Lean
 open Cslib.Bioinformatics.Assembly.DeBruijn (kmers)
 open Cslib.Bioinformatics.Assembly.CompactedDeBruijn (deBruijnAdj)
@@ -92,6 +92,9 @@ example : (potentialNeighbors [(0 : Fin 4), 0, 0]).card = 7 := by decide +kernel
 
 /-- The right extensions of the one-letter word `C` are the four one-letter words. -/
 example : rightExtensions [(1 : Fin 4)] = {[0], [1], [2], [3]} := by decide +kernel
+
+/-- The left extensions of the one-letter word `C` are the four one-letter words. -/
+example : leftExtensions [(1 : Fin 4)] = {[0], [1], [2], [3]} := by decide +kernel
 
 /-! ### Bloom filters storing sets -/
 
@@ -205,6 +208,15 @@ example : [0, 0, 2] ∉ nodes ∪ nodes.biUnion potentialNeighbors ∧
     query hashes nodes potentialNeighbors 2 [0, 0, 2] = false := by
   decide +kernel
 
+/-- `ATTG`, a word of length `4`, is neither a node nor a potential neighbour of a node. It passes
+`B₁, …, B₅` and `B₆` rejects it, so among the cascades truncated after `t ≤ 6` filters exactly
+those with `t = 0, 2, 4` answer no. -/
+example : [0, 3, 3, 2] ∉ nodes ∪ nodes.biUnion potentialNeighbors ∧
+    (∀ j < 5, (B j).mayContain [0, 3, 3, 2] = true) ∧ (B 5).mayContain [0, 3, 3, 2] = false ∧
+    (List.range 7).map (fun t => query hashes nodes potentialNeighbors t [0, 3, 3, 2]) =
+      [false, true, false, true, false, true, true] := by
+  decide +kernel
+
 /-! ### The de Bruijn graph -/
 
 /-- The out-neighbours of `ACG` found with three filters: `CGT`. -/
@@ -266,4 +278,4 @@ example {r : ℝ} (hr : 0 < r) :
     HasSum (filterBits 6 fun _ => r) ((1 + 6 * fpBase ^ r) * r / (1 - fpBase ^ r)) :=
   hasSum_filterBits_const hr
 
-end DomainsTest.Biology.ComputationalBiology.CascadingBloomFilter
+end CSLibExtTest.Bioinformatics.Assembly.CascadingBloomFilter

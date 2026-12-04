@@ -99,7 +99,7 @@ construction algorithm are not formalized.
 
 set_option autoImplicit false
 
-namespace Domains.Biology.ComputationalBiology.CascadingBloomFilter
+namespace Cslib.Bioinformatics.Assembly.CascadingBloomFilter
 
 open Cslib.Algorithms.Lean
 open Cslib.Bioinformatics.Assembly.DeBruijn (kmerEdge)
@@ -797,4 +797,4 @@ theorem hasSum_filterBits_const {e r : ℝ} (hr : 0 < r) :
 
 end Memory
 
-end Domains.Biology.ComputationalBiology.CascadingBloomFilter
+end Cslib.Bioinformatics.Assembly.CascadingBloomFilter
