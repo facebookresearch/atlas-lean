@@ -182,9 +182,9 @@ lemma linearHomAdd_neg :
     linearHomNeg_value, linearHomZero_value, add_neg_cancel]
 
 /-- For internal `R`-modules `M,N` in a braided Cartesian category, with `M.X`, `M.X ⊗ M.X`,
-`R ⊗ M.X` closed and an equalizer of `lawLhs M N` and `lawRhs M N`, the native linear-Hom carrier is
-an additive group object. Its zero, addition and negation are `linearHomZero`, `linearHomAdd` and
-`linearHomNeg`. They satisfy both unit laws, associativity and both additive inverse laws. -/
+`R ⊗ M.X` closed and an equalizer of `lawLhs M N` and `lawRhs M N`, the additive group data on
+`linearHom M N` with zero `linearHomZero M N`, addition `linearHomAdd M N`, and negation
+`linearHomNeg M N`. -/
 @[reducible]
 def linearHomAddGrpObj : AddGrpObj (linearHom M N) where
   zero := linearHomZero M N
@@ -199,7 +199,7 @@ def linearHomAddGrpObj : AddGrpObj (linearHom M N) where
 /-- For internal `R`-modules `M,N` in a braided Cartesian category, with `M.X`, `M.X ⊗ M.X`,
 `R ⊗ M.X` closed and an equalizer of `lawLhs M N` and `lawRhs M N`, the pointwise additive group on
 `linearHom M N` is commutative: `(β_ _ _).hom ≫ linearHomAdd M N = linearHomAdd M N`. -/
-lemma linearHomIsCommAddMonObj :
+lemma isCommAddMonObj_linearHom :
     letI := linearHomAddGrpObj M N
     IsCommAddMonObj (linearHom M N) := by
   let := linearHomAddGrpObj M N
@@ -259,7 +259,7 @@ lemma linearHomSMul_pair_value {T : C} (c : T ⟶ R) (f : T ⟶ linearHom M N) (
 /-- For a commutative internal ring `R` in a braided Cartesian category, with `M.X`, `M.X ⊗ M.X`,
 `R ⊗ M.X` closed and an equalizer of `lawLhs M N` and `lawRhs M N`, the unit scalar acts trivially:
 `η[R] ▷ linearHom M N ≫ linearHomSMul M N = (λ_ _).hom`. -/
-lemma linearHomOne_smul :
+lemma linearHom_one_smul :
     η[R] ▷ linearHom M N ≫ linearHomSMul M N = (λ_ (linearHom M N)).hom := by
   apply evaluationPoints_ext M N
   intro T q x
@@ -274,7 +274,7 @@ lemma linearHomOne_smul :
 /-- For a commutative internal ring `R` in a braided Cartesian category, with `M.X`, `M.X ⊗ M.X`,
 `R ⊗ M.X` closed and an equalizer of `lawLhs M N` and `lawRhs M N`, the pointwise action is
 associative: `μ[R] ▷ _ ≫ smul = α_.hom ≫ (R ◁ smul) ≫ smul`. -/
-lemma linearHomMul_smul :
+lemma linearHom_mul_smul :
     μ[R] ▷ linearHom M N ≫ linearHomSMul M N =
       (α_ R R (linearHom M N)).hom ≫ (R ◁ linearHomSMul M N) ≫ linearHomSMul M N := by
   apply evaluationPoints_ext M N
@@ -291,13 +291,13 @@ lemma linearHomMul_smul :
   rw [hmul, mul_smul]
 
 /-- For a commutative internal ring `R` in a braided Cartesian category, with `M.X`, `M.X ⊗ M.X`,
-`R ⊗ M.X` closed and an equalizer of `lawLhs M N` and `lawRhs M N`, the pointwise scalar arrow
-`linearHomSMul M N` gives a native unital associative action on the unchanged linear-Hom carrier. -/
+`R ⊗ M.X` closed and an equalizer of `lawLhs M N` and `lawRhs M N`, the action data on
+`linearHom M N` with scalar arrow `linearHomSMul M N : R ⊗ linearHom M N ⟶ linearHom M N`. -/
 @[reducible]
 def linearHomModObj : ModObj R (linearHom M N) where
   smul := linearHomSMul M N
-  one_smul := linearHomOne_smul M N
-  mul_smul := linearHomMul_smul M N
+  one_smul := linearHom_one_smul M N
+  mul_smul := linearHom_mul_smul M N
 
 /-- For a commutative internal ring `R` in a braided Cartesian category, with `M.X`, `M.X ⊗ M.X`,
 `R ⊗ M.X` closed and an equalizer of `lawLhs M N` and `lawRhs M N`, the pointwise action distributes
@@ -316,7 +316,7 @@ lemma linearHomSMul_add {T : C} (c : T ⟶ R) (f g : T ⟶ linearHom M N) :
 `R ⊗ M.X` closed and an equalizer of `lawLhs M N` and `lawRhs M N`, pointwise scalar addition
 distributes over the action: `(c + d) • f = c • f + d • f` for every parameter-dependent
 `c d : T ⟶ R` and family `f`. -/
-lemma linearHomAdd_smul {T : C} (c d : T ⟶ R) (f : T ⟶ linearHom M N) :
+lemma linearHom_add_smul {T : C} (c d : T ⟶ R) (f : T ⟶ linearHom M N) :
     lift (lift c d ≫ σ[R]) f ≫ linearHomSMul M N =
       lift (lift c f ≫ linearHomSMul M N) (lift d f ≫ linearHomSMul M N) ≫
         linearHomAdd M N := by
@@ -327,18 +327,16 @@ lemma linearHomAdd_smul {T : C} (c d : T ⟶ R) (f : T ⟶ linearHom M N) :
   exact add_smul (q ≫ c) (q ≫ d) _
 
 /-- For a commutative internal ring `R` in a braided Cartesian category, with `M.X`,
-`M.X ⊗ M.X`, `R ⊗ M.X` closed and the equalizer of `lawLhs M N` and `lawRhs M N`,
-`linearHom M N` is an internal `R`-module. Its zero, addition, negation and action are
-`linearHomZero M N`, `linearHomAdd M N`, `linearHomNeg M N` and `linearHomSMul M N`.
-The action is unital, associative, and satisfies `r • (f + g) = r • f + r • g` and
-`(r + s) • f = r • f + s • f` for every parameter object. Its carrier is the original equalizer. -/
+`M.X ⊗ M.X`, `R ⊗ M.X` closed and the equalizer of `lawLhs M N` and `lawRhs M N`, the internal
+`R`-module with carrier `linearHom M N`, zero `linearHomZero M N`, addition `linearHomAdd M N`,
+negation `linearHomNeg M N`, and scalar arrow `linearHomSMul M N`. -/
 def linearHomModule : ModuleObjCat R :=
   letI := linearHomAddGrpObj M N
   letI := linearHomModObj M N
   { X := linearHom M N
     moduleObj :=
       { toAddGrpObj := inferInstance
-        toIsCommAddMonObj := linearHomIsCommAddMonObj M N
+        toIsCommAddMonObj := isCommAddMonObj_linearHom M N
         toModObj := inferInstance
         smul_add := by
           apply (smul_add_iff R (linearHom M N)).mpr
@@ -347,7 +345,7 @@ def linearHomModule : ModuleObjCat R :=
         add_smul := by
           apply (add_smul_iff R (linearHom M N)).mpr
           intro T c d f
-          exact linearHomAdd_smul M N c d f } }
+          exact linearHom_add_smul M N c d f } }
 
 /-- For a commutative internal ring `R` in a braided Cartesian category, with `M.X`, `M.X ⊗ M.X`,
 `R ⊗ M.X` closed and an equalizer of `lawLhs M N` and `lawRhs M N`, the pointwise linear-Hom module
