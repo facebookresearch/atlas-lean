@@ -38,10 +38,10 @@ The same scalar inequalities apply to a bidder's allocation and payment at fixed
 
 * S. Hart and N. Nisan, *Approximate Revenue Maximization with Multiple Items*,
   arXiv:1204.1846v2 (2014), §2: the one-good revenue benchmark `sup_{p ≥ 0} p · P(X ≥ p)`.
-* R. B. Myerson, "Optimal auction design", *Math. Oper. Res.* 6(1) (1981), 58–73, §5: with one
-  bidder, the optimal auction posts a price. The finite-type theorems here are derived
-  from that result, with telescoped discrete incentive constraints in place of Myerson's
-  integral formulas.
+* R. B. Myerson, "Optimal auction design", *Math. Oper. Res.* 6(1) (1981), 58–73, §5
+  (regular case) and §6 (general case): with one bidder and seller value zero, a posted price
+  is optimal. The finite-type theorems here are a discrete analogue, proved directly by
+  telescoping the discrete incentive constraints instead of using Myerson's integral formulas.
 -/
 
 namespace MathlibExt.GameTheory.MechanismDesign.FiniteMonopolyRevenue
