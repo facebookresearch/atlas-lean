@@ -65,6 +65,20 @@ example : ¬ ({ p0 with iMax := 2 } : Params).Valid := fun h => by
 example : ¬ ({ p0 with eta := 0 } : Params).Valid := fun h => by
   have := h.eta_pos; norm_num at this
 
+example : ¬ ({ p0 with betaMin := 0 } : Params).Valid := fun h => by
+  have := h.betaMin_pos; norm_num at this
+
+example : ¬ ({ p0 with gammaNom := 0 } : Params).Valid := fun h => by
+  have := h.gammaNom_pos; norm_num at this
+
+/-- `γ_nom < γ_max` is strict: equal removal bounds are invalid. -/
+example : ¬ ({ p0 with gammaMax := 1 / 10 } : Params).Valid := fun h => by
+  have := h.gammaNom_lt; norm_num [p0] at this
+
+/-- `0 < I_max` is strict: a zero hospital capacity is invalid. -/
+example : ¬ ({ p0 with iMax := 0 } : Params).Valid := fun h => by
+  have := h.iMax_pos; norm_num at this
+
 /-! ### Admissible inputs -/
 
 example : IsAdmissible p0 (fun _ => 1 / 2) (fun _ => 1 / 10) :=
@@ -201,6 +215,12 @@ example : ((1 / 2 : ℝ), (1 / 2 : ℝ), (1 / 20 : ℝ)) ∉ stateSet p0 := by
 example : ((-1 / 10 : ℝ), (0 : ℝ), (0 : ℝ)) ∉ stateSet p0 := by
   norm_num [stateSet, p0]
 
+example : ((1 / 10 : ℝ), (-1 / 20 : ℝ), (1 / 10 : ℝ)) ∉ stateSet p0 := by
+  norm_num [stateSet, p0]
+
+example : ((1 / 10 : ℝ), (1 / 20 : ℝ), (-1 / 10 : ℝ)) ∉ stateSet p0 := by
+  norm_num [stateSet, p0]
+
 example : ((1 / 5 : ℝ), (3 / 80 : ℝ), (3 / 20 : ℝ)) ∈ box p0 := by
   norm_num [box, stateSet, p0]
 
@@ -209,6 +229,10 @@ example : ((1 / 4 : ℝ), (0 : ℝ), (0 : ℝ)) ∉ box p0 := by
 
 example : ((1 / 10 : ℝ), (1 / 20 : ℝ), (0 : ℝ)) ∈ stateSet p0 ∧
     ((1 / 10 : ℝ), (1 / 20 : ℝ), (0 : ℝ)) ∉ box p0 := by
+  norm_num [box, stateSet, p0]
+
+/-- `(0, 0, 1/5)` satisfies both bounds of the box but breaks the capacity constraint. -/
+example : ((0 : ℝ), (0 : ℝ), (1 / 5 : ℝ)) ∉ box p0 := by
   norm_num [box, stateSet, p0]
 
 example : ((1 / 2 : ℝ), (0 : ℝ), (0 : ℝ)) ∈ diseaseFree p0 := by
@@ -220,6 +244,10 @@ example : ((1 / 2 : ℝ), (0 : ℝ), (1 / 20 : ℝ)) ∉ diseaseFree p0 := by
 example : ((1 / 2 : ℝ), (1 / 20 : ℝ), (0 : ℝ)) ∉ diseaseFree p0 := by
   norm_num [diseaseFree, stateSet, p0]
 
+/-- A point with `E = I = 0` outside `𝕏` is not in `ℰ`. -/
+example : ((2 : ℝ), (0 : ℝ), (0 : ℝ)) ∉ diseaseFree p0 := by
+  norm_num [diseaseFree, stateSet, p0]
+
 example : ((1 / 10 : ℝ), (0 : ℝ), (0 : ℝ)) ∈ diseaseFreeNom p0 := by
   norm_num [diseaseFreeNom, diseaseFree, stateSet, p0]
 
@@ -227,6 +255,10 @@ example : ((1 / 5 : ℝ), (0 : ℝ), (0 : ℝ)) ∈ diseaseFreeNom p0 := by
   norm_num [diseaseFreeNom, diseaseFree, stateSet, p0]
 
 example : ((1 / 2 : ℝ), (0 : ℝ), (0 : ℝ)) ∉ diseaseFreeNom p0 := by
+  norm_num [diseaseFreeNom, diseaseFree, stateSet, p0]
+
+/-- A state of `𝕏` with `S ≤ γ_nom / β_nom` but `E > 0` is not in `ℰ_nom`. -/
+example : ((1 / 10 : ℝ), (1 / 20 : ℝ), (0 : ℝ)) ∉ diseaseFreeNom p0 := by
   norm_num [diseaseFreeNom, diseaseFree, stateSet, p0]
 
 /-! ### The admissible set and the trimmed admissible set -/
@@ -330,6 +362,13 @@ example : ((1 / 2 : ℝ), (0 : ℝ), (0 : ℝ)) ∉ trimmedAdmissibleSet p0 (1 /
   rintro ⟨-, h⟩
   exact h ⟨mem_admissibleSet_of_diseaseFree (by norm_num) (by norm_num), by norm_num [p0],
     by norm_num⟩
+
+/-- `(0, 0, 1/5)` is outside the removed layer (`S < γ_nom / β_nom`) but not in `𝒜`, since it
+breaks the capacity constraint, so it is not in `𝒜'`. -/
+example : ((0 : ℝ), (0 : ℝ), (1 / 5 : ℝ)) ∉ trimmedAdmissibleSet p0 (1 / 10) := by
+  rintro ⟨h, -⟩
+  have := h.1
+  norm_num [stateSet, p0] at this
 
 /-! ### Stage cost -/
 
