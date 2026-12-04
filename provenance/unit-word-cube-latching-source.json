@@ -1,0 +1,139 @@
+{
+  "schema": "unit-word-cube-latching-source/v1",
+  "scope": "Generic original degeneracy words, ordered tensor unit words, retained-cut recursion, unit-cube erasure, and actual latching-arrow comparisons under ordinary colimit data.",
+  "provenance": "Original mathematical sources adapted into Atlas with preserved source attribution and exact body/postimage hashes. These rows do not assert a shared upstream pin.",
+  "body_hash_definition": "SHA-256 starting at the first module declaration, or at the first import for a classic source.",
+  "qualification": {
+    "lean": "4.36.0",
+    "production_sources": 11,
+    "public_clients": 1,
+    "type_axiom_readbacks": 24,
+    "allowed_axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "dependency_pr": "https://github.com/facebookresearch/atlas-lean/pull/18036",
+    "compiler": "Shared bounded SDK36 compiler: one thread, 8192 MiB, kernel checking, hasSorry rejected, warnings as errors.",
+    "full_build": "Delegated to Atlas CI."
+  },
+  "sources": [
+    {
+      "path": "MathlibExt/AlgebraicTopology/SimplexCategory/EpiDegeneracyWord.lean",
+      "original_source_sha256": "ff866270cf744b1a69d8813db74e75ee48ca74e6f029eb95cf5dff8da36cdb04",
+      "original_body_sha256": "ff866270cf744b1a69d8813db74e75ee48ca74e6f029eb95cf5dff8da36cdb04",
+      "published_sha256": "47acd996f23bf33540a5573332a1ecdb4a6405b85b2f81d4cd96bc2c9899f49e",
+      "published_body_sha256": "ff866270cf744b1a69d8813db74e75ee48ca74e6f029eb95cf5dff8da36cdb04",
+      "lean_lines": 103,
+      "original_author_lines": [],
+      "adaptation": "Original unit-word, position, cube, retained-cut, latching and functor maps retained; Meta header and modern SDK36 module visibility added where needed."
+    },
+    {
+      "path": "MathlibExt/CategoryTheory/Monad/BarDegeneracyWord.lean",
+      "original_source_sha256": "f5fab41a7dc26daedb1eb0eb44d9bcf80e0d304b3c797da947a416eb482f11c3",
+      "original_body_sha256": "f5fab41a7dc26daedb1eb0eb44d9bcf80e0d304b3c797da947a416eb482f11c3",
+      "published_sha256": "52b9bce356c2ba8dff74ec72a4de45f4f2c6a6aef1a4342f10db731c15e3d5bf",
+      "published_body_sha256": "f5fab41a7dc26daedb1eb0eb44d9bcf80e0d304b3c797da947a416eb482f11c3",
+      "lean_lines": 158,
+      "original_author_lines": [],
+      "adaptation": "Original unit-word, position, cube, retained-cut, latching and functor maps retained; Meta header and modern SDK36 module visibility added where needed."
+    },
+    {
+      "path": "MathlibExt/CategoryTheory/Monad/BarTensorPowerWords.lean",
+      "original_source_sha256": "4203d1f316b4bc1a3e001f118f02f57b99ff57cf9f91d57114e5cd93e60d492c",
+      "original_body_sha256": "4203d1f316b4bc1a3e001f118f02f57b99ff57cf9f91d57114e5cd93e60d492c",
+      "published_sha256": "e14a7a69e47c7cf4a829c097024b4906b60951f8b662955dfc15f71eecf9270f",
+      "published_body_sha256": "4203d1f316b4bc1a3e001f118f02f57b99ff57cf9f91d57114e5cd93e60d492c",
+      "lean_lines": 249,
+      "original_author_lines": [],
+      "adaptation": "Original unit-word, position, cube, retained-cut, latching and functor maps retained; Meta header and modern SDK36 module visibility added where needed."
+    },
+    {
+      "path": "MathlibExt/AlgebraicTopology/SimplexCategory/CanonicalCutWord.lean",
+      "original_source_sha256": "6d6dfb847e828ebeb18e5304a41eb22acc1bc3ff9f8556db4fc847976435187f",
+      "original_body_sha256": "6d6dfb847e828ebeb18e5304a41eb22acc1bc3ff9f8556db4fc847976435187f",
+      "published_sha256": "f2e50389231497a6fc6c1eafd424ca71451514f27bca4e450b6e4e70b81275f9",
+      "published_body_sha256": "6d6dfb847e828ebeb18e5304a41eb22acc1bc3ff9f8556db4fc847976435187f",
+      "lean_lines": 225,
+      "original_author_lines": [],
+      "adaptation": "Original unit-word, position, cube, retained-cut, latching and functor maps retained; Meta header and modern SDK36 module visibility added where needed."
+    },
+    {
+      "path": "MathlibExt/CategoryTheory/Monad/BarCutPowerRecursion.lean",
+      "original_source_sha256": "5883cf704f4fc217fadbc0a5a5d289ba91731945fcb4d84ac6359ff4ded01ab4",
+      "original_body_sha256": "5883cf704f4fc217fadbc0a5a5d289ba91731945fcb4d84ac6359ff4ded01ab4",
+      "published_sha256": "64eca4380f1d3e3a864b5b86e380a74a69e7dc8580ecd4315322d424f2bf2634",
+      "published_body_sha256": "5883cf704f4fc217fadbc0a5a5d289ba91731945fcb4d84ac6359ff4ded01ab4",
+      "lean_lines": 117,
+      "original_author_lines": [],
+      "adaptation": "Original unit-word, position, cube, retained-cut, latching and functor maps retained; Meta header and modern SDK36 module visibility added where needed."
+    },
+    {
+      "path": "MathlibExt/CategoryTheory/Monoidal/BarUnitErase.lean",
+      "original_source_sha256": "1c119c7ac46c2a630eb3a6365aa15e2bacc5da93062502f689668ca6484124fb",
+      "original_body_sha256": "4f50e823d3e1b8ba5586b78e797a9bae2391baa41090fe8b5fab102d69d9e7fa",
+      "published_sha256": "6fee89a9a2a082bc0de8688ad0f75656f2d82da38380d28fff5049849d869ad4",
+      "published_body_sha256": "8246a3b095d02739cb7b11713a613a5080012b41e12a235121e68eb2d85ca778",
+      "lean_lines": 288,
+      "original_author_lines": [],
+      "adaptation": "Original unit erasure, all slot maps and retained-cut words retained; three existing proof helpers exposed for public construction bodies; SDK36 module visibility and Meta header added."
+    },
+    {
+      "path": "MathlibExt/CategoryTheory/Monad/BarRetainedCutWords.lean",
+      "original_source_sha256": "3f260cdcc59ba342b15b391a3b4645782a893fbaa0d01d4700377046ba51cc9c",
+      "original_body_sha256": "3f260cdcc59ba342b15b391a3b4645782a893fbaa0d01d4700377046ba51cc9c",
+      "published_sha256": "a54a7cad39e3c4528ba482204c80ae5319f98fd9c02d29358dfbab46f286aee0",
+      "published_body_sha256": "3f260cdcc59ba342b15b391a3b4645782a893fbaa0d01d4700377046ba51cc9c",
+      "lean_lines": 135,
+      "original_author_lines": [],
+      "adaptation": "Original unit-word, position, cube, retained-cut, latching and functor maps retained; Meta header and modern SDK36 module visibility added where needed."
+    },
+    {
+      "path": "MathlibExt/AlgebraicTopology/ModelCategory/OriginalBarTensorPowerLatching.lean",
+      "original_source_sha256": "b501685867e8f9bcf1b4eca484cfc5cd42c8979ce3af9a4ed9b86fa4722d187f",
+      "original_body_sha256": "b501685867e8f9bcf1b4eca484cfc5cd42c8979ce3af9a4ed9b86fa4722d187f",
+      "published_sha256": "0582ca920507042a6ace697287b9c1b73d0951d600bcacec5d1b6bcc7402915d",
+      "published_body_sha256": "34bef95be5ef97a7c21fd7bc60ba7ea1c4f76e0474c669e3e3085d014b5e3d4a",
+      "lean_lines": 282,
+      "original_author_lines": [],
+      "adaptation": "Original retained-cut diagram, tensor-word maps, colimit descent and latching Arrow Iso retained; existing vertexCarrier made public for SDK36 module visibility; Meta header added."
+    },
+    {
+      "path": "MathlibExt/AlgebraicTopology/ModelCategory/OriginalUnitCubeBarLatching.lean",
+      "original_source_sha256": "90b1fcfed600c1130833e4432c77b301b997e75ad0a35d6a041b8a1c1fd804e6",
+      "original_body_sha256": "90b1fcfed600c1130833e4432c77b301b997e75ad0a35d6a041b8a1c1fd804e6",
+      "published_sha256": "1c8e6c8cb708e8a78787170d8f40cf80da4ee7c2ca3243a21a7fd8f51d3ec335",
+      "published_body_sha256": "3a0550d11345fe1bb8b561ef9e722551bf57d15792f7cfa7f1165ee0d93b6629",
+      "lean_lines": 296,
+      "original_author_lines": [],
+      "adaptation": "Original coefficient functors, cube maps, top legs and latching Arrow Iso retained; existing powerCarrier made public for SDK36 module visibility; Meta header added."
+    },
+    {
+      "path": "MathlibExt/CategoryTheory/Monoidal/ProperSubsetCubeBoundary.lean",
+      "original_source_sha256": "6f14977d64e65260d0678419b14d54a042523b204663b3d416246b54b00242ef",
+      "original_body_sha256": "6f14977d64e65260d0678419b14d54a042523b204663b3d416246b54b00242ef",
+      "published_sha256": "60da4d20dffe80a9eeb53b69bbbc5b7646f0c5483fe2b0455bc554d1f1628994",
+      "published_body_sha256": "009dd2e019a258d36071fc001f95d5eedde155197e26d5ddb4079b78a1cb337f",
+      "lean_lines": 149,
+      "original_author_lines": [],
+      "adaptation": "Original unit-word, position, cube, retained-cut, latching and functor maps retained; Meta header and modern SDK36 module visibility added where needed."
+    },
+    {
+      "path": "MathlibExt/CategoryTheory/Reedy/InitialLatchingCorner.lean",
+      "original_source_sha256": "2e2cb67a368f7a4aaa36c586e28647ae8293ebf671b4b15eb457b60798732235",
+      "original_body_sha256": "2e2cb67a368f7a4aaa36c586e28647ae8293ebf671b4b15eb457b60798732235",
+      "published_sha256": "dfce51736cb95ee2c654ec140c69317ec777afa84b7f5cbed8c749b3be81ed68",
+      "published_body_sha256": "268decc58890e843b37c5756f4ca3d087acb86e177fa62a141550d59106c8aca",
+      "lean_lines": 79,
+      "original_author_lines": [],
+      "adaptation": "Original unit-word, position, cube, retained-cut, latching and functor maps retained; Meta header and modern SDK36 module visibility added where needed."
+    },
+    {
+      "path": "MathlibExtTest/CategoryTheory/Monoidal/UnitCubeWordContracts.lean",
+      "provenance_kind": "new-public-client",
+      "published_sha256": "216e8915ae718e2c7f8aa198eea5c3469414b841ee948a3f2b44a4ff708ce82a",
+      "lean_lines": 83,
+      "purpose": "Every reversed insertion position and degeneracy word, original cube top maps and cut legs, coefficient-functor maps, grouping, degree zero, and actual initial Reedy corners."
+    }
+  ]
+}
