@@ -24,3 +24,11 @@
 - [Is Quotient Covering Map deck of simply Connected Space](is-quotient-covering-map-deck-of-simply.md)
 - [Fundamental Group Mul Equiv Deck](fundamental-group-mul-equiv-deck.md)
 - [Fundamental Group Mul Equiv Deck smul](fundamental-group-mul-equiv-deck-smul.md)
+
+## A transitive subgroup need not be the full deck group.
+
+Take the fibre product of two copies of $z\mapsto z^2$ on the unit circle. Its points satisfy $w^2=z^2$, so it consists of two circles, $w=z$ and $w=-z$, each projecting by $(z,w)\mapsto z^2$. Changing the two coordinate signs independently gives an abelian group of order four acting transitively on each fibre.
+
+On each circle a deck transformation must send $z$ to $z$ or $-z$: their ratio is continuous with values in $\{1,-1\}$. One can flip just the first circle and fix the second pointwise. Swapping the circles conjugates that flip to the flip on the second. Either permutation and either sign on each circle work, so the full deck group is $(C_2\times C_2)\rtimes C_2$ with the two factors interchanged: the dihedral group of order eight.
+
+Connected **total spaces** also matter for the commutator cover. Over a point it is one point. The two-point cover has full deck group $C_2$ and covers every connected cover of the point, but is not the commutator cover. Conversely, one point cannot cover two surjectively. The factor required here is a surjective covering map over the base, not just a map over it. See Paulin's [2026 midterm, I(2–3) and II(3), pp.381–382](https://www.imo.universite-paris-saclay.fr/~frederic.paulin/notescours/cours_GeometrieM1Orsay.pdf#page=381); the [key, p.445](https://www.imo.universite-paris-saclay.fr/~frederic.paulin/notescours/cours_GeometrieM1Orsay.pdf#page=445), proves factorisation for connected abelian targets.
