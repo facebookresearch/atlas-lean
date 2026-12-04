@@ -105,33 +105,6 @@ example (x : Fin 1 → ℕ) : birthChain.generator (fun y => (y 0 : ℝ)) x = x 
     push_cast
     ring
 
--- Almost surely every step sends each state into the support of its jump law.
-theorem ae_mem_support {σ : Type*} [MeasurableSpace σ] [Countable σ]
-    [MeasurableSingletonClass σ] (K : σ → PMF σ) :
-    ∀ᵐ ω ∂JumpHold.inputMeasure K, ∀ k y, (ω k).1 y ∈ (K y).support := by
-  rw [ae_all_iff]
-  intro k
-  rw [ae_all_iff]
-  intro y
-  have hF : Measurable fun ω : ℕ → (σ → σ) × ℝ => (ω k).1 y :=
-    (measurable_pi_apply y).comp (measurable_pi_apply k).fst
-  have hprob : IsProbabilityMeasure (expMeasure 1) := isProbabilityMeasure_expMeasure one_pos
-  have hlaw : (JumpHold.inputMeasure K).map (fun ω => (ω k).1 y) = (K y).toMeasure := by
-    have h1 : (fun ω : ℕ → (σ → σ) × ℝ => (ω k).1 y) =
-        (fun ξ : σ → σ => ξ y) ∘ Prod.fst ∘ fun ω => ω k := rfl
-    rw [h1, ← Measure.map_map (measurable_pi_apply y)
-        (measurable_fst.comp (measurable_pi_apply k)),
-      ← Measure.map_map measurable_fst (measurable_pi_apply k), JumpHold.inputMeasure,
-      Measure.infinitePi_map_eval, JumpHold.stepMeasure, Measure.map_fst_prod, measure_univ,
-      one_smul, Measure.infinitePi_map_eval]
-  rw [ae_iff]
-  have hset : {ω : ℕ → (σ → σ) × ℝ | ¬ (ω k).1 y ∈ (K y).support} =
-      (fun ω => (ω k).1 y) ⁻¹' (K y).supportᶜ := by ext; simp
-  rw [hset, ← Measure.map_apply hF (MeasurableSet.of_discrete).compl, hlaw,
-    PMF.toMeasure_apply_eq_zero_iff]
-  · exact disjoint_compl_right
-  · exact (MeasurableSet.of_discrete).compl
-
 /-- Started with one molecule, the pure birth chain never reaches the empty state: every jump
 adds a molecule. So the conclusion of `hitProb_eq_one_of_drift` fails without a reaction that
 lowers the count. -/
@@ -147,7 +120,7 @@ example : hitProb birthChain.jumpPMF 0 ![1] = 0 := by
     simp [fire, ReactionNetwork.fire, birthNet]
   simp only [hitProb]
   refine measure_mono_null (t := {ω | ¬ ∀ k y, (ω k).1 y ∈ (birthChain.jumpPMF y).support})
-    (fun ω hω hall => ?_) (ae_iff.1 (ae_mem_support birthChain.jumpPMF))
+    (fun ω hω hall => ?_) (ae_iff.1 (JumpHold.ae_step_mem_support birthChain.jumpPMF))
   obtain ⟨n, hn⟩ := hω
   have hpos : ∀ n, 1 ≤ ctmcJumpChain ![1] ω n 0 := by
     intro n

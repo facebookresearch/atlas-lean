@@ -9,6 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import Domains.Biology.Dynamics.StochasticCRNRegeneration
+import MathlibExt.Probability.MarkovChain.DriftMaximumPrinciple
 
 /-!
 # Absorption of stochastic reaction networks: a Foster–Lyapunov criterion
@@ -33,15 +34,13 @@ stays there.
 ## Proof outline
 
 The hitting probabilities `h` of `o` satisfy the first-step equations off `o`
-(`StochasticCRNRegeneration.hitProb_eq`), so `g = 1 - h` takes values in `[0, 1]`, vanishes at
-`o` and is harmonic off `o` for the jump kernel. A maximum principle shows that `g = 0`. Let `c`
-be the maximum of `g` on the finite set `{L ≤ m} ∪ {o}`. For `ε > 0`, the function `g - ε L`
-cannot exceed `c`: at a maximizer outside that set, harmonicity of `g` and the drift condition
-make the mean of `g - ε L` after one jump at least its value, so it keeps its maximum along a
-jump that lowers `L`, which cannot go on forever. Letting `ε → 0` gives `g ≤ c`, and the same
-descent from a maximizer of `g` gives `c = 0`. For the path: once the jump chain is at an
-absorbing state it stays there, since the jump kernel there is the point mass; the holding times
-there are the unit-rate clocks, whose sums tend to `∞`, so the jump times do too.
+(`StochasticCRNRegeneration.hitProb_eq`): with the weights `λ_r(x) / λ(x)` of the reactions `r`,
+`g = 1 - h` is bounded above by `1`, vanishes at `o` and is harmonic off `o`, and the drift
+condition says that the level does not grow in mean. The maximum principle
+`ProbabilityTheory.le_zero_of_le_average_of_drift` then gives `g ≤ 0`, that is `h = 1`. For the
+path: once the jump chain is at an absorbing state it stays there, since the jump kernel there is
+the point mass and the steps follow its support (`JumpHold.ae_step_mem_support`); the holding
+times there are the unit-rate clocks, whose sums tend to `∞`, so the jump times do too.
 
 ## References
 
@@ -61,127 +60,6 @@ namespace Domains.Biology.Dynamics.StochasticCRNAbsorption
 open MathlibExt.Biology.Dynamics.StochasticCRNNonExplosion
   MathlibExt.Biology.Dynamics.StochasticCRNRegeneration
 
-section MaximumPrinciple
-
-variable {X ι : Type*} [Fintype ι] {o : X} {next : X → ι → X} {w : X → ι → ℝ} {L : X → ℕ}
-
--- If `f ≤ W` everywhere and `W ≤ ∑ᵢ wᵢ f(nextᵢ)` at a state where the weights are a probability
--- vector, then `f(nextᵢ) = W` for every move of positive weight.
-private theorem eq_of_le_average (hw0 : ∀ x i, 0 ≤ w x i) {x : X} (hw1 : ∑ i, w x i = 1)
-    {f : X → ℝ} {W : ℝ} (hf : ∀ y, f y ≤ W) (hW : W ≤ ∑ i, w x i * f (next x i)) {i : ι}
-    (hi : 0 < w x i) : f (next x i) = W := by
-  have hsum : ∑ j, w x j * (W - f (next x j)) = 0 := by
-    have h0 : 0 ≤ ∑ j, w x j * (W - f (next x j)) :=
-      Finset.sum_nonneg fun j _ => mul_nonneg (hw0 x j) (by linarith [hf (next x j)])
-    have h1 : ∑ j, w x j * (W - f (next x j)) = W - ∑ j, w x j * f (next x j) := by
-      simp only [mul_sub, Finset.sum_sub_distrib, ← Finset.sum_mul, hw1, one_mul]
-    linarith
-  have := (Finset.sum_eq_zero_iff_of_nonneg fun j _ =>
-    mul_nonneg (hw0 x j) (by linarith [hf (next x j)])).1 hsum i (Finset.mem_univ i)
-  have := (mul_eq_zero.1 this).resolve_left hi.ne'
-  linarith
-
--- Descent: if `f ≤ W` everywhere and every state where `f = W` is not `o` and has the sub-mean
--- property `W ≤ ∑ᵢ wᵢ f(nextᵢ)`, then, since some move of positive weight lowers `L`, `f` never
--- reaches `W`.
-private theorem ne_of_descent (hw0 : ∀ x i, 0 ≤ w x i) (hw1 : ∀ x, x ≠ o → ∑ i, w x i = 1)
-    (hdown : ∀ x, x ≠ o → ∃ i, 0 < w x i ∧ L (next x i) < L x) {f : X → ℝ} {W : ℝ}
-    (hf : ∀ y, f y ≤ W) (hsub : ∀ x, f x = W → x ≠ o ∧ W ≤ ∑ i, w x i * f (next x i))
-    (x : X) : f x ≠ W := by
-  suffices h : ∀ n, ∀ x, L x = n → f x ≠ W from h _ x rfl
-  intro n
-  induction n using Nat.strong_induction_on with
-  | _ n ih =>
-    intro x hx hfx
-    obtain ⟨hxo, hW⟩ := hsub x hfx
-    obtain ⟨i, hi, hLi⟩ := hdown x hxo
-    exact ih _ (hx ▸ hLi) (next x i) rfl (eq_of_le_average hw0 (hw1 x hxo) hf hW hi)
-
--- A maximum principle: let the moves `nextᵢ` from each state `x ≠ o` have weights `wᵢ(x)`
--- forming a probability vector, some move of positive weight lowering the level `L`, whose
--- sublevel sets are finite, and let `∑ᵢ wᵢ(x) L(nextᵢ x) ≤ L x` at every level `≥ m`. Then every
--- `g` with `0 ≤ g ≤ 1`, `g o = 0` and `g x = ∑ᵢ wᵢ(x) g(nextᵢ x)` for `x ≠ o` vanishes.
-private theorem eq_zero_of_harmonic (hw0 : ∀ x i, 0 ≤ w x i)
-    (hw1 : ∀ x, x ≠ o → ∑ i, w x i = 1) (hL : ∀ n, {x | L x ≤ n}.Finite)
-    (hdown : ∀ x, x ≠ o → ∃ i, 0 < w x i ∧ L (next x i) < L x) {m : ℕ}
-    (hdrift : ∀ x, x ≠ o → m ≤ L x → ∑ i, w x i * (L (next x i) : ℝ) ≤ L x)
-    {g : X → ℝ} (hg0 : ∀ x, 0 ≤ g x) (hg1 : ∀ x, g x ≤ 1) (hgo : g o = 0)
-    (hharm : ∀ x, x ≠ o → g x = ∑ i, w x i * g (next x i)) (x : X) : g x = 0 := by
-  classical
-  -- the maximum `c` of `g` over the finite set `T = {L ≤ m} ∪ {o}`
-  set T : Finset X := insert o (hL m).toFinset with hT
-  have hTne : T.Nonempty := ⟨o, Finset.mem_insert_self _ _⟩
-  set c := T.sup' hTne g with hc
-  have hgc : ∀ y ∈ T, g y ≤ c := fun y hy => Finset.le_sup' g hy
-  have hc0 : 0 ≤ c := hgo ▸ hgc o (Finset.mem_insert_self _ _)
-  have hmemT : ∀ y, L y ≤ m → y ∈ T := fun y hy =>
-    Finset.mem_insert_of_mem ((hL m).mem_toFinset.2 hy)
-  -- step 1: `g ≤ c + ε L` for every `ε > 0`
-  have hstep1 : ∀ ε : ℝ, 0 < ε → ∀ y, g y - ε * L y ≤ c := by
-    intro ε hε
-    by_contra hcon
-    push Not at hcon
-    obtain ⟨y₀, hy₀⟩ := hcon
-    set f : X → ℝ := fun y => g y - ε * L y with hfdef
-    -- the states with `f > c` lie in a finite sublevel set of `L`
-    obtain ⟨N, hN⟩ : ∃ N : ℕ, 1 / ε < N := exists_nat_gt (1 / ε)
-    have hE : ∀ y, c < f y → L y ≤ N := fun y hy => by
-      have h1 : ε * L y < 1 := by have := hg1 y; simp only [hfdef] at hy; linarith
-      have h2 : (L y : ℝ) < N := by
-        rw [div_lt_iff₀ hε] at hN
-        nlinarith
-      exact_mod_cast h2.le
-    set E : Finset X := (hL N).toFinset.filter fun y => c < f y
-    have hy₀E : y₀ ∈ E := Finset.mem_filter.2 ⟨(hL N).mem_toFinset.2 (hE y₀ hy₀), hy₀⟩
-    obtain ⟨xs, hxsE, hxs⟩ := E.exists_max_image f ⟨y₀, hy₀E⟩
-    set W := f xs
-    have hcW : c < W := (Finset.mem_filter.1 hxsE).2
-    have hfW : ∀ y, f y ≤ W := fun y => by
-      by_cases hy : c < f y
-      · exact hxs y (Finset.mem_filter.2 ⟨(hL N).mem_toFinset.2 (hE y hy), hy⟩)
-      · linarith
-    refine ne_of_descent hw0 hw1 hdown hfW (fun z hz => ?_) xs rfl
-    have hzT : z ∉ T := fun hzT => by
-      have := hgc z hzT
-      have : 0 ≤ ε * L z := by positivity
-      simp only [hfdef] at hz
-      linarith
-    have hzo : z ≠ o := fun h => hzT (h ▸ Finset.mem_insert_self _ _)
-    have hzm : m ≤ L z := by
-      by_contra h
-      exact hzT (hmemT z (by omega))
-    refine ⟨hzo, ?_⟩
-    have hd := hdrift z hzo hzm
-    have hh := hharm z hzo
-    calc W = g z - ε * L z := hz.symm
-      _ ≤ ∑ i, w z i * g (next z i) - ε * ∑ i, w z i * (L (next z i) : ℝ) := by
-        rw [← hh]; nlinarith
-      _ = ∑ i, w z i * f (next z i) := by
-        simp only [hfdef, mul_sub, Finset.sum_sub_distrib, Finset.mul_sum]
-        congr 1
-        exact Finset.sum_congr rfl fun i _ => by ring
-  -- step 2: `g ≤ c`
-  have hgle : ∀ y, g y ≤ c := fun y => by
-    by_contra h
-    push Not at h
-    have hpos : 0 < g y - c := by linarith
-    have := hstep1 ((g y - c) / (2 * ((L y : ℝ) + 1))) (by positivity) y
-    have hL0 : (0 : ℝ) ≤ L y := Nat.cast_nonneg _
-    have : (g y - c) / (2 * ((L y : ℝ) + 1)) * L y ≤ (g y - c) / 2 := by
-      rw [div_mul_eq_mul_div, div_le_div_iff₀ (by positivity) (by norm_num)]
-      nlinarith
-    linarith
-  -- step 3: `c = 0`
-  have hc_eq : c = 0 := by
-    by_contra hne
-    have hcpos : 0 < c := lt_of_le_of_ne hc0 (Ne.symm hne)
-    obtain ⟨x₀, -, hx₀⟩ := Finset.exists_mem_eq_sup' hTne g
-    refine ne_of_descent hw0 hw1 hdown hgle (fun z hz => ?_) x₀ hx₀.symm
-    have hzo : z ≠ o := fun h => by rw [h, hgo] at hz; linarith
-    exact ⟨hzo, (hharm z hzo) ▸ hz.ge⟩
-  exact le_antisymm (hc_eq ▸ hgle x) (hg0 x)
-
-end MaximumPrinciple
 
 variable {S ρ : Type*} [Finite S] [Fintype ρ]
 
@@ -208,9 +86,10 @@ of positive propensity lowers `L`, and `M.generator L x ≤ 0` at every state `x
 Then from every state `x` the jump chain of `M` reaches `o` with probability one:
 `hitProb M.jumpPMF o x = 1`.
 
-Source: derived here, by a maximum principle for the hitting probabilities, which solve the
-first-step equations (J. R. Norris, *Markov Chains*, 1997, §1.3), with a drift condition in the
-manner of F. G. Foster, Ann. Math. Statist. 24 (1953), 355–360. -/
+Source: derived here, from the maximum principle
+`ProbabilityTheory.le_zero_of_le_average_of_drift` applied to one minus the hitting
+probabilities, which solve the first-step equations (J. R. Norris, *Markov Chains*, 1997, §1.3); a
+drift condition in the manner of F. G. Foster, Ann. Math. Statist. 24 (1953), 355–360. -/
 theorem hitProb_eq_one_of_drift (M : StochasticCRN S ρ) {o : S → ℕ} (L : (S → ℕ) → ℕ)
     (hL : ∀ n, {x | L x ≤ n}.Finite)
     (hdown : ∀ x, x ≠ o → ∃ r, 0 < M.propensity r x ∧ L (M.jump r x) < L x) {m : ℕ}
@@ -243,7 +122,7 @@ theorem hitProb_eq_one_of_drift (M : StochasticCRN S ρ) {o : S → ℕ} (L : (S
     refine Finset.sum_congr rfl fun r _ => ?_
     rw [ENNReal.toReal_mul, ENNReal.toReal_ofReal (hw0 y r)]
   set g : (S → ℕ) → ℝ := fun y => 1 - (h y).toReal with hgdef
-  have hg := eq_zero_of_harmonic (next := fun y r => M.jump r y) (w := wt) hw0 hw1 hL
+  have hg := le_zero_of_le_average_of_drift (next := fun y r => M.jump r y) (w := wt) hw0 hw1 hL
     (fun y hy => by
       obtain ⟨r, hr, hLr⟩ := hdown y hy
       exact ⟨r, div_pos hr (hT y hy), hLr⟩)
@@ -254,18 +133,17 @@ theorem hitProb_eq_one_of_drift (M : StochasticCRN S ρ) {o : S → ℕ} (L : (S
       rw [div_le_iff₀ (hT y hy)]
       unfold StochasticCRN.totalRate
       linarith)
-    (g := g) (fun y => by
-      have := ENNReal.toReal_mono ENNReal.one_ne_top (hle y)
-      rw [ENNReal.toReal_one] at this
-      simp only [hgdef]; linarith)
-    (fun y => by simp only [hgdef]; linarith [ENNReal.toReal_nonneg (a := h y)])
-    (by simp only [hgdef, ho, ENNReal.toReal_one, sub_self])
+    (g := g) (B := 1) (fun y => by simp only [hgdef]; linarith [ENNReal.toReal_nonneg (a := h y)])
+    (by simp only [hgdef, ho, ENNReal.toReal_one, sub_self, le_refl])
     (fun y hy => by
-      simp only [hgdef, hharm y hy, mul_sub, Finset.sum_sub_distrib, mul_one, hw1 y hy])
+      simp only [hgdef, hharm y hy, mul_sub, Finset.sum_sub_distrib, mul_one, hw1 y hy, le_refl])
     x
-  have : (h x).toReal = 1 := by simp only [hgdef] at hg; linarith
+  have h1 : 1 ≤ (h x).toReal := by simp only [hgdef] at hg; linarith
+  have h2 : (h x).toReal ≤ 1 := by
+    have := ENNReal.toReal_mono ENNReal.one_ne_top (hle x)
+    rwa [ENNReal.toReal_one] at this
   change h x = 1
-  rw [← ENNReal.ofReal_toReal (hne x), this, ENNReal.ofReal_one]
+  rw [← ENNReal.ofReal_toReal (hne x), le_antisymm h2 h1, ENNReal.ofReal_one]
 
 /-- **An absorbing state reached almost surely traps the path.** If `o` is an absorbing state of
 a stochastic reaction network `M` (total propensity `0`) and the jump chain started at `x₀`
@@ -282,26 +160,8 @@ theorem ae_exists_forall_path_eq (M : StochasticCRN S ρ) {o x₀ : S → ℕ}
     exact h
   have hjo : M.jumpPMF o = PMF.pure o := by simp [StochasticCRN.jumpPMF, ho]
   have habs : ∀ᵐ ω ∂M.inputMeasure, ∀ k, (ω k).1 o = o := by
-    rw [ae_all_iff]
-    intro k
-    have hF : Measurable fun ω : ℕ → ((S → ℕ) → S → ℕ) × ℝ => (ω k).1 o :=
-      (measurable_pi_apply o).comp (measurable_pi_apply k).fst
-    have hprob : IsProbabilityMeasure (expMeasure 1) := isProbabilityMeasure_expMeasure one_pos
-    have hlaw : M.inputMeasure.map (fun ω => (ω k).1 o) = (M.jumpPMF o).toMeasure := by
-      have h1 : (fun ω : ℕ → ((S → ℕ) → S → ℕ) × ℝ => (ω k).1 o) =
-          (fun ξ : (S → ℕ) → S → ℕ => ξ o) ∘ Prod.fst ∘ fun ω => ω k := rfl
-      rw [h1, ← Measure.map_map (measurable_pi_apply o)
-          (measurable_fst.comp (measurable_pi_apply k)),
-        ← Measure.map_map measurable_fst (measurable_pi_apply k)]
-      simp only [StochasticCRN.inputMeasure, JumpHold.inputMeasure]
-      rw [Measure.infinitePi_map_eval, JumpHold.stepMeasure, Measure.map_fst_prod, measure_univ,
-        one_smul, Measure.infinitePi_map_eval]
-    rw [ae_iff]
-    have hset : {ω : ℕ → ((S → ℕ) → S → ℕ) × ℝ | ¬ (ω k).1 o = o} =
-        (fun ω => (ω k).1 o) ⁻¹' {o}ᶜ := by ext; simp
-    rw [hset, ← Measure.map_apply hF (measurableSet_singleton o).compl, hlaw, hjo,
-      PMF.toMeasure_pure, Measure.dirac_apply' _ (measurableSet_singleton o).compl]
-    simp
+    filter_upwards [JumpHold.ae_step_mem_support M.jumpPMF] with ω hω k
+    simpa [hjo] using hω k o
   filter_upwards [hhit, habs, JumpHold.ae_clock_nonneg M.jumpPMF,
     JumpHold.ae_tendsto_sum_clock M.jumpPMF] with ω hn hω hE hsum
   obtain ⟨n, hn⟩ := hn

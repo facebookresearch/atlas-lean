@@ -16,8 +16,10 @@ import MathlibExt.Topology.Algebra.InfiniteSum.ProdPi
 
 * Propensities of single reactions at the state `(2, 1, 0)` with `b = 3`, `d = 1`, `α = 1/2`,
   `β = 2`, `Ω = 4`, and the state a heterocidal death leads to.
-* The survivor law at `r Ω = 2` (`r = 1`, `Ω = 2`): its values on the axis, detailed balance at
-  `(2, 0, 0)`, and its vanishing off the axis.
+* The mean-field vector field at `(2, 1, 0)`, which shows which neighbour each coefficient
+  couples to, and the mass-action vector field of the general variance network there.
+* The single-species weights at `r Ω = 2` (`r = 1`, `Ω = 2`): their values on the axis, detailed
+  balance at `(2, 0, 0)`, and their vanishing off the axis.
 * A non-stationary law: the point mass at `(1, 0, 0)`.
 * Extinction of a lone pair `(2, 0, 0)` in the general variance model; without individual death,
   a lone individual `(1, 0, 0)` cannot die, and the chain started there never goes extinct.
@@ -74,26 +76,41 @@ example : fire network (.killedByNext 0) ![2, 1, 0] = ![1, 1, 0] := by
   funext s
   fin_cases s <;> rfl
 
-/-! ### The survivor law at `r Ω = 2` (`r = 1`, `Ω = 2`), with `E = e² - 1` -/
+/-! ### The mean-field vector field -/
+
+/-- The mean-field vector field at `N = (2, 1, 0)`, with `r = 1`, `α = 1/2`, `β = 2` and `Ω = 4`,
+is `(3/4, -1/4, 0)`: species `0` meets `α` through species `1`,
+`2 (1 - 2/4 - (1/8) · 1 - (1/2) · 0) = 3/4`, and species `1` meets `β` through species
+`0 = 1 + 2`, `1 (1 - 1/4 - (1/8) · 0 - (1/2) · 2) = -1/4`. The general variance network with
+`b = 4` and `d = 3` has the same mass-action vector field. -/
+example : meanField 1 (1 / 2) 2 4 ![2, 1, 0] = ![3 / 4, -1 / 4, 0] ∧
+    network.massActionField (rateConstants 4 3 (1 / 2) 2 4) ![2, 1, 0] = ![3 / 4, -1 / 4, 0] := by
+  have h : meanField 1 (1 / 2) 2 4 ![2, 1, 0] = ![3 / 4, -1 / 4, 0] := by
+    funext i
+    fin_cases i <;> norm_num [meanField]
+  refine ⟨h, ?_⟩
+  rw [massActionField_eq_meanField, show (4 : ℝ) - 3 = 1 by norm_num, h]
+
+/-! ### The single-species weights at `r Ω = 2` (`r = 1`, `Ω = 2`), with `E = e² - 1` -/
 
 theorem exp_two_sub_one_ne : Real.exp 2 - 1 ≠ 0 := by
   linarith [Real.add_one_lt_exp (two_ne_zero : (2 : ℝ) ≠ 0)]
 
 /-- `π(1, 0, 0) = 2 / E`. -/
-example : survivorLaw 1 2 0 (Pi.single 0 1) = 2 / (Real.exp 2 - 1) := by
-  rw [survivorLaw_single]; norm_num
+example : survivorWeight 1 2 0 (Pi.single 0 1) = 2 / (Real.exp 2 - 1) := by
+  rw [survivorWeight_single]; norm_num
 
 /-- `π(2, 0, 0) = 2² / (2! E) = 2 / E`. -/
-example : survivorLaw 1 2 0 (Pi.single 0 2) = 2 / (Real.exp 2 - 1) := by
-  rw [survivorLaw_single]
+example : survivorWeight 1 2 0 (Pi.single 0 2) = 2 / (Real.exp 2 - 1) := by
+  rw [survivorWeight_single]
   have := exp_two_sub_one_ne
   norm_num [Nat.factorial]
   field_simp
   ring
 
 /-- `π(3, 0, 0) = 2³ / (3! E) = 4 / (3 E)`. -/
-example : survivorLaw 1 2 0 (Pi.single 0 3) = 4 / (3 * (Real.exp 2 - 1)) := by
-  rw [survivorLaw_single]
+example : survivorWeight 1 2 0 (Pi.single 0 3) = 4 / (3 * (Real.exp 2 - 1)) := by
+  rw [survivorWeight_single]
   have := exp_two_sub_one_ne
   norm_num [Nat.factorial]
   field_simp
@@ -102,36 +119,38 @@ example : survivorLaw 1 2 0 (Pi.single 0 3) = 4 / (3 * (Real.exp 2 - 1)) := by
 /-- Detailed balance at `(2, 0, 0)`: `π(2) (r · 2 + 2 · 1 / Ω) = π(1) r · 1 + π(3) · 3 · 2 / Ω`,
 that is `(2/E) · 3 = (2/E) · 1 + (4/(3E)) · 3 = 6/E`. -/
 example :
-    survivorLaw 1 2 0 (Pi.single 0 2) * (1 * 2 + 2 * 1 / 2) =
-      survivorLaw 1 2 0 (Pi.single 0 1) * (1 * 1) + survivorLaw 1 2 0 (Pi.single 0 3) * (3 * 2 / 2) := by
-  rw [survivorLaw_single, survivorLaw_single, survivorLaw_single]
+    survivorWeight 1 2 0 (Pi.single 0 2) * (1 * 2 + 2 * 1 / 2) =
+      survivorWeight 1 2 0 (Pi.single 0 1) * (1 * 1) +
+        survivorWeight 1 2 0 (Pi.single 0 3) * (3 * 2 / 2) := by
+  rw [survivorWeight_single, survivorWeight_single, survivorWeight_single]
   have := exp_two_sub_one_ne
   norm_num [Nat.factorial]
   field_simp
   ring
 
 /-- The same balance is the master equation of the minimal model at `(2, 0, 0)`, where the
-inflow terms from `(2, 1, 0)` and `(2, 0, 1)` vanish with the survivor law. -/
+inflow terms from `(2, 1, 0)` and `(2, 0, 1)` vanish with the weights. -/
 example :
-    survivorLaw 1 2 0 (Pi.single 0 2) * (1 * (2 : ℕ) + (2 : ℕ) * (((2 : ℕ) : ℝ) - 1) / 2) =
-      survivorLaw 1 2 0 (Pi.single 0 1) * (1 * ((2 - 1 : ℕ) : ℝ)) +
-        survivorLaw 1 2 0 (Pi.single 0 3) * ((((2 : ℕ) : ℝ) + 1) * (2 : ℕ) / 2) +
-        survivorLaw 1 2 0 (Pi.single 0 2 + Pi.single 1 1) * (1 * (2 : ℕ) / 2) +
-        survivorLaw 1 2 0 (Pi.single 0 2 + Pi.single 2 1) * (1 * (2 : ℕ) / 2) :=
-  master_single (α := 1) (β := 1) (isStationaryMasterSolution_survivorLaw (by norm_num) 0) 0 2
+    survivorWeight 1 2 0 (Pi.single 0 2) * (1 * (2 : ℕ) + (2 : ℕ) * (((2 : ℕ) : ℝ) - 1) / 2) =
+      survivorWeight 1 2 0 (Pi.single 0 1) * (1 * ((2 - 1 : ℕ) : ℝ)) +
+        survivorWeight 1 2 0 (Pi.single 0 3) * ((((2 : ℕ) : ℝ) + 1) * (2 : ℕ) / 2) +
+        survivorWeight 1 2 0 (Pi.single 0 2 + Pi.single 1 1) * (1 * (2 : ℕ) / 2) +
+        survivorWeight 1 2 0 (Pi.single 0 2 + Pi.single 2 1) * (1 * (2 : ℕ) / 2) :=
+  master_single (α := 1) (β := 1) (isStationaryMasterSolution_survivorWeight (by norm_num) 0) 0 2
 
-/-- The survivor law of species `0` vanishes on the two-species state `(1, 1, 0)`, at the empty
-state, and on the axis of species `1`. -/
-example : survivorLaw 1 2 0 ![1, 1, 0] = 0 ∧ survivorLaw 1 2 0 0 = 0 ∧
-    survivorLaw 1 2 0 (Pi.single 1 1) = 0 := by
-  refine ⟨survivorLaw_eq_zero (Or.inl (by decide)), survivorLaw_zero 1 2 0,
-    survivorLaw_eq_zero (Or.inl (by decide))⟩
+/-- The weights of species `0` vanish on the two-species state `(1, 1, 0)`, at the empty state,
+and on the axis of species `1`. -/
+example : survivorWeight 1 2 0 ![1, 1, 0] = 0 ∧ survivorWeight 1 2 0 0 = 0 ∧
+    survivorWeight 1 2 0 (Pi.single 1 1) = 0 := by
+  refine ⟨survivorWeight_eq_zero (Or.inl (by decide)), survivorWeight_zero 1 2 0,
+    survivorWeight_eq_zero (Or.inl (by decide))⟩
 
 open MeasureTheory ProbabilityTheory in
-/-- On its axis, the survivor law is the Poisson law `Po(2)` conditioned on `N ≥ 1`. -/
-example : survivorLaw 1 2 0 (Pi.single 0 1) =
+/-- On its axis, the weights of species `0` are the masses of the Poisson law `Po(2)` conditioned
+on `N ≥ 1`. -/
+example : survivorWeight 1 2 0 (Pi.single 0 1) =
     ((ProbabilityTheory.poissonMeasure (Real.toNNReal (1 * 2)))[|Set.Ici 1]).real {1} :=
-  survivorLaw_single_eq_cond (by norm_num) 0 1
+  survivorWeight_single_eq_cond (by norm_num) 0 1
 
 /-! ### A non-stationary law -/
 
@@ -159,40 +178,12 @@ example : ∀ᵐ ω ∂(massAction network (rateConstants 2 1 1 1 1)
   ae_path_gv_eq_zero (by norm_num) (by norm_num) (by norm_num) (by norm_num) _ _
 
 /-- Without individual death, a lone individual `(1, 0, 0)` cannot die: its total death rate is
-`0`, while the survivor law at `r Ω = 2` charges it with `2 / (e² - 1) > 0`. -/
-example : deathRate 0 1 1 2 (Pi.single 0 1) 0 = 0 ∧ 0 < survivorLaw 1 2 0 (Pi.single 0 1) := by
+`0`, while the single-species law at `r Ω = 2` charges it with `2 / (e² - 1) > 0`. -/
+example : deathRate 0 1 1 2 (Pi.single 0 1) 0 = 0 ∧ 0 < survivorWeight 1 2 0 (Pi.single 0 1) := by
   refine ⟨by simp [deathRate], ?_⟩
-  rw [survivorLaw_single]
+  rw [survivorWeight_single]
   have : 0 < Real.exp 2 - 1 := by linarith [Real.add_one_lt_exp (two_ne_zero : (2 : ℝ) ≠ 0)]
   norm_num
-
-open MeasureTheory ProbabilityTheory in
--- Almost surely every step sends each state into the support of its jump law.
-theorem ae_mem_support {σ : Type*} [MeasurableSpace σ] [Countable σ]
-    [MeasurableSingletonClass σ] (K : σ → PMF σ) :
-    ∀ᵐ ω ∂JumpHold.inputMeasure K, ∀ k y, (ω k).1 y ∈ (K y).support := by
-  rw [ae_all_iff]
-  intro k
-  rw [ae_all_iff]
-  intro y
-  have hF : Measurable fun ω : ℕ → (σ → σ) × ℝ => (ω k).1 y :=
-    (measurable_pi_apply y).comp (measurable_pi_apply k).fst
-  have hprob : IsProbabilityMeasure (expMeasure 1) := isProbabilityMeasure_expMeasure one_pos
-  have hlaw : (JumpHold.inputMeasure K).map (fun ω => (ω k).1 y) = (K y).toMeasure := by
-    have h1 : (fun ω : ℕ → (σ → σ) × ℝ => (ω k).1 y) =
-        (fun ξ : σ → σ => ξ y) ∘ Prod.fst ∘ fun ω => ω k := rfl
-    rw [h1, ← Measure.map_map (measurable_pi_apply y)
-        (measurable_fst.comp (measurable_pi_apply k)),
-      ← Measure.map_map measurable_fst (measurable_pi_apply k), JumpHold.inputMeasure,
-      Measure.infinitePi_map_eval, JumpHold.stepMeasure, Measure.map_fst_prod, measure_univ,
-      one_smul, Measure.infinitePi_map_eval]
-  rw [ae_iff]
-  have hset : {ω : ℕ → (σ → σ) × ℝ | ¬ (ω k).1 y ∈ (K y).support} =
-      (fun ω => (ω k).1 y) ⁻¹' (K y).supportᶜ := by ext; simp
-  rw [hset, ← Measure.map_apply hF (MeasurableSet.of_discrete).compl, hlaw,
-    PMF.toMeasure_apply_eq_zero_iff]
-  · exact disjoint_compl_right
-  · exact (MeasurableSet.of_discrete).compl
 
 theorem rateConstants_minimal_nonneg : ∀ ρ, 0 ≤ rateConstants 1 0 1 1 1 ρ :=
   rateConstants_nonneg (by norm_num) le_rfl (by norm_num) (by norm_num) (by norm_num)
@@ -250,7 +241,7 @@ example : hitProb (massAction network (rateConstants 1 0 1 1 1)
   simp only [hitProb]
   refine MeasureTheory.measure_mono_null
     (t := {ω | ¬ ∀ k y, (ω k).1 y ∈ (M.jumpPMF y).support}) (fun ω hω hall => ?_)
-    (MeasureTheory.ae_iff.1 (ae_mem_support M.jumpPMF))
+    (MeasureTheory.ae_iff.1 (JumpHold.ae_step_mem_support M.jumpPMF))
   obtain ⟨n, hn⟩ := hω
   have hax : ∀ n, 1 ≤ ProbabilityTheory.ctmcJumpChain (Pi.single 0 1) ω n 0 ∧
       ProbabilityTheory.ctmcJumpChain (Pi.single 0 1) ω n 1 = 0 ∧
@@ -266,13 +257,14 @@ example : hitProb (massAction network (rateConstants 1 0 1 1 1)
 /-! ### Boundary cases -/
 
 /-- Without individual death (`d = 0`) the point mass at `(0, 0, 0)` is no longer the only
-stationary law: the survivor law of species `0` is stationary too. -/
-example : survivorLaw 1 1 0 ∈ stationaryLaws (rateConstants 1 0 1 1 1) ∧
-    survivorLaw 1 1 0 ≠ extinctionLaw :=
-  ⟨survivorLaw_mem_stationaryLaws one_pos one_pos 0, (extinctionLaw_ne_survivorLaw 1 1 0).symm⟩
+stationary law: the single-species law of species `0` is stationary too. -/
+example : survivorWeight 1 1 0 ∈ stationaryLaws (rateConstants 1 0 1 1 1) ∧
+    survivorWeight 1 1 0 ≠ extinctionLaw :=
+  ⟨survivorWeight_mem_stationaryLaws one_pos one_pos 0,
+    (extinctionLaw_ne_survivorWeight 1 1 0).symm⟩
 
 -- The zero-truncated Poisson weights at `r Ω = 1`, and the point mass at `0`, on `ℕ`.
-noncomputable def tp (n : ℕ) : ℝ := survivorLaw 1 1 0 (Pi.single 0 n)
+noncomputable def tp (n : ℕ) : ℝ := survivorWeight 1 1 0 (Pi.single 0 n)
 
 def delta (n : ℕ) : ℝ := if n = 0 then 1 else 0
 
@@ -284,7 +276,7 @@ theorem tp_balance (n : ℕ) :
     tp n * (1 * n + n * ((n : ℝ) - 1) / 1) =
       tp (n - 1) * (1 * ((n - 1 : ℕ) : ℝ)) + tp (n + 1) * (((n : ℝ) + 1) * n / 1) := by
   have := master_single (r := 1) (α := 0) (β := 0)
-    (isStationaryMasterSolution_survivorLaw one_pos 0) 0 n
+    (isStationaryMasterSolution_survivorWeight one_pos 0) 0 n
   simpa [tp] using this
 
 theorem delta_balance (n : ℕ) :
@@ -295,8 +287,8 @@ theorem delta_balance (n : ℕ) :
 theorem hasSum_tp : HasSum tp 1 := by
   have hinj : Function.Injective (fun n : ℕ => (Pi.single (0 : Fin 3) n : Fin 3 → ℕ)) :=
     fun a b h => by simpa using congrFun h 0
-  refine (hinj.hasSum_iff fun x hx => ?_).2 (hasSum_survivorLaw (by norm_num) 0)
-  apply survivorLaw_eq_zero
+  refine (hinj.hasSum_iff fun x hx => ?_).2 (hasSum_survivorWeight (by norm_num) 0)
+  apply survivorWeight_eq_zero
   by_contra h
   push Not at h
   obtain ⟨h1, h2⟩ := h
@@ -304,7 +296,7 @@ theorem hasSum_tp : HasSum tp 1 := by
   refine hx ⟨x 0, funext fun s => ?_⟩
   fin_cases s <;> simp <;> omega
 
-theorem tp_nonneg (n : ℕ) : 0 ≤ tp n := survivorLaw_nonneg (by norm_num) 0 _
+theorem tp_nonneg (n : ℕ) : 0 ≤ tp n := survivorWeight_nonneg (by norm_num) 0 _
 
 /-- Without competition (`α = β = 0`) the product law is a stationary distribution of the minimal
 model with `r = Ω = 1`: the species evolve independently. -/
@@ -350,18 +342,18 @@ theorem productLaw_mem : productLaw ∈ stationaryLaws (rateConstants 1 0 0 0 1)
 four laws: the product law charges `(1, 1, 0)`, where every such mixture vanishes. The hypothesis
 `α + β > 0` of `extinction_and_persistence` cannot be dropped. -/
 example : stationaryLaws (rateConstants 1 0 0 0 1) ≠ convexHull ℝ
-    {extinctionLaw, survivorLaw 1 1 0, survivorLaw 1 1 1, survivorLaw 1 1 2} := by
+    {extinctionLaw, survivorWeight 1 1 0, survivorWeight 1 1 1, survivorWeight 1 1 2} := by
   intro h
   have hmem := h ▸ productLaw_mem
   have hconv : Convex ℝ {ν : (Fin 3 → ℕ) → ℝ | ν ![1, 1, 0] = 0} := by
     intro ν hν ν' hν' a b _ _ _
     simp only [Set.mem_ofPred_eq] at hν hν' ⊢
     simp [hν, hν']
-  have hsub : ({extinctionLaw, survivorLaw 1 1 0, survivorLaw 1 1 1, survivorLaw 1 1 2} :
+  have hsub : ({extinctionLaw, survivorWeight 1 1 0, survivorWeight 1 1 1, survivorWeight 1 1 2} :
       Set ((Fin 3 → ℕ) → ℝ)) ⊆ {ν | ν ![1, 1, 0] = 0} := by
     simp only [Set.insert_subset_iff, Set.singleton_subset_iff, Set.mem_ofPred_eq]
-    refine ⟨?_, survivorLaw_eq_zero (Or.inl (by decide)),
-      survivorLaw_eq_zero (Or.inr (by decide)), survivorLaw_eq_zero (Or.inl (by decide))⟩
+    refine ⟨?_, survivorWeight_eq_zero (Or.inl (by decide)),
+      survivorWeight_eq_zero (Or.inr (by decide)), survivorWeight_eq_zero (Or.inl (by decide))⟩
     simp only [extinctionLaw]
     rw [ite_eq_right]
     intro h0
@@ -370,7 +362,7 @@ example : stationaryLaws (rateConstants 1 0 0 0 1) ≠ convexHull ℝ
   have hzero : productLaw ![1, 1, 0] = 0 := convexHull_min hsub hconv hmem
   have hpos : 0 < productLaw ![1, 1, 0] := by
     have : 0 < tp 1 := by
-      simp only [tp, survivorLaw_single]
+      simp only [tp, survivorWeight_single]
       have : 0 < Real.exp 1 - 1 := by linarith [Real.add_one_lt_exp (one_ne_zero : (1 : ℝ) ≠ 0)]
       norm_num
     have h11 : productLaw ![1, 1, 0] = tp 1 * tp 1 := by simp [productLaw, delta]
