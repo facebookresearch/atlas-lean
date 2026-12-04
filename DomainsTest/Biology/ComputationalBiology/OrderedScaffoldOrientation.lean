@@ -692,8 +692,8 @@ example : noosDec (MetaMathlibExt.BitstringEncoding.bitEncode xStar) = false := 
   simp only [decodeInstance_xStar]
   exact decide_false_of _ fun h => not_nonBranching_star h.1
 
-/-- The oriented point `(→s₁, s₂)` of `A2` gives the edge `s₁ — s₂` of the contracted order
-graph. -/
+/-- The semi-oriented point `(→s₁, s₂)` of `A2` gives the edge `s₁ — s₂` of the contracted
+order graph. -/
 example : (contractedOrderGraph A2).Adj 1 2 := by
   simp [contractedOrderGraph, SimpleGraph.fromRel_adj, Fin.exists_fin_two]
 
