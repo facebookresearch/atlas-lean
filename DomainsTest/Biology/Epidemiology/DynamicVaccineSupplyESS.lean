@@ -27,7 +27,8 @@ stated otherwise:
   `c_f = 5`, `h_i = 4 > 0` and `h_v < 0`, so a non-vaccinating and an eradicating ESSS coexist
   (items 2 and 3); with `c̄_{v_2} = 1` instead, `h_i = -5` and complete eradication holds
   (item 7); with `c_{v_1} = 1/2`, `c̄_{v_2} = 1` and `c_f(k) = k`, the hypotheses of item 8 hold,
-  and complete eradication holds for `k = 1` but not for `k = 0`;
+  and complete eradication holds for `k = 1` but not for `k = 0`; with `c_i = 0` instead, item 8
+  still gives strictly antitone `h_i`, and `h_i(M) = h_v(M)`;
 * the rates `λ = 4`, `r = d = ν_e = 0`, `b = ν_b = 1` give `ρ = 4`, `θ*_nv = 3/4`,
   `b ρ - ν_b / θ*_nv = 8/3 > ν_e`, `ψ*_e = 1/2`, `ψ*_o = 1/4` and `θ*_o = 1/2`; with the costs of
   the coexisting case, `h_i = 7/2 > 0` and `h^o_v = -7/3 < 0`, so a non-vaccinating and a
@@ -349,6 +350,21 @@ example : CompleteEradication P₁ C₄ 1 ∧ ¬ CompleteEradication P₁ C₄ 0
     · linarith
     · rfl
   exact ⟨(hCE 1).2 (by rw [hk]), fun h0 => by have := (hCE 0).1 h0; rw [hk] at this; omega⟩
+
+-- The costs `c_{v_1} = 1/2`, `c_{v_2} = c̄_{v_2} = 1`, `c_i = 0`, `c_f(k) = k`, `M = 1`.
+noncomputable def C₆ : Costs := ⟨1 / 2, 1, 1, 0, fun k => k, 1⟩
+
+-- Item 8 also applies with `c_i = 0`: for `P₁` and `C₆`, `h_i` is strictly antitone in `k`, and
+-- `h_i(M) = h_v(M)`, so the strict inequality `h_i(M) < h_v(M)` needs `c_i > 0`.
+example : StrictAnti (hI P₁ C₆) ∧ hI P₁ C₆ 1 = hV P₁ C₆ 1 := by
+  have h := (esss_classification P₁ C₆ (by norm_num [P₁]) (by norm_num [P₁])
+    (by norm_num [P₁]) (by norm_num [P₁]) (by norm_num [P₁]) (by norm_num [P₁])
+    (by norm_num [C₆]) (by norm_num [C₆])).2.1 (by norm_num [rho, P₁])
+  have hT : threshold P₁ = 0 := by norm_num [threshold, thetaNV, rho, P₁]
+  have hνe : P₁.νe = 1 := rfl
+  obtain ⟨hs, -⟩ := h.2.2.2.2.2.2 (by rw [hT, hνe]; norm_num) (by norm_num [C₆])
+    (by norm_num [C₆]) (by norm_num [C₆]) (fun a b hab => by simpa [C₆] using hab)
+  exact ⟨hs, by simp [hI, hV, incentive, C₆]⟩
 
 -- Item 9: the stating theorem itself gives rates and costs for which a non-vaccinating ESSS
 -- coexists with an eradicating one, and others for which it coexists with a co-occurring one.
