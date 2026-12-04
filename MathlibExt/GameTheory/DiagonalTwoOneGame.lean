@@ -94,8 +94,7 @@ theorem no_pure_saddle (i j : Fin 2) :
   fin_cases i <;> fin_cases j <;> norm_num [payoff, Matrix.of_apply] at *
 
 /-- **Unique equilibrium of the diagonal two-one game.** The zero-sum game with row payoffs
-`!![2, 0; 0, 1]` has exactly one Nash equilibrium among all pairs of mixed strategies:
-both players use `(1/3, 2/3)`. -/
+`!![2, 0; 0, 1]` has exactly one Nash equilibrium among all pairs of mixed strategies. -/
 theorem existsUnique_isBimatrixNash :
     ∃! z : StdSimplex ℝ (Fin 2) × StdSimplex ℝ (Fin 2),
       IsBimatrixNash payoff (-payoff) z.1 z.2 := by
