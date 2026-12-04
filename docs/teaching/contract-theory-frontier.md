@@ -69,9 +69,9 @@ An algorithm is ρ-approximate if its output S is feasible and ρ·g(S) ≥ OPT.
   - Under either function, g({i}) = (1 − 2c)/2.
   - Under f^A each marginal is 1/2, so g = 1 − 4c.
   - Under f^B both marginals are 0 while c > 0, so {1,2} is infeasible.
-- (c) Let i ∈ S with c_i > 0. Feasibility gives f_i(S) > 0, and subadditivity gives f({i}) ≥ f_i(S) > 0, so {i} is feasible.
+- (c) If f(S) = 0, monotonicity and feasibility force f({i}) = c_i = 0 for all i ∈ S; both sides are zero. Otherwise let i ∈ S with c_i > 0. Feasibility gives f_i(S) > 0, and subadditivity gives f({i}) ≥ f_i(S) > 0, so {i} is feasible.
   - The shares satisfy c_i/f({i}) ≤ c_i/f_i(S), so 0 ≤ 1 − Σ_{j∈S} c_j/f_j(S) ≤ 1 − Σ_{j∈S} c_j/f({j}). Here sums run over agents with c_j > 0.
-  - Combine with f(S) ≤ Σ_{i∈S} f({i}).
+  - Combine with f(S) ≤ Σ_{i∈S} f({i}). Write F_i = f({i}) and a_i = c_i/F_i for positive-cost agents, a_i = 0 otherwise. Since 1 − Σa_i ≥ 0, g(S) ≤ (1 − Σa_i)ΣF_i ≤ Σ(1 − a_i)F_i: the omitted cross terms a_j F_i are nonnegative. The last sum is the desired singleton bound.
   - For i with c_i = 0, g({i}) = f({i}) ≥ 0.
   - Check on f^A: 1 − 4c ≤ 1 − 2c.
 
@@ -102,7 +102,7 @@ Each cited result holds for its own source's definitions.
 - Survey [arXiv:2412.16384](https://arxiv.org/abs/2412.16384), end of §7.3: "whether analogous sample complexity results can be obtained under weaker regularity assumptions (e.g., only one of FOSD or CDFP)".
 - [arXiv:2610.17336](https://arxiv.org/abs/2610.17336), §6: "whether the exponential lower bound can be circumvented under additional structure, e.g., MLRP".
 
-**One precise formalization (ours).** For a class 𝒞 ∈ {FOSD, CDFP, MLRP}, is there an algorithm whose number of contract queries is polynomial in m and 1/ε, for every instance in 𝒞 and every number of actions?
+**One precise formalization (ours).** Fix the payment cap H = 1, a known reward vector in [0,1]^m, costs in [0,1], and a tie rule that favors the principal. For each class 𝒞 ∈ {FOSD, CDFP, MLRP}, does there exist an algorithm and a polynomial p such that, for every fixed-agent instance in 𝒞 with any finite number of actions and every 0 < ε < 1, at most p(m,1/ε) independent contract queries suffice to return a wage in [0,1]^m whose expected profit is within ε of the best such wage, with probability at least 2/3?
 - Because MLRP ⊂ FOSD, a positive answer for FOSD gives one for MLRP.
 
 **Not established.** We found no source showing whether the hard instances of [arXiv:2211.05732](https://arxiv.org/abs/2211.05732) or [arXiv:2609.20353](https://arxiv.org/abs/2609.20353) satisfy FOSD, CDFP or MLRP.
@@ -113,12 +113,12 @@ Each cited result holds for its own source's definitions.
   - It need not be unchanged for an arbitrary selector that depends on the contract itself. This is why [arXiv:2609.20353](https://arxiv.org/abs/2609.20353) treats normalization separately (its Lemma 4.2).
 - (ii) *Revealed-preference monotonicity.* For a fixed agent, if i is a best response to t and i' to t', then (q_{i'} − q_i)·(t' − t) ≥ 0.
 
-**Exercise B (10 points): what two-outcome best replies do and do not reveal.** Two outcomes: success and failure. Actions k have cost c_k ≥ 0 and success probability q_k, and some action has zero cost. A bounded contract (t_S, t_F) ∈ [0,1]^2 has difference s = t_S − t_F ∈ [−1,1].
+**Exercise B (10 points): what two-outcome best replies do and do not reveal.** Two outcomes: success and failure. Actions k have cost c_k ≥ 0 and success probability q_k, and some action has zero cost. A bounded contract (t_S, t_F) ∈ [0,1]^2 has difference s = t_S − t_F ∈ [−1,1]. Instance I has actions (c, q) = (0, 0.2) and (0.1, 0.6). Instance I' adds (0.25, 0.7). Rewards are 1 for success and 0 for failure.
 - (a) (3 pts)
   - Show that the best-response set depends on (t_S, t_F) only through s.
   - Then let the selector choose action 1 when t_F = 0 and action 2 otherwise. Give two contracts with the same s at which actions 1 and 2 tie, but the selected action differs.
 - (b) (2 pts) Show that if s < s', i is a best response at s and j at s', then q_i ≤ q_j.
-- (c) (5 pts) Instance I has actions (c, q) = (0, 0.2) and (0.1, 0.6). Instance I' adds (0.25, 0.7). Rewards are 1 for success and 0 for failure.
+- (c) (5 pts) Compare the two instances.
   - Show that for every s ∈ [−1,1] the two instances have the same best-response set.
   - Conclude that if both instances use the same selection on their common maximizing actions, every bounded contract induces the same outcome law. So no learner using bounded contracts can tell them apart, and their optimal bounded values are equal.
   - Show that if the two selections differ at s = 0.25, the outcome laws differ.
