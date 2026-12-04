@@ -109,8 +109,10 @@ private abbrev rowResolution (S : ShortComplex C) (hS : S.ShortExact)
           exact ShortComplex.isoMk (Iso.refl _) (Iso.refl _) (Iso.refl _)
             (by simpa only [Iso.refl_hom, Category.id_comp, Category.comp_id] using
               (rowComplex_d_one_zero S).symm)
-            (by simpa only [Iso.refl_hom, Category.id_comp, Category.comp_id] using
-              (rowAugmentation_f_zero S).symm)
+            (by
+              change S.g = (rowAugmentation S).f 0 ≫ 𝟙 S.X₃
+              rw [rowAugmentation_f_zero]
+              exact (Category.comp_id S.g).symm)
         all_goals rfl
     | succ n =>
         rw [quasiIsoAt_iff_exactAt']
@@ -227,6 +229,7 @@ private def augmentationOfResolution :
         zeroDifferentialFunctor_obj_d (c := ComplexShape.down ℤ)
           (fun _ : ℤ => columnOfResolution R) i j,
         HomologicalComplex.zero_f]
+      rfl
     rw [hOriginal, hRow, comp_zero, zero_comp]
 
 private theorem augmentationOfResolution_vertical_zero :
@@ -253,8 +256,11 @@ private def boundaryAugmentationOfResolution (p : ℤ) :
           (fun q : ℕ => boundariesMap
             ((bicomplexOfResolution R).flip.d ((q + 1 : ℕ) : ℤ) (q : ℤ)) p) 0
       rw [hD]
-      rw [← boundariesMap_comp, augmentationOfResolution_vertical_zero,
-        boundariesMap_zero]⟩
+      exact (boundariesMap_comp ((bicomplexOfResolution R).flip.d 1 0)
+        (augmentationOfResolution R) p).symm.trans
+          ((congrArg (fun f => boundariesMap f p)
+            (augmentationOfResolution_vertical_zero R)).trans
+              (boundariesMap_zero _ _ p))⟩
 
 private def homologyAugmentationOfResolution (p : ℤ) :
     hHomologyCx (bicomplexOfResolution R) p ⟶
@@ -303,10 +309,14 @@ private def homologyIntIsoOfResolution (p : ℤ) :
     change (rowHomologyIsoOfResolution R i p).hom ≫ (columnOfResolution R).d i j =
       homologyMap ((bicomplexOfResolution R).flip.d i j) p ≫
         (rowHomologyIsoOfResolution R j p).hom
-    rw [zeroHomology_map _ p rfl rfl rfl rfl]
-    simp only [rowHomologyIsoOfResolution, Category.assoc,
-      Iso.inv_hom_id, Iso.inv_hom_id_assoc, Category.comp_id]
-    rfl)
+    let eᵢ := rowHomologyIsoOfResolution R i p
+    let eⱼ := rowHomologyIsoOfResolution R j p
+    let f := (bicomplexOfResolution R).flip.d i j
+    have hd : homologyMap f p = (eᵢ.hom ≫ f.f p) ≫ eⱼ.inv :=
+      (zeroHomology_map f p rfl rfl rfl rfl).trans
+        (Category.assoc eᵢ.hom (f.f p) eⱼ.inv).symm
+    change eᵢ.hom ≫ f.f p = homologyMap f p ≫ eⱼ.hom
+    exact ((Iso.eq_comp_inv eⱼ).1 hd).symm)
 
 private def restrictionColumnIsoOfResolution :
     (ComplexShape.embeddingDownNatToInt.restrictionFunctor C).obj
@@ -359,7 +369,10 @@ private theorem homologyAugmentationOfResolution_eq (p : ℤ) :
       (R.complex.extendXIso ComplexShape.embeddingDownNatToInt
         (i := 0) (i' := (0 : ℤ)) rfl).hom) ≫ R.π.f 0 ≫
         (originalHomologyIsoOfResolution (X := X) p).inv
-  simp only [Category.assoc]
+  exact congrArg (fun f => (rowHomologyIsoOfResolution R 0 p).hom ≫ f)
+    (Category.assoc (R.complex.extendXIso ComplexShape.embeddingDownNatToInt
+      (i := 0) (i' := (0 : ℤ)) rfl).hom (R.π.f 0)
+      (originalHomologyIsoOfResolution (X := X) p).inv)
 
 private theorem homologyAugmentationOfResolution_quasiIso (p : ℤ) :
     QuasiIso (homologyAugmentationOfResolution R p) := by
@@ -455,6 +468,8 @@ private theorem mapOfResolution_augmentation_square {Y : C}
     (i := 0) (i' := (0 : ℤ)) rfl]
   simp only [Category.assoc, Iso.inv_hom_id_assoc]
   rw [h0]
+  exact (Category.assoc (R.complex.extendXIso ComplexShape.embeddingDownNatToInt
+    (i := 0) (i' := (0 : ℤ)) rfl).hom (R.π.f 0) f).symm
 
 private theorem homologyNatIsoOfResolution_naturality {Y : C}
     (S : ProjectiveResolution Y) (φ : R.complex ⟶ S.complex)
@@ -476,20 +491,33 @@ private theorem homologyNatIsoOfResolution_naturality {Y : C}
     ((rowHomologyIsoOfResolution R (n : ℤ) p).hom ≫
       (R.complex.extendXIso ComplexShape.embeddingDownNatToInt
         (i := n) (i' := (n : ℤ)) rfl).hom) ≫ φ.f n
-  rw [zeroHomology_map
-    (K := (bicomplexOfResolution R).flip.X (n : ℤ))
-    (L := (bicomplexOfResolution S).flip.X (n : ℤ)) (ψ.f (n : ℤ)) p rfl rfl rfl rfl]
-  simp only [rowHomologyIsoOfResolution, Category.assoc, Iso.inv_hom_id_assoc]
-  change (rowHomologyIsoOfResolution R (n : ℤ) p).hom ≫
-      (HomologicalComplex.extendMap φ ComplexShape.embeddingDownNatToInt).f (n : ℤ) ≫
-        (S.complex.extendXIso ComplexShape.embeddingDownNatToInt
-          (i := n) (i' := (n : ℤ)) rfl).hom =
-    (rowHomologyIsoOfResolution R (n : ℤ) p).hom ≫
-      (R.complex.extendXIso ComplexShape.embeddingDownNatToInt
-        (i := n) (i' := (n : ℤ)) rfl).hom ≫ φ.f n
-  rw [HomologicalComplex.extendMap_f φ ComplexShape.embeddingDownNatToInt
-    (i := n) (i' := (n : ℤ)) rfl]
-  simp only [Category.assoc, Iso.inv_hom_id, Category.comp_id]
+  let eR := rowHomologyIsoOfResolution R (n : ℤ) p
+  let eS := rowHomologyIsoOfResolution S (n : ℤ) p
+  let u := R.complex.extendXIso ComplexShape.embeddingDownNatToInt
+    (i := n) (i' := (n : ℤ)) rfl
+  let v := S.complex.extendXIso ComplexShape.embeddingDownNatToInt
+    (i := n) (i' := (n : ℤ)) rfl
+  have hd : homologyMap (ψ.f (n : ℤ)) p =
+      (eR.hom ≫ (ψ.f (n : ℤ)).f p) ≫ eS.inv :=
+    (zeroHomology_map (ψ.f (n : ℤ)) p rfl rfl rfl rfl).trans
+      (Category.assoc eR.hom ((ψ.f (n : ℤ)).f p) eS.inv).symm
+  have hn := (Iso.eq_comp_inv eS).1 hd
+  have hφn : (ψ.f (n : ℤ)).f p ≫ v.hom = u.hom ≫ φ.f n := by
+    have hm : (ψ.f (n : ℤ)).f p = (u.hom ≫ φ.f n) ≫ v.inv :=
+      (HomologicalComplex.extendMap_f φ ComplexShape.embeddingDownNatToInt
+        (i := n) (i' := (n : ℤ)) rfl).trans
+          (Category.assoc u.hom (φ.f n) v.inv).symm
+    exact (Iso.eq_comp_inv v).1 hm
+  change homologyMap (ψ.f (n : ℤ)) p ≫ (eS.hom ≫ v.hom) =
+    (eR.hom ≫ u.hom) ≫ φ.f n
+  calc
+    _ = (homologyMap (ψ.f (n : ℤ)) p ≫ eS.hom) ≫ v.hom :=
+      (Category.assoc _ _ _).symm
+    _ = (eR.hom ≫ (ψ.f (n : ℤ)).f p) ≫ v.hom :=
+      congrArg (fun f => f ≫ v.hom) hn
+    _ = eR.hom ≫ ((ψ.f (n : ℤ)).f p ≫ v.hom) := Category.assoc _ _ _
+    _ = eR.hom ≫ (u.hom ≫ φ.f n) := congrArg (fun f => eR.hom ≫ f) hφn
+    _ = (eR.hom ≫ u.hom) ≫ φ.f n := (Category.assoc _ _ _).symm
 
 private theorem selectedResolutionMap_decode {Y : C}
     (S : ProjectiveResolution Y) (φ : R.complex ⟶ S.complex)
@@ -589,9 +617,18 @@ private theorem rationalSignedComparison_decode :
   have hs : ((1 : ℤ) * (-7)).negOnePow = (-1 : ℤˣ) := by
     norm_num [Int.negOnePow_def]
   rw [hs]
-  simp only [Linear.units_smul_comp, Linear.comp_units_smul,
-    Category.assoc, Category.id_comp, Category.comp_id,
-    Iso.inv_hom_id, Iso.inv_hom_id_assoc]
+  let H := (rationalModel.bicomplex.flip.X 1).homology (-7)
+  let e : H ≅ V := rationalRawRowIso (-7) 1
+  let s : ℤˣ := -1
+  change e.inv ≫ ((s • 𝟙 H) ≫ 𝟙 H) ≫ e.hom = s • 𝟙 V
+  rw [show (s • 𝟙 H) ≫ 𝟙 H = s • 𝟙 H from Category.comp_id _]
+  calc
+    _ = e.inv ≫ (s • (𝟙 H ≫ e.hom)) :=
+      congrArg (fun f => e.inv ≫ f) (Linear.units_smul_comp s (𝟙 H) e.hom)
+    _ = e.inv ≫ (s • e.hom) :=
+      congrArg (fun f => e.inv ≫ (s • f)) (Category.id_comp e.hom)
+    _ = s • (e.inv ≫ e.hom) := Linear.comp_units_smul e.inv s e.hom
+    _ = s • 𝟙 V := congrArg (fun f => s • f) e.inv_hom_id
 
 example : ((rationalRawRowIso (-7) 1).inv ≫ rationalSignedRow.d 1 0 ≫
     (rationalRawRowIso (-7) 0).hom).hom (1 : ℚ) = (0, -1) := by
@@ -630,15 +667,16 @@ private theorem rationalSumInputOne_detector :
         (-7) 1 (-6) (by norm_num) ≫ rationalSumDetectorOne =
       (rationalCellIso (-7) 1).hom := by
     unfold rationalSumDetectorOne
-    simpa only [dif_pos rfl, dif_pos True.intro, if_pos True.intro,
-      HomologicalComplex₂.XXIsoOfEq_rfl,
-      Iso.refl_hom, Category.id_comp] using
-      rationalModel.bicomplex.ι_totalDesc (A := V)
+    have h := rationalModel.bicomplex.ι_totalDesc (A := V)
         (c₁₂ := ComplexShape.down ℤ) (i₁₂ := -6)
         (fun p q _ => if hp : p = -7 then if hq : q = 1 then
           (rationalModel.bicomplex.XXIsoOfEq _ _ _ hp hq).hom ≫
             (rationalCellIso (-7) 1).hom else 0 else 0)
         (-7) 1 (by norm_num)
+    exact h.trans (by
+      dsimp only
+      rw [HomologicalComplex₂.XXIsoOfEq_rfl, Iso.refl_hom]
+      exact Category.id_comp _)
   exact (Category.assoc _ _ _).trans
     ((congrArg (fun f => (rationalCellIso (-7) 1).inv ≫ f) hd).trans
       (rationalCellIso (-7) 1).inv_hom_id)
@@ -735,7 +773,9 @@ private theorem productProjectionZero_decode : productProjectionZeroDecode = (pa
   have hu := congrArg
     (fun f : Opposite.op (Opposite.op W) ⟶ Opposite.op (Opposite.op V) => f.unop.unop)
     (h.trans hπ)
-  simpa only [CategoryTheory.unop_comp] using hu
+  change (oppositeCellIso (-7) 0).inv.unop.unop ≫
+    (oppositeRationalModel.aug.f (-7)).unop.unop = (pairRow V).g at hu
+  exact hu
 
 private theorem productProjectionOne_decode : productProjectionOneDecode = 0 := by
   unfold productProjectionOneDecode
@@ -743,7 +783,8 @@ private theorem productProjectionOne_decode : productProjectionOneDecode = 0 := 
       actualInjectiveModel.πTotal (-7) 1 (-6) (by norm_num) = 0 :=
     actualInjectiveModel.productTotalAugmentation_πTotal_ne_zero (-7) 1 (by norm_num)
   rw [h]
-  simp only [CategoryTheory.unop_zero, comp_zero]
+  rw [CategoryTheory.Limits.unop_zero]
+  exact CategoryTheory.Limits.comp_zero
 
 example : productProjectionZeroDecode.hom (1, 0) = (1 : ℚ) := by
   rw [productProjectionZero_decode]
@@ -819,7 +860,8 @@ private theorem actualInjectiveHom_decode :
     (fun f : Opposite.op (Opposite.op W) ⟶
         Opposite.op (Opposite.op (ModuleCat.of ℚ ((ℚ × ℚ) × (ℚ × ℚ)))) =>
       f.unop.unop) h0
-  simpa only [HomologicalComplex.comp_f, CategoryTheory.unop_comp] using hu
+  change actualInjectiveHomDecode = (pairRowMap coefficientInclusion).τ₂ at hu
+  exact hu
 
 example : actualInjectiveHomDecode.hom (1, 0) = ((1, 0), (0, 0)) := by
   rw [actualInjectiveHom_decode]
