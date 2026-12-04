@@ -125,8 +125,8 @@ example (rate : ℕ → ℝ≥0) {m : ℕ} (hm : 0 < m) :
 
 With all rates zero the founding individual is never replaced, so, almost surely, the size is `1`
 at every time, the limit `W` is `1`, its Laplace transform is `ψ(v) = e^{-v}`, `ψ(∞) = 0` and
-`H_t(s) = s`. These values test each ingredient of Johnston's expression, and the expression
-itself at `r = 1`, against values computed by hand. -/
+`H_t(s) = s`. These values test each ingredient of Johnston's expression, and the values of the
+expression itself at `r = 1`, against values computed by hand. -/
 
 /-- No population is active when every rate is zero, so every step keeps every population. -/
 theorem jumpPMF_zero (A : Finset (List ℕ)) :
@@ -205,7 +205,7 @@ theorem laplaceLimitAtTop_zero : laplaceLimitAtTop 0 = 0 := by
   rw [laplaceLimitAtTop, laplaceLimit_zero]
   exact Real.tendsto_exp_neg_atTop_nhds_zero.limUnder_eq
 
-/-- With all rates zero, the size is `1` at every time, so `H_t(s) = s`. -/
+/-- With all rates zero, almost surely the size is `1` at every time, so `H_t(s) = s`. -/
 theorem sizePGF_zero (t : ℝ≥0) : sizePGF 0 t = fun s ↦ s := by
   funext s
   rw [sizePGF, MathlibExt.Probability.pgf_def]
@@ -228,59 +228,46 @@ theorem parts_top {m : ℕ} (hm : 0 < m) :
   rw [Finset.mem_singleton] at this
   exact this ▸ hb
 
-/-- The first derivative of `v ↦ e^{-v}` is `-e^{-v}`. -/
-theorem iteratedDeriv_one_exp_neg (v : ℝ) :
-    iteratedDeriv 1 (fun v ↦ Real.exp (-v)) v = -Real.exp (-v) := by
-  rw [iteratedDeriv_one]
-  have := ((Real.hasDerivAt_exp (-v)).comp v (hasDerivAt_neg v)).deriv
-  simpa [Function.comp_def] using this
-
-/-- With all rates zero and one sampled individual, Johnston's expression gives probability `1`
-to the one-block partition at a positive time `t 1`. -/
+/-- With all rates zero and `m = 1`, Johnston's expression at the times `t 0, t 1` evaluates to `1`
+for the one-block partition. -/
 example (t : Fin 2 → ℝ≥0) :
     limitTreeProb 0 (m := 1) (r := 1) t (fun _ ↦ ⊤) = 1 := by
+  have h1 : iteratedDeriv 1 (fun v ↦ Real.exp (-v)) = fun v ↦ -Real.exp (-v) := by
+    simpa using iteratedDeriv_exp_const_mul 1 (-1)
   have hp := parts_top (m := 1) one_pos
   have hb : blockCount (⊤ : Finpartition (Finset.univ : Finset (Fin 1))) Finset.univ = 1 := by
     rw [blockCount, hp, Finset.filter_singleton, ite_eq_left subset_rfl, Finset.card_singleton]
   simp only [limitTreeProb, laplaceLimit_zero, laplaceLimitAtTop_zero, sizePGF_zero,
     growthRate_zero, hp, hb, Finset.prod_singleton, Fin.prod_univ_one, Finset.card_univ,
-    Fintype.card_fin, iteratedDeriv_one_exp_neg, iteratedDeriv_one, deriv_id'', mul_zero, zero_mul,
+    Fintype.card_fin, h1, iteratedDeriv_one, deriv_id'', mul_zero, zero_mul,
     neg_zero, Real.exp_zero, Nat.sub_self, pow_zero, Nat.factorial_zero, Nat.cast_one, div_one,
     one_mul, sub_zero, integral_neg, integral_exp_neg_Ioi_zero]
   norm_num
 
-/-- The second derivative of `v ↦ e^{-v}` is `e^{-v}`. -/
-theorem iteratedDeriv_two_exp_neg (v : ℝ) :
-    iteratedDeriv 2 (fun v ↦ Real.exp (-v)) v = Real.exp (-v) := by
-  rw [iteratedDeriv_succ, funext iteratedDeriv_one_exp_neg]
-  have := (((Real.hasDerivAt_exp (-v)).comp v (hasDerivAt_neg v)).neg).deriv
-  simpa [Function.comp_def] using this
-
-/-- `∫_0^∞ v e^{-v} dv = Γ(2) = 1`. -/
-theorem integral_mul_exp_neg : ∫ v in Set.Ioi (0 : ℝ), v * Real.exp (-v) = 1 := by
-  have h := Real.Gamma_eq_integral (s := 2) two_pos
-  rw [show (2 : ℝ) = (1 : ℕ) + 1 by norm_num, Real.Gamma_nat_eq_factorial] at h
-  norm_num at h
-  rw [h]
-  refine setIntegral_congr_fun measurableSet_Ioi fun v _ ↦ ?_
-  simp [mul_comm]
-
-/-- With all rates zero and two sampled individuals, Johnston's expression gives probability `1`
-to the one-block partition at a positive time `t 1`. -/
+/-- With all rates zero and `m = 2`, Johnston's expression at the times `t 0, t 1` evaluates to `1`
+for the one-block partition. This is a value of the expression, not a sampling probability: the
+population stays at one individual, so it has no sample of two. -/
 example (t : Fin 2 → ℝ≥0) :
     limitTreeProb 0 (m := 2) (r := 1) t (fun _ ↦ ⊤) = 1 := by
+  have h2 : iteratedDeriv 2 (fun v ↦ Real.exp (-v)) = fun v ↦ Real.exp (-v) := by
+    simpa using iteratedDeriv_exp_const_mul 2 (-1)
+  have hI : ∫ v in Set.Ioi (0 : ℝ), v * Real.exp (-v) = 1 := by
+    have h := Real.integral_rpow_mul_exp_neg_mul_Ioi (a := 2) (r := 1) two_pos one_pos
+    norm_num at h
+    simpa using h
   have hp := parts_top (m := 2) two_pos
   have hb : blockCount (⊤ : Finpartition (Finset.univ : Finset (Fin 2))) Finset.univ = 1 := by
     rw [blockCount, hp, Finset.filter_singleton, ite_eq_left subset_rfl, Finset.card_singleton]
   simp only [limitTreeProb, laplaceLimit_zero, laplaceLimitAtTop_zero, sizePGF_zero,
     growthRate_zero, hp, hb, Finset.prod_singleton, Fin.prod_univ_one, Finset.card_univ,
-    Fintype.card_fin, iteratedDeriv_two_exp_neg, iteratedDeriv_one, deriv_id'', mul_zero,
+    Fintype.card_fin, h2, iteratedDeriv_one, deriv_id'', mul_zero,
     zero_mul, neg_zero, Real.exp_zero, Nat.add_one_sub_one, pow_one, Nat.factorial_one,
-    Nat.cast_one, div_one, mul_one, one_mul, sub_zero, integral_mul_exp_neg]
+    Nat.cast_one, div_one, mul_one, one_mul, sub_zero, hI]
   norm_num
 
-/-- With all rates zero, Johnston's expression gives probability `0` to two sampled individuals
-splitting by a positive time `t 1`: the second derivative of `H_t(s) = s` vanishes. -/
+/-- With all rates zero and `m = 2`, Johnston's expression at the times `t 0, t 1` evaluates to `0`
+for the split partition, as the second derivative of `H_t(s) = s` vanishes. This is a value of the
+expression, not a sampling probability. -/
 example (t : Fin 2 → ℝ≥0) :
     limitTreeProb 0 (m := 2) (r := 1) t ![⊤, ⊥] = 0 := by
   have hp := parts_top (m := 2) two_pos

@@ -30,12 +30,12 @@ rates `Λinf`, whose finite-dimensional distributions are given by Johnston's ex
 (`limitTreeProb Λinf`; Johnston 2019, Theorem 3.5; Cheek 2022, (1)). So the limit depends on the
 intrinsic rates only.
 
-The finite-dimensional distributions of a process with values in the finite set of partitions
-of `Fin m` converge when their point probabilities do: the statement is the convergence of
-`P(π_κ(t k) = γ k for every k | N_κ(T κ) ≥ m)`, for every chain of times
-`0 = t 0 < ⋯ < t r` and of partitions `γ 0 = ⊤, γ 1, …, γ r` of `Fin m`, each refining the one
-before. The conditional probability is the integral of `sampleTreeProb`, the probability given
-the population, against the law of the steps conditioned on `{m ≤ N_κ(T κ)}`.
+The partitions of `Fin m` are finitely many, and the statement is written with point
+probabilities: it is the convergence of `P(π_κ(t k) = γ k for every k | N_κ(T κ) ≥ m)` to
+Johnston's expression, for every chain of times `0 = t 0 < ⋯ < t r` and of partitions
+`γ 0 = ⊤, γ 1, …, γ r` of `Fin m`, each refining the one before. The conditional probability is
+the integral of `sampleTreeProb`, the probability given the population, against the law of the
+steps conditioned on `{m ≤ N_κ(T κ)}`.
 
 ## References
 
