@@ -17,6 +17,8 @@ Authors: Markus Himmel, Kim Morrison, Jakob von Raumer, Joël Riou
 module
 
 import MathlibExt.Algebra.Homology.ChainComplex.ProjectiveShortComplexComparison
+import MathlibExt.Algebra.Homology.ChainComplex.ProjectiveRelativeComparisonHomotopy
+import Mathlib.Algebra.Homology.HomologicalComplexBiprod
 import Mathlib.Algebra.Category.ModuleCat.Biproducts
 import Mathlib.Algebra.Category.ModuleCat.Projective
 import Mathlib.Algebra.Homology.HomologicalComplexAbelian
@@ -500,5 +502,303 @@ example : ¬ (𝟙 Z ≫ middleDifferential = middleDifferential ≫ diagonal) :
   change ((-1 : ℤ), (3 : ℤ)) = ((-4 : ℤ), (3 : ℤ)) at hv
   have hx := congrArg Prod.fst hv
   norm_num at hx
+
+
+-- A positive-degree kernel permits a genuinely nonzero relative homotopy.
+-- The original source and its nonsplit four/identity comparison are retained.
+private abbrev identityDisk : ChainComplex C ℕ := twoTerm (𝟙 Z)
+
+private def diskHom : ∀ i j, identityDisk.X i ⟶ identityDisk.X j
+  | 0, 1 => 𝟙 Z
+  | _, _ => 0
+
+private lemma diskHom_shape :
+    ∀ i j, ¬ (ComplexShape.down ℕ).Rel j i → diskHom i j = 0 := by
+  intro i j h
+  match i, j with
+  | 0, 1 => exact False.elim (h rfl)
+  | 0, 0 => rfl
+  | 0, j + 2 => rfl
+  | i + 1, j => rfl
+
+private lemma disk_boundary :
+    Homotopy.nullHomotopicMap diskHom = 𝟙 identityDisk := by
+  apply HomologicalComplex.hom_ext
+  intro n
+  rw [HomologicalComplex.id_f]
+  cases n with
+  | zero =>
+      rw [ChainComplex.nullHomotopicMap_f_zero]
+      simp only [diskHom, identityDisk, twoTerm, ChainComplex.of_d, step,
+        Category.id_comp]
+  | succ n =>
+      cases n with
+      | zero =>
+          rw [ChainComplex.nullHomotopicMap_f_succ]
+          simp only [diskHom, identityDisk, twoTerm, ChainComplex.of_d, step,
+            Category.comp_id, zero_comp, add_zero]
+      | succ n => exact (isZero_zero C).eq_of_src _ _
+
+private def diskContraction : Homotopy (𝟙 identityDisk) 0 :=
+  (Homotopy.ofEq disk_boundary.symm).trans (Homotopy.nullHomotopy diskHom diskHom_shape)
+
+private abbrev kernelLeft : ChainComplex C ℕ := left ⊞ identityDisk
+private abbrev kernelMiddle : ChainComplex C ℕ := middle ⊞ identityDisk
+private abbrev kernelInclusion : kernelLeft ⟶ kernelMiddle :=
+  biprod.map inclusion (𝟙 identityDisk)
+private abbrev kernelProjection : kernelMiddle ⟶ right :=
+  (biprod.fst : kernelMiddle ⟶ middle) ≫ projection
+private abbrev kernelLeftAug : kernelLeft ⟶ left := biprod.fst
+private abbrev kernelMiddleAug : kernelMiddle ⟶ left :=
+  (biprod.fst : kernelMiddle ⟶ middle) ≫ middleAug
+
+private lemma kernel_zero : kernelInclusion ≫ kernelProjection = 0 := by
+  rw [kernelProjection, ← Category.assoc, kernelInclusion, biprod.map_fst,
+    Category.assoc, S.zero, comp_zero]
+
+private abbrev kernelRow : ShortComplex (ChainComplex C ℕ) :=
+  ShortComplex.mk kernelInclusion kernelProjection kernel_zero
+
+private instance : Mono kernelInclusion := by
+  refine ⟨fun u v huv => ?_⟩
+  apply biprod.hom_ext
+  · apply (cancel_mono inclusion).1
+    have h := congrArg (fun f => f ≫ (biprod.fst : kernelMiddle ⟶ middle)) huv
+    simpa only [kernelInclusion, Category.assoc, biprod.map_fst] using h
+  · have h := congrArg (fun f => f ≫ (biprod.snd : kernelMiddle ⟶ identityDisk)) huv
+    simpa only [kernelInclusion, Category.assoc, biprod.map_snd, Category.comp_id] using h
+
+private def kernelLift {X : ChainComplex C ℕ} (x : X ⟶ kernelMiddle)
+    (hx : x ≫ kernelProjection = 0) : X ⟶ kernelLeft :=
+  biprod.lift
+    (S_shortExact.exact.lift (x ≫ (biprod.fst : kernelMiddle ⟶ middle))
+      (by simpa only [kernelProjection, Category.assoc] using hx))
+    (x ≫ (biprod.snd : kernelMiddle ⟶ identityDisk))
+
+private lemma kernelLift_inclusion {X : ChainComplex C ℕ} (x : X ⟶ kernelMiddle)
+    (hx : x ≫ kernelProjection = 0) : kernelLift x hx ≫ kernelInclusion = x := by
+  apply biprod.hom_ext
+  · rw [Category.assoc, kernelInclusion, biprod.map_fst, ← Category.assoc,
+      kernelLift, biprod.lift_fst, ShortComplex.Exact.lift_f]
+  · rw [Category.assoc, kernelInclusion, biprod.map_snd, ← Category.assoc,
+      kernelLift, biprod.lift_snd, Category.comp_id]
+
+private lemma kernel_exact : kernelRow.Exact := by
+  apply ShortComplex.exact_of_f_is_kernel kernelRow
+  exact KernelFork.IsLimit.ofι' kernelInclusion kernel_zero
+    (fun x hx => ⟨kernelLift x hx, kernelLift_inclusion x hx⟩)
+
+private def kernelLeftProjectionEquiv : HomotopyEquiv kernelLeft left := by
+  let hd : Homotopy
+      ((biprod.snd : kernelLeft ⟶ identityDisk) ≫
+        (biprod.inr : identityDisk ⟶ kernelLeft)) 0 := by
+    simpa only [Category.comp_id, comp_zero, zero_comp] using
+      (diskContraction.compLeft (biprod.snd : kernelLeft ⟶ identityDisk)).compRight
+        (biprod.inr : identityDisk ⟶ kernelLeft)
+  let hsum : Homotopy (𝟙 kernelLeft)
+      ((biprod.fst : kernelLeft ⟶ left) ≫ (biprod.inl : left ⟶ kernelLeft)) := by
+    simpa only [biprod.total, add_zero] using
+      (Homotopy.refl
+        ((biprod.fst : kernelLeft ⟶ left) ≫ (biprod.inl : left ⟶ kernelLeft))).add hd
+  exact
+    { hom := kernelLeftAug
+      inv := biprod.inl
+      homotopyHomInvId := hsum.symm
+      homotopyInvHomId := Homotopy.ofEq biprod.inl_fst }
+
+private instance : QuasiIso kernelLeftAug :=
+  inferInstanceAs (QuasiIso kernelLeftProjectionEquiv.hom)
+
+private instance : Mono ((ChainComplex.single₀ C).map three) := by
+  apply HomologicalComplex.mono_of_mono_f
+  intro n
+  cases n with
+  | zero => simpa only [ChainComplex.single₀_map_f_zero] using (inferInstance : Mono three)
+  | succ n =>
+      refine ⟨fun f g _ => ?_⟩
+      exact (HomologicalComplex.isZero_single_obj_X (ComplexShape.down ℕ) 0 Z
+        (n + 1) (Nat.succ_ne_zero n)).eq_of_tgt f g
+
+private lemma kernel_augmentation :
+    kernelInclusion ≫ kernelMiddleAug = kernelLeftAug ≫ (ChainComplex.single₀ C).map three := by
+  rw [kernelMiddleAug, ← Category.assoc, kernelInclusion, biprod.map_fst, Category.assoc]
+  have h : inclusion ≫ middleAug = (ChainComplex.single₀ C).map three := by
+    simpa only [augmentation, Category.id_comp] using augmentation.comm₁₂.symm
+  rw [h]
+
+private def upperComparison : S ⟶ kernelRow :=
+  ShortComplex.homMk
+    (comparison.τ₁ ≫ (biprod.inl : left ⟶ kernelLeft))
+    (comparison.τ₂ ≫ (biprod.inl : middle ⟶ kernelMiddle))
+    (𝟙 right)
+    (by
+      rw [Category.assoc, kernelInclusion, biprod.inl_map, ← Category.assoc,
+        comparison.comm₁₂, Category.assoc])
+    (by
+      calc
+        (comparison.τ₂ ≫ (biprod.inl : middle ⟶ kernelMiddle)) ≫ kernelProjection =
+            comparison.τ₂ ≫ projection := by
+          simp only [kernelProjection, Category.assoc, biprod.inl_fst_assoc]
+        _ = projection ≫ 𝟙 right := by rw [comparison_projection, Category.comp_id])
+
+-- This primitive is a null-homotopic map into the positive-degree disk,
+-- constructed before either the relative homotopy theorem or its choice.
+private def lowerCrossHom : ∀ i j, right.X i ⟶ kernelLeft.X j
+  | 0, 1 => (biprod.inr : identityDisk ⟶ kernelLeft).f 1
+  | _, _ => 0
+
+private lemma lowerCrossHom_shape :
+    ∀ i j, ¬ (ComplexShape.down ℕ).Rel j i → lowerCrossHom i j = 0 := by
+  intro i j h
+  match i, j with
+  | 0, 1 => exact False.elim (h rfl)
+  | 0, 0 => rfl
+  | 0, j + 2 => rfl
+  | i + 1, j => rfl
+
+private abbrev lowerCross : right ⟶ kernelLeft := Homotopy.nullHomotopicMap lowerCrossHom
+private def lowerCrossNullHomotopy : Homotopy lowerCross 0 :=
+  Homotopy.nullHomotopy lowerCrossHom lowerCrossHom_shape
+
+private lemma lowerCross_augmentation : lowerCross ≫ kernelLeftAug = 0 := by
+  have h := ChainComplex.eq_of_homotopy_toSingleZero
+    (lowerCrossNullHomotopy.compRight kernelLeftAug)
+  simpa only [zero_comp] using h
+
+private abbrev lowerBoundary : middle ⟶ kernelMiddle :=
+  (projection ≫ lowerCross) ≫ kernelInclusion
+
+private lemma lowerBoundary_inclusion : inclusion ≫ lowerBoundary = 0 := by
+  rw [lowerBoundary, ← Category.assoc, ← Category.assoc, S.zero, zero_comp, zero_comp]
+private lemma lowerBoundary_projection : lowerBoundary ≫ kernelProjection = 0 := by
+  rw [lowerBoundary, Category.assoc, kernel_zero, comp_zero]
+private lemma lowerBoundary_augmentation : lowerBoundary ≫ kernelMiddleAug = 0 := by
+  rw [lowerBoundary, Category.assoc, kernel_augmentation, ← Category.assoc,
+    Category.assoc, lowerCross_augmentation, comp_zero, zero_comp]
+
+private def lowerComparison : S ⟶ kernelRow :=
+  ShortComplex.homMk upperComparison.τ₁ (upperComparison.τ₂ - lowerBoundary) upperComparison.τ₃
+    (by
+      rw [Preadditive.comp_sub, lowerBoundary_inclusion, sub_zero]
+      exact upperComparison.comm₁₂)
+    (by
+      rw [Preadditive.sub_comp, lowerBoundary_projection, sub_zero]
+      exact upperComparison.comm₂₃)
+
+private lemma comparisons_augmentation :
+    upperComparison.τ₂ ≫ kernelMiddleAug = lowerComparison.τ₂ ≫ kernelMiddleAug := by
+  change _ = (upperComparison.τ₂ - lowerBoundary) ≫ kernelMiddleAug
+  rw [Preadditive.sub_comp, lowerBoundary_augmentation, sub_zero]
+
+private abbrev middleDiskReader (n : ℕ) : kernelMiddle.X n ⟶ identityDisk.X n :=
+  (biprod.snd : kernelMiddle ⟶ identityDisk).f n
+private abbrev leftDiskReader (n : ℕ) : kernelLeft.X n ⟶ identityDisk.X n :=
+  (biprod.snd : kernelLeft ⟶ identityDisk).f n
+
+private lemma identityDisk_d : identityDisk.d 1 0 = 𝟙 Z := by
+  simp only [identityDisk, twoTerm, ChainComplex.of_d, step]
+
+private lemma kernelMiddle_d_reader :
+    kernelMiddle.d 1 0 ≫ middleDiskReader 0 = middleDiskReader 1 := by
+  rw [← (biprod.snd : kernelMiddle ⟶ identityDisk).comm 1 0,
+    identityDisk_d, Category.comp_id]
+private lemma kernelLeft_d_reader :
+    kernelLeft.d 1 0 ≫ leftDiskReader 0 = leftDiskReader 1 := by
+  rw [← (biprod.snd : kernelLeft ⟶ identityDisk).comm 1 0,
+    identityDisk_d, Category.comp_id]
+
+private lemma lowerCross_zero_reader : lowerCross.f 0 ≫ leftDiskReader 0 = 𝟙 Z := by
+  rw [lowerCross, ChainComplex.nullHomotopicMap_f_zero, Category.assoc,
+    kernelLeft_d_reader]
+  change (biprod.inr : identityDisk ⟶ kernelLeft).f 1 ≫
+    (biprod.snd : kernelLeft ⟶ identityDisk).f 1 = 𝟙 Z
+  exact HomologicalComplex.biprod_inr_snd_f left identityDisk 1
+
+private lemma kernelInclusion_reader (n : ℕ) :
+    kernelInclusion.f n ≫ middleDiskReader n = leftDiskReader n := by
+  have h : kernelInclusion ≫ (biprod.snd : kernelMiddle ⟶ identityDisk) =
+      (biprod.snd : kernelLeft ⟶ identityDisk) := by
+    simp only [kernelInclusion, biprod.map_snd, Category.comp_id]
+  simpa only [HomologicalComplex.comp_f] using HomologicalComplex.congr_hom h n
+
+private lemma lowerBoundary_zero_reader : lowerBoundary.f 0 ≫ middleDiskReader 0 = second := by
+  rw [lowerBoundary, HomologicalComplex.comp_f, HomologicalComplex.comp_f,
+    Category.assoc, kernelInclusion_reader, Category.assoc, lowerCross_zero_reader,
+    Category.comp_id, projection_zero]
+
+private lemma upperComparison_zero_reader :
+    upperComparison.τ₂.f 0 ≫ middleDiskReader 0 = 0 := by
+  have h : upperComparison.τ₂ ≫ (biprod.snd : kernelMiddle ⟶ identityDisk) = 0 := by
+    simp only [upperComparison, Category.assoc, biprod.inl_snd, comp_zero]
+  simpa only [HomologicalComplex.comp_f, HomologicalComplex.zero_f] using
+    HomologicalComplex.congr_hom h 0
+
+private lemma lowerComparison_zero_reader :
+    lowerComparison.τ₂.f 0 ≫ middleDiskReader 0 = -second := by
+  change (upperComparison.τ₂ - lowerBoundary).f 0 ≫ middleDiskReader 0 = -second
+  rw [HomologicalComplex.sub_f_apply, Preadditive.sub_comp,
+    upperComparison_zero_reader, lowerBoundary_zero_reader, zero_sub]
+
+private lemma comparisons_distinct : upperComparison.τ₂ ≠ lowerComparison.τ₂ := by
+  intro h
+  have h₀ := congrArg (fun f : middle ⟶ kernelMiddle => f.f 0 ≫ middleDiskReader 0) h
+  rw [upperComparison_zero_reader, lowerComparison_zero_reader] at h₀
+  have hv := ConcreteCategory.congr_hom h₀ rawRight
+  change (0 : ℤ) = -1 at hv
+  norm_num at hv
+
+private lemma positiveKernel_relative_exists : ∃ H : Homotopy upperComparison.τ₂ lowerComparison.τ₂,
+    (∀ i j, inclusion.f i ≫ H.hom i j = 0) ∧
+      (∀ i j, H.hom i j ≫ kernelProjection.f j = 0) := by
+  exact ChainComplex.exists_relative_homotopy_of_strict_comparisons S kernelRow S_shortExact
+    kernel_exact retraction inclusion_retraction kernelLeftAug three kernelMiddleAug
+    kernel_augmentation upperComparison lowerComparison rfl rfl comparisons_augmentation
+
+private def positiveKernelHomotopy : Homotopy upperComparison.τ₂ lowerComparison.τ₂ :=
+  positiveKernel_relative_exists.choose
+
+private lemma positiveKernelHomotopy_reader :
+    positiveKernelHomotopy.hom 0 1 ≫ middleDiskReader 1 = second := by
+  have h := positiveKernelHomotopy.comm 0
+  have hn : dNext 0 positiveKernelHomotopy.hom = 0 :=
+    dNext_eq_zero positiveKernelHomotopy.hom 0 (by simp)
+  have hp : prevD 0 positiveKernelHomotopy.hom =
+      positiveKernelHomotopy.hom 0 1 ≫ kernelMiddle.d 1 0 :=
+    prevD_eq positiveKernelHomotopy.hom
+      (show (ComplexShape.down ℕ).Rel 1 0 by rfl)
+  rw [hn, hp, zero_add] at h
+  have hreader := congrArg
+    (fun f : middle.X 0 ⟶ kernelMiddle.X 0 => f ≫ middleDiskReader 0) h
+  rw [upperComparison_zero_reader, Preadditive.add_comp, Category.assoc,
+    kernelMiddle_d_reader, lowerComparison_zero_reader] at hreader
+  exact sub_eq_zero.mp (by simpa only [sub_eq_add_neg] using hreader.symm)
+
+private lemma positiveKernelHomotopy_raw_value :
+    (positiveKernelHomotopy.hom 0 1 ≫ middleDiskReader 1).hom rawRight = 1 := by
+  rw [positiveKernelHomotopy_reader]
+  rfl
+
+private lemma positiveKernelHomotopy_nonzero : positiveKernelHomotopy.hom 0 1 ≠ 0 := by
+  intro h
+  have hv := positiveKernelHomotopy_raw_value
+  rw [h, zero_comp] at hv
+  change (0 : ℤ) = 1 at hv
+  norm_num at hv
+
+/-- Two distinct strict comparisons with the original four/identity
+endpoints agree after augmentation. Their theorem-chosen relative homotopy
+annihilates both endpoints and has disk value one on the preformed raw
+right unit. Its nonzero component is earned from the homotopy equation. -/
+example : upperComparison.τ₁ = lowerComparison.τ₁ ∧
+    upperComparison.τ₃ = lowerComparison.τ₃ ∧
+    upperComparison.τ₂ ≫ kernelMiddleAug = lowerComparison.τ₂ ≫ kernelMiddleAug ∧
+    upperComparison.τ₂ ≠ lowerComparison.τ₂ ∧
+    (∀ i j, inclusion.f i ≫ positiveKernelHomotopy.hom i j = 0) ∧
+    (∀ i j, positiveKernelHomotopy.hom i j ≫ kernelProjection.f j = 0) ∧
+    positiveKernelHomotopy.hom 0 1 ≠ 0 ∧
+    (positiveKernelHomotopy.hom 0 1 ≫ middleDiskReader 1).hom rawRight = 1 := by
+  exact ⟨rfl, rfl, comparisons_augmentation, comparisons_distinct,
+    positiveKernel_relative_exists.choose_spec.1, positiveKernel_relative_exists.choose_spec.2,
+    positiveKernelHomotopy_nonzero, positiveKernelHomotopy_raw_value⟩
 
 end StrictProjectiveShortComplexComparisonTests
