@@ -48,7 +48,7 @@ private lemma generalizedCubicPartitionCount_one (c : ℕ) :
       one_pow, mul_one, qEulerProduct_one, coeff_pentagonalSeries_one,
       coeff_one_qEulerProduct_two_pow, mul_zero, zero_add]
   simp only [Finset.Nat.antidiagonal_zero, Finset.sum_singleton, zero_add,
-    PowerSeries.coeff_mk, PowerSeries.coeff_one, if_neg one_ne_zero,
+    PowerSeries.coeff_mk, PowerSeries.coeff_one, ite_eq_right one_ne_zero,
     generalizedCubicPartitionCount_zero, h01, h11, one_mul] at h
   omega
 
