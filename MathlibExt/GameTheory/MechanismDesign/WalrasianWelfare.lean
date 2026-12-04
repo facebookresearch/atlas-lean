@@ -15,11 +15,12 @@ import Mathlib.Tactic.Linarith
 /-!
 # The first welfare theorem for Walrasian equilibria
 
-For finite bidders `ι`, finite items `M` and real bundle valuations `v`, let `A` and `p` form a
-Walrasian equilibrium (`IsWalrasian v A p`). Theorem 11.13 of Blumrosen and Nisan says that the
-welfare `∑ i, v i (A i)` is at least the objective of every feasible point of the configuration
-LP `configurationLP v`, fractional points included; hence `A` solves the LP relaxation and, in
-particular, maximizes welfare among all allocations.
+For finite bidders `ι`, finite items `M` and arbitrary real bundle valuations `v`, a Walrasian
+allocation `A` maximizes welfare `∑ i, v i (A i)` among all allocations of disjoint bundles.
+The comparison with fractional allocations needs a further hypothesis. If every bidder values
+the empty bundle nonnegatively, the indicator of `A` also maximizes the objective over all
+feasible points of `configurationLP v`. Theorem 11.13 of Blumrosen and Nisan gives this LP
+conclusion for normalized valuations.
 
 The proof sets `u i := v i (A i) - ∑ j ∈ A i, p j`. Demand makes `(u, p)` satisfy the dual
 bundle constraints, disjointness and market clearing make its dual objective equal to the
@@ -36,11 +37,13 @@ value; the source assumes normalized valuations, `v i ∅ = 0`.
   `0 ≤ v i ∅` for all bidders. `IsWalrasian.primalObjective_le_of_normalized` is the stated
   normalized form, and `IsWalrasian.primalObjective_le_of_utility_nonneg` needs only
   nonnegative equilibrium utilities.
-* `IsWalrasian.isGreatest_primalObjective`: the welfare of `A` is the optimal value of the
-  configuration LP, attained by the integral point of `A`.
+* `IsWalrasian.isGreatest_primalObjective`: if `0 ≤ v i ∅` for every bidder, the integral point
+  of `A` attains the greatest feasible objective of the configuration LP.
 * `IsWalrasian.sum_le`: the ordinary first welfare theorem against every allocation of pairwise
   disjoint bundles; it needs no assumption on `v i ∅`, because an allocation gives every bidder
   total weight exactly one.
+* `IsWalrasian.firstWelfareTheorem` packages the two conclusions, with the sign condition
+  confined to the fractional claim.
 
 Monotonicity of valuations, also assumed in the source, is not used.
 
@@ -167,8 +170,9 @@ theorem IsWalrasian.primalObjective_le (h : IsWalrasian v A p) (hv : ∀ i, 0 �
     (configurationLP v).primalObjective x ≤ ∑ i, v i (A i) :=
   h.primalObjective_le_of_utility_nonneg (fun i => (hv i).trans (h.le_utility i)) hx
 
-/-- **First welfare theorem for normalized valuations.** The form of Theorem 11.13 with
-`v i ∅ = 0` for every bidder. -/
+/-- **First welfare theorem for normalized valuations (Blumrosen–Nisan, Theorem 11.13).**
+If `(A, p)` is Walrasian and each bidder values the empty bundle at zero, every feasible
+fractional point of the configuration LP has objective at most `∑ i, v i (A i)`. -/
 theorem IsWalrasian.primalObjective_le_of_normalized (h : IsWalrasian v A p)
     (hv : ∀ i, v i ∅ = 0) {x : ι → Finset M → ℝ}
     (hx : x ∈ (configurationLP v).primalFeasible) :
@@ -203,5 +207,15 @@ theorem IsWalrasian.sum_le (h : IsWalrasian v A p) {B : ι → Finset M}
     _ ≤ ∑ i, v i (A i) := by
         rw [h.sum_sum_price_eq]
         linarith
+
+/-- **First welfare theorem for combinatorial auctions.** At a Walrasian equilibrium `(A, p)`,
+`A` maximizes welfare among disjoint allocations for arbitrary real valuations. If every bidder
+values the empty bundle nonnegatively, `A` also attains the greatest feasible objective of the
+configuration LP. -/
+theorem IsWalrasian.firstWelfareTheorem (h : IsWalrasian v A p) :
+    (∀ B : ι → Finset M, Set.univ.PairwiseDisjoint B → ∑ i, v i (B i) ≤ ∑ i, v i (A i)) ∧
+    ((∀ i, 0 ≤ v i ∅) → IsGreatest ((configurationLP v).primalObjective ''
+      (configurationLP v).primalFeasible) (∑ i, v i (A i))) :=
+  ⟨fun _ hB => h.sum_le hB, h.isGreatest_primalObjective⟩
 
 end MathlibExt.GameTheory.MechanismDesign.CombinatorialAuction

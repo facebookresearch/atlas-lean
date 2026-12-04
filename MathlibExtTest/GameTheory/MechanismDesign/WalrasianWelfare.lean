@@ -9,6 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 import MathlibExt.GameTheory.MechanismDesign.WalrasianWelfare
+import Mathlib.Data.Fintype.BigOperators
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.NormNum
 import Mathlib.Tactic.Ring
@@ -32,8 +33,8 @@ private theorem sum_bundles (f : Finset Bool → ℝ) :
     sum_singleton]
   ring
 
-private theorem sum_bidders (f : Bool → ℝ) : ∑ i, f i = f true + f false := by
-  rw [Fintype.univ_bool, sum_pair (by decide)]
+private theorem sum_bidders (f : Bool → ℝ) : ∑ i, f i = f true + f false :=
+  Fintype.sum_bool f
 
 private theorem bundle_cases (S : Finset Bool) :
     S = ∅ ∨ S = {false} ∨ S = {true} ∨ S = {false, true} := by
@@ -120,7 +121,7 @@ example : fracTight ∈ (configurationLP val).primalFeasible ∧
 -- The equilibrium welfare is the optimal value of the configuration LP.
 example : IsGreatest ((configurationLP val).primalObjective '' (configurationLP val).primalFeasible)
     3 :=
-  welfare_alloc ▸ walrasian.isGreatest_primalObjective fun i => by simp [val]
+  welfare_alloc ▸ walrasian.firstWelfareTheorem.2 (fun i => by simp [val])
 
 -- The equilibrium utilities and prices form an optimal dual point.
 example : ((fun i => val i (alloc i) - ∑ j ∈ alloc i, price j), price) ∈
@@ -221,8 +222,8 @@ example : ¬ ∃ A p, IsWalrasian gapVal A p := by
 
 With one bidder valuing every bundle at `-1`, the empty allocation at zero prices is Walrasian.
 The zero fractional point leaves the bidder all its capacity and has objective `0`, above the
-equilibrium welfare `-1`: the fractional theorem needs `0 ≤ v i ∅`. The allocation corollary
-still holds, since every allocation also has welfare `-1`. -/
+equilibrium welfare `-1`. Thus the fractional bound can fail when an empty-bundle value is
+negative. The integral bound still holds: every allocation has welfare `-1`. -/
 
 example : IsWalrasian (fun (_ : Unit) (_ : Finset Bool) => (-1 : ℝ)) (fun _ => ∅) (fun _ => 0) ∧
     (fun _ _ => 0) ∈ (configurationLP fun (_ : Unit) (_ : Finset Bool) => (-1 : ℝ)).primalFeasible ∧
@@ -238,7 +239,7 @@ example (B : Unit → Finset Bool) :
     ∑ i, (fun (_ : Unit) (_ : Finset Bool) => (-1 : ℝ)) i (B i) ≤ ∑ _ : Unit, (-1 : ℝ) :=
   (⟨fun i _ k _ _ => disjoint_empty_left _, fun _ => le_rfl, fun _ S => by simp,
     fun _ _ => rfl⟩ : IsWalrasian (fun (_ : Unit) (_ : Finset Bool) => (-1 : ℝ))
-      (fun _ => ∅) (fun _ => 0)).sum_le (B := B)
+      (fun _ => ∅) (fun _ => 0)).firstWelfareTheorem.1 B
     (fun i _ k _ hik => (hik (Subsingleton.elim i k)).elim)
 
 end MathlibExt.GameTheory.MechanismDesign.CombinatorialAuction
