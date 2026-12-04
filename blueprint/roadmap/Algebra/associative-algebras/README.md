@@ -27,3 +27,5 @@ Noncommutative rings and finite-dimensional associative algebras, including divi
 - [Decision problems for finitely presented algebras](decision-problems-for-finitely-presented-algebras/README.md)
 
 - [Hopf and monoid algebras](hopf-and-monoid-algebras/README.md)
+
+- [Twisted bialgebras](twisted-bialgebras/README.md)

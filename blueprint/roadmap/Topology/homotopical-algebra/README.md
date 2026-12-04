@@ -33,3 +33,5 @@ Quillen model categories and categories with fibrations, cofibrations and weak e
 - [Properness prerequisites from the actual I/K weak factorization systems](properness-prerequisites-from-the-actual-i-k-wea/README.md)
 - [Elementary expansions of cellular models of a Grothendieck coherator](grothendieck-elementary-expansion.md)
 - [Thomason model structures for positive strict finite dimensions and dimension omega](strict-higher-thomason-model-structures.md)
+
+- [Model and enriched tensor foundations](model-and-enriched-tensor-foundations/README.md)
