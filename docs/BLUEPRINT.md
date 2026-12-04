@@ -1050,8 +1050,9 @@ command the tool runs reads git's own defaults for the settings that change a
 merge or a checkout, and its merges take attributes from the tree alone. It
 refuses to merge with a configured merge driver that a merge would use, and to
 run at all when `$GIT_DIR/info/attributes` sets an attribute that changes how
-git merges, checks out or compares files (`text`, `eol` or `merge`, say), so a
-runner's configuration does not change what it certifies. **Publishing a
+git merges, checks out or compares files (`text`, `eol` or `merge`, say), or
+defines a macro that does, so a runner's configuration does not change what it
+certifies. **Publishing a
 refresh:** its first parent is the pull request's current head, so pushing it
 to the pull request's branch is a fast-forward that needs no force; its second
 parent is the commit of `main` it merges, so the pull request, whose changes
