@@ -9,7 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import MathlibExt.GameTheory.MechanismDesign.AffineMaximizer
-public import MathlibExt.GameTheory.MechanismDesign.RevelationPrinciple
+public import MathlibExt.GameTheory.MechanismDesign.TaxationPrinciple
 import Mathlib.Tactic.Linarith
 
 @[expose] public section
@@ -43,7 +43,8 @@ false report gets an outcome it values at `1`, both at Groves price `0`.
 * `IsMaximalInRange.grovesPayment_truthful`, `IsMaximalInRange.isIncentiveCompatible`:
   MIR with Groves payments is incentive compatible (`VCG.IsIncentiveCompatible`).
 * `IsMaximalInRange.isDominantStrategyIncentiveCompatible`: the same as a direct mechanism with
-  outcomes `A × (ι → ℝ)` and quasilinear utilities (`IsDominantStrategyIncentiveCompatible`).
+  outcomes `A × (ι → ℝ)` and quasilinear utilities (`Taxation.quasilinearUtility`,
+  `IsDominantStrategyIncentiveCompatible`).
 * `isMaximalInRange_iff_maximizesScore`, `IsMaximalInRange.isAffineMaximizer`: MIR is affine
   maximization at unit weights and zero offsets.
 * `rangeClarkePivot`, `rangeClarkePayment_nonneg`,
@@ -92,10 +93,8 @@ theorem mem_of_subset {R F : Set A} (hR : R ⊆ F) (f : (ι → A → ℝ) → R
     (f v : A) ∈ F :=
   hR (f v).2
 
-/-- **The deviation step.** For an MIR rule, the outcome chosen at any report profile `v'`
-lies in the fixed range, so its welfare under the true profile `v` is at most that of the
-outcome chosen at `v`. Nothing is assumed about how `f v'` compares under the true
-valuations with other alternatives. -/
+/-- **Welfare bound against other report profiles.** For an MIR rule, the outcome chosen at any
+report profile `v'` has welfare under `v` at most that of the outcome chosen at `v`. -/
 theorem IsMaximalInRange.welfare_le {R : Set A} {f : (ι → A → ℝ) → R}
     (hf : IsMaximalInRange R f) (v v' : ι → A → ℝ) :
     VCG.welfare v (f v' : A) ≤ VCG.welfare v (f v : A) :=
@@ -139,32 +138,25 @@ theorem IsMaximalInRange.isIncentiveCompatible {R : Set A} {f : (ι → A → �
     VCG.IsIncentiveCompatible (fun u ↦ (f u : A)) (VCG.grovesPayment (fun u ↦ (f u : A)) h) :=
   fun i v w ↦ hf.grovesPayment_truthful hh i v w
 
-/-- **Quasilinear utility.** Agent `i` with valuation `θ` values the outcome `(a, p)` at
-`θ a - p i`. -/
-def utility (i : ι) (θ : A → ℝ) (o : A × (ι → ℝ)) : ℝ := θ o.1 - o.2 i
-
-/-- **Direct mechanism with payments.** The direct mechanism reporting valuations, with
-alternative `f v` and payment vector `p v`. -/
-def withPayments (f : (ι → A → ℝ) → A) (p : (ι → A → ℝ) → ι → ℝ) :
-    (ι → A → ℝ) → A × (ι → ℝ) :=
-  fun v ↦ (f v, p v)
-
 omit [Fintype ι] in
 /-- **The two incentive-compatibility predicates agree.** `VCG.IsIncentiveCompatible` is
-dominant-strategy incentive compatibility of the direct mechanism with payments under
-quasilinear utilities. -/
+dominant-strategy incentive compatibility of the direct mechanism `(fun b ↦ (f b, p b))` under
+`Taxation.quasilinearUtility`. -/
 theorem isDominantStrategyIncentiveCompatible_withPayments_iff (f : (ι → A → ℝ) → A)
     (p : (ι → A → ℝ) → ι → ℝ) :
-    IsDominantStrategyIncentiveCompatible (Θ := fun _ : ι ↦ A → ℝ) utility
-        (withPayments f p) ↔ VCG.IsIncentiveCompatible f p :=
+    IsDominantStrategyIncentiveCompatible
+        (Taxation.quasilinearUtility (V := fun _ : ι ↦ A → ℝ) (fun _ θ ↦ θ))
+        (fun b ↦ (f b, p b)) ↔
+      VCG.IsIncentiveCompatible f p :=
   Iff.rfl
 
 /-- **MIR Groves mechanisms are dominant-strategy incentive compatible.** -/
 theorem IsMaximalInRange.isDominantStrategyIncentiveCompatible {R : Set A}
     {f : (ι → A → ℝ) → R} (hf : IsMaximalInRange R f) {h : ι → (ι → A → ℝ) → ℝ}
     (hh : VCG.IndependentOfOwn h) :
-    IsDominantStrategyIncentiveCompatible (Θ := fun _ : ι ↦ A → ℝ) utility
-      (withPayments (fun u ↦ (f u : A)) (VCG.grovesPayment (fun u ↦ (f u : A)) h)) :=
+    IsDominantStrategyIncentiveCompatible
+      (Taxation.quasilinearUtility (V := fun _ : ι ↦ A → ℝ) (fun _ θ ↦ θ))
+      (fun b ↦ ((f b : A), VCG.grovesPayment (fun u ↦ (f u : A)) h b)) :=
   hf.isIncentiveCompatible hh
 
 section RangeClarke
@@ -191,7 +183,7 @@ restricted valuations. -/
 noncomputable def rangeClarkePivot (i : ι) (v : ι → A → ℝ) : ℝ :=
   VCG.clarkePivot i (restrictProfile R v)
 
-/-- The range Clarke pivot ignores the own report (`VCG.clarkePivot_independent`). -/
+/-- The range Clarke pivot does not depend on an agent's own report. -/
 theorem rangeClarkePivot_independent : VCG.IndependentOfOwn (rangeClarkePivot (ι := ι) R) := by
   intro i v w
   simp only [rangeClarkePivot, restrictProfile_update]
@@ -200,15 +192,13 @@ theorem rangeClarkePivot_independent : VCG.IndependentOfOwn (rangeClarkePivot (�
 variable {R}
 
 /-- **No positive transfers.** With range Clarke payments every agent pays a nonnegative
-amount: `VCG.clarkePayment_nonneg` for the rule constantly equal to `f v`, at the restricted
-valuations. -/
+amount. -/
 theorem rangeClarkePayment_nonneg (f : (ι → A → ℝ) → R) (v : ι → A → ℝ) (i : ι) :
     0 ≤ VCG.grovesPayment (fun u ↦ (f u : A)) (rangeClarkePivot R) v i :=
   VCG.clarkePayment_nonneg (fun _ ↦ f v) (restrictProfile R v) i
 
 /-- **Individual rationality.** For an MIR rule with range Clarke payments and nonnegative
-valuations, every truthful agent gets a nonnegative utility: `VCG.clarke_utility_nonneg` for the
-rule constantly equal to `f v`, at the restricted valuations. -/
+valuations, every truthful agent gets a nonnegative utility. -/
 theorem IsMaximalInRange.rangeClarke_utility_nonneg {f : (ι → A → ℝ) → R}
     (hf : IsMaximalInRange R f) {v : ι → A → ℝ} (hv : ∀ i a, 0 ≤ v i a) (i : ι) :
     0 ≤ v i (f v : A) - VCG.grovesPayment (fun u ↦ (f u : A)) (rangeClarkePivot R) v i :=
@@ -232,8 +222,8 @@ theorem IsMaximalInMenu.isMaximalInRange {R : Set A} {f : (ι → A → ℝ) →
     IsMaximalInRange R (fun v ↦ ⟨f v, (hf v).1⟩) :=
   fun v a ↦ (hf v).2 a a.2
 
-/-- **Report-dependent singleton menu.** One agent and two alternatives: if its report values
-`true` above `0`, the menu is `{false}`, otherwise it is `{true}`. -/
+/-- **Report-dependent singleton-menu rule.** For one agent and two alternatives, returns `true`
+if the agent's report values `true` at most `0`, and `false` otherwise. -/
 noncomputable def singletonMenuRule (v : Unit → Bool → ℝ) : Bool :=
   if v () true ≤ 0 then true else false
 

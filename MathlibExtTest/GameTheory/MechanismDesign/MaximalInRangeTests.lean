@@ -96,10 +96,18 @@ example : VCG.IsIncentiveCompatible (fun u ↦ (rule u : Fin 3))
     (VCG.grovesPayment (fun u ↦ (rule u : Fin 3)) (rangeClarkePivot range)) :=
   rule_mir.isIncentiveCompatible (rangeClarkePivot_independent range)
 
-example : IsDominantStrategyIncentiveCompatible (Θ := fun _ : Fin 2 ↦ Fin 3 → ℝ) utility
-    (withPayments (fun u ↦ (rule u : Fin 3))
-      (VCG.grovesPayment (fun u ↦ (rule u : Fin 3)) (rangeClarkePivot range))) :=
+example : IsDominantStrategyIncentiveCompatible
+    (Taxation.quasilinearUtility (V := fun _ : Fin 2 ↦ Fin 3 → ℝ) (fun _ θ ↦ θ))
+    (fun b ↦ ((rule b : Fin 3),
+      VCG.grovesPayment (fun u ↦ (rule u : Fin 3)) (rangeClarkePivot range) b)) :=
   rule_mir.isDominantStrategyIncentiveCompatible (rangeClarkePivot_independent range)
+
+-- Plugs directly into the taxation principle without any wrapper conversion.
+example : Taxation.HasTaxationMenus (V := fun _ : Fin 2 ↦ Fin 3 → ℝ) (fun _ θ ↦ θ)
+    (fun u ↦ (rule u : Fin 3))
+    (VCG.grovesPayment (fun u ↦ (rule u : Fin 3)) (rangeClarkePivot range)) :=
+  Taxation.taxationPrinciple_iff.mp
+    (rule_mir.isDominantStrategyIncentiveCompatible (rangeClarkePivot_independent range))
 
 example : AffineMaximizer.IsAffineMaximizer rule := rule_mir.isAffineMaximizer
 
@@ -123,20 +131,20 @@ private theorem others_truth :
   have he : (Finset.univ : Finset (Fin 2)).erase 1 = {0} := by decide
   simp [VCG.othersWelfare, he, truth]
 
-example : utility 1 (truth 1)
-    (withPayments (fun u ↦ (rule u : Fin 3))
-      (VCG.grovesPayment (fun u ↦ (rule u : Fin 3)) (rangeClarkePivot range)) truth) = 0 := by
-  simp only [utility, withPayments, VCG.grovesPayment, pivot_eq, others_truth.1, others_truth.2,
-    rule_truth]
+example : Taxation.quasilinearUtility (V := fun _ : Fin 2 ↦ Fin 3 → ℝ) (fun _ θ ↦ θ) 1 (truth 1)
+    ((rule truth : Fin 3),
+      VCG.grovesPayment (fun u ↦ (rule u : Fin 3)) (rangeClarkePivot range) truth) = 0 := by
+  simp only [Taxation.quasilinearUtility, VCG.grovesPayment, pivot_eq, others_truth.1,
+    others_truth.2, rule_truth]
   norm_num [truth]
 
-example : utility 1 (truth 1)
-    (withPayments (fun u ↦ (rule u : Fin 3))
-      (VCG.grovesPayment (fun u ↦ (rule u : Fin 3)) (rangeClarkePivot range))
-      (Function.update truth 1 lie)) = -1 := by
+example : Taxation.quasilinearUtility (V := fun _ : Fin 2 ↦ Fin 3 → ℝ) (fun _ θ ↦ θ) 1 (truth 1)
+    ((rule (Function.update truth 1 lie) : Fin 3),
+      VCG.grovesPayment (fun u ↦ (rule u : Fin 3)) (rangeClarkePivot range)
+        (Function.update truth 1 lie)) = -1 := by
   have hp : ∀ a, VCG.othersWelfare (Function.update truth 1 lie) 1 a =
       VCG.othersWelfare truth 1 a := VCG.othersWelfare_update truth 1 lie
-  simp only [utility, withPayments, VCG.grovesPayment, pivot_eq, hp, others_truth.1,
+  simp only [Taxation.quasilinearUtility, VCG.grovesPayment, pivot_eq, hp, others_truth.1,
     others_truth.2, rule_lie]
   norm_num [truth]
 
