@@ -54,7 +54,7 @@ single node has no neighbour, has fixation probability `1`.
 
 Item 5 of `fixationProb_twoColored_biregular` compares graphs on vertex types in any universe, so
 the theorem has a universe parameter that its arguments do not determine: a use of it gives that
-universe explicitly, as the tests do (`fixationProb_twoColored_biregular.{_, 0}`).
+universe explicitly, as the tests do with `fixationProb_twoColored_biregular.{0, 0}`.
 `fixationProb_eq_fixationFormula` and `fixationProb_eq_inv_card` state items 2 and 3 without it.
 
 Undocumented parts of the statement: `NodeColor`, `colorFitness`, `zetaGreen`, `zetaRed`,
