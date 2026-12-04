@@ -625,9 +625,11 @@ positive, evolve by the birth-death Moran process (`BirthDeathMoran.transitionMa
 individual is chosen to reproduce with probability proportional to its fitness, and its offspring
 replaces a uniformly random neighbour). Let
 `ζ_G = b_R (a_R k_G + b_G k_R) / (a_R (a_G k_R + b_R k_G))` and
-`ζ_R = b_G (a_G k_R + b_R k_G) / (a_G (a_R k_G + b_G k_R))`, and let `ρ_A` and `ρ_B` be the
-fixation probabilities (`BirthDeathMoran.fixationProb`) of a single `A` placed at a uniformly
-random node among `B` and of a single `B` placed at a uniformly random node among `A`. Then:
+`ζ_R = b_G (a_G k_R + b_R k_G) / (a_G (a_R k_G + b_G k_R))`, with Lean's convention `x / 0 = 0`
+(their denominators vanish only when `k_G = k_R = 0`, which happens only on the graph with one
+node), and let `ρ_A` and `ρ_B` be the fixation probabilities (`BirthDeathMoran.fixationProb`) of a
+single `A` placed at a uniformly random node among `B` and of a single `B` placed at a uniformly
+random node among `A`. Then:
 
 1. counting edges, `N_G k_G = N_R k_R`;
 2. if `a_G a_R ≠ b_G b_R`, then
