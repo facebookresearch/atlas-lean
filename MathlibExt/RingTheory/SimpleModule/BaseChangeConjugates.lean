@@ -48,10 +48,8 @@ finite Galois extension, `A` a `k`-algebra, `V` a simple `A`-module and `W ≠ 0
 `K ⊗[k] A`-submodule of `K ⊗[k] V`. Then the images of `W` under the maps `σ ⊗ id`,
 `σ ∈ Gal(K/k)`, span `K ⊗[k] V`.
 
-Source: G. Wiese, *Galois Representations*, lecture notes, Universität Duisburg-Essen, 2008,
-version of 13 February 2012, proof of Proposition 2.2.11, pp. 29–30, where the sum of the
-conjugates of a simple constituent is shown to be defined over `k`; here a trace argument shows
-that it contains `1 ⊗ V`. -/
+The proof is worked out here: a trace argument shows that the span of the conjugates contains
+`1 ⊗ V`. -/
 theorem iSup_map_galoisSemilinearEquiv_eq_top [FiniteDimensional k K] [IsGalois k K]
     [IsSimpleModule A V] (W : Submodule (K ⊗[k] A) (K ⊗[k] V)) (hW : W ≠ ⊥) :
     ⨆ σ : K ≃ₐ[k] K, W.map (galoisSemilinearEquiv (A := A) (V := V) σ).toLinearMap = ⊤ := by
