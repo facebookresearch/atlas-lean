@@ -140,15 +140,16 @@ theorem cumulativeLoss_inducedLoss (a : S i) :
   rfl
 
 /-- **Fixed-comparator regret, realized form.** The played loss minus the comparator `a`'s
-cumulative loss is the native fixed-deviation regret `NoRegretDynamics.regret`. It can be
-negative. -/
+cumulative loss is the native fixed-deviation regret `NoRegretDynamics.regret`. -/
 theorem expectedLoss_sub_cumulativeLoss_diracPlay (a : S i) :
     expectedLoss (diracPlay play i) (inducedLoss cost play i) -
         cumulativeLoss (inducedLoss cost play i) a = regret cost play i a := by
   rw [expectedLoss_diracPlay]
   rfl
 
-/-- **External regret of a realized history** is the largest fixed-deviation regret. -/
+/-- **External regret of a realized history.** Against the counterfactual losses, the external
+regret of the point masses at player `i`'s realized actions is the largest fixed-deviation
+regret `NoRegretDynamics.regret cost play i a` over the comparators `a`. -/
 theorem externalRegret_diracPlay_eq_sup' [Nonempty (S i)] :
     externalRegret (diracPlay play i) (inducedLoss cost play i) =
       univ.sup' univ_nonempty (regret cost play i) := by
@@ -175,7 +176,9 @@ theorem sum_diracPlay_mul_sub_eq_condRegret (j k : S i) :
   · rw [one_mul, ← h, Function.update_eq_self]
   · rw [zero_mul]
 
-/-- **Internal regret of a realized history** is the largest conditional regret. -/
+/-- **Internal regret of a realized history.** Against the counterfactual losses, the internal
+regret of the point masses at player `i`'s realized actions is the largest conditional regret
+`CorrelatedEquilibrium.condRegret cost play i j k` over the pairs `(j, k)`. -/
 theorem internalRegret_diracPlay_eq_sup' [Nonempty (S i)] :
     internalRegret (diracPlay play i) (inducedLoss cost play i) =
       univ.sup' univ_nonempty fun jk : S i × S i => condRegret cost play i jk.1 jk.2 := by
@@ -206,7 +209,9 @@ section Realized
 
 variable [∀ i, Fintype (S i)] (cost : ι → (∀ i, S i) → ℝ) {T : ℕ} (play : Fin T → ∀ i, S i) (i : ι)
 
-/-- **All-map gain of a realized history.** -/
+/-- **All-map gain of a realized history.** Against the counterfactual losses, the total gain of
+the remapping `δ` for the point masses at player `i`'s realized actions is
+`∑ t, mapGain cost i δ (play t)`. -/
 theorem sum_sum_diracPlay_mul_sub_eq_sum_mapGain (δ : S i → S i) :
     ∑ t, ∑ a, diracPlay play i t a *
         (inducedLoss cost play i t a - inducedLoss cost play i t (δ a)) =
@@ -221,7 +226,9 @@ theorem sum_mapGain_eq_sum_condRegret (δ : S i → S i) :
   simp only [mapGain_eq_sum_switchGain, condRegret]
   exact sum_comm
 
-/-- **Swap regret of a realized history** is the largest all-map gain. -/
+/-- **Swap regret of a realized history.** Against the counterfactual losses, the swap regret of
+the point masses at player `i`'s realized actions is the largest total all-map gain
+`∑ t, mapGain cost i δ (play t)` over the remappings `δ`. -/
 theorem swapRegret_diracPlay_eq_sup' [Nonempty (S i)] :
     swapRegret (diracPlay play i) (inducedLoss cost play i) =
       univ.sup' univ_nonempty fun δ : S i → S i => ∑ t, mapGain cost i δ (play t) := by
@@ -265,7 +272,10 @@ theorem isCoarseCorrelatedEq_empirical_iff (play : Fin T → ∀ i, S i) (ε : �
     IsCoarseCorrelatedEq cost (empirical play) ε ↔ ∀ i a, regret cost play i a ≤ T * ε :=
   ⟨fun h => regret_le_of_isCoarseCorrelatedEq_empirical h, isCoarseCorrelatedEq_empirical⟩
 
-/-- **Empirical CCE iff bounded external regret**, with the native `Regret.externalRegret`. -/
+/-- **Empirical CCE iff bounded external regret.** After `T ≥ 1` rounds, the empirical
+distribution of a history is an `ε`-CCE iff, for every player `i`, the external regret
+`Regret.externalRegret` of the point masses at `i`'s realized actions against its counterfactual
+losses is at most `T ε`. -/
 theorem isCoarseCorrelatedEq_empirical_iff_externalRegret [∀ i, Nonempty (S i)]
     (play : Fin T → ∀ i, S i) (ε : ℝ) :
     IsCoarseCorrelatedEq cost (empirical play) ε ↔
@@ -282,9 +292,10 @@ section Swap
 variable [Fintype ι] [∀ i, Fintype (S i)]
 variable {cost : ι → (∀ i, S i) → ℝ}
 
-/-- **Empirical CE iff bounded internal regret**, with the native `Regret.internalRegret`; this
-is `CorrelatedEquilibrium.isCorrelatedEq_empirical_iff` read through
-`internalRegret_diracPlay_eq_sup'`. -/
+/-- **Empirical CE iff bounded internal regret.** After `T ≥ 1` rounds, the empirical
+distribution of a history is an `ε`-correlated equilibrium in the one-switch model iff, for every
+player `i`, the internal regret `Regret.internalRegret` of the point masses at `i`'s realized
+actions against its counterfactual losses is at most `T ε`. -/
 theorem isCorrelatedEq_empirical_iff_internalRegret [∀ i, Nonempty (S i)] {T : ℕ} [NeZero T]
     (play : Fin T → ∀ i, S i) (ε : ℝ) :
     IsCorrelatedEq cost (empirical play) ε ↔
@@ -292,7 +303,9 @@ theorem isCorrelatedEq_empirical_iff_internalRegret [∀ i, Nonempty (S i)] {T :
   simp only [isCorrelatedEq_empirical_iff, internalRegret_diracPlay_eq_sup', sup'_le_iff,
     mem_univ, true_implies, Prod.forall]
 
-/-- **All-map gains of a distribution** are sums of its pair gains. -/
+/-- **All-map gains of a distribution.** Under any weight function `ψ` on profiles, the expected
+gain of the remapping `δ` of player `i`'s strategies is the sum over `j` of the expected pair
+gains for `j → δ j`. -/
 theorem sum_mul_mapGain (ψ : (∀ i, S i) → ℝ) (i : ι) (δ : S i → S i) :
     ∑ s, ψ s * mapGain cost i δ s = ∑ j, ∑ s, ψ s * switchGain cost i j (δ j) s := by
   simp only [mapGain_eq_sum_switchGain, mul_sum]
@@ -317,15 +330,14 @@ theorem isSwitchingCorrelatedEq_iff_sum_mul_mapGain_le (ψ : (∀ i, S i) → �
   constructor <;> intro h <;> linarith
 
 /-- **All-map to one-switch, at the same error.** If no remapping gains more than `ε`, no single
-switch does: each switch is the gain of an elementary swap. -/
+switch does. -/
 theorem isCorrelatedEq_of_isSwitchingCorrelatedEq {ψ : (∀ i, S i) → ℝ} {ε : ℝ}
     (h : IsSwitchingCorrelatedEq cost ψ fun _ => ε) : IsCorrelatedEq cost ψ ε := by
   rw [isSwitchingCorrelatedEq_iff_sum_mul_mapGain_le] at h
   exact ⟨h.1, fun i j k => by simpa only [mapGain_update_id] using h.2 i (Function.update id j k)⟩
 
 /-- **One-switch to all-map, with the factor `|Sᵢ|`.** If no single switch gains more than `ε`,
-no remapping of player `i`'s strategies gains more than `|Sᵢ| ε`. At `ε = 0` the two models
-agree (`CorrelatedEquilibrium.isSwitchingCorrelatedEq_zero_iff`). -/
+no remapping of player `i`'s strategies gains more than `|Sᵢ| ε`. -/
 theorem isSwitchingCorrelatedEq_of_isCorrelatedEq {ψ : (∀ i, S i) → ℝ} {ε : ℝ}
     (h : IsCorrelatedEq cost ψ ε) :
     IsSwitchingCorrelatedEq cost ψ fun i => Fintype.card (S i) * ε :=
@@ -347,8 +359,9 @@ theorem swapRegret_diracPlay_le_iff (play : Fin T → ∀ i, S i) (i : ι) (ε :
 
 /-- **Realized all-map model.** The empirical distribution is an all-map approximate correlated
 equilibrium (`CorrelatedEquilibrium.IsSwitchingCorrelatedEq`, the model of Blum and Mansour,
-Definition 4.11) with errors `ε i` iff each player's swap regret is at most `T ε i`. The forward
-direction from swap regret is the realized-play form of Blum and Mansour, Theorem 4.12. -/
+Definition 4.11) with errors `ε i` iff each player's swap regret is at most `T ε i`. The
+direction from swap regret to the all-map model (`Iff.mpr`) is the realized-play form of Blum and
+Mansour, Theorem 4.12. -/
 theorem isSwitchingCorrelatedEq_empirical_iff_swapRegret (play : Fin T → ∀ i, S i)
     (ε : ι → ℝ) :
     IsSwitchingCorrelatedEq cost (empirical play) ε ↔
