@@ -13,6 +13,7 @@ public import Mathlib.Analysis.SpecialFunctions.Exp
 public import Mathlib.Analysis.Complex.Trigonometric
 import Mathlib.Analysis.Calculus.MeanValue
 import Mathlib.Analysis.SpecialFunctions.ExpDeriv
+import Mathlib.Analysis.ODE.Gronwall
 import MathlibExt.Analysis.ODE.DelayInstability
 
 /-!
@@ -132,7 +133,8 @@ theorem forall_re_neg_iff {a c u : ℝ} (hu : 0 ≤ u) (ha : 0 ≤ a) :
 and let `f` have right derivative `f'(t)` at every `t ≥ t₀` with `f'(t) ≤ K - k f(t)`. Then for
 every `t ≥ t₀`,
 `f(t) ≤ K / k + max (f(t₀) - K / k) 0 · e^{-k (t - t₀)}`.
-In particular `f(t₀) ≤ K / k` gives `f ≤ K / k` on `[t₀, ∞)`.
+In particular `f(t₀) ≤ K / k` gives `f ≤ K / k` on `[t₀, ∞)`. This is Mathlib's Gronwall bound
+`le_gronwallBound_of_liminf_deriv_right_le` with rate `-k` and forcing `K`, in closed form.
 
 Source: D. Denu, S. Ngoma and R. B. Salako, "Analysis of a time-delayed HIV/AIDS epidemic model with
 education campaigns", arXiv:2101.05925v2 (2021), Section 1.2, inequality (1.4) and the comparison
@@ -141,26 +143,16 @@ theorem le_of_hasDerivWithinAt_le {f f' : ℝ → ℝ} {t₀ K k : ℝ} (hk : 0 
     (hf : ContinuousOn f (Ici t₀)) (hd : ∀ t, t₀ ≤ t → HasDerivWithinAt f (f' t) (Ici t) t)
     (hle : ∀ t, t₀ ≤ t → f' t ≤ K - k * f t) {t : ℝ} (ht : t₀ ≤ t) :
     f t ≤ K / k + max (f t₀ - K / k) 0 * Real.exp (-(k * (t - t₀))) := by
-  refine le_of_forall_pos_le_add fun ε hε => ?_
-  set M := max (f t₀ - K / k) 0 with hM
-  have hM0 : 0 ≤ M := le_max_right _ _
-  have hkK : k * (K / k) = K := mul_div_cancel₀ K hk.ne'
-  have key := image_le_of_deriv_right_lt_deriv_boundary (a := t₀) (b := t) (f := f) (f' := f')
-    (hf.mono Icc_subset_Ici_self) (fun s hs => hd s hs.1)
-    (B := fun s => K / k + ε + M * Real.exp (-(k * (s - t₀))))
-    (B' := fun s => M * (Real.exp (-(k * (s - t₀))) * (-(k * 1))))
-    (by
-      simp only [sub_self, mul_zero, neg_zero, Real.exp_zero, mul_one]
-      have := le_max_left (f t₀ - K / k) 0
-      linarith)
-    (fun s => ((((hasDerivAt_id' s).sub_const t₀).const_mul k).neg.exp.const_mul M).const_add
-      (K / k + ε))
-    (fun s hs heq => by
-      have h1 := hle s hs.1
-      rw [heq] at h1
-      nlinarith [mul_pos hk hε])
-    ⟨ht, le_rfl⟩
-  linarith
+  have hg := le_gronwallBound_of_liminf_deriv_right_le (δ := f t₀) (K := -k) (ε := K)
+    (hf.mono Icc_subset_Ici_self) (fun s hs _ hr => (hd s hs.1).liminf_right_slope_le hr) le_rfl
+    (fun s hs => by linarith [hle s hs.1]) t ⟨ht, le_rfl⟩
+  rw [gronwallBound_of_K_ne_0 (neg_ne_zero.2 hk.ne')] at hg
+  have hE : 0 ≤ Real.exp (-(k * (t - t₀))) := (Real.exp_pos _).le
+  have hM : f t₀ - K / k ≤ max (f t₀ - K / k) 0 := le_max_left _ _
+  have key : f t₀ * Real.exp (-k * (t - t₀)) + K / -k * (Real.exp (-k * (t - t₀)) - 1) =
+      K / k + (f t₀ - K / k) * Real.exp (-(k * (t - t₀))) := by
+    rw [neg_mul, div_neg]; ring
+  nlinarith [mul_le_mul_of_nonneg_right hM hE]
 
 /-- **Eventual upper bound for `f' ≤ g - k f`.** Let `k > 0`, let `f` be continuous on
 `[t₀, ∞)`, and let `f` have right derivative `f'(t)` at every `t ≥ t₀` with

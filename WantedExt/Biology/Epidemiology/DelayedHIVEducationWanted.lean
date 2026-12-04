@@ -20,10 +20,14 @@ stability, the phase set `𝒳_u`, the threshold results for the disease-free eq
 eventual upper bound on the infected class are in
 `Domains.Biology.Epidemiology.DelayedHIVEducation`. The statements in this module are the results
 of arXiv:2101.05925v2 whose proofs use the well-posedness theory of delay equations, persistence
-theory for semiflows, or a bifurcation analysis:
+theory for semiflows, or a bifurcation analysis. All three assume admissible parameters
+(`Params.Admissible`):
 
-* `nonneg_of_inPhaseSet`: solutions with initial state in `𝒳_u` stay nonnegative (Section 2).
-* `permanence`: if `β₁, β₂ ≤ β₀` and `β₀ > 𝒟₀`, the infected class is uniformly permanent, and
+* `nonneg_of_inPhaseSet`: solutions whose initial state with history `I` lies in `𝒳_u` stay
+  nonnegative (Section 2).
+* `permanence`: if `β₁, β₂ ≤ β₀` and `β₀ > 𝒟₀`, then for the solutions whose initial state with
+  history `I` lies in `𝒳_u`, with `S₀(0) > 0` and `I > 0` on `[-u, 0]`, the infected class is
+  uniformly permanent, with one lower bound for all of them, and
   `limsup I ≥ μ (β₀ - 𝒟₀) / (𝒟₀ (β₀ + (q / η) γ))` (Theorem 1.6 and Lemma 5.1).
 * `endemic_isLinearlyStable_of_u_eq_zero`: without delay and under
   `𝒟₀ (𝒟₀ + (q / η) γ) ≥ (q / η) (β₁ γ₁ + β₂ γ₂)`, the endemic equilibrium is linearly stable

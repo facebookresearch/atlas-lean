@@ -123,6 +123,12 @@ example : ¬ P.IsEquilibrium (20 / 23) (15 / 23) (120 / 23) 1 1 := by
 example : P.IsEquilibrium 20 0 0 0 0 := by norm_num [Params.IsEquilibrium, P]
 example : ¬ P.IsEquilibrium 20 0 0 1 0 := by norm_num [Params.IsEquilibrium, Params.γ, P]
 
+-- Each of these breaks one equation only: a wrong `s₀` with no infection and no information
+-- breaks the `S₀` equation, and information `z = 1` without infection breaks the `Z` equation.
+example : ¬ P.IsEquilibrium 19 0 0 0 0 := by norm_num [Params.IsEquilibrium, P]
+example : ¬ P.IsEquilibrium (5 / 2) (15 / 4) (25 / 2) 1 0 := by
+  norm_num [Params.IsEquilibrium, Params.γ, P]
+
 -- `G(1) = μ + d` for `P`, so `I* = 1` is its unique positive root.
 example : ∃! i, 0 < i ∧ P.G i = P.μ + P.d := Params.existsUnique_G_eq admissible_P (by
   norm_num [Params.D₀, P])
@@ -203,6 +209,22 @@ example : ¬ P.InPhaseSet 3 1 1 1 (fun s => if s = -1 / 10 then -1 else 0) := by
   have := h.2.2.2.2.1 (-1 / 10) ⟨by norm_num [P], by norm_num⟩
   norm_num at this
 
+-- Each compartment must be nonnegative: one negative value with every bound met is excluded.
+example : ¬ P.InPhaseSet (-1) 1 1 1 (fun _ => 1 / 2) := by norm_num [Params.InPhaseSet, P]
+example : ¬ P.InPhaseSet 3 (-1) 1 1 (fun _ => 1 / 2) := by norm_num [Params.InPhaseSet, P]
+example : ¬ P.InPhaseSet 3 1 (-1) 1 (fun _ => 1 / 2) := by norm_num [Params.InPhaseSet, P]
+example : ¬ P.InPhaseSet 3 1 1 (-1) (fun _ => 1 / 2) := by norm_num [Params.InPhaseSet, P]
+
+-- The population bound reads the history at `0`, and the window contains its endpoint `-u`.
+example : ¬ P.InPhaseSet 3 1 1 1 (fun s => if s = 0 then 16 else 0) := by
+  intro h
+  have := h.2.2.2.2.2.1
+  norm_num [P] at this
+example : ¬ P.InPhaseSet 3 1 1 1 (fun s => if s = -1 / 5 then -1 else 0) := by
+  intro h
+  have := h.2.2.2.2.1 (-1 / 5) ⟨by norm_num [P], by norm_num⟩
+  norm_num at this
+
 /-! ### Characteristic matrix and linear stability -/
 
 -- Entries of the characteristic matrix of `Q` at the state `(1, 2, 3, 4, 5)` and `ζ = 0`.
@@ -227,6 +249,15 @@ example : Q.charMatrix 1 2 3 4 5 0 0 1 = 0 := by
 
 -- The delayed entries carry `e^{-ζ u}`: at `ζ = 2` and `u = 1/2` the factor is `e^{-1}`.
 example : Q.charMatrix 1 2 3 4 5 2 0 4 = -23 * Complex.exp (-1) := by
+  norm_num [Params.charMatrix, Q]
+
+-- The other delayed entries carry `e^{-ζ u}` too, on every term of the `I` diagonal entry.
+example : Q.charMatrix 1 2 3 4 5 2 1 4 = -(29 * 2) * Complex.exp (-1) := by
+  norm_num [Params.charMatrix, Q]
+example : Q.charMatrix 1 2 3 4 5 2 2 4 = -(31 * 3) * Complex.exp (-1) := by
+  norm_num [Params.charMatrix, Q]
+example : Q.charMatrix 1 2 3 4 5 2 4 4 =
+    (23 * 1 + 29 * 2 + 31 * 3) * Complex.exp (-1) - (2 + 3) := by
   norm_num [Params.charMatrix, Q]
 
 -- At `β₀ = 𝒟₀` the disease-free equilibrium has the root `ζ = 0`, so it is not linearly stable.
