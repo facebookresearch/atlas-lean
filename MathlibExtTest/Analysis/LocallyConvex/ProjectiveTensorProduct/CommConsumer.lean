@@ -109,8 +109,11 @@ private def topRow : NonUnitalSubalgebra ℝ Mat where
     rw [ha j, hb j, zero_add]
   mul_mem' := by
     intro a b ha hb j
+    change (Fin 2 → Fin 2 → ℝ) at a b
     change ∑ k : Fin 2, a 1 k * b k j = 0
-    simp only [ha, zero_mul, Finset.sum_const_zero]
+    apply Finset.sum_eq_zero
+    intro k _
+    rw [ha k, zero_mul]
   smul_mem' := by
     intro r a ha j
     change r * a 1 j = 0
@@ -123,24 +126,27 @@ private def v : Row := ⟨!![0, 1; 0, 0], by intro j; fin_cases j <;> rfl⟩
 
 private theorem uu : u * u = u := by
   apply Subtype.ext
-  change (u : Mat) * (u : Mat) = (u : Mat)
+  change (!![1, 0; 0, 0] : Matrix (Fin 2) (Fin 2) ℝ) *
+      !![1, 0; 0, 0] = !![1, 0; 0, 0]
   rw [Matrix.mul_fin_two]
   ext i j
-  fin_cases i <;> fin_cases j <;> norm_num [u]
+  fin_cases i <;> fin_cases j <;> norm_num
 
 private theorem uv : u * v = v := by
   apply Subtype.ext
-  change (u : Mat) * (v : Mat) = (v : Mat)
+  change (!![1, 0; 0, 0] : Matrix (Fin 2) (Fin 2) ℝ) *
+      !![0, 1; 0, 0] = !![0, 1; 0, 0]
   rw [Matrix.mul_fin_two]
   ext i j
-  fin_cases i <;> fin_cases j <;> norm_num [u, v]
+  fin_cases i <;> fin_cases j <;> norm_num
 
 private theorem vu : v * u = 0 := by
   apply Subtype.ext
-  change (v : Mat) * (u : Mat) = 0
+  change (!![0, 1; 0, 0] : Matrix (Fin 2) (Fin 2) ℝ) *
+      !![1, 0; 0, 0] = 0
   rw [Matrix.mul_fin_two]
   ext i j
-  fin_cases i <;> fin_cases j <;> norm_num [u, v]
+  fin_cases i <;> fin_cases j <;> norm_num
 
 -- The factor is genuinely noncommutative and has no right identity.
 example : u * v ≠ v * u ∧ ¬ ∃ e : Row, ∀ a : Row, a * e = a := by
