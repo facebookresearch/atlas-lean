@@ -12,6 +12,8 @@ public import Domains.Biology.Ecology.ReactiveDonationGame
 public import Mathlib.MeasureTheory.Constructions.UnitInterval
 public import Mathlib.Probability.HasLaw
 public import Mathlib.Probability.Independence.Basic
+public import Mathlib.Probability.Kernel.Composition.MeasureCompProd
+public import Mathlib.Probability.ProbabilityMassFunction.Basic
 import Mathlib.MeasureTheory.Constructions.Pi
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.Linarith
@@ -29,17 +31,19 @@ cooperation-rate theorem of `Domains.Biology.Ecology.ReactiveDonationGame`, this
 
 For two independent strategies drawn uniformly from the unit square, the expected long-run
 cooperation probability is `1/2`, whatever values are used on the null set of pairs without a
-long-run probability. In a population of `N ≥ 2` players whose updates are mutations only
-(mutation probability `u = 1`), the only stationary law of the strategies is the one under which
-the players hold independent uniform strategies, and under it the expected average of the
-pairwise cooperation probabilities is `1/2`.
+long-run probability. Consider a population of `N ≥ 2` players in which, at each update, a random
+set of players revises, each of them mutating with probability `u` and imitating otherwise. When
+`u = 1`, the law under which the players hold independent uniform strategies is stationary, and it
+is the only stationary law when every player revises with positive probability; under it, the
+expected average of the pairwise cooperation probabilities is `1/2`.
 
 ## Main definitions
 
 * `HasLongRunCooperation s₁ s₂ c`: `c` is the long-run probability that the reactive strategy
   `s₁` cooperates against `s₂`.
-* `populationUpdate u κ ν`: the law of the players' strategies after one update with mutation
-  probability `u` and imitation kernel `κ`, from the law `ν`.
+* `populationUpdate ρ u κ ν`: the law of the players' strategies after one update, from the law
+  `ν`, when the set of revising players has law `ρ`, each revising player mutates with probability
+  `u`, and imitation follows the kernel `κ`.
 * `populationCooperation C x`: the average of `C (x i) (x j)` over ordered pairs of distinct
   players.
 
@@ -55,12 +59,17 @@ The proof follows the source: the involution `(p, q) ↦ (1 - q, 1 - p)` preserv
 and the reactivity `p - q`, and maps the closed form `C` to `1 - C` whenever `ρ₁ ρ₂ ≠ 1`. The
 pairs with `|ρ₁ ρ₂| = 1` have `p₁ ∈ {0, 1}`, so they form a null set. Players `i ≠ j` of a
 population drawn from the product law are independent, which reduces the population average to
-the two-player identity. A law fixed by the mutation update agrees with the product law on every
-cylinder `{x | ∀ k ∈ B, x k ∈ A k}`, by induction on the size of `B`.
+the two-player identity. With `u = 1`, the update resamples the coordinates of a random set of
+players. A law fixed by it agrees with the product law on every cylinder
+`{x | ∀ k ∈ B, x k ∈ A k}`, by induction on the size of `B`, once every player is resampled with
+positive probability. The source's Moran-type process takes the revising set to be one player
+chosen uniformly at random, and its Wright–Fisher-type process takes it to be all players.
 
-Supporting public results: `HasLongRunCooperation.unique` (a long-run probability is unique) and
+Supporting public results: `HasLongRunCooperation.unique` (a long-run probability is unique),
 `hasLongRunCooperation_of_abs_mul_lt_one` (the closed form when `|ρ₁ ρ₂| < 1`, from
-`ReactiveDonationGame.tendsto_reactive_cooperation_and_payoff_of_abs_mul_lt_one`).
+`ReactiveDonationGame.tendsto_reactive_cooperation_and_payoff_of_abs_mul_lt_one`),
+`integral_comp_eq_half` (item 1 for independent uniform random strategies on any probability
+space) and `isProbabilityMeasure_populationUpdate` (the update gives a probability law).
 
 ## References
 
@@ -71,8 +80,6 @@ Supporting public results: `HasLongRunCooperation.unique` (a long-run probabilit
 -/
 
 public section
-
-universe v
 
 namespace Domains.Biology.Ecology.RandomReactiveCooperation
 
@@ -248,12 +255,13 @@ private theorem integrable_and_integral_eq_half {C : I × I → I × I → ℝ}
     simp
   linarith
 
--- The same for independent random strategies, each with the uniform law.
-private theorem integrable_and_integral_comp_eq_half {Ω : Type*} [MeasurableSpace Ω]
-    {P : Measure Ω} {S₁ S₂ : Ω → I × I}
-    (h₁ : HasLaw S₁ volume P) (h₂ : HasLaw S₂ volume P) (h₁₂ : IndepFun S₁ S₂ P)
-    {C : I × I → I × I → ℝ} (hC : ∀ s₁ s₂ c, HasLongRunCooperation s₁ s₂ c → C s₁ s₂ = c) :
-    Integrable (fun ω => C (S₁ ω) (S₂ ω)) P ∧ P[fun ω => C (S₁ ω) (S₂ ω)] = 1 / 2 := by
+-- For independent random strategies `S₁, S₂`, each with the uniform law on the unit square, and
+-- every version `C` of the long-run probability, `E[C(S₁, S₂)] = 1/2`.
+theorem integral_comp_eq_half {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω}
+    {S₁ S₂ : Ω → I × I} (h₁ : HasLaw S₁ volume P) (h₂ : HasLaw S₂ volume P)
+    (h₁₂ : IndepFun S₁ S₂ P) {C : I × I → I × I → ℝ}
+    (hC : ∀ s₁ s₂ c, HasLongRunCooperation s₁ s₂ c → C s₁ s₂ = c) :
+    P[fun ω => C (S₁ ω) (S₂ ω)] = 1 / 2 := by
   have := h₁.isProbabilityMeasure
   have hpair : HasLaw (fun ω => (S₁ ω, S₂ ω)) volume P := by
     refine ⟨h₁.aemeasurable.prodMk h₂.aemeasurable, ?_⟩
@@ -261,7 +269,6 @@ private theorem integrable_and_integral_comp_eq_half {Ω : Type*} [MeasurableSpa
       h₁.map_eq, h₂.map_eq]
     rfl
   obtain ⟨hint, hval⟩ := integrable_and_integral_eq_half hC
-  refine ⟨hpair.integrable_comp hint, ?_⟩
   rw [← hval]
   exact hpair.integral_comp hint.aestronglyMeasurable
 
@@ -271,134 +278,153 @@ section Resample
 
 variable {S : Type*} [MeasurableSpace S] {N : ℕ}
 
--- The law of `Function.update x i y` for independent `x ∼ ν` and `y ∼ μ` (any measures).
-private noncomputable def resample (μ : Measure S) (i : Fin N) (ν : Measure (Fin N → S)) :
-    Measure (Fin N → S) :=
-  (ν.prod μ).map fun x => Function.update x.1 i x.2
+-- The law of `x` with its coordinates in `R` replaced by those of `y`, for independent `x ∼ ν`
+-- and `y ∼ μ^N` (any measures).
+private noncomputable def resampleSet (μ : Measure S) (R : Finset (Fin N))
+    (ν : Measure (Fin N → S)) : Measure (Fin N → S) :=
+  (ν.prod (Measure.pi fun _ => μ)).map fun w i => if i ∈ R then w.2 i else w.1 i
+
+-- The map that replaces the coordinates in `R` is measurable.
+private theorem measurable_resampleSet_map (R : Finset (Fin N)) :
+    Measurable fun w : (Fin N → S) × (Fin N → S) => fun i => if i ∈ R then w.2 i else w.1 i := by
+  refine Measurable.of_eval fun i => ?_
+  by_cases hi : i ∈ R
+  · simp only [hi, ↓reduceIte]
+    exact (measurable_pi_apply i).comp measurable_snd
+  · simp only [hi, ↓reduceIte]
+    exact (measurable_pi_apply i).comp measurable_fst
 
 -- For an s-finite `ν` and a probability measure `μ`, the resampled law of a cylinder set.
-private theorem resample_apply_pi (μ : Measure S) [IsProbabilityMeasure μ]
-    (ν : Measure (Fin N → S)) [SFinite ν] (i : Fin N) (B : Finset (Fin N))
+private theorem resampleSet_apply_pi (μ : Measure S) [IsProbabilityMeasure μ]
+    (ν : Measure (Fin N → S)) [SFinite ν] (R B : Finset (Fin N))
     {A : Fin N → Set S} (hA : ∀ k, MeasurableSet (A k)) :
-    resample μ i ν ((B : Set (Fin N)).pi A) =
-      if i ∈ B then ν (((B.erase i : Finset (Fin N)) : Set (Fin N)).pi A) * μ (A i)
-      else ν ((B : Set (Fin N)).pi A) := by
-  rw [resample, Measure.map_apply measurable_update'
+    resampleSet μ R ν ((B : Set (Fin N)).pi A) =
+      ν (((B \ R : Finset (Fin N)) : Set (Fin N)).pi A) * ∏ k ∈ B ∩ R, μ (A k) := by
+  rw [resampleSet, Measure.map_apply (measurable_resampleSet_map R)
     (MeasurableSet.pi B.countable_toSet fun k _ => hA k)]
-  split_ifs with hi
-  · have hpre : (fun x : (Fin N → S) × S => Function.update x.1 i x.2) ⁻¹'
-        ((B : Set (Fin N)).pi A) =
-          (((B.erase i : Finset (Fin N)) : Set (Fin N)).pi A) ×ˢ A i := by
-      ext ⟨x, y⟩
-      simp only [Set.mem_preimage, Set.mem_pi, Finset.mem_coe, Set.mem_prod, Finset.mem_erase]
-      constructor
-      · intro h
-        refine ⟨fun k hk => ?_, ?_⟩
-        · simpa [Function.update_of_ne hk.1] using h k hk.2
-        · simpa using h i hi
-      · rintro ⟨h₁, h₂⟩ k hk
-        by_cases hki : k = i
-        · subst hki
-          simpa using h₂
-        · simpa [Function.update_of_ne hki] using h₁ k ⟨hki, hk⟩
-    rw [hpre, Measure.prod_prod]
-  · have hpre : (fun x : (Fin N → S) × S => Function.update x.1 i x.2) ⁻¹'
-        ((B : Set (Fin N)).pi A) = ((B : Set (Fin N)).pi A) ×ˢ Set.univ := by
-      ext ⟨x, y⟩
-      simp only [Set.mem_preimage, Set.mem_pi, Finset.mem_coe, Set.mem_prod, Set.mem_univ,
-        and_true]
-      refine forall₂_congr fun k hk => ?_
-      rw [Function.update_of_ne (ne_of_mem_of_not_mem hk hi)]
-    rw [hpre, Measure.prod_prod, measure_univ, mul_one]
+  have hpre : (fun w : (Fin N → S) × (Fin N → S) => fun i => if i ∈ R then w.2 i else w.1 i) ⁻¹'
+      ((B : Set (Fin N)).pi A) =
+        (((B \ R : Finset (Fin N)) : Set (Fin N)).pi A) ×ˢ
+          (((B ∩ R : Finset (Fin N)) : Set (Fin N)).pi A) := by
+    ext ⟨x, y⟩
+    simp only [Set.mem_preimage, Set.mem_pi, Finset.mem_coe, Set.mem_prod, Finset.mem_sdiff,
+      Finset.mem_inter]
+    constructor
+    · intro h
+      refine ⟨fun k hk => ?_, fun k hk => ?_⟩
+      · simpa [hk.2] using h k hk.1
+      · simpa [hk.2] using h k hk.1
+    · rintro ⟨h₁, h₂⟩ k hk
+      by_cases hkR : k ∈ R
+      · simpa [hkR] using h₂ k ⟨hk, hkR⟩
+      · simpa [hkR] using h₁ k ⟨hk, hkR⟩
+  rw [hpre, Measure.prod_prod, Measure.pi_pi_finset]
 
--- For a probability measure `μ`, resampling coordinate `i` preserves the product law `μ^N`.
-private theorem resample_pi (μ : Measure S) [IsProbabilityMeasure μ] (i : Fin N) :
-    resample μ i (Measure.pi fun _ => μ) = Measure.pi fun _ => μ := by
+-- For a probability measure `μ`, resampling the coordinates in `R` preserves `μ^N`.
+private theorem resampleSet_pi (μ : Measure S) [IsProbabilityMeasure μ] (R : Finset (Fin N)) :
+    resampleSet μ R (Measure.pi fun _ => μ) = Measure.pi fun _ => μ := by
   refine (Measure.pi_eq fun A hA => ?_).symm
-  have h := resample_apply_pi μ (Measure.pi fun _ => μ) i Finset.univ hA
-  rw [Finset.coe_univ, ite_eq_left (Finset.mem_univ i), Measure.pi_pi_finset] at h
-  rw [h, Finset.prod_erase_mul _ _ (Finset.mem_univ i)]
+  have h := resampleSet_apply_pi μ (Measure.pi fun _ => μ) R Finset.univ hA
+  rw [Finset.coe_univ, Measure.pi_pi_finset, Finset.univ_inter] at h
+  rw [h, Finset.prod_sdiff (Finset.subset_univ R)]
 
--- If a probability law `ν` on `S^N`, `N ≠ 0`, is fixed by resampling a uniformly chosen
--- coordinate from a probability measure `μ`, then `ν = μ^N`.
-private theorem eq_pi_of_sum_resample (μ : Measure S) [IsProbabilityMeasure μ] (hN : N ≠ 0)
+-- If a probability law `ν` on `S^N` is fixed by resampling, from a probability measure `μ`, the
+-- coordinates of a random set with law `ρ` that contains each coordinate with positive
+-- probability, then `ν = μ^N`.
+private theorem eq_pi_of_sum_resampleSet (μ : Measure S) [IsProbabilityMeasure μ]
+    (ρ : PMF (Finset (Fin N))) (hρ : ∀ i, ∃ R, i ∈ R ∧ ρ R ≠ 0)
     (ν : Measure (Fin N → S)) [IsProbabilityMeasure ν]
-    (h : ∑ i, (N : ℝ≥0∞)⁻¹ • resample μ i ν = ν) : ν = Measure.pi fun _ => μ := by
+    (h : ∑ R, ρ R • resampleSet μ R ν = ν) : ν = Measure.pi fun _ => μ := by
   refine (Measure.pi_eq fun A hA => ?_).symm
-  have hN' : (N : ℝ≥0∞) ≠ 0 := by exact_mod_cast hN
-  have key : ∀ n, ∀ B : Finset (Fin N), B.card = n →
+  have hρ1 : ∑ R, ρ R = 1 := by
+    rw [← ρ.tsum_coe, tsum_fintype]
+  have key : ∀ n, ∀ B : Finset (Fin N), B.card ≤ n →
       ν ((B : Set (Fin N)).pi A) = ∏ k ∈ B, μ (A k) := by
     intro n
     induction n with
     | zero =>
       intro B hB
-      rw [Finset.card_eq_zero.1 hB, Finset.coe_empty, Set.empty_pi, Finset.prod_empty,
-        measure_univ]
+      rw [Finset.card_eq_zero.1 (Nat.le_zero.1 hB), Finset.coe_empty, Set.empty_pi,
+        Finset.prod_empty, measure_univ]
     | succ n ih =>
       intro B hB
+      obtain ⟨k, hk⟩ | hBe := B.eq_empty_or_nonempty.symm
+      swap
+      · exact ih B (by rw [hBe, Finset.card_empty]; exact Nat.zero_le n)
       set a := ν ((B : Set (Fin N)).pi A)
       set P := ∏ k ∈ B, μ (A k)
-      have hterm (i : Fin N) :
-          resample μ i ν ((B : Set (Fin N)).pi A) = if i ∈ B then P else a := by
-        rw [resample_apply_pi μ ν i B hA]
-        split_ifs with hi
-        · rw [ih (B.erase i) (by rw [Finset.card_erase_of_mem hi, hB]; rfl),
-            Finset.prod_erase_mul _ _ hi]
-        · rfl
-      have h1 : (N : ℝ≥0∞)⁻¹ * ∑ i, (if i ∈ B then P else a) = a := by
+      have hterm (R : Finset (Fin N)) :
+          resampleSet μ R ν ((B : Set (Fin N)).pi A) = if Disjoint B R then a else P := by
+        rw [resampleSet_apply_pi μ ν R B hA]
+        split_ifs with hBR
+        · rw [Finset.sdiff_eq_self_of_disjoint hBR, Finset.disjoint_iff_inter_eq_empty.1 hBR,
+            Finset.prod_empty, mul_one]
+        · have hne := Finset.not_disjoint_iff_nonempty_inter.1 hBR
+          have hcard := Finset.card_sdiff_add_card_inter B R
+          have hpos := Finset.card_pos.2 hne
+          rw [ih (B \ R) (by omega), ← Finset.sdiff_inter_self_left B R,
+            Finset.prod_sdiff Finset.inter_subset_left]
+      have h1 : ∑ R, ρ R * (if Disjoint B R then a else P) = a := by
         have h1 := congrArg (fun m : Measure (Fin N → S) => m ((B : Set (Fin N)).pi A)) h
-        simpa only [FunLike.coe_sum, Finset.sum_apply, smul_apply, smul_eq_mul, hterm,
-          ← Finset.mul_sum] using h1
-      have hfix : ∑ i, (if i ∈ B then P else a) = ∑ _i : Fin N, a := by
-        calc ∑ i, (if i ∈ B then P else a)
-            = N * ((N : ℝ≥0∞)⁻¹ * ∑ i, (if i ∈ B then P else a)) := by
-              rw [← mul_assoc, ENNReal.mul_inv_cancel hN' (ENNReal.natCast_ne_top N), one_mul]
-          _ = ∑ _i : Fin N, a := by
-              rw [h1, Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul]
-      rw [← Finset.sum_add_sum_compl B, ← Finset.sum_add_sum_compl B (fun _ => a)] at hfix
-      have hcompl : ∑ i ∈ Bᶜ, (if i ∈ B then P else a) = ∑ i ∈ Bᶜ, a :=
-        Finset.sum_congr rfl fun i hi => ite_eq_right (Finset.mem_compl.1 hi)
-      have hB' : ∑ i ∈ B, (if i ∈ B then P else a) = ∑ i ∈ B, P :=
-        Finset.sum_congr rfl fun i hi => ite_eq_left hi
-      rw [hcompl, hB', ENNReal.add_left_inj
-        (ENNReal.sum_ne_top.2 fun _ _ => measure_ne_top ν _)] at hfix
-      simp only [Finset.sum_const, nsmul_eq_mul] at hfix
-      have hc : (B.card : ℝ≥0∞) ≠ 0 := by
-        rw [hB]
-        exact_mod_cast n.succ_ne_zero
-      exact ((ENNReal.mul_right_inj hc (ENNReal.natCast_ne_top _)).1 hfix).symm
-  simpa [Finset.coe_univ] using key _ Finset.univ rfl
+        simpa only [FunLike.coe_sum, Finset.sum_apply, smul_apply, smul_eq_mul, hterm] using h1
+      set d := ∑ R ∈ Finset.univ.filter (fun R => Disjoint B R), ρ R
+      set b := ∑ R ∈ Finset.univ.filter (fun R => ¬Disjoint B R), ρ R
+      have hsplit : ∑ R, ρ R * (if Disjoint B R then a else P) = d * a + b * P := by
+        rw [← Finset.sum_filter_add_sum_filter_not Finset.univ (fun R => Disjoint B R),
+          Finset.sum_mul, Finset.sum_mul]
+        congr 1 <;> refine Finset.sum_congr rfl fun R hR => ?_ <;>
+          simp only [Finset.mem_filter] at hR <;> simp [hR.2]
+      have hdb : d + b = 1 := by
+        rw [Finset.sum_filter_add_sum_filter_not, hρ1]
+      obtain ⟨R₀, hkR₀, hR₀⟩ := hρ k
+      have hb0 : b ≠ 0 := by
+        intro hb
+        refine hR₀ (Finset.sum_eq_zero_iff.1 hb R₀ ?_)
+        simp only [Finset.mem_filter, Finset.mem_univ, true_and]
+        exact Finset.not_disjoint_iff.2 ⟨k, hk, hkR₀⟩
+      have hbtop : b ≠ ⊤ := ne_top_of_le_ne_top ENNReal.one_ne_top (hdb ▸ le_add_self)
+      have hdtop : d * a ≠ ⊤ :=
+        ENNReal.mul_ne_top (ne_top_of_le_ne_top ENNReal.one_ne_top (hdb ▸ le_self_add))
+          (measure_ne_top ν _)
+      have heq : d * a + b * P = d * a + b * a := by
+        rw [← hsplit, h1, ← add_mul, hdb, one_mul]
+      rw [ENNReal.add_right_inj hdtop] at heq
+      exact ((ENNReal.mul_right_inj hb0 hbtop).1 heq).symm
+  simpa [Finset.coe_univ] using key _ Finset.univ le_rfl
 
 end Resample
 
 /-- **Update of a population of reactive strategies with mutation probability u.** `N` players
-hold reactive strategies `x : Fin N → [0, 1]²`. In one update a focal player `i`, chosen uniformly
-at random, mutates with probability `u`: its strategy is replaced by an independent draw from the
-uniform law `volume` on `[0, 1]²`, and the other strategies are kept. With probability `1 - u` the
-population takes an imitation step instead, with the kernel `κ` (in the pairwise comparison
-process, the focal player imitates a random role model with a probability given by the Fermi
-function of the payoff difference). The value is
-`u • ∑ i, N⁻¹ • (ν ⊗ volume).map (fun (x, y) ↦ update x i y) + (1 - u) • ν.bind κ`, the sum
-being empty when `N = 0`. When `ν` is a probability measure, the law of the strategies before the
-update, and `κ` is a Markov kernel, giving the law after an imitation step from each state,
-`populationUpdate u κ ν` is the law of the strategies after the update.
+hold reactive strategies `x : Fin N → [0, 1]²`. In one update, a set `R` of revising players is
+drawn from the law `ρ`. Independently, each player of `R` mutates with probability `u`, taking a
+new strategy drawn from the uniform law `volume` on `[0, 1]²` independently of everything else,
+and otherwise imitates, taking its entry `z i` of a vector `z` drawn from the kernel `κ` at the
+current strategies `x`; the players outside `R` keep their strategies. The value is the sum, over
+`R` and the set `M ⊆ R` of mutating players, of `ρ R * u ^ |M| * (1 - u) ^ |R \ M|` (with
+`0 ^ 0 = 1`) times the push-forward of `(ν ⊗ₘ κ) ⊗ volume^N` under the map sending
+`((x, z), y)` to the vector with entries `y i` for `i ∈ M`, `z i` for `i ∈ R \ M` and `x i`
+otherwise. When `ν` is a probability measure, the law of the strategies before the update, and `κ`
+is a Markov kernel, `populationUpdate ρ u κ ν` is the law of the strategies after the update.
 
-Source: Tkadlec, Hilbe and Nowak (2023), main text, "Model Framework" and Fig. 1C (mutation with
-probability `u` to a random strategy, imitation otherwise, one randomly chosen player revising
-per step in the Moran-type version), with new strategies drawn uniformly from the strategy space
-(Materials and Methods, "Case u = 1 (No Selection)"); leaving the imitation kernel arbitrary is a
+Source: Tkadlec, Hilbe and Nowak (2023), main text, "Model Framework" and Fig. 1C: a revising
+player mutates with probability `u` to a random strategy and otherwise imitates a random role
+model with a probability given by the Fermi function of the payoff difference; one randomly
+chosen player revises per step in the Moran-type version and all players in the Wright–Fisher-type
+version, and new strategies are drawn uniformly from the strategy space (Materials and Methods,
+"Case u = 1 (No Selection)"). The arbitrary law `ρ` and imitation kernel `κ` are a
 generalization made here. -/
-@[expose] noncomputable def populationUpdate {N : ℕ} (u : I)
+@[expose] noncomputable def populationUpdate {N : ℕ} (ρ : PMF (Finset (Fin N))) (u : I)
     (κ : Kernel (Fin N → I × I) (Fin N → I × I)) (ν : Measure (Fin N → I × I)) :
     Measure (Fin N → I × I) :=
-  ENNReal.ofReal u • ∑ i : Fin N, (N : ℝ≥0∞)⁻¹ •
-      (ν.prod volume).map (fun x => Function.update x.1 i x.2) +
-    ENNReal.ofReal (σ u) • ν.bind κ
+  ∑ R, ∑ M ∈ R.powerset,
+    (ρ R * ENNReal.ofReal u ^ M.card * ENNReal.ofReal (σ u) ^ (R \ M).card) •
+      ((ν ⊗ₘ κ).prod (Measure.pi fun _ => volume)).map
+        fun w i => if i ∈ M then w.2 i else if i ∈ R then w.1.2 i else w.1.1 i
 
-/-- **Average pairwise cooperation rate in a population of reactive strategies.** For the
+/-- **Average of a pairwise function over ordered pairs of distinct players.** For the reactive
 strategies `x : Fin N → [0, 1]²` of `N` players and a real function `C` on pairs of strategies,
-the average of `C (x i) (x j)` over the `N (N - 1)` ordered pairs `(i, j)` of distinct players.
-It is `0` when `N ≤ 1`, as there is then no such pair and `x / 0 = 0`.
+the average of `C (x i) (x j)` over the `N (N - 1)` ordered pairs `(i, j)` of distinct players. It
+is `0` when `N ≤ 1`, as there is then no such pair and `x / 0 = 0`.
 
 Source: Tkadlec, Hilbe and Nowak (2023), main text, "Model Framework" (the average cooperation
 rate, "with the average being taken over all pairwise interactions"). -/
@@ -407,25 +433,76 @@ rate, "with the average being taken over all pairwise interactions"). -/
   (∑ ij ∈ (Finset.univ : Finset (Fin N)).offDiag, C (x ij.1) (x ij.2)) /
     (Finset.univ : Finset (Fin N)).offDiag.card
 
--- With mutation probability `1`, every update resamples a uniformly chosen player.
-private theorem populationUpdate_one {N : ℕ} (κ : Kernel (Fin N → I × I) (Fin N → I × I))
-    (ν : Measure (Fin N → I × I)) :
-    populationUpdate 1 κ ν = ∑ i : Fin N, (N : ℝ≥0∞)⁻¹ • resample volume i ν := by
-  simp [populationUpdate, resample]
+-- For a probability law `ν` and a Markov kernel `κ`, the update gives a probability law.
+theorem isProbabilityMeasure_populationUpdate {N : ℕ} (ρ : PMF (Finset (Fin N))) (u : I)
+    (κ : Kernel (Fin N → I × I) (Fin N → I × I)) [IsMarkovKernel κ]
+    (ν : Measure (Fin N → I × I)) [IsProbabilityMeasure ν] :
+    IsProbabilityMeasure (populationUpdate ρ u κ ν) := by
+  have hρ1 : ∑ R, ρ R = 1 := by
+    rw [← ρ.tsum_coe, tsum_fintype]
+  have hu : ENNReal.ofReal u + ENNReal.ofReal (σ u) = 1 := by
+    rw [← ENNReal.ofReal_add (unitInterval.nonneg u) (unitInterval.nonneg (σ u)), coe_symm_eq,
+      add_sub_cancel, ENNReal.ofReal_one]
+  constructor
+  simp only [populationUpdate, FunLike.coe_sum, Finset.sum_apply, smul_apply, smul_eq_mul]
+  have hR (R : Finset (Fin N)) : ∑ M ∈ R.powerset,
+      ρ R * ENNReal.ofReal u ^ M.card * ENNReal.ofReal (σ u) ^ (R \ M).card *
+        (((ν ⊗ₘ κ).prod (Measure.pi fun _ => volume)).map
+          fun w i => if i ∈ M then w.2 i else if i ∈ R then w.1.2 i else w.1.1 i) Set.univ =
+      ρ R := by
+    have hcongr : ∀ M ∈ R.powerset,
+        ρ R * ENNReal.ofReal u ^ M.card * ENNReal.ofReal (σ u) ^ (R \ M).card *
+          (((ν ⊗ₘ κ).prod (Measure.pi fun _ => volume)).map
+            fun w i => if i ∈ M then w.2 i else if i ∈ R then w.1.2 i else w.1.1 i) Set.univ =
+        ρ R * (ENNReal.ofReal u ^ M.card * ENNReal.ofReal (σ u) ^ (R.card - M.card)) := by
+      intro M hM
+      rw [measure_univ, mul_one, Finset.card_sdiff_of_subset (Finset.mem_powerset.1 hM),
+        mul_assoc]
+    rw [Finset.sum_congr rfl hcongr, ← Finset.mul_sum, Finset.sum_pow_mul_eq_add_pow, hu,
+      one_pow, mul_one]
+  rw [Finset.sum_congr rfl fun R _ => hR R, hρ1]
 
--- For `N ≠ 0`, a probability law is fixed by the update with mutation probability `1` exactly
--- when it is the product of uniform laws.
-private theorem populationUpdate_one_eq_self_iff {N : ℕ} (hN : N ≠ 0)
-    (κ : Kernel (Fin N → I × I) (Fin N → I × I)) (ν : Measure (Fin N → I × I))
-    [IsProbabilityMeasure ν] :
-    populationUpdate 1 κ ν = ν ↔ ν = Measure.pi fun _ => volume := by
+-- With mutation probability `1`, every revising player mutates: for a probability law `ν` and a
+-- Markov kernel `κ`, the update resamples the coordinates of a random set with law `ρ`.
+private theorem populationUpdate_one {N : ℕ} (ρ : PMF (Finset (Fin N)))
+    (κ : Kernel (Fin N → I × I) (Fin N → I × I)) [IsMarkovKernel κ]
+    (ν : Measure (Fin N → I × I)) [IsProbabilityMeasure ν] :
+    populationUpdate ρ 1 κ ν = ∑ R, ρ R • resampleSet volume R ν := by
+  unfold populationUpdate
+  refine Finset.sum_congr rfl fun R _ => ?_
+  rw [Finset.sum_eq_single R]
+  · have hG : (fun w : ((Fin N → I × I) × (Fin N → I × I)) × (Fin N → I × I) =>
+          fun i => if i ∈ R then w.2 i else if i ∈ R then w.1.2 i else w.1.1 i) =
+        (fun w : (Fin N → I × I) × (Fin N → I × I) => fun i => if i ∈ R then w.2 i else w.1 i) ∘
+          Prod.map Prod.fst id := by
+      funext w i
+      by_cases hi : i ∈ R <;> simp [hi]
+    rw [hG, ← Measure.map_map (measurable_resampleSet_map R)
+      (measurable_fst.prodMap measurable_id), ← Measure.map_prod_map _ _ measurable_fst
+      measurable_id, Measure.map_id]
+    have hfst : (ν ⊗ₘ κ).map Prod.fst = ν := Measure.fst_compProd ν κ
+    rw [hfst]
+    simp [resampleSet]
+  · intro M hM hMR
+    have hsub := Finset.mem_powerset.1 hM
+    have hcard : (R \ M).card ≠ 0 := by
+      intro h0
+      exact hMR (Finset.Subset.antisymm hsub (Finset.sdiff_eq_empty_iff_subset.1
+        (Finset.card_eq_zero.1 h0)))
+    simp [zero_pow hcard]
+  · intro hR
+    exact absurd (Finset.mem_powerset_self R) hR
+
+-- With mutation probability `1`, the product of uniform laws is stationary for every `ρ` and
+-- Markov kernel `κ`.
+private theorem populationUpdate_one_pi {N : ℕ} (ρ : PMF (Finset (Fin N)))
+    (κ : Kernel (Fin N → I × I) (Fin N → I × I)) [IsMarkovKernel κ] :
+    populationUpdate ρ 1 κ (Measure.pi fun _ => volume) = Measure.pi fun _ => volume := by
   rw [populationUpdate_one]
-  refine ⟨eq_pi_of_sum_resample volume hN ν, ?_⟩
-  rintro rfl
-  simp_rw [resample_pi]
-  rw [Finset.sum_const, Finset.card_univ, Fintype.card_fin, ← Nat.cast_smul_eq_nsmul ℝ≥0∞,
-    smul_smul, ENNReal.mul_inv_cancel (by exact_mod_cast hN) (ENNReal.natCast_ne_top N),
-    one_smul]
+  simp_rw [resampleSet_pi]
+  have hρ1 : ∑ R, ρ R = 1 := by
+    rw [← ρ.tsum_coe, tsum_fintype]
+  rw [← Finset.sum_smul, hρ1, one_smul]
 
 -- For `N ≥ 2` and every version `C` of the long-run probability, the population average of `C`
 -- has mean `1/2` under the product of uniform laws.
@@ -434,20 +511,20 @@ private theorem integral_populationCooperation {N : ℕ} (hN : 2 ≤ N) {C : I �
     ∫ x, populationCooperation C x ∂(Measure.pi fun _ : Fin N => (volume : Measure (I × I))) =
       1 / 2 := by
   have hpair : ∀ ij ∈ (Finset.univ : Finset (Fin N)).offDiag,
-      Integrable (fun x : Fin N → I × I => C (x ij.1) (x ij.2)) (Measure.pi fun _ => volume) ∧
       ∫ x : Fin N → I × I, C (x ij.1) (x ij.2) ∂(Measure.pi fun _ => volume) = 1 / 2 := by
     rintro ⟨i, j⟩ hij
     have hne : i ≠ j := (Finset.mem_offDiag.1 hij).2.2
     have hind : iIndepFun (fun k (x : Fin N → I × I) => x k)
         (Measure.pi fun _ => (volume : Measure (I × I))) :=
       iIndepFun_pi (X := fun _ => id) fun _ => aemeasurable_id
-    exact integrable_and_integral_comp_eq_half
+    exact integral_comp_eq_half
       (measurePreserving_eval (fun _ => (volume : Measure (I × I))) i).hasLaw
       (measurePreserving_eval (fun _ => (volume : Measure (I × I))) j).hasLaw
       (hind.indepFun hne) hC
   unfold populationCooperation
-  rw [integral_div, integral_finsetSum _ fun ij hij => (hpair ij hij).1,
-    Finset.sum_congr rfl fun ij hij => (hpair ij hij).2, Finset.sum_const, nsmul_eq_mul]
+  rw [integral_div, integral_finsetSum _ fun ij hij =>
+      Integrable.of_integral_ne_zero (by rw [hpair ij hij]; norm_num),
+    Finset.sum_congr rfl hpair, Finset.sum_const, nsmul_eq_mul]
   have hcard : ((Finset.univ : Finset (Fin N)).offDiag.card : ℝ) ≠ 0 := by
     have hmem : ((⟨0, by omega⟩ : Fin N), (⟨1, by omega⟩ : Fin N)) ∈
         (Finset.univ : Finset (Fin N)).offDiag := by
@@ -460,32 +537,36 @@ private theorem integral_populationCooperation {N : ℕ} (hN : 2 ≤ N) {C : I �
 the reactive strategy `s₁` cooperates against `s₂` (`HasLongRunCooperation s₁ s₂ c`), with
 arbitrary values at the pairs that have none.
 
-1. If `S₁` and `S₂` are independent random reactive strategies on a probability space, each
-   uniformly distributed on the unit square (law `volume`), then `E[C(S₁, S₂)] = 1/2`.
-2. Let `N ≥ 2` players update their strategies by `populationUpdate` with mutation probability
-   `u = 1` and any imitation kernel `κ`. A probability law `ν` of their strategies is stationary,
-   `populationUpdate 1 κ ν = ν`, exactly when the players hold independent strategies, each
-   uniformly distributed on the unit square. Under that law, the expected average of `C` over the
+1. For two strategies drawn independently and uniformly from the unit square, that is, under the
+   product `volume` of the uniform laws on pairs `(s₁, s₂)`, `E[C(s₁, s₂)] = 1/2`.
+2. Let `N ≥ 2` players update their strategies by `populationUpdate ρ u κ` with mutation
+   probability `u = 1`, for any law `ρ` of the set of revising players and any Markov kernel `κ`
+   of imitation. The law under which the players hold independent strategies, each uniform on
+   the unit square, is stationary; when every player revises with positive probability under `ρ`,
+   it is the only stationary probability law. Under it, the expected average of `C` over the
    ordered pairs of distinct players (`populationCooperation C`) is `1/2`.
 
 Source: Tkadlec, Hilbe and Nowak (2023), SI Appendix, Supplementary Note 2: item 1 is the identity
 `∫∫ C(S, S') dS dS' = 1/2` proved for Lemma 2, with the involution `(p, q) ↦ (1 - q, 1 - p)`;
 item 2 is Theorem 1 with Lemma 2, whose proof takes the strategies of a fixed pair of players to
-be independent uniform draws when `u = 1` (main text, Materials and Methods, "Case u = 1").
-Derived here: the statement for every choice of the values of `C` at the pairs without a long-run
-probability, which form a null set, and the characterization of the stationary laws. -/
+be independent uniform draws when `u = 1` (main text, Materials and Methods, "Case u = 1"). The
+source's process takes `ρ` to pick one player uniformly at random (Moran-type version) or all
+players (Wright–Fisher-type version). Derived here: the statement for every choice of the values
+of `C` at the pairs without a long-run probability, which form a null set, and the
+characterization of the stationary laws for a general `ρ`. -/
 theorem random_reactive_cooperation_eq_half {C : I × I → I × I → ℝ}
     (hC : ∀ s₁ s₂ c, HasLongRunCooperation s₁ s₂ c → C s₁ s₂ = c) :
-    (∀ (Ω : Type v) [MeasurableSpace Ω] (P : Measure Ω) (S₁ S₂ : Ω → I × I),
-      HasLaw S₁ volume P → HasLaw S₂ volume P → IndepFun S₁ S₂ P →
-        P[fun ω => C (S₁ ω) (S₂ ω)] = 1 / 2) ∧
-    ∀ N : ℕ, 2 ≤ N → ∀ κ : Kernel (Fin N → I × I) (Fin N → I × I),
-      (∀ ν : Measure (Fin N → I × I), IsProbabilityMeasure ν →
-        (populationUpdate 1 κ ν = ν ↔ ν = Measure.pi fun _ => volume)) ∧
+    ∫ x : (I × I) × (I × I), C x.1 x.2 = 1 / 2 ∧
+    ∀ N : ℕ, 2 ≤ N → ∀ (ρ : PMF (Finset (Fin N)))
+      (κ : Kernel (Fin N → I × I) (Fin N → I × I)) [IsMarkovKernel κ],
+      populationUpdate ρ 1 κ (Measure.pi fun _ => volume) = (Measure.pi fun _ => volume) ∧
+      ((∀ i, ∃ R, i ∈ R ∧ ρ R ≠ 0) → ∀ ν : Measure (Fin N → I × I), IsProbabilityMeasure ν →
+        populationUpdate ρ 1 κ ν = ν → ν = Measure.pi fun _ => volume) ∧
       ∫ x, populationCooperation C x ∂(Measure.pi fun _ : Fin N => (volume : Measure (I × I))) =
         1 / 2 :=
-  ⟨fun _ _ _ _ _ h₁ h₂ h₁₂ => (integrable_and_integral_comp_eq_half h₁ h₂ h₁₂ hC).2,
-    fun _ hN κ => ⟨fun ν _ => populationUpdate_one_eq_self_iff (by omega) κ ν,
+  ⟨(integrable_and_integral_eq_half hC).2, fun _ hN ρ κ _ =>
+    ⟨populationUpdate_one_pi ρ κ, fun hρ ν _ hν =>
+      eq_pi_of_sum_resampleSet volume ρ hρ ν ((populationUpdate_one ρ κ ν).symm.trans hν),
       integral_populationCooperation hN hC⟩⟩
 
 end Domains.Biology.Ecology.RandomReactiveCooperation
