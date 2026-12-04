@@ -15,11 +15,12 @@ import all MathlibExt.GraphTheory.SnortOppositionsExistsLargeTreeSnortSecondPlay
 # Tests for fireworks in Snort
 
 The theorem is applied to two isolated vertices and to two disjoint edges; on the smallest
-firework the game tree is also searched directly. The last example shows that the response
-pair is needed in both orders: on two disjoint paths with three vertices, a pair of vertices at
-infinite distance can be a response pair in one order only, and then the first player wins
-Snort on the `n`-firework for `n` equal to the number of vertices, although the second player
-wins Snort on the graph itself.
+firework the game tree is also searched directly. Two examples show that hypotheses are needed.
+On two disjoint paths with three vertices, a pair of vertices at infinite distance is a response
+pair in one order only, and the first player wins Snort on the `n`-firework for `n` the number
+of vertices, although the second player wins Snort on the graph itself. On a path with three
+vertices, the two ends form a response pair in both orders but are at distance `2`, and the
+first player wins Snort on the `n`-firework for `n` the number of vertices.
 -/
 
 namespace MathlibExtTest.GameTheory
@@ -150,6 +151,37 @@ example : ¬ ∀ (G : SimpleGraph (Fin 6)) [DecidableRel G.Adj] (u v : Fin 6),
         SnortSecondPlayerWins (firework G u v n) := fun h =>
   twoPaths_firework
     (h twoPaths 0 4 twoPaths_secondPlayerWins twoPaths_pair.1 twoPaths_edist 6 le_rfl)
+
+/-! ## Distance two -/
+
+/-- The path `1 - 0 - 2`. -/
+def path3 : SimpleGraph (Fin 3) :=
+  SimpleGraph.fromRel fun x y => (x, y) ∈ ([(0, 1), (0, 2)] : List (Fin 3 × Fin 3))
+
+instance : DecidableRel path3.Adj := fun x y => inferInstanceAs (Decidable (x ≠ y ∧ _))
+
+-- Once the two ends are coloured by different players, the centre is adjacent to both, so the
+-- player to move has no move: the ends form a response pair in both orders.
+theorem path3_pair : IsSnortResponsePair path3 1 2 ∧ IsSnortResponsePair path3 2 1 := by
+  unfold IsSnortResponsePair
+  decide
+
+theorem path3_edist : path3.edist 1 2 ≤ 2 := by
+  simpa using SimpleGraph.edist_le (SimpleGraph.Walk.cons (show path3.Adj 1 0 by decide)
+    (SimpleGraph.Walk.cons (show path3.Adj 0 2 by decide) SimpleGraph.Walk.nil))
+
+-- The first player wins Snort on the 3-firework of the path at its ends by colouring the
+-- centre, which both hubs are adjacent to; a search of the game tree, on nine vertices.
+theorem path3_firework : ¬ SnortSecondPlayerWins (firework path3 1 2 3) := by
+  unfold SnortSecondPlayerWins
+  decide
+
+-- So the theorem needs the distance to be at least `3`.
+example : ¬ ∀ (G : SimpleGraph (Fin 3)) [DecidableRel G.Adj] (u v : Fin 3),
+    IsSnortResponsePair G u v → IsSnortResponsePair G v u →
+      ∀ n, Fintype.card (Fin 3) ≤ n → ∀ [DecidableRel (firework G u v n).Adj],
+        SnortSecondPlayerWins (firework G u v n) := fun h =>
+  path3_firework (h path3 1 2 path3_pair.1 path3_pair.2 3 le_rfl)
 
 end SnortFirework
 end MathlibExtTest.GameTheory
