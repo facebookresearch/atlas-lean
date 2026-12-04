@@ -38,6 +38,7 @@ wrong denominator, and a complete-data likelihood that ignores the observed sets
 set_option autoImplicit false
 
 open ProbabilityTheory ProbabilityTheory.SetObservedCategorical MeasureTheory Finset
+open MathlibExt.Probability (weightLaw)
 
 namespace MathlibExtTest.Probability.Statistics.SetObservedCategoricalEM
 
@@ -177,21 +178,21 @@ example : posteriorKernel S c π ≤ posteriorKernel S c (mapStep S c π) :=
 
 /-! ### The categorical law -/
 
-theorem categorical_singleton_zero : categorical π {0} = ENNReal.ofReal (1 / 2) := by
-  simp [categorical, Fin.sum_univ_three, π]
+theorem weightLaw_singleton_zero : weightLaw π {0} = ENNReal.ofReal (1 / 2) := by
+  simp [weightLaw, Fin.sum_univ_three, π]
 
-theorem categorical_singleton_one : categorical π {1} = ENNReal.ofReal (1 / 3) := by
-  simp [categorical, Fin.sum_univ_three, π]
+theorem weightLaw_singleton_one : weightLaw π {1} = ENNReal.ofReal (1 / 3) := by
+  simp [weightLaw, Fin.sum_univ_three, π]
 
 /-- The mass of `{1}` is `1/3`, not `1/2`. -/
-theorem categorical_singleton_one_ne : categorical π {1} ≠ ENNReal.ofReal (1 / 2) := by
-  rw [categorical_singleton_one]
+theorem weightLaw_singleton_one_ne : weightLaw π {1} ≠ ENNReal.ofReal (1 / 2) := by
+  rw [weightLaw_singleton_one]
   intro h
   have := (ENNReal.ofReal_eq_ofReal_iff (by norm_num) (by norm_num)).mp h
   norm_num at this
 
-theorem categorical_pair : categorical π {1, 2} = ENNReal.ofReal (1 / 2) := by
-  have h := categorical_apply_finset π_nonneg ({1, 2} : Finset (Fin 3))
+theorem weightLaw_pair : weightLaw π {1, 2} = ENNReal.ofReal (1 / 2) := by
+  have h := weightLaw_apply_finset π_nonneg ({1, 2} : Finset (Fin 3))
   simp only [coe_insert, coe_singleton] at h
   rw [h]
   congr 1
@@ -199,13 +200,13 @@ theorem categorical_pair : categorical π {1, 2} = ENNReal.ofReal (1 / 2) := by
   norm_num
 
 /-- A negative weight is clamped to `0`. -/
-theorem categorical_negative : categorical ![-1, 1, 0] {0} = 0 := by
-  simp [categorical, Fin.sum_univ_three]
+theorem weightLaw_negative : weightLaw ![-1, 1, 0] {0} = 0 := by
+  simp [weightLaw, Fin.sum_univ_three]
 
 /-- The E-step weight `3/5` is the conditional probability of the first draw being `0`. -/
 example :
-    (Measure.pi fun _ : Fin 2 => categorical π)[|{z | ∀ i, z i ∈ S i}] {z | z 0 = 0} =
+    (Measure.pi fun _ : Fin 2 => weightLaw π)[|{z | ∀ i, z i ∈ S i}] {z | z 0 = 0} =
       ENNReal.ofReal (3 / 5) := by
-  rw [cond_pi_categorical_eval π_nonneg mass_pos, responsibility_zero_zero]
+  rw [cond_pi_weightLaw_eval π_nonneg mass_pos, responsibility_zero_zero]
 
 end MathlibExtTest.Probability.Statistics.SetObservedCategoricalEM

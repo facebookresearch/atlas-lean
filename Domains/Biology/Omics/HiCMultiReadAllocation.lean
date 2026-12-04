@@ -34,7 +34,7 @@ computed by the posterior-mode EM algorithm of
 * `pseudoCount N spline`, `dirichletParam N spline`: `N · Spline(j, k)` and `N · Spline(j, k) + 1`.
 * `contactPrior e N spline`: the Dirichlet prior on contact-probability vectors listed in the order
   of an enumeration `e` of the bin pairs.
-* `mStep S N spline π`: the M-step
+* `mStep S spline π`: the M-step
   `(∑ᵢ Z^{(t)}_{i,(j,k)} + N Spline(j, k)) / (N + ∑ N Spline)`, with the E-step weights
   `Z^{(t)}_{i,(j,k)} = responsibility S π i (j, k)`.
 * `allocate S π i`: the bin pair whose posterior probability exceeds `1/2`, if any.
@@ -195,9 +195,9 @@ In Lean each quotient is $0$ when its denominator is $0$.
 Source: Y. Zheng, F. Ay, S. Keleş, "Generative modeling of multi-mapping reads with mHi-C advances
 analysis of Hi-C studies", eLife 8 (2019) e38070, Materials and methods, "mHi-C generative model
 and parameter estimation", E-step and M-step displays. -/
-noncomputable def mStep (S : Fin N → Finset (BinPair M)) (N' : ℕ) (spline : BinPair M → ℝ)
+noncomputable def mStep (S : Fin N → Finset (BinPair M)) (spline : BinPair M → ℝ)
     (π : BinPair M → ℝ) : BinPair M → ℝ :=
-  mapStep S (pseudoCount N' spline) π
+  mapStep S (pseudoCount N spline) π
 
 open scoped Classical in
 /-- **Allocation of a read pair.** For alignable sets $S_1, \dots, S_N$ of bin pairs and contact
@@ -388,7 +388,7 @@ and parameter estimation", M-step display. -/
 theorem mStep_of_uniReads {S : Fin N → Finset (BinPair M)} {z : Fin N → BinPair M}
     (hS : ∀ i, S i = {z i}) {π : BinPair M → ℝ} (hπ : ∀ i, 0 < π (z i))
     (spline : BinPair M → ℝ) (p : BinPair M) :
-    mStep S N spline π p =
+    mStep S spline π p =
       (((∑ i, originIndicator z i p : ℕ) : ℝ) + N * spline p) / (N + ∑ q, N * spline q) := by
   unfold mStep mapStep expectedCount pseudoCount
   congr 2
@@ -418,7 +418,7 @@ theorem prod_rpow_le_prod_mStep_rpow_of_uniReads {S : Fin N → Finset (BinPair 
     (hspline : ∀ p, 0 ≤ spline p) {q : BinPair M → ℝ} (hq : ∀ p, 0 ≤ q p)
     (hq1 : ∑ p, q p = 1) :
     ∏ p, q p ^ (((∑ i, originIndicator z i p : ℕ) : ℝ) + N * spline p) ≤
-      ∏ p, mStep S N spline π p ^ (((∑ i, originIndicator z i p : ℕ) : ℝ) + N * spline p) := by
+      ∏ p, mStep S spline π p ^ (((∑ i, originIndicator z i p : ℕ) : ℝ) + N * spline p) := by
   have hE : ∀ p, expectedCount S π p = ((∑ i, originIndicator z i p : ℕ) : ℝ) := fun p => by
     unfold expectedCount
     push_cast
@@ -457,7 +457,7 @@ theorem monotone_posteriorKernel_mStep_iterate {S : Fin N → Finset (BinPair M)
     {π : BinPair M → ℝ} (hπ : ∀ p, 0 ≤ π p) (hπ1 : ∑ p, π p = 1)
     (hS : ∀ i, 0 < ∑ p ∈ S i, π p) {spline : BinPair M → ℝ} (hspline : ∀ p, 0 ≤ spline p) :
     Monotone fun t : ℕ =>
-      posteriorKernel S (pseudoCount N spline) ((mStep S N spline)^[t] π) :=
+      posteriorKernel S (pseudoCount N spline) ((mStep S spline)^[t] π) :=
   monotone_posteriorKernel_iterate hπ hπ1 hS
     (fun p => mul_nonneg (Nat.cast_nonneg N) (hspline p))
     (add_pos_of_pos_of_nonneg (Nat.cast_pos.mpr hN)
