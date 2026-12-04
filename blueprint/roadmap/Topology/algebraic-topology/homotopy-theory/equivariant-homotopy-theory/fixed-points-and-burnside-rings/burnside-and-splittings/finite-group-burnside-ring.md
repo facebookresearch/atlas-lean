@@ -1,14 +1,10 @@
 # The Burnside ring of a finite group
 
-A(G) is the Grothendieck ring of finite G-sets, with addition induced by disjoint union
-and multiplication by cartesian product. It is free abelian on [G/H] for subgroup
-conjugacy classes. The augmentation ε:A(G)→Z sends [S] to its cardinality; write
-I(G)=ker ε.
+A(G) is the Grothendieck ring of finite G-sets, with addition induced by disjoint union and multiplication by cartesian product. It is free abelian on [G/H] for subgroup conjugacy classes. The augmentation ε:A(G)→Z sends [S] to its cardinality; write I(G)=ker ε.
 
 ## Construction
 
-Every finite G-set uniquely decomposes into transitive orbits. Group-complete the
-resulting free commutative monoid and extend the product.
+Every finite G-set uniquely decomposes into transitive orbits. Group-complete the resulting free commutative monoid and extend the product.
 
 ## Depends on
 
@@ -17,5 +13,5 @@ resulting free commutative monoid and extend the product.
 
 ## Sources
 
-- Stefan Schwede, Lectures on Equivariant Stable Homotopy Theory, 19 October 2026 — [checked edition](https://www.math.uni-bonn.de/~schwede/equivariant.pdf), §6, Burnside-ring definition before Theorem 6.16.
-- Gunnar Carlsson, Equivariant stable homotopy and Segal’s Burnside ring conjecture, Annals of Mathematics 120 (1984), 189–224 — [checked edition](https://www.sas.rochester.edu/mth/sites/doug-ravenel/otherpapers/carlsson-ocr.pdf), §I, definition of A(G), augmentation and I(G), pp. 195–196.
+- Stefan Schwede, Lectures on Equivariant Stable Homotopy Theory, 19 October 2026 — [source edition](https://www.math.uni-bonn.de/~schwede/equivariant.pdf), §6, Burnside-ring definition before Theorem 6.16.
+- Gunnar Carlsson, Equivariant stable homotopy and Segal’s Burnside ring conjecture, Annals of Mathematics 120 (1984), 189–224 — [source edition](https://www.sas.rochester.edu/mth/sites/doug-ravenel/otherpapers/carlsson-ocr.pdf), §I, definition of A(G), augmentation and I(G), pp. 195–196.
