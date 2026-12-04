@@ -25,8 +25,10 @@ import Mathlib.Tactic.NormNum
   trails, the cancer chromosomes `I_1 I_4` and `I_3 I_2` (Theorem 2).
 * Balanced multiplicities without tours: two copies of a single interval, and a duplication cycle
   that avoids the telomeres, which is instead a closed alternating trail.
-* Poisson likelihood: a probability, the minimizer `r / ρ`, convexity at a midpoint, and the
-  duplication multiplicities as the maximum-likelihood fit of read counts `10, 20, 10`.
+* Poisson likelihood: the minimizer `r / ρ`, convexity at a midpoint, the duplication
+  multiplicities as the maximum-likelihood fit of read counts `10, 20, 10`, and the equivalence of
+  that fit with maximizing the Poisson likelihood among balanced multiplicities, which also covers
+  the balanced zero multiplicity of zero likelihood.
 -/
 
 public section
@@ -290,13 +292,6 @@ example : ∃ dss : List (List (Step cycleMultiplicity)),
 
 /-! ### Poisson likelihood -/
 
-example : (poissonProbMeasure 2 : Measure ℝ).real {((3 : ℕ) : ℝ)} = Real.exp (-2) * 8 / 6 := by
-  rw [poissonProbMeasure_real_singleton]
-  norm_num [Nat.factorial]
-
-example : (poissonProbMeasure 0 : Measure ℝ).real {((2 : ℕ) : ℝ)} = 0 :=
-  poissonProbMeasure_zero_real_singleton (by decide)
-
 -- With `20` reads and `10` expected reads per copy, two copies fit best.
 example : poissonTerm 10 20 2 = 20 - 20 * Real.log 20 := by
   rw [show (2 : ℝ) = 20 / 10 by norm_num, poissonTerm_div (by norm_num)]
@@ -322,10 +317,65 @@ example : poissonTerm 1 2 2 ≤ (poissonTerm 1 2 1 + poissonTerm 1 2 3) / 2 := b
   convert h using 2 <;> ring
 
 -- Read counts `10, 20, 10` at `10` expected reads per copy: the duplication fits exactly.
-example : tandemDuplicationGraph.IsMaxLikelihood (oneChromosomeTelomeres 2) (fun _ => 10)
-    (fun j => if j = 1 then 20 else 10) dupMult :=
+theorem dupMult_isMaxLikelihood :
+    tandemDuplicationGraph.IsMaxLikelihood (oneChromosomeTelomeres 2) (fun _ => 10)
+      (fun j => if j = 1 then 20 else 10) dupMult :=
   isMaxLikelihood_of_mul_eq _ dupMult_balanced (by
     intro j
     fin_cases j <;> norm_num [dupMult])
+
+-- Every interval has a positive expected count, so the likelihood of the counts is positive.
+example : 0 < likelihood (fun _ => 10) (fun j => if j = 1 then 20 else 10) dupMult :=
+  positiveLikelihood_iff.1 (by
+    intro j _
+    fin_cases j <;> norm_num [dupMult])
+
+-- Its negative logarithm is objective (2) plus `∑_j log r_j!`.
+example : -Real.log (likelihood (fun _ => 10) (fun j => if j = 1 then 20 else 10) dupMult) =
+    negLogLikelihood (fun _ => 10) (fun j => if j = 1 then 20 else 10)
+        (fun j => (dupMult (.interval j) : ℝ)) +
+      ∑ j : Fin 3, Real.log (if j = 1 then 20 else 10 : ℕ).factorial :=
+  neg_log_likelihood dupMult_isMaxLikelihood.2.1
+
+-- The equivalence: the duplication maximizes the Poisson likelihood among balanced
+-- multiplicities.
+theorem dupMult_likelihood_max :
+    tandemDuplicationGraph.Balanced (oneChromosomeTelomeres 2) dupMult ∧
+      0 < likelihood (fun _ => 10) (fun j => if j = 1 then 20 else 10) dupMult ∧
+      ∀ ν, tandemDuplicationGraph.Balanced (oneChromosomeTelomeres 2) ν →
+        likelihood (fun _ => 10) (fun j => if j = 1 then 20 else 10) ν ≤
+          likelihood (fun _ => 10) (fun j => if j = 1 then 20 else 10) dupMult :=
+  (isMaxLikelihood_iff _).1 dupMult_isMaxLikelihood
+
+-- The converse direction recovers the maximum-likelihood solution of (2)–(3).
+example : tandemDuplicationGraph.IsMaxLikelihood (oneChromosomeTelomeres 2) (fun _ => 10)
+    (fun j => if j = 1 then 20 else 10) dupMult :=
+  (isMaxLikelihood_iff _).2 dupMult_likelihood_max
+
+-- The zero multiplicity is balanced but has zero likelihood for these counts, so it is among the
+-- multiplicities the likelihood comparison covers and `IsMaxLikelihood` excludes.
+theorem zero_balanced :
+    tandemDuplicationGraph.Balanced (oneChromosomeTelomeres 2)
+      (0 : Edge (Fin 3) (Fin 2) Unit → ℕ) := by
+  intro v _
+  rcases v with j | j <;> fin_cases j <;> decide
+
+theorem likelihood_zero :
+    likelihood (fun _ => 10) (fun j => if j = 1 then 20 else 10)
+      (0 : Edge (Fin 3) (Fin 2) Unit → ℕ) = 0 :=
+  likelihood_eq_zero_of_not_positiveLikelihood fun h => by
+    have h0 := h 0 (by decide)
+    simp at h0
+
+example : likelihood (fun _ => 10) (fun j => if j = 1 then 20 else 10)
+      (0 : Edge (Fin 3) (Fin 2) Unit → ℕ) <
+    likelihood (fun _ => 10) (fun j => if j = 1 then 20 else 10) dupMult := by
+  rw [likelihood_zero]
+  exact dupMult_likelihood_max.2.1
+
+example : ¬ tandemDuplicationGraph.IsMaxLikelihood (oneChromosomeTelomeres 2) (fun _ => 10)
+    (fun j => if j = 1 then 20 else 10) (0 : Edge (Fin 3) (Fin 2) Unit → ℕ) := by
+  rw [isMaxLikelihood_iff, likelihood_zero]
+  exact fun h => lt_irrefl _ h.2.1
 
 end DomainsTest.Biology.CancerGenomics.AlternatingEulerianTours
