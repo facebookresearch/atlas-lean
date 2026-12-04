@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/NumberTheory/ArithmeticBilliardsRotatedRectangle.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "58d7313d4f68b8d47f184a2cb90da9d76609233acdcc5d6c0a88e7cd26c9c5c7", "rationale": "Moved from WantedExt/NumberTheory/GobelNonIntegralityWanted.lean when the arithmetic billiards statement was proved, preserving its name and statement. Also: proves a repeated argument once (quality pass); no statement or docstring changes."}
+  ]
+}
