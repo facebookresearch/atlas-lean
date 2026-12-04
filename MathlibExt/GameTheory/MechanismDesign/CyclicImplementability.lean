@@ -17,15 +17,21 @@ import Mathlib.Tactic.Linarith
 
 /-! # Cyclic monotonicity and implementability
 
-Rochet's characterization, as stated in §2, Theorem 1 of I. Ashlagi, M. Braverman,
-A. Hassidim, and D. Monderer, *Monotonicity and implementability*, Econometrica 78(5)
-(2010), 1749–1772. When an agent whose valuation is `b` considers reporting `a`, incentive
-compatibility gives `p b - p a ≤ b (f b) - b (f a)`: the edge from `a` to `b` is weighted by
-the valuation `b` at its end.
+Rochet's characterization (J.-C. Rochet, *A necessary and sufficient condition for
+rationalizability in a quasi-linear context*, J. Math. Econ. 16(2) (1987), 191–200), in the
+form restated as Theorem 1 in §2 of I. Ashlagi, M. Braverman, A. Hassidim, and D. Monderer,
+*Monotonicity and implementability*, Econometrica 78(5) (2010), 1749–1772.
+
+When an agent whose valuation is `b` considers reporting `a`, incentive compatibility gives
+`p b - p a ≤ b (f b) - b (f a)`: the edge from `a` to `b` is weighted by the valuation `b` at
+its end.
 
 Taking infima over finite paths works even on infinite report domains: the direct edge back
 to the anchor bounds all path costs from below. No minimizing path need be attained.
 On finite report domains, testing cycles of length at most the number of reports suffices.
+
+An alternative can itself be a lottery over finitely many outcomes, with each valuation giving
+its expected value, as in Ashlagi et al.
 -/
 
 @[expose] public section
@@ -115,7 +121,8 @@ private theorem exists_slice_potential (h : IsCyclicallyMonotone f) (i : ι)
     intro n c hc
     simpa only [update_reportProfile] using h i (reportProfile others anchor) n c hc
 
-/-- A cyclically monotone allocation has real payments making truthful reporting dominant. -/
+/-- A cyclically monotone social choice rule has real payments making truthful reporting
+dominant. -/
 theorem IsCyclicallyMonotone.exists_dsic (h : IsCyclicallyMonotone f) :
     ∃ p : (∀ i, V i) → ι → ℝ,
       IsDominantStrategyIncentiveCompatible (quasilinearUtility (fun _ r ↦ r.val))
@@ -136,7 +143,8 @@ theorem IsCyclicallyMonotone.exists_dsic (h : IsCyclicallyMonotone f) :
   simp only [p, hother, Function.update_self]
   linarith only [hp]
 
-/-- Summing the incentive inequalities along a cycle cancels every payment. -/
+/-- A social choice rule that some quasilinear payments implement in dominant strategies is
+cyclically monotone. -/
 theorem isCyclicallyMonotone_of_dsic {p : (∀ i, V i) → ι → ℝ}
     (h : IsDominantStrategyIncentiveCompatible (quasilinearUtility (fun _ r ↦ r.val))
       (fun b ↦ (f b, p b))) : IsCyclicallyMonotone f := by
@@ -157,15 +165,18 @@ theorem isCyclicallyMonotone_of_dsic {p : (∀ i, V i) → ι → ℝ}
   linarith only [hsum, hlast, hs, hp]
 
 /-- **Rochet's theorem.** A social choice rule on arbitrary admissible valuation domains is
-cyclically monotone exactly when some quasilinear payments implement it in dominant strategies.
-An alternative can itself be a lottery, with the report giving its expected value. -/
+cyclically monotone exactly when some quasilinear payments implement it in dominant strategies
+(Rochet 1987; Ashlagi et al. 2010, §2, Theorem 1). -/
 theorem isCyclicallyMonotone_iff_exists_dsic :
     IsCyclicallyMonotone f ↔ ∃ p : (∀ i, V i) → ι → ℝ,
       IsDominantStrategyIncentiveCompatible (quasilinearUtility (fun _ r ↦ r.val))
         (fun b ↦ (f b, p b)) :=
   ⟨IsCyclicallyMonotone.exists_dsic, fun ⟨_, hp⟩ ↦ isCyclicallyMonotone_of_dsic hp⟩
 
-/-- The same characterization expressed using outcome prices on each fixed-rival slice. -/
+/-- A social choice rule on arbitrary admissible valuation domains is cyclically monotone
+exactly when some payments give it taxation menus: at each fixed profile of the other agents'
+reports, the agent pays a price that depends only on the outcome, and each report's outcome
+maximizes that report's value minus price among the outcomes the agent can reach. -/
 theorem isCyclicallyMonotone_iff_exists_taxationMenus :
     IsCyclicallyMonotone f ↔ ∃ p : (∀ i, V i) → ι → ℝ,
       HasTaxationMenus (fun _ r ↦ r.val) f p := by
@@ -243,8 +254,10 @@ private theorem nonneg_of_short_cycles {T : Type*} [Fintype T] (w : T → T → 
     rw [← hn', sum_splice w g i j k hloop]
     exact add_nonneg hmid hout
 
-/-- On finite report domains it suffices to test cycles of at most the number of reports
-for the agent being tested. A longer cycle splits at a repeated report into two shorter ones. -/
+/-- On finite report domains, a social choice rule is cyclically monotone exactly when, for
+each agent `i` and fixed reports of the others, every cycle of at most `Fintype.card (V i)`
+steps through `i`'s reports satisfies the cyclic monotonicity inequality: its gains sum to a
+nonnegative number. -/
 theorem isCyclicallyMonotone_iff_bounded_cycles [∀ i, Fintype (V i)] :
     IsCyclicallyMonotone f ↔
       ∀ i (v : ∀ j, V j) (n : ℕ), n ≤ Fintype.card (V i) →
