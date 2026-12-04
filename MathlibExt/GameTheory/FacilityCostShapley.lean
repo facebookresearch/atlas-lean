@@ -107,8 +107,7 @@ theorem sum_incrementalCost_orders : ∀ i : Fin 3,
         ![23, 11, 14] i := by
   decide
 
-/-- **The Shapley cost shares are `(23/6, 11/6, 7/3)`** (Jain and Mahdian, Example 15.24): the
-average over the six orders of the incremental costs. -/
+/-- **The Shapley cost shares are `(23/6, 11/6, 7/3)`** (Jain and Mahdian, Example 15.24). -/
 theorem shapleyFormula_facilityCost : shapleyFormula facilityCost = ![23 / 6, 11 / 6, 7 / 3] := by
   have hmarg (e : Fin (Fintype.card (Fin 3)) ≃ Fin 3) (i : Fin 3) :
       facilityCost.charFun ↑(insert i (predecessors e i)) -
@@ -129,14 +128,14 @@ theorem shapleyFormula_facilityCost : shapleyFormula facilityCost = ![23 / 6, 11
   congr 1
   exact sum_congr rfl fun e _ => hmarg e i
 
-/-- **The Shapley shares charge `{b, c}` more than its cost**: `11/6 + 7/3 = 25/6 > 4`. -/
+/-- **The Shapley cost shares charge `{b, c}` more than its cost.** -/
 theorem facilityCost_charFun_bc_lt_shapleyFormula :
     facilityCost.charFun ↑({1, 2} : Finset (Fin 3)) <
       ∑ i ∈ ({1, 2} : Finset (Fin 3)), shapleyFormula facilityCost i := by
   rw [facilityCost_charFun_bc, shapleyFormula_facilityCost, sum_pair (by decide)]
   norm_num
 
-/-- **The Shapley cost shares are not in the cost core**: the coalition `{b, c}` rejects them. -/
+/-- **The Shapley cost shares are not in the cost core.** -/
 theorem not_isGammaCore_shapleyFormula_facilityCost :
     ¬ IsGammaCore facilityCost 1 (shapleyFormula facilityCost) :=
   fun h => absurd (h.noOvercharge {1, 2}) (not_le.mpr facilityCost_charFun_bc_lt_shapleyFormula)
@@ -153,21 +152,22 @@ private theorem isGammaCore_of_nat (a : Fin 3 → ℕ)
   · rw [facilityCost_charFun_coe]
     exact_mod_cast hcap S
 
-/-- **`(4, 2, 2)` is in the cost core** (the incremental shares of the order `a, b, c`). -/
+/-- **`(4, 2, 2)` is in the cost core.** -/
 theorem isGammaCore_facilityCost_abc : IsGammaCore facilityCost 1 ![4, 2, 2] := by
   have h := isGammaCore_of_nat ![4, 2, 2] (by decide) (by decide)
   convert h using 1
   funext j
   fin_cases j <;> simp
 
-/-- **`(4, 1, 3)` is in the cost core** (the incremental shares of the order `c, b, a`). -/
+/-- **`(4, 1, 3)` is in the cost core.** -/
 theorem isGammaCore_facilityCost_cba : IsGammaCore facilityCost 1 ![4, 1, 3] := by
   have h := isGammaCore_of_nat ![4, 1, 3] (by decide) (by decide)
   convert h using 1
   funext j
   fin_cases j <;> simp
 
-/-- **A nonempty cost core need not contain the Shapley cost shares.** -/
+/-- **The cost core of the facility game is nonempty and does not contain the Shapley cost
+shares.** -/
 theorem exists_isGammaCore_and_not_isGammaCore_shapleyFormula :
     (∃ α, IsGammaCore facilityCost 1 α) ∧
       ¬ IsGammaCore facilityCost 1 (shapleyFormula facilityCost) :=
