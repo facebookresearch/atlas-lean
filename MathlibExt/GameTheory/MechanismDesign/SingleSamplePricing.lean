@@ -232,7 +232,7 @@ theorem integral_anonymousReceipt_pair (h0 : μ (Iio 0) = 0) (hreg : IsRegular �
   simp_rw [integral_anonymousReceipt_unit]
 
 /-- The revenue curve is nonnegative on `(0, 1]`. -/
-theorem revenueCurve_nonneg (h0 : μ (Iio 0) = 0) {q : ℝ} (hq : q ∈ Ioc (0 : ℝ) 1) :
+theorem revenueCurve_nonneg_of_mem_Ioc (h0 : μ (Iio 0) = 0) {q : ℝ} (hq : q ∈ Ioc (0 : ℝ) 1) :
     0 ≤ revenueCurve μ q :=
   mul_nonneg hq.1.le (quantilePrice_nonneg h0 hq.1 hq.2)
 
@@ -243,7 +243,7 @@ theorem integrable_revenueCurve (h0 : μ (Iio 0) = 0) (hreg : IsRegular μ) :
     (aemeasurable_id.mul (aemeasurable_quantilePrice h0)).aestronglyMeasurable
     (quantilePrice μ (1 / 2)) ?_
   filter_upwards [ae_restrict_mem measurableSet_Ioc] with q hq
-  rw [Real.norm_of_nonneg (revenueCurve_nonneg h0 hq)]
+  rw [Real.norm_of_nonneg (revenueCurve_nonneg_of_mem_Ioc h0 hq)]
   have h := mul_le_mul_of_nonneg_left (le_acceptProb_quantilePrice h0 hq.2)
     (quantilePrice_nonneg h0 hq.1 hq.2)
   calc revenueCurve μ q = quantilePrice μ q * q := mul_comm _ _
@@ -312,7 +312,7 @@ private theorem one_sub_div_mul_revenueCurve_le (h0 : μ (Iio 0) = 0) (hreg : Is
   rw [hpt] at hc
   simp only [smul_eq_mul] at hc
   have hR1 : 0 ≤ (q - q₀) / (1 - q₀) * revenueCurve μ 1 :=
-    mul_nonneg hb (revenueCurve_nonneg h0 ⟨one_pos, le_rfl⟩)
+    mul_nonneg hb (revenueCurve_nonneg_of_mem_Ioc h0 ⟨one_pos, le_rfl⟩)
   linarith
 
 private theorem integral_Ioc_eq (f : ℝ → ℝ) :
@@ -350,7 +350,7 @@ theorem revenueCurve_le_two_mul_integral (h0 : μ (Iio 0) = 0) (hreg : IsRegular
         ∫ q in Ioc (0 : ℝ) 1, revenueCurve μ q := by
       refine integral_mono_ae hTi hR ?_
       filter_upwards [ae_restrict_mem measurableSet_Ioc] with q hq
-      have hRq₀ := revenueCurve_nonneg h0 hq₀
+      have hRq₀ := revenueCurve_nonneg_of_mem_Ioc h0 hq₀
       rcases le_total q q₀ with hqq | hqq
       · exact (mul_le_mul_of_nonneg_right (min_le_left _ _) hRq₀).trans
           (div_mul_revenueCurve_le h0 hq₀ hq hqq)
@@ -404,7 +404,7 @@ theorem half_le_singleSampleRevenue (h0 : μ (Iio 0) = 0) (hreg : IsRegular μ) 
   rw [integral_anonymousReceipt_unit]
   have harea := integral_revenueCurve_le_singleSampleRevenue h0 hreg
   have hnn : 0 ≤ ∫ q in Ioc (0 : ℝ) 1, revenueCurve μ q :=
-    setIntegral_nonneg measurableSet_Ioc fun q hq => revenueCurve_nonneg h0 hq
+    setIntegral_nonneg measurableSet_Ioc fun q hq => revenueCurve_nonneg_of_mem_Ioc h0 hq
   set t := acceptProb μ p
   rcases le_or_gt p 0 with hp | hp
   · nlinarith [acceptProb_nonneg (μ := μ) p]
@@ -441,7 +441,7 @@ theorem acceptProb_dirac (c p : ℝ) :
     acceptProb (Measure.dirac c) p = if p ≤ c then 1 else 0 := by
   by_cases h : p ≤ c <;> simp [acceptProb, measureReal_def, h]
 
-/-- At a point mass `c ≥ 0` every quantile in `(0, 1]` has price `c`. -/
+/-- At a point mass at `c`, every quantile in `(0, 1]` has price `c`. -/
 theorem quantilePrice_dirac {c q : ℝ} (hq : q ∈ Ioc (0 : ℝ) 1) :
     quantilePrice (Measure.dirac c) q = c := by
   have : {v | q ≤ acceptProb (Measure.dirac c) v} = Iic c := by
