@@ -79,8 +79,7 @@ private theorem eigenvalue_neg_one :
     have hz := congrArg (fun ψ : Sequence ↦ ψ 0 0) h
     simp [vector_apply_zero] at hz
 
--- At zero potential and zero mass, an impulse at site `0` spreads only to the
--- neighbouring sites with the signs from the two coordinate formulas.
+-- The first-component impulse at site 0 gives second-component values +1 at site 0 and −1 at site −1.
 private def zeroImpulse : Sequence :=
   lp.single (E := fun _ : ℤ ↦ Fibre) 2 0 (EuclideanSpace.single 0 1)
 

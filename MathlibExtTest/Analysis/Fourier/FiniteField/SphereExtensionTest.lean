@@ -82,7 +82,7 @@ private theorem lp_norm_empty : sphereLpNorm 2 2 (fun _ : Fin 1 → ZMod 3 => 1)
   simp [sphereLpNorm, show spherePoints 1 (2 : ZMod 3) = ∅ by decide]
 
 -- In dimension one with radius one, the sphere has two points; at zero frequency the
--- extension of the constant function is one, and its `Lᵖ` norm is one.
+-- extension of the constant-one function is one, and its `Lᵖ` norm is one.
 private theorem spherePoints_one_card : (spherePoints 1 (1 : ZMod 3)).card = 2 := by decide
 
 private theorem sphereExtension_one_zero :
