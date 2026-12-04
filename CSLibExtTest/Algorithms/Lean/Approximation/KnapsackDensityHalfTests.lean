@@ -9,6 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import CSLibExt.Algorithms.Lean.Approximation.KnapsackDensityHalf
+import all Mathlib.Data.List.Sort
 
 @[expose] public section
 
@@ -142,8 +143,9 @@ def heavy : List Item := [⟨5, 100⟩, ⟨1, 1⟩]
 overweight item `0` first, so the prefix along it stops at once and is empty, and the most
 valuable item `0` is not a feasible singleton. With discarding, the result is item `1`, which is
 optimal. -/
-example : densitySort heavy (List.finRange heavy.length) = [⟨0, by decide⟩, ⟨1, by decide⟩] ∧
-    densityPrefix heavy (densitySort heavy (List.finRange heavy.length)) 4 = ∅ ∧
+example : (List.finRange heavy.length).insertionSort (DensityGE heavy) =
+      [⟨0, by decide⟩, ⟨1, by decide⟩] ∧
+    densityPrefix heavy ((List.finRange heavy.length).insertionSort (DensityGE heavy)) 4 = ∅ ∧
     bestOf heavy (List.finRange heavy.length) = some ⟨0, by decide⟩ ∧
     ¬ Feasible heavy 4 {⟨0, by decide⟩} ∧
     (densityHalf heavy 4).chosen = {⟨1, by decide⟩} ∧ (solve heavy 4).ret.value = 1 := by

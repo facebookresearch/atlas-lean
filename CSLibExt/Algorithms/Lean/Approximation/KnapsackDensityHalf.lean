@@ -43,7 +43,7 @@ On a tie the prefix is returned. Main results:
 ## References
 
 * T. Roughgarden, *CS364A: Algorithmic Game Theory*, Lecture 4, Stanford University, Fall 2013,
-  Section 2, Theorem 2.1 (the better of the greedy prefix and the most valuable item is a
+  Section 2.2, Theorem 2.1 (the better of the greedy prefix and the most valuable item is a
   half-approximation).
 * D. P. Williamson and D. B. Shmoys, *The Design of Approximation Algorithms*, Cambridge
   University Press, 2011, Exercise 3.1.
@@ -331,8 +331,7 @@ theorem greedyPrefix_loss (W : Nat) (hW : 2 < W) :
   have h1 : (1 : Nat) ≤ W := by omega
   have hord : densityOrder [⟨1, 2⟩, ⟨W, W⟩] W = [⟨0, by simp⟩, ⟨1, by simp⟩] := by
     have h2 : W ≤ 2 * W := by omega
-    simp [densityOrder, fittingPositions, List.finRange_succ, h1, densitySort, densityInsert,
-      DensityGE, h2]
+    simp [densityOrder, fittingPositions, List.finRange_succ, h1, DensityGE, h2]
   have hpre : greedyPrefix [⟨1, 2⟩, ⟨W, W⟩] W = {⟨0, by simp⟩} := by
     have h2 : ¬ W ≤ W - 1 := by omega
     rw [greedyPrefix, hord]
