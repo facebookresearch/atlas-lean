@@ -15,10 +15,10 @@ import Domains.Biology.Epidemiology.PresymptomaticMeanFieldGame
 
 The agent parameters `λ^{SA} = 2`, `λ^{AI} = λ^{IR} = λ^{ID} = 1`, `η = λ^{AR} = 0`, `c^h(a) = 0`,
 `c^h(i) = 1`, `γ = 1`, `φ(r) = 0`, `φ(d) = 2` give `φ̄(i) = 1 > 0`, `φ̄(a) = 1/2` and
-`β^crit = α` for `λ^{SA} φ̄(a) = 1`. With `α = 1/2`: below
-the threshold (`β = 1/4`) full activity of a susceptible is optimal with value `-1/6`, above it
-(`β = 3/4`) isolation is optimal with value `0` and the optimal activity vanishes almost
-everywhere, and at the threshold (`β = 1/2`) the half-active stationary law is optimal too.
+`β^crit = α` for `λ^{SA} φ̄(a) = 1`. With `α = 1/2`: below the threshold (`β = 1/4`) full
+activity of a susceptible is optimal with value `-1/6`, above it (`β = 3/4`) isolation is optimal
+with value `0` and every optimal law from `s` has zero susceptible activity almost everywhere,
+and at the threshold (`β = 1/2`) the half-active stationary law is optimal too.
 Infected agents isolate with values `1/2` and `1`. A population of two attributes has the
 isolating equilibrium. Also concrete values of `generator`, `isolatingLaw`, `cost` and
 `IsStateActivityLaw` for an agent recovered at time `0`, whose cost is `φ(r)`, also for
@@ -28,8 +28,9 @@ With a baseline rate and recovery without symptoms (`η = λ^{AR} = 1`, so `φ̄
 `β̄^crit = 3 α`): below the critical level (`β̄ = 1/2`, `α = 1/2`) full activity is optimal with
 value `1/18`, above it (`β̄ = 1/2`, `α = 1/10`) isolation is optimal with value `1/6`; under a
 time-varying activity `β` infected agents have the stationary values `φ̄(a) = 1/3` and
-`φ̄(i) = 1`, and the value function in `s` is continuous; every equilibrium of two attributes
-has `β = 0` almost everywhere, and `β = 0` is one.
+`φ̄(i) = 1`, and the value function in `s` is continuous on `[0, ∞)`; every equilibrium of two
+attributes for the reward `α = 1/2` has `β = 0` almost everywhere, and `β = 0` is one when both
+attributes start susceptible.
 -/
 
 open MeasureTheory Set
@@ -165,7 +166,8 @@ example : ∃ ρ : Bool → ℝ → AgentState → ℝ,
   convert hmfe using 3 with t θ
   cases θ <;> simp
 
-/-- The generator has rate `λ^{SA} b` from `s` to `a`, and is a rate matrix for `b ≥ 0`. -/
+/-- With no baseline infection (`η = 0`, as in `params`), the generator has rate `λ^{SA} b` from
+`s` to `a`; it is a rate matrix for `b ≥ 0`. -/
 example : generator params (1 / 2) .s .a = 1 ∧ generator params (1 / 2) .s .s = -1 ∧
     ProbabilityTheory.IsRateMatrix (generator params (1 / 2)) :=
   ⟨by norm_num [generator, params], by norm_num [generator, params],
@@ -282,8 +284,8 @@ example : valueFunction paramsη stepActivity (1 / 2) .a (1 / 2) = 1 / 3 ∧
   · rw [(h.1 (1 / 2) (by norm_num)).2.2.2.1, phiBar_paramsη.1]
 
 /-- Every equilibrium of two attributes for the reward `α = 1/2` has `β = 0` almost everywhere,
-and isolating infected agents with fully active susceptibles, with `β = 0`, is one from any
-initial weights. -/
+and isolating infected agents with fully active susceptibles, with `β = 0`, is one when both
+attributes start susceptible. -/
 example (ψ ρ : Bool → ℝ → AgentState → ℝ) (β : ℝ → ℝ)
     (h : IsEquilibriumForReward (fun _ => 1 / 2) (fun θ => if θ then paramsη else params₂) ψ ρ
       β (fun _ => 1 / 2)) :

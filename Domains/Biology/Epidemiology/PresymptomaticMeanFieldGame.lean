@@ -12,7 +12,8 @@ public import Mathlib.Analysis.SpecialFunctions.Exp
 public import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
 public import MathlibExt.Probability.Process.ContinuousTimeMarkovChain.Semigroup
 import MathlibExt.Analysis.ODE.CaratheodoryLinearSystem
-import MathlibExt.Probability.Reliability.HazardRate
+import MathlibExt.Analysis.ODE.ScalarRelaxation
+import MathlibExt.Probability.Survival.CoxHazard
 import Mathlib.Analysis.SpecialFunctions.ExpDeriv
 import Mathlib.Analysis.SpecialFunctions.ImproperIntegrals
 import Mathlib.MeasureTheory.Integral.DominatedConvergence
@@ -38,9 +39,11 @@ agent's activity, `β_t` the average activity of infectious agents and `η ≥ 0
 then `a → i`, `a → r`, `i → r` and `i → d` at the fixed rates `λ^{AI}`, `λ^{AR}`, `λ^{IR}`,
 `λ^{ID}`. The agent minimises the discounted cost
 `J = E(∫_0^T e^{-γt} (c^h(X_t) + c^a(X_t) U_t - α_t U_t) dt + e^{-γT} φ(X_T))` up to absorption
-in `{r, d}`, where `α_t` rewards activity. The first source has `η = 0`, `λ^{AR} = 0`,
-`c^h(a) = 0`, `c^h(i) = 1`, and `α_t` the average activity of the population; the second has a
-baseline rate `η`, a general health cost `c^h` and a constant reward `α`.
+in `{r, d}`, where `α_t` rewards activity. Both sources fix the health cost
+`c^h(s) = c^h(a) = 0`, `c^h(i) = 1` (their Fig. 1(b)). The first source has `η = 0` and
+`λ^{AR} = 0`, and `α_t` the average activity of the population; the second adds the baseline rate
+`η` and the transition `a → r` (`λ^{AR}`), and has a constant reward `α`. The general health costs
+`c^h(a)` and `c^h(i)` are this module's generalization.
 
 ## Encoding
 
@@ -61,9 +64,9 @@ admissible controls (fully observed: adapted to `σ(X_t)`, that is feedback laws
 with `μ_t(x) = u(t, x) ρ_t(x)`.
 A feedback law is optimal from an initial law, with a value (`IsOptimalFrom`), when its laws
 attain the least cost of all state–activity laws from that initial law. The value function
-`v_t(x)` (`valueFunction`) is the least cost of the problem started in `x` at time `t`: the
-infimum of the costs from the unit weight on `x` under the shifted process `r ↦ β_{t+r}`, both
-terms of the cost discounted from `t`. An equilibrium of the infectious activity for a given
+`v_t(x)` (`valueFunction`) is the infimum of the costs of the problem started in `x` at time `t`:
+of the costs from the unit weight on `x` under the shifted process `r ↦ β_{t+r}`, both terms of
+the cost discounted from `t`. An equilibrium of the infectious activity for a given
 reward `α` (`IsEquilibriumForReward`) is the best-response part of the sources' Definition 1,
 restricted to feedback laws: `β` is a measurable `[0, 1]`-valued process, `α` is measurable and
 bounded, each attribute's feedback law is optimal given `(β, α)` from that attribute's initial
@@ -108,22 +111,24 @@ optimal from every initial law.
   `((λ^{SA} β̄ + η) φ̄(a) - α) / (λ^{SA} β̄ + γ + η)`, if `λ^{SA} β̄ φ̄(a) γ < α (γ + η)`, and
   isolates, with value `η φ̄(a) / (γ + η)`, otherwise, uniquely almost everywhere except at
   equality; the condition is `β̄ < β̄^crit = α / (λ^{SA} φ̄(a)) (1 + η / γ)` when
-  `λ^{SA} φ̄(a) > 0`. Every mean-field equilibrium has `β = 0` almost everywhere, and `β = 0` is
-  one.
+  `λ^{SA} φ̄(a) > 0`. For finitely many attributes, every equilibrium for a constant reward
+  `α < 1` (`IsEquilibriumForReward`) has `β = 0` almost everywhere, and `β = 0` is one.
 
 ## Implementation notes
 
 The proofs use the discounted (Laplace) forms `γ L[ρ(x)] = ρ_0(x) + L[ρ'(x)]` of the forward
 equations, where `L[f] = ∫_{(0,∞)} e^{-γt} f(t) dt`, obtained by integrating by parts against
-`e^{-γt}` with Mathlib's integration by parts for absolutely continuous functions. They turn the
-cost into `L[(λ^{SA} φ̄(a) β - α) μ(s)] + η φ̄(a) L[ρ(s)] + (1 - α) L[μ(a) + μ(i)]` plus
-`∑_{x ≠ s} φ̄(x) ρ_0(x)`, with `φ̄(r) = φ(r)` and `φ̄(d) = φ(d)`. Under a constant `β` they
+`e^{-γt}` with Mathlib's integration by parts for absolutely continuous functions. For `β`
+measurable and bounded on `[0, ∞)` and a constant reward `α`, they turn the cost into
+`L[(λ^{SA} φ̄(a) β - α) μ(s)] + η φ̄(a) L[ρ(s)] + (1 - α) L[μ(a) + μ(i)]` plus
+`∑_{x ≠ s} φ̄(x) ρ_0(x)`, with `φ̄(r) = φ(r)` and `φ̄(d) = φ(d)`. Under a constant `β ≥ 0` they
 bound `L[μ(s)] ≤ ρ_0(s) / (γ + η + λ^{SA} β)`. The laws of stationary feedback laws are
 `ρ_t = ρ_0 exp (t Q)` for the chain's generator `Q` (`ProbabilityTheory.ctmcTransition`). For a
 time-varying `β`, the solution `w` of the HJB equation is the fixed point of the contraction
 `w ↦ (t ↦ ∫_{(t,∞)} e^{-k (r - t)} g_w(r) dr)` on bounded continuous functions, with
 `g_w(r) = η φ̄(a) + min 0 (λ^{SA} β_r (φ̄(a) - w_r) - α) + λ^{SA} w_r` and `k = γ + η + λ^{SA}`.
-Integrating `e^{-γt} w_t ρ_t(s)` by parts shows that every law costs at least
+For `β` measurable with values in `[0, 1]` and a constant reward `α ≤ 1`, integrating
+`e^{-γt} w_t ρ_t(s)` by parts shows that every law costs at least
 `w_0 ρ_0(s) + ∑_{x ≠ s} φ̄(x) ρ_0(x)`, and the feedback law active in `s` exactly when
 `λ^{SA} β_t (φ̄(a) - w_t) < α`, whose law is built by variation of constants, attains this
 bound; so `v_t(s) = w_t`.
@@ -143,6 +148,8 @@ bound; so `v_t(s) = w_t`.
 @[expose] public section
 
 open MeasureTheory Set Filter Topology Finset Matrix ProbabilityTheory
+open MathlibExt.Biology.Dynamics.FeedForwardLoop
+  (relaxation continuous_relaxation relaxation_eq_add_integral)
 open scoped Interval BoundedContinuousFunction
 
 namespace Domains.Biology.Epidemiology.PresymptomaticMeanFieldGame
@@ -180,7 +187,8 @@ Source: S. Y. Olmez, S. Aggarwal, J. W. Kim, E. Miehling, T. Başar, M. West and
 Section II.A and Fig. 1 (the transition graph without `η` and `λ^{AR}`, the costs, the discount
 and the terminal cost; the rates on `{a, i, r, d}` depend on the attribute); S. Y. Olmez et al.,
 "How does a Rational Agent Act in an Epidemic?", arXiv:2206.02222v1, Section II.A and Fig. 1
-(the baseline rate `η` and the transition `a → r`). -/
+(the baseline rate `η` and the transition `a → r`). Not stated in the cited sources, whose
+Fig. 1(b) fixes `c^h(a) = 0` and `c^h(i) = 1`: the general health costs `c^h(a)`, `c^h(i)`. -/
 structure AgentParams where
   /-- The infection rate `λ^{SA}`: infection happens at rate `η + λ^{SA} β_t U_t`. -/
   rateSA : ℝ
@@ -275,7 +283,8 @@ the integrand is not integrable.
 
 Source: Olmez et al., arXiv:2111.10422v1, Section II.A and Fig. 1(b), and arXiv:2206.02222v1,
 Section II.A and Fig. 1(b) (the cost `J`, the running cost `c`, the cost tables and the stopping
-time `T`). -/
+time `T`). Not stated in the cited sources, whose Fig. 1(b) fixes `c^h(a) = 0` and
+`c^h(i) = 1`: the general health costs `c^h(a)`, `c^h(i)`. -/
 noncomputable def cost (m : AgentParams) (α : ℝ → ℝ) (ρ μ : ℝ → AgentState → ℝ) : ℝ :=
   (∫ t in Ioi 0, Real.exp (-(m.discount * t)) *
       (-α t * μ t .s + (m.healthCost .a * ρ t .a + (1 - α t) * μ t .a) +
@@ -1415,8 +1424,9 @@ agent attributes with weights `p θ`, agent parameters `m θ`, feedback laws `ψ
 `α_t = ∑_θ p(θ) (ρ_t(r; θ) + ∑_{x ∈ {s, a, i}} ψ_t(x; θ) ρ_t(x; θ))`.
 
 Source: Olmez et al., arXiv:2111.10422v1, Section II.C (Definition 1: a fixed point
-`Ξ(Ψ(β, α)) = (β, α)`, with `Ξ` given by (1)–(2) and restricted to feedback laws in Remark 2) and
-Section III.B (the mean-field terms of feedback laws). -/
+`Ξ(Ψ(β, α)) = (β, α)`, with `Ξ` given by (1)–(2), the population flows of `IsStateActivityLaw`
+for `η = λ^{AR} = 0`, and restricted to feedback laws in Remark 2) and Section III.B (the
+mean-field terms of feedback laws). -/
 structure IsMeanFieldEquilibrium {Θ : Type*} [Fintype Θ] (prob : Θ → ℝ) (m : Θ → AgentParams)
     (ψ : Θ → ℝ → AgentState → ℝ) (ρ : Θ → ℝ → AgentState → ℝ) (β α : ℝ → ℝ) : Prop
     extends IsEquilibriumForReward prob m ψ ρ β α where
@@ -1425,7 +1435,8 @@ structure IsMeanFieldEquilibrium {Θ : Type*} [Fintype Θ] (prob : Θ → ℝ) (
   alpha_eq : ∀ t, 0 ≤ t → α t = ∑ θ, prob θ *
     (ρ θ t .r + (ψ θ t .s * ρ θ t .s + ψ θ t .a * ρ θ t .a + ψ θ t .i * ρ θ t .i))
 
--- Proposition 2 of the first source: the isolating equilibrium, with no baseline infection.
+-- Proposition 2 of the first source: for weights `p ≥ 0` summing to `1`, no baseline infection
+-- and initial weights `ρ₀(·; θ) ≥ 0` summing to `1`, the isolating equilibrium.
 private theorem fully_observed_equilibrium {Θ : Type*} [Fintype Θ] (prob : Θ → ℝ)
     (hprob : ∀ θ, 0 ≤ prob θ) (hsum : ∑ θ, prob θ = 1) (m : Θ → AgentParams)
     (hη : ∀ θ, (m θ).baselineRate = 0)
@@ -1474,7 +1485,7 @@ private theorem fully_observed_equilibrium {Θ : Type*} [Fintype Θ] (prob : Θ 
     simp only [isolatingLaw, ↓reduceIte, reduceCtorEq, one_mul, zero_mul, add_zero, hs θ t ht]
     ring
 
--- Every equilibrium for a constant reward `α < 1` has `β = 0` almost everywhere.
+-- Every equilibrium for a constant reward `α < 1` has `β = 0` almost everywhere on `(0, ∞)`.
 private theorem IsEquilibriumForReward.ae_beta_eq_zero {Θ : Type*} [Fintype Θ] {prob : Θ → ℝ}
     {m : Θ → AgentParams} {ψ ρ : Θ → ℝ → AgentState → ℝ} {β : ℝ → ℝ} {α : ℝ} (hα : α < 1)
     (h : IsEquilibriumForReward prob m ψ ρ β (fun _ => α)) :
@@ -1493,7 +1504,7 @@ private theorem IsEquilibriumForReward.ae_beta_eq_zero {Θ : Type*} [Fintype Θ]
   rw [h.beta_eq t (le_of_lt ht0)]
   exact Finset.sum_eq_zero fun θ _ => by rw [(ht θ).1, (ht θ).2]; ring
 
--- `β = 0` is an equilibrium for a constant reward `α ≤ 1`, from any initial distributions.
+-- `β = 0` is an equilibrium for a constant reward `α ≤ 1`, from any nonnegative initial weights.
 private theorem exists_isEquilibriumForReward_zero {Θ : Type*} [Fintype Θ] (prob : Θ → ℝ)
     (m : Θ → AgentParams) {α : ℝ} (hα : α ≤ 1) (ρ₀ : Θ → AgentState → ℝ)
     (hρ₀ : ∀ θ x, 0 ≤ ρ₀ θ x) :
@@ -1510,93 +1521,6 @@ private theorem exists_isEquilibriumForReward_zero {Θ : Type*} [Fintype Θ] (pr
     fun θ => isOptimalFrom_noInfection_const (m θ) hα fun x => (hρ θ).nonneg le_rfl x⟩,
     fun θ p₀ hp₀ => isOptimalFrom_noInfection_const (m θ) hα hp₀⟩
   simp [isolatingLaw]
-
-/-! ### Analytic helpers for a time-varying mean field -/
-
--- For `F'` and `G'` interval integrable on `[0, T]`: the product of two functions in integral
--- form is in integral form.
-private theorem integral_form_mul {F' G' : ℝ → ℝ} {F0 G0 T : ℝ}
-    (hF : IntervalIntegrable F' volume 0 T) (hG : IntervalIntegrable G' volume 0 T) :
-    (F0 + ∫ r in (0 : ℝ)..T, F' r) * (G0 + ∫ r in (0 : ℝ)..T, G' r) =
-      F0 * G0 + ∫ r in (0 : ℝ)..T,
-        (F' r * (G0 + ∫ q in (0 : ℝ)..r, G' q) + (F0 + ∫ q in (0 : ℝ)..r, F' q) * G' r) := by
-  set F : ℝ → ℝ := fun x => F0 + ∫ q in (0 : ℝ)..x, F' q with hFdef
-  set G : ℝ → ℝ := fun x => G0 + ∫ q in (0 : ℝ)..x, G' q with hGdef
-  have hFac : AbsolutelyContinuousOnInterval F 0 T :=
-    (contDiffOn_const.absolutelyContinuousOnInterval).fun_add
-      (hF.absolutelyContinuousOnInterval_intervalIntegral (by simp))
-  have hGac : AbsolutelyContinuousOnInterval G 0 T :=
-    (contDiffOn_const.absolutelyContinuousOnInterval).fun_add
-      (hG.absolutelyContinuousOnInterval_intervalIntegral (by simp))
-  have h := hFac.integral_deriv_mul_eq_sub hGac
-  have hd : ∀ᵐ x, x ∈ Ι (0 : ℝ) T → deriv F x * G x + F x * deriv G x =
-      F' x * G x + F x * G' x := by
-    filter_upwards [hF.ae_hasDerivAt_integral, hG.ae_hasDerivAt_integral] with x hx hx' hxI
-    rw [((hx (uIoc_subset_uIcc hxI) 0 (by simp)).const_add F0).deriv,
-      ((hx' (uIoc_subset_uIcc hxI) 0 (by simp)).const_add G0).deriv]
-  rw [intervalIntegral.integral_congr_ae hd] at h
-  have hF0 : F 0 = F0 := by simp [hFdef]
-  have hG0 : G 0 = G0 := by simp [hGdef]
-  rw [hF0, hG0] at h
-  change F T * G T = _
-  linarith
-
--- On `ℝ`, the exponential of `r` times multiplication by `-c` is multiplication by `exp (-c r)`.
-private theorem exp_smul_neg_smul_id_apply (c r v : ℝ) :
-    (NormedSpace.exp (r • ((-c) • ContinuousLinearMap.id ℝ ℝ))) v = Real.exp (-(c * r)) * v := by
-  have h : r • ((-c) • ContinuousLinearMap.id ℝ ℝ) = algebraMap ℝ (ℝ →L[ℝ] ℝ) (-(c * r)) := by
-    ext
-    simp [Algebra.algebraMap_eq_smul_one]
-    ring
-  rw [h, ← NormedSpace.algebraMap_exp_comm, ← Real.exp_eq_exp_ℝ]
-  simp [Algebra.algebraMap_eq_smul_one, mul_comm]
-
-open MathlibExt.Analysis.ODE.Caratheodory in
--- Variation of constants, for `f` interval integrable on every `[0, t]` and `T ≥ 0`:
--- `y t = exp (-c t) (y₀ + ∫₀ᵗ exp (c r) f r)` satisfies `y T = y₀ + ∫₀ᵀ (f - c y)`; the scalar
--- case of the Carathéodory solution of `x' = -c x + f`.
-private theorem voc_eq {c y0 : ℝ} {f : ℝ → ℝ} {T : ℝ} (hT : 0 ≤ T)
-    (hf : ∀ t, 0 ≤ t → IntervalIntegrable f volume 0 t) :
-    Real.exp (-(c * T)) * (y0 + ∫ r in (0 : ℝ)..T, Real.exp (c * r) * f r) =
-      y0 + ∫ r in (0 : ℝ)..T, (f r - c * (Real.exp (-(c * r)) *
-        (y0 + ∫ q in (0 : ℝ)..r, Real.exp (c * q) * f q))) := by
-  have hu : IntegrableOn f (Icc 0 T) :=
-    (intervalIntegrable_iff_integrableOn_Icc_of_le hT).1 (hf T hT)
-  have hsol := (isSolution_iff_integral (A := (-c) • ContinuousLinearMap.id ℝ ℝ)
-    (B := ContinuousLinearMap.id ℝ ℝ) (x₀ := y0) hT hu).1 (isSolution_variationOfConstants hT hu)
-  have hx : ∀ t, variationOfConstants ((-c) • ContinuousLinearMap.id ℝ ℝ)
-      (ContinuousLinearMap.id ℝ ℝ) 0 f y0 t =
-      Real.exp (-(c * t)) * (y0 + ∫ r in (0 : ℝ)..t, Real.exp (c * r) * f r) := by
-    intro t
-    simp only [variationOfConstants, sub_zero, exp_smul_neg_smul_id_apply,
-      ContinuousLinearMap.id_apply]
-    rw [mul_add, ← intervalIntegral.integral_const_mul]
-    congr 1
-    refine intervalIntegral.integral_congr fun r _ => ?_
-    rw [← mul_assoc, ← Real.exp_add]
-    ring_nf
-  have hT' := hsol.2 T ⟨hT, le_rfl⟩
-  rw [hx T] at hT'
-  rw [hT']
-  congr 1
-  refine intervalIntegral.integral_congr fun r _ => ?_
-  simp only [smul_apply, ContinuousLinearMap.id_apply, smul_eq_mul, hx r]
-  ring
-
--- Translation of an integral over a ray.
-private theorem integral_Ioi_comp_add (f : ℝ → ℝ) (t r : ℝ) :
-    ∫ q in Ioi r, f (t + q) = ∫ q in Ioi (t + r), f q := by
-  have h1 : ∫ q in Ioi r, f (t + q) = ∫ q, (Ioi (t + r)).indicator f (q + t) := by
-    rw [← integral_indicator measurableSet_Ioi]
-    congr 1
-    funext q
-    by_cases hq : r < q
-    · rw [indicator_of_mem (show q ∈ Ioi r from hq),
-        indicator_of_mem (show q + t ∈ Ioi (t + r) by simp only [Set.mem_Ioi]; linarith), add_comm]
-    · rw [indicator_of_notMem (show q ∉ Ioi r from hq),
-        indicator_of_notMem (show q + t ∉ Ioi (t + r) by simp only [Set.mem_Ioi]; linarith)]
-  rw [h1, integral_add_right_eq_self (μ := volume) ((Ioi (t + r)).indicator f) t,
-    integral_indicator measurableSet_Ioi]
 
 /-! ### The bounded solution of the HJB equation -/
 
@@ -1857,7 +1781,6 @@ private theorem ae_hasDerivAt_of_fixed (hb : Measurable b) (hb0 : ∀ r, 0 ≤ b
 
 end Solution
 
-
 -- For a measurable `0 ≤ b ≤ L` and `k > 0`, a solution of the fixed-point equation is in
 -- integral form: `w T = w 0 + ∫₀ᵀ (k w - g)`.
 private theorem integral_form_of_fixed {c p α L k : ℝ} {b : ℝ → ℝ} (hb : Measurable b)
@@ -1888,8 +1811,9 @@ private theorem integral_form_of_fixed {c p α L k : ℝ} {b : ℝ → ℝ} (hb 
       A + ∫ r in (0 : ℝ)..x, -(Real.exp (-k * r) * g r) := by
     intro x; rw [intervalIntegral.integral_neg]; ring
   have hw0 : w 0 = A := by rw [hwt 0]; simp
-  rw [hwt T, hJ, hE T, integral_form_mul ((by fun_prop : Continuous fun r =>
-    k * Real.exp (k * r)).intervalIntegrable 0 T) (hii T), one_mul, hw0]
+  rw [hwt T, hJ, hE T, MathlibExt.Analysis.ODE.Caratheodory.add_integral_mul_add_integral _ _
+    ((by fun_prop : Continuous fun r => k * Real.exp (k * r)).intervalIntegrable 0 T) (hii T),
+    one_mul, hw0]
   congr 1
   refine intervalIntegral.integral_congr fun r _ => ?_
   rw [show hjbRhs c p α L b r (w r) = g r from rfl, ← hE r, ← hJ r, hwt r]
@@ -1900,6 +1824,11 @@ private theorem integral_form_of_fixed {c p α L k : ℝ} {b : ℝ → ℝ} (hb 
 
 -- The feedback law with activity `u t` for a susceptible and isolation otherwise.
 def susceptibleFeedback (u : ℝ → ℝ) : ℝ → AgentState → ℝ := fun t x => if x = .s then u t else 0
+
+-- The stationary feedback law `isolatingLaw c` is the susceptible feedback law with constant
+-- activity `c`.
+theorem isolatingLaw_eq_susceptibleFeedback (c : ℝ) :
+    isolatingLaw c = susceptibleFeedback (fun _ => c) := rfl
 
 theorem isFeedbackLaw_susceptibleFeedback {u : ℝ → ℝ} (hu : Measurable u) (hu0 : ∀ t, 0 ≤ u t)
     (hu1 : ∀ t, u t ≤ 1) : IsFeedbackLaw (susceptibleFeedback u) where
@@ -1916,10 +1845,8 @@ private noncomputable def feedbackWeights (m : AgentParams) (β u : ℝ → ℝ)
     (t : ℝ) : AgentState → ℝ :=
   let h : ℝ → ℝ := fun r => m.baselineRate + m.rateSA * β r * u r
   let S : ℝ → ℝ := fun r => p₀ .s * Real.exp (-∫ q in (0 : ℝ)..r, h q)
-  let A : ℝ → ℝ := fun r => Real.exp (-((m.rateAI + m.rateAR) * r)) *
-    (p₀ .a + ∫ q in (0 : ℝ)..r, Real.exp ((m.rateAI + m.rateAR) * q) * (h q * S q))
-  let I : ℝ → ℝ := fun r => Real.exp (-((m.rateIR + m.rateID) * r)) *
-    (p₀ .i + ∫ q in (0 : ℝ)..r, Real.exp ((m.rateIR + m.rateID) * q) * (m.rateAI * A q))
+  let A : ℝ → ℝ := relaxation (m.rateAI + m.rateAR) (fun q => h q * S q) (p₀ .a)
+  let I : ℝ → ℝ := relaxation (m.rateIR + m.rateID) (fun q => m.rateAI * A q) (p₀ .i)
   fun x => match x with
     | .s => S t
     | .a => A t
@@ -1958,29 +1885,21 @@ theorem exists_law_susceptibleFeedback (m : AgentParams) {β u : ℝ → ℝ} (h
   have hS0 : ∀ r, 0 ≤ S r := fun r => mul_nonneg (hp₀ _) (Real.exp_pos _).le
   have hfi : ∀ a b, IntervalIntegrable (fun r => h r * S r) volume a b := fun a b =>
     (hhi a b).mul_continuousOn hSc.continuousOn
-  set A : ℝ → ℝ := fun r => Real.exp (-((m.rateAI + m.rateAR) * r)) *
-    (p₀ .a + ∫ q in (0 : ℝ)..r, Real.exp ((m.rateAI + m.rateAR) * q) * (h q * S q)) with hA
-  have hAc : Continuous A := by
-    rw [hA]
-    refine (by fun_prop : Continuous fun r => Real.exp (-((m.rateAI + m.rateAR) * r))).mul
-      (continuous_const.add (intervalIntegral.continuous_primitive (fun a b => ?_) 0))
-    exact (hfi a b).continuousOn_mul (by fun_prop : Continuous fun q =>
-      Real.exp ((m.rateAI + m.rateAR) * q)).continuousOn
-  have hA0 : ∀ r, 0 ≤ r → 0 ≤ A r := fun r hr => mul_nonneg (Real.exp_pos _).le
-    (add_nonneg (hp₀ _) (intervalIntegral.integral_nonneg hr fun q _ =>
-      mul_nonneg (Real.exp_pos _).le (mul_nonneg (hh0 q) (hS0 q))))
-  set I : ℝ → ℝ := fun r => Real.exp (-((m.rateIR + m.rateID) * r)) *
-    (p₀ .i + ∫ q in (0 : ℝ)..r, Real.exp ((m.rateIR + m.rateID) * q) * (m.rateAI * A q))
-    with hI
-  have hIc : Continuous I := by
-    rw [hI]
-    exact (by fun_prop : Continuous fun r => Real.exp (-((m.rateIR + m.rateID) * r))).mul
-      (continuous_const.add (intervalIntegral.continuous_primitive (fun a b =>
-        ((by fun_prop : Continuous fun q => Real.exp ((m.rateIR + m.rateID) * q)).mul
-          (continuous_const.mul hAc)).intervalIntegrable a b) 0))
-  have hI0 : ∀ r, 0 ≤ r → 0 ≤ I r := fun r hr => mul_nonneg (Real.exp_pos _).le
-    (add_nonneg (hp₀ _) (intervalIntegral.integral_nonneg hr fun q hq =>
-      mul_nonneg (Real.exp_pos _).le (mul_nonneg m.rateAI_nonneg (hA0 q hq.1))))
+  set A : ℝ → ℝ := relaxation (m.rateAI + m.rateAR) (fun q => h q * S q) (p₀ .a) with hA
+  have hAc : Continuous A := continuous_relaxation _ hfi
+  have hA0 : ∀ r, 0 ≤ r → 0 ≤ A r := fun r hr => by
+    simp only [hA, relaxation]
+    exact add_nonneg (mul_nonneg (hp₀ _) (Real.exp_pos _).le)
+      (intervalIntegral.integral_nonneg hr fun q _ =>
+        mul_nonneg (Real.exp_pos _).le (mul_nonneg (hh0 q) (hS0 q)))
+  set I : ℝ → ℝ := relaxation (m.rateIR + m.rateID) (fun q => m.rateAI * A q) (p₀ .i) with hI
+  have hIc : Continuous I :=
+    continuous_relaxation _ fun a b => (continuous_const.mul hAc).intervalIntegrable a b
+  have hI0 : ∀ r, 0 ≤ r → 0 ≤ I r := fun r hr => by
+    simp only [hI, relaxation]
+    exact add_nonneg (mul_nonneg (hp₀ _) (Real.exp_pos _).le)
+      (intervalIntegral.integral_nonneg hr fun q hq =>
+        mul_nonneg (Real.exp_pos _).le (mul_nonneg m.rateAI_nonneg (hA0 q hq.1)))
   have hρ : ∀ t, feedbackWeights m β u p₀ t = fun x => match x with
       | .s => S t
       | .a => A t
@@ -2010,7 +1929,7 @@ theorem exists_law_susceptibleFeedback (m : AgentParams) {β u : ℝ → ℝ} (h
         mul_nonneg m.rateID_nonneg (hI0 q hq.1))
   have h0 : ∀ x, feedbackWeights m β u p₀ 0 x = p₀ x := by
     intro x
-    cases x <;> simp [hρ, hS, hA, hI]
+    cases x <;> simp [hρ, hS, hA, hI, relaxation]
   have hfb : ∀ t x, susceptibleFeedback u t x * feedbackWeights m β u p₀ t x =
       if x = .s then u t * S t else 0 := by
     intro t x; cases x <;> simp [susceptibleFeedback, hρ]
@@ -2022,7 +1941,9 @@ theorem exists_law_susceptibleFeedback (m : AgentParams) {β u : ℝ → ℝ} (h
   · exact mul_le_of_le_one_left (hnn t ht x)
       ((isFeedbackLaw_susceptibleFeedback hu hu0 hu1).le_one t x)
   · -- the susceptible equation
-    have key := ProbabilityTheory.integral_mul_exp_neg_integral (hazard := h) (hhi 0 t)
+    have key : ∫ τ in (0 : ℝ)..t, h τ * Real.exp (-∫ q in (0 : ℝ)..τ, h q) =
+        1 - Real.exp (-∫ q in (0 : ℝ)..t, h q) := by
+      linarith [ProbabilityTheory.exp_neg_integral_eq_one_sub_integral (hhi 0 t)]
     simp only [hfb, ↓reduceIte, h0]
     change S t = p₀ .s - ∫ τ in (0 : ℝ)..t, (m.baselineRate * S τ + m.rateSA * β τ * (u τ * S τ))
     have : (fun τ => m.baselineRate * S τ + m.rateSA * β τ * (u τ * S τ)) =
@@ -2035,8 +1956,7 @@ theorem exists_law_susceptibleFeedback (m : AgentParams) {β u : ℝ → ℝ} (h
     simp only [hfb, ↓reduceIte, h0]
     change A t = p₀ .a + ∫ τ in (0 : ℝ)..t, (m.baselineRate * S τ + m.rateSA * β τ * (u τ * S τ) -
       (m.rateAI + m.rateAR) * A τ)
-    simp only [hA]
-    rw [voc_eq ht (f := fun τ => h τ * S τ) (fun t _ => hfi 0 t)]
+    rw [hA, relaxation_eq_add_integral _ ht (hfi 0 t)]
     congr 1
     refine intervalIntegral.integral_congr fun τ _ => ?_
     simp only [hh]
@@ -2044,9 +1964,8 @@ theorem exists_law_susceptibleFeedback (m : AgentParams) {β u : ℝ → ℝ} (h
   · -- the symptomatic equation
     rw [h0]
     change I t = p₀ .i + ∫ τ in (0 : ℝ)..t, (m.rateAI * A τ - (m.rateIR + m.rateID) * I τ)
-    simp only [hI]
-    rw [voc_eq ht (f := fun τ => m.rateAI * A τ)
-      (fun t _ => (continuous_const.mul hAc).intervalIntegrable 0 t)]
+    rw [hI, relaxation_eq_add_integral (P := fun q => m.rateAI * A q) _ ht
+      ((continuous_const.mul hAc).intervalIntegrable 0 t)]
   · simp only [hρ, intervalIntegral.integral_same, add_zero]
   · simp only [hρ, intervalIntegral.integral_same, add_zero]
   · exact funext h0
@@ -2054,8 +1973,8 @@ theorem exists_law_susceptibleFeedback (m : AgentParams) {β u : ℝ → ℝ} (h
 /-! ### Verification against the HJB solution -/
 
 -- The HJB fixed-point equation of a susceptible agent under the infectious activity `β` and the
--- constant reward `α`: `w t = ∫_{(t,∞)} e^{-k (r - t)} (η φ̄(a) + min 0 (λ β (φ̄(a) - w) - α)
--- + λ w)`, with `k = γ + η + λ`.
+-- constant reward `α`, with `L = λ^{SA}` and `k = γ + η + L`:
+-- `w t = ∫_{(t,∞)} e^{-k (r - t)} (η φ̄(a) + min 0 (L β r (φ̄(a) - w r) - α) + L w r) dr`.
 private def IsHJBSolution (m : AgentParams) (β : ℝ → ℝ) (α : ℝ) (w : ℝ →ᵇ ℝ) : Prop :=
   ∀ t, w t = hjbOp (m.baselineRate * phiBarA m) (phiBarA m) α m.rateSA
     (m.discount + m.baselineRate + m.rateSA) (fun r => m.rateSA * β r) w t
@@ -2108,7 +2027,8 @@ private theorem IsStateActivityLaw.susceptible_eq {m : AgentParams} {β : ℝ �
     intro T hT
     have hGi : IntervalIntegrable (fun r => -(η * ρ r .s + lsa * β r * μ r .s)) volume 0 T :=
       (h.intervalIntegrable_flux hβ hβb hT).neg
-    rw [hwT T hT, hsT T hT, integral_form_mul (hFi T) hGi]
+    rw [hwT T hT, hsT T hT,
+      MathlibExt.Analysis.ODE.Caratheodory.add_integral_mul_add_integral _ _ (hFi T) hGi]
     congr 1
     refine intervalIntegral.integral_congr fun r hr => ?_
     rw [uIcc_of_le hT] at hr
@@ -2255,7 +2175,7 @@ private theorem exists_isHJBSolution (m : AgentParams) {β : ℝ → ℝ} (hβ :
 -- The shift `r ↦ t + r`.
 private def shiftMap (t : ℝ) : C(ℝ, ℝ) := ⟨fun r => t + r, by fun_prop⟩
 
--- `w (t + ·)` solves the HJB equation of `β (t + ·)`.
+-- If `w` solves the HJB equation of `β`, then `w (t + ·)` solves that of `β (t + ·)`.
 private theorem IsHJBSolution.shift {m : AgentParams} {β : ℝ → ℝ} {α : ℝ} {w : ℝ →ᵇ ℝ}
     (hw : IsHJBSolution m β α w) (t : ℝ) :
     IsHJBSolution m (fun r => β (t + r)) α (w.compContinuous (shiftMap t)) := by
@@ -2263,9 +2183,13 @@ private theorem IsHJBSolution.shift {m : AgentParams} {β : ℝ → ℝ} {α : �
   change w (t + r) = _
   rw [hw (t + r)]
   unfold hjbOp
-  rw [← integral_Ioi_comp_add (fun q => Real.exp (-((m.discount + m.baselineRate + m.rateSA) *
-    (q - (t + r)))) * hjbRhs (m.baselineRate * phiBarA m) (phiBarA m) α m.rateSA
-      (fun r => m.rateSA * β r) q (w q)) t r]
+  -- translate the ray `(t + r, ∞)` to `(r, ∞)`
+  have htr := (measurePreserving_add_left volume t).setIntegral_preimage_emb
+    (measurableEmbedding_addLeft t) (fun q => Real.exp (-((m.discount + m.baselineRate +
+      m.rateSA) * (q - (t + r)))) * hjbRhs (m.baselineRate * phiBarA m) (phiBarA m) α m.rateSA
+        (fun r => m.rateSA * β r) q (w q)) (Ioi (t + r))
+  rw [Set.preimage_const_add_Ioi, add_sub_cancel_left] at htr
+  rw [← htr]
   refine setIntegral_congr_fun measurableSet_Ioi fun q _ => ?_
   simp only [hjbRhs, BoundedContinuousFunction.compContinuous_apply, shiftMap,
     ContinuousMap.coe_mk]
@@ -2290,7 +2214,10 @@ cost and the terminal cost are discounted from time `t`. The infimum of a set of
 empty or unbounded below is `0`.
 
 Source: Olmez et al., arXiv:2206.02222v1, Section III.A, equation (2) (the value function
-`v_t(x)`). -/
+`v_t(x)`). The source's (2) minimises over its admissible controls, adapted to the state, with
+the terminal term `e^{-γT} φ(X_T)`; here the infimum runs over all state–activity laws, and the
+terminal cost is discounted from `t`, as the source's `v_t(r) = φ̄(r)`, `v_t(d) = φ̄(d)` and
+Table I read. -/
 noncomputable def valueFunction (m : AgentParams) (β : ℝ → ℝ) (α : ℝ) (x : AgentState)
     (t : ℝ) : ℝ :=
   sInf (costs m (fun r => β (t + r)) (fun _ => α) (Pi.single x 1))
@@ -2474,8 +2401,8 @@ value; the source takes the optimal control to be unique, Section III.A and Rema
 Remark 4 (`β^crit`) and Proposition 2 in Section III.B (item 5). The source checks only that
 these controls attain the values: its Appendix A treats `β̄ < β^crit` and `β̄ > β^crit` by
 checking stationary solutions of the HJB equation, and Proposition 1's form of the threshold,
-`β̄ < ᾱ / (λ^{SA} φ̄(a))`, needs `λ^{SA} φ̄(a) > 0`. Standard; not stated in the cited source:
-the almost-everywhere form of the uniqueness and its proof, the failure of uniqueness at
+`β̄ < ᾱ / (λ^{SA} φ̄(a))`, needs `λ^{SA} φ̄(a) > 0`. Not stated in the cited source: the
+almost-everywhere form of the uniqueness and its proof, the failure of uniqueness at
 `α = κ`, where every activity of a susceptible agent that isolates its infected states is
 optimal, the general `c^h(a)`, `c^h(i)` and `λ^{AR}`, and the statement without the source's
 `φ̄(i) > 0`, `α > 0` and `β < 1`. -/
@@ -2598,15 +2525,15 @@ almost every time `> 0`.
 Source: Olmez et al., arXiv:2206.02222v1: Proposition 1 with Table I in Section III.A (item 1;
 the source omits its proof), Proposition 3 in Section IV.A with its proof in Appendix A (item 2,
 under `φ̄(i) > 0`: the optimal control `U^opt = 1`, resp. `0`, and its value; the appendix
-checks stationary solutions of the HJB equation for `β̄ < β̄^crit` and `β̄ > β̄^crit`), and
-Proposition 6 in Section V.A (item 3, the equilibrium `β_t = 0` for all `t ≥ 0`, as unique; the
-source omits its proof). Standard; not stated in the cited source: the precise sense of the HJB
-equation (integral form and an almost-everywhere derivative, for measurable `β`) and its proof,
-by a contraction fixed point and a verification argument; the almost-everywhere form of the
-uniqueness of the optimal activity, and its failure at `κ = α (γ + η)`; the form
-`κ < α (γ + η)` of the threshold, which needs no `λ^{SA} φ̄(a) > 0`; the uniqueness of the
-equilibrium almost everywhere, not for all `t`; and the statement with `η ≥ 0`, a general
-`c^h`, and without the source's `φ̄(i) > 0` and `β̄ ≤ 1`. -/
+checks stationary solutions of the HJB equation for `β̄ < β̄^crit` and `β̄ > β̄^crit`, through
+the comparison of `λ^{SA} β̄ γ φ̄(a)` with `α (γ + η)`), and Proposition 6 in Section V.A
+(item 3, the equilibrium `β_t = 0` for all `t ≥ 0`, as unique; the source omits its proof). Not
+stated in the cited source: the precise sense of the HJB equation (integral form and an
+almost-everywhere derivative, for measurable `β`) and its proof, by a contraction fixed point
+and a verification argument; the almost-everywhere uniqueness of the optimal activity, and its
+failure at `κ = α (γ + η)`; the threshold `κ < α (γ + η)` without `λ^{SA} φ̄(a) > 0`; the
+uniqueness of the equilibrium almost everywhere, not for all `t`; and the statement with
+`η ≥ 0`, a general `c^h`, and without the source's `φ̄(i) > 0` and `β̄ ≤ 1`. -/
 theorem critical_transmission_level (m : AgentParams) {α : ℝ} (hα : α < 1) :
     (∀ β : ℝ → ℝ, Measurable β → (∀ t, 0 ≤ t → 0 ≤ β t ∧ β t ≤ 1) →
       (∀ t, 0 ≤ t →
