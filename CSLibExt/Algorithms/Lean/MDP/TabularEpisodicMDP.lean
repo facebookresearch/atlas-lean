@@ -47,11 +47,18 @@ law of `(x_h, …, x_H)`, built by binding the stage kernels.
   `V_h^⋆(x) = max_a Q_h^⋆(x, a)`, and every policy greedy for `Q^⋆` at every stage attains
   `V_h^⋆(x)` at every stage `h` and state `x`.
 
-The optimality proofs run the Q-value `qValue`, the Bellman optimality operator `bellman` and the
-greedy policy `greedy` of the stage Markov decision process `MDP.ofPMF (M.reward h) (M.trans h)`,
-undiscounted, with `qValue_mono` and `qValue_greedy`. `exists_value_eq_optimalValue` gives a policy
-optimal at every stage when there is an action, and `isStationary_iff` says that a process is
-stationary exactly when its rewards and transition probabilities do not depend on the stage.
+## Implementation notes
+
+The values are finite sums over the sequences of states, of their probability under the trajectory
+law times their return; `value_eq_expect` identifies them with the expectation `PMF.expect` for
+every σ-algebra on the states in which singletons are measurable. The optimality proofs run the
+Q-value `qValue`, the Bellman optimality operator `bellman` and the greedy policy `greedy` of the
+Markov decision process `MDP.ofPMF (M.reward h) (M.trans h)` of each stage, undiscounted, with
+`qValue_mono` and `qValue_greedy`. `exists_value_eq_optimalValue` gives a policy optimal at every
+stage when there is an action, `isStationary_iff` says that a process is stationary exactly when
+its rewards and transition probabilities do not depend on the stage, and
+`optimalValue_eq_finiteHorizonValue` identifies the optimal values of a stationary process with the
+finite-horizon values `FiniteHorizon.finiteHorizonValue` of its Markov decision process.
 
 ## References
 
@@ -60,9 +67,6 @@ stationary exactly when its rewards and transition probabilities do not depend o
 * M. G. Azar, I. Osband and R. Munos, *Minimax Regret Bounds for Reinforcement Learning*,
   Proceedings of the 34th International Conference on Machine Learning (ICML 2017), PMLR 70,
   Section 2 and Assumption 1.
-* O. D. Domingues, P. Ménard, E. Kaufmann and M. Valko, *Episodic Reinforcement Learning in Finite
-  MDPs: Minimax Lower Bounds Revisited*, Proceedings of the 32nd International Conference on
-  Algorithmic Learning Theory (ALT 2021), PMLR 132, Section 2.
 -/
 
 @[expose] public section
@@ -83,9 +87,10 @@ variable {S A : Type*} [Countable S] [Finite A] {H : ℕ} (M : CountableEpisodic
 decision process on a countable set of states $\mathcal{S}$ and a finite set of actions
 $\mathcal{A}$ with horizon $H$, with rewards $r_h : \mathcal{S} \times \mathcal{A} \to [0, 1]$ and
 transition probabilities $P_h(\cdot \mid x, a)$ at its stages $h$. Then $M$ is stationary, or
-time-homogeneous, if there is one Markov decision process on $\mathcal{S}$ and $\mathcal{A}$, with
-reward $r$ and transition probabilities $P$, that is the Markov decision process of every stage:
-$r_h = r$ and $P_h = P$ for every stage $h$.
+time-homogeneous, if one Markov decision process on $\mathcal{S}$ and $\mathcal{A}$, with a reward
+$r(x, a)$ and transition probabilities $P(x, a, y)$ in $\mathbb{R}$, is the Markov decision process
+of every stage: $r_h(x, a) = r(x, a)$ and $P_h(y \mid x, a) = P(x, a, y)$ for every stage $h$, all
+states $x, y$ and every action $a$.
 
 Source: C. Jin, Z. Allen-Zhu, S. Bubeck and M. I. Jordan, *Is Q-learning Provably Efficient?*,
 NeurIPS 2018, footnote 2 ($P_1 = \dots = P_H$); M. G. Azar, I. Osband and R. Munos, *Minimax
@@ -163,8 +168,7 @@ $$
 the expectation of the return $\sum_{h'=h}^{H-1} r_{h'}(x_{h'}, \pi_{h'}(x_{h'}))$ under the joint
 law of the states $(x_h, \dots, x_H)$ that $\pi$ generates from $x_h = x$, where
 $x_{h'+1} \sim P_{h'}(\cdot \mid x_{h'}, \pi_{h'}(x_{h'}))$: the finite sum, over the sequences of
-states, of their probability times their return. At $h = H$ the return is an empty sum and
-$V_H^\pi(x) = 0$.
+states, of their probability times their return. At $h = H$ the sum in the return is empty.
 
 Stages are numbered from $0$: $V_h^\pi$ here is $V_{h+1}^\pi$ when the stages are numbered
 $1, \dots, H$, and $V_H^\pi$ is $V_{H+1}^\pi$.
@@ -213,9 +217,9 @@ $$
 V_h^\star(x) = \sup_\pi V_h^\pi(x),
 $$
 
-the supremum over the finitely many deterministic Markov policies, so a maximum; when there is
-no such policy (a state and a stage, but no action), it is $0$, the value of an empty supremum
-of real numbers in Lean.
+the supremum over the finitely many deterministic Markov policies; when there is no such policy
+(a state and a stage, but no action), it is $0$, the value of an empty supremum of real numbers
+in Lean.
 
 Stages are numbered from $0$: $V_h^\star$ here is $V_{h+1}^\star$ when the stages are numbered
 $1, \dots, H$.
@@ -238,15 +242,14 @@ $$
 Q_h^\star(x, a) = \sup_\pi Q_h^\pi(x, a),
 $$
 
-the maximum over the finitely many deterministic Markov policies, of which there is one, as
-there is an action.
+the supremum over the finitely many deterministic Markov policies.
 
 Stages are numbered from $0$: $Q_h^\star$ here is $Q_{h+1}^\star$ when the stages are numbered
 $1, \dots, H$.
 
 Source: C. Jin, Z. Allen-Zhu, S. Bubeck and M. I. Jordan, *Is Q-learning Provably Efficient?*,
-NeurIPS 2018, Section 2, which defines $Q_h^\star$ as $r_h + P_h V_{h+1}^\star$, the form
-`optimalValue_bellman` proves. -/
+NeurIPS 2018, Section 2, Eq. (2.1), which defines $Q_h^\star$ as $r_h + P_h V_{h+1}^\star$ instead,
+and $V_h^\star$ as the supremum of the values over the policies. -/
 noncomputable def optimalActionValue (h : Fin H) (x : S) (a : A) : ℝ :=
   ⨆ π : Fin H → S → A, M.actionValue π h x a
 
@@ -314,9 +317,11 @@ private theorem pathValue_succ (k h : ℕ) (hk : h + (k + 1) = H) (x : S) :
   rw [trajectoryLaw, PMF.expect_bind]
   simp_rw [PMF.expect_map, Function.comp_def, trajectoryReturn_cons, expect_const_add]
 
+-- `V_H^π ≡ 0`.
 theorem value_last (x : S) : M.value π (Fin.last H) x = 0 :=
   (pathValue_congr π (by simp) H _ (by simp) x).trans (pathValue_zero π H _ x)
 
+-- `Q_h^π = r_h + P_h V_{h+1}^π`.
 theorem actionValue_eq (h : Fin H) (x : S) (a : A) :
     M.actionValue π h x a =
       M.reward h x a + ∑ y, (M.trans h x a y).toReal * M.value π h.succ y := by
@@ -326,12 +331,14 @@ theorem actionValue_eq (h : Fin H) (x : S) (a : A) :
   rw [PMF.expect_bind]
   rfl
 
+-- `V_h^π(x) = Q_h^π(x, π_h(x))`.
 theorem value_castSucc (h : Fin H) (x : S) :
     M.value π h.castSucc x = M.actionValue π h x (π h x) := by
   rw [actionValue_eq]
   exact (pathValue_congr π (k' := H - (h + 1) + 1) (by simp; omega) h _ (by omega) x).trans
     (pathValue_succ π _ h _ x)
 
+-- `0 ≤ V_h^π ≤ H - h`.
 theorem value_mem_Icc (h : Fin (H + 1)) (x : S) :
     M.value π h x ∈ Set.Icc (0 : ℝ) (H - h) := by
   let := (⊤ : MeasurableSpace S)
@@ -354,10 +361,12 @@ private theorem qValue_stage (h : Fin H) (V : S → ℝ) (x : S) (a : A) :
       M.reward h x a + ∑ y, (M.trans h x a y).toReal * V y := by
   simp [qValue, MDP.ofPMF]
 
+-- `V_h^π ≤ V_h^⋆`.
 theorem value_le_optimalValue (π : Fin H → S → A) (h : Fin (H + 1)) (x : S) :
     M.value π h x ≤ M.optimalValue h x :=
   le_ciSup (Finite.bddAbove_range fun π : Fin H → S → A => M.value π h x) π
 
+-- `V_H^⋆ ≡ 0`.
 theorem optimalValue_last (x : S) : M.optimalValue (Fin.last H) x = 0 := by
   simp only [optimalValue, value_last]
   exact Real.iSup_const_zero
@@ -389,6 +398,7 @@ theorem exists_value_eq_optimalValue [Nonempty A] :
   have := Fintype.ofFinite A
   exact ⟨optimalPolicy M, value_optimalPolicy⟩
 
+-- `Q_h^⋆ = r_h + P_h V_{h+1}^⋆`.
 theorem optimalActionValue_eq (h : Fin H) (x : S) (a : A) :
     M.optimalActionValue h x a =
       M.reward h x a + ∑ y, (M.trans h x a y).toReal * M.optimalValue h.succ y := by
@@ -404,6 +414,7 @@ theorem optimalActionValue_eq (h : Fin H) (x : S) (a : A) :
     simp_rw [value_optimalPolicy]
     exact le_rfl
 
+-- `V_h^⋆(x) = max_a Q_h^⋆(x, a)`, both sides `0` when there is no action.
 theorem optimalValue_castSucc (h : Fin H) (x : S) :
     M.optimalValue h.castSucc x = ⨆ a, M.optimalActionValue h x a := by
   rcases isEmpty_or_nonempty A with hA | hA
@@ -414,6 +425,7 @@ theorem optimalValue_castSucc (h : Fin H) (x : S) :
     simp_rw [value_optimalPolicy, optimalActionValue_eq, ← qValue_stage]
     rw [optimalPolicy, qValue_greedy, bellman, Finset.sup'_univ_eq_ciSup]
 
+-- A policy greedy for `Q^⋆` at every stage attains `V^⋆` at every stage and state.
 theorem value_eq_optimalValue_of_greedy (π : Fin H → S → A)
     (hπ : ∀ h x a, M.optimalActionValue h x a ≤ M.optimalActionValue h x (π h x))
     (h : Fin (H + 1)) (x : S) : M.value π h x = M.optimalValue h x := by
@@ -426,6 +438,27 @@ theorem value_eq_optimalValue_of_greedy (π : Fin H → S → A)
       optimalValue_castSucc]
     exact le_antisymm (le_ciSup (Finite.bddAbove_range fun a => M.optimalActionValue h x a) _)
       (ciSup_le (hπ h x))
+
+-- With an action, `V_h^⋆` is the Bellman optimality operator of the Markov decision process of
+-- stage `h`, undiscounted, applied to `V_{h+1}^⋆`.
+theorem optimalValue_castSucc_eq_bellman [Fintype A] [Nonempty A] (h : Fin H) (x : S) :
+    M.optimalValue h.castSucc x =
+      bellman (MDP.ofPMF (M.reward h) (M.trans h)) 1 (M.optimalValue h.succ) x := by
+  rw [← value_optimalPolicy, value_castSucc, actionValue_eq, ← qValue_stage,
+    show M.value (optimalPolicy M) h.succ = M.optimalValue h.succ from
+      funext (value_optimalPolicy h.succ), optimalPolicy, qValue_greedy]
+
+-- For a stationary process whose stages are all the Markov decision process `M₀`, the optimal
+-- value at stage `h` is the undiscounted finite-horizon value of `M₀` with `H - h` steps left.
+theorem optimalValue_eq_finiteHorizonValue [Fintype A] [Nonempty A] {M₀ : MDP S A ℝ}
+    (hM₀ : ∀ h, MDP.ofPMF (M.reward h) (M.trans h) = M₀) (h : Fin (H + 1)) (x : S) :
+    M.optimalValue h x = FiniteHorizon.finiteHorizonValue M₀ 1 (H - h) x := by
+  induction h using Fin.reverseInduction generalizing x with
+  | last => simp [optimalValue_last, FiniteHorizon.finiteHorizonValue_zero]
+  | cast h ih =>
+    rw [optimalValue_castSucc_eq_bellman, hM₀, Fin.val_castSucc,
+      show H - (h : ℕ) = H - (h + 1) + 1 by omega, FiniteHorizon.finiteHorizonValue_succ]
+    exact congrFun (congrArg (bellman M₀ 1) (funext ih)) x
 
 end Optimality
 
