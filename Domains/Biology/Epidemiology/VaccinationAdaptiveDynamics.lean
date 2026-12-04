@@ -318,13 +318,13 @@ private theorem fold_max {G : ℝ → ℝ} {c δ₀ : ℝ} (hδ₀ : 0 < δ₀)
     linarith [hμ.1]
 
 
--- Proof-only: let `F₀` and `B` be `C²` with `F₀ c = 0`, `F₀'(c) = 0`, `B c ≠ 0` and
--- `F₀''(c) B(c) < 0`. For every `δ₀ > 0` there are `δ ∈ (0, δ₀]` and `η > 0` such that `c` is the
--- only zero of `F₀` in `(c - δ, c + δ)` and, for `0 < |μ| < η`, `F₀ - μ B` has there exactly two
--- zeros, one on each side of `c` and with derivatives of opposite signs, when
--- `μ F₀''(c) B(c) > 0`, and none when `μ F₀''(c) B(c) < 0`.
+-- Proof-only: let `F₀` and `B` be `C²` with `F₀ c = 0`, `F₀'(c) = 0` and `F₀''(c) B(c) < 0`. For
+-- every `δ₀ > 0` there are `δ ∈ (0, δ₀]` and `η > 0` such that `c` is the only zero of `F₀` in
+-- `(c - δ, c + δ)` and, for `0 < |μ| < η`, `F₀ - μ B` has there exactly two zeros, one on each
+-- side of `c` and with derivatives of opposite signs, when `μ F₀''(c) B(c) > 0`, and none when
+-- `μ F₀''(c) B(c) < 0`.
 private theorem saddleNode_neg {F₀ B : ℝ → ℝ} {c δ₀ : ℝ} (hδ₀ : 0 < δ₀) (hF : ContDiff ℝ 2 F₀)
-    (hB : ContDiff ℝ 2 B) (h0 : F₀ c = 0) (h1 : deriv F₀ c = 0) (hBc : B c ≠ 0)
+    (hB : ContDiff ℝ 2 B) (h0 : F₀ c = 0) (h1 : deriv F₀ c = 0)
     (hK : deriv (deriv F₀) c * B c < 0) :
     ∃ δ, 0 < δ ∧ δ ≤ δ₀ ∧ ∃ η > 0, {x ∈ Ioo (c - δ) (c + δ) | F₀ x = 0} = {c} ∧
       ∀ μ, |μ| < η → μ ≠ 0 →
@@ -333,6 +333,7 @@ private theorem saddleNode_neg {F₀ B : ℝ → ℝ} {c δ₀ : ℝ} (hδ₀ : 
           deriv (fun y => F₀ y - μ * B y) a * deriv (fun y => F₀ y - μ * B y) b < 0) ∧
         (μ * (deriv (deriv F₀) c * B c) < 0 →
           {x ∈ Ioo (c - δ) (c + δ) | F₀ x - μ * B x = 0} = ∅) := by
+  have hBc : B c ≠ 0 := fun h => by rw [h, mul_zero] at hK; exact lt_irrefl _ hK
   have hC2F : ContDiff ℝ (1 + 1) F₀ := hF
   have hC2B : ContDiff ℝ (1 + 1) B := hB
   have hFd := hF.differentiable two_ne_zero
@@ -466,11 +467,12 @@ private theorem saddleNode {F₀ B : ℝ → ℝ} {c δ₀ : ℝ} (hδ₀ : 0 < 
         (μ * (deriv (deriv F₀) c * B c) < 0 →
           {x ∈ Ioo (c - δ) (c + δ) | F₀ x - μ * B x = 0} = ∅) := by
   rcases (mul_ne_zero h2 hBc).lt_or_gt with hK | hK
-  · exact saddleNode_neg hδ₀ hF hB h0 h1 hBc hK
+  · exact saddleNode_neg hδ₀ hF hB h0 h1 hK
   have hd1 : deriv (fun y => -F₀ y) = fun y => -deriv F₀ y := funext fun y => deriv.fun_neg
   have hd2 : deriv (deriv fun y => -F₀ y) c = -deriv (deriv F₀) c := by rw [hd1, deriv.fun_neg]
-  obtain ⟨δ, hδ, hδle, η, hη, hsingle, h⟩ := saddleNode_neg (F₀ := fun y => -F₀ y) hδ₀ hF.neg hB
-    (by simp [h0]) (by rw [hd1]; simp [h1]) hBc (by rw [hd2]; linarith)
+  obtain ⟨δ, hδ, hδle, η, hη, hsingle, h⟩ :=
+    saddleNode_neg (F₀ := fun y => -F₀ y) (c := c) hδ₀ hF.neg hB (by simp [h0])
+      (by rw [hd1]; simp [h1]) (by rw [hd2]; linarith)
   have hset : ∀ μ, {x ∈ Ioo (c - δ) (c + δ) | -F₀ x - -μ * B x = 0} =
       {x ∈ Ioo (c - δ) (c + δ) | F₀ x - μ * B x = 0} := fun μ =>
     Set.ext fun x => and_congr_right fun _ => by constructor <;> intro h <;> linarith
@@ -897,7 +899,8 @@ theorem deriv_nonpos {p : ℝ} (hp : p ∈ Icc (0 : ℝ) 1) (hd : Differentiable
   rw [← hd.derivWithin ((uniqueDiffOn_Icc zero_lt_one) p hp)]
   exact hπ.antitoneOn.derivWithin_nonpos
 
--- Where a differentiable risk function vanishes, `π'(q) (1 - q) = 0`.
+-- At a point `q ∈ [0, 1]` where a risk function vanishes and is differentiable,
+-- `π'(q) (1 - q) = 0`.
 theorem deriv_mul_eq_zero {q : ℝ} (hq : q ∈ Icc (0 : ℝ) 1) (hq0 : π q = 0)
     (hd : DifferentiableAt ℝ π q) : deriv π q * (1 - q) = 0 := by
   rcases eq_or_lt_of_le hq.2 with h | h
@@ -1101,11 +1104,13 @@ theorem adaptiveField_le (hε : 0 ≤ ε) {x y : ℝ} (hx : x ∈ Icc (0 : ℝ) 
 -- Item 2, existence and uniqueness: for a convex `C¹` risk function, `0 < r < 1` and `ε ≥ 0`, the
 -- field has exactly one zero `P₀` in `[0, 1]`; it lies in `(0, p*)`, the field is positive on
 -- `[0, P₀)` and negative on `(P₀, 1]`.
+omit hd in
 theorem existsUnique_adaptiveField_eq_zero (hC : ContDiff ℝ 1 π) (hr : r ∈ Ioo 0 1)
     (hε : 0 ≤ ε) : ∃ P₀ ∈ Ioo 0 pstar, adaptiveField r ε π P₀ = 0 ∧
       (∀ P ∈ Icc (0 : ℝ) 1, adaptiveField r ε π P = 0 → P = P₀) ∧
       ∀ P ∈ Icc (0 : ℝ) 1, (P < P₀ → 0 < adaptiveField r ε π P) ∧
         (P₀ < P → adaptiveField r ε π P < 0) := by
+  have hd : Differentiable ℝ π := hC.differentiable one_ne_zero
   obtain ⟨P₀, hP₀, h0⟩ := hπ.exists_adaptiveField_eq_zero hC hr hε
   have hP₀' : P₀ ∈ Icc (0 : ℝ) 1 := ⟨hP₀.1.le, hP₀.2.le.trans hπ.pstar_le_one⟩
   have hpos₀ := (hπ.mem_Ioo_of_adaptiveField_eq_zero hd hr hε hP₀' h0).2
@@ -1126,24 +1131,22 @@ theorem existsUnique_adaptiveField_eq_zero (hC : ContDiff ℝ 1 π) (hr : r ∈ 
   · exact heq
   · linarith [(hsign P hP).2 hgt]
 
--- For a `C²` function `π` that is convex on `[0, 1]`, `π'' ≥ 0` on `[0, 1]`.
-omit hπ in
-theorem deriv_deriv_nonneg (hC : ContDiff ℝ 2 π) {p : ℝ} (hp : p ∈ Icc (0 : ℝ) 1) :
-    0 ≤ deriv (deriv π) p := by
-  have hC' : ContDiff ℝ (1 + 1) π := hC
-  have hd' : DifferentiableAt ℝ (deriv π) p := (hC'.deriv'.differentiable one_ne_zero) p
-  rw [← hd'.derivWithin ((uniqueDiffOn_Icc zero_lt_one) p hp)]
-  exact (hconv.monotoneOn_deriv fun z _ => hd z).derivWithin_nonneg
-
 -- Item 2, stability: for a convex `C²` risk function, `0 < r < 1` and `ε ≥ 0`, the field has a
 -- negative derivative at each of its zeros in `[0, 1]`.
+omit hd in
 theorem deriv_adaptiveField_neg (hC : ContDiff ℝ 2 π) (hr : r ∈ Ioo 0 1) (hε : 0 ≤ ε) {P : ℝ}
     (hP : P ∈ Icc (0 : ℝ) 1) (h0 : adaptiveField r ε π P = 0) :
     deriv (adaptiveField r ε π) P < 0 := by
+  have hC' : ContDiff ℝ (1 + 1) π := hC
+  have hd : Differentiable ℝ π := hC.differentiable two_ne_zero
   obtain ⟨hP', hpos⟩ := hπ.mem_Ioo_of_adaptiveField_eq_zero hd hr hε hP h0
   rw [(hasDerivAt_adaptiveField r ε hC P).deriv]
   have h1 := hπ.deriv_neg_of_pos hconv hd hP hpos
-  have h2 := deriv_deriv_nonneg hconv hd hC hP
+  -- Convexity makes `π'` monotone on `[0, 1]`, so `π'' ≥ 0` there.
+  have h2 : 0 ≤ deriv (deriv π) P := by
+    have hd' : DifferentiableAt ℝ (deriv π) P := (hC'.deriv'.differentiable one_ne_zero) P
+    rw [← hd'.derivWithin ((uniqueDiffOn_Icc zero_lt_one) P hP)]
+    exact (hconv.monotoneOn_deriv fun z _ => hd z).derivWithin_nonneg
   have h3 : 0 < 1 - P := by linarith [hP'.2, hπ.pstar_le_one]
   nlinarith [mul_nonneg (mul_nonneg hε h2) h3.le]
 
@@ -1329,6 +1332,7 @@ theorem lt_of_lt_ε (hr : r ∈ Ioo 0 1) {ε₁ ε₂ P₁ P₂ : ℝ} (hε₁ :
 -- has `π(P₁) - ε π'(P₁) (1 - P₁) = 1`; it lies in `[0, p*)`, it is `0` exactly when `ε = 0`, every
 -- zero in `[0, 1]` of the field for `0 < r < 1` exceeds it, and those for `r` close to `1` are
 -- within any `δ > 0` above it.
+omit hd in
 theorem limit_r_one (hC : ContDiff ℝ 1 π) (hε : 0 ≤ ε) :
     ∃ P₁ ∈ Ico 0 pstar, π P₁ - ε * deriv π P₁ * (1 - P₁) = 1 ∧
       (∀ P ∈ Icc (0 : ℝ) 1, π P - ε * deriv π P * (1 - P) = 1 → P = P₁) ∧
@@ -1336,6 +1340,7 @@ theorem limit_r_one (hC : ContDiff ℝ 1 π) (hε : 0 ≤ ε) :
       (∀ r ∈ Ioo (0 : ℝ) 1, ∀ P ∈ Icc (0 : ℝ) 1, adaptiveField r ε π P = 0 → P₁ < P) ∧
       ∀ δ > 0, ∃ r₁ ∈ Ioo (0 : ℝ) 1, ∀ r ∈ Ioo r₁ 1, ∀ P ∈ Icc (0 : ℝ) 1,
         adaptiveField r ε π P = 0 → P < P₁ + δ := by
+  have hd : Differentiable ℝ π := hC.differentiable one_ne_zero
   -- `g = f₀`, the field at `r = 0`.
   have hg : ∀ P, π P - ε * deriv π P * (1 - P) = adaptiveField 0 ε π P := fun P => by
     rw [adaptiveField_eq 0 ε (hd P)]; ring
@@ -1406,13 +1411,15 @@ theorem limit_r_one (hC : ContDiff ℝ 1 π) (hε : 0 ≤ ε) :
 -- No bounds independent of `r` and `ε`: for a convex `C¹` risk function with `π > 0` on
 -- `[0, p*)`, if `a ≤ P ≤ b` for every zero `P ∈ [0, 1]` of the field at every `0 < r < 1` and
 -- `0 ≤ ε ≤ 1`, then `a ≤ 0` and `p* ≤ b`.
+omit hd in
 theorem no_uniform_bounds (hC : ContDiff ℝ 1 π) (hpos : ∀ p ∈ Ico 0 pstar, 0 < π p) {a b : ℝ}
     (hab : ∀ r ∈ Ioo (0 : ℝ) 1, ∀ ε ∈ Icc (0 : ℝ) 1, ∀ P ∈ Icc (0 : ℝ) 1,
       adaptiveField r ε π P = 0 → a ≤ P ∧ P ≤ b) : a ≤ 0 ∧ pstar ≤ b := by
+  have hd : Differentiable ℝ π := hC.differentiable one_ne_zero
   constructor
   · by_contra ha
     push Not at ha
-    obtain ⟨P₁, -, -, -, hiff, -, hδ⟩ := hπ.limit_r_one hconv hd hC (ε := 0) le_rfl
+    obtain ⟨P₁, -, -, -, hiff, -, hδ⟩ := hπ.limit_r_one hconv hC (ε := 0) le_rfl
     have hP₁0 : P₁ = 0 := hiff.2 rfl
     obtain ⟨r₁, hr₁, hr⟩ := hδ a ha
     have hr' : (r₁ + 1) / 2 ∈ Ioo r₁ 1 := ⟨by linarith [hr₁.2], by linarith [hr₁.2]⟩
@@ -1477,7 +1484,8 @@ smooth with `IsRiskFunction π p*`: non-increasing on `[0, 1]`, `π 0 = 1`, `π 
    * If `f'(Pc) ≠ 0`, there are `δ > 0` with `(Pc - δ, Pc + δ) ⊆ (0, 1)` and `η > 0` such that,
      for every real `r` with `|r - rc| < η`, the field for `r` and `εc` has exactly one zero in
      `(Pc - δ, Pc + δ)` and its derivative has the sign of `f'(Pc)` on that interval; the same
-     holds for every real `ε` with `|ε - εc| < η`, the field for `rc` and `ε`.
+     holds, with some `δ` and `η`, for every real `ε` with `|ε - εc| < η` and the field for `rc`
+     and `ε`.
    * If `f'(Pc) = 0` and `f''(Pc) ≠ 0`, there are `δ > 0` with `(Pc - δ, Pc + δ) ⊆ (0, 1)` and
      `η > 0` such that `Pc` is the only zero of `f` in `(Pc - δ, Pc + δ)` and, for every real `r`
      with `0 < |r - rc| < η`, the field for `r` and `εc` has there exactly two zeros, one on each
@@ -1615,8 +1623,8 @@ theorem equilibria_and_saddleNode_bifurcations (hπ : IsRiskFunction π pstar)
       hπ.lt_of_lt_r hconv hd hε.1 hlt hP₁ hP₂ h₁ h₂,
       fun r hr ε₁ hε₁ ε₂ _ P₁ hP₁ P₂ hP₂ hlt h₁ h₂ =>
       hπ.lt_of_lt_ε hconv hd hr hε₁.1 hlt hP₁ hP₂ h₁ h₂,
-      fun ε hε => hπ.limit_r_one hconv hd hC1 hε.1,
-      fun hpos a b hab => hπ.no_uniform_bounds hconv hd hC1 hpos hab⟩,
+      fun ε hε => hπ.limit_r_one hconv hC1 hε.1,
+      fun hpos a b hab => hπ.no_uniform_bounds hconv hC1 hpos hab⟩,
     fun r hr ε hε hnd => hπ.odd_alternating hC1 hr hε.1 hnd,
     fun ε _ => diagram_r hd ε,
     fun r hr => hπ.diagram_ε hd hr,
@@ -1625,9 +1633,9 @@ theorem equilibria_and_saddleNode_bifurcations (hπ : IsRiskFunction π pstar)
     fun hpos δ hδ => ?_⟩
   · -- 2: the convex case at fixed `r` and `ε`.
     obtain ⟨P₀, hP₀, h0, huniq, hsign⟩ :=
-      hπ.existsUnique_adaptiveField_eq_zero hconv hd hC1 hr hε.1
+      hπ.existsUnique_adaptiveField_eq_zero hconv hC1 hr hε.1
     have hP₀' : P₀ ∈ Icc (0 : ℝ) 1 := ⟨hP₀.1.le, hP₀.2.le.trans hπ.pstar_le_one⟩
-    have hneg := hπ.deriv_adaptiveField_neg hconv hd hC2 hr hε.1 hP₀' h0
+    have hneg := hπ.deriv_adaptiveField_neg hconv hC2 hr hε.1 hP₀' h0
     refine ⟨P₀, hP₀, h0, huniq, hsign, hneg, ?_,
       fun P hP => hπ.payoff_le hconv hd hr hε hP₀' h0 hP,
       fun hε' => hπ.payoff_lt_payoff_zero hconv hd hr hε' hP₀' h0,
