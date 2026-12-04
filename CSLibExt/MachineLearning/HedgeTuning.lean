@@ -42,7 +42,8 @@ and Games*, 2006, §2.2, Theorem 2.2). This file derives the consequences used i
 ## Loss model
 
 `algLoss` is the mixture loss: each round the weighted average of the experts' losses, which is
-the expected loss of following one expert drawn from the normalized weights. Cesa-Bianchi and
+the expected loss of following one expert drawn from the normalized weights (that identity is the
+definition of expectation and is not restated in Lean). Cesa-Bianchi and
 Lugosi state Theorem 2.2 for the loss of the averaged prediction under a convex loss; by
 convexity that loss is at most the mixture loss, so the bound here is the one their proof
 establishes before that step.
@@ -176,8 +177,8 @@ theorem expertLoss_eq_expertLoss_normalize {a b : ℝ} (hab : a < b) (i : Fin n)
       field_simp
       ring
 
-/-- Costs in `[a, b]` with `a < b` normalizeLoss to losses in `[0, 1]`. -/
-theorem bounded_map_normalize {a b : ℝ} (hab : a < b) (cs : List (Fin n → ℝ))
+/-- Costs in `[a, b]` with `a < b` normalize to losses in `[0, 1]`. -/
+theorem bounded_map_normalizeLoss {a b : ℝ} (hab : a < b) (cs : List (Fin n → ℝ))
     (hcs : ∀ c ∈ cs, ∀ i, a ≤ c i ∧ c i ≤ b) : Bounded (cs.map (normalizeLoss a b)) := by
   intro ℓ hℓ i
   obtain ⟨c, hc, rfl⟩ := List.mem_map.1 hℓ
@@ -192,7 +193,7 @@ theorem costRegret_le {η a b : ℝ} (hη : 0 < η) (hab : a < b) (cs : List (Fi
     algCost η a b cs (fun _ => 1) - expertLoss i cs ≤
       (b - a) * (log n / η + η * cs.length / 8) := by
   have hn : 0 < n := Fin.pos i
-  have h := regret_le_hoeffding hη _ (bounded_map_normalize hab cs hcs) i
+  have h := regret_le_hoeffding hη _ (bounded_map_normalizeLoss hab cs hcs) i
   rw [List.length_map] at h
   rw [algCost_eq_algLoss_normalize hab hn cs _ (fun _ => one_pos),
     expertLoss_eq_expertLoss_normalize hab i cs]
@@ -204,7 +205,7 @@ theorem costRegret_le_sqrt_half {a b : ℝ} (hab : a < b) (cs : List (Fin n → 
     (hcs : ∀ c ∈ cs, ∀ i, a ≤ c i ∧ c i ≤ b) (hT : 0 < cs.length) (hn : 1 < n) (i : Fin n) :
     algCost (√(8 * log n / cs.length)) a b cs (fun _ => 1) - expertLoss i cs ≤
       (b - a) * √(cs.length * log n / 2) := by
-  have h := regret_le_sqrt_half _ (bounded_map_normalize hab cs hcs)
+  have h := regret_le_sqrt_half _ (bounded_map_normalizeLoss hab cs hcs)
     (by rwa [List.length_map]) hn i
   rw [List.length_map] at h
   rw [algCost_eq_algLoss_normalize hab (by omega) cs _ (fun _ => one_pos),
@@ -300,16 +301,20 @@ theorem gainRegret_le_sqrt_half {a b : ℝ} (hab : a < b) (gs : List (Fin n → 
 
 /-! ### Drawing one expert per round -/
 
-/-- **The probability of a sequence of draws.** A learner that follows one expert per round,
-drawn from Hedge's normalized weights, draws the experts `i₁, …, i_T` with probability
-`∏_t w_t(i_t) / ∑_j w_t(j)`. The weights depend only on the revealed loss vectors, not on the
-draws, so the draws are independent across rounds. A list of draws of the wrong length gets `0`. -/
+/-- **The probability of a sequence of draws.** Fix the loss vectors in advance (an oblivious
+adversary) and positive initial weights. A learner that follows one expert per round, drawn from
+Hedge's normalized weights, draws the experts `i₁, …, i_T` with probability
+`∏_t (w_t(i_t) / ∑_j w_t(j))`: with the losses fixed, the weights do not depend on the draws, so
+the draws are independent across rounds. Against an adaptive adversary, whose later losses may
+depend on earlier draws, this product is not the joint law. A list of draws of the wrong length
+gets `0`. -/
 noncomputable def drawProb (η : ℝ) : List (Fin n → ℝ) → (Fin n → ℝ) → List (Fin n) → ℝ
   | [], _, [] => 1
   | ℓ :: ls, w, i :: is => w i / total w * drawProb η ls (update η w ℓ) is
   | _, _, _ => 0
 
-/-- **The realized loss of a sequence of draws**: `∑_t ℓ_t(i_t)`. -/
+/-- **The realized loss of a sequence of draws**: `∑_t ℓ_t(i_t)`. Lists of different lengths are
+truncated to their common length. -/
 def drawLoss : List (Fin n → ℝ) → List (Fin n) → ℝ
   | ℓ :: ls, i :: is => ℓ i + drawLoss ls is
   | _, _ => 0
