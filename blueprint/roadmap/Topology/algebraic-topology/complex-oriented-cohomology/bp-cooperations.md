@@ -20,6 +20,11 @@ composition of coordinate changes.
 
 - [Complex cobordism cooperations](mu-cooperations.md)
 - [The split p-typical Lazard coefficient map](bordism-orientations-and-realization/formal-groups-and-orientations/p-typical-formal-groups/p-typical-lazard-retract.md)
+- [The universal strict matched-pair coefficient ring](bordism-orientations-and-realization/formal-groups-and-orientations/p-typical-cooperations/universal-p-typical-strict-matched-pair.md)
+- [The source-law inclusion and identity-coordinate counit](bordism-orientations-and-realization/formal-groups-and-orientations/p-typical-cooperations/p-typical-cooperation-unit-and-counit.md)
+- [The logarithm formula for the target-law map](bordism-orientations-and-realization/formal-groups-and-orientations/p-typical-cooperations/p-typical-right-unit-logarithm.md)
+- [Composition in source-law sum coordinates](bordism-orientations-and-realization/formal-groups-and-orientations/p-typical-cooperations/p-typical-coordinate-composition.md)
+- [The source-law identity for reversed coordinates](bordism-orientations-and-realization/formal-groups-and-orientations/p-typical-cooperations/p-typical-coordinate-inversion.md)
 
 ## Sources
 
