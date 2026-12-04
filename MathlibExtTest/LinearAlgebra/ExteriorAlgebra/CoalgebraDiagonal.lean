@@ -11,6 +11,7 @@ module
 import MathlibExt.LinearAlgebra.ExteriorAlgebra.CoalgebraDiagonal
 import MathlibExt.LinearAlgebra.ExteriorPower.Unshuffle
 import MathlibExt.LinearAlgebra.ExteriorPower.Projection
+import MathlibExt.LinearAlgebra.ExteriorPower.FixedSlot
 import Mathlib.Data.Fin.VecNotation
 import Mathlib.Data.ZMod.Basic
 import Mathlib.GroupTheory.QuotientGroup.Basic
@@ -24,8 +25,9 @@ Two distinct integral coordinate vectors detect the negative (1,1)
 interchange coefficient. Their product has the four-term exterior coproduct.
 The degree-(1,1) unshuffle is computed through the native quotient of block
 permutations, whose block subgroup is trivial here. The zero-degree unshuffle
-retains both unit wedges. In characteristic two the same interchange is the
-ordinary swap.
+retains both unit wedges. Fixed-slot relations are checked in degrees zero
+and one, and the actual degree-two diagonal is reconstructed on those same
+independent generators. In characteristic two the interchange is the ordinary swap.
 -/
 
 noncomputable section
@@ -204,6 +206,50 @@ example :
   rw [exteriorPower.unshuffle_summand_representative]
   simp only [Equiv.Perm.sign_one, one_smul]
   congr 1 <;> apply congrArg (exteriorPower.ιMulti ℤ 0) <;> exact Subsingleton.elim _ _
+
+/-- With no slot, no fixed-vector relation is generated. -/
+example : exteriorPower.fixedSlotWords (R := ℤ) (e 0) 0 = ⊥ :=
+  exteriorPower.fixedSlotWords_zero (R := ℤ) (e 0)
+
+/-- In degree one, the fixed integral basis vector spans exactly its own word. -/
+example : exteriorPower.fixedSlotWords (R := ℤ) (e 0) 1 = Submodule.span ℤ {a} := by
+  rw [exteriorPower.fixedSlotWords_eq_span]
+  apply congrArg (Submodule.span ℤ)
+  apply Set.ext
+  intro z
+  change (∃ (v : Fin 1 → V) (i : Fin 1), v i = e 0 ∧ z = exteriorPower.ιMulti ℤ 1 v) ↔
+    z = a
+  constructor
+  · rintro ⟨v, i, hi, hz⟩
+    have hv : v = (fun _ : Fin 1 => e 0) := by
+      funext j
+      have hji : j = i := Subsingleton.elim _ _
+      simpa only [hji] using hi
+    exact hz.trans (congrArg (exteriorPower.ιMulti ℤ 1) hv)
+  · intro hz
+    exact ⟨(fun _ : Fin 1 => e 0), 0, rfl, hz⟩
+
+private abbrev degreeTwoWord : ⋀[ℤ]^2 V := exteriorPower.ιMulti ℤ 2 ![e 0, e 1]
+
+/-- The actual degree-two graded diagonal reconstructs the four ordered coproduct terms. -/
+example :
+    ExteriorAlgebra.degreeTensorReconstruction ℤ V 2
+        (ExteriorAlgebra.diagonalLinear ℤ V (degreeTwoWord : E)) =
+      (ExteriorAlgebra.ι ℤ (e 0) * ExteriorAlgebra.ι ℤ (e 1)) ⊗ₜ[ℤ] (1 : E) +
+      ExteriorAlgebra.ι ℤ (e 0) ⊗ₜ[ℤ] ExteriorAlgebra.ι ℤ (e 1) -
+      ExteriorAlgebra.ι ℤ (e 1) ⊗ₜ[ℤ] ExteriorAlgebra.ι ℤ (e 0) +
+      (1 : E) ⊗ₜ[ℤ] (ExteriorAlgebra.ι ℤ (e 0) * ExteriorAlgebra.ι ℤ (e 1)) := by
+  rw [← ExteriorAlgebra.coproduct_eq_diagonalLinear]
+  rw [ExteriorAlgebra.coproduct_degreeTensorReconstruction ℤ V 2 degreeTwoWord]
+  have hword : (degreeTwoWord : E) = ExteriorAlgebra.ι ℤ (e 0) *
+      ExteriorAlgebra.ι ℤ (e 1) := by
+    change ExteriorAlgebra.ιMulti ℤ 2 ![e 0, e 1] = _
+    simp [ExteriorAlgebra.ιMulti_succ_apply, ExteriorAlgebra.ιMulti_zero_apply, Matrix.vecTail]
+  rw [hword, ExteriorAlgebra.coproduct_ι_mul, ExteriorAlgebra.coproduct_ι]
+  simp only [map_add, ExteriorAlgebra.signedInsertion_tmul, one_mul, mul_one,
+    map_one, CliffordAlgebra.involute_ι, TensorProduct.neg_tmul]
+  abel
+
 end IntegralExteriorCoalgebraTests
 
 namespace ModularExteriorCoalgebraTests
