@@ -129,7 +129,7 @@ private abbrev rowMap {S T : ShortComplex C} (φ : S ⟶ T) :
     cases j with
     | zero =>
         rw [rowComplex_d_one_zero T, rowComplex_d_one_zero S]
-        exact φ.comm₁₂.symm
+        exact φ.comm₁₂
     | succ j =>
         simp only [rowComplex, ChainComplex.of_d, rowDifferential,
           rowMapComponents, zero_comp, comp_zero]
@@ -141,7 +141,7 @@ private theorem rowMap_augmentation {S T : ShortComplex C} (φ : S ⟶ T) :
   apply Subtype.ext
   simp only [ChainComplex.toSingle₀Equiv_apply_coe, HomologicalComplex.comp_f,
     rowMap, rowMapComponents, rowAugmentation_f_zero, ChainComplex.single₀_map_f_zero]
-  exact φ.comm₂₃.symm
+  exact φ.comm₂₃
 
 end ShortExactResolution
 
