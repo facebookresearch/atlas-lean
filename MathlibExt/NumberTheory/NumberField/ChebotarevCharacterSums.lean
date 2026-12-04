@@ -124,7 +124,8 @@ for all real `x > 1` close enough to `1`.
 The bound is a consequence of Chebotarev density, not of a bound on Dirichlet `L`-functions: for
 each value `u` of `χ`, the primes `p ∤ N` with `c(p) = u` have Dirichlet density `1/n`, where `n` is
 the order of the image of `χ`, so `∑_{p ∤ N} c(p) p^{-x} / ∑_p p^{-x}` tends to
-`(1/n) ∑_u u = 0`. The proof is worked out here. -/
+`(1/n) ∑_u u = 0`. The proof is worked out here. This little-o estimate replaces the corresponding
+input of Deligne–Serre's §8.7, where the twisted prime sums are bounded. -/
 theorem norm_tsum_le_of_chebotarev (hCheb : ChebotarevDensity) [NeZero N]
     (hopen : IsOpen (χ.ker : Set GQ)) (hχ : χ ≠ 1) (c : ℕ → ℂ)
     (hc : ∀ p : ℕ, p.Prime → ¬p ∣ N → ∀ 𝔭 : Ideal ℤ̄, 𝔭.IsMaximal →
