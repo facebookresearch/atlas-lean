@@ -5,24 +5,20 @@ All rights reserved.
 This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
-
 module
 
 public import MathlibExt.Geometry.SyntheticDifferentialGeometry.Smooth.CartesianSpace
+public import MathlibExt.CategoryTheory.Sites.RegularMapDescent
 public import MathlibExt.CategoryTheory.Sites.TrivialCoverEvaluation
 
 /-!
 # The reduced smooth Cartesian open site
 
-Generating covers are jointly surjective families of injective smooth local
-diffeomorphisms. Here “reduced” means the objects are plain finite-dimensional real
-Cartesian spaces, with no infinitesimal or Weil-algebra thickenings; it does not assert
-reducedness of a scheme or ring. Pullback refinement is constructed by positive-radius ball
-charts and actual smooth local inverses. Compatible maps to a Cartesian space
-glue to a globally smooth map, so the generated topology is subcanonical.
-
-Every covering sieve at dimension zero is maximal. This concrete fact allows
-the generic sheafification/evaluation comparison to be used at that object.
+Generating covers are jointly surjective families of injective smooth local diffeomorphisms.
+Positive-radius ball charts give a neighborhood basis, and inverse composition preserves smooth
+maps into open ranges. This presents the Cartesian site to the general regular-map descent
+framework. The objects are ordinary real Cartesian spaces without infinitesimal thickenings.
+Every covering sieve at dimension zero is maximal.
 -/
 
 @[expose] public section
@@ -34,10 +30,8 @@ open scoped ContDiff Manifold
 
 namespace SyntheticDifferentialGeometry.Smooth.CartesianSpace
 
-/-- For Cartesian spaces `X Y Z`, smooth maps `f : X ⟶ Y`, `g : Z ⟶ Y`,
-points `y : X.Carrier`, `x : Z.Carrier` with `f y = g x`, and
-`IsLocalDiffeomorphAt 𝓘(ℝ, X.Carrier) 𝓘(ℝ, Y.Carrier) ∞ f y`, there exist
-`r : ℝ`, `0 < r` and a smooth `q : Z ⟶ X` such that
+/-- For smooth Cartesian maps `f : X ⟶ Y`, `g : Z ⟶ Y`, points `y`, `x` with `f y = g x`,
+and a local smooth diffeomorphism `f` at `y`, there are `r > 0` and a smooth map `q` with
 `ballMap Z x r ≫ g = q ≫ f`. No global injectivity or uniqueness premise is required. -/
 lemma exists_ballLift_of_isLocalDiffeomorphAt
     {X Y Z : CartesianSpace} (f : X ⟶ Y) (g : Z ⟶ Y)
@@ -47,16 +41,69 @@ lemma exists_ballLift_of_isLocalDiffeomorphAt
   obtain ⟨r, hr, q, hq⟩ := hf.exists_ballLift g x hxy
   exact ⟨r, hr, q, ContMDiffMap.ext hq⟩
 
-/-- For `X : CartesianSpace`, a presieve `S` is a smooth-open cover when every
-member `f : Y ⟶ X` is an injective smooth local diffeomorphism and
-`⋃ Y f (_ : S f), Set.range f = Set.univ` in `X.Carrier`. -/
+/-- The underlying-space functor takes a Cartesian space to its Euclidean carrier and a smooth
+map to its continuous point function. -/
+abbrev toTopCat : CartesianSpace ⥤ TopCat where
+  obj X := TopCat.of X.Carrier
+  map f := TopCat.ofHom ⟨f, f.contMDiff.continuous⟩
+
+instance : toTopCat.Faithful where
+  map_injective {X Y} _ _ h := ContMDiffMap.ext fun x ↦
+    congrArg (fun k : TopCat.of X.Carrier ⟶ TopCat.of Y.Carrier ↦ k x) h
+
+/-- Smooth Cartesian maps as a spatial regularity theory. Distinguished embeddings are injective
+smooth local diffeomorphisms; positive-radius ball maps form its basis. Regularity is intrinsic
+`ContMDiff ∞`, and every selected point function is realized by its bundled smooth map. -/
+def localMapStructure : LocalMapStructure toTopCat where
+  IsRegular := fun {X Y} f ↦ ContMDiff 𝓘(ℝ, X.Carrier) 𝓘(ℝ, Y.Carrier) ∞ f
+  map_regular f := f.contMDiff
+  ofRegular f hf := ⟨f, hf⟩
+  map_ofRegular _ _ _ := rfl
+  OpenEmbeddings := fun _ _ f ↦ IsSmoothOpenEmbedding f
+  open_embedding f hf := by
+    let e := Topology.IsOpenEmbedding.of_continuous_injective_isOpenMap
+      f.contMDiff.continuous hf.1 hf.2.isOpenMap
+    refine ⟨e, fun g hg ↦ ?_⟩
+    have h := (hf.2.contMDiffOn_invFun_range hf.1).comp_contMDiff g.contMDiff hg
+    apply h.congr
+    intro x
+    apply hf.1
+    exact (congrArg Subtype.val (e.toHomeomorph.apply_symm_apply ⟨g x, hg x⟩)).trans
+      (Function.invFun_eq (hg x)).symm
+  Basis := MorphismProperty.ofHoms (fun d :
+    (Σ (X : CartesianSpace) (_x : X.Carrier), {r : ℝ // 0 < r}) ↦
+      ballMap d.1 d.2.1 d.2.2.1)
+  basis_open f hf := by
+    obtain ⟨⟨X, x, r, hr⟩⟩ := hf
+    exact ballMap_isSmoothOpenEmbedding X x hr
+  basis_neighborhood X s hs x hx := by
+    obtain ⟨r, hr, hsub⟩ := Metric.isOpen_iff.mp hs x hx
+    refine ⟨X, ballMap X x r, MorphismProperty.ofHoms.mk
+      (⟨X, x, r, hr⟩ : Σ (Y : CartesianSpace) (_y : Y.Carrier), {r : ℝ // 0 < r}),
+      ⟨0, ballMap_zero X x r⟩, ?_⟩
+    change Set.range (ballMap X x r) ⊆ s
+    rwa [range_ballMap X x hr]
+  local_regular f hlocal := by
+    intro x
+    obtain ⟨U, k, ⟨⟨X, c, r, hr⟩⟩, ⟨y, hy⟩, hreg⟩ := hlocal x
+    have hy' : ballMap X c r y = x := hy
+    let h := (ballMap_isSmoothOpenEmbedding X c hr).2 y
+    have hinv : ContMDiffAt 𝓘(ℝ, X.Carrier) 𝓘(ℝ, X.Carrier) ∞ h.localInverse x :=
+      hy' ▸ h.contMDiffAt_localInverse
+    have hcomp := hreg.contMDiffAt.comp x hinv
+    apply hcomp.congr_of_eventuallyEq
+    refine Filter.eventuallyEq_of_mem (h.localInverse_open_source.mem_nhds ?_) ?_
+    · exact hy' ▸ h.localInverse_mem_source
+    · intro z hz
+      exact (congrArg f (h.localInverse_right_inv hz)).symm
+
+/-- A Cartesian smooth-open cover consists of injective smooth local diffeomorphisms whose
+ranges jointly cover the carrier of the target. -/
 def IsOpenCovering {X : CartesianSpace} (S : Presieve X) : Prop :=
   (∀ (Y : CartesianSpace) (f : Y ⟶ X), S f → IsSmoothOpenEmbedding f) ∧
     ⋃ (Y : CartesianSpace) (f : Y ⟶ X) (_ : S f), Set.range f = Set.univ
 
-/-- For `X : CartesianSpace`, `S : Presieve X`, `hS : IsOpenCovering S` and
-`x : X.Carrier`, there exist `Y`, `f : Y ⟶ X` with `S f`, and `y : Y.Carrier`
-such that `f y = x`. -/
+/-- Every point of a Cartesian smooth-open cover has a preimage under a member of the cover. -/
 lemma IsOpenCovering.exists_preimage {X : CartesianSpace} {S : Presieve X}
     (hS : IsOpenCovering S) (x : X.Carrier) :
     ∃ Y, ∃ f : Y ⟶ X, S f ∧ ∃ y, f y = x := by
@@ -67,35 +114,50 @@ lemma IsOpenCovering.exists_preimage {X : CartesianSpace} {S : Presieve X}
   obtain ⟨Y, f, hf, y, hy⟩ := hx
   exact ⟨Y, f, hf, y, hy⟩
 
-/-- For Cartesian spaces `X Y`, `g : Y ⟶ X` and `S : Presieve X`, the presieve
-on `Y` whose members `u : Z ⟶ Y` are smooth open embeddings with a smooth
-factorization `u ≫ g = q ≫ e` for some `e : W ⟶ X` with `S e` and `q : Z ⟶ W`.
-No covering assumption on `S` is needed to define this refinement. -/
-def openCoverRefinement {X Y : CartesianSpace} (g : Y ⟶ X) (S : Presieve X) :
-    Presieve Y :=
+private lemma cover_iff_generic {X : CartesianSpace} (S : Presieve X) :
+    IsOpenCovering S ↔ localMapStructure.IsOpenCovering S := by
+  constructor
+  · intro hS
+    constructor
+    · apply (Presieve.mem_comap_jointlySurjectivePrecoverage_iff
+        (toTopCat ⋙ forget TopCat)).mpr
+      intro x
+      obtain ⟨Y, f, hf, y, hy⟩ := hS.exists_preimage x
+      exact ⟨Y, f, hf, y, hy⟩
+    · intro Y f hf
+      exact hS.1 Y f hf
+  · intro hS
+    refine ⟨fun Y f hf ↦ hS.2 hf, iUnion_eq_univ_iff.mpr fun x ↦ ?_⟩
+    obtain ⟨Y, f, hf, y, hy⟩ := localMapStructure.cover_surjective hS x
+    exact ⟨Y, mem_iUnion₂.mpr ⟨f, hf, y, hy⟩⟩
+
+/-- The refinement of `S` along `g` consists of smooth open embeddings `u` for which
+`u ≫ g = q ≫ e` for some member `e` of `S` and some smooth map `q`. -/
+def openCoverRefinement {X Y : CartesianSpace} (g : Y ⟶ X) (S : Presieve X) : Presieve Y :=
   fun Z u ↦ IsSmoothOpenEmbedding u ∧
     ∃ W, ∃ e : W ⟶ X, S e ∧ ∃ q : Z ⟶ W, u ≫ g = q ≫ e
 
-/-- For Cartesian spaces `X Y`, `g : Y ⟶ X`, `S : Presieve X` and
-`hS : IsOpenCovering S`, `openCoverRefinement g S` is a smooth-open cover of `Y`.
-Every member retains its factorization through a member of `S`; every point is
-covered by a positive-radius ball chart. -/
+private lemma refinement_eq_generic {X Y : CartesianSpace} (g : Y ⟶ X) (S : Presieve X) :
+    openCoverRefinement g S = localMapStructure.pullbackRefinement S g := by
+  funext Z u
+  apply propext
+  constructor
+  · rintro ⟨hu, W, e, he, q, hq⟩
+    exact ⟨hu, W, q, e, he, hq.symm⟩
+  · rintro ⟨hu, W, q, e, he, hq⟩
+    exact ⟨hu, W, e, he, q, hq.symm⟩
+
+/-- Refinement of a Cartesian smooth-open cover along any smooth map is again a smooth-open
+cover, with each member retaining its factorization through the original cover. -/
 lemma openCoverRefinement_isOpenCovering {X Y : CartesianSpace}
     (g : Y ⟶ X) (S : Presieve X) (hS : IsOpenCovering S) :
     IsOpenCovering (openCoverRefinement g S) := by
-  refine ⟨fun _ _ hu ↦ hu.1, iUnion_eq_univ_iff.mpr fun x ↦ ?_⟩
-  obtain ⟨W, e, he, y, hy⟩ := hS.exists_preimage (g x)
-  obtain ⟨r, hr, q, hq⟩ := exists_ballLift_of_isLocalDiffeomorphAt
-    e g y x hy ((hS.1 W e he).2 y)
-  have hu : openCoverRefinement g S (ballMap Y x r) :=
-    ⟨ballMap_isSmoothOpenEmbedding Y x hr, W, e, he, q, hq⟩
-  refine ⟨Y, mem_iUnion₂.mpr ⟨ballMap Y x r, hu, ?_⟩⟩
-  exact ⟨0, ballMap_zero Y x r⟩
+  apply (cover_iff_generic _).mpr
+  rw [refinement_eq_generic]
+  exact localMapStructure.pullbackRefinement_covering ((cover_iff_generic S).mp hS) g
 
-/-- The coverage on `CartesianSpace` with `S ∈ openCoverCoverage X` precisely
-when `IsOpenCovering S`. For `g : Y ⟶ X`, its refinement is
-`openCoverRefinement g S`, with squares `u ≫ g = q ≫ e` over members `e` of `S`.
-No `HasPullbacks CartesianSpace` instance is assumed. -/
+/-- The coverage whose generating families are Cartesian smooth-open covers. Its base-change
+witness along `g` is `openCoverRefinement g S`; no site-wide pullbacks are assumed. -/
 def openCoverCoverage : Coverage CartesianSpace where
   coverings X := {S | IsOpenCovering S}
   pullback X Y g S hS := by
@@ -104,16 +166,12 @@ def openCoverCoverage : Coverage CartesianSpace where
     obtain ⟨_, W, e, he, q, hq⟩ := hu
     exact ⟨W, q, e, he, hq.symm⟩
 
-/-- The Grothendieck topology `openCoverCoverage.toGrothendieck` on Cartesian
-spaces, generated by jointly surjective families of injective smooth local diffeomorphisms. -/
-def openCoverTopology : GrothendieckTopology CartesianSpace :=
-  openCoverCoverage.toGrothendieck
+/-- The Grothendieck topology generated by jointly surjective families of injective smooth local
+Cartesian diffeomorphisms. -/
+def openCoverTopology : GrothendieckTopology CartesianSpace := openCoverCoverage.toGrothendieck
 
-/-- For any index type `ι`, `U : ι → CartesianSpace`, `X : CartesianSpace` and
-maps `p i : U i ⟶ X`, if each `p i` is a smooth open embedding and
-`∀ x : X.Carrier, ∃ i, ∃ y : (U i).Carrier, p i y = x`, then
-`Presieve.ofArrows U p ∈ openCoverCoverage X`. No smallness or finiteness bound on `ι`
-is required. -/
+/-- A family of smooth open embeddings jointly surjective on points generates a Cartesian
+smooth-open cover, with arbitrary index type and no finiteness bound. -/
 lemma ofArrows_mem_openCoverCoverage
     {ι : Type*} (U : ι → CartesianSpace) {X : CartesianSpace}
     (p : (i : ι) → U i ⟶ X)
@@ -124,107 +182,34 @@ lemma ofArrows_mem_openCoverCoverage
   · rintro Y f ⟨i⟩
     exact hopen i
   · obtain ⟨i, y, hy⟩ := hjoint x
-    refine ⟨U i, mem_iUnion₂.mpr ⟨p i, Presieve.ofArrows.mk i, ?_⟩⟩
-    exact ⟨y, hy⟩
+    exact ⟨U i, mem_iUnion₂.mpr ⟨p i, Presieve.ofArrows.mk i, y, hy⟩⟩
 
-/-- For `X : CartesianSpace` and `r : ℝ` with `0 < r`, the family
-`ballMap X x r : X ⟶ X`, indexed by every `x : X.Carrier`, is a smooth-open
-generating cover: its presieve of arrows belongs to `openCoverCoverage X`. -/
+/-- For `r > 0`, the ball charts of radius `r`, indexed by every center, form a Cartesian
+smooth-open generating cover. -/
 lemma ballFamily_mem_openCoverCoverage (X : CartesianSpace) {r : ℝ} (hr : 0 < r) :
-    Presieve.ofArrows (fun _ : X.Carrier ↦ X) (fun x ↦ ballMap X x r) ∈
-      openCoverCoverage X :=
+    Presieve.ofArrows (fun _ : X.Carrier ↦ X) (fun x ↦ ballMap X x r) ∈ openCoverCoverage X :=
   ofArrows_mem_openCoverCoverage _ _ (fun x ↦ ballMap_isSmoothOpenEmbedding X x hr)
     (fun x ↦ ⟨x, 0, ballMap_zero X x r⟩)
 
-private structure OpenCoverPoint {X : CartesianSpace} (S : Presieve X) (x : X.Carrier) where
-  domain : CartesianSpace
-  map : domain ⟶ X
-  mem : S map
-  preimage : domain.Carrier
-  map_preimage : map preimage = x
-
-private def chooseOpenCoverPoint {X : CartesianSpace} (S : Presieve X)
-    (hS : IsOpenCovering S) (x : X.Carrier) : OpenCoverPoint S x :=
-  Classical.choice (by
-    obtain ⟨Y, f, hf, y, hy⟩ := hS.exists_preimage x
-    exact ⟨⟨Y, f, hf, y, hy⟩⟩)
-
-private def gluedValue {P X : CartesianSpace} (S : Presieve X)
-    (hS : IsOpenCovering S) (family : Presieve.FamilyOfElements (yoneda.obj P) S)
-    (x : X.Carrier) : P.Carrier :=
-  let c := chooseOpenCoverPoint S hS x
-  (show c.domain ⟶ P from family c.map c.mem) c.preimage
-
-private lemma gluedValue_eq {P X : CartesianSpace} (S : Presieve X)
-    (hS : IsOpenCovering S) (family : Presieve.FamilyOfElements (yoneda.obj P) S)
-    (hfamily : family.Compatible) {Y : CartesianSpace} (f : Y ⟶ X) (hf : S f)
-    (y : Y.Carrier) :
-    gluedValue S hS family (f y) = (show Y ⟶ P from family f hf) y := by
-  let c := chooseOpenCoverPoint S hS (f y)
-  have hcomp : constant 0 c.domain c.preimage ≫ c.map = constant 0 Y y ≫ f := by
-    apply ContMDiffMap.ext
-    intro z
-    exact c.map_preimage
-  have hcompat := hfamily (constant 0 c.domain c.preimage) (constant 0 Y y)
-    c.mem hf hcomp
-  have hpoint := ConcreteCategory.congr_hom hcompat (0 : (0 : CartesianSpace).Carrier)
-  exact hpoint
-
-private def gluedMap {P X : CartesianSpace} (S : Presieve X)
-    (hS : IsOpenCovering S) (family : Presieve.FamilyOfElements (yoneda.obj P) S)
-    (hfamily : family.Compatible) : X ⟶ P :=
-  ⟨gluedValue S hS family, (show ContDiff ℝ ∞ (gluedValue S hS family) from by
-    rw [contDiff_iff_contDiffAt]
-    intro x
-    let c := chooseOpenCoverPoint S hS x
-    let hlocal := (hS.1 c.domain c.map c.mem).2 c.preimage
-    have hinv : ContDiffAt ℝ ∞ hlocal.localInverse x := by
-      simpa only [c.map_preimage] using hlocal.contMDiffAt_localInverse.contDiffAt
-    have hsmooth : ContDiffAt ℝ ∞
-        (fun z ↦ (show c.domain ⟶ P from family c.map c.mem) (hlocal.localInverse z)) x :=
-      (show c.domain ⟶ P from family c.map c.mem).contMDiff.contDiff.contDiffAt.comp x hinv
-    apply hsmooth.congr_of_eventuallyEq
-    filter_upwards [hlocal.localInverse_open_source.mem_nhds (by
-      simpa only [c.map_preimage] using hlocal.localInverse_mem_source)] with z hz
-    calc
-      gluedValue S hS family z = gluedValue S hS family (c.map (hlocal.localInverse z)) :=
-        congrArg (gluedValue S hS family) (hlocal.localInverse_right_inv hz).symm
-      _ = _ := gluedValue_eq S hS family hfamily c.map c.mem (hlocal.localInverse z)).contMDiff⟩
-
-/-- For Cartesian spaces `P X` and `S : Presieve X` with
-`S ∈ openCoverCoverage X`, the representable `yoneda.obj P` satisfies the sheaf
-condition on `S`: every compatible family of smooth maps from the domains of
-members of `S` to `P` is the restriction of a unique smooth map `X ⟶ P`. -/
+/-- Every represented Cartesian presheaf has a unique smooth amalgamation on each Cartesian
+smooth-open generating cover. -/
 lemma openCoverGenerator_isSheafFor_representable (P : CartesianSpace)
     {X : CartesianSpace} (S : Presieve X) (hS : S ∈ openCoverCoverage X) :
-    S.IsSheafFor (yoneda.obj P) := by
-  intro family hfamily
-  refine ⟨gluedMap S hS family hfamily, ?_, ?_⟩
-  · intro Y f hf
-    apply ContMDiffMap.ext
-    intro y
-    exact gluedValue_eq S hS family hfamily f hf y
-  · intro q hq
-    apply ContMDiffMap.ext
-    intro x
-    let c := chooseOpenCoverPoint S hS x
-    have hrestrict := ConcreteCategory.congr_hom (hq c.map c.mem) c.preimage
-    change (show X ⟶ P from q) x = gluedValue S hS family x
-    rw [← c.map_preimage]
-    exact hrestrict.trans (gluedValue_eq S hS family hfamily c.map c.mem c.preimage).symm
+    S.IsSheafFor (yoneda.obj P) :=
+  localMapStructure.isSheafFor (localMapStructure.yonedaFunctionData P)
+    ((cover_iff_generic S).mp hS)
 
-/-- The topology `openCoverTopology` on `CartesianSpace` is subcanonical: each
-representable presheaf `yoneda.obj P` is a sheaf for this topology. -/
+private lemma coverage_eq_generic : openCoverCoverage = localMapStructure.openCoverage := by
+  ext X S
+  exact cover_iff_generic S
+
+/-- The Cartesian smooth-open topology is subcanonical: each represented Cartesian presheaf
+is a sheaf for this topology. -/
 instance : openCoverTopology.Subcanonical := by
-  apply GrothendieckTopology.Subcanonical.of_isSheaf_yoneda_obj
-  intro P
-  rw [openCoverTopology, Presieve.isSheaf_coverage]
-  intro X S hS
-  exact openCoverGenerator_isSheafFor_representable P S hS
+  rw [openCoverTopology, coverage_eq_generic]
+  exact localMapStructure.openTopology_subcanonical
 
-/-- At the dimension-zero Cartesian space, every sieve `S` covering for
-`openCoverTopology` equals `⊤`; equivalently, this topology has
-`IsCoverTrivialAt (0 : CartesianSpace)`. -/
+/-- Every covering sieve of the dimension-zero Cartesian space is maximal. -/
 lemma zero_isCoverTrivialAt : openCoverTopology.IsCoverTrivialAt (0 : CartesianSpace) := by
   apply Coverage.toGrothendieck_isCoverTrivialAt_of_generate_eq_top
   intro S hS

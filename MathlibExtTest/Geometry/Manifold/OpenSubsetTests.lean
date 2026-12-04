@@ -44,12 +44,17 @@ private lemma contained : interval ≤ largeInterval := by
   intro x hx
   exact ⟨lt_trans (by norm_num) hx.1, lt_trans hx.2 (by norm_num)⟩
 
+private instance : Nonempty interval := ⟨⟨0, by
+  change (-1 : ℝ) < 0 ∧ (0 : ℝ) < 1
+  norm_num⟩⟩
+
 example :
     let e := Opens.isOpenEmbedding_of_le contained
     let W : Opens largeInterval := ⟨Set.range (Opens.inclusion contained), e.isOpen_range⟩
     ContMDiff (M := W) (M' := interval) (modelWithCornersSelf ℝ ℝ)
       (modelWithCornersSelf ℝ ℝ) ∞ e.toHomeomorph.symm :=
-  contMDiff_inclusion_inverse contained
+  (Opens.isLocalDiffeomorph_inclusion contained).contMDiff_toHomeomorph_symm
+    (Opens.isOpenEmbedding_of_le contained)
 
 private def half : interval := ⟨1 / 2, by
   change (-1 : ℝ) < 1 / 2 ∧ (1 / 2 : ℝ) < 1
@@ -70,6 +75,7 @@ example (y : Set.range (Opens.inclusion contained)) :
 
 #print axioms MDifferentiable.subtypeVal_comp_iff
 #print axioms mdifferentiableAt_subtype_iff
-#print axioms contMDiff_inclusion_inverse
+#print axioms TopologicalSpace.Opens.isLocalDiffeomorph_inclusion
+#print axioms IsLocalDiffeomorph.contMDiff_toHomeomorph_symm
 
 end OpenSubsetTests

@@ -78,8 +78,10 @@ lemma mdifferentiable_of_centered_local {E H M : Type*} [NormedAddCommGroup E]
   let W : TopologicalSpace.Opens P.toOpen := ⟨Set.range (centeredInclusionFun P c r hr hsub),
     e.isOpen_range⟩
   let y : W := ⟨x, hx⟩
-  have hinv := (contMDiff_inclusion_inverse (I := modelWithCornersSelf ℂ P.Ambient)
-    (U := (centered c r hr).toOpen) (V := P.toOpen) hsub).mdifferentiable (by simp)
+  have hinv := ((TopologicalSpace.Opens.isLocalDiffeomorph_inclusion
+      (I := modelWithCornersSelf ℂ P.Ambient)
+      (U := (centered c r hr).toOpen) (V := P.toOpen) hsub).contMDiff_toHomeomorph_symm
+        (TopologicalSpace.Opens.isOpenEmbedding_of_le hsub)).mdifferentiable (by simp)
   have hcomp := hreg.comp hinv
   have hAt : MDifferentiableAt (modelWithCornersSelf ℂ P.Ambient) I (fun z : W ↦ f z.1) y :=
     (hcomp y).congr_of_eventuallyEq (Filter.Eventually.of_forall fun z ↦
@@ -105,8 +107,10 @@ instance complexLocalMapClass : LocalMapClass complexMapClass where
     (contMDiff_inclusion (I := modelWithCornersSelf ℂ P.Ambient) (n := 1)
       (U := (centered c r hr).toOpen) (V := P.toOpen) hsub).mdifferentiable one_ne_zero
   inclusion_inverse_mem P c r hr hsub :=
-    (contMDiff_inclusion_inverse (I := modelWithCornersSelf ℂ P.Ambient)
-      (U := (centered c r hr).toOpen) (V := P.toOpen) hsub).mdifferentiable (by simp)
+    ((TopologicalSpace.Opens.isLocalDiffeomorph_inclusion
+      (I := modelWithCornersSelf ℂ P.Ambient)
+      (U := (centered c r hr).toOpen) (V := P.toOpen) hsub).contMDiff_toHomeomorph_symm
+        (TopologicalSpace.Opens.isOpenEmbedding_of_le hsub)).mdifferentiable (by simp)
 
 end SyntheticDifferentialGeometry.Holomorphic
 

@@ -9,6 +9,7 @@ module
 
 public import Mathlib.Geometry.Manifold.MFDeriv.Basic
 public import Mathlib.Geometry.Manifold.ContMDiff.Basic
+public import MathlibExt.Geometry.Manifold.LocalDiffeomorphInverse
 public import Mathlib.Topology.Homeomorph.Lemmas
 
 /-!
@@ -16,9 +17,10 @@ public import Mathlib.Topology.Homeomorph.Lemmas
 
 For charted spaces over a nontrivially normed field, manifold differentiability into an open
 subset is equivalent to differentiability after its inclusion. Restricting the source to an
-open subset preserves and reflects differentiability at its points. The inverse of an
-inclusion between opens is `C^∞` on its open image. The chart models and all carrier universes
-are independent; neither finite dimensionality nor completeness is required.
+open subset preserves and reflects differentiability at its points. Inclusions between opens
+are local smooth diffeomorphisms. For a nonempty source, an open embedding that is a local smooth
+diffeomorphism has a smooth inverse on its open range, with independent models and carrier
+universes. Neither finite dimensionality nor completeness is required.
 -/
 
 @[expose] public section
@@ -55,17 +57,49 @@ lemma mdifferentiableAt_subtype_iff (U : Opens M) (f : M → M') (x : U) :
   unfold MDifferentiableAt
   exact (differentiableWithinAt_localInvariantProp.liftPropAt_iff_comp_subtype_val f x).symm
 
-/-- For opens `U ≤ V` of any charted space with model `I` over `𝕜`, the inverse of
-the inclusion `U → V` is `C^∞` as a map from its open range to `U`. -/
-lemma contMDiff_inclusion_inverse {U V : Opens M} (h : U ≤ V) :
-    let e := Opens.isOpenEmbedding_of_le h
-    let W : Opens V := ⟨Set.range (Opens.inclusion h), e.isOpen_range⟩
-    ContMDiff (M := W) (M' := U) I I ∞ e.toHomeomorph.symm := by
-  let e := Opens.isOpenEmbedding_of_le h
-  let W : Opens V := ⟨Set.range (Opens.inclusion h), e.isOpen_range⟩
-  apply (ContMDiff.subtypeVal_comp_iff (M := W) U e.toHomeomorph.symm).mp
-  convert (contMDiff_subtype_val (I := I) (U := V)).comp
-    (contMDiff_subtype_val (I := I) (U := W)) using 1
-  funext y
-  exact congrArg (fun z : Set.range (Opens.inclusion h) ↦ z.1.1)
-    (e.toHomeomorph.apply_symm_apply y)
+/-- Inclusion between opens of a charted space is a local smooth diffeomorphism, with the
+inherited charts and model `I`. -/
+lemma TopologicalSpace.Opens.isLocalDiffeomorph_inclusion {U V : Opens M} (h : U ≤ V) :
+    IsLocalDiffeomorph I I ∞ (Opens.inclusion h) := by
+  intro x
+  let _ : Nonempty U := ⟨x⟩
+  let he := Opens.isOpenEmbedding_of_le h
+  let e := he.toOpenPartialHomeomorph (Opens.inclusion h)
+  let W : Opens V := ⟨Set.range (Opens.inclusion h), he.isOpen_range⟩
+  have hrestrict : ContMDiff (M := W) (M' := U) I I ∞ (fun y : W ↦ e.symm y.1) := by
+    apply (ContMDiff.subtypeVal_comp_iff (M := W) U _).mp
+    convert (contMDiff_subtype_val (I := I) (U := V)).comp
+      (contMDiff_subtype_val (I := I) (U := W)) using 1
+    funext y
+    exact congrArg Subtype.val (he.toOpenPartialHomeomorph_right_inv
+      (Opens.inclusion h) y.2)
+  let p : PartialDiffeomorph I I U V ∞ := {
+    toPartialEquiv := e.toPartialEquiv
+    open_source := e.open_source
+    open_target := e.open_target
+    contMDiffOn_toFun := (contMDiff_inclusion (I := I) h).contMDiffOn
+    contMDiffOn_invFun := by
+      intro y hy
+      have htarget : e.target = Set.range (Opens.inclusion h) := by
+        simp only [e, Topology.IsOpenEmbedding.toOpenPartialHomeomorph_target]
+      have hy' : y ∈ Set.range (Opens.inclusion h) := htarget ▸ hy
+      exact ((contMDiffAt_subtype_iff (I := I) (I' := I) (U := W) (f := e.symm)
+        (x := ⟨y, hy'⟩)).mp (hrestrict ⟨y, hy'⟩)).contMDiffWithinAt }
+  exact PartialDiffeomorph.isLocalDiffeomorphAt (I := I) (J := I) (M := U) (N := V)
+    (n := ∞) p (Set.mem_univ x)
+
+/-- For an injective local smooth diffeomorphism with open-embedding certificate `he`, the
+inverse homeomorphism from its open range is intrinsically smooth. The source is nonempty;
+models and carrier universes are independent. -/
+lemma IsLocalDiffeomorph.contMDiff_toHomeomorph_symm {f : M → M'} [Nonempty M]
+    (hf : IsLocalDiffeomorph I I' ∞ f) (he : Topology.IsOpenEmbedding f) :
+    let W : Opens M' := ⟨Set.range f, he.isOpen_range⟩
+    ContMDiff (M := W) (M' := M) I' I ∞ he.toHomeomorph.symm := by
+  let W : Opens M' := ⟨Set.range f, he.isOpen_range⟩
+  have h := (hf.contMDiffOn_invFun_range he.injective).comp_contMDiff
+    (contMDiff_subtype_val (I := I') (U := W)) (fun x : W ↦ x.2)
+  apply h.congr
+  intro x
+  apply he.injective
+  exact (congrArg Subtype.val (he.toHomeomorph.apply_symm_apply x)).trans
+    (Function.invFun_eq x.2).symm

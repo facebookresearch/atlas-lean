@@ -56,7 +56,8 @@ private abbrev complexProduct (P Q : HolomorphicPolydisc) : HolomorphicPolydisc 
 
 
 private abbrev leftDisc : HolomorphicPolydisc := centered (fun _ : Fin 1 ↦ 2) 1 (by norm_num)
-private abbrev rightDisc : HolomorphicPolydisc := centered (Fin.cases 3 (fun _ : Fin 1 ↦ 5)) 1 (by norm_num)
+private abbrev rightDisc : HolomorphicPolydisc :=
+  centered (Fin.cases 3 (fun _ : Fin 1 ↦ 5)) 1 (by norm_num)
 
 example : (complexProduct leftDisc rightDisc).dimension = 3 := rfl
 example : productMerge leftDisc rightDisc (leftDisc.center, rightDisc.center) 0 = 2 := by
@@ -109,7 +110,8 @@ private lemma small_subset : small.carrier ⊆ disc.carrier := by
   exact (hz' i).trans (by norm_num)
 private def inclusion : small ⟶ disc :=
   centeredInclusion disc 0 (1 / 2) (by norm_num) small_subset
-private lemma inclusion_open : (localMapStructure Holomorphic.complexMapClass).OpenEmbeddings inclusion :=
+private lemma inclusion_open :
+    (localMapStructure Holomorphic.complexMapClass).OpenEmbeddings inclusion :=
   ⟨centeredInclusionFun_isOpenEmbedding disc 0 (1 / 2) (by norm_num) small_subset,
     LocalMapClass.inclusion_inverse_mem disc 0 (1 / 2) (by norm_num) small_subset⟩
 private theorem inclusionData : RegularOpenEmbedding (toTopCat Holomorphic.complexMapClass)
@@ -145,8 +147,10 @@ private lemma basis_covering {𝕜 : Type*} [NontriviallyNormedField 𝕜]
   · intro U f hf
     exact (localMapStructure D).basis_open f hf
 
-private def cover : Presieve disc := fun _ f ↦ (localMapStructure Holomorphic.complexMapClass).Basis f
-private lemma cover_mem : (localMapStructure Holomorphic.complexMapClass).IsOpenCovering cover := basis_covering Holomorphic.complexMapClass disc
+private def cover : Presieve disc :=
+  fun _ f ↦ (localMapStructure Holomorphic.complexMapClass).Basis f
+private lemma cover_mem : (localMapStructure Holomorphic.complexMapClass).IsOpenCovering cover :=
+  basis_covering Holomorphic.complexMapClass disc
 example : cover inclusion :=
   MorphismProperty.ofHoms.mk (⟨disc, 0, 1 / 2, by norm_num, small_subset⟩ :
     Σ (Q : HolomorphicPolydisc) (c : Q.Ambient) (r : ℝ),
@@ -158,7 +162,8 @@ example : (bodyTopology Holomorphic.complexMapClass).Subcanonical := inferInstan
 example : (bodyTopology Smooth.realMapClass).Subcanonical := inferInstance
 example : (bodyTopology Holomorphic.complexMapClass).uliftYoneda.{1}.FullyFaithful :=
   (bodyTopology Holomorphic.complexMapClass).fullyFaithfulUliftYoneda.{1}
-example (S : BodySheaf.{0, 1} Holomorphic.complexMapClass) : (HolomorphicPolydisc)ᵒᵖ ⥤ Type 1 := S.obj
+example (S : BodySheaf.{0, 1} Holomorphic.complexMapClass) :
+    (HolomorphicPolydisc)ᵒᵖ ⥤ Type 1 := S.obj
 
 private def quarter : disc.toOpen := ⟨fun _ ↦ ((1 / 4 : ℝ) : ℂ), by
   apply (mem_carrier disc _).mpr
@@ -269,7 +274,8 @@ example : (localMapStructure Holomorphic.complexMapClass).gluedFunction
     _ = _ := by change ((1 / 4 : ℝ) : ℂ) * ((1 / 4 : ℝ) : ℂ) = 1 / 16; push_cast; norm_num
 example : cover.IsSheafFor Holomorphic.HolomorphicFunction.presheaf :=
   Holomorphic.HolomorphicFunction.isSheafFor_of_isOpenCovering cover_mem
-example : Presieve.IsSheaf (bodyTopology Holomorphic.complexMapClass) Holomorphic.HolomorphicFunction.presheaf :=
+example : Presieve.IsSheaf (bodyTopology Holomorphic.complexMapClass)
+    Holomorphic.HolomorphicFunction.presheaf :=
   Holomorphic.HolomorphicFunction.isSheaf
 
 private abbrev realDisc : SmoothPolydisc := centered (0 : Fin 1 → ℝ) 1 (by norm_num)
@@ -283,6 +289,9 @@ private def realCoordinate : Smooth.SmoothFunction realDisc :=
   ⟨fun x ↦ x.1 0, (ContinuousLinearMap.proj 0 : realDisc.Ambient →L[ℝ] ℝ).contDiff.contMDiff.comp
     (contMDiff_subtype_val (I := modelWithCornersSelf ℝ realDisc.Ambient))⟩
 private def realPolynomial : Smooth.SmoothFunction realDisc := realCoordinate * realCoordinate + 1
+-- The model's algebra action uses the shared manifold precomposition map.
+private abbrev realPullback {P Q : SmoothPolydisc} (f : P ⟶ Q) :=
+  ContMDiffMap.compRightAlgHom ℝ ℝ (SmoothPolydisc.homEquiv P Q f)
 example : Smooth.SmoothFunction.eval realDisc realQuarter realPolynomial = (17 / 16 : ℝ) := by
   change (1 / 4 : ℝ) * (1 / 4) + 1 = 17 / 16
   norm_num
@@ -358,7 +367,7 @@ example : leftPoint ∉ Set.range (chartArrow true) := by
   linarith [h.1]
 
 private def chartSections : twoChartCover.FamilyOfElements Smooth.SmoothFunction.presheaf :=
-  fun _ f _ ↦ Smooth.SmoothFunction.pullback f realPolynomial
+  fun _ f _ ↦ realPullback f realPolynomial
 private lemma chartSections_compatible : chartSections.Compatible :=
   Presieve.is_compatible_of_exists_amalgamation chartSections ⟨realPolynomial, fun _ _ _ ↦ rfl⟩
 private def chartGlue : Smooth.SmoothFunction realDisc :=
@@ -390,18 +399,20 @@ example : chartGlue (chartArrow false originLeft) = 1 := by
   norm_num
 
 -- Smooth pullback along the nonidentity chart inclusion, and its functor laws.
-example : Smooth.SmoothFunction.pullback (chartArrow false) realPolynomial originLeft = 1 := by
-  rw [Smooth.SmoothFunction.pullback_apply]
+example : realPullback (chartArrow false) realPolynomial originLeft = 1 := by
+  rw [ContMDiffMap.compRightAlgHom_eval]
   change (0 : ℝ) * 0 + 1 = 1
   norm_num
-example : Smooth.SmoothFunction.pullback (𝟙 realDisc) = AlgHom.id ℝ _ :=
-  Smooth.SmoothFunction.pullback_id realDisc
-example : Smooth.SmoothFunction.pullback (chartArrow false ≫ 𝟙 realDisc) =
-    (Smooth.SmoothFunction.pullback (chartArrow false)).comp
-      (Smooth.SmoothFunction.pullback (𝟙 realDisc)) :=
-  Smooth.SmoothFunction.pullback_comp _ _
+example : realPullback (𝟙 realDisc) = AlgHom.id ℝ _ :=
+  ContMDiffMap.compRightAlgHom_id ℝ ℝ
+example : realPullback (chartArrow false ≫ 𝟙 realDisc) =
+    (realPullback (chartArrow false)).comp (realPullback (𝟙 realDisc)) := by
+  simpa only [realPullback, SmoothPolydisc.homEquiv_comp] using
+    ContMDiffMap.compRightAlgHom_comp ℝ ℝ
+      (SmoothPolydisc.homEquiv _ _ (chartArrow false))
+      (SmoothPolydisc.homEquiv _ _ (𝟙 realDisc))
 example : (Smooth.SmoothFunction.functor.map (chartArrow false).op).hom =
-    Smooth.SmoothFunction.pullback (chartArrow false) := rfl
+    realPullback (chartArrow false) := rfl
 
 -- Halving and squaring are noncommuting self-maps of positive-dimensional bodies.
 private def halveBody {𝕜 : Type*} [RCLike 𝕜]
@@ -484,24 +495,41 @@ private def realSquare : realDisc ⟶ realDisc := homMk (squareBody (𝕜 := ℝ
   have hi := (ContinuousLinearMap.proj i : realDisc.Ambient →L[ℝ] ℝ).contDiff.contMDiff.comp hval
   exact hi.mul hi)
 
+-- The bundled morphism comparison is tested in both directions on a nonidentity map.
+example : (SmoothPolydisc.homEquiv realDisc realDisc).symm
+    (SmoothPolydisc.homEquiv realDisc realDisc realHalve) = realHalve :=
+  (SmoothPolydisc.homEquiv _ _).symm_apply_apply _
+example (f : ContMDiffMap (modelWithCornersSelf ℝ realDisc.Ambient)
+    (modelWithCornersSelf ℝ realDisc.Ambient) realDisc.toOpen realDisc.toOpen ∞) :
+    SmoothPolydisc.homEquiv realDisc realDisc ((SmoothPolydisc.homEquiv _ _).symm f) = f :=
+  (SmoothPolydisc.homEquiv _ _).apply_symm_apply f
+example : (SmoothPolydisc.homEquiv realDisc realDisc realHalve (halfPoint ℝ)).1 0 =
+    (1 / 4 : ℝ) := by
+  rw [SmoothPolydisc.homEquiv_apply]
+  change (1 / 2 : ℝ) * (1 / 2) = 1 / 4
+  norm_num
+example : ((SmoothPolydisc.homEquiv realDisc realDisc).symm
+    (SmoothPolydisc.homEquiv realDisc realDisc realHalve) (halfPoint ℝ)).1 0 = (1 / 4 : ℝ) := by
+  rw [SmoothPolydisc.homEquiv_symm_apply, SmoothPolydisc.homEquiv_apply]
+  change (1 / 2 : ℝ) * (1 / 2) = 1 / 4
+  norm_num
+
 private lemma real_halve_then_square :
     Smooth.SmoothFunction.eval realDisc (halfPoint ℝ)
-      (Smooth.SmoothFunction.pullback (realHalve ≫ realSquare) realCoordinate) =
+      (realPullback (realHalve ≫ realSquare) realCoordinate) =
         (1 / 16 : ℝ) := by
-  rw [Smooth.SmoothFunction.pullback_comp]
   change ((1 / 2 : ℝ) * (1 / 2)) * ((1 / 2) * (1 / 2)) = 1 / 16
   norm_num
 private lemma real_square_then_halve :
     Smooth.SmoothFunction.eval realDisc (halfPoint ℝ)
-      (Smooth.SmoothFunction.pullback (realSquare ≫ realHalve) realCoordinate) =
+      (realPullback (realSquare ≫ realHalve) realCoordinate) =
         (1 / 8 : ℝ) := by
-  rw [Smooth.SmoothFunction.pullback_comp]
   change (1 / 2 : ℝ) * ((1 / 2) * (1 / 2)) = 1 / 8
   norm_num
 example : realHalve ≫ realSquare ≠ realSquare ≫ realHalve := by
   intro h
   have hAt := congrArg (fun f : realDisc ⟶ realDisc ↦ Smooth.SmoothFunction.eval realDisc
-    (halfPoint ℝ) (Smooth.SmoothFunction.pullback f realCoordinate)) h
+    (halfPoint ℝ) (realPullback f realCoordinate)) h
   have hbad := real_halve_then_square.symm.trans (hAt.trans real_square_then_halve)
   norm_num at hbad
 

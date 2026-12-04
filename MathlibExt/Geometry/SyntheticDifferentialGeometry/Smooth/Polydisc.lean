@@ -11,6 +11,7 @@ public import MathlibExt.Geometry.SyntheticDifferentialGeometry.Polydisc.OpenSit
 public import MathlibExt.Geometry.Manifold.OpenSubset
 public import Mathlib.Geometry.Manifold.ContMDiff.Constructions
 public import Mathlib.Geometry.Manifold.ContMDiff.NormedSpace
+public import Mathlib.Geometry.Manifold.ContMDiffMap
 
 /-!
 # Smooth real polydisc bodies
@@ -76,8 +77,10 @@ lemma contMDiff_of_centered_local {E H M : Type*} [NormedAddCommGroup E] [Normed
   let W : TopologicalSpace.Opens P.toOpen := ⟨Set.range (centeredInclusionFun P c r hr hsub),
     e.isOpen_range⟩
   let y : W := ⟨x, hx⟩
-  have hinv := contMDiff_inclusion_inverse (I := modelWithCornersSelf ℝ P.Ambient)
-      (U := (centered c r hr).toOpen) (V := P.toOpen) hsub
+  have hinv := (TopologicalSpace.Opens.isLocalDiffeomorph_inclusion
+      (I := modelWithCornersSelf ℝ P.Ambient)
+      (U := (centered c r hr).toOpen) (V := P.toOpen) hsub).contMDiff_toHomeomorph_symm
+        (TopologicalSpace.Opens.isOpenEmbedding_of_le hsub)
   have hcomp := hreg.comp hinv
   have hrestrict : ContMDiff (modelWithCornersSelf ℝ P.Ambient) I ∞ (fun z : W ↦ f z.1) :=
     hcomp.congr fun z ↦
@@ -103,8 +106,10 @@ instance realLocalMapClass : LocalMapClass realMapClass where
     contMDiff_inclusion (I := modelWithCornersSelf ℝ P.Ambient)
       (U := (centered c r hr).toOpen) (V := P.toOpen) hsub
   inclusion_inverse_mem P c r hr hsub :=
-    contMDiff_inclusion_inverse (I := modelWithCornersSelf ℝ P.Ambient)
-      (U := (centered c r hr).toOpen) (V := P.toOpen) hsub
+    (TopologicalSpace.Opens.isLocalDiffeomorph_inclusion
+      (I := modelWithCornersSelf ℝ P.Ambient)
+      (U := (centered c r hr).toOpen) (V := P.toOpen) hsub).contMDiff_toHomeomorph_symm
+        (TopologicalSpace.Opens.isOpenEmbedding_of_le hsub)
 
 end SyntheticDifferentialGeometry.Smooth
 
@@ -113,4 +118,36 @@ namespace SyntheticDifferentialGeometry
 /-- Polydisc bodies with the chosen real smooth regularity theory. -/
 abbrev SmoothPolydisc := RegularPolydisc Smooth.realMapClass
 
+namespace SmoothPolydisc
+
+/-- Morphisms between smooth polydiscs correspond to bundled intrinsic `C^∞` maps between
+ their open bodies. The forward map keeps the point function; the inverse realizes that function
+as a morphism in the chosen regularity category. -/
+def homEquiv (P Q : SmoothPolydisc) : (P ⟶ Q) ≃
+    ContMDiffMap (modelWithCornersSelf ℝ P.Ambient) (modelWithCornersSelf ℝ Q.Ambient)
+      P.toOpen Q.toOpen ∞ where
+  toFun f := ⟨f, Polydisc.isMap_hom f⟩
+  invFun f := Polydisc.homMk f f.contMDiff
+  left_inv _ := Polydisc.hom_ext fun _ ↦ rfl
+  right_inv _ := ContMDiffMap.ext fun _ ↦ rfl
+
+/-- The bundled map corresponding to a smooth polydisc morphism has the same values. -/
+@[simp]
+lemma homEquiv_apply (P Q : SmoothPolydisc) (f : P ⟶ Q) (x : P.toOpen) :
+    homEquiv P Q f x = f x := rfl
+
+/-- The morphism corresponding to a bundled smooth body map has the same values. -/
+@[simp]
+lemma homEquiv_symm_apply (P Q : SmoothPolydisc)
+    (f : ContMDiffMap (modelWithCornersSelf ℝ P.Ambient) (modelWithCornersSelf ℝ Q.Ambient)
+      P.toOpen Q.toOpen ∞) (x : P.toOpen) : (homEquiv P Q).symm f x = f x := rfl
+
+/-- The smooth-body morphism comparison preserves composition: the image of `f ≫ g`
+is the bundled composite of the image of `g` after the image of `f`. -/
+@[simp]
+lemma homEquiv_comp {P Q R : SmoothPolydisc} (f : P ⟶ Q) (g : Q ⟶ R) :
+    homEquiv P R (f ≫ g) = (homEquiv Q R g).comp (homEquiv P Q f) :=
+  ContMDiffMap.ext fun _ ↦ rfl
+
+end SmoothPolydisc
 end SyntheticDifferentialGeometry

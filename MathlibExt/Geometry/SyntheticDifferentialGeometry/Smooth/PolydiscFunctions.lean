@@ -9,7 +9,7 @@ module
 
 public import MathlibExt.Geometry.SyntheticDifferentialGeometry.Smooth.Polydisc
 public import Mathlib.Algebra.Category.CommAlgCat.Basic
-public import Mathlib.Geometry.Manifold.Algebra.SmoothFunctions
+public import MathlibExt.Geometry.Manifold.Algebra.Precomposition
 
 /-!
 # Smooth function algebras on real polydisc bodies
@@ -47,47 +47,19 @@ def eval (P : SmoothPolydisc) (x : P.toOpen) : SmoothFunction P →ₐ[ℝ] ℝ 
 lemma eval_apply (P : SmoothPolydisc) (x : P.toOpen) (f : SmoothFunction P) :
     eval P x f = f x := rfl
 
-/-- Pullback by a smooth polydisc map `g : P → Q` sends a smooth function `f` to
-`f ∘ g`, as a real-algebra morphism. -/
-def pullback {P Q : SmoothPolydisc} (g : P ⟶ Q) : SmoothFunction Q →ₐ[ℝ] SmoothFunction P where
-  toFun f := ⟨fun x ↦ f (g x), f.contMDiff.comp (isMap_hom g)⟩
-  map_one' := ContMDiffMap.ext fun _ ↦ rfl
-  map_mul' _ _ := ContMDiffMap.ext fun _ ↦ rfl
-  map_zero' := ContMDiffMap.ext fun _ ↦ rfl
-  map_add' _ _ := ContMDiffMap.ext fun _ ↦ rfl
-  commutes' _ := ContMDiffMap.ext fun _ ↦ rfl
-
-/-- Smooth pullback evaluates at the image of the chosen source point. -/
-@[simp]
-lemma pullback_apply {P Q : SmoothPolydisc} (g : P ⟶ Q) (f : SmoothFunction Q) (x : P.toOpen) :
-    pullback g f x = f (g x) := rfl
-
-/-- Smooth pullback along the identity is the identity algebra map. -/
-@[simp]
-lemma pullback_id (P : SmoothPolydisc) : pullback (𝟙 P) = AlgHom.id ℝ (SmoothFunction P) := by
-  apply AlgHom.ext
-  intro f
-  exact ContMDiffMap.ext fun _ ↦ rfl
-
-/-- Smooth pullback reverses categorical composition: `(f ≫ g)^* = f^* ∘ g^*`. -/
-@[simp]
-lemma pullback_comp {P Q R : SmoothPolydisc} (f : P ⟶ Q) (g : Q ⟶ R) :
-    pullback (f ≫ g) = (pullback f).comp (pullback g) := by
-  apply AlgHom.ext
-  intro h
-  exact ContMDiffMap.ext fun _ ↦ rfl
-
 /-- The contravariant smooth coordinate-algebra functor sends `P` to its smooth
 function algebra and a reversed body arrow `g` to precomposition by `g.unop`. -/
 def functor : (SmoothPolydisc)ᵒᵖ ⥤ CommAlgCat ℝ where
   obj P := CommAlgCat.of ℝ (SmoothFunction P.unop)
-  map f := CommAlgCat.ofHom (pullback f.unop)
+  map f := CommAlgCat.ofHom (ContMDiffMap.compRightAlgHom ℝ ℝ
+    ((SmoothPolydisc.homEquiv _ _) f.unop))
   map_id P := by
     apply CommAlgCat.hom_ext
-    exact pullback_id P.unop
+    exact ContMDiffMap.compRightAlgHom_id ℝ ℝ
   map_comp f g := by
     apply CommAlgCat.hom_ext
-    exact pullback_comp g.unop f.unop
+    exact ContMDiffMap.compRightAlgHom_comp ℝ ℝ
+      ((SmoothPolydisc.homEquiv _ _) g.unop) ((SmoothPolydisc.homEquiv _ _) f.unop)
 
 /-- The type-valued presheaf underlying the smooth coordinate-algebra functor. -/
 def presheaf : (SmoothPolydisc)ᵒᵖ ⥤ Type := functor ⋙ forget (CommAlgCat ℝ)
