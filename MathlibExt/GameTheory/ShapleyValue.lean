@@ -34,9 +34,9 @@ The unanimity games (`unanimity`), the Möbius coefficients (`mobiusCoeff`), Mö
 reuse by other characterizations such as the additive one in `ShapleyValueAxioms`.
 
 The Möbius coefficient `mobiusCoeff v T` is defined at every finite coalition `T` of any player
-type. Only on a finite player set is a game the combination of the unanimity games of the
-nonempty coalitions with these coefficients (`game_expansion`); the coefficients at nonempty
-coalitions are then the unique such coefficients (`mobiusCoeff_unique` in `ShapleyValueAxioms`).
+type. On a finite player set, every game has a finite expansion in the unanimity games of the
+nonempty coalitions with these coefficients (`game_expansion`). The coefficients at nonempty
+indices in such an expansion are unique (`mobiusCoeff_unique` in `ShapleyValueAxioms`).
 
 Source: L. S. Shapley, "A Value for n-Person Games," Contributions to the
 Theory of Games II, Annals of Mathematics Studies 28, Princeton University
