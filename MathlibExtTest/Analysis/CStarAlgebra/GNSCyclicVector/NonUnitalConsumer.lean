@@ -47,8 +47,9 @@ private def delta (n : ℕ) : A where
   continuous_toFun := continuous_of_discreteTopology
   zero_at_infty' := by
     have hne : ∀ᶠ m : ℕ in cocompact ℕ, m ≠ n := by
-      simpa only [Set.mem_compl_iff, Set.mem_singleton_iff] using
-        (isCompact_singleton : IsCompact ({n} : Set ℕ)).compl_mem_cocompact
+      filter_upwards
+        [(isCompact_singleton : IsCompact ({n} : Set ℕ)).compl_mem_cocompact] with m hm
+      simpa only [Set.mem_compl_iff, Set.mem_singleton_iff] using hm
     have heq : (fun m : ℕ => if m = n then (1 : ℂ) else 0) =ᶠ[cocompact ℕ]
         (fun _ => 0) := by
       filter_upwards [hne] with m hm
@@ -80,7 +81,8 @@ private lemma norm_delta_zero : ‖delta 0‖ = 1 := by
     · simp only [if_neg hn, norm_zero, zero_le_one]
   · have h := BoundedContinuousFunction.norm_coe_le_norm (delta 0).toBCF 0
     change ‖(if (0 : ℕ) = 0 then (1 : ℂ) else 0)‖ ≤ ‖delta 0‖ at h
-    simpa only [if_pos rfl, norm_one] using h
+    rw [if_pos rfl, norm_one] at h
+    exact h
 
 /-- The spike witnesses the lower bound for the genuine evaluation functional norm. -/
 private lemma norm_evalState :
@@ -89,7 +91,12 @@ private lemma norm_evalState :
   · refine (((PositiveContinuousLinearMap.ofClass evalState : A →P[ℂ] ℂ) :
       A →L[ℂ] ℂ)).opNorm_le_bound (M := (1 : ℝ)) zero_le_one ?_
     intro a
-    simpa only [one_mul] using BoundedContinuousFunction.norm_coe_le_norm a.toBCF 0
+    change ‖a 0‖ ≤ 1 * ‖a‖
+    rw [one_mul]
+    have h := BoundedContinuousFunction.norm_coe_le_norm a.toBCF 0
+    change ‖a 0‖ ≤ ‖a.toBCF‖ at h
+    rw [ZeroAtInftyContinuousMap.norm_toBCF_eq_norm] at h
+    exact h
   · have h := ((PositiveContinuousLinearMap.ofClass evalState : A →P[ℂ] ℂ) :
       A →L[ℂ] ℂ).le_opNorm (delta 0)
     have heval : ((PositiveContinuousLinearMap.ofClass evalState : A →P[ℂ] ℂ) :
@@ -133,7 +140,8 @@ example : ¬ ∃ e : A, ∀ a : A, e * a = a := by
     intro n
     have h := congrArg (fun a : A => a n) (he (delta n))
     change e n * (if n = n then (1 : ℂ) else 0) = (if n = n then (1 : ℂ) else 0) at h
-    simpa only [if_pos rfl, mul_one] using h
+    rw [if_pos rfl, mul_one] at h
+    exact h
   haveI : NeBot (cocompact ℕ) := by
     rw [Filter.cocompact_eq_cofinite]
     infer_instance

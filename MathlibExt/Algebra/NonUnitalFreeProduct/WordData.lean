@@ -61,10 +61,18 @@ def Factor (_R : Type uR) (A : Type uA) (B : Type uB) (s : Bool) :
     letI : NonUnitalRing (Factor R A B s) := factorNonUnitalRing R A B s
     letI : Module R (Factor R A B s) := factorModule R A B s
     IsScalarTower R (Factor R A B s) (Factor R A B s) := by
-  cases s <;> constructor <;> intro r x y <;> apply ULift.ext
-  · change (r • x.down) * y.down = r • (x.down * y.down)
+  cases s
+  · change IsScalarTower R (ULift.{uB} A) (ULift.{uB} A)
+    refine ⟨?_⟩
+    intro r x y
+    apply ULift.ext
+    change (r • x.down) * y.down = r • (x.down * y.down)
     exact smul_mul_assoc r x.down y.down
-  · change (r • x.down) * y.down = r • (x.down * y.down)
+  · change IsScalarTower R (ULift.{uA} B) (ULift.{uA} B)
+    refine ⟨?_⟩
+    intro r x y
+    apply ULift.ext
+    change (r • x.down) * y.down = r • (x.down * y.down)
     exact smul_mul_assoc r x.down y.down
 
 /-- The factor scalar action commutes with multiplication. -/
@@ -72,19 +80,27 @@ def Factor (_R : Type uR) (A : Type uA) (B : Type uB) (s : Bool) :
     letI : NonUnitalRing (Factor R A B s) := factorNonUnitalRing R A B s
     letI : Module R (Factor R A B s) := factorModule R A B s
     SMulCommClass R (Factor R A B s) (Factor R A B s) := by
-  cases s <;> constructor <;> intro r x y <;> apply ULift.ext
-  · change r • (x.down * y.down) = x.down * (r • y.down)
+  cases s
+  · change SMulCommClass R (ULift.{uB} A) (ULift.{uB} A)
+    refine ⟨?_⟩
+    intro r x y
+    apply ULift.ext
+    change r • (x.down * y.down) = x.down * (r • y.down)
     exact (mul_smul_comm r x.down y.down).symm
-  · change r • (x.down * y.down) = x.down * (r • y.down)
+  · change SMulCommClass R (ULift.{uA} B) (ULift.{uA} B)
+    refine ⟨?_⟩
+    intro r x y
+    apply ULift.ext
+    change r • (x.down * y.down) = x.down * (r • y.down)
     exact (mul_smul_comm r x.down y.down).symm
 
 @[reducible] instance factorRingInst (s : Bool) : NonUnitalRing (Factor R A B s) :=
   factorNonUnitalRing R A B s
 @[reducible] instance factorModuleInst (s : Bool) : Module R (Factor R A B s) :=
   factorModule R A B s
-@[reducible] instance factorScalarTowerInst (s : Bool) : IsScalarTower R (Factor R A B s)
+instance factorScalarTowerInst (s : Bool) : IsScalarTower R (Factor R A B s)
     (Factor R A B s) := factorScalarTower R A B s
-@[reducible] instance factorSMulCommInst (s : Bool) : SMulCommClass R (Factor R A B s)
+instance factorSMulCommInst (s : Bool) : SMulCommClass R (Factor R A B s)
     (Factor R A B s) := factorSMulComm R A B s
 
 /-- Build each nonempty right-nested tensor and its actual inherited module data together. -/
