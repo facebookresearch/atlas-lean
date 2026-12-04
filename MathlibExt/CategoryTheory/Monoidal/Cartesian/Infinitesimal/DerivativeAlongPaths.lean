@@ -81,9 +81,8 @@ slope `(ihom D).map f ≫ slope R : (ihom D).obj U ⟶ R` of `d ↦ f (p d)` at 
 def pathDerivative (f : U ⟶ R) : (ihom (firstOrderInfinitesimals R)).obj U ⟶ R :=
   (ihom _).map f ≫ slope R
 
-/-- Along a family of infinitesimal paths `p : T ⟶ (ihom D).obj U`,
-`f (p t d) = f (p t 0_D) + d * pathDerivative f (p t)`, as an equality of morphisms
-`D ⊗ T ⟶ R`. -/
+/-- Under the Kock–Lawvere axiom, along a family of infinitesimal paths `p : T ⟶ (ihom D).obj U`,
+`f (p t d) = f (p t 0_D) + d * pathDerivative f (p t)`, as an equality of morphisms `D ⊗ T ⟶ R`. -/
 theorem uncurry_comp_map_eq {T : C} (f : U ⟶ R)
     (p : T ⟶ (ihom (firstOrderInfinitesimals R)).obj U) :
     uncurry (p ≫ (ihom _).map f) =
@@ -92,8 +91,8 @@ theorem uncurry_comp_map_eq {T : C} (f : U ⟶ R)
   rw [uncurry_eq_constantPart_add_slope, Category.assoc, constantPart_eq_evalAt, map_comp_evalAt,
     pathDerivative, Category.assoc]
 
-/-- The slope of a family `X : T ⟶ (ihom D).obj R` is determined by its uncurried expansion: if
-`uncurry X = (d, t) ↦ a t + d * g t`, then `X ≫ slope R = g`. -/
+/-- Under the Kock–Lawvere axiom, the slope of a family `X : T ⟶ (ihom D).obj R` is determined by
+its uncurried expansion: if `uncurry X = (d, t) ↦ a t + d * g t`, then `X ≫ slope R = g`. -/
 theorem comp_slope_eq {T : C} {X : T ⟶ (ihom (firstOrderInfinitesimals R)).obj R} {a g : T ⟶ R}
     (h : uncurry X = snd _ T ≫ a + (fst _ T ≫ firstOrderInfinitesimals.ι R) * (snd _ T ≫ g)) :
     X ≫ slope R = g := by
@@ -101,8 +100,9 @@ theorem comp_slope_eq {T : C} {X : T ⟶ (ihom (firstOrderInfinitesimals R)).obj
     uncurry_injective (h.trans (uncurry_lift_comp_affineMap a g).symm)
   rw [hX, Category.assoc, affineMap_comp_slope, lift_snd]
 
-/-- For a morphism `u` invariant under addition of `D`, the derivative along its chosen
-translation is the derivative along the paths `d ↦ x + d`: `f' = τ_U ≫ pathDerivative f`. -/
+/-- Under the Kock–Lawvere axiom, for a morphism `u` invariant under addition of `D`, the derivative
+along its chosen translation is the derivative along the paths `d ↦ x + d`:
+`f' = τ_U ≫ pathDerivative f`. -/
 theorem derivative_eq_transposeTranslate_comp_pathDerivative (u : U ⟶ R)
     [IsInvariantUnderInfinitesimals u] (f : U ⟶ R) :
     derivative u f = transposeTranslate u ≫ pathDerivative f :=
@@ -137,9 +137,10 @@ def internalDerivative : (ihom U).obj R ⊗ U ⟶ R :=
 
 variable {u}
 
-/-- The internal derivative satisfies the defining identity uniformly in the function and its
-parameters: for generalized elements `f : T ⟶ (ihom U).obj R`, `x : T ⟶ U` and `d : T ⟶ D`,
-`f (x + d) = f x + d * internalDerivative u (f, x)`, where `f y = lift y (𝟙 T) ≫ uncurry f`. -/
+/-- Under the Kock–Lawvere axiom, the internal derivative satisfies the defining identity uniformly
+in the function and its parameters: for generalized elements `f : T ⟶ (ihom U).obj R`, `x : T ⟶ U`
+and `d : T ⟶ D`, `f (x + d) = f x + d * internalDerivative u (f, x)`, where
+`f y = lift y (𝟙 T) ≫ uncurry f`. -/
 theorem lift_translate_comp_uncurry_eq [Mono u] {T : C} (f : T ⟶ (ihom U).obj R) (x : T ⟶ U)
     (d : T ⟶ firstOrderInfinitesimals R) :
     lift (lift x d ≫ translate u) (𝟙 T) ≫ uncurry f =
@@ -153,8 +154,8 @@ theorem lift_translate_comp_uncurry_eq [Mono u] {T : C} (f : T ⟶ (ihom U).obj 
   congr 1
   ext <;> simp
 
-/-- The internal derivative is the unique `Φ : (ihom U).obj R ⊗ U ⟶ R` satisfying the uniform
-identity `f (x + d) = f x + d * Φ (f, x)` for all generalized elements. -/
+/-- Under the Kock–Lawvere axiom, the internal derivative is the unique `Φ : (ihom U).obj R ⊗ U ⟶ R`
+satisfying the uniform identity `f (x + d) = f x + d * Φ (f, x)` for all generalized elements. -/
 theorem internalDerivative_eq {Φ : (ihom U).obj R ⊗ U ⟶ R}
     (h : ∀ {T : C} (f : T ⟶ (ihom U).obj R) (x : T ⟶ U) (d : T ⟶ firstOrderInfinitesimals R),
       lift (lift x d ≫ translate u) (𝟙 T) ≫ uncurry f =
@@ -171,8 +172,8 @@ theorem internalDerivative_eq {Φ : (ihom U).obj R ⊗ U ⟶ R}
   congr 1
   ext <;> simp [reassoc_of% hα]
 
-/-- The internal derivative computes the derivative of every family `F : T ⊗ U ⟶ R`, through its
-transpose `curry ((β_ U T).hom ≫ F) : T ⟶ (ihom U).obj R`. -/
+/-- Under the Kock–Lawvere axiom, the internal derivative computes the derivative of every family
+`F : T ⊗ U ⟶ R`, through its transpose `curry ((β_ U T).hom ≫ F) : T ⟶ (ihom U).obj R`. -/
 theorem whiskerRight_comp_internalDerivative {T : C} (F : T ⊗ U ⟶ R) :
     (curry ((β_ U T).hom ≫ F) ▷ U) ≫ internalDerivative u = familyDerivative u F := by
   rw [internalDerivative, ← familyDerivative_whiskerRight_comp]
@@ -183,8 +184,8 @@ theorem whiskerRight_comp_internalDerivative {T : C} (F : T ⊗ U ⟶ R) :
   rw [reassoc_of% h, ← uncurry_natural_left, Category.comp_id, uncurry_curry, ← Category.assoc,
     show lift (snd T U) (fst T U) ≫ (β_ U T).hom = 𝟙 _ by ext <;> simp, Category.id_comp]
 
-/-- The internal derivative at a global function `curry' f`, for `f : U ⟶ R`, is the derivative
-of `f`. -/
+/-- Under the Kock–Lawvere axiom, the internal derivative at a global function `curry' f`, for
+`f : U ⟶ R`, is the derivative of `f`. -/
 theorem lift_curry'_comp_internalDerivative (f : U ⟶ R) :
     lift (toUnit U ≫ curry' f) (𝟙 U) ≫ internalDerivative u = derivative u f := by
   have hq : curry ((β_ U (𝟙_ C)).hom ≫ snd (𝟙_ C) U ≫ f) = curry' f := by
@@ -222,15 +223,17 @@ theorem basePoint_comp (hτ : τ ≫ evalAt (firstOrderInfinitesimals.zero R) E 
   rw [basePoint, Category.assoc, ← map_comp_evalAt, pullback.condition_assoc, hτ,
     Category.comp_id]
 
-/-- The derivative along `τ` is characterized by `f (y d) = f (y 0_D) + d * derivativeAlong τ u f`,
-an equality of morphisms `D ⊗ U_τ ⟶ R`, where `y = pullback.fst _ _` is the path of a point. -/
+/-- Under the Kock–Lawvere axiom, the derivative along `τ` is characterized by
+`f (y d) = f (y 0_D) + d * derivativeAlong τ u f`, an equality of morphisms `D ⊗ U_τ ⟶ R`, where
+`y = pullback.fst _ _` is the path of a point. -/
 theorem uncurry_fst_comp_map_eq (f : U ⟶ R) :
     uncurry (pullback.fst ((ihom (firstOrderInfinitesimals R)).map u) τ ≫ (ihom _).map f) =
       snd _ _ ≫ (basePoint τ u ≫ f) +
         (fst _ _ ≫ firstOrderInfinitesimals.ι R) * (snd _ _ ≫ derivativeAlong τ u f) := by
   rw [uncurry_comp_map_eq, basePoint, derivativeAlong, Category.assoc]
 
-/-- The derivative along `τ` is the unique `g` with `f (y d) = f (y 0_D) + d * g`. -/
+/-- Under the Kock–Lawvere axiom, the derivative along `τ` is the unique `g` with
+`f (y d) = f (y 0_D) + d * g`. -/
 theorem derivativeAlong_eq {f : U ⟶ R}
     {g : pullback ((ihom (firstOrderInfinitesimals R)).map u) τ ⟶ R}
     (h : uncurry (pullback.fst ((ihom (firstOrderInfinitesimals R)).map u) τ ≫ (ihom _).map f) =
@@ -239,7 +242,7 @@ theorem derivativeAlong_eq {f : U ⟶ R}
   rw [derivativeAlong, pathDerivative, ← Category.assoc]
   exact comp_slope_eq h
 
-/-- The sum rule along `τ`. -/
+/-- Under the Kock–Lawvere axiom, the sum rule along `τ`. -/
 theorem derivativeAlong_add (f g : U ⟶ R) :
     derivativeAlong τ u (f + g) = derivativeAlong τ u f + derivativeAlong τ u g := by
   apply derivativeAlong_eq
@@ -248,7 +251,8 @@ theorem derivativeAlong_add (f g : U ⟶ R) :
   simp only [AddMonObj.comp_add]
   ring
 
-/-- The product rule along `τ`: `∂(f g) = ∂f * g (y 0_D) + f (y 0_D) * ∂g`. -/
+/-- Under the Kock–Lawvere axiom, the product rule along `τ`:
+`∂(f g) = ∂f * g (y 0_D) + f (y 0_D) * ∂g`. -/
 theorem derivativeAlong_mul (f g : U ⟶ R) :
     derivativeAlong τ u (f * g) = derivativeAlong τ u f * (basePoint τ u ≫ g) +
       (basePoint τ u ≫ f) * derivativeAlong τ u g := by
@@ -260,7 +264,8 @@ theorem derivativeAlong_mul (f g : U ⟶ R) :
   simp only [AddMonObj.comp_add, MonObj.comp_mul]
   linear_combination ((snd _ _ ≫ derivativeAlong τ u f) * (snd _ _ ≫ derivativeAlong τ u g)) * hd
 
-/-- A constant function `toUnit U ≫ r` has derivative zero along `τ`. -/
+/-- Under the Kock–Lawvere axiom, a constant function `toUnit U ≫ r` has derivative zero along `τ`.
+-/
 theorem derivativeAlong_toUnit_comp (r : 𝟙_ C ⟶ R) : derivativeAlong τ u (toUnit U ≫ r) = 0 := by
   apply derivativeAlong_eq
   rw [uncurry_natural_right, ← Category.assoc, toUnit_unique (uncurry _ ≫ toUnit U)
@@ -291,8 +296,8 @@ theorem basePoint_transposeTranslate_comp :
     basePoint (transposeTranslate (𝟙 R)) u ≫ u = pullback.snd _ _ :=
   basePoint_comp (transposeTranslate_comp_evalAt (u := 𝟙 R))
 
-/-- On `U_D`, `f (y d) = f (y 0_D) + d * derivativeOn u f`, where the path `y` of a point `x` lies
-over `d ↦ x + d`. -/
+/-- Under the Kock–Lawvere axiom, on `U_D`, `f (y d) = f (y 0_D) + d * derivativeOn u f`, where the
+path `y` of a point `x` lies over `d ↦ x + d`. -/
 theorem uncurry_fst_comp_map_eq_derivativeOn (f : U ⟶ R) :
     uncurry (pullback.fst ((ihom (firstOrderInfinitesimals R)).map u)
       (transposeTranslate (𝟙 R)) ≫ (ihom _).map f) =
@@ -339,8 +344,8 @@ theorem toPullbackTransposeTranslate_comp_basePoint [Mono u] :
   rw [toPullbackTransposeTranslate, basePoint, pullback.lift_fst_assoc,
     transposeTranslate_comp_evalAt]
 
-/-- For a morphism `u` invariant under addition of `D`, the derivative on `U_D` restricts along
-`U ⟶ U_D` to the derivative along the chosen translation of `u`. -/
+/-- Under the Kock–Lawvere axiom, for a morphism `u` invariant under addition of `D`, the derivative
+on `U_D` restricts along `U ⟶ U_D` to the derivative along the chosen translation of `u`. -/
 @[reassoc (attr := simp)]
 theorem toPullbackTransposeTranslate_comp_derivativeOn (f : U ⟶ R) :
     toPullbackTransposeTranslate u ≫ derivativeOn u f = derivative u f := by
@@ -348,8 +353,9 @@ theorem toPullbackTransposeTranslate_comp_derivativeOn (f : U ⟶ R) :
     derivative_eq_transposeTranslate_comp_pathDerivative]
 
 omit [KockLawvere R] in
-/-- For a subobject invariant under addition of `D`, `U_D` is `U`: the base point
-`U_D ⟶ U` and the inclusion `U ⟶ U_D` are inverse isomorphisms. -/
+/-- For a subobject `u` invariant under addition of `D`, the isomorphism `U_D ≅ U` whose forward
+map is the base point `basePoint (transposeTranslate (𝟙 R)) u` and whose inverse is the inclusion
+`toPullbackTransposeTranslate u`, `x ↦ (τ_U x, u x)`. -/
 @[simps]
 def pullbackTransposeTranslateIso [Mono u] :
     pullback ((ihom (firstOrderInfinitesimals R)).map u) (transposeTranslate (𝟙 R)) ≅ U where
@@ -444,8 +450,9 @@ theorem basePoint_coordinatePath_comp :
     basePoint (coordinatePath i) u ≫ u = pullback.snd _ _ :=
   basePoint_comp (coordinatePath_comp_evalAt i)
 
-/-- The `i`th partial derivative is characterized by `f (x + d e_i) = f x + d * ∂_i f x`: along
-the path `y` of a point `x`, `f (y d) = f (y 0_D) + d * partialDerivative i u f`. -/
+/-- Under the Kock–Lawvere axiom, the `i`th partial derivative is characterized by
+`f (x + d e_i) = f x + d * ∂_i f x`: along the path `y` of a point `x`,
+`f (y d) = f (y 0_D) + d * partialDerivative i u f`. -/
 theorem uncurry_fst_comp_map_eq_partialDerivative (f : U ⟶ R) :
     uncurry (pullback.fst ((ihom (firstOrderInfinitesimals R)).map u) (coordinatePath i) ≫
       (ihom _).map f) =
@@ -453,7 +460,8 @@ theorem uncurry_fst_comp_map_eq_partialDerivative (f : U ⟶ R) :
         (fst _ _ ≫ firstOrderInfinitesimals.ι R) * (snd _ _ ≫ partialDerivative i u f) :=
   uncurry_fst_comp_map_eq f
 
-/-- The `i`th partial derivative is the unique `g` with `f (y d) = f (y 0_D) + d * g`. -/
+/-- Under the Kock–Lawvere axiom, the `i`th partial derivative is the unique `g` with
+`f (y d) = f (y 0_D) + d * g`. -/
 theorem partialDerivative_eq {f : U ⟶ R}
     {g : pullback ((ihom (firstOrderInfinitesimals R)).map u) (coordinatePath i) ⟶ R}
     (h : uncurry (pullback.fst ((ihom (firstOrderInfinitesimals R)).map u) (coordinatePath i) ≫
