@@ -40,21 +40,26 @@ opening a gap costs at least as much as extending one (`isSuperadditive_gotohSco
 
 ## Main results
 
-* `isSuperadditive_gotohScore`: affine-gap alignment scores are superadditive.
+* `isSuperadditive_gotohScore`: affine-gap alignment scores are superadditive when opening a gap
+  costs at least as much as extending one.
 * `isGreatest_regionScore`: `regionScore` is the optimal score of the alignments of two regions.
-* `regionScore_add_le`: the triangle inequality (Observation 1),
+* `regionScore_add_le`: for a superadditive `Sseq`, the triangle inequality (Observation 1),
   `M[s, u; s', u'] + M[u, t; u', t'] ≤ M[s, t; s', t']` for `s ≤ u ≤ t` and `s' ≤ u' ≤ t'`.
-* `add_le_add_of_dominated`: Lemma 1. If the regions of `p`, `p'` split around inner pseudo
-  pairs `χ`, `χ'` score at least `M[p, p']`, then inside all enclosing pairs `p*`, `p*'` the
-  regions split around `χ`, `χ'` score at least the regions split around `p`, `p'`.
-* `isGreatest_matchedScore`: `M[p, p']` is the optimal score of the alignments of the regions
-  closed by `p` and `p'` that match `p` with `p'`.
-* `isDominated_of_matchedScore_le`: domination through an inner matched pair is domination
-  through the pseudo pairs at the same positions, which is how `IsDominated` is stated.
-* `le_matchedScore_of_isKept`: a matching that passes the detection test `IsKept`,
-  `M[p̄, p̄'] ≤ M[p, p']`, is dominated at most with equality.
-* `isKept_of_mem_of_score_eq`, `isGreatest_kept`: every matched pair of an optimal alignment
-  passes the test, so restricting alignments to matchings that pass it loses no optimum.
+* `add_le_add_of_dominated`: Lemma 1, for a superadditive `Sseq`. If the regions of `p`, `p'`
+  split around inner pseudo pairs `χ`, `χ'` score at least `M[p, p']`, then inside all enclosing
+  pairs `p*`, `p*'` the regions split around `χ`, `χ'` score at least the regions split around
+  `p`, `p'`.
+* `isGreatest_matchedScore`: for base pairs `p ∈ PA` and `p' ∈ PB` of secondary structures and
+  an `Sseq` that scores two empty regions `0`, `M[p, p']` is the optimal score of the alignments
+  of the regions closed by `p` and `p'` that match `p` with `p'`.
+* `isDominated_of_matchedScore_le`: under the same conditions, domination through an inner
+  matched pair is domination through the pseudo pairs at the same positions, which is how
+  `IsDominated` is stated.
+* `le_matchedScore_of_isKept`: for a superadditive `Sseq`, a matching that passes the detection
+  test `IsKept`, `M[p̄, p̄'] ≤ M[p, p']`, is dominated at most with equality.
+* `isKept_of_mem_of_score_eq`, `isGreatest_kept`: for a superadditive `Sseq` and secondary
+  structures, every matched pair of an optimal alignment passes the test, so restricting
+  alignments to matchings that pass it loses no optimum.
 
 The source's recursions (2)–(10), their running times, the hairpin bound (10) and the
 polymer-zeta expectation `z = O(n)` are not formalized here.
@@ -223,8 +228,9 @@ def regionScore (Sstr : ℕ × ℕ → ℕ × ℕ → ℤ) (Sseq : List α → L
 /-- **Optimal score given a matched pair.** $M[p, p']$ for base pairs $p = (l, r)$ and
 $p' = (l', r')$: the substitution score $S_{str}(p, p')$ plus the optimal score of the regions
 $a[l + 1 .. r - 1]$ and $b[l' + 1 .. r' - 1]$ strictly inside them. By
-`isGreatest_matchedScore` this is the optimal score of the alignments of the regions closed by
-$p$ and $p'$ that match $p$ with $p'$.
+`isGreatest_matchedScore`, for base pairs $p \in P_A$ and $p' \in P_B$ of secondary structures and
+a sequence score with $S_{seq}(\varepsilon, \varepsilon) = 0$, this is the optimal score of the
+alignments of the regions closed by $p$ and $p'$ that match $p$ with $p'$.
 
 Source: C. Zhong and S. Zhang, "Efficient alignment of RNA secondary structures using sparse
 dynamic programming", BMC Bioinformatics 14 (2013), article 269, doi:10.1186/1471-2105-14-269,
@@ -249,9 +255,9 @@ def IsSuperadditive (Sseq : List α → List α → ℤ) : Prop :=
 pseudo base pairs $\chi = (l_\chi, r_\chi)$ strictly inside $p$ and $\chi'$ strictly inside
 $p'$ satisfy $M[p_\beta, p_{\beta'}] + M[p_\chi, p_{\chi'}] + M[p_\delta, p_{\delta'}] \ge
 M[p, p']$, where $p_\beta = (l(p), l_\chi - 1)$ and $p_\delta = (r_\chi + 1, r(p))$ (likewise
-in $b$) and pseudo pairs are scored by `regionScore`. By `isDominated_of_matchedScore_le`, an
-inner matched pair $(\chi, \chi')$ scored by `matchedScore` dominates only when these pseudo
-pairs do.
+in $b$) and pseudo pairs are scored by `regionScore`. By `isDominated_of_matchedScore_le`, for
+secondary structures and a sequence score with $S_{seq}(\varepsilon, \varepsilon) = 0$, an inner
+matched pair $(\chi, \chi')$ scored by `matchedScore` dominates only when these pseudo pairs do.
 
 Source: C. Zhong and S. Zhang, "Efficient alignment of RNA secondary structures using sparse
 dynamic programming", BMC Bioinformatics 14 (2013), article 269, doi:10.1186/1471-2105-14-269,

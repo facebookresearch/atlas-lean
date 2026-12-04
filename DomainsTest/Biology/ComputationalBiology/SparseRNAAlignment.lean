@@ -19,12 +19,15 @@ structures `PA = {(0, 5), (1, 4)}` and `PB = {(0, 6), (2, 5)}`, the base-pair sc
 superadditive. The four matchings `((0, 5), (0, 6))`, `((0, 5), (2, 5))`, `((1, 4), (0, 6))`
 and `((1, 4), (2, 5))` give six alignments of the whole RNAs, with scores 29, 28, 33, 31, 36 and
 35; the first and last matchings pass the detection test and the middle two fail it. The score
-`SstrD`, which penalizes the pair `(0, 5)`, makes `((0, 5), (0, 6))` dominated.
+`SstrD`, which penalizes the pair `(0, 5)`, makes `((0, 5), (0, 6))` dominated but not
+`((0, 5), (1, 2))`, since `(1, 2)` encloses no pseudo pair; with the structure `{(1, 2)}` for the
+second RNA, that matching is an optimal pair matching. With the constant base-pair score 1,
+`((1, 4), (2, 5))` is dominated with equality.
 -/
 
 @[expose] public section
 
-namespace Domains.Biology.ComputationalBiology.SparseRNAAlignmentTest
+namespace DomainsTest.Biology.ComputationalBiology.SparseRNAAlignment
 
 open Domains.Biology.ComputationalBiology.SparseRNAAlignment Cslib.Bioinformatics.RNA.Zuker
 
@@ -272,8 +275,8 @@ example : ¬ IsSuperadditive (fun u _ : List ℕ => if u = [] then (1 : ℤ) els
   simp at this
 
 example (S : List ℕ → List ℕ → ℤ) (h : IsSuperadditive S) :
-    S [1] [2] + S [3] [] ≤ S [1, 3] [2] :=
-  h [1] [2] [3] []
+    S [1] [2] + S [3] [4] ≤ S [1, 3] [2, 4] :=
+  h [1] [2] [3] [4]
 
 example : IsKept Sstr Sseq a b PA PB (0, 5) (0, 6) := by
   rw [IsKept, matchedScore, regionScore_0607, regionScore_1516 Sstr (by decide)]
@@ -298,10 +301,26 @@ theorem isDominated_SstrD : IsDominated SstrD Sseq a b PA PB (0, 5) (0, 6) := by
     regionScore_empty SstrD (s := 5) (t := 6) (s' := 6) (t' := 7) (by decide)]
   decide
 
+example : IsDominated (fun _ _ => 1) Sseq a b PA PB (1, 4) (2, 5) := by
+  refine ⟨(3, 3), (3, 3), by decide, by decide, by decide, by decide, ?_⟩
+  rw [matchedScore, regionScore_empty _ (s := 2) (t := 4) (s' := 3) (t' := 5) (by decide),
+    regionScore_empty _ (s := 1) (t := 3) (s' := 2) (t' := 3) (by decide),
+    regionScore_empty _ (s := 3) (t := 4) (s' := 3) (t' := 4) (by decide),
+    regionScore_empty _ (s := 4) (t := 5) (s' := 4) (t' := 6) (by decide)]
+  decide
+
 example : ¬ IsDominated Sstr Sseq a b PA PB (1, 2) (0, 6) := by
   rintro ⟨q, q', h₁, -, h₃, -, -⟩
   unfold Encloses at h₃
   omega
+
+example : ¬ IsDominated SstrD Sseq a b PA PB (0, 5) (1, 2) := by
+  rintro ⟨q, q', -, h₂, -, h₄, -⟩
+  unfold Encloses at h₄
+  omega
+
+example : IsOPM SstrD Sseq a b PA {(1, 2)} (0, 5) (1, 2) :=
+  ⟨by decide, by decide, fun ⟨_, _, _, h₂, _, h₄, _⟩ => by unfold Encloses at h₄; omega⟩
 
 example : ¬ IsOPM SstrD Sseq a b PA PB (0, 5) (0, 6) := fun h => h.2.2 isDominated_SstrD
 
@@ -309,4 +328,4 @@ example : ¬ IsOPM Sstr Sseq a b PA PB (2, 3) (0, 6) := fun h => absurd h.1 (by 
 
 example : ¬ IsOPM Sstr Sseq a b PA PB (0, 5) (1, 4) := fun h => absurd h.2.1 (by decide)
 
-end Domains.Biology.ComputationalBiology.SparseRNAAlignmentTest
+end DomainsTest.Biology.ComputationalBiology.SparseRNAAlignment
