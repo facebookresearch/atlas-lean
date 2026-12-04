@@ -41,7 +41,10 @@ variable {C : Type uC} [Category.{vC} C] [ModelCategory C]
   {L : C ⥤ D} {R : D ⥤ C} (adj : L ⊣ R) [adj.IsQuillenAdjunction]
   (q : CofibrantReplacementData (C := C)) (r : FibrantReplacementData (C := D))
 
-/-- The two original replacement words, quantified on all original objects. -/
+/-- For every `X : C` and `Y : D`, the composites
+`adj.unit.app (q.Q.obj X) ≫ R.map (r.r.app (L.obj (q.Q.obj X)))` and
+`L.map (q.q.app (R.obj (r.R.obj Y))) ≫ adj.counit.app (r.R.obj Y)`
+are weak equivalences in `C` and `D`, respectively. -/
 def OriginalWords : Prop :=
   (∀ X : C, weakEquivalences C
     (adj.unit.app (q.Q.obj X) ≫ R.map (r.r.app (L.obj (q.Q.obj X))))) ∧

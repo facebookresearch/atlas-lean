@@ -40,14 +40,15 @@ variable {C : Type uC} [Category.{vC} C] [ModelCategory C]
   {D : Type uD} [Category.{vD} D] [ModelCategory D]
   {L : C ⥤ D} {R : D ⥤ C} (adj : L ⊣ R) [adj.IsQuillenAdjunction]
 
-/-- The original canonical weak localization. -/
+/-- Abbreviation for `(weakEquivalences C).Q`, the canonical localization functor
+at the weak equivalences of `C`. -/
 abbrev projection (C : Type uC) [Category.{vC} C] [ModelCategory C] := (weakEquivalences C).Q
 
-/-- The complete original functor before passing to the source localization. -/
+/-- The functor `q.Q ⋙ L ⋙ projection D` from `C` to the localization of `D`. -/
 abbrev leftRaw (q : CofibrantReplacementData (C := C)) : C ⥤ (weakEquivalences D).Localization :=
   q.Q ⋙ L ⋙ projection D
 
-/-- The original right functor on every chosen fibrant replacement. -/
+/-- The functor `r.R ⋙ R ⋙ projection C` from `D` to the localization of `C`. -/
 abbrev rightRaw (r : FibrantReplacementData (C := D)) : D ⥤ (weakEquivalences C).Localization :=
   r.R ⋙ R ⋙ projection C
 
@@ -75,12 +76,14 @@ theorem rightRaw_inverts (r : FibrantReplacementData (C := D)) :
     Adjunction.IsQuillenAdjunction.map_weakEquivalence_of_fibrant (adj := adj) _
   exact Localization.inverts (projection C) (weakEquivalences C) _ (mem_weakEquivalences _)
 
-/-- The complete original chosen left derived functor on all objects and morphisms. -/
+/-- The left derived functor obtained by lifting `q.Q ⋙ L ⋙ projection D`
+through `projection C`. -/
 def left (q : CofibrantReplacementData (C := C)) :
     (weakEquivalences C).Localization ⥤ (weakEquivalences D).Localization :=
   Localization.Construction.lift (leftRaw (L := L) q) (leftRaw_inverts adj q)
 
-/-- The complete original chosen right derived functor. -/
+/-- The right derived functor obtained by lifting `r.R ⋙ R ⋙ projection C`
+through `projection D`. -/
 def right (r : FibrantReplacementData (C := D)) :
     (weakEquivalences D).Localization ⥤ (weakEquivalences C).Localization :=
   Localization.Construction.lift (rightRaw (R := R) r) (rightRaw_inverts adj r)
@@ -239,7 +242,8 @@ end Postcomposition
 variable (q : CofibrantReplacementData (C := C))
   (r : FibrantReplacementData (C := D))
 
-/-- The four actual derived properties construct the chosen derived adjunction. -/
+/-- The adjunction `left adj q ⊣ right adj r` obtained from `adj` by `Adjunction.derived`
+using the comparisons induced by the chosen replacement counit `q.q` and unit `r.r`. -/
 def chosenAdjunction : left adj q ⊣ right adj r := by
   let : (left adj q).IsLeftDerivedFunctor (leftComparison adj q)
       (weakEquivalences C) := leftIsDerived adj q
