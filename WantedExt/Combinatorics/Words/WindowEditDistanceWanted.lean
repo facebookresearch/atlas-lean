@@ -30,7 +30,7 @@ decidable equality.
 * `window_editDistance_shift` (Corollary 4.4): there are `c > 0` and `L̄₀` such that for every
   `L̄ ≥ L̄₀` the dichotomy holds for all pairs of starts with probability tending to `1`.
 
-The upper bound, distance at most `2 * Nat.dist i j` between the windows of length `m` starting
+The upper bound, distance at most `2 * Nat.dist i j` between windows of length at most `m` starting
 at `i` and `j`, holds for every word: it is `Cslib.Algorithms.Lean.editDistance_extract_le`.
 
 Source: S. Ganguly, E. Mossel and M. Z. Rácz, "Sequence assembly from corrupted shotgun reads",
