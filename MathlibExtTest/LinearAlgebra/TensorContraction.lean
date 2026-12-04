@@ -22,8 +22,8 @@ public import Mathlib.Tactic.NormNum
 * **Singular values.** `1` is a lower bound for the singular values of the identity of `ℝ²`,
   `1` is no lower bound for the zero matrix, and `-1` is a lower bound for the singular value
   of the `1 × 1` zero matrix.
-* **Left pseudoinverse.** It is the identity on the identity matrix, `(1 0)` on the column
-  `(1, 0)ᵀ`, and `0` on the zero matrix.
+* **Left pseudoinverse.** It is the identity on the identity matrix, `(1 0)` (not `(0 1)`)
+  on the column `(1, 0)ᵀ`, and `0` on the zero matrix.
 -/
 
 @[expose] public section
@@ -87,8 +87,8 @@ example : IsSingularLowerBound (0 : Matrix (Fin 1) (Fin 1) ℝ) 1 (-1) :=
 example : leftPinv (1 : Matrix (Fin 2) (Fin 2) ℝ) = 1 := by
   simp [leftPinv]
 
-example : leftPinv (0 : Matrix (Fin 2) (Fin 2) ℝ) * 0 ≠ 1 := by
-  simp
+example : leftPinv (0 : Matrix (Fin 2) (Fin 2) ℝ) = 0 := by
+  simp [leftPinv]
 
 example : leftPinv !![(1 : ℝ); 0] = !![1, 0] := by
   have h : (!![(1 : ℝ); 0])ᵀ * !![(1 : ℝ); 0] = 1 := by
@@ -100,5 +100,16 @@ example : leftPinv !![(1 : ℝ); 0] = !![1, 0] := by
   ext i j
   fin_cases i
   fin_cases j <;> simp
+
+example : leftPinv !![(1 : ℝ); 0] ≠ !![0, 1] := by
+  have h : (!![(1 : ℝ); 0])ᵀ * !![(1 : ℝ); 0] = 1 := by
+    ext i j
+    fin_cases i
+    fin_cases j
+    simp [Matrix.mul_apply, Fin.sum_univ_two]
+  rw [leftPinv, h, inv_one, Matrix.one_mul]
+  intro hc
+  have := congrFun (congrFun hc 0) 0
+  simp at this
 
 end MathlibExtTest.LinearAlgebra.TensorContraction
