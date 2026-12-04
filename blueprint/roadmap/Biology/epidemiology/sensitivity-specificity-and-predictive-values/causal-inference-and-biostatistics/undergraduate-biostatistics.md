@@ -1,6 +1,6 @@
 # Undergraduate biostatistics: from a health question to an estimate
 
-Four people enter a study. Two have a recorded event and two leave follow-up without one. Does that mean half are event-free at day 3? To answer, first ask who entered the denominator, what counted as an event, and how long each person could have an event recorded.
+Four people enter a study. Two have a recorded event and two leave follow-up without one. Does that mean half are event-free past day 3? To answer, first ask who entered the denominator, what counted as an event, and how long each person could have an event recorded.
 
 **Reading order.** Bring fractions, conditional probability, variance, and the logarithm. Work through Part I before Part II: the outcome designed in the first exercise becomes the response in the regression and the event in the capstone. All counts and records below are synthetic.
 
@@ -37,7 +37,7 @@ Keep Part I’s first-event definition, time origin and 28-day window. The usual
 |---|---|---|
 | **Estimand** | For group risks $p_E,p_D$, the risk difference $p_E-p_D$ and risk ratio $p_E/p_D$ (if $p_D>0$). | For interior probabilities, odds are $p/(1-p)$. With evening indicator $x$ and baseline covariate $z$, let $\log[p(x,z)/(1-p(x,z))]=\alpha+\beta x+\gamma z$. At the same $z$, the evening-to-day odds ratio is $e^\beta$. |
 | **Observation** | For each schedule, count people with the endpoint and all eligible entrants. | Use event and total counts for each observed predictor pattern. Schedule totals alone cannot fit an adjustment for an unrecorded $z$. |
-| **Estimator** | Substitute the two sample risks: $0.40-0.20=0.20$ (**20 percentage points**) and $0.40/0.20=2$. | Fit the coefficients by maximizing the binomial likelihood. With schedule alone, both risks are fitted exactly here: evening odds $40/60$, day odds $20/80$, fitted odds ratio $(40/60)/(20/80)=8/3$. This is not the risk ratio of 2. |
+| **Estimator** | Substitute the two sample risks: $0.40-0.20=0.20$ (**20 percentage points**) and $0.40/0.20=2$. | Estimate $\beta$ by maximizing the binomial likelihood using counts by both schedule and $z$. Here we have only schedule totals. A **schedule-only** fit targets a different coefficient $b$: its fitted odds ratio is $e^{\hat b}=(40/60)/(20/80)=8/3$. This is neither the risk ratio of 2 nor an estimate adjusted for $z$. |
 | **Empirical assumptions** | Independent people within and across groups, comparable eligibility, identical ascertainment and follow-up, and a sample relevant to the target groups. | Independent outcomes given the predictors; the stated log-odds form must be reasonable over the compared values. Interpreting one common conditional odds ratio assumes no schedule-by-$z$ interaction on that scale and data supporting comparison at that $z$. |
 
 **Report in context:** “In these synthetic groups, 40% of evening workers and 20% of day workers reported the endpoint by day 28.” Neither that comparison nor an adjusted regression coefficient says that changing a worker’s schedule would change their risk. [Causal identification](causal-identification/README.md) is a separate question. For the measures see [STAT 507, lesson 4, ratio and difference calculations](https://online.stat.psu.edu/stat507/Lesson04); for the conditional model and likelihood see [STAT 501 §13.2, “Logistic Regression”](https://online.stat.psu.edu/stat501/lesson/13/13.2).
@@ -47,21 +47,21 @@ Keep Part I’s first-event definition, time origin and 28-day window. The usual
 Use the same first-event definition, now in a separate cohort of **four independent entrants** followed from time zero. There are no ties, delayed entries or competing events. Times below are elapsed days. Read [fixed-horizon event status](fixed-horizon-event-status.md) first, then use the [Kaplan–Meier guide](../../../../Probability/nonparametric-survival/kaplan-meier-estimator/README.md) for the estimator, not a second derivation of its theory.
 
 - **Estimand:** $S(3)=P(T>3)$, the target population probability of remaining free of the first event **past** day 3. An event on day 3 counts against survival at 3.
-- **Observation:** record $U=\min(T,C)$ and whether the event was observed, where $C$ is the end of follow-up. Label the synthetic records A = (1, event), B = (2, right-censored), C = (3, event), D = (4, right-censored). Before each recorded time, remove only people whose follow-up ended *earlier*.
+- **Observation:** record $U=\min(T,C)$ and whether the event was observed, where $C$ is the end of follow-up. Label the synthetic records W = (1, event), X = (2, right-censored), Y = (3, event), Z = (4, right-censored). Before each recorded time, remove only people whose follow-up ended *earlier*.
 - **Estimator:** start at 1. At each event multiply by the fraction of those just at risk who did not experience the event there. A censoring removes someone from subsequent risk sets; it does not make the curve drop.
 
 | Day | At risk just before | What happens | Factor | Estimate just after |
 |---:|---|---|---:|---:|
-| 1 | A, B, C, D (4) | A has the event | $3/4$ | $3/4$ |
-| 2 | B, C, D (3) | B is censored | $1$ | $3/4$ |
-| 3 | C, D (2) | C has the event | $1/2$ | $3/8$ |
-| 4 | D (1) | D is censored | $1$ | $3/8$ |
+| 1 | W, X, Y, Z (4) | W has the event | $3/4$ | $3/4$ |
+| 2 | X, Y, Z (3) | X is censored | $1$ | $3/4$ |
+| 3 | Y, Z (2) | Y has the event | $1/2$ | $3/8$ |
+| 4 | Z (1) | Z is censored | $1$ | $3/8$ |
 
-Thus $\widehat S(3)=(3/4)(1/2)=3/8$. The crude fraction **without a recorded event** is $2/4=1/2$ (B and D). It describes these records, not survival: D was observed event-free past day 3, but B was last seen at day 2. B could have an unrecorded event at day 2.5 or remain event-free past day 3, with identical observed records. The actual fraction of these four event-free past day 3 could therefore be $1/4$ or $2/4$; $3/8$ estimates a population probability, not a fractional person.
+Thus $\widehat S(3)=(3/4)(1/2)=3/8$. The crude fraction **without a recorded event** is $2/4=1/2$ (X and Z). It describes these records, not survival: Z was observed event-free past day 3, but X was last seen at day 2. X could have an unrecorded event at day 2.5 or remain event-free past day 3, with identical observed records. The actual fraction of these four event-free past day 3 could therefore be $1/4$ or $2/4$; $3/8$ estimates a population probability, not a fractional person.
 
 - **Empirical assumptions:** for this unadjusted curve, a sufficient assumption is independence of latent event and censoring times within the target cohort, with a positive chance of remaining observable through the times of interest. Among those still event-free, losing observation should not select people with different subsequent event risk. Independence *across people* does not imply this *within-person* assumption. If people stop reporting because an episode is imminent, the arithmetic stays $3/8$ but its population interpretation is not justified by these four records. See [STAT 509 §5.2, “Special Considerations for Event Times”](https://online.stat.psu.edu/stat509/lesson/5/5.2) and [§11.5, risk sets and product factors](https://online.stat.psu.edu/stat509/lesson/11/11.5).
 
-**Exit question.** If everyone instead remained observed through day 3 and exactly two had events by then, both the empirical event-free fraction and the product-limit estimate at 3 would be $1/2$. Explain why changing the observation process, rather than merely relabeling the two censored records, makes this comparison legitimate.
+**Exit question.** If instead all four first-event times were observed without censoring and exactly two events occurred by day 3, both the empirical event-free fraction and the product-limit estimate at 3 would be $1/2$. Explain why changing the observation process, rather than merely relabeling the two censored records, makes this comparison legitimate.
 
 ## What the mathematics establishes
 
