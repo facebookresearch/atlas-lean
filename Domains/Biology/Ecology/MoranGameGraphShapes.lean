@@ -9,10 +9,10 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import Domains.Biology.Ecology.IsothermalTheorem
+public import MathlibExt.Probability.MarkovChain.AbsorptionProbability
 public import MathlibExt.Probability.MarkovChain.BirthDeathAbsorption
 public import Mathlib.Basic.Real.Basic
 import MathlibExt.Order.SequenceChord
-public import MathlibExt.Probability.MarkovChain.AbsorptionProbability
 import Mathlib.Algebra.Field.GeomSum
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.Linarith
@@ -22,29 +22,31 @@ import Mathlib.Tactic.Ring
 /-!
 # Graph shapes of the fixation probability in the two-strategy Moran game
 
-A population of `N` individuals plays a game with positive pay-off matrix `!![a, b; c, d]`: an
-individual of type `A` scores `a` against `A` and `b` against `B`, one of type `B` scores `c`
+A population of `N ≥ 2` individuals plays a game with positive pay-off matrix `!![a, b; c, d]`:
+an individual of type `A` scores `a` against `A` and `b` against `B`, one of type `B` scores `c`
 against `A` and `d` against `B`. With `i` individuals of type `A` and intensity of selection
 `w ∈ [0, 1]`, the fitnesses are `f i = 1 - w + w (a (i-1) + b (N-i)) / (N-1)` (`fitA`) and
-`g i = 1 - w + w (c i + d (N-i-1)) / (N-1)` (`fitB`). In the Moran process one individual
-reproduces with probability proportional to its fitness and one dies uniformly at random, so the
-number of `A` individuals moves up with probability `α i` (`up`) and down with probability `β i`
-(`down`), and `gameMatrix` is the transition matrix of this birth–death chain on `{0, …, N}`.
-Writing `r i = f i / g i` (`ratio`), the probability that `A` fixes from `i` individuals is
-`π i = S i / S N` (`fixation`), where `S` is the scale function
-`MathlibExt.Probability.BirthDeathChain.scale` of the chain, whose increments are
-`∏_{k ≤ j} r k⁻¹`.
+`g i = 1 - w + w (c i + d (N-i-1)) / (N-1)` (`fitB`), both positive at the states where the two
+types meet. In the Moran process one individual reproduces with probability proportional to its
+fitness and one dies uniformly at random, so the number of `A` individuals moves up with
+probability `α i` (`up`) and down with probability `β i` (`down`), and `gameMatrix` is the
+transition matrix of this birth–death chain on `{0, …, N}`. Writing `r i = f i / g i` (`ratio`),
+the probability that `A` fixes from `i` individuals is `π i = S i / S N` (`fixation`), where `S`
+is the scale function `MathlibExt.Probability.BirthDeathChain.scale` of the chain, whose
+increments are `∏_{k ≤ j} r k⁻¹`; the definitions accept any real parameters, and these readings
+of them need the hypotheses above.
 
-`ratio` is a ratio of two affine functions of `i`, so `r i - 1` changes sign at most once as `i`
-runs over `1, …, N - 1`; the increments `d i = π i - π (i-1)` satisfy `d (i+1) = r i⁻¹ d i`, so
-they are monotone or unimodal, and the shape of the graph of `π` follows from the comparison of a
-sequence with the chord through its endpoints (`MathlibExt.Order.SequenceChord`).
+Under those hypotheses `ratio` is a ratio of two affine functions of `i`, so `r i - 1` changes
+sign at most once as `i` runs over `1, …, N - 1`; the increments `d i = π i - π (i-1)` satisfy
+`d (i+1) = r i⁻¹ d i`, so they are monotone or unimodal, and the shape of the graph of `π`
+follows from the comparison of a sequence with the chord through its endpoints
+(`MathlibExt.Order.SequenceChord`).
 
 ## Main results
 
-* `moranGame_fixation_graph_shapes`: the fixation probability of the two-strategy Moran game, the
-  eight evolutionary scenarios of Taylor, Fudenberg, Sasaki and Nowak, and the shape of the graph
-  of `i ↦ π i` in each of them.
+* `moranGame_fixation_graph_shapes`: for `N ≥ 2`, positive pay-offs and `w ∈ [0, 1]`, the
+  fixation probability of the two-strategy Moran game, the eight evolutionary scenarios of
+  Taylor, Fudenberg, Sasaki and Nowak, and the shape of the graph of `i ↦ π i` in each of them.
 
 ## References
 
@@ -102,7 +104,8 @@ noncomputable def ratio (N : ℕ) (a b c d w : ℝ) (i : ℕ) : ℝ := fitA N a 
 
 /-- **Up-step probability of the two-strategy Moran game.** From `i` individuals of type `A`, one
 individual reproduces with probability proportional to its fitness and one dies uniformly at
-random, so the number of `A` individuals increases by one with probability
+random, so for positive pay-offs, an intensity of selection `w ∈ [0, 1]` and `N ≥ 2` the number
+of `A` individuals increases by one with probability
 `α i = i f i / (i f i + (N - i) g i) · (N - i) / N`. The definition accepts any real parameters,
 with Lean's convention `x / 0 = 0`.
 
@@ -115,7 +118,8 @@ noncomputable def up (N : ℕ) (a b c d w : ℝ) (i : ℕ) : ℝ :=
 
 /-- **Down-step probability of the two-strategy Moran game.** From `i` individuals of type `A`,
 one individual reproduces with probability proportional to its fitness and one dies uniformly at
-random, so the number of `A` individuals decreases by one with probability
+random, so for positive pay-offs, an intensity of selection `w ∈ [0, 1]` and `N ≥ 2` the number
+of `A` individuals decreases by one with probability
 `β i = (N - i) g i / (i f i + (N - i) g i) · i / N`. The definition accepts any real parameters,
 with Lean's convention `x / 0 = 0`.
 
@@ -141,8 +145,8 @@ noncomputable def gameMatrix (N : ℕ) (a b c d w : ℝ) : Matrix (Fin (N + 1)) 
 
 /-- **Fixation probability of `A` in the two-strategy Moran game.** From `i` individuals of type
 `A`, `π i = S i / S N`, where `S` is the scale function
-`MathlibExt.Probability.BirthDeathChain.scale` of the chain, `S i = ∑_{k < i} ∏_{m ≤ k} β m / α m`
-with `β m / α m = r m⁻¹`; so `π 0 = 0`, `π N = 1` and
+`MathlibExt.Probability.BirthDeathChain.scale` of the chain,
+`S i = ∑_{k < i} ∏_{m=1}^{k} β m / α m` with `β m / α m = r m⁻¹`; so `π 0 = 0`, `π N = 1` and
 `π 1 = (1 + ∑_{j=1}^{N-1} ∏_{k=1}^{j} r k⁻¹)⁻¹`. The definition accepts any real parameters, with
 Lean's convention `x / 0 = 0`; for positive pay-offs, `w ∈ [0, 1]` and `N ≥ 2` it is the
 probability that the type `A` fixes, that is, the limit of the probability that the chain
@@ -156,7 +160,8 @@ noncomputable def fixation (N : ℕ) (a b c d w : ℝ) (i : ℕ) : ℝ :=
   scale (up N a b c d w) (down N a b c d w) i / scale (up N a b c d w) (down N a b c d w) N
 
 /-- **Increments of the fixation probability of the two-strategy Moran game.** The discrete
-derivative `d i = π i - π (i-1)` of the fixation probability `π` (`fixation`) of the type `A`.
+derivative `d i = π i - π (i-1)` of the fixation probability `π` (`fixation`) of the type `A`,
+with the truncated subtraction of `ℕ`, so that its value at `i = 0` is `π 0 - π 0 = 0`.
 
 Source: E. P. Souza, E. M. Ferreira and A. G. M. Neves, "Fixation probabilities for the Moran
 process in evolutionary games with two strategies: graph shapes and large population
@@ -480,18 +485,12 @@ theorem fixation_harmonic (i : Fin (N + 1)) (hi0 : i ≠ 0) (hiN : i ≠ Fin.las
   rw [hsum]
   linarith [hbal]
 
-/-- **The fixation probability of the two-strategy Moran game.** For `N ≥ 2` individuals, positive
-pay-offs and an intensity of selection `w ∈ [0, 1]`, the probability that the chain
-`gameMatrix N a b c d w` started at `i` individuals of type `A` is at the state `N` after `n`
-steps converges, as `n → ∞`, to `fixation N a b c d w i`. Since the state `N` absorbs, that
-`n`-step probability is the probability that `A` has fixed by time `n`, so its limit is the
-probability that `A` fixes.
-
-Source: E. P. Souza, E. M. Ferreira and A. G. M. Neves, "Fixation probabilities for the Moran
-process in evolutionary games with two strategies: graph shapes and large population
-asymptotics", arXiv:1805.00117 (2018), Section 2, Eqs. (10)–(12), where `π i` is defined as the
-probability of fixation of `A` from `i` and the closed form is derived from the first-step
-equations. -/
+-- **The fixation probability of the chain.** For `N ≥ 2` individuals, positive pay-offs and an
+-- intensity of selection `w ∈ [0, 1]`, the probability that the chain `gameMatrix N a b c d w`
+-- started at `i` individuals of type `A` is at the state `N` after `n` steps converges, as
+-- `n → ∞`, to `fixation N a b c d w i`. Since the state `N` absorbs, that `n`-step probability is
+-- the probability that `A` has fixed by time `n`, so its limit is the probability that `A` fixes
+-- (Souza, Ferreira and Neves 2018, Section 2, Eqs. (10)–(12)).
 theorem tendsto_pow_gameMatrix_last (i : Fin (N + 1)) :
     Tendsto (fun n => (gameMatrix N a b c d w ^ n) i (Fin.last N)) atTop
       (𝓝 (fixation N a b c d w i)) := by
@@ -887,16 +886,12 @@ theorem ratio_eq_of_freqIndep (hab : a = b) (hcd : c = d) (i : ℕ) :
   unfold ratio
   rw [hfA, hfB]
 
-/-- **The two-strategy Moran game with frequency-independent fitness.** When `a = b` and `c = d`
-the fitnesses do not depend on the number of `A` individuals, so every relative fitness equals
-`r = r 1`, and for `r ≠ 1` the fixation probability of a single `A` individual is the fixation
-probability `(1 - r⁻¹) / (1 - r⁻¹ ^ N)` of a single mutant of relative fitness `r` in the Moran
-process with constant fitness.
-
-Source: E. P. Souza, E. M. Ferreira and A. G. M. Neves, "Fixation probabilities for the Moran
-process in evolutionary games with two strategies: graph shapes and large population
-asymptotics", arXiv:1805.00117 (2018), Section 2, which recovers the frequency-independent Moran
-process of Population Genetics by taking `a = b` and `c = d`. -/
+-- **Frequency-independent fitness.** When `a = b` and `c = d` the fitnesses do not depend on the
+-- number of `A` individuals, so every relative fitness equals `r = r 1`, and for `r ≠ 1` the
+-- fixation probability of a single `A` individual is the fixation probability
+-- `(1 - r⁻¹) / (1 - r⁻¹ ^ N)` of a single mutant of relative fitness `r` in the Moran process
+-- with constant fitness (Souza, Ferreira and Neves 2018, Section 2, which recovers the
+-- frequency-independent Moran process of Population Genetics by taking `a = b` and `c = d`).
 theorem fixation_one_eq_moranFixation (hab : a = b) (hcd : c = d)
     (hr : ratio N a b c d w 1 ≠ 1) :
     fixation N a b c d w 1 =
@@ -1150,8 +1145,8 @@ theorem div_le_fixation_of_coordination (h1 : ratio N a b c d w 1 < 1)
 
 /-! ### The theorem -/
 
-/-- **Graph shapes of the fixation probability in each evolutionary scenario of the two-strategy
-Moran game.** A population of `N ≥ 2` individuals of types `A` and `B` plays the game with
+/-- **Fixation probability of the two-strategy Moran game and its graph shapes.**
+A population of `N ≥ 2` individuals of types `A` and `B` plays the game with
 positive pay-off matrix `!![a, b; c, d]` at intensity of selection `w ∈ [0, 1]`. Write `r` for
 the relative fitness `ratio N a b c d w`, `π` for `fixation N a b c d w`, `dπ` for its increments
 `increment N a b c d w`, and `ρ_A = π 1`, `ρ_B = 1 - π (N-1)` for the fixation probabilities of
@@ -1169,7 +1164,10 @@ single mutants, whose neutral value is `1 / N`. Then, in the order of the conjun
    `ρ_B - 1/N` only eight occur: `r 1 > 1` with `r (N-1) > 1` forces `ρ_A > 1/N` and
    `ρ_B < 1/N`; `r 1 < 1` with `r (N-1) < 1` forces `ρ_A < 1/N` and `ρ_B > 1/N`; `r 1 > 1` with
    `r (N-1) < 1` excludes `ρ_A < 1/N` together with `ρ_B < 1/N`; and `r 1 < 1` with
-   `r (N-1) > 1` excludes `ρ_A > 1/N` together with `ρ_B > 1/N`.
+   `r (N-1) > 1` excludes `ρ_A > 1/N` together with `ρ_B > 1/N`. So when none of the four
+   quantities is at its threshold, the signs are one of the eight combinations listed in the
+   last conjunct of this item: the two dominance scenarios, the three with `r 1 > 1 > r (N-1)`
+   and the three with `r 1 < 1 < r (N-1)`.
 6. In the dominance scenarios, `π i < i / N` for `1 ≤ i < N` and `dπ` increases when `r 1 < 1`
    and `r (N-1) < 1` (a convex graph), and `π i > i / N` with `dπ` decreasing when `r 1 > 1` and
    `r (N-1) > 1` (a concave graph).
@@ -1218,6 +1216,33 @@ theorem moranGame_fixation_graph_shapes :
     (ratio N a b c d w 1 < 1 → 1 < ratio N a b c d w (N - 1) →
       ¬(1 / (N : ℝ) < fixation N a b c d w 1 ∧
         1 / (N : ℝ) < 1 - fixation N a b c d w (N - 1))) ∧
+    (ratio N a b c d w 1 ≠ 1 → ratio N a b c d w (N - 1) ≠ 1 →
+      fixation N a b c d w 1 ≠ 1 / (N : ℝ) →
+      1 - fixation N a b c d w (N - 1) ≠ 1 / (N : ℝ) →
+      (1 < ratio N a b c d w 1 ∧ 1 < ratio N a b c d w (N - 1) ∧
+          1 / (N : ℝ) < fixation N a b c d w 1 ∧
+          1 - fixation N a b c d w (N - 1) < 1 / (N : ℝ)) ∨
+        (ratio N a b c d w 1 < 1 ∧ ratio N a b c d w (N - 1) < 1 ∧
+          fixation N a b c d w 1 < 1 / (N : ℝ) ∧
+          1 / (N : ℝ) < 1 - fixation N a b c d w (N - 1)) ∨
+        (1 < ratio N a b c d w 1 ∧ ratio N a b c d w (N - 1) < 1 ∧
+          1 / (N : ℝ) < fixation N a b c d w 1 ∧
+          1 - fixation N a b c d w (N - 1) < 1 / (N : ℝ)) ∨
+        (1 < ratio N a b c d w 1 ∧ ratio N a b c d w (N - 1) < 1 ∧
+          fixation N a b c d w 1 < 1 / (N : ℝ) ∧
+          1 / (N : ℝ) < 1 - fixation N a b c d w (N - 1)) ∨
+        (1 < ratio N a b c d w 1 ∧ ratio N a b c d w (N - 1) < 1 ∧
+          1 / (N : ℝ) < fixation N a b c d w 1 ∧
+          1 / (N : ℝ) < 1 - fixation N a b c d w (N - 1)) ∨
+        (ratio N a b c d w 1 < 1 ∧ 1 < ratio N a b c d w (N - 1) ∧
+          1 / (N : ℝ) < fixation N a b c d w 1 ∧
+          1 - fixation N a b c d w (N - 1) < 1 / (N : ℝ)) ∨
+        (ratio N a b c d w 1 < 1 ∧ 1 < ratio N a b c d w (N - 1) ∧
+          fixation N a b c d w 1 < 1 / (N : ℝ) ∧
+          1 / (N : ℝ) < 1 - fixation N a b c d w (N - 1)) ∨
+        (ratio N a b c d w 1 < 1 ∧ 1 < ratio N a b c d w (N - 1) ∧
+          fixation N a b c d w 1 < 1 / (N : ℝ) ∧
+          1 - fixation N a b c d w (N - 1) < 1 / (N : ℝ))) ∧
     (ratio N a b c d w 1 < 1 → ratio N a b c d w (N - 1) < 1 →
       (∀ i, 1 ≤ i → i < N → fixation N a b c d w i < (i : ℝ) / N) ∧
         ∀ i, 1 ≤ i → i < N → increment N a b c d w i < increment N a b c d w (i + 1)) ∧
@@ -1298,7 +1323,7 @@ theorem moranGame_fixation_graph_shapes :
     fixation_one_eq hN ha hb hc hd hw0 hw1,
     fun hw i hi => fixation_eq_of_neutral hN ha hb hc hd hw0 hw1 hw hi,
     fun hab hcd hr => fixation_one_eq_moranFixation hN ha hb hc hd hw0 hw1 hab hcd hr,
-    ?_, ?_, ?_, ?_, hdomB, hdomA, ?_, ?_, ?_⟩
+    ?_, ?_, ?_, ?_, ?_, hdomB, hdomA, ?_, ?_, ?_⟩
   · -- `B →→ A` forces `ρ_A > 1/N` and `ρ_B < 1/N`
     intro h1 h2
     obtain ⟨habove, -⟩ := hdomA h1 h2
@@ -1329,6 +1354,53 @@ theorem moranGame_fixation_graph_shapes :
       le_rfl (by omega) (by omega) hstart
     rw [hcastN] at this
     linarith
+  · -- of the sixteen combinations of signs only these eight occur
+    intro hr1 hr2 hA hB
+    have hcoex : 1 < ratio N a b c d w 1 → ratio N a b c d w (N - 1) < 1 →
+        ¬(fixation N a b c d w 1 < 1 / (N : ℝ) ∧
+          1 - fixation N a b c d w (N - 1) < 1 / (N : ℝ)) := by
+      rintro h1 h2 ⟨hA', hB'⟩
+      have hstart : fixation N a b c d w 1 < ((1 : ℕ) : ℝ) / N := by rw [hcast1]; exact hA'
+      have := fixation_lt_div_of_coexistence hN ha hb hc hd hw0 hw1 h1 h2 (j := 1) (k := N - 1)
+        le_rfl (by omega) (by omega) hstart
+      rw [hcastN] at this
+      linarith
+    have hcoord : ratio N a b c d w 1 < 1 → 1 < ratio N a b c d w (N - 1) →
+        ¬(1 / (N : ℝ) < fixation N a b c d w 1 ∧
+          1 / (N : ℝ) < 1 - fixation N a b c d w (N - 1)) := by
+      rintro h1 h2 ⟨hA', hB'⟩
+      have hstart : ((1 : ℕ) : ℝ) / N < fixation N a b c d w 1 := by rw [hcast1]; exact hA'
+      have := div_lt_fixation_of_coordination hN ha hb hc hd hw0 hw1 h1 h2 (j := 1) (k := N - 1)
+        le_rfl (by omega) (by omega) hstart
+      rw [hcastN] at this
+      linarith
+    rcases lt_or_gt_of_ne hr1 with h1 | h1 <;> rcases lt_or_gt_of_ne hr2 with h2 | h2
+    · -- `B ←← A`
+      obtain ⟨hbelow, -⟩ := hdomB h1 h2
+      have hone := hbelow 1 le_rfl (by omega)
+      have hlast := hbelow (N - 1) (by omega) (by omega)
+      rw [hcast1] at hone
+      rw [hcastN] at hlast
+      exact Or.inr (Or.inl ⟨h1, h2, hone, by linarith⟩)
+    · -- `B ←→ A`
+      rcases lt_or_gt_of_ne hA with hA' | hA' <;> rcases lt_or_gt_of_ne hB with hB' | hB'
+      · exact Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr ⟨h1, h2, hA', hB'⟩))))))
+      · exact Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inl ⟨h1, h2, hA', hB'⟩))))))
+      · exact Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inl ⟨h1, h2, hA', hB'⟩)))))
+      · exact absurd ⟨hA', hB'⟩ (hcoord h1 h2)
+    · -- `B →← A`
+      rcases lt_or_gt_of_ne hA with hA' | hA' <;> rcases lt_or_gt_of_ne hB with hB' | hB'
+      · exact absurd ⟨hA', hB'⟩ (hcoex h1 h2)
+      · exact Or.inr (Or.inr (Or.inr (Or.inl ⟨h1, h2, hA', hB'⟩)))
+      · exact Or.inr (Or.inr (Or.inl ⟨h1, h2, hA', hB'⟩))
+      · exact Or.inr (Or.inr (Or.inr (Or.inr (Or.inl ⟨h1, h2, hA', hB'⟩))))
+    · -- `B →→ A`
+      obtain ⟨habove, -⟩ := hdomA h1 h2
+      have hone := habove 1 le_rfl (by omega)
+      have hlast := habove (N - 1) (by omega) (by omega)
+      rw [hcast1] at hone
+      rw [hcastN] at hlast
+      exact Or.inl ⟨h1, h2, hone, by linarith⟩
   · -- the coexistence scenarios
     intro h1 h2
     obtain ⟨m, hm1, hmN, hmlt, hmle, hmgt⟩ := exists_pivot_coexistence hN hc hd hw0 hw1 h1 h2
