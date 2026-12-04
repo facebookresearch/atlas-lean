@@ -120,39 +120,14 @@ theorem IsBestReply.not_isStrictlyDominated {A : X → Y → ℝ} {μ : StdSimpl
   rw [sum_mul_mixedPayoff] at hlt
   linarith
 
-/-- A probability vector on `Y` supported on the range of an injective map `f : X → Y` pulls back
-to a probability vector on `X` with the same weights. -/
-theorem _root_.Convexity.StdSimplex.exists_weights_eq_comp {X' Y' : Type*} [Finite X']
-    [Finite Y'] {f : X' → Y'} (hf : Function.Injective f) (μ : StdSimplex ℝ Y')
-    (hμ : ∀ y, μ.weights y ≠ 0 → y ∈ Set.range f) :
-    ∃ ν : StdSimplex ℝ X', ∀ x, ν.weights x = μ.weights (f x) := by
-  have := Fintype.ofFinite X'
-  have := Fintype.ofFinite Y'
-  have hmem : (fun x => μ.weights (f x)) ∈
-      (⋂ (x : X'), { s : X' → ℝ | 0 ≤ s x }) ∩ { s | ∑ x, s x = 1 } := by
-    refine ⟨Set.mem_iInter.2 fun x => μ.weights_nonneg (f x), ?_⟩
-    change ∑ x, μ.weights (f x) = 1
-    rw [← μ.total_of_fintype]
-    exact Fintype.sum_of_injective f hf _ _
-      (fun y hy => by_contra fun hne => hy (hμ y hne)) (fun _ => rfl)
-  rw [← StdSimplex.range_toFun_comp_weights] at hmem
-  obtain ⟨ν, hν⟩ := hmem
-  exact ⟨ν, fun x => congrFun hν x⟩
-
 /-- Sum against the pushforward of a probability vector along an injective map. -/
-theorem _root_.Convexity.StdSimplex.sum_map_weights_mul {f : X → Y} (hf : Function.Injective f)
-    (ν : StdSimplex ℝ X) (g : Y → ℝ) :
+private theorem sum_map_weights_mul {X' Y' : Type*} [Fintype X'] [Fintype Y'] {f : X' → Y'}
+    (hf : Function.Injective f)
+    (ν : StdSimplex ℝ X') (g : Y' → ℝ) :
     ∑ y, (ν.map f).weights y * g y = ∑ x, ν.weights x * g (f x) := by
   refine (Fintype.sum_of_injective f hf _ _ (fun y hy => ?_) (fun x => ?_)).symm
   · rw [StdSimplex.weights_map, Finsupp.mapDomain_of_notMem_range _ _ hy, zero_mul]
   · rw [StdSimplex.weights_map, Finsupp.mapDomain_apply_of_injective hf]
-
-/-- The pushforward of a probability vector along a map has weights only on its range. -/
-theorem _root_.Convexity.StdSimplex.mem_range_of_map_weights_ne_zero {X' Y' : Type*}
-    {f : X' → Y'} (ν : StdSimplex ℝ X') {y : Y'} (hy : (ν.map f).weights y ≠ 0) :
-    y ∈ Set.range f := by
-  by_contra h
-  exact hy (by rw [StdSimplex.weights_map, Finsupp.mapDomain_of_notMem_range _ _ h])
 
 /-- **Sign alternative for a finite matrix**, from von Neumann's minimax theorem. For a real
 matrix `M` with finitely many, and at least one, rows and columns, either some mixture `q` of the
@@ -179,28 +154,17 @@ theorem strictlyDominatingMix_or_nonpositiveBelief {m n : Type*} [Fintype m] [Fi
     simp [StdSimplex.weights_single, Finsupp.single_eq_pi_single, mulVec_single, dotProduct]
   rcases le_or_gt (p.weights ⬝ᵥ (N *ᵥ ν.weights)) 0 with hv | hv
   · right
-    obtain ⟨μ, hμ⟩ := StdSimplex.exists_weights_eq_comp eY.injective ν
-      (fun y _ => ⟨eY.symm y, eY.apply_symm_apply y⟩)
-    refine ⟨μ, fun x => ?_⟩
+    refine ⟨ν.map eY.symm, fun x => ?_⟩
     have hx := (hp (StdSimplex.single (eX x))).trans hv
     rw [hrow] at hx
-    have hsum : ∑ j, N (eX x) j * ν.weights j = ∑ y, μ.weights y * M x y := by
-      rw [← Equiv.sum_comp eY.symm]
-      refine Finset.sum_congr rfl fun y _ => ?_
-      simp only [N, hμ, Equiv.symm_apply_apply, Equiv.apply_symm_apply]
-      ring
-    linarith
+    rw [sum_map_weights_mul eY.symm.injective]
+    simpa [N, mul_comm] using hx
   · left
-    obtain ⟨q, hq⟩ := StdSimplex.exists_weights_eq_comp eX.injective p
-      (fun x _ => ⟨eX.symm x, eX.apply_symm_apply x⟩)
-    refine ⟨q, fun y => ?_⟩
+    refine ⟨p.map eX.symm, fun y => ?_⟩
     have hy := hv.trans_le (hν (StdSimplex.single (eY y)))
     rw [hcol] at hy
-    have hsum : ∑ i, p.weights i * N i (eY y) = ∑ x, q.weights x * M x y := by
-      rw [← Equiv.sum_comp eX.symm]
-      refine Finset.sum_congr rfl fun x _ => ?_
-      simp only [N, hq, Equiv.symm_apply_apply, Equiv.apply_symm_apply]
-    linarith
+    rw [sum_map_weights_mul eX.symm.injective]
+    simpa [N] using hy
 
 /-- **Dichotomy.** For a finite table and any row `a`, some belief makes `a` a best reply or some
 mixed action strictly dominates `a`. With no states, the second alternative holds vacuously. -/
@@ -327,7 +291,7 @@ theorem exists_isBestReplyToBelief_iff_not_exists_isStrictlyDominatedByMixed
     have hsum (τ : OpponentProfile S i) :
         (∑ b, (q.map Subtype.val).weights b * (-G.payoff i (withAction τ b))) =
           -∑ x : T, q.weights x * G.payoff i (withAction τ x.1) := by
-      rw [StdSimplex.sum_map_weights_mul hvalT, ← Finset.sum_neg_distrib]
+      rw [BestReplyAlternative.sum_map_weights_mul hvalT, ← Finset.sum_neg_distrib]
       exact Finset.sum_congr rfl fun _ _ => by ring
     constructor
     · intro h σ hσ
@@ -342,34 +306,16 @@ theorem exists_isBestReplyToBelief_iff_not_exists_isStrictlyDominatedByMixed
       exact this
   have hpay (ν : StdSimplex ℝ Y) (b : S i) (hb : b ∈ T) :
       G.beliefPayoff i (ν.map Subtype.val) b = BestReplyAlternative.expectedPayoff A ν ⟨b, hb⟩ := by
-    rw [beliefPayoff, StdSimplex.sum_map_weights_mul hvalY]
+    rw [beliefPayoff, BestReplyAlternative.sum_map_weights_mul hvalY]
     rfl
   constructor
   · rintro ⟨μ, hμR, hμ⟩ ⟨q, hqT, hq⟩
-    obtain ⟨ν, hν⟩ := StdSimplex.exists_weights_eq_comp hvalY μ
-      (fun τ hτ => ⟨⟨τ, hμR τ hτ⟩, rfl⟩)
-    have hνμ : ν.map Subtype.val = μ := by
-      ext τ
-      by_cases hτ : ∀ j, τ j ∈ R j.1
-      · rw [StdSimplex.weights_map, show τ = (⟨τ, hτ⟩ : Y).1 from rfl,
-          Finsupp.mapDomain_apply_of_injective hvalY, hν]
-      · rw [StdSimplex.weights_map, Finsupp.mapDomain_of_notMem_range]
-        · by_contra hne
-          exact hτ (hμR τ (Ne.symm hne))
-        · rintro ⟨y, rfl⟩
-          exact hτ y.2
-    obtain ⟨q', hq'⟩ := StdSimplex.exists_weights_eq_comp hvalT q
-      (fun b hb => ⟨⟨b, hqT b hb⟩, rfl⟩)
-    have hqq : q'.map Subtype.val = q := by
-      ext b
-      by_cases hb : b ∈ T
-      · rw [StdSimplex.weights_map, show b = (⟨b, hb⟩ : T).1 from rfl,
-          Finsupp.mapDomain_apply_of_injective hvalT, hq']
-      · rw [StdSimplex.weights_map, Finsupp.mapDomain_of_notMem_range]
-        · by_contra hne
-          exact hb (hqT b (Ne.symm hne))
-        · rintro ⟨x, rfl⟩
-          exact hb x.2
+    obtain ⟨ν, hνμ⟩ := (StdSimplex.mem_range_map_iff Subtype.val μ).2 fun τ hτ => by
+      by_contra hne
+      exact hτ ⟨⟨τ, hμR τ hne⟩, rfl⟩
+    obtain ⟨q', hqq⟩ := (StdSimplex.mem_range_map_iff Subtype.val q).2 fun b hb => by
+      by_contra hne
+      exact hb ⟨⟨b, hqT b hne⟩, rfl⟩
     have hbest : BestReplyAlternative.IsBestReply A ν ⟨a, ha⟩ := by
       intro x
       rw [← hpay ν x.1 x.2, ← hpay ν a ha, hνμ]
@@ -380,14 +326,14 @@ theorem exists_isBestReplyToBelief_iff_not_exists_isStrictlyDominatedByMixed
       rintro ⟨q, hq⟩
       exact h ⟨q.map Subtype.val,
         fun b hb => by
-          obtain ⟨x, rfl⟩ := StdSimplex.mem_range_of_map_weights_ne_zero q hb
-          exact x.2,
+          by_contra hbT
+          exact hb ((StdSimplex.mem_range_map_iff _ _).1 ⟨q, rfl⟩ b fun ⟨x, hx⟩ => hbT (hx ▸ x.2)),
         (hdom_game q).1 hq⟩
     obtain ⟨ν, hν⟩ :=
       (BestReplyAlternative.exists_isBestReply_iff_not_exists_isStrictlyDominated A ⟨a, ha⟩).2 hnot
     refine ⟨ν.map Subtype.val, fun τ hτ => ?_, fun b hb => ?_⟩
-    · obtain ⟨y, rfl⟩ := StdSimplex.mem_range_of_map_weights_ne_zero ν hτ
-      exact y.2
+    · by_contra hτR
+      exact hτ ((StdSimplex.mem_range_map_iff _ _).1 ⟨ν, rfl⟩ τ fun ⟨y, hy⟩ => hτR (hy ▸ y.2))
     · rw [hpay ν b hb, hpay ν a ha]
       exact hν ⟨b, hb⟩
 
