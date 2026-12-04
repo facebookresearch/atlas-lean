@@ -18,11 +18,13 @@ Beller and Ohlebusch (2016) store the compressed de Bruijn graph of a pan-genome
 without its strings: a node with string `ω` is the record `(len, lb, size, suffix_lb)` of the
 length of `ω`, the suffix-array interval `[lb..lb + size - 1]` of `ω` (the rows of the suffix array
 of `S` whose suffix starts with `ω`) and the first row `suffix_lb` of the interval of the
-length-`k` suffix of `ω`, so that the occurrences of `ω` are `SA[lb], …, SA[lb + size - 1]`. The
-construction from the FM-index extends node strings to the left, and it decides whether the
-length-`k` prefix of an extension `cω` is a right-maximal repeat with a bit vector `B_r`, which
-marks the first and the last row of the interval of each right-maximal `k`-mer, and one rank query
-(Lemma 2).
+length-`k` suffix of `ω`, so that the occurrences of `ω` are `SA[lb], …, SA[lb + size - 1]`. For a
+stop node, whose string ends with the sentinel `$` or a separator `#`, the source sets `suffix_lb`
+to the row of the suffix that starts with that character instead; `nodeRecord` keeps the first row
+of the interval of the length-`k` suffix for every node (`NodeRecord`). The construction from the
+FM-index extends node strings to the left, and it decides whether the length-`k` prefix of an
+extension `cω` is a right-maximal repeat with a bit vector `B_r`, which marks the first and the last
+row of the interval of each right-maximal `k`-mer, and one rank query (Lemma 2).
 
 Rows and positions are zero-based. The alphabet is linearly ordered, `SA = suffixArray S`
 (`CSLibExt.Algorithms.Lean.DataStructures.SuffixArray`), and intervals are located by binary search
@@ -86,7 +88,7 @@ variable [DecidableEq σ]
 /-- **Left-maximal repeat.** For a finite string `S` over an alphabet `σ` with decidable equality,
 a word `ω` is a left-maximal repeat of `S` when at least two distinct characters precede its
 occurrences: the set `leftChars S ω` of the characters `S[p - 1]` over the zero-based occurrences
-`p` of `ω` (with a virtual start character `#`, here `none`, before an occurrence at `p = 0`) has
+`p` of `ω` (with a virtual start character, here `none`, before an occurrence at `p = 0`) has
 at least two elements. Such a word occurs at least twice
 (`IsLeftMaximal.two_le_length_occurrences`), so it is a repeat.
 
@@ -187,8 +189,11 @@ def rowSuffix (S : List σ) (r : ℕ) : List σ :=
 /-- **Implicit node record.** The four components `(len, lb, size, suffix_lb)` that the implicit
 representation stores for a node of the compressed de Bruijn graph: the length `len` of its
 string `ω`, the left boundary `lb` and the size `size` of the suffix-array interval
-`[lb..lb + size - 1]` of `ω`, and the left boundary `suffix_lb` of the interval of the
-length-`k` suffix of `ω`.
+`[lb..lb + size - 1]` of `ω`, and the left boundary `suffix_lb` of the interval of the length-`k`
+suffix of `ω`. The source makes one exception: for a stop node, whose string ends with the sentinel
+`$` or a separator `#`, it sets `suffix_lb` to the row of the suffix that starts with that
+character, so Fig. 3 lists the stop node `CG$` of `ACTACGTACGTACG$` as `(3, 6, 1, 1)` (one-based
+rows). `nodeRecord` uses the interval of the length-`k` suffix for every node.
 
 Source: T. Beller and E. Ohlebusch, *A representation of a compressed de Bruijn graph for
 pan-genome analysis that enables search*, Algorithms Mol. Biol. 11 (2016), 20, section
@@ -208,7 +213,8 @@ deriving DecidableEq, Repr
 ordered alphabet and a node string `ω`, the record `(|ω|, lb, size, suffix_lb)` in which
 `[lb, lb + size)` is the zero-based suffix-array interval of `ω` (the rows whose suffix starts with
 `ω`, located by binary search, `saSearch`) and `suffix_lb` is the first row of the interval of the
-length-`k` suffix of `ω`.
+length-`k` suffix of `ω`. For a stop node the source takes instead the row of the sentinel or
+separator that ends its string (`NodeRecord`).
 
 Source: T. Beller and E. Ohlebusch, *A representation of a compressed de Bruijn graph for
 pan-genome analysis that enables search*, Algorithms Mol. Biol. 11 (2016), 20, section

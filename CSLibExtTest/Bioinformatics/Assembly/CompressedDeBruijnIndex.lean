@@ -21,8 +21,9 @@ Executed fixtures, rows counted from `0`:
 * the string `ACTACGTACGTACG$` of Table 1 and Figs. 1–3 of Beller and Ohlebusch (2016), written as
   `t$` with the sentinel `⊥`, for `k = 3`: its suffix array, the only right-maximal `3`-mer `ACG`
   and the only left-maximal one `TAC`, the records `(len, lb, size, suffix_lb)` of the four nodes
-  `ACTA`, `TACG`, `CGTA` and `CG$` with the occurrence list of `TACG`, the bit vector `B_r` with its
-  ranks, and the rows of backward search on the Burrows–Wheeler transform;
+  `ACTA`, `TACG`, `CGTA` and `CG$` (those of Fig. 3, except the `suffix_lb` of the stop node `CG$`)
+  with the occurrence list of `TACG`, the bit vector `B_r` with its ranks, and the rows of backward
+  search on the Burrows–Wheeler transform;
 * the string `ABABBBAC$` for `k = 2`, with three right-maximal `2`-mers `AB`, `BA`, `BB` and ranks
   up to `6`: the rank test on words whose first row is the first row of a right-maximal interval,
   its last row, or a row outside every such interval;
@@ -66,11 +67,15 @@ def kmers₁ : List (List (WithBot Char)) := (List.range 13).map fun i => (S₁.
 -- The empty word is followed by `A`, `C`, `G`, `T`, `$` and the virtual end character.
 #guard IsRightMaximal S₁ [] ∧ IsLeftMaximal S₁ (w "A")
 
--- Fig. 3: the records `(len, lb, size, suffix_lb)` of the four nodes, zero-based.
+-- Fig. 3: the records `(len, lb, size, suffix_lb)` of the four nodes, zero-based. For the stop node
+-- `CG$`, Fig. 3 lists as `suffix_lb` the row of the suffix `$` (row `0` here); `nodeRecord` gives
+-- row `5`, the first row of its length-`3` suffix `CG$`.
 #guard nodeRecord 3 S₁ (w "TACG") = ⟨4, 12, 3, 1⟩
 #guard nodeRecord 3 S₁ (w "ACTA") = ⟨4, 4, 1, 8⟩
 #guard nodeRecord 3 S₁ (w "CGTA") = ⟨4, 6, 2, 10⟩
 #guard nodeRecord 3 S₁ (w "CG" ++ [⊥]) = ⟨3, 5, 1, 5⟩
+#guard (SuffixArraySearch.saSearch S₁ [⊥]).1 = 0 ∧
+  (SuffixArraySearch.saSearch S₁ (w "CG" ++ [⊥])).1 = 5
 -- `TACG` occurs at `10`, `6` and `2` (rows `12`, `13`, `14`); `CGTA` at `8` and `4`.
 #guard positions S₁ (nodeRecord 3 S₁ (w "TACG")) = [10, 6, 2]
 #guard positions S₁ (nodeRecord 3 S₁ (w "CGTA")) = [8, 4]

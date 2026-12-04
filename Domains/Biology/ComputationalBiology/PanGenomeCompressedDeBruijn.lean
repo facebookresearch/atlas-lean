@@ -64,6 +64,10 @@ occurrence at position `0` and after one that ends `S`.
 * The implicit representation, the bit vector `B_r` and Lemma 2 are in
   `CSLibExt.Bioinformatics.Assembly.CompressedDeBruijnIndex`; no construction algorithm and no
   running time is formalized.
+* `CSLibExt.Bioinformatics.Assembly.DeBruijnJunctions` builds the graph `G(S, k)` of a set of
+  strings from the same multigraphs `deBruijnEdges (k + 1) s`. Its compaction keeps the junctions as
+  vertices and makes each maximal non-branching path between them an edge, while the compressed
+  graph here makes each maximal chain of merged steps a node.
 
 ## References
 
