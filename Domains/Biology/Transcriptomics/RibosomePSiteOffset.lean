@@ -16,6 +16,7 @@ public import Mathlib.Data.Multiset.MapFold
 public import Mathlib.Data.Set.Finite.Basic
 public import Mathlib.Tactic.Linarith
 public import Mathlib.Tactic.Ring
+public import MathlibExt.Data.Multiset.Mode
 
 /-!
 # Ribosome profiling P-site offsets
@@ -36,9 +37,9 @@ it is estimated for each read length in two steps.
   maximum of the 3' profile over `[FL - 1, L - FL - 1]` (`IsTemporaryOffset5`,
   `IsTemporaryOffset3`). Assigning to each kept read the offsets of its length gives two multisets
   of read-level offsets (`readOffsets`). The optimal extremity is the 5' end when the frequency of a
-  mode of the 3' read-level offsets is at most that of a mode of the 5' ones, and the 3' end
-  otherwise; the optimal offset is the mode at the optimal extremity (`optimalExtremity`,
-  `optimalOffset`).
+  mode (`Multiset.IsMode`) of the 3' read-level offsets is at most that of a mode of the 5' ones,
+  and the 3' end otherwise; the optimal offset is the mode at the optimal extremity
+  (`optimalExtremity`, `optimalOffset`).
 * **Step 2.** A length whose temporary offset at the optimal extremity equals the optimal offset
   keeps it. Any other length takes a strict local maximum of its profile at the optimal extremity,
   seen as a function of the distance from the start codon, that is closest to the optimal offset
@@ -216,16 +217,6 @@ P-site position. -/
 def readOffsets (FL : ℕ) (reads : Multiset Read) (t : ℕ → ℤ) : Multiset ℤ :=
   (reads.filter (Read.Retained FL)).map fun r => t r.length
 
-/-- **Mode of a multiset.** `m` is a mode of `s` when it occurs in `s` and no value occurs in `s`
-more often than `m`.
-
-Source: The modes of the read-level offsets of F. Lauria, T. Tebaldi, P. Bernabò, E. J. N. Groen, T.
-H. Gillingwater and G. Viero, *riboWaltz: Optimization of ribosome P-site positioning in ribosome
-profiling data*, PLoS Computational Biology 14(8) (2018), e1006169, Design and implementation,
-Identification of the P-site position. -/
-def IsMode {α : Type*} [DecidableEq α] (s : Multiset α) (m : α) : Prop :=
-  m ∈ s ∧ ∀ y, s.count y ≤ s.count m
-
 /-- **Read extremity.** The 5' or the 3' end of a read, from which an offset is measured.
 
 Source: F. Lauria, T. Tebaldi, P. Bernabò, E. J. N. Groen, T. H. Gillingwater and G. Viero,
@@ -340,9 +331,9 @@ structure IsTwoStepEstimate (FL : ℕ) (reads : Multiset Read) (t5 t3 : ℕ → 
   /-- `t3` gives a temporary 3' offset of the length of each kept read. -/
   temporary3 : ∀ r ∈ reads, r.Retained FL → IsTemporaryOffset3 FL reads r.length (t3 r.length)
   /-- `m5` is a mode of the 5' read-level offsets. -/
-  mode5 : IsMode (readOffsets FL reads t5) m5
+  mode5 : (readOffsets FL reads t5).IsMode m5
   /-- `m3` is a mode of the 3' read-level offsets. -/
-  mode3 : IsMode (readOffsets FL reads t3) m3
+  mode3 : (readOffsets FL reads t3).IsMode m3
   /-- `c` gives a corrected offset of the length of each kept read at the optimal extremity. -/
   corrected : ∀ r ∈ reads, r.Retained FL → IsCorrectedOffset
     (localMaxDistances FL reads r.length
@@ -554,31 +545,6 @@ theorem exists_isTemporaryOffset3 (FL : ℕ) (reads : Multiset Read) {L : ℕ} (
 
 /-! ### Modes and the optimal offset -/
 
-/-- **Nonempty multisets have modes.** Every nonempty multiset has a mode.
-
-Source: The optimal offset of F. Lauria, T. Tebaldi, P. Bernabò, E. J. N. Groen, T. H. Gillingwater
-and G. Viero, *riboWaltz: Optimization of ribosome P-site positioning in ribosome profiling data*,
-PLoS Computational Biology 14(8) (2018), e1006169, Design and implementation, Identification of the
-P-site position. -/
-theorem exists_isMode {α : Type*} [DecidableEq α] {s : Multiset α} (hs : s ≠ 0) :
-    ∃ m, IsMode s m := by
-  obtain ⟨m, hm, hmax⟩ := s.toFinset.exists_max_image s.count (Multiset.toFinset_nonempty.2 hs)
-  refine ⟨m, Multiset.mem_toFinset.1 hm, fun y => ?_⟩
-  by_cases hy : y ∈ s
-  · exact hmax y (Multiset.mem_toFinset.2 hy)
-  · rw [Multiset.count_eq_zero.2 hy]
-    exact Nat.zero_le _
-
-/-- **Modes have equal frequencies.** Two modes of a multiset occur in it equally often.
-
-Source: The optimal offset of F. Lauria, T. Tebaldi, P. Bernabò, E. J. N. Groen, T. H. Gillingwater
-and G. Viero, *riboWaltz: Optimization of ribosome P-site positioning in ribosome profiling data*,
-PLoS Computational Biology 14(8) (2018), e1006169, Design and implementation, Identification of the
-P-site position. -/
-theorem IsMode.count_eq {α : Type*} [DecidableEq α] {s : Multiset α} {m m' : α}
-    (h : IsMode s m) (h' : IsMode s m') : s.count m = s.count m' :=
-  le_antisymm (h'.2 m) (h.2 m')
-
 /-- **The optimal offset is the mode at the optimal extremity.** `optimalOffset s5 s3 m5 m3` is `m5`
 when the optimal extremity is the 5' end and `m3` when it is the 3' end.
 
@@ -598,9 +564,9 @@ Source: The optimal offset of F. Lauria, T. Tebaldi, P. Bernabò, E. J. N. Groen
 and G. Viero, *riboWaltz: Optimization of ribosome P-site positioning in ribosome profiling data*,
 PLoS Computational Biology 14(8) (2018), e1006169, Design and implementation, Identification of the
 P-site position. -/
-theorem isMode_optimalOffset {s5 s3 : Multiset ℤ} {m5 m3 : ℤ} (h5 : IsMode s5 m5)
-    (h3 : IsMode s3 m3) :
-    IsMode ((optimalExtremity s5 s3 m5 m3).pick s5 s3) (optimalOffset s5 s3 m5 m3) := by
+theorem isMode_optimalOffset {s5 s3 : Multiset ℤ} {m5 m3 : ℤ} (h5 : s5.IsMode m5)
+    (h3 : s3.IsMode m3) :
+    ((optimalExtremity s5 s3 m5 m3).pick s5 s3).IsMode (optimalOffset s5 s3 m5 m3) := by
   unfold optimalExtremity optimalOffset
   split_ifs <;> assumption
 
@@ -612,8 +578,8 @@ Source: The optimal offset of F. Lauria, T. Tebaldi, P. Bernabò, E. J. N. Groen
 and G. Viero, *riboWaltz: Optimization of ribosome P-site positioning in ribosome profiling data*,
 PLoS Computational Biology 14(8) (2018), e1006169, Design and implementation, Identification of the
 P-site position. -/
-theorem count_le_count_optimalOffset {s5 s3 : Multiset ℤ} {m5 m3 : ℤ} (h5 : IsMode s5 m5)
-    (h3 : IsMode s3 m3) (y : ℤ) :
+theorem count_le_count_optimalOffset {s5 s3 : Multiset ℤ} {m5 m3 : ℤ} (h5 : s5.IsMode m5)
+    (h3 : s3.IsMode m3) (y : ℤ) :
     s5.count y ≤ ((optimalExtremity s5 s3 m5 m3).pick s5 s3).count (optimalOffset s5 s3 m5 m3) ∧
       s3.count y ≤ ((optimalExtremity s5 s3 m5 m3).pick s5 s3).count
         (optimalOffset s5 s3 m5 m3) := by
@@ -629,8 +595,8 @@ Source: The optimal offset of F. Lauria, T. Tebaldi, P. Bernabò, E. J. N. Groen
 and G. Viero, *riboWaltz: Optimization of ribosome P-site positioning in ribosome profiling data*,
 PLoS Computational Biology 14(8) (2018), e1006169, Design and implementation, Identification of the
 P-site position. -/
-theorem optimalExtremity_congr {s5 s3 : Multiset ℤ} {m5 m5' m3 m3' : ℤ} (h5 : IsMode s5 m5)
-    (h5' : IsMode s5 m5') (h3 : IsMode s3 m3) (h3' : IsMode s3 m3') :
+theorem optimalExtremity_congr {s5 s3 : Multiset ℤ} {m5 m5' m3 m3' : ℤ} (h5 : s5.IsMode m5)
+    (h5' : s5.IsMode m5') (h3 : s3.IsMode m3) (h3' : s3.IsMode m3') :
     optimalExtremity s5 s3 m5 m3 = optimalExtremity s5 s3 m5' m3' := by
   unfold optimalExtremity
   rw [h5.count_eq h5', h3.count_eq h3']
@@ -784,8 +750,8 @@ theorem exists_isTwoStepEstimate (FL : ℕ) {reads : Multiset Read}
     obtain ⟨r, hr, hk⟩ := hne
     exact Multiset.card_pos.1 (Multiset.card_pos_iff_exists_mem.2
       ⟨_, Multiset.mem_map_of_mem _ (Multiset.mem_filter.2 ⟨hr, hk⟩)⟩)
-  obtain ⟨m5, hm5⟩ := exists_isMode (hs t5)
-  obtain ⟨m3, hm3⟩ := exists_isMode (hs t3)
+  obtain ⟨m5, hm5⟩ := Multiset.exists_isMode (hs t5)
+  obtain ⟨m3, hm3⟩ := Multiset.exists_isMode (hs t3)
   set e := optimalExtremity (readOffsets FL reads t5) (readOffsets FL reads t3) m5 m3
   set o := optimalOffset (readOffsets FL reads t5) (readOffsets FL reads t3) m5 m3
   let c : ℕ → ℤ := fun L =>
