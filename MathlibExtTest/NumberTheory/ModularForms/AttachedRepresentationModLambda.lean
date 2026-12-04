@@ -13,6 +13,9 @@ public import MathlibExt.NumberTheory.ModularForms.AttachedRepresentationModLamb
 open MetaMathlibExt.DeligneSerre67 MetaMathlibExt.CongruentForms CongruenceSubgroup
   ModularFormClass
 
+-- The absolute Galois group of `ℚ`, with its Krull topology.
+local notation "GQ" => (AlgebraicClosure ℚ ≃ₐ[ℚ] AlgebraicClosure ℚ)
+
 -- `ε(p) p^(k-1)` lies in a subring containing the values of `ε`.
 example (O : Subring ℂ) (ε : DirichletCharacter ℂ 4) (hε : ∀ d, ε d ∈ O) :
     ε (3 : ZMod 4) * (3 : ℂ) ^ (2 - 1) ∈ O := by
