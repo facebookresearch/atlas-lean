@@ -108,6 +108,7 @@ private lemma modelSquare :
   rw [hg, hf, CategoryTheory.Functor.map_nsmul, hid]
   simp only [Preadditive.comp_nsmul, Preadditive.nsmul_comp,
     Category.comp_id, Category.id_comp]
+  exact Category.comp_id ((2 : ℕ) • R.w.hom)
 
 example : eH.hom rawClass = (1 : ℤ) ∧ rawClass ≠ 0 :=
   ⟨rawClass_decode, rawClass_ne_zero⟩
@@ -122,8 +123,9 @@ private lemma rawFClass_decode :
   have hraw : HomologicalComplex.homologyMap (idChart K₀).hom 0
       (HomologicalComplex.homologyMap (idChart K₀).inv 0 rawClass) = rawClass := by
     have h := ConcreteCategory.congr_hom hid rawClass
-    change _ = (𝟙 (K₀.homology 0)).hom rawClass at h
-    simpa only [ModuleCat.id_apply] using h
+    have hidValue : (ConcreteCategory.hom (𝟙 (K₀.homology 0))) rawClass = rawClass :=
+      ConcreteCategory.id_apply rawClass
+    simpa only [ConcreteCategory.comp_apply] using h.trans hidValue
   exact (congrArg eH.hom hraw).trans rawClass_decode
 
 private lemma rawFClass_ne_zero : rawFClass ≠ 0 := by
