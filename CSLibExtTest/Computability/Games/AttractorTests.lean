@@ -19,8 +19,9 @@ A three-position arena on `Fin 3`: position `0` belongs to `odd`, who may stay a
 for `even` is `{1, 2}`: from `1` the forced move reaches `2`, while `odd` can stay at `0` forever.
 
 * `1` lies in the second attractor stage, hence in the attractor, and the attractor strategy forces
-  a visit to `{2}` from it. Every play from `1` visits `{2}` within two moves, following any
-  strategy, as it need follow the attractor strategy only at `1`, whose single move is to `2`.
+  a visit to `{2}` from it. Every play from `1`, following any strategy, visits `{2}` among its
+  first two positions, as it need follow the attractor strategy only at `1`, whose single move is
+  to `2`.
 * `{0}` is an `even`-trap disjoint from `{2}`, so `0` is outside the attractor, and no strategy of
   `even` forces a visit to `{2}` from `0`.
 * The complement of the attractor is an `even`-trap, the attractor equals its stage at
@@ -63,9 +64,9 @@ theorem move_eq_attractorStrategy_next {v w : Fin 3} (hown : lineGame.owner v = 
   have hnext := (lineGame.attractorStrategy .even {2}).legal v hown
   fin_cases v <;> fin_cases w <;> simp_all [lineGame]
 
-/-- Every play from `1` visits `{2}` within two moves, whatever strategy it follows: the play
-needs to follow the attractor strategy only at the positions of `even` in the attractor outside
-`{2}`, where every move is the attractor strategy's. -/
+/-- Every play from `1`, whatever strategy it follows, visits `{2}` among its first two
+positions: the play needs to follow the attractor strategy only at the positions of `even` in the
+attractor outside `{2}`, where every move is the attractor strategy's. -/
 example {π : ωSequence (Fin 3)} (hπ : lineGame.IsPlay π) (h0 : π 0 = 1) :
     ∃ i < 2, π i ∈ ({2} : Set (Fin 3)) :=
   attractorStrategy_reaches_of_conformsOn 2 hπ
