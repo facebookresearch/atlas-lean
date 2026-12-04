@@ -711,8 +711,8 @@ For `r > 0`:
 4. (large populations) for the star `S_{M+1} = starGraph 0` and the clique `K_{M+1} = ⊤` on
    `Fin (M + 1)`: if `r > 1`, then as `M → ∞`,
    `ρ(r, S_{M+1}) / ((1 - r⁻¹ ^ 2) / (1 - r⁻¹ ^ (2 (M + 1)))) → 1`, where
-   `(1 - r⁻¹ ^ 2) / (1 - r⁻¹ ^ (2 M)) = moranFixation (r ^ 2) M 1` for every `M`, the clique
-   formula with `r ^ 2` in place of `r`; moreover `ρ(r, S_{M+1}) → 1 - r⁻¹ ^ 2`,
+   `(1 - r⁻¹ ^ 2) / (1 - r⁻¹ ^ (2 (M + 1))) = moranFixation (r ^ 2) (M + 1) 1` for every `M`, the
+   clique formula with `r ^ 2` in place of `r`; moreover `ρ(r, S_{M+1}) → 1 - r⁻¹ ^ 2`,
    `ρ(r, K_{M+1}) → 1 - r⁻¹`, and `1 - r⁻¹ < 1 - r⁻¹ ^ 2`. If `r < 1`, the same ratio does not
    tend to `1`. If `r = 1`, then `1 - r⁻¹ ^ 2 = 0` and `1 - r⁻¹ ^ (2 M) = 0` for every `M`;
 5. (small stars) if `N = 2`, then `S_N = K_N`, and so `ρ(r, S_N) = ρ(r, K_N)`; if `N = 3`, then
@@ -757,7 +757,7 @@ theorem fixationProb_starGraph (c : V) {r : ℝ} (hr : 0 < r) :
     (1 < r →
       Tendsto (fun M : ℕ => fixationProb (starGraph (0 : Fin (M + 1))) (fun _ => r) (fun _ => 1) /
         ((1 - r⁻¹ ^ 2) / (1 - r⁻¹ ^ (2 * (M + 1))))) atTop (𝓝 1) ∧
-      (∀ M : ℕ, (1 - r⁻¹ ^ 2) / (1 - r⁻¹ ^ (2 * M)) = moranFixation (r ^ 2) M 1) ∧
+      (∀ M : ℕ, (1 - r⁻¹ ^ 2) / (1 - r⁻¹ ^ (2 * (M + 1))) = moranFixation (r ^ 2) (M + 1) 1) ∧
       Tendsto (fun M : ℕ => fixationProb (starGraph (0 : Fin (M + 1))) (fun _ => r) (fun _ => 1))
         atTop (𝓝 (1 - r⁻¹ ^ 2)) ∧
       Tendsto (fun M : ℕ => fixationProb (⊤ : SimpleGraph (Fin (M + 1))) (fun _ => r)
