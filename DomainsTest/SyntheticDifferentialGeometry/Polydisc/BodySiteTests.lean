@@ -9,6 +9,7 @@ module
 
 import Domains.SyntheticDifferentialGeometry.Holomorphic.Functions
 import Domains.SyntheticDifferentialGeometry.Smooth.PolydiscFunctions
+import Mathlib.Analysis.Complex.Conformal
 import Mathlib.Tactic.NormNum
 
 /-!
@@ -396,6 +397,170 @@ example : Smooth.SmoothFunction.pullback (chartArrow false ≫ 𝟙 realDisc) =
   Smooth.SmoothFunction.pullback_comp _ _
 example : (Smooth.SmoothFunction.functor.map (chartArrow false).op).hom =
     Smooth.SmoothFunction.pullback (chartArrow false) := rfl
+
+-- Halving and squaring are noncommuting self-maps of positive-dimensional bodies.
+private def halveBody {𝕜 : Type*} [RCLike 𝕜]
+    (x : (unit 𝕜 1).toOpen) : (unit 𝕜 1).toOpen :=
+  ⟨(1 / 2 : 𝕜) • x.1, by
+    apply (mem_carrier (unit 𝕜 1) _).mpr
+    intro i
+    have hx := (mem_carrier (unit 𝕜 1) x.1).mp x.2 i
+    change dist (x.1 i) 0 < 1 at hx
+    rw [dist_zero_right] at hx
+    have hhalf : ‖(1 / 2 : 𝕜)‖ = (1 / 2 : ℝ) := by norm_num [norm_div]
+    change dist ((1 / 2 : 𝕜) * x.1 i) 0 < 1
+    rw [dist_zero_right, norm_mul, hhalf]
+    linarith⟩
+
+private def squareBody {𝕜 : Type*} [RCLike 𝕜]
+    (x : (unit 𝕜 1).toOpen) : (unit 𝕜 1).toOpen :=
+  ⟨x.1 * x.1, by
+    apply (mem_carrier (unit 𝕜 1) _).mpr
+    intro i
+    have hx := (mem_carrier (unit 𝕜 1) x.1).mp x.2 i
+    change dist (x.1 i) 0 < 1 at hx
+    rw [dist_zero_right] at hx
+    change dist (x.1 i * x.1 i) 0 < 1
+    rw [dist_zero_right, norm_mul]
+    calc
+      ‖x.1 i‖ * ‖x.1 i‖ ≤ 1 * ‖x.1 i‖ :=
+        mul_le_mul_of_nonneg_right hx.le (norm_nonneg _)
+      _ < 1 := by simpa only [one_mul] using hx⟩
+
+private def halfPoint (𝕜 : Type*) [RCLike 𝕜] : (unit 𝕜 1).toOpen :=
+  ⟨fun _ ↦ 1 / 2, by
+    apply (mem_carrier (unit 𝕜 1) _).mpr
+    intro i
+    change dist (1 / 2 : 𝕜) 0 < 1
+    norm_num [dist_zero_right, norm_div]⟩
+
+private def complexHalve : disc ⟶ disc := homMk (halveBody (𝕜 := ℂ)) (by
+  apply (MDifferentiable.subtypeVal_comp_iff disc.toOpen _).mp
+  exact ((1 / 2 : ℂ) • ContinuousLinearMap.id ℂ disc.Ambient).mdifferentiable.comp
+    ((contMDiff_subtype_val (I := modelWithCornersSelf ℂ disc.Ambient)
+      (n := 1)).mdifferentiable one_ne_zero))
+private def complexSquare : disc ⟶ disc := homMk (squareBody (𝕜 := ℂ)) (by
+  apply (MDifferentiable.subtypeVal_comp_iff disc.toOpen _).mp
+  have hval := (contMDiff_subtype_val (I := modelWithCornersSelf ℂ disc.Ambient)
+    (U := disc.toOpen) (n := 1)).mdifferentiable one_ne_zero
+  exact hval.mul hval)
+
+private lemma complex_halve_then_square :
+    Holomorphic.HolomorphicFunction.eval disc (halfPoint ℂ)
+      (Holomorphic.HolomorphicFunction.pullback (complexHalve ≫ complexSquare) coordinate) =
+        (1 / 16 : ℂ) := by
+  rw [Holomorphic.HolomorphicFunction.pullback_comp]
+  change ((1 / 2 : ℂ) * (1 / 2)) * ((1 / 2) * (1 / 2)) = 1 / 16
+  norm_num
+private lemma complex_square_then_halve :
+    Holomorphic.HolomorphicFunction.eval disc (halfPoint ℂ)
+      (Holomorphic.HolomorphicFunction.pullback (complexSquare ≫ complexHalve) coordinate) =
+        (1 / 8 : ℂ) := by
+  rw [Holomorphic.HolomorphicFunction.pullback_comp]
+  change (1 / 2 : ℂ) * ((1 / 2) * (1 / 2)) = 1 / 8
+  norm_num
+example : complexHalve ≫ complexSquare ≠ complexSquare ≫ complexHalve := by
+  intro h
+  have hAt := congrArg (fun f : disc ⟶ disc ↦ Holomorphic.HolomorphicFunction.eval disc
+    (halfPoint ℂ) (Holomorphic.HolomorphicFunction.pullback f coordinate)) h
+  have hbad := complex_halve_then_square.symm.trans (hAt.trans complex_square_then_halve)
+  norm_num at hbad
+
+private def realHalve : realDisc ⟶ realDisc := homMk (halveBody (𝕜 := ℝ)) (by
+  apply (ContMDiff.subtypeVal_comp_iff realDisc.toOpen _).mp
+  exact ((1 / 2 : ℝ) • ContinuousLinearMap.id ℝ realDisc.Ambient).contDiff.contMDiff.comp
+    (contMDiff_subtype_val (I := modelWithCornersSelf ℝ realDisc.Ambient)))
+private def realSquare : realDisc ⟶ realDisc := homMk (squareBody (𝕜 := ℝ)) (by
+  apply (ContMDiff.subtypeVal_comp_iff realDisc.toOpen _).mp
+  have hval := contMDiff_subtype_val (I := modelWithCornersSelf ℝ realDisc.Ambient)
+    (U := realDisc.toOpen) (n := ∞)
+  apply contMDiff_pi_module_iff.mpr
+  intro i
+  have hi := (ContinuousLinearMap.proj i : realDisc.Ambient →L[ℝ] ℝ).contDiff.contMDiff.comp hval
+  exact hi.mul hi)
+
+private lemma real_halve_then_square :
+    Smooth.SmoothFunction.eval realDisc (halfPoint ℝ)
+      (Smooth.SmoothFunction.pullback (realHalve ≫ realSquare) realCoordinate) =
+        (1 / 16 : ℝ) := by
+  rw [Smooth.SmoothFunction.pullback_comp]
+  change ((1 / 2 : ℝ) * (1 / 2)) * ((1 / 2) * (1 / 2)) = 1 / 16
+  norm_num
+private lemma real_square_then_halve :
+    Smooth.SmoothFunction.eval realDisc (halfPoint ℝ)
+      (Smooth.SmoothFunction.pullback (realSquare ≫ realHalve) realCoordinate) =
+        (1 / 8 : ℝ) := by
+  rw [Smooth.SmoothFunction.pullback_comp]
+  change (1 / 2 : ℝ) * ((1 / 2) * (1 / 2)) = 1 / 8
+  norm_num
+example : realHalve ≫ realSquare ≠ realSquare ≫ realHalve := by
+  intro h
+  have hAt := congrArg (fun f : realDisc ⟶ realDisc ↦ Smooth.SmoothFunction.eval realDisc
+    (halfPoint ℝ) (Smooth.SmoothFunction.pullback f realCoordinate)) h
+  have hbad := real_halve_then_square.symm.trans (hAt.trans real_square_then_halve)
+  norm_num at hbad
+
+-- Conjugation is continuous and real-smooth, but neither a holomorphic scalar section nor a
+-- morphism of the complex body category. Its real derivative fails Cauchy–Riemann at zero.
+open scoped ComplexConjugate
+
+private def conjugateCoordinate (x : disc.toOpen) : ℂ := conj (x.1 0)
+example : Continuous conjugateCoordinate :=
+  Complex.continuous_conj.comp ((continuous_apply 0).comp continuous_subtype_val)
+example : ContMDiff (modelWithCornersSelf ℝ disc.Ambient) (modelWithCornersSelf ℝ ℂ) ∞
+    conjugateCoordinate :=
+  Complex.conjCLE.contDiff.contMDiff.comp
+    ((ContinuousLinearMap.proj 0 : disc.Ambient →L[ℝ] ℂ).contDiff.contMDiff.comp
+      (contMDiff_subtype_val (I := modelWithCornersSelf ℝ disc.Ambient)))
+
+private lemma conj_not_differentiableAt_zero : ¬ DifferentiableAt ℂ (conj : ℂ → ℂ) 0 := by
+  intro h
+  have hCR := (differentiableAt_complex_iff_differentiableAt_real.mp h).2
+  have hderiv : fderiv ℝ (conj : ℂ → ℂ) 0 = Complex.conjCLE.toContinuousLinearMap :=
+    Complex.conjCLE.fderiv
+  rw [hderiv] at hCR
+  have hbad : (-Complex.I : ℂ) = Complex.I := by
+    simpa [Complex.conjCLE_apply, smul_eq_mul] using hCR
+  have him := congrArg Complex.im hbad
+  norm_num at him
+
+private lemma conjugateCoordinate_not_regular :
+    ¬ MDifferentiable (modelWithCornersSelf ℂ disc.Ambient) (modelWithCornersSelf ℂ ℂ)
+      conjugateCoordinate := by
+  intro h
+  let x : disc.toOpen := disc.centerPoint
+  have hAt := (mdifferentiableAt_subtype_iff disc.toOpen
+    (fun z : disc.Ambient ↦ conj (z 0)) x).mp (h x)
+  let diagonal : ℂ →L[ℂ] disc.Ambient :=
+    ContinuousLinearMap.pi fun _ ↦ ContinuousLinearMap.id ℂ ℂ
+  have hcomp := hAt.differentiableAt.comp (f := (diagonal : ℂ → disc.Ambient))
+    0 diagonal.differentiableAt
+  exact conj_not_differentiableAt_zero hcomp
+
+example : ¬ ∃ f : Holomorphic.HolomorphicFunction disc,
+    (f : disc.toOpen → ℂ) = conjugateCoordinate := by
+  rintro ⟨f, hf⟩
+  exact conjugateCoordinate_not_regular (hf ▸ f.2)
+
+private def conjugateBody (x : disc.toOpen) : disc.toOpen :=
+  ⟨fun i ↦ conj (x.1 i), by
+    apply (mem_carrier disc _).mpr
+    intro i
+    have hx := (mem_carrier disc x.1).mp x.2 i
+    change dist (x.1 i) 0 < 1 at hx
+    change dist (conj (x.1 i)) 0 < 1
+    simpa only [dist_zero_right, Complex.norm_conj] using hx⟩
+example : Continuous conjugateBody := by
+  apply Continuous.subtype_mk
+  exact continuous_pi fun i ↦
+    Complex.continuous_conj.comp ((continuous_apply i).comp continuous_subtype_val)
+example : ¬ MapClass.IsMap conjugateBody := by
+  intro h
+  exact conjugateCoordinate_not_regular (coordinate.2.comp h)
+example : ¬ ∃ f : disc ⟶ disc, ∀ x, f x = conjugateBody x := by
+  rintro ⟨f, hf⟩
+  have hmap : MapClass.IsMap conjugateBody := funext hf ▸ isMap_hom f
+  exact conjugateCoordinate_not_regular (coordinate.2.comp hmap)
 
 #print axioms SyntheticDifferentialGeometry.Polydisc.productIsBinaryProduct
 #print axioms SyntheticDifferentialGeometry.Polydisc.zeroIsTerminal
