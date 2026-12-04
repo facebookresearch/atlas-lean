@@ -70,7 +70,7 @@ field as an explicit rational function (`adaptiveDynamics_eq_div`) with denomina
 (`MetaMathlibExt.eq_zero_of_hasDerivAt_eq_mul`). The equalizers
 `(1/2 + c/(b+c) + (b - c) η, 1/2 + b η, 1/2 - c η, 1/2 - c/(b+c))` are rest points, off `𝒞` for
 `η ≠ 0`, which shows that `𝒞` is not attracting (`exists_solution_infDist_pos`). The memory-n
-invariance is `MemoryNAdaptiveDynamics.eq_of_isSolution`.
+invariance is `MemoryNAdaptiveDynamics.apply_historyCD_eq_apply_historyDC`.
 
 ## References
 
@@ -374,7 +374,8 @@ theorem continuousAt_countingRateFactor {R S T P : ℝ} {q : Fin 4 → ℝ} (hq 
 
 /- In every game, an interior solution with `p_CD = p_DC` at one time of a preconnected set
 keeps it there. -/
-theorem eq_of_isSolution {R S T P : ℝ} {I : Set ℝ} (hIc : IsPreconnected I) {p : ℝ → Fin 4 → ℝ}
+theorem apply_one_eq_apply_two {R S T P : ℝ} {I : Set ℝ} (hIc : IsPreconnected I)
+    {p : ℝ → Fin 4 → ℝ}
     (hp : ∀ t ∈ I, IsInterior (p t) ∧ HasDerivAt p (adaptiveDynamics R S T P (p t)) t)
     {t₀ : ℝ} (ht₀ : t₀ ∈ I) (h0 : p t₀ 1 = p t₀ 2) : ∀ t ∈ I, p t 1 = p t 2 := by
   have hd : ∀ t ∈ I, HasDerivAt (fun s => p s 1 - p s 2)
@@ -491,7 +492,7 @@ theorem rescaledField_one_sub_two (b c x y z w : ℝ) :
 
 /- For the rescaled polynomial system of the donation game, every solution in `ℝ⁴` with
 `p_CD = p_DC` at one time of a preconnected set keeps it there. -/
-theorem eq_of_isSolution_rescaled {b c : ℝ} {I : Set ℝ} (hIc : IsPreconnected I)
+theorem apply_one_eq_apply_two_of_rescaledField {b c : ℝ} {I : Set ℝ} (hIc : IsPreconnected I)
     {p : ℝ → Fin 4 → ℝ}
     (hp : ∀ t ∈ I, HasDerivAt p (rescaledField b c (p t 0) (p t 1) (p t 2) (p t 3)) t)
     {t₀ : ℝ} (ht₀ : t₀ ∈ I) (h0 : p t₀ 1 = p t₀ 2) : ∀ t ∈ I, p t 1 = p t 2 := by
@@ -568,7 +569,8 @@ theorem hasDerivAt_abs_sub_donation {b c : ℝ} (hcb : c < b) {I : Set ℝ} {p :
 /-! ### Time reversal -/
 
 /- With equal gains from switching, the time-reversed dual of a solution is a solution. -/
-theorem isSolution_dual {R S T P : ℝ} (h : R + P = S + T) {I : Set ℝ} {p : ℝ → Fin 4 → ℝ}
+theorem hasDerivAt_dualStrategy_neg {R S T P : ℝ} (h : R + P = S + T) {I : Set ℝ}
+    {p : ℝ → Fin 4 → ℝ}
     (hp : ∀ t ∈ I, IsInterior (p t) ∧ HasDerivAt p (adaptiveDynamics R S T P (p t)) t) :
     ∀ t ∈ -I, IsInterior (dualStrategy (p (-t))) ∧
       HasDerivAt (fun s => dualStrategy (p (-s)))
@@ -898,14 +900,15 @@ theorem memoryOne_adaptiveDynamics_counting_timeReversal {b c : ℝ} (hc : 0 < c
           MapClusterPt (dualStrategy x) (map Neg.neg l) fun t => dualStrategy (p (-t)) := by
   refine ⟨fun R S T P p p' hp hp' => stationary_of_isInterior R S T P hp hp',
     fun R S T P I p hI hp t₀ ht₀ h0 t ht =>
-      ⟨isStrategy_of_isInterior (hp t ht).1, eq_of_isSolution hI hp ht₀ h0.2 t ht⟩,
-    fun I p hI hp t₀ ht₀ h0 => eq_of_isSolution_rescaled hI hp ht₀ h0,
+      ⟨isStrategy_of_isInterior (hp t ht).1, apply_one_eq_apply_two hI hp ht₀ h0.2 t ht⟩,
+    fun I p hI hp t₀ ht₀ h0 => apply_one_eq_apply_two_of_rescaledField hI hp ht₀ h0,
     fun q hq => ⟨commonDenominator_pos hq, commonDenominator_mul_adaptiveDynamics hq,
       neg_div_commonDenominator_neg hq, adaptiveDynamics_one_sub_two_donation hq⟩,
     fun I p hp t ht hd => hasDerivAt_abs_sub_donation hcb hp ht hd,
     fun U hU => exists_solution_infDist_pos hc hcb hU,
-    fun n R S T P s I p hI hp t₀ ht₀ h0 => MemoryNAdaptiveDynamics.eq_of_isSolution s hI hp ht₀ h0,
-    fun R S T P h => ⟨fun I p hp => isSolution_dual h hp,
+    fun n R S T P s I p hI hp t₀ ht₀ h0 =>
+      MemoryNAdaptiveDynamics.apply_historyCD_eq_apply_historyDC s hI hp ht₀ h0,
+    fun R S T P h => ⟨fun I p hp => hasDerivAt_dualStrategy_neg h hp,
       fun q hq h0 => adaptiveDynamics_dual_eq_zero h hq h0⟩,
     fun p => ⟨dualStrategy_dualStrategy p, isStrategy_dual, dualStrategy_eq_self_iff p,
       dualStrategy_reflection p⟩,

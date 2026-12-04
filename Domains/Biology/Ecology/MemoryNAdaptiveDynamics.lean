@@ -44,7 +44,7 @@ For a sequence `s` of `n` moves (`true` for `C`), let `(C s; D s)` (`historyCD s
 whose oldest outcome is `CD` and whose later outcomes are `s₁s₁, …, sₙsₙ`, both players making the
 same moves, and `(D s; C s)` (`historyDC s`) the same history with oldest outcome `DC`. LaPorte,
 Hilbe and Nowak's Proposition 7 says that adaptive dynamics keeps `p_(C s; D s) = p_(D s; C s)`, in
-every repeated `2 × 2` game: `eq_of_isSolution`.
+every repeated `2 × 2` game: `apply_historyCD_eq_apply_historyDC`.
 
 ## Main definitions
 
@@ -54,7 +54,7 @@ every repeated `2 × 2` game: `eq_of_isSolution`.
 
 ## Main results
 
-* `eq_of_isSolution`: the condition `p_(C s; D s) = p_(D s; C s)` is invariant.
+* `apply_historyCD_eq_apply_historyDC`: the condition `p_(C s; D s) = p_(D s; C s)` is invariant.
 
 ## Implementation notes
 
@@ -316,7 +316,8 @@ indexed by histories, the adaptive dynamics vector field has component `h` equal
 fitness gradient (`fitnessGradient`) at `x = p_h` of the invasion fitness
 `s(x, y) = A(p[h ↦ y], p[h ↦ x]) - A(p[h ↦ x], p[h ↦ x])`, where `A = longRunPayoff R S T P` and
 `p[h ↦ y]` is `p` with the coordinate `h` replaced by `y`. The derivative in `fitnessGradient` is
-`deriv`, which is `0` where the derivative does not exist.
+`deriv`, which is `0` where the derivative does not exist, and `A` follows the conventions of
+`longRunPayoff`.
 
 Source: P. LaPorte, C. Hilbe and M. A. Nowak, PLoS Comput. Biol. 19 (2023), e1010987, Eq. (6)
 (memory one) and Methods, "Extensions of the invariance result" (memory `n`); writing each
@@ -677,8 +678,8 @@ Proposition 7 and Eqs. (40)–(44), for memory-`(n + 1)` strategies. The source 
 first-order change of the payoff along `e_a - e_b` vanishes where `p_a = p_b`; the closed form of
 the stationary distribution along coordinate lines, the resulting factorization of `ṗ_a - ṗ_b` and
 the uniqueness argument are derived here. -/
-theorem eq_of_isSolution {R S T P : ℝ} (s : Fin n → Bool) {I : Set ℝ} (hIc : IsPreconnected I)
-    {p : ℝ → History n → ℝ}
+theorem apply_historyCD_eq_apply_historyDC {R S T P : ℝ} (s : Fin n → Bool) {I : Set ℝ}
+    (hIc : IsPreconnected I) {p : ℝ → History n → ℝ}
     (hp : ∀ t ∈ I, IsInterior (p t) ∧ HasDerivAt p (adaptiveDynamics R S T P (p t)) t)
     {t₀ : ℝ} (ht₀ : t₀ ∈ I) (h0 : p t₀ (historyCD s) = p t₀ (historyDC s)) :
     ∀ t ∈ I, p t (historyCD s) = p t (historyDC s) := by
