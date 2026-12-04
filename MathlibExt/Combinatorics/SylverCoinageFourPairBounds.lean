@@ -20,19 +20,19 @@ P-position of Sylver Coinage, `2 q < x < 3 q` (Boyers et al., *INTEGERS* 24 (202
 Theorem 4).
 
 The upper bound holds because `x` is a legal move of `{4, q}`. For the lower bound, write `S = q`
-and `L = x`. After `4` has been named, a position is determined by its least elements in the three
-nonzero residue classes modulo `4` (Eaton and Herzinger). Since `{4, L, S}` is a P-position, each
-even `b` with `6 ≤ b < 2 S` has exactly one P-position with least elements `S`, `b` and some `c`
-in the class of `L`, and distinct `b` give distinct `c`. If `c > L`, the N-position
-`{4, S, b, L}` can only lose to a move `a < S` in the class of `S`, which leaves a P-position with
-least elements `a`, `b` and `L`; distinct `b` give distinct `a`. Counting the possible `c < L` and
-`a < S` against the `(S - 3) / 2` values of `b` gives `L > 2 S`. In one residue class of `S`
-modulo `12` the count also needs that no P-position has least elements `c`, `2 c - 4` and
-`3 c - 8` with `c ≡ 3 (mod 4)`; strategy stealing proves this by induction from the P-positions
-`{4, a, a + 2, 6}` with `a ≡ 1 (mod 4)`.
+and `L = x`. Once `4` has been named and each nonzero residue class modulo `4` meets the generated
+submonoid, the submonoid is determined by its least elements in these classes (Eaton and
+Herzinger). Since `{4, L, S}` is a P-position, each even `b` with `6 ≤ b < 2 S` has a P-position
+whose least elements are `S`, `b` and some `c` in the class of `L`, and distinct `b` give distinct
+`c`. If `c > L`, the winning move from the N-position `{4, S, b, L}` must be some `a < S` in the
+class of `S`, leaving a P-position whose least elements are `a`, `b` and `L`; distinct `b` give
+distinct `a`. Counting the possible `c < L` and `a < S` against the `(S - 3) / 2` values of `b`
+gives `L > 2 S`. When `S ≡ 7 (mod 12)` the count also needs that no P-position has least elements
+`c`, `2 c - 4` and `3 c - 8` with `c ≡ 3 (mod 4)`; strategy stealing proves this by induction from
+the P-positions `{4, a, a + 2, 6}` with `a ≡ 1 (mod 4)`.
 
-The source's proof checks `q ≤ 41` by computer and appeals to its recursive algorithm for finding
-winning replies; the argument here needs neither.
+The source's proof checks `q ≤ 41` by brute force and appeals to its recursive algorithm for
+finding winning replies; the argument here needs neither.
 
 ## Main results
 
@@ -339,8 +339,8 @@ private theorem not_both {M M' : Set ℕ} {q : ℕ} (hP : IsSylverPPosition M)
     (heq : AddSubmonoid.closure (insert q M) = AddSubmonoid.closure M') : False :=
   p_not_n (p_of_closure_eq hP' heq.symm) (child_n hP hq)
 
--- Strategy stealing: the winning reply to a move `E` from a P-position cannot already
--- generate `E`.
+-- Strategy stealing: after a legal move `E ≠ 1` from a P-position `M`, some winning reply `v`
+-- exists, and `M ∪ {v}` does not generate `E`.
 private theorem steal {M : Set ℕ} {E : ℕ} (hP : IsSylverPPosition M)
     (hE : E ∈ sylverLegalMoves M) (hE1 : E ≠ 1) :
     ∃ v ∈ sylverLegalMoves (insert E M), E ∉ AddSubmonoid.closure (insert v M) ∧
@@ -446,14 +446,13 @@ private theorem not_p_pair_even {M : Set ℕ} {r w e : ℕ} (hr : r = 1 ∨ r = 
 
 /-! ### Rows of maximal height
 
-For an odd `c ≡ 3 (mod 4)` the thresholds `(c, b, c + b - 4)` put the third threshold at its
-largest admissible value for the even threshold `b`. Strategy stealing on the move `c + b - 8`
-shows that a P-position of this shape would give one with even threshold `b - 4`, or one with
-first threshold `c - 4`; the bottom row `b = 6` loses to `c - 2`, by the P-position
-`{4, c - 2, c, 6}` of `isSylverPPosition_four_odd_pair_even`. -/
+For `c ≡ 3 (mod 4)` the thresholds `(c, b, c + b - 4)` put the third threshold at its largest
+admissible value for the even threshold `b`. Strategy stealing on the move `c + b - 8` shows that a
+P-position of this shape would give one with thresholds `(c, b - 4, c + b - 8)`, or, when
+`b ≤ 2 c - 8`, one with thresholds `(c - 4, b, c + b - 8)`. For `b = 6` the position is an
+N-position: naming `c - 2` leaves the P-position `{4, c - 2, c, 6}` of
+`isSylverPPosition_four_odd_pair_even`. -/
 
-set_option maxHeartbeats 800000 in
--- The case split checks each residue class of the stolen reply.
 private theorem chain (c : ℕ) (hc : c % 4 = 3) :
     ¬ PB 3 c (2 * c) (3 * c - 4) ∧
       ∀ b, b % 4 = 2 → 6 ≤ b → b + 4 ≤ 2 * c → ¬ PB 3 c b (c + b - 4) := by
@@ -713,7 +712,7 @@ section Pair
 
 variable {r S L : ℕ}
 
--- A position with the thresholds of `{4, w, S}`, for `w ≠ L`, is not a P-position.
+-- A position with the thresholds of `{4, w, S}`, for `w < S`, is not a P-position.
 private theorem notS (hr : r = 1 ∨ r = 3) (hS4 : S % 4 = r) (hSL : S < L)
     (huS : ∀ w, Odd w → 5 ≤ w → IsSylverPPosition ({4, w, S} : Set ℕ) → w = L)
     {M : Set ℕ} {w : ℕ} (rw : w % 4 = 4 - r) (hw5 : 5 ≤ w) (hwS : w < S) (hSw : S ≤ 3 * w)
@@ -736,7 +735,7 @@ private theorem notL (hr : r = 1 ∨ r = 3) (rL : L % 4 = 4 - r) (hSL : S < L)
   have := huL w (odd_of_mod hr rw) hw5 (p_of_closure_eq hPM (closure_eq_of_board h h'))
   omega
 
--- A move in the class of `S` from thresholds `(S, b, c)` that leaves a P-position.
+-- The thresholds left by a winning move `w < S` in the class of `S` from thresholds `(S, b, c)`.
 private theorem a_move (hr : r = 1 ∨ r = 3) {M : Set ℕ} {b c w : ℕ} (v : Valid r S b c)
     (h : Board M r S b c) (rb : b % 4 = 2) (rw : w % 4 = r) (hw5 : 5 ≤ w) (lt : w < S)
     (hp : IsSylverPPosition (insert w M)) :
@@ -753,9 +752,7 @@ private theorem a_move (hr : r = 1 ∨ r = 3) {M : Set ℕ} {b c w : ℕ} (v : V
     · have h' : Board _ r w (2 * w) (3 * w) := hh.congr rfl (by omega) (by omega)
       exact (not_p_pair hr rw hw5 h' hp).elim
 
-set_option maxHeartbeats 400000 in
--- The case split checks the three outcomes of the move.
--- A move in the class of `L` from thresholds `(S, b, c)` that leaves a P-position.
+-- The thresholds left by a winning move `w < c` in the class of `L` from thresholds `(S, b, c)`.
 private theorem c_move (hr : r = 1 ∨ r = 3) (hS4 : S % 4 = r) (hSL : S < L)
     (huS : ∀ w, Odd w → 5 ≤ w → IsSylverPPosition ({4, w, S} : Set ℕ) → w = L)
     {M : Set ℕ} {b c w : ℕ} (v : Valid r S b c) (h : Board M r S b c) (rb : b % 4 = 2)
@@ -787,7 +784,8 @@ private theorem move_class {r a b c w : ℕ} (hr : r = 1 ∨ r = 3) (hw : ¬ abo
   by_contra hcon
   exact hw ⟨fun e => by omega, fun e => by omega, fun e => by omega⟩
 
--- Each even `b < 2 S` has a P-position with thresholds `(S, b, c)`.
+-- For the partner `L > S` of `S`, each even `b` with `6 ≤ b < 2 S` has a P-position with
+-- thresholds `(S, b, c)` for some `c` in the class of `L`.
 private theorem rows (hr : r = 1 ∨ r = 3) (hS4 : S % 4 = r) (hS : 7 < S) (hSL : S < L)
     (huS : ∀ w, Odd w → 5 ≤ w → IsSylverPPosition ({4, w, S} : Set ℕ) → w = L)
     {b : ℕ} (rb : b % 4 = 2) (hb6 : 6 ≤ b) (hbS : b < 2 * S) :
@@ -816,7 +814,8 @@ private theorem rows (hr : r = 1 ∨ r = 3) (hS4 : S % 4 = r) (hS : 7 < S) (hSL 
     · obtain ⟨k1, k2, k3⟩ := c_move hr hS4 hSL huS v hM rb r3 h5 lt hp
       exact ⟨w, r3, k1, k2, lt, k3⟩
 
--- The position `{4, S, b, L}` is an N-position.
+-- Naming `b < 2 S` in the P-position `{4, L, S}`, with `L < S + b`, leaves the N-position with
+-- thresholds `(S, b, L)`.
 private theorem child (hr : r = 1 ∨ r = 3) (hS4 : S % 4 = r) (rL : L % 4 = 4 - r)
     (hSL : S < L) (hL3 : L < 3 * S) (hP : IsSylverPPosition {4, L, S})
     {b : ℕ} (rb : b % 4 = 2) (hbS : b < 2 * S) (hLb : L < S + b) :
@@ -830,7 +829,8 @@ private theorem child (hr : r = 1 ∨ r = 3) (hS4 : S % 4 = r) (rL : L % 4 = 4 -
     omega
   exact ⟨((play_b vB hB rb hbS).2).congr (by omega) rfl (by omega), child_n hP hbl⟩
 
--- A column beyond `L` gives a P-position `(a, b, L)` with `a < S`.
+-- If row `b` has its P-position at a third threshold `c > L`, there is a P-position with
+-- thresholds `(a, b, L)` for some `a < S`.
 private theorem dich (hr : r = 1 ∨ r = 3) (hS4 : S % 4 = r) (rL : L % 4 = 4 - r) (hS : 7 < S)
     (hSL : S < L) (hL3 : L < 3 * S) (hP : IsSylverPPosition {4, L, S})
     (huS : ∀ w, Odd w → 5 ≤ w → IsSylverPPosition ({4, w, S} : Set ℕ) → w = L)
@@ -880,8 +880,6 @@ If `c > L`, the N-position `{4, S, b, L}` must lose to a move below `S`, which g
 `(a, b, L)` with `a < S`, and these `a` are distinct too. Counting the possible columns `c < L`
 and rows `a < S` against the `(S - 3) / 2` values of `b` forces `L > 2 S`. -/
 
-set_option maxHeartbeats 800000 in
--- The proof assembles the row data and the count.
 private theorem bounds {S L : ℕ} (hSo : Odd S) (hLo : Odd L) (hS : 7 < S) (hSL : S < L)
     (hP : IsSylverPPosition {4, L, S}) : 2 * S < L ∧ L < 3 * S := by
   obtain ⟨r, hr4⟩ : ∃ r, S % 4 = r := ⟨_, rfl⟩
