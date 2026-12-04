@@ -8,7 +8,7 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-import CSLibExt.Algorithms.Lean.Geometry.TrapezoidalMap
+import CSLibExt.Algorithms.Lean.Geometry.TrapezoidalMapSize
 import Mathlib.Analysis.Convex.PathConnected
 import Mathlib.Tactic.NormNum
 
@@ -64,7 +64,7 @@ private def emptyInput : TrapezoidalMapInput where
   meet := by simp
   endpoint_inj := by simp
 
-example : (trapezoidalMap emptyInput).val = {Rect[0, 4, 0, 4]} := by
+private theorem empty_faces : (trapezoidalMap emptyInput).val = {Rect[0, 4, 0, 4]} := by
   have hfree : emptyInput.freeRegion = Rect[0, 4, 0, 4] := by
     ext p
     simp [TrapezoidalMapInput.mem_freeRegion_iff, TrapezoidalMapInput.mem_endpoints_iff, emptyInput, mem_prod, mem_Ioo, mem_rect]
@@ -138,7 +138,7 @@ private theorem single_rectangle {a b c d : ℝ} {p : Plane} (hp : p ∈ Rect[a,
     (isClosed_Icc.prod isClosed_Icc) hq.1
 
 -- Compute the four components from the hand-calculated free region, not from the bound theorem.
-example : (trapezoidalMap singleInput).val =
+private theorem single_faces : (trapezoidalMap singleInput).val =
     ({Rect[0, 1, 0, 4], Rect[1, 3, 0, 2], Rect[1, 3, 2, 4], Rect[3, 4, 0, 4]} : Set (Set Plane)) := by
   have left : ∀ p ∈ Rect[0, 1, 0, 4], connectedComponentIn singleInput.freeRegion p = Rect[0, 1, 0, 4] := by
     intro p hp
@@ -446,5 +446,88 @@ example : ¬ wedgeInput.HasTrapezoidalBounds {p : Plane | p.1 ∈ Ioo 1 2 ∧ 1 
   · have h5 : r = 5 := hr
     linarith
   · rcases (wedge_endpoints e).1 he with rfl | rfl | rfl <;> norm_num at hxe <;> linarith
+
+/-! ## Size bounds and first-hit accounting -/
+
+example : ((trapezoidalMap emptyInput).val).ncard = 1 := by
+  rw [empty_faces, Set.ncard_singleton]
+
+example : emptyInput.mapVertices.card = 4 := by
+  classical
+  norm_num [TrapezoidalMapInput.mapVertices, TrapezoidalMapInput.rectangleCorners,
+    TrapezoidalMapInput.endpointFinset, emptyInput, Finset.card_insert_of_notMem]
+
+-- The existing exact face description gives a sharp positive control for the face bound.
+example : ((trapezoidalMap singleInput).val).ncard = 4 := by
+  let A := Rect[0, 1, 0, 4]
+  let B := Rect[1, 3, 0, 2]
+  let C := Rect[1, 3, 2, 4]
+  let E := Rect[3, 4, 0, 4]
+  have distinct (s t : Set Plane) (p : Plane) (hs : p ∈ s) (ht : p ∉ t) : s ≠ t :=
+    fun h => ht (h ▸ hs)
+  have hAB : A ≠ B := distinct A B (1 / 2, 1) (by norm_num [A, mem_rect])
+    (by norm_num [B, mem_rect])
+  have hAC : A ≠ C := distinct A C (1 / 2, 1) (by norm_num [A, mem_rect])
+    (by norm_num [C, mem_rect])
+  have hAE : A ≠ E := distinct A E (1 / 2, 1) (by norm_num [A, mem_rect])
+    (by norm_num [E, mem_rect])
+  have hBC : B ≠ C := distinct B C (2, 1) (by norm_num [B, mem_rect]) (by norm_num [C, mem_rect])
+  have hBE : B ≠ E := distinct B E (2, 1) (by norm_num [B, mem_rect]) (by norm_num [E, mem_rect])
+  have hCE : C ≠ E := distinct C E (2, 3) (by norm_num [C, mem_rect]) (by norm_num [E, mem_rect])
+  rw [single_faces]
+  change ({A, B, C, E} : Set (Set Plane)).ncard = 4
+  rw [Set.ncard_insert_of_notMem (by simp [hAB, hAC, hAE]),
+    Set.ncard_insert_of_notMem (by simp [hBC, hBE]),
+    Set.ncard_insert_of_notMem (by simp [hCE]), Set.ncard_singleton]
+
+private theorem wedge_slice_three : wedgeInput.supportHeights 3 = ({0, 1, 3, 5} : Finset ℝ) := by
+  classical
+  norm_num [TrapezoidalMapInput.supportHeights, TrapezoidalMapInput.supports, wedgeInput,
+    Finset.filter_insert, Finset.filter_singleton, mem_Icc, lineY]
+  ext y
+  simp only [Finset.mem_insert, Finset.mem_singleton]
+  tauto
+
+private theorem wedge_hit_three : wedgeInput.hitAbove (3, 1) = ((3, 3) : Plane) := by
+  classical
+  have e : ((3, 1) : Plane) ∈ wedgeInput.endpoints := (wedge_endpoints _).mpr (Or.inr (Or.inl rfl))
+  obtain ⟨hx, hm, hgt, hleast⟩ := wedgeInput.hitAbove_spec e
+  change (wedgeInput.hitAbove (3, 1)).2 ∈ wedgeInput.supportHeights 3 at hm
+  change ∀ y ∈ wedgeInput.supportHeights 3, 1 < y → (wedgeInput.hitAbove (3, 1)).2 ≤ y at hleast
+  rw [wedge_slice_three] at hm hleast
+  have hu : (wedgeInput.hitAbove (3, 1)).2 ≤ 3 := hleast 3 (by simp) (by norm_num)
+  have hl : 3 ≤ (wedgeInput.hitAbove (3, 1)).2 := by
+    simp only [Finset.mem_insert, Finset.mem_singleton] at hm
+    rcases hm with h | h | h | h
+    · norm_num [h] at hgt
+    · norm_num [h] at hgt
+    · exact h.ge
+    · rw [h]; norm_num
+  exact Prod.ext hx (le_antisymm hu hl)
+
+-- The distinct shared launch occurs once. At x = 3 the internal hit, not the box lid, is used.
+example : wedgeInput.endpointFinset = ({(1, 1), (3, 1), (4, 4)} : Finset Plane) := by
+  classical
+  ext e
+  rw [wedgeInput.mem_endpointFinset, wedge_endpoints]
+  simp
+
+example : ((3, 3) : Plane) ∈ wedgeInput.mapVertices := by
+  rw [wedgeInput.mem_mapVertices]
+  exact Or.inr (Or.inr ⟨(3, 1), (wedge_endpoints _).mpr (Or.inr (Or.inl rfl)),
+    Or.inl wedge_hit_three.symm⟩)
+
+example : ((3, 3) : Plane) ∈ wedgeInput.walls ∧ ((3, 4) : Plane) ∉ wedgeInput.walls := by
+  have he : ((3, 1) : Plane) ∈ wedgeInput.endpoints := (wedge_endpoints _).mpr (Or.inr (Or.inl rfl))
+  have hl : (wedgeInput.hitBelow (3, 1)).2 < 1 := (wedgeInput.hitBelow_spec he).2.2.1
+  change (((3, 1) : Plane).1, (3 : ℝ)) ∈ wedgeInput.walls ∧
+    (((3, 1) : Plane).1, (4 : ℝ)) ∉ wedgeInput.walls
+  rw [wedgeInput.mem_walls_at_endpoint_iff he, wedgeInput.mem_walls_at_endpoint_iff he,
+    wedge_hit_three]
+  exact ⟨⟨hl.le.trans (by norm_num), le_rfl⟩, fun h => (by norm_num : ¬ (4 : ℝ) ≤ 3) h.2⟩
+
+example (D : TrapezoidalMapInput) (h : D.segments.card = 2) :
+    D.mapVertices.card ≤ 16 ∧ (trapezoidalMap D).val.Finite ∧ (trapezoidalMap D).val.ncard ≤ 7 := by
+  simpa [h] using D.trapezoidalMap_size
 
 end Cslib.Algorithms.Lean.Geometry
