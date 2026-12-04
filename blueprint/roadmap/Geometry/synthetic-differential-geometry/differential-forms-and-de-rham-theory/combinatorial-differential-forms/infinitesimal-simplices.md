@@ -1,7 +1,7 @@
 # The infinitesimal simplicial and cubical complexes of a manifold
 
 Let $\mathcal E$ be a topos and $R$ a commutative ring object containing $\mathbb Q$ and satisfying the
-KL axiom scheme, with an openness notion as in the definition of manifolds. Let $M$ be a manifold. An **infinitesimal $k$-whisker** at $x_0$ is a $(k+1)$-tuple
+KL axioms for $D_k(V)$ and $\tilde D(m,n)$, with an openness notion as in the definition of manifolds. Let $M$ be a manifold. An **infinitesimal $k$-whisker** at $x_0$ is a $(k+1)$-tuple
 $(x_0,x_1,\dots,x_k)$ of points of $M$ with $x_0\sim x_i$ for $i=1,\dots,k$; an **infinitesimal
 $k$-simplex** is a $(k+1)$-tuple of mutual neighbours, $x_i\sim x_j$ for all $i,j$. The whiskers form a
 bundle $\mathrm{Wh}_k(M)\to M$, $(x_0,\dots,x_k)\mapsto x_0$, with the sub-bundle $M_{\langle k\rangle}$

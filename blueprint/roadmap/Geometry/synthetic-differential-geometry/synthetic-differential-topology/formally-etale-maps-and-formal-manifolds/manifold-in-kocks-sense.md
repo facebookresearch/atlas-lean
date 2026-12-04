@@ -1,7 +1,7 @@
 # Manifolds and their neighbour relations
 
 Let $\mathcal E$ be a topos and $R$ a commutative ring object containing $\mathbb Q$ and satisfying the
-KL axiom scheme. An **étaleness notion** (in the sense of Joyal) is a class
+KL axioms for $D_k(V)$ and $\tilde D(m,n)$. An **étaleness notion** (in the sense of Joyal) is a class
 $\mathcal R$ of maps of $\mathcal E$ that (i) contains the isomorphisms and is closed under
 composition; (ii) is stable under pullback; (iii) descends along epimorphisms: in a pullback of $u$
 along an epimorphism $g$, if the pulled-back map is in $\mathcal R$ then so is $u$; (iv) contains
@@ -30,7 +30,7 @@ $M_{(k)}\cong M\times D_k(V)$ over $M$.
 - [Formally étale maps](formally-etale-map.md)
 - [The neighbour relations of a vector space](../../kock-lawvere-axiom/neighbours-and-infinitesimal-spaces/neighbour-relation.md)
 - [Infinitesimal spaces of a finite-dimensional vector space](../../kock-lawvere-axiom/neighbours-and-infinitesimal-spaces/infinitesimal-spaces-of-a-vector-space.md)
-- [Kock–Lawvere vector spaces and the KL axiom scheme](../../kock-lawvere-axiom/neighbours-and-infinitesimal-spaces/kl-axiom-scheme.md)
+- [Kock–Lawvere vector spaces and the KL axioms for D_k(V) and D̃(m, n)](../../kock-lawvere-axiom/neighbours-and-infinitesimal-spaces/kl-axiom-scheme.md)
 - [Elementary topos](../../../../CategoryTheory/topos-theory/elementary-toposes/is-topos.md)
 
 ## Proof depends on

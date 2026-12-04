@@ -12,10 +12,11 @@ $d\in D$, and substituting $d_0$ gives $1=d_0\,b$, which squared yields $1=0$.
 ## Depends on
 
 - [The Kock–Lawvere axiom](../the-kock-lawvere-axiom/kock-lawvere-axiom.md)
-- [The Kock–Lawvere axiom forces D to differ from {0} unless 0 = 1](d-is-not-zero.md)
 - [Elementary topos](../../../../CategoryTheory/topos-theory/elementary-toposes/is-topos.md)
 
 ## Proof depends on
+
+- [The Kock–Lawvere axiom forces D to differ from {0} unless 0 = 1](d-is-not-zero.md)
 
 ## Sources
 

@@ -1,7 +1,7 @@
 # Cotangent vectors and the cotangent bundle
 
 Let $\mathcal E$ be a topos and $R$ a commutative ring object containing $\mathbb Q$ and satisfying the
-KL axiom scheme, with an openness notion as in the definition of manifolds. Let $M$ be an $n$-dimensional manifold and $x\in M$. A **combinatorial cotangent** at
+KL axioms for $D_k(V)$ and $\tilde D(m,n)$, with an openness notion as in the definition of manifolds. Let $M$ be an $n$-dimensional manifold and $x\in M$. A **combinatorial cotangent** at
 $x$ is a $1$-jet from $x$ to $0\in R$, a map $\mathfrak M(x)\to R$ sending $x$ to $0$; these form an
 $R$-module under pointwise operations. A **classical cotangent** at $x$ is a linear map
 $T_x(M)\to R$; the classical cotangents at $x$ form the dual $(T_xM)^*$, an $n$-dimensional vector

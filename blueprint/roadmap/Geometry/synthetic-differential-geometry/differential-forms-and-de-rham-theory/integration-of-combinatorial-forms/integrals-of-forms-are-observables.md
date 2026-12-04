@@ -1,7 +1,7 @@
 # Integrals of forms are observables
 
 Let $\mathcal E$ be a topos and $R$ a commutative ring object containing $\mathbb Q$ and satisfying the
-KL axiom scheme, with an openness notion as in the definition of manifolds. Assume moreover the integration axiom for entire functions. Let $M$ be a manifold and $\theta$ a cubical $R$-valued $k$-form on $M$.
+KL axioms for $D_k(V)$ and $\tilde D(m,n)$, with an openness notion as in the definition of manifolds. Assume moreover the integration axiom for entire functions. Let $M$ be a manifold and $\theta$ a cubical $R$-valued $k$-form on $M$.
 
 1. The functional $g\mapsto\int_g\theta$ on singular $k$-cubes satisfies the subdivision law and is
    alternating, so it is a $k$-dimensional observable on $M$.

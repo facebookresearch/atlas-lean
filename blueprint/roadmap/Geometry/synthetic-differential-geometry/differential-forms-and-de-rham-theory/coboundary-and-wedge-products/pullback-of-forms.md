@@ -1,7 +1,7 @@
 # Pullback of combinatorial forms commutes with the coboundary
 
 Let $\mathcal E$ be a topos and $R$ a commutative ring object containing $\mathbb Q$ and satisfying the
-KL axiom scheme, with an openness notion as in the definition of manifolds. Let $f:N\to M$ be a map of manifolds and $W$ a KL vector space. Since $f$ preserves the
+KL axioms for $D_k(V)$ and $\tilde D(m,n)$, with an openness notion as in the definition of manifolds. Let $f:N\to M$ be a map of manifolds and $W$ a KL vector space. Since $f$ preserves the
 neighbour relation, it maps infinitesimal simplices and parallelepipeda of $N$ to those of $M$, and
 the pullback $f^*$ sends simplicial, whisker and cubical $W$-valued $k$-forms on $M$ to forms of the
 same kind on $N$. The maps $f^*$ are maps of cochain complexes: $f^*(d\omega)=d(f^*\omega)$ for

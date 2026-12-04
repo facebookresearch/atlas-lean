@@ -1,7 +1,7 @@
 # The log–exp bijection between first neighbours and tangent vectors
 
 Let $\mathcal E$ be a topos and $R$ a commutative ring object containing $\mathbb Q$ and satisfying the
-KL axiom scheme, with an openness notion as in the definition of manifolds. Let $M$ be a manifold and $x\in M$; the tangent space $T_x(M)$ is a
+KL axioms for $D_k(V)$ and $\tilde D(m,n)$, with an openness notion as in the definition of manifolds. Let $M$ be a manifold and $x\in M$; the tangent space $T_x(M)$ is a
 finite-dimensional vector space, with first-order part $D(T_x(M))$. For $y\in\mathfrak M(x)$, the
 tangent vector $\log_x(y)$ at $x$ is
 
