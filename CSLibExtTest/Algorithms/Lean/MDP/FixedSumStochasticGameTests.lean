@@ -24,6 +24,40 @@ open FixedSumStochasticGame Filter Topology
 private noncomputable def heads (X : Type) (x : X) : Policy Unit Bool Bool X :=
   fun _ _ => PMF.pure x
 
+-- In a game with one state, an agent that draws its action from `p` after every history earns `c`
+-- in expectation at every step, against every adversary, when `p` earns `c` against every action
+-- of the adversary; so its `T`-step value is `c` for every horizon `T`.
+private theorem oneState_averageValue (G : FixedSumStochasticGame Unit Bool Bool) (p : PMF Bool)
+    (c : ℝ) (hc : ∀ s b, ∑ a, (p a).toReal * G.reward s (a, b) = c) (s : Unit)
+    (ρ : Policy Unit Bool Bool Bool) (T : ℕ+) : G.averageValue s (fun _ _ => p) ρ T = c := by
+  obtain ⟨⟩ := s
+  have hstep (t : ℕ) :
+      HistoryPolicy.expectedReward G.toMDP G.stochastic (G.jointPolicy (fun _ _ => p) ρ) () t =
+        c := by
+    unfold HistoryPolicy.expectedReward
+    change ∑ q : MarkovDecision.History Unit (Bool × Bool) t × ((Bool × Bool) × Unit),
+        (HistoryPolicy.law G.toMDP G.stochastic (G.jointPolicy (fun _ _ => p) ρ) () (t + 1)
+          q).toReal * G.reward (History.last t q.1) q.2.1 = c
+    refine (HistoryPolicy.sum_law_succ_mul G.toMDP G.stochastic _ () t
+      (fun x ab _ => G.reward (History.last t x) ab)).trans ?_
+    have hinner (x : MarkovDecision.History Unit (Bool × Bool) t) :
+        ∑ ab, ((G.jointPolicy (fun _ _ => p) ρ).actionLaw t x ab).toReal *
+          ∑ s, G.prob (History.last t x) ab s * G.reward (History.last t x) ab = c := by
+      simp only [← Finset.sum_mul, G.stochastic.2, one_mul]
+      rw [Fintype.sum_prod_type, Finset.sum_comm]
+      simp only [jointPolicy, InformationTheory.prodJoint_apply, ENNReal.toReal_mul]
+      have hb (b : Bool) : ∑ a, (p a).toReal * (ρ t (G.withPayoffs t x) b).toReal *
+          G.reward (History.last t x) (a, b) = (ρ t (G.withPayoffs t x) b).toReal * c := by
+        rw [← hc (History.last t x) b, Finset.mul_sum]
+        exact Finset.sum_congr rfl fun a _ => by ring
+      simp only [hb, ← Finset.sum_mul, MetaMathlibExt.pmfReal_sum, one_mul]
+    simp only [hinner]
+    rw [← Finset.sum_mul, MetaMathlibExt.pmfReal_sum, one_mul]
+  have hT : ((T : ℕ) : ℝ) ≠ 0 := by exact_mod_cast T.ne_zero
+  rw [averageValue_eq_sum_expectedReward]
+  simp only [hstep, Finset.sum_const, Finset.card_range, nsmul_eq_mul]
+  field_simp
+
 /-! ### Matching pennies as a one-state game -/
 
 -- The agent wins `1` when the two coins match, the adversary when they differ.
@@ -100,15 +134,16 @@ example : pennies.averageValue () (heads Bool true) (heads Bool false) 1 = 0 := 
   rw [pennies_averageValue_one]
   simp [heads]
 
--- A fair coin earns `1 / 2` against every one-step adversary.
-example (ρ : Policy Unit Bool Bool Bool) :
-    pennies.averageValue () (fun _ _ => PMF.uniformFintype Bool) ρ 1 = 1 / 2 := by
-  rw [pennies_averageValue_one]
-  have hρ : (ρ 0 () false).toReal + (ρ 0 () true).toReal = 1 := by
-    have := MetaMathlibExt.pmfReal_sum (ρ 0 ())
-    simpa [Fintype.sum_bool, add_comm] using this
-  norm_num [Fintype.sum_bool, PMF.uniformFintype_apply]
-  linarith
+-- A fair coin earns `1 / 2` against every adversary at every horizon, so it guarantees `1 / 2`.
+private theorem pennies_fair (ρ : Policy Unit Bool Bool Bool) (T : ℕ+) :
+    pennies.averageValue () (fun _ _ => PMF.uniformFintype Bool) ρ T = 1 / 2 :=
+  oneState_averageValue pennies _ _ (fun _ b => by
+    cases b <;> norm_num [Fintype.sum_bool, PMF.uniformFintype_apply, pennies]) () ρ T
+
+example (T : ℕ+) :
+    pennies.guaranteedValue () (fun _ _ => PMF.uniformFintype Bool) T = 1 / 2 := by
+  have : Nonempty (Policy Unit Bool Bool Bool) := ⟨heads Bool true⟩
+  simp only [guaranteedValue, pennies_fair, ciInf_const]
 
 -- Heads against tails at every step: the agent's payoff is `0` at every step, for every horizon.
 private theorem pennies_heads_tails (T : ℕ+) :
@@ -207,6 +242,124 @@ example (T : ℕ+) : flat.optValue 0 T () = 0 := by
   have : IsEmpty (flat.mixingPolicies 0 T) := Set.isEmpty_coe_sort.2 (flat_mixingPolicies_zero T)
   exact Real.iSup_of_isEmpty _
 
+/-! ### A game in which the agent picks its payoff -/
+
+-- The agent's action `true` pays it `1` and `false` pays `0`, whatever the adversary does.
+private noncomputable def bet : FixedSumStochasticGame Unit Bool Bool where
+  reward _ ab := if ab.1 then 1 else 0
+  prob _ _ _ := 1
+  adversaryReward _ ab := if ab.1 then 0 else 1
+  stochastic := ⟨fun _ _ _ => zero_le_one, fun _ _ => by simp⟩
+  fixedSum _ := ⟨1, fun ab => by split_ifs <;> norm_num⟩
+  rmax := 1
+  reward_mem _ ab := by split_ifs <;> norm_num
+  adversaryReward_mem _ ab := by split_ifs <;> norm_num
+
+-- Always playing `x` earns `1` or `0` at every step, against every adversary.
+private theorem bet_averageValue (x : Bool) (s : Unit) (ρ : Policy Unit Bool Bool Bool) (T : ℕ+) :
+    bet.averageValue s (heads Bool x) ρ T = if x then 1 else 0 :=
+  oneState_averageValue bet (PMF.pure x) _ (fun _ _ => by
+    cases x <;> simp [PMF.pure_apply, bet]) s ρ T
+
+private theorem bet_guaranteedValue (x : Bool) (s : Unit) (T : ℕ+) :
+    bet.guaranteedValue s (heads Bool x) T = if x then 1 else 0 := by
+  have : Nonempty (Policy Unit Bool Bool Bool) := ⟨heads Bool true⟩
+  simp only [guaranteedValue, bet_averageValue, ciInf_const]
+
+private theorem bet_value (x : Bool) : bet.value (heads Bool x) = if x then 1 else 0 := by
+  simp only [value, longRunValue, bet_guaranteedValue, liminf_const, ciInf_const]
+
+-- For `ε > 0` both constant policies mix at once, with guaranteed values `1` and `0`.
+private theorem bet_mem_mixingPolicies (x : Bool) {ε : ℝ} (hε : 0 < ε) (T : ℕ+) :
+    heads Bool x ∈ bet.mixingPolicies ε T := fun s ρ t _ => by
+  rw [bet_value, bet_averageValue]
+  linarith
+
+-- So `Opt(Π(ε, T))`, a supremum, is `1`, the larger of the two; an infimum would give `0`.
+example {ε : ℝ} (hε : 0 < ε) (T : ℕ+) : bet.optValue ε T () = 1 := by
+  refine le_antisymm (bet.optValue_le_rmax ε T ()) ?_
+  have h := bet.guaranteedValue_le_optValue (bet_mem_mixingPolicies true hε T) ()
+  rw [bet_guaranteedValue] at h
+  simpa using h
+
+example {ε : ℝ} (hε : 0 < ε) (T : ℕ+) :
+    heads Bool false ∈ bet.mixingPolicies ε T ∧
+      bet.guaranteedValue () (heads Bool false) T = 0 :=
+  ⟨bet_mem_mixingPolicies false hε T, by rw [bet_guaranteedValue]; rfl⟩
+
+/-! ### A game with two absorbing states -/
+
+-- Each state keeps the play forever; `true` pays the agent `1` and `false` pays `0`.
+private noncomputable def split : FixedSumStochasticGame Bool Bool Bool where
+  reward s _ := if s then 1 else 0
+  prob s _ s' := if s' = s then 1 else 0
+  adversaryReward s _ := if s then 0 else 1
+  stochastic := ⟨fun s _ s' => by cases s <;> cases s' <;> simp, fun s _ => by cases s <;> simp⟩
+  fixedSum _ := ⟨1, fun _ => by split_ifs <;> norm_num⟩
+  rmax := 1
+  reward_mem s _ := by split_ifs <;> norm_num
+  adversaryReward_mem s _ := by split_ifs <;> norm_num
+
+-- The play stays in its start state: the expected payoff of the state after `t` steps.
+private theorem split_sum_law (π ρ : Policy Bool Bool Bool Bool) (s₀ : Bool) :
+    ∀ t : ℕ, ∑ x : MarkovDecision.History Bool (Bool × Bool) t,
+      (HistoryPolicy.law split.toMDP split.stochastic (split.jointPolicy π ρ) s₀ t x).toReal *
+        (if History.last t x then 1 else 0) = if s₀ then 1 else 0
+  | 0 => by
+    rw [Finset.sum_eq_single (s₀ : MarkovDecision.History Bool (Bool × Bool) 0)]
+    · rw [HistoryPolicy.law_toReal_apply, HistoryPolicy.weight, HistoryPolicy.factors,
+        History.origin, List.prod_nil, mul_one, ite_eq_left rfl, one_mul]
+      rfl
+    · intro x _ hx
+      rw [HistoryPolicy.law_toReal_apply, HistoryPolicy.weight, HistoryPolicy.factors,
+        History.origin, List.prod_nil, mul_one, ite_eq_right hx, zero_mul]
+    · exact fun h => absurd (Finset.mem_univ _) h
+  | t + 1 => by
+    rw [← split_sum_law π ρ s₀ t]
+    change ∑ q : MarkovDecision.History Bool (Bool × Bool) t × ((Bool × Bool) × Bool),
+        (HistoryPolicy.law split.toMDP split.stochastic (split.jointPolicy π ρ) s₀ (t + 1)
+          q).toReal * (if q.2.2 then 1 else 0) = _
+    refine (HistoryPolicy.sum_law_succ_mul split.toMDP split.stochastic _ s₀ t
+      (fun _ _ s => if s then 1 else 0)).trans (Finset.sum_congr rfl fun x _ => ?_)
+    have hinner (ab : Bool × Bool) : ∑ s : Bool, split.prob (History.last t x) ab s *
+        (if s then 1 else 0) = if History.last t x then 1 else 0 := by
+      cases History.last t x <;> simp [split]
+    simp only [hinner, ← Finset.sum_mul, MetaMathlibExt.pmfReal_sum, one_mul]
+
+private theorem split_averageValue (π ρ : Policy Bool Bool Bool Bool) (s₀ : Bool) (T : ℕ+) :
+    split.averageValue s₀ π ρ T = if s₀ then 1 else 0 := by
+  have hstep (t : ℕ) :
+      HistoryPolicy.expectedReward split.toMDP split.stochastic (split.jointPolicy π ρ) s₀ t =
+        if s₀ then 1 else 0 := by
+    rw [← split_sum_law π ρ s₀ t]
+    unfold HistoryPolicy.expectedReward
+    rw [Fintype.sum_prod_type]
+    refine Finset.sum_congr rfl fun x _ => ?_
+    rw [← HistoryPolicy.sum_law_succ_toReal split.toMDP split.stochastic _ s₀ t x, Finset.sum_mul]
+    rfl
+  have hT : ((T : ℕ) : ℝ) ≠ 0 := by exact_mod_cast T.ne_zero
+  rw [averageValue_eq_sum_expectedReward]
+  simp only [hstep, Finset.sum_const, Finset.card_range, nsmul_eq_mul]
+  field_simp
+
+private theorem split_longRunValue (π : Policy Bool Bool Bool Bool) (s₀ : Bool) :
+    split.longRunValue s₀ π = if s₀ then 1 else 0 := by
+  have : Nonempty (Policy Bool Bool Bool Bool) := ⟨fun _ _ => PMF.pure true⟩
+  simp only [longRunValue, guaranteedValue, split_averageValue, ciInf_const, liminf_const]
+
+-- The value, an infimum over the start states, is `0`; a supremum would give `1`.
+example (π : Policy Bool Bool Bool Bool) : split.longRunValue true π = 1 := by
+  rw [split_longRunValue]
+  rfl
+
+example (π : Policy Bool Bool Bool Bool) : split.value π = 0 := by
+  refine le_antisymm ((split.value_le_longRunValue π false).trans ?_)
+    (le_ciInf fun s => ?_)
+  · rw [split_longRunValue]
+    rfl
+  · rw [split_longRunValue]
+    cases s <;> norm_num
+
 /-! ### A game whose averages approach their limit from below -/
 
 -- The start state `false` pays `0` and moves to `true`, which pays `1` and stays there, whatever
@@ -215,8 +368,7 @@ private noncomputable def ramp : FixedSumStochasticGame Bool Bool Bool where
   reward s _ := if s then 1 else 0
   prob _ _ s' := if s' then 1 else 0
   adversaryReward s _ := if s then 0 else 1
-  stochastic := ⟨fun _ _ s' => by show (0 : ℝ) ≤ if s' then 1 else 0; split_ifs <;> norm_num,
-    fun _ _ => by simp⟩
+  stochastic := ⟨fun _ _ s' => by cases s' <;> simp, fun _ _ => by simp⟩
   fixedSum _ := ⟨1, fun _ => by split_ifs <;> norm_num⟩
   rmax := 1
   reward_mem s _ := by split_ifs <;> norm_num
@@ -282,9 +434,6 @@ example (π ρ : Policy Bool Bool Bool Bool) (T : ℕ+) :
   rw [ramp_averageValue]
   simp
 
-private theorem tendsto_pnat_coe : Tendsto (fun T : ℕ+ => (T : ℕ)) atTop atTop :=
-  tendsto_atTop_atTop_of_monotone (fun _ _ h => h) fun b => ⟨⟨b + 1, b.succ_pos⟩, b.le_succ⟩
-
 -- Both long-run values are `1`, so the value of every policy is `1`.
 private theorem ramp_longRunValue (π : Policy Bool Bool Bool Bool) (s₀ : Bool) :
     ramp.longRunValue s₀ π = 1 := by
@@ -292,7 +441,7 @@ private theorem ramp_longRunValue (π : Policy Bool Bool Bool Bool) (s₀ : Bool
   cases s₀
   · have hlim : Tendsto (fun T : ℕ+ => 1 - 1 / ((T : ℕ) : ℝ)) atTop (𝓝 1) := by
       have := (tendsto_const_nhds (x := (1 : ℝ))).sub
-        (tendsto_one_div_atTop_nhds_zero_nat.comp tendsto_pnat_coe)
+        (tendsto_one_div_atTop_nhds_zero_nat.comp tendsto_PNat_val_atTop_atTop)
       simpa using this
     refine hlim.congr fun T => ?_
     have hT : ((T : ℕ) : ℝ) ≠ 0 := by exact_mod_cast T.ne_zero
