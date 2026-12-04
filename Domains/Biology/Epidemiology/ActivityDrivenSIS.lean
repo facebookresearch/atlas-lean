@@ -542,10 +542,10 @@ private theorem Hyps.exists_weight (h : Hyps P) [Nonempty ι]
       have : (1 - P.δ) * (1 - P.δ) < 1 := by nlinarith
       nlinarith
 
-omit [Fintype ι] [DecidableEq ι] in
 -- Discrete Lyapunov convergence: let `g` be continuous on a Hausdorff space and map a compact
 -- set `K` into itself, and let `V` be continuous with `V (g y) ≤ V y` for `y ∈ K` and
 -- `V (g (g y)) < V y` for `y ∈ K`, `y ≠ p`. Then every orbit of `g` from `K` tends to `p`.
+omit [Fintype ι] [DecidableEq ι] in
 private theorem tendsto_iterate_of_lyapunov {E : Type*} [TopologicalSpace E] [T2Space E]
     {K : Set E} (hK : IsCompact K) {g : E → E} (hg : Continuous g) (hgK : MapsTo g K K)
     {V : E → ℝ} (hV : Continuous V) {p : E} (hdec : ∀ y ∈ K, V (g y) ≤ V y)
@@ -756,9 +756,9 @@ private theorem Hyps.exists_endemic (h : Hyps P) {p : ι} (hp : 1 ≤ P.deg p)
   · rw [← hfix]
     exact h.fixMap_lt_one hxs_nonneg d
 
-omit [DecidableEq ι] in
 -- Under `Hyps`, with a class of positive degree: a nonzero fixed point `z` of `f` in the box has
 -- `z > 0` and `B z > 0`.
+omit [DecidableEq ι] in
 private theorem Hyps.pos_of_fixed (h : Hyps P) {p : ι} (hp : 1 ≤ P.deg p) {z : ι → ℝ}
     (hz : z ∈ Icc (0 : ι → ℝ) 1) (hfz : P.dbmfMap z = z) (hz0 : z ≠ 0) :
     (∀ d, 0 < z d) ∧ ∀ d, 0 < (P.infectionMatrix *ᵥ z) d := by
@@ -781,9 +781,9 @@ private theorem Hyps.pos_of_fixed (h : Hyps P) {p : ι} (hp : 1 ≤ P.deg p) {z 
   rw [← hzd] at this
   linarith [hB d]
 
-omit [DecidableEq ι] in
 -- Under `Hyps`, for nonempty `ι`: if `z > 0` and `z' > 0` are fixed points of `g` and `B z' > 0`,
 -- then `z' ≤ z`, as `g(c z') > c g(z')` for `0 < c < 1`.
+omit [DecidableEq ι] in
 private theorem Hyps.le_of_fixMap (h : Hyps P) [Nonempty ι] {z z' : ι → ℝ}
     (hz : ∀ d, 0 < z d) (hz' : ∀ d, 0 < z' d) (hgz : P.fixMap z = z)
     (hgz' : P.fixMap z' = z') (hBz' : ∀ d, 0 < (P.infectionMatrix *ᵥ z') d) : z' ≤ z := by
@@ -847,8 +847,8 @@ private theorem Hyps.above (h : Hyps P) {p : ι} (hp : 1 ≤ P.deg p)
 
 /-! ### Above the threshold: monotonicity and global attraction -/
 
-omit [DecidableEq ι] in
 -- Under `Hyps` and `δ + β n (d_avg + d_max) / (n - 1) ≤ 1`, `f` is monotone on the box.
+omit [DecidableEq ι] in
 private theorem Hyps.monotone_on_box (h : Hyps P)
     (hE : P.δ + P.β * P.n * (P.avgDegree + P.maxDegree) / (P.n - 1) ≤ 1) {x y : ι → ℝ}
     (hx : x ∈ Icc (0 : ι → ℝ) 1) (hy : y ∈ Icc (0 : ι → ℝ) 1) (hxy : x ≤ y) :
@@ -876,8 +876,8 @@ private theorem Hyps.iterate_mono (h : Hyps P)
     rw [Function.iterate_succ_apply', Function.iterate_succ_apply']
     exact h.monotone_on_box hE (h.mapsTo.iterate k hx) (h.mapsTo.iterate k hy) ih
 
-omit [DecidableEq ι] in
 -- Under `Hyps`, `f(c x) ≥ c f(x)` for `0 ≤ c ≤ 1` and `x` in the box.
+omit [DecidableEq ι] in
 private theorem Hyps.smul_le_dbmfMap_smul (h : Hyps P) {x : ι → ℝ} (hx : x ∈ Icc (0 : ι → ℝ) 1)
     {c : ℝ} (hc0 : 0 ≤ c) (hc1 : c ≤ 1) : c • P.dbmfMap x ≤ P.dbmfMap (c • x) := by
   intro d
@@ -886,8 +886,8 @@ private theorem Hyps.smul_le_dbmfMap_smul (h : Hyps P) {x : ι → ℝ} (hx : x 
   simp only [dbmfMap, mulVec_smul, Pi.smul_apply, smul_eq_mul]
   nlinarith
 
-omit [DecidableEq ι] in
 -- Under `Hyps`, `f((1 + s) xs) ≤ (1 + s) xs` for `s ≥ 0` and an equilibrium `xs ≥ 0`.
+omit [DecidableEq ι] in
 private theorem Hyps.dbmfMap_smul_le (h : Hyps P) {xs : ι → ℝ} (hxs : 0 ≤ xs)
     (hfxs : P.dbmfMap xs = xs) {s : ℝ} (hs : 0 ≤ s) :
     P.dbmfMap ((1 + s) • xs) ≤ (1 + s) • xs := by
@@ -899,9 +899,9 @@ private theorem Hyps.dbmfMap_smul_le (h : Hyps P) {xs : ι → ℝ} (hxs : 0 ≤
   simp only [dbmfMap, mulVec_smul, Pi.smul_apply, smul_eq_mul]
   nlinarith
 
-omit [DecidableEq ι] in
 -- Under `Hyps`, `δ + β n (d_avg + d_max) / (n - 1) ≤ 1` and with a class of positive degree,
 -- two steps of `f` take every nonzero state of the box to a positive one.
+omit [DecidableEq ι] in
 private theorem Hyps.pos_iterate_two (h : Hyps P)
     (hE : P.δ + P.β * P.n * (P.avgDegree + P.maxDegree) / (P.n - 1) ≤ 1) {p : ι}
     (hp : 1 ≤ P.deg p) {y : ι → ℝ} (hy : y ∈ Icc (0 : ι → ℝ) 1) (hy0 : y ≠ 0) (d : ι) :
@@ -954,11 +954,11 @@ private theorem Hyps.antitone_iterate (h : Hyps P)
     simp only [Function.iterate_succ_apply]
     exact h.iterate_mono hE (h.mapsTo hz) hz hfz j
 
-omit [DecidableEq ι] in
 -- Under `Hyps`, `δ + β n (d_avg + d_max) / (n - 1) ≤ 1`, with a class of positive degree and
 -- `xs` with `0 < xs < 1` whose equilibria in the box are exactly `0` and `xs`: every orbit from
 -- a nonzero state of the box tends to `xs`. After two steps the orbit lies between the iterates
 -- of `c xs` and of `1`, which converge monotonically to equilibria other than `0`.
+omit [DecidableEq ι] in
 private theorem Hyps.tendsto_endemic (h : Hyps P)
     (hE : P.δ + P.β * P.n * (P.avgDegree + P.maxDegree) / (P.n - 1) ≤ 1) {p : ι}
     (hp : 1 ≤ P.deg p) {xs : ι → ℝ} (hxs : ∀ d, 0 < xs d ∧ xs d < 1)
@@ -1038,10 +1038,10 @@ private theorem Hyps.tendsto_endemic (h : Hyps P)
   refine (tendsto_add_atTop_iff_nat 2).1 (hy2lim.congr fun k => ?_)
   simp only [Function.iterate_succ_apply]
 
-omit [DecidableEq ι] in
 -- Under `Hyps`, `δ + β n (d_avg + d_max) / (n - 1) ≤ 1`, for nonempty `ι` and an equilibrium
 -- `xs` with `0 < xs < 1`: `xs` is Lyapunov stable, as the order interval
 -- `[(1 - s) xs, (1 + s) xs]` is invariant and contains a ball around `xs`.
+omit [DecidableEq ι] in
 private theorem Hyps.stable_endemic (h : Hyps P)
     (hE : P.δ + P.β * P.n * (P.avgDegree + P.maxDegree) / (P.n - 1) ≤ 1) [Nonempty ι]
     {xs : ι → ℝ} (hxs : ∀ d, 0 < xs d ∧ xs d < 1) (hfxs : P.dbmfMap xs = xs) :
