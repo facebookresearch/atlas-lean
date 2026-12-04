@@ -252,12 +252,6 @@ theorem tendsto_vaccProb_of_neg {W : ℝ} (hW : W < 0) :
     Tendsto (fun k => vaccProb k W) atTop (𝓝 0) :=
   tendsto_sigmoid_atBot.comp (tendsto_id.atTop_mul_const_of_neg hW)
 
-theorem hasDerivAt_vaccProb (k W : ℝ) :
-    HasDerivAt (vaccProb k) (k * (sigmoid (k * W) * (1 - sigmoid (k * W)))) W := by
-  have h := (hasDerivAt_sigmoid (k * W)).comp W ((hasDerivAt_id W).const_mul k)
-  change HasDerivAt (fun x => sigmoid (k * x)) _ W
-  simpa [Function.comp_def, mul_comm] using h
-
 -- `s(-α) = (1 - tanh (k α / 2)) / 2`: the smoothed best response at the payoff difference `-α`
 -- of a state with `I = 0`.
 theorem vaccProb_neg_eq (k α : ℝ) : vaccProb k (-α) = (1 - tanh (k * α / 2)) / 2 := by
@@ -719,7 +713,7 @@ theorem IsSolution.tendsto_infDist_region (hA : 0 < p.A) (hd : 0 < p.d) (hq0 : 0
 -- The infection coefficient `β / N^q` at the state `y`.
 private noncomputable def infl (p : Params) (y : Fin 4 → ℝ) : ℝ := p.β * (total y ^ p.q)⁻¹
 
--- The vaccination probability `s(W)` at the state `y`.
+-- The smoothed best response `s(W)` at the state `y`.
 private noncomputable def sig (p : Params) (y : Fin 4 → ℝ) : ℝ :=
   vaccProb p.k (payoffAt p (total y) y)
 
@@ -873,7 +867,8 @@ private theorem isHurwitz_patMat {a b c e r d f g n₀ n₁ n₃ : ℝ} (hd : 0 
   exacts [hu0, hu1, hu2, hu3]
 
 -- For `d > 0`, the Jacobian is Hurwitz when its `(S, I)` block with `N` frozen has negative trace
--- and positive determinant (the row of `R` and the direction of `N` contribute `-d` twice).
+-- and positive determinant; its other two eigenvalues are `-d`, from the row of `R` and from the
+-- direction of `N`.
 private theorem jac_isHurwitz (p : Params) (y : Fin 4 → ℝ) (hd : 0 < p.d)
     (htr : (-(infl p y * y 1) - p.d - p.ϕ * sig p y) + (infl p y * y 0 - (p.r + p.d)) < 0)
     (hdet : 0 < (-(infl p y * y 1) - p.d - p.ϕ * sig p y) * (infl p y * y 0 - (p.r + p.d)) -
