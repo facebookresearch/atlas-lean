@@ -4,3 +4,4 @@
 - [Infinite beam on a Winkler foundation under a point load](infinite-beam-on-a-winkler-foundation-under-a-point-load.md)
 - [Beam modes: simply supported mode and clamped-free mode in physical units](beam-modes-simply-supported-mode-and-clamped-fre/README.md)
 - [Prismatic members](prismatic-members/README.md)
+- [Shear flow and torsion constant of a thin-walled closed cell](shear-flow-and-torsion-constant-of-a-thin-walled-closed-cell.md)
