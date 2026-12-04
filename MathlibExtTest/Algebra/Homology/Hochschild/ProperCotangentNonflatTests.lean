@@ -145,7 +145,8 @@ private lemma square_word : wordTarget (T ^ 2) = (2 : k) • wordTarget T := by
   have hbalance : (1 : ℚ) ⊗ₜ[U.left] (@SMul.smul U.left (KaehlerDifferential k U.left) _ T
         (KaehlerDifferential.D k U.left T)) =
       (1 : ℚ) ⊗ₜ[U.left] KaehlerDifferential.D k U.left T :=
-    (TensorProduct.smul_tmul (R := U.left) T (1 : ℚ) (KaehlerDifferential.D k U.left T)).symm.trans
+    (TensorProduct.smul_tmul (R := U.left) (R' := U.left)
+      T (1 : ℚ) (KaehlerDifferential.D k U.left T)).symm.trans
       (congrArg (fun m : ℚ => m ⊗ₜ[U.left] KaehlerDifferential.D k U.left T) hcoeff)
   have hD : KaehlerDifferential.D k U.left (T ^ 2) =
       (@SMul.smul U.left (KaehlerDifferential k U.left) _ T

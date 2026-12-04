@@ -45,6 +45,9 @@ private def tailCoordinate (n : ℕ) (i j : Fin 2) : TensorPower k n A →ₗ[k]
   PiTensorProduct.lift ((MultilinearMap.mkPiAlgebra k (Fin n) k).compLinearMap
     (fun _ => entry i j))
 
+private theorem entry_apply (i j : Fin 2) (m : A) : entry i j m = m i j := by
+  simp only [entry, LinearMap.comp_apply, LinearMap.proj_apply]
+
 private theorem tail_tprod (n : ℕ) (i j : Fin 2) (a : Fin n → A) :
     tailCoordinate n i j (PiTensorProduct.tprod k a) = ∏ t, a t i j := by
   rw [tailCoordinate, PiTensorProduct.lift.tprod]
@@ -64,7 +67,7 @@ private theorem detector0_tprod (m : A) (a : Fin 0 → A) :
     (TensorProduct.map (entry 0 0) (tailCoordinate 0 0 0)
       (m ⊗ₜ[k] PiTensorProduct.tprod k a)) = _
   rw [TensorProduct.map_tmul, TensorProduct.lid_tmul, tail_tprod]
-  simp [entry]
+  simp [entry_apply]
 
 private theorem detector1_tprod (m a : A) :
     detector1 (m ⊗ₜ[k] PiTensorProduct.tprod k (fun _ : Fin 1 => a)) = m 1 1 * a 0 1 := by
@@ -72,7 +75,7 @@ private theorem detector1_tprod (m a : A) :
     (TensorProduct.map (entry 1 1) (tailCoordinate 1 0 1)
       (m ⊗ₜ[k] PiTensorProduct.tprod k (fun _ : Fin 1 => a))) = _
   rw [TensorProduct.map_tmul, TensorProduct.lid_tmul, tail_tprod]
-  simp [entry, smul_eq_mul]
+  simp [entry_apply, smul_eq_mul]
 
 private def x0 : NonUnital.chainLevel k A A 0 :=
   e01 ⊗ₜ[k] PiTensorProduct.tprod k (fun i : Fin 0 => Fin.elim0 i)
@@ -90,8 +93,13 @@ private theorem B0_value : detector1 (((connesMixedComplexModel k A).B 0).hom x0
   norm_num [e01, Matrix.single, Matrix.one_apply]
 
 private theorem b1_value : detector0 (((bComplex k A).d 1 0).hom x1) = 1 := by
-  have hd := bComplex_d k A 0
-  simp only [Fin.sum_univ_two, pow_zero, pow_one, one_zsmul, neg_one_zsmul] at hd
+  have hd : (bComplex k A).d 1 0 =
+      regularFace k A 0 0 - regularFace k A 0 (Fin.last 1) := by
+    have h : (bComplex k A).d 1 0 =
+        ∑ i : Fin 2, (-1 : ℤ) ^ i.val • regularFace k A 0 i :=
+      NonUnital.bComplex_d k A 0
+    simpa only [Fin.sum_univ_two, pow_zero, pow_one, one_zsmul, neg_one_zsmul,
+      sub_eq_add_neg] using h
   have h := ConcreteCategory.congr_hom hd x1
   change ((bComplex k A).d 1 0).hom x1 =
     (regularFace k A 0 0).hom x1 - (regularFace k A 0 (Fin.last 1)).hom x1 at h
@@ -102,26 +110,35 @@ private theorem b1_value : detector0 (((bComplex k A).d 1 0).hom x1) = 1 := by
   norm_num [e01, e10, Matrix.single, Matrix.mul_apply, Fin.sum_univ_two] at hv
   exact hv
 
-private abbrev sourceIso := ChainComplex.mixedColumnIso (bComplex k A) 1 1 2 rfl
-private abbrev targetIso := ChainComplex.mixedColumnIso (bComplex k A) 1 0 1 rfl
+private abbrev sourceIso : (K.X 1).X 2 ≅ NonUnital.chainLevel k A A 1 :=
+  connesMixedCellIso k A 1 2 (by decide)
+private abbrev targetIso : (K.X 1).X 1 ≅ NonUnital.chainLevel k A A 0 :=
+  connesMixedBottomIso k A 1
 private def storedVertical : NonUnital.chainLevel k A A 1 ⟶ NonUnital.chainLevel k A A 0 :=
   sourceIso.inv ≫ (K.X 1).d 2 1 ≫ targetIso.hom
 private def totalVertical : NonUnital.chainLevel k A A 1 ⟶ NonUnital.chainLevel k A A 0 :=
   sourceIso.inv ≫ ((ComplexShape.down ℕ).ε 1 • (K.X 1).d 2 1) ≫ targetIso.hom
 
 private theorem totalVertical_eq_b : totalVertical = (bComplex k A).d 1 0 := by
-  have h := connesMixedTotal_vertical k A 1 0
-  change (ComplexShape.down ℕ).ε 1 • (K.X 1).d 2 1 =
-    sourceIso.hom ≫ (bComplex k A).d 1 0 ≫ targetIso.inv at h
-  dsimp only [totalVertical]
-  rw [h]
-  simp only [Category.assoc, Iso.inv_hom_id_assoc, Iso.inv_hom_id, Category.comp_id]
+  have hc : (ComplexShape.down ℕ).ε 1 • (K.X 1).d 2 1 =
+      sourceIso.hom ≫ (bComplex k A).d 1 0 ≫ targetIso.inv := by
+    change (ComplexShape.down ℕ).ε 1 • (K.X 1).d 2 1 =
+      (ChainComplex.mixedColumnIso (bComplex k A) 1 1 2 rfl).hom ≫
+        (bComplex k A).d 1 0 ≫
+          (ChainComplex.mixedColumnIso (bComplex k A) 1 0 1 rfl).inv
+    exact connesMixedTotal_vertical k A 1 0
+  change sourceIso.inv ≫ ((ComplexShape.down ℕ).ε 1 • (K.X 1).d 2 1) ≫
+    targetIso.hom = _
+  calc
+    _ = sourceIso.inv ≫ (sourceIso.hom ≫ (bComplex k A).d 1 0 ≫ targetIso.inv) ≫
+        targetIso.hom := congrArg (fun f => sourceIso.inv ≫ f ≫ targetIso.hom) hc
+    _ = (bComplex k A).d 1 0 := by
+      simp only [Category.assoc, Iso.inv_hom_id_assoc, Iso.inv_hom_id, Category.comp_id]
 
 private theorem totalVertical_eq_neg : totalVertical = -storedVertical := by
-  dsimp only [totalVertical, storedVertical]
-  rw [ComplexShape.ε_down_ℕ, pow_one]
-  change sourceIso.inv ≫ ((-1 : ℤ) • (K.X 1).d 2 1) ≫ targetIso.hom = _
-  rw [neg_one_zsmul]
+  change sourceIso.inv ≫ ((ComplexShape.down ℕ).ε 1 • (K.X 1).d 2 1) ≫ targetIso.hom =
+    -(sourceIso.inv ≫ (K.X 1).d 2 1 ≫ targetIso.hom)
+  rw [ComplexShape.ε_down_ℕ, pow_one, neg_one_zsmul]
   simp only [comp_neg, neg_comp]
 
 private theorem stored_value : detector0 (storedVertical.hom x1) = (-1 : k) := by
@@ -144,12 +161,16 @@ private def cellDetector (p q : ℕ) (_h : p + q = 2) :
 private def projection : Total.X 2 ⟶ ModuleCat.of k k := K.totalDesc cellDetector
 private abbrev inclusion := mixedLevelInclusion k A 1 0 2 rfl
 private theorem inclusion_projection : inclusion ≫ projection = ModuleCat.ofHom detector0 := by
-  dsimp only [inclusion, projection]
-  unfold mixedLevelInclusion
-  rw [Category.assoc, HomologicalComplex₂.ι_totalDesc]
+  have hi : inclusion = targetIso.inv ≫
+      K.ιTotal (ComplexShape.down ℕ) 1 1 2 rfl := by
+    rfl
+  rw [hi, Category.assoc]
+  change targetIso.inv ≫
+    (K.ιTotal (ComplexShape.down ℕ) 1 1 2 rfl ≫ K.totalDesc cellDetector) = _
+  rw [HomologicalComplex₂.ι_totalDesc]
   simp only [cellDetector, dif_pos rfl]
   change targetIso.inv ≫ (targetIso.hom ≫ ModuleCat.ofHom detector0) = _
-  simp only [← Category.assoc, Iso.inv_hom_id, Category.id_comp]
+  exact Iso.inv_hom_id_assoc targetIso (ModuleCat.ofHom detector0)
 
 private theorem coefficient5_value : projection.hom (inclusion.hom y5) = 5 := by
   have h := ConcreteCategory.congr_hom inclusion_projection y5
@@ -166,14 +187,18 @@ example : e01 * e10 ≠ e10 * e01 := by
   intro h
   have hv := congrArg (fun m : A => m 0 0) h
   norm_num [e01, e10, Matrix.single, Matrix.mul_apply, Fin.sum_univ_two] at hv
-  exact one_ne_zero hv
+  exact (by decide : (1 : k) ≠ 0) hv
 
 example : detector1 (((connesMixedComplexModel k A).B 0).hom x0) = (1 : k) := B0_value
 example : ((connesMixedComplexModel k A).B 0).hom x0 ≠ 0 := by
   intro h
-  have hv := congrArg detector1 h
-  rw [B0_value, map_zero] at hv
-  exact one_ne_zero hv
+  have hh : (connesBoundary k A 0).hom x0 = (0 : NonUnital.chainLevel k A A 1) := by
+    simpa only [connesMixedComplexModel_B] using h
+  have hb : detector1 ((connesBoundary k A 0).hom x0) = (1 : k) := by
+    simpa only [connesMixedComplexModel_B] using B0_value
+  have hv := congrArg (fun x : NonUnital.chainLevel k A A 1 => detector1 x) hh
+  have hz : detector1 (0 : NonUnital.chainLevel k A A 1) = (0 : k) := detector1.map_zero
+  exact (by decide : (1 : k) ≠ 0) (hb.symm.trans (hv.trans hz))
 
 -- The raw p=1 column and its ε-scaled total vertical contribution have different signs.
 example : detector0 (storedVertical.hom x1) = (-1 : k) := stored_value
@@ -182,22 +207,38 @@ example : detector0 (totalVertical.hom x1) = (1 : k) := by
   exact b1_value
 
 
+private abbrev cyclicEven : NonUnital.chainLevel k A A 0 ⟶ (cyclicTotal k A).X 2 :=
+  (cyclicBicomplex k A).ιTotal (ComplexShape.down ℕ) 2 0 2 rfl
+private abbrev cyclicOdd : NonUnital.chainLevel k A A 1 ⟶ (cyclicTotal k A).X 2 :=
+  (cyclicBicomplex k A).ιTotal (ComplexShape.down ℕ) 1 1 2 rfl
+private abbrev normInsert : NonUnital.chainLevel k A A 0 ⟶ NonUnital.chainLevel k A A 1 :=
+  normMap k A 0 ≫ extraDegeneracy k A 0
+
 /-- The positive successor-column correction is killed by the even projection,
 so the forward cyclic map retains the independently formed coefficient `5`. -/
 example : projection.hom ((mixedEvenProjection k A 2).hom
     (((mixedToCyclic k A).f 2).hom (inclusion.hom y5))) = (5 : k) := by
-  have h := mixedToCyclic_ι_succ k A 0 0 2 rfl
-  have he := congrArg
-    (fun f : NonUnital.chainLevel k A A 0 ⟶ (cyclicTotal k A).X 2 =>
-      f ≫ mixedEvenProjection k A 2) h
-  dsimp only at he
-  simp only [add_comp, Category.assoc,
-    mixedEvenProjection_even k A 1 0 2 rfl,
-    mixedEvenProjection_odd k A 0 1 2 rfl, comp_zero, add_zero] at he
-  have hv := ConcreteCategory.congr_hom he y5
-  change (mixedEvenProjection k A 2).hom
-    (((mixedToCyclic k A).f 2).hom (inclusion.hom y5)) = inclusion.hom y5 at hv
-  rw [hv]
+  have hf : inclusion ≫ (mixedToCyclic k A).f 2 = cyclicEven + normInsert ≫ cyclicOdd := by
+    have h := mixedToCyclic_ι_succ k A 0 0 2 rfl
+    change inclusion ≫ (mixedToCyclic k A).f 2 = cyclicEven + normInsert ≫ cyclicOdd at h
+    exact h
+  have he : cyclicEven ≫ mixedEvenProjection k A 2 = inclusion :=
+    mixedEvenProjection_even k A 1 0 2 rfl
+  have ho : cyclicOdd ≫ mixedEvenProjection k A 2 = 0 :=
+    mixedEvenProjection_odd k A 0 1 2 rfl
+  have hm : (inclusion ≫ (mixedToCyclic k A).f 2) ≫ mixedEvenProjection k A 2 =
+      inclusion := by
+    calc
+      _ = (cyclicEven + normInsert ≫ cyclicOdd) ≫ mixedEvenProjection k A 2 :=
+        congrArg (fun f => f ≫ mixedEvenProjection k A 2) hf
+      _ = cyclicEven ≫ mixedEvenProjection k A 2 +
+          (normInsert ≫ cyclicOdd) ≫ mixedEvenProjection k A 2 := add_comp _ _ _
+      _ = inclusion := by rw [he, Category.assoc, ho, comp_zero, add_zero]
+  have hv := congrArg (fun f : NonUnital.chainLevel k A A 0 ⟶ Total.X 2 => f.hom y5) hm
+  have hvalue : (mixedEvenProjection k A 2).hom
+      (((mixedToCyclic k A).f 2).hom (inclusion.hom y5)) = inclusion.hom y5 := by
+    simpa only [ModuleCat.hom_comp, LinearMap.comp_apply] using hv
+  rw [hvalue]
   exact coefficient5_value
 
 /-- The first mixed column has no norm/unit-insertion correction. -/
