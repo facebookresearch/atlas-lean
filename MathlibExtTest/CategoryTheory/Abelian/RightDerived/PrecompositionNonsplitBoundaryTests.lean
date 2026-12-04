@@ -84,7 +84,8 @@ private theorem short_exact : S.ShortExact := by
   · apply (ModuleCat.mono_iff_injective timesThree).2
     change Function.Injective (fun x : ℤ => 3 * x)
     intro x y hxy
-    omega
+    have hmul : (3 : ℤ) * x = 3 * y := hxy
+    exact mul_left_cancel₀ (by decide : (3 : ℤ) ≠ 0) hmul
   · apply (ModuleCat.epi_iff_surjective quotientThree).2
     change Function.Surjective (fun x : ℤ => (x : ZMod 3))
     exact ZMod.intCast_surjective
@@ -114,22 +115,8 @@ private theorem nonsplit : ¬ Nonempty S.Splitting := by
   exact (by decide : (1 : ZMod 3) ≠ 0) hv
 
 private theorem lifted_hom_to_integer_zero (f : T.obj Q ⟶ T.obj Z) : f = 0 := by
-  apply ModuleCat.hom_ext
-  apply LinearMap.ext
-  intro x
-  have hx : (3 : ℤ) • x = 0 := by
-    apply ULift.ext
-    change (3 : ℤ) • (x.down : ZMod 3) = 0
-    rw [zsmul_eq_mul, Int.cast_ofNat]
-    have h3 : (3 : ZMod 3) = 0 := ZMod.natCast_self 3
-    rw [h3, zero_mul]
-  have hf := f.hom.map_smul (3 : ℤ) x
-  rw [hx, f.hom.map_zero] at hf
-  have hm := congrArg (fun y : T.obj Z => y.down) hf.symm
-  change (3 : ℤ) * (f.hom x).down = 0 at hm
-  apply ULift.ext
-  change (f.hom x).down = 0
-  exact (mul_eq_zero.mp hm).resolve_left (by decide : (3 : ℤ) ≠ 0)
+  obtain ⟨g, hg⟩ := T.map_surjective f
+  rw [← hg, hom_to_integer_zero g, Functor.map_zero]
 
 private def quotientHom : P.obj Q := T.map (𝟙 Q)
 private def quotientTwice : P.obj Q := (2 : ℤ) • quotientHom
@@ -153,7 +140,7 @@ private theorem quotientTwice_nonzero : quotientTwice ≠ 0 := by
     f.hom (ULift.up (1 : ZMod 3))) h
   have hd := congrArg ULift.down hv
   change (2 : ZMod 3) = 0 at hd
-  norm_num at hd
+  exact (by decide : (2 : ZMod 3) ≠ 0) hd
 
 private theorem quotientTwice_ne_quotientHom : quotientTwice ≠ quotientHom := by
   intro h
@@ -162,7 +149,7 @@ private theorem quotientTwice_ne_quotientHom : quotientTwice ≠ quotientHom := 
     f.hom (ULift.up (1 : ZMod 3))) h
   have hd := congrArg ULift.down hv
   change (2 : ZMod 3) = 1 at hd
-  norm_num at hd
+  exact (by decide : (2 : ZMod 3) ≠ 1) hd
 
 private theorem quotientHom_three_smul_zero : (3 : ℤ) • quotientHom = 0 := by
   rw [quotientHom_eq_identity]
