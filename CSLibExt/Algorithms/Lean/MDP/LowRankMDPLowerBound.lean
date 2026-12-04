@@ -15,25 +15,24 @@ public import MathlibExt.Probability.ProbabilityMassFunction.Uniform
 /-!
 # Low-rank structure alone does not bound the number of episodes
 
-Proposition 5 of Agarwal, Kakade, Krishnamurthy and Sun: for every algorithm that collects `n`
-episodes, with `2 n ≤ M`, some low-rank MDP of dimension `2` and horizon `2`, with `M` states at its
-first stage, makes the policy that the algorithm outputs at least `1/8`-suboptimal with probability
-at least `1/8`. So without finite classes that contain the embeddings (`IsLowRankRealizable`), the
+Proposition 5 of Agarwal, Kakade, Krishnamurthy and Sun: let `M ≥ 1` and `2 n ≤ M`. For every
+algorithm that collects `n` episodes and draws the policy it outputs from a probability mass
+function on the policies, given its observations, some low-rank MDP of dimension `2` and horizon
+`2`, with `M` states at stage `1`, makes that policy at least `1/8`-suboptimal with probability at
+least `1/8`. So without finite classes that contain the embeddings (`IsLowRankRealizable`), the
 number of episodes that an algorithm needs grows with the number of states.
 
 The processes of the construction have finitely many states. A two-stage episodic process is given
 by the probability mass functions `P₀` of the state `x₁` of stage `1`, reached from the starting
 state with the single action of time `0`, and `P₁ x₁ a₁` of the state `x₂` of stage `2`; the
 kernels of the process, as `IsLowRankMDP` takes them, are those of these laws
-(`Kernel.ofFunOfCountable`).
+(`Kernel.ofFunOfCountable`). The statement uses, without pages of their own:
 
-## Main definitions
-
-* `twoStageHistoryLaw P₀ P₁ act k`: the law of the observations `(x₁, a₁, x₂)` of `k` episodes of an
-  algorithm that draws the action `a₁` of episode `k + 1` from `act k hist x₁`, given the
-  observations `hist` of the first `k` episodes and the current state `x₁`.
-* `twoStageValue P₀ P₁ R π`: the expected reward `R(x₂)` when the policy `π` is executed.
-* `LowRankLowerBound.State M` and `LowRankLowerBound.reward M`: the `M + 3` states and the reward of
+* `twoStageHistoryLaw P₀ P₁ act k`, the law of the observations `(x₁, a₁, x₂)` of `k` episodes of
+  an algorithm that draws the action `a₁` of episode `k + 1` from `act k hist x₁`, given the
+  observations `hist` of the first `k` episodes and the current state `x₁`;
+* `twoStageValue P₀ P₁ R π`, the expected reward `R(x₂)` when the policy `π` is executed;
+* `LowRankLowerBound.State M` and `LowRankLowerBound.reward M`, the `M + 3` states and the reward of
   the construction.
 
 ## Main results
@@ -43,10 +42,13 @@ kernels of the process, as `IsLowRankMDP` takes them, are those of these laws
 ## Implementation notes
 
 An algorithm is given by the law of each of its actions, given all its earlier observations, which
-include its earlier actions, and by the law of the policy it outputs, given all its observations.
-Randomized algorithms are covered in this way: the joint law of the observations and of the output
-of an algorithm that randomizes over these choices in any other way is that of the algorithm whose
-laws are its conditional laws, since the algorithm sees its own actions.
+include its earlier actions, and by a probability mass function on the policies, the law of the
+policy it outputs given all its observations. An algorithm that randomizes its actions in any other
+way gives the observations the law that the conditional laws of its actions give them, since it
+sees its own actions; these are probability mass functions, as the actions are Boolean. The output
+is covered when its conditional law given the observations is a probability mass function, which
+holds whenever the output takes countably many values given the observations, in particular for
+every algorithm that outputs a deterministic policy, as `State M → Bool` is finite.
 
 The proof follows the source's. Stage `0` moves to a state `mid j` uniformly at random, and for a
 vector `v` of good actions the action `v j` at `mid j` leads to `good`, worth `1`, and the other one
@@ -106,13 +108,6 @@ private theorem tsum_bind_mul {α β : Type*} (p : PMF α) (g : α → PMF β) (
   rw [tsum_comm]
   exact tsum_congr fun a => ENNReal.tsum_mul_left
 
--- The expectation of `f` under the image of `p` by `g`.
-private theorem tsum_map_mul {α β : Type*} (p : PMF α) (g : α → β) (f : β → ℝ≥0∞) :
-    ∑' b, p.map g b * f b = ∑' a, p a * f (g a) := by
-  rw [← PMF.bind_pure_comp, tsum_bind_mul]
-  refine tsum_congr fun a => congrArg _ ?_
-  simp [PMF.pure_apply]
-
 -- One more episode: the expectation of `f` under the law of `k + 1` episodes.
 theorem tsum_twoStageHistoryLaw_succ (P₀ : PMF S) (P₁ : S → A → PMF S)
     (act : (k : ℕ) → (Fin k → S × A × S) → S → PMF A) (k : ℕ)
@@ -126,7 +121,7 @@ theorem tsum_twoStageHistoryLaw_succ (P₀ : PMF S) (P₁ : S → A → PMF S)
   refine tsum_congr fun x₁ => congrArg _ ?_
   rw [tsum_bind_mul]
   refine tsum_congr fun a => congrArg _ ?_
-  rw [tsum_map_mul]
+  exact PMF.expectENN_map (P₁ x₁ a) _ _
 
 -- The laws of the data under two transition laws at stage `1` that agree off a set `Z` of states
 -- give the same expectation to every function that vanishes on the histories visiting `Z`.
@@ -268,8 +263,11 @@ private theorem good_eq (M : ℕ) [NeZero M] (v : Fin M → Bool) (π : State M 
     ((init M).bind fun x₁ => (π x₁).bind fun a => step v x₁ a) good =
       (M : ℝ≥0∞)⁻¹ * ∑ j, π (mid j) (v j) := by
   rw [PMF.bind_apply]
-  have h := tsum_map_mul (PMF.uniformFintype (Fin M)) mid
-    (fun x₁ => ((π x₁).bind fun a => step v x₁ a) good)
+  have h : ∑' x₁, ((PMF.uniformFintype (Fin M)).map mid) x₁ *
+        ((π x₁).bind fun a => step v x₁ a) good =
+      ∑' j, PMF.uniformFintype (Fin M) j * ((π (mid j)).bind fun a => step v (mid j) a) good :=
+    PMF.expectENN_map (PMF.uniformFintype (Fin M)) mid
+      (fun x₁ => ((π x₁).bind fun a => step v x₁ a) good)
   simp only [init] at h ⊢
   rw [h, tsum_fintype, Finset.mul_sum]
   refine Finset.sum_congr rfl fun j _ => ?_
@@ -402,9 +400,11 @@ $\pi(\cdot \mid x)$ on the actions for each state $x$, is the expected reward wh
 $a_1 \sim \pi(\cdot \mid x_1)$ (`twoStageValue`). An algorithm collects $n$ episodes: in episode
 $k + 1$ it draws $a_1$ from a law $\mathrm{act}(k, o, x_1)$, given the observations
 $o = ((x_1, a_1, x_2)_i)_{i < k}$ of the first $k$ episodes and the current state $x_1$, and then it
-outputs a random policy $\hat\pi$ with law $\mathrm{out}(o)$, given the observations $o$ of the $n$
-episodes, whose law is `twoStageHistoryLaw`. For every such algorithm there are $P_0$ and $P_1$
-such that:
+outputs a policy $\hat\pi$ drawn from a probability mass function $\mathrm{out}(o)$ on the policies,
+given the observations $o$ of the $n$ episodes, whose law is `twoStageHistoryLaw`. This covers
+every algorithm whose output takes countably many values given its observations, in particular
+every algorithm that outputs a deterministic policy. For every such algorithm there are $P_0$ and
+$P_1$ such that:
 
 1. the kernels $T_h(\cdot \mid x, a) = P_h(\cdot \mid x, a)$ form a low-rank MDP of dimension $2$
    (`IsLowRankMDP`);
