@@ -8,7 +8,7 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-public import MathlibExt.GameTheory.MechanismDesign.CombinatorialAuctionLP
+public import MathlibExt.GameTheory.MechanismDesign.WalrasianWelfare
 public import MathlibExt.Analysis.Convex.LinearProgrammingFiniteIndices
 
 /-!
@@ -20,24 +20,22 @@ items, and every row bound is one. `packingMatrix` is this matrix, indexed by `�
 `ι × Finset M`, and the primal and dual feasible regions and objectives of `configurationLP v`
 are exactly those of the matrix LP `max { c ⬝ᵥ x | x ≥ 0, P *ᵥ x ≤ 1 }` and its dual.
 
-Strong LP duality over arbitrary finite index types
-(`LPDuality.strong_linear_programming_duality_of_fintype`, a reindexing of
-`LPDuality.strong_linear_programming_duality`) then gives weak duality
-(`primalObjective_le_dualObjective`), equal primal and dual objectives
-(`exists_primalObjective_eq_dualObjective`) and attained optima of equal value
-(`exists_isPrimalOptimal_isDualOptimal`). No optimal dual solution is assumed: all are derived
-from the general LP theorem.
+Weak duality (`primalObjective_le_dualObjective` from `WalrasianWelfare`) bounds the primal
+objective by the value of a feasible dual pair. The zero allocation is primal feasible, so
+strong duality for finite index types (`LPDuality.strong_linear_programming_duality_of_fintype`)
+gives feasible points with equal objectives (`exists_primalObjective_eq_dualObjective`). Both
+optima are therefore attained (`exists_isPrimalOptimal_isDualOptimal`).
 
 The indicator of an allocation is primal feasible exactly when its bundles are pairwise disjoint
 (`allocationIndicator_mem_primalFeasible_iff`), and its objective is the welfare of the
-allocation (`primalObjective_allocationIndicator`).
+allocation (`primalObjective_allocation` from `WalrasianWelfare`).
 
 `maxSurplus v p i` is bidder `i`'s maximum net value `v i S - ∑ j ∈ S, p j` over all bundles.
 A pair `(u, p)` is dual feasible exactly when it is nonnegative and `maxSurplus v p ≤ u`
-(`mem_dualFeasible_iff_maxSurplus_le`), so `maxSurplus v p` is the least dual utility at `p`
-(`maxSurplus_le_of_mem_dualFeasible`); it is itself dual feasible when prices and empty-bundle
-values are nonnegative (`maxSurplus_mem_dualFeasible`). Checking the dual on reported demanded
-bundles is `dualFeasible_iff_of_mem_demand` in the bundle query module.
+(`mem_dualFeasible_iff_maxSurplus_le`). Thus `maxSurplus v p` bounds every feasible utility
+from below. At nonnegative prices and nonnegative empty-bundle values, it is itself feasible
+(`maxSurplus_mem_dualFeasible`) and hence is the least feasible utility vector at `p`. For
+nonnegative `(u, p)` it suffices to check each bidder's constraint at one maximizing bundle.
 
 ## References
 
@@ -78,7 +76,7 @@ theorem packingMatrix_mulVec_inr (x : ι × Finset M → ℝ) (j : M) :
   simp only [mulVec, dotProduct, packingMatrix, of_apply, Sum.elim_inr, ite_mul, one_mul,
     zero_mul, Fintype.sum_prod_type, Finset.sum_filter]
 
-/-- The column `(i, S)` of the transposed packing matrix sums the bidder variable of `i` and
+/-- The row `(i, S)` of the transposed packing matrix sums the bidder variable of `i` and
 the item variables of `S`. -/
 theorem packingMatrix_transpose_mulVec (y : ι ⊕ M → ℝ) (i : ι) (S : Finset M) :
     ((packingMatrix ι M)ᵀ *ᵥ y) (i, S) = y (Sum.inl i) + ∑ j ∈ S, y (Sum.inr j) := by
@@ -112,7 +110,8 @@ theorem mem_dualFeasible_iff_packing (v : ι → Finset M → ℝ) (u : ι → �
   constructor <;> intro h <;> linarith
 
 omit [DecidableEq ι] in
-/-- **Primal objective as a dot product.** -/
+/-- **Primal objective as a dot product.** For any bidder–bundle weight vector `x`, the
+objective of its curried allocation is `c ⬝ᵥ x`, where `c (i, S) = v i S`. -/
 theorem primalObjective_eq_dotProduct (v : ι → Finset M → ℝ) (x : ι × Finset M → ℝ) :
     (configurationLP v).primalObjective (Function.curry x) =
       (fun k : ι × Finset M => v k.1 k.2) ⬝ᵥ x := by
@@ -120,32 +119,14 @@ theorem primalObjective_eq_dotProduct (v : ι → Finset M → ℝ) (x : ι × F
   simp only [VCG.welfare, dotProduct, Fintype.sum_prod_type, Function.curry_apply, mul_comm]
 
 omit [DecidableEq ι] in
-/-- **Dual objective as a dot product with the all-ones vector.** -/
+/-- **Dual objective as a dot product.** For bidder utilities `u` and item prices `p`, the
+objective is the dot product of the all-ones vector with their concatenation `Sum.elim u p`. -/
 theorem dualObjective_eq_dotProduct (v : ι → Finset M → ℝ) (u : ι → ℝ) (p : M → ℝ) :
     (configurationLP v).dualObjective (u, p) = (fun _ : ι ⊕ M => (1 : ℝ)) ⬝ᵥ Sum.elim u p := by
   rw [dualObjective_eq]
   simp [dotProduct, Fintype.sum_sum_type]
 
 end Packing
-
-/-- **Weak duality for the configuration LP.** For arbitrary real valuations, the fractional
-welfare of every primal feasible solution is at most the dual objective of every dual feasible
-pair of utilities and prices. -/
-theorem primalObjective_le_dualObjective (v : ι → Finset M → ℝ) {x : ι → Finset M → ℝ}
-    (hx : x ∈ (configurationLP v).primalFeasible) {up : (ι → ℝ) × (M → ℝ)}
-    (hup : up ∈ (configurationLP v).dualFeasible) :
-    (configurationLP v).primalObjective x ≤ (configurationLP v).dualObjective up := by
-  classical
-  obtain ⟨u, p⟩ := up
-  have hx' : Function.curry (Function.uncurry x) ∈ (configurationLP v).primalFeasible := by
-    simpa using hx
-  rw [mem_primalFeasible_iff_packing] at hx'
-  rw [mem_dualFeasible_iff_packing] at hup
-  have h := MathlibExt.Analysis.Convex.LPDuality.weak_linear_programming_duality_of_fintype
-    (packingMatrix ι M)
-    (fun _ => 1) (fun k : ι × Finset M => v k.1 k.2) hx'.1 hx'.2 hup.1 hup.2
-  rw [← primalObjective_eq_dotProduct, ← dualObjective_eq_dotProduct] at h
-  simpa using h
 
 /-- **The zero allocation is primal feasible.** -/
 theorem zero_mem_primalFeasible (v : ι → Finset M → ℝ) :
@@ -180,7 +161,7 @@ theorem exists_primalObjective_eq_dualObjective (v : ι → Finset M → ℝ) :
         (fun k : ι × Finset M => v k.1 k.2) ⬝ᵥ x ≤ B := by
     refine ⟨(configurationLP v).dualObjective ((fun i => ∑ S, |v i S|), 0), fun x hx hAx => ?_⟩
     rw [← primalObjective_eq_dotProduct]
-    exact primalObjective_le_dualObjective v
+    exact primalObjective_le_dualObjective (v := v)
       ((mem_primalFeasible_iff_packing v x).mpr ⟨hx, hAx⟩) (absSum_mem_dualFeasible v)
   obtain ⟨x, y, hx, hAx, hy, hAty, hobj⟩ :=
     MathlibExt.Analysis.Convex.LPDuality.strong_linear_programming_duality_of_fintype
@@ -217,17 +198,18 @@ theorem exists_isPrimalOptimal_isDualOptimal (v : ι → Finset M → ℝ) :
   obtain ⟨x, hx, up, hup, heq⟩ := exists_primalObjective_eq_dualObjective v
   refine ⟨x, up, ⟨hx, fun y hy => ?_⟩, ⟨hup, fun up' hup' => ?_⟩, heq⟩
   · rw [heq]
-    exact primalObjective_le_dualObjective v hy hup
+    exact primalObjective_le_dualObjective (v := v) hy hup
   · rw [← heq]
-    exact primalObjective_le_dualObjective v hx hup'
+    exact primalObjective_le_dualObjective (v := v) hx hup'
 
-/-- **A dual feasible pair matching a primal objective certifies primal optimality.** -/
+/-- **Optimality certificate.** If a primal feasible fractional allocation and a dual feasible
+pair have equal objective values, the allocation is primal optimal. -/
 theorem isPrimalOptimal_of_primalObjective_eq (v : ι → Finset M → ℝ)
     {x : ι → Finset M → ℝ} (hx : x ∈ (configurationLP v).primalFeasible)
     {up : (ι → ℝ) × (M → ℝ)} (hup : up ∈ (configurationLP v).dualFeasible)
     (heq : (configurationLP v).primalObjective x = (configurationLP v).dualObjective up) :
     IsPrimalOptimal v x :=
-  ⟨hx, fun _ hy => heq ▸ primalObjective_le_dualObjective v hy hup⟩
+  ⟨hx, fun _ hy => heq ▸ primalObjective_le_dualObjective (v := v) hy hup⟩
 
 /-- **Optimal values coincide.** Any primal optimal solution and any dual optimal solution of
 the configuration LP have equal objective values. -/
@@ -236,7 +218,7 @@ theorem IsPrimalOptimal.primalObjective_eq_of_isDualOptimal {v : ι → Finset M
     (hup : IsDualOptimal v up) :
     (configurationLP v).primalObjective x = (configurationLP v).dualObjective up := by
   obtain ⟨x₀, up₀, hx₀, hup₀, heq⟩ := exists_isPrimalOptimal_isDualOptimal v
-  refine le_antisymm (primalObjective_le_dualObjective v hx.1 hup.1) ?_
+  refine le_antisymm (primalObjective_le_dualObjective (v := v) hx.1 hup.1) ?_
   calc (configurationLP v).dualObjective up ≤ (configurationLP v).dualObjective up₀ :=
         hup.2 _ hup₀.1
     _ = (configurationLP v).primalObjective x₀ := heq.symm
@@ -269,39 +251,19 @@ theorem allocationIndicator_mem_primalFeasible_iff (v : ι → Finset M → ℝ)
     allocationIndicator A ∈ (configurationLP v).primalFeasible ↔
       Set.univ.PairwiseDisjoint A := by
   classical
-  rw [mem_primalFeasible_iff]
-  have hrow : ∀ i, ∑ S, allocationIndicator A i S = 1 := fun i => by
-    simp [allocationIndicator]
-  have hnn : ∀ i S, 0 ≤ allocationIndicator A i S := fun i S => by
-    unfold allocationIndicator
-    split <;> norm_num
-  simp only [hrow, le_refl, implies_true, true_and, hnn, sum_filter_allocationIndicator]
-  refine ⟨fun h => ?_, fun h j => ?_⟩
-  · intro i _ i' _ hii'
-    rw [Function.onFun, Finset.disjoint_left]
-    intro j hj hj'
-    have hpair : ∑ k ∈ ({i, i'} : Finset ι), (if j ∈ A k then (1 : ℝ) else 0) ≤
-        ∑ k, if j ∈ A k then (1 : ℝ) else 0 :=
-      Finset.sum_le_sum_of_subset_of_nonneg (subset_univ _)
-        fun k _ _ => by split <;> norm_num
-    rw [Finset.sum_pair hii'] at hpair
-    simp only [hj, hj', ↓reduceIte] at hpair
-    linarith [h j]
-  · rw [← Finset.sum_filter, Finset.sum_const, nsmul_eq_mul, mul_one]
-    have hcard : (univ.filter fun i => j ∈ A i).card ≤ 1 := by
-      refine Finset.card_le_one.mpr fun i hi i' hi' => ?_
-      by_contra hne
-      have hdisj := h (Set.mem_univ i) (Set.mem_univ i') hne
-      exact Finset.disjoint_left.mp hdisj (Finset.mem_filter.mp hi).2 (Finset.mem_filter.mp hi').2
-    exact_mod_cast hcard
-
-/-- **Objective of an indicator.** The fractional welfare of the indicator of `A` is the
-welfare `∑ i, v i (A i)` of the allocation, written with `VCG.welfare` over allocations. -/
-theorem primalObjective_allocationIndicator (v : ι → Finset M → ℝ) (A : ι → Finset M) :
-    (configurationLP v).primalObjective (allocationIndicator A) =
-      VCG.welfare (fun i (B : ι → Finset M) => v i (B i)) A := by
-  rw [primalObjective_eq_welfare]
-  simp [VCG.welfare, allocationIndicator]
+  refine ⟨fun h => ?_, fun hd => allocation_mem_primalFeasible v hd⟩
+  have hcap := ((mem_primalFeasible_iff v _).mp h).2.2
+  simp only [sum_filter_allocationIndicator] at hcap
+  intro i _ i' _ hii'
+  rw [Function.onFun, Finset.disjoint_left]
+  intro j hj hj'
+  have hpair : ∑ k ∈ ({i, i'} : Finset ι), (if j ∈ A k then (1 : ℝ) else 0) ≤
+      ∑ k, if j ∈ A k then (1 : ℝ) else 0 :=
+    Finset.sum_le_sum_of_subset_of_nonneg (subset_univ _)
+      fun k _ _ => by split <;> norm_num
+  rw [Finset.sum_pair hii'] at hpair
+  simp only [hj, hj', ↓reduceIte] at hpair
+  linarith [hcap j]
 
 end Indicator
 
@@ -335,7 +297,7 @@ theorem maxSurplus_mem_dualFeasible (v : ι → Finset M → ℝ) {p : M → ℝ
   refine ⟨fun i => ?_, hp, fun i S => le_maxSurplus v p i S⟩
   simpa using (h0 i).trans (le_maxSurplus v p i ∅ |>.trans_eq' (by simp))
 
-/-- **Maximum net values are the least dual utilities.** Every dual feasible pair `(u, p)` has
+/-- **Maximum net values bound feasible utilities from below.** Every dual feasible pair has
 `maxSurplus v p i ≤ u i` for each bidder. -/
 theorem maxSurplus_le_of_mem_dualFeasible (v : ι → Finset M → ℝ) {u : ι → ℝ} {p : M → ℝ}
     (hup : (u, p) ∈ (configurationLP v).dualFeasible) (i : ι) : maxSurplus v p i ≤ u i :=

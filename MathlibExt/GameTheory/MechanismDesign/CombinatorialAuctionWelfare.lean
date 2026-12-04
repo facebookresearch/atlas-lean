@@ -11,18 +11,14 @@ module
 public import MathlibExt.GameTheory.MechanismDesign.CombinatorialAuctionWelfareLP
 
 /-!
-# The first and second welfare theorems for combinatorial auctions
+# The second welfare theorem and the integral-optimum criterion
 
 For finitely many bidders and items with arbitrary real bundle valuations `v`:
 
-* **First welfare theorem, integral form** (`IsWalrasian.welfare_le`). A Walrasian allocation
-  has at least the welfare of every feasible allocation, that is, of every family of pairwise
-  disjoint bundles. No normalization or monotonicity is assumed.
-* **First welfare theorem, fractional form** (`IsWalrasian.primalObjective_le`). If every
-  empty-bundle value is nonnegative, a Walrasian allocation has at least the objective of every
-  feasible solution of the configuration LP: the Walrasian utilities and prices form a dual
-  feasible pair (`IsWalrasian.mem_dualFeasible`) whose objective is the Walrasian welfare. The
-  hypothesis cannot be dropped (`exists_isWalrasian_welfare_lt_primalObjective`).
+* `WalrasianWelfare` supplies the first welfare theorem: `IsWalrasian.sum_le` compares with
+  any disjoint allocation, and `IsWalrasian.primalObjective_le` compares with any feasible
+  fractional allocation if each bidder values the empty bundle nonnegatively. This file uses
+  those results and exhibits the failure of unconditional fractional dominance.
 * **Second welfare theorem** (`exists_isWalrasian_of_isPrimalOptimal_allocationIndicator`). If
   the indicator of a feasible allocation is optimal for the configuration LP, there are
   nonnegative prices supporting it as a Walrasian equilibrium. The prices come from strong
@@ -60,29 +56,7 @@ theorem sum_bundlePrice_le_of_pairwiseDisjoint {B : ι → Finset M}
   rw [← Finset.sum_biUnion (by simpa using hB)]
   exact Finset.sum_le_sum_of_subset_of_nonneg (subset_univ _) fun j _ _ => hp j
 
-/-- **Walrasian revenue.** At a Walrasian equilibrium the assigned bundles sell for the total
-price of all items, since unassigned items have price zero. -/
-theorem IsWalrasian.sum_bundlePrice_eq {v : ι → Finset M → ℝ} {A : ι → Finset M}
-    {p : M → ℝ} (h : IsWalrasian v A p) : ∑ i, ∑ j ∈ A i, p j = ∑ j, p j := by
-  classical
-  rw [← Finset.sum_biUnion (by simpa using h.disjoint)]
-  refine Finset.sum_subset (subset_univ _) fun j _ hj =>
-    h.unallocated_price_eq_zero j fun i hi => hj ?_
-  exact Finset.mem_biUnion.mpr ⟨i, mem_univ i, hi⟩
-
 end Prices
-
-/-- **First welfare theorem, integral form.** For arbitrary real valuations, a Walrasian
-allocation `A` has at least the welfare of every feasible allocation `B`, that is, every
-family of pairwise disjoint bundles, which need not cover all items. See Blumrosen and Nisan
-(2007), §11.3.2, Theorem 11.13. -/
-theorem IsWalrasian.welfare_le {v : ι → Finset M → ℝ} {A : ι → Finset M} {p : M → ℝ}
-    (h : IsWalrasian v A p) {B : ι → Finset M} (hB : Set.univ.PairwiseDisjoint B) :
-    ∑ i, v i (B i) ≤ ∑ i, v i (A i) := by
-  have hd : ∑ i, (v i (B i) - ∑ j ∈ B i, p j) ≤ ∑ i, (v i (A i) - ∑ j ∈ A i, p j) :=
-    Finset.sum_le_sum fun i _ => h.demand i (B i)
-  rw [Finset.sum_sub_distrib, Finset.sum_sub_distrib, h.sum_bundlePrice_eq] at hd
-  linarith [sum_bundlePrice_le_of_pairwiseDisjoint hB h.price_nonneg]
 
 variable [DecidableEq M]
 
@@ -90,52 +64,22 @@ section FirstWelfare
 
 variable {v : ι → Finset M → ℝ} {A : ι → Finset M} {p : M → ℝ}
 
-/-- **Walrasian utilities are dual feasible.** If every empty-bundle value is nonnegative, the
-utilities `v i (A i) - ∑ j ∈ A i, p j` at a Walrasian equilibrium, together with its prices,
-form a dual feasible pair of the configuration LP. -/
-theorem IsWalrasian.mem_dualFeasible (h : IsWalrasian v A p) (h0 : ∀ i, 0 ≤ v i ∅) :
-    ((fun i => v i (A i) - ∑ j ∈ A i, p j), p) ∈ (configurationLP v).dualFeasible := by
-  rw [mem_dualFeasible_iff]
-  refine ⟨fun i => ?_, h.price_nonneg, fun i S => h.demand i S⟩
-  have hempty := h.demand i ∅
-  rw [Finset.sum_empty, sub_zero] at hempty
-  linarith [h0 i]
-
-/-- **Walrasian dual objective.** The dual objective of the Walrasian utilities and prices is
-the welfare of the Walrasian allocation. -/
-theorem IsWalrasian.dualObjective_eq_welfare (h : IsWalrasian v A p) :
-    (configurationLP v).dualObjective ((fun i => v i (A i) - ∑ j ∈ A i, p j), p) =
-      ∑ i, v i (A i) := by
-  rw [dualObjective_eq, Finset.sum_sub_distrib, h.sum_bundlePrice_eq]
-  ring
-
-/-- **First welfare theorem, fractional form.** If every empty-bundle value is nonnegative, a
-Walrasian allocation has at least the objective of every feasible fractional solution of the
-configuration LP. See Blumrosen and Nisan (2007), §11.3.2, Theorem 11.13. -/
-theorem IsWalrasian.primalObjective_le (h : IsWalrasian v A p) (h0 : ∀ i, 0 ≤ v i ∅)
-    {x : ι → Finset M → ℝ} (hx : x ∈ (configurationLP v).primalFeasible) :
-    (configurationLP v).primalObjective x ≤ ∑ i, v i (A i) :=
-  h.dualObjective_eq_welfare ▸ primalObjective_le_dualObjective v hx (h.mem_dualFeasible h0)
-
 /-- **A Walrasian allocation is LP optimal.** If every empty-bundle value is nonnegative, the
 indicator of a Walrasian allocation is an optimal solution of the configuration LP. -/
 theorem IsWalrasian.isPrimalOptimal_allocationIndicator (h : IsWalrasian v A p)
     (h0 : ∀ i, 0 ≤ v i ∅) : IsPrimalOptimal v (allocationIndicator A) := by
-  refine ⟨(allocationIndicator_mem_primalFeasible_iff v A).mpr h.disjoint, fun x hx => ?_⟩
-  rw [primalObjective_allocationIndicator]
-  exact h.primalObjective_le h0 hx
+  refine ⟨allocation_mem_primalFeasible v h.disjoint, fun x hx => ?_⟩
+  exact (h.primalObjective_le h0 hx).trans_eq (primalObjective_allocation v A).symm
 
 /-- **Walrasian utilities and prices are dual optimal.** If every empty-bundle value is
 nonnegative, the utilities and prices of a Walrasian equilibrium solve the dual of the
 configuration LP. -/
 theorem IsWalrasian.isDualOptimal (h : IsWalrasian v A p) (h0 : ∀ i, 0 ≤ v i ∅) :
     IsDualOptimal v ((fun i => v i (A i) - ∑ j ∈ A i, p j), p) := by
-  refine ⟨h.mem_dualFeasible h0, fun up hup => ?_⟩
-  have hle := primalObjective_le_dualObjective v
+  refine ⟨h.mem_dualFeasible (fun i => (h0 i).trans (h.le_utility i)), fun up hup => ?_⟩
+  have hle := primalObjective_le_dualObjective (v := v)
     ((allocationIndicator_mem_primalFeasible_iff v A).mpr h.disjoint) hup
-  rw [primalObjective_allocationIndicator] at hle
-  rw [h.dualObjective_eq_welfare]
-  exact hle
+  exact h.dualObjective_eq_sum.trans_le ((primalObjective_allocation v A).symm.trans_le hle)
 
 end FirstWelfare
 
@@ -197,8 +141,8 @@ theorem IsDualOptimal.isWalrasian (hopt : IsPrimalOptimal v (allocationIndicator
     {u : ι → ℝ} {p : M → ℝ} (hup : IsDualOptimal v (u, p)) : IsWalrasian v A p := by
   have hA := (allocationIndicator_mem_primalFeasible_iff v A).mp hopt.1
   have heq := hopt.primalObjective_eq_of_isDualOptimal hup
-  rw [primalObjective_allocationIndicator] at heq
-  exact (isWalrasian_of_dualObjective_eq hA hup.1 heq.symm).1
+  exact (isWalrasian_of_dualObjective_eq hA hup.1
+    (heq.symm.trans (primalObjective_allocation v A))).1
 
 /-- **Second welfare theorem.** For arbitrary real valuations, if the indicator of an allocation
 `A` is an optimal solution of the full configuration LP, then `A` is feasible and some
@@ -360,8 +304,8 @@ theorem IsPrimalOptimal.allocationIndicator_allocationOf (hopt : IsPrimalOptimal
     IsPrimalOptimal v (allocationIndicator (allocationOf x)) := by
   refine ⟨(allocationIndicator_mem_primalFeasible_iff v _).mpr
     (pairwiseDisjoint_allocationOf hopt.1), fun y hy => ?_⟩
-  rw [primalObjective_allocationIndicator]
-  exact (hopt.2 y hy).trans (primalObjective_le_welfare_allocationOf hopt.1 hint h0)
+  exact ((hopt.2 y hy).trans (primalObjective_le_welfare_allocationOf hopt.1 hint h0)).trans_eq
+    (primalObjective_allocation v (allocationOf x)).symm
 
 end Integral
 
