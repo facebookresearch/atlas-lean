@@ -48,7 +48,7 @@ product rule over their constant parts, and the slope of a constant function is 
 noncomputable section
 
 open CategoryTheory MonoidalCategory CartesianMonoidalCategory Limits MonoidalClosed Opposite
-open scoped AddMonObj MonObj RingObj CommRingObj
+open scoped AddMonObj MonObj RingObj CommRingObj CategoryTheory.MonoidalClosed.Pointwise
 
 namespace CategoryTheory
 

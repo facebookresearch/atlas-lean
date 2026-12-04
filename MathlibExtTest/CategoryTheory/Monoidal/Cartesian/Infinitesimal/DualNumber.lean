@@ -25,7 +25,7 @@ function. Under the named axiom, for an abstract ring object: the inverse `α⁻
 
 open CategoryTheory MonoidalCategory Limits MonoidalClosed
 open CartesianMonoidalCategory (fst snd toUnit lift)
-open scoped AddMonObj MonObj RingObj CommRingObj
+open scoped AddMonObj MonObj RingObj CommRingObj CategoryTheory.MonoidalClosed.Pointwise
 
 universe v u
 

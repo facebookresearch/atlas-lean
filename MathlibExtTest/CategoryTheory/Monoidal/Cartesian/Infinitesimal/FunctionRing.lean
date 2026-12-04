@@ -26,7 +26,7 @@ sent to `3` by evaluation.
 
 open CategoryTheory MonoidalCategory MonoidalClosed
 open CartesianMonoidalCategory (fst snd toUnit lift)
-open scoped AddMonObj MonObj RingObj CommRingObj
+open scoped AddMonObj MonObj RingObj CommRingObj CategoryTheory.MonoidalClosed.Pointwise
 
 universe v u
 
@@ -56,6 +56,13 @@ example {T : C} (f g : T ⟶ (ihom X).obj R) : uncurry (g + f) = uncurry g + unc
 example : RingObj ((ihom X).obj R) := ringObj X R
 
 example : MonObj ((ihom X).obj R) := monObj X R
+
+/-- The pointwise monoid is Mathlib's transported monoid for the finite-product monoidal
+structure on `ihom X`. -/
+example :
+    letI : (ihom X).Monoidal := Functor.Monoidal.ofChosenFiniteProducts (ihom X)
+    (Functor.monObjObj (F := ihom X) (X := R) : MonObj ((ihom X).obj R)) = monObj X R :=
+  monObjObj_eq_monObj X R
 
 example : AddGrpObj ((ihom X).obj R) := addGrpObj X R
 
