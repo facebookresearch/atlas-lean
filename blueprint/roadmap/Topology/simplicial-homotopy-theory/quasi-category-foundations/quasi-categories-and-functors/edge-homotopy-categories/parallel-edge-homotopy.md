@@ -1,7 +1,3 @@
----
-declaration: abbrev
----
-
 # Homotopy of parallel edges with the target edge degenerate
 
 For parallel edges $f,g\in E_V(x,y)$ of a two-truncated simplicial set, write

@@ -1,7 +1,3 @@
----
-declaration: lemma
----
-
 # Composition triangles give a well-defined edge homotopy class
 
 Let $V$ be a two-truncated quasi-category. Suppose $(f_1,g_1,h_1)$ and

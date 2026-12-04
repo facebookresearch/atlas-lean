@@ -1,7 +1,3 @@
----
-declaration: lemma
----
-
 # Every edge-category morphism is represented by an edge
 
 For a two-truncated quasi-category $V$ and vertices $x,y$, the map

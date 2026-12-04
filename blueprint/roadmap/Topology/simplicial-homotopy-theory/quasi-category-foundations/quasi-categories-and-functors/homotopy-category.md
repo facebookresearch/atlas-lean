@@ -1,7 +1,3 @@
----
-declaration: def
----
-
 # The homotopy category from two-truncated simplex data
 
 Let $V$ be a two-truncated simplicial set. The objects of $hV$ are in canonical

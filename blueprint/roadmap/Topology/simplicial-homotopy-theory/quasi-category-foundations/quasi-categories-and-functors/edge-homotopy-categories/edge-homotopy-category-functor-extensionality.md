@@ -1,7 +1,3 @@
----
-declaration: lemma
----
-
 # Functors from the edge homotopy category are determined on edges
 
 Let $V$ be a two-truncated quasi-category and $D$ an ordinary category.

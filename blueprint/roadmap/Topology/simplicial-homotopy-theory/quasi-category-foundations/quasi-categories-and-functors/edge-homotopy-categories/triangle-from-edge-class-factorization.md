@@ -1,7 +1,3 @@
----
-declaration: def
----
-
 # A factorization of edge classes supplies a triangle
 
 Let $V$ be a two-truncated quasi-category, with edges $f:x\to y$,

@@ -1,7 +1,3 @@
----
-declaration: structure
----
-
 # The object type of the edge homotopy category
 
 For a two-truncated simplicial set $V$, the object type $O_2(V)$ is the

@@ -1,7 +1,3 @@
----
-declaration: lemma
----
-
 # Equality of edge classes is parallel-edge homotopy
 
 For a two-truncated quasi-category $V$ and parallel edges $f,g$, their

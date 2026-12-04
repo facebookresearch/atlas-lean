@@ -1,7 +1,3 @@
----
-declaration: def
----
-
 # Constructing a functor from the edge homotopy category
 
 Let $V$ be a two-truncated quasi-category and $D$ an ordinary category.

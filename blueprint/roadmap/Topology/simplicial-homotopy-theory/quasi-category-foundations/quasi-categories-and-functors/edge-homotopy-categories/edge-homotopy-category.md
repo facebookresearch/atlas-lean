@@ -1,7 +1,3 @@
----
-declaration: instance
----
-
 # The edge homotopy category
 
 For a two-truncated quasi-category $V$, the edge homotopy category $h_2V$

@@ -1,7 +1,3 @@
----
-declaration: instance
----
-
 # The setoid of parallel edge homotopy
 
 For a two-truncated quasi-category $V$ and vertices $x,y$, the relation

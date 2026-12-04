@@ -1,7 +1,3 @@
----
-declaration: theorem
----
-
 # The homotopy category of a quasi-category is its edge category
 
 For a quasi-category $C$, its path homotopy category

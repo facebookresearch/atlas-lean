@@ -1,7 +1,3 @@
----
-declaration: structure
----
-
 # A triangle with specified edges
 
 Let $V$ be a two-truncated simplicial set, with $f\in E_V(x,y)$,
