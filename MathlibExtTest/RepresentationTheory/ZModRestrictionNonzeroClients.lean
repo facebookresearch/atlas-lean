@@ -9,6 +9,8 @@ LICENSE file in the root directory of this source tree.
 /- Author: @toskua -/
 module
 
+public import Mathlib.Algebra.Module.TransferInstance
+
 public import MathlibExt.RepresentationTheory.Homological.GroupCohomology.ZModRestrictLowDegree
 public import MathlibExt.RepresentationTheory.Rep.ZModRestrictRes
 public import MathlibExt.RepresentationTheory.Rep.ZModRestrictTensor
@@ -192,8 +194,12 @@ example :
     (TensorProduct.lid (ZMod 4) (ZMod 4))
       ((Rep.zmodRestrictIntTensorIso 4 A₄ A₄).hom.hom
         ((1 : A₄) ⊗ₜ[ℤ] (3 : A₄))) = 3 := by
-  simp only [Rep.zmodRestrictIntTensorIso_hom_tmul]
-  simp
+  calc
+    _ = (TensorProduct.lid (ZMod 4) (ZMod 4))
+        ((1 : ZMod 4) ⊗ₜ[ZMod 4] (3 : ZMod 4)) :=
+      congrArg (TensorProduct.lid (ZMod 4) (ZMod 4))
+        (Rep.zmodRestrictIntTensorIso_hom_tmul 4 A₄ A₄ (1 : A₄) (3 : A₄))
+    _ = 3 := by simp
 
 private abbrev A₀ := Rep.trivial (ZMod 0) C₂ (ZMod 0)
 
@@ -201,20 +207,26 @@ example :
     (TensorProduct.lid (ZMod 0) (ZMod 0))
       ((Rep.zmodRestrictIntTensorIso 0 A₀ A₀).hom.hom
         ((5 : A₀) ⊗ₜ[ℤ] (7 : A₀))) = 35 := by
-  simp only [Rep.zmodRestrictIntTensorIso_hom_tmul]
-  change (5 : ZMod 0) * 7 = 35
-  norm_num
+  calc
+    _ = (TensorProduct.lid (ZMod 0) (ZMod 0))
+        ((5 : ZMod 0) ⊗ₜ[ZMod 0] (7 : ZMod 0)) :=
+      congrArg (TensorProduct.lid (ZMod 0) (ZMod 0))
+        (Rep.zmodRestrictIntTensorIso_hom_tmul 0 A₀ A₀ (5 : A₀) (7 : A₀))
+    _ = 35 := by
+      change (5 : ZMod 0) * 7 = 35
+      norm_num
 
 example : (Rep.zmodRestrictIntTensorIso 4 A₄ A₄).inv.hom
     ((1 : A₄) ⊗ₜ[ZMod 4] (3 : A₄)) = (1 : A₄) ⊗ₜ[ℤ] (3 : A₄) := by
-  simp only [Rep.zmodRestrictIntTensorIso_inv_tmul]
+  exact Rep.zmodRestrictIntTensorIso_inv_tmul 4 A₄ A₄ (1 : A₄) (3 : A₄)
 
 example : (Rep.cyclicPermutationTwoShortComplex χ A).f.hom (1 : A) 0 = 1 ∧
     (Rep.cyclicPermutationTwoShortComplex χ A).f.hom (1 : A) 1 = 1 := by
   constructor <;> rfl
 
 example : (Rep.cyclicPermutationTwoShortComplex χ A).g.hom p = (1 : A) := by
-  rw [Rep.cyclicPermutationTwoShortComplex_g, Rep.cyclicPermutationAugmentation_apply]
+  change (Rep.cyclicPermutationAugmentation 2 χ A).hom p = (1 : A)
+  rw [Rep.cyclicPermutationAugmentation_apply]
   calc
     (∑ i : ZMod 2, p i) = ∑ i : Fin 2, p (ZMod.finEquiv 2 i) :=
       (Equiv.sum_comp (ZMod.finEquiv 2).toEquiv p).symm
@@ -222,10 +234,10 @@ example : (Rep.cyclicPermutationTwoShortComplex χ A).g.hom p = (1 : A) := by
       rw [Fin.sum_univ_two]
       rfl
 
-example : (Rep.cyclicPermutationShapiroIso 2 χ χ_surjective A 0).hom =
-    groupCohomology.map (MonoidHom.id C₂)
-      (Rep.cyclicPermutationCoinducedIso 2 χ χ_surjective A).hom 0 ≫
+example : (groupCohomology.cyclicPermutationShapiroIso 2 χ χ_surjective A 0).hom =
+    (groupCohomology.functor (ZMod 2) C₂ 0).map
+      (Rep.cyclicPermutationCoinducedIso 2 χ χ_surjective A).hom ≫
       (groupCohomology.coindIso (Rep.res χ.ker.subtype A) 0).hom := by
-  exact Rep.cyclicPermutationShapiroIso_hom 2 χ χ_surjective A 0
+  rfl
 
 end ZModRestrictionNonzeroClients

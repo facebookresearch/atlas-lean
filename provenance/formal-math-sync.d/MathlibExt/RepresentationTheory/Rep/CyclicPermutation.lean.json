@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/RepresentationTheory/Rep/CyclicPermutation.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "42c785213e0f9eb465dd7a60e94446e8bd09e2b7c6117a611120fe9a1e3afbab", "rationale": "Atlas mathematical documentation presents cyclic permutation representations, diagonal and coordinate-sum augmentation, and the mod-two short exact sequence with original actions, maps, hypotheses and proofs. Generic two-element residue facts are private; the importing client consumes the native finite-sum theorem and now exercises both arrows of the actual short complex.", "upstream_commit": "9a495da20622876d4a72852b4de7e0921e976bc0", "upstream_sha256": "1e9912f885e44d1f149589f5890e234a347cf61a70d6091a5580d819f640f6e9"}
+  ]
+}
