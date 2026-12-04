@@ -51,9 +51,8 @@ open MathlibExt.GameTheory.SimpleGame
 
 variable {Player : Type*} [Fintype Player]
 
-/-- **Weighted voting game** `[q; w]`. Each player `i` has the nonnegative integer weight `w i`; a
-coalition is worth `1` if its total weight is at least the quota `q` and `0` otherwise. The quota
-is positive so that the empty coalition is worth `0`. -/
+/-- **Weighted voting game** `[q; w]`. Given nonnegative integer weights `w` and a positive quota
+`q > 0`, a coalition is worth `1` if its total weight is at least `q` and `0` otherwise. -/
 noncomputable def weightedGame (w : Player → ℕ) (q : ℕ) (hq : 0 < q) : CoopGame Player where
   charFun S := by
     classical
@@ -66,7 +65,8 @@ noncomputable def weightedGame (w : Player → ℕ) (q : ℕ) (hq : 0 < q) : Coo
 
 variable {w : Player → ℕ} {q : ℕ} {hq : 0 < q}
 
-/-- The worth of a finite coalition in a weighted voting game. -/
+/-- **Worth of a finite coalition in a weighted voting game.** A finite coalition `T` is worth `1`
+when `q ≤ ∑ i ∈ T, w i` and `0` otherwise. -/
 theorem weightedGame_charFun_coe (T : Finset Player) :
     (weightedGame w q hq).charFun ↑T = if q ≤ ∑ i ∈ T, w i then 1 else 0 := by
   classical
@@ -77,24 +77,29 @@ theorem weightedGame_charFun_coe (T : Finset Player) :
   congr 2
   convert congrArg (fun s => ∑ i ∈ s, w i) h
 
-/-- The grand coalition's worth in a weighted voting game. -/
+/-- **Worth of the grand coalition in a weighted voting game.** The grand coalition is worth `1`
+when `q ≤ ∑ i, w i` and `0` otherwise. -/
 theorem weightedGame_charFun_univ :
     (weightedGame w q hq).charFun Set.univ = if q ≤ ∑ i, w i then 1 else 0 := by
   rw [← coe_univ, weightedGame_charFun_coe]
 
+/-- **Winning coalitions in a weighted voting game.** A finite coalition `T` wins in `[q; w]`
+exactly when `q ≤ ∑ i ∈ T, w i`. -/
 theorem isWinning_weightedGame_coe_iff (T : Finset Player) :
     IsWinning (weightedGame w q hq) ↑T ↔ q ≤ ∑ i ∈ T, w i := by
   rw [IsWinning, weightedGame_charFun_coe]
   split_ifs with h <;> simp [h]
 
-/-- **Weighted voting games are zero-one games.** -/
+/-- **Weighted voting games are zero-one games.** Every coalition in `[q; w]` is worth `0` or
+`1`. -/
 theorem isZeroOne_weightedGame : IsZeroOne (weightedGame w q hq) := by
   intro S
   obtain ⟨T, rfl⟩ := S.toFinite.exists_finset_coe
   rw [weightedGame_charFun_coe]
   split_ifs <;> simp
 
-/-- **Weighted voting games are monotone.** Adding players never lowers the total weight. -/
+/-- **Weighted voting games are monotone.** If `S ⊆ S'`, then the worth of `S` in `[q; w]` is at
+most the worth of `S'`. -/
 theorem monotone_weightedGame : Monotone (weightedGame w q hq).charFun := by
   intro S S' hSS'
   obtain ⟨T, rfl⟩ := S.toFinite.exists_finset_coe
@@ -187,7 +192,8 @@ theorem shapleyFormula_weightedGame_pos_iff_exists_coalition (i : Player) :
     isPivotal_weightedGame_coe_iff_of_notMem hi
 
 omit [DecidableEq Player] in
-/-- **A weightless player is a null player.** -/
+/-- **A weightless player is a null player.** If `w i = 0`, then `i` is a null player in
+`[q; w]`. -/
 theorem isNullPlayer_weightedGame {i : Player} (hi : w i = 0) :
     IsNullPlayer (weightedGame w q hq) i := by
   classical
@@ -196,7 +202,8 @@ theorem isNullPlayer_weightedGame {i : Player} (hi : w i = 0) :
   rw [← coe_insert, weightedGame_charFun_coe, weightedGame_charFun_coe,
     sum_insert_of_eq_zero_if_notMem fun _ => hi]
 
-/-- **A weightless player has no power.** -/
+/-- **A weightless player has no power.** If `w i = 0`, then the Shapley value of `i` in `[q; w]`
+is `0`. -/
 theorem shapleyFormula_weightedGame_eq_zero {i : Player} (hi : w i = 0) :
     shapleyFormula (weightedGame w q hq) i = 0 :=
   shapleyFormula_satisfiesNullPlayerAxiom _ _ (isNullPlayer_weightedGame hi)
