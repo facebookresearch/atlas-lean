@@ -231,11 +231,8 @@ for bacterial genomes", Bioinformatics 30(12) (2014) i302–i309, Sections 2.1 a
 def IsFiltered {k : ℕ} (A : Genome β) (P : Fin k → Genome β) : Prop :=
   A.ContainsEachOnce ∧ ∀ c, (P c).blocks.Nodup
 
-/-- **Genome as an involution of the extremities.** `partner g v` is the other extremity of the
-first adjacency of `g` that contains `v`, and `v` itself when no adjacency contains `v`. When every
-block occurs at most once in `g`, it is an involution (`partner_involutive`) whose non-fixed points
-pair up exactly into the edges of `adjGraph g` (`adj_iff_partner`): a genome in the model of
-`IntermediateGenomes.breakpointGraph`.
+/-- **Partner of an extremity.** `partner g v` is the other extremity of the first adjacency of `g`
+that contains `v`, and `v` itself when no adjacency contains `v`.
 
 Source: the genome model of `IntermediateGenomes` (an involution of the extremities), after the
 circular breakpoint graph of P. Feijão, BMC Bioinformatics 16 (Suppl. 14) (2015) S3, Preliminaries.
