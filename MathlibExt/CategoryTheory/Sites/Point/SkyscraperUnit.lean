@@ -64,8 +64,9 @@ theorem toPresheafFiber_skyscraperSheafAdjunction_counit (M : A)
   exact (congrArg
       (fun g : Φ.presheafFiber.obj (Φ.skyscraperPresheaf M) ⟶ M ↦
         Φ.toPresheafFiber X x (Φ.skyscraperPresheaf M) ≫ g) h).symm.trans
-    (by simpa only [NatTrans.id_app, Category.id_comp] using
-      Φ.toPresheafFiber_skyscraperPresheafHomEquiv_symm
-        (𝟙 (Φ.skyscraperPresheaf M)) X x)
+    (by
+      simpa only [NatTrans.id_app, Category.id_comp] using
+        (Φ.toPresheafFiber_skyscraperPresheafHomEquiv_symm
+          (𝟙 (Φ.skyscraperPresheaf M)) X x))
 
 end CategoryTheory.GrothendieckTopology.Point

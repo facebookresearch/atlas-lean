@@ -21,6 +21,7 @@ module
 public import Mathlib.AlgebraicGeometry.Sites.EtalePoint
 public import Mathlib.CategoryTheory.Limits.Types.Limits
 public import Mathlib.CategoryTheory.Limits.Preserves.Ulift
+public import Mathlib.CategoryTheory.Limits.Elements
 
 /-!
 # Geometric étale points at an independent coefficient universe
@@ -61,9 +62,13 @@ def coefficientPointSmallEtale.{w} {S : Scheme.{u}} {Ω : Type u}
   haveI : PreservesFiniteLimits (smallEtaleCoefficientFiber.{u, w} s) := by
     dsimp only [smallEtaleCoefficientFiber]
     infer_instance
+  haveI : HasFiniteLimits (smallEtaleCoefficientFiber.{u, w} s).Elements :=
+    ⟨fun J _ _ ↦ inferInstance⟩
+  haveI : IsCofiltered (smallEtaleCoefficientFiber.{u, w} s).Elements :=
+    IsCofiltered.of_hasFiniteLimits _
   exact
     { fiber := smallEtaleCoefficientFiber.{u, w} s
-      isCofiltered := Functor.isCofiltered_elements _
+      isCofiltered := inferInstance
       initiallySmall :=
         initiallySmall_of_essentiallySmall_weakly_initial_objectProperty
           (Functor.Elements.precomp (AffineEtale.Spec S)
@@ -85,7 +90,7 @@ def coefficientPointSmallEtale.{w} {S : Scheme.{u}} {Ω : Type u}
               exact ⟨_,
                 ⟨Functor.elementsMk _ (AffineEtale.mk (j ≫ f))
                     (ULift.up (Over.homMk y')), ⟨Iso.refl _⟩⟩,
-                ⟨⟨MorphismProperty.Over.homMk j rfl (by simp), by
+                ⟨⟨MorphismProperty.Over.homMk j rfl (by trivial), by
                   apply ULift.ext
                   cat_disch⟩⟩⟩)
       jointly_surjective R hR x := by
