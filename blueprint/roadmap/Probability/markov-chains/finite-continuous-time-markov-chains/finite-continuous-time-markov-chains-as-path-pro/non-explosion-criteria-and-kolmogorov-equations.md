@@ -1,6 +1,6 @@
 # Non-explosion criteria and Kolmogorov equations on a countable state space
 
-Let $Q$ be a stable conservative $Q$-matrix on a countable set $I$, with exit rates $q_i=-q_{ii}$, and let $X$ be its [minimal chain](minimal-ctmc-on-a-countable-state-space.md) with jump chain $(Y_n)$, jump times $J_n$ and explosion time $\zeta=\sup_nJ_n$. Fix an initial state $i$.
+Let $Q$ be a stable conservative $Q$-matrix on a countable set $I$, with exit rates $q_i=-q_{ii}$, and let $X$ be its [minimal chain](jump-and-holding-time-construction-for-minimal-ctmcs.md) with jump chain $(Y_n)$, jump times $J_n$ and explosion time $\zeta=\sup_nJ_n$. Fix an initial state $i$.
 
 1. **Characterization.** $\mathbb P_i(\zeta=\infty)=1$ if and only if $\sum_{n\ge0}1/q_{Y_n}=\infty$ $\mathbb P_i$-almost surely, with $1/0=\infty$.
 2. **Sufficient conditions.** The chain started at $i$ does not explode if any of the following holds:
@@ -13,7 +13,11 @@ Example: the linear birth–death chain on $\{0,1,2,\ldots\}$ with rates $q_{n,n
 
 ## Depends on
 
-- [Minimal continuous-time Markov chain on a countable state space](minimal-ctmc-on-a-countable-state-space.md)
+- [Minimal continuous-time Markov chain on a countable state space](jump-and-holding-time-construction-for-minimal-ctmcs.md)
+
+## Proof depends on
+
+- [Minimal backward equation for a countable CTMC](minimal-backward-equation-for-countable-ctmcs.md)
 
 ## Expansion
 
@@ -21,7 +25,7 @@ A full proof page must establish the following.
 
 - Item 1: given the jump chain, $\zeta=\sum_nS_{n+1}$ with independent exponential terms of rates $q_{Y_n}$, and such a sum is finite almost surely if and only if $\sum_n1/q_{Y_n}<\infty$.
 - Items 2(a) and 2(b) from item 1; item 2(c) by stopping at the exit times from the finite sets $\{V\le m\}$, a Dynkin-formula and Gronwall estimate $\mathbb E_i[V(X_{t\wedge\tau_m})]\le V(i)e^{ct}$, and the bound $\mathbb P_i(\tau_m\le t)\le V(i)e^{ct}/\inf_{\{V>m\}}V$.
-- Item 3: honesty from non-explosion and the row-sum identity of the minimal chain; the backward equation from the minimal construction; the forward equation from the last-jump decomposition, with justification of the termwise differentiation and of the convergence of $\sum_jp_{kj}(t)q_{jl}$.
+- Item 3: honesty from non-explosion and the row-sum identity of the minimal chain; the backward equation from [minimality of the countable-chain transition function](minimal-backward-equation-for-countable-ctmcs.md); the forward equation from the last-jump decomposition, with justification of the termwise differentiation and of the convergence of $\sum_jp_{kj}(t)q_{jl}$.
 - The linear birth–death example.
 
 ## Sources
