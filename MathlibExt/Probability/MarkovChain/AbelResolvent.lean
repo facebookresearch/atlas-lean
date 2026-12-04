@@ -419,9 +419,7 @@ theorem existsUnique_stationary_of_reachable (hP : P ∈ rowStochastic ℝ S) {r
     eq_of_vecMul_eq_self_of_reachable hP hr hw.2.2 hw.2.1 hπP hπ1⟩
 
 /-- **Abel resolvent of a stochastic matrix as `u → 1`.** If `P` is row-stochastic, the Abel
-resolvent
-`u • (1 - (1 - u) • P)⁻¹` tends to the identity matrix as `u → 1` with `u ≤ 1`; at `u = 1` it is
-the identity.
+resolvent `u • (1 - (1 - u) • P)⁻¹` tends to the identity matrix as `u → 1` with `u ≤ 1`.
 
 Source: derived here, from `R - 1 = (1 - u) • (P * R - 1)` for the Abel resolvent `R`. -/
 theorem tendsto_smul_inv_one_sub_smul_nhdsLE_one (hP : P ∈ rowStochastic ℝ S) :
