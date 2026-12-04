@@ -1,0 +1,37 @@
+{
+  "kind": "authored-repair-source-binding",
+  "license": "Repository LICENSE; original file legal headers unchanged",
+  "public_source_head": "205e396e6a3ba18f4283abacee624a3dffa6fc10",
+  "own_changed_sources": [
+    {
+      "path": "MathlibExt/CategoryTheory/Abelian/DeltaFunctor/CoefficientReindex.lean",
+      "published_source_sha256": "30843976c7f88f8bc6df85cd14c3ebecbf4e821de9caa7a12692b6b7af639a2e",
+      "repaired_sha256": "0fbea6e7ee87c5a9f57d73d2e112643328b9b2308e35adee1bc26c71ed58b948",
+      "changes": "Native typed proof/component or explicit canonical-provider import only; original statements/worlds preserved."
+    },
+    {
+      "path": "MathlibExt/CategoryTheory/Abelian/Ext/DerivedCoyonedaConnecting.lean",
+      "published_source_sha256": "29d2924885bb317773528f108b467025df49e0a6a8a79d15a6b32403722fadba",
+      "repaired_sha256": "cb65012cf1e3f367daf6cf2072a525863a7511053c946cb01c1b66eaea06fd5b",
+      "changes": "Native typed proof/component or explicit canonical-provider import only; original statements/worlds preserved."
+    },
+    {
+      "path": "MathlibExt/CategoryTheory/Abelian/Ext/DerivedLinearCoyoneda.lean",
+      "published_source_sha256": "ea4bca1d11e3a79d4cb410c7823871d25970c7bbfbd598e92c2887c27aac0776",
+      "repaired_sha256": "ae2fd406201e85c1256962f997392bf1f43a9bed0ba39a0821ebddc371bbaac3",
+      "changes": "Native typed proof/component or explicit canonical-provider import only; original statements/worlds preserved."
+    }
+  ],
+  "inherited_client": {
+    "path": "MathlibExtTest/Algebra/Homology/SplitBoundaryIntegerTests.lean",
+    "public_source_blob": "0fe02cc8306ac83eaee4bfa08abca3ccd0cb4a33",
+    "published_source_sha256": "da2b0895ffce7810654e7c515273819ff62f96ee5833f0a5d52d5c8763d90d8f",
+    "repaired_sha256": "739930a69962f131f31e3ba92d119244bfae24b44d5daa5e11e6d97adb0f73df",
+    "original_author_notice": "Author: @toskua, retained in source",
+    "changes": "Five native proof joins; all five full assertions and raw integer models retained.",
+    "source_identity": "Published205e copy is byte-identical to public12386/4a128; the supplier commit is not claimed as an ancestor."
+  },
+  "private46c8_or4f9d71_as_public": false,
+  "no_copied_upstream_attribution_invented": true,
+  "Native_acceptance": "PENDING"
+}

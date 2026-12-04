@@ -29,6 +29,9 @@ There is an adjunction K ⊣ Z. Its unit at α is the under morphism with right 
 sends m : Coker(α) → Y to q_α ≫ m and its inverse takes the cokernel descendant of an under
 morphism. Thus K preserves colimits of every indexing size. These constructions use zero
 morphisms and cokernels, with independent object, morphism and indexing universes.
+
+Limits.coker is the native cokernel functor on Arrow C. Here the source object is fixed in
+Under I, and the additional adjunction and colimit laws retain that source.
 -/
 
 @[expose] public section
@@ -204,30 +207,16 @@ def underCokernelAdjunction : underCokernel I ⊣ zeroUnder I where
     change cokernel.π (0 : I ⟶ Y) ≫ (underCokernelCounit I).app Y = 𝟙 Y
     exact underCokernelCounit_π I Y
 
-/-- Underlying unit component of the cokernel adjunction.
-
-For α : I → X in Under I, the unit of underCokernel I ⊣ zeroUnder I has right component
-cokernel.π α : X → Coker(α). -/
-@[simp]
-theorem underCokernelAdjunction_unit_app_right (X : Under I) :
-    (((underCokernelAdjunction I).unit).app X).right = cokernel.π X.hom := rfl
-
-/-- Counit component of the fixed-source cokernel adjunction.
-
-At Y : C, the counit of underCokernel I ⊣ zeroUnder I is the hom of the canonical isomorphism
-Coker(0 : I → Y) ≅ Y. -/
-@[simp]
-theorem underCokernelAdjunction_counit_app (Y : C) :
-    ((underCokernelAdjunction I).counit).app Y =
-      (cokernelZeroIsoTarget (X := I) (Y := Y)).hom := rfl
-
 /-- Forward hom equivalence of the cokernel adjunction.
 
 For α : I → X and m : Coker(α) → Y, the adjunction hom equivalence sends m to an under
 morphism α → (0 : I → Y) with right component cokernel.π α ≫ m. -/
 theorem underCokernelAdjunction_homEquiv_right (X : Under I) (Y : C)
     (f : (underCokernel I).obj X ⟶ Y) :
-    ((underCokernelAdjunction I).homEquiv X Y f).right = cokernel.π X.hom ≫ f := rfl
+    ((underCokernelAdjunction I).homEquiv X Y f).right = cokernel.π X.hom ≫ f := by
+  let f₀ : cokernel X.hom ⟶ Y := f
+  exact congrArg (fun g : X.right ⟶ cokernel X.hom => g ≫ f₀)
+    (underCokernelUnit_app_right I X)
 
 set_option backward.isDefEq.respectTransparency false in
 /-- Inverse hom equivalence as a cokernel descendant.

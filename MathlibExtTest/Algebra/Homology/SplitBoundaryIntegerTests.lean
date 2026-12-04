@@ -64,7 +64,13 @@ private def inclusion : Z ⟶ M where
     change (biprod.inl : N ⟶ N ⊞ N) ≫
       (if i = 0 ∧ j = 1 then bridge else 0) = (0 : N ⟶ N) ≫ biprod.inl
     by_cases h : i = 0 ∧ j = 1
-    · simp only [ite_eq_left h, bridge, Category.assoc, biprod.inl_snd, zero_comp]
+    · rw [ite_eq_left h]
+      change (biprod.inl : N ⟶ N ⊞ N) ≫
+        (biprod.snd ≫ five ≫ biprod.inl) = (0 : N ⟶ N) ≫ biprod.inl
+      have hzero : (biprod.inl : N ⟶ N ⊞ N) ≫ (biprod.snd : N ⊞ N ⟶ N) = 0 :=
+        biprod.inl_snd
+      simpa only [Category.assoc, zero_comp] using
+        congrArg (fun f : N ⟶ N => f ≫ five ≫ (biprod.inl : N ⟶ N ⊞ N)) hzero
     · simp only [ite_eq_right h, comp_zero, zero_comp]
 
 private def projection : M ⟶ Z where
@@ -80,7 +86,7 @@ private def projection : M ⟶ Z where
 private abbrev S : ShortComplex (CochainComplex C ℤ) :=
   ShortComplex.mk inclusion projection (by
     ext n
-    exact biprod.inl_snd)
+    exact (biprod.inl_snd (X := N) (Y := N)))
 
 private def splitting (n : ℤ) : (S.map (eval C (.up ℤ) n)).Splitting :=
   ShortComplex.Splitting.ofHasBinaryBiproduct N N
@@ -158,7 +164,11 @@ example : (((zeroIso 0).inv ≫ δ ≫ (zeroIso 1).hom).hom 1) = (5 : ℤ) := by
 
 example : δ ≠ 0 := by
   intro hzero
-  have h : (zeroIso 0).inv ≫ δ ≫ (zeroIso 1).hom = 0 := by simp only [hzero, comp_zero]
+  have h : (zeroIso 0).inv ≫ δ ≫ (zeroIso 1).hom = 0 := by
+    rw [hzero]
+    exact (congrArg (fun f : N ⟶ Z.homology 1 => f ≫ (zeroIso 1).hom)
+      (comp_zero (f := (zeroIso 0).inv))).trans
+        (zero_comp (f := (zeroIso 1).hom))
   have : (5 : ℤ) = 0 :=
     congrArg (fun f : N ⟶ N => f.hom 1) (connecting_coordinate.symm.trans h)
   norm_num at this
@@ -177,9 +187,17 @@ private theorem coneFirst_eq : coneFirstMap = -five := by
     change (CochainComplex.mappingCone.liftCochain inclusion (-representativeUnit).val
       (HomologicalComplex.SplitBoundary.middleCochain S splitting 0 (𝟙 N)) rfl).comp
         (CochainComplex.mappingCone.fst inclusion).val rfl = -representativeUnit.val
-    rw [CochainComplex.mappingCone.liftCochain_fst]
+    exact (CochainComplex.mappingCone.liftCochain_fst inclusion
+      (-representativeUnit).val
+      (HomologicalComplex.SplitBoundary.middleCochain S splitting 0 (𝟙 N)) rfl).trans
+      (Cocycle.coe_neg representativeUnit)
   have hr : Cochain.fromSingleEquiv (p := 0) (q := 1) rfl representativeUnit.val =
-      representative := Cochain.fromSingleEquiv_fromSingleMk representative (zero_add 1)
+      representative := by
+    dsimp only [representativeUnit, HomologicalComplex.SplitBoundary.representativeCocycle,
+      Cocycle.fromSingleMk]
+    change Cochain.fromSingleEquiv (p := 0) (q := 1) rfl
+      (Cochain.fromSingleMk representative (zero_add 1)) = representative
+    exact Cochain.fromSingleEquiv_fromSingleMk representative (zero_add 1)
   have h := congrArg (Cochain.fromSingleEquiv (p := 0) (q := 1) rfl) hc
   exact h.trans (((Cochain.fromSingleEquiv (p := 0) (q := 1) rfl).map_neg _).trans
     ((congrArg (fun f : N ⟶ N => -f) hr).trans (congrArg Neg.neg representative_eq)))

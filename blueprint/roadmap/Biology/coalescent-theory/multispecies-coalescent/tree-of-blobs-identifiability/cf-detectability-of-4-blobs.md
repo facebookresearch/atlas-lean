@@ -15,6 +15,7 @@ hybridization-parameter space) on $\mathcal{N}^+$:
 ## Depends on
 
 - [Blobs and the reduced unrooted tree of blobs of a phylogenetic network](blob-and-tree-of-blobs-of-a-phylogenetic-network.md)
+- [Network multispecies coalescent: the gene-tree probability kernel of a fixed network](../network-multispecies-coalescent-fixed-network-ge.md)
 
 ## Expansion
 

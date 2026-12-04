@@ -11,6 +11,7 @@ module
 
 public import MathlibExt.CategoryTheory.Abelian.Ext.DerivedCoyoneda
 public import MathlibExt.CategoryTheory.Abelian.RightDerived.Linear
+public import MathlibExt.CategoryTheory.Abelian.Injective.ResolutionComparison
 public import MathlibExt.CategoryTheory.Abelian.RightDerived.ResolutionComparison
 public import Mathlib.Algebra.Homology.DerivedCategory.Ext.Linear
 public import Mathlib.Algebra.Homology.ShortComplex.ModuleCat

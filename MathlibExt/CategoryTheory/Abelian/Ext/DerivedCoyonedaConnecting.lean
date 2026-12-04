@@ -10,6 +10,7 @@ LICENSE file in the root directory of this source tree.
 -- Authors: @toskua, Avocado
 module
 public import MathlibExt.CategoryTheory.Abelian.RightDerived.DeltaFunctor
+public import MathlibExt.CategoryTheory.Abelian.RightDerived.HorseshoeComparison
 public import MathlibExt.CategoryTheory.Abelian.RightDerived.HorseshoeExtBoundary
 
 @[expose] public section
@@ -120,10 +121,6 @@ theorem original_coyoneda_horseshoe_delta (Z : C)
   refine hl.trans ?_
   have h₃ := ConcreteCategory.congr_hom E₃.cyclesIso_inv_comp_iCycles c
   simp only [ConcreteCategory.comp_apply] at h₃
-  dsimp only [HomologicalComplex.splitConnectingRepresentative, HomologicalComplex.splitCycleLift,
-    Functor.RightDerived.HorseshoeData.mappedSplitting,
-    Functor.RightDerived.HorseshoeData.originalConnectingRepresentative]
-  simp only [ConcreteCategory.comp_apply]
   change ((((H.mapped (preadditiveCoyoneda.obj (op Z))).X₃.iCycles q
       (E₃.cyclesIso.inv c)) ≫ (H.split q).s) ≫ H.res₂.cocomplex.d q (q + 1)) ≫
         (H.split (q + 1)).r = _
@@ -165,10 +162,25 @@ theorem chosenCoyonedaExtIso_delta (Z : C)
       (chosenCoyonedaExtIso Z H.res₁ (q + 1)).hom =
     (chosenCoyonedaExtIso Z H.res₃ q).hom ≫
       AddCommGrpCat.ofHom (hS.extClass.postcomp Z (by omega)) := by
-  dsimp only [Functor.RightDerived.HorseshoeData.delta, chosenCoyonedaExtIso, Iso.trans_hom]
-  simp only [Category.assoc, Iso.inv_hom_id_assoc]
-  exact congrArg (fun t => (H.res₃.isoRightDerivedObj (preadditiveCoyoneda.obj (op Z)) q).hom ≫ t)
-    (original_coyoneda_horseshoe_delta Z H q)
+  let F := preadditiveCoyoneda.obj (op Z)
+  let e₁ := H.res₁.isoRightDerivedObj F (q + 1)
+  let e₃ := H.res₃.isoRightDerivedObj F q
+  let k₁ := (homologyDataExt Z H.res₁ (q + 1)).homologyIso
+  let k₃ := (homologyDataExt Z H.res₃ q).homologyIso
+  let d := (H.mapped_shortExact F).δ q (q + 1) rfl
+  let p := AddCommGrpCat.ofHom (hS.extClass.postcomp Z (by omega))
+  have hd : d ≫ k₁.hom = k₃.hom ≫ p :=
+    original_coyoneda_horseshoe_delta Z H q
+  have hc : e₁.inv ≫ e₁.hom ≫ k₁.hom = k₁.hom :=
+    Iso.inv_hom_id_assoc e₁ k₁.hom
+  change (e₃.hom ≫ d ≫ e₁.inv) ≫ (e₁.hom ≫ k₁.hom) =
+    (e₃.hom ≫ k₃.hom) ≫ p
+  calc
+    _ = e₃.hom ≫ d ≫ k₁.hom := by
+      simpa only [Category.assoc] using
+        congrArg (fun t => e₃.hom ≫ d ≫ t) hc
+    _ = e₃.hom ≫ (k₃.hom ≫ p) := congrArg (fun t => e₃.hom ≫ t) hd
+    _ = _ := (Category.assoc _ _ _).symm
 
 end CategoryTheory.DerivedCoyoneda
 

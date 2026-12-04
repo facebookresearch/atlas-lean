@@ -93,7 +93,8 @@ theorem precomposeComparisonIso_hom_app_app (L : W ⥤ A) [L.Additive]
     (Functor.whiskerLeft L (Hom.app e.hom q)).app X ≫
     (Functor.associator L F (U.T q)).inv.app X = _
   simp only [Functor.associator_hom_app, Functor.associator_inv_app,
-    Functor.whiskerLeft_app, Category.id_comp, Category.comp_id]
+    Functor.whiskerLeft_app, Category.id_comp]
+  exact Category.comp_id ((Hom.app e.hom q).app (L.obj X))
 
 /-- Under the preadditive and exact-source hypotheses of `precomposeComparisonIso`,
 the pulled-back comparison is natural in an arbitrary source arrow `f : X → Y`.
