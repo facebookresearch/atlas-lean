@@ -12,6 +12,8 @@ public import MathlibExt.NumberTheory.ModularForms.TheoremSixSeven
 
 open MetaMathlibExt.DeligneSerre67
 
+local notation "GQ" => (AlgebraicClosure ℚ ≃ₐ[ℚ] AlgebraicClosure ℚ)
+
 -- Théorème 6.7 under its hypotheses.
 example (hDel : Deligne61) (hCheb : MetaMathlibExt.FrobeniusFillsImage.ChebotarevFrob)
     {O : Subring ℂ} [IsDiscreteValuationRing O]

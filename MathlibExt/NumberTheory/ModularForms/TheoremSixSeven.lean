@@ -30,6 +30,8 @@ open CongruenceSubgroup ModularFormClass
 
 namespace MetaMathlibExt.DeligneSerre67
 
+local notation "GQ" => (AlgebraicClosure ℚ ≃ₐ[ℚ] AlgebraicClosure ℚ)
+
 open CongruentForms
 
 theorem exists_isDatum_two_le {O : Subring ℂ} [IsLocalRing O] {N ℓ : ℕ} (hℓ : ℓ.Prime)
