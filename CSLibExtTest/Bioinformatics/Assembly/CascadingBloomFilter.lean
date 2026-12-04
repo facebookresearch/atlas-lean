@@ -104,12 +104,13 @@ example : (B 0).bits.toList = [true, false, false, false, true, false, false, tr
   decide +kernel
 
 /-- Storing a set inserts its elements: here in the order `GCA, TTG, ACG`. -/
-example : (storeSet (hashes.hashes 1) {[0, 1, 2], [3, 3, 2], [2, 1, 0]}).bits =
+example : (BloomFilter.storeSet (hashes.hashes 1) {[0, 1, 2], [3, 3, 2], [2, 1, 0]}).bits =
     ((BloomFilter.empty (hashes.hashes 1)).insertAll [[2, 1, 0], [3, 3, 2], [0, 1, 2]]).bits := by
   decide +kernel
 
 /-- The filter with no hash functions storing the empty set accepts every word. -/
-example : (storeSet (m := 3) [] (∅ : Finset (List (Fin 4)))).mayContain [0, 1] = true := by
+example :
+    (BloomFilter.storeSet (m := 3) [] (∅ : Finset (List (Fin 4)))).mayContain [0, 1] = true := by
   decide +kernel
 
 /-- `B₁` accepts the node `ACG`, rejects `AAC` and accepts the non-node `AGT` by mistake. -/
