@@ -19,6 +19,7 @@ import MathlibExt.Analysis.ODE.RectangularInvariant
 import Mathlib.Analysis.Calculus.Deriv.Add
 import Mathlib.Analysis.Calculus.Deriv.Mul
 import Mathlib.Analysis.Calculus.Deriv.Prod
+import Mathlib.Analysis.Calculus.Deriv.Shift
 import Mathlib.Analysis.Calculus.Deriv.Pow
 import Mathlib.Analysis.Calculus.FDeriv.Add
 import Mathlib.Analysis.Calculus.FDeriv.Mul
@@ -1163,5 +1164,155 @@ private theorem noAdherence_lyapunovStable {β γ μ δ p ξ c S₀ I₀ : ℝ}
       _ = m := by field_simp
   exact (trap H hε' (min_le_right _ _) hsol hx0 (hd0.trans_le (min_le_left _ _)) hW0 t ht).trans_le
     (min_le_left _ _)
+
+-- Arithmetic: for `1 / 2 ≤ A`, `a ≤ A`, `κ, c₂, η' > 0` and `0 < m₁ ≤ P, Q`, every real
+-- `n, v, x` with `η' ≤ n² / 2 + a v² + κ x` has
+-- `min (m₁ η' / (2 A)) (c₂ (η' / (2 κ))²) ≤ P n² + Q v² + c₂ x²`.
+private theorem min_le_of_le_lyap {A a κ c₂ η' m₁ P Q n v x : ℝ} (hA : 1 / 2 ≤ A) (ha : a ≤ A)
+    (hκ : 0 < κ) (hc₂ : 0 < c₂) (hη' : 0 < η') (hm₁ : 0 < m₁) (hP : m₁ ≤ P) (hQ : m₁ ≤ Q)
+    (hW : η' ≤ n ^ 2 / 2 + a * v ^ 2 + κ * x) :
+    min (m₁ * (η' / (2 * A))) (c₂ * (η' / (2 * κ)) ^ 2) ≤ P * n ^ 2 + Q * v ^ 2 + c₂ * x ^ 2 := by
+  have hA0 : 0 < A := by linarith
+  have hWup : n ^ 2 / 2 + a * v ^ 2 + κ * x ≤ A * (n ^ 2 + v ^ 2) + κ * x := by
+    have h1 := mul_le_mul_of_nonneg_right hA (sq_nonneg n)
+    have h2 := mul_le_mul_of_nonneg_right ha (sq_nonneg v)
+    linarith
+  have hPn := mul_le_mul_of_nonneg_right hP (sq_nonneg n)
+  have hQv := mul_le_mul_of_nonneg_right hQ (sq_nonneg v)
+  have hcx : 0 ≤ c₂ * x ^ 2 := mul_nonneg hc₂.le (sq_nonneg x)
+  have hPn0 : 0 ≤ m₁ * n ^ 2 := mul_nonneg hm₁.le (sq_nonneg n)
+  have hQv0 : 0 ≤ m₁ * v ^ 2 := mul_nonneg hm₁.le (sq_nonneg v)
+  by_cases hcase : η' / 2 ≤ A * (n ^ 2 + v ^ 2)
+  · have h1 : η' / (2 * A) ≤ n ^ 2 + v ^ 2 := by
+      rw [div_le_iff₀ (by positivity)]; linarith
+    have h2 := mul_le_mul_of_nonneg_left h1 hm₁.le
+    calc min (m₁ * (η' / (2 * A))) (c₂ * (η' / (2 * κ)) ^ 2) ≤ m₁ * (η' / (2 * A)) :=
+          min_le_left _ _
+      _ ≤ P * n ^ 2 + Q * v ^ 2 + c₂ * x ^ 2 := by linarith
+  · push Not at hcase
+    have h1 : η' / (2 * κ) ≤ x := by
+      rw [div_le_iff₀ (by positivity)]; linarith
+    have h2 : (η' / (2 * κ)) ^ 2 ≤ x ^ 2 := pow_le_pow_left₀ (by positivity) h1 2
+    have h3 := mul_le_mul_of_nonneg_left h2 hc₂.le
+    calc min (m₁ * (η' / (2 * A))) (c₂ * (η' / (2 * κ)) ^ 2) ≤ c₂ * (η' / (2 * κ)) ^ 2 :=
+          min_le_right _ _
+      _ ≤ P * n ^ 2 + Q * v ^ 2 + c₂ * x ^ 2 := by nlinarith
+
+-- If `(a - a')² + (b - b')² + (c - c')² < ε²` with `ε > 0`, the sup distance of the triples is
+-- less than `ε`.
+private theorem dist_lt_of_sq_sum_lt {a b c a' b' c' ε : ℝ} (hε : 0 < ε)
+    (h : (a - a') ^ 2 + (b - b') ^ 2 + (c - c') ^ 2 < ε ^ 2) :
+    dist (a, b, c) (a', b', c') < ε := by
+  have h1 : |a - a'| < ε := abs_lt_of_sq_lt_sq (by nlinarith [sq_nonneg (b - b'), sq_nonneg (c - c')]) hε.le
+  have h2 : |b - b'| < ε := abs_lt_of_sq_lt_sq (by nlinarith [sq_nonneg (a - a'), sq_nonneg (c - c')]) hε.le
+  have h3 : |c - c'| < ε := abs_lt_of_sq_lt_sq (by nlinarith [sq_nonneg (a - a'), sq_nonneg (b - b')]) hε.le
+  simp only [Prod.dist_eq, Real.dist_eq]
+  exact max_lt h1 (max_lt h2 h3)
+
+-- Under `NoAdherenceHyp`, `(S₀, I₀, 0)` attracts every solution of the model without
+-- vaccination with `x(0) ≥ 0` that starts close enough to it.
+private theorem noAdherence_attracting {β γ μ δ p ξ c S₀ I₀ : ℝ}
+    (H : NoAdherenceHyp β γ μ δ p ξ c S₀ I₀) :
+    ∃ η > 0, ∀ S I x : ℝ → ℝ, IsSolution β γ μ δ p ξ c 0 0 S I x → 0 ≤ x 0 →
+      dist (S 0, I 0, x 0) (S₀, I₀, 0) < η →
+        Tendsto (fun t => (S t, I t, x t)) atTop (𝓝 (S₀, I₀, 0)) := by
+  have hβ := H.hβ; have hγ := H.hγ; have hξ := H.hξ; have hS₀ := H.hS₀; have hI₀ := H.hI₀
+  have hm := H.hm
+  have hq : 0 < 1 - p := by linarith [H.hp1]
+  obtain ⟨η, hη, hstay⟩ :=
+    noAdherence_lyapunovStable H (trapRadius p S₀ I₀) (trapRadius_pos H.hp1 hS₀ hI₀)
+  refine ⟨η, hη, fun S I x hsol hx0 hd0 => ?_⟩
+  have hin := hstay S I x hsol hx0 hd0
+  have hxt : ∀ t, 0 ≤ t → 0 ≤ x t := fun t ht => hsol.adherence_nonneg hx0 ht
+  set κ := γ * S₀ / (ξ * β) with hκdef
+  have hκ : 0 < κ := by positivity
+  set a := γ / (2 * β * I₀) with hadef
+  have ha : 0 < a := by positivity
+  set c₀ := min (1 / 4) (a / 3) with hc₀def
+  have hc₀ : 0 < c₀ := lt_min (by norm_num) (by positivity)
+  set c₂ := γ * (1 - p) ^ 2 * S₀ * I₀ / 8 with hc₂def
+  have hc₂ : 0 < c₂ := by positivity
+  set W : ℝ → ℝ := fun t => lyap β γ ξ S₀ I₀ (S t) (I t) (x t) with hWdef
+  set B : ℝ → ℝ := fun t => (μ + δ) * (S t + I t - S₀ - I₀) ^ 2 + γ / 2 * (I t - I₀) ^ 2 +
+    c₂ * x t ^ 2 with hBdef
+  have hWd : ∀ t, 0 ≤ t → HasDerivAt W (lyapDeriv β γ μ δ p ξ c S₀ I₀ (S t) (I t) (x t)) t :=
+    fun t ht => hsol.hasDerivAt_lyap ht
+  have hdec : ∀ t, 0 ≤ t → lyapDeriv β γ μ δ p ξ c S₀ I₀ (S t) (I t) (x t) ≤ -B t :=
+    fun t ht => lyapDeriv_le_of_dist H (hxt t ht) (hin t ht)
+  have hB0 : ∀ t, 0 ≤ B t := fun t => by
+    simp only [hBdef]; positivity
+  have hxle : ∀ t, 0 ≤ t → x t ≤ 1 := fun t ht => by
+    have h1 := (abs_sub_le_dist (S t) (I t) (x t) S₀ I₀ 0).2.2
+    rw [sub_zero, abs_of_nonneg (hxt t ht)] at h1
+    have h2 : trapRadius p S₀ I₀ ≤ 1 / 2 := min_le_left _ _
+    linarith [hin t ht]
+  -- `W` is nonincreasing from any time `T ≥ 0` on
+  have hmono : ∀ T, 0 ≤ T → ∀ t, T ≤ t → W t ≤ W T := by
+    intro T hT t hTt
+    have := le_exp_mul_of_hasDerivWithinAt_Ici (u := fun s => W (T + s))
+      (u' := fun s => lyapDeriv β γ μ δ p ξ c S₀ I₀ (S (T + s)) (I (T + s)) (x (T + s)))
+      (a := 0)
+      (fun s hs => (HasDerivAt.comp_const_add T s (hWd (T + s) (by linarith))).hasDerivWithinAt)
+      (fun s hs => by linarith [hdec (T + s) (by linarith), hB0 (T + s)])
+      (show 0 ≤ t - T by linarith)
+    simp only [neg_zero, zero_mul, exp_zero, one_mul, add_sub_cancel, add_zero] at this
+    exact this
+  rw [Metric.tendsto_atTop]
+  intro ε hε
+  set c₃ := min c₀ κ with hc₃def
+  have hc₃ : 0 < c₃ := lt_min hc₀ hκ
+  set η' := c₃ * ε ^ 2 with hη'def
+  have hη' : 0 < η' := by positivity
+  set lam := min (min (μ + δ) (γ / 2) * (η' / (2 * max (1 / 2) a)))
+    (c₂ * (η' / (2 * κ)) ^ 2) with hlamdef
+  have hlam : 0 < lam := by
+    have : 0 < max (1 / 2 : ℝ) a := lt_max_of_lt_left (by norm_num)
+    exact lt_min (mul_pos (lt_min hm (by linarith)) (by positivity)) (by positivity)
+  -- while `W ≥ η'`, `B ≥ lam`
+  have hBlow : ∀ t, η' ≤ W t → lam ≤ B t := fun t hWt =>
+    min_le_of_le_lyap (le_max_left _ _) (le_max_right _ _) hκ hc₂ hη'
+      (lt_min hm (by linarith)) (min_le_left _ _) (min_le_right _ _) hWt
+  -- so `W` drops below `η'` at some time
+  obtain ⟨T, hT, hWT⟩ : ∃ T, 0 ≤ T ∧ W T < η' := by
+    by_contra hcon
+    push Not at hcon
+    have hlin : ∀ t, 0 ≤ t → W t + lam * t ≤ W 0 := by
+      intro t ht
+      have := le_exp_mul_of_hasDerivWithinAt_Ici (u := fun s => W s + lam * s)
+        (u' := fun s => lyapDeriv β γ μ δ p ξ c S₀ I₀ (S s) (I s) (x s) + lam) (a := 0)
+        (fun s hs => (((hWd s hs).add ((hasDerivAt_id s).const_mul lam)).congr_deriv
+          (by simp)).hasDerivWithinAt)
+        (fun s hs => by linarith [hdec s hs, hBlow s (hcon s hs)]) ht
+      simpa using this
+    have hW0 : 0 ≤ W 0 := by
+      have h1 := lyap_ge (ξ := ξ) (S₀ := S₀) (S := S 0) (I := I 0) (x := x 0) hβ hγ.le hI₀
+      have h2 : 0 ≤ c₀ * ((S 0 - S₀) ^ 2 + (I 0 - I₀) ^ 2) := by positivity
+      have h3 : 0 ≤ κ * x 0 := mul_nonneg hκ.le hx0
+      simp only [hWdef]; linarith
+    set t₀ := W 0 / lam + 1 with ht₀def
+    have ht₀ : 0 ≤ t₀ := by positivity
+    have h1 := hlin t₀ ht₀
+    have h2 := hcon t₀ ht₀
+    have h3 : lam * t₀ = W 0 + lam := by
+      rw [ht₀def]; field_simp
+    linarith
+  refine ⟨T, fun t ht => ?_⟩
+  have htT : T ≤ t := ht
+  have ht0 : 0 ≤ t := hT.trans htT
+  have hWt : W t < c₃ * ε ^ 2 := (hmono T hT t htT).trans_lt hWT
+  have hlow := lyap_ge (ξ := ξ) (S₀ := S₀) (S := S t) (I := I t) (x := x t) hβ hγ.le hI₀
+  have hx2 : κ * x t ^ 2 ≤ κ * x t := by
+    have : x t ^ 2 ≤ x t := by
+      rw [sq]; simpa using mul_le_mul_of_nonneg_right (hxle t ht0) (hxt t ht0)
+    exact mul_le_mul_of_nonneg_left this hκ.le
+  have e1 : c₃ * ((S t - S₀) ^ 2 + (I t - I₀) ^ 2) ≤ c₀ * ((S t - S₀) ^ 2 + (I t - I₀) ^ 2) :=
+    mul_le_mul_of_nonneg_right (min_le_left _ _) (by positivity)
+  have e2 : c₃ * x t ^ 2 ≤ κ * x t ^ 2 :=
+    mul_le_mul_of_nonneg_right (min_le_right _ _) (sq_nonneg _)
+  have hsum : c₃ * ((S t - S₀) ^ 2 + (I t - I₀) ^ 2 + (x t - 0) ^ 2) < c₃ * ε ^ 2 := by
+    simp only [hWdef] at hWt
+    rw [sub_zero]
+    linarith
+  exact dist_lt_of_sq_sum_lt hε (lt_of_mul_lt_mul_left hsum hc₃.le)
 
 end Domains.Biology.Epidemiology.NPIAdherence
