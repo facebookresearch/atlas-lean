@@ -149,8 +149,8 @@ theorem econ_bisection (u v : ℕ → ℝ)
 /-- The same economy through the **aggregate-sign** generalization of Osborne and Rubinstein,
 Proposition 10.2: strict signs of *aggregate* first-good excess demand at `1/2` and `2`, and
 continuity of each selection at all positive prices, give an equilibrium strictly between, which
-is `(1, 1)` up to positive rescaling. With corner endowments the source's individual signs fail
-(`econ_not_individual_signs`), so the source form does not apply to this economy. -/
+is `(1, 1)` up to positive rescaling. At the low endpoint one corner-endowed consumer's excess
+demand is negative (`econ_not_individual_signs`), so this example uses the aggregate signs. -/
 theorem econ_signChange :
     ∃ c, 1 / 2 < c ∧ c < 2 ∧ econ.IsWalrasianEquilibrium (normalizedPrice c) (sel c) ∧
       ∀ t : ℝ, 0 < t → econ.IsWalrasianEquilibrium (t • normalizedPrice c) (sel c) := by
