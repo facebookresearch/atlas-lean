@@ -114,9 +114,9 @@ private theorem range_univ :
 
 private theorem pivot_eq (v : Fin 2 → Fin 3 → ℝ) :
     rangeClarkePivot range 1 v = max (VCG.othersWelfare v 1 0) (VCG.othersWelfare v 1 1) := by
-  unfold rangeClarkePivot
+  unfold rangeClarkePivot VCG.clarkePivot
   rw [Finset.sup'_congr (Finset.univ_nonempty) range_univ (fun _ _ ↦ rfl)]
-  simp [first, second]
+  simp [first, second, restrictProfile, VCG.othersWelfare]
 
 private theorem others_truth :
     VCG.othersWelfare truth 1 0 = 4 ∧ VCG.othersWelfare truth 1 1 = 0 := by
