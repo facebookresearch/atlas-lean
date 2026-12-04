@@ -21,6 +21,11 @@ import Mathlib.Tactic.FinCases
   (heads, true) and (tails, false); with the cell split by coin face, a contingent plan does.
 * The entry tree as an extensive form: information labels are tree positions, strategic
   payoffs of complete plans are the tree outcomes, and every cell is a single occurrence.
+* A tree profile that stays out but prescribes an action at the unreached incumbent node: its
+  complete plan reads both actions, reading back recovers it, and the off-path prescription
+  changes the plan and the profile but not the payoff law.
+* A non-root decision of a relabelled subtree is transported back along its action path, and
+  its label loses exactly the root prefix.
 -/
 
 open MathlibExt.GameTheory ExtensiveFormGame
@@ -116,9 +121,13 @@ example : splitCoin.pureDistribution contingent (splitLeaf 0 true) = 2⁻¹ ∧
 
 /-! ## The entry tree as an extensive form -/
 
-private def entryTree : PerfectInfoGame (Fin 2) :=
-  .node 0 (n := 1) ![PerfectInfoGame.leaf ![1, 3],
-    PerfectInfoGame.node 1 (n := 1) ![PerfectInfoGame.leaf ![0, 0], PerfectInfoGame.leaf ![2, 1]]]
+private def incChild : Fin (1 + 1) → PerfectInfoGame (Fin 2) :=
+  ![PerfectInfoGame.leaf ![0, 0], PerfectInfoGame.leaf ![2, 1]]
+
+private def rootChild : Fin (1 + 1) → PerfectInfoGame (Fin 2) :=
+  ![PerfectInfoGame.leaf ![1, 3], PerfectInfoGame.node 1 incChild]
+
+private def entryTree : PerfectInfoGame (Fin 2) := .node 0 rootChild
 
 -- Information labels are positions of the tree.
 example : entryTree.toExtensiveForm.rootLabel = some ⟨0, none⟩ := rfl
@@ -140,6 +149,92 @@ example : entryTree.toExtensiveForm.IsPerfectInformation :=
 
 example : entryTree.toExtensiveForm.IsSubgameRoot (some ⟨1, none⟩) :=
   PerfectInfoGame.isSubgameRoot_toExtensiveForm _ _
+
+/-! ## From tree profiles to complete plans -/
+
+private def incSub : ∀ k, PerfectInfoGame.Profile (incChild k)
+  | 0 => .leaf ![0, 0]
+  | 1 => .leaf ![2, 1]
+
+private def rootSub (b : Fin 2) : ∀ k, PerfectInfoGame.Profile (rootChild k)
+  | 0 => .leaf ![1, 3]
+  | 1 => .node 1 incChild b incSub
+
+/-- The entrant stays out (action `0`); the incumbent's unreached decision prescribes `b`. -/
+private def outThen (b : Fin 2) : PerfectInfoGame.Profile entryTree :=
+  .node 0 rootChild 0 (rootSub b)
+
+/-- The incumbent's position: action `1` at the root, then the incumbent's own node. -/
+private def incPos : entryTree.Position := some ⟨1, none⟩
+
+-- The converted plan reads the root action and the unreached incumbent's prescription.
+example : (outThen 1).toPlan 0 none = 0 := rfl
+example : (outThen 1).toPlan 1 incPos = 1 := rfl
+
+-- Reading the plan back recovers the profile, off-path prescription included.
+example : PerfectInfoGame.Profile.ofPlan entryTree (outThen 1).toPlan = outThen 1 :=
+  PerfectInfoGame.Profile.ofPlan_toPlan _
+
+-- The point mass sits at the payoff vector of staying out.
+example : entryTree.toExtensiveForm.payoffLaw (outThen 1).toPlan = PMF.pure ![1, 3] :=
+  PerfectInfoGame.payoffLaw_toExtensiveForm_toPlan _
+
+-- The two off-path prescriptions give the same payoff law but different plans and profiles.
+example : entryTree.toExtensiveForm.payoffLaw (outThen 0).toPlan =
+    entryTree.toExtensiveForm.payoffLaw (outThen 1).toPlan := by
+  rw [PerfectInfoGame.payoffLaw_toExtensiveForm_toPlan,
+    PerfectInfoGame.payoffLaw_toExtensiveForm_toPlan]
+  rfl
+
+example : (outThen 0).toPlan ≠ (outThen 1).toPlan := fun h =>
+  absurd (congrFun (congrFun h 1) incPos) (by decide)
+
+example : outThen 0 ≠ outThen 1 := fun h =>
+  absurd (congrFun (congrFun (congrArg PerfectInfoGame.Profile.toPlan h) 1) incPos) (by decide)
+
+/-! ## Transporting a non-root occurrence back through relabelling -/
+
+private def lastChild : Fin (1 + 1) → PerfectInfoGame (Fin 2) :=
+  ![PerfectInfoGame.leaf ![1, 0], PerfectInfoGame.leaf ![0, 1]]
+
+private def midChild : Fin (1 + 1) → PerfectInfoGame (Fin 2) :=
+  ![PerfectInfoGame.leaf ![0, 0], PerfectInfoGame.node 0 lastChild]
+
+private def deepChild : Fin (1 + 1) → PerfectInfoGame (Fin 2) :=
+  ![PerfectInfoGame.leaf ![1, 1], PerfectInfoGame.node 1 midChild]
+
+private def deepTree : PerfectInfoGame (Fin 2) := .node 0 deepChild
+
+/-- The subtree after action `1` at the root, and its positions placed in the whole tree. -/
+private abbrev deepSub : PerfectInfoGame (Fin 2) := .node 1 midChild
+
+private abbrev deepPrefix : ∀ _ : Fin 2, deepSub.Position → deepTree.Position :=
+  fun _ p => some ⟨1, p⟩
+
+/-- Player 0's last decision, as an occurrence of the relabelled subtree. -/
+private def lastOcc :
+    (deepSub.toExtensiveForm.relabel (A' := deepTree.Act) deepPrefix).Occurrence :=
+  some ⟨1, none⟩
+
+-- The occurrence is transported along the same action path.
+example :
+    unrelabelOcc (A' := deepTree.Act) deepPrefix deepSub.toExtensiveForm lastOcc = some ⟨1, none⟩ :=
+  rfl
+
+-- Its label in the relabelled subtree is its position in the whole tree; after transport the
+-- label is the position inside the subtree, and the two differ exactly by the root prefix.
+example : ((deepSub.toExtensiveForm.relabel (A' := deepTree.Act) deepPrefix).subtreeAt
+    lastOcc).rootLabel = some ⟨0, some ⟨1, some ⟨1, none⟩⟩⟩ := rfl
+
+example : (deepSub.toExtensiveForm.subtreeAt
+    (unrelabelOcc (A' := deepTree.Act) deepPrefix deepSub.toExtensiveForm lastOcc)).rootLabel =
+      some ⟨0, some ⟨1, none⟩⟩ := rfl
+
+example : ((deepSub.toExtensiveForm.relabel (A' := deepTree.Act) deepPrefix).subtreeAt
+    lastOcc).rootLabel =
+      (deepSub.toExtensiveForm.subtreeAt (unrelabelOcc (A' := deepTree.Act) deepPrefix
+        deepSub.toExtensiveForm lastOcc)).rootLabel.map fun x => ⟨x.1, deepPrefix x.1 x.2⟩ :=
+  rootLabel_subtreeAt_relabel (A' := deepTree.Act) deepPrefix deepSub.toExtensiveForm lastOcc
 
 end ExtensiveFormPerfectInfoTests
 
