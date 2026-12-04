@@ -26,12 +26,14 @@ import Mathlib.Tactic.IntervalCases
   derived one also at `0`, and the mixed ones at every frequency.
 * `mutationEpoch` is evaluated on three trajectories over three epochs: one positive beyond the
   last epoch, one with a negative frequency, and one positive in all three epochs.
-* `treeLikelihood D 2` is evaluated with `i^* = 1` and with `i^* = 0`.
+* `treeLikelihood D 2` is evaluated with `i^* = 1` and with `i^* = 0`, and `treeLikelihood D 1`
+  with `X = 0`.
 * The frequency states are `0` (frequency `0`) and `1` (frequency `3/5`). Both trajectory
   chains start with the law `(1/4, 3/4)` and change their transition weights after epoch `0`:
   `chain` moves from state `0` to state `1` with weight `5/7` at epoch `0`, and `absorbing`
-  never does. `AbsenceAbsorbing` holds for `absorbing` and fails for `chain` and for a chain with
-  a negative weight on that move.
+  never does. `AbsenceAbsorbing` holds for `absorbing` and fails for `chain`, for a chain with a
+  negative weight on that move, for two chains that make that move only at epoch `0` or only
+  from epoch `1` on, and for `chain` with the frequency of state `0` set to `-1/5`.
 * For `chain`: frequency paths, trajectory probabilities over two and three epochs, the step
   weights of epoch `0`, the messages `b₁`, `f₁`, `f₀` over two epochs and `f₁` over three
   epochs, and, by brute force over the four trajectories of two epochs, the likelihood and the
@@ -291,8 +293,9 @@ example : freqPath freq ![1, 0] 0 = 3 / 5 ∧ freqPath freq ![1, 0] 1 = 0 ∧
     freqPath freq ![1, 0] 2 = 0 := by
   simp [freqPath, freq]
 
-/-- Along the states `(1, 1)` the frequency of the last epoch is `3/5`. -/
-example : freqPath freq ![1, 1] 1 = 3 / 5 := by
+/-- Along the states `(1, 1)` the frequency of the last epoch is `3/5`, and after the last epoch
+it is `0`, not the frequency of the last state. -/
+example : freqPath freq ![1, 1] 1 = 3 / 5 ∧ freqPath freq ![1, 1] 2 = 0 := by
   simp [freqPath, freq]
 
 /-- `P(X = (0, 1)) = 1/4 · 5/7`. -/
@@ -382,6 +385,30 @@ example : ¬ AbsenceAbsorbing freq
   have := h 0 0 1 (by norm_num [freq]) (by norm_num [freq])
   norm_num at this
 
+/-- A chain that breaks the hypothesis only from epoch `1` on: from the absent state it moves to
+the present one with weight `0` at epoch `0` and `5/8` at epoch `1`. -/
+example : ¬ AbsenceAbsorbing freq
+    ⟨![1 / 4, 3 / 4], fun i => if i = 0 then ![![2 / 7, 0], ![1 / 3, 2 / 3]]
+      else ![![3 / 8, 5 / 8], ![2 / 9, 7 / 9]]⟩ := by
+  intro h
+  have := h 1 0 1 (by norm_num [freq]) (by norm_num [freq])
+  norm_num at this
+
+/-- A chain that breaks the hypothesis only at epoch `0`. -/
+example : ¬ AbsenceAbsorbing freq
+    ⟨![1 / 4, 3 / 4], fun i => if i = 0 then ![![2 / 7, 5 / 7], ![1 / 3, 2 / 3]]
+      else ![![3 / 8, 0], ![2 / 9, 7 / 9]]⟩ := by
+  intro h
+  have := h 0 0 1 (by norm_num [freq]) (by norm_num [freq])
+  norm_num at this
+
+/-- A state of negative frequency counts as absent: with frequencies `(-1/5, 3/5)`, the move of
+`chain` from state `0` to state `1` breaks the hypothesis. -/
+example : ¬ AbsenceAbsorbing ![-1 / 5, 3 / 5] chain := by
+  intro h
+  have := h 0 0 1 (by norm_num) (by norm_num)
+  norm_num [chain] at this
+
 /-- The derived factor of epoch `1` at `x = 3/5`: one lineage stays one. -/
 theorem der_one : D.classFactor .der 1 (3 / 5) = 1 := by
   rw [LineageData.classFactor]
@@ -413,6 +440,16 @@ example : forwardMsg D freq chain 2 1 1 = 2 / 9 * mix₁ + 7 / 9 * Real.exp (-(5
   rw [Fin.sum_univ_two, mix_two, mix_two]
   simp only [stepWeight, chain, freq]
   norm_num [der_one, anc_one, mix_one]
+
+/-- Over one epoch with `X = 0`, `i^* = 0` and `P(C | X, N)` is the mixed factor of epoch `0` alone
+(the mixed factor of epoch `1` is not `1`). -/
+example : treeLikelihood D 1 (fun _ => 0) = mix₀ := by
+  have hm : mutationEpoch 1 (fun _ => (0 : ℝ)) = 0 := by
+    simp [mutationEpoch]
+  rw [treeLikelihood, hm]
+  simp only [Finset.range_zero, Finset.prod_empty, one_mul, show Finset.Ico 0 1 = {0} by decide,
+    Finset.prod_singleton]
+  exact mix_zero 0
 
 /-! ### The likelihood and the posterior, by brute force over the four trajectories -/
 
