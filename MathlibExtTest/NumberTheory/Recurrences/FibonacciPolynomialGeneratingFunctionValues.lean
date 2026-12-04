@@ -101,9 +101,10 @@ example :
   apply (lucasPolyGenFun_mem_intPoly_iff (a := 4) (b := 2)
     (by decide) (by decide) (by decide) (-RatFunc.X)).2
   refine Or.inl ⟨0, Or.inr (Or.inr ?_)⟩
-  have h4 : (ι (C (4 : ℤ) * X) : RatFunc ℚ) = 4 * RatFunc.X := by
-    rw [Polynomial.map_mul, Polynomial.map_C, Polynomial.map_X, eq_intCast, Int.cast_ofNat,
-      map_mul, RatFunc.algebraMap_C, ← RatFunc.algebraMap_eq_C, map_ofNat, RatFunc.algebraMap_X]
+  have h4 : (ι (C ((4 : ℕ) : ℤ) * X) : RatFunc ℚ) = 4 * RatFunc.X := by
+    rw [Nat.cast_ofNat, Polynomial.map_mul, Polynomial.map_C, Polynomial.map_X, eq_intCast,
+      Int.cast_ofNat, map_mul, RatFunc.algebraMap_C, ← RatFunc.algebraMap_eq_C, map_ofNat,
+      RatFunc.algebraMap_X]
   have h2_int : (ι (2 : ℤ[X]) : RatFunc ℚ) = 2 := by rw [Polynomial.map_ofNat, map_ofNat]
   have hden2 : ((2 : ℕ) : RatFunc ℚ) * (2 : RatFunc ℚ) ≠ 0 :=
     mul_ne_zero (Nat.cast_ne_zero.mpr (by decide)) two_ne_zero
