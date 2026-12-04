@@ -13,6 +13,7 @@
 - [Weighted Davenport constant of abelian $p$-groups, non-divisible case](weighted-davenport-pi-zmod-prime-pow-of-2.md)
 - [Weighted Davenport constant of $(\mathbb{Z}/p^e\mathbb{Z})^r$](weighted-davenport-pi-zmod-prime-pow-con.md)
 - [Unit-weighted zero-sum constants of $\mathbb{Z}_n$](unit-weighted-zero-sum-constants.md)
+- [Sum of two scaled squares over an odd prime field](exists-scaled-squares-add-eq.md)
 - [Quadratic-residue-weighted zero-sum constants modulo a prime](quadratic-residue-weighted-zero-sum-cons.md)
 - [Product lower bound for the consecutive weighted zero-sum constant](consecutive-constant-mul-le.md)
 - [Lower bound for the weighted Davenport constant of a product modulus](davenport-constant-add-le.md)
