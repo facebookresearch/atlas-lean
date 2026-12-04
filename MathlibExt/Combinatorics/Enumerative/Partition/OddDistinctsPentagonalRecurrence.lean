@@ -19,7 +19,7 @@ import Mathlib.NumberTheory.ModularForms.QExpansion
 import Mathlib.RingTheory.PowerSeries.Expand
 import Mathlib.RingTheory.PowerSeries.NoZeroDivisors
 import MathlibExt.Analysis.SpecialFunctions.JacobiTripleProduct
-import MathlibExt.Combinatorics.Enumerative.Partition.QEulerProduct
+public import MathlibExt.Combinatorics.Enumerative.Partition.QEulerProduct
 import MathlibExt.NumberTheory.ModularForms.QParamProduct
 
 /-!
@@ -638,8 +638,12 @@ private lemma hasProd_qEulerProduct (k : ℕ) (hk : k ≠ 0) :
     ring_nf
   exact hm.hasProd
 
-/-- `D f₁ f₄ = f₂²`, from `(1 + q^{2k+1}) (1 - q^{2k+1}) = 1 - q^{4k+2}`. -/
-private lemma formal_D : Dser * (qEulerProduct 1 * qEulerProduct 4) = qEulerProduct 2 ^ 2 := by
+/-- **Euler quotient for the distinct odd-part product.** If `D` is the coefficientwise
+product of `1 + X^(2*k+1)` over natural numbers `k` and `fₖ` is the `k`th Euler product,
+then `D * (f₁ * f₄) = f₂^2`. -/
+public lemma _root_.MetaMathlibExt.oddDistinctParts_mul_euler {D : ℤ⟦X⟧}
+    (hD : HasProd (fun k : ℕ => (1 : ℤ⟦X⟧) + X ^ (2 * k + 1)) D) :
+    D * (qEulerProduct 1 * qEulerProduct 4) = qEulerProduct 2 ^ 2 := by
   have hO := (multipliable_one_sub_X_pow_lin 2 1 two_ne_zero).hasProd
   have hO₂ := (multipliable_one_sub_X_pow_lin 4 2 (by norm_num)).hasProd
   set O := ∏' k : ℕ, ((1 : ℤ⟦X⟧) - X ^ (2 * k + 1))
@@ -654,11 +658,14 @@ private lemma formal_D : Dser * (qEulerProduct 1 * qEulerProduct 4) = qEulerProd
       (hO₂.congr_fun fun k => by ring_nf)
       ((hasProd_qEulerProduct 4 (by norm_num)).congr_fun fun k => by ring_nf)
     exact hs.unique (hasProd_qEulerProduct 2 two_ne_zero)
-  have h3 : Dser * O = O₂ := (hasProd_Dser.mul hO).unique (hO₂.congr_fun fun k => by ring)
-  calc Dser * (qEulerProduct 1 * qEulerProduct 4)
-      = (Dser * O) * qEulerProduct 2 * qEulerProduct 4 := by rw [← h1]; ring
+  have h3 : D * O = O₂ := (hD.mul hO).unique (hO₂.congr_fun fun k => by ring)
+  calc D * (qEulerProduct 1 * qEulerProduct 4)
+      = (D * O) * qEulerProduct 2 * qEulerProduct 4 := by rw [← h1]; ring
     _ = qEulerProduct 2 * (O₂ * qEulerProduct 4) := by rw [h3]; ring
     _ = qEulerProduct 2 ^ 2 := by rw [h2]; ring
+
+private lemma formal_D : Dser * (qEulerProduct 1 * qEulerProduct 4) = qEulerProduct 2 ^ 2 :=
+  oddDistinctParts_mul_euler hasProd_Dser
 
 /-! ### Reading off coefficients -/
 

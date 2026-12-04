@@ -27,3 +27,7 @@ operator of a linear time-varying system.
 - [Discrete-time state-space trajectories](discrete-time-state-space-trajectories/README.md)
 - [SISO bridge for state-space coefficients](siso-bridge-for-state-space-coefficients/README.md)
 - [LTV homogeneous transition operator](ltv-homogeneous-transition-operator/README.md)
+
+## Laplace transform of the matrix exponential and of a linear system's state
+
+- [State Response](state-response.md)

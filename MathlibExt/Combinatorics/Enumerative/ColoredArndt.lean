@@ -307,6 +307,44 @@ public theorem coloredArndtGF_mul :
     (1 - X) ^ 4 * (1 + X) ^ 3 * h + coloredArndtGF * C Polynomial.X ^ 2 * pair_mul +
       C Polynomial.X * (1 - X) ^ 2 * (1 + X) ^ 3 * single_mul
 
+/-- **Two-step recurrence for fixed-length colored Arndt series.** Let $C_k(x)$ be the
+formal power series over $\mathbb{Z}$ whose coefficient of $x^n$ counts colored Arndt
+compositions of $n$ with $k$ parts. The empty composition gives $C_0 = 1$, and the singleton
+series satisfies $C_1(x)(1-x)^2 = x$. Removing the initial descending pair gives, for every $k$,
+$$C_{k+2}(x)(1-x)^4(1+x)^3 = x^3(x^2+x+2) C_k(x).$$
+
+These are the pair and singleton factors in Theorem 19 of Nadji, Ahmia, Checa, and Ramírez,
+*Arndt Compositions with Restricted Parts, Palindromes, and Colored Variants*, Journal of
+Integer Sequences 28 (2025), Article 25.3.6. -/
+public theorem coloredArndt_parts_recurrence :
+    let C : ℕ → PowerSeries ℤ := fun k ↦ mk fun n ↦ (coloredArndtCount n k : ℤ)
+    C 0 = 1 ∧ C 1 * (1 - X) ^ 2 = X ∧
+      ∀ k, C (k + 2) * ((1 - X) ^ 4 * (1 + X) ^ 3) = X ^ 3 * (X ^ 2 + X + 2) * C k := by
+  let toInt := PowerSeries.map (Polynomial.constantCoeff (R := ℤ))
+  refine ⟨?_, ?_, ?_⟩
+  · ext n
+    simp [count_zero, coeff_one, Nat.cast_ite]
+  · have hs : (mk fun n ↦ (coloredArndtCount n 1 : ℤ)) = toInt singleSeries := by
+      ext n
+      simp [count_one, singleSeries, coeff_map, toInt]
+    dsimp only
+    rw [hs]
+    simpa only [toInt, map_mul, map_sub, map_one, map_pow, map_X] using
+      congrArg toInt single_mul
+  · intro k
+    have hc : (mk fun n ↦ (coloredArndtCount n (k + 2) : ℤ)) =
+        toInt pairSeries * (mk fun n ↦ (coloredArndtCount n k : ℤ)) := by
+      ext n
+      simp [count_pair, coeff_mul, pairSeries, coeff_map, Nat.cast_sum, Nat.cast_mul, toInt]
+    have hp := congrArg toInt pair_mul
+    simp only [toInt, map_mul, map_sub, map_add, map_one, map_ofNat, map_pow, map_X] at hp
+    dsimp only
+    rw [hc]
+    calc
+      _ = (toInt pairSeries * ((1 - X) ^ 4 * (1 + X) ^ 3)) *
+          (mk fun n ↦ (coloredArndtCount n k : ℤ)) := by ac_rfl
+      _ = _ := by rw [hp]; ac_rfl
+
 end
 
 end MetaMathlibExt

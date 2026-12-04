@@ -141,16 +141,6 @@ public theorem_wanted partition_composition_sum_modEq_zero (l : ℕ) (hl : l.Pri
     (∑ a ∈ Finset.Nat.antidiagonalTuple (l - 3) n,
         ∏ i, (Fintype.card (Nat.Partition (a i)) : ℤ)) ≡ 0 [ZMOD l]
 
-/-- **Ramanujan's congruence modulo $7$.** Let $\tau(n) = \tau_{24}(n)$ be Ramanujan's tau
-function, the generalized tau function with $k = 24$. For every positive integer $n$,
-$\tau(7n) \equiv 0 \pmod 7$.
-
-Source: S. Sriram and A. David Christopher, *Congruences Relating Regular Partition Functions, a
-Generalized Tau Function, and Partition Function Weighted Composition Sums*, INTEGERS 24 (2024),
-Article A39, Corollary 8 (`integers-2024-A39-cor-8`). -/
-public theorem_wanted ramanujanTau_seven_mul_modEq_zero (n : ℕ) (hn : 0 < n) :
-    generalizedTau 24 (7 * n) ≡ 0 [ZMOD 7]
-
 /-- **Ramanujan's tau function modulo divisors of $24$.** Let $\tau(n) = \tau_{24}(n)$ be
 Ramanujan's tau function, the generalized tau function with $k = 24$. For every integer
 $m \ge 0$: $\tau(24m + r + 1) \equiv 0 \pmod{24}$ for $r \in \{1, 5, 7, 11, 13, 17, 19, 23\}$;

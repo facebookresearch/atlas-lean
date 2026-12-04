@@ -285,35 +285,39 @@ private theorem wave_shift (z : ℂ) (k ν x t u y : ℝ) :
   push_cast
   ring
 
-private theorem current_wave (J : ℝ → ℝ) (he : Function.Even J) (ν : ℝ) (z : ℂ) (k x t : ℝ) :
-    current J ν (wave z k) x t = wave z k (x, t) * symbol J ν z k := by
-  rw [← symbol_neg J he, symbol, current, ← integral_const_mul]
-  apply integral_congr_ae
-  filter_upwards with y
+/-- The current integrand of a plane wave at displacement `y` is the wave at `(x, t)` times the
+integrand of `symbol` at wave number `-k`. -/
+private theorem wave_current_integrand (J : ℝ → ℝ) (z : ℂ) (k ν x t y : ℝ) :
+    (J y : ℂ) * wave z k (x + y, t - |y| / ν) = wave z k (x, t) *
+      ((J y : ℂ) * Complex.exp (-z * (|y| / ν : ℝ) - Complex.I * (-k : ℝ) * y)) := by
   have h := wave_shift z k ν x t 0 y
   simp only [sub_zero, Complex.ofReal_zero, mul_zero, Complex.exp_zero, mul_one] at h
   rw [h]
-  change (J y : ℂ) * _ = _
+  ring
+
+private theorem current_wave (J : ℝ → ℝ) (he : Function.Even J) (ν : ℝ) (z : ℂ) (k x t : ℝ) :
+    current J ν (wave z k) x t = wave z k (x, t) * symbol J ν z k := by
+  rw [← symbol_neg J he, symbol, current, ← integral_const_mul]
+  exact integral_congr_ae (Eventually.of_forall fun y ↦ wave_current_integrand J z k ν x t y)
+
+/-- The past integrand of a plane wave at lag `u` and displacement `y` is the wave at `(x, t)`
+times the lag factor `exp (-(α + z) u)` and the integrand of `symbol` at wave number `-k`. -/
+private theorem wave_past_integrand (J : ℝ → ℝ) (α : ℝ) (z : ℂ) (k ν x t u y : ℝ) :
+    ((Real.exp (-α * u) * J y : ℝ) : ℂ) * wave z k (x + y, t - u - |y| / ν) =
+      wave z k (x, t) * (Complex.exp (-((α : ℂ) + z) * u) *
+        ((J y : ℂ) * Complex.exp (-z * (|y| / ν : ℝ) - Complex.I * (-k : ℝ) * y))) := by
+  have hLag : -((α : ℂ) + z) * u = ((-α * u : ℝ) : ℂ) + -z * u := by
+    push_cast
+    ring
+  rw [wave_shift, Complex.ofReal_mul, Complex.ofReal_exp, hLag, Complex.exp_add]
   ring
 
 private theorem past_wave (J : ℝ → ℝ) (he : Function.Even J) (ν α : ℝ) (z : ℂ)
     (h : 0 < α + z.re) (k x t : ℝ) : past J α ν (wave z k) x t =
       wave z k (x, t) * ((1 / ((α : ℂ) + z)) * symbol J ν z k) := by
   rw [← symbol_neg J he, symbol, ← (lag_transform h).2, ← integral_prod_mul, ← integral_const_mul]
-  apply integral_congr_ae
-  filter_upwards with p
-  rcases p with ⟨u, y⟩
-  change ((Real.exp (-α * u) * J y : ℝ) : ℂ) * wave z k (x + y, t - u - |y| / ν) = _
-  rw [wave_shift, Complex.ofReal_mul, Complex.ofReal_exp]
-  have e : Complex.exp (-((α : ℂ) + z) * u) =
-      Complex.exp ((-α * u : ℝ) : ℂ) * Complex.exp (-z * u) := by
-    rw [← Complex.exp_add]
-    congr 1
-    push_cast
-    ring
-  dsimp only
-  rw [e]
-  ring
+  exact integral_congr_ae (Eventually.of_forall fun p ↦
+    wave_past_integrand J α z k ν x t p.1 p.2)
 
 /-- A mode has absolutely integrable delayed inputs, and its time derivative is the
 complexified variational field at every point. No dispersion relation is assumed. -/
@@ -338,20 +342,10 @@ theorem wave_inputs_integrable {J : ℝ → ℝ} (hJ : Integrable J) {α ν : �
   have hs := (symbol_bound hJ hν hz (-k)).1
   have ht := (lag_transform (α := α) (z := z) (by linarith)).1
   constructor
-  · apply (hs.const_mul (wave z k (x, t))).congr
-    filter_upwards with y
-    have h := wave_shift z k ν x t 0 y
-    simp only [sub_zero, Complex.ofReal_zero, mul_zero, Complex.exp_zero, mul_one] at h
-    rw [h]
-    ring
-  · apply ((ht.mul_prod hs).const_mul (wave z k (x, t))).congr
-    filter_upwards with p
-    rcases p with ⟨u, y⟩
-    dsimp only
-    rw [wave_shift, Complex.ofReal_mul, Complex.ofReal_exp]
-    push_cast
-    rw [show -((α : ℂ) + z) * u = -(α : ℂ) * u + -z * u by ring, Complex.exp_add]
-    ring
+  · exact (hs.const_mul (wave z k (x, t))).congr (Eventually.of_forall fun y ↦
+      (wave_current_integrand J z k ν x t y).symm)
+  · exact ((ht.mul_prod hs).const_mul (wave z k (x, t))).congr (Eventually.of_forall fun p ↦
+      (wave_past_integrand J α z k ν x t p.1 p.2).symm)
 
 private theorem wave_past_bound {z : ℂ} (hz : 0 ≤ z.re) (k t : ℝ) (p : ℝ × ℝ) (ht : p.2 ≤ t) :
     ‖wave z k p‖ ≤ Real.exp (z.re * t) := by

@@ -172,3 +172,16 @@ example : (capacityDist (catalanWords (3 * 0))).natDegree = 0 ∧
     (capacityDist (catalanWords (3 * 0 + 1))).natDegree = 0 ∧
       (capacityDist (catalanWords (3 * 0 + 2))).natDegree = 0 :=
   catalanWords_capacity_natDegree (m := 0)
+
+-- Exercise the sharp lower bound and all three length residues.
+example : (capacityDist (catalanWords 4)).leadingCoeff = 1 ∧
+    (capacityDist (catalanWords 5)).leadingCoeff = 1 ∧
+    (capacityDist (catalanWords 6)).leadingCoeff = 2 := by
+  rw [catalanWords_capacity_leadingCoeff 4 (by decide),
+    catalanWords_capacity_leadingCoeff 5 (by decide),
+    catalanWords_capacity_leadingCoeff 6 (by decide)]
+  decide
+
+-- The two distinct ridges at length six both hold three cells.
+example : wordCapacity ![1, 2, 1, 1, 1, 2] = 3 ∧
+    wordCapacity ![1, 2, 3, 1, 2, 3] = 3 := by decide

@@ -9,6 +9,7 @@ Spectral objects and spectral sequences, their pages and convergence, and the sp
 - [Actual total coordinates of an outer zero extension](actual-total-coordinates-of-an-outer-zero-extens/README.md)
 - [Canonical coordinates for partial totals](canonical-coordinates-for-partial-totals/README.md)
 - [Cokernels of partial-total inclusions](cokernels-of-partial-total-inclusions/README.md)
+- [Equality of spectral-sequence maps on later pages](equality-of-spectral-sequence-maps-on-later-page/README.md)
 - [First-coordinate partial total complexes](first-coordinate-partial-total-complexes/README.md)
 - [Graded pieces of the partial-total homology filtration](graded-pieces-of-the-partial-total-homology-filt/README.md)
 - [Homology coordinates for signed rows](homology-coordinates-for-signed-rows/README.md)
@@ -24,3 +25,5 @@ Spectral objects and spectral sequences, their pages and convergence, and the sp
 - [The zero stage of the partial-total filtration](the-zero-stage-of-the-partial-total-filtration/README.md)
 - [Uniform steps of the partial-total filtration](uniform-steps-of-the-partial-total-filtration/README.md)
 - [Spectral-sequence core for an increasing homological filtration](core-e-increasing-homological-nat.md)
+
+- [Complete and unbounded convergence comparisons](filtered-convergence-comparisons.md)
