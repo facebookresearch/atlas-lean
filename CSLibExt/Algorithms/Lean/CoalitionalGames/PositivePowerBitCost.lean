@@ -52,17 +52,19 @@ charge according to its group:
   `capped_operands_lt` (for `q > 0`) shows that their operands are below `2 q`, which is what
   justifies this width.
 
-In the countdown and subset-sum groups the charge per event is this fixed width, whatever the
-event's actual operands; only the number of events depends on the input. Following a list cell,
-reading an entry, allocating a cell and the address arithmetic behind them are not charged, nor is
-anything outside the counted events. The total `bitCharge` is at most
+So, for a list of length `n` and a quota `q`, each countdown step costs `size n` and each
+subset-sum or final event costs `size (2 q)`, whatever that event's operands are, while each
+capping comparison costs `size wⱼ + size q`, which depends on the weight `wⱼ` compared. Following
+a list cell, reading an entry, allocating a cell and the address arithmetic behind them are not
+charged, nor is anything outside the counted events. The total `bitCharge` is at most
 
 `∑ⱼ size wⱼ + n · size q + n · size n + (n + 3 + (7 n + 1) q) · size (2 q)`  (`bitCharge_le`).
 
 This is a bound on charges in a stated model, composed from the proved event counts and the
 proved operand bound, not a Turing-machine running time. It is still pseudo-polynomial: the
-factor `q` is the value of the quota, which can be as large as `2 ^ size q`; on the powers-of-two
-family the underlying procedure makes at least `2 ^ k - 1` counted events
+factor `q` is the value of the quota, and `q < 2 ^ size q`, where the largest quota of bit width
+`b ≥ 1` is `2 ^ b - 1`, so the factor can be exponential in the bit length of `q`; on the
+powers-of-two family the underlying procedure makes at least `2 ^ k - 1` counted events
 (`positivePower_time_ge_powers_of_two`). The countdown counters need their own `size n` charge:
 for `q = 1` and `n = 5` the counter `4` is not below `2 q`.
 -/
