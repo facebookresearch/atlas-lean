@@ -51,7 +51,8 @@ theorem nodup_coalitions (n : ℕ) : (coalitions n).Nodup := by
   refine (List.perm_ext_iff_of_nodup hnx hny).2 fun a => ?_
   rw [← List.mem_toFinset, hxy, List.mem_toFinset]
 
-/-- **There are `2 ^ n` coalitions of `n` players.** -/
+/-- **There are `2 ^ n` coalitions of `n` players.** For any `n : ℕ`,
+`(coalitions n).length = 2 ^ n`. -/
 theorem length_coalitions (n : ℕ) : (coalitions n).length = 2 ^ n := by
   simp [coalitions, List.length_sublists]
 
@@ -59,13 +60,14 @@ theorem toFinset_coalitions (n : ℕ) : (coalitions n).toFinset = univ := by
   ext S
   simp [mem_coalitions]
 
-/-- **A sum over the coalition list is a sum over all coalitions.** -/
+/-- **A sum over the coalition list equals the sum over all coalitions.** For any `n : ℕ` and
+`f : Finset (Fin n) → M`, `((coalitions n).map f).sum = ∑ S, f S`. -/
 theorem sum_coalitions {M : Type*} [AddCommMonoid M] (n : ℕ) (f : Finset (Fin n) → M) :
     ((coalitions n).map f).sum = ∑ S, f S := by
   rw [← List.sum_toFinset f (nodup_coalitions n), toFinset_coalitions]
 
-/-- **Exactly `2 ^ (n - 1)` coalitions contain a given player.** Adding `i` is a bijection from
-the coalitions without `i` onto those with it, and together they are all `2 ^ n` coalitions. -/
+/-- **Number of coalitions containing a fixed player.** For any player `i : Fin n`, the number of
+coalitions `S : Finset (Fin n)` with `i ∈ S` is `2 ^ (n - 1)`. -/
 theorem card_filter_mem {n : ℕ} (i : Fin n) :
     (univ.filter fun S : Finset (Fin n) => i ∈ S).card = 2 ^ (n - 1) := by
   have hbij : (univ.filter fun S : Finset (Fin n) => i ∉ S).card =

@@ -10,6 +10,7 @@ module
 
 import CSLibExt.Algorithms.Lean.CoalitionalGames.TableShapley
 import Mathlib.Data.Rat.Cast.CharZero
+import Mathlib.FieldTheory.Finite.Basic
 import Mathlib.Tactic.NormNum
 import Mathlib.Data.Fin.VecNotation
 
@@ -89,5 +90,45 @@ example : List.ofFn (shapleyFormula capstoneGame) = [2 / 3, 1 / 6, 1 / 6] := by
 /-- The bound `6 L ^ 2 + 2` for the table length `L = 2 ^ n`, at `n = 3`: `71 ≤ 386`. -/
 example : (shapleyTable (votingTable ![2, 1, 1] 3)).time ≤ 6 * (2 ^ 3) ^ 2 + 2 :=
   shapleyTable_time_le_sq _
+
+/-- Named count fixture for `n = 0`: `3 * 0 + 2 + 0 = 2` counted events and empty output. -/
+theorem emptyTable_count :
+    (shapleyTable (fun _ : Finset (Fin 0) => (0 : ℚ))).ret = [] ∧
+      (shapleyTable (fun _ : Finset (Fin 0) => (0 : ℚ))).time = 2 := by
+  decide +kernel
+
+/-- Named count fixture for `n = 1`: `3 * 1 + 2 + 1 * (2 + 3 * 1) = 10` counted events. -/
+def singletonTable (S : Finset (Fin 1)) : ℚ :=
+  if S = univ then 7 else 0
+
+theorem singletonTable_count :
+    (shapleyTable singletonTable).ret = [7] ∧ (shapleyTable singletonTable).time = 10 := by
+  decide +kernel
+
+/-- Named count fixture for `n = 2`: `3 * 2 + 2 + 2 * (4 + 3 * 2) = 28` counted events. -/
+theorem signedTable_count : (shapleyTable signedTable).time = 28 := by
+  decide +kernel
+
+local instance : Fact (Nat.Prime 2) := ⟨by decide⟩
+local instance : Fact (Nat.Prime 5) := ⟨by decide⟩
+
+/-- Characteristic-2 negative control: for `n = 2`, `(2! : ZMod 2) = 0`, so Lean's `x / 0 = 0`
+convention kills every weight and `shapleyTable` returns `[0, 0]` on the nonzero unanimity table. -/
+def unanimity2 (K : Type*) [Field K] (S : Finset (Fin 2)) : K :=
+  if S = univ then 1 else 0
+
+theorem char2_weight_killed :
+    tableWeight (ZMod 2) 2 1 = 0 ∧ tableWeight (ZMod 2) 2 2 = 0 := by
+  decide +kernel
+
+theorem char2_shapleyTable_zero :
+    (shapleyTable (unanimity2 (ZMod 2))).ret = [0, 0] := by
+  decide +kernel
+
+/-- Positive characteristic where `n! ≠ 0`: in `ZMod 5`, `2! = 2` is invertible (`1 / 2 = 3`), so
+the two-player unanimity table returns `[3, 3]` and agrees with `tableShapley`. -/
+theorem char5_shapleyTable_nonzero :
+    (shapleyTable (unanimity2 (ZMod 5))).ret = [3, 3] := by
+  decide +kernel
 
 end Cslib.Algorithms.Lean.CoalitionalGames.TableShapleyTests
