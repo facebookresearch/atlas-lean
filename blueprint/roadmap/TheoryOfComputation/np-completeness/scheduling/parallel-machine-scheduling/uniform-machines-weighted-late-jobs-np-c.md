@@ -2,6 +2,22 @@
 
 For every natural number $m_0 \ge 1$, the decision problem UNIFORM MACHINES, WEIGHTED NUMBER OF LATE JOBS belongs to NP, and every decision problem in NP has a polynomial-time many-one reduction to it.
 
+Here NP-complete means: in NP and NP-hard, that is, every decision problem in NP reduces to it by a polynomial-time many-one reduction.
+
+The proof has two independent parts: [UNIFORM PARALLEL MACHINE SCHEDULING, weighted number of late jobs (`Qm||Σw_iU_i`), belongs to NP for every fixed number `m ≥ 1` of machines](uniform-machines-weighted-late-jobs-mem.md), and [PARTITION reduces to UNIFORM PARALLEL MACHINE SCHEDULING, weighted number of late jobs (`Qm||Σw_iU_i`), for every fixed number `m ≥ 1` of machines](partition-dec-poly-many-one-red-uniform.md), a reduction in the direction from PARTITION to this problem. Since PARTITION is NP-complete and NP-hardness transfers along polynomial-time many-one reductions, the reduction gives NP-hardness.
+
+## Depends on
+
+- [UNIFORM MACHINES, WEIGHTED NUMBER OF LATE JOBS as a decision problem](uniform-machines-weighted-late-jobs-dec.md)
+- [NP-complete decision problems](../../../complexity-classes/mahaney-s-theorem/npcomplete.md)
+
+## Proof depends on
+
+- [UNIFORM PARALLEL MACHINE SCHEDULING, weighted number of late jobs (`Qm||Σw_iU_i`), belongs to NP for every fixed number `m ≥ 1` of machines](uniform-machines-weighted-late-jobs-mem.md)
+- [PARTITION reduces to UNIFORM PARALLEL MACHINE SCHEDULING, weighted number of late jobs (`Qm||Σw_iU_i`), for every fixed number `m ≥ 1` of machines](partition-dec-poly-many-one-red-uniform.md)
+- [PARTITION is NP-complete](../../number-and-packing-problems/partition-problem/partition-np-complete.md)
+- [NP-hardness transfers along reductions](../../satisfiability/3-satisfiability/np-hard-of-poly-many-one-red.md)
+
 ## Sources
 
 - M. R. Garey and D. S. Johnson, *Computers and Intractability: A Guide to the Theory of NP-Completeness*, W. H. Freeman (1979), problem [SS3] SEQUENCING TO MINIMIZE TARDY TASK WEIGHT (the one-machine case, transformation from PARTITION credited to Karp (1972)).

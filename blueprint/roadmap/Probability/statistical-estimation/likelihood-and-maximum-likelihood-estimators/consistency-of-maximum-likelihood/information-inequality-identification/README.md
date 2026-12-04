@@ -10,7 +10,7 @@
 - [A model with positive density dominates its reference measure](absolutely-continuous-density-model.md)
 - [Log-likelihood ratio of two positive densities](llr-density-model-ae-eq-of-ae.md)
 - [Log-likelihood ratio of two positive densities under the model](llr-density-model-ae-eq.md)
-- [Density models with positive densities are mutually absolutely continuous](density-model-absolutely-continuous.md)
+- [A model with positive density dominates every model of the family](density-model-absolutely-continuous.md)
 - [Equal density models have almost everywhere equal densities](ae-eq-of-density-model-eq.md)
 - [Identifiability of the expected log-likelihood from identifiable densities](is-identified-on-pop-crit-of-density-mod-2.md)
 
