@@ -65,9 +65,10 @@ and by the law of total expectation
 (`integral_chainAgePosterior`).
 
 Conventions: counts are natural numbers; `ratioPosterior a b n_k n_j` is the zero measure when
-`n_j > n_k`, an event of probability zero (`ratioPosterior_of_lt`). The identities for `t_j` hold
-for every real `t_k`; the model has `t_k > 0`. Statements about posterior laws assume `a, b > 0`
-(otherwise `Beta(a, b)` is not a probability measure).
+`n_j > n_k`, an event of probability zero (`ratioPosterior_of_lt`). The mean and variance
+identities hold for every real `t_k`; the interval and support statements assume `t_k > 0`, as the
+model does. Statements about posterior laws assume `a, b > 0` (otherwise `Beta(a, b)` is not a
+probability measure).
 
 Source: S. I. Labidi-Galy, E. Papp, D. Hallberg, N. Niknafs, V. Adleff, M. Noe, R. Bhattacharya,
 M. Novak, S. Jones, J. Phallen, C. A. Hruban et al., “High grade serous ovarian carcinomas

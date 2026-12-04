@@ -29,7 +29,7 @@ factorial (`ascPochhammer`). This file proves:
   trials whose success probability has the law `Beta(α, β)`, is the beta-binomial mass
   `betaBinomialPMF n α β k = C(n, k) α⁽ᵏ⁾ β⁽ⁿ⁻ᵏ⁾ / (α + β)⁽ⁿ⁾` (with natural subtraction;
   both vanish for `k > n`);
-* every power of the identity is integrable against `Beta(α, β)`, and the variance of the beta
+* the identity is in every `Lᵖ` of `Beta(α, β)`, and the variance of the beta
   law is `α β / ((α + β) ^ 2 (α + β + 1))`.
 
 Outside `α, β > 0` the beta law is not a probability measure and no claim is made.
