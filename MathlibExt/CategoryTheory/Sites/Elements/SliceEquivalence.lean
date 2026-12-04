@@ -18,19 +18,25 @@ universes of `C` and the value universe `w` independent, this file constructs th
 
 `Sheaf.overEquivElements A : Over A ≌ Sheaf (J.elements A.obj) (Type w)`.
 
-Its functor sends `M : Over A` to the sheaf of fibres of `M.hom` over the elements of `A`, and its
+Its functor sends `M : Over A` to the sheaf of fibers of `M.hom` over the elements of `A`, and its
 inverse sends a sheaf `F` on the site of elements to its total sheaf `X ↦ Σ a, F(X, a)`.
 It restricts the presheaf-level equivalence `Functor.Elements.overEquivPresheaf`, which holds for
 every presheaf `A` with no topology.
 
 The sheaf conditions are compared directly:
 
-* `Functor.Elements.isSheaf_fibre_of_isSeparated`: if `A` is separated and `M.left` is a sheaf,
-  the fibres of `M` form a sheaf for `J.elements A`;
-* `Functor.Elements.isSheaf_of_isSheaf_fibre`: if `A` is a sheaf and the fibres of `M` form a
+* `Functor.Elements.isSheaf_fiber_of_isSeparated`: if `A` is separated and `M.left` is a sheaf,
+  the fibers of `M` form a sheaf for `J.elements A`;
+* `Functor.Elements.isSheaf_of_isSheaf_fiber`: if `A` is a sheaf and the fibers of `M` form a
   sheaf, then `M.left` is a sheaf.
 
 No sheafification, smallness condition or representability of `A` is assumed.
+
+## References
+
+* [Stacks Project, Lemma 7.30.3 (Tag 0791)](https://stacks.math.columbia.edu/tag/0791): for a
+  sheaf `F` on a site `C`, the category of sheaves on `C/F` is equivalent to the slice over `F` of
+  the category of sheaves on `C`.
 -/
 
 @[expose] public section
@@ -49,16 +55,16 @@ variable (A : Cᵒᵖ ⥤ Type w)
 
 /-- For a presheaf `A : Cᵒᵖ ⥤ Type w`, the equivalence `Over A ≌ (A.Elementsᵒᵖᵒᵖ ⥤ Type w)`
 between the slice over `A` and the presheaves on `A.Elementsᵒᵖ`. Its functor sends `M` to the
-presheaf `unopUnop _ ⋙ fibre M`, `op (op (X, a)) ↦ {x : M.left.obj X // M.hom.app X x = a}`, and
+presheaf `unopUnop _ ⋙ fiber M`, `op (op (X, a)) ↦ {x : M.left.obj X // M.hom.app X x = a}`, and
 its inverse sends `F` to `(totalFunctor A).obj (opOp _ ⋙ F)`,
 `X ↦ Σ a : A.obj X, F.obj (op (op (X, a)))`, over `A` by the first projection. Its unit has the
-components `isoTotalFibre M` and its counit at `F` is `fibreTotalIso (opOp _ ⋙ F)` whiskered by
+components `isoTotalFiber M` and its counit at `F` is `fiberTotalIso (opOp _ ⋙ F)` whiskered by
 `unopUnop _`. -/
 @[implicit_reducible]
 def overEquivPresheaf : Over A ≌ (A.Elementsᵒᵖᵒᵖ ⥤ Type w) where
-  functor := fibreFunctor A ⋙ (Functor.whiskeringLeft _ _ _).obj (unopUnop A.Elements)
+  functor := fiberFunctor A ⋙ (Functor.whiskeringLeft _ _ _).obj (unopUnop A.Elements)
   inverse := (Functor.whiskeringLeft _ _ _).obj (opOp A.Elements) ⋙ totalFunctor A
-  unitIso := NatIso.ofComponents isoTotalFibre
+  unitIso := NatIso.ofComponents isoTotalFiber
     (fun φ ↦ by
       apply Over.OverMorphism.ext
       apply NatTrans.ext
@@ -68,7 +74,7 @@ def overEquivPresheaf : Over A ≌ (A.Elementsᵒᵖᵒᵖ ⥤ Type w) where
       exact (Equiv.sigmaFiberEquiv _).injective rfl)
   counitIso := (NatIso.ofComponents
     (fun F ↦ (Functor.isoWhiskerLeft (unopUnop A.Elements)
-      (fibreTotalIso (opOp A.Elements ⋙ F))).symm)
+      (fiberTotalIso (opOp A.Elements ⋙ F))).symm)
     (fun τ ↦ by
       apply NatTrans.ext
       funext e
@@ -82,29 +88,36 @@ def overEquivPresheaf : Over A ≌ (A.Elementsᵒᵖᵒᵖ ⥤ Type w) where
 
 variable {A}
 
-/-- The presheaf `(overEquivPresheaf A).functor.obj M` is `unopUnop _ ⋙ fibre M`. -/
+/-- The presheaf `(overEquivPresheaf A).functor.obj M` is `unopUnop _ ⋙ fiber M`. -/
 lemma overEquivPresheaf_functor_obj (M : Over A) :
-    (overEquivPresheaf A).functor.obj M = unopUnop A.Elements ⋙ fibre M :=
+    (overEquivPresheaf A).functor.obj M = unopUnop A.Elements ⋙ fiber M :=
   rfl
 
-/-- The unit of `overEquivPresheaf A` at `M` is `(isoTotalFibre M).hom`. -/
+/-- The unit of `overEquivPresheaf A` at `M` is `(isoTotalFiber M).hom`. -/
 lemma overEquivPresheaf_unitIso_hom_app (M : Over A) :
-    (overEquivPresheaf A).unitIso.hom.app M = (isoTotalFibre M).hom :=
+    (overEquivPresheaf A).unitIso.hom.app M = (isoTotalFiber M).hom :=
   rfl
 
-/-- The inverse of the unit of `overEquivPresheaf A` at `M` is `(isoTotalFibre M).inv`. -/
+/-- The inverse of the unit of `overEquivPresheaf A` at `M` is `(isoTotalFiber M).inv`. -/
 lemma overEquivPresheaf_unitIso_inv_app (M : Over A) :
-    (overEquivPresheaf A).unitIso.inv.app M = (isoTotalFibre M).inv :=
+    (overEquivPresheaf A).unitIso.inv.app M = (isoTotalFiber M).inv :=
   rfl
 
-/-- The counit of `overEquivPresheaf A` at `F` and `op (op e)` is the component of
-`fibreTotalIso (opOp _ ⋙ F)` at `e`, and its inverse is the inverse component. -/
-lemma overEquivPresheaf_counitIso_app (F : A.Elementsᵒᵖᵒᵖ ⥤ Type w) (e : A.Elements) :
+/-- The counit of `overEquivPresheaf A` at `F` has component
+`(fiberTotalIso (opOp _ ⋙ F)).hom.app e` at `op (op e)`. -/
+@[simp]
+lemma overEquivPresheaf_counitIso_hom_app_app (F : A.Elementsᵒᵖᵒᵖ ⥤ Type w) (e : A.Elements) :
     ((overEquivPresheaf A).counitIso.hom.app F).app (op (op e)) =
-        (fibreTotalIso (opOp A.Elements ⋙ F)).hom.app e ∧
-      ((overEquivPresheaf A).counitIso.inv.app F).app (op (op e)) =
-        (fibreTotalIso (opOp A.Elements ⋙ F)).inv.app e :=
-  ⟨rfl, rfl⟩
+      (fiberTotalIso (opOp A.Elements ⋙ F)).hom.app e :=
+  rfl
+
+/-- The inverse of the counit of `overEquivPresheaf A` at `F` has component
+`(fiberTotalIso (opOp _ ⋙ F)).inv.app e` at `op (op e)`. -/
+@[simp]
+lemma overEquivPresheaf_counitIso_inv_app_app (F : A.Elementsᵒᵖᵒᵖ ⥤ Type w) (e : A.Elements) :
+    ((overEquivPresheaf A).counitIso.inv.app F).app (op (op e)) =
+      (fiberTotalIso (opOp A.Elements ⋙ F)).inv.app e :=
+  rfl
 
 /-- The object `(overEquivPresheaf A).inverse.obj F` over `A` is
 `(totalFunctor A).obj (opOp _ ⋙ F)`. -/
@@ -115,9 +128,9 @@ lemma overEquivPresheaf_inverse_obj (F : A.Elementsᵒᵖᵒᵖ ⥤ Type w) :
 variable (J : GrothendieckTopology C)
 
 /-- For a presheaf `A : Cᵒᵖ ⥤ Type w` that is separated for `J` and `M : Over A` whose domain
-`M.left` is a sheaf for `J`, the presheaf of fibres `(overEquivPresheaf A).functor.obj M` is a sheaf
+`M.left` is a sheaf for `J`, the presheaf of fibers `(overEquivPresheaf A).functor.obj M` is a sheaf
 for `J.elements A`. -/
-theorem isSheaf_fibre_of_isSeparated (hA : Presieve.IsSeparated J A) (M : Over A)
+theorem isSheaf_fiber_of_isSeparated (hA : Presieve.IsSeparated J A) (M : Over A)
     (hM : Presieve.IsSheaf J M.left) :
     Presieve.IsSheaf (J.elements A) ((overEquivPresheaf A).functor.obj M) := by
   intro U S hS x hx
@@ -155,10 +168,10 @@ theorem isSheaf_fibre_of_isSeparated (hA : Presieve.IsSeparated J A) (M : Over A
   · apply Subtype.ext
     exact hub t.1 fun Y f hf ↦ congrArg Subtype.val (ht (liftOp U f) _)
 
-/-- For a sheaf `A : Cᵒᵖ ⥤ Type w` for `J` and `M : Over A` whose presheaf of fibres
+/-- For a sheaf `A : Cᵒᵖ ⥤ Type w` for `J` and `M : Over A` whose presheaf of fibers
 `(overEquivPresheaf A).functor.obj M` is a sheaf for `J.elements A`, the domain `M.left` is a
 sheaf for `J`. -/
-theorem isSheaf_of_isSheaf_fibre (hA : Presieve.IsSheaf J A) (M : Over A)
+theorem isSheaf_of_isSheaf_fiber (hA : Presieve.IsSheaf J A) (M : Over A)
     (hF : Presieve.IsSheaf (J.elements A) ((overEquivPresheaf A).functor.obj M)) :
     Presieve.IsSheaf J M.left := by
   intro Y R hR x hx
@@ -174,13 +187,13 @@ theorem isSheaf_of_isSheaf_fibre (hA : Presieve.IsSheaf J A) (M : Over A)
   have hba : M.hom.app _ b = a := hua _ (hb.map M.hom)
   exact congrArg Subtype.val (hut ⟨b, hba⟩ fun V g hg ↦ Subtype.ext (hb _ hg))
 
-/-- For a sheaf `A : Cᵒᵖ ⥤ Type w` for `J` and `M : Over A`, the presheaf of fibres
+/-- For a sheaf `A : Cᵒᵖ ⥤ Type w` for `J` and `M : Over A`, the presheaf of fibers
 `(overEquivPresheaf A).functor.obj M` is a sheaf for `J.elements A` if and only if `M.left` is a
 sheaf for `J`. -/
-theorem isSheaf_fibre_iff (hA : Presieve.IsSheaf J A) (M : Over A) :
+theorem isSheaf_fiber_iff (hA : Presieve.IsSheaf J A) (M : Over A) :
     Presieve.IsSheaf (J.elements A) ((overEquivPresheaf A).functor.obj M) ↔
       Presieve.IsSheaf J M.left :=
-  ⟨isSheaf_of_isSheaf_fibre J hA M, isSheaf_fibre_of_isSeparated J hA.isSeparated M⟩
+  ⟨isSheaf_of_isSheaf_fiber J hA M, isSheaf_fiber_of_isSeparated J hA.isSeparated M⟩
 
 /-- For a sheaf `A : Cᵒᵖ ⥤ Type w` for `J` and a sheaf `F` for `J.elements A`, the total presheaf
 `((overEquivPresheaf A).inverse.obj F).left`, `X ↦ Σ a : A.obj X, F.obj (op (op (X, a)))`, is a
@@ -188,7 +201,7 @@ sheaf for `J`. -/
 theorem isSheaf_total (hA : Presieve.IsSheaf J A) (F : A.Elementsᵒᵖᵒᵖ ⥤ Type w)
     (hF : Presieve.IsSheaf (J.elements A) F) :
     Presieve.IsSheaf J ((overEquivPresheaf A).inverse.obj F).left :=
-  isSheaf_of_isSheaf_fibre J hA _
+  isSheaf_of_isSheaf_fiber J hA _
     (Presieve.isSheaf_iso _ ((overEquivPresheaf A).counitIso.app F).symm hF)
 
 end Functor.Elements
@@ -200,7 +213,7 @@ namespace Sheaf
 variable {J : GrothendieckTopology C} (A : Sheaf J (Type w))
 
 /-- For a sheaf `A : Sheaf J (Type w)`, the equivalence
-`Over A ≌ Sheaf (J.elements A.obj) (Type w)`. Its functor sends `M` to the sheaf of fibres
+`Over A ≌ Sheaf (J.elements A.obj) (Type w)`. Its functor sends `M` to the sheaf of fibers
 `op (op (X, a)) ↦ {x : M.left.obj.obj X // M.hom.hom.app X x = a}`, and its inverse sends `F` to
 the total sheaf `X ↦ Σ a : A.obj.obj X, F.obj.obj (op (op (X, a)))` over `A` by the first
 projection. Its unit and counit have the underlying components of the presheaf-level equivalence
@@ -209,7 +222,7 @@ projection. Its unit and counit have the underlying components of the presheaf-l
 def overEquivElements : Over A ≌ Sheaf (J.elements A.obj) (Type w) where
   functor := ObjectProperty.lift _
     (Over.post (sheafToPresheaf J (Type w)) ⋙ (overEquivPresheaf A.obj).functor)
-    (fun M ↦ (isSheaf_iff_isSheaf_of_type _ _).2 (isSheaf_fibre_of_isSeparated J
+    (fun M ↦ (isSheaf_iff_isSheaf_of_type _ _).2 (isSheaf_fiber_of_isSeparated J
       ((isSheaf_iff_isSheaf_of_type _ _).1 A.property).isSeparated _
       ((isSheaf_iff_isSheaf_of_type _ _).1 M.left.property)))
   inverse :=
@@ -241,14 +254,14 @@ def overEquivElements : Over A ≌ Sheaf (J.elements A.obj) (Type w) where
   functor_unitIso_comp M := ObjectProperty.hom_ext _
     ((overEquivPresheaf A.obj).functor_unit_comp ((Over.post (sheafToPresheaf J (Type w))).obj M))
 
-/-- The sheaf `(overEquivElements A).functor.obj M` has underlying presheaf the presheaf of fibres
+/-- The sheaf `(overEquivElements A).functor.obj M` has underlying presheaf the presheaf of fibers
 of `(Over.post (sheafToPresheaf J (Type w))).obj M`. -/
 lemma overEquivElements_functor_obj_obj (M : Over A) :
     ((overEquivElements A).functor.obj M).obj =
       (overEquivPresheaf A.obj).functor.obj ((Over.post (sheafToPresheaf J (Type w))).obj M) :=
   rfl
 
-/-- The value of `(overEquivElements A).functor.obj M` at an element `(X, a)` of `A` is the fibre
+/-- The value of `(overEquivElements A).functor.obj M` at an element `(X, a)` of `A` is the fiber
 `{x : M.left.obj.obj X // M.hom.hom.app X x = a}`. -/
 lemma overEquivElements_functor_obj_obj_obj (M : Over A) (U : A.obj.Elementsᵒᵖ) :
     ((overEquivElements A).functor.obj M).obj.obj (op U) =
@@ -256,14 +269,20 @@ lemma overEquivElements_functor_obj_obj_obj (M : Over A) (U : A.obj.Elementsᵒ�
   rfl
 
 /-- The total sheaf `(overEquivElements A).inverse.obj F` has underlying presheaf
-`((overEquivPresheaf A.obj).inverse.obj F.obj).left` and projection
-`((overEquivPresheaf A.obj).inverse.obj F.obj).hom`. -/
-lemma overEquivElements_inverse_obj (F : Sheaf (J.elements A.obj) (Type w)) :
-    (sheafToPresheaf J (Type w)).obj ((overEquivElements A).inverse.obj F).left =
-        ((overEquivPresheaf A.obj).inverse.obj F.obj).left ∧
-      ((overEquivElements A).inverse.obj F).hom.hom =
-        ((overEquivPresheaf A.obj).inverse.obj F.obj).hom :=
-  ⟨rfl, rfl⟩
+`((overEquivPresheaf A.obj).inverse.obj F.obj).left`. -/
+@[simp]
+lemma overEquivElements_inverse_obj_left_obj (F : Sheaf (J.elements A.obj) (Type w)) :
+    ((overEquivElements A).inverse.obj F).left.obj =
+      ((overEquivPresheaf A.obj).inverse.obj F.obj).left :=
+  rfl
+
+/-- The projection of the total sheaf `(overEquivElements A).inverse.obj F` to `A` has underlying
+morphism of presheaves `((overEquivPresheaf A.obj).inverse.obj F.obj).hom`. -/
+@[simp]
+lemma overEquivElements_inverse_obj_hom_hom (F : Sheaf (J.elements A.obj) (Type w)) :
+    ((overEquivElements A).inverse.obj F).hom.hom =
+      ((overEquivPresheaf A.obj).inverse.obj F.obj).hom :=
+  rfl
 
 /-- The value at `X` of the total sheaf of `F` is `Σ a : A.obj.obj X, F.obj.obj (op (op (X, a)))`,
 and its projection sends `⟨a, s⟩` to `a`. -/
@@ -289,14 +308,21 @@ lemma overEquivElements_unitIso_inv_app_left_hom (M : Over A) :
         ((Over.post (sheafToPresheaf J (Type w))).obj M)).left :=
   rfl
 
-/-- The counit of `overEquivElements A` at `F` has underlying presheaf map the counit of
+/-- The counit of `overEquivElements A` at `F` has underlying morphism of presheaves the counit of
 `overEquivPresheaf A.obj` at `F.obj`. -/
-lemma overEquivElements_counitIso_app_hom (F : Sheaf (J.elements A.obj) (Type w)) :
+@[simp]
+lemma overEquivElements_counitIso_hom_app_hom (F : Sheaf (J.elements A.obj) (Type w)) :
     ((overEquivElements A).counitIso.hom.app F).hom =
-        ((overEquivPresheaf A.obj).counitIso.hom.app F.obj) ∧
-      ((overEquivElements A).counitIso.inv.app F).hom =
-        ((overEquivPresheaf A.obj).counitIso.inv.app F.obj) :=
-  ⟨rfl, rfl⟩
+      (overEquivPresheaf A.obj).counitIso.hom.app F.obj :=
+  rfl
+
+/-- The inverse of the counit of `overEquivElements A` at `F` has underlying morphism of presheaves
+the inverse of the counit of `overEquivPresheaf A.obj` at `F.obj`. -/
+@[simp]
+lemma overEquivElements_counitIso_inv_app_hom (F : Sheaf (J.elements A.obj) (Type w)) :
+    ((overEquivElements A).counitIso.inv.app F).hom =
+      (overEquivPresheaf A.obj).counitIso.inv.app F.obj :=
+  rfl
 
 end Sheaf
 

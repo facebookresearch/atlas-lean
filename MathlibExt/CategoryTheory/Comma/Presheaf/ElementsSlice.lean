@@ -18,7 +18,7 @@ and the value universe `w` independent, this file constructs the equivalence
 
 `Functor.Elements.overEquivalence A : Over A ≌ (A.Elements ⥤ Type w)`.
 
-* Its functor sends `M : Over A` to the family of fibres `Functor.Elements.fibre M`, whose value
+* Its functor sends `M : Over A` to the family of fibers `Functor.Elements.fiber M`, whose value
   at an element `(X, a)` is `{x : M.left.obj X // M.hom.app X x = a}`.
 * Its inverse sends `N : A.Elements ⥤ Type w` to the dependent-sum functor
   `Functor.Elements.total N`, `X ↦ Σ a : A.obj X, N.obj (X, a)`, over `A` by the first
@@ -31,6 +31,13 @@ The unit at `M` sends `x : M.left.obj X` to `⟨M.hom.app X x, x, rfl⟩`, and i
 For presheaves `A : Cᵒᵖ ⥤ Type v` valued in the morphism universe of `C`, Mathlib's
 `overEquivPresheafCostructuredArrow` describes `Over A` through costructured arrows of the
 Yoneda embedding.
+
+## References
+
+* M. Kashiwara and P. Schapira, *Categories and Sheaves*, Springer, 2006, Lemma 1.4.12: for a
+  presheaf `A`, the slice over `A` of the category of presheaves is the category of presheaves on
+  the category of elements of `A`. A functor `A : C ⥤ Type w` is a presheaf on `Cᵒᵖ`; here the
+  universes are independent.
 -/
 
 @[expose] public section
@@ -43,11 +50,11 @@ variable {C : Type u} [Category.{v} C] {A : C ⥤ Type w}
 
 namespace Functor.Elements
 
-/-- For `A : C ⥤ Type w` and `M : Over A`, the functor `A.Elements ⥤ Type w` of fibres of `M`.
+/-- For `A : C ⥤ Type w` and `M : Over A`, the functor `A.Elements ⥤ Type w` of fibers of `M`.
 It sends an element `(X, a)` to `{x : M.left.obj X // M.hom.app X x = a}` and an arrow
 `f : (X, a) ⟶ (Y, b)` to `x ↦ M.left.map f.hom x`. -/
 @[implicit_reducible]
-def fibre (M : Over A) : A.Elements ⥤ Type w where
+def fiber (M : Over A) : A.Elements ⥤ Type w where
   obj e := {x : M.left.obj e.obj // M.hom.app e.obj x = e.val}
   map {e e'} f := ↾fun x ↦ ⟨M.left.map f.hom x.1, by
     rw [NatTrans.naturality_apply, x.2, f.map_val]⟩
@@ -60,24 +67,24 @@ def fibre (M : Over A) : A.Elements ⥤ Type w where
     intro x
     exact Subtype.ext (M.left.map_comp_apply f.hom g.hom x.1)
 
-/-- The fibre of `M : Over A` at an element `(X, a)` is `{x : M.left.obj X // M.hom.app X x = a}`.
+/-- The fiber of `M : Over A` at an element `(X, a)` is `{x : M.left.obj X // M.hom.app X x = a}`.
 -/
-lemma fibre_obj (M : Over A) (e : A.Elements) :
-    (fibre M).obj e = {x : M.left.obj e.obj // M.hom.app e.obj x = e.val} :=
+lemma fiber_obj (M : Over A) (e : A.Elements) :
+    (fiber M).obj e = {x : M.left.obj e.obj // M.hom.app e.obj x = e.val} :=
   rfl
 
-/-- The fibre map of `M : Over A` along `f : (X, a) ⟶ (Y, b)` acts by `M.left.map f.hom`. -/
+/-- The fiber map of `M : Over A` along `f : (X, a) ⟶ (Y, b)` acts by `M.left.map f.hom`. -/
 @[simp]
-lemma fibre_map_apply_coe (M : Over A) {e e' : A.Elements} (f : e ⟶ e')
-    (x : (fibre M).obj e) : ((fibre M).map f x).1 = M.left.map f.hom x.1 :=
+lemma fiber_map_apply_coe (M : Over A) {e e' : A.Elements} (f : e ⟶ e')
+    (x : (fiber M).obj e) : ((fiber M).map f x).1 = M.left.map f.hom x.1 :=
   rfl
 
 /-- For `A : C ⥤ Type w`, the functor `Over A ⥤ (A.Elements ⥤ Type w)` sending `M` to
-`fibre M` and `φ : M ⟶ M'` to the transformation whose component at `(X, a)` is
+`fiber M` and `φ : M ⟶ M'` to the transformation whose component at `(X, a)` is
 `x ↦ φ.left.app X x`. -/
 @[implicit_reducible]
-def fibreFunctor (A : C ⥤ Type w) : Over A ⥤ (A.Elements ⥤ Type w) where
-  obj := fibre
+def fiberFunctor (A : C ⥤ Type w) : Over A ⥤ (A.Elements ⥤ Type w) where
+  obj := fiber
   map {M M'} φ :=
     { app e := ↾fun x ↦ ⟨φ.left.app e.obj x.1,
         (congrArg (fun g ↦ g.app e.obj x.1) (Over.w φ)).trans x.2⟩
@@ -89,14 +96,14 @@ def fibreFunctor (A : C ⥤ Type w) : Over A ⥤ (A.Elements ⥤ Type w) where
           M'.left.map f.hom (φ.left.app e.obj x.1)
         exact NatTrans.naturality_apply φ.left f.hom x.1 }
 
-/-- The functor `fibreFunctor A` sends `M : Over A` to `fibre M`. -/
-lemma fibreFunctor_obj (M : Over A) : (fibreFunctor A).obj M = fibre M :=
+/-- The functor `fiberFunctor A` sends `M : Over A` to `fiber M`. -/
+lemma fiberFunctor_obj (M : Over A) : (fiberFunctor A).obj M = fiber M :=
   rfl
 
-/-- The fibre transformation of `φ : M ⟶ M'` acts by `φ.left.app X` on the fibre at `(X, a)`. -/
+/-- The fiber transformation of `φ : M ⟶ M'` acts by `φ.left.app X` on the fiber at `(X, a)`. -/
 @[simp]
-lemma fibreFunctor_map_app_apply_coe {M M' : Over A} (φ : M ⟶ M') (e : A.Elements)
-    (x : (fibre M).obj e) : (((fibreFunctor A).map φ).app e x).1 = φ.left.app e.obj x.1 :=
+lemma fiberFunctor_map_app_apply_coe {M M' : Over A} (φ : M ⟶ M') (e : A.Elements)
+    (x : (fiber M).obj e) : (((fiberFunctor A).map φ).app e x).1 = φ.left.app e.obj x.1 :=
   rfl
 
 variable (N : A.Elements ⥤ Type w)
@@ -183,10 +190,10 @@ lemma totalFunctor_map_left_app_apply {N' : A.Elements ⥤ Type w} (τ : N ⟶ N
     ((totalFunctor A).map τ).left.app X z = ⟨z.1, τ.app (A.elementsMk X z.1) z.2⟩ :=
   rfl
 
-/-- For `M : Over A`, the isomorphism `M ≅ (totalFunctor A).obj (fibre M)` over `A` whose
+/-- For `M : Over A`, the isomorphism `M ≅ (totalFunctor A).obj (fiber M)` over `A` whose
 component at `X` sends `x : M.left.obj X` to `⟨M.hom.app X x, x, rfl⟩`; its inverse sends
 `⟨a, x⟩` to `x`. -/
-def isoTotalFibre (M : Over A) : M ≅ (totalFunctor A).obj (fibre M) :=
+def isoTotalFiber (M : Over A) : M ≅ (totalFunctor A).obj (fiber M) :=
   Over.isoMk
     (NatIso.ofComponents (fun X ↦ (Equiv.sigmaFiberEquiv (M.hom.app X)).symm.toIso)
       (fun f ↦ by
@@ -194,22 +201,22 @@ def isoTotalFibre (M : Over A) : M ≅ (totalFunctor A).obj (fibre M) :=
         intro x
         exact (Equiv.sigmaFiberEquiv _).injective rfl))
 
-/-- The isomorphism `isoTotalFibre M` sends `x : M.left.obj X` to `⟨M.hom.app X x, x, rfl⟩`. -/
+/-- The isomorphism `isoTotalFiber M` sends `x : M.left.obj X` to `⟨M.hom.app X x, x, rfl⟩`. -/
 @[simp]
-lemma isoTotalFibre_hom_left_app_apply (M : Over A) (X : C) (x : M.left.obj X) :
-    (isoTotalFibre M).hom.left.app X x = ⟨M.hom.app X x, x, rfl⟩ :=
+lemma isoTotalFiber_hom_left_app_apply (M : Over A) (X : C) (x : M.left.obj X) :
+    (isoTotalFiber M).hom.left.app X x = ⟨M.hom.app X x, x, rfl⟩ :=
   rfl
 
-/-- The inverse of `isoTotalFibre M` sends `⟨a, x⟩` to `x`. -/
+/-- The inverse of `isoTotalFiber M` sends `⟨a, x⟩` to `x`. -/
 @[simp]
-lemma isoTotalFibre_inv_left_app_apply (M : Over A) (X : C) (z : (total (fibre M)).obj X) :
-    (isoTotalFibre M).inv.left.app X z = z.2.1 :=
+lemma isoTotalFiber_inv_left_app_apply (M : Over A) (X : C) (z : (total (fiber M)).obj X) :
+    (isoTotalFiber M).inv.left.app X z = z.2.1 :=
   rfl
 
-/-- For `N : A.Elements ⥤ Type w`, the isomorphism `fibre ((totalFunctor A).obj N) ≅ N` whose
+/-- For `N : A.Elements ⥤ Type w`, the isomorphism `fiber ((totalFunctor A).obj N) ≅ N` whose
 inverse has component `n ↦ ⟨⟨a, n⟩, rfl⟩` at `(X, a)`; the forward component sends
 `⟨⟨a, n⟩, rfl⟩` to `n`. -/
-def fibreTotalIso : fibre ((totalFunctor A).obj N) ≅ N :=
+def fiberTotalIso : fiber ((totalFunctor A).obj N) ≅ N :=
   (NatIso.ofComponents (fun e ↦ (Equiv.sigmaSubtype (β := fun a ↦
       N.obj (A.elementsMk e.obj a)) e.val).symm.toIso)
     (fun {e e'} f ↦ by
@@ -219,27 +226,27 @@ def fibreTotalIso : fibre ((totalFunctor A).obj N) ≅ N :=
         (homMk (x := A.elementsMk e.obj e.val) (y := A.elementsMk e'.obj (A.map f.hom e.val))
           f.hom rfl) rfl n))).symm
 
-/-- The inverse of `fibreTotalIso N` sends `n : N.obj (X, a)` to `⟨⟨a, n⟩, rfl⟩`. -/
+/-- The inverse of `fiberTotalIso N` sends `n : N.obj (X, a)` to `⟨⟨a, n⟩, rfl⟩`. -/
 @[simp]
-lemma fibreTotalIso_inv_app_apply (e : A.Elements) (n : N.obj e) :
-    (fibreTotalIso N).inv.app e n = ⟨⟨e.val, n⟩, rfl⟩ :=
+lemma fiberTotalIso_inv_app_apply (e : A.Elements) (n : N.obj e) :
+    (fiberTotalIso N).inv.app e n = ⟨⟨e.val, n⟩, rfl⟩ :=
   rfl
 
-/-- The isomorphism `fibreTotalIso N` sends `⟨⟨a, n⟩, rfl⟩` to `n`. -/
-lemma fibreTotalIso_hom_app_apply {X : C} (a : A.obj X) (n : N.obj (A.elementsMk X a)) :
-    (fibreTotalIso N).hom.app (A.elementsMk X a) ⟨⟨a, n⟩, rfl⟩ = n :=
+/-- The isomorphism `fiberTotalIso N` sends `⟨⟨a, n⟩, rfl⟩` to `n`. -/
+lemma fiberTotalIso_hom_app_apply {X : C} (a : A.obj X) (n : N.obj (A.elementsMk X a)) :
+    (fiberTotalIso N).hom.app (A.elementsMk X a) ⟨⟨a, n⟩, rfl⟩ = n :=
   rfl
 
 variable (A) in
 /-- For `A : C ⥤ Type w`, the equivalence `Over A ≌ (A.Elements ⥤ Type w)` with functor
-`fibreFunctor A`, inverse `totalFunctor A`, unit with components `isoTotalFibre M` and counit
-with components `fibreTotalIso N`. The universes of objects and morphisms of `C` and the value
+`fiberFunctor A`, inverse `totalFunctor A`, unit with components `isoTotalFiber M` and counit
+with components `fiberTotalIso N`. The universes of objects and morphisms of `C` and the value
 universe `w` are independent. -/
 @[implicit_reducible]
 def overEquivalence : Over A ≌ (A.Elements ⥤ Type w) where
-  functor := fibreFunctor A
+  functor := fiberFunctor A
   inverse := totalFunctor A
-  unitIso := NatIso.ofComponents isoTotalFibre
+  unitIso := NatIso.ofComponents isoTotalFiber
     (fun φ ↦ by
       apply Over.OverMorphism.ext
       apply NatTrans.ext
@@ -247,7 +254,7 @@ def overEquivalence : Over A ≌ (A.Elements ⥤ Type w) where
       apply ConcreteCategory.hom_ext
       intro x
       exact (Equiv.sigmaFiberEquiv _).injective rfl)
-  counitIso := (NatIso.ofComponents (fun N ↦ (fibreTotalIso N).symm)
+  counitIso := (NatIso.ofComponents (fun N ↦ (fiberTotalIso N).symm)
     (fun τ ↦ by
       apply NatTrans.ext
       funext e
@@ -255,38 +262,38 @@ def overEquivalence : Over A ≌ (A.Elements ⥤ Type w) where
       intro n
       rfl)).symm
   functor_unitIso_comp M := by
-    have h : (fibreFunctor A).map (isoTotalFibre M).hom = (fibreTotalIso (fibre M)).inv := by
+    have h : (fiberFunctor A).map (isoTotalFiber M).hom = (fiberTotalIso (fiber M)).inv := by
       apply NatTrans.ext
       funext e
       apply ConcreteCategory.hom_ext
       intro x
       apply Subtype.ext
       exact (Equiv.sigmaFiberEquiv _).injective rfl
-    change (fibreFunctor A).map (isoTotalFibre M).hom ≫ (fibreTotalIso (fibre M)).hom = 𝟙 _
+    change (fiberFunctor A).map (isoTotalFiber M).hom ≫ (fiberTotalIso (fiber M)).hom = 𝟙 _
     rw [h, Iso.inv_hom_id]
 
-/-- The unit of `overEquivalence A` at `M` is `(isoTotalFibre M).hom`. -/
+/-- The unit of `overEquivalence A` at `M` is `(isoTotalFiber M).hom`. -/
 @[simp]
 lemma overEquivalence_unitIso_hom_app (M : Over A) :
-    (overEquivalence A).unitIso.hom.app M = (isoTotalFibre M).hom :=
+    (overEquivalence A).unitIso.hom.app M = (isoTotalFiber M).hom :=
   rfl
 
-/-- The inverse of the unit of `overEquivalence A` at `M` is `(isoTotalFibre M).inv`. -/
+/-- The inverse of the unit of `overEquivalence A` at `M` is `(isoTotalFiber M).inv`. -/
 @[simp]
 lemma overEquivalence_unitIso_inv_app (M : Over A) :
-    (overEquivalence A).unitIso.inv.app M = (isoTotalFibre M).inv :=
+    (overEquivalence A).unitIso.inv.app M = (isoTotalFiber M).inv :=
   rfl
 
-/-- The counit of `overEquivalence A` at `N` is `(fibreTotalIso N).hom`. -/
+/-- The counit of `overEquivalence A` at `N` is `(fiberTotalIso N).hom`. -/
 @[simp]
 lemma overEquivalence_counitIso_hom_app :
-    (overEquivalence A).counitIso.hom.app N = (fibreTotalIso N).hom :=
+    (overEquivalence A).counitIso.hom.app N = (fiberTotalIso N).hom :=
   rfl
 
-/-- The inverse of the counit of `overEquivalence A` at `N` is `(fibreTotalIso N).inv`. -/
+/-- The inverse of the counit of `overEquivalence A` at `N` is `(fiberTotalIso N).inv`. -/
 @[simp]
 lemma overEquivalence_counitIso_inv_app :
-    (overEquivalence A).counitIso.inv.app N = (fibreTotalIso N).inv :=
+    (overEquivalence A).counitIso.inv.app N = (fiberTotalIso N).inv :=
   rfl
 
 end Functor.Elements

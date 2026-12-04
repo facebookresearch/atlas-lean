@@ -14,7 +14,7 @@ import MathlibExt.CategoryTheory.Sites.Elements.Iterated
 # Clients of the iterated site of elements
 
 The clients use presheaves on an arbitrary site with independent universes, read the actual
-element and fibre value of the image of an element, check the identity unit, the identity
+element and fiber value of the image of an element, check the identity unit, the identity
 underlying arrows of the counit and both triangles, and transport sheaves with values in an
 arbitrary category. The last clients apply the comparison to a map of sheaves through the sheaf
 slice equivalence.
@@ -30,7 +30,7 @@ namespace ElementsIteratedTests
 
 variable {C : Type u} [Category.{v} C] {A B : Cᵒᵖ ⥤ Type w} (p : B ⟶ A)
 
--- An element `b` goes to the element `⟨b, rfl⟩` of the fibre over `(X, p b)`.
+-- An element `b` goes to the element `⟨b, rfl⟩` of the fiber over `(X, p b)`.
 example (U : B.Elementsᵒᵖ) :
     (iteratedEquiv p).functor.obj U =
       op (((overEquivPresheaf A).functor.obj (Over.mk p)).elementsMk
@@ -113,7 +113,7 @@ example (V : Type u₁) [Category.{v₁} V] (F : Sheaf (J.elements B) V) (U : B.
             V).functor.obj F)).obj.obj (op U)) = F.obj.obj (op U) :=
   rfl
 
--- For a map of sheaves, the relative fibre presheaf is the image under the sheaf slice
+-- For a map of sheaves, the relative fiber presheaf is the image under the sheaf slice
 -- equivalence.
 example (A B : Sheaf J (Type w)) (p : B ⟶ A) :
     ((Sheaf.overEquivElements A).functor.obj (Over.mk p)).obj =

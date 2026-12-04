@@ -15,7 +15,7 @@ import MathlibExt.CategoryTheory.Sites.Elements.Reindex
 
 The clients use an arbitrary site and maps of sheaves of types in an independent value universe.
 They read the projections of points of pullbacks of sheaves, the first projection and the inverse
-reconstruction of the fibre comparison, the identity law, the composition law for two successive
+reconstruction of the fiber comparison, the identity law, the composition law for two successive
 reindexings along arbitrary maps `b : E ⟶ D` and `a : D ⟶ A`, and the adjunction exhibiting
 reindexing as a right adjoint.
 -/
@@ -53,23 +53,23 @@ example {z z' : (pullback f g).obj.obj Y}
 
 end PullbackObj
 
--- The fibre comparison is the first projection; its inverse has projections `m` and `d`.
+-- The fiber comparison is the first projection; its inverse has projections `m` and `d`.
 example (M : Over A) (U : D.obj.Elementsᵒᵖ)
     (z : {z : (pullback M.hom a).obj.obj U.unop.obj //
       (pullback.snd M.hom a).hom.app U.unop.obj z = U.unop.val}) :
-    (Sheaf.pullbackFibreEquiv a M U z).1 = (pullback.fst M.hom a).hom.app U.unop.obj z.1 :=
-  Sheaf.pullbackFibreEquiv_apply_coe a M U z
+    (Sheaf.pullbackFiberEquiv a M U z).1 = (pullback.fst M.hom a).hom.app U.unop.obj z.1 :=
+  Sheaf.pullbackFiberEquiv_apply_coe a M U z
 
 example (M : Over A) (U : D.obj.Elementsᵒᵖ)
     (m : {m : M.left.obj.obj U.unop.obj //
       M.hom.hom.app U.unop.obj m = a.hom.app U.unop.obj U.unop.val}) :
-    (pullback.fst M.hom a).hom.app U.unop.obj ((Sheaf.pullbackFibreEquiv a M U).symm m).1 = m.1 ∧
-      (pullback.snd M.hom a).hom.app U.unop.obj ((Sheaf.pullbackFibreEquiv a M U).symm m).1 =
+    (pullback.fst M.hom a).hom.app U.unop.obj ((Sheaf.pullbackFiberEquiv a M U).symm m).1 = m.1 ∧
+      (pullback.snd M.hom a).hom.app U.unop.obj ((Sheaf.pullbackFiberEquiv a M U).symm m).1 =
         U.unop.val :=
-  ⟨Sheaf.fst_pullbackFibreEquiv_symm_apply_coe a M U m,
-    Sheaf.snd_pullbackFibreEquiv_symm_apply_coe a M U m⟩
+  ⟨Sheaf.fst_pullbackFiberEquiv_symm_apply_coe a M U m,
+    Sheaf.snd_pullbackFiberEquiv_symm_apply_coe a M U m⟩
 
--- The components of the natural isomorphism are the fibre comparisons, in both directions.
+-- The components of the natural isomorphism are the fiber comparisons, in both directions.
 example (M : Over A) (U : D.obj.Elementsᵒᵖ)
     (z : ((Sheaf.overEquivElements D).functor.obj ((Over.pullback a).obj M)).obj.obj (op U)) :
     (((Sheaf.overPullbackElementsIso a).hom.app M).hom.app (op U) z).1 =
@@ -83,7 +83,7 @@ example (M : Over A) (U : D.obj.Elementsᵒᵖ)
     (pullback.snd M.hom a).hom.app U.unop.obj
       (((Sheaf.overPullbackElementsIso a).inv.app M).hom.app (op U) m).1 = U.unop.val := by
   rw [Sheaf.overPullbackElementsIso_inv_app_hom_app]
-  exact Sheaf.snd_pullbackFibreEquiv_symm_apply_coe a M U m
+  exact Sheaf.snd_pullbackFiberEquiv_symm_apply_coe a M U m
 
 example (M : Over A) (U : D.obj.Elementsᵒᵖ)
     (m : ((Sheaf.overEquivElements A).functor.obj M).obj.obj
@@ -91,14 +91,14 @@ example (M : Over A) (U : D.obj.Elementsᵒᵖ)
     (pullback.fst M.hom a).hom.app U.unop.obj
       (((Sheaf.overPullbackElementsIso a).inv.app M).hom.app (op U) m).1 = m.1 := by
   rw [Sheaf.overPullbackElementsIso_inv_app_hom_app]
-  exact Sheaf.fst_pullbackFibreEquiv_symm_apply_coe a M U m
+  exact Sheaf.fst_pullbackFiberEquiv_symm_apply_coe a M U m
 
 example (M : Over A) :
     (Sheaf.overPullbackElementsIso a).hom.app M ≫ (Sheaf.overPullbackElementsIso a).inv.app M =
       𝟙 _ :=
   (Sheaf.overPullbackElementsIso a).hom_inv_id_app M
 
--- The reindexed fibre sheaf of `M` along `a` has the fibre of `M` over `(X, a d)` at `(X, d)`.
+-- The reindexed fiber sheaf of `M` along `a` has the fiber of `M` over `(X, a d)` at `(X, d)`.
 example (M : Over A) (U : D.obj.Elementsᵒᵖ) :
     (((NatTrans.mapElements a.hom).op.sheafPushforwardContinuous (Type w) (J.elements D.obj)
       (J.elements A.obj)).obj ((Sheaf.overEquivElements A).functor.obj M)).obj.obj (op U) =
@@ -123,7 +123,7 @@ example (M : Over A) :
           (NatTrans.mapElements a.hom).op (Type w) (J.elements E.obj) (J.elements D.obj)
           (J.elements A.obj)).hom.app ((Sheaf.overEquivElements A).functor.obj M) =
       (Sheaf.overPullbackElementsIso (b ≫ a)).hom.app M :=
-  Sheaf.overPullbackElementsIso_comp a b M
+  Sheaf.overPullbackElementsIso_comp b a M
 
 -- Evaluated at a point, the composite comparison for `b ≫ a` is the first projection of the
 -- pullback along `b ≫ a`.
@@ -173,7 +173,7 @@ example : PreservesFiniteLimits
     ((π A.obj).leftOp.sheafPushforwardContinuous (Type w) (J.elements A.obj) J) :=
   inferInstance
 
--- By uniqueness of right adjoints, the restriction is the fibre sheaf of the projections
+-- By uniqueness of right adjoints, the restriction is the fiber sheaf of the projections
 -- `A ⨯ S ⟶ A`, the image of `Over.star A`.
 noncomputable example : Over.star A ⋙ (Sheaf.overEquivElements A).functor ≅
     (π A.obj).leftOp.sheafPushforwardContinuous (Type w) (J.elements A.obj) J :=

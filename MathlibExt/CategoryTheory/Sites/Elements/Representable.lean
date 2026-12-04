@@ -23,6 +23,13 @@ equivalent through `Equivalence.sheafCongr`.
 For a sheaf `A`, `Sheaf.overEquivOver A e : Over A ≌ Sheaf (J.over X) (Type w)` is the composite of
 `Sheaf.overEquivElements A` with that comparison. No subcanonicity is assumed; for a subcanonical
 `J`, `J.yoneda.obj X` with `Functor.RepresentableBy.yoneda X` is one instance.
+
+## References
+
+* [Stacks Project, Lemma 7.25.4 (Tag 00Y1)](https://stacks.math.columbia.edu/tag/00Y1): for an
+  object `U` of a site `C`, the category of sheaves on `C/U` is equivalent to the slice over the
+  sheafification of `h_U` of the category of sheaves on `C`. Here the represented presheaf is
+  itself a sheaf, so no sheafification occurs.
 -/
 
 @[expose] public section
@@ -104,14 +111,14 @@ variable {J : GrothendieckTopology C} (A : Sheaf J (Type w)) (e : A.obj.Represen
 /-- For a sheaf `A : Sheaf J (Type w)` with a representation `e : A.obj.RepresentableBy X`, the
 equivalence `Over A ≌ Sheaf (J.over X) (Type w)`: the composite of `overEquivElements A` with the
 equivalence of sheaf categories induced by `e.elementsOpEquivalence`. Its functor sends `M` to the
-sheaf whose value at `f : Y ⟶ X` is the fibre `{x : M.left.obj.obj (op Y) // M.hom.hom.app _ x =
+sheaf whose value at `f : Y ⟶ X` is the fiber `{x : M.left.obj.obj (op Y) // M.hom.hom.app _ x =
 e.homEquiv f}`. -/
 @[implicit_reducible]
 def overEquivOver : Over A ≌ Sheaf (J.over X) (Type w) :=
   (overEquivElements A).trans
     (e.elementsOpEquivalence.sheafCongr (J.elements A.obj) (J.over X) (Type w))
 
-/-- The value of `(overEquivOver A e).functor.obj M` at `f : Y ⟶ X` is the fibre of `M.hom` over
+/-- The value of `(overEquivOver A e).functor.obj M` at `f : Y ⟶ X` is the fiber of `M.hom` over
 the element `e.homEquiv f`. -/
 lemma overEquivOver_functor_obj_obj_obj (M : Over A) (f : Over X) :
     ((overEquivOver A e).functor.obj M).obj.obj (op f) =
