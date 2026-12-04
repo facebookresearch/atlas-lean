@@ -28,3 +28,6 @@ The statements below develop structured ring spectra.
 - [The binary extended power of a spectrum](binary-extended-power.md)
 - [The selected mod-two Dyer–Lashof algebra](mod-two-dyer-lashof-algebra.md)
 - [Top and unit Dyer–Lashof operations](dyer-lashof-top-operation.md)
+
+- [Cotangent and derivation objects](cotangent-and-derivation-objects/README.md)
+- [Ring and module constructions](ring-and-module-constructions/README.md)

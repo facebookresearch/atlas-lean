@@ -10,3 +10,6 @@ Exact sequences, projective modules and stable categories give complementary con
 
 - [Noncommutative motives](noncommutative-motives/README.md)
 - [K-theory of stable categories](stable-categorical-k-theory/README.md)
+
+- [Polynomial localization](polynomial-localization/README.md)
+- [Pullback excision](pullback-excision/README.md)
