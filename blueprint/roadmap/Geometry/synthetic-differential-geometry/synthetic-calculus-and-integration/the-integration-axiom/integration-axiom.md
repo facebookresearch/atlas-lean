@@ -25,3 +25,7 @@ $\int_0^1h'(t)\,dt=h(1)-h(0)$ for every $h:[0,1]\to R$.
 - A. Kock, *Synthetic Differential Geometry*, 2nd ed., LMS Lecture Note Series 333,
   Cambridge University Press, 2006, §I.13, the Integration Axiom, the definition of $\int_0^1$, its linearity and (13.3).
   [Author's copy](https://tildeweb.au.dk/au76680/sdg99.pdf).
+- I. Moerdijk and G. E. Reyes, *Models for Smooth Infinitesimal Analysis*, Springer, 1991,
+  [doi:10.1007/978-1-4757-4143-8](https://doi.org/10.1007/978-1-4757-4143-8), §II.2, Theorem 2.4 (v) (the
+  integration axiom), and §IV.1, where it is recalled as valid in the models $\mathcal F$ and $\mathcal G$
+  of Chapter III.
