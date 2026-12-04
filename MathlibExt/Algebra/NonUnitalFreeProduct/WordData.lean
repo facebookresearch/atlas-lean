@@ -11,6 +11,8 @@ module
 public import Mathlib.Algebra.DirectSum.Module
 public import Mathlib.LinearAlgebra.TensorProduct.Associator
 public import Mathlib.Algebra.Algebra.Bilinear
+public import Mathlib.Algebra.Category.ModuleCat.Basic
+public import Mathlib.Algebra.Module.ULift
 
 /-!
 # Nonempty alternating tensor words
@@ -36,9 +38,10 @@ variable (A : Type uA) [NonUnitalRing A] [Module R A]
 variable (B : Type uB) [NonUnitalRing B] [Module R B]
   [IsScalarTower R B B] [SMulCommClass R B B]
 
-/-- False selects A and true selects B; the coefficient parameter is retained for word indexing. -/
+/-- False selects the canonical lift of A and true the canonical lift of B,
+with independent factor universes. -/
 def Factor (_R : Type uR) (A : Type uA) (B : Type uB) (s : Bool) :
-    Type (max uA uB) := if s then B else A
+    Type (max uA uB) := if s then ULift.{uA} B else ULift.{uB} A
 
 /-- The given selected factor ring dictionary, available to downstream word constructors. -/
 @[instance_reducible] def factorNonUnitalRing (s : Bool) :
@@ -68,32 +71,25 @@ instance factorScalarTowerInst (s : Bool) : IsScalarTower R (Factor R A B s)
 instance factorSMulCommInst (s : Bool) : SMulCommClass R (Factor R A B s)
     (Factor R A B s) := factorSMulComm R A B s
 
-/-- Actual right-nested alternating tensors of length n+1, starting in side s. -/
-def Word : Bool → ℕ → Type (max uA uB)
-  | s, 0 => Factor R A B s
-  | s, n+1 => Factor R A B s ⊗[R] Word (!s) n
+/-- Build each nonempty right-nested tensor and its actual inherited module data together. -/
+def wordModuleData : Bool → ℕ → ModuleCat.{max uA uB} R
+  | s, 0 => ModuleCat.of R (Factor R A B s)
+  | s, n + 1 => ModuleCat.of R (Factor R A B s ⊗[R] wordModuleData (!s) n)
 
-/-- The algebraic additive-group dictionary of each right-nested alternating tensor word. -/
+/-- Right-nested alternating tensors of length n+1, using the canonical lifted original factors. -/
+abbrev Word (s : Bool) (n : ℕ) : Type (max uA uB) := wordModuleData R A B s n
+
+/-- The additive-group dictionary is inherited from the actual lifted factor/tensor construction. -/
 @[instance_reducible] def wordAddCommGroup (s : Bool) (n : ℕ) :
-    AddCommGroup (Word R A B s n) := by
-  induction n generalizing s with
-  | zero => dsimp [Word]; infer_instance
-  | succ n ih =>
-      letI := ih (!s)
-      dsimp [Word]
-      infer_instance
+    AddCommGroup (Word R A B s n) := (wordModuleData R A B s n).isAddCommGroup
+
 instance wordAddCommGroupInst (s : Bool) (n : ℕ) : AddCommGroup (Word R A B s n) :=
   wordAddCommGroup R A B s n
 
-/-- The algebraic coefficient-module dictionary of each alternating tensor word. -/
+/-- The coefficient-module dictionary is inherited from the same right-nested tensor. -/
 @[instance_reducible] def wordModule (s : Bool) (n : ℕ) :
-    Module R (Word R A B s n) := by
-  induction n generalizing s with
-  | zero => dsimp [Word]; infer_instance
-  | succ n ih =>
-      letI := ih (!s)
-      dsimp [Word]
-      infer_instance
+    Module R (Word R A B s n) := (wordModuleData R A B s n).isModule
+
 instance wordModuleInst (s : Bool) (n : ℕ) : Module R (Word R A B s n) :=
   wordModule R A B s n
 
@@ -106,14 +102,16 @@ def wordInclusion (s : Bool) (n : ℕ) :
     Word R A B s n →ₗ[R] Carrier R A B :=
   DirectSum.lof R (Bool × ℕ) (fun w => Word R A B w.1 w.2) (s,n)
 
-/-- The first source factor A is the length-one false-side summand. -/
+/-- The first factor A is the length-one false-side summand. -/
 def leftLinear :
     A →ₗ[R] Carrier R A B :=
-  wordInclusion R A B false 0
-/-- The second source factor B is the length-one true-side summand. -/
+  (wordInclusion R A B false 0).comp
+    (ULift.moduleEquiv : ULift.{uB} A ≃ₗ[R] A).symm.toLinearMap
+/-- The second factor B is the length-one true-side summand. -/
 def rightLinear :
     B →ₗ[R] Carrier R A B :=
-  wordInclusion R A B true 0
+  (wordInclusion R A B true 0).comp
+    (ULift.moduleEquiv : ULift.{uA} B ≃ₗ[R] B).symm.toLinearMap
 
 /-- The algebraic same-factor multiplication, with the order preserved. -/
 def factorProduct (s : Bool) :

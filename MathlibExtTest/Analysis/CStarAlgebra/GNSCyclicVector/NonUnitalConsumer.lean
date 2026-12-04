@@ -84,12 +84,14 @@ private lemma norm_delta_zero : ‖delta 0‖ = 1 := by
 
 /-- The spike witnesses the lower bound for the genuine evaluation functional norm. -/
 private lemma norm_evalState :
-    ‖(ContinuousLinearMap.ofClass evalState : A →L[ℂ] ℂ)‖ = 1 := by
+    ‖((PositiveContinuousLinearMap.ofClass evalState : A →P[ℂ] ℂ) : A →L[ℂ] ℂ)‖ = 1 := by
   apply le_antisymm
   · refine ContinuousLinearMap.opNorm_le_bound zero_le_one fun a => ?_
     simpa only [one_mul] using BoundedContinuousFunction.norm_coe_le_norm a.toBCF 0
-  · have h := (ContinuousLinearMap.ofClass evalState : A →L[ℂ] ℂ).le_opNorm (delta 0)
-    have heval : (ContinuousLinearMap.ofClass evalState : A →L[ℂ] ℂ) (delta 0) = 1 := by
+  · have h := ((PositiveContinuousLinearMap.ofClass evalState : A →P[ℂ] ℂ) :
+      A →L[ℂ] ℂ).le_opNorm (delta 0)
+    have heval : ((PositiveContinuousLinearMap.ofClass evalState : A →P[ℂ] ℂ) :
+        A →L[ℂ] ℂ) (delta 0) = 1 := by
       change (if (0 : ℕ) = 0 then (1 : ℂ) else 0) = 1
       exact if_pos rfl
     rw [heval, norm_one, norm_delta_zero, mul_one] at h

@@ -46,8 +46,18 @@ local notation "act" => wordAction R A B
 /-- The given homomorphism on each given side of a word. -/
 def factorMap (s : Bool) : F s →ₙₐ[R] C := by
   cases s
-  · exact alpha
-  · exact beta
+  · exact
+      { toFun := fun x => alpha x.down
+        map_zero' := map_zero alpha
+        map_add' := fun x y => map_add alpha x.down y.down
+        map_smul' := fun r x => map_smul alpha r x.down
+        map_mul' := fun x y => map_mul alpha x.down y.down }
+  · exact
+      { toFun := fun x => beta x.down
+        map_zero' := map_zero beta
+        map_add' := fun x y => map_add beta x.down y.down
+        map_smul' := fun r x => map_smul beta r x.down
+        map_mul' := fun x y => map_mul beta x.down y.down }
 
 /-- Ordered evaluation of every nonempty tensor word through the two given maps. -/
 def wordMap : (s : Bool) → (n : ℕ) → W s n →ₗ[R] C
@@ -144,11 +154,11 @@ def lift : D →ₙₐ[R] C where
 
 /-- The algebraic universal homomorphism has precisely the given left factor value. -/
 @[simp] theorem lift_inl (a : A) : lift R A B C alpha beta (inl R A B a) = alpha a := by
-  exact liftLinear_word R A B C alpha beta false 0 a
+  exact liftLinear_word R A B C alpha beta false 0 (ULift.up a)
 
 /-- The algebraic universal homomorphism has precisely the given right factor value. -/
 @[simp] theorem lift_inr (b : B) : lift R A B C alpha beta (inr R A B b) = beta b := by
-  exact liftLinear_word R A B C alpha beta true 0 b
+  exact liftLinear_word R A B C alpha beta true 0 (ULift.up b)
 
 private theorem hom_word (g : D →ₙₐ[R] C)
     (hleft : ∀ a : A, g (inl R A B a) = alpha a)
@@ -158,8 +168,10 @@ private theorem hom_word (g : D →ₙₐ[R] C)
   induction n generalizing s with
   | zero =>
       cases s
-      · exact hleft
-      · exact hright
+      · intro x
+        exact hleft x.down
+      · intro x
+        exact hright x.down
   | succ n ih =>
       intro x
       induction x using TensorProduct.inductionOn with
@@ -167,8 +179,8 @@ private theorem hom_word (g : D →ₙₐ[R] C)
           rw [wordInclusion_tmul, map_mul, wordMap_tmul]
           have hfactor : g (ι s 0 a) = factorMap R A B C alpha beta s a := by
             cases s
-            · exact hleft a
-            · exact hright a
+            · exact hleft a.down
+            · exact hright a.down
           rw [hfactor, ih (!s) w]
       | add x y hx hy => simp only [map_add, hx, hy]
 

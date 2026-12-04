@@ -48,7 +48,7 @@ universe uA
 
 variable {A : Type uA} [NonUnitalCStarAlgebra A] [PartialOrder A] [StarOrderedRing A]
 variable (f : A →ₚ[ℂ] ℂ)
-variable (hf : ‖(ContinuousLinearMap.ofClass f : A →L[ℂ] ℂ)‖ = 1)
+variable (hf : ‖((PositiveContinuousLinearMap.ofClass f : A →P[ℂ] ℂ) : A →L[ℂ] ℂ)‖ = 1)
 
 include hf
 
@@ -58,7 +58,7 @@ theorem gnsStateCoefficient_bound (x : f.PreGNS) :
   have h := PositiveContinuousLinearMap.norm_map_le_sqrt_opNorm_mul
     (PositiveContinuousLinearMap.ofClass f : A →P[ℂ] ℂ) (f.ofPreGNS x)
   change ‖f (f.ofPreGNS x)‖ ≤
-    √‖(ContinuousLinearMap.ofClass f : A →L[ℂ] ℂ)‖ *
+    √‖((PositiveContinuousLinearMap.ofClass f : A →P[ℂ] ℂ) : A →L[ℂ] ℂ)‖ *
       √‖f (star (f.ofPreGNS x) * f.ofPreGNS x)‖ at h
   rw [hf, Real.sqrt_one, one_mul] at h
   rw [preGNS_norm_def']
@@ -67,7 +67,8 @@ theorem gnsStateCoefficient_bound (x : f.PreGNS) :
 /-- The continuous coefficient functional on the seminormed PreGNS space. -/
 def gnsStateFunctionalPre : f.PreGNS →L[ℂ] ℂ :=
   ((LinearMap.ofClass f).comp f.ofPreGNS.toLinearMap).mkContinuous 1 fun x => by
-    simpa only [one_mul] using f.gnsStateCoefficient_bound hf x
+    simpa only [one_mul, LinearMap.comp_apply, LinearMap.coe_ofClass,
+      LinearEquiv.coe_toLinearMap] using f.gnsStateCoefficient_bound hf x
 
 /-- The coefficient functional evaluates to `f` on every PreGNS vector. -/
 theorem gnsStateFunctionalPre_apply (x : f.PreGNS) :
@@ -143,14 +144,14 @@ theorem gnsStateEmbedding_norm_le (a : A) :
   rw [UniformSpace.Completion.norm_coe]
   apply (sq_le_sq₀ (norm_nonneg _) (norm_nonneg a)).mp
   rw [preGNS_norm_def', ofPreGNS_toPreGNS, Real.sq_sqrt (norm_nonneg _)]
-  have h := (ContinuousLinearMap.ofClass f : A →L[ℂ] ℂ).le_opNorm (star a * a)
+  have h := ((PositiveContinuousLinearMap.ofClass f : A →P[ℂ] ℂ) : A →L[ℂ] ℂ).le_opNorm (star a * a)
   change ‖f (star a * a)‖ ≤
-    ‖(ContinuousLinearMap.ofClass f : A →L[ℂ] ℂ)‖ * ‖star a * a‖ at h
+    ‖((PositiveContinuousLinearMap.ofClass f : A →P[ℂ] ℂ) : A →L[ℂ] ℂ)‖ * ‖star a * a‖ at h
   simpa only [hf, one_mul, CStarRing.norm_star_mul_self, pow_two] using h
 
 /-- The state vector of a norm-one positive functional has norm one. -/
 theorem gnsStateVector_norm : ‖f.gnsStateVector hf‖ = 1 := by
-  have hnorm : ‖(ContinuousLinearMap.ofClass f : A →L[ℂ] ℂ)‖ ≤
+  have hnorm : ‖((PositiveContinuousLinearMap.ofClass f : A →P[ℂ] ℂ) : A →L[ℂ] ℂ)‖ ≤
       ‖f.gnsStateVector hf‖ := by
     apply ContinuousLinearMap.opNorm_le_bound (norm_nonneg _)
     intro a
@@ -176,7 +177,8 @@ theorem gnsStateVector_action (a : A) :
         rintro z ⟨b, rfl⟩
         have hstar : f.gnsNonUnitalStarAlgHom a =
             ContinuousLinearMap.adjoint (f.gnsNonUnitalStarAlgHom (star a)) := by
-          simpa only [star_star] using map_star f.gnsNonUnitalStarAlgHom (star a)
+          simpa only [star_star, ContinuousLinearMap.star_eq_adjoint] using
+            map_star f.gnsNonUnitalStarAlgHom (star a)
         calc
           ⟪f.gnsNonUnitalStarAlgHom a (f.gnsStateVector hf), (b : f.GNS)⟫_ℂ =
               ⟪f.gnsStateVector hf, f.gnsNonUnitalStarAlgHom (star a) (b : f.GNS)⟫_ℂ :=
@@ -205,7 +207,9 @@ theorem gnsStateVector_dense_orbit :
     · rintro ⟨a, rfl⟩
       exact ⟨f.toPreGNS a, rfl⟩
     · rintro ⟨b, rfl⟩
-      exact ⟨f.ofPreGNS b, by rw [toPreGNS_ofPreGNS]⟩
+      refine ⟨f.ofPreGNS b, ?_⟩
+      change (f.toPreGNS (f.ofPreGNS b) : f.GNS) = (b : f.GNS)
+      rw [toPreGNS_ofPreGNS]
   have hd : DenseRange fun a : A => (f.toPreGNS a : f.GNS) := by
     change Dense (Set.range fun a : A => (f.toPreGNS a : f.GNS))
     rw [hset]

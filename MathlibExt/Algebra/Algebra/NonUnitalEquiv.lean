@@ -66,7 +66,7 @@ theorem bijective (f : NonUnitalAlgEquiv R A B) : Function.Bijective f :=
 
 /-- Forget invertibility, retaining the original nonunital scalar-algebra map. -/
 def toNonUnitalAlgHom (f : NonUnitalAlgEquiv R A B) : A →ₙₐ[R] B :=
-  NonUnitalAlgHom.ofClass f
+  NonUnitalAlgHomClass.toNonUnitalAlgHom f
 
 @[simp] theorem toNonUnitalAlgHom_apply (f : NonUnitalAlgEquiv R A B) (a : A) :
     f.toNonUnitalAlgHom a = f a := rfl
@@ -85,10 +85,14 @@ def symm (f : NonUnitalAlgEquiv R A B) : NonUnitalAlgEquiv R B A where
   toAddEquiv := f.toAddEquiv.symm
   map_mul' x y := by
     apply f.toAddEquiv.injective
+    change f.toAddEquiv (f.toAddEquiv.symm (x * y)) =
+      f.toAddEquiv (f.toAddEquiv.symm x * f.toAddEquiv.symm y)
     rw [f.toAddEquiv.apply_symm_apply, f.map_mul',
       f.toAddEquiv.apply_symm_apply, f.toAddEquiv.apply_symm_apply]
   map_smul' r x := by
     apply f.toAddEquiv.injective
+    change f.toAddEquiv (f.toAddEquiv.symm (r • x)) =
+      f.toAddEquiv (r • f.toAddEquiv.symm x)
     rw [f.toAddEquiv.apply_symm_apply, f.map_smul', f.toAddEquiv.apply_symm_apply]
 
 @[simp] theorem symm_apply_apply (f : NonUnitalAlgEquiv R A B) (a : A) :

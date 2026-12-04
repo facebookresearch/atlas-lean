@@ -179,8 +179,9 @@ def inl : A →ₙₐ[R] D where
   map_add' := map_add _
   map_smul' := map_smul _
   map_mul' a b := by
-    change wordInclusion R A B false 0 (a * b) =
-      product R A B (wordInclusion R A B false 0 a) (wordInclusion R A B false 0 b)
+    change wordInclusion R A B false 0 (ULift.up (a * b)) =
+      product R A B (wordInclusion R A B false 0 (ULift.up a))
+        (wordInclusion R A B false 0 (ULift.up b))
     rw [product_factor_word, prepend_same, prependSame_single]
 
 /-- The right factor injects as the length-one true-side word and preserves multiplication. -/
@@ -190,8 +191,9 @@ def inr : B →ₙₐ[R] D where
   map_add' := map_add _
   map_smul' := map_smul _
   map_mul' a b := by
-    change wordInclusion R A B true 0 (a * b) =
-      product R A B (wordInclusion R A B true 0 a) (wordInclusion R A B true 0 b)
+    change wordInclusion R A B true 0 (ULift.up (a * b)) =
+      product R A B (wordInclusion R A B true 0 (ULift.up a))
+        (wordInclusion R A B true 0 (ULift.up b))
     rw [product_factor_word, prepend_same, prependSame_single]
 
 /-- Every nontrivial word is the ordered product of its first factor and remaining word. -/
@@ -205,9 +207,15 @@ theorem wordInclusion_tmul (s : Bool) (n : ℕ) (x : Factor R A B s)
 
 /-- The two factor maps are injective since they are direct-sum summand inclusions. -/
 theorem inl_injective : Function.Injective (inl R A B) := by
-  exact DirectSum.of_injective (fun w : Bool × ℕ => Word R A B w.1 w.2) (false, 0)
+  intro a b h
+  have hLift := DirectSum.of_injective (fun w : Bool × ℕ => Word R A B w.1 w.2)
+    (false, 0) h
+  exact congrArg ULift.down hLift
 
 theorem inr_injective : Function.Injective (inr R A B) := by
-  exact DirectSum.of_injective (fun w : Bool × ℕ => Word R A B w.1 w.2) (true, 0)
+  intro a b h
+  have hLift := DirectSum.of_injective (fun w : Bool × ℕ => Word R A B w.1 w.2)
+    (true, 0) h
+  exact congrArg ULift.down hLift
 
 end Algebra.NonUnitalFreeProduct

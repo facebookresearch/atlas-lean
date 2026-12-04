@@ -38,7 +38,7 @@ variable {A : Type uA} [CStarAlgebra A] [PartialOrder A] [StarOrderedRing A]
 
 /-- In the unital case, the norm-one state vector is the embedded coefficient unit. -/
 theorem gnsStateVector_eq_toPreGNS_one (f : A →ₚ[ℂ] ℂ)
-    (hf : ‖(ContinuousLinearMap.ofClass f : A →L[ℂ] ℂ)‖ = 1) :
+    (hf : ‖((PositiveContinuousLinearMap.ofClass f : A →P[ℂ] ℂ) : A →L[ℂ] ℂ)‖ = 1) :
     f.gnsStateVector hf = (f.toPreGNS (1 : A) : f.GNS) := by
   refine (f.gnsStateVector_unique hf (f.toPreGNS (1 : A) : f.GNS) ?_).symm
   intro a
