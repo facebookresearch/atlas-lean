@@ -10,7 +10,20 @@ module
 
 public import MathlibExt.Combinatorics.Words.RelativePositionInjective
 
-/-! # Reflection of binary words -/
+/-!
+# Reflection of binary words
+
+Complementing every bit swaps the two first-letter classes of binary words in which both letters
+occur infinitely often. For two such words, one is the reflection of the other exactly when their
+relative positions are negatives of each other at every positive occurrence number.
+
+## References
+
+* Michael Coons, Christopher Ramsey and Nicolae Strungaru, *Relative Position in Binary
+  Substitutions*, Journal of Integer Sequences 28 (2025), Article 25.1.5, Proposition 11 (p. 8).
+  The converse uses Lemma 5 (pp. 5–6) via `eq_iff_relativePosition_eq`.
+  https://cs.uwaterloo.ca/journals/JIS/VOL28/Coons/coons6.pdf#page=8
+-/
 
 namespace MetaMathlibExt
 
@@ -38,9 +51,9 @@ public theorem reflection_image_and_relativePosition :
     cases w i <;> cases α <;> simp
   have infinite (w : ℕ → Bool) (hw : BothLettersInfinite w) :
       BothLettersInfinite (fun i => !w i) := by
-    unfold BothLettersInfinite
-    rw [swap w true, swap w false]
-    exact ⟨hw.2, hw.1⟩
+    refine bothLettersInfinite_iff.mpr fun α => ?_
+    rw [swap w α]
+    exact bothLettersInfinite_iff.mp hw (!α)
   have image (α : Bool) :
       (fun w : ℕ → Bool => fun i => !w i) '' {w | BothLettersInfinite w ∧ w 0 = α} =
         {w | BothLettersInfinite w ∧ w 0 = !α} := by
@@ -51,15 +64,14 @@ public theorem reflection_image_and_relativePosition :
     · rintro ⟨hv, hhead⟩
       exact ⟨fun i => !v i, ⟨infinite v hv, by simpa using congrArg Bool.not hhead⟩,
         funext fun i => Bool.not_not (v i)⟩
-  have position (w : ℕ → Bool) (α : Bool) (n : ℕ) :
-      letterPosition (fun i => !w i) α n = letterPosition w (!α) n := by
-    unfold letterPosition
-    rw [swap w α]
-  have relative (w : ℕ → Bool) (n : ℕ) :
+  have relative (w : ℕ → Bool) {n : ℕ} (hn : 1 ≤ n) :
       relativePosition (fun i => !w i) n = -relativePosition w n := by
-    simp only [relativePosition, position, Bool.not_false, Bool.not_true, Int.neg_sub]
+    obtain ⟨k, rfl⟩ := Nat.exists_eq_succ_of_ne_zero (by omega : n ≠ 0)
+    simp only [relativePosition_eq_sub, letterPosition_succ, swap, Bool.not_false, Bool.not_true,
+      Int.neg_sub]
   refine ⟨image true, image false, fun w w' hw hw' => ?_⟩
   rw [eq_iff_relativePosition_eq (infinite w hw) hw']
-  simp only [relative, neg_eq_iff_eq_neg]
+  exact forall_congr' fun n => imp_congr_right fun hn => by
+    rw [relative w hn, neg_eq_iff_eq_neg]
 
 end MetaMathlibExt
