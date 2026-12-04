@@ -53,17 +53,21 @@ private theorem negIso (x y : ℤ) :
     constructor <;> simp
   exact ⟨offsets ▸ e⟩
 
+/-- Translating the vertices shifts both offsets by the same multiple of `3`: if `3 ∣ c - x`
+and `d - y = c - x`, then `G(-2n + x, -2n + y)` is isomorphic to `G(-2n + c, -2n + d)`. -/
+private theorem translateIso (x y c d : ℤ) (h : 3 ∣ c - x) (hd : d - y = c - x) :
+    Nonempty (ecsdAdj ![-2, -2] ![x, y] ≃r ecsdAdj ![-2, -2] ![c, d]) := by
+  obtain ⟨t, ht⟩ := h
+  exact transIso x y t c d (by omega) (by omega)
+
 private theorem toZeroForm (x y : ℤ) (hOdd : Odd (x - y)) (hdiv : 3 ∣ x) :
     ∃ a : ℕ, Odd a ∧ Nonempty (ecsdAdj ![-2, -2] ![x, y] ≃r ecsdAdj ![-2, -2] ![0, (a : ℤ)]) := by
-  obtain ⟨t, ht⟩ := hdiv
-  let k : ℤ := -t
-  let b : ℤ := y + 3 * k
-  have hx0 : (0 : ℤ) = x + 3 * k := by omega
-  have hb : b = y + 3 * k := rfl
+  let b : ℤ := y - x
+  have hb : b = y - x := rfl
   have hOddb : Odd b := by
     rw [Int.odd_iff] at hOdd ⊢
     omega
-  obtain ⟨e1⟩ := transIso x y k 0 b hx0 hb
+  obtain ⟨e1⟩ := translateIso x y 0 b (by omega) (by omega)
   by_cases hsign : 0 ≤ b
   · refine ⟨b.natAbs, hOddb.natAbs, ?_⟩
     rw [Int.natAbs_of_nonneg hsign]
@@ -80,23 +84,13 @@ private theorem toOneOrTwoOfModOne (x y : ℤ) (hOdd : Odd (x - y)) (hmod : x % 
       Nonempty (ecsdAdj ![-2, -2] ![x, y] ≃r ecsdAdj ![-2, -2] ![1, (a : ℤ)])) ∨
     ∃ a : ℤ, Even a ∧ a % 3 = 2 ∧
       Nonempty (ecsdAdj ![-2, -2] ![x, y] ≃r ecsdAdj ![-2, -2] ![1, a]) := by
-  have hdiv := Int.mul_ediv_add_emod x 3
-  rw [hmod] at hdiv
-  let t : ℤ := x / 3
-  have hx : x = 3 * t + 1 := by omega
-  let k : ℤ := -t
-  let b : ℤ := y + 3 * k
-  have h1 : (1 : ℤ) = x + 3 * k := by omega
-  have hb : b = y + 3 * k := rfl
-  have hdiff : (1 : ℤ) - b = x - y := by omega
-  have hOdd1b : Odd ((1 : ℤ) - b) := by
-    rw [hdiff]
-    exact hOdd
+  let b : ℤ := y + 1 - x
+  have hb : b = y + 1 - x := rfl
   have hEvenb : Even b := by
-    rw [Int.odd_iff] at hOdd1b
+    rw [Int.odd_iff] at hOdd
     rw [Int.even_iff]
     omega
-  obtain ⟨e1⟩ := transIso x y k 1 b h1 hb
+  obtain ⟨e1⟩ := translateIso x y 1 b (by omega) (by omega)
   rcases hy12 with hy1 | hy2
   · have hb1 : b % 3 = 1 := by omega
     by_cases hsign : 0 ≤ b
@@ -106,15 +100,8 @@ private theorem toOneOrTwoOfModOne (x y : ℤ) (hOdd : Odd (x - y)) (hmod : x % 
         simpa using h.symm
       · rw [Int.natAbs_of_nonneg hsign]
         exact ⟨e1⟩
-    · have hdiv2 := Int.mul_ediv_add_emod b 3
-      rw [hb1] at hdiv2
-      let t2 : ℤ := b / 3
-      have hb_eq : b = 3 * t2 + 1 := by omega
-      let k2 : ℤ := -t2
-      have hs1 : (1 : ℤ) = b + 3 * k2 := by omega
-      have hs2 : 2 - b = 1 + 3 * k2 := by omega
-      obtain ⟨eswap⟩ := swapIso 1 b
-      obtain ⟨etrans⟩ := transIso b 1 k2 1 (2 - b) hs1 hs2
+    · obtain ⟨eswap⟩ := swapIso 1 b
+      obtain ⟨etrans⟩ := translateIso b 1 1 (2 - b) (by omega) (by omega)
       have hEven2b : Even (2 - b) := by
         rw [Int.even_iff] at hEvenb ⊢
         omega
