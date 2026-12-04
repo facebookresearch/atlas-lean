@@ -18,10 +18,13 @@ import Mathlib.Tactic.Ring
 /-! # Optimal auctions on independent finite triangular laws equal sequential posted prices
 
 Jin, Lu, Tang and Xiao ("Tight revenue gaps among simple mechanisms", *SIAM J. Comput.* 49(5)
-(2020), 927–958; arXiv:1804.00480v2, §2.2 Lemma 1 and Appendix A) show that for independent
-buyers with finite-parameter triangular value laws `TRI(vᵢ, qᵢ)` (including point masses
-`qᵢ = 1`, `vᵢ ≥ 0`) ordered by descending top value `v₁ ≥ v₂ ≥ ⋯ ≥ vₙ`, the optimal expected
-revenue equals the expected revenue of posting `vᵢ` to each buyer `i` in descending order:
+(2020), 927–958; arXiv:1804.00480v2, §2.1 (triangular laws and `TRI(∞)`), §2.2 Lemma 1, proved
+in Appendix B) show that for independent buyers with finite-parameter triangular value laws
+`TRI(vᵢ, qᵢ)` (parameterized here for `qᵢ ∈ (0, 1]` via `triLaw θ` and point masses
+`Measure.dirac vᵢ` with `vᵢ ≥ 0`; a degenerate `qᵢ = 0` buyer has CDF `1` on `[0, ∞)` and is
+modeled separately by `Measure.dirac 0` rather than a literal `qᵢ = 0` parameter) ordered by
+descending top value `v₁ ≥ v₂ ≥ ⋯ ≥ vₙ`, the optimal expected revenue equals the expected
+revenue of posting `vᵢ` to each buyer `i` in descending order:
 
   `OPT = SPM = ∑ k, v (σ k) * q (σ k) * ∏_{j < k} (1 - q (σ j))`.
 
