@@ -28,8 +28,8 @@ open MetaMathlibExt MetaMathlibExt.UniformBoundModL
 
 namespace MetaMathlibExt.DeligneSerre41
 
--- `EisensteinEigenvaluesWeightOne` holds under the decomposition of the forms of type `(1, ε)`
--- into cusp forms and Eisenstein series (`EisensteinBasis.cuspForm_or_eisenstein` at `k = 1`).
+/-- `EisensteinEigenvaluesWeightOne` holds under the decomposition of the forms of type `(1, ε)`
+into cusp forms and Eisenstein series (`EisensteinBasis.cuspForm_or_eisenstein` at `k = 1`). -/
 theorem eisensteinEigenvaluesWeightOne_of_basis
     (hB : ∀ (M : ℕ) [NeZero M] (ε : DirichletCharacter ℂ M), EisensteinBasis 1 M ε) :
     EisensteinEigenvaluesWeightOne := by
