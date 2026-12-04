@@ -1,0 +1,13 @@
+{
+  "rows": [
+    {
+      "path": "MathlibExt/Algebra/Homology/CochainComplex/BoundedAmbientAcyclicTopKernel.lean",
+      "backport": "pending",
+      "disposition": "diverged",
+      "published_sha256": "6f4324cd2ad250185e7689ed3dee70784d7f48d0b6ac1b69fea67538168a66ae",
+      "rationale": "Atlas legal header and mathematical documentation retained. Represents the top kernel of an ambient-acyclic bounded complex through a fully faithful additive functor into an abelian category; retains the source kernel, quotient differential and admissible row with independent source/ambient object and morphism universes. Original author and license notices and immutable upstream origin fields are preserved.",
+      "upstream_commit": "9a495da20622876d4a72852b4de7e0921e976bc0",
+      "upstream_sha256": "8b74d7862fa8c692ff89ac404bbcd27cb8de17d8ae04f719d054bdfbb78a2160"
+    }
+  ]
+}
