@@ -261,7 +261,7 @@ theorem exists_root_re_pos {a₀ a₁ a₂ : ℝ} (ha₂ : 0 ≤ a₂) (ha₁ : 
 `b₀ x² + b₁ x + b₂ > 0` for every `x ≥ 0`.
 
 Source: Della Marca, d'Onofrio, Sensi and Sottile (2023), arXiv:2303.14248v1, Section 3, proof of
-Theorem 2 (`f(k) > 0` independently of `k` when `b₁ + 2 √(b₀ b₂) ≥ 0`). -/
+Theorem 2 (the sign of `f(k) = b₀ k² + b₁ k + b₂` according to the sign of `b₁ + 2 √(b₀ b₂)`). -/
 theorem quadratic_pos_of_pos {b₀ b₁ b₂ : ℝ} (hb₀ : 0 < b₀) (hb₂ : 0 < b₂)
     (h : 0 < b₁ + 2 * √(b₀ * b₂)) {x : ℝ} (hx : 0 ≤ x) : 0 < b₀ * x ^ 2 + b₁ * x + b₂ := by
   have hs : √(b₀ * b₂) = √b₀ * √b₂ := Real.sqrt_mul hb₀.le b₂
