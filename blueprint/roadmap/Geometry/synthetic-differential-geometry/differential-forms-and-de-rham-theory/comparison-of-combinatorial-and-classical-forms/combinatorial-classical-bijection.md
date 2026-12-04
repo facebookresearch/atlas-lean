@@ -1,7 +1,7 @@
 # Classical and simplicial differential forms correspond
 
 Let $\mathcal E$ be a topos and $R$ a commutative ring object containing $\mathbb Q$ and satisfying the
-KL axiom scheme, with an openness notion as in the definition of manifolds. Let $M$ be a manifold and $W$ a KL vector space. For a classical $W$-valued
+KL axioms for $D_k(V)$ and $\tilde D(m,n)$, with an openness notion as in the definition of manifolds. Let $M$ be a manifold and $W$ a KL vector space. For a classical $W$-valued
 $k$-form $\omega$ on $M$, the formula
 
 $$

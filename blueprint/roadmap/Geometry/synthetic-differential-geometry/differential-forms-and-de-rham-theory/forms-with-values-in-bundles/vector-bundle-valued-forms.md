@@ -1,7 +1,7 @@
 # Differential forms with values in a vector bundle
 
 Let $\mathcal E$ be a topos and $R$ a commutative ring object containing $\mathbb Q$ and satisfying the
-KL axiom scheme, with an openness notion as in the definition of manifolds. Let $M$ be a manifold and $E\to M$ a vector bundle whose fibres $E_x$ are KL
+KL axioms for $D_k(V)$ and $\tilde D(m,n)$, with an openness notion as in the definition of manifolds. Let $M$ be a manifold and $E\to M$ a vector bundle whose fibres $E_x$ are KL
 vector spaces. A **simplicial differential $k$-form on $M$ with values in $E\to M$** is a law $\omega$
 that assigns to each infinitesimal $k$-simplex $(x_0,x_1,\dots,x_k)$ in $M$ an element
 $\omega(x_0,x_1,\dots,x_k)\in E_{x_0}$, with $\omega(x_0,\dots,x_k)=0$ if $x_i=x_0$ for some

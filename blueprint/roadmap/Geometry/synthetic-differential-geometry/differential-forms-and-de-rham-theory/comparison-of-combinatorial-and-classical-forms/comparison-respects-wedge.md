@@ -1,7 +1,7 @@
 # The correspondence of forms respects wedge products
 
 Let $\mathcal E$ be a topos and $R$ a commutative ring object containing $\mathbb Q$ and satisfying the
-KL axiom scheme, with an openness notion as in the definition of manifolds. Let $M$ be a manifold, and let $\omega$ and $\theta$ be classical $R$-valued forms on $M$ of
+KL axioms for $D_k(V)$ and $\tilde D(m,n)$, with an openness notion as in the definition of manifolds. Let $M$ be a manifold, and let $\omega$ and $\theta$ be classical $R$-valued forms on $M$ of
 degrees $k$ and $l$, with corresponding simplicial forms $\bar\omega$ and $\bar\theta$. Then the
 simplicial form corresponding to the classical wedge product $\omega\wedge\theta$ is
 
