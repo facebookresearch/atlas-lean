@@ -9,7 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import MathlibExt.GameTheory.RegretMatching
-public import MathlibExt.GameTheory.MixedNashSupport
+public import MathlibExt.GameTheory.PriceOfAnarchy
 
 /-!
 # Regret matching: the rule as a mixed action, inertia, and non-vacuity
@@ -22,8 +22,9 @@ facts needed to read the rule and the theorem.
 ## Main results
 
 * `sum_regretMatching`: the weights always add up to `1`.
-* `regretMatching_nonneg`: under `|cost| ≤ M` and `μ > 2 M (|Sᵢ| - 1)` (footnote 5) every weight
-  is nonnegative, so the rule is a mixed action.
+* `regretMatching_nonneg`: if player `i`'s own costs satisfy `|cost i s| ≤ M` and
+  `μ > 2 M (|Sᵢ| - 1)` (footnote 5), every weight of player `i` is nonnegative, so the rule is a
+  mixed action.
 * `regretMatching_of_nonpos`: with no positive conditional regret from the last action, the rule
   repeats that action with probability `1`.
 * `regretMatching_last_pos`: under the same bound the last action is repeated with positive
@@ -32,8 +33,8 @@ facts needed to read the rule and the theorem.
   total conditional regrets for `j → a`; hence no conditional regret implies no external regret
   (`regret_nonpos_of_condRegret_nonpos`), and with two actions the two coincide
   (`regret_eq_condRegret_of_card_eq_two`).
-* `nonempty_correlatedEq`: every finite game with nonempty action sets has a correlated
-  equilibrium (the product of a mixed Nash equilibrium), so the Main Theorem's conclusion is not
+* `nonempty_setOf_isCorrelatedEq`: every finite game with nonempty action sets has a correlated
+  equilibrium (from the existing Nash-to-correlated API), so the Main Theorem's conclusion is not
   trivially true;
   `regretMatching_eventually_near_correlatedEq`: almost surely, for every `δ > 0`, the empirical
   distribution is eventually within `δ` of some correlated equilibrium (which may change with
@@ -85,33 +86,34 @@ theorem regretMatching_of_nonpos (cost : ι → (∀ i, S i) → ℝ) (μ : ℝ)
   split_ifs <;> simp [hz]
 
 omit [∀ i, Fintype (S i)] in
-/-- Every one-switch gain is at most `2 M` when all costs lie in `[-M, M]`. -/
-theorem switchGain_le {cost : ι → (∀ i, S i) → ℝ} {M : ℝ} (hM : ∀ i s, |cost i s| ≤ M)
-    (i : ι) (j k : S i) (s : ∀ i, S i) : switchGain cost i j k s ≤ 2 * M := by
+/-- Every one-switch gain of player `i` is at most `2 M` when player `i`'s own costs lie in
+`[-M, M]`; the other players' costs are unrestricted. -/
+theorem switchGain_le {cost : ι → (∀ i, S i) → ℝ} {M : ℝ} {i : ι} (hM : ∀ s, |cost i s| ≤ M)
+    (j k : S i) (s : ∀ i, S i) : switchGain cost i j k s ≤ 2 * M := by
   unfold switchGain
-  have h1 := hM i s
-  have h2 := hM i (Function.update s i k)
+  have h1 := hM s
+  have h2 := hM (Function.update s i k)
   split_ifs
   · linarith [le_abs_self (cost i s), neg_abs_le (cost i (Function.update s i k))]
   · linarith [abs_nonneg (cost i s)]
 
-/-- The switching mass of regret matching is at most `(|Sᵢ| - 1) · 2M / μ` under the bounds of
-footnote 5. -/
-private lemma switchMass_le {cost : ι → (∀ i, S i) → ℝ} {M μ : ℝ}
-    (hM : ∀ i s, |cost i s| ≤ M) {i : ι} (hμ0 : 0 < μ) (hcard : 1 ≤ Fintype.card (S i))
+/-- The switching mass of player `i`'s regret matching is at most `(|Sᵢ| - 1) · 2M / μ` when
+player `i`'s own costs lie in `[-M, M]` and `μ > 0`. -/
+private lemma switchMass_le {cost : ι → (∀ i, S i) → ℝ} {M μ : ℝ} {i : ι}
+    (hM : ∀ s, |cost i s| ≤ M) (hμ0 : 0 < μ) (hcard : 1 ≤ Fintype.card (S i))
     {t : ℕ} (h : Fin (t + 1) → ∀ i, S i) :
     ∑ l ∈ univ.erase (h (Fin.last t) i),
         max (condRegret cost h i (h (Fin.last t) i) l / (t + 1)) 0 / μ ≤
       ((Fintype.card (S i) : ℝ) - 1) * (2 * M / μ) := by
   set j := h (Fin.last t) i
-  have hM0 : 0 ≤ M := (abs_nonneg _).trans (hM i (h 0))
+  have hM0 : 0 ≤ M := (abs_nonneg _).trans (hM (h 0))
   have ht : (0 : ℝ) < t + 1 := by positivity
   have hD : ∀ l, max (condRegret cost h i j l / (t + 1)) 0 ≤ 2 * M := by
     intro l
     refine max_le ?_ (by linarith)
     rw [div_le_iff₀ ht]
     have : condRegret cost h i j l ≤ ∑ _s : Fin (t + 1), 2 * M :=
-      sum_le_sum fun s _ => switchGain_le hM i j l (h s)
+      sum_le_sum fun s _ => switchGain_le hM j l (h s)
     simp only [sum_const, card_univ, Fintype.card_fin, nsmul_eq_mul] at this
     push_cast at this
     linarith
@@ -122,13 +124,16 @@ private lemma switchMass_le {cost : ι → (∀ i, S i) → ℝ} {M μ : ℝ}
     Nat.cast_sub hcard, Nat.cast_one] at this
   exact this
 
-/-- **Footnote 5 of Hart and Mas-Colell**: if `|cost i s| ≤ M` for all players and profiles and
-`μ > 2 M (|Sᵢ| - 1)`, every regret-matching weight of player `i` is nonnegative, so together
-with `sum_regretMatching` the weights are a mixed action. -/
-theorem regretMatching_nonneg {cost : ι → (∀ i, S i) → ℝ} {M μ : ℝ}
-    (hM : ∀ i s, |cost i s| ≤ M) {i : ι} (hμ : 2 * M * ((Fintype.card (S i) : ℝ) - 1) < μ)
+/-- **Footnote 5 of Hart and Mas-Colell** (p. 1130): if player `i`'s own costs satisfy
+`|cost i s| ≤ M` for every profile `s` and `μ > 2 M (|Sᵢ| - 1)`, every regret-matching weight of
+player `i` is nonnegative, so together with `sum_regretMatching` the weights are a mixed action.
+The other players' costs are unrestricted; the Main Theorem
+(`RegretMatchingWanted.regretMatching_tendsto_correlatedEq`) instead assumes one bound for all
+players. -/
+theorem regretMatching_nonneg {cost : ι → (∀ i, S i) → ℝ} {M μ : ℝ} {i : ι}
+    (hM : ∀ s, |cost i s| ≤ M) (hμ : 2 * M * ((Fintype.card (S i) : ℝ) - 1) < μ)
     {t : ℕ} (h : Fin (t + 1) → ∀ i, S i) (k : S i) : 0 ≤ regretMatching cost μ h i k := by
-  have hM0 : 0 ≤ M := (abs_nonneg _).trans (hM i (h 0))
+  have hM0 : 0 ≤ M := (abs_nonneg _).trans (hM (h 0))
   have hcard : 1 ≤ Fintype.card (S i) := Fintype.card_pos_iff.2 ⟨h 0 i⟩
   have hcard' : (1 : ℝ) ≤ Fintype.card (S i) := by exact_mod_cast hcard
   have hμ0 : 0 < μ := lt_of_le_of_lt (by nlinarith) hμ
@@ -141,13 +146,14 @@ theorem regretMatching_nonneg {cost : ι → (∀ i, S i) → ℝ} {M μ : ℝ}
     linarith
   · exact div_nonneg (le_max_right _ _) hμ0.le
 
-/-- **Footnote 5 gives positive inertia**: under `|cost i s| ≤ M` for all players and profiles
-and `μ > 2 M (|Sᵢ| - 1)`, regret matching repeats the last action with positive probability. -/
-theorem regretMatching_last_pos {cost : ι → (∀ i, S i) → ℝ} {M μ : ℝ}
-    (hM : ∀ i s, |cost i s| ≤ M) {i : ι} (hμ : 2 * M * ((Fintype.card (S i) : ℝ) - 1) < μ)
+/-- **Footnote 5 gives positive inertia**: if player `i`'s own costs satisfy `|cost i s| ≤ M` for
+every profile `s` and `μ > 2 M (|Sᵢ| - 1)`, player `i`'s regret matching repeats its last action
+with positive probability. The other players' costs are unrestricted. -/
+theorem regretMatching_last_pos {cost : ι → (∀ i, S i) → ℝ} {M μ : ℝ} {i : ι}
+    (hM : ∀ s, |cost i s| ≤ M) (hμ : 2 * M * ((Fintype.card (S i) : ℝ) - 1) < μ)
     {t : ℕ} (h : Fin (t + 1) → ∀ i, S i) :
     0 < regretMatching cost μ h i (h (Fin.last t) i) := by
-  have hM0 : 0 ≤ M := (abs_nonneg _).trans (hM i (h 0))
+  have hM0 : 0 ≤ M := (abs_nonneg _).trans (hM (h 0))
   have hcard : 1 ≤ Fintype.card (S i) := Fintype.card_pos_iff.2 ⟨h 0 i⟩
   have hcard' : (1 : ℝ) ≤ Fintype.card (S i) := by exact_mod_cast hcard
   have hμ0 : 0 < μ := lt_of_le_of_lt (by nlinarith) hμ
@@ -159,10 +165,11 @@ theorem regretMatching_last_pos {cost : ι → (∀ i, S i) → ℝ} {M μ : ℝ
   rw [ite_eq_left rfl]
   linarith
 
-/-- **External regret is the sum of conditional regrets**: for every history, player and
-comparator `a`, the total regret against always playing `a` equals `∑_j condRegret(j, a)`, the
-total conditional regrets for `j → a` summed over the actions `j` the player played (totals, not
-the averages `D = condRegret / (t + 1)`; the term `j = a` is `0`, `condRegret_self`). -/
+/-- **External regret is the sum of conditional regrets**: for every history of `T` rounds, player
+and comparator `a`, the total regret against always playing `a` equals `∑_j condRegret(j, a)`,
+summed over all actions `j` of the player. The terms for actions never played are `0`, and so is
+the term `j = a` (`condRegret_self`). These are totals; for `T > 0` the averages are
+`condRegret / T`. -/
 theorem regret_eq_sum_condRegret (cost : ι → (∀ i, S i) → ℝ) {T : ℕ}
     (play : Fin T → ∀ i, S i) (i : ι) (a : S i) :
     regret cost play i a = ∑ j, condRegret cost play i j a := by
@@ -198,9 +205,8 @@ theorem regret_eq_condRegret_of_card_eq_two (cost : ι → (∀ i, S i) → ℝ)
   rw [regret_eq_sum_condRegret, huniv, sum_pair hja, condRegret_self, add_zero]
 
 omit [∀ i, Fintype (S i)] in
-/-- No positive conditional regret implies no positive external regret. The converse fails for
-three actions: see `CyclicRecommendation.regret_diagonalPlay` and
-`CyclicRecommendation.condRegret_diagonalPlay_two_zero` in `RegretMatchingCyclic`. -/
+/-- No positive conditional regret implies no positive external regret. The converse can fail for
+a player with three actions (`regret_eq_condRegret_of_card_eq_two` rules this out for two). -/
 theorem regret_nonpos_of_condRegret_nonpos [∀ i, Finite (S i)] {cost : ι → (∀ i, S i) → ℝ}
     {T : ℕ} {play : Fin T → ∀ i, S i} {i : ι} (h : ∀ j k, condRegret cost play i j k ≤ 0)
     (a : S i) : regret cost play i a ≤ 0 := by
@@ -213,60 +219,33 @@ end General
 
 section Existence
 
-open Convexity MeasureTheory Filter Topology
-open MathlibExt.GameTheory.CorrelatedEquilibrium (IsCorrelatedEq productDist pureCost othersWeight
-  isCorrelatedEq_productDist)
-open MathlibExt.GameTheory.MixedNashExistence (IsMixedNash expectedPayoff pureExpectedPayoff
-  exists_isMixedNash isMixedNash_iff_forall_pureExpectedPayoff_le)
+open MeasureTheory Filter Topology
+open MathlibExt.GameTheory.CorrelatedEquilibrium (IsCorrelatedEq)
 open MathlibExt.GameTheory.NoRegretDynamics (empirical)
 open MathlibExt.GameTheory.BlackwellApproachabilityWanted (historySigma)
 
 variable {ι : Type*} [Fintype ι] [DecidableEq ι] {S : ι → Type*} [∀ i, Fintype (S i)]
   [∀ i, DecidableEq (S i)]
 
-omit [∀ i, DecidableEq (S i)] in
-private lemma expectedPayoff_neg_eq (cost : ι → (∀ i, S i) → ℝ) (σ : ∀ i, StdSimplex ℝ (S i))
-    (i : ι) : expectedPayoff (fun i s => -cost i s) σ i =
-      -∑ s, productDist (fun j a => (σ j).weights a) s * cost i s := by
-  simp only [expectedPayoff, productDist, mul_neg, sum_neg_distrib]
-
-private lemma pureExpectedPayoff_neg_eq (cost : ι → (∀ i, S i) → ℝ)
-    (σ : ∀ i, StdSimplex ℝ (S i)) (i : ι) (a : S i) :
-    pureExpectedPayoff (fun i s => -cost i s) σ i a =
-      -pureCost cost (fun j a => (σ j).weights a) i a := by
-  simp only [pureExpectedPayoff, expectedPayoff, pureCost, mul_neg, sum_neg_distrib]
-  congr 1
-  refine sum_congr rfl fun s _ => ?_
-  rw [← mul_prod_erase univ _ (mem_univ i)]
-  have hrest : ∏ j ∈ univ.erase i, (Function.update σ i (StdSimplex.single a) j).weights (s j) =
-      othersWeight (fun j a => (σ j).weights a) i s :=
-    prod_congr rfl fun j hj => by rw [Function.update_of_ne (ne_of_mem_erase hj)]
-  rw [hrest, Function.update_self]
-  by_cases h : s i = a
-  · simp [h, StdSimplex.single]
-  · simp [h, StdSimplex.single]
-
-/-- **Correlated equilibria exist** in every finite game with nonempty action sets: the product
-of the mixed strategies of a mixed Nash equilibrium (Nash's theorem, `exists_isMixedNash`) is a
-correlated equilibrium (`isCorrelatedEq_productDist`). So the conclusion of
+/-- **Correlated equilibria exist** in every finite game with nonempty action sets: by Nash's
+theorem there is a mixed Nash equilibrium (`PriceOfAnarchy.mixedNashEquilibria_nonempty`), and
+mixed Nash equilibria are correlated equilibria
+(`PriceOfAnarchy.mixedNashEquilibria_subset_correlatedEquilibria`). So the conclusion of
 `regretMatching_tendsto_correlatedEq` is not trivially true, as it would be for an empty set
 (whose `Metric.infDist` is `0`). This says nothing about whether a process satisfying its
 conditional-law hypothesis exists. -/
-theorem nonempty_correlatedEq [∀ i, Nonempty (S i)] (cost : ι → (∀ i, S i) → ℝ) :
-    {ψ | IsCorrelatedEq cost ψ 0}.Nonempty := by
-  obtain ⟨σ, hσ⟩ := exists_isMixedNash (fun i s => -cost i s)
-  refine ⟨_, isCorrelatedEq_productDist (σ := fun j a => (σ j).weights a)
-    (fun i a => (σ i).weights_nonneg a) (fun i => (σ i).total_of_fintype) (fun i a => ?_)⟩
-  have := (isMixedNash_iff_forall_pureExpectedPayoff_le _ σ).1 hσ i a
-  rw [pureExpectedPayoff_neg_eq, expectedPayoff_neg_eq] at this
-  linarith
+theorem nonempty_setOf_isCorrelatedEq [∀ i, Nonempty (S i)] (cost : ι → (∀ i, S i) → ℝ) :
+    {ψ | IsCorrelatedEq cost ψ 0}.Nonempty :=
+  (PriceOfAnarchy.mixedNashEquilibria_nonempty cost).mono
+    (PriceOfAnarchy.mixedNashEquilibria_subset_correlatedEquilibria cost)
 
 /-- **Regret matching, with witnesses** (Hart and Mas-Colell 2000, Main Theorem, read through
-`nonempty_correlatedEq`). Under the hypotheses of `regretMatching_tendsto_correlatedEq`, almost
-surely, for every `δ > 0`, from some time on the empirical distribution of play is within `δ`
-(in the sup distance on functions from profiles to `ℝ`) of some correlated equilibrium. The
-correlated equilibrium may depend on the time; this is not convergence of play, nor
-convergence of the empirical distribution to a specified equilibrium. -/
+`nonempty_setOf_isCorrelatedEq`). Under the hypotheses of `regretMatching_tendsto_correlatedEq`
+(one cost bound `M` for all players), almost surely, for every `δ > 0`, from some time on the
+empirical distribution of play is within `δ` (in the sup distance on functions from profiles to
+`ℝ`) of some correlated equilibrium. The correlated equilibrium may depend on the time; this is
+not convergence of play, nor convergence of the empirical distribution to a specified
+equilibrium. -/
 theorem regretMatching_eventually_near_correlatedEq [∀ i, Nonempty (S i)] {Ω : Type*}
     [MeasurableSpace Ω] {P : Measure Ω} [IsProbabilityMeasure P] (cost : ι → (∀ i, S i) → ℝ)
     {M μ : ℝ} (hM : ∀ i s, |cost i s| ≤ M)
@@ -281,7 +260,7 @@ theorem regretMatching_eventually_near_correlatedEq [∀ i, Nonempty (S i)] {Ω 
     cost hM hμ X hX hlaw] with ω hω
   intro δ hδ
   filter_upwards [(tendsto_order.1 hω).2 δ hδ] with T hT
-  obtain ⟨ψ, hψ, hd⟩ := (Metric.infDist_lt_iff (nonempty_correlatedEq cost)).1 hT
+  obtain ⟨ψ, hψ, hd⟩ := (Metric.infDist_lt_iff (nonempty_setOf_isCorrelatedEq cost)).1 hT
   exact ⟨ψ, hψ, hd⟩
 
 end Existence
