@@ -39,6 +39,7 @@ constructing the integer CE data. The original degree is unrestricted.
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits HomologicalComplex HomologicalComplex₂
+open scoped ZeroObject
 
 namespace MathlibExtTest.CartanEilenbergIntSignedTotalModels
 
@@ -48,28 +49,32 @@ universe u v
 
 variable {C : Type u} [Category.{v} C] [Abelian C]
 
-private def rowObjects (S : ShortComplex C) : ℕ → C
+private abbrev rowObjects (S : ShortComplex C) : ℕ → C
   | 0 => S.X₂
   | 1 => S.X₁
   | _ + 2 => 0
 
-private def rowDifferential (S : ShortComplex C) :
+private abbrev rowDifferential (S : ShortComplex C) :
     ∀ n : ℕ, rowObjects S (n + 1) ⟶ rowObjects S n
   | 0 => S.f
   | _ + 1 => 0
 
-private def rowComplex (S : ShortComplex C) : ChainComplex C ℕ :=
+private abbrev rowComplex (S : ShortComplex C) : ChainComplex C ℕ :=
   ChainComplex.of (rowObjects S) (rowDifferential S) (fun n => by
-    cases n <;> simp [rowDifferential])
+    cases n <;> simp only [rowDifferential, zero_comp, comp_zero])
 
 private theorem rowComplex_d_one_zero (S : ShortComplex C) :
-    (rowComplex S).d 1 0 = S.f := by
-  simp [rowComplex, ChainComplex.of_d, rowDifferential]
+    (rowComplex S).d 1 0 = S.f :=
+  ChainComplex.of_d (rowObjects S) (rowDifferential S) 0
 
 private def rowAugmentation (S : ShortComplex C) :
     rowComplex S ⟶ (ChainComplex.single₀ C).obj S.X₃ :=
   (ChainComplex.toSingle₀Equiv (rowComplex S) S.X₃).symm
     ⟨S.g, by rw [rowComplex_d_one_zero]; exact S.zero⟩
+
+private theorem rowAugmentation_f_zero (S : ShortComplex C) :
+    (rowAugmentation S).f 0 = S.g :=
+  ChainComplex.toSingle₀Equiv_symm_apply_f_zero _ _
 
 private theorem rowComplex_exactAt_succ (S : ShortComplex C)
     (hS : S.ShortExact) (n : ℕ) : (rowComplex S).ExactAt (n + 1) := by
@@ -79,15 +84,18 @@ private theorem rowComplex_exactAt_succ (S : ShortComplex C)
       change (ShortComplex.mk (0 : (0 : C) ⟶ S.X₁) S.f (by simp)).Exact
       exact (ShortComplex.exact_iff_mono _ rfl).2 hS.mono_f
   | succ n =>
-      exact ShortComplex.exact_of_isZero_X₂ _ (isZero_zero C)
+      exact ShortComplex.exact_of_isZero_X₂ _ (Limits.isZero_zero C)
 
-private def rowResolution (S : ShortComplex C) (hS : S.ShortExact)
+private abbrev rowResolution (S : ShortComplex C) (hS : S.ShortExact)
     [Projective S.X₁] [Projective S.X₂] : ProjectiveResolution S.X₃ where
   complex := rowComplex S
   projective n := by
     cases n with
-    | zero => infer_instance
-    | succ n => cases n <;> infer_instance
+    | zero => exact inferInstanceAs (Projective S.X₂)
+    | succ n =>
+        cases n with
+        | zero => exact inferInstanceAs (Projective S.X₁)
+        | succ n => exact inferInstanceAs (Projective (0 : C))
   π := rowAugmentation S
   quasiIso := ⟨fun n => by
     cases n with
@@ -96,21 +104,23 @@ private def rowResolution (S : ShortComplex C) (hS : S.ShortExact)
         · dsimp
           refine (ShortComplex.exact_and_epi_g_iff_of_iso ?_).2 ⟨hS.exact, hS.epi_g⟩
           exact ShortComplex.isoMk (Iso.refl _) (Iso.refl _) (Iso.refl _)
-            (by simp [rowComplex, ChainComplex.of_d, rowDifferential])
-            (by simp [rowAugmentation])
+            (by simpa only [Category.id_comp, Category.comp_id] using
+              (rowComplex_d_one_zero S).symm)
+            (by simpa only [Category.id_comp, Category.comp_id] using
+              (rowAugmentation_f_zero S).symm)
         all_goals rfl
     | succ n =>
         rw [quasiIsoAt_iff_exactAt']
         · exact rowComplex_exactAt_succ S hS n
         · exact ChainComplex.exactAt_succ_single_obj _ _⟩
 
-private def rowMapComponents {S T : ShortComplex C} (φ : S ⟶ T) :
+private abbrev rowMapComponents {S T : ShortComplex C} (φ : S ⟶ T) :
     ∀ n : ℕ, rowObjects S n ⟶ rowObjects T n
   | 0 => φ.τ₂
   | 1 => φ.τ₁
   | _ + 2 => 0
 
-private def rowMap {S T : ShortComplex C} (φ : S ⟶ T) :
+private abbrev rowMap {S T : ShortComplex C} (φ : S ⟶ T) :
     rowComplex S ⟶ rowComplex T where
   f := rowMapComponents φ
   comm' i j hij := by
@@ -118,17 +128,19 @@ private def rowMap {S T : ShortComplex C} (φ : S ⟶ T) :
     subst i
     cases j with
     | zero =>
-        change φ.τ₁ ≫ T.f = S.f ≫ φ.τ₂
+        rw [rowComplex_d_one_zero T, rowComplex_d_one_zero S]
         exact φ.comm₁₂.symm
     | succ j =>
-        simp [rowComplex, ChainComplex.of_d, rowDifferential, rowMapComponents]
+        simp only [rowComplex, ChainComplex.of_d, rowDifferential,
+          rowMapComponents, zero_comp, comp_zero]
 
 private theorem rowMap_augmentation {S T : ShortComplex C} (φ : S ⟶ T) :
     rowMap φ ≫ rowAugmentation T =
       rowAugmentation S ≫ (ChainComplex.single₀ C).map φ.τ₃ := by
   apply (ChainComplex.toSingle₀Equiv (rowComplex S) T.X₃).injective
   apply Subtype.ext
-  change φ.τ₂ ≫ T.g = S.g ≫ φ.τ₃
+  simp only [ChainComplex.toSingle₀Equiv_apply_coe, HomologicalComplex.comp_f,
+    rowMap, rowMapComponents, rowAugmentation_f_zero, ChainComplex.single₀_map_f_zero]
   exact φ.comm₂₃.symm
 
 end ShortExactResolution
@@ -137,7 +149,7 @@ private abbrev M := ModuleCat ℚ
 private abbrev V : M := ModuleCat.of ℚ ℚ
 private abbrev W : M := ModuleCat.of ℚ (ℚ × ℚ)
 
-private def pairRow (X : M) : ShortComplex M :=
+private abbrev pairRow (X : M) : ShortComplex M :=
   ShortComplex.moduleCatMk (LinearMap.inr ℚ X X) (LinearMap.fst ℚ X X) (by
     ext x
     rfl)
@@ -154,15 +166,23 @@ private theorem pairRow_shortExact (X : M) : (pairRow X).ShortExact where
     exact Prod.ext hx.symm rfl)
   epi_g := (ModuleCat.epi_iff_surjective _).2 (fun x => ⟨(x, 0), rfl⟩)
 
-private def rationalResolution : ProjectiveResolution V :=
-  rowResolution (pairRow V) (pairRow_shortExact V)
+private theorem rational_projective (X : M) : Projective X := by
+  letI : Module.Projective ℚ X := Module.Projective.of_free
+  exact ModuleCat.projective_of_categoryTheory_projective X
+
+private abbrev rationalResolution : ProjectiveResolution V := by
+  letI : Projective (pairRow V).X₁ := rational_projective _
+  letI : Projective (pairRow V).X₂ := rational_projective _
+  exact rowResolution (pairRow V) (pairRow_shortExact V)
 
 private def pairRowMap {X Y : M} (f : X ⟶ Y) : pairRow X ⟶ pairRow Y where
   τ₁ := f
   τ₂ := ModuleCat.ofHom (LinearMap.prodMap f.hom f.hom)
   τ₃ := f
   comm₁₂ := by
-    ext x <;> simp [pairRow]
+    ext x
+    change (0, f.hom x) = (f.hom 0, f.hom x)
+    rw [map_zero]
   comm₂₃ := by
     ext x
     rfl
@@ -174,13 +194,13 @@ universe u v
 variable {C : Type u} [Category.{v} C] [Abelian C]
   {X : C} (R : ProjectiveResolution X)
 
-private def originalOfResolution : ChainComplex C ℤ :=
+private abbrev originalOfResolution : ChainComplex C ℤ :=
   (zeroDifferentialFunctor (C := C) (ComplexShape.down ℤ)).obj (fun _ => X)
 
 private abbrev columnOfResolution : ChainComplex C ℤ :=
   R.complex.extend ComplexShape.embeddingDownNatToInt
 
-private def bicomplexOfResolution :
+private abbrev bicomplexOfResolution :
     HomologicalComplex₂ C (ComplexShape.down ℤ) (ComplexShape.down ℤ) :=
   (zeroDifferentialFunctor (C := ChainComplex C ℤ) (ComplexShape.down ℤ)).obj
     (fun _ => columnOfResolution R)
@@ -190,13 +210,14 @@ private def augmentationOfResolution :
   f _ := (R.complex.extendXIso ComplexShape.embeddingDownNatToInt
     (i := 0) (i' := 0) rfl).hom ≫ R.π.f 0
   comm' i j _ := by
-    simp [bicomplexOfResolution, originalOfResolution, zeroDifferentialFunctor]
+    simp only [bicomplexOfResolution, originalOfResolution,
+      zeroDifferentialFunctor, zero_comp, comp_zero]
 
 private theorem augmentationOfResolution_vertical_zero :
     (bicomplexOfResolution R).flip.d 1 0 ≫ augmentationOfResolution R = 0 := by
   ext p
   have hπ : R.complex.d 1 0 ≫ R.π.f 0 = 0 := by
-    simpa using (R.π.comm 1 0).symm
+    simpa only [HomologicalComplex.single_obj_d, zero_comp] using (R.π.comm 1 0).symm
   change (columnOfResolution R).d 1 0 ≫
     ((R.complex.extendXIso ComplexShape.embeddingDownNatToInt
       (i := 0) (i' := 0) rfl).hom ≫ R.π.f 0) = 0
@@ -209,8 +230,8 @@ private def boundaryAugmentationOfResolution (p : ℤ) :
       (ChainComplex.single₀ C).obj ((originalOfResolution (X := X)).boundaries p) :=
   (ChainComplex.toSingle₀Equiv _ _).symm
     ⟨boundariesMap (augmentationOfResolution R) p, by
-      change boundariesMap ((bicomplexOfResolution R).flip.d 1 0) p ≫
-        boundariesMap (augmentationOfResolution R) p = 0
+      dsimp only [HomologicalComplex₂.hBoundaries]
+      rw [ChainComplex.of_d _ _ 0]
       rw [← boundariesMap_comp, augmentationOfResolution_vertical_zero,
         boundariesMap_zero]⟩
 
@@ -245,7 +266,7 @@ private theorem zeroBoundaries (K : ChainComplex C ℤ) (p : ℤ)
   apply (cancel_mono (K.homologyπ p)).1
   simp only [Category.assoc, kernel.condition, comp_zero, zero_comp]
 
-private def rowHomologyIsoOfResolution (q p : ℤ) :
+private abbrev rowHomologyIsoOfResolution (q p : ℤ) :
     ((bicomplexOfResolution R).flip.X q).homology p ≅ (columnOfResolution R).X q :=
   zeroHomologyIso _ p rfl rfl
 
@@ -258,7 +279,8 @@ private def homologyIntIsoOfResolution (p : ℤ) :
       homologyMap ((bicomplexOfResolution R).flip.d i j) p ≫
         (rowHomologyIsoOfResolution R j p).hom
     rw [zeroHomology_map _ p rfl rfl rfl rfl]
-    simp only [Category.assoc, Iso.inv_hom_id, Category.comp_id]
+    simp only [rowHomologyIsoOfResolution, Category.assoc,
+      Iso.inv_hom_id_assoc]
     rfl)
 
 private def restrictionColumnIsoOfResolution :
@@ -271,7 +293,8 @@ private def restrictionColumnIsoOfResolution :
       change (R.complex.extendXIso ComplexShape.embeddingDownNatToInt rfl).hom ≫
           R.complex.d i j = (columnOfResolution R).d (i : ℤ) (j : ℤ) ≫
             (R.complex.extendXIso ComplexShape.embeddingDownNatToInt rfl).hom
-      rw [R.complex.extend_d_eq ComplexShape.embeddingDownNatToInt rfl rfl]
+      rw [R.complex.extend_d_eq ComplexShape.embeddingDownNatToInt
+        (i := i) (i' := (i : ℤ)) (j := j) (j' := (j : ℤ)) rfl rfl]
       simp only [Category.assoc, Iso.inv_hom_id, Category.comp_id])
 
 private def homologyNatIsoOfResolution (p : ℤ) :
@@ -289,6 +312,8 @@ private theorem homologyAugmentationOfResolution_eq (p : ℤ) :
         (ChainComplex.single₀ C).map (originalHomologyIsoOfResolution (X := X) p).inv := by
   apply (ChainComplex.toSingle₀Equiv _ _).injective
   apply Subtype.ext
+  simp only [ChainComplex.toSingle₀Equiv_apply_coe, HomologicalComplex.comp_f]
+  rw [ChainComplex.toSingle₀Equiv_symm_apply_f_zero, ChainComplex.single₀_map_f_zero]
   change homologyMap (augmentationOfResolution R) p =
     (homologyNatIsoOfResolution R p).hom.f 0 ≫ R.π.f 0 ≫
       (originalHomologyIsoOfResolution (X := X) p).inv
@@ -333,7 +358,7 @@ private def homologyResolutionOfResolution (hP : ∀ Y : C, Projective Y) (p : �
   π := homologyAugmentationOfResolution R p
   quasiIso := homologyAugmentationOfResolution_quasiIso R p
 
-private def modelOfResolution (hP : ∀ Y : C, Projective Y) (hX : ¬ IsZero X) :
+private abbrev modelOfResolution (hP : ∀ Y : C, Projective Y) (hX : ¬ IsZero X) :
     CartanEilenbergResolutionInt (originalOfResolution (X := X)) where
   bicomplex := bicomplexOfResolution R
   vanishes p q hq := R.complex.isZero_extend_X ComplexShape.embeddingDownNatToInt q
@@ -356,7 +381,7 @@ private theorem homologyNatIsoOfResolution_hom_f (p : ℤ) (n : ℕ) :
         (R.complex.extendXIso ComplexShape.embeddingDownNatToInt
           (i := n) (i' := (n : ℤ)) rfl).hom := rfl
 
-private def selectedResolutionIsoOfModel
+private abbrev selectedResolutionIsoOfModel
     (hP : ∀ Y : C, Projective Y) (hX : ¬ IsZero X) (p : ℤ) :
     ((modelOfResolution R hP hX).homologyResolution p).complex ≅ R.complex :=
   eqToIso ((modelOfResolution R hP hX).homologyResolution_complex p) ≪≫
@@ -382,12 +407,15 @@ private theorem mapOfResolution_augmentation_square {Y : C}
   apply HomologicalComplex.hom_ext
   intro p
   have h0 : φ.f 0 ≫ S.π.f 0 = R.π.f 0 ≫ f := by
-    simpa only [HomologicalComplex.comp_f, ChainComplex.single₀_map_f_zero] using
-      HomologicalComplex.congr_hom hφ 0
+    have h := HomologicalComplex.congr_hom hφ 0
+    change φ.f 0 ≫ S.π.f 0 = R.π.f 0 ≫ ((ChainComplex.single₀ C).map f).f 0 at h
+    rw [ChainComplex.single₀_map_f_zero] at h
+    exact h
   change (HomologicalComplex.extendMap φ ComplexShape.embeddingDownNatToInt).f 0 ≫
       ((S.complex.extendXIso ComplexShape.embeddingDownNatToInt rfl).hom ≫ S.π.f 0) =
     ((R.complex.extendXIso ComplexShape.embeddingDownNatToInt rfl).hom ≫ R.π.f 0) ≫ f
-  rw [HomologicalComplex.extendMap_f φ ComplexShape.embeddingDownNatToInt rfl]
+  rw [HomologicalComplex.extendMap_f φ ComplexShape.embeddingDownNatToInt
+    (i := 0) (i' := (0 : ℤ)) rfl]
   simp only [Category.assoc, Iso.inv_hom_id_assoc]
   rw [h0]
 
@@ -399,7 +427,7 @@ private theorem homologyNatIsoOfResolution_naturality {Y : C}
       (homologyNatIsoOfResolution R p).hom ≫ φ := by
   apply HomologicalComplex.hom_ext
   intro n
-  rw [HomologicalComplex.comp_f, HomologicalComplex.comp_f,
+  simp only [HomologicalComplex.comp_f,
     homologyNatIsoOfResolution_hom_f, homologyNatIsoOfResolution_hom_f]
   let ψ := (HomologicalComplex₂.flipFunctor C (ComplexShape.down ℤ)
     (ComplexShape.down ℤ)).map (bicomplexMapOfResolution R S φ)
@@ -409,13 +437,14 @@ private theorem homologyNatIsoOfResolution_naturality {Y : C}
     ((rowHomologyIsoOfResolution R (n : ℤ) p).hom ≫
       (R.complex.extendXIso ComplexShape.embeddingDownNatToInt rfl).hom) ≫ φ.f n
   rw [zeroHomology_map _ p rfl rfl rfl rfl]
-  simp only [Category.assoc, Iso.inv_hom_id_assoc]
+  simp only [rowHomologyIsoOfResolution, Category.assoc, Iso.inv_hom_id_assoc]
   change (rowHomologyIsoOfResolution R (n : ℤ) p).hom ≫
       (HomologicalComplex.extendMap φ ComplexShape.embeddingDownNatToInt).f (n : ℤ) ≫
         (S.complex.extendXIso ComplexShape.embeddingDownNatToInt rfl).hom =
     (rowHomologyIsoOfResolution R (n : ℤ) p).hom ≫
       (R.complex.extendXIso ComplexShape.embeddingDownNatToInt rfl).hom ≫ φ.f n
-  rw [HomologicalComplex.extendMap_f φ ComplexShape.embeddingDownNatToInt rfl]
+  rw [HomologicalComplex.extendMap_f φ ComplexShape.embeddingDownNatToInt
+    (i := n) (i' := (n : ℤ)) rfl]
   simp only [Category.assoc, Iso.inv_hom_id, Category.comp_id]
 
 private theorem selectedResolutionMap_decode {Y : C}
@@ -431,9 +460,9 @@ private theorem selectedResolutionMap_decode {Y : C}
     (bicomplexMapOfResolution R S φ) p
   change ((homologyNatIsoOfResolution R p).inv ≫ a.inv) ≫
       (a.hom ≫ g ≫ b.inv) ≫ (b.hom ≫ (homologyNatIsoOfResolution S p).hom) = φ
-  simp only [Category.assoc, Iso.inv_hom_id_assoc]
-  rw [homologyNatIsoOfResolution_naturality R S φ hP hX hY p]
-  simp only [Iso.inv_hom_id_assoc]
+  simpa only [g, Category.assoc, Iso.inv_hom_id_assoc] using
+    congrArg (fun k => (homologyNatIsoOfResolution R p).inv ≫ k)
+      (homologyNatIsoOfResolution_naturality R S φ hP hX hY p)
 
 end ActualCEData
 
@@ -447,8 +476,8 @@ private theorem rationalPair_not_isZero : ¬ IsZero W := by
   have h1 := congrArg (fun f : W ⟶ W => (f.hom (1, 0)).1) (h.eq_of_src (𝟙 W) 0)
   norm_num at h1
 
-private def rationalModel : CartanEilenbergResolutionInt (originalOfResolution (X := V)) :=
-  modelOfResolution rationalResolution (fun Y => inferInstance) rational_not_isZero
+private abbrev rationalModel : CartanEilenbergResolutionInt (originalOfResolution (X := V)) :=
+  modelOfResolution rationalResolution rational_projective rational_not_isZero
 
 private def rationalCellIso (p : ℤ) (n : ℕ) :
     ((rationalModel.bicomplex.X p).X (n : ℤ)) ≅ rationalResolution.complex.X n :=
@@ -470,10 +499,10 @@ private theorem identity_mapHomologyIso_hom (S : ShortComplex M) :
     (S.mapHomologyIso (𝟭 M)).hom = 𝟙 S.homology := by
   have hc : (S.mapCyclesIso (𝟭 M)).hom = 𝟙 S.cycles := by
     apply (cancel_mono S.iCycles).1
-    simpa only [Functor.id_map, Category.id_comp] using
+    simpa only [ShortComplex.map_id, Functor.id_map, Category.id_comp] using
       S.mapCyclesIso_hom_iCycles (𝟭 M)
   apply (cancel_epi S.homologyπ).1
-  simpa only [hc, Functor.id_map, Category.id_comp, Category.comp_id] using
+  simpa only [ShortComplex.map_id, hc, Functor.id_map, Category.id_comp, Category.comp_id] using
     S.homologyπ_comp_mapHomologyIso_hom (𝟭 M)
 
 private theorem rationalUnsignedDifferential_decode (p : ℤ) :
@@ -495,7 +524,7 @@ private theorem rationalSignedDifferential_decode :
         (rationalModel.bicomplex.flip.verticalHomologyComplexOfShapes (-7)).d 1 0) ≫
       (rationalRawRowIso (-7) 0).hom = (-1 : ℤˣ) • (pairRow V).f
   have hs : (-7 : ℤ).negOnePow = (-1 : ℤˣ) := by norm_num [Int.negOnePow_def]
-  rw [hs, Linear.comp_units_smul, Linear.units_smul_comp]
+  rw [hs, Linear.units_smul_comp, Linear.comp_units_smul]
   rw [rationalUnsignedDifferential_decode]
 
 private theorem rationalSignedComparison_decode :
@@ -512,7 +541,7 @@ private theorem rationalSignedComparison_decode :
       𝟙 ((rationalModel.bicomplex.flip.X 1).homology (-7)) := by
     change (((rationalModel.bicomplex.flip.X 1).sc (-7)).mapHomologyIso (𝟭 M)).hom = _
     exact identity_mapHomologyIso_hom _
-  rw [hm, Category.comp_id]
+  rw [hm]
   have hs : ((1 : ℤ) * (-7)).negOnePow = (-1 : ℤˣ) := by
     norm_num [Int.negOnePow_def]
   rw [hs]
@@ -522,12 +551,12 @@ private theorem rationalSignedComparison_decode :
 example : ((rationalRawRowIso (-7) 1).inv ≫ rationalSignedRow.d 1 0 ≫
     (rationalRawRowIso (-7) 0).hom).hom (1 : ℚ) = (0, -1) := by
   rw [rationalSignedDifferential_decode]
-  norm_num [pairRow]
+  norm_num [pairRow, ModuleCat.hom_neg, LinearMap.neg_apply]
 
 example : ((rationalRawRowIso (-7) 1).inv ≫ rationalSignedComparison.hom.f 1 ≫
     (rationalRawRowIso (-7) 1).hom).hom (1 : ℚ) = (-1 : ℚ) := by
   rw [rationalSignedComparison_decode]
-  norm_num
+  norm_num [ModuleCat.hom_neg, ModuleCat.hom_id, LinearMap.neg_apply]
 
 private def rationalSumInputOne : V ⟶ rationalModel.totalComplex.X (-6) :=
   (rationalCellIso (-7) 1).inv ≫
@@ -546,10 +575,20 @@ private def rationalSumDetectorOne : rationalModel.totalComplex.X (-6) ⟶ V :=
 
 private theorem rationalSumInputOne_detector :
     rationalSumInputOne ≫ rationalSumDetectorOne = 𝟙 V := by
-  unfold rationalSumInputOne rationalSumDetectorOne
-  rw [Category.assoc, HomologicalComplex₂.ι_totalDesc]
-  simp only [dif_pos rfl, HomologicalComplex₂.XXIsoOfEq_rfl,
-    Iso.refl_hom, Category.id_comp, Iso.inv_hom_id]
+  have hd : rationalModel.bicomplex.ιTotal (ComplexShape.down ℤ)
+        (-7) 1 (-6) (by norm_num) ≫ rationalSumDetectorOne =
+      (rationalCellIso (-7) 1).hom := by
+    unfold rationalSumDetectorOne
+    simpa only [dif_pos rfl, HomologicalComplex₂.XXIsoOfEq_rfl,
+      Iso.refl_hom, Category.id_comp] using
+      rationalModel.bicomplex.ι_totalDesc (c₁₂ := ComplexShape.down ℤ) (i₁₂ := -6)
+        (fun p q _ => if hp : p = -7 then if hq : q = 1 then
+          (rationalModel.bicomplex.XXIsoOfEq _ _ _ hp hq).hom ≫
+            (rationalCellIso (-7) 1).hom else 0 else 0)
+        (-7) 1 (by norm_num)
+  exact (Category.assoc _ _ _).trans
+    ((congrArg (fun f => (rationalCellIso (-7) 1).inv ≫ f) hd).trans
+      (rationalCellIso (-7) 1).inv_hom_id)
 
 example : rationalSumInputOne ≠ 0 := by
   intro h
@@ -560,54 +599,62 @@ example : rationalSumInputOne ≠ 0 := by
 
 example : (rationalSumInputOne ≫ rationalModel.totalAugmentation.f (-6)).hom
     (1 : ℚ) = (0 : ℚ) := by
-  unfold rationalSumInputOne
-  rw [Category.assoc, rationalModel.ιTotal_totalAugmentation_ne_zero (-7) 1 (by norm_num),
-    comp_zero]
+  have h : rationalSumInputOne ≫ rationalModel.totalAugmentation.f (-6) = 0 :=
+    (Category.assoc _ _ _).trans
+      ((congrArg (fun f => (rationalCellIso (-7) 1).inv ≫ f)
+        (rationalModel.ιTotal_totalAugmentation_ne_zero (-7) 1 (by norm_num))).trans
+          (comp_zero : (rationalCellIso (-7) 1).inv ≫ 0 = 0))
+  rw [h]
   rfl
 
 example : (rationalSumInputZero ≫ rationalModel.totalAugmentation.f (-7)).hom
     (1, 0) = (1 : ℚ) := by
-  unfold rationalSumInputZero
-  rw [Category.assoc, rationalModel.ιTotal_totalAugmentation_zero (-7)]
-  change ((rationalCellIso (-7) 0).inv ≫
-    ((rationalCellIso (-7) 0).hom ≫ rationalResolution.π.f 0)).hom (1, 0) = 1
-  rw [← Category.assoc, Iso.inv_hom_id, Category.id_comp]
+  have h : rationalSumInputZero ≫ rationalModel.totalAugmentation.f (-7) =
+      rationalResolution.π.f 0 :=
+    (Category.assoc _ _ _).trans
+      ((congrArg (fun f => (rationalCellIso (-7) 0).inv ≫ f)
+        (rationalModel.ιTotal_totalAugmentation_zero (-7))).trans
+          (Iso.inv_hom_id_assoc _ _))
+  rw [h, rowAugmentation_f_zero]
   rfl
 
 private abbrev D := Mᵒᵖᵒᵖ
 
-private def oppositeRationalResolution : ProjectiveResolution (pairRow V).op.op.X₃ :=
-  rowResolution (pairRow V).op.op (pairRow_shortExact V).op.op
+private theorem opposite_projective (Y : D) : Projective Y :=
+  (CategoryTheory.injective_iff_projective_op (J := Y.unop)).1
+    ((CategoryTheory.projective_iff_injective_op (P := Y.unop.unop)).1
+      (rational_projective Y.unop.unop))
 
-private def oppositePairResolution : ProjectiveResolution (pairRow W).op.op.X₃ :=
-  rowResolution (pairRow W).op.op (pairRow_shortExact W).op.op
+private abbrev oppositeRationalResolution : ProjectiveResolution (pairRow V).op.op.X₃ := by
+  letI : Projective (pairRow V).op.op.X₁ := opposite_projective _
+  letI : Projective (pairRow V).op.op.X₂ := opposite_projective _
+  exact rowResolution (pairRow V).op.op (pairRow_shortExact V).op.op
 
-private def oppositeRationalModel :
+private abbrev oppositePairResolution : ProjectiveResolution (pairRow W).op.op.X₃ := by
+  letI : Projective (pairRow W).op.op.X₁ := opposite_projective _
+  letI : Projective (pairRow W).op.op.X₂ := opposite_projective _
+  exact rowResolution (pairRow W).op.op (pairRow_shortExact W).op.op
+
+private abbrev oppositeRationalModel :
     CartanEilenbergResolutionInt (originalOfResolution (X := (pairRow V).op.op.X₃)) :=
   modelOfResolution oppositeRationalResolution
-    (fun Y => by
-      letI : Projective Y.unop.unop := inferInstance
-      letI : Injective Y.unop := inferInstance
-      infer_instance)
+    opposite_projective
     (by intro h; exact rational_not_isZero h.unop.unop)
 
-private def oppositePairModel :
+private abbrev oppositePairModel :
     CartanEilenbergResolutionInt (originalOfResolution (X := (pairRow W).op.op.X₃)) :=
   modelOfResolution oppositePairResolution
-    (fun Y => by
-      letI : Projective Y.unop.unop := inferInstance
-      letI : Injective Y.unop := inferInstance
-      infer_instance)
+    opposite_projective
     (by intro h; exact rationalPair_not_isZero h.unop.unop)
 
 private abbrev oppositeOriginal : CochainComplex Mᵒᵖ ℤ :=
   (originalOfResolution (X := (pairRow V).op.op.X₃)).unop
 
-private def actualInjectiveModel :
+private abbrev actualInjectiveModel :
     CochainComplex.InjectiveCartanEilenbergResolutionInt oppositeOriginal :=
   oppositeRationalModel
 
-private def oppositeCellIso (p : ℤ) (n : ℕ) :
+private abbrev oppositeCellIso (p : ℤ) (n : ℕ) :
     ((oppositeRationalModel.bicomplex.X p).X (n : ℤ)) ≅
       oppositeRationalResolution.complex.X n :=
   oppositeRationalResolution.complex.extendXIso ComplexShape.embeddingDownNatToInt rfl
@@ -675,36 +722,30 @@ private theorem oppositeAugmentation_square :
       (rowMap_augmentation oppositeCoefficientRowMap)
 
 /-- The actual native injective map reverses the two distinct coefficient resolutions. -/
-private def actualInjectiveResolutionHom :
+private abbrev actualInjectiveResolutionHom :
     InjectiveResolution.Hom (oppositePairModel.homologyInjectiveResolution (-7))
       (oppositeRationalModel.homologyInjectiveResolution (-7))
       (homologyMap oppositeOriginalMap (-7)).unop :=
   oppositeRationalModel.homologyInjectiveResolutionHom oppositePairModel
     oppositeOriginalMap oppositeBicomplexMap oppositeAugmentation_square (-7)
 
-private def oppositeSelectedSourceZeroIso :
+private abbrev oppositeSelectedSourceZeroIso :
     (oppositeRationalModel.homologyResolution (-7)).complex.X 0 ≅
       oppositeRationalResolution.complex.X 0 :=
   (HomologicalComplex.eval D (ComplexShape.down ℕ) 0).mapIso
     (selectedResolutionIsoOfModel oppositeRationalResolution
-      (fun Y => by
-        letI : Projective Y.unop.unop := inferInstance
-        letI : Injective Y.unop := inferInstance
-        infer_instance)
+      opposite_projective
       (by intro h; exact rational_not_isZero h.unop.unop) (-7))
 
-private def oppositeSelectedTargetZeroIso :
+private abbrev oppositeSelectedTargetZeroIso :
     (oppositePairModel.homologyResolution (-7)).complex.X 0 ≅
       oppositePairResolution.complex.X 0 :=
   (HomologicalComplex.eval D (ComplexShape.down ℕ) 0).mapIso
     (selectedResolutionIsoOfModel oppositePairResolution
-      (fun Y => by
-        letI : Projective Y.unop.unop := inferInstance
-        letI : Injective Y.unop := inferInstance
-        infer_instance)
+      opposite_projective
       (by intro h; exact rationalPair_not_isZero h.unop.unop) (-7))
 
-private def actualInjectiveHomDecode : W ⟶ ModuleCat.of ℚ ((ℚ × ℚ) × (ℚ × ℚ)) :=
+private abbrev actualInjectiveHomDecode : W ⟶ ModuleCat.of ℚ ((ℚ × ℚ) × (ℚ × ℚ)) :=
   oppositeSelectedSourceZeroIso.inv.unop.unop ≫ (actualInjectiveResolutionHom.hom.f 0).unop ≫
     oppositeSelectedTargetZeroIso.hom.unop.unop
 
@@ -712,10 +753,7 @@ private theorem actualInjectiveHom_decode :
     actualInjectiveHomDecode = (pairRowMap coefficientInclusion).τ₂ := by
   have h := selectedResolutionMap_decode oppositeRationalResolution oppositePairResolution
     oppositeResolutionMap
-    (fun Y => by
-      letI : Projective Y.unop.unop := inferInstance
-      letI : Injective Y.unop := inferInstance
-      infer_instance)
+    opposite_projective
     (by intro hz; exact rational_not_isZero hz.unop.unop)
     (by intro hz; exact rationalPair_not_isZero hz.unop.unop) (-7)
   have h0 := HomologicalComplex.congr_hom h 0
