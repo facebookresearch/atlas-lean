@@ -13,13 +13,28 @@ public import Mathlib.RingTheory.Nilpotent.Basic
 /-!
 # Finite augmented supercommutative algebra coefficients
 
-A super-Weil coefficient algebra over a field is a finite module with parity,
-a parity-invariant augmentation, and a chosen uniform bound on ordered
-products in the augmentation kernel. The bound is not asserted to be least.
+Balduzzi–Carmeli–Fioresi, *A comparison of the functors of points of
+supermanifolds*, J. Algebra Appl. 12 (2013), 1250152, Definition 3.1
+(arXiv:0902.1824), define real/complex super Weil algebras as finite-dimensional
+unital supercommutative graded algebras with a graded nilpotent ideal of
+codimension one. Their Example 3.5 is a Grassmann algebra.
+
+Over a field of characteristic different from two, the parity-involution and
+parity-invariant augmentation data here give those graded coefficient conditions:
+the parity eigenspaces split, and the augmentation kernel is graded and nilpotent.
+We record a chosen uniform bound `order+1`, not the least height of the source.
+This is the same algebraic setting over arbitrary such fields, not a smooth or
+holomorphic model assumption.
+
+In characteristic two the fixed and negated parity equations coincide. The
+structure remains meaningful as finite augmented parity-coefficient data, but
+it does not supply an independent grading and does not claim the classical
+Definition 3.1 in that characteristic. The arbitrary native-grading APIs handle
+genuine graded algebras in characteristic two separately.
 
 The kernel and filtration use native `LinearMap.ker`, `RingHom.ker` and ideal
-powers. Ordered-product and reduced-target lemmas are stated independently of
-finiteness, parity, and the field hypothesis over general commutative scalars.
+powers. Ordered-product and reduced-target lemmas are independent of finiteness,
+parity and the field hypothesis over general commutative scalars.
 -/
 
 @[expose] public section
@@ -141,10 +156,13 @@ theorem eq_scalarAugmentation_of_nilpotent_ker
 
 end AlgHom
 
-/-- Additional super-Weil data on an associative unital algebra `A` over a field
-`k`: supercommutative algebra parity, a `k`-algebra augmentation invariant under parity, finite
-dimensionality, and a chosen natural `order` for which every ordered product of
-`order+1` augmentation-zero elements is zero. No minimality of the order is asserted. -/
+/-- Finite augmented parity-coefficient data on an associative unital `k`-algebra:
+`SuperCommAlgebra` parity, a parity-invariant augmentation, finite dimension,
+and a chosen uniform bound on ordered products of `order+1` kernel elements.
+For `char k ≠ 2` this records the graded super Weil conditions of
+Balduzzi–Carmeli–Fioresi, Definition 3.1, generalized from real/complex scalars.
+In characteristic two it is only parity-coefficient data and supplies no
+independent grading. No minimality of the chosen bound is asserted. -/
 structure SuperWeilAlgebra (k : Type u) (A : Type v) [Field k] [Ring A] [Algebra k A] where
   /-- Parity and the primitive supercommutativity laws on the existing algebra. -/
   super : SuperCommAlgebra k A
