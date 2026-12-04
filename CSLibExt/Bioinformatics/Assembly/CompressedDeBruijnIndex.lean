@@ -58,7 +58,7 @@ right-maximality from the occurrences, and `rank1` counts directly. The `O(n log
 of the implicit graph from the wavelet tree of the Burrows–Wheeler transform, the `O(N log σ)`
 construction of the explicit graph, the computation of the right-maximal `k`-mers from the LCP
 array, the bit vector `B_l`, the node identifiers and Algorithms 1–4 are not formalized. The graph
-and Lemma 1 are stated in `Domains.Biology.ComputationalBiology.PanGenomeCompressedDeBruijn`.
+and Lemma 1 are stated in `CSLibExt.Bioinformatics.Assembly.CompressedDeBruijn`.
 
 ## References
 
@@ -316,7 +316,7 @@ theorem positions_nodeRecord_nodup (k : ℕ) (S ω : List σ) :
 /-- **The occurrence list of a record is the list of occurrences.** For an order `k`, a finite
 string `S` over a linearly ordered alphabet and a nonempty word `ω`, the occurrence list
 `[SA[i] | lb ≤ i < lb + size]` of the record of `ω` is a permutation of the increasing list of the
-zero-based occurrences of `ω` in `S`; in particular `size` is the number of occurrences.
+zero-based occurrences of `ω` in `S`.
 
 Source: T. Beller and E. Ohlebusch, *A representation of a compressed de Bruijn graph for
 pan-genome analysis that enables search*, Algorithms Mol. Biol. 11 (2016), 20, section
