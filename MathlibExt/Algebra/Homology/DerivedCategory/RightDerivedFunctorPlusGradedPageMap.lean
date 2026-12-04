@@ -129,31 +129,30 @@ theorem rightDerivedFunctorPlusGradedToPage_naturality
     (rightDerivedFunctorPlusPageTowerStart p) (le_max_left _ _) (p, q)
     (F.rightDerivedFunctorPlusPageTower_incoming K p q)
     (F.rightDerivedFunctorPlusPageTower_incoming L p q)
+  have ha : 2 ≤ rightDerivedFunctorPlusPageTowerStart p := by
+    simpa only [rightDerivedFunctorPlusPageTowerStart] using le_max_left (2 : ℤ) (p + 1)
+  have hr : 2 ≤ rightDerivedFunctorPlusPageTowerStart p + k := by omega
   have hcomponent : φ.app (op k) =
       ((F.rightDerivedFunctorPlusSpectralSequenceMap f).hom
-        (rightDerivedFunctorPlusPageTowerStart p + k) (by
-          have ha : 2 ≤ rightDerivedFunctorPlusPageTowerStart p := le_max_left _ _
-          omega)).f (p, q) := rfl
+        (rightDerivedFunctorPlusPageTowerStart p + k) hr).f (p, q) := rfl
   have hπ : fInfinity ≫ limit.π TL (op k) =
-      limit.π TK (op k) ≫
-        ((F.rightDerivedFunctorPlusSpectralSequenceMap f).hom
-          (rightDerivedFunctorPlusPageTowerStart p + k) (by
-            have ha : 2 ≤ rightDerivedFunctorPlusPageTowerStart p := le_max_left _ _
-            omega)).f (p, q) := by
+      limit.π TK (op k) ≫ φ.app (op k) := by
     have h := limMap_π φ (op k)
-    rw [hcomponent] at h
     simpa only [fInfinity, TK, TL, rightDerivedFunctorPlusPageInfinityMap,
       rightDerivedFunctorPlusPageTower, CategoryTheory.SpectralSequence.inversePageInfinityMap,
-      φ] using h
+      rightDerivedFunctorPlusPageTowerStart, φ] using h
   have hmap : F.rightDerivedFunctorPlusGradedMap f (p + q) p ≫
       (eL.inv ≫ limit.π TL (op k)) =
-      (eK.inv ≫ limit.π TK (op k)) ≫
-        ((F.rightDerivedFunctorPlusSpectralSequenceMap f).hom
-          (rightDerivedFunctorPlusPageTowerStart p + k) (by
-            have ha : 2 ≤ rightDerivedFunctorPlusPageTowerStart p := le_max_left _ _
-            omega)).f (p, q) := by
-    rw [← Category.assoc, hgraded, Category.assoc, hπ, ← Category.assoc]
+      (eK.inv ≫ limit.π TK (op k)) ≫ φ.app (op k) := by
+    calc
+      F.rightDerivedFunctorPlusGradedMap f (p + q) p ≫ (eL.inv ≫ limit.π TL (op k)) =
+          eK.inv ≫ (fInfinity ≫ limit.π TL (op k)) := by
+            rw [← Category.assoc, hgraded, Category.assoc]
+      _ = eK.inv ≫ (limit.π TK (op k) ≫ φ.app (op k)) :=
+        congrArg (fun g => eK.inv ≫ g) hπ
+      _ = (eK.inv ≫ limit.π TK (op k)) ≫ φ.app (op k) :=
+        (Category.assoc eK.inv (limit.π TK (op k)) (φ.app (op k))).symm
   simpa only [rightDerivedFunctorPlusGradedToPage, rightDerivedFunctorPlusPageInfinity,
-    TK, TL, eK, eL] using hmap
+    rightDerivedFunctorPlusPageTowerStart, TK, TL, eK, eL, hcomponent] using hmap
 
 end CategoryTheory.Functor
