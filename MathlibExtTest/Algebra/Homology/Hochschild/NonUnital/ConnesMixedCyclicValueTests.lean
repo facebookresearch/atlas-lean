@@ -40,7 +40,9 @@ private abbrev Total := connesMixedTotal k A
 private def e01 : A := Matrix.single 0 1 1
 private def e10 : A := Matrix.single 1 0 1
 private def e00 : A := Matrix.single 0 0 1
-private def entry (i j : Fin 2) : A →ₗ[k] k := (LinearMap.proj j).comp (LinearMap.proj i)
+private def entry (i j : Fin 2) : A →ₗ[k] k :=
+  (LinearMap.proj j : (Fin 2 → k) →ₗ[k] k).comp
+    (LinearMap.proj i : A →ₗ[k] (Fin 2 → k))
 private def tailCoordinate (n : ℕ) (i j : Fin 2) : TensorPower k n A →ₗ[k] k :=
   PiTensorProduct.lift ((MultilinearMap.mkPiAlgebra k (Fin n) k).compLinearMap
     (fun _ => entry i j))
@@ -48,12 +50,13 @@ private def tailCoordinate (n : ℕ) (i j : Fin 2) : TensorPower k n A →ₗ[k]
 private theorem tail_tprod (n : ℕ) (i j : Fin 2) (a : Fin n → A) :
     tailCoordinate n i j (PiTensorProduct.tprod k a) = ∏ t, a t i j := by
   rw [tailCoordinate, PiTensorProduct.lift.tprod]
+  simp only [MultilinearMap.compLinearMap_apply, MultilinearMap.mkPiAlgebra_apply]
   rfl
 
-private def detector0 : chainLevel k A A 0 →ₗ[k] k :=
+private def detector0 : NonUnital.chainLevel k A A 0 →ₗ[k] k :=
   (TensorProduct.lid k k).toLinearMap.comp
     (TensorProduct.map (entry 0 0) (tailCoordinate 0 0 0))
-private def detector1 : chainLevel k A A 1 →ₗ[k] k :=
+private def detector1 : NonUnital.chainLevel k A A 1 →ₗ[k] k :=
   (TensorProduct.lid k k).toLinearMap.comp
     (TensorProduct.map (entry 1 1) (tailCoordinate 1 0 1))
 
@@ -73,13 +76,13 @@ private theorem detector1_tprod (m a : A) :
   rw [TensorProduct.map_tmul, TensorProduct.lid_tmul, tail_tprod]
   simp [entry, smul_eq_mul]
 
-private def x0 : chainLevel k A A 0 :=
+private def x0 : NonUnital.chainLevel k A A 0 :=
   e01 ⊗ₜ[k] PiTensorProduct.tprod k (fun i : Fin 0 => Fin.elim0 i)
-private def x1 : chainLevel k A A 1 :=
+private def x1 : NonUnital.chainLevel k A A 1 :=
   e01 ⊗ₜ[k] PiTensorProduct.tprod k (fun _ : Fin 1 => e10)
-private def y0 : chainLevel k A A 0 :=
+private def y0 : NonUnital.chainLevel k A A 0 :=
   e00 ⊗ₜ[k] PiTensorProduct.tprod k (fun i : Fin 0 => Fin.elim0 i)
-private def y5 : chainLevel k A A 0 := (5 : k) • y0
+private def y5 : NonUnital.chainLevel k A A 0 := (5 : k) • y0
 
 private theorem B0_value : detector1 (((connesMixedComplexModel k A).B 0).hom x0) = 1 := by
   rw [connesMixedComplexModel_B]
@@ -103,9 +106,9 @@ private theorem b1_value : detector0 (((bComplex k A).d 1 0).hom x1) = 1 := by
 
 private abbrev sourceIso := ChainComplex.mixedColumnIso (bComplex k A) 1 1 2 rfl
 private abbrev targetIso := ChainComplex.mixedColumnIso (bComplex k A) 1 0 1 rfl
-private def storedVertical : chainLevel k A A 1 ⟶ chainLevel k A A 0 :=
+private def storedVertical : NonUnital.chainLevel k A A 1 ⟶ NonUnital.chainLevel k A A 0 :=
   sourceIso.inv ≫ (K.X 1).d 2 1 ≫ targetIso.hom
-private def totalVertical : chainLevel k A A 1 ⟶ chainLevel k A A 0 :=
+private def totalVertical : NonUnital.chainLevel k A A 1 ⟶ NonUnital.chainLevel k A A 0 :=
   sourceIso.inv ≫ ((ComplexShape.down ℕ).ε 1 • (K.X 1).d 2 1) ≫ targetIso.hom
 
 private theorem totalVertical_eq_b : totalVertical = (bComplex k A).d 1 0 := by
@@ -169,8 +172,8 @@ private theorem lifted_inclusion_inverse : liftedInclusion ≫ liftIso.inv.f 2 =
   have hi := congrArg (fun f : (U.mapHomologicalComplex (ComplexShape.down ℕ)).obj Total ⟶
     (U.mapHomologicalComplex (ComplexShape.down ℕ)).obj Total => f.f 2) liftIso.hom_inv_id
   change liftIso.hom.f 2 ≫ liftIso.inv.f 2 = 𝟙 _ at hi
-  rw [Category.assoc, hi, Category.comp_id] at hc
-  exact hc.symm
+  rw [Category.assoc, hi] at hc
+  exact hc.symm.trans (Category.comp_id (U.map inclusion))
 
 private theorem lift_value :
     (liftedProjection.hom (liftedInclusion.hom (ULift.up y5))).down = (5 : k) := by
@@ -188,6 +191,7 @@ example : e01 * e10 ≠ e10 * e01 := by
   intro h
   have hv := congrArg (fun m : A => m 0 0) h
   norm_num [e01, e10, Matrix.single, Matrix.mul_apply, Fin.sum_univ_two] at hv
+  exact one_ne_zero hv
 
 example : detector1 (((connesMixedComplexModel k A).B 0).hom x0) = (1 : k) := B0_value
 example : ((connesMixedComplexModel k A).B 0).hom x0 ≠ 0 := by
