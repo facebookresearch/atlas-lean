@@ -10,7 +10,8 @@ There is a unique bounded partial isometry $U:H\to K$ with initial space $(\ker 
 
 - [Closedness of a partial linear map](partial-hilbert-operators/closed-partial-linear-map.md)
 - [The adjoint of a partial linear map](partial-hilbert-operators/adjoint-of-a-partial-linear-map.md)
-- [Unbounded self-adjoint spectral theory](unbounded-self-adjoint-and-trace-class-operators.md)
+- [The nonnegative self-adjoint square root](unbounded-spectral-theory/nonnegative-self-adjoint-square-root.md)
+- [Self-adjointness of the closed-operator adjoint square](unbounded-spectral-theory/closed-operator-adjoint-square.md)
 
 ## Proof depends on
 

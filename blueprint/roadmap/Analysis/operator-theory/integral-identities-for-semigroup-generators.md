@@ -1,6 +1,6 @@
 # Integral identities for a strongly continuous semigroup and its generator
 
-Let $(T(t))_{t\ge0}$ be a [strongly continuous contraction semigroup](strongly-continuous-contraction-semigroups.md) on a real Banach space $L$ with generator $A$. Integrals below are Riemann integrals of continuous $L$-valued functions. Then:
+Let $(T(t))_{t\ge0}$ be a [strongly continuous contraction semigroup](strongly-continuous-semigroups/strongly-continuous-semigroup.md) on a real Banach space $L$ with generator $A$. Integrals below are Riemann integrals of continuous $L$-valued functions. Then:
 
 1. for every $f\in L$ and $t\ge0$, $\int_0^tT(s)f\,ds\in\mathcal D(A)$ and $A\int_0^tT(s)f\,ds=T(t)f-f$;
 2. for every $f\in\mathcal D(A)$ and $t\ge0$, $T(t)f\in\mathcal D(A)$, $\frac{d}{dt}T(t)f=AT(t)f=T(t)Af$, and
@@ -9,7 +9,9 @@ $$T(t)f-f=\int_0^tT(s)Af\,ds .$$
 
 ## Depends on
 
-- [Strongly continuous contraction semigroups, generators and cores](strongly-continuous-contraction-semigroups.md)
+- [Strongly continuous contraction semigroups](strongly-continuous-semigroups/strongly-continuous-semigroup.md)
+- [The infinitesimal generator of a C0 semigroup](strongly-continuous-semigroups/semigroup-generator.md)
+- [Cores for closed Banach-space operators](strongly-continuous-semigroups/operator-core.md)
 
 ## Expansion
 

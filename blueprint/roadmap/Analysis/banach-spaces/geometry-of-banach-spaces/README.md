@@ -28,3 +28,7 @@ Convexity and smoothness of norms (uniform convexity, Kadec–Klee, Birkhoff–J
 - [Convexity and smoothness moduli](convexity-and-smoothness-moduli/README.md)
 - [Metric and nonlinear geometry](metric-and-nonlinear-geometry/README.md)
 - [Mazur–Ulam for similarities](exists-linear-isometry-equiv-of-dist-eq.md)
+
+## Related topics
+
+- [Grothendieck inequalities](../tensor-products/grothendieck-inequalities/README.md)

@@ -30,7 +30,13 @@ Start with the hom and core constructions. The minimal Γ-operations and actual 
 
 ## Families and structured variants
 
-- [Straightening and base change for dependent families](straightening-dependent-families.md)
+- [Marked straightening and unstraightening are Quillen equivalent](../../infinity-category-theory/functors-and-equivalences/fibrations-and-straightening/marked-straightening-quillen-equivalence.md)
+- [Cartesian fibrations classify contravariant category-valued diagrams](../../infinity-category-theory/functors-and-equivalences/fibrations-and-straightening/cartesian-fibration-classification.md)
+- [Cocartesian fibrations classify covariant category-valued diagrams](../../infinity-category-theory/functors-and-equivalences/fibrations-and-straightening/cocartesian-fibration-classification.md)
+- [Enriched diagrams present the coherent functor infinity-category](../../../../Topology/simplicial-homotopy-theory/kan-quasi-category-foundations/quasi-category-foundations/enriched-diagrams-and-rectification/enriched-diagram-functor-comparison.md)
+- [Unstraightening commutes with base change](../../infinity-category-theory/functors-and-equivalences/fibrations-and-straightening/unstraightening-base-change.md)
+- [Straightening and unstraightening commute with index change](../../infinity-category-theory/functors-and-equivalences/fibrations-and-straightening/unstraightening-index-change.md)
+- [Unstraightened fibres agree with diagram evaluation](../../infinity-category-theory/functors-and-equivalences/fibrations-and-straightening/unstraightening-fibre-evaluation.md)
 - [Picard cores, group completion and connective spectra](picard-cores-spectra.md)
 - [Serre automorphisms, categorical actions and fixed points](serre-actions-fixed-points.md)
 

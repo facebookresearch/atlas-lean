@@ -7,3 +7,7 @@
 - [The Pauli twirl is completely depolarizing](pauli-twirl-completely-depolarizing.md)
 - [Paired Pauli averages give the EPR projector](paired-pauli-average-epr-projector.md)
 - [Tsirelson's vector-to-observable realization](tsirelson-vector-realization.md)
+
+## Further constructions and comparisons
+
+- [Bipartite observable correlations as real unit vectors](observable-to-vector-correlations.md)

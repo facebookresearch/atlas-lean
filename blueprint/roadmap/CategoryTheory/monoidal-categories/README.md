@@ -2,6 +2,8 @@
 
 Monoidal categories equip a category with a tensor product and unit object, with braided and symmetric variants governing how tensor factors may be exchanged.
 
+## Further constructions and comparisons
+
 - [Ring object in a cartesian monoidal category](ring-object.md)
 - [Commutative ring object in a cartesian monoidal category](commutative-ring-object.md)
 - [Monoidal closed category](monoidal-closed-category.md)
@@ -27,3 +29,7 @@ Monoidal categories equip a category with a tensor product and unit object, with
 - [Categories of partitions](categories-of-partitions/README.md)
 
 - [Monoidal categories: a graduate reading guide](curriculum/README.md)
+
+
+
+- [Higher algebra](higher-algebra/README.md)

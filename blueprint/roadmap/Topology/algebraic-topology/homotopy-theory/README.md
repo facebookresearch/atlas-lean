@@ -26,6 +26,13 @@ Homotopy of maps and spaces: paths and path homotopy, homotopy equivalences, con
 - [A CW subcomplex is a cofibration](cw-pair-cofibration.md)
 - [Serre fibrations](serre-fibration.md)
 
+## Chapters and statements
+
+- [Based spaces and maps](based-spaces-and-maps/README.md)
+- [Equivariant homotopy theory](equivariant-homotopy-theory/README.md)
+- [Infinite loop spaces](infinite-loop-spaces/README.md)
+- [Plus construction](plus-construction/README.md)
+
 ## The shrinking circles and the countable wedge
 
 Attach countably many loops to one vertex as a [CW complex](cw-complex.md). The result is the wedge $W$: take a disjoint union of circles and identify their basepoints. A set is open in $W$ exactly when its trace on each circle is open. Thus a neighbourhood of the vertex may choose a small arc in each circle without containing any whole circle.

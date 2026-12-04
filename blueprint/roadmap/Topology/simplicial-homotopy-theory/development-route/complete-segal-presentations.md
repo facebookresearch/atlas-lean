@@ -4,8 +4,13 @@ Let sS = Fun(Δᵒᵖ,SSet), where SSet has the Kan–Quillen model structure. A
 
 ## Depends on
 
-- [Simplicial categories and coherent nerve presentations](simplicial-category-presentations.md)
-- [Quasicategory cores, equivalences and lifting](quasicategory-core-equivalences.md)
+- [Simplicial categories](../kan-quasi-category-foundations/quasi-category-foundations/coherent-nerve-and-enrichment/simplicial-category.md)
+- [Dwyer–Kan equivalences](../kan-quasi-category-foundations/quasi-category-foundations/coherent-nerve-and-enrichment/dwyer-kan-equivalence.md)
+- [Bergner cofibrations and relative computads](../kan-quasi-category-foundations/quasi-category-foundations/coherent-nerve-and-enrichment/bergner-cofibrations-computads.md)
+- [Bergner and Joyal model structures and their Quillen comparison](../kan-quasi-category-foundations/quasi-category-foundations/model-structures-and-fibrations/bergner-joyal-quillen-equivalence.md)
+- [The maximal core of a quasi-category is Kan](../kan-quasi-category-foundations/quasi-category-foundations/mapping-spaces-and-cores/quasi-category-core-is-kan.md)
+- [Categorical equivalences preserve maximal Kan cores](../kan-quasi-category-foundations/quasi-category-foundations/mapping-spaces-and-cores/categorical-equivalence-core-invariance.md)
+- [Natural equivalences are detected pointwise](../kan-quasi-category-foundations/quasi-category-foundations/quasi-categories-and-functors/pointwise-functor-equivalence.md)
 
 ## Expansion
 

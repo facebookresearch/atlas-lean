@@ -1,6 +1,6 @@
 # Conway evidence for arbitrary-Hilbert spectral calculus
 
-This note supports the [arbitrary-Hilbert spectral-resolution statement](../roadmap/Analysis/operator-theory/spectral-theory/unbounded-self-adjoint-and-trace-class-operators.md).
+This note supports the [Spectral theory](../roadmap/Analysis/operator-theory/spectral-theory/README.md).
 It uses John B. Conway, *A Course in Functional Analysis*, second edition,
 Springer, 1990, Graduate Texts in Mathematics 96, Chapter X, §4.
 Theorem 4.11 gives the unique spectral measure of a closed densely defined
