@@ -74,8 +74,9 @@ theorem select_eq_iff (offers : Finset E) (hne : offers.Nonempty) (u p : E → �
 
 variable {T A : Type*}
 
-/-- Direct one-buyer mechanism induced by reports of a type and a fixed menu of labeled
-allocation-price pairs. A label can describe a deterministic allocation or a lottery. -/
+/-- For one buyer's report, assign the allocation of the offered entry with greatest reported
+value minus price and charge its price. Break ties by greatest price, then by greatest label.
+For lottery entries, value and price are expectations. -/
 noncomputable def direct (offers : Finset E) (hne : offers.Nonempty) (allocation : E → A)
     (price : E → ℝ) (value : T → A → ℝ) (report : Unit → T) : A × (Unit → ℝ) :=
   let e := select offers hne (fun j ↦ value (report ()) (allocation j) - price j) price
@@ -83,8 +84,8 @@ noncomputable def direct (offers : Finset E) (hne : offers.Nonempty) (allocation
 
 /-- Truthful reporting implements the finite menu in dominant strategies, evaluated at
 expected value and expected payment when entries are lotteries. -/
-theorem direct_isDSIC (offers : Finset E) (hne : offers.Nonempty) (allocation : E → A)
-    (price : E → ℝ) (value : T → A → ℝ) :
+theorem direct_isDominantStrategyIncentiveCompatible (offers : Finset E) (hne : offers.Nonempty)
+    (allocation : E → A) (price : E → ℝ) (value : T → A → ℝ) :
     IsDominantStrategyIncentiveCompatible (Taxation.quasilinearUtility (fun _ : Unit ↦ value))
       (direct offers hne allocation price value) := by
   rintro ⟨⟩ θ w
@@ -92,21 +93,26 @@ theorem direct_isDSIC (offers : Finset E) (hne : offers.Nonempty) (allocation : 
   simpa only [Taxation.quasilinearUtility, direct, Function.update_self, u] using
     utility_le_select offers hne (u (θ ())) price (select_mem offers hne (u w) price)
 
-/-- The direct mechanism also satisfies the existing taxation-menu characterization. -/
+/-- There are prices on allocations such that every report pays the price of its assigned
+allocation. That allocation maximizes the reporting type's value minus price among all
+allocations obtainable by a report. -/
 theorem direct_hasTaxationMenus (offers : Finset E) (hne : offers.Nonempty) (allocation : E → A)
     (price : E → ℝ) (value : T → A → ℝ) :
     Taxation.HasTaxationMenus (fun _ : Unit ↦ value)
       (fun θ ↦ (direct offers hne allocation price value θ).1)
       (fun θ ↦ (direct offers hne allocation price value θ).2) :=
-  Taxation.taxationPrinciple_iff.mp (direct_isDSIC offers hne allocation price value)
+  Taxation.taxationPrinciple_iff.mp
+    (direct_isDominantStrategyIncentiveCompatible offers hne allocation price value)
 
-/-- A zero-price, zero-value opt-out makes truthful participation individually rational. -/
+/-- If any offered entry gives a type nonnegative utility, that type's utility from the direct
+mechanism is nonnegative. In particular, a free, zero-value opt-out suffices. -/
 theorem direct_utility_nonneg (offers : Finset E) (hne : offers.Nonempty) (allocation : E → A)
     (price : E → ℝ) (value : T → A → ℝ) (θ : Unit → T) {out : E} (ho : out ∈ offers)
-    (hv : value (θ ()) (allocation out) = 0) (hp : price out = 0) :
+    (hout : 0 ≤ value (θ ()) (allocation out) - price out) :
     0 ≤ Taxation.quasilinearUtility (fun _ : Unit ↦ value) () (θ ())
       (direct offers hne allocation price value θ) := by
-  have h := utility_le_select offers hne (fun j ↦ value (θ ()) (allocation j) - price j) price ho
-  simpa only [Taxation.quasilinearUtility, direct, hv, hp, sub_zero] using h
+  simpa only [Taxation.quasilinearUtility, direct] using
+    hout.trans (utility_le_select offers hne
+      (fun j ↦ value (θ ()) (allocation j) - price j) price ho)
 
 end MathlibExt.GameTheory.MechanismDesign.FiniteMenu

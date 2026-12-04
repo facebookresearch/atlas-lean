@@ -64,6 +64,16 @@ example : select (Finset.univ : Finset (Fin 2)) Finset.univ_nonempty (fun _ ↦ 
   refine ⟨Finset.mem_univ _, fun j _ ↦ ?_⟩
   fin_cases j <;> norm_num [score, Prod.Lex.toLex_le_toLex]
 
+-- With only the two paid labels offered, the lottery guarantees nonnegative utility to value 3.
+-- There is no zero-price outside option in this menu.
+example : 0 ≤ MathlibExt.GameTheory.MechanismDesign.Taxation.quasilinearUtility
+    (fun _ : Unit ↦ fun v q : ℝ ↦ v * q) () 3
+    (direct ({1, 2} : Finset (Fin 3)) (by decide) quantity price (fun v q : ℝ ↦ v * q)
+      (fun _ ↦ 3)) := by
+  apply direct_utility_nonneg (out := (1 : Fin 3))
+  · decide
+  · norm_num [quantity, price]
+
 end
 
 end MathlibExtTest.GameTheory.MechanismDesign.FiniteMenuChoice
