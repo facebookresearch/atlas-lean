@@ -9,7 +9,8 @@
 
 The kqueue, the watch descriptors and the directory sizes and timestamps are fakes, so no real
 watch is armed and no other process's write can change the outcome; real files exist only under a
-temporary root, for path resolution.
+temporary root, for path resolution. The optimizer also sees a non-Linux `sys.platform`, so on
+Linux these tests also exercise the optimizer's non-Linux branch, through the same fakes.
 """
 
 from __future__ import annotations
@@ -169,17 +170,25 @@ def optimizer_input(test: AncestorWatchTests, path: Path):
         test.input = original
 
 
+class NonLinuxSys:
+    """`sys` as the optimizer sees it on a platform without inotify."""
+
+    platform = "darwin"
+
+    def __getattr__(self, name):
+        return getattr(sys, name)
+
+
 @contextmanager
 def faked(fs: Fs, watches: Watches):
     def lstat(path):
         return types.SimpleNamespace(**fs.look(path))
 
     with mock.patch.object(Path, "lstat", lstat), mock.patch.object(optimizer, "select", watches.select()), \
-            mock.patch.object(optimizer, "os", watches.os()):
+            mock.patch.object(optimizer, "os", watches.os()), mock.patch.object(optimizer, "sys", NonLinuxSys()):
         yield
 
 
-@unittest.skipIf(sys.platform == "linux", "Linux compares directories by node and watches them with inotify")
 class AncestorWatchTests(unittest.TestCase):
     def setUp(self) -> None:
         self.tmp = tempfile.TemporaryDirectory()
