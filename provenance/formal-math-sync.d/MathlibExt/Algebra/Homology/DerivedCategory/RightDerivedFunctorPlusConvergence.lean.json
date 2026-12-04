@@ -1,5 +1,11 @@
 {
   "rows": [
-    {"path": "MathlibExt/Algebra/Homology/DerivedCategory/RightDerivedFunctorPlusConvergence.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "47e5cd2c858110decc1ab131ead15fd97701501a2b442fb2caa16f2a70a21891", "rationale": "ATLAS adds its copyright notice to the bounded-below truncation sequence support, computed stabilization bound, actual restriction-kernel filtration, and natural infinity-to-graded comparison; the cohomological pair annotation is made explicit without changing its degree or page maps."}
+    {
+      "path": "MathlibExt/Algebra/Homology/DerivedCategory/RightDerivedFunctorPlusConvergence.lean",
+      "backport": "pending",
+      "disposition": "diverged",
+      "published_sha256": "df3ab98fe6a2d411fbb3316a09cf6864177beff174874e86f03a4262249c5eca",
+      "rationale": "ATLAS adds its copyright notice to the bounded-below truncation sequence support, computed stabilization bound, actual restriction-kernel filtration, and natural infinity-to-graded comparison; finite truncation endpoints are cast after integer arithmetic, the actual adjacent differential indices and restriction-kernel cuts are reduced explicitly, and limit existence is applied to the same native page tower."
+    }
   ]
 }

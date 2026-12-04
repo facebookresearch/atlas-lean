@@ -111,7 +111,10 @@ theorem isZero_rightDerivedFunctorPlus_middle_of_negative_outer
     IsZero (((F.rightDerivedFunctorPlusSpectralObject K).H (p + q)).obj
       (mk₁ (homOfLE (show (q : EInt) ≤ ((q + 1 : ℤ) : EInt) by simp)))) := by
   let e := (F.rightDerivedFunctorPlusSpectralObject K).spectralSequenceFirstPageXIso
-    coreE₂Cohomological (p, q) q (q + 1) (by simp) (by simp) (p + q) rfl
+    coreE₂Cohomological (p, q) (q : EInt) ((q + 1 : ℤ) : EInt)
+    (coreE₂Cohomological_i₁ (p, q)).symm
+    (coreE₂Cohomological_i₂ (p, q)).symm
+    (p + q) (coreE₂Cohomological_deg (p, q)).symm
   exact (Iso.isZero_iff e).mp
     (F.isZero_rightDerivedFunctorPlusSpectralSequenceE2_of_outer_lt_zero K p q hp)
 
@@ -159,7 +162,9 @@ theorem rightDerivedFunctorPlus_incoming_eq_zero
     (ComplexShape.up' ((r, 1 - r) : ℤ × ℤ)).prev_eq' (by
       change (p - r, q + r - 1) + (r, 1 - r) = (p, q)
       ext <;> dsimp <;> omega)
-  simp only [HomologicalComplex.shortComplexFunctor_obj_f, hprev]
+  change ((F.rightDerivedFunctorPlusSpectralSequence K).page r hr).d
+    ((ComplexShape.up' ((r, 1 - r) : ℤ × ℤ)).prev (p, q)) (p, q) = 0
+  rw [hprev]
   exact (F.isZero_rightDerivedFunctorPlus_page_of_negative_outer K r hr
     (p - r) (q + r - 1) (by omega)).eq_of_src _ _
 
@@ -173,7 +178,9 @@ theorem rightDerivedFunctorPlus_outgoing_eq_zero
     (ComplexShape.up' ((r, 1 - r) : ℤ × ℤ)).next_eq' (by
       change (p, q) + (r, 1 - r) = (p + r, q - r + 1)
       ext <;> dsimp <;> omega)
-  simp only [HomologicalComplex.shortComplexFunctor_obj_g, hnext]
+  change ((F.rightDerivedFunctorPlusSpectralSequence K).page r hr).d
+    (p, q) ((ComplexShape.up' ((r, 1 - r) : ℤ × ℤ)).next (p, q)) = 0
+  rw [hnext]
   exact (F.isZero_rightDerivedFunctorPlus_page_of_below_bound K b r hr
     (p + r) (q - r + 1) hq).eq_of_tgt _ _
 
@@ -194,8 +201,12 @@ def rightDerivedFunctorPlusPageGradedIso
     (F.isZero_rightDerivedFunctorPlus_upperInterval K (p + q - 1) (q + r - 1) (by omega))
   have hcut : p + q - p + 1 = q + 1 := by omega
   have hcut' : p + q - (p + 1) + 1 = q := by omega
-  simpa [rightDerivedFunctorPlusGraded, rightDerivedFunctorPlusFiltration,
-    stableIntervalKernelGraded, hcut, hcut'] using
+  dsimp only [rightDerivedFunctorPlusGraded, rightDerivedFunctorPlusFiltration]
+  rw [hcut', hcut]
+  simpa only [Y, stableIntervalKernelGraded, stableIntervalAbutment, stableIntervalFull,
+    rightDerivedFunctorPlusSpectralObject_H_obj,
+    Triangulated.TStructure.eTruncGE_obj_bot, Triangulated.TStructure.eTruncLT_obj_top,
+    Functor.id_obj] using
     (F.rightDerivedFunctorPlusPageIntervalIso K r hr p q ≪≫ e)
 
 /-- The canonical starting page after all incoming differentials have vanished. -/
@@ -267,7 +278,10 @@ def rightDerivedFunctorPlusPageInfinityGradedIso
   have hR : q - b + 2 ≤ a + N := by
     dsimp [a, N, rightDerivedFunctorPlusPageTowerStableOffset]
     omega
-  letI := F.rightDerivedFunctorPlusPageTower_hasLimit K b p q
+  letI : HasLimit ((F.rightDerivedFunctorPlusSpectralSequence K).inversePageTower
+      a ha (p, q) (F.rightDerivedFunctorPlusPageTower_incoming K p q)) := by
+    simpa only [rightDerivedFunctorPlusPageTower, a] using
+      F.rightDerivedFunctorPlusPageTower_hasLimit K b p q
   exact (F.rightDerivedFunctorPlusSpectralSequence K).inversePageInfinityIsoAt
       a ha (p, q) (F.rightDerivedFunctorPlusPageTower_incoming K p q) N
       (fun k hk => F.rightDerivedFunctorPlusPageTower_outgoing K b p q k hk) ≪≫
@@ -277,7 +291,10 @@ def rightDerivedFunctorPlusPageInfinityGradedIso
 theorem rightDerivedFunctorPlusFiltration_zero
     (K : DerivedCategory.Plus C) (n : ℤ) :
     F.rightDerivedFunctorPlusFiltration K n 0 = ⊤ := by
-  simpa [rightDerivedFunctorPlusFiltration] using
+  simpa only [rightDerivedFunctorPlusFiltration, sub_zero, stableIntervalAbutment,
+    stableIntervalFull, rightDerivedFunctorPlusSpectralObject_H_obj,
+    Triangulated.TStructure.eTruncGE_obj_bot, Triangulated.TStructure.eTruncLT_obj_top,
+    Functor.id_obj] using
     (F.rightDerivedFunctorPlusSpectralObject K).stableIntervalKernelFiltration_eq_top
       n ((n + 1 : ℤ) : EInt)
       (F.isZero_rightDerivedFunctorPlus_upperInterval K n (n + 1) (by omega))
@@ -328,8 +345,11 @@ theorem rightDerivedFunctorPlusFiltrationMap_arrow (f : K ⟶ L) (n p : ℤ) :
   have hfull : ((F.rightDerivedFunctorPlusSpectralObjectFunctor.map f).hom n).app
       (mk₁ (homOfLE (show (⊥ : EInt) ≤ ⊤ from bot_le))) =
       (DerivedCategory.Plus.homologyFunctor D n).map (F.rightDerivedFunctorPlus.map f) := rfl
-  simpa [rightDerivedFunctorPlusFiltrationMap, rightDerivedFunctorPlusFiltration,
-    stableIntervalFull, hfull] using
+  simpa only [rightDerivedFunctorPlusFiltrationMap, rightDerivedFunctorPlusFiltration,
+    rightDerivedFunctorPlusSpectralObject, stableIntervalAbutment, stableIntervalFull,
+    rightDerivedFunctorPlusSpectralObject_H_obj,
+    Triangulated.TStructure.eTruncGE_obj_bot, Triangulated.TStructure.eTruncLT_obj_top,
+    Functor.id_obj, hfull] using
     (F.rightDerivedFunctorPlusSpectralObjectFunctor.map f).stableIntervalKernelMap_arrow
       n ((n - p + 1 : ℤ) : EInt)
 
@@ -343,7 +363,9 @@ theorem rightDerivedFunctorPlusFiltrationMap_ordered (f : K ⟶ L) (n p : ℤ) :
         Subobject.ofLE _ _ (F.rightDerivedFunctorPlusFiltration_antitone L n
           (show p ≤ p + 1 by omega)) := by
   have hcut : n - (p + 1) + 1 = n - p := by omega
-  simpa [rightDerivedFunctorPlusFiltrationMap, rightDerivedFunctorPlusFiltration, hcut] using
+  dsimp only [rightDerivedFunctorPlusFiltrationMap, rightDerivedFunctorPlusFiltration]
+  rw [hcut]
+  simpa only [rightDerivedFunctorPlusSpectralObject] using
     (F.rightDerivedFunctorPlusSpectralObjectFunctor.map f).stableIntervalKernelMap_ordered
       n (show ((n - p : ℤ) : EInt) ≤ ((n - p + 1 : ℤ) : EInt) by simp)
 
@@ -351,8 +373,12 @@ theorem rightDerivedFunctorPlusFiltrationMap_ordered (f : K ⟶ L) (n p : ℤ) :
 def rightDerivedFunctorPlusGradedMap (f : K ⟶ L) (n p : ℤ) :
     F.rightDerivedFunctorPlusGraded K n p ⟶ F.rightDerivedFunctorPlusGraded L n p := by
   have hcut : n - (p + 1) + 1 = n - p := by omega
-  simpa [rightDerivedFunctorPlusGraded, rightDerivedFunctorPlusFiltration,
-    stableIntervalKernelGraded, hcut] using
+  dsimp only [rightDerivedFunctorPlusGraded, rightDerivedFunctorPlusFiltration]
+  rw [hcut]
+  simpa only [stableIntervalKernelGraded, rightDerivedFunctorPlusSpectralObject,
+    stableIntervalAbutment, stableIntervalFull, rightDerivedFunctorPlusSpectralObject_H_obj,
+    Triangulated.TStructure.eTruncGE_obj_bot, Triangulated.TStructure.eTruncLT_obj_top,
+    Functor.id_obj] using
     (F.rightDerivedFunctorPlusSpectralObjectFunctor.map f).stableIntervalKernelGradedMap
       n (show ((n - p : ℤ) : EInt) ≤ ((n - p + 1 : ℤ) : EInt) by simp)
 
@@ -361,8 +387,16 @@ def rightDerivedFunctorPlusPageInfinityMap (f : K ⟶ L) (b : ℤ)
     [K.IsGE b] [L.IsGE b] (p q : ℤ) :
     F.rightDerivedFunctorPlusPageInfinity K b p q ⟶
       F.rightDerivedFunctorPlusPageInfinity L b p q := by
-  letI := F.rightDerivedFunctorPlusPageTower_hasLimit K b p q
-  letI := F.rightDerivedFunctorPlusPageTower_hasLimit L b p q
+  letI : HasLimit ((F.rightDerivedFunctorPlusSpectralSequence K).inversePageTower
+      (rightDerivedFunctorPlusPageTowerStart p) (le_max_left _ _) (p, q)
+      (F.rightDerivedFunctorPlusPageTower_incoming K p q)) := by
+    simpa only [rightDerivedFunctorPlusPageTower] using
+      F.rightDerivedFunctorPlusPageTower_hasLimit K b p q
+  letI : HasLimit ((F.rightDerivedFunctorPlusSpectralSequence L).inversePageTower
+      (rightDerivedFunctorPlusPageTowerStart p) (le_max_left _ _) (p, q)
+      (F.rightDerivedFunctorPlusPageTower_incoming L p q)) := by
+    simpa only [rightDerivedFunctorPlusPageTower] using
+      F.rightDerivedFunctorPlusPageTower_hasLimit L b p q
   exact (F.rightDerivedFunctorPlusSpectralSequence K).inversePageInfinityMap
     (F.rightDerivedFunctorPlusSpectralSequenceMap f)
     (rightDerivedFunctorPlusPageTowerStart p) (le_max_left _ _) (p, q)
@@ -399,8 +433,11 @@ theorem rightDerivedFunctorPlusPageGradedIso_naturality
     (p + q - 1) (p + q) (p + q + 1) (by omega) (by omega)
   have hpage : ((F.rightDerivedFunctorPlusSpectralSequenceMap f).hom r hr).f (p, q) ≫
       eZ.hom = eY.hom ≫ eMap := by
-    simpa [eY, eZ, eMap, φ, rightDerivedFunctorPlusPageIntervalIso,
-      CategoryTheory.Abelian.SpectralObject.SpectralSequence.pageXIso,
+    simpa only [eY, eZ, eMap, φ, rightDerivedFunctorPlusPageIntervalIso,
+      rightDerivedFunctorPlusSpectralSequence, rightDerivedFunctorPlusSpectralObject,
+      CategoryTheory.Abelian.SpectralObject.spectralSequencePageXIso,
+      CategoryTheory.Abelian.SpectralObject.spectralSequence,
+      CategoryTheory.Abelian.SpectralObject.SpectralSequence.page,
       rightDerivedFunctorPlusSpectralSequenceMap_hom,
       rightDerivedFunctorPlusSpectralSequencePageMap,
       Hom.spectralSequencePageMap, Hom.pageMap] using
@@ -438,8 +475,14 @@ theorem rightDerivedFunctorPlusPageInfinityGradedIso_naturality
   have hR : q - b + 2 ≤ a + N := by
     dsimp [a, N, rightDerivedFunctorPlusPageTowerStableOffset]
     omega
-  letI := F.rightDerivedFunctorPlusPageTower_hasLimit K b p q
-  letI := F.rightDerivedFunctorPlusPageTower_hasLimit L b p q
+  letI : HasLimit ((F.rightDerivedFunctorPlusSpectralSequence K).inversePageTower
+      a ha (p, q) (F.rightDerivedFunctorPlusPageTower_incoming K p q)) := by
+    simpa only [rightDerivedFunctorPlusPageTower, a] using
+      F.rightDerivedFunctorPlusPageTower_hasLimit K b p q
+  letI : HasLimit ((F.rightDerivedFunctorPlusSpectralSequence L).inversePageTower
+      a ha (p, q) (F.rightDerivedFunctorPlusPageTower_incoming L p q)) := by
+    simpa only [rightDerivedFunctorPlusPageTower, a] using
+      F.rightDerivedFunctorPlusPageTower_hasLimit L b p q
   have hlimit := (F.rightDerivedFunctorPlusSpectralSequence K).inversePageInfinityIsoAt_naturality
     (F.rightDerivedFunctorPlusSpectralSequenceMap f) a ha (p, q)
     (F.rightDerivedFunctorPlusPageTower_incoming K p q)
