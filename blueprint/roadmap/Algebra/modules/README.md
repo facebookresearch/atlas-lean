@@ -22,3 +22,5 @@ Modules over rings and semirings: linear maps and equivalences, submodules and t
 - [Graded modules with full ring coefficients](graded-module-constructions/README.md)
 
 - [Algebraic inputs for derived completion](completion-proof-support/README.md)
+
+- [Native finite-support evaluation](free-module-evaluation/README.md)
