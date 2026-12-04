@@ -18,7 +18,8 @@ stated otherwise:
 
 * the rates `λ = r = b = ν_b = 1`, `d = ν_e = 0` give `ρ = 1/2 < 1`; with
   `c_{v_1} = c_{v_2} = c̄_{v_2} = 1`, `c_i = 0` and `c_f = 0`, `h(0, 0) = 2 > 0`, and the
-  non-vaccinating response is a self-eradicating ESSS (item 1);
+  non-vaccinating response is a self-eradicating ESSS (item 1); with `c_{v_1} = 0`, `c_f = 1` and
+  `k = 1`, `h(0, 0) = -1 < 0`, and no response is an ESSS with `q* = 0` at `(0, 0)`;
 * the rates `λ = 4`, `r = d = 0`, `b = 1`, `ν_b = 3`, `ν_e = 1` give `ρ = 4`, `θ*_nv = 3/4` and
   `b ρ - ν_b / θ*_nv = 0 < ν_e`; with `c_{v_1} = 0`, `c_{v_2} = 1`, `c̄_{v_2} = 10`, `c_i = 2` and
   `c_f = 5`, `h_i = 4 > 0` and `h_v < 0`, so a non-vaccinating and an eradicating ESSS coexist
@@ -236,6 +237,20 @@ example : ∃ x : Fin 3 → ℝ, x 0 = 0 ∧ x 1 = 0 ∧ IsESSS P₀ C₀ 0 (fc 
     (by norm_num [C₀])).1 0 (by norm_num [rho, P₀])
     (by norm_num [incentive, infectionProb, avail, PrematureVaccineESS.sideEffectCost,
       toPrematureCosts, P₀, C₀])
+
+-- Without `h(0, 0) > 0`, item 1 fails: for `P₀`, `M = k = 1`, `c_{v_1} = 0` and `c_f = 1`,
+-- `h(0, 0) = -1 < 0`, so no response is an ESSS with `q* = 0` at a state with fractions `(0, 0)`.
+noncomputable def C₅ : Costs := ⟨0, 1, 1, 0, fun _ => 1, 1⟩
+
+example (q : ℝ → ℝ → ℝ) (x : Fin 3 → ℝ) (hx0 : x 0 = 0) (hx1 : x 1 = 0) (hq : q 0 0 = 0) :
+    ¬ IsESSS P₀ C₅ 1 q x := by
+  rintro ⟨-, hbest, -⟩
+  rw [hx0, hx1, hq] at hbest
+  have hneg : incentive P₀ C₅ 1 0 0 < 0 := by
+    norm_num [incentive, infectionProb, avail, PrematureVaccineESS.sideEffectCost,
+      toPrematureCosts, P₀, C₅]
+  rw [bestResponses_eq_one hneg] at hbest
+  exact one_ne_zero (Set.singleton_eq_singleton_iff.1 hbest)
 
 -- Items 2 and 3: for `P₁`, `C₁`, a non-vaccinating and an eradicating ESSS coexist.
 example : (∃ x : Fin 3 → ℝ, x 0 = thetaNV P₁ ∧ x 1 = 0 ∧ IsESSS P₁ C₁ 0 (fc 0) x) ∧
