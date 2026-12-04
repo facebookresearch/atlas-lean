@@ -37,7 +37,8 @@ recipient with probability `1/2` each: the limit `ω → 1` of the source's retu
 which the source states its results. An action rule is evolutionarily stable when it is so in
 the symmetric game with these payoffs (`MathlibExt.GameTheory.EvolutionaryGame`), and a social
 norm stabilizes it when, in addition, at least a fraction `1 - μ` of the interactions of the
-monomorphic population are cooperative (the source's cooperativity criterion).
+monomorphic population are cooperative (the source's cooperativity criterion asks for more than
+that fraction, which its own solutions attain with equality).
 
 ## Main definitions
 
@@ -223,7 +224,7 @@ private def score (b c α β μ : ℝ) (n : SocialNorm) (s : ActionRule) (J : Re
     (X : Action) : ℝ :=
   -cost c α X + (1 - 2 * μ) * (benefit b β (s .G) - benefit b β (s .B)) * goodIndicator (n X J)
 
--- A mutant's payoff advantage is the average, over the recipient's reputation, of its score
+-- A mutant's payoff advantage is half the average, over the recipient's reputation, of its score
 -- advantage.
 private theorem invasionPayoff_sub (t s : ActionRule) :
     invasionPayoff b c α β μ n t s - invasionPayoff b c α β μ n s s =
@@ -739,8 +740,8 @@ recipient when `α ≤ c` and for cooperating with a bad one when `c ≤ α`. Th
 4. `DD` is evolutionarily stable under every norm;
 5. if `max {c, α}/(b + β) < q < c/b`, then `CD` is evolutionarily stable under no norm, and every
    `CP` norm stabilizes `CP`;
-6. some error rate `μ'` with `0 < μ' ≤ 1/2` puts `1 - 2μ'` strictly between `max {c, α}/(b + β)`
-   and `c/b` if and only if `α/(b + β) < c/b` and `max {c, α} < b + β`; the second condition
+6. some error rate `μ'` with `0 < μ' ≤ 1/2` satisfies `max {c, α}/(b + β) < 1 - 2μ' < c/b`
+   if and only if `α/(b + β) < c/b` and `max {c, α} < b + β`; the second condition
    follows from the first when `c ≤ b`; and under both, the set of error rates `μ'` with
    `0 < μ' ≤ 1/2` at which some norm stabilizes `CD` is a proper subset of the set of those at
    which some norm stabilizes `CP`;
