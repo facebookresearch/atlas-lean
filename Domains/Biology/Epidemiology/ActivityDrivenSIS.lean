@@ -12,6 +12,7 @@ public import Mathlib.Analysis.Complex.Basic
 public import Mathlib.Analysis.Normed.Algebra.Spectrum
 import MathlibExt.LinearAlgebra.Matrix.MMatrix
 import MathlibExt.LinearAlgebra.Matrix.PerronFrobenius
+import MathlibExt.LinearAlgebra.Matrix.ShiftedResolvent
 import Mathlib.Analysis.Matrix.Spectrum
 import Mathlib.Dynamics.FixedPoints.Topology
 import Mathlib.Topology.Order.Compact
@@ -51,6 +52,8 @@ type `ι`, with degrees `deg : ι → ℕ` (distinct classes may have the same d
 
 ## Proof
 
+Under the hypotheses of `dbmf_threshold`:
+
 * Each row sum of `B` is at most `β n (d_avg + d_max) / (n - 1) ≤ 1`, so `f` maps the box into
   itself. If some class has positive degree, then `B_{dt} > 0` unless `deg d = deg t = 0`, so
   `F` is irreducible and `Matrix.IsIrreducible.perron_frobenius` gives positive Perron vectors.
@@ -59,12 +62,12 @@ type `ι`, with degrees `deg : ι → ℕ` (distinct classes may have the same d
   `w ⬝ f(x) = r (w ⬝ x) - ∑_d w_d x_d (B x)_d`. So `V(x) = w ⬝ x` does not increase on the box
   and decreases strictly in two steps away from `0`, and as the box is compact every orbit from
   it tends to `0`. If every degree is `0`, then `f(x) = (1 - δ) x` and `w = 1` serves.
-* Above the threshold, a positive right eigenvector `v` of `F` for an eigenvalue `r > 1` makes
-  `ε v`, for small `ε > 0`, a subsolution of `g(x)_d = (B x)_d / (δ + (B x)_d)`, which is monotone
-  on `x ≥ 0` and has the same fixed points as `f` there; the increasing iterates of `g` from `ε v`
-  converge to an equilibrium `x*` with `0 < x* < 1`. A nonzero equilibrium in the box is
-  positive, and since `g(c x) > c g(x)` for `0 < c < 1` and `B x > 0`, two positive equilibria
-  are equal.
+* Above the threshold some class has positive degree, as otherwise `F = (1 - δ) I`. A positive
+  right eigenvector `v` of `F` for an eigenvalue `r > 1` makes `ε v`, for small `ε > 0`, a
+  subsolution of `g(x)_d = (B x)_d / (δ + (B x)_d)`, which is monotone on `x ≥ 0` and has the
+  same fixed points as `f` there; the increasing iterates of `g` from `ε v` converge to an
+  equilibrium `x*` with `0 < x* < 1`. A nonzero equilibrium in the box is positive, and since
+  `g(c x) > c g(x)` for `0 < c < 1` and `B x > 0`, two positive equilibria are equal.
 * The extra condition makes `f` monotone on the box. Since `f(c x*) ≥ c x*` for `0 ≤ c ≤ 1` and
   `f((1 + s) x*) ≤ (1 + s) x*` for `s ≥ 0`, each order interval `[(1 - s) x*, (1 + s) x*]` with
   `0 < s ≤ 1/2` and `(1 + s) x* ≤ 1` is invariant, which gives Lyapunov stability. Two steps
@@ -76,14 +79,14 @@ type `ι`, with degrees `deg : ι → ℕ` (distinct classes may have the same d
 
 * The source's Proposition 4.4 assumes `β (d_avg + d_max) ≤ 1`, and `δ + β (d_avg + d_max) ≤ 1`
   for the stability of `x*`; its proof bounds the row sums of `B` by `β (d + d_avg)`, replacing
-  `n / (n - 1)` by `1`. With that factor kept, as here, the bound is exact. The test file has an
-  example where `β (d_avg + d_max) ≤ 1` and the box is not invariant.
+  `n / (n - 1)` by `1`. With that factor kept, as here, the bound holds without approximation.
+  The test file has an example where `β (d_avg + d_max) ≤ 1` and the box is not invariant.
 * The source's degrees are those of the nodes, in `{1, 2, …, d_max}` (its Section 2), so every
   `m_d` is positive. Here every `m_d > 0` is assumed and degree `0` is allowed. Without
   `m_d > 0` the endemic equilibrium need not attract every nonzero state of the box (test file:
   a class with no nodes).
 * Equilibria are those in the box, and Lyapunov stability of `0` is relative to the box: in the
-  test file's example with `ρ(F) = 1`, orbits from negative states near `0` leave the unit ball.
+  test file's example with `ρ(F) = 1`, orbits from negative states near `0` reach norm `1`.
   `β ≤ 1` is not assumed.
 
 ## References
@@ -448,21 +451,17 @@ private theorem Hyps.exists_right_perron (h : Hyps P) {p : ι} (hp : 1 ≤ P.deg
   exact ⟨r, v, ENNReal.one_lt_ofReal.1 (hρ.trans_le (spectralRadius_le_ofReal hr.le hbound)),
     hv, hFv⟩
 
--- Under `Hyps`, for nonempty `ι` with every degree `0`: `F = (1 - δ) I`, so `ρ(F) = 1 - δ ≤ 1`.
+-- Under `Hyps`, for nonempty `ι` with every degree `0`: `F = (1 - δ) I` has row sums `1 - δ ≤ 1`,
+-- so `ρ(F) ≤ 1`.
 private theorem Hyps.spectralRadius_le_one_of_forall (h : Hyps P) [Nonempty ι]
     (h0 : ∀ d, P.deg d = 0) :
     spectralRadius ℂ (P.thresholdMatrix.map (algebraMap ℝ ℂ)) ≤ 1 := by
-  have hF : P.thresholdMatrix = (1 - P.δ) • (1 : Matrix ι ι ℝ) := by
-    simp [thresholdMatrix, infectionMatrix_eq_zero_of_forall h0]
-  rw [hF, spectralRadius_eq_of_unital, spectrum_smul_one]
-  refine iSup₂_le fun μ hμ => ?_
-  rw [Set.mem_singleton_iff] at hμ
-  subst hμ
-  have h1 : ‖((1 - P.δ : ℝ) : ℂ)‖₊ ≤ 1 := by
-    rw [← NNReal.coe_le_coe, coe_nnNorm, Complex.norm_real, Real.norm_eq_abs, NNReal.coe_one,
-      abs_le]
-    constructor <;> linarith [h.δ_pos, h.δ_le_one]
-  exact_mod_cast h1
+  have hF : ∀ d t, P.thresholdMatrix d t = if d = t then 1 - P.δ else 0 := fun d t => by
+    rw [thresholdMatrix_apply, infectionMatrix_eq_zero (h0 d) (h0 t), add_zero]
+  refine MathlibExt.LinearAlgebra.Matrix.ShiftedResolvent.spectralRadius_le_one_of_rowSum_le_one
+    h.thresholdMatrix_nonneg fun d => ?_
+  simp only [hF, Finset.sum_ite_eq, Finset.mem_univ, ite_true]
+  linarith [h.δ_pos]
 
 /-! ### Below the threshold: a linear Lyapunov function -/
 

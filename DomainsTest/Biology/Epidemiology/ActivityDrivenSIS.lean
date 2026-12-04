@@ -10,9 +10,8 @@ module
 
 import Domains.Biology.Epidemiology.ActivityDrivenSIS
 import MathlibExt.LinearAlgebra.Matrix.MMatrix
+import MathlibExt.LinearAlgebra.Matrix.ShiftedResolvent
 import Mathlib.Analysis.SpecificLimits.Basic
-import Mathlib.LinearAlgebra.Eigenspace.Matrix
-import Mathlib.LinearAlgebra.Matrix.Gershgorin
 
 /-!
 # Tests for the DBMF threshold of the activity-driven SIS epidemic
@@ -25,17 +24,18 @@ Witnesses for `dbmf_threshold`, all on `n = 3` nodes:
   * for `δ = 1/7`, `F = [[1, 3/28], [12/49, 54/49]]` has `ρ(F) ≥ 31/28 > 1`, the extra condition
     holds with equality, the endemic equilibrium is `(1/2, 2/3)`, and the orbit from `(1, 0)`
     tends to it;
-  * for `δ = 1/2`, `F = [[9/14, 3/28], [12/49, 73/98]]` has `ρ(F) ≤ 97/98 < 1` (Gershgorin), `0`
-    is the only equilibrium in the box, and the orbit from `(1, 1)` tends to `0`;
+  * for `δ = 1/2`, `F = [[9/14, 3/28], [12/49, 73/98]]` has row sums `3/4` and `97/98`, so
+    `ρ(F) ≤ 1`; `0` is the only equilibrium in the box, and the orbit from `(1, 1)` tends to `0`;
 * the critical case `ρ(F) = 1`: one class of degree `1`, `π = 1`, `β = 1/9` and `δ = 1/4` give
-  `F = 1` and the map `x ↦ x - x² / 4`; every orbit from `[0, 1]` tends to `0`, but from every
-  negative state `-a` the orbit reaches `‖x‖ ≥ 1`, so `0` is not Lyapunov stable in `ℝ`;
+  `F = (1)` and the map `x ↦ x - x² / 4`; every orbit from `[0, 1]` tends to `0`, but along the
+  orbit from a negative state `-a` the coordinate is at most `-a - k a² / 4`, so `0` is not
+  Lyapunov stable in `ℝ`;
 * the source's condition: one class of degree `1`, `π = 1`, `β = 1/2` and `δ = 1/10000` give
   `β (d_avg + d_max) = 1` and `β n (d_avg + d_max) / (n - 1) = 3/2`, and the map sends `9/10` to
   `1.00116 > 1`;
 * a class with no nodes: classes of degrees `1` and `2` with fractions `1` and `0`, `π = 1`,
   `β = 1/9` and `δ = 1/8` satisfy every hypothesis but `m_d > 0`, and the extra condition;
-  `ρ(F) ≥ 9/8 > 1`, `(1/2, 4/7)` is an equilibrium in the box, and the orbit from `(0, 1/2)` is
+  `ρ(F) ≥ 9/8 > 1`, `(1/2, 4/7)` is an equilibrium, and the orbit from `(0, 1/2)` is
   `(0, (7/8)^k / 2)`, which tends to `0`.
 -/
 
@@ -46,32 +46,6 @@ namespace DomainsTest.Biology.Epidemiology.ActivityDrivenSIS
 
 open Domains.Biology.Epidemiology.ActivityDrivenSIS
 open Domains.Biology.Epidemiology.ActivityDrivenSIS.Parameters
-
--- Gershgorin: a real matrix whose rows have absolute sums at most `s ≥ 0` has spectral radius at
--- most `s`.
-private theorem spectralRadius_le_of_row {ι : Type*} [Fintype ι] [DecidableEq ι]
-    {K : Matrix ι ι ℝ} {s : ℝ} (hs : 0 ≤ s) (hrow : ∀ i, ∑ j, |K i j| ≤ s) :
-    spectralRadius ℂ (K.map (algebraMap ℝ ℂ)) ≤ ENNReal.ofReal s := by
-  rw [spectralRadius_eq_of_unital]
-  refine iSup₂_le fun μ hμ => ?_
-  rw [← Matrix.spectrum_toLin', ← Module.End.hasEigenvalue_iff_mem_spectrum] at hμ
-  obtain ⟨k, hk⟩ := eigenvalue_mem_ball hμ
-  rw [Metric.mem_closedBall, dist_eq_norm] at hk
-  have hnorm : ∀ j, ‖(K.map (algebraMap ℝ ℂ)) k j‖ = |K k j| := fun j => by
-    simp [Matrix.map_apply, Complex.norm_real]
-  have h1 : ‖μ‖ ≤ s := by
-    calc ‖μ‖ ≤ ‖μ - (K.map (algebraMap ℝ ℂ)) k k‖ + ‖(K.map (algebraMap ℝ ℂ)) k k‖ :=
-          norm_le_norm_sub_add _ _
-      _ ≤ ∑ j ∈ Finset.univ.erase k, ‖(K.map (algebraMap ℝ ℂ)) k j‖ +
-          ‖(K.map (algebraMap ℝ ℂ)) k k‖ := by gcongr
-      _ = ∑ j, |K k j| := by
-          rw [Finset.sum_erase_add _ _ (Finset.mem_univ k)]
-          exact Finset.sum_congr rfl fun j _ => hnorm j
-      _ ≤ s := hrow k
-  have h2 : ‖μ‖₊ ≤ s.toNNReal := by
-    rw [← NNReal.coe_le_coe, Real.coe_toNNReal _ hs, coe_nnNorm]
-    exact h1
-  exact ENNReal.coe_le_coe.2 h2
 
 /-! ### Two classes of degrees `1` and `2` -/
 
@@ -171,14 +145,15 @@ example : Tendsto (fun k => (twoClass (1 / 7)).dbmfMap^[k] ![1, 0]) atTop
   · have := congrFun h 0
     norm_num at this
 
--- For `δ = 1/2`, `ρ(F) ≤ 97/98 ≤ 1`: the rows of `F = [[9/14, 3/28], [12/49, 73/98]]` sum to `3/4`
--- and `97/98`.
+-- For `δ = 1/2`, `ρ(F) ≤ 1`: the rows of the nonnegative `F = [[9/14, 3/28], [12/49, 73/98]]`
+-- sum to `3/4` and `97/98`.
 private theorem twoClass_rho_le_one :
     spectralRadius ℂ ((twoClass (1 / 2)).thresholdMatrix.map (algebraMap ℝ ℂ)) ≤ 1 := by
-  refine (spectralRadius_le_of_row (s := 97 / 98) (by norm_num) fun i => ?_).trans
-    (ENNReal.ofReal_le_one.2 (by norm_num))
   rw [twoClass_thresholdMatrix]
-  fin_cases i <;> norm_num [Fin.sum_univ_two, abs_of_pos]
+  refine MathlibExt.LinearAlgebra.Matrix.ShiftedResolvent.spectralRadius_le_one_of_rowSum_le_one
+    (fun i j => ?_) fun i => ?_
+  · fin_cases i <;> fin_cases j <;> norm_num
+  · fin_cases i <;> norm_num [Fin.sum_univ_two]
 
 /-- For `δ = 1/2`, below the threshold, `dbmf_threshold` makes `0` the only equilibrium in the box,
 and the orbit from `(1, 1)` tends to `0`. -/
@@ -215,9 +190,9 @@ private theorem critical_dbmfMap (x : Fin 1 → ℝ) : critical.dbmfMap x 0 = x 
   simp [mulVec, dotProduct, critical]
   ring
 
--- Its threshold matrix is `F = [[1]]`, so `ρ(F) ≤ 1`.
-private theorem critical_rho_le_one :
-    spectralRadius ℂ (critical.thresholdMatrix.map (algebraMap ℝ ℂ)) ≤ 1 := by
+-- Its threshold matrix is `F = [[1]]`, so `ρ(F) = 1`.
+private theorem critical_rho_eq_one :
+    spectralRadius ℂ (critical.thresholdMatrix.map (algebraMap ℝ ℂ)) = 1 := by
   have hF : critical.thresholdMatrix = !![1] := by
     ext i j
     fin_cases i
@@ -225,9 +200,13 @@ private theorem critical_rho_le_one :
     simp only [thresholdMatrix, critical_infectionMatrix]
     simp [critical]
   rw [hF]
-  refine (spectralRadius_le_of_row (s := 1) zero_le_one fun i => ?_).trans (by simp)
-  fin_cases i
-  simp
+  refine le_antisymm
+    (MathlibExt.LinearAlgebra.Matrix.ShiftedResolvent.spectralRadius_le_one_of_rowSum_le_one
+      (fun i j => by fin_cases i; fin_cases j; simp) fun i => by fin_cases i; simp) ?_
+  · have := le_spectralRadius_of_smul_le_mulVec (K := !![(1 : ℝ)]) (z := fun _ => 1)
+      (fun i j => by fin_cases i; fin_cases j; simp) (fun _ => zero_le_one)
+      (fun h => by simpa using congrFun h 0) zero_le_one (fun i => by fin_cases i; simp)
+    simpa using this
 
 -- The hypotheses of `dbmf_threshold` for the critical parameters, in its order.
 private theorem critical_hyps :
@@ -251,7 +230,7 @@ private theorem critical_hyps :
 example {x : Fin 1 → ℝ} (hx : x ∈ Icc (0 : Fin 1 → ℝ) 1) :
     Tendsto (fun k => critical.dbmfMap^[k] x) atTop (𝓝 0) := by
   obtain ⟨h1, h2, h3, h4, h5, h6, h7, h8, h9⟩ := critical_hyps
-  exact (dbmf_threshold _ h1 h2 h3 h4 h5 h6 h7 h8 h9).2.1 critical_rho_le_one |>.2.2 x hx
+  exact (dbmf_threshold _ h1 h2 h3 h4 h5 h6 h7 h8 h9).2.1 critical_rho_eq_one.le |>.2.2 x hx
 
 -- Along the orbit from the negative state `-a`, the coordinate is at most `-a - k a² / 4`.
 private theorem critical_iterate_le {a : ℝ} (ha : 0 < a) (k : ℕ) :
@@ -378,8 +357,8 @@ example : 0 < emptyClass.δ ∧ emptyClass.δ ≤ 1 ∧ 0 < emptyClass.β ∧
     norm_num [emptyClass]
 
 /-- Here `ρ(F) ≥ 9/8 > 1`, as `F = [[9/8, 0], [1/3, 7/8]]` maps `(3, 4)` to `(9/8) (3, 4)`; the
-state `(1/2, 4/7)` of the box is an equilibrium; and the orbit from `(0, 1/2)` is
-`(0, (7/8)^k / 2)`, which tends to `0`. -/
+state `(1/2, 4/7)` is an equilibrium; and the orbit from `(0, 1/2)` is `(0, (7/8)^k / 2)`, which
+tends to `0`. -/
 example : 1 < spectralRadius ℂ (emptyClass.thresholdMatrix.map (algebraMap ℝ ℂ)) ∧
     emptyClass.dbmfMap ![1 / 2, 4 / 7] = ![1 / 2, 4 / 7] ∧
     Tendsto (fun k => emptyClass.dbmfMap^[k] ![0, 1 / 2]) atTop (𝓝 0) := by
