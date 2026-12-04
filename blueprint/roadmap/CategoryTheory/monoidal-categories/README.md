@@ -26,6 +26,7 @@ Monoidal categories equip a category with a tensor product and unit object, with
 - [Group objects](group-objects/README.md)
 - [Initial maps and the pushout-product](initial-maps-and-the-pushout-product/README.md)
 - [Tensor inverses are unique up to isomorphism in braided categories](nonempty-iso-of-tensor-iso-tensor-unit.md)
+- [The hom-equivalence of an adjunction with monoidal right adjoint is multiplicative](hom-equiv-mul.md)
 - [Categories of partitions](categories-of-partitions/README.md)
 
 - [Monoidal categories: a graduate reading guide](curriculum/README.md)
