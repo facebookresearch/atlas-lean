@@ -1049,10 +1049,10 @@ the `main` being checked says; a malformed line there stops them too. Every git
 command the tool runs reads git's own defaults for the settings that change a
 merge or a checkout, and its merges take attributes from the tree alone. It
 refuses to merge with a configured merge driver that a merge would use, and to
-run at all when `$GIT_DIR/info/attributes` defines a macro or sets any
-attribute but those that change no merge, checkout or comparison
-(`export-ignore`, `export-subst`, `delta`, `diff`, `whitespace` and
-`linguist-*`), so a runner's configuration does not change what it certifies. **Publishing a
+run at all when `$GIT_DIR/info/attributes` has a line that is neither blank
+nor a comment, as git applies that file above the tree's own attributes, so a
+runner's configuration does not change what it certifies. Verify from a clone
+whose `info/attributes` has none, or comment its lines out. **Publishing a
 refresh:** its first parent is the pull request's current head, so pushing it
 to the pull request's branch is a fast-forward that needs no force; its second
 parent is the commit of `main` it merges, so the pull request, whose changes

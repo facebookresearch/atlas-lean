@@ -70,7 +70,7 @@ merged head after the last batch's `Graph-sync-through:` commit whose message's 
 that fails that check, unless scripts/graph-batch-resolved.txt, a code-owned list read from the main being checked,
 names its merge with a reason (see refresh_claim, merged_batch, resolved_merges, last_batch). Every git command the
 tool runs reads git's defaults for the settings that change a merge or a checkout (see pin_git), every command first
-refuses $GIT_DIR/info/attributes beyond attributes that change neither (see runner_preflight), and every merge takes
+refuses an active line in $GIT_DIR/info/attributes (see runner_preflight), and every merge takes
 attributes from the tree alone and refuses a configured merge driver it would reach (see merge_run), so a runner's
 configuration does not change its results.
 
@@ -138,12 +138,6 @@ CHECKOUT_CONFIG = (("core.autocrlf", "false"), ("core.eol", "lf"), ("attr.tree",
 # The merge drivers a merge reaches by name whatever the attributes say: merge.default's and git's own, which a
 # configured driver of the same name would replace (merge_outside).
 BUILTIN_DRIVERS = frozenset({"text", "binary", "union"})
-# The only attributes $GIT_DIR/info/attributes may set, unset or leave unspecified (runner_preflight): git's own
-# attributes that change no merge, checkout or comparison of files with a tree, and Linguist's (LINGUIST_ATTRIBUTE).
-# The tool's diffs list names and object ids only, which the diff and whitespace attributes do not change. Any other
-# name may change one, itself or as a macro that some tree defines, at some commit, so it is refused.
-INERT_ATTRIBUTES = frozenset({"export-ignore", "export-subst", "delta", "diff", "whitespace"})
-LINGUIST_ATTRIBUTE = "linguist-"
 # The docstring baseline the scoped sync writes: {"docstrings": {declaration: digest}}, one line a declaration, which a
 # batch's pull request and main both add lines to (merge_digests).
 DIGESTS_PATH = "scripts/wiki-sync.json"
@@ -1970,59 +1964,28 @@ def named_drivers(tree: str) -> frozenset[str]:
                      for token in data.decode("utf-8", "replace").split() if token.startswith("merge="))
 
 
-def attribute_lines(text: str) -> list[tuple[str, list[str]]]:
-    """Each line of a gitattributes file as git's attr.c reads it: (its pattern, `[attr]<name>` for a macro, and the
-    names of the attributes it sets, unsets or leaves unspecified), blank and comment lines left out. A pattern that
-    starts with a double quote is C-quoted and ends at the closing quote, so `"text notes.md" export-ignore` sets
-    export-ignore alone; any other pattern ends at the first blank. A UTF-8 byte order mark that starts the file is
-    skipped, as git skips it."""
-    found = []
-    for line in text.removeprefix("\ufeff").split("\n"):
-        rest = line.lstrip(" \t\r")
-        if not rest or rest.startswith("#"):
-            continue
-        pattern, states = None, ""
-        if rest.startswith('"'):
-            at = 1
-            while at < len(rest) and rest[at] != '"':
-                at += 2 if rest[at] == "\\" else 1
-            if at < len(rest):
-                pattern, states = rest[1:at], rest[at + 1:]
-        if pattern is None:
-            pattern, states = re.match(r"([^ \t\r]*)(.*)", rest).groups()
-        found.append((pattern, [token.lstrip("-!").split("=", 1)[0] for token in states.split()]))
-    return found
-
-
 def runner_preflight() -> None:
-    """RunnerError when $GIT_DIR/info/attributes could change what the tool certifies: when a line there defines a
-    macro (`[attr]`), or sets, unsets or leaves unspecified any attribute but INERT_ATTRIBUTES and Linguist's. Git
-    applies that file above the tree's own attributes, whatever the command line says, to every merge, checkout and
-    comparison, and a name it sets may be a macro that the batch's tree, its through or main defines; so the check is
-    an allowlist, whatever the trees define. main runs it before any command does anything, and merge_outside before
-    each merge."""
+    """RunnerError, naming its first, when $GIT_DIR/info/attributes has an active line: one that, past a UTF-8 byte
+    order mark that starts the file and leading blanks, is neither blank nor a `#` comment. Git applies that file above
+    the tree's own attributes, whatever the command line says, to every merge, checkout and comparison, and no
+    narrower rule holds: even an attribute that changes no file can steer rename detection (`-diff`), or be a macro
+    some tree defines. main runs it before any command does anything, and merge_outside before each merge."""
     path = Path(git("rev-parse", "--path-format=absolute", "--git-path", "info/attributes").decode().strip())
     if not path.is_file():
         return
-    lines = attribute_lines(path.read_text(encoding="utf-8", errors="replace"))
-    defined = sorted({pattern[len("[attr]"):] for pattern, _ in lines if pattern.startswith("[attr]")})
-    named = sorted({name for pattern, names in lines if not pattern.startswith("[attr]") for name in names
-                    if name not in INERT_ATTRIBUTES and not name.startswith(LINGUIST_ATTRIBUTE)})
-    if named or defined:
-        what = " and ".join(part for part in (f"sets {', '.join(named)}" if named else "",
-                                              f"defines the macro{'s' * (len(defined) > 1)} {', '.join(defined)}"
-                                              if defined else "") if part)
-        one = len(named) + len(defined) == 1
-        raise RunnerError(f"{path} {what}, which git applies above the tree's own attributes whatever the command line "
-                          "says, and which may change how it merges, checks out or compares files: the tool allows "
-                          f"there only {', '.join(sorted(INERT_ATTRIBUTES))} and {LINGUIST_ATTRIBUTE}*. Run it from a "
-                          f"clone whose info/attributes has no such line, or remove {'it' if one else 'them'} from "
-                          "that file")
+    lines = path.read_text(encoding="utf-8", errors="replace").removeprefix("\ufeff").split("\n")
+    for number, line in enumerate(lines, 1):
+        if (text := line.strip(" \t\r")) and not text.startswith("#"):
+            raise RunnerError(f"{path}, line {number} (`{text}`), is an active line: git applies that file above the "
+                              "tree's own attributes, whatever the command line says, to every merge, checkout and "
+                              "comparison, so the tool runs only where it has blank and comment lines alone. Run it "
+                              "from a clone whose info/attributes has no active line, or comment the lines out in "
+                              "this one")
 
 
 def merge_outside(ours: str) -> None:
-    """RunnerError when something outside the tree could still change a merge into *ours* that merge_run pins: a
-    line of $GIT_DIR/info/attributes beyond the inert ones (runner_preflight), or a merge driver git's
+    """RunnerError when something outside the tree could still change a merge into *ours* that merge_run pins: an
+    active line of $GIT_DIR/info/attributes (runner_preflight), or a merge driver git's
     configuration defines under a name the merge reaches, git's own (BUILTIN_DRIVERS) or one that the .gitattributes
     files of *ours* name, which git would run instead of its own. A driver nothing names is harmless."""
     runner_preflight()

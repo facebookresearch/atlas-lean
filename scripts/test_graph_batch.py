@@ -3930,7 +3930,7 @@ class Batches(unittest.TestCase):
         info.write_text("# A comment is no attribute.\n* merge=union\n")
         result = self.tool("base")
         self.assertEqual(result.returncode, 1, result.stdout)
-        self.assertIn(f"{info} sets merge, which git applies above the tree's own attributes", result.stderr)
+        self.assertIn(f"{info}, line 2 (`* merge=union`), is an active line", result.stderr)
         info.write_text("# A comment is no attribute.\n")
         self.assertEqual(self.tool("base").returncode, 0)
         # A driver the tree's own attributes name is one a merge would run: refused too, while merge.unused stays
@@ -3943,62 +3943,102 @@ class Batches(unittest.TestCase):
         self.git("config", "--unset", "merge.custom.driver")
         self.assertIn("outside: nothing", self.tool("base", setup=check).stdout)
 
-    def test_info_attributes_beyond_the_inert_ones_stop_every_command_first(self) -> None:
+    def test_an_active_info_attributes_line_stops_every_command_first(self) -> None:
         # The review's cases: verify of a batch from the commit it was made on merges nothing, yet a rule in
-        # $GIT_DIR/info/attributes checks its pages out with CRLF, so the scoped check blamed every page; a macro the
-        # file defines reaches a tracked .gitattributes that uses it; and a name the file sets may be a macro that the
-        # batch's through defines though main no longer does. Every command now refuses, before it does anything and
-        # naming the file, any line but those that set only inert attributes, and any macro definition.
+        # $GIT_DIR/info/attributes checks its pages out with CRLF, so the scoped check blamed every page; and every
+        # narrower rule had a hole: a macro the file defines reaches a tracked use, a name it sets is a macro that some
+        # tree defines, and `-diff` steers merge-tree's rename detection. Every command now refuses, before it does
+        # anything, any line there but blank and comment lines, naming the file and the line.
         commit, through = self.batch_on_main()
         info = Path(self.git("rev-parse", "--path-format=absolute", "--git-path", "info/attributes"))
         info.parent.mkdir(parents=True, exist_ok=True)
         self.addCleanup(info.unlink, True)
-        for rules, what in (("*.md text eol=crlf\n", "sets eol, text"), ("*.json -text\n", "sets text"),
-                            ("*.md binary\n", "sets binary"), ("*.md !merge\n", "sets merge"),
-                            ("*.lean filter=lfs\n", "sets filter"), ("*.md pageformat\n", "sets pageformat"),
-                            ("[attr]crlfy text eol=crlf\n*.md crlfy\n", "sets crlfy and defines the macro crlfy"),
-                            ("[attr]docpage text eol=crlf\n", "defines the macro docpage"),
-                            ("[attr]docs linguist-documentation\n", "defines the macro docs"),
-                            ('"Notes for text editors.md" text\n', "sets text"),
-                            ('\ufeff"Notes for text editors.md" text\n', "sets text")):
+        for rules, number, line in (
+                ("*.md text eol=crlf\n", 1, "*.md text eol=crlf"), ("*.json -text\n", 1, "*.json -text"),
+                ("*.md binary\n", 1, "*.md binary"), ("*.md !merge\n", 1, "*.md !merge"),
+                ("*.lean filter=lfs\n", 1, "*.lean filter=lfs"), ("*.md pageformat\n", 1, "*.md pageformat"),
+                ("[attr]docpage text eol=crlf\n", 1, "[attr]docpage text eol=crlf"),
+                ("# Exports.\nREADME.md export-ignore\n", 2, "README.md export-ignore"),
+                ("*.md -diff\n", 1, "*.md -diff"), ("*.md linguist-documentation\n", 1, "*.md linguist-documentation"),
+                ("*.lean whitespace=-trailing\n", 1, "*.lean whitespace=-trailing"),
+                ('\n  "Notes for text editors.md" export-ignore\n', 2, '"Notes for text editors.md" export-ignore'),
+                ('\ufeff"Notes for text editors.md" export-ignore\n', 1, '"Notes for text editors.md" export-ignore')):
             with self.subTest(rules=rules):
-                info.write_text(rules)
+                info.write_text(rules, encoding="utf-8")
                 for args in (("base",), ("make", "--base", self.base), ("verify", commit), ("refresh", commit)):
                     result = self.tool(*args)
                     self.assertEqual(result.returncode, 1, result.stdout)
-                    self.assertIn(f"error: {info} {what}, which git applies above the tree's own attributes",
-                                  result.stderr)
+                    self.assertIn(f"error: {info}, line {number} (`{line}`), is an active line: git applies that file "
+                                  "above the tree's own attributes", result.stderr)
                     self.assertNotIn("scoped check", result.stderr)
-
-        def stored(command: str, data: str) -> str:
-            return subprocess.run(["git", "-C", str(self.root), *command.split()], input=data, text=True,
-                                  capture_output=True, check=True).stdout.strip()
-
-        # git agrees that a macro defined there sets text and eol where a tracked .gitattributes uses it.
-        info.write_text("[attr]docpage text eol=crlf\n")
-        tracked = stored("mktree", f"100644 blob {stored('hash-object -w --stdin', '*.md docpage')}\t.gitattributes\n")
-        self.assertEqual(self.git("check-attr", f"--source={tracked}", "text", "eol", "--", "page.md").splitlines(),
-                         ["page.md: text: set", "page.md: eol: crlf"])
-        # The inert attributes pass, through a refresh and its verify, quoted patterns with `text` in their name
-        # included, read as git reads them.
-        info.write_text("# Kept for exports.\n\nREADME.md export-ignore\nREADME.md export-subst\n"
-                        "*.md linguist-documentation\n*.json -delta\n*.md diff=markdown\n*.lean whitespace=-trailing\n"
-                        '"Notes for text editors.md" export-ignore\n"a \\"text\\" file.md" export-ignore\n')
-        fields = self.git("check-attr", "-z", "-a", "--", "Notes for text editors.md", 'a "text" file.md').split("\0")
-        seen = {(path, name) for path, name in zip(fields[0::3], fields[1::3])}
-        self.assertIn(("Notes for text editors.md", "export-ignore"), seen)
-        self.assertIn(('a "text" file.md', "export-ignore"), seen)
-        self.assertFalse({name for _, name in seen} - batch.INERT_ATTRIBUTES - {"linguist-documentation"})
-        self.assertEqual(self.tool("verify", commit).returncode, 0)
-        # So does the quoted rule after a UTF-8 byte order mark, which git skips: it sets export-ignore alone.
-        info.write_text('\ufeff"Notes for text editors.md" export-ignore\n', encoding="utf-8")
-        self.assertEqual(self.git("check-attr", "text", "eol", "export-ignore", "--", "Notes for text editors.md")
-                         .splitlines(), ["Notes for text editors.md: text: unspecified",
-                                         "Notes for text editors.md: eol: unspecified",
-                                         "Notes for text editors.md: export-ignore: set"])
+        # Blank and comment lines pass, after a byte order mark too, through a refresh and its verify.
+        info.write_text("\ufeff# Kept empty on purpose.\n\n   \t\n  # An indented comment.\n#*.md text\n",
+                        encoding="utf-8")
         self.assertEqual(self.tool("verify", commit).returncode, 0)
         self.graph_pr(9, self.cosets)
         refreshed, _ = self.refresh(commit)
+        result = self.tool("verify", refreshed)
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+
+    def test_an_info_rule_naming_a_macro_of_the_batchs_own_tree_is_refused(self) -> None:
+        # The review's case: git reserves neither `whitespace` nor `linguist-documentation`, and the tree the batch was
+        # made on defines each as a macro that checks Markdown out with CRLF, which main has since removed. A local
+        # `*.md whitespace` would then change the batch's own checkout: every command refuses it first, and the batch
+        # verifies again once the line is gone.
+        self.write(".gitattributes", "[attr]linguist-documentation text eol=crlf\n[attr]whitespace text eol=crlf\n")
+        self.base = self.commit("Define Markdown formatting profiles")
+        commit, _ = self.batch_on_main()
+        self.merge(9, lambda: self.git("rm", "-q", ".gitattributes"), "Graph: none\n")
+        self.assertEqual(self.tool("verify", commit).returncode, 0)
+        info = Path(self.git("rev-parse", "--path-format=absolute", "--git-path", "info/attributes"))
+        info.parent.mkdir(parents=True, exist_ok=True)
+        page = "blueprint/roadmap/Algebra/README.md"
+        for name in ("linguist-documentation", "whitespace"):
+            with self.subTest(name=name):
+                info.write_text(f"*.md {name}\n")
+                self.assertEqual(self.git("check-attr", f"--source={commit}", "text", "eol", "--", page).splitlines(),
+                                 [f"{page}: text: set", f"{page}: eol: crlf"])
+                result = self.tool("verify", commit)
+                self.assertEqual(result.returncode, 1, result.stdout)
+                self.assertIn(f"error: {info}, line 1 (`*.md {name}`), is an active line", result.stderr)
+                self.assertNotIn("scoped check", result.stderr)
+        info.unlink()
+        self.assertEqual(self.tool("verify", commit).returncode, 0)
+
+    def test_a_minus_diff_info_rule_is_refused_before_a_renaming_refresh(self) -> None:
+        # The review's case: with no tracked attributes, `*.md -diff` in $GIT_DIR/info/attributes turns merge-tree's
+        # detection of a page renamed with its line ends normalised into a deletion and an addition, so refresh and
+        # verify refused a valid refresh. Both now refuse the line first, and once it is gone they give the same tree.
+        folder = "blueprint/roadmap/Algebra/groups/sylow-theorems"
+        page = self.root / folder / "README.md"
+        first, rest = page.read_bytes().split(b"\n", 1)
+        notes = b"".join(f"Documentation line {at:03d}: topic {at * at:05d}, with editorial notes.".encode()
+                         + (b"\r\n" if at < 70 else b"\n") for at in range(100))
+        page.write_bytes(first + b"\n\n" + notes + b"\n" + rest)
+        self.base = self.commit("Expand the subject's introduction")
+        commit, through = self.batch_on_main()
+
+        def move() -> None:
+            self.git("mv", f"{folder}/README.md", f"{folder}/index.md")
+            moved = self.root / folder / "index.md"
+            moved.write_bytes(moved.read_bytes().replace(b"\r\n", b"\n"))
+            self.cosets()
+
+        main = self.graph_pr(9, move)
+        self.assertIn("R0", self.git("diff", "--name-status", "--find-renames", through, main, "--", folder))
+        refreshed, _ = self.refresh(commit)
+        tree = self.git("rev-parse", f"{refreshed}^{{tree}}")
+        info = Path(self.git("rev-parse", "--path-format=absolute", "--git-path", "info/attributes"))
+        info.parent.mkdir(parents=True, exist_ok=True)
+        info.write_text("*.md -diff\n")
+        for args in (("refresh", commit), ("verify", refreshed)):
+            result = self.tool(*args)
+            self.assertEqual(result.returncode, 1, result.stdout)
+            self.assertIn(f"error: {info}, line 1 (`*.md -diff`), is an active line", result.stderr)
+            self.assertNotIn("merges cleanly", result.stderr)
+        info.unlink()
+        again, _ = self.refresh(commit)
+        self.assertEqual(self.git("rev-parse", f"{again}^{{tree}}"), tree)
         result = self.tool("verify", refreshed)
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
 
