@@ -534,9 +534,9 @@ $$
 the composition-product with $\pi$ of the measure $\int T_h(\cdot \mid x, a) \, d^\pi_h(x, a)$ on
 $S$; it is $0$ for $h > H$. Mathlib's composition-product of a measure and a kernel is $0$ unless
 both are s-finite, so the definition is meant for Markov kernels. When the $T_h$ and $\pi$ are
-Markov kernels, $d^\pi_h$ is a probability measure for $h \le H$, executing $\pi$ generates
-$x_{h+1} \sim T_h(\cdot \mid x_h, a_h)$ and $a_{h+1} \sim \pi(\cdot \mid x_{h+1})$, and $d^\pi_h$ is
-the law of $(x_h, a_h)$; at $h = H$ it also draws an action in the last state $x_H$.
+Markov kernels, executing $\pi$ generates $x_{h+1} \sim T_h(\cdot \mid x_h, a_h)$ and
+$a_{h+1} \sim \pi(\cdot \mid x_{h+1})$, and $d^\pi_h$ is the law of $(x_h, a_h)$; at $h = H$ it also
+draws an action in the last state $x_H$.
 
 Source: A. Agarwal, S. Kakade, A. Krishnamurthy and W. Sun, *FLAMBE: Structural Complexity and
 Representation Learning of Low Rank MDPs*, arXiv:2006.10814v2, Section 2: trajectories
