@@ -140,7 +140,8 @@ noncomputable def sourceParams (μ s : ℝ) : Params where
   fitnessSD := s
   sampleSize := 5
 
-/-- **Fitness clamp.** `clampFitness x = max 1 (min 5 x)`, the point of `[1, 5]` nearest to `x`.
+/-- **Fitness clamp.** `clampFitness x = max 1 (min 5 x)`, which lies in `[1, 5]` and equals `x`
+when `x ∈ [1, 5]`.
 
 Source: A. Sottoriva et al., Nature Genetics 47 (2015), 209–216, Online Methods, "Computational
 framework", second paragraph, doi:10.1038/ng.3214. -/
@@ -311,15 +312,16 @@ def presencePattern (c : Config) (S : List (Site 3)) (a : ℕ) : List Bool :=
   S.map fun x => (c x).elim false fun g => decide (a ∈ g.alterations)
 
 /-- **Sampled presence pattern.** The presence pattern of `a` over the left-side sample followed
-by the right-side sample, each of `sampleSize` glands.
+by the right-side sample, each of at most `sampleSize` glands.
 
 Source: A. Sottoriva et al., Nature Genetics 47 (2015), 209–216, Online Methods, "Computational
 framework", third paragraph, doi:10.1038/ng.3214. -/
 def samplePattern (p : Params) (c : Config) (a : ℕ) : List Bool :=
   presencePattern c (leftSample p.side p.sampleSize c ++ rightSample p.side p.sampleSize c) a
 
-/-- **Law of the drawn site.** The uniform law on the finite set `lattice L ∪ {centre L}`; it is
-the uniform law on the lattice when `L > 0`, and the point mass at the centre when `L = 0`.
+/-- **Law of the drawn site.** The uniform law on the finite set `lattice L ∪ {centre L}`, which
+is nonempty for every `L`. For `L > 0` the centre lies in the lattice (`centre_mem_lattice`), and a
+draw selects each lattice site with probability `1 / L ^ 3` (`drawLaw_site`).
 
 Source: A. Sottoriva et al., Nature Genetics 47 (2015), 209–216, Online Methods, "Computational
 framework", third paragraph, doi:10.1038/ng.3214. -/
