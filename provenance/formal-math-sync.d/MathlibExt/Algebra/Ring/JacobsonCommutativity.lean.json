@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/Algebra/Ring/JacobsonCommutativity.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "22c74aaa3fcac787adb64617046e361bb685bbeb9da46e927d8c5ee52feb954e", "rationale": "Restate docstrings to match the Lean statements (Atlas wiki audit, #264). Also: proves a repeated argument once (quality pass); no statement or docstring changes.", "upstream_sha256": "f39ef85f3b835276c3e2057bca463707c8156b82ba6a91cbcf1fbc4e6fe18ecd"}
+  ]
+}
