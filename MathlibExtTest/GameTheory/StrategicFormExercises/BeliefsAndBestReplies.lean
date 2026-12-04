@@ -15,11 +15,9 @@ import MathlibExt.GameTheory.CorrelatedEquilibrium
 Clients of `MixedNashExistence.pureExpectedPayoff`, `StrategicGame.IsStrictlyDominatedByMixed`,
 `NoRegretDynamics.IsDistribution` and `CorrelatedEquilibrium.productDist`.
 
-This base has no reusable rationalizability declaration (never-best-reply versus mixed strict
-dominance, or the greatest self-justifying family). The exercises below are instances only: the
-two-player part uses the week-two game, and the three-player part is an elementary probability
-witness about one player's beliefs, stated with the Atlas distribution and product-distribution
-definitions. Replace it with the general provider once that declaration lands.
+The two-player exercise identifies the belief that makes a constant-payoff row a best reply.
+The three-player exercise shows why beliefs about two opponents need not factor: a particular
+action is a best reply to a joint distribution, but not to any product distribution.
 
 ## Exercises
 

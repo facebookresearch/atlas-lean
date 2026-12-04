@@ -17,9 +17,9 @@ Clients of `MathlibExt.GameTheory.WeakDominanceStep`,
 `MathlibExt.GameTheory.iteratedWeakDominance_depends_on_order` and
 `StrategicGame.IsStrictlyDominatedByMixed` with an opponent restriction.
 
-The general strict-deletion results (survivors nonempty, round bounds, order independence of
-the terminal strict survivors) are not on this base; these exercises only certify individual
-steps and terminal states.
+The exercises certify individual deletion steps, the supports of their dominating mixtures,
+and terminal states. In each strict step the dominating mixture is supported on the deleting
+player's current surviving actions, and opponents range over their current surviving actions.
 
 ## Exercises
 
@@ -32,7 +32,11 @@ steps and terminal states.
   utilities `(1,2)`, `(1,2)`, `(3,0)`.
   `elim_pure_stall`: no single pure weak deletion applies to the full game.
   `elim_step_one`, `elim_step_two`, `elim_step_three`: the half-half mixture of T and M removes B;
-  then R removes L against the surviving rows; then M removes T against the surviving column.
+  then R removes L against the surviving rows T, M; then M removes T against the surviving
+  column R, with surviving rows T, M.
+  `elim_step_one_support`, `elim_step_two_support`, `elim_step_three_support`: in each step the
+  deleted action and the support of the dominating mixture lie in the current surviving set.
+  `survivorsTwo_not_mem_B`: B is no longer a surviving row in the third step.
   `elim_step_two_needs_restriction`, `elim_step_three_needs_restriction`: neither later step is
   available in the unrestricted game.
 * `orderDependence_payoff_images_ne`: the two endings of the order-dependence theorem differ in
@@ -104,12 +108,14 @@ def elimGame : StrategicGame (Fin 2) RowColAct where
   payoff i σ := if i = 0 then ((elimTable (σ 0, σ 1)).1 : ℝ) else ((elimTable (σ 0, σ 1)).2 : ℝ)
   strategy_nonempty i := ⟨⟨0, by fin_cases i <;> decide⟩⟩
 
+/-- Surviving actions before any deletion: all rows and all columns. -/
+def survivorsZero : ∀ j, Set (RowColAct j) := fun _ => Set.univ
+
 /-- Survivors after the first round: rows T, M and both columns. -/
 def survivorsOne : ∀ j, Set (RowColAct j) := fun _ => {a | a.val < 2}
 
-/-- Survivors after the second round: the column R (the row restriction is ignored when the
-row player is compared). -/
-def survivorsTwo : ∀ j, Set (RowColAct j) := fun j => {a | j = 1 → a.val = 1}
+/-- Survivors after the second round: rows T, M and the column R. -/
+def survivorsTwo : ∀ j, Set (RowColAct j) := fun j => {a | if j = 0 then a.val < 2 else a.val = 1}
 
 theorem elimGame_rowCost_sum (q : StdSimplex ℝ (RowColAct 0)) (σ : ∀ j, RowColAct j) :
     (∑ b : RowColAct 0, q.weights b * (-elimGame.payoff 0 (Function.update σ 0 b))) =
@@ -131,7 +137,8 @@ theorem row_cases (a : RowColAct 0) : a = 0 ∨ a = 1 ∨ a = 2 := by
 
 /-- Round one: the half-half mixture of T and M strictly dominates B (it earns `2` against
 either column, B earns `1`). The witness is supported on the surviving rows T and M. -/
-theorem elim_step_one : elimGame.IsStrictlyDominatedByMixed 0 (2 : Fin 3) halfTM := by
+theorem elim_step_one :
+    elimGame.IsStrictlyDominatedByMixed 0 (2 : Fin 3) halfTM survivorsZero := by
   intro σ _
   obtain ⟨h0, h1, h2⟩ := halfTM_weights
   rw [elimGame_rowCost_sum, h0, h1, h2]
@@ -172,7 +179,7 @@ theorem elim_step_two_needs_restriction (q : StdSimplex ℝ (RowColAct 1)) :
 theorem elim_step_three :
     elimGame.IsStrictlyDominatedByMixed 0 (0 : Fin 3) (StdSimplex.single 1) survivorsTwo := by
   intro σ hσ
-  have hcol : (σ 1).val = 1 := hσ 1 (by simp) rfl
+  have hcol : (σ 1).val = 1 := by simpa [survivorsTwo] using hσ 1 (by simp)
   have hb : σ 1 = 1 := Fin.ext hcol
   rw [elimGame_rowCost_sum]
   simp [hb, elimGame, elimTable, Function.update, StdSimplex.weights_single]
@@ -184,6 +191,39 @@ theorem elim_step_three_needs_restriction :
   have hL := h (rc 0 0) (by simp)
   rw [elimGame_rowCost_sum] at hL
   norm_num [elimGame, elimTable, Function.update, StdSimplex.weights_single] at hL
+
+/-- Round one acts in the full game: B is a current row, and the half-half witness is
+supported on current rows, indeed on the rows T, M that survive the round. -/
+theorem elim_step_one_support :
+    (2 : Fin 3) ∈ survivorsZero 0 ∧
+      ∀ b, halfTM.weights b ≠ 0 → b ∈ survivorsZero 0 ∧ b ∈ survivorsOne 0 := by
+  obtain ⟨-, -, h2⟩ := halfTM_weights
+  refine ⟨Set.mem_univ _, fun b hb => ⟨Set.mem_univ _, ?_⟩⟩
+  rcases row_cases b with rfl | rfl | rfl
+  · (unfold survivorsOne; decide)
+  · (unfold survivorsOne; decide)
+  · exact absurd h2 hb
+
+/-- Round two: L is a current column, and the witness R is a current column. -/
+theorem elim_step_two_support :
+    (0 : Fin 2) ∈ survivorsOne 1 ∧
+      ∀ b, (StdSimplex.single (1 : Fin 2)).weights b ≠ 0 → b ∈ survivorsOne 1 := by
+  refine ⟨by (unfold survivorsOne; decide), fun b _ => ?_⟩
+  rcases col_cases b with rfl | rfl <;> (unfold survivorsOne; decide)
+
+/-- Round three: T is a current row, and the witness M is a current row. -/
+theorem elim_step_three_support :
+    (0 : Fin 3) ∈ survivorsTwo 0 ∧
+      ∀ b, (StdSimplex.single (1 : Fin 3)).weights b ≠ 0 → b ∈ survivorsTwo 0 := by
+  refine ⟨by (unfold survivorsTwo; decide), fun b hb => ?_⟩
+  rcases row_cases b with rfl | rfl | rfl
+  · (unfold survivorsTwo; decide)
+  · (unfold survivorsTwo; decide)
+  · simp [StdSimplex.weights_single] at hb
+
+/-- B, deleted in round one, is not among the rows surviving into round three. -/
+theorem survivorsTwo_not_mem_B : (2 : Fin 3) ∉ survivorsTwo 0 := by
+  (unfold survivorsTwo; decide)
 
 /-- The terminal survivors `{M} × {R}` of the three rounds pay `(4, 2)`. -/
 theorem elim_terminal_payoff : elimTable (1, 1) = (4, 2) := rfl
