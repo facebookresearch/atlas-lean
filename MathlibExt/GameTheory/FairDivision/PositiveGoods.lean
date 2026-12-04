@@ -13,8 +13,9 @@ import Mathlib.Data.Fintype.EquivFin
 /-!
 # Envy after removing positively valued goods
 
-`IsEFX` tests every good in the other bundle. `IsEFXPositive` skips goods worth zero to the
-observer. They need not agree on a given allocation, even for nonnegative additive valuations.
+`IsEFX` tests every good in the other bundle. `IsEFXPositive` tests only goods the observer
+values positively. The source calls these EFX₀ and EFX, respectively. They need not agree on a
+fixed allocation, even for nonnegative additive valuations.
 See Alkassar, Fouz and Mehlhorn, *Complete EFX Allocations Exist for Four Additive Agents and
 Up to Nine Goods*, Definition 1 (arXiv:2608.08590). For proportionality and complete allocations,
 see Bouveret, Chevaleyre and Maudet, *Handbook of Computational Social Choice* (2016), §12.2.
@@ -48,8 +49,7 @@ theorem monotone_bundleValue {v : ι → γ → ℝ} (i : ι) (hv : ∀ g, 0 ≤
     Monotone (bundleValue v i) :=
   fun _ _ h => Finset.sum_le_sum_of_subset_of_nonneg h (fun g _ _ => hv g)
 
-/-- Under nonnegative additivity the positive-good convention implies EF1. A nonempty
-bundle containing no positive good is worth zero even before an item is removed. -/
+/-- For nonnegative additive valuations, positive-good EFX implies EF1. -/
 theorem IsEFXPositive.isEF1 [Fintype γ] [DecidableEq γ] [DecidableEq ι]
     {v : ι → γ → ℝ} {A : γ → ι} (h : IsEFXPositive v A) (hv : ∀ i g, 0 ≤ v i g) :
     IsEF1 v A := by
@@ -76,8 +76,7 @@ theorem IsEF.isProportional [Fintype ι] [Fintype γ] [DecidableEq ι]
     _ ≤ ∑ _j : ι, value v A i := Finset.sum_le_sum fun j _ => h i j
     _ = _ := by simp [nsmul_eq_mul]
 
-/-- If each good has a different owner, removing the one good in an occupied bundle
-leaves it empty. Thus every such assignment is EFX for nonnegative additive valuations. -/
+/-- Every injective ownership map is all-goods EFX for nonnegative additive valuations. -/
 theorem isEFX_of_injective [Fintype γ] [DecidableEq γ] [DecidableEq ι]
     {v : ι → γ → ℝ} (hv : ∀ i g, 0 ≤ v i g) {A : γ → ι} (ha : Function.Injective A) :
     IsEFX v A := by
@@ -91,7 +90,8 @@ theorem isEFX_of_injective [Fintype γ] [DecidableEq γ] [DecidableEq ι]
   rw [he, bundleValue_empty]
   exact Finset.sum_nonneg fun x _ => hv i x
 
-/-- A complete all-goods EFX allocation exists when there are no more goods than agents. -/
+/-- For nonnegative additive valuations, a complete all-goods EFX allocation exists whenever
+there are no more goods than agents. -/
 theorem exists_isEFX_of_card_le [Fintype ι] [Fintype γ] [DecidableEq γ] [DecidableEq ι]
     (v : ι → γ → ℝ) (hv : ∀ i g, 0 ≤ v i g) (hc : Fintype.card γ ≤ Fintype.card ι) :
     ∃ A : γ → ι, IsEFX v A := by
