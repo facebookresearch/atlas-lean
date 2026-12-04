@@ -13,6 +13,12 @@ public import Mathlib.Analysis.Calculus.Deriv.Mul
 public import Mathlib.Analysis.Calculus.Deriv.Pow
 public import Mathlib.Analysis.SpecialFunctions.Sqrt
 public import Mathlib.Analysis.InnerProductSpace.Calculus
+public import Mathlib.Analysis.Calculus.BumpFunction.InnerProduct
+public import Mathlib.Analysis.Calculus.BumpFunction.Normed
+public import Mathlib.Analysis.Calculus.LineDeriv.IntegrationByParts
+public import Mathlib.Analysis.SpecificLimits.Basic
+public import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
+public import Mathlib.MeasureTheory.Integral.Prod
 
 /-!
 # Tests for the Cahn–Hilliard–Darcy tumour model with chemotaxis
@@ -25,6 +31,13 @@ public import Mathlib.Analysis.InnerProductSpace.Calculus
   exponents, with estimate quantity `0`. This joint witness of all the equations is the trivial
   solution; it shows that the hypotheses of the existence and limit theorems can hold together,
   not that a nonzero solution exists.
+* `IsWeakDerivOn`: the coordinate `x ↦ x₀` has weak derivative `∂₀ x₀ = 1`, and constants have
+  weak first derivatives `0`, so the constant `1` lies in `H¹` of the unit ball.
+* `IsWeakTimeDerivDual`: `u ≡ c` with `∂ₜu = 0` has initial value `c`, and not `c' ≠ c`.
+* `IsSpaceTimeTestFunction`: a product bump `θ(t) ζ(x)` on `(0, 1) × B(0, 1)` is a test function
+  with positive integral, and the constant `1` is not a test function.
+* `TendstoAgainstTest`: `(1 + 1/(j+1)) w` converges to `w`, while the constants `uⱼ = j` do not
+  converge to `0`.
 -/
 
 @[expose] public section
@@ -33,7 +46,9 @@ namespace DomainsTest.Biology.CancerGenomics.CahnHilliardDarcyChemotaxis
 
 open MeasureTheory Filter Topology Set Metric
 open scoped ContDiff ENNReal RealInnerProductSpace
-open MathlibExt.Analysis.SobolevMorreyWanted.Analysis.SobolevMorreyProblem (E partialDeriv)
+open MathlibExt.Analysis.SobolevMorreyWanted.Analysis.SobolevMorreyProblem
+  (E partialDeriv mixedDeriv)
+open MathlibExt.Analysis.PDE.EllipticRegularityWanted (IsTestFunctionOn)
 open Domains.Biology.CancerGenomics.CahnHilliardDarcyChemotaxis
 
 /-! ### The unit ball has `C³` boundary -/
@@ -292,5 +307,290 @@ theorem threeDimensional_hypotheses_nonvacuous :
   ⟨isBoundedC3Domain_ball, dataAssumptions_exampleModel _ _,
     coefficientAssumptions_exampleModel 3, _, _, _, _, _, zeroSolution _ _ _ _ _ _ _ _ _ _,
     normSum_zeroSolution _ _ _ _ _ _ _ _ _ _⟩
+
+/-! ### Weak derivatives: a nonzero witness -/
+
+theorem mixedDeriv_zero_apply {d : ℕ} (ψ : E d → ℝ) : mixedDeriv (0 : Fin d → ℕ) ψ = ψ := by
+  rw [mixedDeriv]
+  induction (List.finRange d) with
+  | nil => simp
+  | cons j l ih => simp
+
+theorem foldr_single_apply {d : ℕ} (i : Fin d) (ψ : E d → ℝ) (l : List (Fin d)) (hl : l.Nodup) :
+    l.foldr (fun j φ => (partialDeriv j)^[(Pi.single i 1 : Fin d → ℕ) j] φ) ψ =
+      if i ∈ l then partialDeriv i ψ else ψ := by
+  induction l with
+  | nil => simp
+  | cons j l ih =>
+    rw [List.nodup_cons] at hl
+    simp only [List.foldr_cons, ih hl.2, List.mem_cons]
+    by_cases hji : j = i
+    · subst hji
+      simp [hl.1]
+    · have : (Pi.single i 1 : Fin d → ℕ) j = 0 := Pi.single_eq_of_ne hji _
+      rw [this]
+      simp [Ne.symm hji]
+
+theorem mixedDeriv_single_apply {d : ℕ} (i : Fin d) (ψ : E d → ℝ) :
+    mixedDeriv (Pi.single i 1) ψ = partialDeriv i ψ := by
+  rw [mixedDeriv, foldr_single_apply i ψ _ (List.nodup_finRange d)]
+  simp
+
+/-- Integration by parts against a test function on `Ω`: for `f` differentiable everywhere with
+`f` and `∂ᵢ f` continuous, `∫_Ω f ∂ᵢψ = -∫_Ω (∂ᵢ f) ψ`. -/
+theorem setIntegral_mul_partialDeriv {d : ℕ} {Ω : Set (E d)} {f : E d → ℝ} (i : Fin d)
+    (hf : Differentiable ℝ f) (hfc : Continuous f) (hfc' : Continuous (partialDeriv i f))
+    {ψ : E d → ℝ} (hψ : IsTestFunctionOn Ω ψ) :
+    ∫ x in Ω, f x * partialDeriv i ψ x = -∫ x in Ω, partialDeriv i f x * ψ x := by
+  obtain ⟨hs, hc, hsub⟩ := hψ
+  set v : E d := EuclideanSpace.single i 1 with hv
+  have hdiff : Differentiable ℝ ψ := hs.differentiable (by simp)
+  have hcontd : Continuous fun x => fderiv ℝ ψ x v :=
+    (hs.continuous_fderiv (by simp)).clm_apply continuous_const
+  have hcs' : HasCompactSupport fun x => fderiv ℝ ψ x v :=
+    (hc.fderiv (𝕜 := ℝ)).comp_left (g := fun L : E d →L[ℝ] ℝ => L v) (by simp)
+  have h1 : Integrable fun x => fderiv ℝ f x v * ψ x :=
+    (hfc'.mul hs.continuous).integrable_of_hasCompactSupport hc.mul_left
+  have h2 : Integrable fun x => f x * fderiv ℝ ψ x v :=
+    (hfc.mul hcontd).integrable_of_hasCompactSupport hcs'.mul_left
+  have h3 : Integrable fun x => f x * ψ x :=
+    (hfc.mul hs.continuous).integrable_of_hasCompactSupport hc.mul_left
+  have key := integral_mul_fderiv_eq_neg_fderiv_mul_of_integrable h1 h2 h3 (fun x _ => hf x)
+    (fun x _ => hdiff x)
+  have z1 : ∀ x ∉ Ω, f x * partialDeriv i ψ x = 0 := by
+    intro x hx
+    have hx' : x ∉ tsupport ψ := fun h => hx (hsub h)
+    have h0 : fderiv ℝ ψ x = 0 :=
+      Function.notMem_support.mp fun h => hx' (support_fderiv_subset ℝ h)
+    simp [partialDeriv, h0]
+  have z2 : ∀ x ∉ Ω, partialDeriv i f x * ψ x = 0 := by
+    intro x hx
+    simp [image_eq_zero_of_notMem_tsupport fun h => hx (hsub h)]
+  rw [setIntegral_eq_integral_of_forall_compl_eq_zero z1,
+    setIntegral_eq_integral_of_forall_compl_eq_zero z2]
+  exact key
+
+/-- The first coordinate `x ↦ x₀` has weak derivative `∂₀ x₀ = 1` on every set. -/
+theorem isWeakDerivOn_coord (Ω : Set (E 3)) :
+    IsWeakDerivOn Ω (Pi.single 0 1) (EuclideanSpace.proj (0 : Fin 3) : E 3 →L[ℝ] ℝ)
+      fun _ => 1 := by
+  set p : E 3 →L[ℝ] ℝ := EuclideanSpace.proj (0 : Fin 3) with hp
+  have hd : partialDeriv 0 (p : E 3 → ℝ) = fun _ => 1 := by
+    funext x
+    simp only [partialDeriv, ContinuousLinearMap.fderiv, hp]
+    simp
+  refine ⟨p.continuous.locallyIntegrable.locallyIntegrableOn Ω,
+    continuous_const.locallyIntegrable.locallyIntegrableOn Ω, fun ψ hψ => ?_⟩
+  rw [mixedDeriv_single_apply,
+    setIntegral_mul_partialDeriv (f := (p : E 3 → ℝ)) 0 (p.differentiable (𝕜 := ℝ)) p.continuous
+      (by rw [hd]; exact continuous_const) hψ, hd]
+  simp
+
+/-- A nonzero constant has weak first derivatives `0` on every set. -/
+theorem isWeakDerivOn_const_single {d : ℕ} (Ω : Set (E d)) (c : ℝ) (i : Fin d) :
+    IsWeakDerivOn Ω (Pi.single i 1) (fun _ => c) fun _ => 0 := by
+  refine ⟨continuous_const.locallyIntegrable.locallyIntegrableOn Ω,
+    continuous_const.locallyIntegrable.locallyIntegrableOn Ω, fun ψ hψ => ?_⟩
+  have hd : partialDeriv i (fun _ : E d => c) = fun _ => 0 := by
+    funext x
+    simp [partialDeriv]
+  rw [mixedDeriv_single_apply,
+    setIntegral_mul_partialDeriv (f := fun _ : E d => c) i (differentiable_const c)
+      continuous_const (by rw [hd]; exact continuous_const) hψ, hd]
+  simp
+
+/-- A multi-index of order at most `1` is `0` or a unit vector. -/
+theorem eq_zero_or_single_of_sum_le_one {d : ℕ} {α : Fin d → ℕ} (h : ∑ i, α i ≤ 1) :
+    α = 0 ∨ ∃ i, α = Pi.single i 1 := by
+  by_cases h0 : ∀ i, α i = 0
+  · exact Or.inl (funext h0)
+  push Not at h0
+  obtain ⟨i, hi⟩ := h0
+  have hle : α i ≤ 1 :=
+    le_trans (Finset.single_le_sum (fun j _ => Nat.zero_le (α j)) (Finset.mem_univ i)) h
+  refine Or.inr ⟨i, funext fun j => ?_⟩
+  by_cases hji : j = i
+  · subst hji
+    simp only [Pi.single_eq_same]
+    omega
+  · rw [Pi.single_eq_of_ne hji]
+    have hpair : α i + α j ≤ ∑ k, α k := by
+      have := Finset.sum_le_sum_of_subset (f := α) (Finset.subset_univ {i, j})
+      rwa [Finset.sum_pair (Ne.symm hji)] at this
+    omega
+
+/-- The constant `1` lies in `H¹(Ω)` on a set of finite measure, with witnesses `D 0 = 1` and
+`D α = 0` otherwise. -/
+theorem isSobolevWitness_one {d : ℕ} (Ω : Set (E d)) [IsFiniteMeasure (volume.restrict Ω)] :
+    IsSobolevWitness 1 2 Ω (fun _ => 1) fun α => if α = 0 then fun _ => 1 else fun _ => 0 := by
+  refine ⟨memLp_const 1, fun α hα => ?_⟩
+  rcases eq_zero_or_single_of_sum_le_one hα with rfl | ⟨i, rfl⟩
+  · refine ⟨by simpa using memLp_const (1 : ℝ), ?_⟩
+    simp only [↓reduceIte]
+    refine ⟨continuous_const.locallyIntegrable.locallyIntegrableOn Ω,
+      continuous_const.locallyIntegrable.locallyIntegrableOn Ω, fun ψ _ => ?_⟩
+    simp [mixedDeriv_zero_apply]
+  · have hne : (Pi.single i 1 : Fin d → ℕ) ≠ 0 := by
+      intro h
+      have := congrFun h i
+      simp at this
+    simp only [hne, ↓reduceIte]
+    exact ⟨MemLp.zero, isWeakDerivOn_const_single Ω 1 i⟩
+
+/-! ### Weak time derivatives: the initial datum matters -/
+
+instance : Fact (volume (ball (0 : E 3) 1) < ⊤) := ⟨measure_ball_lt_top⟩
+
+/-- For `θ ∈ C_c^∞(ℝ)` with `tsupport θ ⊆ (-∞, 1)`, `∫₀¹ θ' = -θ(0)`. -/
+theorem integral_Ioo_deriv {θ : ℝ → ℝ} (hθ : ContDiff ℝ ∞ θ) (hs : tsupport θ ⊆ Iio 1) :
+    ∫ t in Ioo 0 1, deriv θ t = -θ 0 := by
+  have hdiff : Differentiable ℝ θ := hθ.differentiable (by simp)
+  have hcont : Continuous (deriv θ) := hθ.continuous_deriv (by simp)
+  have h1 : θ 1 = 0 := image_eq_zero_of_notMem_tsupport fun h => lt_irrefl 1 (hs h)
+  rw [← integral_Ioc_eq_integral_Ioo, ← intervalIntegral.integral_of_le zero_le_one,
+    intervalIntegral.integral_eq_sub_of_hasDerivAt (fun x _ => (hdiff x).hasDerivAt)
+      (hcont.intervalIntegrable 0 1), h1, zero_sub]
+
+/-- A function constant in time with matching initial datum: `u ≡ c`, `u₀ = c` and `∂ₜu = 0`
+satisfy the weak time-derivative predicate on the unit ball of `ℝ³` and `(0, 1)`. -/
+theorem isWeakTimeDerivDual_const (c : ℝ) :
+    IsWeakTimeDerivDual 2 2 (ball (0 : E 3) 1) 1 (fun _ _ => c) (fun _ => c) fun _ _ => 0 := by
+  have hT : volume (Ioo (0 : ℝ) 1) < ⊤ := by simp
+  have hc : eLpNorm (fun _ : E 3 => c) 2 (volume.restrict (ball (0 : E 3) 1)) < ⊤ :=
+    (memLp_const c).eLpNorm_lt_top
+  refine ⟨memLp_const c, aestronglyMeasurable_const, Eventually.of_forall fun _ => memLp_const c,
+    ?_, fun _ _ _ => aestronglyMeasurable_const, ?_, fun ζ D _ θ hθ _ hs => ?_⟩
+  · rw [eLpNorm_one_eq_lintegral_eNorm, lintegral_const]
+    · exact ENNReal.mul_lt_top (by simpa using hc) (by simp)
+    · exact aestronglyMeasurable_const
+  · simp [dualNorm]
+  · rw [integral_mul_const, integral_Ioo_deriv hθ hs]
+    simp
+
+/-- A mismatched initial datum fails: if `c' ≠ c`, then `u ≡ c` with `∂ₜu = 0` does not have
+initial value `c'` in the weak sense. -/
+theorem not_isWeakTimeDerivDual_const {c c' : ℝ} (h : c' ≠ c) :
+    ¬ IsWeakTimeDerivDual 2 2 (ball (0 : E 3) 1) 1 (fun _ _ => c) (fun _ => c') fun _ _ => 0 := by
+  intro hW
+  let θ : ContDiffBump (0 : ℝ) := ⟨1 / 4, 1 / 2, by norm_num, by norm_num⟩
+  have hθ0 : θ 0 = 1 := θ.one_of_mem_closedBall (by simp [θ])
+  have hθs : tsupport θ ⊆ Iio 1 := by
+    rw [θ.tsupport_eq]
+    intro t ht
+    simp only [mem_closedBall, Real.dist_eq, sub_zero, θ] at ht
+    exact (abs_le.mp ht).2.trans_lt (by norm_num)
+  have hid := hW.2.2.2.2.2.2 (fun _ => 1) _ (isSobolevWitness_one (ball (0 : E 3) 1)) θ
+    θ.contDiff θ.hasCompactSupport hθs
+  rw [integral_mul_const, integral_Ioo_deriv θ.contDiff hθs, hθ0] at hid
+  simp only [mul_one, integral_const, smul_eq_mul, mul_zero] at hid
+  have hpos : 0 < (volume.restrict (ball (0 : E 3) 1)).real univ := by
+    rw [measureReal_def, Measure.restrict_apply_univ]
+    exact ENNReal.toReal_pos (measure_ball_pos volume 0 one_pos).ne' measure_ball_lt_top.ne
+  have : ((volume.restrict (ball (0 : E 3) 1)).real univ) * (c - c') = 0 := by linarith
+  rcases mul_eq_zero.mp this with h1 | h1
+  · exact hpos.ne' h1
+  · exact h (by linarith)
+
+/-! ### Space-time test functions and convergence against them -/
+
+/-- The product bump `θ(t) ζ(x)` with `θ` a bump on `[1/4, 3/4]` and `ζ` a bump on the ball of
+radius `1/4`. -/
+noncomputable def productBump (t : ℝ) (x : E 3) : ℝ :=
+  (⟨1 / 8, 1 / 4, by norm_num, by norm_num⟩ : ContDiffBump (1 / 2 : ℝ)) t *
+    (⟨1 / 8, 1 / 4, by norm_num, by norm_num⟩ : ContDiffBump (0 : E 3)) x
+
+theorem productBump_support_subset {z : ℝ × E 3} (hz : productBump z.1 z.2 ≠ 0) :
+    z ∈ closedBall (1 / 2 : ℝ) (1 / 4) ×ˢ closedBall (0 : E 3) (1 / 4) := by
+  set θ : ContDiffBump (1 / 2 : ℝ) := ⟨1 / 8, 1 / 4, by norm_num, by norm_num⟩
+  set ζ : ContDiffBump (0 : E 3) := ⟨1 / 8, 1 / 4, by norm_num, by norm_num⟩
+  have h1 : θ z.1 ≠ 0 := left_ne_zero_of_mul hz
+  have h2 : ζ z.2 ≠ 0 := right_ne_zero_of_mul hz
+  have m1 : z.1 ∈ Function.support θ := h1
+  have m2 : z.2 ∈ Function.support ζ := h2
+  rw [θ.support_eq] at m1
+  rw [ζ.support_eq] at m2
+  exact ⟨ball_subset_closedBall m1, ball_subset_closedBall m2⟩
+
+theorem isSpaceTimeTestFunction_productBump :
+    IsSpaceTimeTestFunction (ball (0 : E 3) 1) 1 productBump := by
+  set θ : ContDiffBump (1 / 2 : ℝ) := ⟨1 / 8, 1 / 4, by norm_num, by norm_num⟩
+  set ζ : ContDiffBump (0 : E 3) := ⟨1 / 8, 1 / 4, by norm_num, by norm_num⟩
+  have hK : IsClosed (closedBall (1 / 2 : ℝ) (1 / 4) ×ˢ closedBall (0 : E 3) (1 / 4)) :=
+    isClosed_closedBall.prod isClosed_closedBall
+  have htsub : tsupport (Function.uncurry productBump) ⊆
+      closedBall (1 / 2 : ℝ) (1 / 4) ×ˢ closedBall (0 : E 3) (1 / 4) :=
+    closure_minimal (fun z hz => productBump_support_subset hz) hK
+  refine ⟨?_, ?_, htsub.trans ?_⟩
+  · exact (θ.contDiff.comp contDiff_fst).mul (ζ.contDiff.comp contDiff_snd)
+  · exact ((isCompact_closedBall _ _).prod (isCompact_closedBall _ _)).of_isClosed_subset
+      (isClosed_tsupport _) htsub
+  · rintro ⟨t, x⟩ ⟨ht, hx⟩
+    simp only [mem_closedBall, Real.dist_eq] at ht
+    rw [mem_closedBall, dist_zero_right] at hx
+    refine ⟨⟨by linarith [(abs_le.mp ht).1], by linarith [(abs_le.mp ht).2]⟩, ?_⟩
+    rw [mem_ball, dist_zero_right]
+    linarith
+
+theorem integral_productBump_pos :
+    0 < ∫ z in Ioo 0 1 ×ˢ ball (0 : E 3) 1, productBump z.1 z.2 := by
+  set θ : ContDiffBump (1 / 2 : ℝ) := ⟨1 / 8, 1 / 4, by norm_num, by norm_num⟩
+  set ζ : ContDiffBump (0 : E 3) := ⟨1 / 8, 1 / 4, by norm_num, by norm_num⟩
+  have hzero : ∀ z ∉ Ioo 0 1 ×ˢ ball (0 : E 3) 1, productBump z.1 z.2 = 0 := by
+    intro z hz
+    by_contra hne
+    exact hz (isSpaceTimeTestFunction_productBump.2.2 (subset_tsupport _ hne))
+  rw [setIntegral_eq_integral_of_forall_compl_eq_zero hzero, Measure.volume_eq_prod]
+  have : (fun z : ℝ × E 3 => productBump z.1 z.2) = fun z => θ z.1 * ζ z.2 := rfl
+  rw [this, integral_prod_mul (fun t => θ t) (fun x => ζ x)]
+  exact mul_pos θ.integral_pos ζ.integral_pos
+
+/-- The zero function is a test function on every cylinder. -/
+theorem isSpaceTimeTestFunction_zero {d : ℕ} (Ω : Set (E d)) (T : ℝ) :
+    IsSpaceTimeTestFunction Ω T fun _ _ => 0 := by
+  refine ⟨contDiff_const, HasCompactSupport.zero, ?_⟩
+  have : Function.uncurry (fun (_ : ℝ) (_ : E d) => (0 : ℝ)) = 0 := rfl
+  rw [this, tsupport_zero]
+  exact empty_subset _
+
+/-- The constant `1` is not a test function on `(0, T) × Ω`: its support is everything. -/
+theorem not_isSpaceTimeTestFunction_one {d : ℕ} (Ω : Set (E d)) (T : ℝ) :
+    ¬ IsSpaceTimeTestFunction Ω T fun _ _ => (1 : ℝ) := by
+  rintro ⟨-, -, hs⟩
+  have hmem : ((T + 1, 0) : ℝ × E d) ∈
+      tsupport (Function.uncurry fun (_ : ℝ) (_ : E d) => (1 : ℝ)) :=
+    subset_tsupport _ (by simp [Function.uncurry])
+  have := (hs hmem).1.2
+  linarith
+
+/-- A sequence `(1 + 1/(j+1)) w` converges to `w` against test functions. -/
+theorem tendstoAgainstTest_scale {d : ℕ} (Ω : Set (E d)) (T : ℝ) (w : ℝ → E d → ℝ) :
+    TendstoAgainstTest Ω T (fun j t x => (1 + 1 / ((j : ℝ) + 1)) * w t x) w := by
+  intro ψ _
+  have hrw : ∀ j : ℕ, (∫ z in Ioo 0 T ×ˢ Ω, (1 + 1 / ((j : ℝ) + 1)) * w z.1 z.2 * ψ z.1 z.2) =
+      (1 + 1 / ((j : ℝ) + 1)) * ∫ z in Ioo 0 T ×ˢ Ω, w z.1 z.2 * ψ z.1 z.2 := by
+    intro j
+    rw [← integral_const_mul]
+    congr 1
+    funext z
+    ring
+  simp only [hrw]
+  have hlim : Tendsto (fun j : ℕ => 1 + 1 / ((j : ℝ) + 1)) atTop (𝓝 (1 + 0)) :=
+    tendsto_const_nhds.add tendsto_one_div_add_atTop_nhds_zero_nat
+  rw [add_zero] at hlim
+  simpa using hlim.mul_const (∫ z in Ioo 0 T ×ˢ Ω, w z.1 z.2 * ψ z.1 z.2)
+
+/-- The constants `uⱼ = j` do not converge to `0` against test functions: against the product
+bump the integrals are `j` times a positive number. -/
+theorem not_tendstoAgainstTest_natCast :
+    ¬ TendstoAgainstTest (ball (0 : E 3) 1) 1 (fun j _ _ => (j : ℝ)) fun _ _ => 0 := by
+  intro h
+  have hlim := h productBump isSpaceTimeTestFunction_productBump
+  simp only [zero_mul, MeasureTheory.integral_zero] at hlim
+  have hrw : ∀ j : ℕ, (∫ z in Ioo 0 1 ×ˢ ball (0 : E 3) 1, (j : ℝ) * productBump z.1 z.2) =
+      (j : ℝ) * ∫ z in Ioo 0 1 ×ˢ ball (0 : E 3) 1, productBump z.1 z.2 :=
+    fun j => integral_const_mul _ _
+  simp only [hrw] at hlim
+  exact not_tendsto_nhds_of_tendsto_atTop
+    (tendsto_natCast_atTop_atTop.atTop_mul_const integral_productBump_pos) 0 hlim
 
 end DomainsTest.Biology.CancerGenomics.CahnHilliardDarcyChemotaxis

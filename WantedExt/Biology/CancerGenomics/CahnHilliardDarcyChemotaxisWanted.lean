@@ -46,6 +46,7 @@ namespace WantedExt.Biology.CancerGenomics.CahnHilliardDarcyChemotaxisWanted
 uniform energy bound** (Garcke and Lam, Theorem 2.1). Let `Ω ⊆ ℝ³` be a bounded domain with `C³`
 boundary (`IsBoundedC3Domain Ω`), let `T > 0`, and let the data `M` satisfy Assumption 2.1 (A4)
 and (A6) on `Ω` and `(0, T)` (`DataAssumptions M Ω T`). Then:
+
 1. for every permeability `K > 0`, boundary constant `b > 0` and chemotaxis coefficient `χ` for
    which the coefficients satisfy (A1), (A2), (A3) and (A5) (`CoefficientAssumptions M χ`),
    there is a weak solution `(φ, μ, σ, v, p)` in the sense of Definition 2.1 with the regularity
@@ -85,13 +86,14 @@ and Lam, Theorem 2.2). Let `Ω ⊆ ℝ²` be a bounded domain with `C³` boundar
 (`IsBoundedC3Domain Ω`), let `T > 0`, and let the data `M` satisfy Assumption 2.1 (A4) and (A6)
 on `Ω` and `(0, T)` (`DataAssumptions M Ω T`). Call exponents admissible when `1 ≤ k < 2`,
 `1 ≤ q < 4/3`, `1 < r < 8/7` and `4/3 ≤ w < 2`. Then:
+
 1. for every `K > 0`, `b > 0` and `χ` with `CoefficientAssumptions M χ` there is one quintuple
    `(φ, μ, σ, v, p)` that, for all admissible `k, q, r, w`, is a `RegularWeakSolution` with
    `sφ = w`, `ℓ = 2`, `sσ = r`, `kp = k` and `q`: it solves the weak formulation of
    Definition 2.1 with the nutrient equation tested against `H¹`, with
-   `φ ∈ W^{1,w}(0, T; (H¹)*)`, `σ ∈ W^{1,r}(0, T; (H¹)*)`, `p ∈ L^k(0, T; H¹ ∩ L²₀) ∩
-   L^q(0, T; H²)`, `v ∈ L^q(0, T; H¹)`, and attains `φ(0) = φ₀` and `σ(0) = σ₀` as in
-   Definition 2.1;
+   `φ ∈ W^{1,w}(0, T; (H¹)*)`, `σ ∈ W^{1,r}(0, T; (H¹)*)`,
+   `p ∈ L^k(0, T; H¹ ∩ L²₀) ∩ L^q(0, T; H²)` and `v ∈ L^q(0, T; H¹)`, and attains
+   `φ(0) = φ₀` and `σ(0) = σ₀` as in Definition 2.1;
 2. (the analogue of the estimate (2.14)) for all admissible `k, q, r, w`, every `χ₁ ≤ 1` with
    `CoefficientAssumptions M χ₁` and every `K > 0` there is a finite constant `C` such that for
    all `b ∈ (0, 1]` and `χ ∈ (0, χ₁]` there is such a solution with `normSum ≤ C`;
@@ -143,8 +145,8 @@ tested against `H¹`, `p ∈ L^{8/5}(0, T; H¹ ∩ L²₀) ∩ L^{8/7}(0, T; H²
 `σ(0) = σ₀`. Moreover `φₙⱼ, μₙⱼ, σₙⱼ, pₙⱼ` and their weak derivatives of orders up to `3`, `1`,
 `1` and `2` converge to those of the limit against test functions on `(0, T) × Ω`, the pairings
 `∫₀ᵀ θ ⟨∂ₜφₙⱼ, ζ⟩` (`ζ ∈ H¹`) and `∫₀ᵀ θ ⟨∂ₜσₙⱼ, ζ⟩` (`ζ ∈ W^{1,5}`) converge for
-`θ ∈ C_c^∞((0, T))`, and the velocity tends to `0` strongly: `∑ᵢ ‖vₙⱼ,ᵢ‖_{L²(L²)} +
-∑ᵢ ‖vₙⱼ,ᵢ‖_{L^{8/7}(H¹)} → 0`.
+`θ ∈ C_c^∞((0, T))`, and the velocity tends to `0` strongly:
+`∑ᵢ ‖vₙⱼ,ᵢ‖_{L²(L²)} + ∑ᵢ ‖vₙⱼ,ᵢ‖_{L^{8/7}(H¹)} → 0`.
 
 Source: H. Garcke and K. F. Lam, arXiv:1608.08758v2, Theorem 2.3 and Section 6.1. -/
 public theorem_wanted tendsto_vanishingPermeability (Ω : Set (E 3)) (hΩ : IsBoundedC3Domain Ω)

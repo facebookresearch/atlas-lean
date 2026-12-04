@@ -212,6 +212,7 @@ noncomputable def dualNorm (ℓ : ℝ≥0∞) (Ω : Set (E d))
 /-- **Weak time derivative in `L^s(0, T; (W^{1,ℓ}(Ω))*)` with initial value.** For
 `u : (0, T) × Ω → ℝ`, an initial datum `u₀` and a pairing `ut t ζ` (the value of `∂ₜu(t)` on
 `ζ`):
+
 * `u₀ ∈ L²(Ω)`; `u` is almost everywhere strongly measurable on `Q = (0, T) × Ω`, `u t ∈ L²(Ω)`
   for almost every `t`, and `t ↦ ‖u t‖_{L²(Ω)}` lies in `L¹(0, T)`;
 * for every `W^{1,ℓ}(Ω)` witness family `(ζ, D)`, `t ↦ ut t ζ` is almost everywhere strongly
@@ -221,10 +222,10 @@ noncomputable def dualNorm (ℓ : ℝ≥0∞) (Ω : Set (E d))
 
 The test functions `θ` need not vanish at `0`.
 
-Source: H. Garcke and K. F. Lam, arXiv:1608.08758v2, Definition 2.1 (`∂ₜφ ∈ L^{8/5}(0, T;
-(H¹)*)`, `∂ₜσ ∈ L^{5/4}(0, T; (W^{1,5})*)`, `φ(0) = φ₀` and `⟨σ(0), ζ⟩ = ⟨σ₀, ζ⟩` for
-`ζ ∈ H¹`); L. C. Evans, *Partial Differential Equations*, 2nd ed. (2010), §5.9.2 (weak time
-derivatives of `L^p(0, T; X)` functions). -/
+Source: H. Garcke and K. F. Lam, arXiv:1608.08758v2, Definition 2.1
+(`∂ₜφ ∈ L^{8/5}(0, T; (H¹)*)`, `∂ₜσ ∈ L^{5/4}(0, T; (W^{1,5})*)`, `φ(0) = φ₀` and
+`⟨σ(0), ζ⟩ = ⟨σ₀, ζ⟩` for `ζ ∈ H¹`); L. C. Evans, *Partial Differential Equations*, 2nd ed.
+(2010), §5.9.2 (weak time derivatives of `L^p(0, T; X)` functions). -/
 def IsWeakTimeDerivDual (ℓ s : ℝ≥0∞) (Ω : Set (E d)) (T : ℝ) (u : ℝ → E d → ℝ)
     (u₀ : E d → ℝ) (ut : ℝ → (E d → ℝ) → ℝ) : Prop :=
   MemLp u₀ 2 (volume.restrict Ω) ∧
@@ -262,7 +263,7 @@ structure Model (d : ℕ) where
   m : ℝ → ℝ
   -- The mobility `n` of `σ`.
   n : ℝ → ℝ
-  -- The double-well potential `Ψ`.
+  -- The potential `Ψ`.
   Ψ : ℝ → ℝ
   -- The coefficient `Λ_φ(φ, σ)` of the source term `Γ_φ`.
   Λφ : ℝ → ℝ → ℝ
@@ -297,6 +298,7 @@ end Model
 
 /-- **Assumptions on the coefficients (Assumption 2.1 (A1), (A2), (A3), (A5)).** For a
 chemotaxis coefficient `χ`:
+
 * (A1) `A, B, D, χ > 0`;
 * (A2) `m`, `n` are continuous with `m₀ ≤ m ≤ m₁` and `n₀ ≤ n ≤ n₁` for positive constants;
 * (A3) `Λ_φ`, `Θ_φ`, `Λ_S`, `Θ_S` are continuous on `ℝ²`, and for a constant `R₀ > 0`,
@@ -329,6 +331,7 @@ def CoefficientAssumptions (M : Model d) (χ : ℝ) : Prop :=
           ∀ t, |deriv (deriv M.Ψ) t| ≤ R₆ * (1 + |t| ^ q)))
 
 /-- **Assumptions on the data (Assumption 2.1 (A4), (A6)).** On a domain `Ω` and a horizon `T`:
+
 * (A4) `Γ_v ∈ L⁴(0, T; L²₀(Ω))`: `Γ_v` is almost everywhere strongly measurable on
   `(0, T) × Ω`, for almost every `t` the slice `Γ_v t` lies in `L²(Ω)` with `∫_Ω Γ_v t = 0`,
   and `t ↦ ‖Γ_v t‖_{L²(Ω)}` lies in `L⁴(0, T)`;
@@ -355,19 +358,23 @@ permeability `K`, chemotaxis coefficient `χ`, boundary constant `b`, domain `Ω
 exponents `sφ`, `ℓ`, `sσ`, `kp`, a weak solution `(φ, μ, σ, v, p)` (with velocity components
 `v i`) carries derivative witnesses `Dφ`, `Dμ`, `Dσ`, `Dp`, the nutrient trace `trσ` on `∂Ω`, and
 the time-derivative pairings `φt`, `σt`, with:
+
 * `φ ∈ L^∞(0, T; H¹) ∩ L²(0, T; H³)` and `∂ₜφ ∈ L^{sφ}(0, T; (H¹)*)` with `φ(0) = φ₀`;
 * `σ ∈ L^∞(0, T; L²) ∩ L²(0, T; H¹)` and `∂ₜσ ∈ L^{sσ}(0, T; (W^{1,ℓ})*)` with `σ(0) = σ₀`
   tested against `W^{1,ℓ}`; `trσ` is Borel measurable and is the trace of `σ t` for almost
   every `t`;
-* `μ ∈ L²(0, T; H¹)`, `p ∈ L^{kp}(0, T; H¹)` with `∫_Ω p(t) = 0`, and each `v i ∈ L²(0, T; L²)`;
-* for almost every `t` and every `ζ ∈ H¹` (witness `Dζ`), `ϕ ∈ W^{1,ℓ}` (witness `Dϕ`, trace `g`)
-  and `w ∈ L²(Ω)ᵈ`, with `∂ᵢ` read from the witnesses:
-  - `⟨∂ₜφ, ζ⟩ = ∫_Ω -m(φ) ∇μ · ∇ζ + Γ_φ(φ, μ, σ) ζ + φ v · ∇ζ`,
-  - `∫_Ω μ ζ = ∫_Ω A Ψ'(φ) ζ + B ∇φ · ∇ζ - χ σ ζ`,
-  - `⟨∂ₜσ, ϕ⟩ = ∫_Ω -n(φ) (D ∇σ - χ ∇φ) · ∇ϕ - 𝒮(φ, μ, σ) ϕ + σ v · ∇ϕ
-    + ∫_{∂Ω} b (σ_∞ - trσ) g dℋ^{d-1}`,
-  - `∫_Ω ∇p · ∇ζ = ∫_Ω K⁻¹ Γ_v ζ + (μ + χ σ) ∇φ · ∇ζ`,
-  - `∫_Ω v · w = ∫_Ω -K (∇p - (μ + χ σ) ∇φ) · w`.
+* `μ ∈ L²(0, T; H¹)`, `p ∈ L^{kp}(0, T; H¹)` with `∫_Ω p(t) = 0`, and each
+  `v i ∈ L²(0, T; L²)`.
+
+For almost every `t` and every `ζ ∈ H¹` (witness `Dζ`), `ϕ ∈ W^{1,ℓ}` (witness `Dϕ`, trace
+`g`) and `w ∈ L²(Ω)ᵈ`, with `∂ᵢ` read from the witnesses:
+
+* `⟨∂ₜφ, ζ⟩ = ∫_Ω -m(φ) ∇μ · ∇ζ + Γ_φ(φ, μ, σ) ζ + φ v · ∇ζ`;
+* `∫_Ω μ ζ = ∫_Ω A Ψ'(φ) ζ + B ∇φ · ∇ζ - χ σ ζ`;
+* `⟨∂ₜσ, ϕ⟩ = ∫_Ω -n(φ) (D ∇σ - χ ∇φ) · ∇ϕ - 𝒮(φ, μ, σ) ϕ + σ v · ∇ϕ` plus the boundary
+  term `∫_{∂Ω} b (σ_∞ - trσ) g dℋ^{d-1}`;
+* `∫_Ω ∇p · ∇ζ = ∫_Ω K⁻¹ Γ_v ζ + (μ + χ σ) ∇φ · ∇ζ`;
+* `∫_Ω v · w = ∫_Ω -K (∇p - (μ + χ σ) ∇φ) · w`.
 
 Definition 2.1 is the case `d = 3`, `sφ = 8/5`, `ℓ = 5`, `sσ = 5/4`, `kp = 8/5`. In the pressure
 equation `K⁻¹` is Lean's `1 / K`, which is `0` at `K = 0`.
@@ -445,15 +452,19 @@ structure RegularWeakSolution (M : Model d) (K χ b : ℝ) (Ω : Set (E d)) (T :
   v_h1 : ∀ i, IsBochnerSobolev 1 2 q Ω T (v i) (Dv i)
 
 /-- **Left-hand side of the energy estimate (2.14).** For a `RegularWeakSolution`, the sum of
-`‖φ‖_{L^∞(H¹)} + ‖φ‖_{L²(H³)} + ‖φ‖_{L^{sφ}((H¹)*)} + ‖∂ₜφ‖_{L^{sφ}((H¹)*)}`,
-`‖σ‖_{L^∞(L²)} + ‖σ‖_{L^{sσ}((W^{1,ℓ})*)} + ‖∂ₜσ‖_{L^{sσ}((W^{1,ℓ})*)} + ‖σ‖_{L²(H¹)}`,
-`‖μ‖_{L²(H¹)} + b^{1/2} ‖trσ‖_{L²(L²(∂Ω))} + ‖p‖_{L^{kp}(H¹)} + ‖p‖_{L^q(H²)}` and
-`K^{-1/2} (∑ᵢ ‖vᵢ‖_{L²(L²)} + ∑ᵢ ‖vᵢ‖_{L^q(H¹)} + ‖div (φ v)‖_{L^{sφ}((H¹)*)}
-+ ‖div (σ v)‖_{L^{sσ}((W^{1,ℓ})*)})`, with values in `ℝ≥0∞`. Intersection norms are sums,
-`W^{1,s}(0, T; X)` norms are `‖u‖_{L^s(X)} + ‖∂ₜu‖_{L^s(X)}`, dual norms are `dualNorm`, and
-`div (φ v)`, `div (σ v)` are the functionals `ζ ↦ -∫_Ω φ v · ∇ζ`, `ζ ↦ -∫_Ω σ v · ∇ζ` of the weak
-forms (2.12a) and (2.12c). The factors `b^{1/2}` and `K^{-1/2}` are `ENNReal.ofReal (√b)` and
-`ENNReal.ofReal (1 / √K)`; the latter is `0` at `K = 0`.
+the following quantities, with values in `ℝ≥0∞`:
+
+* `‖φ‖_{L^∞(H¹)} + ‖φ‖_{L²(H³)} + ‖φ‖_{L^{sφ}((H¹)*)} + ‖∂ₜφ‖_{L^{sφ}((H¹)*)}`;
+* `‖σ‖_{L^∞(L²)} + ‖σ‖_{L^{sσ}((W^{1,ℓ})*)} + ‖∂ₜσ‖_{L^{sσ}((W^{1,ℓ})*)} + ‖σ‖_{L²(H¹)}`;
+* `‖μ‖_{L²(H¹)} + b^{1/2} ‖trσ‖_{L²(L²(∂Ω))} + ‖p‖_{L^{kp}(H¹)} + ‖p‖_{L^q(H²)}`;
+* `K^{-1/2}` times the sum of `∑ᵢ ‖vᵢ‖_{L²(L²)}`, `∑ᵢ ‖vᵢ‖_{L^q(H¹)}`,
+  `‖div (φ v)‖_{L^{sφ}((H¹)*)}` and `‖div (σ v)‖_{L^{sσ}((W^{1,ℓ})*)}`.
+
+Intersection norms are sums, `W^{1,s}(0, T; X)` norms are `‖u‖_{L^s(X)} + ‖∂ₜu‖_{L^s(X)}`,
+dual norms are `dualNorm`, and `div (φ v)`, `div (σ v)` are the functionals
+`ζ ↦ -∫_Ω φ v · ∇ζ`, `ζ ↦ -∫_Ω σ v · ∇ζ` of the weak forms (2.12a) and (2.12c). The factors
+`b^{1/2}` and `K^{-1/2}` are `ENNReal.ofReal (√b)` and `ENNReal.ofReal (1 / √K)`; the latter
+is `0` at `K = 0`.
 
 Source: H. Garcke and K. F. Lam, arXiv:1608.08758v2, Theorem 2.1, (2.14). -/
 noncomputable def RegularWeakSolution.normSum {M : Model d} {K χ b : ℝ} {Ω : Set (E d)} {T : ℝ}
@@ -508,7 +519,7 @@ def TendstoAgainstTest (Ω : Set (E d)) (T : ℝ) (u : ℕ → ℝ → E d → �
 
 /-! ### Elementary properties -/
 
-theorem mem_multiIndices {k : ℕ} {α : Fin d → ℕ} : α ∈ multiIndices d k ↔ ∑ i, α i ≤ k := by
+private theorem mem_multiIndices {k : ℕ} {α : Fin d → ℕ} : α ∈ multiIndices d k ↔ ∑ i, α i ≤ k := by
   simp only [multiIndices, Finset.mem_filter, Fintype.mem_piFinset, Finset.mem_range,
     and_iff_right_iff_imp]
   intro h i
