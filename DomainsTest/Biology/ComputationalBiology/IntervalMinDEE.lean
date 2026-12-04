@@ -36,6 +36,8 @@ from the definitions:
 
 * the lower bounds, lower energies, conformation energies and minimized energies of all four
   assignments, a conformation inside and one outside the voxels, and the interval;
+* a conformation energy in `S₄`, the energies of `S₁` with the pairwise energy `x * y`, which
+  reads the angles of both residues of the pair;
 * the iMinDEE criterion at both positions: rotamer `false` at position `0`, which the minGMEC
   uses, meets it against `true` exactly when `I' < 1/2`, so pruning with `I' = 0` removes the
   minGMEC and pruning with `I' = I` does not; rotamers that meet it against themselves only;
@@ -134,11 +136,11 @@ noncomputable def internal (i : Fin 2) (r : Bool) (x : ℝ) : ℝ :=
 `false`, whatever position `1` does. -/
 noncomputable def pairP (r : Bool) (x : ℝ) : ℝ := if r then -x else 0
 
-/-- The symmetric pairwise energy built from `pairP`, with the value `7` for two different
-rotamers on the diagonal `i = j`, which no energy uses. -/
+/-- The symmetric pairwise energy built from `pairP`, with the values `3` for equal and `7` for
+different rotamers on the diagonal `i = j`, which no energy uses. -/
 noncomputable def pair (i : Fin 2) (r : Bool) (j : Fin 2) (s : Bool) (x y : ℝ) : ℝ :=
   if i = 0 ∧ j = 1 then pairP r x else if i = 1 ∧ j = 0 then pairP s y
-  else if r = s then 0 else 7
+  else if r = s then 3 else 7
 
 /-- The test systems: template energy `5`, modal angle `3/2`, and voxels `[1, 2]` except
 `[1, c]` for rotamer `true` at position `0`. -/
@@ -305,6 +307,27 @@ example : (fun _ => (0 : ℝ)) ∉ S₁.conformations (asg true false) := fun h 
   norm_num at this
 example : S₁.conformationEnergy (asg true true) (fun _ => 2) = 7 := by
   norm_num [conformationEnergy_asg]
+
+/-- The energies of `S₁` with the pairwise energy `x * y` of the angles `x` and `y` at two
+different positions, so that a conformation energy reads the angles of both residues of a pair
+(the pairwise energy of `S₁` reads only the angle at position `0`). -/
+noncomputable def S₄ : ContinuousRotamerSystem R2 D2 :=
+  { S₁ with
+    pairEnergy := fun i _ j _ x y => if i = j then 0 else x * y
+    pairEnergy_comm := fun i _ j _ x y => by
+      by_cases h : i = j
+      · subst h
+        simp
+      · simp [h, Ne.symm h, mul_comm]
+    bddBelow_pairEnergy := fun _ _ _ _ => ⟨0, by
+      rintro _ ⟨x, ⟨hx, -⟩, y, ⟨hy, -⟩, rfl⟩
+      dsimp only
+      split_ifs <;> nlinarith⟩ }
+
+-- The pairwise term reads the angles of both residues: `5 - 1/2 + 0 + 1 * 2 = 13/2`.
+example : S₄.conformationEnergy (asg false false) ![1, 2] = 13 / 2 := by
+  norm_num [ContinuousRotamerSystem.conformationEnergy, S₄, Sys, Fin.sum_univ_two, Ioi_one, asg,
+    internal]
 
 theorem eq_asg (a : Assignment R2) : a = asg (a 0) (a 1) := by
   funext i
