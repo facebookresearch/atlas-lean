@@ -4,6 +4,10 @@ This chapter connects the model-category foundations to stable homotopy theory a
 
 Start with [Starting points for model-category theory](foundations.md). The scope nodes below separate the mathematical constructions and the hypotheses that make them valid. Their expansions use one canonical result for each definition or theorem and reuse the existing Quillen chapters.
 
+## Model structures and enriched data
+
+- [Model and enriched tensor foundations](model-and-enriched-tensor-foundations/README.md)
+
 ## Generating sources, diagrams and localization
 
 - [Weak preservation, replacement choices and accessibility](functorial-replacements.md)
