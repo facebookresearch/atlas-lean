@@ -480,6 +480,16 @@ lemma molarEnergy_div_molarEnergy {NA : WithDim avogadroDim ℝ} (hNA : 0 < NA.v
   change NA.val * (E.val / NA.val) = E.val
   rw [mul_div_cancel₀ E.val hNA.ne']
 
+/-- For a finite dimension basis `B`, if `d₁ * d₂ = d`, then the product of a coordinate `a`
+of dimension `d₁` and a coordinate `b` of dimension `d₂`, each converted from `u1` to `u2`, is
+`a * b` converted with the factor of `d`. -/
+private lemma dimScale_mul_coord {B : Type} [DimensionBasis B] [Fintype B]
+    (u1 u2 : UnitScale B) {d₁ d₂ d : Dimension B} (h : d₁ * d₂ = d) (a b : ℝ) :
+    (u1.dimScale u2 d₁ : ℝ) * a * ((u1.dimScale u2 d₂ : ℝ) * b) =
+      (u1.dimScale u2 d : ℝ) * (a * b) := by
+  rw [← h, dimScale_mul]
+  ring
+
 /-- Rescaling an amount and `N_A` together leaves the count unchanged: the amount
 coordinate rescales by `dimScale amountDim` and the inverse-amount coordinate of `N_A`
 by its inverse. This is the counter-case to holding `N_A` fixed while rescaling the
@@ -491,11 +501,7 @@ lemma countOfAmount_dimScale (u1 u2 : UnitScale ISQDimensionBase)
   apply WithDim.ext
   change ((u1.dimScale u2 amountDim : ℝ) * n.val) *
       ((u1.dimScale u2 avogadroDim : ℝ) * NA.val) = n.val * NA.val
-  have hs : (0 : ℝ) < (u1.dimScale u2 amountDim : ℝ) :=
-    NNReal.coe_pos.mpr (dimScale_pos u1 u2 amountDim)
-  unfold avogadroDim
-  rw [dimScale_inv]
-  field_simp
+  rw [dimScale_mul_coord u1 u2 (d₂ := avogadroDim) (mul_inv_cancel amountDim), dimScale_one_mul]
 
 /-- Rescaling `N_A` and a count together rescales the amount by the amount factor. -/
 lemma amountOfCount_dimScale (u1 u2 : UnitScale ISQDimensionBase)
@@ -524,11 +530,7 @@ lemma gasConstant_dimScale (u1 u2 : UnitScale ISQDimensionBase)
   change ((u1.dimScale u2 avogadroDim : ℝ) * NA.val) *
       ((u1.dimScale u2 boltzmannDim : ℝ) * kB.val) =
     (u1.dimScale u2 gasConstantDim : ℝ) * (NA.val * kB.val)
-  have hdim : gasConstantDim = avogadroDim * boltzmannDim := by
-    unfold avogadroDim boltzmannDim
-    exact inv_amountDim_mul_energyDim_div_temperatureDim.symm
-  rw [hdim, dimScale_mul]
-  ring
+  exact dimScale_mul_coord u1 u2 inv_amountDim_mul_energyDim_div_temperatureDim NA.val kB.val
 
 /-- Rescaling `N_A` and a per-particle energy by their own dimension factors rescales the
 molar energy by the molar-energy factor. -/
@@ -541,11 +543,7 @@ lemma molarEnergy_dimScale (u1 u2 : UnitScale ISQDimensionBase)
   change ((u1.dimScale u2 avogadroDim : ℝ) * NA.val) *
       ((u1.dimScale u2 energyDim : ℝ) * e.val) =
     (u1.dimScale u2 molarEnergyDim : ℝ) * (NA.val * e.val)
-  have hdim : molarEnergyDim = avogadroDim * energyDim := by
-    unfold avogadroDim
-    exact inv_amountDim_mul_energyDim.symm
-  rw [hdim, dimScale_mul]
-  ring
+  exact dimScale_mul_coord u1 u2 inv_amountDim_mul_energyDim NA.val e.val
 
 /-! ## D. Temperature and the dimensionless log/exp gate -/
 
@@ -653,15 +651,10 @@ lemma expScaledEnergy_dimScale (u1 u2 : UnitScale ISQDimensionBase)
         (mul_pos (NNReal.coe_pos.mpr (dimScale_pos u1 u2 gasConstantDim)) hR)
         (mul_pos (NNReal.coe_pos.mpr (dimScale_pos u1 u2 temperatureDim)) hT) =
       expScaledEnergy E R T hR hT := by
-  have hE : (u1.dimScale u2 molarEnergyDim : ℝ) =
-      (u1.dimScale u2 gasConstantDim : ℝ) * (u1.dimScale u2 temperatureDim : ℝ) := by
-    rw [← NNReal.coe_mul, ← map_mul,
-      div_eq_one.mp molarEnergyDim_div_gasConstantDim_mul_temperatureDim]
-  have hne : (u1.dimScale u2 gasConstantDim : ℝ) * (u1.dimScale u2 temperatureDim : ℝ) ≠ 0 :=
-    (mul_pos (NNReal.coe_pos.mpr (dimScale_pos u1 u2 gasConstantDim))
-      (NNReal.coe_pos.mpr (dimScale_pos u1 u2 temperatureDim))).ne'
   simp only [expScaledEnergy_val]
-  rw [hE, mul_mul_mul_comm, mul_div_mul_left _ _ hne]
+  rw [dimScale_mul_coord u1 u2
+      (div_eq_one.mp molarEnergyDim_div_gasConstantDim_mul_temperatureDim).symm R.val T.val,
+    dimScale_ratio]
 
 /-- For `E = N_A e` and `R = N_A k_B`, `expScaledEnergy E R T` is `exp (-(e / (k_B T)))`. -/
 lemma expScaledEnergy_molarEnergy_gasConstant

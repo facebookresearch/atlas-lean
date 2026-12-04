@@ -566,9 +566,11 @@ public theorem abs_moebiusDivSum_le_of_mertensSum {x : ℝ} (hx : 1 ≤ x) :
     have hMt : |M (x / t)| ≤ (⌊x⌋₊ : ℝ) := by
       unfold M mertensSum
       calc |∑ n ∈ Finset.Icc 1 ⌊x / t⌋₊, (μ n : ℝ)|
-          ≤ ∑ n ∈ Finset.Icc 1 ⌊x / t⌋₊, |(μ n : ℝ)| := Finset.abs_sum_le_sum_abs _ _
-        _ ≤ ∑ _n ∈ Finset.Icc 1 ⌊x / t⌋₊, (1 : ℝ) :=
-            Finset.sum_le_sum fun n _ => abs_moebius_le_one n
+          ≤ (Finset.Icc 1 ⌊x / t⌋₊).card := by
+            simpa [Real.norm_eq_abs] using
+              norm_sum_le_of_le (Finset.Icc 1 ⌊x / t⌋₊) (f := fun n : ℕ => (μ n : ℝ))
+                (n := fun _ => (1 : ℝ)) fun k _ => by
+                  simpa [Real.norm_eq_abs] using abs_moebius_le_one k
         _ = (⌊x / t⌋₊ : ℝ) := by simp
         _ ≤ (⌊x⌋₊ : ℝ) := by exact_mod_cast Nat.floor_mono (div_le_self hx0.le ht1)
     calc |M (x / t)| / t ^ 2 ≤ |M (x / t)| := div_le_self (abs_nonneg _) (by nlinarith)
@@ -614,22 +616,22 @@ public theorem abs_moebiusDivSum_le_of_mertensSum {x : ℝ} (hx : 1 ≤ x) :
     have hmeas_prod : Measurable (fun t : ℝ => |M (x / t) * eps1Deriv t|) :=
       continuous_abs.measurable.comp
         ((hM_meas.comp (measurable_const.div measurable_id)).mul measurable_eps1Deriv)
-    have hint_abs : IntegrableOn (fun t : ℝ => |M (x / t) * eps1Deriv t|) (Set.Ioc 1 x) := by
-      refine hM_div_int.mono' hmeas_prod.aestronglyMeasurable ?_
-      filter_upwards [ae_restrict_mem measurableSet_Ioc] with t ht
-      rw [Real.norm_eq_abs, abs_abs, abs_mul, abs_of_nonneg (eps1Deriv_nonneg t)]
+    have hpt : ∀ t ∈ Set.Ioc (1 : ℝ) x, |M (x / t) * eps1Deriv t| ≤ |M (x / t)| / t ^ 2 := by
+      intro t ht
+      rw [abs_mul, abs_of_nonneg (eps1Deriv_nonneg t)]
       calc |M (x / t)| * eps1Deriv t ≤ |M (x / t)| * (1 / t ^ 2) :=
             mul_le_mul_of_nonneg_left (eps1Deriv_le_inv_sq ht.1.le) (abs_nonneg _)
         _ = |M (x / t)| / t ^ 2 := by ring
+    have hint_abs : IntegrableOn (fun t : ℝ => |M (x / t) * eps1Deriv t|) (Set.Ioc 1 x) := by
+      refine hM_div_int.mono' hmeas_prod.aestronglyMeasurable ?_
+      filter_upwards [ae_restrict_mem measurableSet_Ioc] with t ht
+      rw [Real.norm_eq_abs, abs_abs]
+      exact hpt t ht
     calc |∫ t in Set.Ioc (1 : ℝ) x, M (x / t) * eps1Deriv t|
         ≤ ∫ t in Set.Ioc (1 : ℝ) x, |M (x / t) * eps1Deriv t| :=
           abs_integral_le_integral_abs
-      _ ≤ ∫ t in Set.Ioc (1 : ℝ) x, |M (x / t)| / t ^ 2 := by
-          refine setIntegral_mono_on hint_abs hM_div_int measurableSet_Ioc fun t ht => ?_
-          rw [abs_mul, abs_of_nonneg (eps1Deriv_nonneg t)]
-          calc |M (x / t)| * eps1Deriv t ≤ |M (x / t)| * (1 / t ^ 2) :=
-                mul_le_mul_of_nonneg_left (eps1Deriv_le_inv_sq ht.1.le) (abs_nonneg _)
-            _ = |M (x / t)| / t ^ 2 := by ring
+      _ ≤ ∫ t in Set.Ioc (1 : ℝ) x, |M (x / t)| / t ^ 2 :=
+          setIntegral_mono_on hint_abs hM_div_int measurableSet_Ioc hpt
   have hdiff : |x * m x - M x| ≤ (1 / x) * (∫ u in Set.Ioc (1 : ℝ) x, |M u|) + 8 / 3 := by
     rw [hmain, hsum_int]
     calc |(4 * (1 - 1 / x) ^ 2 - (4 / 3 : ℝ) * (1 - 1 / x) ^ 3) +
@@ -643,6 +645,25 @@ public theorem abs_moebiusDivSum_le_of_mertensSum {x : ℝ} (hx : 1 ≤ x) :
   linarith
 
 /-! ### Step 5: Bordellès's logarithmic-power integral bound (Lemma 7) -/
+
+/-- For real numbers $\alpha > 0$, $c > 0$ and $0 \le u \le v$ such that $c \le \log t$ for all
+$t \in [u, v]$ and $t \mapsto t / (\log t)^\alpha$ is interval integrable on $[u, v]$,
+$$\int_u^v \frac{t\,dt}{(\log t)^\alpha} \le \frac{v^2}{2 c^\alpha}.$$ -/
+private lemma integral_div_log_rpow_le_of_le_log {α c u v : ℝ} (hα : 0 < α) (hc : 0 < c)
+    (hu : 0 ≤ u) (huv : u ≤ v) (hlog : ∀ t ∈ Set.Icc u v, c ≤ Real.log t)
+    (hint : IntervalIntegrable (fun t => t / (Real.log t) ^ α) volume u v) :
+    ∫ t in u..v, t / (Real.log t) ^ α ≤ v ^ 2 / (2 * c ^ α) := by
+  have hle : ∫ t in u..v, t / (Real.log t) ^ α ≤ ∫ t in u..v, t / c ^ α := by
+    apply intervalIntegral.integral_mono_on huv hint
+      ((continuous_id.div_const _).intervalIntegrable _ _)
+    intro t ht
+    exact div_le_div_of_nonneg_left (hu.trans ht.1) (Real.rpow_pos_of_pos hc α)
+      (Real.rpow_le_rpow hc.le (hlog t ht) hα.le)
+  have heval : ∫ t in u..v, t / c ^ α = (v ^ 2 - u ^ 2) / (2 * c ^ α) := by
+    rw [intervalIntegral.integral_div, integral_id]
+    ring
+  rw [heval] at hle
+  exact hle.trans (div_le_div_of_nonneg_right (sub_le_self _ (sq_nonneg u)) (by positivity))
 
 /-- **Bordellès's explicit bound for the logarithmic-power integral.** For real numbers
 $a > 1$, $\alpha > 0$, and $x \ge a$,
@@ -723,26 +744,13 @@ public theorem integral_div_log_rpow_le {a α x : ℝ} (ha : 1 < a) (hα : 0 < �
     · push Not at hcase
       have hy_eq : y = x ^ (1 / b) := max_eq_right hcase.le
       rw [hy_eq]
-      have hle : ∫ t in a..(x ^ (1 / b)), t / (Real.log t) ^ α ≤
-          ∫ t in a..(x ^ (1 / b)), t / (Real.log a) ^ α := by
-        apply intervalIntegral.integral_mono_on hcase.le (hint_fn a _ le_rfl hcase.le)
-          ((continuous_id.div_const _).intervalIntegrable _ _)
-        intro t ht
-        apply div_le_div_of_nonneg_left (le_trans (by linarith) ht.1)
-          (Real.rpow_pos_of_pos hlog_a α)
-        exact Real.rpow_le_rpow hlog_a.le (Real.log_le_log (by linarith) ht.1) hα.le
-      have heval : ∫ t in a..(x ^ (1 / b)), t / (Real.log a) ^ α =
-          ((x ^ (1 / b)) ^ 2 - a ^ 2) / (2 * (Real.log a) ^ α) := by
-        rw [intervalIntegral.integral_div, integral_id]
-        ring
+      have hle := integral_div_log_rpow_le_of_le_log hα hlog_a (by linarith) hcase.le
+        (fun t ht => Real.log_le_log (by linarith) ht.1) (hint_fn a _ le_rfl hcase.le)
       have hsq : (x ^ (1 / b)) ^ 2 = x ^ (2 / b) := by
         rw [← Real.rpow_natCast, ← Real.rpow_mul hx0.le]; congr 1; push_cast; ring
-      rw [heval, hsq] at hle
-      have hden : 0 < 2 * (Real.log a) ^ α := by positivity
+      rw [hsq] at hle
       calc ∫ t in a..(x ^ (1 / b)), t / (Real.log t) ^ α
-          ≤ (x ^ (2 / b) - a ^ 2) / (2 * (Real.log a) ^ α) := hle
-        _ ≤ x ^ (2 / b) / (2 * (Real.log a) ^ α) :=
-            div_le_div_of_nonneg_right (by nlinarith [sq_nonneg a]) hden.le
+          ≤ x ^ (2 / b) / (2 * (Real.log a) ^ α) := hle
         _ = (1 / 2 : ℝ) * (x ^ (2 / b) / (Real.log a) ^ α) := by ring
   have hp2 : ∫ t in y..x, t / (Real.log t) ^ α ≤
       (1 / 2 : ℝ) * (b ^ α * x ^ 2 / (Real.log x) ^ α) := by
@@ -751,25 +759,10 @@ public theorem integral_div_log_rpow_le {a α x : ℝ} (ha : 1 < a) (hα : 0 < �
       have h2 : Real.log (x ^ (1 / b)) ≤ Real.log y :=
         Real.log_le_log (Real.rpow_pos_of_pos hx0 _) h1
       rwa [Real.log_rpow hx0, one_div_mul_eq_div] at h2
-    have hle : ∫ t in y..x, t / (Real.log t) ^ α ≤
-        ∫ t in y..x, t / (Real.log x / b) ^ α := by
-      apply intervalIntegral.integral_mono_on hyx (hint_fn y x hay hyx)
-        ((continuous_id.div_const _).intervalIntegrable _ _)
-      intro t ht
-      apply div_le_div_of_nonneg_left (le_trans (by linarith) ht.1)
-        (Real.rpow_pos_of_pos (div_pos hlog_x hb0) α)
-      exact Real.rpow_le_rpow (div_pos hlog_x hb0).le
-        (le_trans hlogy (Real.log_le_log (by linarith) ht.1)) hα.le
-    have heval : ∫ t in y..x, t / (Real.log x / b) ^ α =
-        (x ^ 2 - y ^ 2) / (2 * (Real.log x / b) ^ α) := by
-      rw [intervalIntegral.integral_div, integral_id]
-      ring
-    rw [heval] at hle
-    have hden : 0 < 2 * (Real.log x / b) ^ α := by positivity
     calc ∫ t in y..x, t / (Real.log t) ^ α
-        ≤ (x ^ 2 - y ^ 2) / (2 * (Real.log x / b) ^ α) := hle
-      _ ≤ x ^ 2 / (2 * (Real.log x / b) ^ α) :=
-          div_le_div_of_nonneg_right (by nlinarith [sq_nonneg y]) hden.le
+        ≤ x ^ 2 / (2 * (Real.log x / b) ^ α) :=
+          integral_div_log_rpow_le_of_le_log hα (div_pos hlog_x hb0) (by linarith) hyx
+            (fun t ht => hlogy.trans (Real.log_le_log (by linarith) ht.1)) (hint_fn y x hay hyx)
       _ = (1 / 2 : ℝ) * (b ^ α * x ^ 2 / (Real.log x) ^ α) := by
           rw [Real.div_rpow hlog_x.le hb0.le]; field_simp
   have h1 : (1 / 2 : ℝ) * (x ^ (2 / b) / (Real.log a) ^ α) ≤
@@ -929,7 +922,6 @@ public theorem abs_mertensSum_le_three_tenths {x : ℝ} (hx : 40 ≤ x) :
   unfold mertensSum
   set N : ℕ := ⌊x⌋₊ with hN_def
   rw [sum_moebius_eq_odd_upper N]
-  have habs_le : ∀ n : ℕ, |(μ n : ℝ)| ≤ 1 := abs_moebius_le_one
   have hcard : ((Finset.Ioc (N / 2) N).filter (fun n => n % 2 = 1)).card ≤ N / 4 + 2 := by
     have hinj : Set.InjOn (fun n : ℕ => n / 2)
         ↑((Finset.Ioc (N / 2) N).filter (fun n => n % 2 = 1)) := by
@@ -947,12 +939,10 @@ public theorem abs_mertensSum_le_three_tenths {x : ℝ} (hx : 40 ≤ x) :
     omega
   have hsum_le : |∑ n ∈ (Finset.Ioc (N / 2) N).filter (fun n => n % 2 = 1), (μ n : ℝ)| ≤
       (((Finset.Ioc (N / 2) N).filter (fun n => n % 2 = 1)).card : ℝ) := by
-    calc |∑ n ∈ (Finset.Ioc (N / 2) N).filter (fun n => n % 2 = 1), (μ n : ℝ)|
-        ≤ ∑ n ∈ (Finset.Ioc (N / 2) N).filter (fun n => n % 2 = 1), |(μ n : ℝ)| :=
-          Finset.abs_sum_le_sum_abs _ _
-      _ ≤ ∑ _n ∈ (Finset.Ioc (N / 2) N).filter (fun n => n % 2 = 1), (1 : ℝ) :=
-          Finset.sum_le_sum fun n _ => habs_le n
-      _ = _ := by simp
+    simpa [Real.norm_eq_abs] using
+      norm_sum_le_of_le ((Finset.Ioc (N / 2) N).filter (fun n => n % 2 = 1))
+        (f := fun n : ℕ => (μ n : ℝ)) (n := fun _ => (1 : ℝ)) fun k _ => by
+          simpa [Real.norm_eq_abs] using abs_moebius_le_one k
   have hN_le_x : (N : ℝ) ≤ x := Nat.floor_le (by linarith)
   have hcard_r : (((Finset.Ioc (N / 2) N).filter (fun n => n % 2 = 1)).card : ℝ) ≤
       (N : ℝ) / 4 + 2 := by

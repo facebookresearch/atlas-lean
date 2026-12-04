@@ -367,33 +367,6 @@ lemma survivalProb_zero_eq_zero (b : ℕ) : survivalProb b 0 = 0 := by
   refine survivalProb_eq_zero_of_subcritical b (le_refl 0) (by norm_num) ?_
   simp
 
-/-- The critical parameter of the `b`-ary tree is `1 / b` (for the generating-function surrogate
-`survivalProb`; see the module docstring). Grimmett, *Percolation*, 1999, Section 10.1. -/
-theorem treePc_eq (b : ℕ) (hb : 1 ≤ b) : treePc b = 1 / (b : ℝ) := by
-  have hbpos : (0 : ℝ) < b := by exact_mod_cast hb
-  have hbinv_le_one : 1 / (b : ℝ) ≤ 1 := by
-    rw [div_le_one hbpos]; exact_mod_cast hb
-  have hbinv_pos : (0 : ℝ) < 1 / b := by positivity
-  refine csSup_eq_of_forall_le_of_forall_lt_exists_gt
-    ⟨0, ⟨by norm_num, survivalProb_zero_eq_zero b⟩⟩ ?_ ?_
-  · intro p hp
-    by_contra hcon
-    have hcon' : 1 / (b : ℝ) < p := lt_of_not_ge hcon
-    have hmean : 1 < (b : ℝ) * p := by
-      have hmul : (b : ℝ) * (1 / b) < (b : ℝ) * p := mul_lt_mul_of_pos_left hcon' hbpos
-      rwa [mul_one_div, div_self (ne_of_gt hbpos)] at hmul
-    have hsurv := survivalProb_pos_of_supercritical b hp.1.2 hmean
-    rw [hp.2] at hsurv; exact lt_irrefl 0 hsurv
-  · intro w hw
-    rcases le_or_gt 0 w with hw0 | hw0
-    · refine ⟨(w + 1 / b) / 2, ⟨⟨by linarith, by linarith⟩, ?_⟩, by linarith⟩
-      refine survivalProb_eq_zero_of_subcritical b (by linarith) (by linarith) ?_
-      have hlt : (w + 1 / b) / 2 < 1 / b := by linarith
-      have hmul : (b : ℝ) * ((w + 1 / b) / 2) < (b : ℝ) * (1 / b) :=
-        mul_lt_mul_of_pos_left hlt hbpos
-      rwa [mul_one_div, div_self (ne_of_gt hbpos)] at hmul
-    · exact ⟨0, ⟨⟨le_refl 0, zero_le_one⟩, survivalProb_zero_eq_zero b⟩, hw0⟩
-
 /-- Survival probability is positive for `p > 1 / b`. -/
 theorem survivalProb_pos_of_gt_treePc (b : ℕ) {p : ℝ} (hb : 1 ≤ b)
     (hp1 : p ≤ 1) (hlt : 1 / (b : ℝ) < p) : 0 < survivalProb b p := by
@@ -412,6 +385,25 @@ theorem survivalProb_eq_zero_of_lt_treePc (b : ℕ) {p : ℝ} (hb : 1 ≤ b)
     have hmul : (b : ℝ) * p < (b : ℝ) * (1 / b) := mul_lt_mul_of_pos_left hlt hbpos
     rwa [mul_one_div, div_self (ne_of_gt hbpos)] at hmul
   exact survivalProb_eq_zero_of_subcritical b hp0 (le_of_lt (lt_of_lt_of_le hlt hbinv_le_one)) hmean
+
+/-- The critical parameter of the `b`-ary tree is `1 / b` (for the generating-function surrogate
+`survivalProb`; see the module docstring). Grimmett, *Percolation*, 1999, Section 10.1. -/
+theorem treePc_eq (b : ℕ) (hb : 1 ≤ b) : treePc b = 1 / (b : ℝ) := by
+  have hbpos : (0 : ℝ) < b := by exact_mod_cast hb
+  have hbinv_le_one : 1 / (b : ℝ) ≤ 1 := by
+    rw [div_le_one hbpos]; exact_mod_cast hb
+  refine csSup_eq_of_forall_le_of_forall_lt_exists_gt
+    ⟨0, ⟨by norm_num, survivalProb_zero_eq_zero b⟩⟩ ?_ ?_
+  · intro p hp
+    by_contra hcon
+    have hsurv := survivalProb_pos_of_gt_treePc b hb hp.1.2 (lt_of_not_ge hcon)
+    rw [hp.2] at hsurv; exact lt_irrefl 0 hsurv
+  · intro w hw
+    rcases le_or_gt 0 w with hw0 | hw0
+    · refine ⟨(w + 1 / b) / 2, ⟨⟨by linarith, by linarith⟩, ?_⟩, by linarith⟩
+      have hlt : (w + 1 / b) / 2 < 1 / b := by linarith
+      exact survivalProb_eq_zero_of_lt_treePc b hb (by linarith) hlt
+    · exact ⟨0, ⟨⟨le_refl 0, zero_le_one⟩, survivalProb_zero_eq_zero b⟩, hw0⟩
 
 end Percolation
 
