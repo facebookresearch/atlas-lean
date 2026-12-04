@@ -167,8 +167,7 @@ intervals, every point of $\mathbb{R}$ has mass $0$ under both, so
 $$
 \sum_{x \in \mathbb{R}} |\mu(\{x\}) - \nu(\{x\})| = 0,
 $$
-while $2 \sup_B |\mu(B) - \nu(B)| = 2$, the supremum over measurable sets $B \subseteq \mathbb{R}$
-(attained at $B = [0, 1]$).
+while $2 \sup_B |\mu(B) - \nu(B)| = 2$, the supremum over measurable sets $B \subseteq \mathbb{R}$.
 
 Source: derived here; W. Sun, N. Jiang, A. Krishnamurthy, A. Agarwal and J. Langford,
 *Model-based RL in Contextual Decision Processes: PAC bounds and Exponential Improvements over
@@ -180,6 +179,8 @@ theorem tsum_singleton_sub_eq_zero_and_two_mul_totalVariationDist_eq_two :
       2 * totalVariationDist (volume.restrict (Set.Icc (0 : ℝ) 1))
         (volume.restrict (Set.Icc (1 : ℝ) 2)) = 2 := by
   refine ⟨by simp [Measure.real], ?_⟩
+  -- The set `[0, 1]` has probability `1` under `μ` and `0` under `ν`, and the distance is at most
+  -- `1`.
   have h1 : (volume.restrict (Set.Icc (0 : ℝ) 1)).real (Set.Icc 0 1) = 1 := by
     simp [Measure.real, Measure.restrict_apply measurableSet_Icc, Real.volume_Icc]
   have h2 : (volume.restrict (Set.Icc (1 : ℝ) 2)).real (Set.Icc 0 1) = 0 := by

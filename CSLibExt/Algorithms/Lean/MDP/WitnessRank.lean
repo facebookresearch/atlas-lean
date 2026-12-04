@@ -25,8 +25,11 @@ A finite-horizon contextual decision process has contexts `X`, partitioned into 
 `𝒳₁, …, 𝒳_{H+1}` by a map `level : X → Fin (H + 1)` (a context `x` lies in `𝒳_{level x + 1}`),
 and actions `A`. A model `M : ContextualDecisionProcess X A level` consists of an initial
 distribution `P₀` on `𝒳₁`, transition laws `P_{x,a}` from each level to the next, and reward
-laws `R(x, a)` on `[0, 1]`. Its optimal action values `Q_M`, values `V_M` and optimal (greedy)
-policies are computed in `M` by backward induction. One model `M⋆` is the true environment.
+laws `R(x, a)` on `[0, 1]`. Its optimal action values `Q_M` and values `V_M` are computed in `M`
+by backward induction. Policies are supplied separately; a policy greedy for `Q_M` exists when
+there are finitely many actions and at least one
+(`ContextualDecisionProcess.exists_isOptimalPolicy`), but need not otherwise. One model `M⋆` is
+the true environment.
 
 ## Main definitions
 
@@ -50,13 +53,16 @@ policies are computed in `M` by backward induction. One model `M⋆` is the true
 ## Main results
 
 * `witnessedMisfit_eq_iSup_jointLaw`: for countably many contexts and actions, both with
-  measurable singletons, and a class of bounded measurable test functions, `𝒲` is the integral
-  probability metric between the joint laws of `((x_h, a_h), (r, x'))` under `M'` and under
-  `M⋆`, which share the law of `(x_h, a_h)`.
+  measurable singletons, and a class of bounded measurable test functions, `𝒲` is the supremum of
+  the signed differences `E_{J'} f - E_{J⋆} f` between the joint laws `J'` and `J⋆` of
+  `((x_h, a_h), (r, x'))` under `M'` and under `M⋆`, which share the law of `(x_h, a_h)`: a
+  one-sided discrepancy, which for a symmetric class is also `sup_f |E_{J'} f - E_{J⋆} f|`, the
+  integral probability metric of the class when it is nonempty.
 * `witnessedMisfit_eq_integral_totalVariationDist`: for countably many contexts and actions, both
   with measurable singletons, and the class of all measurable test functions bounded by `1`, `𝒲`
   equals the average over `x_h` of the per-context suprema, and both equal the average of
-  `‖R'∘P' - R⋆∘P⋆‖_TV = 2 sup_B |(R'∘P')(B) - (R⋆∘P⋆)(B)|`.
+  `‖R'∘P' - R⋆∘P⋆‖_TV = 2 sup_B |(R'∘P')(B) - (R⋆∘P⋆)(B)|`; one test function of the class
+  attains the per-context bound at every context.
 * `witnessedMisfit_le_avgPerContextMisfit`: for countably many contexts with measurable
   singletons and test functions bounded by a common constant, `𝒲` is at most the average of the
   per-context suprema; `exists_witnessedMisfit_lt_avgPerContextMisfit`: for a two-element
@@ -122,7 +128,8 @@ $(\mathcal{X}, \mathcal{A})$ consists of
 * for each context $x$ and action $a$, a reward law $R(x, a)$, a probability measure on
   $\mathbb{R}$ giving probability $1$ to $[0, 1]$.
 
-The laws at contexts of the last level $\mathcal{X}_{H+1}$ are not constrained.
+On the last level $\mathcal{X}_{H+1}$ there is no restriction on the destination level of a
+transition; the conditions on the reward laws still apply.
 
 Source: W. Sun, N. Jiang, A. Krishnamurthy, A. Agarwal and J. Langford, *Model-based RL in
 Contextual Decision Processes: PAC bounds and Exponential Improvements over Model-free
@@ -659,8 +666,12 @@ $$
 where $R_{x,a} \circ P_{x,a}$ is the law of $(r, x')$ with $r \sim R(x, a)$ and
 $x' \sim P_{x,a}$ independent, and
 $\lVert P_1 - P_2 \rVert_{\mathrm{TV}} = 2 \sup_B |P_1(B) - P_2(B)|$ over measurable sets
-$B \subseteq \mathbb{R} \times \mathcal{X}$. The test function attaining the bound is chosen
-separately at each pair $(x, a)$.
+$B \subseteq \mathbb{R} \times \mathcal{X}$. Moreover a single $f \in \mathcal{F}$ attains the
+per-context bound at every context $x$ at once:
+$$
+\mathbb{E}_{M'_{x, a}} f - \mathbb{E}_{M^\star_{x, a}} f = \big\lVert R'_{x, a} \circ P'_{x, a} -
+R^\star_{x, a} \circ P^\star_{x, a} \big\rVert_{\mathrm{TV}}, \qquad a = \pi'(x).
+$$
 
 Source: W. Sun, N. Jiang, A. Krishnamurthy, A. Agarwal and J. Langford, *Model-based RL in
 Contextual Decision Processes: PAC bounds and Exponential Improvements over Model-free
@@ -676,7 +687,10 @@ theorem witnessedMisfit_eq_integral_totalVariationDist [Countable X] [Measurable
           ℝ) : EReal) ∧
       avgPerContextMisfit Mstar π π' M' h {f | Measurable f ∧ ∀ z, |f z| ≤ 1} =
         ∫ x, 2 * MathlibExt.Probability.TotalVariationDistance.totalVariationDist
-          (M'.stepLaw x (π' x)) (Mstar.stepLaw x (π' x)) ∂(Mstar.contextLaw π h).toMeasure := by
+          (M'.stepLaw x (π' x)) (Mstar.stepLaw x (π' x)) ∂(Mstar.contextLaw π h).toMeasure ∧
+      ∃ f ∈ {f | Measurable f ∧ ∀ z, |f z| ≤ 1}, ∀ x, misfitAt Mstar M' π' f x =
+        2 * MathlibExt.Probability.TotalVariationDistance.totalVariationDist
+          (M'.stepLaw x (π' x)) (Mstar.stepLaw x (π' x)) := by
   open MathlibExt.Probability.TotalVariationDistance in
   set 𝓕 : Set (X × A × ℝ × X → ℝ) := {f | Measurable f ∧ ∀ z, |f z| ≤ 1} with h𝓕
   set T : X → ℝ := fun x =>
@@ -687,6 +701,9 @@ theorem witnessedMisfit_eq_integral_totalVariationDist [Countable X] [Measurable
       hf.1.comp (measurable_const.prodMk (measurable_const.prodMk
         (measurable_fst.prodMk measurable_snd)))
     exact integral_sub_integral_le_two_mul_totalVariationDist hmeas fun z => hf.2 _
+  -- The test function `1 - 2 · 1_{s(x, a)}(r, x')`, with a Hahn set `s(x, a)` chosen separately
+  -- at each pair `(x, a)`, attains the bound at every context; it is measurable as the contexts
+  -- and the actions are countable.
   choose s hs using fun x a => exists_isHahnDecomposition (M'.stepLaw x a) (Mstar.stepLaw x a)
   set fstar : X × A × ℝ × X → ℝ := fun p => 1 - 2 * (s p.1 p.2.1).indicator 1 p.2.2
     with hfstar
@@ -710,7 +727,7 @@ theorem witnessedMisfit_eq_integral_totalVariationDist [Countable X] [Measurable
   have hmisint : ∀ f ∈ 𝓕, Integrable (misfitAt Mstar M' π' f)
       (Mstar.contextLaw π h).toMeasure := fun f hf =>
     integrable_of_abs_le (abs_misfitAt_le Mstar M' π' hf.2) _
-  refine ⟨le_antisymm ?_ ?_, ?_⟩
+  refine ⟨le_antisymm ?_ ?_, ?_, ⟨fstar, hfstar_mem, heq⟩⟩
   · exact iSup₂_le fun f hf =>
       EReal.coe_le_coe_iff.mpr (integral_mono (hmisint f hf) hTint (hle f hf))
   · refine le_iSup₂_of_le fstar hfstar_mem (EReal.coe_le_coe_iff.mpr (le_of_eq ?_))
@@ -746,7 +763,7 @@ instance [Countable X] [MeasurableSpace A] [MeasurableSingletonClass A] [Countab
   unfold jointLaw
   infer_instance
 
-/-- **Witnessed model misfit as an integral probability metric between two joint laws.** Let
+/-- **Witnessed model misfit as a one-sided discrepancy between two joint laws.** Let
 $M^\star$ (the true model) and $M'$ be models of a contextual decision process on a countable set
 of contexts $\mathcal{X}$ with measurable singletons and a countable set of actions
 $\mathcal{A}$ with measurable singletons, let $\pi, \pi' : \mathcal{X} \to \mathcal{A}$ be
@@ -761,13 +778,17 @@ bounded, the witnessed model misfit is
 $$
 \mathcal{W} = \sup_{f \in \mathcal{F}} \big( \mathbb{E}_{J'} f - \mathbb{E}_{J^\star} f \big),
 $$
-the integral probability metric between $J'$ and $J^\star$ defined by $\mathcal{F}$, taken in
-$[-\infty, \infty]$.
+the supremum of the signed differences, a one-sided discrepancy between $J'$ and $J^\star$, taken
+in $[-\infty, \infty]$. When $\mathcal{F}$ is symmetric ($f \in \mathcal{F} \Rightarrow
+-f \in \mathcal{F}$), it is also
+$\sup_{f \in \mathcal{F}} |\mathbb{E}_{J'} f - \mathbb{E}_{J^\star} f|$, for nonempty
+$\mathcal{F}$ the integral probability metric between $J'$ and $J^\star$ defined by
+$\mathcal{F}$.
 
 Source: W. Sun, N. Jiang, A. Krishnamurthy, A. Agarwal and J. Langford, *Model-based RL in
 Contextual Decision Processes: PAC bounds and Exponential Improvements over Model-free
-Approaches*, COLT 2019, PMLR 99:2898–2933; arXiv:1811.08540v3, Section 4, the paragraph after
-Definition 3. -/
+Approaches*, COLT 2019, PMLR 99:2898–2933; arXiv:1811.08540v3, Section 4: the integral
+probability metrics of symmetric classes and the paragraph after Definition 3. -/
 theorem witnessedMisfit_eq_iSup_jointLaw [Countable X] [MeasurableSpace A]
     [MeasurableSingletonClass A] [Countable A]
     {𝓕 : Set (X × A × ℝ × X → ℝ)} (h𝓕 : ∀ f ∈ 𝓕, Measurable f ∧ ∃ C, ∀ z, |f z| ≤ C) :
@@ -777,34 +798,58 @@ theorem witnessedMisfit_eq_iSup_jointLaw [Countable X] [MeasurableSpace A]
         ((Mstar.contextLaw π h).map fun x => (x, π' x)).toMeasure ∧
       witnessedMisfit Mstar π π' M' h 𝓕 = ⨆ f ∈ 𝓕,
         ((∫ p, f (p.1.1, p.1.2, p.2.1, p.2.2) ∂jointLaw Mstar π π' M' h -
-          ∫ p, f (p.1.1, p.1.2, p.2.1, p.2.2) ∂jointLaw Mstar π π' Mstar h : ℝ) : EReal) := by
-  refine ⟨Measure.fst_compProd _ _, Measure.fst_compProd _ _, ?_⟩
-  refine iSup_congr fun f => iSup_congr fun hf => ?_
-  obtain ⟨hmeas, C, hC⟩ := h𝓕 f hf
-  have hinner : ∀ M : ContextualDecisionProcess X A level, ∀ x,
-      |∫ z, f (x, π' x, z.1, z.2) ∂M.stepLaw x (π' x)| ≤ C := fun M x => by
-    have := norm_integral_le_of_norm_le_const (μ := M.stepLaw x (π' x))
-      (f := fun z => f (x, π' x, z.1, z.2)) (C := C)
-      (Filter.Eventually.of_forall fun z => by simpa [Real.norm_eq_abs] using hC _)
-    simpa [Real.norm_eq_abs] using this
-  have key : ∀ M : ContextualDecisionProcess X A level,
-      ∫ p, f (p.1.1, p.1.2, p.2.1, p.2.2) ∂jointLaw Mstar π π' M h =
-        ∫ x, ∫ z, f (x, π' x, z.1, z.2) ∂M.stepLaw x (π' x) ∂(Mstar.contextLaw π h).toMeasure := by
-    intro M
-    have hgm : Measurable fun p : (X × A) × (ℝ × X) => f (p.1.1, p.1.2, p.2.1, p.2.2) :=
-      hmeas.comp (by fun_prop)
-    have hint : Integrable (fun p : (X × A) × (ℝ × X) => f (p.1.1, p.1.2, p.2.1, p.2.2))
-        (jointLaw Mstar π π' M h) :=
-      Integrable.of_bound hgm.aestronglyMeasurable C
-        (Filter.Eventually.of_forall fun p => by simpa [Real.norm_eq_abs] using hC _)
-    rw [jointLaw, Measure.integral_compProd hint,
-      ← PMF.toMeasure_map (fun x : X => (x, π' x)) _ Measurable.of_discrete,
-      integral_map Measurable.of_discrete.aemeasurable
-        Measurable.of_discrete.aestronglyMeasurable]
+          ∫ p, f (p.1.1, p.1.2, p.2.1, p.2.2) ∂jointLaw Mstar π π' Mstar h : ℝ) : EReal) ∧
+      ((∀ f ∈ 𝓕, -f ∈ 𝓕) → witnessedMisfit Mstar π π' M' h 𝓕 = ⨆ f ∈ 𝓕,
+        ((|∫ p, f (p.1.1, p.1.2, p.2.1, p.2.2) ∂jointLaw Mstar π π' M' h -
+          ∫ p, f (p.1.1, p.1.2, p.2.1, p.2.2) ∂jointLaw Mstar π π' Mstar h| : ℝ) : EReal)) := by
+  have hsigned : witnessedMisfit Mstar π π' M' h 𝓕 = ⨆ f ∈ 𝓕,
+      ((∫ p, f (p.1.1, p.1.2, p.2.1, p.2.2) ∂jointLaw Mstar π π' M' h -
+        ∫ p, f (p.1.1, p.1.2, p.2.1, p.2.2) ∂jointLaw Mstar π π' Mstar h : ℝ) : EReal) := by
+    refine iSup_congr fun f => iSup_congr fun hf => ?_
+    obtain ⟨hmeas, C, hC⟩ := h𝓕 f hf
+    have hinner : ∀ M : ContextualDecisionProcess X A level, ∀ x,
+        |∫ z, f (x, π' x, z.1, z.2) ∂M.stepLaw x (π' x)| ≤ C := fun M x => by
+      have := norm_integral_le_of_norm_le_const (μ := M.stepLaw x (π' x))
+        (f := fun z => f (x, π' x, z.1, z.2)) (C := C)
+        (Filter.Eventually.of_forall fun z => by simpa [Real.norm_eq_abs] using hC _)
+      simpa [Real.norm_eq_abs] using this
+    have key : ∀ M : ContextualDecisionProcess X A level,
+        ∫ p, f (p.1.1, p.1.2, p.2.1, p.2.2) ∂jointLaw Mstar π π' M h =
+          ∫ x, ∫ z, f (x, π' x, z.1, z.2) ∂M.stepLaw x (π' x)
+            ∂(Mstar.contextLaw π h).toMeasure := by
+      intro M
+      have hgm : Measurable fun p : (X × A) × (ℝ × X) => f (p.1.1, p.1.2, p.2.1, p.2.2) :=
+        hmeas.comp (by fun_prop)
+      have hint : Integrable (fun p : (X × A) × (ℝ × X) => f (p.1.1, p.1.2, p.2.1, p.2.2))
+          (jointLaw Mstar π π' M h) :=
+        Integrable.of_bound hgm.aestronglyMeasurable C
+          (Filter.Eventually.of_forall fun p => by simpa [Real.norm_eq_abs] using hC _)
+      rw [jointLaw, Measure.integral_compProd hint,
+        ← PMF.toMeasure_map (fun x : X => (x, π' x)) _ Measurable.of_discrete,
+        integral_map Measurable.of_discrete.aemeasurable
+          Measurable.of_discrete.aestronglyMeasurable]
+      rfl
+    rw [key, key, ← integral_sub (integrable_of_abs_le (hinner M') _)
+      (integrable_of_abs_le (hinner Mstar) _)]
     rfl
-  rw [key, key, ← integral_sub (integrable_of_abs_le (hinner M') _)
-    (integrable_of_abs_le (hinner Mstar) _)]
-  rfl
+  refine ⟨Measure.fst_compProd _ _, Measure.fst_compProd _ _, hsigned, fun hsymm => ?_⟩
+  -- For a symmetric class, the signed difference of `-f` is minus that of `f`.
+  have hneg : ∀ f : X × A × ℝ × X → ℝ,
+      (∫ p, (-f) (p.1.1, p.1.2, p.2.1, p.2.2) ∂jointLaw Mstar π π' M' h -
+        ∫ p, (-f) (p.1.1, p.1.2, p.2.1, p.2.2) ∂jointLaw Mstar π π' Mstar h) =
+      -(∫ p, f (p.1.1, p.1.2, p.2.1, p.2.2) ∂jointLaw Mstar π π' M' h -
+        ∫ p, f (p.1.1, p.1.2, p.2.1, p.2.2) ∂jointLaw Mstar π π' Mstar h) := fun f => by
+    simp only [Pi.neg_apply, integral_neg]
+    ring
+  rw [hsigned]
+  refine le_antisymm (iSup₂_mono fun f _ => EReal.coe_le_coe_iff.mpr (le_abs_self _)) ?_
+  refine iSup₂_le fun f hf => ?_
+  rcases le_total 0 (∫ p, f (p.1.1, p.1.2, p.2.1, p.2.2) ∂jointLaw Mstar π π' M' h -
+      ∫ p, f (p.1.1, p.1.2, p.2.1, p.2.2) ∂jointLaw Mstar π π' Mstar h) with h0 | h0
+  · rw [abs_of_nonneg h0]
+    exact le_iSup₂_of_le f hf le_rfl
+  · rw [abs_of_nonpos h0, ← hneg]
+    exact le_iSup₂_of_le (-f) (hsymm f hf) le_rfl
 
 /-- **Witnessed model misfit is at most the average of per-context suprema.** Let $M^\star$ (the
 true model) and $M'$ be models of a contextual decision process on a countable set of contexts
