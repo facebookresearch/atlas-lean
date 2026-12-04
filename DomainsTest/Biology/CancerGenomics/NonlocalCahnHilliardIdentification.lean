@@ -23,8 +23,10 @@ quadratic potential and zero proliferation profile on the unit disc satisfies th
 assumptions, with `ε₀ = 1/4` for `C₀ = 2`; a nonzero constant state (zero phase field, nutrient
 `1`, chemical potential `-1/2`) solves the state system for the admissible control
 `(1, 1/2, 0, 1)`, with trivial linearized and adjoint solutions (zero increment, zero targets);
-and a weak derivative witness that is not locally integrable is rejected. The constant state has
-no phase-field dynamics: it witnesses satisfiability, not the identification theory.
+and a weak derivative witness that is not locally integrable is rejected. The norm of the state
+space vanishes at zero and is finite on constant states, and the constant kernel `J ≡ 1` is
+admissible. The constant state has no phase-field dynamics: it witnesses satisfiability, not the
+identification theory.
 -/
 
 open MeasureTheory Set Filter Topology
@@ -38,7 +40,7 @@ open Domains.Biology.CancerGenomics.NonlocalCahnHilliardIdentification
 namespace DomainsTest.Biology.CancerGenomics.NonlocalCahnHilliardIdentification
 
 /-- The test model: the unit disc, `T = 1`, `J = 0`, `ℓ = ∞`, `F(r) = r²`, `f = 0`,
-`A = B = 0`, `σS = 0` and unit bounds for the controls. -/
+`A = B = 0`, `σS = 0`, unit bounds for `P`, `χ` and `C`, and `ηmax = 0`. -/
 noncomputable def M0 : ModelData 2 where
   Ω := Metric.ball 0 1
   T := 1
@@ -66,22 +68,9 @@ theorem volume_cyl_ne_top : volume (cyl M0.Ω M0.T) ≠ ⊤ := by
   rw [Measure.volume_eq_prod, Measure.prod_prod]
   exact ENNReal.mul_ne_top (by simp) measure_ball_lt_top.ne
 
-theorem isSmoothBoundedDomain_ball : IsSmoothBoundedDomain (Metric.ball (0 : E 2) 1) := by
-  refine ⟨Metric.isOpen_ball, (convex_ball 0 1).isConnected (Metric.nonempty_ball.mpr one_pos),
-    Metric.isBounded_ball, fun x => ‖x‖ ^ 2 - 1, (contDiff_norm_sq ℝ).sub contDiff_const, ?_, ?_⟩
-  · ext x
-    simp only [Metric.mem_ball, dist_zero_right, mem_ofPred_eq, sub_neg]
-    exact (sq_lt_one_iff₀ (norm_nonneg x)).symm
-  · intro x hx h0
-    have hd : HasFDerivAt (fun y : E 2 => ‖y‖ ^ 2 - 1) (2 • innerSL ℝ x) x :=
-      ((hasStrictFDerivAt_norm_sq x).hasFDerivAt).sub_const 1
-    have h1 := congrArg (fun L => L x) (hd.fderiv.symm.trans h0)
-    have hx1 : ‖x‖ ^ 2 = 1 := by linarith
-    simp [hx1] at h1
-
 theorem assumptions_M0 : Assumptions M0 where
   dim := Or.inl rfl
-  domain := isSmoothBoundedDomain_ball
+  domain := MathlibExt.Analysis.PDE.NeumannCylinder.isSmoothBoundedDomain_ball
   T_pos := one_pos
   A_nonneg := le_rfl
   B_nonneg := le_rfl
@@ -256,6 +245,70 @@ example : viLhs c0 S0 adj0 (0, 0, 0, 0) = -9 / 4 := by
 example : (0, 0, 0, 0) ∈ Uad M0 := zero_mem_Uad assumptions_M0
 
 example : 0 < epsZero M0 2 := epsZero_pos M0 two_pos
+
+/-- The norm of the state space vanishes at zero; this exercises each component norm
+(`h1L2Norm`, `linfH1Norm`, `linfL2Norm`, `l2H1Norm`). -/
+theorem xNorm_zero : xNorm M0.Ω M0.T 0 0 0 = 0 := by
+  have hP := isForwardPrimitive_const (T := M0.T) volume_Ω_ne_top volume_cyl_ne_top 0
+  have hD : ∀ i : Fin 2, IsWeakSpacePartial M0.Ω M0.T i (fun _ _ => (0 : ℝ)) (fun _ _ => 0) :=
+    fun i => isWeakSpacePartial_const volume_cyl_ne_top i 0
+  have h1 : h1L2Norm M0.Ω M0.T 0 ≤ 0 :=
+    iInf₂_le_of_le (fun _ => (0 : ℝ)) (fun _ _ => (0 : ℝ)) (iInf_le_of_le hP (by simp))
+  have h2 : linfL2Norm M0.Ω M0.T 0 ≤ 0 :=
+    iInf_le_of_le (by simp only [Pi.zero_apply]; exact aestronglyMeasurable_const)
+      (essSup_le_of_ae_le 0 (ae_of_all _ fun t => by simp [sliceNorm]))
+  have h3 : linfH1Norm M0.Ω M0.T 0 ≤ 0 :=
+    iInf₂_le_of_le (fun _ _ _ => (0 : ℝ)) hD
+      (essSup_le_of_ae_le 0 (ae_of_all _ fun t => by simp [sliceNorm]))
+  have h4 : l2H1Norm M0.Ω M0.T 0 ≤ 0 :=
+    iInf₂_le_of_le (fun _ _ _ => (0 : ℝ)) hD (by simp)
+  simp [xNorm, nonpos_iff_eq_zero.mp h1, nonpos_iff_eq_zero.mp h2, nonpos_iff_eq_zero.mp h3,
+    nonpos_iff_eq_zero.mp h4]
+
+/-- The norm of the state space is finite on constant triples. -/
+theorem xNorm_const_lt_top (a b c : ℝ) :
+    xNorm M0.Ω M0.T (fun _ _ => a) (fun _ _ => b) (fun _ _ => c) < ⊤ := by
+  have : IsFiniteMeasure (volume.restrict M0.Ω) := isFiniteMeasure_restrict.mpr volume_Ω_ne_top
+  have : IsFiniteMeasure (volume.restrict (cyl M0.Ω M0.T)) :=
+    isFiniteMeasure_restrict.mpr volume_cyl_ne_top
+  have hQ : ∀ k : ℝ, eLpNorm (fun _ : ℝ × E 2 => k) 2 (volume.restrict (cyl M0.Ω M0.T)) < ⊤ :=
+    fun k => (memLp_const k).eLpNorm_lt_top
+  have hΩ : ∀ k : ℝ, eLpNorm (fun _ : E 2 => k) 2 (volume.restrict M0.Ω) < ⊤ :=
+    fun k => (memLp_const k).eLpNorm_lt_top
+  have hD : ∀ (k : ℝ) (i : Fin 2),
+      IsWeakSpacePartial M0.Ω M0.T i (fun _ _ => k) (fun _ _ => 0) :=
+    fun k i => isWeakSpacePartial_const volume_cyl_ne_top i k
+  have h1 : ∀ k : ℝ, h1L2Norm M0.Ω M0.T (fun _ _ => k) < ⊤ := fun k =>
+    lt_of_le_of_lt (iInf₂_le_of_le (fun _ => k) (fun _ _ => (0 : ℝ))
+      (iInf_le_of_le (isForwardPrimitive_const volume_Ω_ne_top volume_cyl_ne_top k) le_rfl))
+      (ENNReal.add_lt_top.mpr ⟨hQ k, hQ 0⟩)
+  have h2 : ∀ k : ℝ, linfL2Norm M0.Ω M0.T (fun _ _ => k) < ⊤ := fun k =>
+    lt_of_le_of_lt (iInf_le_of_le aestronglyMeasurable_const
+      (essSup_le_of_ae_le (eLpNorm (fun _ : E 2 => k) 2 (volume.restrict M0.Ω))
+        (ae_of_all _ fun t => le_rfl))) (hΩ k)
+  have h3 : ∀ k : ℝ, linfH1Norm M0.Ω M0.T (fun _ _ => k) < ⊤ := fun k =>
+    lt_of_le_of_lt (iInf₂_le_of_le (fun _ _ _ => (0 : ℝ)) (hD k)
+      (essSup_le_of_ae_le (eLpNorm (fun _ : E 2 => k) 2 (volume.restrict M0.Ω))
+        (ae_of_all _ fun t => by simp [sliceNorm]))) (hΩ k)
+  have h4 : ∀ k : ℝ, l2H1Norm M0.Ω M0.T (fun _ _ => k) < ⊤ := fun k =>
+    lt_of_le_of_lt (iInf₂_le_of_le (fun _ _ _ => (0 : ℝ)) (hD k) (by simp)) (hQ k)
+  simp only [xNorm, ENNReal.add_lt_top]
+  exact ⟨⟨⟨⟨⟨h1 a, h3 a⟩, h2 b⟩, h4 b⟩, h2 c⟩, h4 c⟩
+
+example : xNorm M0.Ω M0.T S0.φ S0.μ S0.σ < ⊤ :=
+  xNorm_const_lt_top 0 _ 1
+
+/-- The constant kernel `J ≡ 1` is admissible (with `J̃ ≡ 1`, `R₀ = 1` and `C_d = 1`). -/
+theorem isAdmissibleKernel_one : IsAdmissibleKernel (fun _ : E 2 => (1 : ℝ)) := by
+  refine ⟨contDiffOn_const, fun _ => 1, antitoneOn_const, fun _ _ => rfl,
+    ⟨1, one_pos, Or.inl ?_, Or.inl ?_⟩, 1, one_pos, fun x _ => ?_⟩
+  · simp only [deriv_const']
+    exact monotoneOn_const
+  · simp only [deriv_const, zero_div]
+    exact monotoneOn_const
+  · rw [iteratedFDeriv_const_of_ne (by norm_num : (3 : ℕ) ≠ 0)]
+    simp only [Pi.zero_apply, norm_zero]
+    positivity
 
 /-- A witness that is not locally integrable on `Q` is never a weak spatial derivative, whatever
 the integral identity gives. -/

@@ -59,19 +59,21 @@ solution `S̄`:
 4. **Fréchet differentiability.** For every `δ > 0` there is `ρ > 0` such that, for every `h` with
    `‖h‖ < ρ` and `ū + h ∈ U_ad`, every strong solution `S` for `ū + h` and every linearized
    solution `L` for `h` satisfy `‖S - S̄ - L‖_X ≤ δ ‖h‖` (`xNorm` of the three remainders): the
-   control-to-state map `ℝ⁴ → X` is Fréchet differentiable within `U_ad` at `ū`, with derivative
+   control-to-state map `U_ad → X` is Fréchet differentiable within `U_ad` at `ū`, with derivative
    `h ↦ (ξ, ν, ζ)`.
 5. **Adjoint system.** The adjoint system for `S̄` and `c` has a solution, and any two agree a.e.
    on `Q`.
 6. **First-order condition.** If `S̄` is optimal, then every adjoint solution `(p, q, r)` for `S̄`
    satisfies the variational inequality `viLhs c S̄ (p, q, r) v ≥ 0` for every `v ∈ U_ad`.
 
-The norm `‖·‖_X` is the sup norm of `ℝ⁴` on the increments and an equivalent norm of `X` on the
-remainders, which does not change Fréchet differentiability.
+`‖h‖` is the sup norm of `ℝ⁴` and `‖·‖_X` (`xNorm`) an equivalent norm of `X`, which does not
+change Fréchet differentiability.
 
-Source: Rocca–Scarpa–Signori, arXiv:2009.11159, Theorem 2.2 (well-posedness, citing Scarpa and
-Signori), Theorem 3.1 (minimizer), Theorems 3.2 and 3.3 (linearized system and Fréchet
-differentiability), Theorem 3.4 (adjoint system) and Theorem 3.6 (variational inequality (3.77)).
+Source: Rocca–Scarpa–Signori, arXiv:2009.11159, the case `ηmax = 0` of Theorems 2.2, 3.1, 3.2,
+3.3, 3.4 and 3.6, with Fréchet differentiability relative to `U_ad`: Theorem 2.2 (well-posedness,
+citing Scarpa and Signori), Theorem 3.1 (minimizer), Theorems 3.2 and 3.3 (linearized system and
+Fréchet differentiability), Theorem 3.4 (adjoint system) and Theorem 3.6 (variational inequality
+(3.77)).
 -/
 public theorem_wanted nonlocalCahnHilliard_parameterIdentification {d : ℕ} (M : ModelData d)
     (c : CostData d) (hM : Assumptions M) (hη : M.ηmax = 0) (hc : c.Admissible M) {C₀ : ℝ}

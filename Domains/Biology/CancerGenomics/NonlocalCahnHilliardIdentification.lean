@@ -15,7 +15,7 @@ public import Mathlib.MeasureTheory.Function.EssSup
 public import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
 public import Mathlib.MeasureTheory.Integral.Prod
 public import Mathlib.Topology.MetricSpace.Bounded
-public import MathlibExt.Analysis.PDE.PoissonDirichlet
+public import MathlibExt.Analysis.PDE.NeumannCylinder
 import Mathlib.Analysis.Calculus.LineDeriv.IntegrationByParts
 import Mathlib.MeasureTheory.Measure.Haar.InnerProductSpace
 import Mathlib.MeasureTheory.Measure.Lebesgue.EqHaar
@@ -37,9 +37,10 @@ with `(J * v)(x) = ∫_Ω J(x - y) v(y) dy`, `a = J * 1`, homogeneous Neumann co
 `∂ₙμ = η ∂ₙφ = ∂ₙσ = 0` and initial data `(μ₀, φ₀, σ₀)`. The parameters range over the box
 `U_ad = [0, P_max] × [0, χ_max] × [0, η_max] × [0, C_max]` and minimize a tracking functional.
 
-This file defines the data, the standing assumptions A1–A7 and C1–C4, the strong solutions of
-the state system, the linearized and adjoint systems, the cost functional and the norm of the
-state space `X`, and proves elementary properties of the admissible box, the cost and the
+This file defines the data, the standing assumptions A1–A7 and C1–C4 (with smooth bounded domains
+in the sense of `MathlibExt.Analysis.PDE.NeumannCylinder.IsSmoothBoundedDomain`), the strong
+solutions of the state system, the linearized and adjoint systems, the cost functional and the norm
+of the state space `X`, and proves elementary properties of the admissible box, the cost and the
 nonlocal term, together with the trivial solutions of the linearized and adjoint systems.
 
 ## Conventions
@@ -86,16 +87,7 @@ open MathlibExt.Analysis.PDE.EllipticRegularityWanted (IsWeakPartialDerivOn MemH
 
 variable {d : ℕ}
 
-/-! ## Domains, test functions and function spaces -/
-
-/-- **Smooth bounded domain.** `Ω ⊆ ℝᵈ` is open, connected and bounded, and has a global `C^∞`
-defining function: some `ρ : ℝᵈ → ℝ` of class `C^∞` with `Ω = {ρ < 0}` and `Dρ(x) ≠ 0` whenever
-`ρ x = 0`. Smoothness is `ContDiff ℝ ∞`, not the analytic `ContDiff ℝ ⊤`.
-
-Source: Rocca–Scarpa–Signori, arXiv:2009.11159, Section 2.1 ("smooth bounded domain"). -/
-def IsSmoothBoundedDomain (Ω : Set (E d)) : Prop :=
-  IsOpen Ω ∧ IsConnected Ω ∧ Bornology.IsBounded Ω ∧
-    ∃ ρ : E d → ℝ, ContDiff ℝ ∞ ρ ∧ Ω = {x | ρ x < 0} ∧ ∀ x, ρ x = 0 → fderiv ℝ ρ x ≠ 0
+/-! ## Test functions and function spaces -/
 
 /-- **Space-time cylinder.** `cyl Ω T = (0, T) × Ω ⊆ ℝ × ℝᵈ`, the set `Q` of the source.
 
@@ -332,7 +324,8 @@ noncomputable def epsZero (M : ModelData d) (C₀ : ℝ) : ℝ :=
       (if aUpper M + bUpper M = 0 then 1 / (4 * caConst M)
         else 2 * C₀ / (3 * (aUpper M + bUpper M) ^ 2)))
 
-/-- **Standing assumptions.** `d ∈ {2, 3}`; `Ω` is a smooth bounded domain and `T > 0`;
+/-- **Standing assumptions.** `d ∈ {2, 3}`; `Ω` is a smooth bounded domain
+(`NeumannCylinder.IsSmoothBoundedDomain`) and `T > 0`;
 A1: `A, B, Pmax, χmax, ηmax, Cmax ≥ 0`; A2: `f ≥ 0` is bounded and Lipschitz; A3:
 `σS ∈ L^∞(Q)` with `0 ≤ σS ≤ 1` a.e. in `Q`; A4: `0 < ℓ`, `F` is `C⁴` and nonnegative on
 `(-ℓ, ℓ)`, `F'(0) = 0`, and `F'(r) - χmax ηmax r → ±∞` as `r → ±ℓ` from inside; A5: `J` is locally
@@ -344,7 +337,7 @@ A7: `J ∈ W^{2,1}(B_R)` with `R = diam Ω`, or `J` is admissible. The convexity
 Source: Rocca–Scarpa–Signori, arXiv:2009.11159, Section 2.1, assumptions A1–A5 and A7. -/
 structure Assumptions (M : ModelData d) : Prop where
   dim : d = 2 ∨ d = 3
-  domain : IsSmoothBoundedDomain M.Ω
+  domain : MathlibExt.Analysis.PDE.NeumannCylinder.IsSmoothBoundedDomain M.Ω
   T_pos : 0 < M.T
   A_nonneg : 0 ≤ M.A
   B_nonneg : 0 ≤ M.B
