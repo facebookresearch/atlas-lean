@@ -25,3 +25,5 @@ abstract tangent categories under
 - [Principal connections](principal-connections/README.md)
 
 - [Sprays and exponential maps](sprays-and-exponential-maps/README.md)
+
+- [Pseudo-Riemannian metrics](pseudo-riemannian-metrics/README.md)
