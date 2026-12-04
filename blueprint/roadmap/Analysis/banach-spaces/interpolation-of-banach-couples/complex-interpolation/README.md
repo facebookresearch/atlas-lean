@@ -14,6 +14,9 @@ transfers the two endpoint bounds to evaluation inside the strip.
 
 ## Statements
 
+- [Exactness of complex interpolation](interpolated-operator-bound.md)
+- [Calderón’s strip-function space](strip-function-space.md) defines the function space used to interpolate.
+- [Complex interpolation spaces](interpolation-space.md) defines the evaluation quotient and its norm.
 - [Hadamard three-lines inequality](three-lines.md) controls evaluation from the two boundary bounds.
 
 ## Sources
