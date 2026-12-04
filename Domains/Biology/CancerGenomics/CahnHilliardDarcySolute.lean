@@ -26,8 +26,9 @@ system
 
 with `∂ₙφ = 0`, `σ = 1` on `Γ`, `φ(0) = φ₀`, source terms `Γ_v = b_v(φ) σ + f_v(φ)`,
 `Γ_φ = b_φ(φ) σ + f_φ(φ)`, and three closures of Darcy's law: a Dirichlet condition `q = 0` for
-the pressure `q` in `v = -K (∇q + φ ∇(μ + χσ))`, and a Robin condition `K ∂ₙp = a (g - p)` for the
-pressure `p` in `v = -K (∇p - (μ + χσ) ∇φ)`, with `μ = 0` or `∂ₙμ = 0` on `Γ`.
+the pressure `q` in `v = -K (∇q + φ ∇(μ + χσ))`, with `m(φ) ∂ₙμ = φ v · n` on `Γ`, and a Robin
+condition `K ∂ₙp = a (g - p)` for the pressure `p` in `v = -K (∇p - (μ + χσ) ∇φ)`, with `μ = 0`
+or `∂ₙμ = 0` on `Γ`.
 
 This module defines the data of the model, Assumption 2.1, the spaces the weak formulation uses
 (time-dependent Sobolev classes, weak time derivatives with values in a dual space, traces on the
@@ -75,7 +76,8 @@ variable {d : ℕ}
 `r > 0` and `ρ ∈ C³(ℝᵈ)` with `Dρ(x₀) ≠ 0` and `Ω ∩ B(x₀, r) = {x ∈ B(x₀, r) : ρ(x) < 0}`
 (the local defining-function description of a `C³` boundary).
 
-Source: H. Garcke, K. F. Lam, arXiv:1611.00234v2, Assumption 2.1 (A1), "a bounded domain with
+Source: H. Garcke, K. F. Lam, *On a Cahn–Hilliard–Darcy system for tumour growth with solution
+dependent source terms*, arXiv:1611.00234v2 (2018), Assumption 2.1 (A1), "a bounded domain with
 `C³`-boundary". -/
 def IsBoundedC3Domain (Ω : Set (E d)) : Prop :=
   IsOpen Ω ∧ IsConnected Ω ∧ Bornology.IsBounded Ω ∧
@@ -96,14 +98,16 @@ noncomputable def surfaceMeasure (Ω : Set (E d)) : Measure (E d) :=
 /-- **Space-time measure.** Lebesgue measure on the cylinder `Q = (0, T) × Ω`, as the product of
 the restrictions of Lebesgue measure to `(0, T)` and to `Ω`.
 
-Source: H. Garcke, K. F. Lam, arXiv:1611.00234v2, Section 1 (`Q := Ω × (0, T)`). -/
+Source: H. Garcke, K. F. Lam, *On a Cahn–Hilliard–Darcy system for tumour growth with solution
+dependent source terms*, arXiv:1611.00234v2 (2018), Section 1 (`Q := Ω × (0, T)`). -/
 noncomputable def spaceTimeMeasure (Ω : Set (E d)) (T : ℝ) : Measure (ℝ × E d) :=
   (volume.restrict (Ioo 0 T)).prod (volume.restrict Ω)
 
 /-- **Lateral measure.** The product of Lebesgue measure on `(0, T)` and `surfaceMeasure Ω`, a
 measure on `Σ = (0, T) × ∂Ω`.
 
-Source: H. Garcke, K. F. Lam, arXiv:1611.00234v2, Section 1 (`Σ := Γ × (0, T)`). -/
+Source: H. Garcke, K. F. Lam, *On a Cahn–Hilliard–Darcy system for tumour growth with solution
+dependent source terms*, arXiv:1611.00234v2 (2018), Section 1 (`Σ := Γ × (0, T)`). -/
 noncomputable def lateralMeasure (Ω : Set (E d)) (T : ℝ) : Measure (ℝ × E d) :=
   (volume.restrict (Ioo 0 T)).prod (surfaceMeasure Ω)
 
@@ -145,7 +149,8 @@ def IsTraceOn (Ω : Set (E d)) (u τ : E d → ℝ) : Prop :=
 
 /-- **Integrable with vanishing integral.** `F` is integrable on `Ω` and `∫_Ω F = 0`.
 
-Source: H. Garcke, K. F. Lam, arXiv:1611.00234v2, Definition 2.1, the identities (2.1b)–(2.1e),
+Source: H. Garcke, K. F. Lam, *On a Cahn–Hilliard–Darcy system for tumour growth with solution
+dependent source terms*, arXiv:1611.00234v2 (2018), Definition 2.1, the identities (2.1b)–(2.1e),
 each of the form `0 = ∫_Ω F`. -/
 def IntegralVanishesOn (Ω : Set (E d)) (F : E d → ℝ) : Prop :=
   IntegrableOn F Ω ∧ ∫ x in Ω, F x = 0
@@ -158,8 +163,9 @@ a.e. strongly measurable on `Q` (as a function of `(t, x)`); for a.e. `t ∈ (0,
 `|α| ≤ k`, `D α t ∈ L²(Ω)` is the weak derivative `D^α (u t)` on `Ω`; and for every `|α| ≤ k`
 the function `t ↦ ‖D α t‖_{L²(Ω)}` lies in `L^p(0, T)`.
 
-Source: H. Garcke, K. F. Lam, arXiv:1611.00234v2, Definitions 2.1–2.3 (spaces
-`L^∞(0,T;H¹)`, `L²(0,T;H³)`, `L²(0,T;H¹)`, `L^{8/5}(0,T;H¹)`). -/
+Source: H. Garcke, K. F. Lam, *On a Cahn–Hilliard–Darcy system for tumour growth with solution
+dependent source terms*, arXiv:1611.00234v2 (2018), Definitions 2.1–2.3 (spaces `L^∞(0,T;H¹)`,
+`L²(0,T;H³)`, `L²(0,T;H¹)`, `L^{8/5}(0,T;H¹)`). -/
 def MemLpSobolevOn (p : ℝ≥0∞) (k : ℕ) (Ω : Set (E d)) (T : ℝ) (u : ℝ → E d → ℝ)
     (D : (Fin d → ℕ) → ℝ → E d → ℝ) : Prop :=
   D 0 = u ∧
@@ -172,13 +178,15 @@ def MemLpSobolevOn (p : ℝ≥0∞) (k : ℕ) (Ω : Set (E d)) (T : ℝ) (u : �
 
 /-- **Weak time derivative in `L^p(0, T; V*)`.** For a class `V` of test functions on `Ω`
 (`H¹(Ω)` or `H¹₀(Ω)`) and `w t ζ` the pairing `⟨∂ₜφ(t), ζ⟩`:
+
 1. for every `ζ ∈ V`, both `t ↦ ∫_Ω φ(t) ζ` and `t ↦ w t ζ` are integrable on `(0, T)`;
 2. there is `c ∈ L^p(0, T)` such that for a.e. `t` the map `w t` is additive and homogeneous on
    `V` and `|w t ζ| ≤ c(t) (∫_Ω ζ² + |G|²)^{1/2}` for every `ζ ∈ V` with weak gradient `G`;
 3. `∫₀ᵀ θ'(t) ∫_Ω φ(t) ζ dt = -∫₀ᵀ θ(t) w t ζ dt` for every `ζ ∈ V` and every
    `θ ∈ C_c^∞(ℝ)` with support in `(0, T)`.
 
-Source: H. Garcke, K. F. Lam, arXiv:1611.00234v2, Definitions 2.1–2.3 (`∂ₜφ` in
+Source: H. Garcke, K. F. Lam, *On a Cahn–Hilliard–Darcy system for tumour growth with solution
+dependent source terms*, arXiv:1611.00234v2 (2018), Definitions 2.1–2.3 (`∂ₜφ` in
 `L^{8/5}(0,T;(H¹)*)` and in `L^{8/5}(0,T;H^{-1})`). -/
 def IsDualTimeDeriv (Ω : Set (E d)) (T : ℝ) (V : (E d → ℝ) → Prop) (p : ℝ≥0∞)
     (φ : ℝ → E d → ℝ) (w : ℝ → (E d → ℝ) → ℝ) : Prop :=
@@ -197,7 +205,8 @@ def IsDualTimeDeriv (Ω : Set (E d)) (T : ℝ) (V : (E d → ℝ) → Prop) (p :
 /-- **Initial value in `C([0, T]; L²(Ω))`.** Every slice `φ t`, `t ∈ [0, T]`, lies in `L²(Ω)`,
 `t ↦ φ t` is continuous from `[0, T]` into `L²(Ω)`, and `φ 0 = φ₀` a.e. in `Ω`.
 
-Source: H. Garcke, K. F. Lam, arXiv:1611.00234v2, Section 2, paragraph after Theorem 2.3
+Source: H. Garcke, K. F. Lam, *On a Cahn–Hilliard–Darcy system for tumour growth with solution
+dependent source terms*, arXiv:1611.00234v2 (2018), Section 2, paragraph after Theorem 2.3
 (`φ ∈ C⁰([0,T];L²)`, so that `φ(0) = φ₀` makes sense). -/
 def AttainsInitialValue (Ω : Set (E d)) (T : ℝ) (φ : ℝ → E d → ℝ) (φ₀ : E d → ℝ) : Prop :=
   (∀ t ∈ Icc 0 T, MemLp (φ t) 2 (volume.restrict Ω)) ∧
@@ -212,8 +221,9 @@ def AttainsInitialValue (Ω : Set (E d)) (T : ℝ) (φ : ℝ → E d → ℝ) (�
 `m`, the interpolation function `h`, the potential `Ψ`, the source coefficients `b_v`, `b_φ`,
 `f_v`, `f_φ`, the boundary datum `g` on `Σ` and the initial phase field `φ₀`.
 
-Source: H. Garcke, K. F. Lam, arXiv:1611.00234v2, system (1.1), closures (1.2) and
-Assumption 2.1. -/
+Source: H. Garcke, K. F. Lam, *On a Cahn–Hilliard–Darcy system for tumour growth with solution
+dependent source terms*, arXiv:1611.00234v2 (2018), system (1.1), closures (1.2) and Assumption
+2.1. -/
 structure Data (d : ℕ) where
   /-- The spatial domain. -/
   Ω : Set (E d)
@@ -254,21 +264,24 @@ variable (D : Data d)
 
 /-- **Velocity source.** `Γ_v(φ, σ) = b_v(φ) σ + f_v(φ)`.
 
-Source: H. Garcke, K. F. Lam, arXiv:1611.00234v2, Assumption 2.1 (A4). -/
+Source: H. Garcke, K. F. Lam, *On a Cahn–Hilliard–Darcy system for tumour growth with solution
+dependent source terms*, arXiv:1611.00234v2 (2018), Assumption 2.1 (A4). -/
 def sourceVel (φ σ : ℝ) : ℝ := D.bv φ * σ + D.fv φ
 
 /-- **Phase-field source.** `Γ_φ(φ, σ) = b_φ(φ) σ + f_φ(φ)`.
 
-Source: H. Garcke, K. F. Lam, arXiv:1611.00234v2, Assumption 2.1 (A4). -/
+Source: H. Garcke, K. F. Lam, *On a Cahn–Hilliard–Darcy system for tumour growth with solution
+dependent source terms*, arXiv:1611.00234v2 (2018), Assumption 2.1 (A4). -/
 def sourcePhase (φ σ : ℝ) : ℝ := D.bφ φ * σ + D.fφ φ
 
-/-- **Assumption 2.1.** (A1) `d ∈ {2, 3}`, `Ω` is a bounded `C³` domain, `a, T, A, B, χ, K > 0`,
-`g ∈ L²(Σ)` and `φ₀ ∈ H¹(Ω)`; (A2) `m` is continuous with `0 < m₀ ≤ m ≤ m₁`, and `h` is
-continuous with `0 ≤ h ≤ 1`; (A3) `Ψ ∈ C²(ℝ)` is nonnegative and, for some `r ∈ [0, 2]` and
-positive `C₁, …, C₄`, `Ψ(s) ≥ C₁ s² - C₂`, `|Ψ''(s)| ≤ C₃ (1 + |s|^r)` and
+/-- **Hypotheses on the Cahn–Hilliard–Darcy data (Assumption 2.1).** (A1) `d ∈ {2, 3}`, `Ω` is a
+bounded `C³` domain, `a, T, A, B, χ, K > 0`, `g ∈ L²(Σ)` and `φ₀ ∈ H¹(Ω)`; (A2) `m` is continuous
+with `0 < m₀ ≤ m ≤ m₁`, and `h` is continuous with `0 ≤ h ≤ 1`; (A3) `Ψ ∈ C²(ℝ)` is nonnegative and,
+for some `r ∈ [0, 2]` and positive `C₁, …, C₄`, `Ψ(s) ≥ C₁ s² - C₂`, `|Ψ''(s)| ≤ C₃ (1 + |s|^r)` and
 `|Ψ'(s)| ≤ C₄ (1 + Ψ(s))` for all `s`; (A4) `b_v, b_φ, f_v, f_φ` are bounded and continuous.
 
-Source: H. Garcke, K. F. Lam, arXiv:1611.00234v2, Assumption 2.1. -/
+Source: H. Garcke, K. F. Lam, *On a Cahn–Hilliard–Darcy system for tumour growth with solution
+dependent source terms*, arXiv:1611.00234v2 (2018), Assumption 2.1. -/
 def SatisfiesAssumption : Prop :=
   (d = 2 ∨ d = 3) ∧ IsBoundedC3Domain D.Ω ∧
     0 < D.a ∧ 0 < D.T ∧ 0 < D.A ∧ 0 < D.B ∧ 0 < D.χ ∧ 0 < D.K ∧
@@ -285,13 +298,15 @@ def SatisfiesAssumption : Prop :=
 /-- **Common part of the weak formulations.** With derivative families `Dφ` of `φ` and `Dσ` of
 `σ - 1`: `φ ∈ L^∞(0,T;H¹) ∩ L²(0,T;H³)`; `v ∈ L²(Q)^d`; `σ - 1 ∈ L²(0,T;H¹₀)`;
 `φ(0) = φ₀` (`AttainsInitialValue`); `0 ≤ σ ≤ 1` a.e. in `Q`; and for a.e. `t ∈ (0, T)`
+
 * `0 = ∫_Ω (μ + χσ) ζ - A Ψ'(φ) ζ - B ∇φ · G` for every `ζ ∈ H¹(Ω)` with weak gradient `G`;
 * `0 = ∫_Ω ∇σ · G + h(φ) σ ξ` for every `ξ ∈ H¹₀(Ω)` with weak gradient `G`,
 
 where `∇φ = (Dφ (Pi.single i 1))ᵢ` and `∇σ = (Dσ (Pi.single i 1))ᵢ`, and each integrand is
 integrable on `Ω`.
 
-Source: H. Garcke, K. F. Lam, arXiv:1611.00234v2, Definitions 2.1–2.3 (regularity, (2.1b),
+Source: H. Garcke, K. F. Lam, *On a Cahn–Hilliard–Darcy system for tumour growth with solution
+dependent source terms*, arXiv:1611.00234v2 (2018), Definitions 2.1–2.3 (regularity, (2.1b),
 (2.1c)). -/
 def CommonPart (φ μ σ : ℝ → E d → ℝ) (v : Fin d → ℝ → E d → ℝ)
     (Dφ Dσ : (Fin d → ℕ) → ℝ → E d → ℝ) : Prop :=
@@ -311,13 +326,15 @@ def CommonPart (φ μ σ : ℝ → E d → ℝ) (v : Fin d → ℝ → E d → �
 /-- **Weak solution, Dirichlet closure.** `(φ, μ, σ, v, q)` satisfies `CommonPart` and, with
 derivative families `Dμ`, `Dq` and a pairing `w = ∂ₜφ`: `∂ₜφ ∈ L^{8/5}(0,T;(H¹)*)`;
 `μ ∈ L²(0,T;H¹)`; `q ∈ L^{8/5}(0,T;H¹₀)`; and for a.e. `t ∈ (0, T)`
+
 * `0 = ⟨∂ₜφ, ζ⟩ + ∫_Ω m(φ) ∇μ · G - φ v · G - Γ_φ(φ, σ) ζ` for `ζ ∈ H¹(Ω)` with gradient `G`;
 * `0 = ∫_Ω K ∇q · G - Γ_v(φ, σ) ξ + K φ ∇(μ + χσ) · G` for `ξ ∈ H¹₀(Ω)` with gradient `G`;
 * `0 = ∫_Ω (v + K ∇q + K φ ∇(μ + χσ)) · y` for `y ∈ L²(Ω)^d`,
 
 each integrand being integrable on `Ω`.
 
-Source: H. Garcke, K. F. Lam, arXiv:1611.00234v2, Definition 2.1, (2.1a)–(2.1e). -/
+Source: H. Garcke, K. F. Lam, *On a Cahn–Hilliard–Darcy system for tumour growth with solution
+dependent source terms*, arXiv:1611.00234v2 (2018), Definition 2.1, (2.1a)–(2.1e). -/
 def IsDirichletWeakSolution (φ μ σ q : ℝ → E d → ℝ) (v : Fin d → ℝ → E d → ℝ) : Prop :=
   ∃ (Dφ Dμ Dσ Dq : (Fin d → ℕ) → ℝ → E d → ℝ) (w : ℝ → (E d → ℝ) → ℝ),
     D.CommonPart φ μ σ v Dφ Dσ ∧ IsDualTimeDeriv D.Ω D.T (MemH1On D.Ω) (8 / 5) φ w ∧
@@ -340,12 +357,14 @@ def IsDirichletWeakSolution (φ μ σ q : ℝ → E d → ℝ) (v : Fin d → �
 
 /-- **Darcy identities with the Robin pressure condition.** For the pressure `p` with derivative
 family `Dp` and boundary trace `τp`, at time `t`:
+
 * `0 = ∫_Ω K ∇p · G - Γ_v(φ, σ) ζ - K (μ + χσ) ∇φ · G + ∫_{∂Ω} a (τp - g) τ` for every
   `ζ ∈ H¹(Ω)` with weak gradient `G` and trace `τ`, both integrands being integrable;
 * `0 = ∫_Ω (v + K ∇p - K (μ + χσ) ∇φ) · y` for every `y ∈ L²(Ω)^d`, the integrand being
   integrable.
 
-Source: H. Garcke, K. F. Lam, arXiv:1611.00234v2, Definition 2.2, (2.3b)–(2.3c). -/
+Source: H. Garcke, K. F. Lam, *On a Cahn–Hilliard–Darcy system for tumour growth with solution
+dependent source terms*, arXiv:1611.00234v2 (2018), Definition 2.2, (2.2b)–(2.2c). -/
 def RobinDarcy (φ μ σ τp : ℝ → E d → ℝ) (v : Fin d → ℝ → E d → ℝ)
     (Dφ Dp : (Fin d → ℕ) → ℝ → E d → ℝ) (t : ℝ) : Prop :=
   (∀ ζ G τ, HasL2GradOn D.Ω ζ G → IsTraceOn D.Ω ζ τ →
@@ -366,12 +385,14 @@ def RobinDarcy (φ μ σ τp : ℝ → E d → ℝ) (v : Fin d → ℝ → E d �
 derivative families `Dμ`, `Dp`, a boundary trace `τp` and a pairing `w = ∂ₜφ`:
 `∂ₜφ ∈ L^{8/5}(0,T;H^{-1})` (pairing with `H¹₀(Ω)`); `μ ∈ L²(0,T;H¹₀)`;
 `p ∈ L^{8/5}(0,T;H¹)` with trace `τp ∈ L²(Σ)`; and for a.e. `t ∈ (0, T)`
+
 * `0 = ⟨∂ₜφ, ξ⟩ + ∫_Ω m(φ) ∇μ · G - φ v · G - Γ_φ(φ, σ) ξ` for `ξ ∈ H¹₀(Ω)` with gradient `G`,
   the integrand being integrable;
 * the identities of `RobinDarcy`.
 
-Source: H. Garcke, K. F. Lam, arXiv:1611.00234v2, Definition 2.2, with the source term
-`Γ_φ` of the phase-field equation (1.1b). -/
+Source: H. Garcke, K. F. Lam, *On a Cahn–Hilliard–Darcy system for tumour growth with solution
+dependent source terms*, arXiv:1611.00234v2 (2018), Definition 2.2, with the source term `Γ_φ` of
+the phase-field equation (1.1b). -/
 def IsRobinWeakSolution (φ μ σ p : ℝ → E d → ℝ) (v : Fin d → ℝ → E d → ℝ) : Prop :=
   ∃ (Dφ Dμ Dσ Dp : (Fin d → ℕ) → ℝ → E d → ℝ) (τp : ℝ → E d → ℝ) (w : ℝ → (E d → ℝ) → ℝ),
     D.CommonPart φ μ σ v Dφ Dσ ∧ IsDualTimeDeriv D.Ω D.T (MemH10On D.Ω) (8 / 5) φ w ∧
@@ -392,11 +413,13 @@ def IsRobinWeakSolution (φ μ σ p : ℝ → E d → ℝ) (v : Fin d → ℝ �
 derivative families `Dμ`, `Dp`, a boundary trace `τp` and a pairing `w = ∂ₜφ`:
 `∂ₜφ ∈ L^{8/5}(0,T;(H¹)*)`; `μ ∈ L²(0,T;H¹)`; `p ∈ L^{8/5}(0,T;H¹)` with trace `τp ∈ L²(Σ)`;
 and for a.e. `t ∈ (0, T)`
+
 * `0 = ⟨∂ₜφ, ζ⟩ + ∫_Ω m(φ) ∇μ · G + (∇φ · v) ζ + Γ_v(φ, σ) φ ζ - Γ_φ(φ, σ) ζ` for
   `ζ ∈ H¹(Ω)` with weak gradient `G`, the integrand being integrable;
 * the identities of `RobinDarcy`.
 
-Source: H. Garcke, K. F. Lam, arXiv:1611.00234v2, Definition 2.3, (2.4). -/
+Source: H. Garcke, K. F. Lam, *On a Cahn–Hilliard–Darcy system for tumour growth with solution
+dependent source terms*, arXiv:1611.00234v2 (2018), Definition 2.3, (2.3). -/
 def IsNeumannWeakSolution (φ μ σ p : ℝ → E d → ℝ) (v : Fin d → ℝ → E d → ℝ) : Prop :=
   ∃ (Dφ Dμ Dσ Dp : (Fin d → ℕ) → ℝ → E d → ℝ) (τp : ℝ → E d → ℝ) (w : ℝ → (E d → ℝ) → ℝ),
     D.CommonPart φ μ σ v Dφ Dσ ∧ IsDualTimeDeriv D.Ω D.T (MemH1On D.Ω) (8 / 5) φ w ∧
@@ -581,7 +604,8 @@ theorem isTraceOn_zero (Ω : Set (E d)) : IsTraceOn Ω (fun _ => 0) (fun _ => 0)
 then `w = 0` is a weak time derivative of `φ` in `L^p(0, T; V*)` for every class `V`, every
 `p` and every `T`.
 
-Source: H. Garcke, K. F. Lam, arXiv:1611.00234v2, Definitions 2.1–2.3 (time derivative `∂ₜφ`
+Source: H. Garcke, K. F. Lam, *On a Cahn–Hilliard–Darcy system for tumour growth with solution
+dependent source terms*, arXiv:1611.00234v2 (2018), Definitions 2.1–2.3 (time derivative `∂ₜφ`
 tested against `ζ`). -/
 theorem isDualTimeDeriv_const (Ω : Set (E d)) (T : ℝ) (V : (E d → ℝ) → Prop) (p : ℝ≥0∞)
     (φc : E d → ℝ) : IsDualTimeDeriv Ω T V p (fun _ => φc) (fun _ _ => 0) := by
