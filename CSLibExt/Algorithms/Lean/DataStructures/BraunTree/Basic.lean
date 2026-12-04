@@ -10,7 +10,8 @@ LICENSE file in the root directory of this source tree.
 Portions of this file are adapted from:
 
 `src/HOL/Data_Structures/Braun_Tree.thy` (Isabelle distribution):
-Copyright (c) Tobias Nipkow. All rights reserved.
+Copyright (c) 1986-2026, University of Cambridge, Technische
+Universitaet Muenchen, and contributors. All rights reserved.
 Licensed under the BSD license of the Isabelle distribution.
 Authors: Tobias Nipkow
 -/

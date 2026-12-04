@@ -37,10 +37,10 @@ Module map:
   size / logarithm bounds.
 * `BraunTree.Splice` — list interleaving (`List.interleave`) and its cost.
 * `BraunTree.Array` — the array implementation on Braun trees
-  (`list`, `lookup1`, `update1`, `adds`, `ofList`), the `Array` ADT,
+  (`list`, `lookup1`, `update1`, `adds`, `ofList`), the `BraunArray` ADT,
   tries, the Braun-indices characterisation, and the §11.3.2
   running-time bounds.
-* `BraunTree.FlexibleArray` — `del_hi` / `add_lo` / `merge` /
+* `BraunTree.FlexibleArray` — `del_hi` / `add_lo` / `flexMerge` /
   `del_lo`, the flexible-array operations, `del_lo2`, and the §11.4
   running-time bounds.
 * `BraunTree.OfList` — `take_nths`, `braun_list`, `nodes`, `brauns`
@@ -59,10 +59,10 @@ Module map:
 * `BraunTree.PriorityQueue` — min-priority queues on Braun trees
   (`insert`, `delLeft`, `siftDown`, `delMin`, `getMin`, `isEmpty`),
   their correctness, and the priority-queue ADT discharge.
-* `BraunTree.ReplaceMin` — a second deletion (`delMin2`, via `merge`)
+* `BraunTree.ReplaceMin` — a second deletion (`delMin2`, via `heapMerge`)
   and the second ADT discharge.
 * `BraunTree.Sorting` — sorting via the priority queues (insertion /
-  merge extraction, and bottom-up `heapify` / `delMin` extraction),
+  `mergeHeaps` extraction, and bottom-up `heapify` / `delMin` extraction),
   with the `O(n log n)` step-count bounds.
 
 The Ω(n lg n) lower bound for `array` (§7.3's Θ(n lg n) claim) is
@@ -86,7 +86,7 @@ Proofs entry `Priority_Queue_Braun` (`Priority_Queue_Braun.thy`,
 The priority-queue and sorting modules were written directly from the
 Archive of Formal Proofs theories above; each carries an attribution
 block for the theory it adapts. The array modules (`Basic`, `Splice`,
-`Array`, `FlexibleArray`, `OfList`, `ToList`, `Size`, `Balance`) follow
+`BraunArray`, `FlexibleArray`, `OfList`, `ToList`, `Size`, `Balance`) follow
 the author's earlier Chapter 11 Lean conversion (unpublished, namespace
 `FDSA11`), which formalises the same development from the book and the
 Isabelle theories; the portions adapted from the Isabelle theories are

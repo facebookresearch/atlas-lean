@@ -10,18 +10,20 @@ LICENSE file in the root directory of this source tree.
 Portions of this file are adapted from:
 
 `src/HOL/Data_Structures/Array_Braun.thy` (Isabelle distribution):
-Copyright (c) Tobias Nipkow, with contributions by Thomas Sewell.
-All rights reserved.
+Copyright (c) 1986-2026, University of Cambridge, Technische
+Universitaet Muenchen, and contributors. All rights reserved.
 Licensed under the BSD license of the Isabelle distribution.
 Authors: Tobias Nipkow, with contributions by Thomas Sewell
 
 `src/HOL/Data_Structures/Braun_Tree.thy` (Isabelle distribution):
-Copyright (c) Tobias Nipkow. All rights reserved.
+Copyright (c) 1986-2026, University of Cambridge, Technische
+Universitaet Muenchen, and contributors. All rights reserved.
 Licensed under the BSD license of the Isabelle distribution.
 Authors: Tobias Nipkow
 
 `src/HOL/Data_Structures/Array_Specs.thy` (Isabelle distribution):
-Copyright (c) Tobias Nipkow. All rights reserved.
+Copyright (c) 1986-2026, University of Cambridge, Technische
+Universitaet Muenchen, and contributors. All rights reserved.
 Licensed under the BSD license of the Isabelle distribution.
 Authors: Tobias Nipkow
 -/
@@ -47,7 +49,7 @@ import Mathlib.Tactic.Push
 
 The array implementation on Braun trees: `list` (index order),
 1-based `lookup1` / `update1`, `adds`, `add_hi`, `ofList` /
-`ofListAux`, the `Array` ADT (a `Tree` plus its cached size, with the
+`ofListAux`, the `BraunArray` ADT (a `Tree` plus its cached size, with the
 invariant `braun tree ∧ n = size tree`), tries as Braun trees, the
 Braun-indices characterisation (`braun_iff_indices`), and the
 running-time bounds for the §11.3.2 sketches (`Tlookup1`, `Tupdate1`,
@@ -461,7 +463,7 @@ theorem list_add_hi {t : Tree α} (h : braun t) (x : α) :
 size of `t` (book §11.3; `adds` in `Array_Braun.thy`). The caller must
 maintain `n = |t|`; each step appends one element with `update1 (n + 1)`
 and bumps `n`. The book's `array xs` is `(adds xs 0 ⟨⟩, |xs|)`
-(see `Array.ofList_eq_adds`). -/
+(see `BraunArray.ofList_eq_adds`). -/
 def adds : List α → ℕ → Tree α → Tree α
   | [], _, t => t
   | x :: xs, n, t => adds xs (n + 1) (update1 x (n + 1) t)
@@ -556,63 +558,63 @@ theorem ofListAux_eq_adds {t : Tree α} (xs : List α) :
 theorem ofList_eq_adds (xs : List α) : ofList xs = adds xs 0 (.Leaf : Tree α) :=
   rfl
 
-/-- The `Array` ADT (book Fig. 11.1): a tree together with its cached
+/-- The `BraunArray` ADT (book Fig. 11.1): a tree together with its cached
 size `n`. The specifications below are stated for arrays satisfying
-`Array.invar` (the tree is Braun and `n` is its size); a bare `Array`
+`BraunArray.invar` (the tree is Braun and `n` is its size); a bare `BraunArray`
 value need not satisfy it. -/
-structure Array (α : Type u) where
+structure BraunArray (α : Type u) where
   tree : Tree α
   n : ℕ
 
-/-- `Array.ofList xs`: the array with list `xs`. -/
-def Array.ofList (xs : List α) : Array α := ⟨BraunTree.ofList xs, xs.length⟩
+/-- `BraunArray.ofList xs`: the array with list `xs`. -/
+def BraunArray.ofList (xs : List α) : BraunArray α := ⟨BraunTree.ofList xs, xs.length⟩
 
-/-- `Array.toList a`: the list of the array. -/
-def Array.toList (a : Array α) : List α := list a.tree
+/-- `BraunArray.toList a`: the list of the array. -/
+def BraunArray.toList (a : BraunArray α) : List α := list a.tree
 
 /-- Lookup: 0-based index `i` is 1-based index `i + 1` in the tree. -/
-def Array.lookup (a : Array α) (i : ℕ) : Option α := lookup1 (i + 1) a.tree
+def BraunArray.lookup (a : BraunArray α) (i : ℕ) : Option α := lookup1 (i + 1) a.tree
 
 /-- Update at 0-based index `i`. Requires `i < a.n` to maintain the
 invariant: `update1` at `i + 1` preserves the tree size in range
 (`array_update_spec_invar`), but an out-of-range update (e.g. `i = 0`
 on an empty array) creates a node via `update1`'s `Leaf` case while
 leaving the cached size `a.n` unchanged, breaking `invar`. -/
-def Array.update (a : Array α) (i : ℕ) (x : α) : Array α :=
+def BraunArray.update (a : BraunArray α) (i : ℕ) (x : α) : BraunArray α :=
   ⟨update1 x (i + 1) a.tree, a.n⟩
 
-/-- The `Array` invariant (book §11.3): the tree is Braun and `n` is its
+/-- The `BraunArray` invariant (book §11.3): the tree is Braun and `n` is its
 size. The ADT specifications in Figures 11.1 and 11.4 are universals over
-arrays satisfying this invariant — not just over `Array.ofList`-built
+arrays satisfying this invariant — not just over `BraunArray.ofList`-built
 ones — so the `*_invar` theorems below prove them in that generality. -/
-def Array.invar (a : Array α) : Prop := braun a.tree ∧ a.n = size a.tree
+def BraunArray.invar (a : BraunArray α) : Prop := braun a.tree ∧ a.n = size a.tree
 
 /-- (array), (array-inv): the array built from a list satisfies the
 invariant. -/
-theorem Array.ofList_invar (xs : List α) : (Array.ofList xs).invar := by
-  -- Bare `ofList` here would resolve to `Array.ofList`; qualify it.
+theorem BraunArray.ofList_invar (xs : List α) : (BraunArray.ofList xs).invar := by
+  -- Bare `ofList` here would resolve to `BraunArray.ofList`; qualify it.
   change braun (BraunTree.ofList xs) ∧ xs.length = size (BraunTree.ofList xs)
   exact ⟨ofList_braun xs, by rw [ofList_size]⟩
 
 /-- (array): the list of the array built from a list is the list. -/
-theorem Array.ofList_toList (xs : List α) : (Array.ofList xs).toList = xs := by
+theorem BraunArray.ofList_toList (xs : List α) : (BraunArray.ofList xs).toList = xs := by
   change list (BraunTree.ofList xs) = xs
   exact ofList_list xs
 
 /-- The book's `array xs = (adds xs 0 ⟨⟩, |xs|)` (Fig. 11.3). -/
-theorem Array.ofList_eq_adds (xs : List α) :
-    Array.ofList xs = ⟨adds xs 0 (.Leaf : Tree α), xs.length⟩ :=
+theorem BraunArray.ofList_eq_adds (xs : List α) :
+    BraunArray.ofList xs = ⟨adds xs 0 (.Leaf : Tree α), xs.length⟩ :=
   -- Bare `ofList_eq_adds` would resolve to this very theorem; qualify it.
-  congrArg (fun t => (⟨t, xs.length⟩ : Array α)) (BraunTree.ofList_eq_adds xs)
+  congrArg (fun t => (⟨t, xs.length⟩ : BraunArray α)) (BraunTree.ofList_eq_adds xs)
 
 /-- (len): for an invariant array, `n` is the length of the list. -/
-theorem Array.invar_len {a : Array α} (h : a.invar) : a.n = (a.toList).length :=
+theorem BraunArray.invar_len {a : BraunArray α} (h : a.invar) : a.n = (a.toList).length :=
   h.2.trans list_length.symm
 
 /-- (lookup) for an arbitrary invariant array: `a.lookup i` is the
 `i`-th element of the array's list, or `none` out of range:
 `a.lookup i = (a.toList)[i]?`. -/
-theorem array_lookup_spec_invar {a : Array α} (h : a.invar) (i : ℕ) :
+theorem array_lookup_spec_invar {a : BraunArray α} (h : a.invar) (i : ℕ) :
     a.lookup i = (a.toList)[i]? := by
   change lookup1 (i + 1) a.tree = (list a.tree)[i]?
   rw [lookup1_list h.1 (i + 1) (by omega), Nat.add_sub_cancel]
@@ -620,7 +622,7 @@ theorem array_lookup_spec_invar {a : Array α} (h : a.invar) (i : ℕ) :
 /-- (update), (update-inv) for an arbitrary invariant array and an
 in-range index `i < a.n`: updating preserves the list-up-to-update
 and the invariant. -/
-theorem array_update_spec_invar {a : Array α} (h : a.invar) (i : ℕ) (x : α)
+theorem array_update_spec_invar {a : BraunArray α} (h : a.invar) (i : ℕ) (x : α)
     (hi : i < a.n) :
     ((a.update i x).toList = (a.toList).set i x) ∧ (a.update i x).invar := by
   obtain ⟨hb, hsz⟩ := h
@@ -634,9 +636,9 @@ theorem array_update_spec_invar {a : Array α} (h : a.invar) (i : ℕ) (x : α)
       by rw [size_update1 hb (by omega) hn2 x]; exact hsz⟩
 
 /-- (lookup) The lookup specification for the array implementation:
-    `(Array.ofList xs).lookup i = xs[i]?`. -/
+    `(BraunArray.ofList xs).lookup i = xs[i]?`. -/
 theorem array_lookup_spec (xs : List α) (i : ℕ) :
-    (Array.ofList xs).lookup i = xs[i]? := by
+    (BraunArray.ofList xs).lookup i = xs[i]? := by
   change lookup1 (i + 1) (ofList xs) = xs[i]?
   rw [lookup1_list (ofList_braun xs) (i + 1) (by omega), ofList_list]
   simp only [Nat.add_sub_cancel]
@@ -645,7 +647,7 @@ theorem array_lookup_spec (xs : List α) (i : ℕ) :
 (for in-range indices): updating position `i` to `x` gives the list
 with position `i` set to `x`. -/
 theorem array_update_spec (xs : List α) (i : ℕ) (x : α) (hi : i < xs.length) :
-    ((Array.ofList xs).update i x).toList = xs.set i x := by
+    ((BraunArray.ofList xs).update i x).toList = xs.set i x := by
   change list (update1 x (i + 1) (ofList xs)) = xs.set i x
   have hn2 : i + 1 ≤ size (ofList xs) := by rw [ofList_size]; omega
   rw [list_update1 (ofList_braun xs) (by omega) hn2 x, ofList_list]

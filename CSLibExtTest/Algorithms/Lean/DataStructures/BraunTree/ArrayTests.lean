@@ -11,9 +11,9 @@ module
 public import CSLibExt.Algorithms.Lean.DataStructures.BraunTree.Array
 
 /-!
-# Array-via-Braun-tree regression tests
+# BraunArray-via-Braun-tree regression tests
 
-Concrete `list` / `lookup1` / `update1` / `ofList` / `Array` cases
+Concrete `list` / `lookup1` / `update1` / `ofList` / `BraunArray` cases
 (including the index-order subtlety at positions 5–7, and the
 `ofList` result shape `o5`, which differs from the hand-built `t5`
 in `BasicTests`), trie lookup / update (Exercise 11.5), and
@@ -76,17 +76,17 @@ example : ofList [1, 2, 3, 4] = t4 := by decide
 example : ofList [1, 2, 3, 4, 5] = o5 := by decide
 example : ofList ([] : List Nat) = .Leaf := by decide
 
-example : (Array.ofList [1, 2, 3]).toList = [1, 2, 3] :=
-  Array.ofList_toList [1, 2, 3]
-example : (Array.ofList [1, 2, 3]).lookup 0 = some 1 := by decide
-example : (Array.ofList [1, 2, 3]).lookup 1 = some 2 := by decide
-example : (Array.ofList [1, 2, 3]).lookup 2 = some 3 := by decide
-example : (Array.ofList [1, 2, 3]).lookup 3 = none := by decide
-example : ((Array.ofList [1, 2, 3]).update 1 9).toList = [1, 9, 3] :=
+example : (BraunArray.ofList [1, 2, 3]).toList = [1, 2, 3] :=
+  BraunArray.ofList_toList [1, 2, 3]
+example : (BraunArray.ofList [1, 2, 3]).lookup 0 = some 1 := by decide
+example : (BraunArray.ofList [1, 2, 3]).lookup 1 = some 2 := by decide
+example : (BraunArray.ofList [1, 2, 3]).lookup 2 = some 3 := by decide
+example : (BraunArray.ofList [1, 2, 3]).lookup 3 = none := by decide
+example : ((BraunArray.ofList [1, 2, 3]).update 1 9).toList = [1, 9, 3] :=
   array_update_spec [1, 2, 3] 1 9 (by decide)
-example : ((Array.ofList [1, 2, 3]).update 0 9).toList = [9, 2, 3] :=
+example : ((BraunArray.ofList [1, 2, 3]).update 0 9).toList = [9, 2, 3] :=
   array_update_spec [1, 2, 3] 0 9 (by decide)
-example : ((Array.ofList [1, 2, 3]).update 2 8).toList = [1, 2, 8] :=
+example : ((BraunArray.ofList [1, 2, 3]).update 2 8).toList = [1, 2, 8] :=
   array_update_spec [1, 2, 3] 2 8 (by decide)
 
 example : Tlookup1 1 t3 = 1 := by decide
@@ -180,50 +180,50 @@ example {α : Type u} (xs : List α) : braun (ofList xs) ∧ size (ofList xs) = 
   ⟨ofList_braun xs, ofList_size xs⟩
 
 /-- The array built from a list satisfies the invariant. -/
-example {α : Type u} (xs : List α) : (Array.ofList xs).invar :=
-  Array.ofList_invar xs
+example {α : Type u} (xs : List α) : (BraunArray.ofList xs).invar :=
+  BraunArray.ofList_invar xs
 
 /-- The array built from a list converts back to the list. -/
-example {α : Type u} (xs : List α) : (Array.ofList xs).toList = xs :=
-  Array.ofList_toList xs
+example {α : Type u} (xs : List α) : (BraunArray.ofList xs).toList = xs :=
+  BraunArray.ofList_toList xs
 
 /-- The array built from a list is the book's `array` construction. -/
 example {α : Type u} (xs : List α) :
-    Array.ofList xs = ⟨adds xs 0 (.Leaf : Tree α), xs.length⟩ :=
-  Array.ofList_eq_adds xs
+    BraunArray.ofList xs = ⟨adds xs 0 (.Leaf : Tree α), xs.length⟩ :=
+  BraunArray.ofList_eq_adds xs
 
 /-- An invariant array's cached size is its list length. -/
-example {α : Type u} {a : BraunTree.Array α} (h : a.invar) : a.n = (a.toList).length :=
-  Array.invar_len h
+example {α : Type u} {a : BraunTree.BraunArray α} (h : a.invar) : a.n = (a.toList).length :=
+  BraunArray.invar_len h
 
 /-- (lookup) for an arbitrary invariant array. -/
-example {α : Type u} {a : BraunTree.Array α} (h : a.invar) (i : ℕ) :
+example {α : Type u} {a : BraunTree.BraunArray α} (h : a.invar) (i : ℕ) :
     a.lookup i = (a.toList)[i]? :=
   array_lookup_spec_invar h i
 
 /-- (update), (update-inv) for an arbitrary invariant array. -/
-example {α : Type u} {a : BraunTree.Array α} (h : a.invar) (i : ℕ) (x : α) (hi : i < a.n) :
+example {α : Type u} {a : BraunTree.BraunArray α} (h : a.invar) (i : ℕ) (x : α) (hi : i < a.n) :
     ((a.update i x).toList = (a.toList).set i x) ∧ (a.update i x).invar :=
   array_update_spec_invar h i x hi
 
 /-- (lookup) for the array built from a list. -/
 example {α : Type u} (xs : List α) (i : ℕ) :
-    (Array.ofList xs).lookup i = xs[i]? :=
+    (BraunArray.ofList xs).lookup i = xs[i]? :=
   array_lookup_spec xs i
 
 /-- (update) for the array built from a list. -/
 example {α : Type u} (xs : List α) (i : ℕ) (x : α) (hi : i < xs.length) :
-    ((Array.ofList xs).update i x).toList = xs.set i x :=
+    ((BraunArray.ofList xs).update i x).toList = xs.set i x :=
   array_update_spec xs i x hi
 
 /-- First and last valid indices of an array built from a list. -/
-example : (Array.ofList [1, 2, 3, 4]).lookup 0 = some 1 := by decide
-example : (Array.ofList [1, 2, 3, 4]).lookup 3 = some 4 := by decide
+example : (BraunArray.ofList [1, 2, 3, 4]).lookup 0 = some 1 := by decide
+example : (BraunArray.ofList [1, 2, 3, 4]).lookup 3 = some 4 := by decide
 
 /-- An out-of-range update breaks the cached-size invariant: the tree
 grows by one node while `n` stays put. -/
-example : ((Array.ofList [1, 2]).update 2 99).n ≠
-    size ((Array.ofList [1, 2]).update 2 99).tree := by decide
+example : ((BraunArray.ofList [1, 2]).update 2 99).n ≠
+    size ((BraunArray.ofList [1, 2]).update 2 99).tree := by decide
 
 /-- Braunness is the index-set characterisation. -/
 example {α : Type u} {t : Tree α} :

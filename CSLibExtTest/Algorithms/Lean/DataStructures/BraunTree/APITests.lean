@@ -84,21 +84,21 @@ example {α : Type u} (t : Tree α) : Tsize_fast t ≤ (height t) ^ 2 :=
 
 /-- (lookup) for the array built from a list. -/
 example {α : Type u} (xs : List α) (i : ℕ) :
-    (Array.ofList xs).lookup i = xs[i]? :=
+    (BraunArray.ofList xs).lookup i = xs[i]? :=
   array_lookup_spec xs i
 
 /-- (update) for the array built from a list. -/
 example {α : Type u} (xs : List α) (i : ℕ) (x : α) (hi : i < xs.length) :
-    ((Array.ofList xs).update i x).toList = xs.set i x :=
+    ((BraunArray.ofList xs).update i x).toList = xs.set i x :=
   array_update_spec xs i x hi
 
 /-- Flex `add_lo` on an arbitrary invariant array. -/
-example {α : Type u} {a : BraunTree.Array α} (h : a.invar) (x : α) :
+example {α : Type u} {a : BraunTree.BraunArray α} (h : a.invar) (x : α) :
     ((a.add_lo x).toList = x :: a.toList) ∧ (a.add_lo x).invar :=
   flex_add_lo_invar h x
 
 /-- Flex `del_hi` on an arbitrary invariant array. -/
-example {α : Type u} {a : BraunTree.Array α} (h : a.invar) :
+example {α : Type u} {a : BraunTree.BraunArray α} (h : a.invar) :
     (a.del_hi.toList = a.toList.dropLast) ∧ (a.del_hi).invar :=
   flex_del_hi_invar h
 
@@ -158,10 +158,10 @@ example {α : Type u} {t : Tree α} (h : braun t) :
     Tdel_lo t ≤ Nat.log2 (size t) + 2 :=
   Tdel_lo_le_braun h
 
-/-- (§11.4): `merge` is logarithmic (in its first argument) on Braun trees. -/
+/-- (§11.4): `flexMerge` is logarithmic (in its first argument) on Braun trees. -/
 example {α : Type u} {t₁ t₂ : Tree α} (h : braun t₁) :
-    Tmerge t₁ t₂ ≤ Nat.log2 (size t₁) + 2 :=
-  Tmerge_le_braun h
+    TflexMerge t₁ t₂ ≤ Nat.log2 (size t₁) + 2 :=
+  TflexMerge_le_braun h
 
 /-- `bal` returns a Braun tree (Exercise 11.4). -/
 example {α : Type u} {n : ℕ} {xs : List α} (hn : n ≤ xs.length)

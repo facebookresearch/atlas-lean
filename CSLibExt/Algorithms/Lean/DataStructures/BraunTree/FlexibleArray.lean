@@ -10,18 +10,20 @@ LICENSE file in the root directory of this source tree.
 Portions of this file are adapted from:
 
 `src/HOL/Data_Structures/Array_Braun.thy` (Isabelle distribution):
-Copyright (c) Tobias Nipkow, with contributions by Thomas Sewell.
-All rights reserved.
+Copyright (c) 1986-2026, University of Cambridge, Technische
+Universitaet Muenchen, and contributors. All rights reserved.
 Licensed under the BSD license of the Isabelle distribution.
 Authors: Tobias Nipkow, with contributions by Thomas Sewell
 
 `src/HOL/Data_Structures/Braun_Tree.thy` (Isabelle distribution):
-Copyright (c) Tobias Nipkow. All rights reserved.
+Copyright (c) 1986-2026, University of Cambridge, Technische
+Universitaet Muenchen, and contributors. All rights reserved.
 Licensed under the BSD license of the Isabelle distribution.
 Authors: Tobias Nipkow
 
 `src/HOL/Data_Structures/Array_Specs.thy` (Isabelle distribution):
-Copyright (c) Tobias Nipkow. All rights reserved.
+Copyright (c) 1986-2026, University of Cambridge, Technische
+Universitaet Muenchen, and contributors. All rights reserved.
 Licensed under the BSD license of the Isabelle distribution.
 Authors: Tobias Nipkow
 -/
@@ -42,17 +44,17 @@ public import Mathlib.Order.MinMax
 # Flexible arrays
 
 The flexible-array operations on Braun trees: `del_hi`, `add_lo`,
-`merge`, `del_lo` with their correctness specs, the `Array` flex
+`flexMerge`, `del_lo` with their correctness specs, the `BraunArray` flex
 operations and their specs (both for arrays built from a list and for
 arbitrary invariant arrays), `del_lo2` (Exercise 11.6, an equivalent
-`del_lo` that avoids the trailing `merge`), and the running-time
-bounds for §11.4 (`Tdel_hi`, `Tadd_lo`, `Tmerge`, `Tdel_lo`).
+`del_lo` that avoids the trailing `flexMerge`), and the running-time
+bounds for §11.4 (`Tdel_hi`, `Tadd_lo`, `TflexMerge`, `Tdel_lo`).
 
 ## Cost model
 
-Each `T*` function counts one unit per call. `Tmerge` recurses on
-`merge l r` (the node's right child), matching `merge`, and
-`Tdel_lo` is one plus `Tmerge`. All four are logarithmic on Braun
+Each `T*` function counts one unit per call. `TflexMerge` recurses on
+`flexMerge l r` (the node's right child), matching `flexMerge`, and
+`Tdel_lo` is one plus `TflexMerge`. All four are logarithmic on Braun
 trees. The counters measure calls of these functions, not
 allocation, traversal, or total runtime.
 
@@ -90,16 +92,16 @@ def add_lo : α → Tree α → Tree α
   | x, .Leaf => .Node .Leaf x .Leaf
   | x, .Node l a r => .Node (add_lo a r) x l
 
-/-- `merge l r`: the tree with list `List.interleave (list l) (list r)`
-(book §11.4, `merge`). -/
-def merge : Tree α → Tree α → Tree α
+/-- `flexMerge l r`: the tree with list `List.interleave (list l) (list r)`
+(book §11.4, `flexMerge`). -/
+def flexMerge : Tree α → Tree α → Tree α
   | .Leaf, r => r
-  | .Node l a r, r' => .Node r' a (merge l r)
+  | .Node l a r, r' => .Node r' a (flexMerge l r)
 
 /-- `del_lo t`: delete the first element (book §11.4, `del_lo`). -/
 def del_lo : Tree α → Tree α
   | .Leaf => .Leaf
-  | .Node l _ r => merge l r
+  | .Node l _ r => flexMerge l r
 
 /-- `(a :: l).dropLast = a :: l.dropLast` for `l ≠ []`. -/
 theorem dropLast_cons_of_ne {a : α} {l : List α} (h : l ≠ []) :
@@ -155,15 +157,15 @@ theorem butlast_interleave (xs ys : List α) :
         rw [ite_eq_left hlt, ite_eq_right hcase]
         simp only [List.interleave]
 
-/-- `list_merge` + `braun_merge`: `merge` interleaves the lists and
+/-- `list_merge` + `braun_merge`: `flexMerge` interleaves the lists and
 preserves Braun-ness (for the two children of a Braun node). -/
-theorem merge_spec {l r : Tree α} {x : α} (h : braun (Tree.Node l x r)) :
-    braun (merge l r) ∧ list (merge l r) = List.interleave (list l) (list r)
-      ∧ size (merge l r) = size l + size r := by
+theorem flexMerge_spec {l r : Tree α} {x : α} (h : braun (Tree.Node l x r)) :
+    braun (flexMerge l r) ∧ list (flexMerge l r) = List.interleave (list l) (list r)
+      ∧ size (flexMerge l r) = size l + size r := by
   induction l generalizing r x with
   | Leaf =>
     obtain ⟨-, -, hbr⟩ := braun_node.mp h
-    refine ⟨hbr, by simp [merge, list], by simp [merge, size]⟩
+    refine ⟨hbr, by simp [flexMerge, list], by simp [flexMerge, size]⟩
   | Node l1 a r1 ihl ihr =>
     obtain ⟨hsz, hbl, hbr⟩ := braun_node.mp h
     obtain ⟨hb1, hl1, hs1⟩ := ihl (r := r1) (x := a) hbl
@@ -171,11 +173,11 @@ theorem merge_spec {l r : Tree α} {x : α} (h : braun (Tree.Node l x r)) :
     · exact braun_node.mpr
         ⟨by have h1 : size (Tree.Node l1 a r1) = size l1 + size r1 + 1 := rfl; omega,
           hbr, hb1⟩
-    · change a :: List.interleave (list r) (list (merge l1 r1))
+    · change a :: List.interleave (list r) (list (flexMerge l1 r1))
           = List.interleave (list (Tree.Node l1 a r1)) (list r)
       rw [hl1]
       simp only [list, List.interleave]
-    · change size r + size (merge l1 r1) + 1
+    · change size r + size (flexMerge l1 r1) + 1
           = size (Tree.Node l1 a r1) + size r
       rw [hs1]; simp only [size_node]; omega
 
@@ -191,11 +193,11 @@ theorem del_lo_spec {t : Tree α} (h : braun t) :
   | Node l a r =>
     obtain ⟨hsz, hbl, hbr⟩ := braun_node.mp h
     obtain ⟨hb, hl, hs⟩ :=
-      merge_spec (l := l) (r := r) (x := a) (braun_node.mpr ⟨hsz, hbl, hbr⟩)
+      flexMerge_spec (l := l) (r := r) (x := a) (braun_node.mpr ⟨hsz, hbl, hbr⟩)
     refine ⟨hb, ?_, ?_⟩
-    · change list (merge l r) = (list (Tree.Node l a r)).tail
+    · change list (flexMerge l r) = (list (Tree.Node l a r)).tail
       rw [hl, show (list (Tree.Node l a r)).tail = List.interleave (list l) (list r) from rfl]
-    · change size (merge l r) = size (Tree.Node l a r) - 1
+    · change size (flexMerge l r) = size (Tree.Node l a r) - 1
       rw [hs]; simp only [size_node]; omega
 
 /-- `list_add_lo` + `braun_add_lo`: prepending to a Braun tree
@@ -299,29 +301,29 @@ theorem del_hi_spec {t : Tree α} (h : braun t) :
 
 /-- Prepend `x` to a flexible array: the tree is `add_lo` and the
 cached size grows by one. -/
-def Array.add_lo (a : Array α) (x : α) : Array α :=
+def BraunArray.add_lo (a : BraunArray α) (x : α) : BraunArray α :=
   ⟨BraunTree.add_lo x a.tree, a.n + 1⟩
 
 /-- Delete the first element of an array: the tree is `del_lo`
 and the cached size drops by one. -/
-def Array.del_lo (a : Array α) : Array α := ⟨BraunTree.del_lo a.tree, a.n - 1⟩
+def BraunArray.del_lo (a : BraunArray α) : BraunArray α := ⟨BraunTree.del_lo a.tree, a.n - 1⟩
 
 /-- Append an element to an array: the tree is `update1` at the
 end index and the cached size grows by one. -/
-def Array.add_hi (a : Array α) (x : α) : Array α :=
+def BraunArray.add_hi (a : BraunArray α) (x : α) : BraunArray α :=
   ⟨update1 x (a.n + 1) a.tree, a.n + 1⟩
 
 /-- Delete the last element of an array: the tree is `del_hi`
 and the cached size drops by one. -/
-def Array.del_hi (a : Array α) : Array α := ⟨BraunTree.del_hi a.n a.tree, a.n - 1⟩
+def BraunArray.del_hi (a : BraunArray α) : BraunArray α := ⟨BraunTree.del_hi a.n a.tree, a.n - 1⟩
 
 /-- (add_lo), (add_lo-inv): flexible-array prepend on an array
 built from a list: the list becomes `x :: xs` and the invariant
 (Braun tree, cached size) is preserved. -/
 theorem flex_add_lo (xs : List α) (x : α) :
-    ((Array.ofList xs).add_lo x).toList = x :: xs ∧
-    braun (((Array.ofList xs).add_lo x).tree) ∧
-    size (((Array.ofList xs).add_lo x).tree) = ((Array.ofList xs).add_lo x).n := by
+    ((BraunArray.ofList xs).add_lo x).toList = x :: xs ∧
+    braun (((BraunArray.ofList xs).add_lo x).tree) ∧
+    size (((BraunArray.ofList xs).add_lo x).tree) = ((BraunArray.ofList xs).add_lo x).n := by
   change list (add_lo x (ofList xs)) = x :: xs ∧ braun (add_lo x (ofList xs))
     ∧ size (add_lo x (ofList xs)) = xs.length + 1
   obtain ⟨hb, hl, hs⟩ := add_lo_spec (ofList_braun xs) x
@@ -331,9 +333,9 @@ theorem flex_add_lo (xs : List α) (x : α) :
 
 /-- (del_lo), (del_lo-inv): flexible-array delete-first. -/
 theorem flex_del_lo (xs : List α) :
-    ((Array.ofList xs).del_lo).toList = xs.tail ∧
-    braun (((Array.ofList xs).del_lo).tree) ∧
-    size (((Array.ofList xs).del_lo).tree) = ((Array.ofList xs).del_lo).n := by
+    ((BraunArray.ofList xs).del_lo).toList = xs.tail ∧
+    braun (((BraunArray.ofList xs).del_lo).tree) ∧
+    size (((BraunArray.ofList xs).del_lo).tree) = ((BraunArray.ofList xs).del_lo).n := by
   change list (del_lo (ofList xs)) = xs.tail ∧ braun (del_lo (ofList xs))
     ∧ size (del_lo (ofList xs)) = xs.length - 1
   obtain ⟨hb, hl, hs⟩ := del_lo_spec (ofList_braun xs)
@@ -343,9 +345,9 @@ theorem flex_del_lo (xs : List α) :
 
 /-- (add_hi), (add_hi-inv): flexible-array append. -/
 theorem flex_add_hi (xs : List α) (x : α) :
-    ((Array.ofList xs).add_hi x).toList = xs ++ [x] ∧
-    braun (((Array.ofList xs).add_hi x).tree) ∧
-    size (((Array.ofList xs).add_hi x).tree) = ((Array.ofList xs).add_hi x).n := by
+    ((BraunArray.ofList xs).add_hi x).toList = xs ++ [x] ∧
+    braun (((BraunArray.ofList xs).add_hi x).tree) ∧
+    size (((BraunArray.ofList xs).add_hi x).tree) = ((BraunArray.ofList xs).add_hi x).n := by
   change list (update1 x (xs.length + 1) (ofList xs)) = xs ++ [x] ∧
     braun (update1 x (xs.length + 1) (ofList xs)) ∧
     size (update1 x (xs.length + 1) (ofList xs)) = xs.length + 1
@@ -356,9 +358,9 @@ theorem flex_add_hi (xs : List α) (x : α) :
 
 /-- (del_hi), (del_hi-inv): flexible-array delete-last. -/
 theorem flex_del_hi (xs : List α) :
-    ((Array.ofList xs).del_hi).toList = xs.dropLast ∧
-    braun (((Array.ofList xs).del_hi).tree) ∧
-    size (((Array.ofList xs).del_hi).tree) = ((Array.ofList xs).del_hi).n := by
+    ((BraunArray.ofList xs).del_hi).toList = xs.dropLast ∧
+    braun (((BraunArray.ofList xs).del_hi).tree) ∧
+    size (((BraunArray.ofList xs).del_hi).tree) = ((BraunArray.ofList xs).del_hi).n := by
   change list (del_hi xs.length (ofList xs)) = xs.dropLast ∧
     braun (del_hi xs.length (ofList xs)) ∧
     size (del_hi xs.length (ofList xs)) = xs.length - 1
@@ -369,7 +371,7 @@ theorem flex_del_hi (xs : List α) :
 
 /-- (add_lo), (add_lo-inv) for an arbitrary invariant array:
 prepending gives `x :: a.toList` and preserves the invariant. -/
-theorem flex_add_lo_invar {a : Array α} (h : a.invar) (x : α) :
+theorem flex_add_lo_invar {a : BraunArray α} (h : a.invar) (x : α) :
     ((a.add_lo x).toList = x :: a.toList) ∧ (a.add_lo x).invar := by
   obtain ⟨hb, hsz⟩ := h
   obtain ⟨hb', hl, hs⟩ := add_lo_spec hb x
@@ -382,7 +384,7 @@ theorem flex_add_lo_invar {a : Array α} (h : a.invar) (x : α) :
 /-- (del_lo), (del_lo-inv) for an arbitrary invariant array:
 deleting the first element gives `a.toList.tail` and preserves the
 invariant. -/
-theorem flex_del_lo_invar {a : Array α} (h : a.invar) :
+theorem flex_del_lo_invar {a : BraunArray α} (h : a.invar) :
     (a.del_lo.toList = a.toList.tail) ∧ (a.del_lo).invar := by
   obtain ⟨hb, hsz⟩ := h
   obtain ⟨hb', hl, hs⟩ := del_lo_spec hb
@@ -394,7 +396,7 @@ theorem flex_del_lo_invar {a : Array α} (h : a.invar) :
 
 /-- (add_hi), (add_hi-inv) for an arbitrary invariant array:
 appending gives `a.toList ++ [x]` and preserves the invariant. -/
-theorem flex_add_hi_invar {a : Array α} (h : a.invar) (x : α) :
+theorem flex_add_hi_invar {a : BraunArray α} (h : a.invar) (x : α) :
     ((a.add_hi x).toList = a.toList ++ [x]) ∧ (a.add_hi x).invar := by
   obtain ⟨hb, hsz⟩ := h
   have h1 : a.n + 1 = size a.tree + 1 := by omega
@@ -410,7 +412,7 @@ theorem flex_add_hi_invar {a : Array α} (h : a.invar) (x : α) :
 /-- (del_hi), (del_hi-inv) for an arbitrary invariant array:
 deleting the last element gives `a.toList.dropLast` and preserves
 the invariant. -/
-theorem flex_del_hi_invar {a : Array α} (h : a.invar) :
+theorem flex_del_hi_invar {a : BraunArray α} (h : a.invar) :
     (a.del_hi.toList = a.toList.dropLast) ∧ (a.del_hi).invar := by
   obtain ⟨hb, hsz⟩ := h
   obtain ⟨hb', hl, hs⟩ := del_hi_spec hb
@@ -423,7 +425,7 @@ theorem flex_del_hi_invar {a : Array α} (h : a.invar) :
     exact ⟨hb', by omega⟩
 
 /-- **Exercise 11.6.** `del_lo2`: delete the first element without any
-auxiliary function (cf. `del_lo`, which goes through `merge`). -/
+auxiliary function (cf. `del_lo`, which goes through `flexMerge`). -/
 def del_lo2 : Tree α → Tree α
   | .Leaf => .Leaf
   | .Node .Leaf _ r => r
@@ -441,7 +443,7 @@ private theorem del_lo2_eq_aux : ∀ (n : ℕ) (t : Tree α), size t = n → del
     | Leaf => simp [del_lo2, del_lo]
     | Node l x r =>
       cases l with
-      | Leaf => simp [del_lo2, del_lo, merge]
+      | Leaf => simp [del_lo2, del_lo, flexMerge]
       | Node l1 x1 r1 =>
         have hlt : size (.Node l1 x1 r1) < n := by
           have hs2 : size (.Node l1 x1 r1) = size l1 + size r1 + 1 := rfl
@@ -449,7 +451,7 @@ private theorem del_lo2_eq_aux : ∀ (n : ℕ) (t : Tree α), size t = n → del
           omega
         have hih := ih _ hlt _ rfl
         rw [del_lo2.eq_3, hih]
-        simp only [del_lo, merge]
+        simp only [del_lo, flexMerge]
 
 /-- **Exercise 11.6.** `del_lo2 t = del_lo t`. -/
 theorem del_lo2_eq (t : Tree α) : del_lo2 t = del_lo t :=
@@ -505,18 +507,18 @@ theorem Tadd_lo_le (t : Tree α) : Tadd_lo t ≤ height t + 1 := by
     have hle : height r ≤ max (height l) (height r) := Nat.le_max_right _ _
     omega
 
-/-- `Tmerge t₁ t₂`: running time of `merge t₁ t₂` (1 per call). -/
-def Tmerge : Tree α → Tree α → ℕ
+/-- `TflexMerge t₁ t₂`: running time of `flexMerge t₁ t₂` (1 per call). -/
+def TflexMerge : Tree α → Tree α → ℕ
   | .Leaf, _ => 1
-  | .Node l _ r, _ => 1 + Tmerge l r
+  | .Node l _ r, _ => 1 + TflexMerge l r
 
-/-- **(§11.4)** `merge` descends along one branch of its first argument:
-`Tmerge t₁ t₂ ≤ h t₁ + 1`. -/
-theorem Tmerge_le (t₁ t₂ : Tree α) : Tmerge t₁ t₂ ≤ height t₁ + 1 := by
+/-- **(§11.4)** `flexMerge` descends along one branch of its first argument:
+`TflexMerge t₁ t₂ ≤ h t₁ + 1`. -/
+theorem TflexMerge_le (t₁ t₂ : Tree α) : TflexMerge t₁ t₂ ≤ height t₁ + 1 := by
   induction t₁ generalizing t₂ with
-  | Leaf => simp [Tmerge]
+  | Leaf => simp [TflexMerge]
   | Node l x r ihl ihr =>
-    change 1 + Tmerge l r ≤ height (Tree.Node l x r) + 1
+    change 1 + TflexMerge l r ≤ height (Tree.Node l x r) + 1
     have hih := ihl r
     have hle : height l ≤ max (height l) (height r) := Nat.le_max_left _ _
     have hh : height (Tree.Node l x r) = max (height l) (height r) + 1 := rfl
@@ -525,16 +527,16 @@ theorem Tmerge_le (t₁ t₂ : Tree α) : Tmerge t₁ t₂ ≤ height t₁ + 1 :
 /-- `Tdel_lo t`: running time of `del_lo t` (1 per call). -/
 def Tdel_lo : Tree α → ℕ
   | .Leaf => 1
-  | .Node l _ r => 1 + Tmerge l r
+  | .Node l _ r => 1 + TflexMerge l r
 
-/-- **(§11.4)** `del_lo` is one `merge` along one branch:
+/-- **(§11.4)** `del_lo` is one `flexMerge` along one branch:
 `Tdel_lo t ≤ h t + 1`. -/
 theorem Tdel_lo_le (t : Tree α) : Tdel_lo t ≤ height t + 1 := by
   induction t with
   | Leaf => simp [Tdel_lo]
   | Node l x r ihl ihr =>
-    change 1 + Tmerge l r ≤ height (Tree.Node l x r) + 1
-    have hm := Tmerge_le l r
+    change 1 + TflexMerge l r ≤ height (Tree.Node l x r) + 1
+    have hm := TflexMerge_le l r
     have hle : height l ≤ max (height l) (height r) := Nat.le_max_left _ _
     have hh : height (Tree.Node l x r) = max (height l) (height r) + 1 := rfl
     omega
@@ -553,10 +555,10 @@ theorem Tadd_lo_le_braun {t : Tree α} (h : braun t) :
   have h2 := height_add_one_le_log2_add_two h
   omega
 
-/-- **(§11.4)** `merge` is logarithmic (in its first argument) on Braun trees. -/
-theorem Tmerge_le_braun {t₁ t₂ : Tree α} (h : braun t₁) :
-    Tmerge t₁ t₂ ≤ Nat.log2 (size t₁) + 2 := by
-  have h1 := Tmerge_le t₁ t₂
+/-- **(§11.4)** `flexMerge` is logarithmic (in its first argument) on Braun trees. -/
+theorem TflexMerge_le_braun {t₁ t₂ : Tree α} (h : braun t₁) :
+    TflexMerge t₁ t₂ ≤ Nat.log2 (size t₁) + 2 := by
+  have h1 := TflexMerge_le t₁ t₂
   have h2 := height_add_one_le_log2_add_two h
   omega
 
