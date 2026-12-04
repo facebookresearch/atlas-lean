@@ -44,7 +44,9 @@ real weight of total mass `1`.
 The marginal is written as a finite sum, so that weights can be added and subtracted: signed
 combinations of such products appear as linkage-disequilibrium operators in recombination models.
 `MetaMathlibExt.FiniteWeight.marginal` is the corresponding notion for configurations with a
-single alphabet, `x : V → α`; this file allows a different finite type at each coordinate.
+single alphabet, `x : V → α`; this file allows a different finite type at each coordinate, and
+`marginalAt_mul` adapts the statement and the proof of `MetaMathlibExt.FiniteWeight.marginal_mul`
+to it.
 -/
 
 @[expose] public section
@@ -70,7 +72,7 @@ of `x` to `s`. -/
 def marginalAt (s : Finset ι) (p : (∀ i, X i) → R) (x : ∀ i, X i) : R :=
   ∑ y with ∀ i ∈ s, y i = x i, p y
 
-/-- The marginal on all coordinates is the weight itself. -/
+-- The marginal on all coordinates is the weight itself.
 theorem marginalAt_univ (p : (∀ i, X i) → R) : marginalAt univ p = p := by
   funext x
   rw [marginalAt, Finset.sum_eq_single_of_mem x (by simp)]
@@ -78,12 +80,12 @@ theorem marginalAt_univ (p : (∀ i, X i) → R) : marginalAt univ p = p := by
   simp only [mem_filter, mem_univ, true_and] at hy
   exact absurd (funext fun i => hy i trivial) hyx
 
-/-- The marginal on no coordinate is the total mass of the weight. -/
+-- The marginal on no coordinate is the total mass of the weight.
 theorem marginalAt_empty (p : (∀ i, X i) → R) (x : ∀ i, X i) :
     marginalAt ∅ p x = ∑ y, p y := by
   simp [marginalAt]
 
-/-- The `s`-marginal at `x` depends only on the coordinates of `x` in `s`. -/
+-- The `s`-marginal at `x` depends only on the coordinates of `x` in `s`.
 theorem dependsOn_marginalAt (s : Finset ι) (p : (∀ i, X i) → R) :
     DependsOn (marginalAt s p) (s : Set ι) := by
   intro x x' h
@@ -125,10 +127,13 @@ section CommSemiring
 
 variable [CommSemiring R]
 
+-- The statement and the proof (the same bijection and the same steps) are adapted from
+-- `MetaMathlibExt.FiniteWeight.marginal_mul`, which is stated for a single alphabet.
 /-- **Marginals of a product.** Let `f` depend only on the coordinates in `P` and `g` only on
 those in `Q`, where every coordinate lies in `P` or in `Q`, and let `P ∩ Q ⊆ U`. Then for every
 point `x`, the `U`-marginal of the pointwise product `f * g` at `x` is the `(U ∪ Pᶜ)`-marginal of
-`f` at `x` times the `(U ∪ Qᶜ)`-marginal of `g` at `x`. -/
+`f` at `x` times the `(U ∪ Qᶜ)`-marginal of `g` at `x` (adapted from
+`MetaMathlibExt.FiniteWeight.marginal_mul`, which has a single alphabet). -/
 theorem marginalAt_mul {f g : (∀ i, X i) → R} {P Q U : Finset ι}
     (hf : DependsOn f (P : Set ι)) (hg : DependsOn g (Q : Set ι)) (hPQ : ∀ i, i ∈ P ∨ i ∈ Q)
     (hU : P ∩ Q ⊆ U) (x : ∀ i, X i) :
@@ -208,12 +213,12 @@ theorem marginalAt_marginalAt {s t : Finset ι} (hst : ∀ i, i ∈ s ∨ i ∈ 
       · simp [hit, hz i ⟨hi, hit⟩]
       · simp [hit]
 
-/-- The marginal of the constant weight `1` on all coordinates is `1`. -/
+-- The marginal of the constant weight `1` on all coordinates is `1`.
 private theorem marginalAt_univ_one (x : ∀ i, X i) :
     marginalAt univ (fun _ : ∀ i, X i => (1 : R)) x = 1 := by
   rw [marginalAt_univ]
 
-/-- Marginals of a product of block marginals, over the coordinates the blocks cover. -/
+-- Marginals of a product of block marginals, over the coordinates the blocks cover.
 private theorem marginalAt_prod_aux (p : (∀ i, X i) → R) (x : ∀ i, X i) :
     ∀ (𝒜 : Finset (Finset ι)), (𝒜 : Set (Finset ι)).PairwiseDisjoint id →
       ∀ t : Finset ι, marginalAt (t ∪ (𝒜.biUnion id)ᶜ) (fun y => ∏ A ∈ 𝒜, marginalAt A p y) x =
