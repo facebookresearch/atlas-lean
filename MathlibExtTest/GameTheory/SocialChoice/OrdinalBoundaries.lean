@@ -26,8 +26,8 @@ open scoped BigOperators
 
 local notation "Vote" => Set.Icc (-1 : ℤ) 1
 
-/-- May's single-voter condition gives exactly signed majority, including tied outcomes.
-Source: May (1952), Conditions I–IV and Theorem, pp. 681–683. -/
+/-- On a finite electorate, anonymity, neutrality and single-voter positive responsiveness
+characterize signed majority, with ties returning zero. Source: May (1952), pp. 681–682. -/
 public theorem may_single_change_iff {V : Type*} [Fintype V] (D : (V → Vote) → Vote) :
     (May.IsAnonymous D ∧ May.IsNeutral D ∧ May.IsPositivelyResponsive D) ↔ D = May.majority := by
   rw [May.isPositivelyResponsive_iff]
