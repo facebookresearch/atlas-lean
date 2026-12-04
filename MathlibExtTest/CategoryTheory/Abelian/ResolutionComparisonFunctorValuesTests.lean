@@ -14,7 +14,7 @@ import MathlibExt.Algebra.Homology.ZeroDifferentialHomology
 import Mathlib.Algebra.Category.ModuleCat.Abelian
 import Mathlib.Algebra.Category.ModuleCat.Projective
 import Mathlib.CategoryTheory.Adjunction.Limits
-import Mathlib.CategoryTheory.Types
+import Mathlib.CategoryTheory.Types.Basic
 import Mathlib.LinearAlgebra.Prod
 import Mathlib.Tactic
 

@@ -192,10 +192,15 @@ private theorem chosenResolution_isoRightDerivedToHomotopyCategoryObj
     (F : C ⥤ D) [F.Additive] (Y : C) :
     (injectiveResolution Y).isoRightDerivedToHomotopyCategoryObj F = Iso.refl _ := by
   unfold InjectiveResolution.isoRightDerivedToHomotopyCategoryObj
-  rw [chosenResolution_iso_refl Y]
   apply Iso.ext
-  simp only [Iso.trans_hom, Functor.mapIso_hom, Iso.refl_hom, Functor.map_id,
-    Functor.mapHomotopyCategoryFactors_hom_app, Category.id_comp]
+  change (F.mapHomotopyCategory (ComplexShape.up ℕ)).map
+      (injectiveResolution Y).iso.hom ≫
+        (F.mapHomotopyCategoryFactors (ComplexShape.up ℕ)).hom.app
+          (injectiveResolution Y).cocomplex = 𝟙 _
+  have hι : (injectiveResolution Y).iso.hom = 𝟙 _ :=
+    congrArg Iso.hom (chosenResolution_iso_refl Y)
+  rw [hι, Functor.map_id, Category.id_comp]
+  exact Functor.mapHomotopyCategoryFactors_hom_app F (injectiveResolution Y).cocomplex
 
 private theorem chosenResolution_isoRightDerivedObj
     (F : C ⥤ D) [F.Additive] (Y : C) (n : ℕ) :
@@ -204,10 +209,15 @@ private theorem chosenResolution_isoRightDerivedObj
         ((F.mapHomologicalComplex (ComplexShape.up ℕ)).obj
           (injectiveResolution Y).cocomplex) := by
   unfold InjectiveResolution.isoRightDerivedObj
-  rw [chosenResolution_isoRightDerivedToHomotopyCategoryObj F Y]
   apply Iso.ext
-  simp only [Iso.trans_hom, Functor.mapIso_hom, Iso.refl_hom, Functor.map_id,
-    Category.id_comp]
+  change (HomotopyCategory.homologyFunctor D (ComplexShape.up ℕ) n).map
+      ((injectiveResolution Y).isoRightDerivedToHomotopyCategoryObj F).hom ≫
+        (HomotopyCategory.homologyFunctorFactors D (ComplexShape.up ℕ) n).hom.app
+          ((F.mapHomologicalComplex (ComplexShape.up ℕ)).obj
+            (injectiveResolution Y).cocomplex) = _
+  have hσ : ((injectiveResolution Y).isoRightDerivedToHomotopyCategoryObj F).hom = 𝟙 _ :=
+    congrArg Iso.hom (chosenResolution_isoRightDerivedToHomotopyCategoryObj F Y)
+  rw [hσ, Functor.map_id, Category.id_comp]
 
 /-- The existing right-derived postcomposition comparison, evaluated on the chosen
 injective resolution, uses its two resolution comparisons and the actual
@@ -258,7 +268,16 @@ theorem rightDerivedCompIsoOfPreservesHomology_inv_app
         ((HomotopyCategory.quotient C (ComplexShape.up ℕ)).obj R.cocomplex)).inv) ≫
       (U.mapHomotopyCategoryHomologyIso (ComplexShape.up ℕ) n).hom.app
         ((HomotopyCategory.quotient D (ComplexShape.up ℕ)).obj K) = _
-  simpa only [hComp, Functor.map_id, Category.id_comp, hU, hF, hFU]
+  rw [hComp, Functor.map_id, Category.id_comp]
+  refine hU.trans ?_
+  have h₁ : (HomotopyCategory.homologyFunctorFactors E (ComplexShape.up ℕ) n).hom.app
+      ((U.mapHomologicalComplex (ComplexShape.up ℕ)).obj K) =
+        (R.isoRightDerivedObj (F ⋙ U) n).hom :=
+    (congrArg Iso.hom hFU).symm
+  have h₂ : (HomotopyCategory.homologyFunctorFactors D (ComplexShape.up ℕ) n).inv.app K =
+      (R.isoRightDerivedObj F n).inv :=
+    (congrArg Iso.inv hF).symm
+  exact congrArg₂ (fun f g => f ≫ B.hom ≫ U.map g) h₁ h₂
 
 end CategoryTheory.Functor
 
