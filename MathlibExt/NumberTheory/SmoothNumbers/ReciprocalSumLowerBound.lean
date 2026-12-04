@@ -22,7 +22,7 @@ Split the prime factors of each integer at the cutoff into allowed and excluded 
 This compares the harmonic number with a product of two restricted reciprocal sums.
 Mathlib's finite Euler product then gives a logarithmic lower bound for the allowed sum.
 
-The proofs are adapted from the repository's formalization of Andrew Granville,
+The proofs are adapted from the Formal-Math repository's formalization of Andrew Granville,
 Dimitris Koukoulopoulos, and Kaisa Matomäki, *When the sieve works* (2012), arXiv:1205.0413v1.
 -/
 

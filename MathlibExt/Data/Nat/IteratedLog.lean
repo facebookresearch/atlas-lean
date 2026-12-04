@@ -14,7 +14,7 @@ public import Mathlib.Data.Nat.Log
 # The natural-number iterated logarithm
 
 `Nat.iteratedLog b n` counts how many applications of the floor logarithm `Nat.log b` take `n`
-to at most one. The base-two definition and bounds were promoted from this repository's FormalizedPapers
+to at most one. The base-two definition and bounds were promoted from the Formal-Math repository's FormalizedPapers
 formalization of Balliu et al., *Asynchronous Fault-Tolerant Distributed Proper Coloring of
 Graphs* (arXiv:2408.10971).
 -/
@@ -61,7 +61,8 @@ theorem iteratedLog_monotone {b : ℕ} : Monotone (iteratedLog b) := by
       exact Nat.add_le_add_right
         (ih (Nat.log b n) (Nat.log_lt_self b (by omega)) (Nat.log_mono_right h)) 1
 
-/-- Starting at a seed of at least two, iterating `x ↦ b ^ x` at log-star height exceeds `n`. -/
+/-- For `1 < b`, starting at a seed of at least two, iterating `x ↦ b ^ x`
+at log-star height exceeds `n`. -/
 theorem lt_iterate_pow_iteratedLog {b : ℕ} (hb : 1 < b) (n s : ℕ) (hs : 2 ≤ s) :
     n < (fun x : ℕ => b ^ x)^[iteratedLog b n] s := by
   induction n using Nat.strong_induction_on with

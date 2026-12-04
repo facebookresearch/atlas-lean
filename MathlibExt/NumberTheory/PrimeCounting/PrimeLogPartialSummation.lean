@@ -13,7 +13,7 @@ public import Mathlib.NumberTheory.Chebyshev
 /-!
 # Partial summation for logarithmically weighted primes
 
-The proof is adapted from the repository's formalization of Omkar Baraskar and Ingrid Vukusic,
+The proof is adapted from the Formal-Math repository's formalization of Omkar Baraskar and Ingrid Vukusic,
 *Bounds for Sets of Remainders* (2026), Journal of Integer Sequences 29, Article 26.1.4.
 -/
 
@@ -21,8 +21,9 @@ open Finset MeasureTheory
 
 namespace Chebyshev
 
-/-- The sum of `log p / p` over primes `p ≤ x`, expressed using Chebyshev's theta function
-by Abel summation. -/
+/-- The sum of `log p / p` over primes `p ≤ x` satisfies
+`∑_{p ≤ x} log p / p = θ(x) / x + ∫_{(1, x]} θ(t) / t ^ 2`, expressed using
+Chebyshev's theta function by Abel summation. -/
 public theorem sum_log_div_prime_eq_theta_div_add_integral (x : ℝ) :
     (∑ p ∈ Nat.primesLE ⌊x⌋₊, Real.log p / p) =
       theta x / x + ∫ t in Set.Ioc 1 x, theta t / t ^ 2 := by

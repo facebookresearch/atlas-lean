@@ -16,13 +16,13 @@ import Mathlib.Tactic.NormNum.Prime
 /-!
 # Comparing prime-power divisors of factorials
 
-The proofs are adapted from the repository's formalization of D. Levy,
+The proofs are adapted from the Formal-Math repository's formalization of D. Levy,
 *On the sizes of the maximal prime powers divisors of factorials* (2026), arXiv:2601.03414v3.
 
 Levy proved eventual dominance for each smaller prime uniformly over all larger
 primes, the corollary for the prime 2, and the sharp threshold for twin primes.
 The explicit cutoff for arbitrary ordered prime pairs and the exact bad-set
-characterization are extensions proved in the repository formalization.
+characterization are extensions proved in the Formal-Math repository formalization.
 -/
 
 public section
@@ -706,7 +706,7 @@ theorem pow_factorization_factorial_lt_of_mul_ceilDiv_le {p q n : ℕ}
     simpa only [Nat.mul_comm] using Nat.mul_le_mul_left p (show j + 1 ≤ p ⌈/⌉ (q - p) by omega)
   exact (not_lt_of_ge (hend.trans hn)) hjp
 
-/-- The `p`-part of `n!` is at most the `q`-part immediately before the cutoff
+/-- For primes `p < q`, the `p`-part of `n!` is at most the `q`-part immediately before the cutoff
 `p * ⌈p / (q - p)⌉`. -/
 theorem pow_factorization_factorial_ceilDiv_sub_one_le {p q : ℕ}
     (hp : p.Prime) (hq : q.Prime) (hpq : p < q) :

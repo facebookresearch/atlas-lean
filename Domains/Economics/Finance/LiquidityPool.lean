@@ -18,10 +18,10 @@ import Mathlib.Tactic.Ring.RingNF
 A two-asset liquidity pool specifies states, legal trades and trader payoffs. It develops
 the no-arbitrage price band for a proportional fee, the optimality of greedy trades,
 and deterministic volume and profit-and-loss comparisons over a finite sequence of blocks.
-The model and proofs come from this repository's formalization of Alan Guo's paper
+The model and proofs come from the Formal-Math repository's formalization of Alan Guo's paper
 *Invariance properties of maximal extractable value* (arXiv:2304.11010),
 `FormalizedPapers/Probability/Guo2023/MEVInvariance/Basic.lean` and
-`FormalizedPapers/Probability/Guo2023/MEVInvariance/Main.lean`. The legacy producer is unknown.
+`FormalizedPapers/Probability/Guo2023/MEVInvariance/Main.lean`.
 -/
 @[expose] public section
 open scoped BigOperators
@@ -205,7 +205,8 @@ from the initial state to that state. -/
 noncomputable def cash {S A : Type*} (L : LiquidityPool S A)
     (hL : L.Laws) (hF : L.Frictionless) (hE : L.Efficient)
     (s : S) : ℝ := L.dy (route hL hF hE L.initial s)
-/-- The payoff of an admissible sequence is the change in the stock and cash potentials. -/
+/-- For a lawful, frictionless, efficient and path-independent pool, the payoff of an
+admissible sequence is the change in the stock and cash potentials. -/
 theorem potentials {S A : Type*} {L : LiquidityPool S A}
     (hL : L.Laws) (hF : L.Frictionless) (hE : L.Efficient)
     (hI : L.PathIndependent) (s : S) (w : List A) (hw : L.legal s w) :
@@ -219,7 +220,8 @@ theorem potentials {S A : Type*} {L : LiquidityPool S A}
   simp only [x_append, y_append, x_singleton, y_singleton] at h
   change L.x w = _ - _ ∧ L.y w = _ - _
   exact ⟨by unfold stock; linarith [h.1], by unfold cash; linarith [h.2]⟩
-/-- Both state potentials are zero at the initial state. -/
+/-- For a lawful, frictionless, efficient and path-independent pool, both state
+potentials are zero at the initial state. -/
 theorem initial_potentials {S A : Type*} {L : LiquidityPool S A}
     (hL : L.Laws) (hF : L.Frictionless) (hE : L.Efficient) (hI : L.PathIndependent)
     : L.stock hL hF hE L.initial = 0 ∧ L.cash hL hF hE L.initial = 0 := by
@@ -286,8 +288,9 @@ private noncomputable def eqState {S A : Type*} {L : LiquidityPool S A}
 private lemma eqState_noArb {S A : Type*} {L : LiquidityPool S A}
     (hF : L.Frictionless) (p : {p : ℝ // 0 < p}) : L.NoArb 0 p (eqState hF p) :=
   (Classical.choose_spec (hF p p.property)).1
-/-- A zero-fee no-arbitrage state at price `q` remains a no-arbitrage state for a
-nonnegative fee `φ` when the external price lies between `(1 - φ) * q` and `(1 + φ) * q`. -/
+/-- For positive prices `p` and `q`, a zero-fee no-arbitrage state at price `q`
+remains a no-arbitrage state for a nonnegative fee `φ` when the external price lies
+between `(1 - φ) * q` and `(1 + φ) * q`. -/
 theorem band_noArb {S A : Type*} {L : LiquidityPool S A}
     (s : S) (φ p q : ℝ) (hφ : 0 ≤ φ) (hp : 0 < p) (hq : 0 < q)
     (hs : L.NoArb 0 q s) (hl : (1 - φ) * q ≤ p) (hu : p ≤ (1 + φ) * q) :
@@ -464,8 +467,9 @@ private lemma exists_optimal {S A : Type*} {L : LiquidityPool S A}
       hs (eqState_noArb hF r) hqr
     exact ⟨_, (optimal_buy hL hF hE hI s (eqState hF r) φ p r hφ r.property
       (by dsimp [r]; field_simp) (eqState_noArb hF r) hx).1⟩
-/-- At a positive price and fee, the greedy action is legal and maximizes profit over
-all legal sequences from its starting state. -/
+/-- For a lawful, frictionless, efficient and path-independent pool, at a positive
+price and fee, the greedy action is legal and maximizes profit over all legal
+sequences from its starting state. -/
 theorem greedy_optimal {S A : Type*} {L : LiquidityPool S A}
     (hL : L.Laws) (hF : L.Frictionless) (hE : L.Efficient) (hI : L.PathIndependent)
     (s : S) (φ p : ℝ) (hφ : 0 < φ) (hp : 0 < p) :
@@ -557,7 +561,8 @@ private lemma greedy_between {S A : Type*} {L : LiquidityPool S A}
     ring
   · rw [h]
     simp
-/-- At a positive price and fee, a greedy trade leaves the pool in a no-arbitrage state. -/
+/-- For a lawful, frictionless, efficient and path-independent pool, at a positive
+price and fee, a greedy trade leaves the pool in a no-arbitrage state. -/
 theorem greedy_noArb {S A : Type*} {L : LiquidityPool S A}
     (hL : L.Laws) (hF : L.Frictionless) (hE : L.Efficient) (hI : L.PathIndependent)
     (s : S) (φ p : ℝ) (hφ : 0 < φ) (hp : 0 < p) :
@@ -572,7 +577,8 @@ private lemma greedy_volume {S A : Type*} {L : LiquidityPool S A}
   have h := potentials hL hF hE hI s [L.greedy φ p s]
     (greedy_optimal hL hF hE hI s φ p hφ hp).1
   simpa only [volume_singleton, y_singleton, run_singleton] using congrArg abs h.2
-/-- The greedy trade earns at least the zero profit of the empty sequence. -/
+/-- For a lawful, frictionless, efficient and path-independent pool, the greedy trade
+at a positive price and fee earns at least the zero profit of the empty sequence. -/
 theorem greedy_nonneg {S A : Type*} {L : LiquidityPool S A}
     (hL : L.Laws) (hF : L.Frictionless) (hE : L.Efficient) (hI : L.PathIndependent)
     (s : S) (φ p : ℝ) (hφ : 0 < φ) (hp : 0 < p) :
@@ -585,8 +591,10 @@ theorem states_simple {S A : Type*} {L : LiquidityPool S A} (φ : ℝ) (P : ℕ 
   induction n with
   | zero => rfl
   | succ n ih => simp only [states, simpleTrade, run_singleton, ih, simpleState]
-/-- Any legal block-trade sequence ending each block in a no-arbitrage state uses at
-least the greedy volume plus the absolute cash-potential gap at the terminal state. -/
+/-- For a lawful, frictionless, efficient and path-independent pool, with a positive
+fee `φ` and positive block prices, any legal block-trade sequence ending each block in a
+no-arbitrage state uses at least the greedy volume plus the absolute cash-potential gap
+at the terminal state. -/
 theorem volume_comparison {S A : Type*} {L : LiquidityPool S A}
     (hL : L.Laws) (hF : L.Frictionless) (hE : L.Efficient) (hI : L.PathIndependent)
     (φ : ℝ) (P : ℕ → ℝ) (hφ : 0 < φ) (hp : ∀ n, 0 < P n)
@@ -619,8 +627,9 @@ theorem volume_comparison {S A : Type*} {L : LiquidityPool S A}
     change |L.cash hL hF hE (L.simpleState φ P (n + 1)) -
       L.cash hL hF hE (L.simpleState φ P n)| + _ = _ at hg
     linarith
-/-- The PnL of legal block trades is the terminal marked value less the fees and the
-accumulated pre-trade stock exposure to price changes. -/
+/-- For a lawful, frictionless, efficient and path-independent pool, the PnL of legal
+block trades is the terminal marked value less the fees and the accumulated pre-trade
+stock exposure to price changes. -/
 theorem pnl_account {S A : Type*} {L : LiquidityPool S A}
     (hL : L.Laws) (hF : L.Frictionless) (hE : L.Efficient) (hI : L.PathIndependent)
     (φ : ℝ) (P : ℕ → ℝ) (W : ℕ → List A)
@@ -646,9 +655,10 @@ private lemma simple_legal {S A : Type*} {L : LiquidityPool S A}
     L.legal (L.states (L.simpleTrade φ P) i) (L.simpleTrade φ P i) := by
   rw [states_simple]
   exact (greedy_optimal hL hF hE hI _ φ _ hφ (hp _)).1
-/-- The PnL of legal trades ending each block in a no-arbitrage state is bounded above
-by greedy PnL plus the sum of pre-trade stock-potential gaps (greedy minus competitor)
-times the corresponding price increments. -/
+/-- For a lawful, frictionless, efficient and path-independent pool, with a positive
+fee `φ` and positive block prices, the PnL of legal trades ending each block in a
+no-arbitrage state is bounded above by greedy PnL plus the sum of pre-trade
+stock-potential gaps (greedy minus competitor) times the corresponding price increments. -/
 theorem pnl_comparison {S A : Type*} {L : LiquidityPool S A}
     (hL : L.Laws) (hF : L.Frictionless) (hE : L.Efficient) (hI : L.PathIndependent)
     (φ : ℝ) (P : ℕ → ℝ) (hφ : 0 < φ) (hp : ∀ i, 0 < P i)

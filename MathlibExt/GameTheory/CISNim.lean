@@ -29,7 +29,7 @@ lies outside the cutoff. The dyadic approximations either stabilize or are contr
 by transporting configurations with a decreasing weighted potential. Passing from
 labeled to unlabeled counts incurs an error bounded linearly in the cutoff.
 
-Promoted from this repository's FormalizedPapers formalization of Scott M.
+Promoted from the Formal-Math repository's FormalizedPapers formalization of Scott M.
 Garrabrant, Eric J. Friedman, and Adam Scott Landsberg, *Cofinite Induced
 Subgraphs of Impartial Combinatorial Games: An Analysis of CIS-Nim*,
 arXiv:1201.0405v1, Theorem 6.1.

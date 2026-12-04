@@ -19,7 +19,7 @@ import MathlibExt.NumberTheory.SelbergSieve
 
 J. H. van Lint and H.-E. Richert, *On primes in arithmetic progressions*,
 Acta Arithmetica **11** (1965), 209–216, doi:10.4064/aa-11-2-209-216, §4.
-The proof is adapted from the repository's formalization of the paper.
+The proof is adapted from the Formal-Math repository's formalization of the paper.
 -/
 
 namespace BrunTitchmarshShortInterval
@@ -871,8 +871,12 @@ private theorem key_inequality {X Y k l z : ℕ} (hYX : Y ≤ X)
 /-! ## The pointwise inequality -/
 
 /-- The explicit pointwise Brun–Titchmarsh bound for primes in `(X - Y, X]`
-in the reduced residue class `l` modulo `k`. The sieve level `z ≥ 10` is free,
-and `u = √(Y/k) > 1`. This is the bound before the final optimization in the paper. -/
+in the reduced residue class `l` modulo `k`: for `Y ≤ X`, `k` coprime to `l`, `1 ≤ k`,
+`10 ≤ z`, and `u = √(Y/k) > 1`,
+`(k.totient * log u / Y) * (primeCountingMod X k l - primeCountingMod (X - Y) k l)
+≤ log u * (1 / log z + z ^ 2 / (4 * u ^ 2))`.
+The sieve level `z ≥ 10` is free, and `u = √(Y/k) > 1`. This is the bound before
+the final optimization in the paper. -/
 public theorem _root_.Nat.brun_titchmarsh_short_interval {X Y k l z : ℕ} {u : ℝ} (hYX : Y ≤ X)
     (hkl : Nat.Coprime k l) (hk : 1 ≤ k) (hz : 10 ≤ z)
     (hu : u = Real.sqrt ((Y : ℝ) / (k : ℝ))) (hu1 : 1 < u) :

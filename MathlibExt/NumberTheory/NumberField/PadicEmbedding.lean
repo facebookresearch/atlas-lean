@@ -16,7 +16,7 @@ import MathlibExt.NumberTheory.Padics.PrimeDivisorsOfValues
 /-!
 # Embedding number fields into p-adic fields
 
-The proof is adapted from the repository's formalization of Bo-Hae Im and Michael Larsen,
+The proof is adapted from the Formal-Math repository's formalization of Bo-Hae Im and Michael Larsen,
 *Open conditions for infinite multiplicity eigenvalues on elliptic curves* (2005), arXiv:math/0503156v1.
 -/
 

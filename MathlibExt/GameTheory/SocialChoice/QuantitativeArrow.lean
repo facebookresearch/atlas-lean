@@ -17,7 +17,7 @@ import MathlibExt.Analysis.Fourier.BooleanCubeInfluence
 /-!
 # Quantitative Arrow stability
 
-Copied from this repository's formalization of Elchanan Mossel's paper
+Copied from the Formal-Math repository's formalization of Elchanan Mossel's paper
 *A Quantitative Arrow Theorem* (arXiv:0903.2574v4),
 `FormalizedPapers/Probability/Mossel2009/QuantitativeArrow/Stability.lean`.
 -/
@@ -5977,7 +5977,12 @@ private lemma precision_scale_identity (C α ε p : ℝ) (hε : 0 < ε) :
 /-- Quantitative Arrow stability for full-support reversal-symmetric voting laws.
 
 Elchanan Mossel, *A Quantitative Arrow Theorem*, arXiv:0903.2574v4, Theorem 11.15.
-The constant depends only on the scaled minimum atom `α = k! * β / 6`.
+For `0 < α`, there is a constant `C₁ > 0` such that, for every `1 ≤ k`, every voting law
+`μ` that is a probability vector, is reversal-symmetric, and has attained minimum atom `β`
+with `α = k! * β / 6`, every `0 < ε < 1 / 100`, every `1 ≤ n`, and every IIA constitution `F`,
+if the paradox probability of `F` is below `exp (-C₁ / (α * ε ^ (3 + 1 / (2 * α ^ 2))))`,
+then there is an IIA transitive constitution `G` with
+`constitutionDistance μ F G < k ^ 2 * ε`.
 The `constitutionDistance` bound is strict and the approximation is transitive on every profile. -/
 public theorem exists_transitiveConstitution_constitutionDistance_lt (α : ℝ) (hα : 0 < α) :
     ∃ C₁ : ℝ, 0 < C₁ ∧
@@ -6048,7 +6053,12 @@ public theorem exists_transitiveConstitution_constitutionDistance_lt (α : ℝ) 
     intro k hk μ β hμ hsum hsym hβ hmin hminatt hscale
     exact False.elim (hα1 (minimum_atom_scaled_le μ β α hsum hmin hscale))
 
-/-- A sufficiently low paradox probability gives a nearby IIA social welfare function.
+/-- For `0 < α`, there is a constant `C₁ > 0` such that, for every `1 ≤ k`, every voting law
+`μ` that is a probability vector, is reversal-symmetric, and has attained minimum atom `β`
+with `α = k! * β / 6`, every `0 < ε < 1 / 100`, every `1 ≤ n`, and every IIA constitution `F`,
+a sufficiently low paradox probability, below `exp (-C₁ / (α * ε ^ (3 + 1 / (2 * α ^ 2))))`,
+gives a nearby IIA social welfare function: some IIA `W` whose encoded pairwise constitution
+is at `constitutionDistance` less than `k ^ 2 * ε` from `F`.
 If there are at least three alternatives and the approximating function is Pareto, it is
 dictatorial by Arrow's impossibility theorem. Distance is measured after encoding the social
 welfare function as a pairwise constitution. -/

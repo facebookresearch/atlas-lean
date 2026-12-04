@@ -33,7 +33,8 @@ namespace Apery
 open Internal
 
 
-/-- The three-term recurrence for the first Apéry sequence. -/
+/-- For `1 ≤ n`, the three-term recurrence for the first Apéry sequence:
+`(n + 1) ^ 3 * a (n + 1) - (34 * n ^ 3 + 51 * n ^ 2 + 27 * n + 5) * a n + n ^ 3 * a (n - 1) = 0`. -/
 theorem a_recurrence {n : ℕ} (hn : 1 ≤ n) :
     ((n : ℝ) + 1) ^ 3 * a (n + 1) - recurrenceCoeff n * a n
       + (n : ℝ) ^ 3 * a (n - 1) = 0 :=
@@ -612,7 +613,8 @@ private theorem V_telescope (n m : ℕ) :
       = Vcert n m - Vcert n 0 := by
   exact Finset.sum_range_sub (Vcert n) m
 
-/-- The three-term recurrence for `b`. -/
+/-- For `1 ≤ n`, the three-term recurrence for `b`:
+`(n + 1) ^ 3 * b (n + 1) - (34 * n ^ 3 + 51 * n ^ 2 + 27 * n + 5) * b n + n ^ 3 * b (n - 1) = 0`. -/
 theorem b_recurrence {n : ℕ} (hn : 1 ≤ n) :
     ((n : ℝ) + 1) ^ 3 * b (n + 1) - recurrenceCoeff n * b n
       + (n : ℝ) ^ 3 * b (n - 1) = 0 := by

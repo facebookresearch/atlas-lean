@@ -16,7 +16,7 @@ public import Mathlib.Analysis.Fourier.ZMod
 For a nontrivial primitive character, the nonzero Fourier coefficients of its partial sums are
 given by its inverse character and its Gauss sum.
 
-The proofs are adapted from the repository's formalization of Leo Goldmakher and Youness Lamzouri,
+The proofs are adapted from the Formal-Math repository's formalization of Leo Goldmakher and Youness Lamzouri,
 *Large even order character sums*, arXiv:1205.3525v2 (2012).
 -/
 

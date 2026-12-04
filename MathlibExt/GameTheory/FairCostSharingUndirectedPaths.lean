@@ -19,9 +19,10 @@ import Mathlib.NumberTheory.Harmonic.Bounds
 
 For every positive `ε` and every sufficiently large number `n` of players, some pure Nash
 equilibrium of the fair cost-sharing game on an undirected graph costs at most
-`(Real.harmonicNumber (n / 2) + ε)` times the cost of any feasible profile.
+`(Real.harmonicNumber (n / 2) + ε)` times the cost of any feasible profile, assuming
+every player has a path between its prescribed endpoints.
 
-The argument is promoted from this repository's FormalizedPapers formalization of Mamageishvili,
+The argument is promoted from the Formal-Math repository's FormalizedPapers formalization of Mamageishvili,
 Mihalák and Montemezzani, *An H(n/2) Upper Bound on the Price of Stability of Undirected Network
 Design Games* (arXiv:1406.3597, Theorem 3.1).
 -/
@@ -719,9 +720,9 @@ private lemma numerical_bound {n : ℕ} (hn : 2 ≤ n) :
 universe u v
 
 /-- For any positive `ε`, all sufficiently large undirected fair cost-sharing path games
-admit a pure Nash equilibrium whose network cost is at most `H(n/2) + ε` times the network
-cost of every profile, where `n` is the number of players. Each player must have a path
-between its prescribed endpoints. -/
+with finite sets of players and vertices admit a pure Nash equilibrium whose network
+cost is at most `H(n/2) + ε` times the network cost of every profile, where `n` is the
+number of players. Each player must have a path between its prescribed endpoints. -/
 public theorem exists_isPureNash_networkCost_le_harmonicNumber_half_add {ε : ℝ} (hε : 0 < ε) :
     ∃ n₀ : ℕ, 2 ≤ n₀ ∧
       ∀ {ι : Type u} {V : Type v} [Fintype ι] [DecidableEq ι] [Fintype V] [DecidableEq V],

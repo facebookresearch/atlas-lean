@@ -17,7 +17,7 @@ import Mathlib.Data.Finset.NatDivisors
 This file proves multiplicativity and the prime-power formula for the rational divisor sum
 `S(N) = ∑_{a,b ∣ N} λ(a) λ(b) gcd(a,b)² / (ab)`.
 
-The proofs are adapted from the repository's formalization of K. Soundararajan,
+The proofs are adapted from the Formal-Math repository's formalization of K. Soundararajan,
 *Integral factorial ratios* (2019), arXiv:1901.05133, Lemma 12.1.
 -/
 
@@ -86,7 +86,7 @@ private theorem gcdTerm_prime_pow_add {p : ℕ} (hp : p.Prime) (r j : ℕ) :
     div_mul_cancel_left₀ (pow_ne_zero 2 (pow_ne_zero r hp0)), div_eq_mul_inv]
 
 /-- At a prime power, the diagonal contributes `k + 1` and each positive exponent gap
-`j` contributes twice its weight times the number `k + 1 - j` of pairs with that gap. -/
+`j` contributes twice its weight `(-1 / p) ^ j` times the number `k + 1 - j` of pairs with that gap. -/
 public theorem liouvilleGcdSum_prime_pow {p k : ℕ} (hp : p.Prime) :
     liouvilleGcdSum (p ^ k) =
       ((k + 1 : ℕ) : ℚ) + 2 * ∑ j ∈ Icc 1 k, ((k + 1 - j : ℕ) : ℚ) * (-1 / (p : ℚ)) ^ j := by

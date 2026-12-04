@@ -24,7 +24,7 @@ with multiplicity. Zero entries contribute zero by totalized division.
 The sawtooth L² integral identity in equation (2.1) is outside the module's
 formalized scope.
 
-Adapted from the repository's formalization of K. Soundararajan,
+Adapted from the Formal-Math repository's formalization of K. Soundararajan,
 *Integral factorial ratios* (2019), arXiv:1901.05133, equations (2.1) and (3.1)
 and the sharp bound for length two in §4.
 -/
