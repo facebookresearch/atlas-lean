@@ -53,10 +53,9 @@ lemma Mod.scalarRestriction_point_smul {R S M : C} [MonObj R] [MonObj S]
 
 namespace ModuleObj
 
-/-- In a braided Cartesian category, an internal ring map `f : R ⟶ S` restricts an `S`-module
-`M` to an `R`-module. Its additive group is unchanged and its scalar arrow is
-`(f ▷ M) ≫ γ[S,M]`; for every parameter object the action is `r • x = (r ≫ f) • x`.
-The action is unital and associative and distributes over addition of vectors and of scalars. -/
+/-- In a braided Cartesian category, restriction of an internal `S`-module `M` along an
+internal ring map `f : R ⟶ S`. The additive group data is unchanged and the scalar arrow is
+`(f ▷ M) ≫ γ[S,M]`. -/
 @[reducible]
 def scalarRestriction {R S : C} [RingObj R] [RingObj S]
     (f : R ⟶ S) [IsRingHom f] (M : C) [ModuleObj S M] : ModuleObj R M :=
@@ -97,10 +96,9 @@ namespace ModuleObjCat
 
 variable {R S T : C} [RingObj R] [RingObj S] [RingObj T]
 
-/-- In a braided Cartesian category, an internal ring map `f : R ⟶ S` gives the additive functor
-`ModuleObjCat S ⥤ ModuleObjCat R`: it sends `M` to carrier `M.X` with unchanged additive group
-and action `(f ▷ M.X) ≫ γ[S,M.X]`, and sends each linear map `q` to carrier `q.hom`.
-Identity and composition of linear maps are preserved. -/
+/-- In a braided Cartesian category, the functor `ModuleObjCat S ⥤ ModuleObjCat R` given by an
+internal ring map `f : R ⟶ S`. Its object at `M` has carrier `M.X`, the unchanged additive group
+and scalar arrow `(f ▷ M.X) ≫ γ[S,M.X]`; its map at `q` has carrier `q.hom`. -/
 @[simps]
 def restrictScalars (f : R ⟶ S) [IsRingHom f] : ModuleObjCat S ⥤ ModuleObjCat R where
   obj M := { X := M.X, moduleObj := ModuleObj.scalarRestriction f M.X }
@@ -122,11 +120,9 @@ instance restrictScalars_additive (f : R ⟶ S) [IsRingHom f] :
     intro M N p q
     exact hom_ext rfl
 
-/-- In a braided Cartesian category with internal ring `R`, the natural isomorphism
-`restrictScalars (𝟙 R) ≅ 𝟭 (ModuleObjCat R)` has carrier `𝟙 M.X` in both directions.
-At every module `M` both composites are identities; for every linear map `q : M ⟶ N` the
-forward components satisfy `restrictScalars (𝟙 R).map q ≫ η_N = η_M ≫ q`, and the inverse
-components satisfy the reverse naturality equation. -/
+/-- In a braided Cartesian category with internal ring `R`, the comparison
+`restrictScalars (𝟙 R) ≅ 𝟭 (ModuleObjCat R)`. Its component at each module `M` has carrier
+`𝟙 M.X` in both directions. -/
 def restrictScalarsIdIso (R : C) [RingObj R] :
     restrictScalars (𝟙 R) ≅ 𝟭 (ModuleObjCat R) :=
   NatIso.ofComponents (F := restrictScalars (𝟙 R)) (G := 𝟭 (ModuleObjCat R))
@@ -162,13 +158,9 @@ identity-restriction component has carrier `𝟙 M.X`. -/
 lemma restrictScalarsIdIso_inv_app_hom (R : C) [RingObj R] (M : ModuleObjCat R) :
     ((restrictScalarsIdIso R).inv.app M).hom = 𝟙 M.X := rfl
 
-/-- In a braided Cartesian category, for composable internal ring maps `f : R ⟶ S` and
-`g : S ⟶ T`, the natural isomorphism
-`restrictScalars (f ≫ g) ≅ restrictScalars g ⋙ restrictScalars f` has carrier `𝟙 M.X` in both
-directions. Each component's composites are identities. For `q : M ⟶ N` the forward components
-satisfy `restrictScalars (f ≫ g).map q ≫ η_N = η_M ≫
-(restrictScalars g ⋙ restrictScalars f).map q`, and the inverse components satisfy the reverse
-naturality equation. -/
+/-- In a braided Cartesian category, the comparison for internal ring maps `f : R ⟶ S` and
+`g : S ⟶ T`, of type `restrictScalars (f ≫ g) ≅ restrictScalars g ⋙ restrictScalars f`.
+Its component at each `T`-module `M` has carrier `𝟙 M.X` in both directions. -/
 def restrictScalarsCompIso (f : R ⟶ S) (g : S ⟶ T) [IsRingHom f] [IsRingHom g] :
     restrictScalars (f ≫ g) ≅ restrictScalars g ⋙ restrictScalars f :=
   NatIso.ofComponents (F := restrictScalars (f ≫ g))

@@ -61,10 +61,9 @@ namespace ModuleObjCat
 
 variable {R : C} [RingObj R]
 
-/-- For internal `R`-modules `M,N` in a braided Cartesian category, a carrier isomorphism
-`e : M.X ≅ N.X` whose forward arrow is `R`-linear gives `M ≅ N` with carriers `e.hom` and
-`e.inv`. The inverse equations are `e.hom ≫ e.inv = 𝟙 M.X` and
-`e.inv ≫ e.hom = 𝟙 N.X`; the inverse arrow is also `R`-linear. -/
+/-- For internal `R`-modules `M,N` in a braided Cartesian category, the module isomorphism
+`M ≅ N` built from a carrier isomorphism `e : M.X ≅ N.X` with an `R`-linear forward arrow.
+Its forward and inverse carriers are `e.hom` and `e.inv`. -/
 @[simps]
 def isoOfCarrier {M N : ModuleObjCat R} (e : M.X ≅ N.X) [linear : IsModuleObjHom R e.hom] :
     M ≅ N where
@@ -101,12 +100,11 @@ lemma mapIso_isoOfCarrier {M N : ModuleObjCat R} (e : M.X ≅ N.X)
   ext
   rfl
 
-/-- In a braided Cartesian category with internal ring `R`, let `P` be an additive group object,
-`M` an `R`-module, `e : P ≅ M.X` an isomorphism and `s : R ⊗ P ⟶ P` a scalar arrow.
-If `σ[P] ≫ e.hom = (e.hom ⊗ₘ e.hom) ≫ σ[M.X]` and
-`s ≫ e.hom = (R ◁ e.hom) ≫ γ[R,M.X]`, the supplied additive group and action `s` form an
-`R`-module on `P`: addition is commutative, the action is unital and associative, and
-`r • (x + y) = r • x + r • y`, `(r + t) • x = r • x + t • x` for every parameter object. -/
+/-- In a braided Cartesian category with internal ring `R`, the module with carrier `P`,
+the supplied `AddGrpObj P` and scalar arrow `s : R ⊗ P ⟶ P`, constructed from an `R`-module
+`M`, an isomorphism `e : P ≅ M.X`, and the comparison equations
+`σ[P] ≫ e.hom = (e.hom ⊗ₘ e.hom) ≫ σ[M.X]` and
+`s ≫ e.hom = (R ◁ e.hom) ≫ γ[R,M.X]`. -/
 @[reducible]
 def ofOriginalOperations (P : C) [AddGrpObj P] (M : ModuleObjCat R) (e : P ≅ M.X)
     (s : R ⊗ P ⟶ P)
@@ -177,10 +175,10 @@ lemma ofOriginalOperations_smul (P : C) [AddGrpObj P] (M : ModuleObjCat R)
     (hsmul : s ≫ e.hom = (R ◁ e.hom) ≫ γ[R,M.X]) :
     (ofOriginalOperations P M e s hadd hsmul).moduleObj.toModObj.smul = s := rfl
 
-/-- In a braided Cartesian category, an additive group `P`, an internal `R`-module `M`, an
-addition-preserving isomorphism `e : P ≅ M.X` and `s : R ⊗ P ⟶ P` with
-`s ≫ e.hom = (R ◁ e.hom) ≫ γ[R,M.X]` give an isomorphism from the original-operation
-module to `M` with carrier arrows `e.hom` and `e.inv`. Their composites are `𝟙 P` and `𝟙 M.X`. -/
+/-- In a braided Cartesian category with internal ring `R`, the comparison from the module
+with supplied additive group `P` and scalar arrow `s : R ⊗ P ⟶ P` to `M`, built from
+`e : P ≅ M.X` and the equations `σ[P] ≫ e.hom = (e.hom ⊗ₘ e.hom) ≫ σ[M.X]` and
+`s ≫ e.hom = (R ◁ e.hom) ≫ γ[R,M.X]`. Its carriers are `e.hom` and `e.inv`. -/
 @[simps!]
 def ofOriginalOperationsIso (P : C) [AddGrpObj P] (M : ModuleObjCat R) (e : P ≅ M.X)
     (s : R ⊗ P ⟶ P)
@@ -243,8 +241,8 @@ lemma ofCarrierIso_smul (M : ModuleObjCat R) {P : C} (e : P ≅ M.X) :
   simp
 
 /-- For an internal `R`-module `M` and carrier isomorphism `e : P ≅ M.X` in a braided Cartesian
-category, the transported module is isomorphic to `M` with carriers `e.hom` and `e.inv`,
-satisfying both inverse laws. Forgetting this isomorphism recovers `e`. -/
+category, the comparison `ofCarrierIso M e ≅ M` with forward carrier `e.hom` and inverse carrier
+`e.inv`. -/
 @[simps!]
 def ofCarrierIsoIso (M : ModuleObjCat R) {P : C} (e : P ≅ M.X) : ofCarrierIso M e ≅ M := by
   letI := (ofCarrierIso M e).moduleObj
@@ -267,12 +265,11 @@ def ofCarrierIsoIso (M : ModuleObjCat R) {P : C} (e : P ≅ M.X) : ofCarrierIso 
             simp } }
   exact isoOfCarrier e
 
-/-- In a braided Cartesian category with internal ring `R`, let `P : Grp C`, `M` be an
-`R`-module, `e : P.X ≅ M.X` an isomorphism and `s : R ⊗ P.X ⟶ P.X` a scalar arrow.
-If `P.grp.mul ≫ e.hom = (e.hom ⊗ₘ e.hom) ≫ σ[M.X]` and
-`s ≫ e.hom = (R ◁ e.hom) ≫ γ[R,M.X]`, the module on `P.X` has addition `P.grp.mul`,
-zero `P.grp.one`, negation `P.grp.inv`, and scalar action `s`, with commutative addition and all
-unitality, associativity and distributivity laws. -/
+/-- In a braided Cartesian category with internal ring `R`, the module on `P.X` with
+addition `P.grp.mul`, zero `P.grp.one`, negation `P.grp.inv`, and scalar arrow `s : R ⊗ P.X ⟶ P.X`,
+constructed from `P : Grp C`, an `R`-module `M`, an isomorphism `e : P.X ≅ M.X`, and the equations
+`P.grp.mul ≫ e.hom = (e.hom ⊗ₘ e.hom) ≫ σ[M.X]` and
+`s ≫ e.hom = (R ◁ e.hom) ≫ γ[R,M.X]`. -/
 @[reducible]
 def ofGroupOperations (P : Grp C) (M : ModuleObjCat R) (e : P.X ≅ M.X)
     (s : R ⊗ P.X ⟶ P.X)
@@ -330,11 +327,10 @@ lemma ofGroupOperations_smul (P : Grp C) (M : ModuleObjCat R) (e : P.X ≅ M.X)
     (hsmul : s ≫ e.hom = (R ◁ e.hom) ≫ γ[R,M.X]) :
     (ofGroupOperations P M e s hadd hsmul).moduleObj.toModObj.smul = s := rfl
 
-/-- In a braided Cartesian category with internal ring `R`, a group object `P`, an `R`-module
-`M`, an isomorphism `e : P.X ≅ M.X` comparing group multiplication to module addition, and
-`s : R ⊗ P.X ⟶ P.X` with `s ≫ e.hom = (R ◁ e.hom) ≫ γ[R,M.X]` give an isomorphism
-from the original-group module to `M`. Its carriers are `e.hom` and `e.inv`, and their composites
-are `𝟙 P.X` and `𝟙 M.X`, respectively. -/
+/-- In a braided Cartesian category with internal ring `R`, the comparison from the module
+with supplied group operations of `P : Grp C` and scalar arrow `s : R ⊗ P.X ⟶ P.X` to `M`, built
+from `e : P.X ≅ M.X` and the equations `P.grp.mul ≫ e.hom = (e.hom ⊗ₘ e.hom) ≫ σ[M.X]` and
+`s ≫ e.hom = (R ◁ e.hom) ≫ γ[R,M.X]`. Its carriers are `e.hom` and `e.inv`. -/
 @[simps!]
 def ofGroupOperationsIso (P : Grp C) (M : ModuleObjCat R) (e : P.X ≅ M.X)
     (s : R ⊗ P.X ⟶ P.X)
