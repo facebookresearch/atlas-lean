@@ -83,7 +83,8 @@ def smallEtaleSkyscraperDirectImageIso.{w} {X Y : Scheme.{u}} {Ω : Type u}
           Y.smallEtaleTopology X.smallEtaleTopology ≅
       (coefficientPointSmallEtale.{u, w} (s ≫ f)).skyscraperSheafFunctor (A := A) := by
   let productFunctor : Type (max u w)ᵒᵖ ⥤ A ⥤ A := (piConst (C := A)).flip
-  let E := isoWhiskerRight (smallEtaleCoefficientFiberIso.{u, w} f s).op productFunctor
+  let E := isoWhiskerRight
+    (NatIso.op (smallEtaleCoefficientFiberIso.{u, w} f s)).symm productFunctor
   let FF := fullyFaithfulSheafToPresheaf Y.smallEtaleTopology A
   exact (FF.whiskeringRight A).preimageIso
     ((Functor.flipFunctor Y.Etaleᵒᵖ A A).mapIso E)
@@ -104,7 +105,8 @@ theorem smallEtaleSkyscraperDirectImageIso_hom_app_π.{w}
       Pi.π (fun (_ : (coefficientPointSmallEtale.{u, w} s).fiber.obj
         ((smallEtaleBaseChange f).obj V)) ↦ M) x := by
   let productFunctor : Type (max u w)ᵒᵖ ⥤ A ⥤ A := (piConst (C := A)).flip
-  let E := isoWhiskerRight (smallEtaleCoefficientFiberIso.{u, w} f s).op productFunctor
+  let E := isoWhiskerRight
+    (NatIso.op (smallEtaleCoefficientFiberIso.{u, w} f s)).symm productFunctor
   let FF := fullyFaithfulSheafToPresheaf Y.smallEtaleTopology A
   have h := (FF.whiskeringRight A).map_preimage
     ((Functor.flipFunctor Y.Etaleᵒᵖ A A).mapIso E).hom
@@ -134,16 +136,30 @@ theorem smallEtaleSkyscraperDirectImageIso_inv_app_π.{w}
       Pi.π (fun (_ : (coefficientPointSmallEtale.{u, w} (s ≫ f)).fiber.obj V) ↦ M)
         ((smallEtaleCoefficientFiberIso.{u, w} f s).hom.app V x) := by
   let e := smallEtaleSkyscraperDirectImageIso.{u, uA, vA, w} f s A
-  have hi : (e.inv.app M).hom.app (op V) ≫ (e.hom.app M).hom.app (op V) = 𝟙 _ := by
+  let i : ((coefficientPointSmallEtale.{u, w} (s ≫ f)).skyscraperPresheaf M).obj (op V) ⟶
+      ((coefficientPointSmallEtale.{u, w} s).skyscraperPresheaf M).obj
+        (op ((smallEtaleBaseChange f).obj V)) := (e.inv.app M).hom.app (op V)
+  let j : ((coefficientPointSmallEtale.{u, w} s).skyscraperPresheaf M).obj
+      (op ((smallEtaleBaseChange f).obj V)) ⟶
+      ((coefficientPointSmallEtale.{u, w} (s ≫ f)).skyscraperPresheaf M).obj (op V) :=
+    (e.hom.app M).hom.app (op V)
+  let p : ((coefficientPointSmallEtale.{u, w} s).skyscraperPresheaf M).obj
+      (op ((smallEtaleBaseChange f).obj V)) ⟶ M := Pi.π _ x
+  let π : ((coefficientPointSmallEtale.{u, w} (s ≫ f)).skyscraperPresheaf M).obj (op V) ⟶ M :=
+    Pi.π _ ((smallEtaleCoefficientFiberIso.{u, w} f s).hom.app V x)
+  have hi : i ≫ j = 𝟙 _ := by
     have h := congrArg
       (fun a : (coefficientPointSmallEtale.{u, w} (s ≫ f)).skyscraperSheaf M ⟶
         (coefficientPointSmallEtale.{u, w} (s ≫ f)).skyscraperSheaf M ↦
           a.hom.app (op V)) (e.inv_hom_id_app M)
     exact h
-  have h := congrArg (fun a ↦ (e.inv.app M).hom.app (op V) ≫ a)
-    (smallEtaleSkyscraperDirectImageIso_hom_app_π.{u, uA, vA, w} f s A M V x)
-  rw [← Category.assoc, hi, Category.id_comp] at h
-  exact h.symm
+  have h : j ≫ π = p :=
+    smallEtaleSkyscraperDirectImageIso_hom_app_π.{u, uA, vA, w} f s A M V x
+  change i ≫ p = π
+  calc
+    i ≫ p = i ≫ (j ≫ π) := congrArg (fun a ↦ i ≫ a) h.symm
+    _ = (i ≫ j) ≫ π := (Category.assoc i j π).symm
+    _ = π := by rw [hi]; exact Category.id_comp π
 
 namespace DerivedSections
 
@@ -188,8 +204,8 @@ theorem smallEtaleSkyscraperInverseImageMap_naturality.{w}
       smallEtaleSkyscraperInverseImageMap.{u, w} f s M ≫
         (coefficientPointSmallEtale.{u, w} s).skyscraperSheafFunctor.map g := by
   apply ((smallEtaleInverseImageAbelianAdj.{u, w} f).homEquiv _ _).injective
-  simp only [Adjunction.homEquiv_naturality_left, Adjunction.homEquiv_naturality_right,
-    smallEtaleSkyscraperInverseImageMap, Equiv.apply_symm_apply]
+  rw [Adjunction.homEquiv_naturality_left, Adjunction.homEquiv_naturality_right]
+  simp only [smallEtaleSkyscraperInverseImageMap, Equiv.apply_symm_apply]
   exact (smallEtaleSkyscraperDirectImageIso.{u, (max u w) + 1, max u w, w}
     f s AddCommGrpCat.{max u w}).inv.naturality g
 
@@ -265,33 +281,49 @@ theorem smallEtaleInverseImageStalkIso_toPresheafFiber.{w}
     f s AddCommGrpCat.{max u w}
   have h := Adjunction.homEquiv_leftAdjointUniq_hom_app
     (smallEtaleInverseImageStalkAdj.{u, w} f s) c F
+  change ((a.comp b).ofNatIsoRight q).homEquiv F (Ψ.sheafFiber.obj F)
+    (e.hom.app F) = c.unit.app F at h
+  rw [Adjunction.homEquiv_ofNatIsoRight_apply, Adjunction.comp_homEquiv,
+    Equiv.trans_apply] at h
   have hh : a.homEquiv F _ (b.homEquiv (L.obj F) _ (e.hom.app F)) ≫
       q.hom.app (Ψ.sheafFiber.obj F) = c.unit.app F := by
-    simpa only [smallEtaleInverseImageStalkAdj,
-      Adjunction.homEquiv_ofNatIsoRight_apply, Adjunction.comp_homEquiv,
-      Equiv.trans_apply] using h
+    exact h
   change (a.unit.app F ≫ (smallEtaleDirectImageAbelian.{u, w} f).map
     (b.homEquiv (L.obj F) _ (e.hom.app F))) ≫
       q.hom.app (Ψ.sheafFiber.obj F) = c.unit.app F at hh
-  have hp := congrArg
-    (fun k : F ⟶ Ψ.skyscraperSheaf (Ψ.sheafFiber.obj F) ↦
-      k.hom.app (op V) ≫
-        Pi.π (fun (_ : Ψ.fiber.obj V) ↦ Ψ.sheafFiber.obj F)
-          ((smallEtaleCoefficientFiberIso.{u, w} f s).hom.app V x)) hh
-  change (((a.unit.app F).hom.app (op V) ≫
-    (b.homEquiv (L.obj F) _ (e.hom.app F)).hom.app
-      (op ((smallEtaleBaseChange f).obj V))) ≫
-        (q.hom.app (Ψ.sheafFiber.obj F)).hom.app (op V)) ≫
-      Pi.π (fun (_ : Ψ.fiber.obj V) ↦ Ψ.sheafFiber.obj F)
-        ((smallEtaleCoefficientFiberIso.{u, w} f s).hom.app V x) =
-    (c.unit.app F).hom.app (op V) ≫
-      Pi.π (fun (_ : Ψ.fiber.obj V) ↦ Ψ.sheafFiber.obj F)
-        ((smallEtaleCoefficientFiberIso.{u, w} f s).hom.app V x) at hp
-  simp only [Category.assoc] at hp
-  rw [smallEtaleSkyscraperDirectImageIso_hom_app_π,
-    Φ.skyscraperSheafAdjunction_homEquiv_app_π,
-    Ψ.skyscraperSheafAdjunction_unit_app_π] at hp
-  exact hp
+  let V' := (smallEtaleBaseChange f).obj V
+  let M := Ψ.sheafFiber.obj F
+  let unitSection : F.obj.obj (op V) ⟶ (L.obj F).obj.obj (op V') :=
+    (a.unit.app F).hom.app (op V)
+  let t : (L.obj F).obj.obj (op V') ⟶ (Φ.skyscraperPresheaf M).obj (op V') :=
+    (b.homEquiv (L.obj F) M (e.hom.app F)).hom.app (op V')
+  let r : (Φ.skyscraperPresheaf M).obj (op V') ⟶
+      (Ψ.skyscraperPresheaf M).obj (op V) := (q.hom.app M).hom.app (op V)
+  let p : (Φ.skyscraperPresheaf M).obj (op V') ⟶ M := Pi.π _ x
+  let π : (Ψ.skyscraperPresheaf M).obj (op V) ⟶ M :=
+    Pi.π _ ((smallEtaleCoefficientFiberIso.{u, w} f s).hom.app V x)
+  let unitTarget : F.obj.obj (op V) ⟶ (Ψ.skyscraperPresheaf M).obj (op V) :=
+    (c.unit.app F).hom.app (op V)
+  have hp : ((unitSection ≫ t) ≫ r) ≫ π = unitTarget ≫ π :=
+    congrArg (fun k : F ⟶ Ψ.skyscraperSheaf M ↦ k.hom.app (op V) ≫ π) hh
+  have hr : r ≫ π = p :=
+    smallEtaleSkyscraperDirectImageIso_hom_app_π.{u, (max u w) + 1, max u w, w}
+      f s AddCommGrpCat.{max u w} M V x
+  have ht : t ≫ p = Φ.toPresheafFiber V' x (L.obj F).obj ≫ e.hom.app F :=
+    Φ.skyscraperSheafAdjunction_homEquiv_app_π (e.hom.app F) V' x
+  have hv : unitTarget ≫ π = Ψ.toPresheafFiber V
+      ((smallEtaleCoefficientFiberIso.{u, w} f s).hom.app V x) F.obj :=
+    Ψ.skyscraperSheafAdjunction_unit_app_π F V
+      ((smallEtaleCoefficientFiberIso.{u, w} f s).hom.app V x)
+  change unitSection ≫ (Φ.toPresheafFiber V' x (L.obj F).obj ≫ e.hom.app F) = _
+  calc
+    _ = unitSection ≫ (t ≫ p) := congrArg (fun z ↦ unitSection ≫ z) ht.symm
+    _ = unitSection ≫ (t ≫ (r ≫ π)) := congrArg (fun z ↦ unitSection ≫ (t ≫ z)) hr.symm
+    _ = ((unitSection ≫ t) ≫ r) ≫ π :=
+      (Category.assoc unitSection t (r ≫ π)).symm.trans
+        (Category.assoc (unitSection ≫ t) r π).symm
+    _ = unitTarget ≫ π := hp
+    _ = _ := hv
 
 end DerivedSections
 
