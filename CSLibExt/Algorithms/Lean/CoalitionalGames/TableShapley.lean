@@ -8,9 +8,10 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-public import CSLibExt.Algorithms.Lean.CoalitionalGames.TimedLists
+public import Cslib.Algorithms.Lean.TimeM
 public import CSLibExt.Algorithms.Lean.CoalitionalGames.Coalitions
 public import MathlibExt.GameTheory.ShapleyValueFormula
+import Mathlib.Algebra.BigOperators.Group.List.Basic
 import Mathlib.Algebra.Field.Basic
 import Mathlib.Tactic.Ring
 import Mathlib.Tactic.Linarith
@@ -43,21 +44,27 @@ operands; for rational inputs this is an arithmetic operation count, not a bit c
 
 ## Main results
 
-* `shapleyTable_ret`: over every field of characteristic zero the algorithm returns the subset
-  formula `tableShapley` for every player.
-* `shapleyTable_ret_real`: for a real game read as a table, it returns `shapleyFormula v`, the
-  library's Shapley value, entry by entry.
-* `shapleyTable_ret_map`: a ring homomorphism commutes with the algorithm, so an exact rational
-  run gives the real Shapley value of the cast game.
-* `shapleyTable_time`: exactly `3 n + 2 + n (2 ^ n + 3 · 2 ^ (n - 1))` counted events.
-* `shapleyTable_time_le`, `shapleyTable_time_le_sq`: at most `6 n 2 ^ n + 2` events, hence at most
-  `6 L ^ 2 + 2` for a table of length `L = 2 ^ n`: polynomially many in the table's length.
+* `shapleyTable_ret`: over every field `K`, the algorithm returns `List.ofFn (tableShapley t)`.
+  When `(n.factorial : K) = 0` (in positive characteristic `p ≤ n`), `tableWeight` evaluates to `0`
+  by Lean's `x / 0 = 0` convention; when `(n.factorial : K) ≠ 0` (in particular over any field of
+  characteristic zero), `tableWeight` is the genuine Shapley weight.
+* `shapleyTable_ret_real`: for a real game `v` read as a table, the algorithm returns
+  `List.ofFn (shapleyFormula v)`, the library's Shapley value over `ℝ` (characteristic zero).
+* `shapleyTable_ret_map`: any field homomorphism `f : K →+* L` commutes with `shapleyTable`, so
+  an exact rational run over `ℚ` gives the real Shapley value of the cast game.
+* `shapleyTable_time`: exactly `3 * n + 2 + n * (2 ^ n + 3 * 2 ^ (n - 1))` counted events.
+* `shapleyTable_time_le`, `shapleyTable_time_le_sq`: at most `6 * n * 2 ^ n + 2` events, hence at
+  most `6 * (2 ^ n) ^ 2 + 2` for a table of length `L = 2 ^ n`.
 
-## References
+## References and provenance
 
 * Kamal Jain and Mohammad Mahdian, "Cost Sharing", Ch. 15 of *Algorithmic Game Theory* (2007),
-  §15.6.1, p. 403 and footnote 4.
-* Martin J. Osborne and Ariel Rubinstein, *A Course in Game Theory* (1994), Definition 291.2.
+  §15.6.1, p. 403 and footnote 4 (Shapley's subset formula).
+* Martin J. Osborne and Ariel Rubinstein, *A Course in Game Theory* (1994), Definition 291.2
+  (Shapley's formula).
+* **Derived here:** the executable `TimeM` table algorithm (`shapleyTable`), its unit-cost
+  arithmetic/membership event model, and the exact event count and upper bounds
+  (`shapleyTable_time`, `shapleyTable_time_le`, `shapleyTable_time_le_sq`).
 -/
 
 namespace Cslib.Algorithms.Lean.CoalitionalGames
@@ -66,10 +73,38 @@ open Finset
 open Cslib.Algorithms.Lean
 open MathlibExt.GameTheory.ShapleyValue
 
+private theorem foldlM_ret {α β : Type*} (f : β → α → TimeM ℕ β) (l : List α) (b : β) :
+    (l.foldlM f b).ret = l.foldl (fun b a => (f b a).ret) b := by
+  induction l generalizing b with
+  | nil => rfl
+  | cons a l ih => simp [List.foldlM_cons, ih]
+
+private theorem foldlM_time {α β : Type*} (f : β → α → TimeM ℕ β) (c : α → ℕ)
+    (hc : ∀ b a, (f b a).time = c a) (l : List α) (b : β) :
+    (l.foldlM f b).time = (l.map c).sum := by
+  induction l generalizing b with
+  | nil => rfl
+  | cons a l ih => simp [List.foldlM_cons, ih, hc]
+
+private theorem mapM_ret {α β : Type*} (f : α → TimeM ℕ β) (l : List α) :
+    (l.mapM f).ret = l.map fun a => (f a).ret := by
+  induction l with
+  | nil => rfl
+  | cons a l ih => simp [List.mapM_cons, ih]
+
+private theorem mapM_time {α β : Type*} (f : α → TimeM ℕ β) (l : List α) :
+    (l.mapM f).time = (l.map fun a => (f a).time).sum := by
+  induction l with
+  | nil => rfl
+  | cons a l ih => simp [List.mapM_cons, ih]
+
 variable {K : Type*} [Field K] {n : ℕ}
 
-/-- **Shapley weight in a field.** `w(n, s) = (s - 1)! (n - s)! / n!`, with natural-number
-subtraction, as an element of `K`; `shapleyWeight` is the real case. -/
+/-- **Shapley weight in a field.** `tableWeight K n s = ((s - 1)! * (n - s)! : K) / (n! : K)` with
+natural-number subtraction. When `(n.factorial : K) = 0` (for example in characteristic `p > 0`
+with `p ≤ n`), Lean's `x / 0 = 0` convention gives `tableWeight K n s = 0`. Over `ℝ` (or any field
+where `(n.factorial : K) ≠ 0`), `n!` is invertible and `tableWeight` is the genuine Shapley weight
+(`shapleyWeight` is the real case). -/
 def tableWeight (K : Type*) [Field K] (n s : ℕ) : K :=
   ((s - 1).factorial * (n - s).factorial : K) / n.factorial
 
@@ -188,14 +223,16 @@ theorem shapleyCoord_time (wt : List K) (t : Finset (Fin n) → K) (i : Fin n) :
   · intro acc S
     by_cases hi : i ∈ S <;> simp [hi]
 
-/-- **The table algorithm computes the subset formula** for every player, over every field of
-characteristic zero. -/
+/-- **The table algorithm computes the subset formula over every field.** For every field `K` and
+every table `t : Finset (Fin n) → K`, `(shapleyTable t).ret = List.ofFn (tableShapley t)`. When
+`(n.factorial : K) = 0`, `tableWeight K n s = 0` by `x / 0 = 0`; for the genuine Shapley value on
+real games (characteristic zero), see `shapleyTable_ret_real`. -/
 theorem shapleyTable_ret (t : Finset (Fin n) → K) :
     (shapleyTable t).ret = List.ofFn (tableShapley t) := by
   simp only [shapleyTable, TimeM.ret_bind, mapM_ret, shapleyCoord_ret, List.ofFn_eq_map]
 
 /-- **Agreement with the library's Shapley value.** For a real game `v` read as the table
-`S ↦ v(S)`, the table algorithm returns `shapleyFormula v`, player by player. -/
+`S ↦ v(S)`, `(shapleyTable fun S => v.charFun ↑S).ret = List.ofFn (shapleyFormula v)`. -/
 theorem shapleyTable_ret_real (v : CoopGame (Fin n)) :
     (shapleyTable fun S : Finset (Fin n) => v.charFun ↑S).ret = List.ofFn (shapleyFormula v) := by
   rw [shapleyTable_ret]
@@ -204,7 +241,9 @@ theorem shapleyTable_ret_real (v : CoopGame (Fin n)) :
   rw [shapleyFormula_apply, tableShapley, Fintype.card_fin]
   rfl
 
-/-- **Ring homomorphisms commute with the table algorithm.** -/
+/-- **Ring homomorphisms commute with the table algorithm.** For any ring homomorphism
+`f : K →+* L` between fields and any table `t : Finset (Fin n) → K`,
+`(shapleyTable fun S => f (t S)).ret = (shapleyTable t).ret.map f`. -/
 theorem shapleyTable_ret_map {L : Type*} [Field L] (f : K →+* L)
     (t : Finset (Fin n) → K) :
     (shapleyTable fun S => f (t S)).ret = (shapleyTable t).ret.map f := by
@@ -213,14 +252,16 @@ theorem shapleyTable_ret_map {L : Type*} [Field L] (f : K →+* L)
   funext i
   simp [tableShapley, tableWeight, map_sum, map_div₀]
 
-/-- **Exact counted events of the table algorithm.** -/
+/-- **Exact counted events of the table algorithm.** For every field `K` and table
+`t : Finset (Fin n) → K`, `(shapleyTable t).time = 3 * n + 2 + n * (2 ^ n + 3 * 2 ^ (n - 1))`. -/
 theorem shapleyTable_time (t : Finset (Fin n) → K) :
     (shapleyTable t).time = 3 * n + 2 + n * (2 ^ n + 3 * 2 ^ (n - 1)) := by
   simp only [shapleyTable, TimeM.time_bind, weightTable_time, mapM_time, shapleyCoord_time,
     List.map_const', List.sum_replicate, List.length_finRange, smul_eq_mul]
   omega
 
-/-- **`O(n 2 ^ n)` counted events.** -/
+/-- **Explicit `6 * n * 2 ^ n + 2` bound on counted events.** For every field `K` and table
+`t : Finset (Fin n) → K`, `(shapleyTable t).time ≤ 6 * n * 2 ^ n + 2`. -/
 theorem shapleyTable_time_le (t : Finset (Fin n) → K) :
     (shapleyTable t).time ≤ 6 * n * 2 ^ n + 2 := by
   rw [shapleyTable_time]
@@ -231,8 +272,8 @@ theorem shapleyTable_time_le (t : Finset (Fin n) → K) :
   simp only [Nat.add_sub_cancel_left, pow_add, pow_one]
   nlinarith
 
-/-- **Polynomially many counted events in the table's length.** For a table of length
-`L = 2 ^ n`, the table algorithm makes at most `6 L ^ 2 + 2` counted events. -/
+/-- **Quadratic bound in the table length `L = 2 ^ n`.** For every field `K` and table
+`t : Finset (Fin n) → K`, `(shapleyTable t).time ≤ 6 * (2 ^ n) ^ 2 + 2`. -/
 theorem shapleyTable_time_le_sq (t : Finset (Fin n) → K) :
     (shapleyTable t).time ≤ 6 * (2 ^ n) ^ 2 + 2 := by
   have h := shapleyTable_time_le t
