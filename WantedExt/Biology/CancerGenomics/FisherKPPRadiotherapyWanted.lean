@@ -50,7 +50,7 @@ Definition 3.1, with the representative continuous from `[0, T]` into `L²(Ω)`)
 are the same when they agree in `L²(Ω)` at every `t ∈ [0, T]`. A diffusivity `D` satisfies (3.2)
 with constant `d₀` (`IsAdmissibleDiffusivity`: `d₀ > 0`, `D ∈ L^∞(Ω)`, `D ≥ d₀`), and a growth
 rate `a(x, t)` (`a t x`) lies in `L^∞(Ω × (0, ∞))`. "Finite log-entropy" is (3.3)
-(`LogEntropyFinite`: `0 < v < 1` almost everywhere and
+(`LogEntropyFinite`: `v` almost everywhere measurable, `0 < v < 1` almost everywhere and
 `∫_Ω (|ln v| + |ln (1 − v)|) dx < ∞`).
 
 1. **Local well-posedness** (Theorem 3.1, with Theorem 3.3). For all `d₀ > 0`, `K` and `A` there
@@ -92,13 +92,13 @@ rate `a(x, t)` (`a t x`) lies in `L^∞(Ω × (0, ∞))`. "Finite log-entropy" i
      `∫∫_{Ω_T} R* g ≤ ∫∫_{Ω_T} R g` for every admissible dose `R`, where
      `g = Φ u* (u* − 1)` is the switching function (`switchingFunction`).
 
-By the necessary condition, `R*` minimizes `R ↦ ∫∫_{Ω_T} R g` over the admissible doses; for the
-bounded adjoint state this gives a threshold `κ` with `R* = M` almost everywhere on `{g < κ}` and
-`R* = 0` almost everywhere on `{g > κ}`, bang-bang when `{g = κ}` is null
-(`exists_threshold_of_minimizes`), and `g ≤ 0` wherever `0 ≤ u* ≤ 1`
-(`switchingFunction_bounds`). For `u₀ ≡ 0` the state of every dose is `u ≡ 0`
-(`isFisherKPPWeakSolution_const` and uniqueness of the state), with `J = 0`, so every admissible
-dose is optimal.
+By the necessary condition, `R*` minimizes `R ↦ ∫∫_{Ω_T} R g` over the admissible doses. When `g`
+is essentially bounded on `Ω_T`, `exists_threshold_of_minimizes` then gives a threshold `κ` with
+`R* = M` almost everywhere on `{g < κ}` and `R* = 0` almost everywhere on `{g > κ}`, bang-bang
+when `{g = κ}` is null; and `g ≤ 0` wherever `Φ ≥ 0` and `0 ≤ u* ≤ 1`
+(`switchingFunction_bounds`). For `u₀ ≡ 0` under the hypotheses of item 5, the state of every
+dose is `u ≡ 0` (`isFisherKPPWeakSolution_const` and uniqueness of the state), with `J = 0`, so
+every admissible dose is optimal.
 
 Source: M. Chugunova, H. Ji, R. Taranets, N. Vasylyeva, *Analysis of a radiotherapy model for
 brain tumors*, arXiv:2409.17903v1 (2024), Definition 3.1, Theorems 3.1–3.4, Corollary 3.1,

@@ -34,7 +34,8 @@ boundary:
 `u_t − ∇·(D(x) ∇u) = a(x, t) u (1 − u)` in `Ω_T = Ω × (0, T)`, `∇u · n = 0` on `∂Ω × (0, T)`,
 `u(·, 0) = u₀`,
 
-with heterogeneous diffusivity `D ∈ L^∞(Ω)`, `D ≥ d₀ > 0` (grey versus white matter) and net
+with heterogeneous diffusivity `D ∈ L^∞(Ω)`, `D ≥ d₀ > 0` (grey versus white matter: for a
+measurable white-matter set `S`, `D = D_w` on `S` and `D = D_g` off `S` with `D_w, D_g > 0`) and net
 growth rate `a(x, t) = ρ − R(x, t)`, where `ρ > 0` is the proliferation rate and `R ≥ 0` the
 radiotherapy kill rate, given by the linear–quadratic survival model. The radiotherapy problem
 minimizes the cumulative tumour burden `J(R) = ∫∫_{Ω_T} u_R` over the doses `R ∈ L^∞(Ω_T)` with
@@ -58,7 +59,7 @@ functional over the admissible doses.
   weak solution of the source has one by the embedding (2.3); "for all `t ∈ [0, T]`" statements
   refer to it, and two weak solutions are the same when they agree in `L²(Ω)` at every time.
 * `log 0 = 0` in Lean, so finiteness of `∫_Ω (|ln u₀| + |ln (1 − u₀)|)` is stated together with
-  `0 < u₀ < 1` almost everywhere, which it implies for the extended logarithm.
+  `0 < u₀ < 1` almost everywhere and almost-everywhere measurability of `u₀`.
 
 ## References
 
@@ -88,8 +89,7 @@ variable {d : ℕ}
 dose `D` (in gray), the probability that a tumour cell survives the dose is
 `S(μ, ν, D) = exp(−E)`, where `E = μ D + ν D²` is the linear–quadratic radiation effect. The
 source fixes the ratio `μ / ν = 10` Gy, so that `ν = μ / 10` for doses in gray; the definition
-keeps `μ` and `ν` separate and imposes no sign condition (the bounds below assume
-`μ, ν, D ≥ 0`).
+keeps `μ` and `ν` separate and imposes no sign condition.
 
 Source: M. Chugunova, H. Ji, R. Taranets, N. Vasylyeva, *Analysis of a radiotherapy model for
 brain tumors*, arXiv:2409.17903v1 (2024), Section 1, `E = µ Dose + ν Dose²` and
@@ -130,8 +130,8 @@ theorem survivalFraction_strictAntiOn {μ ν : ℝ} (hμ : 0 < μ) (hν : 0 ≤ 
 
 /-- **Bounds on the radiotherapy kill rate.** For `μ, ν ≥ 0` and a dose with
 `0 ≤ Dose(x, t) ≤ D_max`, the kill rate satisfies `0 ≤ R(x, t) ≤ 1 − S(μ, ν, D_max)`, and
-`1 − S(μ, ν, D_max) < 1`: a bounded dose kills at a bounded rate below one, so a measurable kill
-rate with total `Γ` is an admissible dose (`IsAdmissibleDose`) with cap `M = 1 − S(μ, ν, D_max)`.
+`1 − S(μ, ν, D_max) < 1`: the kill rate of a dose bounded by `D_max` satisfies the pointwise
+bounds `0 ≤ R ≤ M` of (8.2) with the cap `M = 1 − S(μ, ν, D_max) < 1`.
 
 Source: M. Chugunova, H. Ji, R. Taranets, N. Vasylyeva, *Analysis of a radiotherapy model for
 brain tumors*, arXiv:2409.17903v1 (2024), Section 1, definition of `R(x, t)`, and (8.2). -/
@@ -177,8 +177,7 @@ structure IsSmoothBoundedDomain (Ω : Set (E d)) : Prop where
 
 /-- **Admissible diffusivity (3.2).** A diffusivity `D : ℝ^d → ℝ` satisfies the source's
 assumption (3.2) on `Ω` with constant `d₀` when `d₀ > 0`, `D ∈ L^∞(Ω)` and `D ≥ d₀` almost
-everywhere on `Ω`. A grey/white matter diffusivity, `D = D_g` on grey and `D = D_w` on white
-tissue with `D_w, D_g > 0`, is an example with `d₀ = min D_g D_w`.
+everywhere on `Ω`.
 
 Source: M. Chugunova, H. Ji, R. Taranets, N. Vasylyeva, *Analysis of a radiotherapy model for
 brain tumors*, arXiv:2409.17903v1 (2024), Section 1 and assumption (3.2). -/
@@ -192,13 +191,12 @@ structure IsAdmissibleDiffusivity (Ω : Set (E d)) (D : E d → ℝ) (d₀ : ℝ
 
 /-- **Space–time test function on `(0, T)`.** A function `φ(x, t)` (`φ t x`) is a test function on
 `(0, T)` when `(t, x) ↦ φ t x` is `C^∞` on `ℝ × ℝ^d`, has compact support, and its support lies in
-`(0, T) × ℝ^d`. Its restrictions to `Ω_T` are the smooth functions on `Ω̄ × [0, T]` that vanish
-near `t = 0` and `t = T`; they need not vanish on `∂Ω`, which is how a weak formulation encodes
-the Neumann condition `∇u · n = 0`.
+`(0, T) × ℝ^d`. Such a `φ` vanishes for `t` near `0` and near `T`, and it is not required to
+vanish on `∂Ω`: the weak formulation below imposes the Neumann condition `∇u · n = 0` in this way.
 
 Source: M. Chugunova, H. Ji, R. Taranets, N. Vasylyeva, *Analysis of a radiotherapy model for
 brain tumors*, arXiv:2409.17903v1 (2024), Definition 3.1, test functions
-`ϕ ∈ L²(0, T; H¹(Ω))`, of which these form a dense subset. -/
+`ϕ ∈ L²(0, T; H¹(Ω))`. -/
 def IsSpaceTimeTestFunction (T : ℝ) (φ : ℝ → E d → ℝ) : Prop :=
   ContDiff ℝ (⊤ : ℕ∞) (uncurry φ) ∧ HasCompactSupport (uncurry φ) ∧
     tsupport (uncurry φ) ⊆ Ioo 0 T ×ˢ univ
@@ -231,16 +229,13 @@ structure IsSpatialWeakGradient (Ω : Set (E d)) (T : ℝ) (u : ℝ → E d → 
    `C (∫∫_{Ω_T} (φ² + |∇φ|²))^{1/2}` for every test function `φ` on `(0, T)`;
 3. `t ↦ u(·, t)` is continuous from `[0, T]` into `L²(Ω)` (the embedding (2.3)), and
    `u(·, 0) = u₀` almost everywhere on `Ω`: the initial condition holds in `L²(Ω)`;
-4. `F(x, t, u)` is integrable on `Ω_T` (automatic for the Fisher–KPP term with bounded growth rate,
-   since `u ∈ L²(Ω_T)`; stated so that no integral below takes Lean's junk value);
-5. for every test function `φ` on `(0, T)`,
-   `∫∫_{Ω_T} (−u ∂_t φ + D ∇u · ∇φ) = ∫∫_{Ω_T} F(x, t, u) φ`.
+4. `(x, t) ↦ F(x, t, u(x, t))` is integrable on `Ω_T`;
+5. for every test function `φ` on `(0, T)` (`IsSpaceTimeTestFunction`),
+   `∫∫_{Ω_T} (−u ∂_t φ + D ∇u · ∇φ) = ∫∫_{Ω_T} F(x, t, u) φ`: the source's identity (3.1)
+   `∫_0^T ⟨∂_t u, ϕ⟩ + ∫∫ D ∇u ∇ϕ = ∫∫ F ϕ` for these `φ`, with the duality term
+   `∫_0^T ⟨∂_t u, φ⟩` written as `−∫∫_{Ω_T} u ∂_t φ`.
 
-Since test functions vanish near `t = 0` and `t = T`, (2) identifies `∂_t u` and (5) is the
-identity (3.1) `∫_0^T ⟨∂_t u, ϕ⟩ + ∫∫ D ∇u ∇ϕ = ∫∫ F ϕ` on a dense set of `ϕ ∈ L²(0, T; H¹(Ω))`;
-test functions are not required to vanish on `∂Ω`, which encodes the Neumann condition. The
-integrals of (5) are finite when `D ∈ L^∞(Ω)` (assumption (3.2)), which the results using this
-notion assume.
+Integrals are Lebesgue integrals, taken to be `0` when the integrand is not integrable.
 
 Source: M. Chugunova, H. Ji, R. Taranets, N. Vasylyeva, *Analysis of a radiotherapy model for
 brain tumors*, arXiv:2409.17903v1 (2024), Definition 3.1 and the embedding (2.3). -/
@@ -292,15 +287,16 @@ def IsFisherKPPWeakSolution (Ω : Set (E d)) (D : E d → ℝ) (a : ℝ → E d 
   IsNeumannWeakSolution Ω D (fun t x w => a t x * w * (1 - w)) u₀ T u
 
 /-- **Finite log-entropy (3.3).** A function `v` on `Ω` satisfies the source's condition (3.3),
-`0 ≤ v ≤ 1` and `∫_Ω (|ln v| + |ln (1 − v)|) dx < ∞`, written here as `0 < v < 1` almost
-everywhere on `Ω` together with integrability of `|ln v| + |ln (1 − v)|` on `Ω`. With the extended
-logarithm (`ln 0 = −∞`) the finite integral forces `v ≠ 0` and `v ≠ 1` almost everywhere, so the
-two forms agree; the strict bounds are written out because Lean's `Real.log 0 = 0`.
+`0 ≤ v ≤ 1` and `∫_Ω (|ln v| + |ln (1 − v)|) dx < ∞`, written here as: `v` is almost everywhere
+measurable on `Ω`, `0 < v < 1` almost everywhere on `Ω`, and `|ln v| + |ln (1 − v)|` is integrable
+on `Ω`. For a measurable `v` with `0 ≤ v ≤ 1`, the extended logarithm (`ln 0 = −∞`) makes the
+finite integral force `v ≠ 0` and `v ≠ 1` almost everywhere, so the two forms agree; the strict
+bounds are written out because Lean's `Real.log 0 = 0`.
 
 Source: M. Chugunova, H. Ji, R. Taranets, N. Vasylyeva, *Analysis of a radiotherapy model for
 brain tumors*, arXiv:2409.17903v1 (2024), (3.3) and (3.4). -/
 def LogEntropyFinite (Ω : Set (E d)) (v : E d → ℝ) : Prop :=
-  (∀ᵐ x ∂(volume.restrict Ω), 0 < v x ∧ v x < 1) ∧
+  AEStronglyMeasurable v (volume.restrict Ω) ∧ (∀ᵐ x ∂(volume.restrict Ω), 0 < v x ∧ v x < 1) ∧
     IntegrableOn (fun x => |Real.log (v x)| + |Real.log (1 - v x)|) Ω
 
 /-! ### Admissible doses, cost and adjoint state -/
@@ -355,8 +351,7 @@ def IsAdjointState (Ω : Set (E d)) (D : E d → ℝ) (ρ : ℝ) (R u : ℝ → 
     (fun t x => Φ (T - t) x)
 
 /-- **Switching function.** For an adjoint state `Φ` and a state `u`, the switching function of
-the radiotherapy problem is `g(x, t) = Φ(x, t) u(x, t) (u(x, t) − 1)`; the necessary optimality
-condition says that an optimal dose minimizes `R ↦ ∫∫_{Ω_T} R g` over the admissible doses.
+the radiotherapy problem is `g(x, t) = Φ(x, t) u(x, t) (u(x, t) − 1)`.
 
 Source: M. Chugunova, H. Ji, R. Taranets, N. Vasylyeva, *Analysis of a radiotherapy model for
 brain tumors*, arXiv:2409.17903v1 (2024), Theorem 8.2. -/
@@ -929,10 +924,10 @@ let `R` be an admissible dose on `Ω_T` (`0 ≤ R ≤ M`, `∫∫_{Ω_T} R = Γ`
 `g ∈ L^∞(Ω_T)`. If `R` minimizes the linear functional `R' ↦ ∫∫_{Ω_T} R' g` over the admissible
 doses, then there is a threshold `κ` with `R = M` almost everywhere on `{g < κ}` and `R = 0`
 almost everywhere on `{g > κ}`; if moreover the level set `{g = κ}` is null, then `R` is
-bang-bang: `R ∈ {0, M}` almost everywhere on `Ω_T`. Applied to the switching function
-`g = Φ u* (u* − 1)` of the necessary optimality condition, this is the threshold form of an
-optimal radiotherapy dose: the full rate `M` goes where `Φ u* (1 − u*)` is largest, within the
-total-dose budget.
+bang-bang: `R ∈ {0, M}` almost everywhere on `Ω_T`. For `g` the switching function
+`Φ u* (u* − 1)`, essentially bounded, a dose satisfying the necessary condition of Theorem 8.2
+therefore gives the full rate `M` where `Φ u* (1 − u*)` exceeds the threshold `−κ` and no dose
+where it is below it.
 
 Source: M. Chugunova, H. Ji, R. Taranets, N. Vasylyeva, *Analysis of a radiotherapy model for
 brain tumors*, arXiv:2409.17903v1 (2024), Theorem 8.3 and its proof (the bathtub principle,
