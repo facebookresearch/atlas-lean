@@ -33,7 +33,8 @@ is within edit distance `C ε n` of the sequence for every admissible corruption
   an approximate reconstruction algorithm for error rate `ε` with approximation factor `C`
   exists.
 
-The constants are functions of `Fintype.card α`, and the alphabet `α` is a finite nonempty type.
+The constants are functions of `Fintype.card α`, and the alphabet `α` is a finite nonempty type
+with decidable equality.
 
 Source: S. Ganguly, E. Mossel and M. Z. Rácz, "Sequence assembly from corrupted shotgun reads",
 arXiv:1601.07086 (2016), Section 3 (Theorems 3.2 and 3.3), proved in Section 4.
@@ -49,7 +50,8 @@ universe u
 
 /-- **Approximate reconstruction from reads with bounded edit errors** (Ganguly, Mossel and
 Rácz, Theorems 3.2 and 3.3). Read lengths are `readLength L̄ n = ⌊L̄ ln n⌋₊`, and constants are
-functions of the size `Fintype.card α` of a finite nonempty alphabet `α`.
+functions of the size `Fintype.card α` of a finite nonempty alphabet `α` with decidable
+equality.
 
 1. There are constants `C` and `C̄` such that for every alphabet `α`, every `ε > 0`, every
    `L̄ > C̄ / ε`, every `δ > 0` and every sequence `N` of numbers of reads with
@@ -66,11 +68,12 @@ functions of the size `Fintype.card α` of a finite nonempty alphabet `α`.
 Source: S. Ganguly, E. Mossel and M. Z. Rácz, "Sequence assembly from corrupted shotgun reads",
 arXiv:1601.07086 (2016), Section 3, Theorems 3.2 and 3.3, proved in Section 4. -/
 public theorem_wanted approximateReconstruction :
-    (∃ C Cbar : ℕ → ℝ, ∀ (α : Type u) [Fintype α] [Nonempty α], ∀ ε : ℝ, 0 < ε →
-      ∀ Lbar : ℝ, Cbar (Fintype.card α) / ε < Lbar → ∀ δ : ℝ, 0 < δ → ∀ N : ℕ → ℕ,
+    (∃ C Cbar : ℕ → ℝ, ∀ (α : Type u) [Fintype α] [DecidableEq α] [Nonempty α], ∀ ε : ℝ,
+      0 < ε → ∀ Lbar : ℝ, Cbar (Fintype.card α) / ε < Lbar → ∀ δ : ℝ, 0 < δ → ∀ N : ℕ → ℕ,
       (∀ᶠ n in atTop, (coverageNumber n (readLength Lbar n) δ : ℝ) / ε < N n) →
       ∃ A, IsApproxReconstruction α (readLength Lbar) N ε (C (Fintype.card α)) δ A) ∧
-    (∃ Cbar : ℕ → ℝ, ∀ C : ℝ, 3 < C → ∃ ε₀ C' : ℕ → ℝ, ∀ (α : Type u) [Fintype α] [Nonempty α],
+    (∃ Cbar : ℕ → ℝ, ∀ C : ℝ, 3 < C → ∃ ε₀ C' : ℕ → ℝ,
+      ∀ (α : Type u) [Fintype α] [DecidableEq α] [Nonempty α],
       0 < ε₀ (Fintype.card α) ∧ ∀ ε : ℝ, 0 < ε → ε < ε₀ (Fintype.card α) →
       ∀ Lbar : ℝ, Cbar (Fintype.card α) / ε ≤ Lbar → ∀ δ : ℝ, 0 < δ → ∀ N : ℕ → ℕ,
       (∀ᶠ n in atTop,
