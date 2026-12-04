@@ -152,7 +152,7 @@ The entry game: an entrant chooses Out, which ends the game with payoffs (1, 3) 
 1. The driver of E5.3 chooses Exit or Continue at a junction; after Continue she meets a second junction she cannot tell from the first and again chooses Exit or Continue. Under a behavior strategy that continues with probability $p$ at each visit, what mass falls on the history Continue-then-Exit? Evaluate at $p=\tfrac12$. Can a mixed strategy reproduce this law?
 2. A player chooses A or B and then, at a later information set containing both histories, A or B again: she has forgotten her own choice. Show that no behavior strategy reproduces the fair lottery between AA and BB.
 
-*Check.* Part 1 at $p=\tfrac12$ Lean-checked: `MathlibExtTest.GameTheory.ExtensiveFormGame.Kuhn.absentMinded_no_mixed_equivalent`; the formula for general $p$ is worked. Part 2: the failure of perfect recall is Lean-checked (`MathlibExtTest.GameTheory.ExtensiveFormGame.Kuhn.not_forgetful_perfectRecall`); that no behavior strategy reproduces the lottery is worked.
+*Check.* Part 1 at $p=\tfrac12$ Lean-checked: `MathlibExtTest.GameTheory.ExtensiveFormGame.Kuhn.absentMinded_no_mixed_equivalent`; the formula for general $p$ is worked. Part 2 is Lean-checked: the player forgets the first move (`MathlibExtTest.GameTheory.ExtensiveFormGame.Kuhn.not_forgetful_perfectRecall`), and no behavior strategy induces the same terminal-history distribution as the fair lottery between AA and BB (`MathlibExtTest.GameTheory.ExtensiveFormGame.Kuhn.not_exists_behavior_forgetful_lottery`).
 
 ## Week 7. Beliefs and signaling
 
