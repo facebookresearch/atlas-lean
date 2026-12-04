@@ -41,3 +41,4 @@ into detail.
 - [teaching/](teaching/): teaching examples, and reading guides that map
   courses, books and papers to the graph.
 - [Automated reasoning](teaching/automated-reasoning.md): undergraduate and graduate courses on proof search, type checking, constraint solving and optimization, with certificate-based labs.
+- [Undergraduate biological engineering](teaching/biological-engineering-undergraduate.md): eight semesters from molecular balances to a bead-image measurement and a passive tracer design project.
