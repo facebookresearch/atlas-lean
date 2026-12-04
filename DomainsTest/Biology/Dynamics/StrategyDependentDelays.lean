@@ -16,15 +16,16 @@ import Mathlib.Topology.Order.IntermediateValue
 
 /-! Tests for replicator dynamics with strategy-dependent time delays: a non-vacuity witness, the
 explicit solution on the first step of the method of steps, well-posedness with a vanishing
-delay, exact stationary solutions with positive and negative growth rates, the stag-hunt
-frequency for parameters where the Lambert value is explicit, and contrasts in which a hypothesis
-of the main results fails. -/
+delay, exact stationary solutions with positive and negative growth rates, stag-hunt stationary
+frequencies for parameters where the principal Lambert value is `1`, and contrasts in which a
+hypothesis of the main results fails. -/
 
 open Set Real Filter Topology
 
 namespace DomainsTest.Biology.Dynamics.StrategyDependentDelays
 
 open Domains.Biology.Dynamics.StrategyDependentDelays
+open MetaMathlibExt (lambertW lambertW_mul_exp_self)
 
 -- On `[t₀, t₁]`, a function with right derivative `-u + k` is `k + (u(t₀) - k) e^{-(t - t₀)}`.
 theorem eq_of_hasDerivWithinAt_neg_add {u : ℝ → ℝ} {k t₀ t₁ : ℝ}
@@ -193,46 +194,51 @@ example : Tendsto (fun t => exp (-(1 / 2) * t)) atTop (𝓝 0) :=
 /-! ### The stag hunt -/
 
 /-- For `a = 2`, `β = 1/2`, `τ_C = 2`, `τ_D = 1` the Lambert value is `W_p(e) = 1`, and the
-stag-hunt frequency is `1/2`, a zero of `F` (with growth rate `0`). -/
-example : (∃! w : ℝ, -1 < w ∧ MetaMathlibExt.lambertMap w = 1 * (1 / 2) * 2 * exp 1 ∧ w = 1) ∧
-    stagHuntFrequency 2 (1 / 2) 2 1 1 = 1 / 2 ∧
-    stationaryFunction 2 0 (1 / 2 * 2) (1 / 2 * 2) 2 1 (1 / 2) = 0 := by
-  refine ⟨⟨1, ⟨by norm_num, by simp [MetaMathlibExt.lambertMap_apply], rfl⟩,
-    fun w hw => hw.2.2⟩, ?_, ?_⟩
-  · rw [stagHuntFrequency]
+stag-hunt frequency is `1/2`: the only positive zero of `F`, and a stationary frequency. -/
+example : lambertW (1 * (1 / 2) * 2 * exp 1) = 1 ∧
+    stagHuntFrequency 2 (1 / 2) 2 1 (lambertW (1 * (1 / 2) * 2 * exp 1)) = 1 / 2 ∧
+    stationaryFunction 2 0 (1 / 2 * 2) (1 / 2 * 2) 2 1 (1 / 2) = 0 ∧
+    (∀ y, 0 < y → stationaryFunction 2 0 (1 / 2 * 2) (1 / 2 * 2) 2 1 y = 0 → y = 1 / 2) ∧
+    IsStationaryFrequency 2 0 (1 / 2 * 2) (1 / 2 * 2) 2 1 (1 / 2) := by
+  have hW : lambertW (1 * (1 / 2) * 2 * exp 1) = 1 := by
+    rw [show (1 : ℝ) * (1 / 2) * 2 * exp 1 = 1 * exp 1 by ring]
+    exact lambertW_mul_exp_self (by norm_num)
+  have hx : stagHuntFrequency 2 (1 / 2) 2 1 1 = 1 / 2 := by
+    rw [stagHuntFrequency]
     norm_num
-  · obtain ⟨w, ⟨-, hwz, -, hF, huniq, -⟩, -⟩ :=
-      stagHunt_stationaryFrequency (a := 2) (β := 1 / 2) (τC := 2) (τD := 1) (by norm_num)
-        (by norm_num) (by norm_num) one_pos (by norm_num)
-    have hw : w = 1 := by
-      have h := (MetaMathlibExt.existsUnique_lambertMap_preimage (1 * (1 / 2) * 2 * exp 1)
-        (by linarith [exp_pos (-1), exp_pos 1])).unique (y₁ := ⟨w, by
-          by_contra hneg; push Not at hneg
-          have := exp_pos w
-          rw [MetaMathlibExt.lambertMap_apply] at hwz
-          nlinarith [exp_pos 1]⟩)
-        (y₂ := ⟨1, by norm_num⟩) hwz (by simp [MetaMathlibExt.lambertMap_apply])
-      exact congrArg Subtype.val h
-    have hx : stagHuntFrequency 2 (1 / 2) 2 1 1 = 1 / 2 := by
-      rw [stagHuntFrequency]
-      norm_num
-    rwa [hw, hx] at hF
+  obtain ⟨-, hF, huniq, hstat⟩ :=
+    stagHunt_stationaryFrequency (a := 2) (β := 1 / 2) (τC := 2) (τD := 1) (by norm_num)
+      (by norm_num) (by norm_num) one_pos (by norm_num)
+  rw [hW, hx] at hF huniq hstat
+  exact ⟨hW, by rw [hW, hx], hF, huniq, hstat (by norm_num)⟩
 
-/-- For `a = 2 / e`, `β = 1/4`, `τ_C = 0`, `τ_D = 2` the Lambert value is again `1`, and the
-stag-hunt frequency is `e / 4 ∈ (0, 1)`, an interior stationary frequency with growth rate
-`-1/2 < 0`, as `a < 1` requires. -/
-example : stagHuntFrequency (2 / exp 1) (1 / 4) 0 2 1 = exp 1 / 4 ∧
+/-- For `a = 2 / e`, `β = 1/4`, `τ_C = 0`, `τ_D = 2` the Lambert value is again
+`W_p(2 · (1/4) · (2/e) · e²) = W_p(e) = 1`, the stag-hunt frequency is `e / 4 ∈ (0, 1)`, an interior
+stationary frequency, and its growth rate is `-1/2 < 0`, as `a < 1` requires. -/
+example : stagHuntFrequency (2 / exp 1) (1 / 4) 0 2 (lambertW (2 * (1 / 4) * (2 / exp 1) * exp 2)) =
+      exp 1 / 4 ∧
+    IsStationaryFrequency (2 / exp 1) 0 (1 / 4 * (2 / exp 1)) (1 / 4 * (2 / exp 1)) 0 2
+      (exp 1 / 4) ∧
     growthRate (2 / exp 1) 0 (1 / 4 * (2 / exp 1)) (1 / 4 * (2 / exp 1)) 0 2 (exp 1 / 4) =
       -(1 / 2) := by
   have he := exp_pos 1
-  constructor
-  · rw [stagHuntFrequency, show (0 : ℝ) / (0 - 2) = 0 by norm_num, Real.rpow_zero,
+  have hW : lambertW (2 * (1 / 4) * (2 / exp 1) * exp 2) = 1 := by
+    have h2 : exp 2 = exp 1 * exp 1 := by rw [← exp_add]; norm_num
+    rw [show 2 * (1 / 4) * (2 / exp 1) * exp 2 = 1 * exp 1 by rw [h2]; field_simp; ring]
+    exact lambertW_mul_exp_self (by norm_num)
+  have hx : stagHuntFrequency (2 / exp 1) (1 / 4) 0 2 1 = exp 1 / 4 := by
+    rw [stagHuntFrequency, show (0 : ℝ) / (0 - 2) = 0 by norm_num, Real.rpow_zero,
       show ((0 : ℝ) - 2) / 2 = -1 by norm_num, Real.rpow_neg_one]
     field_simp
     ring
-  · rw [growthRate, payoff_stagHunt_C, payoff_stagHunt_D,
-      show 2 / exp 1 * (exp 1 / 4) / (1 / 4 * (2 / exp 1)) = exp 1 by field_simp, log_exp]
-    norm_num
+  obtain ⟨-, -, -, hstat⟩ :=
+    stagHunt_stationaryFrequency (a := 2 / exp 1) (β := 1 / 4) (τC := 0) (τD := 2)
+      (by positivity) (by norm_num) le_rfl two_pos (by norm_num)
+  rw [hW, hx] at hstat
+  refine ⟨by rw [hW, hx], hstat (by linarith [exp_one_lt_d9]), ?_⟩
+  rw [growthRate, payoff_stagHunt_C, payoff_stagHunt_D,
+    show 2 / exp 1 * (exp 1 / 4) / (1 / 4 * (2 / exp 1)) = exp 1 by field_simp, log_exp]
+  norm_num
 
 /-! ### Contrasts -/
 
@@ -286,5 +292,13 @@ example : ¬ IsStationaryFrequency (3 * exp 1) (exp 1) 1 3 1 1 (1 / 2) := by
   have := exp_one_gt_d9
   intro h
   linarith
+
+/-- **`b - d + c - a ≠ 0` cannot be dropped for the mixed equilibrium.** With all payoffs `1` and
+equal delays `1`, the frequency `1/2` is stationary, while the formula `(b - d) / (b - d + c - a)`
+gives `0 / 0 = 0`. -/
+example : IsStationaryFrequency 1 1 1 1 1 1 (1 / 2) ∧
+    ((1 : ℝ) - 1) / (1 - 1 + 1 - 1) ≠ 1 / 2 :=
+  ⟨(isStationaryFrequency_iff_payoff_eq zero_le_one ⟨by norm_num, by norm_num⟩
+    (by unfold payoff; norm_num)).2 rfl, by norm_num⟩
 
 end DomainsTest.Biology.Dynamics.StrategyDependentDelays

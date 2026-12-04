@@ -30,33 +30,47 @@ where `r ≥ τ j` for every `j`. `IsDelaySolution f τ r φ y` says that `y` eq
 is continuous on `[-r, ∞)` and has the right derivative the equation gives at every `t ≥ 0`.
 Delays may vanish, so the right-hand side may depend on the current state in any Lipschitz way.
 
+`MathlibExt.Analysis.ODE.DelayInstability.IsSolution` is the notion for a retarded equation
+`x'(t) = Λ(x_t)` written with history segments `x_t ∈ C([-τ, 0], E)`, for solutions continuous on
+all of `ℝ` with a two-sided derivative at every `t ≥ 0`; it serves linearized instability, while
+the notion here serves existence and uniqueness for given histories.
+
 ## Main results
 
-* `IsDelaySolution.eqOn`: for `0 ≤ τ j ≤ r`, if `f(t, ·, ·)` is `K`-Lipschitz on `E × (ι → E)`
-  for every `t`, two solutions with the same history agree on `[-r, ∞)`.
-* `exists_isDelaySolution`: if moreover `f` is continuous and `E` is complete, every history
-  continuous on `[-r, 0]` has a solution.
-* `nonneg_of_hasDerivWithinAt_eq_mul_add`: a scalar function with right derivative `c u + A`, `c`
-  continuous, `A ≥ 0` and `u(t₀) ≥ 0`, stays nonnegative; this gives the sign of solutions on each
-  step.
-* `exists_mul_exp_le_of_add_period`: a positive continuous `p` with `p(s + h) = e^{γ h} p(s)` lies
-  between two multiples of `e^{γ t}`.
-* `add_one_eq_mul_exp_of_add_period`: if a nowhere-zero solution of `p'(t) = -p(t) + K p(t - τ)`
-  satisfies `p(s + h) = e^{γ h} p(s)`, then `γ + 1 = K e^{-γ τ}`.
+* `IsDelaySolution.eqOn`: for a finite `ι`, `r ≥ 0` and `0 ≤ τ j ≤ r`, if `f(t, ·, ·)` is
+  `K`-Lipschitz on `E × (ι → E)` for every `t`, two solutions with the same history agree on
+  `[-r, ∞)`.
+* `exists_isDelaySolution`: under the same hypotheses, if moreover `f` is continuous and `E` is
+  complete, every history continuous on `[-r, 0]` has a solution, continuous on `ℝ`.
+* `exists_step`: for a finite `ι`, some `h > 0` is at most every positive `τ j`; the steps of
+  the method of steps have this length.
+* `nonneg_of_hasDerivWithinAt_eq_mul_add`: a real function `u`, continuous on `[t₀, t₁]` with
+  right derivative `c(s) u(s) + A(s)` at every `s ∈ [t₀, t₁)`, where `c` is continuous and
+  `A(s) ≥ 0`, and with `u(t₀) ≥ 0`, is nonnegative on `[t₀, t₁]`; this gives the sign of solutions
+  on each step.
+* `exists_mul_exp_le_of_add_period`: for `h > 0`, a function `p` continuous and positive on
+  `[0, ∞)` with `p(s + h) = e^{γ h} p(s)` for every `s ≥ 0` lies between two positive multiples of
+  `e^{γ t}` on `[0, ∞)`.
+* `add_one_eq_mul_exp_of_add_period`: for `h > 0` and `τ ≥ 0`, if `p` is continuous and nowhere
+  zero on `[0, ∞)`, satisfies `p(s + h) = e^{γ h} p(s)` for every `s ≥ 0`, and has right derivative
+  `-p(t) + K p(t - τ)` at every `t ≥ τ`, then `γ + 1 = K e^{-γ τ}`.
 
 ## Implementation notes
 
-The method of steps. Let `h > 0` be at most every positive delay. On `[n h, (n + 1) h]` the
-arguments `t - τ j` with `τ j > 0` lie in `[-r, n h]`, where the solution is already known, so the
-equation is an ordinary differential equation `z' = g(t, z)` whose right-hand side is `K`-Lipschitz
-in `z` (`frozenField`). Mathlib's uniqueness theorem for such equations
-(`ODE_solution_unique_of_mem_Icc_right`) gives uniqueness step by step, and the global existence
-theorem for globally Lipschitz equations
+The method of steps. Let `h > 0` be at most every positive delay (`exists_step`). On
+`[n h, (n + 1) h]` the arguments `t - τ j` with `τ j > 0` lie in `[-r, n h]`, where the solution
+is already known, so the equation is an ordinary differential equation `z' = g(t, z)` whose
+right-hand side is `K`-Lipschitz in `z` (`frozenField`). Mathlib's uniqueness theorem for such
+equations (`ODE_solution_unique_of_mem_Icc_right`) gives uniqueness step by step, and the global
+existence theorem for globally Lipschitz equations
 (`MathlibExt.Analysis.ODE.MaximalSolutionWanted.ode_global_exists_of_global_lipschitz`) continues a
 solution from `n h` to `(n + 1) h`.
 
 ## References
 
+* Y. Kuang, *Delay Differential Equations with Applications in Population Dynamics*, Mathematics
+  in Science and Engineering 191, Academic Press (1993), Chapter 2 (basic theory of delay
+  differential equations).
 * J. Miękisz and M. Bodnar, *Evolution of populations with strategy-dependent time delays*,
   arXiv:2102.03823 (2021), Section II.A, proof of Proposition 1 (the step method for a system with
   two discrete delays).
@@ -78,8 +92,11 @@ history `φ`: `y = φ` on `[-r, 0]`, `y` is continuous on `[-r, ∞)`, and at ev
 derivative of `y` is `f(t, y(t), (y(t - τ j))_j)`. The intended setting is `0 ≤ τ j ≤ r` for every
 `j`; the values of `y` before `-r` are not constrained.
 
-Source: the notion of solution used in J. Miękisz and M. Bodnar, arXiv:2102.03823 (2021),
-Section II.A, Proposition 1, for a system with two discrete delays. -/
+Source: the standard notion of solution of a delay differential equation with a given history,
+as in Y. Kuang, *Delay Differential Equations with Applications in Population Dynamics*,
+Mathematics in Science and Engineering 191, Academic Press (1993), Chapter 2; J. Miękisz and
+M. Bodnar, arXiv:2102.03823 (2021), Section II.A, Proposition 1, use it for a system with two
+discrete delays and cite this book for its theory. -/
 structure IsDelaySolution (f : ℝ → E → (ι → E) → E) (τ : ι → ℝ) (r : ℝ) (φ y : ℝ → E) :
     Prop where
   /-- The solution equals the history on `[-r, 0]`. -/
@@ -91,8 +108,13 @@ structure IsDelaySolution (f : ℝ → E → (ι → E) → E) (τ : ι → ℝ)
 
 /-! ### Steps -/
 
-/-- Some `h > 0` is at most every positive delay. -/
-private theorem exists_step [Finite ι] (τ : ι → ℝ) : ∃ h > 0, ∀ j, τ j ≤ 0 ∨ h ≤ τ j := by
+/-- **Step length for the method of steps.** For a finite type `ι` and real numbers `τ j`
+(`j : ι`), there is `h > 0` with `τ j ≤ 0` or `h ≤ τ j` for every `j`: a positive length at most
+every positive `τ j`.
+
+Source: derived here; it gives the steps of the method of steps of J. Miękisz and M. Bodnar,
+arXiv:2102.03823 (2021), Section II.A, proof of Proposition 1. -/
+theorem exists_step [Finite ι] (τ : ι → ℝ) : ∃ h > 0, ∀ j, τ j ≤ 0 ∨ h ≤ τ j := by
   classical
   have := Fintype.ofFinite ι
   by_cases hS : (Finset.univ.filter fun j => 0 < τ j).Nonempty
