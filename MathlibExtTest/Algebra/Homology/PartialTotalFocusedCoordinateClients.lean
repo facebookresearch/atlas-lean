@@ -1059,9 +1059,11 @@ private lemma successor_splitting_section_coordinate :
     (R 1).extendXIso e (i := 1) (i' := -1) (show e.f 1 = -1 from rfl)
   have hsection : s = a.hom ≫ upperCell := by
     have h := B.partialTotalRowQuotientSectionF_eq 1 0 1 rfl
-    simpa only [s, a, rowX_one, upperCell, HomologicalComplex₂.partialTotalComponent,
-      HomologicalComplex₂.partialTotalLastRowIso, eqToHom_refl,
-      Category.comp_id, Category.id_comp] using h
+    dsimp only [s, a, rowX_one, upperCell,
+      HomologicalComplex₂.partialTotalComponent,
+      HomologicalComplex₂.partialTotalLastRowIso,
+      HomologicalComplex₂.firstStupidTrunc, HomologicalComplex₂.partialTotal] at h ⊢
+    simpa only [eqToHom_refl, Category.comp_id, Category.id_comp] using h
   have hraw : a.inv ≫ s = upperCell := by
     exact (congrArg (fun f : (R 1).X 1 ⟶ P₁.X 1 => a.inv ≫ f) hsection).trans
       (a.inv_hom_id_assoc upperCell)
