@@ -146,9 +146,11 @@ theorem econ_bisection (u v : ℕ → ℝ)
   subst hc1
   exact ⟨heq, hclear, htend, hrate⟩
 
-/-- The same economy through the Osborne–Rubinstein specialization: strict signs at `1/2` and
-`2` and continuity of each selection at all positive prices give an equilibrium strictly between,
-which is `(1, 1)` up to positive rescaling. -/
+/-- The same economy through the **aggregate-sign** generalization of Osborne and Rubinstein,
+Proposition 10.2: strict signs of *aggregate* first-good excess demand at `1/2` and `2`, and
+continuity of each selection at all positive prices, give an equilibrium strictly between, which
+is `(1, 1)` up to positive rescaling. With corner endowments the source's individual signs fail
+(`econ_not_individual_signs`), so the source form does not apply to this economy. -/
 theorem econ_signChange :
     ∃ c, 1 / 2 < c ∧ c < 2 ∧ econ.IsWalrasianEquilibrium (normalizedPrice c) (sel c) ∧
       ∀ t : ℝ, 0 < t → econ.IsWalrasianEquilibrium (t • normalizedPrice c) (sel c) := by
@@ -177,6 +179,92 @@ theorem econ_oppositeSigns :
     simpa [Finset.sum_apply] using congrFun hclear 0
   rw [excess_eq hcpos] at h0'
   field_simp at h0'
+  exact ⟨c, h0, h1, heq, by linarith⟩
+
+/-- Consumer `0`, who owns only good `0`, has negative excess demand for good `0` at the low
+price `1/2`: the individual signs of the source form fail for `econ`. -/
+theorem econ_not_individual_signs : ¬ ∀ i, econ.endowment i 0 < sel (1 / 2) i 0 := by
+  intro h
+  have := h 0
+  simp only [sel, halfDemand, econ, Matrix.cons_val_zero] at this
+  norm_num at this
+
+/-! ## The source form: individual signs and monotone preferences
+
+Two consumers each own `(1, 1)` and have utility `y₀ y₁`, which is monotone on the nonnegative
+orthant. Each consumer's excess demand for good `0` is `1/(2q) - 1/2`: strictly positive at
+`q = 1/2` and strictly negative at `q = 2` for every consumer. -/
+
+/-- `y₀ y₁` strictly increases when both goods strictly increase from a nonnegative bundle. -/
+theorem prodUtility_mono (y y' : Fin 2 → ℝ) (hy : 0 ≤ y) (hlt : ∀ l, y l < y' l) :
+    prodUtility y < prodUtility y' := by
+  have h0 : 0 ≤ y 0 := hy 0
+  have h1 : 0 ≤ y 1 := hy 1
+  have h0' := hlt 0
+  have h1' := hlt 1
+  simp only [prodUtility]
+  nlinarith [mul_le_mul_of_nonneg_left h1'.le h0, mul_lt_mul_of_pos_right h0' (h1.trans_lt h1')]
+
+/-- Both consumers own one unit of each good and have utility `y₀ y₁`. -/
+def econSym : ExchangeEconomy (Fin 2) (Fin 2) where
+  endowment := fun _ => ![1, 1]
+  utility := fun _ => prodUtility
+
+/-- The optimal selection of `econSym`: wealth `q + 1`, half spent on each good. -/
+noncomputable def selSym (q : ℝ) (_ : Fin 2) : Fin 2 → ℝ := halfDemand q (q * 1 + 1)
+
+theorem selSym_opt {q : ℝ} (hq : 0 < q) (i : Fin 2) :
+    _root_.Economics.Consumer.IsMarshallianDemand (econSym.utility i) {z | 0 ≤ z}
+      (normalizedPrice q) (normalizedPrice q ⬝ᵥ econSym.endowment i) (selSym q i) := by
+  have hw : normalizedPrice q ⬝ᵥ econSym.endowment i = q * 1 + 1 := by
+    rw [normalizedPrice_dotProduct]
+    simp [econSym]
+  rw [hw]
+  exact isMarshallianDemand_halfDemand hq (by positivity)
+
+/-- Only the first good's demand is shown continuous; the source form needs nothing more. -/
+theorem selSym0_continuousOn (i : Fin 2) :
+    ContinuousOn (fun q => selSym q i 0) (Set.Ioi 0) := by
+  change ContinuousOn (fun q : ℝ => (q * 1 + 1) / (2 * q)) (Set.Ioi 0)
+  exact ContinuousOn.div (by fun_prop) (by fun_prop) fun q hq => by
+    have : (0 : ℝ) < q := hq
+    positivity
+
+theorem selSym_excess {q : ℝ} (hq : 0 < q) (i : Fin 2) :
+    selSym q i 0 - econSym.endowment i 0 = 1 / (2 * q) - 1 / 2 := by
+  simp only [selSym, halfDemand, econSym, Matrix.cons_val_zero]
+  field_simp
+  ring
+
+/-- **Exercise (source form).** Every consumer's excess demand for good `0` is strictly positive
+at `1/2` and strictly negative at `2`, preferences are monotone, and only the first good's demand
+is shown continuous; budget exhaustion is not assumed. Proposition 10.2 then gives an equilibrium
+strictly between, and it is `(1, 1)`. -/
+theorem econSym_individualSigns :
+    ∃ c, 1 / 2 < c ∧ c < 2 ∧ econSym.IsWalrasianEquilibrium (normalizedPrice c) (selSym c) ∧
+      c = 1 := by
+  have hlow : ∀ i, econSym.endowment i 0 < selSym (1 / 2) i 0 := by
+    intro i
+    have := selSym_excess (q := 1 / 2) (by norm_num) i
+    norm_num at this
+    linarith
+  have hhigh : ∀ i, selSym 2 i 0 < econSym.endowment i 0 := by
+    intro i
+    have := selSym_excess (q := 2) (by norm_num) i
+    norm_num at this
+    linarith
+  obtain ⟨c, h0, h1, heq, hclear, -⟩ :=
+    econSym.exists_isWalrasianEquilibrium_of_individual_signs_of_monotone
+      (fun _ => prodUtility_mono) selSym (fun q hq => selSym_opt hq) selSym0_continuousOn
+      (by norm_num : (0 : ℝ) < 1 / 2) (by norm_num : (1 / 2 : ℝ) < 2) hlow hhigh
+  have hcpos : 0 < c := lt_trans (by norm_num) h0
+  have hsum : ∑ i, (selSym c i 0 - econSym.endowment i 0) = 0 := by
+    rw [Finset.sum_sub_distrib, sub_eq_zero]
+    simpa [Finset.sum_apply] using congrFun hclear 0
+  simp only [selSym_excess hcpos, Finset.sum_const, Finset.card_univ, Fintype.card_fin,
+    nsmul_eq_mul] at hsum
+  field_simp at hsum
+  norm_num at hsum
   exact ⟨c, h0, h1, heq, by linarith⟩
 
 /-! ## Demand-form economies with a prescribed first-good excess demand
