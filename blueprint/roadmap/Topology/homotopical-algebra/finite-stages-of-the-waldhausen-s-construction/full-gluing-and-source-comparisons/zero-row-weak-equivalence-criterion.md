@@ -11,11 +11,11 @@ One implication restricts to $i=0$. For the other, $A_{ij}$ and $B_{ij}$ are the
 
 ## Depends on
 
-- [Categories with cofibrations and weak equivalences without gluing](../../waldhausen-categories-and-cofibration-sequences/waldhausen-category-without-gluing.md)
-- [Zero-object diagonal stage conditions](../is-stage.md)
-- [The Waldhausen gluing axiom](../../../../CategoryTheory/not-yet-classified/waldhausen-gluing-axiom.md)
+- [Waldhausen categories without the gluing axiom](../../waldhausen-categories-and-cofibration-sequences/waldhausen-category-without-gluing.md)
+- [Stages of degree $n$ of the S-construction](../is-stage.md)
+- [Gluing](../../../../CategoryTheory/not-yet-classified/waldhausen-gluing-axiom.md)
 
 ## Sources
 
-- F. Waldhausen, Algebraic K-theory of spaces, Algebraic and Geometric Topology, Lecture Notes in Mathematics 1126, Springer (1985),318–419 — [§§1.1–1.3, pp320–329; source scan493493972df2e5943ebf21e6dae9abe5991aff04b7f50f55d05810fc84d3325e](https://doi.org/10.1007/BFb0074449).
-- C. A. Weibel, The K-book, Graduate Studies in Mathematics 145, AMS (2013) — [II9.1/9.3; IV8.2–8.3.1](https://sites.math.rutgers.edu/~weibel/Kbook/Kbook.pdf).
+- F. Waldhausen, Algebraic K-theory of spaces, Lecture Notes in Mathematics 1126, Springer (1985), pp. 318–419 — [Gluing axiom Weq 2, §1.2, p. 326; componentwise weak equivalences in §1.3, p. 328](https://doi.org/10.1007/BFb0074449).
+- C. A. Weibel, The K-book, Graduate Studies in Mathematics 145, AMS (2013) — [II Definition 9.1.1; IV Definition 8.3](https://sites.math.rutgers.edu/~weibel/Kbook/Kbook.pdf).

@@ -12,15 +12,15 @@ The functor laws and a whole natural isomorphism follow from these formulas. Tra
 
 ## Depends on
 
-- [Categories with cofibrations and weak equivalences without gluing](../../waldhausen-categories-and-cofibration-sequences/waldhausen-category-without-gluing.md)
-- [Zero-object diagonal stage conditions](../is-stage.md)
+- [Waldhausen categories without the gluing axiom](../../waldhausen-categories-and-cofibration-sequences/waldhausen-category-without-gluing.md)
+- [Stages of degree $n$ of the S-construction](../is-stage.md)
 
 ## Proof depends on
 
-- [Stage conditions transported by a natural isomorphism](../../../../CategoryTheory/not-yet-classified/of-nat-iso.md)
+- [Stage Iso](../../../../CategoryTheory/not-yet-classified/of-nat-iso.md)
 
 ## Sources
 
-- F. Waldhausen, Algebraic K-theory of spaces, Algebraic and Geometric Topology, Lecture Notes in Mathematics 1126, Springer (1985),318–419 — [§§1.1–1.3, pp320–329; source scan493493972df2e5943ebf21e6dae9abe5991aff04b7f50f55d05810fc84d3325e](https://doi.org/10.1007/BFb0074449).
-- C. A. Weibel, The K-book, Graduate Studies in Mathematics 145, AMS (2013) — [II9.1/9.3; IV8.2–8.3.1](https://sites.math.rutgers.edu/~weibel/Kbook/Kbook.pdf).
-- Atlas-Lean checked public33c2b3aa1045750e2982e2df076bc9cdf7923476 — [IsStage.of_natIso, complete public proof](https://github.com/facebookresearch/atlas-lean/blob/33c2b3aa1045750e2982e2df076bc9cdf7923476/MathlibExt/CategoryTheory/Waldhausen/SConstruction/StageIso.lean).
+- F. Waldhausen, Algebraic K-theory of spaces, Lecture Notes in Mathematics 1126, Springer (1985), pp. 318–419 — [Choice of quotients and exact equivalence, §1.1, pp. 323–324; strict diagonal convention, §1.3, p. 328](https://doi.org/10.1007/BFb0074449).
+- C. A. Weibel, The K-book, Graduate Studies in Mathematics 145, AMS (2013) — [IV Definition 8.3 and its equivalence with the extension category](https://sites.math.rutgers.edu/~weibel/Kbook/Kbook.pdf).
+- Atlas-Lean, public source at 33c2b3aa1045750e2982e2df076bc9cdf7923476 — [IsStage.of_natIso](https://github.com/facebookresearch/atlas-lean/blob/33c2b3aa1045750e2982e2df076bc9cdf7923476/MathlibExt/CategoryTheory/Waldhausen/SConstruction/StageIso.lean).

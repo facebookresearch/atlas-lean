@@ -15,6 +15,14 @@ The construction requires the full Waldhausen gluing axiom and the compatible it
 - [Waldhausen categories without the gluing axiom](../../../../Topology/homotopical-algebra/waldhausen-categories-and-cofibration-sequences/waldhausen-category-without-gluing.md)
 - [Stages of degree $n$ of the S-construction](../../../../Topology/homotopical-algebra/finite-stages-of-the-waldhausen-s-construction/is-stage.md)
 - [The category of spectra](../../../../Topology/algebraic-topology/stable-homotopy-theory/spectra.md)
+- [The full Waldhausen gluing axiom](../../../not-yet-classified/waldhausen-gluing-axiom.md)
+
+## Proof depends on
+
+- [S-stages carry the full Waldhausen structure](../../../../Topology/homotopical-algebra/finite-stages-of-the-waldhausen-s-construction/full-gluing-and-source-comparisons/s-stage-full-waldhausen-structure.md)
+- [The S-construction is simplicial in full Waldhausen categories](../../../../Topology/homotopical-algebra/finite-stages-of-the-waldhausen-s-construction/full-gluing-and-source-comparisons/simplicial-full-waldhausen-refinement.md)
+- [Iterated S-stages inherit full gluing](../../../../Topology/homotopical-algebra/finite-stages-of-the-waldhausen-s-construction/full-gluing-and-source-comparisons/iterated-s-stage-gluing.md)
+- [Source and IsZero S-realizations agree](../../../../Topology/homotopical-algebra/finite-stages-of-the-waldhausen-s-construction/full-gluing-and-source-comparisons/source-iszero-realization-comparison.md)
 
 ## Sources
 
@@ -31,11 +39,4 @@ This construction still requires the following prerequisites.
 
 Until these supports are present, the category without gluing and its finite-stage predicate do not establish the K-spectrum construction.
 
-## S-stage proof and comparison inputs
-
-- [Successive and interval relative cofibration criteria agree](../../../../Topology/homotopical-algebra/finite-stages-of-the-waldhausen-s-construction/full-gluing-and-source-comparisons/relative-cofibration-criterion.md)
-- [Zero-row weak equivalences detect all S-subquotients](../../../../Topology/homotopical-algebra/finite-stages-of-the-waldhausen-s-construction/full-gluing-and-source-comparisons/zero-row-weak-equivalence-criterion.md)
-- [IsZero stage diagonals can be normalized to chosen zero](../../../../Topology/homotopical-algebra/finite-stages-of-the-waldhausen-s-construction/full-gluing-and-source-comparisons/strict-diagonal-normalization.md)
-- [Strict-zero stages and IsZero stages have equivalent categories](../../../../Topology/homotopical-algebra/finite-stages-of-the-waldhausen-s-construction/full-gluing-and-source-comparisons/strict-stage-inclusion-equivalence.md)
-
-The full stage pushout/gluing and exact simplicial refinements remain construction inputs. These comparisons do not provide the independent additivity or positive Omega-spectrum proofs.
+The stage-structure and realization-comparison results above supply proof inputs for these constructions. Spectrum structure maps, independent space-level additivity and the positive Omega-spectrum proof retain their separate construction and proof obligations.
