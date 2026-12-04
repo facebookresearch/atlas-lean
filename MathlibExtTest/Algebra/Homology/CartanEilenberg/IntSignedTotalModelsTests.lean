@@ -106,15 +106,13 @@ private abbrev rowResolution (S : ShortComplex C) (hS : S.ShortExact)
         rw [ChainComplex.quasiIsoAt₀_iff, ShortComplex.quasiIso_iff_of_zeros']
         · dsimp
           refine (ShortComplex.exact_and_epi_g_iff_of_iso ?_).2 ⟨hS.exact, hS.epi_g⟩
-          exact ShortComplex.isoMk (Iso.refl _) (Iso.refl _) (Iso.refl _)
+          exact ShortComplex.isoMk (Iso.refl S.X₁) (Iso.refl S.X₂) (Iso.refl S.X₃)
             (by simpa only [Iso.refl_hom, Category.id_comp, Category.comp_id] using
               (rowComplex_d_one_zero S).symm)
-            (by
-              let g₀ : S.X₂ ⟶ S.X₃ := (rowAugmentation S).f 0
-              have hg₀ : g₀ = S.g := rowAugmentation_f_zero S
-              change 𝟙 S.X₂ ≫ S.g = g₀ ≫ 𝟙 S.X₃
-              exact (Category.id_comp S.g).trans
-                (hg₀.symm.trans (Category.comp_id g₀).symm))
+            ((Category.id_comp S.g).trans
+              ((rowAugmentation_f_zero S).symm.trans
+                (Category.comp_id
+                  (show S.X₂ ⟶ S.X₃ from (rowAugmentation S).f 0)).symm))
         all_goals rfl
     | succ n =>
         rw [quasiIsoAt_iff_exactAt']
