@@ -32,7 +32,7 @@ $b_1=b_2$.
 ## Depends on
 
 - [First-order infinitesimals](first-order-infinitesimals.md)
-- [Monoidal closed category](../../../../CategoryTheory/monoidal-categories/monoidal-closed-category.md)
+- [Monoidal closed category](../../../../CategoryTheory/monoidal-categories/closed-monoidal-categories-and-internal-homs/monoidal-closed-category.md)
 
 ## Proof depends on
 

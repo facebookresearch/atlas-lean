@@ -24,7 +24,7 @@ limits commute with limits, and $(M^X)^Y\cong(M^Y)^X$ naturally.
 
 - [Property W](property-w.md)
 - [Categories with finite limits](../../../../CategoryTheory/limits-and-colimits/limits-of-diagrams/finite-limits.md)
-- [Monoidal closed category](../../../../CategoryTheory/monoidal-categories/monoidal-closed-category.md)
+- [Monoidal closed category](../../../../CategoryTheory/monoidal-categories/closed-monoidal-categories-and-internal-homs/monoidal-closed-category.md)
 
 ## Proof depends on
 
