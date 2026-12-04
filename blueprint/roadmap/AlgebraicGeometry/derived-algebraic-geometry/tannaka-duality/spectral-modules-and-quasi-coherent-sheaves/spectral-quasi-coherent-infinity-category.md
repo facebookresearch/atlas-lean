@@ -12,7 +12,7 @@ V-small indexing category is formed in W.
 - [Spectral prestack on connective commutative ring spectra](spectral-prestack.md)
 - [Full affine diagram of spectral module categories](spectral-affine-module-diagram.md)
 - [Limit in an infinity-category](../../../../CategoryTheory/higher-categories/infinity-category-theory/limits-and-kan-extensions/infinity-limit.md)
-- [Symmetric monoidal infinity-category](../../../../CategoryTheory/monoidal-categories/derived-morita-theory/monoidal-categories-and-algebras/symmetric-monoidal-infinity-category.md)
+- [Symmetric monoidal infinity-category](../../../../CategoryTheory/monoidal-categories/higher-algebra/derived-morita-theory/monoidal-categories-and-algebras/symmetric-monoidal-infinity-category.md)
 
 ## Sources
 
