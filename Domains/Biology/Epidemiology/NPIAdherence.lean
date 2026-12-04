@@ -789,4 +789,160 @@ private theorem IsSolution.adherence_nonneg {β γ μ δ p ξ c q ν : ℝ} {S I
   simp only at this
   linarith
 
+-- Proof-only: the Lyapunov function of the no-adherence endemic equilibrium `(S₀, I₀, 0)`,
+-- `W = (S + I - S₀ - I₀)² / 2 + γ (I - I₀)² / (2 β I₀) + γ S₀ x / (ξ β)`.
+private noncomputable def lyap (β γ ξ S₀ I₀ S I x : ℝ) : ℝ :=
+  (S + I - S₀ - I₀) ^ 2 / 2 + γ / (2 * β * I₀) * (I - I₀) ^ 2 + γ * S₀ / (ξ * β) * x
+
+-- Proof-only: the derivative of `lyap` along the field of the model without vaccination.
+private noncomputable def lyapDeriv (β γ μ δ p ξ c S₀ I₀ S I x : ℝ) : ℝ :=
+  (S + I - S₀ - I₀) * ((μ - transmissionFactor p x * β * S * I - μ * S + δ * (1 - S - I)) +
+      (transmissionFactor p x * β * S * I - (γ + μ) * I)) +
+    γ / (β * I₀) * (I - I₀) * (transmissionFactor p x * β * S * I - (γ + μ) * I) +
+    γ * S₀ / (ξ * β) * (x * (1 - x) * ((1 - p) * ξ * transmissionFactor p x * β * I - c))
+
+-- Along a solution of the model without vaccination (any real parameters, any `S₀`, `I₀`),
+-- `lyap` has derivative `lyapDeriv` at every `t ≥ 0`.
+private theorem IsSolution.hasDerivAt_lyap {β γ μ δ p ξ c S₀ I₀ : ℝ} {S I x : ℝ → ℝ}
+    (h : IsSolution β γ μ δ p ξ c 0 0 S I x) {t : ℝ} (ht : 0 ≤ t) :
+    HasDerivAt (fun s => lyap β γ ξ S₀ I₀ (S s) (I s) (x s))
+      (lyapDeriv β γ μ δ p ξ c S₀ I₀ (S t) (I t) (x t)) t := by
+  have hS := h.hasDerivAt_susceptible t ht
+  have hI := h.hasDerivAt_infected t ht
+  have hx := h.hasDerivAt_adherence t ht
+  rw [payoff_sub] at hx
+  have key := ((((hS.add hI).sub_const S₀).sub_const I₀).pow 2).div_const 2 |>.add
+    (((hI.sub_const I₀).pow 2).const_mul (γ / (2 * β * I₀))) |>.add
+    (hx.const_mul (γ * S₀ / (ξ * β)))
+  unfold lyap
+  convert key using 1
+  simp only [lyapDeriv]
+  norm_num
+  ring
+
+-- The derivative of `lyap` in closed form, for real parameters and an equilibrium `(S₀, I₀)`
+-- of the model without vaccination and without adherence (`β S₀ = γ + μ`,
+-- `(μ + δ) (1 - S₀ - I₀) = γ I₀`), with `β, ξ, I₀ ≠ 0`.
+private theorem lyapDeriv_eq {β γ μ δ p ξ c S₀ I₀ S I x : ℝ} (hβ : β ≠ 0) (hξ : ξ ≠ 0)
+    (hI₀ : I₀ ≠ 0) (hS₀ : β * S₀ = γ + μ) (hN₀ : (μ + δ) * (1 - S₀ - I₀) = γ * I₀) :
+    lyapDeriv β γ μ δ p ξ c S₀ I₀ S I x =
+      -(μ + δ) * (S + I - S₀ - I₀) ^ 2 - γ * (I - I₀) ^ 2 -
+        γ * (1 - p) ^ 2 * S₀ * I * x ^ 2 * (1 - x) +
+        γ * S₀ / (ξ * β) * ((1 - p) * ξ * β * I₀ - c) * x * (1 - x) +
+        (γ / I₀ * (I - I₀) ^ 2 * (S - S₀) - γ * (1 - p) * x * (I - I₀) * (S - S₀) -
+          γ * (1 - p) / I₀ * x * (I - I₀) ^ 2 * S - γ * (1 - p) * S₀ * x ^ 2 * (I - I₀)) := by
+  simp only [lyapDeriv, transmissionFactor]
+  linear_combination (norm := skip) (S + I - S₀ - I₀) * hN₀ +
+    (γ / (β * I₀) * (I - I₀) * I) * hS₀
+  field_simp
+  ring
+
+-- Bound on the derivative of `lyap` near `(S₀, I₀, 0)` on the side `x ≥ 0`: for `β, γ, ξ > 0`,
+-- `0 ≤ p ≤ 1`, `0 < S₀ ≤ 1`, `I₀ > 0`, an equilibrium as in `lyapDeriv_eq`, a payoff difference
+-- `(1 - p) ξ β I₀ - c ≤ 0` there, `|S - S₀|, |I - I₀| ≤ r`, `0 ≤ x ≤ r` and `r` at most
+-- `1 / 2`, `I₀ / 2`, `I₀ / (6 + I₀)` and `(1 - p)² S₀ I₀ / 12`.
+private theorem lyapDeriv_le {β γ μ δ p ξ c S₀ I₀ S I x r : ℝ} (hβ : 0 < β) (hγ : 0 < γ)
+    (hξ : 0 < ξ) (hp0 : 0 ≤ p) (hp1 : p ≤ 1) (hS₀ : 0 < S₀) (hS₁ : S₀ ≤ 1) (hI₀ : 0 < I₀)
+    (hE : β * S₀ = γ + μ) (hN₀ : (μ + δ) * (1 - S₀ - I₀) = γ * I₀)
+    (hD : (1 - p) * ξ * β * I₀ - c ≤ 0) (hr : r ≤ 1 / 2) (hrI : r ≤ I₀ / 2)
+    (hr6 : r ≤ I₀ / (6 + I₀)) (hr12 : r ≤ (1 - p) ^ 2 * S₀ * I₀ / 12)
+    (hu : |S - S₀| ≤ r) (hv : |I - I₀| ≤ r) (hx0 : 0 ≤ x) (hxr : x ≤ r) :
+    lyapDeriv β γ μ δ p ξ c S₀ I₀ S I x ≤
+      -((μ + δ) * (S + I - S₀ - I₀) ^ 2 + γ / 2 * (I - I₀) ^ 2 +
+        γ * (1 - p) ^ 2 * S₀ * I₀ / 8 * x ^ 2) := by
+  rw [lyapDeriv_eq hβ.ne' hξ.ne' hI₀.ne' hE hN₀]
+  set u := S - S₀ with hudef
+  set v := I - I₀ with hvdef
+  set n := S + I - S₀ - I₀ with hndef
+  have hr0 : 0 ≤ r := (abs_nonneg _).trans hu
+  have hq : 0 ≤ 1 - p := by linarith
+  have hq1 : 1 - p ≤ 1 := by linarith
+  have hκ : 0 < γ * S₀ / (ξ * β) := by positivity
+  have hx1 : x ≤ 1 / 2 := hxr.trans hr
+  have hIlow : I₀ / 2 ≤ I := by
+    have := (abs_le.1 hv).1; linarith
+  have hSabs : |S| ≤ 2 := by
+    rw [abs_le]; constructor <;> linarith [(abs_le.1 hu).1, (abs_le.1 hu).2]
+  -- the payoff term is nonpositive
+  have hDterm : γ * S₀ / (ξ * β) * ((1 - p) * ξ * β * I₀ - c) * x * (1 - x) ≤ 0 := by
+    have : γ * S₀ / (ξ * β) * ((1 - p) * ξ * β * I₀ - c) ≤ 0 :=
+      mul_nonpos_of_nonneg_of_nonpos hκ.le hD
+    exact mul_nonpos_of_nonpos_of_nonneg (mul_nonpos_of_nonpos_of_nonneg this hx0) (by linarith)
+  -- the main adherence term
+  have hmain : -(γ * (1 - p) ^ 2 * S₀ * I * x ^ 2 * (1 - x)) ≤
+      -(γ * (1 - p) ^ 2 * S₀ * I₀ / 4 * x ^ 2) := by
+    have h1 : I₀ / 2 * (1 / 2) ≤ I * (1 - x) :=
+      mul_le_mul hIlow (by linarith) (by norm_num) (by linarith)
+    have h2 : 0 ≤ γ * (1 - p) ^ 2 * S₀ * x ^ 2 := by positivity
+    have h3 := mul_le_mul_of_nonneg_left h1 h2
+    have e1 : γ * (1 - p) ^ 2 * S₀ * I * x ^ 2 * (1 - x) =
+        γ * (1 - p) ^ 2 * S₀ * x ^ 2 * (I * (1 - x)) := by ring
+    have e2 : γ * (1 - p) ^ 2 * S₀ * I₀ / 4 * x ^ 2 =
+        γ * (1 - p) ^ 2 * S₀ * x ^ 2 * (I₀ / 2 * (1 / 2)) := by ring
+    rw [e1, e2]
+    linarith
+  -- the cubic remainder
+  have hvx : x * |v| ≤ (x ^ 2 + v ^ 2) / 2 := by
+    have h1 := sq_nonneg (x - |v|)
+    have h2 := sq_abs v
+    linarith [show (x - |v|) ^ 2 = x ^ 2 - 2 * (x * |v|) + |v| ^ 2 by ring]
+  have hT1 : γ / I₀ * v ^ 2 * u ≤ γ / I₀ * r * v ^ 2 := by
+    have : γ / I₀ * v ^ 2 * u ≤ γ / I₀ * v ^ 2 * r :=
+      mul_le_mul_of_nonneg_left ((le_abs_self u).trans hu) (by positivity)
+    linarith
+  have hT2 : -(γ * (1 - p) * x * v * u) ≤ γ * r * ((x ^ 2 + v ^ 2) / 2) := by
+    have hvu : -(v * u) ≤ |v| * r := by
+      have h1 := neg_abs_le (v * u)
+      rw [abs_mul] at h1
+      linarith [mul_le_mul_of_nonneg_left hu (abs_nonneg v)]
+    have hpx : 0 ≤ γ * x * (|v| * r) := by positivity
+    calc -(γ * (1 - p) * x * v * u) = γ * (1 - p) * x * (-(v * u)) := by ring
+      _ ≤ γ * (1 - p) * x * (|v| * r) := mul_le_mul_of_nonneg_left hvu (by positivity)
+      _ = (1 - p) * (γ * x * (|v| * r)) := by ring
+      _ ≤ 1 * (γ * x * (|v| * r)) := mul_le_mul_of_nonneg_right hq1 hpx
+      _ = γ * x * (|v| * r) := one_mul _
+      _ = γ * r * (x * |v|) := by ring
+      _ ≤ γ * r * ((x ^ 2 + v ^ 2) / 2) := mul_le_mul_of_nonneg_left hvx (by positivity)
+  have hT3 : -(γ * (1 - p) / I₀ * x * v ^ 2 * S) ≤ 2 * γ / I₀ * r * v ^ 2 := by
+    have hxS : (1 - p) * (x * -S) ≤ r * 2 := by
+      have h1 : x * -S ≤ x * |S| := mul_le_mul_of_nonneg_left (neg_le_abs S) hx0
+      have h2 : x * |S| ≤ r * 2 := mul_le_mul hxr hSabs (abs_nonneg S) hr0
+      have h3 : 0 ≤ x * |S| := mul_nonneg hx0 (abs_nonneg S)
+      calc (1 - p) * (x * -S) ≤ (1 - p) * (x * |S|) := mul_le_mul_of_nonneg_left h1 hq
+        _ ≤ 1 * (x * |S|) := mul_le_mul_of_nonneg_right hq1 h3
+        _ ≤ r * 2 := by linarith
+    have h0 : 0 ≤ γ / I₀ * v ^ 2 := by positivity
+    calc -(γ * (1 - p) / I₀ * x * v ^ 2 * S) = γ / I₀ * v ^ 2 * ((1 - p) * (x * -S)) := by
+          ring
+      _ ≤ γ / I₀ * v ^ 2 * (r * 2) := mul_le_mul_of_nonneg_left hxS h0
+      _ = 2 * γ / I₀ * r * v ^ 2 := by ring
+  have hT4 : -(γ * (1 - p) * S₀ * x ^ 2 * v) ≤ γ * r * x ^ 2 := by
+    have hv' : (1 - p) * S₀ * -v ≤ r := by
+      have h2 : (1 - p) * S₀ ≤ 1 * 1 := mul_le_mul hq1 hS₁ hS₀.le zero_le_one
+      have h3 : 0 ≤ (1 - p) * S₀ := mul_nonneg hq hS₀.le
+      calc (1 - p) * S₀ * -v ≤ (1 - p) * S₀ * |v| := mul_le_mul_of_nonneg_left (neg_le_abs v) h3
+        _ ≤ 1 * 1 * |v| := mul_le_mul_of_nonneg_right h2 (abs_nonneg v)
+        _ ≤ r := by linarith
+    have h0 : 0 ≤ γ * x ^ 2 := by positivity
+    calc -(γ * (1 - p) * S₀ * x ^ 2 * v) = γ * x ^ 2 * ((1 - p) * S₀ * -v) := by ring
+      _ ≤ γ * x ^ 2 * r := mul_le_mul_of_nonneg_left hv' h0
+      _ = γ * r * x ^ 2 := by ring
+  -- the choice of `r`
+  have hr6' : γ * r * (3 / I₀ + 1 / 2) ≤ γ / 2 := by
+    have h1 : r * (6 + I₀) ≤ I₀ := by rwa [le_div_iff₀ (by linarith)] at hr6
+    have h2 : r * (3 / I₀ + 1 / 2) ≤ 1 / 2 := by
+      rw [show r * (3 / I₀ + 1 / 2) = r * (6 + I₀) / (2 * I₀) by field_simp; ring]
+      rw [div_le_iff₀ (by positivity)]
+      linarith
+    have := mul_le_mul_of_nonneg_left h2 hγ.le
+    linarith
+  have hr12' : 3 / 2 * (γ * r) ≤ γ * (1 - p) ^ 2 * S₀ * I₀ / 8 := by
+    have := mul_le_mul_of_nonneg_left hr12 hγ.le
+    linarith
+  have hv2 := mul_le_mul_of_nonneg_right hr6' (sq_nonneg v)
+  have hx2 := mul_le_mul_of_nonneg_right hr12' (sq_nonneg x)
+  have e : γ / I₀ * r * v ^ 2 + γ * r * ((x ^ 2 + v ^ 2) / 2) + 2 * γ / I₀ * r * v ^ 2 +
+      γ * r * x ^ 2 = γ * r * (3 / I₀ + 1 / 2) * v ^ 2 + 3 / 2 * (γ * r) * x ^ 2 := by ring
+  linarith
+
 end Domains.Biology.Epidemiology.NPIAdherence
