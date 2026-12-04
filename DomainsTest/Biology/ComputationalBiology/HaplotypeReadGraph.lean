@@ -454,12 +454,15 @@ namespace Construction
 -- Eriksson et al., "Viral population estimation using pyrosequencing", PLoS Comput. Biol. 4
 -- (2008) e1000074, Results, "Haplotype reconstruction": a haplotype is completely consistent with
 -- `R` "if the haplotype can be constructed from a subset of overlapping reads of R that agree on
--- their overlaps". Read here as: some `S ⊆ R` whose reads agree pairwise, give `h` its letters,
--- cover every position, and overlap along `h` (each position `p > 0` lies in one read of `S`
--- with `p - 1`). The examples below check the counterexamples of the page's Expansion: with this
--- reading the Proposition's "only if" half fails, and these haplotypes are not those spelled by
--- the paths from the source to the sink, even when every vertex lies on such a path. The library
--- definition `IsCompletelyConsistent` is the path-based one.
+-- their overlaps", and the Proposition: "The set of haplotypes completely consistent with a set of
+-- reads is an explaining set for these reads if, and only if, every vertex of the read graph lies
+-- on a directed path from the source to the sink." The definition is read here as: some `S ⊆ R`
+-- whose reads agree pairwise, give `h` its letters, cover every position, and overlap along `h`
+-- (each position `p > 0` lies in one read of `S` with `p - 1`). With this reading, the examples
+-- below show that the Proposition's "only if" half fails (`Kb`), and that the constructible
+-- haplotypes need not be those spelled by the paths from the source to the sink, even when every
+-- vertex lies on such a path (`Kc`). The library definition `IsCompletelyConsistent` is the
+-- path-based one.
 def IsConstructible (R : Finset (AlignedRead ℕ)) (n : ℕ) (h : Fin n → ℕ) : Prop :=
   ∃ S ⊆ R, (∀ r ∈ S, ∀ r' ∈ S, r.AgreesWith r') ∧ (∀ r ∈ S, ContainsRead h r) ∧
     (∀ p : Fin n, ∃ r ∈ S, r.start ≤ p ∧ (p : ℕ) < r.stop) ∧
