@@ -28,7 +28,7 @@ threshold is `S_herd = 1 / R₀ = γ / β`.
 
 ## Conventions
 
-Inputs are measurable and may jump (the bang-bang inputs below switch at both ends of the
+Inputs are measurable and may jump (the bang-bang inputs `bangBang` switch at both ends of the
 lockdown window), so solutions are Carathéodory solutions: `IsSolution β γ u S I` asks `S` and
 `I` to be continuous on `[0, ∞)`, the incidence `u β S I` to be integrable on every `[0, t]`,
 and the integral equations `S(t) = S(0) - ∫₀ᵗ u β S I` and `I(t) = I(0) + ∫₀ᵗ (u β S I - γ I)`
@@ -115,10 +115,9 @@ structure IsSolution (β γ : ℝ) (u S I : ℝ → ℝ) : Prop where
 
 /-- **Lockdown inputs on a window.** For a maximal lockdown intensity `α` and a window
 `[T, T']`, `U_{α,T,T'}` is the set of measurable inputs `u : ℝ → ℝ` with `α ≤ u(t) ≤ 1` for
-every `t ∈ [T, T']` and `u(t) = 1` for every other `t`. The constraints hold at every point; an
-input of the source, an element of `L^∞(0, ∞)` constrained almost everywhere, has a
-representative in this set with the same solutions. For `T' < T` the window is empty and the
-only member is `u ≡ 1`.
+every `t ∈ [T, T']` and `u(t) = 1` for every other `t`. The constraints hold at every point,
+whereas the source takes its inputs in `L^∞(0, ∞)` with the constraints holding almost
+everywhere. For `T' < T` the window is empty and the conditions read `u(t) = 1` for every `t`.
 
 Source: P.-A. Bliman and M. Duprez, "How best can finite-time social distancing reduce epidemic
 final size?", Journal of Theoretical Biology 511 (2021) 110557, Section 2, the set
@@ -129,8 +128,8 @@ def lockdownInputs (α T T' : ℝ) : Set (ℝ → ℝ) :=
 /-- **Bang-bang lockdown input.** For a lockdown intensity `α` and a window `[T, T')`, the input
 `u_{T,T'}` equals `α` at the times `T ≤ t < T'` and `1` at all other times; for `0 ≤ T ≤ T'` it
 is `1_{[0,T)} + α 1_{[T,T')} + 1_{[T',∞)}` on `[0, ∞)`: maximal lockdown on the window and no
-restriction elsewhere. The source writes the indicators with closed intervals; the values at
-the two switching times do not affect the solutions.
+restriction elsewhere. The source writes the indicators with closed intervals; this definition
+takes the window half-open, so `u_{T,T'}(T') = 1`.
 
 Source: P.-A. Bliman and M. Duprez, "How best can finite-time social distancing reduce epidemic
 final size?", Journal of Theoretical Biology 511 (2021) 110557, Section 2, Eq. (3) (open access
@@ -139,19 +138,18 @@ noncomputable def bangBang (α T T' : ℝ) (t : ℝ) : ℝ :=
   if t ∈ Ico T T' then α else 1
 
 /-- **Herd-immunity threshold of the SIR model.** For a transmission rate `β` and a removal rate
-`γ`, `S_herd = γ / β`, the reciprocal of the basic reproduction number `R₀ = β / γ`
-(`herdImmunity_eq_inv`): the uncontrolled epidemic grows while `S > S_herd` and declines while
-`S < S_herd`.
+`γ`, `S_herd = γ / β`, which the source writes as `1 / R₀` with the basic reproduction number
+`R₀ = β / γ`. For `β = 0`, Lean's `x / 0 = 0` gives `S_herd = 0`.
 
 Source: P.-A. Bliman and M. Duprez, "How best can finite-time social distancing reduce epidemic
 final size?", Journal of Theoretical Biology 511 (2021) 110557, Section 2, Eq. (2) (open access
 as PMC7833531). -/
 noncomputable def herdImmunity (β γ : ℝ) : ℝ := γ / β
 
-/-- **First integral of the SIR system.** For `R > 0` and `S > 0`,
-`Φ_R(S, I) = S + I - R⁻¹ log S`. Along a solution it changes at rate `(β u / R - γ) I`
-(`hasDerivAt_firstIntegral`), so it is conserved on every interval where `u ≡ R γ / β`; in
-particular `Φ_{R₀}`, `R₀ = β / γ`, is conserved where `u ≡ 1`.
+/-- **First integral of the SIR system.** For a parameter `R` and fractions `S` and `I`,
+`Φ_R(S, I) = S + I - R⁻¹ log S`; the source uses it for `R > 0` and `S > 0`. Lean's junk
+values are `Φ_0(S, I) = S + I` (from `0⁻¹ = 0`), `Φ_R(0, I) = I` (from `log 0 = 0`) and
+`Φ_R(S, I) = S + I - R⁻¹ log |S|` for `S < 0` (from `log S = log |S|`).
 
 Source: P.-A. Bliman and M. Duprez, "How best can finite-time social distancing reduce epidemic
 final size?", Journal of Theoretical Biology 511 (2021) 110557, Section 4.1, Eq. (10) (open
@@ -162,8 +160,10 @@ noncomputable def firstIntegral (R S I : ℝ) : ℝ := S + I - R⁻¹ * log S
 `α`, a duration `D`, an onset `T` and the infectious fraction `I = I_T` of the solution under the
 bang-bang input `u_{T,T+D}` (`bangBang α T (T + D)`),
 `ψ(T) = 1 - I(T+D)/I(T) + (α - 1) γ ∫_T^{T+D} I(T+D)/I(t) dt`.
-For `α = 0` it vanishes for every onset
-(`IsSolution.switchingFunction_eq_zero_of_complete_lockdown`).
+If `I(T) = 0`, Lean's `x / 0 = 0` makes the quotient `I(T+D)/I(T)` equal to `0`, so
+`ψ(T) = 1 + (α - 1) γ ∫_T^{T+D} I(T+D)/I(t) dt`; likewise the integrand is `0` at every `t` with
+`I(t) = 0`. The interval integral is `0` when the integrand is not integrable between `T` and
+`T + D`, and it is oriented (`∫_T^{T+D} = -∫_{T+D}^T`) when `D < 0`.
 
 Source: P.-A. Bliman and M. Duprez, "How best can finite-time social distancing reduce epidemic
 final size?", Journal of Theoretical Biology 511 (2021) 110557, Section 2, Eq. (4) (open access
@@ -186,9 +186,8 @@ def finalSusceptibles (β γ α D S₀ I₀ : ℝ) : Set ℝ :=
 /-- **Optimal final susceptible fraction.** For rates `β, γ`, a lockdown intensity `α`, a
 duration `D` and initial fractions `(S₀, I₀)`,
 `S*_∞ = sup_{T ≥ 0} sup_{u ∈ U_{α,T,T+D}} S_∞(u)`, the supremum (`sSup`) of
-`finalSusceptibles β γ α D S₀ I₀`; Lean's `sSup` is `0` for an empty or unbounded set.
-Maximizing `S_∞` minimizes the attack ratio `S₀ - S_∞`, the fraction infected during the
-outbreak.
+`finalSusceptibles β γ α D S₀ I₀`; Lean's `sSup` on `ℝ` is `0` for the empty set and for a set
+with no upper bound.
 
 Source: P.-A. Bliman and M. Duprez, "How best can finite-time social distancing reduce epidemic
 final size?", Journal of Theoretical Biology 511 (2021) 110557, Section 2, Eq. (6) (open access
