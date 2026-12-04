@@ -10,7 +10,9 @@ Every such algorithm that returns $s$ with probability at least $2/3$ for every 
 $\Omega(2^{n/2})$ queries in the worst case as $n\to\infty$. This counts whole-value classical queries,
 not ordinary operations or coherent quantum queries.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Adaptive oracle algorithms](../cryptography/security-games/oracle-algorithms/oracle-comp.md)
 - [Query bound](../cryptography/security-games/oracle-algorithms/is-query-bounded.md)
