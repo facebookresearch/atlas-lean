@@ -70,3 +70,7 @@ For the compact-support topic: Tau Ceti Project, [differential geometry roadmap]
 - [Tangent spaces and point derivations](tangent-spaces-and-point-derivations/README.md)
 
 - [Tensoriality of operators on sections](tensoriality-of-operators-on-sections/README.md)
+
+## Further constructions and comparisons
+
+- [Vector bundles](vector-bundles/README.md)

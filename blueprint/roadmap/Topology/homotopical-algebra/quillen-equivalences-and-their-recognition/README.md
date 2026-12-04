@@ -9,3 +9,7 @@ Quillen adjunctions satisfying Hovey's criterion: weak equivalences correspond u
 - [Recognizing Quillen equivalences on bifibrant sources](mk-of-fibrant-source-criterion.md)
 - [Left cancellation of Quillen equivalences](cancel-left.md)
 - [Right cancellation of Quillen equivalences](cancel-right.md)
+
+## Further constructions and comparisons
+
+- [The unit and detection Quillen criterion](unit-and-stable-detection-quillen-criterion.md)

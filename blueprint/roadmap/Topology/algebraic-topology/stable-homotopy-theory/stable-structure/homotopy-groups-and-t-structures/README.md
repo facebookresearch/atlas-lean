@@ -15,3 +15,10 @@ The statements below develop homotopy groups and t structures.
 
 - [Spectrum homotopy groups as maps from spheres](stable-groups-represented-by-spheres.md)
 - [The fiber model of a spectrum tower limit](tower-homotopy-limit-model.md)
+
+- [A sequential spectrum truncation](sequential-truncation.md)
+- [Homotopy groups of the regularization levels](regularization-level-homotopy-groups.md)
+- [Homotopy invariance of the based spectrum telescope](telescope-homotopy-invariance.md)
+- [The naive groups of a diagram spectrum](diagram-naive-homotopy-groups.md)
+- [The sequential truncation pushout](sequential-truncation-pushout.md)
+- [The three diagram sphere monoids](diagram-sphere-monoid.md)
