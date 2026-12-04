@@ -1044,8 +1044,8 @@ open Classical in
 /-- **Reserve price** `rᵢ(ν) = φᵢ⁻¹(ν)` (CHK 2008, §2), with explicit inverse conventions: the
 infimum of the interior points of the support whose virtual valuation is at least `ν` (at a jump
 of `φᵢ` the infimum itself need not qualify; it is `aᵢ` when every interior point qualifies and
-the left end of a flat piece of `φᵢ` at level `ν`), and `max ν bᵢ`, at which sale has probability zero,
-when no interior point qualifies. -/
+the left end of a flat piece of `φᵢ` at level `ν`). When no interior point qualifies, the price
+is `max ν bᵢ`, at which sale has probability zero. -/
 noncomputable def reservePrice (h : RegularValues f a b) (i : ι) (ν : ℝ) : ℝ :=
   if ∃ t ∈ Ioo (a i) (b i), ν ≤ h.virtual i t then
     sInf {t | t ∈ Ioo (a i) (b i) ∧ ν ≤ h.virtual i t}
@@ -1576,8 +1576,8 @@ theorem expectedRevenue_const (c : ℝ) :
     probReal_compl_eq_one_sub (measurableSet_noSale _), measureReal_def, mul_comm]
 
 /-- **Theorem 14 of CHK 2008 for strictly regular values, unconditionally.** For a nonempty
-set of items whose virtual valuations are strictly increasing on their support interiors, `ν₁/₂` exists
-and the pricing `r(max(0, ν₁/₂))` is a 3-approximation to every real item-price vector. -/
+set of items with virtual valuations strictly increasing on the support interiors, `ν₁/₂` exists.
+The pricing `r(max(0, ν₁/₂))` is a 3-approximation to every real item-price vector. -/
 theorem exists_half_and_three_mul_of_strictMono [Nonempty ι]
     (hstrict : ∀ i, StrictMonoOn (h.virtual i) (Ioo (a i) (b i))) :
     ∃ ν₁₂ : ℝ, noSaleProb f a b (fun i => h.reservePrice i ν₁₂) = 1 / 2 ∧
