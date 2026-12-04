@@ -10,6 +10,7 @@ module
 public import MathlibExt.RingTheory.SuperAlgebra.Grading
 public import Mathlib.LinearAlgebra.ExteriorAlgebra.Basis
 public import Mathlib.LinearAlgebra.CliffordAlgebra.Prod
+public import MathlibExt.LinearAlgebra.ExteriorPower.Projection
 
 /-!
 # Exterior parity and its eigenspaces
@@ -83,24 +84,15 @@ namespace ExteriorAlgebra
 
 variable {R : Type u} [CommRing R] {M : Type v} [AddCommGroup M] [Module R M]
 
-/-- The grade involution on any exterior algebra acts on an `n`-fold exterior
-product by the sign `(-1)^n`. The scalar ring is any commutative ring. -/
-theorem involute_ιMulti (n : ℕ) (x : Fin n → M) :
-    CliffordAlgebra.involute (ιMulti R n x) = (-1 : ℤˣ) ^ n • ιMulti R n x := by
-  induction n with
-  | zero => simp
-  | succ n ih =>
-      rw [ιMulti_succ_apply, map_mul, CliffordAlgebra.involute_ι, ih (Matrix.vecTail x)]
-      simp [pow_succ, neg_mul, mul_smul_comm]
-
-/-- For any linearly indexed `R`-basis `b`, the native finite-subset exterior
-basis diagonalizes grade involution with entry `(-1)^s.card`. -/
+/-- For any linearly indexed `R`-basis `b` over a commutative scalar ring,
+the native finite-subset exterior basis diagonalizes grade involution with
+entry `(-1 : R)^s.card`. -/
 theorem involute_basis {I : Type w} [LinearOrder I] (b : Module.Basis I R M)
     (s : Finset I) :
     CliffordAlgebra.involute (b.ExteriorAlgebra s) =
-      (-1 : ℤˣ) ^ s.card • b.ExteriorAlgebra s := by
+      (-1 : R) ^ s.card • b.ExteriorAlgebra s := by
   rw [basis_apply]
-  exact involute_ιMulti s.card _
+  exact exteriorPower.involute_ιMulti R M s.card _
 
 /-- The native grade involution eigenspaces form a direct-sum grading of the
 exterior algebra when two is invertible in the commutative scalar ring. -/
