@@ -254,4 +254,54 @@ example : orderedKmerJaccard 2 rep₁ rep₂ ≠ jaccardIndex (kmerSet 2 rep₁)
   rw [orderedKmerJaccard_rep, jaccardIndex_rep]
   norm_num
 
+-- A parallel substitution creates the shared `2`-mer `AG` in both copies at descendants of
+-- position `0`, but the ancestral `2`-mer there is `AC`.
+theorem not_shared_parallel_substitution :
+    ¬ SharedKmersUnmutated 2 [A, C] [substitute 1 G] [substitute 1 G] := by
+  intro h
+  obtain ⟨_, _, _, -, -, hp, -⟩ := h [A, G] (by decide)
+  have hmem := List.mem_of_getElem? hp
+  revert hmem
+  decide
+
+-- The reinsertion example with the two histories swapped: now the first copy breaks the trace.
+theorem not_shared_reinserted_first :
+    ¬ SharedKmersUnmutated 2 [A, C] [delete 1, insert 1 C] [] := by
+  intro h
+  obtain ⟨_, _, p, -, -, hp, htr⟩ := h [A, C] (by decide)
+  obtain ⟨hp1, -⟩ := List.getElem?_eq_some_iff.1 hp
+  have hp0 : p = 0 := by simp [kmers] at hp1; omega
+  subst hp0
+  have := (htr 1 (by decide)).1
+  simp [trace, PointEdit.track] at this
+
+-- The ancestral `AC` traces to position `0` of the copy `GCAC`, whose `2`-mer there is `GC`;
+-- the `AC` of `GCAC` at position `2` descends from no ancestral position.
+theorem not_shared_substituted_first :
+    ¬ SharedKmersUnmutated 2 [A, C] [substitute 0 G, insert 2 A, insert 3 C] [] := by
+  intro h
+  obtain ⟨i, _, p, hi, -, hp, htr⟩ := h [A, C] (by decide)
+  obtain ⟨hp1, -⟩ := List.getElem?_eq_some_iff.1 hp
+  have hp0 : p = 0 := by simp [kmers] at hp1; omega
+  subst hp0
+  have h0 := (htr 0 (by decide)).1
+  have hi0 : i = 0 := by simp [trace, PointEdit.track] at h0; omega
+  subst hi0
+  revert hi
+  decide
+
+-- The same example with the two histories swapped.
+theorem not_shared_substituted_second :
+    ¬ SharedKmersUnmutated 2 [A, C] [] [substitute 0 G, insert 2 A, insert 3 C] := by
+  intro h
+  obtain ⟨_, j, p, -, hj, hp, htr⟩ := h [A, C] (by decide)
+  obtain ⟨hp1, -⟩ := List.getElem?_eq_some_iff.1 hp
+  have hp0 : p = 0 := by simp [kmers] at hp1; omega
+  subst hp0
+  have h0 := (htr 0 (by decide)).2
+  have hj0 : j = 0 := by simp [trace, PointEdit.track] at h0; omega
+  subst hj0
+  revert hj
+  decide
+
 end DomainsTest.Biology.ComputationalBiology.ParalogKmerJaccard
