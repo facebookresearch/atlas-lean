@@ -9,7 +9,10 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import CSLibExt.Crypto.SymmetricKey.CarterWegmanSecurity
+public import CSLibExtTest.Crypto.SymmetricKey.CarterWegmanPRFTests
+public import CSLibExtTest.Crypto.SymmetricKey.CarterWegmanTests
 public import Mathlib.Data.ZMod.Defs
+import Mathlib.Algebra.Field.ZMod
 
 /-!
 # Tests for the security of the Carter–Wegman MAC with a difference-unpredictable hash
@@ -28,7 +31,8 @@ public import Mathlib.Data.ZMod.Defs
   `3 / 5` against a truly random function, more than `ε + 1 / |T| = 2 / 5`, the bound without the
   collision term; equivalently, the bound with the query budget `0` fails for this two-query
   forger.
-* **The coin hypothesis of (7.24) is needed.** A forger whose point-mass coins select a strong
+* **The uniform-coin hypothesis of `winProb_macStrongGame_carterWegman_le` is needed.** A
+  forger whose point-mass coins select a strong
   forgery against the identically zero keyed function wins with probability `1`, while the PRF
   adversary, which draws uniform coins, has advantage `3 / 10`, and
   `3 / 10 + 1 / 5 + 1 / 4 + 1 / 5 < 1`.
@@ -48,15 +52,6 @@ open Cslib.Probability.PMF (uniformOfFintype)
 /-- The linear hash `H(k, m) = k m` over `ZMod 5`. For distinct messages the difference
 `k (m₁ - m₀)` takes each value for exactly one key. -/
 def linHash (k m : ZMod 5) : ZMod 5 := k * m
-
-/-- The polynomial hash on one-block messages over `ZMod 3`, `H(k, (m)) = k + m`. Its difference
-`H(k, 1) - H(k, 0) = 1` does not depend on the key (Boneh and Shoup, Remark 7.5). -/
-def shiftHash (k m : ZMod 3) : ZMod 3 := k + m
-
-/-- **Remark 7.5's forger.** It asks for the tag `(r, v)` of `0` and outputs `(1, (r, v + 1))`. -/
-noncomputable def shiftForger : MACForger (ZMod 3) (Bool × ZMod 3) Unit where
-  coins := uniformOfFintype Unit
-  forge _ := .liftBind 0 fun t => .pure (1, (t.1, t.2 + 1))
 
 /-- **Remark 7.6's collision forger.** It asks for the tags `(r₀, v₀)` of `0` and `(r₁, v₁)` of
 `1` and outputs `(2, (r₀, v₀ + 2 (v₁ - v₀)))`. When `r₀ = r₁`, `v₁ - v₀` is the key of `linHash`
@@ -101,32 +96,8 @@ private theorem diffProb_eq_one {Key Msg Digest : Type*} [Fintype Key]
   have hpos : 0 < Fintype.card Key := Fintype.card_pos_iff.mpr hK
   exact div_self (by exact_mod_cast ne_of_gt hpos)
 
-/-- Remark 7.5's forgery wins per sample: it verifies and is fresh. -/
-private theorem shiftWin (k : ZMod 3 × (Bool → ZMod 3)) (a : Bool) :
-    (decide (shiftHash k.1 0 + k.2 a + 1 = shiftHash k.1 1 + k.2 a) &&
-      decide (((1 : ZMod 3), (a, shiftHash k.1 0 + k.2 a + 1)) ∉
-        [((0 : ZMod 3), (a, shiftHash k.1 0 + k.2 a))])) = true := by
-  have hve : shiftHash k.1 0 + k.2 a + 1 = shiftHash k.1 1 + k.2 a := by
-    simp only [shiftHash]
-    ring
-  have hfr : ((1 : ZMod 3), (a, shiftHash k.1 0 + k.2 a + 1)) ∉
-      [((0 : ZMod 3), (a, shiftHash k.1 0 + k.2 a))] := by
-    intro hmem
-    have hfst := congrArg Prod.fst (List.mem_singleton.mp hmem)
-    simp at hfst
-  simp only [Bool.and_eq_true, decide_eq_true_eq]
-  exact ⟨hve, hfr⟩
-
-/-- The strong forgery experiment for Remark 7.5's forger is constantly `true`. -/
-private theorem game_shift :
-    macStrongGame (carterWegman shiftHash fun f : Bool → ZMod 3 => f) shiftForger =
-      PMF.pure true := by
-  simp only [macStrongGame, carterWegman, shiftForger,
-    OracleComp.evalLog_liftBind, OracleComp.evalLog_pure, PMF.map_bind, PMF.pure_map,
-    PMF.bind_map, Function.comp_def, shiftWin, PMF.bind_const]
-
 /-- Resubmitting under the other randomizer wins against `zeroF` per sample. -/
-private theorem biasedWinZero (k : ZMod 5 × Unit) (r : Bool) :
+private theorem biased_win_zero (k : ZMod 5 × Unit) (r : Bool) :
     (decide (linHash k.1 0 + zeroF k.2 r = linHash k.1 0 + zeroF k.2 (!r)) &&
       decide (((0 : ZMod 5), ((!r, linHash k.1 0 + zeroF k.2 r))) ∉
         [((0 : ZMod 5), (r, linHash k.1 0 + zeroF k.2 r))])) = true := by
@@ -143,7 +114,7 @@ private theorem game_biased_zero :
     macStrongGame (carterWegman linHash zeroF) biasedForger = PMF.pure true := by
   simp only [macStrongGame, carterWegman, biasedForger, mixedForge, PMF.pure_bind,
     ite_true, OracleComp.evalLog_liftBind, OracleComp.evalLog_pure, PMF.map_bind,
-    PMF.pure_map, PMF.bind_map, Function.comp_def, biasedWinZero, PMF.bind_const]
+    PMF.pure_map, PMF.bind_map, Function.comp_def, biased_win_zero, PMF.bind_const]
 
 /-- Nested uniform binds collapse to a uniform map over the product. -/
 private theorem bind_uniform_map {α β γ : Type*} [Fintype α] [Nonempty α]
@@ -161,7 +132,7 @@ private theorem bind_pure_eq_map {α β : Type*} [Fintype α] [Nonempty α]
   PMF.bind_pure_comp f _
 
 /-- A uniform key bind whose body ignores the first half samples only the second. -/
-private theorem collapseKbind {K₁ F : Type*} [Fintype K₁] [Nonempty K₁]
+private theorem bind_uniform_prod_snd {K₁ F : Type*} [Fintype K₁] [Nonempty K₁]
     [Fintype F] [Nonempty F] (G : F → PMF Bool) :
     ((uniformOfFintype (K₁ × F)).bind fun k => G k.2) =
       (uniformOfFintype F).bind fun f => G f := by
@@ -225,7 +196,7 @@ private theorem game_coll2 :
       (uniformOfFintype (Bool → ZMod 5)).bind fun f =>
         (uniformOfFintype Bool).bind fun a => (uniformOfFintype Bool).bind fun a_1 =>
           PMF.pure (decide (f a_1 = f a)) :=
-    collapseKbind (K₁ := ZMod 5) (F := Bool → ZMod 5)
+    bind_uniform_prod_snd (K₁ := ZMod 5) (F := Bool → ZMod 5)
       (fun f : Bool → ZMod 5 => (uniformOfFintype Bool).bind fun a =>
         (uniformOfFintype Bool).bind fun a_1 => PMF.pure (decide (f a_1 = f a)))
   rw [hK]
@@ -254,7 +225,7 @@ private theorem winProb_bool_bind (F : Bool → PMF Bool) :
   ring
 
 /-- The query-free guess `(0, (true, 1))` never verifies against `zeroF`. -/
-private theorem mixedFalseZero (k : ZMod 5 × Unit) :
+private theorem mixed_false_zero (k : ZMod 5 × Unit) :
     (decide ((1 : ZMod 5) = linHash k.1 0 + zeroF k.2 true) &&
       decide (((0 : ZMod 5), (true, (1 : ZMod 5))) ∉
         ([] : List (ZMod 5 × (Bool × ZMod 5))))) = false := by
@@ -270,7 +241,7 @@ private theorem game0_true :
         decide (p.1.2.2 = linHash k.1 p.1.1 + zeroF k.2 p.1.2.1) && decide (p.1 ∉ p.2)) =
       PMF.pure true := by
   simp only [mf_true, OracleComp.evalLog_liftBind, OracleComp.evalLog_pure,
-    PMF.map_bind, PMF.pure_map, PMF.bind_map, Function.comp_def, biasedWinZero,
+    PMF.map_bind, PMF.pure_map, PMF.bind_map, Function.comp_def, biased_win_zero,
     PMF.bind_const]
 
 /-- Against `zeroF`, the `false` branch of `mixedForge` always loses. -/
@@ -280,7 +251,7 @@ private theorem game0_false :
         (r, linHash k.1 m + zeroF k.2 r)) (mixedForge false)).map fun p =>
         decide (p.1.2.2 = linHash k.1 p.1.1 + zeroF k.2 p.1.2.1) && decide (p.1 ∉ p.2)) =
       PMF.pure false := by
-  simp only [mf_false, OracleComp.evalLog_pure, PMF.pure_map, mixedFalseZero,
+  simp only [mf_false, OracleComp.evalLog_pure, PMF.pure_map, mixed_false_zero,
     PMF.bind_const]
 
 /-- The `zeroF` experiment with coins outermost. -/
@@ -300,7 +271,7 @@ private theorem win_game0 :
   simp
 
 /-- Resubmitting wins against a random function iff it agrees on both coins. -/
-private theorem mixedTrueRand (k : ZMod 5 × (Bool → ZMod 5)) (r : Bool) :
+private theorem mixed_true_rand (k : ZMod 5 × (Bool → ZMod 5)) (r : Bool) :
     (decide (linHash k.1 0 + k.2 r = linHash k.1 0 + k.2 (!r)) &&
       decide (((0 : ZMod 5), ((!r, linHash k.1 0 + k.2 r))) ∉
         [((0 : ZMod 5), (r, linHash k.1 0 + k.2 r))])) =
@@ -314,7 +285,7 @@ private theorem mixedTrueRand (k : ZMod 5 × (Bool → ZMod 5)) (r : Bool) :
   simp only [hiff, hfr, not_false_eq_true, decide_true, Bool.and_true]
 
 /-- The query-free guess wins against a random function iff it outputs `1` at `true`. -/
-private theorem mixedFalseRand (k : ZMod 5 × (Bool → ZMod 5)) :
+private theorem mixed_false_rand (k : ZMod 5 × (Bool → ZMod 5)) :
     (decide ((1 : ZMod 5) = linHash k.1 0 + k.2 true) &&
       decide (((0 : ZMod 5), (true, (1 : ZMod 5))) ∉
         ([] : List (ZMod 5 × (Bool × ZMod 5))))) = decide (k.2 true = 1) := by
@@ -336,12 +307,12 @@ private theorem game1_true :
       (uniformOfFintype ((Bool → ZMod 5) × Bool)).map fun p =>
         decide (p.1 p.2 = p.1 (!p.2)) := by
   simp only [mf_true, OracleComp.evalLog_liftBind, OracleComp.evalLog_pure,
-    PMF.map_bind, PMF.pure_map, PMF.bind_map, Function.comp_def, mixedTrueRand]
+    PMF.map_bind, PMF.pure_map, PMF.bind_map, Function.comp_def, mixed_true_rand]
   have hK : ((uniformOfFintype (ZMod 5 × (Bool → ZMod 5))).bind fun k =>
       (uniformOfFintype Bool).bind fun r => PMF.pure (decide (k.2 r = k.2 (!r)))) =
       (uniformOfFintype (Bool → ZMod 5)).bind fun f =>
         (uniformOfFintype Bool).bind fun r => PMF.pure (decide (f r = f (!r))) :=
-    collapseKbind (K₁ := ZMod 5) (F := Bool → ZMod 5)
+    bind_uniform_prod_snd (K₁ := ZMod 5) (F := Bool → ZMod 5)
       (fun f : Bool → ZMod 5 => (uniformOfFintype Bool).bind fun r =>
         PMF.pure (decide (f r = f (!r))))
   rw [hK]
@@ -354,12 +325,12 @@ private theorem game1_false :
         (r, linHash k.1 m + k.2 r)) (mixedForge false)).map fun p =>
         decide (p.1.2.2 = linHash k.1 p.1.1 + k.2 p.1.2.1) && decide (p.1 ∉ p.2)) =
       (uniformOfFintype (Bool → ZMod 5)).map fun f => decide (f true = 1) := by
-  simp only [mf_false, OracleComp.evalLog_pure, PMF.pure_map, mixedFalseRand]
+  simp only [mf_false, OracleComp.evalLog_pure, PMF.pure_map, mixed_false_rand]
   have hK : ((uniformOfFintype (ZMod 5 × (Bool → ZMod 5))).bind fun k =>
       PMF.pure (decide (k.2 true = 1))) =
       (uniformOfFintype (Bool → ZMod 5)).bind fun f =>
         PMF.pure (decide (f true = 1)) :=
-    collapseKbind (K₁ := ZMod 5) (F := Bool → ZMod 5)
+    bind_uniform_prod_snd (K₁ := ZMod 5) (F := Bool → ZMod 5)
       (fun f : Bool → ZMod 5 => PMF.pure (decide (f true = 1)))
   rw [hK]
   simp only [bind_pure_eq_map]
@@ -418,45 +389,22 @@ private theorem win_game1 :
   rw [hswap1, winProb_bool_bind, e1, e0]
   norm_num
 
-/-- `mixedForge` with uniform coins makes at most one tagging query. -/
-private theorem qb_mixed : mixedForger.QueryBounded 1 := by
+/-- `mixedForge` makes at most one tagging query, on either coin. -/
+private theorem isQueryBounded_mixedForge : ∀ b, FreeM.IsQueryBounded 1 (mixedForge b) := by
   intro b
   cases b
-  · change FreeM.IsQueryBounded 1 (mixedForge false)
-    rw [mf_false]
+  · rw [mf_false]
     exact FreeM.isQueryBounded_pure 1 _
-  · change FreeM.IsQueryBounded 1 (mixedForge true)
-    rw [mf_true]
+  · rw [mf_true]
     exact FreeM.isQueryBounded_liftBind fun _ => FreeM.isQueryBounded_pure 0 _
 
-/-- The linear hash over `ZMod 5` is a `1 / 5`-DUF. -/
+/-- The linear hash over `ZMod 5` is a `1 / 5`-DUF: the case `F = ZMod 5` of
+`Tests.mul_isDifferenceUnpredictable`. -/
 theorem isDifferenceUnpredictable_linHash : IsDifferenceUnpredictable linHash (1 / 5) := by
-  have hcard : Fintype.card (ZMod 5) = 5 := ZMod.card 5
-  have hnodup : ∀ a b : ZMod 5, a * b = 0 → a = 0 ∨ b = 0 := by decide
-  refine ⟨⟨0⟩, by norm_num, fun m₀ m₁ hne δ => ?_⟩
-  have hdiff : m₁ - m₀ ≠ 0 := sub_ne_zero.mpr (Ne.symm hne)
-  unfold differenceProbability linHash
-  let p := fun k : ZMod 5 => k * m₁ - k * m₀ = δ
-  change ((@Finset.filter (ZMod 5) p (fun k => Classical.propDecidable (p k))
-    Finset.univ).card : ℝ) / Fintype.card (ZMod 5) ≤ 1 / 5
-  have hle : (@Finset.filter (ZMod 5) p (fun k => Classical.propDecidable (p k))
-      Finset.univ).card ≤ 1 := by
-    rw [Finset.card_le_one]
-    intro k₁ hk₁ k₂ hk₂
-    simp only [Finset.mem_filter, Finset.mem_univ, true_and] at hk₁ hk₂
-    have e : k₁ * (m₁ - m₀) = k₂ * (m₁ - m₀) := by
-      have h1' : k₁ * m₁ - k₁ * m₀ = δ := hk₁
-      have h2' : k₂ * m₁ - k₂ * m₀ = δ := hk₂
-      have heq : k₁ * m₁ - k₁ * m₀ = k₂ * m₁ - k₂ * m₀ := by rw [h1', h2']
-      rwa [← mul_sub, ← mul_sub] at heq
-    have hzero : (k₁ - k₂) * (m₁ - m₀) = 0 := by rw [sub_mul, e, sub_self]
-    rcases hnodup _ _ hzero with h | h
-    · exact sub_eq_zero.mp h
-    · exact absurd h hdiff
-  have h1 : ((@Finset.filter (ZMod 5) p (fun k => Classical.propDecidable (p k))
-      Finset.univ).card : ℝ) ≤ 1 := by exact_mod_cast hle
-  rw [hcard]
-  linarith
+  have : Fact (Nat.Prime 5) := ⟨by decide⟩
+  have h := Tests.mul_isDifferenceUnpredictable (F := ZMod 5)
+  rw [ZMod.card 5] at h
+  exact h
 
 /-- **Games 1 and 2 for one query.** With the linear hash and randomizers in `Bool`, every forger
 with at most one tagging query wins against a truly random function with probability at most
@@ -495,46 +443,41 @@ theorem prfAdvantage_randomFunction {X Y S : Type*} [Fintype X] [DecidableEq X] 
 
 /-- The one-block polynomial hash over `ZMod 3` is not a `1 / 2`-DUF. -/
 theorem not_isDifferenceUnpredictable_shiftHash :
-    ¬ IsDifferenceUnpredictable shiftHash (1 / 2) := by
+    ¬ IsDifferenceUnpredictable PRFTests.shiftHash (1 / 2) := by
   intro h
   obtain ⟨hne, -, hbound⟩ := h
   have h01 : (0 : ZMod 3) ≠ 1 := by decide
   have hle := hbound 0 1 h01 1
-  have heq := diffProb_eq_one shiftHash 0 1 1 hne fun k => by
-    change shiftHash k 1 - shiftHash k 0 = 1
-    simp only [shiftHash]
+  have heq := diffProb_eq_one PRFTests.shiftHash 0 1 1 hne fun k => by
+    change PRFTests.shiftHash k 1 - PRFTests.shiftHash k 0 = 1
+    simp only [PRFTests.shiftHash]
     ring
   rw [heq] at hle
   norm_num at hle
 
-/-- Remark 7.5's forger makes one tagging query. -/
-theorem queryBounded_shiftForger : shiftForger.QueryBounded 1 := by
-  intro r
-  exact FreeM.isQueryBounded_liftBind fun _ => FreeM.isQueryBounded_pure 0 _
-
-/-- **Remark 7.5 against a truly random function.** Remark 7.5's forger wins with probability
-`1`. -/
-theorem winProb_macStrongGame_randomFunction_shiftForger :
-    winProb (macStrongGame (carterWegman shiftHash fun f : Bool → ZMod 3 => f) shiftForger) =
-      1 := by
-  simp [game_shift]
-
 /-- **The difference hypothesis of Games 1 and 2 is needed.** For the one-block polynomial hash,
 Remark 7.5's forger exceeds the bound with `ε = 0`. -/
 theorem not_winProb_macStrongGame_randomFunction_shiftForger_le :
-    ¬ winProb (macStrongGame (carterWegman shiftHash fun f : Bool → ZMod 3 => f) shiftForger) ≤
+    ¬ winProb
+      (macStrongGame (carterWegman PRFTests.shiftHash fun f : Bool → ZMod 3 => f)
+        (PRFTests.shiftForger Bool)) ≤
       0 + ((1 : ℕ) : ℝ) ^ 2 / (2 * Fintype.card Bool) + 1 / Fintype.card (ZMod 3) := by
-  rw [winProb_macStrongGame_randomFunction_shiftForger, Fintype.card_bool, ZMod.card 3]
+  rw [PRFTests.winProb_macStrongGame_shiftForger (fun f : Bool → ZMod 3 => f),
+    Fintype.card_bool, ZMod.card 3]
   norm_num
 
 /-- **The difference hypothesis of (7.24) is needed.** For the one-block polynomial hash with a
 truly random function as the keyed function, Remark 7.5's forger exceeds the bound with
 `ε = 0`. -/
 theorem not_winProb_macStrongGame_shiftForger_le :
-    ¬ winProb (macStrongGame (carterWegman shiftHash fun f : Bool → ZMod 3 => f) shiftForger) ≤
-      prfAdvantage (fun f : Bool → ZMod 3 => f) (prfReduction shiftHash 1 shiftForger.forge) +
+    ¬ winProb
+      (macStrongGame (carterWegman PRFTests.shiftHash fun f : Bool → ZMod 3 => f)
+        (PRFTests.shiftForger Bool)) ≤
+      prfAdvantage (fun f : Bool → ZMod 3 => f)
+        (prfReduction PRFTests.shiftHash 1 (PRFTests.shiftForger Bool).forge) +
         0 + ((1 : ℕ) : ℝ) ^ 2 / (2 * Fintype.card Bool) + 1 / Fintype.card (ZMod 3) := by
-  rw [winProb_macStrongGame_randomFunction_shiftForger, prfAdvantage_randomFunction,
+  rw [PRFTests.winProb_macStrongGame_shiftForger (fun f : Bool → ZMod 3 => f),
+    prfAdvantage_randomFunction,
     Fintype.card_bool, ZMod.card 3]
   norm_num
 
@@ -582,16 +525,9 @@ theorem not_winProb_macStrongGame_collForger_le :
     Fintype.card_bool, ZMod.card 5]
   norm_num
 
-/-- The forgers built from `mixedForge` make at most one tagging query. -/
-theorem queryBounded_biasedForger : biasedForger.QueryBounded 1 := by
-  intro b
-  cases b
-  · change FreeM.IsQueryBounded 1 (mixedForge false)
-    simp only [mixedForge]
-    exact FreeM.isQueryBounded_pure 1 _
-  · change FreeM.IsQueryBounded 1 (mixedForge true)
-    simp only [mixedForge]
-    exact FreeM.isQueryBounded_liftBind fun _ => FreeM.isQueryBounded_pure 0 _
+/-- The biased forger makes at most one tagging query. -/
+theorem queryBounded_biasedForger : biasedForger.QueryBounded 1 :=
+  fun b => isQueryBounded_mixedForge b
 
 /-- With point-mass coins `true`, the biased forger wins against the identically zero keyed
 function with probability `1`. -/
@@ -605,7 +541,7 @@ with probability `1 / 5` against a truly random function. -/
 theorem prfAdvantage_zeroF_prfReduction_mixedForge :
     prfAdvantage zeroF (prfReduction linHash 1 mixedForge) = 3 / 10 := by
   have h := advantage_macStrongGame_carterWegman_eq_prfAdvantage linHash zeroF 1
-    mixedForger rfl qb_mixed
+    mixedForger rfl (fun b => isQueryBounded_mixedForge b)
   have h' : prfAdvantage zeroF (prfReduction linHash 1 mixedForge) =
       advantage (macStrongGame (carterWegman linHash zeroF) mixedForger)
         (macStrongGame (carterWegman linHash fun f : Bool → ZMod 5 => f) mixedForger) :=
@@ -615,7 +551,8 @@ theorem prfAdvantage_zeroF_prfReduction_mixedForge :
   rw [win_game0, win_game1]
   norm_num
 
-/-- **The coin hypothesis of (7.24) is needed.** For the biased forger, whose coins are not
+/-- **The uniform-coin hypothesis of `winProb_macStrongGame_carterWegman_le` is needed.** For
+the biased forger, whose coins are not
 uniform, the bound fails: `3 / 10 + 1 / 5 + 1 / 4 + 1 / 5 < 1`. -/
 theorem not_winProb_macStrongGame_zeroF_biasedForger_le :
     ¬ winProb (macStrongGame (carterWegman linHash zeroF) biasedForger) ≤

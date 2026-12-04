@@ -129,8 +129,9 @@ private noncomputable def branchPMF {KH R T S : Type*} [Fintype KH] [Nonempty KH
     (uniformOfFintype (R → T)).map fun f => E (k1, f, s, ρ)
 
 /-- Pushing a joint event inside the binds exposes the branches. -/
-private theorem mapPush {KH R T S : Type*} [Fintype KH] [Nonempty KH] [Fintype R]
-    [Nonempty R] [DecidableEq R] [Fintype T] [AddCommGroup T] (coins : PMF S) (Q : ℕ)
+private theorem map_jointPMF_eq_bind_branchPMF {KH R T S : Type*} [Fintype KH] [Nonempty KH]
+    [Fintype R] [Nonempty R] [DecidableEq R] [Fintype T] [AddCommGroup T] (coins : PMF S)
+    (Q : ℕ)
     (E : KH × (R → T) × S × (Fin Q → R) → Bool) :
     (jointPMF coins Q).map E = coins.bind fun s =>
       (uniformOfFintype (Fin Q → R)).bind fun ρ => branchPMF Q E s ρ := by
@@ -138,11 +139,12 @@ private theorem mapPush {KH R T S : Type*} [Fintype KH] [Nonempty KH] [Fintype R
   rfl
 
 /-- Coin fixing for the joint distribution: some coins and tape do at least as well. -/
-private theorem coinFix {KH R T S : Type*} [Fintype KH] [Nonempty KH] [Fintype R]
-    [Nonempty R] [DecidableEq R] [Fintype T] [AddCommGroup T] (coins : PMF S) (Q : ℕ)
+private theorem exists_winProb_le_branchPMF {KH R T S : Type*} [Fintype KH] [Nonempty KH]
+    [Fintype R] [Nonempty R] [DecidableEq R] [Fintype T] [AddCommGroup T] (coins : PMF S)
+    (Q : ℕ)
     (E : KH × (R → T) × S × (Fin Q → R) → Bool) :
     ∃ s ρ, winProb ((jointPMF coins Q).map E) ≤ winProb (branchPMF Q E s ρ) := by
-  rw [mapPush]
+  rw [map_jointPMF_eq_bind_branchPMF]
   obtain ⟨s, _, hs⟩ := Cslib.Probability.PMF.exists_mem_support_bind_apply_le coins
     (fun s => (uniformOfFintype (Fin Q → R)).bind fun ρ => branchPMF Q E s ρ) true
   obtain ⟨ρ, _, hρ⟩ := Cslib.Probability.PMF.exists_mem_support_bind_apply_le
@@ -150,7 +152,7 @@ private theorem coinFix {KH R T S : Type*} [Fintype KH] [Nonempty KH] [Fintype R
   exact ⟨s, ρ, Cslib.Crypto.EncryptThenMac.winProb_mono (hs.trans hρ)⟩
 
 /-- A branch is a uniform map over the hash key and the function. -/
-private theorem branchUni {KH R T S : Type*} [Fintype KH] [Nonempty KH] [Fintype R]
+private theorem branchPMF_eq_map_uniform {KH R T S : Type*} [Fintype KH] [Nonempty KH] [Fintype R]
     [Nonempty R] [DecidableEq R] [Fintype T] [AddCommGroup T] (Q : ℕ)
     (E : KH × (R → T) × S × (Fin Q → R) → Bool) (s : S) (ρ : Fin Q → R) :
     branchPMF Q E s ρ =
@@ -224,8 +226,9 @@ private theorem runFullOpt_update {KH M R T : Type*} [Add T]
   exact runTape_withLog_congr H k1 f f' c [] Q ρ V hrun hagree
 
 /-- Game 1 is the joint distribution mapped by the win event (eager sampling of the tapes). -/
-private theorem eagerEq {KH M R T S : Type*} [Fintype KH] [Nonempty KH] [Fintype R]
-    [Nonempty R] [DecidableEq R] [Fintype T] [AddCommGroup T] [DecidableEq T]
+private theorem macStrongGame_carterWegman_randomFunction_eq_map_winEv {KH M R T S : Type*}
+    [Fintype KH] [Nonempty KH] [Fintype R] [Nonempty R] [DecidableEq R] [Fintype T]
+    [AddCommGroup T] [DecidableEq T]
     [DecidableEq M] (H : KH → M → T) (Q : ℕ) (A : MACForger M (R × T) S)
     (hA : A.QueryBounded Q) :
     macStrongGame (carterWegman H fun f : R → T => f) A =
@@ -251,7 +254,7 @@ private theorem eagerEq {KH M R T S : Type*} [Fintype KH] [Nonempty KH] [Fintype
       (OracleComp.withLog [] (A.forge s)) Q ρ
     simp only [winPred, winEv, runFullOpt] at hcomp ⊢
     exact hcomp.symm
-  simp only [macStrongGame, carterWegman, htape, mapPush]
+  simp only [macStrongGame, carterWegman, htape, map_jointPMF_eq_bind_branchPMF]
   rw [PMF.bind_comm _ A.coins _]
   simp only [← PMF.bind_pure_comp, Function.comp_def]
   have hswap : ∀ (s : S),
@@ -333,7 +336,7 @@ private theorem map_const_bool {α : Type*} (p : PMF α) (b : Bool) :
   rw [heq, PMF.map_const]
 
 /-- The collision event has at most the birthday probability. -/
-private theorem collB {KH R T S : Type*} [Fintype KH] [Nonempty KH] [Fintype R]
+private theorem winProb_map_badEv_le {KH R T S : Type*} [Fintype KH] [Nonempty KH] [Fintype R]
     [Nonempty R] [DecidableEq R] [Fintype T] [AddCommGroup T] (coins : PMF S)
     (Q : ℕ) :
     winProb ((jointPMF (KH := KH) (R := R) (T := T) (S := S) coins Q).map
@@ -461,12 +464,13 @@ private theorem card_eFresh_mul_le {KH M R T S : Type*} [Fintype KH] [Fintype R]
   rw [hk1, hf_eq, ht]
 
 /-- The fresh-randomizer branch wins with probability at most `1 / |T|`. -/
-private theorem freshB {KH M R T S : Type*} [Fintype KH] [Nonempty KH] [Fintype R]
+private theorem winProb_branchPMF_eFresh_le {KH M R T S : Type*} [Fintype KH] [Nonempty KH]
+    [Fintype R]
     [Nonempty R] [DecidableEq R] [Fintype T] [AddCommGroup T] [DecidableEq T]
     [DecidableEq M] (H : KH → M → T) (A : MACForger M (R × T) S) (Q : ℕ) (s : S)
     (ρ : Fin Q → R) :
     winProb (branchPMF Q (eFresh H A Q) s ρ) ≤ 1 / Fintype.card T := by
-  rw [branchUni, winProb_map_uniform]
+  rw [branchPMF_eq_map_uniform, winProb_map_uniform]
   have hcard := card_eFresh_mul_le H A Q s ρ
   have hT : (0 : ℝ) < Fintype.card T := Nat.cast_pos.mpr Fintype.card_pos
   have hK : (0 : ℝ) < Fintype.card (KH × (R → T)) := Nat.cast_pos.mpr
@@ -779,8 +783,8 @@ private theorem fiber_card_eq {KH M R T : Type*} [Fintype R] [DecidableEq R]
     abel
 
 /-- On a good run, reuse-winning is the hash-difference equation. -/
-private theorem eReuse_iff_hdiff {KH M R T S : Type*} [Fintype KH] [Fintype R]
-    [DecidableEq R] [Fintype T] [AddCommGroup T] [DecidableEq T] [DecidableEq M]
+private theorem eReuse_iff_hdiff {KH M R T S : Type*} [DecidableEq R] [AddCommGroup T]
+    [DecidableEq T] [DecidableEq M]
     (H : KH → M → T) (A : MACForger M (R × T) S) (Q : ℕ) (s : S) (ρ : Fin Q → R)
     (hinj : Function.Injective ρ)
     (V' : (M × (R × T)) × List (M × (R × T)))
@@ -805,7 +809,8 @@ private theorem eReuse_iff_hdiff {KH M R T S : Type*} [Fintype KH] [Fintype R]
   simp only [eReuse, winEv, hrunV, winPred, freshEv, Bool.and_eq_true,
     decide_eq_true_eq]
   rw [hbad, hfr]
-  simp [hfreshpair]
+  simp only [Bool.not_false, and_true]
+  rw [and_iff_left hfreshpair]
   constructor
   · intro hver
     calc H k1 V'.1.1 - H k1 xj.1
@@ -1061,12 +1066,13 @@ private theorem card_reuseFiber_le {KH M R T S : Type*} [Fintype KH] [Nonempty K
         exact mul_nonneg h.2.1 (Nat.cast_nonneg _)
 
 /-- The reused-randomizer branch wins with probability at most `ε`. -/
-private theorem reuseB {KH M R T S : Type*} [Fintype KH] [Nonempty KH] [Fintype R]
+private theorem winProb_branchPMF_eReuse_le {KH M R T S : Type*} [Fintype KH] [Nonempty KH]
+    [Fintype R]
     [Nonempty R] [DecidableEq R] [Fintype T] [AddCommGroup T] [DecidableEq T]
     [DecidableEq M] (H : KH → M → T) {ε : ℝ} (h : IsDifferenceUnpredictable H ε)
     (A : MACForger M (R × T) S) (Q : ℕ) (s : S) (ρ : Fin Q → R) :
     winProb (branchPMF Q (eReuse H A Q) s ρ) ≤ ε := by
-  rw [branchUni, winProb_map_uniform]
+  rw [branchPMF_eq_map_uniform, winProb_map_uniform]
   have hfilter : (Finset.univ.filter
       fun k : KH × (R → T) => (fun k => eReuse H A Q (k.1, k.2, s, ρ)) k = true) =
       Finset.univ.filter fun k : KH × (R → T) => eReuse H A Q (k.1, k.2, s, ρ) :=
@@ -1186,17 +1192,19 @@ theorem IsDifferenceUnpredictable.winProb_macStrongGame_carterWegman_randomFunct
     (hA : A.QueryBounded Q) :
     winProb (macStrongGame (carterWegman H fun f : R → T => f) A) ≤
       ε + (Q : ℝ) ^ 2 / (2 * Fintype.card R) + 1 / Fintype.card T := by
-  rw [eagerEq H Q A hA]
+  rw [macStrongGame_carterWegman_randomFunction_eq_map_winEv H Q A hA]
   have hsplit := split3 H A Q
-  obtain ⟨sf, ρf, hfresh⟩ := coinFix A.coins Q (eFresh H A Q)
-  obtain ⟨sr, ρr, hreuse⟩ := coinFix A.coins Q (eReuse H A Q)
-  linarith [hsplit, hfresh.trans (freshB H A Q sf ρf),
-    hreuse.trans (reuseB H h A Q sr ρr),
-    collB (KH := KH) (R := R) (T := T) A.coins Q]
+  obtain ⟨sf, ρf, hfresh⟩ := exists_winProb_le_branchPMF A.coins Q (eFresh H A Q)
+  obtain ⟨sr, ρr, hreuse⟩ := exists_winProb_le_branchPMF A.coins Q (eReuse H A Q)
+  linarith [hsplit, hfresh.trans (winProb_branchPMF_eFresh_le H A Q sf ρf),
+    hreuse.trans (winProb_branchPMF_eReuse_le H h A Q sr ρr),
+    winProb_map_badEv_le (KH := KH) (R := R) (T := T) A.coins Q]
+
 /-- **Security of the Carter–Wegman MAC** (Boneh and Shoup, Theorem 7.9, bound (7.24), with `ε`
 in place of `DUFadv[B_H, H]`). Let `H` be an `ε`-DUF with digests in a finite abelian group `T`,
-let `F` be a keyed function from a finite nonempty randomizer type `R` to `T`, and let `A` be a
-forger with uniform coins on a finite nonempty type that makes at most `Q` tagging queries. Then
+let `F` be a keyed function with a finite nonempty key type, from a finite nonempty
+randomizer type `R` to `T`, and let `A` be a forger with uniform coins on a finite nonempty
+type that makes at most `Q` tagging queries. Then
 `A` outputs a strong forgery against the Carter–Wegman MAC built from `H` and `F` (Attack
 Game 6.1) with probability at most `PRFadv[B_F, F] + ε + Q² / (2 |R|) + 1 / |T|`, where
 `B_F = prfReduction H Q A.forge` is the PRF adversary of the proof. -/
