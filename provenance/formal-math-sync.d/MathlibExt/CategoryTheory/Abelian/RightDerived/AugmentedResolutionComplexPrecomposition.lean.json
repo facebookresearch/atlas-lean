@@ -4,8 +4,8 @@
       "path": "MathlibExt/CategoryTheory/Abelian/RightDerived/AugmentedResolutionComplexPrecomposition.lean",
       "backport": "pending",
       "disposition": "diverged",
-      "published_sha256": "d128a21b135136f2db22b91acf518fb9bd1cb5e57da703b1e2cab419c66fb487",
-      "rationale": "Retain the complete general augmented complex-precomposition property and proof, all independent category universes, the coaugmentation quasi-isomorphisms and their preservation equation. Replace the retired CosimplicialCup.complexPrecompositionIso call by its identical native NatIso.mapHomologicalComplex and Functor.mapHomologicalComplexCompIso composite; import native Additive directly. Preserve every public name and mathematical premise, and wrap documentation to 100 columns. Native compilation is pending. Factor the identical native coefficient/composition isomorphism through the original complexPrecompositionIso compatibility definition, preserving its original grouping and the existing augmentation proof. Keep the same public hypotheses, arbitrary degrees and independent object/morphism universes.",
+      "published_sha256": "18e9c4ecc226c2a1ab9008271e64041cfe2d6c367014492d21aabdfc434b1dfa",
+      "rationale": "Retain the complete augmented complex-precomposition property and its original native augmentation proof, coaugmentation quasi-isomorphisms, preservation equation, arbitrary degrees, and independent category object and morphism universes. Use the fully qualified existing AlgebraicTopology.CosimplicialCup.complexPrecompositionIso compatibility definition, whose unchanged map is the native NatIso.mapHomologicalComplex and Functor.mapHomologicalComplexCompIso composite, with the original grouping. Preserve all public declaration names and mathematical premises, legal credits and authentic upstream fields. This is a Source qualification repair; receiving Native compilation is pending.",
       "upstream_commit": "9a495da20622876d4a72852b4de7e0921e976bc0",
       "upstream_sha256": "e1cb00cbd1ef60b3276801cb9b1ee764f3e1c0858248240d60a9c172f22e8e99"
     }
