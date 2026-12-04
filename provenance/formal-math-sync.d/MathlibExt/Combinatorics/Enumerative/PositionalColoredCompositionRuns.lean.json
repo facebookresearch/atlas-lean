@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/Combinatorics/Enumerative/PositionalColoredCompositionRuns.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "e07965ff5e5a910c5666f331de3c145d1c49f48a785c6d87b4bdfa848272fe7c", "rationale": "Moved the binary run-length identity from WantedExt/Combinatorics/Enumerative/PositionalColoredCompositionsWanted.lean when it was proved, preserving its full name and statement. The moved docstring keeps ATLAS-side text from WantedExt/Combinatorics/Enumerative/PositionalColoredCompositionsWanted.lean that Formal-Math does not have yet (its backport is still owed). Also: Prove the odd binary run-length identity using the same run-length bijection, preserving the statement and docstring from the wanted module."}
+  ]
+}

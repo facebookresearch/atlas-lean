@@ -18,3 +18,4 @@
 ## Linear reservoir with variable inflow
 
 - [Is Reservoir Storage On](is-reservoir-storage-on.md)
+- [Eq On](eq-on.md)
