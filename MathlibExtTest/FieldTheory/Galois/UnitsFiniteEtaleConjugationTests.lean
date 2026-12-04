@@ -301,7 +301,8 @@ example : GaloisUnits.FieldMap.restrictHom conjugationFieldMap conjugation Compl
   apply Complex.conjAe.injective
   change (starRingEnd ℂ) (GaloisUnits.FieldMap.restrictHom conjugationFieldMap conjugation Complex.I) =
     (starRingEnd ℂ) (-Complex.I)
-  exact h.trans (by simp only [map_neg, Complex.conj_I, neg_neg])
+  have hI : conjugationFieldMap.extension Complex.I = -Complex.I := Complex.conj_I
+  exact h.trans (congrArg (fun z : ℂ => conjugation z) hI)
 
 
 /- The same two specified arrows form a finite covering presieve in the public coverage. -/
