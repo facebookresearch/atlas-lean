@@ -2812,3 +2812,9 @@
 {"id": "af_faf2c04e8e96f7df79f550ff", "subject": [{"type": "generic", "uri": "../roadmap/RingTheory/formal-power-series/formal-group-cocycles/two-cocycle-coboundary-faithful-flatness.md"}], "extensions": {"org.atlas-wiki": {"kind": "theorem"}}}
 {"id": "af_28ca932c3bd718103ee6d19c", "subject": [{"type": "generic", "uri": "../roadmap/RingTheory/local-rings/adic-completion-scalars-inverse-limits-and-local/regular-completion-localization-pullback.md"}], "extensions": {"org.atlas-wiki": {"kind": "theorem"}}}
 {"subject": [{"type": "generic", "uri": "../roadmap/RingTheory/algebraic-k-theory/milnor-symbols/README.md"}], "id": "af_59d02c93514108d9b6a69c39"}
+{"id": "af_a1acffc1f68633b97e155ef2", "subject": [{"type": "generic", "uri": "../roadmap/RingTheory/algebraic-k-theory/mennicke-symbols/relative-unimodular-pairs.md"}], "extensions": {"org.atlas-wiki": {"kind": "def"}}}
+{"id": "af_00ce3e27c5838473ff0ec9d4", "subject": [{"type": "generic", "uri": "../roadmap/RingTheory/algebraic-k-theory/mennicke-symbols/relative-unimodular-pair-product.md"}], "extensions": {"org.atlas-wiki": {"kind": "theorem"}}}
+{"id": "af_fddc5941454b3c9faf788d0c", "subject": [{"type": "generic", "uri": "../roadmap/RingTheory/algebraic-k-theory/mennicke-symbols/relative-elementary-pair-equivalence.md"}], "extensions": {"org.atlas-wiki": {"kind": "def"}}}
+{"id": "af_126cbf28de86be239f08a60b", "subject": [{"type": "generic", "uri": "../roadmap/RingTheory/algebraic-k-theory/mennicke-symbols/mennicke-symbol.md"}], "extensions": {"org.atlas-wiki": {"kind": "def"}}}
+{"id": "af_d6ed2a4d1574ba7a9870898c", "subject": [{"type": "generic", "uri": "../roadmap/RingTheory/algebraic-k-theory/mennicke-symbols/universal-mennicke-group.md"}], "extensions": {"org.atlas-wiki": {"kind": "def"}}}
+{"id": "af_f846109e158e5353ba468f1b", "subject": [{"type": "generic", "uri": "../roadmap/RingTheory/algebraic-k-theory/mennicke-symbols/README.md"}]}
