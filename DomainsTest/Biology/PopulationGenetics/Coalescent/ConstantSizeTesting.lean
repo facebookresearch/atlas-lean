@@ -9,6 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import Domains.Biology.PopulationGenetics.Coalescent.ConstantSizeTesting
+import MathlibExt.Probability.Distributions.GammaMoments
 
 /-!
 # Tests for the holding times of Kingman trees at a constant population size
@@ -36,24 +37,6 @@ holding-time law. -/
 example (n L : ℕ) : sampleLaw n L 1 = Measure.pi fun _ : Fin L => piMeasure n := by
   simp [sampleLaw]
 
-/-- Multiplying an exponential variable of rate `r` by `c > 0` gives rate `r / c`. -/
-theorem map_const_mul_expMeasure {r c : ℝ} (hr : 0 < r) (hc : 0 < c) :
-    (expMeasure r).map (fun x => c * x) = expMeasure (r / c) := by
-  have hm : Measurable fun x : ℝ => c * x := measurable_const.mul measurable_id
-  have : IsProbabilityMeasure (expMeasure r) := isProbabilityMeasure_expMeasure hr
-  have : IsProbabilityMeasure ((expMeasure r).map fun x => c * x) :=
-    (Measure.isProbabilityMeasure_map_iff hm.aemeasurable).2 inferInstance
-  have : IsProbabilityMeasure (expMeasure (r / c)) :=
-    isProbabilityMeasure_expMeasure (by positivity)
-  refine Measure.ext_of_Iic _ _ fun a => ?_
-  have hpre : (fun x : ℝ => c * x) ⁻¹' Set.Iic a = Set.Iic (a / c) := by
-    ext x
-    simp [le_div_iff₀ hc, mul_comm]
-  rw [Measure.map_apply hm measurableSet_Iic, hpre, ← ofReal_measureReal, ← ofReal_measureReal,
-    ← cdf_eq_real, ← cdf_eq_real, cdf_expMeasure_eq hr, cdf_expMeasure_eq (by positivity)]
-  have hdiv : r * (a / c) = r / c * a := by ring
-  simp only [le_div_iff₀ hc, zero_mul, hdiv]
-
 /-- For `N > 0`, the waiting time of tree `i` while `k` lineages remain is exponential with rate
 `(k.choose 2) / N`. -/
 theorem map_waitingTime_sampleLaw (n L : ℕ) {N : ℝ} (hN : 0 < N) (i : Fin L)
@@ -72,7 +55,7 @@ theorem map_waitingTime_sampleLaw (n L : ℕ) {N : ℝ} (hN : 0 < N) (i : Fin L)
     (measurePreserving_eval _ i).map_eq, Measure.map_map (measurable_pi_apply k) hscale, ht,
     ← Measure.map_map hN' (measurable_pi_apply k), piMeasure,
     (measurePreserving_eval _ k).map_eq,
-    map_const_mul_expMeasure (KingmanTimes.choose_two_pos k.2) hN]
+    expMeasure, gammaMeasure_map_const_mul one_pos (KingmanTimes.choose_two_pos k.2) hN, expMeasure]
 
 /-- Two gene copies of a haploid population of size `N` coalesce after `N` generations on
 average. -/
