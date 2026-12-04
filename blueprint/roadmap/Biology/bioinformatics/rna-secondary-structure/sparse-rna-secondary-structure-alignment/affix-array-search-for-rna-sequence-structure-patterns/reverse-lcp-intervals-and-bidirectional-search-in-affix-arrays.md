@@ -10,14 +10,14 @@ An **RNA sequence-structure pattern** is a pair $(P,R)$ of an IUPAC pattern $P$ 
 
 **Use.** The affix links store, for each lcp-interval, a pointer to its reverse interval. A bidirectional search keeps the current match as an interval in either table; extending to the right refines an interval in $\mathrm{suf}_F$, and switching direction follows the affix link and refines in $\mathrm{suf}_R$. For a stem-loop pattern the loop is matched first and then each base pair is matched by two consecutive extensions in opposite directions, so the complementarity constraint prunes the search immediately.
 
-## Depends on
-
-- [Suffix array](../../../../../ComputerScience/data-structures/tries-and-integer-dictionaries/suffix-array/suffix-array.md)
-- [The LCP array](../../../../../ComputerScience/data-structures/tries-and-integer-dictionaries/suffix-array/lcp-array.md)
-
 ## Expansion
 
 The occurrences of a substring $w$ in $S$ correspond bijectively to the occurrences of $w^{-1}$ in $S^{-1}$, so the set of suffixes of $S^R$ starting with $w^{-1}$ is a contiguous interval of the same size; it may be deeper ($\ell' > \ell$) because all occurrences of $w$ may share a longer common left context, in which case the reverse of the reverse is a different interval. Applying Lemma 1 twice, depth is nondecreasing at each reversal: in the unequal case $\ell' > \ell$ the double reverse $(q^{-1})^{-1}$ differs from $q$ and has depth at least $\ell'$, hence strictly greater than $\ell$ (Fig. 3 of the source has depths $4 \to 5 \to 5$). The link tables make the reverse interval available in constant time per direction switch, which makes bidirectional matching of sequence-structure patterns much faster than unidirectional suffix-array search, where the paired position is reached only after the whole intervening loop.
+
+Statement prerequisites:
+
+- [Suffix array](../../../../../ComputerScience/data-structures/tries-and-integer-dictionaries/suffix-array/suffix-array.md)
+- [The LCP array](../../../../../ComputerScience/data-structures/tries-and-integer-dictionaries/suffix-array/lcp-array.md)
 
 ## Sources
 
