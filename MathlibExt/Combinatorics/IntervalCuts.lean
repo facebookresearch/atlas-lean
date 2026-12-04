@@ -118,8 +118,8 @@ instance (G : Finset (Fin n)) : DecidableRel (uncutSetoid G).r :=
 
 /-- **Blocks within a set of points.** For a set `B` of points and a set `G` of cuts,
 `blocksIn B G` is the set of blocks into which the cuts of `G` cut `B`: the parts of Mathlib's
-finpartition `Finpartition.ofSetSetoid (uncutSetoid G) B`, one for each point `i ∈ B`, made of
-the points of `B` that no cut of `G` separates from `i`. -/
+finpartition `Finpartition.ofSetSetoid (uncutSetoid G) B`. The block of each point `i ∈ B` is
+made of the points of `B` that no cut of `G` separates from `i`. -/
 def blocksIn (B : Finset (Fin (n + 1))) (G : Finset (Fin n)) : Finset (Finset (Fin (n + 1))) :=
   (Finpartition.ofSetSetoid (uncutSetoid G) B).parts
 
