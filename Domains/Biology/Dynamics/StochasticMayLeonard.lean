@@ -19,7 +19,86 @@ import MathlibExt.Probability.Distributions.PoissonGamma
 /-!
 # Stationary distributions of stochastic May–Leonard models
 
-Scratch version.
+Barendregt and Thomas (2023) add demographic noise to May and Leonard's three-species cyclic
+competition through a stochastic mass-action reaction network on `ℕ³` with system size `Ω`: for
+each species `i`, with indices mod 3, birth `A_i → 2 A_i` at rate `b`, homocidal competition
+`2 A_i → A_i`, and heterocidal competition `A_i + A_{i+1} → A_{i+1}` at rate `α / Ω` and
+`A_i + A_{i+2} → A_{i+2}` at rate `β / Ω`. The **general variance model** adds individual death
+`A_i → ∅` at rate `d` with `b - d = r`; the **minimal model** has no individual death and `b = r`.
+Both have the mean-field equations `dN_i/dt = N_i (r - N_i/Ω - α N_{i+1}/Ω - β N_{i+2}/Ω)`.
+
+For `Ω > 0`, `r > 0` and `α, β ≥ 0`, this file proves their Propositions 1 and 2:
+
+* with individual death, `d > 0`, the point mass at `(0, 0, 0)` is the unique stationary
+  distribution, and the chain goes extinct almost surely from every initial state;
+* in the minimal model with `α + β > 0`, the stationary distributions are exactly the convex
+  combinations of the point mass at `(0, 0, 0)` and three single-species laws, zero-truncated
+  Poisson laws with parameter `r Ω`, and these four are its extremal stationary distributions.
+
+## Main definitions
+
+* `Reaction`, `network`: the five reactions of each species, as a
+  `ComplexBalanced.ReactionNetwork` on the species `Fin 3`.
+* `rateConstants b d α β Ω`: their rate constants. The general variance model is
+  `rateConstants (r + d) d α β Ω` and the minimal model `rateConstants r 0 α β Ω`.
+* `stationaryLaws κ`: the probability laws on `ℕ³` that solve the stationary chemical master
+  equation `StochasticCRNErgodicity.IsStationaryMasterSolution` of the network.
+* `extinctionLaw`, `survivorLaw r Ω i`: the point mass at `(0, 0, 0)` and the single-species law
+  `(r Ω)^{N_i} / (N_i! (e^{r Ω} - 1)) δ(N_{i+1}) δ(N_{i+2})` of species `i`.
+* `meanField r α β Ω`: the right-hand side of the mean-field equations.
+
+## Main results
+
+* `extinction_and_persistence`: the mean-field equations of both models, Proposition 1 (unique
+  stationary law and almost sure extinction) and Proposition 2 (the stationary laws are the
+  mixtures of four distinct extremal laws, three of them zero-truncated Poisson).
+
+## Implementation notes
+
+* The source's species `1, 2, 3` are `0, 1, 2 : Fin 3`, where indices add cyclically.
+* Propensities are those of `SystemsBiology.propensity`, `κ_r ∏_s x_s (x_s - 1) ⋯`. The source
+  gives the homocidal reaction the rate constant `2 / Ω` in the convention `c N_i (N_i - 1) / 2`
+  of its Appendix A, Eq. (A5), so `rateConstants` uses `(2 / Ω) / 2`: both give the propensity
+  `N_i (N_i - 1) / Ω`, the one that the zero-truncated Poisson law balances.
+* The minimal model keeps the death reactions with rate constant `0`. Their propensities vanish,
+  so its master equation is that of the network without them.
+* A stationary distribution is a probability solution of the stationary master equation, the
+  stationarity of the source's Appendices B and C (`dp/dt = 0` in its master equation (B1)).
+* Extinction is stated for the path of the stochastic mass-action chain built by the jump–hold
+  construction (`StochasticCRNRegeneration.massAction`, `StochasticCRN.path`), the chain that the
+  source simulates with Gillespie's algorithm.
+* The mean-field equations of a mass-action network are its deterministic mass-action system
+  (`ComplexBalanced.ReactionNetwork.massActionField`), the limit in Kurtz's law of large numbers
+  (`StochasticCRNLLN.tendsto_measure_deviation_massAction`). With these rate constants they are
+  the source's Eqs. (3) and (4) in the extensive variables `N_i`.
+* Proposition 2 needs a competition: for `α = β = 0` the three species evolve independently, and
+  products of single-species stationary laws, which charge two-species states, are stationary
+  too. The heteroclinic cycling of the mean-field equations for `α + β > 2` with `α < 1` or
+  `β < 1` (May and Leonard 1975) is not treated here.
+
+## Proof outline
+
+* *Proposition 1.* At a state with no outflow, the master equation forces the law to vanish at
+  every state one death above it; starting from the empty state, every nonempty state carries no
+  mass. Extinction follows from `StochasticCRNAbsorption.hitProb_eq_one_of_drift` with the total
+  population as level: some death lowers it, and since homocidal competition is quadratic its
+  drift `∑_i (b N_i - D_i(N))` is negative for large populations.
+* *Proposition 2.* On the axis of species `i` the master equation is a birth–death balance with
+  injections from the two-species states `n e_i + e_{i+1}` and `n e_i + e_{i+2}`. A positive
+  injection would keep the net upward flux positive, so the axis weights would not decay faster
+  than `1 / n`, which is not summable (`injection_eq_zero`). So the injections vanish, the states
+  `e_i + e_{i+1}` carry no mass (here `α + β > 0` enters), and neither does any state with two or
+  three species (`eq_zero_of_isMixed`), by induction along the homocidal and heterocidal deaths.
+  On each axis detailed balance then gives the zero-truncated Poisson law.
+
+## References
+
+* N. W. Barendregt, P. J. Thomas, *Heteroclinic cycling and extinction in May–Leonard models
+  with demographic stochasticity*, J. Math. Biol. 86 (2023), 30,
+  <https://doi.org/10.1007/s00285-022-01859-4>, Eqs. (3)–(15), Propositions 1–2 and
+  Appendices A–C.
+* R. M. May, W. J. Leonard, *Nonlinear aspects of competition between three species*, SIAM J.
+  Appl. Math. 29 (1975), 243–253.
 -/
 
 @[expose] public section
@@ -34,8 +113,8 @@ open MathlibExt.Biology.Dynamics.ComplexBalanced MathlibExt.Biology.Dynamics.Sys
   MathlibExt.Biology.Dynamics.StochasticCRNRegeneration
   Domains.Biology.Dynamics.StochasticCRNAbsorption
 
--- The reactions of species `i`: birth, death, homocidal competition and the two heterocidal
--- competitions.
+-- The reactions of species `i`: birth, individual death, homocidal competition, and heterocidal
+-- competition with species `i + 1` and with species `i + 2`.
 inductive Reaction : Type
   | birth (i : Fin 3)
   | death (i : Fin 3)
@@ -69,7 +148,14 @@ theorem sum_reaction {M : Type*} [AddCommMonoid M] (f : Reaction → M) :
   simp only [Fintype.sum_sum_type, Finset.sum_add_distrib, add_assoc]
   rfl
 
-/-- The stochastic May–Leonard reaction network. -/
+/-- **The stochastic May–Leonard reaction network.** Three species `A_0, A_1, A_2` (the source's
+`A_1, A_2, A_3`) with, for each species `i` and indices mod 3, birth `A_i → 2 A_i`, individual
+death `A_i → ∅`, homocidal competition `2 A_i → A_i`, and heterocidal competition
+`A_i + A_{i+1} → A_{i+1}` and `A_i + A_{i+2} → A_{i+2}`, each reaction given by its source and
+product complexes.
+
+Source: N. W. Barendregt, P. J. Thomas, J. Math. Biol. 86 (2023), 30, Eqs. (6)–(10)
+and (11)–(14). -/
 def network : ReactionNetwork (Fin 3) Reaction where
   src
     | .birth i => Pi.single i 1
@@ -84,7 +170,19 @@ def network : ReactionNetwork (Fin 3) Reaction where
     | .killedByNext i => Pi.single (i + 1) 1
     | .killedBySecond i => Pi.single (i + 2) 1
 
-/-- The rate constants. -/
+/-- **Rate constants of the stochastic May–Leonard networks.** For a birth rate `b`, a death rate
+`d`, competition coefficients `α`, `β` and a system size `Ω`: `b` for each birth, `d` for each
+individual death, `(2 / Ω) / 2` for each homocidal competition, and `α / Ω` and `β / Ω` for the
+heterocidal competitions with species `i + 1` and `i + 2`. They are rate constants for the
+falling-factorial propensity `κ_r ∏_s x_s (x_s - 1) ⋯ (x_s - src_s + 1)` of
+`SystemsBiology.propensity`; the source gives the homocidal reaction the rate constant `2 / Ω`
+for the propensity `c N_i (N_i - 1) / 2`, and both conventions give `N_i (N_i - 1) / Ω`. The
+general variance model is `rateConstants (r + d) d α β Ω`, and the minimal model, with no
+individual death and `b = r`, is `rateConstants r 0 α β Ω`. With `x / 0 = 0`, the competition
+constants are `0` when `Ω = 0`.
+
+Source: N. W. Barendregt, P. J. Thomas, J. Math. Biol. 86 (2023), 30, Eqs. (6)–(14) and
+Appendix A, Eq. (A5). -/
 noncomputable def rateConstants (b d α β Ω : ℝ) : Reaction → ℝ
   | .birth _ => b
   | .death _ => d
@@ -92,30 +190,30 @@ noncomputable def rateConstants (b d α β Ω : ℝ) : Reaction → ℝ
   | .killedByNext _ => α / Ω
   | .killedBySecond _ => β / Ω
 
-theorem prod_descFactorial_single (x : Fin 3 → ℕ) (i : Fin 3) (k : ℕ) :
+private theorem prod_descFactorial_single (x : Fin 3 → ℕ) (i : Fin 3) (k : ℕ) :
     ∏ s, ((x s).descFactorial ((Pi.single i k : Fin 3 → ℕ) s) : ℝ) = (x i).descFactorial k := by
   rw [Finset.prod_eq_single i (fun s _ hs => by simp [Pi.single_apply, hs])
     (fun h => absurd (Finset.mem_univ i) h)]
   simp
 
-theorem prod_descFactorial_pair (x : Fin 3 → ℕ) (i j : Fin 3) (hij : i ≠ j) :
+private theorem prod_descFactorial_pair (x : Fin 3 → ℕ) (i j : Fin 3) (hij : i ≠ j) :
     ∏ s, ((x s).descFactorial ((Pi.single i 1 + Pi.single j 1 : Fin 3 → ℕ) s) : ℝ) =
       x i * x j := by
   fin_cases i <;> fin_cases j <;> simp_all [Fin.prod_univ_three, Pi.single_apply] <;> ring
 
-theorem cast_descFactorial_two (n : ℕ) : ((n.descFactorial 2 : ℕ) : ℝ) = n * ((n : ℝ) - 1) := by
+private theorem cast_descFactorial_two (n : ℕ) : ((n.descFactorial 2 : ℕ) : ℝ) = n * ((n : ℝ) - 1) := by
   rcases n with _ | n
   · simp
   · simp [Nat.descFactorial_succ]
     ring
 
-theorem add_one_ne (i : Fin 3) : i + 1 ≠ i := by fin_cases i <;> decide
+private theorem add_one_ne (i : Fin 3) : i + 1 ≠ i := by fin_cases i <;> decide
 
-theorem add_two_ne (i : Fin 3) : i + 2 ≠ i := by fin_cases i <;> decide
+private theorem add_two_ne (i : Fin 3) : i + 2 ≠ i := by fin_cases i <;> decide
 
-theorem add_two_ne_add_one (i : Fin 3) : i + 2 ≠ i + 1 := by fin_cases i <;> decide
+private theorem add_two_ne_add_one (i : Fin 3) : i + 2 ≠ i + 1 := by fin_cases i <;> decide
 
-theorem single_le_iff (x : Fin 3 → ℕ) (i : Fin 3) (k : ℕ) :
+private theorem single_le_iff (x : Fin 3 → ℕ) (i : Fin 3) (k : ℕ) :
     (Pi.single i k : Fin 3 → ℕ) ≤ x ↔ k ≤ x i := by
   constructor
   · intro h
@@ -160,15 +258,15 @@ section Inflow
 
 variable (κ : Reaction → ℝ) (p : (Fin 3 → ℕ) → ℝ) (x : Fin 3 → ℕ) (i : Fin 3)
 
-theorem add_single_apply_self : (x + Pi.single i 1 : Fin 3 → ℕ) i = x i + 1 := by simp
+private theorem add_single_apply_self : (x + Pi.single i 1 : Fin 3 → ℕ) i = x i + 1 := by simp
 
-theorem add_single_apply_add_one : (x + Pi.single i 1 : Fin 3 → ℕ) (i + 1) = x (i + 1) := by
+private theorem add_single_apply_add_one : (x + Pi.single i 1 : Fin 3 → ℕ) (i + 1) = x (i + 1) := by
   simp [Pi.single_apply, add_one_ne i]
 
-theorem add_single_apply_add_two : (x + Pi.single i 1 : Fin 3 → ℕ) (i + 2) = x (i + 2) := by
+private theorem add_single_apply_add_two : (x + Pi.single i 1 : Fin 3 → ℕ) (i + 2) = x (i + 2) := by
   simp [Pi.single_apply, add_two_ne i]
 
-theorem inflow_birth :
+private theorem inflow_birth :
     (if network.prod (.birth i) ≤ x then
       p (unfire network (.birth i) x) * propensity network κ (.birth i)
         (unfire network (.birth i) x) else 0) =
@@ -187,7 +285,7 @@ theorem inflow_birth :
     rw [ite_eq_right hle, show x i - 1 = 0 by omega]
     simp
 
-theorem inflow_death :
+private theorem inflow_death :
     (if network.prod (.death i) ≤ x then
       p (unfire network (.death i) x) * propensity network κ (.death i)
         (unfire network (.death i) x) else 0) =
@@ -200,7 +298,7 @@ theorem inflow_death :
   push_cast
   ring
 
-theorem inflow_homocidal :
+private theorem inflow_homocidal :
     (if network.prod (.homocidal i) ≤ x then
       p (unfire network (.homocidal i) x) * propensity network κ (.homocidal i)
         (unfire network (.homocidal i) x) else 0) =
@@ -220,7 +318,7 @@ theorem inflow_homocidal :
     rw [ite_eq_right hle, show x i = 0 by omega]
     simp
 
-theorem inflow_killedByNext :
+private theorem inflow_killedByNext :
     (if network.prod (.killedByNext i) ≤ x then
       p (unfire network (.killedByNext i) x) * propensity network κ (.killedByNext i)
         (unfire network (.killedByNext i) x) else 0) =
@@ -244,7 +342,7 @@ theorem inflow_killedByNext :
     rw [ite_eq_right hle, show x (i + 1) = 0 by omega]
     simp
 
-theorem inflow_killedBySecond :
+private theorem inflow_killedBySecond :
     (if network.prod (.killedBySecond i) ≤ x then
       p (unfire network (.killedBySecond i) x) * propensity network κ (.killedBySecond i)
         (unfire network (.killedBySecond i) x) else 0) =
@@ -284,7 +382,8 @@ theorem sum_propensity (b d α β Ω : ℝ) (x : Fin 3 → ℕ) :
   simp only [rateConstants, deathRate]
   ring
 
-/-- The stationary master equation of the May–Leonard network, written out. -/
+-- The stationary master equation of the May–Leonard network, written out: the outflow at `x`
+-- against the inflow from `x - e_i` (births) and from `x + e_i` (deaths).
 theorem isStationaryMasterSolution_iff (b d α β Ω : ℝ) (p : (Fin 3 → ℕ) → ℝ) :
     IsStationaryMasterSolution network (rateConstants b d α β Ω) p ↔
       ∀ x, p x * ∑ i, (b * x i + deathRate d α β Ω x i) =
@@ -336,27 +435,37 @@ theorem deathRate_add_single (d α β Ω : ℝ) (x : Fin 3 → ℕ) (i : Fin 3) 
   push_cast
   ring
 
-theorem total_add_single (x : Fin 3 → ℕ) (j : Fin 3) :
+private theorem total_add_single (x : Fin 3 → ℕ) (j : Fin 3) :
     ∑ s, (x + Pi.single j 1 : Fin 3 → ℕ) s = ∑ s, x s + 1 := by
   simp [Finset.sum_add_distrib]
 
-theorem sub_single_add_single {x : Fin 3 → ℕ} {j : Fin 3} (h : 1 ≤ x j) :
+private theorem sub_single_add_single {x : Fin 3 → ℕ} {j : Fin 3} (h : 1 ≤ x j) :
     x - Pi.single j 1 + Pi.single j 1 = x := by
   funext s
   by_cases hs : s = j
   · subst hs; simp; omega
   · simp [Pi.single_apply, hs]
 
-theorem exists_pos_of_ne_zero {x : Fin 3 → ℕ} (hx : x ≠ 0) : ∃ j, 1 ≤ x j := by
+private theorem exists_pos_of_ne_zero {x : Fin 3 → ℕ} (hx : x ≠ 0) : ∃ j, 1 ≤ x j := by
   by_contra h
   push_neg at h
   exact hx (funext fun s => by have := h s; rw [Pi.zero_apply]; omega)
 
-/-- The stationary distributions. -/
+/-- **Stationary distributions of a stochastic May–Leonard network.** For rate constants `κ`, the
+functions `π : ℕ³ → ℝ` that are nonnegative, sum to `1` (`HasSum π 1`) and solve the stationary
+chemical master equation of `network` with mass-action propensities
+(`StochasticCRNErgodicity.IsStationaryMasterSolution`): at every state the probability flux out
+equals the flux in.
+
+Source: N. W. Barendregt, P. J. Thomas, J. Math. Biol. 86 (2023), 30, Appendix B, Eq. (B1),
+where a stationary distribution solves `dp/dt = 0`. -/
 def stationaryLaws (κ : Reaction → ℝ) : Set ((Fin 3 → ℕ) → ℝ) :=
   {p | (∀ x, 0 ≤ p x) ∧ HasSum p 1 ∧ IsStationaryMasterSolution network κ p}
 
-/-- The point mass at the empty state. -/
+/-- **Extinction law of the stochastic May–Leonard models.** The point mass `δ_{(0,0,0)}`, which is
+`1` at the empty state and `0` at every other state.
+
+Source: N. W. Barendregt, P. J. Thomas, J. Math. Biol. 86 (2023), 30, Propositions 1–2. -/
 noncomputable def extinctionLaw : (Fin 3 → ℕ) → ℝ := fun x => if x = 0 then 1 else 0
 
 theorem extinctionLaw_mem_stationaryLaws (b d α β Ω : ℝ) :
@@ -390,8 +499,8 @@ theorem extinctionLaw_mem_stationaryLaws (b d α β Ω : ℝ) :
     · subst h; simp [deathRate]
     · simp
 
-/-- Zeros of a stationary law propagate up along deaths: if the outflow at `z` vanishes, a
-death of species `j` cannot feed `z`, so the stationary law vanishes at `z + e_j`. -/
+-- For `b, d, α, β ≥ 0`, `Ω > 0` and a nonnegative solution `p` of the master equation: if the
+-- outflow at `z` vanishes, so does the inflow from the death of species `j` at `z + e_j`.
 theorem eq_zero_of_outflow_eq_zero {b d α β Ω : ℝ} (hb : 0 ≤ b) (hd : 0 ≤ d) (hα : 0 ≤ α)
     (hβ : 0 ≤ β) (hΩ : 0 < Ω) {p : (Fin 3 → ℕ) → ℝ} (hp0 : ∀ x, 0 ≤ p x)
     (hm : IsStationaryMasterSolution network (rateConstants b d α β Ω) p) {z : Fin 3 → ℕ}
@@ -407,10 +516,10 @@ theorem eq_zero_of_outflow_eq_zero {b d α β Ω : ℝ} (hb : 0 ≤ b) (hd : 0 �
   exact ((add_eq_zero_iff_of_nonneg (mul_nonneg (hp0 _) (mul_nonneg hb (Nat.cast_nonneg _)))
     (mul_nonneg (hp0 _) (deathRate_nonneg hd hα hβ hΩ _ _))).1 hj).2
 
-theorem outflow_zero (b d α β Ω : ℝ) : ∑ i, (b * (0 : Fin 3 → ℕ) i + deathRate d α β Ω 0 i) = 0 := by
+private theorem outflow_zero (b d α β Ω : ℝ) : ∑ i, (b * (0 : Fin 3 → ℕ) i + deathRate d α β Ω 0 i) = 0 := by
   simp [deathRate]
 
-/-- **Proposition 1, uniqueness.** -/
+-- Proposition 1: for `b, α, β ≥ 0`, `d, Ω > 0`, a stationary law vanishes off `(0, 0, 0)`.
 theorem eq_zero_of_mem_stationaryLaws {b d α β Ω : ℝ} (hb : 0 ≤ b) (hd : 0 < d) (hα : 0 ≤ α)
     (hβ : 0 ≤ β) (hΩ : 0 < Ω) {p : (Fin 3 → ℕ) → ℝ}
     (hp : p ∈ stationaryLaws (rateConstants b d α β Ω)) {y : Fin 3 → ℕ} (hy : y ≠ 0) :
@@ -463,19 +572,25 @@ theorem stationaryLaws_eq_singleton {b d α β Ω : ℝ} (hb : 0 ≤ b) (hd : 0 
 
 /-! ### The minimal model -/
 
-theorem add_one_add_one (i : Fin 3) : i + 1 + 1 = i + 2 := by fin_cases i <;> rfl
+private theorem add_one_add_one (i : Fin 3) : i + 1 + 1 = i + 2 := by fin_cases i <;> rfl
 
-theorem add_one_add_two (i : Fin 3) : i + 1 + 2 = i := by fin_cases i <;> rfl
+private theorem add_one_add_two (i : Fin 3) : i + 1 + 2 = i := by fin_cases i <;> rfl
 
-theorem add_two_add_one (i : Fin 3) : i + 2 + 1 = i := by fin_cases i <;> rfl
+private theorem add_two_add_one (i : Fin 3) : i + 2 + 1 = i := by fin_cases i <;> rfl
 
-theorem add_two_add_two (i : Fin 3) : i + 2 + 2 = i + 1 := by fin_cases i <;> rfl
+private theorem add_two_add_two (i : Fin 3) : i + 2 + 2 = i + 1 := by fin_cases i <;> rfl
 
-theorem sum_rotate {M : Type*} [AddCommMonoid M] (f : Fin 3 → M) (i : Fin 3) :
+private theorem sum_rotate {M : Type*} [AddCommMonoid M] (f : Fin 3 → M) (i : Fin 3) :
     ∑ j, f j = f i + f (i + 1) + f (i + 2) := by
   fin_cases i <;> simp [Fin.sum_univ_three] <;> abel
 
-/-- The survivor law. -/
+/-- **Survivor law of species `i` in the minimal May–Leonard model.** The function
+`N ↦ (r Ω)^{N_i} / (N_i! (e^{r Ω} - 1)) δ(N_{i+1}) δ(N_{i+2})` for `N_i ≥ 1`, and `0` for
+`N_i = 0`: it charges only the states where species `i` alone is present. With `x / 0 = 0` it is
+`0` everywhere when `r Ω = 0`.
+
+Source: N. W. Barendregt, P. J. Thomas, J. Math. Biol. 86 (2023), 30, Proposition 2,
+Eq. (15). -/
 noncomputable def survivorLaw (r Ω : ℝ) (i : Fin 3) : (Fin 3 → ℕ) → ℝ := fun x =>
   if 1 ≤ x i ∧ x (i + 1) = 0 ∧ x (i + 2) = 0 then
     (r * Ω) ^ x i / ((x i).factorial * (Real.exp (r * Ω) - 1)) else 0
@@ -503,7 +618,7 @@ theorem survivorLaw_nonneg {r Ω : ℝ} (hc : 0 < r * Ω) (i : Fin 3) (x : Fin 3
   · positivity
   · exact le_rfl
 
-theorem eq_single_of {x : Fin 3 → ℕ} {i : Fin 3} (h1 : x (i + 1) = 0) (h2 : x (i + 2) = 0) :
+private theorem eq_single_of {x : Fin 3 → ℕ} {i : Fin 3} (h1 : x (i + 1) = 0) (h2 : x (i + 2) = 0) :
     x = Pi.single i (x i) := by
   funext s
   by_cases hs : s = i
@@ -543,28 +658,28 @@ theorem hasSum_survivorLaw {r Ω : ℝ} (hc : 0 < r * Ω) (i : Fin 3) :
     push_neg at h
     exact hx ⟨x i, (eq_single_of (by omega) (by omega)).symm⟩
 
-theorem sub_single_apply_of_ne {x : Fin 3 → ℕ} {i j : Fin 3} (h : j ≠ i) :
+private theorem sub_single_apply_of_ne {x : Fin 3 → ℕ} {i j : Fin 3} (h : j ≠ i) :
     (x - Pi.single i 1 : Fin 3 → ℕ) j = x j := by
   simp [Pi.single_apply, h]
 
-theorem add_single_apply_of_ne {x : Fin 3 → ℕ} {i j : Fin 3} (h : j ≠ i) :
+private theorem add_single_apply_of_ne {x : Fin 3 → ℕ} {i j : Fin 3} (h : j ≠ i) :
     (x + Pi.single i 1 : Fin 3 → ℕ) j = x j := by
   simp [Pi.single_apply, h]
 
-theorem single_sub_single (i : Fin 3) (n : ℕ) :
+private theorem single_sub_single (i : Fin 3) (n : ℕ) :
     (Pi.single i n - Pi.single i 1 : Fin 3 → ℕ) = Pi.single i (n - 1) := by
   funext s; by_cases hs : s = i
   · subst hs; simp
   · simp [Pi.single_apply, hs]
 
-theorem single_add_single (i : Fin 3) (n : ℕ) :
+private theorem single_add_single (i : Fin 3) (n : ℕ) :
     (Pi.single i n + Pi.single i 1 : Fin 3 → ℕ) = Pi.single i (n + 1) := by
   funext s; by_cases hs : s = i
   · subst hs; simp
   · simp [Pi.single_apply, hs]
 
-/-- The stationary master equation of the minimal model at the state `n e_i`: the inflow from
-the two-species states `n e_i + e_{i+1}` and `n e_i + e_{i+2}` is explicit. -/
+-- The stationary master equation of the minimal model at the state `n e_i`, with the inflow from
+-- the two-species states `n e_i + e_{i+1}` and `n e_i + e_{i+2}` written out.
 theorem master_single {r α β Ω : ℝ} {p : (Fin 3 → ℕ) → ℝ}
     (hm : IsStationaryMasterSolution network (rateConstants r 0 α β Ω) p) (i : Fin 3) (n : ℕ) :
     p (Pi.single i n) * (r * n + n * ((n : ℝ) - 1) / Ω) =
@@ -592,9 +707,9 @@ theorem master_single {r α β Ω : ℝ} {p : (Fin 3 → ℕ) → ℝ}
   simp only [Nat.zero_sub, Nat.cast_zero, mul_zero, add_zero, zero_add] at h
   linarith
 
-/-- The survivor law of species `i` solves the stationary master equation of the minimal model:
-on the axis of species `i` this is detailed balance, `r n π(n) = (n + 1) n π(n + 1) / Ω`, and off
-it both sides vanish. -/
+-- For `Ω > 0`, the survivor law of species `i` solves the master equation of the minimal model:
+-- on the axis of `i` by detailed balance `r n π(n) = (n + 1) n π(n + 1) / Ω`; off it both sides
+-- vanish.
 theorem isStationaryMasterSolution_survivorLaw {r α β Ω : ℝ} (hΩ : 0 < Ω) (i : Fin 3) :
     IsStationaryMasterSolution network (rateConstants r 0 α β Ω) (survivorLaw r Ω i) := by
   rw [isStationaryMasterSolution_iff]
@@ -667,10 +782,10 @@ theorem survivorLaw_mem_stationaryLaws {r α β Ω : ℝ} (hr : 0 < r) (hΩ : 0 
   ⟨survivorLaw_nonneg (mul_pos hr hΩ) i, hasSum_survivorLaw (mul_pos hr hΩ) i,
     isStationaryMasterSolution_survivorLaw hΩ i⟩
 
-/-- A birth–death balance with nonnegative injections `f`: if `a ≥ 0` is summable and, for
-`n ≥ 1`, `a n (r n + n (n - 1) / Ω) = a (n - 1) r (n - 1) + a (n + 1) (n + 1) n / Ω + f n`, then
-the injections vanish and `a` is in detailed balance. The net upward flux from `n` to `n + 1` is
-`f 1 + ⋯ + f n`; were it positive, `a n ≥ f k / (r n)` would not be summable. -/
+-- A birth–death balance with nonnegative injections `f` (`r, Ω > 0`): if `a ≥ 0` is summable and,
+-- for `n ≥ 1`, `a n (r n + n (n - 1) / Ω) = a (n - 1) r (n - 1) + a (n + 1) (n + 1) n / Ω + f n`,
+-- then the injections vanish and `a` is in detailed balance. The net upward flux from `n` to
+-- `n + 1` is `f 1 + ⋯ + f n`; were it positive, `a n ≥ f k / (r n)` would not be summable.
 theorem injection_eq_zero {r Ω : ℝ} (hr : 0 < r) (hΩ : 0 < Ω) {a f : ℕ → ℝ}
     (ha : ∀ n, 0 ≤ a n) (hf : ∀ n, 0 ≤ f n) (hsum : Summable a)
     (hbal : ∀ n, 1 ≤ n → a n * (r * n + n * ((n : ℝ) - 1) / Ω) =
@@ -725,8 +840,8 @@ theorem injection_eq_zero {r Ω : ℝ} (hr : 0 < r) (hΩ : 0 < Ω) {a f : ℕ �
   simp only [hG] at this
   linarith
 
-/-- On the axis of species `i`, the stationary master equation of the minimal model has no
-inflow from the two-species states and is in detailed balance. -/
+-- For `r, Ω > 0` and `α, β ≥ 0`: on the axis of species `i`, a stationary law of the minimal model
+-- has no inflow from the two-species states and is in detailed balance.
 theorem axis_balance {r α β Ω : ℝ} (hr : 0 < r) (hα : 0 ≤ α) (hβ : 0 ≤ β) (hΩ : 0 < Ω)
     {p : (Fin 3 → ℕ) → ℝ} (hp : p ∈ stationaryLaws (rateConstants r 0 α β Ω)) (i : Fin 3) :
     (∀ n, 1 ≤ n → p (Pi.single i n + Pi.single (i + 1) 1) * (β * n / Ω) +
@@ -743,7 +858,7 @@ theorem axis_balance {r α β Ω : ℝ} (hr : 0 < r) (hα : 0 ≤ α) (hβ : 0 �
   · have := master_single hm i n
     linarith
 
-theorem fin3_cases (k s : Fin 3) : s = k ∨ s = k + 1 ∨ s = k + 2 := by
+private theorem fin3_cases (k s : Fin 3) : s = k ∨ s = k + 1 ∨ s = k + 2 := by
   fin_cases k <;> fin_cases s <;> decide
 
 -- Two cyclically adjacent species are present (in `Fin 3`, any two species are adjacent).
@@ -771,7 +886,7 @@ theorem survivorLaw_eq_zero_of_isMixed {r Ω : ℝ} {x : Fin 3 → ℕ} (hx : Is
   · right; rwa [add_one_add_two]
   · left; rwa [add_two_add_one]
 
-theorem eq_single_add_single {x : Fin 3 → ℕ} {k : Fin 3} (h0 : x k = 1) (h1 : x (k + 1) = 1)
+private theorem eq_single_add_single {x : Fin 3 → ℕ} {k : Fin 3} (h0 : x k = 1) (h1 : x (k + 1) = 1)
     (h2 : x (k + 2) = 0) : x = Pi.single k 1 + Pi.single (k + 1) 1 := by
   funext s
   rcases fin3_cases k s with rfl | rfl | rfl
@@ -779,8 +894,8 @@ theorem eq_single_add_single {x : Fin 3 → ℕ} {k : Fin 3} (h0 : x k = 1) (h1 
   · simp [Pi.single_apply, add_one_ne k, h1]
   · simp [Pi.single_apply, add_two_ne k, add_two_ne_add_one k, h2]
 
-/-- **No stationary mass on two or three species.** In the minimal model with `α + β > 0`, every
-stationary distribution vanishes at every state with at least two species present. -/
+-- For `r, Ω > 0`, `α, β ≥ 0` and `α + β > 0`, a stationary law of the minimal model vanishes at
+-- every state with at least two species present.
 theorem eq_zero_of_isMixed {r α β Ω : ℝ} (hr : 0 < r) (hα : 0 ≤ α) (hβ : 0 ≤ β)
     (hαβ : 0 < α + β) (hΩ : 0 < Ω) {p : (Fin 3 → ℕ) → ℝ}
     (hp : p ∈ stationaryLaws (rateConstants r 0 α β Ω)) {x : Fin 3 → ℕ} (hx : IsMixed x) :
@@ -880,7 +995,7 @@ theorem survivorLaw_single_one {r Ω : ℝ} (i : Fin 3) :
     survivorLaw r Ω i (Pi.single i 1) = r * Ω / (Real.exp (r * Ω) - 1) := by
   rw [survivorLaw_single]; simp
 
-theorem survivorLaw_single_one_pos {r Ω : ℝ} (hc : 0 < r * Ω) (i : Fin 3) :
+private theorem survivorLaw_single_one_pos {r Ω : ℝ} (hc : 0 < r * Ω) (i : Fin 3) :
     0 < survivorLaw r Ω i (Pi.single i 1) := by
   rw [survivorLaw_single_one]
   have : 0 < Real.exp (r * Ω) - 1 := by linarith [Real.add_one_lt_exp hc.ne']
@@ -898,8 +1013,8 @@ theorem survivorLaw_of_ne {r Ω : ℝ} {i j : Fin 3} (hij : j ≠ i) {x : Fin 3 
 noncomputable def axisWeight (r Ω : ℝ) (p : (Fin 3 → ℕ) → ℝ) (i : Fin 3) : ℝ :=
   p (Pi.single i 1) / survivorLaw r Ω i (Pi.single i 1)
 
-/-- On the axis of species `i`, a stationary law of the minimal model is a multiple of the
-survivor law of `i`. -/
+-- For `r, Ω > 0` and `α, β ≥ 0`: on the axis of species `i`, a stationary law of the minimal model
+-- is a multiple of the survivor law of `i`.
 theorem single_eq_axisWeight_mul {r α β Ω : ℝ} (hr : 0 < r) (hα : 0 ≤ α) (hβ : 0 ≤ β)
     (hΩ : 0 < Ω) {p : (Fin 3 → ℕ) → ℝ} (hp : p ∈ stationaryLaws (rateConstants r 0 α β Ω))
     (i : Fin 3) (m : ℕ) :
@@ -924,7 +1039,8 @@ theorem single_eq_axisWeight_mul {r α β Ω : ℝ} (hr : 0 < r) (hα : 0 ≤ α
     rw [this, ← h2]
     field_simp
 
-/-- **Decomposition of the stationary laws of the minimal model.** -/
+-- For `r, Ω > 0`, `α, β ≥ 0` and `α + β > 0`, a stationary law of the minimal model is
+-- `p 0 δ₀ + ∑_i wᵢ πᵢ` with the weights `wᵢ = axisWeight r Ω p i`.
 theorem eq_decomposition {r α β Ω : ℝ} (hr : 0 < r) (hα : 0 ≤ α) (hβ : 0 ≤ β) (hαβ : 0 < α + β)
     (hΩ : 0 < Ω) {p : (Fin 3 → ℕ) → ℝ} (hp : p ∈ stationaryLaws (rateConstants r 0 α β Ω))
     (x : Fin 3 → ℕ) :
@@ -945,7 +1061,7 @@ theorem eq_decomposition {r α β Ω : ℝ} (hr : 0 < r) (hα : 0 ≤ α) (hβ :
     rw [hx, single_eq_axisWeight_mul hr hα hβ hΩ hp i m]
     simp [extinctionLaw]
 
-theorem axisWeight_nonneg {r Ω : ℝ} (hc : 0 < r * Ω) {p : (Fin 3 → ℕ) → ℝ}
+private theorem axisWeight_nonneg {r Ω : ℝ} (hc : 0 < r * Ω) {p : (Fin 3 → ℕ) → ℝ}
     (hp0 : ∀ x, 0 ≤ p x) (i : Fin 3) : 0 ≤ axisWeight r Ω p i :=
   div_nonneg (hp0 _) (survivorLaw_single_one_pos hc i).le
 
@@ -979,7 +1095,8 @@ theorem convex_stationaryLaws (κ : Reaction → ℝ) : Convex ℝ (stationaryLa
     refine Finset.sum_congr rfl fun r _ => ?_
     ring
 
-/-- **Proposition 2, mixtures.** -/
+-- Proposition 2 (`r, Ω > 0`, `α, β ≥ 0`, `α + β > 0`): the stationary laws of the minimal model
+-- are the mixtures of the four laws.
 theorem stationaryLaws_eq_convexHull {r α β Ω : ℝ} (hr : 0 < r) (hα : 0 ≤ α) (hβ : 0 ≤ β)
     (hαβ : 0 < α + β) (hΩ : 0 < Ω) :
     stationaryLaws (rateConstants r 0 α β Ω) = convexHull ℝ
@@ -1018,7 +1135,7 @@ theorem stationaryLaws_eq_convexHull {r α β Ω : ℝ} (hr : 0 < r) (hα : 0 �
     exact ⟨extinctionLaw_mem_stationaryLaws r 0 α β Ω, survivorLaw_mem_stationaryLaws hr hΩ 0,
       survivorLaw_mem_stationaryLaws hr hΩ 1, survivorLaw_mem_stationaryLaws hr hΩ 2⟩
 
-theorem eq_zero_of_mem_openSegment {μ ν₁ ν₂ : (Fin 3 → ℕ) → ℝ} (h₁ : ∀ x, 0 ≤ ν₁ x)
+private theorem eq_zero_of_mem_openSegment {μ ν₁ ν₂ : (Fin 3 → ℕ) → ℝ} (h₁ : ∀ x, 0 ≤ ν₁ x)
     (h₂ : ∀ x, 0 ≤ ν₂ x) (hμ : μ ∈ openSegment ℝ ν₁ ν₂) {x : Fin 3 → ℕ} (hx : μ x = 0) :
     ν₁ x = 0 ∧ ν₂ x = 0 := by
   obtain ⟨a, b, ha, hb, -, rfl⟩ := hμ
@@ -1028,7 +1145,8 @@ theorem eq_zero_of_mem_openSegment {μ ν₁ ν₂ : (Fin 3 → ℕ) → ℝ} (h
   have h2 : b * ν₂ x = 0 := by nlinarith [mul_nonneg ha.le (h₁ x), mul_nonneg hb.le (h₂ x)]
   exact ⟨(mul_eq_zero.1 h1).resolve_left ha.ne', (mul_eq_zero.1 h2).resolve_left hb.ne'⟩
 
-/-- **Proposition 2, extremal laws.** -/
+-- Proposition 2 (`r, Ω > 0`, `α, β ≥ 0`, `α + β > 0`): the four laws are the extremal stationary
+-- laws of the minimal model.
 theorem extremePoints_stationaryLaws {r α β Ω : ℝ} (hr : 0 < r) (hα : 0 ≤ α) (hβ : 0 ≤ β)
     (hαβ : 0 < α + β) (hΩ : 0 < Ω) :
     (stationaryLaws (rateConstants r 0 α β Ω)).extremePoints ℝ =
@@ -1106,7 +1224,7 @@ theorem ncard_four {r Ω : ℝ} (hc : 0 < r * Ω) :
     Set.ncard_pair (survivorLaw_ne hc (by decide))]
 
 open MeasureTheory ProbabilityTheory in
-/-- The survivor law on its axis is the zero-truncated Poisson law. -/
+-- For `r Ω > 0`, the survivor law on its axis is the Poisson law `Po(r Ω)` conditioned on `N ≥ 1`.
 theorem survivorLaw_single_eq_cond {r Ω : ℝ} (hc : 0 < r * Ω) (i : Fin 3) (n : ℕ) :
     survivorLaw r Ω i (Pi.single i n) =
       ((poissonMeasure (Real.toNNReal (r * Ω)))[|Set.Ici 1]).real {n} := by
@@ -1127,7 +1245,12 @@ theorem survivorLaw_single_eq_cond {r Ω : ℝ} (hc : 0 < r * Ω) (i : Fin 3) (n
   · rw [Set.inter_singleton_eq_empty.2 (by simpa using hn)]
     simp
 
-/-- The mean-field vector field. -/
+/-- **Mean-field vector field of the May–Leonard models.** For a growth rate `r`, competition
+coefficients `α`, `β` and a system size `Ω`, the map
+`N ↦ (N_i (r - N_i / Ω - (α / Ω) N_{i+1} - (β / Ω) N_{i+2}))_i` on `ℝ³`, the right-hand side of
+the mean-field equations. With `x / 0 = 0`, only `r N_i` remains when `Ω = 0`.
+
+Source: N. W. Barendregt, P. J. Thomas, J. Math. Biol. 86 (2023), 30, Eqs. (3)–(4). -/
 noncomputable def meanField (r α β Ω : ℝ) (N : Fin 3 → ℝ) : Fin 3 → ℝ := fun i =>
   N i * (r - N i / Ω - α / Ω * N (i + 1) - β / Ω * N (i + 2))
 
@@ -1149,18 +1272,18 @@ theorem rateConstants_nonneg {b d α β Ω : ℝ} (hb : 0 ≤ b) (hd : 0 ≤ d) 
   | .killedByNext _ => by simp only [rateConstants]; positivity
   | .killedBySecond _ => by simp only [rateConstants]; positivity
 
-theorem total_fire {r : Reaction} {x : Fin 3 → ℕ} (h : network.src r ≤ x) :
+private theorem total_fire {r : Reaction} {x : Fin 3 → ℕ} (h : network.src r ≤ x) :
     ((∑ s, fire network r x s : ℕ) : ℝ) =
       ∑ s, (x s : ℝ) - ∑ s, (network.src r s : ℝ) + ∑ s, (network.prod r s : ℝ) := by
   simp only [fire, ReactionNetwork.fire]
   push_cast [Nat.cast_sub (h _)]
   rw [Finset.sum_add_distrib, Finset.sum_sub_distrib]
 
-theorem sum_single_cast (i : Fin 3) (k : ℕ) : ∑ s, ((Pi.single i k : Fin 3 → ℕ) s : ℝ) = k := by
+private theorem sum_single_cast (i : Fin 3) (k : ℕ) : ∑ s, ((Pi.single i k : Fin 3 → ℕ) s : ℝ) = k := by
   rw [← Nat.cast_sum, Finset.sum_pi_single']
   simp
 
-/-- The generator of the total population. -/
+-- The generator of the total population: births minus deaths.
 theorem generator_total (b d α β Ω : ℝ) (hκ : ∀ r, 0 ≤ rateConstants b d α β Ω r)
     (x : Fin 3 → ℕ) :
     (massAction network (rateConstants b d α β Ω) hκ).generator
@@ -1184,7 +1307,7 @@ theorem generator_total (b d α β Ω : ℝ) (hκ : ∀ r, 0 ≤ rateConstants b
   push_cast
   ring
 
-theorem finite_total_le (n : ℕ) : {x : Fin 3 → ℕ | ∑ s, x s ≤ n}.Finite := by
+private theorem finite_total_le (n : ℕ) : {x : Fin 3 → ℕ | ∑ s, x s ≤ n}.Finite := by
   refine (Fintype.piFinset fun _ : Fin 3 => Finset.range (n + 1)).finite_toSet.subset ?_
   intro x hx
   rw [Finset.mem_coe, Fintype.mem_piFinset]
@@ -1194,7 +1317,7 @@ theorem finite_total_le (n : ℕ) : {x : Fin 3 → ℕ | ∑ s, x s ≤ n}.Finit
   have hx' : ∑ s, x s ≤ n := hx
   omega
 
-/-- **Proposition 1, extinction.** -/
+-- Proposition 1 (`b, α, β ≥ 0`, `d, Ω > 0`): the jump chain reaches `(0, 0, 0)` almost surely.
 theorem hitProb_gv_eq_one {b d α β Ω : ℝ} (hb : 0 ≤ b) (hd : 0 < d) (hα : 0 ≤ α) (hβ : 0 ≤ β)
     (hΩ : 0 < Ω) (hκ : ∀ r, 0 ≤ rateConstants b d α β Ω r) (x₀ : Fin 3 → ℕ) :
     hitProb (massAction network (rateConstants b d α β Ω) hκ).jumpPMF 0 x₀ = 1 := by
@@ -1252,7 +1375,7 @@ theorem hitProb_gv_eq_one {b d α β Ω : ℝ} (hb : 0 ≤ b) (hd : 0 < d) (hα 
       nlinarith
     linarith
 
-/-- The general variance chain goes extinct almost surely. -/
+-- Proposition 1 (`b, α, β ≥ 0`, `d, Ω > 0`): the path is eventually `(0, 0, 0)` almost surely.
 theorem ae_path_gv_eq_zero {b d α β Ω : ℝ} (hb : 0 ≤ b) (hd : 0 < d) (hα : 0 ≤ α)
     (hβ : 0 ≤ β) (hΩ : 0 < Ω) (hκ : ∀ r, 0 ≤ rateConstants b d α β Ω r) (x₀ : Fin 3 → ℕ) :
     ∀ᵐ ω ∂(massAction network (rateConstants b d α β Ω) hκ).inputMeasure,
@@ -1261,5 +1384,59 @@ theorem ae_path_gv_eq_zero {b d α β Ω : ℝ} (hb : 0 ≤ b) (hd : 0 < d) (hα
   show ∑ r, propensity network (rateConstants b d α β Ω) r 0 = 0
   rw [sum_propensity]
   simp [deathRate]
+
+/-! ### Both propositions -/
+
+open MeasureTheory ProbabilityTheory in
+/-- **Extinction and single-species persistence in stochastic May–Leonard models.** Let `Ω > 0`,
+`r > 0` and `α, β ≥ 0`.
+
+* *Mean field.* For every death rate `d`, the general variance network (birth rate `r + d`,
+  death rate `d`) and the minimal network (birth rate `r`, no individual death) both have the
+  mass-action vector field `meanField r α β Ω`: their mean-field equations are
+  `dN_i/dt = N_i (r - N_i/Ω - α N_{i+1}/Ω - β N_{i+2}/Ω)`.
+* *Total extinction (Proposition 1).* If `d > 0`, the point mass `δ_{(0,0,0)}` is the unique
+  stationary distribution of the general variance model, and from every initial state the path
+  of its stochastic mass-action chain almost surely reaches `(0, 0, 0)` at a finite time and stays
+  there.
+* *Single-species persistence (Proposition 2).* If `α + β > 0`, the stationary distributions of
+  the minimal model are exactly the convex combinations of `δ_{(0,0,0)}` and the survivor laws of
+  the three species; these four are distinct and are exactly its extremal stationary
+  distributions; and on the axis of species `i` the survivor law of `i` is the zero-truncated
+  Poisson law with parameter `r Ω`, the Poisson law `Po(r Ω)` conditioned on `N ≥ 1`.
+
+Source: N. W. Barendregt, P. J. Thomas, J. Math. Biol. 86 (2023), 30, Eqs. (3)–(15) and
+Propositions 1–2, with proofs in Appendices B–C. The almost sure extinction is the reading of
+Proposition 1 given after it, proved here by a Foster–Lyapunov argument; the hypothesis
+`α + β > 0` is added here, as Proposition 2 fails for `α = β = 0`. -/
+theorem extinction_and_persistence {r α β Ω : ℝ} (hr : 0 < r) (hα : 0 ≤ α) (hβ : 0 ≤ β)
+    (hΩ : 0 < Ω) :
+    (∀ d N, network.massActionField (rateConstants (r + d) d α β Ω) N = meanField r α β Ω N) ∧
+    (∀ N, network.massActionField (rateConstants r 0 α β Ω) N = meanField r α β Ω N) ∧
+    (∀ d (hd : 0 < d),
+      stationaryLaws (rateConstants (r + d) d α β Ω) = {extinctionLaw} ∧
+      ∀ x₀ : Fin 3 → ℕ, ∀ᵐ ω ∂(massAction network (rateConstants (r + d) d α β Ω)
+          (rateConstants_nonneg (add_nonneg hr.le hd.le) hd.le hα hβ hΩ.le)).inputMeasure,
+        ∃ t₀, ∀ t, t₀ ≤ t → (massAction network (rateConstants (r + d) d α β Ω)
+          (rateConstants_nonneg (add_nonneg hr.le hd.le) hd.le hα hβ hΩ.le)).path x₀ ω t = 0) ∧
+    (0 < α + β →
+      stationaryLaws (rateConstants r 0 α β Ω) = convexHull ℝ
+        {extinctionLaw, survivorLaw r Ω 0, survivorLaw r Ω 1, survivorLaw r Ω 2} ∧
+      (stationaryLaws (rateConstants r 0 α β Ω)).extremePoints ℝ =
+        {extinctionLaw, survivorLaw r Ω 0, survivorLaw r Ω 1, survivorLaw r Ω 2} ∧
+      ({extinctionLaw, survivorLaw r Ω 0, survivorLaw r Ω 1, survivorLaw r Ω 2} :
+        Set ((Fin 3 → ℕ) → ℝ)).ncard = 4 ∧
+      ∀ i n, survivorLaw r Ω i (Pi.single i n) =
+        ((poissonMeasure (Real.toNNReal (r * Ω)))[|Set.Ici 1]).real {n}) := by
+  have hc : 0 < r * Ω := mul_pos hr hΩ
+  refine ⟨fun d N => ?_, fun N => ?_, fun d hd => ⟨?_, fun x₀ => ?_⟩, fun hαβ => ⟨?_, ?_, ?_, ?_⟩⟩
+  · rw [massActionField_eq_meanField, add_sub_cancel_right]
+  · rw [massActionField_eq_meanField, sub_zero]
+  · exact stationaryLaws_eq_singleton (add_nonneg hr.le hd.le) hd hα hβ hΩ
+  · exact ae_path_gv_eq_zero (add_nonneg hr.le hd.le) hd hα hβ hΩ _ x₀
+  · exact stationaryLaws_eq_convexHull hr hα hβ hαβ hΩ
+  · exact extremePoints_stationaryLaws hr hα hβ hαβ hΩ
+  · exact ncard_four hc
+  · exact fun i n => survivorLaw_single_eq_cond hc i n
 
 end Domains.Biology.Dynamics.StochasticMayLeonard
