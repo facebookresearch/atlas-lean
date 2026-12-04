@@ -17,13 +17,12 @@ import Mathlib.Tactic.FinCases
 
 /-! # The four-corner criterion for exact potential games
 
-Let `cost i s` be the cost of player `i` at the profile `s`. For two distinct players `i` and
-`j`, a profile `s` and actions `a : S i` and `b : S j`, the *rectangle* through `s` is the closed
-unilateral path
-`s → update s i a → update (update s i a) j b → update s j b → s`
-whose steps are taken by `i`, `j`, `i` and `j`. Its *rectangle sum* `rectangleSum cost s i j a b`
-is the oriented sum of the four movers' own cost changes, each taken as the cost after the step
-minus the cost before it.
+Let `cost i s` be the cost of player `i` at profile `s`. For distinct players `i` and `j`,
+choose actions `a : S i` and `b : S j`. Around the rectangle
+`s → update s i a → update (update s i a) j b → update s j b → s`,
+`rectangleSum cost s i j a b` adds four signed cost differences: after minus before, for players
+`i`, `j`, `i`, and `j` in that order. If either player keeps its action, some corners coincide
+and the sum is zero. If both change actions, the rectangle is a closed four-step unilateral path.
 
 Monderer and Shapley (1996, §2, Corollary 2.9, deduced from Theorem 2.8) allow finitely many
 players with arbitrary nonempty strategy sets. An exact potential exists if and only if every
@@ -65,9 +64,10 @@ open Function
 
 variable {ι : Type*} [DecidableEq ι] {S : ι → Type*}
 
-/-- **Rectangle sum** (Monderer–Shapley 1996, Corollary 2.9). Along the closed path
-`s → update s i a → update (update s i a) j b → update s j b → s`, whose steps are taken by
-`i`, `j`, `i` and `j`, add up each mover's own cost after the step minus its cost before it. -/
+/-- **Rectangle sum** (Monderer–Shapley 1996, Corollary 2.9). For the sequence
+`s → update s i a → update (update s i a) j b → update s j b → s`, sum the signed cost changes
+of players `i`, `j`, `i`, and `j`, respectively. This sum is defined even when corners coincide.
+If `i ≠ j`, `a ≠ s i`, and `b ≠ s j`, it is the cost integral of a four-step unilateral path. -/
 def rectangleSum (cost : ι → (∀ i, S i) → ℝ) (s : ∀ i, S i) (i j : ι) (a : S i) (b : S j) :
     ℝ :=
   (cost i (update s i a) - cost i s) +
@@ -167,7 +167,7 @@ theorem rectangleSum_swap (cost : ι → (∀ i, S i) → ℝ) (s : ∀ i, S i) 
   ring
 
 /-- **Rectangles of an exact potential game vanish.** Each of the four own-cost differences equals
-the corresponding change of the potential, and these telescope around the closed path. -/
+the corresponding change of the potential, and the four differences telescope. -/
 theorem IsExactPotential.rectangleSum_eq_zero (hΦ : IsExactPotential cost Φ) (s : ∀ i, S i)
     {i j : ι} (hij : i ≠ j) (a : S i) (b : S j) : rectangleSum cost s i j a b = 0 := by
   have h₁ := hΦ s i a
@@ -178,7 +178,9 @@ theorem IsExactPotential.rectangleSum_eq_zero (hΦ : IsExactPotential cost Φ) (
   unfold rectangleSum
   linarith
 
-/-- **Necessity of the four-corner criterion** (Monderer–Shapley 1996, Corollary 2.9). -/
+/-- If `Φ` is an exact potential for the costs, then the four signed own-cost differences
+sum to zero around every rectangle spanned by two distinct players. This direction needs no
+finiteness assumption (Monderer–Shapley 1996, Corollary 2.9). -/
 theorem IsExactPotential.rectangleCondition (hΦ : IsExactPotential cost Φ) :
     RectangleCondition cost :=
   fun s _ _ hij a b => hΦ.rectangleSum_eq_zero s hij a b
