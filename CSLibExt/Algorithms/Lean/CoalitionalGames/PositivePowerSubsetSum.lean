@@ -18,23 +18,25 @@ public import MathlibExt.GameTheory.WeightedVoting
 # Positive power by subset sums, in pseudo-polynomial time
 
 Input: a binary weighted voting game `[q; w]` (`w` a list of `n` natural-number weights, quota
-`q > 0`) and a player `i`. `positivePower` removes `i`'s weight from the list, runs CSLib's exact
-subset-sum procedure `exactSubsetSum` on the rest with target `q - 1`, obtaining the largest
-coalition weight `r` below the quota among coalitions without `i`, and answers whether
-`q ≤ r + wᵢ`. For `q > 0` that is the test "some subset sum lies in `[q - wᵢ, q)`": the largest
-sum below `q` is in that interval exactly when some sum is. (For `q = 0` the procedure answers
-`true`, although `[0, 0)` holds no sum; the correctness theorems assume `0 < q`.)
+`q > 0`) and a player `i`. `positivePower` removes `i`'s weight from the list, runs this
+repository's exact subset-sum procedure `exactSubsetSum`
+(`CSLibExt/Algorithms/Lean/DynamicProgramming/ExactSubsetSum.lean`) on the rest with target
+`q - 1`, obtaining the largest coalition weight `r` below the quota among coalitions without `i`,
+and answers whether `q ≤ r + wᵢ`. For `q > 0` that is the test "some subset sum lies in
+`[q - wᵢ, q)`": the largest sum below `q` is in that interval exactly when some sum is. (For
+`q = 0` the procedure answers `true`, although `[0, 0)` holds no sum; the correctness theorems
+assume `0 < q`.)
 
 ## Main results
 
 * `positivePower_ret_iff`: for a quota `q > 0`, the answer is `true` exactly when the
   Shapley–Shubik power of `i`, the library's `shapleyFormula` of `weightedGame`, is positive. The
-  proof combines CSLib's `exactSubsetSum_optimal` with the library's positive-swing equivalence
+  proof combines `exactSubsetSum_optimal` with the library's positive-swing equivalence
   `shapleyFormula_weightedGame_pos_iff_exists_coalition`.
 * `positivePower_time`: for every quota, the counted events are exactly `i + 1` countdown steps,
   the subset-sum events and two final events.
 * `positivePower_time_le`: for a quota `q > 0`, at most `2 n + 3 + (7 n + 1) · min(q, ∑ w + 1)`
-  counted events, from CSLib's `exactSubsetSum_time_le_numeric`; `positivePower_time_le_mul`: for
+  counted events, from `exactSubsetSum_time_le_numeric`; `positivePower_time_le_mul`: for
   `q > 0`, at most `2 n + 3 + (7 n + 1) q`, polynomial in `n` and the **value** `q`.
 * `positivePower_time_ge_powers_of_two`: on `[2 ^ k; 1, 1, 2, 4, …, 2 ^ (k - 1)]`, asking about
   the first player, this implementation makes at least `2 ^ k - 1` counted events.
@@ -47,7 +49,7 @@ this file.
 
 ## Cost model and units
 
-The counted events are those of CSLib's `exactSubsetSum` (initial and phase assignments,
+The counted events are those of `exactSubsetSum` (initial and phase assignments,
 shifted additions, merge comparisons, adjacent-equality decisions, target decisions, final
 maximum decisions), plus one countdown step per position visited while removing `i` (`i + 1`
 steps), and the final addition `r + wᵢ` and comparison with `q`. Each counted event has unit
@@ -166,12 +168,15 @@ theorem positivePower_ret_iff_exists (w : List ℕ) (q : ℕ) (hq : 0 < q) (i : 
     have := hmax zs hzs (by omega)
     omega
 
-/-- **Correctness: the answer is positivity of the Shapley–Shubik power.** -/
+/-- **Correctness: the answer is positivity of the Shapley–Shubik power.** For a positive quota
+`q`, `positivePower w q i` returns `true` exactly when player `i` has positive Shapley–Shubik
+power in the weighted voting game `[q; w]`. -/
 theorem positivePower_ret_iff (w : List ℕ) (q : ℕ) (hq : 0 < q) (i : Fin w.length) :
     (positivePower w q i).ret = true ↔ 0 < shapleyFormula (weightedGame w.get q hq) i := by
   rw [positivePower_ret_iff_exists w q hq, shapleyFormula_weightedGame_pos_iff_exists_coalition]
 
-/-- **A quota above the total weight leaves everyone powerless.** -/
+/-- **A quota above the total weight leaves everyone powerless.** For a positive quota `q` above
+the total weight `∑ w`, `positivePower w q i` answers `false` for every player `i`. -/
 theorem positivePower_ret_of_sum_lt (w : List ℕ) (q : ℕ) (hq : 0 < q) (i : Fin w.length)
     (hW : w.sum < q) : (positivePower w q i).ret = false := by
   rw [← Bool.not_eq_true, positivePower_ret_iff_exists w q hq]
@@ -180,7 +185,7 @@ theorem positivePower_ret_of_sum_lt (w : List ℕ) (q : ℕ) (hq : 0 < q) (i : F
   rw [sum_insert hiS] at h
   omega
 
-/-- **Exact counted events**: `i + 1` countdown steps to remove `i`, then CSLib's subset-sum
+/-- **Exact counted events**: `i + 1` countdown steps to remove `i`, then the subset-sum
 events, then one addition and one comparison. -/
 theorem positivePower_time (w : List ℕ) (q : ℕ) (i : Fin w.length) :
     (positivePower w q i).time =
@@ -205,7 +210,8 @@ theorem positivePower_time_le (w : List ℕ) (q : ℕ) (hq : 0 < q) (i : Fin w.l
     Nat.mul_le_mul (by omega) hm
   omega
 
-/-- **`O(n q)` counted events.** -/
+/-- **`O(n q)` counted events.** For a positive quota `q`, `positivePower w q i` makes at most
+`2 n + 3 + (7 n + 1) q` counted events for `n` players. -/
 theorem positivePower_time_le_mul (w : List ℕ) (q : ℕ) (hq : 0 < q) (i : Fin w.length) :
     (positivePower w q i).time ≤ 2 * w.length + 3 + (7 * w.length + 1) * q :=
   (positivePower_time_le w q hq i).trans

@@ -10,11 +10,11 @@ module
 
 public meta import CSLibExt.Algorithms.Lean.CoalitionalGames.PositivePowerBitCost
 
-/-! Runtime fixtures for the subset-sum decision `positivePower` and its capped form. CSLib's
-`exactSubsetSum` does not expose its body to the kernel, so, as in CSLib's own fixtures, these run
-the compiled executor and fail the build on a wrong answer, a wrong counted-event total or a
-violated bound. Expected answers come from swing reasoning by hand; expected event totals were
-derived by hand from CSLib's event formula `exactSubsetSum_time` (phase lists, merge comparisons,
+/-! Runtime fixtures for the subset-sum decision `positivePower` and its capped form. The
+repository's `exactSubsetSum` does not expose its body to the kernel, so, as in its own fixtures,
+these run the compiled executor and fail the build on a wrong answer, a wrong counted-event total
+or a violated bound. Expected answers come from swing reasoning by hand; expected event totals
+were derived by hand from the event formula `exactSubsetSum_time` (phase lists, merge comparisons,
 deduplication and target tests) plus `i + 1` countdown steps removing player `i` and the final
 addition and comparison, and are also checked against the proved pseudo-polynomial bound. -/
 
