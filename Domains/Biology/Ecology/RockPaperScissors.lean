@@ -33,7 +33,8 @@ when every `zᵢ > 0` and `∑ zᵢ = 1`.
 
 * `rpsMatrix a b`: the rock–paper–scissors payoff matrix with losses `a` and wins `b`.
 * `InInterior z`: `z` is in the interior of `S₃`.
-* `restWeight a b`: the weights `n` with `nᵢ / (n₁ + n₂ + n₃)` the interior rest point.
+* `restWeight a b`: the weights `n`; for `aᵢ, bᵢ > 0`, `n / (n₁ + n₂ + n₃)` is the interior rest
+  point.
 
 ## Main results
 
