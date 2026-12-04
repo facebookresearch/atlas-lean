@@ -87,7 +87,7 @@ private theorem det_jacPattern (k m γ ω g₁ g₂ E f : ℝ) (μ : ℂ) :
   simp [Fin.sum_univ_succ, Matrix.det_fin_three, Fin.succAbove, quartic]
   ring
 
--- Routh–Hurwitz for the pattern: positive coefficients `c₁, c₃, c₄` and `Δ₃ > 0`.
+-- Routh–Hurwitz for the pattern: positive coefficients `c₁, c₃, c₄` and `Δ₃ > 0` make it Hurwitz.
 private theorem isHurwitz_jacPattern {k m γ ω g₁ g₂ E f : ℝ}
     (h₁ : 0 < 1 + k + ω) (h₃ : 0 < k * (ω + γ) + f * E * (k + ω) - f * m * g₁)
     (h₄ : 0 < f * E * k * (ω + γ) - f * m * (g₁ * ω + γ * g₂))
@@ -204,7 +204,8 @@ private theorem hasFDerivAt_reducedField {P : Parameters n} {μ qbar : ℝ} (hμ
       Fin.sum_univ_four, slope]
     ring
 
--- The threshold `υ₀²` on the weight `υ²` below which the Jacobian is Hurwitz.
+-- The threshold `υ₀²` on `υ²`; below it the Jacobian is Hurwitz when `γ, ω, κ > 0`, `σ < β̄`,
+-- `β̄ > 0` and the slope is positive (`isHurwitz_reducedJac`).
 private noncomputable def weightThresholdSq (P : Parameters n) (μ qbar : ℝ) : ℝ :=
   let k := P.η * (P.βbar - P.σ)
   let m := P.σ * P.η * (P.βbar - P.σ) / P.βbar ^ 2
@@ -312,7 +313,7 @@ private theorem isHurwitz_reducedJac {P : Parameters n} {μ qbar : ℝ} (hγ : 0
     rw [e₃]
     linarith
 
--- The threshold is positive.
+-- The threshold is positive when `γ, ω, κ > 0`, `σ < β̄`, `β̄ > 0` and the slope is positive.
 private theorem weightThresholdSq_pos {P : Parameters n} {μ qbar : ℝ} (hγ : 0 < P.γ) (hω : 0 < P.ω)
     (hκ : 0 < P.κ) (hσβ : P.σ < P.βbar) (hβbar : 0 < P.βbar) (hf : 0 < slope P μ qbar) :
     0 < weightThresholdSq P μ qbar := by
@@ -360,7 +361,7 @@ private theorem weightThresholdSq_pos {P : Parameters n} {μ qbar : ℝ} (hγ : 
     positivity
   exact div_pos (mul_pos hc₃₀ hD₀) hden
 
--- The slope `f` is positive when `β⃗` is not constant: it is a variance over `μ`.
+-- The slope `f` is positive when `μ > 0` and `β⃗` is not constant: it is a variance over `μ`.
 private theorem slope_pos {P : Parameters n} {μ qbar : ℝ} (hμ : 0 < μ)
     (hnc : ∃ i j, P.β i ≠ P.β j) :
     0 < slope P μ qbar := by
@@ -405,7 +406,9 @@ private noncomputable def eqDist (P : Parameters n) (μ qbar : ℝ) (I R q : ℝ
   max (max |I t - P.Ibar| |R t - (1 - P.η) * (1 - P.σ / P.βbar)|)
     (max |q t - qbar| ‖x t - Real.softmax (fun i => (qbar * P.β i + P.payoffBase i) / μ)‖)
 
--- Local exponential stability of the closed loop with the logit rule, for small `υ`.
+-- Local exponential stability of the closed loop with the logit rule, for `μ > 0`, `β⃗ᵢ > 0`,
+-- `γ, ω, κ > 0`, `σ < β̄`, a nonconstant `β⃗`, an equilibrium planner state `q̄` and
+-- `0 < υ² < υ₀²`.
 set_option maxHeartbeats 1000000 in
 -- the proof is one long chain of estimates on the solution
 private theorem locallyExpStable {P : Parameters n} {μ qbar : ℝ} (hμ : 0 < μ) (hβ : ∀ i, 0 < P.β i)
@@ -654,8 +657,9 @@ private theorem locallyExpStable {P : Parameters n} {μ qbar : ℝ} (hμ : 0 < �
   exact max_le (max_le hIfin hRfin) (max_le hqfin hxfin)
 
 
--- The logit local rate (item 3 of `convergence_and_local_rate`): an equilibrium exists, and
--- below a threshold `υ₀` on the weight every solution near it converges to it exponentially.
+-- The logit local rate, item 3 of `convergence_and_local_rate`, under its hypotheses: an
+-- equilibrium exists, and below a threshold `υ₀` on `υ` every solution near it converges to it
+-- exponentially.
 theorem locallyExpStable_logit {P : Parameters n} {μ : ℝ} (hμ : 0 < μ) (hβ : ∀ i, 0 < P.β i)
     (hγ : 0 < P.γ) (hω : 0 < P.ω) (hκ : 0 < P.κ) (hσβ : P.σ < P.βbar)
     (hlo : ∃ i, P.β i < P.βbar) (hhi : ∃ j, P.βbar < P.β j) :

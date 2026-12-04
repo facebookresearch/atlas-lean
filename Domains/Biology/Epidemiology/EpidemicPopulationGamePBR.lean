@@ -64,7 +64,8 @@ def IsFeasible (P : Parameters n) (Q : (Fin n → ℝ) → ℝ) (cstar β : ℝ)
     r ⬝ᵥ choice Q (r - P.ctilde I) ≤ cstar ∧ β = P.β ⬝ᵥ choice Q (r - P.ctilde I) ∧
     I = P.η * (1 - P.σ / β)
 
--- The budget-optimal corollary, for any feasible triple.
+-- The corollary for any feasible triple: item 2 of `convergence_and_local_rate`, under its
+-- hypotheses.
 private theorem tendsto_of_isFeasible {P : Parameters n} {Q : (Fin n → ℝ) → ℝ}
     (hQ : IsAdmissiblePerturbation Q) (hβ : ∀ i, 0 < P.β i) (hγ : 0 < P.γ) (hω : 0 < P.ω)
     (hκ : 0 < P.κ) (hυ : 0 < P.υ) {cstar βs Is : ℝ} {rs : Fin n → ℝ}
