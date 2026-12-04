@@ -106,9 +106,9 @@ for each neighbour `v` of `u` and `0` for the other vertices, except that a vert
 neighbour has `q(u, u) = 1`. The offspring of `u` replaces the individual at `v`, so the next state
 is `S ∪ {v}` if `u ∈ S` and `S \ {v}` otherwise. The entry at `(S, T)` is the sum of
 `f_S(u) / ∑_w f_S(w) * q(u, v)` over the pairs `(u, v)` whose next state is `T`, with Lean's
-convention `x / 0 = 0`. For positive fitness values, `f_S(u) / ∑_w f_S(w)` is the probability that
-the individual at `u` is chosen to reproduce, with probability proportional to fitness, and for a
-vertex `u` with a neighbour `q(u, ·)` places its offspring on a uniformly random neighbour.
+convention `x / 0 = 0`. For positive fitness values these are the weights of the source's process,
+in which the individual at `u` is chosen to reproduce with probability proportional to its fitness
+and its offspring replaces the individual at a uniformly random neighbour.
 
 Source: K. Kaveh, A. McAvoy, K. Chatterjee and M. A. Nowak, "The Moran process on 2-chromatic
 graphs", PLoS Comput. Biol. 16 (2020) e1008402, Results section and Appendix, Eq. (22); the
@@ -129,9 +129,7 @@ noncomputable def fixationProbFrom (a b : V → ℝ) (S : Finset V) : ℝ :=
 vertices of `G`, `ρ(S)` is the limit as `n → ∞` of the entry `Pⁿ(S, V)` of the `n`-th power of
 `P = transitionMatrix G a b` at the all-mutant state `V`, and `a u` and `b u` are the fitness
 values of a mutant and of a resident at `u`. `limUnder` gives an unspecified value where the limit
-does not exist, and Lean's convention `x / 0 = 0` gives `0` for an empty vertex set. The name
-refers to positive fitness values on a nonempty vertex set, where `ρ(S)` is the probability that
-the mutants started from `S` fix (`fixationProbFrom_spec`).
+does not exist, and Lean's convention `x / 0 = 0` gives `0` for an empty vertex set.
 
 Source: K. Kaveh, A. McAvoy, K. Chatterjee and M. A. Nowak, "The Moran process on 2-chromatic
 graphs", PLoS Comput. Biol. 16 (2020) e1008402, Results section (the fixation probability `ρ_A` of
