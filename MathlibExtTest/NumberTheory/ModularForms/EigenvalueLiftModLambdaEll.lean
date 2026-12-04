@@ -22,3 +22,14 @@ example {O : Subring ℂ} [IsDiscreteValuationRing O] [Finite (IsLocalRing.Resid
       Finite (IsLocalRing.ResidueField O') ∧ O ≤ O' := by
   obtain ⟨O', h, hO, -, hfin, -⟩ := exists_true_eigenform_of_isDatum T hT hf
   exact ⟨O', h, hfin inferInstance, hO⟩
+
+/-- For the Hecke operators `ModularForm.heckeTGamma1`, the lifted form is a nonzero form of
+nebentypus `ε`. -/
+example {O : Subring ℂ} [IsDiscreteValuationRing O] {N ℓ k : ℕ} [NeZero N]
+    {ε : DirichletCharacter ℂ N} {f : ModularForm (Gamma1 N) (k : ℤ)}
+    {a : ℕ → IsLocalRing.ResidueField O} (hf : IsDatum O N ℓ k ε f a) :
+    ∃ f' : ModularForm (Gamma1 N) (k : ℤ), f' ≠ 0 ∧ ModularForm.HasNebentypus ε f' := by
+  obtain ⟨O', _, -, -, -, f', htype, -, ⟨n, hn⟩, -⟩ := exists_eigenform_of_isDatum hf
+  refine ⟨f', ?_, htype⟩
+  rintro rfl
+  exact hn ⟨0, Ideal.zero_mem _, (qCoeff_zero (N := N) (k := (k : ℤ)) n).symm⟩
