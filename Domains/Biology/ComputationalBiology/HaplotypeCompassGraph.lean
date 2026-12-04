@@ -222,6 +222,7 @@ theorem forall_not_isConflicting_iff_exists_phasing {H : SimpleGraph S}
 SNPs every edge of which has nonzero weight. Some phasing `h` satisfies
 `majorityPhase M k l = some (h k == h l)` for every edge `kl` of `T`, and every phasing with this
 property is `h` or its complement.
+
 Source: D. Aguiar and S. Istrail, Haplotype assembly in polyploid genomes and identical by descent
 shared tracts, Bioinformatics 29 (2013), i352–i360, Section 2.1. -/
 theorem exists_phasing_and_eq_or_eq_not_of_isTree {T : SimpleGraph S} (hT : T.IsTree)
