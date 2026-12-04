@@ -31,8 +31,10 @@ private theorem strictOrder_eq_of_imp {X : Type*} {r s : MathlibExt.Order.Strict
   have hab : a ≠ b := fun e => s.irrefl _ (e ▸ hs)
   exact (r.total hab).resolve_right fun hr => s.irrefl _ (s.trans hs (h b a hr))
 
-/-- With IIA, preserving constant profiles is equivalent to preserving unanimous pairwise
-comparisons. Source: Nisan (2007), §9.2.3, Definition 9.2. -/
+/-- **Unanimity on constant profiles and pairwise Pareto.** With a nonempty electorate, suppose
+that a social welfare function on unrestricted strict total orders satisfies IIA. It returns each
+unanimously submitted ballot precisely when it respects every unanimous pairwise comparison.
+Source: Nisan (2007), §9.2.3, Definition 9.2. -/
 theorem isPareto_iff_unanimous_of_isIIA {X V : Type*} [Nonempty V]
     (F : SocialWelfareFunction X V) (hIIA : IsIIA F) :
     IsPareto F ↔ ∀ r, F (fun _ => r) = r := by
@@ -44,8 +46,10 @@ theorem isPareto_iff_unanimous_of_isIIA {X V : Type*} [Nonempty V]
     have hr : (F (fun _ => p v)).lt a b := by rw [h]; exact hp v
     exact (hIIA p (fun _ => p v) a b (fun i => iff_of_true (hp i) (hp v))).mpr hr
 
-/-- With strict total output, following a voter on every strict comparison is equivalent
- to returning that voter's whole ballot. Source: Nisan (2007), §9.2.3, Definition 9.2. -/
+/-- **Dictatorship as equality of rankings.** Suppose every input ballot and the social output
+are strict total orders. Following a fixed voter on every strict comparison at every profile is
+equivalent to returning that voter's whole ballot at every profile.
+Source: Nisan (2007), §9.2.3, Definition 9.2. -/
 theorem isDictator_iff_eq_ballot {X V : Type*} (F : SocialWelfareFunction X V) (v : V) :
     IsDictator F v ↔ ∀ p, F p = p v := by
   constructor
