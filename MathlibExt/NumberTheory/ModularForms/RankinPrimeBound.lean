@@ -142,8 +142,9 @@ theorem sum_le_log {σ : ℝ} (hk : 1 ≤ k) (hσ : (k : ℝ) ≤ σ) (hF : Summ
         · exact hZ.sum_le_tsum _ fun n _ ↦ by positivity
 
 /-- **Rankin's bound for the mean square of Hecke eigenvalues, from the Rankin–Selberg bound.**
-Let `N ≥ 1`, `k ≥ 1`, and let `c : ℕ → ℂ`, not identically zero on `n ≥ 1`, satisfy the recurrence
-`c (p n) + b_p c (n / p) = a_p c n` of the Hecke operators `T_p` for every prime `p ∤ N`
+Let `N : ℕ`, `k ≥ 1`, and let `c : ℕ → ℂ`, not identically zero on `n ≥ 1`, satisfy the recurrence
+`c (p n) + b_p c (n / p) = a_p c n` of the Hecke operators `T_p` for every prime `p ∤ N` and every
+`n`, with `c (n / p)` read as `0` when `p ∤ n`
 (`IsHeckeRec a b N c`), with `|b_p| = p^{k-1}` (for an eigenform of type `(k, ε)`,
 `b_p = ε(p) p^{k-1}`). Suppose that `∑_n |c_n|² n^{-σ}` converges for `σ > k` and is at most
 `C/(σ - k)` for `k < σ ≤ k + 1`. Then `∑_{p ∤ N} |a_p|² p^{-σ}` converges for `σ > k`, and there

@@ -22,6 +22,7 @@ Chapter 11 (the multiprocessor-task model) and Section 1.3 (chains).
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
@@ -76,11 +77,9 @@ Encoding: the instance is decoded from a bitstring with the repository's
 canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
 bitstrings decoding to malformed instances, are no-instances.
 
-NP-completeness is stated in the same form as the proved results in
-`CSLibExt.Computability.Complexity.Karp`: membership in
-`MetaMathlibExt.ComplexityTheory.NP`, plus a polynomial-time many-one
-reduction from every language in `NP`
-(`Cslib.CookLevin.PolyManyOneRed`).
+The module states the two halves of NP-completeness described in `WantedExt/README.md`: membership
+in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed`
+from SAT (`Cslib.CookLevin.satDec`).
 -/
 
 /-- An instance: a `JMPT2|p_ij = 1|C_max` instance (`m`, the jobs, and the bound `K`, here on the
@@ -131,13 +130,18 @@ noncomputable def unitMultiprocessorTaskJobShopChainsCompletionTimeDec :
   | some i => decide (WellFormed i ∧ UnitMultiprocessorTaskJobShopChainsCompletionTimeFeasible i)
   | none => false
 
-/-- **MULTIPROCESSOR-TASK JOB SHOP `JMPT2|chains;p_ij=1|ΣC_i` is NP-complete.** Source: Timkovsky
-(1998); Brucker and Knust, scheduling classification, class `mpt_shop`; Brucker (2007),
-Chapter 11. -/
-public theorem_wanted unitMultiprocessorTaskJobShopChainsCompletionTime_npComplete :
-    unitMultiprocessorTaskJobShopChainsCompletionTimeDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L unitMultiprocessorTaskJobShopChainsCompletionTimeDec
+/-- **MULTIPROCESSOR-TASK JOB SHOP `JMPT2|chains;p_ij=1|ΣC_i` belongs to NP.** A yes-instance has
+a polynomially bounded certificate checkable in polynomial time. -/
+public theorem_wanted unitMultiprocessorTaskJobShopChainsCompletionTime_mem_NP :
+    unitMultiprocessorTaskJobShopChainsCompletionTimeDec ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to MULTIPROCESSOR-TASK JOB SHOP `JMPT2|chains;p_ij=1|ΣC_i`.** The reduction is
+polynomial-time and preserves the decision on every bit string.
+
+For the underlying NP-hardness result: Timkovsky (1998); Brucker and Knust, scheduling
+classification, class `mpt_shop`; Brucker (2007), Chapter 11. -/
+public theorem_wanted satDec_polyManyOneRed_unitMultiprocessorTaskJobShopChainsCompletionTime :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec unitMultiprocessorTaskJobShopChainsCompletionTimeDec
 
 end MetaMathlibExt.Complexity.NPComplete.UnitMultiprocessorTaskJobShopChainsCompletionTime
