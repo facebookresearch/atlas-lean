@@ -10,7 +10,7 @@ $$
 C_{\rm lake}=\frac{M_1+M_2}{V_1+V_2}=\frac{V_1 C_1+V_2 C_2}{V_1+V_2}.
 $$
 
-This is the ordinary [weighted mean](../../../../Probability/linear-models-multivariate/weighted-means-and-scatter-matrices/weighted-mean.md), with water volumes as weights. The [average over a union](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/MeasureTheory/Integral/Average.lean#L437-L441) gives the same identity for an integrable concentration field on measurable layers: the layers need not be internally uniform. Subtract the lake mean from the equal-weight mean and collect terms:
+This is the ordinary [weighted mean](../../../../Probability/linear-models-multivariate/weighted-means-and-scatter-matrices/weighted-mean.md), with water volumes as weights. The [average over a union](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/MeasureTheory/Integral/Average.lean#L437 "MeasureTheory.average_union") gives the same identity for an integrable concentration field on measurable layers: the layers need not be internally uniform. Subtract the lake mean from the equal-weight mean and collect terms:
 
 $$
 \frac{C_1+C_2}{2}-C_{\rm lake}=\frac{(V_1-V_2)(C_2-C_1)}{2(V_1+V_2)}.
