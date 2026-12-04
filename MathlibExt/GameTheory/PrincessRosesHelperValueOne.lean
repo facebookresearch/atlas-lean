@@ -130,8 +130,9 @@ private theorem not_valueOne_of_mem_moves {x y z x' y' z' : ℕ} (hxy : x ≤ y)
   unfold ValueOne at h ⊢
   omega
 
--- On `L ∪ D`, the move whose three amounts have the parities of `x`, `y` and `z + 1` stays in
--- `L ∪ D` and reaches parity `[E, E, O]`.
+-- From a sorted position in `L ∪ D` that is neither all even nor `[E, E, O]`, the move whose three
+-- amounts have the parities of `x`, `y` and `z + 1` stays in `L ∪ D` and reaches parity
+-- `[E, E, O]`.
 private theorem exists_valueOne_mem_moves_of_add_le {x y z : ℕ} (hxy : x ≤ y) (hyz : y ≤ z)
     (hLD : x + y ≤ z) (hE : ¬ (x % 2 = 0 ∧ y % 2 = 0 ∧ z % 2 = 0))
     (hV : ¬ (x % 2 = 0 ∧ y % 2 = 0 ∧ z % 2 = 1)) :
