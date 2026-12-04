@@ -21,7 +21,9 @@ import Mathlib.Tactic.FinCases
   the one that always plays `false` has value `0`, every policy has value at most `1`, and the
   suboptimality of the second policy from `false` is `1`. The sequence `false, true, true` has the
   weight `1` under the first policy from `false`, and the expected sum of the rewards along its
-  trajectories from `false` is its value `1` (`stochValue_zero_eq_sum`).
+  trajectories from `false` is its value `1` (`stochValue_zero_eq_sum`). The deterministic Markov
+  policy that always plays `true` has the value `1` (`stochValue_ofDet`), and the optimal value
+  over the deterministic Markov policies is `1` (`iSup_stochValue_eq_optimalValue`).
 * Runs of pessimistic value iteration:
   - on one state, two actions and one stage, where the estimated backup favours `true` (`3 / 4`
     against `1 / 2`) but the penalty of `true` is `1 / 2` and that of `false` is `0`: the truncated
@@ -36,10 +38,11 @@ import Mathlib.Tactic.FinCases
   - a dataset of one trajectory of one step from the state `false`, whose next state is drawn from
     the uniform law on `Bool`, is compliant with the process whose kernel is that uniform law; the
     same data with the next state always `true` are not;
-  - two trajectories of one step from `false` whose next states are both the outcome of a fair
-    coin: the observations of the second trajectory hold the first trajectory's reward and next
-    state, which the second next state copies, so the dataset is not compliant although each
-    trajectory alone has the right law;
+  - two trajectories of one step, from `false` and from `true`, whose next states are both the
+    outcome of a fair coin: the observations of the second trajectory hold the first state and
+    action of each trajectory and the first trajectory's reward and next state, which the second
+    next state copies, so the dataset is not compliant although each trajectory alone has the
+    right law;
   - from `false`, the trajectory to `true` has the weight `1 / 2` under that process; under the law
     of two independent trajectories of the only behavior policy from `false`, two trajectories
     from `false` to `true` have probability `1 / 4`, an outcome whose second trajectory starts at
@@ -103,16 +106,29 @@ theorem stochValue_twoStage_le_one (π : Fin 2 → StochasticPolicy Bool Bool) :
   rw [Fintype.sum_bool] at h
   linarith [(π 0).prob_nonneg false false]
 
-theorem subOpt_always_false : twoStage.subOpt (always false) false = 1 := by
+theorem iSup_stochValue_twoStage :
+    ⨆ π : Fin 2 → StochasticPolicy Bool Bool, twoStage.stochValue π 0 false = 1 := by
   have hbdd : BddAbove (Set.range fun π : Fin 2 → StochasticPolicy Bool Bool =>
       twoStage.stochValue π 0 false) := by
     refine ⟨1, ?_⟩
     rintro _ ⟨π, rfl⟩
     exact stochValue_twoStage_le_one π
-  have hsup : ⨆ π : Fin 2 → StochasticPolicy Bool Bool, twoStage.stochValue π 0 false = 1 :=
-    le_antisymm (ciSup_le stochValue_twoStage_le_one)
-      (stochValue_always_true ▸ le_ciSup hbdd (always true))
-  rw [CountableEpisodicMDP.subOpt, hsup, stochValue_always_false, sub_zero]
+  exact le_antisymm (ciSup_le stochValue_twoStage_le_one)
+    (stochValue_always_true ▸ le_ciSup hbdd (always true))
+
+theorem subOpt_always_false : twoStage.subOpt (always false) false = 1 := by
+  rw [CountableEpisodicMDP.subOpt, iSup_stochValue_twoStage, stochValue_always_false, sub_zero]
+
+/-- The deterministic Markov policy that always plays `true` has value `1` from `false`, the value
+of its point masses. -/
+theorem value_always_true : twoStage.value (fun _ _ => true) 0 false = 1 := by
+  rw [← twoStage.stochValue_ofDet, ← stochValue_always_true]
+  rfl
+
+/-- The optimal value over the deterministic Markov policies is `1` from `false`, the supremum of
+the values of the stochastic policies. -/
+theorem optimalValue_twoStage : twoStage.optimalValue 0 false = 1 := by
+  rw [← twoStage.iSup_stochValue_eq_optimalValue, iSup_stochValue_twoStage]
 
 /-- The optimal policy of `exists_stochValue_eq_iSup` has value `1` from `false`. -/
 theorem optimal_twoStage :
@@ -348,8 +364,9 @@ theorem not_isCompliant_dirac :
   simp only [Measure.real, Measure.dirac_apply_of_mem (Set.mem_singleton true)] at h
   norm_num at h
 
-/-- Two trajectories of one step from `false` whose next states are both the outcome `ω`. -/
-def copyStates : Fin 2 → Fin 2 → Bool → Bool := fun _ i ω => if i = 0 then false else ω
+/-- Two trajectories of one step, from `false` and from `true`, whose next states are both the
+outcome `ω`. -/
+def copyStates : Fin 2 → Fin 2 → Bool → Bool := fun j i ω => if i = 0 then decide (j = 1) else ω
 
 /-- The actions. -/
 def copyActions : Fin 2 → Fin 1 → Bool → Unit := fun _ _ _ => ()
@@ -357,13 +374,14 @@ def copyActions : Fin 2 → Fin 1 → Bool → Unit := fun _ _ _ => ()
 /-- The rewards `1 / 2`. -/
 noncomputable def copyRewards : Fin 2 → Fin 1 → Bool → ℝ := fun _ _ _ => 1 / 2
 
-/-- The observations of the second trajectory hold both first states and actions and the first
-trajectory's reward and next state. -/
+/-- The observations of the second trajectory hold the first state and action of each trajectory,
+`false` for the first and `true` for the second, and the first trajectory's reward and next
+state. -/
 theorem stepObservations_copy (ω : Bool) :
     (CountableEpisodicMDP.stepObservations copyStates copyActions copyRewards 0 1 ω).1
         ⟨0, by decide⟩ = (false, ()) ∧
       (CountableEpisodicMDP.stepObservations copyStates copyActions copyRewards 0 1 ω).1
-        ⟨1, le_rfl⟩ = (false, ()) ∧
+        ⟨1, le_rfl⟩ = (true, ()) ∧
       (CountableEpisodicMDP.stepObservations copyStates copyActions copyRewards 0 1 ω).2
         ⟨0, by decide⟩ = (1 / 2, ω) := by
   simp [CountableEpisodicMDP.stepObservations, copyStates, copyActions, copyRewards]
