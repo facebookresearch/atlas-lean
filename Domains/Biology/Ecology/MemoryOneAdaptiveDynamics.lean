@@ -1,0 +1,908 @@
+/-
+Copyright (c) Meta Platforms, Inc. and affiliates.
+All rights reserved.
+
+This source code is licensed under the license found in the
+LICENSE file in the root directory of this source tree.
+-/
+
+module
+
+public import Domains.Biology.Ecology.MemoryNAdaptiveDynamics
+public import Domains.Biology.Ecology.MemoryOneQuadraticRatio
+public import Domains.Biology.Ecology.SingularStrategyClassificationBranchingPoint
+public import Mathlib.Topology.MetricSpace.HausdorffDistance
+import Mathlib.Analysis.Calculus.Deriv.Abs
+import Mathlib.Analysis.Calculus.Deriv.Add
+import Mathlib.Analysis.Calculus.Deriv.Comp
+import Mathlib.Analysis.Calculus.Deriv.Inv
+import Mathlib.Analysis.Calculus.Deriv.Mul
+import Mathlib.Analysis.Calculus.Deriv.Pi
+import Mathlib.Analysis.Calculus.Deriv.Prod
+import Mathlib.Order.Filter.AtTopBot.Group
+import Mathlib.Tactic.FieldSimp
+import Mathlib.Tactic.FinCases
+import Mathlib.Tactic.LinearCombination
+import Mathlib.Tactic.Linarith
+import Mathlib.Tactic.Positivity
+import Mathlib.Tactic.Ring
+import MathlibExt.Analysis.ODE.ScalarLinearUniqueness
+
+/-!
+# Adaptive dynamics of memory-one strategies: counting strategies and time reversal
+
+In a repeated game with stage payoffs `R, S, T, P` after the outcomes `CC, CD, DC, DD` (own move
+first), a memory-one strategy is a vector `p = (p_CC, p_CD, p_DC, p_DD)` (`p 0, …, p 3`) of
+cooperation probabilities after each outcome, and the long-run payoff of `p` against `p'` is
+`longRunPayoff R S T P p p'`. Adaptive dynamics moves a homogeneous population up the selection
+gradient: `adaptiveDynamics R S T P p` has component `k` the fitness gradient (`fitnessGradient`)
+of the invasion fitness of mutants that differ from the resident `p` only in coordinate `k`.
+
+LaPorte, Hilbe and Nowak show that the counting strategies `𝒞 = {p ∈ [0, 1]⁴ | p_CD = p_DC}`
+(`countingSet`) form an invariant set of this dynamics, in every repeated `2 × 2` game, that in
+the donation game `(R, S, T, P) = (b - c, -c, b, 0)` the difference `d = p_CD - p_DC` obeys an
+explicit equation from which `𝒞` is not a local attractor, that the analogous conditions are
+invariant for memory-n strategies, and that with equal gains from switching, `R + P = S + T`,
+solutions come in pairs related by time reversal and the reflection
+`p ↦ p̃ = (1 - p_DD, 1 - p_DC, 1 - p_CD, 1 - p_CC)` (`dualStrategy`). The theorem
+`memoryOne_adaptiveDynamics_counting_timeReversal` states all of it.
+
+## Main definitions
+
+* `adaptiveDynamics R S T P p`: the adaptive dynamics vector field of memory-one strategies.
+
+## Main results
+
+* `memoryOne_adaptiveDynamics_counting_timeReversal`: the invariance of counting strategies, the
+  equation for `d`, the time-reversal duality and the memory-n invariance.
+
+## Implementation notes
+
+In the interior `(0, 1)⁴` (`IsInterior`) the outcome chain is primitive, so the long-run payoff is
+the ratio of Glynatsi and Knight's quadratic forms (`MemoryOneQuadraticRatio`), whose denominator
+does not vanish there (`payoffDenominator_ne_zero`). Differentiating the ratio gives the vector
+field as an explicit rational function (`adaptiveDynamics_eq_div`) with denominator
+`((1 - p_CD + p_DC) r(p))²`, `r` the polynomial of the source's Eq. (16) (`denominatorFactor`,
+`payoffDenominator_self`). Polynomial identities then give `ṗ_CD - ṗ_DC = K(p) d` in every game
+(`adaptiveDynamics_one_sub_two`), the source's Eq. (17) for the donation game
+(`commonDenominator_mul_adaptiveDynamics`) and the reversed vector field at `p̃`
+(`adaptiveDynamics_dual`). The invariance follows from the uniqueness of solutions of `d' = K d`
+(`MetaMathlibExt.eq_zero_of_hasDerivAt_eq_mul`). The equalizers
+`(1/2 + c/(b+c) + (b - c) η, 1/2 + b η, 1/2 - c η, 1/2 - c/(b+c))` are rest points, off `𝒞` for
+`η ≠ 0`, which shows that `𝒞` is not attracting (`exists_solution_infDist_pos`). The memory-n
+invariance is `MemoryNAdaptiveDynamics.eq_of_isSolution`.
+
+## References
+
+* P. LaPorte, C. Hilbe and M. A. Nowak, "Adaptive dynamics of memory-one strategies in the
+  repeated donation game", PLoS Computational Biology 19 (2023), e1010987: Eqs. (4)–(6), and in
+  Methods Eqs. (15)–(22) and Propositions 1, 2, 6 and 7.
+  https://doi.org/10.1371/journal.pcbi.1010987
+* N. E. Glynatsi and V. A. Knight, "Using a theory of mind to find best responses to memory-one
+  strategies", Scientific Reports 10 (2020), 17287, Theorem 1.
+-/
+
+@[expose] public section
+
+namespace Domains.Biology.Ecology.MemoryOneAdaptiveDynamics
+
+open Filter Matrix Set Topology
+open scoped Pointwise
+open WantedExt.Biology.Ecology.ZeroDeterminantStrategyWanted
+open WantedExt.Biology.Ecology.SingularStrategyClassificationWanted
+open Domains.Biology.Ecology.ZeroDeterminantStrategyDotProductEqDivPdDet
+open Domains.Biology.Ecology.ZeroDeterminantStrategyMarginals
+open Domains.Biology.Ecology.MemoryOneQuadraticRatio
+open MathlibExt.Probability.FiniteMarkovChainConvergence
+
+/-! ### The model -/
+
+-- `p` is an interior memory-one strategy: every component lies in `(0, 1)`.
+def IsInterior (p : Fin 4 → ℝ) : Prop :=
+  ∀ i, p i ∈ Ioo (0 : ℝ) 1
+
+-- The invasion fitness `s(x, y) = A(p[k ↦ y], p[k ↦ x]) - A(p[k ↦ x], p[k ↦ x])`, with
+-- `A = longRunPayoff R S T P`, of a mutant whose coordinate `k` is `y` in a resident population
+-- whose coordinate `k` is `x`, all other coordinates being those of `p`.
+noncomputable def coordinateInvasionFitness (R S T P : ℝ) (p : Fin 4 → ℝ) (k : Fin 4)
+    (x y : ℝ) : ℝ :=
+  longRunPayoff R S T P (Function.update p k y) (Function.update p k x) -
+    longRunPayoff R S T P (Function.update p k x) (Function.update p k x)
+
+/-- **Adaptive dynamics of memory-one strategies.** For stage payoffs `R, S, T, P` and a vector
+`p = (p_CC, p_CD, p_DC, p_DD)` (`p 0, …, p 3`), the adaptive dynamics vector field has component
+`k` equal to the local fitness gradient (`fitnessGradient`) at `x = p_k` of the invasion fitness
+`s(x, y) = A(p[k ↦ y], p[k ↦ x]) - A(p[k ↦ x], p[k ↦ x])`, where `A = longRunPayoff R S T P` and
+`p[k ↦ y]` is `p` with the coordinate `k` replaced by `y`. The derivative in `fitnessGradient` is
+`deriv`, which is `0` where the derivative does not exist, and `A` follows the conventions of
+`longRunPayoff`.
+
+Source: P. LaPorte, C. Hilbe and M. A. Nowak, PLoS Comput. Biol. 19 (2023), e1010987, Eq. (6);
+writing each component as the fitness gradient of a one-coordinate invasion fitness is this
+definition's. -/
+noncomputable def adaptiveDynamics (R S T P : ℝ) (p : Fin 4 → ℝ) : Fin 4 → ℝ :=
+  fun k => fitnessGradient (coordinateInvasionFitness R S T P p k) (p k)
+
+theorem isStrategy_of_isInterior {p : Fin 4 → ℝ} (hp : IsInterior p) : IsStrategy p :=
+  fun i => Ioo_subset_Icc_self (hp i)
+
+/- The component `k` of the adaptive dynamics is the derivative of `y ↦ A(p[k ↦ y], p)` at
+`y = p_k`. -/
+theorem adaptiveDynamics_apply (R S T P : ℝ) (p : Fin 4 → ℝ) (k : Fin 4) :
+    adaptiveDynamics R S T P p k =
+      deriv (fun y => longRunPayoff R S T P (Function.update p k y) p) (p k) := by
+  simp only [adaptiveDynamics, fitnessGradient, coordinateInvasionFitness, Function.update_eq_self]
+  exact deriv_sub_const _
+
+/-! ### Uniqueness of the stationary distribution in the interior -/
+
+/- For interior strategies every entry of `M(p, q)` is positive. -/
+theorem markovMatrix_pos {p q : Fin 4 → ℝ} (hp : IsInterior p) (hq : IsInterior q)
+    (i j : Fin 4) : 0 < markovMatrix p q i j := by
+  have hy : ∀ i, ![q 0, q 2, q 1, q 3] i ∈ Ioo (0 : ℝ) 1 := fun i => by
+    fin_cases i <;> simpa using hq _
+  rw [markovMatrix_apply]
+  apply mul_pos
+  · split
+    · exact (hp i).1
+    · exact sub_pos.mpr (hp i).2
+  · split
+    · exact (hy i).1
+    · exact sub_pos.mpr (hy i).2
+
+/- For interior strategies `M(p, q)` is primitive. -/
+theorem markovMatrix_isPrimitive {p q : Fin 4 → ℝ} (hp : IsInterior p) (hq : IsInterior q) :
+    (markovMatrix p q).IsPrimitive :=
+  ⟨fun i j => (markovMatrix_pos hp hq i j).le, 1, one_pos, fun i j => by
+    simpa using markovMatrix_pos hp hq i j⟩
+
+/- For interior strategies `M(p, q)` has exactly one stationary distribution. -/
+theorem existsUnique_isStationary {p q : Fin 4 → ℝ} (hp : IsInterior p) (hq : IsInterior q) :
+    ∃! v, IsStationary (markovMatrix p q) v := by
+  refine ⟨stationaryVector p q,
+    isStationary_stationaryVector (isStrategy_of_isInterior hp) (isStrategy_of_isInterior hq),
+    fun w hw => ?_⟩
+  have hv := isStationary_stationaryVector (isStrategy_of_isInterior hp)
+    (isStrategy_of_isInterior hq)
+  exact (stationary_unique (markovMatrix_mem_rowStochastic_of_mem_Icc
+    (isStrategy_of_isInterior hp) (isStrategy_of_isInterior hq))
+    (markovMatrix_isPrimitive hp hq) hv.2.1 hv.2.2 hv.1 hw.2.2 hw.1).symm
+
+/- For interior strategies the payoff denominator is nonzero. -/
+theorem payoffDenominator_ne_zero {p q : Fin 4 → ℝ} (hp : IsInterior p) (hq : IsInterior q) :
+    payoffDenominator q p ≠ 0 :=
+  (payoffDenominator_ne_zero_iff (isStrategy_of_isInterior hp)
+    (isStrategy_of_isInterior hq)).2 (existsUnique_isStationary hp hq)
+
+/-! ### The explicit vector field -/
+
+-- The numerator `∂ₖN · D - N · ∂ₖD` of the component `k` of the adaptive dynamics at `q`, for
+-- the numerator `N = payoffNumerator R S T P q` and denominator `D = payoffDenominator q` of the
+-- long-run payoff against `q`, with `∂ₖ` the partial derivative in coordinate `k` of the
+-- focal strategy, taken at the focal strategy `q`.
+noncomputable def gradientNumerator (R S T P : ℝ) (q : Fin 4 → ℝ) (k : Fin 4) : ℝ :=
+  ((numeratorQ R S T P q *ᵥ q) k + numeratorC R S T P q k) * payoffDenominator q q -
+    payoffNumerator R S T P q q * ((denominatorQ q *ᵥ q) k + denominatorC q k)
+
+/- The derivative of a quadratic form with symmetric matrix along a coordinate line. -/
+private theorem hasDerivAt_quadraticForm_update {A : Matrix (Fin 4) (Fin 4) ℝ} (hA : A.IsSymm)
+    (b : Fin 4 → ℝ) (c : ℝ) (p : Fin 4 → ℝ) (k : Fin 4) :
+    HasDerivAt (fun y => quadraticForm A b c (Function.update p k y)) ((A *ᵥ p) k + b k)
+      (p k) := by
+  have hu : ∀ i, HasDerivAt (fun y => Function.update p k y i) (if i = k then 1 else 0) (p k) := by
+    intro i
+    rcases eq_or_ne i k with rfl | h
+    · simpa using hasDerivAt_id' (p i)
+    · simpa [Function.update_of_ne h, h] using hasDerivAt_const (p k) (p i)
+  have hq : HasDerivAt (fun y => quadraticForm A b c (Function.update p k y))
+      (1 / 2 * ∑ i, ((if i = k then 1 else 0) * ∑ j, A i j * Function.update p k (p k) j +
+        Function.update p k (p k) i * ∑ j, A i j * (if j = k then 1 else 0)) +
+        ∑ i, b i * (if i = k then 1 else 0)) (p k) := by
+    unfold quadraticForm
+    simp only [dotProduct, mulVec]
+    exact (((HasDerivAt.fun_sum fun i _ => (hu i).mul
+      (HasDerivAt.fun_sum fun j _ => (hu j).const_mul (A i j))).const_mul (1 / 2)).add
+      (HasDerivAt.fun_sum fun i _ => (hu i).const_mul (b i))).add_const c
+  convert hq using 1
+  simp only [Function.update_eq_self, mul_ite, mul_one, mul_zero, ite_mul, one_mul, zero_mul,
+    Finset.sum_ite_eq', Finset.mem_univ, ite_true, mulVec, dotProduct]
+  have : ∑ i, p i * A i k = ∑ j, A k j * p j := by
+    refine Finset.sum_congr rfl fun i _ => ?_
+    rw [hA.apply, mul_comm]
+  rw [Finset.sum_add_distrib, this, Finset.sum_ite_eq' Finset.univ k (fun i => ∑ j, A i j * p j)]
+  simp only [Finset.mem_univ, ite_true]
+  ring
+
+/- In the interior the adaptive dynamics is the ratio `∂ₖN · D - N · ∂ₖD` over `D²`. -/
+theorem adaptiveDynamics_eq_div {R S T P : ℝ} {q : Fin 4 → ℝ} (hq : IsInterior q) (k : Fin 4) :
+    adaptiveDynamics R S T P q k = gradientNumerator R S T P q k / payoffDenominator q q ^ 2 := by
+  set u := Function.update q k
+  have hN : HasDerivAt (fun y => payoffNumerator R S T P q (u y))
+      ((numeratorQ R S T P q *ᵥ q) k + numeratorC R S T P q k) (q k) :=
+    hasDerivAt_quadraticForm_update (numeratorQ_isSymm _ _ _ _ _) _ _ q k
+  have hD : HasDerivAt (fun y => payoffDenominator q (u y))
+      ((denominatorQ q *ᵥ q) k + denominatorC q k) (q k) :=
+    hasDerivAt_quadraticForm_update (denominatorQ_isSymm _) _ _ q k
+  have huq : u (q k) = q := Function.update_eq_self k q
+  have hD0 : payoffDenominator q (u (q k)) ≠ 0 := by
+    rw [huq]
+    exact payoffDenominator_ne_zero hq hq
+  have hratio := hN.fun_div hD hD0
+  have hint : ∀ y ∈ Ioo (0 : ℝ) 1, IsInterior (u y) := fun y hy i => by
+    rcases eq_or_ne i k with rfl | h
+    · simpa [u] using hy
+    · simpa [u, h] using hq i
+  have hev : (fun y => longRunPayoff R S T P (u y) q) =ᶠ[𝓝 (q k)]
+      fun y => payoffNumerator R S T P q (u y) / payoffDenominator q (u y) := by
+    filter_upwards [Ioo_mem_nhds (hq k).1 (hq k).2] with y hy
+    exact longRunPayoff_eq_div (isStrategy_of_isInterior (hint y hy))
+      (isStrategy_of_isInterior hq) (payoffDenominator_ne_zero (hint y hy) hq)
+  rw [adaptiveDynamics_apply, hev.deriv_eq, hratio.deriv, huq, gradientNumerator]
+
+/-! ### Polynomial identities -/
+
+-- The factor `r(x, y, z, w)` of Eq. (16), at `p = (x, y, z, w)`.
+def denominatorFactor (p : Fin 4 → ℝ) : ℝ :=
+  p 3 ^ 2 * (-1 + 2 * p 0 - p 1 - p 2) + p 3 * (2 - 2 * p 0 ^ 2 + 2 * p 1 * p 2) +
+    (-1 + p 0) * (-1 + p 1 + p 2 - 2 * p 1 * p 2 + p 0 * (-1 + p 1 + p 2))
+
+/- On the diagonal the payoff denominator factors as `(1 - p_CD + p_DC) r(p)`. -/
+theorem payoffDenominator_self (q : Fin 4 → ℝ) :
+    payoffDenominator q q = (1 - q 1 + q 2) * denominatorFactor q := by
+  simp only [payoffDenominator, quadraticForm, denominatorQ, denominatorC, denominatorA,
+    denominatorFactor, dotProduct, mulVec, Fin.sum_univ_four]
+  simp
+  ring
+
+-- The linear factor `L` of `ṗ_CD - ṗ_DC` for stage payoffs `R, S, T, P`.
+def countingFactor (R S T P : ℝ) (q : Fin 4 → ℝ) : ℝ :=
+  2 * P * q 0 - P * q 1 - P * q 2 - P - 2 * R * q 3 + R * q 1 + R * q 2 - R + S * q 3 -
+    S * q 0 + S + T * q 3 - T * q 0 + T
+
+/- The numerators of `ṗ_CD` and `ṗ_DC` differ by a multiple of `p_CD - p_DC`. -/
+theorem gradientNumerator_one_sub_two (R S T P : ℝ) (q : Fin 4 → ℝ) :
+    gradientNumerator R S T P q 1 - gradientNumerator R S T P q 2 =
+      q 3 * (1 - q 0) * (1 + q 0 - q 3) * countingFactor R S T P q * (1 - q 1 + q 2) ^ 2 *
+        (q 1 - q 2) := by
+  simp only [gradientNumerator, payoffNumerator, payoffDenominator, quadraticForm, numeratorQ,
+    numeratorC, numeratorA, denominatorQ, denominatorC, denominatorA, countingFactor,
+    dotProduct, mulVec, Fin.sum_univ_four]
+  simp
+  ring
+
+/-! ### Duality -/
+
+-- The strategy with cooperation and defection exchanged,
+-- `p̃ = (1 - p_DD, 1 - p_DC, 1 - p_CD, 1 - p_CC)`.
+def dualStrategy (p : Fin 4 → ℝ) : Fin 4 → ℝ :=
+  ![1 - p 3, 1 - p 2, 1 - p 1, 1 - p 0]
+
+theorem dualStrategy_apply (p : Fin 4 → ℝ) (i : Fin 4) : dualStrategy p i = 1 - p (Fin.rev i) := by
+  fin_cases i <;> rfl
+
+theorem payoffDenominator_dual (p q : Fin 4 → ℝ) :
+    payoffDenominator (dualStrategy q) (dualStrategy p) = payoffDenominator q p := by
+  simp only [payoffDenominator, quadraticForm, denominatorQ, denominatorC, denominatorA,
+    dualStrategy, dotProduct, mulVec, Fin.sum_univ_four]
+  simp
+  ring
+
+theorem payoffNumerator_dual {R S T P : ℝ} (h : R + P = S + T) (p q : Fin 4 → ℝ) :
+    payoffNumerator R S T P (dualStrategy q) (dualStrategy p) =
+      (R + P) * payoffDenominator q p - payoffNumerator R S T P q p := by
+  obtain rfl : T = R + P - S := by linarith
+  simp only [payoffNumerator, payoffDenominator, quadraticForm, numeratorQ, numeratorC,
+    numeratorA, denominatorQ, denominatorC, denominatorA, dualStrategy, dotProduct, mulVec,
+    Fin.sum_univ_four]
+  simp
+  ring
+
+theorem gradientNumerator_dual {R S T P : ℝ} (h : R + P = S + T) (q : Fin 4 → ℝ) (k : Fin 4) :
+    gradientNumerator R S T P (dualStrategy q) (Fin.rev k) = gradientNumerator R S T P q k := by
+  obtain rfl : T = R + P - S := by linarith
+  fin_cases k <;>
+  · simp only [gradientNumerator, payoffNumerator, payoffDenominator, quadraticForm, numeratorQ,
+      numeratorC, numeratorA, denominatorQ, denominatorC, denominatorA, dualStrategy,
+      dotProduct, mulVec, Fin.sum_univ_four]
+    simp
+    ring
+
+theorem isInterior_dual {p : Fin 4 → ℝ} (hp : IsInterior p) : IsInterior (dualStrategy p) :=
+  fun i => by
+    rw [dualStrategy_apply]
+    exact ⟨sub_pos.mpr (hp _).2, by linarith [(hp (Fin.rev i)).1]⟩
+
+theorem isStrategy_dual {p : Fin 4 → ℝ} (hp : IsStrategy p) : IsStrategy (dualStrategy p) :=
+  fun i => by
+    rw [dualStrategy_apply]
+    exact ⟨sub_nonneg.mpr (hp _).2, by linarith [(hp (Fin.rev i)).1]⟩
+
+theorem dualStrategy_dualStrategy (p : Fin 4 → ℝ) : dualStrategy (dualStrategy p) = p := by
+  funext i
+  simp [dualStrategy_apply, Fin.rev_rev]
+
+theorem continuous_dualStrategy : Continuous dualStrategy := by
+  have : dualStrategy = fun p i => 1 - p (Fin.rev i) := by
+    funext p i
+    exact dualStrategy_apply p i
+  rw [this]
+  exact continuous_pi fun i => continuous_const.sub (continuous_apply _)
+
+/- With equal gains from switching, the dual of an interior strategy has the reversed vector
+field. -/
+theorem adaptiveDynamics_dual {R S T P : ℝ} (h : R + P = S + T) {q : Fin 4 → ℝ}
+    (hq : IsInterior q) (k : Fin 4) :
+    adaptiveDynamics R S T P (dualStrategy q) k = adaptiveDynamics R S T P q (Fin.rev k) := by
+  rw [adaptiveDynamics_eq_div (isInterior_dual hq), adaptiveDynamics_eq_div hq,
+    ← gradientNumerator_dual h q (Fin.rev k), Fin.rev_rev, payoffDenominator_dual]
+
+/-! ### Invariance -/
+
+-- The factor `K(q) = q_DD (1 - q_CC) (1 + q_CC - q_DD) L(q) / r(q)²` with
+-- `ṗ_CD - ṗ_DC = K (p_CD - p_DC)`.
+noncomputable def countingRateFactor (R S T P : ℝ) (q : Fin 4 → ℝ) : ℝ :=
+  q 3 * (1 - q 0) * (1 + q 0 - q 3) * countingFactor R S T P q / denominatorFactor q ^ 2
+
+theorem denominatorFactor_ne_zero {q : Fin 4 → ℝ} (hq : IsInterior q) :
+    denominatorFactor q ≠ 0 := by
+  have h := payoffDenominator_ne_zero hq hq
+  rw [payoffDenominator_self] at h
+  exact right_ne_zero_of_mul h
+
+theorem one_sub_add_pos {q : Fin 4 → ℝ} (hq : IsInterior q) : 0 < 1 - q 1 + q 2 := by
+  linarith [(hq 1).2, (hq 2).1]
+
+/- In the interior, `ṗ_CD - ṗ_DC = K(p) (p_CD - p_DC)`, for every game. -/
+theorem adaptiveDynamics_one_sub_two {R S T P : ℝ} {q : Fin 4 → ℝ} (hq : IsInterior q) :
+    adaptiveDynamics R S T P q 1 - adaptiveDynamics R S T P q 2 =
+      countingRateFactor R S T P q * (q 1 - q 2) := by
+  have hr := denominatorFactor_ne_zero hq
+  have hl := (one_sub_add_pos hq).ne'
+  rw [adaptiveDynamics_eq_div hq, adaptiveDynamics_eq_div hq, ← sub_div,
+    gradientNumerator_one_sub_two, payoffDenominator_self, countingRateFactor]
+  field_simp
+
+/- The factor `K` is continuous at interior points. -/
+theorem continuousAt_countingRateFactor {R S T P : ℝ} {q : Fin 4 → ℝ} (hq : IsInterior q) :
+    ContinuousAt (countingRateFactor R S T P) q := by
+  have hr := denominatorFactor_ne_zero hq
+  unfold countingRateFactor countingFactor
+  refine ContinuousAt.div (by fun_prop) ?_ (pow_ne_zero 2 hr)
+  unfold denominatorFactor
+  fun_prop
+
+/- In every game, an interior solution with `p_CD = p_DC` at one time of a preconnected set
+keeps it there. -/
+theorem eq_of_isSolution {R S T P : ℝ} {I : Set ℝ} (hIc : IsPreconnected I) {p : ℝ → Fin 4 → ℝ}
+    (hp : ∀ t ∈ I, IsInterior (p t) ∧ HasDerivAt p (adaptiveDynamics R S T P (p t)) t)
+    {t₀ : ℝ} (ht₀ : t₀ ∈ I) (h0 : p t₀ 1 = p t₀ 2) : ∀ t ∈ I, p t 1 = p t 2 := by
+  have hd : ∀ t ∈ I, HasDerivAt (fun s => p s 1 - p s 2)
+      (countingRateFactor R S T P (p t) * (p t 1 - p t 2)) t := fun t ht => by
+    rw [← adaptiveDynamics_one_sub_two (hp t ht).1]
+    exact (hasDerivAt_pi.1 (hp t ht).2 1).sub (hasDerivAt_pi.1 (hp t ht).2 2)
+  have hg : ContinuousOn (fun t => countingRateFactor R S T P (p t)) I := fun t ht =>
+    ((continuousAt_countingRateFactor (hp t ht).1).comp
+      (hp t ht).2.continuousAt).continuousWithinAt
+  intro t ht
+  exact sub_eq_zero.mp
+    (MetaMathlibExt.eq_zero_of_hasDerivAt_eq_mul hIc hg hd ht₀ (sub_eq_zero.mpr h0) t ht)
+
+/-! ### The donation game -/
+
+-- The common denominator `(1 - p_CD + p_DC) r(p)²` of the adaptive dynamics (Eq. (17)).
+noncomputable def commonDenominator (p : Fin 4 → ℝ) : ℝ :=
+  (1 - p 1 + p 2) * denominatorFactor p ^ 2
+
+theorem commonDenominator_pos {q : Fin 4 → ℝ} (hq : IsInterior q) : 0 < commonDenominator q := by
+  have hr := denominatorFactor_ne_zero hq
+  exact mul_pos (one_sub_add_pos hq) (by positivity)
+
+/- In the interior `Φ(p) = -p_DD (1 - p_DD + p_CC) (1 - p_CC) / ((1 - p_CD + p_DC) r(p)²) < 0`. -/
+theorem countingRate_neg {q : Fin 4 → ℝ} (hq : IsInterior q) :
+    -(q 3 * (1 - q 3 + q 0) * (1 - q 0)) / commonDenominator q < 0 := by
+  have h3 := (hq 3).1
+  have h0 := (hq 0).2
+  have h3' := (hq 3).2
+  have h0' := (hq 0).1
+  refine div_neg_of_neg_of_pos ?_ (commonDenominator_pos hq)
+  have : 0 < q 3 * (1 - q 3 + q 0) * (1 - q 0) :=
+    mul_pos (mul_pos h3 (by linarith)) (by linarith)
+  linarith
+
+/- In the donation game, `ḋ = Φ(p) (b - c) (1 - p_CD + p_DC) d (p_CC - p_CD - p_DC + p_DD)`. -/
+theorem adaptiveDynamics_one_sub_two_donation {b c : ℝ} {q : Fin 4 → ℝ} (hq : IsInterior q) :
+    adaptiveDynamics (b - c) (-c) b 0 q 1 - adaptiveDynamics (b - c) (-c) b 0 q 2 =
+      -(q 3 * (1 - q 3 + q 0) * (1 - q 0)) / commonDenominator q * (b - c) * (1 - q 1 + q 2) *
+        (q 1 - q 2) * (q 0 - q 1 - q 2 + q 3) := by
+  have hr := denominatorFactor_ne_zero hq
+  have hl := (one_sub_add_pos hq).ne'
+  rw [adaptiveDynamics_one_sub_two hq, countingRateFactor, commonDenominator, countingFactor]
+  field_simp
+  ring
+
+-- The polynomials `f₁, g₁, h₁, f₂, g₂, h₂` of Eq. (18).
+def coefF₁ {K : Type*} [CommRing K] (y z w : K) : K :=
+  w * (2 * y * z + w - y * w - z * w)
+
+def coefG₁ {K : Type*} [CommRing K] (x y z w : K) : K :=
+  -w + w * x - w ^ 2 * x + x ^ 2 + w * x ^ 2 + w ^ 2 * y - x * y - w * x * y - x ^ 2 * y +
+    x * y ^ 2 + z - x * z + w * x * z - w * y * z + x * y * z - y ^ 2 * z - x * z ^ 2 + y * z ^ 2
+
+def coefH₁ {K : Type*} [CommRing K] (x y z w : K) : K :=
+  -1 - w + w ^ 2 - w * x - w ^ 2 * x + w * x ^ 2 + y + x * y + w * x * y - x * y ^ 2 +
+    w ^ 2 * z + x * z - w * x * z - x ^ 2 * z - 2 * y * z - w * y * z + x * y * z + y ^ 2 * z +
+    x * z ^ 2 - y * z ^ 2
+
+def coefF₂ {K : Type*} [CommRing K] (x w : K) : K :=
+  -w * (1 - w + x) * (1 - x)
+
+def coefG₂ {K : Type*} [CommRing K] (x y z w : K) : K :=
+  w + w ^ 2 * x - w * x ^ 2 - w ^ 2 * y - z - w * z - x * z + x ^ 2 * z + y * z + 2 * w * y * z +
+    z ^ 2 - w * z ^ 2 - x * z ^ 2 - y * z ^ 2 + z ^ 3
+
+def coefH₂ {K : Type*} [CommRing K] (x y z w : K) : K :=
+  1 + w - w ^ 2 + w ^ 2 * x - x ^ 2 - w * x ^ 2 - y + x ^ 2 * y + w * z - w ^ 2 * z + x * z +
+    y * z - 2 * x * y * z - z ^ 2 + w * z ^ 2 + x * z ^ 2 + y * z ^ 2 - z ^ 3
+
+-- The rescaled vector field `fᵢ (b gᵢ + c hᵢ)` of Eq. (17) at `(x, y, z, w)`, with
+-- `f₃, g₃, h₃, f₄, g₄, h₄` obtained from the others as in Eq. (18); `g₄` is
+-- `g₁(1 - w, 1 - z, 1 - y, 1 - x)`.
+def rescaledField {K : Type*} [CommRing K] (b c x y z w : K) : Fin 4 → K :=
+  ![coefF₁ y z w * (b * coefG₁ x y z w + c * coefH₁ x y z w),
+    coefF₂ x w * (b * coefG₂ x y z w + c * coefH₂ x y z w),
+    coefF₂ (1 - w) (1 - x) * (b * coefG₂ (1 - w) (1 - z) (1 - y) (1 - x) +
+      c * coefH₂ (1 - w) (1 - z) (1 - y) (1 - x)),
+    coefF₁ (1 - z) (1 - y) (1 - x) * (b * coefG₁ (1 - w) (1 - z) (1 - y) (1 - x) +
+      c * coefH₁ (1 - w) (1 - z) (1 - y) (1 - x))]
+
+theorem gradientNumerator_donation (b c : ℝ) (q : Fin 4 → ℝ) (k : Fin 4) :
+    gradientNumerator (b - c) (-c) b 0 q k =
+      (1 - q 1 + q 2) * rescaledField b c (q 0) (q 1) (q 2) (q 3) k := by
+  fin_cases k <;>
+  · simp only [gradientNumerator, payoffNumerator, payoffDenominator, quadraticForm, numeratorQ,
+      numeratorC, numeratorA, denominatorQ, denominatorC, denominatorA, rescaledField, coefF₁,
+      coefG₁, coefH₁, coefF₂, coefG₂, coefH₂, dotProduct, mulVec, Fin.sum_univ_four]
+    simp
+    ring
+
+/- In the donation game, the common denominator times the adaptive dynamics is the polynomial
+vector field of Eq. (17). -/
+theorem commonDenominator_mul_adaptiveDynamics {b c : ℝ} {q : Fin 4 → ℝ} (hq : IsInterior q)
+    (k : Fin 4) :
+    commonDenominator q * adaptiveDynamics (b - c) (-c) b 0 q k =
+      rescaledField b c (q 0) (q 1) (q 2) (q 3) k := by
+  have hr := denominatorFactor_ne_zero hq
+  have hl := (one_sub_add_pos hq).ne'
+  rw [adaptiveDynamics_eq_div hq, gradientNumerator_donation, payoffDenominator_self,
+    commonDenominator]
+  field_simp
+
+/- The source's Eqs. (20)–(21) for the rescaled field:
+`F_CD - F_DC = f₂(x, w) (b - c) (1 - y + z) (y - z) (x - y - z + w)`. -/
+theorem rescaledField_one_sub_two (b c x y z w : ℝ) :
+    rescaledField b c x y z w 1 - rescaledField b c x y z w 2 =
+      coefF₂ x w * (b - c) * (1 - y + z) * (y - z) * (x - y - z + w) := by
+  change coefF₂ x w * (b * coefG₂ x y z w + c * coefH₂ x y z w) -
+      coefF₂ (1 - w) (1 - x) * (b * coefG₂ (1 - w) (1 - z) (1 - y) (1 - x) +
+        c * coefH₂ (1 - w) (1 - z) (1 - y) (1 - x)) = _
+  simp only [coefF₂, coefG₂, coefH₂]
+  ring
+
+/- For the rescaled polynomial system of the donation game, every solution in `ℝ⁴` with
+`p_CD = p_DC` at one time of a preconnected set keeps it there. -/
+theorem eq_of_isSolution_rescaled {b c : ℝ} {I : Set ℝ} (hIc : IsPreconnected I)
+    {p : ℝ → Fin 4 → ℝ}
+    (hp : ∀ t ∈ I, HasDerivAt p (rescaledField b c (p t 0) (p t 1) (p t 2) (p t 3)) t)
+    {t₀ : ℝ} (ht₀ : t₀ ∈ I) (h0 : p t₀ 1 = p t₀ 2) : ∀ t ∈ I, p t 1 = p t 2 := by
+  have hd : ∀ t ∈ I, HasDerivAt (fun s => p s 1 - p s 2)
+      (coefF₂ (p t 0) (p t 3) * (b - c) * (1 - p t 1 + p t 2) * (p t 0 - p t 1 - p t 2 + p t 3) *
+        (p t 1 - p t 2)) t := fun t ht => by
+    have h := (hasDerivAt_pi.1 (hp t ht) 1).sub (hasDerivAt_pi.1 (hp t ht) 2)
+    rw [rescaledField_one_sub_two] at h
+    exact h.congr_deriv (by ring)
+  have hc : ∀ t ∈ I, ContinuousAt p t := fun t ht => (hp t ht).continuousAt
+  have hg : ContinuousOn (fun t => coefF₂ (p t 0) (p t 3) * (b - c) * (1 - p t 1 + p t 2) *
+      (p t 0 - p t 1 - p t 2 + p t 3)) I := fun t ht => by
+    have h0 := (continuous_apply 0).continuousAt.comp (hc t ht)
+    have h1 := (continuous_apply 1).continuousAt.comp (hc t ht)
+    have h2 := (continuous_apply 2).continuousAt.comp (hc t ht)
+    have h3 := (continuous_apply 3).continuousAt.comp (hc t ht)
+    simp only [Function.comp_def] at h0 h1 h2 h3
+    unfold coefF₂
+    exact ContinuousAt.continuousWithinAt (by fun_prop)
+  intro t ht
+  exact sub_eq_zero.mp
+    (MetaMathlibExt.eq_zero_of_hasDerivAt_eq_mul hIc hg hd ht₀ (sub_eq_zero.mpr h0) t ht)
+
+/- Along a solution, off `𝒞`, `|d|` decreases exactly where `p_CC + p_DD > p_CD + p_DC`. -/
+theorem hasDerivAt_abs_sub_donation {b c : ℝ} (hcb : c < b) {I : Set ℝ} {p : ℝ → Fin 4 → ℝ}
+    (hp : ∀ t ∈ I, IsInterior (p t) ∧ HasDerivAt p (adaptiveDynamics (b - c) (-c) b 0 (p t)) t)
+    {t : ℝ} (ht : t ∈ I) (hd : p t 1 ≠ p t 2) :
+    ∃ r, HasDerivAt (fun s => |p s 1 - p s 2|) r t ∧
+      (r < 0 ↔ p t 1 + p t 2 < p t 0 + p t 3) ∧ (0 < r ↔ p t 0 + p t 3 < p t 1 + p t 2) := by
+  obtain ⟨hint, hder⟩ := hp t ht
+  have hd' : p t 1 - p t 2 ≠ 0 := sub_ne_zero.mpr hd
+  have hderiv : HasDerivAt (fun s => p s 1 - p s 2)
+      (adaptiveDynamics (b - c) (-c) b 0 (p t) 1 - adaptiveDynamics (b - c) (-c) b 0 (p t) 2) t :=
+    (hasDerivAt_pi.1 hder 1).sub (hasDerivAt_pi.1 hder 2)
+  have habs : HasDerivAt (fun s => |p s 1 - p s 2|) ((SignType.sign (p t 1 - p t 2) : ℝ) *
+      (adaptiveDynamics (b - c) (-c) b 0 (p t) 1 - adaptiveDynamics (b - c) (-c) b 0 (p t) 2)) t :=
+    HasDerivAt.comp (h₂ := fun x : ℝ => |x|) t (hasDerivAt_abs hd') hderiv
+  refine ⟨_, habs, ?_⟩
+  rw [adaptiveDynamics_one_sub_two_donation hint]
+  set Φ := -(p t 3 * (1 - p t 3 + p t 0) * (1 - p t 0)) / commonDenominator (p t)
+  have hΦ : Φ < 0 := countingRate_neg hint
+  have hbc : 0 < b - c := sub_pos.mpr hcb
+  have hl := one_sub_add_pos hint
+  -- `sign(d) d = |d| > 0`
+  have key : (SignType.sign (p t 1 - p t 2) : ℝ) * (Φ * (b - c) * (1 - p t 1 + p t 2) *
+      (p t 1 - p t 2) * (p t 0 - p t 1 - p t 2 + p t 3)) =
+      |p t 1 - p t 2| * (Φ * (b - c) * (1 - p t 1 + p t 2)) *
+        (p t 0 - p t 1 - p t 2 + p t 3) := by
+    rcases lt_or_gt_of_ne hd' with h | h
+    · rw [sign_neg h, abs_of_neg h, SignType.coe_neg, SignType.coe_one]
+      ring
+    · rw [sign_pos h, abs_of_pos h, SignType.coe_one]
+      ring
+  rw [key]
+  have hneg : |p t 1 - p t 2| * (Φ * (b - c) * (1 - p t 1 + p t 2)) < 0 :=
+    mul_neg_of_pos_of_neg (abs_pos.mpr hd') (mul_neg_of_neg_of_pos
+      (mul_neg_of_neg_of_pos hΦ hbc) hl)
+  constructor
+  · rw [mul_neg_iff]
+    constructor
+    · rintro (⟨h1, -⟩ | ⟨-, h2⟩)
+      · exact absurd h1 (not_lt.mpr hneg.le)
+      · linarith
+    · intro h
+      exact Or.inr ⟨hneg, by linarith⟩
+  · rw [mul_pos_iff]
+    constructor
+    · rintro (⟨h1, -⟩ | ⟨-, h2⟩)
+      · exact absurd h1 (not_lt.mpr hneg.le)
+      · linarith
+    · intro h
+      exact Or.inr ⟨hneg, by linarith⟩
+
+/-! ### Time reversal -/
+
+/- With equal gains from switching, the time-reversed dual of a solution is a solution. -/
+theorem isSolution_dual {R S T P : ℝ} (h : R + P = S + T) {I : Set ℝ} {p : ℝ → Fin 4 → ℝ}
+    (hp : ∀ t ∈ I, IsInterior (p t) ∧ HasDerivAt p (adaptiveDynamics R S T P (p t)) t) :
+    ∀ t ∈ -I, IsInterior (dualStrategy (p (-t))) ∧
+      HasDerivAt (fun s => dualStrategy (p (-s)))
+        (adaptiveDynamics R S T P (dualStrategy (p (-t)))) t := by
+  intro t ht
+  obtain ⟨hint, hder⟩ := hp (-t) (Set.mem_neg.mp ht)
+  refine ⟨isInterior_dual hint, hasDerivAt_pi.2 fun j => ?_⟩
+  have hcomp := ((hasDerivAt_pi.1 hder (Fin.rev j)).comp t (hasDerivAt_neg t)).const_sub 1
+  rw [adaptiveDynamics_dual h hint]
+  convert hcomp using 1
+  · funext s
+    simp [dualStrategy_apply]
+  · ring
+
+/- Time reversal and duality exchange the cluster points of a curve along `l` and along the
+reflected filter. -/
+theorem mapClusterPt_dual_iff {p : ℝ → Fin 4 → ℝ} {l : Filter ℝ} {x : Fin 4 → ℝ} :
+    MapClusterPt (dualStrategy x) (map Neg.neg l) (fun t => dualStrategy (p (-t))) ↔
+      MapClusterPt x l p := by
+  rw [← mapClusterPt_comp]
+  have hc : ((fun t => dualStrategy (p (-t))) ∘ Neg.neg) = dualStrategy ∘ p := by
+    funext t
+    simp
+  rw [hc]
+  constructor
+  · intro hx
+    have := hx.continuousAt_comp continuous_dualStrategy.continuousAt
+    simpa [Function.comp_def, dualStrategy_dualStrategy] using this
+  · intro hx
+    exact hx.continuousAt_comp continuous_dualStrategy.continuousAt
+
+theorem image_dual_forwardLimit (p : ℝ → Fin 4 → ℝ) :
+    dualStrategy '' {x | MapClusterPt x atTop p} =
+        {y | MapClusterPt y atBot (fun t => dualStrategy (p (-t)))} ∧
+      dualStrategy '' {x | MapClusterPt x atBot p} =
+        {y | MapClusterPt y atTop (fun t => dualStrategy (p (-t)))} := by
+  constructor
+  · ext y
+    constructor
+    · rintro ⟨x, hx, rfl⟩
+      rw [← Filter.map_neg_atTop]
+      exact mapClusterPt_dual_iff.2 hx
+    · intro hy
+      refine ⟨dualStrategy y, ?_, dualStrategy_dualStrategy y⟩
+      rw [← Filter.map_neg_atTop, ← dualStrategy_dualStrategy y] at hy
+      exact mapClusterPt_dual_iff.1 hy
+  · ext y
+    constructor
+    · rintro ⟨x, hx, rfl⟩
+      rw [← Filter.map_neg_atBot]
+      exact mapClusterPt_dual_iff.2 hx
+    · intro hy
+      refine ⟨dualStrategy y, ?_, dualStrategy_dualStrategy y⟩
+      rw [← Filter.map_neg_atBot, ← dualStrategy_dualStrategy y] at hy
+      exact mapClusterPt_dual_iff.1 hy
+
+/- The dual of an interior critical point is a critical point. -/
+theorem adaptiveDynamics_dual_eq_zero {R S T P : ℝ} (h : R + P = S + T) {q : Fin 4 → ℝ}
+    (hq : IsInterior q) (h0 : adaptiveDynamics R S T P q = 0) :
+    adaptiveDynamics R S T P (dualStrategy q) = 0 := by
+  funext k
+  rw [adaptiveDynamics_dual h hq, h0, Pi.zero_apply, Pi.zero_apply]
+
+/- `p ↦ p̃` is the reflection through the plane `p_CC + p_DD = 1, p_CD + p_DC = 1`. -/
+theorem dualStrategy_eq_self_iff (p : Fin 4 → ℝ) :
+    dualStrategy p = p ↔ p 0 + p 3 = 1 ∧ p 1 + p 2 = 1 := by
+  constructor
+  · intro h
+    have h0 := congrFun h 0
+    have h1 := congrFun h 1
+    simp [dualStrategy] at h0 h1
+    constructor <;> linarith
+  · rintro ⟨h03, h12⟩
+    funext i
+    fin_cases i <;> simp [dualStrategy] <;> linarith
+
+theorem dualStrategy_reflection (p : Fin 4 → ℝ) :
+    ((1 / 2 : ℝ) • (p + dualStrategy p)) 0 + ((1 / 2 : ℝ) • (p + dualStrategy p)) 3 = 1 ∧
+      ((1 / 2 : ℝ) • (p + dualStrategy p)) 1 + ((1 / 2 : ℝ) • (p + dualStrategy p)) 2 = 1 ∧
+      ∀ v : Fin 4 → ℝ, v 0 + v 3 = 0 → v 1 + v 2 = 0 → (p - dualStrategy p) ⬝ᵥ v = 0 := by
+  refine ⟨?_, ?_, fun v h03 h12 => ?_⟩
+  · change (1 / 2 : ℝ) * (p 0 + (1 - p 3)) + (1 / 2 : ℝ) * (p 3 + (1 - p 0)) = 1
+    ring
+  · change (1 / 2 : ℝ) * (p 1 + (1 - p 2)) + (1 / 2 : ℝ) * (p 2 + (1 - p 1)) = 1
+    ring
+  simp only [dotProduct, Fin.sum_univ_four, Pi.sub_apply, dualStrategy]
+  simp
+  linear_combination (p 0 + p 3 - 1) * h03 + (p 1 + p 2 - 1) * h12
+
+/-! ### Counting strategies are not attracting -/
+
+-- The set `𝒞 = {p ∈ [0, 1]⁴ | p_CD = p_DC}` of counting strategies.
+def countingSet : Set (Fin 4 → ℝ) :=
+  {p | IsStrategy p ∧ p 1 = p 2}
+
+theorem isClosed_countingSet : IsClosed countingSet := by
+  have h1 : IsClosed {p : Fin 4 → ℝ | IsStrategy p} := by
+    have : {p : Fin 4 → ℝ | IsStrategy p} = Set.pi univ fun _ => Icc (0 : ℝ) 1 := by
+      ext p
+      simp only [mem_ofPred_eq, mem_univ_pi, IsStrategy]
+    rw [this]
+    exact isClosed_set_pi fun _ _ => isClosed_Icc
+  exact h1.inter (isClosed_eq (continuous_apply 1) (continuous_apply 2))
+
+theorem isOpen_setOf_isInterior : IsOpen {p : Fin 4 → ℝ | IsInterior p} := by
+  have : {p : Fin 4 → ℝ | IsInterior p} = Set.pi univ fun _ => Ioo (0 : ℝ) 1 := by
+    ext p
+    simp only [mem_ofPred_eq, mem_univ_pi, IsInterior]
+  rw [this]
+  exact isOpen_set_pi finite_univ fun _ _ => isOpen_Ioo
+
+-- The points `(1/2 + s + (b - c) η, 1/2 + b η, 1/2 - c η, 1/2 - s)`, `s = c / (b + c)`: rest
+-- points of the donation-game dynamics (equalizers), in `𝒞` exactly when `η = 0`.
+private noncomputable def restPoint (b c η : ℝ) : Fin 4 → ℝ :=
+  ![1 / 2 + c / (b + c) + (b - c) * η, 1 / 2 + b * η, 1 / 2 - c * η, 1 / 2 - c / (b + c)]
+
+private theorem rescaledField_restPoint {b c : ℝ} (hbc : b + c ≠ 0) (η : ℝ) (k : Fin 4) :
+    rescaledField b c (restPoint b c η 0) (restPoint b c η 1) (restPoint b c η 2)
+      (restPoint b c η 3) k = 0 := by
+  change rescaledField b c (1 / 2 + c / (b + c) + (b - c) * η) (1 / 2 + b * η) (1 / 2 - c * η)
+    (1 / 2 - c / (b + c)) k = 0
+  fin_cases k
+  · change coefF₁ _ _ _ * (b * coefG₁ _ _ _ _ + c * coefH₁ _ _ _ _) = 0
+    simp only [coefF₁, coefG₁, coefH₁]
+    field_simp
+    ring
+  · change coefF₂ _ _ * (b * coefG₂ _ _ _ _ + c * coefH₂ _ _ _ _) = 0
+    simp only [coefF₂, coefG₂, coefH₂]
+    field_simp
+    ring
+  · change coefF₂ _ _ * (b * coefG₂ _ _ _ _ + c * coefH₂ _ _ _ _) = 0
+    simp only [coefF₂, coefG₂, coefH₂]
+    field_simp
+    ring
+  · change coefF₁ _ _ _ * (b * coefG₁ _ _ _ _ + c * coefH₁ _ _ _ _) = 0
+    simp only [coefF₁, coefG₁, coefH₁]
+    field_simp
+    ring
+
+private theorem continuous_restPoint (b c : ℝ) : Continuous (restPoint b c) := by
+  refine continuous_pi fun i => ?_
+  fin_cases i
+  · change Continuous fun η => 1 / 2 + c / (b + c) + (b - c) * η
+    fun_prop
+  · change Continuous fun η => 1 / 2 + b * η
+    fun_prop
+  · change Continuous fun η => 1 / 2 - c * η
+    fun_prop
+  · exact continuous_const
+
+/- In the donation game every neighbourhood of `𝒞` holds a rest point off `𝒞`, whose constant
+solution stays at a positive distance from `𝒞`. -/
+theorem exists_solution_infDist_pos {b c : ℝ} (hc : 0 < c) (hcb : c < b) {U : Set (Fin 4 → ℝ)}
+    (hU : U ∈ 𝓝ˢ countingSet) :
+    ∃ p : ℝ → Fin 4 → ℝ,
+      (∀ t, IsInterior (p t) ∧ HasDerivAt p (adaptiveDynamics (b - c) (-c) b 0 (p t)) t) ∧
+        (∀ t, p t ∈ U) ∧ ∃ δ > 0, ∀ t, δ ≤ Metric.infDist (p t) countingSet := by
+  have hbc : 0 < b + c := by linarith
+  have hs0 : 0 < c / (b + c) := div_pos hc hbc
+  have hs1 : c / (b + c) < 1 / 2 := by
+    rw [div_lt_iff₀ hbc]
+    linarith
+  have h0int : IsInterior (restPoint b c 0) := by
+    intro i
+    fin_cases i
+    · change 1 / 2 + c / (b + c) + (b - c) * 0 ∈ Ioo (0 : ℝ) 1
+      constructor <;> linarith
+    · change 1 / 2 + b * 0 ∈ Ioo (0 : ℝ) 1
+      constructor <;> linarith
+    · change 1 / 2 - c * 0 ∈ Ioo (0 : ℝ) 1
+      constructor <;> linarith
+    · change 1 / 2 - c / (b + c) ∈ Ioo (0 : ℝ) 1
+      constructor <;> linarith
+  have h0C : restPoint b c 0 ∈ countingSet := by
+    refine ⟨isStrategy_of_isInterior h0int, ?_⟩
+    change 1 / 2 + b * 0 = 1 / 2 - c * 0
+    ring
+  have hU0 : U ∈ 𝓝 (restPoint b c 0) := mem_nhdsSet_iff_forall.1 hU _ h0C
+  have hev : ∀ᶠ η in 𝓝 (0 : ℝ), restPoint b c η ∈ U ∩ {p | IsInterior p} :=
+    (continuous_restPoint b c).continuousAt.preimage_mem_nhds
+      (inter_mem hU0 (isOpen_setOf_isInterior.mem_nhds h0int))
+  obtain ⟨η, ⟨hηU, hηint⟩, hηpos⟩ :=
+    ((hev.filter_mono nhdsWithin_le_nhds).and (self_mem_nhdsWithin (s := Ioi (0 : ℝ)))).exists
+  have hrest : adaptiveDynamics (b - c) (-c) b 0 (restPoint b c η) = 0 := by
+    funext k
+    have hr := denominatorFactor_ne_zero hηint
+    have hl := (one_sub_add_pos hηint).ne'
+    have := commonDenominator_mul_adaptiveDynamics (b := b) (c := c) hηint k
+    rw [rescaledField_restPoint hbc.ne'] at this
+    exact (mul_eq_zero.mp this).resolve_left (commonDenominator_pos hηint).ne'
+  have hnot : restPoint b c η ∉ countingSet := by
+    rintro ⟨-, h12⟩
+    change 1 / 2 + b * η = 1 / 2 - c * η at h12
+    have hη : 0 < η := hηpos
+    nlinarith
+  refine ⟨fun _ => restPoint b c η, fun t => ⟨hηint, ?_⟩, fun t => hηU,
+    Metric.infDist (restPoint b c η) countingSet,
+    (isClosed_countingSet.notMem_iff_infDist_pos ⟨_, h0C⟩).1 hnot, fun t => le_rfl⟩
+  rw [hrest]
+  exact hasDerivAt_const t _
+
+/-! ### The ergodic chain -/
+
+/- For interior strategies the outcome chain is primitive, has exactly one stationary
+distribution, and the long-run payoff is the payoff of that distribution. -/
+theorem stationary_of_isInterior (R S T P : ℝ) {p p' : Fin 4 → ℝ} (hp : IsInterior p)
+    (hp' : IsInterior p') :
+    (markovMatrix p p').IsPrimitive ∧ (∃! v, IsStationary (markovMatrix p p') v) ∧
+      ∀ v, IsStationary (markovMatrix p p') v →
+        longRunPayoff R S T P p p' = v ⬝ᵥ payoffX R S T P := by
+  refine ⟨markovMatrix_isPrimitive hp hp', existsUnique_isStationary hp hp', fun v hv => ?_⟩
+  obtain ⟨w, -, hw⟩ := existsUnique_isStationary hp hp'
+  have h1 := hw v hv
+  have h2 := hw _ (isStationary_stationaryVector (isStrategy_of_isInterior hp)
+    (isStrategy_of_isInterior hp'))
+  rw [longRunPayoff, h2, h1]
+
+/-! ### The page's statement -/
+
+/-- **Counting strategies and time reversal in memory-one adaptive dynamics.** Let `b > c > 0`.
+Write `A = longRunPayoff R S T P` for the long-run payoff and `ṗ = adaptiveDynamics R S T P p` for
+the adaptive dynamics of memory-one strategies `p = (p_CC, p_CD, p_DC, p_DD)` (`p 0, …, p 3`). A
+solution on a set `I ⊆ ℝ` of times is a curve `p` with `p(t) ∈ (0, 1)⁴` (`IsInterior`) and
+derivative `ṗ(t)` at every `t ∈ I`. Let `𝒞 = {p ∈ [0, 1]⁴ | p_CD = p_DC}` (`countingSet`),
+`d = p_CD - p_DC`, `r(p)` the polynomial of the source's Eq. (16) (`denominatorFactor`),
+`D(p) = (1 - p_CD + p_DC) r(p)²` (`commonDenominator`), `F` the polynomial vector field
+`fᵢ (b gᵢ + c hᵢ)` of the source's Eqs. (17)–(18) (`rescaledField b c`), and
+`p̃ = (1 - p_DD, 1 - p_DC, 1 - p_CD, 1 - p_CC)` (`dualStrategy`).
+
+0. For all payoffs and `p, p' ∈ (0, 1)⁴`, the outcome chain `M(p, p')` (`markovMatrix`) is
+   primitive and has exactly one stationary distribution `v`, and `A(p, p') = v · (R, S, T, P)`.
+1. *Invariance in every game.* For all payoffs `R, S, T, P` and every solution on a preconnected
+   set `I` (an interval), if `p(t₀) ∈ 𝒞` for some `t₀ ∈ I` then `p(t) ∈ 𝒞` for all `t ∈ I`. Every
+   solution in `ℝ⁴` of the rescaled system `ṗ = F(p)` on such an `I` likewise keeps `p_CD = p_DC`
+   once it holds at one time.
+2. *The equation for `d`* in the donation game `(R, S, T, P) = (b - c, -c, b, 0)`: for
+   `p ∈ (0, 1)⁴`, `D(p) > 0`, `D(p) ṗ = F(p)`, `Φ(p) = -p_DD (1 - p_DD + p_CC) (1 - p_CC) / D(p)`
+   is negative, and `ḋ = Φ(p) (b - c) (1 - p_CD + p_DC) d (p_CC - p_CD - p_DC + p_DD)`.
+3. *The sign of the change of `|d|`.* Along every solution of the donation game, at every time `t`
+   with `d(t) ≠ 0`, `|d|` has a derivative `r` at `t`; `r < 0` exactly when
+   `p_CC + p_DD > p_CD + p_DC`, and `r > 0` exactly when `p_CC + p_DD < p_CD + p_DC`.
+4. *`𝒞` is not a local attractor.* For every neighbourhood `U` of `𝒞` there is a solution of the
+   donation game on all of `ℝ` that stays in `U` and at distance at least some `δ > 0` from `𝒞`.
+5. *Memory-n strategies.* For all `n`, all payoffs and every sequence `s` of `n` moves, every
+   solution `p` of the memory-`(n + 1)` adaptive dynamics (`MemoryNAdaptiveDynamics`) on a
+   preconnected set `I`, with all coordinates in `(0, 1)`, that has
+   `p_(C s; D s) = p_(D s; C s)` (`historyCD s`, `historyDC s`) at one time of `I` has it at every
+   time of `I`.
+6. *Time reversal.* For all payoffs with `R + P = S + T` and every solution `p` on a set `I`,
+   `t ↦ p̃(-t)` is a solution on `-I` (on `(-b', -a')` when `I = (a', b')`); and if
+   `p ∈ (0, 1)⁴` is a critical point, `ṗ = 0`, then so is `p̃`.
+7. *The involution.* For all `p ∈ ℝ⁴`, `p̃̃ = p`; `p̃ ∈ [0, 1]⁴` if `p ∈ [0, 1]⁴`; `p̃ = p`
+   exactly when `p_CC + p_DD = 1` and `p_CD + p_DC = 1`; the midpoint `(p + p̃) / 2` lies on that
+   plane and `p - p̃` is orthogonal to every vector `v` with `v_CC + v_DD = 0` and
+   `v_CD + v_DC = 0`: `p ↦ p̃` is the reflection through the plane.
+8. *Limit sets.* For every curve `p : ℝ → ℝ⁴`, `p ↦ p̃` maps the forward limit set of `p`, its
+   cluster points as `t → ∞`, onto the backward limit set of `t ↦ p̃(-t)`, its cluster points as
+   `t → -∞`, and the backward limit set of `p` onto the forward limit set of `t ↦ p̃(-t)`.
+
+Source: P. LaPorte, C. Hilbe and M. A. Nowak, "Adaptive dynamics of memory-one strategies in the
+repeated donation game", PLoS Comput. Biol. 19 (2023), e1010987: Eqs. (4)–(6) with the paragraph
+before Eq. (5) (item 0, which the source states); in Methods, Proposition 1 with Eqs. (19)–(21)
+and the paragraph after its proof (items 1–4 in the donation game), Proposition 6 (item 1 in
+every game), Eqs. (15)–(18) (the system `F`, which the source writes for the dynamics multiplied by
+`D`, stated positive in the interior; the printed `g₄` should read `g₁(1 - w, 1 - z, 1 - y, 1 - x)`,
+the form used here), Proposition 7 (item 5), and Proposition 2, Eq. (22) and the paragraph after
+it (items 6–8). Derived here: the uniqueness argument behind items 1 and 5, the factorization of
+`ṗ_CD - ṗ_DC` in every game, and the rest points off `𝒞` near `𝒞` behind item 4, where the
+source notes the sign of `ḋ`. -/
+theorem memoryOne_adaptiveDynamics_counting_timeReversal {b c : ℝ} (hc : 0 < c) (hcb : c < b) :
+    (∀ (R S T P : ℝ) (p p' : Fin 4 → ℝ), IsInterior p → IsInterior p' →
+      (markovMatrix p p').IsPrimitive ∧ (∃! v, IsStationary (markovMatrix p p') v) ∧
+        ∀ v, IsStationary (markovMatrix p p') v →
+          longRunPayoff R S T P p p' = v ⬝ᵥ payoffX R S T P) ∧
+    (∀ (R S T P : ℝ) (I : Set ℝ) (p : ℝ → Fin 4 → ℝ), IsPreconnected I →
+      (∀ t ∈ I, IsInterior (p t) ∧ HasDerivAt p (adaptiveDynamics R S T P (p t)) t) →
+        ∀ t₀ ∈ I, p t₀ ∈ countingSet → ∀ t ∈ I, p t ∈ countingSet) ∧
+    (∀ (I : Set ℝ) (p : ℝ → Fin 4 → ℝ), IsPreconnected I →
+      (∀ t ∈ I, HasDerivAt p (rescaledField b c (p t 0) (p t 1) (p t 2) (p t 3)) t) →
+        ∀ t₀ ∈ I, p t₀ 1 = p t₀ 2 → ∀ t ∈ I, p t 1 = p t 2) ∧
+    (∀ q : Fin 4 → ℝ, IsInterior q →
+      0 < commonDenominator q ∧
+      (∀ k, commonDenominator q * adaptiveDynamics (b - c) (-c) b 0 q k =
+        rescaledField b c (q 0) (q 1) (q 2) (q 3) k) ∧
+      -(q 3 * (1 - q 3 + q 0) * (1 - q 0)) / commonDenominator q < 0 ∧
+      adaptiveDynamics (b - c) (-c) b 0 q 1 - adaptiveDynamics (b - c) (-c) b 0 q 2 =
+        -(q 3 * (1 - q 3 + q 0) * (1 - q 0)) / commonDenominator q * (b - c) *
+          (1 - q 1 + q 2) * (q 1 - q 2) * (q 0 - q 1 - q 2 + q 3)) ∧
+    (∀ (I : Set ℝ) (p : ℝ → Fin 4 → ℝ),
+      (∀ t ∈ I, IsInterior (p t) ∧ HasDerivAt p (adaptiveDynamics (b - c) (-c) b 0 (p t)) t) →
+        ∀ t ∈ I, p t 1 ≠ p t 2 → ∃ r, HasDerivAt (fun s => |p s 1 - p s 2|) r t ∧
+          (r < 0 ↔ p t 1 + p t 2 < p t 0 + p t 3) ∧ (0 < r ↔ p t 0 + p t 3 < p t 1 + p t 2)) ∧
+    (∀ U ∈ 𝓝ˢ countingSet, ∃ p : ℝ → Fin 4 → ℝ,
+      (∀ t, IsInterior (p t) ∧ HasDerivAt p (adaptiveDynamics (b - c) (-c) b 0 (p t)) t) ∧
+        (∀ t, p t ∈ U) ∧ ∃ δ > 0, ∀ t, δ ≤ Metric.infDist (p t) countingSet) ∧
+    (∀ (n : ℕ) (R S T P : ℝ) (s : Fin n → Bool) (I : Set ℝ)
+      (p : ℝ → MemoryNAdaptiveDynamics.History n → ℝ), IsPreconnected I →
+      (∀ t ∈ I, MemoryNAdaptiveDynamics.IsInterior (p t) ∧
+        HasDerivAt p (MemoryNAdaptiveDynamics.adaptiveDynamics R S T P (p t)) t) →
+      ∀ t₀ ∈ I, p t₀ (MemoryNAdaptiveDynamics.historyCD s) =
+          p t₀ (MemoryNAdaptiveDynamics.historyDC s) →
+        ∀ t ∈ I, p t (MemoryNAdaptiveDynamics.historyCD s) =
+          p t (MemoryNAdaptiveDynamics.historyDC s)) ∧
+    (∀ R S T P : ℝ, R + P = S + T →
+      (∀ (I : Set ℝ) (p : ℝ → Fin 4 → ℝ),
+        (∀ t ∈ I, IsInterior (p t) ∧ HasDerivAt p (adaptiveDynamics R S T P (p t)) t) →
+          ∀ t ∈ -I, IsInterior (dualStrategy (p (-t))) ∧
+            HasDerivAt (fun s => dualStrategy (p (-s)))
+              (adaptiveDynamics R S T P (dualStrategy (p (-t)))) t) ∧
+      ∀ q : Fin 4 → ℝ, IsInterior q → adaptiveDynamics R S T P q = 0 →
+        adaptiveDynamics R S T P (dualStrategy q) = 0) ∧
+    (∀ p : Fin 4 → ℝ, dualStrategy (dualStrategy p) = p ∧
+      (IsStrategy p → IsStrategy (dualStrategy p)) ∧
+      (dualStrategy p = p ↔ p 0 + p 3 = 1 ∧ p 1 + p 2 = 1) ∧
+      ((1 / 2 : ℝ) • (p + dualStrategy p)) 0 + ((1 / 2 : ℝ) • (p + dualStrategy p)) 3 = 1 ∧
+      ((1 / 2 : ℝ) • (p + dualStrategy p)) 1 + ((1 / 2 : ℝ) • (p + dualStrategy p)) 2 = 1 ∧
+      ∀ v : Fin 4 → ℝ, v 0 + v 3 = 0 → v 1 + v 2 = 0 → (p - dualStrategy p) ⬝ᵥ v = 0) ∧
+    ∀ p : ℝ → Fin 4 → ℝ,
+      dualStrategy '' {x | MapClusterPt x atTop p} =
+          {y | MapClusterPt y atBot fun t => dualStrategy (p (-t))} ∧
+        dualStrategy '' {x | MapClusterPt x atBot p} =
+          {y | MapClusterPt y atTop fun t => dualStrategy (p (-t))} := by
+  refine ⟨fun R S T P p p' hp hp' => stationary_of_isInterior R S T P hp hp',
+    fun R S T P I p hI hp t₀ ht₀ h0 t ht =>
+      ⟨isStrategy_of_isInterior (hp t ht).1, eq_of_isSolution hI hp ht₀ h0.2 t ht⟩,
+    fun I p hI hp t₀ ht₀ h0 => eq_of_isSolution_rescaled hI hp ht₀ h0,
+    fun q hq => ⟨commonDenominator_pos hq, commonDenominator_mul_adaptiveDynamics hq,
+      countingRate_neg hq, adaptiveDynamics_one_sub_two_donation hq⟩,
+    fun I p hp t ht hd => hasDerivAt_abs_sub_donation hcb hp ht hd,
+    fun U hU => exists_solution_infDist_pos hc hcb hU,
+    fun n R S T P s I p hI hp t₀ ht₀ h0 => MemoryNAdaptiveDynamics.eq_of_isSolution s hI hp ht₀ h0,
+    fun R S T P h => ⟨fun I p hp => isSolution_dual h hp,
+      fun q hq h0 => adaptiveDynamics_dual_eq_zero h hq h0⟩,
+    fun p => ⟨dualStrategy_dualStrategy p, isStrategy_dual, dualStrategy_eq_self_iff p,
+      dualStrategy_reflection p⟩,
+    image_dual_forwardLimit⟩
+
+end Domains.Biology.Ecology.MemoryOneAdaptiveDynamics
