@@ -24,7 +24,7 @@ that is normal in base two.
 
 The word-frequency theorem is the binary case of Émile Borel's
 *Les probabilités dénombrables et leurs applications arithmétiques* (1909).
-The strong-law proof and digit-expansion argument are adapted from this repository's
+The strong-law proof and digit-expansion argument are adapted from the Formal-Math repository's
 `FormalizedPapers/NumberTheory/BergelsonDownarowicz2025/NormalProducts/NormalProducts.lean`.
 See Vitaly Bergelson and Tomasz Downarowicz,
 *On preservation of normality and determinism under arithmetic operations*

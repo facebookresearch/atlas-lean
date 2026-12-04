@@ -17,7 +17,7 @@ public import Mathlib.NumberTheory.Divisors
 For a natural number at least two, the maximum of its proper divisors is the
 quotient by its least prime factor.
 
-The proofs are adapted from the repository's formalization of Omkar Baraskar
+The proofs are adapted from the Formal-Math repository's formalization of Omkar Baraskar
 and Ingrid Vukusic, “Bounds for Sets of Remainders,” Journal of Integer
 Sequences 29 (2026), Article 26.1.4.
 -/

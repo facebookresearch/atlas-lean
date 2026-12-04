@@ -20,7 +20,7 @@ import Mathlib.RingTheory.Int.Basic
 /-!
 # Perron, Pisot, Salem and anti-Pisot numbers
 
-The trinomial proof is adapted from the repository's formalization of Lenny Jones,
+The trinomial proof is adapted from the Formal-Math repository's formalization of Lenny Jones,
 *Monogenic strictly-Perron polynomials* (2025), arXiv:2508.18946v1.
 -/
 
@@ -164,8 +164,9 @@ private theorem aeval_inv_of_unit_circle_root {x : ℝ} (hx : IsIntegral ℤ x) 
   rw [heq, map_mul, aeval_C, mul_eq_zero] at hev
   exact hev.resolve_right hc
 
-/-- The Salem condition is equivalent to having even degree at least four, the inverse as a
-conjugate, and every conjugate other than the number and its inverse on the unit circle. -/
+/-- The Salem condition is equivalent to being a real algebraic integer greater than
+one with even degree at least four, the inverse as a conjugate, and every conjugate
+other than the number and its inverse on the unit circle. -/
 theorem isSalemNumber_iff (x : ℝ) :
     IsSalemNumber x ↔ IsIntegral ℤ x ∧ 1 < x ∧
       Even (minpoly ℤ x).natDegree ∧ 4 ≤ (minpoly ℤ x).natDegree ∧

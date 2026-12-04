@@ -13,7 +13,7 @@ public import MathlibExt.GameTheory.FairDivision.Indivisible
 /-!
 # Weighted envy-freeness for indivisible goods
 
-Weighted envy-freeness with two adjustment parameters is promoted from this repository's
+Weighted envy-freeness with two adjustment parameters is promoted from the Formal-Math repository's
 FormalizedPapers formalization of Chakraborty, Segal-Halevi and Suksompong,
 *Weighted fairness notions for indivisible items revisited*, Definition 3.1.
 -/

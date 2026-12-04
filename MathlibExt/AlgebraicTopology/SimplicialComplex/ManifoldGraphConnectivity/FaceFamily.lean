@@ -13,7 +13,7 @@ import Mathlib.Combinatorics.SimpleGraph.Matching
 /-!
 # Face families in the proof of the manifold graph bound
 
-Private lemmas promoted from this repository's FormalizedPapers formalization of Anders Björner
+Private lemmas promoted from the Formal-Math repository's FormalizedPapers formalization of Anders Björner
 and Kathrin Vorwerk, *On the connectivity of manifold graphs*, arXiv:1207.5381v3. The copied
 induction uses downward-closed face families with the empty face included. The public interface
 uses Mathlib complexes.

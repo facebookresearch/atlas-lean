@@ -14,7 +14,7 @@ import Mathlib.NumberTheory.LSeries.WeakPNT
 /-!
 # Exponential bound for the interval lcm
 
-An all-indices form of Hanson's exponential bound on the interval lcm,
+An all-indices form, with a constant, of Hanson's exponential bound on the interval lcm,
 deduced from the prime number theorem via `Nat.tendsto_log_lcmUpto_div_atTop`.
 -/
 

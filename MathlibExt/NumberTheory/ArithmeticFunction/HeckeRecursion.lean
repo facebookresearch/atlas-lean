@@ -21,7 +21,7 @@ A normalized arithmetic function satisfying the Hecke recursion at every prime i
 multiplicative. If the correction factors come from a multiplicative monoid homomorphism,
 the product at arbitrary positive arguments is a sum over their common divisors.
 
-The proofs are adapted from the repository's formalization of Nicolas Templier,
+The proofs are adapted from the Formal-Math repository's formalization of Nicolas Templier,
 *Large values of modular forms* (2013), arXiv:1207.6134v4.
 -/
 
@@ -168,7 +168,8 @@ private lemma heckeCoefficientSum_cross_mul {A : ArithmeticFunction ℂ} (D : �
   ring
 
 /-- For completely multiplicative correction factors in the Hecke recursion, the product
-`A m * A n` at positive arguments is a weighted sum over the divisors of `m.gcd n`. -/
+`A m * A n` at positive arguments is the weighted sum
+`∑ d ∈ (m.gcd n).divisors, D d * A (m * n / d ^ 2)` over the divisors of `m.gcd n`. -/
 public theorem apply_mul_apply_eq_sum_divisors_gcd_of_hecke_recursion {A : ArithmeticFunction ℂ} (D : ℕ →* ℂ)
     (h1 : A 1 = 1) (hrec : ∀ q : ℕ, q.Prime → ∀ n : ℕ,
       A (q * n) = A q * A n - if q ∣ n then D q * A (n / q) else 0)

@@ -17,7 +17,7 @@ import all MathlibExt.AlgebraicTopology.SimplicialComplex.ManifoldGraphConnectiv
 /-!
 # Vertex connectivity of a normal simplicial pseudomanifold
 
-The rank-two connectivity lemmas and Theorem 1.1, promoted from this repository's
+The rank-two connectivity lemmas and Theorem 1.1, promoted from the Formal-Math repository's
 FormalizedPapers formalization of Anders Björner and Kathrin Vorwerk,
 *On the connectivity of manifold graphs*, arXiv:1207.5381v3.
 
@@ -911,7 +911,7 @@ end PreAbstractSimplicialComplex
 
 namespace AbstractSimplicialComplex
 
-/-- **Björner–Vorwerk, Theorem 1.1.** The graph of a `d`-dimensional normal simplicial
+/-- **Björner–Vorwerk, Theorem 1.1.** For a finite vertex type, the graph of a `d`-dimensional normal simplicial
 pseudomanifold is `(2 * d - b)`-vertex-connected, where `b` is its banner number.
 The subtraction is on natural numbers, so the dimension-zero bound is zero. -/
 theorem oneSkeleton_isVertexConnected {V : Type*} [Fintype V] [DecidableEq V]

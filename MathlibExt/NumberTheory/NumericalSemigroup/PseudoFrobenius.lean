@@ -16,7 +16,7 @@ public import MathlibExt.NumberTheory.NumericalSemigroup.Basic
 A proper numerical semigroup is almost symmetric exactly when reflection about its Frobenius
 number preserves every pseudo-Frobenius number below the Frobenius number.
 
-Adapted from the repository's formalization of Hirokatsu Nari,
+Adapted from the Formal-Math repository's formalization of Hirokatsu Nari,
 *Symmetries on almost symmetric numerical semigroups* (2011), arXiv:1111.6211,
 Proposition-Definition 2.3(2) and the reflection form of Theorem 2.4 (1) iff (3).
 -/

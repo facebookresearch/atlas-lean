@@ -16,7 +16,7 @@ public import Mathlib.NumberTheory.LegendreSymbol.JacobiSymbol
 
 The Jacobi symbol with a fixed positive denominator gives a quadratic Dirichlet character.
 
-The construction is adapted from the repository's formalization of Leo Goldmakher and Youness Lamzouri,
+The construction is adapted from the Formal-Math repository's formalization of Leo Goldmakher and Youness Lamzouri,
 *Large even order character sums*, arXiv:1205.3525v2 (2012).
 -/
 

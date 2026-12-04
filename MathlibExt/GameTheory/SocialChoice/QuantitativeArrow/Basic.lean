@@ -63,18 +63,21 @@ def TransitiveOutcome {k : ℕ} (o : SocialOutcome k) : Prop :=
 def TransitiveConstitution {k n : ℕ} (F : Constitution k n) : Prop :=
   ∀ x : Profile k n, TransitiveOutcome (F x)
 
-/-- Finite product-law probability of an event, for the supplied ranking atom weights. -/
+/-- Finite product-law weighted sum for an event, for the supplied ranking atom weights
+(a probability when `μ` is a probability vector). -/
 noncomputable def profileProbability {k n : ℕ} (μ : Ranking k → ℝ)
     (E : Profile k n → Prop) : ℝ := by
   classical
   exact ∑ x : Profile k n, if E x then ∏ i : Fin n, μ (x i) else 0
 
-/-- Probability of a nontransitive social outcome under the product voting law. -/
+/-- Weighted sum (a probability when `μ` is a probability vector) of a nontransitive
+social outcome under the product voting law. -/
 noncomputable def paradoxProbability {k n : ℕ} (μ : Ranking k → ℝ)
     (F : Constitution k n) : ℝ :=
   profileProbability μ (fun x => ¬ TransitiveOutcome (F x))
 
-/-- Probability that two constitutions disagree on at least one pair. -/
+/-- Weighted sum (a probability when `μ` is a probability vector) that two
+constitutions disagree on at least one pair. -/
 noncomputable def constitutionDistance {k n : ℕ} (μ : Ranking k → ℝ)
     (F G : Constitution k n) : ℝ :=
   profileProbability μ (fun x => F x ≠ G x)

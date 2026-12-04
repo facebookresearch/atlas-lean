@@ -106,7 +106,8 @@ private theorem casoratian_step (n : ℕ) :
   unfold casoratianValue
   linear_combination a (n + 1) * hB - b (n + 1) * hA
 
-/-- The Casoratian of the two Apéry sequences at two consecutive indices. -/
+/-- The Casoratian of the two Apéry sequences at two consecutive indices:
+`a n * b (n + 1) - a (n + 1) * b n = 6 / (n + 1) ^ 3`. -/
 theorem casoratian (n : ℕ) :
     a n * b (n + 1) - a (n + 1) * b n = 6 / ((n : ℝ) + 1) ^ 3 := by
   change casoratianValue n = _
@@ -473,7 +474,8 @@ private theorem partial_le (n m : ℕ) (hn : 1 ≤ n) :
         congr 1
         ring
 
-/-- An upper bound on the error of the Apéry approximants. -/
+/-- For `1 ≤ n`, an upper bound on the error of the Apéry approximants:
+`ζ₃ - b n / a n ≤ 6 / (a n * a (n + 1) * (n + 1))`. -/
 theorem zeta_three_sub_b_div_a_le (n : ℕ) (hn : 1 ≤ n) :
     ζ₃ - b n / a n ≤ 6 / ((a n * a (n + 1)) * ((n : ℝ) + 1)) := by
   have hlim : Tendsto (fun m => b (n + m) / a (n + m) - b n / a n) atTop

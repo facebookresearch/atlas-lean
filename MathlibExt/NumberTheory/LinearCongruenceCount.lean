@@ -147,8 +147,9 @@ private lemma eb_mem_range {d m : ℕ} [NeZero d]
 
 namespace ZMod
 
-/-- If `e ∣ d`, `e ∣ a i` and `e = ∑ i, a i u i` in `ℤ/d`, then for every `b : ℤ/(d/e)` the congruence
-`∑ i, a i x i = e b` in `ℤ/d` has exactly `e · d^(m-1)` solutions. -/
+/-- For `2 ≤ d` and `0 < m`, if `e ∣ d`, `e ∣ a i` and `e = ∑ i, a i u i` in `ℤ/d`,
+then for every `b : ℤ/(d/e)` the congruence `∑ i, a i x i = e b` in `ℤ/d` has
+exactly `e · d^(m-1)` solutions. -/
 theorem card_filter_sum_mul_eq_mul_val {d m : ℕ} [NeZero d] (hd : 2 ≤ d) (hm : 0 < m)
     (a : Fin m → ℤ) (e : ℕ)
     (he_pos : 0 < e)

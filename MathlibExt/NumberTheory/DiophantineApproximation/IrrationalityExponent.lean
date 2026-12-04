@@ -18,7 +18,7 @@ many distinct rational approximations with error strictly less than the reciproc
 denominator to that power. We relate this definition to `LiouvilleWith` and give a criterion for
 computing the exponent from a sequence of logarithmic denominator and error estimates.
 
-The definition and sequence proof are adapted from the repository's formalization of Daniel
+The definition and sequence proof are adapted from the Formal-Math repository's formalization of Daniel
 Duverney, Takeshi Kurosawa, and Iekata Shiokawa, *Irrationality exponents of generalized Hone
 series* (2020), [arXiv:2001.00297](https://arxiv.org/abs/2001.00297). The definition follows
 (1.1), and the sequence criterion is an auxiliary result used in the formalized proof.

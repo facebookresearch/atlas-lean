@@ -20,7 +20,7 @@ import Mathlib.Tactic.Linarith.Frontend
 # Squarefree values of linear forms at primes
 
 For positive coprime natural numbers `A` and `B`, infinitely many primes `p` make
-`A * p + B` squarefree. The proof is adapted from the repository's formalization of
+`A * p + B` squarefree. The proof is adapted from the Formal-Math repository's formalization of
 Lenny Jones, *Monogenic strictly-Perron polynomials* (2025), arXiv:2508.18946v1.
 
 The proof bounds the primes excluded by small prime squares using the prime number

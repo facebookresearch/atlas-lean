@@ -32,8 +32,11 @@ For coprime integers `a`, `b`, let `x` be the representative of `a⁻¹ mod b` i
 
 namespace Int
 
-/-- If `gcd a b = 1` and `x`, `y` are the reduced inverses of `a` modulo `b` and of `b` modulo `a`
-(with the sign and unit conventions of the hypotheses), then `a * x + b * y = 1 + a * b`. -/
+/-- If `gcd a b = 1` and `x`, `y` are the reduced inverses of `a` modulo `b` and of `b` modulo `a`,
+then `a * x + b * y = 1 + a * b`. The representatives are those of the hypotheses: for
+`b ≥ 2`, `1 ≤ x ≤ b - 1` with `a * x ≡ 1 [ZMOD b]`; for `b ≤ -2`, `b + 1 ≤ x ≤ -1`;
+for `b = 1`, `x = 1` if `1 ≤ a` and `x = 0` if `a ≤ -1`; for `b = -1`, `x = 0` if
+`1 ≤ a` and `x = -1` if `a ≤ -1`, and symmetrically for `y`. -/
 theorem mul_add_mul_eq_one_add_mul_of_modular_inverses (a b x y : ℤ) (hcop : Int.gcd a b = 1)
     (hx :
       (2 ≤ b ∧ 1 ≤ x ∧ x ≤ b - 1 ∧ a * x ≡ 1 [ZMOD b]) ∨

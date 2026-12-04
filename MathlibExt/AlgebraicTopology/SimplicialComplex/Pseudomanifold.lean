@@ -15,7 +15,7 @@ public import Mathlib.Combinatorics.SimpleGraph.Connectivity.Connected
 /-!
 # Links and normal simplicial pseudomanifolds
 
-Definitions and lemmas promoted from this repository's FormalizedPapers formalization of Anders Björner and
+Definitions and lemmas promoted from the Formal-Math repository's FormalizedPapers formalization of Anders Björner and
 Kathrin Vorwerk, *On the connectivity of manifold graphs*, arXiv:1207.5381v3.
 
 Rank is the number of vertices of a facet. Mathlib stores nonempty faces. Purity, facets,

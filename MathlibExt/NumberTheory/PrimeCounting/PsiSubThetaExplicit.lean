@@ -14,7 +14,7 @@ import Mathlib.Analysis.Complex.ExponentialBounds
 /-!
 # An explicit bound for the difference of the Chebyshev functions
 
-The proof is adapted from the repository's formalization of P. Dusart,
+The proof is adapted from the Formal-Math repository's formalization of P. Dusart,
 *Explicit estimates of some functions over primes* (2018),
 Ramanujan J. **45**, 227–251 (doi:10.1007/s11139-016-9839-4).
 -/
