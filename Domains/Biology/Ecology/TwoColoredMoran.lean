@@ -9,6 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import Domains.Biology.Ecology.BirthDeathMoran
+public import MathlibExt.Combinatorics.SimpleGraph.CompleteBipartite
 public import Mathlib.Combinatorics.SimpleGraph.Coloring.Vertex
 import Mathlib.Combinatorics.SimpleGraph.Bipartite
 import Mathlib.Tactic.FieldSimp
@@ -61,9 +62,10 @@ parameters gives them the same `ρ_A` and `ρ_B`.
 
 Undocumented parts of the statement: `NodeColor`, `colorFitness`, `zetaGreen`, `zetaRed`,
 `fixationFormula`, `biregularFixation`, `bipartiteColoring` (Mathlib's
-`CompleteBipartiteGraph.bicoloring`, with `false` read as green and `true` as red), and a
-`DecidableRel` instance for the adjacency of `completeBipartiteGraph`, which Mathlib does not
-provide, scoped to this namespace. Supporting public results: `card_green_add_card_red`,
+`CompleteBipartiteGraph.bicoloring`, with `false` read as green and `true` as red). The comparison
+with `K_{N/2,N/2}` uses `MathlibExt.Combinatorics.SimpleGraph.CompleteBipartite` for the decidable
+adjacency, the degrees and the connectivity of complete bipartite graphs. Supporting public
+results: `card_green_add_card_red`,
 `sum_colorFitness` and `prod_colorFitness` (counting nodes by color), and, on a connected graph with
 a proper coloring, green nodes of degree `k_G`, red nodes of degree `k_R` and positive fitness
 values, `fixationProbFrom_eq_prod` (the fixation probability from any mutant set, when
@@ -118,11 +120,6 @@ noncomputable def fixationFormula (aG aR bG bR : ℝ) (NG NR kG kR : ℕ) : ℝ 
 -- otherwise, with Lean's convention `x / 0 = 0`.
 noncomputable def biregularFixation (aG aR bG bR : ℝ) (NG NR kG kR : ℕ) : ℝ :=
   if aG * aR = bG * bR then 1 / ((NG : ℝ) + NR) else fixationFormula aG aR bG bR NG NR kG kR
-
--- Adjacency in a complete bipartite graph is decidable (Mathlib has no instance for it); scoped to
--- this namespace.
-scoped instance (W₁ W₂ : Type*) : DecidableRel (completeBipartiteGraph W₁ W₂).Adj :=
-  fun v w => inferInstanceAs (Decidable (v.isLeft ∧ w.isRight ∨ v.isRight ∧ w.isLeft))
 
 -- The proper two-coloring of the complete bipartite graph `K_{m,n}` with green left part and red
 -- right part: Mathlib's `CompleteBipartiteGraph.bicoloring`, with `false` read as green and `true`
@@ -588,43 +585,7 @@ section CompleteBipartite
 
 variable (n : ℕ)
 
--- `K_{n,n}` is regular of degree `n`, connected for `n > 0`, and its coloring has `n` nodes of
--- each color.
-private theorem degree_inl (i : Fin n) :
-    (completeBipartiteGraph (Fin n) (Fin n)).degree (Sum.inl i) = n := by
-  rw [← SimpleGraph.card_neighborFinset_eq_degree]
-  have : (completeBipartiteGraph (Fin n) (Fin n)).neighborFinset (Sum.inl i) =
-      univ.map Function.Embedding.inr := by
-    ext w
-    cases w <;> simp
-  rw [this, card_map, card_univ, Fintype.card_fin]
-
-private theorem degree_inr (j : Fin n) :
-    (completeBipartiteGraph (Fin n) (Fin n)).degree (Sum.inr j) = n := by
-  rw [← SimpleGraph.card_neighborFinset_eq_degree]
-  have : (completeBipartiteGraph (Fin n) (Fin n)).neighborFinset (Sum.inr j) =
-      univ.map Function.Embedding.inl := by
-    ext w
-    cases w <;> simp
-  rw [this, card_map, card_univ, Fintype.card_fin]
-
-private theorem connected_completeBipartiteGraph (hn : 0 < n) :
-    (completeBipartiteGraph (Fin n) (Fin n)).Connected := by
-  have h0 (v : Fin n ⊕ Fin n) :
-      (completeBipartiteGraph (Fin n) (Fin n)).Reachable v (Sum.inl ⟨0, hn⟩) := by
-    rcases v with i | j
-    · have h1 : (completeBipartiteGraph (Fin n) (Fin n)).Adj (Sum.inl i) (Sum.inr ⟨0, hn⟩) := by
-        simp
-      have h2 :
-          (completeBipartiteGraph (Fin n) (Fin n)).Adj (Sum.inr ⟨0, hn⟩) (Sum.inl ⟨0, hn⟩) := by
-        simp
-      exact h1.reachable.trans h2.reachable
-    · have h1 : (completeBipartiteGraph (Fin n) (Fin n)).Adj (Sum.inr j) (Sum.inl ⟨0, hn⟩) := by
-        simp
-      exact h1.reachable
-  have : Nonempty (Fin n ⊕ Fin n) := ⟨Sum.inl ⟨0, hn⟩⟩
-  exact ⟨fun u v => (h0 u).trans (h0 v).symm⟩
-
+-- The coloring of `K_{n,n}` has `n` nodes of each color.
 private theorem card_green_bipartiteColoring :
     #{v | bipartiteColoring n n v = .green} = n := by
   have : ({v | bipartiteColoring n n v = .green} : Finset (Fin n ⊕ Fin n)) =
@@ -775,17 +736,19 @@ theorem fixationProb_twoColored_biregular (hG : G.Connected) (c : G.Coloring Nod
       omega
     have hn0 : 0 < Fintype.card V / 2 := hn ▸ hNG0
     set n := Fintype.card V / 2 with hn_def
-    have hK := connected_completeBipartiteGraph n hn0
+    have : Nonempty (Fin n) := ⟨⟨0, hn0⟩⟩
+    have hK : (completeBipartiteGraph (Fin n) (Fin n)).Connected :=
+      SimpleGraph.connected_completeBipartiteGraph
     have hKG : ∀ v, bipartiteColoring n n v = .green →
         (completeBipartiteGraph (Fin n) (Fin n)).degree v = n := by
       rintro (i | j) h
-      · exact degree_inl n i
+      · rw [SimpleGraph.degree_completeBipartiteGraph_inl, Fintype.card_fin]
       · simp [bipartiteColoring_inr] at h
     have hKR : ∀ v, bipartiteColoring n n v = .red →
         (completeBipartiteGraph (Fin n) (Fin n)).degree v = n := by
       rintro (i | j) h
       · simp [bipartiteColoring_inl] at h
-      · exact degree_inr n j
+      · rw [SimpleGraph.degree_completeBipartiteGraph_inr, Fintype.card_fin]
     have hcardK : Fintype.card (Fin n ⊕ Fin n) = Fintype.card V := by
       rw [Fintype.card_sum, Fintype.card_fin, ← card_green_add_card_red c, ← hNGR, hn]
     have hdiag (xG xR yG yR : ℝ) : fixationFormula xG xR yG yR #{v | c v = .green}
