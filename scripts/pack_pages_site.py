@@ -1,26 +1,26 @@
 #!/usr/bin/env python3
-"""The GitHub Pages copy of the site, with its pages and the project map's data stored gzipped.
+"""The GitHub Pages copy of the site, with its pages and the data of the project map and the explorer stored gzipped.
 
     python scripts/pack_pages_site.py pack SITE OUT
     python scripts/pack_pages_site.py check SITE OUT
 
 GitHub Pages publishes sites of up to 1 GB. It compresses the files it sends but counts the files it stores, and
 it serves a stored `.gz` file as `application/gzip`, without `Content-Encoding`, so a browser does not inflate it
-by itself. `pack` keeps a small HTML page at each `mathlib/` and `roadmap/` address. It stores nearby pages together
-in content-addressed gzip bundles, using a dictionary of repeated HTML fragments within each bundle. Small groups
-and groups containing non-UTF-8 pages retain individual `PAGE.gz` files. scripts/pages_packing.js reads either
-representation at the original address. The explorer and the project map
-fetch the pages they show, and the map fetches its data; the script answers their fetch of a stored file with the
-inflated file, so the other pages that run either load it too, at the start of their head. The map's data under
-`dependencies/map/data/`, but its `index.json`, is stored as `FILE.gz` alone, since nothing but the map reads it.
-Every other file is copied unchanged.
+by itself. `pack` keeps a small HTML page at each `mathlib/` and `roadmap/` address. It stores nearby pages in
+content-addressed gzip bundles with a dictionary of repeated HTML fragments. Small groups, groups over the
+compressed-size cap and non-UTF-8 groups keep individual `PAGE.gz` files. scripts/pages_packing.js opens either
+representation at the original address. The explorer and the project map fetch their pages and data through it.
+The map's data under `dependencies/map/data/`, except its `index.json`, and the explorer's scope and chapter data under
+`dependencies/scopes/` and `dependencies/chapters/` are stored as `FILE.gz` alone, since only the map and the
+explorer read them, by fetch. Each `data_url` of `dependencies/index.json` that names a stored file gets `.gz`, the
+address of its stored copy, and `dependencies/wiki-links.json`, bound to the index by its SHA-256 in `index_sha256`,
+names the SHA-256 of the index so changed. Every other file is copied unchanged.
 
-`check` reconstructs each input file byte for byte: it reads the copy, inflates an individual gzip file, expands a
-bundle row, or removes the loader tag from an explorer page. For bundles it checks the digest and fragment indices,
-requires each row to be referenced exactly once, and matches the row's path and content to the original page.
-It also checks the small pages, rejects unexpected output files, and rejects plain copies of compressed-only map
-data or links to those absent addresses. docs/BLUEPRINT.md describes the GitHub Pages copy. Nothing this script
-writes is committed.
+`check` compares copies and reconstructed pages against their original bytes. It checks each bundle's digest and
+fragment indices, and requires every row to be referenced exactly once and to name its source page. It verifies
+individual gzip files, small pages, explorer loader tags, the catalog's `data_url` rewrites and the wiki-layer
+digest. It rejects unexpected files, plain copies of compressed-only data and links to their absent addresses.
+See docs/BLUEPRINT.md. Nothing this script writes is committed.
 """
 
 from __future__ import annotations
@@ -49,17 +49,26 @@ BUNDLE_BYTES = 2 * 1024 * 1024
 BUNDLE_PAGES = 32
 MAX_DOWNLOAD = 512 * 1024  # Beyond this, keep pages individually compressed instead of one large download.
 BUNDLE_REF = re.compile(rb'<script src="(?:\.\./)*javascripts/pages-packing\.js\?v=2" '
-                        rb'data-page-bundle="([0-9a-f]{64}):(0|[1-9][0-9]?)"></script>\n</body>\n</html>\n\Z')
+                        rb'data-page-bundle="([0-9a-f]{64}):(0|[1-9][0-9]?)"></script>\n\Z')
 # The pages stored gzipped; scripts/pages_packing.js applies the same rule to the explorer's fetches.
 PACKED = ("mathlib/", "roadmap/")
-# The project map's data, stored gzipped with nothing at its address: only the map reads it, by fetch, and
-# scripts/pages_packing.js applies the same rule to those fetches. The map's index.json stays as built, since the
-# pages that run the explorer preload it with a link. So does every other data file: pages link to
-# dependencies/index.json, whose entries name the explorer's files under dependencies/scopes/ and
-# dependencies/chapters/, tasks.json and publication.json are read outside the site, and the theme's bundle reads
-# search/search_index.json with XMLHttpRequest, which the script does not wrap, and posts it to its search worker.
+# The data of the project map and of the explorer, stored gzipped with nothing at its address: only the map and the
+# explorer read it, by fetch, and scripts/pages_packing.js applies the same rule to those fetches. The map's index.json
+# stays as built, since the pages that run the explorer preload it with a link. So does every other data file, but for
+# the catalog's data_url values and the wiki layer's digest of the catalog, below: pages link to
+# dependencies/index.json, the catalog that CONTRIBUTING.md publishes, for download; tasks.json and publication.json
+# are read outside the site; and the theme's bundle reads search/search_index.json with XMLHttpRequest, which the
+# script does not wrap, and posts it to its search worker.
 MAP_DATA = "dependencies/map/data/"
+DATA = (MAP_DATA, "dependencies/scopes/", "dependencies/chapters/")
 MAP_INDEX = MAP_DATA + "index.json"
+# The catalog's entries name the explorer's data by data_url, which the copy points at FILE.gz. The wiki layer names
+# the catalog's SHA-256 in index_sha256, and the explorer hides the layer unless it is that of the catalog it fetched.
+CATALOG = "dependencies/index.json"
+WIKI_LINKS = "dependencies/wiki-links.json"
+# A data_url of the catalog, with its value up to any query or fragment, and the wiki layer's digest of the catalog.
+DATA_URL = re.compile(rb'("data_url"\s*:\s*")((?:[^"\\?#]|\\.)*)')
+INDEX_SHA256 = re.compile(rb'("index_sha256"\s*:\s*")([0-9a-f]{64})"')
 # What comes before the quoted value of an attribute that a browser follows or loads: a link, a preload, a script.
 LINK = re.compile(rb"\s(?:href|src)\s*=\s*$", re.IGNORECASE)
 HEAD = b"<head>"
@@ -73,7 +82,7 @@ def is_packed(path: str) -> bool:
 
 
 def is_data(path: str) -> bool:
-    return path.startswith(MAP_DATA) and path.endswith(".json") and path != MAP_INDEX
+    return path.startswith(DATA) and path.endswith(".json") and path != MAP_INDEX
 
 
 def linked_data(path: str, page: bytes) -> set[str]:
@@ -95,6 +104,35 @@ def linked_data(path: str, page: bytes) -> set[str]:
                 found.add(name)
         at = page.find(b".json", at + 5)
     return found
+
+
+def stored_urls(catalog: bytes):
+    """The data_url values of the catalog that name a stored data file: each one's match and the file's path."""
+    for found in DATA_URL.finditer(catalog):
+        address = urlsplit(json.loads(b'"' + found.group(2) + b'"'))
+        name = unquote(address.path)
+        if not name.startswith("/"):
+            name = posixpath.join(posixpath.dirname(CATALOG), name)
+        name = posixpath.normpath(name).lstrip("/")
+        if not address.scheme and not address.netloc and is_data(name):
+            yield found, name
+
+
+def pages_catalog(catalog: bytes) -> bytes:
+    """The catalog as the copy publishes it: `.gz` after each data_url that names a stored data file, before any query
+    or fragment, and no other change."""
+    parts, at = [], 0
+    for found, _name in stored_urls(catalog):
+        parts += [catalog[at:found.end()], b".gz"]
+        at = found.end()
+    return b"".join(parts) + catalog[at:]
+
+
+def pages_wiki_links(links: bytes, catalog: bytes) -> bytes:
+    """The wiki layer as the copy publishes it: bound to the copy's catalog if it is bound to the site's."""
+    site, copy = (hashlib.sha256(data).hexdigest().encode() for data in (catalog, pages_catalog(catalog)))
+    return INDEX_SHA256.sub(lambda found: found.group(1) + (copy if found.group(2) == site else found.group(2)) + b'"',
+                            links)
 
 
 def to_root(path: str) -> str:
@@ -143,9 +181,11 @@ def bundle_path(key: str) -> str:
 def stub(path: str, page: bytes, bundle: str | None = None) -> bytes:
     """The small page that `pack` writes at the address of a page it stores gzipped.
 
-    Its note shows only if the page has not opened after two seconds, or at once without JavaScript; the loader
-    replaces it with what went wrong if opening fails. The loader comes after the note, so that a slow download of
-    the loader cannot hold back the note.
+    Its note shows only if the page has not opened after two seconds; the loader replaces it with what went wrong if
+    opening fails. The loader comes after the note, so that a slow download of the loader cannot hold back the note.
+    It leaves out the tags HTML lets a page omit and fits in one 512-byte block of the Pages archive unless its title
+    or its depth is unusually long: each page under mathlib/ and roadmap/ has one, so every byte over a block costs a
+    block per page.
     """
     found = TITLE.search(page)
     title = found.group(1).decode("utf-8", errors="replace").strip() if found else ""
@@ -153,22 +193,13 @@ def stub(path: str, page: bytes, bundle: str | None = None) -> bytes:
     attribute = f'data-page-bundle="{bundle}"' if bundle else f'data-packed-page="{stored}"'
     loader = LOADER_PATH + "?v=2"
     return (
-        "<!doctype html>\n"
-        '<html lang="en">\n'
-        "<head>\n"
-        '<meta charset="utf-8">\n'
-        '<meta name="viewport" content="width=device-width,initial-scale=1">\n'
-        '<meta name="color-scheme" content="light dark">\n'
-        f"<title>{title}</title>\n"
-        "<style>p{visibility:hidden;animation:shown 0s 2s forwards}@keyframes shown{to{visibility:visible}}</style>\n"
-        "<noscript><style>p{animation:none;visibility:visible}</style></noscript>\n"
-        "</head>\n"
-        "<body>\n"
-        "<p>This page is stored compressed, to keep the site within GitHub Pages' size limit. It opens with "
-        "JavaScript, in a browser that has DecompressionStream.</p>\n"
+        '<!doctype html><html lang="en"><meta charset="utf-8">'
+        '<meta name="viewport" content="width=device-width,initial-scale=1">'
+        '<meta name="color-scheme" content="light dark">'
+        f"<title>{title}</title>"
+        "<style>p{animation:h 2s step-end}@keyframes h{0%{visibility:hidden}}</style>"
+        "<p>This page is stored compressed: it opens with JavaScript.</p>"
         f'<script src="{to_root(path)}{loader}" {attribute}></script>\n'
-        "</body>\n"
-        "</html>\n"
     ).encode()
 
 
@@ -218,9 +249,11 @@ def pack(site: Path, out: Path) -> list[str]:
         raise ValueError("the site already contains a Pages packing asset")
     if out.exists() or out.is_symlink():
         raise ValueError(f"{out} already exists")
+    catalog = (site / CATALOG).read_bytes() if CATALOG in present else None
     packed = [0, 0, 0]
     data = [0, 0, 0]
     explorer = [0, 0, 0]
+    rewritten = [0, 0, 0, 0]
     bundles = 0
     for group in page_groups(site, files):
         key = None
@@ -256,6 +289,12 @@ def pack(site: Path, out: Path) -> list[str]:
             stored = deflate(content)
             target.with_name(target.name + ".gz").write_bytes(stored)
             data = [data[0] + 1, data[1] + len(content), data[2] + len(stored)]
+        elif catalog is not None and path in (CATALOG, WIKI_LINKS):
+            content = source.read_bytes()
+            copy = pages_catalog(content) if path == CATALOG else pages_wiki_links(content, catalog)
+            target.write_bytes(copy)
+            urls = sum(1 for _ in stored_urls(content)) if path == CATALOG else 0
+            rewritten = [rewritten[0] + 1, rewritten[1] + len(content), rewritten[2] + len(copy), rewritten[3] + urls]
         elif path.endswith(".html") and runs_explorer(path, page := source.read_bytes()):
             loaded = with_loader(path, page)
             target.write_bytes(loaded)
@@ -272,12 +311,14 @@ def pack(site: Path, out: Path) -> list[str]:
         *([f"page bundles: {bundles:,} content-addressed downloads"] if bundles else []),
         f"pages under {' and '.join(PACKED)}: {packed[0]:,} pages, {packed[1]:,} bytes, stored with their small "
         f"pages in {packed[2]:,} bytes",
-        f"the map's data under {MAP_DATA}, but its index.json: {data[0]:,} files, {data[1]:,} bytes, stored in "
-        f"{data[2]:,} bytes",
+        f"the data under {', '.join(DATA)} but the map's index.json: {data[0]:,} files, {data[1]:,} bytes, "
+        f"stored in {data[2]:,} bytes",
         f"other pages that run the explorer or the map, loading {LOADER_PATH} first: {explorer[0]:,} pages, "
         f"{explorer[1]:,} -> {explorer[2]:,} bytes",
-        f"other files, copied unchanged: {len(files) - packed[0] - data[0] - explorer[0]:,} files, "
-        f"{total_in - packed[1] - data[1] - explorer[1]:,} bytes",
+        f"{CATALOG}, with .gz after its {rewritten[3]:,} data_url values of stored files, and {WIKI_LINKS}, bound "
+        f"to it: {rewritten[0]:,} files, {rewritten[1]:,} -> {rewritten[2]:,} bytes",
+        f"other files, copied unchanged: {len(files) - packed[0] - data[0] - explorer[0] - rewritten[0]:,} files, "
+        f"{total_in - packed[1] - data[1] - explorer[1] - rewritten[1]:,} bytes",
         f"site: {len(files):,} files, {total_in:,} bytes -> {len(output_files):,} files, {total_out:,} bytes, "
         f"with {LOADER_PATH}",
     ]
@@ -329,6 +370,7 @@ def check(site: Path, out: Path) -> list[str]:
     except ValueError as error:
         return [str(error)]
     expected = {LOADER_PATH}
+    catalog = (site / CATALOG).read_bytes() if CATALOG in files else None
     for path in files:
         source, target = site / path, out / path
         content = source.read_bytes()
@@ -358,6 +400,14 @@ def check(site: Path, out: Path) -> list[str]:
                 errors.append(f"{path}: copied plain, though it is stored as {path}.gz")
         elif not target.is_file():
             errors.append(f"{path}: missing")
+        elif path == CATALOG:
+            if target.read_bytes() != pages_catalog(content):
+                errors.append(f"{path}: is not the site's file with .gz after each data_url of a stored data file")
+            errors += [f"{path}: a data_url names {name}.gz, which is not a file of the packed site"
+                       for _found, name in stored_urls(content) if not (out / f"{name}.gz").is_file()]
+        elif path == WIKI_LINKS and catalog is not None:
+            if target.read_bytes() != pages_wiki_links(content, catalog):
+                errors.append(f"{path}: is not the site's file bound to the packed {CATALOG}")
         elif runs_explorer(path, content):
             packed, tag = target.read_bytes(), loader_tag(path)
             at = content.find(HEAD) + len(HEAD)

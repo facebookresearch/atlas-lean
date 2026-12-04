@@ -9,7 +9,7 @@ the built site and the layer's `mathlib-graph` artifact of the same revision.
 Like the layer, these pages are build outputs and are never committed: they
 are about 1 GB of generated HTML. GitHub Pages, which publishes sites of up to
 1 GB, gets the full site with nearby HTML pages grouped in gzip bundles and
-with the project map's data gzipped ([BLUEPRINT.md](BLUEPRINT.md#the-github-pages-copy)).
+with the map and explorer data gzipped ([BLUEPRINT.md](BLUEPRINT.md#the-github-pages-copy)).
 
 ## What a page shows
 
