@@ -319,8 +319,7 @@ theorem qValue_zero_not_linear {lam : ℝ} (hlam : 0 < lam) (hβ : 0 < β 0) (h 
   rw [heq, h₂, inner_neg_left, ← hθ xa₁] at hlin
   linarith
 
-
-/-- **The backward sweep of LSVI-UCB computes ridge estimates.** Let $\phi$ be a feature map
+/-- **Ridge estimates and optimistic values in the sweep of LSVI-UCB.** Let $\phi$ be a feature map
 from $S \times A$ into the Euclidean space $\mathbb{R}^\iota$ of a finite type $\iota$, let
 $r_h$ ($h < H$) be rewards, $\lambda \in \mathbb{R}$, $(\beta_k)_k$ bonus multipliers and
 $\omega$ a history, $\omega(\tau, h) = (x^\tau_h, a^\tau_h)$, and let $\Lambda^k_h$,
@@ -851,10 +850,11 @@ actions at the visited states, the actions taken and the rewards (`runT`).
    equal to $(\Lambda^K_h)^{-1}$; at stage $h < H$ of episode $k < K$ it chooses the greedy action
    (`greedy`, the first maximizer in a fixed enumeration of the actions) for $Q^k_h$ at $x^k_h$;
    and a history whose actions are the ones it chooses is a run of LSVI-UCB.
-5. Its memory holds the feature vectors $\phi(x^\tau_h, b)$ of all actions $b$ at the visited
-   states, the actions $a^\tau_h$ and the rewards $r_h(x^\tau_h, a^\tau_h)$ of the episodes before
-   $K$: with the $H$ matrices of size $d \times d$ and the $H$ weight vectors of a sweep, these
-   are $Hd^2 + Hd + KH + KHnd$ numbers and $KH$ actions, together at most $3 (d^2 H + d n T)$.
+5. After $K$ episodes its memory holds, at the stages $h < H$ of the episodes $\tau < K$, the
+   feature vectors $\phi(x^\tau_h, b)$ of all actions $b$, the actions $a^\tau_h$ and the rewards
+   $r_h(x^\tau_h, a^\tau_h)$. Counting one cell per number or action, these entries, the $H$
+   matrices of size $d \times d$ and the $H$ weight vectors of a sweep take
+   $Hd^2 + Hd + KH + KHnd + KH \le 3 (d^2 H + d n T)$ cells.
 6. For all initial states $x^k_0 = \mathrm{init}(k)$ and transitions
    $x^k_{h+1} = \mathrm{env}(k, h, x^k_h, a^k_h)$ there is a run of LSVI-UCB (`run`), and for
    $\lambda > 0$ the program chooses its actions.
