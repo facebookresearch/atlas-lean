@@ -13,7 +13,6 @@ public import Mathlib.MeasureTheory.Integral.Bochner.Set
 public import Mathlib.MeasureTheory.Measure.Lebesgue.Basic
 import Domains.Biology.Dynamics.PlanarStability
 import MathlibExt.Analysis.ODE.InvariantRegions
-import MathlibExt.Analysis.ODE.LyapunovStability
 import Mathlib.Analysis.Calculus.ContDiff.RCLike
 import Mathlib.Analysis.Calculus.Deriv.Prod
 import Mathlib.Analysis.ODE.Gronwall
@@ -63,15 +62,17 @@ The equilibria with `C = I = 0` are exactly the disease-free equilibrium
 `E₀ = (Λ / (μ + ν₀), ν₀ Λ / (μ (μ + ν₀)), 0, 0, 0, 0)` (`eq_dfe_iff`, for `μ`, `μ + ν₀`, `φ + μ`
 and `a` nonzero). With `(C, I)` as infected compartments, the infected rates split as `ℱ - 𝒱` into
 new infections `ℱ = (λ S, 0)` and other transfers `𝒱 = ((σ + δ + μ) C, -σ C + (ρ + μ + d) I)`
-(`field_infected`). For `Λ`, `μ` and `μ + ν₀` nonzero, the susceptible fraction at `E₀` is
-`S₀ / N₀ = μ / (μ + ν₀)` (`dfe_div_totalPopulation`), and the Jacobians of `ℱ` and `𝒱` in `(C, I)`
-at `E₀` are
+(`field_infected`). For `μ` and `μ + ν₀` nonzero, the total population at `E₀` is
+`N₀ = Λ / μ` (`totalPopulation_dfe`). For `Λ`, `μ` and `μ + ν₀` nonzero, the susceptible fraction
+there is `S₀ / N₀ = μ / (μ + ν₀)` (`dfe_div_totalPopulation`), and the Jacobians of `ℱ` and `𝒱` in
+`(C, I)` at `E₀` are
 
   `F = (β μ / (μ + ν₀)) [[ε, 1], [0, 0]]`,   `V = [[σ + δ + μ, 0], [-σ, ρ + μ + d]]`
 
-(`hasFDerivAt_newInfections`, `hasFDerivAt_transfers`). The next-generation matrix `F V⁻¹` has
-rank one, with `(1, 1)` entry
+(`hasFDerivAt_newInfections`, `hasFDerivAt_transfers`). For `σ + δ + μ` and `ρ + μ + d` nonzero,
+the next-generation matrix is
 
+  `F V⁻¹ = [[R₀, β μ / ((μ + ν₀) (ρ + μ + d))], [0, 0]]`,
   `R₀ = β μ / ((μ + ν₀) (σ + δ + μ)) * (ε + σ / (ρ + μ + d))`
 
 (`newInfectionMatrix_mul_inv`), and for `β, ε, μ, σ ≥ 0`, `μ + ν₀ > 0`, `σ + δ + μ > 0` and
@@ -217,9 +218,9 @@ the index (4) with the information (8) and the kernel (9). -/
 noncomputable def informationIndex (a k : ℝ) (I : ℝ → ℝ) (t : ℝ) : ℝ :=
   ∫ τ in Iic t, k * I τ * (a * Real.exp (-(a * (t - τ))))
 
-/-- **The region `Ω`** of the states `x = (S, V, C, I, R, M)` with every compartment and the
-information index nonnegative, `M ≤ k Ñ` and `Ñ μ / (μ + d) ≤ S + V + C + I + R ≤ Ñ`, where
-`Ñ = Λ / μ`.
+/-- **Feasible region of the carrier model with information-dependent vaccination.** The region
+`Ω` of the states `x = (S, V, C, I, R, M)` with every compartment and the information index
+nonnegative, `M ≤ k Ñ` and `Ñ μ / (μ + d) ≤ S + V + C + I + R ≤ Ñ`, where `Ñ = Λ / μ`.
 
 Source: Buonomo, d'Onofrio, Kassa and Workineh, Math. Methods Appl. Sci. 45 (2022) 732–748,
 the set (11) of Proposition 1. -/
@@ -227,8 +228,9 @@ def feasibleRegion (p : Parameters) : Set (Fin 6 → ℝ) :=
   {x | (∀ i, 0 ≤ x i) ∧ x 5 ≤ p.k * (p.Λ / p.μ) ∧
     p.Λ / p.μ * (p.μ / (p.μ + p.d)) ≤ totalPopulation x ∧ totalPopulation x ≤ p.Λ / p.μ}
 
-/-- **Disease-free equilibrium** `E₀ = (S₀, V₀, 0, 0, 0, 0)` of the carrier model, with
-`S₀ = Λ / (μ + ν₀)` and `V₀ = ν₀ Λ / (μ (μ + ν₀))`. Lean's convention `a / 0 = 0` applies.
+/-- **Disease-free equilibrium of the carrier model with information-dependent vaccination.** The
+state `E₀ = (S₀, V₀, 0, 0, 0, 0)` with `S₀ = Λ / (μ + ν₀)` and `V₀ = ν₀ Λ / (μ (μ + ν₀))`. Lean's
+convention `a / 0 = 0` applies.
 
 Source: Buonomo, d'Onofrio, Kassa and Workineh, Math. Methods Appl. Sci. 45 (2022) 732–748,
 (13). -/
@@ -343,17 +345,19 @@ theorem eq_dfe_iff (hμ : p.μ ≠ 0) (hμν : p.μ + p.ν₀ ≠ 0) (hφμ : p.
     · field_simp
       ring
 
--- At the disease-free equilibrium the susceptible fraction is `S₀ / N₀ = μ / (μ + ν₀)`, where
--- `N₀ = S₀ + V₀ = Λ / μ`, for `Λ ≠ 0`, `μ ≠ 0` and `μ + ν₀ ≠ 0`.
+-- The total population at the disease-free equilibrium is `N₀ = S₀ + V₀ = Λ / μ`, for `μ ≠ 0`
+-- and `μ + ν₀ ≠ 0`.
+theorem totalPopulation_dfe (hμ : p.μ ≠ 0) (hμν : p.μ + p.ν₀ ≠ 0) :
+    totalPopulation (dfe p) = p.Λ / p.μ := by
+  simp only [totalPopulation, dfe]
+  simp
+  field_simp
+
+-- At the disease-free equilibrium the susceptible fraction is `S₀ / N₀ = μ / (μ + ν₀)`, for
+-- `Λ ≠ 0`, `μ ≠ 0` and `μ + ν₀ ≠ 0`.
 theorem dfe_div_totalPopulation (hΛ : p.Λ ≠ 0) (hμ : p.μ ≠ 0) (hμν : p.μ + p.ν₀ ≠ 0) :
-    totalPopulation (dfe p) = p.Λ / p.μ ∧
-      dfe p 0 / totalPopulation (dfe p) = p.μ / (p.μ + p.ν₀) := by
-  have hN : totalPopulation (dfe p) = p.Λ / p.μ := by
-    simp only [totalPopulation, dfe]
-    simp
-    field_simp
-  refine ⟨hN, ?_⟩
-  rw [hN]
+    dfe p 0 / totalPopulation (dfe p) = p.μ / (p.μ + p.ν₀) := by
+  rw [totalPopulation_dfe hμ hμν]
   simp only [dfe]
   simp
   field_simp
@@ -363,7 +367,8 @@ theorem dfe_div_totalPopulation (hΛ : p.Λ ≠ 0) (hμ : p.μ ≠ 0) (hμν : p
 theorem hasFDerivAt_newInfections (hΛ : p.Λ ≠ 0) (hμ : p.μ ≠ 0) (hμν : p.μ + p.ν₀ ≠ 0) :
     HasFDerivAt (fun z : Fin 2 → ℝ => newInfections p (dfe p + ![0, 0, z 0, z 1, 0, 0]))
       (LinearMap.toContinuousLinearMap (Matrix.toLin' (newInfectionMatrix p))) 0 := by
-  obtain ⟨hN, hfrac⟩ := dfe_div_totalPopulation hΛ hμ hμν
+  have hN := totalPopulation_dfe hμ hμν
+  have hfrac := dfe_div_totalPopulation hΛ hμ hμν
   set N₀ := totalPopulation (dfe p)
   set S₀ := dfe p 0
   have hN₀ : N₀ ≠ 0 := by rw [hN]; exact div_ne_zero hΛ hμ
@@ -453,8 +458,9 @@ theorem newInfectionMatrix_mul_inv (h₁ : p.σ + p.δ + p.μ ≠ 0) (h₂ : p.�
   ext i j
   fin_cases i <;> fin_cases j <;> simp [R0] <;> field_simp
 
--- The spectral radius of the rank-one matrix `F V⁻¹`, whose eigenvalues are `R₀` and `0`, is
--- `R₀`, for `β, ε, μ, σ ≥ 0`, `μ + ν₀ > 0`, `σ + δ + μ > 0` and `ρ + μ + d > 0`.
+-- The spectral radius of `F V⁻¹ = [[R₀, β μ / ((μ + ν₀) (ρ + μ + d))], [0, 0]]`, whose
+-- eigenvalues are `R₀` and `0`, is `R₀`, for `β, ε, μ, σ ≥ 0`, `μ + ν₀ > 0`, `σ + δ + μ > 0` and
+-- `ρ + μ + d > 0`.
 theorem R0_eq (hβ : 0 ≤ p.β) (hε : 0 ≤ p.ε) (hμ : 0 ≤ p.μ) (hσ : 0 ≤ p.σ)
     (hμν : 0 < p.μ + p.ν₀) (h₁ : 0 < p.σ + p.δ + p.μ) (h₂ : 0 < p.ρ + p.μ + p.d) :
     NextGenerationMatrix.R0 (newInfectionMatrix p) (transferMatrix p) = R0 p := by
@@ -502,7 +508,7 @@ theorem exists_re_pos_iff (hβ : 0 ≤ p.β) (hε : 0 ≤ p.ε) (hμ : 0 ≤ p.�
 /-! #### The information index -/
 
 -- The memory kernel `s ↦ a e^{-a s}` on `(0, ∞)` has total weight `1`, for `a > 0`.
-theorem integral_memoryKernel {a : ℝ} (ha : 0 < a) :
+private theorem integral_memoryKernel {a : ℝ} (ha : 0 < a) :
     ∫ s in Ioi (0 : ℝ), a * Real.exp (-(a * s)) = 1 := by
   rw [MeasureTheory.integral_const_mul]
   have h := integral_exp_mul_Ioi (a := -a) (neg_lt_zero.2 ha) 0
@@ -511,7 +517,7 @@ theorem integral_memoryKernel {a : ℝ} (ha : 0 < a) :
   field_simp
 
 -- The memory kernel `s ↦ a e^{-a s}` has mean `1 / a`, for `a > 0`.
-theorem integral_mul_memoryKernel {a : ℝ} (ha : 0 < a) :
+private theorem integral_mul_memoryKernel {a : ℝ} (ha : 0 < a) :
     ∫ s in Ioi (0 : ℝ), s * (a * Real.exp (-(a * s))) = 1 / a := by
   have h := Real.integral_rpow_mul_exp_neg_mul_Ioi (a := 2) (r := a) two_pos ha
   norm_num [Real.Gamma_two] at h
@@ -916,11 +922,12 @@ end Proofs
 
 /-! ### The statement -/
 
-/-- **Reproduction number of the carrier model with information-dependent vaccination.** Let the
-parameters `p` be admissible (`Parameters.IsAdmissible`: every parameter positive and `ε ≥ 1`),
-and write `Ñ = Λ / μ`, `N = S + V + C + I + R` for the total population (`totalPopulation`),
-`Ω` for the region `feasibleRegion p`, `E₀ = (S₀, V₀, 0, 0, 0, 0)` for the disease-free equilibrium
-`dfe p`, `ℱ = (λ S, 0)` for the new infections (`newInfections`) and
+/-- **Invariant region, disease-free equilibrium and basic reproduction number of the carrier model
+with information-dependent vaccination.** Let the parameters `p` be admissible
+(`Parameters.IsAdmissible`: every parameter positive and `ε ≥ 1`), and write `Ñ = Λ / μ`,
+`N = S + V + C + I + R` for the total population (`totalPopulation`), `Ω` for the region
+`feasibleRegion p`, `E₀ = (S₀, V₀, 0, 0, 0, 0)` for the disease-free equilibrium `dfe p`,
+`ℱ = (λ S, 0)` for the new infections (`newInfections`) and
 `𝒱 = ((σ + δ + μ) C, -σ C + (ρ + μ + d) I)` for the other transfers (`transfers`) in the infected
 compartments `(C, I)`, `F = (β μ / (μ + ν₀)) [[ε, 1], [0, 0]]` (`newInfectionMatrix`) and
 `V = [[σ + δ + μ, 0], [-σ, ρ + μ + d]]` (`transferMatrix`). Then:
