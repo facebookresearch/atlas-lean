@@ -32,9 +32,10 @@ awareness `1` (`params b`):
 * for `b = 1`, `R₀ = 2`: `y = (1/5, 1/5)`, `z_ij = 5/8` is an equilibrium with positive
   prevalences, and the constant trajectory at it is a solution, so the disease-free equilibrium
   does not attract every solution; `y = (1/2, 1/2)`, `z_ij = 1` is not an equilibrium;
-* for every `b > 0`, every feasible state is the initial state of a solution (the field is
-  polynomial and points inward on the feasible box), so for `b = 1` the main theorem shows that
-  the disease-free equilibrium is not Lyapunov stable.
+* the awareness functions of `params b` are twice continuously differentiable on `[0, 1]³`, so for
+  `b = 1` the main theorem shows that the disease-free equilibrium is not Lyapunov stable; and for
+  every `b > 0`, every feasible state is the initial state of a solution (the field is polynomial
+  and points inward on the feasible box).
 
 Positive link creation cannot be dropped from `Params.exists_endemic_of_sum` and
 `Params.exists_endemic_of_one_lt_R0`, so the source's Theorem 5 and its Conjecture 6 are false as
@@ -266,11 +267,19 @@ theorem params_exists_solution (b : ℝ) (hb : 0 < b) (y₀ : Fin 2 → ℝ) (z�
   · funext i j
     simp [hx0, hx₀]
 
+/-- The awareness functions of `params b` are twice continuously differentiable on `[0, 1]³`. -/
+theorem params_contDiffOn (b : ℝ) (hb : 0 < b) (i j : Fin 2) :
+    ContDiffOn ℝ 2 ((params b hb).fbr i j) (Icc 0 1) ∧
+      ContDiffOn ℝ 2 ((params b hb).fcr i j) (Icc 0 1) := by
+  refine ⟨ContDiff.contDiffOn ?_, contDiffOn_const⟩
+  show ContDiff ℝ 2 fun x : ℝ × ℝ × ℝ => x.1 + x.2.1 + x.2.2
+  fun_prop
+
 /-- For `b = 1` (`R₀ = 2`, by `params_R0`), the disease-free equilibrium is not Lyapunov
 stable. -/
 example : ¬ (params 1 one_pos).IsStableDFE := by
   refine (reproductionNumber_and_equilibria (params 1 one_pos)).2.2.2.2.2 ?_
-    (params_exists_solution 1 one_pos)
+    (params_contDiffOn 1 one_pos)
   rw [params_R0]
   norm_num
 
