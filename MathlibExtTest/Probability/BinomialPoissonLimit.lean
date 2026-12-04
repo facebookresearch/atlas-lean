@@ -14,7 +14,9 @@ public import MathlibExt.Probability.BinomialPoissonLimit
 # Tests for the Poisson limit of binomial point probabilities
 
 The binomial laws with `n` trials and success probability `1 / (n + 1)` have point
-probabilities converging to those of the Poisson law of rate `1`.
+probabilities converging to those of the Poisson law of rate `1`, and those with `2n` trials and
+the same success probability to those of the Poisson law of rate `2`, a number of trials other
+than the index.
 -/
 
 @[expose] public section
@@ -44,5 +46,22 @@ theorem tendsto_binomial_pInv (k : ℕ) :
     change (1 : ℝ) - 1 / ((n : ℝ) + 1) = (n : ℝ) * (1 / ((n : ℝ) + 1))
     field_simp
     ring
+
+/-- `Bin(2n, 1 / (n + 1)){k} → e^{-2} 2ᵏ / k!`: the number of trials `2n` differs from the index. -/
+theorem tendsto_binomial_two_mul_pInv (k : ℕ) :
+    Tendsto (fun n => (binomial (2 * n) (pInv n)).real {k}) atTop
+      (𝓝 ((poissonMeasure 2).real {k})) := by
+  have h0 : Tendsto (fun n : ℕ => 1 / ((n : ℝ) + 1)) atTop (𝓝 0) :=
+    tendsto_one_div_add_atTop_nhds_zero_nat
+  refine tendsto_binomial_real_singleton_poisson (N := fun n => 2 * n) h0 ?_ k
+  have h : Tendsto (fun n : ℕ => (2 : ℝ) - 2 * (1 / ((n : ℝ) + 1))) atTop (𝓝 (2 - 2 * 0)) :=
+    tendsto_const_nhds.sub (h0.const_mul 2)
+  rw [mul_zero, sub_zero] at h
+  rw [NNReal.coe_ofNat]
+  refine h.congr fun n => ?_
+  change (2 : ℝ) - 2 * (1 / ((n : ℝ) + 1)) = ((2 * n : ℕ) : ℝ) * (1 / ((n : ℝ) + 1))
+  push_cast
+  field_simp
+  ring
 
 end MathlibExtTest.Probability.BinomialPoissonLimit
