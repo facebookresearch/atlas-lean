@@ -19,5 +19,6 @@ Bayesian inference and nonparametric priors: the Dirichlet process and stick-bre
 - [The GEM and Poisson–Dirichlet laws on sequences](the-gem-and-poisson-dirichlet-laws-on-sequences/README.md)
 
 - [The posterior predictive distribution](posterior-predictive-distribution.md)
+- [Posterior predictive tail area](posterior-predictive-tail-area.md)
 - [Bayesian filtering equations](bayesian-filtering-equations.md)
 - [Karhunen–Loève expansion of a Gaussian random series](karhunen-loeve-expansion-of-a-gaussian-random-series.md)
