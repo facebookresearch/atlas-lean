@@ -6,6 +6,12 @@ This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
 
+/-
+Portions of this file are adapted from the ATLAS development in PR #6275:
+https://github.com/facebookresearch/atlas-lean/blob/cf9dc0e690eabebfa763b01cf3492e08ef822c88/MathlibExt/AlgebraicTopology/ModelCategory/CofibrantlyGenerated/Existence.lean
+The linked source has the same Meta copyright and ATLAS license as this file.
+-/
+
 module
 
 public import MathlibExt.AlgebraicTopology.ModelCategory.CombinatorialData
@@ -32,7 +38,8 @@ open CategoryTheory Limits MorphismProperty
 
 namespace HomotopicalAlgebra
 
-/-- Existence of actual compatible base generation data in the working universe. -/
+/-- There is a regular cardinal `κ` and a choice of bottom on `κ.ord.ToType`
+for which `Nonempty (CofibrantGenerationData M κ)` holds. -/
 @[pp_with_univ]
 class HasCompatibleCofibrantGeneration (M : Type u) [Category.{v} M] [ModelCategory M] : Prop where
   exists_data : ∃ (κ : Cardinal.{w}) (_ : Fact κ.IsRegular) (_ : OrderBot κ.ord.ToType),
@@ -139,18 +146,6 @@ def fibrantFactorizationData :
   letI : OrderBot (cardinal (M := M)).ord.ToType := orderBot
   exact (data (M := M)).fibrantFactorizationData
 
-/-- The actual selected I maps factor every original base arrow. -/
-theorem cofibrantFactorizationData_fac (f : Arrow M) :
-    (cofibrantFactorizationData (M := M)).i.app f ≫
-      (cofibrantFactorizationData (M := M)).p.app f = f.hom :=
-  (cofibrantFactorizationData (M := M)).fac_app
-
-/-- The actual selected J maps factor every original base arrow. -/
-theorem fibrantFactorizationData_fac (f : Arrow M) :
-    (fibrantFactorizationData (M := M)).i.app f ≫
-      (fibrantFactorizationData (M := M)).p.app f = f.hom :=
-  (fibrantFactorizationData (M := M)).fac_app
-
 /-- The whole selected cofibrant middle functor is the original selected-family SOA. -/
 theorem cofibrantFactorizationData_Z :
     letI : Fact (cardinal (M := M)).IsRegular := cardinal_regular
@@ -160,32 +155,6 @@ theorem cofibrantFactorizationData_Z :
     (cofibrantFactorizationData (M := M)).Z =
       (SmallObject.functorialFactorizationData (generatingCofibrations (M :=
       M)) (cardinal (M := M))).Z := rfl
-
-/-- Every original Arrow square retains naturality of the selected cofibrant left map. -/
-theorem cofibrantFactorizationData_i_naturality {f g : Arrow M} (φ : f ⟶ g) :
-    φ.left ≫ (cofibrantFactorizationData (M := M)).i.app g =
-      (cofibrantFactorizationData (M :=
-      M)).i.app f ≫ (cofibrantFactorizationData (M := M)).Z.map φ :=
-  (cofibrantFactorizationData (M := M)).i.naturality φ
-
-/-- Every original Arrow square retains naturality of the selected cofibrant right map. -/
-theorem cofibrantFactorizationData_p_naturality {f g : Arrow M} (φ : f ⟶ g) :
-    (cofibrantFactorizationData (M := M)).Z.map φ ≫ (cofibrantFactorizationData (M := M)).p.app g =
-      (cofibrantFactorizationData (M := M)).p.app f ≫ φ.right :=
-  (cofibrantFactorizationData (M := M)).p.naturality φ
-
-/-- The actual selected cofibrant middle functor preserves original Arrow identities. -/
-theorem cofibrantFactorizationData_map_id (f : Arrow M) :
-    (cofibrantFactorizationData (M :=
-      M)).Z.map (𝟙 f) = 𝟙 ((cofibrantFactorizationData (M := M)).Z.obj f) :=
-  (cofibrantFactorizationData (M := M)).Z.map_id f
-
-/-- The actual selected cofibrant middle functor preserves original Arrow composition. -/
-theorem cofibrantFactorizationData_map_comp {f g k : Arrow M} (φ : f ⟶ g) (ψ : g ⟶ k) :
-    (cofibrantFactorizationData (M := M)).Z.map (φ ≫ ψ) =
-      (cofibrantFactorizationData (M :=
-      M)).Z.map φ ≫ (cofibrantFactorizationData (M := M)).Z.map ψ :=
-  (cofibrantFactorizationData (M := M)).Z.map_comp φ ψ
 
 /-- The whole selected fibrant middle functor is the original selected-family SOA. -/
 theorem fibrantFactorizationData_Z :
@@ -197,30 +166,6 @@ theorem fibrantFactorizationData_Z :
     (fibrantFactorizationData (M := M)).Z =
       (SmallObject.functorialFactorizationData (generatingTrivialCofibrations (M :=
       M)) (cardinal (M := M))).Z := rfl
-
-/-- Every original Arrow square retains naturality of the selected fibrant left map. -/
-theorem fibrantFactorizationData_i_naturality {f g : Arrow M} (φ : f ⟶ g) :
-    φ.left ≫ (fibrantFactorizationData (M := M)).i.app g =
-      (fibrantFactorizationData (M := M)).i.app f ≫ (fibrantFactorizationData (M := M)).Z.map φ :=
-  (fibrantFactorizationData (M := M)).i.naturality φ
-
-/-- Every original Arrow square retains naturality of the selected fibrant right map. -/
-theorem fibrantFactorizationData_p_naturality {f g : Arrow M} (φ : f ⟶ g) :
-    (fibrantFactorizationData (M := M)).Z.map φ ≫ (fibrantFactorizationData (M := M)).p.app g =
-      (fibrantFactorizationData (M := M)).p.app f ≫ φ.right :=
-  (fibrantFactorizationData (M := M)).p.naturality φ
-
-/-- The actual selected fibrant middle functor preserves original Arrow identities. -/
-theorem fibrantFactorizationData_map_id (f : Arrow M) :
-    (fibrantFactorizationData (M :=
-      M)).Z.map (𝟙 f) = 𝟙 ((fibrantFactorizationData (M := M)).Z.obj f) :=
-  (fibrantFactorizationData (M := M)).Z.map_id f
-
-/-- The actual selected fibrant middle functor preserves original Arrow composition. -/
-theorem fibrantFactorizationData_map_comp {f g k : Arrow M} (φ : f ⟶ g) (ψ : g ⟶ k) :
-    (fibrantFactorizationData (M := M)).Z.map (φ ≫ ψ) =
-      (fibrantFactorizationData (M := M)).Z.map φ ≫ (fibrantFactorizationData (M := M)).Z.map ψ :=
-  (fibrantFactorizationData (M := M)).Z.map_comp φ ψ
 
 end HasCompatibleCofibrantGeneration
 end HomotopicalAlgebra

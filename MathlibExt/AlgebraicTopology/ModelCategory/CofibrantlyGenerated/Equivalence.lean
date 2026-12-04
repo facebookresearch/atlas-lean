@@ -6,6 +6,12 @@ This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
 
+/-
+Portions of this file are adapted from the ATLAS development in PR #6275:
+https://github.com/facebookresearch/atlas-lean/blob/cf9dc0e690eabebfa763b01cf3492e08ef822c88/MathlibExt/AlgebraicTopology/ModelCategory/CofibrantlyGenerated/Equivalence.lean
+The linked source has the same Meta copyright and ATLAS license as this file.
+-/
+
 module
 
 public import MathlibExt.AlgebraicTopology.ModelCategory.CofibrantlyGeneratedFactorization
@@ -38,7 +44,7 @@ namespace HomotopicalAlgebra.CofibrantGenerationData.Equivalence
 
 variable {C : Type uC} [Category.{vC} C] {D : Type uD} [Category.{vD} D]
 
-/-- The entire original family sent by the actual given inverse, with literal source labels. -/
+/-- The generating family `P.strictMap e.inverse`, without closing it under isomorphism. -/
 def family (e : C ≌ D) (P : MorphismProperty D) : MorphismProperty C :=
   P.strictMap e.inverse
 
@@ -47,7 +53,7 @@ theorem family_isSmall (e : C ≌ D) (P : MorphismProperty D) [P.IsSmall.{w}] :
     (family e P).IsSmall.{w} :=
   IsSmall.strictMap (inferInstance : P.IsSmall.{w}) e.inverse
 
-/-- The actual inverse/forward adjunction gives the complete original right class. -/
+/-- The right lifting class of `family e P` is `P.rlp.inverseImage e.functor`. -/
 theorem family_rlp (e : C ≌ D) (P : MorphismProperty D) :
     (family e P).rlp = P.rlp.inverseImage e.functor :=
   strictMap_rlp_eq_inverseImage_rlp P e.inverse e.functor e.symm.toAdjunction
@@ -67,7 +73,7 @@ theorem mapped_family_le_isoClosure (e : C ≌ D) (P : MorphismProperty D) :
           Arrow.mk_hom] using
           (e.counitIso.inv.naturality _).symm)
 
-/-- Normalize only by the actual small original and mapped-back families. -/
+/-- The union `P ⊔ (family e P).strictMap e.functor` in the target category. -/
 def normalizedTarget (e : C ≌ D) (P : MorphismProperty D) : MorphismProperty D :=
   P ⊔ (family e P).strictMap e.functor
 

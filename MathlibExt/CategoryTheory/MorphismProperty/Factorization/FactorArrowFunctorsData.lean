@@ -29,7 +29,8 @@ namespace CategoryTheory.MorphismProperty.FunctorialFactorizationData
 
 variable {C : Type uC} [Category.{vC} C] {W₁ W₂ : MorphismProperty C}
 
-/-- The complete original first factor on every Arrow and every square. -/
+/-- Send an arrow `a` to `Arrow.mk (data.i.app a)` and a square `φ` to the square
+with components `φ.left` and `data.Z.map φ`. -/
 def originalLeftFactorFunctor (data : FunctorialFactorizationData W₁ W₂) :
     Arrow C ⥤ Arrow C where
   obj a := Arrow.mk (data.i.app a)
@@ -43,7 +44,8 @@ def originalLeftFactorFunctor (data : FunctorialFactorizationData W₁ W₂) :
     · rfl
     · exact data.Z.map_comp φ ψ
 
-/-- The complete original second factor on every Arrow and every square. -/
+/-- Send an arrow `a` to `Arrow.mk (data.p.app a)` and a square `φ` to the square
+with components `data.Z.map φ` and `φ.right`. -/
 def originalRightFactorFunctor (data : FunctorialFactorizationData W₁ W₂) :
     Arrow C ⥤ Arrow C where
   obj a := Arrow.mk (data.p.app a)
