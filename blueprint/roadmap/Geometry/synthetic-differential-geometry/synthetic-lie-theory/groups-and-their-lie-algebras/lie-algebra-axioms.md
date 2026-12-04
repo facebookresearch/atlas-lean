@@ -21,7 +21,7 @@ tangent-module theorem before applying homogeneity-to-linearity.
 
 ## Proof depends on
 
-- [Tangent modules of MR microlinear objects are Euclidean](mr-euclidean-tangent.md)
+- [Tangent fibres of an MR-microlinear object are Euclidean](../../connections-and-metric-geometry/bundle-connections-and-curvature/supporting-results/mr-tangents-are-euclidean.md)
 - [Tangent fibres of MR microlinear objects are microlinear](mr-tangent-fibres-microlinear.md)
 - [Homogeneity forces a map of modules to be linear](../../microlinearity-and-tangent-bundles/directional-derivatives/homogeneity-forces-linearity.md)
 

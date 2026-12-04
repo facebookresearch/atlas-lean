@@ -14,7 +14,7 @@ CategoryTheory provider, not restated as new differential geometry.
 ## Depends on
 
 - [Internal groupoids](../../../../CategoryTheory/regular-and-extensive-categories/internal-groupoids.md)
-- [Manifolds and their neighbour relations](../../synthetic-differential-topology/formally-etale-maps-and-formal-manifolds/manifold-in-kocks-sense.md)
+- [Manifolds](../../synthetic-differential-topology/formally-etale-maps-and-formal-manifolds/manifold-in-kocks-sense.md)
 
 ## Proof depends on
 

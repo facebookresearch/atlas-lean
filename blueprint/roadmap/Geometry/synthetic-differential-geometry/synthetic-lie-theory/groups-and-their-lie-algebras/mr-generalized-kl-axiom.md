@@ -1,18 +1,6 @@
 # The Moerdijk–Reyes generalized KL axiom
 
-The MR generalized KL axiom for $R$ says that for every MR infinitesimal space
-$S=\{x\in D_k(n):p_1(x)=\cdots=p_l(x)=0\}$, every map $S\to R$ extends to a
-polynomial of total degree at most $k$, unique modulo the ideal $(p_1,\ldots,p_l)$
-in the truncated polynomial coordinate algebra of $D_k(n)$. The assertion is
-uniform in parameters. It applies to internal polynomial equations, not just
-to fixed external Weil spectra.
-
-## Depends on
-
-- [Moerdijk–Reyes infinitesimal spaces](mr-infinitesimal-spaces.md)
-
-## Proof depends on
-
+The relevant construction is described by [The generalized KL property for finite polynomial loci](../../connections-and-metric-geometry/bundle-connections-and-curvature/definitions/mr-generalized-kl.md).
 
 ## Sources
 

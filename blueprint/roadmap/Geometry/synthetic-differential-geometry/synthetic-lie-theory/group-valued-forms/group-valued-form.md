@@ -16,8 +16,8 @@ are separate constructions and results.
 ## Depends on
 
 - [Group objects in a cartesian monoidal category](../../../../CategoryTheory/monoidal-categories/group-objects/group-object.md)
-- [Manifolds and their neighbour relations](../../synthetic-differential-topology/formally-etale-maps-and-formal-manifolds/manifold-in-kocks-sense.md)
-- [The infinitesimal simplicial and cubical complexes of a manifold](../../differential-forms-and-de-rham-theory/combinatorial-differential-forms/infinitesimal-simplices.md)
+- [Manifolds](../../synthetic-differential-topology/formally-etale-maps-and-formal-manifolds/manifold-in-kocks-sense.md)
+- [Infinitesimal whiskers and simplices in a manifold](../../differential-forms-and-de-rham-theory/combinatorial-differential-forms/infinitesimal-simplices.md)
 
 ## Proof depends on
 

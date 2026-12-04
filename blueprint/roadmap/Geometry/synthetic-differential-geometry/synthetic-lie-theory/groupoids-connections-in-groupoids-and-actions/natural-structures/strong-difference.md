@@ -1,5 +1,7 @@
 # Strong difference for MR microlinear objects
 
+Assume the MR generalized KL property for $R$.
+
 For MR microlinear $X$, let $a,b:D^2\to X$ agree on $D(2)$. On
 $D^2\vee D=\{(d_1,d_2,e)\in D^3:d_1e=d_2e=0\}$ there is a unique map $h$
 with $h(d_1,d_2,0)=a(d_1,d_2)$ and $h(d_1,d_2,d_1d_2)=b(d_1,d_2)$.
@@ -9,13 +11,15 @@ $X$ to be a manifold. It is natural in maps of MR microlinear objects.
 
 ## Depends on
 
-- [Moerdijk–Reyes microlinear objects](../../groups-and-their-lie-algebras/mr-microlinear-object.md)
-- [Moerdijk–Reyes infinitesimal spaces](../../groups-and-their-lie-algebras/mr-infinitesimal-spaces.md)
-- [Tangent modules of MR microlinear objects](../../groups-and-their-lie-algebras/mr-tangent-module.md)
+- [Microlinearity in the MR R-colimit formulation](../../../connections-and-metric-geometry/bundle-connections-and-curvature/definitions/mr-microlinear-object.md)
+- [Finite polynomial infinitesimal loci](../../../connections-and-metric-geometry/bundle-connections-and-curvature/definitions/mr-infinitesimal-locus.md)
+- [Tangent spaces of an infinitesimally linear object are modules](../../../microlinearity-and-tangent-bundles/tangent-bundles/tangent-spaces-are-modules.md)
+- [The generalized KL property for finite polynomial loci](../../../connections-and-metric-geometry/bundle-connections-and-curvature/definitions/mr-generalized-kl.md)
 
 ## Proof depends on
 
-- [The Moerdijk–Reyes generalized KL axiom](../../groups-and-their-lie-algebras/mr-generalized-kl-axiom.md)
+- [The generalized KL property for finite polynomial loci](../../../connections-and-metric-geometry/bundle-connections-and-curvature/definitions/mr-generalized-kl.md)
+- [MR microlinearity supplies infinitesimal linearity](../../../connections-and-metric-geometry/bundle-connections-and-curvature/supporting-results/mr-microlinear-implies-infinitesimal-linear.md)
 
 ## Sources
 

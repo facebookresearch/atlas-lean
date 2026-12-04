@@ -1,16 +1,6 @@
 # Exponentials of MR microlinear objects are microlinear
 
-For MR microlinear $M$ and any object $X$, $M^X$ is MR microlinear. Exponential
-adjunction identifies a parameterized infinitesimal map into $M^X$ with the
-corresponding map into $M$ having the additional parameter $X$.
-
-## Depends on
-
-- [Moerdijk–Reyes microlinear objects](mr-microlinear-object.md)
-- [Monoidal closed category](../../../../CategoryTheory/monoidal-categories/monoidal-closed-category.md)
-
-## Proof depends on
-
+The relevant construction is described by [Exponentials preserve MR microlinearity](../../connections-and-metric-geometry/bundle-connections-and-curvature/supporting-results/mr-microlinear-powers.md).
 
 ## Sources
 

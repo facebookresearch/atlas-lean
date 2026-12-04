@@ -24,11 +24,12 @@ is $D$, which is not closed under arbitrary addition.
 ## Depends on
 
 - [Group objects in a cartesian monoidal category](../../../../CategoryTheory/monoidal-categories/group-objects/group-object.md)
-- [Manifolds and their neighbour relations](../../synthetic-differential-topology/formally-etale-maps-and-formal-manifolds/manifold-in-kocks-sense.md)
-- [Maps preserve affine combinations of mutual neighbours](../../kock-lawvere-axiom/neighbours-and-infinitesimal-spaces/affine-combinations-of-neighbours.md)
+- [Manifolds](../../synthetic-differential-topology/formally-etale-maps-and-formal-manifolds/manifold-in-kocks-sense.md)
+- [The neighbour relations of a manifold](../../synthetic-differential-topology/open-inclusions-and-manifolds/neighbour-relations-of-a-manifold.md)
 
 ## Proof depends on
 
+- [Affine combinations of mutual neighbours in a manifold](../../synthetic-differential-topology/formally-etale-maps-and-formal-manifolds/affine-combinations-in-a-manifold.md)
 
 ## Sources
 

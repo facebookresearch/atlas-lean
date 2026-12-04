@@ -13,7 +13,7 @@ form itself; its closedness and its classical equation are distinct results.
 
 - [Differential forms with values in a group](group-valued-form.md)
 - [Group objects in a cartesian monoidal category](../../../../CategoryTheory/monoidal-categories/group-objects/group-object.md)
-- [Manifolds and their neighbour relations](../../synthetic-differential-topology/formally-etale-maps-and-formal-manifolds/manifold-in-kocks-sense.md)
+- [Manifolds](../../synthetic-differential-topology/formally-etale-maps-and-formal-manifolds/manifold-in-kocks-sense.md)
 
 ## Proof depends on
 

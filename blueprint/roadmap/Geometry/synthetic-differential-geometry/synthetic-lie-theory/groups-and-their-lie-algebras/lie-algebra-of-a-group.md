@@ -18,12 +18,13 @@ is assumed here.
 ## Depends on
 
 - [Microlinear groups](microlinear-group.md)
-- [Tangent modules of MR microlinear objects](mr-tangent-module.md)
+- [Tangent spaces of an infinitesimally linear object are modules](../../microlinearity-and-tangent-bundles/tangent-bundles/tangent-spaces-are-modules.md)
 - [Property W](../../microlinearity-and-tangent-bundles/infinitesimally-linear-and-microlinear-objects/property-w.md)
 
 ## Proof depends on
 
-- [MR microlinearity gives infinitesimal linearity and Property W](mr-microlinear-il-w.md)
+- [MR microlinearity gives Property W](mr-microlinear-il-w.md)
+- [MR microlinearity supplies infinitesimal linearity](../../connections-and-metric-geometry/bundle-connections-and-curvature/supporting-results/mr-microlinear-implies-infinitesimal-linear.md)
 
 ## Sources
 

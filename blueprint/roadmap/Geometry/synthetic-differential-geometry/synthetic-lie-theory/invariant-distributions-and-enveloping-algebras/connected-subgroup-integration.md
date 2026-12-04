@@ -16,7 +16,7 @@ and inverse closure. KL axioms alone do not supply this global integration.
 ## Depends on
 
 - [Left-invariant distributions on a group](left-invariant-distribution.md)
-- [The Frobenius theorem](../../connections-and-metric-geometry/distributions-and-the-frobenius-theorem/frobenius-theorem.md)
+- [The Frobenius integrability principle](../../connections-and-metric-geometry/distributions-and-the-frobenius-theorem/frobenius-theorem.md)
 
 ## Proof depends on
 

@@ -15,7 +15,7 @@ exterior derivative is a required provider.
 ## Depends on
 
 - [Transported classical covariant exterior derivative](classical-covariant-derivative.md)
-- classical-d — prerequisite `af_3e1b39d71c15e932a611a759`
+- [The coboundary of forms on microcubes](../../../differential-forms-and-de-rham-theory/classical-differential-forms/exterior-derivative.md)
 
 ## Proof depends on
 

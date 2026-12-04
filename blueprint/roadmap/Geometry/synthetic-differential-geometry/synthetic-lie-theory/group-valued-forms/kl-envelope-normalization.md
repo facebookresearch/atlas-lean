@@ -14,12 +14,13 @@ $\omega(y,x)=\omega(x,y)^{-1}$ corresponds to $l\omega(y,x)=-l\omega(x,y)$.
 
 - [Differential forms with values in a group](group-valued-form.md)
 - [Enveloping KL algebras of groups](../groups-and-their-lie-algebras/enveloping-kl-algebra.md)
-- [Simplicial, whisker and cubical differential forms](../../differential-forms-and-de-rham-theory/combinatorial-differential-forms/simplicial-differential-form.md)
+- [Simplicial differential forms](../../differential-forms-and-de-rham-theory/combinatorial-differential-forms/simplicial-differential-form.md)
 
 ## Proof depends on
 
 - [Simplicial differential forms are alternating](../../differential-forms-and-de-rham-theory/combinatorial-differential-forms/simplicial-forms-are-alternating.md)
 - [Neighbours of zero in an associative algebra](../groups-and-their-lie-algebras/neighbours-of-zero-in-an-algebra.md)
+- [Whiskers and simplices in an open subset of a coordinate space](../../differential-forms-and-de-rham-theory/combinatorial-differential-forms/coordinates-of-whiskers-and-simplices.md)
 
 ## Sources
 

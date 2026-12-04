@@ -1,13 +1,15 @@
 # Microlinear groups
 
-A microlinear group is an internal group $G$ whose underlying object is MR
-microlinear. Its unit is denoted $e$. No finite dimension, manifold atlas,
-associative-algebra envelope or concrete smooth model is required.
+Over a commutative ring object satisfying the MR generalized KL property,
+a microlinear group is an internal group whose underlying object satisfies
+the MR finite-polynomial-locus preservation predicate. Its unit is $e$.
+No finite dimension, manifold atlas or associative-algebra envelope is required.
 
 ## Depends on
 
 - [Group objects in a cartesian monoidal category](../../../../CategoryTheory/monoidal-categories/group-objects/group-object.md)
-- [Moerdijk–Reyes microlinear objects](mr-microlinear-object.md)
+- [Microlinearity in the MR R-colimit formulation](../../connections-and-metric-geometry/bundle-connections-and-curvature/definitions/mr-microlinear-object.md)
+- [The generalized KL property for finite polynomial loci](../../connections-and-metric-geometry/bundle-connections-and-curvature/definitions/mr-generalized-kl.md)
 
 ## Proof depends on
 

@@ -15,7 +15,7 @@ an algebra-bundle-valued simplicial form.
 ## Depends on
 
 - [Group objects in a cartesian monoidal category](../../../../../CategoryTheory/monoidal-categories/group-objects/group-object.md)
-- [The infinitesimal simplicial and cubical complexes of a manifold](../../../differential-forms-and-de-rham-theory/combinatorial-differential-forms/infinitesimal-simplices.md)
+- [Infinitesimal whiskers and simplices in a manifold](../../../differential-forms-and-de-rham-theory/combinatorial-differential-forms/infinitesimal-simplices.md)
 - [Locally trivial KL algebra bundles](kl-algebra-bundle.md)
 
 ## Proof depends on

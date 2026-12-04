@@ -12,7 +12,7 @@ cancel to $e$, so $d_\cdot(d_\cdot g)$ is the unit form.
 ## Depends on
 
 - [Multiplicative coboundary of group-valued forms](multiplicative-coboundary.md)
-- [Closed group-valued 1-forms](closed-group-valued-form.md)
+- [Closed group-valued one-forms](../../connections-and-metric-geometry/affine-connections/definitions/closed-group-one-form.md)
 
 ## Proof depends on
 

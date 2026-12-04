@@ -11,7 +11,7 @@ Microlinear groups and the Lie algebra structure on the tangent space at the uni
 - [Moerdijk–Reyes infinitesimal spaces](mr-infinitesimal-spaces.md)
 - [The Moerdijk–Reyes generalized KL axiom](mr-generalized-kl-axiom.md)
 - [Moerdijk–Reyes microlinear objects](mr-microlinear-object.md)
-- [MR microlinearity gives infinitesimal linearity and Property W](mr-microlinear-il-w.md)
+- [MR microlinearity gives Property W](mr-microlinear-il-w.md)
 - [Tangent modules of MR microlinear objects](mr-tangent-module.md)
 - [Tangent modules of MR microlinear objects are Euclidean](mr-euclidean-tangent.md)
 - [Associative KL algebras](associative-kl-algebra.md)

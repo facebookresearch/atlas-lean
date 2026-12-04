@@ -9,11 +9,6 @@ of invertible parameterized endomorphisms. Evaluation is a right action
 $x\triangleleft f=f(x)$ with $(x\triangleleft f)\triangleleft g=x\triangleleft(fg)$.
 It is not the external set of global automorphisms.
 
-The endomorphism monoid is the construction `MonoidalClosed.endMon` in its
-closed-object scope. For type-valued sheaves, `CategoryTheory.Sheaf.automorphismGroup`
-is the corresponding implemented units construction with its stated closed-sheaf
-hypotheses; this general definition is not restricted to that sheaf special case.
-
 ## Depends on
 
 - [Units of internal monoid objects](internal-units.md)

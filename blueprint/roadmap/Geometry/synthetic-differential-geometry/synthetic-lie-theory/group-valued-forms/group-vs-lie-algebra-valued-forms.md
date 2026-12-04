@@ -17,8 +17,8 @@ $$
 Under the classical exterior-derivative comparison, the classical representative
 of $d_\cdot\omega$ is
 $\tfrac12(d\Omega+\tfrac12[\Omega,\Omega]_\wedge)$.
-Both factors $1/2$ are required by Kock's normalization; the classical comparison
-is an explicit outstanding prerequisite, not inferred from a readiness flag.
+Both factors $1/2$ are required by Kock's normalization; the comparison with the scalar microcube derivative uses the explicit
+classical restriction and simplicial/cubical normalization results.
 
 ## Depends on
 
@@ -26,15 +26,21 @@ is an explicit outstanding prerequisite, not inferred from a readiness flag.
 - [Multiplicative coboundary of group-valued forms](multiplicative-coboundary.md)
 - [Enveloping KL algebras of groups](../groups-and-their-lie-algebras/enveloping-kl-algebra.md)
 - [The Lie algebra of a microlinear group](../groups-and-their-lie-algebras/lie-algebra-of-a-group.md)
-- [The log–exp bijection between first neighbours and tangent vectors](../../microlinearity-and-tangent-bundles/cotangent-vectors-and-differentials/log-exp-bijection.md)
+- [The logarithm of a neighbour](../../microlinearity-and-tangent-bundles/cotangent-vectors-and-differentials/logarithm-of-a-neighbour.md)
 - [Classical and simplicial differential forms correspond](../../differential-forms-and-de-rham-theory/comparison-of-combinatorial-and-classical-forms/combinatorial-classical-bijection.md)
-- classical-d — prerequisite `af_3e1b39d71c15e932a611a759`
+- [The coboundary of forms on microcubes](../../differential-forms-and-de-rham-theory/classical-differential-forms/exterior-derivative.md)
 
 ## Proof depends on
 
 - [Principal parts and logarithms preserve commutators](../groups-and-their-lie-algebras/principal-part-commutators.md)
 - [Coboundary of group-valued forms](coboundary-of-group-valued-forms.md)
 - [The correspondence of forms respects wedge products](../../differential-forms-and-de-rham-theory/comparison-of-combinatorial-and-classical-forms/comparison-respects-wedge.md)
+- [Classical forms on a manifold are multilinear](../../differential-forms-and-de-rham-theory/classical-differential-forms/classical-forms-on-a-manifold-are-multilinear.md)
+- [Classical forms restrict to forms on microcubes](../../differential-forms-and-de-rham-theory/classical-differential-forms/classical-forms-restrict-to-microcube-forms.md)
+- [The simplicial and cubical coboundaries of a form agree up to a factor](../../differential-forms-and-de-rham-theory/coboundary-and-wedge-products/coboundary-is-exterior-derivative.md)
+- [The cup product of simplicial forms is a form](../../differential-forms-and-de-rham-theory/coboundary-and-wedge-products/cup-product-of-forms-is-a-form.md)
+- [The principal part of the logarithm in coordinates](../../microlinearity-and-tangent-bundles/cotangent-vectors-and-differentials/principal-part-of-the-logarithm.md)
+- [The log–exp bijection between first neighbours and tangent vectors](../../microlinearity-and-tangent-bundles/cotangent-vectors-and-differentials/log-exp-bijection.md)
 
 ## Sources
 
