@@ -655,7 +655,10 @@ theorem isFisherKPPWeakSolution_const {Ω : Set (E d)} (hΩm : MeasurableSet Ω)
 
 /-- **When admissible doses exist (8.3).** Let `Ω` have positive finite measure `|Ω|`, and let
 `T > 0`, `M > 0` and `Γ > 0`. Then some dose `R` is admissible on `Ω_T` (`0 ≤ R ≤ M`,
-`∫∫_{Ω_T} R = Γ`) exactly when `Γ / M ≤ T |Ω|`; the constant dose `Γ / (T |Ω|)` is then one.
+`∫∫_{Ω_T} R = Γ`) exactly when `Γ / M ≤ T |Ω|`. Indeed, an admissible `R` gives
+`Γ = ∫∫_{Ω_T} R ≤ M T |Ω|`; conversely, the constant dose `c = Γ / (T |Ω|)` satisfies `c ≥ 0`,
+`c ≤ M` exactly when `Γ / M ≤ T |Ω|`, and `∫∫_{Ω_T} c = c T |Ω| = Γ`; as a constant, `c` lies in
+`L^∞(Ω_T)`, so it is then admissible.
 
 Source: M. Chugunova, H. Ji, R. Taranets, N. Vasylyeva, *Analysis of a radiotherapy model for
 brain tumors*, arXiv:2409.17903v1 (2024), (8.2) and (8.3). -/
@@ -734,8 +737,9 @@ theorem growthRate_bounds {Ω : Set (E d)} {T M Γ ρ : ℝ} {R : ℝ → E d �
     fun hMρ => hR.2.1.mono fun p hp => by linarith [hp.2]⟩
 
 /-- **Bounds on the switching function.** If `Φ ≥ 0` and `0 ≤ u ≤ 1` at a point `(x, t)`, then the
-switching function `g = Φ u (u − 1)` satisfies `−Φ / 4 ≤ g ≤ 0` there, and `g < 0` when moreover
-`Φ > 0` and `0 < u < 1`. With `Φ ≤ C_Φ` this gives the bounds `−C_Φ / 4 ≤ g < 0` of the source.
+switching function `g = Φ u (u − 1)` satisfies `−Φ / 4 ≤ g ≤ 0` there. With `Φ ≤ C_Φ` this gives
+`−C_Φ / 4 ≤ g ≤ 0`, and `g < 0` when moreover `Φ > 0` and `0 < u < 1` (the bounds of
+Proposition 8.2).
 
 Source: M. Chugunova, H. Ji, R. Taranets, N. Vasylyeva, *Analysis of a radiotherapy model for
 brain tumors*, arXiv:2409.17903v1 (2024), Proposition 8.2 and its proof
