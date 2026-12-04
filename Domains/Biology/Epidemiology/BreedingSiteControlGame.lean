@@ -54,13 +54,13 @@ to it converges to it exponentially, by Lyapunov's indirect method
 
 **The Hopf bifurcation.** By `hopf_oscillations`, for `N ≠ 1` the Routh–Hurwitz quantity
 `a₂ a₁ - a₀` of the characteristic polynomial `λ³ + a₂ λ² + a₁ λ + a₀` at the partial-engagement
-equilibrium `E05` has the sign of `f(rc / rd)`, `f(x) = x² - B x + C`; at a simple root of `f` the
-linearization at `E05` has the simple pure imaginary pair `±iω`, `ω = √(r b νL (1 - 1/N))`, and the
-eigenvalue `-a₂ < 0`, and an eigenvalue curve through `iω` crosses the imaginary axis with nonzero
-speed as the imitation rate `k`, or the cost `rc`, varies (`MathlibExt.CubicHopf`). The classical
-local Hopf theorem, taken as the hypothesis `HopfBifurcationTheorem 3`, then gives periodic
-solutions near `E05`, with periods near `2π / ω`, along which both the adult mosquito population
-and the control level vary.
+equilibrium `E05` has the sign of `f(rc / rd)`, `f(x) = x² - B x + C`. For `N > 1`, when `rc / rd`
+is a simple root of `f` (which needs `B² > 4 C`), the linearization at `E05` has the simple pure
+imaginary pair `±iω`, `ω = √(r b νL (1 - 1/N))`, and the eigenvalue `-a₂ < 0`, and an eigenvalue
+curve through `iω` crosses the imaginary axis with nonzero speed as the imitation rate `k`, or the
+cost `rc`, varies (`MathlibExt.CubicHopf`). The classical local Hopf theorem, taken as the
+hypothesis `HopfBifurcationTheorem 3`, then gives periodic solutions near `E05`, with periods near
+`2π / ω`, along which both the adult mosquito population and the control level vary.
 
 ## Main result
 
@@ -157,7 +157,9 @@ noncomputable def mosquitoEquilibrium (p : Params) (K w : ℝ) : Fin 3 → ℝ :
   ![K * (1 - 1 / offspringNumber p), p.νL / p.μA * (K * (1 - 1 / offspringNumber p)), w]
 
 /-- **The partial-engagement state `E05` of the breeding-site control game.** The state
-`(μA rc / (rd m νL), rc / (rd m), (Kmax - μA rc / (rd m νL (1 - 1/N))) / (Kmax - Kmin))`. -/
+`(μA rc / (rd m νL), rc / (rd m), (Kmax - μA rc / (rd m νL (1 - 1/N))) / (Kmax - Kmin))`. With the
+convention that division by `0` gives `0`, the quotient `μA rc / (rd m νL (1 - 1/N))` is `0` when
+`N = 1`. -/
 noncomputable def interiorEquilibrium (p : Params) : Fin 3 → ℝ :=
   ![p.μA * p.rc / (p.rd * p.m * p.νL), p.rc / (p.rd * p.m),
     (p.Kmax - p.μA * p.rc / (p.rd * p.m * p.νL * (1 - 1 / offspringNumber p))) /
@@ -271,7 +273,7 @@ lemma linCharpoly_vectorField (p : Params) {x : Fin 3 → ℝ} (hK : carryingCap
     LinearMap.toMatrix'_toLin']
 
 -- The characteristic polynomial of a `3 × 3` matrix with zero entries `(1, 2)` and `(2, 0)`.
-lemma charpoly_of_shape (M : Matrix (Fin 3) (Fin 3) ℝ) (h12 : M 1 2 = 0) (h20 : M 2 0 = 0) :
+private lemma charpoly_of_shape (M : Matrix (Fin 3) (Fin 3) ℝ) (h12 : M 1 2 = 0) (h20 : M 2 0 = 0) :
     M.charpoly = (X - C (M 2 2)) * ((X - C (M 0 0)) * (X - C (M 1 1)) - C (M 0 1) * C (M 1 0)) -
       C (M 0 2) * C (M 1 0) * C (M 2 1) := by
   rw [Matrix.charpoly, Matrix.det_fin_three]
@@ -443,13 +445,13 @@ lemma eq_interiorEquilibrium {p : Params} (hp : p.Admissible) {y : Fin 3 → ℝ
 /-! ### Linear stability of the boundary equilibria -/
 
 -- Both roots of a monic real quadratic with positive coefficients have negative real part.
-lemma re_neg_of_quadratic {β γ : ℝ} (hβ : 0 < β) (hγ : 0 < γ) {z : ℂ}
+private lemma re_neg_of_quadratic {β γ : ℝ} (hβ : 0 < β) (hγ : 0 < γ) {z : ℂ}
     (hz : z ^ 2 + (β : ℂ) * z + (γ : ℂ) = 0) : z.re < 0 := by
   have h := (Polynomial.isHurwitz_monicQuadratic_iff β γ).2 ⟨hβ, hγ⟩
   exact h z (by simpa using hz)
 
 -- A monic real quadratic with negative constant term has a positive real root.
-lemma exists_pos_root_of_quadratic (β : ℝ) {γ : ℝ} (hγ : γ < 0) :
+private lemma exists_pos_root_of_quadratic (β : ℝ) {γ : ℝ} (hγ : γ < 0) :
     ∃ t : ℝ, 0 < t ∧ t ^ 2 + β * t + γ = 0 := by
   have hD : 0 ≤ β ^ 2 - 4 * γ := by nlinarith [sq_nonneg β]
   refine ⟨(-β + √(β ^ 2 - 4 * γ)) / 2, ?_, ?_⟩
@@ -897,7 +899,7 @@ private lemma isLinearlyStable_interior {p : Params} (hp : p.Admissible)
     ⟨ha2, ha0, hlt⟩ z hz
 
 -- The roots of `f` when `B² ≥ 4 C`, and `f > 0` outside them.
-lemma quadratic_eq_mul {B C : ℝ} (hD : 4 * C ≤ B ^ 2) (y : ℝ) :
+private lemma quadratic_eq_mul {B C : ℝ} (hD : 4 * C ≤ B ^ 2) (y : ℝ) :
     y ^ 2 - B * y + C = (y - (B - √(B ^ 2 - 4 * C)) / 2) * (y - (B + √(B ^ 2 - 4 * C)) / 2) := by
   have h : √(B ^ 2 - 4 * C) ^ 2 = B ^ 2 - 4 * C := Real.sq_sqrt (by linarith)
   linear_combination (1 / 4 : ℝ) * h
@@ -1363,16 +1365,16 @@ parameters, `N = offspringNumber p`, `α = alpha p`, `x = rc / rd`, `B = quadrat
    `α Kmin (1 - 1/N) < x < α Kmax (1 - 1/N)`. If `B² ≥ 4 C`, the roots of `f` are
    `x₁ = (B - √(B² - 4 C)) / 2` and `x₂ = (B + √(B² - 4 C)) / 2`, `x₁ ≤ x₂`, and `E05` is linearly
    stable for `x ∈ (α Kmin (1 - 1/N), x₁) ∪ (x₂, α Kmax (1 - 1/N))`. If `N > 1`, `B² > 4 C` and
-   `x = α (Kmax + Kmin) / 2 (1 - 1/N) ± √(B² - 4 C) / 2`, a Hopf bifurcation occurs at `E05`.
-   With `ω = √(r b νL (1 - 1/N)) > 0` (`ω₀` in the statement) and
-   `a₂ = r b νL (1 - 1/N) / μA + νL + μL + μA > 0`, the eigenvalues of the linearization at `E05`
-   are `-a₂`, `iω` and `-iω`, and `iω` is simple. As the imitation rate `k` varies, an eigenvalue
-   curve through `iω` crosses the imaginary axis with positive speed, and as the cost `rc` varies,
-   with `E05` moving, one crosses it with nonzero speed. If the Hopf theorem
-   `HopfBifurcationTheorem 3` holds, then for every `ε > 0` there are an imitation rate within `ε`
-   of `k`, and also a cost within `ε` of `rc`, for which the model has a periodic solution with
-   period within `ε` of `2π / ω` that stays within `ε` of `E05` and in the region `L_v, A_v > 0`,
-   `0 < w < 1`, and along which both `A_v` and `w` vary. -/
+   `x = α (Kmax + Kmin) / 2 (1 - 1/N) ± √(B² - 4 C) / 2`, the eigenvalue conditions of the Hopf
+   bifurcation theorem hold at `E05` (the source's Theorem 4). With `ω = √(r b νL (1 - 1/N)) > 0`
+   (`ω₀` in the statement) and `a₂ = r b νL (1 - 1/N) / μA + νL + μL + μA > 0`, the eigenvalues of
+   the linearization at `E05` are `-a₂`, `iω` and `-iω`, and `iω` is simple. As the imitation rate
+   `k` varies, an eigenvalue curve through `iω` crosses the imaginary axis with positive speed, and
+   as the cost `rc` varies, with `E05` moving, one crosses it with nonzero speed. If the Hopf
+   theorem `HopfBifurcationTheorem 3` holds, then for every `ε > 0` there are an imitation rate
+   within `ε` of `k`, and also a cost within `ε` of `rc`, for which the model has a periodic
+   solution with period within `ε` of `2π / ω` that stays within `ε` of `E05` and in the region
+   `L_v, A_v > 0`, `0 < w < 1`, and along which both `A_v` and `w` vary. -/
 theorem hopf_oscillations (p : Params) (hp : p.Admissible) :
     (vectorField p ![0, 0, 0] = 0 ∧ vectorField p ![0, 0, 1] = 0 ∧
       vectorField p (mosquitoEquilibrium p p.Kmax 0) = 0 ∧
