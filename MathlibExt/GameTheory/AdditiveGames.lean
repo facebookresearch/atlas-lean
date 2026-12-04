@@ -16,17 +16,19 @@ import Mathlib.Tactic.Linarith
 /-!
 # Additive, superadditive and cohesive games
 
-A transferable-utility game is *additive* if every coalition is worth the sum of fixed amounts
-`aᵢ` of its members. Then `aᵢ = v({i})`, so an additive game is determined by its singletons, and
-additivity is the same as `v(S ∪ T) = v(S) + v(T)` for disjoint `S`, `T`. Over a partition of a
-coalition the worths of an additive game add up exactly to the coalition's worth; in particular
-an additive game is cohesive. It is monotone exactly when every standalone worth is nonnegative.
-A *superadditive* game, `v(S) + v(T) ≤ v(S ∪ T)` for disjoint `S`, `T`, is cohesive as well.
-Neither notion assumes nonnegative worths.
+A transferable-utility game is *additive* if every finite coalition is worth the sum of fixed
+amounts `aᵢ` of its members. The standalone worths `v({i})` can always serve as these amounts, so
+the singletons determine the worth of every finite coalition of an additive game, and additivity
+is the same as `v(S ∪ T) = v(S) + v(T)` for disjoint finite `S`, `T`. Over a partition of a finite
+coalition the worths of an additive game add up exactly to the coalition's worth. On a finite
+player set every coalition is finite, so the singletons determine the whole game, an additive game
+is cohesive, and it is monotone exactly when every standalone worth is nonnegative. A
+*superadditive* game, `v(S) + v(T) ≤ v(S ∪ T)` for disjoint finite `S`, `T`, is cohesive on a
+finite player set as well. Neither notion assumes nonnegative worths.
 
-A game is zero-sum if `v(S) + v(N \ S) = v(N)` for every coalition `S`. In a zero-sum game every
-core allocation `x` satisfies `v(S) = x(S)` for all `S`, so a zero-sum game with a nonempty core is
-additive, and a zero-sum game that is not additive has an empty core.
+On a finite player set `N`, a game is zero-sum if `v(S) + v(N \ S) = v(N)` for every coalition `S`.
+In a zero-sum game every core allocation `x` satisfies `v(S) = x(S)` for all `S`, so a zero-sum game
+with a nonempty core is additive, and a zero-sum game that is not additive has an empty core.
 
 ## Main definitions
 
@@ -35,15 +37,15 @@ additive, and a zero-sum game that is not additive has an empty core.
 
 ## Main results
 
-* `ShapleyValue.isAdditive_iff_charFun_eq_sum_singleton`: an additive game is determined by its
-  singletons.
+* `ShapleyValue.isAdditive_iff_charFun_eq_sum_singleton`: a game is additive exactly when every
+  finite coalition is worth the sum of its members' standalone worths.
 * `ShapleyValue.isAdditive_iff_charFun_union`: additivity is additivity over disjoint unions.
-* `ShapleyValue.IsAdditive.sum_parts_eq`: the worths of the parts of a partition of `s` add up
-  to `v(s)`.
-* `ShapleyValue.IsAdditive.isCohesive`, `ShapleyValue.IsSuperadditive.isCohesive`: additive and
-  superadditive games are cohesive.
-* `ShapleyValue.IsAdditive.monotone_iff`: an additive game is monotone iff every standalone worth
-  is nonnegative.
+* `ShapleyValue.IsAdditive.sum_parts_eq`: the worths of the parts of a partition of a finite
+  coalition `s` add up to `v(s)`.
+* `ShapleyValue.IsAdditive.isCohesive`, `ShapleyValue.IsSuperadditive.isCohesive`: on a finite
+  player set, additive and superadditive games are cohesive.
+* `ShapleyValue.IsAdditive.monotone_iff`: on a finite player set, an additive game is monotone iff
+  every standalone worth is nonnegative.
 * `BondarevaShapleyWanted.IsCoreAllocation.charFun_eq_sum_of_zeroSum`,
   `BondarevaShapleyWanted.not_exists_isCoreAllocation_of_zeroSum`: core allocations of zero-sum
   games, and the empty core of a zero-sum game that is not additive.
@@ -65,22 +67,19 @@ namespace ShapleyValue
 
 variable {Player : Type*}
 
-/-- **Additive game.** A game `v` is additive if there are real numbers `aᵢ`, one for each player,
-with `v(S) = ∑_{i ∈ S} aᵢ` for every finite coalition `S`. On a finite player type every
-coalition is finite, so this fixes every worth. The amounts may be negative. -/
+/-- **Additive game.** A game `v` is additive if there are real numbers `aᵢ`, one for each player
+and possibly negative, with `v(S) = ∑_{i ∈ S} aᵢ` for every finite coalition `S`. -/
 def IsAdditive (v : CoopGame Player) : Prop :=
   ∃ a : Player → ℝ, ∀ S : Finset Player, v.charFun (S : Set Player) = ∑ i ∈ S, a i
 
 /-- **Superadditive game.** A game `v` is superadditive if `v(S) + v(T) ≤ v(S ∪ T)` for all
-disjoint finite coalitions `S` and `T`. It is a stronger condition than the cohesiveness of
-Osborne and Rubinstein (1994, Definition 258.1); see `IsSuperadditive.isCohesive`. -/
+disjoint finite coalitions `S` and `T`. -/
 def IsSuperadditive [DecidableEq Player] (v : CoopGame Player) : Prop :=
   ∀ S T : Finset Player, Disjoint S T →
     v.charFun (S : Set Player) + v.charFun (T : Set Player) ≤ v.charFun ↑(S ∪ T)
 
-/-- **An additive game is determined by its singletons.** A game is additive exactly when every
-finite coalition is worth the sum of its members' standalone worths; the amounts `aᵢ` are then the
-standalone worths `v({i})`. -/
+/-- **Additivity through standalone worths.** A game is additive exactly when every finite
+coalition is worth the sum of its members' standalone worths. -/
 theorem isAdditive_iff_charFun_eq_sum_singleton {v : CoopGame Player} :
     IsAdditive v ↔ ∀ S : Finset Player, v.charFun (S : Set Player) = ∑ i ∈ S, v.charFun {i} := by
   refine ⟨fun ⟨a, ha⟩ S => ?_, fun h => ⟨fun i => v.charFun {i}, h⟩⟩
@@ -105,8 +104,7 @@ theorem isAdditive_iff_charFun_union [DecidableEq Player] {v : CoopGame Player} 
         h {i} S (Finset.disjoint_singleton_left.mpr hi), Finset.coe_singleton]
 
 /-- **Exact partition sums in an additive game.** In an additive game the worths of the parts of a
-partition of a finite coalition `s` add up to `v(s)`: every member of `s` is counted in exactly one
-part. -/
+partition of a finite coalition `s` add up to `v(s)`. -/
 theorem IsAdditive.sum_parts_eq [DecidableEq Player] {v : CoopGame Player} (hv : IsAdditive v)
     {s : Finset Player} (P : Finpartition s) :
     ∑ S ∈ P.parts, v.charFun (S : Set Player) = v.charFun (s : Set Player) := by
@@ -115,28 +113,28 @@ theorem IsAdditive.sum_parts_eq [DecidableEq Player] {v : CoopGame Player} (hv :
   conv_rhs => rw [← P.biUnion_parts]
   exact (Finset.sum_biUnion P.disjoint).symm
 
-/-- **Additive games are cohesive** (Osborne and Rubinstein 1994, Definition 258.1), with
-equality for every partition of the players. -/
+/-- **Additive games are cohesive** (Osborne and Rubinstein 1994, Definition 258.1) on a finite
+player set. -/
 theorem IsAdditive.isCohesive [DecidableEq Player] [Fintype Player] {v : CoopGame Player}
     (hv : IsAdditive v) : IsCohesive v := fun P => by
   rw [hv.sum_parts_eq P, Finset.coe_univ]
 
-/-- **An additive game is monotone exactly when every standalone worth is nonnegative.** On a
-finite player type, an additive game satisfies `v(S) ≤ v(T)` whenever `S ⊆ T` iff `v({i}) ≥ 0` for
-every player `i`: then `v(T) - v(S)` is the sum of the standalone worths of `T \ S`, and a
-negative `v({i})` is below `v(∅) = 0`. -/
+/-- **Monotone additive games on a finite player set.** On a finite player set, an additive game
+satisfies `v(S) ≤ v(T)` whenever `S ⊆ T` exactly when `v({i}) ≥ 0` for every player `i`. -/
 theorem IsAdditive.monotone_iff [Finite Player] {v : CoopGame Player} (hv : IsAdditive v) :
     Monotone v.charFun ↔ ∀ i, 0 ≤ v.charFun {i} := by
   classical
   have := Fintype.ofFinite Player
+  -- A negative standalone worth lies below `v(∅) = 0`; conversely, every coalition is finite and
+  -- the worth of a larger coalition adds the nonnegative standalone worths of the new members.
   refine ⟨fun hm i => by simpa [v.empty] using hm (Set.empty_subset {i}), fun h S T hST => ?_⟩
   have hsum := isAdditive_iff_charFun_eq_sum_singleton.mp hv
   rw [← Set.coe_toFinset S, ← Set.coe_toFinset T, hsum, hsum]
   exact Finset.sum_le_sum_of_subset_of_nonneg (Set.toFinset_subset_toFinset.mpr hST)
     fun i _ _ => h i
 
-/-- In a superadditive game, the worths of pairwise disjoint finite coalitions add up to at most
-the worth of their union. -/
+/-- In a superadditive game, the worths of a finite family of pairwise disjoint finite coalitions
+add up to at most the worth of their union. -/
 theorem IsSuperadditive.sum_le_charFun_sup [DecidableEq Player] {v : CoopGame Player}
     (hv : IsSuperadditive v) {F : Finset (Finset Player)}
     (hF : (F : Set (Finset Player)).PairwiseDisjoint id) :
@@ -155,10 +153,10 @@ theorem IsSuperadditive.sum_le_charFun_sup [DecidableEq Player] {v : CoopGame Pl
       _ ≤ v.charFun ↑(id S ⊔ F.sup id) := hv S _ hdisj
 
 /-- **Superadditive games are cohesive** in the sense of Osborne and Rubinstein (1994,
-Definition 258.1). Merging the parts of a partition of the players one at a time never lowers the
-total worth. -/
+Definition 258.1) on a finite player set. -/
 theorem IsSuperadditive.isCohesive [DecidableEq Player] [Fintype Player] {v : CoopGame Player}
     (hv : IsSuperadditive v) : IsCohesive v := fun P => by
+  -- Merge the parts of the partition of the players one at a time.
   simpa [P.sup_parts] using hv.sum_le_charFun_sup P.disjoint
 
 end ShapleyValue
@@ -170,13 +168,14 @@ open ShapleyValue
 variable {Player : Type*} [Fintype Player] [DecidableEq Player]
 
 /-- **Core allocations of a zero-sum game are exact on every coalition** (Osborne and Rubinstein
-1994, Exercise 261.2). If `v(S) + v(N \ S) = v(N)` for every coalition `S`, a core allocation `x`
-satisfies `x(S) = v(S)` for every `S`: the core bounds for `S` and `N \ S` add up to an equality. -/
+1994, Exercise 261.2). On a finite player set `N`, if `v(S) + v(N \ S) = v(N)` for every coalition
+`S`, a core allocation `x` satisfies `x(S) = v(S)` for every `S`. -/
 theorem IsCoreAllocation.charFun_eq_sum_of_zeroSum {v : CoopGame Player} {x : Player → ℝ}
     (hzs : ∀ S : Finset Player,
       v.charFun (S : Set Player) + v.charFun ↑(univ \ S) = v.charFun Set.univ)
     (hx : IsCoreAllocation v x) (S : Finset Player) :
     v.charFun (S : Set Player) = ∑ i ∈ S, x i := by
+  -- The core bounds for `S` and `N \ S` add up to an equality.
   have hsplit : ∑ i ∈ univ \ S, x i + ∑ i ∈ S, x i = ∑ i, x i :=
     Finset.sum_sdiff (Finset.subset_univ S)
   have := hx.2 S
@@ -185,7 +184,7 @@ theorem IsCoreAllocation.charFun_eq_sum_of_zeroSum {v : CoopGame Player} {x : Pl
   linarith [hx.1]
 
 /-- **A zero-sum game with a nonempty core is additive** (Osborne and Rubinstein 1994,
-Exercise 261.2): a core allocation supplies the amounts `aᵢ`. -/
+Exercise 261.2), on a finite player set. -/
 theorem IsCoreAllocation.isAdditive_of_zeroSum {v : CoopGame Player} {x : Player → ℝ}
     (hzs : ∀ S : Finset Player,
       v.charFun (S : Set Player) + v.charFun ↑(univ \ S) = v.charFun Set.univ)
@@ -193,7 +192,7 @@ theorem IsCoreAllocation.isAdditive_of_zeroSum {v : CoopGame Player} {x : Player
   ⟨x, hx.charFun_eq_sum_of_zeroSum hzs⟩
 
 /-- **A zero-sum game that is not additive has an empty core** (Osborne and Rubinstein 1994,
-Exercise 261.2). -/
+Exercise 261.2), on a finite player set. -/
 theorem not_exists_isCoreAllocation_of_zeroSum {v : CoopGame Player}
     (hzs : ∀ S : Finset Player,
       v.charFun (S : Set Player) + v.charFun ↑(univ \ S) = v.charFun Set.univ)
