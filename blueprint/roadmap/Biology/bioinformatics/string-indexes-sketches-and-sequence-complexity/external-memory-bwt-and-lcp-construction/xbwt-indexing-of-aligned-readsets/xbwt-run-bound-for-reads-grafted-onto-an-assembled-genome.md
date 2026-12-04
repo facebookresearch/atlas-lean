@@ -10,7 +10,7 @@
 
 ## Remarks
 
-Gagie, Gourdel and Manzini state the exact-reads theorem as "the XBWT of the tree has the same number of runs as the BWT of the reverse of the string" (Theorem 1); their proof obtains the XBWT "by replacing each symbol in the BWT, except the \$, by a run of the same symbol". Read with the end-of-string symbol kept, as on the Burrows–Wheeler transform page, Theorem 1's count is off by one or two; see the Expansion.
+Gagie, Gourdel and Manzini state the exact-reads theorem as "the XBWT of the tree has the same number of runs as the BWT of the reverse of the string" (Theorem 1, p. 13:7); their proof, on the same page, obtains the XBWT "by replacing each symbol in the BWT, except the \$, by a run of the same symbol". Read with the end-of-string symbol kept, as on the Burrows–Wheeler transform page, Theorem 1's count is off by one or two; see the Expansion.
 
 ## Expansion
 
@@ -24,5 +24,4 @@ Derived here, not stated in the source: with its end-of-string symbol kept, the 
 
 ## Sources
 
-- T. Gagie, G. Gourdel and G. Manzini, "Compressing and Indexing Aligned Readsets", arXiv:1809.07320 (2018), <https://doi.org/10.48550/arXiv.1809.07320>; the version read is version 5 (1 June 2021), <https://arxiv.org/abs/1809.07320v5>: Section 3 ("Our contribution"), Theorem 1 and its proof (exact reads), Theorem 2 (erroneous reads), Theorem 3 (the Wheeler-graph locating theorem) and Corollary 4.
-- Published version: T. Gagie, G. Gourdel and G. Manzini, "Compressing and Indexing Aligned Readsets", 21st International Workshop on Algorithms in Bioinformatics (WABI 2021), LIPIcs 201, Paper 13, <https://doi.org/10.4230/LIPIcs.WABI.2021.13>.
+- T. Gagie, G. Gourdel and G. Manzini, "Compressing and Indexing Aligned Readsets", 21st International Workshop on Algorithms in Bioinformatics (WABI 2021), LIPIcs 201 (2021), 13:1–13:21, <https://doi.org/10.4230/LIPIcs.WABI.2021.13>: Section 3 ("Our contribution", from p. 13:6), Theorem 1 and its proof (exact reads, p. 13:7), Theorem 2 (erroneous reads), Theorem 3 (the Wheeler-graph locating theorem) and Corollary 4 (p. 13:8), and the proof sketch of Theorem 3 (Appendix A).
