@@ -44,7 +44,8 @@ theorem columnComplexMap_f_zero (P : CartanEilenbergResolutionInt A)
     (Q : CartanEilenbergResolutionInt B) (w : P.bicomplex ⟶ Q.bicomplex) (p : ℤ) :
     (P.columnComplexMap Q w p).f 0 = (colZeroMap w).f p := rfl
 
-/-- The column augmentation square uses the actual degree-zero component. -/
+/-- The row-zero square `colZeroMap w ≫ Q.aug = P.aug ≫ f` implies the column
+augmentation square through the actual degree-zero component. -/
 @[reassoc]
 theorem columnComplexMap_comp_augmentation (P : CartanEilenbergResolutionInt A)
     (Q : CartanEilenbergResolutionInt B) (f : A ⟶ B)
