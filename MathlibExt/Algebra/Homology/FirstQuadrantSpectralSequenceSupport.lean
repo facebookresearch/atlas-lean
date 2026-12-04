@@ -212,7 +212,7 @@ theorem horizontalCompleteFiltrationCochainDiagram_obj_isZero_of_neg
   dsimp only [canonicalCompletedStage]
   rw [canonicalCompletedStage_coe_of_neg K a ha]
   exact (ComplexShape.embeddingDownNat.extendFunctor C).map_isZero
-    HomologicalComplex.isZero_zero
+    (isZero_zero (ChainComplex C ℕ))
 
 /-- For a nonnegative homological bicomplex K in an abelian
 category and i≤j in EInt, if both extended filtration stages
