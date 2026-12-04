@@ -147,6 +147,10 @@ example : u₀ ∉ admissible (1 / 5) (1 / 2) 1 := fun h => by
 example : hamiltonian P₀ 0 W₀ ![100, 1] ⟨6, 2, 2⟩ (1 / 10) ⟨2, -1, 3⟩ = 2037 / 100 := by
   norm_num [hamiltonian, runningCost, regionalStep, force, P₀, W₀, Fin.sum_univ_two]
 
+/-- The Hamiltonian at a vaccination fraction different from `γ 0` and a state with `I ≠ R`. -/
+example : hamiltonian P₀ 0 W₀ ![100, 1] ⟨6, 2, 3⟩ (3 / 10) ⟨2, -1, 3⟩ = 602 / 25 := by
+  norm_num [hamiltonian, runningCost, regionalStep, force, P₀, W₀, Fin.sum_univ_two]
+
 example : adjointStep P₀ 0 W₀ ![100, 1] (1 / 10) ⟨6, 2, 2⟩ ⟨2, -1, 3⟩ =
     ⟨13 / 8, 31 / 20, 47 / 20⟩ := by
   norm_num [adjointStep, force, P₀, W₀, Fin.sum_univ_two]

@@ -15,10 +15,10 @@ public import Mathlib.Analysis.Calculus.Deriv.Basic
 # Minimizers on a closed interval and projected stationary points
 
 A differentiable function that attains its minimum over `[a, b]` at `t` satisfies the first-order
-condition `g'(t) (w - t) ≥ 0` for every `w ∈ [a, b]`: the derivative cannot point into the
-interval. When the derivative has the affine form `A t - c` with `A > 0` (as for the quadratic
-`A t ^ 2 / 2 - c t + const`), this variational inequality characterizes the projection of the
-unconstrained stationary point `c / A` onto the interval: `t = min (max a (c / A)) b`.
+condition `g'(t) (w - t) ≥ 0` for every `w ∈ [a, b]`: the descent direction `-g'(t)` cannot point
+into the interval. When the derivative has the affine form `A t - c` with `A > 0` (as for the
+quadratic `A t ^ 2 / 2 - c t + const`), this variational inequality characterizes the projection of
+the unconstrained stationary point `c / A` onto the interval: `t = min (max a (c / A)) b`.
 
 ## Main results
 
