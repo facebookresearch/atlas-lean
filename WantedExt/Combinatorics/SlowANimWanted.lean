@@ -12,6 +12,7 @@ import Batteries.Util.ProofWanted
 public import Mathlib.Data.Finset.Max
 public import Mathlib.Order.Interval.Finset.Nat
 public import MathlibExt.GameTheory.SlowANim
+public import MathlibExt.GameTheory.SlowANimAllButOne
 public import MathlibExt.GameTheory.SlowANimEvenParity
 public import MathlibExt.GameTheory.SlowANimGeneralReduction
 public import MathlibExt.GameTheory.SlowANimParity
@@ -43,27 +44,6 @@ namespace MetaMathlibExt
 
 @[expose] public section
 
-
-/-- **P-positions of the reduced game of Slow $\{n-1\}$-Nim.** Let $n \ge 2$ and $A = \{n - 1\}$,
-and let $\tilde P$ be a set of P-positions of the playable game graph of Slow $A$-Nim on $n$
-stacks: no move of that graph joins two elements of $\tilde P$, and every reduced position
-outside $\tilde P$ has a move into $\tilde P$. For a reduced position $q$, let $s$ be the
-remainder of $\sum_i q_i$ modulo $2(n - 1)$ and let $o$ be the number of stacks of $q$ of odd
-height. Then $s$ and $o$ have the same parity, and $q \in \tilde P$ if and only if $s < n - 2$
-and $o \le s$, or $s = n - 2$ and $o \equiv n \pmod 2$, or $n - 2 < s < 2n - 3$ and
-$o \le 2(n - 2) - s$.
-
-Source: Matthieu Dufour and Silvia Heubach, *On the 𝒫-Positions of Some Infinite Families of
-Slow`A`-Nim*, INTEGERS 26 (2026), Article G3, Theorem 6. -/
-public theorem_wanted slowANimReduced_mem_pPositions_n_sub_one_iff (n : ℕ) (hn : 2 ≤ n)
-    {P : Set {p : Fin n → ℕ // SlowANimReduced {n - 1} p}}
-    (hP : IsPPositionSet (SlowANimReducedGraphMove {n - 1}) P)
-    (q : {p : Fin n → ℕ // SlowANimReduced {n - 1} p}) :
-    let s := (∑ i, q.1 i) % (2 * (n - 1))
-    let o := (Finset.univ.filter fun i => Odd (q.1 i)).card
-    s % 2 = o % 2 ∧
-      (q ∈ P ↔ (s < n - 2 ∧ o ≤ s) ∨ (s = n - 2 ∧ o % 2 = n % 2) ∨
-        (n - 2 < s ∧ s < 2 * (n - 1) - 1 ∧ o ≤ 2 * (n - 2) - s))
 
 /-- **P-positions of the reduced game of Slow $\{n-1, n\}$-Nim.** Let $n \ge 2$ and
 $A = \{n - 1, n\}$, and let $\tilde P$ be a set of P-positions of the playable game graph of
