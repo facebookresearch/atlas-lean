@@ -16,18 +16,21 @@ import Mathlib.Analysis.Calculus.Deriv.Slope
 import Mathlib.Analysis.Calculus.ContDiff.Operations
 import Mathlib.Analysis.Calculus.Deriv.Mul
 import Mathlib.Analysis.SpecialFunctions.ExpDeriv
+import Mathlib.Analysis.Calculus.Deriv.MeanValue
 
 /-!
 # Tests for the adaptive-contact-rate SIR model
 
 All examples use the Monod response `h(x) = 2 / (1 + x)` of the source's Section V (with
-`K = 2`), which is `C¹`, positive and strictly decreasing on `[0, ∞)` but not defined at `-1`, so
-only its restriction to `[0, ∞)` matters.
+`K = 2`), which is `C¹`, positive and strictly decreasing on `[0, ∞)`. In Lean,
+`monod (-1) = 2 / 0 = 0` by the convention `x / 0 = 0`; the hypotheses of the main theorems
+concern `h` on `[0, ∞)` only.
 
 * **Non-vacuity.** For `g(β) = β`, `cs = γ = α = u = 1`, every hypothesis of
   `contactRate_regulation` holds, (A4) included; the endemic state is `(1, 1)`, with
   `g'(1) = 1 > 0` and `h'(1) = -1/2 < 0`, the disease-free state is `(0, 2)` with
-  `cs βd - γ = 1`, and the constant endemic solution is a solution.
+  `cs βd - γ = 1`, the constant endemic state is a solution, and the solution from `(1/2, 3)`
+  tends to `(1, 1)`.
 * **Set point.** For the same model, `I* = 1/2` gives `u* = 2`, whose endemic level is `1/2`.
 * **The page's counterexample.** For `g(β) = (β - 1)³ + 1` (strictly increasing, with
   `g'(1) = 0`), `h` as above and `γ / cs = 1`, (A1)–(A4) hold, the endemic state is `(1, 1)`,
@@ -35,7 +38,9 @@ only its restriction to `[0, ∞)` matters.
   So the local exponential stability clause needs `g'(γ / cs) > 0`.
 * **The orthant is not invariant.** For `g(β) = β + 1`, `cs = α = u = 1` and `γ = 1/2`, (A4)
   holds, `β' = -1/3` at `(2, 0)`, and the solution from `(2, 0)` has `β(t) < 0` at some `t > 0`,
-  while it still tends to the endemic state, as `g` is increasing on all of `ℝ`.
+  while it still tends to the endemic state, as `g` is increasing on all of `ℝ`. So the closed
+  orthant is not forward invariant. Nor is the open one: the solution from `(12, 1/10)` has
+  `β(1/2) < 0`.
 * **Singular perturbation.** For `g(β) = β`, `c = γ = α = u = 1` and the window `[0, 1]`, the
   reduced slow flow is `S̄(τ) = (1 + e^{-2τ}) / 2`, with endemic level `e^{-2τ}`; (A4) and the
   derivative conditions hold along it, so `tikhonov_approximation` applies.
@@ -74,7 +79,8 @@ theorem hasDerivAt_monod {x : ℝ} (hx : -1 < x) : HasDerivAt monod (-2 / (1 + x
   convert h3 using 1
   ring
 
--- `h(x) = y` for `y ∈ (0, 2)` at `x = 2 / y - 1 > 0`, so `(0, 2)` is open in the range.
+-- Every `y ∈ (0, 2)` is an interior point of `h '' [0, ∞)`: each `z ∈ (0, 2)` is `h(2 / z - 1)`,
+-- with `2 / z - 1 > 0`.
 theorem mem_interior_monod_image {y : ℝ} (hy0 : 0 < y) (hy2 : y < 2) :
     y ∈ interior (monod '' Ici 0) := by
   refine mem_interior.2 ⟨Ioo 0 2, fun z hz => ?_, isOpen_Ioo, ⟨hy0, hy2⟩⟩
@@ -86,7 +92,7 @@ theorem mem_interior_monod_image {y : ℝ} (hy0 : 0 < y) (hy2 : y < 2) :
     rw [this]
     field_simp [hz.1.ne']
 
--- `h⁻¹(y)` is the unique preimage in `[0, ∞)`.
+-- If `h(x) = y` with `x ≥ 0`, then `h⁻¹(y) = x`.
 theorem invFunOn_monod {x y : ℝ} (hx : 0 ≤ x) (hxy : monod x = y) :
     Function.invFunOn monod (Ici 0) y = x := by
   have hex : ∃ a ∈ Ici (0 : ℝ), monod a = y := ⟨x, hx, hxy⟩
@@ -97,7 +103,7 @@ theorem monod_one : monod 1 = 1 := by norm_num [monod]
 
 /-! ### Non-vacuity: `g(β) = β`, `cs = γ = α = u = 1` -/
 
--- The hypotheses of `contactRate_regulation` and (A4) for the Monod model.
+-- For `g(β) = β`: `g` is `C¹` and strictly increasing, and (A4) holds at `γ / cs = 1`.
 theorem monod_hyps :
     ContDiff ℝ 1 (fun β : ℝ => β) ∧ StrictMono (fun β : ℝ => β) ∧
       (fun β : ℝ => β) (1 / 1) ∈ interior (monod '' Ici 0) :=
@@ -129,8 +135,7 @@ example : vectorField (fun β : ℝ => β) monod 1 1 1 1 ![0, 2] = 0 ∧ (0 : �
   refine ⟨?_, by norm_num⟩
   ext i; fin_cases i <;> norm_num [vectorField, monod]
 
-/-- The main theorem applies: the solution from `(1/2, 3)` exists and tends to `(1, 1)`, and the
-disease-free state `(0, 2)` has the eigenvalue `1`. -/
+/-- The main theorem applies: the solution from `(1/2, 3)` exists and tends to `(1, 1)`. -/
 example : ∃ I β : ℝ → ℝ, IsSolution (fun β : ℝ => β) monod 1 1 1 1 I β ∧ I 0 = 1 / 2 ∧
     β 0 = 3 ∧ Tendsto (fun t => (I t, β t)) atTop (𝓝 (1, 1)) := by
   obtain ⟨hg, hmono, hA4⟩ := monod_hyps
@@ -249,10 +254,93 @@ example : ∃ I β : ℝ → ℝ, IsSolution (fun β : ℝ => β + 1) monod 1 (1
   · exact absurd h.2 (not_lt.2 ht0.le)
   · exact h.1
 
+/-- An interior start: the solution from `(12, 1/10)` has `β(1/2) < 0`. Along it `β + 1 > 0`,
+so `I(t) ≥ 12 e^{-3t/2} ≥ 3` on `[0, 1/2]`; there `h(I) ≤ 1/2`, so `(β + 1/2) e^t` does not
+increase, and `β(1/2) + 1/2 ≤ (3/5) e^{-1/2} < 1/2`. -/
+example : ∃ I β : ℝ → ℝ, IsSolution (fun β : ℝ => β + 1) monod 1 (1 / 2) 1 1 I β ∧ I 0 = 12 ∧
+    β 0 = 1 / 10 ∧ β (1 / 2) < 0 := by
+  have hA4 : (fun β : ℝ => β + 1) (1 / 2 / 1) ∈ interior (monod '' Ici 0) := by
+    norm_num
+    exact mem_interior_monod_image (by norm_num) (by norm_num)
+  have key := (contactRate_regulation (cs := 1) (γ := 1 / 2) (α := 1) (u := 1) one_pos
+    (by norm_num) one_pos one_pos (contDiff_id.add contDiff_const) monod_contDiffOn
+    (strictMono_id.add_const 1) monod_strictAntiOn).2.1 hA4
+  obtain ⟨I, β, hsol, hI0, hβ0⟩ := key.2.2.2.2.1 12 (1 / 10) (by norm_num)
+  refine ⟨I, β, hsol, hI0, hβ0, ?_⟩
+  have hIpos : ∀ t, 0 ≤ t → 0 < I t := key.2.2.2.2.2.2.1 I β hsol (by rw [hI0]; norm_num)
+  have hmonod : ∀ t, 0 ≤ t → 0 < monod (1 * I t) := fun t ht => by
+    have := hIpos t ht
+    simp only [monod]
+    exact div_pos two_pos (by linarith)
+  -- `β + 1 > 0`, as `((β + 1) e^t)' = h(I) e^t ≥ 0`
+  have hβ1 : ∀ t, 0 ≤ t → 0 < β t + 1 := by
+    intro t ht
+    have hφ : ∀ s, 0 ≤ s → HasDerivAt (fun s => (β s + 1) * exp s)
+        (monod (1 * I s) * exp s) s := fun s hs =>
+      (((hsol.hasDerivAt_contactRate s hs).add_const 1).mul (hasDerivAt_exp s)).congr_deriv
+        (by simp only [id]; ring)
+    have hmono := monotoneOn_of_deriv_nonneg (convex_Icc 0 t)
+      (fun s hs => (hφ s hs.1).continuousAt.continuousWithinAt)
+      (fun s hs => (hφ s (interior_subset hs).1).differentiableAt.differentiableWithinAt)
+      (fun s hs => by
+        rw [(hφ s (interior_subset hs).1).deriv]
+        exact (mul_pos (hmonod s (interior_subset hs).1) (exp_pos s)).le)
+    have h0t := hmono ⟨le_rfl, ht⟩ ⟨ht, le_rfl⟩ ht
+    simp only [hβ0, exp_zero] at h0t
+    exact pos_of_mul_pos_left (lt_of_lt_of_le (by norm_num) h0t) (exp_pos t).le
+  -- `I ≥ 3` on `[0, 1/2]`, as `(I e^{3t/2})' = (β + 1) I e^{3t/2} ≥ 0`
+  have hI3 : ∀ t ∈ Icc (0 : ℝ) (1 / 2), 3 ≤ I t := by
+    intro t ht
+    have hψ : ∀ s, 0 ≤ s → HasDerivAt (fun s => I s * exp (3 / 2 * s))
+        ((β s + 1) * I s * exp (3 / 2 * s)) s := fun s hs =>
+      ((hsol.hasDerivAt_infected s hs).mul
+        (((hasDerivAt_id' s).const_mul (3 / 2)).exp)).congr_deriv (by ring)
+    have hmono := monotoneOn_of_deriv_nonneg (convex_Icc 0 t)
+      (fun s hs => (hψ s hs.1).continuousAt.continuousWithinAt)
+      (fun s hs => (hψ s (interior_subset hs).1).differentiableAt.differentiableWithinAt)
+      (fun s hs => by
+        rw [(hψ s (interior_subset hs).1).deriv]
+        have hs' := (interior_subset hs).1
+        exact (mul_pos (mul_pos (hβ1 s hs') (hIpos s hs')) (exp_pos _)).le)
+    have h0t := hmono ⟨le_rfl, ht.1⟩ ⟨ht.1, le_rfl⟩ ht.1
+    simp only [hI0, mul_zero, exp_zero, mul_one] at h0t
+    have he : exp (3 / 2 * t) ≤ 1 / (1 - 3 / 2 * t) :=
+      Real.exp_bound_div_one_sub_of_interval (by linarith [ht.1]) (by linarith [ht.2])
+    have he1 : 1 / (1 - 3 / 2 * t) ≤ 4 := by
+      rw [div_le_iff₀ (by linarith [ht.2])]
+      linarith [ht.2]
+    have hpos := exp_pos (3 / 2 * t)
+    by_contra hcon
+    push Not at hcon
+    nlinarith [hIpos t ht.1]
+  -- `((β + 1/2) e^t)' = (h(I) - 1/2) e^t ≤ 0` on `[0, 1/2]`
+  have hχ : ∀ s, 0 ≤ s → HasDerivAt (fun s => (β s + 1 / 2) * exp s)
+      ((monod (1 * I s) - 1 / 2) * exp s) s := fun s hs =>
+    (((hsol.hasDerivAt_contactRate s hs).add_const (1 / 2)).mul (hasDerivAt_exp s)).congr_deriv
+      (by simp only [id]; ring)
+  have hanti := antitoneOn_of_deriv_nonpos (convex_Icc (0 : ℝ) (1 / 2))
+    (fun s hs => (hχ s hs.1).continuousAt.continuousWithinAt)
+    (fun s hs => (hχ s (interior_subset hs).1).differentiableAt.differentiableWithinAt)
+    (fun s hs => by
+      have hs' := interior_subset hs
+      rw [(hχ s hs'.1).deriv]
+      have h3 := hI3 s hs'
+      have hh : monod (1 * I s) ≤ 1 / 2 := by
+        simp only [monod, one_mul]
+        rw [div_le_iff₀ (by linarith)]
+        linarith
+      exact mul_nonpos_of_nonpos_of_nonneg (by linarith) (exp_pos s).le)
+  have h := hanti ⟨le_rfl, by norm_num⟩ ⟨by norm_num, le_rfl⟩ (by norm_num)
+  simp only [hβ0, exp_zero] at h
+  have he : 3 / 2 ≤ exp (1 / 2) := by linarith [add_one_le_exp (1 / 2 : ℝ)]
+  by_contra hcon
+  push Not at hcon
+  nlinarith
+
 /-! ### Singular perturbation: a reduced slow flow for the Monod model -/
 
--- The reduced slow flow `S̄(τ) = (1 + e^{-2τ}) / 2` for `g(β) = β`, `h` Monod and
--- `c = γ = u = 1`.
+-- `S̄(τ) = (1 + e^{-2τ}) / 2`, the reduced slow flow for `g(β) = β`, `h` Monod and
+-- `c = γ = u = 1` (`hasDerivAt_monodSlowFlow`).
 noncomputable def monodSlowFlow (τ : ℝ) : ℝ := (1 + exp (-(2 * τ))) / 2
 
 -- `S̄(τ) > 1/2`.
