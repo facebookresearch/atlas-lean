@@ -30,3 +30,7 @@ Monoidal categories equip a category with a tensor product and unit object, with
 
 
 - [Higher algebra](higher-algebra/README.md)
+
+- [Twisted graded tensor categories](twisted-graded-tensor-categories/README.md)
+
+- [Additive tensor foundations](additive-tensor-foundations/README.md)
