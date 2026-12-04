@@ -267,10 +267,17 @@ example : contactCountLaw (unitFeats 3) coef6 (fun i => (2 : ℝ) • line₃ i)
   simp only [hd] at h1
   norm_num at h1
 
-/-- Three loci: no map from laws to distance matrices recovers the distances. -/
+/-- Three loci with the distance coefficient `β₁ = -1` known: no map from laws to distance
+matrices recovers the distances from the laws under `coef6.rescale c`, `c > 0`. -/
 example : ¬ ∃ D : Measure (LocusPair 3 → ℕ) → Fin 3 → Fin 3 → ℝ,
-    ∀ (β : Coefficients) (x : Configuration 3), Function.Injective x →
-      D (contactCountLaw (unitFeats 3) β x) = fun i j => dist (x i) (x j) :=
-  not_exists_dist_of_contactCountLaw (by norm_num) (unitFeats 3)
+    ∀ c : ℝ, 0 < c → ∀ x : Configuration 3, Function.Injective x →
+      D (contactCountLaw (unitFeats 3) (coef6.rescale c) x) = fun i j => dist (x i) (x j) :=
+  not_exists_dist_of_contactCountLaw (by norm_num) (unitFeats 3) coef6
+
+/-- Two loci, the smallest case of the theorem. -/
+example : ¬ ∃ D : Measure (LocusPair 2 → ℕ) → Fin 2 → Fin 2 → ℝ,
+    ∀ c : ℝ, 0 < c → ∀ x : Configuration 2, Function.Injective x →
+      D (contactCountLaw (unitFeats 2) (coef6.rescale c) x) = fun i j => dist (x i) (x j) :=
+  not_exists_dist_of_contactCountLaw le_rfl (unitFeats 2) coef6
 
 end DomainsTest.Biology.Omics.HiCBeadsOnStringModel

@@ -11,6 +11,7 @@ module
 public import Mathlib.Analysis.Normed.Module.Basic
 public import Mathlib.Analysis.Normed.Operator.LinearIsometry
 public import Mathlib.Topology.MetricSpace.Similarity
+import Mathlib.Analysis.Normed.Affine.AddTorsor
 
 /-!
 # Similarity transformations of point families
@@ -18,7 +19,10 @@ public import Mathlib.Topology.MetricSpace.Similarity
 For real normed spaces `E` and `F`, a scale `c : ℝ`, a linear isometry `Q : E →ₗᵢ[ℝ] F` and a
 translation `t : F`, the map `x ↦ c • Q x + t` multiplies every distance by `|c|`. Applied to a
 family of points `v : ι → E`, it gives Mathlib's relations `Congruent` (equal pairwise distances)
-and `Similar` (pairwise distances proportional with a nonzero ratio).
+and `Similar` (pairwise distances proportional with a nonzero ratio). For `c ≠ 0` the map is
+Mathlib's dilation `DilationEquiv.smulTorsor t hc` (of ratio `‖c‖₊`) after the isometry `Q`, so
+`congruent_linearIsometry_add` and `similar_smul_linearIsometry_add` are the special cases of
+Mathlib's `Congruent.comp_left` and `Similar.comp_left` for these maps.
 
 ## Main results
 
@@ -56,18 +60,20 @@ theorem dist_smul_linearIsometry_add (c : ℝ) (Q : E →ₗᵢ[ℝ] F) (t : F) 
 
 /-- **Rigid motions preserve pairwise distances.** For real normed spaces `E` and `F`, every
 linear isometry `Q : E →ₗᵢ[ℝ] F`, translation `t : F` and family of points `v : ι → E`, the
-family `i ↦ Q (v i) + t` is congruent to `v`: all its pairwise distances are those of `v`.
+family `i ↦ Q (v i) + t` is congruent to `v`: all its pairwise distances are those of `v`. This
+is Mathlib's `Congruent.comp_left` for the isometry `x ↦ Q x + t`.
 
 Source: I. P. Egorov, "Similarity", Encyclopedia of Mathematics,
 <https://encyclopediaofmath.org/index.php?title=Similarity&oldid=31636>, second paragraph (an
 isometric mapping is a similarity with coefficient one). -/
 theorem congruent_linearIsometry_add (Q : E →ₗᵢ[ℝ] F) (t : F) (v : ι → E) :
     Congruent (fun i => Q (v i) + t) v :=
-  Congruent.of_dist_eq fun i j => by rw [dist_add_right, Q.isometry.dist_eq]
+  (Congruent.refl v).comp_left ((IsometryEquiv.addRight t).isometry.comp Q.isometry)
 
 /-- **Similarity transformations give similar families.** For real normed spaces `E` and `F`,
 every nonzero scale `c : ℝ`, linear isometry `Q : E →ₗᵢ[ℝ] F`, translation `t : F` and family of
-points `v : ι → E`, the family `i ↦ c • Q (v i) + t` is similar to `v`, with ratio `|c|`.
+points `v : ι → E`, the family `i ↦ c • Q (v i) + t` is similar to `v`, with ratio `|c|`. This
+is Mathlib's `Similar.comp_left` for the dilation `DilationEquiv.smulTorsor t hc` after `Q`.
 
 Source: I. P. Egorov, "Similarity", Encyclopedia of Mathematics,
 <https://encyclopediaofmath.org/index.php?title=Similarity&oldid=31636>, first paragraph (a
@@ -75,8 +81,7 @@ similarity multiplies every distance by its coefficient; figures related by a si
 similar). -/
 theorem similar_smul_linearIsometry_add {c : ℝ} (hc : c ≠ 0) (Q : E →ₗᵢ[ℝ] F) (t : F)
     (v : ι → E) : Similar (fun i => c • Q (v i) + t) v :=
-  Similar.of_exists_pos_dist_eq
-    ⟨|c|, abs_pos.mpr hc, fun i j => dist_smul_linearIsometry_add c Q t (v i) (v j)⟩
+  ((Similar.refl v).comp_isometry_left Q.isometry).comp_left (DilationEquiv.smulTorsor t hc)
 
 /-- **A similarity transformation is a congruence exactly at scale one.** For real normed spaces
 `E` and `F`, every scale `c : ℝ`, linear isometry `Q : E →ₗᵢ[ℝ] F`, translation `t : F` and

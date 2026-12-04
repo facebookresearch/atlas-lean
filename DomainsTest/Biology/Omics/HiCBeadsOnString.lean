@@ -23,7 +23,7 @@ public import Mathlib.Tactic.NormNum
 * with unit features and coefficients `(log 6, -1, 0, 0, 0)` the rate at distance `d > 0` is
   `6 / d`; the likelihood of one pair at distance `2` with count `1` is `3 e^{-3}`, and doubling the
   distances changes it unless the intercept is rescaled;
-* with three beads at `0`, `1`, `3` on a line and counts `0`, `1`, `2` on the pairs `(0, 1)`,
+* with three beads at `1`, `2`, `4` on a line and counts `0`, `1`, `2` on the pairs `(0, 1)`,
   `(0, 2)`, `(1, 2)`, the likelihood is the product of three Poisson probabilities, `9 e^{-11}`;
 * the unnormalized posterior density multiplies the likelihood by the prior density.
 -/
