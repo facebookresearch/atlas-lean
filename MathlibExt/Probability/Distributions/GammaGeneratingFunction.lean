@@ -23,7 +23,9 @@ For `0 < q ≤ 1` the condition `log q < r` always holds.
 ## Main results
 
 * `gammaPDFReal_natCast`: for a natural shape `k ≥ 1` the gamma density is the Erlang density
-  `r (r x) ^ (k - 1) e^(-r x) / (k - 1)!` on `x ≥ 0`.
+  `r (r x) ^ (k - 1) e^(-r x) / (k - 1)!` on `x ≥ 0`; the existing
+  `gammaPDF_natCast_add_one_of_nonneg` gives the same form of the `ℝ≥0∞`-valued density `gammaPDF`
+  at shape `n + 1`.
 * `integral_gammaMeasure_eq_setIntegral_Ioi`: an integral against the gamma law is the integral
   of the density times the integrand over `(0, ∞)`.
 * `integral_const_rpow_gammaMeasure`: `E[q ^ X] = (r / (r - log q)) ^ a`.
