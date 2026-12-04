@@ -222,7 +222,7 @@ Lyapunov for the forward solutions that start in the state region: for every `ε
 `field P q (γ t)` at every `t ≥ 0`) with `dist (γ 0) x < δ` stays within `ε` of `x` for `t ≥ 0`,
 and there is `δ > 0` such that every such solution with `dist (γ 0) x < δ` tends to `x`.
 Distances are those of the maximum norm. The notion quantifies over the solutions that exist; it
-does not assert that solutions exist. It is `IsAttractorOf (field P q) x`.
+does not assert that solutions exist.
 
 Source: V. Singh, K. Agarwal, Shubham and V. Kavitha, "Evolutionary vaccination games with
 premature vaccines to combat ongoing deadly pandemic", arXiv:2109.06008v1 (2021), Section 4 (the
@@ -317,8 +317,7 @@ premature vaccines to combat ongoing deadly pandemic", arXiv:2109.06008v1 (2021)
 (ESS-AS), with the mutant population `π_ε(β, q)` of Section 2, whose vaccination term
 `((1 - ε) q + ε p) φ ν` is that of Appendix C, Eq. (26), and whose attractor is the source's
 `Υ̂_ε` of Appendix C, Lemma 6. Not stated in the cited source: the choice of that attractor as
-one of a family of attractors tending to `x`. It is `IsESSASOf (field P) (bestResponses P C) q x`.
--/
+one of a family of attractors tending to `x`. -/
 def IsESSAS (q : ℝ → ℝ → ℝ) (x : Fin 3 → ℝ) : Prop :=
   IsESSASOf (field P) (bestResponses P C) q x
 
@@ -570,6 +569,14 @@ theorem isAttractorOf_of_hasFDerivAt {F : (Fin 3 → ℝ) → Fin 3 → ℝ} {x 
     exact squeeze_zero' (Eventually.of_forall fun t => norm_nonneg _)
       ((eventually_ge_atTop 0).mono fun t ht => hdecay γ hγ hγ0 t ht) hlim
 
+-- An equilibrium in the state region with a Hurwitz Jacobian is an attractor
+-- (Lyapunov's indirect method, `globalSolution_decay_of_hasFDerivAt`).
+private theorem isAttractor_of_hasFDerivAt {q : ℝ → ℝ → ℝ} {x : Fin 3 → ℝ}
+    {J : Matrix (Fin 3) (Fin 3) ℝ} (hx : x ∈ region) (h0 : field P q x = 0)
+    (hJ : HasFDerivAt (field P q) (LinearMap.toContinuousLinearMap (Matrix.toLin' J)) x)
+    (hH : J.IsHurwitz) : IsAttractor P q x :=
+  isAttractorOf_of_hasFDerivAt hx h0 hJ hH
+
 /-! ### Equilibria of constant responses -/
 
 -- The standing hypotheses of the lemmas below are `λ, ν > 0`, `r, d ≥ 0`, `b > d` and
@@ -641,7 +648,7 @@ private theorem isAttractor_of_const (hlam : 0 < P.lam) (hr : 0 ≤ P.r) (hd : 0
     | 1 => rw [field_one hde, h2, zero_div]; rfl
     | 2 => rw [field_two hde, ← h3, sub_self]; rfl
   have hJ := (hasFDerivAt_field_const hde c hx2.ne' hϱ.ne' h1 h2).congr_of_eventuallyEq hfeq
-  exact isAttractorOf_of_hasFDerivAt ⟨hx0, hx1, hx01, hx2⟩ (hfeq.eq_of_nhds.trans heq) hJ
+  exact isAttractor_of_hasFDerivAt ⟨hx0, hx1, hx01, hx2⟩ (hfeq.eq_of_nhds.trans heq) hJ
     (jac_isHurwitz hlam hν hb (mul_pos hx2 hϱ) hc hx0 hA hstrict)
 
 -- Under the standing hypotheses (`λ, ν > 0`, `r, d ≥ 0`, `b > d`, `d_e = 0`), for `c ≥ 0`, if
