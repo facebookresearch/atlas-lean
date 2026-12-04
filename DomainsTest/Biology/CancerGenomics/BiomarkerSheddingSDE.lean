@@ -57,6 +57,25 @@ example : sheddingRate unitParams ⟨1, 0, 0, 0⟩ (fun _ ↦ 1) (fun _ ↦ 1) (
 example : sheddingRate unitParams ⟨0, 0, 1, 0⟩ (fun _ ↦ 2) (fun _ ↦ 0) (fun _ ↦ 1) 0 ≠ 0 := by
   norm_num [sheddingRate, unitParams]
 
+/-- Parameters with the coexistence equilibrium `E = B = I = 1`. -/
+def coexistParams : TumourImmuneParams :=
+  ⟨2, 8, 1, 2, 1, 2, 3, 1, 2, 4⟩
+
+/-- The coexistence equilibrium `E = B = I = 1` is a constant solution. -/
+example : IsTumourImmuneSolution coexistParams (fun _ ↦ 1) (fun _ ↦ 1) (fun _ ↦ 1) := by
+  intro t _
+  refine ⟨?_, ?_, ?_⟩ <;>
+    convert hasDerivWithinAt_const t (Ici (0 : ℝ)) (1 : ℝ) using 1 <;>
+    norm_num [coexistParams]
+
+/-- At the coexistence equilibrium: apoptotic release `α E I = 1` and `β B I = 2` from the two
+subpopulations, and necrotic release `r E (E + p B) / K = 1` from the evasive one. -/
+example :
+    sheddingRate coexistParams ⟨1, 0, 0, 0⟩ (fun _ ↦ 1) (fun _ ↦ 1) (fun _ ↦ 1) 0 = 1 ∧
+      sheddingRate coexistParams ⟨0, 1, 0, 0⟩ (fun _ ↦ 1) (fun _ ↦ 1) (fun _ ↦ 1) 0 = 2 ∧
+      sheddingRate coexistParams ⟨0, 0, 1, 0⟩ (fun _ ↦ 1) (fun _ ↦ 1) (fun _ ↦ 1) 0 = 1 := by
+  norm_num [sheddingRate, coexistParams]
+
 /-! ### Mean and variance curves -/
 
 example (η c₀ t : ℝ) : meanCurve η c₀ (fun _ ↦ 0) t = c₀ * exp (-η * t) := by
@@ -117,6 +136,9 @@ example : detectionDriftP 2 0 1 1 = 4 ∧ detectionSourceQ 1 1 = -2 := by
 example : detectionDriftP 2 1 1 1 ≠ 4 ∧ detectionSourceQ 1 0 = 0 := by
   norm_num [detectionDriftP, detectionSourceQ]
 
+example : detectionDriftP 2 1 1 1 = 2 := by
+  norm_num [detectionDriftP]
+
 /-- `u (t, x) = (1 - x) / 2` solves the backward equation for `f ≡ 2`, `η = 0`, `σ = 1`. -/
 example : IsBackwardSolution (fun _ ↦ 2) 0 1 (fun _ x ↦ (1 - x) / 2) := by
   have hc : Continuous fun p : ℝ × ℝ ↦ (1 - p.2) / 2 := by fun_prop
@@ -146,6 +168,22 @@ example : detectionDelay (fun s (_ : Unit) ↦ (s : ℝ)) 0 () = 1 := by
 
 example : detectionDelay (fun _ (_ : Unit) ↦ (0 : ℝ)) 0 () = ⊤ := by
   simp [detectionDelay]
+
+/-- Started at `t₀ = 1`, the path `s - 1` first reaches `1` at `s = 2`, a delay of `1`. -/
+example : detectionDelay (fun s (_ : Unit) ↦ (s : ℝ) - 1) 1 () = 1 := by
+  apply le_antisymm
+  · refine (iInf₂_le (2 : ℝ≥0) ⟨by norm_num, by norm_num⟩).trans ?_
+    have : (2 : ℝ≥0) - 1 = 1 := tsub_eq_of_eq_add (by norm_num)
+    rw [this]
+    simp
+  · refine le_iInf₂ fun s hs ↦ ?_
+    have h : (1 : ℝ) ≤ (s : ℝ) - 1 := hs.2
+    have h2 : (1 : ℝ≥0) + 1 ≤ s := by
+      have : (2 : ℝ) ≤ s := by linarith
+      rw [one_add_one_eq_two]
+      exact_mod_cast this
+    have : (1 : ℝ≥0) ≤ s - 1 := le_tsub_of_add_le_left h2
+    exact_mod_cast this
 
 /-! ### The explicit multiplicative-noise path -/
 
@@ -230,6 +268,44 @@ theorem isSolutionFrom_const {Ω : Type*} {mΩ : MeasurableSpace Ω} {P : Measur
     filter_upwards [itoIntegral_zero_ae hW hWF hInd t, itoIntegral_zero_ae hW hWF hInd t₀]
       with ω h1 h2
     simp [h1, h2]
+
+/-- The level `x + κ (W t - W (min t t₀))` solves `dC = κ dW` (no drift, constant noise `κ`)
+from level `x` at time `t₀`. -/
+theorem isSolutionFrom_additive {Ω : Type*} {mΩ : MeasurableSpace Ω} {P : Measure Ω}
+    {F : Filtration ℝ≥0 mΩ} {W : ℝ≥0 → Ω → ℝ} (hW : IsBrownianReal W P)
+    (hWc : ∀ ω, Continuous fun t ↦ W t ω) (hWF : Adapted F W)
+    (hInd : ∀ s t, s ≤ t →
+      Indep (MeasurableSpace.comap (fun ω ↦ W t ω - W s ω) inferInstance) (F s) P)
+    (κ x : ℝ) (t₀ : ℝ≥0) :
+    IsSolutionFrom P F W (fun _ ↦ 0) 0 (fun _ ↦ κ) t₀ x
+      (fun t ω ↦ x + κ * (W t ω - W (min t t₀) ω)) := by
+  have := hW.isGaussianProcess.isProbabilityMeasure
+  have hito : ∀ t, itoIntegral P F W (fun _ _ ↦ κ) t =ᵐ[P] fun ω ↦ κ * W t ω - κ * W 0 ω := by
+    intro t
+    filter_upwards [itoIntegral_deterministic_eq hW hWF hInd (g := fun _ ↦ κ) contDiff_const t]
+      with ω hω
+    simpa using hω
+  have hcont : ∀ ω, Continuous fun t ↦ x + κ * (W t ω - W (min t t₀) ω) := fun ω ↦
+    continuous_const.add (continuous_const.mul
+      ((hWc ω).sub ((hWc ω).comp (continuous_id.min continuous_const))))
+  have hadapt : Adapted F fun t ω ↦ x + κ * (W t ω - W (min t t₀) ω) := fun t ↦
+    measurable_const.add (measurable_const.mul
+      ((hWF t).sub ((hWF (min t t₀)).mono (F.mono (min_le_left _ _)) le_rfl)))
+  refine ⟨(hadapt.stronglyAdapted.isStronglyProgressive_of_continuous hcont).isProgressive,
+    ae_of_all _ hcont, fun t ↦ ?_, fun t ht ↦ ae_of_all _ fun ω ↦ ?_, fun t ht ↦ ?_⟩
+  · change IsItoApproximable P F (fun _ _ ↦ κ) t
+    exact ⟨measurable_restrictIoc measurable_const t,
+      fun n ↦ ElementaryIntegrand.riemann F (fun _ ↦ κ) t n,
+      tendsto_integrandDist_riemann continuous_const t⟩
+  · simp [min_eq_left ht]
+  · change ∀ᵐ ω ∂P, x + κ * (W t ω - W (min t t₀) ω) = x +
+      (∫ u in (t₀ : ℝ)..t, ((0 : ℝ) - 0 * (x + κ * (W u.toNNReal ω -
+        W (min u.toNNReal t₀) ω)))) +
+      (itoIntegral P F W (fun _ _ ↦ κ) t ω - itoIntegral P F W (fun _ _ ↦ κ) t₀ ω)
+    filter_upwards [hito t, hito t₀] with ω h1 h2
+    rw [h1, h2, min_eq_right ht]
+    simp only [zero_mul, sub_zero, intervalIntegral.integral_zero, add_zero]
+    ring
 
 /-- A constant level with a positive net drift is not a solution. -/
 theorem not_isSolutionFrom_const {Ω : Type*} {mΩ : MeasurableSpace Ω} {P : Measure Ω}
