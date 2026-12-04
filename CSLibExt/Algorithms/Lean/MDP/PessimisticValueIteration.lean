@@ -8,9 +8,8 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-public import CSLibExt.Algorithms.Lean.MDP.LinearBellmanClosure
-public import CSLibExt.Algorithms.Lean.MDP.LinearMixtureMDP
 public import CSLibExt.Algorithms.Lean.MDP.StochasticQBellman
+public import CSLibExt.Algorithms.Lean.MDP.TabularEpisodicMDP
 public import Mathlib.MeasureTheory.Function.ConditionalExpectation.Basic
 public import Mathlib.MeasureTheory.Measure.Prod
 public import Mathlib.Probability.ProbabilityMassFunction.Constructions
@@ -85,24 +84,34 @@ indexed by `Fin (H + 1)`, and `Fin.last H` is the stage `H + 1` that follows the
   `K` independent trajectories of a behavior policy, is a probability mass function.
 * `CountableEpisodicMDP.sum_trajectoryWeight_mul_return` and
   `CountableEpisodicMDP.stochValue_zero_eq_sum`: the first stage of `stochValue_natAdd_eq_sum`,
-  averaged over an initial law `ρ`, and from a state.
+  averaged over an initial law `ρ`, and from a state; `CountableEpisodicMDP.stochValue_eq_sum`:
+  `stochValue_natAdd_eq_sum` at a stage `h`, for `h + k = H`.
+* `CountableEpisodicMDP.stochValue_ofDet`, `CountableEpisodicMDP.stochValue_le_optimalValue` and
+  `CountableEpisodicMDP.iSup_stochValue_eq_optimalValue`: the values of the deterministic Markov
+  policies of `CSLibExt.Algorithms.Lean.MDP.TabularEpisodicMDP`. The value of the point masses of a
+  deterministic Markov policy `π` is its value `CountableEpisodicMDP.value M π`, no stochastic
+  policy beats the optimal value `CountableEpisodicMDP.optimalValue` over the deterministic Markov
+  policies, and, when there is an action, the supremum of the values of the stochastic policies is
+  that optimal value.
 * `CountableEpisodicMDP.measurableSet_uncertaintyEvent`: the event `E` of the uncertainty
   quantifier, `CountableEpisodicMDP.uncertaintyEvent`, is measurable when the estimates, the
   estimated backups and the penalties are measurable functions on `Ω`.
 
 ## Implementation notes
 
-The values are defined by their backward recursion, the Bellman equation that Jin, Yang and Wang
-derive from their definition as expected sums of rewards, and `stochValue_natAdd_eq_sum` proves
-that they are those expected sums: by induction on the horizon, splitting a sequence of states and
-actions into its first state and action and the rest (`Fin.consEquiv`). With finitely many states
-and actions every function of the state is measurable, and `measurableSet_uncertaintyEvent` shows
-that the event `E` is measurable as soon as the estimates are measurable functions of the data, as
-the measurability remarks of the blueprint page on pessimistic value iteration ask; the source does
-not discuss measurability. The dataset is given by maps on a measure space, the setting of
-conditional expectations (`MeasureTheory.condExp`); the state `x^τ_{H+1}` after the last action is
-part of the data, since the compliance condition at step `H` refers to it. The proof of
-`isCompliant_behaviorLaw` checks the defining property of the conditional expectation
+The optimal policy of `exists_stochValue_eq_iSup` is the point masses of an optimal deterministic
+Markov policy (`CountableEpisodicMDP.exists_value_eq_optimalValue`). The values are defined by
+their backward recursion, the Bellman equation that Jin, Yang and Wang derive from their definition
+as expected sums of rewards, and `stochValue_natAdd_eq_sum` proves that they are those expected
+sums: by induction on the horizon, splitting a sequence of states and actions into its first state
+and action and the rest (`Fin.consEquiv`). With finitely many states and actions every function of
+the state is measurable, and `measurableSet_uncertaintyEvent` shows that the event `E` is
+measurable as soon as the estimates are measurable functions of the data, as the measurability
+remarks of the blueprint page on pessimistic value iteration ask; the source does not discuss the
+measurability of the estimates or of the event `E`. The dataset is given by maps on a measure
+space, the setting of conditional expectations (`MeasureTheory.condExp`); the state `x^τ_{H+1}`
+after the last action is part of the data, since the compliance condition at step `H` refers to it.
+The proof of `isCompliant_behaviorLaw` checks the defining property of the conditional expectation
 (`ae_eq_condExp_of_forall_setIntegral_eq`) on the finite space of outcomes: the observations
 depend on the trajectory `τ` only through its state and action at the step, the other
 trajectories are independent of it, and summing the weight of a trajectory over its states and
@@ -216,47 +225,43 @@ theorem stochValue_castSucc (π : Fin H → StochasticPolicy S A) (h : Fin H) (x
         x := by
   simp [stochValue]
 
+-- The value of the point masses of a deterministic Markov policy `π` is the value
+-- `CountableEpisodicMDP.value M π` of `π`.
+theorem stochValue_ofDet (π : Fin H → S → A) (h : Fin (H + 1)) (x : S) :
+    M.stochValue (fun h => ofDet (π h)) h x = M.value π h x := by
+  induction h using Fin.reverseInduction generalizing x with
+  | last => rw [stochValue_last, value_last]
+  | cast h ih =>
+    rw [stochValue_castSucc, expect_ofDet, value_castSucc, actionValue_eq]
+    simp only [qValue, MDP.ofPMF, one_mul, ih]
+
 section Optimal
 
 variable [Nonempty A]
 
--- The backward recursion of the Bellman optimality operators of the stages, from `0` at
--- stage `H`.
-private noncomputable def optValue : Fin (H + 1) → S → ℝ :=
-  Fin.reverseInduction (motive := fun _ => S → ℝ) (fun _ => 0) fun h W =>
-    bellman (MDP.ofPMF (M.reward h) (M.trans h)) 1 W
-
--- The policy that plays, at stage `h`, the point mass at the greedy action against `optValue`
--- at stage `h + 1`.
-private noncomputable def optPolicy : Fin H → StochasticPolicy S A := fun h =>
-  ofDet (greedy (MDP.ofPMF (M.reward h) (M.trans h)) 1 (optValue M h.succ))
-
-private theorem optValue_last : optValue M (Fin.last H) = fun _ => 0 := by
-  simp [optValue]
-
-private theorem optValue_castSucc (h : Fin H) :
-    optValue M h.castSucc =
-      bellman (MDP.ofPMF (M.reward h) (M.trans h)) 1 (optValue M h.succ) := by
-  simp [optValue]
-
-private theorem stochValue_optPolicy (h : Fin (H + 1)) :
-    M.stochValue (optPolicy M) h = optValue M h := by
-  induction h using Fin.reverseInduction with
-  | last => funext x; simp [optValue_last]
-  | cast h ih =>
-    funext x
-    rw [stochValue_castSucc, optPolicy, expect_ofDet, ih, optValue_castSucc, qValue_greedy]
-
-private theorem stochValue_le_optValue (π : Fin H → StochasticPolicy S A) (h : Fin (H + 1))
-    (x : S) : M.stochValue π h x ≤ optValue M h x := by
+-- No stochastic policy beats the optimal value `CountableEpisodicMDP.optimalValue` over the
+-- deterministic Markov policies.
+theorem stochValue_le_optimalValue (π : Fin H → StochasticPolicy S A) (h : Fin (H + 1)) (x : S) :
+    M.stochValue π h x ≤ M.optimalValue h x := by
   induction h using Fin.reverseInduction generalizing x with
-  | last => simp [optValue_last]
+  | last => rw [stochValue_last, optimalValue_last]
   | cast h ih =>
-    rw [stochValue_castSucc, optValue_castSucc]
+    rw [stochValue_castSucc, optimalValue_castSucc_eq_bellman]
     refine ((π h).expect_mono (Q' := fun p =>
-        qValue (MDP.ofPMF (M.reward h) (M.trans h)) 1 (optValue M h.succ) p.1 p.2) fun a =>
+        qValue (MDP.ofPMF (M.reward h) (M.trans h)) 1 (M.optimalValue h.succ) p.1 p.2) fun a =>
       qValue_mono (MDP.stochastic_ofPMF (M.reward h) (M.trans h)) zero_le_one ih x a).trans ?_
     exact (π h).expect_le_of_forall_le fun a => Finset.le_sup' _ (Finset.mem_univ a)
+
+-- The supremum of the values of the stochastic policies is the optimal value
+-- `CountableEpisodicMDP.optimalValue` over the deterministic Markov policies.
+theorem iSup_stochValue_eq_optimalValue (h : Fin (H + 1)) (x : S) :
+    ⨆ π : Fin H → StochasticPolicy S A, M.stochValue π h x = M.optimalValue h x := by
+  obtain ⟨π, hπ⟩ := M.exists_value_eq_optimalValue
+  refine le_antisymm (ciSup_le fun π' => M.stochValue_le_optimalValue π' h x) ?_
+  rw [← hπ h x, ← M.stochValue_ofDet π h x]
+  exact le_ciSup ⟨M.optimalValue h x, by
+    rintro _ ⟨π', rfl⟩
+    exact M.stochValue_le_optimalValue π' h x⟩ _
 
 /-- **Optimal stochastic policies of a finite episodic MDP.** Let $M$ be an episodic Markov
 decision process with a finite set of states $S$, a finite nonempty set of actions $A$ and horizon
@@ -280,15 +285,15 @@ theorem exists_stochValue_eq_iSup :
       (∀ h x, M.stochValue πstar h x = ⨆ π, M.stochValue π h x) ∧
       (∀ x, ⨆ π : Fin H → StochasticPolicy S A, M.stochValue π (Fin.last H) x = 0) ∧
       ∀ π x, M.subOpt π x = M.stochValue πstar 0 x - M.stochValue π 0 x := by
-  have hle : ∀ π h x, M.stochValue π h x ≤ M.stochValue (optPolicy M) h x := fun π h x => by
-    rw [stochValue_optPolicy]; exact stochValue_le_optValue M π h x
-  have hsup : ∀ h x, M.stochValue (optPolicy M) h x = ⨆ π, M.stochValue π h x := fun h x =>
-    le_antisymm (le_ciSup ⟨_, by rintro _ ⟨π, rfl⟩; exact hle π h x⟩ (optPolicy M))
-      (haveI : Nonempty (Fin H → StochasticPolicy S A) := ⟨optPolicy M⟩
-       ciSup_le fun π => hle π h x)
-  refine ⟨optPolicy M, hle, hsup, fun x => ?_, fun π x => ?_⟩
-  · rw [← hsup, stochValue_last]
-  · rw [subOpt, ← hsup]
+  obtain ⟨π, hπ⟩ := M.exists_value_eq_optimalValue
+  have hopt : ∀ h x, M.stochValue (fun h => ofDet (π h)) h x = M.optimalValue h x :=
+    fun h x => (M.stochValue_ofDet π h x).trans (hπ h x)
+  refine ⟨fun h => ofDet (π h), fun π' h x => ?_, fun h x => ?_, fun x => ?_, fun π' x => ?_⟩
+  · rw [hopt]
+    exact M.stochValue_le_optimalValue π' h x
+  · rw [hopt, M.iSup_stochValue_eq_optimalValue]
+  · rw [M.iSup_stochValue_eq_optimalValue, optimalValue_last]
+  · rw [subOpt, M.iSup_stochValue_eq_optimalValue, hopt]
 
 end Optimal
 
@@ -594,6 +599,22 @@ theorem stochValue_natAdd_eq_sum (k : ℕ) (M : CountableEpisodicMDP S A (k + H)
   rw [stochValue_natAdd, stochValue_zero_eq_sum]
   rfl
 
+-- `stochValue_natAdd_eq_sum` at a stage `h`, for `h + k = H`: `V^π_{h+1}(x)` is the expected sum
+-- of the rewards of the `k` stages from the stage `h + 1` on.
+theorem stochValue_eq_sum (M : CountableEpisodicMDP S A H) (π : Fin H → StochasticPolicy S A)
+    (k h : ℕ) (hk : h + k = H) (x : S) :
+    M.stochValue π ⟨h, by omega⟩ x = ∑ t : (Fin (k + 1) → S) × (Fin k → A),
+      (PMF.pure x (t.1 0)).toReal *
+        (∏ i : Fin k, (π ⟨h + i, by have := i.isLt; omega⟩).prob (t.1 i.castSucc) (t.2 i) *
+          (M.trans ⟨h + i, by have := i.isLt; omega⟩ (t.1 i.castSucc) (t.2 i)
+            (t.1 i.succ)).toReal) *
+        ∑ i : Fin k, M.reward ⟨h + i, by have := i.isLt; omega⟩ (t.1 i.castSucc) (t.2 i) := by
+  subst hk
+  have h0 : (⟨h, by omega⟩ : Fin (h + k + 1)) = Fin.natAdd h (0 : Fin (k + 1)) :=
+    Fin.ext (by simp)
+  rw [h0]
+  exact M.stochValue_natAdd_eq_sum h π x
+
 end Trajectory
 
 /-! ### Compliant datasets -/
@@ -632,10 +653,10 @@ measurable data, the left side is the conditional probability of that event, and
 says that, conditional on these pairs, $(r^\tau_h, x^\tau_{h+1})$ has the law of
 $(r_h(s_h, a_h), s_{h+1})$ in $M$ given $(s_h, a_h) = (x^\tau_h, a^\tau_h)$. In general,
 `condExp` is $0$ unless $\mathcal{F}^\tau_h$ is contained in the $\sigma$-algebra of $\Omega$, $P$
-is $\sigma$-finite on it and the indicator is integrable, and for $P = 0$ every dataset is
-compliant. Nothing is required of the actions. Trajectories and steps are numbered from $0$:
-`x τ h` is $x^{\tau+1}_{h+1}$; the state $x^\tau_{H+1}$ after the last action is part of the data,
-since the condition at step $H$ refers to it.
+is $\sigma$-finite on it and the indicator is integrable. Nothing is required of the actions.
+Trajectories and steps are numbered from $0$: `x τ h` is $x^{\tau+1}_{h+1}$; the state
+$x^\tau_{H+1}$ after the last action is part of the data, since the condition at step $H$ refers
+to it.
 
 Source: Y. Jin, Z. Yang and Z. Wang, *Is Pessimism Provably Efficient for Offline RL?*, ICML 2021,
 PMLR 139:5084–5096; arXiv:2012.15085v3, Section 2.2: Definition 2.1, equation (2.7), asks
