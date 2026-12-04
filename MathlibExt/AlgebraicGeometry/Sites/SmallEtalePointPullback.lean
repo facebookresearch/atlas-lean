@@ -109,6 +109,10 @@ theorem smallEtaleSkyscraperDirectImageIso_hom_app_π.{w}
     (NatIso.op (smallEtaleCoefficientFiberIso.{u, w} f s)).symm productFunctor
   let FF := fullyFaithfulSheafToPresheaf Y.smallEtaleTopology A
   have h := (FF.whiskeringRight A).map_preimage
+    (X := (coefficientPointSmallEtale.{u, w} s).skyscraperSheafFunctor (A := A) ⋙
+      (smallEtaleBaseChange f).sheafPushforwardContinuous A
+        Y.smallEtaleTopology X.smallEtaleTopology)
+    (Y := (coefficientPointSmallEtale.{u, w} (s ≫ f)).skyscraperSheafFunctor (A := A))
     ((CategoryTheory.flipFunctor Y.Etaleᵒᵖ A A).mapIso E).hom
   have hV := NatTrans.congr_app (NatTrans.congr_app h M) (op V)
   change ((smallEtaleSkyscraperDirectImageIso.{u, uA, vA, w} f s A).hom.app M).hom.app (op V) =
@@ -328,15 +332,17 @@ theorem smallEtaleInverseImageStalkIso_toPresheafFiber.{w}
       ((smallEtaleCoefficientFiberIso.{u, w} f s).hom.app V x) F.obj :=
     Ψ.skyscraperSheafAdjunction_unit_app_π F V
       ((smallEtaleCoefficientFiberIso.{u, w} f s).hom.app V x)
-  change unitSection ≫ (Φ.toPresheafFiber V' x (L.obj F).obj ≫ e.hom.app F) = _
-  calc
-    _ = unitSection ≫ (t ≫ p) := congrArg (fun z ↦ unitSection ≫ z) ht.symm
-    _ = unitSection ≫ (t ≫ (r ≫ π)) := congrArg (fun z ↦ unitSection ≫ (t ≫ z)) hr.symm
-    _ = ((unitSection ≫ t) ≫ r) ≫ π :=
-      (Category.assoc unitSection t (r ≫ π)).symm.trans
-        (Category.assoc (unitSection ≫ t) r π).symm
-    _ = unitTarget ≫ π := hp
-    _ = _ := hv
+  have h₁ : unitSection ≫ (Φ.toPresheafFiber V' x (L.obj F).obj ≫ e.hom.app F) =
+      unitSection ≫ (t ≫ p) :=
+    congrArg (fun z ↦ unitSection ≫ z) ht.symm
+  have h₂ : unitSection ≫ (t ≫ p) = unitSection ≫ (t ≫ (r ≫ π)) :=
+    congrArg (fun z ↦ unitSection ≫ (t ≫ z)) hr.symm
+  have h₃ : unitSection ≫ (t ≫ (r ≫ π)) = ((unitSection ≫ t) ≫ r) ≫ π :=
+    (Category.assoc unitSection t (r ≫ π)).symm.trans
+      (Category.assoc (unitSection ≫ t) r π).symm
+  change unitSection ≫ (Φ.toPresheafFiber V' x (L.obj F).obj ≫ e.hom.app F) =
+    Ψ.toPresheafFiber V ((smallEtaleCoefficientFiberIso.{u, w} f s).hom.app V x) F.obj
+  exact h₁.trans (h₂.trans (h₃.trans (hp.trans hv)))
 
 end DerivedSections
 
