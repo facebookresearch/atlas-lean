@@ -482,6 +482,23 @@ omit [EnoughInjectives A] [HasDerivedCategory A] [HasDerivedCategory B] in
 
 
 
+private theorem native_identity_prefix_cancel {E : Type*} [Category* E]
+    {a b c d : E} (f : a ⟶ b) (g : b ⟶ c) (h : c ⟶ d) :
+    𝟙 a ≫ 𝟙 a ≫ 𝟙 a ≫ f ≫ g ≫ h = f ≫ g ≫ h := by
+  simp only [Category.id_comp]
+
+private theorem native_two_iso_cancellations {E : Type*} [Category* E]
+    {a b c d e : E} (s : a ⟶ b) (e₁ : c ≅ b) (f : b ⟶ d) (e₂ : e ≅ d) :
+    (((s ≫ e₁.inv) ≫ e₁.hom ≫ f ≫ e₂.inv) ≫ e₂.hom) = s ≫ f := by
+  simp only [Category.assoc, Iso.inv_hom_id_assoc]
+
+private theorem native_prefix_suffix_id_cancel {E : Type*} [Category* E]
+    {a b : E} (f : a ⟶ b) (z : b ⟶ b) (hz : z = 𝟙 b) :
+    (((((𝟙 a ≫ 𝟙 a) ≫ f) ≫ 𝟙 b) ≫ 𝟙 b) ≫ 𝟙 b) ≫ z = f := by
+  subst z
+  simp only [Category.id_comp, Category.comp_id]
+
+omit [EnoughInjectives A] [HasDerivedCategory A] [HasDerivedCategory B] in
 private theorem homotopyExtendHomologyIso_hom_app (L : CochainComplex B ℕ) (n : ℕ) :
     (HomotopyCategory.extendHomologyFunctorIso (C := B) embeddingUpNat n (n : ℤ) rfl).hom.app
         ((HomotopyCategory.quotient B (up ℕ)).obj L) =
@@ -518,47 +535,25 @@ private theorem homotopyExtendHomologyIso_hom_app (L : CochainComplex B ℕ) (n 
           (L.extend embeddingUpNat) ≫
         (L.extendHomologyIso embeddingUpNat (j := n) (j' := (n : ℤ)) rfl).hom ≫
           (HomotopyCategory.homologyFunctorFactors B (up ℕ) n).inv.app L := by
-    simp only [E, Iso.trans_hom, Iso.symm_hom, NatTrans.comp_app,
-      Functor.isoWhiskerRight_hom, Functor.isoWhiskerLeft_hom,
-      whiskerRight_app, whiskerLeft_app, Functor.associator_hom_app,
-      Functor.associator_inv_app, HomologicalComplex.extendHomologyFunctorIso_hom_app,
-      hf]
-    have hmap := (HomotopyCategory.homologyFunctor B (up ℤ) (n : ℤ)).map_id
-      ((HomotopyCategory.quotient B (up ℕ) ⋙ embeddingUpNat.extendHomotopyFunctor B).obj L)
-    dsimp only [ComplexShape.Embedding.extendFunctor, Functor.comp_obj] at hmap ⊢
-    have hfirst :
-        𝟙 ((HomotopyCategory.homologyFunctor B (up ℤ) (n : ℤ)).obj
-          ((embeddingUpNat.extendHomotopyFunctor B).obj ((HomotopyCategory.quotient B (up ℕ)).obj L))) ≫
-          (HomotopyCategory.homologyFunctor B (up ℤ) (n : ℤ)).map
-            (𝟙 ((embeddingUpNat.extendHomotopyFunctor B).obj
-              ((HomotopyCategory.quotient B (up ℕ)).obj L))) = 𝟙 _ :=
-      (congrArg (fun z => 𝟙 _ ≫ z) hmap).trans (Category.id_comp _)
-    have htail : (HomologicalComplex.extendHomologyFunctorIso embeddingUpNat n (n : ℤ) rfl).hom.app L =
-        (L.extendHomologyIso embeddingUpNat (j := n) (j' := (n : ℤ)) rfl).hom := rfl
-    have h := congrArg (fun z => z ≫
-      ((HomotopyCategory.homologyFunctorFactors B (up ℤ) (n : ℤ)).hom.app
-        (L.extend embeddingUpNat) ≫
-          (HomologicalComplex.extendHomologyFunctorIso embeddingUpNat n (n : ℤ) rfl).hom.app L ≫
-            (HomotopyCategory.homologyFunctorFactors B (up ℕ) n).inv.app L)) hfirst
-    have hstep :
-        𝟙 ((HomotopyCategory.homologyFunctor B (up ℤ) (n : ℤ)).obj
-          ((embeddingUpNat.extendHomotopyFunctor B).obj ((HomotopyCategory.quotient B (up ℕ)).obj L))) ≫
-        (HomotopyCategory.homologyFunctor B (up ℤ) (n : ℤ)).map
-          (𝟙 ((embeddingUpNat.extendHomotopyFunctor B).obj
-            ((HomotopyCategory.quotient B (up ℕ)).obj L))) ≫
-        (HomotopyCategory.homologyFunctorFactors B (up ℤ) (n : ℤ)).hom.app
-          (L.extend embeddingUpNat) ≫
-        (HomologicalComplex.extendHomologyFunctorIso embeddingUpNat n (n : ℤ) rfl).hom.app L ≫
-        (HomotopyCategory.homologyFunctorFactors B (up ℕ) n).inv.app L =
-      𝟙 _ ≫ (HomotopyCategory.homologyFunctorFactors B (up ℤ) (n : ℤ)).hom.app
-        (L.extend embeddingUpNat) ≫
-        (HomologicalComplex.extendHomologyFunctorIso embeddingUpNat n (n : ℤ) rfl).hom.app L ≫
-        (HomotopyCategory.homologyFunctorFactors B (up ℕ) n).inv.app L := by
-      simpa only [Category.assoc] using h
-    exact hstep.trans ((Category.id_comp _).trans
-      (congrArg (fun z => (HomotopyCategory.homologyFunctorFactors B (up ℤ) (n : ℤ)).hom.app
-        (L.extend embeddingUpNat) ≫ z ≫
-          (HomotopyCategory.homologyFunctorFactors B (up ℕ) n).inv.app L) htail))
+    let X := (embeddingUpNat.extendHomotopyFunctor B).obj
+      ((HomotopyCategory.quotient B (up ℕ)).obj L)
+    let H := HomotopyCategory.homologyFunctor B (up ℤ) (n : ℤ)
+    let a := (HomotopyCategory.homologyFunctorFactors B (up ℤ) (n : ℤ)).hom.app
+      (L.extend embeddingUpNat)
+    let b := (L.extendHomologyIso embeddingUpNat (j := n) (j' := (n : ℤ)) rfl).hom
+    let c := (HomotopyCategory.homologyFunctorFactors B (up ℕ) n).inv.app L
+    have hmap : H.map (𝟙 X) = 𝟙 (H.obj X) := H.map_id X
+    have hraw : E.hom.app L = 𝟙 _ ≫ H.map (𝟙 X) ≫ 𝟙 _ ≫ a ≫ b ≫ c := by
+      dsimp only [E, Iso.trans_hom, Iso.symm_hom, NatTrans.comp_app,
+        Functor.isoWhiskerRight_hom, Functor.isoWhiskerLeft_hom,
+        whiskerRight_app, whiskerLeft_app, Functor.associator_hom_app,
+        Functor.associator_inv_app, X, H, a, b, c,
+        ComplexShape.Embedding.extendFunctor, Functor.comp_obj]
+      rw [hf]
+      rfl
+    have hreplace := congrArg (fun z => 𝟙 _ ≫ z ≫ 𝟙 _ ≫ a ≫ b ≫ c) hmap
+    exact hraw.trans (hreplace.trans (native_identity_prefix_cancel a b c))
+
   exact hstart.trans (hgetter.trans hcomponent)
 
 omit [EnoughInjectives A] [HasDerivedCategory A] [HasDerivedCategory B] in
@@ -895,47 +890,21 @@ private theorem map_resolutionSingleHom_f_zero (M : A) (I : InjectiveResolution 
       HomologicalComplex.extendSingleIso_inv_f _ _ _ _ hf,
       HomologicalComplex.extendMap_f _ _ hf]
     have hNat : (HomologicalComplex.singleObjXSelf (up ℕ) 0 M).inv = 𝟙 M := rfl
-    dsimp only [CochainComplex.single₀, HomologicalComplex.single] at hNat ⊢
-    have htarget := Iso.inv_hom_id
-      (HomologicalComplex.extendXIso I.cocomplex embeddingUpNat hf)
-    have hsource := Iso.inv_hom_id
+    have hcancel := native_two_iso_cancellations
+      (HomologicalComplex.singleObjXSelf (up ℤ) 0 M).hom
       (HomologicalComplex.extendXIso ((CochainComplex.single₀ A).obj M) embeddingUpNat hf)
-    dsimp only [CochainComplex.single₀, HomologicalComplex.single] at hsource
-    have htarget' := congrArg (fun z =>
-      ((HomologicalComplex.singleObjXSelf (up ℤ) 0 M).hom ≫
-        (HomologicalComplex.extendXIso ((CochainComplex.single₀ A).obj M) embeddingUpNat hf).inv) ≫
-          (HomologicalComplex.extendXIso ((CochainComplex.single₀ A).obj M) embeddingUpNat hf).hom ≫
-            I.ι.f 0 ≫ z) htarget
-    have hsource' := congrArg (fun z => (HomologicalComplex.singleObjXSelf (up ℤ) 0 M).hom ≫
-      z ≫ I.ι.f 0) hsource
-    have htargetStep :
-        (((HomologicalComplex.singleObjXSelf (up ℤ) 0 M).hom ≫
-          (HomologicalComplex.extendXIso ((CochainComplex.single₀ A).obj M) embeddingUpNat hf).inv) ≫
-          (HomologicalComplex.extendXIso ((CochainComplex.single₀ A).obj M) embeddingUpNat hf).hom ≫
-          I.ι.f 0 ≫ (I.cocomplex.extendXIso embeddingUpNat hf).inv) ≫
-          (I.cocomplex.extendXIso embeddingUpNat hf).hom =
-      (HomologicalComplex.singleObjXSelf (up ℤ) 0 M).hom ≫
-        ((HomologicalComplex.extendXIso ((CochainComplex.single₀ A).obj M) embeddingUpNat hf).inv ≫
-          (HomologicalComplex.extendXIso ((CochainComplex.single₀ A).obj M) embeddingUpNat hf).hom) ≫
-          I.ι.f 0 := by
-      simpa only [Category.assoc, hNat, Category.id_comp, Category.comp_id] using htarget'
-    exact htargetStep.trans
-      (by simpa only [Category.assoc, Category.comp_id, Category.id_comp] using hsource')
+      (I.ι.f 0) (I.cocomplex.extendXIso embeddingUpNat hf)
+    dsimp only [CochainComplex.single₀, HomologicalComplex.single] at hcancel ⊢
+    simpa only [hNat, Category.id_comp] using hcancel
+
   have hraw : (HomologicalComplex.singleObjXSelf (up ℤ) 0 M).inv ≫
       (resolutionSingleHom I).f 0 ≫
       (I.cocomplex.extendXIso embeddingUpNat (i := 0) (i' := 0) hf).hom = I.ι.f 0 := by
-    have hι' := congrArg (fun z =>
-      (HomologicalComplex.singleObjXSelf (up ℤ) 0 M).inv ≫ z) hι
-    dsimp only [CochainComplex.single₀, CochainComplex.singleFunctor,
-      HomologicalComplex.single] at hι' ⊢
-    have hcancel := Iso.inv_hom_id (HomologicalComplex.singleObjXSelf (up ℤ) 0 M)
-    have hfinish := congrArg (fun z => z ≫ I.ι.f 0) hcancel
-    have hstep : (HomologicalComplex.singleObjXSelf (up ℤ) 0 M).inv ≫
-        (resolutionSingleHom I).f 0 ≫ (I.cocomplex.extendXIso embeddingUpNat hf).hom =
-      ((HomologicalComplex.singleObjXSelf (up ℤ) 0 M).inv ≫
-        (HomologicalComplex.singleObjXSelf (up ℤ) 0 M).hom) ≫ I.ι.f 0 := by
-      simpa only [Category.assoc] using hι'
-    exact hstep.trans (hfinish.trans (Category.id_comp _))
+    have h := congrArg (fun z => (HomologicalComplex.singleObjXSelf (up ℤ) 0 M).inv ≫ z) hι
+    have hcancel := Iso.inv_hom_id_assoc (HomologicalComplex.singleObjXSelf (up ℤ) 0 M)
+      (I.ι.f 0)
+    exact h.trans hcancel
+
   have hd : d.f 0 ≫ (L.extendXIso embeddingUpNat (i := 0) (i' := 0) hf).hom =
       F.map (I.cocomplex.extendXIso embeddingUpNat (i := 0) (i' := 0) hf).hom :=
     mapExtendIso_inv_f_eq F embeddingUpNat I.cocomplex 0 0 hf
@@ -1243,24 +1212,14 @@ private theorem mapHomotopySingleIso_inv_app_eq (M : C) :
   have hC : (HomotopyCategory.singleFunctorPostcompQuotientIso C 0).inv.app M =
       𝟙 ((HomotopyCategory.singleFunctor C 0).obj M) := rfl
   rw [hD, hC, nativeMapHomotopyFactors_inv_app F]
+  let f := (HomotopyCategory.quotient D (up ℤ)).map
+    ((HomologicalComplex.singleMapHomologicalComplex F (up ℤ) 0).inv.app M)
   have hmap := (F.mapHomotopyCategory (up ℤ)).map_id
     ((HomotopyCategory.singleFunctor C 0).obj M)
-  have hfinish :
-      (𝟙 ((HomotopyCategory.singleFunctor D 0).obj (F.obj M)) ≫
-        𝟙 ((HomotopyCategory.quotient D (up ℤ)).obj
-          ((HomologicalComplex.single D (up ℤ) 0).obj (F.obj M)))) ≫
-        (HomotopyCategory.quotient D (up ℤ)).map
-          ((HomologicalComplex.singleMapHomologicalComplex F (up ℤ) 0).inv.app M) ≫
-        (F.mapHomotopyCategory (up ℤ)).map (𝟙 ((HomotopyCategory.singleFunctor C 0).obj M)) =
-      (HomotopyCategory.quotient D (up ℤ)).map
-        ((HomologicalComplex.singleMapHomologicalComplex F (up ℤ) 0).inv.app M) := by
-    have hmid := congrArg (fun z =>
-      (HomotopyCategory.quotient D (up ℤ)).map
-        ((HomologicalComplex.singleMapHomologicalComplex F (up ℤ) 0).inv.app M) ≫ z) hmap
-    dsimp only [CochainComplex.singleFunctor, HomotopyCategory.singleFunctor,
-      HomotopyCategory.singleFunctors, SingleFunctors.postcomp, Functor.comp_obj] at hmid ⊢
-    exact (Category.id_comp _).trans ((Category.id_comp _).trans
-      (hmid.trans (Category.comp_id _)))
+  have hfinish := native_prefix_suffix_id_cancel f
+    ((F.mapHomotopyCategory (up ℤ)).map (𝟙 ((HomotopyCategory.singleFunctor C 0).obj M))) hmap
+  dsimp only [f, HomotopyCategory.singleFunctor, HomotopyCategory.singleFunctors,
+    CochainComplex.singleFunctor, SingleFunctors.postcomp, Functor.comp_obj] at hfinish ⊢
   exact hfinish
 
 private theorem ι_map_mapHomotopyPlusSingleIso_inv_app_eq (M : C) :
@@ -1274,7 +1233,7 @@ private theorem ι_map_mapHomotopyPlusSingleIso_inv_app_eq (M : C) :
     whiskerRight_app, whiskerLeft_app, Functor.associator_hom_app,
     Functor.associator_inv_app, mapHomotopySingleIso_inv_app_eq,
     Iso.refl_hom, Iso.refl_inv, NatTrans.id_app]
-  have hD : (HomotopyCategory.Plus.singleFunctorCompιIso D 0).symm.inv.app (F.obj M) =
+  have hD : (HomotopyCategory.Plus.singleFunctorCompιIso D 0).hom.app (F.obj M) =
       𝟙 _ := rfl
   have hC : (Functor.isoWhiskerRight
       (HomotopyCategory.Plus.singleFunctorCompιIso C 0) (F.mapHomotopyCategory (up ℤ))).inv.app M =
@@ -1282,13 +1241,13 @@ private theorem ι_map_mapHomotopyPlusSingleIso_inv_app_eq (M : C) :
     have hsingle : (HomotopyCategory.Plus.singleFunctorCompιIso C 0).inv.app M = 𝟙 _ := rfl
     simp only [Functor.isoWhiskerRight_inv, whiskerRight_app, hsingle]
     exact (F.mapHomotopyCategory (up ℤ)).map_id _
-  rw [hD, hC]
+  simp only [hD, Functor.isoWhiskerRight_inv, whiskerRight_app]
   have hComp : F.mapHomotopyCategoryPlusCompι.inv.app
       ((HomotopyCategory.Plus.singleFunctor C 0).obj M) = 𝟙 _ := rfl
   rw [hComp]
   dsimp only [HomotopyCategory.Plus.singleFunctor, HomotopyCategory.Plus.singleFunctors,
     HomotopyCategory.singleFunctor, HomotopyCategory.singleFunctors, SingleFunctors.lift,
-    SingleFunctors.postcomp, ObjectProperty.lift, Functor.comp_obj]
+    SingleFunctors.postcomp, ObjectProperty.lift, ObjectProperty.ι, Functor.comp_obj]
   simp only [CategoryTheory.Functor.map_id, Category.assoc, Category.id_comp, Category.comp_id]
 
 private theorem mapSingleQhIso_inv_app_eq (M : C) :
@@ -1450,7 +1409,7 @@ private theorem actualSingleDerivedUnit_eq_cochain (M : C) :
       HomotopyCategory.Plus.singleFunctors, HomotopyCategory.Plus.quotient,
       HomotopyCategory.singleFunctor, HomotopyCategory.singleFunctors,
       SingleFunctors.lift, SingleFunctors.postcomp, ObjectProperty.lift,
-      CochainComplex.Plus.ι, CochainComplex.singleFunctor, Functor.comp_obj] at h ⊢
+      CochainComplex.Plus.ι, ObjectProperty.ι, CochainComplex.singleFunctor, Functor.comp_obj] at h ⊢
     simpa only [Category.assoc] using h
 
   exact hunit.trans hclosed

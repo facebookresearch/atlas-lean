@@ -44,7 +44,7 @@
     },
     {
       "path": "MathlibExt/Algebra/Homology/DerivedCategory/RightDerivedSingleUnit.lean",
-      "published_sha256": "afc10dcc7efbd62351a193cd2f2b2c579f9cc07849369846785e88a47d2eaef5",
+      "published_sha256": "f4b4294e53b47219bc9c5326ac785fb248dd7dd2aff097abc5ab04c0ede77ed3",
       "classification": "adapted generic cycle and unit normalization from the six credited AxiomMath/Stacks files",
       "has_imported_legacy_origin_row": false
     },
