@@ -8,3 +8,6 @@ Norm countable additivity, variation and indefinite Bochner integration organize
 - [Scalar absolute continuity and density transfer](density-support/README.md)
 - [Vector measures and variation](measure-variation/README.md)
 - [Variation-norm spaces of vector measures](variation-norm-spaces/README.md)
+- [Scalar control measures](control-measures/README.md)
+- [Bounded Bartle integration](bounded-bartle-integration/README.md)
+- [Convergence and naturality of vector integration](bounded-integration-laws/README.md)
