@@ -119,6 +119,20 @@ private theorem lie_winner : winner2 (grandBundleBids (Function.update market 0 
 
 private theorem erase_zero : (univ : Finset (Fin 2)).erase 0 = {1} := by decide
 
+/-- Picking a bidder below the highest bid can give it negative utility, even when reports
+are truthful and normalized: bidder `0` receives value `5` but pays the competing bid `8`. -/
+example : grandBundleUtility (fun _ => 0) market market 0 = -3 := by
+  have hp : grandBundlePayment (fun _ => 0) market 0 = 8 := by
+    unfold grandBundlePayment MathlibExt.GameTheory.MechanismDesign.VCG.secondPricePayment
+    simp [erase_zero, market_bids]
+  rw [grandBundleUtility, hp]
+  norm_num [grandBundleAllocation, market]
+
+/-- The actual highest-bid rule satisfies the individual-rationality guarantee. -/
+example (i : Fin 2) : 0 ≤ grandBundleUtility winner2 market market i := by
+  apply grandBundleUtility_nonneg winner2_highest
+  fin_cases i <;> simp [market, show (∅ : Finset (Fin 2)) ≠ univ by decide]
+
 private theorem lie_payment : grandBundlePayment winner2 (Function.update market 0 lie) 0 = 8 := by
   unfold grandBundlePayment
   unfold MathlibExt.GameTheory.MechanismDesign.VCG.secondPricePayment

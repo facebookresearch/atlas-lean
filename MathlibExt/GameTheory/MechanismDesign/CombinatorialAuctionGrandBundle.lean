@@ -10,21 +10,21 @@ module
 
 public import MathlibExt.GameTheory.MechanismDesign.VCG
 import Mathlib.Algebra.Order.BigOperators.Group.Finset
-import Mathlib.Data.Finset.Max
+import Mathlib.Data.Fintype.Lattice
 import Mathlib.Tactic.Linarith
 
 /-!
 # Selling all goods together is a truthful `n`-approximation
 
-Sell the grand bundle of all goods as one item in a second-price auction: each bidder reports a
-valuation, the mechanism reads only its value for the grand bundle, gives every good to a highest
-such bid and charges the winner the highest competing grand-bundle bid; losers get nothing and
-pay nothing.
+With finitely many bidders, allocate the grand bundle of all goods to a bidder reporting the
+highest value for it. With at least two bidders, sell it by a second-price auction: charge the
+winner the highest competing grand-bundle bid. Losers get the empty bundle and pay nothing.
 
 For normalized monotone valuations (`v ∅ = 0`, free disposal) on any finite set of goods, this
 mechanism is
 
-* **truthful** (`grandBundle_truthful`): no bidder gains by reporting any other normalized
+* **truthful with at least two bidders** (`grandBundle_truthful`): no bidder gains by reporting
+  another normalized
   monotone valuation, whatever the others report. This is Vickrey's theorem for one item,
   `VCG.secondPrice_truthful`, applied to the grand-bundle values;
 * **an `n`-approximation of the optimal welfare, deterministically**
@@ -39,7 +39,8 @@ here bounds the communication of a mechanism with finite-precision messages.
 ## References
 
 * Blumrosen and Nisan, “Combinatorial Auctions”, in *Algorithmic Game Theory* (2007), Chapter 11,
-  Definitions 11.1–11.2 and §11.2.
+  Definitions 11.1–11.2 (p. 268); §11.2.1 (p. 271) for approximation factors; and the remark
+  after Theorem 11.27 in §11.6 (p. 289) for the grand-bundle `n`-approximation.
 * N. Nisan, “Introduction to mechanism design (for computer scientists)”, Chapter 9 of
   *Algorithmic Game Theory* (2007), Proposition 9.13.
 -/
@@ -60,24 +61,24 @@ bids, and the others get the empty bundle. -/
 def grandBundleAllocation (w : (ι → ℝ) → ι) (v : ι → Finset M → ℝ) : ι → Finset M :=
   fun i => if w (grandBundleBids v) = i then univ else ∅
 
-/-- **Grand-bundle payment.** The second-price payment on the grand-bundle bids: the winner pays
-the highest competing grand-bundle bid, losers pay nothing. -/
+/-- **Grand-bundle payment.** With at least two bidders, the winner pays the highest competing
+grand-bundle bid and losers pay nothing. -/
 noncomputable def grandBundlePayment [Nontrivial ι] (w : (ι → ℝ) → ι) (v : ι → Finset M → ℝ)
     (i : ι) : ℝ :=
   VCG.secondPricePayment w (grandBundleBids v) i
 
-/-- **Quasi-linear utility.** The true value `v i` of the bundle bidder `i` receives when the
-bidders report `b`, minus its payment. -/
+/-- **Quasi-linear utility.** With at least two bidders, bidder `i` gets its true value `v i`
+for the bundle allocated on reports `b`, minus its payment. -/
 noncomputable def grandBundleUtility [Nontrivial ι] (w : (ι → ℝ) → ι)
     (v b : ι → Finset M → ℝ) (i : ι) : ℝ :=
   v i (grandBundleAllocation w b i) - grandBundlePayment w b i
 
-omit [DecidableEq ι] in
-/-- **A highest-bid winner rule exists** whenever there is at least one bidder. -/
-theorem exists_highestBidder [Nonempty ι] :
+omit [Fintype ι] [DecidableEq ι] in
+/-- **A highest-bid winner rule exists** for every finite, nonempty type of bidders. -/
+theorem exists_highestBidder [Finite ι] [Nonempty ι] :
     ∃ w : (ι → ℝ) → ι, ∀ (t : ι → ℝ) (j : ι), t j ≤ t (w t) := by
-  choose w _ hw using fun t : ι → ℝ => exists_max_image univ t univ_nonempty
-  exact ⟨w, fun t j => hw t j (mem_univ j)⟩
+  choose w hw using fun t : ι → ℝ => Finite.exists_max t
+  exact ⟨w, hw⟩
 
 omit [Fintype ι] in
 /-- **Feasibility.** At most one bidder receives goods. -/
@@ -89,8 +90,8 @@ theorem grandBundleAllocation_pairwiseDisjoint (w : (ι → ℝ) → ι) (v : ι
   · exact absurd (hi.symm.trans hj) hij
   all_goals simp
 
-/-- **The mechanism reads one number per bidder.** Two report profiles with the same
-grand-bundle values get the same allocation and the same payments. -/
+/-- **The mechanism reads one number per bidder.** With at least two bidders, two report
+profiles with the same grand-bundle values get the same allocation and payments. -/
 theorem grandBundle_congr [Nontrivial ι] (w : (ι → ℝ) → ι) {v v' : ι → Finset M → ℝ}
     (h : ∀ i, v i univ = v' i univ) :
     grandBundleAllocation w v = grandBundleAllocation w v' ∧
@@ -148,9 +149,9 @@ theorem grandBundleBids_update (v : ι → Finset M → ℝ) (i : ι) (r : Finse
   · subst h; simp [grandBundleBids]
   · simp [grandBundleBids, Function.update_of_ne h]
 
-/-- **Truthfulness.** If `w` picks a highest bid and every report is a normalized monotone
-valuation, no bidder `i` with true valuation `v i` gains by reporting another normalized monotone
-valuation `r`, whatever the others report. Derived from Vickrey's theorem
+/-- **Truthfulness.** With at least two bidders, if `w` picks a highest bid and every valuation
+is normalized and monotone, bidder `i` cannot gain by reporting another normalized monotone
+valuation `r` in place of `v i`. Derived from Vickrey's theorem
 `VCG.secondPrice_truthful` on the grand-bundle bids. -/
 theorem grandBundle_truthful {w : (ι → ℝ) → ι} (hw : ∀ (t : ι → ℝ) (j : ι), t j ≤ t (w t))
     {v : ι → Finset M → ℝ} (hmono : ∀ j, Monotone (v j)) (hnorm : ∀ j, v j ∅ = 0) (i : ι)
@@ -164,7 +165,8 @@ theorem grandBundle_truthful {w : (ι → ℝ) → ι} (hw : ∀ (t : ι → ℝ
     grandBundleBids_update]
   exact key
 
-/-- **No positive transfers.** With nonnegative grand-bundle bids, payments are nonnegative. -/
+/-- **No positive transfers.** With at least two bidders and nonnegative grand-bundle bids,
+payments are nonnegative. -/
 theorem grandBundlePayment_nonneg (w : (ι → ℝ) → ι) {v : ι → Finset M → ℝ}
     (hv : ∀ j, 0 ≤ v j univ) (i : ι) : 0 ≤ grandBundlePayment w v i := by
   unfold grandBundlePayment VCG.secondPricePayment
@@ -173,8 +175,9 @@ theorem grandBundlePayment_nonneg (w : (ι → ℝ) → ι) {v : ι → Finset M
     exact (hv j).trans (le_sup' (grandBundleBids v) hj)
   · exact le_rfl
 
-/-- **Individual rationality.** A truthful bidder with a normalized valuation gets nonnegative
-utility: a winner pays at most its own grand-bundle bid. -/
+/-- **Individual rationality.** With at least two bidders, if `w` picks a highest grand-bundle
+bid, a truthful bidder with a normalized valuation gets nonnegative utility. A winner pays at
+most its own bid; a loser pays nothing for the empty bundle. -/
 theorem grandBundleUtility_nonneg {w : (ι → ℝ) → ι} (hw : ∀ (t : ι → ℝ) (j : ι), t j ≤ t (w t))
     {v : ι → Finset M → ℝ} (i : ι) (hnorm : v i ∅ = 0) :
     0 ≤ grandBundleUtility w v v i := by
