@@ -36,7 +36,11 @@ Witnesses for `dbmf_threshold`, all on `n = 3` nodes:
 * a class with no nodes: classes of degrees `1` and `2` with fractions `1` and `0`, `π = 1`,
   `β = 1/9` and `δ = 1/8` satisfy every hypothesis but `m_d > 0`, and the extra condition;
   `ρ(F) ≥ 9/8 > 1`, `(1/2, 4/7)` is an equilibrium, and the orbit from `(0, 1/2)` is
-  `(0, (7/8)^k / 2)`, which tends to `0`.
+  `(0, (7/8)^k / 2)`, which tends to `0`;
+* an equilibrium outside the box: classes of degrees `1` and `2` with fractions `1/2` and `1/2`,
+  `π = 1`, `β = 1/9` and `δ = 1/4` satisfy every hypothesis and the extra condition (`7/12 ≤ 1`
+  and `5/6 ≤ 1`), with `ρ(F) ≥ 25/24 > 1`; besides `0` and the endemic equilibrium in the box,
+  the map fixes `(-5, 5/2)`, so it has three equilibria in `ℝ²`.
 -/
 
 open Filter Set Matrix
@@ -399,5 +403,79 @@ example : 1 < spectralRadius ℂ (dbmfNodeless.thresholdMatrix.map (algebraMap �
     fin_cases i
     · simp
     · simpa using h78
+
+/-! ### An equilibrium outside the box -/
+
+-- Two classes on `n = 3` nodes, of degrees `1` and `2` with fractions `1/2` and `1/2`,
+-- `π_S = π_X = 1`, `β = 1/9` and `δ = 1/4`.
+private noncomputable def dbmfOutside : Parameters (Fin 2) where
+  n := 3
+  β := 1 / 9
+  δ := 1 / 4
+  deg := ![1, 2]
+  m := ![1 / 2, 1 / 2]
+  πS := ![1, 1]
+  πX := ![1, 1]
+
+-- Its matrix `B` is `[[1/8, 1/6], [1/6, 1/6]]`.
+private theorem dbmfOutside_infectionMatrix :
+    dbmfOutside.infectionMatrix = !![1 / 8, 1 / 6; 1 / 6, 1 / 6] := by
+  ext i j
+  fin_cases i <;> fin_cases j <;> simp only [infectionMatrix, degFrac, dbmfOutside] <;> norm_num
+
+-- Its conditions: `β n (d_avg + d_max) / (n - 1) = 7/12`, so with `δ = 1/4` the extra one is
+-- `5/6`.
+private theorem dbmfOutside_row :
+    dbmfOutside.β * dbmfOutside.n * (dbmfOutside.avgDegree + dbmfOutside.maxDegree) /
+      (dbmfOutside.n - 1) = 7 / 12 := by
+  have h1 : dbmfOutside.avgDegree = 3 / 2 := by
+    norm_num [dbmfOutside, avgDegree, Fin.sum_univ_two]
+  have h2 : dbmfOutside.maxDegree = 2 := rfl
+  rw [h1, h2]
+  norm_num [dbmfOutside]
+
+-- `ρ(F) ≥ 25/24 > 1`: `F = [[7/8, 1/6], [1/6, 11/12]]` maps `(1, 1)` to `(25/24, 13/12)`.
+private theorem dbmfOutside_one_lt_rho :
+    1 < spectralRadius ℂ (dbmfOutside.thresholdMatrix.map (algebraMap ℝ ℂ)) := by
+  have hF : dbmfOutside.thresholdMatrix = !![7 / 8, 1 / 6; 1 / 6, 11 / 12] := by
+    ext i j
+    fin_cases i <;> fin_cases j <;> simp only [thresholdMatrix, dbmfOutside_infectionMatrix] <;>
+      simp [dbmfOutside] <;> norm_num
+  refine lt_of_lt_of_le (ENNReal.one_lt_ofReal.2 (by norm_num : (1 : ℝ) < 25 / 24)) ?_
+  rw [hF]
+  refine le_spectralRadius_of_smul_le_mulVec (z := fun _ => 1) (fun i j => ?_)
+    (fun _ => zero_le_one) (fun h => ?_) (by norm_num) (fun i => ?_)
+  · fin_cases i <;> fin_cases j <;> norm_num
+  · have := congrFun h 0
+    norm_num at this
+  · fin_cases i <;> norm_num [mulVec, dotProduct, Fin.sum_univ_two]
+
+/-- These parameters satisfy every hypothesis of `dbmf_threshold`, with
+`β n (d_avg + d_max) / (n - 1) = 7/12`, and have `ρ(F) > 1`, so the theorem gives an endemic
+equilibrium `xs` in `(0, 1)²`; the extra condition holds (`δ + 7/12 = 5/6 ≤ 1`); and the map also
+fixes `0` and `(-5, 5/2)`, which is outside the box. So the map has three equilibria in `ℝ²`. -/
+example : ∃ xs : Fin 2 → ℝ, (∀ d, 0 < xs d ∧ xs d < 1) ∧ dbmfOutside.dbmfMap xs = xs ∧
+    dbmfOutside.dbmfMap 0 = 0 ∧ dbmfOutside.dbmfMap ![-5, 5 / 2] = ![-5, 5 / 2] ∧
+    ![(-5 : ℝ), 5 / 2] ∉ Icc (0 : Fin 2 → ℝ) 1 ∧
+    dbmfOutside.δ + dbmfOutside.β * dbmfOutside.n *
+      (dbmfOutside.avgDegree + dbmfOutside.maxDegree) / (dbmfOutside.n - 1) ≤ 1 := by
+  have hrow := dbmfOutside_row
+  obtain ⟨xs, hxs, hfix, -⟩ := (dbmf_threshold dbmfOutside (by norm_num [dbmfOutside])
+    (by norm_num [dbmfOutside]) (by norm_num [dbmfOutside])
+    (fun d => by fin_cases d <;> norm_num [dbmfOutside])
+    (fun d => by fin_cases d <;> norm_num [dbmfOutside])
+    (fun d => by fin_cases d <;> norm_num [dbmfOutside])
+    (by norm_num [dbmfOutside, Fin.sum_univ_two]) (fun d => by fin_cases d <;> simp [dbmfOutside])
+    (by rw [hrow]; norm_num)).2.2 dbmfOutside_one_lt_rho
+  have hbox : xs ∈ Icc (0 : Fin 2 → ℝ) 1 := ⟨fun d => (hxs d).1.le, fun d => (hxs d).2.le⟩
+  refine ⟨xs, hxs, (hfix xs hbox).2 (Or.inr rfl), (hfix 0 ⟨le_rfl, zero_le_one⟩).2 (Or.inl rfl),
+    ?_, fun h => ?_, ?_⟩
+  · ext i
+    fin_cases i <;> simp only [dbmfMap, dbmfOutside_infectionMatrix] <;>
+      simp [mulVec, dotProduct, Fin.sum_univ_two, dbmfOutside] <;> norm_num
+  · have := h.1 0
+    norm_num at this
+  · rw [hrow]
+    norm_num [dbmfOutside]
 
 end DomainsTest.Biology.Epidemiology.ActivityDrivenSIS

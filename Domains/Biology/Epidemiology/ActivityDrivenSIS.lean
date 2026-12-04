@@ -10,6 +10,7 @@ module
 
 public import Mathlib.Analysis.Complex.Basic
 public import Mathlib.Analysis.Normed.Algebra.Spectrum
+import MathlibExt.LinearAlgebra.Matrix.BlockAntiDiagonal
 import MathlibExt.LinearAlgebra.Matrix.MMatrix
 import MathlibExt.LinearAlgebra.Matrix.PerronFrobenius
 import MathlibExt.LinearAlgebra.Matrix.ShiftedResolvent
@@ -63,10 +64,11 @@ Under the hypotheses of `dbmf_threshold`:
   and decreases strictly in two steps away from `0`, and as the box is compact every orbit from
   it tends to `0`. If every degree is `0`, then `f(x) = (1 - δ) x` and `w = 1` serves.
 * Above the threshold some class has positive degree, as otherwise `F = (1 - δ) I`. A positive
-  right eigenvector `v` of `F` for an eigenvalue `r > 1` makes `ε v`, for small `ε > 0`, a
-  subsolution of `g(x)_d = (B x)_d / (δ + (B x)_d)`, which is monotone on `x ≥ 0` and has the
-  same fixed points as `f` there; the increasing iterates of `g` from `ε v` converge to an
-  equilibrium `x*` with `0 < x* < 1`. A nonzero equilibrium in the box is positive, and since
+  right eigenvector `v` of `F` for an eigenvalue `r`, which is `ρ(F) > 1`
+  (`Matrix.spectralRadius_eq_of_perron`), makes `ε v`, for small `ε > 0`, a subsolution of
+  `g(x)_d = (B x)_d / (δ + (B x)_d)`, which is monotone on `x ≥ 0` and has the same fixed points
+  as `f` there; the increasing iterates of `g` from `ε v` converge to an equilibrium `x*` with
+  `0 < x* < 1`. A nonzero equilibrium in the box is positive, and since
   `g(c x) > c g(x)` for `0 < c < 1` and `B x > 0`, two positive equilibria are equal.
 * The extra condition makes `f` monotone on the box. Since `f(c x*) ≥ c x*` for `0 ≤ c ≤ 1` and
   `f((1 + s) x*) ≤ (1 + s) x*` for `s ≥ 0`, each order interval `[(1 - s) x*, (1 + s) x*]` with
@@ -107,10 +109,10 @@ namespace Domains.Biology.Epidemiology.ActivityDrivenSIS
 /-- **Parameters of the activity-driven SIS epidemic.** For a type `ι` of degree classes: the
 number `n` of nodes; the parameters `β` and `δ`, which the model reads as the infection
 probability along an edge and the recovery probability; and for each class `d`, the degree
-`deg d` of its nodes, the fraction `m d` of the nodes in it, and the parameters `πS d` and
-`πX d`, which the model reads as the activation probabilities `π_{d,S}` of its susceptible nodes
-and `π_{d,X}` of its infected nodes. Any values are allowed; each theorem states the hypotheses
-it uses.
+`deg d` of its nodes, the parameter `m d`, which the model reads as the fraction of the nodes in
+class `d`, and the parameters `πS d` and `πX d`, which the model reads as the activation
+probabilities `π_{d,S}` of its susceptible nodes and `π_{d,X}` of its infected nodes. Any values
+are allowed; each theorem states the hypotheses it uses.
 
 Source: A. R. Hota, T. Sneh and K. Gupta, "Impacts of game-theoretic activation on epidemic
 spread over dynamical networks", arXiv:2011.00445v2, Section 2 (the degrees `d ∈ 𝒟` and their
@@ -124,7 +126,7 @@ structure Parameters (ι : Type*) where
   δ : ℝ
   /-- The degree of the nodes of each class. -/
   deg : ι → ℕ
-  /-- The fraction `m_d` of the nodes in each class. -/
+  /-- The parameter `m_d` of each class, read as the fraction of the nodes in it. -/
   m : ι → ℝ
   /-- The parameter `π_{d,S}` of each class, read as the activation probability of its
   susceptible nodes. -/
@@ -410,23 +412,6 @@ private theorem Hyps.isIrreducible (h : Hyps P) {p : ι} (hp : 1 ≤ P.deg p) :
 
 /-! ### Perron–Frobenius vectors of `F` -/
 
--- The spectral radius of a real matrix is at most `r ≥ 0` when every complex eigenvalue has
--- modulus at most `r`.
-private theorem spectralRadius_le_ofReal {K : Matrix ι ι ℝ} {r : ℝ} (hr : 0 ≤ r)
-    (h : ∀ μ : ℂ, (μ • (1 : Matrix ι ι ℂ) - K.map Complex.ofReal).det = 0 → ‖μ‖ ≤ r) :
-    spectralRadius ℂ (K.map (algebraMap ℝ ℂ)) ≤ ENNReal.ofReal r := by
-  classical
-  refine iSup₂_le fun μ hμ => ?_
-  rw [quasispectrum_eq_spectrum_union_zero, Set.mem_union, Set.mem_singleton_iff] at hμ
-  rcases hμ with hμ | rfl
-  · rw [spectrum.mem_iff, isUnit_iff_isUnit_det, isUnit_iff_ne_zero, not_not,
-      Algebra.algebraMap_eq_smul_one] at hμ
-    have h1 : ‖μ‖₊ ≤ r.toNNReal := by
-      rw [← NNReal.coe_le_coe, Real.coe_toNNReal _ hr, coe_nnNorm]
-      exact h μ hμ
-    exact ENNReal.coe_le_coe.2 h1
-  · simp
-
 -- Under `Hyps`, with a class of positive degree and `ρ(F) ≤ 1`: a positive left eigenvector `w`
 -- of `F` for an eigenvalue `r ≤ 1`.
 private theorem Hyps.exists_left_perron (h : Hyps P) {p : ι} (hp : 1 ≤ P.deg p)
@@ -442,14 +427,14 @@ private theorem Hyps.exists_left_perron (h : Hyps P) {p : ι} (hp : 1 ≤ P.deg 
   exact ENNReal.ofReal_le_one.1 (hle.trans hρ)
 
 -- Under `Hyps`, with a class of positive degree and `ρ(F) > 1`: a positive right eigenvector `v`
--- of `F` for an eigenvalue `r > 1`.
+-- of `F` for an eigenvalue `r > 1`, which is `ρ(F)` (`Matrix.spectralRadius_eq_of_perron`).
 private theorem Hyps.exists_right_perron (h : Hyps P) {p : ι} (hp : 1 ≤ P.deg p)
     (hρ : 1 < spectralRadius ℂ (P.thresholdMatrix.map (algebraMap ℝ ℂ))) :
     ∃ r : ℝ, ∃ v : ι → ℝ, 1 < r ∧ (∀ d, 0 < v d) ∧ P.thresholdMatrix *ᵥ v = r • v := by
   have : Nonempty ι := ⟨p⟩
   obtain ⟨r, v, hr, hv, hFv, hbound⟩ := (h.isIrreducible hp).perron_frobenius
-  exact ⟨r, v, ENNReal.one_lt_ofReal.1 (hρ.trans_le (spectralRadius_le_ofReal hr.le hbound)),
-    hv, hFv⟩
+  rw [Matrix.spectralRadius_eq_of_perron h.thresholdMatrix_nonneg hr hv hFv hbound] at hρ
+  exact ⟨r, v, ENNReal.one_lt_ofReal.1 hρ, hv, hFv⟩
 
 -- Under `Hyps`, for nonempty `ι` with every degree `0`: `F = (1 - δ) I` has row sums `1 - δ ≤ 1`,
 -- so `ρ(F) ≤ 1`.
@@ -1110,10 +1095,12 @@ open Parameters
 activity-driven SIS epidemic on a finite type `ι` of degree classes, with `0 < δ ≤ 1`, `β > 0`,
 `0 < π_{d,S} ≤ 1` and `0 < π_{d,X} ≤ 1`, fractions `m_d > 0` with `∑_d m_d = 1`, degrees
 `deg d < n`, and `β n (d_avg + d_max) / (n - 1) ≤ 1`, where `d_avg = ∑_d m_d deg d`
-(`avgDegree`) and `d_max` is the largest degree (`maxDegree`). Let `f` be the DBMF map
-(`dbmfMap`), `F` the threshold matrix (`thresholdMatrix`), and `ρ(F)` the largest modulus of a
-complex eigenvalue of `F` (`spectralRadius ℂ (F.map (algebraMap ℝ ℂ))`). Then `f` maps the box
-`[0, 1]^ι` into itself, and:
+(`avgDegree`) and `d_max` is the largest degree (`maxDegree`); divisions use the convention
+`x / 0 = 0`, so for `n = 1`, where every degree is `0`, the two conditions read `0 ≤ 1` and
+`δ ≤ 1`. Let `f` be the DBMF map (`dbmfMap`), `F` the threshold matrix (`thresholdMatrix`), and
+`ρ(F)` the largest modulus of a complex eigenvalue of `F`
+(`spectralRadius ℂ (F.map (algebraMap ℝ ℂ))`). Then `f` maps the box `[0, 1]^ι` into itself,
+and:
 
 1. if `ρ(F) ≤ 1`, then `0` is the only `x` in the box with `f x = x`; for every `ε > 0` there is
    `η > 0` such that every orbit `k ↦ f^[k] x` with `x` in the box and `‖x‖ < η` (the sup norm)
