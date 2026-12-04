@@ -12,6 +12,13 @@ The finite-complex proof route uses the P(n) operations, their reduction and lif
 - [The BP height-quotient spectrum P(n)](../chromatic-comparison-lemmas/chromatic-layers-and-coefficients/bp-height-quotient-spectrum.md)
 - [Morava K-theory](../../../morava-k-theory.md)
 
+## Proof depends on
+
+- [Finite CW B(n)-to-K(n) base change is natural](../../../nilpotence-and-periodicity/finite-source-and-height-support/b-n-proof-suppliers/stable-model-and-finite-homology/finite-cw-natural-b-to-k-base-change.md)
+- [Natural finite-spectrum K(n) surjectivity implies B(n) surjectivity](../../../nilpotence-and-periodicity/finite-source-and-height-support/b-n-proof-suppliers/periodic-module-algebra/finite-natural-k-surjectivity-implies-b-surjectivity.md)
+- [Finite B(n) homology admits a homogeneous free basis](../../../nilpotence-and-periodicity/finite-source-and-height-support/b-n-proof-suppliers/graded-laurent-and-equivariance/all-height-b-homology-homogeneous-free.md)
+- [A prescribed homogeneous K(n) basis has some homogeneous B(n) basis lift](../../../nilpotence-and-periodicity/finite-source-and-height-support/b-n-proof-suppliers/graded-laurent-and-equivariance/graded-section-prescribed-basis-some-lift.md)
+
 ## Expansion
 
 Prove the full statement, including existence of a compatible B(n) basis and the comparison for actual finite-spectrum maps. Johnson–Wilson Lemma 3.5(c) states a stronger arbitrary-lift assertion. At p=2 and n=1, the homogeneous degree-zero element $b=1+v_2v_1^{-3}$ in $\mathbb F_2[v_1^{\pm1},v_2,v_3,\ldots]$ maps to the basis element 1 in $K(1)_*$, but is not a unit: specializing $v_1=v_2=1$ and all higher generators to zero sends b to zero. Thus this chosen lift is not a rank-one B(n) basis. The stated existence assertion and finite natural-map comparison require their own operation or comodule proof; the stronger literal clause does not close them.
