@@ -16,9 +16,10 @@ import Mathlib.Tactic.NormNum
 /-!
 # Tests for the fast van der Waerden game on sets of at least five elements
 
-Five-element sets of each of the three symmetry types pass the symmetry test of Lemma 1, yet Maker
-has no five-move strategy for them. Maker still wins the game on five consecutive numbers in some
-finite number of moves, and on four consecutive numbers within four moves.
+Five-element sets of each of the three symmetry types are symmetric, so Lemma 1 does not rule out
+a five-move Maker strategy for them; still, Maker has none, nor a six-move one on six consecutive
+numbers. Maker does win on five consecutive numbers in finitely many moves, on four consecutive
+numbers within four moves and on a three-element set within three moves.
 -/
 
 namespace MathlibExtTest.Combinatorics.FastVanDerWaerdenGameLargeSets
