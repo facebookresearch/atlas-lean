@@ -130,7 +130,9 @@ noncomputable def utilityRow (v : ∀ i, Θ i → F → ℝ) (i : ι) (t : Θ i)
     (b : (j : ι) → Θ j) : Point Θ F →ₗ[ℝ] ℝ :=
   (∑ a, v i t a • probability b a) - payment b i
 
-/-- The utility row evaluates to expected value less the expected payment. -/
+/-- The utility row evaluates to the value-weighted sum of the outcome coordinates minus the
+bidder's payment coordinate. At a simplex-feasible point this is expected utility
+(`utilityRow_ofMechanism`); at other points the coordinates need not be probabilities. -/
 theorem utilityRow_apply (v : ∀ i, Θ i → F → ℝ) (i : ι) (t : Θ i)
     (b : (j : ι) → Θ j) (x : Point Θ F) :
     utilityRow v i t b x = (∑ a, v i t a * probability b a x) - payment b i x := by
@@ -157,7 +159,10 @@ noncomputable def dsicRow (v : ∀ i, Θ i → F → ℝ) (i : ι) (b : (j : ι)
 noncomputable def exPostIRRow (v : ∀ i, Θ i → F → ℝ) (i : ι)
     (b : (j : ι) → Θ j) : Point Θ F →ₗ[ℝ] ℝ := -utilityRow v i (b i) b
 
-/-- Feasibility of the ex-post linear program. Maximize `revenueRow` over these points. -/
+/-- Feasibility of the ex-post linear program: at every report profile the outcome coordinates
+are nonnegative and sum to one (payments are signed), and at every profile every pointwise
+deviation-minus-truth row and every negative truthful utility row is at most zero, including
+at profiles of prior mass zero. The objective is to maximize `revenueRow`. -/
 def ExPostFeasible (v : ∀ i, Θ i → F → ℝ) (x : Point Θ F) : Prop :=
   SimplexFeasible x ∧ (∀ i b r, dsicRow v i b r x ≤ 0) ∧
     (∀ i b, exPostIRRow v i b x ≤ 0)
@@ -169,7 +174,7 @@ theorem exPostFeasible_ofMechanism_iff (v : ∀ i, Θ i → F → ℝ) (m : Mech
   simp [ExPostFeasible, simplexFeasible_ofMechanism, dsicRow, exPostIRRow,
     IsDominantStrategyIncentiveCompatible, IsExPostIR]
 
-/-- At fixed rival reports, a DSIC LP point induces a taxation menu on joint lotteries. -/
+/-- At fixed rival reports, an ex-post feasible point induces a taxation menu on joint lotteries. -/
 theorem exPostFeasible_hasTaxationMenus (v : ∀ i, Θ i → F → ℝ) {x : Point Θ F}
     (hx : ExPostFeasible v x) :
     Taxation.HasTaxationMenus (expectedValue v) (fun b ↦ (toMechanism x hx.1 b).1)
@@ -185,8 +190,10 @@ def IsInterimIR (v : ∀ i, Θ i → F → ℝ) (p : ((j : ι) → Θ j) → ℝ
     (m : Mechanism Θ F) : Prop :=
   ∀ i t, 0 ≤ interimUtility p (fun j b ↦ utility v j (b j)) i t m
 
-/-- Average the report-dependent utility row over the truthful type's slice. The weights
-are from the true profile, never the deviating report profile. -/
+/-- Sum the report-dependent utility rows over the truthful type's slice, weighted by `p` at the
+true profile (never at the deviating report profile), without dividing by the slice mass. For
+a prior and a type of positive slice mass, this is slice mass times the conditional average,
+not the conditional average itself. -/
 noncomputable def sliceUtilityRow (v : ∀ i, Θ i → F → ℝ)
     (p : ((j : ι) → Θ j) → ℝ) (i : ι) (t : Θ i) (r : ((j : ι) → Θ j) → ((j : ι) → Θ j)) :
     Point Θ F →ₗ[ℝ] ℝ :=
@@ -208,20 +215,24 @@ noncomputable def bicRow (v : ∀ i, Θ i → F → ℝ) (p : ((j : ι) → Θ j
 noncomputable def interimIRRow (v : ∀ i, Θ i → F → ℝ) (p : ((j : ι) → Θ j) → ℝ)
     (i : ι) (t : Θ i) : Point Θ F →ₗ[ℝ] ℝ := -sliceUtilityRow v p i t id
 
-/-- The BIC row is the sum of pointwise deviation rows weighted by the true profile's mass. -/
+/-- The BIC row is the sum of pointwise deviation rows weighted by `p` at the true profile. -/
 theorem bicRow_eq_sum_dsicRow (v : ∀ i, Θ i → F → ℝ) (p : ((j : ι) → Θ j) → ℝ)
     (i : ι) (t r : Θ i) : bicRow v p i t r =
       ∑ b ∈ univ.filter (fun b : (j : ι) → Θ j ↦ b i = t), p b • dsicRow v i b r := by
   simp only [bicRow, sliceUtilityRow, dsicRow, smul_sub, Finset.sum_sub_distrib, id_eq]
 
-/-- The interim IR row is the sum of pointwise IR rows weighted by the true profile's mass. -/
+/-- The interim IR row is the sum of pointwise IR rows weighted by `p` at the true profile. -/
 theorem interimIRRow_eq_sum_exPostIRRow (v : ∀ i, Θ i → F → ℝ) (p : ((j : ι) → Θ j) → ℝ)
     (i : ι) (t : Θ i) : interimIRRow v p i t =
       ∑ b ∈ univ.filter (fun b : (j : ι) → Θ j ↦ b i = t), p b • exPostIRRow v i b := by
   simp only [interimIRRow, sliceUtilityRow, exPostIRRow, smul_neg, Finset.sum_neg_distrib, id_eq]
 
-/-- Feasibility of the Bayesian linear program for the joint prior `p`.
-Maximize `revenueRow` over these points. -/
+/-- Feasibility of the Bayesian linear program for the joint prior `p`: at every report profile
+the outcome coordinates are nonnegative and sum to one (payments are signed), and for every
+bidder and true type the unnormalized, `p`-weighted sums over that type's slice of the
+deviation-minus-truth rows and of the negative truthful utility rows are at most zero. A profile
+of prior mass zero contributes nothing to these sums. The objective is to maximize `revenueRow`.
+-/
 def BayesFeasible (v : ∀ i, Θ i → F → ℝ) (p : ((j : ι) → Θ j) → ℝ) (x : Point Θ F) : Prop :=
   SimplexFeasible x ∧ (∀ i t r, bicRow v p i t r x ≤ 0) ∧
     (∀ i t, interimIRRow v p i t x ≤ 0)
@@ -246,11 +257,12 @@ theorem bayesFeasible_of_exPostFeasible (v : ∀ i, Θ i → F → ℝ)
   intro i t
   exact Finset.sum_nonneg fun b _ ↦ mul_nonneg (hp b) (hi.2 i b)
 
-/-- The prior-weighted payment coefficients of the common maximization objective. -/
+/-- The `p`-weighted payment coefficients of the common maximization objective. -/
 noncomputable def revenueRow (p : ((j : ι) → Θ j) → ℝ) : Point Θ F →ₗ[ℝ] ℝ :=
   ∑ b, p b • ∑ i, payment b i
 
-/-- Expected revenue under truthful reports. -/
+/-- The `p`-weighted total payment under truthful reports; this is expected revenue when the
+weights are nonnegative and sum to one. -/
 noncomputable def expectedRevenue (p : ((j : ι) → Θ j) → ℝ) (m : Mechanism Θ F) : ℝ :=
   ∑ b, p b * ∑ i, (m b).2 i
 
@@ -268,7 +280,8 @@ omit [∀ i, DecidableEq (Θ i)] in
     (congrArg (fun y : Point Θ F ↦ revenueRow p y) (ofMechanism_toMechanism x hx))
 
 omit [∀ i, DecidableEq (Θ i)] in
-/-- The ex-post LP and the DSIC, ex-post IR mechanisms attain the same revenues. -/
+/-- The ex-post LP and the DSIC, ex-post IR mechanisms attain the same `p`-weighted payment
+totals. -/
 theorem exists_exPostFeasible_revenue_iff (v : ∀ i, Θ i → F → ℝ)
     (p : ((j : ι) → Θ j) → ℝ) (R : ℝ) :
     (∃ x, ExPostFeasible v x ∧ revenueRow p x = R) ↔
@@ -298,17 +311,20 @@ theorem exists_bayesFeasible_revenue_iff (v : ∀ i, Θ i → F → ℝ)
     exact ⟨ofMechanism m, (bayesFeasible_ofMechanism_iff v p hp hp1 m).mpr ⟨hIC, hIR⟩,
       (revenueRow_ofMechanism p m).trans hR⟩
 
-/-- Marginal mass of a bidder's type, computed from the joint prior. -/
+/-- Total weight of the profiles in which the bidder has the given type; for a prior, the
+marginal mass of that type. -/
 noncomputable def sliceMass (p : ((j : ι) → Θ j) → ℝ) (i : ι) (t : Θ i) : ℝ :=
   ∑ b ∈ univ.filter (fun b : (j : ι) → Θ j ↦ b i = t), p b
 
-/-- The conditional weights, supported on the truthful type's slice. They form a probability
-law only for positive slice mass; no conditioning is asserted at a null type. -/
+/-- On the truthful type's slice of total weight `s`, the weight `p b / s`; zero off the slice.
+These weights form a probability law when the weights `p` are nonnegative and `s` is positive
+(`conditionalWeight_probability`); no conditioning is asserted at a type of zero mass. -/
 noncomputable def conditionalWeight (p : ((j : ι) → Θ j) → ℝ) (i : ι) (t : Θ i)
     (b : (j : ι) → Θ j) : ℝ :=
   if b i = t then p b / sliceMass p i t else 0
 
-/-- Conditioning on a positive-mass type yields a probability law. -/
+/-- For nonnegative weights, conditioning on a type of positive slice mass yields a probability
+law. -/
 theorem conditionalWeight_probability (p : ((j : ι) → Θ j) → ℝ)
     (hp : ∀ b, 0 ≤ p b) (i : ι) (t : Θ i) (hm : 0 < sliceMass p i t) :
     (∀ b, 0 ≤ conditionalWeight p i t b) ∧ ∑ b, conditionalWeight p i t b = 1 := by
@@ -322,8 +338,9 @@ theorem conditionalWeight_probability (p : ((j : ι) → Θ j) → ℝ)
     exact mul_inv_cancel₀ hm.ne'
 
 omit [Fintype F] in
-/-- Dividing Atlas's unnormalized interim utility by positive slice mass gives the
-conditional expected utility, for either truthful or deviating report rules `h`. -/
+/-- For positive slice mass, Atlas's unnormalized interim utility equals the slice mass times the
+`conditionalWeight`-weighted sum of utilities, for either truthful or deviating report rules
+`h`. For nonnegative weights that sum is the conditional expected utility. -/
 theorem interimUtility_eq_mass_mul_conditional {O : Type*} (p : ((j : ι) → Θ j) → ℝ)
     (u : ι → ((j : ι) → Θ j) → O → ℝ) (i : ι) (t : Θ i) (hm : 0 < sliceMass p i t)
     (h : ((j : ι) → Θ j) → O) :
@@ -344,7 +361,8 @@ private theorem weight_eq_zero_of_sliceMass_eq_zero (p : ((j : ι) → Θ j) →
   simp [hb]
 
 omit [Fintype F] in
-/-- A null type's unnormalized utility is zero for every report rule. -/
+/-- For nonnegative weights, the unnormalized utility of a type of zero slice mass is zero for
+every report rule. -/
 theorem interimUtility_eq_zero_of_sliceMass_eq_zero {O : Type*} (p : ((j : ι) → Θ j) → ℝ)
     (hp : ∀ b, 0 ≤ p b) (u : ι → ((j : ι) → Θ j) → O → ℝ) (i : ι) (t : Θ i)
     (hm : sliceMass p i t = 0) (h : ((j : ι) → Θ j) → O) : interimUtility p u i t h = 0 := by
@@ -352,7 +370,8 @@ theorem interimUtility_eq_zero_of_sliceMass_eq_zero {O : Type*} (p : ((j : ι) �
   intro b hb
   rw [weight_eq_zero_of_sliceMass_eq_zero p hp i t hm b (Finset.mem_filter.mp hb).2, zero_mul]
 
-/-- The BIC and interim-IR rows of a null type vanish, even at points that fail the simplex rows. -/
+/-- For nonnegative weights, the BIC and interim-IR rows of a type of zero slice mass vanish, even
+at points that fail the simplex rows. -/
 theorem bayesRows_eq_zero_of_sliceMass_eq_zero (v : ∀ i, Θ i → F → ℝ)
     (p : ((j : ι) → Θ j) → ℝ) (hp : ∀ b, 0 ≤ p b) (i : ι) (t r : Θ i)
     (hm : sliceMass p i t = 0) : bicRow v p i t r = 0 ∧ interimIRRow v p i t = 0 := by
