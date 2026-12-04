@@ -16,3 +16,7 @@ Source-grounded spectral-calculus definitions and operator-zeta results.
 - [Regular operators preserve every power domain](regular-operators-preserve-smooth-domain.md)
 - [Regularity gives the generalized elliptic estimate](regularity-generalized-elliptic-estimate.md)
 - [Residue-admissible spectral data](residue-spectral-datum.md)
+
+## Further results
+
+- [Finite matrix amplification of spectral residue data](spectral-data-matrix-amplification.md)
