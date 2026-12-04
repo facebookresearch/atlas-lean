@@ -114,6 +114,6 @@ example : fixationProbFrom (bdMatrix twoEdges 2) {0, 1} = 0 ∧
     (1 - (2 : ℝ)⁻¹ ^ 2) / (1 - (2 : ℝ)⁻¹ ^ 4) = 4 / 5 := by
   obtain ⟨-, -, -, -, hbd, -, h⟩ := (fixationProbFrom_bd_db_of_isSymm_of_regular oneEdge_nonneg
     oneEdge_isSymm one_pos oneEdge_row oneEdge_connected one_pos one_pos {0}).2.2.2.2
-  exact ⟨hbd 2, by simpa using h⟩
+  exact ⟨(hbd 2 two_pos).2.2, by simpa using h⟩
 
 end DomainsTest.Biology.Ecology.BdDbMoran
