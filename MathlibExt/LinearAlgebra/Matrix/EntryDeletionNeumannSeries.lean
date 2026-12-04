@@ -44,8 +44,8 @@ plus a term that vanishes once its label is deleted.
   Spread in SIR Epidemic Models*, arXiv:2011.11087v1 (2020), Section 5 and Appendix A (proof of
   Lemma 5.2).
 * Y. Saad, *Iterative Methods for Sparse Linear Systems*, 2nd ed., SIAM, 2003, equation (1.14)
-  (p. 9), Theorem 1.11 (p. 21), and Section 1.10, inequality (1.42) and Theorem 1.29
-  (pp. 29–30).
+  (p. 9), Theorem 1.11 (p. 21), and Section 1.10, Corollary 1.27 with inequality (1.42) (p. 28)
+  and Theorem 1.29 (pp. 29–30).
 -/
 
 @[expose] public section
@@ -147,8 +147,8 @@ Source: Y. Yi, L. Shan, P. E. Paré and K. H. Johansson, *Edge Deletion Algorith
 Minimizing Spread in SIR Epidemic Models*, arXiv:2011.11087v1 (2020), Appendix A, proof of
 Lemma 5.2 (`H(P) = (I - M₋ₚ)⁻¹` is entrywise nonnegative, non-increasing and supermodular);
 Y. Saad, *Iterative Methods for Sparse Linear Systems*, 2nd ed., SIAM, 2003, Theorem 1.11
-(p. 21) for the sum of the Neumann series and Section 1.10, inequality (1.42) (p. 29) for the
-entrywise comparison of powers. -/
+(p. 21) for the sum of the Neumann series and Section 1.10, Corollary 1.27, inequality (1.42)
+(p. 28) for the entrywise comparison of powers. -/
 theorem inv_one_sub_add_deleteEntries (hA : ∀ i j, 0 ≤ A i j) (hC : ∀ i j, 0 ≤ C i j)
     (ℓ : n → n → E) (hs : Summable fun k : ℕ => (A + C) ^ k) (i j : n) (Q : Set E) :
     (∀ P, HasSum (fun k : ℕ => (A + C.deleteEntries ℓ P) ^ k)
