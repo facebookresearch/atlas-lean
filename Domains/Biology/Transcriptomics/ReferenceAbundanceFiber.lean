@@ -114,6 +114,12 @@ def FactorsThrough [Fintype I] [DecidableEq E] (K : J → PMF Z) (P : Panel V E 
   ∃ φ : Matrix Z I ℝ, (∀ z i, 0 ≤ φ z i) ∧
     (fun z j ↦ (K j z).toReal : Matrix Z J ℝ) = φ * incidence P
 
+/-- Two PMFs are equal when their real-valued masses agree at every outcome, since PMF masses
+are never `⊤`. -/
+private theorem pmf_ext_toReal {p q : PMF Z} (h : ∀ z, (p z).toReal = (q z).toReal) : p = q :=
+  PMF.ext fun z ↦
+    (ENNReal.toReal_eq_toReal_iff' (PMF.apply_ne_top p z) (PMF.apply_ne_top q z)).mp (h z)
+
 /-- For finite reference and phasing panels, if normalized conditional fragment probabilities
 factor through the path incidence with nonnegative coefficients, equal phasing totals for two
 nonnegative unit-sum transcript sampling distributions imply equality of the entire fragment laws.
@@ -123,11 +129,8 @@ theorem fragmentLaw_eq_of_totals_eq [Fintype I] [DecidableEq E] (P : Panel V E J
     (h : incidence P *ᵥ c.weights = incidence P *ᵥ d.weights) :
     fragmentLaw K c = fragmentLaw K d := by
   obtain ⟨φ, _, hφ⟩ := hK
-  apply PMF.ext
-  intro z
-  have hm : ((fragmentLaw K c) z).toReal = ((fragmentLaw K d) z).toReal := by
+  exact pmf_ext_toReal fun z ↦ by
     rw [fragmentLaw_mass, fragmentLaw_mass, hφ, ← mulVec_mulVec, ← mulVec_mulVec, h]
-  simpa only [ENNReal.ofReal_toReal (PMF.apply_ne_top _ _)] using congrArg ENNReal.ofReal hm
 
 /-- Likelihood of the observed finite ordered list of independent fragments, conditional on
 nonnegative unit-sum transcript sampling probabilities and normalized conditional laws. Repeated
@@ -228,6 +231,11 @@ theorem coordinate_image_fiber [DecidableEq E] (P : Panel V E J I) (c : StdSimpl
   exact coordinate_image_of_compact_convex ⟨_, weights_mem_fiber P c⟩ (isCompact_fiber P c)
     (convex_fiber P c) j
 
+/-- For `f` valued in a preorder, `IsMaxOn f s a` and `f b = f a` imply `IsMaxOn f s b`. -/
+private theorem isMaxOn_of_eq {α β : Type*} [Preorder β] {f : α → β} {s : Set α} {a b : α}
+    (ha : IsMaxOn f s a) (h : f b = f a) : IsMaxOn f s b :=
+  isMaxOn_iff.mpr fun w hw ↦ h ▸ isMaxOn_iff.mp ha w hw
+
 /-- If a transcript sampling distribution globally maximizes the iid likelihood on a finite
 reference panel, every sampling distribution in its fiber is another maximizer, provided the
 normalized conditional emissions factor through phasing incidence with nonnegative coefficients.
@@ -236,8 +244,7 @@ theorem optimal_on_fiber [Fintype I] [DecidableEq E] (P : Panel V E J I) {K : J 
     (hK : FactorsThrough K P) (reads : List Z) {c d : StdSimplex ℝ J}
     (hc : IsMaxOn (likelihood K reads) univ c) (hd : (d.weights : J → ℝ) ∈ fiber P c) :
     IsMaxOn (likelihood K reads) univ d := by
-  have h := likelihood_eq_of_totals_eq P hK reads (c := d) (d := c) hd.2
-  exact isMaxOn_iff.mpr fun w hw ↦ h.symm ▸ isMaxOn_iff.mp hc w hw
+  exact isMaxOn_of_eq hc (likelihood_eq_of_totals_eq P hK reads (c := d) (d := c) hd.2)
 
 /-! ## Copy fractions at variable total molecular abundance -/
 
@@ -399,6 +406,15 @@ theorem totalMass_eq_sum (U : Affinity Z J) (τ : StdSimplex ℝ J) :
   rw [Finset.sum_comm]
   simp only [mul_comm]
 
+private theorem scales_mass [DecidableEq E] [Fintype I] (U : Affinity Z J) (P : Panel V E J I)
+    {φ : Matrix Z I ℝ≥0} (hu : U.mass = φ.map (fun x ↦ (x : ℝ)) * incidence P)
+    {σ τ : StdSimplex ℝ J} {r : ℝ} (h : incidence P *ᵥ σ.weights = r • (incidence P *ᵥ τ.weights)) :
+    U.mass *ᵥ σ.weights = r • (U.mass *ᵥ τ.weights) ∧ U.totalMass σ = r * U.totalMass τ := by
+  have hn : U.mass *ᵥ σ.weights = r • (U.mass *ᵥ τ.weights) := by
+    rw [hu, ← mulVec_mulVec, ← mulVec_mulVec, h, mulVec_smul]
+  refine ⟨hn, ?_⟩
+  simp only [totalMass_eq_sum, hn, Pi.smul_apply, smul_eq_mul, Finset.mul_sum]
+
 /-- For finite transcripts, fragments and phasing rows, nonnegative shared affinities factoring
 through contiguous-path incidence give identical fragment laws at equal *copy-fraction* totals.
 Effective lengths must be positive but need not be equal. -/
@@ -406,14 +422,9 @@ theorem copyLaw_eq_of_totals_eq [DecidableEq E] [Fintype I] (U : Affinity Z J) (
     {φ : Matrix Z I ℝ≥0} (hu : U.mass = (φ.map (fun x ↦ (x : ℝ))) * incidence P)
     {τ σ : StdSimplex ℝ J} (h : incidence P *ᵥ τ.weights = incidence P *ᵥ σ.weights) :
     U.copyLaw τ = U.copyLaw σ := by
-  have hnum : U.mass *ᵥ τ.weights = U.mass *ᵥ σ.weights := by
-    rw [hu, ← mulVec_mulVec, ← mulVec_mulVec, h]
-  have hden : U.totalMass τ = U.totalMass σ := by simp only [totalMass_eq_sum, hnum]
-  apply PMF.ext
-  intro z
-  have hm : (U.copyLaw τ z).toReal = (U.copyLaw σ z).toReal := by rw [copyLaw_mass, copyLaw_mass,
-    hnum, hden]
-  simpa only [ENNReal.ofReal_toReal (PMF.apply_ne_top _ _)] using congrArg ENNReal.ofReal hm
+  obtain ⟨hn, hd⟩ := U.scales_mass P hu (σ := τ) (τ := σ) (r := 1) (by rw [one_smul]; exact h)
+  exact pmf_ext_toReal fun z ↦ by
+    rw [copyLaw_mass, copyLaw_mass, hn, hd, one_smul, one_mul]
 
 /-- IID likelihood of a finite ordered sample at relative molecule counts (nonnegative fractions
 summing to one), with nonnegative affinities of positive effective length for each transcript. -/
@@ -440,8 +451,7 @@ theorem copyOptimal_on_fiber [DecidableEq E] [Fintype I] (U : Affinity Z J) (P :
     {φ : Matrix Z I ℝ≥0} (hu : U.mass = φ.map (fun x ↦ (x : ℝ)) * incidence P) (reads : List Z)
     {τ σ : StdSimplex ℝ J} (hτ : IsMaxOn (U.copyLikelihood reads) univ τ)
     (hσ : (σ.weights : J → ℝ) ∈ fiber P τ) : IsMaxOn (U.copyLikelihood reads) univ σ := by
-  have he := U.copyLikelihood_eq_of_totals_eq P hu reads (τ := σ) (σ := τ) hσ.2
-  exact isMaxOn_iff.mpr fun w hw ↦ he.symm ▸ isMaxOn_iff.mp hτ w hw
+  exact isMaxOn_of_eq hτ (U.copyLikelihood_eq_of_totals_eq P hu reads (τ := σ) (σ := τ) hσ.2)
 
 /-- When every effective length is the same positive constant, transcript sampling probabilities
 are exactly the nonnegative unit-sum molecular copy fractions. -/
@@ -506,21 +516,9 @@ theorem copyLaw_ofConditional (K : J → PMF Z) (τ : StdSimplex ℝ J) :
   rw [copyLaw_eq_of_length_eq _ τ (length_ofConditional K)]
   congr 1
   funext j
-  apply PMF.ext
-  intro z
-  have hm : ((ofConditional K).conditional j z).toReal = (K j z).toReal := by
+  exact pmf_ext_toReal fun z ↦ by
     rw [conditional_apply, length_ofConditional, div_one]
     rfl
-  simpa only [ENNReal.ofReal_toReal (PMF.apply_ne_top _ _)] using congrArg ENNReal.ofReal hm
-
-private theorem scales_mass [DecidableEq E] [Fintype I] (U : Affinity Z J) (P : Panel V E J I)
-    {φ : Matrix Z I ℝ≥0} (hu : U.mass = φ.map (fun x ↦ (x : ℝ)) * incidence P)
-    {σ τ : StdSimplex ℝ J} {r : ℝ} (h : incidence P *ᵥ σ.weights = r • (incidence P *ᵥ τ.weights)) :
-    U.mass *ᵥ σ.weights = r • (U.mass *ᵥ τ.weights) ∧ U.totalMass σ = r * U.totalMass τ := by
-  have hn : U.mass *ᵥ σ.weights = r • (U.mass *ᵥ τ.weights) := by
-    rw [hu, ← mulVec_mulVec, ← mulVec_mulVec, h, mulVec_smul]
-  refine ⟨hn, ?_⟩
-  simp only [totalMass_eq_sum, hn, Pi.smul_apply, smul_eq_mul, Finset.mul_sum]
 
 /-- With positive effective lengths and finite nonnegative affinities factoring through phasing
 incidence, a copy-fraction vector belongs to the anchor's proportional fiber exactly when its
@@ -565,11 +563,8 @@ theorem copyLaw_eq_of_proportional [DecidableEq E] [Fintype I] (U : Affinity Z J
     (h : incidence P *ᵥ σ.weights = r • (incidence P *ᵥ τ.weights)) :
     U.copyLaw σ = U.copyLaw τ := by
   obtain ⟨hn, hd⟩ := U.scales_mass P hu h
-  apply PMF.ext
-  intro z
-  have hm : (U.copyLaw σ z).toReal = (U.copyLaw τ z).toReal := by
+  exact pmf_ext_toReal fun z ↦ by
     rw [copyLaw_mass, copyLaw_mass, hn, hd, Pi.smul_apply, smul_eq_mul, mul_div_mul_left _ _ hr.ne']
-  simpa only [ENNReal.ofReal_toReal (PMF.apply_ne_top _ _)] using congrArg ENNReal.ofReal hm
 
 /-- With finite factored nonnegative affinities and positive effective lengths, relative molecule
 fractions in one proportional phasing fiber give equal likelihoods for each finite iid sample. -/
@@ -590,8 +585,7 @@ theorem copyOptimal_on_proportionalFiber [DecidableEq E] [Fintype I] (U : Affini
     (reads : List Z) {σ τ : StdSimplex ℝ J} (hτ : IsMaxOn (U.copyLikelihood reads) univ τ)
     (hσ : (σ.weights : J → ℝ) ∈ proportionalFiber P τ) :
     IsMaxOn (U.copyLikelihood reads) univ σ := by
-  have he := U.copyLikelihood_eq_on_proportionalFiber P hu reads hσ
-  exact isMaxOn_iff.mpr fun w hw ↦ he.symm ▸ isMaxOn_iff.mp hτ w hw
+  exact isMaxOn_of_eq hτ (U.copyLikelihood_eq_on_proportionalFiber P hu reads hσ)
 
 end Affinity
 
