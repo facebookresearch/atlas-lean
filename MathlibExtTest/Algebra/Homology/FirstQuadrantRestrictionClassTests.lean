@@ -122,6 +122,9 @@ private lemma filteredInput_toTotal : filteredInput ≫ inclusion.f 0 = totalInp
   have hi := HomologicalComplex.congr_hom
     (K.partialTotalEIntFiltrationObjIso_inv_comp_toTop 0) 0
   simp only [HomologicalComplex.comp_f] at hi
+  have htop : (eqToIso K.partialTotalEIntFiltration_obj_top).hom = 𝟙 T := rfl
+  dsimp only [inclusion, partialTotalEIntFiltrationι]
+  erw [htop, Category.comp_id]
   change K.partialTotalComponent 0 (0 : Fin 1) 0 0 rfl ≫
       (K.partialTotalEIntFiltrationObjIso 0).inv.f 0 ≫
       (K.partialTotalEIntFiltration.map

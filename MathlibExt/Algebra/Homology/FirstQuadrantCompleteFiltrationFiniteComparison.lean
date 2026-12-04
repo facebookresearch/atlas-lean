@@ -46,11 +46,19 @@ theorem horizontalCompleteFilteredTotalComplexFiniteIso_hom_toTotal
     (a : ℤ) (ha : 0 ≤ a) :
     (horizontalCompleteFilteredTotalComplexFiniteIso K a ha).hom ≫ K.partialTotalι a.toNat =
       partialTotalEIntFiltrationι K (a : EInt) := by
-  change (CategoryTheory.Functor.nonnegativeIntObjIso K.partialTotalFunctor a ha).hom ≫
-      K.partialTotalToTotal.app a.toNat =
-    CategoryTheory.Functor.nonnegativeIntToTopMap K.partialTotalFunctor
-      (K.total (ComplexShape.down ℕ)) K.partialTotalToTotal a
-  exact (CategoryTheory.Functor.nonnegativeIntToTopMap_of_nonneg _ _ _ a ha).symm
+  have hmap : K.partialTotalEIntFiltration.map
+        (homOfLE (show (a : EInt) ≤ ⊤ from le_top)) =
+      CategoryTheory.Functor.nonnegativeIntToTopMap K.partialTotalFunctor
+        (K.total (ComplexShape.down ℕ)) K.partialTotalToTotal a := by
+    simpa only [partialTotalEIntFiltration] using
+      CategoryTheory.Functor.nonnegativeEIntExtension_map_to_top
+        K.partialTotalFunctor (K.total (ComplexShape.down ℕ)) K.partialTotalToTotal a
+  have htop : (eqToIso K.partialTotalEIntFiltration_obj_top).hom =
+      𝟙 (K.total (ComplexShape.down ℕ)) := rfl
+  dsimp only [horizontalCompleteFilteredTotalComplexFiniteIso, partialTotalEIntFiltrationι]
+  erw [hmap, htop, Category.comp_id,
+    CategoryTheory.Functor.nonnegativeIntToTopMap_of_nonneg _ _ _ a ha,
+    K.partialTotalToTotal_app]
 
 /-- The same finite-stage chart intertwines the actual bicomplex map. -/
 theorem horizontalCompleteFilteredTotalComplexFiniteIso_naturality
@@ -73,20 +81,21 @@ theorem horizontalCompleteFilteredTotalComplexFiniteIso_transition
       K.partialTotalEIntFiltration.map
           (homOfLE (show (a : EInt) ≤ (b : EInt) from WithBotTop.coe_monotone hab)) ≫
         (horizontalCompleteFilteredTotalComplexFiniteIso K b (ha.trans hab)).hom := by
-  apply (cancel_epi (horizontalCompleteFilteredTotalComplexFiniteIso K a ha).inv).1
-  have hm := CategoryTheory.Functor.nonnegativeIntObjIso_inv_comp_nonnegativeIntMap
-    K.partialTotalFunctor hab ha
-  change (CategoryTheory.Functor.nonnegativeIntObjIso K.partialTotalFunctor a ha).inv ≫
-      ((CategoryTheory.Functor.nonnegativeIntObjIso K.partialTotalFunctor a ha).hom ≫
-        K.partialTotalMap (Int.toNat_le_toNat hab)) =
-    (CategoryTheory.Functor.nonnegativeIntObjIso K.partialTotalFunctor a ha).inv ≫
-      (CategoryTheory.Functor.nonnegativeIntMap K.partialTotalFunctor hab ≫
-        (CategoryTheory.Functor.nonnegativeIntObjIso K.partialTotalFunctor b
-          (ha.trans hab)).hom)
-  simpa only [Category.assoc, Iso.inv_hom_id_assoc, Iso.inv_hom_id, Category.comp_id] using
-    congrArg (fun f => f ≫
-      (CategoryTheory.Functor.nonnegativeIntObjIso K.partialTotalFunctor b (ha.trans hab)).hom)
-      hm.symm
+  apply (cancel_mono (K.partialTotalι b.toNat)).1
+  calc
+    ((horizontalCompleteFilteredTotalComplexFiniteIso K a ha).hom ≫
+        K.partialTotalMap (Int.toNat_le_toNat hab)) ≫ K.partialTotalι b.toNat =
+        (horizontalCompleteFilteredTotalComplexFiniteIso K a ha).hom ≫
+          K.partialTotalι a.toNat := by
+      rw [Category.assoc, K.partialTotalMap_comp_partialTotalι]
+    _ = partialTotalEIntFiltrationι K (a : EInt) :=
+      horizontalCompleteFilteredTotalComplexFiniteIso_hom_toTotal K a ha
+    _ = (K.partialTotalEIntFiltration.map
+          (homOfLE (show (a : EInt) ≤ (b : EInt) from WithBotTop.coe_monotone hab)) ≫
+          (horizontalCompleteFilteredTotalComplexFiniteIso K b (ha.trans hab)).hom) ≫
+          K.partialTotalι b.toNat := by
+      rw [Category.assoc, horizontalCompleteFilteredTotalComplexFiniteIso_hom_toTotal,
+        partialTotalEIntFiltration_map_comp_ι]
 
 end HomologicalComplex₂
 

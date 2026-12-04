@@ -117,8 +117,7 @@ theorem
       (ComplexShape.down ℕ)) (i : ℕ) :
     ((horizontalCompleteTotalFiltrationNatRestrictionHomologyDiagramFunctor
       n).obj K).obj i =
-      (canonicalCompletedStage K
-        ((i : ℤ) : EInt)).homology n :=
+      (K.partialTotalEIntFiltration.obj ((i : ℤ) : EInt)).homology n :=
   rfl
 
 omit [HasZeroObject C] in
@@ -155,7 +154,7 @@ theorem horizontalTotalFiltrationHomologyDiagramFunctor_map_app
     (n : ℕ) (f : K ⟶ L) (i : ℕ) :
     ((horizontalTotalFiltrationHomologyDiagramFunctor n).map f).app i =
       HomologicalComplex.homologyMap
-        (canonicalFiniteMapOfBicomplex f i) n :=
+        (K.partialTotalHom f i) n :=
   rfl
 
 omit [HasZeroObject C] in

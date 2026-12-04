@@ -135,7 +135,7 @@ omit [HasZeroObject C] in
 theorem horizontalTotalFiltrationDiagramFunctor_map_app
     (f : K ⟶ L) (n : ℕ) :
     (horizontalTotalFiltrationDiagramFunctor.map f).app n =
-      canonicalFiniteMapOfBicomplex f n :=
+      K.partialTotalHom f n :=
   rfl
 
 /-- Let C be preadditive with a zero object and finite coproducts. Let R_K(n)=G_{e(n)}(K) and
