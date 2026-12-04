@@ -12,6 +12,10 @@ Cartier p-typicalization reduces to comparing each law with the Honda height-n l
 - [p-typical formal group laws](../../Topology/algebraic-topology/complex-oriented-cohomology/p-typical-formal-groups.md)
 - [One-dimensional formal group laws](formal-group-law.md)
 
+## Proof depends on
+
+- [Cartier p-typification by a strict coordinate change](../../Topology/algebraic-topology/complex-oriented-cohomology/formal-groups-and-orientations/p-typical-formal-groups/cartier-p-typification.md)
+
 ## Sources
 
 - D. C. Ravenel, Complex Cobordism and Stable Homotopy Groups of Spheres, AMS Chelsea, second edition, 2004 — [source edition](https://www.sas.rochester.edu/mth/sites/doug-ravenel/mybooks/ravenel.pdf), TheoremA2.2.12 and its p-typical recursive equation(A2.2.13), pp366--367; TheoremA2.1.18 for p-typicalization.
