@@ -35,7 +35,10 @@ impact `k`, the counts are independent with
 where `t > 0` is the density of substitutions per site, `r_i > 0` are relative rates with
 `r_{i₀} = 1` for a reference class `i₀`, and `ω_k > 0` are the dN/dS ratios. In the full
 trinucleotide model the classes are the `192` trinucleotide substitutions
-(`TrinucleotideClass`). The joint likelihood is a Poisson log-linear model with offsets
+(`TrinucleotideClass`, `card_trinucleotideClass`): the source keeps the transcribed and the
+non-transcribed strands apart, rather than using the `96` classes that ignore the strand, so
+that the model can fit a strand asymmetry of the mutation rate, such as one from
+transcription-coupled repair. The joint likelihood is a Poisson log-linear model with offsets
 `log L (i, k)`, and selection is tested by likelihood ratio tests between hypotheses on `ω`.
 
 ## Conventions
@@ -140,7 +143,10 @@ instance : Fintype Impact :=
 /-- **The six pyrimidine-centred base substitutions** `C>A`, `C>G`, `C>T`, `T>A`, `T>C`, `T>G`.
 A substitution of a base pair is named by the base change on the strand that carries the
 pyrimidine (`C` or `T`) of the original pair, so each of the twelve base changes is identified
-with its complement on the other strand. -/
+with its complement on the other strand.
+
+Source: I. Martincorena, K. M. Raine, M. Gerstung et al., Cell 171 (2017) 1029–1041.e21
+(PMC5720395), STAR Methods, "Substitution models". -/
 inductive PyrimidineSubstitution where
   /-- `C>A` (equivalently `G>T` on the other strand). -/
   | cToA
@@ -161,7 +167,10 @@ instance : Fintype PyrimidineSubstitution :=
 
 /-- **The strand of a substitution relative to transcription**: whether the pyrimidine of the
 mutated base pair lies on the transcribed (template) strand or on the non-transcribed (coding)
-strand of the gene. -/
+strand of the gene.
+
+Source: I. Martincorena, K. M. Raine, M. Gerstung et al., Cell 171 (2017) 1029–1041.e21
+(PMC5720395), STAR Methods, "Substitution models". -/
 inductive Strand where
   /-- The pyrimidine lies on the transcribed strand. -/
   | transcribed
@@ -175,10 +184,7 @@ instance : Fintype Strand :=
 /-- **Trinucleotide substitution class** of the full trinucleotide model: a pyrimidine-centred
 base substitution, the `5'` and `3'` neighbouring bases of the mutated base (read on the strand
 that carries its pyrimidine, numbered `0, 1, 2, 3` for `A, C, G, T`), and the strand of that
-pyrimidine relative to transcription. There are `6 * 16 * 2 = 192` classes
-(`card_trinucleotideClass`), one rate for each trinucleotide substitution; keeping the two
-strands apart, rather than the `96` classes that ignore the strand, lets the model fit a strand
-asymmetry of the mutation rate, such as one from transcription-coupled repair.
+pyrimidine relative to transcription (transcribed or non-transcribed).
 
 Source: I. Martincorena, K. M. Raine, M. Gerstung et al., Cell 171 (2017) 1029–1041.e21
 (PMC5720395), STAR Methods, "Substitution models". -/
@@ -255,7 +261,10 @@ Source: I. Martincorena, K. M. Raine, M. Gerstung et al., Cell 171 (2017) 1029�
 noncomputable def mean (L : ι × Impact → ℕ) (θ : Params ι i₀) (c : ι × Impact) : ℝ :=
   θ.t * θ.r c.1 * L c * θ.ω c.2
 
-/-- **The cell means are nonnegative.** -/
+/-- **The cell means are nonnegative.**
+
+Source: I. Martincorena, K. M. Raine, M. Gerstung et al., Cell 171 (2017) 1029–1041.e21
+(PMC5720395), STAR Methods, "Poisson framework". -/
 theorem mean_nonneg (L : ι × Impact → ℕ) (θ : Params ι i₀) (c : ι × Impact) :
     0 ≤ mean L θ c := by
   have := θ.t_pos
@@ -264,7 +273,10 @@ theorem mean_nonneg (L : ι × Impact → ℕ) (θ : Params ι i₀) (c : ι × 
   unfold mean
   positivity
 
-/-- **A cell has positive mean exactly when it has a site**: `0 < μ c ↔ L c ≠ 0`. -/
+/-- **A cell has positive mean exactly when it has a site**: `0 < μ c ↔ L c ≠ 0`.
+
+Source: I. Martincorena, K. M. Raine, M. Gerstung et al., Cell 171 (2017) 1029–1041.e21
+(PMC5720395), STAR Methods, "Poisson framework". -/
 theorem mean_pos_iff (L : ι × Impact → ℕ) (θ : Params ι i₀) (c : ι × Impact) :
     0 < mean L θ c ↔ L c ≠ 0 := by
   have := θ.t_pos
@@ -281,17 +293,18 @@ theorem mean_pos_iff (L : ι × Impact → ℕ) (θ : Params ι i₀) (c : ι ×
 variable [Fintype ι]
 
 /-- **Poisson dN/dS model with trinucleotide substitution rates**: the joint law of the counts
-`n (i, k)` of somatic mutations of substitution class `i` and functional impact `k`, which are
-independent with
+`n (i, k)` of somatic mutations of substitution class `i` and functional impact `k`, under which
+they are independent with
 
   `n (i, s) ~ Poisson (t r_i L (i, s))`, `n (i, k) ~ Poisson (t r_i L (i, k) ω_k)`
   (`k ∈ {m, n, e}`),
 
 where `L (i, k)` is the number of sites at which a class-`i` substitution has impact `k`, and the
 parameters `θ = (t, r, ω)` are those of `Params` (`t > 0`, `r_i > 0` with `r_{i₀} = 1`,
-`ω_k > 0` with `ω_s = 1`). It is a probability measure on the count vectors
-`ι × Impact → ℕ`; a cell with no site (`L c = 0`) has count `0` almost surely. In the full
-trinucleotide model `ι` is `TrinucleotideClass`, with `192` classes.
+`ω_k > 0` with `ω_s = 1`): the product over the cells `c` of the Poisson laws with means
+`μ c = mean L θ c`, as a measure on the count vectors `ι × Impact → ℕ`. A cell with `L c = 0`
+has mean `μ c = 0`, and its factor is the Poisson law with mean `0`. In the full trinucleotide
+model `ι` is `TrinucleotideClass`.
 
 Source: I. Martincorena, K. M. Raine, M. Gerstung et al., Cell 171 (2017) 1029–1041.e21
 (PMC5720395), STAR Methods, "Poisson framework" and "Substitution models". -/
@@ -303,21 +316,28 @@ instance (L : ι × Impact → ℕ) (θ : Params ι i₀) : IsProbabilityMeasure
   infer_instance
 
 /-- **Compatible data**: every cell without a site (`L c = 0`) has no mutation (`n c = 0`).
-Exactly the compatible count vectors have positive probability under the model
-(`countLaw_real_singleton_pos_iff`). -/
+
+Source: I. Martincorena, K. M. Raine, M. Gerstung et al., Cell 171 (2017) 1029–1041.e21
+(PMC5720395), STAR Methods, "Poisson framework". -/
 def Compatible (L n : ι × Impact → ℕ) : Prop :=
   ∀ c, L c = 0 → n c = 0
 
 /-- **Log-likelihood of the Poisson dN/dS model**:
 `ℓ(θ) = ∑_c (n c log μ c - μ c - log (n c)!)` with `μ c = t r_i L c ω_k`, the shared Poisson
-log-likelihood `PoissonLikelihood.poissonLogLik` of the counts `n` at the means `mean L θ`. For
-compatible data it is the logarithm of the probability of `n` (`log_countLaw_real_singleton`);
-a cell with `L c = 0` and `n c = 0` contributes `0`. -/
+log-likelihood `PoissonLikelihood.poissonLogLik` of the counts `n` at the means `mean L θ`. A
+cell with `L c = 0` has `μ c = 0`, and by Lean's `log 0 = 0` its term is `-log (n c)!`, which is
+`0` when `n c = 0`.
+
+Source: I. Martincorena, K. M. Raine, M. Gerstung et al., Cell 171 (2017) 1029–1041.e21
+(PMC5720395), STAR Methods, "Poisson framework". -/
 noncomputable def logLik (L n : ι × Impact → ℕ) (θ : Params ι i₀) : ℝ :=
   PoissonLikelihood.poissonLogLik (mean L θ) n
 
 /-- **Probability of a count vector**: under the model, the counts `n` have probability
-`∏_c e^{-μ c} μ c ^ {n c} / (n c)!` with `μ c = t r_i L c ω_k`. -/
+`∏_c e^{-μ c} μ c ^ {n c} / (n c)!` with `μ c = t r_i L c ω_k`.
+
+Source: I. Martincorena, K. M. Raine, M. Gerstung et al., Cell 171 (2017) 1029–1041.e21
+(PMC5720395), STAR Methods, "Poisson framework". -/
 theorem countLaw_real_singleton (L n : ι × Impact → ℕ) (θ : Params ι i₀) :
     (countLaw L θ).real {n} = ∏ c, exp (-mean L θ c) * mean L θ c ^ n c / ((n c)! : ℝ) := by
   rw [countLaw, PoissonLikelihood.pi_poissonMeasure_real_singleton]
@@ -325,7 +345,10 @@ theorem countLaw_real_singleton (L n : ι × Impact → ℕ) (θ : Params ι i�
   rw [Real.coe_toNNReal _ (mean_nonneg L θ c)]
 
 /-- **Exactly the compatible count vectors have positive probability**: the probability of `n`
-is positive if and only if every cell without a site has count `0`. -/
+is positive if and only if every cell without a site has count `0`.
+
+Source: I. Martincorena, K. M. Raine, M. Gerstung et al., Cell 171 (2017) 1029–1041.e21
+(PMC5720395), STAR Methods, "Poisson framework". -/
 theorem countLaw_real_singleton_pos_iff (L n : ι × Impact → ℕ) (θ : Params ι i₀) :
     0 < (countLaw L θ).real {n} ↔ Compatible L n := by
   rw [countLaw_real_singleton]
@@ -348,7 +371,10 @@ theorem countLaw_real_singleton_pos_iff (L n : ι × Impact → ℕ) (θ : Param
       positivity
 
 /-- **The log-likelihood is the log-probability of compatible data**: if every cell without a
-site has count `0`, then `log P_θ(N = n) = logLik L n θ`. -/
+site has count `0`, then `log P_θ(N = n) = logLik L n θ`.
+
+Source: I. Martincorena, K. M. Raine, M. Gerstung et al., Cell 171 (2017) 1029–1041.e21
+(PMC5720395), STAR Methods, "Poisson framework". -/
 theorem log_countLaw_real_singleton {L n : ι × Impact → ℕ} (hn : Compatible L n)
     (θ : Params ι i₀) : log ((countLaw L θ).real {n}) = logLik L n θ := by
   rw [countLaw_real_singleton, Real.log_prod]
@@ -372,7 +398,10 @@ omit [Fintype ι] in
 /-- **Identifiability of the parameters**: if every class has a synonymous site and every impact
 has a site in some class, two parameters with the same cell means are equal. The synonymous
 cells give `t r_i`, hence `t` (by `r_{i₀} = 1`) and every `r_i`, and then each impact gives
-`ω_k`. -/
+`ω_k`.
+
+Source: I. Martincorena, K. M. Raine, M. Gerstung et al., Cell 171 (2017) 1029–1041.e21
+(PMC5720395), STAR Methods, "Poisson framework". -/
 theorem eq_of_mean_eq {L : ι × Impact → ℕ} (hs : ∀ i, L (i, .synonymous) ≠ 0)
     (hk : ∀ k, ∃ i, L (i, k) ≠ 0) {θ θ' : Params ι i₀} (h : mean L θ = mean L θ') :
     θ = θ' := by
@@ -405,7 +434,10 @@ theorem eq_of_mean_eq {L : ι × Impact → ℕ} (hs : ∀ i, L (i, .synonymous)
 omit [Fintype ι] in
 /-- **Log-linear form of the cell means**: for a cell `c = (i, k)` with a site,
 `log μ c = log L c + log t + log r_i + log ω_k`, so the model is a Poisson log-linear model with
-offset `log L c`. -/
+offset `log L c`.
+
+Source: I. Martincorena, K. M. Raine, M. Gerstung et al., Cell 171 (2017) 1029–1041.e21
+(PMC5720395), STAR Methods, "Poisson framework". -/
 theorem log_mean (L : ι × Impact → ℕ) (θ : Params ι i₀) {c : ι × Impact} (hc : L c ≠ 0) :
     log (mean L θ c) = log (L c) + log θ.t + log (θ.r c.1) + log (θ.ω c.2) := by
   have hL : (L c : ℝ) ≠ 0 := Nat.cast_ne_zero.mpr hc
@@ -414,28 +446,40 @@ theorem log_mean (L : ι × Impact → ℕ) (θ : Params ι i₀) {c : ι × Imp
     Real.log_mul θ.t_pos.ne' (θ.r_pos _).ne']
   ring
 
-/-- **Design matrix of the Poisson regression**: its rows are the cells `(i, k)` and its columns
-are the classes `j` and the non-synonymous impacts `m`; the entry is `1` when the column is the
-cell's class (`j = i`) or the cell's impact (`m = k`), and `0` otherwise. With the coefficients
-`coef θ` and the offsets `offset L`, its linear predictor is `log μ`
-(`logLik_eq_glm_poissonLogLik`). -/
+/-- **Design matrix of the Poisson regression**: the matrix with rows indexed by the cells
+`c = (i, k)` and columns indexed by the classes `j` and the non-synonymous impacts `m`, with
+entries `design c (inl j) = 1` if `j = i` and `0` otherwise, and `design c (inr m) = 1` if
+`m = k` and `0` otherwise; a synonymous cell has a single `1`, in the column of its class. It
+does not depend on the sites: a cell with `L c = 0` keeps its row, and its offset is
+`log 0 = 0` (`offset`).
+
+Source: I. Martincorena, K. M. Raine, M. Gerstung et al., Cell 171 (2017) 1029–1041.e21
+(PMC5720395), STAR Methods, "Poisson framework". -/
 def design [DecidableEq ι] : Matrix (ι × Impact) (ι ⊕ {k : Impact // k ≠ .synonymous}) ℝ :=
   Matrix.of fun c => Sum.elim (fun j => if c.1 = j then 1 else 0)
     (fun m => if c.2 = m.1 then 1 else 0)
 
-/-- **Offsets of the Poisson regression**: `log L c` for each cell `c`. -/
+/-- **Offsets of the Poisson regression**: `log L c` for each cell `c`; for a cell with
+`L c = 0` it is `log 0 = 0`, by Lean's convention.
+
+Source: I. Martincorena, K. M. Raine, M. Gerstung et al., Cell 171 (2017) 1029–1041.e21
+(PMC5720395), STAR Methods, "Poisson framework". -/
 noncomputable def offset (L : ι × Impact → ℕ) (c : ι × Impact) : ℝ :=
   log (L c)
 
 /-- **Regression coefficients of a parameter**: `log (t r_i)` for each class `i` and `log ω_m`
-for each non-synonymous impact `m`. They determine the parameter (`ofCoef_coef`), and every
-vector of coefficients arises (`coef_ofCoef`). -/
+for each non-synonymous impact `m`.
+
+Source: I. Martincorena, K. M. Raine, M. Gerstung et al., Cell 171 (2017) 1029–1041.e21
+(PMC5720395), STAR Methods, "Poisson framework". -/
 noncomputable def coef (θ : Params ι i₀) : ι ⊕ {k : Impact // k ≠ .synonymous} → ℝ :=
   Sum.elim (fun i => log (θ.t * θ.r i)) (fun m => log (θ.ω m.1))
 
 /-- **Parameter of a vector of regression coefficients** `β`: `t = exp β_{i₀}`,
-`r_i = exp (β_i - β_{i₀})`, `ω_m = exp β_m` for the non-synonymous impacts and `ω_s = 1`. It is
-inverse to `coef` (`coef_ofCoef`, `ofCoef_coef`). -/
+`r_i = exp (β_i - β_{i₀})`, `ω_m = exp β_m` for the non-synonymous impacts and `ω_s = 1`.
+
+Source: I. Martincorena, K. M. Raine, M. Gerstung et al., Cell 171 (2017) 1029–1041.e21
+(PMC5720395), STAR Methods, "Poisson framework". -/
 noncomputable def ofCoef (β : ι ⊕ {k : Impact // k ≠ .synonymous} → ℝ) : Params ι i₀ where
   t := exp (β (.inl i₀))
   r i := exp (β (.inl i) - β (.inl i₀))
@@ -450,7 +494,10 @@ noncomputable def ofCoef (β : ι ⊕ {k : Impact // k ≠ .synonymous} → ℝ)
   ω_syn := by simp
 
 omit [Fintype ι] in
-/-- **Every coefficient vector encodes a parameter**: `coef (ofCoef β) = β`. -/
+/-- **Every coefficient vector encodes a parameter**: `coef (ofCoef β) = β`.
+
+Source: I. Martincorena, K. M. Raine, M. Gerstung et al., Cell 171 (2017) 1029–1041.e21
+(PMC5720395), STAR Methods, "Poisson framework". -/
 theorem coef_ofCoef (β : ι ⊕ {k : Impact // k ≠ .synonymous} → ℝ) :
     coef (ofCoef (i₀ := i₀) β) = β := by
   funext j
@@ -459,7 +506,10 @@ theorem coef_ofCoef (β : ι ⊕ {k : Impact // k ≠ .synonymous} → ℝ) :
   · simp [coef, ofCoef, hk]
 
 omit [Fintype ι] in
-/-- **A parameter is recovered from its regression coefficients**: `ofCoef (coef θ) = θ`. -/
+/-- **A parameter is recovered from its regression coefficients**: `ofCoef (coef θ) = θ`.
+
+Source: I. Martincorena, K. M. Raine, M. Gerstung et al., Cell 171 (2017) 1029–1041.e21
+(PMC5720395), STAR Methods, "Poisson framework". -/
 theorem ofCoef_coef (θ : Params ι i₀) : ofCoef (coef θ) = θ := by
   have ht := θ.t_pos
   have hr := θ.r_pos
@@ -522,7 +572,10 @@ private theorem mulVec_design [DecidableEq ι] (β : ι ⊕ {k : Impact // k ≠
 /-- **The model is a Poisson regression with offsets `log L`**: if every cell has a site, the
 log-likelihood of `θ` is the canonical Poisson log-likelihood `GLM.poissonLogLik` of the
 counts with design matrix `design`, offsets `offset L` and coefficients `coef θ`, whose linear
-predictor is `log L c + log (t r_i) + log ω_k = log μ c`. -/
+predictor is `log L c + log (t r_i) + log ω_k = log μ c`.
+
+Source: I. Martincorena, K. M. Raine, M. Gerstung et al., Cell 171 (2017) 1029–1041.e21
+(PMC5720395), STAR Methods, "Poisson framework". -/
 theorem logLik_eq_glm_poissonLogLik [DecidableEq ι] {L : ι × Impact → ℕ} (hL : ∀ c, L c ≠ 0)
     (n : ι × Impact → ℕ) (θ : Params ι i₀) :
     logLik L n θ = GLM.poissonLogLik design (offset L) n (coef θ) := by
@@ -537,7 +590,10 @@ theorem logLik_eq_glm_poissonLogLik [DecidableEq ι] {L : ι × Impact → ℕ} 
 /-- **Maximum likelihood estimates are Poisson regression estimates**: if every cell has a site,
 `θ` maximizes the log-likelihood over all parameters if and only if `coef θ` maximizes the
 Poisson regression log-likelihood with design `design` and offsets `offset L` over all
-coefficient vectors. -/
+coefficient vectors.
+
+Source: I. Martincorena, K. M. Raine, M. Gerstung et al., Cell 171 (2017) 1029–1041.e21
+(PMC5720395), STAR Methods, "Poisson framework". -/
 theorem isMaxOn_logLik_iff_glm [DecidableEq ι] {L : ι × Impact → ℕ} (hL : ∀ c, L c ≠ 0)
     (n : ι × Impact → ℕ) (θ : Params ι i₀) :
     IsMaxOn (logLik L n) Set.univ θ ↔
@@ -568,7 +624,10 @@ private theorem injective_mulVec_design [DecidableEq ι] (i₀ : ι) :
 
 /-- **Uniqueness of the maximum likelihood estimate**: if every cell has a site, at most one
 parameter maximizes the log-likelihood. The design matrix has full column rank, and the
-Poisson regression log-likelihood is strictly concave along it. -/
+Poisson regression log-likelihood is strictly concave along it.
+
+Source: I. Martincorena, K. M. Raine, M. Gerstung et al., Cell 171 (2017) 1029–1041.e21
+(PMC5720395), STAR Methods, "Poisson framework". -/
 theorem eq_of_isMaxOn_logLik {L : ι × Impact → ℕ} (hL : ∀ c, L c ≠ 0)
     {n : ι × Impact → ℕ} {θ θ' : Params ι i₀} (h : IsMaxOn (logLik L n) Set.univ θ)
     (h' : IsMaxOn (logLik L n) Set.univ θ') : θ = θ' := by
@@ -653,7 +712,10 @@ def hypothesis {G : Type*} (g : Impact → G) : Set (Params ι i₀) :=
   {θ | ∀ k k', g k = g k' → θ.ω k = θ.ω k'}
 
 omit [Fintype ι] in
-/-- **With every impact in its own group, every parameter satisfies the hypothesis.** -/
+/-- **With every impact in its own group, every parameter satisfies the hypothesis.**
+
+Source: I. Martincorena, K. M. Raine, M. Gerstung et al., Cell 171 (2017) 1029–1041.e21
+(PMC5720395), STAR Methods, "Likelihood ratio tests for the inference of selection". -/
 theorem hypothesis_id : hypothesis (ι := ι) (i₀ := i₀) (id : Impact → Impact) = Set.univ :=
   Set.eq_univ_of_forall fun θ _ _ h => congrArg θ.ω h
 
@@ -768,7 +830,10 @@ maximizes the log-likelihood over that hypothesis if and only if
 
 These are the stationarity conditions of the log-likelihood in `log (t r_i)` and in the
 logarithms of the free ratios; the log-likelihood is concave in these coordinates, so they are
-also sufficient. -/
+also sufficient.
+
+Source: I. Martincorena, K. M. Raine, M. Gerstung et al., Cell 171 (2017) 1029–1041.e21
+(PMC5720395), STAR Methods, "Likelihood ratio tests for the inference of selection". -/
 theorem isMaxOn_logLik_hypothesis_iff {G : Type*} [DecidableEq G]
     (g : Impact → G) {L n : ι × Impact → ℕ} (hn : Compatible L n) {θ : Params ι i₀}
     (hθ : θ ∈ hypothesis g) :
@@ -821,7 +886,10 @@ theorem isMaxOn_logLik_hypothesis_iff {G : Type*} [DecidableEq G]
 /-- **Score equations with all ratios free**: for compatible data, `θ` maximizes the
 log-likelihood over all parameters if and only if the fitted total of every class equals its
 observed total, `∑_k n (i, k) = ∑_k μ (i, k)`, and the fitted total of every non-synonymous
-impact equals its observed total, `∑_i n (i, k) = ∑_i μ (i, k)`. -/
+impact equals its observed total, `∑_i n (i, k) = ∑_i μ (i, k)`.
+
+Source: I. Martincorena, K. M. Raine, M. Gerstung et al., Cell 171 (2017) 1029–1041.e21
+(PMC5720395), STAR Methods, "Poisson framework". -/
 theorem isMaxOn_logLik_iff {L n : ι × Impact → ℕ} (hn : Compatible L n)
     (θ : Params ι i₀) :
     IsMaxOn (logLik L n) Set.univ θ ↔
@@ -834,12 +902,18 @@ theorem isMaxOn_logLik_iff {L n : ι × Impact → ℕ} (hn : Compatible L n)
   simp [sum_filter]
 
 /-- **Expected number of mutations of an impact under neutrality**: `E_k = ∑_i t r_i L (i, k)`,
-the mean count of impact `k` when `ω_k = 1`, at the density and relative rates of `θ`. -/
+the mean count of impact `k` when `ω_k = 1`, at the density and relative rates of `θ`.
+
+Source: I. Martincorena, K. M. Raine, M. Gerstung et al., Cell 171 (2017) 1029–1041.e21
+(PMC5720395), STAR Methods, "Poisson framework". -/
 noncomputable def neutralExpected (L : ι × Impact → ℕ) (θ : Params ι i₀) (k : Impact) : ℝ :=
   ∑ i, θ.t * θ.r i * L (i, k)
 
 /-- **The fitted total of an impact is its ratio times its neutral expectation**:
-`∑_i μ (i, k) = ω_k E_k`. -/
+`∑_i μ (i, k) = ω_k E_k`.
+
+Source: I. Martincorena, K. M. Raine, M. Gerstung et al., Cell 171 (2017) 1029–1041.e21
+(PMC5720395), STAR Methods, "Poisson framework". -/
 theorem sum_mean_eq_mul_neutralExpected (L : ι × Impact → ℕ) (θ : Params ι i₀) (k : Impact) :
     ∑ i, mean L θ (i, k) = θ.ω k * neutralExpected L θ k := by
   rw [neutralExpected, mul_sum]
@@ -851,7 +925,10 @@ theorem sum_mean_eq_mul_neutralExpected (L : ι × Impact → ℕ) (θ : Params 
 compatible data, if `θ̂` maximizes the log-likelihood over all parameters, then for every impact
 `k` the observed number of mutations is `∑_i n (i, k) = ω̂_k E_k`, where
 `E_k = ∑_i t̂ r̂_i L (i, k)` is the neutrally expected number. For the synonymous impact
-(`ω̂_s = 1`) the observed number equals the expected one. -/
+(`ω̂_s = 1`) the observed number equals the expected one.
+
+Source: I. Martincorena, K. M. Raine, M. Gerstung et al., Cell 171 (2017) 1029–1041.e21
+(PMC5720395), STAR Methods, "Poisson framework". -/
 theorem sum_count_eq_mul_neutralExpected {L n : ι × Impact → ℕ}
     (hn : Compatible L n) {θ : Params ι i₀} (hmax : IsMaxOn (logLik L n) Set.univ θ)
     (k : Impact) : ∑ i, (n (i, k) : ℝ) = θ.ω k * neutralExpected L θ k := by
@@ -888,12 +965,18 @@ theorem omega_eq_div_neutralExpected {L n : ι × Impact → ℕ}
     positivity
   rw [sum_count_eq_mul_neutralExpected hn hmax k, mul_div_cancel_right₀ _ hpos.ne']
 
-/-- **The neutral hypothesis** `ω_m = ω_n = ω_e = 1`: all impacts in one group. -/
+/-- **The neutral hypothesis** `ω_m = ω_n = ω_e = 1`: all impacts in one group.
+
+Source: I. Martincorena, K. M. Raine, M. Gerstung et al., Cell 171 (2017) 1029–1041.e21
+(PMC5720395), STAR Methods, "Likelihood ratio tests for the inference of selection". -/
 def neutral : Set (Params ι i₀) :=
   hypothesis fun _ : Impact => ()
 
 omit [Fintype ι] in
-/-- **A parameter is neutral exactly when all its ratios are `1`.** -/
+/-- **A parameter is neutral exactly when all its ratios are `1`.**
+
+Source: I. Martincorena, K. M. Raine, M. Gerstung et al., Cell 171 (2017) 1029–1041.e21
+(PMC5720395), STAR Methods, "Likelihood ratio tests for the inference of selection". -/
 theorem mem_neutral_iff (θ : Params ι i₀) : θ ∈ neutral ↔ ∀ k, θ.ω k = 1 := by
   constructor
   · intro h k
@@ -902,7 +985,10 @@ theorem mem_neutral_iff (θ : Params ι i₀) : θ ∈ neutral ↔ ∀ k, θ.ω 
     rw [h k, h k']
 
 /-- **Grouping of the impacts with one truncating ratio**: `s ↦ 0`, `m ↦ 1`, `n, e ↦ 2`, so
-that nonsense and essential splice site substitutions share one ratio. -/
+that nonsense and essential splice site substitutions share one ratio.
+
+Source: I. Martincorena, K. M. Raine, M. Gerstung et al., Cell 171 (2017) 1029–1041.e21
+(PMC5720395), STAR Methods, "Likelihood ratio tests for the inference of selection". -/
 def truncatingGroup : Impact → Fin 3
   | .synonymous => 0
   | .missense => 1
@@ -911,12 +997,18 @@ def truncatingGroup : Impact → Fin 3
 
 /-- **The hypothesis of one ratio for the truncating substitutions**: `ω_m` and
 `ω_n = ω_e` free. It is the alternative of the source's test for selection with `2` degrees of
-freedom, against `neutral`. -/
+freedom, against `neutral`.
+
+Source: I. Martincorena, K. M. Raine, M. Gerstung et al., Cell 171 (2017) 1029–1041.e21
+(PMC5720395), STAR Methods, "Likelihood ratio tests for the inference of selection". -/
 def truncating : Set (Params ι i₀) :=
   hypothesis truncatingGroup
 
 omit [Fintype ι] in
-/-- **A parameter has one truncating ratio exactly when `ω_n = ω_e`.** -/
+/-- **A parameter has one truncating ratio exactly when `ω_n = ω_e`.**
+
+Source: I. Martincorena, K. M. Raine, M. Gerstung et al., Cell 171 (2017) 1029–1041.e21
+(PMC5720395), STAR Methods, "Likelihood ratio tests for the inference of selection". -/
 theorem mem_truncating_iff (θ : Params ι i₀) :
     θ ∈ truncating ↔ θ.ω .nonsense = θ.ω .essentialSplice := by
   constructor
@@ -926,7 +1018,10 @@ theorem mem_truncating_iff (θ : Params ι i₀) :
     cases k <;> cases k' <;> simp_all [truncatingGroup]
 
 omit [Fintype ι] in
-/-- **The neutral hypothesis is nested in the truncating one.** -/
+/-- **The neutral hypothesis is nested in the truncating one.**
+
+Source: I. Martincorena, K. M. Raine, M. Gerstung et al., Cell 171 (2017) 1029–1041.e21
+(PMC5720395), STAR Methods, "Likelihood ratio tests for the inference of selection". -/
 theorem neutral_subset_truncating : (neutral : Set (Params ι i₀)) ⊆ truncating := by
   intro θ h
   rw [mem_neutral_iff] at h
@@ -935,7 +1030,10 @@ theorem neutral_subset_truncating : (neutral : Set (Params ι i₀)) ⊆ truncat
 /-- **Score equations under one truncating ratio**: for compatible data and `θ` with
 `ω_n = ω_e`, `θ` maximizes the log-likelihood over that hypothesis if and only if it fits the
 total of every class, the missense total `∑_i n (i, m) = ∑_i μ (i, m)`, and the truncating total
-`∑_i (n (i, n) + n (i, e)) = ∑_i (μ (i, n) + μ (i, e))`. -/
+`∑_i (n (i, n) + n (i, e)) = ∑_i (μ (i, n) + μ (i, e))`.
+
+Source: I. Martincorena, K. M. Raine, M. Gerstung et al., Cell 171 (2017) 1029–1041.e21
+(PMC5720395), STAR Methods, "Likelihood ratio tests for the inference of selection". -/
 theorem isMaxOn_logLik_truncating_iff {L n : ι × Impact → ℕ}
     (hn : Compatible L n) {θ : Params ι i₀} (hθ : θ ∈ truncating) :
     IsMaxOn (logLik L n) truncating θ ↔
@@ -969,7 +1067,10 @@ theorem isMaxOn_logLik_truncating_iff {L n : ι × Impact → ℕ}
 /-- **Score equations under neutrality**: for compatible data and a neutral `θ` (`ω ≡ 1`), `θ`
 maximizes the log-likelihood over the neutral hypothesis if and only if, for every class `i`,
 `t r_i Λ_i = N_i`, where `Λ_i = ∑_k L (i, k)` is the number of sites and `N_i = ∑_k n (i, k)`
-the number of mutations of class `i`. -/
+the number of mutations of class `i`.
+
+Source: I. Martincorena, K. M. Raine, M. Gerstung et al., Cell 171 (2017) 1029–1041.e21
+(PMC5720395), STAR Methods, "Likelihood ratio tests for the inference of selection". -/
 theorem isMaxOn_logLik_neutral_iff {L n : ι × Impact → ℕ}
     (hn : Compatible L n) {θ : Params ι i₀} (hθ : θ ∈ neutral) :
     IsMaxOn (logLik L n) neutral θ ↔
@@ -989,7 +1090,10 @@ neutral hypothesis is
 
   `t̂ = N_{i₀} / Λ_{i₀}`, `r̂_i = (N_i / Λ_i) / (N_{i₀} / Λ_{i₀})`,
 
-where `N_i = ∑_k n (i, k)` is the number of mutations of class `i`. -/
+where `N_i = ∑_k n (i, k)` is the number of mutations of class `i`.
+
+Source: I. Martincorena, K. M. Raine, M. Gerstung et al., Cell 171 (2017) 1029–1041.e21
+(PMC5720395), STAR Methods, "Likelihood ratio tests for the inference of selection". -/
 theorem neutral_mle {L n : ι × Impact → ℕ} (hn : Compatible L n)
     (hΛ : ∀ i, 0 < ∑ k, (L (i, k) : ℝ)) {θ : Params ι i₀} (hθ : θ ∈ neutral)
     (hmax : IsMaxOn (logLik L n) neutral θ) :
@@ -1005,7 +1109,10 @@ theorem neutral_mle {L n : ι × Impact → ℕ} (hn : Compatible L n)
 /-- **Existence of the neutral estimate**: for compatible data in which every class has a
 site, some neutral parameter maximizes the log-likelihood over the neutral hypothesis if and
 only if every class has a mutation, `N_i = ∑_k n (i, k) > 0`. If a class has none, the
-likelihood increases as its rate decreases to `0`, and no maximizer exists. -/
+likelihood increases as its rate decreases to `0`, and no maximizer exists.
+
+Source: I. Martincorena, K. M. Raine, M. Gerstung et al., Cell 171 (2017) 1029–1041.e21
+(PMC5720395), STAR Methods, "Likelihood ratio tests for the inference of selection". -/
 theorem exists_isMaxOn_logLik_neutral_iff {L n : ι × Impact → ℕ}
     (hn : Compatible L n) (hΛ : ∀ i, 0 < ∑ k, (L (i, k) : ℝ)) :
     (∃ θ ∈ (neutral : Set (Params ι i₀)), IsMaxOn (logLik L n) neutral θ) ↔
@@ -1038,9 +1145,8 @@ theorem exists_isMaxOn_logLik_neutral_iff {L n : ι × Impact → ℕ}
 /-! ### Known relative rates -/
 
 /-- **Parameters with given relative rates** `r`: those whose relative rates are `r`, with the
-density `t` and the ratios free. Holding the rates fixed, for example at values shared across
-genes and estimated from all of them, the density and the ratios of a set of genes have closed
-form estimates (`withRates_mle`, `withRates_neutral_mle`).
+density `t` and the ratios free, for example with the rates fixed at values shared across
+genes.
 
 Source: I. Martincorena, K. M. Raine, M. Gerstung et al., Cell 171 (2017) 1029–1041.e21
 (PMC5720395), STAR Methods, "Modeling variable mutation rates across genes: dNdScv". -/
@@ -1051,7 +1157,10 @@ def withRates (r : ι → ℝ) : Set (Params ι i₀) :=
 rates `r` satisfying the hypothesis given by the grouping `g`, `θ` maximizes the log-likelihood
 over the parameters with rates `r` under that hypothesis if and only if, for every group `G'` of
 impacts, the synonymous group included, the fitted total of the cells whose impact lies in `G'`
-equals their observed total. -/
+equals their observed total.
+
+Source: I. Martincorena, K. M. Raine, M. Gerstung et al., Cell 171 (2017) 1029–1041.e21
+(PMC5720395), STAR Methods, "Modeling variable mutation rates across genes: dNdScv". -/
 theorem isMaxOn_logLik_withRates_iff {G : Type*} [DecidableEq G] (g : Impact → G)
     {L n : ι × Impact → ℕ} (hn : Compatible L n) {r : ι → ℝ} {θ : Params ι i₀}
     (hθ : θ ∈ withRates r ∩ hypothesis g) :
@@ -1088,7 +1197,10 @@ synonymous sites carry positive weight, `E_s(r) = ∑_i r_i L (i, s) > 0`. Then
 for every impact `k` with `E_k(r) = ∑_i r_i L (i, k) > 0`, where `n_k = ∑_i n (i, k)` is the
 number of mutations of impact `k`: the synonymous mutations alone estimate the density, and each
 ratio is the observed number of mutations of its impact over the number `t̂ E_k(r)` expected
-under neutrality. -/
+under neutrality.
+
+Source: I. Martincorena, K. M. Raine, M. Gerstung et al., Cell 171 (2017) 1029–1041.e21
+(PMC5720395), STAR Methods, "Modeling variable mutation rates across genes: dNdScv". -/
 theorem withRates_mle {L n : ι × Impact → ℕ} (hn : Compatible L n) {r : ι → ℝ}
     {θ : Params ι i₀} (hθ : θ ∈ withRates r) (hmax : IsMaxOn (logLik L n) (withRates r) θ)
     (hs : 0 < ∑ i, r i * L (i, .synonymous)) :
@@ -1117,7 +1229,10 @@ theorem withRates_mle {L n : ι × Impact → ℕ} (hn : Compatible L n) {r : ι
 /-- **Closed-form neutral estimate with given relative rates**: for compatible data, let `θ̂`
 with relative rates `r` and `ω ≡ 1` maximize the log-likelihood over the neutral parameters with
 rates `r`, and let `E(r) = ∑_{(i, k)} r_i L (i, k) > 0`. Then `t̂ = N / E(r)`, where
-`N = ∑_{(i, k)} n (i, k)` is the total number of mutations. -/
+`N = ∑_{(i, k)} n (i, k)` is the total number of mutations.
+
+Source: I. Martincorena, K. M. Raine, M. Gerstung et al., Cell 171 (2017) 1029–1041.e21
+(PMC5720395), STAR Methods, "Modeling variable mutation rates across genes: dNdScv". -/
 theorem withRates_neutral_mle {L n : ι × Impact → ℕ} (hn : Compatible L n) {r : ι → ℝ}
     {θ : Params ι i₀} (hθ : θ ∈ withRates r ∩ neutral)
     (hmax : IsMaxOn (logLik L n) (withRates r ∩ neutral) θ) (hE : 0 < ∑ c, r c.1 * L c) :
@@ -1139,7 +1254,10 @@ theorem withRates_neutral_mle {L n : ι × Impact → ℕ} (hn : Compatible L n)
 /-! ### The likelihood ratio statistic -/
 
 /-- **The log-likelihood is at most the saturated log-likelihood**: for compatible data,
-`ℓ(θ) ≤ ∑_c (n c log n c - n c - log (n c)!)`, the value at the cell means `μ c = n c`. -/
+`ℓ(θ) ≤ ∑_c (n c log n c - n c - log (n c)!)`, the value at the cell means `μ c = n c`.
+
+Source: I. Martincorena, K. M. Raine, M. Gerstung et al., Cell 171 (2017) 1029–1041.e21
+(PMC5720395), STAR Methods, "Likelihood ratio tests for the inference of selection". -/
 theorem logLik_le_saturated {L n : ι × Impact → ℕ} (hn : Compatible L n) (θ : Params ι i₀) :
     logLik L n θ ≤ ∑ c, ((n c : ℝ) * log (n c) - n c - log ((n c)! : ℝ)) := by
   unfold logLik PoissonLikelihood.poissonLogLik
@@ -1158,17 +1276,19 @@ theorem logLik_le_saturated {L n : ι × Impact → ℕ} (hn : Compatible L n) (
       linarith
 
 /-- **The log-likelihood values are bounded above** for compatible data, so their supremum over
-any nonempty set of parameters is finite. -/
+any nonempty set of parameters is finite.
+
+Source: I. Martincorena, K. M. Raine, M. Gerstung et al., Cell 171 (2017) 1029–1041.e21
+(PMC5720395), STAR Methods, "Likelihood ratio tests for the inference of selection". -/
 theorem bddAbove_logLik_image {L n : ι × Impact → ℕ} (hn : Compatible L n)
     (H : Set (Params ι i₀)) : BddAbove (logLik L n '' H) :=
   ⟨_, Set.forall_mem_image.mpr fun θ _ => logLik_le_saturated hn θ⟩
 
 /-- **Likelihood ratio statistic** for testing the hypothesis `H₀` against `H₁`:
-`2 (sup_{θ ∈ H₁} ℓ(θ) - sup_{θ ∈ H₀} ℓ(θ))`, with the suprema taken as `sSup` of the sets of
-log-likelihood values. For compatible data the suprema are finite (`bddAbove_logLik_image`);
-for nested hypotheses the statistic is nonnegative (`lrtStatistic_nonneg`), and at the
-estimates it is `2 ∑_c n c log (μ̂₁ c / μ̂₀ c)` (`lrtStatistic_eq_sum`). The test with
-`2` degrees of freedom is `lrtStatistic L n neutral truncating`.
+`2 (sup_{θ ∈ H₁} ℓ(θ) - sup_{θ ∈ H₀} ℓ(θ))`, with each supremum taken as `sSup` of the set of
+log-likelihood values over the hypothesis; by the convention for `sSup` on `ℝ`, the supremum of
+an empty set, or of a set that is not bounded above, is `0`. The source's test of neutrality
+against one truncating ratio is `lrtStatistic L n neutral truncating`.
 
 Source: I. Martincorena, K. M. Raine, M. Gerstung et al., Cell 171 (2017) 1029–1041.e21
 (PMC5720395), STAR Methods, "Likelihood ratio tests for the inference of selection". -/
@@ -1176,7 +1296,10 @@ noncomputable def lrtStatistic (L n : ι × Impact → ℕ) (H₀ H₁ : Set (Pa
   2 * (sSup (logLik L n '' H₁) - sSup (logLik L n '' H₀))
 
 /-- **The likelihood ratio statistic of nested hypotheses is nonnegative**: for compatible data
-and `∅ ≠ H₀ ⊆ H₁`, `0 ≤ 2 (sup_{H₁} ℓ - sup_{H₀} ℓ)`. -/
+and `∅ ≠ H₀ ⊆ H₁`, `0 ≤ 2 (sup_{H₁} ℓ - sup_{H₀} ℓ)`.
+
+Source: I. Martincorena, K. M. Raine, M. Gerstung et al., Cell 171 (2017) 1029–1041.e21
+(PMC5720395), STAR Methods, "Likelihood ratio tests for the inference of selection". -/
 theorem lrtStatistic_nonneg {L n : ι × Impact → ℕ} (hn : Compatible L n)
     {H₀ H₁ : Set (Params ι i₀)} (hne : H₀.Nonempty) (hsub : H₀ ⊆ H₁) :
     0 ≤ lrtStatistic L n H₀ H₁ := by
@@ -1191,7 +1314,10 @@ theorem lrtStatistic_nonneg {L n : ι × Impact → ℕ} (hn : Compatible L n)
   `lrtStatistic = 2 ∑_c n c (log μ̂₁ c - log μ̂₀ c)`,
 
 where `μ̂₀`, `μ̂₁` are the fitted cell means: both fits reproduce the class totals, so the total
-fitted means cancel. A cell without mutations contributes `0`. -/
+fitted means cancel. A cell without mutations contributes `0`.
+
+Source: I. Martincorena, K. M. Raine, M. Gerstung et al., Cell 171 (2017) 1029–1041.e21
+(PMC5720395), STAR Methods, "Likelihood ratio tests for the inference of selection". -/
 theorem lrtStatistic_eq_sum {G₀ G₁ : Type*}
     {g₀ : Impact → G₀} {g₁ : Impact → G₁} {L n : ι × Impact → ℕ} (hn : Compatible L n)
     {θ₀ θ₁ : Params ι i₀} (hθ₀ : θ₀ ∈ hypothesis g₀) (hθ₁ : θ₁ ∈ hypothesis g₁)
