@@ -18,3 +18,4 @@ Compact and finite-rank operators, Schauder's theorem, complete continuity, Hilb
 - [The kernel of a compact operator on a nonseparable Hilbert space is nonseparable](not-separable-space-ker-of-is-compact-op.md)
 - [Bartle–Dunford–Schwartz representations](bartle-dunford-schwartz-representations/README.md)
 - [Compact operator foundations](compactness-foundations/README.md)
+- [Scalar measure and RN density kernels](bartle-dunford-schwartz-kernels/README.md)
