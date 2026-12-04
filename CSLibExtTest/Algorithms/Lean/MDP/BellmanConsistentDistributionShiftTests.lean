@@ -23,8 +23,8 @@ public import CSLibExt.Algorithms.Lean.MDP.BellmanConsistentDistributionShift
 * The linear class cannot be dropped from `bellmanConsistentDistributionShift_le_of_linear`:
   `coinMDP` is linear in the constant feature `1`, the feature covariance `weightedGram` under
   every `μ` is the identity of size one, with spectrum `{1}`, and `‖φ‖² = 1`, so for a linear
-  class the coefficient is at most `1`. Yet for the class `{bump}`, which is not linear, and the data
-  distribution `μ` at `false`, the coefficient at the normalized discounted occupancy of the
+  class the coefficient is at most `1`. Yet for the class `{bump}`, which is not linear, and the
+  data distribution `μ` at `false`, the coefficient at the normalized discounted occupancy of the
   policy from `false` is `⊤`.
 -/
 
