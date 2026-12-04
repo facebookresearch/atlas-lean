@@ -53,8 +53,8 @@ operator the identity.
 * `not_inWindow_of_lt`: a window whose floor lies above its ceiling, `s₊ < s₋` with
   `0 ≤ t₀ < T`, admits no concentration profile at all.
 * `hasDerivAt_ceilingPenalty`, `hasDerivAt_floorPenalty`, `windowPenalty_eq_zero_iff`: the
-  penalties are continuously differentiable, and the penalty functional of a continuous profile
-  vanishes exactly on the window.
+  penalties are differentiable with derivatives `2 (x - s₊)₊` and `-2 (s₋ - x)₊`, and the penalty
+  functional of a continuous profile vanishes exactly on the window.
 
 ## References
 
@@ -112,7 +112,7 @@ horizon `T ≥ 0` and supply `u` integrable on `[0, T]`, the concentration
 `s(t) = ∫₀ᵗ e^{-M₀ (t - τ)} u(τ) dτ` is a Carathéodory solution of `s' = -M₀ s + u` on `[0, T]`
 with `s(0) = 0`: it is absolutely continuous on `[0, T]` and satisfies the equation at almost every
 `t ∈ [0, T]` (`MathlibExt.Analysis.ODE.Caratheodory.IsSolution`, state operator `s ↦ -M₀ s`, input
-operator the identity). For `u ∈ L²(0, T)` this is the source's `H¹(0, T)` solution `s = B(u)`.
+operator the identity).
 
 Source: A. Kovtanyuk, C. Kuttler, K. Koshel and A. Chebotarev, *Inverse extremal problem for an
 anti-tumor therapy model*, arXiv:2407.08345 (2024), equation (2) and the proof of Lemma 1,
@@ -379,7 +379,7 @@ private theorem hasDerivAt_sq_max_zero (x : ℝ) :
     simpa using (hasDerivAt_pow 2 x).congr_of_eventuallyEq h
 
 /-- **Derivative of the ceiling penalty.** For all real `s₊` and `x`,
-`f₁'(x) = 2 (x - s₊)₊ = 2 max (x - s₊) 0`; `f₁` is continuously differentiable. -/
+`f₁'(x) = 2 (x - s₊)₊ = 2 max (x - s₊) 0`. -/
 theorem hasDerivAt_ceilingPenalty (sPlus x : ℝ) :
     HasDerivAt (ceilingPenalty sPlus) (2 * max (x - sPlus) 0) x := by
   have h := (hasDerivAt_sq_max_zero (x - sPlus)).comp x ((hasDerivAt_id x).sub_const sPlus)
@@ -387,7 +387,7 @@ theorem hasDerivAt_ceilingPenalty (sPlus x : ℝ) :
   exact h
 
 /-- **Derivative of the floor penalty.** For all real `s₋` and `x`,
-`f₂'(x) = -2 (s₋ - x)₊ = -2 max (s₋ - x) 0`; `f₂` is continuously differentiable. -/
+`f₂'(x) = -2 (s₋ - x)₊ = -2 max (s₋ - x) 0`. -/
 theorem hasDerivAt_floorPenalty (sMinus x : ℝ) :
     HasDerivAt (floorPenalty sMinus) (-(2 * max (sMinus - x) 0)) x := by
   have h := (hasDerivAt_sq_max_zero (sMinus - x)).comp x ((hasDerivAt_id x).const_sub sMinus)
@@ -407,8 +407,8 @@ noncomputable def penaltyGradient (sPlus sMinus t₀ x t : ℝ) : ℝ :=
 
 /-- **Window penalty functional.** For a concentration profile `s`,
 `∫_{(0, T)} f₁(s(t)) dt + ∫_{(t₀, T)} f₂(s(t)) dt` with the ceiling penalty `f₁` and the floor
-penalty `f₂`; the second integral is over the empty set when `t₀ ≥ T`. For a profile continuous on
-`[0, T]` both integrands are integrable.
+penalty `f₂`; the second integral is over the empty set when `t₀ ≥ T`. Each integral is a Bochner
+integral, which takes Lean's value `0` when its integrand is not integrable.
 
 Source: A. Kovtanyuk, C. Kuttler, K. Koshel and A. Chebotarev, *Inverse extremal problem for an
 anti-tumor therapy model*, arXiv:2407.08345 (2024), Section 4, Problem (P_ε),

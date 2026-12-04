@@ -50,16 +50,20 @@ uniqueness and the penalty approximation are deferred to
   `L²(0, T; H¹₀(Ω))` with spatial weak gradient `g` (`IsDirichletEnergy`) when both are square
   integrable on `Q` and `(y, g)` is the `L²(Q)`-limit of `(φ, ∇ₓφ)` for smooth test functions
   `φ` with compact support in `ℝ × Ω`; this closure is exactly `L²(0, T; H¹₀(Ω))`, for every open
-  `Ω`, with no boundary regularity. The gradient is carried as data so that no Sobolev space
-  needs to be built.
+  `Ω`, with no boundary regularity: `g` is then the spatial weak gradient of `y`, and `y(t)`
+  vanishes on `∂Ω` in the sense of `H¹₀(Ω)` for almost every `t ∈ (0, T)`. The gradient is
+  carried as data so that no Sobolev space needs to be built.
 * **Weak solutions.** `IsWeakSolution` is the space–time weak form of
   `y_t - ∇ · (k ∇y) = c(t) y`, `y(0) = y₀`: for every smooth test function `φ` with compact support
   in `(-∞, T) × Ω`,
   `∫_Q (-y φ_t + k ⟨g, ∇ₓφ⟩ - c y φ) = ∫_Ω y₀ φ(0, ·)`.
   For a bounded measurable coefficient `c` and an energy-class pair this is equivalent to the
-  source's weak form (3) in `Y` with `y(0) = y₀`: the identity gives `y' ∈ L²(0, T; H⁻¹(Ω))` and the
-  initial value. `IsBackwardWeakSolution` is the analogous weak form of the adjoint equation
-  `-p_t - ∇ · (k ∇p) - c(t) p = f`, `p(T) = 0`, tested with `φ` supported in `(0, ∞) × Ω`.
+  source's weak form (3), `y' + A y = c y`, `y(0) = y₀`, in `Y` with `(A y, v) = (k ∇y, ∇v)`: the
+  identity gives `y' ∈ L²(0, T; H⁻¹(Ω))` and the initial value. `IsBackwardWeakSolution` is the
+  analogous weak form of the adjoint equation `-p_t - ∇ · (k ∇p) - c(t) p = f`, `p(T) = 0`, tested
+  with `φ` supported in `(0, ∞) × Ω`; these test functions may be nonzero at `t = T`, which
+  encodes `p(T) = 0`, and for bounded measurable `c` and `f ∈ L²(Q)` it is the source's weak form
+  of `-p' + A p - c p = f`, `p(T) = 0`.
 * **Domain.** The deferred results are stated for every bounded open `Ω`, which contains the
   source's bounded Lipschitz domains: the Dirichlet space `H¹₀(Ω)` and its compact embedding in
   `L²(Ω)` need no boundary regularity.
@@ -115,9 +119,7 @@ def IsTestFunction (S : Set (ℝ × EuclideanSpace ℝ (Fin n)))
 `g(t, x)` is in the energy class on `Q = (0, T) × Ω` when `y` and `g` are square integrable on `Q`
 and `(y, g)` is the limit in `L²(Q)` of `(φₘ, ∇ₓφₘ)` for smooth test functions `φₘ` with compact
 support in `ℝ × Ω`:
-`∫_Q ((φₘ - y)² + ‖∇ₓφₘ - g‖²) → 0`. Then `g` is the spatial weak gradient of `y`, and `y(t)`
-vanishes on `∂Ω` in the sense of `H¹₀(Ω)` for almost every `t ∈ (0, T)`; the class is the source's
-`L²(0, T; V)` with `V = H¹₀(Ω)`, for every open `Ω`.
+`∫_Q ((φₘ - y)² + ‖∇ₓφₘ - g‖²) → 0`.
 
 Source: A. Kovtanyuk, C. Kuttler, K. Koshel and A. Chebotarev, *Inverse extremal problem for an
 anti-tumor therapy model*, arXiv:2407.08345 (2024), Section 2, the spaces `V` and `Y`,
@@ -137,8 +139,6 @@ def IsDirichletEnergy (Ω : Set (EuclideanSpace ℝ (Fin n))) (T : ℝ)
 Dirichlet energy class (`IsDirichletEnergy`, `g` the spatial gradient of `y`) and for every smooth
 test function `φ` with compact support in `(-∞, T) × Ω`
 `∫_Q (-y ∂ₜφ + k ⟨g, ∇ₓφ⟩ - c(t) y φ) dx dt = ∫_Ω y₀(x) φ(0, x) dx`.
-For a coefficient `c` bounded and measurable on `(0, T)` this is the source's weak form (3),
-`y' + A y = c y`, `y(0) = y₀`, in the state space `Y`, with `(A y, v) = (k ∇y, ∇v)`.
 
 Source: A. Kovtanyuk, C. Kuttler, K. Koshel and A. Chebotarev, *Inverse extremal problem for an
 anti-tumor therapy model*, arXiv:2407.08345 (2024), equations (1) and (3),
@@ -158,9 +158,7 @@ def IsWeakSolution (Ω : Set (EuclideanSpace ℝ (Fin n))) (k : EuclideanSpace �
 the Dirichlet energy class (`IsDirichletEnergy`, `h` the spatial gradient of `p`) and for every
 smooth test function `φ` with compact support in `(0, ∞) × Ω`
 `∫_Q (p ∂ₜφ + k ⟨h, ∇ₓφ⟩ - c(t) p φ - f φ) dx dt = 0`.
-Test functions may be nonzero at `t = T`, which imposes the terminal value `p(T) = 0`. For `c`
-bounded and measurable on `(0, T)` and `f ∈ L²(Q)` this is the source's weak form of
-`-p' + A p - c p = f`, `p(T) = 0`.
+The test functions may be nonzero at `t = T`.
 
 Source: A. Kovtanyuk, C. Kuttler, K. Koshel and A. Chebotarev, *Inverse extremal problem for an
 anti-tumor therapy model*, arXiv:2407.08345 (2024), Theorem 4, equation (9),
@@ -359,7 +357,11 @@ density `y`, a supply `u` with concentration `s = drugConcentration M₀ u`, and
 `p₂`, the function
 `τ ↦ d'(s(τ)) (y(τ), p₁(τ)) - M₀ p₂(τ) - ε⁻¹ (f₁'(s(τ)) + χ(s(τ), τ))`, where
 `(y(τ), p₁(τ)) = ∫_Ω y(τ, x) p₁(τ, x) dx` and `f₁' + χ` is
-`DrugWindowConcentration.penaltyGradient`. The source's equation (10) is `-p₂' = (this)`. -/
+`DrugWindowConcentration.penaltyGradient`. Equation (10) reads `-p₂' = (this)`.
+
+Source: A. Kovtanyuk, C. Kuttler, K. Koshel and A. Chebotarev, *Inverse extremal problem for an
+anti-tumor therapy model*, arXiv:2407.08345 (2024), Theorem 4, equation (10),
+https://doi.org/10.48550/arXiv.2407.08345. -/
 noncomputable def Problem.adjointRhs (P : Problem n) (ε : ℝ)
     (y : ℝ → EuclideanSpace ℝ (Fin n) → ℝ) (u : ℝ → ℝ) (p₁ : ℝ → EuclideanSpace ℝ (Fin n) → ℝ)
     (p₂ : ℝ → ℝ) (τ : ℝ) : ℝ :=
