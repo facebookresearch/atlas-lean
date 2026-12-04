@@ -53,12 +53,14 @@
 - [Restart law at a fixed time](ctmc-input-measure-real-ctmc-path-add.md)
 - [Finite-dimensional distributions](ctmc-input-measure-real-ctmc-path-fdd.md)
 
-- [Dynkin martingale of a finite continuous-time Markov chain](dynkin-martingale-for-finite-ctmcs.md)
+- [Conditional expectation of a finite-chain state function](conditional-expectation-of-finite-ctmc-state-function.md)
+- [Compensated-generator martingale of a finite chain](compensated-generator-martingale-of-finite-ctmc.md)
 
 - [Invariant laws and positive recurrence for countable continuous-time chains](positive-recurrence-and-invariance-for-countable-ctmcs.md)
 - [Total-variation convergence to equilibrium for countable continuous-time chains](total-variation-convergence-for-countable-ctmcs.md)
 - [Finite interacting particle systems: existence, graphical construction and voter duality](finite-interacting-particle-systems-graphical-co.md)
-- [Minimal continuous-time Markov chain on a countable state space](minimal-ctmc-on-a-countable-state-space.md)
+- [Jump-and-holding-time construction of a minimal CTMC](jump-and-holding-time-construction-for-minimal-ctmcs.md)
+- [Minimal backward equation for a countable CTMC](minimal-backward-equation-for-countable-ctmcs.md)
 - [Non-explosion criteria and Kolmogorov equations on a countable state space](non-explosion-criteria-and-kolmogorov-equations.md)
 - [Generator of the pruned lookdown ancestral selection graph line count](pruned-lookdown-asg-line-counting-generator-froz.md)
 - [Stationary law of the pruned lookdown ancestral selection graph line count](stationary-law-of-the-pruned-lookdown-asg-line-c.md)
