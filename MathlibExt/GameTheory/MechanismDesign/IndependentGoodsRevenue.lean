@@ -16,12 +16,17 @@ import Mathlib.Tactic.Ring
 /-!
 # Separate selling of two independent goods
 
-Hart and Nisan, *Approximate Revenue Maximization with Multiple Items*,
-[arXiv:1204.1846v2](https://arxiv.org/abs/1204.1846v2), Theorem 1, §4.1 (Theorem A and §3 in
-later arXiv versions).
-The proof bounds the regions `x ≥ y` and `y ≥ x`; diagonal payments may be counted
-in both. It uses the product law to integrate each fixed-coordinate bound against the
-other marginal. Neither marginal needs a finite mean.
+For one additive buyer whose two item values are independent, the optimal revenue is at most
+twice the revenue of selling the items separately: Sergiu Hart and Noam Nisan, *Approximate
+Revenue Maximization with Multiple Items*, [arXiv:1204.1846v2](https://arxiv.org/abs/1204.1846v2),
+Theorem 1 (p. 5), with the direct proof of §4.1 (p. 17) (Theorem A and §3 in later arXiv
+versions).
+
+The proof follows §4.1: fix the second value, charge the first good alone, and bound the
+regions `x ≥ y` and `y ≥ x` separately, counting the diagonal in both. Writing it as a bound on
+a sum of two nonnegative integrals, without subtracting possibly infinite revenues, and the
+statement for actual separate posted-price mechanisms are this file's own. Neither marginal
+needs a finite mean.
 -/
 
 @[expose] public section
@@ -31,9 +36,8 @@ open scoped ENNReal NNReal
 
 namespace MathlibExt.GameTheory.MechanismDesign
 
-/-- The value of an expected allocation to a buyer with additive values for two items.
-With one buyer, every pair of marginal probabilities is feasible (for example by two
-Bernoulli draws); the utilities and payments only depend on these expected outcomes. -/
+/-- The value of a pair of allocation probabilities to a buyer with additive values for two
+items. -/
 def twoGoodValue (x : ℝ≥0 × ℝ≥0) (a : AllocationProbability × AllocationProbability) : ℝ :=
   (x.1 : ℝ) * (a.1 : ℝ) + (x.2 : ℝ) * (a.2 : ℝ)
 
@@ -50,8 +54,8 @@ theorem twoGood_marginals_realizable (a : AllocationProbability × AllocationPro
 
 /-- The one-item mechanism at a fixed second report. Its adjusted payment subtracts the
 reported value of the second good, so a deviation holding that report fixed preserves utility. -/
-def firstGoodSlice (M : RegularSellingMechanism twoGoodValue) (y : ℝ≥0) :
-    RegularSellingMechanism scalarValue where
+def firstGoodSlice (M : MeasurableSellingMechanism twoGoodValue) (y : ℝ≥0) :
+    MeasurableSellingMechanism scalarValue where
   alloc x := (M.alloc (x, y)).1
   payment x := M.payment (x, y) - (y : ℝ) * ((M.alloc (x, y)).2 : ℝ)
   measurable_alloc := M.measurable_alloc.fst.comp measurable_prodMk_right
@@ -62,8 +66,8 @@ def firstGoodSlice (M : RegularSellingMechanism twoGoodValue) (y : ℝ≥0) :
   ir x := by
     simpa only [scalarValue, twoGoodValue, sub_sub_eq_add_sub] using M.ir (x, y)
 
-private def swapGoods (M : RegularSellingMechanism twoGoodValue) :
-    RegularSellingMechanism twoGoodValue where
+private def swapGoods (M : MeasurableSellingMechanism twoGoodValue) :
+    MeasurableSellingMechanism twoGoodValue where
   alloc z := (M.alloc z.swap).swap
   payment z := M.payment z.swap
   measurable_alloc := measurable_swap.comp (M.measurable_alloc.comp measurable_swap)
@@ -76,7 +80,7 @@ private def swapGoods (M : RegularSellingMechanism twoGoodValue) :
 private theorem scalarValue_nonneg (x : ℝ≥0) (a : AllocationProbability) :
     0 ≤ scalarValue x a := mul_nonneg x.coe_nonneg a.2.1
 
-private theorem payment_le_slice_add (M : RegularSellingMechanism twoGoodValue) (x y : ℝ≥0) :
+private theorem payment_le_slice_add (M : MeasurableSellingMechanism twoGoodValue) (x y : ℝ≥0) :
     M.payment (x, y) ≤
       ((firstGoodSlice M y).normalize 0 scalarValue_nonneg).payment x + (y : ℝ) := by
   have h₀ := (firstGoodSlice M y).ir 0
@@ -87,10 +91,10 @@ private theorem payment_le_slice_add (M : RegularSellingMechanism twoGoodValue) 
     (firstGoodSlice M y).payment 0 + (y : ℝ)
   linarith
 
-private theorem firstGood_tail_le (M : RegularSellingMechanism twoGoodValue) (μ : Measure ℝ≥0)
+private theorem firstGood_tail_le (M : MeasurableSellingMechanism twoGoodValue) (μ : Measure ℝ≥0)
     (y : ℝ≥0) :
     (∫⁻ x, (Ici y).indicator (fun x => ENNReal.ofReal (M.payment (x, y))) x ∂μ) ≤
-      RegularSellingMechanism.optimalRevenue scalarValue μ + postedRevenue μ y := by
+      MeasurableSellingMechanism.optimalRevenue scalarValue μ + postedRevenue μ y := by
   let N := (firstGoodSlice M y).normalize 0 scalarValue_nonneg
   have hn (x : ℝ≥0) : 0 ≤ N.payment x := by
     apply sub_nonneg.mpr
@@ -109,26 +113,26 @@ private theorem firstGood_tail_le (M : RegularSellingMechanism twoGoodValue) (μ
       rfl
     _ ≤ _ := by
       refine add_le_add ?_ le_rfl
-      exact le_iSup (fun Q : RegularSellingMechanism scalarValue => Q.positiveRevenue μ) N
+      exact le_iSup (fun Q : MeasurableSellingMechanism scalarValue => Q.positiveRevenue μ) N
 
-private noncomputable def firstRegion (M : RegularSellingMechanism twoGoodValue)
+private noncomputable def firstRegion (M : MeasurableSellingMechanism twoGoodValue)
     (z : ℝ≥0 × ℝ≥0) : ℝ≥0∞ :=
   if z.2 ≤ z.1 then ENNReal.ofReal (M.payment z) else 0
 
-private theorem measurable_firstRegion (M : RegularSellingMechanism twoGoodValue) :
+private theorem measurable_firstRegion (M : MeasurableSellingMechanism twoGoodValue) :
     Measurable (firstRegion M) :=
   M.measurable_payment.ennreal_ofReal.indicator (measurableSet_le measurable_snd measurable_fst)
 
-private theorem firstRegion_le (M : RegularSellingMechanism twoGoodValue) (μ : Measure ℝ≥0)
+private theorem firstRegion_le (M : MeasurableSellingMechanism twoGoodValue) (μ : Measure ℝ≥0)
     [IsProbabilityMeasure μ] (y : ℝ≥0) :
     (∫⁻ x, firstRegion M (x, y) ∂μ) ≤ monopolyRevenue μ + monopolyRevenue μ := by
   have h := firstGood_tail_le M μ y
   rw [scalar_optimalRevenue_eq_monopolyRevenue] at h
   exact h.trans (add_le_add le_rfl (le_iSup (postedRevenue μ) y))
 
-/-- The Hart–Nisan bound for every regular DSIC/IR rule, with no menu cardinality bound.
-The two closed regions cover the entire product space. -/
-theorem positiveRevenue_prod_le (M : RegularSellingMechanism twoGoodValue) (μ ν : Measure ℝ≥0)
+/-- Under independent probability laws, the positive-part revenue of every measurable
+two-good mechanism is at most twice the sum of the two monopoly revenues. -/
+theorem positiveRevenue_prod_le (M : MeasurableSellingMechanism twoGoodValue) (μ ν : Measure ℝ≥0)
     [IsProbabilityMeasure μ] [IsProbabilityMeasure ν] :
     M.positiveRevenue (μ.prod ν) ≤ 2 * (monopolyRevenue μ + monopolyRevenue ν) := by
   let f := firstRegion M
@@ -163,24 +167,24 @@ most twice the sum of the scalar monopoly revenues. This is the monopoly-price f
 `optimalRevenue_prod_le_two_mul_add_optimalRevenue`. -/
 theorem optimalRevenue_prod_le (μ ν : Measure ℝ≥0) [IsProbabilityMeasure μ]
     [IsProbabilityMeasure ν] :
-    RegularSellingMechanism.optimalRevenue twoGoodValue (μ.prod ν) ≤
+    MeasurableSellingMechanism.optimalRevenue twoGoodValue (μ.prod ν) ≤
       2 * (monopolyRevenue μ + monopolyRevenue ν) :=
   iSup_le fun M => positiveRevenue_prod_le M μ ν
 
 /-- **Hart–Nisan, Theorem 1.** For one additive buyer whose two item values are independent,
 the optimal two-good revenue is at most twice the sum of the optimal one-good revenues. Optima
-are over measurable direct mechanisms (`RegularSellingMechanism`). -/
+are over measurable direct mechanisms (`MeasurableSellingMechanism`). -/
 theorem optimalRevenue_prod_le_two_mul_add_optimalRevenue (μ ν : Measure ℝ≥0)
     [IsProbabilityMeasure μ] [IsProbabilityMeasure ν] :
-    RegularSellingMechanism.optimalRevenue twoGoodValue (μ.prod ν) ≤
-      2 * (RegularSellingMechanism.optimalRevenue scalarValue μ +
-        RegularSellingMechanism.optimalRevenue scalarValue ν) := by
+    MeasurableSellingMechanism.optimalRevenue twoGoodValue (μ.prod ν) ≤
+      2 * (MeasurableSellingMechanism.optimalRevenue scalarValue μ +
+        MeasurableSellingMechanism.optimalRevenue scalarValue ν) := by
   rw [scalar_optimalRevenue_eq_monopolyRevenue, scalar_optimalRevenue_eq_monopolyRevenue]
   exact optimalRevenue_prod_le μ ν
 
 /-- The mechanism that posts one price per item and allows the buyer to take either, both,
 or neither. Each item is bought at equality. -/
-noncomputable def separatePrices (s t : ℝ≥0) : RegularSellingMechanism twoGoodValue where
+noncomputable def separatePrices (s t : ℝ≥0) : MeasurableSellingMechanism twoGoodValue where
   alloc z := ((postedPrice s).alloc z.1, (postedPrice t).alloc z.2)
   payment z := (postedPrice s).payment z.1 + (postedPrice t).payment z.2
   measurable_alloc := ((postedPrice s).measurable_alloc.comp measurable_fst).prodMk
@@ -213,7 +217,7 @@ theorem separatePrices_positiveRevenue (μ ν : Measure ℝ≥0) [IsProbabilityM
     by_cases hy : t ≤ y <;> simp [postedPrice, hy]
   have hf : Measurable f := (postedPrice s).measurable_payment.ennreal_ofReal
   have hg : Measurable g := (postedPrice t).measurable_payment.ennreal_ofReal
-  simp only [RegularSellingMechanism.positiveRevenue, separatePrices,
+  simp only [MeasurableSellingMechanism.positiveRevenue, separatePrices,
     ENNReal.ofReal_add (hs _) (ht _)]
   change (∫⁻ z, f z.1 + g z.2 ∂μ.prod ν) = _
   have hf' : Measurable (fun z : ℝ≥0 × ℝ≥0 => f z.1) := hf.comp measurable_fst
@@ -227,8 +231,7 @@ theorem separatePrices_positiveRevenue (μ ν : Measure ℝ≥0) [IsProbabilityM
 noncomputable def separateRevenue (μ ν : Measure ℝ≥0) : ℝ≥0∞ :=
   ⨆ p : ℝ≥0 × ℝ≥0, (separatePrices p.1 p.2).positiveRevenue (μ.prod ν)
 
-/-- Independent choices of the two prices make separate revenue the sum of the two monopoly
-revenues, whether or not the individual suprema are attained. -/
+/-- Under probability laws, separate revenue is the sum of the two monopoly revenues. -/
 theorem separateRevenue_eq_add (μ ν : Measure ℝ≥0) [IsProbabilityMeasure μ]
     [IsProbabilityMeasure ν] : separateRevenue μ ν = monopolyRevenue μ + monopolyRevenue ν := by
   simp only [separateRevenue, separatePrices_positiveRevenue]
@@ -246,26 +249,25 @@ theorem separateRevenue_eq_add (μ ν : Measure ℝ≥0) [IsProbabilityMeasure �
 one additive buyer with two independent nonnegative values. -/
 theorem optimalRevenue_prod_le_two_separateRevenue (μ ν : Measure ℝ≥0)
     [IsProbabilityMeasure μ] [IsProbabilityMeasure ν] :
-    RegularSellingMechanism.optimalRevenue twoGoodValue (μ.prod ν) ≤ 2 * separateRevenue μ ν := by
+    MeasurableSellingMechanism.optimalRevenue twoGoodValue (μ.prod ν) ≤
+      2 * separateRevenue μ ν := by
   rw [separateRevenue_eq_add]
   exact optimalRevenue_prod_le μ ν
 
 /-- Separate prices are among the admissible mechanisms. -/
 theorem separateRevenue_le_optimalRevenue (μ ν : Measure ℝ≥0) :
-    separateRevenue μ ν ≤ RegularSellingMechanism.optimalRevenue twoGoodValue (μ.prod ν) :=
+    separateRevenue μ ν ≤ MeasurableSellingMechanism.optimalRevenue twoGoodValue (μ.prod ν) :=
   iSup_le fun p => le_iSup
-    (fun M : RegularSellingMechanism twoGoodValue => M.positiveRevenue (μ.prod ν))
+    (fun M : MeasurableSellingMechanism twoGoodValue => M.positiveRevenue (μ.prod ν))
     (separatePrices p.1 p.2)
 
-/-- The Hart–Nisan inequality with the supremum of signed expected payments written explicitly.
-Under the product law each negative part is finite (`negativeRevenue_ne_top`), so each signed
-term is the actual expectation, finite or `⊤`. -/
+/-- The Hart–Nisan inequality for the supremum of signed expected payments. -/
 theorem iSup_expectedRevenue_prod_le_two_separateRevenue (μ ν : Measure ℝ≥0)
     [IsProbabilityMeasure μ] [IsProbabilityMeasure ν] :
-    (⨆ M : RegularSellingMechanism twoGoodValue, M.expectedRevenue (μ.prod ν)) ≤
+    (⨆ M : MeasurableSellingMechanism twoGoodValue, M.expectedRevenue (μ.prod ν)) ≤
       ((2 * separateRevenue μ ν : ℝ≥0∞) : EReal) := by
   let a₀ : AllocationProbability := ⟨0, by simp⟩
-  rw [← RegularSellingMechanism.coe_optimalRevenue (value := twoGoodValue) (μ.prod ν) (0, 0)
+  rw [← MeasurableSellingMechanism.coe_optimalRevenue (value := twoGoodValue) (μ.prod ν) (0, 0)
     (by simp [twoGoodValue]) (fun x a => add_nonneg
       (mul_nonneg x.1.coe_nonneg a.1.2.1) (mul_nonneg x.2.coe_nonneg a.2.2.1)) (a₀, a₀),
     EReal.coe_ennreal_le_coe_ennreal_iff]
