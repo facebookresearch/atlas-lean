@@ -53,32 +53,59 @@ private def e (j : ℕ) : K ⟶ K :=
 
 private lemma e_component (j n : ℕ) : (e j).f n = ModuleCat.ofHom (projection j) := rfl
 
-private lemma orthogonal (i j : ℕ) :
-    e i ≫ e j = if i = j then e i else 0 := by
-  apply HomologicalComplex.hom_ext
-  intro n
-  apply ModuleCat.hom_ext
+private lemma projection_comp (i j : ℕ) :
+    (projection j).comp (projection i) = if i = j then projection i else 0 := by
   apply LinearMap.ext
   intro z
   by_cases hi₀ : i = 0 <;> by_cases hi₁ : i = 1 <;>
     by_cases hj₀ : j = 0 <;> by_cases hj₁ : j = 1 <;>
-    simp_all [e, projection, p₀, p₁, ModuleCat.hom_comp, LinearMap.comp_apply]
+    simp_all [projection, p₀, p₁, LinearMap.comp_apply, eq_comm] <;> rfl
+
+private lemma e_value (j n : ℕ) (v : ℤ × ℤ) :
+    ((e j).f n).hom v = projection j v :=
+  congrArg (fun f : Z₂ ⟶ Z₂ => f.hom v) (e_component j n)
+
+private lemma orthogonal (i j : ℕ) :
+    e i ≫ e j = if i = j then e i else 0 := by
+  apply HomologicalComplex.hom_ext
+  intro n
+  have hm : ModuleCat.ofHom (projection i) ≫ ModuleCat.ofHom (projection j) =
+      ModuleCat.ofHom (if i = j then projection i else 0) :=
+    (ModuleCat.ofHom_comp (projection i) (projection j)).symm.trans
+      (congrArg (fun f : (ℤ × ℤ) →ₗ[ℤ] (ℤ × ℤ) => ModuleCat.ofHom f) (projection_comp i j))
+  have hc : (e i ≫ e j).f n = (e i).f n ≫ (e j).f n := rfl
+  have hh := hc.trans
+    ((congrArg₂ (fun f g : Z₂ ⟶ Z₂ => f ≫ g) (e_component i n) (e_component j n)).trans hm)
+  by_cases hij : i = j
+  · rw [if_pos hij] at hh ⊢
+    exact hh.trans (e_component i n).symm
+  · rw [if_neg hij] at hh ⊢
+    exact hh
 
 private abbrev bound : ℕ → ℕ := fun _ => 1
 
 private lemma support (n j : ℕ) (hj : 1 < j) : (e j).f n = 0 := by
   have hj₀ : j ≠ 0 := by omega
   have hj₁ : j ≠ 1 := by omega
-  rw [e_component]
-  simp [projection, hj₀, hj₁]
+  have hp : projection j = 0 := by simp [projection, hj₀, hj₁]
+  have hm : ModuleCat.ofHom (projection j) = (0 : Z₂ ⟶ Z₂) :=
+    (congrArg (fun f : (ℤ × ℤ) →ₗ[ℤ] (ℤ × ℤ) => ModuleCat.ofHom f) hp).trans rfl
+  exact (e_component j n).trans hm
 
 private lemma complete (n : ℕ) :
     (∑ j : Fin 2, (e j.val).f n) = 𝟙 (K.X n) := by
-  rw [Fin.sum_univ_two, e_component, e_component]
-  apply ModuleCat.hom_ext
-  apply LinearMap.ext
-  intro z
-  simp [projection, p₀, p₁, ModuleCat.hom_add, ModuleCat.hom_id]
+  have hp : projection 0 + projection 1 = LinearMap.id := by
+    apply LinearMap.ext
+    intro z
+    simp [projection, p₀, p₁]
+  have hm : ModuleCat.ofHom (projection 0) + ModuleCat.ofHom (projection 1) = 𝟙 Z₂ := by
+    apply ModuleCat.hom_ext
+    exact (ModuleCat.hom_add _ _).trans
+      ((congrArg₂ (fun f g : (ℤ × ℤ) →ₗ[ℤ] (ℤ × ℤ) => f + g)
+        (ModuleCat.hom_ofHom (projection 0)) (ModuleCat.hom_ofHom (projection 1))).trans hp)
+  rw [Fin.sum_univ_two]
+  exact (congrArg₂ (fun f g : Z₂ ⟶ Z₂ => f + g)
+    (e_component 0 n) (e_component 1 n)).trans hm
 
 private abbrev F (j : ℕ) := image (e j)
 private abbrev inclusion (j : ℕ) : F j ⟶ K := image.ι (e j)
@@ -111,18 +138,20 @@ private lemma complex_value (j : ℕ) (v : ℤ × ℤ) :
     change factor j ≫ Sigma.ι F j ≫ Sigma.desc inclusion = e j
     rw [Sigma.ι_comp_desc]
     exact image.fac (e j)
-  have hv := congrArg (fun f : K ⟶ K => (f.f 0).hom v) h
-  simpa only [HomologicalComplex.comp_f, ModuleCat.hom_comp, LinearMap.comp_apply] using hv
+  have hm : (factor j).f 0 ≫ (Sigma.ι F j).f 0 ≫ complexIso.hom.f 0 = (e j).f 0 :=
+    HomologicalComplex.congr_hom h 0
+  have hv := ConcreteCategory.congr_hom hm v
+  have heval : ((factor j).f 0 ≫ (Sigma.ι F j).f 0 ≫ complexIso.hom.f 0).hom v =
+      (complexIso.hom.f 0).hom (((Sigma.ι F j).f 0).hom (((factor j).f 0).hom v)) :=
+    (ModuleCat.comp_apply ((factor j).f 0) ((Sigma.ι F j).f 0 ≫ complexIso.hom.f 0) v).trans
+      (ModuleCat.comp_apply ((Sigma.ι F j).f 0) (complexIso.hom.f 0) (((factor j).f 0).hom v))
+  exact heval.symm.trans hv
 
 private abbrev termIso : (∐ (fun j : ℕ => (F j).X 0)) ≅ Z₂ :=
   finiteSplitCoproductIso (fun j : ℕ => (F j).X 0)
     (fun j => (inclusion j).f 0) (fun j => (factor j).f 0) 1
-    (fun j => by
-      simpa only [HomologicalComplex.comp_f, HomologicalComplex.id_f] using
-        HomologicalComplex.congr_hom (split j) 0)
-    (fun j k hjk => by
-      simpa only [HomologicalComplex.comp_f, HomologicalComplex.zero_f] using
-        HomologicalComplex.congr_hom (cross j k hjk) 0)
+    (fun j => by exact HomologicalComplex.congr_hom (split j) 0)
+    (fun j k hjk => by exact HomologicalComplex.congr_hom (cross j k hjk) 0)
     (factor_support 0) (projector_sum 0)
 
 private lemma zero_d (i j : ℕ) : K.d i j = 0 := rfl
@@ -131,10 +160,10 @@ private def classOf (v : ℤ × ℤ) : K.homology 0 :=
   (zeroDifferentialClassMap K 0 zero_d).hom v
 
 private lemma class_coordinate (v : ℤ × ℤ) : coordinate.hom.hom (classOf v) = v := by
-  have h := congrArg (fun f : Z₂ ⟶ Z₂ => f.hom v)
-    (zeroDifferentialClassMap_homologyIso K 0 zero_d)
-  simpa only [ModuleCat.hom_comp, LinearMap.comp_apply, ModuleCat.hom_id,
-    LinearMap.id_apply] using h
+  have hm : zeroDifferentialClassMap K 0 zero_d ≫ coordinate.hom = 𝟙 Z₂ :=
+    zeroDifferentialClassMap_homologyIso K 0 zero_d
+  have h := ConcreteCategory.congr_hom hm v
+  exact (ModuleCat.comp_apply (zeroDifferentialClassMap K 0 zero_d) coordinate.hom v).symm.trans h
 
 private abbrev H (j : ℕ) := (F j).homology 0
 private abbrev homologyIso : (∐ H) ≅ K.homology 0 :=
@@ -153,22 +182,31 @@ private lemma homology_value (j : ℕ) (v : ℤ × ℤ) :
     change homologyMap (factor j) 0 ≫ Sigma.ι H j ≫
       Sigma.desc (fun k => homologyMap (inclusion k) 0) = homologyMap (e j) 0
     rw [Sigma.ι_comp_desc, ← homologyMap_comp, image.fac]
-  have hv := congrArg
-    (fun f : K.homology 0 ⟶ K.homology 0 => coordinate.hom.hom (f.hom (classOf v))) h
-  simp only [ModuleCat.hom_comp, LinearMap.comp_apply] at hv
-  have hn := congrArg (fun f : K.homology 0 ⟶ Z₂ => f.hom (classOf v))
-    (zeroDifferentialHomologyIso_naturality (e j) 0 zero_d zero_d)
-  simp only [ModuleCat.hom_comp, LinearMap.comp_apply] at hn
-  rw [class_coordinate] at hn
-  exact hv.trans hn
+  have hv := ConcreteCategory.congr_hom h (classOf v)
+  have heval : (homologyMap (factor j) 0 ≫ Sigma.ι H j ≫ homologyIso.hom).hom (classOf v) =
+      homologyIso.hom.hom ((Sigma.ι H j).hom ((homologyMap (factor j) 0).hom (classOf v))) :=
+    (ModuleCat.comp_apply (homologyMap (factor j) 0) (Sigma.ι H j ≫ homologyIso.hom)
+      (classOf v)).trans
+        (ModuleCat.comp_apply (Sigma.ι H j) homologyIso.hom
+          ((homologyMap (factor j) 0).hom (classOf v)))
+  have hh := congrArg coordinate.hom.hom (heval.symm.trans hv)
+  have hn : homologyMap (e j) 0 ≫ coordinate.hom = coordinate.hom ≫ (e j).f 0 :=
+    zeroDifferentialHomologyIso_naturality (e j) 0 zero_d zero_d
+  have hnval := ConcreteCategory.congr_hom hn (classOf v)
+  have hleft := ModuleCat.comp_apply (homologyMap (e j) 0) coordinate.hom (classOf v)
+  have hright := ModuleCat.comp_apply coordinate.hom ((e j).f 0) (classOf v)
+  have hc : coordinate.hom.hom ((homologyMap (e j) 0).hom (classOf v)) = ((e j).f 0).hom v :=
+    hleft.symm.trans (hnval.trans (hright.trans
+      (congrArg ((e j).f 0).hom (class_coordinate v))))
+  exact hh.trans hc
 
 example : (complexIso.hom.f 0).hom
     (((Sigma.ι F 0).f 0).hom (((factor 0).f 0).hom (2, 3))) = (2, 0) :=
-  complex_value 0 (2, 3)
+  (complex_value 0 (2, 3)).trans ((e_value 0 0 (2, 3)).trans (by rfl))
 
 example : (imageIso.hom.f 0).hom
     (((Sigma.ι F 1).f 0).hom (((factor 1).f 0).hom (2, 3))) = (0, 3) :=
-  complex_value 1 (2, 3)
+  (complex_value 1 (2, 3)).trans ((e_value 1 0 (2, 3)).trans (by rfl))
 
 example : termIso.hom.hom
     ((Sigma.ι (fun j : ℕ => (F j).X 0) 1).hom (((factor 1).f 0).hom (2, 3))) = (0, 3) := by
@@ -177,20 +215,23 @@ example : termIso.hom.hom
     change (factor 1).f 0 ≫ Sigma.ι (fun j : ℕ => (F j).X 0) 1 ≫
       Sigma.desc (fun j => (inclusion j).f 0) = (e 1).f 0
     rw [Sigma.ι_comp_desc]
-    simpa only [HomologicalComplex.comp_f] using
-      HomologicalComplex.congr_hom (image.fac (e 1)) 0
-  have hv := congrArg (fun f : Z₂ ⟶ Z₂ => f.hom (2, 3)) h
-  simpa only [ModuleCat.hom_comp, LinearMap.comp_apply] using hv
+    exact HomologicalComplex.congr_hom (image.fac (e 1)) 0
+  have hv := ConcreteCategory.congr_hom h ((2, 3) : ℤ × ℤ)
+  have heval := (ModuleCat.comp_apply ((factor 1).f 0)
+    (Sigma.ι (fun j : ℕ => (F j).X 0) 1 ≫ termIso.hom) ((2, 3) : ℤ × ℤ)).trans
+      (ModuleCat.comp_apply (Sigma.ι (fun j : ℕ => (F j).X 0) 1) termIso.hom
+        (((factor 1).f 0).hom ((2, 3) : ℤ × ℤ)))
+  exact heval.symm.trans (hv.trans (e_value 1 0 (2, 3)))
 
 example : coordinate.hom.hom
     (homologyIso.hom.hom ((Sigma.ι H 0).hom ((homologyMap (factor 0) 0).hom (classOf (2, 3)))))
       = (2, 0) :=
-  homology_value 0 (2, 3)
+  (homology_value 0 (2, 3)).trans ((e_value 0 0 (2, 3)).trans (by rfl))
 
 example : coordinate.hom.hom
     (imageHomologyIso.hom.hom
       ((Sigma.ι H 1).hom ((homologyMap (factor 1) 0).hom (classOf (2, 3))))) = (0, 3) :=
-  homology_value 1 (2, 3)
+  (homology_value 1 (2, 3)).trans ((e_value 1 0 (2, 3)).trans (by rfl))
 
 private abbrev S : ShortComplex C := ShortComplex.mk (0 : Z₂ ⟶ Z₂) (0 : Z₂ ⟶ Z₂) (by simp)
 private def f : S ⟶ S where

@@ -44,21 +44,21 @@ private abbrev K : CochainComplex C ℤ :=
 private abbrev T : HomologicalComplex₂ C c c :=
   (((curriedTensor C).mapBifunctorHomologicalComplex c c).obj K).obj K
 
-private def tensorCoordinate : ((ℤ × ℤ) ⊗[ℤ] (ℤ × ℤ)) →ₗ[ℤ] ℤ :=
-  (TensorProduct.lid ℤ ℤ).toLinearMap.comp
-    (TensorProduct.map (LinearMap.snd ℤ ℤ ℤ) (LinearMap.fst ℤ ℤ ℤ))
+private def second : M ⟶ Z := ModuleCat.ofHom (LinearMap.snd ℤ ℤ ℤ)
+private def first : M ⟶ Z := ModuleCat.ofHom (LinearMap.fst ℤ ℤ ℤ)
+private def tensorCoordinate : (M ⊗ M : C) ⟶ Z :=
+  (second ⊗ₘ first) ≫ (λ_ Z).hom
 
 private lemma coordinate_tmul (v w : ℤ × ℤ) :
-    tensorCoordinate (v ⊗ₜ[ℤ] w) = v.2 * w.1 := by
-  change (TensorProduct.lid ℤ ℤ)
-    (TensorProduct.map (LinearMap.snd ℤ ℤ ℤ) (LinearMap.fst ℤ ℤ ℤ) (v ⊗ₜ[ℤ] w)) =
-      v.2 * w.1
-  rw [TensorProduct.map_tmul, TensorProduct.lid_tmul]
-  rfl
+    tensorCoordinate.hom (v ⊗ₜ[ℤ] w) = v.2 * w.1 := by
+  have ht := ModuleCat.MonoidalCategory.tensorHom_tmul second first v w
+  change (λ_ Z).hom.hom ((second ⊗ₘ first).hom (v ⊗ₜ[ℤ] w)) = v.2 * w.1
+  rw [ht]
+  exact ModuleCat.MonoidalCategory.leftUnitor_hom_apply (M := Z) v.2 w.1
 
 private def leg (i j : ℤ) (_h : ComplexShape.π c c c (i, j) = 2) :
     (T.X i).X j ⟶ Z :=
-  if i = 1 ∧ j = 1 then ModuleCat.ofHom tensorCoordinate else 0
+  if i = 1 ∧ j = 1 then tensorCoordinate else 0
 
 private def detector : (HomologicalComplex.tensorObj K K).X 2 ⟶ Z :=
   T.totalDesc (c₁₂ := c) (i₁₂ := 2) leg
@@ -66,9 +66,13 @@ private def detector : (HomologicalComplex.tensorObj K K).X 2 ⟶ Z :=
 private abbrev inclusion : (M ⊗ M : C) ⟶ (HomologicalComplex.tensorObj K K).X 2 :=
   ιTensorObj K K 1 1 2 (by rfl)
 
-private lemma inclusion_detector : inclusion ≫ detector = ModuleCat.ofHom tensorCoordinate := by
-  change T.ιTotal c 1 1 2 (by rfl) ≫ T.totalDesc leg = ModuleCat.ofHom tensorCoordinate
-  simpa [leg] using T.ι_totalDesc leg 1 1 (by rfl)
+private lemma inclusion_detector : inclusion ≫ detector = tensorCoordinate := by
+  change T.ιTotal c 1 1 2 (by rfl) ≫ T.totalDesc leg = tensorCoordinate
+  have h : T.ιTotal c 1 1 2 (by rfl) ≫ T.totalDesc leg = leg 1 1 (by rfl) :=
+    T.ι_totalDesc leg 1 1 (by rfl)
+  exact h.trans (by
+    unfold leg
+    exact ite_eq_left ⟨rfl, rfl⟩)
 
 private lemma odd_cell :
     inclusion ≫ (koszulTensorBraidingIso K K).hom.f 2 =
@@ -76,8 +80,14 @@ private lemma odd_cell :
   have h := ιTensorObj_koszulTensorBraidingIso_hom K K (1 : ℤ) 1 2 (by rfl)
   have hs : c.σ c c 1 1 = (-1 : ℤˣ) := rfl
   rw [hs] at h
-  dsimp only [K, zeroDifferentialFunctor, inclusion] at h ⊢
-  simpa only [Units.neg_smul, one_smul] using h
+  change inclusion ≫ (koszulTensorBraidingIso K K).hom.f 2 =
+    (-1 : ℤˣ) • ((β_ M M).hom ≫ inclusion) at h
+  have hn : (-1 : ℤˣ) • ((β_ M M).hom ≫ inclusion) =
+      -((β_ M M).hom ≫ inclusion) := by
+    change (-1 : ℤ) • ((β_ M M).hom ≫ inclusion) =
+      -((β_ M M).hom ≫ inclusion)
+    exact neg_one_zsmul _
+  exact h.trans hn
 
 private lemma braid_tmul (v w : ℤ × ℤ) :
     (β_ M M).hom.hom (v ⊗ₜ[ℤ] w) = w ⊗ₜ[ℤ] v := rfl
@@ -94,7 +104,7 @@ private lemma input_value : detector.hom input = 0 := by
 private lemma braided_value :
     detector.hom (((koszulTensorBraidingIso K K).hom.f 2).hom input) = -1 := by
   have h : inclusion ≫ (koszulTensorBraidingIso K K).hom.f 2 ≫ detector =
-      -((β_ M M).hom ≫ ModuleCat.ofHom tensorCoordinate) := by
+      -((β_ M M).hom ≫ tensorCoordinate) := by
     have hc := congrArg
       (fun t : (M ⊗ M : C) ⟶ (HomologicalComplex.tensorObj K K).X 2 => t ≫ detector)
       odd_cell
@@ -102,7 +112,10 @@ private lemma braided_value :
   have hv := congrArg (fun f : (M ⊗ M : C) ⟶ Z => f.hom (v ⊗ₜ[ℤ] w)) h
   simp only [ModuleCat.hom_comp, LinearMap.comp_apply, ModuleCat.hom_neg,
     LinearMap.neg_apply] at hv
-  rw [braid_tmul, coordinate_tmul] at hv
+  rw [braid_tmul] at hv
+  have hcoord := coordinate_tmul w v
+  change tensorCoordinate.hom (w ⊗ₜ[ℤ] v) = (1 : ℤ) at hcoord
+  rw [hcoord] at hv
   exact hv
 
 example : inclusion ≫ (koszulTensorBraidingIso K K).hom.f 2 =
