@@ -18,7 +18,8 @@ import Mathlib.Probability.Independence.InfinitePi
 
 No resistance is acquired by time `0`. With `b = 2`, `d = 1`, one cell at time `0`, `μ = 1/2` and
 `T = ln 2` (so `e^{(b-d)T} = 2`), the expected number of births is `B = 2` and `R = 1 - (1/2)^2 =
-3/4`. The hypotheses of `acquisitionProb_spec` hold there, including those of its last clause:
+3/4`, between `μ B / (1 + μ B) = 1/2` and `μ B = 1`. The hypotheses of `acquisitionProb_spec` hold
+there, including those of its last clause:
 two births, fixed, whose daughters mutate independently with probability `1/2` (the coordinates
 of a product of Bernoulli laws); the mutation then arises with probability exactly `R = 3/4`.
 -/
@@ -45,6 +46,17 @@ theorem births_two : expectedBirths 2 1 (log 2) 1 = 2 := by
 theorem acquisition_three_quarters : acquisitionProb 2 1 (1 / 2) (log 2) 1 = 3 / 4 := by
   rw [acquisitionProb, births_two, rpow_two]
   norm_num
+
+-- With `B = 2 ≥ 1`, Bernoulli's bound `R ≤ μ B` reads `3/4 ≤ 1`, and the bounds
+-- `μ B / (1 + μ B) = 1/2 ≤ R ≤ μ B / (1 - μ) = 2` hold.
+example : acquisitionProb 2 1 (1 / 2) (log 2) 1 ≤ 1 / 2 * expectedBirths 2 1 (log 2) 1 ∧
+    1 / 2 * expectedBirths 2 1 (log 2) 1 / (1 + 1 / 2 * expectedBirths 2 1 (log 2) 1) ≤
+      acquisitionProb 2 1 (1 / 2) (log 2) 1 ∧
+    acquisitionProb 2 1 (1 / 2) (log 2) 1 ≤ 1 / 2 * expectedBirths 2 1 (log 2) 1 / (1 - 1 / 2) := by
+  obtain ⟨-, -, -, hlow, hup, hbern, -⟩ := acquisitionProb_spec.{0} (b := 2) (d := 1) (μ := 1 / 2)
+    (T := log 2) 1 (by norm_num) (by norm_num) (by norm_num) (by norm_num)
+    (log_nonneg (by norm_num))
+  exact ⟨hbern (by rw [births_two]; norm_num), hlow, hup⟩
 
 /-- The success probability `1/2`. -/
 noncomputable abbrev half : I := ⟨1 / 2, by norm_num, by norm_num⟩
@@ -73,7 +85,7 @@ independent marks; the mutation then arises with probability `1 - G(1/2) = 1 - (
 which is `R`. -/
 example : marks.real {ω | ∃ i < (fun _ ↦ 2) ω, ω i = true} = 3 / 4 ∧
     marks.real {ω | ∃ i < (fun _ ↦ 2) ω, ω i = true} ≤ acquisitionProb 2 1 (1 / 2) (log 2) 1 := by
-  obtain ⟨-, -, -, -, -, h⟩ := acquisitionProb_spec (b := 2) (d := 1) (μ := 1 / 2) (T := log 2)
+  obtain ⟨-, -, -, -, -, -, h⟩ := acquisitionProb_spec (b := 2) (d := 1) (μ := 1 / 2) (T := log 2)
     1 (by norm_num) (by norm_num) (by norm_num) (by norm_num) (log_nonneg (by norm_num))
   obtain ⟨hm, hind, hp⟩ := marks_hyp
   have hmean : ∫ _ω, (((fun _ ↦ 2) _ω : ℕ) : ℝ) ∂marks = expectedBirths 2 1 (log 2) 1 := by
