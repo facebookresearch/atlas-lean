@@ -88,7 +88,8 @@ Under the hypotheses of `dbmf_threshold`:
   `m_d > 0` the endemic equilibrium need not attract every nonzero state of the box (test file:
   a class with no nodes).
 * Equilibria are those in the box, and Lyapunov stability of `0` is relative to the box: in the
-  test file's example with `ρ(F) = 1`, orbits from negative states near `0` reach norm `1`.
+  test file's example with `ρ(F) = 1`, orbits from negative states near `0` reach norm `1`, and
+  in its example with an equilibrium outside the box, the map has three equilibria in `ℝ²`.
   `β ≤ 1` is not assumed.
 
 ## References
