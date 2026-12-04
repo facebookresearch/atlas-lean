@@ -36,8 +36,8 @@ the probability `p_k` that the sample carries exactly `k` copies of `U` (Charles
 
   `p_k = C(n, k) ₁F₁(β + k; α + β + n; γ) (β)_k (α)_{n-k} / (₁F₁(β; α + β; γ) (α + β)_n)`,
 
-for `α, β > 0` and every real `γ`. Muyle, Ross-Ibarra and Seymour (2021, Eqs. (2)–(3)) use it,
-with the likelihood `∏ₖ p_k ^ d_k` of independent loci, for gene-body methylation. Since
+for `α, β > 0` and every real `γ`. Muyle, Ross-Ibarra and Seymour (2021, Methods) use it, with
+the likelihood `∏ₖ p_k ^ d_k` of independent loci (their Eq. (3)), for gene-body methylation. Since
 `p_k = C(n, k) E[x ^ k (1 - x) ^ (n - k)]`, Euler's integral
 `∫₀¹ e^{γ x} x ^ (a - 1) (1 - x) ^ (b - 1) dx = B(a, b) ₁F₁(a; a + b; γ)` for `a, b > 0`
 (`integral_exp_mul_rpow_mul_one_sub_rpow`) gives the closed form, and Kummer's transformation
@@ -45,8 +45,9 @@ with the likelihood `∏ₖ p_k ^ d_k` of independent loci, for gene-body methyl
 
 ## Main definitions
 
-* `selectionMutationStationaryLaw σ θ₁ θ₂`: the probability law on `(0, 1)` with density
-  `selectionMutationSpeedDensity σ θ₁ θ₂ / selectionMutationPartition σ θ₁ θ₂`.
+* `selectionMutationStationaryLaw σ θ₁ θ₂`: the law on `(0, 1)` with density
+  `selectionMutationSpeedDensity σ θ₁ θ₂ / selectionMutationPartition σ θ₁ θ₂`, a probability
+  measure for `θ₁, θ₂ > 0` (`isProbabilityMeasure_selectionMutationStationaryLaw`).
 * `selectionMutationSpectrum α β γ n k`: the closed form `p_k` above.
 
 ## Main results
@@ -54,8 +55,8 @@ with the likelihood `∏ₖ p_k ^ d_k` of independent loci, for gene-body methyl
 * `sampleSpectrum_selectionMutationStationaryLaw`: the probabilities `p_k` (every real `γ`),
   the relabeled spectrum `q_j` counting `M`, the identity `p_k = q_{n-k}`, the likelihood
   `∏ₖ p_k ^ d_k` of independent loci, and the failure of the exchange of `α` and `β` alone.
-* `selectionMutationStationaryLaw_zero`, `selectionMutationSpectrum_zero`: for `γ = 0` the
-  stationary law is `Beta(β, α)` and `p_k` is the beta-binomial mass function.
+* `selectionMutationStationaryLaw_zero`, `selectionMutationSpectrum_zero`: for `γ = 0` and
+  `α, β > 0` the stationary law is `Beta(β, α)`, and `p_k` is the beta-binomial mass function.
 
 ## References
 
