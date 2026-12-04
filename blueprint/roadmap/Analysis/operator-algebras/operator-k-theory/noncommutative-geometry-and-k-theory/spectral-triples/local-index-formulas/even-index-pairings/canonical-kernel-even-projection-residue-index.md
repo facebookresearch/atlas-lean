@@ -6,7 +6,7 @@ The left side uses the actual unit of U; the right side uses the original operat
 
 ## Proof sketch
 
-The unitized bounded pairing gives the index of ρ_r(e)F_Kρ_r(e), where ρ_r(e)=diag(e,0) and the repaired grading is diag(Γ_r,−Γ_r). Amplify the repaired datum and use the finite unitary reindexing (H⊕H)^r≅H^r⊕H^r. This is an even orthogonal projection preserving the repaired domain, with bounded repaired commutator. Apply the phase-compression comparison to invertible D_K. Its domain is Dom(D_r)⊕Dom(D_r), and its compression by diag(e,0) has domain $eDom(D_r)⊕\{0\}$ and value (eD_rx,0); both finite-kernel off-diagonal blocks disappear. The graph and graded target therefore identify with those on the right side. The cyclic evaluation stays on U throughout.
+The unitized bounded pairing gives the index of ρ_r(e)F_Kρ_r(e), where ρ_r(e)=diag(e,0) and the repaired grading is diag(Γ_r,−Γ_r). Amplify the repaired datum and use the finite unitary reindexing $(H\oplus_2H)^r\cong H^r\oplus_2H^r$ of Hilbert direct sums with their l2 norms. This is an even orthogonal projection preserving the repaired domain, with bounded repaired commutator. Apply the phase-compression comparison to invertible D_K. Its domain is Dom(D_r)⊕Dom(D_r), and its compression by diag(e,0) has domain $eDom(D_r)⊕\{0\}$ and value (eD_rx,0); both finite-kernel off-diagonal blocks disappear. The graph and graded target therefore identify with those on the right side. The cyclic evaluation stays on U throughout.
 
 ## Depends on
 
