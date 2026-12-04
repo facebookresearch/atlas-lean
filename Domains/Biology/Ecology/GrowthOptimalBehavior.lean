@@ -57,8 +57,8 @@ constant behaviors.
   `(X, μX)`, with independent noise of law `ν` in each generation: generation `t` has the state
   `T^[t] x` and the offspring numbers `xa (T^[t] x, ω t)` and `xb (T^[t] x, ω t)`, for `(x, ω)`
   drawn from `μX ⊗ ν^ℕ`. The map `Prod.map T shift` is ergodic for `μX ⊗ ν^ℕ`, by Kolmogorov's
-  zero-one law applied to the sections of an invariant set (`ergodic_prodMap_shift`), and the
-  growth rate follows from Birkhoff's pointwise ergodic theorem,
+  zero-one law applied to the sections of an invariant set, and the growth rate follows from
+  Birkhoff's pointwise ergodic theorem,
   `MathlibExt.Dynamics.Ergodic.BirkhoffWanted.birkhoff_pointwise_ergodic`, with the Bernoulli shift
   of `MathlibExt.Dynamics.Ergodic.BernoulliShift`.
 * Conditional expectations given the information are integrals against Mathlib's regular
