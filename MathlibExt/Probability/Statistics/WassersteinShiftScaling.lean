@@ -31,7 +31,10 @@ in `[0, ∞]`, so no moment assumption is needed.
 
 ## Main results
 
-* `wasserstein_conv_map_mul_le`: the bound, for laws and for independent random variables.
+* `wasserstein_indep_shift_scaling_le`: the bound, for laws and for independent random variables.
+
+The two forms are also stated on their own: `wasserstein_conv_map_mul_le` for laws, and
+`wasserstein_map_add_mul_le` for random variables with any laws.
 -/
 
 @[expose] public section
@@ -60,6 +63,26 @@ private theorem map_add_mul_eq_conv {Ω : Type*} [MeasurableSpace Ω] (P : Proba
     AEMeasurable.map_map_of_aemeasurable (measurable_const_mul γ).aemeasurable hW]
   rfl
 
+-- The bound for laws: `W_p(ρ ∗ (S_γ)_# ν, ρ ∗ (S_γ)_# μ) ≤ |γ| W_p(ν, μ)`.
+theorem wasserstein_conv_map_mul_le {p : ℝ} (hp : 1 ≤ p) (γ : ℝ) (ρ ν μ : ProbabilityMeasure ℝ) :
+    wasserstein p (conv ρ (ν.map (γ * ·))) (conv ρ (μ.map (γ * ·))) ≤
+      ENNReal.ofReal |γ| * wasserstein p ν μ := by
+  have hp0 : 0 < p := zero_lt_one.trans_le hp
+  refine (wasserstein_conv_le hp ρ ρ (ν.map (γ * ·)) (μ.map (γ * ·))).trans_eq ?_
+  rw [wasserstein_self hp0, zero_add, ← Real.eNorm_eq_ofReal_abs]
+  exact wasserstein_map_smul hp0 γ ν μ
+
+-- The bound for random variables: if `R` is independent of `U` and of `V`, then
+-- `W_p(Law(R + γ U), Law(R + γ V)) ≤ |γ| W_p(Law(U), Law(V))`.
+theorem wasserstein_map_add_mul_le {p : ℝ} (hp : 1 ≤ p) (γ : ℝ) {Ω : Type*} [MeasurableSpace Ω]
+    (P : ProbabilityMeasure Ω) {R U V : Ω → ℝ} (hR : AEMeasurable R (P : Measure Ω))
+    (hU : AEMeasurable U (P : Measure Ω)) (hV : AEMeasurable V (P : Measure Ω))
+    (hRU : IndepFun R U (P : Measure Ω)) (hRV : IndepFun R V (P : Measure Ω)) :
+    wasserstein p (P.map (fun ω ↦ R ω + γ * U ω)) (P.map (fun ω ↦ R ω + γ * V ω)) ≤
+      ENNReal.ofReal |γ| * wasserstein p (P.map U) (P.map V) := by
+  rw [map_add_mul_eq_conv P hR hU hRU, map_add_mul_eq_conv P hR hV hRV]
+  exact wasserstein_conv_map_mul_le hp γ (P.map R) (P.map U) (P.map V)
+
 /-- **Independent shift and scaling by `γ` multiply the Wasserstein distance by at most `|γ|`.**
 Let `p ≥ 1` and `γ` be real numbers and `ρ, ν, μ` Borel probability measures on `ℝ`. Write
 `S_γ(t) = γ t`, `(S_γ)_# ν = ν.map (γ * ·)` for the law of `γ U` when `U ∼ ν`, `∗` for the
@@ -72,7 +95,8 @@ convolution `conv` of probability measures and `W_p` for the Wasserstein distanc
   `R` is independent of `V`, `W_p(P.map (R + γ U), P.map (R + γ V)) ≤ |γ| · W_p(ν, μ)`.
 
 No moment assumption is made; on laws with finite `p`-th moments both sides are finite. The
-product is that of `[0, ∞]`, where `0 · ∞ = 0`. For `0 ≤ γ ≤ 1` the factor `|γ|` is `γ`.
+product is that of `[0, ∞]`, where `0 · ∞ = 0`. For `0 ≤ γ ≤ 1` the factor `|γ|` is `γ`. The two
+items are also the theorems `wasserstein_conv_map_mul_le` and `wasserstein_map_add_mul_le`.
 
 Source: M. G. Bellemare, W. Dabney and R. Munos, *A Distributional Perspective on Reinforcement
 Learning*, ICML 2017 (arXiv:1707.06887v1). Their Section 3.2 states properties (P1),
@@ -88,7 +112,8 @@ with finite `p`-th moments for the maximum of the coordinate distances `W_p`. Wi
 operator is `η ↦ ρ ∗ (S_γ)_# η`, so this is the first item for such laws and `0 < γ < 1`.
 Neither source states the bound for laws without finite `p`-th moments or for `γ` outside
 `[0, 1]`. -/
-theorem wasserstein_conv_map_mul_le {p : ℝ} (hp : 1 ≤ p) (γ : ℝ) (ρ ν μ : ProbabilityMeasure ℝ) :
+theorem wasserstein_indep_shift_scaling_le {p : ℝ} (hp : 1 ≤ p) (γ : ℝ)
+    (ρ ν μ : ProbabilityMeasure ℝ) :
     wasserstein p (conv ρ (ν.map (γ * ·))) (conv ρ (μ.map (γ * ·))) ≤
         ENNReal.ofReal |γ| * wasserstein p ν μ ∧
       ∀ {Ω : Type u} [MeasurableSpace Ω] (P : ProbabilityMeasure Ω) {R U V : Ω → ℝ},
@@ -97,15 +122,9 @@ theorem wasserstein_conv_map_mul_le {p : ℝ} (hp : 1 ≤ p) (γ : ℝ) (ρ ν �
         IndepFun R V (P : Measure Ω) → P.map R = ρ → P.map U = ν → P.map V = μ →
         wasserstein p (P.map (fun ω ↦ R ω + γ * U ω)) (P.map (fun ω ↦ R ω + γ * V ω)) ≤
           ENNReal.ofReal |γ| * wasserstein p ν μ := by
-  have hp0 : 0 < p := zero_lt_one.trans_le hp
-  have key : wasserstein p (conv ρ (ν.map (γ * ·))) (conv ρ (μ.map (γ * ·))) ≤
-      ENNReal.ofReal |γ| * wasserstein p ν μ := by
-    refine (wasserstein_conv_le hp ρ ρ (ν.map (γ * ·)) (μ.map (γ * ·))).trans_eq ?_
-    rw [wasserstein_self hp0, zero_add, ← Real.eNorm_eq_ofReal_abs]
-    exact wasserstein_map_smul hp0 γ ν μ
-  refine ⟨key, ?_⟩
-  intro Ω _ P R U V hR hU hV hRU hRV hρ hν hμ
-  rw [map_add_mul_eq_conv P hR hU hRU, map_add_mul_eq_conv P hR hV hRV, hρ, hν, hμ]
-  exact key
+  refine ⟨wasserstein_conv_map_mul_le hp γ ρ ν μ, ?_⟩
+  intro Ω _ P R U V hR hU hV hRU hRV _ hν hμ
+  rw [← hν, ← hμ]
+  exact wasserstein_map_add_mul_le hp γ P hR hU hV hRU hRV
 
 end MathlibExt.Probability.Statistics.MallowsMetric
