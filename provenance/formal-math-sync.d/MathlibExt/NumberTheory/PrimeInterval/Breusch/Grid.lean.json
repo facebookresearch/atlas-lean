@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/NumberTheory/PrimeInterval/Breusch/Grid.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "cffc5b39bdc094eaee46157a13bc6a866443522f1dd8bc12ae338a2bfbddfdd9", "rationale": "Restate docstrings to match the Lean statements (Atlas wiki audit, #973) Also: proves a repeated argument once (quality pass); no statement or docstring changes.", "upstream_sha256": "3752a6bdaceb32ba951de9f819b25a6e8a370060897c2e232826cbf685860116"}
+  ]
+}
