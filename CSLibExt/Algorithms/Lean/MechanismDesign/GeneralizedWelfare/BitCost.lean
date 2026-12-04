@@ -36,33 +36,33 @@ Costs are counted in Cslib's `TimeM ℕ`, one tick per single-bit step:
   `num / den` (`BQ`); `addQT`, `mulQT`, `leQT` and `ltQT` are built from the three primitives
   above, so their costs are *derived*, not annotated.
 
-Correctness of every primitive is proved against `ℕ`, `ℤ` and `ℚ` (`addC_val`, `mulB_val`,
-`leB_ret`, `addQT_qval`, `mulQT_qval`, `leQT_ret`, `ltQT_ret`), and the lengths of all results
-are bounded (`addC_length`, `mulB_length_le`, `addQT_len`, `mulQT_len`). Fractions are never
-reduced, so the length of the expected-value accumulator grows linearly in the number of types
-(`weightedSumQT_bound`); there is no gcd step.
+`addC_val`, `mulB_val` and `leB_ret` give the natural-number semantics. Rational addition
+and comparisons are correct for positive denominators (`addQT_qval`, `leQT_ret`, `ltQT_ret`);
+`mulQT_qval` gives the value of a product. The bounds `addC_length`, `mulB_length_le`,
+`addQT_len` and `mulQT_len` control result lengths. The weighted-sum accumulator grows at most
+linearly in the number of types for fixed entry length (`weightedSumQT_bound`); no gcd is needed.
 
 ## Main results
 
-* `bitDecideT_ret`, `bitDecideT_eq_true_iff`: on a well-formed binary instance (positive
-  denominators), the bit-level procedure returns the decision of Theorem 3 for the denoted
-  rational instance, including the weighted threshold comparison.
-* `bitMechanismT_ret`: the bit-level construction returns the outcomes and payments of the
-  mechanism of Theorem 3.
-* `bitDecideT_time_le`: an explicit bound in the number of types `n`, outcomes `m + 1` and the
-  longest entry `B`, of order `n m B² + n³ B²`.
-* `bitDecideT_time_le_inputBits`: at most `14000 (S + 1)^5` single-bit steps for an instance of
-  encoded length `S` (`BInstance.inputBits`). The constant and exponent are not optimized.
+The following statements assume a well-formed binary instance: every denominator is positive.
+* `bitMechanismT_ret`: the returned outcomes and payments denote the single-agent construction.
+* `bitDecideT_ret`: the answer equals the rational weighted threshold comparison.
+  `bitDecideT_eq_true_iff` also assumes nonnegative type weights: the answer is true iff some
+  nonmanipulable deterministic mechanism meets that threshold. A probability interpretation
+  additionally requires the weights to sum to one.
+* `bitDecideT_time_le` bounds decision cost using the number of types, outcomes and entry lengths.
+  `bitDecideT_time_le_inputBits` gives at most `14000 (S + 1)^5` ticks for `S = I.inputBits`.
 
 ## Scope
 
-The input already supplies the decomposition into utility and silent-value tables. Reconstructing
-the silent values from an objective table is not costed in this module.
-The bound counts bit operations of a program in which reading a table entry, indexing and
-building results are free (a random-access bit-operation model). It is not a step count of a
-Turing machine: moving entries across a tape adds a polynomial overhead that is not formalized
-here. The comparison count of `GeneralizedWelfare` alone would not give this bound, because
-it says nothing about operand lengths.
+The input supplies the utility and silent-value tables separately. Reconstructing this
+decomposition from an objective table is not counted. Random access to a table entry, indexing
+and assembling the output from computed entries are free. No Turing-machine simulation is proved.
+
+## References
+
+* V. Conitzer and T. Sandholm, *Automated mechanism design: complexity results stemming from the
+  single-agent setting*, ICEC 2003, §6, Theorem 3. The bit-operation analysis is this file’s own.
 -/
 
 namespace CSLibExt.Algorithms.Lean.MechanismDesign.GeneralizedWelfare.BitCost
@@ -299,7 +299,7 @@ def leQT (x y : BQ) : TimeM ℕ Bool := do
   let r ← addC c d false
   leB l r
 
-/-- Strict rational comparison `x < y` as the negation of `y ≤ x`. -/
+/-- With positive denominators, decide `x < y` by negating the test for `y ≤ x`. -/
 def ltQT (x y : BQ) : TimeM ℕ Bool := do
   let b ← leQT y x
   pure (!b)
@@ -595,8 +595,8 @@ theorem bitRowsT_ret (I : BInstance n m) (hI : I.WellFormed) (θ : Fin n) :
   · rw [ho, ← hg]
   · exact addQT_pos (hu θ _) (hv _)
 
-/-- The bit-level construction returns the mechanism of Theorem 3 on the denoted rational
-instance: the same outcomes, and payment entries denoting the same payments. -/
+/-- On a well-formed binary instance (every denominator positive), the construction returns the
+same outcome and denotes the same payment to the agent at each type as the rational mechanism. -/
 theorem bitMechanismT_ret (I : BInstance n m) (hI : I.WellFormed) (θ : Fin n) :
     ((bitMechanismT I).ret θ).1 = (mechanism I.toInstance).outcome θ ∧
       qval ((bitMechanismT I).ret θ).2 = (mechanism I.toInstance).pay θ := by
@@ -618,8 +618,8 @@ theorem bitDecideT_ret (I : BInstance n m) (hI : I.WellFormed) :
   simp only [expectedValue, (hr _).2.2.1]
   rfl
 
-/-- With nonnegative prior values, the bit-level procedure answers `true` exactly on
-yes-instances of the threshold problem for the denoted rational instance. -/
+/-- On a well-formed binary instance (every denominator positive) with nonnegative type weights,
+the answer is `true` iff a nonmanipulable deterministic mechanism meets the weighted threshold. -/
 theorem bitDecideT_eq_true_iff (I : BInstance n m) (hI : I.WellFormed)
     (hp : ∀ θ, 0 ≤ qval (I.prior θ)) : (bitDecideT I).ret = true ↔ SAMDYes I.toInstance := by
   rw [bitDecideT_ret I hI]
@@ -671,7 +671,8 @@ theorem bitDecideT_time_le (I : BInstance n m) (hI : I.WellFormed) (B : ℕ) (hB
   simp only [bitDecideT, TimeM.time_bind]
   omega
 
-/-- The bit-level construction of the mechanism costs no more than the decision's row phase. -/
+/-- On a well-formed instance with entry bit lists of length at most `B`, constructing the
+mechanism takes at most `n * ((m + 1) * opBound B + m * opBound (3 * B + 1))` ticks. -/
 theorem bitMechanismT_time_le (I : BInstance n m) (hI : I.WellFormed) (B : ℕ) (hB : I.LenLe B) :
     (bitMechanismT I).time ≤ n * ((m + 1) * opBound B + m * opBound (3 * B + 1)) := by
   simp only [bitMechanismT, TimeM.time_bind, TimeM.time_pure, add_zero, bitRowsT, tabulateT_time]
