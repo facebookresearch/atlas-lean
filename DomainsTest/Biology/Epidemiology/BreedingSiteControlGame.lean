@@ -68,7 +68,7 @@ lemma sqrt_disc_hopfParams :
     show (8 / 15 : ℝ) ^ 2 - 4 * (7 / 100) = (1 / 15) ^ 2 by norm_num]
   exact Real.sqrt_sq (by norm_num)
 
-/-- The partial-engagement equilibrium of `hopfParams` is `(9/5, 9/10, 3/8)`. -/
+/-- The partial-engagement state of `hopfParams` is `(9/5, 9/10, 3/8)`. -/
 lemma interiorEquilibrium_hopfParams :
     interiorEquilibrium hopfParams = ![9 / 5, 9 / 10, 3 / 8] := by
   rw [interiorEquilibrium, offspringNumber_hopfParams]
@@ -120,7 +120,7 @@ lemma hopf_hyps_hopfParams : 1 < offspringNumber hopfParams ∧
   norm_num
 
 /-- **Non-vacuity of the Hopf clause.** At the Hopf point the eigenvalues of the linearization at
-`E05` are exactly `-3`, `i` and `-i`, and `i` is a simple eigenvalue. -/
+`E05` are exactly `-3`, `i` and `-i`. -/
 example : ∀ z : ℂ,
     (linCharpoly (vectorField hopfParams) (interiorEquilibrium hopfParams)).IsRoot z ↔
       z = -3 ∨ z = Complex.I ∨ z = -Complex.I := by
@@ -130,6 +130,7 @@ example : ∀ z : ℂ,
   rw [hroots z, omega_hopfParams, a₂_hopfParams]
   norm_num
 
+/-- The eigenvalue `i` is simple. -/
 example : (linCharpoly (vectorField hopfParams) (interiorEquilibrium hopfParams)).rootMultiplicity
     Complex.I = 1 := by
   obtain ⟨-, -, -, hmult, -⟩ := (hopf_oscillations hopfParams hopfParams_admissible).2.2.2.2.2.2.2
@@ -156,7 +157,8 @@ example (hH : HopfBifurcationTheorem 3) : ∃ κ T : ℝ, ∃ γ : ℝ → Fin 3
     0 < T ∧ |T - 2 * π| < 1 ∧
     IsIntegralCurve γ (fun _ y => vectorField { hopfParams with k := κ } y) ∧
     (∀ t, γ (t + T) = γ t) ∧ (∃ t, γ t 1 ≠ γ 0 1) ∧ (∃ t, γ t 2 ≠ γ 0 2) ∧
-    ∀ t, dist (γ t) ![9 / 5, 9 / 10, 3 / 8] < 1 / 10 ∧ 0 < γ t 0 ∧ 0 < γ t 2 ∧ γ t 2 < 1 := by
+    ∀ t, dist (γ t) ![9 / 5, 9 / 10, 3 / 8] < 1 / 10 ∧ 0 < γ t 0 ∧ 0 < γ t 1 ∧ 0 < γ t 2 ∧
+      γ t 2 < 1 := by
   obtain ⟨-, -, -, -, -, -, hper⟩ :=
     (hopf_oscillations hopfParams hopfParams_admissible).2.2.2.2.2.2.2
       hopf_hyps_hopfParams.1 hopf_hyps_hopfParams.2 (Or.inl hopf_point_hopfParams)
@@ -164,9 +166,9 @@ example (hH : HopfBifurcationTheorem 3) : ∃ κ T : ℝ, ∃ γ : ℝ → Fin 3
   rw [omega_hopfParams, div_one] at hTε
   refine ⟨κ, T, γ, hκ.trans (by norm_num), hT, hTε.trans (by norm_num), hγ, hp, hA, hw,
     fun t => ?_⟩
-  obtain ⟨hd, h0, -, h2, h3⟩ := hdist t
+  obtain ⟨hd, h0, h1, h2, h3⟩ := hdist t
   rw [interiorEquilibrium_hopfParams] at hd
-  exact ⟨hd, h0, h2, h3⟩
+  exact ⟨hd, h0, h1, h2, h3⟩
 
 /-! ### A stable partial-engagement equilibrium -/
 
@@ -200,13 +202,12 @@ example : IsLinearlyStable { hopfParams with b := 1 } ![0, 0, 0] := by
   norm_num [offspringNumber, hopfParams]
 
 /-- For `hopfParams` (`N = 5 > 1`) the mosquito-free state without control is linearly unstable,
-and that with full control is linearly unstable for every admissible parameter set. -/
+and so is the mosquito-free state with full control. -/
 example : IsLinearlyUnstable hopfParams ![0, 0, 0] ∧ IsLinearlyUnstable hopfParams ![0, 0, 1] := by
   have h := (hopf_oscillations hopfParams hopfParams_admissible).1
   exact ⟨h.2.2.2.2.2.2.2.1 (by rw [offspringNumber_hopfParams]; norm_num), h.2.2.2.2.2.2.2.2.1⟩
 
-/-- With `rc = 1/2 > α Kmax (1 - 1/N) = 2/5`, `E03` is linearly stable; it has positive mosquito
-components since `N = 5 > 1`. -/
+/-- With `rc = 1/2 > α Kmax (1 - 1/N) = 2/5`, `E03` is linearly stable. -/
 example : IsLinearlyStable { hopfParams with rc := 1 / 2 }
     (mosquitoEquilibrium { hopfParams with rc := 1 / 2 } 3 0) := by
   have hp : ({ hopfParams with rc := 1 / 2 } : Params).Admissible :=
@@ -242,19 +243,18 @@ example (y : Fin 3 → ℝ) (hy : vectorField hopfParams y = 0) (h0 : 0 < y 2) (
 
 /-! ### The hypothesis `N > 1` of the `E03` and Hopf clauses is needed -/
 
-/-- With `b = 1`, `N = 1/2`: the state `mosquitoEquilibrium p Kmax 0 = (-3, -3/2, 0)` satisfies
-`rc / rd = 3/10 > α Kmax (1 - 1/N) = -1/2` but is linearly unstable, so the `E03` clause needs
-`N > 1`. -/
+/-- With `b = 1`, `N = 1/2`: `α Kmax (1 - 1/N) = -1/2 < 3/10 = rc / rd`, but the state
+`mosquitoEquilibrium p Kmax 0` is linearly unstable, so the `E03` clause needs `N > 1`. -/
 example :
-    alpha { hopfParams with b := 1 } * 3 * (1 - 1 / offspringNumber { hopfParams with b := 1 }) <
-      (3 / 10 : ℝ) / 1 ∧
+    alpha { hopfParams with b := 1 } * 3 * (1 - 1 / offspringNumber { hopfParams with b := 1 }) =
+      -1 / 2 ∧ (-1 / 2 : ℝ) < (3 / 10 : ℝ) / 1 ∧
     IsLinearlyUnstable { hopfParams with b := 1 }
       (mosquitoEquilibrium { hopfParams with b := 1 } 3 0) := by
   have hp : ({ hopfParams with b := 1 } : Params).Admissible := by
     constructor <;> norm_num [hopfParams]
   have hN : offspringNumber { hopfParams with b := 1 } = 1 / 2 := by
     norm_num [offspringNumber, hopfParams]
-  refine ⟨by rw [hN]; norm_num [alpha, hopfParams], ?_⟩
+  refine ⟨by rw [hN]; norm_num [alpha, hopfParams], by norm_num, ?_⟩
   have hK : carryingCapacity { hopfParams with b := 1 } 0 = 3 := by
     norm_num [carryingCapacity, hopfParams]
   obtain ⟨-, -, hγ⟩ := jacobian_mosquitoEquilibrium hp hK (by norm_num)
