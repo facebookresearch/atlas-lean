@@ -1035,16 +1035,18 @@ head or a batch that git cannot merge into `main` in any other file; for a
 refresh of a refresh, also a digest that the batch and `main` had changed alike
 by the head's own refresh and that `main` changes after it, and a tree other
 than the one the head's own merge into `main` gives: make a new batch then.
-`verify` on the new head checks the batch as before, and that
-each refresh is exactly what `refresh` writes, computed by the same function,
-and runs the scoped check on the merge; a batch merged through such a refresh
-counts as merged. **Publishing a refresh:** its first parent is the pull
-request's head, so the push fast-forwards the branch without force, as an
-update of `<branch> ^<head>`; its second is the commit of `main`, so the pull
-request, measured from its merge base with `main`, shows only the batch's
-changes and the regenerated digests. Its author and committer are whoever runs
-`refresh`, as for `make`. The comment that `--keys-file` writes goes with the
-push. The push dismisses the approvals: the code owner approves the new head
+`verify` on the new head checks the batch as before, checks that each refresh
+is exactly what `refresh` writes, computed by the same function, and runs the
+scoped check on the newest refresh, or on its merge into a newer `main`. A
+batch merged through such a refresh counts as merged; `make` and `verify` stop
+on a merged refresh that fails that check, naming its merge, until a maintainer
+resolves it. **Publishing a refresh:** its first parent is the pull request's
+current head, so pushing it to the pull request's branch is a fast-forward that
+needs no force; its second parent is the commit of `main` it merges, so the
+pull request, whose changes GitHub shows from its merge base with `main`, shows
+only the batch's changes and the regenerated digests. Its author and committer
+are whoever runs `refresh`, as for `make`. The comment that `--keys-file` writes
+goes with the push. The push dismisses the approvals: the code owner approves the new head
 once its reviewer has run `verify` on it and read the digests taken from `main`.
 
 ### Mathlib-credited pages
